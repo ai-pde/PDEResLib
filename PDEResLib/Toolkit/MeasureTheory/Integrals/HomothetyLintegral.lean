@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.MeasureTheory.Integrals.DyadicShellWeightedBound
-import Mathlib.MeasureTheory.Group.LIntegral
 
 /-!
 # Lower integrals under homotheties `y ↦ x + t (y − x)`
@@ -10,8 +9,8 @@ the homothety `T_t y = x + t • (y − x)` with centre `x` and ratio `t > 0` sa
   `∫⁻ H(x + t (y − x)) dμ(y) = t^{−n} ∫⁻ H dμ`
 
 (`Homothety.lintegral_comp_homothety`); this is the change of variables `z = x + t(y − x)`,
-`dy = t^{−n} dz`, used in the Riesz-potential estimates (Evans §5.6.2, Kentucky June 2004 Problem 1).
-It is obtained from the dilation formula `DyadicShellBound.lintegral_comp_smul` and translation
+`dy = t^{−n} dz`, used in the Riesz-potential estimates (Evans §5.6.2, Kentucky June 2004 Problem
+1). It is obtained from the dilation formula `DyadicShellBound.lintegral_comp_smul` and translation
 invariance.
 -/
 
@@ -47,7 +46,8 @@ theorem lintegral_comp_homothety {H : E → ℝ≥0∞} (hH : AEMeasurable H μ)
     exact hH.comp_quasiMeasurePreserving hmp.quasiMeasurePreserving
   rw [h1, DyadicShellBound.lintegral_comp_smul μ hH' ht, lintegral_add_left_eq_self]
 
-/-- Change of variables under a homothety, dilation-constant form: `ofReal (t^n) * ∫⁻ H ∘ T_t = ∫⁻ H`. -/
+/-- Change of variables under a homothety, dilation-constant form:
+`ofReal (t^n) * ∫⁻ H ∘ T_t = ∫⁻ H`. -/
 theorem lintegral_eq_mul_lintegral_comp_homothety {H : E → ℝ≥0∞} (hH : AEMeasurable H μ) (x : E)
     {t : ℝ} (ht : 0 < t) :
     ∫⁻ z, H z ∂μ = ENNReal.ofReal (t ^ Module.finrank ℝ E) * ∫⁻ y, H (x + t • (y - x)) ∂μ := by

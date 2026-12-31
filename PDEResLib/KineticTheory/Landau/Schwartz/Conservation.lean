@@ -1,16 +1,14 @@
 import PDEResLib.KineticTheory.Landau.Linearized.Coercivity
 import PDEResLib.KineticTheory.Landau.Trilinear.Main
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.InnerProductSpace.Trace
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 /-!
 # Schwartz-class analysis of the Landau operator: regularity, bilinearity, conservation
 
 Generic facts about `Q(f, g) = ∇ · (A[f]∇g − g b[f])` (`KineticTheory.Landau.collision`) on
 Schwartz functions, for `γ ≥ 0` (any dimension `d`), used by the Landau instance of the kinetic
-implosion framework (`KineticTheory/Landau/Implosion/Instance.lean`; BCGJVY, arXiv 2602.05981).
+implosion framework (`KineticTheory/Landau/Implosion/Setup/Instance.lean`; BCGJVY, arXiv
+2602.05981).
 
 ## Main statements
 

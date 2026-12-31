@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.WeightedCoercivity
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.WeightedCoercivity.WeightedCoercivity
 
 /-! # Absorption of the weighted error on the microscopic subspace -/
 

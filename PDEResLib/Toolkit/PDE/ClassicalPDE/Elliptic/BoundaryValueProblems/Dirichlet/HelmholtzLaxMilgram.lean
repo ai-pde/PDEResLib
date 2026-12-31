@@ -106,7 +106,7 @@ noncomputable def helmholtzBilin (K : ℝ) :
       map_smul' := fun c u ↦ LinearMap.ext fun v ↦ by simp [helmholtzForm_smul_left] }
     ((Fintype.card (Fin d) : ℝ) + |K|)
     (fun u v ↦ by
-      show ‖helmholtzForm K u v‖ ≤ _
+      change ‖helmholtzForm K u v‖ ≤ _
       rw [Real.norm_eq_abs]
       exact abs_helmholtzForm_le K u v)
 
@@ -149,7 +149,7 @@ theorem existsUnique_helmholtzNeumann {K : ℝ} (hK : 0 < K) (ℓ : WkpSpace vol
 /-- **Coercivity on `H¹₀(Ω)` for `K ≥ 0`** (Poincaré): `a_K(v,v) ≥ ∫|Dv|² ≥ ‖v‖²/(1 + C_P)`. -/
 theorem helmholtzForm_coercive_on_H1Zero {K Cp : ℝ} (hK : 0 ≤ K) (hCp : 0 ≤ Cp)
     (hPoincare : ∀ u : H1Zero volume Ω ℝ,
-      ‖u.1.toLp‖ ^ 2 ≤ Cp * ‖u.1.derivLp 1 le_rfl‖ ^ 2)
+      ‖u.val.toLp‖ ^ 2 ≤ Cp * ‖u.val.derivLp 1 le_rfl‖ ^ 2)
     (v : WkpSpace volume Ω 2 1 ℝ) (hv : v ∈ WkpZero volume Ω 2 1 ℝ) :
     1 / (1 + Cp) * ‖v‖ ^ 2 ≤ helmholtzForm K v v := by
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith

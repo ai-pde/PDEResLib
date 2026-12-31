@@ -1,4 +1,3 @@
-import PDEResLib.KineticTheory.Implosion.MicroLinear.Theorem63
 import PDEResLib.KineticTheory.Implosion.MicroLinear.MacroTransportMain
 
 /-!
@@ -343,7 +342,9 @@ theorem Dab_projMicro_dd_FM_le (α β : MI) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B
     refine (hKψ i a B' hB' s hs X V).trans ?_
     have h1 : |Kψ i a| ≤ ∑ p ∈ miPairs α.abs, |Kψ i p.1| :=
       Finset.single_le_sum (f := fun p : MI × MI ↦ |Kψ i p.1|) (fun _ _ ↦ abs_nonneg _)
-        (mem_miPairs_iff_ml.2 (by simp [FMAux.miabs_zero]; exact ha) : (a, (0 : MI)) ∈ _)
+        (mem_miPairs_iff_ml.2 (by
+            simp only [FMAux.miabs_zero, add_zero]
+            exact ha) : (a, (0 : MI)) ∈ _)
     have h2 : J ^ (β.abs + 2 * a.abs + 5) ≤ J ^ (β.abs + 2 * α.abs + 5) :=
       pow_le_pow_right₀ hJ1 (by omega)
     calc Kψ i a * w * J ^ (β.abs + 2 * a.abs + 5) * M
@@ -353,7 +354,7 @@ theorem Dab_projMicro_dd_FM_le (α β : MI) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B
         _ ≤ _ := by gcongr
   have e := funext fun X ↦ funext fun V ↦ B'.projMicro_dd_FM_eq s W X V
   rw [e]
-  show |B'.Dab Wt s α β (fun X V ↦ ∑ i, mulX (FMAux.wc W i) (B'.ddMicro s i) X V) X V| ≤ _
+  change |B'.Dab Wt s α β (fun X V ↦ ∑ i, mulX (FMAux.wc W i) (B'.ddMicro s i) X V) X V| ≤ _
   rw [FMAux.Dab_finsum B' Wt s Finset.univ
     (fun i ↦ (B'.sm_ddMicro s i).mulX (FMAux.contDiff_wc hW i)) α β X V]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
@@ -372,13 +373,13 @@ theorem Dab_projMicro_dd_FM_le (α β : MI) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B
       rw [length_lX] at h
       exact mul_le_mul (h.trans (hE i)) (hψ i 0 (by simp [FMAux.miabs_zero])) (abs_nonneg _)
         (Real.sqrt_nonneg _)
-    have hj : ∀ j : Fin L, |Wt.φ X ^ ((partsNR (lX α))[j.1]).1.length *
-        dXL ((partsNR (lX α))[j.1]).1 (FMAux.wc W i) X *
-        B'.Dab Wt s (cnt ((partsNR (lX α))[j.1]).2) β (B'.ddMicro s i) X V| ≤ √E * Kq := by
+    have hj : ∀ j : Fin L, |Wt.φ X ^ ((partsNR (lX α))[j.val]).1.length *
+        dXL ((partsNR (lX α))[j.val]).1 (FMAux.wc W i) X *
+        B'.Dab Wt s (cnt ((partsNR (lX α))[j.val]).2) β (B'.ddMicro s i) X V| ≤ √E * Kq := by
       intro j
-      obtain ⟨-, h2, h3⟩ := partsNR_spec (lX α) _ (List.getElem_mem j.2)
+      obtain ⟨-, h2, h3⟩ := partsNR_spec (lX α) _ (List.getElem_mem j.isLt)
       rw [length_lX] at h3
-      have ha : (cnt ((partsNR (lX α))[j.1]).2).abs ≤ α.abs := by
+      have ha : (cnt ((partsNR (lX α))[j.val]).2).abs ≤ α.abs := by
         have := congrArg MI.abs h2
         rw [miabs_add, cnt_lX] at this
         omega
@@ -495,7 +496,7 @@ theorem lintegral_dd_bound_le (hQ : TransportAdmissible Q B.r) (α β : MI) (η 
   have hV : ∀ X, ∫⁻ V, ENNReal.ofReal (bracket (B'.Vring s X V) ^ (2 * N) * mu (B'.Vring s X V) *
       (B'.Cs s X)⁻¹ ^ 3) = Iμ := by
     intro X
-    show _ = ∫⁻ w : Vel 3, ENNReal.ofReal (bracket w ^ (2 * N) * mu w)
+    change _ = ∫⁻ w : Vel 3, ENNReal.ofReal (bracket w ^ (2 * N) * mu w)
     rw [← FMAux.lintegral_Vring_sqrtM1 B' s X N]
     refine lintegral_congr fun V ↦ ?_
     rw [mul_pow, Real.sq_sqrt (B'.M1_pos s X V).le, B'.M1_eq_mu, ← pow_mul, mul_comm N 2]
@@ -624,7 +625,7 @@ theorem macro_dM_estimate (hQ : TransportAdmissible Q B.r) (k : ℕ) (η ν : �
   set l : MI × MI → ℝ := fun p : MI × MI ↦
     (B'.YLamNormSq Q s η (B'.Dab Wt s p.1 p.2 g)).toReal
   set c : MI × MI → ℝ := fun p : MI × MI ↦ yCoeff ν k p.1 p.2
-  have hc : ∀ p : MI × MI, 0 ≤ c p := fun p ↦ yCoeff_nonneg_ml hν k p.1 p.2
+  have hc : ∀ p : MI × MI, 0 ≤ c p := fun p ↦ yCoeff_nonneg_ml hν.le k p.1 p.2
   have hn : ∀ q : MI × MI, 0 ≤ n q := fun q ↦ ENNReal.toReal_nonneg
   have hl : ∀ p : MI × MI, 0 ≤ l p := fun p ↦ ENNReal.toReal_nonneg
   have hlfin : ∀ p : MI × MI, B'.YLamNormSq Q s η (B'.Dab Wt s p.1 p.2 g) < ⊤ := fun p ↦
@@ -785,7 +786,7 @@ theorem macro_transport_estimate (hQ : TransportAdmissible Q B.r) (k : ℕ) (η 
   have hterm := fun p : MI × MI ↦ fun hp : p ∈ miPairs k ↦
     B.macro_transport_term_le Q Wt hQ k p.1 p.2 (mem_miPairs_iff_ml.1 hp) η
   choose A hA using hterm
-  set At := ∑ p ∈ (miPairs k).attach, |A p.1 p.2|
+  set At := ∑ p ∈ (miPairs k).attach, |A p.val p.property|
   have hAt : 0 ≤ At := Finset.sum_nonneg fun p _ ↦ abs_nonneg _
   refine ⟨At * k.factorial * (miPairs k).card,
     fun ν hν hν1 B' hB s hs W hW g hg hm ↦ ?_⟩
@@ -798,7 +799,7 @@ theorem macro_transport_estimate (hQ : TransportAdmissible Q B.r) (k : ℕ) (η 
     B'.Dab Wt s p.1 p.2 g X V
   set T : MI × MI → ℝ := fun p : MI × MI ↦ if p.1.abs = k ∧ p.2 = 0 then ∫ X, bracket X ^ η * ∫ V,
     freeTransport (B'.Dab Wt s p.1 0 (B'.FM s W)) X V * B'.Dab Wt s p.1 0 g X V else 0
-  have hc : ∀ p : MI × MI, 0 ≤ c p := fun p ↦ yCoeff_nonneg_ml hν k p.1 p.2
+  have hc : ∀ p : MI × MI, 0 ≤ c p := fun p ↦ yCoeff_nonneg_ml hν.le k p.1 p.2
   have hn : ∀ q : MI × MI, 0 ≤ n q := fun q ↦ ENNReal.toReal_nonneg
   have hl : ∀ p : MI × MI, 0 ≤ l p := fun p ↦ ENNReal.toReal_nonneg
   have hN2 : B'.YkNorm Wt s ν k η (B'.FM s W) ^ 2 = ∑ q ∈ miPairs k, c q * n q := by
@@ -806,7 +807,7 @@ theorem macro_transport_estimate (hQ : TransportAdmissible Q B.r) (k : ℕ) (η 
       ENNReal.mul_ne_top ENNReal.ofReal_ne_top (B'.YNormSq_Dab_FM_lt_top Wt hW hs _ _).ne]
     refine Finset.sum_congr rfl fun q _ ↦ ?_
     rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (hc q)]
-  have hL2 := (B'.YkNorm_sq_eq Q Wt hg hs hν k).2
+  have hL2 := (B'.YkNorm_sq_eq Q Wt hg hs hν.le k).2
   set N := B'.YkNorm Wt s ν k η (B'.FM s W)
   set L := B'.YkLamNorm Q Wt s ν k η g
   have hN : 0 ≤ N := B'.YkNorm_nonneg_ml Wt _ _ _ _ _
@@ -851,7 +852,7 @@ theorem macro_transport_estimate (hQ : TransportAdmissible Q B.r) (k : ℕ) (η 
               ((mem_miPairs_iff_ml.1 hq).trans (mem_miPairs_iff_ml.1 hp)))
               fun q _ _ ↦ mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (hc q) (hl q))
     have hAk : |A p hp| ≤ At :=
-      Finset.single_le_sum (f := fun p : {x // x ∈ miPairs k} ↦ |A p.1 p.2|)
+      Finset.single_le_sum (f := fun p : {x // x ∈ miPairs k} ↦ |A p.val p.property|)
         (fun q _ ↦ abs_nonneg _) (Finset.mem_attach _ ⟨p, hp⟩)
     calc c p * |I p - T p|
         ≤ c p * (|A p hp| * √(∑ q ∈ miPairs (min (p.1.abs + p.2.abs + 1) k), n q) *

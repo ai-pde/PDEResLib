@@ -64,10 +64,11 @@ theorem exists_setLIntegral_enorm_sub_rpow_le (hΩ : Bornology.IsBounded Ω) {c 
         exact lintegral_mono_set hsub
     _ = _ := setLIntegral_ball_norm_sub μ (fun h ↦ ‖h‖ₑ ^ (-c)) x _
 
-omit [NormedSpace ℝ G] in
+omit [NormedSpace ℝ G] [μ.IsAddHaarMeasure] in
 /-- `∫∫_{Ω × Ω} ‖g x - g y‖^{q₂} ‖x - y‖^{-c} ≤ 2^{q₂} K ‖g‖_{L^{q₂}(Ω)}^{q₂}` under the uniform
 bound `K` of the weight (strongly measurable `g`). -/
-private theorem lintegral_enorm_sub_rpow_mul_le {g : E → G} (hg : StronglyMeasurable g)
+private theorem lintegral_enorm_sub_rpow_mul_le [SigmaFinite μ]
+    {g : E → G} (hg : StronglyMeasurable g)
     {Q₂ c : ℝ} (hQ₂ : 1 ≤ Q₂) {K : ℝ≥0∞}
     (hK : ∀ᵐ x ∂μ.restrict Ω, ∫⁻ y in Ω, ‖x - y‖ₑ ^ (-c) ∂μ ≤ K) :
     ∫⁻ z, ‖g z.1 - g z.2‖ₑ ^ Q₂ * ‖z.1 - z.2‖ₑ ^ (-c) ∂((μ.restrict Ω).prod (μ.restrict Ω)) ≤
@@ -122,7 +123,7 @@ private theorem lintegral_enorm_sub_rpow_mul_le {g : E → G} (hg : StronglyMeas
 /-- The pointwise Lyapunov identity behind
 `PDEResLib.exists_fracDiffENorm_le_mul_rpow_mul_eLpNorm_rpow`. -/
 private theorem rpow_div_rpow_le_mul_rpow {D d : ℝ≥0∞} (hD : D ≠ ⊤) (hd0 : D ≠ 0 → d ≠ 0)
-    (hd : d ≠ ⊤) {P Q Q₂ l a b c : ℝ} (hl0 : 0 < l) (hl1 : l < 1)
+    (hd : d ≠ ⊤) {P Q Q₂ l a b c : ℝ} (hl0 : 0 ≤ l) (hl1 : l < 1)
     (hQ : P * l + Q₂ * (1 - l) = Q) (habc : a * l + c * (1 - l) = b) (hQ0 : 0 < Q) :
     D ^ Q / d ^ b ≤ (D ^ P / d ^ a) ^ l * (D ^ Q₂ * d ^ (-c)) ^ (1 - l) := by
   rcases eq_or_ne D 0 with rfl | hD0
@@ -130,7 +131,7 @@ private theorem rpow_div_rpow_le_mul_rpow {D d : ℝ≥0∞} (hD : D ≠ ⊤) (h
     exact zero_le
   refine le_of_eq ?_
   rw [div_eq_mul_inv, div_eq_mul_inv, ← ENNReal.rpow_neg, ← ENNReal.rpow_neg,
-    ENNReal.mul_rpow_of_nonneg _ _ hl0.le, ENNReal.mul_rpow_of_nonneg _ _ (by linarith),
+    ENNReal.mul_rpow_of_nonneg _ _ hl0, ENNReal.mul_rpow_of_nonneg _ _ (by linarith),
     ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
     mul_mul_mul_comm, ← ENNReal.rpow_add _ _ hD0 hD, ← ENNReal.rpow_add _ _ (hd0 hD0) hd]
   congr 2
@@ -227,7 +228,7 @@ theorem exists_fracDiffENorm_le_mul_rpow_mul_eLpNorm_rpow (hΩ : Bornology.IsBou
   have hmain : fracDiffENorm μ Ω q σ g' ^ Q ≤ (A ^ P) ^ l * (2 ^ Q₂ * K * B ^ Q₂) ^ (1 - l) := by
     rw [fracDiffENorm_rpow_eq_lintegral_prod hq0 hqt (hg'.aestronglyMeasurable.fracDiffQuot _ _)]
     refine (lintegral_mono fun z ↦ ?_).trans (hHolder.trans ?_)
-    · refine rpow_div_rpow_le_mul_rpow eNorm_ne_top (fun hD ↦ ?_) eNorm_ne_top hl0 hl1 hPQ hcl hQ
+    · refine rpow_div_rpow_le_mul_rpow eNorm_ne_top (fun hD ↦ ?_) eNorm_ne_top hl0.le hl1 hPQ hcl hQ
       refine eNorm_ne_zero.2 (sub_ne_zero.2 fun h ↦ hD ?_)
       rw [h, sub_self, eNorm_zero]
     · rw [hA, one_div, inv_inv, one_div, inv_inv]
@@ -274,7 +275,8 @@ local notation "n" => (finrank ℝ E : ℝ)
 measurable `g` with finite a.e. Hölder seminorm `H = [g]_{W^{α,∞}(Ω)}` and every `σ`,
 `[g]_{W^{σ,q}(Ω)}^q ≤ H^{q-p} [g]_{W^{τ,p}(Ω)}^p` with `τ p = σ q - α (q - p)`. -/
 theorem fracDiffENorm_rpow_le_of_fracDiffENorm_top [OpensMeasurableSpace E]
-    [SecondCountableTopology E] {p q : ℝ≥0∞} (hg : AEStronglyMeasurable g (μ.restrict Ω)) (hp0 : p ≠ 0) (hpq : p ≤ q)
+    [SecondCountableTopology E] {p q : ℝ≥0∞} (hg : AEStronglyMeasurable g (μ.restrict Ω))
+    (hp0 : p ≠ 0) (hpq : p ≤ q)
     (hq : q ≠ ⊤) {α : ℝ} (hH : fracDiffENorm μ Ω ⊤ α g ≠ ⊤) (σ : ℝ) :
     fracDiffENorm μ Ω q σ g ^ q.toReal ≤
       fracDiffENorm μ Ω ⊤ α g ^ (q.toReal - p.toReal) * fracDiffENorm μ Ω p

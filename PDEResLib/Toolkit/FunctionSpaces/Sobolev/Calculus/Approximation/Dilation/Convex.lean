@@ -267,8 +267,7 @@ theorem MemWkp.eLpNorm_sub_comp_homothety_le_of_subset (hf : MemWkp μ Ω p 1 f)
               (Eventually.of_forall fun x ↦ (norm_iteratedFDeriv_one _).symm)
         _ ≤ eLpNorm (iteratedFDeriv ℝ 1 (ψ j) - weakIteratedFDeriv μ Ω 1 f) p (μ.restrict A) +
               eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict A) :=
-            eLpNorm_le_eLpNorm_sub_add (hD1.aestronglyMeasurable hAm)
-              (hD.mono_measure (Measure.restrict_mono hAΩ le_rfl)) hp1
+            eLpNorm_le_eLpNorm_sub_add hp1
         _ ≤ _ := by
             gcongr
             · exact eLpNorm_mono_measure _ (Measure.restrict_mono hAK le_rfl)
@@ -328,12 +327,12 @@ theorem MemWkp.eLpNorm_sub_comp_homothety_le (hf : MemWkp μ Ω p 1 f) (hp1 : 1 
     exact hseg _ hx (s k) ⟨(hs0 k).le, (hs1 k).le⟩
   have hstar : ∀ k, ∀ x ∈ A k, ∀ t ∈ Icc a 1, c + t • (x - c) ∈ A k := by
     intro k x hx t ht
-    show c + (s k)⁻¹ • ((c + t • (x - c)) - c) ∈ (Ω : Set E)
+    change c + (s k)⁻¹ • ((c + t • (x - c)) - c) ∈ (Ω : Set E)
     rw [add_sub_cancel_left, smul_comm, ← add_sub_cancel_left c ((s k)⁻¹ • (x - c))]
     exact hseg _ hx t ⟨ha0.le.trans ht.1, ht.2⟩
   have hAmono : Monotone A := by
     intro k l hkl x hx
-    show c + (s l)⁻¹ • (x - c) ∈ (Ω : Set E)
+    change c + (s l)⁻¹ • (x - c) ∈ (Ω : Set E)
     have h : c + (s l)⁻¹ • (x - c) =
         c + (s k / s l) • ((c + (s k)⁻¹ • (x - c)) - c) := by
       rw [add_sub_cancel_left, smul_smul, div_mul_eq_mul_div, mul_inv_cancel₀ (hs0 k).ne',

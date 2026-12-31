@@ -44,9 +44,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {Ω : Opens E} {f : E → F}
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedSpace ℝ F] [CompleteSpace F] in
+omit [μ.IsAddHaarMeasure] in
 /-- A function continuous on an open set `Ω` is bounded at every point of `Ω` by its essential
 supremum over `Ω`. -/
-theorem enorm_le_eLpNorm_top_of_continuousOn {g : E → F}
+theorem enorm_le_eLpNorm_top_of_continuousOn [μ.IsOpenPosMeasure] {g : E → F}
     (hgc : ContinuousOn g Ω) {x : E} (hx : x ∈ Ω) :
     ‖g x‖ₑ ≤ eLpNorm g ⊤ (μ.restrict Ω) := by
   by_cases hgm : AEStronglyMeasurable g (μ.restrict Ω)

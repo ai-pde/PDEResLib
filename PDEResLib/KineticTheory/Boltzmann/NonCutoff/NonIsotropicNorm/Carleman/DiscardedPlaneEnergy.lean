@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Boltzmann.Basic
+import PDEResLib.KineticTheory.Boltzmann.Operator.Basic
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.Carleman.AxialDifference
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.Carleman.LongitudinalGaussian
 
@@ -20,6 +20,7 @@ namespace KineticTheory.Boltzmann
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
 

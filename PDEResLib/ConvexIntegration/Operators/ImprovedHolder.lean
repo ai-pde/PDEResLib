@@ -40,6 +40,7 @@ theorem abs_rpow_sub_abs_rpow_le {p M a b : ℝ} (hp : 1 ≤ p) (hM : 0 ≤ M) (
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 /-- **Improved Hölder inequality** (Lemma 2.1): for `C¹` periodic `f`, continuous periodic `g`,
 real `p ≥ 1` and `n ≠ 0`,
 `‖f g(n·)‖_{L^p} ≤ ‖f‖_{L^p} ‖g‖_{L^p} + (2 p ‖f‖_∞^{p−1} ‖Df‖_∞ / n)^{1/p} ‖g‖_{L^p}`. -/
@@ -49,6 +50,7 @@ theorem eLpNorm_mul_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeriodic f) (h
       ≤ eLpNorm f (ENNReal.ofReal p) (vol ι) * eLpNorm g (ENNReal.ofReal p) (vol ι)
         + ENNReal.ofReal (2 * (p * supNorm f ^ (p - 1) * supNorm (fderiv ℝ f)) / n) ^ (1 / p)
           * eLpNorm g (ENNReal.ofReal p) (vol ι) := by
+  classical
   have hp0 : 0 < p := by linarith
   have hn' : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
   set M := supNorm f with hMdef

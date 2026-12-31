@@ -38,9 +38,12 @@ variable {X H K : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [Finit
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
 
+omit [InnerProductSpace ℂ H] [InnerProductSpace ℂ K] in
 /-- A continuous linear map applied pointwise to `f ∈ L²(X; H)` acts on the associated tempered
 distribution by `(L ∘ f)(ψ) = L (f(ψ))`. -/
-theorem _root_.ContinuousLinearMap.toTemperedDistribution_compLp_apply (L : H →L[ℂ] K)
+theorem _root_.ContinuousLinearMap.toTemperedDistribution_compLp_apply [NormedSpace ℂ K]
+    [NormedSpace ℂ H]
+    (L : H →L[ℂ] K)
     (f : Lp H 2 (volume : Measure X)) (ψ : 𝓢(X, ℂ)) :
     Lp.toTemperedDistribution (L.compLp f) ψ = L (Lp.toTemperedDistribution f ψ) := by
   rw [Lp.toTemperedDistribution_apply, Lp.toTemperedDistribution_apply]

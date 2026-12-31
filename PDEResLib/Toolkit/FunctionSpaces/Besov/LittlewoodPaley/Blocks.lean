@@ -143,7 +143,7 @@ theorem blockOp_sum_window (χ' : Cutoff V) (k : ℕ) (u : 𝓢'(V, ℂ)) :
   rw [hfun] at hsum
   rw [map_sum]
   simp_rw [χ.blockOp_blockOp χ' k]
-  show TemperedDistribution.fourierMultiplierCLM ℂ (χ'.blockSchwartz k : V → ℂ) u = _
+  change TemperedDistribution.fourierMultiplierCLM ℂ (χ'.blockSchwartz k : V → ℂ) u = _
   rw [hsum, FunLike.coe_sum, Finset.sum_apply]
 
 /-- `S_{j+1} Δ_j u = Δ_j u`. -/

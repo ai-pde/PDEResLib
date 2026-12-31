@@ -1,6 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.L55Coords
-import PDEResLib.KineticTheory.Landau.Implosion.MicroCollision
-import PDEResLib.KineticTheory.Landau.Implosion.SliceEmbedding
 
 /-!
 # Theorem 8.1 (proof, part 1): coefficients and the weighted embeddings in `X`
@@ -107,10 +105,10 @@ theorem sqrt_toReal_mul_le {a : ℝ} {b c : ℝ≥0∞} (hc : c ≠ ⊤) (h : EN
     rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal ha] at this
   · rw [ha0, Real.sqrt_zero, zero_mul]; exact Real.sqrt_nonneg _
 
-/-- Assume `0 < ν`, `B'.YkLamNormSq (landau γ hγ hc ht) Wt s ν k η g ≠ ⊤`, and `p ∈ miPairs k`.
+/-- Assume `0 ≤ ν`, `B'.YkLamNormSq (landau γ hγ hc ht) Wt s ν k η g ≠ ⊤`, and `p ∈ miPairs k`.
 Then `√(Background.yCoeff ν k p.1 p.2) * √(B'.YLamNormSq (landau γ hγ hc ht) s η (B'.Dab Wt s p.1
 p.2 g)).toReal` is bounded above by `B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η g`. -/
-theorem sqrt_yC_mul_YLam_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν) (k : ℕ) (η : ℝ)
+theorem sqrt_yC_mul_YLam_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 ≤ ν) (k : ℕ) (η : ℝ)
     (g : PhaseFn) (hfin : B'.YkLamNormSq (landau γ hγ hc ht) Wt s ν k η g ≠ ⊤)
     {p : MI × MI} (hp : p ∈ miPairs k) :
     √(Background.yCoeff ν k p.1 p.2) *
@@ -122,10 +120,10 @@ theorem sqrt_yC_mul_YLam_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν
     (Background.yCoeff ν k p.1 p.2) * B'.YLamNormSq (landau γ hγ hc ht) s η
       (B'.Dab Wt s p.1 p.2 g)) (fun _ _ ↦ zero_le) hp
 
-/-- Assume `0 < ν`, `B'.YkNormSq Wt s ν k η f ≠ ⊤`, and `p ∈ miPairs k`. Then `√(Background.yCoeff
+/-- Assume `0 ≤ ν`, `B'.YkNormSq Wt s ν k η f ≠ ⊤`, and `p ∈ miPairs k`. Then `√(Background.yCoeff
 ν k p.1 p.2) * √(YNormSq η (B'.Dab Wt s p.1 p.2 f)).toReal` is bounded above by `B'.YkNorm Wt s ν
 k η f`. -/
-theorem sqrt_yC_mul_Y_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν) (k : ℕ) (η : ℝ)
+theorem sqrt_yC_mul_Y_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 ≤ ν) (k : ℕ) (η : ℝ)
     (f : PhaseFn) (hfin : B'.YkNormSq Wt s ν k η f ≠ ⊤) {p : MI × MI} (hp : p ∈ miPairs k) :
     √(Background.yCoeff ν k p.1 p.2) * √(YNormSq η (B'.Dab Wt s p.1 p.2 f)).toReal ≤
       B'.YkNorm Wt s ν k η f := by
@@ -201,7 +199,7 @@ theorem YkNormSq_lt_top (B : Background) {η : ℝ} {f : PhaseFn} (hf : IsPhaseR
       _ = _ := by rw [mul_pow]; ring
   have e2 : bracket X ^ η * (bracket X ^ p.1.abs) ^ 2 = bracket X ^ (η + 2 * p.1.abs) := by
     rw [Real.rpow_add hJ, ← pow_mul, ← Real.rpow_natCast]; push_cast; ring_nf
-  show bracket X ^ η * (Wt.φ X ^ p.1.abs * B'.Cs s X ^ p.2.abs * pdXV p.1 p.2 f X V) ^ 2 ≤
+  change bracket X ^ η * (Wt.φ X ^ p.1.abs * B'.Cs s X ^ p.2.abs * pdXV p.1 p.2 f X V) ^ 2 ≤
     M * (bracket X ^ (η + 2 * p.1.abs) * bracket V ^ 0 * pdXV p.1 p.2 f X V ^ 2)
   rw [← e2, pow_zero, mul_one, mul_pow]
   have := sq_nonneg (pdXV p.1 p.2 f X V)
@@ -403,7 +401,6 @@ theorem lam_le_sigmaLocSq : ∃ C : ℝ, 0 < C ∧ ∀ c, 0 < c → ∀ (u : Vel
         ring
 
 omit hγ hc ht Wt in
-
 omit hγ hc ht Wt in
 /-- `C̄_s(X) ≍ C̄_s(X₀)` for `‖X − X₀‖ ≤ ⟨X₀⟩/2`, uniformly over siblings and `s ≥ 0`. -/
 theorem Cs_cube : ∃ a : ℝ, 1 ≤ a ∧ ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ X₀ X : Vel 3,

@@ -1,6 +1,5 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Weights.ModifiedProfile
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Energy.WeightedEnergy
-import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Energy
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Calculus.LaplacianLeibniz
 
 /-!

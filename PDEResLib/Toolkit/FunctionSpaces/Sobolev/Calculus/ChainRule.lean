@@ -65,8 +65,10 @@ theorem lipschitzWith_of_norm_fderiv_le (hG : Differentiable ℝ G)
 variable {u : E → F} {Du : E → E →L[ℝ] F}
 
 omit [NormedSpace ℝ F] [NormedSpace ℝ H] [CompleteSpace F] [CompleteSpace H] in
+omit [μ.IsAddHaarMeasure] in
 /-- `G ∘ u` is locally integrable on `Ω` for `u` locally integrable on `Ω` and `G` Lipschitz. -/
-private theorem locallyIntegrableOn_comp_of_lipschitzWith (hu : LocallyIntegrableOn u Ω μ)
+private theorem locallyIntegrableOn_comp_of_lipschitzWith [IsFiniteMeasureOnCompacts μ]
+    (hu : LocallyIntegrableOn u Ω μ)
     {L : ℝ≥0} (hL : LipschitzWith L G) : LocallyIntegrableOn (fun x ↦ G (u x)) Ω μ :=
   locallyIntegrableOn_of_norm_le_add hu (hL.continuous.comp_aestronglyMeasurable
     hu.aestronglyMeasurable) ‖G 0‖ L fun x ↦ by
@@ -74,10 +76,11 @@ private theorem locallyIntegrableOn_comp_of_lipschitzWith (hu : LocallyIntegrabl
       rw [sub_zero] at h
       linarith [norm_le_norm_add_norm_sub' (G (u x)) (G 0)]
 
-omit [CompleteSpace F] [CompleteSpace H] in
+omit [CompleteSpace F] [CompleteSpace H] [μ.IsAddHaarMeasure] in
 /-- `x ↦ DG(u x) ∘ Du x` is locally integrable on `Ω` for `Du` locally integrable on `Ω`, `u`
 a.e. strongly measurable and `DG` continuous and bounded by `C`. -/
-private theorem locallyIntegrableOn_fderiv_comp (hu : AEStronglyMeasurable u (μ.restrict Ω))
+private theorem locallyIntegrableOn_fderiv_comp [IsFiniteMeasureOnCompacts μ]
+    (hu : AEStronglyMeasurable u (μ.restrict Ω))
     (hDu : LocallyIntegrableOn Du Ω μ) (hDG : Continuous (fderiv ℝ G))
     (hC : ∀ y, ‖fderiv ℝ G y‖ ≤ C) :
     LocallyIntegrableOn (fun x ↦ (fderiv ℝ G (u x)).comp (Du x)) Ω μ :=
@@ -138,7 +141,8 @@ private theorem integral_fderiv_smul_comp_eq (hu : HasWeakFDeriv μ Ω u Du) (hG
     tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := Ω') hK hKV hψ le_rfl
       ENNReal.one_ne_top hDuV
   -- a subsequence converging a.e. on `K`
-  obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hconv_u).exists_seq_tendsto_ae
+  obtain ⟨ns, hns, hae⟩ :=
+    (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hconv_u).exists_seq_tendsto_ae
   -- the classical identity for the mollified functions
   set φn : (n : ℕ) → 𝓓(shrinkOpens Ω' (ψ n).rOut, ℝ) := fun n ↦
     ⟨φ, φ.contDiff, φ.hasCompactSupport, hKψ n⟩
@@ -388,7 +392,8 @@ theorem eLpNorm_comp_le_of_lipschitzWith_of_map_zero (hL : LipschitzWith L G) (h
     · rw [eLpNorm_of_not_aestronglyMeasurable hf, ENNReal.mul_top (by simpa using hL')]
       exact le_top
   have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (μ := ν) (f := fun x ↦ G (f x)) (g := f)
-    (hL.continuous.comp_aestronglyMeasurable hf) (c := L) (ae_of_all _ fun x ↦ by simpa [hG0] using hL.norm_sub_le (f x) 0) p
+    (hL.continuous.comp_aestronglyMeasurable hf) (c := L)
+    (ae_of_all _ fun x ↦ by simpa [hG0] using hL.norm_sub_le (f x) 0) p
   rwa [ENNReal.ofReal_coe_nnreal] at h
 
 omit [NormedSpace ℝ F] [NormedSpace ℝ H] [CompleteSpace F] [CompleteSpace H] in

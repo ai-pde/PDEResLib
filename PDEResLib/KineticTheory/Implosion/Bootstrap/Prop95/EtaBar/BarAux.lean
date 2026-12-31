@@ -1,9 +1,9 @@
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Prop95Base
+import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Main.Prop95Base
 
 /-!
 # Proposition 9.5, (9.66)–(9.68): generic lemmas on the `Xⁿ_η` norms
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`, used for the `E_{k+1,η̄}` inequality
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`, used for the `E_{k+1,η̄}` inequality
 `boot_bar_deriv_bs` (`Prop95Bar.lean`). BCGJVY = Bedrossian–Chen–Gualdani–Ji–Vicol–Yang,
 arXiv 2602.05981, §9.5.3.
 
@@ -414,7 +414,7 @@ theorem exists_le_mul_of_finiteDimensional_bs {E : Type*} [AddCommGroup E] [Modu
   set n := Module.finrank ℝ V
   set b : Module.Basis (Fin n) ℝ V := Module.finBasis ℝ V
   set φ : (Fin n → ℝ) → E := fun y ↦ ∑ i, y i • (b i : E) with hφ
-  have hφV : ∀ y, φ y ∈ V := fun y ↦ V.sum_mem fun i _ ↦ V.smul_mem _ (b i).2
+  have hφV : ∀ y, φ y ∈ V := fun y ↦ V.sum_mem fun i _ ↦ V.smul_mem _ (b i).property
   have hφadd : ∀ y z, φ (y + z) = φ y + φ z := fun y z ↦ by
     simp only [hφ, Pi.add_apply, add_smul, Finset.sum_add_distrib]
   have hφsmul : ∀ (c : ℝ) y, φ (c • y) = c • φ y := fun c y ↦ by
@@ -424,11 +424,11 @@ theorem exists_le_mul_of_finiteDimensional_bs {E : Type*} [AddCommGroup E] [Modu
       (∀ (c : ℝ), ∀ x ∈ V, r (c • x) = |c| * r x) →
       ∀ y, r (φ y) ≤ (∑ i, r (b i)) * ‖y‖ := by
     intro r ha hs y
-    refine (hsum r ha hs Finset.univ _ fun i ↦ V.smul_mem _ (b i).2).trans ?_
+    refine (hsum r ha hs Finset.univ _ fun i ↦ V.smul_mem _ (b i).property).trans ?_
     rw [Finset.sum_mul]
     refine Finset.sum_le_sum fun i _ ↦ ?_
-    rw [hs _ _ (b i).2, mul_comm]
-    refine mul_le_mul_of_nonneg_left ?_ (hnn r ha hs _ (b i).2)
+    rw [hs _ _ (b i).property, mul_comm]
+    refine mul_le_mul_of_nonneg_left ?_ (hnn r ha hs _ (b i).property)
     exact (Real.norm_eq_abs (y i)).symm ▸ norm_le_pi_norm y i
   set Aq := ∑ i, q (b i)
   have hAq : ∀ y, q (φ y) ≤ Aq * ‖y‖ := hup q hq_add hq_smul
@@ -440,7 +440,7 @@ theorem exists_le_mul_of_finiteDimensional_bs {E : Type*} [AddCommGroup E] [Modu
     rw [← e] at this
     linarith [hAq (y - z)]
   have hcont : Continuous fun y ↦ q (φ y) := by
-    have hA0 : 0 ≤ Aq := Finset.sum_nonneg fun i _ ↦ hnn q hq_add hq_smul _ (b i).2
+    have hA0 : 0 ≤ Aq := Finset.sum_nonneg fun i _ ↦ hnn q hq_add hq_smul _ (b i).property
     refine (LipschitzWith.of_dist_le_mul (K := Real.toNNReal Aq) fun y z ↦ ?_).continuous
     rw [Real.dist_eq, dist_eq_norm, Real.coe_toNNReal _ hA0, abs_le]
     constructor
@@ -498,7 +498,7 @@ theorem exists_le_mul_of_finiteDimensional_bs {E : Type*} [AddCommGroup E] [Modu
     exact h2.symm
   rw [hx']
   set y := b.equivFun ⟨x, hx⟩
-  have hAp0 : 0 ≤ ∑ i, p (b i) := Finset.sum_nonneg fun i _ ↦ hnn p hp_add hp_smul _ (b i).2
+  have hAp0 : 0 ≤ ∑ i, p (b i) := Finset.sum_nonneg fun i _ ↦ hnn p hp_add hp_smul _ (b i).property
   calc p (φ y) ≤ (∑ i, p (b i)) * ‖y‖ := hup p hp_add hp_smul y
     _ = (∑ i, p (b i)) / m * (m * ‖y‖) := by field_simp
     _ ≤ (∑ i, p (b i)) / m * q (φ y) := mul_le_mul_of_nonneg_left (hm y) (by positivity)

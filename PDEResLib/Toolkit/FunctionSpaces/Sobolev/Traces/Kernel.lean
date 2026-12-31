@@ -19,9 +19,10 @@ domains, in every dimension and for Banach-valued functions): `u ∈ W^{1,p}(Ω;
 * `PDEResLib.hasWeakFDeriv_indicator_of_trace_eq_zero`,
   `PDEResLib.memWkp_indicator_of_trace_eq_zero`: if `trace u = 0`, the extension of `u` by zero
   is in `W^{1,p}(E; F)`, with weak differential the extension by zero of `Du`.
-* `PDEResLib.trace_apply_eq_zero_iff`, `PDEResLib.ker_trace`: **`trace u = 0 ↔ u ∈ W₀^{1,p}`**,
-  i.e. `ker trace = W₀^{1,p}(Ω; F)`; `PDEResLib.IsTrace.apply_eq_zero_iff`,
-  `PDEResLib.IsTrace.ker_eq`: the same for every trace operator.
+* `PDEResLib.trace_apply_eq_zero_iff`, `PDEResLib.WkpZero_eq_ker_trace`:
+  **`trace u = 0 ↔ u ∈ W₀^{1,p}`**, i.e. `ker trace = W₀^{1,p}(Ω; F)`;
+  `PDEResLib.IsTrace.apply_eq_zero_iff`, `PDEResLib.IsTrace.WkpZero_eq_ker`: the same for every
+  trace operator.
 * `PDEResLib.MemWkp.memWkpZero_iff_trace_eq_zero`: the unbundled form for `u : E → F`.
 * `PDEResLib.MemWkp.memWkpZero_of_continuousOn`: a function of `W^{1,p}(Ω; F)` with a
   representative continuous on `closure Ω` and vanishing `σ`-a.e. on `∂Ω` is in `W₀^{1,p}`.
@@ -170,7 +171,8 @@ theorem setIntegral_fderiv_apply_smul_eq_neg_of_trace_eq_zero
           rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
           exact ENNReal.ofReal_le_ofReal ((hM x).trans (le_abs_self M))
       _ = ‖M‖ₑ * eLpNorm (φ n) 1 σ := by
-          rw [lintegral_const_mul' _ _ eNorm_ne_top, eLpNorm_one_eq_lintegral_eNorm (φ n).continuous.aestronglyMeasurable]
+          rw [lintegral_const_mul' _ _ eNorm_ne_top,
+            eLpNorm_one_eq_lintegral_eNorm (φ n).continuous.aestronglyMeasurable]
       _ ≤ _ := by
           gcongr
           refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1

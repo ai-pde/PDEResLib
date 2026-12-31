@@ -1,8 +1,6 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.Basic
 import Mathlib.Analysis.InnerProductSpace.Completion
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.L2.EnergyIdentity
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # The spaces `X^n_η` and `X^n_{ℂ,η}` (BCGJVY (2.27), (4.6), §4.3.1)
@@ -124,19 +122,19 @@ theorem hasCompactSupport_pd (hW : HasCompactSupport W) (i : Fin 3) :
     HasCompactSupport (pd i W) :=
   hW.fderiv_apply (𝕜 := ℝ) _
 
-/-- If `V` is smooth and `W` is smooth, then `pd i` preserves addition. -/
-theorem pd_add (hV : ContDiff ℝ ∞ V) (hW : ContDiff ℝ ∞ W) (i : Fin 3) :
+/-- If `V` is differentiable and `W` is differentiable, then `pd i` preserves addition. -/
+theorem pd_add (hV : Differentiable ℝ V) (hW : Differentiable ℝ W) (i : Fin 3) :
     pd i (V + W) = pd i V + pd i W := by
   funext X
   simp only [pd, Pi.add_apply]
-  rw [fderiv_add (hV.differentiable (by simp) X) (hW.differentiable (by simp) X)]
+  rw [fderiv_add (hV X) (hW X)]
   rfl
 
-/-- If `W` is smooth, then `pd i` preserves scalar multiplication. -/
-theorem pd_smul (hW : ContDiff ℝ ∞ W) (c : ℂ) (i : Fin 3) : pd i (c • W) = c • pd i W := by
+/-- If `W` is differentiable, then `pd i` preserves scalar multiplication. -/
+theorem pd_smul (hW : Differentiable ℝ W) (c : ℂ) (i : Fin 3) : pd i (c • W) = c • pd i W := by
   funext X
   simp only [pd, Pi.smul_apply]
-  rw [fderiv_const_smul (hW.differentiable (by simp) X)]
+  rw [fderiv_const_smul (hW X)]
   rfl
 
 /-- The Laplacian of `W` is given pointwise by `fun X ↦ ∑ i : Fin 3, pd i (pd i W) X`. -/
@@ -157,12 +155,14 @@ theorem hasCompactSupport_lap (hW : HasCompactSupport W) : HasCompactSupport (la
 
 /-- If `V` is smooth and `W` is smooth, then `lap` preserves addition. -/
 theorem lap_add (hV : ContDiff ℝ ∞ V) (hW : ContDiff ℝ ∞ W) : lap (V + W) = lap V + lap W := by
-  simp only [lap, pd_add hV hW, pd_add (contDiff_pd hV _) (contDiff_pd hW _),
+  simp only [lap, pd_add (hV.differentiable (by simp)) (hW.differentiable (by simp)), pd_add
+    ((contDiff_pd hV _).differentiable (by simp)) ((contDiff_pd hW _).differentiable (by simp)),
     Finset.sum_add_distrib]
 
 /-- If `W` is smooth, then `lap` preserves scalar multiplication. -/
 theorem lap_smul (hW : ContDiff ℝ ∞ W) (c : ℂ) : lap (c • W) = c • lap W := by
-  simp only [lap, pd_smul hW, pd_smul (contDiff_pd hW _), Finset.smul_sum]
+  simp only [lap, pd_smul (hW.differentiable (by simp)),
+    pd_smul ((contDiff_pd hW _).differentiable (by simp)), Finset.smul_sum]
 
 /-- If `W` is smooth, then the iterated Laplacian of `W` at order `k` is smooth. -/
 theorem contDiff_lapIter (k : ℕ) (hW : ContDiff ℝ ∞ W) : ContDiff ℝ ∞ (lapIter k W) := by
@@ -225,10 +225,15 @@ def xNormSq (φ1 : R3 → ℝ) (η ϖ : ℝ) (n : ℕ) (W : R3 → St5) : ℝ :=
 
 /-- The parameters of `X^n_η`: the weight `φ₁ > 0`, the exponent `η`, and `ϖ > 0`. -/
 structure XPar where
+  /-- The weight `φ₁`. -/
   φ1 : R3 → ℝ
+  /-- The weight `φ₁` is continuous. -/
   continuous_φ1 : Continuous φ1
+  /-- The decay exponent `η`. -/
   η : ℝ
+  /-- The constant `ϖ`. -/
   ϖ : ℝ
+  /-- The constant `ϖ` is positive. -/
   ϖ_pos : 0 < ϖ
 
 /-! #### Algebraic properties on radial test fields -/
@@ -333,13 +338,13 @@ variable (U V W : radialTest)
 (U : R3 → St5) + lapIter k (V : R3 → St5)`. -/
 theorem lapIter_add' (k : ℕ) : lapIter k ((U + V : radialTest) : R3 → St5) =
     lapIter k (U : R3 → St5) + lapIter k (V : R3 → St5) :=
-  lapIter_add k U.2.1 V.2.1
+  lapIter_add k U.property.1 V.property.1
 
 /-- The iterated Laplacian of `((c • V : radialTest) : R3 → St5)` at order `k` equals `c • lapIter
 k (V : R3 → St5)`. -/
 theorem lapIter_smul' (k : ℕ) (c : ℂ) : lapIter k ((c • V : radialTest) : R3 → St5) =
     c • lapIter k (V : R3 → St5) :=
-  lapIter_smul k V.2.1 c
+  lapIter_smul k V.property.1 c
 
 /-- Assume `c` is continuous, `F1` is continuous, `F2` is continuous, `G` is continuous, and `G`
 has compact support. Then `∫ X, (c X : ℂ) * wInner (F1 X + F2 X) (G X)` equals `(∫ X, (c X : ℂ) *
@@ -362,7 +367,8 @@ R3 → St5) W + xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W`. -/
 theorem xInner_add_left' :
     xInner p.φ1 p.η p.ϖ n ((U + V : radialTest) : R3 → St5) W =
       xInner p.φ1 p.η p.ϖ n (U : R3 → St5) W + xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W := by
-  have hU := U.2.1; have hV := V.2.1; have hW := W.2.1; have hWc := W.2.2.1
+  have hU := U.property.1
+  have hV := V.property.1; have hW := W.property.1; have hWc := W.property.2.1
   have hl : l2Inner p.η ((U + V : radialTest) : R3 → St5) W =
       l2Inner p.η (U : R3 → St5) W + l2Inner p.η (V : R3 → St5) W := by
     unfold l2Inner
@@ -394,7 +400,8 @@ theorem xInner_add_left' :
             exact integrable_finsetSum _ fun i _ ↦ integrable_wInner
               (cont_phi _ p.continuous_φ1 _ _) (contDiff_pd hF i).continuous
               (contDiff_pd cW i).continuous (hasCompactSupport_pd sW i)
-        simp only [pd_add cU cV, Pi.add_apply, wInner_add_left, Finset.sum_add_distrib, mul_add]
+        simp only [pd_add (cU.differentiable (by simp)) (cV.differentiable (by simp)), Pi.add_apply,
+          wInner_add_left, Finset.sum_add_distrib, mul_add]
         exact integral_add (hint _ cU) (hint _ cV)
     rw [ht]; ring
 
@@ -403,7 +410,7 @@ p.ϖ n (V : R3 → St5) W`. -/
 theorem xInner_smul_left' (c : ℂ) :
     xInner p.φ1 p.η p.ϖ n ((c • V : radialTest) : R3 → St5) W =
       conj c * xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W := by
-  have hV := V.2.1
+  have hV := V.property.1
   have hl : l2Inner p.η ((c • V : radialTest) : R3 → St5) W =
       conj c * l2Inner p.η (V : R3 → St5) W := by
     unfold l2Inner
@@ -425,7 +432,8 @@ theorem xInner_smul_left' (c : ℂ) :
         simp only [Pi.smul_apply, wInner_smul_left]; ring
       · rw [← integral_const_mul]
         congr 1; funext X
-        simp only [pd_smul cV, Pi.smul_apply, wInner_smul_left, Finset.mul_sum]
+        simp only [pd_smul (cV.differentiable (by simp)), Pi.smul_apply, wInner_smul_left,
+          Finset.mul_sum]
         refine Finset.sum_congr rfl fun i _ ↦ by ring
     rw [ht]; ring
 
@@ -460,9 +468,10 @@ theorem eq_zero_of_xInner_self (W : radialTest)
       have := p.ϖ_pos
       nlinarith [mul_nonneg this.le h0]
   have hc : Continuous fun X ↦ bracket X ^ p.η * wNormSq ((W : R3 → St5) X) :=
-    (continuous_bracket_rpow _).mul (by have := W.2.1.continuous; unfold wNormSq; fun_prop)
+    (continuous_bracket_rpow _).mul (by have := W.property.1.continuous; unfold wNormSq; fun_prop)
   have hi : Integrable fun X ↦ bracket X ^ p.η * wNormSq ((W : R3 → St5) X) :=
-    hc.integrable_of_hasCompactSupport (W.2.2.1.mono fun X hX h0 ↦ hX (by simp [h0, wNormSq]))
+    hc.integrable_of_hasCompactSupport
+      (W.property.2.1.mono fun X hX h0 ↦ hX (by simp [h0, wNormSq]))
   have hnn : 0 ≤ fun X ↦ bracket X ^ p.η * wNormSq ((W : R3 → St5) X) := fun X ↦
     mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (wNormSq_nonneg _)
   have hz := (integral_eq_zero_iff_of_nonneg hnn hi).1 hL
@@ -485,12 +494,14 @@ namespace PreX
 
 variable {p : XPar} {n : ℕ}
 
+/-- The additive group structure of the radial test fields. -/
 instance : AddCommGroup (PreX p n) := inferInstanceAs (AddCommGroup ↥radialTest)
 
+/-- The complex vector space structure of the radial test fields. -/
 instance : Module ℂ (PreX p n) := inferInstanceAs (Module ℂ ↥radialTest)
 
 /-- The underlying field. -/
-def toFun (W : PreX p n) : R3 → St5 := (show ↥radialTest from W).1
+def toFun (W : PreX p n) : R3 → St5 := (show ↥radialTest from W).val
 
 /-- The inner-product core. -/
 @[reducible] def core : InnerProductSpace.Core ℂ (PreX p n) where
@@ -503,9 +514,11 @@ def toFun (W : PreX p n) : R3 → St5 := (show ↥radialTest from W).1
   smul_left V W c := xInner_smul_left p n V W c
   definite W h := eq_zero_of_xInner_self p n W h
 
+/-- The norm of `X^n_η` on the radial test fields. -/
 instance : NormedAddCommGroup (PreX p n) :=
   @InnerProductSpace.Core.toNormedAddCommGroup ℂ _ _ _ _ core
 
+/-- The inner product of `X^n_η` on the radial test fields. -/
 instance : InnerProductSpace ℂ (PreX p n) := InnerProductSpace.ofCore core.toCore
 
 end PreX
@@ -856,7 +869,7 @@ theorem ladder_odd (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
       simp [T2, hz X hX, wInner]
   have hN : ladN η W (2 * k + 1) = (-(∫ X, T1 X) - ∫ X, T2 X).re := by
     rw [hRe]
-    show _ = (-(integral volume T1) - integral volume T2).re
+    change _ = (-(integral volume T1) - integral volume T2).re
     exact congrArg Complex.re (by linear_combination hI)
   have ib := integral_three (integrable_dens hW hWc (2 * k + 2) (e + 2))
     (integrable_dens hW hWc (2 * k) (e - 2)) (integrable_dens hW hWc (2 * k + 1) e)
@@ -967,7 +980,7 @@ theorem ladder_even (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
       simp [T2, hz X hX, wInner]
   have hN : ladN η W (2 * k + 2) = (-(∫ X, T1 X) - ∫ X, T2 X).re := by
     rw [hRe]
-    show _ = (-(integral volume T1) - integral volume T2).re
+    change _ = (-(integral volume T1) - integral volume T2).re
     congr 1
   have ib := integral_three (integrable_dens hW hWc (2 * k + 3) (e + 2))
     (integrable_dens hW hWc (2 * k + 1) (e - 2)) (integrable_dens hW hWc (2 * k + 2) e)
@@ -1224,8 +1237,8 @@ theorem xNestedness (p q : XPar) (hφ : p.φ1 = q.φ1)
     have := (hcK X).1; have := bracket_pos X; nlinarith
   have hp0 := p.ϖ_pos
   have hq0 := q.ϖ_pos
-  have hW : ∀ W : radialTest, ContDiff ℝ ∞ (W : R3 → St5) := fun W ↦ W.2.1
-  have hWc : ∀ W : radialTest, HasCompactSupport (W : R3 → St5) := fun W ↦ W.2.2.1
+  have hW : ∀ W : radialTest, ContDiff ℝ ∞ (W : R3 → St5) := fun W ↦ W.property.1
+  have hWc : ∀ W : radialTest, HasCompactSupport (W : R3 → St5) := fun W ↦ W.property.2.1
   -- `ladN p.η 0 ≤ ‖W‖²_{X^n_p}/ϖ_p` and (for `n ≥ 1`) `c^{2n} ladN p.η n ≤ ‖W‖²_{X^n_p}`
   have hL0 : ∀ W : radialTest, ladN p.η W 0 ≤ (1 + 1 / p.ϖ) * xNormSq p.φ1 p.η p.ϖ n W := by
     intro W
@@ -1335,25 +1348,28 @@ def Phi1Weight.par {P : ImplodingProfile} {χ : R3 → ℝ} (w : Phi1Weight P χ
 
 /-! ### Operators on `X^n_{ℂ,η}` -/
 
-/-- If `V` is smooth and `W` is smooth, then `opE bg s` preserves addition. -/
-theorem opE_add (bg : Background) (s : ℝ) {V W : R3 → St5} (hV : ContDiff ℝ ∞ V)
-    (hW : ContDiff ℝ ∞ W) : opE bg s (V + W) = opE bg s V + opE bg s W := by
+/-- If `V` is differentiable and `W` is differentiable, then `opE bg s` preserves addition. -/
+theorem opE_add (bg : Background) (s : ℝ) {V W : R3 → St5} (hV : Differentiable ℝ V)
+    (hW : Differentiable ℝ W) : opE bg s (V + W) = opE bg s V + opE bg s W := by
   funext X
-  simp only [opE, pd_add hV hW, Pi.add_apply, map_add, Finset.sum_add_distrib]
+  simp only [opE, pd_add hV hW, Pi.add_apply,
+    map_add, Finset.sum_add_distrib]
   abel
 
-/-- If `W` is smooth, then `opE bg s` preserves scalar multiplication. -/
-theorem opE_smul (bg : Background) (s : ℝ) {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (c : ℂ) :
+/-- If `W` is differentiable, then `opE bg s` preserves scalar multiplication. -/
+theorem opE_smul (bg : Background) (s : ℝ) {W : R3 → St5} (hW : Differentiable ℝ W) (c : ℂ) :
     opE bg s (c • W) = c • opE bg s W := by
   funext X
-  simp only [opE, pd_smul hW, Pi.smul_apply, map_smul, Finset.smul_sum, smul_add, smul_neg]
+  simp only [opE, pd_smul hW, Pi.smul_apply, map_smul, Finset.smul_sum,
+    smul_add, smul_neg]
 
 /-- A first-order operator `opE bg s` preserving radial test fields, as a linear map on them. -/
 def opRad (bg : Background) (s : ℝ) (h : ∀ W ∈ radialTest, opE bg s W ∈ radialTest) :
     radialTest →ₗ[ℂ] radialTest where
-  toFun W := ⟨opE bg s W, h W W.2⟩
-  map_add' V W := Subtype.ext (opE_add bg s V.2.1 W.2.1)
-  map_smul' c W := Subtype.ext (opE_smul bg s W.2.1 c)
+  toFun W := ⟨opE bg s W, h W W.property⟩
+  map_add' V W := Subtype.ext
+    (opE_add bg s (V.property.1.differentiable (by simp)) (W.property.1.differentiable (by simp)))
+  map_smul' c W := Subtype.ext (opE_smul bg s (W.property.1.differentiable (by simp)) c)
 
 /-- A linear map of radial test fields as a densely defined operator on `X^n_{ℂ,η}` (domain: the
 radial test fields). -/

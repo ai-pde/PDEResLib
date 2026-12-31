@@ -1,5 +1,4 @@
 import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
 
 /-!
 # Uniqueness for autonomous ODEs with a `C¹` (hence locally Lipschitz) field
@@ -9,13 +8,15 @@ For a `C¹` vector field `f : E → E` on a proper (e.g. finite-dimensional) spa
 Lipschitz; Mathlib's Grönwall-based uniqueness (`ODE_solution_unique_of_mem_Icc_right`,
 `ODE_solution_unique_of_mem_Icc`) then applies.
 
-* `LocallyLipschitzODE.exists_lipschitzOnWith_closedBall` — a `C¹` field is Lipschitz on every closed ball.
-* `LocallyLipschitzODE.eqOn_Icc_of_contDiff` — **forward uniqueness** on `[a, b]`: two solutions (continuous on
-  `[a, b]`, right-differentiable on `[a, b)`) with the same value at `a` agree on `[a, b]`.
-* `LocallyLipschitzODE.eqOn_Icc_of_contDiff_two_sided` — uniqueness on `[a, b]` from a common value at an
-  interior time.
-* `LocallyLipschitzODE.eq_of_contDiff_forward` — two forward solutions on `[0, ∞)` with the same initial value
-  agree on `[0, ∞)`.
+* `LocallyLipschitzODE.exists_lipschitzOnWith_closedBall` — a `C¹` field is Lipschitz on every
+  closed ball.
+* `LocallyLipschitzODE.eqOn_Icc_of_contDiff` — **forward uniqueness** on `[a, b]`: two solutions
+  (continuous on `[a, b]`, right-differentiable on `[a, b)`) with the same value at `a` agree on
+  `[a, b]`.
+* `LocallyLipschitzODE.eqOn_Icc_of_contDiff_two_sided` — uniqueness on `[a, b]` from a common value
+  at an interior time.
+* `LocallyLipschitzODE.eq_of_contDiff_forward` — two forward solutions on `[0, ∞)` with the same
+  initial value agree on `[0, ∞)`.
 * `LocallyLipschitzODE.eq_of_contDiff_global` — two global solutions agreeing at one time are equal.
 -/
 

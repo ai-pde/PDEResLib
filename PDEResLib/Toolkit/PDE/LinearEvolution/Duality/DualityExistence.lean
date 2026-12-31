@@ -278,7 +278,8 @@ theorem ae_eq_add_integral_of_forall_integral_mul_deriv_eq {a b c : ℝ} {q w : 
     ((integrableOn_iff_integrable_of_support_subset
       ((Function.support_mul_subset_left _ _).trans (subset_tsupport g))).1
         (hF.continuousOn_mul hg.continuous.continuousOn hgc)).integrableOn
-  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ (by simp [hg0 x hx])]
+  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := Ioo a b)
+    fun x hx ↦ (by simp [hg0 x hx])]
   simp only [smul_eq_mul, mul_sub]
   rw [integral_sub (hint q (hq.integrableOn_compact_subset hgU hgc))
     (hint _ ((hRc.mono (hgU.trans Ioo_subset_Icc_self)).integrableOn_compact hgc))]

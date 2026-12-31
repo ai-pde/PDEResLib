@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.Interface
 /-!
 # Scalar lemmas for the contraction estimate (BCGJVY §9.6, (9.82) to the end)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. BCGJVY close the estimate of the mixed
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. BCGJVY close the estimate of the mixed
 difference energy `E_{mix,Δ} = ε_s⁻¹E_{k+1,Δ} + ε_s^{−4/3}‖W₁_Δ‖²_{X^{2k}_{η_}}` by Grönwall with
 the time-integrated coefficient `G(τ) = C∫₀^τ g/ε_s`, using the integrated dissipation (9.70d).
 In Lean the integral of a non-integrable function is `0`, so we use instead a Lyapunov function:
@@ -117,17 +117,17 @@ theorem primExp_sub_le_df {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (s : ℝ) :
 /-! ### `ε_s` and `R_s` as exponentials -/
 
 /-- `ε_s^p = δ^p e^{−pωs}`. -/
-theorem eps_rpow_eq_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 < δ) (p s : ℝ) :
+theorem eps_rpow_eq_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 ≤ δ) (p s : ℝ) :
     (B'.eps Q δ s) ^ p = δ ^ p * Real.exp (-(p * omega Q.γ B'.r * s)) := by
-  show (δ * Real.exp (-(omega Q.γ B'.r * s))) ^ p = _
-  rw [Real.mul_rpow hδ.le (Real.exp_pos _).le, ← Real.exp_mul]
+  change (δ * Real.exp (-(omega Q.γ B'.r * s))) ^ p = _
+  rw [Real.mul_rpow hδ (Real.exp_pos _).le, ← Real.exp_mul]
   congr 2; ring
 
 /-- `R_s^q = R₀^q e^{(q/r)s}`. -/
 theorem Rs_rpow_eq_df (B' : Background) (q s : ℝ) :
     B'.Rs s ^ q = B'.R0 ^ q * Real.exp (q / B'.r * s) := by
   have hR : 0 ≤ B'.R0 := by linarith [B'.one_le_R0]
-  show (B'.R0 * Real.exp (s / B'.r)) ^ q = _
+  change (B'.R0 * Real.exp (s / B'.r)) ^ q = _
   rw [Real.mul_rpow hR (Real.exp_pos _).le, ← Real.exp_mul]
   congr 2; ring
 
@@ -139,10 +139,10 @@ def phiPrim_df (B' : Background) (Q : CollisionOperator) (δ A1 A2 A3 s : ℝ) :
     primExp_df (A2 * B'.R0 ^ (-B'.r + 1)) ((B'.r - 1) / B'.r) s +
     primExp_df (A3 * δ ^ (1 / 3 - 4 * ell)) ((1 / 3 - 4 * ell) * omega Q.γ B'.r) s
 
-/-- If `0 < δ` and `0 < omega Q.γ B'.r`, then the derivative of `phiPrim_df B' Q δ A1 A2 A3` at
+/-- If `0 ≤ δ` and `0 < omega Q.γ B'.r`, then the derivative of `phiPrim_df B' Q δ A1 A2 A3` at
 `s` is `A1 * (B'.eps Q δ s) ^ (1 / 2 : ℝ) + A2 * B'.Rs s ^ (-B'.r + 1) + A3 * (B'.eps Q δ s) ^ (1
 / 3 - 4 * ell)`. -/
-theorem hasDerivAt_phiPrim_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 < δ)
+theorem hasDerivAt_phiPrim_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 ≤ δ)
     (hω : 0 < omega Q.γ B'.r) (A1 A2 A3 s : ℝ) :
     HasDerivAt (phiPrim_df B' Q δ A1 A2 A3)
       (A1 * (B'.eps Q δ s) ^ (1 / 2 : ℝ) + A2 * B'.Rs s ^ (-B'.r + 1) +

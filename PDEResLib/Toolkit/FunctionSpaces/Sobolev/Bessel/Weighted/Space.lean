@@ -121,9 +121,10 @@ theorem smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight (ℓ ℓ' : ℝ) (f 
   rw [smulLeftCLM_smulLeftCLM_apply (hasTemperateGrowth_bracketWeight ℓ)
     (hasTemperateGrowth_bracketWeight ℓ'), bracketWeight_mul_bracketWeight]
 
+omit [InnerProductSpace ℝ E] in
 /-- `smulLeftCLM F (bracketWeight 0) f` equals `f`. -/
 @[simp]
-theorem smulLeftCLM_bracketWeight_zero (f : 𝓢'(E, F)) :
+theorem smulLeftCLM_bracketWeight_zero [NormedSpace ℝ E] (f : 𝓢'(E, F)) :
     smulLeftCLM F (bracketWeight 0) f = f := by
   rw [bracketWeight_zero, smulLeftCLM_const, one_smul]
 
@@ -191,11 +192,13 @@ theorem MemWeightedSobolev.add {f g : 𝓢'(E, F)} (hf : MemWeightedSobolev m �
   rw [memWeightedSobolev_iff, map_add]
   exact MemSobolev.add hf hg
 
+/-- The weighted Sobolev spaces are closed under negation. -/
 theorem MemWeightedSobolev.neg {f : 𝓢'(E, F)} (hf : MemWeightedSobolev m ℓ p f) :
     MemWeightedSobolev m ℓ p (-f) := by
   rw [memWeightedSobolev_iff, map_neg]
   exact MemSobolev.neg hf
 
+/-- The weighted Sobolev spaces are closed under subtraction. -/
 theorem MemWeightedSobolev.sub {f g : 𝓢'(E, F)} (hf : MemWeightedSobolev m ℓ p f)
     (hg : MemWeightedSobolev m ℓ p g) : MemWeightedSobolev m ℓ p (f - g) := by
   rw [memWeightedSobolev_iff, map_sub]
@@ -248,6 +251,8 @@ def weightedSobolevSubmodule (m ℓ : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] : S
   zero_mem' := memWeightedSobolev_zero E F m ℓ p
   smul_mem' c _ h := h.smul c
 
+/-- A tempered distribution lies in `weightedSobolevSubmodule` exactly when it satisfies
+`MemWeightedSobolev`. -/
 theorem mem_weightedSobolevSubmodule_iff {m ℓ : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {u : 𝓢'(E, F)} :
     u ∈ weightedSobolevSubmodule E F m ℓ p ↔ MemWeightedSobolev m ℓ p u :=
   Iff.rfl
@@ -312,7 +317,7 @@ theorem ext {u v : WeightedBesselPotentialSpace E F m ℓ p}
 Sobolev membership condition. -/
 theorem memWeightedSobolev (u : WeightedBesselPotentialSpace E F m ℓ p) :
     MemWeightedSobolev m ℓ p u.toDistribution :=
-  u.ofWeightedBesselPotentialSpace.2
+  u.ofWeightedBesselPotentialSpace.property
 
 /-- The element of `H^{m,p}_ℓ` defined by a tempered distribution in `H^{m,p}_ℓ`. -/
 def ofMemWeightedSobolev {u : 𝓢'(E, F)} (h : MemWeightedSobolev m ℓ p u) :
@@ -535,6 +540,7 @@ variable (E F p) in
 def lpₗᵢ : WeightedBesselPotentialSpace E F 0 0 p ≃ₗᵢ[ℂ] Lp F p (volume : Measure E) :=
   (toBesselₗᵢ E F 0 0 p).trans (BesselPotentialSpace.besselLpₗᵢ E F 0 p)
 
+/-- For `m = ℓ = 0` the underlying distribution is that of the corresponding `L^p` function. -/
 theorem toDistribution_eq_lpₗᵢ (u : WeightedBesselPotentialSpace E F 0 0 p) :
     u.toDistribution = (lpₗᵢ E F p u : 𝓢'(E, F)) :=
   toDistribution_eq_besselLp_of_zero u
@@ -589,6 +595,7 @@ theorem norm_inclusion_apply_le {m' : ℝ} (h : m ≤ m')
   exact (BesselPotentialSpace.norm_inclusion_apply_le h _).trans_eq
     ((toBesselₗᵢ E F' m' ℓ 2).norm_map u)
 
+/-- The inclusion for a smaller order `m` has norm at most `1`. -/
 theorem norm_inclusion_le {m' : ℝ} (h : m ≤ m') : ‖inclusion F' (E := E) (ℓ := ℓ) h‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ by
     rw [one_mul]
@@ -609,24 +616,28 @@ theorem norm_dualPairing_le (u : WeightedBesselPotentialSpace E F' m ℓ 2)
     (v : WeightedBesselPotentialSpace E F' (-m) (-ℓ) 2) : ‖dualPairing u v‖ ≤ ‖u‖ * ‖v‖ :=
   norm_inner_le_norm _ _
 
+/-- The dual pairing is additive in the first argument. -/
 theorem dualPairing_add_left (u u' : WeightedBesselPotentialSpace E F' m ℓ 2)
     (v : WeightedBesselPotentialSpace E F' (-m) (-ℓ) 2) :
     dualPairing (u + u') v = dualPairing u v + dualPairing u' v := by
   simp only [dualPairing, ← toBesselₗ_apply, map_add, BesselPotentialSpace.besselLp_add,
     inner_add_left]
 
+/-- The dual pairing is additive in the second argument. -/
 theorem dualPairing_add_right (u : WeightedBesselPotentialSpace E F' m ℓ 2)
     (v v' : WeightedBesselPotentialSpace E F' (-m) (-ℓ) 2) :
     dualPairing u (v + v') = dualPairing u v + dualPairing u v' := by
   simp only [dualPairing, ← toBesselₗ_apply, map_add, BesselPotentialSpace.besselLp_add,
     inner_add_right]
 
+/-- The dual pairing is conjugate-homogeneous in the first argument. -/
 theorem dualPairing_smul_left (c : ℂ) (u : WeightedBesselPotentialSpace E F' m ℓ 2)
     (v : WeightedBesselPotentialSpace E F' (-m) (-ℓ) 2) :
     dualPairing (c • u) v = (starRingEnd ℂ) c * dualPairing u v := by
   simp only [dualPairing, ← toBesselₗ_apply, map_smul, BesselPotentialSpace.besselLp_smul,
     inner_smul_left]
 
+/-- The dual pairing is homogeneous in the second argument. -/
 theorem dualPairing_smul_right (c : ℂ) (u : WeightedBesselPotentialSpace E F' m ℓ 2)
     (v : WeightedBesselPotentialSpace E F' (-m) (-ℓ) 2) :
     dualPairing u (c • v) = c * dualPairing u v := by
@@ -643,10 +654,11 @@ theorem _root_.PDEResLib.inner_bracketWeight_smul_bracketWeight_neg_smul (a : �
     ← mul_assoc, ← Complex.ofReal_mul, ← Real.rpow_add (bracket_pos v), add_neg_cancel,
     Real.rpow_zero, Complex.ofReal_one, one_mul]
 
-omit [CompleteSpace F'] in
+omit [CompleteSpace F'] [InnerProductSpace ℂ F'] in
 /-- `𝓕 (SchwartzMap.fourierMultiplierCLM F' (bracketWeight a) f) ξ` equals `bracketWeight a ξ • 𝓕
 f ξ`. -/
-theorem _root_.PDEResLib.fourier_fourierMultiplierCLM_bracketWeight [CompleteSpace F'] (a : ℝ)
+theorem _root_.PDEResLib.fourier_fourierMultiplierCLM_bracketWeight [NormedSpace ℂ F']
+    [CompleteSpace F'] (a : ℝ)
     (f : 𝓢(E, F')) (ξ : E) :
     𝓕 (SchwartzMap.fourierMultiplierCLM F' (bracketWeight a) f) ξ = bracketWeight a ξ • 𝓕 f ξ := by
   rw [SchwartzMap.fourierMultiplierCLM_apply, FourierTransform.fourier_fourierInv_eq,

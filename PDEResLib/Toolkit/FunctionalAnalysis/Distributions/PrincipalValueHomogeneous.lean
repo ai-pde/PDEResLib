@@ -1,7 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.HomogeneousDistributions
 import PDEResLib.Toolkit.MeasureTheory.Integrals.PolarCoordinates
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Principal value of a homogeneous kernel of degree `−d` with vanishing spherical mean
@@ -32,7 +30,6 @@ Main results (namespace `Distrib.PVHomogeneous`):
 open MeasureTheory Set Filter Topology Metric
 open scoped ContDiff
 
-set_option linter.unusedSectionVars false
 
 namespace Distrib.PVHomogeneous
 
@@ -49,15 +46,15 @@ theorem integrable_of_toSphere_mul (G : E → ℝ) (g : sphere (0 : E) 1 → ℝ
     (hg : Integrable g (volume : Measure E).toSphere)
     (hh : IntegrableOn (fun r : ℝ ↦ r ^ (dim E - 1) * h r) (Ioi (0 : ℝ))) :
     Integrable G (volume : Measure E) := by
-  have hh' : Integrable (fun r : Ioi (0 : ℝ) ↦ h r.1) (Measure.volumeIoiPow (dim E - 1)) := by
+  have hh' : Integrable (fun r : Ioi (0 : ℝ) ↦ h r.val) (Measure.volumeIoiPow (dim E - 1)) := by
     rw [integrableOn_iff_comap_subtypeVal measurableSet_Ioi] at hh
     simp only [Measure.volumeIoiPow]
     rw [integrable_withDensity_iff_integrable_smul' (by fun_prop)
       (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
     refine hh.congr (Eventually.of_forall fun r ↦ ?_)
     simp only [Function.comp_apply, smul_eq_mul]
-    rw [ENNReal.toReal_ofReal (pow_nonneg r.2.out.le _)]
-  have hprod : Integrable (fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ g p.1 * h p.2.1)
+    rw [ENNReal.toReal_ofReal (pow_nonneg r.property.out.le _)]
+  have hprod : Integrable (fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ g p.1 * h p.2.val)
       ((volume : Measure E).toSphere.prod (Measure.volumeIoiPow (dim E - 1))) :=
     hg.mul_prod hh'
   rw [← (volume : Measure E).measurePreserving_homeomorphUnitSphereProd.integrable_comp_emb
@@ -67,10 +64,10 @@ theorem integrable_of_toSphere_mul (G : E → ℝ) (g : sphere (0 : E) 1 → ℝ
   refine hprod.congr (Eventually.of_forall fun x ↦ ?_)
   simp only [Function.comp_apply]
   set p := homeomorphUnitSphereProd E x with hp
-  have h1 : (p.2.1 • (p.1 : E)) = (x : E) := by
+  have h1 : (p.2.val • (p.1 : E)) = (x : E) := by
     have := congrArg Subtype.val ((homeomorphUnitSphereProd E).symm_apply_apply x)
     rwa [homeomorphUnitSphereProd_symm_apply_coe] at this
-  have := hG p.1 p.2.1 p.2.2
+  have := hG p.1 p.2.val p.2.property
   rw [h1] at this
   exact this.symm
 
@@ -79,6 +76,8 @@ theorem integrable_of_toSphere_mul (G : E → ℝ) (g : sphere (0 : E) 1 → ℝ
 /-- The set `{x | ε < ‖x‖ ≤ a}` (an annulus). -/
 def annulus (ε a : ℝ) : Set E := {x : E | ε < ‖x‖ ∧ ‖x‖ ≤ a}
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [(volume : Measure E).IsAddHaarMeasure]
+    [NormedSpace ℝ E] in
 /-- `annulus (E := E) ε a` is measurable. -/
 theorem measurableSet_annulus (ε a : ℝ) : MeasurableSet (annulus (E := E) ε a) := by
   unfold annulus
@@ -86,18 +85,25 @@ theorem measurableSet_annulus (ε a : ℝ) : MeasurableSet (annulus (E := E) ε 
   exact (measurableSet_lt measurable_const measurable_norm).inter
     (measurableSet_le measurable_norm measurable_const)
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [(volume : Measure E).IsAddHaarMeasure]
+    [NormedSpace ℝ E] in
 /-- `{x : E | ε < ‖x‖}` is measurable. -/
 theorem measurableSet_gtNorm (ε : ℝ) : MeasurableSet {x : E | ε < ‖x‖} :=
   measurableSet_lt measurable_const measurable_norm
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [BorelSpace E]
+  [(volume : Measure E).IsAddHaarMeasure] [NormedSpace ℝ E] [MeasureSpace E] in
 /-- `(u : E)` is nonzero. -/
 theorem sphere_coe_ne_zero (u : sphere (0 : E) 1) : (u : E) ≠ 0 :=
   ne_zero_of_mem_sphere one_ne_zero u
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [BorelSpace E]
+  [(volume : Measure E).IsAddHaarMeasure] [MeasureSpace E] in
 /-- If `0 ≤ r`, then the norm of `r • (u : E)` equals `r`. -/
 theorem norm_smul_sphere (u : sphere (0 : E) 1) {r : ℝ} (hr : 0 ≤ r) : ‖r • (u : E)‖ = r := by
-  rw [norm_smul_of_nonneg hr, mem_sphere_zero_iff_norm.mp u.2, mul_one]
+  rw [norm_smul_of_nonneg hr, mem_sphere_zero_iff_norm.mp u.property, mul_one]
 
+omit [BorelSpace E] [(volume : Measure E).IsAddHaarMeasure] [MeasureSpace E] in
 /-- The radial factor: `r^{d−1} · r^{−d} = r⁻¹` for `r > 0`. -/
 theorem pow_mul_rpow_neg_dim {r : ℝ} (hr : 0 < r) :
     r ^ (dim E - 1) * r ^ (-(dim E : ℝ)) = r⁻¹ := by
@@ -106,6 +112,8 @@ theorem pow_mul_rpow_neg_dim {r : ℝ} (hr : 0 < r) :
   rw [Real.rpow_neg hr.le, Real.rpow_natCast, hk, Nat.add_sub_cancel, pow_succ]
   field_simp
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [BorelSpace E]
+  [(volume : Measure E).IsAddHaarMeasure] [MeasureSpace E] in
 /-- Homogeneity evaluated at a point of the unit sphere: `F (r • u) = r^{−d} F u`. -/
 theorem hom_smul_sphere {F : E → ℝ}
     (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → F (r • x) = r ^ (-(dim E : ℝ)) * F x)
@@ -113,6 +121,8 @@ theorem hom_smul_sphere {F : E → ℝ}
     F (r • (u : E)) = r ^ (-(dim E : ℝ)) * F u :=
   hhom r hr u (sphere_coe_ne_zero u)
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [BorelSpace E]
+  [(volume : Measure E).IsAddHaarMeasure] [MeasureSpace E] in
 /-- `|F|` is homogeneous of degree `−d` whenever `F` is. -/
 theorem abs_hom {F : E → ℝ}
     (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → F (r • x) = r ^ (-(dim E : ℝ)) * F x) :
@@ -120,17 +130,22 @@ theorem abs_hom {F : E → ℝ}
   intro r hr x hx
   rw [hhom r hr x hx, abs_mul, abs_of_pos (Real.rpow_pos_of_pos hr _)]
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [BorelSpace E]
+  [(volume : Measure E).IsAddHaarMeasure] [NormedSpace ℝ E] [MeasureSpace E] in
 /-- The restriction of `F` to the unit sphere is continuous. -/
 theorem continuous_sphereRestrict {F : E → ℝ} (hfc : ContinuousOn F {0}ᶜ) :
     Continuous (fun u : sphere (0 : E) 1 ↦ F u) :=
   hfc.comp_continuous continuous_subtypeVal fun u ↦ sphere_coe_ne_zero u
 
+omit [Nontrivial E] in
 /-- The restriction of `F` to the unit sphere is integrable for the surface measure. -/
 theorem integrable_sphereRestrict {F : E → ℝ} (hfc : ContinuousOn F {0}ᶜ) :
     Integrable (fun u : sphere (0 : E) 1 ↦ F u) (volume : Measure E).toSphere :=
   integrableOn_univ.mp
     ((continuous_sphereRestrict hfc).continuousOn.integrableOn_compact isCompact_univ)
 
+omit [Nontrivial E] in
+/-- A function continuous away from `0` is integrable on the unit sphere. -/
 theorem integrable_abs_sphereRestrict {F : E → ℝ} (hfc : ContinuousOn F {0}ᶜ) :
     Integrable (fun u : sphere (0 : E) 1 ↦ |F u|) (volume : Measure E).toSphere :=
   (integrable_sphereRestrict hfc).abs
@@ -172,11 +187,11 @@ theorem setIntegral_annulus_of_hom {F : E → ℝ}
     have hn : ‖r • (u : E)‖ = r := norm_smul_sphere u hr.le
     by_cases hmem : r ∈ Ioc ε a
     · have hx : r • (u : E) ∈ annulus ε a := by
-        show ε < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ ≤ a
+        change ε < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ ≤ a
         rw [hn]; exact hmem
       rw [indicator_of_mem hx, indicator_of_mem hmem, hom_smul_sphere hhom u hr, mul_comm]
     · have hx : r • (u : E) ∉ annulus ε a := by
-        show ¬ (ε < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ ≤ a)
+        change ¬ (ε < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ ≤ a)
         rw [hn]; exact hmem
       rw [indicator_of_notMem hx, indicator_of_notMem hmem, mul_zero]
 
@@ -210,7 +225,8 @@ theorem integrableOn_abs_mul_norm_closedBall {f : E → ℝ} (hfc : ContinuousOn
     by_cases hmem : r ∈ Ioc 0 a
     · have hx : r • (u : E) ∈ closedBall (0 : E) a := by
         rw [mem_closedBall_zero_iff, hn]; exact hmem.2
-      rw [indicator_of_mem hx, indicator_of_mem hmem, hn, abs_hom hhom r hr u (sphere_coe_ne_zero u)]
+      rw [indicator_of_mem hx, indicator_of_mem hmem, hn,
+        abs_hom hhom r hr u (sphere_coe_ne_zero u)]
       ring
     · have hx : r • (u : E) ∉ closedBall (0 : E) a := by
         rw [mem_closedBall_zero_iff, hn]; exact fun h ↦ hmem ⟨hr, h⟩
@@ -225,12 +241,12 @@ theorem integrableOn_abs_mul_norm_closedBall {f : E → ℝ} (hfc : ContinuousOn
       rw [inv_mul_cancel₀ hr'.ne']
     · simp [indicator_of_notMem hmem]
 
-/-- If `∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x` and `0 < a`, then
+/-- If `∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x` and `0 ≤ a`, then
 `∫ x in closedBall (0 : E) a, |f x| * ‖x‖` equals `(∫ u : sphere (0 : E) 1, |f u| ∂(volume :
 Measure E).toSphere) * a`. -/
 theorem setIntegral_abs_mul_norm_closedBall {f : E → ℝ}
     (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x)
-    {a : ℝ} (ha : 0 < a) :
+    {a : ℝ} (ha : 0 ≤ a) :
     ∫ x in closedBall (0 : E) a, |f x| * ‖x‖ =
       (∫ u : sphere (0 : E) 1, |f u| ∂(volume : Measure E).toSphere) * a := by
   rw [← integral_indicator measurableSet_closedBall]
@@ -251,13 +267,14 @@ theorem setIntegral_abs_mul_norm_closedBall {f : E → ℝ}
           have hI : Ioi (0 : ℝ) ∩ Ioc 0 a = Ioc 0 a := inter_eq_right.mpr fun r hr ↦ hr.1
           rw [setIntegral_indicator measurableSet_Ioc, hI]
       _ = a := by
-          rw [setIntegral_const, Real.volume_real_Ioc_of_le ha.le, smul_eq_mul, sub_zero, mul_one]
+          rw [setIntegral_const, Real.volume_real_Ioc_of_le ha, smul_eq_mul, sub_zero, mul_one]
   · intro u r hr
     have hn : ‖r • (u : E)‖ = r := norm_smul_sphere u hr.le
     by_cases hmem : r ∈ Ioc 0 a
     · have hx : r • (u : E) ∈ closedBall (0 : E) a := by
         rw [mem_closedBall_zero_iff, hn]; exact hmem.2
-      rw [indicator_of_mem hx, indicator_of_mem hmem, hn, abs_hom hhom r hr u (sphere_coe_ne_zero u)]
+      rw [indicator_of_mem hx, indicator_of_mem hmem, hn,
+        abs_hom hhom r hr u (sphere_coe_ne_zero u)]
       ring
     · have hx : r • (u : E) ∉ closedBall (0 : E) a := by
         rw [mem_closedBall_zero_iff, hn]; exact fun h ↦ hmem ⟨hr, h⟩
@@ -265,6 +282,7 @@ theorem setIntegral_abs_mul_norm_closedBall {f : E → ℝ}
 
 /-! ### Non-integrability near the origin (part (i)) -/
 
+omit [Nontrivial E] in
 /-- If `f ≠ 0` somewhere off the origin, the spherical integral of `|f|` is positive. -/
 theorem integral_abs_sphere_pos {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
     (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x)
@@ -278,7 +296,7 @@ theorem integral_abs_sphere_pos {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
     intro h0
     apply hfx
     have hxu : x = ‖x‖ • (u : E) := by
-      show x = ‖x‖ • (‖x‖⁻¹ • x)
+      change x = ‖x‖ • (‖x‖⁻¹ • x)
       rw [smul_smul, mul_inv_cancel₀ hn.ne', one_smul]
     rw [hxu, hom_smul_sphere hhom u hn, h0, mul_zero]
   have hcont : Continuous (fun u : sphere (0 : E) 1 ↦ |f u|) :=
@@ -349,6 +367,7 @@ noncomputable def pvValueAt (f φ : E → ℝ) (a : ℝ) : ℝ :=
 /-- The principal value `⟨PV f, φ⟩` (formula (7) with `a = 1`). -/
 noncomputable def pvValue (f φ : E → ℝ) : ℝ := pvValueAt f φ 1
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [NormedSpace ℝ E] in
 /-- `f ψ` is integrable on `{|x| > ε}` for `ψ` continuous with compact support. -/
 theorem integrableOn_mul_gtNorm {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ) {ψ : E → ℝ}
     (hψc : Continuous ψ) (hψs : HasCompactSupport ψ) {ε : ℝ} (hε : 0 < ε) :
@@ -364,10 +383,11 @@ theorem integrableOn_mul_gtNorm {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ) {�
   have hK : IntegrableOn (fun x ↦ f x * ψ x) K := hcont.integrableOn_compact hKc
   refine hK.of_forall_sdiff_eq_zero (measurableSet_gtNorm ε) fun x hx ↦ ?_
   have hxs : x ∉ tsupport ψ := fun h ↦ hx.2 ⟨h, by
-    show ε ≤ ‖x‖
+    change ε ≤ ‖x‖
     exact le_of_lt hx.1⟩
   rw [image_eq_zero_of_notMem_tsupport hxs, mul_zero]
 
+omit [Nontrivial E] in
 /-- `f` is integrable on every annulus `{ε < |x| ≤ a}`, `ε > 0`. -/
 theorem integrableOn_annulus {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ) {ε : ℝ} (hε : 0 < ε)
     (a : ℝ) : IntegrableOn f (annulus ε a) := by
@@ -387,6 +407,8 @@ theorem integrableOn_annulus {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ) {ε :
     exact absurd h (not_le.mpr hε)
   exact ((hfc.mono hKsub).integrableOn_compact hKc).mono_set fun x hx ↦ ⟨hx.1.le, hx.2⟩
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [BorelSpace E]
+  [(volume : Measure E).IsAddHaarMeasure] [MeasureSpace E] in
 /-- **Mean-value estimate (5)**: `|φ x − φ 0| ≤ M ‖x‖` on `closedBall 0 a` when
 `‖∇φ‖ ≤ M` there. -/
 theorem abs_sub_le_of_fderiv_bound {φ : E → ℝ} (hφ : Differentiable ℝ φ) {a M : ℝ}
@@ -419,7 +441,7 @@ theorem integrableOn_mul_sub_closedBall {f : E → ℝ} (hfc : ContinuousOn f {0
 theorem abs_setIntegral_mul_sub_closedBall_le {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
     (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x)
     {φ : E → ℝ} (hφ : Differentiable ℝ φ) {a M ε : ℝ}
-    (hM : ∀ y ∈ closedBall (0 : E) a, ‖fderiv ℝ φ y‖ ≤ M) (hε : 0 < ε) (hεa : ε ≤ a) :
+    (hM : ∀ y ∈ closedBall (0 : E) a, ‖fderiv ℝ φ y‖ ≤ M) (hε : 0 ≤ ε) (hεa : ε ≤ a) :
     |∫ x in closedBall (0 : E) ε, f x * (φ x - φ 0)| ≤
       M * ((∫ u : sphere (0 : E) 1, |f u| ∂(volume : Measure E).toSphere) * ε) := by
   have hsub : closedBall (0 : E) ε ⊆ closedBall 0 a := closedBall_subset_closedBall hεa
@@ -518,14 +540,18 @@ theorem truncated_sub_pvValueAt {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
   rw [hsplit, hunion, hu]
   ring
 
+omit [Nontrivial E] [BorelSpace E] [(volume : Measure E).IsAddHaarMeasure] [MeasureSpace E] in
 /-- The derivative of a test function is bounded on every closed ball. -/
 theorem exists_fderiv_bound (φ : TestFn E) (a : ℝ) :
     ∃ M : ℝ, ∀ y ∈ closedBall (0 : E) a, ‖fderiv ℝ (φ : E → ℝ) y‖ ≤ M :=
   (isCompact_closedBall (0 : E) a).exists_bound_of_continuousOn
-    ((φ.2.2.fderiv_right (m := ∞) le_rfl).continuous.continuousOn)
+    ((φ.property.2.fderiv_right (m := ∞) le_rfl).continuous.continuousOn)
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [BorelSpace E]
+  [(volume : Measure E).IsAddHaarMeasure] [MeasureSpace E] in
+/-- A test function is differentiable. -/
 theorem testFn_differentiable (φ : TestFn E) : Differentiable ℝ (φ : E → ℝ) :=
-  φ.2.2.differentiable (by decide)
+  φ.property.2.differentiable (by decide)
 
 /-- **Existence of the principal value (7)** with an arbitrary cut-off radius `a > 0`:
 `∫_{|x|>ε} f φ → pvValueAt f φ a` as `ε ↓ 0`. -/
@@ -541,9 +567,9 @@ theorem tendsto_truncated_at {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
   refine squeeze_zero' (g := fun ε ↦ M * (c * ε)) (Eventually.of_forall fun _ ↦ norm_nonneg _)
     ?_ ?_
   · filter_upwards [Ioc_mem_nhdsGT ha] with ε hε
-    rw [truncated_sub_pvValueAt hfc hhom hmean hφd φ.2.1 hM hε.1 hε.2, norm_neg,
+    rw [truncated_sub_pvValueAt hfc hhom hmean hφd φ.property.1 hM hε.1 hε.2, norm_neg,
       Real.norm_eq_abs]
-    exact abs_setIntegral_mul_sub_closedBall_le hfc hhom hφd hM hε.1 hε.2
+    exact abs_setIntegral_mul_sub_closedBall_le hfc hhom hφd hM hε.1.le hε.2
   · have : Tendsto (fun ε : ℝ ↦ M * (c * ε)) (𝓝 0) (𝓝 (M * (c * 0))) :=
       (continuous_const.mul (continuous_const.mul continuous_id)).tendsto 0
     rw [mul_zero, mul_zero] at this
@@ -563,10 +589,13 @@ theorem pvValueAt_eq_pvValue {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
     (hmean : ∫ u : sphere (0 : E) 1, f u ∂(volume : Measure E).toSphere = 0)
     (φ : TestFn E) {a : ℝ} (ha : 0 < a) :
     pvValueAt f (φ : E → ℝ) a = pvValue f (φ : E → ℝ) :=
-  tendsto_nhds_unique (tendsto_truncated_at hfc hhom hmean φ ha) (tendsto_truncated hfc hhom hmean φ)
+  tendsto_nhds_unique (tendsto_truncated_at hfc hhom hmean φ ha)
+    (tendsto_truncated hfc hhom hmean φ)
 
 /-! ### The principal-value distribution -/
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [NormedSpace ℝ E] in
+/-- The truncated integral is additive in the test function. -/
 theorem truncated_add {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ) {φ ψ : E → ℝ}
     (hφc : Continuous φ) (hφs : HasCompactSupport φ) (hψc : Continuous ψ)
     (hψs : HasCompactSupport ψ) {ε : ℝ} (hε : 0 < ε) :
@@ -576,6 +605,9 @@ theorem truncated_add {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ) {φ ψ : E �
   exact integral_add (integrableOn_mul_gtNorm hfc hφc hφs hε)
     (integrableOn_mul_gtNorm hfc hψc hψs hε)
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [BorelSpace E]
+  [(volume : Measure E).IsAddHaarMeasure] [NormedSpace ℝ E] in
+/-- The truncated integral is homogeneous in the test function. -/
 theorem truncated_smul (f φ : E → ℝ) (c ε : ℝ) :
     truncated f (c • φ) ε = c * truncated f φ ε := by
   unfold truncated
@@ -592,17 +624,19 @@ noncomputable def pvDist (f : E → ℝ) (hfc : ContinuousOn f {0}ᶜ)
     have h2 := (tendsto_truncated hfc hhom hmean φ).add (tendsto_truncated hfc hhom hmean ψ)
     refine tendsto_nhds_unique h1 (h2.congr' ?_)
     filter_upwards [self_mem_nhdsWithin] with ε hε
-    show truncated f (φ : E → ℝ) ε + truncated f (ψ : E → ℝ) ε =
+    change truncated f (φ : E → ℝ) ε + truncated f (ψ : E → ℝ) ε =
       truncated f ((φ : E → ℝ) + (ψ : E → ℝ)) ε
-    rw [truncated_add hfc φ.2.2.continuous φ.2.1 ψ.2.2.continuous ψ.2.1 hε]
+    rw [truncated_add hfc φ.property.2.continuous φ.property.1 ψ.property.2.continuous
+      ψ.property.1 hε]
   map_smul' c φ := by
     have h1 := tendsto_truncated hfc hhom hmean (c • φ)
     have h2 := (tendsto_truncated hfc hhom hmean φ).const_mul c
     refine tendsto_nhds_unique h1 (h2.congr' ?_)
     filter_upwards [self_mem_nhdsWithin] with ε _
-    show c * truncated f (φ : E → ℝ) ε = truncated f (c • (φ : E → ℝ)) ε
+    change c * truncated f (φ : E → ℝ) ε = truncated f (c • (φ : E → ℝ)) ε
     rw [truncated_smul]
 
+/-- The principal value distribution, tested against `φ`, is the principal value integral. -/
 theorem pvDist_apply {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
     (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x)
     (hmean : ∫ u : sphere (0 : E) 1, f u ∂(volume : Measure E).toSphere = 0) (φ : TestFn E) :
@@ -624,7 +658,7 @@ theorem abs_pvValue_le {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
   have hsub : closedBall (0 : E) 1 ⊆ closedBall 0 K := closedBall_subset_closedBall hK
   have hM1 : ∀ y ∈ closedBall (0 : E) 1, ‖fderiv ℝ (φ : E → ℝ) y‖ ≤ M₁ :=
     fun y hy ↦ h1 y (hsub hy)
-  have hA := abs_setIntegral_mul_sub_closedBall_le hfc hhom hφd hM1 one_pos le_rfl
+  have hA := abs_setIntegral_mul_sub_closedBall_le hfc hhom hφd hM1 one_pos.le le_rfl
   have houter : ∫ x in {x : E | 1 < ‖x‖}, f x * (φ : E → ℝ) x =
       ∫ x in annulus 1 K, f x * (φ : E → ℝ) x := by
     refine setIntegral_eq_of_subset_of_forall_sdiff_eq_zero (measurableSet_gtNorm 1)
@@ -700,6 +734,7 @@ theorem pvValue_eq_integral_of_notMem_tsupport {f : E → ℝ} (hfc : Continuous
     rw [hvan x hx', mul_zero]
   rw [h1, h2, zero_add]
 
+/-- Against a test function supported away from `0`, the principal value is an ordinary integral. -/
 theorem pvDist_apply_of_notMem_tsupport {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
     (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x)
     (hmean : ∫ u : sphere (0 : E) 1, f u ∂(volume : Measure E).toSphere = 0)
@@ -709,11 +744,12 @@ theorem pvDist_apply_of_notMem_tsupport {f : E → ℝ} (hfc : ContinuousOn f {0
 
 /-! ### Homogeneity of degree `−d` -/
 
+omit [Nontrivial E] in
 /-- **Change of variables `x = r y` in the truncated integral (10)**:
 `∫_{|x|>ε} f(x) φ(x/r) dx = ∫_{|y|>ε/r} f(y) φ(y) dy`. -/
 theorem truncated_dilate {f : E → ℝ}
     (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x)
-    (φ : E → ℝ) {r : ℝ} (hr : 0 < r) {ε : ℝ} (hε : 0 < ε) :
+    (φ : E → ℝ) {r : ℝ} (hr : 0 < r) {ε : ℝ} (hε : 0 ≤ ε) :
     truncated f (fun x ↦ φ (r⁻¹ • x)) ε = truncated f φ (ε / r) := by
   unfold truncated
   set H : E → ℝ := {x : E | ε / r < ‖x‖}.indicator (fun y ↦ f y * φ y) with hH
@@ -726,9 +762,9 @@ theorem truncated_dilate {f : E → ℝ}
     by_cases hx : ε < ‖x‖
     · have hx0 : x ≠ 0 := fun h ↦ by
         rw [h, norm_zero] at hx
-        exact absurd hx (not_lt.mpr hε.le)
+        exact absurd hx (not_lt.mpr hε)
       have hx' : r⁻¹ • x ∈ {x : E | ε / r < ‖x‖} := by
-        show ε / r < ‖r⁻¹ • x‖
+        change ε / r < ‖r⁻¹ • x‖
         rw [hnorm, div_eq_inv_mul]
         exact mul_lt_mul_of_pos_left hx hr'
       have hxm : x ∈ {x : E | ε < ‖x‖} := hx
@@ -737,12 +773,13 @@ theorem truncated_dilate {f : E → ℝ}
       have hne : r ^ (-(dim E : ℝ)) ≠ 0 := (Real.rpow_pos_of_pos hr _).ne'
       field_simp
     · have hx' : r⁻¹ • x ∉ {x : E | ε / r < ‖x‖} := by
-        show ¬ (ε / r < ‖r⁻¹ • x‖)
+        change ¬ (ε / r < ‖r⁻¹ • x‖)
         rw [hnorm, div_eq_inv_mul]
         exact fun h ↦ hx (lt_of_mul_lt_mul_left h hr'.le)
       have hxm : x ∉ {x : E | ε < ‖x‖} := hx
       rw [indicator_of_notMem hxm, hH, indicator_of_notMem hx', mul_zero]
-  rw [← integral_indicator (measurableSet_gtNorm ε), ← integral_indicator (measurableSet_gtNorm (ε / r))]
+  rw [← integral_indicator (measurableSet_gtNorm ε),
+    ← integral_indicator (measurableSet_gtNorm (ε / r))]
   have hfun : (fun x ↦ {x : E | ε < ‖x‖}.indicator (fun x ↦ f x * φ (r⁻¹ • x)) x) =
       fun x ↦ r ^ (-(dim E : ℝ)) * H (r⁻¹ • x) := funext key
   rw [hfun, integral_const_mul, Measure.integral_comp_inv_smul volume H r, smul_eq_mul,
@@ -767,8 +804,8 @@ theorem tendsto_truncated_dilateTest {f : E → ℝ} (hfc : ContinuousOn f {0}�
   have h2 := (tendsto_truncated hfc hhom hmean φ).comp h1
   refine h2.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
-  show truncated f (φ : E → ℝ) (ε / r) = truncated f (fun x ↦ (φ : E → ℝ) (r⁻¹ • x)) ε
-  rw [truncated_dilate hhom (φ : E → ℝ) hr hε]
+  change truncated f (φ : E → ℝ) (ε / r) = truncated f (fun x ↦ (φ : E → ℝ) (r⁻¹ • x)) ε
+  rw [truncated_dilate hhom (φ : E → ℝ) hr hε.le]
 
 /-- `⟨PV f, φ(·/r)⟩ = ⟨PV f, φ⟩` for every `r > 0`. -/
 theorem pvValue_dilateTest {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
@@ -787,12 +824,13 @@ theorem isHomogeneous_pvDist {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
   intro r hr
   ext φ
   rw [pullbackScale_apply, LinearMap.smul_apply, smul_eq_mul]
-  show r ^ (-(dim E : ℝ)) * pvValue f (dilateTest r hr.ne' φ : E → ℝ) =
+  change r ^ (-(dim E : ℝ)) * pvValue f (dilateTest r hr.ne' φ : E → ℝ) =
     r ^ (-(dim E : ℝ)) * pvValue f (φ : E → ℝ)
   rw [pvValue_dilateTest hfc hhom hmean φ hr]
 
 /-! ### Consequences for general compact supports -/
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [NormedSpace ℝ E] in
 /-- If `ψ` is continuous with compact support and `0 ∉ supp ψ`, then `f ψ` is integrable on all
 of `E` (the integral `∫ f ψ` in the agreement statement is a genuine Lebesgue integral). -/
 theorem integrable_mul_of_notMem_tsupport {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ) {ψ : E → ℝ}

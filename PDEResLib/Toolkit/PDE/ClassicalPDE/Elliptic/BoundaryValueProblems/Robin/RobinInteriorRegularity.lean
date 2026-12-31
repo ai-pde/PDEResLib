@@ -147,7 +147,7 @@ theorem exists_smooth_rep_ball (hE : 2 ≤ Module.finrank ℝ E) {Ω : Opens E} 
         ← setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ h0 x fun h ↦ hx (hψB h),
         ← integral_neg]
       refine setIntegral_congr_fun Metric.isOpen_ball.measurableSet fun x hx ↦ ?_
-      show f x * ψ x = -(Δ w x * ψ x)
+      change f x * ψ x = -(Δ w x * ψ x)
       rw [hΔw' x, neg_mul, neg_neg, hχ1 x hx, one_mul]
     -- `∫_B w Δψ = ∫_B Δw ψ` (Green's second identity)
     have e2 : ∫ x in Metric.ball x₀ r, w x * Δ ψ x = ∫ x in Metric.ball x₀ r, Δ w x * ψ x := by
@@ -168,11 +168,11 @@ theorem exists_smooth_rep_ball (hE : 2 ≤ Module.finrank ℝ E) {Ω : Opens E} 
         = Δ (harmonicRep fun x ↦ U x + w x) x - Δ w x := by
       exact hH2.laplacian_sub hw2.contDiffAt
     rw [hsub, hharm x hx, hΔw' x, zero_sub, neg_neg]
-    show χ x * f x = f x
+    change χ x * f x = f x
     rw [hχ1 x hx, one_mul]
   · filter_upwards [hae] with x hx hxB
     have := hx hxB
-    show U x = harmonicRep (fun x ↦ U x + w x) x - w x
+    change U x = harmonicRep (fun x ↦ U x + w x) x - w x
     linarith
 
 /-- **Interior regularity for the weak Poisson equation**: if `U ∈ L¹_loc(Ω)` solves `ΔU = f`

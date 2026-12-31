@@ -1,8 +1,4 @@
 import Mathlib.Analysis.Distribution.Support
-import Mathlib.Analysis.Distribution.TemperedDistribution
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 
@@ -26,7 +22,8 @@ statements about `E_d` (USTC PDE2 Lecture-note Problem 5.2.9, `problem_1390`):
   hypothesis is satisfiable (`exists_hasCausalSymbol`) and determines `E d t` uniquely
   (`HasCausalSymbol.eq_causalFS`); `E d t = 0` for `t ≤ 0` (`HasCausalSymbol.eq_zero_of_nonpos`);
 * `Wave.CausalFS.spacetime E` — the space-time distribution `Φ ↦ ∫ ⟨E(t), Φ(t, ·)⟩ dt` on the test
-  functions `𝓓(ℝ × V, ℂ)` (slices `Φ(t, ·)` are compactly supported smooth functions, hence Schwartz:
+  functions `𝓓(ℝ × V, ℂ)` (slices `Φ(t, ·)` are compactly supported smooth functions, hence
+  Schwartz:
   `sliceSchwartz`); its support `Distribution.dsupport (spacetime E)` is Mathlib's distributional
   support. Causality: `dsupport_spacetime_subset_nonneg` (`supp ⊆ {t ≥ 0}` when `E t = 0` for
   `t ≤ 0`);
@@ -67,6 +64,7 @@ where Lean's `sin 0 / 0 = 0`, is irrelevant for `d ≥ 1`). -/
 def symbol (d : ℕ) (t : ℝ) (ξ : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (2 * π) ^ (-(d : ℝ) / 2) * (if 0 < t then 1 else 0) * (Real.sin (t * ‖ξ‖) / ‖ξ‖)
 
+/-- The causal symbol vanishes for `t ≤ 0`. -/
 theorem symbol_of_nonpos {d : ℕ} {t : ℝ} (ht : t ≤ 0) (ξ : EuclideanSpace ℝ (Fin d)) :
     symbol d t ξ = 0 := by
   simp [symbol, not_lt.mpr ht]
@@ -86,6 +84,7 @@ theorem abs_sin_mul_norm_div_norm_le (t : ℝ) (ξ : V) : |Real.sin (t * ‖ξ�
 
 end Bound
 
+/-- The causal symbol is bounded by a multiple of `|t|`. -/
 theorem abs_symbol_le (d : ℕ) (t : ℝ) (ξ : EuclideanSpace ℝ (Fin d)) :
     |symbol d t ξ| ≤ (2 * π) ^ (-(d : ℝ) / 2) * |t| := by
   unfold symbol
@@ -98,6 +97,7 @@ theorem abs_symbol_le (d : ℕ) (t : ℝ) (ξ : EuclideanSpace ℝ (Fin d)) :
           (abs_nonneg _) (by positivity)
     _ = (2 * π) ^ (-(d : ℝ) / 2) * |t| := by ring
 
+/-- The causal symbol is measurable in the frequency. -/
 theorem measurable_symbol (d : ℕ) (t : ℝ) : Measurable (symbol d t) := by
   unfold symbol
   exact measurable_const.mul
@@ -128,6 +128,7 @@ def unitarySInvCLM : 𝓢(V, ℂ) →L[ℂ] 𝓢(V, ℂ) :=
     ((compCLMOfContinuousLinearEquiv ℂ (scaleEquiv (2 * π)⁻¹ two_pi_inv_ne_zero)) ∘L
       (FourierTransform.fourierCLE ℂ 𝓢(V, ℂ)).symm)
 
+/-- The bundled inverse unitary Fourier transform has the values of `unitaryFTInv`. -/
 theorem unitarySInvCLM_apply (ψ : 𝓢(V, ℂ)) (x : V) :
     unitarySInvCLM ψ x = unitaryFTInv (ψ : V → ℂ) x := by
   have h : unitarySInvCLM ψ = (unitaryConst V : ℂ) •
@@ -135,6 +136,7 @@ theorem unitarySInvCLM_apply (ψ : 𝓢(V, ℂ)) (x : V) :
   rw [h, smul_apply, compCLMOfContinuousLinearEquiv_apply, Function.comp_apply, scaleEquiv_apply,
     fourierInv_coe, unitaryFTInv_eq, Complex.coe_smul]
 
+/-- The bundled inverse unitary Fourier transform as a function. -/
 theorem unitarySInvCLM_coe (ψ : 𝓢(V, ℂ)) : ⇑(unitarySInvCLM ψ) = unitaryFTInv (ψ : V → ℂ) :=
   funext (unitarySInvCLM_apply ψ)
 
@@ -182,6 +184,7 @@ def causalFS (d : ℕ) (t : ℝ) : 𝓢'(EuclideanSpace ℝ (Fin d), ℂ) :=
     ((Lp.toTemperedDistribution (symbolLp d t) : 𝓢(EuclideanSpace ℝ (Fin d), ℂ) →L[ℂ] ℂ) ∘L
       unitarySInvCLM)
 
+/-- The causal fundamental solution at time `t`, tested against `ψ`. -/
 theorem causalFS_apply (d : ℕ) (t : ℝ) (ψ : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) :
     causalFS d t ψ = ∫ ξ, (symbol d t ξ : ℂ) * unitarySInvCLM ψ ξ := by
   change Lp.toTemperedDistribution (symbolLp d t) (unitarySInvCLM ψ) = _
@@ -205,6 +208,7 @@ def HasCausalSymbol (E : (d : ℕ) → ℝ → 𝓢'(EuclideanSpace ℝ (Fin d),
       ∫ ξ, (((2 * π) ^ (-(d : ℝ) / 2) * (if 0 < t then 1 else 0) *
         (Real.sin (t * ‖ξ‖) / ‖ξ‖) : ℝ) : ℂ) * ψ ξ
 
+/-- The causal fundamental solution has the causal symbol. -/
 theorem hasCausalSymbol_causalFS : HasCausalSymbol (fun d t ↦ causalFS d t) :=
   fun d _ t ψ ↦ causalFS_apply_unitaryS d t ψ
 
@@ -265,6 +269,7 @@ theorem hasCompactSupport_slice (Φ : 𝓓((⊤ : TopologicalSpace.Opens (ℝ ×
 def sliceSchwartz (Φ : 𝓓((⊤ : TopologicalSpace.Opens (ℝ × V)), ℂ)) (t : ℝ) : 𝓢(V, ℂ) :=
   (hasCompactSupport_slice Φ t).toSchwartzMap (contDiff_slice Φ t)
 
+/-- The time slice of a test function has the values `Φ (t, x)`. -/
 @[simp] theorem sliceSchwartz_apply (Φ : 𝓓((⊤ : TopologicalSpace.Opens (ℝ × V)), ℂ)) (t : ℝ)
     (x : V) : sliceSchwartz Φ t x = Φ (t, x) := rfl
 
@@ -286,7 +291,7 @@ theorem isVanishingOn_spacetime_neg {E : ℝ → 𝓢'(V, ℂ)} (hE : ∀ t, t �
   intro Φ hΦ
   unfold spacetime
   refine integral_eq_zero_of_ae (ae_of_all _ fun t ↦ ?_)
-  show E t (sliceSchwartz Φ t) = 0
+  change E t (sliceSchwartz Φ t) = 0
   rcases le_or_gt t 0 with ht | ht
   · rw [hE t ht]; rfl
   · rw [sliceSchwartz_eq_zero (fun x ↦ ?_), map_zero]
@@ -343,17 +348,21 @@ def extendZero (d : ℕ) : EuclideanSpace ℝ (Fin d) →ₗᵢ[ℝ] EuclideanSp
     rw [Fin.sum_univ_add]
     simp [Fin.append_left, Fin.append_right]
 
+/-- The extension by zero keeps the first `d` coordinates. -/
 @[simp] theorem extendZero_apply_castAdd (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     extendZero d x (Fin.castAdd 2 i) = x i := by
   simp [extendZero, Fin.append_left]
 
+/-- The last two coordinates of the extension by zero vanish. -/
 @[simp] theorem extendZero_apply_natAdd (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) (i : Fin 2) :
     extendZero d x (Fin.natAdd d i) = 0 := by
   simp [extendZero, Fin.append_right]
 
+/-- The extension by zero preserves the norm. -/
 theorem norm_extendZero (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) : ‖extendZero d x‖ = ‖x‖ :=
   (extendZero d).norm_map x
 
+/-- The squared norm has temperate growth. -/
 theorem hasTemperateGrowth_ofReal_norm_sq {W : Type*} [NormedAddCommGroup W]
     [InnerProductSpace ℝ W] :
     (fun x : W ↦ ((‖x‖ ^ 2 : ℝ) : ℂ)).HasTemperateGrowth :=
@@ -371,6 +380,7 @@ def dimShiftTest (d : ℕ) (φ : 𝓢(EuclideanSpace ℝ (Fin (d + 2)), ℂ)) :
       (compCLMOfAntilipschitz ℂ (extendZero d).toContinuousLinearMap.hasTemperateGrowth
         (extendZero d).antilipschitzWith φ)
 
+/-- Formula for the test function used in the dimension shift. -/
 theorem dimShiftTest_apply (d : ℕ) (φ : 𝓢(EuclideanSpace ℝ (Fin (d + 2)), ℂ))
     (x : EuclideanSpace ℝ (Fin d)) :
     dimShiftTest d φ x = ((2 * π / d : ℝ) : ℂ) * ((‖x‖ ^ 2 : ℝ) : ℂ) * φ (extendZero d x) := by
@@ -395,7 +405,8 @@ For a radial function `u(|·|)` (any `u : ℝ → ℂ`) and a radial Schwartz fu
 related by the dimension shift. This justifies the encoding of the recurrence
 `E_{d+2}(t, r) = (1/(2πt)) ∂_t E_d(t, r)` "for radial distributions" through `dimShiftTest`. -/
 
-/-- `(d + 2) · vol(B^{d+2}) = 2π · vol(B^d)` for the unit balls (`ω_{d+1} = (2π/d) ω_{d−1}`), `d ≥ 1`. -/
+/-- `(d + 2) · vol(B^{d+2}) = 2π · vol(B^d)` for the unit balls (`ω_{d+1} = (2π/d) ω_{d−1}`),
+`d ≥ 1`. -/
 theorem unitBall_volume_real_succ_succ {d : ℕ} (hd : 1 ≤ d) :
     ((d + 2 : ℕ) : ℝ) * (volume : Measure (EuclideanSpace ℝ (Fin (d + 2)))).real (Metric.ball 0 1)
       = 2 * π * (volume : Measure (EuclideanSpace ℝ (Fin d))).real (Metric.ball 0 1) := by
@@ -485,7 +496,7 @@ theorem integral_radial_mul_eq_integral_dimShiftTest {d : ℕ} (hd : 1 ≤ d) (u
     _ = ∫ x : EuclideanSpace ℝ (Fin d), u ‖x‖ * dimShiftTest d φ x := by
         congr 1
         funext x
-        show u ‖x‖ * ((c : ℂ) * ((‖x‖ ^ 2 : ℝ) : ℂ) * φ₀ ‖x‖) = _
+        change u ‖x‖ * ((c : ℂ) * ((‖x‖ ^ 2 : ℝ) : ℂ) * φ₀ ‖x‖) = _
         rw [dimShiftTest_apply, hprof (extendZero d x), norm_extendZero, hc]
 
 /-! ### The Fourier-side recurrence (step (9) of the source) -/

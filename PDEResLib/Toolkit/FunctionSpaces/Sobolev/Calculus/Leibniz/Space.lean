@@ -129,7 +129,7 @@ private theorem norm_smulₗ_le (hψ : ContDiffOn ℝ k ψ Ω)
   refine (PiLp.norm_le_sum_norm _).trans ?_
   rw [Finset.sum_mul, Finset.sum_mul, ← Fin.sum_univ_eq_sum_range]
   simp only [toPiLp_apply]
-  exact Finset.sum_le_sum fun j _ ↦ norm_derivLp_smulₗ_le hψ hM u (Nat.lt_succ_iff.1 j.2)
+  exact Finset.sum_le_sum fun j _ ↦ norm_derivLp_smulₗ_le hψ hM u (Nat.lt_succ_iff.1 j.isLt)
 
 variable (μ Ω p k F) in
 /-- **Multiplication by a smooth function** `ψ ∈ C^k(Ω)` with `‖D^i ψ‖ ≤ M` on `Ω` (`i ≤ k`), as a

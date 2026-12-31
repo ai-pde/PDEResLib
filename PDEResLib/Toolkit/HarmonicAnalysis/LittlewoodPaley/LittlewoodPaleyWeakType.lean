@@ -6,8 +6,8 @@ import PDEResLib.Toolkit.MeasureTheory.Dyadic.CalderonZygmundDecomposition
 # Weak type `(1,1)` of the smooth Littlewood–Paley square function
 
 Let `ψ ∈ 𝓢(ℝⁿ, ℂ)`, `n ≥ 1`, generate a smooth Littlewood–Paley decomposition
-(`LittlewoodPaleySquare.IsSmoothDecomposition ψ`) and `Sf = (∑_k |ψ_k ⋆ f|²)^{1/2}` the square function.
-We prove the **weak type `(1,1)` estimate**
+(`LittlewoodPaleySquare.IsSmoothDecomposition ψ`) and `Sf = (∑_k |ψ_k ⋆ f|²)^{1/2}` the square
+function. We prove the **weak type `(1,1)` estimate**
 
   `|{Sf > λ}| ≤ (C/λ) ‖f‖₁`   for all integrable `f` and `λ > 0`
 
@@ -15,15 +15,16 @@ We prove the **weak type `(1,1)` estimate**
 
 * `f = g + b` at height `λ` (`CalderonZygmund.goodPart`, `badPart`), `‖g‖_∞ ≤ 2^n λ`, `‖g‖₁ ≤ ‖f‖₁`,
   `b = ∑_Q b_Q` with `b_Q = 𝟙_Q (f − ⨍_Q f)` on the Calderón–Zygmund cubes `Q`, `∑_Q |Q| ≤ ‖f‖₁/λ`;
-* `S f ≤ S g + S b` (`squareFunction_le_add`), so `{Sf > λ} ⊆ {Sg > λ/2} ∪ Ω* ∪ ({Sb > λ/2} ∖ Ω*)`, where
-  `Ω* = ⋃_Q Q*` with `Q* = closedBall c_Q (2 n 2^j)` the enlarged cubes, `|Ω*| ≤ (2n)^n |B(0,1)| ‖f‖₁/λ`
-  (`volume_enlargedSet_le`);
+* `S f ≤ S g + S b` (`squareFunction_le_add`), so `{Sf > λ} ⊆ {Sg > λ/2} ∪ Ω* ∪ ({Sb > λ/2} ∖ Ω*)`,
+  where `Ω* = ⋃_Q Q*` with `Q* = closedBall c_Q (2 n 2^j)` the enlarged cubes,
+  `|Ω*| ≤ (2n)^n |B(0,1)| ‖f‖₁/λ` (`volume_enlargedSet_le`);
 * good part: Chebyshev and the `L²` bound, `|{Sg > λ/2}| ≤ 4A ‖g‖₂²/λ² ≤ 4A 2^n ‖f‖₁/λ`;
 * bad part: by the mean-zero property `P_k b_Q (x) = ∫_Q (ψ_k(x − y) − ψ_k(x − c_Q)) b_Q(y) dy`
   (`proj_badPart_eq`), so by the Hörmander condition (`exists_hormander_bound`)
   `∫_{(Q*)ᶜ} ∑_k |P_k b_Q| ≤ C_H ‖b_Q‖₁` (`lintegral_compl_enlargedCube_le`); since
   `S b ≤ ∑_k |P_k b| ≤ ∑_Q ∑_k |P_k b_Q|`, `∫_{(Ω*)ᶜ} Sb ≤ C_H ∑_Q ‖b_Q‖₁ ≤ 2 C_H ‖f‖₁`
-  (`lintegral_compl_enlargedSet_squareFunction_le`), and Chebyshev gives `|{Sb > λ/2} ∖ Ω*| ≤ 4C_H ‖f‖₁/λ`.
+  (`lintegral_compl_enlargedSet_squareFunction_le`), and Chebyshev gives
+  `|{Sb > λ/2} ∖ Ω*| ≤ 4C_H ‖f‖₁/λ`.
 -/
 
 open MeasureTheory SchwartzMap Metric Set CalderonZygmund
@@ -97,11 +98,13 @@ corner `c_Q`). -/
 def enlargedCube (Q : DyadicCube n) : Set (EuclideanSpace ℝ (Fin n)) :=
   closedBall Q.corner (2 * (n * 2 ^ Q.j))
 
+/-- The complement of the enlarged cube. -/
 theorem compl_enlargedCube (Q : DyadicCube n) :
     (enlargedCube Q)ᶜ = {x | 2 * (n * 2 ^ Q.j) < ‖x - Q.corner‖} := by
   ext x
   simp [enlargedCube, mem_closedBall, dist_eq_norm, not_le]
 
+/-- The enlarged cubes are measurable. -/
 theorem measurableSet_enlargedCube (Q : DyadicCube n) : MeasurableSet (enlargedCube Q) :=
   isClosed_closedBall.measurableSet
 
@@ -177,32 +180,36 @@ theorem proj_sub_goodPart_eq_tsum (ψ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) (
   rw [proj, ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := czSet f l)
       (fun y hy ↦ by rw [sub_goodPart_eq_zero_of_notMem hy, mul_zero]),
     ← iUnion_czCubes_subtype,
-    integral_iUnion (fun Q ↦ Q.1.measurableSet_set) pairwise_disjoint_czCubes_subtype
+    integral_iUnion (fun Q ↦ Q.val.measurableSet_set) pairwise_disjoint_czCubes_subtype
       hint.integrableOn]
   refine tsum_congr fun Q ↦ ?_
-  rw [← integral_indicator Q.1.measurableSet_set, proj]
+  rw [← integral_indicator Q.val.measurableSet_set, proj]
   congr 1
   funext y
-  rw [Set.indicator_mul_right, indicator_sub_goodPart Q.2]
+  rw [Set.indicator_mul_right, indicator_sub_goodPart Q.property]
 
 /-- The union `Ω* = ⋃_Q Q*` of the enlarged Calderón–Zygmund cubes. -/
 def enlargedSet (f : EuclideanSpace ℝ (Fin n) → ℂ) (l : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   ⋃ Q ∈ czCubes f l, enlargedCube Q
 
+/-- The union of the enlarged cubes is measurable. -/
 theorem measurableSet_enlargedSet {f : EuclideanSpace ℝ (Fin n) → ℂ} {l : ℝ} :
     MeasurableSet (enlargedSet f l) :=
   MeasurableSet.biUnion countable_czCubes fun Q _ ↦ measurableSet_enlargedCube Q
 
+/-- A point outside the enlarged set is outside each enlarged cube. -/
 theorem compl_enlargedSet_subset {f : EuclideanSpace ℝ (Fin n) → ℂ} {l : ℝ} {Q : DyadicCube n}
     (hQ : Q ∈ czCubes f l) : (enlargedSet f l)ᶜ ⊆ (enlargedCube Q)ᶜ :=
-  Set.compl_subset_compl.mpr (Set.subset_biUnion_of_mem (u := fun Q : DyadicCube n ↦ enlargedCube Q) hQ)
+  Set.compl_subset_compl.mpr
+    (Set.subset_biUnion_of_mem (u := fun Q : DyadicCube n ↦ enlargedCube Q) hQ)
 
 /-- `|Ω*| ≤ (2n)^n |B(0,1)| ‖f‖₁ / λ`. -/
 theorem volume_enlargedSet_le {f : EuclideanSpace ℝ (Fin n) → ℂ} {l : ℝ} (hl : 0 < l) :
     volume (enlargedSet f l) ≤
       ENNReal.ofReal ((2 * n : ℝ) ^ n) * volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1) *
         ((∫⁻ x, ‖f x‖ₑ) / ENNReal.ofReal l) := by
-  refine (measure_biUnion_le volume countable_czCubes fun Q : DyadicCube n ↦ enlargedCube Q).trans ?_
+  refine (measure_biUnion_le volume countable_czCubes fun Q : DyadicCube n ↦
+    enlargedCube Q).trans ?_
   simp_rw [volume_enlargedCube]
   rw [ENNReal.tsum_mul_left]
   gcongr
@@ -238,7 +245,7 @@ theorem lintegral_compl_enlargedSet_squareFunction_le (hn : 0 < n)
           ∑' k : ℤ, ‖proj ψ k (badPart f l (Q : DyadicCube n)) x‖ₑ := lintegral_tsum hmeas
     _ ≤ ∑' Q : czCubes f l, ∫⁻ x in (enlargedCube (Q : DyadicCube n))ᶜ,
           ∑' k : ℤ, ‖proj ψ k (badPart f l (Q : DyadicCube n)) x‖ₑ :=
-        tsum_le_tsum fun Q ↦ lintegral_mono_set (compl_enlargedSet_subset Q.2)
+        tsum_le_tsum fun Q ↦ lintegral_mono_set (compl_enlargedSet_subset Q.property)
     _ ≤ ∑' Q : czCubes f l, C * ∫⁻ x, ‖badPart f l (Q : DyadicCube n) x‖ₑ :=
         tsum_le_tsum fun Q ↦ hbad f hf l Q
     _ = C * ∑' Q : czCubes f l, ∫⁻ x, ‖badPart f l (Q : DyadicCube n) x‖ₑ := ENNReal.tsum_mul_left

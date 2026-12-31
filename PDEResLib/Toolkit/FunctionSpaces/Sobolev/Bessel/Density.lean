@@ -122,6 +122,7 @@ theorem coe_ofSchwartzCLM :
     ⇑(ofSchwartzCLM E F s p) = (ofSchwartz : 𝓢(E, F) → BesselPotentialSpace E F s p) :=
   funext ofSchwartzCLM_apply
 
+/-- The embedding of Schwartz functions into the Bessel potential space is continuous. -/
 theorem continuous_ofSchwartz :
     Continuous (ofSchwartz : 𝓢(E, F) → BesselPotentialSpace E F s p) :=
   coe_ofSchwartzCLM (E := E) (F := F) (s := s) (p := p) ▸ (ofSchwartzCLM E F s p).continuous
@@ -248,7 +249,8 @@ theorem fourierRep_ofSchwartz (f : 𝓢(E, F)) :
     fourierRep (ofSchwartz f : BesselPotentialSpace E F s 2) = (𝓕 f).toLp 2 (hsMeasure E s) := by
   refine Lp.ext ((hsMeasure_absolutelyContinuous s).ae_le ?_)
   filter_upwards [coeFn_fourierRep_ofSchwartz f,
-    (absolutelyContinuous_hsMeasure s).ae_le ((𝓕 f).coeFn_toLp two_ne_zero (hsMeasure E s))] with ξ h₁ h₂
+    (absolutelyContinuous_hsMeasure s).ae_le ((𝓕 f).coeFn_toLp two_ne_zero (hsMeasure E s))] with ξ
+    h₁ h₂
   rw [h₁, h₂]
 
 /-- `‖f‖²_{H^s} = ∫ (1 + ‖ξ‖²)^s ‖𝓕f(ξ)‖² dξ` for a Schwartz function `f`. -/

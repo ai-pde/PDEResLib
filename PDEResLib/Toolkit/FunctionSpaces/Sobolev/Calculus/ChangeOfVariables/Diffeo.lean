@@ -16,7 +16,7 @@ for every `C¹` diffeomorphism `U → Φ(U)`.
 
 * `PDEResLib.tendsto_lintegral_normed_convolution_comp_sub`: mollifications `ρₙ ⋆ g` of
   `g ∈ L¹_loc(V)` converge to `g` in `L¹(Φ(K))`, hence `(ρₙ ⋆ g) ∘ Φ → g ∘ Φ` in `L¹(K)`.
-* `PDEResLib.LocallyIntegrableOn.comp_of_map_le`: `g ∘ Φ ∈ L¹_loc(U)` for `g ∈ L¹_loc(V)`.
+* `MeasureTheory.LocallyIntegrableOn.comp_of_map_le`: `g ∘ Φ ∈ L¹_loc(U)` for `g ∈ L¹_loc(V)`.
 * **Chain rule**: `PDEResLib.HasWeakFDeriv.comp_contDiffOn`; for `E' = E` with an injective `Φ`
   with invertible differential, `PDEResLib.HasWeakFDeriv.comp_of_det_ne_zero`.
 * `PDEResLib.HasWeakFDeriv.weakFDeriv_comp_ae_eq`: `D (u ∘ Φ) = Du(Φ ·) ∘ DΦ` a.e. on `U` for the
@@ -226,7 +226,8 @@ theorem eLpNorm_comp_fderiv_le {Du : E' → E' →L[ℝ] F}
     hDu.comp_of_map_le hΦm (map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
       V.isOpen.measurableSet hΦm hmaps hdom)
   refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-    ((ContinuousLinearMap.compL ℝ E E' F).aestronglyMeasurable_comp₂ hDuΦ hDΦ) (g := Du ∘ Φ) (c := M)
+    ((ContinuousLinearMap.compL ℝ E E' F).aestronglyMeasurable_comp₂ hDuΦ hDΦ)
+    (g := Du ∘ Φ) (c := M)
     (ae_restrict_of_forall_mem U.isOpen.measurableSet fun x hx ↦ ?_) p).trans ?_
   · calc ‖(Du (Φ x)).comp (fderiv ℝ Φ x)‖ ≤ ‖Du (Φ x)‖ * ‖fderiv ℝ Φ x‖ :=
           ContinuousLinearMap.opNorm_comp_le _ _

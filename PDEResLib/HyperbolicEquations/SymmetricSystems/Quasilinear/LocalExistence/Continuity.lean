@@ -96,7 +96,7 @@ theorem IsSolutionOn.norm_sq_le {hs : (n : ℝ) / 2 + 1 < s} {T R : ℝ}
   have hwv : w =ᵐ[volume.restrict (Ioc 0 t)] v := by
     filter_upwards [hwm.ae_eq_mk, ae_restrict_mem measurableSet_Ioc] with τ h1 h2
     have : ‖g τ‖ ≤ R := by rw [hg_def, ← h1]; exact hR τ ⟨h2.1.le, h2.2.trans ht.2⟩
-    show w τ = if ‖g τ‖ ≤ R then g τ else 0
+    change w τ = if ‖g τ‖ ≤ R then g τ else 0
     rw [ite_eq_left this, h1]
   have hvlin := isLinSolution_congr_self a hs hlin hwv
   obtain ⟨u, hu, hub⟩ := lin_existence a hn hm hs ht0 hv hvR (f := 0) MemLp.zero (w 0)
@@ -107,13 +107,13 @@ theorem IsSolutionOn.norm_sq_le {hs : (n : ℝ) / 2 + 1 < s} {T R : ℝ}
       inclusion _ hs1 '' ((realSubmodule (Sp n) s (Fin m) : Set (𝐇[n, m] s)) ∩
         Metric.closedBall 0 (Real.sqrt E)) := by
     filter_upwards [hwv, huv, hub] with τ h1 h2 h3
-    refine ⟨w τ, ⟨(w τ).2, ?_⟩, rfl⟩
+    refine ⟨w τ, ⟨(w τ).property, ?_⟩, rfl⟩
     rw [mem_closedBall_zero_iff]
     simp only [Pi.zero_apply, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
       zero_pow, intervalIntegral.integral_zero, add_zero] at h3
     have : ‖w τ‖ ^ 2 ≤ E := by rw [h1, h2]; exact h3
     exact (le_abs_self _).trans (Real.abs_le_sqrt this)
-  obtain ⟨y, ⟨-, hyB⟩, hyw⟩ := forall_mem_of_ae ht0 h'.continuousOn_incl
+  obtain ⟨y, ⟨-, hyB⟩, hyw⟩ := forall_mem_of_ae ht0.ne h'.continuousOn_incl
     (isClosed_inclusion_image_realSubmodule_closedBall hs1 _) hae t ⟨ht0.le, le_rfl⟩
   rw [inclusion_injective hs1 hyw, mem_closedBall_zero_iff] at hyB
   calc ‖w t‖ ^ 2 ≤ Real.sqrt E ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hyB 2

@@ -8,7 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 
 For a sequence `vⱼ` in a Banach space and scales `0 < εⱼ ≤ 1` with `εⱼ‖vⱼ‖ ≤ 1` for `j ≥ j₀`,
 `B(t) = Σⱼ ψ(t/εⱼ) tʲ/j! vⱼ` (`ψ` a smooth cutoff, `ψ = 1` near `0`) is `C^∞` with
-`B⁽ʲ⁾(0) = vⱼ` (`contDiff_borel`, `iteratedDeriv_borel_zero`). The scales are explicit so that the
+`B⁽ʲ⁾(0) = vⱼ` (`contDiff_borel`). The scales are explicit so that the
 same series can be used in a scale of spaces (`X^{2k}_{ℂ,η}`, all `k`): the condition is checked
 in each space separately. With `Toolkit/Calculus/SmoothGluing.lean` it extends functions that are
 `C^∞` on `[0, ∞)` smoothly to `ℝ` (used for BCGJVY's `A₂` in
@@ -235,7 +235,7 @@ theorem contDiff_borel (hψ : ContDiff ℝ ∞ ψ) (hψ1 : ∀ t, |t| ≤ 1 / 2 
     · simp
   have hsm : Summable fun j ↦ iteratedFDeriv ℝ m (F j) 0 :=
     Summable.of_norm_bounded (hsum m) fun j ↦ hbound m j 0
-  show iteratedDeriv m (fun t ↦ ∑' j, F j t) 0 = v m
+  change iteratedDeriv m (fun t ↦ ∑' j, F j t) 0 = v m
   rw [iteratedDeriv_eq_iteratedFDeriv]
   change (iteratedFDeriv ℝ m (fun t ↦ ∑' j, F j t) 0) (fun _ ↦ 1) = v m
   rw [iteratedFDeriv_tsum_apply hF (fun k _ ↦ hsum k) (fun k j t _ ↦ hbound k j t)

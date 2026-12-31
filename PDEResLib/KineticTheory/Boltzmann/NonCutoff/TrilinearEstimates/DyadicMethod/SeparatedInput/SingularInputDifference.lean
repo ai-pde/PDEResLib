@@ -59,7 +59,7 @@ theorem HasAngularTailBound.lintegral_small_physical_remainder_lineMap_le
           (mul_le_mul_of_nonneg_left ha.2 ht.1)
         _ = 1 := by ring⟩
   have hpair := h.lintegral_physical_relative_min_average_postVel_mul_le hforward hd hs₀ hs hr
-    (ι := ι) κ hκ hκI hΦ.eNorm hT.eNorm hg.eNorm hJ
+    (ι := ι) κ hκ.measurable hκI hΦ.eNorm hT.eNorm hg.eNorm hJ
   have hm := ((hH.fderiv_right (m := 1) (by norm_num)).continuous_fderiv
     (by norm_num)).aestronglyMeasurable (μ := (volume : Measure (Vel d)))
   simp only [J, eLpNorm_eNorm _ hm, eLpNorm_eNorm _ hT.aestronglyMeasurable,
@@ -147,14 +147,14 @@ theorem HasAngularTailBound.lintegral_small_physical_testRemainder_le
 end TaylorRemainder
 
 /-- The near cutoff input difference equals its first-order Taylor remainder
-at fixed partner velocity. The positive cutoff and the integrable kinetic
+at fixed partner velocity. The nonnegative cutoff and the integrable kinetic
 profile imply absolute convergence for Schwartz input and test functions. -/
 theorem HasAngularTailBound.integral_cutoff_near_inputDifference_eq_sub_fderiv
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) {ε : ℝ} (hε : 0 < ε)
     {Φ : ℝ → ℝ} (hΦ : Measurable Φ)
     (hΦi : Integrable (fun z : Vel d ↦ (Φ ‖z‖ : ℂ)))
-    (vs : Vel d) {r : ℝ} (hr : 0 < r) (H : 𝓢(Vel d, ℝ)) (T : 𝓢(Vel d, ℂ)) :
+    (vs : Vel d) {r : ℝ} (hr : 0 ≤ r) (H : 𝓢(Vel d, ℝ)) (T : 𝓢(Vel d, ℂ)) :
     let X := Vel d × sphere (0 : Vel d) 1
     let w (x : X) := postVel x.1 vs x.2
     let ψ (a : ℝ) := if a ≤ r then (1 : ℝ) else 0
@@ -198,7 +198,7 @@ theorem HasAngularTailBound.integral_cutoff_near_inputDifference_eq_sub_fderiv
         (mul_le_mul (SchwartzMap.norm_le_seminorm ℝ D (w x))
           (by simpa only [norm_sub_rev x.1 (w x)] using hx) (norm_nonneg _) (apply_nonneg _ _))
     · simp only [ψ, ite_eq_right hx, zero_mul, abs_zero]
-      exact mul_nonneg (apply_nonneg _ _) hr.le
+      exact mul_nonneg (apply_nonneg _ _) hr
   have hint (F : X → ℝ) (hF : Measurable F) {M : ℝ}
       (hM : ∀ x, |ψ ‖w x - x.1‖ * F x| ≤ M) :
       Integrable (fun x : X ↦ (B x * F x) • T (w x)) μ := by

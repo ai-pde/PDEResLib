@@ -141,7 +141,7 @@ def leray : VectorField d s →L[ℂ] VectorField d s :=
 private theorem comp_leray (u : VectorField d s) (i : d) : component i (leray u) =
     ∑ j, TorusSobolev.mult (leraySymbol i j) (isMultiplier_leraySymbol (s := s) i j) (component j u)
         := by
-  show (∑ j, (TorusSobolev.mult (leraySymbol i j) (isMultiplier_leraySymbol (s := s) i j)).comp
+  change (∑ j, (TorusSobolev.mult (leraySymbol i j) (isMultiplier_leraySymbol (s := s) i j)).comp
     (component j)) u = _
   rw [sum_apply]
   rfl

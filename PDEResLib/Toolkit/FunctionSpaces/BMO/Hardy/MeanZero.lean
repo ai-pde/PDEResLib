@@ -22,14 +22,17 @@ namespace BMO
 
 variable {n : ℕ}
 
+/-- A cube has finite volume. -/
 theorem volume_cube_lt_top (c : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 0 ≤ r) :
     volume (cube c r) < ∞ := by
   rw [volume_cube c hr]; exact ENNReal.ofReal_lt_top
 
+/-- The cube with centre `c` and half-side `r` has volume `(2r)ⁿ`. -/
 theorem volume_real_cube (c : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 0 ≤ r) :
     volume.real (cube c r) = (2 * r) ^ n := by
   rw [measureReal_def, volume_cube c hr, ENNReal.toReal_ofReal (by positivity)]
 
+/-- A cube with positive half-side has positive volume. -/
 theorem volume_real_cube_pos (c : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 0 < r) :
     0 < volume.real (cube c r) := by
   rw [volume_real_cube c hr.le]; positivity
@@ -53,11 +56,13 @@ namespace BddMeanZero
 
 variable {φ : EuclideanSpace ℝ (Fin n) → ℝ} {c : EuclideanSpace ℝ (Fin n)} {r B : ℝ}
 
+/-- A bounded function supported in a cube with mean zero is integrable. -/
 theorem integrable (h : BddMeanZero φ c r B) : Integrable φ :=
   (integrableOn_iff_integrable_of_support_subset h.support_subset).mp <|
     IntegrableOn.of_bound (volume_cube_lt_top c h.pos.le) h.aestronglyMeasurable.restrict B
       (ae_restrict_of_ae h.ae_abs_le)
 
+/-- The integral of `φ f` only sees the cube that carries `φ`. -/
 theorem integral_eq_setIntegral (h : BddMeanZero φ c r B) (f : EuclideanSpace ℝ (Fin n) → ℝ) :
     ∫ x, φ x * f x = ∫ x in cube c r, φ x * f x :=
   (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
@@ -81,7 +86,8 @@ theorem abs_integral_mul_le (h : BddMeanZero φ c r B) {f : EuclideanSpace ℝ (
     rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
     exact mul_le_mul_of_nonneg_right hx (abs_nonneg _)
   have hφf : IntegrableOn (fun x ↦ φ x * f x) (cube c r) :=
-    (hint.add (hφQ.mul_const a)).congr (Filter.Eventually.of_forall fun x ↦ by simp only [Pi.add_apply]; ring)
+    (hint.add (hφQ.mul_const a)).congr (Filter.Eventually.of_forall fun x ↦ by
+      simp only [Pi.add_apply]; ring)
   have heq : ∫ x, φ x * f x = ∫ x in cube c r, φ x * (f x - a) := by
     have h1 := integral_sub hφf (hφQ.mul_const a)
     simp only [integral_mul_const, hφ0, zero_mul, sub_zero] at h1
@@ -114,9 +120,11 @@ private def sgn (t : ℝ) : ℝ := if 0 ≤ t then 1 else -1
 private theorem measurable_sgn : Measurable sgn :=
   Measurable.ite measurableSet_Ici measurable_const measurable_const
 
+/-- The sign function is bounded by `1`. -/
 private theorem abs_sgn_le (t : ℝ) : |sgn t| ≤ 1 := by
   unfold sgn; split_ifs <;> simp
 
+/-- `sgn t * t = |t|`. -/
 private theorem sgn_mul_self (t : ℝ) : sgn t * t = |t| := by
   unfold sgn; split_ifs with h
   · rw [one_mul, abs_of_nonneg h]

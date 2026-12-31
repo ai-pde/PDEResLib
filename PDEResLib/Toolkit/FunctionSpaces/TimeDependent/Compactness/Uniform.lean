@@ -99,9 +99,9 @@ private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Functi
   -- `ũ` takes values in `j '' K` on `[a, b]`
   have hmem : ∀ t ∈ Icc a b, ũ t ∈ j '' K := by
     have heq : EqOn (fun t ↦ infDist (ũ t) (j '' K)) (fun _ ↦ (0 : ℝ)) (Icc a b) := by
-      refine eqOn_Icc_of_ae_eq hab ((continuous_infDist_pt _).comp_continuousOn hcont)
+      refine eqOn_Icc_of_ae_eq hab.ne ((continuous_infDist_pt _).comp_continuousOn hcont)
         continuousOn_const (hgood.mono fun t ht ↦ ?_)
-      show infDist (ũ t) (j '' K) = 0
+      change infDist (ũ t) (j '' K) = 0
       rw [ht.1]
       exact infDist_zero_of_mem ⟨_, ht.2, rfl⟩
     intro t ht
@@ -132,15 +132,15 @@ private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Functi
       rw [mul_div_assoc', div_lt_div_iff₀ (by positivity) two_pos]
       nlinarith
     linarith
-  refine ⟨⟨(Icc a b).domRestrict w, hwc.domRestrict⟩, ?_, fun t ↦ (hw t t.2).1, fun s t ↦ ?_⟩
+  refine ⟨⟨(Icc a b).domRestrict w, hwc.domRestrict⟩, ?_, fun t ↦ (hw t t.property).1, fun s t ↦ ?_⟩
   · filter_upwards [hgood, ae_restrict_mem measurableSet_Ioo] with t ht htI
     have htI' : t ∈ Icc a b := Ioo_subset_Icc_self htI
     rw [IccExtend_of_mem hab.le _ htI']
-    show i (f t) = w t
+    change i (f t) = w t
     exact hj ((ht.1.symm.trans (hw t htI').2.symm))
-  · show j (w t) - j (w s) = _
-    rw [(hw t t.2).2, (hw s s.2).2]
-    exact hFTC s s.2 t t.2
+  · change j (w t) - j (w s) = _
+    rw [(hw t t.property).2, (hw s s.property).2]
+    exact hFTC s s.property t t.property
 
 /-- From `‖f‖_{L^∞} ≤ C` to the pointwise bound a.e. -/
 private theorem ae_norm_le_of_eLpNorm_top_le {E : Type*} [NormedAddCommGroup E] {μ : Measure ℝ}
@@ -182,7 +182,8 @@ theorem exists_isCompact_closure_of_bounded_of_bounded_deriv (hab : a < b) (hr :
       (∀ k, (fun t ↦ i (f k t)) =ᵐ[volume.restrict (Ioo a b)] IccExtend hab.le (v k)) ∧
       IsCompact (closure (range v)) := by
   have hgm : ∀ k, MemLp (g k) r (volume.restrict (Ioo a b)) := fun k ↦
-    ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hr).ne').2 ((hgC k).trans_lt ENNReal.coe_lt_top))
+    ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hr).ne').2
+      ((hgC k).trans_lt ENNReal.coe_lt_top))
   have hgi : ∀ k, IntegrableOn (g k) (Ioo a b) := fun k ↦ (hgm k).integrable hr.le
   choose v hv hvK hFTC using fun k ↦
     exists_rep hab hi hj (ae_norm_le_of_eLpNorm_top_le (hfC k)) (hg k) (hgi k)
@@ -211,7 +212,7 @@ theorem exists_isCompact_closure_of_bounded_of_bounded_deriv (hab : a < b) (hr :
     have h1 := norm_sub_le_of_mem_closure_image hη0.le hEhr (hvK k s) (hvK k t)
     have h2 : ‖j (v k s) - j (v k t)‖ ≤ |(s : ℝ) - t| ^ θ * C' := by
       rw [hFTC k t s]
-      refine (norm_intervalIntegral_le_of_memLp hr.le (hgm k) t.2 s.2).trans ?_
+      refine (norm_intervalIntegral_le_of_memLp hr.le (hgm k) t.property s.property).trans ?_
       gcongr
       exact ENNReal.toReal_le_coe_of_le_coe (hgC k)
     have h3 : |(s : ℝ) - t| ^ θ < ε / (2 * (κ + 1)) := by

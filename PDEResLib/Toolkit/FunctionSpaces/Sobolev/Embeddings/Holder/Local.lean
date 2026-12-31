@@ -94,9 +94,11 @@ theorem mem_closedBall_midpoint_right (x y : E) : y ∈ closedBall (midpoint ℝ
   exact mem_closedBall_midpoint_left y x
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedSpace ℝ F] [CompleteSpace F] in
+omit [μ.IsAddHaarMeasure] in
 /-- A representative `g` continuous on `Ω` agrees on the localizing open set `U` with the
 continuous representative `h` of the localized function. -/
-private theorem eqOn_of_localize {g h f' : E → F} {U : Opens E} (hUΩ : (U : Set E) ⊆ Ω)
+private theorem eqOn_of_localize [μ.IsOpenPosMeasure]
+    {g h f' : E → F} {U : Opens E} (hUΩ : (U : Set E) ⊆ Ω)
     (hgc : ContinuousOn g Ω) (hgf : g =ᵐ[μ.restrict Ω] f) (hhc : Continuous h)
     (hhf : h =ᵐ[μ] f') (heq : EqOn f' f U) : EqOn h g U := by
   refine Measure.eqOn_open_of_ae_eq (μ := μ) ?_ U.isOpen hhc.continuousOn (hgc.mono hUΩ)

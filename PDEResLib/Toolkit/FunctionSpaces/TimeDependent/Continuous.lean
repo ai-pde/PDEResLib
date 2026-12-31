@@ -83,10 +83,10 @@ namespace TimeDependent
 omit [NormedSpace ℝ X] [CompleteSpace X] in
 /-- **Uniqueness of the continuous representative**: two functions continuous on `[a, b]` that
 agree a.e. on `(a, b)` agree on `[a, b]`. -/
-theorem eqOn_Icc_of_ae_eq (hab : a < b) {f g : ℝ → X} (hf : ContinuousOn f (Icc a b))
+theorem eqOn_Icc_of_ae_eq (hab : a ≠ b) {f g : ℝ → X} (hf : ContinuousOn f (Icc a b))
     (hg : ContinuousOn g (Icc a b)) (hfg : f =ᵐ[volume.restrict (Ioo a b)] g) :
     EqOn f g (Icc a b) :=
-  Measure.eqOn_Icc_of_ae_eq volume hab.ne (by rwa [← restrict_Ioo_eq_restrict_Icc]) hf hg
+  Measure.eqOn_Icc_of_ae_eq volume hab (by rwa [← restrict_Ioo_eq_restrict_Icc]) hf hg
 
 omit [CompleteSpace X] in
 /-- **The pointwise bound, `L¹` form**: if `ũ = u` a.e. on `(a, b)` and
@@ -176,10 +176,12 @@ private def repAux (hab : a < b) (u : W^{1,p}(a, b; X)) : C(Icc a b, X) :=
   ⟨(Icc a b).domRestrict (exists_continuousOn_Icc hab u).choose,
     (exists_continuousOn_Icc hab u).choose_spec.1.domRestrict⟩
 
+/-- The value of the auxiliary representative at `t`. -/
 private theorem repAux_apply (hab : a < b) (u : W^{1,p}(a, b; X)) (t : Icc a b) :
     repAux hab u t = (exists_continuousOn_Icc hab u).choose t :=
   rfl
 
+/-- The auxiliary representative agrees with `u` almost everywhere. -/
 private theorem repAux_ae_eq (hab : a < b) (u : W^{1,p}(a, b; X)) :
     IccExtend hab.le (repAux hab u) =ᵐ[volume.restrict (Ioo a b)] u := by
   filter_upwards [(exists_continuousOn_Icc hab u).choose_spec.2.1,
@@ -193,10 +195,11 @@ private theorem eq_of_ae_eq' (hab : a < b) {f g : C(Icc a b, X)} {u : ℝ → X}
     (hf : IccExtend hab.le f =ᵐ[volume.restrict (Ioo a b)] u)
     (hg : IccExtend hab.le g =ᵐ[volume.restrict (Ioo a b)] u) : f = g := by
   ext ⟨t, ht⟩
-  have h := eqOn_Icc_of_ae_eq hab (continuous_IccExtend_iff.2 f.continuous).continuousOn
+  have h := eqOn_Icc_of_ae_eq hab.ne (continuous_IccExtend_iff.2 f.continuous).continuousOn
     (continuous_IccExtend_iff.2 g.continuous).continuousOn (hf.trans hg.symm) ht
   rwa [IccExtend_of_mem _ _ ht, IccExtend_of_mem _ _ ht] at h
 
+/-- The auxiliary representative is additive in `u`. -/
 private theorem repAux_add (hab : a < b) (u v : W^{1,p}(a, b; X)) :
     repAux hab (u + v) = repAux hab u + repAux hab v := by
   refine eq_of_ae_eq' hab (repAux_ae_eq hab (u + v)) ?_
@@ -204,6 +207,7 @@ private theorem repAux_add (hab : a < b) (u v : W^{1,p}(a, b; X)) :
     WkpSpace.coeFn_add u v
   exact ((repAux_ae_eq hab u).add (repAux_ae_eq hab v)).trans hc.symm
 
+/-- The auxiliary representative is homogeneous in `u`. -/
 private theorem repAux_smul (hab : a < b) (c : ℝ) (u : W^{1,p}(a, b; X)) :
     repAux hab (c • u) = c • repAux hab u := by
   refine eq_of_ae_eq' hab (repAux_ae_eq hab (c • u)) ?_
@@ -217,7 +221,7 @@ private theorem norm_repAux_apply_le (hab : a < b) (u : W^{1,p}(a, b; X)) (t : I
   obtain ⟨-, h2, h3⟩ := (exists_continuousOn_Icc hab u).choose_spec
   have hpos : 0 < b - a := sub_pos.2 hab
   have hb := norm_le_of_ae_eq_of_memLp hab Fact.out (memLp u)
-    (memLp_weakFDeriv_one u.memWkp le_rfl) h2 h3 t.2
+    (memLp_weakFDeriv_one u.memWkp le_rfl) h2 h3 t.property
   rw [repAux_apply]
   refine hb.trans ?_
   rw [add_mul]
@@ -253,17 +257,17 @@ theorem eq_continuousRep_of_ae_eq (hab : a < b) {u : W^{1,p}(a, b; X)} {g : C(Ic
 theorem continuousRep_apply_eq (hab : a < b) {u : W^{1,p}(a, b; X)} {ũ : ℝ → X}
     (hc : ContinuousOn ũ (Icc a b)) (hũ : ũ =ᵐ[volume.restrict (Ioo a b)] u) (t : Icc a b) :
     continuousRep hab u t = ũ t := by
-  have h := eqOn_Icc_of_ae_eq hab
+  have h := eqOn_Icc_of_ae_eq hab.ne
     (continuous_IccExtend_iff.2 (continuousRep hab u).continuous).continuousOn hc
-    ((continuousRep_ae_eq hab u).trans hũ.symm) t.2
-  rwa [IccExtend_of_mem _ _ t.2] at h
+    ((continuousRep_ae_eq hab u).trans hũ.symm) t.property
+  rwa [IccExtend_of_mem _ _ t.property] at h
 
 /-- **Fundamental theorem of calculus** for the continuous representative:
 `ũ t - ũ s = ∫_s^t u'` for `s, t ∈ [a, b]`. -/
 theorem continuousRep_sub (hab : a < b) (u : W^{1,p}(a, b; X)) (s t : Icc a b) :
     continuousRep hab u t - continuousRep hab u s =
       ∫ τ in (s : ℝ)..t, weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u τ 1 :=
-  (exists_continuousOn_Icc hab u).choose_spec.2.2 s s.2 t t.2
+  (exists_continuousOn_Icc hab u).choose_spec.2.2 s s.property t t.property
 
 /-- **The `sup` bound**: `‖ũ t‖ ≤ ((b - a)^{-1/p} + (b - a)^{1 - 1/p}) ‖u‖_{W^{1,p}}` for
 `t ∈ [a, b]`. -/

@@ -82,27 +82,34 @@ theorem prodSet_subset_cylinder (Ω : Set E) (I : Set ℝ) : prodSet Ω I ⊆ cy
 
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
+omit [InnerProductSpace ℝ E] in
 /-- `prodFun g φ` equals `lift g φ ∘ (WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ).symm`. -/
-theorem prodFun_eq_comp (g : E → ℝ) (φ : ℝ → ℝ) :
+theorem prodFun_eq_comp [NormedSpace ℝ E] (g : E → ℝ) (φ : ℝ → ℝ) :
     prodFun g φ = lift g φ ∘ (WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ).symm := rfl
 
+omit [InnerProductSpace ℝ E] in
 /-- `lift g φ` equals `prodFun g φ ∘ (WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ)`. -/
-theorem lift_eq_comp (g : E → ℝ) (φ : ℝ → ℝ) :
+theorem lift_eq_comp [NormedSpace ℝ E] (g : E → ℝ) (φ : ℝ → ℝ) :
     lift g φ = prodFun g φ ∘ (WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ) := rfl
 
+omit [InnerProductSpace ℝ E] in
 /-- If `g` is of differentiability order `k` at `x` and `φ` is of differentiability order `k`,
 then `prodFun g φ` is of differentiability order `k` at `(x, t)`. -/
-theorem contDiffAt_prodFun {g : E → ℝ} {φ : ℝ → ℝ} {k : WithTop ℕ∞} {x : E} {t : ℝ}
+theorem contDiffAt_prodFun [NormedSpace ℝ E]
+    {g : E → ℝ} {φ : ℝ → ℝ} {k : WithTop ℕ∞} {x : E} {t : ℝ}
     (hg : ContDiffAt ℝ k g x) (hφ : ContDiff ℝ k φ) : ContDiffAt ℝ k (prodFun g φ) (x, t) :=
   (hg.comp (x, t) contDiffAt_fst).mul (hφ.contDiffAt.comp (x, t) contDiffAt_snd)
 
+omit [InnerProductSpace ℝ E] in
 /-- If `Ω` is open, then `cylinder Ω` is open. -/
-theorem isOpen_cylinder {Ω : Set E} (hΩ : IsOpen Ω) : IsOpen (cylinder Ω) :=
+theorem isOpen_cylinder [NormedSpace ℝ E] {Ω : Set E} (hΩ : IsOpen Ω) : IsOpen (cylinder Ω) :=
   hΩ.preimage (continuous_fst.comp (WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ).continuous)
 
+omit [InnerProductSpace ℝ E] in
 /-- Assume `g` is of differentiability order `k` at `(WithLp.ofLp p).1` and `φ` is of
 differentiability order `k`. Then `lift g φ` is of differentiability order `k` at `p`. -/
-theorem contDiffAt_lift {g : E → ℝ} {φ : ℝ → ℝ} {k : WithTop ℕ∞} {p : WithLp 2 (E × ℝ)}
+theorem contDiffAt_lift [NormedSpace ℝ E]
+    {g : E → ℝ} {φ : ℝ → ℝ} {k : WithTop ℕ∞} {p : WithLp 2 (E × ℝ)}
     (hg : ContDiffAt ℝ k g (WithLp.ofLp p).1) (hφ : ContDiff ℝ k φ) :
     ContDiffAt ℝ k (lift g φ) p := by
   rw [lift_eq_comp]
@@ -120,10 +127,10 @@ theorem contDiffOn_lift {g : E → ℝ} {φ : ℝ → ℝ} {k : WithTop ℕ∞} 
 
 variable [FiniteDimensional ℝ E]
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- `iteratedFDeriv ℝ 2 (lift g φ) (WithLp.toLp 2 q) ![WithLp.toLp 2 a, WithLp.toLp 2 a]` equals
 `iteratedFDeriv ℝ 2 (prodFun g φ) q ![a, a]`. -/
-theorem iteratedFDeriv_two_lift (g : E → ℝ) (φ : ℝ → ℝ) (q a : E × ℝ) :
+theorem iteratedFDeriv_two_lift [NormedSpace ℝ E] (g : E → ℝ) (φ : ℝ → ℝ) (q a : E × ℝ) :
     iteratedFDeriv ℝ 2 (lift g φ) (WithLp.toLp 2 q) ![WithLp.toLp 2 a, WithLp.toLp 2 a] =
       iteratedFDeriv ℝ 2 (prodFun g φ) q ![a, a] := by
   set L := (WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ).symm with hL

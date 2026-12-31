@@ -280,6 +280,8 @@ section Approximation
 variable [μ.IsAddHaarMeasure] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   [CompleteSpace F] {Ω : Opens E} {p : ℝ≥0∞} {k : ℕ} {f : E → F}
 
+/-- The dilations `t^j D(c + t(x - c))` converge to `D` in `L^p` as `t ↑ 1` on a bounded star-shaped
+set. -/
 private theorem tendsto_eLpNorm_smul_comp_homothety_sub {S : Set E} {D : E → F}
     (hS : IsOpen S) (hb : Bornology.IsBounded S) (c : E)
     (hstar' : ∀ x ∈ S, ∀ t ∈ Ioc (0 : ℝ) 1, c + t • (x - c) ∈ S)
@@ -291,7 +293,8 @@ private theorem tendsto_eLpNorm_smul_comp_homothety_sub {S : Set E} {D : E → F
     have h : Tendsto (fun t : ℝ ↦ |t ^ j - 1|) (𝓝[<] 1) (𝓝 |(1 : ℝ) ^ j - 1|) :=
       ((Continuous.tendsto (by fun_prop) 1).mono_left nhdsWithin_le_nhds)
     simpa using ENNReal.tendsto_ofReal h
-  have h2 := ENNReal.Tendsto.mul hpow (Or.inr (by rw [zero_add]; exact hD.eLpNorm_ne_top)) (h1.add_const
+  have h2 := ENNReal.Tendsto.mul hpow (Or.inr (by rw [zero_add]; exact hD.eLpNorm_ne_top))
+    (h1.add_const
     (eLpNorm D p (μ.restrict S))) (Or.inr ENNReal.zero_ne_top)
   rw [zero_mul] at h2
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
@@ -314,20 +317,20 @@ private theorem tendsto_eLpNorm_smul_comp_homothety_sub {S : Set E} {D : E → F
     (g := fun x ↦ D (c + t • (x - c)) - D x) (μ := μ.restrict S) hp
   refine hsum.trans (add_le_add ?_ le_rfl)
   refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm1 (Eventually.of_forall fun x ↦ ?_) p).trans
-    (mul_le_mul' le_rfl (eLpNorm_le_eLpNorm_sub_add hDT hD.aestronglyMeasurable hp))
+    (mul_le_mul' le_rfl (eLpNorm_le_eLpNorm_sub_add hp))
   rw [norm_smul, Real.norm_eq_abs]
 
 /-- **Approximation up to the boundary on star-shaped domains**, quantitative form: let `Ω` be
 a bounded open set, strictly star-shaped with respect to `c` (`c + t • (x - c) ∈ Ω` for
-`x ∈ closure Ω`, `0 < t < 1`). For `f ∈ W^{k,p}(Ω; F)`, `1 ≤ p < ∞`, and `ε > 0` there is a test
+`x ∈ closure Ω`, `0 < t < 1`). For `f ∈ W^{k,p}(Ω; F)`, `1 ≤ p < ∞`, and `ε ≠ 0` there is a test
 function `φ ∈ 𝓓(E, F)` with `‖D^j φ - D^j f‖_{Lᵖ(Ω)} ≤ ε` for all `j ≤ k`. -/
 theorem MemWkp.exists_testFunction_eLpNorm_sub_le_of_starShaped (hf : MemWkp μ Ω p k f)
     (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hb : Bornology.IsBounded (Ω : Set E)) (c : E)
     (hstar : ∀ x ∈ closure (Ω : Set E), ∀ t ∈ Ioo (0 : ℝ) 1, c + t • (x - c) ∈ Ω)
-    {ε : ℝ≥0∞} (hε : 0 < ε) :
+    {ε : ℝ≥0∞} (hε : ε ≠ 0) :
     ∃ φ : 𝓓((⊤ : Opens E), F), ∀ j ≤ k, eLpNorm (fun x ↦ iteratedFDeriv ℝ j φ x -
       weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω) ≤ ε := by
-  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
+  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε
   have hstar' : ∀ x ∈ (Ω : Set E), ∀ t ∈ Ioc (0 : ℝ) 1, c + t • (x - c) ∈ Ω := by
     intro x hx t ht
     rcases eq_or_lt_of_le ht.2 with rfl | ht1
@@ -395,7 +398,7 @@ theorem MemWkp.exists_testFunction_tendsto_of_starShaped (hf : MemWkp μ Ω p k 
       Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x -
         weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0) := by
   choose φ hφ using fun n : ℕ ↦ hf.exists_testFunction_eLpNorm_sub_le_of_starShaped hp hp' hb c
-    hstar (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ)))
+    hstar (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ))).ne'
   refine ⟨φ, fun j hj ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_
     (fun _ ↦ bot_le) fun n ↦ hφ n j hj⟩
   simpa using ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))

@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.DyadicMethod.SeparatedBlocks.SeparatedCancellationBound
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.DyadicMethod.SeparatedInput.SeparatedCutoffAssembly
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.DyadicMethod.SeparatedInput.SingularCutoffInputBound
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.DifferentiatedBernstein
 

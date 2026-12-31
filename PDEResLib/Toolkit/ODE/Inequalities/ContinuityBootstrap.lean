@@ -1,6 +1,4 @@
 import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Topology.Order.LeftRightNhds
-import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 
 /-!

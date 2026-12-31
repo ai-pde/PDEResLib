@@ -1,11 +1,10 @@
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.Interface
 import PDEResLib.KineticTheory.Implosion.CrossTerms.Split
-import PDEResLib.KineticTheory.Implosion.MicroLinear.ErrorForcing
 
 /-!
 # Proposition 9.5, (9.66): regularity of the forcing terms of the micro equation
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`, used for `boot_bar_deriv_bs`
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`, used for `boot_bar_deriv_bs`
 (`Prop95Bar.lean`). BCGJVY = Bedrossian–Chen–Gualdani–Ji–Vicol–Yang, arXiv 2602.05981.
 
 To split the pairing `⟨∂_sF̃_m − L_mic F̃_m, F̃_m⟩_{Y^k_η}` along the micro equation of (9.39)
@@ -17,7 +16,7 @@ weighted derivatives `D_{a,b}`:
   `Background.yfin_errorForcing_bs`;
 * the two pieces `P_m[V·∇_X F_M]`, `P_m[(2d_M + d̃_M)F_M]` of the macro forcing, and the
   splitting of `P_m` (the data of the proof of `CrossAux.YkInner_macroForcing_split`):
-  `Background.macroForcing_pieces_bs`.
+  `Background.CrossAux.macroForcing_pieces_bs`.
 -/
 
 open MeasureTheory Real Set Finset Metric Filter Topology
@@ -123,7 +122,7 @@ theorem macroForcing_pieces_bs (B' : Background) (Wt : SpatialWeight) {s : ℝ} 
   have hw : ∀ t, ContDiff ℝ ∞ (w t) := fun t ↦ contDiff_dXL (FMAux.contDiff_wc hW.1 _) _
   set G : Option (Fin 3) × Fin 5 → PhaseFn := fun t ↦ Gf t (B', s)
   have hGL : ∀ t l X, Integrable fun V ↦ G t X V * B'.basis l s X V := fun t l X ↦
-    (ldx_gsym_basis B' Wt (hGs t) (hK0 t) (hm t) hB' hs l).integrable X
+    (ldx_gsym_basis B' Wt (hGs t) (hm t) hB' hs l).integrable X
   set H : Option (Fin 3) × Fin 5 → PhaseFn := fun t ↦ B'.projMicro s (G t)
   have hH : ∀ t, GaussB Wt B' s (H t) := fun t ↦
     gaussB_projMicro B' Wt (hGs t) (hK0 t) (hm t) hB' hs

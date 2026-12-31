@@ -151,9 +151,9 @@ theorem HasLipschitzBoundary.exists_holderWith_ae_eq_enorm (hL : HasLipschitzBou
 
 /-! ### Higher order -/
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- `(n : ℝ≥0∞) < p` from `n < p` in `ℝ`, for finite `p`. -/
-private theorem natCast_lt_of_toReal (hp : p ≠ ⊤) (h : n < p.toReal) :
+private theorem natCast_lt_of_toReal [NormedSpace ℝ E] (hp : p ≠ ⊤) (h : n < p.toReal) :
     (finrank ℝ E : ℝ≥0∞) < p := by
   rw [← ENNReal.ofReal_natCast]
   exact (ENNReal.ofReal_lt_iff_lt_toReal (Nat.cast_nonneg _) hp).2 h
@@ -436,10 +436,11 @@ theorem HasLipschitzBoundary.exists_contDiffOn_holder [Nontrivial E]
 
 /-! ### Fractional orders -/
 
-omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] [InnerProductSpace ℝ E] in
 /-- For `0 < s < 1`, `W^{s,∞}(Ω)` is the space of bounded `s`-Hölder functions: the Hölder
 seminorm of `f ∈ W^{s,∞}(Ω)` is finite. -/
-private theorem MemWsp.fracDiffENorm_top_lt_top {f : E → F} {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1)
+private theorem MemWsp.fracDiffENorm_top_lt_top [NormedSpace ℝ E]
+    {f : E → F} {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1)
     (h : MemWsp μ Ω ⊤ s f) : fracDiffENorm μ Ω ⊤ s f < ⊤ := by
   have hfl : ⌊s⌋₊ = 0 := Nat.floor_eq_zero.2 hs1
   have hfr : Int.fract s = s := by
@@ -449,11 +450,14 @@ private theorem MemWsp.fracDiffENorm_top_lt_top {f : E → F} {s : ℝ} (hs0 : 0
   rwa [fracDiffENorm_linearIsometryEquiv_comp
     (continuousMultilinearCurryFin0 ℝ E F).symm f] at h2
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- **Hölder representatives of `W^{t,p}(Ω)` functions up to the boundary**: for `Ω` bounded and
 open with Lipschitz boundary, `1 ≤ p < ∞`, real `t` and `0 < α < 1` with `α < t - n/p`, or
 `t < 1` and `α = t - n/p`, every `f ∈ W^{t,p}(Ω; F)` agrees a.e. on `Ω` with a function which is
 `α`-Hölder on `closure Ω`. -/
-theorem MemWsp.exists_holderOnWith_closure_ae_eq_of_hasLipschitzBoundary [Nontrivial E]
+theorem MemWsp.exists_holderOnWith_closure_ae_eq_of_hasLipschitzBoundary [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E]
+    [Nontrivial E]
     (hL : HasLipschitzBoundary (Ω : Set E)) (hb : Bornology.IsBounded (Ω : Set E))
     (hp1 : 1 ≤ p) (hp : p ≠ ⊤) {t : ℝ} {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1)
     (hαt : (α : ℝ) < t - n / p.toReal ∨ t < 1 ∧ (α : ℝ) = t - n / p.toReal) {f : E → F}
@@ -482,8 +486,7 @@ theorem MemWsp.exists_holderOnWith_closure_ae_eq_of_hasLipschitzBoundary [Nontri
       have htn : n < t * p.toReal := by
         rw [← div_lt_iff₀ hP]
         linarith
-      obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le (μ := μ) (G := F) hb
-        Ω.isOpen.measurableSet hp1 hp ht0 ht1 htn
+      obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le (μ := μ) (G := F) hb hp1 hp htn
       rw [heq]
       exact (hle f hf.1.memLp.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hC.lt_top
         (ENNReal.add_lt_top.2 ⟨hf.1.memLp.eLpNorm_lt_top, h2⟩))

@@ -1,6 +1,5 @@
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-import Mathlib.MeasureTheory.Group.Prod
-import PDEResLib.KineticTheory.Boltzmann.WeakForm
+import PDEResLib.KineticTheory.Boltzmann.Operator.WeakForm
 
 /-!
 # The weak form with a signed kinetic factor
@@ -45,7 +44,7 @@ Kernel: finite momentum transfer (ADVW (10)) and measurability of `Φ`; no sign,
 smoothness condition on `Φ` and no forward support. Moments: integrability of
 `f(v⋆) g(v) Φ(|v − v⋆|)(1 + |v − v⋆|⁻¹) w_b(v − v⋆)`, `w_b` the remainder weight of the angular
 kernel (`remainderWeight K = Φ · w_b`); the same hypothesis as the truncation theorem of
-`Boltzmann/WeakForm` with `Φ` replaced by `|Φ|`.
+`Boltzmann/Operator/WeakForm` with `Φ` replaced by `|Φ|`.
 -/
 
 open MeasureTheory Real Set Filter Topology Metric
@@ -426,6 +425,7 @@ section SchwartzContinuity
 
 variable {K : CollisionKernel d} {Φ : ℝ → ℝ}
 
+/-- The Schwartz seminorms of zero vanish. -/
 private theorem schwartz_seminorm_zero {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (d k n : ℕ) : SchwartzMap.seminorm ℝ k n (0 : 𝓢(Vel d, F)) = 0 :=
   map_zero (SchwartzMap.seminorm ℝ k n : Seminorm ℝ 𝓢(Vel d, F))
@@ -637,7 +637,7 @@ theorem exists_signedWeakCollision_schwartz_trilinear
       unfold angularRemainder
       rw [← smul_add, hd]
       simp only [add_apply]
-      split_ifs <;> abel
+      split_ifs <;> abel_nf
     simp only [R, hr, integral_add (hrem T p) (hrem U p), hd, add_apply]
     abel
   have hs (r : ℝ) (T : 𝓢(Vel d, ℂ)) (p : Vel d × Vel d) : R (r • T) p = r • R T p := by
@@ -724,7 +724,8 @@ theorem tendsto_signedWeakCollision_of_schwartz
       funext u
       change (∫ v, ‖u v‖) = ‖u.toLp 1 (volume : Measure (Vel d))‖
       rw [Lp.norm_def, eLpNorm_congr_ae (u.coeFn_toLp one_ne_zero volume),
-        eLpNorm_one_eq_lintegral_eNorm u.continuous.aestronglyMeasurable, integral_norm_eq_lintegral_eNorm
+        eLpNorm_one_eq_lintegral_eNorm u.continuous.aestronglyMeasurable,
+        integral_norm_eq_lintegral_eNorm
           u.continuous.measurable.aestronglyMeasurable]
     rw [hb]
     exact (SchwartzMap.continuous_toLp (p := 1)).norm

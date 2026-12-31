@@ -1,7 +1,4 @@
 import PDEResLib.Toolkit.PDE.WeakSolutions.TestedWeakForm
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
-import Mathlib.Topology.UniformSpace.UniformConvergence
 
 /-!
 # Energy identities through regularized tests
@@ -75,7 +72,8 @@ theorem tendsto_source_pairing_intervalIntegral (A : ℕ → V →L[ℝ] V) {C :
 theorem integrable_dual_apply {μ : Measure ℝ} (hu : MemLp u 2 μ) (hF : MemLp F 2 μ) :
     Integrable (fun τ ↦ F τ (u τ)) μ :=
   (hF.norm.integrable_mul hu.norm).mono'
-    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hF.aestronglyMeasurable hu.aestronglyMeasurable)
+    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hF.aestronglyMeasurable
+    hu.aestronglyMeasurable)
     (Eventually.of_forall fun τ ↦ (F τ).le_opNorm (u τ))
 
 /-- Dominated convergence for source pairings along any countably generated filter: if `B_i → B₀`
@@ -92,8 +90,10 @@ private theorem tendsto_integral_norm_apply_sub {ι : Type*} {l : Filter ι}
     (Eventually.of_forall fun i ↦ ae_of_all _ fun τ ↦ ?_)
     ((hF.norm.integrable_mul hu.norm).const_mul _) (ae_of_all _ fun τ ↦ ?_)
   · let I := ContinuousLinearMap.id ℝ (StrongDual ℝ V)
-    exact ((I.aestronglyMeasurable_comp₂ hF.aestronglyMeasurable ((B i).comp_memLp' hu).aestronglyMeasurable).sub
-      (I.aestronglyMeasurable_comp₂ hF.aestronglyMeasurable (B₀.comp_memLp' hu).aestronglyMeasurable)).norm
+    exact ((I.aestronglyMeasurable_comp₂ hF.aestronglyMeasurable
+    ((B i).comp_memLp' hu).aestronglyMeasurable).sub
+      (I.aestronglyMeasurable_comp₂ hF.aestronglyMeasurable
+      (B₀.comp_memLp' hu).aestronglyMeasurable)).norm
   · rw [norm_norm, ← map_sub]
     refine ((F τ).le_opNorm _).trans ?_
     have h := (norm_sub_le (B i (u τ)) (B₀ (u τ))).trans
@@ -356,7 +356,7 @@ theorem exists_continuousOn_energy_eq_of_testRegularization (G : GelfandTriple V
   have hdiff (k m : ℕ) (t : ℝ) (ht : t ∈ Icc 0 T) : ‖U k t - U m t‖ ^ 2 =
       ‖AH k u₀ - AH m u₀‖ ^ 2 + 2 * ∫ τ in 0..t, F τ (B (k, m) (u τ)) := by
     have hkm := (hw k).sub (hw m)
-    have heq := G.eqOn_continuousRep (u := (fun t ↦ A k (u t)) - fun t ↦ A m (u t)) hT
+    have heq := G.eqOn_continuousRep (u := (fun t ↦ A k (u t)) - fun t ↦ A m (u t)) hT.ne
       ((hUc k).sub (hUc m)) (by
         filter_upwards [hUae k, hUae m] with τ h₁ h₂
         simp [h₁, h₂])

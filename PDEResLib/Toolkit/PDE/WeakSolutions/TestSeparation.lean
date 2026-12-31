@@ -1,7 +1,5 @@
 import PDEResLib.Toolkit.PDE.WeakSolutions.TestedWeakForm
 import PDEResLib.Toolkit.PDE.WeakSolutions.SpatialPrinciple
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 
 /-!
@@ -103,8 +101,8 @@ variable [MeasurableSpace X]
 
 /-- **Space-time tests to separated tests.** If `f, g : ℝ → X → ℝ` satisfy the space-time weak
 identity `∫ₐᵇ (-∫ ∂ₜη f - ∫ η g) = ∫ η(a, ·) f₀` for every Schwartz test `η` on `ℝ × X`
-vanishing for `t ≥ b`, then for `ρ` smooth vanishing on `[b, ∞)` and `φ` smooth with compact support,
-`∫ₐᵇ (-(ρ' ⟨φ, f⟩) - ρ ⟨φ, g⟩) = ρ(a) ⟨φ, f₀⟩`, where `⟨φ, h⟩ = ∫ φ h dμ`. -/
+vanishing for `t ≥ b`, then for `ρ` smooth vanishing on `[b, ∞)` and `φ` smooth with compact
+support, `∫ₐᵇ (-(ρ' ⟨φ, f⟩) - ρ ⟨φ, g⟩) = ρ(a) ⟨φ, f₀⟩`, where `⟨φ, h⟩ = ∫ φ h dμ`. -/
 theorem integral_tensor_eq_of_forall_weak_schwartz (μ : Measure X) {a b : ℝ} (hab : a ≤ b)
     {f g : ℝ → X → ℝ} {f₀ : X → ℝ}
     (he : ∀ η : 𝓢(ℝ × X, ℝ), (∀ t ≥ b, ∀ x, η (t, x) = 0) →
@@ -136,6 +134,7 @@ variable [FiniteDimensional ℝ X] [BorelSpace X] {μ : Measure X} [IsFiniteMeas
 
 omit [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] [BorelSpace X]
   [IsFiniteMeasureOnCompacts μ] in
+/-- The inner product with the class of a test function is the integral of the product. -/
 private theorem inner_toLp_eq {q : Lp ℝ 2 μ} {f : X → ℝ} (hq : (q : X → ℝ) =ᵐ[μ] f)
     {φ : X → ℝ} (hφ : MemLp φ 2 μ) : ⟪q, hφ.toLp φ⟫ = ∫ x, φ x * f x ∂μ := by
   rw [MeasureTheory.L2.inner_def]
@@ -148,7 +147,7 @@ representatives `f(t), g(t)`, and `q₀ ∈ L²(μ)` the representative `f₀`. 
 `∫ₐᵇ (-∫ ∂ₜη f - ∫ η g) = ∫ η(a, ·) f₀` for every Schwartz test `η` on `ℝ × X` vanishing for
 `t ≥ b` (the weak form of `∂ₜ f = g`, `f(a) = f₀`), then `q(t) = q₀ + ∫ₐᵗ r` for a.e.
 `t ∈ (a, b)`. -/
-theorem ae_eq_add_intervalIntegral_of_forall_weak_schwartz {a b : ℝ} (hab : a < b)
+theorem ae_eq_add_intervalIntegral_of_forall_weak_schwartz {a b : ℝ} (hab : a ≤ b)
     {f g : ℝ → X → ℝ} {f₀ : X → ℝ} {q r : ℝ → Lp ℝ 2 μ} {q₀ : Lp ℝ 2 μ}
     (hq : IntegrableOn q (Ioo a b)) (hr : IntegrableOn r (Ioo a b))
     (hQ : ∀ t, (q t : X → ℝ) =ᵐ[μ] f t) (hR : ∀ t, (r t : X → ℝ) =ᵐ[μ] g t)
@@ -162,7 +161,7 @@ theorem ae_eq_add_intervalIntegral_of_forall_weak_schwartz {a b : ℝ} (hab : a 
       Submodule.subset_span) hq hr ?_
   rintro _ ⟨⟨φ, hφc, hφ⟩, rfl⟩ ρ hρ hρb
   set hm := hφ.continuous.memLp_of_hasCompactSupport (μ := μ) (p := 2) hφc
-  have h := integral_tensor_eq_of_forall_weak_schwartz μ hab.le he hρ hρb hφc hφ
+  have h := integral_tensor_eq_of_forall_weak_schwartz μ hab he hρ hρb hφc hφ
   have hiq : ∀ t, ⟪q t, hm.toLp φ⟫ = ∫ x, φ x * f t x ∂μ := fun t ↦ inner_toLp_eq (hQ t) hm
   have hir : ∀ t, ⟪r t, hm.toLp φ⟫ = ∫ x, φ x * g t x ∂μ := fun t ↦ inner_toLp_eq (hR t) hm
   simp only [← hiq, ← hir, ← inner_toLp_eq h₀ hm] at h

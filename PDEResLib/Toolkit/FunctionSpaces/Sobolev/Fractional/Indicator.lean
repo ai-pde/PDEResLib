@@ -44,6 +44,8 @@ namespace PDEResLib
 
 /-! ### Indicator functions -/
 
+/-- The difference of two values of an indicator is `0` or `±1`, so its powers do not change the
+norm. -/
 private theorem enorm_indicator_sub_rpow {α : Type*} {B : Set α} {q : ℝ} (hq : 0 < q) (x y : α) :
     ‖B.indicator (1 : α → ℝ) x - B.indicator 1 y‖ₑ ^ q =
       ‖B.indicator (1 : α → ℝ) x - B.indicator 1 y‖ₑ := by
@@ -62,6 +64,7 @@ private def midpointHomeomorph (x : E) : E ≃ₜ E :=
   (Homeomorph.smulOfNeZero (1 / 2 : ℝ) (by norm_num)).trans
     (Homeomorph.addLeft ((1 / 2 : ℝ) • x))
 
+/-- The midpoint map with one point fixed multiplies the measure by `2^n`. -/
 private theorem map_midpointHomeomorph (x : E) :
     Measure.map (midpointHomeomorph x) μ = (2 ^ Module.finrank ℝ E : ℝ≥0∞) • μ := by
   have h : (midpointHomeomorph x : E → E) =
@@ -94,14 +97,17 @@ theorem setLIntegral_comp_midpoint_le (hΩm : MeasurableSet Ω) (hΩ : Convex �
 private def indKernel (s : ℝ) (p : ℝ≥0∞) (B : Set E) (x y : E) : ℝ≥0∞ :=
   ‖B.indicator (1 : E → ℝ) x - B.indicator 1 y‖ₑ / ‖x - y‖ₑ ^ (n + s * p.toReal)
 
+/-- The kernel of the fractional seminorm of an indicator is measurable. -/
 private theorem measurable_indKernel (hB : MeasurableSet B) :
     Measurable fun z : E × E ↦ indKernel s p B z.1 z.2 := by
   have hu : Measurable (B.indicator (1 : E → ℝ)) := measurable_const.indicator hB
   exact ((hu.comp measurable_fst).sub (hu.comp measurable_snd)).eNorm.div
     ((measurable_fst.sub measurable_snd).eNorm.pow_const _)
 
+omit [μ.IsAddHaarMeasure] in
 /-- `[1_B]_{W^{s,p}(Ω)}ᵖ = ∫_Ω ∫_Ω ‖1_B x - 1_B y‖ / ‖x - y‖^{n + sp}`. -/
-private theorem fracDiffENorm_indicator_rpow (hp0 : p ≠ 0) (hp : p ≠ ⊤) (hB : MeasurableSet B) :
+private theorem fracDiffENorm_indicator_rpow [SigmaFinite μ]
+    (hp0 : p ≠ 0) (hp : p ≠ ⊤) (hB : MeasurableSet B) :
     fracDiffENorm μ Ω p s (B.indicator (1 : E → ℝ)) ^ p.toReal =
       ∫⁻ x in Ω, ∫⁻ y in Ω, indKernel s p B x y ∂μ ∂μ := by
   have hu : Measurable (B.indicator (1 : E → ℝ)) := measurable_const.indicator hB
@@ -109,6 +115,7 @@ private theorem fracDiffENorm_indicator_rpow (hp0 : p ≠ 0) (hp : p ≠ ⊤) (h
   simp only [enorm_indicator_sub_rpow (ENNReal.toReal_pos hp0 hp), indKernel]
 
 omit [μ.IsAddHaarMeasure] in
+/-- The kernel at the midpoint of `x` and `y` is measurable in `y`. -/
 private theorem measurable_indKernel_midpoint (hB : MeasurableSet B) (x : E) :
     Measurable fun y ↦ indKernel s p B x ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) := by
   have hu : Measurable (B.indicator (1 : E → ℝ)) := measurable_const.indicator hB
@@ -210,7 +217,7 @@ measurable and `[1_B]_{W^{s,p}(Ω)} < ∞` with `s p > 1`, then `B` either has n
 `Ω` or contains almost all of `Ω`. -/
 theorem measure_inter_eq_zero_or_measure_diff_eq_zero_of_fracDiffENorm_lt_top
     (hsp : 1 < s * p.toReal) (hΩm : MeasurableSet Ω) (hΩ : Convex ℝ Ω) (hB : MeasurableSet B)
-    (h : fracDiffENorm μ Ω p s (B.indicator (1 : E → ℝ)) < ⊤) :
+    (h : fracDiffENorm μ Ω p s (B.indicator (1 : E → ℝ)) ≠ ⊤) :
     μ (Ω ∩ B) = 0 ∨ μ (Ω \ B) = 0 := by
   have hpr : 0 < p.toReal := by
     rcases (ENNReal.toReal_nonneg (a := p)).lt_or_eq with h' | h'
@@ -222,7 +229,7 @@ theorem measure_inter_eq_zero_or_measure_diff_eq_zero_of_fracDiffENorm_lt_top
   set T := ∫⁻ x in Ω, ∫⁻ y in Ω, indKernel s p B x y ∂μ ∂μ with hT
   have hTtop : T ≠ ⊤ := by
     rw [hT, ← fracDiffENorm_indicator_rpow hp0 hp hB]
-    exact ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg h.ne
+    exact ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg h
   -- `T < ∞` and `2^{n + sp} T ≤ 2^{n + 1} T` force `T = 0`
   have hT0 : T = 0 := by
     by_contra hT0
@@ -239,7 +246,7 @@ theorem measure_inter_eq_zero_or_measure_diff_eq_zero_of_fracDiffENorm_lt_top
     rcases h0 with ⟨h0, -⟩ | ⟨-, h0⟩
     · exact h0
     · exact absurd h0 hpr.not_gt
-  rw [fracDiffENorm_eq_zero_iff hp0 hu.aestronglyMeasurable] at hz
+  rw [fracDiffENorm_eq_zero_iff hp0] at hz
   have hsub : B ×ˢ Bᶜ ⊆ {z : E × E | B.indicator (1 : E → ℝ) z.1 ≠ B.indicator 1 z.2} := by
     rintro ⟨x, y⟩ ⟨hx, hy⟩
     simp [Set.indicator_of_mem hx, Set.indicator_of_notMem hy]
@@ -255,7 +262,7 @@ theorem fracDiffENorm_indicator_eq_top (hsp : 1 < s * p.toReal) (hΩm : Measurab
     fracDiffENorm μ Ω p s (B.indicator (1 : E → ℝ)) = ⊤ := by
   by_contra h
   rcases measure_inter_eq_zero_or_measure_diff_eq_zero_of_fracDiffENorm_lt_top hsp hΩm hΩ hB
-    (lt_top_iff_ne_top.2 h) with h' | h'
+    (lt_top_iff_ne_top.2 h).ne with h' | h'
   exacts [h₁ h', h₂ h']
 
 /-- **No function a.e. equal to a splitting indicator has finite seminorm** (`s p > 1`, `Ω`

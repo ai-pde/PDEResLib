@@ -52,7 +52,7 @@ theorem totallyBounded_of_forall_exists_finite_code {X : Type*} [PseudoMetricSpa
   rw [Metric.totallyBounded_iff]
   intro ε hε
   obtain ⟨β, hβ, c, hc⟩ := h ε hε
-  have hrep : ∀ b : range c, ∃ x : s, c x = b := fun b ↦ b.2
+  have hrep : ∀ b : range c, ∃ x : s, c x = b := fun b ↦ b.property
   choose rep hrep using hrep
   refine ⟨range fun b : range c ↦ (rep b : X), finite_range _, fun x hx ↦ ?_⟩
   refine mem_iUnion₂.2 ⟨_, mem_range_self ⟨c ⟨x, hx⟩, mem_range_self _⟩, ?_⟩
@@ -99,15 +99,15 @@ theorem totallyBounded_of_forall_exists_equicontinuousOn {ι : Type*} {Ω : Set 
   obtain ⟨K, δ, hδ, hS⟩ := h ε hε
   -- finite `δ`-nets of the pieces and an `ε`-net of `closedBall 0 K`
   have hnet : ∀ i : s, ∃ t ⊆ B i, t.Finite ∧ B i ⊆ ⋃ y ∈ t, ball y δ := fun i ↦
-    finite_approx_of_totallyBounded (hBt i i.2) δ hδ
+    finite_approx_of_totallyBounded (hBt i i.property) δ hδ
   choose t htB htf hcov using hnet
   obtain ⟨tF, -, htFf, hFcov⟩ :=
     finite_approx_of_totallyBounded (isCompact_closedBall (0 : F) K).totallyBounded ε hε
-  choose a ha using fun u : S ↦ hS u u.2
+  choose a ha using fun u : S ↦ hS u u.property
   have hcode : ∀ (u : S) (i : s) (y : t i), ∃ b : tF, dist (a u i y) b < ε := by
     intro u i y
     have hm : a u i y ∈ closedBall (0 : F) K :=
-      mem_closedBall_zero_iff.2 ((ha u i i.2).2.1 y (htB i y.2))
+      mem_closedBall_zero_iff.2 ((ha u i i.property).2.1 y (htB i y.property))
     obtain ⟨b, hb, hab⟩ := mem_iUnion₂.1 (hFcov hm)
     exact ⟨⟨b, hb⟩, hab⟩
   choose code hcode using hcode
@@ -192,8 +192,9 @@ section Shell
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure]
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Thin shells have small measure**: `μ(B(0, R) \ B(0, R - t)) → 0` as `t → 0⁺`. -/
-theorem tendsto_measure_ball_diff_ball (R : ℝ) :
+theorem tendsto_measure_ball_diff_ball [IsFiniteMeasureOnCompacts μ] (R : ℝ) :
     Tendsto (fun t ↦ μ (ball (0 : E) R \ ball 0 (R - t))) (𝓝[>] 0) (𝓝 0) := by
   set S : ℕ → Set E := fun k ↦ ball (0 : E) R \ ball 0 (R - 1 / ((k : ℝ) + 1))
   have hanti : Antitone S := by
@@ -221,10 +222,10 @@ theorem tendsto_measure_ball_diff_ball (R : ℝ) :
   refine (measure_mono (sdiff_subset_sdiff_right (ball_subset_ball ?_))).trans hk
   linarith [ht.2]
 
-omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- Shells of balls are translation invariant:
 `μ(B(z, R) \ B(z, R')) = μ(B(0, R) \ B(0, R'))`. -/
-theorem measure_ball_diff_ball_eq (z : E) (R R' : ℝ) :
+theorem measure_ball_diff_ball_eq [μ.IsAddLeftInvariant] (z : E) (R R' : ℝ) :
     μ (ball z R \ ball z R') = μ (ball (0 : E) R \ ball 0 R') := by
   have e : ball z R \ ball z R' = (fun w ↦ -z + w) ⁻¹' (ball (0 : E) R \ ball 0 R') := by
     ext w
@@ -241,10 +242,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
 
-omit [FiniteDimensional ℝ E] [CompleteSpace F] in
+omit [FiniteDimensional ℝ E] [CompleteSpace F] [μ.IsAddHaarMeasure] in
 /-- A cone average is the average over the translated ball:
 `∫_{B_ρ} g (x + y) dy = ∫_{B(x + ρ c, ρ r)} g`. -/
-theorem setIntegral_coneBall_comp_add (g : E → F) (c : E) (r ρ : ℝ) (x : E) :
+theorem setIntegral_coneBall_comp_add [μ.IsAddLeftInvariant] (g : E → F) (c : E) (r ρ : ℝ) (x : E) :
     ∫ y in coneBall c r ρ, g (x + y) ∂μ = ∫ z in ball (x + ρ • c) (ρ * r), g z ∂μ := by
   rw [← integral_indicator (isOpen_coneBall c r ρ).measurableSet,
     ← integral_indicator measurableSet_ball,

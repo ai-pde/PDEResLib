@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.Calculus.CollisionWeightedSobolev
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 /-!
 # Weighted regularity of `Γ(A(X, ·), B(X, ·))` (input of `CollisionWeighted.lean`)
@@ -56,7 +55,7 @@ theorem isSchwartzFamily_const {φ : Vel 3 → ℝ} (hφ : IsSchwartzFn φ) :
   have e : jointFn (fun (_ : Vel 3) w ↦ ψ w) =
       ψ ∘ ContinuousLinearMap.snd ℝ (Vel 3) (Vel 3) := rfl
   refine ⟨by
-    show ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 ↦ ψ q.2)
+    change ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 ↦ ψ q.2)
     exact hψ.comp contDiff_snd, fun k n p₀ ↦ ?_⟩
   obtain ⟨C, -, hC⟩ := ψ.decay k n
   refine ⟨C, Eventually.of_forall fun p v ↦ ?_⟩
@@ -98,7 +97,7 @@ theorem fderiv_slice_eq {G : Vel 3 × Vel 3 → ℝ} (hG : Differentiable ℝ G)
   have hin : HasFDerivAt (fun Y : Vel 3 ↦ (Y, w))
       ((ContinuousLinearMap.id ℝ (Vel 3)).prod (0 : Vel 3 →L[ℝ] Vel 3)) X :=
     (hasFDerivAt_id X).prodMk (hasFDerivAt_const w X)
-  show fderiv ℝ (G ∘ fun Y ↦ (Y, w)) X e = _
+  change fderiv ℝ (G ∘ fun Y ↦ (Y, w)) X e = _
   rw [((hG (X, w)).hasFDerivAt.comp X hin).fderiv]
   rfl
 
@@ -122,12 +121,12 @@ theorem pdX_gHat {A B : PhaseFn} (hAs : Sm A) (hBs : Sm B) (hA : SF A) (hB : SF 
     have hCd : DifferentiableAt ℝ (fun Y ↦ C Y u) X :=
       ((hCs.differentiable (by simp)).comp
         (differentiable_id.prodMk (differentiable_const u))) X
-    show fderiv ℝ (fun Y ↦ √(mu u) * C Y u) X _ = _
+    change fderiv ℝ (fun Y ↦ √(mu u) * C Y u) X _ = _
     rw [fderiv_const_mul hCd, smul_apply, smul_eq_mul]
     rfl
   funext X w
   simp only [Pi.add_apply]
-  show fderiv ℝ (fun Y ↦ (√(mu w))⁻¹ * H (Y, w)) X (EuclideanSpace.single j 1) = _
+  change fderiv ℝ (fun Y ↦ (√(mu w))⁻¹ * H (Y, w)) X (EuclideanSpace.single j 1) = _
   have hd' : DifferentiableAt ℝ (fun Y ↦ H (Y, w)) X :=
     (hHd.comp (differentiable_id.prodMk (differentiable_const w))) X
   rw [fderiv_const_mul hd', smul_apply, smul_eq_mul, fderiv_slice_eq hHd X w,
@@ -152,7 +151,7 @@ theorem dd_pairSum (j : Fin 3) (L : List (PhaseFn × PhaseFn))
   induction L with
   | nil =>
     funext X V
-    show fderiv ℝ (fun _ : Vel 3 × Vel 3 ↦ (0 : ℝ)) (X, V) (eX j) = 0
+    change fderiv ℝ (fun _ : Vel 3 × Vel 3 ↦ (0 : ℝ)) (X, V) (eX j) = 0
     simp
   | cons p L ih =>
     obtain ⟨h1, h2, h3, h4⟩ := hL p (List.mem_cons_self ..)
@@ -173,8 +172,11 @@ theorem dd_pairSum (j : Fin 3) (L : List (PhaseFn × PhaseFn))
 /-- An abstract regularity class: closed under `∂_{Xⱼ}` with weight `+2`, smooth, with
 `µ^{1/2}`-Schwartz-family slices. -/
 structure IsCls (C : ℝ → PhaseFn → Prop) : Prop where
+  /-- The members of the class are smooth. -/
   sm : ∀ {a A}, C a A → Sm A
+  /-- The members of the class have `µ^{1/2}`-Schwartz-family slices. -/
   sf : ∀ {a A}, C a A → SF A
+  /-- The class is closed under `∂_{Xⱼ}`, which raises the weight by `2`. -/
   pdX : ∀ {a A} (j : Fin 3), C a A → C (a + 2) (pdX j A)
 
 /-- `∂^α_X Γ̂(A, B)` is a sum of `Γ̂(A', B')` with `A' ∈ C₁ a'`, `B' ∈ C₂ b'`,
@@ -259,7 +261,7 @@ theorem iteratedFDeriv_slice_basis {A : PhaseFn} (hA : Sm A) (X : Vel 3) {n : �
     (r : Fin n → Fin 3) (w : Vel 3) :
     iteratedFDeriv ℝ n (A X) w (fun k ↦ EuclideanSpace.single (r k) 1) =
       pdXV 0 (cnt (List.ofFn r)) A X w := by
-  show iteratedFDeriv ℝ n (fun u ↦ jointFn A (X, u)) w _ = _
+  change iteratedFDeriv ℝ n (fun u ↦ jointFn A (X, u)) w _ = _
   rw [iteratedFDeriv_slice_apply (G := jointFn A) hA]
   have he : ∀ i : Fin 3, ContinuousLinearMap.inr ℝ (Vel 3) (Vel 3)
       (EuclideanSpace.single i (1 : ℝ)) = PhaseEmbedding.ed (.inr i) := fun i ↦ by
@@ -675,7 +677,7 @@ theorem abs_ddL_eV_le {f : PhaseFn} (hf : Sm f) (t : List (Fin 3)) (X w : Vel 3)
 theorem ddL_list_sum {L : List PhaseFn} (hL : ∀ g ∈ L, Sm g) (l : List (Vel 3 × Vel 3)) :
     ddL l L.sum = (L.map (ddL l)).sum := by
   induction l with
-  | nil => show L.sum = (L.map fun g ↦ g).sum; simp
+  | nil => change L.sum = (L.map fun g ↦ g).sum; simp
   | cons u l ih =>
     rw [ddL_cons, ih, dd_list_sum (fun g hg ↦ by
       obtain ⟨g', hg', rfl⟩ := List.mem_map.1 hg; exact (hL g' hg').ddLs l), List.map_map]

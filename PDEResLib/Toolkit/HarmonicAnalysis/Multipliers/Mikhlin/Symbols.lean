@@ -39,9 +39,11 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-! ### The dilation criterion -/
 
+omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] in
 /-- **Dilation criterion.** A smooth function whose dilates `η ↦ a(Rη)`, `R ≥ 1`, have derivatives
 up to order `N` bounded on the unit sphere uniformly in `R` is a symbol of order `0`. -/
-theorem isSymbolZero_of_dilation {a : V → ℂ} (ha : ContDiff ℝ ∞ a) (N : ℕ)
+theorem isSymbolZero_of_dilation [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+    {a : V → ℂ} (ha : ContDiff ℝ ∞ a) (N : ℕ)
     (hdil : ∀ j ≤ N, ∃ B, ∀ R : ℝ, 1 ≤ R → ∀ η : V, ‖η‖ = 1 →
       ‖iteratedFDeriv ℝ j (fun η ↦ a (R • η)) η‖ ≤ B) :
     ∃ A : ℕ → ℝ, IsSymbolZero N A a := by
@@ -103,9 +105,9 @@ theorem isSymbolZero_of_dilation {a : V → ℂ} (ha : ContDiff ℝ ∞ a) (N : 
 
 /-! ### Two bound lemmas -/
 
-omit [FiniteDimensional ℝ V] in
+omit [FiniteDimensional ℝ V] [InnerProductSpace ℝ V] in
 /-- Leibniz bound for a product with uniformly bounded derivatives. -/
-theorem norm_iteratedFDeriv_mul_le_of_bounds {f g : V → ℂ} (hf : ContDiff ℝ ∞ f)
+theorem norm_iteratedFDeriv_mul_le_of_bounds [NormedSpace ℝ V] {f g : V → ℂ} (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (j : ℕ) (η : V) {Cf Cg : ℝ}
     (hCf : ∀ i ≤ j, ‖iteratedFDeriv ℝ i f η‖ ≤ Cf)
     (hCg : ∀ i ≤ j, ‖iteratedFDeriv ℝ i g η‖ ≤ Cg) :
@@ -135,9 +137,9 @@ theorem exists_bound_rpowSymbol_sphere (σ : ℝ) (n : ℕ) :
   exact ⟨B, hB0, fun i hi ε hε0 hε1 η hη ↦ hB i hi ε hε0 hε1 η (by rw [hη])
     (by rw [hη]; norm_num)⟩
 
-omit [FiniteDimensional ℝ V] in
+omit [FiniteDimensional ℝ V] [InnerProductSpace ℝ V] in
 /-- Dilation identity `(1 + ‖Rη‖²)^{σ/2} = R^σ (R^{−2} + ‖η‖²)^{σ/2}`. -/
-theorem one_add_norm_smul_sq_rpow (σ : ℝ) {R : ℝ} (hR : 0 < R) (η : V) :
+theorem one_add_norm_smul_sq_rpow [NormedSpace ℝ V] (σ : ℝ) {R : ℝ} (hR : 0 < R) (η : V) :
     (1 + ‖R • η‖ ^ 2) ^ (σ / 2) = R ^ σ * ((R ^ 2)⁻¹ + ‖η‖ ^ 2) ^ (σ / 2) := by
   have hR2 : 0 < R ^ 2 := by positivity
   have h1 : 1 + ‖R • η‖ ^ 2 = R ^ 2 * ((R ^ 2)⁻¹ + ‖η‖ ^ 2) := by
@@ -148,6 +150,7 @@ theorem one_add_norm_smul_sq_rpow (σ : ℝ) {R : ℝ} (hR : 0 < R) (η : V) :
   ring
 
 omit [FiniteDimensional ℝ V] in
+/-- The regularized power symbol is smooth. -/
 theorem contDiff_rpowSymbol' (σ : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ContDiff ℝ ∞ (rpowSymbol (V := V) σ ε) :=
   contDiff_rpowSymbol σ hε
@@ -155,6 +158,7 @@ theorem contDiff_rpowSymbol' (σ : ℝ) {ε : ℝ} (hε : 0 < ε) :
 /-! ### (a) The negative Bessel weight -/
 
 omit [FiniteDimensional ℝ V] in
+/-- The Bessel symbol `(1 + ‖ξ‖²)^{-t/2}` has temperate growth. -/
 theorem hasTemperateGrowth_bessel_neg (t : ℝ) :
     (fun ξ : V ↦ (((1 + ‖ξ‖ ^ 2) ^ (-t / 2) : ℝ) : ℂ)).HasTemperateGrowth :=
   Function.HasTemperateGrowth.comp Complex.ofRealCLM.hasTemperateGrowth
@@ -190,6 +194,7 @@ theorem isSymbolZero_bessel_neg {t : ℝ} (ht : 0 ≤ t) (N : ℕ) :
 /-! ### (b) The derivative symbol over the Bessel weight -/
 
 omit [FiniteDimensional ℝ V] in
+/-- The symbol `⟪ξ, v⟫ (1 + ‖ξ‖²)^{-1/2}` has temperate growth. -/
 theorem hasTemperateGrowth_inner_mul_bessel (v : V) :
     (fun ξ : V ↦ ((⟪ξ, v⟫ * (1 + ‖ξ‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)).HasTemperateGrowth := by
   have hinner : (fun ξ : V ↦ ⟪ξ, v⟫).HasTemperateGrowth := by
@@ -235,7 +240,7 @@ theorem isSymbolZero_inner_mul_bessel (v : V) (N : ℕ) :
         _ = _ := by rw [hrr, one_mul]
     simp only [hlin, rpowSymbol]
     rw [hreal, Complex.ofReal_mul]
-  show ‖iteratedFDeriv ℝ j
+  change ‖iteratedFDeriv ℝ j
       (fun η : V ↦ ((⟪R • η, v⟫ * (1 + ‖R • η‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)) η‖ ≤ _
   rw [hfun]
   exact norm_iteratedFDeriv_mul_le_of_bounds hlinc (contDiff_rpowSymbol' (-1) hε0) j η

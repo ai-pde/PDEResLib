@@ -1,10 +1,9 @@
 import PDEResLib.KineticTheory.Implosion.SelfSimilar.SoundSpeed
-import PDEResLib.KineticTheory.Foundations.MaxwellianMoments
 
 /-!
 # The profile errors in closed form (BCGJVY App. A.1)
 
-Part of `KineticTheory/Implosion/SelfSimilar.lean`. Closed forms of `E_M`, `E_ρ` (A.3),
+Part of `KineticTheory/Implosion/SelfSimilar/All.lean`. Closed forms of `E_M`, `E_ρ` (A.3),
 `E_C`, `E_U` (`errorC_formula`, `errorU_formula`, `errorM_eq_poly`) and `errorC_eq_zero`.
 -/
 

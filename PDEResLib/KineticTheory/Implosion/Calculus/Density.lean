@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.Spaces.ProfileBounds
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
 /-!
 # Cutoff density (DOCSTRING PLACEHOLDER)
@@ -94,10 +93,15 @@ off the open ball of radius `2`. -/
 structure XCutoff (d : ℕ) where
   /-- The profile. -/
   χ : Vel d → ℝ
+  /-- The profile is smooth. -/
   contDiff : ContDiff ℝ ∞ χ
+  /-- The profile is nonnegative. -/
   nonneg : ∀ x, 0 ≤ χ x
+  /-- The profile is at most `1`. -/
   le_one : ∀ x, χ x ≤ 1
+  /-- The profile is `1` on the closed unit ball. -/
   eq_one : ∀ x, ‖x‖ ≤ 1 → χ x = 1
+  /-- The profile vanishes off the open ball of radius `2`. -/
   eq_zero : ∀ x, 2 ≤ ‖x‖ → χ x = 0
 
 /-- The standard cutoff (a `ContDiffBump` with radii `1, 2`, as in `Landau/CoercivityDensity`). -/
@@ -109,6 +113,7 @@ def XCutoff.std (d : ℕ) : XCutoff d where
   eq_one x hx := ContDiffBump.one_of_mem_closedBall _ (by simpa using hx)
   eq_zero x hx := ContDiffBump.zero_of_le_dist _ (by simpa using hx)
 
+/-- A cutoff profile exists, for example the standard one. -/
 instance (d : ℕ) : Inhabited (XCutoff d) := ⟨XCutoff.std d⟩
 
 namespace XCutoff
@@ -164,7 +169,8 @@ theorem locConst (y : Vel d) (hy : ‖y‖ < 1 ∨ 2 < ‖y‖) : ∃ a, c.χ =�
     filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds hy] with z hz
     exact c.eq_one z (le_of_lt hz)
   · refine ⟨0, ?_⟩
-    filter_upwards [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_norm).mem_nhds hy] with z hz
+    filter_upwards
+      [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_norm).mem_nhds hy] with z hz
     exact c.eq_zero z (le_of_lt hz)
 
 end XCutoff
@@ -830,11 +836,12 @@ theorem lintegral_wjet_sq_lt_top {η η' : ℝ} (hη : η ≤ η') {W : Vel 3 �
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
         exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hL2 i)
 
-/-- Assume `g` is continuous, `∀ X, 0 ≤ g X`, and `∫⁻ X, ENNReal.ofReal (g X) < ⊤`. Then `g` is
-integrable. -/
-theorem integrable_of_lintegral_ofReal {g : Vel 3 → ℝ} (hg : Continuous g) (hg0 : ∀ X, 0 ≤ g X)
+/-- Assume `g` is almost everywhere strongly measurable, `∀ X, 0 ≤ g X`, and
+`∫⁻ X, ENNReal.ofReal (g X) < ⊤`. Then `g` is almost everywhere strongly measurable. -/
+theorem integrable_of_lintegral_ofReal {g : Vel 3 → ℝ} (hg : AEStronglyMeasurable g)
+    (hg0 : ∀ X, 0 ≤ g X)
     (h : ∫⁻ X, ENNReal.ofReal (g X) < ⊤) : Integrable g :=
-  ⟨hg.aestronglyMeasurable, by
+  ⟨hg, by
     rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall hg0)]; exact h⟩
 
 /-- Assume `η ≤ η'`, `W` is smooth, and `∀ n : ℕ, ∫⁻ X, ENNReal.ofReal (bracket X ^ (η' + 2 * n) *
@@ -844,7 +851,8 @@ theorem integrable_wjet_sq {η η' : ℝ} (hη : η ≤ η') {W : Vel 3 → F}
     (hW : ContDiff ℝ ∞ W) (hL2 : ∀ n : ℕ, ∫⁻ X, ENNReal.ofReal
       (bracket X ^ (η' + 2 * n) * ‖iteratedFDeriv ℝ n W X‖ ^ 2) < ⊤) (N : ℕ) :
     Integrable fun X ↦ bracket X ^ η * wjet N W X ^ 2 :=
-  integrable_of_lintegral_ofReal ((continuous_bracket_rpow η).mul ((continuous_wjet hW N).pow 2))
+  integrable_of_lintegral_ofReal
+    ((continuous_bracket_rpow η).mul ((continuous_wjet hW N).pow 2)).aestronglyMeasurable
     (fun X ↦ mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (sq_nonneg _))
     (lintegral_wjet_sq_lt_top hη hW hL2 N)
 
@@ -853,8 +861,11 @@ local, and `jet_N(T g) ≤ C jet_{N+m}(g)`. Examples: `JetOp.id`, `JetOp.firstOr
 (variable-coefficient first-order operators with symbol coefficients, e.g. `L_E`, `L_{E,s}`). -/
 structure JetOp {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G]
     [NormedSpace ℝ G] (T : (Vel 3 → F) → Vel 3 → G) (m : ℕ) : Prop where
+  /-- The operator maps smooth fields to smooth fields. -/
   smooth : ∀ g, ContDiff ℝ ∞ g → ContDiff ℝ ∞ (T g)
+  /-- The operator is local: the germ of `T g` depends only on the germ of `g`. -/
   local_ : ∀ (g g' : Vel 3 → F) (X : Vel 3), g =ᶠ[𝓝 X] g' → T g =ᶠ[𝓝 X] T g'
+  /-- The weighted `N`-jet of `T g` is bounded by the weighted `(N + m)`-jet of `g`. -/
   jet_le : ∀ N : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ g, ContDiff ℝ ∞ g → ∀ X,
     wjet N (T g) X ≤ C * wjet (N + m) g X
 
@@ -1174,7 +1185,7 @@ theorem tendsto_YNormSq_Dab_cutP_sub (B' : Background) (Wt : SpatialWeight) (s �
   have hI : ∀ q : MI × MI, Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η) *
       ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 g X V ^ 2) := fun q ↦
     measurable_YIntegrand (continuous_jt_Dab B' Wt s hg q.1 q.2) η
-  show Tendsto (fun R ↦ ∫⁻ X, ENNReal.ofReal (bracket X ^ η) *
+  change Tendsto (fun R ↦ ∫⁻ X, ENNReal.ofReal (bracket X ^ η) *
     ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 (cutP c R g - g) X V ^ 2)) atTop (𝓝 0)
   refine tendsto_lintegral_of_vanish (H := fun X ↦ ENNReal.ofReal C * ∑ q ∈ miPairs k,
     ENNReal.ofReal (bracket X ^ η) * ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 g X V ^ 2)) ?_ ?_ ?_

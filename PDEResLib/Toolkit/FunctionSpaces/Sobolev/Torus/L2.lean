@@ -41,10 +41,12 @@ variable {s t : ℝ}
 /-- `H⁰ = L²(𝕋ᵈ)` isometrically (Parseval). -/
 def l2Equiv : TorusSobolev d 0 ≃ₗᵢ[ℂ] L²(𝕋) := (weightedSeqₗᵢ d 0).trans mFourierBasis.repr.symm
 
+/-- At order `0` the Fourier coefficients are the weighted sequence. -/
 private theorem coeff_zero_eq (u : TorusSobolev d 0) (k : d → ℤ) :
     coeff u k = u.weightedSeq k := by
   simp [coeff]
 
+/-- The Fourier coefficients of the `L²` function are the weighted sequence. -/
 private theorem repr_l2Equiv (u : TorusSobolev d 0) :
     mFourierBasis.repr (l2Equiv u) = u.weightedSeq := by
   simp [l2Equiv]

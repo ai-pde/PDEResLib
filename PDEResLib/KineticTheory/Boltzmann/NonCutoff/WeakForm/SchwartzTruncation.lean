@@ -1,4 +1,3 @@
-import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.AngularMoments
 
 /-!

@@ -1,6 +1,5 @@
 import PDEResLib.ConvexIntegration.BuildingBlocks.Mikado
 import PDEResLib.ConvexIntegration.Torus.LpReal
-import PDEResLib.ConvexIntegration.Torus.Integration
 import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
@@ -68,7 +67,7 @@ theorem integral_Icc_comp_pbump_sub (φ : ℝ → ℝ) (c : ℝ) (G : ℝ → �
   ring
 
 /-- `∫₀¹ G (pipeFactor P μ j i t) dt = G 1` if `i = j`, and `μ⁻¹ ∫_ℝ G ∘ φ` otherwise. -/
-theorem integral_Ico_pipeFactor (hμ : 2 ≤ μ) (j i : Fin d) {G : ℝ → ℝ} (hG : Continuous G)
+theorem integral_Ico_pipeFactor (hμ : 2 ≤ μ) (j i : Fin d) {G : ℝ → ℝ}
     (hG0 : G 0 = 0) :
     ∫ t in Ico (0 : ℝ) 1, G (pipeFactor P μ j i t)
       = if i = j then G 1 else μ⁻¹ * ∫ s, G (P.φ s) := by
@@ -79,7 +78,7 @@ theorem integral_Ico_pipeFactor (hμ : 2 ≤ μ) (j i : Fin d) {G : ℝ → ℝ}
     simp [measureReal_def]
   · simp only [pipeFactor_of_ne P μ hij]
     rw [integral_Ico_eq_integral_Icc, integral_Icc_comp_pbump_sub P.φ _ G]
-    exact pbump.integral_Icc_comp P.continuous P.support_subset (by linarith) hG hG0
+    exact pbump.integral_Icc_comp P.support_subset (by linarith) hG0
 
 end factors
 
@@ -98,7 +97,7 @@ theorem integral_pipe (hd : 2 ≤ d) (hμ : 2 ≤ μ) (j : Fin d) :
     have : Nontrivial (Fin d) := Fin.nontrivial_iff_two_le.2 hd
     exact exists_ne j
   refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
-  have := integral_Ico_pipeFactor P hμ j i (G := fun t ↦ t) continuous_id rfl
+  have := integral_Ico_pipeFactor P hμ j i (G := fun t ↦ t) rfl
   rw [this, ite_eq_right hi]
   simp [P.integral_eq_zero]
 
@@ -110,7 +109,7 @@ theorem integral_pipe_sq (hμ : 2 ≤ μ) (j : Fin d) :
   rw [integral_cube_prod (fun i t ↦ pipeFactor P μ j i t ^ 2)]
   have : ∀ i, ∫ t in Ico (0 : ℝ) 1, pipeFactor P μ j i t ^ 2 = if i = j then 1 else μ⁻¹ := by
     intro i
-    rw [integral_Ico_pipeFactor P hμ j i (G := fun t ↦ t ^ 2) (continuous_pow 2) (by simp)]
+    rw [integral_Ico_pipeFactor P hμ j i (G := fun t ↦ t ^ 2) (by simp)]
     by_cases hij : i = j <;> simp [hij, P.integral_sq_eq_one]
   simp_rw [this]
   exact prod_ite_one _ j
@@ -128,8 +127,7 @@ theorem integral_abs_pipe_rpow (hμ : 2 ≤ μ) (j : Fin d) {r : ℝ} (hr : 0 < 
   have : ∀ i, ∫ t in Ico (0 : ℝ) 1, |pipeFactor P μ j i t| ^ r
       = if i = j then 1 else μ⁻¹ * ∫ s, |P.φ s| ^ r := by
     intro i
-    rw [integral_Ico_pipeFactor P hμ j i (G := fun t ↦ |t| ^ r)
-      (continuous_abs.rpow_const fun _ ↦ Or.inr hr.le) (by simp [Real.zero_rpow hr.ne'])]
+    rw [integral_Ico_pipeFactor P hμ j i (G := fun t ↦ |t| ^ r) (by simp [Real.zero_rpow hr.ne'])]
     by_cases hij : i = j <;> simp [hij, Real.one_rpow]
   simp_rw [this]
   exact prod_ite_one _ j
@@ -182,7 +180,8 @@ theorem eLpNorm_density (hμ : 2 ≤ μ) (j : Fin d) {r : ℝ} (hr : 1 ≤ r) :
   have hint : ∀ x, |mikadoDensity P a μ j x| ^ r = μ ^ (a * r) * |pipe P μ j x| ^ r := by
     intro x
     unfold mikadoDensity
-    rw [abs_mul, abs_of_pos (Real.rpow_pos_of_pos hμ0 a), Real.mul_rpow (Real.rpow_pos_of_pos hμ0 a).le
+    rw [abs_mul, abs_of_pos (Real.rpow_pos_of_pos hμ0 a),
+      Real.mul_rpow (Real.rpow_pos_of_pos hμ0 a).le
       (abs_nonneg _), ← Real.rpow_mul hμ0.le]
   simp_rw [hint]
   rw [integral_const_mul, integral_abs_pipe_rpow P hμ j hr0]

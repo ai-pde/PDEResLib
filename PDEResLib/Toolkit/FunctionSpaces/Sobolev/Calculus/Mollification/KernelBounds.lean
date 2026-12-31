@@ -16,7 +16,7 @@ mollifiers are Mathlib's normed bumps `φ.normed μ` of radius `φ.rOut`, and th
   `∫⁻ (∫⁻ F t · w (x - t) dt)^q dx ≤ ∫⁻ F^q` for `q ≥ 1` (no finiteness assumption).
 * `PDEResLib.eLpNorm_normed_convolution_indicator_le`: the mollification of the extension by
   zero of `f` from a measurable set `U` satisfies `‖φ.normed μ ⋆ 1_U f‖_{Lᵖ(E)} ≤ ‖f‖_{Lᵖ(U)}`,
-  `1 ≤ p < ∞`.
+  `1 ≤ p`.
 * `PDEResLib.eLpNorm_normed_convolution_sub_le_of_hasCompactSupport`: **the mollification error**
   for a compactly supported `C¹` function `ψ : E → F`:
   `‖φ.normed μ ⋆ ψ - ψ‖_{Lᵖ(E)} ≤ φ.rOut ‖Dψ‖_{Lᵖ(E)}`, `1 ≤ p < ∞`.
@@ -70,9 +70,9 @@ theorem lintegral_convolution_rpow_le {w F : E → ℝ≥0∞} (hw : Measurable 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {p : ℝ≥0∞}
 
 /-- **The mollification does not increase the `Lᵖ` norm of an extension by zero**:
-`‖φ.normed μ ⋆ 1_U f‖_{Lᵖ(E)} ≤ ‖f‖_{Lᵖ(U)}` for `U` measurable and `1 ≤ p < ∞`. -/
+`‖φ.normed μ ⋆ 1_U f‖_{Lᵖ(E)} ≤ ‖f‖_{Lᵖ(U)}` for `U` measurable and `1 ≤ p`. -/
 theorem eLpNorm_normed_convolution_indicator_le (φ : ContDiffBump (0 : E)) (hp : 1 ≤ p)
-    (hp' : p ≠ ⊤) {U : Set E} (hU : MeasurableSet U) {f : E → G}
+    {U : Set E} (hU : MeasurableSet U) {f : E → G}
     (hf : AEStronglyMeasurable f (μ.restrict U)) :
     eLpNorm (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] U.indicator f) p μ ≤
       eLpNorm f p (μ.restrict U) := by
@@ -84,9 +84,11 @@ theorem eLpNorm_normed_convolution_indicator_le (φ : ContDiffBump (0 : E)) (hp 
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+omit [μ.IsAddHaarMeasure] in
 /-- The mollification of a function vanishing outside `S` vanishes outside the closed
 `φ.rOut`-thickening of `S`. -/
-theorem support_normed_convolution_subset (φ : ContDiffBump (0 : E)) (ψ : E → F) :
+theorem support_normed_convolution_subset [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (φ : ContDiffBump (0 : E)) (ψ : E → F) :
     Function.support (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] ψ) ⊆
       cthickening φ.rOut (Function.support ψ) := by
   refine (support_convolution_subset _).trans ?_

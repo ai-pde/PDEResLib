@@ -1,10 +1,9 @@
-import Mathlib.Algebra.Order.Chebyshev
-import PDEResLib.KineticTheory.Landau.Implosion.Instance
+import PDEResLib.KineticTheory.Landau.Implosion.Setup.Instance
 
 /-!
 # Local well-posedness: Theorem 10.1 (BCGJVY §10.1–10.4)
 
-Part of `KineticTheory/Landau/Implosion/LocalExistence.lean` (see there for the overview).
+Part of `KineticTheory/Landau/Implosion/LocalExistence/All.lean` (see there for the overview).
 The abstract continuation principle `exists_global_of_continuation`; the augmented equation
 (10.1) (`augRHS`, `IsAugmentedSolutionOn`, `ykL`); the assumed Theorem 10.1 (`LWPHolds`,
 `LandauLocalWellPosed`, `local_wellposed`) and `augmented_global`.
@@ -248,7 +247,7 @@ for admissible `(γ, r)` there are `0 < ζ₂ < ζ₁ < 1`, `c > 0`, `C_b` such 
 The last two clauses are what §10.2–10.4 and Remark 10.3 provide beyond the statement of
 Theorem 10.1; they make the reformulation `system_of_augmented` (solutions of (10.1) are
 `IsSystem` families with `SolutionBounds`) and the a priori estimate `augmented_apriori`
-derivable (`Construction.lean`; both proved since 2026-11-17; before 2026-11-16 both were not
+derivable (`Construction/All.lean`; both proved since 2026-11-17; before 2026-11-16 both were not
 derivable, the solution class `IsAugmentedSolutionOn` having no time regularity).
 
 For `g = 1` the data `W₁` lie in the ball `‖W₁(s)‖_{X^{2k}_{η_}} < ε_s^{2/3}` of (9.36) (BCGJVY

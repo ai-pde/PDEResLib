@@ -34,6 +34,7 @@ theorem memLp_velocityMoment {f : P → ℝ} (hf : MemLp f 2 volume)
   filter_upwards [hF, ψ.coeFn_toLp two_ne_zero volume] with v hv hp
   rw [hv, hp]
 
+/-- A derivative in the first variable of a tensor product falls on the first factor. -/
 private theorem lineDeriv_schwartzTensor_position (φ : 𝓢(X, ℝ)) (ψ : 𝓢(Y, ℝ)) (d : X) :
     ∂_{((d, 0) : P)} (schwartzTensor φ ψ) = schwartzTensor (∂_{d} φ) ψ := by
   ext z

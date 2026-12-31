@@ -1,9 +1,5 @@
-import PDEResLib.EllipticRegularity.Elliptic.Viscosity.ABP
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.Harnack
-import PDEResLib.EllipticRegularity.Harnack
-import PDEResLib.EllipticRegularity.Covering.Euclidean
-import PDEResLib.EllipticRegularity.Iteration
-import Mathlib.MeasureTheory.Integral.Average
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Iteration
 
 /-!
 # Krylov–Safonov theory for the Pucci classes
@@ -23,16 +19,18 @@ For viscosity solutions in the Pucci classes `S̲(λ, Λ, f)` (`𝓜⁺(D²u) �
   `B_1`, `|u(x) − u(y)| ≤ C |x − y|^α (M + ‖f‖_{L^d(B_1)})` for `x, y ∈ B_{1/2}`.
 
 `C, α, ε` depend only on `d, λ, Λ` (and `p`). The proof: the basic measure estimate (barrier + ABP,
-Lemma 4.5) gives the dyadic point estimate, and the abstract engine (`Abstract/Harnack.lean`:
-covering, `L^ε` lemma, layer cake) does the rest. Statements are in `ℝ≥0∞` so that infinite
-integrals or norms make them trivially true rather than false.
+Lemma 4.5) gives the dyadic point estimate, and the abstract engine
+(`Foundations/Mechanisms/Harnack.lean`: covering, `L^ε` lemma, layer cake) does the rest. Statements
+are in `ℝ≥0∞` so that infinite integrals or norms make them trivially true rather than false.
 
-The steps are in the helper files: `Abstract/Elliptic/Viscosity/Scaling.lean` (affine changes of variables),
-`Abstract/Elliptic/Viscosity/MeasureEstimate.lean` (barrier and Lemma 4.5), `Abstract/Elliptic/Viscosity/PointEstimate.lean` (dyadic
-point estimate and the `L^ε` estimate), `Abstract/Elliptic/Viscosity/WeakHarnack.lean`, `Abstract/Elliptic/Viscosity/LocalMax.lean` and
-`Abstract/Elliptic/Viscosity/Harnack.lean`. The Hölder estimate is proved here: Harnack for `sup u − u` and `u − inf u`
-on `B_r(x)` gives the oscillation decay `osc_{B_{r/2}} ≤ η osc_{B_r} + K r` (`η < 1`), and
-`exists_le_rpow_of_le_mul_add` (`Abstract/Iteration.lean`) iterates it.
+The steps are in the helper files: `Elliptic/Viscosity/Scaling.lean` (affine changes of
+variables), `Elliptic/Viscosity/MeasureEstimate.lean` (barrier and Lemma 4.5),
+`Elliptic/Viscosity/PointEstimate.lean` (dyadic point estimate and the `L^ε` estimate),
+`Elliptic/Viscosity/WeakHarnack.lean`, `Elliptic/Viscosity/LocalMax.lean` and
+`Elliptic/Viscosity/Harnack.lean`. The Hölder estimate is proved here: Harnack for
+`sup u − u` and `u − inf u` on `B_r(x)` gives the oscillation decay
+`osc_{B_{r/2}} ≤ η osc_{B_r} + K r` (`η < 1`), and `exists_le_rpow_of_le_mul_add`
+(`Foundations/Mechanisms/Iteration.lean`) iterates it.
 -/
 
 open MeasureTheory Metric
@@ -48,9 +46,11 @@ theorem exists_setLAverage_rpow_le_mul_add_of_isPucciSuper (d : ℕ) (hd : 0 < d
       IsPucciSuper lam Lam f (ball 0 1) u → ContinuousOn f (ball 0 1) →
       (∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1, 0 ≤ u x) →
       ∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 4),
-        (⨍⁻ y in ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 4), ENNReal.ofReal (u y ^ ε) ∂volume) ^ (1 / ε) ≤
+        (⨍⁻ y in ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 4), ENNReal.ofReal (u y ^ ε) ∂volume) ^
+        (1 / ε) ≤
           ENNReal.ofReal C *
-            (ENNReal.ofReal (u x) + eLpNorm f d (volume.restrict (ball (0 : EuclideanSpace ℝ (Fin d)) 1))) :=
+            (ENNReal.ofReal (u x) +
+            eLpNorm f d (volume.restrict (ball (0 : EuclideanSpace ℝ (Fin d)) 1))) :=
   exists_setLAverage_rpow_le_mul_add_of_isPucciSuper_unit hd hl hlL
 
 /-- **Local maximum principle** for subsolutions. -/
@@ -60,7 +60,8 @@ theorem localMax_isPucciSub (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam
       IsPucciSub lam Lam f (ball 0 1) u → ContinuousOn f (ball 0 1) →
       ∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2),
         ENNReal.ofReal (u x) ≤ ENNReal.ofReal C *
-          ((⨍⁻ y in ball (0 : EuclideanSpace ℝ (Fin d)) 1, ENNReal.ofReal (max (u y) 0 ^ p) ∂volume) ^ (1 / p) +
+          ((⨍⁻ y in ball (0 : EuclideanSpace ℝ (Fin d)) 1,
+          ENNReal.ofReal (max (u y) 0 ^ p) ∂volume) ^ (1 / p) +
             eLpNorm f d (volume.restrict (ball (0 : EuclideanSpace ℝ (Fin d)) 1))) :=
   localMax_isPucciSub_unit hd hl hlL hp
 
@@ -69,9 +70,11 @@ theorem exists_apply_le_mul_apply_add_of_isPucci (d : ℕ) (hd : 0 < d) {lam Lam
     (hlL : lam ≤ Lam) : ∃ C : ℝ, 0 < C ∧ ∀ u f : EuclideanSpace ℝ (Fin d) → ℝ,
       IsPucciSub lam Lam f (ball 0 1) u → IsPucciSuper lam Lam f (ball 0 1) u →
       ContinuousOn f (ball 0 1) → (∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1, 0 ≤ u x) →
-      ∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2), ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2),
+      ∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2), ∀ y ∈
+        ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2),
         ENNReal.ofReal (u x) ≤ ENNReal.ofReal C *
-          (ENNReal.ofReal (u y) + eLpNorm f d (volume.restrict (ball (0 : EuclideanSpace ℝ (Fin d)) 1))) :=
+          (ENNReal.ofReal (u y) +
+          eLpNorm f d (volume.restrict (ball (0 : EuclideanSpace ℝ (Fin d)) 1))) :=
   exists_apply_le_mul_apply_add_of_isPucci_unit hd hl hlL
 
 /-- `sup S ≤ c + inf S` when `s − s' ≤ c` for all `s, s' ∈ S`. -/
@@ -86,10 +89,13 @@ theorem csSup_le_add_csInf {S : Set ℝ} (hne : S.Nonempty) {c : ℝ}
 theorem holder_isPucci (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hlL : lam ≤ Lam) :
     ∃ α C : ℝ, 0 < α ∧ 0 < C ∧ ∀ u f : EuclideanSpace ℝ (Fin d) → ℝ,
       IsPucciSub lam Lam f (ball 0 1) u → IsPucciSuper lam Lam f (ball 0 1) u →
-      ContinuousOn f (ball 0 1) → ∀ M : ℝ, (∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1, |u x| ≤ M) →
-      ∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2), ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2),
+      ContinuousOn f (ball 0 1) → ∀ M :
+        ℝ, (∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1, |u x| ≤ M) →
+      ∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2), ∀ y ∈
+        ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2),
         ENNReal.ofReal |u x - u y| ≤ ENNReal.ofReal (C * dist x y ^ α) *
-          (ENNReal.ofReal M + eLpNorm f d (volume.restrict (ball (0 : EuclideanSpace ℝ (Fin d)) 1))) := by
+          (ENNReal.ofReal M + eLpNorm f d
+          (volume.restrict (ball (0 : EuclideanSpace ℝ (Fin d)) 1))) := by
   obtain ⟨CH, hCH, hH⟩ := exists_apply_le_mul_apply_add_of_isPucci_ball hd hl hlL
   set C₁ := max CH 1 with hC₁
   have hC₁1 : 1 ≤ C₁ := le_max_right _ _
@@ -110,7 +116,8 @@ theorem holder_isPucci (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hl
   have hFr' : F = ENNReal.ofReal Fr := (ENNReal.ofReal_toReal hF.ne).symm
   have hFr0 : 0 ≤ Fr := ENNReal.toReal_nonneg
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0 (mem_ball_self one_pos))
-  have hball : ∀ r, r ≤ 1 / 2 → ball x r ⊆ ball (0 : EuclideanSpace ℝ (Fin d)) 1 := fun r hr z hz ↦ by
+  have hball : ∀ r, r ≤ 1 / 2 → ball x r ⊆ ball (0 : EuclideanSpace ℝ (Fin d)) 1 :=
+      fun r hr z hz ↦ by
     rw [mem_ball, dist_eq_norm] at hz
     rw [mem_ball_zero_iff]
     linarith [norm_le_norm_sub_add z x, mem_ball_zero_iff.1 hx]
@@ -175,7 +182,8 @@ theorem holder_isPucci (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hl
       have e2 := h2 z hz z' hz'
       simp only [one_mul] at e1 e2
       have hpos : 0 < C₁ + 1 := by linarith
-      have key : (C₁ + 1) * (u z - u z') ≤ (C₁ + 1) * (η * (b - a) + 2 * C₁ / (C₁ + 1) * Fr * r) := by
+      have key : (C₁ + 1) * (u z - u z') ≤
+          (C₁ + 1) * (η * (b - a) + 2 * C₁ / (C₁ + 1) * Fr * r) := by
         have : (C₁ + 1) * (η * (b - a) + 2 * C₁ / (C₁ + 1) * Fr * r) =
             (C₁ - 1) * (b - a) + 2 * C₁ * Fr * r := by rw [hη]; field_simp
         rw [this]
@@ -187,9 +195,10 @@ theorem holder_isPucci (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hl
       refine csSup_le_add_csInf (hne _ (by positivity)) ?_
       rintro _ ⟨z, hz, rfl⟩ _ ⟨z', hz', rfl⟩
       exact hpair z hz z' hz'
-    show sSup (u '' ball x (r / 2)) - sInf (u '' ball x (r / 2)) ≤ η * (b - a) + _
+    change sSup (u '' ball x (r / 2)) - sInf (u '' ball x (r / 2)) ≤ η * (b - a) + _
     linarith
-  have hit := hiter ω (1 / 2) (2 * C₁ / (C₁ + 1) * Fr) (by norm_num) (by positivity) hω0 hωmono hstep
+  have hit := hiter ω (1 / 2) (2 * C₁ / (C₁ + 1) * Fr) (by norm_num) (by positivity) hω0
+    hωmono hstep
   -- `ω(1/2) ≤ 2M`, and the `L^d` term
   have hω12 : ω (1 / 2) ≤ 2 * M := by
     have h1 : sSup (u '' ball x (1 / 2)) ≤ M :=

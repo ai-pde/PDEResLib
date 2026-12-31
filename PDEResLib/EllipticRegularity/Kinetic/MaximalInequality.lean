@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Geometry
+import PDEResLib.EllipticRegularity.Foundations.Geometry.Cylinders
 import Mathlib.MeasureTheory.Covering.Vitali
 
 /-!
@@ -225,23 +225,23 @@ theorem mul_volume_lt_maximalFunction_le (g : Phase d → ℝ) (κ : ℝ≥0∞)
   -- the chosen cylinders are countably many
   have hcount : u.Countable := by
     have h := Measure.countable_meas_pos_of_disjoint_iUnion (μ := volume)
-      (As := fun i : u ↦ cyl i.1.1 i.1.2) (fun i ↦ measurableSet_cyl _ _)
-      (fun i j hij ↦ hdisj i.2 j.2 (Subtype.coe_injective.ne hij))
-    have huniv : {i : u | 0 < volume (cyl i.1.1 i.1.2)} = univ :=
-      eq_univ_of_forall fun i ↦ volume_cyl_pos _ (hut i.2).1
+      (As := fun i : u ↦ cyl i.val.1 i.val.2) (fun i ↦ measurableSet_cyl _ _)
+      (fun i j hij ↦ hdisj i.property j.property (Subtype.coe_injective.ne hij))
+    have huniv : {i : u | 0 < volume (cyl i.val.1 i.val.2)} = univ :=
+      eq_univ_of_forall fun i ↦ volume_cyl_pos _ (hut i.property).1
     rw [huniv, countable_univ_iff] at h
     exact countable_coe_iff.1 h
   calc κ * volume {z | κ < maximalFunction g z}
-      ≤ κ * ∑' b : u, volume (cyl (enlarge b.1.1 b.1.2) (5 * b.1.2)) :=
+      ≤ κ * ∑' b : u, volume (cyl (enlarge b.val.1 b.val.2) (5 * b.val.2)) :=
         by gcongr; exact (measure_mono hsub).trans (measure_biUnion_le _ hcount _)
-    _ = 5 ^ (4 * d + 2) * ∑' b : u, κ * volume (cyl b.1.1 b.1.2) := by
+    _ = 5 ^ (4 * d + 2) * ∑' b : u, κ * volume (cyl b.val.1 b.val.2) := by
         rw [← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left]
         congr 1
         funext b
-        rw [volume_cyl_enlarge _ (hut b.2).1]
+        rw [volume_cyl_enlarge _ (hut b.property).1]
         ring
-    _ ≤ 5 ^ (4 * d + 2) * ∑' b : u, ∫⁻ y in cyl b.1.1 b.1.2, ‖g y‖ₑ :=
-        by gcongr with b; exact (hut b.2).2.le
+    _ ≤ 5 ^ (4 * d + 2) * ∑' b : u, ∫⁻ y in cyl b.val.1 b.val.2, ‖g y‖ₑ :=
+        by gcongr with b; exact (hut b.property).2.le
     _ = 5 ^ (4 * d + 2) * ∫⁻ y in ⋃ b ∈ u, cyl b.1 b.2, ‖g y‖ₑ := by
         rw [lintegral_biUnion₀ hcount (fun b _ ↦ (measurableSet_cyl _ _).nullMeasurableSet)
           (fun i hi j hj hij ↦ (hdisj hi hj hij).aedisjoint)]

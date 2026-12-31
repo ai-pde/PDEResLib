@@ -1,10 +1,4 @@
 import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
 # Smooth dependence of `∫₀¹ Φ(x, s) ds` on the parameter `x`
@@ -68,7 +62,8 @@ theorem continuous_integral_Icc {Φ : X × ℝ → E} (hΦ : Continuous Φ) :
     filter_upwards [ae_restrict_mem measurableSet_Icc] with s hs
     exact hC x hx s hs
   · exact integrableOn_const (by simp)
-  · exact Eventually.of_forall fun s ↦ (hΦ.comp (continuous_id.prodMk continuous_const)).continuousAt
+  · exact Eventually.of_forall fun s ↦
+      (hΦ.comp (continuous_id.prodMk continuous_const)).continuousAt
 
 omit [NormedSpace ℝ X] [ProperSpace X] [NormedSpace ℝ E] in
 /-- If `Φ` is continuous, then `fun s ↦ Φ (x, s)` is integrable with respect to `μI`. -/
@@ -154,7 +149,8 @@ theorem contDiff_integral_Icc_aux (k : ℕ) :
     refine ⟨fun x ↦ ∫ s in Icc (0 : ℝ) 1, partialX Φ (x, s), ?_, ?_⟩
     · exact ih (X →L[ℝ] E) (partialX Φ) hΨ
     · intro x
-      exact hasFDerivAt_integral_Icc (hΦ.of_le (by exact_mod_cast Nat.succ_le_succ (Nat.zero_le n))) x
+      exact hasFDerivAt_integral_Icc
+        (hΦ.of_le (by exact_mod_cast Nat.succ_le_succ (Nat.zero_le n))) x
 
 /-- **`C^k` regularity of the parametric integral**: if `Φ : X × ℝ → E` is `C^k` then
 `x ↦ ∫ s in [0,1], Φ (x, s)` is `C^k`. -/

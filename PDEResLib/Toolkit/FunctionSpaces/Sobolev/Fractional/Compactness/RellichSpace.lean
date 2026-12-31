@@ -59,10 +59,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 theorem WkpSpace.totallyBounded_of_forall_derivLp {S : Set (WkpSpace μ Ω p k F)}
     (h : ∀ j (hj : j ≤ k), TotallyBounded (derivLp j hj '' S)) : TotallyBounded S := by
   have hpi : TotallyBounded
-      ((fun u (j : Fin (k + 1)) ↦ derivLp j (Nat.lt_succ_iff.1 j.2) u) '' S) := by
+      ((fun u (j : Fin (k + 1)) ↦ derivLp j (Nat.lt_succ_iff.1 j.isLt) u) '' S) := by
     refine totallyBounded_pi_of_forall fun j ↦ ?_
     rw [image_image]
-    exact h j (Nat.lt_succ_iff.1 j.2)
+    exact h j (Nat.lt_succ_iff.1 j.isLt)
   have hS : TotallyBounded (toPiLp μ Ω p k F '' S) := by
     have h' := hpi.image (PiLp.uniformContinuous_toLp p
       (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) p (μ.restrict Ω)))

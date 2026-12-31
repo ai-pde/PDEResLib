@@ -42,14 +42,17 @@ variable {X : Type*} [MeasurableSpace X]
 def MemLpSum (f : X → ℂ) (p₀ p₁ : ℝ≥0∞) (μ : Measure X) : Prop :=
   ∃ f₀ f₁ : X → ℂ, MemLp f₀ p₀ μ ∧ MemLp f₁ p₁ μ ∧ f = f₀ + f₁
 
+/-- A function in `L^{p₀}` is in the sum space `L^{p₀} + L^{p₁}`. -/
 theorem MemLpSum.of_memLp_left {f : X → ℂ} {p₀ p₁ : ℝ≥0∞} {μ : Measure X} (hf : MemLp f p₀ μ) :
     MemLpSum f p₀ p₁ μ :=
   ⟨f, 0, hf, MemLp.zero, (add_zero f).symm⟩
 
+/-- A function in `L^{p₁}` is in the sum space `L^{p₀} + L^{p₁}`. -/
 theorem MemLpSum.of_memLp_right {f : X → ℂ} {p₀ p₁ : ℝ≥0∞} {μ : Measure X} (hf : MemLp f p₁ μ) :
     MemLpSum f p₀ p₁ μ :=
   ⟨0, f, MemLp.zero, hf, (zero_add f).symm⟩
 
+/-- A function in the sum space is almost everywhere strongly measurable. -/
 theorem MemLpSum.aestronglyMeasurable {f : X → ℂ} {p₀ p₁ : ℝ≥0∞} {μ : Measure X}
     (hf : MemLpSum f p₀ p₁ μ) : AEStronglyMeasurable f μ := by
   obtain ⟨f₀, f₁, h₀, h₁, rfl⟩ := hf
@@ -61,7 +64,7 @@ strongly measurable values, and `‖T f‖_{q₀} ≤ C₀ ‖f‖_{p₀}` on `L
 on `L^{p₁}`, then for `θ ∈ [0, 1]`, `1/p = (1−θ)/p₀ + θ/p₁`, `1/q = (1−θ)/q₀ + θ/q₁` and every
 `f ∈ L^p`: `‖T f‖_q ≤ C₀^{1−θ} C₁^θ ‖f‖_p`. -/
 def RieszThorinOperator {Y : Type*} [MeasurableSpace Y] (μ : Measure X) (ν : Measure Y)
-    [SigmaFinite μ] [SigmaFinite ν] (T : (X → ℂ) → Y → ℂ) (p₀ q₀ p₁ q₁ C₀ C₁ : ℝ≥0∞) : Prop :=
+    (T : (X → ℂ) → Y → ℂ) (p₀ q₀ p₁ q₁ C₀ C₁ : ℝ≥0∞) : Prop :=
   1 ≤ p₀ → 1 ≤ q₀ → 1 ≤ p₁ → 1 ≤ q₁ →
   (∀ f : X → ℂ, MemLpSum f p₀ p₁ μ → AEStronglyMeasurable (T f) ν) →
   (∀ f g : X → ℂ, MemLpSum f p₀ p₁ μ → MemLpSum g p₀ p₁ μ → T (f + g) =ᵐ[ν] T f + T g) →

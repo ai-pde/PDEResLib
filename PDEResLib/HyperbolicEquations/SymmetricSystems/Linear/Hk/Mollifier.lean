@@ -1,6 +1,5 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Friedrichs
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Multiplier
 import PDEResLib.Toolkit.Calculus.Cutoffs.EuclideanBallSmoothCutoff
 import PDEResLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
@@ -256,7 +255,8 @@ theorem integral_sq_convolution_le (hκ : Continuous κ) (hκc : HasCompactSuppo
     integral_nonneg fun _ ↦ sq_nonneg _
   have hB : 0 ≤ ∫ x, ‖g x‖ ^ 2 := integral_nonneg fun _ ↦ sq_nonneg _
   have hI : 0 ≤ ∫ z, |κ z| := integral_nonneg fun _ ↦ abs_nonneg _
-  have h := PDEResLib.eLpNorm_convolution_lsmul_le hκ.aestronglyMeasurable hm.aestronglyMeasurable one_le_two
+  have h := PDEResLib.eLpNorm_convolution_lsmul_le hκ.aestronglyMeasurable
+    hm.aestronglyMeasurable one_le_two
   rw [← ofReal_integral_norm_eq_lintegral_eNorm (hκ.integrable_of_hasCompactSupport hκc)] at h
   simp only [Real.norm_eq_abs] at h
   have h2 := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hm.eLpNorm_ne_top) h
@@ -506,9 +506,9 @@ theorem exists_moll_up (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
       (St m) (Nat.le_succ k)).comp (testOp k (k + 1) (mollT hε))) (B := moll k ε) h1
   exact congrFun (congrArg DFunLike.coe hc) u
 
-/-- If `0 < ε`, then `(bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (g : Sp n → St
-m)` belongs to $L^2$ with respect to `volume`. -/
-theorem HkMollAux.memLp_convolution_mollifier {ε : ℝ} (_hε : 0 < ε) (g : L2 n m) :
+/-- The mollification `(bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (g : Sp n → St m)`
+belongs to $L^2$ with respect to `volume`. -/
+theorem HkMollAux.memLp_convolution_mollifier (ε : ℝ) (g : L2 n m) :
     MemLp ((bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (g : Sp n → St m)) 2
       volume :=
   (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
@@ -516,9 +516,9 @@ theorem HkMollAux.memLp_convolution_mollifier {ε : ℝ} (_hε : 0 < ε) (g : L2
       (Lp.aestronglyMeasurable g)).trans_lt (Lp.memLp g).eLpNorm_lt_top)
 
 /-- Mollification on `L²`. -/
-def HkMollAux.convL2 {ε : ℝ} (hε : 0 < ε) : L2 n m →L[ℂ] L2 n m :=
+def HkMollAux.convL2 (ε : ℝ) : L2 n m →L[ℂ] L2 n m :=
   LinearMap.mkContinuous
-    { toFun := fun g ↦ (memLp_convolution_mollifier hε g).toLp _
+    { toFun := fun g ↦ (memLp_convolution_mollifier ε g).toLp _
       map_add' := fun f g ↦ by
         rw [← MemLp.toLp_add]
         refine MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun x ↦ ?_)
@@ -543,9 +543,9 @@ def HkMollAux.convL2 {ε : ℝ} (hε : 0 < ε) : L2 n m →L[ℂ] L2 n m :=
       (PDEResLib.eLpNorm_normed_convolution_le _ one_le_two
         (Lp.aestronglyMeasurable g))
 
-/-- If `0 < ε`, then `convL2 hε g` equals `(memLp_convolution_mollifier hε g).toLp _`. -/
-theorem HkMollAux.convL2_apply {ε : ℝ} (hε : 0 < ε) (g : L2 n m) :
-    convL2 hε g = (memLp_convolution_mollifier hε g).toLp _ := rfl
+/-- `convL2 ε g` equals `(memLp_convolution_mollifier ε g).toLp _`. -/
+theorem HkMollAux.convL2_apply (ε : ℝ) (g : L2 n m) :
+    convL2 ε g = (memLp_convolution_mollifier ε g).toLp _ := rfl
 
 /-- If `0 < ε`, then `(toL2one k (moll k ε u) : Sp n → St m)` agrees with `(bumpOfRadius (Sp n)
 ε).normed volume ⋆[lsmul ℝ ℝ, volume] (toL2one k u : Sp n → St m)` almost everywhere with respect
@@ -555,7 +555,7 @@ theorem toL2one_moll (k : ℕ) {ε : ℝ} (hε : 0 < ε) (u : Hk n m k) :
       (bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (toL2one k u : Sp n → St m) := by
   have h1 : ∀ U : 𝓓((⊤ : Opens (Sp n)), St m),
       toL2one k (moll k ε (ofTestFunction U)) =
-        convL2 hε (toL2one k (ofTestFunction U : Hk n m k)) := by
+        convL2 ε (toL2one k (ofTestFunction U : Hk n m k)) := by
     intro U
     rw [moll_eq k hε, testOp_ofTest _ (isBdd_mollT k hε), toL2one_ofTestFunction,
       toL2one_ofTestFunction, convL2_apply]
@@ -563,9 +563,9 @@ theorem toL2one_moll (k : ℕ) {ε : ℝ} (hε : 0 < ε) (u : Hk n m k) :
     rw [mollT_coe]
     exact congrFun (convolution_congr _ EventuallyEq.rfl
       (IsTest.memLp (U := (U : Sp n → St m)) (isTest_testFunction U)).coeFn_toLp).symm x
-  have key : (toL2one k).comp (moll k ε) = (convL2 hε).comp (toL2one (n := n) (m := m) k) :=
+  have key : (toL2one k).comp (moll k ε) = (convL2 ε).comp (toL2one (n := n) (m := m) k) :=
     ext_ofTestFunction ENNReal.ofNat_ne_top h1
-  rw [show toL2one k (moll k ε u) = convL2 hε (toL2one k u) from
+  rw [show toL2one k (moll k ε u) = convL2 ε (toL2one k u) from
     congrFun (congrArg DFunLike.coe key) u, convL2_apply]
   exact MemLp.coeFn_toLp _
 

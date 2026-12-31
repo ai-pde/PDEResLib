@@ -30,6 +30,7 @@ namespace LinearStability
 
 variable (P : ImplodingProfile)
 
+/-- Scalar multiplication on `XC p n` is continuous. -/
 local instance (p : XPar) (n : ℕ) : ContinuousSMul ℂ (XC p n) :=
   IsBoundedSMul.continuousSMul
 

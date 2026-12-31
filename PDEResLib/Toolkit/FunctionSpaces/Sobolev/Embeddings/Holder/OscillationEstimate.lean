@@ -27,7 +27,7 @@ the ball of radius `‖x - y‖` around the midpoint of `x` and `y`.
 * `PDEResLib.setLIntegral_enorm_sub_le_of_starShaped`: the Morrey form.
 * `PDEResLib.setLIntegral_enorm_sub_le_riesz_of_starShaped`: the Riesz-potential form, which
   contains Evans' local estimate `∫_{B(x,r)} |v(y) - v(x)| dy ≤ (rⁿ/n) ∫_{B(x,r)} |Dv|/|x-z|^{n-1}`.
-* `PDEResLib.enorm_sub_le_of_convex`, `PDEResLib.enorm_le_of_convex`: the two-point estimate and
+* `PDEResLib.enorm_sub_le_of_convex`, `PDEResLib.enorm_le_of_starShaped`: the two-point estimate and
   the sup bound on convex sets.
 * `PDEResLib.enorm_sub_le_of_ball`, `PDEResLib.enorm_le_of_ball`: the forms on balls of `E`.
 
@@ -245,7 +245,8 @@ theorem setLIntegral_enorm_sub_le_of_starShaped {ψ : E → F} {U : Set E} (hU :
               rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, mul_comm,
                 setLIntegral_comp_homothety (μ := μ) hS x ht.1 fun z ↦ ‖fderiv ℝ ψ z‖ₑ]
           _ ≤ _ := by
-              have hD := ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).mono hSU).aestronglyMeasurable
+              have hD :=
+                ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).mono hSU).aestronglyMeasurable
                 (μ := μ) hS
               rw [show L = eLpNorm (fderiv ℝ ψ) p (μ.restrict S) from rfl]
               exact mul_le_mul_right

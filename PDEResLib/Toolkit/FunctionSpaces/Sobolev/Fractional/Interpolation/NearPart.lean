@@ -265,6 +265,69 @@ private theorem enorm_sub_rpow_le_three (a b c d : G) {q : ℝ} (hq : 1 ≤ q) :
         · exact ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hq
     _ = _ := by ring
 
+/-- Bound of the third term of the splitting on `U ∩ R i` (step in the proof of
+`lintegral_enorm_sub_rpow_le_of_shift_cover_aux`). -/
+private theorem lintegral_enorm_sub_rpow_le_of_shift_cover_aux_hT₃ {E : Type u_1}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
+    [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {G : Type u_2} [NormedAddCommGroup G]
+    (p : ℝ≥0∞) {U : Set E} (hU : IsOpen U) {g : E → G} {α : ℝ} {M : ℝ≥0∞} {ι : Type u_3}
+    {R : ι → Set E} {ρ : ℝ} {v : ι → E} {Λ : ι → ℝ}
+    (hpath : ∀ i, ∀ x ∈ U ∩ R i, ∀ y ∈ U, ‖x - y‖ ≤ ρ → segment ℝ x (x + v i) ⊆ U ∧ segment ℝ (x + v
+    i) (y + v i) ⊆ U ∧ segment ℝ y (y + v i) ⊆ U) {q : ℝ} (hq_def : q = p.toReal)
+    (hseg : ∀ A : Set E, MeasurableSet A → ∀ h : E, (∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ U) →
+    ∫⁻ x in A, ‖g (x + h) - g x‖ₑ ^ p.toReal ∂μ ≤ ‖h‖ₑ ^ (α * p.toReal) * M) {V : ℝ≥0∞}
+    (hV_def : V = μ (closedBall (0 : E) ρ)) (hVt : V ≠ ⊤) {ν : Measure E}
+    (hν_def : ν = μ.restrict U) {S : Set (E × E)} (hS_def : S = {z | ‖z.1 - z.2‖ ≤ ρ})
+    (hS : ∀ x y, (x, y) ∈ S ↔ y ∈ closedBall x ρ) (hUR : ∀ i, MeasurableSet (U ∩ R i)) {i : ι}
+    {w : E} (hw_def : w = v i)
+    (hw : ‖w‖ₑ ^ (α * q) ≤ ENNReal.ofReal (Λ i) ^ (α * q) * ENNReal.ofReal ρ ^ (α * q))
+    {c : E × E → ℝ≥0∞} (hc_def : c = fun z ↦ ‖g (z.2 + w) - g z.2‖ₑ ^ q)
+    (hSc : Measurable (S.indicator c)) : ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator c (x, y) ∂ν ∂μ ≤ V *
+    (ENNReal.ofReal (Λ i) ^ (α * q) * ENNReal.ofReal ρ ^ (α * q) * M) := by
+  subst hc_def hw_def hS_def hν_def hV_def hq_def
+  set q : ℝ := p.toReal with hq_def
+  set V : ℝ≥0∞ := μ (closedBall (0 : E) ρ) with hV_def
+  set ν : Measure E := μ.restrict U with hν_def
+  set S : Set (E × E) := {z | ‖z.1 - z.2‖ ≤ ρ} with hS_def
+  set w : E := v i with hw_def
+  set c : E × E → ℝ≥0∞ := fun z ↦ ‖g (z.2 + w) - g z.2‖ₑ ^ q with hc_def
+  set B : Set E := {y | ∀ t ∈ Icc (0 : ℝ) 1, y + t • w ∈ U}
+  have hBm : MeasurableSet B := (isOpen_setOf_forall_add_smul_mem hU w).measurableSet
+  have hy : ∀ y ∈ U, ∫⁻ x in U ∩ R i, S.indicator c (x, y) ∂μ ≤
+      V * B.indicator (fun y ↦ ‖g (y + w) - g y‖ₑ ^ q) y := by
+    intro y hyU
+    by_cases hyB : y ∈ B
+    · rw [indicator_of_mem hyB]
+      calc ∫⁻ x in U ∩ R i, S.indicator c (x, y) ∂μ
+          ≤ ∫⁻ x, (closedBall y ρ).indicator (fun _ ↦ ‖g (y + w) - g y‖ₑ ^ q) x ∂μ := by
+            refine (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun x ↦ ?_)
+            by_cases hx : (x, y) ∈ S
+            · rw [indicator_of_mem hx, indicator_of_mem]
+              rwa [hS, mem_closedBall_comm] at hx
+            · rw [indicator_of_notMem hx]
+              exact zero_le
+        _ = V * ‖g (y + w) - g y‖ₑ ^ q := by
+            rw [lintegral_indicator_const measurableSet_closedBall,
+              Measure.addHaar_closedBall_center, mul_comm]
+    · rw [indicator_of_notMem hyB, mul_zero]
+      refine (setLIntegral_mono' (hUR i) fun x hx ↦ ?_).trans_eq lintegral_zero
+      by_cases hxy : (x, y) ∈ S
+      · exact absurd (fun t ht ↦ (hpath i x hx y hyU hxy).2.2
+          (add_smul_mem_segment y w ht)) hyB
+      · rw [indicator_of_notMem hxy]
+  calc ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator c (x, y) ∂ν ∂μ
+      = ∫⁻ y, ∫⁻ x in U ∩ R i, S.indicator c (x, y) ∂μ ∂ν :=
+        lintegral_lintegral_swap hSc.aemeasurable
+    _ ≤ ∫⁻ y in U, V * B.indicator (fun y ↦ ‖g (y + w) - g y‖ₑ ^ q) y ∂μ :=
+        setLIntegral_mono' hU.measurableSet hy
+    _ = V * ∫⁻ y in B ∩ U, ‖g (y + w) - g y‖ₑ ^ q ∂μ := by
+        rw [lintegral_const_mul' _ _ hVt, lintegral_indicator hBm,
+          Measure.restrict_restrict hBm]
+    _ ≤ V * (‖w‖ₑ ^ (α * q) * M) := by
+        gcongr
+        exact hseg _ (hBm.inter hU.measurableSet) w fun y hy ↦ hy.1
+    _ ≤ _ := by gcongr
+
 omit [NormedSpace ℝ G] in
 /-- The shift-cover estimate for a strongly measurable `g`. -/
 private theorem lintegral_enorm_sub_rpow_le_of_shift_cover_aux {U : Set E} (hU : IsOpen U)
@@ -359,44 +422,9 @@ private theorem lintegral_enorm_sub_rpow_le_of_shift_cover_aux {U : Set E} (hU :
         _ ≤ V * (‖w‖ₑ ^ (α * q) * M) := by gcongr; exact hseg _ (hUR i) w hseg₀
         _ ≤ _ := by gcongr
     -- the last leg `y + w → y`
-    have hT₃ : ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator c (x, y) ∂ν ∂μ ≤
-        V * (ENNReal.ofReal (Λ i) ^ (α * q) * ENNReal.ofReal ρ ^ (α * q) * M) := by
-      set B : Set E := {y | ∀ t ∈ Icc (0 : ℝ) 1, y + t • w ∈ U}
-      have hBm : MeasurableSet B := (isOpen_setOf_forall_add_smul_mem hU w).measurableSet
-      have hy : ∀ y ∈ U, ∫⁻ x in U ∩ R i, S.indicator c (x, y) ∂μ ≤
-          V * B.indicator (fun y ↦ ‖g (y + w) - g y‖ₑ ^ q) y := by
-        intro y hyU
-        by_cases hyB : y ∈ B
-        · rw [indicator_of_mem hyB]
-          calc ∫⁻ x in U ∩ R i, S.indicator c (x, y) ∂μ
-              ≤ ∫⁻ x, (closedBall y ρ).indicator (fun _ ↦ ‖g (y + w) - g y‖ₑ ^ q) x ∂μ := by
-                refine (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun x ↦ ?_)
-                by_cases hx : (x, y) ∈ S
-                · rw [indicator_of_mem hx, indicator_of_mem]
-                  rwa [hS, mem_closedBall_comm] at hx
-                · rw [indicator_of_notMem hx]
-                  exact zero_le
-            _ = V * ‖g (y + w) - g y‖ₑ ^ q := by
-                rw [lintegral_indicator_const measurableSet_closedBall,
-                  Measure.addHaar_closedBall_center, mul_comm]
-        · rw [indicator_of_notMem hyB, mul_zero]
-          refine (setLIntegral_mono' (hUR i) fun x hx ↦ ?_).trans_eq lintegral_zero
-          by_cases hxy : (x, y) ∈ S
-          · exact absurd (fun t ht ↦ (hpath i x hx y hyU hxy).2.2
-              (add_smul_mem_segment y w ht)) hyB
-          · rw [indicator_of_notMem hxy]
-      calc ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator c (x, y) ∂ν ∂μ
-          = ∫⁻ y, ∫⁻ x in U ∩ R i, S.indicator c (x, y) ∂μ ∂ν :=
-            lintegral_lintegral_swap hSc.aemeasurable
-        _ ≤ ∫⁻ y in U, V * B.indicator (fun y ↦ ‖g (y + w) - g y‖ₑ ^ q) y ∂μ :=
-            setLIntegral_mono' hU.measurableSet hy
-        _ = V * ∫⁻ y in B ∩ U, ‖g (y + w) - g y‖ₑ ^ q ∂μ := by
-            rw [lintegral_const_mul' _ _ hVt, lintegral_indicator hBm,
-              Measure.restrict_restrict hBm]
-        _ ≤ V * (‖w‖ₑ ^ (α * q) * M) := by
-            gcongr
-            exact hseg _ (hBm.inter hU.measurableSet) w fun y hy ↦ hy.1
-        _ ≤ _ := by gcongr
+    have hT₃ : ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator c (x, y) ∂ν ∂μ ≤ V * (ENNReal.ofReal (Λ i) ^ (α *
+        q) * ENNReal.ofReal ρ ^ (α * q) * M) := lintegral_enorm_sub_rpow_le_of_shift_cover_aux_hT₃ p
+        hU hpath rfl hseg rfl hVt rfl rfl hS hUR rfl hw rfl hSc
     -- the middle leg `x + w → y + w`
     have hT₂ : ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator b (x, y) ∂ν ∂μ ≤
         V * (ENNReal.ofReal ρ ^ (α * q) * M) := by
@@ -545,7 +573,7 @@ vectors `v i` with `‖v i‖ ≤ Λ i ρ` such that for `x ∈ U ∩ R i`, `y �
 `K₁, K₂` such that every `g` satisfying the segment translation estimate
 `∫_A ‖g(x + h) - g(x)‖ᵖ ≤ ‖h‖^{αp} M` has `[g]_{W^{σ,p}(U)}ᵖ ≤ K₁ ‖g‖_{Lᵖ(U)}ᵖ + K₂ M`. -/
 theorem exists_fracDiffENorm_rpow_le_of_shift_cover {U : Set E} (hU : IsOpen U) (hUf : μ U ≠ ⊤)
-    {ι : Type*} [Fintype ι] {R : ι → Set E} (hR : ∀ i, MeasurableSet (R i))
+    {ι : Type*} [Finite ι] {R : ι → Set E} (hR : ∀ i, MeasurableSet (R i))
     (hcov : U ⊆ ⋃ i, R i) (Λ : ι → ℝ) {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hshift : ∀ ρ : ℝ, 0 < ρ → ρ < r₀ → ∃ v : ι → E, (∀ i, ‖v i‖ ≤ Λ i * ρ) ∧
       ∀ i, ∀ x ∈ U ∩ R i, ∀ y ∈ U, ‖x - y‖ ≤ ρ → segment ℝ x (x + v i) ⊆ U ∧
@@ -557,6 +585,7 @@ theorem exists_fracDiffENorm_rpow_le_of_shift_cover {U : Set E} (hU : IsOpen U) 
         ∫⁻ x in A, ‖g (x + h) - g x‖ₑ ^ p.toReal ∂μ ≤ ‖h‖ₑ ^ (α * p.toReal) * M) →
       fracDiffENorm μ U p σ g ^ p.toReal ≤
         K₁ * eLpNorm g p (μ.restrict U) ^ p.toReal + K₂ * M := by
+  have := Fintype.ofFinite ι
   have hq1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
   have hα : 0 ≤ α := hσ.trans hσα.le
   have h2 : (2 : ℝ≥0∞) ^ (p.toReal - 1) ≠ ⊤ :=

@@ -34,7 +34,7 @@ theorem inner_testToLp_op {U V : Sp n → St m} (hU : IsTest U) (hV : IsTest V) 
 theorem exists_test_of_domain (f : S.preOp.domain) :
     ∃ (U : Sp n → St m) (hU : IsTest U), (f : L2 n m) = testToLp hU ∧
       S.preOp f = testToLp (IsTest.op S hU) := by
-  obtain ⟨U, hU, hf⟩ := f.2
+  obtain ⟨U, hU, hf⟩ := f.property
   refine ⟨U, hU, hf.symm, ?_⟩
   have : f = ⟨testToLp hU, ⟨U, hU, rfl⟩⟩ := Subtype.ext hf.symm
   rw [this, preOp_apply]
@@ -96,6 +96,7 @@ theorem isClosable_preOp : S.preOp.IsClosable := by
   rw [hx0, inner_zero_left] at h
   rw [← inner_conj_symm, h, map_zero]
 
+/-- An upper bound for `re ⟪A g, g⟫` passes to the closure of the operator. -/
 private theorem re_inner_le_of_mem_graph_closure {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℂ E] (A : E →ₗ.[ℂ] E) {ω : ℝ}
     (hA : ∀ g : A.domain, RCLike.re ⟪A g, (g : E)⟫_ℂ ≤ ω * ‖(g : E)‖ ^ 2)

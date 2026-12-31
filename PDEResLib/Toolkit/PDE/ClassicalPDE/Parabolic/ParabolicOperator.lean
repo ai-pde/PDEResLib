@@ -24,13 +24,19 @@ variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 /-- Coefficients of a second-order operator in divergence form on `ℝᵈ`: the matrix `aᵢⱼ`, the
 drift `bᵢ` and the potential `c`, all measurable functions of `x`. -/
 structure ParabolicCoeffs (d : ℕ) where
+  /-- The matrix `aᵢⱼ` of the second-order coefficients. -/
   a : Fin d → Fin d → EuclideanSpace ℝ (Fin d) → ℝ
+  /-- The drift `bᵢ`. -/
   b : Fin d → EuclideanSpace ℝ (Fin d) → ℝ
+  /-- The potential `c`. -/
   c : EuclideanSpace ℝ (Fin d) → ℝ
   -- Coefficients are measurable (Evans assumes `L∞`); needed for the bilinear-form integrals
   -- to be honest (not Bochner junk) and to split/bound them.
+  /-- The second-order coefficients are measurable. -/
   aMeasurable : ∀ i j, Measurable (a i j)
+  /-- The drift is measurable. -/
   bMeasurable : ∀ i, Measurable (b i)
+  /-- The potential is measurable. -/
   cMeasurable : Measurable c
 
 namespace ParabolicCoeffs
@@ -63,6 +69,6 @@ noncomputable def parabilinform
     (P : ParabolicCoeffs d) (u v : H1Zero volume Ω ℝ) : ℝ :=
   ∫ x in Ω,
       (∑ i : Fin d, ∑ j : Fin d,
-        P.a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x)
-    + (∑ i : Fin d, P.b i x * u.1.partialDerivLp i le_rfl x * v.1 x)
-    + P.c x * u.1 x * v.1 x
+        P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
+    + (∑ i : Fin d, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x)
+    + P.c x * u.val x * v.val x

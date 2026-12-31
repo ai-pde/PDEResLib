@@ -1,11 +1,7 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.SchwartzComplexGaussian
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
-import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 
 /-!
 # The Fourier transform of `|x|^{−α}` (`0 < α < d`) as a tempered distribution
@@ -74,7 +70,8 @@ theorem integrableOn_rpow_mul_exp_neg_mul {β u : ℝ} (hβ : 0 < β) (hu : 0 < 
 
 /-- The integrand of `∫_0^∞ t^{γ−1} e^{−c/t} dt` after the substitution `t = 1/x`. -/
 theorem rpow_mul_exp_neg_div_comp_inv {γ c : ℝ} {x : ℝ} (hx : 0 < x) :
-    (|(-1 : ℝ)| * x ^ ((-1 : ℝ) - 1)) • ((x ^ (-1 : ℝ)) ^ (γ - 1) * Real.exp (-(c / x ^ (-1 : ℝ)))) =
+    (|(-1 : ℝ)| * x ^ ((-1 : ℝ) - 1)) •
+    ((x ^ (-1 : ℝ)) ^ (γ - 1) * Real.exp (-(c / x ^ (-1 : ℝ)))) =
       x ^ (-γ - 1) * Real.exp (-(x * c)) := by
   rw [smul_eq_mul, abs_neg, abs_one, one_mul, ← Real.rpow_mul hx.le, Real.rpow_neg_one,
     div_inv_eq_mul, ← mul_assoc, ← Real.rpow_add hx, mul_comm c x]
@@ -211,6 +208,7 @@ theorem integral_gaussian_mul_fourier {t : ℝ} (ht : 0 < t) (φ : 𝓢(V, ℂ))
 /-- The constant `π^{α−d/2} Γ((d−α)/2) / Γ(α/2)`. -/
 def rieszConst (d α : ℝ) : ℝ := π ^ (α - d / 2) * Real.Gamma ((d - α) / 2) / Real.Gamma (α / 2)
 
+/-- The Riesz constant is positive for `0 < α < d`. -/
 theorem rieszConst_pos {d α : ℝ} (hα : 0 < α) (hαd : α < d) : 0 < rieszConst d α := by
   unfold rieszConst
   have h1 := Real.Gamma_pos_of_pos (show 0 < (d - α) / 2 by linarith)
@@ -248,8 +246,9 @@ theorem integral_profile₁ (hα : 0 < α) {x : V} (hx : x ≠ 0) :
   rw [integral_rpow_mul_exp_neg_mul (by linarith) hu, norm_sq_rpow_neg_half]
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] in
+omit [InnerProductSpace ℝ V] in
 /-- Rewriting the second profile `t^{α/2−1} (π/t)^{d/2} e^{−π²|ξ|²/t}`. -/
-theorem profile₂_eq {t : ℝ} (ht : 0 < t) (ξ : V) :
+theorem profile₂_eq [NormedSpace ℝ V] {t : ℝ} (ht : 0 < t) (ξ : V) :
     t ^ (α / 2 - 1) * ((π / t) ^ ((Module.finrank ℝ V : ℝ) / 2) *
       Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2 / t))) =
     π ^ ((Module.finrank ℝ V : ℝ) / 2) *
@@ -267,9 +266,10 @@ theorem profile₂_eq {t : ℝ} (ht : 0 < t) (ξ : V) :
   ring
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] in
+omit [InnerProductSpace ℝ V] in
 /-- The second profile: for `ξ ≠ 0`,
 `∫_0^∞ t^{α/2−1} (π/t)^{d/2} e^{−π²|ξ|²/t} dt = π^{d/2} Γ((d−α)/2) π^{α−d} |ξ|^{α−d}`. -/
-theorem integral_profile₂ (hαd : α < Module.finrank ℝ V) {ξ : V} (hξ : ξ ≠ 0) :
+theorem integral_profile₂ [NormedSpace ℝ V] (hαd : α < Module.finrank ℝ V) {ξ : V} (hξ : ξ ≠ 0) :
     ∫ t in Ioi (0 : ℝ), t ^ (α / 2 - 1) * ((π / t) ^ ((Module.finrank ℝ V : ℝ) / 2) *
       Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2 / t))) =
     π ^ ((Module.finrank ℝ V : ℝ) / 2) * (Real.Gamma (((Module.finrank ℝ V : ℝ) - α) / 2) *
@@ -287,7 +287,10 @@ theorem integral_profile₂ (hαd : α < Module.finrank ℝ V) {ξ : V} (hξ : �
     congr 2 <;> push_cast <;> ring
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] in
-theorem integrableOn_profile₂ (hαd : α < Module.finrank ℝ V) {ξ : V} (hξ : ξ ≠ 0) :
+omit [InnerProductSpace ℝ V] in
+/-- The heat-kernel profile on the Fourier side is integrable in time for `ξ ≠ 0`. -/
+theorem integrableOn_profile₂ [NormedSpace ℝ V]
+    (hαd : α < Module.finrank ℝ V) {ξ : V} (hξ : ξ ≠ 0) :
     IntegrableOn (fun t : ℝ ↦ t ^ (α / 2 - 1) * ((π / t) ^ ((Module.finrank ℝ V : ℝ) / 2) *
       Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2 / t)))) (Ioi 0) := by
   have hc : 0 < π ^ 2 * ‖ξ‖ ^ 2 := by
@@ -307,10 +310,12 @@ def f₂ (α : ℝ) (φ : 𝓢(V, ℂ)) (t : ℝ) (ξ : V) : ℂ :=
     Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2 / t))) : ℝ) : ℂ) * φ ξ
 
 omit [Nontrivial V] in
+/-- The Fourier transform of a Schwartz function is continuous. -/
 theorem continuous_fourier_schwartz (φ : 𝓢(V, ℂ)) : Continuous (𝓕 (φ : V → ℂ)) :=
   (𝓕 φ : 𝓢(V, ℂ)).continuous
 
 omit [Nontrivial V] in
+/-- The integrand `f₁` is almost everywhere strongly measurable in both variables. -/
 theorem aestronglyMeasurable_f₁ (α : ℝ) (φ : 𝓢(V, ℂ)) :
     AEStronglyMeasurable (Function.uncurry (f₁ α φ))
       ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
@@ -322,6 +327,7 @@ theorem aestronglyMeasurable_f₁ (α : ℝ) (φ : 𝓢(V, ℂ)) :
   exact Real.measurable_exp.comp (measurable_fst.mul (measurable_snd.norm.pow_const 2)).neg
 
 omit [Nontrivial V] in
+/-- The integrand `f₂` is almost everywhere strongly measurable in both variables. -/
 theorem aestronglyMeasurable_f₂ (α : ℝ) (φ : 𝓢(V, ℂ)) :
     AEStronglyMeasurable (Function.uncurry (f₂ α φ))
       ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
@@ -346,6 +352,7 @@ theorem integral_f₁_eq (hα : 0 < α) (φ : 𝓢(V, ℂ)) {x : V} (hx : x ≠ 
   ring
 
 omit [Nontrivial V] in
+/-- The time integral of `‖f₁‖`, computed with the Gamma function. -/
 theorem integral_norm_f₁_eq (hα : 0 < α) (φ : 𝓢(V, ℂ)) {x : V} (hx : x ≠ 0) :
     ∫ t in Ioi (0 : ℝ), ‖f₁ α φ t x‖ =
       Real.Gamma (α / 2) * (‖x‖ ^ (-α) * ‖𝓕 (φ : V → ℂ) x‖) := by
@@ -360,6 +367,7 @@ theorem integral_norm_f₁_eq (hα : 0 < α) (φ : 𝓢(V, ℂ)) {x : V} (hx : x
   ring
 
 omit [Nontrivial V] in
+/-- The integrand `f₁` is integrable in time for `x ≠ 0`. -/
 theorem integrableOn_f₁ (hα : 0 < α) (φ : 𝓢(V, ℂ)) {x : V} (hx : x ≠ 0) :
     IntegrableOn (fun t ↦ f₁ α φ t x) (Ioi 0) := by
   have hu : 0 < ‖x‖ ^ 2 := by positivity
@@ -386,14 +394,15 @@ theorem integral_f₁_x (φ : 𝓢(V, ℂ)) {t : ℝ} (ht : 0 < t) :
     funext x
     unfold f₁
     push_cast
-    ring
+    ring_nf
   rw [e1, integral_const_mul, integral_gaussian_mul_fourier ht φ, ← integral_const_mul]
   refine integral_congr_ae (Filter.Eventually.of_forall fun ξ ↦ ?_)
   unfold f₂
   push_cast
-  ring
+  ring_nf
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] in
+/-- The time integral of `‖f₂‖`, computed with the Gamma function. -/
 theorem integral_norm_f₂_eq (hαd : α < Module.finrank ℝ V) (φ : 𝓢(V, ℂ)) {ξ : V} (hξ : ξ ≠ 0) :
     ∫ t in Ioi (0 : ℝ), ‖f₂ α φ t ξ‖ =
       (π ^ ((Module.finrank ℝ V : ℝ) / 2) * (Real.Gamma (((Module.finrank ℝ V : ℝ) - α) / 2) *
@@ -411,6 +420,7 @@ theorem integral_norm_f₂_eq (hαd : α < Module.finrank ℝ V) (φ : 𝓢(V, �
   ring
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] in
+/-- The integrand `f₂` is integrable in time for `ξ ≠ 0`. -/
 theorem integrableOn_f₂ (hαd : α < Module.finrank ℝ V) (φ : 𝓢(V, ℂ)) {ξ : V} (hξ : ξ ≠ 0) :
     IntegrableOn (fun t ↦ f₂ α φ t ξ) (Ioi 0) :=
   ((integrableOn_profile₂ hαd hξ).ofReal).mul_const _
@@ -473,7 +483,8 @@ theorem integral_norm_rpow_neg_mul_fourier (hα : 0 < α) (hαd : α < Module.fi
   rw [hA, hB, hC, ← mul_assoc]
   congr 1
   unfold rieszConst
-  have hd : (Module.finrank ℝ V : ℝ) / 2 + (α - Module.finrank ℝ V) = α - Module.finrank ℝ V / 2 := by
+  have hd : (Module.finrank ℝ V : ℝ) / 2 + (α - Module.finrank ℝ V) =
+      α - Module.finrank ℝ V / 2 := by
     ring
   rw [← Complex.ofReal_inv, ← Complex.ofReal_mul]
   congr 1
@@ -485,6 +496,7 @@ theorem integral_norm_rpow_neg_mul_fourier (hα : 0 < α) (hαd : α < Module.fi
 def rieszConstUnnormalized (d α : ℝ) : ℝ :=
   2 ^ (d - α) * π ^ (d / 2) * Real.Gamma ((d - α) / 2) / Real.Gamma (α / 2)
 
+/-- The unnormalized Riesz constant is positive for `0 < α < d`. -/
 theorem rieszConstUnnormalized_pos {d α : ℝ} (hα : 0 < α) (hαd : α < d) :
     0 < rieszConstUnnormalized d α := by
   unfold rieszConstUnnormalized
@@ -494,6 +506,7 @@ theorem rieszConstUnnormalized_pos {d α : ℝ} (hα : 0 < α) (hαd : α < d) :
   have h4 : 0 < (2 : ℝ) ^ (d - α) := Real.rpow_pos_of_pos two_pos _
   positivity
 
+/-- The relation between the two normalizations of the Riesz constant. -/
 theorem two_pi_rpow_mul_rieszConst (d α : ℝ) :
     (2 * π) ^ (d - α) * rieszConst d α = rieszConstUnnormalized d α := by
   unfold rieszConst rieszConstUnnormalized
@@ -511,18 +524,20 @@ theorem norm_rpow_neg_mul_unnormalizedFT_eq (α : ℝ) (φ : 𝓢(V, ℂ)) (x : 
   rw [FourierSchwartz.unnormalizedFT_eq, smul_inv_smul₀ (by positivity : (2 * π : ℝ) ≠ 0)]
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] in
+omit [InnerProductSpace ℝ V] in
 /-- Homogeneity of the kernel: `|R y|^{−α} g(y) = R^{−α} (|y|^{−α} g(y))` for `R > 0`. -/
-theorem norm_smul_rpow_neg_mul_eq {R : ℝ} (hR : 0 < R) (α : ℝ) (g : V → ℂ) (y : V) :
+theorem norm_smul_rpow_neg_mul_eq [NormedSpace ℝ V]
+    {R : ℝ} (hR : 0 < R) (α : ℝ) (g : V → ℂ) (y : V) :
     ((‖R • y‖ ^ (-α) : ℝ) : ℂ) * g y = ((R ^ (-α) : ℝ) : ℂ) * (((‖y‖ ^ (-α) : ℝ) : ℂ) * g y) := by
   rw [norm_smul, Real.norm_eq_abs, abs_of_pos hR, Real.mul_rpow hR.le (norm_nonneg _),
     Complex.ofReal_mul, mul_assoc]
 
-/-- `|x|^{−α} 𝓕φ(x)` is integrable for `0 < α < d` and Schwartz `φ`: the pairing defining
+/-- `|x|^{−α} 𝓕φ(x)` is integrable for `0 ≤ α < d` and Schwartz `φ`: the pairing defining
 `𝓕(|x|^{−α})` is a genuine (Bochner) integral. -/
-theorem integrable_norm_rpow_neg_mul_fourier (hα : 0 < α) (hαd : α < Module.finrank ℝ V)
+theorem integrable_norm_rpow_neg_mul_fourier (hα : 0 ≤ α) (hαd : α < Module.finrank ℝ V)
     (φ : 𝓢(V, ℂ)) :
     Integrable (fun x : V ↦ ((‖x‖ ^ (-α) : ℝ) : ℂ) * 𝓕 (φ : V → ℂ) x) :=
-  integrable_norm_rpow_neg_smul_schwartz hα.le hαd (𝓕 φ : 𝓢(V, ℂ))
+  integrable_norm_rpow_neg_smul_schwartz hα hαd (𝓕 φ : 𝓢(V, ℂ))
 
 /-- `|ξ|^{α−d} φ(ξ)` is integrable for `0 < α < d` and Schwartz `φ`. -/
 theorem integrable_norm_rpow_sub_finrank_mul_schwartz (hα : 0 < α) (hαd : α < Module.finrank ℝ V)
@@ -534,7 +549,7 @@ theorem integrable_norm_rpow_sub_finrank_mul_schwartz (hα : 0 < α) (hαd : α 
 
 /-- `|x|^{−α} f̂(x)` is integrable for `0 < α < d`, `f̂` in the convention
 `f̂(ξ) = ∫ e^{−ix·ξ} f(x) dx`. -/
-theorem integrable_norm_rpow_neg_mul_unnormalizedFT (hα : 0 < α) (hαd : α < Module.finrank ℝ V)
+theorem integrable_norm_rpow_neg_mul_unnormalizedFT (hα : 0 ≤ α) (hαd : α < Module.finrank ℝ V)
     (φ : 𝓢(V, ℂ)) :
     Integrable
       (fun x : V ↦ ((‖x‖ ^ (-α) : ℝ) : ℂ) * FourierSchwartz.unnormalizedFT (φ : V → ℂ) x) := by

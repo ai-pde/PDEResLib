@@ -1,9 +1,4 @@
 import Mathlib.Analysis.Calculus.Gradient.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
@@ -64,6 +59,7 @@ BCGJVY (Lemma 3.1, (3.2), (3.4)). -/
 structure ImplodingProfile where
   /-- The blowup speed `r > 1`. -/
   r : ℝ
+  /-- `r > 1`. -/
   one_lt_r : 1 < r
   /-- `r < r* = 3 − √3` (BCGJVY (2.10), §2.2.1): the Shao–Wang–Wei–Zhang profiles `(Uₙ, Cₙ)` have
   `rₙ → (r*)⁻`, and BCGJVY fix one with `r ∈ (r* − 0.01, r*)`. Added (it was an explicit hypothesis
@@ -75,10 +71,15 @@ structure ImplodingProfile where
   U : ℝ → ℝ
   /-- The radial sound-speed profile `C̄(ξ)`. -/
   C : ℝ → ℝ
+  /-- The velocity field `X ↦ Ū(|X|) X/|X|` is smooth on `ℝ³`. -/
   contDiff_vel : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (velField U)
+  /-- The sound-speed field `X ↦ C̄(|X|)` is smooth on `ℝ³`. -/
   contDiff_sound : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (soundField C)
+  /-- The radial velocity profile is smooth. -/
   contDiff_U : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) U
+  /-- The radial sound-speed profile is smooth. -/
   contDiff_C : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) C
+  /-- The radial velocity vanishes at the origin. -/
   U_zero : U 0 = 0
   /-- `|∇ᵏŪ| ≲ₖ ⟨X⟩^{−r+1−k}` (3.1a). -/
   vel_decay : ∀ k : ℕ, ∃ K : ℝ, ∀ X : R3,

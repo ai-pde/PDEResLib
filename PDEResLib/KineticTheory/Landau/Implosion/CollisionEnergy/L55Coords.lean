@@ -160,7 +160,7 @@ theorem locPoly_lq : LocPoly (jt (lq B' s)) := by
         Real.log ((2 * π * (3 / 5)) ^ (-((3 : ℕ) : ℝ) / 2)))) p.1 +
       (fun _ ↦ (-(5 / 12) : ℝ)) p * ∑ i, (fun q : Vel 3 × Vel 3 ↦ B'.Vring s q.1 q.2 i) p *
         (fun q : Vel 3 × Vel 3 ↦ B'.Vring s q.1 q.2 i) p := by
-    funext p; show lq B' s p.1 p.2 = _; rw [lq_eq]; simp [sq]
+    funext p; change lq B' s p.1 p.2 = _; rw [lq_eq]; simp [sq]
   rw [e]
   have ha : ContDiff ℝ ∞ fun X ↦ (1 / 2) * (Real.log ((B'.Cs s X)⁻¹ ^ 3) +
       Real.log ((2 * π * (3 / 5)) ^ (-((3 : ℕ) : ℝ) / 2))) :=
@@ -304,7 +304,7 @@ theorem locDecay_Fs {f P : PhaseFn} (hf : LocDecay (jt f)) (hP : LocPoly (jt P))
     LocDecay (jt (Fs B' s f P)) := by
   have h := (hf.mul hP).mul (locPoly_smP B' s)
   have e : jt (Fs B' s f P) = fun p ↦ jt f p * jt P p * jt (smP B' s) p := by
-    funext p; show smP B' s p.1 p.2 * (f p.1 p.2 * P p.1 p.2) = _; ring
+    funext p; change smP B' s p.1 p.2 * (f p.1 p.2 * P p.1 p.2) = _; ring
   rw [e]; exact h
 
 /-- If `f` is jointly smooth and `P` is jointly smooth, then `ddL t (Fs B' s f P)` equals `smP B'
@@ -395,14 +395,19 @@ abbrev Dv (k : Fin 3) (H : PhaseFn) : PhaseFn := dd (eV k) H
 
 /-- `div(A[F]∇g)`. -/
 def P0 (γ : ℝ) (F g : PhaseFn) : PhaseFn := ∑ j, Dv j (∑ k, Acoef γ j k F * Dv k g)
+
 /-- `div(g b[F])`. -/
 def P1 (γ : ℝ) (F g : PhaseFn) : PhaseFn := ∑ j, Dv j (g * Bcoef γ j F)
+
 /-- `div(g A[F] eₖ)`. -/
 def P2 (γ : ℝ) (k : Fin 3) (F g : PhaseFn) : PhaseFn := ∑ j, Dv j (g * Acoef γ j k F)
+
 /-- `⟪eₖ, A[F]∇g⟫`. -/
 def P3 (γ : ℝ) (k : Fin 3) (F g : PhaseFn) : PhaseFn := ∑ j, Acoef γ k j F * Dv j g
+
 /-- `g ⟪eⱼ, A[F] eₖ⟫`. -/
 def P4 (γ : ℝ) (j k : Fin 3) (F g : PhaseFn) : PhaseFn := g * Acoef γ j k F
+
 /-- `g ⟪b[F], eₖ⟫`. -/
 def P5 (γ : ℝ) (k : Fin 3) (F g : PhaseFn) : PhaseFn := g * Bcoef γ k F
 
@@ -631,7 +636,7 @@ theorem locPoly_ringV_const (c : ℝ) (u : Vel 3) (k : Fin 3) :
         (ContinuousLinearMap.snd ℝ (Vel 3) (Vel 3)) p) + (fun _ ↦ -(c⁻¹ * u k)) p := by
     funext p
     simp only [ringV, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul]
-    show c⁻¹ * (p.2 k - u k) = c⁻¹ * p.2 k + -(c⁻¹ * u k)
+    change c⁻¹ * (p.2 k - u k) = c⁻¹ * p.2 k + -(c⁻¹ * u k)
     ring
   rw [e]
   exact ((LocPoly.const _).mul (LocPoly.clm _ (K := 1) fun p ↦ by
@@ -658,7 +663,7 @@ theorem inner_Aloc_basis (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) (j k : Fin 3) (
   unfold Aloc
   congr 3
   funext W
-  show √(M1loc _ _ W) * f X W = √(B'.M1 s X W) * (f X W * 1)
+  change √(M1loc _ _ W) * f X W = √(B'.M1 s X W) * (f X W * 1)
   rw [mul_one]; rfl
 
 /-- Assume `0 ≤ γ` and `jt f` is smooth with derivatives rapidly decreasing in velocity locally
@@ -671,7 +676,7 @@ theorem inner_bloc_basis (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) (j : Fin 3) (V 
   unfold bloc
   congr 3
   funext W
-  show √(M1loc _ _ W) * f X W = √(B'.M1 s X W) * (f X W * 1)
+  change √(M1loc _ _ W) * f X W = √(B'.M1 s X W) * (f X W * 1)
   rw [mul_one]; rfl
 
 /-- `ξ` expands as the sum `∑ k, ⟪𝔟 k, ξ⟫ • 𝔟 k`. -/
@@ -698,7 +703,7 @@ theorem moveA (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) {P : PhaseFn} (hP : LocPol
   have h := vconv_move_A hγ hF (ringV_sub (B'.Cs s X) (B'.Ubar X))
     (fun k ↦ hF.mul (locPoly_ringV_const _ _ k)) j X x
   refine h.trans (Finset.sum_congr rfl fun k _ ↦ vconv_congr (fun W ↦ ?_) x)
-  show √(B'.M1 s X W) * (f X W * P X W) * ringV (B'.Cs s X) (B'.Ubar X) W k =
+  change √(B'.M1 s X W) * (f X W * P X W) * ringV (B'.Cs s X) (B'.Ubar X) W k =
     √(B'.M1 s X W) * (f X W * (P X W * B'.Vring s X W k))
   rw [show ringV (B'.Cs s X) (B'.Ubar X) W = B'.Vring s X W from rfl]; ring
 
@@ -714,7 +719,7 @@ theorem moveB (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) {P : PhaseFn} (hP : LocPol
   refine h.trans ?_
   congr 1
   refine Finset.sum_congr rfl fun k _ ↦ vconv_congr (fun W ↦ ?_) x
-  show √(B'.M1 s X W) * (f X W * P X W) * ringV (B'.Cs s X) (B'.Ubar X) W k =
+  change √(B'.M1 s X W) * (f X W * P X W) * ringV (B'.Cs s X) (B'.Ubar X) W k =
     √(B'.M1 s X W) * (f X W * (P X W * B'.Vring s X W k))
   rw [show ringV (B'.Cs s X) (B'.Ubar X) W = B'.Vring s X W from rfl]; ring
 
@@ -987,7 +992,7 @@ theorem splits_eq_cons {α : Type*} (l : List α) :
 theorem mem_splits_length {α : Type*} {l : List α} {s : List α × List α} (hs : s ∈ splits l) :
     s.1.length + s.2.length = l.length := by
   induction l generalizing s with
-  | nil => simp [splits] at hs; subst hs; rfl
+  | nil => simp only [splits, List.mem_cons, List.not_mem_nil, or_false] at hs; subst hs; rfl
   | cons u l ih =>
     simp only [splits, List.mem_append, List.mem_map] at hs
     rcases hs with ⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩

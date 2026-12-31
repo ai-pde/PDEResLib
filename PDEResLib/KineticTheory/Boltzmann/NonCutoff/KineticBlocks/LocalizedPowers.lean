@@ -1,11 +1,8 @@
 import PDEResLib.Toolkit.FunctionalInequalities.Elementary
 import PDEResLib.Toolkit.Calculus.Series.DyadicGeometricSums
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierDecayTopOrder
-import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.ScaledSchwartzKernel
-import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Localized powers `‖v‖^γ φ(v/r)`: Fourier scaling, integrability, convolution bounds
@@ -240,7 +237,8 @@ theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le_top [Nontrivial E]
   let f := (ball (0 : E) r).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)
   have hf : Measurable f :=
     (((measurable_norm.pow_const γ).complex_ofReal.mul hφ).norm).indicator measurableSet_ball
-  refine (YoungConvolution.eLpNorm_convolution_le_top_left volume hk hf.aestronglyMeasurable).trans ?_
+  refine (YoungConvolution.eLpNorm_convolution_le_top_left volume hk hf.aestronglyMeasurable).trans
+    ?_
   gcongr
   rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
   simp only [f, eNorm_indicator_eq_indicator_eNorm, eNorm_norm,
@@ -308,7 +306,7 @@ theorem enorm_integral_mul_norm_rpow_sub_le [Nontrivial E]
   apply ENNReal.ofReal_le_ofReal
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   split_ifs with h
-  · exact abs_norm_rpow_sub_norm_rpow_le_mul_of_le_one hy' hp h
+  · exact abs_norm_rpow_sub_norm_rpow_le_mul_of_le_one hy' hp.le h
   · exact abs_norm_rpow_sub_norm_rpow_le_mul_add_of_one_le hy' (lt_of_not_ge h).le hp2
 
 /-- Decompose the majorant for the localized power commutator into ball and annulus
@@ -463,7 +461,8 @@ theorem eLpNorm_integral_localizedPower_sub_le [Nontrivial E]
     have hk : Measurable (k a) := (measurable_norm.pow_const a).mul κ.continuous.norm.measurable
     have hf : Measurable (s.indicator (f q)) :=
       (((measurable_norm.pow_const q).complex_ofReal.mul hφ).norm).indicator hs
-    exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf.aestronglyMeasurable
+    exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ)
+      hf.aestronglyMeasurable
   have hu (a q : ℝ) : AEStronglyMeasurable (U a q) volume :=
     (hmeas _ measurableSet_ball _ _).norm.add (hmeas _ (measurable_norm measurableSet_Ioc) _ _).norm
   have hnorm (a q : ℝ) :
@@ -625,7 +624,8 @@ theorem exists_norm_integral_localizedPower_sub_le_near_add_far_of_one_le [Nontr
         (measurable_norm.pow_const a).mul κ.continuous.norm.measurable
       have hf : Measurable (s.indicator (f q)) :=
         (((measurable_norm.pow_const q).complex_ofReal.mul hφ).norm).indicator hs
-      exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf.aestronglyMeasurable
+      exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ)
+        hf.aestronglyMeasurable
     unfold B
     split_ifs with hp₁
     · exact (eLpNorm_norm _ (hmeas 1 (γ + p - 1))).le
@@ -685,10 +685,10 @@ theorem exists_norm_integral_localizedPower_sub_le_near_add_far [Nontrivial E]
   exists_norm_integral_localizedPower_sub_le_near_add_far_of_one_le
     κ hr hrR hφ hM hR hp hp2 hγ hγp (by norm_num)
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- The finite decomposition of a localized power into rescaled cutoff
 differences and a smaller copy of the original cutoff. -/
-theorem sum_range_norm_rpow_mul_cutoff_sub (φ : E → ℂ) (γ : ℝ) (n : ℕ) (x : E) :
+theorem sum_range_norm_rpow_mul_cutoff_sub [NormedSpace ℝ E] (φ : E → ℂ) (γ : ℝ) (n : ℕ) (x : E) :
     (∑ j ∈ Finset.range n, ((‖x‖ ^ γ : ℝ) : ℂ) *
       (φ ((2 : ℝ) ^ j • x) - φ ((2 : ℝ) • ((2 : ℝ) ^ j • x)))) =
         ((‖x‖ ^ γ : ℝ) : ℂ) * (φ x - φ ((2 : ℝ) ^ n • x)) := by

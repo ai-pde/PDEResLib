@@ -105,6 +105,7 @@ theorem one_add_norm_sq_rpow_mul_rpow (ξ : E) (a b : ℝ) :
     (1 + ‖ξ‖ ^ 2) ^ a * (1 + ‖ξ‖ ^ 2) ^ b = (1 + ‖ξ‖ ^ 2) ^ (a + b) :=
   (Real.rpow_add (by positivity) a b).symm
 
+/-- A nonpositive power of `1 + ‖ξ‖²` is bounded by `1`. -/
 theorem norm_one_add_norm_sq_rpow_le_one (ξ : E) {t : ℝ} (ht : t ≤ 0) :
     ‖(((1 + ‖ξ‖ ^ 2) ^ t : ℝ) : ℂ)‖ ≤ 1 := by
   rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
@@ -369,10 +370,10 @@ theorem enorm_sq_ofMemSobolev_lp {f : Lp F 2 (volume : Measure E)}
         ‖(𝓕 f : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 :=
   enorm_sq_eq_lintegral_of_ae_eq _ (fourierRep_ae_eq_fourier_lp (ofMemSobolev h) rfl)
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [InnerProductSpace ℂ F] in
 /-- The Fourier integral of an integrable `g` with `∫ (1 + ‖ξ‖²)^s ‖𝓕g(ξ)‖² dξ < ∞` lies in
 `L²((1 + ‖ξ‖²)^s dξ)`. -/
-theorem memLp_hsMeasure_fourier {g : E → F} (hg : Integrable g)
+theorem memLp_hsMeasure_fourier [NormedSpace ℂ F] {g : E → F} (hg : Integrable g)
     (h : ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 g ξ‖ₑ ^ 2 < ⊤) :
     MemLp (𝓕 g) 2 (hsMeasure E s) :=
   (memLp_hsMeasure_iff (VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar

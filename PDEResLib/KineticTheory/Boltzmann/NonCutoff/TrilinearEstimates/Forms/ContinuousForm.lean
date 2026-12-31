@@ -1,7 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Forms.FormContinuity
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.VelocitySpace
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.TrilinearRange
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Forms.CollisionForm
 
 /-! # The AMUXY JFA 2012 global collision form on the velocity graph domain -/
 
@@ -16,6 +14,7 @@ open AMUXY.JFA NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- The velocity dissipation space. -/
 local notation "D" => VelocityDissipationSpace
 
@@ -28,6 +27,8 @@ private structure AMUXY.JFA.GlobalFormInput (K : CollisionKernel 3) (f : V → �
   /-- `nonIsotropicEnergy K f` is finite. -/
   energy : nonIsotropicEnergy K f ≠ ⊤
 
+/-- A measurable function that equals an admissible input almost everywhere is an admissible input.
+-/
 private theorem AMUXY.JFA.GlobalFormInput.congr_ae {K : CollisionKernel 3} {f g : V → ℝ}
     (hf : GlobalFormInput K f) (hg : Measurable g) (h : f =ᵐ[volume] g) :
     GlobalFormInput K g := by
@@ -37,10 +38,12 @@ private theorem AMUXY.JFA.GlobalFormInput.congr_ae {K : CollisionKernel 3} {f g 
     ← nonIsotropicEnergy_eq_eLpNorm_velocityCollisionVector_sq K hf.measurable]
   exact hf.energy
 
+/-- An element of the velocity dissipation space is an admissible input for the collision form. -/
 private theorem AMUXY.JFA.graphInput {K : CollisionKernel 3} (u : D K) :
     GlobalFormInput K (u.toL2 : V → ℝ) :=
   ⟨u.measurable_toL2, Lp.memLp u.toL2, u.finite_dissipation⟩
 
+/-- The collision form does not depend on the representatives of its arguments. -/
 private theorem AMUXY.JFA.collisionForm_ae {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ)
     {f g h f' g' h' : V → ℝ}
@@ -74,6 +77,7 @@ private theorem AMUXY.JFA.collisionForm_ae {K : CollisionKernel 3} {s γ : ℝ}
   · simpa only [hzero hg.measurable hg' h₂] using tendsto_const_nhds
   · simpa only [hzero hh.measurable hh' h₃] using tendsto_const_nhds
 
+/-- The collision form is bounded on the velocity dissipation space. -/
 private theorem AMUXY.JFA.collisionForm_graph_bound {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (u v w : D K),
@@ -83,26 +87,28 @@ private theorem AMUXY.JFA.collisionForm_graph_bound {K : CollisionKernel 3} {s �
   have h := hbound u.measurable_toL2 v.measurable_toL2 w.measurable_toL2
     (Lp.memLp u.toL2) u.finite_dissipation v.finite_dissipation w.finite_dissipation
   rw [u.collisionRoot_eq, v.collisionRoot_eq, w.collisionRoot_eq, ← Lp.eNorm_def] at h
-  have huFin : ‖u.1.snd‖ₑ ≠ ⊤ := eNorm_ne_top
+  have huFin : ‖u.val.snd‖ₑ ≠ ⊤ := eNorm_ne_top
   have hu₂Fin : ‖u.toL2‖ₑ ≠ ⊤ := eNorm_ne_top
   have hfin := ENNReal.mul_ne_top (ENNReal.mul_ne_top
     (ENNReal.mul_ne_top hA (ENNReal.add_ne_top.mpr ⟨huFin, hu₂Fin⟩))
-      (show ‖v.1.snd‖ₑ ≠ ⊤ from eNorm_ne_top)) (show ‖w.1.snd‖ₑ ≠ ⊤ from eNorm_ne_top)
+      (show ‖v.val.snd‖ₑ ≠ ⊤ from eNorm_ne_top)) (show ‖w.val.snd‖ₑ ≠ ⊤ from eNorm_ne_top)
   have hR := ENNReal.toReal_mono hfin h
   simp only [ENNReal.toReal_mul, ENNReal.toReal_add huFin hu₂Fin, toReal_eNorm] at hR
   refine hR.trans ?_
-  have hu₁ : ‖u.toL2‖ ≤ ‖u‖ := WithLp.norm_fst_le _ u.1
-  have hu₂ : ‖u.1.snd‖ ≤ ‖u‖ := WithLp.norm_snd_le _ u.1
-  have hv : ‖v.1.snd‖ ≤ ‖v‖ := WithLp.norm_snd_le _ v.1
-  have hw : ‖w.1.snd‖ ≤ ‖w‖ := WithLp.norm_snd_le _ w.1
+  have hu₁ : ‖u.toL2‖ ≤ ‖u‖ := WithLp.norm_fst_le _ u.val
+  have hu₂ : ‖u.val.snd‖ ≤ ‖u‖ := WithLp.norm_snd_le _ u.val
+  have hv : ‖v.val.snd‖ ≤ ‖v‖ := WithLp.norm_snd_le _ v.val
+  have hw : ‖w.val.snd‖ ≤ ‖w‖ := WithLp.norm_snd_le _ w.val
   refine (mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_left (add_le_add hu₂ hu₁)
     ENNReal.toReal_nonneg) hv (norm_nonneg _) (by positivity)) hw (norm_nonneg _)
     (by positivity)).trans_eq ?_
   ring
 
+/-- The collision form on the velocity dissipation space. -/
 private def AMUXY.JFA.graphPairing (K : CollisionKernel 3) (u v w : D K) : ℝ :=
   collisionForm K u.toL2 v.toL2 w.toL2
 
+/-- The difference of two values of the collision form, split into three terms. -/
 private theorem AMUXY.JFA.graphPairing_sub {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ)
     (u v w u' v' w' : D K) :
@@ -129,6 +135,7 @@ private theorem AMUXY.JFA.graphPairing_sub {K : CollisionKernel 3} {s γ : ℝ}
     EventuallyEq.rfl EventuallyEq.rfl (h₁ w w')
   simpa only [graphPairing, H₁, H₂, H₃] using h
 
+/-- The collision form is homogeneous in each argument. -/
 private theorem AMUXY.JFA.graphPairing_smul {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ)
     (c : ℝ) (u v w : D K) :
@@ -152,6 +159,7 @@ private theorem AMUXY.JFA.graphPairing_smul {K : CollisionKernel 3} {s γ : ℝ}
       u.measurable_toL2 v.measurable_toL2 (w.measurable_toL2.const_smul c)
       EventuallyEq.rfl EventuallyEq.rfl (ha w)).trans h.2.2
 
+/-- The collision form is additive in each argument. -/
 private theorem AMUXY.JFA.graphPairing_add {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ)
     (u v w u' v' w' : D K) :
@@ -171,6 +179,7 @@ private theorem AMUXY.JFA.graphPairing_add {K : CollisionKernel 3} {s γ : ℝ}
     zero_add] at h₃
   exact ⟨eq_add_of_sub_eq h₁, eq_add_of_sub_eq h₂, eq_add_of_sub_eq h₃⟩
 
+/-- The collision form as a multilinear map on the velocity dissipation space. -/
 private def AMUXY.JFA.globalCollisionMultilinear {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ) :
     MultilinearMap (RingHom.id ℝ) (fun _ : Fin 3 ↦ D K) ℝ where

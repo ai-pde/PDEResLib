@@ -1,5 +1,5 @@
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.Solutions
-import PDEResLib.EllipticRegularity.Affine
+import PDEResLib.EllipticRegularity.Foundations.Geometry.Affine
 
 /-!
 # Affine changes of variables for the Pucci classes
@@ -10,7 +10,7 @@ For `T x = z + R x` (`R > 0`) on `ℝᵈ`:
   `u ∘ T ∈ S̲(λ, Λ, R² f ∘ T)` in `T⁻¹ Ω` (any `Ω`; `IsPucciSub.rescale` is the case `Ω = B_R(z)`);
 * `IsPucciSuper.mono`, `IsPucciSuper.mono_rhs` — restriction to a smaller set and enlarging `f`.
 
-The measure-theoretic changes of variables under `T` are in `Abstract/Affine.lean`.
+The measure-theoretic changes of variables under `T` are in `Foundations/Geometry/Affine.lean`.
 -/
 
 open MeasureTheory Metric Filter Topology

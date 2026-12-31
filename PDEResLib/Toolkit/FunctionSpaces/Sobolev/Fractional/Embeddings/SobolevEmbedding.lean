@@ -44,13 +44,16 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [Fact (1 ≤ (p : ℝ≥0∞))] {q : ℝ≥0∞}
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- Equality almost everywhere on the open set `⊤` is equality almost everywhere. -/
 private theorem ae_eq_of_restrict_top {β : Type*} {f g : E → β}
     (h : f =ᵐ[μ.restrict ((⊤ : Opens E) : Set E)] g) : f =ᵐ[μ] g := by
   rwa [restrict_top_eq] at h
 
 omit [μ.IsAddHaarMeasure] [Fact (1 ≤ (p : ℝ≥0∞))] in
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- An element of `W^{s,p}(E; F)` lies in `Lᵖ(E; F)` (for the measure `μ` on the whole space). -/
-private theorem memLp (u : WspSpace μ ⊤ p s F) : MemLp u p μ := by
+private theorem memLp [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (u : WspSpace μ ⊤ p s F) : MemLp u p μ := by
   have h : ∀ f : E → F, MemLp f p (μ.restrict ((⊤ : Opens E) : Set E)) → MemLp f p μ := by
     intro f hf; rwa [restrict_top_eq] at hf
   exact h _ (Lp.memLp u.toLp)
@@ -84,7 +87,7 @@ theorem eLpNorm_le_enorm (hs0 : 0 < s) (hs1 : s < 1) (hsp : s * p < Module.finra
 theorem memLp_of_le (hs0 : 0 < s) (hs1 : s < 1) (hsp : s * p < Module.finrank ℝ E)
     (hpq : (p : ℝ≥0∞) ≤ q) (hq : q ≤ fracSobolevConjugate (Module.finrank ℝ E) s p)
     (u : WspSpace μ ⊤ p s F) : MemLp u q μ :=
-  ((memLp_iff_eLpNorm_of_ne_zero 
+  ((memLp_iff_eLpNorm_of_ne_zero
     (zero_lt_one.trans_le ((Fact.out : (1 : ℝ≥0∞) ≤ p).trans hpq)).ne').2
     ((eLpNorm_le_enorm hs0 hs1 hsp hpq hq u).trans_lt
       (ENNReal.mul_lt_top (by simp) eNorm_lt_top)))

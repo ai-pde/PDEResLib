@@ -1,7 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Forms.GaussianTestBound
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.GaussianIntegration
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.TrilinearRange
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.WeightedEnergy
 
 /-! # The bounded first input estimate in AMUXY Proposition 3.1 -/
 
@@ -16,14 +14,19 @@ open AMUXY.JFA NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- Local notation for `V × V`. -/
 local notation "P" => V × V
+
 /-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
+
 /-- Local notation for `P × S`. -/
 local notation "Z" => P × S
+
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
+
 /-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : V ↦ Real.sqrt (M v)
 
@@ -97,7 +100,7 @@ private theorem AMUXY.JFA.exists_lintegral_gaussian_min_partner_difference_le
 /-- Split the input difference into the second-input increment and a clipped first-input
 increment. -/
 private theorem AMUXY.JFA.gaussianWeightedInputEnergy_one_le {K : CollisionKernel 3} {f g : V → ℝ}
-    (_hf : Measurable f) (hg : Measurable g) {A : ℝ} (hA : 0 ≤ A)
+    (hg : Measurable g) {A : ℝ} (hA : 0 ≤ A)
     (hb : ∀ v, |f v| ≤ A) {L : ℝ≥0} (hL : LipschitzWith L f) :
     gaussianWeightedInputEnergy K 1 f g ≤
       2 * (ENNReal.ofReal (A ^ 2) * collisionDifferenceEnergyWith K q g +
@@ -190,7 +193,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_lipschitz_redistributed_squares_le
     let G := weightedVelocityEnergy β g
     have hInput : gaussianWeightedInputEnergy K 1 f g ≤
         2 * U * (a ^ 2 * F + b ^ 2 * G) := by
-      refine (gaussianWeightedInputEnergy_one_le hf hg hA hfb hL).trans ?_
+      refine (gaussianWeightedInputEnergy_one_le hg hA hfb hL).trans ?_
       have hz₁ : collisionDifferenceEnergyWith K q g ≤ D * F := by
         simpa only [Real.sqrt_eq_rpow] using hwidth hg hgE
       rw [ENNReal.ofReal_pow hA, ENNReal.ofReal_pow (by positivity : 0 ≤ (L : ℝ) + 2 * A),

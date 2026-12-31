@@ -172,7 +172,7 @@ omit [NormedSpace ℝ F] [CompleteSpace F] in
 /-- **Tonelli over bands**: if the graph coordinates push `μ` forward to `c • ν.prod volume`, then
 `∫_{graphBand z ρ a b} G dμ = c ∫_{ball (π z) ρ} ∫_a^b G (y + (g y + t) • v) dt dν(y)`. -/
 theorem setLIntegral_graphBand_eq (hv : ℓ v = 1) {g : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ}
-    (hg : Measurable g) {μ : Measure E} {ν : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))} [SFinite ν]
+    (hg : Measurable g) {μ : Measure E} {ν : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))}
     {c : ℝ≥0} (hμ : μ.map (kerProdEquivAlong ℓ hv) = c • ν.prod volume) (z : E) (ρ a b : ℝ)
     {G : E → ℝ≥0∞} (hG : Measurable G) :
     ∫⁻ x in graphBand ℓ hv g z ρ a b, G x ∂μ =
@@ -479,7 +479,7 @@ theorem lintegral_layer_le (A : LipschitzAtlas (Ω : Set E)) (hp : 1 ≤ p) (hp'
   set M : A.ι → ℝ≥0∞ := fun i ↦ max 1 ((ENNReal.ofReal A.h * ‖(A.chart i).v‖ₑ) ^ q)
   rcases le_or_gt δ 0 with hδ0 | hδ0
   · simp [thickening_of_nonpos hδ0]
-  have hK : 0 ≤ K := A.depthFactor.2
+  have hK : 0 ≤ K := A.depthFactor.val_nonneg
   have hKδ : K * δ ≤ A.h :=
     (mul_le_mul_of_nonneg_left hδ hK).trans A.depthFactor_mul_layerWidth_le
   have hband : ∀ i, ENNReal.ofReal A.h * ∫⁻ x in (A.chart i).band A.r 0 (K * δ), ‖u x‖ₑ ^ q ∂μ ≤
@@ -506,6 +506,7 @@ noncomputable def layerConst {Ω : Set E} (A : LipschitzAtlas Ω) (p : ℝ) : �
     ∑ i, max 1 ((ENNReal.ofReal A.h * ‖(A.chart i).v‖ₑ) ^ p)) (ENNReal.ofReal A.layerWidth)⁻¹
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The constant of the boundary-layer estimate is finite. -/
 theorem layerConst_ne_top {Ω : Set E} (A : LipschitzAtlas Ω) {p : ℝ} (hp : 1 ≤ p) :
     A.layerConst p ≠ ⊤ := by
   have hp0 : 0 ≤ p := zero_le_one.trans hp
@@ -606,7 +607,7 @@ theorem WkpSpace.lintegral_enorm_rpow_add_le (hp' : p ≠ ⊤) (u : WkpSpace μ 
   rw [lintegral_add_left' (u.memWkp.memLp.aestronglyMeasurable.eNorm.pow_const q), two_mul]
   exact add_le_add h1 h2
 
-/-- **Strip estimate in a chart**, bundled form (the old `BandData.integral_inner_rpow_le`): for a
+/-- **Strip estimate in a chart**, bundled form: for a
 cylinder chart of `Ω`, `ρ ≤ r`, `s ≤ η ≤ h`, `1 ≤ p < ∞`, an additive Haar measure `μ` and
 `u ∈ W^{1,p}(Ω; F)`, `η ∫_{band ρ 0 s} ‖u‖ᵖ ≤ 2 s 2^{p-1} max 1 (η ‖v‖)ᵖ ‖u‖ᵖ_{W^{1,p}}`. -/
 theorem GraphChart.lintegral_band_le_enorm {μ : Measure E} [μ.IsAddHaarMeasure]
@@ -619,7 +620,7 @@ theorem GraphChart.lintegral_band_le_enorm {μ : Measure E} [μ.IsAddHaarMeasure
     ((lintegral_mono_set (c.band_subset hρ le_rfl hη)).trans (u.lintegral_enorm_rpow_add_le hp'))
     _)
 
-/-- **Boundary-layer estimate**, bundled form (the old `exists_strip_bound_Lp`): on a bounded
+/-- **Boundary-layer estimate**, bundled form: on a bounded
 Lipschitz domain, for `1 ≤ p < ∞` there is `C` with
 `∫_{Ω ∩ {dist(·, ∂Ω) < δ}} ‖u‖ᵖ ≤ C δ ‖u‖ᵖ_{W^{1,p}}` for all `δ ≥ 0` and `u ∈ W^{1,p}(Ω; F)`. -/
 theorem HasLipschitzBoundary.exists_integral_layer_le (h : HasLipschitzBoundary (Ω : Set E))
@@ -656,7 +657,7 @@ theorem HasLipschitzBoundary.exists_integral_layer_le (h : HasLipschitzBoundary 
         push_cast
         ring
 
-/-- **Boundary-layer estimate for `H¹`**, bundled form (the old `exists_strip_bound`, the case
+/-- **Boundary-layer estimate for `H¹`**, bundled form (the case
 `p = 2` of `exists_integral_layer_le`): on a bounded Lipschitz domain there is `C` with
 `∫_{Ω ∩ {dist(·, ∂Ω) < δ}} ‖u‖² ≤ C δ ‖u‖²_{H¹}` for all `δ ≥ 0` and `u ∈ H¹(Ω; F)`. -/
 theorem HasLipschitzBoundary.exists_integral_layer_sq_le (h : HasLipschitzBoundary (Ω : Set E))

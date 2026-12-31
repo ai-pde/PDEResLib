@@ -1,7 +1,6 @@
 import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.NonlocalABP
-import PDEResLib.EllipticRegularity.Harnack
-import PDEResLib.EllipticRegularity.Covering.Euclidean
-import PDEResLib.EllipticRegularity.Affine
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Harnack
+import PDEResLib.EllipticRegularity.Foundations.Covering.Euclidean
 
 /-!
 # The point estimate and the `L^ε` lemma for nonlocal supersolutions
@@ -189,7 +188,7 @@ theorem norm_sub_dyadicCorner_le {k : ℕ} {m : Fin d → ℤ} {x : E}
 open Classical in
 /-- **The dyadic point estimate** for `v = max(u, 1)` (modified outside `B_{23d}` to be
 measurable), from the basic measure estimate on the unit cube. -/
-theorem dyadicPointEstimate_of_super (hd : 0 < d) {σ lam Lam ε₁ μ M : ℝ} (hσ0 : 0 < σ)
+theorem dyadicPointEstimate_of_super (hd : 0 < d) {σ lam Lam ε₁ μ M : ℝ} (hσ0 : 0 ≤ σ)
     (hM : 1 < M) (hε₁ : 0 ≤ ε₁)
     (hU1 : ∀ u : E → ℝ, (∀ x, 0 ≤ u x) →
       IsNonlocalPucciSuper σ lam Lam (fun _ ↦ ε₁) (ball 0 (22 * d)) u →
@@ -231,9 +230,9 @@ theorem dyadicPointEstimate_of_super (hd : 0 < d) {σ lam Lam ε₁ μ M : ℝ} 
     have := norm_le_of_mem_top hctop
     nlinarith)
   have hũ : IsNonlocalPucciSuper σ lam Lam (fun _ ↦ ε₁) (ball 0 (22 * d)) ũ := by
-    refine (((hu.mono hsub fun _ _ ↦ le_rfl).comp_affine hσ0.le hs).const_mul
+    refine (((hu.mono hsub fun _ _ ↦ le_rfl).comp_affine hσ0 hs).const_mul
       (inv_pos.2 (by linarith))).mono subset_rfl fun z _ ↦ ?_
-    have hsσ : s ^ σ ≤ 1 := Real.rpow_le_one hs.le (by linarith) hσ0.le
+    have hsσ : s ^ σ ≤ 1 := Real.rpow_le_one hs.le (by linarith) hσ0
     have htinv : t⁻¹ ≤ 1 := inv_le_one_of_one_le₀ ht1
     calc t⁻¹ * (s ^ σ * ε₁) ≤ 1 * (1 * ε₁) := by gcongr
       _ = ε₁ := by ring
@@ -288,7 +287,7 @@ theorem measure_gt_le_unit (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hl
     ContinuousOn.measurable_piecewise ((continuous_id.max continuous_const).comp_continuousOn
       hu.2.1) continuousOn_const measurableSet_ball
   have hU1σ := hU1 σ hσ hσ2
-  have hpt := dyadicPointEstimate_of_super hd (hσ₀.trans_le hσ) hM hε₁.le hU1σ hu0 hu
+  have hpt := dyadicPointEstimate_of_super hd (hσ₀.trans_le hσ).le hM hε₁.le hU1σ hu0 hu
   have hsub : ball (0 : E) (22 * d) ⊆ ball 0 (23 * d) := ball_subset_ball (by linarith)
   have htop : ENNReal.ofReal μ * volume (euclideanUnitCube d).top ≤
       volume {y | y ∈ (euclideanUnitCube d).top ∧ v y ≤ M} := by

@@ -105,12 +105,12 @@ theorem tendsto_integral_mul_slope {f : E → ℝ} (hf : Integrable f μ) {ψ : 
     have := (hd.tendsto_slope_zero.comp ht).const_mul (f y)
     simpa [Function.comp_def, sub_eq_add_neg, smul_neg, mul_neg] using this
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- Discrete integration by parts against a test function: if `x + t • v ∈ Ω` for every `x` with
 `dist x (tsupport ψ) ≤ ε` and `‖t • v‖ ≤ ε`, then the pairing of `ψ` with the difference quotient of
 `f` on `S = {x ∈ Ω | x + t • v ∈ Ω}` is the pairing of the extension by zero of `f` with the
 backward difference quotient of `ψ`. -/
-theorem setIntegral_indicator_slope_mul_eq {Ω : Opens E} {f : E → ℝ}
+theorem setIntegral_indicator_slope_mul_eq [μ.IsAddLeftInvariant] {Ω : Opens E} {f : E → ℝ}
     (hf : Integrable ((Ω : Set E).indicator f) μ) (ψ : 𝓓(Ω, ℝ)) {ε : ℝ}
     (hε : cthickening ε (tsupport ψ) ⊆ Ω) {t : ℝ} {v : E} (htv : ‖t • v‖ ≤ ε) :
     ∫ x in Ω, {x | x ∈ Ω ∧ x + t • v ∈ Ω}.indicator
@@ -152,10 +152,10 @@ theorem setIntegral_indicator_slope_mul_eq {Ω : Opens E} {f : E → ℝ}
   ext y
   ring
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- The cut-off difference quotient `1_S t⁻¹ (f (· + t • v) - f)`, `S = Ω ∩ (Ω - t • v)`, only
 involves `f` on `Ω`; it is a.e. strongly measurable on `Ω` if `f` is. -/
-theorem aestronglyMeasurable_indicator_slope {Ω : Opens E} {f : E → ℝ}
+theorem aestronglyMeasurable_indicator_slope [μ.IsAddLeftInvariant] {Ω : Opens E} {f : E → ℝ}
     (hf : AEStronglyMeasurable f (μ.restrict Ω)) (t : ℝ) (v : E) :
     AEStronglyMeasurable ({x | x ∈ Ω ∧ x + t • v ∈ Ω}.indicator
       fun x ↦ t⁻¹ • (f (x + t • v) - f x)) (μ.restrict Ω) := by
@@ -210,11 +210,13 @@ theorem exists_seq_tendsto_of_frequently_nhdsGT {P : ℝ → Prop}
     (tendsto_nhdsWithin_iff.1 htl).1 (Eventually.of_forall fun n ↦ (ht n).2.ne'),
     fun n ↦ ⟨(ht n).2, (ht n).1⟩⟩
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Weak limits of difference quotients are weak derivatives**: let `μ Ω < ∞`, `1 < p < ∞`,
 `f ∈ Lᵖ(Ω)` and `tₙ → 0`, `tₙ ≠ 0`. If the cut-off difference quotients
 `1_{Sₙ} tₙ⁻¹ (f (· + tₙ • v) - f)` converge weakly in `Lᵖ(Ω)` to `G`, then `G` is a weak derivative
 of `f` along `v` on `Ω`. -/
-theorem hasWeakLineDeriv_of_weakTendsto_slope {Ω : Opens E} (hΩ : μ Ω ≠ ⊤) {p : ℝ≥0∞}
+theorem hasWeakLineDeriv_of_weakTendsto_slope [IsFiniteMeasureOnCompacts μ] [μ.IsAddLeftInvariant]
+    {Ω : Opens E} (hΩ : μ Ω ≠ ⊤) {p : ℝ≥0∞}
     [Fact (1 ≤ p)] (hp1 : 1 < p) (hp : p ≠ ⊤) {f : E → ℝ} (hf : MemLp f p (μ.restrict Ω))
     {v : E} {t : ℕ → ℝ} (htlim : Tendsto t atTop (𝓝[≠] 0))
     (hQ : ∀ n, MemLp ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
@@ -294,10 +296,12 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_of_ne_top {Ω : Ope
     eLpNorm_indicator_slope_le (ht n).1.ne' (ht n).2
   have hQ : ∀ n, MemLp ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
       fun x ↦ (t n)⁻¹ • (f (x + t n • v) - f x)) p (μ.restrict Ω) := fun n ↦
-    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hp1).ne').2 <| (hQb n).trans_lt ENNReal.coe_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hp1).ne').2 <|
+      (hQb n).trans_lt ENNReal.coe_lt_top
   have hub : ∀ n, ‖((hQ n).toLp _ : Lp ℝ p (μ.restrict Ω))‖ ≤ C := fun n ↦ by
     rw [Lp.norm_toLp]
-    exact ENNReal.toReal_le_of_le_ofReal C.2 ((hQb n).trans_eq (ENNReal.ofReal_coe_nnreal).symm)
+    exact ENNReal.toReal_le_of_le_ofReal C.val_nonneg
+      ((hQb n).trans_eq (ENNReal.ofReal_coe_nnreal).symm)
   -- weak sequential compactness in `Lᵖ(Ω)`
   obtain ⟨φ, G, hφ, hconv⟩ := LpDuality.exists_subseq_weakTendsto (q := q) hp1 hp hq1 hqt
     (fun n ↦ (hQ n).toLp _) hub
@@ -476,18 +480,20 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le {Ω : Opens E} {p :
 let `b` be a basis of `E`, `1 < p < ∞` and `f ∈ Lᵖ(Ω)` real-valued. If for every `i`, for
 arbitrarily small `t > 0`, `‖f (· + t • b i) - f‖_{Lᵖ(Ω ∩ (Ω - t • b i))} ≤ C i t`, then
 `f ∈ W^{1,p}(Ω)` and `‖Df · b i‖_{Lᵖ(Ω)} ≤ C i`. -/
-theorem memWkp_one_of_frequently_eLpNorm_sub_le_basis {ι : Type*} [Fintype ι]
+theorem memWkp_one_of_frequently_eLpNorm_sub_le_basis {ι : Type*} [Finite ι]
     (b : Module.Basis ι ℝ E) {Ω : Opens E} {p : ℝ≥0∞} (hp1 : 1 < p) {f : E → ℝ}
     (hf : MemLp f p (μ.restrict Ω)) {C : ι → ℝ≥0}
     (hC : ∀ i, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ f (x + t • b i) - f x) p
       (μ.restrict {x | x ∈ Ω ∧ x + t • b i ∈ Ω}) ≤ C i * ‖t‖ₑ) :
     MemWkp μ Ω p 1 f ∧
       ∀ i, eLpNorm (fun x ↦ weakFDeriv μ Ω f x (b i)) p (μ.restrict Ω) ≤ C i := by
+  have := Fintype.ofFinite ι
   classical
   choose g hg hgC using fun i ↦ exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le hp1 hf
     (hC i)
   have hgL : ∀ i, MemLp (g i) p (μ.restrict Ω) := fun i ↦
-    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hp1).ne').2 <| (hgC i).trans_lt ENNReal.coe_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hp1).ne').2 <|
+      (hgC i).trans_lt ENNReal.coe_lt_top
   -- the weak differential, assembled from the directional derivatives
   set c : ι → E →L[ℝ] ℝ := fun i ↦ LinearMap.toContinuousLinearMap (b.coord i)
   set Df : E → E →L[ℝ] ℝ := fun x ↦ ∑ i, g i x • c i

@@ -1,4 +1,3 @@
-import Mathlib.Analysis.Distribution.TemperedDistribution
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.EllipticSymbol
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
 

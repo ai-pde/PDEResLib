@@ -1,7 +1,3 @@
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.Deriv.Abs
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
@@ -45,12 +41,15 @@ namespace ReluPower
 /-- The truncated power `x ↦ (x⁺)^m = (max x 0)^m`. -/
 noncomputable def reluPow (m : ℕ) (x : ℝ) : ℝ := max x 0 ^ m
 
+/-- For `x ≥ 0`, `reluPow m x = x ^ m`. -/
 theorem reluPow_of_nonneg {m : ℕ} {x : ℝ} (hx : 0 ≤ x) : reluPow m x = x ^ m := by
   simp [reluPow, max_eq_left hx]
 
+/-- For `x ≤ 0` and `m ≠ 0`, `reluPow m x = 0`. -/
 theorem reluPow_of_nonpos {m : ℕ} (hm : m ≠ 0) {x : ℝ} (hx : x ≤ 0) : reluPow m x = 0 := by
   simp [reluPow, max_eq_right hx, zero_pow hm]
 
+/-- The truncated power `reluPow m` is continuous. -/
 theorem continuous_reluPow (m : ℕ) : Continuous (reluPow m) :=
   (continuous_id.max continuous_const).pow m
 
@@ -99,6 +98,7 @@ theorem hasDerivAt_reluPow_succ {m : ℕ} (hm : 1 ≤ m) (x : ℝ) :
     push_cast
     simp
 
+/-- The derivative of `reluPow (m + 1)` is `(m + 1) * reluPow m`, for `m ≥ 1`. -/
 theorem deriv_reluPow_succ {m : ℕ} (hm : 1 ≤ m) :
     deriv (reluPow (m + 1)) = fun x ↦ ((m : ℝ) + 1) * reluPow m x :=
   funext fun x ↦ (hasDerivAt_reluPow_succ hm x).deriv
@@ -193,11 +193,13 @@ It is `Cᵐ`, supported in `[c - r, c + r]`, and not `C^(m+1)` at `c`. -/
 noncomputable def kinkBump (m : ℕ) (c : ℝ) {r : ℝ} (hr : 0 < r) (s : ℝ) : ℝ :=
   reluPow (m + 1) (s - c) * localBump c hr s
 
+/-- The kinked bump `kinkBump m c` is of class `C^m`. -/
 theorem contDiff_kinkBump (m : ℕ) (c : ℝ) {r : ℝ} (hr : 0 < r) :
     ContDiff ℝ m (kinkBump m c hr) :=
   ((contDiff_reluPow_succ m).comp (contDiff_id.sub contDiff_const)).mul
     (localBump c hr).contDiff
 
+/-- The kinked bump is supported in `[c - r, c + r]`. -/
 theorem tsupport_kinkBump_subset (m : ℕ) (c : ℝ) {r : ℝ} (hr : 0 < r) :
     tsupport (kinkBump m c hr) ⊆ Icc (c - r) (c + r) := by
   refine (tsupport_mul_subset_right (f := fun s ↦ reluPow (m + 1) (s - c))
@@ -208,6 +210,7 @@ theorem tsupport_kinkBump_subset (m : ℕ) (c : ℝ) {r : ℝ} (hr : 0 < r) :
   rw [mem_closedBall, Real.dist_eq, abs_le, hrOut] at hs
   exact ⟨by linarith [hs.1], by linarith [hs.2]⟩
 
+/-- The kinked bump has compact support. -/
 theorem hasCompactSupport_kinkBump (m : ℕ) (c : ℝ) {r : ℝ} (hr : 0 < r) :
     HasCompactSupport (kinkBump m c hr) :=
   HasCompactSupport.of_support_subset_isCompact isCompact_Icc
@@ -232,6 +235,7 @@ theorem not_contDiffAt_kinkBump (m : ℕ) (c : ℝ) {r : ℝ} (hr : 0 < r) :
   refine not_contDiffAt_reluPow_succ m (h3.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ ?_))
   simp [Function.comp]
 
+/-- The kinked bump `kinkBump m c` is not of class `C^{m+1}`, because of the kink at `c`. -/
 theorem not_contDiff_kinkBump (m : ℕ) (c : ℝ) {r : ℝ} (hr : 0 < r) :
     ¬ ContDiff ℝ (m + 1) (kinkBump m c hr) :=
   fun h ↦ not_contDiffAt_kinkBump m c hr h.contDiffAt

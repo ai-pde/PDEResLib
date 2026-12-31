@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleyWeakType
-import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.ConvolutionL2Fourier
 
 /-!
 # Weak type `(1,1)` of a Calderón–Zygmund convolution operator
@@ -60,6 +59,7 @@ theorem continuous_conv_of_continuous {K h : EuclideanSpace ℝ (Fin n) → ℂ}
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (hK _) (norm_nonneg _)
 
+/-- The norm of a convolution with a bounded continuous kernel is measurable. -/
 theorem measurable_enorm_conv {K h : EuclideanSpace ℝ (Fin n) → ℂ} {M : ℝ}
     (hKc : Continuous K) (hK : ∀ x, ‖K x‖ ≤ M) (hh : Integrable h) :
     Measurable fun x ↦ ‖conv K h x‖ₑ :=
@@ -159,13 +159,13 @@ theorem conv_sub_goodPart_eq_tsum {K : EuclideanSpace ℝ (Fin n) → ℂ} {M : 
   rw [conv, ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := czSet f l)
       (fun y hy ↦ by rw [sub_goodPart_eq_zero_of_notMem hy, mul_zero]),
     ← iUnion_czCubes_subtype,
-    integral_iUnion (fun Q ↦ Q.1.measurableSet_set) pairwise_disjoint_czCubes_subtype
+    integral_iUnion (fun Q ↦ Q.val.measurableSet_set) pairwise_disjoint_czCubes_subtype
       hint.integrableOn]
   refine tsum_congr fun Q ↦ ?_
-  rw [← integral_indicator Q.1.measurableSet_set, conv]
+  rw [← integral_indicator Q.val.measurableSet_set, conv]
   congr 1
   funext y
-  rw [Set.indicator_mul_right, indicator_sub_goodPart Q.2]
+  rw [Set.indicator_mul_right, indicator_sub_goodPart Q.property]
 
 /-! ### The bad part outside `Ω*` -/
 
@@ -190,7 +190,7 @@ theorem lintegral_compl_enlargedSet_conv_le (hn : 0 < n) {K : EuclideanSpace ℝ
           ‖conv K (badPart f l (Q : DyadicCube n)) x‖ₑ := lintegral_tsum hmeas
     _ ≤ ∑' Q : czCubes f l, ∫⁻ x in (enlargedCube (Q : DyadicCube n))ᶜ,
           ‖conv K (badPart f l (Q : DyadicCube n)) x‖ₑ :=
-        tsum_le_tsum fun Q ↦ lintegral_mono_set (compl_enlargedSet_subset Q.2)
+        tsum_le_tsum fun Q ↦ lintegral_mono_set (compl_enlargedSet_subset Q.property)
     _ ≤ ∑' Q : czCubes f l, CH * ∫⁻ x, ‖badPart f l (Q : DyadicCube n) x‖ₑ :=
         tsum_le_tsum fun Q ↦
           lintegral_compl_enlargedCube_conv_le hn hKc hK hCH hH hf l Q
@@ -205,6 +205,7 @@ def weakConst (n : ℕ) (CH : ℝ≥0∞) (C₂ : ℝ) : ℝ :=
   4 * C₂ * 2 ^ n + (2 * n : ℝ) ^ n * (volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)).toReal +
     4 * CH.toReal + 1
 
+/-- The constant of the weak-type estimate is positive. -/
 theorem weakConst_pos (n : ℕ) (CH : ℝ≥0∞) {C₂ : ℝ} (hC₂ : 0 ≤ C₂) : 0 < weakConst n CH C₂ := by
   unfold weakConst
   positivity

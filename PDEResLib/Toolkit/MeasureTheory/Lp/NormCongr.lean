@@ -1,4 +1,3 @@
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 import Mathlib.MeasureTheory.Integral.IntegrableOn
 
 /-!

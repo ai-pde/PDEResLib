@@ -266,7 +266,7 @@ theorem piece_bound (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 �
   have hC1 : C₁ ≤ |C₁| + C₂ := (le_abs_self _).trans (le_add_of_nonneg_right hC₂0)
   have hC2 : C₂ ≤ |C₁| + C₂ := le_add_of_nonneg_left (abs_nonneg _)
   rw [Fs_eq B' s f P]
-  show Integrable (fun V ↦ c⁻¹ ^ τ.cp * τ.op γ (Fs B' s (f * P) one) g X V * h V) ∧
+  change Integrable (fun V ↦ c⁻¹ ^ τ.cp * τ.op γ (Fs B' s (f * P) one) g X V * h V) ∧
     |∫ V, c⁻¹ ^ τ.cp * τ.op γ (Fs B' s (f * P) one) g X V * h V| ≤
       (|C₁| + C₂) * c⁻¹ ^ 3 * wL2 N c u ((f * P) X) * sigmaLoc γ c u (g X) * sigmaLoc γ c u h
   cases τ with
@@ -404,8 +404,8 @@ theorem wL2_le_list {ι : Type*} (L : List ι) {N c : ℝ} {u : Vel 3} {φ : Vel
     (hψ : ∀ i ∈ L, (∫⁻ V, ENNReal.ofReal (ψ i V ^ 2)) ≠ ⊤)
     (h : ∀ V, bracket (ringV c u V) ^ (-N) * |φ V| ≤ K * (L.map fun i ↦ |ψ i V|).sum) :
     wL2 N c u φ ≤ K * √L.length * (L.map fun i ↦ l2Norm (ψ i)).sum := by
-  have hmem : ∀ j : Fin L.length, L[j.1] ∈ L := fun j ↦ List.getElem_mem _
-  have := wL2_le_sum (Finset.univ : Finset (Fin L.length)) (ψ := fun j ↦ ψ L[j.1]) hK
+  have hmem : ∀ j : Fin L.length, L[j.val] ∈ L := fun j ↦ List.getElem_mem _
+  have := wL2_le_sum (Finset.univ : Finset (Fin L.length)) (ψ := fun j ↦ ψ L[j.val]) hK
     (fun j _ ↦ hψc _ (hmem j)) (fun j _ ↦ hψ _ (hmem j))
     (fun V ↦ (h V).trans_eq (by rw [Fin.sum_univ_fun_getElem L fun i ↦ |ψ i V|]))
   rwa [Finset.card_univ, Fintype.card_fin, Fin.sum_univ_fun_getElem L fun i ↦ l2Norm (ψ i)]
@@ -504,7 +504,7 @@ theorem ddL_one (l : List (Vel 3 × Vel 3)) : ddL l one = if l = [] then one els
   | nil => rfl
   | cons u l ih =>
     have h0 : ∀ c : ℝ, dd u (fun _ _ ↦ c) = 0 := fun c ↦ by
-      funext X V; show fderiv ℝ (fun _ ↦ c) (X, V) u = 0; simp
+      funext X V; change fderiv ℝ (fun _ ↦ c) (X, V) u = 0; simp
     rw [ite_eq_right (List.cons_ne_nil u l), ddL_cons, ih]
     split_ifs
     · exact h0 1
@@ -786,7 +786,7 @@ theorem ddL_liftX' {a : Vel 3 → ℝ} (ha : ContDiff ℝ ∞ a) (l : List (Vel 
       contDiff_const, ?_⟩
     rw [ddL_cons, e]
     funext X V
-    show fderiv ℝ (b ∘ Prod.fst) (X, V) u = _
+    change fderiv ℝ (b ∘ Prod.fst) (X, V) u = _
     rw [fderiv_comp (X, V) (hb.differentiable (by simp) X) differentiableAt_fst, fderiv_fst]
     rfl
 
@@ -837,7 +837,7 @@ theorem term_bound (hγ : 0 ≤ γ) (B : Background) (n : ℕ) (τ : Pc) (σ : S
   have hG'X : IsSchwartzFn (G' X) := isSchwartzFn_of_locDecay hG' X
   have eF : ddL (q.1.map ed) (Fs B' s f P) = Fs B' s f'' one := by
     rw [ddL_Fs B' s hf.1 hP.1]; funext Y W
-    show smP B' s Y W * f'' Y W = smP B' s Y W * (f'' Y W * 1)
+    change smP B' s Y W * f'' Y W = smP B' s Y W * (f'' Y W * 1)
     rw [mul_one]
   obtain ⟨hint, hbd⟩ := hKp B' s X f'' one G' hf'' locPoly_one hG'.1 hG'X h hh τ
   -- the coefficient does not depend on `V`
@@ -845,7 +845,7 @@ theorem term_bound (hγ : 0 ≤ γ) (B : Background) (n : ℕ) (τ : Pc) (σ : S
   have hkk : ∀ V, ddL (a.map ed) κ X V = kk := by
     intro V
     obtain ⟨b, -, e⟩ := ddL_liftX' hκC (a.map ed)
-    show ddL (a.map ed) (fun Y _ ↦ (B'.Cs s Y)⁻¹ ^ τ.cp) X V =
+    change ddL (a.map ed) (fun Y _ ↦ (B'.Cs s Y)⁻¹ ^ τ.cp) X V =
       ddL (a.map ed) (fun Y _ ↦ (B'.Cs s Y)⁻¹ ^ τ.cp) X 0
     rw [e]
   have hcp : 0 < c⁻¹ ^ τ.cp := by positivity

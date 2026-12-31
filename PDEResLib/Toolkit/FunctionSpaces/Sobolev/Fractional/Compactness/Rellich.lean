@@ -210,7 +210,8 @@ theorem eLpNorm_sub_rpow_le_fracDiffENorm (hp : 1 ≤ p) (hp' : p ≠ ∞) (hΩ 
       _ ≤ R * ρ + ρ := (norm_add_le _ _).trans (add_le_add hxy (by rwa [norm_sub_rev]))
       _ = (R + 1) * ρ := by ring
   -- integration
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hg.aestronglyMeasurable.sub ham), ← ENNReal.rpow_mul,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hg.aestronglyMeasurable.sub ham),
+    ← ENNReal.rpow_mul,
     one_div_mul_cancel hq.ne', ENNReal.rpow_one,
     fracDiffENorm_rpow_eq_lintegral hp0 hp' hg.aestronglyMeasurable,
     ← lintegral_const_mul' _ _ hKt]
@@ -246,7 +247,7 @@ theorem exists_measurable_index {N : ℕ} (A : Fin N → Set α) (hA : ∀ i, Me
     (measurable_from_nat (f := fun k : ℕ ↦ (⟨min k N, by omega⟩ : Fin (N + 1)))).comp
       (measurable_find hP hm), ?_⟩
   rintro x ⟨i, hi⟩
-  have hlt : Nat.find (hP x) < N := (Nat.find_min' (hP x) (Or.inr ⟨i.2, hi⟩)).trans_lt i.2
+  have hlt : Nat.find (hP x) < N := (Nat.find_min' (hP x) (Or.inr ⟨i.isLt, hi⟩)).trans_lt i.isLt
   obtain h | ⟨h, hx⟩ := Nat.find_spec (hP x)
   · omega
   · exact ⟨⟨_, h⟩, hx, Fin.ext (by simp [min_eq_left hlt.le])⟩
@@ -361,7 +362,8 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
     refine mul_le_mul_of_nonneg_left ?_ zero_le
     calc ∫⁻ z in closedBall (ys i) ρ, ‖u z‖ₑ ∂μ ≤ ∫⁻ z in Ω, ‖u z‖ₑ ∂μ :=
           lintegral_mono_set (hysΩ i)
-      _ = eLpNorm u 1 (μ.restrict Ω) := (eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable u)).symm
+      _ = eLpNorm u 1 (μ.restrict Ω) :=
+        (eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable u)).symm
       _ ≤ eLpNorm u p (μ.restrict Ω) * (μ.restrict Ω) univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / q) :=
           eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1 (Lp.aestronglyMeasurable u)
       _ ≤ _ := by
@@ -374,7 +376,8 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
   have hae : ⇑u - ⇑(Φ (avg u)) =ᵐ[μ.restrict Ω] ⇑u - fun x ↦ avg u (j x) :=
     EventuallyEq.rfl.sub (hmem _).coeFn_toLp
   have happ := eLpNorm_sub_rpow_le_fracDiffENorm (μ := μ) hp1 hp hΩm hσ.le (Lp.memLp u)
-    (hmem _).aestronglyMeasurable (by positivity : 0 ≤ R + 1) hρ (a := fun x ↦ avg u (j x)) fun x hx ↦ by
+    (hmem _).aestronglyMeasurable (by positivity : 0 ≤ R + 1) hρ (a := fun x ↦ avg u (j x))
+    fun x hx ↦ by
       obtain ⟨y, hyt, hxy⟩ := mem_iUnion₂.1 (hcov hx)
       obtain ⟨i, rfl⟩ : y ∈ range xs := hxs.symm ▸ hyt
       obtain ⟨i', hi', hji'⟩ := hjcov x ⟨i, hxy⟩
@@ -495,9 +498,9 @@ theorem MemWkp.exists_subseq_tendsto_of_totallyBounded {P : (E → F) → Prop}
   have hc : ∀ j : Fin (k + 1), IsCompact (closure {u : Lp (E [×j]→L[ℝ] F) p (μ.restrict Ω) |
       ∃ f : E → F, MemWkp μ Ω p k f ∧ P f ∧
         u =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f}) := fun j ↦
-    (hT j (Nat.lt_succ_iff.1 j.2)).closure.isCompact_of_isClosed isClosed_closure
+    (hT j (Nat.lt_succ_iff.1 j.isLt)).closure.isCompact_of_isClosed isClosed_closure
   set a : ℕ → ∀ j : Fin (k + 1), Lp (E [×j]→L[ℝ] F) p (μ.restrict Ω) := fun n j ↦
-    ((hf n).memLp_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.2)).toLp _ with ha
+    ((hf n).memLp_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.isLt)).toLp _ with ha
   obtain ⟨b, -, φ, hφ, hlim⟩ := (isCompact_univ_pi hc).tendsto_subseq (x := a) fun n j _ ↦
     subset_closure ⟨f n, hf n, hP n, MemLp.coeFn_toLp _⟩
   refine ⟨φ, hφ, fun j hj ↦ ⟨b ⟨j, Nat.lt_succ_of_le hj⟩, Lp.memLp _, ?_⟩⟩

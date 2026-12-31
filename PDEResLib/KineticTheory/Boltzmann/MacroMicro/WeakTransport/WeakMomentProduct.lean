@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDerivatives.LaplacianHessian
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Density
-import Mathlib.Analysis.Calculus.FDeriv.Bilinear
 
 /-! # The weak bilinear product rule used for quadratic moments -/
 
@@ -16,6 +15,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G]
 
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] [CompleteSpace F]
+  [CompleteSpace G] in
+/-- Convergence in `L²` of two factors passes to the integral of their product against a test
+function. -/
 private theorem tendsto_bilin_integral_with_test (B : F →L[ℝ] G →L[ℝ] ℝ)
     {p : ℕ → E → F} {q : ℕ → E → G} {f : E → F} {g : E → G}
     (hp : ∀ n, MemLp (p n) 2 μ) (hq : ∀ n, MemLp (q n) 2 μ)
@@ -40,6 +43,9 @@ private theorem tendsto_bilin_integral_with_test (B : F →L[ℝ] G →L[ℝ] �
   simpa only [a, b, map_smul, smul_apply, smul_eq_mul] using
     tendsto_integral_bilin_of_tendsto_eLpNorm B ha hb hq hg ht hQ
 
+omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- Convergence in `L²` of the first derivatives of test functions gives convergence of the
+directional derivatives. -/
 private theorem tendsto_weakFDeriv_of_testApprox {f : E → F}
     {φ : ℕ → 𝓓((⊤ : Opens E), F)} (d : E)
     (hφ : Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ 1 (φ n) x -
@@ -52,7 +58,8 @@ private theorem tendsto_weakFDeriv_of_testApprox {f : E → F}
     (Eventually.of_forall fun _ ↦ bot_le) ?_
   filter_upwards [hφ.eventually (gt_mem_nhds zero_lt_one)] with n hn
   have hm := (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 1 ↦ E) F (fun _ ↦ d)).continuous
-    |>.comp_aestronglyMeasurable (aestronglyMeasurable_of_eLpNorm_ne_top (hn.trans ENNReal.one_lt_top).ne)
+    |>.comp_aestronglyMeasurable
+    (aestronglyMeasurable_of_eLpNorm_ne_top (hn.trans ENNReal.one_lt_top).ne)
   have hm' : AEStronglyMeasurable
       (fun x ↦ fderiv ℝ (φ n) x d - weakFDeriv μ ⊤ f x d) μ := by
     simpa only [Function.comp_def, ContinuousMultilinearMap.apply_apply,

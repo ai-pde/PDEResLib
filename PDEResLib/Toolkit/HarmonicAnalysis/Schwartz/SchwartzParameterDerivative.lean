@@ -1,6 +1,3 @@
-import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Basic
-import Mathlib.Analysis.LocallyConvex.WithSeminorms
 import Mathlib.Analysis.Distribution.TemperedDistribution
 
 /-!
@@ -119,7 +116,8 @@ theorem HasSchwartzFDerivAt.comp_clm {Φ : P → 𝓢(E, F)} {Φ' : P →L[ℝ] 
     refine IsBigO.of_bound C (Eventually.of_forall fun h ↦ ?_)
     set ψ := Φ (x₀ + h) - Φ x₀ - Φ' h with hψ
     have e1 : ‖SchwartzMap.seminorm ℝ k n (A (Φ (x₀ + h)) - A (Φ x₀) - (A.comp Φ') h)‖ = q ψ := by
-      rw [ContinuousLinearMap.comp_apply, ← map_sub, ← map_sub, Real.norm_of_nonneg (apply_nonneg _ _)]
+      rw [ContinuousLinearMap.comp_apply, ← map_sub, ← map_sub,
+        Real.norm_of_nonneg (apply_nonneg _ _)]
       rfl
     have e2 : ‖∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 ψ‖ =
         ∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 ψ :=

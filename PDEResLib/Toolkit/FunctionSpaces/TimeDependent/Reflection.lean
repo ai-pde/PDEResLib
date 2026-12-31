@@ -171,7 +171,8 @@ theorem memLp_reflectSign_smul_comp_reflect [NormedSpace ℝ X] {f : ℝ → X}
     MemLp (fun t ↦ reflectSign a b t • f (reflect a b t)) p
       (volume.restrict (Ioo (2 * a - b) (2 * b - a))) :=
   (memLp_comp_reflect hf).of_le
-    ((measurable_reflectSign a b).aestronglyMeasurable.smul (memLp_comp_reflect hf).aestronglyMeasurable)
+    ((measurable_reflectSign a b).aestronglyMeasurable.smul
+    (memLp_comp_reflect hf).aestronglyMeasurable)
     (Eventually.of_forall fun t ↦ by rw [norm_smul, norm_reflectSign, one_mul])
 
 /-- **Fundamental theorem of calculus for the reflection**: if `U t - U s = ∫_s^t w` for

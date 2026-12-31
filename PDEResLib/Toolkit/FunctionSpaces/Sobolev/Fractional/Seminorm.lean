@@ -46,9 +46,10 @@ Hölder seminorm). Here `n = dim E`.
 
 ## Implementation notes
 
-The seminorm is given by the lower-integral formula for the extended Lᵖ seminorm. Identities that hold for every `g` carry no
-measurability hypothesis; subadditivity and Fatou's lemma need `AEStronglyMeasurable g
-(μ.restrict Ω)`. Results on products of restricted measures assume `[SFinite μ]`.
+The seminorm is given by the lower-integral formula for the extended Lᵖ seminorm. Identities that
+hold for every `g` carry no measurability hypothesis; subadditivity and Fatou's lemma need
+`AEStronglyMeasurable g (μ.restrict Ω)`. Results on products of restricted measures assume
+`[SFinite μ]`.
 -/
 
 open MeasureTheory TopologicalSpace Filter Set Topology
@@ -280,6 +281,7 @@ theorem fracDiffENorm_congr_norm {f : E → G'}
   refine eLpNorm_congr_norm_ae hf hg (Eventually.of_forall fun z ↦ ?_)
   rw [norm_fracDiffQuot, norm_fracDiffQuot, h]
 
+omit [MeasurableSpace E] in
 /-- The difference quotient commutes with continuous linear maps of the values. -/
 theorem fracDiffQuot_continuousLinearMap_comp (A : G →L[ℝ] G') (g : E → G) :
     fracDiffQuot p s (fun x ↦ A (g x)) = fun z ↦ A (fracDiffQuot p s g z) := by
@@ -374,30 +376,31 @@ end Restrict
 
 variable [OpensMeasurableSpace E] [SecondCountableTopology E]
 
-/-- **Triangle inequality** (`1 ≤ p`) for a.e. strongly measurable `f, g` (the seminorm is a lower
-integral, which is not subadditive on non-measurable functions). -/
-theorem fracDiffENorm_add_le (hp : 1 ≤ p) (hf : AEStronglyMeasurable f (μ.restrict Ω))
-    (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
+omit [OpensMeasurableSpace E] [SecondCountableTopology E] in
+/-- **Triangle inequality** (`1 ≤ p`). No measurability is needed. -/
+theorem fracDiffENorm_add_le (hp : 1 ≤ p) :
     fracDiffENorm μ Ω p s (f + g) ≤ fracDiffENorm μ Ω p s f + fracDiffENorm μ Ω p s g := by
   simp only [fracDiffENorm, fracDiffQuot_add]
   exact eLpNorm_add_le hp
 
+omit [OpensMeasurableSpace E] [SecondCountableTopology E] in
 /-- `[f - g]_{W^{s,p}(Ω)} ≤ [f]_{W^{s,p}(Ω)} + [g]_{W^{s,p}(Ω)}` (`1 ≤ p`, `f, g` a.e. strongly
 measurable). -/
-theorem fracDiffENorm_sub_le (hp : 1 ≤ p) (hf : AEStronglyMeasurable f (μ.restrict Ω))
-    (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
+theorem fracDiffENorm_sub_le (hp : 1 ≤ p) :
     fracDiffENorm μ Ω p s (f - g) ≤ fracDiffENorm μ Ω p s f + fracDiffENorm μ Ω p s g := by
   rw [sub_eq_add_neg, ← fracDiffENorm_neg (μ := μ) (Ω := Ω) (p := p) (s := s) g]
-  exact fracDiffENorm_add_le hp hf hg.neg
+  exact fracDiffENorm_add_le hp
 
+omit [OpensMeasurableSpace E] [SecondCountableTopology E] in
 /-- Finite seminorm makes the difference quotient an `Lᵖ(Ω × Ω)` function (`p ≠ 0`). -/
-theorem memLp_fracDiffQuot (hp : p ≠ 0) (hg : AEStronglyMeasurable g (μ.restrict Ω))
+theorem memLp_fracDiffQuot (hp : p ≠ 0)
     (h : fracDiffENorm μ Ω p s g < ⊤) :
     MemLp (fracDiffQuot p s g) p ((μ.restrict Ω).prod (μ.restrict Ω)) := by
   exact (memLp_iff_eLpNorm_of_ne_zero hp).2 h
 
+omit [OpensMeasurableSpace E] [SecondCountableTopology E] in
 /-- The seminorm vanishes iff `g x = g y` for a.e. `(x, y) ∈ Ω × Ω` (`p ≠ 0`). -/
-theorem fracDiffENorm_eq_zero_iff (hp : p ≠ 0) (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
+theorem fracDiffENorm_eq_zero_iff (hp : p ≠ 0) :
     fracDiffENorm μ Ω p s g = 0 ↔
       ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω), g z.1 = g z.2 := by
   rw [fracDiffENorm, eLpNorm_eq_zero_iff hp]
@@ -409,10 +412,9 @@ theorem fracDiffENorm_eq_zero_iff (hp : p ≠ 0) (hg : AEStronglyMeasurable g (�
   rw [norm_eq_zero, sub_eq_zero] at h₁
   rw [h₁]
 
-/-- `[Σᵢ gᵢ]_{W^{s,p}(Ω)} ≤ Σᵢ [gᵢ]_{W^{s,p}(Ω)}` for finitely many a.e. strongly measurable
-`gᵢ` (`1 ≤ p`). -/
-theorem fracDiffENorm_sum_le {ι : Type*} (S : Finset ι) {g : ι → E → G} (hp : 1 ≤ p)
-    (hg : ∀ i ∈ S, AEStronglyMeasurable (g i) (μ.restrict Ω)) :
+omit [OpensMeasurableSpace E] [SecondCountableTopology E] in
+/-- `[Σᵢ gᵢ]_{W^{s,p}(Ω)} ≤ Σᵢ [gᵢ]_{W^{s,p}(Ω)}` for finitely many `gᵢ` (`1 ≤ p`). -/
+theorem fracDiffENorm_sum_le {ι : Type*} (S : Finset ι) {g : ι → E → G} (hp : 1 ≤ p) :
     fracDiffENorm μ Ω p s (fun x ↦ ∑ i ∈ S, g i x) ≤
       ∑ i ∈ S, fracDiffENorm μ Ω p s (g i) := by
   have e : fracDiffQuot p s (fun x ↦ ∑ i ∈ S, g i x) = ∑ i ∈ S, fracDiffQuot p s (g i) := by
@@ -503,7 +505,8 @@ theorem fracDiffENorm_rpow_eq_lintegral (hp0 : p ≠ 0) (hp : p ≠ ⊤)
     (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
     fracDiffENorm μ Ω p s g ^ p.toReal =
       ∫⁻ x in Ω, ∫⁻ y in Ω, ‖g x - g y‖ₑ ^ p.toReal / ‖x - y‖ₑ ^ (n + s * p.toReal) ∂μ ∂μ := by
-  rw [fracDiffENorm, eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hg.fracDiffQuot p s), ← ENNReal.rpow_mul,
+  rw [fracDiffENorm, eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hg.fracDiffQuot p s),
+    ← ENNReal.rpow_mul,
     one_div_mul_cancel (ENNReal.toReal_pos hp0 hp).ne', ENNReal.rpow_one,
     lintegral_prod _ ((hg.fracDiffQuot p s).eNorm.pow_const _)]
   simp only [enorm_fracDiffQuot_rpow hp0 hp]
@@ -644,7 +647,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- **Mollification does not increase the Gagliardo seminorm** on the whole space: for an
 additive Haar measure `μ`, `1 ≤ p < ∞` and a locally integrable `g`,
 `[φ.normed μ ⋆ g]_{W^{σ,p}(E)} ≤ [g]_{W^{σ,p}(E)}`. -/
-theorem fracDiffENorm_normed_convolution_le [CompleteSpace G] {μ : Measure E}
+theorem fracDiffENorm_normed_convolution_le {μ : Measure E}
     [μ.IsAddHaarMeasure]
     (φ : ContDiffBump (0 : E)) {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : E → G}
     (hg : LocallyIntegrable g μ) (σ : ℝ) :

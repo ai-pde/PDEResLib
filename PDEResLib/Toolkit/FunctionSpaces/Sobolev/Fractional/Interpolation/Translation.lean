@@ -47,9 +47,11 @@ local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-! ### Translation differences -/
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Seminorm from translation differences**: if `‖g(· + h) - g‖_{Lᵖ} ≤ φ(h)` for every `h`,
 then `[g]_{W^{s,p}(E)}ᵖ ≤ ∫ φ(h)ᵖ / ‖h‖^{n+sp} dμ(h)` (`0 < p < ∞`). -/
-theorem fracDiffENorm_rpow_le_of_translation (hp0 : p ≠ 0) (hp : p ≠ ⊤)
+theorem fracDiffENorm_rpow_le_of_translation [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    (hp0 : p ≠ 0) (hp : p ≠ ⊤)
     (hg : AEStronglyMeasurable g μ) {φ : E → ℝ≥0∞}
     (hφ : ∀ h, eLpNorm (fun x ↦ g (x + h) - g x) p μ ≤ φ h) :
     fracDiffENorm μ univ p s g ^ p.toReal ≤
@@ -57,8 +59,10 @@ theorem fracDiffENorm_rpow_le_of_translation (hp0 : p ≠ 0) (hp : p ≠ ⊤)
   rw [fracDiffENorm_rpow_eq_lintegral_translation hp0 hp hg]
   exact lintegral_mono fun h ↦ by gcongr; exact hφ h
 
+omit [μ.IsAddHaarMeasure] in
 /-- If all translation differences vanish in `Lᵖ`, the seminorm vanishes (`0 < p < ∞`). -/
-theorem fracDiffENorm_eq_zero_of_translation (hp0 : p ≠ 0) (hp : p ≠ ⊤)
+theorem fracDiffENorm_eq_zero_of_translation [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    (hp0 : p ≠ 0) (hp : p ≠ ⊤)
     (hg : AEStronglyMeasurable g μ) (h0 : ∀ h, eLpNorm (fun x ↦ g (x + h) - g x) p μ = 0) :
     fracDiffENorm μ univ p s g = 0 := by
   have hq0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp

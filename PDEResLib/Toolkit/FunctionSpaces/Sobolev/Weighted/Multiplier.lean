@@ -81,7 +81,8 @@ theorem MemWeightedWkp.contDiffOn_smul (hψ : ContDiffOn ℝ k ψ Ω)
   refine ⟨_, hD.contDiffOn_smul hψ, fun j hj ↦ ?_⟩
   exact MemLp.mono ((memLp_finsetSum Finset.univ fun s _ ↦
       (hp _ ((card_finset_fin_le sᶜ).trans hj)).norm).const_mul M)
-    (aestronglyMeasurable_leibniz_weighted hψ hj fun i hi ↦ (hp i (hi.trans hj)).aestronglyMeasurable)
+    (aestronglyMeasurable_leibniz_weighted hψ hj fun i hi ↦
+      (hp i (hi.trans hj)).aestronglyMeasurable)
     (ae_norm_leibniz_le (fun i hi ↦ hM i (hi.trans hj)) D)
 
 /-- **The weighted Leibniz estimate**: for `f ∈ W^{k,p}(Ω, w; F)`, `1 ≤ p`, `ψ ∈ C^k(Ω)` with
@@ -334,7 +335,7 @@ private theorem norm_smulₗ_le (hψ : ContDiffOn ℝ k ψ Ω)
   refine (PiLp.norm_le_sum_norm _).trans ?_
   rw [Finset.sum_mul, Finset.sum_mul, ← Fin.sum_univ_eq_sum_range]
   simp only [toPiLp_apply]
-  exact Finset.sum_le_sum fun j _ ↦ norm_derivLp_smulₗ_le hψ hM u (Nat.lt_succ_iff.1 j.2)
+  exact Finset.sum_le_sum fun j _ ↦ norm_derivLp_smulₗ_le hψ hM u (Nat.lt_succ_iff.1 j.isLt)
 
 end WeightedWkpSpace
 

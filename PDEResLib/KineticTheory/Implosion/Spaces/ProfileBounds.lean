@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.Spaces.Basic
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # Profile bounds (auxiliary)
@@ -189,7 +188,8 @@ theorem fderiv_χ_bound : ∃ M : ℝ, 0 ≤ M ∧ ∀ y : Vel 3,
   have hout : ∀ y : Vel 3, 2 < ‖y‖ → fderiv ℝ B.χ y = 0 := by
     intro y hy
     have : B.χ =ᶠ[nhds y] fun _ ↦ 0 := by
-      filter_upwards [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_norm).mem_nhds hy] with z hz
+      filter_upwards [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_norm).mem_nhds
+        hy] with z hz
       exact B.χ_eq_zero z (le_of_lt hz)
     rw [this.fderiv_eq]; simp
   have hin : ∀ y : Vel 3, ‖y‖ < 1 → fderiv ℝ B.χ y = 0 := by
@@ -555,7 +555,7 @@ theorem cutoff_deriv (ψ : Vel 3 → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     _ = _ := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, mul_pow]; ring
 
 /-- `R^{−r+1} ≲ ⟨X⟩^{−r+1}` where `⟨X⟩ ≤ √5 R`. -/
-theorem rpow_le_of_bracket_le {R : ℝ} (_hR : 0 < R) {X : Vel 3} (hJR : bracket X ≤ √5 * R) :
+theorem rpow_le_of_bracket_le {R : ℝ} {X : Vel 3} (hJR : bracket X ≤ √5 * R) :
     R ^ (-B.r + 1) ≤ 5 ^ ((B.r - 1) / 2) * bracket X ^ (-B.r + 1) := by
   have h5 : (0 : ℝ) < √5 := by positivity
   have hJ := bracket_pos X
@@ -582,7 +582,8 @@ theorem locConst_χ : ∀ y : Vel 3, (‖y‖ < 1 ∨ 2 < ‖y‖) → ∃ c, B.
     filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds hy] with z hz
     exact B.χ_eq_one z (le_of_lt hz)
   · refine ⟨0, ?_⟩
-    filter_upwards [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_norm).mem_nhds hy] with z hz
+    filter_upwards
+      [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_norm).mem_nhds hy] with z hz
     exact B.χ_eq_zero z (le_of_lt hz)
 
 /-- `C̄_s` is in the class: `|Dᵏ C̄_s| ≲ₖ C̄_s ⟨X⟩^{−k}`, uniformly over siblings and `s ≥ 0`
@@ -613,7 +614,7 @@ theorem symb_Cs : SymbFam (Adm B) (fun j ↦ j.1.Cs j.2) (fun j ↦ j.1.Cs j.2) 
   obtain ⟨B', s⟩ := j
   obtain ⟨⟨hP, hχ⟩, hs⟩ : B.Sibling B' ∧ 0 ≤ s := hj
   simp only
-  have hr : B'.r = B.r := by show B'.P.r = B.P.r; rw [hP]
+  have hr : B'.r = B.r := by change B'.P.r = B.P.r; rw [hP]
   set R := B'.Rs s with hRdef
   have hR1 : 1 ≤ R := one_le_Rs B' hs
   have hR0 : 0 < R := by linarith
@@ -674,7 +675,7 @@ theorem symb_Cs : SymbFam (Adm B) (fun j ↦ j.1.Cs j.2) (fun j ↦ j.1.Cs j.2) 
     by_cases hz : iteratedFDeriv ℝ k ψR X = 0
     · rw [hz, norm_zero, mul_zero]; positivity
     obtain ⟨hb1, hb2⟩ := hMψ R hR1 X
-    have hcRle := rpow_le_of_bracket_le B hR0 (hb2 hz)
+    have hcRle := rpow_le_of_bracket_le B (hb2 hz)
     calc cR * ‖iteratedFDeriv ℝ k ψR X‖ ≤ (5 ^ ((B.r - 1) / 2) * J) * (Mψ * (bracket X)⁻¹ ^ k) :=
           mul_le_mul hcRle hb1 (norm_nonneg _) (by positivity)
       _ = _ := by ring

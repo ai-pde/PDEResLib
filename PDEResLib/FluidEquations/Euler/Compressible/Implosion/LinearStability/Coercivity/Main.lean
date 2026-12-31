@@ -1,6 +1,3 @@
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coercivity.WeightedL2
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coercivity.InterpB
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coercivity.PrincipalPart
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coercivity.Theorem42
 
 /-!

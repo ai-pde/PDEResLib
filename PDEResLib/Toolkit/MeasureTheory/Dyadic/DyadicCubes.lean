@@ -1,23 +1,22 @@
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Dyadic cubes in `ℝⁿ = EuclideanSpace ℝ (Fin n)`
 
 A **dyadic cube** of generation `j ∈ ℤ` is `Q = ∏_i [m_i 2^j, (m_i + 1) 2^j)`, `m ∈ ℤⁿ`
-(`DyadicCube n`, with `Q.set : Set (EuclideanSpace ℝ (Fin n))`, side `2^j`, lower corner `Q.corner`).
-We record the elementary facts used by the Calderón–Zygmund decomposition:
+(`DyadicCube n`, with `Q.set : Set (EuclideanSpace ℝ (Fin n))`, side `2^j`, lower corner
+`Q.corner`). We record the elementary facts used by the Calderón–Zygmund decomposition:
 
 * `volume_set`: `|Q| = (2^j)^n`;
 * `cubeAt j x`: the unique generation-`j` cube containing `x` (`mem_cubeAt`, `cubeAt_eq_of_mem`);
-* nesting: `(cubeAt j x).set ⊆ (cubeAt j' x).set` for `j ≤ j'` (`cubeAt_subset_cubeAt`), hence two dyadic
-  cubes are nested or disjoint (`subset_or_disjoint`), and a strict inclusion increases the generation
-  (`j_lt_of_ssubset`);
-* the parent cube `Q.parent` (generation `j + 1`, `set_subset_parent`, `volume_parent : |Q̂| = 2^n |Q|`);
+* nesting: `(cubeAt j x).set ⊆ (cubeAt j' x).set` for `j ≤ j'` (`cubeAt_subset_cubeAt`), hence two
+  dyadic cubes are nested or disjoint (`subset_or_disjoint`), and a strict inclusion increases the
+  generation (`j_lt_of_ssubset`);
+* the parent cube `Q.parent` (generation `j + 1`, `set_subset_parent`,
+  `volume_parent : |Q̂| = 2^n |Q|`);
 * size: `‖x − y‖ ≤ n 2^j` for `x, y ∈ Q` (`norm_sub_le_of_mem`), so `Q ⊆ closedBall x (n 2^j)`;
-* the closed cube `Q.closedSet` (for the Vitali-family version of the Lebesgue differentiation theorem):
+* the closed cube `Q.closedSet` (for the Vitali-family version of the Lebesgue differentiation
+  theorem):
   closed, with nonempty interior, `Q.set ⊆ Q.closedSet ⊆ closedBall x (n 2^j)` for `x ∈ Q`, and
   `Q.closedSet =ᵐ Q.set` (`closedSet_ae_eq_set`).
 -/
@@ -39,6 +38,7 @@ namespace DyadicCube
 
 variable {n : ℕ}
 
+/-- There are countably many dyadic cubes. -/
 instance : Countable (DyadicCube n) :=
   Countable.of_equiv (ℤ × (Fin n → ℤ))
     ⟨fun p ↦ ⟨p.1, p.2⟩, fun Q ↦ (Q.j, Q.m), fun _ ↦ rfl, fun _ ↦ rfl⟩
@@ -71,6 +71,7 @@ theorem corner_mem_set (Q : DyadicCube n) : Q.corner ∈ Q.set := fun i ↦ by
   have := two_zpow_pos Q.j
   nlinarith
 
+/-- A dyadic cube is nonempty. -/
 theorem set_nonempty (Q : DyadicCube n) : Q.set.Nonempty := ⟨Q.corner, Q.corner_mem_set⟩
 
 /-- The cube as the preimage of a product of half-open intervals under the coordinate map. -/
@@ -213,6 +214,7 @@ theorem set_subset_parent (Q : DyadicCube n) : Q.set ⊆ Q.parent.set := by
   conv_lhs => rw [← cubeAt_eq_of_mem Q.corner_mem_set]
   exact cubeAt_subset_cubeAt (by omega) _
 
+/-- A dyadic cube is different from its parent. -/
 theorem parent_ne (Q : DyadicCube n) : Q ≠ Q.parent := fun h ↦ by
   have := congrArg DyadicCube.j h
   simp at this
@@ -252,6 +254,8 @@ theorem norm_sub_le_of_mem {Q : DyadicCube n} {x y : EuclideanSpace ℝ (Fin n)}
         nlinarith [pow_pos hj 2]
     _ = n * 2 ^ Q.j := Real.sqrt_sq (by positivity)
 
+/-- A dyadic cube of side `2^j` lies in the closed ball of radius `n 2^j` around each of its points.
+-/
 theorem set_subset_closedBall {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ Q.set) :
     Q.set ⊆ closedBall x (n * 2 ^ Q.j) := fun y hy ↦ by
   rw [mem_closedBall, dist_eq_norm, norm_sub_rev]
@@ -283,9 +287,11 @@ theorem mem_openSet_iff {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} :
   rw [openSet, Set.mem_preimage, Set.mem_univ_pi]
   exact forall_congr' fun i ↦ Set.mem_Ioo
 
+/-- The open version of a dyadic cube is open. -/
 theorem isOpen_openSet (Q : DyadicCube n) : IsOpen Q.openSet :=
   (isOpen_set_pi Set.finite_univ fun _ _ ↦ isOpen_Ioo).preimage (PiLp.continuous_ofLp 2 _)
 
+/-- The open cube is contained in the closed cube. -/
 theorem openSet_subset_closedSet (Q : DyadicCube n) : Q.openSet ⊆ Q.closedSet := fun x hx ↦ by
   rw [mem_openSet_iff] at hx
   rw [mem_closedSet_iff]
@@ -295,6 +301,7 @@ theorem openSet_subset_closedSet (Q : DyadicCube n) : Q.openSet ⊆ Q.closedSet 
 theorem isClosed_closedSet (Q : DyadicCube n) : IsClosed Q.closedSet :=
   (isClosed_set_pi fun _ _ ↦ isClosed_Icc).preimage (PiLp.continuous_ofLp 2 _)
 
+/-- The half-open cube is contained in the closed cube. -/
 theorem set_subset_closedSet (Q : DyadicCube n) : Q.set ⊆ Q.closedSet := fun x hx ↦ by
   rw [mem_closedSet_iff]
   exact fun i ↦ ⟨(hx i).1, (hx i).2.le⟩

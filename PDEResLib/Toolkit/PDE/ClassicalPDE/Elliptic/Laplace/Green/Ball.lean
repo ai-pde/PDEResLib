@@ -458,7 +458,7 @@ theorem eq_integral_sphere_poissonKernel_mul (hn : 2 ≤ finrank ℝ E) {R : ℝ
 /-! ### Continuity of the kernel and the Harnack comparison -/
 
 /-- `K(x,·)` is continuous away from `x`. -/
-theorem continuousOn_poissonKernel {R : ℝ} (hR : 0 < R) (x : E) :
+theorem continuousOn_poissonKernel {R : ℝ} (hR : R ≠ 0) (x : E) :
     ContinuousOn (poissonKernel R x) {y | y ≠ x} := by
   rcases subsingleton_or_nontrivial E with hE | hE
   · intro y hy; exact absurd (Subsingleton.elim y x) hy
@@ -470,11 +470,11 @@ theorem continuousOn_poissonKernel {R : ℝ} (hR : 0 < R) (x : E) :
         ‖x - y‖ ^ finrank ℝ E) :=
     continuous_const.mul ((continuous_const.sub continuous_id').norm.pow _)
   refine continuousOn_const.div hc.continuousOn fun y hy ↦ ?_
-  exact mul_ne_zero (mul_ne_zero hσ.ne' hR.ne')
+  exact mul_ne_zero (mul_ne_zero hσ.ne' hR)
     (pow_ne_zero _ (norm_pos_iff.mpr (sub_ne_zero.mpr (Ne.symm hy))).ne')
 
 /-- `K(x,·)` is continuous on the sphere for `x` in the ball. -/
-theorem continuousOn_poissonKernel_sphere {R : ℝ} (hR : 0 < R) {x : E}
+theorem continuousOn_poissonKernel_sphere {R : ℝ} (hR : R ≠ 0) {x : E}
     (hx : x ∈ ball (0 : E) R) :
     ContinuousOn (poissonKernel R x) (sphere (0 : E) R) :=
   (continuousOn_poissonKernel hR x).mono fun _ hy ↦ ne_of_mem_ball_of_mem_sphere hx hy
@@ -570,11 +570,11 @@ theorem mul_apply_zero_le_and_le_mul_of_nonneg_on_sphere (hn : 2 ≤ finrank ℝ
     hu.continuousOn.mono (sphere_subset_closedBall.trans hO')
   have hintx : IntegrableOn (fun y ↦ poissonKernel R x y * u y) (sphere (0 : E) R)
       μHE[finrank ℝ E - 1] :=
-    integrableOn_sphere_of_continuousOn 0 hR ((continuousOn_poissonKernel_sphere hR
+    integrableOn_sphere_of_continuousOn 0 hR ((continuousOn_poissonKernel_sphere hR.ne'
           hx).mul hu_c)
   have hint0 : IntegrableOn (fun y ↦ poissonKernel R (0 : E) y * u y)
       (sphere (0 : E) R) μHE[finrank ℝ E - 1] :=
-    integrableOn_sphere_of_continuousOn 0 hR ((continuousOn_poissonKernel_sphere hR
+    integrableOn_sphere_of_continuousOn 0 hR ((continuousOn_poissonKernel_sphere hR.ne'
           h0).mul hu_c)
   constructor
   · rw [hux, hu0', ← integral_const_mul]

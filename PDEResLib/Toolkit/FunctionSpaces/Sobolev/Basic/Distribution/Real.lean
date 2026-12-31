@@ -36,24 +36,30 @@ function `φ`; test functions are real-valued, so this is `u φ = conj (u φ)`. 
 def _root_.Distribution.IsReal (u : 𝓓'^{n}(Ω, ℂ)) : Prop :=
   ∀ φ : 𝓓^{n}(Ω, ℝ), u φ = conj (u φ)
 
+/-- The zero distribution is real. -/
 theorem _root_.Distribution.isReal_zero : (0 : 𝓓'^{n}(Ω, ℂ)).IsReal :=
   fun φ ↦ by simp
 
 variable {u v : 𝓓'^{n}(Ω, ℂ)}
 
+/-- The sum of two real distributions is real. -/
 theorem _root_.Distribution.IsReal.add (hu : u.IsReal) (hv : v.IsReal) : (u + v).IsReal :=
   fun φ ↦ by simp [← hu φ, ← hv φ]
 
+/-- A real multiple of a real distribution is real. -/
 theorem _root_.Distribution.IsReal.smul (c : ℝ) (hu : u.IsReal) : (c • u).IsReal :=
   fun φ ↦ by
     simp only [smul_apply, Complex.real_smul, map_mul, Complex.conj_ofReal, ← hu φ]
 
+/-- The negative of a real distribution is real. -/
 theorem _root_.Distribution.IsReal.neg (hu : u.IsReal) : (-u).IsReal :=
   fun φ ↦ by simp [← hu φ]
 
+/-- The difference of two real distributions is real. -/
 theorem _root_.Distribution.IsReal.sub (hu : u.IsReal) (hv : v.IsReal) : (u - v).IsReal :=
   fun φ ↦ by simp [← hu φ, ← hv φ]
 
+/-- A finite sum of real distributions is real. -/
 theorem _root_.Distribution.isReal_sum {ι : Type*} (S : Finset ι) {u : ι → 𝓓'^{n}(Ω, ℂ)}
     (hu : ∀ i ∈ S, (u i).IsReal) : (∑ i ∈ S, u i).IsReal := by
   classical

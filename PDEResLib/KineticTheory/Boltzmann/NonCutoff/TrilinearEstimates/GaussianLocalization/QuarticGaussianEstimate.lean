@@ -185,9 +185,12 @@ theorem exists_kineticPower_sq_div_regularized_mul_quartic_post_sub_sq_le
         (norm_nonneg _)) (mul_nonneg (mul_nonneg hA hT) hG)
     _ = _ := by ring
 
+/-- The collision kernel with kinetic factor `|r|^a` and the angular factor of `K`. -/
 private def quarticPowerKernel (K : CollisionKernel d) (a : ℝ) : CollisionKernel d :=
   ⟨fun r ↦ |r| ^ a, K.ang, fun r ↦ Real.rpow_nonneg (abs_nonneg r) _, K.ang_nonneg⟩
 
+/-- The moment of a Gaussian against a power-law kernel grows like the power `a + 2s` of the
+bracket. -/
 private theorem exists_quarticGaussian_moment_power [NeZero d] {K : CollisionKernel d}
     {s : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hd : 2 ≤ d) (hs₀ : 0 ≤ s) (hs : s < 1) {b : ℝ} (hb : 0 < b)
@@ -243,8 +246,9 @@ private theorem exists_quarticGaussian_moment_power [NeZero d] {K : CollisionKer
   rw [lintegral_add_left hpreM.lintegral_prod_right, add_mul]
   exact add_le_add hpre' (hpost vs)
 
-private theorem quarticGaussian_moment_regularized [NeZero d] {K : CollisionKernel d}
-    {s γ b : ℝ} (_hb : 0 < b) (hk : Measurable K.ang) {A B : ℝ≥0∞} (vs : Vel d)
+/-- The Gaussian moment bound for the regularized kinetic factor. -/
+private theorem quarticGaussian_moment_regularized {K : CollisionKernel d}
+    {s γ b : ℝ} (hk : Measurable K.ang) {A B : ℝ≥0∞} (vs : Vel d)
     (ha :
       let q (v : Vel d) := Real.exp (-(b / 2 * ‖v‖ ^ 2))
       (∫⁻ v : Vel d, ∫⁻ σ : sphere (0 : Vel d) 1, ENNReal.ofReal
@@ -418,7 +422,7 @@ theorem HasAngularTailBound.exists_lintegral_regularized_min_maxwellian_sum_le
   rw [lintegral_mul_const _ hF.lintegral_prod_right,
     ENNReal.ofReal_mul (bracket_rpow_nonneg _ _), ← mul_assoc]
   apply mul_le_mul_left
-  exact quarticGaussian_moment_regularized hb h.measurable_ang vs (hA₀ vs) (hB₀ vs)
+  exact quarticGaussian_moment_regularized h.measurable_ang vs (hA₀ vs) (hB₀ vs)
 
 /-- The squared test-side coefficient error (E) in AMUXY Proposition 3.7. -/
 theorem HasAngularTailBound.exists_lintegral_quartic_post_sub_sq_le
@@ -496,6 +500,7 @@ theorem HasAngularTailBound.exists_lintegral_quartic_post_sub_sq_le
   · rw [lintegral_const_mul _ hT, hswap, mul_assoc]
     exact mul_le_mul_right (hmoment hg) _
 
+/-- Pointwise bound for the difference of a Gaussian-weighted test function. -/
 private theorem regularized_test_product_pointwise {A b : ℝ} (hA : 0 ≤ A)
     (hgauss : ∀ v w : Vel d, (M w ^ b - M v ^ b) ^ 2 ≤
       A * min (‖w - v‖ ^ 2) 1 * (M w ^ b + M v ^ b))

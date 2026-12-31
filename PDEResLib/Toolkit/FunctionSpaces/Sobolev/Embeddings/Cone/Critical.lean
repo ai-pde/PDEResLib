@@ -119,7 +119,8 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
   have hBU : ∀ x ∈ A, ∀ y ∈ coneBall c r ρ, x + y ∈ (U : Set E) := fun x hx y hy ↦
     hcone x hx (add_mem_finiteCone_of_mem_coneBall hρ (half_lt_self hh) hy)
   have hm : ∀ x ∈ A, ‖T x‖ₑ ≤ M * a := fun x hx ↦
-    enorm_coneAverage_le hg.aestronglyMeasurable hr hρ (hBU x hx) (integrableOn_comp_add_of_memLp hg hp1 hgW.memLp
+    enorm_coneAverage_le hg.aestronglyMeasurable hr hρ (hBU x hx)
+      (integrableOn_comp_add_of_memLp hp1 hgW.memLp
       (measure_coneBall_ne_top μ c r ρ) (hBU x hx)) hp1 hpt
   have hTp : eLpNorm T p (μ.restrict A) ≤ a + K₁ * b := by
     have hTg : T = g - (g - T) := by abel
@@ -139,7 +140,7 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
   -- the potential term
   set G : E → ℝ≥0∞ := (U : Set E).indicator fun z ↦ ‖weakFDeriv μ U g z‖ₑ
   have hG : AEMeasurable G μ :=
-    (aemeasurable_indicator_iff hUm).2 
+    (aemeasurable_indicator_iff hUm).2
       (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable.eNorm
   have hpot := hgW.ae_enorm_sub_coneAverage_le_rieszPotential hp1 hpt hn2 hr hh hA hAU hcone
   have hrest : eLpNorm (g - T) q (μ.restrict A) ≤ K₂ * b := by
@@ -174,10 +175,11 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
         rw [add_assoc]; exact le_add_self
     _ = _ := by ring
 
-omit [BorelSpace E] in
+omit [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- The constant of `eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset` is
 finite. -/
-private theorem coneCriticalConst_lt_top (c : E) {r h : ℝ} (hr : 0 < r) (hh : 0 < h) {p : ℝ≥0}
+private theorem coneCriticalConst_lt_top [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ]
+    (c : E) {r h : ℝ} (hr : 0 < r) (hh : 0 < h) {p : ℝ≥0}
     (hp : 1 < p) (hpn : (p : ℝ) < finrank ℝ E) :
     (μ (coneBall c r (h / 2)))⁻¹ ^ (1 / (p : ℝ)) + 1 + ENNReal.ofReal (h / 2 * (‖c‖ + r)) +
       ENNReal.ofReal (2 ^ (3 * finrank ℝ E + 1) * (‖c‖ + r) ^ (2 * finrank ℝ E) /

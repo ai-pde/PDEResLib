@@ -1,9 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Elementary facts for minimum principles

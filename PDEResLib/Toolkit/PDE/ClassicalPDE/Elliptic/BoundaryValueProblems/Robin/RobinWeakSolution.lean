@@ -218,7 +218,8 @@ theorem IsClassicalSolution.robinForm_trace_eq (hC1 : HasCkBoundary 1 (Ω : Set 
       robinRHS (trace volume Ω 2 ℝ) (-ofContinuousDomain hb hf)
         (ofContinuousBoundary (hC1.hasLipschitzBoundary le_rfl) hb hg) w' := by
   obtain ⟨O, hO, hΩO, huO⟩ := h.smooth
-  have hW := weak_identity Ω.isOpen hb hC1 hO hΩO huO h.pde h.bc hg.continuousOn hv.contDiffOn
+  have hW := weak_identity Ω.isOpen.measurableSet hb hC1 hO hΩO huO h.pde h.bc hg.continuousOn
+    hv.contDiffOn
   rw [robinForm_trace_eq_integral (hC1.hasLipschitzBoundary le_rfl) hb β
       ((huO.mono hΩO).of_le one_le_two) hv.contDiffOn hwu hw'v,
     robinRHS_trace_eq_integral (hC1.hasLipschitzBoundary le_rfl) hb hf hg hv.continuous.continuousOn

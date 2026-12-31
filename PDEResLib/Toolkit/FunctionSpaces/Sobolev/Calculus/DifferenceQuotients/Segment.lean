@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Density
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.TranslationEstimate
-import PDEResLib.Toolkit.MeasureTheory.Convolution.ApproximateIdentity
 
 /-!
 # Sobolev functions along segments; difference quotients

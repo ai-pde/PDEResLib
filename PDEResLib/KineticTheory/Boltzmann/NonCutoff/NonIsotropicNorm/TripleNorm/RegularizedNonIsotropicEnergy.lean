@@ -334,10 +334,10 @@ theorem exists_nonIsotropicEnergy_regularized_comparable
 the truncated displacement preserves the non-isotropic energy up to its
 weighted squared L² term. -/
 theorem NonCutoff.HasAngularTailBound.exists_nonIsotropicEnergy_mul_le_of_diff_sq
-    [NeZero d] {K : CollisionKernel d} {s γ : ℝ} {C : ℝ≥0}
+    {K : CollisionKernel d} {s γ : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : s < 1)
     (hγ : -(d : ℝ) < γ + 2 * s) (hk : Measurable K.kin)
-    (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) {q : Vel d → ℝ} (hqMeas : Measurable q)
+    (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) {q : Vel d → ℝ}
     {M N : ℝ} (hM : 0 ≤ M) (hN : 0 ≤ N) (hq : ∀ v, q v ^ 2 ≤ M)
     (hdiff : ∀ v w, (q w - q v) ^ 2 ≤ N * min (‖w - v‖ ^ 2) 1) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : Vel d → ℝ, Measurable g →
@@ -454,7 +454,7 @@ theorem NonCutoff.HasAngularTailBound.exists_nonIsotropicEnergy_mul_le_of_diff_s
 non-isotropic energy up to a weighted squared L² term. The latter can be
 absorbed when the angular kernel has a lower bound near grazing. -/
 theorem NonCutoff.HasAngularTailBound.exists_nonIsotropicEnergy_mul_stdMaxwellian_rpow_le
-    [NeZero d] {K : CollisionKernel d} {s γ a : ℝ} {C : ℝ≥0}
+    {K : CollisionKernel d} {s γ a : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : s < 1)
     (hγ : -(d : ℝ) < γ + 2 * s) (hk : Measurable K.kin)
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (ha : 0 < a) :
@@ -482,7 +482,7 @@ theorem NonCutoff.HasAngularTailBound.exists_nonIsotropicEnergy_mul_stdMaxwellia
       A * R * (q w + q v) ≤ A * R * (2 * m ^ a) :=
         mul_le_mul_of_nonneg_left (by linarith [hqle w, hqle v]) (mul_nonneg hA hR)
       _ = _ := by ring
-  exact h.exists_nonIsotropicEnergy_mul_le_of_diff_sq hd hs hγ hk hkin hqMeas
+  exact h.exists_nonIsotropicEnergy_mul_le_of_diff_sq hd hs hγ hk hkin
     (sq_nonneg (m ^ a)) (by positivity)
     (fun v ↦ pow_le_pow_left₀ (hq v) (hqle v) 2) hqdiff
 

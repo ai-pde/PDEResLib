@@ -1,5 +1,4 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.TimeDependent
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coercivity.Theorem42
 
 /-!
 # Weighted jets of `L_{E,s}` and `L_E`; (4.5c) for every `ϖ`

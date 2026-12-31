@@ -68,6 +68,122 @@ theorem sqrt_single_le {T : Finset (MI × MI)} {q : MI × MI} (h : q ∈ T) (F :
   Real.sqrt_le_sqrt (Finset.single_le_sum (f := fun q ↦ (F q).toReal)
     (fun _ _ ↦ ENNReal.toReal_nonneg) h)
 
+/-- Pointwise splitting of the difference of the pairings into the remainder `R` and the matrix
+terms `m` (step in the proof of `macro_transport_term_le_mt`). -/
+private theorem macro_transport_term_le_mt_hpt {B : Background} {Wt : SpatialWeight} {α : MI}
+    {η K1 : ℝ}
+    (hb1 : ∀ (B' : Background), B.Sibling B' → ∀ (s : ℝ), 0 ≤ s → ∀ (W : MacroField), ContDiff ℝ ∞ W
+    → ∀ (X V : Vel 3), |B'.Dab Wt s α 0 (B'.projMicro s (freeTransport (B'.FM s W))) X V| ≤ K1 *
+    (B'.Cs s X * (bracket X)⁻¹) * bracket (B'.Vring s X V) ^ (2 * (α.abs + MI.abs 0) + 9) * √(B'.M1
+    s X V) * √(∑ i, FMAux.En Wt (α.abs + 1) (FMAux.wc W i) X)) {KR : ℝ} {KG : Fin 3 × Fin 5 → ℝ}
+    (hKG : ∀ (t : Fin 3 × Fin 5) (B' : Background), B.Sibling B' → ∀ (s : ℝ), 0 ≤ s → ∀ (X V : Vel
+    3), |B'.Dab Wt s 0 0 (B'.projMacro s (Gf (some t.1, t.2) (B', s))) X V| ≤ KG t * scG Wt (some
+    t.1, t.2) (B', s) X * bracket (B'.Vring s X V) ^ (2 * (MI.abs 0 + MI.abs 0) + 9) * √(B'.M1 s X
+    V)) {KP : Fin 5 → ℝ}
+    (hKP : ∀ (l : Fin 5) (B' : Background), B.Sibling B' → ∀ (s : ℝ), 0 ≤ s → ∀ (X V : Vel 3),
+    |B'.Dab Wt s 0 0 (B'.basis l s) X V| ≤ KP l * bracket (B'.Vring s X V) ^ (2 * (MI.abs 0 + MI.abs
+    0 + 2)) * √(B'.M1 s X V)) {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s)
+    {W : MacroField} (hW : IsMacroRegular η W) {g : PhaseFn} (hg : IsPhaseRegular η g)
+    {Fm : Vel 3 → Vel 3 → ℝ} (hFm_def : Fm = B'.projMicro s (freeTransport (B'.FM s W)))
+    (hFm : Sm Fm) {top : Fin 3 → Fin 5 → Vel 3 → ℝ}
+    (htop_def : top = fun j i X ↦ Wt.φ X ^ α.abs * dXL (lX α) (wT W (some j, i)) X) {R : PhaseFn}
+    (hRd : R = fun X V ↦ B'.Dab Wt s α 0 Fm X V - freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) X V +
+    ∑ j : Fin 3, ∑ i : Fin 5, top j i X * B'.projMacro s (Gf (some j, i) (B', s)) X V)
+    (hRc : Continuous fun p : Vel 3 × Vel 3 ↦ R p.1 p.2)
+    (hRb : ∀ (X : Vel 3) V, |R X V| ≤ KR * (B'.Cs s X * (bracket X)⁻¹) * bracket (B'.Vring s X V) ^
+    (2 * α.abs + 9) * √(B'.M1 s X V) * √(∑ i, FMAux.En Wt α.abs (FMAux.wc W i) X))
+    {m : Fin 3 → Fin 5 → Fin 5 → Vel 3 → ℝ}
+    (hmd : m = fun j i l X ↦ top j i X * pairV (Gf (some j, i) (B', s) X) (B'.basis l s X) * ∫ V,
+    B'.Dab Wt s α 0 g X V * B'.basis l s X V) :
+    ∀ X : Vel 3, bracket X ^ η * (∫ V, B'.Dab Wt s α 0 Fm X V * B'.Dab Wt s α 0 g X V) - bracket X ^
+    η * (∫ V, freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) X V * B'.Dab Wt s α 0 g X V) = bracket X ^
+    η * (∫ V, R X V * B'.Dab Wt s α 0 g X V) - ∑ j : Fin 3, ∑ i : Fin 5, ∑ l : Fin 5, bracket X ^ η
+    * m j i l X := by
+  subst hmd hRd htop_def hFm_def
+  set Fm : Vel 3 → Vel 3 → ℝ := B'.projMicro s (freeTransport (B'.FM s W)) with hFm_def
+  set top : Fin 3 → Fin 5 → Vel 3 → ℝ :=
+    fun j i X ↦ Wt.φ X ^ α.abs * dXL (lX α) (wT W (some j, i)) X
+      with htop_def
+  set R : PhaseFn := fun X V ↦
+    B'.Dab Wt s α 0 Fm X V - freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) X
+      V + ∑ j : Fin 3, ∑ i : Fin 5, top j i X * B'.projMacro s (Gf (some j, i) (B', s)) X V with hRd
+  set m : Fin 3 → Fin 5 → Fin 5 → Vel 3 → ℝ :=
+    fun j i l X ↦ top j i X * pairV (Gf (some j, i) (B', s)
+      X) (B'.basis l s X) * ∫ V, B'.Dab Wt s α 0 g X V * B'.basis l s X V with hmd
+  intro X
+  have hsl : ∀ {h : PhaseFn}, Sm h → Continuous (h X) := fun hS ↦
+    hS.continuous.comp (continuous_const.prodMk continuous_id)
+  obtain ⟨E, hE⟩ : ∃ E, E = √(∑ i, FMAux.En Wt (α.abs + 1) (FMAux.wc W i) X) := ⟨_, rfl⟩
+  obtain ⟨E0, hE0⟩ : ∃ E, E = √(∑ i, FMAux.En Wt α.abs (FMAux.wc W i) X) := ⟨_, rfl⟩
+  have iF : Integrable fun V ↦ B'.Dab Wt s α 0 Fm X V * B'.Dab Wt s α 0 g X V :=
+    integrable_gauss_mul Wt B' hg α 0 X (hsl (FMAux.sm_Dab B' Wt s α 0 hFm))
+      (2 * (α.abs + MI.abs 0) + 9) (d := K1 * (B'.Cs s X * (bracket X)⁻¹) * E) fun V ↦
+        (hb1 B' hB' s hs W hW.1 X V).trans (le_of_eq (by rw [hE]; ring))
+  have hRcX : Continuous (R X) := by
+    have hslice : Continuous (fun V : Vel 3 ↦ (X, V)) := continuous_const.prodMk continuous_id
+    have h := hRc.comp hslice
+    simpa only [Function.comp_def] using h
+  have iR : Integrable fun V ↦ R X V * B'.Dab Wt s α 0 g X V :=
+    integrable_gauss_mul Wt B' hg α 0 X hRcX
+      (2 * α.abs + 9) (d := KR * (B'.Cs s X * (bracket X)⁻¹) * E0) fun V ↦
+        (hRb X V).trans (le_of_eq (by rw [hE0]; ring))
+  have iP : ∀ (j : Fin 3) (i : Fin 5), Integrable fun V ↦
+      B'.projMacro s (Gf (some j, i) (B', s)) X V * B'.Dab Wt s α 0 g X V := by
+    intro j i
+    refine integrable_gauss_mul Wt B' hg α 0 X (hsl (sm_projMacro_Gf B Wt _ hB' hs))
+      (2 * (MI.abs 0 + MI.abs 0) + 9) (d := KG (j, i) * scG Wt (some j, i) (B', s) X)
+      fun V ↦ ?_
+    have h := hKG (j, i) B' hB' s hs X V
+    rw [Background.FMAux.Dab_zero B' Wt s] at h
+    exact h.trans (le_of_eq (by ring))
+  have iΦ : ∀ l : Fin 5, Integrable fun V ↦ B'.basis l s X V * B'.Dab Wt s α 0 g X V := by
+    intro l
+    refine integrable_gauss_mul Wt B' hg α 0 X (hsl (FMAux.sm_basis B' l s))
+      (2 * (MI.abs 0 + MI.abs 0 + 2)) (d := KP l) fun V ↦ ?_
+    have h := hKP l B' hB' s hs X V
+    rw [Background.FMAux.Dab_zero B' Wt s] at h
+    exact h.trans (le_of_eq (by ring))
+  -- `∫ P_M[VₖΦᵢ] D_{α,0}g = Σₗ Aₖᵢₗ ∫ D_{α,0}g Φₗ`
+  have hPG : ∀ (j : Fin 3) (i : Fin 5),
+      ∫ V, B'.projMacro s (Gf (some j, i) (B', s)) X V * B'.Dab Wt s α 0 g X V =
+        ∑ l : Fin 5, pairV (Gf (some j, i) (B', s) X) (B'.basis l s X) *
+          ∫ V, B'.Dab Wt s α 0 g X V * B'.basis l s X V := by
+    intro j i
+    simp only [projMacro, Finset.sum_mul]
+    rw [integral_finsetSum _ fun l _ ↦ ((iΦ l).const_mul
+      (pairV (Gf (some j, i) (B', s) X) (B'.basis l s X))).congr
+      (Filter.Eventually.of_forall fun V ↦ by ring)]
+    refine Finset.sum_congr rfl fun l _ ↦ ?_
+    rw [← integral_const_mul]
+    exact integral_congr_ae (Filter.Eventually.of_forall fun V ↦ by ring)
+  have hv : ∀ V, freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) X V * B'.Dab Wt s α 0 g X V =
+      (B'.Dab Wt s α 0 Fm X V * B'.Dab Wt s α 0 g X V - R X V * B'.Dab Wt s α 0 g X V) +
+      ∑ j : Fin 3, ∑ i : Fin 5, top j i X *
+        (B'.projMacro s (Gf (some j, i) (B', s)) X V * B'.Dab Wt s α 0 g X V) := by
+    intro V
+    have eR : freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) X V = B'.Dab Wt s α 0 Fm X V -
+        R X V + ∑ j : Fin 3, ∑ i : Fin 5, top j i X *
+          B'.projMacro s (Gf (some j, i) (B', s)) X V := by
+      simp only [hRd]; ring
+    rw [eR, add_mul, sub_mul, Finset.sum_mul]
+    congr 1
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [Finset.sum_mul]
+    exact Finset.sum_congr rfl fun i _ ↦ by ring
+  have iS : Integrable fun V ↦ ∑ j : Fin 3, ∑ i : Fin 5, top j i X *
+      (B'.projMacro s (Gf (some j, i) (B', s)) X V * B'.Dab Wt s α 0 g X V) :=
+    integrable_finsetSum _ fun j _ ↦ integrable_finsetSum _ fun i _ ↦
+      (iP j i).const_mul _
+  have iFR : Integrable fun V ↦ B'.Dab Wt s α 0 Fm X V * B'.Dab Wt s α 0 g X V -
+      R X V * B'.Dab Wt s α 0 g X V := iF.sub iR
+  rw [integral_congr_ae (Filter.Eventually.of_forall hv), integral_add iFR iS,
+    integral_sub iF iR, integral_finsetSum _ fun j _ ↦ integrable_finsetSum _ fun i _ ↦
+      (iP j i).const_mul _]
+  simp_rw [integral_finsetSum _ fun i _ ↦ (iP _ i).const_mul _, integral_const_mul, hPG]
+  rw [mul_add, mul_sub]
+  simp only [hmd, Finset.mul_sum]
+  ring_nf
+
 /-- **(6.8d), the `(α, β)` term**: the statement of `macro_transport_term_le`, under `DDBound`. -/
 theorem macro_transport_term_le_mt (hQ : TransportAdmissible Q B.r) (k : ℕ) (α β : MI)
     (hk : α.abs + β.abs ≤ k) (η : ℝ) (Hdd : DDBound B Q Wt η) :
@@ -150,83 +266,10 @@ theorem macro_transport_term_le_mt (hQ : TransportAdmissible Q B.r) (k : ℕ) (�
     (hCm (j, i, l) B' hB' s hs W hW g hg hm).1
   -- pointwise in `X`
   have hpt : ∀ X : Vel 3, bracket X ^ η * (∫ V, B'.Dab Wt s α 0 Fm X V * B'.Dab Wt s α 0 g X V) -
-      bracket X ^ η * (∫ V, freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) X V *
-        B'.Dab Wt s α 0 g X V) =
-      bracket X ^ η * (∫ V, R X V * B'.Dab Wt s α 0 g X V) -
-        ∑ j : Fin 3, ∑ i : Fin 5, ∑ l : Fin 5, bracket X ^ η * m j i l X := by
-    intro X
-    have hsl : ∀ {h : PhaseFn}, Sm h → Continuous (h X) := fun hS ↦
-      hS.continuous.comp (continuous_const.prodMk continuous_id)
-    obtain ⟨E, hE⟩ : ∃ E, E = √(∑ i, FMAux.En Wt (α.abs + 1) (FMAux.wc W i) X) := ⟨_, rfl⟩
-    obtain ⟨E0, hE0⟩ : ∃ E, E = √(∑ i, FMAux.En Wt α.abs (FMAux.wc W i) X) := ⟨_, rfl⟩
-    have iF : Integrable fun V ↦ B'.Dab Wt s α 0 Fm X V * B'.Dab Wt s α 0 g X V :=
-      integrable_gauss_mul Wt B' hg α 0 X (hsl (FMAux.sm_Dab B' Wt s α 0 hFm))
-        (2 * (α.abs + MI.abs 0) + 9) (d := K1 * (B'.Cs s X * (bracket X)⁻¹) * E) fun V ↦
-          (hb1 B' hB' s hs W hW.1 X V).trans (le_of_eq (by rw [hE]; ring))
-    have hRcX : Continuous (R X) := by
-      have hslice : Continuous (fun V : Vel 3 ↦ (X, V)) := continuous_const.prodMk continuous_id
-      have h := hRc.comp hslice
-      simpa only [Function.comp_def] using h
-    have iR : Integrable fun V ↦ R X V * B'.Dab Wt s α 0 g X V :=
-      integrable_gauss_mul Wt B' hg α 0 X hRcX
-        (2 * α.abs + 9) (d := KR * (B'.Cs s X * (bracket X)⁻¹) * E0) fun V ↦
-          (hRb X V).trans (le_of_eq (by rw [hE0]; ring))
-    have iP : ∀ (j : Fin 3) (i : Fin 5), Integrable fun V ↦
-        B'.projMacro s (Gf (some j, i) (B', s)) X V * B'.Dab Wt s α 0 g X V := by
-      intro j i
-      refine integrable_gauss_mul Wt B' hg α 0 X (hsl (sm_projMacro_Gf B Wt _ hB' hs))
-        (2 * (MI.abs 0 + MI.abs 0) + 9) (d := KG (j, i) * scG Wt (some j, i) (B', s) X)
-        fun V ↦ ?_
-      have h := hKG (j, i) B' hB' s hs X V
-      rw [Background.FMAux.Dab_zero B' Wt s] at h
-      exact h.trans (le_of_eq (by ring))
-    have iΦ : ∀ l : Fin 5, Integrable fun V ↦ B'.basis l s X V * B'.Dab Wt s α 0 g X V := by
-      intro l
-      refine integrable_gauss_mul Wt B' hg α 0 X (hsl (FMAux.sm_basis B' l s))
-        (2 * (MI.abs 0 + MI.abs 0 + 2)) (d := KP l) fun V ↦ ?_
-      have h := hKP l B' hB' s hs X V
-      rw [Background.FMAux.Dab_zero B' Wt s] at h
-      exact h.trans (le_of_eq (by ring))
-    -- `∫ P_M[VₖΦᵢ] D_{α,0}g = Σₗ Aₖᵢₗ ∫ D_{α,0}g Φₗ`
-    have hPG : ∀ (j : Fin 3) (i : Fin 5),
-        ∫ V, B'.projMacro s (Gf (some j, i) (B', s)) X V * B'.Dab Wt s α 0 g X V =
-          ∑ l : Fin 5, pairV (Gf (some j, i) (B', s) X) (B'.basis l s X) *
-            ∫ V, B'.Dab Wt s α 0 g X V * B'.basis l s X V := by
-      intro j i
-      simp only [projMacro, Finset.sum_mul]
-      rw [integral_finsetSum _ fun l _ ↦ ((iΦ l).const_mul
-        (pairV (Gf (some j, i) (B', s) X) (B'.basis l s X))).congr
-        (Filter.Eventually.of_forall fun V ↦ by ring)]
-      refine Finset.sum_congr rfl fun l _ ↦ ?_
-      rw [← integral_const_mul]
-      exact integral_congr_ae (Filter.Eventually.of_forall fun V ↦ by ring)
-    have hv : ∀ V, freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) X V * B'.Dab Wt s α 0 g X V =
-        (B'.Dab Wt s α 0 Fm X V * B'.Dab Wt s α 0 g X V - R X V * B'.Dab Wt s α 0 g X V) +
-        ∑ j : Fin 3, ∑ i : Fin 5, top j i X *
-          (B'.projMacro s (Gf (some j, i) (B', s)) X V * B'.Dab Wt s α 0 g X V) := by
-      intro V
-      have eR : freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) X V = B'.Dab Wt s α 0 Fm X V -
-          R X V + ∑ j : Fin 3, ∑ i : Fin 5, top j i X *
-            B'.projMacro s (Gf (some j, i) (B', s)) X V := by
-        simp only [hRd]; ring
-      rw [eR, add_mul, sub_mul, Finset.sum_mul]
-      congr 1
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      rw [Finset.sum_mul]
-      exact Finset.sum_congr rfl fun i _ ↦ by ring
-    have iS : Integrable fun V ↦ ∑ j : Fin 3, ∑ i : Fin 5, top j i X *
-        (B'.projMacro s (Gf (some j, i) (B', s)) X V * B'.Dab Wt s α 0 g X V) :=
-      integrable_finsetSum _ fun j _ ↦ integrable_finsetSum _ fun i _ ↦
-        (iP j i).const_mul _
-    have iFR : Integrable fun V ↦ B'.Dab Wt s α 0 Fm X V * B'.Dab Wt s α 0 g X V -
-        R X V * B'.Dab Wt s α 0 g X V := iF.sub iR
-    rw [integral_congr_ae (Filter.Eventually.of_forall hv), integral_add iFR iS,
-      integral_sub iF iR, integral_finsetSum _ fun j _ ↦ integrable_finsetSum _ fun i _ ↦
-        (iP j i).const_mul _]
-    simp_rw [integral_finsetSum _ fun i _ ↦ (iP _ i).const_mul _, integral_const_mul, hPG]
-    rw [mul_add, mul_sub]
-    simp only [hmd, Finset.mul_sum]
-    ring_nf
+      bracket X ^ η * (∫ V, freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) X V * B'.Dab Wt s α 0 g X V)
+      = bracket X ^ η * (∫ V, R X V * B'.Dab Wt s α 0 g X V) - ∑ j : Fin 3, ∑ i : Fin 5, ∑ l : Fin
+      5, bracket X ^ η * m j i l X := macro_transport_term_le_mt_hpt hb1 hKG hKP hB' hs hW hg rfl
+      hFm rfl hRd hRc hRb hmd
   have Ib : Integrable fun X ↦ bracket X ^ η * (∫ V,
       freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) X V *
       B'.Dab Wt s α 0 g X V) := by

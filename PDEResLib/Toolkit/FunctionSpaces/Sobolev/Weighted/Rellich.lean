@@ -67,7 +67,7 @@ theorem totallyBounded_image_of_dist_le {α X Y : Type*} [PseudoMetricSpace X]
   have hpre : ∀ y ∈ t, ∃ a ∈ s, Φ a = y := fun y hy ↦ hts hy
   choose pre hpre_s hpre_eq using hpre
   have := htf.to_subtype
-  refine ⟨Set.range fun y : t ↦ Ψ (pre y.1 y.2), Set.finite_range _, ?_⟩
+  refine ⟨Set.range fun y : t ↦ Ψ (pre y.val y.property), Set.finite_range _, ?_⟩
   rintro _ ⟨a, ha, rfl⟩
   obtain ⟨y, hy, hay⟩ := Set.mem_iUnion₂.1 (hcov ⟨a, ha, rfl⟩)
   refine Set.mem_iUnion₂.2 ⟨Ψ (pre y hy), ⟨⟨y, hy⟩, rfl⟩, ?_⟩
@@ -184,9 +184,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} {Ω : Opens E} {w : ContinuousWeight Ω}
   {p : ℝ≥0∞} {k : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- **Weak differentials vanish where the function vanishes**: if `v ∈ W^{k,p}(Ω, w)` vanishes
 a.e. outside a closed set `K`, then so do its weak differentials `D^j v`, `j ≤ k`. -/
-theorem ae_weakIteratedFDeriv_eq_zero (v : WeightedWkpSpace μ w p k F) {K : Set E}
+theorem ae_weakIteratedFDeriv_eq_zero [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (v : WeightedWkpSpace μ w p k F) {K : Set E}
     (hK : IsClosed K) (hv : ∀ᵐ x ∂w.measure μ, x ∉ K → v x = 0) {j : ℕ} (hj : j ≤ k) :
     ∀ᵐ x ∂μ.restrict Ω, x ∉ K → weakIteratedFDeriv μ Ω j v x = 0 := by
   let U : Opens E := ⟨(Ω : Set E) \ K, Ω.isOpen.sdiff hK⟩
@@ -273,7 +275,7 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
   -- the differentials of order `j ≤ k'` on `V`, as elements of `Lᵖ(V)`
   let Φ : (j : Fin (k' + 1)) → WeightedWkpSpace μ w p k F →
       Lp (E [×(j : ℕ)]→L[ℝ] F) p (μ.restrict V) := fun j v ↦
-    ((hmem v).memLp_weakIteratedFDeriv (by have := j.2; omega)).toLp _
+    ((hmem v).memLp_weakIteratedFDeriv (by have := j.isLt; omega)).toLp _
   have hΦ : ∀ (j : Fin (k' + 1)) v, (Φ j v : E → E [×(j : ℕ)]→L[ℝ] F) =ᵐ[μ.restrict V]
       weakIteratedFDeriv μ V j v := fun j v ↦ MemLp.coeFn_toLp _
   have hR : ∀ v ∈ S, Cp * ENNReal.ofReal ‖v‖ ≤ ENNReal.ofReal (Cp.toReal * R) := by
@@ -283,7 +285,7 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
     exact hv.1
   have hTB : ∀ j, TotallyBounded (Φ j '' S) := by
     intro j
-    have hjk : (j : ℕ) < k := by have := j.2; omega
+    have hjk : (j : ℕ) < k := by have := j.isLt; omega
     refine (totallyBounded_setOf_memWkpZero (μ := μ) (F := E [×(j : ℕ)]→L[ℝ] F) hp hVb
       (Cp.toReal * R)).subset ?_
     rintro _ ⟨v, hv, rfl⟩
@@ -307,11 +309,11 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
   have hzK : ∀ᵐ x ∂w.measure μ, x ∉ K → (a - b : WeightedWkpSpace μ w p k F) x = 0 := by
     filter_upwards [hsub, ha.2, hb.2] with x h1 h2 h3 hxK
     rw [h1, Pi.sub_apply, h2 hxK, h3 hxK, sub_zero]
-  have hcomp : ∀ j : Fin (k' + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.2)
+  have hcomp : ∀ j : Fin (k' + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt)
       (inclusion ℝ μ w p F h.le (a - b))‖ ≤ √((n : ℝ) ^ (j : ℕ)) * C'p.toReal *
         dist (Φ j a) (Φ j b) := by
     intro j
-    have hjk : (j : ℕ) ≤ k := by have := j.2; omega
+    have hjk : (j : ℕ) ≤ k := by have := j.isLt; omega
     -- the pointwise norms of the differential of `a - b`
     set G : E → ℝ := fun x ↦
       ‖weakIteratedFDeriv μ Ω j (a - b : WeightedWkpSpace μ w p k F) x‖ with hGdef
@@ -335,7 +337,8 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
       simp only [Pi.sub_apply]
       rw [h4, h5]
     have he : eLpNorm G p (w.measure μ) ≤ C'p * edist (Φ j a) (Φ j b) := by
-      rw [eLpNorm_congr_ae hgK, eLpNorm_indicator_eq_eLpNorm_restrict hK.measurableSet.nullMeasurableSet,
+      rw [eLpNorm_congr_ae hgK,
+        eLpNorm_indicator_eq_eLpNorm_restrict hK.measurableSet.nullMeasurableSet,
         Lp.edist_def, ← eLpNorm_norm (⇑(Φ j a) - ⇑(Φ j b))
           ((Lp.aestronglyMeasurable (Φ j a)).sub (Lp.aestronglyMeasurable (Φ j b)))]
       refine (eLpNorm_le_of_measure_le_smul hc'le).trans ?_
@@ -345,11 +348,11 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
       refine eLpNorm_congr_ae (hgV.trans ?_)
       filter_upwards [Lp.coeFn_sub (Φ j a) (Φ j b)] with x hx
       rw [hx]
-    have hfrob : ‖derivLp j (Nat.lt_succ_iff.1 j.2) (inclusion ℝ μ w p F h.le (a - b))‖ₑ ≤
+    have hfrob : ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) (inclusion ℝ μ w p F h.le (a - b))‖ₑ ≤
         ENNReal.ofReal √((n : ℝ) ^ (j : ℕ)) * eLpNorm G p (w.measure μ) := by
       rw [Lp.eNorm_def, eLpNorm_congr_ae (coeFn_derivLp _ _ _)]
       have hm := ((inclusion ℝ μ w p F h.le (a - b)).memWeightedWkp.memLp_weakIteratedFDeriv
-        (Nat.lt_succ_iff.1 j.2)).aestronglyMeasurable
+        (Nat.lt_succ_iff.1 j.isLt)).aestronglyMeasurable
       exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (f := fun x ↦
         FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j
           (inclusion ℝ μ w p F h.le (a - b)) x)) (g := G)
@@ -366,7 +369,7 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
       mul_assoc]
   calc dist (inclusion ℝ μ w p F h.le a) (inclusion ℝ μ w p F h.le b)
       = ‖inclusion ℝ μ w p F h.le (a - b)‖ := by rw [dist_eq_norm, map_sub]
-    _ ≤ ∑ j : Fin (k' + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.2)
+    _ ≤ ∑ j : Fin (k' + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt)
           (inclusion ℝ μ w p F h.le (a - b))‖ := by
         rw [norm_def]
         refine (PiLp.norm_le_sum_norm _).trans_eq ?_

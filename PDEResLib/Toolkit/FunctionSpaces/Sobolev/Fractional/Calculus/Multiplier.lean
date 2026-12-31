@@ -155,9 +155,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 G] {p : ℝ≥0∞} {s : ℝ}
 
+omit [μ.IsAddHaarMeasure] in
 /-- The multiplier bound with the kernel norm, for a multiplier which is `L`-Lipschitz and bounded
 by `M` on a set `V` containing a.e. point of `Ω`. -/
-private theorem fracDiffENorm_smul_le_aux (hp : 1 ≤ p) (hp' : p ≠ ⊤) {Ω V : Set E}
+private theorem fracDiffENorm_smul_le_aux [μ.IsAddLeftInvariant] [SigmaFinite μ]
+    (hp : 1 ≤ p) (hp' : p ≠ ⊤) {Ω V : Set E}
     (hΩV : ∀ᵐ x ∂μ.restrict Ω, x ∈ V) {φ : E → 𝕜} {L M : ℝ≥0} (hφL : LipschitzOnWith L φ V)
     (hφM : ∀ x ∈ V, ‖φ x‖ ≤ M) {g : E → G} (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
     fracDiffENorm μ Ω p s (fun x ↦ φ x • g x) ≤ M * fracDiffENorm μ Ω p s g +
@@ -189,7 +191,8 @@ private theorem fracDiffENorm_smul_le_aux (hp : 1 ≤ p) (hp' : p ≠ ⊤) {Ω V
       (measurable_fst.sub measurable_snd)).aestronglyMeasurable.norm
   rw [fracDiffENorm, fracDiffENorm]
   refine (eLpNorm_mono_eNorm_ae (g := ((M : ℝ) • fun z ↦ ‖fracDiffQuot p s g z‖) +
-    fun z : E × E ↦ ‖g z.2‖ * ‖k (z.1 - z.2)‖) ((hφm.smul hg).fracDiffQuot p s) (hpt.mono fun z hz ↦ ?_)).trans
+    fun z : E × E ↦ ‖g z.2‖ * ‖k (z.1 - z.2)‖) ((hφm.smul hg).fracDiffQuot p s)
+    (hpt.mono fun z hz ↦ ?_)).trans
     ((eLpNorm_add_le hp).trans (add_le_add ?_ ?_))
   · rw [← ofReal_norm, Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (hz.trans (le_abs_self _))
@@ -280,7 +283,8 @@ theorem fracDiffENorm_univ_smul_le_of_thickening_subset (hp : 1 ≤ p) (hp' : p 
     exact (aestronglyMeasurable_indicator_iff hU).2 hφgU
   have hQm : AEStronglyMeasurable Q (μ.prod μ) := hφg.fracDiffQuot p s
   have hQm' : AEStronglyMeasurable Q ((μ.restrict Uᶜ).prod μ) :=
-    hQm.mono_ac (Measure.restrict_le_self.absolutelyContinuous.prod Measure.AbsolutelyContinuous.rfl)
+    hQm.mono_ac (Measure.restrict_le_self.absolutelyContinuous.prod
+      Measure.AbsolutelyContinuous.rfl)
   -- on `U × U`: the multiplier bound on `U`
   have hUU : ∫⁻ z in U ×ˢ U, ‖Q z‖ₑ ^ p.toReal ∂μ.prod μ ≤ A ^ p.toReal := by
     rw [← Measure.prod_restrict,
@@ -358,10 +362,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
 
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Seminorm of a Lipschitz function supported in `K`**: if `g` is `L`-Lipschitz with
 `‖g‖ ≤ M` and `g = 0` outside `K` (any set), then for `0 < p < ∞`,
 `[g]_{W^{s,p}(E)}ᵖ ≤ 2 μ(K) ‖κ_{L,2M}‖_{Lᵖ}ᵖ` (`PDEResLib.fracLipKernel`). -/
-theorem fracDiffENorm_rpow_le_of_support_subset (hp₀ : p ≠ 0) (hp : p ≠ ⊤) {g : E → G}
+theorem fracDiffENorm_rpow_le_of_support_subset [μ.IsAddLeftInvariant] [SigmaFinite μ]
+    (hp₀ : p ≠ 0) (hp : p ≠ ⊤) {g : E → G}
     {L M : ℝ≥0} (hgL : LipschitzWith L g) (hgM : ∀ x, ‖g x‖ ≤ M) {K : Set E}
     (hK : support g ⊆ K) :
     fracDiffENorm μ univ p s g ^ p.toReal ≤

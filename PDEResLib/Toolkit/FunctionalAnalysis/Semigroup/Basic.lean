@@ -1,7 +1,5 @@
 import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
-import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.RCLike.Basic
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Contraction.ContractionSemigroup
 
 /-!
@@ -40,14 +38,18 @@ Values at `t < 0` are not constrained. -/
 structure C0Semigroup (𝕜 X : Type*) [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X] where
   /-- The operators `T t`. -/
   toFun : ℝ → X →L[𝕜] X
+  /-- `T 0` is the identity. -/
   map_zero' : toFun 0 = 1
+  /-- `T (s + t) = T s T t` for `s, t ≥ 0`. -/
   map_add' : ∀ s t : ℝ, 0 ≤ s → 0 ≤ t → toFun (s + t) = toFun s * toFun t
+  /-- The orbits `t ↦ T t x` are continuous on `[0, ∞)`. -/
   continuousOn_apply' : ∀ x : X, ContinuousOn (fun t ↦ toFun t x) (Ici 0)
 
 namespace C0Semigroup
 
 variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 
+/-- A semigroup is applied as a function of time. -/
 instance : CoeFun (C0Semigroup 𝕜 X) fun _ ↦ ℝ → X →L[𝕜] X := ⟨toFun⟩
 
 variable (T : C0Semigroup 𝕜 X)
@@ -83,6 +85,7 @@ theorem tendsto_apply_zero (x : X) : Tendsto (fun t ↦ T t x) (𝓝[≥] 0) (�
   have h := T.continuousOn_apply x 0 self_mem_Ici
   rwa [ContinuousWithinAt, T.map_zero_apply] at h
 
+/-- Strong continuity at `0` from the right. -/
 theorem tendsto_apply_zero' (x : X) : Tendsto (fun t ↦ T t x) (𝓝[>] 0) (𝓝 x) :=
   (T.tendsto_apply_zero x).mono_left (nhdsWithin_mono _ Ioi_subset_Ici_self)
 
@@ -103,6 +106,7 @@ theorem IsBound.nonneg {M ω : ℝ} (h : T.IsBound M ω) : 0 ≤ M := by
   simp only [mul_zero, Real.exp_zero, mul_one] at this
   exact (norm_nonneg _).trans this
 
+/-- A growth bound stays true with larger constants. -/
 theorem IsBound.mono {M M' ω ω' : ℝ} (h : T.IsBound M ω) (hM : M ≤ M') (hω : ω ≤ ω') :
     T.IsBound M' ω' := fun t ht ↦
   (h t ht).trans (mul_le_mul hM (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hω ht))
@@ -117,7 +121,7 @@ theorem exists_isBound [CompleteSpace X] : ∃ M ω : ℝ, 1 ≤ M ∧ 0 ≤ ω 
     refine banach_steinhaus (g := fun t : Icc (0 : ℝ) 1 ↦ T t) fun x ↦ ?_
     obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
       ((T.continuousOn_apply x).mono Icc_subset_Ici_self)
-    exact ⟨C, fun t ↦ hC t t.2⟩
+    exact ⟨C, fun t ↦ hC t t.property⟩
   set M := max C 1 with hMdef
   have hM1 : 1 ≤ M := le_max_right _ _
   have hM0 : 0 < M := lt_of_lt_of_le one_pos hM1
@@ -197,10 +201,11 @@ def rescale (μ : ℝ) : C0Semigroup 𝕜 X where
 theorem rescale_apply (μ t : ℝ) (x : X) :
     T.rescale μ t x = ((Real.exp (-(μ * t)) : ℝ) : 𝕜) • T t x := rfl
 
+/-- Rescaling a semigroup by `exp (-μ t)` lowers its growth rate by `μ`. -/
 theorem IsBound.rescale {M ω : ℝ} (h : T.IsBound M ω) (μ : ℝ) :
     (T.rescale μ).IsBound M (ω - μ) := by
   intro t ht
-  show ‖((Real.exp (-(μ * t)) : ℝ) : 𝕜) • T t‖ ≤ _
+  change ‖((Real.exp (-(μ * t)) : ℝ) : 𝕜) • T t‖ ≤ _
   rw [norm_smul, RCLike.norm_ofReal, abs_of_pos (Real.exp_pos _)]
   calc Real.exp (-(μ * t)) * ‖T t‖ ≤ Real.exp (-(μ * t)) * (M * Real.exp (ω * t)) :=
         mul_le_mul_of_nonneg_left (h t ht) (Real.exp_pos _).le
@@ -229,6 +234,7 @@ def ofContraction {S : ℝ → X →L[ℝ] X} (hS : ContractionSemigroup.IsContr
     (hS : ContractionSemigroup.IsContractionSemigroup S) (t : ℝ) : ofContraction hS t = S t :=
   rfl
 
+/-- A contraction semigroup has growth bound `M = 1`, `ω = 0`. -/
 theorem ofContraction_isBound {S : ℝ → X →L[ℝ] X}
     (hS : ContractionSemigroup.IsContractionSemigroup S) : (ofContraction hS).IsBound 1 0 :=
   fun t ht ↦ by simpa using hS.norm_le t ht

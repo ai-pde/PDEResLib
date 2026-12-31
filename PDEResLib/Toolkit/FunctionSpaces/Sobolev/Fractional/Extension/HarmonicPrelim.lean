@@ -163,7 +163,7 @@ theorem lintegral_upperHalfSpace {f : WithLp 2 (E × ℝ) → ℝ≥0∞}
 /-- **Fubini on the upper half-space**: `∫_{z > 0} f = ∫_{z > 0} ∫_x f(x, z)` for `f` integrable
 on the half-space, with values in any Banach space. -/
 theorem integral_upperHalfSpace {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
-    [CompleteSpace G] {f : WithLp 2 (E × ℝ) → G}
+    {f : WithLp 2 (E × ℝ) → G}
     (hf : IntegrableOn f {p | 0 < (WithLp.ofLp p).2}) :
     ∫ p in {p : WithLp 2 (E × ℝ) | 0 < (WithLp.ofLp p).2}, f p =
       ∫ z in Set.Ioi (0 : ℝ), ∫ x, f (WithLp.toLp 2 (x, z)) := by

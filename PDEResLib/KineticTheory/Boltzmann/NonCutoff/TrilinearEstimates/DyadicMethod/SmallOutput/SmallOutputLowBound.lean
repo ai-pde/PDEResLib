@@ -17,7 +17,7 @@ namespace KineticTheory.Boltzmann.NonCutoff
 theorem HasAngularTailBound.exists_enorm_signedWeakCollision_le_of_l2_kinetic_weight
     {K : CollisionKernel 3} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hf : IsForwardSupported K)
-    (hs₀ : 0 < s) (hs : s < 1) :
+    (hs₀ : 0 ≤ s) (hs : s < 1) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧
       ∀ {φ : ℝ → ℝ}, Measurable φ → Integrable (fun z : Vel 3 ↦ (φ ‖z‖ : ℂ)) →
       ∀ {g : Vel 3 → ℝ}, Measurable g → Integrable g →
@@ -130,7 +130,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_le_of_l2_kinetic_we
       · refine (h.enorm_cutoff_signedWeakCollision_add_firstOrder_le
           (by decide) hs hε' hL hφ hφi hgi H Tᵣ).trans ?_
         refine ((h.angularTruncation ε).lintegral_physical_cutoffTestRemainder_le
-          (hf.angularTruncation ε) (by decide) hs₀.le hs (inv_pos.mpr hL)
+          (hf.angularTruncation ε) (by decide) hs₀ hs (inv_pos.mpr hL)
           (hφ.comp measurable_norm) hg H.continuous.measurable (Tᵣ.smooth 2)).trans ?_
         change D * (eLpNorm A 2 volume * eLpNorm H 2 volume * eLpNorm g 2 volume) *
           (ENNReal.ofReal ((L⁻¹) ^ (2 - 2 * s)) * eLpNorm (fderiv ℝ (fderiv ℝ Tᵣ)) 2 volume +
@@ -168,7 +168,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_small_output_low_le
   obtain ⟨M, hM, hWeight⟩ :=
     exists_eLpNorm_norm_rpow_mul_fourierInv_cutoff_low_kineticPower_le_dyadic_of_lt_one
       χ hρ hγ hs₀ hs hγs hrb hr
-  obtain ⟨B, hB, hbound⟩ := h.exists_enorm_signedWeakCollision_le_of_l2_kinetic_weight hf hs₀ hs
+  obtain ⟨B, hB, hbound⟩ := h.exists_enorm_signedWeakCollision_le_of_l2_kinetic_weight hf hs₀.le hs
   refine ⟨B * M, ENNReal.mul_ne_top hB hM, fun j ↦ ?_⟩
   obtain ⟨φ, hφ, hφi, hRep, _⟩ :=
     exists_real_profile_fourier_annular_low_kineticPower χ hχ hρ hγ j

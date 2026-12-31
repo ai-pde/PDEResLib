@@ -47,7 +47,9 @@ theorem exists_setLAverage_rpow_le_mul_add_of_isPucciSuper_unit (hd : 0 < d) (hl
   have hux := hu0 x (hB hx)
   set F := eLpNorm f d (volume.restrict (ball (0 : E) 1))
   rcases eq_top_or_lt_top F with hF | hF
-  · rw [hF, add_top, ENNReal.mul_top (by simp; positivity)]
+  · rw [hF, add_top, ENNReal.mul_top (by
+        simp only [one_div, ne_eq, ENNReal.ofReal_eq_zero, not_le]
+        positivity)]
     exact le_top
   have hvol0 : volume (ball (0 : E) (1 / 4)) ≠ 0 := (measure_ball_pos _ _ (by norm_num)).ne'
   have hvoltop : volume (ball (0 : E) (1 / 4)) ≠ ⊤ := measure_ball_lt_top.ne

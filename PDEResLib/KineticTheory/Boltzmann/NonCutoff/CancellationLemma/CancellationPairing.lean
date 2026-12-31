@@ -1,6 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.CancellationLemma.CancellationMultiplier
-import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
-import Mathlib.Analysis.Fourier.Convolution
 
 /-!
 # Fourier representation of the cutoff cancellation pairing

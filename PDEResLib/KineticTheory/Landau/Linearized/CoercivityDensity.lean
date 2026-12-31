@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Schwartz.Conservation
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
 /-!
 # Cutoff approximation of Schwartz functions in weighted `H¹`

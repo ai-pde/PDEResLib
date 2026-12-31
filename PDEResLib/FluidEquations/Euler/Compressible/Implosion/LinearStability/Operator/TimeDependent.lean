@@ -524,6 +524,7 @@ theorem sum_lap_pd_le_ladN {f : R3 → St5} (hf : IsTestField f) (η : ℝ) (k :
   rw [← pd_lapIter k hf.1 a]
   exact norm_sq_le_wNormSq _
 
+/-- One step of the ladder estimate for odd orders, from bounds on the first derivatives. -/
 private theorem Iw_succ_le_of_bounds (η : ℝ) (k : ℕ) {f : R3 → St5}
     (hf : IsTestField f) (c : ℝ)
     (h : ∀ a : Fin 3, Iw 1 (η + 2) (2 * k) (pd a f) ≤ 2 *
@@ -545,12 +546,14 @@ private theorem Iw_succ_le_of_bounds (η : ℝ) (k : ℕ) {f : R3 → St5}
     _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_left hA (by norm_num))
       (congrArg (c * ·) hB.symm).le
 
+/-- The odd-order weighted norm is bounded by the ladder norm of the same order and that of order
+`0`. -/
 private theorem Iw_le_ladder_of_succ (η : ℝ) (k : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f : R3 → St5, IsTestField f →
       Iw 1 η (2 * (k + 1) + 1) f ≤ C * (ladN η f (2 * (k + 1) + 1) + ladN η f 0) := by
-  obtain ⟨C3, hC3⟩ := interp_B3 one_pos le_rfl (η + 2) (k + 1) one_pos
+  obtain ⟨C3, hC3⟩ := interp_B3 le_rfl (η + 2) (k + 1) one_pos
   let c3 := |C3|
-  obtain ⟨C2, hC2⟩ := interp_B2 one_pos le_rfl η (n := 1) (m := 2 * (k + 1) + 1) (by omega)
+  obtain ⟨C2, hC2⟩ := interp_B2 le_rfl η (n := 1) (m := 2 * (k + 1) + 1) (by omega)
     (ν := 1 / (2 * (c3 + 1))) (by positivity)
   refine ⟨4 + 2 * c3 * |C2| + 4, by positivity, fun f hf ↦ ?_⟩
   let I := Iw 1 η (2 * (k + 1) + 1) f
@@ -618,7 +621,7 @@ theorem Iw_le_ladder_all (η : ℝ) (k : ℕ) :
       Iw 1 η j f ≤ C * (ladN η f (2 * k + 1) + ladN η f 0) := by
     intro j
     rcases lt_or_ge j (2 * k + 1) with hlt | hge
-    · obtain ⟨Cj, hCj⟩ := interp_B2 one_pos le_rfl η hlt one_pos
+    · obtain ⟨Cj, hCj⟩ := interp_B2 le_rfl η hlt one_pos
       refine ⟨Ct + |Cj|, by positivity, fun f hf _ ↦ ?_⟩
       have h1 := hCj f hf
       have h2 := hCt f hf

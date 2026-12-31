@@ -222,8 +222,7 @@ theorem LipschitzAtlas.exists_fracDiffENorm_extension_le (A : LipschitzAtlas Ω)
   have e : A.extension G f =
       fun x ↦ ∑ o ∈ Finset.univ, (fun o x ↦ A.partition o x • f (A.foldMap o x)) o x := rfl
   rw [e]
-  refine (fracDiffENorm_sum_le Finset.univ hp fun o _ ↦
-    (A.aestronglyMeasurable_piece μ hΩ o hf).restrict).trans ?_
+  refine (fracDiffENorm_sum_le Finset.univ hp).trans ?_
   refine (Finset.sum_le_sum fun o _ ↦ hB o f hf).trans_eq ?_
   rw [ENNReal.ofNNReal_finsetSum, Finset.sum_mul]
 
@@ -315,7 +314,8 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
     obtain ⟨h₁, h₂, h₃⟩ := hfu u
     refine (memWsp_iff_of_mem_Ioo hs).2 ⟨?_, ?_⟩
     · rw [restrict_top_eq]
-      exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp1).ne').2 ((hC _ h₁).1.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top h₂)))
+      exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp1).ne').2
+      ((hC _ h₁).1.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top h₂)))
     · rw [htop]
       exact (hC _ h₁).2.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top
         (ENNReal.add_lt_top.2 ⟨h₂, h₃⟩))
@@ -336,7 +336,7 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
     { toFun := fun u ↦ WspSpace.ofMemWsp (hmem u)
       map_add' := fun u v ↦ by
         refine WspSpace.ext (Lp.ext ?_)
-        show _ =ᵐ[_] ⇑((WspSpace.ofMemWsp (hmem u)).toLp + (WspSpace.ofMemWsp (hmem v)).toLp)
+        change _ =ᵐ[_] ⇑((WspSpace.ofMemWsp (hmem u)).toLp + (WspSpace.ofMemWsp (hmem v)).toLp)
         have h₅ := (htopae _ _).1 (Lp.coeFn_add (WspSpace.ofMemWsp (hmem u)).toLp
           (WspSpace.ofMemWsp (hmem v)).toLp)
         refine (htopae _ _).2 ?_
@@ -344,7 +344,7 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
         rw [h₅, Pi.add_apply, h₁, h₄, Pi.add_apply, ← h₂, ← h₃]
       map_smul' := fun a u ↦ by
         refine WspSpace.ext (Lp.ext ?_)
-        show _ =ᵐ[_] ⇑(a • (WspSpace.ofMemWsp (hmem u)).toLp)
+        change _ =ᵐ[_] ⇑(a • (WspSpace.ofMemWsp (hmem u)).toLp)
         have h₄ := (htopae _ _).1 (Lp.coeFn_smul a (WspSpace.ofMemWsp (hmem u)).toLp)
         refine (htopae _ _).2 ?_
         filter_upwards [hcoe (a • u), hcoe u, hT₁ a u, h₄] with x h₁ h₂ h₃ h₄

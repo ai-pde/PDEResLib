@@ -1,5 +1,4 @@
 import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Measure.WithDensity
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 
 /-!

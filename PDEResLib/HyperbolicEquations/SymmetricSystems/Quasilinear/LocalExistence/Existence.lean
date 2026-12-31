@@ -10,11 +10,11 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 `‖u(t)‖_{Hˢ} ≤ 2‖u₀‖ + 1`, strongly measurable into `Hˢ` and continuous into `L²`.
 
 The `ℝⁿ` counterpart of `FluidEquations/…/Incompressible/LocalExistence/TorusHs`. Proof (Kato's
-two-norm scheme, `Hyperbolic/Kato/Basic.lean`): the solution map of the linearized problem (`lin_existence`)
-sends `X_{T,R} = Kato.paths T B_R` (`B_R` = image of the closed `Hˢ`-ball of real fields in `L²`,
-closed by `isClosed_inclusion_image_realSubmodule_closedBall`) into itself for small `T`, and is a
-contraction in `C([0,T]; L²)` by the **difference estimate** (`L²` energy identity, the `L²` bound
-`abs_re_inner_quasiOp_L2_le` on `Σₖ Aₖ(v₁)∂ₖ(u₁ − u₂)`, `exists_norm_opVarL2_le` on
+two-norm scheme, `Hyperbolic/Kato/Basic.lean`): the solution map of the linearized problem
+(`lin_existence`) sends `X_{T,R} = Kato.paths T B_R` (`B_R` = image of the closed `Hˢ`-ball of real
+fields in `L²`, closed by `isClosed_inclusion_image_realSubmodule_closedBall`) into itself for small
+`T`, and is a contraction in `C([0,T]; L²)` by the **difference estimate** (`L²` energy identity,
+the `L²` bound `abs_re_inner_quasiOp_L2_le` on `Σₖ Aₖ(v₁)∂ₖ(u₁ − u₂)`, `exists_norm_opVarL2_le` on
 `Σₖⱼ Aʲₖ (v₁ − v₂)ⱼ ∂ₖu₂`, and Grönwall). Unlike the incompressible Euler template, the first term
 does not cancel exactly; it contributes a Grönwall factor.
 
@@ -100,13 +100,13 @@ private theorem lifespan_le_aux₁ {CE C₁ C₂ c α : ℝ} (hCE : 0 ≤ CE) (h
 
 /-- Arithmetic for the lifespan: `T = c/(1 + α) ≤ 1/(2 (4 C₂ R + 1))`, `R = 2α + 1`. -/
 private theorem lifespan_le_aux₂ {CE C₁ C₂ c α : ℝ} (hCE : 0 ≤ CE) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂)
-    (hc0 : 0 < c) (hα : 0 ≤ α) (hc : c * (4 * CE + 8 * C₁ + 16 * C₂ + 2) = 1) :
+    (hc0 : 0 ≤ c) (hα : 0 ≤ α) (hc : c * (4 * CE + 8 * C₁ + 16 * C₂ + 2) = 1) :
     c / (1 + α) ≤ 1 / (2 * (2 * (2 * C₂ * (2 * α + 1)) + 1)) := by
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
   have hcα := congrArg (· * α) hc
-  linarith [mul_nonneg hc0.le hCE, mul_nonneg hc0.le hC₁, mul_nonneg hc0.le hC₂,
-    mul_nonneg (mul_nonneg hc0.le hCE) hα, mul_nonneg (mul_nonneg hc0.le hC₁) hα,
-    mul_nonneg hc0.le hα]
+  linarith [mul_nonneg hc0 hCE, mul_nonneg hc0 hC₁, mul_nonneg hc0 hC₂,
+    mul_nonneg (mul_nonneg hc0 hCE) hα, mul_nonneg (mul_nonneg hc0 hC₁) hα,
+    mul_nonneg hc0 hα]
 
 /-- **Local existence**, with a lifespan `T = c / (1 + ‖u₀‖_{Hˢ})`. -/
 theorem quasi_existence (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 + 1 < s) :
@@ -153,7 +153,7 @@ theorem quasi_existence (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 + 1 < s) :
   -- `T ≤ lifespan τ C`
   have hTl : T ≤ Kato.lifespan τ C := by
     exact le_min (lifespan_le_aux₁ hCE hC₁ hC₂ hc0 hα hc)
-      (lifespan_le_aux₂ hCE hC₁ hC₂ hc0 hα hc)
+      (lifespan_le_aux₂ hCE hC₁ hC₂ hc0.le hα hc)
   -- the solution maps
   have hmap := fun (T' : ℝ) (hT' : 0 < T') (hT'τ : T' ≤ τ)
     (g : C(Icc (0 : ℝ) T', 𝐇[n, m] 0)) (hg : g ∈ Kato.paths T' (ballL2 hs R)) ↦

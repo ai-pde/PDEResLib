@@ -1,21 +1,22 @@
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.MeasureEstimate
-import PDEResLib.EllipticRegularity.Harnack
-import PDEResLib.EllipticRegularity.Covering.Euclidean
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Harnack
+import PDEResLib.EllipticRegularity.Foundations.Covering.Euclidean
 
 /-!
 # The dyadic point estimate and the `L^ε` lemma for supersolutions
 
 * `dyadicPointEstimate_of_isPucciSuper` — the basic measure estimate
   (`measure_estimate_isPucciSuper`), applied on each dyadic cube `Q` of `[0, 1)ᵈ` at the scale of
-  `Q`, gives the **dyadic point estimate** (`DyadicPointEstimatePointwise`) for a nonnegative supersolution `v` that is bounded below on the
-  cube and whose right-hand side is small compared with that bound; and, if `v ≤ 1` somewhere near
-  the cube, `|{v ≤ M} ∩ [0, 1)ᵈ| ≥ μ₀` (the starting point of the measure decay);
+  `Q`, gives the **dyadic point estimate** (`DyadicPointEstimatePointwise`) for a nonnegative
+  supersolution `v` that is bounded below on the cube and whose right-hand side is small compared
+  with that bound; and, if `v ≤ 1` somewhere near the cube, `|{v ≤ M} ∩ [0, 1)ᵈ| ≥ μ₀` (the starting
+  point of the measure decay);
 * `lintegral_rpow_le_of_isPucciSuper` — the **`L^ε` estimate** at unit scale: for `u ∈ S̄(λ, Λ, f)`
   in `B_1`, `u ≥ 0`, `u ≤ 1` somewhere in `B_{1/4}` and `‖f‖_{L^d(B_1)} ≤ ε₁`,
   `∫_{B_{1/4}} u^ε ≤ C |B_{1/4}|` (Caffarelli–Cabré, Lemma 4.6). The ball `B_{1/4}` is covered by
   the dyadic cubes of side `2^{−(d+4)}` that meet it; on each, the rescaled function satisfies the
-  dyadic point estimate, so `measure_gt_le_rpow` (`Abstract/Harnack.lean`) gives the decay of
-  `|{u > t} ∩ Q|`; summing over the cubes and the layer-cake formula give the bound.
+  dyadic point estimate, so `measure_gt_le_rpow` (`Foundations/Mechanisms/Harnack.lean`) gives the
+  decay of `|{u > t} ∩ Q|`; summing over the cubes and the layer-cake formula give the bound.
 -/
 
 open MeasureTheory Metric
@@ -29,64 +30,7 @@ variable {d : ℕ} {lam Lam : ℝ}
 /-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
-/-! ### Dyadic cubes: membership, center, diameter, volume -/
-
-/-- Membership in a dyadic cube is given coordinatewise by half-open intervals of length `(2 ^ k :
-ℝ)⁻¹`. -/
-theorem mem_dyadicCube_iff {k : ℕ} {m : Fin d → ℤ} {x : E} :
-    x ∈ dyadicCube k m ↔ ∀ i, (m i : ℝ) / 2 ^ k ≤ x i ∧ x i < ((m i : ℝ) + 1) / 2 ^ k := by
-  simp [dyadicCube, dyadicInterval]
-
-/-- A point belongs to the top Euclidean dyadic cube exactly when each coordinate lies in `Ico 0
-1`. -/
-theorem mem_euclideanUnitCube_top_iff {y : E} :
-    y ∈ (euclideanUnitCube d).top ↔ ∀ i, 0 ≤ y i ∧ y i < 1 := by
-  simp [euclideanUnitCube, dyadicCube, dyadicInterval]
-
-/-- The center `((mᵢ + 1/2) 2⁻ᵏ)ᵢ` of `dyadicCube k m`. -/
-def dyadicCenter (k : ℕ) (m : Fin d → ℤ) : E := WithLp.toLp 2 fun i ↦ ((m i : ℝ) + 1 / 2) / 2 ^ k
-
-/-- The ball of radius half the side around the center lies in the cube. -/
-theorem ball_dyadicCenter_subset (k : ℕ) (m : Fin d → ℤ) :
-    ball (dyadicCenter k m) ((2 ^ k)⁻¹ / 2) ⊆ dyadicCube k m := by
-  intro y hy
-  rw [mem_ball, dist_eq_norm] at hy
-  rw [mem_dyadicCube_iff]
-  intro i
-  have h := (Real.norm_eq_abs _ ▸ PiLp.norm_apply_le (y - dyadicCenter k m) i).trans_lt hy
-  rw [abs_lt] at h
-  simp only [PiLp.sub_apply, dyadicCenter] at h
-  have hk : (0 : ℝ) < 2 ^ k := by positivity
-  constructor
-  · rw [div_le_iff₀ hk]
-    have := h.1
-    field_simp at this ⊢
-    linarith
-  · rw [lt_div_iff₀ hk]
-    have := h.2
-    field_simp at this ⊢
-    linarith
-
-/-- The center of a dyadic cube lies in the cube. -/
-theorem dyadicCenter_mem (k : ℕ) (m : Fin d → ℤ) : dyadicCenter k m ∈ dyadicCube k m :=
-  ball_dyadicCenter_subset k m (mem_ball_self (by positivity))
-
-/-- Points of `dyadicCube k m` are at distance at most `d 2⁻ᵏ`. -/
-theorem norm_sub_le_of_mem_dyadicCube {k : ℕ} {m : Fin d → ℤ} {x y : E}
-    (hx : x ∈ dyadicCube k m) (hy : y ∈ dyadicCube k m) : ‖x - y‖ ≤ d * (2 ^ k)⁻¹ := by
-  rw [dyadicCube_eq_set] at hx hy
-  simpa [zpow_neg, zpow_natCast] using DyadicCube.norm_sub_le_of_mem hx hy
-
-/-- The volume of a dyadic cube of generation `k` is its side length raised to the dimension. -/
-theorem volume_dyadicCube (k : ℕ) (m : Fin d → ℤ) :
-    volume (dyadicCube k m) = ENNReal.ofReal (((2 : ℝ) ^ k)⁻¹ ^ d) := by
-  rw [dyadicCube_eq_set, DyadicCube.volume_set, ENNReal.ofReal_pow (by positivity)]
-  simp [zpow_neg, zpow_natCast]
-
 /-! ### The dyadic point estimate -/
-
-/-- The center of the unit cube. -/
-abbrev unitCenter (d : ℕ) : EuclideanSpace ℝ (Fin d) := dyadicCenter 0 0
 
 /-- **Dyadic point estimate** for a nonnegative supersolution `v` in `Ω ⊇ B̄_{1/(2r)}(Q₀)`
 (`Q₀ = [0, 1)ᵈ`) with `v ≥ a` on `Q₀` and `‖f‖_{L^d(Ω)} ≤ 2rε₀ a`; also for any `v'` that agrees
@@ -324,7 +268,7 @@ theorem lintegral_rpow_le_of_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam
       ENNReal.ofReal (C₁ * 4 ^ d * t ^ (-ε)) * volume (ball (0 : E) (1 / 4)) := by
     intro t ht
     have hcover : {y | y ∈ ball (0 : E) (1 / 4) ∧ t < U y} ⊆
-        ⋃ m : S, {y | y ∈ dyadicCube N m.1 ∧ t < U y} := by
+        ⋃ m : S, {y | y ∈ dyadicCube N m.val ∧ t < U y} := by
       rintro y ⟨hy, hyt⟩
       set m := (DyadicCube.cubeAt (-(N : ℤ)) y).m
       have hym : y ∈ dyadicCube N m := by
@@ -332,17 +276,17 @@ theorem lintegral_rpow_le_of_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam
         exact (show (⟨-(N : ℤ), m⟩ : DyadicCube d) = DyadicCube.cubeAt (-(N : ℤ)) y from
           DyadicCube.ext (by simp) rfl) ▸ DyadicCube.mem_cubeAt _ y
       exact Set.mem_iUnion.2 ⟨⟨m, y, hym, hy⟩, hym, hyt⟩
-    have hdisj : Pairwise (Function.onFun Disjoint fun m : S ↦ dyadicCube N m.1) := by
+    have hdisj : Pairwise (Function.onFun Disjoint fun m : S ↦ dyadicCube N m.val) := by
       intro m m' hne
       refine Set.disjoint_left.2 fun y h1 h2 ↦ hne (Subtype.ext ?_)
       dsimp only at h1 h2
       rw [dyadicCube_eq_set] at h1 h2
-      exact congrArg DyadicCube.m (DyadicCube.eq_of_mem_of_mem (Q := ⟨-(N : ℤ), m.1⟩)
-        (Q' := ⟨-(N : ℤ), m'.1⟩) rfl h1 h2)
-    have hunion : (⋃ m : S, dyadicCube N m.1) ⊆ ball (0 : E) 1 := by
+      exact congrArg DyadicCube.m (DyadicCube.eq_of_mem_of_mem (Q := ⟨-(N : ℤ), m.val⟩)
+        (Q' := ⟨-(N : ℤ), m'.val⟩) rfl h1 h2)
+    have hunion : (⋃ m : S, dyadicCube N m.val) ⊆ ball (0 : E) 1 := by
       refine Set.iUnion_subset fun m y hy ↦ ?_
       rw [mem_ball_zero_iff]
-      linarith [hnear m m.2 y hy]
+      linarith [hnear m m.property y hy]
     have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
     have hball :
         volume (ball (0 : E) 1) = ENNReal.ofReal (4 ^ d) * volume (ball (0 : E) (1 / 4)) := by
@@ -350,11 +294,11 @@ theorem lintegral_rpow_le_of_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam
         ← mul_assoc, ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
       norm_num
     calc volume {y | y ∈ ball (0 : E) (1 / 4) ∧ t < U y}
-        ≤ ∑' m : S, volume {y | y ∈ dyadicCube N m.1 ∧ t < U y} :=
+        ≤ ∑' m : S, volume {y | y ∈ dyadicCube N m.val ∧ t < U y} :=
           (measure_mono hcover).trans (measure_iUnion_le _)
-      _ ≤ ∑' m : S, ENNReal.ofReal (C₁ * t ^ (-ε)) * volume (dyadicCube N m.1) :=
-          tsum_le_tsum fun m ↦ hcube m m.2 t ht
-      _ = ENNReal.ofReal (C₁ * t ^ (-ε)) * volume (⋃ m : S, dyadicCube N m.1) := by
+      _ ≤ ∑' m : S, ENNReal.ofReal (C₁ * t ^ (-ε)) * volume (dyadicCube N m.val) :=
+          tsum_le_tsum fun m ↦ hcube m m.property t ht
+      _ = ENNReal.ofReal (C₁ * t ^ (-ε)) * volume (⋃ m : S, dyadicCube N m.val) := by
           rw [ENNReal.tsum_mul_left, measure_iUnion hdisj fun m ↦ by
             rw [dyadicCube_eq_set]; exact DyadicCube.measurableSet_set _]
       _ ≤ ENNReal.ofReal (C₁ * t ^ (-ε)) * volume (ball (0 : E) 1) := by gcongr

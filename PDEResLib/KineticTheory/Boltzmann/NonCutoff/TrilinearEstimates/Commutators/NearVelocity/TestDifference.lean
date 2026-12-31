@@ -1,8 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.TestComparison
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.TestRadial
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.TrilinearRange
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.RadialDensity
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.TestCutoff
 
 /-! # Absolute estimates for the local test difference in Proposition 3.13 -/
 
@@ -105,6 +102,7 @@ theorem exists_lintegral_localIncoming_displacement_sq_le
     lintegral_const_mul _ hBₘ]
   exact (mul_le_mul_right (hB f g) J).trans_eq (by ac_rfl)
 
+/-- The local energy of the test function, written with the collision measure. -/
 private theorem localDensity_testDifference_eq_restrict {J : CollisionKernel 3} {γ : ℝ}
     (hk : Measurable J.kin) (hb : Measurable J.ang) (hkin : ∀ r > 0, J.kin r = r ^ γ)
     (f h : S) :

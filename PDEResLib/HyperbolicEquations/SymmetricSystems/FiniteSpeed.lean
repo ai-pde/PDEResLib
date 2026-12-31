@@ -1,12 +1,5 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Basic
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Finite speed of propagation for symmetric hyperbolic systems
@@ -203,24 +196,40 @@ lemma speed_bound {A : Fin n → ℝ → Sp n → E →L[ℝ] E} {x₀ : Sp n} {
 /-- The hypotheses of `eq_zero_on_cone`, bundled. -/
 structure Hyp (A : Fin n → ℝ → Sp n → E →L[ℝ] E) (B : ℝ → Sp n → E →L[ℝ] E)
     (U Ut : ℝ → Sp n → E) (x₀ : Sp n) (R c T : ℝ) : Prop where
+  /-- The speed `c` is nonnegative. -/
   hc : 0 ≤ c
+  /-- The final time is nonnegative. -/
   hT : 0 ≤ T
+  /-- The cone does not close before time `T`. -/
   hcT : c * T ≤ R
+  /-- `U` is differentiable in space. -/
   hUx : ∀ t ∈ Icc 0 T, Differentiable ℝ (U t)
+  /-- `Ut` is the time derivative of `U`. -/
   hUt : ∀ t ∈ Icc 0 T, ∀ x, HasDerivWithinAt (fun τ ↦ U τ x) (Ut t x) (Icc 0 T) t
+  /-- `U` is jointly continuous. -/
   hcU : ContinuousOn (fun p : ℝ × Sp n ↦ U p.1 p.2) (Icc 0 T ×ˢ univ)
+  /-- The time derivative of `U` is jointly continuous. -/
   hcUt : ContinuousOn (fun p : ℝ × Sp n ↦ Ut p.1 p.2) (Icc 0 T ×ˢ univ)
+  /-- The spatial derivative of `U` is jointly continuous. -/
   hcDU : ContinuousOn (fun p : ℝ × Sp n ↦ fderiv ℝ (U p.1) p.2) (Icc 0 T ×ˢ univ)
+  /-- The coefficients `Aₖ` are differentiable in space. -/
   hAx : ∀ k, ∀ t ∈ Icc 0 T, Differentiable ℝ (A k t)
+  /-- The coefficients `Aₖ` are jointly continuous. -/
   hcA : ∀ k, ContinuousOn (fun p : ℝ × Sp n ↦ A k p.1 p.2) (Icc 0 T ×ˢ univ)
+  /-- The spatial derivatives of the coefficients `Aₖ` are jointly continuous. -/
   hcDA : ∀ k, ContinuousOn (fun p : ℝ × Sp n ↦ fderiv ℝ (A k p.1) p.2) (Icc 0 T ×ˢ univ)
+  /-- The coefficient `B` is jointly continuous. -/
   hcB : ContinuousOn (fun p : ℝ × Sp n ↦ B p.1 p.2) (Icc 0 T ×ˢ univ)
+  /-- The coefficients `Aₖ` are symmetric. -/
   hsym : ∀ k t x, ∀ ξ η : E, ⟪A k t x ξ, η⟫ = ⟪ξ, A k t x η⟫
+  /-- On the cone the characteristic speeds are at most `c`. -/
   hspeed : ∀ p ∈ cone x₀ R c T, ∀ ν : Sp n, ‖ν‖ ≤ 1 → ∀ ξ : E,
     |∑ k, ν k * ⟪A k p.1 p.2 ξ, ξ⟫| ≤ c * ‖ξ‖ ^ 2
+  /-- The equation `∂ₜU + ∑ₖ Aₖ ∂ₖU + B U = 0` holds on the cone. -/
   heq : ∀ p ∈ cone x₀ R c T,
     Ut p.1 p.2 + ∑ k, A k p.1 p.2 (fderiv ℝ (U p.1) p.2 (EuclideanSpace.single k 1)) +
       B p.1 p.2 (U p.1 p.2) = 0
+  /-- The initial datum vanishes on the base of the cone. -/
   h0 : ∀ x : Sp n, ‖x - x₀‖ ≤ R → U 0 x = 0
 
 /-- The argument `ρ(t)² − ‖x − x₀‖²` of the cutoff, `ρ(t) = R − c t`. -/
@@ -552,7 +561,7 @@ lemma degenerate (H : Hyp A B U Ut x₀ R c T) (hc0 : c = 0) (hR0 : R = 0) :
           mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
       _ ≤ ‖U τ x₀‖ * (M * ‖U τ x₀‖) := by gcongr; exact hM τ hτ'
       _ = M * ‖U τ x₀‖ ^ 2 := by ring
-  show 2 * ⟪U τ x₀, Ut τ x₀⟫ ≤ 2 * M * ‖U τ x₀‖ ^ 2
+  change 2 * ⟪U τ x₀, Ut τ x₀⟫ ≤ 2 * M * ‖U τ x₀‖ ^ 2
   rw [h1]
   linarith [neg_abs_le ⟪U τ x₀, B τ x₀ (U τ x₀)⟫]
 

@@ -69,7 +69,8 @@ theorem isPointwiseSolutionHyperbolic_of_weak (B : Basis G) (hb : HyperbolicForm
       exact Submodule.mem_iSup_of_mem (k + 1) (Submodule.subset_span ⟨⟨k, Nat.lt_succ_self k⟩, rfl⟩)
     have hg := UniquenessAux.aestronglyMeasurable_of_inner (μ := μ) K hmono hdense
       (g := fun t ↦ r (b t (u t))) fun v ↦ by
-        simpa [r, InnerProductSpace.toDual_symm_apply] using hb.aestronglyMeasurable_apply B hu.aestronglyMeasurable v
+        simpa [r, InnerProductSpace.toDual_symm_apply] using hb.aestronglyMeasurable_apply B
+          hu.aestronglyMeasurable v
     simpa [r] using (InnerProductSpace.toDual ℝ V).continuous.comp_aestronglyMeasurable hg
   have hBu : MemLp (fun t ↦ b t (u t)) 2 μ :=
     hu.of_le_mul (c := |M|) hBm (ae_of_all _ fun t ↦ (b t (u t)).opNorm_le_bound (by positivity)

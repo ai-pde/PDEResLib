@@ -1,7 +1,4 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.RCLike.Basic
-import Mathlib.Topology.Order.Compact
 
 /-!
 # Constant-coefficient symbols and ellipticity

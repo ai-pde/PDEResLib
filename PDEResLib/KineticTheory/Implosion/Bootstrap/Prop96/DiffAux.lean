@@ -4,7 +4,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaBar.BarAux
 /-!
 # Differences of solutions: closure and linearity lemmas (BCGJVY §9.6)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. Foundations for Proposition 9.6
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. Foundations for Proposition 9.6
 (`fixedPoint_contraction`): the difference `(W₁ᵃ − W₁ᵇ, F̃ᵃ_m − F̃ᵇ_m)` of two solutions of (9.39)
 solves the linear system (9.73) (`DiffSystem.lean`). Here:
 

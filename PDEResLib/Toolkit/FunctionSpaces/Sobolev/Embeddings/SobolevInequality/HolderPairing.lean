@@ -31,7 +31,7 @@ The constant `C` is Mathlib's Gagliardo–Nirenberg–Sobolev constant
 ## Implementation notes
 
 The Hölder exponents are given by Mathlib's `ENNReal.HolderTriple` instances, so that Mathlib's
-Hölder inequality `MeasureTheory.eLpNorm_le_eLpNorm_mul_eLpNorm'_of_norm` applies directly; the
+Hölder inequality `MeasureTheory.eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm` applies directly; the
 Sobolev conjugate is `PDEResLib.sobolevConjugate`.
 -/
 
@@ -145,7 +145,7 @@ theorem exists_h1Neg_eq_setIntegral {r : ℝ≥0∞}
       ‖ℓ‖ ≤ (eLpNorm f r (ν.restrict U)).toReal * SNormLESNormFDerivOfEqConst ℝ ν 2 := by
   have h2 : ((2 : ℝ≥0) : ℝ≥0∞) = 2 := rfl
   have hmem : ∀ v : H1Zero ν U ℝ, MemWkpZero ν U ((2 : ℝ≥0) : ℝ≥0∞) 1
-      (v : WkpSpace ν U 2 1 ℝ) := fun v ↦ by rw [h2]; exact mem_WkpZero_iff.1 v.2
+      (v : WkpSpace ν U 2 1 ℝ) := fun v ↦ by rw [h2]; exact mem_WkpZero_iff.1 v.property
   have hint : ∀ v : H1Zero ν U ℝ,
       IntegrableOn (fun x ↦ f x * (v : WkpSpace ν U 2 1 ℝ) x) U ν := fun v ↦ by
     simpa only [smul_eq_mul] using (hmem v).integrableOn_smul (r := r) (by norm_num) hn hf

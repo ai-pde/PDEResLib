@@ -16,6 +16,7 @@ local notation "L" => fun d ↦ Lp ℝ 2 (volume : Measure (Vel d))
 def macroBasisL2 {d : ℕ} (i : HydroIdx d) : L d :=
   (macroBasisSchwartz i).toLp 2 volume
 
+/-- The basis functions in `L²` are represented by the macroscopic basis. -/
 private theorem macroBasisL2_apply_ae {d : ℕ} (i : HydroIdx d) :
     (macroBasisL2 i : Vel d → ℝ) =ᵐ[volume] macroBasis 0 1 i :=
   ((macroBasisSchwartz i).coeFn_toLp two_ne_zero volume).trans
@@ -38,6 +39,7 @@ theorem orthonormal_macroBasisL2 {d : ℕ} (hd : 0 < d) :
 def velocityMacroProjection (d : ℕ) : L d →L[ℝ] L d :=
   ∑ i : HydroIdx d, (innerSL ℝ (macroBasisL2 i)).smulRight (macroBasisL2 i)
 
+/-- The macroscopic projection is the sum of the components in the macroscopic basis. -/
 theorem velocityMacroProjection_apply {d : ℕ} (g : L d) :
     velocityMacroProjection d g = ∑ i : HydroIdx d, ⟪macroBasisL2 i, g⟫ • macroBasisL2 i := by
   simp [velocityMacroProjection]
@@ -80,7 +82,7 @@ def phaseMacroProjectionCLM {X : Type*} [MeasurableSpace X] (μ : Measure X) (d 
 /-- The bounded projection has the physical slice-wise moment formula as its
 representative. -/
 theorem phaseMacroProjectionCLM_apply_ae {X : Type*} [MeasurableSpace X]
-    (μ : Measure X) [SFinite μ] {d : ℕ} (f : Lp ℝ 2 (μ.prod (volume : Measure (Vel d)))) :
+    (μ : Measure X) {d : ℕ} (f : Lp ℝ 2 (μ.prod (volume : Measure (Vel d)))) :
     (phaseMacroProjectionCLM μ d f : X × Vel d → ℝ) =ᵐ[μ.prod volume]
       fun z ↦ macroProj 0 1 (fun v ↦ f (z.1, v)) z.2 := by
   let ν := (volume : Measure (Vel d))

@@ -5,7 +5,7 @@ import PDEResLib.KineticTheory.Implosion.CrossTerms.FMBounds
 /-!
 # Proposition 9.5, (9.66): splitting the micro pairing along the micro equation
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`, used for `boot_bar_deriv_bs`
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`, used for `boot_bar_deriv_bs`
 (`Prop95Bar.lean`). BCGJVY = Bedrossian–Chen–Gualdani–Ji–Vicol–Yang, arXiv 2602.05981, §9.5.
 
 Along the micro equation of (9.39),
@@ -146,7 +146,7 @@ carries the growing factor `M₁^{−1/2}`, so this needs the interface field
 `YNormSq_Dab_nonlinColl_lt_top` (`Calculus/CollisionWeighted.lean`, weight condition
 `η̄ ≤ 2η̄ + 3`, i.e. `η̄ ≥ −3`). -/
 theorem Background.yfin_nonlinColl_bs {B : Background} (Q : CollisionOperator)
-    (Wt : SpatialWeight) {B' : Background} (hB : B.Sibling B') {s : ℝ} (hs : 0 ≤ s)
+    (Wt : SpatialWeight) {B' : Background} {s : ℝ} (hs : 0 ≤ s)
     {f g : PhaseFn} (hf : IsPhaseRegular (etaBar B.r) f) (hg : IsPhaseRegular (etaBar B.r) g)
     (a b : MI) : YNormSq (etaBar B.r) (B'.Dab Wt s a b (B'.nonlinColl Q s f g)) < ⊤ := by
   exact B'.YNormSq_Dab_nonlinColl_lt_top Wt Q hs hf hg
@@ -156,10 +156,10 @@ theorem Background.yfin_nonlinColl_bs {B : Background} (Q : CollisionOperator)
 `(X, V)` (C20's `contDiff_nonlinColl_of_regular`) with finite `Y_{η̄}` norms of all `D_{a,b}N(f, g)`
 (`yfin_nonlinColl_bs`). -/
 theorem Background.nonlinColl_ylin_bs {B : Background} (Q : CollisionOperator)
-    (Wt : SpatialWeight) {B' : Background} (hB : B.Sibling B') {s : ℝ} (hs : 0 ≤ s)
+    (Wt : SpatialWeight) {B' : Background} {s : ℝ} (hs : 0 ≤ s)
     {f g : PhaseFn} (hf : IsPhaseRegular (etaBar B.r) f) (hg : IsPhaseRegular (etaBar B.r) g) :
     Background.YLin B' Wt s (etaBar B.r) (B'.nonlinColl Q s f g) :=
   ⟨B'.contDiff_nonlinColl_of_regular Wt Q hs hf hg, fun a b ↦
-    Background.yfin_nonlinColl_bs Q Wt hB hs hf hg a b⟩
+    Background.yfin_nonlinColl_bs Q Wt hs hf hg a b⟩
 
 end KineticTheory.Implosion

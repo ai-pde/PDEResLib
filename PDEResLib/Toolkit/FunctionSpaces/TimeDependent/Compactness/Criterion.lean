@@ -59,6 +59,7 @@ into `N` cells (and `0` elsewhere). -/
 private def cellStep (a b : ℝ) (N : ℕ) (y : Fin N → B) (t : ℝ) : B :=
   if h : cellIndex a b N t < N then y ⟨cellIndex a b N t, h⟩ else 0
 
+/-- A step function on the cells is strongly measurable. -/
 private theorem stronglyMeasurable_cellStep (N : ℕ) (y : Fin N → B) :
     StronglyMeasurable (cellStep a b N y) := by
   have : cellStep a b N y =
@@ -66,6 +67,7 @@ private theorem stronglyMeasurable_cellStep (N : ℕ) (y : Fin N → B) :
   rw [this]
   exact StronglyMeasurable.of_discrete.comp_measurable measurable_cellIndex
 
+/-- The step functions depend on their values in a `1`-Lipschitz way. -/
 private theorem norm_cellStep_sub_le (N : ℕ) (y y' : Fin N → B) (t : ℝ) :
     ‖cellStep a b N y t - cellStep a b N y' t‖ ≤ dist y y' := by
   unfold cellStep
@@ -73,6 +75,7 @@ private theorem norm_cellStep_sub_le (N : ℕ) (y y' : Fin N → B) (t : ℝ) :
   · rw [← dist_eq_norm]; exact dist_le_pi_dist y y' _
   · simp
 
+/-- A step function on a bounded interval is in `L^p`. -/
 private theorem memLp_cellStep (N : ℕ) (y : Fin N → B) :
     MemLp (cellStep a b N y) p (volume.restrict (Ioo a b)) := by
   refine MemLp.of_bound (stronglyMeasurable_cellStep N y).aestronglyMeasurable (dist y 0)
@@ -82,10 +85,11 @@ private theorem memLp_cellStep (N : ℕ) (y : Fin N → B) :
   rwa [h0, sub_zero] at h
 
 /-- The step functions as a map `(Fin N → B) → Lᵖ(a, b; B)`. -/
-private def cellStepLp [Fact (1 ≤ p)] (a b : ℝ) (N : ℕ) (y : Fin N → B) :
+private def cellStepLp (a b : ℝ) (N : ℕ) (y : Fin N → B) :
     Lp B p (volume.restrict (Ioo a b)) :=
   (memLp_cellStep N y).toLp _
 
+/-- The map from the values to the step function in `L^p` is continuous. -/
 private theorem continuous_cellStepLp [Fact (1 ≤ p)] (N : ℕ) :
     Continuous (cellStepLp (B := B) (p := p) a b N) := by
   set μ := volume.restrict (Ioo a b)
@@ -107,6 +111,7 @@ private theorem continuous_cellStepLp [Fact (1 ≤ p)] (N : ℕ) :
 
 variable [NormedSpace ℝ B]
 
+/-- The step function of the cell means is the cell average. -/
 private theorem cellStep_cellMean (hab : a < b) {N : ℕ} (hN : N ≠ 0) (F : ℝ → B) {t : ℝ}
     (ht : t ∈ Ioc a b) :
     cellStep a b N (fun n : Fin N ↦ cellMean a b N F n) t = cellAverage a b N F t := by
@@ -139,7 +144,7 @@ theorem totallyBounded_of_integral_of_cellAverage [CompleteSpace B] [Fact (1 ≤
     have h0 : a ≤ cellPoint a b N n := by
       simpa [cellPoint_zero] using cellPoint_mono (N := N) hab.le (Nat.zero_le n)
     have h1 : cellPoint a b N (n + 1) ≤ b := by
-      simpa [cellPoint_self hN] using cellPoint_mono (N := N) hab.le (Nat.succ_le_of_lt n.2)
+      simpa [cellPoint_self hN] using cellPoint_mono (N := N) hab.le (Nat.succ_le_of_lt n.isLt)
     have h01 : cellPoint a b N n < cellPoint a b N (n + 1) := by
       rw [← sub_pos, cellPoint_succ_sub]
       exact div_pos (sub_pos.2 hab) (by exact_mod_cast Nat.pos_of_ne_zero hN)
@@ -237,7 +242,8 @@ theorem totallyBounded_of_bounded_of_cellAverage [Fact (1 ≤ p)] (hab : a < b) 
       refine (eLpNorm_sub_le
         hp1).trans ?_
       rw [two_mul]
-      exact add_le_add (hfC k) ((eLpNorm_cellAverage_le hab hN hp1 hp (hf k).aestronglyMeasurable).trans (hfC k))
+      exact add_le_add (hfC k)
+        ((eLpNorm_cellAverage_le hab hN hp1 hp (hf k).aestronglyMeasurable).trans (hfC k))
     have hjxε : eLpNorm (fun t ↦ j (i (x t))) p μ ≤ ENNReal.ofReal ε₂ := by
       rw [eLpNorm_congr_ae hjx]; exact hNε k
     have hsplit : eLpNorm (fun t ↦ η * ‖x t‖ + Cη * ‖j (i (x t))‖) p μ ≤

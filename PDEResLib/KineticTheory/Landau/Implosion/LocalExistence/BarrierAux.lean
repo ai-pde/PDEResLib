@@ -4,7 +4,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Theorem92.FixedPoint
 /-!
 # Local well-posedness: the barrier computation, auxiliary bounds (BCGJVY §10.5)
 
-Part of `KineticTheory/Landau/Implosion/LocalExistence.lean`. The micro-error relative to `M`
+Part of `KineticTheory/Landau/Implosion/LocalExistence/All.lean`. The micro-error relative to `M`
 (`lwp_errorM_le`), the transport of the barrier (`gaussBarrier_transport_eq`,
 `gaussBarrier_transport_coeff_le`), slice bounds and the quadratic form `Σ`.
 -/
@@ -30,6 +30,67 @@ open SliceEmb (seE seE_update seInd seInd_insert seInd_empty seInd_abs se_sq_sum
   se_lintegral_affine)
 
 /-! ### The barrier computation (BCGJVY §10.5) -/
+
+/-- Bound of the polynomial part of the error by powers of `n` (step in the proof of
+`lwp_errorM_le`). -/
+private theorem lwp_errorM_le_hpoly (B' : Background) (s : ℝ) (X V : Vel 3) {C : ℝ}
+    (hC_def : C = B'.Cs s X) (hC : 0 < C) {U : Vel 3} (hU_def : U = B'.Ubar X) {w : Vel 3}
+    (hw_def : w = V - U) {P : ℝ} (hP_def : P = B'.errorC s X - 1 / 3 * div3 B'.Ubar X) {G : Vel 3}
+    (hG_def : G = gradient (B'.Cs s) X) {E : Vel 3} (hE_def : E = B'.errorU s X)
+    {D : Vel 3 →L[ℝ] Vel 3} (hD_def : D = fderiv ℝ B'.Ubar X) {n : ℝ} (hn_def : n = ‖w‖)
+    (hn0 : 0 ≤ n) : |C * (P + B'.cv) * n ^ 2 + ⟪G, w⟫ * n ^ 2 - C * ⟪C • ((3 : ℝ) • G - E), w⟫ - C *
+    B'.cv * n ^ 2 + C * ⟪w, D w⟫| ≤ C * |P| * n ^ 2 + ‖G‖ * n ^ 3 + C * C * (3 * ‖G‖ + ‖E‖) * n + C
+    * ‖D‖ * n ^ 2 := by
+  subst hn_def hD_def hE_def hG_def hP_def hw_def hU_def hC_def
+  set C : ℝ := B'.Cs s X with hC_def
+  set U : Vel 3 := B'.Ubar X with hU_def
+  set w : Vel 3 := V - U with hw_def
+  set P : ℝ := B'.errorC s X - 1 / 3 * div3 B'.Ubar X with hP_def
+  set G : Vel 3 := gradient (B'.Cs s) X with hG_def
+  set E : Vel 3 := B'.errorU s X with hE_def
+  set D : Vel 3 →L[ℝ] Vel 3 := fderiv ℝ B'.Ubar X with hD_def
+  set n : ℝ := ‖w‖ with hn_def
+  have e : C * (P + B'.cv) * n ^ 2 + ⟪G, w⟫ * n ^ 2 -
+      C * ⟪C • ((3 : ℝ) • G - E), w⟫ - C * B'.cv * n ^ 2 + C * ⟪w, D w⟫ =
+      C * P * n ^ 2 + ⟪G, w⟫ * n ^ 2 - C * C * ⟪(3 : ℝ) • G - E, w⟫ + C * ⟪w, D w⟫ := by
+    rw [real_inner_smul_left]; ring
+  rw [e]
+  have h1 : |⟪G, w⟫| ≤ ‖G‖ * n := abs_real_inner_le_norm _ _
+  have h2 : |⟪(3 : ℝ) • G - E, w⟫| ≤ (3 * ‖G‖ + ‖E‖) * n := by
+    refine (abs_real_inner_le_norm _ _).trans ?_
+    gcongr
+    refine (norm_sub_le _ _).trans ?_
+    rw [norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 3)]
+  have h3 : |⟪w, D w⟫| ≤ ‖D‖ * n ^ 2 := by
+    refine (abs_real_inner_le_norm _ _).trans ?_
+    have := D.le_opNorm w
+    calc n * ‖D w‖ ≤ n * (‖D‖ * n) := by gcongr
+      _ = _ := by ring
+  generalize ⟪G, w⟫ = x1 at h1 ⊢
+  generalize ⟪(3 : ℝ) • G - E, w⟫ = x2 at h2 ⊢
+  generalize ⟪w, D w⟫ = x3 at h3 ⊢
+  have hCC : 0 ≤ C * C := by positivity
+  have a1 := abs_le.mp h1
+  have a2 := abs_le.mp h2
+  have a3 := abs_le.mp h3
+  have aP := abs_le.mp (le_refl |P|)
+  have hPa := neg_abs_le P
+  have hPb := le_abs_self P
+  rw [abs_le]
+  have hn2 := pow_nonneg hn0 2
+  constructor
+  · have := mul_le_mul_of_nonneg_right a1.1 hn2
+    have := mul_le_mul_of_nonneg_left a2.2 hCC
+    have := mul_le_mul_of_nonneg_left a3.1 hC.le
+    have := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hPa hC.le) hn2
+    have e3 : ‖G‖ * n * n ^ 2 = ‖G‖ * n ^ 3 := by ring
+    linarith
+  · have := mul_le_mul_of_nonneg_right a1.2 hn2
+    have := mul_le_mul_of_nonneg_left a2.1 hCC
+    have := mul_le_mul_of_nonneg_left a3.2 hC.le
+    have := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hPb hC.le) hn2
+    have e3 : ‖G‖ * n * n ^ 2 = ‖G‖ * n ^ 3 := by ring
+    linarith
 
 /-- **The micro-error relative to `M`** (BCGJVY Lemma C.9, (A.1)):
 `|E_M| ≲ ⟨X⟩⁻¹ C̄_s ⟨V̊⟩³ M`, uniformly over siblings and `s ≥ 0`. From the closed form
@@ -146,50 +207,9 @@ theorem lwp_errorM_le (B : Background) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibl
   set D := fderiv ℝ B'.Ubar X
   set n := ‖w‖ with hn
   have hn0 : 0 ≤ n := norm_nonneg w
-  have hpoly : |C * (P + B'.cv) * n ^ 2 + ⟪G, w⟫ * n ^ 2 -
-      C * ⟪C • ((3 : ℝ) • G - E), w⟫ - C * B'.cv * n ^ 2 + C * ⟪w, D w⟫| ≤
-      C * |P| * n ^ 2 + ‖G‖ * n ^ 3 + C * C * (3 * ‖G‖ + ‖E‖) * n + C * ‖D‖ * n ^ 2 := by
-    have e : C * (P + B'.cv) * n ^ 2 + ⟪G, w⟫ * n ^ 2 -
-        C * ⟪C • ((3 : ℝ) • G - E), w⟫ - C * B'.cv * n ^ 2 + C * ⟪w, D w⟫ =
-        C * P * n ^ 2 + ⟪G, w⟫ * n ^ 2 - C * C * ⟪(3 : ℝ) • G - E, w⟫ + C * ⟪w, D w⟫ := by
-      rw [real_inner_smul_left]; ring
-    rw [e]
-    have h1 : |⟪G, w⟫| ≤ ‖G‖ * n := abs_real_inner_le_norm _ _
-    have h2 : |⟪(3 : ℝ) • G - E, w⟫| ≤ (3 * ‖G‖ + ‖E‖) * n := by
-      refine (abs_real_inner_le_norm _ _).trans ?_
-      gcongr
-      refine (norm_sub_le _ _).trans ?_
-      rw [norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 3)]
-    have h3 : |⟪w, D w⟫| ≤ ‖D‖ * n ^ 2 := by
-      refine (abs_real_inner_le_norm _ _).trans ?_
-      have := D.le_opNorm w
-      calc n * ‖D w‖ ≤ n * (‖D‖ * n) := by gcongr
-        _ = _ := by ring
-    generalize ⟪G, w⟫ = x1 at h1 ⊢
-    generalize ⟪(3 : ℝ) • G - E, w⟫ = x2 at h2 ⊢
-    generalize ⟪w, D w⟫ = x3 at h3 ⊢
-    have hCC : 0 ≤ C * C := by positivity
-    have a1 := abs_le.mp h1
-    have a2 := abs_le.mp h2
-    have a3 := abs_le.mp h3
-    have aP := abs_le.mp (le_refl |P|)
-    have hPa := neg_abs_le P
-    have hPb := le_abs_self P
-    rw [abs_le]
-    have hn2 := pow_nonneg hn0 2
-    constructor
-    · have := mul_le_mul_of_nonneg_right a1.1 hn2
-      have := mul_le_mul_of_nonneg_left a2.2 hCC
-      have := mul_le_mul_of_nonneg_left a3.1 hC.le
-      have := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hPa hC.le) hn2
-      have e3 : ‖G‖ * n * n ^ 2 = ‖G‖ * n ^ 3 := by ring
-      linarith
-    · have := mul_le_mul_of_nonneg_right a1.2 hn2
-      have := mul_le_mul_of_nonneg_left a2.1 hCC
-      have := mul_le_mul_of_nonneg_left a3.2 hC.le
-      have := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hPb hC.le) hn2
-      have e3 : ‖G‖ * n * n ^ 2 = ‖G‖ * n ^ 3 := by ring
-      linarith
+  have hpoly : |C * (P + B'.cv) * n ^ 2 + ⟪G, w⟫ * n ^ 2 - C * ⟪C • ((3 : ℝ) • G - E), w⟫ - C *
+      B'.cv * n ^ 2 + C * ⟪w, D w⟫| ≤ C * |P| * n ^ 2 + ‖G‖ * n ^ 3 + C * C * (3 * ‖G‖ + ‖E‖) * n +
+      C * ‖D‖ * n ^ 2 := lwp_errorM_le_hpoly B' s X V rfl hC rfl rfl rfl rfl rfl rfl rfl hn0
   -- assemble
   have hm : J ^ (-1 : ℝ) = J⁻¹ := Real.rpow_neg_one J
   set m := J ^ (-1 : ℝ) with hmdef
@@ -288,7 +308,7 @@ theorem gaussBarrier_transport_eq (Q : CollisionOperator) (B' : Background) {ε�
   set e : ℝ → ℝ := fun t ↦ (B'.eps Q ε₀ (s + t))⁻¹ with he
   have he' : e = fun t ↦ ε₀⁻¹ * Real.exp (om * (s + t)) := by
     funext t
-    show (B'.eps Q ε₀ (s + t))⁻¹ = _
+    change (B'.eps Q ε₀ (s + t))⁻¹ = _
     rw [Background.eps, mul_inv, ← Real.exp_neg, neg_neg]
   have hE : HasDerivAt (fun t ↦ Real.exp (b * (ε₀⁻¹ - e t)))
       (Real.exp (b * (ε₀⁻¹ - e 0)) * (b * -(om * e 0))) 0 := by
@@ -454,11 +474,11 @@ theorem lwp_sigmaForm_le {γ : ℝ} (c : ℝ) (hc : 0 ≤ c) (u V ξ : Vel 3) :
   nlinarith [mul_le_mul_of_nonneg_left this hc']
 
 /-- `(V − Ū)ᵀΣ(V − Ū) = c^{γ+7}⟨V̊⟩^γ|V̊|²`. -/
-theorem lwp_sigmaForm_radial {γ : ℝ} {c : ℝ} (hc : 0 < c) (u V : Vel 3) :
+theorem lwp_sigmaForm_radial {γ : ℝ} {c : ℝ} (hc : c ≠ 0) (u V : Vel 3) :
     sigmaForm γ c u V (V - u) =
       c ^ (γ + 5) * c ^ 2 * (bracket (ringV c u V) ^ γ * ‖ringV c u V‖ ^ 2) := by
   have e : V - u = c • ringV c u V := by
-    rw [ringV, smul_smul, mul_inv_cancel₀ hc.ne', one_smul]
+    rw [ringV, smul_smul, mul_inv_cancel₀ hc, one_smul]
   rw [e, sigmaForm_smul_right]
   simp only [sigmaForm, perpProj_self, inner_zero_left, sub_zero, mul_zero, add_zero]
   ring

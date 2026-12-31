@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Implosion.Spaces
+import PDEResLib.KineticTheory.Implosion.Spaces.All
 
 /-!
 # Weighted derivatives of the macroscopic projection
@@ -67,19 +67,21 @@ theorem Dab_projMacro_repr (B : Background) (Wt : SpatialWeight) (α β : MI) :
   obtain ⟨K, hK0, hK⟩ := basis_Dab_L2 B Wt n
   set N := (partsNR (lX α)).length
   refine ⟨2 * K + 2 * (4 ^ n * K), N, Sum.elim (fun _ ↦ ((0 : MI), β))
-    (fun q ↦ (cnt (partsNR (lX α))[q.2.1].2, β)), by positivity, ?_, ?_⟩
+    (fun q ↦ (cnt (partsNR (lX α))[q.2.val].2, β)), by positivity, ?_, ?_⟩
   · rintro (i | q)
     · exact mem_miPairs.2 (by simp [miabs_zero, n])
-    · have hc := cnt_le_of_parts (List.getElem_mem q.2.2)
+    · have hc := cnt_le_of_parts (List.getElem_mem q.2.isLt)
       rw [length_lX] at hc
       exact mem_miPairs.2 (by
-        show (cnt (partsNR (lX α))[q.2.1].2).abs + β.abs ≤ n
+        change (cnt (partsNR (lX α))[q.2.val].2).abs + β.abs ≤ n
         omega)
   intro B' hB' s hs η f hf X
   have hfS : Sm f := hf.1
   set S := Sn B' Wt s n f X
   have hS1 : ∀ a : MI, a.abs ≤ n → ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s a 0 f X V ^ 2) ≤ S :=
-    fun a ha ↦ le_Sn B' Wt s f X (p := (a, 0)) (mem_miPairs.2 (by simp [miabs_zero]; exact ha))
+    fun a ha ↦ le_Sn B' Wt s f X (p := (a, 0)) (mem_miPairs.2 (by
+        simp only [miabs_zero, add_zero]
+        exact ha))
   have hS2 : ∀ m ≤ n, ∑ p ∈ miPairs m,
       ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2) ≤ S := fun m hm ↦
     Sn_mono B' Wt s hm f X
@@ -93,13 +95,13 @@ theorem Dab_projMacro_repr (B : Background) (Wt : SpatialWeight) (α β : MI) :
     exact h
   have hlα : (lX α).length ≤ n := by rw [length_lX]; omega
   set r : Fin 5 → ℝ := fun i ↦ ∫ W, ∑ j : Fin N,
-      B'.Dab Wt s (cnt (partsNR (lX α))[j.1].1) 0 f X W *
-        B'.Dab Wt s (cnt (partsNR (lX α))[j.1].2) 0 (B'.basis i s) X W with hr
+      B'.Dab Wt s (cnt (partsNR (lX α))[j.val].1) 0 f X W *
+        B'.Dab Wt s (cnt (partsNR (lX α))[j.val].2) 0 (B'.basis i s) X W with hr
   set c2 : Fin 5 × Fin N → ℝ := fun q ↦
-      (∫ W, B'.Dab Wt s (cnt (partsNR (lX α))[q.2.1].1) 0 f X W * B'.basis q.1 s X W) +
-        ∫ W, ∑ j : Fin (partsNR (partsNR (lX α))[q.2.1].1).length,
-          B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.1].1)[j.1].1) 0 f X W *
-            B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.1].1)[j.1].2) 0
+      (∫ W, B'.Dab Wt s (cnt (partsNR (lX α))[q.2.val].1) 0 f X W * B'.basis q.1 s X W) +
+        ∫ W, ∑ j : Fin (partsNR (partsNR (lX α))[q.2.val].1).length,
+          B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.val].1)[j.val].1) 0 f X W *
+            B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.val].1)[j.val].2) 0
               (B'.basis q.1 s) X W with hc2
   set a1 : Fin 5 → ℝ := fun i ↦ ∫ W, B'.Dab Wt s α 0 f X W * B'.basis i s X W with ha1
   -- a generic coefficient bound: first part plus lower-order part
@@ -125,15 +127,15 @@ theorem Dab_projMacro_repr (B : Background) (Wt : SpatialWeight) (α β : MI) :
     · refine hsplit _ _ (lX α).length hlα ?_ ?_
       · exact (coef_first_le B' Wt s α X hfS (sm_basis B' i s) (hΦL2 i)).trans
           (mul_le_mul_right (hS1 α (by omega)) _)
-      · exact (coef_rest_le B' Wt s f (lX α) X hlα hK0 hfS (sm_basis B' i s) (hKi i)).trans
+      · exact (coef_rest_le B' Wt s f (lX α) X hlα hfS (sm_basis B' i s) (hKi i)).trans
           (mul_le_mul_right (hS2 _ (by omega)) _)
-    · obtain ⟨-, -, h3⟩ := partsNR_spec (lX α) _ (List.getElem_mem q.2.2)
+    · obtain ⟨-, -, h3⟩ := partsNR_spec (lX α) _ (List.getElem_mem q.2.isLt)
       rw [length_lX] at h3
-      have hl : ((partsNR (lX α))[q.2.1].1).length ≤ n := by omega
+      have hl : ((partsNR (lX α))[q.2.val].1).length ≤ n := by omega
       refine hsplit _ _ _ hl ?_ ?_
       · exact (coef_first_le B' Wt s _ X hfS (sm_basis B' q.1 s) (hΦL2 q.1)).trans
           (mul_le_mul_right (hS1 _ (by rw [miabs_cnt]; omega)) _)
-      · exact (coef_rest_le B' Wt s f _ X hl hK0 hfS (sm_basis B' q.1 s) (hKi q.1)).trans
+      · exact (coef_rest_le B' Wt s f _ X hl hfS (sm_basis B' q.1 s) (hKi q.1)).trans
           (mul_le_mul_right (hS2 _ (by omega)) _)
   · intro V
     have h := comm_expand B' Wt hs hf α β X V

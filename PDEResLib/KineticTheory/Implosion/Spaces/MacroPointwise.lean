@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.Spaces.FMComparable
-import PDEResLib.KineticTheory.Implosion.PhaseEmbedding
 import PDEResLib.Toolkit.Calculus.Gluing.ForwardInterpolation
 
 /-!
@@ -134,7 +133,7 @@ theorem lintegral_wc_En_le_mp (Wt : SpatialWeight) (K : ℕ) (η ϖ : ℝ) (hϖ 
           mul_le_mul_of_nonneg_left key hJ
       _ = _ := by ring
   have hX : XnNorm Wt (2 * K) η ϖ W ^ 2 = ∫ X, I X := by
-    show √(XnInner Wt (2 * K) η ϖ W W) ^ 2 = _
+    change √(XnInner Wt (2 * K) η ϖ W W) ^ 2 = _
     rw [Real.sq_sqrt]
     · rfl
     · exact integral_nonneg hIn

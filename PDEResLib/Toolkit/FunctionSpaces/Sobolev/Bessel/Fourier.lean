@@ -206,9 +206,10 @@ instance hsMeasure.instHasTemperateGrowth (s : ℝ) : (hsMeasure E s).HasTempera
           congr 1
           ring
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [InnerProductSpace ℂ F] in
 /-- `∫ ‖⟨ξ⟩^{-s} f‖² (1 + ‖ξ‖²)^s dξ = ∫ ‖f‖² dξ`. -/
-theorem lintegral_weightInv_smul (s : ℝ) {f : E → F} (hf : AEStronglyMeasurable f volume) :
+theorem lintegral_weightInv_smul [NormedSpace ℂ F]
+    (s : ℝ) {f : E → F} (hf : AEStronglyMeasurable f volume) :
     ∫⁻ ξ, ‖weightInv s ξ • f ξ‖ₑ ^ 2 ∂hsMeasure E s = ∫⁻ ξ, ‖f ξ‖ₑ ^ 2 := by
   rw [hsMeasure, lintegral_withDensity_eq_lintegral_mul₀ (by fun_prop)
     (g := fun ξ ↦ ‖weightInv s ξ • f ξ‖ₑ ^ 2)
@@ -216,9 +217,10 @@ theorem lintegral_weightInv_smul (s : ℝ) {f : E → F} (hf : AEStronglyMeasura
   refine lintegral_congr fun ξ ↦ ?_
   simp only [Pi.mul_apply, eNorm_smul, mul_pow, ← mul_assoc, ofReal_mul_enorm_weightInv_sq, one_mul]
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [InnerProductSpace ℂ F] in
 /-- The `L²` norm of `⟨ξ⟩^{-s} f` for `hsMeasure s` is the `L²` norm of `f`. -/
-theorem eLpNorm_weightInv_smul (s : ℝ) {f : E → F} (hf : AEStronglyMeasurable f volume) :
+theorem eLpNorm_weightInv_smul [NormedSpace ℂ F]
+    (s : ℝ) {f : E → F} (hf : AEStronglyMeasurable f volume) :
     eLpNorm (fun ξ ↦ weightInv s ξ • f ξ) 2 (hsMeasure E s) = eLpNorm f 2 volume := by
   have hm : AEStronglyMeasurable (fun ξ ↦ weightInv s ξ • f ξ) (hsMeasure E s) :=
     ((continuous_weightInv s).aestronglyMeasurable.smul hf).mono_ac

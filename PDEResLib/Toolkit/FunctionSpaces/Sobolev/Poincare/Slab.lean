@@ -152,9 +152,11 @@ variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] {μ : Meas
 
 omit [NormedSpace ℝ E] [NormedSpace ℝ F] [BorelSpace E] [FiniteDimensional ℝ E]
   [CompleteSpace F] in
+omit [μ.IsAddHaarMeasure] in
 /-- A continuous function is bounded everywhere by its essential supremum with respect to a measure
 that is positive on nonempty open sets. -/
-theorem enorm_le_eLpNormEssSup_of_continuous {ψ : E → F} (hψ : Continuous ψ) (y : E) :
+theorem enorm_le_eLpNormEssSup_of_continuous [μ.IsOpenPosMeasure]
+    {ψ : E → F} (hψ : Continuous ψ) (y : E) :
     ‖ψ y‖ₑ ≤ eLpNormEssSup ψ μ := by
   by_contra h
   have hS : IsOpen {z | eLpNormEssSup ψ μ < ‖ψ z‖ₑ} :=
@@ -184,7 +186,8 @@ theorem lintegral_rpow_enorm_le_of_support_subset_slab {φ : E → F} (hφ : Con
       (hψ.comp (continuous_const.add (continuous_id.smul continuous_const))).aestronglyMeasurable
     have h2 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := ENNReal.ofReal q)
       (by simpa using hq) hm
-    rw [eLpNorm_one_eq_lintegral_eNorm hm, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp; linarith)
+    rw [eLpNorm_one_eq_lintegral_eNorm hm,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp; linarith)
       ENNReal.ofReal_ne_top hm, hν, ENNReal.toReal_ofReal hq0] at h2
     simp only [ENNReal.toReal_one, div_one] at h2
     calc ‖φ x‖ₑ ^ q ≤ (∫⁻ s, ‖ψ (x + s • v)‖ₑ ∂ν) ^ q :=

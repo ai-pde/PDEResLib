@@ -1,4 +1,3 @@
-import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Topology.EMetricSpace.Lipschitz
 import Mathlib.Topology.Instances.Real.Lemmas
 

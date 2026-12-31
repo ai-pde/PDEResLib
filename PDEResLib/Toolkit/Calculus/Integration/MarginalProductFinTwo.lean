@@ -1,4 +1,3 @@
-import Mathlib.MeasureTheory.Integral.Marginal
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!

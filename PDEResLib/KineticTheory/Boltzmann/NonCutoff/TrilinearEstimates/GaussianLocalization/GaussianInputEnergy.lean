@@ -297,6 +297,8 @@ theorem exists_lintegral_regularized_postVel_difference_le
       dsimp only [H, collisionPair, Prod.fst_swap, Prod.snd_swap]
       rw [← neg_sub (g (postVel x.1.1 x.1.2 x.2)), neg_sq]
 
+/-- The weighted difference energy is bounded by the energy of the weighted function and the
+increment of the weight. -/
 private theorem lintegral_bracket_mul_difference_split (K : CollisionKernel d) (a : ℝ)
     {f g : Vel d → ℝ} (hf : Measurable f) (hg : Measurable g) :
     let w (v : Vel d) := bracket v ^ a
@@ -434,6 +436,7 @@ theorem HasAngularTailBound.exists_lintegral_postVel_bracket_mul_difference_le
   rw [hEeq]
   exact mul_le_mul_right (add_le_add_right hFbound _) _
 
+/-- A Gaussian in the post-collisional velocity absorbs a power of the relative velocity. -/
 private theorem exists_postMaxwellian_bracket_envelope (β : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ (v vs : Vel d) (σ : sphere (0 : Vel d) 1),
       bracket (v - vs) ^ β * stdMaxwellian d (postVelStar v vs σ) ^ ρ ≤
@@ -560,6 +563,7 @@ theorem HasAngularTailBound.exists_lintegral_postMaxwellian_rpow_diff_sq_le
       change A * (2 * B) * M * J * W = A * (2 * (B * (M * J))) * W
       ring
 
+/-- A bound for the angular integral gives a bound for the product of the two inputs. -/
 private theorem lintegral_angular_inputProduct_le {β : ℝ} {D : ℝ≥0∞}
     {B : Vel d → Vel d → sphere (0 : Vel d) 1 → ℝ≥0∞}
     (hB : ∀ v u, Measurable (B v u))

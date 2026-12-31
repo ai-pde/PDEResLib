@@ -1,5 +1,5 @@
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.Solutions
-import PDEResLib.EllipticRegularity.ABP
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.ABP
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
@@ -20,8 +20,9 @@ the **contact set** (Caffarelli–Cabré, Theorem 3.2). The norm over the contac
   a supremum, so no subgradient is needed) puts `u − ℓ ≥ h/2` on a half-space at distance `< 2r`
   from `x₀`, while `u − ℓ ≥ 0 = (u − ℓ)(x₀)`; sliding a Gaussian barrier below `u − ℓ`
   (`exists_le_of_isPucciSuper_halfspace`) gives `f ≥ c h / r²` in `B_{4r}(x₀)`;
-* `abp` — the estimate: `pinch_of_isPucciSuper` fed into `abp_integral` (`Abstract/ABP.lean`), whose
-  geometric half (slopes lemma, pinching bound) is `Toolkit/Geometry/ConvexEnvelope.lean`.
+* `abp` — the estimate: `pinch_of_isPucciSuper` fed into `abp_integral`
+  (`Foundations/Mechanisms/ABP.lean`), whose geometric half (slopes lemma, pinching bound) is
+  `Toolkit/Calculus/Convex/ConvexEnvelope.lean`.
 -/
 
 open MeasureTheory Metric Filter Geometry
@@ -112,9 +113,9 @@ theorem le_pucciMinus_hessian_gauss (hl : 0 < lam) (hlL : lam ≤ Lam) (z x : E)
 
 /-! ### The barrier argument -/
 
-/-- **Barrier lemma.** Let `u ∈ S̄(λ, Λ, f)` in `B_1`, continuous on `B̄_1`, with `B_{7r}(x₀) ⊆ B_1`.
-If `u` lies above the affine function `ℓ = L + c` on `B_1`, touches it at `x₀`, and lies above
-`ℓ + h` (`h > 0`) on the half-space `{⟪ν, y − x₀⟫ ≥ 2r}` (`|ν| = 1`), then
+/-- **Barrier lemma.** Let `u ∈ S̄(λ, Λ, f)` in `B_1`, continuous on `B̄_1`, with
+`B_{7r}(x₀) ⊆ B_1`. If `u` lies above the affine function `ℓ = L + c` on `B_1`, touches it at `x₀`,
+and lies above `ℓ + h` (`h > 0`) on the half-space `{⟪ν, y − x₀⟫ ≥ 2r}` (`|ν| = 1`), then
 `f ≥ κ h / r²` somewhere in `B_{4r}(x₀)`, `κ = 2 d² Λ² / λ · exp(−(49/4) d Λ / λ)`.
 Proof: the Gaussian `h (exp(−μ|y − z|²) − exp(−μR²))`, `z = x₀ + 3rν`, `R = 7r/2`, `μ = dΛ/(λr²)`,
 satisfies `𝓜⁻ ≥ κ h / r²` for `|y − z| ≥ r`; the minimum of `u − ℓ` minus it over `B̄_R(z)` is
@@ -228,14 +229,16 @@ theorem exists_le_of_isPucciSuper_halfspace (hd : 0 < d) (hl : 0 < lam) (hlL : l
   -- touch `u` from below at `p` by the shifted barrier
   have hdiff : ∀ᶠ y in 𝓝 p, DifferentiableAt ℝ
       (fun y ↦ h * Real.exp (-μ * ‖y - z‖ ^ 2) + (-(h * e₀) + F p)) y :=
-    Eventually.of_forall fun y ↦ (((hasFDerivAt_gauss z μ y).differentiableAt).const_mul h).add_const _
+    Eventually.of_forall fun y ↦
+      (((hasFDerivAt_gauss z μ y).differentiableAt).const_mul h).add_const _
   have hψ : ContDiffAt ℝ 2 (fun y ↦ (h * Real.exp (-μ * ‖y - z‖ ^ 2) + (-(h * e₀) + F p)) +
       (L y + c)) p :=
     (((contDiff_const.mul (contDiff_gauss z μ)).add contDiff_const).add
       (L.contDiff.add contDiff_const)).contDiffAt
   have he : u p = (h * Real.exp (-μ * ‖p - z‖ ^ 2) + (-(h * e₀) + F p)) + (L p + c) := by
     simp only [hF]; ring
-  have hle : ∀ᶠ y in 𝓝 p, (h * Real.exp (-μ * ‖y - z‖ ^ 2) + (-(h * e₀) + F p)) + (L y + c) ≤ u y := by
+  have hle : ∀ᶠ y in 𝓝 p, (h * Real.exp (-μ * ‖y - z‖ ^ 2) + (-(h * e₀) + F p)) +
+      (L y + c) ≤ u y := by
     filter_upwards [isOpen_ball.mem_nhds (show p ∈ ball z R by rwa [mem_ball, dist_eq_norm])]
       with y hy
     have := hpmin (ball_subset_closedBall hy)
@@ -294,7 +297,8 @@ theorem pinch_of_isPucciSuper (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < l
   obtain ⟨hx₀1, hΓx₀, hgx₀⟩ := hx₀
   rw [← hΓ] at hΓx₀
   -- `g = −u⁻` (extended by `0`) is bounded below, `g ≤ u` on `B_1`, and `Γ ≤ g` on `B_3`
-  obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin d)) 1).exists_bound_of_continuousOn hcont
+  obtain ⟨M, hM⟩ :=
+    (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin d)) 1).exists_bound_of_continuousOn hcont
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0 (mem_closedBall_self zero_le_one))
   have hgM : ∀ y, -M ≤ g y := by
     intro y
@@ -305,13 +309,15 @@ theorem pinch_of_isPucciSuper (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < l
       exact max_le (by linarith [neg_abs_le (u y)]) hM0
     · simp only [hg, Set.indicator_of_notMem hy]
       linarith
-  have hbdd : BddBelow (g '' ball (0 : EuclideanSpace ℝ (Fin d)) 3) := ⟨-M, by rintro _ ⟨y, -, rfl⟩; exact hgM y⟩
+  have hbdd : BddBelow (g '' ball (0 : EuclideanSpace ℝ (Fin d)) 3) :=
+    ⟨-M, by rintro _ ⟨y, -, rfl⟩; exact hgM y⟩
   have hgu : ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1, g y ≤ u y := by
     intro y hy
     simp only [hg, Set.indicator_of_mem hy]
     linarith [le_max_left (-u y) 0]
   have hB13 : ball (0 : EuclideanSpace ℝ (Fin d)) 1 ⊆ ball 0 3 := ball_subset_ball (by norm_num)
-  have hΓg : ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3, Γ y ≤ g y := fun y hy ↦ convexEnvelope_le hbdd hy
+  have hΓg : ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3, Γ y ≤ g y :=
+    fun y hy ↦ convexEnvelope_le hbdd hy
   -- at the contact point, `u x₀ = g x₀ = Γ x₀`
   have hux₀ : u x₀ = Γ x₀ := by
     rw [hΓx₀]
@@ -337,15 +343,18 @@ theorem pinch_of_isPucciSuper (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < l
   have hh0 : 0 < h := lt_of_le_of_lt (by positivity) hhA
   -- an affine minorant `L' + c'` of `g` on `B_3` above `ℓ + h/2` at `y`
   obtain ⟨L', c', hL'g, hL'y⟩ : ∃ (L' : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) (c' : ℝ),
-      (∀ y' ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3, L' y' + c' ≤ g y') ∧ Γ x₀ + ⟪ξ₀, y - x₀⟫ + h / 2 < L' y + c' := by
-    have hne : {t | ∃ (ℓ : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) (c : ℝ), (∀ y' ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3, ℓ y' + c ≤ g y') ∧
+      (∀ y' ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3, L' y' + c' ≤ g y') ∧
+      Γ x₀ + ⟪ξ₀, y - x₀⟫ + h / 2 < L' y + c' := by
+    have hne : {t | ∃ (ℓ : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) (c : ℝ),
+      (∀ y' ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3, ℓ y' + c ≤ g y') ∧
         t = ℓ y + c}.Nonempty :=
       ⟨_, 0, -M, fun y' _ ↦ by simpa using hgM y', rfl⟩
     have hlt : Γ x₀ + ⟪ξ₀, y - x₀⟫ + h / 2 < Γ y := by linarith
     obtain ⟨t, ⟨L', c', hL', rfl⟩, ht⟩ := exists_lt_of_lt_csSup hne hlt
     exact ⟨L', c', hL', ht⟩
   -- its slope relative to `ξ₀`, as a vector `v`
-  set v : EuclideanSpace ℝ (Fin d) := (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin d))).symm (L' - innerSL ℝ ξ₀) with hv
+  set v : EuclideanSpace ℝ (Fin d) :=
+    (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin d))).symm (L' - innerSL ℝ ξ₀) with hv
   have hi : ∀ y', ⟪ξ₀, y' - x₀⟫ = ⟪ξ₀, y'⟫ - ⟪ξ₀, x₀⟫ := fun y' ↦ inner_sub_right _ _ _
   have hD : ∀ y', L' y' + c' - (Γ x₀ + ⟪ξ₀, y' - x₀⟫) = (L' x₀ + c' - Γ x₀) + ⟪v, y' - x₀⟫ := by
     intro y'
@@ -405,7 +414,8 @@ theorem abp (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hlL : lam ≤
           eLpNorm (fun y ↦ max (f y) 0) d
             (volume.restrict {y | y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1 ∧
               u y = convexEnvelope (ball 0 3)
-                ((ball (0 : EuclideanSpace ℝ (Fin d)) 1).indicator fun y' ↦ -max (-u y') 0) y}) := by
+                ((ball (0 : EuclideanSpace ℝ (Fin d)) 1).indicator fun y' ↦
+                -max (-u y') 0) y}) := by
   obtain ⟨C₁, hC₁, hpinch⟩ := pinch_of_isPucciSuper d hd hl hlL
   obtain ⟨C₀, hC₀, hint⟩ := abp_integral d hd
   refine ⟨C₀ * C₁, by positivity, fun u f hu hcont hfc hbdry x hx ↦ ?_⟩

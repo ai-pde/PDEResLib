@@ -163,12 +163,14 @@ private def symb (ξ : E) : WithLp 2 (E × ℝ) →L[ℝ] ℂ :=
       (WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ).toContinuousLinearMap))
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- Formula for the exponent `symb ξ` of the harmonic extension. -/
 private theorem symb_apply (ξ : E) (v : WithLp 2 (E × ℝ)) :
     symb ξ v = 2 * Real.pi * I * ⟪(WithLp.ofLp v).1, ξ⟫ -
       (2 * Real.pi * ‖ξ‖ : ℝ) * (WithLp.ofLp v).2 := by
   simp [symb, real_inner_comm]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The exponent `symb ξ` depends continuously on `ξ`. -/
 private theorem continuous_symb : Continuous (symb (E := E)) := by
   set P := (WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ).toContinuousLinearMap
   have h1 : Continuous fun ξ : E ↦
@@ -180,12 +182,15 @@ private theorem continuous_symb : Continuous (symb (E := E)) := by
   exact (h1.const_smul (2 * Real.pi * I)).sub h2
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- Multiplying the exponent by `a` gives the symbol of the directional derivative. -/
 private theorem symb_mul (ξ : E) (v : WithLp 2 (E × ℝ)) (a : ℂ) :
     symb ξ v * a = dirDerivSymbol ξ v a (-(2 * Real.pi * ‖ξ‖ : ℝ) * a) := by
   rw [symb_apply, dirDerivSymbol]
   ring
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The exponential of `symb ξ` is the Fourier character times the Poisson factor `exp (-2π z ‖ξ‖)`.
+-/
 private theorem cexp_symb (ξ x : E) (z : ℝ) :
     cexp (symb ξ (WithLp.toLp 2 (x, z))) =
       (𝐞 ⟪x, ξ⟫ : ℂ) * (Real.exp (-(2 * Real.pi * z * ‖ξ‖)) : ℂ) := by
@@ -195,6 +200,7 @@ private theorem cexp_symb (ξ x : E) (z : ℝ) :
   ring
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The modulus of the exponential of `symb ξ` is the Poisson factor. -/
 private theorem norm_cexp_symb (ξ : E) (p : WithLp 2 (E × ℝ)) :
     ‖cexp (symb ξ p)‖ = Real.exp (-(2 * Real.pi * ‖ξ‖ * (WithLp.ofLp p).2)) := by
   rw [Complex.norm_exp, symb_apply]
@@ -202,6 +208,7 @@ private theorem norm_cexp_symb (ξ : E) (p : WithLp 2 (E × ℝ)) :
   simp
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The exponent `symb ξ` has norm at most `4π ‖ξ‖`. -/
 private theorem norm_symb_le (ξ : E) : ‖symb ξ‖ ≤ 4 * Real.pi * ‖ξ‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
   rw [symb_apply]

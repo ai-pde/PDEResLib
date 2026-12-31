@@ -1,4 +1,3 @@
-import PDEResLib.KineticTheory.Landau.Implosion.Bridge.MomentIdentity.MacroMoments
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.MomentIdentity.MacroMicro
 
 /-!
@@ -30,7 +29,7 @@ variable (B : KineticTheory.Implosion.Background)
 
 /-- **(A.10), pointwise**: `M₁^{1/2}` times the residual of (2.23b). -/
 theorem sqrtM1_residual (Q : CollisionOperator) (ε₀ : ℝ) {Ft : ℝ → PhaseFn}
-    (hsm : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 ↦ Ft p.1 p.2.1 p.2.2)) (s : ℝ)
+    (hsm : Differentiable ℝ (fun p : ℝ × Vel 3 × Vel 3 ↦ Ft p.1 p.2.1 p.2.2)) (s : ℝ)
     (X V : Vel 3) :
     √(B.M1 s X V) * B.residual Q ε₀ Ft s X V =
       tG B Ft s X V - (B.eps Q ε₀ s)⁻¹ * collM B Q s (Ft s) X V + B.errorM s X V := by
@@ -41,7 +40,7 @@ theorem sqrtM1_residual (Q : CollisionOperator) (ε₀ : ℝ) {Ft : ℝ → Phas
   have hM1 : HasFDerivAt (unc3 B.M1) (fderiv ℝ (unc3 B.M1) p) p :=
     (B.contDiff_M1.differentiable (by simp) p).hasFDerivAt
   have hFt : HasFDerivAt (unc3 Ft) (fderiv ℝ (unc3 Ft) p) p :=
-    (hsm.differentiable (by simp) p).hasFDerivAt
+    (hsm p).hasFDerivAt
   have hsq := hM1.sqrt hm1.ne'
   have hlog : HasFDerivAt (unc3 fun τ Y W ↦ Real.log (B.M1 τ Y W)) _ p := hM1.log hm1.ne'
   have hG : HasFDerivAt (unc3 fun τ Y W ↦ √(B.M1 τ Y W) * Ft τ Y W) _ p := hsq.mul hFt
@@ -166,7 +165,7 @@ theorem isCollisionInvariant_qpsi (s : ℝ) (X : Vel 3) (a : ℝ) (b : Vel 3) (c
 
 /-- **The moment of the residual against a quadratic weight** (see the module docstring). -/
 theorem residual_moment (Q : CollisionOperator) (ε₀ : ℝ) {η : ℝ} {Ft : ℝ → PhaseFn}
-    (hF : IsRegularFamily η Ft) {s : ℝ} (hs : 0 < s) (X : Vel 3) (α : ℝ) (β : Vel 3) (γ : ℝ) :
+    (hF : IsRegularFamily η Ft) {s : ℝ} (hs : 0 ≤ s) (X : Vel 3) (α : ℝ) (β : Vel 3) (γ : ℝ) :
     Integrable (fun V ↦ √(B.M1 s X V) * B.residual Q ε₀ Ft s X V *
       qpsi α β γ (B.Vring s X V)) ∧
     ∫ V, √(B.M1 s X V) * B.residual Q ε₀ Ft s X V * qpsi α β γ (B.Vring s X V) =
@@ -182,7 +181,7 @@ theorem residual_moment (Q : CollisionOperator) (ε₀ : ℝ) {η : ℝ} {Ft : �
         ⟪β, B.Ubar X⟫) (β + (2 * γ * (B.Cs s X)⁻¹) • B.Ubar X) (2 * γ)) X) +
       ∫ V, B.errorM s X V * qpsi α β γ (B.Vring s X V) := by
   have hg : IsPhaseRegular η (Ft s) := hF.isPhaseRegular s
-  have hs0 : 0 ≤ s := hs.le
+  have hs0 : 0 ≤ s := hs
   set ψ := qpsi α β γ
   obtain ⟨-, iT, eT⟩ := time_moment B hF s X α β γ
   obtain ⟨-, iS, eS⟩ := space_moment B hs0 hg X (B.cx • X) α β γ
@@ -205,7 +204,7 @@ theorem residual_moment (Q : CollisionOperator) (ε₀ : ℝ) {η : ℝ} {Ft : �
       T1 V + T2 V + T3 V + T4 V - T5 V + T6 V := by
     intro V
     simp only [T1, T2, T3, T4, T5, T6]
-    rw [sqrtM1_residual B Q ε₀ hF.1 s X V, tG, map_add]
+    rw [sqrtM1_residual B Q ε₀ (hF.1.differentiable (by simp)) s X V, tG, map_add]
     ring
   have j1 : Integrable (fun V ↦ T1 V + T2 V) := iT.add iS
   have j2 : Integrable (fun V ↦ T1 V + T2 V + T3 V) := j1.add iF

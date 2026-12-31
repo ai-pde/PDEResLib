@@ -1,11 +1,5 @@
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Topology.MetricSpace.ProperSpace
 import PDEResLib.Toolkit.Calculus.SpaceTime.JointRegularitySlices
 
 /-!
@@ -35,7 +29,6 @@ its `x`-derivatives are continuous, hence uniformly bounded for `y ∈ [a, b]`).
 open MeasureTheory Metric Filter Topology Set intervalIntegral
 open scoped ContDiff
 
-set_option linter.unusedSectionVars false
 
 namespace ParametricIntervalIntegral
 
@@ -48,6 +41,7 @@ section General
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 variable {U : Set E} {F : E × ℝ → G} {x₀ : E} {a b : ℝ}
 
+omit [NormedSpace ℝ E] [NormedSpace ℝ G] in
 /-- A function continuous on `U × ℝ` is bounded on `closedBall x₀ ρ × [a, b]` for every closed
 ball contained in `U`. -/
 theorem exists_bound_closedBall_uIcc (hF : ContinuousOn F (U ×ˢ univ)) {ρ : ℝ}
@@ -59,18 +53,21 @@ theorem exists_bound_closedBall_uIcc (hF : ContinuousOn F (U ×ˢ univ)) {ρ : �
     (hF.mono (prod_mono hρ (subset_univ _)))
   exact ⟨M, fun x hx y hy ↦ hM (x, y) ⟨hx, hy⟩⟩
 
+omit [NormedSpace ℝ E] [ProperSpace E] in
 /-- A closed ball around a point of an open set, contained in that set. -/
 theorem exists_closedBall_subset (hU : IsOpen U) (hx₀ : x₀ ∈ U) :
     ∃ ρ : ℝ, 0 < ρ ∧ closedBall x₀ ρ ⊆ U := by
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hU x₀ hx₀
   exact ⟨r / 2, by positivity, (closedBall_subset_ball (by linarith)).trans hball⟩
 
+omit [NormedSpace ℝ E] [ProperSpace E] [NormedSpace ℝ G] in
 /-- Slices `y ↦ F (x, y)` of a function continuous on `U × ℝ` are continuous for `x ∈ U`. -/
 theorem continuous_slice_snd (hF : ContinuousOn F (U ×ˢ univ)) {x : E} (hx : x ∈ U) :
     Continuous fun y ↦ F (x, y) := by
   rw [← continuousOn_univ]
   exact hF.comp (continuousOn_const.prodMk continuousOn_id) fun y _ ↦ ⟨hx, trivial⟩
 
+omit [NormedSpace ℝ E] in
 /-- **Continuity of a parametric interval integral** at a point of `U`. -/
 theorem continuousAt_intervalIntegral (hU : IsOpen U) (hF : ContinuousOn F (U ×ˢ univ))
     (hx₀ : x₀ ∈ U) (a b : ℝ) :
@@ -90,11 +87,13 @@ theorem continuousAt_intervalIntegral (hU : IsOpen U) (hF : ContinuousOn F (U ×
       hF.comp (continuousOn_id.prodMk continuousOn_const) fun x hx ↦ ⟨hx, trivial⟩
     exact this.continuousAt (hU.mem_nhds hx₀)
 
+omit [NormedSpace ℝ E] in
 /-- **Continuity of a parametric interval integral** on `U`. -/
 theorem continuousOn_intervalIntegral (hU : IsOpen U) (hF : ContinuousOn F (U ×ˢ univ))
     (a b : ℝ) : ContinuousOn (fun x ↦ ∫ y in a..b, F (x, y)) U :=
   fun _ hx ↦ (continuousAt_intervalIntegral hU hF hx a b).continuousWithinAt
 
+omit [ProperSpace E] in
 /-- The partial derivative in the parameter, `∂ₓF(p) = DF(p) ∘ inl`. -/
 theorem hasFDerivAt_slice_fst (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F (U ×ˢ univ)) {x : E}
     (hx : x ∈ U) (y : ℝ) :
@@ -105,6 +104,7 @@ theorem hasFDerivAt_slice_fst (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F (U ×ˢ u
       ((hU.prod isOpen_univ).mem_nhds ⟨hx, trivial⟩)).hasFDerivAt
   exact hd.comp x (hasFDerivAt_prodMk_left x y)
 
+omit [ProperSpace E] in
 /-- The partial derivative `p ↦ DF(p) ∘ inl` of a `Cⁿ⁺¹` integrand is jointly `Cⁿ` on `U × ℝ`. -/
 theorem contDiffOn_fderiv_comp_inl (hU : IsOpen U) {n : ℕ}
     (hF : ContDiffOn ℝ (n + 1) F (U ×ˢ univ)) :
@@ -161,7 +161,8 @@ theorem contDiffOn_intervalIntegral_aux (hU : IsOpen U) (a b : ℝ) (n : ℕ) :
     exact continuousOn_intervalIntegral hU hF a b
   | succ n ih =>
     intro G _ _ F hF
-    have hF1 : ContDiffOn ℝ 1 F (U ×ˢ univ) := hF.of_le (by exact_mod_cast Nat.le_add_left 1 n : (1 : WithTop ℕ∞) ≤ (n + 1 : ℕ))
+    have hF1 : ContDiffOn ℝ 1 F (U ×ˢ univ) :=
+      hF.of_le (by exact_mod_cast Nat.le_add_left 1 n : (1 : WithTop ℕ∞) ≤ (n + 1 : ℕ))
     rw [Nat.cast_succ, contDiffOn_succ_iff_fderiv_of_isOpen hU]
     refine ⟨differentiableOn_intervalIntegral hU hF1 a b, fun h ↦ ?_, ?_⟩
     · exact absurd h (by simp)

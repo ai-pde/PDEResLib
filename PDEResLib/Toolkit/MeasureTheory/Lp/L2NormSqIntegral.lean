@@ -6,8 +6,8 @@ import Mathlib.MeasureTheory.Function.L2Space
 The squared `L²` norm of an element `g : Lp F 2 μ` equals the Bochner integral of `‖g x‖²`
 (`L2NormSq.norm_sq_eq_integral`). The library has this fact for Lebesgue measure on an inner product
 space (`FourierMultiplierL2.norm_sq_eq_integral`) and on `ℝ`; this is the version for a general
-σ-finite-free measure space (e.g. the product `ℝ × ℝⁿ` with its product Lebesgue measure, which is not
-an inner product space), together with the companion identity for `MemLp.toLp`
+σ-finite-free measure space (e.g. the product `ℝ × ℝⁿ` with its product Lebesgue measure, which is
+not an inner product space), together with the companion identity for `MemLp.toLp`
 (`L2NormSq.norm_toLp_sq_eq_integral`).
 -/
 

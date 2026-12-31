@@ -1,5 +1,4 @@
 import Mathlib.Topology.MetricSpace.Contracting
-import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
@@ -7,9 +6,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 The fixed-point scheme behind local well-posedness of quasilinear evolution equations (the first,
 "two-norm" part of Kato's method). Because of a loss of derivatives, the solution map of the
-linearized problem is a contraction only in a **weak** space `Y` (e.g. `L²`), while its invariant set
-is a ball of a **strong** space `X` (e.g. `Hˢ`). If that ball is closed in `Y`, the continuous
-`Y`-valued paths staying in it form a complete metric space, and Banach's fixed-point theorem applies.
+linearized problem is a contraction only in a **weak** space `Y` (e.g. `L²`), while its invariant
+set is a ball of a **strong** space `X` (e.g. `Hˢ`). If that ball is closed in `Y`, the continuous
+`Y`-valued paths staying in it form a complete metric space, and Banach's fixed-point theorem
+applies.
 
 ## Main definitions
 
@@ -47,6 +47,7 @@ variable {Y : Type*} [MetricSpace Y]
 /-- The continuous paths `g : [0,T] → Y` with values in `K`. -/
 def paths (T : ℝ) (K : Set Y) : Set C(Icc (0 : ℝ) T, Y) := {g | ∀ t, g t ∈ K}
 
+/-- A continuous path is in `paths T K` exactly when it stays in `K`. -/
 theorem mem_paths {T : ℝ} {K : Set Y} {g : C(Icc (0 : ℝ) T, Y)} :
     g ∈ paths T K ↔ ∀ t, g t ∈ K := Iff.rfl
 
@@ -65,6 +66,7 @@ theorem isComplete_paths [CompleteSpace Y] (T : ℝ) {K : Set Y} (hK : IsClosed 
 /-- The lifespan `min τ (1 / (2 (C + 1)))` of Kato's scheme; it is positive for `τ > 0`, `C ≥ 0`. -/
 def lifespan (τ C : ℝ) : ℝ := min τ (1 / (2 * (C + 1)))
 
+/-- The lifespan is positive. -/
 theorem lifespan_pos {τ C : ℝ} (hτ : 0 < τ) (hC : 0 ≤ C) : 0 < lifespan τ C := by
   unfold lifespan
   exact lt_min hτ (by positivity)
@@ -92,10 +94,10 @@ theorem exists_fixedPoint_small_time [CompleteSpace Y] {K : Set Y} (hK : IsClose
   have hmapsT := hmaps T hT hTτ
   have hcontr : ContractingWith ⟨C * T, hq0⟩ (hmapsT.restrict (Φ T) _ _) := by
     refine ⟨?_, LipschitzWith.of_dist_le_mul fun g₁ g₂ ↦ ?_⟩
-    · show (C * T : ℝ) < 1
+    · change (C * T : ℝ) < 1
       exact hq1
     · simp only [MapsTo.restrict, Subtype.dist_eq]
-      exact hlip T hT hTτ _ g₁.2 _ g₂.2
+      exact hlip T hT hTτ _ g₁.property _ g₂.property
   obtain ⟨y, hy⟩ := hne
   obtain ⟨g, hg, hfix, -⟩ := hcontr.exists_fixedPoint' (isComplete_paths T hK) hmapsT
     (const_mem_paths hy) (edist_ne_top _ _)
@@ -131,7 +133,7 @@ theorem dist_le_of_ae {T : ℝ} (hT : 0 < T) {g₁ g₂ : C(Icc (0 : ℝ) T, Y)}
   have hφ : Continuous fun t ↦ dist (g₁ (projIcc 0 T hT.le t)) (g₂ (projIcc 0 T hT.le t)) := by
     have := continuous_projIcc (a := (0 : ℝ)) (b := T) (h := hT.le)
     exact (g₁.continuous.comp this).dist (g₂.continuous.comp this)
-  have := mem_of_ae_mem hT hφ.continuousOn isClosed_Iic h x.1 x.2
+  have := mem_of_ae_mem hT hφ.continuousOn isClosed_Iic h x.val x.property
   simpa [projIcc_val] using this
 
 /-! ### The strong-space-valued function represented by a path -/

@@ -16,10 +16,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 local notation "L" => Lp ℝ 2 μ
 
+omit [μ.IsAddHaarMeasure] in
 /-- A weak spatial derivative passes through a time primitive. Each
 space-time field and its derivative may use almost-everywhere
 representatives of the same L² classes. -/
-theorem ae_eq_spatialDerivative_of_moment_primitive [μ.HasTemperateGrowth] {a b : ℝ}
+theorem ae_eq_spatialDerivative_of_moment_primitive [IsFiniteMeasureOnCompacts μ] {a b : ℝ}
     {q w qD wD : ℝ → L} {q₀ qD₀ : L} {v : E}
     (hw : IntegrableOn w (Ioo a b)) (hwD : IntegrableOn wD (Ioo a b))
     (he : ∀ᵐ t ∂volume.restrict (Ioo a b), q t = q₀ + ∫ s in a..t, w s)

@@ -155,8 +155,10 @@ theorem MemWkp.eLpNorm_sub_coneAverage_le {U : Opens E} {A : Set E} {f : E → F
     filter_upwards [ae_restrict_of_ae_restrict_of_subset hAU hfg, ae_restrict_mem hA] with x h₁ h₂
     simp only [Pi.sub_apply, h₁, havg x h₂]
   rw [h₁, eLpNorm_congr_ae (weakFDeriv_congr_ae hfg)]
-  refine PDEResLib.eLpNorm_sub_coneAverage_le hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk hr hρ hA
-    (fun x hx ↦ integrableOn_comp_add_of_memLp hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk hp1 hg.memLp
+  refine PDEResLib.eLpNorm_sub_coneAverage_le
+    hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk hr hρ hA
+    (fun x hx ↦ integrableOn_comp_add_of_memLp
+    hp1 hg.memLp
       (measure_coneBall_ne_top μ c r ρ) (hBU x hx)) hp1 hp fun y hy ↦ ?_
   have hseg : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • y ∈ U := by
     intro x hx t ht
@@ -297,10 +299,10 @@ theorem HasConeCondition.exists_eLpNorm_top_le {Ω : Opens E} (hΩ : HasConeCond
 /-! ### The integral representation on a cone -/
 
 /-- **Sobolev's integral representation on a cone**: for `ψ` of class `C¹` on an open set `U`
-containing the vertex `x` and the cone `K = finiteCone x d h θ` (`h, θ > 0`, `n = dim E`),
+containing the vertex `x` and the cone `K = finiteCone x d h θ` (`h, θ ≥ 0`, `n = dim E`),
 `μ(K) ‖ψ x‖ ≤ ∫_K ‖ψ‖ + ((h (‖d‖ + θ))ⁿ / n) ∫_K ‖Dψ z‖ ‖z - x‖^{1-n} dz`. -/
 theorem measure_finiteCone_mul_enorm_le [Nontrivial E] {ψ : E → F} {U : Set E} (hU : IsOpen U)
-    (hψ : ContDiffOn ℝ 1 ψ U) {x d : E} {h θ : ℝ} (hh : 0 < h) (hθ : 0 < θ) (hxU : x ∈ U)
+    (hψ : ContDiffOn ℝ 1 ψ U) {x d : E} {h θ : ℝ} (hh : 0 ≤ h) (hθ : 0 ≤ θ) (hxU : x ∈ U)
     (hK : finiteCone x d h θ ⊆ U) :
     μ (finiteCone x d h θ) * ‖ψ x‖ₑ ≤ ∫⁻ y in finiteCone x d h θ, ‖ψ y‖ₑ ∂μ +
       ENNReal.ofReal ((h * (‖d‖ + θ)) ^ finrank ℝ E / finrank ℝ E) *
@@ -311,7 +313,7 @@ theorem measure_finiteCone_mul_enorm_le [Nontrivial E] {ψ : E → F} {U : Set E
     fun y hy t ht ↦ (convex_insert_finiteCone x d h θ).add_smul_sub_mem (mem_insert x K) hy ht
   have hriesz := setLIntegral_enorm_sub_le_riesz_of_starShaped (μ := μ) hU hψ (hKm.insert x)
     (insert_subset hxU hK) hstar
-    (fun y hy ↦ norm_sub_le_of_mem_insert_finiteCone hh.le hθ.le hy)
+    (fun y hy ↦ norm_sub_le_of_mem_insert_finiteCone hh hθ hy)
   rw [Measure.restrict_congr_set (insert_ae_eq_self x K)] at hriesz
   have hm : AEMeasurable (fun y ↦ ‖ψ y‖ₑ) (μ.restrict K) :=
     ((hψ.continuousOn.mono hK).aestronglyMeasurable hKm).eNorm

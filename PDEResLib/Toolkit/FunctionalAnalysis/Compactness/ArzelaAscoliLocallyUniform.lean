@@ -1,8 +1,5 @@
 import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
 import Mathlib.Topology.UniformSpace.Ascoli
-import Mathlib.Topology.UniformSpace.CompactConvergence
-import Mathlib.Topology.MetricSpace.Equicontinuity
-import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
 # Arzelà–Ascoli for sequences: uniform and locally uniform convergence
@@ -74,7 +71,7 @@ theorem exists_subseq_tendstoLocallyUniformlyOn {X : Type*} [MetricSpace X]
     intro x
     rw [Metric.equicontinuousAt_iff_right]
     intro ε hε
-    have h := Metric.equicontinuousAt_iff_right.mp (hequi x x.2) ε hε
+    have h := Metric.equicontinuousAt_iff_right.mp (hequi x x.property) ε hε
     filter_upwards [(continuous_subtypeVal.tendsto x).eventually h] with z hz
     rintro ⟨f, n, rfl⟩
     exact hz n
@@ -82,7 +79,7 @@ theorem exists_subseq_tendstoLocallyUniformlyOn {X : Type*} [MetricSpace X]
   have hclemb : IsClosedEmbedding
       (UniformOnFun.ofFun {K : Set Ω | IsCompact K} ∘ fun f : C(Ω, ℝ) ↦ (f : Ω → ℝ)) := by
     refine ⟨ContinuousMap.isUniformEmbedding_toUniformOnFunIsCompact.isEmbedding, ?_⟩
-    show IsClosed (range (ContinuousMap.toUniformOnFunIsCompact : C(Ω, ℝ) → _))
+    change IsClosed (range (ContinuousMap.toUniformOnFunIsCompact : C(Ω, ℝ) → _))
     rw [ContinuousMap.range_toUniformOnFunIsCompact]
     exact UniformOnFun.isClosed_setOfPred_continuous CompactlyCoherentSpace.isCoherentWith
   -- Arzelà–Ascoli: the closure of the range is compact
@@ -91,7 +88,7 @@ theorem exists_subseq_tendstoLocallyUniformlyOn {X : Type*} [MetricSpace X]
       (F := fun f : C(Ω, ℝ) ↦ (f : Ω → ℝ))
       (fun K hK ↦ hK) hclemb (fun K _ ↦ hequi'.equicontinuousOn K) ?_
     intro K _ x _
-    obtain ⟨M, hM⟩ := hbdd x x.2
+    obtain ⟨M, hM⟩ := hbdd x x.property
     refine ⟨Metric.closedBall 0 M, isCompact_closedBall 0 M, ?_⟩
     rintro f ⟨n, rfl⟩
     rw [mem_closedBall_zero_iff, Real.norm_eq_abs]

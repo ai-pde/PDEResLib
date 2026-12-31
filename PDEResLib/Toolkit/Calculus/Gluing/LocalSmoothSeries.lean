@@ -1,4 +1,3 @@
-import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import PDEResLib.Toolkit.Calculus.Gluing.JointGluing

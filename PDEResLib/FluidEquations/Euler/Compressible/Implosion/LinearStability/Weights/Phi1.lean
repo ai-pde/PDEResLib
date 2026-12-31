@@ -34,23 +34,37 @@ for `ξ > 0`, `i ∈ {0, 1}`, uniformly in `s ≥ 0` and `R₀ ≥ R₀₁`. -/
 structure Phi1Weight (χ : R3 → ℝ) where
   /-- The profile `φ_b`. -/
   φb : ℝ → ℝ
+  /-- The constant `c₁` in the bound `∂_ξφ_b ≤ −c₁` on `[R₁, R₂]`. -/
   c1 : ℝ
+  /-- The exponent `c₂` of `φ_b` in (4.1a). -/
   c2 : ℝ
+  /-- The coefficient `c₃` of `⟨ξ⟩` in (4.1a). -/
   c3 : ℝ
+  /-- The radius `R₁`, beyond the sonic point, from which `φ_b` decreases at rate at least `c₁`. -/
   R1 : ℝ
+  /-- The radius `R₂`; `φ_b = ½` beyond `R₂ + 1`. -/
   R2 : ℝ
+  /-- The constant `μ₁` in the coercivity bound (4.2a). -/
   μ1 : ℝ
   /-- The threshold `R₀₁` on `R₀` above which (4.2a) holds. -/
   R01 : ℝ
+  /-- `c₁` is positive. -/
   c1_pos : 0 < c1
+  /-- `c₂` is positive. -/
   c2_pos : 0 < c2
+  /-- `c₃` is positive. -/
   c3_pos : 0 < c3
+  /-- `μ₁` is positive. -/
   μ1_pos : 0 < μ1
+  /-- `R₁` lies beyond the sonic point. -/
   sonic_lt_R1 : sonicPt P < R1
+  /-- `R₁ < R₂`. -/
   R1_lt_R2 : R1 < R2
+  /-- The profile `φ_b` is smooth. -/
   contDiff_φb : ContDiff ℝ ∞ φb
   /-- `y ↦ φ_b(|y|)` is smooth on `ℝ³`. -/
   contDiff_field : ContDiff ℝ ∞ (fun X : R3 ↦ φb ‖X‖)
+  /-- The profile `φ_b` is positive. -/
   φb_pos : ∀ ξ, 0 < φb ξ
   /-- (4.1b): `φ_b = 1` for `|y| ≤ ξ*`. -/
   φb_eq_one : ∀ ξ, |ξ| ≤ sonicPt P → φb ξ = 1
@@ -377,6 +391,74 @@ theorem xg_le {c3 ξ J : ℝ} (hc3 : 0 < c3) (hξ : 0 ≤ ξ) (hξJ : ξ ≤ J) 
   have h2 := mul_le_mul_of_nonneg_left h1 (mul_nonneg hc3.le hq.le)
   nlinarith
 
+/-- The barrier inequality with constant `min (c0 / 2) (P.cx / 4)` (step in the proof of
+`exists_coercive`). -/
+private theorem exists_coercive_main {P : ImplodingProfile} {χ : R3 → ℝ} (hχ : IsRadialCutoff χ)
+    {c0 : ℝ} (hrep : ∀ (ξ : ℝ), 0 ≤ ξ → c0 < 1 / P.r + deriv P.U ξ - |deriv P.C ξ|) {Kv Kv1 : ℝ}
+    (hKv1 : ∀ (X : R3), ‖iteratedFDeriv ℝ 1 (velField P.U) X‖ ≤ Kv1 * bracket X ^ (-P.r + 1 - (↑1 :
+    ℝ))) {KC Kc1 : ℝ}
+    (hKc1 : ∀ (R0 s : ℝ), 1 ≤ R0 → 0 ≤ s → ∀ (X : R3), ‖iteratedFDeriv ℝ 1 (modSound P χ R0 s) X‖ ≤
+    Kc1 * bracket X ^ (-P.r + 1 - (↑1 : ℝ))) (hcx : 0 < P.cx) (hcxr : P.cx = 1 / P.r)
+    (hr1 : 0 ≤ P.r - 1) {M : ℝ} (hM : M = |Kv| + 2 * |KC|) (hM0 : 0 ≤ M) {K1 : ℝ}
+    (hK1 : K1 = |Kv1| + |Kc1|) (hK10 : 0 ≤ K1) {ξ0 : ℝ} (hξ01 : 1 ≤ ξ0)
+    (hξ0r : ξ0 ^ (P.r - 1) = 8 * K1 / P.cx + 1) {c3 : ℝ} (hc3pos : 0 < c3) (hc3a : c3 ≤ 1)
+    (hc3b : (P.cx * ξ0 + M + 1) * c3 ≤ c0 / 2) (hc3c : M * c3 ≤ P.cx / 4) {R0 s : ℝ} (hs0 : 0 ≤ s)
+    {ξ : ℝ} (hξ : 0 < ξ) (hR01 : 1 ≤ R0) (hR0ξ : ξ0 + 1 ≤ R0) {J : ℝ} (hJ1 : 1 ≤ J) (hJ0 : 0 < J)
+    (hξJ : ξ ≤ J) {q : ℝ} (hq : q = 1 + c3 * J) (hq0 : 0 < q) {A : ℝ} (hA : A = P.cx * ξ + P.U ξ)
+    {B D : ℝ} (hD : D = P.cx + deriv P.U ξ - |deriv (CsRad P χ R0 s) ξ|) (hBpos : 0 < B)
+    (hA0 : 0 ≤ A) (hjJ : bracket (ξ • eR) = J) (hUb : |P.U ξ| ≤ |Kv|) (hBb : B ≤ 2 * |KC|) {g : ℝ}
+    (hg : g = c3 * ξ / (J * q)) (hg0 : 0 ≤ g) (hgq : g ≤ c3 / q) (hgc : c3 / q ≤ c3)
+    (hμ0 : 0 ≤ min (c0 / 2) (P.cx / 4)) : (A + B) * g - D ≤ -(min (c0 / 2) (P.cx / 4) / J) := by
+  by_cases hξ0' : ξ < ξ0
+  · have hDc : c0 < D := by
+      have h1 := hrep ξ hξ.le
+      have h2 := abs_deriv_CsRad_le_of_lt P hχ (R0 := R0) hs0 hξ.le (by linarith)
+      rw [hD, hcxr]; linarith
+    have hAB : A + B ≤ P.cx * ξ0 + M := by
+      have := le_abs_self (P.U ξ)
+      have : P.cx * ξ ≤ P.cx * ξ0 := mul_le_mul_of_nonneg_left hξ0'.le hcx.le
+      rw [hA, hM]; linarith
+    exact coercive_est_near hDc hAB (by linarith) hg0 (hgq.trans hgc) hc3b
+      (min_le_left _ _) hμ0 hJ1
+  · push Not at hξ0'
+    have hdC : DifferentiableAt ℝ (modSound P χ R0 s) (ξ • eR) :=
+      (contDiff_modSound P hχ R0 s).differentiable (by simp) _
+    have hE0 : 0 ≤ J ^ (-P.r) := (Real.rpow_pos_of_pos hJ0 _).le
+    have hU1 : |deriv P.U ξ| ≤ |Kv1| * J ^ (-P.r) := by
+      refine (abs_deriv_U_le P hξ).trans ?_
+      have h := hKv1 (ξ • eR)
+      rw [norm_iteratedFDeriv_one, hjJ] at h
+      norm_num at h
+      exact h.trans (mul_le_mul_of_nonneg_right (le_abs_self _) hE0)
+    have hC1 : |deriv (CsRad P χ R0 s) ξ| ≤ |Kc1| * J ^ (-P.r) := by
+      refine (abs_deriv_radAt_le hdC).trans ?_
+      have h := hKc1 R0 s hR01 hs0 (ξ • eR)
+      rw [norm_iteratedFDeriv_one, hjJ] at h
+      norm_num at h
+      exact h.trans (mul_le_mul_of_nonneg_right (le_abs_self _) hE0)
+    have hDl : P.cx - K1 * J ^ (-P.r) ≤ D := by
+      have := neg_abs_le (deriv P.U ξ)
+      rw [hD, hK1, add_mul]; linarith
+    have hJr : 8 * K1 / P.cx + 1 ≤ J ^ (P.r - 1) := by
+      rw [← hξ0r]
+      exact Real.rpow_le_rpow (by linarith) (hξ0'.trans hξJ) hr1
+    have hJr0 : 0 < J ^ (P.r - 1) := Real.rpow_pos_of_pos hJ0 _
+    have hEJ : J ^ (-P.r) * J ^ (P.r - 1) * J = 1 := by
+      rw [← Real.rpow_add hJ0, show -P.r + (P.r - 1) = -1 by ring, Real.rpow_neg_one,
+        inv_mul_cancel₀ hJ0.ne']
+    have hKE : K1 * J ^ (-P.r) ≤ P.cx / 8 / J := kE_le hK10 hE0 hJ0 hcx hJr hEJ
+    have hxg : ξ * g ≤ (q - 1) / q := by
+      rw [hg, hq]; exact xg_le hc3pos hξ.le hξJ hJ0
+    have hMg : M * g ≤ P.cx / 4 / q := by
+      calc M * g ≤ M * (c3 / q) := mul_le_mul_of_nonneg_left hgq hM0
+        _ = M * c3 / q := by ring
+        _ ≤ P.cx / 4 / q := div_le_div_of_nonneg_right hc3c hq0.le
+    have hAB : A + B ≤ P.cx * ξ + M := by
+      have := le_abs_self (P.U ξ); rw [hA, hM]; linarith
+    have hqJ : q ≤ 2 * J := by
+      rw [hq]; have := mul_le_mul_of_nonneg_right hc3a hJ0.le; linarith
+    exact coercive_est_far hDl hKE hAB hg0 hxg hMg hqJ hq0 hJ0 hcx (min_le_right _ _)
+
 /-- The constants of Lemma 4.1 and the coercivity (4.2a) for `φ_b = 1 − T(ξ² − a)/2`, `c₂ = 1`. -/
 theorem exists_coercive {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (a : ℝ)
     (ha : a = (sonicPt P + 1) ^ 2) :
@@ -524,56 +606,10 @@ theorem exists_coercive {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (a : ℝ)
     linarith
   have hgc : c3 / q ≤ c3 := div_le_self hc3pos.le hq1
   have hμ0 : 0 ≤ min (c0 / 2) (P.cx / 4) := le_min (by positivity) (by positivity)
-  have main : (A + B) * g - D ≤ -(min (c0 / 2) (P.cx / 4) / J) := by
-    by_cases hξ0' : ξ < ξ0
-    · have hDc : c0 < D := by
-        have h1 := hrep ξ hξ.le
-        have h2 := abs_deriv_CsRad_le_of_lt P hχ (R0 := R0) hs0 hξ.le (by linarith)
-        rw [hD, hcxr]; linarith
-      have hAB : A + B ≤ P.cx * ξ0 + M := by
-        have := le_abs_self (P.U ξ)
-        have : P.cx * ξ ≤ P.cx * ξ0 := mul_le_mul_of_nonneg_left hξ0'.le hcx.le
-        rw [hA, hM]; linarith
-      exact coercive_est_near hDc hAB (by linarith) hg0 (hgq.trans hgc) hc3b
-        (min_le_left _ _) hμ0 hJ1
-    · push Not at hξ0'
-      have hdC : DifferentiableAt ℝ (modSound P χ R0 s) (ξ • eR) :=
-        (contDiff_modSound P hχ R0 s).differentiable (by simp) _
-      have hE0 : 0 ≤ J ^ (-P.r) := (Real.rpow_pos_of_pos hJ0 _).le
-      have hU1 : |deriv P.U ξ| ≤ |Kv1| * J ^ (-P.r) := by
-        refine (abs_deriv_U_le P hξ).trans ?_
-        have h := hKv1 (ξ • eR)
-        rw [norm_iteratedFDeriv_one, hjJ] at h
-        norm_num at h
-        exact h.trans (mul_le_mul_of_nonneg_right (le_abs_self _) hE0)
-      have hC1 : |deriv (CsRad P χ R0 s) ξ| ≤ |Kc1| * J ^ (-P.r) := by
-        refine (abs_deriv_radAt_le hdC).trans ?_
-        have h := hKc1 R0 s hR01 hs0 (ξ • eR)
-        rw [norm_iteratedFDeriv_one, hjJ] at h
-        norm_num at h
-        exact h.trans (mul_le_mul_of_nonneg_right (le_abs_self _) hE0)
-      have hDl : P.cx - K1 * J ^ (-P.r) ≤ D := by
-        have := neg_abs_le (deriv P.U ξ)
-        rw [hD, hK1, add_mul]; linarith
-      have hJr : 8 * K1 / P.cx + 1 ≤ J ^ (P.r - 1) := by
-        rw [← hξ0r]
-        exact Real.rpow_le_rpow (by linarith) (hξ0'.trans hξJ) hr1.le
-      have hJr0 : 0 < J ^ (P.r - 1) := Real.rpow_pos_of_pos hJ0 _
-      have hEJ : J ^ (-P.r) * J ^ (P.r - 1) * J = 1 := by
-        rw [← Real.rpow_add hJ0, show -P.r + (P.r - 1) = -1 by ring, Real.rpow_neg_one,
-          inv_mul_cancel₀ hJ0.ne']
-      have hKE : K1 * J ^ (-P.r) ≤ P.cx / 8 / J := kE_le hK10 hE0 hJ0 hcx hJr hEJ
-      have hxg : ξ * g ≤ (q - 1) / q := by
-        rw [hg, hq]; exact xg_le hc3pos hξ.le hξJ hJ0
-      have hMg : M * g ≤ P.cx / 4 / q := by
-        calc M * g ≤ M * (c3 / q) := mul_le_mul_of_nonneg_left hgq hM0
-          _ = M * c3 / q := by ring
-          _ ≤ P.cx / 4 / q := div_le_div_of_nonneg_right hc3c hq0.le
-      have hAB : A + B ≤ P.cx * ξ + M := by
-        have := le_abs_self (P.U ξ); rw [hA, hM]; linarith
-      have hqJ : q ≤ 2 * J := by
-        rw [hq]; have := mul_le_mul_of_nonneg_right hc3a hJ0.le; linarith
-      exact coercive_est_far hDl hKE hAB hg0 hxg hMg hqJ hq0 hJ0 hcx (min_le_right _ _)
+  have main : (A + B) * g - D ≤ -(min (c0 / 2) (P.cx / 4) / J) := exists_coercive_main hχ hrep hKv1
+      hKc1 hcx hcxr hr1.le hM hM0 hK1 hK10 hξ01 hξ0r hc3pos hc3a hc3b hc3c hs0 hξ hR01
+      hR0ξ hJ1 hJ0 hξJ
+      hq hq0 hA hD hBpos hA0 hjJ hUb hBb hg hg0 hgq hgc hμ0
   have hE : A * (p' * q + φb ξ * (c3 * ξ / J)) / (φb ξ * q) +
       B * |p' * q + φb ξ * (c3 * ξ / J)| / (φb ξ * q) - D ≤
         -(min (c0 / 2) (P.cx / 4) / J) := by linarith

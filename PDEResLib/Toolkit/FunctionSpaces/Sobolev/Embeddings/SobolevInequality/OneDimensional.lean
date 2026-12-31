@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.TestFunctionBound
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # `W₀^{1,1} ⊂ L^∞` in dimension one

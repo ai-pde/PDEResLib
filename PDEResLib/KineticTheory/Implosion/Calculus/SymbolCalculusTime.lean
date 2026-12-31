@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Implosion.Calculus.SymbolCalculus
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # The symbol calculus on a time window `τ ∈ [−T, T]` (negative times included)
@@ -173,7 +172,7 @@ theorem cutoff_deriv_T (ψ : Vel 3 → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     _ = _ := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, mul_pow]; ring
 
 /-- `R^{−r+1} ≲ ⟨X⟩^{−r+1}` where `⟨X⟩ ≤ κ R`. -/
-theorem rpow_le_of_bracket_le_T {R κ : ℝ} (_hR : 0 < R) (hκ : 0 < κ) {X : Vel 3}
+theorem rpow_le_of_bracket_le_T {R κ : ℝ} (hκ : 0 < κ) {X : Vel 3}
     (hJR : bracket X ≤ κ * R) : R ^ (-B.r + 1) ≤ κ ^ (B.r - 1) * bracket X ^ (-B.r + 1) := by
   have hJ := bracket_pos X
   have e1 : R ^ (-B.r + 1) ≤ (bracket X / κ) ^ (-B.r + 1) :=
@@ -246,7 +245,7 @@ theorem symb_Cs_T : SymbFam (AdmT T) (fun τ ↦ B.Cs τ) (fun τ ↦ B.Cs τ) :
   have hkle : ((k : ℕ∞) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by exact_mod_cast le_top
   have hA1 : ContDiffAt ℝ k (fun Z ↦ sf Z * χR Z) X := (hsfc.mul hχc).contDiffAt.of_le hkle
   have hA2 : ContDiffAt ℝ k (cR • ψR) X := (hψc.const_smul cR).contDiffAt.of_le hkle
-  show ‖iteratedFDeriv ℝ k (B.Cs τ) X‖ ≤ _
+  change ‖iteratedFDeriv ℝ k (B.Cs τ) X‖ ≤ _
   conv_lhs => rw [hCs, _root_.iteratedFDeriv_add_apply hA1 hA2,
     iteratedFDeriv_const_smul_apply (hψc.contDiffAt.of_le hkle)]
   have h1 : ‖iteratedFDeriv ℝ k (fun Z ↦ sf Z * χR Z) X‖ ≤
@@ -285,7 +284,7 @@ theorem symb_Cs_T : SymbFam (AdmT T) (fun τ ↦ B.Cs τ) (fun τ ↦ B.Cs τ) :
     by_cases hz : iteratedFDeriv ℝ k ψR X = 0
     · rw [hz, norm_zero, mul_zero]; positivity
     obtain ⟨hb1, hb2⟩ := hMψ R hR1 X
-    have hcRle := rpow_le_of_bracket_le_T B hR0 hκ0 (hb2 hz)
+    have hcRle := rpow_le_of_bracket_le_T B hκ0 (hb2 hz)
     calc cR * ‖iteratedFDeriv ℝ k ψR X‖ ≤ (κ ^ (B.r - 1) * J) * (Mψ * (bracket X)⁻¹ ^ k) :=
           mul_le_mul hcRle hb1 (norm_nonneg _) (by positivity)
       _ = _ := by ring
@@ -497,7 +496,8 @@ theorem dsymT_normSq : IsDSymbol (AdmT T) (gXt B) (gVt B) (fun _ _ _ ↦ 1)
   have e : (jvT B τ X V)⁻¹ ^ 2 * jvT B τ X V = (jvT B τ X V)⁻¹ := by field_simp
   rw [e, mul_one]
   have : (jvT B τ X V)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ h1
-  have : (jvT B τ X V)⁻¹ * (jvT B τ X V)⁻¹ ≤ 1 := (mul_le_of_le_one_left (by positivity) this).trans this
+  have : (jvT B τ X V)⁻¹ * (jvT B τ X V)⁻¹ ≤ 1 :=
+    (mul_le_of_le_one_left (by positivity) this).trans this
   have : jvT B τ X V * (jvT B τ X V)⁻¹ = 1 := mul_inv_cancel₀ h0.ne'
   linarith
 
@@ -661,7 +661,7 @@ theorem symb_chi_T : SymbFam (AdmT T) (fun τ ↦ chiR B τ) (fun _ _ ↦ 1) := 
   refine ⟨fun τ _ ↦ B.contDiff_χ.comp (contDiff_id.const_smul _), fun k ↦ ?_⟩
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · refine ⟨1, fun τ _ X ↦ ?_⟩
-    show ‖iteratedFDeriv ℝ 0 (chiR B τ) X‖ ≤ 1 * 1 * (bracket X)⁻¹ ^ 0
+    change ‖iteratedFDeriv ℝ 0 (chiR B τ) X‖ ≤ 1 * 1 * (bracket X)⁻¹ ^ 0
     rw [norm_iteratedFDeriv_zero, chiR, Real.norm_of_nonneg (B.χ_nonneg _)]
     simpa using B.χ_le_one _
   obtain ⟨M, -, hM⟩ := cutoff_deriv_T B.χ B.contDiff_χ (Background.SpAux.locConst_χ B) hk.ne'
@@ -760,7 +760,7 @@ theorem contDiff_refPoly_T (i : Fin 5) : ContDiff ℝ ∞ (refPoly i) := by
   · exact contDiff_const.mul (hc 0)
   · exact contDiff_const.mul (hc 1)
   · exact contDiff_const.mul (hc 2)
-  · show ContDiff ℝ ∞ (fun v : Vel 3 ↦ (kappa * ‖v‖ ^ 2 - 3) / √6)
+  · change ContDiff ℝ ∞ (fun v : Vel 3 ↦ (kappa * ‖v‖ ^ 2 - 3) / √6)
     exact ((contDiff_const.mul (contDiff_norm_sq ℝ)).sub contDiff_const).div_const _
 
 /-- `pᵢ µ^{1/2}` is smooth. -/

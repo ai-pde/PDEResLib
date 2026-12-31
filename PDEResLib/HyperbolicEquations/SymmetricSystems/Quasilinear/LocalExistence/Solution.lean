@@ -194,13 +194,13 @@ theorem IsSolutionOn.isClassicalSolution {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
       (ae_of_all _ fun t ht ↦ hR t (Ioc_subset_Icc_self ht)))
   have heq : ∀ t ∈ Icc 0 T, w' t = w t := by
     intro t ht
-    refine Subtype.ext (pointwise_injective hs0 (mem_realSubmodule.1 (w' t).2)
-      (mem_realSubmodule.1 (w t).2) ?_)
+    refine Subtype.ext (pointwise_injective hs0 (mem_realSubmodule.1 (w' t).property)
+      (mem_realSubmodule.1 (w t).property) ?_)
     funext x i
     have hcont : ContinuousOn (fun τ ↦ (pointwise n m hs0 (w' τ : 𝐇[n, m] s) x i,
         pointwise n m hs0 (w τ : 𝐇[n, m] s) x i)) (Icc 0 T) :=
       ((continuous_apply i).comp_continuousOn (hw'cl.1 x)).prodMk (hφc x i)
-    refine mem_diagonal_iff.1 (forall_mem_of_ae hT hcont isClosed_diagonal ?_ t ht)
+    refine mem_diagonal_iff.1 (forall_mem_of_ae hT.ne hcont isClosed_diagonal ?_ t ht)
     filter_upwards [hw'w] with τ hτ
     rw [mem_diagonal_iff, hτ]
   exact isClassicalSolution_congr hw'cl fun t ht ↦ by simp only [heq t ht]
@@ -220,13 +220,13 @@ theorem isSolutionOn_of_classical (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ}
   have hFt := intervalIntegrable_drift_self a hs hw hRb ht
   have hr : inclusion _ (s' := s - 1) (by linarith) (w 0 : 𝐇[n, m] s)
       - ∫ τ in (0 : ℝ)..t, drift a hs (w τ) (w τ) ∈ realSubmodule (Sp n) (s - 1) (Fin m) :=
-    sub_mem ((mem_realSubmodule.1 (w 0).2).inclusion _)
+    sub_mem ((mem_realSubmodule.1 (w 0).property).inclusion _)
       (intervalIntegral_mem_realSubmodule fun τ ↦ isReal_drift a hs _ _)
-  refine pointwise_injective hr1 ((mem_realSubmodule.1 (w t).2).inclusion _)
+  refine pointwise_injective hr1 ((mem_realSubmodule.1 (w t).property).inclusion _)
     (mem_realSubmodule.1 hr) ?_
   funext x i
   have hcomm := (pointwiseCLM hr1 x i).intervalIntegral_comp_comm hFt
-  show pointwiseCLM hr1 x i _ = pointwiseCLM hr1 x i _
+  change pointwiseCLM hr1 x i _ = pointwiseCLM hr1 x i _
   rw [map_sub, ← hcomm]
   simp only [pointwiseCLM_apply]
   rw [pointwise_incl _ hs0, pointwise_incl _ hs0]
@@ -260,7 +260,7 @@ theorem isSolutionOn_unique {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ} {w w' : ℝ �
   rw [h0] at hq'
   have hae := quasi_uniqueness a hs hq' hq
   intro t ht
-  refine Subtype.ext (inclusion_injective hs1 (mem_diagonal_iff.1 (forall_mem_of_ae hT
+  refine Subtype.ext (inclusion_injective hs1 (mem_diagonal_iff.1 (forall_mem_of_ae hT.ne
     (h'.continuousOn_incl.prodMk h.continuousOn_incl) isClosed_diagonal ?_ t ht)))
   filter_upwards [hae] with τ hτ
   rw [mem_diagonal_iff, hτ]

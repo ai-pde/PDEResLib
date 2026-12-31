@@ -75,11 +75,12 @@ theorem HasLipschitzBoundary.fracDiffENorm_lt_top_of_fracDiffENorm (hL : HasLips
     · obtain ⟨C, hC, hle⟩ := exists_fracDiffENorm_le_mul (μ := μ) (G := G) hb
         (zero_lt_one.trans_le hq1).ne' hqp hσθ
       exact (hle g hg.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hC.lt_top hgθ.lt_top)
-    · exact fracDiffENorm_lt_top_of_le hp1 hp hb.measure_lt_top.ne hσ0 hσθ.le hg.aestronglyMeasurable hgθ hg.eLpNorm_ne_top
+    · exact fracDiffENorm_lt_top_of_le hp1 hp hb.measure_lt_top.ne hσ0 hσθ.le
+        hg.aestronglyMeasurable hgθ hg.eLpNorm_ne_top
   have hMorrey : n < θ * p.toReal → fracDiffENorm μ Ω ⊤ (θ - n / p.toReal) g < ⊤ := fun hθn ↦ by
-    obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le (μ := μ) (G := G) hb hΩ hp1 hp hθ0
-      hθ1 hθn
-    exact (hle g hg.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2
+    obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le (μ := μ) (G := G) hb hp1 hp hθn
+    exact (hle g hg.aestronglyMeasurable).trans_lt
+      (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2
       ⟨hg.eLpNorm_lt_top, hgθ.lt_top⟩))
   -- `q = ∞`: Morrey
   rcases eq_or_ne q ⊤ with rfl | hqt
@@ -96,7 +97,8 @@ theorem HasLipschitzBoundary.fracDiffENorm_lt_top_of_fracDiffENorm (hL : HasLips
   · -- Hölder leg
     set α := θ - n / p.toReal
     have hH := hMorrey hθn
-    have h := fracDiffENorm_rpow_le_of_fracDiffENorm_top (μ := μ) (Ω := Ω) (g := g) hg.aestronglyMeasurable hp0
+    have h := fracDiffENorm_rpow_le_of_fracDiffENorm_top (μ := μ) (Ω := Ω) (g := g)
+      hg.aestronglyMeasurable hp0
       hpq.le hqt hH.ne σ
     set τ := (σ * q.toReal - α * (q.toReal - p.toReal)) / p.toReal
     have hτθ : τ ≤ θ := by
@@ -199,7 +201,8 @@ theorem HasLipschitzBoundary.fracDiffENorm_lt_top_of_fracDiffENorm (hL : HasLips
         have : σ * (θ / n - η) - (D / n + σ / n - η) * θ = η * (θ - σ) - θ * D / n := by ring
         linarith
       exact lt_of_mul_lt_mul_right key hden.le
-    exact fracDiffENorm_lt_top_of_fracDiffENorm_ne_top hb hp0 hp hq₂1 hq₂t hϑ0 hϑ1 hrel hσϑ hg.aestronglyMeasurable hgθ
+    exact fracDiffENorm_lt_top_of_fracDiffENorm_ne_top hb hp0 hp hq₂1 hq₂t hϑ0 hϑ1 hrel hσϑ
+      hg.aestronglyMeasurable hgθ
         hg₂
 
 end SameBand

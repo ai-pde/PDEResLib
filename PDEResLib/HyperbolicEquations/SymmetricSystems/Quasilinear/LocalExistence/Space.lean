@@ -6,7 +6,8 @@ import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Kato.Basic
 
 The `ℝⁿ` counterpart of `FluidEquations/…/Incompressible/LocalExistence/TorusHs/Space.lean`.
 Because of the loss of a derivative, the solution map of the linearized problem is a contraction
-only in `L²` on an `Hˢ`-bounded set (Kato's two-norm scheme, `Hyperbolic/Kato/Basic.lean`). The space is
+only in `L²` on an `Hˢ`-bounded set (Kato's two-norm scheme, `Hyperbolic/Kato/Basic.lean`). The
+space is
 
   `X_{T,R} = Kato.paths T B_R = {g ∈ C([0,T]; L²) : g(t) ∈ B_R for all t}`,
   `B_R = incl(Hˢ_ℝ ∩ B̄_R(0)) ⊂ L²`,
@@ -73,7 +74,7 @@ theorem isClosed_ballL2 (hs : (n : ℝ) / 2 + 1 < s) (R : ℝ) :
     dist_zero_right]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, ⟨x.2, by simpa using hx⟩, (l2emb_apply hs x).symm⟩
+    exact ⟨x, ⟨x.property, by simpa using hx⟩, (l2emb_apply hs x).symm⟩
   · rintro ⟨x, ⟨hx, hxR⟩, rfl⟩
     exact ⟨⟨x, hx⟩, by simpa using hxR, l2emb_apply hs ⟨x, hx⟩⟩
 
@@ -92,7 +93,7 @@ theorem stronglyMeasurable_lift (hs : (n : ℝ) / 2 + 1 < s) {T R : ℝ} (hT : 0
   set K := realSubmodule (Sp n) s (Fin m)
   have hmem : ∀ N (x : 𝐇ᵣ[n, m] s),
       projSmooth _ (N : ℝ) h0 (l2emb n m hs x) ∈ K := fun N x ↦
-    IsRealVector.projSmooth _ h0 (IsRealVector.inclusion h0 x.2)
+    IsRealVector.projSmooth _ h0 (IsRealVector.inclusion h0 x.property)
   refine Kato.stronglyMeasurable_lift _ hT (fun t ↦ image_subset_range _ _ (hg t))
     (fun N y ↦ K.orthogonalProjectionOnto (projSmooth _ (N : ℝ) h0 y))
     (fun N ↦ K.orthogonalProjectionOnto.continuous.comp (projSmooth _ (N : ℝ) h0).continuous)

@@ -1,7 +1,4 @@
 import PDEResLib.ConvexIntegration.Operators.Antidivergence
-import PDEResLib.ConvexIntegration.Torus.Integration
-import PDEResLib.ConvexIntegration.Torus.SmoothNorms
-import Mathlib.Data.Matrix.Mul
 
 /-!
 # The bilinear antidivergence (Lemma 2.3 of Modena–Székelyhidi)
@@ -160,7 +157,7 @@ theorem div_bilinearAntidiv {n : ℕ} {f h : (Fin (n + 1) → ℝ) → ℝ} (hf 
       neg_zero]
   have hfd : Differentiable ℝ f := hfc1.differentiable one_ne_zero
   have hRd : Differentiable ℝ (antidiv h) := hRc.differentiable one_ne_zero
-  show div ((fun x ↦ f x • antidiv h x) - antidiv w) = _
+  change div ((fun x ↦ f x • antidiv h x) - antidiv w) = _
   rw [div_sub (F := fun x ↦ f x • antidiv h x) (hfd.smul hRd)
     ((contDiff_antidiv hwc).differentiable one_ne_zero), div_smul hfd hRd,
     div_antidiv_of_integral_eq_zero hw hwc hw0, div_antidiv_of_integral_eq_zero hh hhc hh0]

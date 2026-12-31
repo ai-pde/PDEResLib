@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.GeneralEmbedding
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Zero
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkpDeriv
 
 /-!
 # Interior smoothness: `⋂ₖ W^{k,p}(Ω) ⊆ C^∞(Ω)`
@@ -51,10 +50,11 @@ section Gluing
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Gluing local representatives**: if every point of `Ω` has a ball in `Ω` on which `u`
 agrees a.e. with a function of class `Cᵐ` on that ball, then `u` agrees a.e. on `Ω` with a
 function of class `Cᵐ` on `Ω`. -/
-theorem exists_contDiffOn_ae_eq_of_local {m : ℕ∞} {u : E → G}
+theorem exists_contDiffOn_ae_eq_of_local [μ.IsOpenPosMeasure] {m : ℕ∞} {u : E → G}
     (h : ∀ x ∈ (Ω : Set E), ∃ r > 0, ball x r ⊆ Ω ∧ ∃ g : E → G, ContDiffOn ℝ m g (ball x r) ∧
       u =ᵐ[μ.restrict (ball x r)] g) :
     ∃ g : E → G, ContDiffOn ℝ m g Ω ∧ u =ᵐ[μ.restrict Ω] g := by
@@ -89,8 +89,8 @@ theorem exists_contDiffOn_ae_eq_of_local {m : ℕ∞} {u : E → G}
     refine ae_restrict_of_ae_restrict_of_subset hΩU ?_
     rw [ae_restrict_biUnion_iff _ hTc]
     intro x _
-    filter_upwards [hgu x x.2, ae_restrict_mem isOpen_ball.measurableSet] with z hz hzB
-    rw [hz, hGeq x x.2 hzB]
+    filter_upwards [hgu x x.property, ae_restrict_mem isOpen_ball.measurableSet] with z hz hzB
+    rw [hz, hGeq x x.property hzB]
 
 end Gluing
 

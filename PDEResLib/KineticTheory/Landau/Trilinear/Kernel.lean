@@ -1,6 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Linearized.Basic
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # Landau trilinear estimates: kernel and diffusion-matrix bounds (BCGJVY §5.1)
@@ -50,7 +48,7 @@ theorem abs_inner_kernel_le (γ : ℝ) (z x y : Vel d) :
   (abs_real_inner_le_norm _ _).trans (by gcongr; exact norm_kernel_le γ z x)
 
 /-- `|(∇ · Φ)(z)| ≤ |d − 1| |z|^{γ+1}` for `γ ≥ −1`. -/
-theorem norm_kernelDiv_le {γ : ℝ} (_hγ : -1 ≤ γ) (z : Vel d) :
+theorem norm_kernelDiv_le {γ : ℝ} (z : Vel d) :
     ‖kernelDiv γ z‖ ≤ |(d : ℝ) - 1| * ‖z‖ ^ (γ + 1) := by
   by_cases hz : z = 0
   · subst hz; simp only [kernelDiv, smul_zero, norm_zero]; positivity
@@ -79,7 +77,7 @@ theorem norm_smul_kernelDiv_le {γ : ℝ} (hγ : -1 ≤ γ) (c : ℝ) (a v w : V
   rw [norm_smul, Real.norm_eq_abs]
   calc |c| * ‖kernelDiv γ (v - w)‖
       ≤ |c| * (|(d : ℝ) - 1| * ((1 + ‖v - a‖) ^ (γ + 1) * (1 + ‖w - a‖) ^ (γ + 1))) := by
-        gcongr; exact (norm_kernelDiv_le hγ _).trans (by gcongr)
+        gcongr; exact (norm_kernelDiv_le _).trans (by gcongr)
     _ = _ := by ring
 
 /-- From `∫ ⟨w⟩^k f` integrable to `∫ ⟨w⟩^k |f|` integrable. -/
@@ -568,7 +566,8 @@ theorem exists_inner_diffMatrix_maxwellian_ge_norm_sq (hd : 2 ≤ d) {γ ρ θ :
           have hrd : r ^ d * r ^ 2 ≤ r := by
             calc r ^ d * r ^ 2 ≤ 1 * r := by
                   rw [sq, ← mul_assoc]
-                  exact mul_le_mul ((mul_le_of_le_one_left hr0.le (pow_le_one₀ hr0.le hr1)).trans hr1) le_rfl
+                  exact mul_le_mul
+                    ((mul_le_of_le_one_left hr0.le (pow_le_one₀ hr0.le hr1)).trans hr1) le_rfl
                     hr0.le zero_le_one
               _ = r := one_mul r
           have : r ^ d * V1 * (Mx * (r ^ 2 * ‖ξ‖ ^ 2)) = (Mx * V1) * (r ^ d * r ^ 2) * ‖ξ‖ ^ 2 := by

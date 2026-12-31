@@ -1,11 +1,9 @@
-import PDEResLib.KineticTheory.Implosion.CollisionInterface
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import PDEResLib.KineticTheory.Implosion.Framework.CollisionInterface
 
 /-!
 # Self-similar ansatz and background (BCGJVY §2.1–2.2)
 
-Part of `KineticTheory/Implosion/SelfSimilar.lean` (see there for the overview). The kinetic
+Part of `KineticTheory/Implosion/SelfSimilar/All.lean` (see there for the overview). The kinetic
 equation and its self-similar form (`IsKineticSolution`, `IsSelfSimilarSolution`, `ssLift`,
 `collision_rescale`, `isKineticSolution_of_selfSimilar`), the exponents (`omega`, `etaBar`,
 `critical_scaling`), and the background profile (`Background`, `Rs`, `Cs`, `rhoS`, `thetaS`,
@@ -258,7 +256,7 @@ theorem cx_mul_etaBar {r : ℝ} (hr : r ≠ 0) :
 
 /-- **Critical scaling** (2.32): for `ρ_λ(X) = λ^{3c_v} ρ(λ^{−c_x} X)`,
 `∫ ρ_λ² |X|^{η̄} = ∫ ρ² |X|^{η̄}`. -/
-theorem critical_scaling {r : ℝ} (hr : 0 < r) (ρ : Vel 3 → ℝ) {lam : ℝ} (hlam : 0 < lam) :
+theorem critical_scaling {r : ℝ} (hr : r ≠ 0) (ρ : Vel 3 → ℝ) {lam : ℝ} (hlam : 0 < lam) :
     ∫ X : Vel 3, (lam ^ (3 * (1 / r - 1)) * ρ (lam ^ (-(1 / r)) • X)) ^ 2 * ‖X‖ ^ etaBar r =
       ∫ X : Vel 3, ρ X ^ 2 * ‖X‖ ^ etaBar r := by
   set R : ℝ := lam ^ (-(1 / r)) with hR
@@ -304,14 +302,21 @@ structure Background where
   P : ImplodingProfile
   /-- The cutoff function `χ`. -/
   χ : Vel 3 → ℝ
+  /-- The cutoff is smooth. -/
   contDiff_χ : ContDiff ℝ ∞ χ
+  /-- The cutoff is radial. -/
   χ_radial : ∀ X Y : Vel 3, ‖X‖ = ‖Y‖ → χ X = χ Y
+  /-- The cutoff is nonnegative. -/
   χ_nonneg : ∀ X, 0 ≤ χ X
+  /-- The cutoff is at most `1`. -/
   χ_le_one : ∀ X, χ X ≤ 1
+  /-- The cutoff is `1` on the closed unit ball. -/
   χ_eq_one : ∀ X : Vel 3, ‖X‖ ≤ 1 → χ X = 1
+  /-- The cutoff vanishes outside the open ball of radius `2`. -/
   χ_eq_zero : ∀ X : Vel 3, 2 ≤ ‖X‖ → χ X = 0
   /-- The cutoff radius at `s = 0`. -/
   R0 : ℝ
+  /-- The cutoff radius is at least `1`. -/
   one_le_R0 : 1 ≤ R0
 
 namespace Background

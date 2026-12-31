@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.MicroBoundGen
+import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Main.MicroBoundGen
 
 /-!
 # Proposition 9.5, (9.58a): the microscopic part of the `E_{k+1,η_}` inequality

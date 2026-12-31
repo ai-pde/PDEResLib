@@ -1,9 +1,8 @@
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.SoftPotentials
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.MainEstimates.SoftPotentials
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.TripleNormCoercivity.AngularLimit
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.CollisionEnergy.CollisionDifferenceEnergy
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.TestCutoff
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.TestEnergy
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.TestCancellation
 
 /-! # The sharp soft-potential test-increment bound on the Schwartz core -/
 
@@ -24,6 +23,7 @@ local notation "cS" => SchwartzMap.postcompCLM (E := V₃) Complex.ofRealCLM
 local notation "Hnorm(" s ", " h ")" =>
   ‖(BesselPotentialSpace.ofSchwartz (cS h) : PDEResLib.BesselPotentialSpace V₃ ℂ s 2)‖ₑ
 
+/-- The weak form of a cutoff kernel on the diagonal, as an integral over collisions. -/
 private theorem cutoff_weakCollision_eq_integral {K : CollisionKernel 3}
     (hk : Measurable K.kin) (hb : Measurable K.ang) (f h : S)
     (hi : Integrable (fun x : Z ↦ f x.1.2 * h x.1.1 *
@@ -42,6 +42,8 @@ private theorem cutoff_weakCollision_eq_integral {K : CollisionKernel 3}
   congr 1
   ring
 
+/-- For a cutoff kernel the collision energy is bounded by the weak form and the cancellation term.
+-/
 private theorem cutoff_energy_le_weak_and_cancellation
     {J : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (ht : HasAngularTailBound J s C)
     (hfwd : IsForwardSupported J) (hs : s < 1) (hγ : -3 < γ) (hγ' : γ ≤ -1)
@@ -103,6 +105,7 @@ private theorem cutoff_energy_le_weak_and_cancellation
   refine eNorm_sub_le.trans_eq ?_
   rw [eNorm_mul, show ‖(2 : ℝ)‖ₑ = 2 by rw [← ofReal_norm]; norm_num, add_comm]
 
+/-- The cancellation term is bounded by a convolution with a power of the relative speed. -/
 private theorem enorm_cancellation_diagonal_le
     {J : CollisionKernel 3} {ε γ : ℝ} {D : ℝ≥0∞}
     (hD : ∀ r ≥ 0, ‖cancellationKernel 3 (fun u t ↦ u ^ γ * J.ang t) ε r‖ₑ ≤
@@ -136,9 +139,10 @@ private theorem enorm_cancellation_diagonal_le
     simp only [G, mul_assoc]
     rw [lintegral_const_mul _ (by fun_prop)]
 
+/-- The cutoff weak forms on the diagonal converge as the cutoff is removed. -/
 private theorem tendsto_power_cutoff_diagonal
     {J : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (ht : HasAngularTailBound J s C)
-    (hs₀ : 0 < s) (hs : s < 1) (hγ : -3 < γ)
+    (hs₀ : 0 ≤ s) (hs : s < 1) (hγ : -3 < γ)
     (hkin : ∀ r ≥ 0, J.kin r = r ^ γ) (hk : Measurable J.kin) (f h : S) :
     Tendsto (fun ε ↦ Cutoff.weakCollision (J.angularTruncation ε) f h (cS h))
       (𝓝[>] 0) (𝓝 (weakCollision J f h (cS h))) := by
@@ -154,12 +158,13 @@ private theorem tendsto_power_cutoff_diagonal
     (ht.hasFiniteMomentumTransfer (by decide) hs) hk f.continuous.measurable.aemeasurable
     h.continuous.measurable.aemeasurable H.differentiable
     (SchwartzMap.norm_le_seminorm ℝ H) (SchwartzMap.norm_le_seminorm ℝ D) hL
-  refine (ht.integrable_schwartz_remainderWeight_rpow (by decide) hs₀.le hs
+  refine (ht.integrable_schwartz_remainderWeight_rpow (by decide) hs₀ hs
     (by simpa using hγ) hk hkin f h).congr (ae_of_all _ fun p ↦ ?_)
   dsimp only
   rw [remainderWeight_eq_kin_mul J]
   ring
 
+/-- The cutoff energy increases as the cutoff angle decreases. -/
 private theorem cutoff_energy_mono {J : CollisionKernel 3} {a b : ℝ} (hab : a ≤ b)
     (f h : V₃ → ℝ) :
     collisionDifferenceEnergyWith (J.angularTruncation b) f h ≤
@@ -175,9 +180,10 @@ private theorem cutoff_energy_mono {J : CollisionKernel 3} {a b : ℝ} (hab : a 
     exact bot_le
   · exact le_rfl
 
+/-- A uniform bound for the cancellation terms gives the energy bound without cutoff. -/
 private theorem remove_cutoff_of_diagonal_bound
     {J : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (ht : HasAngularTailBound J s C)
-    (hfwd : IsForwardSupported J) (hs₀ : 0 < s) (hs : s < 1) (hγ : -3 < γ) (hγ' : γ ≤ -1)
+    (hfwd : IsForwardSupported J) (hs₀ : 0 ≤ s) (hs : s < 1) (hγ : -3 < γ) (hγ' : γ ≤ -1)
     (hkin : ∀ r ≥ 0, J.kin r = r ^ γ) (hk : Measurable J.kin)
     (f h : S) (hf : ∀ v, 0 ≤ f v) {A : ℝ≥0∞}
     (hA : ∀ ε > 0, ‖∫ x : V₃ × V₃, f x.2 *
@@ -244,7 +250,7 @@ theorem exists_collisionDifferenceEnergyWith_le_sobolev_of_nonneg
     refine (mul_le_mul_right (htest f.continuous.measurable h) _).trans ?_
     rw [← mul_assoc, ← mul_assoc]
     exact mul_le_mul' (mul_le_mul_right (le_add_left le_rfl) _) (pow_le_pow_left hHs _)
-  refine (remove_cutoff_of_diagonal_bound ht hfwd hs₀ hs hγ (by linarith)
+  refine (remove_cutoff_of_diagonal_bound ht hfwd hs₀.le hs hγ (by linarith)
     hkin hk f h hf hcancel₁).trans ?_
   calc
     _ ≤ 2 * (B * P * T) + D * A * P * T :=

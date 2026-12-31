@@ -56,7 +56,7 @@ pairing `(f, v)`:
 def IsWeakSolution (P : ParabolicCoeffs d)
     (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))))
     (u : H1Zero volume Ω ℝ) : Prop :=
-  ∀ v : H1Zero volume Ω ℝ, parabilinform P u v = inner ℝ f (v.1.toLp)
+  ∀ v : H1Zero volume Ω ℝ, parabilinform P u v = inner ℝ f (v.val.toLp)
 
 /-- The bilinear form `B(u,v) = parabilinform P u v` packaged as a continuous
 bilinear map `H¹₀ →L H¹₀ →L ℝ`, for Lax–Milgram. Bilinearity comes from
@@ -72,7 +72,7 @@ noncomputable def bilinCLM (P : ParabolicCoeffs d) {M : ℝ} (hM : P.IsBounded M
       (fun k u v ↦ (parabilinform_smul_right P k u v).trans (smul_eq_mul k _).symm))
     (M * ((d : ℝ) ^ 2 + (d : ℝ) + 1))
     (fun u v ↦ by
-      show ‖parabilinform P u v‖ ≤ M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖u‖ * ‖v‖
+      change ‖parabilinform P u v‖ ≤ M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖u‖ * ‖v‖
       rw [Real.norm_eq_abs]
       exact parabilinform_bound P M hM u v)
 
@@ -86,7 +86,7 @@ principal part. -/
 lemma parabilinform_of_secondOrderOnly (P : ParabolicCoeffs d)
     (h2 : IsSecondOrderOnly P) (u v : H1Zero volume Ω ℝ) :
     parabilinform P u v = ∫ x in Ω, (∑ i, ∑ j,
-      P.a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x) := by
+      P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x) := by
   unfold parabilinform
   refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   simp [h2.1, h2.2]
@@ -94,7 +94,7 @@ lemma parabilinform_of_secondOrderOnly (P : ParabolicCoeffs d)
 /-- The principal lower bound `θ Σᵢ ‖∂ᵢu‖² ≤ B(u,u)` for a second-order-only operator. -/
 private lemma le_parabilinform_self (P : ParabolicCoeffs d) {M θ : ℝ} (hM : P.IsBounded M)
     (h2 : IsSecondOrderOnly P) (hP_ell : P.IsUniformlyParabolic Ω θ) (u : H1Zero volume Ω ℝ) :
-    θ * ∑ i, ‖u.1.partialDerivLp i le_rfl‖ ^ 2 ≤ parabilinform P u u := by
+    θ * ∑ i, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 ≤ parabilinform P u u := by
   have h := parabilinform_principal_lower P hP_ell hM.1 u
   simp_rw [← norm_sq_eq_integral_mul_self] at h
   rw [parabilinform_of_secondOrderOnly P h2 u u]
@@ -109,18 +109,18 @@ theorem bilinCLM_isCoercive (P : ParabolicCoeffs d) {M θ Cp : ℝ}
     (hM : P.IsBounded M) (h2 : IsSecondOrderOnly P)
     (hP_ell : P.IsUniformlyParabolic Ω θ) (hCp : 0 ≤ Cp)
     (hPoincare : ∀ u : H1Zero volume Ω ℝ,
-      ‖u.1.toLp‖ ^ 2 ≤ Cp * ‖u.1.derivLp 1 le_rfl‖ ^ 2) :
+      ‖u.val.toLp‖ ^ 2 ≤ Cp * ‖u.val.derivLp 1 le_rfl‖ ^ 2) :
     IsCoercive (bilinCLM (Ω := Ω) P hM) := by
   have hθ : 0 < θ := hP_ell.1
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
   refine ⟨θ / (1 + Cp), div_pos hθ h1Cp, fun u ↦ ?_⟩
   -- the gradient part of the H¹ norm
-  set T := ∑ i : Fin d, ‖u.1.partialDerivLp i le_rfl‖ ^ 2 with hT
+  set T := ∑ i : Fin d, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 with hT
   -- principal lower bound: θ T ≤ B u u
   have hgrad : θ * T ≤ bilinCLM (Ω := Ω) P hM u u := le_parabilinform_self P hM h2 hP_ell u
   -- norm split and Poincaré
-  have hsplit : ‖u‖ ^ 2 = ‖u.1.toLp‖ ^ 2 + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.1
-  have hPoin : ‖u.1.toLp‖ ^ 2 ≤ Cp * T := by
+  have hsplit : ‖u‖ ^ 2 = ‖u.val.toLp‖ ^ 2 + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
+  have hPoin : ‖u.val.toLp‖ ^ 2 ≤ Cp * T := by
     have h := hPoincare u
     rwa [WkpSpace.norm_derivLp_one_sq_eq_sum] at h
   -- combine: ‖u‖² ≤ (1 + Cp) T, hence (θ/(1+Cp)) ‖u‖² ≤ θ T ≤ B u u
@@ -144,12 +144,12 @@ theorem existsUnique_weakSolution (P : ParabolicCoeffs d) {M θ Cp : ℝ}
     (hM : P.IsBounded M) (h2 : IsSecondOrderOnly P)
     (hP_ell : P.IsUniformlyParabolic Ω θ) (hCp : 0 ≤ Cp)
     (hPoincare : ∀ u : H1Zero volume Ω ℝ,
-      ‖u.1.toLp‖ ^ 2 ≤ Cp * ‖u.1.derivLp 1 le_rfl‖ ^ 2)
+      ‖u.val.toLp‖ ^ 2 ≤ Cp * ‖u.val.derivLp 1 le_rfl‖ ^ 2)
     (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
     ∃! u : H1Zero volume Ω ℝ, IsWeakSolution P f u := by
   have hcoer := bilinCLM_isCoercive P hM h2 hP_ell hCp hPoincare
   set r := (HkZero.riesz volume Ω 1 ℝ).symm (HkNeg.ofLp volume Ω 1 ℝ f) with hr
-  have hrep : ∀ w, inner ℝ r w = inner ℝ f w.1.toLp := fun w ↦ by
+  have hrep : ∀ w, inner ℝ r w = inner ℝ f w.val.toLp := fun w ↦ by
     rw [hr, HkZero.inner_riesz_symm_apply, HkNeg.ofLp_apply]
   refine ⟨hcoer.continuousLinearEquivOfBilin.symm r, fun v ↦ ?_, fun u' hu' ↦ ?_⟩
   · -- `B(u₀, v) = ⟪equiv u₀, v⟫ = ⟪r, v⟫ = (f, v)_{L²}`
@@ -159,7 +159,7 @@ theorem existsUnique_weakSolution (P : ParabolicCoeffs d) {M θ Cp : ℝ}
     calc parabilinform P (hcoer.continuousLinearEquivOfBilin.symm r) v
         = bilinCLM (Ω := Ω) P hM (hcoer.continuousLinearEquivOfBilin.symm r) v := rfl
       _ = inner ℝ r v := h1.symm
-      _ = inner ℝ f v.1.toLp := hrep v
+      _ = inner ℝ f v.val.toLp := hrep v
   · -- uniqueness via the Lax–Milgram uniqueness lemma
     have hrep' : ∀ w, inner ℝ r w = bilinCLM (Ω := Ω) P hM u' w := fun w ↦ by
       rw [hrep w, bilinCLM_apply, hu' w]
@@ -181,17 +181,17 @@ theorem energy_estimate (P : ParabolicCoeffs d) {M θ : ℝ}
     (hP_ell : P.IsUniformlyParabolic Ω θ)
     (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) (u : H1Zero volume Ω ℝ)
     (hu : IsWeakSolution P f u) :
-    ∑ i : Fin d, ∫ x in Ω, u.1.partialDerivLp i le_rfl x * u.1.partialDerivLp i le_rfl x
-      ≤ 1 / (2 * θ) * (‖f‖ ^ 2 + ‖u.1.toLp‖ ^ 2) := by
+    ∑ i : Fin d, ∫ x in Ω, u.val.partialDerivLp i le_rfl x * u.val.partialDerivLp i le_rfl x
+      ≤ 1 / (2 * θ) * (‖f‖ ^ 2 + ‖u.val.toLp‖ ^ 2) := by
   have hθ : 0 < θ := hP_ell.1
   -- θ Σᵢ ∫ (∂ᵢu)² ≤ B(u,u) = (f, u)_{L²} ≤ ‖f‖‖u‖_{L²} ≤ (‖f‖² + ‖u‖²_{L²})/2
   have hlow := parabilinform_principal_lower P hP_ell hM.1 u
-  have hCS : inner ℝ f u.1.toLp ≤ ‖f‖ * ‖u.1.toLp‖ := real_inner_le_norm f u.1.toLp
-  have hyoung : ‖f‖ * ‖u.1.toLp‖ ≤ (‖f‖ ^ 2 + ‖u.1.toLp‖ ^ 2) / 2 := by
-    nlinarith [sq_nonneg (‖f‖ - ‖u.1.toLp‖)]
+  have hCS : inner ℝ f u.val.toLp ≤ ‖f‖ * ‖u.val.toLp‖ := real_inner_le_norm f u.val.toLp
+  have hyoung : ‖f‖ * ‖u.val.toLp‖ ≤ (‖f‖ ^ 2 + ‖u.val.toLp‖ ^ 2) / 2 := by
+    nlinarith [sq_nonneg (‖f‖ - ‖u.val.toLp‖)]
   have hchain : θ * (∑ i : Fin d,
-      ∫ x in Ω, u.1.partialDerivLp i le_rfl x * u.1.partialDerivLp i le_rfl x)
-      ≤ (‖f‖ ^ 2 + ‖u.1.toLp‖ ^ 2) / 2 := by
+      ∫ x in Ω, u.val.partialDerivLp i le_rfl x * u.val.partialDerivLp i le_rfl x)
+      ≤ (‖f‖ ^ 2 + ‖u.val.toLp‖ ^ 2) / 2 := by
     refine hlow.trans ?_
     rw [← parabilinform_of_secondOrderOnly P h2 u u, hu u]
     exact hCS.trans hyoung

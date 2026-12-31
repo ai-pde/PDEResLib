@@ -68,10 +68,12 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- The Fourier symbol of the Laplacian in Mathlib's normalisation: `-4π²‖ξ‖²`. -/
 def laplacianSymbol (ξ : E) : ℝ := -(4 * π ^ 2 * ‖ξ‖ ^ 2)
 
+/-- The symbol of the Laplacian is continuous. -/
 theorem continuous_laplacianSymbol : Continuous (laplacianSymbol (E := E)) := by
   unfold laplacianSymbol
   fun_prop
 
+/-- The symbol of the Laplacian is measurable. -/
 theorem measurable_laplacianSymbol [MeasurableSpace E] [OpensMeasurableSpace E] :
     Measurable fun ξ : E ↦ (laplacianSymbol ξ : ℂ) :=
   (Complex.continuous_ofReal.comp continuous_laplacianSymbol).measurable

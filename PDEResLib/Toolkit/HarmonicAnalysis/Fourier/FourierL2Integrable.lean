@@ -1,5 +1,4 @@
 import Mathlib.Analysis.Fourier.LpSpace
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 
 /-!
 # The `L²` Fourier transform of an `L¹ ∩ L²` function is the Fourier integral
@@ -32,11 +31,13 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
   [MeasurableSpace V] [BorelSpace V]
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The real inner product, as a bilinear map, is symmetric. -/
 lemma innerₗ_flip : (innerₗ V).flip = innerₗ V := by
   ext v w
   simp
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The negative of the real inner product is symmetric. -/
 lemma neg_innerₗ_flip : (-(innerₗ V)).flip = -(innerₗ V) := by
   ext v w
   simp [real_inner_comm]

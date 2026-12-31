@@ -240,7 +240,7 @@ theorem weighted_sqrtM1_le (s : ℝ) (m N : ℕ) : ∃ F : Vel 3 → ℝ, Contin
   · have hC : Continuous (B.Cs s) := (SpAux.contDiff_Cs B s).continuous
     have hCp : ∀ X, B.Cs s X ≠ 0 := fun X ↦ (B.Cs_pos s X).ne'
     have hθ : Continuous (B.thetaS s) := by
-      show Continuous fun X ↦ 3 / 5 * B.Cs s X ^ 2; fun_prop
+      change Continuous fun X ↦ 3 / 5 * B.Cs s X ^ 2; fun_prop
     have hθp : ∀ X, B.thetaS s X ≠ 0 := fun X ↦ (B.thetaS_pos s X).ne'
     have hU : Continuous B.Ubar := B.P.contDiff_vel.continuous
     have hκ : Continuous κ := by

@@ -1,4 +1,3 @@
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 
 /-!
@@ -40,6 +39,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 section Translation
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- A translation does not decrease distances. -/
 theorem antilipschitzWith_sub_right (a : V) : AntilipschitzWith 1 (fun x : V ↦ x - a) :=
   AntilipschitzWith.of_le_mul_dist fun x y ↦ by
     rw [dist_sub_right]
@@ -57,6 +57,7 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 @[simp] theorem translate_apply (a : V) (φ : 𝓢(V, E)) (x : V) : translate a φ x = φ (x - a) := rfl
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The translated Schwartz function is `x ↦ φ (x - a)`. -/
 theorem coe_translate (a : V) (φ : 𝓢(V, E)) :
     ((translate a φ : 𝓢(V, E)) : V → E) = fun x ↦ φ (x + -a) := by
   funext x

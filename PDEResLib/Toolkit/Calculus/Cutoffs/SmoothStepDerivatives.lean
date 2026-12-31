@@ -1,7 +1,4 @@
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Normed.Group.Bounded
 
 /-!
 # Derivative bounds for the smooth step `Real.smoothTransition`
@@ -28,41 +25,51 @@ namespace SmoothStep
 /-- The smooth step `H = Real.smoothTransition`. -/
 local notation "H" => Real.smoothTransition
 
+/-- The smooth step `H` is smooth. -/
 theorem contDiff {k : ℕ∞} : ContDiff ℝ k H := Real.smoothTransition.contDiff
 
+/-- The smooth step `H` is differentiable. -/
 theorem hasDerivAt (t : ℝ) : HasDerivAt H (deriv H t) t :=
   (((Real.smoothTransition.contDiff (n := 1)).differentiable (by simp)) t).hasDerivAt
 
+/-- The derivative of the smooth step `H` is smooth. -/
 theorem contDiff_deriv {k : ℕ∞} : ContDiff ℝ k (deriv H) := by
   have h : ContDiff ℝ ((k : WithTop ℕ∞) + 1) H := Real.smoothTransition.contDiff (n := k + 1)
   exact (contDiff_succ_iff_deriv.mp h).2.2
 
+/-- The derivative of the smooth step `H` is continuous. -/
 theorem continuous_deriv : Continuous (deriv H) := (contDiff_deriv (k := 0)).continuous
 
+/-- The derivative of the smooth step `H` is differentiable. -/
 theorem hasDerivAt_deriv (t : ℝ) : HasDerivAt (deriv H) (deriv (deriv H) t) t :=
   (((contDiff_deriv (k := 1)).differentiable (by simp)) t).hasDerivAt
 
+/-- The second derivative of the smooth step `H` is continuous. -/
 theorem continuous_deriv2 : Continuous (deriv (deriv H)) :=
   (contDiff_deriv (k := 1)).continuous_deriv le_rfl
 
+/-- The derivative of the smooth step `H` vanishes on `(-∞, 0)`. -/
 theorem deriv_eq_zero_of_neg {t : ℝ} (ht : t < 0) : deriv H t = 0 := by
   have h : H =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) := by
     filter_upwards [Iio_mem_nhds ht] with s hs
     exact Real.smoothTransition.zero_of_nonpos (le_of_lt hs)
   rw [h.deriv_eq, deriv_const]
 
+/-- The derivative of the smooth step `H` vanishes on `(1, ∞)`. -/
 theorem deriv_eq_zero_of_one_lt {t : ℝ} (ht : 1 < t) : deriv H t = 0 := by
   have h : H =ᶠ[𝓝 t] fun _ ↦ (1 : ℝ) := by
     filter_upwards [Ioi_mem_nhds ht] with s hs
     exact Real.smoothTransition.one_of_one_le (le_of_lt hs)
   rw [h.deriv_eq, deriv_const]
 
+/-- The second derivative of the smooth step `H` vanishes on `(-∞, 0)`. -/
 theorem deriv2_eq_zero_of_neg {t : ℝ} (ht : t < 0) : deriv (deriv H) t = 0 := by
   have h : deriv H =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) := by
     filter_upwards [Iio_mem_nhds ht] with s hs
     exact deriv_eq_zero_of_neg hs
   rw [h.deriv_eq, deriv_const]
 
+/-- The second derivative of the smooth step `H` vanishes on `(1, ∞)`. -/
 theorem deriv2_eq_zero_of_one_lt {t : ℝ} (ht : 1 < t) : deriv (deriv H) t = 0 := by
   have h : deriv H =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) := by
     filter_upwards [Ioi_mem_nhds ht] with s hs
@@ -83,10 +90,12 @@ theorem exists_bound_of_vanish {g : ℝ → ℝ} (hg : Continuous g)
     · rw [h0 t ht, abs_zero]; exact le_max_right _ _
     · rw [h1 t ht, abs_zero]; exact le_max_right _ _
 
+/-- The derivative of the smooth step `H` is bounded. -/
 theorem exists_bound_deriv : ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |deriv H t| ≤ M :=
   exists_bound_of_vanish continuous_deriv (fun _ ↦ deriv_eq_zero_of_neg)
     (fun _ ↦ deriv_eq_zero_of_one_lt)
 
+/-- The second derivative of the smooth step `H` is bounded. -/
 theorem exists_bound_deriv2 : ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |deriv (deriv H) t| ≤ M :=
   exists_bound_of_vanish continuous_deriv2 (fun _ ↦ deriv2_eq_zero_of_neg)
     (fun _ ↦ deriv2_eq_zero_of_one_lt)
@@ -104,22 +113,29 @@ theorem exists_bound_deriv_deriv2 :
 /-- The rescaled step `t ↦ H((t − R)/a)`: `0` for `t ≤ R`, `1` for `t ≥ R + a` (`a > 0`). -/
 noncomputable def scaled (R a t : ℝ) : ℝ := H ((t - R) / a)
 
-theorem scaled_eq_zero {R a t : ℝ} (ha : 0 < a) (ht : t ≤ R) : scaled R a t = 0 :=
-  Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) ha.le)
+/-- The rescaled step `scaled R a` vanishes on `(-∞, R]`. -/
+theorem scaled_eq_zero {R a t : ℝ} (ha : 0 ≤ a) (ht : t ≤ R) : scaled R a t = 0 :=
+  Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) ha)
 
+/-- The rescaled step `scaled R a` equals `1` on `[R + a, ∞)`. -/
 theorem scaled_eq_one {R a t : ℝ} (ha : 0 < a) (ht : R + a ≤ t) : scaled R a t = 1 :=
   Real.smoothTransition.one_of_one_le (by rw [le_div_iff₀ ha]; linarith)
 
+/-- The rescaled step is nonnegative. -/
 theorem scaled_nonneg (R a t : ℝ) : 0 ≤ scaled R a t := Real.smoothTransition.nonneg _
 
+/-- The rescaled step is at most `1`. -/
 theorem scaled_le_one (R a t : ℝ) : scaled R a t ≤ 1 := Real.smoothTransition.le_one _
 
+/-- The rescaled step is bounded by `1` in absolute value. -/
 theorem abs_scaled_le_one (R a t : ℝ) : |scaled R a t| ≤ 1 := by
   rw [abs_of_nonneg (scaled_nonneg R a t)]; exact scaled_le_one R a t
 
+/-- The rescaled step is smooth. -/
 theorem contDiff_scaled {k : ℕ∞} (R a : ℝ) : ContDiff ℝ k (scaled R a) :=
   Real.smoothTransition.contDiff.comp ((contDiff_id.sub contDiff_const).div_const a)
 
+/-- The rescaled step has derivative `H'((t - R) / a) / a` at `t`. -/
 theorem hasDerivAt_scaled (R a t : ℝ) :
     HasDerivAt (scaled R a) (deriv H ((t - R) / a) / a) t := by
   have h := (hasDerivAt ((t - R) / a)).comp t (((hasDerivAt_id t).sub_const R).div_const a)
@@ -127,9 +143,11 @@ theorem hasDerivAt_scaled (R a t : ℝ) :
   rw [← e]
   exact h
 
+/-- Formula for the derivative of the rescaled step. -/
 theorem deriv_scaled (R a t : ℝ) : deriv (scaled R a) t = deriv H ((t - R) / a) / a :=
   (hasDerivAt_scaled R a t).deriv
 
+/-- The derivative of the rescaled step has derivative `H''((t - R) / a) / a²` at `t`. -/
 theorem hasDerivAt_deriv_scaled (R a t : ℝ) :
     HasDerivAt (fun s ↦ deriv H ((s - R) / a) / a) (deriv (deriv H) ((t - R) / a) / a / a) t := by
   have h := ((hasDerivAt_deriv ((t - R) / a)).comp t

@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 
 /-!
 # Bounded `L²` functions with nonnegative Fourier transform have integrable Fourier transform
@@ -36,6 +35,7 @@ variable (V) in
 def gaussianFn (b : ℝ) : V → ℂ := fun ξ ↦ cexp (-(b : ℂ) * ‖ξ‖ ^ 2)
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The complex Gaussian is the real Gaussian, cast to `ℂ`. -/
 theorem gaussianFn_eq_ofReal (b : ℝ) (ξ : V) :
     gaussianFn V b ξ = ((Real.exp (-b * ‖ξ‖ ^ 2) : ℝ) : ℂ) := by
   unfold gaussianFn
@@ -49,6 +49,7 @@ theorem norm_gaussianFn (b : ℝ) (ξ : V) : ‖gaussianFn V b ξ‖ = Real.exp 
   rw [gaussianFn_eq_ofReal, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The Gaussian is continuous. -/
 theorem continuous_gaussianFn (b : ℝ) : Continuous (gaussianFn V b) := by
   unfold gaussianFn
   fun_prop
@@ -60,6 +61,7 @@ theorem integrable_gaussianFn {b : ℝ} (hb : 0 < b) : Integrable (gaussianFn V 
   refine h.congr (Eventually.of_forall fun v ↦ ?_)
   simp [gaussianFn]
 
+/-- The Gaussian is square integrable. -/
 theorem memLp_two_gaussianFn {b : ℝ} (hb : 0 < b) : MemLp (gaussianFn V b) 2 volume := by
   rw [memLp_two_iff_integrable_sq_norm (continuous_gaussianFn b).aestronglyMeasurable]
   have h : (fun ξ : V ↦ ‖gaussianFn V b ξ‖ ^ 2) = fun ξ : V ↦ ‖gaussianFn V (2 * b) ξ‖ := by
@@ -75,6 +77,7 @@ theorem memLp_two_gaussianFn {b : ℝ} (hb : 0 < b) : MemLp (gaussianFn V b) 2 v
 def gaussianLp {b : ℝ} (hb : 0 < b) : Lp ℂ 2 (volume : Measure V) :=
   (memLp_two_gaussianFn hb).toLp _
 
+/-- The Gaussian in `L²` is represented by the Gaussian function. -/
 theorem coeFn_gaussianLp {b : ℝ} (hb : 0 < b) :
     ((gaussianLp hb : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume] gaussianFn V b :=
   MemLp.coeFn_toLp _
@@ -94,12 +97,14 @@ theorem fourierInv_gaussianFn {b : ℝ} (hb : 0 < b) (x : V) :
   congr 2
   ring
 
+/-- The modulus of the inverse Fourier transform of a Gaussian. -/
 theorem norm_fourierInv_gaussianFn {b : ℝ} (hb : 0 < b) (x : V) :
     ‖𝓕⁻ (gaussianFn V b) x‖ =
       (Real.pi / b) ^ (Module.finrank ℝ V / 2 : ℝ) * Real.exp (-(Real.pi ^ 2 / b) * ‖x‖ ^ 2) := by
   rw [fourierInv_gaussianFn hb, norm_mul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_pos (by positivity), norm_gaussianFn]
 
+/-- The inverse Fourier transform of a Gaussian is integrable. -/
 theorem integrable_fourierInv_gaussianFn {b : ℝ} (hb : 0 < b) :
     Integrable (𝓕⁻ (gaussianFn V b)) := by
   have h : 𝓕⁻ (gaussianFn V b) = fun x ↦
@@ -193,7 +198,8 @@ theorem lintegral_enorm_fourier_mul_gaussian_le {f : Lp ℂ 2 (volume : Measure 
     refine h''.congr (Eventually.of_forall fun ξ ↦ ?_)
     simp
   -- LHS as `ofReal (∫ ψ)`
-  have hL : ∫⁻ ξ, ‖F ξ‖ₑ * ENNReal.ofReal (Real.exp (-b * ‖ξ‖ ^ 2)) = ENNReal.ofReal (∫ ξ, ψ ξ) := by
+  have hL : ∫⁻ ξ, ‖F ξ‖ₑ * ENNReal.ofReal (Real.exp (-b * ‖ξ‖ ^ 2)) =
+      ENNReal.ofReal (∫ ξ, ψ ξ) := by
     rw [ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall hψ0)]
     refine lintegral_congr_ae ?_
     filter_upwards [hf] with ξ hξ
@@ -203,7 +209,8 @@ theorem lintegral_enorm_fourier_mul_gaussian_le {f : Lp ℂ 2 (volume : Measure 
       Complex.norm_real]
   -- `∫ ψ = Re ∫ conj(f) 𝓕⁻G_b ≤ M`
   have hR : ∫ ξ, ψ ξ ≤ M := by
-    have h1 : ((∫ ξ, ψ ξ : ℝ) : ℂ) = ∫ x, (starRingEnd ℂ) ((f : V → ℂ) x) * 𝓕⁻ (gaussianFn V b) x := by
+    have h1 : ((∫ ξ, ψ ξ : ℝ) : ℂ) =
+        ∫ x, (starRingEnd ℂ) ((f : V → ℂ) x) * 𝓕⁻ (gaussianFn V b) x := by
       rw [← integral_fourier_mul_gaussianFn f hb, ← integral_complex_ofReal]
       exact (integral_congr_ae hae).symm
     have h2 : ‖∫ x, (starRingEnd ℂ) ((f : V → ℂ) x) * 𝓕⁻ (gaussianFn V b) x‖ ≤

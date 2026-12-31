@@ -1,7 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Basic
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.DuhamelMildSolutionTimeDependent
-import Mathlib.Topology.EMetricSpace.Lipschitz
-import Mathlib.Basic.ENNReal.Real
 
 /-!
 # Semilinear problems `u' = A u + F(u)` with locally Lipschitz `F`
@@ -52,9 +50,11 @@ variable {T}
 private def retr (ρ : ℝ) (v : X) : X := if ‖v‖ ≤ ρ then v else (ρ / ‖v‖) • v
 
 omit [NormedSpace 𝕜 X] [IsScalarTower ℝ 𝕜 X] in
+/-- The retraction is the identity on the ball of radius `ρ`. -/
 private theorem retr_of_norm_le {ρ : ℝ} {v : X} (hv : ‖v‖ ≤ ρ) : retr ρ v = v := ite_eq_left hv
 
 omit [NormedSpace 𝕜 X] [IsScalarTower ℝ 𝕜 X] in
+/-- The retraction takes values in the ball of radius `ρ`. -/
 private theorem norm_retr_le {ρ : ℝ} (hρ : 0 ≤ ρ) (v : X) : ‖retr ρ v‖ ≤ ρ := by
   unfold retr
   split_ifs with h
@@ -64,6 +64,7 @@ private theorem norm_retr_le {ρ : ℝ} (hρ : 0 ≤ ρ) (v : X) : ‖retr ρ v�
       div_mul_cancel₀ _ hpos.ne']
 
 omit [NormedSpace 𝕜 X] [IsScalarTower ℝ 𝕜 X] in
+/-- The distance from a point outside the ball to its retraction. -/
 private theorem norm_retr_out_sub {ρ : ℝ} (hρ : 0 ≤ ρ) {v : X} (hv : ρ < ‖v‖) :
     ‖(ρ / ‖v‖) • v - v‖ = ‖v‖ - ρ := by
   have hpos : 0 < ‖v‖ := hρ.trans_lt hv
@@ -72,6 +73,7 @@ private theorem norm_retr_out_sub {ρ : ℝ} (hρ : 0 ≤ ρ) {v : X} (hv : ρ <
     Real.norm_eq_abs, abs_of_nonpos hle, neg_sub, sub_mul, one_mul, div_mul_cancel₀ _ hpos.ne']
 
 omit [NormedSpace 𝕜 X] [IsScalarTower ℝ 𝕜 X] in
+/-- Lipschitz bound for the retraction with one point outside and one inside the ball. -/
 private theorem norm_retr_mixed {ρ : ℝ} (hρ : 0 ≤ ρ) {v w : X} (hv : ρ < ‖v‖) (hw : ‖w‖ ≤ ρ) :
     ‖(ρ / ‖v‖) • v - w‖ ≤ 2 * ‖v - w‖ := by
   calc ‖(ρ / ‖v‖) • v - w‖ = ‖((ρ / ‖v‖) • v - v) + (v - w)‖ := by congr 1; abel
@@ -80,6 +82,7 @@ private theorem norm_retr_mixed {ρ : ℝ} (hρ : 0 ≤ ρ) {v w : X} (hv : ρ <
     _ ≤ 2 * ‖v - w‖ := by have := norm_sub_norm_le v w; linarith
 
 omit [NormedSpace 𝕜 X] [IsScalarTower ℝ 𝕜 X] in
+/-- The radial retraction is Lipschitz with constant `2`. -/
 private theorem norm_retr_sub_le {ρ : ℝ} (hρ : 0 ≤ ρ) (v w : X) :
     ‖retr ρ v - retr ρ w‖ ≤ 2 * ‖v - w‖ := by
   unfold retr
@@ -140,6 +143,7 @@ private theorem norm_trunc_sub_le {F : X → X} {ρ K : ℝ} {L : ℝ≥0} (hρ 
     _ = 2 * L * ‖a - b‖ := by ring
 
 omit [NormedSpace 𝕜 X] [IsScalarTower ℝ 𝕜 X] in
+/-- The truncated nonlinearity is continuous. -/
 private theorem continuous_trunc' {F : X → X} {ρ K : ℝ} {L : ℝ≥0} (hρ : 0 ≤ ρ) (hK : 0 ≤ K)
     (hL : LipschitzOnWith L F (closedBall 0 ρ)) :
     Continuous fun v : X ↦ K • F (retr ρ v) := by
@@ -150,6 +154,7 @@ private theorem continuous_trunc' {F : X → X} {ρ K : ℝ} {L : ℝ≥0} (hρ 
   exact hlip.continuous
 
 omit [NormedSpace 𝕜 X] [IsScalarTower ℝ 𝕜 X] in
+/-- The truncated nonlinearity is continuous as a function of time and state. -/
 private theorem continuous_trunc {F : X → X} {ρ K : ℝ} {L : ℝ≥0} (hρ : 0 ≤ ρ) (hK : 0 ≤ K)
     (hL : LipschitzOnWith L F (closedBall 0 ρ)) :
     Continuous fun p : ℝ × X ↦ K • F (retr ρ p.2) :=
@@ -174,10 +179,12 @@ private def clampOp (T : C0Semigroup 𝕜 X) (τ K : ℝ) (s : ℝ) : X →L[ℝ
   K⁻¹ • (T (max 0 (min s τ))).restrictScalars ℝ
 
 omit [CompleteSpace X] in
+/-- Formula for the clamped, normalized semigroup. -/
 private theorem clampOp_apply (T : C0Semigroup 𝕜 X) (τ K s : ℝ) (v : X) :
     clampOp T τ K s v = K⁻¹ • T (max 0 (min s τ)) v := rfl
 
 omit [CompleteSpace X] in
+/-- The clamped, normalized semigroup is a contraction for each time. -/
 private theorem norm_clampOp_le (T : C0Semigroup 𝕜 X) {τ K : ℝ} (hτ : 0 ≤ τ) (hK : 0 < K)
     (hTK : ∀ t ∈ Icc 0 τ, ‖T t‖ ≤ K) (s : ℝ) : ‖clampOp T τ K s‖ ≤ 1 := by
   rw [clampOp, norm_smul, ContinuousLinearMap.norm_restrictScalars, norm_inv,
@@ -187,6 +194,7 @@ private theorem norm_clampOp_le (T : C0Semigroup 𝕜 X) {τ K : ℝ} (hτ : 0 �
           (inv_nonneg.2 hK.le)
     _ = 1 := inv_mul_cancel₀ hK.ne'
 
+/-- The clamped semigroup is jointly continuous in time and state. -/
 private theorem continuous_clampOp (T : C0Semigroup 𝕜 X) (τ K : ℝ) :
     Continuous fun p : ℝ × X ↦ clampOp T τ K p.1 p.2 := by
   have h := T.continuousOn_uncurry.comp_continuous
@@ -195,6 +203,7 @@ private theorem continuous_clampOp (T : C0Semigroup 𝕜 X) (τ K : ℝ) :
   exact (h.const_smul K⁻¹).congr fun p ↦ rfl
 
 omit [CompleteSpace X] in
+/-- On `[0, τ]` the clamped semigroup applied to `K y` is `T s y`. -/
 private theorem clampOp_smul_apply (T : C0Semigroup 𝕜 X) {τ K s : ℝ} (hK : K ≠ 0)
     (hs : s ∈ Icc 0 τ) (y : X) : clampOp T τ K s (K • y) = T s y := by
   rw [clampOp_apply, min_eq_left hs.2, max_eq_right hs.1,
@@ -225,11 +234,13 @@ end Aux
 variable [CompleteSpace X] {F : X → X}
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- A mild solution on `[0, τ']` is a mild solution on every shorter interval. -/
 theorem IsMildSolution.mono {x : X} {τ τ' : ℝ} {u : ℝ → X} (h : T.IsMildSolution F x τ' u)
     (hle : τ ≤ τ') : T.IsMildSolution F x τ u :=
   ⟨h.1.mono (Icc_subset_Icc_right hle), fun t ht ↦ h.2 t ⟨ht.1, ht.2.trans hle⟩⟩
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- A function that equals a mild solution on `[0, τ]` is a mild solution there. -/
 private theorem IsMildSolution.congr' {x : X} {τ : ℝ} {u v : ℝ → X}
     (h : T.IsMildSolution F x τ v) (heq : EqOn u v (Icc 0 τ)) : T.IsMildSolution F x τ u := by
   refine ⟨h.1.congr heq, fun t ht ↦ ?_⟩
@@ -427,7 +438,7 @@ theorem exists_maximal (hF : ∀ R : ℝ, ∃ L : ℝ≥0, LipschitzOnWith L F (
     intro τ hτ t ht
     have h : ∃ τ ∈ Sset, t ≤ τ := ⟨τ, hτ, ht.2⟩
     have hs := Classical.choose_spec h
-    show (if h : ∃ τ ∈ Sset, t ≤ τ then sol (Classical.choose h) t else 0) = sol τ t
+    change (if h : ∃ τ ∈ Sset, t ≤ τ then sol (Classical.choose h) t else 0) = sol τ t
     rw [dite_eq_left h]
     exact hagree _ hs.1 τ hτ ⟨ht.1, le_min hs.2 ht.2⟩
   have hu_mild : ∀ τ ∈ Sset, T.IsMildSolution F x τ u := fun τ hτ ↦

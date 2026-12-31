@@ -1,8 +1,4 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Topology.Algebra.Module.LinearPMap
 import Mathlib.Analysis.Normed.Lp.SmoothApprox
 import PDEResLib.Toolkit.Calculus.Differentiation.IteratedFDerivSymmetry
@@ -55,8 +51,11 @@ structure SymmetricSystem (n m : ℕ) where
   A : Fin n → Sp n → (St m →L[ℂ] St m)
   /-- The lower-order coefficient `B(x)`. -/
   B : Sp n → (St m →L[ℂ] St m)
+  /-- The principal coefficients are smooth. -/
   contDiff_A : ∀ k, ContDiff ℝ ∞ (A k)
+  /-- The lower-order coefficient is smooth. -/
   contDiff_B : ContDiff ℝ ∞ B
+  /-- The principal coefficients are self-adjoint. -/
   isSelfAdjoint_A : ∀ k x, IsSelfAdjoint (A k x)
 
 /-- The partial derivative `∂ₖU`. -/
@@ -104,8 +103,11 @@ def adjoint : SymmetricSystem n m where
 
 /-- Regularity: `‖∇Aₖ‖ ≤ C` (so `Aₖ` may grow linearly) and `‖B‖ ≤ C`. -/
 structure Regular (C : ℝ) : Prop where
+  /-- The bound `C` is nonnegative. -/
   nonneg : 0 ≤ C
+  /-- The derivatives of the principal coefficients are bounded by `C`. -/
   fderiv_A_le : ∀ k x, ‖fderiv ℝ (S.A k) x‖ ≤ C
+  /-- The lower-order coefficient is bounded by `C`. -/
   B_le : ∀ x, ‖S.B x‖ ≤ C
 
 /-- `‖Σₖ ∂ₖAₖ‖ ≤ n C`. -/
@@ -277,8 +279,8 @@ theorem testToLp_op_congr {U V : Sp n → St m} (hU : IsTest U) (hV : IsTest V)
 (IsTest.op S f.2.choose_spec.choose)` equals `testToLp (IsTest.op S hU)`. -/
 theorem testToLp_op_choose (f : testDomain n m) {U : Sp n → St m} (hU : IsTest U)
     (h : testToLp hU = f) :
-    testToLp (IsTest.op S f.2.choose_spec.choose) = testToLp (IsTest.op S hU) :=
-  testToLp_op_congr S _ hU (f.2.choose_spec.choose_spec.trans h.symm)
+    testToLp (IsTest.op S f.property.choose_spec.choose) = testToLp (IsTest.op S hU) :=
+  testToLp_op_congr S _ hU (f.property.choose_spec.choose_spec.trans h.symm)
 
 /-- `L` on test functions, as a partial linear map on `L²` (well defined: a continuous
 representative is unique). -/
@@ -287,11 +289,11 @@ def preOp : L2 n m →ₗ.[ℂ] L2 n m where
   toFun :=
     { toFun := fun f ↦ by
         classical
-        exact testToLp (IsTest.op S f.2.choose_spec.choose)
+        exact testToLp (IsTest.op S f.property.choose_spec.choose)
       map_add' := by
         intro f g
-        have hf₀ := f.2
-        have hg₀ := g.2
+        have hf₀ := f.property
+        have hg₀ := g.property
         obtain ⟨U, hU, hf⟩ := hf₀
         obtain ⟨V, hV, hg⟩ := hg₀
         have hfg : testToLp (hU.add hV) = ((f + g : testDomain n m) : L2 n m) := by
@@ -300,7 +302,7 @@ def preOp : L2 n m →ₗ.[ℂ] L2 n m where
           testToLp_op_choose S g hV hg, ← testToLp_add, testToLp_congr _ _ (S.op_add hU hV)]
       map_smul' := by
         intro c f
-        have hf₀ := f.2
+        have hf₀ := f.property
         obtain ⟨U, hU, hf⟩ := hf₀
         have hcf : testToLp (hU.const_smul c) = ((c • f : testDomain n m) : L2 n m) := by
           rw [testToLp_const_smul hU c, hf, Submodule.coe_smul]

@@ -1,6 +1,5 @@
-import PDEResLib.KineticTheory.Foundations.MaxwellianMoments
+import PDEResLib.KineticTheory.Foundations.Basic.MaxwellianMoments
 import PDEResLib.Toolkit.Calculus.Integration.UnitBallVolumeSphereArea
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # The Vlasov equation

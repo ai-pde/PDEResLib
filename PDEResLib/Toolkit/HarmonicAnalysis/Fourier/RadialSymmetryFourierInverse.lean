@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.MeasureTheory.Integrals.SphereIntegrals
-import Mathlib.Analysis.Fourier.FourierTransform
 import Mathlib.Analysis.Fourier.Inversion
 
 /-!
@@ -8,7 +7,8 @@ import Mathlib.Analysis.Fourier.Inversion
 Let `V` be a finite-dimensional real inner product space, `S = S^{d−1}` its unit sphere and
 `σ = volume.toSphere` Mathlib's surface measure on `S`. The invariance of `σ` under linear
 isometries and polar coordinates for product functions are in
-`Toolkit/MeasureTheory/Integrals/SphereIntegrals.lean` and `Toolkit/MeasureTheory/Integrals/PolarCoordinates.lean`.
+`Toolkit/MeasureTheory/Integrals/SphereIntegrals.lean` and
+`Toolkit/MeasureTheory/Integrals/PolarCoordinates.lean`.
 
 * `RadialFourier.apply_eq_of_norm_eq` — a function invariant under all linear isometries is
   radial (`f x = f y` when `‖x‖ = ‖y‖`), via the reflection exchanging `x` and `y`.
@@ -27,7 +27,6 @@ isometries and polar coordinates for product functions are in
 open MeasureTheory Set Metric
 open scoped FourierTransform RealInnerProductSpace Pointwise
 
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -38,6 +37,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-! ### Radial invariance -/
 
+omit [FiniteDimensional ℝ V] [BorelSpace V] [MeasurableSpace V] in
 /-- A function invariant under all linear isometries is radial. -/
 theorem apply_eq_of_norm_eq {G : Type*} (f : V → G) (hf : ∀ (A : V ≃ₗᵢ[ℝ] V) (x : V), f (A x) = f x)
     {x y : V} (h : ‖x‖ = ‖y‖) : f x = f y := by
@@ -57,9 +57,11 @@ theorem sphereChar_linearIsometryEquiv (A : V ≃ₗᵢ[ℝ] V) (ω : V) :
     (fun x : V ↦ ((𝐞 ⟪x, A ω⟫ : Circle) : ℂ))]
   simp_rw [A.inner_map_map]
 
+omit [FiniteDimensional ℝ V] [BorelSpace V] [MeasurableSpace V] [InnerProductSpace ℝ V] in
 /-- The norm of `ρ • (u : V)` equals the absolute value of `ρ`. -/
-theorem norm_smul_sphere (u : sphere (0 : V) 1) (ρ : ℝ) : ‖ρ • (u : V)‖ = |ρ| := by
-  rw [norm_smul, mem_sphere_zero_iff_norm.1 u.2, mul_one, Real.norm_eq_abs]
+theorem norm_smul_sphere [NormedSpace ℝ V]
+    (u : sphere (0 : V) 1) (ρ : ℝ) : ‖ρ • (u : V)‖ = |ρ| := by
+  rw [norm_smul, mem_sphere_zero_iff_norm.1 u.property, mul_one, Real.norm_eq_abs]
 
 /-- `sphereChar (ρ • (u : V))` equals `sphereChar (ρ • (u₀ : V))`. -/
 theorem sphereChar_smul_eq (u u₀ : sphere (0 : V) 1) (ρ : ℝ) :
@@ -101,6 +103,7 @@ variable [Nontrivial V]
 
 /-! ### Radialisation commutes with the inverse Fourier transform -/
 
+omit [Nontrivial V] in
 /-- `𝓕⁻` of a radial function is invariant under linear isometries. -/
 theorem fourierInv_radial (φ : ℝ → ℂ) (A : V ≃ₗᵢ[ℝ] V) (x : V) :
     𝓕⁻ (fun ω : V ↦ φ ‖ω‖) (A x) = 𝓕⁻ (fun ω : V ↦ φ ‖ω‖) x := by
@@ -109,20 +112,25 @@ theorem fourierInv_radial (φ : ℝ → ℂ) (A : V ≃ₗᵢ[ℝ] V) (x : V) :
     funext ω; simp [A.norm_map]
   rw [this]
 
+omit [Nontrivial V] in
+/-- The inverse Fourier transform of a radial function is radial. -/
 theorem fourierInv_radial_smul_eq (φ : ℝ → ℂ) (u u₀ : sphere (0 : V) 1) (ρ : ℝ) :
     𝓕⁻ (fun ω : V ↦ φ ‖ω‖) (ρ • (u : V)) = 𝓕⁻ (fun ω : V ↦ φ ‖ω‖) (ρ • (u₀ : V)) :=
   apply_eq_of_norm_eq _ (fourierInv_radial φ) (by rw [norm_smul_sphere, norm_smul_sphere])
 
+omit [Nontrivial V] in
 /-- For `x ≠ 0`, `𝓕⁻Φ(x) = 𝓕⁻Φ(‖x‖ u₀)` for a radial `Φ`. -/
 theorem fourierInv_radial_eq_norm_smul (φ : ℝ → ℂ) (u₀ : sphere (0 : V) 1) (x : V) :
     𝓕⁻ (fun ω : V ↦ φ ‖ω‖) x = 𝓕⁻ (fun ω : V ↦ φ ‖ω‖) (‖x‖ • (u₀ : V)) :=
   apply_eq_of_norm_eq _ (fourierInv_radial φ)
     (by rw [norm_smul_sphere, abs_of_nonneg (norm_nonneg x)])
 
+omit [Nontrivial V] in
 /-- The spherical mean of `𝓕⁻Φ`, `Φ` radial, is `|S| · 𝓕⁻Φ(r u₀)`. -/
 theorem integral_sphere_fourierInv_radial (φ : ℝ → ℂ) (r : ℝ) (u₀ : sphere (0 : V) 1) :
     ∫ θ : sphere (0 : V) 1, 𝓕⁻ (fun ω : V ↦ φ ‖ω‖) (r • (θ : V)) ∂(volume : Measure V).toSphere =
-      (((volume : Measure V).toSphere univ).toReal : ℂ) * 𝓕⁻ (fun ω : V ↦ φ ‖ω‖) (r • (u₀ : V)) := by
+      (((volume : Measure V).toSphere univ).toReal : ℂ) *
+      𝓕⁻ (fun ω : V ↦ φ ‖ω‖) (r • (u₀ : V)) := by
   simp_rw [fun θ ↦ fourierInv_radial_smul_eq φ θ u₀ r]
   rw [integral_const, measureReal_def, Complex.real_smul]
 
@@ -135,7 +143,8 @@ theorem integral_sphere_fourierInv_radial_mul (φ : ℝ → ℂ) (h : V → ℂ)
         ∫ θ : sphere (0 : V) 1, 𝓕⁻ (fun ω : V ↦ φ ‖ω‖ * h ω) (r • (θ : V))
           ∂(volume : Measure V).toSphere =
       (∫ θ : sphere (0 : V) 1, h θ ∂(volume : Measure V).toSphere) *
-        ∫ θ : sphere (0 : V) 1, 𝓕⁻ (fun ω : V ↦ φ ‖ω‖) (r • (θ : V)) ∂(volume : Measure V).toSphere := by
+        ∫ θ : sphere (0 : V) 1,
+        𝓕⁻ (fun ω : V ↦ φ ‖ω‖) (r • (θ : V)) ∂(volume : Measure V).toSphere := by
   obtain ⟨u₀⟩ : Nonempty (sphere (0 : V) 1) :=
     (NormedSpace.sphere_nonempty (x := (0 : V)).2 zero_le_one).to_subtype
   set H : ℝ → ℂ := fun ρ ↦ sphereChar (r • ρ • (u₀ : V)) * φ ρ with hH

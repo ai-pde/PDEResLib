@@ -234,6 +234,7 @@ variable {C : ℝ≥0∞} {L : ℝ≥0}
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] [FiniteDimensional ℝ E']
   [BorelSpace E'] [μ'.IsAddHaarMeasure] in
+/-- The zeroth weak derivative has the same `L^p` norm as the function. -/
 private theorem eLpNorm_weakIteratedFDeriv_zero' {Ω : Opens E} (f : E → F) (ν : Measure E) :
     eLpNorm (weakIteratedFDeriv μ Ω 0 f) p ν = eLpNorm f p ν := by
   rw [weakIteratedFDeriv_zero]
@@ -282,7 +283,8 @@ theorem MemWkpZero.comp_lipschitzOnWith_of_leftInvOn {U V : Opens E} {T S : E �
     (hT : LipschitzOnWith L T U) (hS : LipschitzOnWith L' S V) (hmaps : MapsTo T U V)
     (hSmaps : MapsTo S V U) (hleft : LeftInvOn S T U) : MemWkpZero μ U p 1 (u ∘ T) :=
   h.comp_lipschitzOnWith hp hp' hT hmaps ENNReal.ofReal_ne_top
-    ((map_restrict_le_of_leftInvOn_of_lipschitzOnWith U.isOpen V.isOpen hT.continuousOn hS hmaps
+    ((map_restrict_le_of_leftInvOn_of_lipschitzOnWith U.isOpen.measurableSet V.isOpen
+    hT.continuousOn hS hmaps
       hleft).trans (by gcongr; exact Measure.restrict_le_self))
     (exists_isCompact_of_leftInvOn hS.continuousOn hSmaps hleft)
 

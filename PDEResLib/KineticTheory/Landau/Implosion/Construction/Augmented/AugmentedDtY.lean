@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.Augmented.AugmentedDt
-import PDEResLib.KineticTheory.Landau.Implosion.Construction.Norms
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
+import PDEResLib.KineticTheory.Landau.Implosion.Construction.InitialData.Norms
 
 /-!
 # Construction: `Yⁿ` bounds for products `c(X) ψ(X, V)` and for `rfS`
@@ -143,8 +142,8 @@ theorem augLα_spec (α : MI) : ∀ q ∈ augLα α, q.1.length + (PhaseCalc.cnt
 theorem aug_Dab_mulX_eq (B' : Background) (Wt : SpatialWeight) (s : ℝ) {c : Vel 3 → ℝ}
     (hc : ContDiff ℝ ∞ c) {ψ : PhaseFn} (hψ : PhaseCalc.Sm ψ) (α β : MI) (X V : Vel 3) :
     B'.Dab Wt s α β (fun X V ↦ c X * ψ X V) X V = ∑ t : Fin (augLα α).length,
-      (Wt.φ X ^ ((augLα α)[t.1]).1.length * PhaseCalc.dXL ((augLα α)[t.1]).1 c X) *
-        B'.Dab Wt s (PhaseCalc.cnt ((augLα α)[t.1]).2) β ψ X V := by
+      (Wt.φ X ^ ((augLα α)[t.val]).1.length * PhaseCalc.dXL ((augLα α)[t.val]).1 c X) *
+        B'.Dab Wt s (PhaseCalc.cnt ((augLα α)[t.val]).2) β ψ X V := by
   have h := Dab_mulX_eq B' Wt s hc hψ α β X V
   rw [Fin.sum_univ_fun_getElem (augLα α) (fun q ↦ (Wt.φ X ^ q.1.length *
     PhaseCalc.dXL q.1 c X) * B'.Dab Wt s (PhaseCalc.cnt q.2) β ψ X V)]
@@ -180,16 +179,16 @@ theorem aug_YNormSq_Dab_mulX_le (Wt : SpatialWeight) (n : ℕ) (η : ℝ) (K a :
     ENNReal.ofReal (bracket X ^ (η + 2 * (k : ℝ)) * ‖iteratedFDeriv ℝ k c X‖ ^ 2) with hS
   -- the pointwise bound of one Leibniz term
   have hterm : ∀ (t : Fin N) (X V : Vel 3),
-      |(Wt.φ X ^ ((augLα α)[t.1]).1.length * PhaseCalc.dXL ((augLα α)[t.1]).1 c X) *
-        B'.Dab Wt s (PhaseCalc.cnt ((augLα α)[t.1]).2) β ψ X V| ≤
-      M * (bracket X ^ ((augLα α)[t.1]).1.length *
-        ‖iteratedFDeriv ℝ ((augLα α)[t.1]).1.length c X‖) *
-        (|K (PhaseCalc.cnt ((augLα α)[t.1]).2) β| *
-          Real.exp (-(a (PhaseCalc.cnt ((augLα α)[t.1]).2) β * ‖V - B'.Ubar X‖ ^ 2))) := by
+      |(Wt.φ X ^ ((augLα α)[t.val]).1.length * PhaseCalc.dXL ((augLα α)[t.val]).1 c X) *
+        B'.Dab Wt s (PhaseCalc.cnt ((augLα α)[t.val]).2) β ψ X V| ≤
+      M * (bracket X ^ ((augLα α)[t.val]).1.length *
+        ‖iteratedFDeriv ℝ ((augLα α)[t.val]).1.length c X‖) *
+        (|K (PhaseCalc.cnt ((augLα α)[t.val]).2) β| *
+          Real.exp (-(a (PhaseCalc.cnt ((augLα α)[t.val]).2) β * ‖V - B'.Ubar X‖ ^ 2))) := by
     intro t X V
-    obtain ⟨q, hq⟩ : ∃ q, q = (augLα α)[t.1] := ⟨_, rfl⟩
+    obtain ⟨q, hq⟩ : ∃ q, q = (augLα α)[t.val] := ⟨_, rfl⟩
     rw [← hq]
-    have hqm : q ∈ augLα α := hq ▸ List.getElem_mem t.2
+    have hqm : q ∈ augLα α := hq ▸ List.getElem_mem t.isLt
     have hsp := augLα_spec α q hqm
     set l := q.1.length
     set γ := PhaseCalc.cnt q.2
@@ -245,8 +244,8 @@ theorem aug_YNormSq_Dab_mulX_le (Wt : SpatialWeight) (n : ℕ) (η : ℝ) (K a :
       ENNReal.ofReal ((N : ℝ) * M ^ 2) * (N * Q) * S X := by
     intro X
     have hη := bracket_rpow_nonneg X η
-    set l : Fin N → ℕ := fun t ↦ ((augLα α)[t.1]).1.length with hl
-    set γ : Fin N → MI := fun t ↦ PhaseCalc.cnt ((augLα α)[t.1]).2 with hγ
+    set l : Fin N → ℕ := fun t ↦ ((augLα α)[t.val]).1.length with hl
+    set γ : Fin N → MI := fun t ↦ PhaseCalc.cnt ((augLα α)[t.val]).2 with hγ
     set P : Fin N → ℝ := fun t ↦ bracket X ^ (η + 2 * (l t : ℝ)) *
       ‖iteratedFDeriv ℝ (l t) c X‖ ^ 2 with hP
     set G : Fin N → Vel 3 → ℝ := fun t V ↦ K (γ t) β ^ 2 *
@@ -264,8 +263,8 @@ theorem aug_YNormSq_Dab_mulX_le (Wt : SpatialWeight) (n : ℕ) (η : ℝ) (K a :
       refine ENNReal.ofReal_le_ofReal ?_
       rw [aug_Dab_mulX_eq B' Wt s hc hψ α β X V]
       set z : Fin N → ℝ := fun t ↦
-        (Wt.φ X ^ ((augLα α)[t.1]).1.length * PhaseCalc.dXL ((augLα α)[t.1]).1 c X) *
-          B'.Dab Wt s (PhaseCalc.cnt ((augLα α)[t.1]).2) β ψ X V with hz
+        (Wt.φ X ^ ((augLα α)[t.val]).1.length * PhaseCalc.dXL ((augLα α)[t.val]).1 c X) *
+          B'.Dab Wt s (PhaseCalc.cnt ((augLα α)[t.val]).2) β ψ X V with hz
       have hcs := sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin N))) (f := z)
       rw [Finset.card_univ, Fintype.card_fin] at hcs
       have hz2 : ∀ t, z t ^ 2 ≤ M ^ 2 * ((bracket X ^ l t) ^ 2 * ‖iteratedFDeriv ℝ (l t) c X‖ ^ 2) *
@@ -304,13 +303,13 @@ theorem aug_YNormSq_Dab_mulX_le (Wt : SpatialWeight) (n : ℕ) (η : ℝ) (K a :
       exact (Continuous.measurable (by fun_prop))
     have hS : ∀ t, ENNReal.ofReal (P t) ≤ S X := fun t ↦ by
       have htn : l t ∈ Finset.range (n + 1) := by
-        have := augLα_spec α _ (List.getElem_mem t.2)
+        have := augLα_spec α _ (List.getElem_mem t.isLt)
         simp only [Finset.mem_range]; simp only [hl]; omega
       exact Finset.single_le_sum (f := fun k : ℕ ↦ ENNReal.ofReal (bracket X ^ (η + 2 * (k : ℝ)) *
         ‖iteratedFDeriv ℝ k c X‖ ^ 2)) (fun _ _ ↦ zero_le) htn
     have hQt : ∀ t, ENNReal.ofReal (K (γ t) β ^ 2) * rfM (2 * a (γ t) β) ≤ Q := fun t ↦ by
       have hm : (γ t, β) ∈ miPairs n := by
-        have := augLα_spec α _ (List.getElem_mem t.2)
+        have := augLα_spec α _ (List.getElem_mem t.isLt)
         exact PhaseCalc.mem_miPairs.2 (by simp only [hγ]; omega)
       exact Finset.single_le_sum (f := fun p : MI × MI ↦ ENNReal.ofReal (K p.1 p.2 ^ 2) *
         rfM (2 * a p.1 p.2)) (fun _ _ ↦ zero_le) hm

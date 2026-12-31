@@ -151,8 +151,8 @@ theorem WkpZero.exists_norm_toLp_le_of_isBounded [Nontrivial E]
         C * ‖WkpSpace.derivLp 1 le_rfl (u : WkpSpace μ Ω p 1 F)‖ := by
   obtain ⟨C, hC, h⟩ := exists_eLpNorm_le_of_isBounded (μ := μ) (F := F) hΩ
   refine ⟨C, hC, fun u ↦ ?_⟩
-  set w : WkpSpace μ Ω p 1 F := u.1
-  have h1 := h p w Fact.out (mem_WkpZero_iff.1 u.2)
+  set w : WkpSpace μ Ω p 1 F := u.val
+  have h1 := h p w Fact.out (mem_WkpZero_iff.1 u.property)
   have h2 : eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω) ≤
       ‖WkpSpace.derivLp 1 le_rfl w‖ₑ := by
     rw [WkpSpace.enorm_derivLp]

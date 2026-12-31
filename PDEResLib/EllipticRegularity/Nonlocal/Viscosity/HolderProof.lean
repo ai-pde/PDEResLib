@@ -1,4 +1,3 @@
-import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.PointEstimate
 import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.HarnackProof
 
 /-!
@@ -282,15 +281,15 @@ theorem exists_le_of_half_volume_le_of_isNonlocalPucciSuper_of_growth (hd : 0 < 
     hdec σ hσ hσ2 v hv hv0 (htail α hα hαα₀ σ hσ hσ2 v hv0 hvg) hdens⟩
 
 /-- `(N^{−α})^n = (N^n)^{−α}`. -/
-theorem rpow_neg_pow {N α : ℝ} (hN : 0 < N) (n : ℕ) : (N ^ (-α)) ^ n = (N ^ n) ^ (-α) := by
-  rw [← Real.rpow_natCast, ← Real.rpow_mul hN.le, ← Real.rpow_natCast N, ← Real.rpow_mul hN.le,
+theorem rpow_neg_pow {N α : ℝ} (hN : 0 ≤ N) (n : ℕ) : (N ^ (-α)) ^ n = (N ^ n) ^ (-α) := by
+  rw [← Real.rpow_natCast, ← Real.rpow_mul hN, ← Real.rpow_natCast N, ← Real.rpow_mul hN,
     mul_comm]
 
 /-- **Growth from the history of the iteration.** If `m_i ≤ u ≤ M_i` on `B_{N^{−i}}` with
 `M_i − m_i = q^i`, `q = N^{−α}`, for `i ≤ k`, `m` increasing, `M` decreasing, `M₀ = 1/2` and
 `|u| ≤ 1/2`, then outside `B_1` both normalized functions `2(u(N^{−k}·) − m_k)/q^k` and
 `2(M_k − u(N^{−k}·))/q^k` are `≥ −2((N|z|)^α − 1)`. -/
-theorem growth_of_history {N : ℕ} (hN : 2 ≤ N) {α : ℝ} (hα : 0 < α) {u : E → ℝ}
+theorem growth_of_history {N : ℕ} (hN : 2 ≤ N) {α : ℝ} (hα : 0 ≤ α) {u : E → ℝ}
     (hu : ∀ x, |u x| ≤ 1 / 2) {m M : ℕ → ℝ} (hm : Monotone m) (hM : Antitone M) {k : ℕ}
     (hM0 : M 0 = 1 / 2)
     (hlen : ∀ i ≤ k, M i - m i = ((N : ℝ) ^ (-α)) ^ i)
@@ -331,8 +330,8 @@ theorem growth_of_history {N : ℕ} (hN : 2 ≤ N) {α : ℝ} (hα : 0 < α) {u 
     obtain ⟨h1, h2⟩ := hbd i (by omega) _ hmem
     have hqi : q ^ k = q ^ i * q ^ (n + 1) := by rw [← pow_add, hik]
     have hP : 1 / q ^ (n + 1) ≤ ((N : ℝ) * ‖z‖) ^ α := by
-      rw [hq_def, rpow_neg_pow hN0, Real.rpow_neg (by positivity), one_div, inv_inv]
-      exact Real.rpow_le_rpow (by positivity) (by rw [pow_succ']; nlinarith) hα.le
+      rw [hq_def, rpow_neg_pow hN0.le, Real.rpow_neg (by positivity), one_div, inv_inv]
+      exact Real.rpow_le_rpow (by positivity) (by rw [pow_succ']; nlinarith) hα
     have hqq : q ^ i = q ^ k * (1 / q ^ (n + 1)) := by rw [hqi]; field_simp
     have hli := hlen i (by omega)
     have hlk := hlen k le_rfl
@@ -344,8 +343,8 @@ theorem growth_of_history {N : ℕ} (hN : 2 ≤ N) {α : ℝ} (hα : 0 < α) {u 
   · -- far away: the global bound `|u| ≤ 1/2`
     rw [not_le] at hnk
     have hP : 1 / q ^ k ≤ ((N : ℝ) * ‖z‖) ^ α := by
-      rw [hq_def, rpow_neg_pow hN0, Real.rpow_neg (by positivity), one_div, inv_inv]
-      refine Real.rpow_le_rpow (by positivity) ?_ hα.le
+      rw [hq_def, rpow_neg_pow hN0.le, Real.rpow_neg (by positivity), one_div, inv_inv]
+      refine Real.rpow_le_rpow (by positivity) ?_ hα
       calc (N : ℝ) ^ k ≤ N ^ n := pow_le_pow_right₀ hN1.le (by omega)
         _ ≤ ‖z‖ := hn1
         _ ≤ N * ‖z‖ := le_mul_of_one_le_left (norm_nonneg _) hN1.le
@@ -379,7 +378,7 @@ theorem extend_seq {m M : ℕ → ℝ} (hm : Monotone m) (hM : Antitone M) {k : 
 theorem pow_rpow_le_rpow_pow {N α σ : ℝ} (hN : 1 ≤ N) (hασ : α ≤ σ) (k : ℕ) :
     ((1 / N) ^ k) ^ σ ≤ (N ^ (-α)) ^ k := by
   have hN0 : 0 < N := by linarith
-  rw [rpow_neg_pow hN0, one_div_pow, one_div, Real.inv_rpow (by positivity), ← Real.rpow_neg
+  rw [rpow_neg_pow hN0.le, one_div_pow, one_div, Real.inv_rpow (by positivity), ← Real.rpow_neg
     (by positivity)]
   exact Real.rpow_le_rpow_of_exponent_le (one_le_pow₀ hN) (by linarith)
 
@@ -458,7 +457,7 @@ theorem exists_oscillation_decay_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ 
       have := (hbdk _ (hmemr y hy)).1; exact mul_nonneg (by positivity) (by linarith)
     have hv'0 : ∀ y ∈ ball (0 : E) 1, 0 ≤ 2 / s * (-u (r • y) + M k) := fun y hy ↦ by
       have := (hbdk _ (hmemr y hy)).2; exact mul_nonneg (by positivity) (by linarith)
-    have hgrowth := fun z hz ↦ growth_of_history hN hα hu hm hM hM0
+    have hgrowth := fun z hz ↦ growth_of_history hN hα.le hu hm hM hM0
       (fun i hi ↦ (h i hi).1) (fun i hi ↦ (h i hi).2) z hz
     have hvg : ∀ z : E, 1 ≤ ‖z‖ → -(2 * (((N : ℝ) * ‖z‖) ^ α - 1)) ≤
         2 / s * (u (r • z) + -m k) := fun z hz ↦ by
@@ -601,7 +600,7 @@ theorem holder_at_zero (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : 
       _ = (N : ℝ) ^ (2 * α) * (q ^ (n - 1) * q ^ 2) := by ring
       _ ≤ (N : ℝ) ^ (2 * α) * q ^ (n + 1) := by gcongr
   have hqz : q ^ (n + 1) ≤ ‖z‖ ^ α := by
-    rw [hq_def, rpow_neg_pow hN0, Real.rpow_neg (by positivity), ← Real.inv_rpow (by positivity)]
+    rw [hq_def, rpow_neg_pow hN0.le, Real.rpow_neg (by positivity), ← Real.inv_rpow (by positivity)]
     refine Real.rpow_le_rpow (by positivity) ?_ hα.le
     rw [div_lt_iff₀ hz'] at hn2
     rw [inv_le_iff_one_le_mul₀ (by positivity)]; linarith

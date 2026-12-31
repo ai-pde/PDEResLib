@@ -1,10 +1,5 @@
-import Mathlib.MeasureTheory.Integral.Lebesgue.Add
-import Mathlib.MeasureTheory.Integral.Lebesgue.Map
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 /-!
 # Dyadic shell summation of a local `L²`-type bound against the weight `(1 + |y|/a)^{-2s}`
@@ -41,18 +36,23 @@ noncomputable def dyadicConst (s : ℝ) : ℝ := 2 ^ (2 * s) / (1 - 2 ^ (1 - 2 *
 `k`-th dyadic shell. -/
 noncomputable def coef (s : ℝ) (k : ℕ) : ℝ := 2 ^ (2 * s) * (2 ^ (-(2 * s))) ^ k
 
+/-- For `s > 1/2` the ratio `2^{1-2s}` is less than `1`. -/
 lemma two_rpow_one_sub_lt_one {s : ℝ} (hs : 1 / 2 < s) : (2 : ℝ) ^ (1 - 2 * s) < 1 :=
   Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (by linarith)
 
+/-- The ratio `2^{1-2s}` is nonnegative. -/
 lemma two_rpow_one_sub_nonneg (s : ℝ) : 0 ≤ (2 : ℝ) ^ (1 - 2 * s) :=
   (Real.rpow_pos_of_pos two_pos _).le
 
+/-- The constant of the dyadic sum is positive for `s > 1/2`. -/
 lemma dyadicConst_pos {s : ℝ} (hs : 1 / 2 < s) : 0 < dyadicConst s :=
   div_pos (Real.rpow_pos_of_pos two_pos _) (by linarith [two_rpow_one_sub_lt_one hs])
 
+/-- The coefficients of the dyadic shells are nonnegative. -/
 lemma coef_nonneg (s : ℝ) (k : ℕ) : 0 ≤ coef s k :=
   mul_nonneg (Real.rpow_pos_of_pos two_pos _).le (pow_nonneg (Real.rpow_pos_of_pos two_pos _).le _)
 
+/-- The coefficient of the first shell is at least `1`. -/
 lemma one_le_coef_zero {s : ℝ} (hs : 0 ≤ s) : 1 ≤ coef s 0 := by
   unfold coef; rw [pow_zero, mul_one]
   exact Real.one_le_rpow one_le_two (by linarith)
@@ -117,19 +117,21 @@ lemma weight_mul_le_tsum {s a : ℝ} (hs : 0 ≤ s) (ha : 0 < a) (F : E → ℝ�
   exact mul_le_mul' (ENNReal.ofReal_le_ofReal hle) le_rfl
 
 /-- The geometric series `∑ c_k · 2^k a = C_s · a` in `ℝ≥0∞`. -/
-lemma tsum_coef_mul_pow {s : ℝ} (hs : 1 / 2 < s) {a : ℝ} (ha : 0 < a) :
+lemma tsum_coef_mul_pow {s : ℝ} (hs : 1 / 2 < s) {a : ℝ} (ha : 0 ≤ a) :
     ∑' k : ℕ, ENNReal.ofReal (coef s k * (2 ^ k * a)) = ENNReal.ofReal (dyadicConst s * a) := by
   have hr0 := two_rpow_one_sub_nonneg s
   have hr1 := two_rpow_one_sub_lt_one hs
-  have h2s : 0 ≤ (2 : ℝ) ^ (2 * s) * a := mul_nonneg (Real.rpow_pos_of_pos two_pos _).le ha.le
+  have h2s : 0 ≤ (2 : ℝ) ^ (2 * s) * a := mul_nonneg (Real.rpow_pos_of_pos two_pos _).le ha
   calc ∑' k : ℕ, ENNReal.ofReal (coef s k * (2 ^ k * a))
-      = ∑' k : ℕ, ENNReal.ofReal (2 ^ (2 * s) * a) * (ENNReal.ofReal ((2 : ℝ) ^ (1 - 2 * s))) ^ k := by
+      = ∑' k : ℕ, ENNReal.ofReal (2 ^ (2 * s) * a) *
+      (ENNReal.ofReal ((2 : ℝ) ^ (1 - 2 * s))) ^ k := by
         refine tsum_congr fun k ↦ ?_
         rw [coef_mul_pow, ENNReal.ofReal_mul h2s, ENNReal.ofReal_pow hr0]
     _ = ENNReal.ofReal (2 ^ (2 * s) * a) * (1 - ENNReal.ofReal ((2 : ℝ) ^ (1 - 2 * s)))⁻¹ := by
         rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
     _ = ENNReal.ofReal (dyadicConst s * a) := by
-        rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ hr0, ← ENNReal.ofReal_inv_of_pos (by linarith),
+        rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ hr0,
+          ← ENNReal.ofReal_inv_of_pos (by linarith),
           ← ENNReal.ofReal_mul h2s]
         congr 1
         unfold dyadicConst; ring
@@ -159,7 +161,7 @@ theorem lintegral_weight_mul_le {F : E → ℝ≥0∞} (hF : AEMeasurable F μ) 
         refine tsum_congr fun k ↦ ?_
         rw [ENNReal.ofReal_mul (coef_nonneg s k)]; ring
     _ = ENNReal.ofReal (dyadicConst s * a) * A := by
-        rw [ENNReal.tsum_mul_left, tsum_coef_mul_pow hs ha, mul_comm]
+        rw [ENNReal.tsum_mul_left, tsum_coef_mul_pow hs ha.le, mul_comm]
 
 end Weight
 

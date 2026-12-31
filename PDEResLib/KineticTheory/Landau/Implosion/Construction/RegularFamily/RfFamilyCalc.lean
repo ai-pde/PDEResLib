@@ -1,6 +1,4 @@
-import PDEResLib.KineticTheory.Implosion.Calculus.MomentsBridge
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.RegularTime
-import PDEResLib.KineticTheory.Implosion.MicroLinear.Leibniz
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.Interface
 
 /-!
@@ -130,7 +128,7 @@ theorem rf_iteratedFDeriv_time {F : ℝ → PhaseFn} (hF : PhaseCalc.SmT F) (j :
       funext k; exact Fin.cases rfl (fun _ ↦ rfl) k
     rw [e, PDEResLib.iteratedFDeriv_succ_apply_cons
       (ContDiff.differentiable_iteratedFDeriv (mod_cast WithTop.coe_lt_top _) hF _), ih]
-    show fderiv ℝ (PhaseCalc.jtT (iterDtF j F)) p (1, 0) = iterDtF (j + 1) F p.1 p.2.1 p.2.2
+    change fderiv ℝ (PhaseCalc.jtT (iterDtF j F)) p (1, 0) = iterDtF (j + 1) F p.1 p.2.1 p.2.2
     rw [← PhaseCalc.dt_eq_T (aug_smT_iterDtF hF j), rf_iterDtF_succ]
 
 /-- Phase-space directions: `D^m F (τ, X, V)((0, e_{s₁}), …, (0, e_{sₘ})) = ∂^α_X ∂^β_V F`. -/

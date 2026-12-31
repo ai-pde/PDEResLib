@@ -1,9 +1,6 @@
-import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleySquareFunction
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleyLinftyCounterexample
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.ConvolutionL2Fourier
-import Mathlib.Analysis.Fourier.Convolution
 import Mathlib.Data.Int.Log
-import Mathlib.Data.Int.Interval
 
 /-!
 # The `L²` bound for the smooth Littlewood–Paley square function
@@ -14,9 +11,10 @@ For a smooth Littlewood–Paley decomposition `ψ` (`LittlewoodPaleySquare.IsSmo
   `∫ (Sf)² = ∑_k ‖P_k f‖₂² ≤ A ‖f‖₂²`   (`IsSmoothDecomposition.lintegral_squareFunction_sq_le`),
 
 in `ℝ≥0∞` (so no `L²` hypothesis on `f` is needed: for `f ∉ L²` the right side is `∞`). The route is
-Plancherel on `L¹ ∩ L²`: `P_k f = ψ_k ⋆ f` is integrable (`integrable_proj`), its Fourier transform is
-`ψ̂(2^{−k}ξ) f̂(ξ)` (`fourier_proj`, from `Real.fourier_mul_convolution_eq`), `‖P_k f‖₂ = ‖𝓕(P_k f)‖₂`
-(`eLpNorm_fourier_eq_of_integrable`, from the library's `eLpNorm_fourierInv_eq_of_integrable`), and the
+Plancherel on `L¹ ∩ L²`: `P_k f = ψ_k ⋆ f` is integrable (`integrable_proj`), its Fourier transform
+is `ψ̂(2^{−k}ξ) f̂(ξ)` (`fourier_proj`, from `Real.fourier_mul_convolution_eq`),
+`‖P_k f‖₂ = ‖𝓕(P_k f)‖₂` (`eLpNorm_fourier_eq_of_integrable`, from the library's
+`eLpNorm_fourierInv_eq_of_integrable`), and the
 **bounded overlap** of the dilated annuli: for every `ξ` at most `⌊log₂(r₂/r₁)⌋ + 2` of the numbers
 `ψ̂(2^{−k}ξ)`, `k ∈ ℤ`, are nonzero, so `∑_k |ψ̂(2^{−k}ξ)|² ≤ A := (⌊log₂(r₂/r₁)⌋ + 2) ‖ψ̂‖_∞²`
 (`IsSmoothDecomposition.exists_tsum_fourier_sq_le`).

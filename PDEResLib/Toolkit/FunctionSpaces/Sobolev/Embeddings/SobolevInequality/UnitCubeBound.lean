@@ -92,9 +92,10 @@ theorem volume_Icc_add_one (x : ι → ℝ) : volume (Icc x (x + 1)) = 1 := by
 
 variable [DecidableEq ι]
 
+omit [Fintype ι] in
 /-- The induction behind `enorm_le_sum_setLIntegral_Icc_of_family`: integrating out the
 coordinates of `s` (over the unit cube at `x`) at points `y` that agree with `x` on `s`. -/
-private theorem enorm_le_sum_lmarginal [CompleteSpace F] (D : Finset ι → (ι → ℝ) → F)
+private theorem enorm_le_sum_lmarginal [Finite ι] [CompleteSpace F] (D : Finset ι → (ι → ℝ) → F)
     (hc : ∀ T, Continuous (D T))
     (hd : ∀ T i, i ∉ T → ∀ (y : ι → ℝ) (t : ℝ),
       HasDerivAt (fun s ↦ D T (update y i s)) (D (insert i T) (update y i t)) t)
@@ -103,6 +104,7 @@ private theorem enorm_le_sum_lmarginal [CompleteSpace F] (D : Finset ι → (ι 
       ‖D R y‖ₑ ≤ ∑ T ∈ s.powerset,
         (∫⋯∫⁻_s, (fun z ↦ ‖D (R ∪ T) z‖ₑ)
           ∂(fun i ↦ (volume : Measure ℝ).restrict (Icc (x i) (x i + 1)))) y := by
+  have := Fintype.ofFinite ι
   have hm : ∀ T, Measurable fun z ↦ ‖D T z‖ₑ := fun T ↦ (hc T).eNorm.measurable
   induction s using Finset.induction_on with
   | empty => intro R _ y _; simp

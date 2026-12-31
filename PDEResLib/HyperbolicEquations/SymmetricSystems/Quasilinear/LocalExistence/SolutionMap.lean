@@ -73,7 +73,8 @@ theorem exists_solutionMap_quasi (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 +
     refine Kato.mem_of_ae_mem hT hWc (isClosed_ballL2 hs R) ?_
     filter_upwards [hWw, huR] with t ht htR
     exact ht ▸ ⟨u t, mem_closedBall_zero_iff.2 htR, rfl⟩
-  refine ⟨⟨(Icc 0 T).domRestrict W, hWc.domRestrict⟩, u, fun t ↦ hWB t t.2, ⟨hu2, hRi, hprim⟩, huR,
+  refine ⟨⟨(Icc 0 T).domRestrict W, hWc.domRestrict⟩, u, fun t ↦ hWB t t.property,
+    ⟨hu2, hRi, hprim⟩, huR,
     ?_⟩
   filter_upwards [hWw, ae_restrict_mem measurableSet_Ioc] with t ht htI
   simp only [ContinuousMap.coe_mk, domRestrict_apply,

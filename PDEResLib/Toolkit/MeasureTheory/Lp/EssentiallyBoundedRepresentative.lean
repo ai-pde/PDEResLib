@@ -25,18 +25,22 @@ variable {X : Type*}
 noncomputable def boundedRep (a : X → ℝ) (Λ : ℝ) : X → ℝ :=
   fun x ↦ if |a x| ≤ Λ then a x else 0
 
+/-- The bounded representative of a measurable function is measurable. -/
 theorem measurable_boundedRep [MeasurableSpace X] {a : X → ℝ} (ha : Measurable a) (Λ : ℝ) :
     Measurable (boundedRep a Λ) := by
   have habs : Measurable fun x ↦ |a x| := by
     simpa only [Real.norm_eq_abs] using ha.norm
   exact Measurable.ite (measurableSet_le habs measurable_const) ha measurable_const
 
+/-- The bounded representative is bounded by `max Λ 0` at every point. -/
 theorem abs_boundedRep_le (a : X → ℝ) (Λ : ℝ) (x : X) : |boundedRep a Λ x| ≤ max Λ 0 := by
   unfold boundedRep
   split_ifs with h
   · exact h.trans (le_max_left _ _)
   · simp
 
+/-- The bounded representative agrees with `a` almost everywhere when `|a| ≤ Λ` almost everywhere.
+-/
 theorem boundedRep_ae_eq [MeasurableSpace X] {μ : Measure X} {a : X → ℝ} {Λ : ℝ}
     (h : ∀ᵐ x ∂μ, |a x| ≤ Λ) : boundedRep a Λ =ᵐ[μ] a := by
   filter_upwards [h] with x hx

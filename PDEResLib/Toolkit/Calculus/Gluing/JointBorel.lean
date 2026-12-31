@@ -39,7 +39,7 @@ theorem exists_borelCutoff : ∃ ψ : ℝ → ℝ, ContDiff ℝ ∞ ψ ∧ (∀ 
     ∀ t, 1 ≤ |t| → ψ t = 0 := by
   let b : ContDiffBump (0 : ℝ) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
   refine ⟨b, b.contDiff, fun t ht ↦ b.one_of_mem_closedBall ?_, fun t ht ↦ ?_⟩
-  · show dist t 0 ≤ (1 : ℝ) / 2
+  · change dist t 0 ≤ (1 : ℝ) / 2
     rw [Real.dist_eq, sub_zero]; exact ht
   · exact b.zero_of_le_dist (show (1 : ℝ) ≤ dist t 0 by rw [Real.dist_eq, sub_zero]; exact ht)
 

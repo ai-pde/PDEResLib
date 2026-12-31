@@ -110,7 +110,7 @@ theorem fracSobolevConjugate_one (n : ℕ) (p : ℝ≥0) :
     fracSobolevConjugate n 1 p = sobolevConjugate n p := by
   rcases lt_or_ge p (n : ℝ≥0) with h | h
   · have h' : (1 : ℝ) * p < n := by rw [one_mul]; exact_mod_cast h
-    rw [← NNReal.coe_inj, coe_fracSobolevConjugate h', coe_sobolevConjugate h, one_mul]
+    rw [← NNReal.coe_inj, coe_fracSobolevConjugate h', coe_sobolevConjugate h.le, one_mul]
   · have h' : (n : ℝ) ≤ 1 * p := by rw [one_mul]; exact_mod_cast h
     rw [fracSobolevConjugate_of_le h', sobolevConjugate_of_le h]
 

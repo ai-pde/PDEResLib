@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.Geometry
-import PDEResLib.Toolkit.MeasureTheory.Integrals.SphereIntegrals
 
 /-!
 # The first-order term `v − v′`: exchange symmetry and azimuthal symmetry
@@ -78,7 +77,7 @@ private theorem postVel_exchange (vs : Vel d) {u σ : Vel d} (hσ : ‖σ‖ = 1
 integrable,
 `∫∫ F(v′, |v − v⋆|, ⟪(v − v⋆)^, σ⟫, v − v′) dv dσ = 0`.
 No forward support, no measurability beyond the integrability, any dimension. -/
-theorem integral_prod_eq_zero_of_odd [CompleteSpace G] (vs : Vel d)
+theorem integral_prod_eq_zero_of_odd (vs : Vel d)
     {F : Vel d → ℝ → ℝ → Vel d → G} (hF : ∀ x r t y, F x r t (-y) = -F x r t y)
     (hint : Integrable (fun p : Vel d × sphere (0 : Vel d) 1 ↦
       F (postVel p.1 vs p.2) ‖p.1 - vs‖ (⟪p.1 - vs, p.2⟫ / ‖p.1 - vs‖) (p.1 - postVel p.1 vs p.2))
@@ -126,7 +125,7 @@ theorem integral_prod_eq_zero_of_odd [CompleteSpace G] (vs : Vel d)
     · field_simp
     · simp only [postVel, add_sub_cancel_left]
       module
-  have hswap := PDEResLib.integral_prod_toSphere_swap (F := H) hH
+  have hswap := PDEResLib.integral_prod_toSphere_swap (F := H) hH.aestronglyMeasurable
   change ∫ p, H (‖p.1‖ • (p.2 : Vel d)) (‖p.1‖⁻¹ • p.1) ∂μ = ∫ p, H p.1 p.2 ∂μ at hswap
   rw [integral_congr_ae hodd, integral_neg] at hswap
   have h0 : ∫ p, H p.1 p.2 ∂μ = 0 := eq_zero_of_eq_neg hswap.symm
@@ -134,7 +133,7 @@ theorem integral_prod_eq_zero_of_odd [CompleteSpace G] (vs : Vel d)
   exact integral_congr_ae (ae_of_all _ fun p ↦ (hcomp p).symm)
 
 /-- **Exchange symmetry** (He 2018, (2.7)), iterated form in He's order `∫_σ ∫_v`. -/
-theorem integral_integral_eq_zero_of_odd [CompleteSpace G] (vs : Vel d)
+theorem integral_integral_eq_zero_of_odd (vs : Vel d)
     {F : Vel d → ℝ → ℝ → Vel d → G} (hF : ∀ x r t y, F x r t (-y) = -F x r t y)
     (hint : Integrable (fun p : Vel d × sphere (0 : Vel d) 1 ↦
       F (postVel p.1 vs p.2) ‖p.1 - vs‖ (⟪p.1 - vs, p.2⟫ / ‖p.1 - vs‖) (p.1 - postVel p.1 vs p.2))
@@ -164,7 +163,7 @@ theorem integral_integral_smul_sub_postVel_eq_zero (vs : Vel d) (Γ b w : ℝ �
 `L(v′) = (F̃_p f)(v′) ∇(F_l h)(v′)`, `w = ψ(2^l ·)` or `1 − ψ(2^l ·)`),
 `∫_σ ∫_v Γ(|v − v⋆|) b(⟪(v − v⋆)^, σ⟫) w(|v′ − v|) L(v′)(v − v′) dv dσ = 0`
 when the integrand is integrable in `(v, σ)`. -/
-theorem integral_integral_sub_postVel_eq_zero_of_clm [CompleteSpace G] (vs : Vel d)
+theorem integral_integral_sub_postVel_eq_zero_of_clm (vs : Vel d)
     (Γ b w : ℝ → ℝ) (L : Vel d → Vel d →L[ℝ] G) (hint : Integrable
       (fun p : Vel d × sphere (0 : Vel d) 1 ↦
         (Γ ‖p.1 - vs‖ * b (⟪p.1 - vs, p.2⟫ / ‖p.1 - vs‖) * w ‖postVel p.1 vs p.2 - p.1‖) •

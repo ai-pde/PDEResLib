@@ -4,11 +4,11 @@ Upper bounds for `⟨Q(g, h), f⟩`.
 
 | File | Result |
 |---|---|
-| `WeightedCollision` | He (2018), §2.3: velocity summation of the weighted trilinear estimates on the Schwartz core |
-| `SharpUpperBound` | He (2018), Theorem 1.1, on the real Schwartz core |
-| `Extension` | He (2018), Theorem 1.1, extended to the weighted Sobolev input spaces |
-| `SoftPotentials` | AMUXY, ARMA 2011, Proposition 2.9: unweighted bounds below He's threshold |
-| `PerturbativeExtension` | AMUXY, JFA 2012, Theorem 1.2: perturbative pairing in the energy space |
+| `MainEstimates/WeightedCollision` | He (2018), §2.3: velocity summation of the weighted trilinear estimates on the Schwartz core |
+| `MainEstimates/SharpUpperBound` | He (2018), Theorem 1.1, on the real Schwartz core |
+| `MainEstimates/Extension` | He (2018), Theorem 1.1, extended to the weighted Sobolev input spaces |
+| `MainEstimates/SoftPotentials` | AMUXY, ARMA 2011, Proposition 2.9: unweighted bounds below He's threshold |
+| `MainEstimates/PerturbativeExtension` | AMUXY, JFA 2012, Theorem 1.2: perturbative pairing in the energy space |
 
 `DyadicMethod/` is the shared proof machinery (He's dyadic decomposition), used by all three
 results:

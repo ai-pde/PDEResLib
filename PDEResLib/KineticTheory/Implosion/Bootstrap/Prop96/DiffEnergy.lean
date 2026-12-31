@@ -4,7 +4,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaBar.BarMacro
 /-!
 # The differential inequalities of the difference system (BCGJVY (9.80)–(9.81))
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. Pointwise at `s > 0`, for the difference
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. Pointwise at `s > 0`, for the difference
 `(W₁_Δ, F̃_{Δ,m})` of two solutions of (9.39) (`MacroStability.DiffSystem`) at the sibling
 `B' = B.atScale Q δ hR`:
 
@@ -47,7 +47,7 @@ theorem diff_mix_deriv_df (hQ : TransportAdmissible Q B.r) (H : MacroStability B
   obtain ⟨Cn, hCn0, hCn⟩ := XnNorm_odd_le_bs Wt P.k P.etaLow
     (H.ϖ_pos (2 * P.k + 1) P.etaLow).le (H.ϖ_pos (2 * P.k + 6) P.etaLow)
   obtain ⟨Cc, hCc⟩ := B.cross_macro_loss Q Wt hQ (2 * P.k) (even_two_mul _) hηl P.ν
-    (H.ϖ (2 * P.k) P.etaLow) P.ν_pos P.ν_le_one (H.ϖ_pos _ _)
+    (H.ϖ (2 * P.k) P.etaLow) P.ν_pos P.ν_le_one (H.ϖ_pos _ _).le
   refine ⟨min δ0 1, 2 * (|Ce| * Cn + |Cc|), lt_min hδ0 one_pos, by positivity, ?_⟩
   intro δ hδ hδ1 hR B' Wa Wb W1a W1b Fma Fmb hD s hs
   have hδ0' : δ < δ0 := lt_of_lt_of_le hδ1 (min_le_left _ _)
@@ -90,7 +90,7 @@ theorem diff_mix_deriv_df (hQ : TransportAdmissible Q B.r) (H : MacroStability B
   have hfin : B'.YkLamNormSq Q Wt s P.ν (2 * P.k + 1 + 1) η g < ⊤ := by
     refine ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
     exact B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hgl hs.le p.1 p.2) hs.le
-  have hLs := YkLamNorm_le_succ_bs B' Q Wt s P.ν_pos P.ν_le_one (2 * P.k + 1) η hfin
+  have hLs := YkLamNorm_le_succ_bs B' Q Wt s P.ν_pos P.ν_le_one (2 * P.k + 1) η hfin.ne
   have hI0 : XnInner Wt (2 * P.k) η (H.ϖ (2 * P.k) η) W1 (B'.microForcing s g) ≤ |Cc| * L * x := by
     have hL1 : 0 ≤ B'.YkLamNorm Q Wt s P.ν (2 * P.k + 1) η g :=
       B'.YkLamNorm_nonneg_ml Q Wt _ _ _ _ _
@@ -117,9 +117,8 @@ theorem diff_low_scalar_df {κ ϖZ l1 lη u ε G e2l Es Zs Nd L x2 x m cx cd cl 
     Iq0 Dm I2 I0 Z1 Z2 Z3 b2 b0 Nn Pn : ℝ}
     (hk1 : 1 ≤ κ) (hϖZ : 0 ≤ ϖZ) (hl1 : 0 < l1) (hl : l1 ≤ lη) (hu : 0 < u) (hε : 0 < ε)
     (hεG : ε ≤ G) (hεe : ε ≤ e2l) (hEs : Es = κ * Zs + Nd ^ 2) (hZd : Zs = x2 ^ 2 + ϖZ * x ^ 2)
-    (hx2 : 0 ≤ x2) (hx : 0 ≤ x) (_hm : 0 ≤ m) (_hL : 0 ≤ L) (_hNd : 0 ≤ Nd)
+    (hx2 : 0 ≤ x2) (hx : 0 ≤ x)
     (hcx : 0 ≤ cx) (hcd : 0 ≤ cd) (hcl : 0 ≤ cl) (hcc : 0 ≤ cc) (hc2 : 0 ≤ c2) (hc0 : 0 ≤ c0)
-    (_hKy : 0 ≤ Ky)
     (hZle : Iq2 + ϖZ * Iq0 ≤ -l1 * Zs + b2 * x2 + ϖZ * (b0 * x) + I2 + ϖZ * I0)
     (hYle : 1 / 2 * Dm + (2 * lη - Cm * ε) * Nd ^ 2 + 5 * u * (ε⁻¹ * L ^ 2) ≤
       -(Z1 + Z2 + Z3) + ε⁻¹ * Nn)
@@ -261,6 +260,171 @@ theorem diff_low_scalar_df {κ ϖZ l1 lη u ε G e2l Es Zs Nd L x2 x m cx cd cl 
   have hS := mul_le_mul_of_nonneg_left hZle (by positivity : (0 : ℝ) ≤ 2 * κ)
   linarith [hS, hYle, hcr, hyA, hq1, hq2, hq0, hqm, hrate, hNN, hY, p1, p2, hEl, hfin]
 
+/-- The error of the profile operators: `‖(L_{E,s} − L_E)W‖ ≤ C ε ‖W‖_{X^{2k+6}_{η_}}` in the two
+norms of the energy, if `R_s^{-r} ≤ ε`. -/
+private theorem exists_X_LEs_sub_LE_le (H : MacroStability B Q Wt P) :
+    ∃ c2 c0 : ℝ, 0 ≤ c2 ∧ 0 ≤ c0 ∧ ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ ε, 0 < ε →
+      B'.Rs s ^ (-B.r) ≤ ε → ∀ W, IsMacroRegular (etaBar B.r) W → IsRadialMacro W →
+      H.X (2 * P.k + 2) P.etaLow (H.LEs B' s W - H.LE W) ≤ c2 * ε * H.X (2 * P.k + 6) P.etaLow W ∧
+      H.X (2 * P.k) P.etaLow (H.LEs B' s W - H.LE W) ≤ c0 * ε * H.X (2 * P.k + 6) P.etaLow W := by
+  have hηl := etaLow_le_etaBar_bs P
+  obtain ⟨Ce2, hCe2⟩ := H.error (P.k + 1) P.etaLow ⟨le_rfl, hηl⟩
+  obtain ⟨Ce0, hCe0⟩ := H.error P.k P.etaLow ⟨le_rfl, hηl⟩
+  obtain ⟨Co3, hCo30, hCo3⟩ := XnNorm_odd_le_gen_lw Wt (P.k + 1) 2 (by norm_num) P.etaLow
+    (H.ϖ_pos (2 * (P.k + 1) + 1) P.etaLow).le (H.ϖ_pos (2 * P.k + 6) P.etaLow)
+  obtain ⟨Co1, hCo10, hCo1⟩ := XnNorm_odd_le_bs Wt P.k P.etaLow
+    (H.ϖ_pos (2 * P.k + 1) P.etaLow).le (H.ϖ_pos (2 * P.k + 6) P.etaLow)
+  refine ⟨|Ce2| * Co3, |Ce0| * Co1, by positivity, by positivity,
+    fun B' hB s hs ε hε hR W hW hWr ↦ ?_⟩
+  have hRpos : 0 ≤ B'.Rs s ^ (-B.r) := Real.rpow_nonneg (B'.Rs_pos s).le _
+  have key : ∀ {c C a x m : ℝ}, 0 ≤ x → x ≤ C * m → a ≤ c * B'.Rs s ^ (-B.r) * x →
+      a ≤ |c| * C * ε * m := fun {c C a x m} hx hxm ha ↦ by
+    calc a ≤ c * B'.Rs s ^ (-B.r) * x := ha
+      _ ≤ |c| * ε * (C * m) :=
+          mul_le_mul (mul_le_mul (le_abs_self _) hR hRpos (abs_nonneg _)) hxm hx
+            (mul_nonneg (abs_nonneg _) hε.le)
+      _ = _ := by ring
+  have hWl := isMacroRegular_mono_bs hηl hW
+  have h2 := hCe2 B' hB s hs W hW hWr
+  have h0 := hCe0 B' hB s hs W hW hWr
+  rw [sub_self, zero_div, add_zero] at h2 h0
+  exact ⟨key (Real.sqrt_nonneg _) (hCo3 W hWl) h2, key (Real.sqrt_nonneg _) (hCo1 W hWl) h0⟩
+
+/-- **The cross terms**: the pairing of the micro equation with the macroscopic forcing of
+`W₁ + W₂` splits into `Z₁ + Z₂ + Z₃`, where `Z₁` cancels the pairing of `W₁` with the microscopic
+forcing up to terms bounded by the dissipation. -/
+private theorem exists_cross_terms_le (hQ : TransportAdmissible Q B.r)
+    (H : MacroStability B Q Wt P) :
+    ∃ cx cd cl cc : ℝ, 0 ≤ cx ∧ 0 ≤ cd ∧ 0 ≤ cl ∧ 0 ≤ cc ∧ ∀ B', B.Sibling B' → ∀ s, 0 ≤ s →
+      ∀ W1 W2, IsMacroRegular P.etaLow W1 → IsMacroRegular P.etaLow W2 →
+      ∀ g, IsPhaseRegular P.etaLow g → B'.projMicro s g = g → ∃ Z1 Z2 Z3 : ℝ,
+        B'.YkInner Wt s P.ν (2 * P.k + 2) P.etaLow (B'.macroForcing s (B'.FM s (W1 + W2))) g =
+          Z1 + Z2 + Z3 ∧
+        kappa * XnInner Wt (2 * P.k + 2) P.etaLow (H.ϖ (2 * P.k + 2) P.etaLow) W1
+          (B'.microForcing s g) - Z1 ≤ cx * H.X (2 * P.k + 2) P.etaLow W1 *
+            B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) P.etaLow g ∧
+        -Z2 ≤ cd * H.X (2 * P.k + 2) P.etaLow W1 *
+          B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) P.etaLow g ∧
+        -Z3 ≤ cl * H.X (2 * P.k + 6) P.etaLow W2 *
+          B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) P.etaLow g ∧
+        XnInner Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) W1 (B'.microForcing s g) ≤
+          cc * H.X (2 * P.k) P.etaLow W1 *
+            B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) P.etaLow g := by
+  have hηl := etaLow_le_etaBar_bs P
+  have hν0 := P.ν_pos
+  have hν1 := P.ν_le_one
+  set η := P.etaLow
+  set k' := 2 * P.k + 2 with hk'
+  have hk'e : Even k' := ⟨P.k + 1, by rw [hk']; ring⟩
+  obtain ⟨Cx, hCx⟩ := B.cross_cancellation Q Wt hQ k' hk'e (by omega) hηl P.ν (H.ϖ k' η) hν0 hν1
+    (H.ϖ_pos _ _)
+  obtain ⟨Cd, hCd⟩ := B.cross_dM Q Wt hQ k' hk'e hηl P.ν (H.ϖ k' η) hν0 hν1 (H.ϖ_pos _ _)
+  obtain ⟨Cl, hCl⟩ := B.cross_micro_loss Q Wt hQ k' hk'e hηl P.ν (H.ϖ (k' + 1) η) hν0 hν1
+    (H.ϖ_pos _ _)
+  obtain ⟨Cc, hCc⟩ := B.cross_macro_loss Q Wt hQ (2 * P.k) (even_two_mul _) hηl P.ν
+    (H.ϖ (2 * P.k) η) hν0 hν1 (H.ϖ_pos _ _).le
+  obtain ⟨Co3, hCo30, hCo3⟩ := XnNorm_odd_le_gen_lw Wt (P.k + 1) 2 (by norm_num) η
+    (H.ϖ_pos (2 * (P.k + 1) + 1) η).le (H.ϖ_pos (2 * P.k + 6) η)
+  refine ⟨|Cx|, |Cd|, |Cl| * Co3, |Cc|, abs_nonneg _, abs_nonneg _, by positivity, abs_nonneg _,
+    fun B' hB s hs W1 W2 hW1 hW2 g hg hmic ↦ ?_⟩
+  set L := B'.YkLamNorm Q Wt s P.ν k' η g
+  have hL0 : 0 ≤ L := B'.YkLamNorm_nonneg_ml Q Wt _ _ _ _ _
+  have key : ∀ {c x : ℝ}, 0 ≤ x → c * x * L ≤ |c| * x * L := fun hx ↦
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self _) hx) hL0
+  have hX3 : XnNorm Wt (k' + 1) η (H.ϖ (k' + 1) η) W2 ≤ Co3 * H.X (2 * P.k + 6) η W2 := hCo3 W2 hW2
+  have hfin : B'.YkLamNormSq Q Wt s P.ν (2 * P.k + 1 + 1) η g < ⊤ := by
+    refine ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
+    exact B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hg hs p.1 p.2) hs
+  have hLs := YkLamNorm_le_succ_bs B' Q Wt s hν0 hν1 (2 * P.k + 1) η hfin.ne
+  refine ⟨_, _, _, ?_, (le_abs_self _).trans ((hCx B' hB s hs W1 hW1 g hg hmic).trans
+    (key (Real.sqrt_nonneg _))), (neg_le_abs _).trans ((hCd B' hB s hs W1 hW1 g hg hmic).trans
+      (key (Real.sqrt_nonneg _))), (neg_le_abs _).trans
+        ((hCl B' hB s hs W2 hW2 g hg hmic).trans ?_),
+    (le_abs_self _).trans ((hCc B' hB s hs W1 hW1 g hg hmic).trans ?_)⟩
+  · rw [Background.CrossAux.YkInner_macroForcing_split B' Wt hs P.ν k'
+      (Background.isMacroRegular_add_bs hW1 hW2) hg]
+    exact B'.YkInner_macroForcing_add_lw Wt hs P.ν k' hW1 hW2 hg
+  · calc Cl * L * XnNorm Wt (k' + 1) η (H.ϖ (k' + 1) η) W2
+        ≤ |Cl| * L * (Co3 * H.X (2 * P.k + 6) η W2) :=
+          mul_le_mul (mul_le_mul_of_nonneg_right (le_abs_self _) hL0) hX3 (Real.sqrt_nonneg _)
+            (mul_nonneg (abs_nonneg _) hL0)
+      _ = _ := by ring
+  · calc Cc * B'.YkLamNorm Q Wt s P.ν (2 * P.k + 1) η g * XnNorm Wt (2 * P.k) η
+          (H.ϖ (2 * P.k) η) W1 ≤ |Cc| * L * H.X (2 * P.k) η W1 :=
+          mul_le_mul (mul_le_mul (le_abs_self _) hLs
+            (B'.YkLamNorm_nonneg_ml Q Wt _ _ _ _ _) (abs_nonneg _)) le_rfl (Real.sqrt_nonneg _)
+            (mul_nonneg (abs_nonneg _) hL0)
+      _ = _ := by ring
+
+/-- **The nonlinear term** of the difference system: `ε⁻¹ ⟨N_Δ, g⟩` is absorbed by the dissipation
+`u ε⁻¹ L²` up to the terms `G(E + m²)` and `ε^{-2ℓ}(x² + m²)`, for `δ` small. -/
+private theorem exists_nonlinDiff_le (E : B.CollisionYEstimates Q Wt) (H : MacroStability B Q Wt P)
+    (hEta : E.etaLow = P.etaLow) (hk22 : 22 ≤ 2 * P.k + 2) {Kb : ℝ} (hKb : 0 ≤ Kb) {u : ℝ}
+    (hu : 0 < u) :
+    ∃ d Ky : ℝ, 0 < d ∧ 0 ≤ Ky ∧ ∀ δ, 0 < δ → δ < d → ∀ B', B.Sibling B' → ∀ s, 0 ≤ s →
+      ∀ ε, 0 < ε → ε ≤ 1 → ∀ (a b g : PhaseFn) (wA wB W1 W2 : MacroField) (e : ℝ),
+      IsPhaseRegular (etaBar B.r) a → IsPhaseRegular (etaBar B.r) b →
+      IsPhaseRegular (etaBar B.r) g → IsMacroRegular (etaBar B.r) wA →
+      IsMacroRegular (etaBar B.r) wB → IsMacroRegular (etaBar B.r) W1 →
+      IsMacroRegular (etaBar B.r) W2 →
+      B'.YkNorm Wt s P.ν (2 * P.k + 2) (etaBar B.r) b + H.X (2 * P.k + 2) (etaBar B.r) wA +
+        H.X (2 * P.k + 2) (etaBar B.r) wB ≤ 3 * δ ^ ell →
+      H.X (2 * P.k + 2) P.etaLow wA + H.X (2 * P.k + 2) P.etaLow wB ≤ Kb * ε ^ (1 / 2 - ell) →
+      H.X (2 * P.k) P.etaLow wA + H.X (2 * P.k) P.etaLow wB ≤ Kb * ε ^ (2 / 3 - ell) →
+      B'.YkNorm Wt s P.ν (2 * P.k + 2) P.etaLow g ^ 2 ≤ e →
+      H.X (2 * P.k + 2) P.etaLow W1 ^ 2 ≤ e →
+      ε⁻¹ * |B'.YkInner Wt s P.ν (2 * P.k + 2) P.etaLow
+          (B'.nonlinDiff_df Q s a (B'.FM s wA) b (B'.FM s wB) g (B'.FM s (W1 + W2))) g| ≤
+        2 * u * (ε⁻¹ * B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) P.etaLow g ^ 2) +
+        Ky * ((ε⁻¹ * (B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) (etaBar B.r) a ^ 2 +
+            B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) (etaBar B.r) b ^ 2) + ε ^ (1 / 3 - 4 * ell)) *
+          (e + H.X (2 * P.k + 6) P.etaLow W2 ^ 2) + ε ^ (-(2 * ell)) *
+            (H.X (2 * P.k) P.etaLow W1 ^ 2 + H.X (2 * P.k + 6) P.etaLow W2 ^ 2)) := by
+  have hηl := etaLow_le_etaBar_bs P
+  obtain ⟨CN, hCN0, hCN⟩ := H.nonlinDiff_pairing_le_df E hEta hk22
+  obtain ⟨Cn2, hCn20, hCn2⟩ := XnNorm_even_le_bs Wt (P.k + 1) 2 P.etaLow
+    (H.ϖ_pos (2 * P.k + 2) P.etaLow).le (H.ϖ_pos (2 * P.k + 6) P.etaLow)
+  obtain ⟨Cz, hCz0, hCz⟩ := XnNorm_even_le_bs Wt P.k 3 P.etaLow
+    (H.ϖ_pos (2 * P.k) P.etaLow).le (H.ϖ_pos (2 * P.k + 6) P.etaLow)
+  obtain ⟨d1, hd1, hd1'⟩ := exists_small_rpow_bs (A := 3 * CN / u) (p := ell) (by positivity)
+    (by norm_num [ell])
+  set K := Kb + 2 + Cn2 + Cz with hK
+  refine ⟨d1, 2 * CN ^ 2 * K ^ 2 * (1 + K ^ 2) / u, hd1, by positivity, ?_⟩
+  intro δ hδ hδd B' hB s hs ε hε0 hε1 a b g wA wB W1 W2 e ha hb hg hwA hwB hW1 hW2 hS hPl hP4 hge
+    hxe
+  have hW1r := isMacroRegular_mono_bs hηl hW1
+  have hW2r := isMacroRegular_mono_bs hηl hW2
+  have he0 : 0 ≤ e := (sq_nonneg _).trans hge
+  have hx : 0 ≤ H.X (2 * P.k) P.etaLow W1 := Real.sqrt_nonneg _
+  have hm : 0 ≤ H.X (2 * P.k + 6) P.etaLow W2 := Real.sqrt_nonneg _
+  have hNd : B'.YkNorm Wt s P.ν (2 * P.k + 2) P.etaLow g ≤ √e := Real.le_sqrt_of_sq_le hge
+  have hYD : H.X (2 * P.k + 2) P.etaLow (W1 + W2) ≤ √e + Cn2 * H.X (2 * P.k + 6) P.etaLow W2 :=
+    (XnNorm_add_le_bs Wt (P.k + 1) P.etaLow (H.ϖ_pos _ _).le hW1r hW2r).trans
+      (add_le_add (Real.le_sqrt_of_sq_le hxe) (hCn2 W2 hW2r))
+  have hYD4 : H.X (2 * P.k) P.etaLow (W1 + W2) ≤ H.X (2 * P.k) P.etaLow W1 +
+      Cz * H.X (2 * P.k + 6) P.etaLow W2 :=
+    (XnNorm_add_le_bs Wt P.k P.etaLow (H.ϖ_pos _ _).le hW1r hW2r).trans
+      (add_le_add le_rfl (hCz W2 hW2r))
+  have key : ∀ {c₁ c₂ y z : ℝ}, 0 ≤ y → 0 ≤ z → c₁ ≤ K → c₂ ≤ K → c₁ * y + c₂ * z ≤ K * (y + z) :=
+    fun hy hz h₁ h₂ ↦ (add_le_add (mul_le_mul_of_nonneg_right h₁ hy)
+      (mul_le_mul_of_nonneg_right h₂ hz)).trans_eq (mul_add _ _ _).symm
+  refine inv_mul_le_two_mul_inv_mul_sq_add_df hε0 hε1 hu hCN0 (by positivity)
+    (B'.YkNorm_nonneg_ml Wt _ _ _ _ _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+    (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+    (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) he0 hx hm
+    (hCN B' hB s hs a b g wA wB (W1 + W2) ha hb hg hwA hwB
+      (Background.isMacroRegular_add_bs hW1 hW2)) ?_
+    (hPl.trans (mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg hε0.le _)))
+    (hP4.trans (mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg hε0.le _)))
+    ((add_le_add hNd hYD).trans ?_) (hYD.trans ?_) (hYD4.trans ?_)
+  · have h1 := hd1' δ hδ hδd
+    have h2 := mul_le_mul_of_nonneg_left hS hCN0
+    rw [show 3 * CN / u * δ ^ ell = (CN * (3 * δ ^ ell)) / u by ring, div_le_iff₀ hu] at h1
+    linarith
+  · linarith [key (c₁ := 2) (c₂ := Cn2) (Real.sqrt_nonneg e) hm (by linarith) (by linarith)]
+  · linarith [key (c₁ := 1) (c₂ := Cn2) (Real.sqrt_nonneg e) hm (by linarith) (by linarith)]
+  · linarith [key (c₁ := 1) (c₂ := Cz) hx hm (by linarith) (by linarith)]
+
 /-- **(9.80)**: the `E_{k+1,η_}` inequality for the difference system. Given the bounds (9.70) of
 the two solutions at `s` (in the form: `‖F̃ᵇ_m‖_{Y_{η̄}} + ‖W^a‖_{X_{η̄}} + ‖W^b‖_{X_{η̄}} ≤ 3δ^ℓ`
 (from (9.70c)), `‖W^a‖_{X^{2k+2}_{η_}} + ‖W^b‖_{X^{2k+2}_{η_}} ≤ K_bε^{1/2−ℓ}`,
@@ -302,282 +466,82 @@ theorem diff_low_deriv_df (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
             K * (B'.eps Q δ s) ^ (-(2 * ell)) *
               (H.X (2 * P.k) P.etaLow (W1a s - W1b s) ^ 2 +
                 H.X (2 * P.k + 6) P.etaLow (H.A2 Wa s - H.A2 Wb s) ^ 2) := by
-  set η := P.etaLow with hηdef
-  set ηb := etaBar B.r with hηb
-  set k' := 2 * P.k + 2 with hk'
-  set ν := P.ν with hνdef
   have hν0 := P.ν_pos
   have hν1 := P.ν_le_one
-  have hηl : η ≤ ηb := etaLow_le_etaBar_bs P
-  have hk'e : Even k' := ⟨P.k + 1, by rw [hk']; ring⟩
-  have hk'2 : 2 ≤ k' := by rw [hk']; omega
-  have e2 : 2 * (P.k + 1) = k' := by rw [hk']; ring
-  have e3 : 2 * (P.k + 1) + 1 = k' + 1 := by rw [hk']; ring
-  have e6 : 2 * (P.k + 1 + 2) = 2 * P.k + 6 := by ring
-  have e6' : 2 * (P.k + 3) = 2 * P.k + 6 := by ring
-  have hϖ2 : 0 < H.ϖ k' η := H.ϖ_pos _ _
-  have hϖ0 : 0 < H.ϖ (2 * P.k) η := H.ϖ_pos _ _
+  have hηl : P.etaLow ≤ etaBar B.r := etaLow_le_etaBar_bs P
   have hCγ := E.Cγ_pos
+  have hϖZ := H.ϖZ_pos
+  have hk1 : (1 : ℝ) ≤ kappa := by unfold kappa; norm_num
+  have hk0 : (0 : ℝ) ≤ kappa := zero_le_one.trans hk1
+  obtain ⟨u, hu⟩ : ∃ u, u = E.Cγ / 30 := ⟨_, rfl⟩
+  have hu0 : 0 < u := by rw [hu]; positivity
   -- the constants
   obtain ⟨δ0, hδ0, hR01⟩ := H.exists_delta_R01
-  obtain ⟨Cm, hCm⟩ := H.diff_micro_core_df hQ hgain hCγ hν0 hν1 k' hηl hν.1
-  obtain ⟨CN, hCN0, hCN⟩ := H.nonlinDiff_pairing_le_df E hEta hk22
-  obtain ⟨Ce2, hCe2⟩ := H.error (P.k + 1) η ⟨le_rfl, hηl⟩
-  obtain ⟨Ce0, hCe0⟩ := H.error P.k η ⟨le_rfl, hηl⟩
-  obtain ⟨Co3, hCo30, hCo3⟩ := XnNorm_odd_le_gen_lw Wt (P.k + 1) 2 (by norm_num) η
-    (H.ϖ_pos (2 * (P.k + 1) + 1) η).le (H.ϖ_pos (2 * P.k + 6) η)
-  obtain ⟨Co1, hCo10, hCo1⟩ := XnNorm_odd_le_bs Wt P.k η
-    (H.ϖ_pos (2 * P.k + 1) η).le (H.ϖ_pos (2 * P.k + 6) η)
-  obtain ⟨Cn2, hCn20, hCn2⟩ := XnNorm_even_le_bs Wt (P.k + 1) 2 η hϖ2.le
-    (H.ϖ_pos (2 * P.k + 6) η)
-  obtain ⟨Cz, hCz0, hCz⟩ := XnNorm_even_le_bs Wt P.k 3 η hϖ0.le (H.ϖ_pos (2 * P.k + 6) η)
-  obtain ⟨Cx, hCx⟩ := B.cross_cancellation Q Wt hQ k' hk'e hk'2 hηl ν (H.ϖ k' η) hν0 hν1 hϖ2
-  obtain ⟨Cd, hCd⟩ := B.cross_dM Q Wt hQ k' hk'e hηl ν (H.ϖ k' η) hν0 hν1 hϖ2
-  obtain ⟨Cl, hCl⟩ := B.cross_micro_loss Q Wt hQ k' hk'e hηl ν (H.ϖ (k' + 1) η) hν0 hν1
-    (H.ϖ_pos _ _)
-  obtain ⟨Cc, hCc⟩ := B.cross_macro_loss Q Wt hQ (2 * P.k) (even_two_mul _) hηl ν
-    (H.ϖ (2 * P.k) η) hν0 hν1 hϖ0
-  set u := E.Cγ / 30 with hu
-  have hu0 : 0 < u := by positivity
-  obtain ⟨d1, hd1, hd1'⟩ := exists_small_rpow_bs (A := 3 * CN / u) (p := ell) (by positivity)
-    (by norm_num [ell])
-  set Kb' := Kb + 2 + Cn2 + Cz with hKb'
-  have hKb'0 : 0 ≤ Kb' := by positivity
-  set Ky := 2 * CN ^ 2 * Kb' ^ 2 * (1 + Kb' ^ 2) / u with hKy
-  have hKy0 : 0 ≤ Ky := by positivity
-  obtain ⟨a1, hka1⟩ : ∃ a, a = 2 * (|Cx| + |Cd|) := ⟨_, rfl⟩
-  obtain ⟨a2, hka2⟩ : ∃ a, a = 2 * (|Cl| * Co3) := ⟨_, rfl⟩
-  obtain ⟨a3, hka3⟩ : ∃ a, a = 2 * kappa * H.ϖZ * |Cc| := ⟨_, rfl⟩
-  have hk1 : (1 : ℝ) ≤ kappa := by unfold kappa; norm_num
-  have hk0 : (0 : ℝ) ≤ kappa := by unfold kappa; norm_num
-  have hϖZ := H.ϖZ_pos
+  obtain ⟨Cm, hCm⟩ := H.diff_micro_core_df hQ hgain hCγ hν0 hν1 (2 * P.k + 2) hηl hν.1
+  obtain ⟨c2, c0, hc2, hc0, herr⟩ := exists_X_LEs_sub_LE_le H
+  obtain ⟨cx, cd, cl, cc, hcx, hcd, hcl, hcc, hcross⟩ := exists_cross_terms_le hQ H
+  obtain ⟨d1, Ky, hd1, hKy0, hnon⟩ := exists_nonlinDiff_le E H hEta hk22 hKb hu0
   refine ⟨min (min δ0 d1) 1, E.Cγ / 6,
-    2 * Ky + 3 / (4 * u) * (a1 ^ 2 + a2 ^ 2 + a3 ^ 2) + 2 * kappa * (|Ce2| * Co3) +
-      2 * kappa * H.ϖZ * (|Ce0| * Co1) + 2 * |Cm|,
-    lt_min (lt_min hδ0 hd1) one_pos, by positivity, by rw [hka1, hka2, hka3]; positivity, ?_⟩
+    2 * Ky + 3 / (4 * u) * ((2 * (cx + cd)) ^ 2 + (2 * cl) ^ 2 + (2 * kappa * H.ϖZ * cc) ^ 2) +
+      2 * kappa * c2 + 2 * kappa * H.ϖZ * c0 + 2 * |Cm|,
+    lt_min (lt_min hδ0 hd1) one_pos, by positivity, by positivity, ?_⟩
   intro δ hδ hδ1 hR B' Wa Wb W1a W1b Fma Fmb hD s hs hFa hFb hWa hWb hS hPl hP4
-  have hδ0' : δ < δ0 := lt_of_lt_of_le hδ1 ((min_le_left _ _).trans (min_le_left _ _))
-  have hδd : δ < d1 := lt_of_lt_of_le hδ1 ((min_le_left _ _).trans (min_le_right _ _))
-  have hδle : δ ≤ 1 := (lt_of_lt_of_le hδ1 (min_le_right _ _)).le
+  simp only [lt_min_iff] at hδ1
+  obtain ⟨⟨hδ0', hδd⟩, hδ1⟩ := hδ1
   have hB : B.Sibling B' := ⟨rfl, rfl⟩
-  obtain ⟨hε0, hεδ, -, hRε⟩ := scale_facts_bs P hδ hδle hR hs.le
-  have hε1 : B'.eps Q δ s ≤ 1 := hεδ.trans hδle
+  obtain ⟨hε0, hεδ, -, hRε⟩ := scale_facts_bs P hδ hδ1.le hR hs.le
+  have hε1 : B'.eps Q δ s ≤ 1 := hεδ.trans hδ1.le
   -- the derivative
   obtain ⟨hZder, hZle⟩ := H.diff_low_macro_core_df hQ hB (hR01 δ hδ hδ0') hD hs
   obtain ⟨hYder, hYle⟩ := hCm B' hB δ hδ Wa Wb W1a W1b Fma Fmb hD s hs hε1 hFa hFb hWa hWb
   refine ⟨_, (hZder.const_mul kappa).add hYder, ?_⟩
   -- the data at `s`
-  set ε := B'.eps Q δ s with hεdef
-  set W1 := W1a s - W1b s with hW1
-  set W2 := H.A2 Wa s - H.A2 Wb s with hW2
-  set g : PhaseFn := fun Y U ↦ Fma s Y U - Fmb s Y U with hg
-  have hW1b : IsMacroRegular ηb W1 := (hD.family.2.1 s).1
-  have hW2b : IsMacroRegular ηb W2 := (hD.W2_regular s).1
-  have hW1r : IsMacroRegular η W1 := isMacroRegular_mono_bs hηl hW1b
-  have hW2r : IsMacroRegular η W2 := isMacroRegular_mono_bs hηl hW2b
-  have hgb : IsPhaseRegular ηb g := hD.regular.isPhaseRegular s
-  have hgl : IsPhaseRegular η g := isPhaseRegular_mono_bs hηl hgb
-  have hmic : B'.projMicro s g = g := hD.micro s hs.le
-  have hpow : ∀ {a b : ℝ}, a ≤ b → ε ^ b ≤ ε ^ a := fun hab ↦
-    Real.rpow_le_rpow_of_exponent_ge hε0 hε1 hab
-  have hRpos : 0 ≤ B'.Rs s ^ (-B.r) := Real.rpow_nonneg (B'.Rs_pos s).le _
+  set ε := B'.eps Q δ s
+  set W1 := W1a s - W1b s
+  set W2 := H.A2 Wa s - H.A2 Wb s
+  set g : PhaseFn := fun Y U ↦ Fma s Y U - Fmb s Y U
+  have hW1b : IsMacroRegular (etaBar B.r) W1 := (hD.family.2.1 s).1
+  have hW2b : IsMacroRegular (etaBar B.r) W2 := (hD.W2_regular s).1
+  have hgb : IsPhaseRegular (etaBar B.r) g := hD.regular.isPhaseRegular s
   have hRε1 : B'.Rs s ^ (-B.r) ≤ ε :=
     hRε.trans (by rw [sq]; exact mul_le_of_le_one_right hε0.le hε1)
   -- the scalar quantities
-  set Es := H.energyLow B' s W1 g with hEs
-  set Zs := H.ZNormSq W1 with hZs
-  set Nd := B'.YkNorm Wt s ν k' η g with hNd
-  set L := B'.YkLamNorm Q Wt s ν k' η g with hL
-  set x2 := H.X k' η W1 with hx2
-  set x := H.X (2 * P.k) η W1 with hx
-  set m := H.X (2 * P.k + 6) η W2 with hm
-  set La := B'.YkLamNorm Q Wt s ν k' ηb (Fma s) with hLa
-  set Lb := B'.YkLamNorm Q Wt s ν k' ηb (Fmb s) with hLb
-  set G := ε⁻¹ * (La ^ 2 + Lb ^ 2) + ε ^ (1 / 3 - 4 * ell) with hG
-  have hNd0 : 0 ≤ Nd := B'.YkNorm_nonneg_ml Wt _ _ _ _ _
-  have hL0 : 0 ≤ L := B'.YkLamNorm_nonneg_ml Q Wt _ _ _ _ _
-  have hx20 : 0 ≤ x2 := Real.sqrt_nonneg _
-  have hx0 : 0 ≤ x := Real.sqrt_nonneg _
-  have hm0 : 0 ≤ m := Real.sqrt_nonneg _
-  have hεi : 0 < ε⁻¹ := inv_pos.2 hε0
-  have hZ0' : 0 ≤ XnInner Wt (2 * P.k) η (H.ϖ (2 * P.k) η) W1 W1 :=
-    XnInner_self_nonneg_bs Wt _ _ hϖ0.le _
-  have hZd : Zs = x2 ^ 2 + H.ϖZ * x ^ 2 := by
-    rw [hZs, hx2, hx, H.X_sq_bs k' η W1, H.X_sq_bs (2 * P.k) η W1]; rfl
-  have hEsd : Es = kappa * Zs + Nd ^ 2 := rfl
-
-  have hZx : x2 ^ 2 ≤ Zs := by
-    rw [hZd]; have := mul_nonneg hϖZ.le (sq_nonneg x); linarith
-  have hZ00 : 0 ≤ Zs := (sq_nonneg x2).trans hZx
-  have hκZ : Zs ≤ kappa * Zs := le_mul_of_one_le_left hZ00 hk1
-  have hEs0 : 0 ≤ Es := by rw [hEsd]; have := sq_nonneg Nd; linarith
-  have hx2E : x2 ^ 2 ≤ Es := by
-    rw [hEsd]; have := sq_nonneg Nd; linarith
-  have hNdE : Nd ^ 2 ≤ Es := by
-    rw [hEsd]; have := mul_nonneg hk0 hZ00; linarith
-  have hsqE : √Es ^ 2 = Es := Real.sq_sqrt hEs0
-  have hx2s : x2 ≤ √Es := Real.le_sqrt_of_sq_le hx2E
-  have hNds : Nd ≤ √Es := Real.le_sqrt_of_sq_le hNdE
-  have hεG : ε ≤ G := by
-    have h1 : ε ^ (1 : ℝ) ≤ ε ^ (1 / 3 - 4 * ell) := hpow (by norm_num [ell])
-    rw [Real.rpow_one] at h1
-    have : 0 ≤ ε⁻¹ * (La ^ 2 + Lb ^ 2) :=
-      mul_nonneg (inv_nonneg.2 hε0.le) (add_nonneg (sq_nonneg _) (sq_nonneg _))
-    linarith
-  have hεe : ε ≤ ε ^ (-(2 * ell)) := by
-    have h1 : ε ^ (1 : ℝ) ≤ ε ^ (-(2 * ell)) := hpow (by norm_num [ell])
-    rwa [Real.rpow_one] at h1
-  have hG0 : 0 ≤ G := hε0.le.trans hεG
-  -- `(L_{E,s} − L_E)W₂_Δ`
-  have hX3 : XnNorm Wt (k' + 1) η (H.ϖ (k' + 1) η) W2 ≤ Co3 * m := by
-    have h := hCo3 W2 hW2r
-    rw [e3, e6] at h; exact h
-  have hX30 : 0 ≤ XnNorm Wt (k' + 1) η (H.ϖ (k' + 1) η) W2 := Real.sqrt_nonneg _
-  have hX10 : 0 ≤ XnNorm Wt (2 * P.k + 1) η (H.ϖ (2 * P.k + 1) η) W2 := Real.sqrt_nonneg _
-  have hb2 : H.X k' η (H.LEs B' s W2 - H.LE W2) ≤ |Ce2| * Co3 * ε * m := by
-    have h := hCe2 B' hB s hs.le W2 hW2b (hD.W2_regular s).2
-    rw [sub_self, zero_div, add_zero, e3] at h
-    rw [e2] at h
-    calc H.X k' η (H.LEs B' s W2 - H.LE W2)
-        ≤ Ce2 * B'.Rs s ^ (-B.r) * XnNorm Wt (k' + 1) η (H.ϖ (k' + 1) η) W2 := h
-      _ ≤ |Ce2| * ε * (Co3 * m) :=
-          mul_le_mul (mul_le_mul (le_abs_self _) hRε1 hRpos (abs_nonneg _)) hX3 hX30
-            (mul_nonneg (abs_nonneg _) hε0.le)
-      _ = _ := by ring
-  have hb0 : H.X (2 * P.k) η (H.LEs B' s W2 - H.LE W2) ≤ |Ce0| * Co1 * ε * m := by
-    have h := hCe0 B' hB s hs.le W2 hW2b (hD.W2_regular s).2
-    rw [sub_self, zero_div, add_zero] at h
-    have h1 := hCo1 W2 hW2r
-    calc H.X (2 * P.k) η (H.LEs B' s W2 - H.LE W2)
-        ≤ Ce0 * B'.Rs s ^ (-B.r) * XnNorm Wt (2 * P.k + 1) η (H.ϖ (2 * P.k + 1) η) W2 := h
-      _ ≤ |Ce0| * ε * (Co1 * m) :=
-          mul_le_mul (mul_le_mul (le_abs_self _) hRε1 hRpos (abs_nonneg _)) h1 hX10
-            (mul_nonneg (abs_nonneg _) hε0.le)
-      _ = _ := by ring
-  -- the cross terms
-  set I2 := XnInner Wt k' η (H.ϖ k' η) W1 (B'.microForcing s g) with hI2
-  set I0 := XnInner Wt (2 * P.k) η (H.ϖ (2 * P.k) η) W1 (B'.microForcing s g) with hI0
-  set Z1 := B'.YkInner Wt s ν k' η (B'.projMicro s (freeTransport (B'.FM s W1))) g
-  set Z2 := B'.YkInner Wt s ν k' η (B'.projMicro s fun X V ↦
-    (2 * B'.dM s X V + B'.dMtilde s X V) * B'.FM s W1 X V) g
-  set Z3 := B'.YkInner Wt s ν k' η (B'.macroForcing s (B'.FM s W2)) g
-  have hsplit : B'.YkInner Wt s ν k' η (B'.macroForcing s (B'.FM s (W1 + W2))) g =
-      Z1 + Z2 + Z3 := by
-    rw [Background.CrossAux.YkInner_macroForcing_split B' Wt hs.le ν k'
-      (Background.isMacroRegular_add_bs hW1r hW2r) hgl]
-    exact B'.YkInner_macroForcing_add_lw Wt hs.le ν k' hW1r hW2r hgl
-  have hcx := hCx B' hB s hs.le W1 hW1r g hgl hmic
-  have hcd := hCd B' hB s hs.le W1 hW1r g hgl hmic
-  have hcl := hCl B' hB s hs.le W2 hW2r g hgl hmic
-  have hcc := hCc B' hB s hs.le W1 hW1r g hgl hmic
-  have hcross1 : kappa * I2 - Z1 ≤ |Cx| * x2 * L :=
-    (le_abs_self _).trans (hcx.trans (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (le_abs_self _) hx20) hL0))
-  have hcross2 : -Z2 ≤ |Cd| * x2 * L :=
-    (neg_le_abs _).trans (hcd.trans (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (le_abs_self _) hx20) hL0))
-  have hcross3 : -Z3 ≤ |Cl| * Co3 * m * L := by
-    refine (neg_le_abs _).trans (hcl.trans ?_)
-    calc Cl * L * XnNorm Wt (k' + 1) η (H.ϖ (k' + 1) η) W2 ≤ |Cl| * L * (Co3 * m) :=
-          mul_le_mul (mul_le_mul_of_nonneg_right (le_abs_self _) hL0) hX3 hX30
-            (mul_nonneg (abs_nonneg _) hL0)
-      _ = _ := by ring
-  have hfin : B'.YkLamNormSq Q Wt s ν (2 * P.k + 1 + 1) η g < ⊤ := by
-    refine ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
-    exact B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hgl hs.le p.1 p.2) hs.le
-  have hLs := YkLamNorm_le_succ_bs B' Q Wt s hν0 hν1 (2 * P.k + 1) η hfin
-  have hcross0 : I0 ≤ |Cc| * x * L := by
-    have hL1 : 0 ≤ B'.YkLamNorm Q Wt s ν (2 * P.k + 1) η g :=
-      B'.YkLamNorm_nonneg_ml Q Wt _ _ _ _ _
-    refine (le_abs_self _).trans (hcc.trans ?_)
-    calc Cc * B'.YkLamNorm Q Wt s ν (2 * P.k + 1) η g * XnNorm Wt (2 * P.k) η
-          (H.ϖ (2 * P.k) η) W1 ≤ |Cc| * L * x := by
-          apply mul_le_mul (mul_le_mul (le_abs_self _) hLs
-            (B'.YkLamNorm_nonneg_ml Q Wt _ _ _ _ _) (abs_nonneg _)) le_rfl hx0
-            (mul_nonneg (abs_nonneg _) hL0)
-      _ = _ := by ring
-  -- the nonlinear term
-  set wA := W1a s + H.A2 Wa s with hwA
-  set wB := W1b s + H.A2 Wb s with hwB
-  have hWD : W1 + W2 = wA - wB := by rw [hW1, hW2, hwA, hwB]; abel
-  have hwD : IsMacroRegular ηb (W1 + W2) := Background.isMacroRegular_add_bs hW1b hW2b
-  set Pn := |B'.YkInner Wt s ν k' η (B'.nonlinDiff_df Q s (Fma s) (B'.FM s wA) (Fmb s)
-    (B'.FM s wB) g (B'.FM s (W1 + W2))) g| with hPn
-  have hPb := hCN B' hB s hs.le (Fma s) (Fmb s) g wA wB (W1 + W2) hFa hFb hgb hWa hWb hwD
-  set YD := H.X k' η (W1 + W2) with hYD
-  set YD4 := H.X (2 * P.k) η (W1 + W2) with hYD4
-  have hYD0 : 0 ≤ YD := Real.sqrt_nonneg _
-  have hYD40 : 0 ≤ YD4 := Real.sqrt_nonneg _
-  have hW2k' : H.X k' η W2 ≤ Cn2 * m := by
-    have h := hCn2 W2 hW2r; rw [e2, e6] at h; exact h
-  have hW2z : H.X (2 * P.k) η W2 ≤ Cz * m := by
-    have h := hCz W2 hW2r; rw [e6'] at h; exact h
-  have hYDb : YD ≤ √Es + Cn2 * m := by
-    have h := XnNorm_add_le_bs Wt (P.k + 1) η hϖ2.le hW1r hW2r
-    rw [e2] at h
-    exact h.trans (add_le_add hx2s hW2k')
-  have hYD4b : YD4 ≤ x + Cz * m :=
-    (XnNorm_add_le_bs Wt P.k η hϖ0.le hW1r hW2r).trans (add_le_add le_rfl hW2z)
-  have hm' : 0 ≤ √Es := Real.sqrt_nonneg _
-  have hY := inv_mul_le_two_mul_inv_mul_sq_add_df (ε := ε) (u := u) (C := CN) (Kb := Kb') (P := Pn)
-    (S := B'.YkNorm Wt s ν k' ηb (Fmb s) + H.X k' ηb wA + H.X k' ηb wB) (L := L) (Nd := Nd)
-    (YD := YD) (YD4 := YD4) (La := La) (Lb := Lb) (Pl := H.X k' η wA + H.X k' η wB)
-    (P4 := H.X (2 * P.k) η wA + H.X (2 * P.k) η wB) (E := Es) (x := x) (m := m)
-    hε0 hε1 hu0 hCN0 hKb'0 hNd0 hYD0 hYD40
-    (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
-    (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) hEs0 hx0 hm0 hPb
-    (by
-      have h1 := hd1' δ hδ hδd
-      have h2 := mul_le_mul_of_nonneg_left hS hCN0
-      have e : 3 * CN / u * δ ^ ell = (CN * (3 * δ ^ ell)) / u := by ring
-      rw [e, div_le_iff₀ hu0] at h1
-      linarith)
-    (hPl.trans (mul_le_mul_of_nonneg_right (by rw [hKb']; linarith)
-      (Real.rpow_nonneg hε0.le _)))
-    (hP4.trans (mul_le_mul_of_nonneg_right (by rw [hKb']; linarith)
-      (Real.rpow_nonneg hε0.le _)))
-    (by
-      have : Nd + YD ≤ 2 * √Es + Cn2 * m := by linarith
-      refine this.trans ?_
-      have h1 : 2 ≤ Kb' := by rw [hKb']; linarith
-      have h2 : Cn2 ≤ Kb' := by rw [hKb']; linarith
-      have := mul_le_mul_of_nonneg_right h1 hm'
-      have := mul_le_mul_of_nonneg_right h2 hm0
-      linarith)
-    (by
-      refine hYDb.trans ?_
-      have h1 : 1 ≤ Kb' := by rw [hKb']; linarith
-      have h2 : Cn2 ≤ Kb' := by rw [hKb']; linarith
-      have := mul_le_mul_of_nonneg_right h1 hm'
-      have := mul_le_mul_of_nonneg_right h2 hm0
-      linarith)
-    (by
-      refine hYD4b.trans ?_
-      have h1 : 1 ≤ Kb' := by rw [hKb']; linarith
-      have h2 : Cz ≤ Kb' := by rw [hKb']; linarith
-      have := mul_le_mul_of_nonneg_right h1 hx0
-      have := mul_le_mul_of_nonneg_right h2 hm0
-      linarith)
-  rw [← hKy] at hY
-  have hNle : ε⁻¹ * B'.YkInner Wt s ν k' η (B'.nonlinDiff_df Q s (Fma s) (B'.FM s wA) (Fmb s)
-      (B'.FM s wB) g (B'.FM s (W1 + W2))) g ≤ ε⁻¹ * Pn :=
-    mul_le_mul_of_nonneg_left (le_abs_self _) hεi.le
-  -- the micro identity, with `⟨P_m[…F_M(W₁_Δ + W₂_Δ)], g⟩ = Z₁ + Z₂ + Z₃`
-  rw [hsplit] at hYle
-  have hγ : E.Cγ / (6 * ε) * L ^ 2 = 5 * u * (ε⁻¹ * L ^ 2) := by rw [hu]; field_simp; ring
-  have hγ' : E.Cγ / 6 / ε * L ^ 2 = 5 * u * (ε⁻¹ * L ^ 2) := by rw [hu]; field_simp; ring
-  rw [hγ] at hYle
-  rw [hγ']
-  rw [← hG] at hY
-  have hlam : P.lam1 ≤ B.lamEta η := P.lam1_lt.le
-  have hlam0 : 0 < P.lam1 := P.omega_pos.trans P.lam1_gt
-  have hsc := diff_low_scalar_df hk1 hϖZ.le hlam0 hlam hu0 hε0 hεG hεe hEsd hZd hx20 hx0 hm0
-    hL0 hNd0 (abs_nonneg Cx) (abs_nonneg Cd) (mul_nonneg (abs_nonneg Cl) hCo30)
-    (abs_nonneg Cc) (mul_nonneg (abs_nonneg Ce2) hCo30) (mul_nonneg (abs_nonneg Ce0) hCo10)
-    hKy0 hZle hYle hb2 hb0 hcross1 hcross2 hcross3 hcross0
-    (le_abs_self _) hY
-  refine hsc.trans (le_of_eq ?_)
-  rw [hka1, hka2, hka3]
+  have hx20 : 0 ≤ H.X (2 * P.k + 2) P.etaLow W1 := Real.sqrt_nonneg _
+  have hx0 : 0 ≤ H.X (2 * P.k) P.etaLow W1 := Real.sqrt_nonneg _
+  have hZd : H.ZNormSq W1 = H.X (2 * P.k + 2) P.etaLow W1 ^ 2 +
+      H.ϖZ * H.X (2 * P.k) P.etaLow W1 ^ 2 := by
+    rw [H.X_sq_bs (2 * P.k + 2) P.etaLow W1, H.X_sq_bs (2 * P.k) P.etaLow W1]; rfl
+  have hEsd : H.energyLow B' s W1 g = kappa * H.ZNormSq W1 +
+      B'.YkNorm Wt s P.ν (2 * P.k + 2) P.etaLow g ^ 2 := rfl
+  have hZx : H.X (2 * P.k + 2) P.etaLow W1 ^ 2 ≤ H.ZNormSq W1 := by
+    rw [hZd]; exact le_add_of_nonneg_right (mul_nonneg hϖZ.le (sq_nonneg _))
+  have hZ0 : 0 ≤ H.ZNormSq W1 := (sq_nonneg _).trans hZx
+  have hx2E : H.X (2 * P.k + 2) P.etaLow W1 ^ 2 ≤ H.energyLow B' s W1 g := by
+    rw [hEsd]
+    exact (hZx.trans (le_mul_of_one_le_left hZ0 hk1)).trans (le_add_of_nonneg_right (sq_nonneg _))
+  have hNdE : B'.YkNorm Wt s P.ν (2 * P.k + 2) P.etaLow g ^ 2 ≤ H.energyLow B' s W1 g := by
+    rw [hEsd]; exact le_add_of_nonneg_left (mul_nonneg hk0 hZ0)
+  have hpow : ∀ {a : ℝ}, a ≤ 1 → ε ≤ ε ^ a := fun {a} ha ↦ by
+    simpa using Real.rpow_le_rpow_of_exponent_ge hε0 hε1 ha
+  have hεG : ε ≤ ε⁻¹ * (B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) (etaBar B.r) (Fma s) ^ 2 +
+      B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) (etaBar B.r) (Fmb s) ^ 2) +
+        ε ^ (1 / 3 - 4 * ell) :=
+    (hpow (by norm_num [ell])).trans (le_add_of_nonneg_left
+      (mul_nonneg (inv_nonneg.2 hε0.le) (add_nonneg (sq_nonneg _) (sq_nonneg _))))
+  -- the linear, cross and nonlinear terms
+  obtain ⟨hb2, hb0⟩ := herr B' hB s hs.le ε hε0 hRε1 W2 hW2b (hD.W2_regular s).2
+  obtain ⟨Z1, Z2, Z3, hsplit, h1, h2, h3, h0⟩ := hcross B' hB s hs.le W1 W2
+    (isMacroRegular_mono_bs hηl hW1b) (isMacroRegular_mono_bs hηl hW2b) g
+    (isPhaseRegular_mono_bs hηl hgb) (hD.micro s hs.le)
+  have hY := hnon δ hδ hδd B' hB s hs.le ε hε0 hε1 (Fma s) (Fmb s) g _ _ W1 W2 _ hFa hFb hgb hWa
+    hWb hW1b hW2b hS hPl hP4 hNdE hx2E
+  have hγ : ∀ L : ℝ, E.Cγ / (6 * ε) * L = 5 * u * (ε⁻¹ * L) := fun L ↦ by
+    rw [hu]; field_simp; ring
+  rw [hsplit, hγ] at hYle
+  rw [show E.Cγ / 6 / ε = E.Cγ / (6 * ε) from div_div _ _ _, hγ]
+  exact diff_low_scalar_df hk1 hϖZ.le (P.omega_pos.trans P.lam1_gt) P.lam1_lt.le hu0 hε0 hεG
+    (hpow (by norm_num [ell])) hEsd hZd hx20 hx0 hcx hcd hcl hcc
+    hc2 hc0 hZle hYle hb2 hb0 h1 h2 h3 h0 (le_abs_self _) hY
 
 end MacroStability
 

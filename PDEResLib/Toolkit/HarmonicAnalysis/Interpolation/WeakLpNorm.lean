@@ -45,9 +45,8 @@ theorem wnorm_congr_ae {F G : α → E} {p : ℝ} {μ : Measure α} (h : F =ᵐ[
   filter_upwards [h] with x hx
   rw [hx]
 
-/-- **Chebyshev**: `‖F‖_{WL^p} ≤ ‖F‖_{L^p}` for `0 < p < ∞` and a.e.-strongly measurable `F`. -/
-theorem wnorm_le_eLpNorm {F : α → E} {p : ℝ} {μ : Measure α} (hp : 0 < p)
-    (hF : AEStronglyMeasurable F μ) :
+/-- **Chebyshev**: `‖F‖_{WL^p} ≤ ‖F‖_{L^p}` for `0 < p < ∞`. -/
+theorem wnorm_le_eLpNorm {F : α → E} {p : ℝ} {μ : Measure α} (hp : 0 < p) :
     wnorm F p μ ≤ eLpNorm F (ENNReal.ofReal p) μ := by
   refine wnorm_le_iff.mpr fun l hl ↦ ?_
   have hp0 : ENNReal.ofReal p ≠ 0 := by simpa using hp
@@ -57,7 +56,7 @@ theorem wnorm_le_eLpNorm {F : α → E} {p : ℝ} {μ : Measure α} (hp : 0 < p)
   have hsub : μ {x | l < ‖F x‖} ≤ μ {x | ENNReal.ofReal l ≤ ‖F x‖ₑ} := by
     refine measure_mono fun x hx ↦ ?_
     have hx' : l < ‖F x‖ := hx
-    show ENNReal.ofReal l ≤ ‖F x‖ₑ
+    change ENNReal.ofReal l ≤ ‖F x‖ₑ
     rw [← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal hx'.le
   calc ENNReal.ofReal l * μ {x | l < ‖F x‖} ^ (1 / p)

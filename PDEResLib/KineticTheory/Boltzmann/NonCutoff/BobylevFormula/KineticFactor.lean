@@ -1,9 +1,7 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.BobylevFormula.Basic
-import PDEResLib.KineticTheory.Boltzmann.WeakForm
+import PDEResLib.KineticTheory.Boltzmann.Operator.WeakForm
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierCharacter
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
-
-set_option synthInstance.maxSize 512
 
 /-!
 # Bobylev's formula for an integrable kinetic factor
@@ -42,10 +40,13 @@ Schwartz `h`); no forward support, every dimension `d`. The `ĥ ∈ L¹` hypothe
 uses: one of the three factors `g, h, Φ` must be written as a Fourier integral. Tested against
 `f`: additionally `b` measurable (He's kernels are) and `f` integrable and continuous with
 `f̂ ∈ L¹`; for the non-cutoff limit, `Φ` measurable, `conj f ∈ W^{2,∞}` and the moment hypothesis of
-the truncation theorem (finite for `g ∈ L¹_{(γ+2s)⁺}`-type weights, see `Boltzmann/WeakForm`).
-He's `Φ_k` is smooth, so `Φ` measurable is weaker than He. Forward support of `b` (He's standing
-assumption, needed elsewhere in his proof for the bilinear `Q(g, h)`) is not used here.
+the truncation theorem (finite for `g ∈ L¹_{(γ+2s)⁺}`-type weights, see
+`Boltzmann/Operator/WeakForm`). He's `Φ_k` is smooth, so `Φ` measurable is weaker than He. Forward
+support of `b` (He's standing assumption, needed elsewhere in his proof for the bilinear `Q(g, h)`)
+is not used here.
 -/
+
+set_option synthInstance.maxSize 512
 
 open MeasureTheory Metric Filter Topology FourierTransform ComplexConjugate
 open scoped RealInnerProductSpace

@@ -95,6 +95,7 @@ def memSobolevSubmodule (s : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] : Submodule 
   zero_mem' := memSobolev_fun_zero E F s p
   smul_mem' c _ h := h.smul c
 
+/-- A tempered distribution lies in `memSobolevSubmodule` exactly when it satisfies `MemSobolev`. -/
 theorem mem_memSobolevSubmodule_iff {s : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {u : 𝓢'(E, F)} :
     u ∈ memSobolevSubmodule E F s p ↔ MemSobolev s p u :=
   Iff.rfl
@@ -154,7 +155,7 @@ theorem ext {u v : BesselPotentialSpace E F s p} (h : u.toDistribution = v.toDis
 
 /-- An element of `H^{s,p}` satisfies Mathlib's `MemSobolev s p`. -/
 theorem memSobolev (u : BesselPotentialSpace E F s p) : MemSobolev s p u.toDistribution :=
-  u.ofBesselPotentialSpace.2
+  u.ofBesselPotentialSpace.property
 
 /-- The element of `H^{s,p}` defined by a tempered distribution in `H^{s,p}`. -/
 def ofMemSobolev {u : 𝓢'(E, F)} (h : MemSobolev s p u) : BesselPotentialSpace E F s p :=

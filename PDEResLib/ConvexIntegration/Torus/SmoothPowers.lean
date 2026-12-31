@@ -1,6 +1,5 @@
 import PDEResLib.ConvexIntegration.BuildingBlocks.Cutoffs
 import PDEResLib.ConvexIntegration.Torus.LpTools
-import PDEResLib.ConvexIntegration.Torus.LpReal
 
 /-!
 # `L^p` bounds for the smooth signed powers

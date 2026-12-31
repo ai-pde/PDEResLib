@@ -1,5 +1,4 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact.Multiplier
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coercivity.Theorem42
 
 /-!
 # Proposition 4.6: the localized Ehrling inequality and the proof
@@ -37,7 +36,7 @@ theorem exists_l2_partner {χ : R3 → ℝ} (w : Phi1Weight P χ) (η ϖ : ℝ) 
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · exact ⟨h, hh, fun W ↦ rfl⟩
   have hk1 : 1 ≤ k := hk
-  obtain ⟨hs, hc, hr⟩ := h.2
+  obtain ⟨hs, hc, hr⟩ := h.property
   set a : R3 → ℝ := fun X ↦ w.field X ^ (2 * (2 * k)) * bracket X ^ η
   have ha : ContDiff ℝ ∞ a := (w.contDiff_field'.pow _).mul (contDiff_bracket_rpow η)
   have hac : ContDiff ℝ ∞ fun X ↦ ((a X : ℝ) : ℂ) := Complex.ofRealCLM.contDiff.comp ha
@@ -61,7 +60,7 @@ theorem exists_l2_partner {χ : R3 → ℝ} (w : Phi1Weight P χ) (η ϖ : ℝ) 
   set g : radialTest := ⟨G, hG⟩ + (ϖ : ℂ) • h
   refine ⟨g, isRealField_add_smul (isRealField_smul (isRealField_lapIter k hF hFR)) hh ϖ,
     fun W ↦ ?_⟩
-  obtain ⟨hWs, hWc, -⟩ := W.2
+  obtain ⟨hWs, hWc, -⟩ := W.property
   rw [xInner_two_mul _ _ _ hk1]
   have htop : topInner w.field η (2 * k) (h : R3 → St5) W =
       ∫ X, wInner (lapIter k F X) ((W : R3 → St5) X) := by
@@ -123,7 +122,7 @@ theorem isCompactOperator_restrictBall {χ : R3 → ℝ} (w : Phi1Weight P χ) (
   refine ⟨Metric.closedBall 0 1, Metric.closedBall_mem_nhds _ one_pos, K, hK, ?_⟩
   rintro _ ⟨y, hy, rfl⟩
   have hyD : (y : XC p (2 * k)) ∈ closure (D : Set (XC p (2 * k))) := by
-    rw [← Submodule.topologicalClosure_coe]; exact y.2
+    rw [← Submodule.topologicalClosure_coe]; exact y.property
   obtain ⟨x, hxD, hx⟩ := mem_closure_iff_seq_limit.1 hyD
   have hy1 : ‖(y : XC p (2 * k))‖ ≤ 1 := by
     rw [Metric.mem_closedBall, dist_zero_right] at hy; exact hy
@@ -133,15 +132,15 @@ theorem isCompactOperator_restrictBall {χ : R3 → ℝ} (w : Phi1Weight P χ) (
     (hev.mono fun n hn ↦ ?_)
   obtain ⟨W, hW, e⟩ := Submodule.mem_map.1 (hxD n)
   have hWs : tsupport (W : R3 → St5) ⊆ Metric.closedBall 0 (4 * R) := hW
-  have hWt : IsTestField (W : R3 → St5) := ⟨W.2.1, W.2.2.1⟩
+  have hWt : IsTestField (W : R3 → St5) := ⟨W.property.1, W.property.2.1⟩
   have hmem : MemLp (W : R3 → St5) 2 (volume : Measure R3) :=
-    W.2.1.continuous.memLp_of_hasCompactSupport W.2.2.1
+    W.property.1.continuous.memLp_of_hasCompactSupport W.property.2.1
   have hxn : xNormSq w.field η ϖ (2 * k) W ≤ 4 := by
     have h2 : ‖x n‖ ^ 2 = xNormSq w.field η ϖ (2 * k) W := by
       rw [← e]; exact norm_ofRad_sq W
     nlinarith [norm_nonneg (x n)]
   obtain ⟨h1, h2⟩ := hC _ hWt hWs
-  refine ⟨hmem.toLp _, ⟨_, contDiff_infty.1 W.2.1 1, hWs, ?_, ?_, hmem.coeFn_toLp⟩, ?_⟩
+  refine ⟨hmem.toLp _, ⟨_, contDiff_infty.1 W.property.1 1, hWs, ?_, ?_, hmem.coeFn_toLp⟩, ?_⟩
   · nlinarith
   · nlinarith
   · simp only [Function.comp_apply, ← e]
@@ -200,23 +199,24 @@ theorem restrictBall_perp_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) 
         ((continuous_const.mul (RCLike.continuous_re.comp
           (M.continuous.inner continuous_id))).add (continuous_const.mul
             (continuous_norm.pow 2)))) fun W ↦ ?_
-    have hWt : IsTestField (W : R3 → St5) := ⟨W.2.1, W.2.2.1⟩
+    have hWt : IsTestField (W : R3 → St5) := ⟨W.property.1, W.property.2.1⟩
     rw [hM, norm_restrictBall_ofRad_sq, inner_ofRad, norm_ofRad_sq]
     change ϖ * _ ≤ c⁻¹ * RCLike.re (xInner w.field η ϖ (2 * k)
       (fun X ↦ ψ X • (W : R3 → St5) X) W) + κ * xNormSq w.field η ϖ (2 * k) W
     rw [re_xInner_two_mul _ _ _ hk, xNormSq, re_xInner_two_mul _ _ _ hk,
-      re_l2Inner_smul η ψ _ _ hψ.continuous W.2.1.continuous W.2.1.continuous W.2.2.1]
+      re_l2Inner_smul η ψ _ _ hψ.continuous W.property.1.continuous W.property.1.continuous
+      W.property.2.1]
     have hg := hG W hWt
     set T := RCLike.re (topInner w.field η (2 * k) (W : R3 → St5) W)
     set L := RCLike.re (l2Inner η (W : R3 → St5) W)
     have hT0 : 0 ≤ T := re_topInner_self_nonneg _ _ _ _
     have hL0 : 0 ≤ L := by simp only [L, re_l2Inner_self]; exact l2_density_nonneg η W
     -- `∫_{B_R} |W|² ≤ c⁻¹ ∫ ψ ⟨X⟩^η |W|²_w`
-    have hc0 := W.2.1.continuous
+    have hc0 := W.property.1.continuous
     have hI : Integrable fun X ↦ ψ X * (bracket X ^ η * RCLike.re (wInner ((W : R3 → St5) X)
         ((W : R3 → St5) X))) :=
       integrable_of_test (hψ.continuous.mul ((continuous_bracket_rpow _).mul
-        (RCLike.continuous_re.comp (continuous_wInner hc0 hc0)))) W.2.2.1
+        (RCLike.continuous_re.comp (continuous_wInner hc0 hc0)))) W.property.2.1
         fun X h0 ↦ by simp [h0, wInner]
     have hball : ∫ X in Metric.closedBall 0 R, ‖(W : R3 → St5) X‖ ^ 2 ≤
         c⁻¹ * ∫ X, ψ X * (bracket X ^ η * RCLike.re (wInner ((W : R3 → St5) X)
@@ -228,7 +228,7 @@ theorem restrictBall_perp_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) 
         simp only [Complex.ofReal_re, RCLike.re_to_complex]
         exact mul_nonneg (inv_pos.2 hc).le (mul_nonneg (hψ0 X) (mul_nonneg
           (Real.rpow_pos_of_pos (bracket_pos X) _).le (wNormSq_nonneg _)))
-      refine (setIntegral_mono_on (integrable_of_test (hc0.norm.pow 2) W.2.2.1
+      refine (setIntegral_mono_on (integrable_of_test (hc0.norm.pow 2) W.property.2.1
         fun X h0 ↦ by simp [h0]).integrableOn (hI.const_mul _).integrableOn
         Metric.isClosed_closedBall.measurableSet fun X hX ↦ ?_).trans
         (setIntegral_le_integral (hI.const_mul _) (Filter.Eventually.of_forall hnn))
@@ -346,10 +346,10 @@ theorem exists_mul_integral_closedBall_norm_sq_le {χ : R3 → ℝ} (w : Phi1Wei
     change c • ((u i : R3 → St5) X + s • cjL ((u i : R3 → St5) X)) = 0
     rw [h0', map_zero, smul_zero, add_zero, smul_zero]
   have hre_eq : ∀ i, re i = (1 / 2 : ℂ) • (u i + (1 : ℂ) • cjRad (u i)) := fun i ↦ by
-    show (1 / 2 : ℂ) • (u i + cjRad (u i)) = _
+    change (1 / 2 : ℂ) • (u i + cjRad (u i)) = _
     rw [one_smul]
   have him_eq : ∀ i, im i = (-Complex.I / 2) • (u i + (-1 : ℂ) • cjRad (u i)) := fun i ↦ by
-    show (-Complex.I / 2) • (u i - cjRad (u i)) = _
+    change (-Complex.I / 2) • (u i - cjRad (u i)) = _
     module
   have hreal_re : ∀ i, IsRealField (re i : R3 → St5) := fun i X c ↦ by
     change (((1 / 2 : ℂ) • ((u i : R3 → St5) X + cjL ((u i : R3 → St5) X))) c).im = 0
@@ -603,7 +603,7 @@ theorem compact_perturbation {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Ph
       (Submodule.subset_span ⟨h i, (hgh i).2.1, rfl⟩))
   · -- (d) for `L_{E,s}`
     rw [inner_sub_left, map_sub, hK, inner_ofRad, norm_ofRad_sq]
-    have h1 := hLs R0 s hR01 hR0 hs W W.2
+    have h1 := hLs R0 s hR01 hR0 hs W W.property
     have h2 := hEhr W
     change RCLike.re (xInner w.field η ϖ (2 * k) (LEs P χ R0 s W) W) -
       M * ∑ i, ‖xInner w.field η ϖ (2 * k) (h i : R3 → St5) W‖ ^ 2 ≤
@@ -611,7 +611,7 @@ theorem compact_perturbation {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Ph
     linarith only [h1, h2]
   · -- (d) for `L_E`
     rw [inner_sub_left, map_sub, hK, inner_ofRad, norm_ofRad_sq]
-    have h1 := hLE W W.2
+    have h1 := hLE W W.property
     have h2 := hEhr W
     change RCLike.re (xInner w.field η ϖ (2 * k) (LE P W) W) -
       M * ∑ i, ‖xInner w.field η ϖ (2 * k) (h i : R3 → St5) W‖ ^ 2 ≤

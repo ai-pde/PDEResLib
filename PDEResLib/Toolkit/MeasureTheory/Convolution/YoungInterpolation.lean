@@ -73,16 +73,20 @@ variable {E F E' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddC
 
 /-! ### Measurability and existence of the convolution integral -/
 
+omit [μ.IsAddHaarMeasure] in
 /-- `k ⋆[L] f` is a.e. strongly measurable for a.e. strongly measurable `k`, `f`. -/
-theorem aestronglyMeasurable_convolution {k : G → E} {f : G → F} (hk : AEStronglyMeasurable k μ)
+theorem aestronglyMeasurable_convolution [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    {k : G → E} {f : G → F} (hk : AEStronglyMeasurable k μ)
     (hf : AEStronglyMeasurable f μ) : AEStronglyMeasurable (k ⋆[L, μ] f) μ := by
   have h := (hk.convolution_integrand L hf).integral_prod_right'
   refine h.congr (Eventually.of_forall fun x ↦ ?_)
   rw [convolution_def]
 
+omit [μ.IsAddHaarMeasure] in
 /-- If `t ↦ ‖k t‖ ‖f (x − t)‖` is integrable, the convolution integral `∫ L (k t) (f (x − t)) dt`
 converges. -/
-theorem convolutionExistsAt_of_integrable_norm_mul {k : G → E} {f : G → F}
+theorem convolutionExistsAt_of_integrable_norm_mul [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    {k : G → E} {f : G → F}
     (hk : AEStronglyMeasurable k μ) (hf : AEStronglyMeasurable f μ) {x : G}
     (h : Integrable (fun t ↦ ‖k t‖ * ‖f (x - t)‖) μ) : ConvolutionExistsAt k f x L μ := by
   refine (h.const_mul ‖L‖).mono' (hk.convolution_integrand_snd L hf x)
@@ -95,7 +99,8 @@ theorem convolutionExistsAt_of_integrable_norm_mul {k : G → E} {f : G → F}
 theorem convolutionExistsAt_bilin_of_conjugate {k : G → E} {f : G → F} {p r : ℝ≥0∞}
     (hpr : p⁻¹ + r⁻¹ = 1) (hk : MemLp k r μ) (hf : MemLp f p μ) (x : G) :
     ConvolutionExistsAt k f x L μ := by
-  refine convolutionExistsAt_of_integrable_norm_mul μ L hk.aestronglyMeasurable hf.aestronglyMeasurable ?_
+  refine convolutionExistsAt_of_integrable_norm_mul μ L hk.aestronglyMeasurable
+    hf.aestronglyMeasurable ?_
   have : ENNReal.HolderTriple r p 1 := ⟨by rw [add_comm, hpr, inv_one]⟩
   have hfx : MemLp (fun t ↦ ‖f (x - t)‖) p μ :=
     (hf.comp_measurePreserving (Measure.measurePreserving_sub_left μ x)).norm
@@ -156,10 +161,12 @@ theorem ae_convolutionExistsAt_bilin {k : G → E} {f : G → F} {p r q : ℝ≥
       ENNReal.rpow_lt_top_iff_of_pos (by positivity)] at this
     exact this.ne
   -- the real-valued statement for `‖k‖`, `‖f‖`
-  have hae := ae_convolutionExistsAt μ (k := fun t ↦ ‖k t‖) (f := fun t ↦ ‖f t‖) hk.aestronglyMeasurable.norm
+  have hae := ae_convolutionExistsAt μ (k := fun t ↦ ‖k t‖) (f := fun t ↦ ‖f t‖)
+    hk.aestronglyMeasurable.norm
     hf.aestronglyMeasurable.norm hpR hrR hqR0 hrel (by simpa using hkr) (by simpa using hfp)
   filter_upwards [hae] with x hx
-  refine convolutionExistsAt_of_integrable_norm_mul μ L hk.aestronglyMeasurable hf.aestronglyMeasurable ?_
+  refine convolutionExistsAt_of_integrable_norm_mul μ L hk.aestronglyMeasurable
+    hf.aestronglyMeasurable ?_
   simpa [ConvolutionExistsAt, smul_eq_mul] using hx
 
 /-- For `k ∈ L^r`, `f ∈ L^p` with `1/p + 1/r = 1 + 1/q`: `k ⋆[L] f ∈ L^q`. -/
@@ -179,10 +186,12 @@ theorem memLp_convolution_bilin {k : G → E} {f : G → F} {p r q : ℝ≥0∞}
 
 /-! ### The endpoint `L¹ ∗ L^q → L^q` via Minkowski's integral inequality -/
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Minkowski endpoint**: `‖k ⋆[L] f‖_{L^q} ≤ ‖L‖ ‖k‖_{L¹} ‖f‖_{L^q}` for `1 ≤ q ≤ ∞`.
 Proof: Minkowski's integral inequality `‖∫ H(y, ·) dy‖_{L^q} ≤ ∫ ‖H(y, ·)‖_{L^q} dy` applied to
 `H(y, x) = L (k y) (f (x − y))`, then `‖f(· − y)‖_q = ‖f‖_q`. -/
-theorem eLpNorm_convolution_le_bilin_one_left {k : G → E} {f : G → F}
+theorem eLpNorm_convolution_le_bilin_one_left [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    {k : G → E} {f : G → F}
     (hk : AEStronglyMeasurable k μ) (hf : AEStronglyMeasurable f μ) {q : ℝ≥0∞} (hq : 1 ≤ q) :
     eLpNorm (k ⋆[L, μ] f) q μ ≤ ‖L‖ₑ * (eLpNorm k 1 μ * eLpNorm f q μ) := by
   have hmeas : AEStronglyMeasurable (fun z : G × G ↦ L (k z.2) (f (z.1 - z.2))) (μ.prod μ) :=
@@ -265,9 +274,11 @@ theorem memLp_convolution_mulC {f g : G → ℂ} {p q r : ℝ≥0∞} (hp : 1 �
   exact memLp_convolution_bilin μ (ContinuousLinearMap.mul ℝ ℂ) hq hp
     (by rw [add_comm q⁻¹, hpqr, add_comm]) hf hg
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Minkowski endpoint** for `T_g`: `‖f ∗ g‖_{L^q} ≤ ‖g‖_{L^q} ‖f‖_{L¹}`, i.e.
 `T_g : L¹ → L^q` has norm at most `‖g‖_q` (`1 ≤ q ≤ ∞`). -/
-theorem eLpNorm_convolution_mulC_le_one_left {f g : G → ℂ} (hf : AEStronglyMeasurable f μ)
+theorem eLpNorm_convolution_mulC_le_one_left [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    {f g : G → ℂ} (hf : AEStronglyMeasurable f μ)
     (hg : AEStronglyMeasurable g μ) {q : ℝ≥0∞} (hq : 1 ≤ q) :
     eLpNorm (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) q μ ≤ eLpNorm g q μ * eLpNorm f 1 μ := by
   rw [convolution_mulC_eq]
@@ -377,7 +388,7 @@ Riesz–Thorin interpolation theorem for `T_g` between these endpoints (`hRT`), 
 `1 ≤ p, r ≤ ∞` with `1/p + 1/q = 1/r + 1` and every `f ∈ L^p`:
 `‖f ∗ g‖_{L^r} ≤ ‖f‖_{L^p} ‖g‖_{L^q}` (interpolation parameter `(1 − ϑ)/q = 1/r`; for `q = ∞`,
 `p = 1`, `r = ∞` and the bound is the direct estimate `|f ∗ g(x)| ≤ ‖f‖_1 ‖g‖_∞`). -/
-theorem eLpNorm_convolution_le_of_rieszThorin [SigmaFinite μ] {g : G → ℂ} {q : ℝ≥0∞} (hq : 1 ≤ q)
+theorem eLpNorm_convolution_le_of_rieszThorin {g : G → ℂ} {q : ℝ≥0∞} (hq : 1 ≤ q)
     (hg : MemLp g q μ) {q' : ℝ≥0∞} (hqq' : q⁻¹ + q'⁻¹ = 1)
     (hRT : Interpolation.RieszThorinOperator μ μ
       (fun f ↦ f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) 1 q q' ∞ (eLpNorm g q μ) (eLpNorm g q μ))
@@ -417,10 +428,12 @@ theorem eLpNorm_convolution_le_of_rieszThorin [SigmaFinite μ] {g : G → ℂ} {
     fun c f _ ↦ Filter.EventuallyEq.of_eq smul_convolution
   have hb₀ : ∀ f : G → ℂ, MemLp f 1 μ →
       eLpNorm (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) q μ ≤ eLpNorm g q μ * eLpNorm f 1 μ :=
-    fun f hf ↦ eLpNorm_convolution_mulC_le_one_left μ hf.aestronglyMeasurable hg.aestronglyMeasurable hq
+    fun f hf ↦ eLpNorm_convolution_mulC_le_one_left μ hf.aestronglyMeasurable
+      hg.aestronglyMeasurable hq
   have hb₁ : ∀ f : G → ℂ, MemLp f q' μ →
       eLpNorm (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) ∞ μ ≤ eLpNorm g q μ * eLpNorm f q' μ :=
-    fun f hf ↦ eLpNorm_convolution_mulC_le_top_of_conjugate μ hf.aestronglyMeasurable hg.aestronglyMeasurable hqq'
+    fun f hf ↦ eLpNorm_convolution_mulC_le_top_of_conjugate μ hf.aestronglyMeasurable
+      hg.aestronglyMeasurable hqq'
   have hbound := hRT le_rfl hq hq' le_top hmeas hadd hsmul hb₀ hb₁ θ hθ0 hθ1 p r hpθ hrθ f hf
   have hC : eLpNorm g q μ ^ (1 - θ) * eLpNorm g q μ ^ θ = eLpNorm g q μ := by
     rw [← ENNReal.rpow_add_of_nonneg _ _ (by linarith) hθ0, sub_add_cancel, ENNReal.rpow_one]

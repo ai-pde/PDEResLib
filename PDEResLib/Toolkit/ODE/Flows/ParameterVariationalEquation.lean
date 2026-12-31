@@ -1,12 +1,5 @@
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Normed.Operator.Banach
-import Mathlib.Analysis.Normed.Ring.Units
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Linear variational equations and parameter derivatives of ODE solutions
@@ -131,19 +124,20 @@ noncomputable def paramDeriv (Φ : ℝ → ℝ → E) (t : ℝ) : E :=
   fderiv ℝ (fun p : ℝ × ℝ ↦ Φ p.1 p.2) (t, 0) (0, 1)
 
 omit [CompleteSpace E] in
-/-- For a jointly `C¹` family, `ε ↦ Φ t ε` is differentiable with derivative the partial
+/-- For a jointly differentiable family, `ε ↦ Φ t ε` is differentiable with derivative the partial
 derivative of the joint map. -/
-theorem hasDerivAt_param (hΦ : ContDiff ℝ 1 fun p : ℝ × ℝ ↦ Φ p.1 p.2) (t ε : ℝ) :
+theorem hasDerivAt_param (hΦ : Differentiable ℝ fun p : ℝ × ℝ ↦ Φ p.1 p.2) (t ε : ℝ) :
     HasDerivAt (fun ε ↦ Φ t ε) (fderiv ℝ (fun p : ℝ × ℝ ↦ Φ p.1 p.2) (t, ε) (0, 1)) ε := by
   have h1 : HasFDerivAt (fun p : ℝ × ℝ ↦ Φ p.1 p.2)
       (fderiv ℝ (fun p : ℝ × ℝ ↦ Φ p.1 p.2) (t, ε)) (t, ε) :=
-    (hΦ.differentiable one_ne_zero _).hasFDerivAt
+    (hΦ _).hasFDerivAt
   have h2 : HasDerivAt (fun ε : ℝ ↦ ((t, ε) : ℝ × ℝ)) ((0 : ℝ), (1 : ℝ)) ε :=
     (hasDerivAt_const ε t).prodMk (hasDerivAt_id ε)
   exact h1.comp_hasDerivAt ε h2
 
 omit [CompleteSpace E] in
-theorem hasDerivAt_paramDeriv_param (hΦ : ContDiff ℝ 1 fun p : ℝ × ℝ ↦ Φ p.1 p.2) (t : ℝ) :
+/-- The flow has the derivative `paramDeriv Φ t` in the parameter at `0`. -/
+theorem hasDerivAt_paramDeriv_param (hΦ : Differentiable ℝ fun p : ℝ × ℝ ↦ Φ p.1 p.2) (t : ℝ) :
     HasDerivAt (fun ε ↦ Φ t ε) (paramDeriv Φ t) 0 :=
   hasDerivAt_param hΦ t 0
 
@@ -151,7 +145,7 @@ omit [CompleteSpace E] in
 /-- The parameter derivative vanishes at `t = 0` when the initial value does not depend on `ε`. -/
 theorem paramDeriv_zero (hΦ : ContDiff ℝ 1 fun p : ℝ × ℝ ↦ Φ p.1 p.2)
     (hinit : ∀ ε, Φ 0 ε = y₀) : paramDeriv Φ 0 = 0 := by
-  have h := hasDerivAt_paramDeriv_param hΦ 0
+  have h := hasDerivAt_paramDeriv_param (hΦ.differentiable one_ne_zero) 0
   have hc : (fun ε ↦ Φ 0 ε) = fun _ ↦ y₀ := funext hinit
   rw [hc] at h
   exact h.unique (hasDerivAt_const _ _)
@@ -206,7 +200,7 @@ theorem hasDerivAt_paramDeriv (hf : ContDiff ℝ 1 f) (hu : Continuous u)
       · refine Eventually.of_forall fun s _ ε _ ↦ ?_
         have h1 : HasDerivAt (fun ε ↦ ((Φ s ε, ε * u s) : E × ℝ))
             (fderiv ℝ Ψ (s, ε) (0, 1), u s) ε := by
-          have ha := hasDerivAt_param hΦ s ε
+          have ha := hasDerivAt_param (hΦ.differentiable one_ne_zero) s ε
           have hb : HasDerivAt (fun ε : ℝ ↦ ε * u s) (u s) ε := by
             simpa using (hasDerivAt_id ε).mul_const (u s)
           exact ha.prodMk hb
@@ -214,7 +208,7 @@ theorem hasDerivAt_paramDeriv (hf : ContDiff ℝ 1 f) (hu : Continuous u)
           (hf.differentiable one_ne_zero _).hasFDerivAt
         exact h2.comp_hasDerivAt ε h1
     have hc : (fun ε ↦ Φ t ε) = fun ε ↦ y₀ + ∫ s in (0:ℝ)..t, F ε s := funext hint_eq
-    have h := hasDerivAt_paramDeriv_param hΦ t
+    have h := hasDerivAt_paramDeriv_param (hΦ.differentiable one_ne_zero) t
     rw [hc] at h
     exact h.unique (hdiff.const_add y₀)
   -- identify the integrand and differentiate

@@ -1,13 +1,12 @@
-import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.Antidiag.Pi
 
 /-!
 # Multi-indices: basic notation
 
 A multi-index on `ℝⁿ` is `α : Fin n → ℕ`; its order is `|α| = Σᵢ αᵢ` (`MultiIndex.order`), and
-`MultiIndex.ofOrder k` is the finset of all multi-indices with `|α| = k`. This tiny file is shared by
-the multinomial theorem (`MultinomialTheorem`), the multi-index Leibniz formula (`MultiIndexLeibniz`)
-and the enumeration of multi-indices (`MultiIndexEnumeration`).
+`MultiIndex.ofOrder k` is the finset of all multi-indices with `|α| = k`. This tiny file is shared
+by the multinomial theorem (`MultinomialTheorem`), the multi-index Leibniz formula
+(`MultiIndexLeibniz`) and the enumeration of multi-indices (`MultiIndexEnumeration`).
 -/
 
 namespace MultiIndex

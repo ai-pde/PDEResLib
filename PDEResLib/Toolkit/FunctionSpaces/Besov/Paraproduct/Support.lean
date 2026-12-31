@@ -40,7 +40,8 @@ theorem exists_ae_norm_le_of_memLp_top {a : V → ℂ} (ha : MemLp a ⊤ volume)
   filter_upwards [ae_le_eLpNormEssSup (f := a) (μ := volume)] with z hz
   rw [eLpNorm_exponent_top ha.aestronglyMeasurable]
   rw [← ofReal_norm] at hz
-  exact (ENNReal.ofReal_le_iff_le_toReal (by rw [← eLpNorm_exponent_top ha.aestronglyMeasurable]; exact ha.eLpNorm_ne_top)).1 hz
+  exact (ENNReal.ofReal_le_iff_le_toReal
+    (by rw [← eLpNorm_exponent_top ha.aestronglyMeasurable]; exact ha.eLpNorm_ne_top)).1 hz
 
 /-- The convolution in the symmetric form `(K ⋆ a)(y) = ∫ K(y − z) a(z) dz`. -/
 theorem conv_apply_eq (K a : V → ℂ) (y : V) :
@@ -90,7 +91,8 @@ theorem integral_mul_conv_swap {H : V → ℂ} (hH : Integrable H volume) (L : �
     simp [neg_sub]
   have hint : Integrable (fun p : V × V ↦ H p.1 * (L (p.1 - p.2) * a p.2))
       (volume.prod volume) := by
-    refine (h1.mul_bdd ha.aestronglyMeasurable.comp_snd (Measure.quasiMeasurePreserving_snd.ae hC)).congr
+    refine (h1.mul_bdd ha.aestronglyMeasurable.comp_snd
+      (Measure.quasiMeasurePreserving_snd.ae hC)).congr
       (Eventually.of_forall fun p ↦ ?_)
     simp only
     ring

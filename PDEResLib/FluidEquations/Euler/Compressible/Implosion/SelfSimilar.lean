@@ -1,9 +1,4 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.Profile
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Self-similar compressible Euler (BCGJVY §2.1–2.2)

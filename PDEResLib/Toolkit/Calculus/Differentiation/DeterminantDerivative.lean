@@ -1,12 +1,7 @@
 import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.Mul
-import Mathlib.LinearAlgebra.Determinant
 import Mathlib.LinearAlgebra.Trace
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-!
 # Differentiating the determinant: Jacobi's formula

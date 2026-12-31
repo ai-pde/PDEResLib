@@ -65,7 +65,7 @@ theorem integrable_mfArg_basis_lw (B' : Background) (Wt : SpatialWeight) {s : �
     PhaseCalc.dXL t.1.toList (FMAux.wc W t.2)
   set G : Option (Fin 3) × Fin 5 → PhaseFn := fun t ↦ CrossAux.Gf t (B', s)
   have hGL : ∀ t, Integrable fun V ↦ G t X V * B'.basis l s X V := fun t ↦
-    (CrossAux.ldx_gsym_basis B' Wt (hGs t) (hK0 t) (hm t) hB' hs l).integrable X
+    (CrossAux.ldx_gsym_basis B' Wt (hGs t) (hm t) hB' hs l).integrable X
   have iA : Integrable fun V ↦ freeTransport (B'.FM s W) X V * B'.basis l s X V := by
     refine (integrable_finsetSum Finset.univ fun t _ ↦ (hGL t).const_mul (w t X)).congr
       (Filter.Eventually.of_forall fun V ↦ ?_)
@@ -113,7 +113,8 @@ theorem macroForcing_FM_add_lw (B' : Background) (Wt : SpatialWeight) {s : ℝ} 
     B'.integrable_mfArg_basis_lw Wt hs hW X
   have h₂ : ∀ l, Integrable (fun U ↦ arg W' X U * B'.basis l s X U) :=
     B'.integrable_mfArg_basis_lw Wt hs hW' X
-  change B'.projMicro s (arg (W + W')) X V = B'.projMicro s (arg W) X V + B'.projMicro s (arg W') X V
+  change B'.projMicro s (arg (W + W')) X V =
+    B'.projMicro s (arg W) X V + B'.projMicro s (arg W') X V
   rw [e]
   exact B'.projMicro_add_lw s (a := arg W) (b := arg W') X h₁ h₂ V
 

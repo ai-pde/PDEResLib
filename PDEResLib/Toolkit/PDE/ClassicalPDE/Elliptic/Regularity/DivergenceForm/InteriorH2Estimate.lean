@@ -1,8 +1,6 @@
 import Mathlib.Algebra.Order.Chebyshev
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.CaccioppoliInequality
-import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.TestFunctionPairing
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.SmoothTestFunctionDensity
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
 /-!
 # Interior `H²` Estimate for Divergence-Form Elliptic Equations
@@ -173,13 +171,13 @@ theorem exists_cutoff_family {r R : ℝ} (hr : 0 < r) (hrR : r < R) :
 
 /-! ## The product rule for `η² w` -/
 
-/-- `∂ⱼ(η² w) = 2η ∂ⱼη w + η² ∂ⱼw`, valid everywhere when `η` is `C¹` with support in the
+/-- `∂ⱼ(η² w) = 2η ∂ⱼη w + η² ∂ⱼw`, valid everywhere when `η` is differentiable with support in the
 open set `U` on which `w` is `C¹`. -/
-theorem pd_cutoff_mul {U : Set E} (hU : IsOpen U) {η w : E → ℝ} (hη : ContDiff ℝ 1 η)
+theorem pd_cutoff_mul {U : Set E} (hU : IsOpen U) {η w : E → ℝ} (hη : Differentiable ℝ η)
     (hηU : tsupport η ⊆ U) (hw : ContDiffOn ℝ 1 w U) (j : Fin d) (x : E) :
     pd j (fun z ↦ η z ^ 2 * w z) x = 2 * η x * pd j η x * w x + η x ^ 2 * pd j w x := by
   by_cases hx : x ∈ U
-  · have hηd : DifferentiableAt ℝ η x := (hη.differentiable one_ne_zero) x
+  · have hηd : DifferentiableAt ℝ η x := hη x
     have hwd : DifferentiableAt ℝ w x :=
       (hw.differentiableOn one_ne_zero).differentiableAt (hU.mem_nhds hx)
     unfold pd
@@ -224,7 +222,7 @@ theorem pd_flux_eq {U : Set E} (hU : IsOpen U) {a : E → Fin d → Fin d → �
   have hsym : ∀ i, fderiv ℝ (pd i u) x (EuclideanSpace.single k 1) =
       fderiv ℝ (pd k u) x (EuclideanSpace.single i 1) := fun i ↦
     pd_comm_of_contDiffAt ((hu x hx).contDiffAt (hU.mem_nhds hx)) k i
-  show fderiv ℝ (fun z ↦ ∑ i, a z i j * pd i u z) x (EuclideanSpace.single k 1) = _
+  change fderiv ℝ (fun z ↦ ∑ i, a z i j * pd i u z) x (EuclideanSpace.single k 1) = _
   rw [hF.fderiv]
   simp only [diffFlux, sum_apply, add_apply, smul_apply, smul_eq_mul, Finset.sum_add_distrib]
   congr 1
@@ -273,7 +271,7 @@ theorem weak_differentiated_equation {U : Set E} (hU : IsOpen U) {a : E → Fin 
   rw [← integral_finsetSum _ fun j _ ↦ integrable_mul_of_continuousOn_of_tsupport_subset hU
     (continuousOn_pd_of_isOpen hU (hFl j) j) (hpdφ k).continuous (hpdφc k) (hpdφU k)]
   refine integral_eq_zero_of_ae (Eventually.of_forall fun x ↦ ?_)
-  show ∑ j, pd j (fun z ↦ ∑ i, a z i j * pd i u z) x * pd k φ x = 0
+  change ∑ j, pd j (fun z ↦ ∑ i, a z i j * pd i u z) x * pd k φ x = 0
   rw [← Finset.sum_mul]
   by_cases hx : x ∈ U
   · rw [heq x hx, zero_mul]
@@ -411,7 +409,7 @@ theorem interior_H2_estimate_of_dens {μ L : ℝ} (hμ : 0 < μ) :
       φ hφ1 hφc hφU
     -- rewrite it into the tested Caccioppoli identity
     have hpdφ : ∀ j x, pd j φ x = 2 * η y x * pd j (η y) x * w x + η y x ^ 2 * pd j w x :=
-      fun j x ↦ pd_cutoff_mul hU hη1' hKU hw j x
+      fun j x ↦ pd_cutoff_mul hU (hη1'.differentiable one_ne_zero) hKU hw j x
     have htested : ∫ x in Metric.ball y 2, ∑ j, (2 * η y x * pd j (η y) x * w x +
         η y x ^ 2 * pd j w x) * (∑ i, a x i j * pd i w x + G x j) = 0 := by
       rw [setIntegral_eq_integral_of_forall_compl_eq_zero]
@@ -463,7 +461,7 @@ theorem interior_H2_estimate_of_dens {μ L : ℝ} (hμ : 0 < μ) :
     -- the Caccioppoli inequality with source
     have hcacc := setIntegral_ball_sum_sq_le_of_tested_source (d := d) y (r := 1) (R := 2)
         (by norm_num) a
-      (fun x hx ↦ hsymm x (hB2U hx)) μ μ⁻¹ hμ (inv_pos.mpr hμ)
+      (fun x hx ↦ hsymm x (hB2U hx)) μ μ⁻¹ hμ (inv_pos.mpr hμ).le
       (fun x hx ↦ hell_lower x (hB2U hx)) (fun x hx ↦ hell_upper x (hB2U hx))
       w (fun x i ↦ pd i w x) G hw2 hG2 (η y) (fun x j ↦ pd j (η y) x) C₀ hC₀ hη01
       (fun x hx ↦ hη1 x (Metric.ball_subset_closedBall hx)) hDη

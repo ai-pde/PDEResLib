@@ -1,5 +1,4 @@
 import PDEResLib.ConvexIntegration.Diffeo.TimeDependent
-import PDEResLib.Toolkit.ODE.Flows.FlowBox
 import PDEResLib.Toolkit.Calculus.Differentiation.DeterminantDerivative
 import PDEResLib.ConvexIntegration.Flow.Smooth
 import PDEResLib.ConvexIntegration.Operators.DivergenceAlgebra
@@ -75,7 +74,7 @@ theorem exists_timeCutoff' (a b : ℝ) :
   refine ⟨fun t ↦ f t, f.contDiff, f.hasCompactSupport, fun t ht ↦ ?_⟩
   apply f.one_of_mem_closedBall
   rw [Metric.mem_closedBall, Real.dist_eq]
-  show |t - (a + b) / 2| ≤ |b - a| + 1
+  change |t - (a + b) / 2| ≤ |b - a| + 1
   have hab : a ≤ b := ht.1.trans ht.2
   rw [abs_of_nonneg (by linarith : 0 ≤ b - a), abs_le]
   constructor <;> linarith [ht.1, ht.2]
@@ -115,7 +114,8 @@ theorem exists_lipschitzWith_augField (hũ : IsSmoothPeriodic ũ) {T : Set ℝ} 
     (h0 : ∀ τ ∉ T, ∀ᶠ τ' in 𝓝 τ, ũ τ' = 0) : ∃ K : NNReal, LipschitzWith K (augField ũ) := by
   have hc : ContDiff ℝ ∞ (augField ũ) := contDiff_augField hũ
   have hDc : Continuous (fderiv ℝ (augField ũ)) := hc.continuous_fderiv (by simp)
-  obtain ⟨C, hC⟩ := ((isCompact_Icc (a := (0 : Fin d → ℝ)) (b := 1)).prod hT).exists_bound_of_continuousOn
+  obtain ⟨C, hC⟩ :=
+    ((isCompact_Icc (a := (0 : Fin d → ℝ)) (b := 1)).prod hT).exists_bound_of_continuousOn
     hDc.continuousOn
   have hbound : ∀ q, ‖fderiv ℝ (augField ũ) q‖ ≤ max C 0 := by
     intro q
@@ -218,13 +218,13 @@ theorem exists_isTwoTimeFlow {u : ℝ → (Fin d → ℝ) → Fin d → ℝ} (hu
   have hself : ∀ t x, X t t x = x := fun t x ↦ by
     simp only [hXdef, sub_self, hψ.init]
   have hcocycle : ∀ s r t x, X s r (X r t x) = X s t x := fun s r t x ↦ by
-    show (ψ (s - r) (X r t x, r)).1 = (ψ (s - t) (x, t)).1
+    change (ψ (s - r) (X r t x, r)).1 = (ψ (s - t) (x, t)).1
     rw [← key r t x, hψ.group hF1]
     congr 2
     ring
   have hper : ∀ s t x (m : Fin d → ℤ), X s t (x + latticePt m) = X s t x + latticePt m := by
     intro s t x m
-    show (ψ (s - t) (x + latticePt m, t)).1 = (ψ (s - t) (x, t)).1 + latticePt m
+    change (ψ (s - t) (x + latticePt m, t)).1 = (ψ (s - t) (x, t)).1 + latticePt m
     have e : ((x + latticePt m, t) : (Fin d → ℝ) × ℝ) = (x, t) + (latticePt m, 0) := by simp
     rw [e, flow_add_latticePt hũ hψ]
     rfl
@@ -233,7 +233,7 @@ theorem exists_isTwoTimeFlow {u : ℝ → (Fin d → ℝ) → Fin d → ℝ} (hu
     have h1 := (hψ.hasDerivAt (s - t) (x, t)).comp_sub_const s t
     have h2 := (ContinuousLinearMap.fst ℝ (Fin d → ℝ) ℝ).hasFDerivAt.comp_hasDerivAt s h1
     refine h2.congr_deriv ?_
-    show (augField ũ (ψ (s - t) (x, t))).1 = _
+    change (augField ũ (ψ (s - t) (x, t))).1 = _
     rw [key]
     rfl
   -- Liouville
@@ -274,7 +274,8 @@ theorem exists_isTwoTimeFlow {u : ℝ → (Fin d → ℝ) → Fin d → ℝ} (hu
         hasFDerivAt_prodMk_left (𝕜 := ℝ) y τ
       have hc : HasFDerivAt (fun y ↦ augField ũ (y, τ))
           ((fderiv ℝ (augField ũ) (y, τ)).comp inlL) y := by
-        have h3 := HasFDerivAt.comp y (g := augField ũ) (f := fun e : Fin d → ℝ ↦ ((e, τ) : (Fin d → ℝ) × ℝ)) h1 h2
+        have h3 := HasFDerivAt.comp y (g := augField ũ)
+          (f := fun e : Fin d → ℝ ↦ ((e, τ) : (Fin d → ℝ) × ℝ)) h1 h2
         exact h3
       exact hc.fst.fderiv.symm
     have hA' : ∀ s, HasDerivAt (fun s ↦ fderiv ℝ (X s t) x)
@@ -329,7 +330,7 @@ theorem exists_isTwoTimeFlow {u : ℝ → (Fin d → ℝ) → Fin d → ℝ} (hu
     have hid : fderiv ℝ (X t t) x = ContinuousLinearMap.id ℝ _ := by
       have e : X t t = id := funext (hself t)
       rw [e, fderiv_id]
-    show |LinearMap.det (fderiv ℝ (X s t) x : (Fin d → ℝ) →ₗ[ℝ] Fin d → ℝ)| = 1
+    change |LinearMap.det (fderiv ℝ (X s t) x : (Fin d → ℝ) →ₗ[ℝ] Fin d → ℝ)| = 1
     rw [hconst, hid, ContinuousLinearMap.coe_id, LinearMap.det_id, abs_one]
   exact ⟨ũ, X, hũ, hũdiv, hũeq, hXc, hself, hcocycle, hper, hder, habs⟩
 

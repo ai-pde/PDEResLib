@@ -78,7 +78,7 @@ theorem eHolderNorm_le_interp (hf : IsPeriodic f) (hc : ContDiff ℝ 1 f) (hα :
       convex_univ (mem_univ y) (mem_univ x)
     rwa [Real.norm_eq_abs, ← dist_eq_norm] at this
   calc |f x - f y| ≤ (2 * M) ^ (1 - (α : ℝ)) * (L * dist x y) ^ (α : ℝ) :=
-        le_rpow_mul_rpow_of_le (abs_nonneg _) h1 h2 α.2 hα'
+        le_rpow_mul_rpow_of_le (abs_nonneg _) h1 h2 α.val_nonneg hα'
     _ = (2 * M) ^ (1 - (α : ℝ)) * L ^ (α : ℝ) * dist x y ^ (α : ℝ) := by
         rw [Real.mul_rpow hL dist_nonneg]; ring
 
@@ -159,7 +159,8 @@ theorem ofReal_supNorm_le_eHolderNorm_of_integral_eq_zero {n : ℕ} {f : (Fin (n
 theorem eHolderNorm_mul_le (hf : IsPeriodic f) (hfc : Continuous f) (hg : IsPeriodic g)
     (hgc : Continuous g) :
     eHolderNorm α (fun x ↦ f x * g x)
-      ≤ ENNReal.ofReal (supNorm f) * eHolderNorm α g + eHolderNorm α f * ENNReal.ofReal (supNorm g) := by
+      ≤ ENNReal.ofReal (supNorm f) * eHolderNorm α g +
+      eHolderNorm α f * ENNReal.ofReal (supNorm g) := by
   have hfb : ∀ x, |f x| ≤ supNorm f := fun x ↦ by
     simpa [Real.norm_eq_abs] using hf.norm_le_supNorm hfc x
   have hgb : ∀ x, |g x| ≤ supNorm g := fun x ↦ by

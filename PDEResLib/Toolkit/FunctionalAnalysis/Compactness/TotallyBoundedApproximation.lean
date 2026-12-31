@@ -1,5 +1,3 @@
-import Mathlib.Topology.MetricSpace.Pseudo.Basic
-import Mathlib.Topology.UniformSpace.Cauchy
 import Mathlib.Topology.MetricSpace.Basic
 
 /-!

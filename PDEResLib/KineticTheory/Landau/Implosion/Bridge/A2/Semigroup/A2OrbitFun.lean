@@ -1,7 +1,6 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Semigroup.A2Ode
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Semigroup.A2Speed
-import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Fields
-import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Semigroup.A2Orbit
+import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Fields.Fields
 
 /-!
 # Orbits of radial test fields as smooth functions of `(s, X)`
@@ -12,12 +11,11 @@ and the pointwise Borel series `Σⱼ ψ(s/εⱼ) sʲ/j! (L_Eʲh)(X)` for `s < 0
 to all levels at once (`EpsOK`, `exists_epsOK`):
 
 * `orbitFn_eq_repr_ext`: at every level `X^{2n}_{ℂ,η}` (same `η`, `ϖ`), `orbitFn` is the
-  representation of the extended orbit of `A2Orbit.contDiff_orbit_extension` (compatibility of
+  representation of the extended orbit of `contDiff_orbit_extension` (compatibility of
   the orbits, `repr_orbit_eq`, and of the Borel series, `repr_borel`, across levels);
 * `contDiff_orbitFn`: `orbitFn` is jointly `C^∞` (all levels, `contDiff_repr_curve`);
 * `hasDerivWithinAt_orbitFn`: `∂ₛ orbitFn = L_E orbitFn` for `s ≥ 0` (`repr_generator`);
-* `isRadialMacro_orbitFn`: the real parts are radial (all representations are,
-  `isRadialMacro_repr`);
+* `isRadialMacro_repr`: the real parts of all representations are radial;
 * `orbitFn_eq_zero_far`: on `[−T, T]` the orbit function vanishes off a fixed ball (outward finite
   speed `LE_eq_zero_far` for `s ≥ 0`, locality of `L_E` for `s < 0`).
 -/
@@ -35,6 +33,7 @@ open FluidEquations.CompressibleEuler.Implosion (ImplodingProfile R3)
 open FluidEquations.CompressibleEuler.Implosion.LinearStability
 open Toolkit.Calculus
 
+/-- Scalar multiplication on `XC p n` is continuous. -/
 local instance (p : XPar) (n : ℕ) : ContinuousSMul ℂ (XC p n) :=
   IsBoundedSMul.continuousSMul
 
@@ -62,7 +61,8 @@ theorem summable_borel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 ≤ |t| → 
     have e : ε j ^ j = ε j ^ (j - 1) * ε j := by
       rw [← pow_succ, Nat.sub_add_cancel (by omega)]
     rw [e, mul_assoc]
-    exact (mul_le_of_le_one_left (mul_nonneg (hε j).1.le (norm_nonneg _)) (pow_le_one₀ (hε j).1.le (hε j).2)).trans (hv j (by omega))
+    exact (mul_le_of_le_one_left (mul_nonneg (hε j).1.le (norm_nonneg _))
+      (pow_le_one₀ (hε j).1.le (hε j).2)).trans (hv j (by omega))
   rw [norm_smul, Real.norm_eq_abs, one_pow]
   calc |borelTerm ψ (ε j) j t| * ‖v j‖ ≤ M 0 * (ε j ^ j / (j ! : ℝ)) * ‖v j‖ :=
         mul_le_mul_of_nonneg_right h1 (norm_nonneg _)
@@ -248,7 +248,7 @@ theorem isRadialMacro_repr (hk : 2 ≤ k) (x : XC (w.par η ϖ hϖ) (2 * k)) :
         ((continuous_fst.comp (continuous_snd.comp hc)).prodMk
           (continuous_snd.comp (continuous_snd.comp hc)))
   · rw [repr_ofRad hk]
-    exact isRadialMacro_st5ToMacro W.2.2.2
+    exact isRadialMacro_st5ToMacro W.property.2.2
 
 /-! ### Compact support on bounded time intervals -/
 
@@ -267,7 +267,7 @@ theorem orbitFn_eq_zero_far (hk : 4 ≤ k) {T : C0Semigroup ℂ (XC (w.par η ϖ
     (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) {h : radialTest} {ε : ℕ → ℝ} (hε : EpsOK w η hϖ h ε)
     (T₀ : ℝ) : ∃ R : ℝ, ∀ s ∈ Icc (-T₀) T₀, ∀ X : R3, R < ‖X‖ →
       orbitFn w η hϖ k T ψ ε h s X = 0 := by
-  obtain ⟨ρ, -, hρ⟩ := h.2.2.1.exists_pos_le_norm
+  obtain ⟨ρ, -, hρ⟩ := h.property.2.1.exists_pos_le_norm
   have hρ' : ∀ X : R3, ρ < ‖X‖ → (h : R3 → St5) X = 0 := fun X hX ↦ hρ X hX.le
   have hu := (contDiff_orbitFn (by omega) hT hgen hψ hψ1 hψ0 hε).of_le
     (show (1 : WithTop ℕ∞) ≤ ∞ by exact_mod_cast le_top)

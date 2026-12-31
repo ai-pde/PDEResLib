@@ -1,7 +1,6 @@
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.ODE.Gronwall
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Transport.FirstOrderLocalExistence
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
@@ -57,8 +56,11 @@ theorem contDiff_charField (ha : ContDiff ℝ 1 (fun q : (ℝ × ℝ) × ℝ ↦
 characteristic ODE `Φ' = (a, b, c)(Φ)` for `(s, t)` near `(s₀, 0)`. -/
 structure IsCharacteristicFlow (γ : ℝ → ℝ × ℝ) (h : ℝ → ℝ) (s₀ : ℝ)
     (Φ : ℝ × ℝ → (ℝ × ℝ) × ℝ) : Prop where
+  /-- `Φ` is `C¹` at `(s₀, 0)`. -/
   contDiffAt : ContDiffAt ℝ 1 Φ (s₀, 0)
+  /-- `Φ` starts on the initial strip. -/
   init : ∀ᶠ s in 𝓝 s₀, Φ (s, 0) = (γ s, h s)
+  /-- `Φ` solves the characteristic ODE near `(s₀, 0)`. -/
   ode : ∀ᶠ q in 𝓝 (s₀, (0 : ℝ)), HasDerivAt (fun t ↦ Φ (q.1, t)) (E.charField (Φ q)) q.2
 
 /-- Every `C¹` initial strip admits a `C¹` characteristic flow (the `C¹` dependence of ODE
@@ -111,7 +113,8 @@ theorem IsCharacteristicFlow.injective_fderiv_fst {γ : ℝ → ℝ × ℝ} {h :
     Function.Injective (fderiv ℝ (fun q ↦ (Φ q).1) (s₀, 0)) := by
   obtain ⟨h1, h2⟩ := hΦ.fderiv_fst_apply
   set A := fderiv ℝ (fun q ↦ (Φ q).1) (s₀, 0)
-  have hlin : ∀ v : ℝ × ℝ, A v = v.1 • deriv γ s₀ + v.2 • (E.a (γ s₀) (h s₀), E.b (γ s₀) (h s₀)) := by
+  have hlin : ∀ v : ℝ × ℝ, A v =
+      v.1 • deriv γ s₀ + v.2 • (E.a (γ s₀) (h s₀), E.b (γ s₀) (h s₀)) := by
     intro v
     have hv : v = v.1 • ((1 : ℝ), (0 : ℝ)) + v.2 • ((0 : ℝ), (1 : ℝ)) := by
       ext <;> simp
@@ -214,7 +217,7 @@ theorem exists_localSolution_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ}
       simp only [hudef, this]
     have hdu : DifferentiableAt ℝ u p := hpu.differentiableAt one_ne_zero
     have hdu' : HasFDerivAt u (fderiv ℝ u p) (ψ (q.1, q.2)) := by
-      show HasFDerivAt u (fderiv ℝ u p) (ψ q)
+      change HasFDerivAt u (fderiv ℝ u p) (ψ q)
       rw [hψq]
       exact hdu.hasFDerivAt
     have hcomp : HasDerivAt (fun t ↦ u (ψ (q.1, t)))
@@ -330,7 +333,8 @@ theorem eq_along_flow_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ 
       have hpde : fderiv ℝ v P (E.a P w, E.b P w) = E.c P w := by
         have h1 := hvPDE P hW
         unfold IsSolutionAt at h1
-        have hab : (E.a P w, E.b P w) = E.a P w • ((1 : ℝ), (0 : ℝ)) + E.b P w • ((0 : ℝ), (1 : ℝ)) := by
+        have hab : (E.a P w, E.b P w) =
+            E.a P w • ((1 : ℝ), (0 : ℝ)) + E.b P w • ((0 : ℝ), (1 : ℝ)) := by
           ext <;> simp
         rw [hab, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
         exact h1

@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.SmallDisplacement.
 /-! # The outgoing diagonal on an annular displacement window -/
 
 open MeasureTheory Metric Set PDEResLib
-open scoped ENNReal Classical
+open scoped ENNReal
 
 noncomputable section
 
@@ -13,6 +13,7 @@ variable {d : ℕ}
 
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+
 /-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
 
@@ -142,6 +143,7 @@ theorem exists_displacementWindow_tail_frequency_le (hd : 2 ≤ d) {p : ℝ}
   unfold A E
   ac_rfl
 
+open scoped Classical in
 /-- An incoming squared test restricted to a measurable set of partners, written as a
 velocity integral with the corresponding displacement-window loss frequency. -/
 theorem lintegral_displacementWindow_incoming_sq_partner (q θ₀ R hi : ℝ)

@@ -1,7 +1,4 @@
-import Mathlib.Analysis.Fourier.LpSpace
 import Mathlib.Analysis.Fourier.Convolution
-import Mathlib.Analysis.Fourier.Inversion
-import Mathlib.MeasureTheory.Group.Measure
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
 
 /-!
@@ -26,7 +23,8 @@ transform `MeasureTheory.Lp.fourierTransformₗᵢ` (Mathlib's normalisation
   `f ⋆ g ∈ L²` iff `𝓕₂f · 𝓕₂g ∈ L²`.
 * `eLpNorm_conv_sq_le`: **`‖f ⋆ g‖₂² ≤ ‖f ⋆ f‖₂ ‖g ⋆ g‖₂`** for all `f, g ∈ L²(V)`, in `ℝ≥0∞`
   (the extended sense: trivially true when a right-hand norm is infinite, and `‖g ⋆ g‖₂ = 0`
-  forces `g = 0`), by Cauchy–Schwarz on the Fourier side: `∫ |F|²|G|² ≤ (∫ |F|⁴)^{1/2} (∫ |G|⁴)^{1/2}`.
+  forces `g = 0`), by Cauchy–Schwarz on the Fourier side: `∫ |F|²|G|² ≤ (∫ |F|⁴)^{1/2} (∫
+  |G|⁴)^{1/2}`.
 
 `conv_eq_convolution` identifies `conv f g` with Mathlib's `g ⋆[ContinuousLinearMap.mul ℂ ℂ] f`.
 -/
@@ -44,6 +42,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- The pointwise convolution `(f ⋆ g)(x) = ∫ f(x − y) g(y) dy`. -/
 def conv (f g : V → ℂ) (x : V) : ℂ := ∫ y, f (x - y) * g y
 
+/-- The convolution `conv f g` is Mathlib's convolution with the factors exchanged. -/
 theorem conv_eq_convolution (f g : V → ℂ) :
     conv f g = g ⋆[ContinuousLinearMap.mul ℂ ℂ] f := by
   funext x
@@ -110,6 +109,7 @@ theorem norm_conv_le {f g : V → ℂ} (hf : MemLp f 2) (hg : MemLp g 2) (x : V)
 
 /-! ### Bilinearity and a.e.-invariance -/
 
+/-- The convolution of `L²` functions is compatible with differences in the first factor. -/
 theorem conv_sub_left {f f' g : V → ℂ} (hf : MemLp f 2) (hf' : MemLp f' 2) (hg : MemLp g 2)
     (x : V) : conv (f - f') g x = conv f g x - conv f' g x := by
   unfold conv
@@ -118,6 +118,7 @@ theorem conv_sub_left {f f' g : V → ℂ} (hf : MemLp f 2) (hf' : MemLp f' 2) (
   funext y
   simp [sub_mul]
 
+/-- The convolution of `L²` functions is compatible with differences in the second factor. -/
 theorem conv_sub_right {f g g' : V → ℂ} (hf : MemLp f 2) (hg : MemLp g 2) (hg' : MemLp g' 2)
     (x : V) : conv f (g - g') x = conv f g x - conv f g' x := by
   unfold conv
@@ -144,8 +145,10 @@ theorem conv_congr_right {f g g' : V → ℂ} (h : g =ᵐ[volume] g') : conv f g
 
 /-! ### The convolution formula for Schwartz functions -/
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-theorem bddAbove_range_norm (φ : 𝓢(V, ℂ)) : BddAbove (Set.range fun x ↦ ‖φ x‖) := by
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
+/-- A Schwartz function is bounded. -/
+theorem bddAbove_range_norm [NormedSpace ℝ V]
+    (φ : 𝓢(V, ℂ)) : BddAbove (Set.range fun x ↦ ‖φ x‖) := by
   refine ⟨‖φ.toBoundedContinuousFunction‖, ?_⟩
   rintro _ ⟨x, rfl⟩
   have := φ.toBoundedContinuousFunction.norm_coe_le_norm x
@@ -179,13 +182,16 @@ theorem conv_schwartz_eq (φ ψ : 𝓢(V, ℂ)) (x : V) :
 
 /-! ### Norm bookkeeping between `Lp` elements and functions -/
 
+/-- The `L²` norm of a representative is the norm of the element of `L²`. -/
 theorem eLpNorm_coe (f : Lp ℂ 2 (volume : Measure V)) :
     eLpNorm (f : V → ℂ) 2 volume = ‖f‖ₑ := (Lp.eNorm_def f).symm
 
+/-- The `L²` norm of a Schwartz function is the norm of its class in `L²`. -/
 theorem eLpNorm_schwartz (φ : 𝓢(V, ℂ)) : eLpNorm (φ : V → ℂ) 2 volume = ‖φ.toLp 2 volume‖ₑ := by
   rw [Lp.eNorm_def]
   exact (eLpNorm_congr_ae (φ.coeFn_toLp two_ne_zero volume)).symm
 
+/-- The `L²` distance from `f` to a Schwartz function, computed with representatives. -/
 theorem eLpNorm_coe_sub_schwartz (f : Lp ℂ 2 (volume : Measure V)) (φ : 𝓢(V, ℂ)) :
     eLpNorm ((f : V → ℂ) - (φ : V → ℂ)) 2 volume = ‖f - φ.toLp 2 volume‖ₑ := by
   rw [Lp.eNorm_def]
@@ -200,18 +206,21 @@ theorem coeFn_fourier_toLp (φ : 𝓢(V, ℂ)) : ftL2 (φ.toLp 2 volume) =ᵐ[vo
     SchwartzMap.toLp_fourier_eq φ
   have h2 := (𝓕 φ : 𝓢(V, ℂ)).coeFn_toLp two_ne_zero (volume : Measure V)
   rw [SchwartzMap.fourier_coe] at h2
-  show ((𝓕 (φ.toLp 2 volume) : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume] 𝓕 (φ : V → ℂ)
+  change ((𝓕 (φ.toLp 2 volume) : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume] 𝓕 (φ : V → ℂ)
   rw [h1]
   exact h2
 
+/-- The Fourier transform on `L²` is compatible with differences. -/
 theorem fourier_sub_Lp (a b : Lp ℂ 2 (volume : Measure V)) :
     (𝓕 (a - b) : Lp ℂ 2 (volume : Measure V)) = 𝓕 a - 𝓕 b :=
   map_sub (Lp.fourierTransformₗᵢ V ℂ) a b
 
+/-- The Fourier transform preserves the `L²` norm. -/
 theorem enorm_fourier_Lp (a : Lp ℂ 2 (volume : Measure V)) :
     ‖(𝓕 a : Lp ℂ 2 (volume : Measure V))‖ₑ = ‖a‖ₑ := by
   rw [← ofReal_norm, ← ofReal_norm, Lp.norm_fourier_eq]
 
+/-- The inverse Fourier transform preserves the `L²` norm. -/
 theorem enorm_fourierInv_Lp (a : Lp ℂ 2 (volume : Measure V)) :
     ‖(𝓕⁻ a : Lp ℂ 2 (volume : Measure V))‖ₑ = ‖a‖ₑ := by
   have h : (𝓕 (𝓕⁻ a : Lp ℂ 2 (volume : Measure V)) : Lp ℂ 2 (volume : Measure V)) = a :=
@@ -219,9 +228,11 @@ theorem enorm_fourierInv_Lp (a : Lp ℂ 2 (volume : Measure V)) :
   conv_rhs => rw [← h]
   rw [enorm_fourier_Lp]
 
+/-- Plancherel's theorem for the representative `ftL2 f`. -/
 theorem eLpNorm_ftL2 (f : Lp ℂ 2 (volume : Measure V)) : eLpNorm (ftL2 f) 2 volume = ‖f‖ₑ := by
   rw [← enorm_fourier_Lp, Lp.eNorm_def]
 
+/-- Plancherel's theorem for the difference of two representatives. -/
 theorem eLpNorm_ftL2_sub (a b : Lp ℂ 2 (volume : Measure V)) :
     eLpNorm (ftL2 a - ftL2 b) 2 volume = ‖a - b‖ₑ := by
   rw [← enorm_fourier_Lp, Lp.eNorm_def, fourier_sub_Lp]
@@ -229,6 +240,7 @@ theorem eLpNorm_ftL2_sub (a b : Lp ℂ 2 (volume : Measure V)) :
   filter_upwards [Lp.coeFn_sub (𝓕 a : Lp ℂ 2 (volume : Measure V)) (𝓕 b)] with x hx
   rw [hx]
 
+/-- Plancherel's theorem for the difference of a Schwartz function and an `L²` function. -/
 theorem eLpNorm_fourier_schwartz_sub (φ : 𝓢(V, ℂ)) (f : Lp ℂ 2 (volume : Measure V)) :
     eLpNorm (𝓕 (φ : V → ℂ) - ftL2 f) 2 volume = ‖φ.toLp 2 volume - f‖ₑ := by
   rw [← eLpNorm_ftL2_sub]
@@ -236,6 +248,7 @@ theorem eLpNorm_fourier_schwartz_sub (φ : 𝓢(V, ℂ)) (f : Lp ℂ 2 (volume :
   filter_upwards [coeFn_fourier_toLp φ] with x hx
   rw [Pi.sub_apply, Pi.sub_apply, hx]
 
+/-- Plancherel's theorem for a Schwartz function. -/
 theorem eLpNorm_fourier_schwartz (φ : 𝓢(V, ℂ)) :
     eLpNorm (𝓕 (φ : V → ℂ)) 2 volume = ‖φ.toLp 2 volume‖ₑ := by
   rw [← enorm_fourier_Lp, Lp.eNorm_def]
@@ -243,6 +256,7 @@ theorem eLpNorm_fourier_schwartz (φ : 𝓢(V, ℂ)) :
 
 /-! ### The inverse Fourier integral: `L¹` bound and linearity -/
 
+/-- The inverse Fourier transform is bounded by the `L¹` norm. -/
 theorem enorm_fourierInv_le (H : V → ℂ) (x : V) : ‖𝓕⁻ H x‖ₑ ≤ eLpNorm H 1 volume := by
   by_cases hH : AEStronglyMeasurable H volume
   swap
@@ -253,11 +267,13 @@ theorem enorm_fourierInv_le (H : V → ℂ) (x : V) : ‖𝓕⁻ H x‖ₑ ≤ e
   funext v
   rw [← ofReal_norm, Circle.norm_smul, ofReal_norm]
 
+/-- The integrand of the inverse Fourier transform of an integrable function is integrable. -/
 theorem integrable_fourierInv_integrand {H : V → ℂ} (hH : Integrable H) (x : V) :
     Integrable (fun v ↦ 𝐞 (⟪v, x⟫) • H v) := by
   have := (Real.fourierIntegral_convergent_iff (f := H) (μ := volume) (-x)).mpr hH
   simpa [inner_neg_right] using this
 
+/-- The inverse Fourier integral is compatible with differences of integrable functions. -/
 theorem fourierInv_sub {H₁ H₂ : V → ℂ} (hH₁ : Integrable H₁) (hH₂ : Integrable H₂) (x : V) :
     𝓕⁻ (H₁ - H₂) x = 𝓕⁻ H₁ x - 𝓕⁻ H₂ x := by
   simp only [Real.fourierInv_eq]
@@ -278,14 +294,17 @@ theorem eLpNorm_mul_le_two_two {F G : V → ℂ} (hF : AEStronglyMeasurable F vo
   rw [e] at h
   exact h
 
+/-- The product of the Fourier transforms of two `L²` functions is integrable. -/
 theorem integrable_ftL2_mul (f g : Lp ℂ 2 (volume : Measure V)) :
     Integrable (fun ξ ↦ ftL2 f ξ * ftL2 g ξ) :=
   (Lp.memLp (𝓕 f : Lp ℂ 2 (volume : Measure V))).integrable_mul
     (Lp.memLp (𝓕 g : Lp ℂ 2 (volume : Measure V)))
 
+/-- The product of the Fourier transforms of two Schwartz functions is integrable. -/
 theorem integrable_fourier_schwartz_mul (φ ψ : 𝓢(V, ℂ)) :
     Integrable (fun ξ ↦ 𝓕 (φ : V → ℂ) ξ * 𝓕 (ψ : V → ℂ) ξ) := by
-  have h := ((𝓕 φ : 𝓢(V, ℂ)).memLp 2 two_ne_zero volume).integrable_mul ((𝓕 ψ : 𝓢(V, ℂ)).memLp 2 two_ne_zero volume)
+  have h := ((𝓕 φ : 𝓢(V, ℂ)).memLp 2 two_ne_zero volume).integrable_mul
+    ((𝓕 ψ : 𝓢(V, ℂ)).memLp 2 two_ne_zero volume)
   simp only [SchwartzMap.fourier_coe] at h
   exact h
 
@@ -315,7 +334,8 @@ theorem norm_conv_sub_fourierInv_le (f g : Lp ℂ 2 (volume : Measure V)) (x : V
   have hb1 : ‖conv ((f : V → ℂ) - (φ : V → ℂ)) g x‖ ≤ ‖f - φ.toLp 2 volume‖ * ‖g‖ := by
     have h := norm_conv_le (hf2.sub hφ2) hg2 x
     rwa [eLpNorm_coe_sub_schwartz, eLpNorm_coe, toReal_eNorm, toReal_eNorm] at h
-  have hb2 : ‖conv φ ((g : V → ℂ) - (ψ : V → ℂ)) x‖ ≤ ‖φ.toLp 2 volume‖ * ‖g - ψ.toLp 2 volume‖ := by
+  have hb2 : ‖conv φ ((g : V → ℂ) - (ψ : V → ℂ)) x‖ ≤
+      ‖φ.toLp 2 volume‖ * ‖g - ψ.toLp 2 volume‖ := by
     have h := norm_conv_le hφ2 (hg2.sub hψ2) x
     rwa [eLpNorm_coe_sub_schwartz, eLpNorm_schwartz, toReal_eNorm, toReal_eNorm] at h
   -- the Fourier side
@@ -469,6 +489,7 @@ theorem eLpNorm_conv_eq (f g : Lp ℂ 2 (volume : Measure V)) :
 
 /-! ### The inequality `‖f ⋆ g‖₂² ≤ ‖f ⋆ f‖₂ ‖g ⋆ g‖₂` -/
 
+/-- In `ℝ≥0∞`, `1/4 + 1/4 = 1/2`. -/
 theorem inv_four_add_inv_four : (4 : ℝ≥0∞)⁻¹ + 4⁻¹ = 2⁻¹ := by
   rw [show (4 : ℝ≥0∞) = 2 * 2 by norm_num, ENNReal.mul_inv (by simp) (by simp), ← two_mul,
     ← mul_assoc, ENNReal.mul_inv_cancel two_ne_zero ENNReal.ofNat_ne_top, one_mul]

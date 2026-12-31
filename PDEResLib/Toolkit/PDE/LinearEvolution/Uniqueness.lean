@@ -50,27 +50,37 @@ structure WeakerTriple (W Vm Hm : Type*)
     [NormedAddCommGroup Hm] [InnerProductSpace ℝ Hm] [CompleteSpace Hm] (T : ℝ) where
   /-- The inclusion `W → V₋`. -/
   incW : W →L[ℝ] Vm
+  /-- The inclusion `W → V₋` is injective. -/
   incW_injective : Function.Injective incW
   /-- The inclusion `V₋ → H₋`. -/
   inc : Vm →L[ℝ] Hm
+  /-- The inclusion `V₋ → H₋` is injective. -/
   injective : Function.Injective inc
+  /-- The inclusion `V₋ → H₋` has dense range. -/
   denseRange : DenseRange inc
   /-- The skew form `σ₋ : V₋ × W → ℝ` (test slot first). -/
   skewForm : Vm →L[ℝ] W →L[ℝ] ℝ
   /-- The constant `C_σ` in the quasi-skewness bound `|σ₋(w, w)| ≤ C_σ ‖w‖²_{H₋}`. -/
   skewConst : ℝ
+  /-- The quasi-skewness constant is nonnegative. -/
   skewConst_nonneg : 0 ≤ skewConst
+  /-- The form `σ₋` is quasi-skew. -/
   abs_skewForm_self_le : ∀ w, |skewForm (incW w) w| ≤ skewConst * ‖inc (incW w)‖ ^ 2
   /-- The Gårding form `b₋(t) : W × V₋ → ℝ` (solution slot first). -/
   gardingForm : ℝ → W →L[ℝ] Vm →L[ℝ] ℝ
+  /-- The Gårding form is essentially bounded in time. -/
   memLp_gardingForm : MemLp gardingForm ∞ (volume.restrict (Ioo 0 T))
   /-- The coercivity constant `c ≥ 0` of the Gårding inequality. -/
   gardingConst : ℝ
+  /-- The coercivity constant is nonnegative. -/
   gardingConst_nonneg : 0 ≤ gardingConst
   /-- The coefficient `a(t)` of the Gårding inequality. -/
   gardingCoeff : ℝ → ℝ
+  /-- The coefficient `a` is integrable in time. -/
   integrableOn_gardingCoeff : IntegrableOn gardingCoeff (Ioo 0 T)
+  /-- The coefficient `a` is nonnegative. -/
   gardingCoeff_nonneg : ∀ᵐ t ∂volume.restrict (Ioo 0 T), 0 ≤ gardingCoeff t
+  /-- The Gårding inequality `b₋(t; w, w) ≥ c ‖w‖²_{V₋} − a(t) ‖w‖²_{H₋}`. -/
   garding : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ w : W,
     gardingConst * ‖incW w‖ ^ 2 - gardingCoeff t * ‖inc (incW w)‖ ^ 2 ≤
       gardingForm t w (incW w)
@@ -122,7 +132,8 @@ theorem memLp_timeDeriv {u : ℝ → W} (hu : MemLp u 2 (volume.restrict (Ioo 0 
   have h3 : MemLp (fun t ↦ R.gardingForm t (u t)) 2 (volume.restrict (Ioo 0 T)) := by
     refine MemLp.of_le_mul (F := W) hu (c := M)
       (Continuous.comp_aestronglyMeasurable₂ (g := fun (B : W →L[ℝ] Vm →L[ℝ] ℝ) (w : W) ↦ B w)
-        (continuous_fst.clm_apply continuous_snd) R.memLp_gardingForm.aestronglyMeasurable hu.aestronglyMeasurable) ?_
+        (continuous_fst.clm_apply continuous_snd) R.memLp_gardingForm.aestronglyMeasurable
+        hu.aestronglyMeasurable) ?_
     filter_upwards [hM] with t ht
     exact ((R.gardingForm t).le_opNorm _).trans (mul_le_mul_of_nonneg_right ht (norm_nonneg _))
   exact MemLp.sub (E := StrongDual ℝ Vm) h2 h3
@@ -243,7 +254,7 @@ theorem continuousRep_zero_of_isZeroDataSolution (hT : 0 < T)
     filter_upwards [hae, hprim] with t h1 h2
     change ⟪ũ t, R.inc v⟫ = w t
     rw [show ũ t = R.inc (R.incW (u t)) from h1, ← h2, GelfandTriple.jι_apply, gelfand_ι]
-  have heq : EqOn q w (Icc 0 T) := eqOn_Icc_of_ae_eq hT hqc hc₂ hqw
+  have heq : EqOn q w (Icc 0 T) := eqOn_Icc_of_ae_eq hT.ne hqc hc₂ hqw
   exact (heq ⟨le_rfl, hT.le⟩).trans (by simp [w])
 
 /-- **Uniqueness in the weaker triple.** Let `D ⊆ V₋` have dense span and let `u ∈ L²(0, T; W)`
@@ -316,7 +327,8 @@ private theorem integrable_apply_of_memLp_of_memLp {E : Type*} [NormedAddCommGro
     [NormedSpace ℝ E] {μ : Measure ℝ} {g : ℝ → StrongDual ℝ E} (hg : MemLp g 2 μ) {u : ℝ → E}
     (hu : MemLp u 2 μ) : Integrable (fun t ↦ g t (u t)) μ :=
   (hg.norm.integrable_mul hu.norm).mono'
-    ((ContinuousLinearMap.id ℝ (StrongDual ℝ E)).aestronglyMeasurable_comp₂ hg.aestronglyMeasurable hu.aestronglyMeasurable)
+    ((ContinuousLinearMap.id ℝ (StrongDual ℝ E)).aestronglyMeasurable_comp₂ hg.aestronglyMeasurable
+    hu.aestronglyMeasurable)
     (Eventually.of_forall fun t ↦ (g t).le_opNorm (u t))
 
 /-- `∫ f₁ = ∫ f₂` gives `∫ (f₁ − f₂) = 0` for integrable `f₁`, `f₂`. -/

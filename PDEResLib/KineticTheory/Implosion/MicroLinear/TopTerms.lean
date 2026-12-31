@@ -320,7 +320,7 @@ theorem tt_arith {a cc n0 M1 M2 ip C₀ R A Bn s : ℝ}
 ip ≤ CW * Cθ`. Then `P * (A * ((KV * Cs) ^ 2 / Cθ) * gN) * (KP ^ 2 / Cθ * gM) * ip ^ 2 * σ ^ 2` is
 bounded above by `(P * (A * KV ^ 2 * gN) * (KP ^ 2 * gM) * CW ^ 2 + 1) * σ * σ`. -/
 theorem tt_final {P A KV gN KP gM Cs Cθ ip CW σ : ℝ} (hP : 0 ≤ P) (hA : 0 ≤ A) (hgN : 0 ≤ gN)
-    (hgM : 0 ≤ gM) (hCs : 0 ≤ Cs) (hCθ : 0 < Cθ) (hip : 0 ≤ ip) (_hσ : 0 ≤ σ)
+    (hgM : 0 ≤ gM) (hCs : 0 ≤ Cs) (hCθ : 0 < Cθ) (hip : 0 ≤ ip)
     (hW : Cs * ip ≤ CW * Cθ) :
     P * (A * ((KV * Cs) ^ 2 / Cθ) * gN) * (KP ^ 2 / Cθ * gM) * ip ^ 2 * σ ^ 2 ≤
       (P * (A * KV ^ 2 * gN) * (KP ^ 2 * gM) * CW ^ 2 + 1) * σ * σ := by
@@ -445,7 +445,7 @@ theorem tt_main_sq (hQ : TransportAdmissible Q B.r) (α : MI) (i : Fin 5) (k : F
     (by push_cast at hr'; linarith) hM2'
   refine key.trans ?_
   rw [hK₁]
-  exact tt_final (by positivity) (by positivity) hgN0 hgM0 hC.le hCθ (inv_nonneg.2 hφ.le) hσ0 hW
+  exact tt_final (by positivity) (by positivity) hgN0 hgM0 hC.le hCθ (inv_nonneg.2 hφ.le) hW
 
 /-- If `a ^ 2 ≤ A * s` and `n0 ^ 2 ≤ Bn * s`, then `(a * (ip * n0)) ^ 2` is bounded above by `1 *
 A * Bn * ip ^ 2 * s ^ 2`. -/
@@ -506,7 +506,7 @@ theorem tt_aux_sq (hQ : TransportAdmissible Q B.r) (α : MI) (i : Fin 5) (k : Fi
       (B'.Lam Q s X W ^ (1 / 2 : ℝ) * B'.Dab Wt s q.1 q.2 g X W ^ 2)))
   simp only [List.length_cons, hl]
   refine (tt_arith2 (ip := (Wt.φ X)⁻¹) ha' hn0').trans ?_
-  exact tt_final zero_le_one (by positivity) hgN0 hgM0 hC.le hCθ (inv_nonneg.2 hφ.le) hσ0 hW
+  exact tt_final zero_le_one (by positivity) hgN0 hgM0 hC.le hCθ (inv_nonneg.2 hφ.le) hW
 
 /-- **The product `f G` without derivative** (for its integrability), with `θ = 0`
 (`C̄_s` is bounded): `|(φ₁^{|α|}∂^l m)⟨D_{α,0}g, Φᵢ⟩|² ≤ K (Σ_{|q|≤|α|} ∫|D_q g|²)²`. -/
@@ -578,7 +578,7 @@ theorem tt_zero_sq (α : MI) (i : Fin 5) (k : Fin 3) (l : List (Fin 3)) (hl : l.
   have hσ0 := (ENNReal.toReal_nonneg (a := ∑ q ∈ miPairs α.abs, ∫⁻ W, ENNReal.ofReal
       (B'.Lam Q s X W ^ (0 : ℝ) * B'.Dab Wt s q.1 q.2 g X W ^ 2)))
   refine (tt_arith2 (ip := 1) ha' hn0').trans ?_
-  exact tt_final zero_le_one (by positivity) hgN0 hgM0 hC.le one_pos zero_le_one hσ0
+  exact tt_final zero_le_one (by positivity) hgN0 hgM0 hC.le one_pos zero_le_one
     (by rw [mul_one, mul_one]; exact (hCsb B' hB' s X).2 hs)
 
 /-! ### Integration in `X` -/

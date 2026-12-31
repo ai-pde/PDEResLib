@@ -33,7 +33,8 @@ omit [NormedSpace ℝ E] in
 /-- If `ψ` is continuous, then `ψ` is integrable on `m +ᵥ cube ι`. -/
 theorem integrableOn_vadd_cube_of_continuous {ψ : (ι → ℝ) → E} (hψ : Continuous ψ) (m : ι → ℝ) :
     IntegrableOn ψ (m +ᵥ cube ι) :=
-  (hψ.continuousOn.integrableOn_compact ((isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)).vadd m)).mono_set
+  (hψ.continuousOn.integrableOn_compact
+    ((isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)).vadd m)).mono_set
     (Set.vadd_set_mono cube_subset_Icc)
 
 /-- `‖y‖ ≤ 1` on the cube (sup norm). -/

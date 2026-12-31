@@ -1,6 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
-import PDEResLib.Toolkit.MeasureTheory.Lp.NormCongr
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Sobolev functions: the predicate `MemWkp`
@@ -597,6 +595,7 @@ variable [BorelSpace E] [FiniteDimensional ℝ E]
 
 namespace MemWkp
 
+/-- The weak derivative of `-f` is minus the weak derivative of `f`. -/
 theorem weakIteratedFDeriv_neg (h : MemWkp μ Ω p k f) (hj : j ≤ k) :
     weakIteratedFDeriv μ Ω j (-f) =ᵐ[μ.restrict Ω] -weakIteratedFDeriv μ Ω j f :=
   h.hasWeakFTaylorSeriesUpTo.neg.weakIteratedFDeriv_ae_eq hj
@@ -827,6 +826,7 @@ private theorem apply_basis_comp_perm_of_swap {ι : Type*} (b : Module.Basis ι 
     Submonoid.closure_le.2 (Set.range_subset_iff.2 h)
   rw [Equiv.Perm.mclosure_swap_castSucc_succ] at hM
   exact hM (Submonoid.mem_top σ) s
+
 /-- **Symmetry of weak differentials**: `D j x` is a symmetric multilinear map for a.e. `x ∈ Ω`
 (`j ≤ k`), as the iterated differentials of a `C^k` function are. -/
 theorem HasWeakFTaylorSeriesUpTo.ae_apply_comp_perm (h : HasWeakFTaylorSeriesUpTo μ Ω k f D)

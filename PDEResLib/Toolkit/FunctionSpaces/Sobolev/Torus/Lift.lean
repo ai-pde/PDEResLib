@@ -68,9 +68,12 @@ omit [Fintype d] in
 theorem continuous_toTorus : Continuous (toTorus : EuclideanSpace ℝ d → UnitAddTorus d) :=
   continuous_pi fun i ↦ (AddCircle.continuous_mk' 1).comp (EuclideanSpace.proj i).continuous
 
+omit [Fintype d] in
 /-- `π` is measurable. -/
-theorem measurable_toTorus : Measurable (toTorus : EuclideanSpace ℝ d → UnitAddTorus d) :=
-  continuous_toTorus.measurable
+theorem measurable_toTorus [Finite d] :
+    Measurable (toTorus : EuclideanSpace ℝ d → UnitAddTorus d) := by
+  have := Fintype.ofFinite d
+  exact continuous_toTorus.measurable
 
 omit [Fintype d] in
 /-- `π` is `ℤᵈ`-periodic. -/
@@ -79,6 +82,7 @@ omit [Fintype d] in
   funext i
   simp
 
+omit [Fintype d] in
 /-- `π x = π y` iff `y - x ∈ ℤᵈ`. -/
 theorem toTorus_eq_toTorus_iff (x y : EuclideanSpace ℝ d) :
     toTorus x = toTorus y ↔ ∃ z : d → ℤ, y = x + PoissonSummation.latticePt z := by
@@ -107,7 +111,7 @@ omit [Fintype d] in
 /-- `cellRep θ ∈ (0, 1]ᵈ`. -/
 theorem cellRep_mem (θ : UnitAddTorus d) (i : d) : cellRep θ i ∈ Ioc (0 : ℝ) 1 := by
   rw [cellRep_apply]
-  simpa using (AddCircle.equivIoc 1 0 (θ i)).2
+  simpa using (AddCircle.equivIoc 1 0 (θ i)).property
 
 omit [Fintype d] in
 /-- `cellRep` is a section of `π`. -/
@@ -170,8 +174,10 @@ private theorem mem_cell {z : d → ℤ} {x : EuclideanSpace ℝ d} :
     x ∈ cell z ↔ ∀ i, x i ∈ Ioc (z i : ℝ) (z i + 1) :=
   (forall_mem_Ioc_iff_cellIndex_eq x z).symm
 
+omit [Fintype d] in
 /-- `cell z` is measurable. -/
-private theorem measurableSet_cell (z : d → ℤ) : MeasurableSet (cell z) := by
+private theorem measurableSet_cell [Finite d] (z : d → ℤ) : MeasurableSet (cell z) := by
+  have := Fintype.ofFinite d
   have : cell z = ⋂ i, (fun x : EuclideanSpace ℝ d ↦ x i) ⁻¹' Ioc (z i : ℝ) (z i + 1) := by
     ext x; simp [mem_cell]
   rw [this]
@@ -179,12 +185,16 @@ private theorem measurableSet_cell (z : d → ℤ) : MeasurableSet (cell z) := b
     measurableSet_Ioc.preimage (EuclideanSpace.proj i).continuous.measurable
 
 omit [Fintype d] in
+/-- The unit cell at `0` is the half-open unit cube. -/
 private theorem cell_zero :
     cell (0 : d → ℤ) = {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Ioc (0 : ℝ) 1} := by
   ext x; simp [mem_cell]
 
+omit [Fintype d] in
 /-- `cellRep` is a measurable embedding. -/
-theorem measurableEmbedding_cellRep : MeasurableEmbedding (cellRep : UnitAddTorus d → _) := by
+theorem measurableEmbedding_cellRep [Finite d] :
+    MeasurableEmbedding (cellRep : UnitAddTorus d → _) := by
+  have := Fintype.ofFinite d
   have hs : MeasurableSet {x : d → ℝ | ∀ i, x i ∈ Ioc ((0 : d → ℝ) i) ((0 : d → ℝ) i + 1)} :=
     MeasurableSet.univ_pi' fun i ↦ measurableSet_Ioc
   exact (MeasurableEquiv.toLp 2 (d → ℝ)).measurableEmbedding.comp
@@ -209,10 +219,13 @@ theorem measurePreserving_cellRep :
   rw [e] at h3
   exact h3.comp (h2.comp (measurePreserving_equivPiIoc 0))
 
+omit [Fintype d] in
 /-- `θ ↦ cellRep θ + z` is a measurable embedding. -/
-theorem measurableEmbedding_cellRep_add (z : d → ℤ) :
-    MeasurableEmbedding fun θ : UnitAddTorus d ↦ cellRep θ + PoissonSummation.latticePt z :=
-  (measurableEmbedding_addRight (PoissonSummation.latticePt z)).comp measurableEmbedding_cellRep
+theorem measurableEmbedding_cellRep_add [Finite d] (z : d → ℤ) :
+    MeasurableEmbedding fun θ : UnitAddTorus d ↦ cellRep θ + PoissonSummation.latticePt z := by
+  have := Fintype.ofFinite d
+  exact (measurableEmbedding_addRight (PoissonSummation.latticePt z)).comp
+    measurableEmbedding_cellRep
 
 /-- `θ ↦ cellRep θ + z` maps the measure of `𝕋ᵈ` to Lebesgue measure on the cell
 `z + (0, 1]ᵈ`. -/

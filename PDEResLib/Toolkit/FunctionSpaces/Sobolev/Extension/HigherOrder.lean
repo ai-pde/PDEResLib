@@ -56,12 +56,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ℓ : E →L[�
 def babichScale (j : ℕ) : ℝ :=
   ((j : ℝ) + 1)⁻¹
 
+/-- The scales of the Babich reflection are positive. -/
 theorem babichScale_pos (j : ℕ) : 0 < babichScale j :=
   inv_pos.2 (by positivity)
 
+/-- The scales of the Babich reflection are at most `1`. -/
 theorem babichScale_le_one (j : ℕ) : babichScale j ≤ 1 :=
   inv_le_one_of_one_le₀ (by linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)])
 
+/-- The scales of the Babich reflection are pairwise distinct. -/
 theorem babichScale_injective : Function.Injective babichScale := fun i j h ↦ by
   have : (i : ℝ) + 1 = j + 1 := inv_injective h
   exact_mod_cast add_right_cancel this
@@ -86,10 +89,13 @@ Vandermonde system `Σⱼ cⱼ (-aⱼ)ⁱ = 1`, `i < k`). -/
 def babichCoeff (k : ℕ) : Fin k → ℝ :=
   (exists_babichCoeff k).choose
 
+/-- The moment conditions `∑ c_j (-a_j)^i = 1` for `i < k`, which match the derivatives across the
+boundary. -/
 theorem sum_babichCoeff_mul_pow (k : ℕ) {i : ℕ} (hi : i < k) :
     ∑ j, babichCoeff k j * (-babichScale j) ^ i = 1 :=
   (exists_babichCoeff k).choose_spec i hi
 
+/-- The first scale of the Babich reflection is `1`. -/
 theorem babichScale_zero : babichScale 0 = 1 := by
   simp [babichScale]
 
@@ -147,6 +153,7 @@ variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] {μ : Meas
   {U : Opens E} {g : E → G} {Dg : E → E →L[ℝ] G}
 
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
+/-- The weak derivative of a finite sum is the sum of the weak derivatives. -/
 theorem HasWeakFDeriv.finset_sum {ι : Type*} (s : Finset ι) {f : ι → E → G}
     {Df : ι → E → E →L[ℝ] G} (h : ∀ i ∈ s, HasWeakFDeriv μ U (f i) (Df i)) :
     HasWeakFDeriv μ U (fun x ↦ ∑ i ∈ s, f i x) (fun x ↦ ∑ i ∈ s, Df i x) := by
@@ -219,6 +226,7 @@ def babichFamily {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (k : ℕ
     (D m (flatScale ℓ v (babichScale j) x)).compContinuousLinearMap
       (fun _ ↦ flatScale ℓ v (babichScale j))
 
+/-- The Babich extension agrees with `f` on the half-space `ℓ > 0`. -/
 theorem babichExtension_of_pos {F : Type*} [AddCommGroup F] [Module ℝ F] (k : ℕ) (f : E → F)
     {x : E} (hx : 0 < ℓ x) : babichExtension ℓ v k f x = f x := by
   rw [babichExtension, ite_eq_left hx]
@@ -325,6 +333,7 @@ theorem MemWkp.babichExtension (hv : ℓ v = 1) {k n : ℕ} (hn : n ≤ k)
 def babichConst (k : ℕ) : ℝ :=
   1 + ∑ j : Fin k, |babichCoeff k j| * ((j : ℝ) + 2)
 
+/-- The constant of the Babich extension is at least `1`. -/
 theorem one_le_babichConst (k : ℕ) : 1 ≤ babichConst k :=
   le_add_of_nonneg_right (Finset.sum_nonneg fun j _ ↦ by positivity)
 

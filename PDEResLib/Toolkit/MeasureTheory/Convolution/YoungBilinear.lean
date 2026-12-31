@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
-import Mathlib.Analysis.Normed.Operator.Mul
 
 /-!
 # Young's convolution inequality for vector-valued functions and bilinear pairings
@@ -72,12 +71,15 @@ theorem eLpNorm_convolution_le_bilin_of_real {k : G → E} {f : G → F}
   set A := ∫⁻ t, K t ^ r ∂μ with hA
   set B := ∫⁻ t, F t ^ p ∂μ with hB
   have hkA : eLpNorm k (ENNReal.ofReal r) μ = A ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top (by fun_prop),
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
+      (by fun_prop),
       ENNReal.toReal_ofReal hr0.le]
   have hfB : eLpNorm f (ENNReal.ofReal p) μ = B ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top (by fun_prop),
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
+      (by fun_prop),
       ENNReal.toReal_ofReal hp0.le]
-  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top (by fun_prop),
+  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top
+    (by fun_prop),
     ENNReal.toReal_ofReal hq.le]
   have hpt : ∀ x, ‖(k ⋆[L, μ] f) x‖ₑ ^ q ≤ ‖L‖ₑ ^ q * (∫⁻ t, K t * F (x - t) ∂μ) ^ q := by
     intro x
@@ -113,10 +115,12 @@ theorem eLpNorm_convolution_le_bilin_top {k : G → E} {f : G → F} (hk : AEStr
   have hK : AEMeasurable (fun t ↦ ‖k t‖ₑ) μ := hk.eNorm
   have hF : AEMeasurable (fun t ↦ ‖f t‖ₑ) μ := hf.eNorm
   have hkA : eLpNorm k (ENNReal.ofReal r) μ = (∫⁻ t, ‖k t‖ₑ ^ r ∂μ) ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top (by fun_prop),
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
+      (by fun_prop),
       ENNReal.toReal_ofReal hr0.le]
   have hfB : eLpNorm f (ENNReal.ofReal p) μ = (∫⁻ t, ‖f t‖ₑ ^ p ∂μ) ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top (by fun_prop),
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
+      (by fun_prop),
       ENNReal.toReal_ofReal hp0.le]
   rw [hkA, hfB, eLpNorm_exponent_top (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_eNorm_bound (Eventually.of_forall fun x ↦ ?_)
@@ -267,13 +271,14 @@ Mathlib's `k ⋆[mul ℝ ℂ] f`. -/
 theorem convolution_mul_apply (k f : G → ℂ) (x : G) :
     (k ⋆[ContinuousLinearMap.mul ℝ ℂ, μ] f) x = ∫ y, k (x - y) * f y ∂μ := by
   rw [convolution_def]
-  show ∫ t, k t * f (x - t) ∂μ = _
+  change ∫ t, k t * f (x - t) ∂μ = _
   rw [← integral_sub_left_eq_self (fun t ↦ k t * f (x - t)) μ x]
   refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
-  show k (x - y) * f (x - (x - y)) = k (x - y) * f y
+  change k (x - y) * f (x - (x - y)) = k (x - y) * f y
   rw [_root_.sub_sub_cancel]
 
 
+omit [NormedSpace ℝ G] [BorelSpace G] [FiniteDimensional ℝ G] [μ.IsAddHaarMeasure] in
 /-- The `ℂ`-bilinear and `ℝ`-bilinear multiplication pairings define the same convolution. -/
 theorem convolution_mulC_eq (k f : G → ℂ) :
     k ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] f = k ⋆[ContinuousLinearMap.mul ℝ ℂ, μ] f := by

@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Zero
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
 /-!
 # Density of test functions in `W^{k,p}(E)`; compactly supported Sobolev functions
@@ -70,7 +69,8 @@ theorem tendsto_eLpNorm_indicator_le_norm {G : Type*} [NormedAddCommGroup G] {h 
     refine tendsto_lintegral_of_dominated_convergence' (fun x ↦ ‖h x‖ₑ ^ p.toReal)
       (fun m ↦ ((hm m).eNorm.pow_const _))
       (fun m ↦ ae_of_all _ fun x ↦ ?_)
-      (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp' hh.eLpNorm_lt_top).ne (ae_of_all _ fun x ↦ ?_)
+      (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp' hh.eLpNorm_lt_top).ne
+        (ae_of_all _ fun x ↦ ?_)
     · exact ENNReal.rpow_le_rpow (eNorm_indicator_le_eNorm_self _ _) (by positivity)
     · obtain ⟨N, hN⟩ := exists_nat_gt ‖x‖
       refine tendsto_const_nhds.congr' ?_
@@ -163,13 +163,13 @@ variable [FiniteDimensional ℝ E] [BorelSpace E] {μ : Measure E}
   [μ.IsAddHaarMeasure] [CompleteSpace F] {k : ℕ} {f : E → F}
 
 /-- **Test functions are dense in `W^{k,p}(E)`**, quantitative form: for `f ∈ W^{k,p}(E)`,
-`1 ≤ p < ∞`, and `ε > 0` there is a test function `ψ ∈ 𝓓(E)` with `‖D^j ψ - D^j f‖_p ≤ ε` for all
+`1 ≤ p < ∞`, and `ε ≠ 0` there is a test function `ψ ∈ 𝓓(E)` with `‖D^j ψ - D^j f‖_p ≤ ε` for all
 `j ≤ k` (mollify, then cut off at infinity). -/
 theorem MemWkp.exists_testFunction_eLpNorm_sub_le (hf : MemWkp μ ⊤ p k f) (hp : 1 ≤ p)
-    (hp' : p ≠ ⊤) {ε : ℝ≥0∞} (hε : 0 < ε) :
+    (hp' : p ≠ ⊤) {ε : ℝ≥0∞} (hε : ε ≠ 0) :
     ∃ ψ : 𝓓((⊤ : Opens E), F), ∀ j ≤ k,
       eLpNorm (fun x ↦ iteratedFDeriv ℝ j ψ x - weakIteratedFDeriv μ ⊤ j f x) p μ ≤ ε := by
-  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
+  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε
   -- mollification
   have hmoll : Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
     (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
@@ -181,7 +181,7 @@ theorem MemWkp.exists_testFunction_eLpNorm_sub_le (hf : MemWkp μ ⊤ p k f) (hp
   set g := (bumpOfRadius E (1 / ((i : ℝ) + 1))).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
   have hg : ContDiff ℝ ∞ g := hf.contDiff_normed_convolution hp _
   have hgp : ∀ j ≤ k, MemLp (iteratedFDeriv ℝ j g) p μ := fun j hj ↦
-    hf.memLp_iteratedFDeriv_normed_convolution hp hp' _ hj
+    hf.memLp_iteratedFDeriv_normed_convolution hp _ hj
   -- cutoff
   let χ : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩
   have hχ1 : ∀ x : E, ‖x‖ ≤ 1 → χ x = 1 := fun x hx ↦
@@ -218,7 +218,7 @@ theorem MemWkp.exists_testFunction_tendsto (hf : MemWkp μ ⊤ p k f) (hp : 1 �
       Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x -
         weakIteratedFDeriv μ ⊤ j f x) p μ) atTop (𝓝 0) := by
   choose φ hφ using fun n : ℕ ↦ hf.exists_testFunction_eLpNorm_sub_le hp hp'
-    (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ)))
+    (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ))).ne'
   refine ⟨φ, fun j hj ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_
     (fun _ ↦ bot_le) fun n ↦ hφ n j hj⟩
   simpa using ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
@@ -279,7 +279,8 @@ theorem MemWkp.memWkpZero_of_ae_eq_zero (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hf : M
   -- the extension of `f` by zero, and its mollifications
   set g : E → F := (Ω : Set E).indicator f
   have hgloc : LocallyIntegrable g μ :=
-    ((memLp_indicator_iff_restrict Ω.isOpen.measurableSet.nullMeasurableSet).2 hf.memLp).locallyIntegrable hp
+    ((memLp_indicator_iff_restrict Ω.isOpen.measurableSet.nullMeasurableSet).2
+      hf.memLp).locallyIntegrable hp
   have hgK : g =ᵐ[μ] K.indicator g := by
     filter_upwards [(ae_restrict_iff' Ω.isOpen.measurableSet).1 hfK] with x hx
     by_cases hxK : x ∈ K
@@ -379,7 +380,7 @@ omit [BorelSpace E] [μ.IsAddHaarMeasure] in
 `Ω` and both vanish a.e. on `Ω` off a compact set `K ⊆ Ω`, then the extension by zero of `g'` is
 a weak derivative of the extension by zero of `g` on every open set `Ω'` (for instance `E`). -/
 theorem HasWeakLineDeriv.indicator_of_ae_eq_zero {G : Type*} [NormedAddCommGroup G]
-    [NormedSpace ℝ G] [CompleteSpace G] [OpensMeasurableSpace E] {g g' : E → G} {v : E}
+    [NormedSpace ℝ G] [OpensMeasurableSpace E] {g g' : E → G} {v : E}
     (h : HasWeakLineDeriv μ Ω g v g') {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ Ω)
     (hg : ∀ᵐ x ∂μ.restrict Ω, x ∉ K → g x = 0) (hg' : ∀ᵐ x ∂μ.restrict Ω, x ∉ K → g' x = 0)
     (Ω' : Opens E) :

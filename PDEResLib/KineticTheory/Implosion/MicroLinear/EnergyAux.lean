@@ -111,6 +111,46 @@ theorem Cs_time_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ s, 0 ≤ s → ∀ X,
   rw [e, abs_le]
   constructor <;> linarith [a1.1, a1.2, a2.1, a2.2, a3.1, a3.2]
 
+/-- If `0 < C ≤ K` and `|c'| ≤ K₁ C`, then `(b C ^ (b - 1) c') ^ 2 ≤ b ^ 2 K₁ ^ 2 K ^ (2 b)`: the
+bound of the time derivative of the weight `C ^ b`. -/
+private theorem sq_mul_pow_sub_one_mul_le (b : ℕ) {C K K1 c' : ℝ} (hC : 0 < C) (hCK : C ≤ K)
+    (hK1 : 0 ≤ K1) (hc' : |c'| ≤ K1 * C) :
+    (b * C ^ (b - 1) * c') ^ 2 ≤ b ^ 2 * K1 ^ 2 * K ^ (2 * b) := by
+  have hbC : (b : ℝ) * C ^ (b - 1) * C = b * C ^ b := by
+    rcases Nat.eq_zero_or_pos b with hb0 | hb0
+    · rw [hb0]; simp
+    · rw [mul_assoc, pow_sub_one_mul hb0.ne']
+  have h1 : |(b : ℝ) * C ^ (b - 1) * c'| ≤ b * K1 * K ^ b := by
+    rw [abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ b * C ^ (b - 1))]
+    calc (b : ℝ) * C ^ (b - 1) * |c'| ≤ b * C ^ (b - 1) * (K1 * C) :=
+          mul_le_mul_of_nonneg_left hc' (by positivity)
+      _ = K1 * (b * C ^ b) := by rw [← hbC]; ring
+      _ ≤ K1 * (b * K ^ b) := by gcongr
+      _ = b * K1 * K ^ b := by ring
+  have h2 := sq_le_sq' (neg_le_of_abs_le h1) (le_of_abs_le h1)
+  calc _ ≤ ((b : ℝ) * K1 * K ^ b) ^ 2 := h2
+    _ = _ := by ring
+
+/-- The weight `⟨X⟩^η φ^{2a}` is at most `C_φ^{2a} ⟨X⟩^{η+2a}`, since `φ ≤ C_φ ⟨X⟩`. -/
+private theorem hasDerivAt_YNormSq_Dab_full_hJφ (η : ℝ) (a : ℕ) {Cφ : ℝ}
+    {z : Vel 3 × Vel 3} (hJ : 0 < bracket z.1) (hφu : Wt.φ z.1 ≤ Cφ * bracket z.1)
+    (hφ0 : 0 ≤ Wt.φ z.1) :
+    bracket z.1 ^ η * Wt.φ z.1 ^ (2 * a) ≤ Cφ ^ (2 * a) * bracket z.1 ^ (η + 2 * (a : ℝ)) := by
+  have e : bracket z.1 ^ (η + 2 * (a : ℝ)) = bracket z.1 ^ η * bracket z.1 ^ (2 * a) := by
+    rw [Real.rpow_add hJ, ← Real.rpow_natCast]; push_cast; ring_nf
+  have h2 : Wt.φ z.1 ^ (2 * a) ≤ (Cφ * bracket z.1) ^ (2 * a) := pow_le_pow_left₀ hφ0 hφu _
+  rw [e, mul_pow] at *
+  calc bracket z.1 ^ η * Wt.φ z.1 ^ (2 * a) ≤ bracket z.1 ^ η * (Cφ ^ (2 * a) *
+      bracket z.1 ^ (2 * a)) :=
+        mul_le_mul_of_nonneg_left h2 (by positivity)
+    _ = _ := by ring
+
+/-- `(up + cq)² ≤ 2Up² + 2Kq²` if `u² ≤ U` and `c² ≤ K`. -/
+private theorem sq_mul_add_mul_le {u p c q U K : ℝ} (hu : u ^ 2 ≤ U) (hc : c ^ 2 ≤ K) :
+    (u * p + c * q) ^ 2 ≤ 2 * U * p ^ 2 + 2 * K * q ^ 2 := by
+  nlinarith [sq_nonneg (u * p - c * q), mul_le_mul_of_nonneg_right hu (sq_nonneg p),
+    mul_le_mul_of_nonneg_right hc (sq_nonneg q)]
+
 open PhaseCalc in
 /-- **The `Y_η` energy identity for one weighted derivative** along a regular family: for `s > 0`,
 `d/ds ‖D_{α,β} g(s)‖²_{Y_η} = ∫∫ ⟨X⟩^η · 2 D_{α,β}g(s) · ∂_s[D_{α,β} g](s)` (the weight
@@ -218,33 +258,11 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
     have hC0 := B.Cs_pos τ z.1
     have hCK : B.Cs τ z.1 ≤ Kc := (hCb B hsib τ z.1).2 hτ0.le
     have hC'b := hK1 τ hτ0.le z.1
-    have hJφ : bracket z.1 ^ η * Wt.φ z.1 ^ (2 * a) ≤
-        Cφ ^ (2 * a) * bracket z.1 ^ (η + 2 * (a : ℝ)) := by
-      have e : bracket z.1 ^ (η + 2 * (a : ℝ)) = bracket z.1 ^ η * bracket z.1 ^ (2 * a) := by
-        rw [Real.rpow_add hJ, ← Real.rpow_natCast]; push_cast; ring_nf
-      have h2 : Wt.φ z.1 ^ (2 * a) ≤ (Cφ * bracket z.1) ^ (2 * a) := pow_le_pow_left₀ hφ0 hφu _
-      rw [e, mul_pow] at *
-      calc bracket z.1 ^ η * Wt.φ z.1 ^ (2 * a) ≤ bracket z.1 ^ η * (Cφ ^ (2 * a) *
-          bracket z.1 ^ (2 * a)) :=
-            mul_le_mul_of_nonneg_left h2 (by positivity)
-        _ = _ := by ring
+    have hJφ : bracket z.1 ^ η * Wt.φ z.1 ^ (2 * a) ≤ Cφ ^ (2 * a) * bracket z.1 ^ (η + 2 * (a : ℝ))
+        := hasDerivAt_YNormSq_Dab_full_hJφ Wt η a hJ hφu hφ0
     have hCb2 : B.Cs τ z.1 ^ (2 * b) ≤ Kc ^ (2 * b) := pow_le_pow_left₀ hC0.le hCK _
-    have hu : (b * B.Cs τ z.1 ^ (b - 1) * C' τ z.1) ^ 2 ≤ b ^ 2 * K1 ^ 2 * Kc ^ (2 * b) := by
-      have hbC : (b : ℝ) * B.Cs τ z.1 ^ (b - 1) * B.Cs τ z.1 = b * B.Cs τ z.1 ^ b := by
-        rcases Nat.eq_zero_or_pos b with hb0 | hb0
-        · rw [hb0]; simp
-        · rw [mul_assoc, pow_sub_one_mul hb0.ne']
-      have h1 : |(b : ℝ) * B.Cs τ z.1 ^ (b - 1) * C' τ z.1| ≤ b * K1 * Kc ^ b := by
-        rw [abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ b * B.Cs τ z.1 ^ (b - 1))]
-        calc (b : ℝ) * B.Cs τ z.1 ^ (b - 1) * |C' τ z.1|
-            ≤ b * B.Cs τ z.1 ^ (b - 1) * (K1 * B.Cs τ z.1) :=
-              mul_le_mul_of_nonneg_left hC'b (by positivity)
-          _ = K1 * (b * B.Cs τ z.1 ^ b) := by rw [← hbC]; ring
-          _ ≤ K1 * (b * Kc ^ b) := by gcongr
-          _ = b * K1 * Kc ^ b := by ring
-      have h2 := sq_le_sq' (neg_le_of_abs_le h1) (le_of_abs_le h1)
-      calc _ ≤ ((b : ℝ) * K1 * Kc ^ b) ^ 2 := h2
-        _ = _ := by ring
+    have hu : (b * B.Cs τ z.1 ^ (b - 1) * C' τ z.1) ^ 2 ≤ b ^ 2 * K1 ^ 2 * Kc ^ (2 * b) :=
+      sq_mul_pow_sub_one_mul_le b hC0 hCK hK10 hC'b
     set p := pdXV α β (g τ) z.1 z.2
     set q := P' τ z
     set u := (b : ℝ) * B.Cs τ z.1 ^ (b - 1) * C' τ z.1
@@ -269,7 +287,7 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
                 (mul_nonneg (Even.pow_nonneg (even_two_mul a) Cφ) hJa)) (sq_nonneg _)
           _ = Cφ ^ (2 * a) * Kc ^ (2 * b) * H0 τ z := by rw [hH0]; ring
           _ ≤ _ := mul_le_mul_of_nonneg_left e0 hK
-      show _ ≤ D * ((S0 z).toReal + (S1 z).toReal)
+      change _ ≤ D * ((S0 z).toReal + (S1 z).toReal)
       have f0 : 0 ≤ Cφ ^ (2 * a) * Kc ^ (2 * b) * (S0 z).toReal := mul_nonneg hK s0
       have f1 : 0 ≤ Cφ ^ (2 * a) * Kc ^ (2 * b) * (S1 z).toReal := mul_nonneg hK s1
       have e : 2 * (Cφ ^ (2 * a) * Kc ^ (2 * b)) * ((S0 z).toReal + (S1 z).toReal) =
@@ -280,15 +298,8 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
           (bracket z.1 ^ η * Wt.φ z.1 ^ (2 * a)) * (u * p + B.Cs τ z.1 ^ b * q) ^ 2 := by
         simp only [hw, hF', p, q, u]; ring
       have hsq : (u * p + B.Cs τ z.1 ^ b * q) ^ 2 ≤
-          2 * ((b : ℝ) ^ 2 * K1 ^ 2 * Kc ^ (2 * b)) * p ^ 2 + 2 * Kc ^ (2 * b) * q ^ 2 := by
-        have h1 : (u * p + B.Cs τ z.1 ^ b * q) ^ 2 ≤
-            2 * u ^ 2 * p ^ 2 + 2 * B.Cs τ z.1 ^ (2 * b) * q ^ 2 := by
-          have : B.Cs τ z.1 ^ (2 * b) = (B.Cs τ z.1 ^ b) ^ 2 := by ring
-          rw [this]; nlinarith [sq_nonneg (u * p - B.Cs τ z.1 ^ b * q)]
-        have h2 : 2 * u ^ 2 * p ^ 2 ≤ 2 * ((b : ℝ) ^ 2 * K1 ^ 2 * Kc ^ (2 * b)) * p ^ 2 := by
-          gcongr
-        have h3 : 2 * B.Cs τ z.1 ^ (2 * b) * q ^ 2 ≤ 2 * Kc ^ (2 * b) * q ^ 2 := by gcongr
-        linarith
+          2 * ((b : ℝ) ^ 2 * K1 ^ 2 * Kc ^ (2 * b)) * p ^ 2 + 2 * Kc ^ (2 * b) * q ^ 2 :=
+        sq_mul_add_mul_le hu ((pow_mul' _ 2 b).symm.trans_le hCb2)
       have : w z * F' τ z ^ 2 ≤ 2 * (Cφ ^ (2 * a) * Kc ^ (2 * b)) *
           ((b : ℝ) ^ 2 * K1 ^ 2 * (S0 z).toReal + (S1 z).toReal) := by
         rw [hwF]
@@ -299,7 +310,7 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
           _ = 2 * (Cφ ^ (2 * a) * Kc ^ (2 * b)) * ((b : ℝ) ^ 2 * K1 ^ 2 * H0 τ z + H1 τ z) := by
               rw [hH0, hH1]; ring
           _ ≤ _ := by gcongr
-      show _ ≤ D * ((S0 z).toReal + (S1 z).toReal)
+      change _ ≤ D * ((S0 z).toReal + (S1 z).toReal)
       have f0 : 0 ≤ Cφ ^ (2 * a) * Kc ^ (2 * b) * (S0 z).toReal := mul_nonneg hK s0
       have f1 : 0 ≤ Cφ ^ (2 * a) * Kc ^ (2 * b) * ((b : ℝ) ^ 2 * K1 ^ 2) * (S1 z).toReal :=
         mul_nonneg (mul_nonneg hK hKb) s1
@@ -326,7 +337,7 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
   refine ⟨cF'.congr fun z ↦ (hder z).symm, ?_, (hD.congr_of_eventuallyEq ?_).congr_deriv ?_⟩
   · rw [← Measure.volume_eq_prod]
     refine hI.congr (Eventually.of_forall fun z ↦ ?_)
-    show w z * (2 * F s z * F' s z) = _
+    change w z * (2 * F s z * F' s z) = _
     rw [← hder z]
   · filter_upwards [ball_mem_nhds s hε] with τ hτ
     have hτ0 : 0 < τ := by
@@ -340,10 +351,9 @@ theorem hasDerivAt_YNormSq_Dab_full {η : ℝ} {g : ℝ → PhaseFn} (hg : IsReg
     rw [h]
     refine integral_congr_ae (Eventually.of_forall fun X ↦ ?_)
     refine integral_congr_ae (Eventually.of_forall fun V ↦ ?_)
-    show w (X, V) * (2 * F s (X, V) * F' s (X, V)) =
+    change w (X, V) * (2 * F s (X, V) * F' s (X, V)) =
       bracket X ^ η * (2 * B.Dab Wt s α β (g s) X V * deriv (fun τ ↦ F τ (X, V)) s)
     rw [(hd (X, V) s).deriv]
-
 
 end Background
 

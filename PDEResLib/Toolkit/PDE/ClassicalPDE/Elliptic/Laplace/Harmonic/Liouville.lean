@@ -200,9 +200,10 @@ theorem apply_eq_apply_of_sublinear {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hha
   is_const_of_fderiv_eq_zero (hu.differentiable (by norm_num))
     (fderiv_eq_zero_of_sublinear hu hharm hφ hgrowth hlim)
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- `D^{k+1} u(x)[v] = D^k(∂_{v_k} u)(x)[v_0, …, v_{k-1}]` for smooth `u`. -/
-theorem iteratedFDeriv_succ_eq_iteratedFDeriv_fderiv_apply {u : E → ℝ} (hu : ContDiff ℝ ∞ u)
+theorem iteratedFDeriv_succ_eq_iteratedFDeriv_fderiv_apply [NormedSpace ℝ E]
+    {u : E → ℝ} (hu : ContDiff ℝ ∞ u)
     (k : ℕ) (x : E) (v : Fin (k + 1) → E) :
     iteratedFDeriv ℝ (k + 1) u x v
       = iteratedFDeriv ℝ k (fun y ↦ fderiv ℝ u y (v (Fin.last k))) x (Fin.init v) := by
@@ -299,7 +300,7 @@ theorem radial_harmonic_const (hn : 2 ≤ finrank ℝ E) {u : E → ℝ} (hu : C
   set w : ℝ → ℝ := fun r ↦ u (r • e₀)
   have hw : ContDiff ℝ 2 w := hu.comp (contDiff_id.smul contDiff_const)
   have huw : ∀ x, u x = w ‖x‖ := fun x ↦ by
-    show u x = u (‖x‖ • e₀)
+    change u x = u (‖x‖ • e₀)
     rw [hrad x, hrad (‖x‖ • e₀), norm_smul, he₀, mul_one, Real.norm_of_nonneg (norm_nonneg x)]
   -- the radial ODE `w''(r) + (n-1)w'(r)/r = 0` for `r > 0`
   have hode : ∀ r : ℝ, 0 < r → deriv (deriv w) r + ((n : ℝ) - 1) * deriv w r / r = 0 := by

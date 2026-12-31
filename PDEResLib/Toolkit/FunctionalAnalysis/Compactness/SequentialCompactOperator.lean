@@ -1,10 +1,6 @@
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import Mathlib.Analysis.Normed.Operator.Basic
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Topology.Sequences
-import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
 
 /-!
 # Sequential criteria for compact operators
@@ -131,6 +127,8 @@ def IsSeqCompactOperator [NormedAddCommGroup E] [TopologicalSpace F] (T : E → 
   ∀ (x : ℕ → E) (M : ℝ), (∀ n, ‖x n‖ ≤ M) →
     ∃ (m : ℕ → ℕ) (y : F), StrictMono m ∧ Tendsto (fun j ↦ T (x (m j))) atTop (𝓝 y)
 
+/-- An operator is sequentially compact exactly when every bounded sequence has a subsequence with
+convergent images. -/
 theorem isSeqCompactOperator_iff [NormedAddCommGroup E] [TopologicalSpace F] (T : E → F) :
     IsSeqCompactOperator T ↔ ∀ (x : ℕ → E) (M : ℝ), (∀ n, ‖x n‖ ≤ M) →
       ∃ (m : ℕ → ℕ) (y : F), StrictMono m ∧ Tendsto (fun j ↦ T (x (m j))) atTop (𝓝 y) :=

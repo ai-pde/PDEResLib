@@ -255,7 +255,7 @@ theorem norm_sq_add_integral_eq {a b : ℝ} {x y : V} {u : ℝ → V}
   linarith
 
 /-- The nonlinear bound `2 ⟪v, B(v, v)⟫ ≤ (‖B‖ / ν) √(‖v‖²) · 2ν ‖v‖²`. -/
-theorem two_mul_inner_le (hν : 0 < ν) (v : V) :
+theorem two_mul_inner_le (hν : ν ≠ 0) (v : V) :
     2 * ⟪v, B v v⟫ ≤ ‖B‖ / ν * √(‖v‖ ^ 2) * (2 * ν * ‖v‖ ^ 2) := by
   rw [Real.sqrt_sq (norm_nonneg _)]
   have h : ⟪v, B v v⟫ ≤ ‖B‖ * ‖v‖ ^ 3 :=
@@ -293,7 +293,7 @@ theorem exists_global_of_norm_le_of_bootstrap [CompleteSpace V] (hν : 0 < ν)
         calc ‖B‖ * R ≤ (‖B‖ + 1) * R := by nlinarith
           _ = ν / 2 := by rw [hRdef]; unfold radius; field_simp
       linarith)
-    (fun v ↦ two_mul_inner_le hν v)
+    (fun v ↦ two_mul_inner_le hν.ne' v)
     (fun b x u y hb _ hu ↦ by
       have hc := continuousOn_of_isClassicalSegment hu
       have hcd : ContinuousOn (fun t ↦ 2 * ν * ‖u t‖ ^ 2) (Icc 0 b) :=

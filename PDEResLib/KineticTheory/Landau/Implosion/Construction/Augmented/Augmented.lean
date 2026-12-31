@@ -41,7 +41,7 @@ theorem aug_sum_liminf_le {ι : Type*} (S : Finset ι) (b : ι → ℕ → ℝ�
     simp_rw [Finset.sum_insert ha]
     refine (add_le_add le_rfl ih).trans ?_
     set v : ℕ → ℝ≥0∞ := fun n ↦ ∑ p ∈ S, b p n
-    show liminf (b a) atTop + liminf v atTop ≤ liminf (fun n ↦ b a n + v n) atTop
+    change liminf (b a) atTop + liminf v atTop ≤ liminf (fun n ↦ b a n + v n) atTop
     simp only [liminf_eq_iSup_iInf_of_nat]
     rw [ENNReal.iSup_add_iSup fun i j ↦ ⟨max i j, add_le_add
       (biInf_mono fun m hm ↦ (le_max_left i j).trans hm)
@@ -324,8 +324,8 @@ theorem aug_isSystem_of_family {δ : ℝ} (hR : 1 ≤ δ ^ (-ellR γ B.r))
   have hB' : B.Sibling B' := sibling_atScale B (landau γ hγ hc ht) hR
   obtain ⟨hA2fam, hA2loc, hA2d⟩ := H.A2_solves W1hat hW1hat
   have hFS : ∀ X, IsSchwartzFn (Fmin X) := hFr.schwartzFn
-  obtain ⟨hFEfam, hFEloc⟩ := rf_FE_family hB' hG hGrot
-  obtain ⟨hPm, hPmrot⟩ := rf_projMicro_family hB' hG hGrot
+  obtain ⟨hFEfam, hFEloc⟩ := rf_FE_family hG hGrot
+  obtain ⟨hPm, hPmrot⟩ := rf_projMicro_family hG hGrot
   have hGS : ∀ τ X, IsSchwartzFn (G τ X) := fun τ X ↦
     (hG.isPhaseRegular τ).schwartzFn X
   have hdec : ∀ τ, G τ = fun X V ↦ B'.projMicro τ (G τ) X V + B'.FM τ (B'.FE τ (G τ)) X V := by
@@ -374,8 +374,8 @@ theorem aug_isSystem_of_family {δ : ℝ} (hR : 1 ≤ δ ^ (-ellR γ B.r))
       rw [hderiv, hLE, hK]
       abel
     · -- (9.39b) from Lemma 6.2 for families
-      have hex := rf_projMicro_residual_exact (landau γ hγ hc ht) hB' (ε₀ := δ)
-        hG hs X V
+      have hex := rf_projMicro_residual_exact (landau γ hγ hc ht) (B' := B')
+        (ε₀ := δ) hG hs X V
       rw [hres] at hex
       have hpm0 : ∀ k : MacroField, B'.projMicro s (B'.FM s k) X V = 0 := fun k ↦ by
         have h := B'.projMicro_add_FM_bs (g := fun _ _ ↦ 0) (fun _ ↦ ⟨0, rfl⟩)

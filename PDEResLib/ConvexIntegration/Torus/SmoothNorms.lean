@@ -46,16 +46,19 @@ theorem supNorm_le {C : ℝ} (hC : 0 ≤ C) (h : ∀ x, ‖f x‖ ≤ C) : supNo
   Real.iSup_le h hC
 
 omit [NormedSpace ℝ E] in
+omit [Fintype ι] in
 /-- A continuous periodic function has bounded norm. -/
-theorem IsPeriodic.bddAbove_norm (hf : IsPeriodic f) (hc : Continuous f) :
+theorem IsPeriodic.bddAbove_norm [Finite ι] (hf : IsPeriodic f) (hc : Continuous f) :
     BddAbove (range fun x ↦ ‖f x‖) := by
+  have := Fintype.ofFinite ι
   obtain ⟨C, hC⟩ := hf.exists_bound hc
   exact ⟨C, by rintro _ ⟨x, rfl⟩; exact hC x⟩
 
-omit [NormedSpace ℝ E] in
+omit [Fintype ι] [NormedSpace ℝ E] in
 /-- If `f` is periodic and `f` is continuous, then the norm of `f x` is bounded above by the
 supremum norm of `f`. -/
-theorem IsPeriodic.norm_le_supNorm (hf : IsPeriodic f) (hc : Continuous f) (x : ι → ℝ) :
+theorem IsPeriodic.norm_le_supNorm [Finite ι] (hf : IsPeriodic f) (hc : Continuous f)
+    (x : ι → ℝ) :
     ‖f x‖ ≤ supNorm f :=
   Torus.norm_le_supNorm (hf.bddAbove_norm hc) x
 
@@ -64,7 +67,7 @@ omit [NormedSpace ℝ E] in
 theorem eLpNorm_le_supNorm (hfm : AEStronglyMeasurable f (vol ι))
     (hb : BddAbove (range fun x ↦ ‖f x‖)) (p : ENNReal) :
     eLpNorm f p (vol ι) ≤ ENNReal.ofReal (supNorm f) :=
-  eLpNorm_le_of_forall_le hfm (Torus.norm_le_supNorm hb)
+  eLpNorm_le_of_forall_le hfm (.of_forall (Torus.norm_le_supNorm hb))
 
 omit [NormedSpace ℝ E] in
 /-- If `f` is periodic and `f` is continuous, then the $L^{p}$ seminorm of `f` for `vol ι` is
@@ -137,7 +140,7 @@ theorem IsPeriodic.norm_le_cNorm (hf : IsPeriodic f) (hc : Continuous f) (k : �
 /-- `‖f‖_{L^p(𝕋^ι)} ≤ ‖f‖_{C^k}` for periodic continuous `f`. -/
 theorem IsPeriodic.eLpNorm_le_cNorm (hf : IsPeriodic f) (hc : Continuous f) (k : ℕ)
     (p : ENNReal) : eLpNorm f p (vol ι) ≤ ENNReal.ofReal (cNorm k f) := by
-  exact eLpNorm_le_of_forall_le hc.aestronglyMeasurable (hf.norm_le_cNorm hc k)
+  exact eLpNorm_le_of_forall_le hc.aestronglyMeasurable (.of_forall (hf.norm_le_cNorm hc k))
 
 end cNorm
 

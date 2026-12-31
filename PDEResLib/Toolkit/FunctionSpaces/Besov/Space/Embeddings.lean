@@ -166,7 +166,8 @@ theorem besovNorm_zero_top_le (u : 𝓢'(V, ℂ)) :
 /-- The `B^0_{p,1}` norm is the sum of the `L^p` norms of the blocks. -/
 theorem besovNorm_zero_one_eq (u : 𝓢'(V, ℂ)) :
     χ.besovNorm 0 p 1 u = ∑' j, distLpNorm p (χ.blockOp j u) := by
-  rw [besovNorm, eLpNorm_one_eq_lintegral_eNorm Measurable.of_discrete.aestronglyMeasurable, lintegral_count]
+  rw [besovNorm, eLpNorm_one_eq_lintegral_eNorm Measurable.of_discrete.aestronglyMeasurable,
+    lintegral_count]
   simp [besovSeq, weight_zero]
 
 /-- `B^0_{p,1} ⊂ L^p` with norm `≤ 1`: `‖u‖_{L^p} ≤ ∑_j ‖Δ_j u‖_{L^p}`. -/

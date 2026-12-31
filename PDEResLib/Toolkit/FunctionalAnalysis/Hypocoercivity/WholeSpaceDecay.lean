@@ -1,6 +1,5 @@
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Integral.Gamma
-import Mathlib.MeasureTheory.Integral.MeanInequalities
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
@@ -58,6 +57,7 @@ def gaussMoment (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Fi
     [MeasurableSpace V] [BorelSpace V] (a : ℝ) : ℝ :=
   finrank ℝ V * (volume : Measure V).real (ball 0 1) * (1 / 2) * Gamma ((finrank ℝ V + a) / 2)
 
+/-- The Gaussian moments are nonnegative. -/
 theorem gaussMoment_nonneg (a : ℝ) (ha : 0 ≤ a) : 0 ≤ gaussMoment V a := by
   unfold gaussMoment
   have : 0 ≤ Gamma ((finrank ℝ V + a) / 2) := Gamma_nonneg_of_nonneg (by positivity)
@@ -67,9 +67,10 @@ section GaussianMoment
 
 variable [Nontrivial V]
 
-omit [MeasurableSpace V] [BorelSpace V] in
+omit [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] in
 /-- The radial profile `y ↦ y^(d-1) • (y^a e^{-b y²})` combines into one power. -/
-private theorem radial_profile_eq {a b y : ℝ} (hy : 0 < y) :
+private theorem radial_profile_eq [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+    {a b y : ℝ} (hy : 0 < y) :
     y ^ (finrank ℝ V - 1) • (y ^ a * rexp (-b * y ^ 2)) =
       y ^ ((finrank ℝ V : ℝ) - 1 + a) * rexp (-b * y ^ (2 : ℝ)) := by
   have hd : 1 ≤ finrank ℝ V := Module.finrank_pos
@@ -78,6 +79,7 @@ private theorem radial_profile_eq {a b y : ℝ} (hy : 0 < y) :
   push_cast [Nat.cast_sub hd]
   ring
 
+/-- The function `‖ξ‖^a exp (-b ‖ξ‖²)` is integrable for `a ≥ 0` and `b > 0`. -/
 theorem integrable_norm_rpow_mul_exp_neg_mul_sq {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) :
     Integrable (fun ξ : V ↦ ‖ξ‖ ^ a * rexp (-b * ‖ξ‖ ^ 2)) := by
   refine (integrable_fun_norm_addHaar volume (f := fun y ↦ y ^ a * rexp (-b * y ^ 2))).2 ?_

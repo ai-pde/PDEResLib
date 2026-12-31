@@ -39,15 +39,18 @@ theorem mem_ofOrderLE {k : ℕ} {α : Fin n → ℕ} : α ∈ ofOrderLE n k ↔ 
   · rintro ⟨m, hm, rfl⟩; omega
   · intro h; exact ⟨order α, by omega, rfl⟩
 
+/-- The only multi-indices of order at most `0` are those of order `0`. -/
 theorem ofOrderLE_zero : ofOrderLE n 0 = (ofOrder 0 : Finset (Fin n → ℕ)) := by
   simp [ofOrderLE]
 
+/-- The multi-indices of order at most `k + 1` have order at most `k` or order `k + 1`. -/
 theorem ofOrderLE_succ (k : ℕ) :
     ofOrderLE n (k + 1) = ofOrderLE n k ∪ (ofOrder (k + 1) : Finset (Fin n → ℕ)) := by
   ext α
   simp only [mem_union, mem_ofOrderLE, mem_ofOrder]
   omega
 
+/-- No multi-index of order at most `k` has order `k + 1`. -/
 theorem disjoint_ofOrderLE_ofOrder_succ (k : ℕ) :
     Disjoint (ofOrderLE n k) (ofOrder (k + 1) : Finset (Fin n → ℕ)) := by
   rw [disjoint_left]
@@ -98,6 +101,7 @@ theorem count_toList (α : Fin n → ℕ) (i : Fin n) : (toList α).count i = α
 def toTuple (α : Fin n → ℕ) : Fin (order α) → Fin n :=
   fun j ↦ (toList α).get (Fin.cast (length_toList α).symm j)
 
+/-- The entries of `toTuple α` are those of the list `toList α`. -/
 theorem toTuple_apply (α : Fin n → ℕ) (j : Fin (order α)) :
     toTuple α j = (toList α).get (Fin.cast (length_toList α).symm j) := rfl
 

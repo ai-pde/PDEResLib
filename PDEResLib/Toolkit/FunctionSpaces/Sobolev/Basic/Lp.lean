@@ -1,8 +1,6 @@
 import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.MeasureTheory.Integral.Average
-import Mathlib.MeasureTheory.Integral.MeanInequalities
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Auxiliary facts on `Lᵖ` norms
@@ -96,7 +94,8 @@ section L2
 variable {α G : Type*} [MeasurableSpace α] {ν : Measure α} [NormedAddCommGroup G]
 
 /-- `‖g‖²_{L²} = ∫ ‖g‖²` for an a.e. strongly measurable `g`. -/
-theorem eLpNorm_two_sq {g : α → G} (hg : AEStronglyMeasurable g ν) : eLpNorm g 2 ν ^ 2 = ∫⁻ x, ‖g x‖ₑ ^ 2 ∂ν := by
+theorem eLpNorm_two_sq {g : α → G} (hg : AEStronglyMeasurable g ν) : eLpNorm g 2 ν ^ 2 =
+    ∫⁻ x, ‖g x‖ₑ ^ 2 ∂ν := by
   simpa using eLpNorm_rpow_toReal_eq_lintegral (f := g) (ν := ν)
     (p := 2) two_ne_zero ENNReal.ofNat_ne_top hg
 
@@ -152,7 +151,7 @@ theorem eLpNorm_restrict_iUnion_le {α G : Type*} [MeasurableSpace α] [NormedAd
 theorem tendsto_eLpNorm_of_tendsto_eLpNorm_sub
     {ι α G : Type*} [MeasurableSpace α] [NormedAddCommGroup G]
     {ν : Measure α} {p : ℝ≥0∞} [Fact (1 ≤ p)] {l : Filter ι}
-    {F : ι → α → G} {g : α → G} (hF : ∀ i, AEStronglyMeasurable (F i) ν)
+    {F : ι → α → G} {g : α → G}
     (hg : MemLp g p ν)
     (hlim : Tendsto (fun i ↦ eLpNorm (F i - g) p ν) l (𝓝 0)) :
     Tendsto (fun i ↦ eLpNorm (F i) p ν) l (𝓝 (eLpNorm g p ν)) := by
@@ -253,7 +252,8 @@ theorem eLpNorm_le_of_norm_le_of_support_subset {ν : Measure α} {f : α → ε
 `S i ⊆ T` and `0 < p < ∞`, `∑ᵢ ‖f‖_{Lᵖ(S i)}ᵖ ≤ ‖f‖_{Lᵖ(T)}ᵖ`. -/
 theorem sum_eLpNorm_rpow_restrict_le (ν : Measure α) {ι : Type*} [Fintype ι] {S : ι → Set α}
     (hS : ∀ i, NullMeasurableSet (S i) ν) (hd : Pairwise (AEDisjoint ν on S)) {T : Set α}
-    (hST : ∀ i, S i ⊆ T) {f : α → ε} (hf : AEStronglyMeasurable f (ν.restrict T)) {p : ℝ≥0∞} (hp₀ : p ≠ 0) (hp : p ≠ ⊤) :
+    (hST : ∀ i, S i ⊆ T) {f : α → ε} (hf : AEStronglyMeasurable f (ν.restrict T)) {p : ℝ≥0∞}
+      (hp₀ : p ≠ 0) (hp : p ≠ ⊤) :
     ∑ i, eLpNorm f p (ν.restrict (S i)) ^ p.toReal ≤ eLpNorm f p (ν.restrict T) ^ p.toReal := by
   rw [eLpNorm_rpow_toReal_eq_lintegral hp₀ hp hf, Finset.sum_congr rfl fun i _ ↦
     eLpNorm_rpow_toReal_eq_lintegral hp₀ hp (hf.mono_set (hST i))]
@@ -421,7 +421,7 @@ theorem eLpNorm_const_mul_ennreal {α : Type*} [MeasurableSpace α] {ν : Measur
 
 /-- At most one of the dyadic intervals `(τ 2ᵏ, τ 2ᵏ⁺¹)` contains a given `t`, so
 `∑ₖ 1_{(τ2ᵏ, τ2ᵏ⁺¹)}(t) c ≤ c`. -/
-theorem tsum_indicator_dyadic_le {τ : ℝ} (hτ : 0 < τ) (t : ℝ) (c : ℝ≥0∞) :
+theorem tsum_indicator_dyadic_le {τ : ℝ} (hτ : 0 ≤ τ) (t : ℝ) (c : ℝ≥0∞) :
     ∑' k : ℕ, {s : ℝ | τ * 2 ^ k < s ∧ s < 2 * (τ * 2 ^ k)}.indicator (fun _ ↦ c) t ≤ c := by
   by_cases h : ∃ k : ℕ, τ * 2 ^ k < t ∧ t < 2 * (τ * 2 ^ k)
   · obtain ⟨k, hk⟩ := h
@@ -431,11 +431,11 @@ theorem tsum_indicator_dyadic_le {τ : ℝ} (hτ : 0 < τ) (t : ℝ) (c : ℝ≥
     rintro ⟨h1, h2⟩
     rcases lt_or_gt_of_ne hj with hjk | hjk
     · have : τ * 2 ^ (j + 1) ≤ τ * 2 ^ k :=
-        mul_le_mul_of_nonneg_left (pow_le_pow_right₀ one_le_two hjk) hτ.le
+        mul_le_mul_of_nonneg_left (pow_le_pow_right₀ one_le_two hjk) hτ
       rw [pow_succ] at this
       linarith
     · have : τ * 2 ^ (k + 1) ≤ τ * 2 ^ j :=
-        mul_le_mul_of_nonneg_left (pow_le_pow_right₀ one_le_two hjk) hτ.le
+        mul_le_mul_of_nonneg_left (pow_le_pow_right₀ one_le_two hjk) hτ
       rw [pow_succ] at this
       linarith
   · push Not at h
@@ -469,12 +469,14 @@ section Linear
 
 include hj hT
 
+/-- A map given almost everywhere by additive data is additive. -/
 private theorem map_add_of_ae_eq (x y : X) : T (x + y) = T x + T y := by
   refine hj (Lp.ext ?_)
   filter_upwards [hT (x + y), hT x, hT y, Lp.coeFn_add (i x) (i y),
     Lp.coeFn_add (j (T x)) (j (T y))] with z h1 h2 h3 h4 h5
   rw [map_add j, h5, Pi.add_apply, h1, map_add i, h4, Pi.add_apply, h2, h3]
 
+/-- A map given almost everywhere by homogeneous data is homogeneous. -/
 private theorem map_smul_of_ae_eq (c : ℝ) (x : X) : T (c • x) = c • T x := by
   refine hj (Lp.ext ?_)
   filter_upwards [hT (c • x), hT x, Lp.coeFn_smul c (i x), Lp.coeFn_smul c (j (T x))]
@@ -501,6 +503,7 @@ def continuousLinearMapOfAEEq : X →L[ℝ] Y where
       ((j.continuous.tendsto y).comp huy) fun k ↦ (hT (u k)).symm
     exact e.symm.trans (hT x).symm
 
+/-- The bundled continuous linear map has the same values as `T`. -/
 theorem continuousLinearMapOfAEEq_apply (x : X) : continuousLinearMapOfAEEq i j hj T hT x = T x :=
   rfl
 

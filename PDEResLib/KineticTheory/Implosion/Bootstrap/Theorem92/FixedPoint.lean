@@ -1,12 +1,10 @@
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Prop95
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop96.Prop96
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Theorem92.FixedPointMain
 
 /-!
 # Nonlinear stability: Propositions 9.5–9.6 and Theorem 9.2 (BCGJVY §9.4–9.6)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. Proposition 9.5 (`fixedPoint_invariant_on`,
-proved in `Bootstrap/Prop95/Prop95.lean` modulo its helpers, and `fixedPoint_invariant`),
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. Proposition 9.5 (`fixedPoint_invariant_on`,
+proved in `Bootstrap/Prop95/Main/Prop95.lean` modulo its helpers, and `fixedPoint_invariant`),
 Proposition 9.6 (`fixedPoint_contraction`), the fixed point (`exists_fixedPoint_bs`), Theorem
 9.2 (`nonlinear_stability`) and §9.1 (`selfSimilar_of_system`).
 -/
@@ -39,7 +37,7 @@ energy norm). The third condition, `r < 3/2` ((6.8e), (A.6)), now follows from t
 `H.R01 ≤ B'.R0`; the `δ₀` here is chosen below the threshold of `MacroStability.exists_delta_R01`
 so that `B' = B.atScale Q δ hR` (`R₀ = δ^{−ℓ_r}`) qualifies. The corrected `critical` carries the
 extra term `R_s^{−r+1}‖W‖²_{X⁰_{η̄}}`; in the `η̄`-energy estimate (9.44c) it enters the Grönwall
-inequality as `R_s^{−r+1}·E`, with `∫₀^∞ R_s^{−r+1} ds ≤ r/(r−1)` (`integral_Rs_rpow_le`), so
+inequality as `R_s^{−r+1}·E`, with `∫₀^∞ R_s^{−r+1} ds ≤ r/(r−1)`, so
 it only changes the constant.
 
 **Interface corrections (2026-11-16).** The analysis of 2026-11-16 found the statement not
@@ -49,7 +47,7 @@ derivable from the interface for two reasons; both are now fixed:
    `O(ε_s)` after Young; with (8.2) alone (first factor in the full `Y^{2k+2}` norm) the forcing
    is `δ^{2ℓ}ε_s^{−2ℓ} ≫ ε_s` and (9.58a) fails. (8.4a)/(8.4b) are now the fields
    `CollisionYEstimates.nonlinear_macro`, `nonlinear_macro'` (Landau: `nonlinear_macro`,
-   `nonlinear_macro'` in `CollisionEnergy.lean`).
+   `nonlinear_macro'` in `CollisionEnergy/All.lean`).
 2. *Time regularity of `W₁`.* The energy identity `d/ds‖W₁‖²_Z = 2⟨∂_sW₁, W₁⟩_Z`
    (`MacroStability.hasDerivAt_ZNormSq_bs`) needs locally uniform bounds; `IsSystem` now includes
    `IsMacroFamilyLoc (etaBar B'.r) W1` (use `IsMacroFamilyLoc.mono_eta` for `η_`), and
@@ -68,10 +66,11 @@ derivable from the interface for two reasons; both are now fixed:
 
 Theorem 6.3 is used at the given `P.ν` through `hν` (`Background.Lmic_estimate_at_bs`, proved).
 
-**Proof status (2026-11-17).** Proved (`prop95_on_bs`, `Bootstrap/Prop95/Prop95.lean`: initial bounds,
-Grönwall, continuity argument) from four named helpers: the pointwise differential inequalities
-`boot_low_deriv_bs` ((9.58a)), `boot_mix_deriv_bs` ((9.61a)), `boot_bar_deriv_bs` ((9.66)–(9.68))
-and the right-continuity at `s = 0` of `‖F̃_m(s)‖²_{Y^k}` (`continuousWithinAt_YkNormSq_zero_bs`).
+**Proof status (2026-11-17).** Proved (`prop95_on_bs`, `Bootstrap/Prop95/Main/Prop95.lean`: initial
+bounds, Grönwall, continuity argument) from four named helpers: the pointwise differential
+inequalities `boot_low_deriv_bs` ((9.58a)), `boot_mix_deriv_bs` ((9.61a)), `boot_bar_deriv_bs`
+((9.66)–(9.68)) and the right-continuity at `s = 0` of `‖F̃_m(s)‖²_{Y^k}`
+(`continuousWithinAt_YkNormSq_zero_bs`).
 5. *(8.4b) weights, fixed 2026-11-17* (in `boot_bar_deriv_bs`): the `η̄`-energy needs (8.4b)
    with the two macroscopic factors in the `η_` weight, as BCGJVY print it. The field
    `CollisionYEstimates.nonlinear_macro'` had all factors at the same `η` (a transcription error,
@@ -248,17 +247,18 @@ derivatives of order `< j`, a bound function that the map preserves exists (by r
 and `SolutionBounds.inputBounds` keeps the iterates admissible (start from `Ŵ₁ = 0`, admissible
 as `C_b ≥ 0`).
 
-**Proved** (2026-11-17, W15-C28; `exists_fixedPoint_main`, `Bootstrap/Theorem92/FixedPointMain.lean`).
-The iterates (`FixedPointIter`) stay in the ball with margin and contract; every mixed derivative
-of `Dₙ = Ŵⁿ⁺¹ − Ŵⁿ` decays geometrically on boxes in `s ≥ 0` (forward interpolation between the
-contraction and the uniform `InputBounds`, `FixedPointConv`). The limit is not formed by one-sided
-limits: each `Dₙ` is glued at `s = 0` to a joint Borel series of its own `s`-jets (same scales for
-all `n`; `Toolkit/Calculus/{JointBorel, JointGluing}`), and `W∞ := Σₙ` of these is jointly `C^∞`
-on `ℝ × ℝ³` (`Toolkit/Calculus/LocalSmoothSeries`, `FixedPointExt`); on `s ≥ 0` it is the limit
-of the iterates with all derivatives. `W∞` is an admissible input (Fatou, `Spaces/MacroLimit`;
-`FixedPointReg`); its output agrees with `W∞` on `[0, ∞)` by Proposition 9.6, and by `A2_sub`
-the output is itself a fixed point. (The values for `s < 0` are an artifact of the classes on all
-of `ℝ`, kept by user decision; the equations of `IsSystem` are only imposed for `s > 0`.) -/
+**Proved** (2026-11-17, W15-C28; `exists_fixedPoint_main`,
+`Bootstrap/Theorem92/FixedPointMain.lean`). The iterates (`FixedPointIter`) stay in the ball with
+margin and contract; every mixed derivative of `Dₙ = Ŵⁿ⁺¹ − Ŵⁿ` decays geometrically on boxes in
+`s ≥ 0` (forward interpolation between the contraction and the uniform `InputBounds`,
+`FixedPointConv`). The limit is not formed by one-sided limits: each `Dₙ` is glued at `s = 0` to a
+joint Borel series of its own `s`-jets (same scales for all `n`;
+`Toolkit/Calculus/{JointBorel, JointGluing}`), and `W∞ := Σₙ` of these is jointly `C^∞` on `ℝ × ℝ³`
+(`Toolkit/Calculus/LocalSmoothSeries`, `FixedPointExt`); on `s ≥ 0` it is the limit of the iterates
+with all derivatives. `W∞` is an admissible input (Fatou, `Spaces/MacroLimit`; `FixedPointReg`); its
+output agrees with `W∞` on `[0, ∞)` by Proposition 9.6, and by `A2_sub` the output is itself a fixed
+point. (The values for `s < 0` are an artifact of the classes on all of `ℝ`, kept by user decision;
+the equations of `IsSystem` are only imposed for `s > 0`.) -/
 theorem exists_fixedPoint_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates Q Wt)
     (H : MacroStability B Q Wt P) (hEta : E.etaLow = P.etaLow) (hν : P.NuAdmissible Wt E.Cγ)
     (hk22 : 22 ≤ 2 * P.k + 2) (hgain : Q.gain ≤ 6) (δ₁ : ℝ) (hδ₁ : 0 < δ₁)
@@ -365,7 +365,7 @@ theorem selfSimilar_of_system (H : MacroStability B Q Wt P) {B' : Background} (h
       √(B'.M1 s X V) * (Fm s X V + B'.FM s (W1 s + H.A2 W1 s) X V)) := by
   obtain ⟨hW1, hFm, hmic, hdyn, -⟩ := hsys
   have hr : etaBar B'.r = etaBar B.r := by
-    show etaBar B'.P.r = etaBar B.P.r
+    change etaBar B'.P.r = etaBar B.P.r
     rw [hB.1]
   rw [hr] at hW1 hFm
   obtain ⟨hA2, -, hA2d⟩ := H.A2_solves W1 hW1
@@ -403,7 +403,7 @@ theorem selfSimilar_of_system (H : MacroStability B Q Wt P) {B' : Background} (h
     (hdW1 X).add (hA2d s hs X)
   -- Step 1: the micro part of the residual is macroscopic
   obtain ⟨c, hc⟩ := B'.projMicro_residual_bs Q (ε₀ := ε₀) (W := fun τ ↦ W1 τ + H.A2 W1 τ)
-    hFm hWc hs X
+    hFm hWc X
   have hPm : ∀ U, B'.projMicro s (B'.residual Q ε₀
       (fun τ Y U ↦ Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) s) X U =
         ∑ i, c i * B'.basis i s X U := by
@@ -412,7 +412,7 @@ theorem selfSimilar_of_system (H : MacroStability B Q Wt P) {B' : Background} (h
         (fun Y U ↦ Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) X U) s =
         deriv (fun τ ↦ Fm τ X U) s :=
       Filter.EventuallyEq.deriv_eq (hnear.mono fun τ hτ ↦ by
-        show B'.projMicro τ _ X U = Fm τ X U
+        change B'.projMicro τ _ X U = Fm τ X U
         rw [hmicτ τ hτ])
     have h := hc U
     rw [hd, (hdFm X U).deriv, hmicτ s hs.le, hmacτ s hs.le] at h

@@ -1,6 +1,4 @@
 import PDEResLib.ConvexIntegration.Diffeo.Pullback
-import PDEResLib.ConvexIntegration.Transport.SpaceTime
-import PDEResLib.ConvexIntegration.Operators.BilinearAntidivergence
 import PDEResLib.ConvexIntegration.Transport.SmoothFamilies
 
 /-!
@@ -75,10 +73,12 @@ def symm : SFlow ι where
 /-- `Φ t x`, as a map of space-time. -/
 theorem contDiff_uncurry : ContDiff ℝ ∞ fun p : ℝ × (ι → ℝ) ↦ Φ p.1 p.2 := Φ.contDiff_toFun
 
+omit [Fintype ι] in
 /-- The spatial derivative of a slice of a jointly differentiable map. -/
-theorem fderiv_slice_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem fderiv_slice_eq [Finite ι] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {F : ℝ × (ι → ℝ) → E} (hF : Differentiable ℝ F) (t : ℝ) (x : ι → ℝ) :
     fderiv ℝ (fun y ↦ F (t, y)) x = (fderiv ℝ F (t, x)).comp (ContinuousLinearMap.inr ℝ ℝ _) := by
+  have := Fintype.ofFinite ι
   have h := ((hF (t, x)).hasFDerivAt.comp x (hasFDerivAt_prodMk_right (𝕜 := ℝ) t x))
   exact h.fderiv
 
@@ -134,7 +134,7 @@ smooth periodic. -/
 theorem isSmoothPeriodic_pullback {B : ℝ → (ι → ℝ) → ι → ℝ} (hB : IsSmoothPeriodic B) :
     IsSmoothPeriodic fun t ↦ (Φ t).pullback (B t) where
   contDiff := by
-    show ContDiff ℝ ∞ fun p : ℝ × (ι → ℝ) ↦
+    change ContDiff ℝ ∞ fun p : ℝ × (ι → ℝ) ↦
       fderiv ℝ (Φ p.1).invFun (Φ p.1 p.2) (B p.1 (Φ p.1 p.2))
     have h1 : ContDiff ℝ ∞ fun p : ℝ × (ι → ℝ) ↦ ((p.1, Φ p.1 p.2) : ℝ × (ι → ℝ)) :=
       contDiff_fst.prodMk Φ.contDiff_uncurry
@@ -153,10 +153,12 @@ end smooth
 
 section chain
 
+omit [Fintype ι] in
 /-- The spatial derivative of a slice: `Dθ(t)(y)[v] = Dθ(t, y)[(0, v)]`. -/
-theorem fderiv_slice_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem fderiv_slice_apply [Finite ι] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {θ : ℝ → (ι → ℝ) → E} (hθ : Differentiable ℝ (Function.uncurry θ)) (t : ℝ) (y v : ι → ℝ) :
     fderiv ℝ (θ t) y v = fderiv ℝ (Function.uncurry θ) (t, y) (0, v) := by
+  have := Fintype.ofFinite ι
   have h := fderiv_slice_eq (F := Function.uncurry θ) hθ t y
   have e : (fun y ↦ Function.uncurry θ (t, y)) = θ t := rfl
   rw [e] at h

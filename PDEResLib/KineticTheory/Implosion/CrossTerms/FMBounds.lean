@@ -1,10 +1,9 @@
 import PDEResLib.KineticTheory.Implosion.MicroLinear.MacroForcing
-import PDEResLib.KineticTheory.Implosion.Spaces.FMComparable
 
 /-!
 # Cross terms: auxiliary bounds on `F_M` and the loss of derivatives (BCGJVY §7)
 
-Part of `KineticTheory/Implosion/CrossTerms.lean` (see there for the overview and status).
+Part of `KineticTheory/Implosion/CrossTerms/All.lean` (see there for the overview and status).
 Negation, `‖F_M(W)‖_{Y^k_η} ≲ ‖W‖_{X^k_η}` for even `k`, the top-order cross term, (6.8c) with
 absolute values and Lemma C.13 at odd order (`CrossAux.YkNorm_FM_le_odd`).
 -/
@@ -172,6 +171,141 @@ theorem Dab_freeTransport (B' : Background) (Wt : SpatialWeight) (s : ℝ) {f : 
     add_zero, PhaseCalc.mulV, PhaseCalc.abs_add_single, pow_succ]
   field_simp
 
+/-- Pointwise bound of `D_α` of the free transport of `F` by `S` (step in the proof of
+`crossTop_le`). -/
+private theorem crossTop_le_hft {Wt : SpatialWeight} {k : ℕ} {cφ Cφ C1φ : ℝ} (hcφ : 0 < cφ)
+    (hφb : ∀ (X : Vel 3), cφ * bracket X ≤ Wt.φ X ∧ Wt.φ X ≤ Cφ * bracket X ∧ ‖fderiv ℝ Wt.φ X‖ ≤
+    C1φ) {B' : Background} {s : ℝ} {F : PhaseFn} (hF : PhaseSpace.Sm F) {S : PhaseFn}
+    (hS : S = fun X V ↦ ∑ q ∈ miPairs (k + 1), |B'.Dab Wt s q.1 q.2 F X V|) {p : MI × MI}
+    (hpk : p.1.abs = k) {X : Vel 3} (V : Vel 3) (hJ : 0 < bracket X) (hφ : 0 < Wt.φ X) :
+    |B'.Dab Wt s p.1 0 (freeTransport F) X V| ≤
+        3 * ‖V‖ * (cφ⁻¹ * bracket X ^ (-1 : ℝ)) * S X V := by
+  rw [Dab_freeTransport B' Wt s hF p.1 X V hφ.ne']
+  have hφi : (Wt.φ X)⁻¹ ≤ cφ⁻¹ * bracket X ^ (-1 : ℝ) := by
+    rw [Real.rpow_neg_one, ← mul_inv]
+    exact inv_anti₀ (by positivity) (hφb X).1
+  have hj : ∀ j : Fin 3, |V j * (Wt.φ X)⁻¹ * B'.Dab Wt s (p.1 + Pi.single j 1) 0 F X V| ≤
+      ‖V‖ * (cφ⁻¹ * bracket X ^ (-1 : ℝ)) * S X V := by
+    intro j
+    rw [abs_mul, abs_mul, abs_of_pos (inv_pos.2 hφ)]
+    have hVj : |V j| ≤ ‖V‖ := Real.norm_eq_abs (V j) ▸ PiLp.norm_apply_le V j
+    have hq : (p.1 + Pi.single j 1, (0 : MI)) ∈ miPairs (k + 1) := mem_miPairs_iff_ml.2 (by
+      simp only [PhaseCalc.abs_add_single, FMAux.miabs_zero]; omega)
+    have hDS : |B'.Dab Wt s (p.1 + Pi.single j 1) 0 F X V| ≤ S X V := by
+      rw [hS]
+      have := Finset.single_le_sum (f := fun q : MI × MI ↦ |B'.Dab Wt s q.1 q.2 F X V|)
+        (fun _ _ ↦ abs_nonneg _) hq
+      exact this
+    exact mul_le_mul (mul_le_mul hVj hφi (inv_pos.2 hφ).le (norm_nonneg _)) hDS
+      (abs_nonneg _) (mul_nonneg (norm_nonneg _) (by positivity))
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc ∑ j : Fin 3, |V j * (Wt.φ X)⁻¹ * B'.Dab Wt s (p.1 + Pi.single j 1) 0 F X V|
+      ≤ ∑ _j : Fin 3, ‖V‖ * (cφ⁻¹ * bracket X ^ (-1 : ℝ)) * S X V :=
+        Finset.sum_le_sum fun j _ ↦ hj j
+    _ = _ := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin]; ring
+
+/-- Bound of the weighted dual norm of `G` by the `Y^{k+1}` norm of `F` (step in the proof of
+`crossTop_le`). -/
+private theorem crossTop_le_hIG {Q : CollisionOperator} {Wt : SpatialWeight} {k : ℕ} (η : ℝ) {ν : ℝ}
+    (hν : 0 < ν) (hν1 : ν ≤ 1) {A N : ℝ} (hN0 : 0 ≤ N) {B' : Background} {s : ℝ} {F G : PhaseFn}
+    (hGsq : ∀ X V, G X V ^ 2 / B'.Lam Q s X V ≤ A ^ 2 * N * ∑ q ∈ miPairs (k + 1), B'.Dab Wt s q.1
+    q.2 F X V ^ 2)
+    (hmeasq : ∀ q : MI × MI, Measurable fun x : Vel 3 × Vel 3 ↦ ENNReal.ofReal (B'.Dab Wt s q.1 q.2
+    F x.1 x.2 ^ 2)) : ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * ∫⁻ V, ENNReal.ofReal (G X V ^ 2 /
+    B'.Lam Q s X V) ≤ ENNReal.ofReal (A ^ 2 * N) * B'.YkNormSq Wt s ν (k + 1) η F := by
+  calc _ ≤ ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * (ENNReal.ofReal (A ^ 2 * N) *
+        ∑ q ∈ miPairs (k + 1), ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 F X V ^ 2)) := by
+        refine lintegral_mono fun X ↦ mul_le_mul_right ?_ _
+        have hmV : ∀ q : MI × MI, AEMeasurable (fun V ↦
+            ENNReal.ofReal (B'.Dab Wt s q.1 q.2 F X V ^ 2)) :=
+          fun q ↦ ((hmeasq q).comp measurable_prodMk_left).aemeasurable
+        rw [← lintegral_finsetSum' _ (fun q _ ↦ hmV q),
+          ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        refine lintegral_mono fun V ↦ ?_
+        rw [← ENNReal.ofReal_sum_of_nonneg (fun _ _ ↦ sq_nonneg _),
+          ← ENNReal.ofReal_mul (mul_nonneg (sq_nonneg _) hN0)]
+        exact ENNReal.ofReal_le_ofReal (hGsq X V)
+    _ = ENNReal.ofReal (A ^ 2 * N) *
+        ∑ q ∈ miPairs (k + 1), YNormSq η (B'.Dab Wt s q.1 q.2 F) := by
+        have hpt : ∀ X : Vel 3, ENNReal.ofReal (bracket X ^ η) * (ENNReal.ofReal (A ^ 2 * N) *
+            ∑ q ∈ miPairs (k + 1), ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 F X V ^ 2)) =
+            ∑ q ∈ miPairs (k + 1), ENNReal.ofReal (A ^ 2 * N) * (ENNReal.ofReal (bracket X ^ η) *
+              ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 F X V ^ 2)) := by
+          intro X
+          rw [Finset.mul_sum, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun q _ ↦ by ring
+        have hmX : ∀ q : MI × MI, AEMeasurable (fun X ↦ ENNReal.ofReal (A ^ 2 * N) *
+            (ENNReal.ofReal (bracket X ^ η) *
+              ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 F X V ^ 2))) :=
+          fun q ↦ (((measurable_ofReal_bracket η).mul
+            (hmeasq q).lintegral_prod_right').const_mul _).aemeasurable
+        rw [lintegral_congr hpt, lintegral_finsetSum' _ (fun q _ ↦ hmX q), Finset.mul_sum]
+        refine Finset.sum_congr rfl fun q _ ↦ ?_
+        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        rfl
+    _ ≤ _ := by
+        rw [YkNormSq]
+        gcongr with q hq
+        calc YNormSq η (B'.Dab Wt s q.1 q.2 F)
+            = 1 * YNormSq η (B'.Dab Wt s q.1 q.2 F) := (one_mul _).symm
+          _ ≤ _ := by
+              gcongr
+              exact ENNReal.one_le_ofReal.2 (one_le_yCoeff hν hν1 hq)
+
+/-- Bound of each term of the sum over `miPairs k` (step in the proof of `crossTop_le`). -/
+private theorem crossTop_le_hbound {Q : CollisionOperator} {Wt : SpatialWeight} {k : ℕ} {η ν : ℝ}
+    (hν : 0 ≤ ν) {K : ℝ} (hK0 : 0 ≤ K) {B' : Background} {s : ℝ} {F g : PhaseFn} {N₁ L : ℝ}
+    (hL : L = B'.YkLamNorm Q Wt s ν k η g) (hN₁0 : 0 ≤ N₁) (hL0 : 0 ≤ L)
+    (hterm : ∀ p ∈ miPairs k, p.1.abs = k → |∫ X, bracket X ^ η * ∫ V, freeTransport (B'.Dab Wt s
+    p.1 0 F) X V * B'.Dab Wt s p.1 0 g X V| ≤ K * N₁ * √((B'.YLamNormSq Q s η (B'.Dab Wt s p.1 0
+    g)).toReal))
+    (hLsq : B'.YkLamNorm Q Wt s ν k η g ^ 2 = ∑ p ∈ miPairs k, yCoeff ν k p.1 p.2 * (B'.YLamNormSq Q
+    s η (B'.Dab Wt s p.1 p.2 g)).toReal) :
+    ∀ p ∈ miPairs k, |if p.1.abs = k ∧ p.2 = 0 then ((p.1.abs.factorial : ℝ) / p.1.fact) * ∫ X,
+    bracket X ^ η * ∫ V, freeTransport (B'.Dab Wt s p.1 0 F) X V * B'.Dab Wt s p.1 0 g X V else 0| ≤
+    K * √(k.factorial : ℝ) * L * N₁ := by
+  intro p hp
+  split_ifs with hc
+  · obtain ⟨hpk, hp2⟩ := hc
+    have hfn : 0 < p.1.fact := Nat.pos_of_ne_zero (by
+      unfold MI.fact; exact Finset.prod_ne_zero_iff.2 fun i _ ↦ Nat.factorial_ne_zero _)
+    have hfact : (0 : ℝ) < p.1.fact := by exact_mod_cast hfn
+    have hfact1 : (1 : ℝ) ≤ p.1.fact := by exact_mod_cast hfn
+    obtain ⟨c, hcdef⟩ : ∃ c, c = ((p.1.abs.factorial : ℝ) / p.1.fact) := ⟨_, rfl⟩
+    rw [← hcdef]
+    have hc0 : 0 ≤ c := hcdef ▸ by positivity
+    have hck : c ≤ k.factorial := by
+      rw [hcdef, div_le_iff₀ hfact, hpk]
+      nlinarith [Nat.cast_nonneg (α := ℝ) k.factorial]
+    have hy : yCoeff ν k p.1 p.2 = c := by
+      unfold yCoeff
+      rw [hcdef, hp2]
+      simp only [FMAux.miabs_zero, Nat.cast_zero, add_zero, hpk, sub_self, zpow_zero, one_mul]
+    set l := (B'.YLamNormSq Q s η (B'.Dab Wt s p.1 0 g)).toReal with hl
+    have hl0 : 0 ≤ l := ENNReal.toReal_nonneg
+    have hcl : c * l ≤ L ^ 2 := by
+      rw [hL, hLsq, ← hy]
+      have := Finset.single_le_sum (f := fun q : MI × MI ↦ yCoeff ν k q.1 q.2 *
+        (B'.YLamNormSq Q s η (B'.Dab Wt s q.1 q.2 g)).toReal)
+        (fun q _ ↦ mul_nonneg (yCoeff_nonneg_ml hν k q.1 q.2) ENNReal.toReal_nonneg) hp
+      simpa only [hp2] using this
+    have hsq : c * √l ≤ √(k.factorial : ℝ) * L := by
+      have e : c * √l = √c * √(c * l) := by
+        rw [Real.sqrt_mul hc0, ← mul_assoc, Real.mul_self_sqrt hc0]
+      rw [e]
+      exact mul_le_mul (Real.sqrt_le_sqrt hck) ((Real.sqrt_le_sqrt hcl).trans
+        (Real.sqrt_sq hL0).le) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+    rw [abs_mul, abs_of_nonneg hc0]
+    calc c * |∫ X, bracket X ^ η * ∫ V, freeTransport (B'.Dab Wt s p.1 0 F) X V *
+          B'.Dab Wt s p.1 0 g X V| ≤ c * (K * N₁ * √l) :=
+          mul_le_mul_of_nonneg_left (hterm p hp hpk) hc0
+      _ = K * N₁ * (c * √l) := by ring
+      _ ≤ K * N₁ * (√(k.factorial : ℝ) * L) :=
+          mul_le_mul_of_nonneg_left hsq (mul_nonneg hK0 hN₁0)
+      _ = _ := by ring
+  · rw [abs_zero]
+    exact mul_nonneg (mul_nonneg (mul_nonneg hK0 (Real.sqrt_nonneg _)) hL0) hN₁0
+
 /-- **The top-order cross term loses one derivative of `F`**:
 `|Σ_{|α|=k} |α|!/α! ∬ (V·∇_X D_{α,0}F) D_{α,0}g ⟨X⟩^η| ≲ ‖g‖_{Y^k_{Λ,η}} ‖F‖_{Y^{k+1}_η}`
 ((C.9), `|V|⟨X⟩⁻¹ + ⟨X⟩⁻¹C̄_s⟨V̊⟩ ≲ Λ^{1/2}` (6.1b)). -/
@@ -247,31 +381,8 @@ theorem crossTop_le (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight
         Finset.sum_nonneg fun q _ ↦ by split_ifs <;> simp
       have h2 := mul_le_mul (mul_le_mul_of_nonneg_right hCcp hc0) hfil hT0 (mul_nonneg hCm0 hc0)
       linarith
-    have hft : |B'.Dab Wt s p.1 0 (freeTransport F) X V| ≤
-        3 * ‖V‖ * (cφ⁻¹ * bracket X ^ (-1 : ℝ)) * S X V := by
-      rw [Dab_freeTransport B' Wt s hF p.1 X V hφ.ne']
-      have hφi : (Wt.φ X)⁻¹ ≤ cφ⁻¹ * bracket X ^ (-1 : ℝ) := by
-        rw [Real.rpow_neg_one, ← mul_inv]
-        exact inv_anti₀ (by positivity) (hφb X).1
-      have hj : ∀ j : Fin 3, |V j * (Wt.φ X)⁻¹ * B'.Dab Wt s (p.1 + Pi.single j 1) 0 F X V| ≤
-          ‖V‖ * (cφ⁻¹ * bracket X ^ (-1 : ℝ)) * S X V := by
-        intro j
-        rw [abs_mul, abs_mul, abs_of_pos (inv_pos.2 hφ)]
-        have hVj : |V j| ≤ ‖V‖ := Real.norm_eq_abs (V j) ▸ PiLp.norm_apply_le V j
-        have hq : (p.1 + Pi.single j 1, (0 : MI)) ∈ miPairs (k + 1) := mem_miPairs_iff_ml.2 (by
-          simp only [PhaseCalc.abs_add_single, FMAux.miabs_zero]; omega)
-        have hDS : |B'.Dab Wt s (p.1 + Pi.single j 1) 0 F X V| ≤ S X V := by
-          rw [hS]
-          have := Finset.single_le_sum (f := fun q : MI × MI ↦ |B'.Dab Wt s q.1 q.2 F X V|)
-            (fun _ _ ↦ abs_nonneg _) hq
-          exact this
-        exact mul_le_mul (mul_le_mul hVj hφi (inv_pos.2 hφ).le (norm_nonneg _)) hDS
-          (abs_nonneg _) (mul_nonneg (norm_nonneg _) (by positivity))
-      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-      calc ∑ j : Fin 3, |V j * (Wt.φ X)⁻¹ * B'.Dab Wt s (p.1 + Pi.single j 1) 0 F X V|
-          ≤ ∑ _j : Fin 3, ‖V‖ * (cφ⁻¹ * bracket X ^ (-1 : ℝ)) * S X V :=
-            Finset.sum_le_sum fun j _ ↦ hj j
-        _ = _ := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin]; ring
+    have hft : |B'.Dab Wt s p.1 0 (freeTransport F) X V| ≤ 3 * ‖V‖ * (cφ⁻¹ * bracket X ^ (-1 : ℝ)) *
+        S X V := crossTop_le_hft hcφ hφb hF hS hpk V hJ hφ
     have hlam := hCΛ B' hB' s hs X V
     have hS := hS0 X V
     have hJm : 0 ≤ bracket X ^ (-1 : ℝ) := Real.rpow_nonneg hJ.le _
@@ -327,47 +438,9 @@ theorem crossTop_le (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight
   have hmeasq : ∀ q : MI × MI, Measurable fun x : Vel 3 × Vel 3 ↦
       ENNReal.ofReal (B'.Dab Wt s q.1 q.2 F x.1 x.2 ^ 2) :=
     fun q ↦ ENNReal.measurable_ofReal.comp ((hDc q).pow 2).measurable
-  have hIG : ∫⁻ X, ENNReal.ofReal (bracket X ^ η) *
-      ∫⁻ V, ENNReal.ofReal (G X V ^ 2 / B'.Lam Q s X V) ≤
-      ENNReal.ofReal (A ^ 2 * N) * B'.YkNormSq Wt s ν (k + 1) η F := by
-    calc _ ≤ ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * (ENNReal.ofReal (A ^ 2 * N) *
-          ∑ q ∈ miPairs (k + 1), ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 F X V ^ 2)) := by
-          refine lintegral_mono fun X ↦ mul_le_mul_right ?_ _
-          have hmV : ∀ q : MI × MI, AEMeasurable (fun V ↦
-              ENNReal.ofReal (B'.Dab Wt s q.1 q.2 F X V ^ 2)) :=
-            fun q ↦ ((hmeasq q).comp measurable_prodMk_left).aemeasurable
-          rw [← lintegral_finsetSum' _ (fun q _ ↦ hmV q),
-            ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-          refine lintegral_mono fun V ↦ ?_
-          rw [← ENNReal.ofReal_sum_of_nonneg (fun _ _ ↦ sq_nonneg _),
-            ← ENNReal.ofReal_mul (mul_nonneg (sq_nonneg _) hN0)]
-          exact ENNReal.ofReal_le_ofReal (hGsq X V)
-      _ = ENNReal.ofReal (A ^ 2 * N) *
-          ∑ q ∈ miPairs (k + 1), YNormSq η (B'.Dab Wt s q.1 q.2 F) := by
-          have hpt : ∀ X : Vel 3, ENNReal.ofReal (bracket X ^ η) * (ENNReal.ofReal (A ^ 2 * N) *
-              ∑ q ∈ miPairs (k + 1), ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 F X V ^ 2)) =
-              ∑ q ∈ miPairs (k + 1), ENNReal.ofReal (A ^ 2 * N) * (ENNReal.ofReal (bracket X ^ η) *
-                ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 F X V ^ 2)) := by
-            intro X
-            rw [Finset.mul_sum, Finset.mul_sum]
-            exact Finset.sum_congr rfl fun q _ ↦ by ring
-          have hmX : ∀ q : MI × MI, AEMeasurable (fun X ↦ ENNReal.ofReal (A ^ 2 * N) *
-              (ENNReal.ofReal (bracket X ^ η) *
-                ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s q.1 q.2 F X V ^ 2))) :=
-            fun q ↦ (((measurable_ofReal_bracket η).mul
-              (hmeasq q).lintegral_prod_right').const_mul _).aemeasurable
-          rw [lintegral_congr hpt, lintegral_finsetSum' _ (fun q _ ↦ hmX q), Finset.mul_sum]
-          refine Finset.sum_congr rfl fun q _ ↦ ?_
-          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-          rfl
-      _ ≤ _ := by
-          rw [YkNormSq]
-          gcongr with q hq
-          calc YNormSq η (B'.Dab Wt s q.1 q.2 F)
-              = 1 * YNormSq η (B'.Dab Wt s q.1 q.2 F) := (one_mul _).symm
-            _ ≤ _ := by
-                gcongr
-                exact ENNReal.one_le_ofReal.2 (one_le_yCoeff hν hν1 hq)
+  have hIG : ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * ∫⁻ V, ENNReal.ofReal (G X V ^ 2 / B'.Lam Q s X
+      V) ≤ ENNReal.ofReal (A ^ 2 * N) * B'.YkNormSq Wt s ν (k + 1) η F := crossTop_le_hIG η hν hν1
+      hN0 hGsq hmeasq
   have hfinN : B'.YkNormSq Wt s ν (k + 1) η F = ENNReal.ofReal (N₁ ^ 2) := by
     rw [hN₁, YkNorm, Real.sq_sqrt ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hfin.ne]
   -- the terms
@@ -400,52 +473,11 @@ theorem crossTop_le (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight
     refine h2.trans (le_of_eq ?_)
     rw [hK]; ring
   -- summation
-  obtain ⟨-, hLsq⟩ := B'.YkNorm_sq_eq Q Wt hg hs hν k
-  have hbound : ∀ p ∈ miPairs k, |if p.1.abs = k ∧ p.2 = 0 then
-      ((p.1.abs.factorial : ℝ) / p.1.fact) * ∫ X, bracket X ^ η *
-        ∫ V, freeTransport (B'.Dab Wt s p.1 0 F) X V * B'.Dab Wt s p.1 0 g X V
-      else 0| ≤ K * √(k.factorial : ℝ) * L * N₁ := by
-    intro p hp
-    split_ifs with hc
-    · obtain ⟨hpk, hp2⟩ := hc
-      have hfn : 0 < p.1.fact := Nat.pos_of_ne_zero (by
-        unfold MI.fact; exact Finset.prod_ne_zero_iff.2 fun i _ ↦ Nat.factorial_ne_zero _)
-      have hfact : (0 : ℝ) < p.1.fact := by exact_mod_cast hfn
-      have hfact1 : (1 : ℝ) ≤ p.1.fact := by exact_mod_cast hfn
-      obtain ⟨c, hcdef⟩ : ∃ c, c = ((p.1.abs.factorial : ℝ) / p.1.fact) := ⟨_, rfl⟩
-      rw [← hcdef]
-      have hc0 : 0 ≤ c := hcdef ▸ by positivity
-      have hck : c ≤ k.factorial := by
-        rw [hcdef, div_le_iff₀ hfact, hpk]
-        nlinarith [Nat.cast_nonneg (α := ℝ) k.factorial]
-      have hy : yCoeff ν k p.1 p.2 = c := by
-        unfold yCoeff
-        rw [hcdef, hp2]
-        simp only [FMAux.miabs_zero, Nat.cast_zero, add_zero, hpk, sub_self, zpow_zero, one_mul]
-      set l := (B'.YLamNormSq Q s η (B'.Dab Wt s p.1 0 g)).toReal with hl
-      have hl0 : 0 ≤ l := ENNReal.toReal_nonneg
-      have hcl : c * l ≤ L ^ 2 := by
-        rw [hL, hLsq, ← hy]
-        have := Finset.single_le_sum (f := fun q : MI × MI ↦ yCoeff ν k q.1 q.2 *
-          (B'.YLamNormSq Q s η (B'.Dab Wt s q.1 q.2 g)).toReal)
-          (fun q _ ↦ mul_nonneg (yCoeff_nonneg_ml hν k q.1 q.2) ENNReal.toReal_nonneg) hp
-        simpa only [hp2] using this
-      have hsq : c * √l ≤ √(k.factorial : ℝ) * L := by
-        have e : c * √l = √c * √(c * l) := by
-          rw [Real.sqrt_mul hc0, ← mul_assoc, Real.mul_self_sqrt hc0]
-        rw [e]
-        exact mul_le_mul (Real.sqrt_le_sqrt hck) ((Real.sqrt_le_sqrt hcl).trans
-          (Real.sqrt_sq hL0).le) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-      rw [abs_mul, abs_of_nonneg hc0]
-      calc c * |∫ X, bracket X ^ η * ∫ V, freeTransport (B'.Dab Wt s p.1 0 F) X V *
-            B'.Dab Wt s p.1 0 g X V| ≤ c * (K * N₁ * √l) :=
-            mul_le_mul_of_nonneg_left (hterm p hp hpk) hc0
-        _ = K * N₁ * (c * √l) := by ring
-        _ ≤ K * N₁ * (√(k.factorial : ℝ) * L) :=
-            mul_le_mul_of_nonneg_left hsq (mul_nonneg hK0 hN₁0)
-        _ = _ := by ring
-    · rw [abs_zero]
-      exact mul_nonneg (mul_nonneg (mul_nonneg hK0 (Real.sqrt_nonneg _)) hL0) hN₁0
+  obtain ⟨-, hLsq⟩ := B'.YkNorm_sq_eq Q Wt hg hs hν.le k
+  have hbound : ∀ p ∈ miPairs k, |if p.1.abs = k ∧ p.2 = 0 then ((p.1.abs.factorial : ℝ) / p.1.fact)
+      * ∫ X, bracket X ^ η * ∫ V, freeTransport (B'.Dab Wt s p.1 0 F) X V * B'.Dab Wt s p.1 0 g X V
+      else 0| ≤ K * √(k.factorial : ℝ) * L * N₁ :=
+        crossTop_le_hbound hν.le hK0 hL hN₁0 hL0 hterm hLsq
   unfold crossTop
   refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum hbound).trans (le_of_eq ?_))
   rw [Finset.sum_const, nsmul_eq_mul]
@@ -481,9 +513,9 @@ theorem abs_YkInner_dM_le (B : Background) (Q : CollisionOperator) (Wt : Spatial
 /-- `‖g‖_{Y^k_η} ≤ ‖g‖_{Y^{k+1}_η}` for `ν ≤ 1` (the coefficients satisfy
 `ν^{|α|+|β|−k} = ν · ν^{|α|+|β|−k−1}`). -/
 theorem YkNorm_le_succ (B' : Background) (Wt : SpatialWeight) (s : ℝ) {ν : ℝ} (hν : 0 < ν)
-    (hν1 : ν ≤ 1) (k : ℕ) (η : ℝ) {g : PhaseFn} (hfin : B'.YkNormSq Wt s ν (k + 1) η g < ⊤) :
+    (hν1 : ν ≤ 1) (k : ℕ) (η : ℝ) {g : PhaseFn} (hfin : B'.YkNormSq Wt s ν (k + 1) η g ≠ ⊤) :
     B'.YkNorm Wt s ν k η g ≤ B'.YkNorm Wt s ν (k + 1) η g := by
-  refine Real.sqrt_le_sqrt (ENNReal.toReal_mono hfin.ne ?_)
+  refine Real.sqrt_le_sqrt (ENNReal.toReal_mono hfin ?_)
   have hsub : miPairs k ⊆ miPairs (k + 1) := fun q hq ↦
     mem_miPairs_iff_ml.2 ((mem_miPairs_iff_ml.1 hq).trans (Nat.le_succ k))
   refine (Finset.sum_le_sum fun q _ ↦ ?_).trans
@@ -811,7 +843,7 @@ theorem YkNorm_FM_le_odd (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν :
     rw [ENNReal.ofReal_mul hCu0, hXl]; exact hCu B' hB' s hs W hW
   have hY1 : Y.toReal ≤ Cu * Xi :=
     ENNReal.toReal_le_of_le_ofReal (mul_nonneg hCu0 (integral_nonneg hnn)) hYu
-  show √Y.toReal ≤ √Cu * √Xi
+  change √Y.toReal ≤ √Cu * √Xi
   rw [← Real.sqrt_mul hCu0]
   exact Real.sqrt_le_sqrt hY1
 

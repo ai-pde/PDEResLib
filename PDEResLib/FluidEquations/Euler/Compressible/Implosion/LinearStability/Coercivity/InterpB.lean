@@ -398,7 +398,7 @@ theorem ibpDens_le {β δ1 t s : ℝ} (hδ1' : δ1 ≤ 1) (ht : 0 < t) (hs : 0 <
   nlinarith
 
 /-- **The one-step estimate** `I_{n+1} ≤ t I_{n+2} + C_t I_n`. -/
-theorem interp_step {δ1 : ℝ} (_hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ) (n : ℕ) {t : ℝ}
+theorem interp_step {δ1 : ℝ} (hδ1' : δ1 ≤ 1) (δ2 : ℝ) (n : ℕ) {t : ℝ}
     (ht : 0 < t) : ∃ C : ℝ, 0 ≤ C ∧ ∀ f : R3 → St5, IsTestField f →
       Iw δ1 δ2 (n + 1) f ≤ t * Iw δ1 δ2 (n + 2) f + C * Iw δ1 δ2 n f := by
   set β := 2 * ((n + 1 : ℕ) : ℝ) * δ1 + δ2
@@ -455,7 +455,7 @@ theorem interp_step {δ1 : ℝ} (_hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ
   nlinarith [mul_nonneg ht.le h2]
 
 /-- `I_n ≤ ε I_{n+1} + C_ε I_0`. -/
-theorem interp_one {δ1 : ℝ} (hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ) (n : ℕ) {ε : ℝ}
+theorem interp_one {δ1 : ℝ} (hδ1' : δ1 ≤ 1) (δ2 : ℝ) (n : ℕ) {ε : ℝ}
     (hε : 0 < ε) : ∃ C : ℝ, 0 ≤ C ∧ ∀ f : R3 → St5, IsTestField f →
       Iw δ1 δ2 n f ≤ ε * Iw δ1 δ2 (n + 1) f + C * Iw δ1 δ2 0 f := by
   induction n generalizing ε with
@@ -464,7 +464,7 @@ theorem interp_one {δ1 : ℝ} (hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ) 
       have := Iw_nonneg δ1 δ2 1 f
       nlinarith [Iw_nonneg δ1 δ2 0 f]⟩
   | succ n ih =>
-    obtain ⟨C1, hC1, h1⟩ := interp_step hδ1 hδ1' δ2 n (half_pos hε)
+    obtain ⟨C1, hC1, h1⟩ := interp_step hδ1' δ2 n (half_pos hε)
     obtain ⟨C2, hC2, h2⟩ := ih (ε := 1 / (2 * C1 + 2)) (by positivity)
     refine ⟨2 * C1 * C2, by positivity, fun f hf ↦ ?_⟩
     have a1 := h1 f hf
@@ -482,15 +482,15 @@ theorem interp_one {δ1 : ℝ} (hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ) 
 
 /-- **Lemma B.2** ([23, Lemma C.2]; weighted interpolation): for `δ₁ ∈ (0, 1]`, `n < m` and
 `ν > 0`, `I_n ≤ ν I_m + C_{ν,n,m} I_0`. -/
-theorem interp_B2 {δ1 : ℝ} (hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ) {n m : ℕ} (hnm : n < m)
+theorem interp_B2 {δ1 : ℝ} (hδ1' : δ1 ≤ 1) (δ2 : ℝ) {n m : ℕ} (hnm : n < m)
     {ν : ℝ} (hν : 0 < ν) :
     ∃ C : ℝ, ∀ f : R3 → St5, IsTestField f →
       Iw δ1 δ2 n f ≤ ν * Iw δ1 δ2 m f + C * Iw δ1 δ2 0 f := by
   induction m, hnm using Nat.le_induction generalizing ν with
-  | base => obtain ⟨C, -, h⟩ := interp_one hδ1 hδ1' δ2 n hν; exact ⟨C, h⟩
+  | base => obtain ⟨C, -, h⟩ := interp_one hδ1' δ2 n hν; exact ⟨C, h⟩
   | succ m hm ih =>
     obtain ⟨C1, h1⟩ := ih (ν := 1) one_pos
-    obtain ⟨C2, -, h2⟩ := interp_one hδ1 hδ1' δ2 m hν
+    obtain ⟨C2, -, h2⟩ := interp_one hδ1' δ2 m hν
     refine ⟨C1 + C2, fun f hf ↦ ?_⟩
     have := h1 f hf
     have := h2 f hf
@@ -930,7 +930,7 @@ end B3
 
 /-- **Lemma B.3, (B.2a)** ([23, Lemma C.3]), for the power weight `ψ_{2n} = ⟨X⟩^{β_{2n}}`:
 `∫ |∇²ⁿf|² ψ_{2n} ≤ (1 + ν) ∫ |Δⁿf|² ψ_{2n} + C_{ν,n} ∫ |f|² ⟨X⟩^{β₀}`. -/
-theorem interp_B3 {δ1 : ℝ} (hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ) (n : ℕ) {ν : ℝ}
+theorem interp_B3 {δ1 : ℝ} (hδ1' : δ1 ≤ 1) (δ2 : ℝ) (n : ℕ) {ν : ℝ}
     (hν : 0 < ν) :
     ∃ C : ℝ, ∀ f : R3 → St5, IsTestField f →
       Iw δ1 δ2 (2 * n) f ≤ (1 + ν) * (∫ X, bracket X ^ (2 * ((2 * n : ℕ) : ℝ) * δ1 + δ2) *
@@ -954,7 +954,7 @@ theorem interp_B3 {δ1 : ℝ} (hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ) (
   have hs0 : 0 < s := by positivity
   set D := K * (3 / s) with hD
   have hD0 : 0 ≤ D := by positivity
-  obtain ⟨C2, hC2⟩ := interp_B2 hδ1 hδ1' δ2 (n := 2 * N - 1) (m := 2 * N) (by omega)
+  obtain ⟨C2, hC2⟩ := interp_B2 hδ1' δ2 (n := 2 * N - 1) (m := 2 * N) (by omega)
     (ν := θ / (D + 1)) (by positivity)
   refine ⟨(1 + ν) * (D * C2), fun f hf ↦ ?_⟩
   have hP := lap_chain (β := β) hδ1' hs0 N f hf

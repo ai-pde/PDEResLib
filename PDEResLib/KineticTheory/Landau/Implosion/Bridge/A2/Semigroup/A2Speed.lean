@@ -92,10 +92,10 @@ variable {u : ℝ → R3 → St5}
 /-- If `(fun q : ℝ × R3 ↦ u q.1 q.2)` is continuously differentiable, then the Fréchet derivative
 of `u t` at `x` is `(fderiv ℝ (fun q : ℝ × R3 ↦ u q.1 q.2) (t, x)).comp (ContinuousLinearMap.inr
 ℝ ℝ R3)`. -/
-theorem hasFDerivAt_slice (hu : ContDiff ℝ 1 (fun q : ℝ × R3 ↦ u q.1 q.2)) (t : ℝ) (x : R3) :
+theorem hasFDerivAt_slice (hu : Differentiable ℝ (fun q : ℝ × R3 ↦ u q.1 q.2)) (t : ℝ) (x : R3) :
     HasFDerivAt (u t) ((fderiv ℝ (fun q : ℝ × R3 ↦ u q.1 q.2) (t, x)).comp
       (ContinuousLinearMap.inr ℝ ℝ R3)) x := by
-  have hF := ((hu.differentiable one_ne_zero) (t, x)).hasFDerivAt
+  have hF := (hu (t, x)).hasFDerivAt
   exact hF.comp x (hasFDerivAt_prodMk_right t x)
 
 /-- If `(fun q : ℝ × R3 ↦ u q.1 q.2)` is continuously differentiable, then `fun q : ℝ × R3 ↦
@@ -104,7 +104,7 @@ theorem continuous_fderiv_slice (hu : ContDiff ℝ 1 (fun q : ℝ × R3 ↦ u q.
     Continuous fun q : ℝ × R3 ↦ fderiv ℝ (u q.1) q.2 := by
   have e : (fun q : ℝ × R3 ↦ fderiv ℝ (u q.1) q.2) = fun q ↦
       (fderiv ℝ (fun q : ℝ × R3 ↦ u q.1 q.2) q).comp (ContinuousLinearMap.inr ℝ ℝ R3) :=
-    funext fun q ↦ (hasFDerivAt_slice hu q.1 q.2).fderiv
+    funext fun q ↦ (hasFDerivAt_slice (hu.differentiable one_ne_zero) q.1 q.2).fderiv
   rw [e]
   exact (hu.continuous_fderiv one_ne_zero).clm_comp continuous_const
 
@@ -147,7 +147,8 @@ theorem LE_step {KA : ℝ} (hKA0 : 0 ≤ KA)
   have hU := HyperbolicEquations.eq_zero_on_cone (A := aR P) (B := bR P)
     (U := fun t x ↦ u (t₀ + t) x) (Ut := fun t x ↦ LE P (u (t₀ + t)) x) (x₀ := X₀)
     (R := R) (c := c) (T := τ) hc hτ.le hcτ
-    (fun t _ ↦ fun x ↦ ((hasFDerivAt_slice hu (t₀ + t) x).differentiableAt))
+    (fun t _ ↦ fun x ↦
+      ((hasFDerivAt_slice (hu.differentiable one_ne_zero) (t₀ + t) x).differentiableAt))
     (fun t ht x ↦ by
       have h := (heq (t₀ + t) (by linarith [ht.1]) x).scomp t
         ((hasDerivAt_id t).const_add t₀).hasDerivWithinAt (s := Icc 0 τ)

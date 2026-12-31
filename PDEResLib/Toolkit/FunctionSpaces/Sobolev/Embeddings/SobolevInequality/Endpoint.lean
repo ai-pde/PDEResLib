@@ -37,12 +37,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
   {n' : ℝ≥0} {Cn : ℝ≥0} {p p' : ℝ≥0}
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [μ.IsAddHaarMeasure] in
 /-- **Gagliardo–Nirenberg–Sobolev from the endpoint inequality**, `C¹_c` form (Evans' argument):
 if `‖v‖_{L^{n'}} ≤ Cₙ ‖Dv‖_{L¹}` for all real `v ∈ C¹_c(E)`, `n' = n/(n-1)` the Hölder conjugate of
 `n = dim E`, then for `1 < p` and `1/p' = 1/p - 1/n`, every `u ∈ C¹_c(E; F)` with values in a
 Hilbert space satisfies `‖u‖_{L^{p'}} ≤ Cₙ γ ‖Du‖_{Lᵖ}`, `γ = p(n-1)/(n-p)`. -/
-theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint
+theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint [IsFiniteMeasureOnCompacts μ]
     (hn : NNReal.HolderConjugate (finrank ℝ E) n')
     (hend : ∀ v : E → ℝ, ContDiff ℝ 1 v → HasCompactSupport v →
       eLpNorm v n' μ ≤ Cn * eLpNorm (fderiv ℝ v) 1 μ)
@@ -84,7 +84,8 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint
     simp [field, this]
   have h4γ : (γ : ℝ) ≠ 0 := (zero_lt_one.trans h1γ).ne'
   by_cases h3u : ∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ = 0
-  · rw [eLpNorm_nnreal_eq_lintegral hp'0 hu.continuous.aestronglyMeasurable, h3u, ENNReal.zero_rpow_of_pos] <;> positivity
+  · rw [eLpNorm_nnreal_eq_lintegral hp'0 hu.continuous.aestronglyMeasurable, h3u,
+      ENNReal.zero_rpow_of_pos] <;> positivity
   have h4u : ∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ ≠ ∞ := by
     refine lintegral_rpow_eNorm_lt_top_of_eLpNorm'_lt_top
       ((NNReal.coe_pos.trans pos_iff_ne_zero).mpr hp'0) ?_ |>.ne
@@ -125,7 +126,8 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint
     rw [← NNReal.coe_inj, h0γ, Real.coe_toNNReal _ (by positivity)]
   calc
     eLpNorm u p' μ
-      = (∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / (p' : ℝ)) := eLpNorm_nnreal_eq_lintegral hp'0 (by fun_prop)
+      = (∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / (p' : ℝ)) :=
+      eLpNorm_nnreal_eq_lintegral hp'0 (by fun_prop)
     _ ≤ Cn * γ * (∫⁻ x, ‖fderiv ℝ u x‖ₑ ^ (p : ℝ) ∂μ) ^ (1 / (p : ℝ)) := by
       rwa [← h2q, ENNReal.rpow_sub _ _ h3u h4u, ENNReal.div_le_iff h5u h6u]
     _ = _ := by

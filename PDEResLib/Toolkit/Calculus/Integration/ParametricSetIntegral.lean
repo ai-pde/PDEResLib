@@ -1,7 +1,4 @@
 import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Topology.ContinuousOn
 
 /-!
 # Parameter integrals over a set of finite measure: derivative and continuity
@@ -16,9 +13,8 @@ compact set containing the integration set `K` (of finite `μ`-measure) and `I` 
 * `ParametricIntegral.continuousOn_setIntegral_of_continuousOn`: `τ ↦ ∫_K f(x, τ) dμ` is
   continuous on `I` (dominated convergence).
 
-These are the measure-space-agnostic versions of the `EN m` lemmas used by the energy identities
-(`Parabolic.hasDerivAt_setIntegral_of_continuousOn`); they apply in particular to balls in
-`EuclideanSpace ℝ (Fin n)` with Lebesgue measure.
+These are the measure-space-agnostic versions of the `EN m` lemmas used by the energy identities;
+they apply in particular to balls in `EuclideanSpace ℝ (Fin n)` with Lebesgue measure.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -32,7 +28,7 @@ variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSp
 /-- **Differentiation under the integral sign** over a set `K` of finite measure contained in a
 compact set `K'` on which `f` and `f'` are jointly continuous. -/
 theorem hasDerivAt_setIntegral_of_continuousOn (hK' : IsCompact K') (hKK' : K ⊆ K')
-    (hKm : MeasurableSet K) (hμK : μ K < ∞)
+    (hKm : MeasurableSet K) (hμK : μ K ≠ ∞)
     {f f' : X → ℝ → ℝ} {t δ : ℝ} (hδ : 0 < δ)
     (hcont : ContinuousOn (fun p : X × ℝ ↦ f p.1 p.2) (K' ×ˢ Icc (t - δ) (t + δ)))
     (hcont' : ContinuousOn (fun p : X × ℝ ↦ f' p.1 p.2) (K' ×ˢ Icc (t - δ) (t + δ)))
@@ -46,7 +42,7 @@ theorem hasDerivAt_setIntegral_of_continuousOn (hK' : IsCompact K') (hKK' : K �
     hcont.comp (continuousOn_id.prodMk continuousOn_const) fun x hx ↦ ⟨hKK' hx, hτ⟩
   have hslice' : ∀ τ ∈ Icc (t - δ) (t + δ), ContinuousOn (fun x ↦ f' x τ) K := fun τ hτ ↦
     hcont'.comp (continuousOn_id.prodMk continuousOn_const) fun x hx ↦ ⟨hKK' hx, hτ⟩
-  have : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.mpr hμK.ne
+  have : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.mpr hμK
   have htI : t ∈ Icc (t - δ) (t + δ) := ⟨by linarith, by linarith⟩
   have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun τ x ↦ f x τ) (F' := fun τ x ↦ f' x τ) (bound := fun _ ↦ M)
@@ -71,12 +67,12 @@ theorem hasDerivAt_setIntegral_of_continuousOn (hK' : IsCompact K') (hKK' : K �
 /-- **Continuity of a parameter integral** over a set of finite measure inside a compact set on
 which the integrand is jointly continuous. -/
 theorem continuousOn_setIntegral_of_continuousOn (hK' : IsCompact K') (hKK' : K ⊆ K')
-    (hKm : MeasurableSet K) (hμK : μ K < ∞)
+    (hKm : MeasurableSet K) (hμK : μ K ≠ ∞)
     {f : X → ℝ → ℝ} {I : Set ℝ} (hI : IsCompact I)
     (hcont : ContinuousOn (fun p : X × ℝ ↦ f p.1 p.2) (K' ×ˢ I)) :
     ContinuousOn (fun τ ↦ ∫ x in K, f x τ ∂μ) I := by
   obtain ⟨M, hM⟩ := (hK'.prod hI).exists_bound_of_continuousOn hcont
-  have : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.mpr hμK.ne
+  have : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.mpr hμK
   refine continuousOn_of_dominated (bound := fun _ ↦ M) ?_ ?_ (integrable_const M) ?_
   · intro τ hτ
     exact (hcont.comp (continuousOn_id.prodMk continuousOn_const)

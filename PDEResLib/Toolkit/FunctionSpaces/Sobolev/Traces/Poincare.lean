@@ -92,8 +92,10 @@ private theorem ae_restrict_of_forall_mem_closure {P : E → Prop}
   ae_restrict_of_ae_restrict_of_subset subset_closure
     ((ae_restrict_iff' isClosed_closure.measurableSet).2 (Eventually.of_forall h))
 
+omit [μ.IsAddHaarMeasure] in
 /-- A continuous function is integrable on a bounded set. -/
-private theorem integrable_of_continuous (hb : IsBounded Ω) {g : E → ℝ} (hg : Continuous g) :
+private theorem integrable_of_continuous [IsFiniteMeasureOnCompacts μ]
+    (hb : IsBounded Ω) {g : E → ℝ} (hg : Continuous g) :
     Integrable g (μ.restrict Ω) :=
   (hg.continuousOn.integrableOn_compact hb.isCompact_closure).mono_set subset_closure
 
@@ -469,7 +471,8 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv_add_tr
     rw [WkpSpace.enorm_derivLp]
     refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
       (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
-        (u.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable) (Eventually.of_forall fun x ↦ ?_) p
+        (u.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable)
+        (Eventually.of_forall fun x ↦ ?_) p
     have h1 := FrobeniusMultilinear.norm_le_sqrt_finrank_pow_mul
       (FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω 1 (u : E → F) x))
     rwa [FrobeniusMultilinear.ofFrobenius_toFrobenius] at h1

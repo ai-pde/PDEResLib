@@ -19,7 +19,8 @@ objects of a convex-integration scheme (densities, fields, defects, cutoffs, tes
   `ParametricIntegral.hasDerivAt_setIntegral_of_continuousOn`), and the resulting continuity and
   integrability of `t ↦ ∫_{𝕋} F(t, x) dx`.
 * `IsSmoothPeriodic.integral_integral_dt_eq_zero`: `∫_ℝ ∫_{𝕋} ∂ₜF = 0` when `F` vanishes outside
-  `[a, b]` in time, and the integration by parts in time `IsSmoothPeriodic.integral_integral_dt_mul`.
+  `[a, b]` in time, and the integration by parts in time
+  `IsSmoothPeriodic.integral_integral_dt_mul`.
 * `ConvexIntegration.TestFunction ι`: smooth periodic `φ` vanishing outside `[a, b] × 𝕋^ι` with
   `0 < a ≤ b < 1`, i.e. `φ ∈ C_c^∞((0,1) × 𝕋^ι)`, the test functions of the weak formulation of
   the transport equation.
@@ -298,7 +299,7 @@ theorem hasDerivAt_integral (hf : IsSmoothPeriodic f) (t : ℝ) :
     (hG.continuous.comp (continuous_snd.prodMk continuous_fst)).continuousOn
   exact ParametricIntegral.hasDerivAt_setIntegral_of_continuousOn (μ := volume)
     (isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)) cube_subset_Icc measurableSet_cube
-    (by rw [volume_cube]; exact ENNReal.one_lt_top) (f := fun x τ ↦ f τ x)
+    (by rw [volume_cube]; exact ENNReal.one_ne_top) (f := fun x τ ↦ f τ x)
     (f' := fun x τ ↦ dt f τ x) one_pos (hcont hf) (hcont hf.dt)
     fun x _ τ _ ↦ hf.hasDerivAt_dt τ x
 
@@ -343,7 +344,8 @@ theorem integral_integral_dt_eq_zero (hf : IsSmoothPeriodic f) {a b : ℝ} (hab 
   calc ∫ t, ∫ x, dt f t x ∂(vol ι)
       = ∫ t in Icc (a - 1) (b + 1), ∫ x, dt f t x ∂(vol ι) :=
         (setIntegral_eq_integral_of_forall_compl_eq_zero fun t ht ↦
-          hzero t fun h ↦ ht (⟨by linarith [h.1], by linarith [h.2]⟩ : t ∈ Icc (a - 1) (b + 1))).symm
+          hzero t fun h ↦ ht (⟨by linarith [h.1], by linarith [h.2]⟩ : t ∈
+            Icc (a - 1) (b + 1))).symm
     _ = ∫ t in (a - 1)..(b + 1), ∫ x, dt f t x ∂(vol ι) := by
         rw [integral_Icc_eq_integral_Ioc, intervalIntegral.integral_of_le (by linarith)]
     _ = g (b + 1) - g (a - 1) :=

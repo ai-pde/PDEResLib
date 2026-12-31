@@ -185,10 +185,11 @@ private theorem withTop_ne_zero_of_one_le {k : ℕ∞} (hk : 1 ≤ k) : (k : Wit
   have : (1 : WithTop ℕ∞) ≤ k := by exact_mod_cast hk
   exact (lt_of_lt_of_le zero_lt_one this).ne'
 
-omit [CompleteSpace E] in
+omit [CompleteSpace E] [InnerProductSpace ℝ E] in
 /-- A real function vanishing at `x` whose derivative is negative on `w` is negative at
 `x + t w'` for all small `t > 0` and all `w'` near `w`. -/
-private theorem eventually_neg_of_hasFDerivAt {F : E → ℝ} {ψ : E →L[ℝ] ℝ} {x w : E}
+private theorem eventually_neg_of_hasFDerivAt [NormedSpace ℝ E]
+    {F : E → ℝ} {ψ : E →L[ℝ] ℝ} {x w : E}
     (hF : HasFDerivAt F ψ x) (hx : F x = 0) (hw : ψ w < 0) :
     ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, F (x + p.1 • p.2) < 0 := by
   set ε := -ψ w / (4 * (‖w‖ + 1))

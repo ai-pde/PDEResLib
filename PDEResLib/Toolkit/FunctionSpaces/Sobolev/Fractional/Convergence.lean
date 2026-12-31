@@ -127,7 +127,7 @@ theorem tendsto_iff_forall_derivLp {u : ι → WkpSpace μ Ω p k F} {v : WkpSpa
   refine ⟨fun h j hj ↦ ((continuous_derivLp j hj).tendsto v).comp h, fun h ↦ ?_⟩
   rw [(toPiLpₗᵢ μ Ω p k F).isometry.isUniformInducing.isInducing.tendsto_nhds_iff]
   exact ((PiLp.continuous_toLp p _).tendsto _).comp
-    (tendsto_pi_nhds.2 fun j ↦ h j (Nat.lt_succ_iff.1 j.2))
+    (tendsto_pi_nhds.2 fun j ↦ h j (Nat.lt_succ_iff.1 j.isLt))
 
 /-- **Lower semicontinuity of the top-order seminorm**: if `uᵢ → v` in `W^{k,p}(Ω)` and eventually
 `[D^k uᵢ]_{W^{σ',p}(Ω)} ≤ S`, then `[D^k v]_{W^{σ',p}(Ω)} ≤ S`. -/
@@ -161,7 +161,7 @@ theorem tendsto_fracDiffENorm_derivLp_sub [SFinite μ] (hp : p ≠ ⊤) (hΩ : �
   refine tendsto_fracDiffENorm_of_tendsto_eLpNorm' hp1 hp hΩ hσ hσσ'
     (fun i ↦ (Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))
     (ENNReal.add_ne_top.2 ⟨hS, hS⟩) (hbd.mono fun i hi ↦ ?_) hD
-  exact (fracDiffENorm_sub_le hp1 (Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _)).trans
+  exact (fracDiffENorm_sub_le hp1).trans
     (add_le_add hi hv)
 
 /-- **Membership in `W^{s,p}(Ω)` from a higher-order top seminorm**: on a set of finite measure,

@@ -1,5 +1,3 @@
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Weights.Profile
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Weights.CutoffErrors
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Weights.Phi1
 
 /-!

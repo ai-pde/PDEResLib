@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.PDE.LinearEvolution.Duality.Limit
-import Mathlib.Analysis.Complex.Basic
 
 /-!
 # A finite-dimensional instance of the abstract linear evolution setting

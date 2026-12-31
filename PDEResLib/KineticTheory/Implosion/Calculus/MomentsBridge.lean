@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Calculus.PhaseSpace.Moments
+import PDEResLib.KineticTheory.Foundations.PhaseSpace.Moments
 import PDEResLib.KineticTheory.Implosion.Spaces.Basic
 
 /-!
@@ -6,7 +6,7 @@ import PDEResLib.KineticTheory.Implosion.Spaces.Basic
 
 The `d = 3` bridge from the regularity classes of BCGJVY (arXiv 2602.05981) §2.4
 (`IsPhaseRegular`, `IsRegularFamily`, `KineticTheory/Implosion/Spaces/Basic.lean`) to the
-moment-differentiation tool `KineticTheory/Calculus/PhaseSpace/Moments.lean`.
+moment-differentiation tool `KineticTheory/Foundations/PhaseSpace/Moments.lean`.
 
 ## Main statements
 
@@ -67,7 +67,7 @@ theorem integrable_inv_bracket_pow_four : Integrable fun V : Vel 3 ↦ (bracket 
   have h := integrable_rpow_neg_one_add_norm_sq (E := Vel 3) (μ := volume) (r := 4)
     (by rw [finrank_euclideanSpace_fin]; norm_num)
   refine h.congr (ae_of_all _ fun V ↦ ?_)
-  show (1 + ‖V‖ ^ 2) ^ ((-4 : ℝ) / 2) = (bracket V ^ 4)⁻¹
+  change (1 + ‖V‖ ^ 2) ^ ((-4 : ℝ) / 2) = (bracket V ^ 4)⁻¹
   rw [bracket_pow_eq_wt, ← wt_neg_eq_inv]
   simp [PhaseSpace.wt, neg_div]
 

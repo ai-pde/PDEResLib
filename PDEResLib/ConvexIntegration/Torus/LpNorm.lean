@@ -1,22 +1,21 @@
 import PDEResLib.ConvexIntegration.Torus.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
-import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 
 /-!
 # `L^p` seminorms on the flat torus
 
 The torus `𝕋^ι` carries the probability measure `vol ι = volume.restrict (cube ι)` (Lebesgue measure
 on the periodicity cell `[0,1)^ι`), and the `L^p(𝕋^ι)` seminorm of a periodic function `f` is
-the integral formula for `eLpNorm f p (vol ι)`. This module records the facts about these seminorms that
-convex-integration estimates use over and over:
+the integral formula for `eLpNorm f p (vol ι)`. This module records the facts about these seminorms
+that convex-integration estimates use over and over:
 
 * `Torus.eLpNorm_add_left`, `Torus.eLpNorm_nsmul`: **translation and dilation invariance**,
   `‖f(x₀ + ·)‖_{L^p} = ‖f‖_{L^p}` and `‖f(n ·)‖_{L^p} = ‖f‖_{L^p}` for `n ∈ ℕ`, `n ≠ 0`, `p < ∞`;
 * `Torus.eLpNorm_le_of_forall_le`: `‖f‖_{L^p} ≤ sup |f|` (the measure is a probability measure);
 * `Torus.eLpNorm_le_eLpNorm_of_le` : `‖f‖_{L^p} ≤ ‖f‖_{L^q}` for `p ≤ q` (restated from Mathlib);
 * `Torus.IsPeriodic.memLp`: continuous periodic functions are in every `L^p(𝕋^ι)`;
-* `Torus.eLpNorm_mul_le`: Hölder's inequality `‖f g‖_{L^r} ≤ ‖f‖_{L^p} ‖g‖_{L^q}`, `1/p + 1/q = 1/r`.
+* `Torus.eLpNorm_mul_le`: Hölder's inequality `‖f g‖_{L^r} ≤ ‖f‖_{L^p} ‖g‖_{L^q}`,
+  `1/p + 1/q = 1/r`.
 -/
 
 open MeasureTheory Set
@@ -74,21 +73,22 @@ theorem eLpNorm_nsmul (hf : IsPeriodic f) (hfm : AEStronglyMeasurable f volume)
   congr 1
   exact setLIntegral_cube_nsmul (hf.comp' fun v ↦ ‖v‖ₑ ^ p.toReal) hn
 
-/-- `‖f‖_{L^p(𝕋^ι)} ≤ C` whenever `‖f x‖ ≤ C` everywhere (the torus has measure one). -/
-theorem eLpNorm_le_of_forall_le (hfm : AEStronglyMeasurable f (vol ι)) {C : ℝ} (hfC : ∀ x, ‖f x‖ ≤ C) :
+/-- `‖f‖_{L^p(𝕋^ι)} ≤ C` whenever `‖f x‖ ≤ C` almost everywhere (the torus has measure one). -/
+theorem eLpNorm_le_of_forall_le (hfm : AEStronglyMeasurable f (vol ι)) {C : ℝ}
+    (hfC : ∀ᵐ x ∂Torus.vol ι, ‖f x‖ ≤ C) :
     eLpNorm f p (vol ι) ≤ ENNReal.ofReal C := by
   have := eLpNorm_le_of_norm_le_of_support_subset (ν := vol ι) hfm (K := univ)
-    (subset_univ _) (Filter.Eventually.of_forall hfC) p
+    (subset_univ _) hfC p
   rwa [vol_univ, ENNReal.one_rpow, one_mul] at this
 
 /-- `‖f‖_{L^p(𝕋^ι)} ≤ C` whenever `‖f x‖ ≤ C` on the cube, for periodic `f`. -/
 theorem eLpNorm_le_of_forall_mem_cube_le (hf : IsPeriodic f)
     (hfm : AEStronglyMeasurable f (vol ι)) {C : ℝ}
     (hfC : ∀ x ∈ cube ι, ‖f x‖ ≤ C) : eLpNorm f p (vol ι) ≤ ENNReal.ofReal C :=
-  eLpNorm_le_of_forall_le hfm (hf.forall_of_forall_mem_cube (P := fun v ↦ ‖v‖ ≤ C) hfC)
+  eLpNorm_le_of_forall_le hfm (.of_forall (hf.forall_of_forall_mem_cube (P := fun v ↦ ‖v‖ ≤ C) hfC))
 
 /-- `‖f‖_{L^p(𝕋^ι)} ≤ ‖f‖_{L^q(𝕋^ι)}` for `p ≤ q`. -/
-theorem eLpNorm_le_eLpNorm_of_le {q : ℝ≥0∞} (hpq : p ≤ q) (hf : AEStronglyMeasurable f (vol ι)) :
+theorem eLpNorm_le_eLpNorm_of_le {q : ℝ≥0∞} (hpq : p ≤ q) :
     eLpNorm f p (vol ι) ≤ eLpNorm f q (vol ι) :=
   eLpNorm_le_eLpNorm_of_exponent_le hpq
 
@@ -122,7 +122,8 @@ variable {𝕜 : Type*} [NormedField 𝕜] {f g : (ι → ℝ) → 𝕜}
 
 /-- **Hölder's inequality** on the torus: `‖f g‖_{L^r} ≤ ‖f‖_{L^p} ‖g‖_{L^q}` when
 `1/p + 1/q = 1/r` (`HolderTriple p q r`). -/
-theorem eLpNorm_mul_le {p q r : ℝ≥0∞} [ENNReal.HolderTriple p q r] (hf : AEStronglyMeasurable f (vol ι))
+theorem eLpNorm_mul_le {p q r : ℝ≥0∞} [ENNReal.HolderTriple p q r]
+    (hf : AEStronglyMeasurable f (vol ι))
     (hg : AEStronglyMeasurable g (vol ι)) :
     eLpNorm (fun x ↦ f x * g x) r (vol ι) ≤ eLpNorm f p (vol ι) * eLpNorm g q (vol ι) := by
   have := eLpNorm_le_eLpNorm_mul_eLpNorm (p := p) (q := q) (r := r)
@@ -130,7 +131,8 @@ theorem eLpNorm_mul_le {p q r : ℝ≥0∞} [ENNReal.HolderTriple p q r] (hf : A
   simpa using this
 
 /-- Hölder's inequality with the conjugate exponents `1/p + 1/q = 1`. -/
-theorem eLpNorm_mul_le_one {p q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hf : AEStronglyMeasurable f (vol ι))
+theorem eLpNorm_mul_le_one {p q : ℝ≥0∞} [ENNReal.HolderConjugate p q]
+    (hf : AEStronglyMeasurable f (vol ι))
     (hg : AEStronglyMeasurable g (vol ι)) :
     eLpNorm (fun x ↦ f x * g x) 1 (vol ι) ≤ eLpNorm f p (vol ι) * eLpNorm g q (vol ι) :=
   eLpNorm_mul_le hf hg

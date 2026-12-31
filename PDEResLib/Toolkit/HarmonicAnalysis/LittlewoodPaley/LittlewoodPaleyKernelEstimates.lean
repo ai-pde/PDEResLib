@@ -4,16 +4,19 @@ import PDEResLib.Toolkit.Calculus.Series.DyadicGeometricSums
 /-!
 # Kernel estimates for the Littlewood–Paley kernels `ψ_k(x) = 2^{kd} ψ(2^k x)`
 
-Let `ψ ∈ 𝓢(V, ℂ)` on a finite-dimensional real inner product space `V` of dimension `d`. We prove the
-scalar (ℓ¹-in-`k`) Calderón–Zygmund kernel estimates for the family `(ψ_k)_{k ∈ ℤ}`
+Let `ψ ∈ 𝓢(V, ℂ)` on a finite-dimensional real inner product space `V` of dimension `d`. We prove
+the scalar (ℓ¹-in-`k`) Calderón–Zygmund kernel estimates for the family `(ψ_k)_{k ∈ ℤ}`
 (`LittlewoodPaleySquare.dilatedKernel ψ k`):
 
-* `norm_fderiv_dilatedKernel_le`: `‖∇ψ_k(x)‖ ≤ C 2^{k(d+1)} (1 + 2^k‖x‖)^{−N}` (Schwartz decay of `∇ψ`);
+* `norm_fderiv_dilatedKernel_le`: `‖∇ψ_k(x)‖ ≤ C 2^{k(d+1)} (1 + 2^k‖x‖)^{−N}` (Schwartz decay of
+  `∇ψ`);
 * `norm_dilatedKernel_sub_le`: for `2‖y‖ ≤ ‖x‖`,
-  `‖ψ_k(x − y) − ψ_k(x)‖ ≤ ‖y‖ C 2^{k(d+1)} (1 + 2^k ‖x‖/2)^{−N}` (mean value inequality on `closedBall x ‖y‖`);
-* `tsum_enorm_dilatedKernel_sub_le`: `∑_k ‖ψ_k(x − y) − ψ_k(x)‖ ≤ C ‖y‖ / ‖x‖^{d+1}` for `2‖y‖ ≤ ‖x‖`
-  (the dyadic sum `DyadicSums.tsum_zpow_mul_div_one_add_pow_le`);
-* `lintegral_compl_ball_inv_norm_pow_le`: `∫_{‖x‖ > R} ‖x‖^{−d−1} dx ≤ 2^{d+1} |B(0,1)| / R` (dyadic shells);
+  `‖ψ_k(x − y) − ψ_k(x)‖ ≤ ‖y‖ C 2^{k(d+1)} (1 + 2^k ‖x‖/2)^{−N}` (mean value inequality on
+  `closedBall x ‖y‖`);
+* `tsum_enorm_dilatedKernel_sub_le`: `∑_k ‖ψ_k(x − y) − ψ_k(x)‖ ≤ C ‖y‖ / ‖x‖^{d+1}` for
+  `2‖y‖ ≤ ‖x‖` (the dyadic sum `DyadicSums.tsum_zpow_mul_div_one_add_pow_le`);
+* `lintegral_compl_ball_inv_norm_pow_le`: `∫_{‖x‖ > R} ‖x‖^{−d−1} dx ≤ 2^{d+1} |B(0,1)| / R` (dyadic
+  shells);
 * `exists_hormander_bound` (**Hörmander condition**): there is `C < ∞` with
   `∫_{‖x − c‖ > 2r} ∑_k ‖ψ_k(x − y) − ψ_k(x − c)‖ dx ≤ C` whenever `‖y − c‖ ≤ r`.
 
@@ -34,9 +37,9 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-! ### Decay of the gradient of a Schwartz function -/
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- Schwartz decay of the gradient: `‖∇ψ(y)‖ (1 + ‖y‖)^N ≤ C`. -/
-theorem exists_norm_fderiv_mul_one_add_pow_le (ψ : 𝓢(V, ℂ)) (N : ℕ) :
+theorem exists_norm_fderiv_mul_one_add_pow_le [NormedSpace ℝ V] (ψ : 𝓢(V, ℂ)) (N : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ y : V, ‖fderiv ℝ ψ y‖ * (1 + ‖y‖) ^ N ≤ C := by
   refine ⟨2 ^ N * (Finset.Iic (N, 1)).sup (fun m ↦ SchwartzMap.seminorm ℝ m.1 m.2) ψ,
     by positivity, fun y ↦ ?_⟩
@@ -50,6 +53,7 @@ theorem two_zpow_mul_two_zpow (k : ℤ) (d : ℕ) :
     (2 : ℝ) ^ (k * d) * (2 : ℝ) ^ k = (2 : ℝ) ^ (k * (d + 1)) := by
   rw [← zpow_add₀ two_ne_zero]; congr 1; ring
 
+omit [MeasurableSpace V] [BorelSpace V] in
 /-- The gradient of the dilated kernel: `∇ψ_k(x) = 2^{kd} 2^k (∇ψ)(2^k x)`. -/
 theorem fderiv_dilatedKernel (ψ : 𝓢(V, ℂ)) (k : ℤ) (x : V) :
     fderiv ℝ (dilatedKernel ψ k) x =
@@ -60,6 +64,7 @@ theorem fderiv_dilatedKernel (ψ : 𝓢(V, ℂ)) (k : ℤ) (x : V) :
     ψ.differentiableAt.comp x (differentiableAt_id.const_smul _)
   rw [fderiv_const_mul hd, fderiv_comp_smul]
 
+omit [MeasurableSpace V] [BorelSpace V] in
 /-- **Gradient decay of the dilated kernels**:
 `‖∇ψ_k(x)‖ ≤ C 2^{k(d+1)} / (1 + 2^k ‖x‖)^N`. -/
 theorem norm_fderiv_dilatedKernel_le (ψ : 𝓢(V, ℂ)) (N : ℕ) :
@@ -84,6 +89,7 @@ theorem norm_fderiv_dilatedKernel_le (ψ : 𝓢(V, ℂ)) (N : ℕ) :
 
 /-! ### The difference estimate -/
 
+omit [MeasurableSpace V] [BorelSpace V] in
 /-- **Mean value estimate**: for `2‖y‖ ≤ ‖x‖`,
 `‖ψ_k(x − y) − ψ_k(x)‖ ≤ ‖y‖ · C 2^{k(d+1)} / (1 + 2^k ‖x‖/2)^N`. -/
 theorem norm_dilatedKernel_sub_le (ψ : 𝓢(V, ℂ)) (N : ℕ) :
@@ -114,6 +120,7 @@ theorem norm_dilatedKernel_sub_le (ψ : 𝓢(V, ℂ)) (N : ℕ) :
   rw [sub_sub_cancel_left, norm_neg] at h
   linarith [h]
 
+omit [MeasurableSpace V] [BorelSpace V] in
 /-- **Summed difference estimate**: for `x ≠ 0`, `2‖y‖ ≤ ‖x‖`,
 `∑_k ‖ψ_k(x − y) − ψ_k(x)‖ ≤ C ‖y‖ / ‖x‖^{d+1}`. -/
 theorem tsum_enorm_dilatedKernel_sub_le (ψ : 𝓢(V, ℂ)) :
@@ -198,7 +205,8 @@ theorem lintegral_compl_ball_inv_norm_pow_le {R : ℝ} (hR : 0 < R) :
           refine ENNReal.ofReal_le_ofReal ?_
           exact one_div_le_one_div_of_le (by positivity) (pow_le_pow_left₀ hRm.le hx.1.le _)
       _ = ENNReal.ofReal (1 / (2 ^ m * R) ^ (d + 1)) * volume (S m) := setLIntegral_const _ _
-      _ ≤ ENNReal.ofReal (1 / (2 ^ m * R) ^ (d + 1)) * volume (closedBall (0 : V) (2 ^ (m + 1) * R)) :=
+      _ ≤ ENNReal.ofReal (1 / (2 ^ m * R) ^ (d + 1)) *
+          volume (closedBall (0 : V) (2 ^ (m + 1) * R)) :=
           by gcongr; exact shell_subset_closedBall R m
       _ = ENNReal.ofReal (1 / (2 ^ m * R) ^ (d + 1)) *
             (ENNReal.ofReal ((2 ^ (m + 1) * R) ^ d) * volume (ball (0 : V) 1)) := by

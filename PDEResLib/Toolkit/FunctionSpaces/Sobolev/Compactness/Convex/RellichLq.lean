@@ -109,13 +109,12 @@ theorem MemWkp.eLpNorm_le_of_forall_contDiff_of_convex {f : E → F} (hf : MemWk
     intro n
     refine (h (φ n) ((φ n).contDiff.of_le (by exact_mod_cast le_top))
       (φ n).hasCompactSupport).trans (add_le_add (mul_le_mul' le_rfl ?_) (mul_le_mul' le_rfl ?_))
-    · exact eLpNorm_le_eLpNorm_sub_add (hφc n).aestronglyMeasurable hfL.aestronglyMeasurable hp
+    · exact eLpNorm_le_eLpNorm_sub_add hp
     · rw [show eLpNorm (fderiv ℝ (φ n)) p ν = eLpNorm (iteratedFDeriv ℝ 1 (φ n)) p ν from
         eLpNorm_congr_norm_ae (((φ n).contDiff.continuous_fderiv (by simp)).aestronglyMeasurable)
           (aestronglyMeasurable_iteratedFDeriv_testFunction (φ n) 1 ν)
           (Eventually.of_forall fun x ↦ (norm_iteratedFDeriv_one _).symm)]
-      exact eLpNorm_le_eLpNorm_sub_add
-        (aestronglyMeasurable_iteratedFDeriv_testFunction (φ n) 1 ν) hDf.aestronglyMeasurable hp
+      exact eLpNorm_le_eLpNorm_sub_add hp
   -- the left-hand side: Fatou along an a.e. convergent subsequence
   have hTIM : TendstoInMeasure ν (fun n ↦ (φ n : E → F)) atTop f :=
     tendstoInMeasure_of_tendsto_eLpNorm hp0 h0
@@ -239,8 +238,10 @@ theorem MemWkp.memLp_of_convex {f : E → F} (hf : MemWkp μ Ω p 1 f) (hp : 1 �
   obtain ⟨C, hC, h⟩ := exists_eLpNorm_le_of_convex_of_isBounded (μ := μ) (F := F) hp hpq hq
     hpqn hΩc hΩb
   have hfL : MemLp f p (μ.restrict Ω) := memWkp_zero_iff.1 (hf.of_le zero_le_one)
-  refine ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (hp.trans hpq)).ne').2 ((h f hf).trans_lt (ENNReal.mul_lt_top hC.lt_top ?_)))
-  exact ENNReal.add_lt_top.2 ⟨hfL.eLpNorm_lt_top, (hf.memLp_weakIteratedFDeriv le_rfl).eLpNorm_lt_top⟩
+  refine ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (hp.trans hpq)).ne').2
+    ((h f hf).trans_lt (ENNReal.mul_lt_top hC.lt_top ?_)))
+  exact ENNReal.add_lt_top.2
+    ⟨hfL.eLpNorm_lt_top, (hf.memLp_weakIteratedFDeriv le_rfl).eLpNorm_lt_top⟩
 
 /-- **Uniform `L^q` bound on balls of a fixed radius**: for `1 ≤ p ≤ q < ∞` with
 `1/p - 1/n < 1/q` (`n = dim E`) and `r > 0`, there is `C < ∞` such that
@@ -356,7 +357,8 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_compact_of_lt [Fact (1 ≤ p)] (
     have h := ENNReal.Tendsto.mul_const hlim (Or.inr hc)
     rw [zero_mul] at h
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le)
-      fun n ↦ eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp ((hfL _).aestronglyMeasurable.sub hg.aestronglyMeasurable)
+      fun n ↦ eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp
+      ((hfL _).aestronglyMeasurable.sub hg.aestronglyMeasurable)
   -- `p ≤ q`: interpolation with a bound in `L^s`, `q < s`
   set P := p.toReal with hPdef
   set Q := q.toReal with hQdef
@@ -381,7 +383,7 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_compact_of_lt [Fact (1 ≤ p)] (
     refine (Lp.eLpNorm_lim_le_liminf_eLpNorm (fun n ↦ (hfL _).aestronglyMeasurable) _
       hg.aestronglyMeasurable hae).trans ?_
     exact liminf_le_of_frequently_le' (Frequently.of_forall fun n ↦ hfs _)
-  have hgs' : MemLp g s ν := 
+  have hgs' : MemLp g s ν :=
     (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (hp1.trans hps)).ne').2
       (hgs.trans_lt hBt.lt_top)
   refine ⟨g, φ, hφ, hgs'.mono_exponent hqs, ?_⟩
@@ -407,7 +409,8 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_compact_of_lt [Fact (1 ≤ p)] (
     rw [← hPdef, ← hQdef]
     simp only [one_div] at hm ⊢
     linarith
-  refine tendsto_eLpNorm_zero_of_interpolate (fun n ↦ (hfL _).aestronglyMeasurable.sub hg.aestronglyMeasurable) hp0
+  refine tendsto_eLpNorm_zero_of_interpolate
+    (fun n ↦ (hfL _).aestronglyMeasurable.sub hg.aestronglyMeasurable) hp0
     (by simp [hs, hS0]) ha0 ha1 hrel (B := B + B) (by simp [hBt]) (fun n ↦ ?_) hlim
   exact (eLpNorm_sub_le (le_trans (by simpa using hp1) hps)).trans
     (add_le_add (hfs _) hgs)
@@ -522,7 +525,7 @@ theorem WkpSpace.exists_eLpNorm_le_enorm_of_le {k : ℕ} (hμΩ : μ Ω ≠ ∞)
 `‖u‖_{L^q(Ω)} ≤ C ‖u‖_{W^{1,p}(Ω)}` (`hC`) and that, for every `R`, the `L^q(Ω)`-classes of the
 `f ∈ W^{1,p}(Ω; F)` with `‖f‖_{Lᵖ(Ω)}, ‖Df‖_{Lᵖ(Ω)} ≤ R` form a totally bounded set (`hT`). Then
 there is a compact operator `T : W^{1,p}(Ω; F) → L^q(Ω; F)` with `T u = u` a.e. on `Ω`. -/
-theorem WkpSpace.exists_isCompactOperator_of_totallyBounded [FiniteDimensional ℝ F]
+theorem WkpSpace.exists_isCompactOperator_of_totallyBounded
     [Fact (1 ≤ q)]
     (hC : ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p 1 F, eLpNorm u q (μ.restrict Ω) ≤ C * ‖u‖ₑ)
     (hT : ∀ R : ℝ, TotallyBounded {v : Lp F q (μ.restrict Ω) | ∃ f : E → F, MemWkp μ Ω p 1 f ∧
@@ -533,7 +536,8 @@ theorem WkpSpace.exists_isCompactOperator_of_totallyBounded [FiniteDimensional �
       (∀ u, T u =ᵐ[μ.restrict Ω] u) ∧ IsCompactOperator T := by
   obtain ⟨C, hC, hCb⟩ := hC
   have hmem : ∀ u : WkpSpace μ Ω p 1 F, MemLp (u : E → F) q (μ.restrict Ω) := fun u ↦
-    ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ q)).ne').2 ((hCb u).trans_lt (ENNReal.mul_lt_top hC eNorm_lt_top)))
+    ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ q)).ne').2
+      ((hCb u).trans_lt (ENNReal.mul_lt_top hC eNorm_lt_top)))
   let L : WkpSpace μ Ω p 1 F →ₗ[ℝ] Lp F q (μ.restrict Ω) :=
     { toFun := fun u ↦ (hmem u).toLp u
       map_add' := fun u v ↦ by

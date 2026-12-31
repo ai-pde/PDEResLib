@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.LionsMagenes
-import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.Continuous
 import PDEResLib.Toolkit.PDE.LinearEvolution.Duality.DualityExistence
 
 /-!
@@ -86,6 +85,7 @@ variable {V H : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace
   {a b : ℝ} {p q : ℝ≥0∞} {u : ℝ → V} {w : ℝ → StrongDual ℝ V}
 
 omit [CompleteSpace V] in
+/-- An `L^r` function on a bounded interval is locally integrable there. -/
 private theorem locallyIntegrableOn_of_memLp {E : Type*} [NormedAddCommGroup E]
     {r : ℝ≥0∞} (hr : 1 ≤ r) {f : ℝ → E} (hf : MemLp f r (volume.restrict (Ioo a b))) :
     LocallyIntegrableOn f (Ioo a b) := by
@@ -164,7 +164,7 @@ theorem eq_left_of_forall_weak_initial (hab : a < b) {S : Set V}
         (f := fun t ↦ w t v) (by rwa [uIcc_of_le hab.le])
       rw [uIcc_of_le hab.le] at this
       exact continuousOn_const.add this
-    have heq := eqOn_Icc_of_ae_eq hab hqc hpc (by
+    have heq := eqOn_Icc_of_ae_eq hab.ne hqc hpc (by
       filter_upwards [hae, hprim] with t ht ht'
       rw [ht, ← ht', jι_apply])
     simpa using heq (left_mem_Icc.2 hab.le)

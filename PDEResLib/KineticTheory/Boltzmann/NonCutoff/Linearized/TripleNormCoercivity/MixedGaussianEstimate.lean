@@ -14,10 +14,13 @@ variable {d : ℕ}
 
 /-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
+
 /-- The unit sphere centered at the origin of `Vel d`. -/
 local notation "S" => sphere (0 : Vel d) 1
+
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+
 /-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)
 

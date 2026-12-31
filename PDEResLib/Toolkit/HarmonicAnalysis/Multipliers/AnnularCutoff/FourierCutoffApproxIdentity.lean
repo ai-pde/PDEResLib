@@ -1,7 +1,5 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.SymbolZeroKernelBounds
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.FourierL1KernelBound
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 /-!
 # The annular cutoffs as an approximate identity in `L^p`, `1 < p < ∞`
@@ -41,7 +39,8 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-! ### `L^p` convergence from uniform decay and pointwise convergence -/
 
 /-- **Dominated convergence in `L^p`, `1 < p < ∞`**: if `‖F_i x‖ ≤ M` and `‖x‖^d ‖F_i x‖ ≤ M`
-eventually (uniformly in `x`) and `F_i x → 0` pointwise, then `‖F_i‖_{L^p} → 0` (`d = dim V ≥ 1`). -/
+eventually (uniformly in `x`) and `F_i x → 0` pointwise, then `‖F_i‖_{L^p} → 0` (`d = dim V ≥ 1`).
+-/
 theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι}
     [l.IsCountablyGenerated] {F : ι → V → ℂ} {p : ℝ≥0∞} (hp : 1 < p) (hp' : p ≠ ⊤)
     (hmeas : ∀ᶠ i in l, AEStronglyMeasurable (F i) volume) {M : ℝ}
@@ -87,7 +86,7 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
     intro x
     have h1 : (0 : ℝ) ≤ (1 + ‖x‖) ^ Module.finrank ℝ V := by positivity
     rw [hbound_def]
-    show ENNReal.ofReal (M' / (1 + ‖x‖) ^ Module.finrank ℝ V) ^ q =
+    change ENNReal.ofReal (M' / (1 + ‖x‖) ^ Module.finrank ℝ V) ^ q =
       ENNReal.ofReal (M' ^ q * (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) * q)))
     rw [ENNReal.ofReal_rpow_of_nonneg (div_nonneg hM'nn h1) hq0.le,
       Real.div_rpow hM'nn h1, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
@@ -172,9 +171,11 @@ theorem integrable_and_integral_norm_iteratedFDeriv_mul_le {ψ : V → ℂ} (hψ
         refine Finset.sum_congr rfl fun i _ ↦ ?_
         rw [integral_const_mul]
 
+omit [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- A symbol of order `0` vanishing on the unit ball has all its derivatives bounded by its
 symbol constants, everywhere. -/
-theorem norm_iteratedFDeriv_le_of_isSymbolZero_of_ball {ψ : V → ℂ} {N : ℕ} {A : ℕ → ℝ}
+theorem norm_iteratedFDeriv_le_of_isSymbolZero_of_ball [NormedSpace ℝ V]
+    {ψ : V → ℂ} {N : ℕ} {A : ℕ → ℝ}
     (hψ : IsSymbolZero N A ψ) (hzero : ∀ w : V, ‖w‖ < 1 → ψ w = 0) {i : ℕ} (hi : i ≤ N) (w : V) :
     ‖iteratedFDeriv ℝ i ψ w‖ ≤ max (A i) 0 := by
   rcases lt_or_ge ‖w‖ 1 with hw | hw
@@ -201,12 +202,14 @@ section Pieces
 variable {η : ℝ → ℝ} (hη : IsProfile η)
 include hη
 
+omit [MeasurableSpace V] [BorelSpace V] in
 /-- `w ↦ η(‖w‖/ε)` is a symbol of order `0` uniformly in `ε > 0`. -/
 theorem exists_isSymbolZero_profileDiv (N : ℕ) :
     ∃ A : ℕ → ℝ, ∀ ε : ℝ, 0 < ε → IsSymbolZero N A (fun w : V ↦ η (‖w‖ / ε)) := by
   obtain ⟨A, hA⟩ := exists_isSymbolZero_profileLow (V := V) hη N
   exact ⟨A, fun ε hε ↦ (hA ε⁻¹ (inv_pos.mpr hε)).congr fun w ↦ by rw [div_eq_inv_mul]⟩
 
+omit [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] in
 /-- If `0 < ε`, then `(fun w : V ↦ η (‖w‖ / ε))` is smooth. -/
 theorem contDiff_profileDiv {ε : ℝ} (hε : 0 < ε) :
     ContDiff ℝ ∞ (fun w : V ↦ η (‖w‖ / ε)) := by
@@ -215,6 +218,7 @@ theorem contDiff_profileDiv {ε : ℝ} (hε : 0 < ε) :
   rw [hfun]
   exact contDiff_profile_mul_norm hη (inv_pos.mpr hε)
 
+omit [InnerProductSpace ℝ V] [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] in
 /-- `Ψ_ε − η(‖·‖/ε)` vanishes on the unit ball when `ε ≤ 1`. -/
 theorem cutoff_sub_profileDiv_eq_zero {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) {w : V} (hw : ‖w‖ < 1) :
     cutoff η ε w - η (‖w‖ / ε) = 0 := by
@@ -230,6 +234,7 @@ theorem cutoff_sub_profileDiv_eq_zero {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1
     unfold cutoff
     rw [h2, mul_one, sub_self]
 
+omit [InnerProductSpace ℝ V] [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] in
 /-- `Ψ_ε − η(‖·‖/ε)` vanishes at `w ≠ 0` once `ε ≤ ‖w‖⁻¹`. -/
 theorem cutoff_sub_profileDiv_eq_zero_of_le {ε : ℝ} (hε : 0 < ε) {w : V} (hw0 : w ≠ 0)
     (hw : ε ≤ ‖w‖⁻¹) : cutoff η ε w - η (‖w‖ / ε) = 0 := by
@@ -242,6 +247,7 @@ theorem cutoff_sub_profileDiv_eq_zero_of_le {ε : ℝ} (hε : 0 < ε) {w : V} (h
   unfold cutoff
   rw [h2, mul_one, sub_self]
 
+omit [InnerProductSpace ℝ V] [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] in
 /-- `η(‖w‖/ε) − 1 = 0` once `ε ≤ ‖w‖`. -/
 theorem profileDiv_sub_one_eq_zero {ε : ℝ} (hε : 0 < ε) {w : V} (hw : ε ≤ ‖w‖) :
     η (‖w‖ / ε) - 1 = 0 := by
@@ -268,6 +274,85 @@ theorem tendsto_integral_norm_zero {u : ℝ → V → ℂ} {G : V → ℂ} (hG :
   simpa using h
 
 /-! ### The main theorem -/
+
+/-- The inverse Fourier transforms of `h ε` tend to zero in `L^p` as `ε → 0⁺` (step in the proof of
+`tendsto_eLpNorm_fourierInv_cutoff_sub`). -/
+private theorem tendsto_eLpNorm_fourierInv_cutoff_sub_hhLp {V : Type u_1} [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
+    [Nontrivial V] {η : ℝ → ℝ} (hη : IsProfile η) {p : ℝ≥0∞} (hp : 1 < p) (hp' : p ≠ ⊤)
+    {g : 𝓢(V, ℂ)} {B B' : ℝ} {gh : 𝓢(V, ℂ)} (hgh : (gh : V → ℂ) = 𝓕 (g : V → ℂ))
+    (hghint : Integrable (𝓕 (g : V → ℂ))) (hae : ∀ᵐ w : V, w ≠ 0) {h : ℝ → V → ℂ}
+    (hhdef : h = fun ε w ↦ (↑(cutoff η ε w - η (‖w‖ / ε)) : ℂ) * 𝓕 (⇑g : V → ℂ) w)
+    (hhbound : ∀ ε, 0 < ε → ∀ w, ‖h ε w‖ ≤ (B' + B) * ‖𝓕 (g : V → ℂ) w‖)
+    (hhcont : ∀ ε, 0 < ε → Continuous (h ε)) (hhint : ∀ ε, 0 < ε → Integrable (h ε)) :
+    Tendsto (fun ε ↦ eLpNorm (𝓕⁻ (h ε)) p volume) (𝓝[>] 0) (𝓝 0) := by
+  obtain ⟨A₁, hA₁⟩ := exists_isSymbolZero_profileDiv (V := V) hη (Module.finrank ℝ V + 1)
+  obtain ⟨A₂, hA₂⟩ := exists_isSymbolZero_cutoff (V := V) hη (Module.finrank ℝ V + 1)
+  have hAψ : ∀ ε, 0 < ε → IsSymbolZero (Module.finrank ℝ V + 1) (fun j ↦ A₂ j + A₁ j)
+      (fun w : V ↦ ((cutoff η ε w - η (‖w‖ / ε) : ℝ) : ℂ)) :=
+    fun ε hε ↦ ((hA₂ ε hε).sub (hA₁ ε hε)).ofReal
+  set C : ℕ → ℝ := fun i ↦ max (A₂ i + A₁ i) 0 with hC
+  have hψbound : ∀ ε, 0 < ε → ε ≤ 1 → ∀ i, i ≤ Module.finrank ℝ V + 1 → ∀ w,
+      ‖iteratedFDeriv ℝ i (fun w : V ↦ ((cutoff η ε w - η (‖w‖ / ε) : ℝ) : ℂ)) w‖ ≤ C i :=
+    fun ε hε hε1 i hi w ↦ norm_iteratedFDeriv_le_of_isSymbolZero_of_ball (hAψ ε hε)
+      (fun w hw ↦ by rw [cutoff_sub_profileDiv_eq_zero hη hε hε1 hw, Complex.ofReal_zero]) hi w
+  have hψsmooth : ∀ ε, 0 < ε →
+      ContDiff ℝ ∞ (fun w : V ↦ ((cutoff η ε w - η (‖w‖ / ε) : ℝ) : ℂ)) := fun ε hε ↦
+    Complex.ofRealCLM.contDiff.comp ((contDiff_cutoff hη hε).sub (contDiff_profileDiv hη hε))
+  have hheq : ∀ ε, h ε =
+      fun w ↦ (fun w : V ↦ ((cutoff η ε w - η (‖w‖ / ε) : ℝ) : ℂ)) w * gh w := fun ε ↦ by
+    rw [hhdef, hgh]
+  set M₁ : ℝ := ∑ i ∈ Finset.range (Module.finrank ℝ V + 1 + 1),
+    ((Module.finrank ℝ V + 1).choose i : ℝ) * C i *
+      ∫ w, ‖iteratedFDeriv ℝ (Module.finrank ℝ V + 1 - i) (gh : V → ℂ) w‖ with hM₁
+  have hdecay : ∀ ε, 0 < ε → ε ≤ 1 → ∀ x,
+      ‖x‖ ^ (Module.finrank ℝ V + 1) * ‖𝓕⁻ (h ε) x‖ ≤ M₁ := by
+    intro ε hε hε1 x
+    have hint' : ∀ j, j ≤ Module.finrank ℝ V + 1 → Integrable (iteratedFDeriv ℝ j (h ε)) := by
+      intro j hj
+      rw [hheq]
+      exact (integrable_and_integral_norm_iteratedFDeriv_mul_le (hψsmooth ε hε) (N := j)
+        (fun i hi w ↦ hψbound ε hε hε1 i (hi.trans hj) w) gh).1
+    have hsm : ContDiff ℝ (Module.finrank ℝ V + 1) (h ε) := by
+      rw [hheq]
+      exact ((hψsmooth ε hε).mul (gh.smooth ⊤)).of_le (natCast_le_infty _)
+    refine (FourierDecayTopOrder.pow_mul_norm_fourierInv_le' hsm hint' x).trans ?_
+    rw [hheq]
+    exact (integrable_and_integral_norm_iteratedFDeriv_mul_le (hψsmooth ε hε)
+      (N := Module.finrank ℝ V + 1) (fun i hi w ↦ hψbound ε hε hε1 i hi w) gh).2
+  have hsup : ∀ ε, 0 < ε → ∀ x, ‖𝓕⁻ (h ε) x‖ ≤ (B' + B) * ∫ w, ‖𝓕 (g : V → ℂ) w‖ := by
+    intro ε hε x
+    refine (FourierL2.norm_fourierInv_le _ x).trans ?_
+    rw [← integral_const_mul]
+    exact integral_mono (hhint ε hε).norm (hghint.norm.const_mul _) (hhbound ε hε)
+  refine tendsto_eLpNorm_zero_of_decay hp hp' ?_
+    (M := max ((B' + B) * ∫ w, ‖𝓕 (g : V → ℂ) w‖) M₁) ?_ ?_
+  · exact eventually_nhdsWithin_of_forall fun ε hε ↦
+      (continuous_fourierInv (hhint ε hε)).aestronglyMeasurable
+  · filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with ε hε x
+    refine ⟨(hsup ε hε.1 x).trans (le_max_left _ _), ?_⟩
+    rcases le_or_gt ‖x‖ 1 with hx | hx
+    · calc ‖x‖ ^ Module.finrank ℝ V * ‖𝓕⁻ (h ε) x‖ ≤ 1 * ‖𝓕⁻ (h ε) x‖ :=
+            mul_le_mul_of_nonneg_right (pow_le_one₀ (norm_nonneg _) hx) (norm_nonneg _)
+        _ ≤ max ((B' + B) * ∫ w, ‖𝓕 (g : V → ℂ) w‖) M₁ := by
+            rw [one_mul]; exact (hsup ε hε.1 x).trans (le_max_left _ _)
+    · calc ‖x‖ ^ Module.finrank ℝ V * ‖𝓕⁻ (h ε) x‖
+          ≤ ‖x‖ ^ (Module.finrank ℝ V + 1) * ‖𝓕⁻ (h ε) x‖ :=
+            mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hx.le (Nat.le_succ _)) (norm_nonneg _)
+        _ ≤ M₁ := hdecay ε hε.1 hε.2.le x
+        _ ≤ _ := le_max_right _ _
+  · intro x
+    refine squeeze_zero_norm' (eventually_nhdsWithin_of_forall fun ε _ ↦
+      FourierL2.norm_fourierInv_le (h ε) x) ?_
+    refine tendsto_integral_norm_zero hghint (fun ε hε ↦ (hhcont ε hε).aestronglyMeasurable)
+      hhbound ?_
+    filter_upwards [hae] with w hw
+    have hw0 : 0 < ‖w‖⁻¹ := inv_pos.mpr (norm_pos_iff.mpr hw)
+    refine (tendsto_const_nhds (x := (0 : ℂ))).congr' ?_
+    filter_upwards [Ioo_mem_nhdsGT hw0] with ε hε
+    rw [hhdef]
+    simp only []
+    rw [cutoff_sub_profileDiv_eq_zero_of_le hη hε.1 hw hε.2.le, Complex.ofReal_zero, zero_mul]
 
 /-- **`Ψ_ε` is an approximate identity in `L^p`, `1 < p < ∞`**: for a Schwartz function `g`,
 `‖𝓕⁻(Ψ_ε 𝓕 g) − g‖_{L^p} → 0` as `ε → 0⁺` (on a space of dimension `≥ 1`). -/
@@ -393,7 +478,8 @@ theorem tendsto_eLpNorm_fourierInv_cutoff_sub [Nontrivial V] {η : ℝ → ℝ} 
       (M := max ((B + 1) * ∫ w, ‖𝓕 (g : V → ℂ) w‖) Cℓ) ?_ ?_
     · exact eventually_nhdsWithin_of_forall fun ε hε ↦
         (continuous_fourierInv (hℓint ε hε)).aestronglyMeasurable
-    · refine eventually_nhdsWithin_of_forall fun ε hε x ↦ ⟨(hsup ε hε x).trans (le_max_left _ _), ?_⟩
+    · refine eventually_nhdsWithin_of_forall fun ε hε x ↦
+        ⟨(hsup ε hε x).trans (le_max_left _ _), ?_⟩
       rcases eq_or_ne x 0 with rfl | hx
       · rw [norm_zero, zero_pow (by omega), zero_mul]
         exact le_max_of_le_left (mul_nonneg (by linarith) hIg0)
@@ -411,74 +497,8 @@ theorem tendsto_eLpNorm_fourierInv_cutoff_sub [Nontrivial V] {η : ℝ → ℝ} 
       simp only []
       rw [profileDiv_sub_one_eq_zero hη hε.1 hε.2.le, Complex.ofReal_zero, zero_mul]
   -- `L^p` convergence of the high-frequency piece (top-order decay)
-  have hhLp : Tendsto (fun ε ↦ eLpNorm (𝓕⁻ (h ε)) p volume) (𝓝[>] 0) (𝓝 0) := by
-    obtain ⟨A₁, hA₁⟩ := exists_isSymbolZero_profileDiv (V := V) hη (Module.finrank ℝ V + 1)
-    obtain ⟨A₂, hA₂⟩ := exists_isSymbolZero_cutoff (V := V) hη (Module.finrank ℝ V + 1)
-    have hAψ : ∀ ε, 0 < ε → IsSymbolZero (Module.finrank ℝ V + 1) (fun j ↦ A₂ j + A₁ j)
-        (fun w : V ↦ ((cutoff η ε w - η (‖w‖ / ε) : ℝ) : ℂ)) :=
-      fun ε hε ↦ ((hA₂ ε hε).sub (hA₁ ε hε)).ofReal
-    set C : ℕ → ℝ := fun i ↦ max (A₂ i + A₁ i) 0 with hC
-    have hψbound : ∀ ε, 0 < ε → ε ≤ 1 → ∀ i, i ≤ Module.finrank ℝ V + 1 → ∀ w,
-        ‖iteratedFDeriv ℝ i (fun w : V ↦ ((cutoff η ε w - η (‖w‖ / ε) : ℝ) : ℂ)) w‖ ≤ C i :=
-      fun ε hε hε1 i hi w ↦ norm_iteratedFDeriv_le_of_isSymbolZero_of_ball (hAψ ε hε)
-        (fun w hw ↦ by rw [cutoff_sub_profileDiv_eq_zero hη hε hε1 hw, Complex.ofReal_zero]) hi w
-    have hψsmooth : ∀ ε, 0 < ε →
-        ContDiff ℝ ∞ (fun w : V ↦ ((cutoff η ε w - η (‖w‖ / ε) : ℝ) : ℂ)) := fun ε hε ↦
-      Complex.ofRealCLM.contDiff.comp ((contDiff_cutoff hη hε).sub (contDiff_profileDiv hη hε))
-    have hheq : ∀ ε, h ε =
-        fun w ↦ (fun w : V ↦ ((cutoff η ε w - η (‖w‖ / ε) : ℝ) : ℂ)) w * gh w := fun ε ↦ by
-      rw [hhdef, hgh]
-    set M₁ : ℝ := ∑ i ∈ Finset.range (Module.finrank ℝ V + 1 + 1),
-      ((Module.finrank ℝ V + 1).choose i : ℝ) * C i *
-        ∫ w, ‖iteratedFDeriv ℝ (Module.finrank ℝ V + 1 - i) (gh : V → ℂ) w‖ with hM₁
-    have hdecay : ∀ ε, 0 < ε → ε ≤ 1 → ∀ x,
-        ‖x‖ ^ (Module.finrank ℝ V + 1) * ‖𝓕⁻ (h ε) x‖ ≤ M₁ := by
-      intro ε hε hε1 x
-      have hint' : ∀ j, j ≤ Module.finrank ℝ V + 1 → Integrable (iteratedFDeriv ℝ j (h ε)) := by
-        intro j hj
-        rw [hheq]
-        exact (integrable_and_integral_norm_iteratedFDeriv_mul_le (hψsmooth ε hε) (N := j)
-          (fun i hi w ↦ hψbound ε hε hε1 i (hi.trans hj) w) gh).1
-      have hsm : ContDiff ℝ (Module.finrank ℝ V + 1) (h ε) := by
-        rw [hheq]
-        exact ((hψsmooth ε hε).mul (gh.smooth ⊤)).of_le (natCast_le_infty _)
-      refine (FourierDecayTopOrder.pow_mul_norm_fourierInv_le' hsm hint' x).trans ?_
-      rw [hheq]
-      exact (integrable_and_integral_norm_iteratedFDeriv_mul_le (hψsmooth ε hε)
-        (N := Module.finrank ℝ V + 1) (fun i hi w ↦ hψbound ε hε hε1 i hi w) gh).2
-    have hsup : ∀ ε, 0 < ε → ∀ x, ‖𝓕⁻ (h ε) x‖ ≤ (B' + B) * ∫ w, ‖𝓕 (g : V → ℂ) w‖ := by
-      intro ε hε x
-      refine (FourierL2.norm_fourierInv_le _ x).trans ?_
-      rw [← integral_const_mul]
-      exact integral_mono (hhint ε hε).norm (hghint.norm.const_mul _) (hhbound ε hε)
-    refine tendsto_eLpNorm_zero_of_decay hp hp' ?_
-      (M := max ((B' + B) * ∫ w, ‖𝓕 (g : V → ℂ) w‖) M₁) ?_ ?_
-    · exact eventually_nhdsWithin_of_forall fun ε hε ↦
-        (continuous_fourierInv (hhint ε hε)).aestronglyMeasurable
-    · filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with ε hε x
-      refine ⟨(hsup ε hε.1 x).trans (le_max_left _ _), ?_⟩
-      rcases le_or_gt ‖x‖ 1 with hx | hx
-      · calc ‖x‖ ^ Module.finrank ℝ V * ‖𝓕⁻ (h ε) x‖ ≤ 1 * ‖𝓕⁻ (h ε) x‖ :=
-              mul_le_mul_of_nonneg_right (pow_le_one₀ (norm_nonneg _) hx) (norm_nonneg _)
-          _ ≤ max ((B' + B) * ∫ w, ‖𝓕 (g : V → ℂ) w‖) M₁ := by
-              rw [one_mul]; exact (hsup ε hε.1 x).trans (le_max_left _ _)
-      · calc ‖x‖ ^ Module.finrank ℝ V * ‖𝓕⁻ (h ε) x‖
-            ≤ ‖x‖ ^ (Module.finrank ℝ V + 1) * ‖𝓕⁻ (h ε) x‖ :=
-              mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hx.le (Nat.le_succ _)) (norm_nonneg _)
-          _ ≤ M₁ := hdecay ε hε.1 hε.2.le x
-          _ ≤ _ := le_max_right _ _
-    · intro x
-      refine squeeze_zero_norm' (eventually_nhdsWithin_of_forall fun ε _ ↦
-        FourierL2.norm_fourierInv_le (h ε) x) ?_
-      refine tendsto_integral_norm_zero hghint (fun ε hε ↦ (hhcont ε hε).aestronglyMeasurable)
-        hhbound ?_
-      filter_upwards [hae] with w hw
-      have hw0 : 0 < ‖w‖⁻¹ := inv_pos.mpr (norm_pos_iff.mpr hw)
-      refine (tendsto_const_nhds (x := (0 : ℂ))).congr' ?_
-      filter_upwards [Ioo_mem_nhdsGT hw0] with ε hε
-      rw [hhdef]
-      simp only []
-      rw [cutoff_sub_profileDiv_eq_zero_of_le hη hε.1 hw hε.2.le, Complex.ofReal_zero, zero_mul]
+  have hhLp : Tendsto (fun ε ↦ eLpNorm (𝓕⁻ (h ε)) p volume) (𝓝[>] 0) (𝓝 0) :=
+      tendsto_eLpNorm_fourierInv_cutoff_sub_hhLp hη hp hp' hgh hghint hae hhdef hhbound hhcont hhint
   -- combine
   have hsum := hhLp.add hℓLp
   rw [add_zero] at hsum

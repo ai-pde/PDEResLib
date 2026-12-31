@@ -110,7 +110,8 @@ private theorem fracDiffENorm_weakIteratedFDeriv_linearIsometry_comp (L : F →�
       (((ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin k ↦ E) F G
         L.toContinuousLinearMap).continuous.comp_aestronglyMeasurable
         (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _)
-      ((hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun _ _ ↦ norm_compContinuousMultilinearMap_sub L _ _)
+      ((hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun _ _ ↦
+        norm_compContinuousMultilinearMap_sub L _ _)
 
 /-- `W^{s,p}` is stable under postcomposition with a linear isometry of the values. -/
 theorem MemWsp.linearIsometry_comp (L : F →ₗᵢ[ℝ] G) (h : MemWsp μ Ω p s f) :
@@ -180,9 +181,9 @@ variable [Fact (1 ≤ p)]
 theorem WkpSpace.norm_eq_of_ae_eq_comp {k : ℕ} (L : F →ₗᵢ[ℝ] G) (u : WkpSpace μ Ω p k F)
     (v : WkpSpace μ Ω p k G) (huv : (v : E → G) =ᵐ[μ.restrict Ω] fun x ↦ L (u x)) :
     ‖v‖ = ‖u‖ := by
-  have hj : ∀ j : Fin (k + 1), ‖WkpSpace.derivLp j (Nat.lt_succ_iff.1 j.2) v‖ =
-      ‖WkpSpace.derivLp j (Nat.lt_succ_iff.1 j.2) u‖ := fun j ↦ by
-    have hjk := Nat.lt_succ_iff.1 j.2
+  have hj : ∀ j : Fin (k + 1), ‖WkpSpace.derivLp j (Nat.lt_succ_iff.1 j.isLt) v‖ =
+      ‖WkpSpace.derivLp j (Nat.lt_succ_iff.1 j.isLt) u‖ := fun j ↦ by
+    have hjk := Nat.lt_succ_iff.1 j.isLt
     refine (ENNReal.ofReal_eq_ofReal_iff (norm_nonneg _) (norm_nonneg _)).1 ?_
     rw [ofReal_norm, ofReal_norm, WkpSpace.enorm_derivLp, WkpSpace.enorm_derivLp]
     refine eLpNorm_congr_norm_ae

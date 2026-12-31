@@ -78,7 +78,7 @@ theorem exists_smallDisplacementFrequency_ge (hd : 2 ≤ d) (q : ℝ) {θ₀ : �
   obtain ⟨A, hA, ha⟩ := exists_smallDisplacementAngularMass_ge hd q hθ₀
   obtain ⟨D, hD, hDt, hdconv⟩ :=
     exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_ge (E := Vel d) q β
-      (by norm_num : 0 < (1 / 2 : ℝ))
+      (by norm_num : 0 ≤ (1 / 2 : ℝ))
   refine ⟨ENNReal.ofReal (A * m) * D, by positivity,
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top hDt, fun v ↦ ?_⟩
   rw [mul_assoc]

@@ -55,11 +55,13 @@ section ZeroBoundary
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Integration by parts on `W₀^{1,p}(Ω)`**, any open `Ω` (no boundary regularity): if
 `u ∈ W₀^{1,p}(Ω)` and the vector field `F ∈ L^q(Ω; E)`, `1/p + 1/q = 1`, has weak divergence
 `g ∈ L^q(Ω)` in the sense `∫_Ω Dφ(F) = -∫_Ω φ g` for every test function `φ`, then
 `∫_Ω Du(F) = -∫_Ω u g`. -/
-theorem MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg {p q : ℝ≥0∞} [p.HolderConjugate q]
+theorem MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg [IsFiniteMeasureOnCompacts μ]
+    {p q : ℝ≥0∞} [p.HolderConjugate q]
     {u : E → ℝ} (hu : MemWkpZero μ Ω p 1 u) {F : E → E} (hF : MemLp F q (μ.restrict Ω))
     {g : E → ℝ} (hg : MemLp g q (μ.restrict Ω))
     (hdiv : ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, fderiv ℝ φ x (F x) ∂μ = -∫ x in Ω, φ x * g x ∂μ) :
@@ -180,16 +182,19 @@ theorem neg_integral_mul_le_sqrt_mul_sqrt {ν : Measure E} {f g : E → ℝ} (hf
     toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hg, Real.norm_eq_abs, sq_abs] at h
   exact (neg_le_abs _).trans h
 
+omit [μ.IsAddHaarMeasure] in
 /-- **The identity `∫_Ω |Du|² = -∫_Ω u Δu`** on `W^{2,2}(Ω) ∩ W₀^{1,2}(Ω)`, any open `Ω`, with
 `Δu = ∑ᵢ D²u(bᵢ, bᵢ)` for an orthonormal basis `b`. -/
-theorem MemWkp.setIntegral_norm_weakFDeriv_sq_eq_neg {u : E → ℝ} (hu : MemWkp μ Ω 2 2 u)
+theorem MemWkp.setIntegral_norm_weakFDeriv_sq_eq_neg [IsFiniteMeasureOnCompacts μ]
+    {u : E → ℝ} (hu : MemWkp μ Ω 2 2 u)
     (hu0 : MemWkpZero μ Ω 2 1 u) (b : OrthonormalBasis ι ℝ E) :
     ∫ x in Ω, ‖weakFDeriv μ Ω u x‖ ^ 2 ∂μ =
       -∫ x in Ω, u x * ∑ i, weakIteratedFDeriv μ Ω 2 u x ![b i, b i] ∂μ := by
   set G : E → E := fun x ↦ (InnerProductSpace.toDual ℝ E).symm (weakFDeriv μ Ω u x)
   have hDu : MemLp (weakFDeriv μ Ω u) 2 (μ.restrict Ω) := hu.memLp_weakFDeriv (by norm_num)
   have hG : MemLp G 2 (μ.restrict Ω) :=
-    hDu.of_le ((InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hDu.aestronglyMeasurable)
+    hDu.of_le ((InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable
+      hDu.aestronglyMeasurable)
       (Eventually.of_forall fun x ↦ by simp [G])
   have hD2 : MemLp (weakIteratedFDeriv μ Ω 2 u) 2 (μ.restrict Ω) :=
     hu.memLp_weakIteratedFDeriv le_rfl

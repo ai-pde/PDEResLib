@@ -1,6 +1,4 @@
 import PDEResLib.Galerkin.ODE
-import PDEResLib.Galerkin.Compactness
-import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
 import PDEResLib.Galerkin.Tools
 import PDEResLib.Galerkin.Hyperbolic.FirstOrder.Form
 /-!
@@ -85,10 +83,12 @@ theorem exists_galerkin_hyperbolic (hb : HyperbolicForm G b M γ) {T : ℝ} (hT 
       _ = M * ‖B.w k‖ := by rw [B.orthonormal.1]; ring
       _ ≤ |M| * ‖B.w k‖ := mul_le_mul_of_nonneg_right (le_abs_self M) (norm_nonneg _)
       _ ≤ |M| * ∑ k : Fin m, ‖B.w k‖ := mul_le_mul_of_nonneg_left
-          (Finset.single_le_sum (f := fun i : Fin m ↦ ‖B.w i‖) (fun i _ ↦ norm_nonneg _) (Finset.mem_univ k))
+          (Finset.single_le_sum (f := fun i : Fin m ↦ ‖B.w i‖) (fun i _ ↦ norm_nonneg _)
+          (Finset.mem_univ k))
           (abs_nonneg _)
   have hFm : ∀ k : Fin m, AEStronglyMeasurable (fun t ↦ ⟪f t, G.ι (B.w k)⟫)
-      (volume.restrict (Icc 0 T)) := fun k ↦ hfI.aestronglyMeasurable.inner aestronglyMeasurable_const
+      (volume.restrict (Icc 0 T)) :=
+      fun k ↦ hfI.aestronglyMeasurable.inner aestronglyMeasurable_const
   have hFint : IntegrableOn (fun t ↦ ‖(fun k : Fin m ↦ ⟪f t, G.ι (B.w k)⟫)‖) (Icc 0 T) := by
     have hint : Integrable (fun t ↦ ‖f t‖) (volume.restrict (Icc 0 T)) :=
       (hfI.integrable (by norm_num)).norm
@@ -110,7 +110,7 @@ theorem exists_galerkin_hyperbolic (hb : HyperbolicForm G b M γ) {T : ℝ} (hT 
 /-- **Energy bound** (adapted from pde_ai's `galerkin_bound_L2_pointwise`): Grönwall
 (`AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral`) on `η = ‖ι uₘ‖² = Σ yₖ²`, with
 `η' = 2⟪f, ι uₘ⟫ − 2 b(t; ι uₘ, uₘ) ≤ (2|γ| + 1) η + ‖f‖²`. -/
-theorem galerkin_hyperbolic_energy (hb : HyperbolicForm G b M γ) {T : ℝ} (hT : 0 < T) {f : ℝ → H}
+theorem galerkin_hyperbolic_energy (hb : HyperbolicForm G b M γ) {T : ℝ} (hT : 0 ≤ T) {f : ℝ → H}
     (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) (u₀ : H) {m : ℕ} {y : ℝ → Fin m → ℝ}
     (hy0 : y 0 = B.coeffH m u₀)
     (hyac : ∀ k, AbsolutelyContinuousOnInterval (fun t ↦ y t k) 0 T)
@@ -126,11 +126,12 @@ theorem galerkin_hyperbolic_energy (hb : HyperbolicForm G b M γ) {T : ℝ} (hT 
     rw [hηeq]
     exact AbsolutelyContinuousOnInterval.sum _ fun k _ ↦ (hyac k).fun_mul (hyac k)
   have hφint : IntervalIntegrable (fun t ↦ ‖f t‖ ^ 2) volume 0 T :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hf.norm.integrable_sq
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 hf.norm.integrable_sq
   have hineq : ∀ᵐ t ∂(volume.restrict (Icc (0:ℝ) T)),
       deriv η t ≤ (2 * |γ| + 1) * η t + ‖f t‖ ^ 2 := by
     filter_upwards [hyd] with t ht
-    have hder : HasDerivAt η (∑ k : Fin m, ((⟪f t, G.ι (B.w k)⟫ - b t (G.ι (B.approx (y t))) (B.w k))
+    have hder : HasDerivAt η
+      (∑ k : Fin m, ((⟪f t, G.ι (B.w k)⟫ - b t (G.ι (B.approx (y t))) (B.w k))
         * y t k + y t k * (⟪f t, G.ι (B.w k)⟫ - b t (G.ι (B.approx (y t))) (B.w k)))) t := by
       rw [hηeq]; exact HasDerivAt.fun_sum fun k _ ↦ (ht k).fun_mul (ht k)
     rw [hder.deriv]
@@ -155,7 +156,7 @@ theorem galerkin_hyperbolic_energy (hb : HyperbolicForm G b M γ) {T : ℝ} (hT 
   have hδ : η 0 ≤ ‖u₀‖ ^ 2 := by
     simp only [η, hy0]
     exact pow_le_pow_left₀ (norm_nonneg _) (B.norm_projH_le m u₀) 2
-  exact AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT.le (by positivity) hηac hφint
+  exact AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT (by positivity) hηac hφint
       hineq
     (fun t _ ↦ sq_nonneg _) hδ (sq_nonneg _)
 
@@ -209,7 +210,8 @@ omit [CompleteSpace H] in
 the finite measure space. -/
 theorem integrable_inner_of_memLp {μ : Measure ℝ} [IsFiniteMeasure μ] {z : ℝ → H}
     (hz : MemLp z 2 μ) (x : H) : Integrable (fun t ↦ ⟪z t, x⟫) μ :=
-  ((hz.integrable (by norm_num)).norm.mul_const ‖x‖).mono' (hz.aestronglyMeasurable.inner aestronglyMeasurable_const)
+  ((hz.integrable (by norm_num)).norm.mul_const ‖x‖).mono'
+    (hz.aestronglyMeasurable.inner aestronglyMeasurable_const)
     (ae_of_all _ fun t ↦ norm_inner_le_norm _ _)
 
 /-- The hyperbolic form satisfies the pointwise bilinear bound with the nonnegative constant
@@ -221,7 +223,8 @@ theorem HyperbolicForm.abs_apply_le (hb : HyperbolicForm G b M γ) (t : ℝ) (h 
 include B in
 /-- Evaluating the hyperbolic form on a square-integrable path and a fixed test vector gives an
 integrable time function. -/
-theorem HyperbolicForm.integrable_apply (hb : HyperbolicForm G b M γ) {μ : Measure ℝ} [IsFiniteMeasure μ]
+theorem HyperbolicForm.integrable_apply (hb : HyperbolicForm G b M γ) {μ : Measure ℝ}
+    [IsFiniteMeasure μ]
     {z : ℝ → H} (hz : MemLp z 2 μ) (v : V) : Integrable (fun t ↦ b t (z t) v) μ :=
   (((hz.integrable (by norm_num)).norm.const_mul |M|).mul_const ‖v‖).mono'
     (hb.aestronglyMeasurable_apply B hz.aestronglyMeasurable v)
@@ -238,7 +241,8 @@ theorem HyperbolicForm.norm_flip_le (hb : HyperbolicForm G b M γ) (t : ℝ) (v 
 
 include B in
 /-- `t ↦ b(t; ·, v) ∈ H'` is a.e. strongly measurable (via its Riesz representative). -/
-theorem HyperbolicForm.aestronglyMeasurable_flip (hb : HyperbolicForm G b M γ) {μ : Measure ℝ} (v : V) :
+theorem HyperbolicForm.aestronglyMeasurable_flip (hb : HyperbolicForm G b M γ)
+    {μ : Measure ℝ} (v : V) :
     AEStronglyMeasurable (fun t ↦ (b t).flip v) μ := by
   set R : ℝ → H := fun t ↦ (InnerProductSpace.toDual ℝ H).symm ((b t).flip v)
   have hR : AEStronglyMeasurable R μ := by
@@ -261,7 +265,7 @@ theorem lhs_eq_integral {T : ℝ} (hT : 0 ≤ T) (φ : ℝ → ℝ) (z : ℝ →
 
 /-- The Galerkin equation tested against `φ(t) wₖ` (`k < m`), after integration by parts
 (`AbsolutelyContinuousOnInterval.integral_mul_deriv_eq_deriv_mul`). -/
-theorem galerkin_hyperbolic_tested (hb : HyperbolicForm G b M γ) {T : ℝ} (hT : 0 < T) {f : ℝ → H}
+theorem galerkin_hyperbolic_tested (hb : HyperbolicForm G b M γ) {T : ℝ} (hT : 0 ≤ T) {f : ℝ → H}
     (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) (u₀ : H) {m : ℕ} {y : ℝ → Fin m → ℝ}
     (hyc : Continuous y) (hy0 : y 0 = B.coeffH m u₀)
     (hyac : ∀ k, AbsolutelyContinuousOnInterval (fun t ↦ y t k) 0 T)
@@ -286,7 +290,7 @@ theorem galerkin_hyperbolic_tested (hb : HyperbolicForm G b M γ) {T : ℝ} (hT 
           (⟪f t, G.ι (B.w k)⟫ - b t (G.ι (B.approx (y t))) (B.w k)) * φ t := by
     refine intervalIntegral.integral_congr_ae ?_
     filter_upwards [(ae_restrict_iff' measurableSet_Icc).1 hyd] with t ht htI
-    rw [uIoc_of_le hT.le] at htI
+    rw [uIoc_of_le hT] at htI
     rw [(ht (Ioc_subset_Icc_self htI) kk).deriv]
   have hF := integrable_cont_mul hφ.1.continuous (integrable_inner_of_memLp hf (G.ι (B.w k)))
   have hB := integrable_cont_mul hφ.1.continuous
@@ -296,8 +300,8 @@ theorem galerkin_hyperbolic_tested (hb : HyperbolicForm G b M γ) {T : ℝ} (hT 
       = (∫ t in (0:ℝ)..T, φ t * ⟪f t, G.ι (B.w k)⟫)
         - ∫ t in (0:ℝ)..T, φ t * b t (G.ι (B.approx (y t))) (B.w k) := by
     rw [← intervalIntegral.integral_sub
-      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hF)
-      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hB)]
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 hF)
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 hB)]
     congr 1; funext t; ring
   have hT0 : φ T = 0 := hφ.2 T le_rfl
   have h0 : y 0 kk = ⟪u₀, G.ι (B.w k)⟫ := by rw [hy0]; rfl
@@ -315,12 +319,14 @@ theorem exists_clm_inner {T : ℝ} {ψ : ℝ → ℝ} (hψ : Continuous ψ) {z :
     (fun t ↦ ψ t • (innerSL ℝ (z t)).comp G.ι) (fun t ↦ C * ‖z t‖ * ‖G.ι‖)
     (((hz.integrable (by norm_num)).norm.const_mul C).mul_const _)
     (fun v ↦ by
-      simp only [FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
+      simp only [FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.comp_apply,
+        innerSL_apply_apply,
         smul_eq_mul]
       exact hψ.aestronglyMeasurable.mul (hz.aestronglyMeasurable.inner aestronglyMeasurable_const))
     (fun v ↦ by
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
-      simp only [FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
+      simp only [FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.comp_apply,
+        innerSL_apply_apply,
         smul_eq_mul, abs_mul]
       calc |ψ t| * |⟪z t, G.ι v⟫| ≤ C * (‖z t‖ * (‖G.ι‖ * ‖v‖)) :=
             mul_le_mul (hC t (Ioc_subset_Icc_self ht))

@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Implosion.MicroLinear.Helpers
+import PDEResLib.KineticTheory.Implosion.MicroLinear.PhaseSpaceIntegration
 import PDEResLib.KineticTheory.Implosion.Spaces.DerivDM
 
 /-!
@@ -63,12 +63,13 @@ def errorForcing (s : ℝ) : PhaseFn :=
   term `ε_s⁻¹⟨N(F̃_M, F̃_M), F̃_m⟩_{Y^{2k+2}_{η_}}` of (9.54) in Proposition 9.5 is `O(ε_s)` only
   through the low-order factor `‖F̃_M‖_{Y^{k−4}}` of (8.4b); with (8.2) alone the forcing is
   `δ^{2ℓ}ε_s^{−2ℓ} ≫ ε_s` and (9.58a) fails. Landau: `nonlinear_macro`, `nonlinear_macro'` in
-  `KineticTheory/Landau/Implosion/CollisionEnergy.lean`.)
+  `KineticTheory/Landau/Implosion/CollisionEnergy/All.lean`.)
 
 Constants are uniform over the siblings of `B` (all `R₀ ≥ 1`) and `s ≥ 0`. -/
 structure CollisionYEstimates where
   /-- The coercivity constant `C̄_γ` (Lemma 6.4). -/
   Cγ : ℝ
+  /-- The coercivity constant is positive. -/
   Cγ_pos : 0 < Cγ
   /-- BCGJVY Lemma 6.5. -/
   hk_coercive : ∀ (k : ℕ) (η : ℝ), ∃ νk : ℝ, 0 < νk ∧ νk ≤ 1 ∧ ∀ ν, 0 < ν → ν ≤ νk →
@@ -78,7 +79,9 @@ structure CollisionYEstimates where
           Cγ * (B'.YkLamNormSq Q Wt s ν k η (B'.projMacro s g)).toReal
   /-- The decay exponent `η_` of (8.1): `η_ < η̄`, `η̄ − η_ ≤ (1 + ω) r/2`. -/
   etaLow : ℝ
+  /-- `η_ < η̄`. -/
   etaLow_lt : etaLow < etaBar B.r
+  /-- `η̄ − η_ ≤ (1 + ω)r/2`. -/
   etaLow_ge : etaBar B.r - etaLow ≤ (1 + omega Q.γ B.r) * B.r / 2
   /-- BCGJVY Theorem 8.1, (8.2a)–(8.2b). -/
   nonlinear : ∀ (ν : ℝ), 0 < ν → ν ≤ 1 → ∀ (k : ℕ) (η η₁ η₂ : ℝ),
@@ -429,14 +432,14 @@ theorem isPhaseRegular_Dab {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {
     have : (a.abs : ℝ) = p.1.length + (cnt p.2).abs := by exact_mod_cast habs.symm
     rw [this]; push_cast; ring
   set N := L.length
-  set c : Fin N → ℝ := fun j ↦ (N : ℝ) * (|A L[j.1].1.length| * (Cφ ^ α.abs * K ^ β.abs)) ^ 2
+  set c : Fin N → ℝ := fun j ↦ (N : ℝ) * (|A L[j.val].1.length| * (Cφ ^ α.abs * K ^ β.abs)) ^ 2
   set f : Fin N → PhaseFn := fun j X V ↦ c j * (bracket X ^ (η + 2 * ((α +
-      cnt L[j.1].2).abs : ℝ)) *
-    bracket V ^ m * pdXV (α + cnt L[j.1].2) (β + b) g X V ^ 2)
+      cnt L[j.val].2).abs : ℝ)) *
+    bracket V ^ m * pdXV (α + cnt L[j.val].2) (β + b) g X V ^ 2)
   have hcont : ∀ j : Fin N,
-      Continuous fun q : Vel 3 × Vel 3 ↦ pdXV (α + cnt L[j.1].2) (β + b) g q.1 q.2 :=
+      Continuous fun q : Vel 3 × Vel 3 ↦ pdXV (α + cnt L[j.val].2) (β + b) g q.1 q.2 :=
     fun j ↦ by
-      have h : Sm (pdXV (α + cnt L[j.1].2) (β + b) g) := by rw [pdXV_eq hgS]; exact hgS.ddLs _
+      have h : Sm (pdXV (α + cnt L[j.val].2) (β + b) g) := by rw [pdXV_eq hgS]; exact hgS.ddLs _
       exact h.continuous
   refine lintegral_lintegral_lt_top_of_sum_ml Finset.univ f (fun j ↦ ?_) (fun j X V ↦ ?_)
     (fun j _ ↦ ?_) _ (fun X V ↦ ?_)
@@ -447,8 +450,8 @@ theorem isPhaseRegular_Dab {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {
       (bracket_pos X).le _) (pow_nonneg (bracket_pos V).le _)) (sq_nonneg _))
   · have hc0 : 0 ≤ c j := by positivity
     have e : ∀ X V, ENNReal.ofReal (f j X V) = ENNReal.ofReal (c j) *
-        ENNReal.ofReal (bracket X ^ (η + 2 * ((α + cnt L[j.1].2).abs : ℝ)) *
-          bracket V ^ m * pdXV (α + cnt L[j.1].2) (β + b) g X V ^ 2) :=
+        ENNReal.ofReal (bracket X ^ (η + 2 * ((α + cnt L[j.val].2).abs : ℝ)) *
+          bracket V ^ m * pdXV (α + cnt L[j.val].2) (β + b) g X V ^ 2) :=
       fun X V ↦ ENNReal.ofReal_mul hc0
     simp_rw [e, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hg.2 _ _ m)
@@ -457,17 +460,17 @@ theorem isPhaseRegular_Dab {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {
     have hW0 : 0 ≤ bracket X ^ (η + 2 * (a.abs : ℝ)) * bracket V ^ m :=
       mul_nonneg (Real.rpow_nonneg hJ.le _) (pow_nonneg (bracket_pos V).le _)
     have hsq := sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin N)))
-      (f := fun j ↦ dXL L[j.1].1 w X * pdXV (α + cnt L[j.1].2) (β + b) g X V)
+      (f := fun j ↦ dXL L[j.val].1 w X * pdXV (α + cnt L[j.val].2) (β + b) g X V)
     rw [Finset.card_univ, Fintype.card_fin] at hsq
     calc bracket X ^ (η + 2 * (a.abs : ℝ)) * bracket V ^ m * (∑ j : Fin N,
-          dXL L[j.1].1 w X * pdXV (α + cnt L[j.1].2) (β + b) g X V) ^ 2
+          dXL L[j.val].1 w X * pdXV (α + cnt L[j.val].2) (β + b) g X V) ^ 2
         ≤ bracket X ^ (η + 2 * (a.abs : ℝ)) * bracket V ^ m * (N * ∑ j : Fin N,
-          (dXL L[j.1].1 w X * pdXV (α + cnt L[j.1].2) (β + b) g X V) ^ 2) :=
+          (dXL L[j.val].1 w X * pdXV (α + cnt L[j.val].2) (β + b) g X V) ^ 2) :=
           mul_le_mul_of_nonneg_left hsq hW0
       _ ≤ bracket X ^ (η + 2 * (a.abs : ℝ)) * bracket V ^ m * (N * ∑ j : Fin N,
-          ((|A L[j.1].1.length| * (Cφ ^ α.abs * K ^ β.abs)) *
-            (bracket X ^ α.abs * (bracket X)⁻¹ ^ L[j.1].1.length)) ^ 2 *
-            pdXV (α + cnt L[j.1].2) (β + b) g X V ^ 2) := by
+          ((|A L[j.val].1.length| * (Cφ ^ α.abs * K ^ β.abs)) *
+            (bracket X ^ α.abs * (bracket X)⁻¹ ^ L[j.val].1.length)) ^ 2 *
+            pdXV (α + cnt L[j.val].2) (β + b) g X V ^ 2) := by
           refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
             (Finset.sum_le_sum fun j _ ↦ ?_) (Nat.cast_nonneg _)) hW0
           rw [mul_pow]
@@ -478,12 +481,12 @@ theorem isPhaseRegular_Dab {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {
           rw [Finset.mul_sum, Finset.mul_sum]
           refine Finset.sum_congr rfl fun j _ ↦ ?_
           simp only [f, c]
-          rw [← hexp L[j.1] (List.getElem_mem _) X]
+          rw [← hexp L[j.val] (List.getElem_mem _) X]
           ring
 
-/-- If `0 < ν`, then `yCoeff ν k α β` is nonnegative. -/
-theorem yCoeff_nonneg_ml {ν : ℝ} (hν : 0 < ν) (k : ℕ) (α β : MI) : 0 ≤ yCoeff ν k α β :=
-  mul_nonneg (zpow_nonneg hν.le _) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+/-- If `0 ≤ ν`, then `yCoeff ν k α β` is nonnegative. -/
+theorem yCoeff_nonneg_ml {ν : ℝ} (hν : 0 ≤ ν) (k : ℕ) (α β : MI) : 0 ≤ yCoeff ν k α β :=
+  mul_nonneg (zpow_nonneg hν _) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
 
 /-- `q` belongs to `miPairs n` if and only if `q.1.abs + q.2.abs` is bounded above by `n`. -/
 theorem mem_miPairs_iff_ml {q : MI × MI} {n : ℕ} : q ∈ miPairs n ↔ q.1.abs + q.2.abs ≤ n := by
@@ -596,7 +599,7 @@ theorem sum_terms_le {ι : Type*} (S : Finset ι) (T : ι → Finset ι) (c n l 
 /-- `‖g‖²_{Y^k_η} = Σ c_p ‖D_p g‖²_{Y_η}` and `‖g‖²_{Y^k_{Λ,η}} = Σ c_p ‖D_p g‖²_{Y_{Λ,η}}` as real
 numbers, for phase-regular `g`. -/
 theorem YkNorm_sq_eq {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {s : ℝ} (hs : 0 ≤ s)
-    {ν : ℝ} (hν : 0 < ν) (k : ℕ) :
+    {ν : ℝ} (hν : 0 ≤ ν) (k : ℕ) :
     B.YkNorm Wt s ν k η g ^ 2 = ∑ p ∈ miPairs k,
         yCoeff ν k p.1 p.2 * (YNormSq η (B.Dab Wt s p.1 p.2 g)).toReal ∧
       B.YkLamNorm Q Wt s ν k η g ^ 2 = ∑ p ∈ miPairs k,
@@ -626,14 +629,14 @@ theorem abs_YkInner_le_of_terms {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η
           (B.YLamNormSq Q s η (B.Dab Wt s q.1 q.2 g)).toReal) ^ θ) :
     |B.YkInner Wt s ν k η f g| ≤ (miPairs k).card * A * k.factorial *
       B.YkNorm Wt s ν k η g ^ (2 * (1 - θ)) * B.YkLamNorm Q Wt s ν k η g ^ (2 * θ) := by
-  obtain ⟨hN, hL⟩ := B.YkNorm_sq_eq Q Wt hg hs hν k
+  obtain ⟨hN, hL⟩ := B.YkNorm_sq_eq Q Wt hg hs hν.le k
   have hN0 := B.YkNorm_nonneg_ml Wt s ν k η g
   have hL0 := B.YkLamNorm_nonneg_ml Q Wt s ν k η g
   have key := sum_terms_le (miPairs k) (fun p ↦ miPairs (p.1.abs + p.2.abs))
     (fun p ↦ yCoeff ν k p.1 p.2) (fun q ↦ (YNormSq η (B.Dab Wt s q.1 q.2 g)).toReal)
     (fun q ↦ (B.YLamNormSq Q s η (B.Dab Wt s q.1 q.2 g)).toReal)
     (fun p ↦ ∫ X, bracket X ^ η * ∫ V, B.Dab Wt s p.1 p.2 f X V * B.Dab Wt s p.1 p.2 g X V)
-    h0 h1 hA (Nat.cast_nonneg k.factorial) (fun p ↦ yCoeff_nonneg_ml hν k p.1 p.2)
+    h0 h1 hA (Nat.cast_nonneg k.factorial) (fun p ↦ yCoeff_nonneg_ml hν.le k p.1 p.2)
     (fun _ ↦ ENNReal.toReal_nonneg) (fun _ ↦ ENNReal.toReal_nonneg)
     (fun p hp q hq ↦ mem_miPairs_iff_ml.2
       ((mem_miPairs_iff_ml.1 hq).trans (mem_miPairs_iff_ml.1 hp)))
@@ -644,7 +647,7 @@ theorem abs_YkInner_le_of_terms {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η
   unfold YkInner
   refine (Finset.abs_sum_le_sum_abs _ _).trans (le_trans (le_of_eq ?_) key)
   refine Finset.sum_congr rfl fun p _ ↦ ?_
-  rw [abs_mul, abs_of_nonneg (yCoeff_nonneg_ml hν k p.1 p.2)]
+  rw [abs_mul, abs_of_nonneg (yCoeff_nonneg_ml hν.le k p.1 p.2)]
 
 end Background
 

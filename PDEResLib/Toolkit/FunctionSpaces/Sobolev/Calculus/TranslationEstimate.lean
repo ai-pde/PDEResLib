@@ -80,10 +80,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 section Smooth
 
-omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- A function a.e. strongly measurable on `Ω` composed with the translation by `h` is a.e. strongly
 measurable on every set `A` with `A + h ⊆ Ω`. -/
-theorem AEStronglyMeasurable.comp_add_right_restrict {G : Type*} [TopologicalSpace G] {g : E → G}
+theorem AEStronglyMeasurable.comp_add_right_restrict [μ.IsAddLeftInvariant]
+    {G : Type*} [TopologicalSpace G] {g : E → G}
     {S : Set E} (hS : MeasurableSet S) (hg : AEStronglyMeasurable g (μ.restrict S)) {A : Set E}
     {h : E} (hA : ∀ x ∈ A, x + h ∈ S) :
     AEStronglyMeasurable (fun x ↦ g (x + h)) (μ.restrict A) := by
@@ -91,10 +92,12 @@ theorem AEStronglyMeasurable.comp_add_right_restrict {G : Type*} [TopologicalSpa
   have hsub : A ⊆ (· + h) ⁻¹' S := fun x hx ↦ hA x hx
   exact (hg.comp_measurePreserving hmp).mono_measure (Measure.restrict_mono hsub le_rfl)
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Translation estimate for `C¹` functions**, integrated form: if `ψ` is `C¹` on an open set `V`
 and `x + t h ∈ V` for all `x ∈ A`, `t ∈ [0, 1]`, then for `q ≥ 1`,
 `∫_A ‖ψ (x + h) - ψ x‖^q ≤ ‖h‖^q ∫_V ‖Dψ‖^q`. -/
-theorem lintegral_sub_comp_add_rpow_le_of_contDiffOn {ψ : E → F} {V : Set E} (hV : IsOpen V)
+theorem lintegral_sub_comp_add_rpow_le_of_contDiffOn [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    {ψ : E → F} {V : Set E} (hV : IsOpen V)
     (hψ : ContDiffOn ℝ 1 ψ V) {A : Set E} {h : E}
     (hAV : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ V) {q : ℝ} (hq : 1 ≤ q) :
     ∫⁻ x in A, ‖ψ (x + h) - ψ x‖ₑ ^ q ∂μ ≤ ‖h‖ₑ ^ q * ∫⁻ x in V, ‖fderiv ℝ ψ x‖ₑ ^ q ∂μ := by
@@ -156,10 +159,12 @@ theorem lintegral_sub_comp_add_rpow_le_of_contDiffOn {ψ : E → F} {V : Set E} 
         · simp [hG_def, hy]
         · simp [hG_def, hy, ENNReal.zero_rpow_of_pos hq0]
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Translation estimate for `C¹` functions**: if `ψ` is `C¹` on an open set `V` and
 `x + t h ∈ V` for all `x ∈ A`, `t ∈ [0, 1]`, then for `1 ≤ p < ∞`,
 `‖ψ (· + h) - ψ‖_{Lᵖ(A)} ≤ ‖h‖ ‖Dψ‖_{Lᵖ(V)}` (operator norm). -/
-theorem eLpNorm_sub_comp_add_le_of_contDiffOn {ψ : E → F} {V : Set E} (hV : IsOpen V)
+theorem eLpNorm_sub_comp_add_le_of_contDiffOn [μ.IsAddLeftInvariant] [SigmaFinite μ]
+    {ψ : E → F} {V : Set E} (hV : IsOpen V)
     (hψ : ContDiffOn ℝ 1 ψ V) {A : Set E} {h : E}
     (hAV : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ V) {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp : p ≠ ∞) :
     eLpNorm (fun x ↦ ψ (x + h) - ψ x) p (μ.restrict A) ≤
@@ -265,8 +270,7 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_of_subset (hf : MemWkp μ Ω p 1 f) (hp1 
               (Eventually.of_forall fun x ↦ (norm_iteratedFDeriv_one _).symm)
         _ ≤ eLpNorm (iteratedFDeriv ℝ 1 (ψ j) - weakIteratedFDeriv μ Ω 1 f) p (μ.restrict V) +
               eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict V) := by
-            exact eLpNorm_le_eLpNorm_sub_add (hD1.aestronglyMeasurable hV.measurableSet)
-              (hD.mono_measure (Measure.restrict_mono hVΩ le_rfl)) hp1
+            exact eLpNorm_le_eLpNorm_sub_add hp1
         _ ≤ _ := by
             gcongr
             · exact eLpNorm_mono_measure _ (Measure.restrict_mono hVK le_rfl)
@@ -299,7 +303,8 @@ theorem MemWkp.eLpNorm_sub_comp_add_le (hf : MemWkp μ Ω p 1 f) (hp1 : 1 ≤ p)
       (isOpen_lt (continuous_const (y := (n : ℝ≥0∞)⁻¹)) hdist)
   have hWL : ∀ n, W n ⊆ L n := fun n y hy ↦ ⟨hy.1.le, hy.2.le⟩
   have hLc : ∀ n, IsCompact (L n) := fun n ↦
-    isCompact_of_isClosed_isBounded ((isClosed_le continuous_norm (continuous_const (y := (n : ℝ)))).inter
+    isCompact_of_isClosed_isBounded
+      ((isClosed_le continuous_norm (continuous_const (y := (n : ℝ)))).inter
       (isClosed_le (continuous_const (y := (n : ℝ≥0∞)⁻¹)) hdist))
       ((isBounded_closedBall (x := (0 : E)) (r := n)).subset fun y hy ↦ by
         simpa using hy.1)

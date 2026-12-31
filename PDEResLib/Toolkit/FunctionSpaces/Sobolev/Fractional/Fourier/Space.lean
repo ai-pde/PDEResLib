@@ -68,10 +68,12 @@ private def toL2ₗ : WspSpace (volume : Measure E) ⊤ 2 s F →ₗ[ℝ] Lp F 2
     rw [RingHom.id_apply, ← MemLp.toLp_const_smul]
     exact MemLp.toLp_congr _ _ (ae_of_ae_restrict_top (Lp.coeFn_smul c u.toLp))
 
+/-- The map to `L²` takes an element of `W^{s,2}` to its class in `L²`. -/
 private theorem toL2ₗ_apply (u : WspSpace (volume : Measure E) ⊤ 2 s F) :
     toL2ₗ u = u.memWsp.memWkp.memLp_top.toLp u :=
   rfl
 
+/-- An element of `W^{s,2}` of the whole space is in the Fourier-side space `H^s`. -/
 private theorem memSobolev_toL2ₗ (hs : 0 ≤ s) (u : WspSpace (volume : Measure E) ⊤ 2 s F) :
     MemSobolev s 2 (toL2ₗ u : 𝓢'(E, F)) :=
   (memWsp_two_iff_memSobolev hs u.memWsp.memWkp.memLp_top).1 u.memWsp
@@ -115,6 +117,7 @@ private def equivₗ (hs : 0 ≤ s) :
     rw [toL2ₗ_apply, ← Lp.toLp_coeFn (BesselPotentialSpace.toL2 F hs w) (Lp.memLp _)]
     exact MemLp.toLp_congr _ _ (ae_of_ae_restrict_top (coeFn_ofMemWsp (memWsp_toL2 hs w)))
 
+/-- The equivalence between `W^{s,2}` and `H^s` does not change the underlying distribution. -/
 private theorem toDistribution_equivₗ (hs : 0 ≤ s) (u : WspSpace (volume : Measure E) ⊤ 2 s F) :
     (equivₗ hs u).toDistribution = (toL2ₗ u : 𝓢'(E, F)) :=
   BesselPotentialSpace.toDistribution_ofMemSobolev _

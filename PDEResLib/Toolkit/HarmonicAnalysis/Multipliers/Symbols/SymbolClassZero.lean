@@ -1,6 +1,4 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.AnnularCutoffMultiplier
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # Symbols of order `0`: `‖w‖^j ‖D^j a(w)‖ ≤ A_j`
@@ -44,7 +42,9 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- A **symbol of order `0`** up to order `N` with constants `A`: `C^N` away from the origin with
 `‖w‖^j ‖D^j a(w)‖ ≤ A j` for `j ≤ N`, `w ≠ 0` (derivatives within `{0}ᶜ`). -/
 structure IsSymbolZero (N : ℕ) (A : ℕ → ℝ) (a : V → F) : Prop where
+  /-- The symbol is `C^N` away from the origin. -/
   contDiffOn : ContDiffOn ℝ N a {0}ᶜ
+  /-- The derivatives satisfy `‖w‖^j ‖D^j a(w)‖ ≤ A j` for `j ≤ N` and `w ≠ 0`. -/
   bound : ∀ j : ℕ, j ≤ N → ∀ w : V, w ≠ 0 →
     ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j a {0}ᶜ w‖ ≤ A j
 
@@ -52,6 +52,7 @@ structure IsSymbolZero (N : ℕ) (A : ℕ → ℝ) (a : V → F) : Prop where
 theorem uniqueDiffOn_punctured : UniqueDiffOn ℝ ({0}ᶜ : Set V) :=
   isOpen_compl_singleton.uniqueDiffOn
 
+omit [NormedSpace ℝ V] in
 /-- If `w ≠ 0`, then `w` belongs to `({0}ᶜ : Set V)`. -/
 theorem mem_punctured {w : V} (hw : w ≠ 0) : w ∈ ({0}ᶜ : Set V) :=
   Set.mem_compl_singleton_iff.mpr hw
@@ -214,7 +215,7 @@ theorem isSymbolZero_of_homogeneous {a : V → F} (N : ℕ) (ha : ContDiffOn ℝ
     rw [mem_sphere_zero_iff_norm, hgapp, norm_smul, Real.norm_eq_abs, abs_of_pos ht, ht_def,
       inv_mul_cancel₀ hw0.ne']
   have hθ' : g w ∈ ({0}ᶜ : Set V) := by
-    show g w ≠ 0
+    change g w ≠ 0
     rw [hgapp]
     exact smul_ne_zero ht.ne' hw
   have key := g.iteratedFDerivWithin_comp_right ha uniqueDiffOn_punctured
@@ -278,7 +279,7 @@ theorem exists_isSymbolZero_dilation {f : V → F} (N : ℕ) (hf : ContDiffOn �
   refine ⟨?_, ?_⟩
   · rw [hcomp]
     exact hf.comp g.contDiff.contDiffOn (fun v hv ↦ by
-      show g v ≠ 0
+      change g v ≠ 0
       rw [hgapp]
       exact smul_ne_zero ht.ne' (Set.mem_compl_singleton_iff.mp hv))
   · intro j hj w hw
@@ -287,7 +288,7 @@ theorem exists_isSymbolZero_dilation {f : V → F} (N : ℕ) (hf : ContDiffOn �
       exact hM _
     · rw [ite_eq_right hj0.ne']
       have hgw : g w ∈ ({0}ᶜ : Set V) := by
-        show g w ≠ 0
+        change g w ≠ 0
         rw [hgapp]
         exact smul_ne_zero ht.ne' hw
       have key := g.iteratedFDerivWithin_comp_right hf uniqueDiffOn_punctured
@@ -369,12 +370,14 @@ section Cutoff
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
 open AnnularCutoff
 
+omit [FiniteDimensional ℝ V] in
 /-- `w ↦ η(‖w‖)` is `C^∞` away from the origin. -/
 theorem contDiffOn_profile_norm {η : ℝ → ℝ} (hη : IsProfile η) :
     ContDiffOn ℝ ∞ (fun w : V ↦ η ‖w‖) {0}ᶜ := fun w hw ↦
   (hη.smooth.contDiffAt.comp w
     (contDiffAt_norm ℝ (Set.mem_compl_singleton_iff.mp hw))).contDiffWithinAt
 
+omit [FiniteDimensional ℝ V] in
 /-- `w ↦ η(1/‖w‖)` is `C^∞` away from the origin. -/
 theorem contDiffOn_profile_inv_norm {η : ℝ → ℝ} (hη : IsProfile η) :
     ContDiffOn ℝ ∞ (fun w : V ↦ η (1 / ‖w‖)) {0}ᶜ := fun w hw ↦ by

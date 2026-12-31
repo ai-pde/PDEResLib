@@ -76,7 +76,8 @@ theorem eLpNorm_le_sum_eLpNorm_apply_single' {A : α → EuclideanSpace ℝ (Fin
     eLpNorm A p ν ≤ ∑ i, eLpNorm (fun x ↦ A x (EuclideanSpace.single i 1)) p ν := by
   set e := (continuousMultilinearCurryFin1 ℝ (EuclideanSpace ℝ (Fin n)) F).symm
   have h := eLpNorm_le_sum_eLpNorm_apply_single (e.continuous.comp_aestronglyMeasurable hA) hp
-  rw [eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x ↦ e.norm_map (A x))] at h
+  rw [eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop)
+    (Eventually.of_forall fun x ↦ e.norm_map (A x))] at h
   simpa [e] using h
 
 /-- `Σᵢ ‖A eᵢ‖_{Lᵖ} ≤ n ‖A‖_{Lᵖ}` for a family `A` of `1`-multilinear maps on `ℝⁿ`. -/

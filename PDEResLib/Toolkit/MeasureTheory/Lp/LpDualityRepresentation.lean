@@ -1,8 +1,6 @@
 import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.VectorMeasure.Decomposition.RadonNikodym
-import Mathlib.MeasureTheory.Function.SimpleFuncDenseLp
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
 # Duality of `L^p` spaces: every functional on `L^p` is an `L^q` pairing
@@ -39,19 +37,23 @@ variable {α : Type*}
 /-- The bounded test function `sign(g) · (min |g| N)^t` (with `sign(g) = g/|g|`, `0` at `g = 0`). -/
 def dualTest (g : α → ℝ) (t N : ℝ) (x : α) : ℝ := (g x / |g x|) * (min |g x| N) ^ t
 
+/-- The dual test function is measurable. -/
 theorem measurable_dualTest [MeasurableSpace α] {g : α → ℝ} (hg : Measurable g) (t N : ℝ) :
     Measurable (dualTest g t N) :=
   (hg.div (continuous_abs.measurable.comp hg)).mul
     (((continuous_abs.measurable.comp hg).min measurable_const).pow_const t)
 
+/-- The sign `a / |a|` is bounded by `1`. -/
 theorem abs_div_abs_le_one (a : ℝ) : abs (a / abs a) ≤ 1 := by
   rcases eq_or_ne a 0 with h | h
   · simp [h]
   · rw [abs_div, abs_abs, div_self (abs_ne_zero.mpr h)]
 
+/-- The truncated modulus is nonnegative. -/
 theorem trunc_nonneg (g : α → ℝ) {N : ℝ} (hN : 0 ≤ N) (x : α) : 0 ≤ min |g x| N :=
   le_min (abs_nonneg _) hN
 
+/-- The dual test function is bounded by a power of the truncated modulus. -/
 theorem abs_dualTest_le_trunc_rpow (g : α → ℝ) (t : ℝ) {N : ℝ} (hN : 0 ≤ N) (x : α) :
     |dualTest g t N x| ≤ (min |g x| N) ^ t := by
   unfold dualTest
@@ -61,6 +63,7 @@ theorem abs_dualTest_le_trunc_rpow (g : α → ℝ) (t : ℝ) {N : ℝ} (hN : 0 
     _ = (min |g x| N) ^ t := by
         rw [one_mul, abs_of_nonneg (Real.rpow_nonneg (trunc_nonneg g hN x) _)]
 
+/-- The dual test function is bounded by `N^t`. -/
 theorem abs_dualTest_le (g : α → ℝ) {t N : ℝ} (ht : 0 ≤ t) (hN : 0 ≤ N) (x : α) :
     |dualTest g t N x| ≤ N ^ t :=
   (abs_dualTest_le_trunc_rpow g t hN x).trans
@@ -102,15 +105,16 @@ section DualityNorm
 variable [MeasurableSpace α] {μ : Measure α}
 
 /-- Bounded measurable functions are integrable on a finite measure space. -/
-theorem integrable_of_bounded_measurable [IsFiniteMeasure μ] {f : α → ℝ} (hf : Measurable f)
+theorem integrable_of_bounded_measurable [IsFiniteMeasure μ] {f : α → ℝ}
+    (hf : AEStronglyMeasurable f μ)
     {B : ℝ} (hB : ∀ x, |f x| ≤ B) : Integrable f μ :=
-  (memLp_top_of_bound hf.aestronglyMeasurable B (Eventually.of_forall fun x ↦ by
+  (memLp_top_of_bound hf B (Eventually.of_forall fun x ↦ by
     simpa [Real.norm_eq_abs] using hB x)).integrable le_top
 
 /-- Bounded measurable functions are in every `L^p` on a finite measure space. -/
-theorem memLp_of_bounded_measurable [IsFiniteMeasure μ] {f : α → ℝ} (hf : Measurable f)
+theorem memLp_of_bounded_measurable [IsFiniteMeasure μ] {f : α → ℝ} (hf : AEStronglyMeasurable f μ)
     {B : ℝ} (hB : ∀ x, |f x| ≤ B) (p : ℝ≥0∞) : MemLp f p μ :=
-  MemLp.of_bound hf.aestronglyMeasurable B (Eventually.of_forall fun x ↦ by
+  MemLp.of_bound hf B (Eventually.of_forall fun x ↦ by
     simpa [Real.norm_eq_abs] using hB x)
 
 /-- **Duality-norm lemma.** If `g` is integrable and `|∫ f g| ≤ C ‖f‖_{L^p}` for every bounded
@@ -142,7 +146,7 @@ theorem eLpNorm_le_of_forall_integral_mul_le [IsFiniteMeasure μ] {p q : ℝ≥0
     rw [abs_of_nonneg (hnn N x)]
     exact Real.rpow_le_rpow (trunc_nonneg g (Nat.cast_nonneg N) x) (min_le_right _ _) hqr0.le
   have hint : ∀ N : ℕ, Integrable (fun x ↦ (min |g x| (N : ℝ)) ^ q.toReal) μ := fun N ↦
-    integrable_of_bounded_measurable (hmeas N) (hbdd N)
+    integrable_of_bounded_measurable (hmeas N).aestronglyMeasurable (hbdd N)
   -- the key estimate `I_N ≤ C^q`
   have hIN : ∀ N : ℕ, ∫ x, (min |g x| (N : ℝ)) ^ q.toReal ∂μ ≤ C ^ q.toReal := by
     intro N
@@ -165,13 +169,13 @@ theorem eLpNorm_le_of_forall_integral_mul_le [IsFiniteMeasure μ] {p q : ℝ≥0
       (le_abs_self _).trans (h f hfm ⟨_, hfB⟩)
     -- `‖f‖_p ≤ I^{1/p}`
     have h3 : (eLpNorm f p μ).toReal ≤ I ^ (1 / p.toReal) := by
-      have hfp : MemLp f p μ := memLp_of_bounded_measurable hfm hfB p
+      have hfp : MemLp f p μ := memLp_of_bounded_measurable hfm.aestronglyMeasurable hfB p
       rw [hfp.eLpNorm_eq_integral_rpow_norm hp0 hpt, ENNReal.toReal_ofReal (by positivity),
         one_div]
       refine Real.rpow_le_rpow (integral_nonneg fun x ↦ by positivity) ?_
         (inv_nonneg.mpr hpr0.le)
       refine integral_mono ?_ (hint N) fun x ↦ ?_
-      · refine integrable_of_bounded_measurable (hfm.norm.pow_const _)
+      · refine integrable_of_bounded_measurable (hfm.norm.pow_const _).aestronglyMeasurable
           (B := ((N : ℝ) ^ (q.toReal - 1)) ^ p.toReal) fun x ↦ ?_
         rw [abs_of_nonneg (by positivity), Real.norm_eq_abs]
         exact Real.rpow_le_rpow (abs_nonneg _) (hfB x) hpr0.le
@@ -241,30 +245,42 @@ section FunctionalMeasure
 variable [MeasurableSpace α] {μ : Measure α} [IsFiniteMeasure μ] {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 /-- The `L^p(μ)` class of the indicator function of a measurable set (`μ` finite). -/
-def indLp (μ : Measure α) [IsFiniteMeasure μ] (p : ℝ≥0∞) [Fact (1 ≤ p)] {s : Set α}
+def indLp (μ : Measure α) [IsFiniteMeasure μ] (p : ℝ≥0∞) {s : Set α}
     (hs : MeasurableSet s) : Lp ℝ p μ :=
   indicatorConstLp p hs (measure_ne_top μ s) (1 : ℝ)
 
+omit [Fact (1 ≤ p)] in
+/-- The indicator in `L^p` is represented by the indicator function. -/
 theorem indLp_coeFn {s : Set α} (hs : MeasurableSet s) :
     ⇑(indLp μ p hs) =ᵐ[μ] s.indicator fun _ ↦ (1 : ℝ) :=
   indicatorConstLp_coeFn
 
+omit [Fact (1 ≤ p)] in
+/-- The indicator in `L^p` depends only on the set. -/
 theorem indLp_congr {s t : Set α} (h : s = t) (hs : MeasurableSet s) (ht : MeasurableSet t) :
     indLp μ p hs = indLp μ p ht := by
   subst h; rfl
 
+omit [Fact (1 ≤ p)] in
+/-- The norm of the indicator of `s` in `L^p` is `μ(s)^{1/p}`. -/
 theorem norm_indLp (hp0 : p ≠ 0) (hpt : p ≠ ⊤) {s : Set α} (hs : MeasurableSet s) :
     ‖indLp μ p hs‖ = μ.real s ^ (1 / p.toReal) := by
   rw [indLp, norm_indicatorConstLp hp0 hpt, norm_one, one_mul]
 
+omit [Fact (1 ≤ p)] in
+/-- The indicator of the empty set is zero. -/
 theorem indLp_empty : indLp μ p (MeasurableSet.empty : MeasurableSet (∅ : Set α)) = 0 := by
   rw [indLp, indicatorConstLp_empty]
 
+omit [Fact (1 ≤ p)] in
+/-- The indicator of a disjoint union is the sum of the indicators. -/
 theorem indLp_union {s t : Set α} (hs : MeasurableSet s) (ht : MeasurableSet t)
     (hst : Disjoint s t) : indLp μ p (hs.union ht) = indLp μ p hs + indLp μ p ht := by
   unfold indLp
   rw [indicatorConstLp_disjoint_union hs ht (measure_ne_top μ s) (measure_ne_top μ t) hst]
 
+omit [Fact (1 ≤ p)] in
+/-- The indicator of a null set is zero in `L^p`. -/
 theorem indLp_of_measure_eq_zero {s : Set α} (hs : MeasurableSet s) (h0 : μ s = 0) :
     indLp μ p hs = 0 := by
   apply Lp.ext
@@ -276,6 +292,7 @@ theorem indLp_of_measure_eq_zero {s : Set α} (hs : MeasurableSet s) (h0 : μ s 
     simp [Set.indicator_of_notMem hx]
   exact this.trans (Lp.coeFn_zero (E := ℝ) (p := p) (μ := μ)).symm
 
+omit [Fact (1 ≤ p)] in
 /-- The indicator of a finite disjoint union is the sum of the indicators (in `L^p`). -/
 theorem indLp_biUnion (f : ℕ → Set α) (hf : ∀ i, MeasurableSet (f i))
     (hd : Pairwise (Function.onFun Disjoint f)) (t : Finset ℕ) :
@@ -301,6 +318,7 @@ open scoped Classical in
 def functionalSetFun (s : Set α) : ℝ :=
   if hs : MeasurableSet s then Λ (indLp μ p hs) else 0
 
+/-- The set function of `Λ` on a measurable set is `Λ` of its indicator. -/
 theorem functionalSetFun_apply {s : Set α} (hs : MeasurableSet s) :
     functionalSetFun Λ s = Λ (indLp μ p hs) := by
   unfold functionalSetFun; rw [dite_eq_left hs]
@@ -344,7 +362,7 @@ theorem functionalSetFun_hasSum (hpt : p ≠ ⊤) (f : ℕ → Set α) (hf : ∀
     rw [indLp_biUnion f hf hd t, map_sum]
     exact Finset.sum_congr rfl fun i _ ↦ functionalSetFun_apply Λ (hf i)
   rw [functionalSetFun_apply Λ hA]
-  show Tendsto (fun t : Finset ℕ ↦ ∑ i ∈ t, functionalSetFun Λ (f i)) atTop _
+  change Tendsto (fun t : Finset ℕ ↦ ∑ i ∈ t, functionalSetFun Λ (f i)) atTop _
   simp_rw [hsum]
   rw [Metric.tendsto_atTop]
   intro ε hε
@@ -408,6 +426,7 @@ def pairingCLM {q : ℝ≥0∞} [Fact (1 ≤ q)] [ENNReal.HolderConjugate p q] (
   ((ContinuousLinearMap.mul ℝ ℝ).lpPairing μ p q).flip g
 
 omit [IsFiniteMeasure μ] in
+/-- The pairing of `L^q` with `L^p` is `∫ f g`. -/
 theorem pairingCLM_apply {q : ℝ≥0∞} [Fact (1 ≤ q)] [ENNReal.HolderConjugate p q] (g : Lp ℝ q μ)
     (f : Lp ℝ p μ) : pairingCLM g f = ∫ x, f x * g x ∂μ := by
   unfold pairingCLM
@@ -424,10 +443,12 @@ def functionalMeasure : SignedMeasure α where
   not_measurable' := fun _ hi ↦ by unfold functionalSetFun; rw [dite_eq_right hi]
   m_iUnion' := fun _ hf hd ↦ functionalSetFun_hasSum Λ hpt _ hf hd
 
+/-- The vector measure of `Λ` on a measurable set is `Λ` of its indicator. -/
 theorem functionalMeasure_apply {s : Set α} (hs : MeasurableSet s) :
     functionalMeasure hpt Λ s = Λ (indLp μ p hs) :=
   functionalSetFun_apply Λ hs
 
+/-- The vector measure of `Λ` is absolutely continuous with respect to `μ`. -/
 theorem functionalMeasure_absolutelyContinuous :
     functionalMeasure hpt Λ ≪ᵥ μ.toENNRealVectorMeasure := by
   intro s hs
@@ -439,9 +460,11 @@ theorem functionalMeasure_absolutelyContinuous :
 /-- The representing function of `Λ`: the Radon–Nikodym derivative of `s ↦ Λ(1_s)`. -/
 def repFun : α → ℝ := (functionalMeasure hpt Λ).rnDeriv μ
 
+/-- The representing function is measurable. -/
 theorem measurable_repFun : Measurable (repFun hpt Λ) :=
   SignedMeasure.measurable_rnDeriv _ _
 
+/-- The representing function is integrable. -/
 theorem integrable_repFun : Integrable (repFun hpt Λ) μ :=
   SignedMeasure.integrable_rnDeriv _ _
 
@@ -501,17 +524,18 @@ theorem apply_eq_integral_simpleFunc (s : Lp.simpleFunc ℝ p μ) :
 /-- `Λ f = ∫ f g` for every bounded measurable `f`. -/
 theorem apply_eq_integral_of_bounded {f : α → ℝ} (hf : Measurable f) {B : ℝ} (hB0 : 0 ≤ B)
     (hB : ∀ x, |f x| ≤ B) :
-    Λ ((memLp_of_bounded_measurable hf hB p).toLp f) = ∫ x, f x * repFun hpt Λ x ∂μ := by
+    Λ ((memLp_of_bounded_measurable hf.aestronglyMeasurable hB p).toLp f) =
+        ∫ x, f x * repFun hpt Λ x ∂μ := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne'
   have hpr : 0 < p.toReal := ENNReal.toReal_pos hp0 hpt
-  set hfp : MemLp f p μ := memLp_of_bounded_measurable hf hB p
+  set hfp : MemLp f p μ := memLp_of_bounded_measurable hf.aestronglyMeasurable hB p
   set sf : ℕ → SimpleFunc α ℝ := hf.stronglyMeasurable.approxBounded B with hsf
   have hbound : ∀ n x, ‖sf n x‖ ≤ B := fun n x ↦
     hf.stronglyMeasurable.norm_approxBounded_le hB0 n x
   have htend : ∀ x, Tendsto (fun n ↦ sf n x) atTop (𝓝 (f x)) := fun x ↦
     hf.stronglyMeasurable.tendsto_approxBounded_of_norm_le (by simpa [Real.norm_eq_abs] using hB x)
   have hmem : ∀ n, MemLp (sf n) p μ := fun n ↦
-    memLp_of_bounded_measurable (sf n).measurable (B := B)
+    memLp_of_bounded_measurable ((sf n).measurable).aestronglyMeasurable (B := B)
       (fun x ↦ by simpa [Real.norm_eq_abs] using hbound n x) p
   -- `Λ (sf n) → Λ f`
   have h1 : Tendsto (fun n ↦ Λ ((hmem n).toLp (sf n))) atTop (𝓝 (Λ (hfp.toLp f))) := by
@@ -521,8 +545,10 @@ theorem apply_eq_integral_of_bounded {f : α → ℝ} (hf : Measurable f) {B : �
     have hlint : Tendsto (fun n ↦ ∫⁻ x, ‖sf n x - f x‖ₑ ^ p.toReal ∂μ) atTop (𝓝 0) := by
       have h0 : (∫⁻ x, (0 : ℝ≥0∞) ∂μ) = 0 := lintegral_zero
       rw [← h0]
-      refine tendsto_lintegral_of_dominated_convergence (fun _ ↦ (ENNReal.ofReal (2 * B)) ^ p.toReal)
-        (fun n ↦ ((sf n).measurable.sub hf).eNorm.pow_const _) (fun n ↦ Eventually.of_forall fun x ↦ ?_)
+      refine tendsto_lintegral_of_dominated_convergence
+        (fun _ ↦ (ENNReal.ofReal (2 * B)) ^ p.toReal)
+        (fun n ↦ ((sf n).measurable.sub hf).eNorm.pow_const _)
+        (fun n ↦ Eventually.of_forall fun x ↦ ?_)
         (by rw [lintegral_const]; exact ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hpr.le
           ENNReal.ofReal_ne_top) (measure_ne_top μ _)) (Eventually.of_forall fun x ↦ ?_)
       · refine ENNReal.rpow_le_rpow ?_ hpr.le
@@ -578,20 +604,23 @@ theorem memLp_repFun {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p
   rintro f hf ⟨B, hB⟩
   have hB' : ∀ x, |f x| ≤ max B 0 := fun x ↦ (hB x).trans (le_max_left _ _)
   rw [← apply_eq_integral_of_bounded hpt Λ hf (le_max_right _ _) hB']
-  calc |Λ ((memLp_of_bounded_measurable hf hB' p).toLp f)|
-      = ‖Λ ((memLp_of_bounded_measurable hf hB' p).toLp f)‖ := (Real.norm_eq_abs _).symm
-    _ ≤ ‖Λ‖ * ‖(memLp_of_bounded_measurable hf hB' p).toLp f‖ := Λ.le_opNorm _
+  calc |Λ ((memLp_of_bounded_measurable hf.aestronglyMeasurable hB' p).toLp f)|
+      = ‖Λ ((memLp_of_bounded_measurable hf.aestronglyMeasurable hB' p).toLp f)‖ :=
+      (Real.norm_eq_abs _).symm
+    _ ≤ ‖Λ‖ * ‖(memLp_of_bounded_measurable hf.aestronglyMeasurable hB' p).toLp f‖ := Λ.le_opNorm _
     _ = ‖Λ‖ * (eLpNorm f p μ).toReal := by rw [Lp.norm_toLp]
 
 /-- The representing element `g ∈ L^q` of `Λ`. -/
 def rep {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p) : Lp ℝ q μ :=
   (memLp_repFun hpt Λ hp1).1.toLp _
 
+/-- The representative in `L^q` agrees with the representing function almost everywhere. -/
 theorem rep_coeFn {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p) :
     ⇑(rep (q := q) hpt Λ hp1) =ᵐ[μ] repFun hpt Λ :=
   MemLp.coeFn_toLp _
 
-theorem norm_rep_le {q : ℝ≥0∞} [Fact (1 ≤ q)] [ENNReal.HolderConjugate p q] (hp1 : 1 < p) :
+/-- The representative in `L^q` has norm at most `‖Λ‖`. -/
+theorem norm_rep_le {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p) :
     ‖rep (q := q) hpt Λ hp1‖ ≤ ‖Λ‖ := by
   rw [rep, Lp.norm_toLp]
   exact ENNReal.toReal_le_of_le_ofReal (norm_nonneg _) (memLp_repFun hpt Λ hp1).2

@@ -166,6 +166,7 @@ theorem hasFDerivAt_coord_qpsi (s : ℝ) (X : Vel 3) (α : ℝ) (β : Vel 3) (γ
   simp only [one_mul, mul_one, conj_trivial]
   ring
 
+/-- The velocity divergence of `V` times a quadratic polynomial of the relative velocity. -/
 private theorem velocity_polynomial_divergence {s : ℝ} (X : Vel 3) (α : ℝ)
     (β : Vel 3) (γ : ℝ) (V : Vel 3) :
     ∑ k : Fin 3, fderiv ℝ (fun W ↦ W k * qpsi α β γ (B.Vring s X W)) V
@@ -182,6 +183,7 @@ private theorem velocity_polynomial_divergence {s : ℝ} (X : Vel 3) (α : ℝ)
   field_simp
   ring
 
+/-- The terms in the velocity divergence have polynomial growth. -/
 private theorem polyGrowth_fderiv_velocityPolynomial {s : ℝ} (X : Vel 3) (α : ℝ)
     (β : Vel 3) (γ : ℝ) (k : Fin 3) :
     PolyGrowth fun V ↦ fderiv ℝ (fun W ↦ W k * qpsi α β γ (B.Vring s X W)) V
@@ -199,6 +201,7 @@ private theorem polyGrowth_fderiv_velocityPolynomial {s : ℝ} (X : Vel 3) (α :
   exact hq.add ((polyGrowth_apply k).mul ((PolyGrowth.const C⁻¹).mul
     ((PolyGrowth.const (β k)).add ((PolyGrowth.const γ).mul ((PolyGrowth.const 2).mul hV)))))
 
+/-- Integration by parts for the operator `V · ∇` against a function of polynomial growth. -/
 private theorem integral_velocity_moment {u P Q : Vel 3 → ℝ} (hu : IsSchwartzFn u)
     (c : ℝ) (hP : PolyGrowth P) (hQ : PolyGrowth Q) (hPd : Differentiable ℝ P)
     (hderiv : ∀ k : Fin 3, PolyGrowth (fun V ↦

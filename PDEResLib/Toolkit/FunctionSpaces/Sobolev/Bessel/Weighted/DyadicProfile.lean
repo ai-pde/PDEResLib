@@ -359,8 +359,10 @@ theorem integrable_inner_schwartz (f g : 𝓢(E, F)) : Integrable (fun x ↦ ⟪
   filter_upwards [f.coeFn_toLp two_ne_zero volume, g.coeFn_toLp two_ne_zero volume] with x hf hg
   rw [hf, hg]
 
+omit [InnerProductSpace ℂ F] in
 /-- `‖f‖_{H^s_ℓ} = ‖f‖_{H^s}` for `ℓ = 0` and a Schwartz function `f`. -/
-theorem WeightedBesselPotentialSpace.norm_ofSchwartz_of_eq_zero {s ℓ : ℝ} (hℓ : ℓ = 0)
+theorem WeightedBesselPotentialSpace.norm_ofSchwartz_of_eq_zero [NormedSpace ℂ F]
+    {s ℓ : ℝ} (hℓ : ℓ = 0)
     (f : 𝓢(E, F)) :
     ‖(WeightedBesselPotentialSpace.ofSchwartz f : WeightedBesselPotentialSpace E F s ℓ 2)‖ =
       ‖(BesselPotentialSpace.ofSchwartz f : BesselPotentialSpace E F s 2)‖ := by

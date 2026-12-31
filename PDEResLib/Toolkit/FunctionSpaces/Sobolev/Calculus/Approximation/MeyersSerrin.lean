@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Zero
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import PDEResLib.Toolkit.Calculus.Cutoffs.SmoothCutoffGlobalExtension
 
 /-!
@@ -162,6 +161,7 @@ private def telescope (χ : ℕ → E → ℝ) : ℕ → E → ℝ
   | i + 1 => χ (i + 1) - χ i
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- The sum of the consecutive differences of the cutoffs telescopes to the last cutoff. -/
 private theorem sum_range_telescope (χ : ℕ → E → ℝ) (m : ℕ) :
     ∑ i ∈ Finset.range (m + 1), telescope χ i = χ m := by
   induction m with
@@ -210,7 +210,8 @@ private theorem eLpNorm_restrict_iteratedFDeriv_sub_le_sum (hf : MemWkp μ Ω p 
   -- the weak derivatives of `f` and their measurability on subsets of `Ω`
   have hDm : ∀ l ≤ k, ∀ {s : Set E}, s ⊆ Ω →
       AEStronglyMeasurable (weakIteratedFDeriv μ Ω l f) (μ.restrict s) := fun l hl s hs ↦
-    (hf.memLp_weakIteratedFDeriv hl).aestronglyMeasurable.mono_measure (Measure.restrict_mono hs le_rfl)
+    (hf.memLp_weakIteratedFDeriv hl).aestronglyMeasurable.mono_measure
+      (Measure.restrict_mono hs le_rfl)
   have hCm : ∀ {h : E → F} {O : Set E}, IsOpen O → ContDiffOn ℝ ∞ h O → ∀ l : ℕ,
       ∀ {s : Set E}, IsClosed s → s ⊆ O →
         AEStronglyMeasurable (iteratedFDeriv ℝ l h) (μ.restrict s) := fun hO hh l s hs hsO ↦

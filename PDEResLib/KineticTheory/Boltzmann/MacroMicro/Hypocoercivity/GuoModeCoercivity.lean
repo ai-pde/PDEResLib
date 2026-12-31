@@ -9,6 +9,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.Hypocoercivity
 
+/-- The norm of a macroscopic function is bounded by its density, momentum and energy coefficients.
+-/
 private theorem modeMacro_norm_sq_le {f : ModeVelocity} (hf : f ∈ modeMacroVelocity) :
     let c := modeMacroCoefficients f
     ‖f‖ ^ 2 ≤ 24 * (c.density ^ 2 + (∑ j, c.momentum j ^ 2) + c.energy ^ 2) := by
@@ -42,6 +44,7 @@ private theorem modeMacro_norm_sq_le {f : ModeVelocity} (hf : f ∈ modeMacroVel
 def guoModeRate (ξ : Vel 3) (δ : ℝ) : ℝ :=
   guoModeWeight ξ * ((∑ j : Fin 3, ξ j ^ 2) * min δ 1 / 24)
 
+/-- The decay rate of the mode at frequency `ξ` is nonnegative. -/
 theorem guoModeRate_nonneg (ξ : Vel 3) {δ : ℝ} (hδ : 0 ≤ δ) :
     0 ≤ guoModeRate ξ δ := by
   have hm : 0 ≤ min δ 1 := le_min hδ zero_le_one

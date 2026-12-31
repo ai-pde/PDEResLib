@@ -562,8 +562,10 @@ theorem MemWkp.homogeneousWkpENorm_eq (h : MemWkp volume ⊤ 2 k f) :
     ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num
 
+omit [InnerProductSpace ℂ F] in
 /-- Mollification does not increase the homogeneous seminorm. -/
-private theorem homogeneousWkpENorm_normed_convolution_le (φ : ContDiffBump (0 : E))
+private theorem homogeneousWkpENorm_normed_convolution_le [NormedSpace ℂ F]
+    (φ : ContDiffBump (0 : E))
     (hf : MemLp f 2 volume) (hk : 0 < k) {D : (j : ℕ) → E → E [×j]→L[ℝ] F}
     (hD : HasWeakFTaylorSeriesUpTo volume ⊤ k f D) :
     homogeneousWkpENorm volume ⊤ 2 k
@@ -617,11 +619,11 @@ private theorem lintegral_fourier_le_homogeneousWkpENorm_sq (hf : MemLp f 2 volu
   set fn : ℕ → E → F := fun n ↦
     (φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f
   have hW : ∀ n, MemLp (fn n) 2 volume := fun n ↦
-    (memWkp_normed_convolution (φ n) one_le_two (by norm_num) hf k).memLp_top
+    (memWkp_normed_convolution (φ n) one_le_two hf k).memLp_top
   have hbound : ∀ n, ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ (2 * k)) *
       ‖(𝓕 ((hW n).toLp (fn n)) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 ≤
         homogeneousWkpENorm volume ⊤ 2 k f ^ 2 := fun n ↦ by
-    have h := memWkp_normed_convolution (φ n) one_le_two (by norm_num) hf k
+    have h := memWkp_normed_convolution (φ n) one_le_two hf k
     rw [← h.lintegral_enorm_toFrobenius_sq le_rfl]
     calc _ = homogeneousWkpENorm volume ⊤ 2 k (fn n) ^ 2 := by
           rw [homogeneousWkpENorm_of_exists ⟨_, h.hasWeakFTaylorSeriesUpTo⟩, restrict_top_eq,

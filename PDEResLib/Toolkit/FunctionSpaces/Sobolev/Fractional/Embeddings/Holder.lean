@@ -63,6 +63,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {μ : Measure E} {Ω : Set E} {s : ℝ} {g : E → G}
 
+omit [MeasurableSpace E] in
 /-- `‖z.1 - z.2‖^{-s} ‖g z.1 - g z.2‖ ≤ C` iff `‖g z.1 - g z.2‖ ≤ C ‖z.1 - z.2‖ˢ`. -/
 private theorem enorm_fracDiffQuot_top_le_iff {C : ℝ≥0∞} (z : E × E) :
     ‖fracDiffQuot ⊤ s g z‖ₑ ≤ C ↔ ‖g z.1 - g z.2‖ₑ ≤ C * ‖z.1 - z.2‖ₑ ^ s := by
@@ -116,7 +117,8 @@ theorem ae_norm_sub_le_of_fracDiffENorm_top_le {C : ℝ≥0∞} (hC : C ≠ ⊤)
 theorem fracDiffENorm_top_le_of_holderWith [OpensMeasurableSpace E] [SecondCountableTopology E]
     {C r : ℝ≥0} (h : HolderWith C r g) (hr : 0 < r) :
     fracDiffENorm μ Ω ⊤ r g ≤ C :=
-  (fracDiffENorm_top_le_iff ((h.continuous hr).aestronglyMeasurable.fracDiffQuot _ _)).2 (Eventually.of_forall fun z ↦ by
+  (fracDiffENorm_top_le_iff ((h.continuous hr).aestronglyMeasurable.fracDiffQuot _ _)).2
+      (Eventually.of_forall fun z ↦ by
     simpa only [eDist_eq_eNorm_sub] using h.edist_le z.1 z.2)
 
 /-- `[g]_{W^{r,∞}(Ω)} ≤ eHolderNorm r g` for `0 < r`. -/
@@ -128,7 +130,7 @@ theorem fracDiffENorm_top_le_eHolderNorm [OpensMeasurableSpace E] [SecondCountab
 /-- A function which is `HolderOnWith C r` on a null-measurable set `Ω` has
 `[g]_{W^{r,∞}(Ω)} ≤ C`. -/
 theorem fracDiffENorm_top_le_of_holderOnWith [OpensMeasurableSpace E] [SecondCountableTopology E]
-    [SFinite μ] (hΩ : NullMeasurableSet Ω μ)
+    (hΩ : NullMeasurableSet Ω μ)
     {C r : ℝ≥0} (h : HolderOnWith C r g Ω) (hr : 0 < r) :
     fracDiffENorm μ Ω ⊤ r g ≤ C := by
   have hm : ∀ᵐ x ∂μ.restrict Ω, x ∈ Ω := ae_restrict_mem₀ hΩ
@@ -200,8 +202,8 @@ theorem exists_holderOnWith_of_ae_prod {ν : Measure X} [SFinite ν] {f : X → 
     have h1 : Tendsto (fun ε : ℝ ↦ (C : ℝ) * (ε ^ (r : ℝ) + (dist x y + ε) ^ (r : ℝ))) (𝓝 0)
         (𝓝 (C * ((0 : ℝ) ^ (r : ℝ) + (dist x y + 0) ^ (r : ℝ)))) := by
       refine Tendsto.const_mul _ (Tendsto.add ?_ ?_)
-      · exact (Real.continuousAt_rpow_const 0 _ (Or.inr r.2)).tendsto
-      · exact (Real.continuousAt_rpow_const _ _ (Or.inr r.2)).tendsto.comp
+      · exact (Real.continuousAt_rpow_const 0 _ (Or.inr r.val_nonneg)).tendsto
+      · exact (Real.continuousAt_rpow_const _ _ (Or.inr r.val_nonneg)).tendsto.comp
           (tendsto_const_nhds.add tendsto_id)
     rw [Real.zero_rpow hr'.ne', zero_add, add_zero] at h1
     exact h1.mono_left nhdsWithin_le_nhds
@@ -247,7 +249,7 @@ theorem exists_holderOnWith_closure_eqOn [CompleteSpace Y] {f : X → Y} {S : Se
     ((hlim x hx).comp tendsto_fst).dist ((hlim y hy).comp tendsto_snd)
   have h₂ : Tendsto (fun q : X × X ↦ (C : ℝ) * dist q.1 q.2 ^ (r : ℝ)) (𝓝[S] x ×ˢ 𝓝[S] y)
       (𝓝 (C * dist x y ^ (r : ℝ))) := by
-    refine Tendsto.const_mul _ (Tendsto.rpow_const ?_ (Or.inr r.2))
+    refine Tendsto.const_mul _ (Tendsto.rpow_const ?_ (Or.inr r.val_nonneg))
     exact (tendsto_fst.mono_right nhdsWithin_le_nhds).dist
       (tendsto_snd.mono_right nhdsWithin_le_nhds)
   exact le_of_tendsto_of_tendsto h₁ h₂ (Filter.mem_of_superset
@@ -266,16 +268,16 @@ theorem exists_holderWith_eqOn_of_holderOnWith {f : X → ℝ} {S : Set X} (hr�
   have : Nonempty S := ⟨⟨s₀, hs₀⟩⟩
   have hr' : (0 : ℝ) < r := hr₀
   have hsub : ∀ x y z : X, dist x z ^ (r : ℝ) ≤ dist x y ^ (r : ℝ) + dist y z ^ (r : ℝ) :=
-    fun x y z ↦ (Real.rpow_le_rpow dist_nonneg (dist_triangle x y z) r.2).trans
-      (Real.rpow_add_le_add_rpow dist_nonneg dist_nonneg r.2 (by exact_mod_cast hr₁))
+    fun x y z ↦ (Real.rpow_le_rpow dist_nonneg (dist_triangle x y z) r.val_nonneg).trans
+      (Real.rpow_add_le_add_rpow dist_nonneg dist_nonneg r.val_nonneg (by exact_mod_cast hr₁))
   have hbdd : ∀ x : X, BddBelow (range fun y : S ↦ f y + C * dist x y ^ (r : ℝ)) := by
     intro x
     refine ⟨f s₀ - C * dist x s₀ ^ (r : ℝ), ?_⟩
     rintro _ ⟨y, rfl⟩
-    have h₂ : f s₀ - f y ≤ C * dist s₀ y ^ (r : ℝ) := (le_abs_self _).trans (hf s₀ hs₀ y y.2)
+    have h₂ : f s₀ - f y ≤ C * dist s₀ y ^ (r : ℝ) := (le_abs_self _).trans (hf s₀ hs₀ y y.property)
     have h₄ := mul_le_mul_of_nonneg_left (hsub s₀ x y) C.coe_nonneg
     rw [dist_comm s₀ x, mul_add] at h₄
-    show f s₀ - C * dist x s₀ ^ (r : ℝ) ≤ f y + C * dist x y ^ (r : ℝ)
+    change f s₀ - C * dist x s₀ ^ (r : ℝ) ≤ f y + C * dist x y ^ (r : ℝ)
     linarith
   refine ⟨fun x ↦ ⨅ y : S, (f y + C * dist x y ^ (r : ℝ)), ?_, ?_⟩
   · have hle : ∀ a b : X, (⨅ y : S, (f y + C * dist a y ^ (r : ℝ))) ≤
@@ -299,11 +301,11 @@ theorem exists_holderWith_eqOn_of_holderOnWith {f : X → ℝ} {S : Set X} (hr�
   · intro x hx
     apply le_antisymm
     · refine (ciInf_le (hbdd x) ⟨x, hx⟩).trans ?_
-      show f x + C * dist x x ^ (r : ℝ) ≤ f x
+      change f x + C * dist x x ^ (r : ℝ) ≤ f x
       rw [dist_self, Real.zero_rpow hr'.ne', mul_zero, add_zero]
     · refine le_ciInf fun y ↦ ?_
-      have := (le_abs_self _).trans ((Real.dist_eq _ _).symm.trans_le (hf x hx y y.2))
-      show f x ≤ f y + C * dist x y ^ (r : ℝ)
+      have := (le_abs_self _).trans ((Real.dist_eq _ _).symm.trans_le (hf x hx y y.property))
+      change f x ≤ f y + C * dist x y ^ (r : ℝ)
       linarith
 
 end Metric

@@ -1,6 +1,3 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
@@ -25,11 +22,11 @@ namespace DeGiorgi
 
 /-- The one-step algebra of the De Giorgi recurrence: with `q = b^{-1/ε}` and
 `δ = C₀^{-1/ε} b^{-1/ε²}`, one has `C₀ bⁿ (δ qⁿ)^{1+ε} = δ q^{n+1}`. -/
-theorem recurrence_step {C₀ b ε : ℝ} (hC₀ : 0 < C₀) (hb : 1 < b) (hε : 0 < ε) (n : ℕ) :
+theorem recurrence_step {C₀ b ε : ℝ} (hC₀ : 0 < C₀) (hb : 1 < b) (hε : ε ≠ 0) (n : ℕ) :
     C₀ * b ^ n * ((C₀ ^ (-1 / ε) * b ^ (-1 / ε ^ 2)) * (b ^ (-1 / ε)) ^ n) ^ (1 + ε)
       = (C₀ ^ (-1 / ε) * b ^ (-1 / ε ^ 2)) * (b ^ (-1 / ε)) ^ (n + 1) := by
   have hb0 : 0 < b := by linarith
-  have hε0 : ε ≠ 0 := hε.ne'
+  have hε0 : ε ≠ 0 := hε
   -- rewrite natural powers as real powers
   have hqn : (b ^ (-1 / ε)) ^ n = b ^ (-1 / ε * n) := by
     rw [Real.rpow_mul hb0.le, Real.rpow_natCast]
@@ -90,7 +87,7 @@ theorem tendsto_zero_of_le_mul_rpow {C₀ b ε : ℝ} (hC₀ : 0 < C₀) (hb : 1
               Real.rpow_le_rpow (hY0 n) ih (by linarith)
             have hpos : 0 ≤ C₀ * b ^ n := by positivity
             exact mul_le_mul_of_nonneg_left hpow hpos
-        _ = δ * q ^ (n + 1) := recurrence_step hC₀ hb hε n
+        _ = δ * q ^ (n + 1) := recurrence_step hC₀ hb hε.ne' n
   refine ⟨hbound, ?_⟩
   have hlim : Tendsto (fun n : ℕ ↦ δ * q ^ n) atTop (𝓝 0) := by
     have := (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).const_mul δ
@@ -122,7 +119,8 @@ theorem sq_mul_measure_level_set_le_integral {α : Type*} [MeasurableSpace α] {
     simp only [Set.mem_ofPred_eq] at hx ⊢
     have h1 : h - k ≤ max (u x - k) 0 := le_max_of_le_left (by linarith)
     exact pow_le_pow_left₀ (by linarith) h1 2
-  have hle : (μ.restrict B) {x | h < u x} ≤ (μ.restrict B) {x | (h - k) ^ 2 ≤ max (u x - k) 0 ^ 2} :=
+  have hle : (μ.restrict B) {x | h < u x} ≤
+      (μ.restrict B) {x | (h - k) ^ 2 ≤ max (u x - k) 0 ^ 2} :=
     measure_mono hsub
   have hfin : (μ.restrict B) {x | (h - k) ^ 2 ≤ max (u x - k) 0 ^ 2} < ⊤ :=
     hint.measure_ge_lt_top (by positivity)

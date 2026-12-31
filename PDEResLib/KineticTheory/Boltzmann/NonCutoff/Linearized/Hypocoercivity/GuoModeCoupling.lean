@@ -29,6 +29,8 @@ def guoWeightedTransportRows (ξ : Vel 3) (δ p : ℝ) : VelocityMode →L[ℝ] 
     ((V.comp (WithLp.fstL 2 ℝ ModeVelocity ModeVelocity)).prod
       (V.comp (WithLp.sndL 2 ℝ ModeVelocity ModeVelocity)))
 
+/-- The weighted transport rows applied to a weighted mode give the interaction with the transport
+term. -/
 theorem guoWeightedTransportRows_apply (ξ : Vel 3) (δ p : ℝ) (hp : p ≤ 0)
     (f : (modeTransport ξ).domain) :
     guoWeightedTransportRows ξ δ p (modePairWeight p hp f) =
@@ -52,6 +54,8 @@ def weightedMacroProjectionTransport (ξ : Vel 3) (p : ℝ) : VelocityMode →L[
   -modeRotatePair (∑ i : HydroIdx 3,
     (weightedModeMoment p (modeSpeedSchwartz ξ (macroBasisSchwartz i))).smulRight (macroBasisL2 i))
 
+/-- The weighted macroscopic transport applied to a weighted mode is the projection of the transport
+term. -/
 theorem weightedMacroProjectionTransport_apply (ξ : Vel 3) (p : ℝ) (hp : p ≤ 0)
     (f : (modeTransport ξ).domain) :
     weightedMacroProjectionTransport ξ p (modePairWeight p hp f) =
@@ -72,6 +76,7 @@ theorem weightedMacroProjectionTransport_apply (ξ : Vel 3) (p : ℝ) (hp : p �
       modeMacroVelocity.starProjection (modeSpeedOp ξ x))
   rw [h y, h x, map_neg]
 
+/-- The adjoint of the macroscopic operator only sees the macroscopic part. -/
 private theorem adjoint_guoModeMacro_comp_proj (ξ : Vel 3) (δ : ℝ) (g : VelocityMode) :
     ContinuousLinearMap.adjoint (guoModeMacro ξ δ) (modeMacroSpace.starProjection g) =
       ContinuousLinearMap.adjoint (guoModeMacro ξ δ) g := by

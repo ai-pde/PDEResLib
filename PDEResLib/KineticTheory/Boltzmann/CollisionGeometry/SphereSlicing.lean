@@ -17,6 +17,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- The unit sphere centered at the origin of `X`. -/
 local notation "S(" X ")" => sphere (0 : X) 1
+
 /-- Local notation for `WithLp 2 (ℝ × X)`. -/
 local notation "L(" X ")" => WithLp 2 (ℝ × X)
 

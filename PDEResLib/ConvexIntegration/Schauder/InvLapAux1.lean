@@ -1,7 +1,6 @@
 import PDEResLib.ConvexIntegration.Schauder.Basic
 import PDEResLib.ConvexIntegration.Transport.SpaceTime
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Auxiliary material for the inverse Laplacian, I: trigonometric coefficients

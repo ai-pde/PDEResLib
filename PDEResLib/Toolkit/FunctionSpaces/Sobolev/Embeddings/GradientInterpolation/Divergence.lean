@@ -55,11 +55,13 @@ theorem holderConjugate_ofReal_div_sub_one {p : ℝ≥0∞} (hp2 : 2 ≤ p) (hpt
   have h := hrc.inv_add_inv_ennreal
   rwa [ENNReal.ofReal_toReal hpt] at h
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Gradient interpolation on `W₀^{1,p}(Ω)`, `2 ≤ p < ∞`, given the divergence of the field
 `F = |Du|^{p-2} ∇u`**: if `F` has a weak divergence `g ∈ L^{p'}(Ω)` (`∫_Ω Dφ(F) = -∫_Ω φ g` for
 all test functions `φ`) with `|g| ≤ K |Du|^{p-2} |h|` a.e. on `Ω`, `h ∈ Lᵖ(Ω)`, then
 `∫_Ω |Du|^p ≤ K^{p/2} (∫_Ω |u|^p)^{1/2} (∫_Ω |h|^p)^{1/2}`. -/
-theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence {p : ℝ≥0∞} (hp2 : 2 ≤ p)
+theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence [IsFiniteMeasureOnCompacts μ]
+    {p : ℝ≥0∞} (hp2 : 2 ≤ p)
     (hpt : p ≠ ⊤) {u : E → ℝ} (hu : MemWkpZero μ Ω p 1 u) {g : E → ℝ}
     (hg : MemLp g (ENNReal.ofReal (p.toReal / (p.toReal - 1))) (μ.restrict Ω))
     (hdiv : ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, fderiv ℝ φ x (‖weakFDeriv μ Ω u x‖ ^ (p.toReal - 2) •
@@ -82,14 +84,16 @@ theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence {p : ℝ≥
   have huL : MemLp u p ν := hu.memWkp.memLp
   have hDu : MemLp Du p ν := hu.memWkp.memLp_weakFDeriv le_rfl
   have hGm : AEStronglyMeasurable G ν :=
-    (InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hDu.aestronglyMeasurable
+    (InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable
+      hDu.aestronglyMeasurable
   have hnG : ∀ x, ‖G x‖ = ‖Du x‖ := fun x ↦ LinearIsometryEquiv.norm_map _ _
   -- `F ∈ L^{p'}(Ω)`
   have hF : MemLp F q ν := by
     have hpow : MemLp (fun x ↦ ‖Du x‖ ^ (r - 1)) q ν := by
       refine (memLp_iff_eLpNorm_of_ne_zero
         (ENNReal.ofReal_pos.2 (div_pos hr0 (by linarith))).ne').2 ?_
-      have e := eLpNorm_norm_rpow (μ := ν) (p := q) Du hDu.aestronglyMeasurable (show 0 < r - 1 by linarith)
+      have e := eLpNorm_norm_rpow (μ := ν) (p := q) Du hDu.aestronglyMeasurable
+        (show 0 < r - 1 by linarith)
       have hq : q * ENNReal.ofReal (r - 1) = p := by
         rw [← ENNReal.ofReal_mul (div_nonneg hr0.le (by linarith)),
           div_mul_cancel₀ _ (by linarith),
@@ -140,8 +144,10 @@ theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence {p : ℝ≥
   have hprod : Integrable (fun x ↦ |u x| * (‖Du x‖ ^ (r - 2) * |h x|)) ν := by
     refine Integrable.mono' (((hi1.const_mul (1 / r)).add (hi2.const_mul ((r - 2) / r))).add
       (hi3.const_mul (1 / r))) ?_ (Eventually.of_forall fun x ↦ ?_)
-    · exact (huL.aestronglyMeasurable.norm.mul ((hDu.aestronglyMeasurable.norm.aemeasurable.pow_const (r - 2)).aestronglyMeasurable.mul
-        hh.aestronglyMeasurable.norm)).congr (Eventually.of_forall fun x ↦ by simp [Real.norm_eq_abs])
+    · exact (huL.aestronglyMeasurable.norm.mul
+        ((hDu.aestronglyMeasurable.norm.aemeasurable.pow_const (r - 2)).aestronglyMeasurable.mul
+        hh.aestronglyMeasurable.norm)).congr (Eventually.of_forall fun x ↦ by
+        simp [Real.norm_eq_abs])
     · rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), ← e]
       exact Real.geom_mean_le_arith_mean3_weighted (by positivity) (by
         have : (0 : ℝ) ≤ r - 2 := by linarith
@@ -150,11 +156,14 @@ theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence {p : ℝ≥
   -- the main chain
   have hH := integral_prod_rpow_le (μ := ν) (Finset.univ : Finset (Fin 3))
     (f := ![fun x ↦ |u x| ^ r, fun x ↦ ‖Du x‖ ^ r, fun x ↦ |h x| ^ r])
-    (fun i _ x ↦ by fin_cases i <;> simp <;> positivity)
+    (fun i _ x ↦ by fin_cases i <;> simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val',
+      Matrix.cons_val_fin_one, Matrix.cons_val_zero, Fin.mk_one, Matrix.cons_val_one,
+      Fin.reduceFinMk, Matrix.cons_val] <;> positivity)
     (fun i _ ↦ by fin_cases i <;> simp [hi1, hi2, hi3])
     (a := ![1 / r, (r - 2) / r, 1 / r]) (by simp [Fin.sum_univ_three]; field_simp; ring)
     (fun i _ ↦ by
-      fin_cases i <;> simp
+      fin_cases i <;> simp only [one_div, Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero,
+        inv_nonneg, Fin.mk_one, Matrix.cons_val_one, Fin.reduceFinMk, Matrix.cons_val]
       · positivity
       · have : (0 : ℝ) ≤ r - 2 := by linarith
         positivity

@@ -1,6 +1,4 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coercivity.InterpB
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Calculus.LaplacianLeibniz
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Energy.WeightedEnergy
 import PDEResLib.Toolkit.Calculus.Differentiation.NormDerivative
 
 /-!
@@ -1044,7 +1042,7 @@ theorem Sm_apply_u (j i : Fin 3) (v : St5) :
   by_cases h : i = j
   · subst h; simp
   · have h1 : uIdx i ≠ uIdx j := fun e ↦ h (by
-      have := congrArg Fin.val e; simp [uIdx] at this; exact Fin.ext this)
+      have := congrArg Fin.val e; simp only [uIdx] at this; exact Fin.ext this)
     simp [h, h1, uIdx_ne_three i]
 
 /-- The sound-speed part of the first-order commutator mismatch, for radial `V` and radial

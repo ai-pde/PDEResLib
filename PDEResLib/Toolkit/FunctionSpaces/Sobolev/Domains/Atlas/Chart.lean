@@ -140,7 +140,7 @@ theorem norm_sub_lt_of_mem_graphCylinder {L : ℝ≥0} (hg : LipschitzWith L g) 
   have h1 := abs_apply_sub_lt hc hx
   have h2 : |g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv c)| ≤ L * ρ := by
     rw [← Real.dist_eq]
-    refine (hg.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ L.2)
+    refine (hg.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ L.val_nonneg)
     rw [dist_eq_norm, ← map_sub]
     exact hx.1.le
   have hv0 : 0 < ‖v‖ := norm_pos_iff.2 (ne_zero_of_apply_eq_one hv)
@@ -166,20 +166,28 @@ structure GraphChart (R : ∀ H : Submodule ℝ E, (H → ℝ) → Prop) (Ω : S
   ℓ : E →L[ℝ] ℝ
   /-- The transversal direction, pointing into `Ω`. -/
   v : E
+  /-- The transversal direction is normalized by `ℓ v = 1`. -/
   hv : ℓ v = 1
   /-- The graph function on the hyperplane `ker ℓ`. -/
   g : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ
+  /-- The graph function is continuous. -/
   continuous_g : Continuous g
+  /-- The graph function belongs to the class `R`. -/
   mem_class : R (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) g
   /-- The radius of the cylinder. -/
   r : ℝ
   /-- The height of the cylinder, measured from the graph. -/
   h : ℝ
+  /-- The radius is positive. -/
   r_pos : 0 < r
+  /-- The height is positive. -/
   h_pos : 0 < h
+  /-- The center lies on the graph. -/
   graph_center : g (kerProjAlong ℓ hv center) = ℓ center
+  /-- In the cylinder, the points strictly above the graph belong to `Ω`. -/
   supergraph_subset :
     {x ∈ graphCylinder ℓ hv g center r h | g (kerProjAlong ℓ hv x) < ℓ x} ⊆ Ω
+  /-- In the cylinder, the points of `Ω` lie on or above the graph. -/
   subset_supergraph : Ω ∩ graphCylinder ℓ hv g center r h ⊆ {x | g (kerProjAlong ℓ hv x) ≤ ℓ x}
 
 namespace GraphChart
@@ -354,6 +362,7 @@ end GraphChart
 structure LipschitzChart (Ω : Set E) extends GraphChart (fun _ _ ↦ True) Ω where
   /-- The Lipschitz constant of the graph. -/
   L : ℝ≥0
+  /-- The graph function is `L`-Lipschitz. -/
   lipschitzWith_g : LipschitzWith L g
 
 namespace LipschitzChart

@@ -1,7 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Operator.Scaling
 import Mathlib.Analysis.InnerProductSpace.NormPow
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
-import Mathlib.Analysis.Calculus.FDeriv.Measurable
 
 /-!
 # The kernel derivative and the flux identity for the Landau operator

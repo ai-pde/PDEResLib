@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Seminorm
-import PDEResLib.Toolkit.MeasureTheory.Convolution.ApproximateIdentity
 
 /-!
 # Mollification with general kernels in the Gagliardo seminorm
@@ -56,9 +55,9 @@ local notation "lsm" => ContinuousLinearMap.lsmul ℝ ℝ
 
 section Seminorm
 
-omit [NormedSpace ℝ G] in
+omit [NormedSpace ℝ G] [μ.IsAddHaarMeasure] in
 /-- `h ↦ ‖u(· + h) - u‖_{Lᵖ}` is measurable for a.e. strongly measurable `u`, `0 < p < ∞`. -/
-theorem measurable_eLpNorm_comp_add_sub {u : E → G}
+theorem measurable_eLpNorm_comp_add_sub [μ.IsAddLeftInvariant] [SigmaFinite μ] {u : E → G}
     (hu : AEStronglyMeasurable u μ) (hp0 : p ≠ 0) (hp' : p ≠ ⊤) :
     Measurable fun h ↦ eLpNorm (fun x ↦ u (x + h) - u x) p μ := by
   set u₀ := hu.mk u
@@ -102,7 +101,8 @@ theorem tendsto_fracDiffENorm_convolution_sub {ι : Type*} {l : Filter ι}
   set w : E → ℝ≥0∞ := fun h ↦ ‖h‖ₑ ^ ((Module.finrank ℝ E : ℝ) + s * p.toReal)
   have hu : ∀ᶠ i in l, AEStronglyMeasurable (K i ⋆[lsm, μ] g - g) μ :=
     hKi.mono fun i hi ↦
-      (YoungConvolution.aestronglyMeasurable_convolution μ _ hi.1 hg.aestronglyMeasurable).sub hg.aestronglyMeasurable
+      (YoungConvolution.aestronglyMeasurable_convolution μ _ hi.1 hg.aestronglyMeasurable).sub
+        hg.aestronglyMeasurable
   -- the increments of `K i ⋆ g - g` are `K i ⋆ g_h - g_h`
   have hinc : ∀ᶠ i in l, ∀ h, eLpNorm (fun x ↦ (K i ⋆[lsm, μ] g - g) (x + h) -
       (K i ⋆[lsm, μ] g - g) x) p μ = eLpNorm (K i ⋆[lsm, μ] gh h - gh h) p μ := by
@@ -192,7 +192,7 @@ theorem tendsto_fracDiffENorm_convolution_dilate_sub {K : E → ℝ} (hK : Integ
       ((fun x ↦ (ε ^ Module.finrank ℝ E)⁻¹ * K (ε⁻¹ • x)) ⋆[lsm, μ] g - g)) (𝓝[>] 0)
       (𝓝 0) := by
   have hpos : ∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε := self_mem_nhdsWithin
-  exact tendsto_fracDiffENorm_convolution_sub (hpos.mono fun ε hε ↦ integrable_dilate hK hε)
+  exact tendsto_fracDiffENorm_convolution_sub (hpos.mono fun ε hε ↦ integrable_dilate hK hε.ne')
     (hpos.mono fun ε hε ↦ (integral_dilate K hε).trans hK1) hK.2.ne
     (hpos.mono fun ε hε ↦ (lintegral_enorm_dilate K hε).le)
     (fun _ hδ ↦ tendsto_setLIntegral_compl_ball_dilate hK hδ) hp hp' hg hgs

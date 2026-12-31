@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Weak derivatives in one dimension: the Heaviside function

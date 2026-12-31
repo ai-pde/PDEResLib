@@ -54,7 +54,7 @@ theorem ldx_mulX_bound : ∀ (l : List (Fin 3)) {w : Vel 3 → ℝ}, ContDiff �
     have h2 : |w Y| ≤ |Mw| := ((hMw Y (Metric.ball_subset_closedBall hY)).trans
       (le_abs_self _))
     simp only [List.map_nil] at h1 ⊢
-    show bracket W ^ 4 * |w Y * h Y W| ≤ _
+    change bracket W ^ 4 * |w Y * h Y W| ≤ _
     rw [abs_mul]
     have hJ : 0 ≤ bracket W ^ 4 := by have := bracket_pos W; positivity
     calc bracket W ^ 4 * (|w Y| * |h Y W|) = |w Y| * (bracket W ^ 4 * |ddL [] h Y W|) := by
@@ -73,8 +73,9 @@ theorem ldx_mulX_bound : ∀ (l : List (Fin 3)) {w : Vel 3 → ℝ}, ContDiff �
       rw [ddL_perm hS (show ((i :: l).map eX).Perm (l.map eX ++ [eX i]) by
         simpa using (List.perm_append_singleton (eX (dv := 3) i) (l.map eX)).symm),
         ddL_append]
-      show ddL (l.map eX) (dd (eX i) (mulX w h)) = _
-      rw [dd_mulX hw hh.1, ddL_add (hh.1.mulX hd1) ((hh.1.deriv _).mulX hw)]
+      change ddL (l.map eX) (dd (eX i) (mulX w h)) = _
+      rw [dd_mulX (hw.differentiable (by simp)) hh.1,
+        ddL_add (hh.1.mulX hd1) ((hh.1.deriv _).mulX hw)]
     rw [e, Pi.add_apply, Pi.add_apply]
     have hJ : 0 ≤ bracket W ^ 4 := by have := bracket_pos W; positivity
     calc bracket W ^ 4 * |ddL (l.map eX) (mulX (dX (eX (dv := 3) i).1 w) h) Y W +
@@ -101,7 +102,7 @@ theorem LDX.add {f g : PhaseFn} (hf : FMAux.LDX f) (hg : FMAux.LDX g) :
   obtain ⟨C1, hC1⟩ := hf.2 l X₀
   obtain ⟨C2, hC2⟩ := hg.2 l X₀
   refine ⟨C1 + C2, fun Y hY W ↦ ?_⟩
-  show bracket W ^ 4 * |ddL (l.map eX) (f + g) Y W| ≤ _
+  change bracket W ^ 4 * |ddL (l.map eX) (f + g) Y W| ≤ _
   rw [ddL_add hf.1 hg.1, Pi.add_apply, Pi.add_apply]
   have hJ : 0 ≤ bracket W ^ 4 := by have := bracket_pos W; positivity
   calc bracket W ^ 4 * |ddL (l.map eX) f Y W + ddL (l.map eX) g Y W|
@@ -131,7 +132,7 @@ theorem sum_pdX_H {f G : PhaseFn} (hf : Sm f) (hG : Sm G) (X V : Vel 3) :
   have e : ∀ j : Fin 3, pdX j (fun Y W ↦ W j * (f Y W * G Y W)) X V =
       V j * fderiv ℝ (fun Y ↦ f Y V * G Y V) X (ê j) := by
     intro j
-    show fderiv ℝ (fun Y ↦ V j * (f Y V * G Y V)) X (ê j) = _
+    change fderiv ℝ (fun Y ↦ V j * (f Y V * G Y V)) X (ê j) = _
     rw [fderiv_const_mul hfg]; rfl
   simp_rw [e]
   have h2 : ∑ j : Fin 3, V j * fderiv ℝ (fun Y ↦ f Y V * G Y V) X (ê j) =

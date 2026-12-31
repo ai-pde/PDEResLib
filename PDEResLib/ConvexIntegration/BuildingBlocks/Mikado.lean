@@ -1,6 +1,5 @@
 import PDEResLib.ConvexIntegration.BuildingBlocks.PeriodicBump
 import PDEResLib.ConvexIntegration.Torus.Slices
-import PDEResLib.ConvexIntegration.Torus.Calculus
 
 /-!
 # Mikado densities and fields (Proposition 4.1 of Modena–Székelyhidi), I: construction
@@ -96,7 +95,8 @@ theorem IsPeriodic.pipe (μ : ℝ) (j : Fin d) : IsPeriodic (ConvexIntegration.p
 /-- If `2 ≤ μ`, then `pipe P μ j` is smooth. -/
 theorem contDiff_pipe (hμ : 2 ≤ μ) (j : Fin d) : ContDiff ℝ ∞ (pipe P μ j) := by
   rw [pipe_eq_prod_fun]
-  exact contDiff_prod' fun i _ ↦ (pipeFactor_contDiff P hμ j i).comp (contDiff_apply ℝ (fun _ ↦ ℝ) i)
+  exact contDiff_prod' fun i _ ↦
+    (pipeFactor_contDiff P hμ j i).comp (contDiff_apply ℝ (fun _ ↦ ℝ) i)
 
 /-- If `2 ≤ μ`, then `pipe P μ j` is continuous. -/
 theorem continuous_pipe (hμ : 2 ≤ μ) (j : Fin d) : Continuous (pipe P μ j) :=
@@ -244,8 +244,8 @@ theorem fract_contra {j k : Fin d} (hjk : j ≠ k) {s : ℝ} (hμ : 2 * d < μ)
   have hq0 : q ≠ 0 := by
     intro h0
     have h0' : (k : ℤ) - j = n * d := by linear_combination h0
-    have hk : (k : ℤ) < d := by exact_mod_cast k.2
-    have hj : (j : ℤ) < d := by exact_mod_cast j.2
+    have hk : (k : ℤ) < d := by exact_mod_cast k.isLt
+    have hj : (j : ℤ) < d := by exact_mod_cast j.isLt
     have hk0 : (0 : ℤ) ≤ k := by positivity
     have hj0 : (0 : ℤ) ≤ j := by positivity
     have hd' : (0 : ℤ) < d := by exact_mod_cast Fin.pos j

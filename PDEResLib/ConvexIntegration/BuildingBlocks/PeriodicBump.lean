@@ -1,11 +1,7 @@
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
 # One-dimensional profiles and their periodized concentrations
@@ -17,8 +13,8 @@ smooth `φ : ℝ → ℝ` supported in `(0,1)` with `∫ φ = 0` and `∫ φ² =
   `pbump μ φ t = φ (μ · fract t)`,
 
 is a `1`-periodic smooth function supported in the thin set `{fract t < 1/μ}`, with
-`∫₀¹ G (pbump μ φ) = μ⁻¹ ∫_ℝ G ∘ φ` for every continuous `G` with `G 0 = 0`
-(`integral_Icc_comp_pbump`): in particular `∫₀¹ pbump = 0`, `∫₀¹ pbump² = μ⁻¹`,
+`∫₀¹ G (pbump μ φ) = μ⁻¹ ∫_ℝ G ∘ φ` for every `G` with `G 0 = 0`
+(`pbump.integral_Icc_comp`): in particular `∫₀¹ pbump = 0`, `∫₀¹ pbump² = μ⁻¹`,
 `‖pbump‖_{L^r(0,1)}^r = μ⁻¹ ‖φ‖_{L^r(ℝ)}^r`. Its derivative is `μ · pbump μ (deriv φ)`
 (`deriv_pbump`).
 -/
@@ -105,7 +101,7 @@ theorem exists_profile : Nonempty Profile := by
     intro t ht
     by_cases h1 : b t = 0
     · have h2 : b (t - 1 / 2) ≠ 0 := fun h ↦ ht (by
-        show b t - b (t - 1 / 2) = 0; rw [h1, h, sub_zero])
+        change b t - b (t - 1 / 2) = 0; rw [h1, h, sub_zero])
       have := hsupp _ h2
       constructor <;> linarith [this.1, this.2]
     · have := hsupp _ h1
@@ -135,7 +131,7 @@ theorem exists_profile : Nonempty Profile := by
       have := hsupp _ h
       norm_num at this
     rw [Function.mem_support]
-    show (b (1 / 4) - b (1 / 4 - 1 / 2)) ^ 2 ≠ 0
+    change (b (1 / 4) - b (1 / 4 - 1 / 2)) ^ 2 ≠ 0
     rw [h1, h2]; norm_num
   set c : ℝ := (∫ t, φ₀ t ^ 2) ^ (-(1 / 2 : ℝ)) with hc
   have hc0 : 0 < c := Real.rpow_pos_of_pos hpos _
@@ -221,7 +217,7 @@ theorem continuous (hφ : ContDiff ℝ ∞ φ) (hsupp : ∀ s, φ s ≠ 0 → s 
   (contDiff hφ hsupp hμ).continuous
 
 /-- `(pbump μ φ)' = μ · pbump μ φ'`. -/
-theorem deriv_eq (hφ : ContDiff ℝ ∞ φ) (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1) (hμ : 2 ≤ μ) :
+theorem deriv_eq (hφ : Differentiable ℝ φ) (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1) (hμ : 2 ≤ μ) :
     deriv (pbump μ φ) = fun t ↦ μ * pbump μ (deriv φ) t := by
   funext t₀
   rw [(eventuallyEq hsupp hμ t₀).deriv_eq]
@@ -229,7 +225,7 @@ theorem deriv_eq (hφ : ContDiff ℝ ∞ φ) (hsupp : ∀ s, φ s ≠ 0 → s �
     ((hasDerivAt_id t₀).sub (hasDerivAt_const t₀ _)).const_mul μ
   have hd : HasDerivAt (fun t ↦ φ (μ * (t - ⌊t₀⌋)))
       (deriv φ (μ * (t₀ - ⌊t₀⌋)) * (μ * (1 - 0))) t₀ :=
-    (hφ.differentiable (by simp) _).hasDerivAt.comp t₀ hinner
+    (hφ _).hasDerivAt.comp t₀ hinner
   rw [hd.deriv, sub_zero, mul_one, mul_comm, pbump, ← Int.self_sub_floor]
 
 /-- Assume `∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1`, `0 < μ`, and `μ⁻¹ ≤ Int.fract t`. Then `pbump μ φ
@@ -250,9 +246,9 @@ theorem fract_lt_of_ne_zero (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1
   by_contra h
   exact ht (eq_zero_of_inv_le_fract hsupp hμ (not_lt.1 h))
 
-/-- `∫₀¹ G (pbump μ φ) = μ⁻¹ ∫_ℝ G ∘ φ` for continuous `G` with `G 0 = 0`, `μ ≥ 1`. -/
-theorem integral_Icc_comp (_hφ : Continuous φ) (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1)
-    (hμ : 1 ≤ μ) {G : ℝ → ℝ} (_hG : Continuous G) (hG0 : G 0 = 0) :
+/-- `∫₀¹ G (pbump μ φ) = μ⁻¹ ∫_ℝ G ∘ φ` for `G` with `G 0 = 0`, `μ ≥ 1`. -/
+theorem integral_Icc_comp (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1)
+    (hμ : 1 ≤ μ) {G : ℝ → ℝ} (hG0 : G 0 = 0) :
     ∫ t in Icc (0 : ℝ) 1, G (pbump μ φ t) = μ⁻¹ * ∫ s, G (φ s) := by
   have hμ0 : 0 < μ := by linarith
   have h1 : ∫ t in Icc (0 : ℝ) 1, G (pbump μ φ t) = ∫ t in (0 : ℝ)..1, G (φ (μ * t)) := by

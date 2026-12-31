@@ -293,7 +293,8 @@ theorem measure_estimate_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤
     (by
       rw [show (fun x ↦ t⁻¹ * (ρ ^ 2 * f (T x))) = (t⁻¹ * ρ ^ 2) • fun x ↦ f (z + ρ • x) by
         funext x; simp [hT, mul_assoc],
-        eLpNorm_const_smul, eLpNorm_comp_affine hd z hρ (hg := hfm), Real.eNorm_of_nonneg (by positivity),
+        eLpNorm_const_smul, eLpNorm_comp_affine hd z hρ (hg := hfm),
+          Real.eNorm_of_nonneg (by positivity),
         ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
       calc ENNReal.ofReal (t⁻¹ * ρ ^ 2 * ρ⁻¹) * eLpNorm f d (volume.restrict Ω)
           = ENNReal.ofReal t⁻¹ * (ENNReal.ofReal ρ * eLpNorm f d (volume.restrict Ω)) := by

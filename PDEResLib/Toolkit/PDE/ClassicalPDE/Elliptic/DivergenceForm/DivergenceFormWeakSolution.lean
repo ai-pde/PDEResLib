@@ -21,10 +21,15 @@ variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 /-- **Bounded measurable symmetric uniformly elliptic coefficients** `A = (a_{ij})`:
 `λ Σξᵢ² ≤ Σ a_{ij} ξᵢ ξⱼ ≤ Λ Σξᵢ²`. -/
 structure EllipticCoeffs (d : ℕ) (lam Lam : ℝ) where
+  /-- The coefficients `a_{ij}(x)`. -/
   a : Fin d → Fin d → EuclideanSpace ℝ (Fin d) → ℝ
+  /-- The coefficients are measurable. -/
   measurable : ∀ i j, Measurable (a i j)
+  /-- The coefficient matrix is symmetric. -/
   symm : ∀ i j x, a i j x = a j i x
+  /-- The ellipticity bound from below with constant `λ`. -/
   lower : ∀ x (ξ : Fin d → ℝ), lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a i j x * ξ i * ξ j
+  /-- The bound from above with constant `Λ`. -/
   upper : ∀ x (ξ : Fin d → ℝ), ∑ i, ∑ j, a i j x * ξ i * ξ j ≤ Lam * ∑ i, ξ i ^ 2
 
 variable {lam Lam : ℝ} (A : EllipticCoeffs d lam Lam)
@@ -342,7 +347,7 @@ private lemma inner_eq_sq (a : ℝ) : @inner ℝ ℝ _ a a = a ^ 2 := by
   rw [Real.inner_apply, sq]
 
 /-- **Ellipticity integrated**: `λ ∫|Du|² ≤ a(u,u)`. -/
-theorem le_coeffForm_self (hlam : 0 ≤ lam) (u : WkpSpace volume Ω 2 1 ℝ) :
+theorem le_coeffForm_self (u : WkpSpace volume Ω 2 1 ℝ) :
     lam * dirichletEnergy u ≤ coeffForm A u u := by
   simp only [coeffForm, dirichletEnergy_eq_sum]
   -- Convert double-sum-of-integrals to integral-of-double-sum
@@ -385,7 +390,7 @@ theorem le_coeffForm_self (hlam : 0 ≤ lam) (u : WkpSpace volume Ω 2 1 ℝ) :
       congr 1; ext i; congr 1; ext j; ring
 
 /-- **Upper bound**: `a(u,u) ≤ Λ E(u)`. -/
-theorem coeffForm_self_le (hlam : 0 ≤ lam) (u : WkpSpace volume Ω 2 1 ℝ) :
+theorem coeffForm_self_le (u : WkpSpace volume Ω 2 1 ℝ) :
     coeffForm A u u ≤ Lam * dirichletEnergy u := by
   simp only [coeffForm, dirichletEnergy_eq_sum]
   have hinner : ∀ i : Fin d, ∑ j, ∫ x in Ω, A.a i j x * u.partialDerivLp j le_rfl x *
@@ -432,9 +437,9 @@ theorem abs_coeffForm_le [NeZero d] (hlam : 0 ≤ lam) (u v : WkpSpace volume Ω
   set av := coeffForm A v v
   set auv := coeffForm A u v
   have hau_nn : 0 ≤ au := le_trans (mul_nonneg hlam (dirichletEnergy_nonneg u))
-    (le_coeffForm_self A hlam u)
+    (le_coeffForm_self A u)
   have hav_nn : 0 ≤ av := le_trans (mul_nonneg hlam (dirichletEnergy_nonneg v))
-    (le_coeffForm_self A hlam v)
+    (le_coeffForm_self A v)
   -- ∀ t, 0 ≤ a(u+tv, u+tv) = au + 2t·auv + t²·av
   have hquad : ∀ t : ℝ, 0 ≤ au + 2 * t * auv + t ^ 2 * av := by
     intro t
@@ -450,7 +455,7 @@ theorem abs_coeffForm_le [NeZero d] (hlam : 0 ≤ lam) (u v : WkpSpace volume Ω
           coeffForm_smul_right A v t v,
           coeffForm_comm A (t • v) u,
           coeffForm_smul_right A u t v]; ring
-    linarith [le_coeffForm_self A hlam (u + t • v),
+    linarith [le_coeffForm_self A (u + t • v),
       mul_nonneg hlam (dirichletEnergy_nonneg (u + t • v))]
   -- Discriminant: auv² ≤ au · av
   have discrim : auv ^ 2 ≤ au * av := by
@@ -472,8 +477,8 @@ theorem abs_coeffForm_le [NeZero d] (hlam : 0 ≤ lam) (u v : WkpSpace volume Ω
         linarith
       rw [hauv0, hav0, sq, mul_zero, mul_zero] at h; linarith
   -- au ≤ Lam · E(u) and av ≤ Lam · E(v)
-  have hau_up := coeffForm_self_le A hlam u
-  have hav_up := coeffForm_self_le A hlam v
+  have hau_up := coeffForm_self_le A u
+  have hav_up := coeffForm_self_le A v
   have hEu := dirichletEnergy_nonneg u
   have hEv := dirichletEnergy_nonneg v
   have hLam_nn : 0 ≤ Lam := by
@@ -517,7 +522,7 @@ theorem IsCoeffWeakSolution.dirichletEnergy_le [NeZero d] (hlam : 0 < lam)
   have htest := hv.2 (v - g) hv.1
   rw [coeffForm_sub_right A] at htest
   have hcf_eq : coeffForm A v v = coeffForm A v g := by linarith
-  have hle := le_coeffForm_self A hlam' v
+  have hle := le_coeffForm_self A v
   have habs := abs_coeffForm_le A hlam' v g
   have hEv := dirichletEnergy_nonneg v
   have hEg := dirichletEnergy_nonneg g

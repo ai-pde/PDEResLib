@@ -8,8 +8,8 @@ Copied from `Galerkin/Tests/Problem105/Space.lean`; declarations renamed.
 
 Because of the loss of a derivative,
 the solution map of the linearized problem is a contraction only
-in a weaker norm (`L²`) on an `Hˢ`-bounded set: this is Kato's two-norm scheme (`Hyperbolic/Kato/Basic.lean`). The
-space is
+in a weaker norm (`L²`) on an `Hˢ`-bounded set: this is Kato's two-norm scheme
+(`Hyperbolic/Kato/Basic.lean`). The space is
 
   `X_{T,R} = Kato.paths T B_R = {g ∈ C([0,T]; L²) : g(t) ∈ B_R for all t}`,
   `B_R = VectorField.inclusion(Hˢ_σ ∩ B̄_R(0)) ⊂ L²`,
@@ -53,12 +53,13 @@ theorem isClosed_ballL2 (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (R : ℝ) :
       dist_zero_right]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, ⟨x.2, by simpa using hx⟩, (l2emb_apply hs x).symm⟩
+    exact ⟨x, ⟨x.property, by simpa using hx⟩, (l2emb_apply hs x).symm⟩
   · rintro ⟨x, ⟨hx, hxR⟩, rfl⟩
     exact ⟨⟨x, hx⟩, by simpa using hxR, l2emb_apply hs ⟨x, hx⟩⟩
 
 /-- The fixed-point space `X_{T,R} = {g ∈ C([0,T]; L²) : g(t) ∈ B_R ∀ t}`. -/
-noncomputable abbrev eulerSpace (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (T R : ℝ) : Set C(Icc (0 : ℝ) T,
+noncomputable abbrev eulerSpace (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (T R : ℝ) :
+    Set C(Icc (0 : ℝ) T,
     VectorField d 0) :=
   Kato.paths T (ballL2 hs R)
 
@@ -70,7 +71,7 @@ theorem stronglyMeasurable_lift (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T R :
   -- `P_N x ∈ Hˢ_σ` for `x ∈ Hˢ_σ`
   have hmem : ∀ N (x : Solenoidal d s), projSmooth N h0 (l2emb hs x) ∈ solenoidal d s := fun N x ↦
       by
-    obtain ⟨hr, hd⟩ := x.2
+    obtain ⟨hr, hd⟩ := x.property
     refine ⟨fun i k ↦ ?_, fun k ↦ ?_⟩
     · have := (IsReal.proj N hr) i k
       simpa only [l2emb_apply, coeff_projSmooth, coeff_inclusion, coeff_proj] using this

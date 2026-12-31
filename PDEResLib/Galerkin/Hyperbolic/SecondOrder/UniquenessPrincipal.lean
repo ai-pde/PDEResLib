@@ -34,14 +34,14 @@ variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Complet
 /-- Product rule for two Bochner primitives `∫₀ᵗ y` and `c + ∫₀ᵗ q` in `V`. -/
 private lemma inner_primitive {s : ℝ} (hs : 0 ≤ s) {y q : ℝ → V}
     (hy : IntervalIntegrable y volume 0 s) (hq : IntervalIntegrable q volume 0 s) (c : V)
-    {v : ℝ → V} (hv : ∀ t, v t = c + ∫ τ in (0:ℝ)..t, q τ) :
-    IntervalIntegrable (fun t ↦ ⟪y t, v t⟫ + ⟪∫ τ in (0:ℝ)..t, y τ, q t⟫) volume 0 s ∧
-      ∫ t in (0:ℝ)..s, (⟪y t, v t⟫ + ⟪∫ τ in (0:ℝ)..t, y τ, q t⟫)
-        = ⟪∫ τ in (0:ℝ)..s, y τ, v s⟫ := by
+    {v : ℝ → V} (hv : ∀ t, v t = c + ∫ τ in (0 : ℝ)..t, q τ) :
+    IntervalIntegrable (fun t ↦ ⟪y t, v t⟫ + ⟪∫ τ in (0 : ℝ)..t, y τ, q t⟫) volume 0 s ∧
+      ∫ t in (0 : ℝ)..s, (⟪y t, v t⟫ + ⟪∫ τ in (0 : ℝ)..t, y τ, q t⟫)
+        = ⟪∫ τ in (0 : ℝ)..s, y τ, v s⟫ := by
   have hyI : IntegrableOn y (Ioo 0 s) := (intervalIntegrable_iff_integrableOn_Ioo_of_le hs).1 hy
   have hqI : IntegrableOn q (Ioo 0 s) := (intervalIntegrable_iff_integrableOn_Ioo_of_le hs).1 hq
   have hsub : ∀ {g : ℝ → V}, IntervalIntegrable g volume 0 s → ∀ x ∈ Icc 0 s, ∀ t ∈ Icc 0 s,
-      (∫ τ in (0:ℝ)..t, g τ) - ∫ τ in (0:ℝ)..x, g τ = ∫ τ in x..t, g τ := fun hg x hx t ht ↦
+      (∫ τ in (0 : ℝ)..t, g τ) - ∫ τ in (0 : ℝ)..x, g τ = ∫ τ in x..t, g τ := fun hg x hx t ht ↦
     intervalIntegral.integral_interval_sub_left
       (hg.mono_set (uIcc_subset_uIcc left_mem_uIcc (by rw [uIcc_of_le hs]; exact ht)))
       (hg.mono_set (uIcc_subset_uIcc left_mem_uIcc (by rw [uIcc_of_le hs]; exact hx)))
@@ -58,13 +58,14 @@ private lemma inner_primitive {s : ℝ} (hs : 0 ≤ s) {y q : ℝ → V}
     sub_zero] at h
   exact h
 
+omit [InnerProductSpace ℝ V] in
 /-- Energy for a time-dependent symmetric form along `v = c + ∫₀ᵗ q`:
 `|a(s; v, v) − a(r; v, v) − 2∫ᵣˢ a(q, v)| ≤ |K| ∫ᵣˢ ‖v‖²` (the `∂ₜa` error). -/
-private lemma form_energy {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K : ℝ}
+private lemma form_energy [NormedSpace ℝ V] {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K : ℝ}
     (hb : ∀ t x y, |a t x y| ≤ M * ‖x‖ * ‖y‖) (hsymm : ∀ t x y, a t x y = a t y x)
     (hlip : ∀ s t x y, |a t x y - a s x y| ≤ K * |t - s| * ‖x‖ * ‖y‖)
     {r s : ℝ} (hr : 0 ≤ r) (hrs : r ≤ s) {q : ℝ → V} (hq : IntervalIntegrable q volume 0 s)
-    (c : V) {v : ℝ → V} (hv : ∀ t, v t = c + ∫ τ in (0:ℝ)..t, q τ) :
+    (c : V) {v : ℝ → V} (hv : ∀ t, v t = c + ∫ τ in (0 : ℝ)..t, q τ) :
     IntervalIntegrable (fun t ↦ a t (q t) (v t)) volume r s ∧
       |a s (v s) (v s) - a r (v r) (v r) - 2 * ∫ t in r..s, a t (q t) (v t)|
         ≤ |K| * ∫ t in r..s, ‖v t‖ ^ 2 := by
@@ -81,7 +82,7 @@ private lemma form_energy {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K : ℝ}
   have hb' : ∀ t x y, |a t x y| ≤ |M| * ‖x‖ * ‖y‖ := fun t x y ↦
     (hb t x y).trans (by gcongr; exact le_abs_self M)
   have hvc : ContinuousOn v (uIcc 0 s) := by
-    have h := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := (0:ℝ))
+    have h := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := (0 : ℝ))
       (b := s) (f := q) ((intervalIntegrable_iff_integrableOn_Icc_of_le hs).1 hq |>.mono_set
         (by rw [uIcc_of_le hs]))
     exact (continuousOn_const.add h).congr fun t _ ↦ hv t
@@ -95,7 +96,7 @@ private lemma form_energy {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K : ℝ}
     · exact UniquenessAux.aestronglyMeasurable_apply_apply a hmeas hq.def'.aestronglyMeasurable
         ((hvc.mono uIoc_subset_uIcc).aestronglyMeasurable measurableSet_uIoc)
     · refine (ae_restrict_iff' measurableSet_uIoc).2 (Eventually.of_forall fun τ hτ ↦ ?_)
-      show ‖a τ (q τ) (v τ)‖ ≤ ‖q τ‖ * (|M| * R)
+      change ‖a τ (q τ) (v τ)‖ ≤ ‖q τ‖ * (|M| * R)
       rw [Real.norm_eq_abs]
       calc |a τ (q τ) (v τ)| ≤ |M| * ‖q τ‖ * ‖v τ‖ := hb' _ _ _
         _ ≤ |M| * ‖q τ‖ * R := by gcongr; exact hR τ (uIoc_subset_uIcc hτ)
@@ -191,14 +192,122 @@ private lemma form_energy {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K : ℝ}
   exact h
 
 
-omit [CompleteSpace V] in
+omit [CompleteSpace V] [InnerProductSpace ℝ V] in
 /-- A family of functionals vanishing a.e. on each vector vanishes a.e. (`V` separable). -/
-private lemma ae_eq_zero_of_forall [TopologicalSpace.SeparableSpace V] {μ : Measure ℝ}
+private lemma ae_eq_zero_of_forall [NormedSpace ℝ V]
+    [TopologicalSpace.SeparableSpace V] {μ : Measure ℝ}
     {L : ℝ → StrongDual ℝ V} (h : ∀ x, ∀ᵐ t ∂μ, L t x = 0) : ∀ᵐ t ∂μ, L t = 0 := by
   obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense V
   filter_upwards [(ae_ball_iff hDc).2 fun x _ ↦ h x] with t ht
   exact ContinuousLinearMap.ext fun x ↦
     congrFun (Continuous.ext_on hDd (L t).continuous continuous_const ht) x
+
+/-- Continuation in time: if `uc` and `W` vanish up to `r`, they vanish for a further time `δ` (step
+in the proof of `pointwise_principal_eq_zero`). -/
+private theorem pointwise_principal_eq_zero_hstep {V : Type u_1} {H : Type u_2}
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] [CompleteSpace H] {G : GelfandTriple V H}
+    {a₀ a₁ : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K θ γ : ℝ} (ha : SecondOrderForm G a₀ a₁ M K θ γ) {T : ℝ}
+    {u : ℝ → V} {uc : ℝ → H} (hucc : ContinuousOn uc (Icc 0 T))
+    (huc_ae : ∀ᵐ (t : ℝ) ∂volume.restrict (Ioc 0 T), uc t = (G.ι : V → H) (u t))
+    (hTI : uIcc 0 T = Icc 0 T) (huI : IntervalIntegrable u volume 0 T) {W : ℝ → V}
+    (hW_def : W = fun t ↦ ∫ τ in (0 : ℝ)..t, u τ) (hWc : ContinuousOn W (Icc 0 T))
+    (hkey : ∀ r s, 0 ≤ r → r ≤ s → s ≤ T → (∀ᵐ t ∂(volume.restrict (Ioc (0 : ℝ) r)), u t = 0) → W r
+    = 0 → ‖uc s‖ ^ 2 + a₀ r (W s) (W s) ≤ |K| * ∫ t in r..s, ‖W s - W t‖ ^ 2) (hθ : 0 < θ) {κ : ℝ}
+    (hκ_def : κ = min 1 θ) (hκ0 : 0 < κ) (hκθ : κ ≤ θ) (hκ1 : κ ≤ 1) {δ : ℝ}
+    (hδ_def : δ = κ / (4 * (|γ| + 4 * |K| + 1))) (hδ0 : 0 < δ) (hδc : (|γ| + 4 * |K|) * δ ≤ κ / 4)
+    (hδ1 : δ ≤ 1) :
+    ∀ r ∈ Icc 0 T, (∀ t ∈ Icc 0 r, uc t = 0 ∧ W t = 0) → ∀ t ∈ Icc r (min (r + δ) T), uc t = 0 ∧ W t
+    = 0 := by
+  subst hδ_def hκ_def hW_def
+  set W : ℝ → V := fun t ↦ ∫ τ in (0 : ℝ)..t, u τ with hW_def
+  set κ : ℝ := min 1 θ with hκ_def
+  set δ : ℝ := κ / (4 * (|γ| + 4 * |K| + 1)) with hδ_def
+  intro r hr hzero
+  set R := min (r + δ) T with hR
+  have hrR : r ≤ R := le_min (by linarith) hr.2
+  have hRT : R ≤ T := min_le_right _ _
+  have hRsub : Icc r R ⊆ Icc 0 T := Icc_subset_Icc hr.1 hRT
+  have hWr : W r = 0 := (hzero r ⟨hr.1, le_rfl⟩).2
+  have hu0 : ∀ᵐ t ∂(volume.restrict (Ioc (0 : ℝ) r)), u t = 0 := by
+    filter_upwards [ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right hr.2) huc_ae,
+      ae_restrict_mem measurableSet_Ioc] with t h1 h2
+    exact G.injective (by rw [← h1, (hzero t (Ioc_subset_Icc_self h2)).1, map_zero])
+  obtain ⟨s, hs, hmax⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.2 hrR)
+    ((hucc.mono hRsub).norm.add (hWc.mono hRsub).norm)
+  have hmax' : ∀ t ∈ Icc r R, ‖uc t‖ + ‖W t‖ ≤ ‖uc s‖ + ‖W s‖ := fun t ht ↦ hmax ht
+  have hsT : s ≤ T := hs.2.trans hRT
+  have hsr : s - r ≤ δ := by have := hs.2.trans (min_le_left _ _); linarith
+  have hk := hkey r s hr.1 hs.1 hsT hu0 hWr
+  have hg := ha.garding r (W s)
+  set ρ := ‖uc s‖ + ‖W s‖ with hρ
+  have hsI : uIcc r s ⊆ uIcc 0 T := uIcc_subset_uIcc (by rw [hTI]; exact hr)
+    (by rw [hTI]; exact ⟨hr.1.trans hs.1, hsT⟩)
+  -- `‖ιW(s)‖ ≤ δρ`, since `ιW(s) = ∫ᵣˢ uc`
+  have hιW : ‖G.ι (W s)‖ ≤ δ * ρ := by
+    have h1 : W s = ∫ t in r..s, u t := by
+      rw [← sub_zero (W s), ← hWr]
+      exact intervalIntegral.integral_interval_sub_left
+        (huI.mono_set (uIcc_subset_uIcc left_mem_uIcc (hsI right_mem_uIcc)))
+        (huI.mono_set (uIcc_subset_uIcc left_mem_uIcc (hsI left_mem_uIcc)))
+    have h2 : G.ι (W s) = ∫ t in r..s, uc t := by
+      rw [h1, ← G.ι.intervalIntegral_comp_comm (huI.mono_set hsI)]
+      refine intervalIntegral.integral_congr_ae ?_
+      rw [uIoc_of_le hs.1]
+      filter_upwards [(ae_restrict_iff' measurableSet_Ioc).1 huc_ae] with t h ht
+      exact (h ⟨hr.1.trans_lt ht.1, ht.2.trans hsT⟩).symm
+    rw [h2]
+    refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := ρ) fun t ht ↦ ?_).trans ?_
+    · rw [uIoc_of_le hs.1] at ht
+      linarith [hmax' t ⟨ht.1.le, ht.2.trans hs.2⟩, norm_nonneg (W t)]
+    · rw [abs_of_nonneg (sub_nonneg.2 hs.1), mul_comm]
+      exact mul_le_mul_of_nonneg_right hsr (add_nonneg (norm_nonneg _) (norm_nonneg _))
+  -- `∫ᵣˢ ‖W(s) − W(t)‖² ≤ δ (2ρ)²`
+  have hint : ∫ t in r..s, ‖W s - W t‖ ^ 2 ≤ δ * (2 * ρ) ^ 2 := by
+    refine (le_abs_self _).trans ?_
+    rw [← Real.norm_eq_abs]
+    refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := (2 * ρ) ^ 2)
+      fun t ht ↦ ?_).trans ?_
+    · rw [uIoc_of_le hs.1] at ht
+      have h1 := hmax' t ⟨ht.1.le, ht.2.trans hs.2⟩
+      rw [norm_pow, norm_norm]
+      refine pow_le_pow_left₀ (norm_nonneg _) ((norm_sub_le _ _).trans ?_) 2
+      linarith [norm_nonneg (uc t), norm_nonneg (uc s)]
+    · rw [abs_of_nonneg (sub_nonneg.2 hs.1), mul_comm]
+      exact mul_le_mul_of_nonneg_right hsr (sq_nonneg _)
+  -- absorb
+  have hX : ‖uc s‖ ^ 2 + θ * ‖W s‖ ^ 2 ≤ (|γ| + 4 * |K|) * δ * ρ ^ 2 := by
+    have e1 : γ * ‖G.ι (W s)‖ ^ 2 ≤ |γ| * (δ * ρ) ^ 2 :=
+      (mul_le_mul_of_nonneg_right (le_abs_self γ) (sq_nonneg _)).trans
+        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hιW 2) (abs_nonneg _))
+    have e2 : |K| * ∫ t in r..s, ‖W s - W t‖ ^ 2 ≤ |K| * (δ * (2 * ρ) ^ 2) :=
+      mul_le_mul_of_nonneg_left hint (abs_nonneg _)
+    have e3 : |γ| * (δ * ρ) ^ 2 ≤ |γ| * δ * ρ ^ 2 := by
+      rw [mul_pow, ← mul_assoc]
+      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+        (pow_le_of_le_one hδ0.le hδ1 two_ne_zero) (abs_nonneg _)) (sq_nonneg _)
+    have e4 : |K| * (δ * (2 * ρ) ^ 2) = 4 * |K| * δ * ρ ^ 2 := by ring
+    linarith
+  have hρ2 : ρ ^ 2 ≤ 2 * (‖uc s‖ ^ 2 + ‖W s‖ ^ 2) := by
+    have : ρ ^ 2 + (‖uc s‖ - ‖W s‖) ^ 2 = 2 * (‖uc s‖ ^ 2 + ‖W s‖ ^ 2) := by rw [hρ]; ring
+    linarith [sq_nonneg (‖uc s‖ - ‖W s‖)]
+  have hlow : κ * (‖uc s‖ ^ 2 + ‖W s‖ ^ 2) ≤ ‖uc s‖ ^ 2 + θ * ‖W s‖ ^ 2 := by
+    rw [mul_add]
+    linarith [mul_le_of_le_one_left (sq_nonneg ‖uc s‖) hκ1,
+      mul_le_mul_of_nonneg_right hκθ (sq_nonneg ‖W s‖)]
+  have hzero2 : ‖uc s‖ ^ 2 + ‖W s‖ ^ 2 ≤ 0 := by
+    set X := ‖uc s‖ ^ 2 + ‖W s‖ ^ 2
+    have h1 := mul_le_mul_of_nonneg_left hρ2 (by positivity : (0 : ℝ) ≤ (|γ| + 4 * |K|) * δ)
+    have h2 := mul_le_mul_of_nonneg_right hδc (by positivity : (0 : ℝ) ≤ 2 * X)
+    have h3 : κ * X ≤ 0 := by linarith
+    by_contra h
+    linarith [mul_pos hκ0 (not_le.1 h)]
+  have hρ0 : ρ ≤ 0 :=
+    (pow_eq_zero_iff two_ne_zero).1 (le_antisymm (by linarith) (sq_nonneg ρ)) |>.le
+  intro t ht
+  have h := (hmax' t ht).trans hρ0
+  exact ⟨norm_eq_zero.1 (by linarith [norm_nonneg (uc t), norm_nonneg (W t)]),
+    norm_eq_zero.1 (by linarith [norm_nonneg (uc t), norm_nonneg (W t)])⟩
 
 /-- **Uniqueness for the principal part**: zero data and zero forcing force `u = 0`. -/
 theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
@@ -223,8 +332,8 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 ((ContinuousLinearMap.comp_memLp'
       (InnerProductSpace.toDual ℝ V).symm.toLinearIsometry.toContinuousLinearMap hz).integrable
         one_le_two)
-  have hwcF : ∀ t ∈ Icc 0 T, ∀ x, wc t x = ⟪∫ τ in (0:ℝ)..t, zr τ, x⟫ := by
-    have hF : ∀ x, ∀ t ∈ Icc 0 T, ⟪∫ τ in (0:ℝ)..t, zr τ, x⟫ = ∫ τ in (0:ℝ)..t, z τ x := by
+  have hwcF : ∀ t ∈ Icc 0 T, ∀ x, wc t x = ⟪∫ τ in (0 : ℝ)..t, zr τ, x⟫ := by
+    have hF : ∀ x, ∀ t ∈ Icc 0 T, ⟪∫ τ in (0 : ℝ)..t, zr τ, x⟫ = ∫ τ in (0 : ℝ)..t, z τ x := by
       intro x t ht
       have h := (innerSL ℝ x).intervalIntegral_comp_comm
         (hzrI.mono_set (uIcc_subset_uIcc left_mem_uIcc (hTI ▸ ht)))
@@ -232,8 +341,8 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
       rw [real_inner_comm, ← h]
       exact intervalIntegral.integral_congr fun τ _ ↦ by
         rw [real_inner_comm, hzr, InnerProductSpace.toDual_symm_apply]
-    have hFc : ContinuousOn (fun t ↦ ∫ τ in (0:ℝ)..t, zr τ) (Icc 0 T) := by
-      have h := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := (0:ℝ))
+    have hFc : ContinuousOn (fun t ↦ ∫ τ in (0 : ℝ)..t, zr τ) (Icc 0 T) := by
+      have h := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := (0 : ℝ))
         (b := T) (f := zr)
         ((intervalIntegrable_iff_integrableOn_Icc_of_le hT.le).1 hzrI |>.mono_set (by rw [hTI]))
       rwa [hTI] at h
@@ -243,8 +352,8 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
     obtain ⟨c, hc⟩ := ((PDEResLib.TimeDependent.hasWeakLineDeriv_iff_forall_apply.1 hd).2.2
       x).exists_ae_eq_add_intervalIntegral_of_integrableOn hT (hzx.mono_set Ioo_subset_Ioc_self)
     rw [Measure.restrict_congr_set Ioo_ae_eq_Ioc] at hc
-    have hae : (fun t ↦ wc t x) =ᵐ[volume.restrict (Icc (0:ℝ) T)]
-        fun t ↦ c + ⟪∫ τ in (0:ℝ)..t, zr τ, x⟫ := by
+    have hae : (fun t ↦ wc t x) =ᵐ[volume.restrict (Icc (0 : ℝ) T)]
+        fun t ↦ c + ⟪∫ τ in (0 : ℝ)..t, zr τ, x⟫ := by
       rw [← hμ]
       filter_upwards [hwc_ae, hc, ae_restrict_mem measurableSet_Ioc] with t h1 h2 h3
       rw [h1, h2, hF x t (Ioc_subset_Icc_self h3)]
@@ -264,7 +373,7 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
   rw [restrict_Ioo_eq_restrict_Ioc] at hũae
   have hũ : EqOn ũ uc (Icc 0 T) := Measure.eqOn_Icc_of_ae_eq volume hT.ne
     (by rw [← hμ]; filter_upwards [hũae, huc_ae] with t h1 h2; rw [h1, h2]) hũc hucc
-  have hen : ∀ s ∈ Icc 0 T, ‖uc s‖ ^ 2 = 2 * ∫ t in (0:ℝ)..s, ⟪w t, G.ι (u t)⟫ := by
+  have hen : ∀ s ∈ Icc 0 T, ‖uc s‖ ^ 2 = 2 * ∫ t in (0 : ℝ)..s, ⟪w t, G.ι (u t)⟫ := by
     intro s hs
     have h := hũE 0 (left_mem_Icc.2 hT.le) s hs
     rwa [hũ hs, hũ (left_mem_Icc.2 hT.le), huc0, norm_zero, zero_pow two_ne_zero,
@@ -280,28 +389,28 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
       _ ≤ ‖w t‖ * (‖G.ι‖ * ‖u t‖) := by gcongr; exact G.ι.le_opNorm _
       _ = ‖w t‖ * ‖u t‖ * ‖G.ι‖ := by ring
   -- the primitive `W(t) = ∫₀ᵗ u`
-  set W : ℝ → V := fun t ↦ ∫ τ in (0:ℝ)..t, u τ with hW
+  set W : ℝ → V := fun t ↦ ∫ τ in (0 : ℝ)..t, u τ with hW
   have hWc : ContinuousOn W (Icc 0 T) := by
-    have h := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := (0:ℝ))
+    have h := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := (0 : ℝ))
       (b := T) (f := u) ((intervalIntegrable_iff_integrableOn_Icc_of_le hT.le).1 huI |>.mono_set
         (by rw [hTI]))
     rwa [hTI] at h
   -- **Evans' identity** with `v(t) = W(s) − W(t)`, given `u = 0` on `(0, r)`
   have hkey : ∀ r s, 0 ≤ r → r ≤ s → s ≤ T →
-      (∀ᵐ t ∂(volume.restrict (Ioc (0:ℝ) r)), u t = 0) → W r = 0 →
+      (∀ᵐ t ∂(volume.restrict (Ioc (0 : ℝ) r)), u t = 0) → W r = 0 →
       ‖uc s‖ ^ 2 + a₀ r (W s) (W s) ≤ |K| * ∫ t in r..s, ‖W s - W t‖ ^ 2 := by
     intro r s hr hrs hsT hu0 hWr
     have hs0 : 0 ≤ s := hr.trans hrs
     have hsI : uIcc 0 s ⊆ uIcc 0 T :=
       uIcc_subset_uIcc left_mem_uIcc (by rw [hTI]; exact ⟨hs0, hsT⟩)
     have hus : IntervalIntegrable u volume 0 s := huI.mono_set hsI
-    have hv : ∀ t, W s - W t = W s + ∫ τ in (0:ℝ)..t, -u τ := fun t ↦ by
+    have hv : ∀ t, W s - W t = W s + ∫ τ in (0 : ℝ)..t, -u τ := fun t ↦ by
       rw [intervalIntegral.integral_neg, sub_eq_add_neg]
     obtain ⟨-, hP⟩ := inner_primitive hs0 (hzrI.mono_set hsI) hus.neg (W s) hv
     obtain ⟨hAI, -⟩ := form_energy ha.bound₀ ha.symm₀ ha.lipschitz₀ le_rfl hs0 hus.neg (W s) hv
     obtain ⟨-, hA⟩ := form_energy ha.bound₀ ha.symm₀ ha.lipschitz₀ hr hrs hus.neg (W s) hv
     simp only [Pi.neg_apply] at hP hAI hA
-    have hae : ∀ᵐ t, t ∈ uIoc 0 s → ⟪zr t, W s - W t⟫ + ⟪∫ τ in (0:ℝ)..t, zr τ, -u t⟫
+    have hae : ∀ᵐ t, t ∈ uIoc 0 s → ⟪zr t, W s - W t⟫ + ⟪∫ τ in (0 : ℝ)..t, zr τ, -u t⟫
         = a₀ t (-u t) (W s - W t) - ⟪w t, G.ι (u t)⟫ := by
       rw [uIoc_of_le hs0]
       filter_upwards [(ae_restrict_iff' measurableSet_Ioc).1 (heq'.and hwc_ae)] with t h ht
@@ -313,17 +422,17 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
         map_neg,
         neg_apply]
       linarith
-    have h1 : ∫ t in (0:ℝ)..s, (a₀ t (-u t) (W s - W t) - ⟪w t, G.ι (u t)⟫) = 0 := by
+    have h1 : ∫ t in (0 : ℝ)..s, (a₀ t (-u t) (W s - W t) - ⟪w t, G.ι (u t)⟫) = 0 := by
       rw [← intervalIntegral.integral_congr_ae hae, hP]; simp
     rw [intervalIntegral.integral_sub hAI (hwuI.mono_set hsI)] at h1
     have hrI : r ∈ uIcc 0 s := by rw [uIcc_of_le hs0]; exact ⟨hr, hrs⟩
-    have h2 : ∫ t in (0:ℝ)..s, a₀ t (-u t) (W s - W t)
+    have h2 : ∫ t in (0 : ℝ)..s, a₀ t (-u t) (W s - W t)
         = ∫ t in r..s, a₀ t (-u t) (W s - W t) := by
       rw [← intervalIntegral.integral_add_adjacent_intervals
         (hAI.mono_set (uIcc_subset_uIcc left_mem_uIcc hrI))
         (hAI.mono_set (uIcc_subset_uIcc hrI right_mem_uIcc))]
-      have h0 : ∫ t in (0:ℝ)..r, a₀ t (-u t) (W s - W t) = 0 := by
-        rw [intervalIntegral.integral_congr_ae (g := fun _ ↦ (0:ℝ)),
+      have h0 : ∫ t in (0 : ℝ)..r, a₀ t (-u t) (W s - W t) = 0 := by
+        rw [intervalIntegral.integral_congr_ae (g := fun _ ↦ (0 : ℝ)),
           intervalIntegral.integral_zero]
         rw [uIoc_of_le hr]
         exact ((ae_restrict_iff' measurableSet_Ioc).1 hu0).mono fun t h ht ↦ by simp [h ht]
@@ -347,94 +456,10 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
         mul_le_mul_of_nonneg_right (by linarith) hδ0.le
       _ = κ / 4 := by rw [hδ]; field_simp
   have hδ1 : δ ≤ 1 :=
-    (div_le_self hκ0.le (by linarith : (1:ℝ) ≤ 4 * (|γ| + 4 * |K| + 1))).trans hκ1
-  have hstep : ∀ r ∈ Icc 0 T, (∀ t ∈ Icc 0 r, uc t = 0 ∧ W t = 0) →
-      ∀ t ∈ Icc r (min (r + δ) T), uc t = 0 ∧ W t = 0 := by
-    intro r hr hzero
-    set R := min (r + δ) T with hR
-    have hrR : r ≤ R := le_min (by linarith) hr.2
-    have hRT : R ≤ T := min_le_right _ _
-    have hRsub : Icc r R ⊆ Icc 0 T := Icc_subset_Icc hr.1 hRT
-    have hWr : W r = 0 := (hzero r ⟨hr.1, le_rfl⟩).2
-    have hu0 : ∀ᵐ t ∂(volume.restrict (Ioc (0:ℝ) r)), u t = 0 := by
-      filter_upwards [ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right hr.2) huc_ae,
-        ae_restrict_mem measurableSet_Ioc] with t h1 h2
-      exact G.injective (by rw [← h1, (hzero t (Ioc_subset_Icc_self h2)).1, map_zero])
-    obtain ⟨s, hs, hmax⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.2 hrR)
-      ((hucc.mono hRsub).norm.add (hWc.mono hRsub).norm)
-    have hmax' : ∀ t ∈ Icc r R, ‖uc t‖ + ‖W t‖ ≤ ‖uc s‖ + ‖W s‖ := fun t ht ↦ hmax ht
-    have hsT : s ≤ T := hs.2.trans hRT
-    have hsr : s - r ≤ δ := by have := hs.2.trans (min_le_left _ _); linarith
-    have hk := hkey r s hr.1 hs.1 hsT hu0 hWr
-    have hg := ha.garding r (W s)
-    set ρ := ‖uc s‖ + ‖W s‖ with hρ
-    have hsI : uIcc r s ⊆ uIcc 0 T := uIcc_subset_uIcc (by rw [hTI]; exact hr)
-      (by rw [hTI]; exact ⟨hr.1.trans hs.1, hsT⟩)
-    -- `‖ιW(s)‖ ≤ δρ`, since `ιW(s) = ∫ᵣˢ uc`
-    have hιW : ‖G.ι (W s)‖ ≤ δ * ρ := by
-      have h1 : W s = ∫ t in r..s, u t := by
-        rw [← sub_zero (W s), ← hWr]
-        exact intervalIntegral.integral_interval_sub_left
-          (huI.mono_set (uIcc_subset_uIcc left_mem_uIcc (hsI right_mem_uIcc)))
-          (huI.mono_set (uIcc_subset_uIcc left_mem_uIcc (hsI left_mem_uIcc)))
-      have h2 : G.ι (W s) = ∫ t in r..s, uc t := by
-        rw [h1, ← G.ι.intervalIntegral_comp_comm (huI.mono_set hsI)]
-        refine intervalIntegral.integral_congr_ae ?_
-        rw [uIoc_of_le hs.1]
-        filter_upwards [(ae_restrict_iff' measurableSet_Ioc).1 huc_ae] with t h ht
-        exact (h ⟨hr.1.trans_lt ht.1, ht.2.trans hsT⟩).symm
-      rw [h2]
-      refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := ρ) fun t ht ↦ ?_).trans ?_
-      · rw [uIoc_of_le hs.1] at ht
-        linarith [hmax' t ⟨ht.1.le, ht.2.trans hs.2⟩, norm_nonneg (W t)]
-      · rw [abs_of_nonneg (sub_nonneg.2 hs.1), mul_comm]
-        exact mul_le_mul_of_nonneg_right hsr (add_nonneg (norm_nonneg _) (norm_nonneg _))
-    -- `∫ᵣˢ ‖W(s) − W(t)‖² ≤ δ (2ρ)²`
-    have hint : ∫ t in r..s, ‖W s - W t‖ ^ 2 ≤ δ * (2 * ρ) ^ 2 := by
-      refine (le_abs_self _).trans ?_
-      rw [← Real.norm_eq_abs]
-      refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := (2 * ρ) ^ 2)
-        fun t ht ↦ ?_).trans ?_
-      · rw [uIoc_of_le hs.1] at ht
-        have h1 := hmax' t ⟨ht.1.le, ht.2.trans hs.2⟩
-        rw [norm_pow, norm_norm]
-        refine pow_le_pow_left₀ (norm_nonneg _) ((norm_sub_le _ _).trans ?_) 2
-        linarith [norm_nonneg (uc t), norm_nonneg (uc s)]
-      · rw [abs_of_nonneg (sub_nonneg.2 hs.1), mul_comm]
-        exact mul_le_mul_of_nonneg_right hsr (sq_nonneg _)
-    -- absorb
-    have hX : ‖uc s‖ ^ 2 + θ * ‖W s‖ ^ 2 ≤ (|γ| + 4 * |K|) * δ * ρ ^ 2 := by
-      have e1 : γ * ‖G.ι (W s)‖ ^ 2 ≤ |γ| * (δ * ρ) ^ 2 :=
-        (mul_le_mul_of_nonneg_right (le_abs_self γ) (sq_nonneg _)).trans
-          (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hιW 2) (abs_nonneg _))
-      have e2 : |K| * ∫ t in r..s, ‖W s - W t‖ ^ 2 ≤ |K| * (δ * (2 * ρ) ^ 2) :=
-        mul_le_mul_of_nonneg_left hint (abs_nonneg _)
-      have e3 : |γ| * (δ * ρ) ^ 2 ≤ |γ| * δ * ρ ^ 2 := by
-        rw [mul_pow, ← mul_assoc]
-        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-          (pow_le_of_le_one hδ0.le hδ1 two_ne_zero) (abs_nonneg _)) (sq_nonneg _)
-      have e4 : |K| * (δ * (2 * ρ) ^ 2) = 4 * |K| * δ * ρ ^ 2 := by ring
-      linarith
-    have hρ2 : ρ ^ 2 ≤ 2 * (‖uc s‖ ^ 2 + ‖W s‖ ^ 2) := by
-      have : ρ ^ 2 + (‖uc s‖ - ‖W s‖) ^ 2 = 2 * (‖uc s‖ ^ 2 + ‖W s‖ ^ 2) := by rw [hρ]; ring
-      linarith [sq_nonneg (‖uc s‖ - ‖W s‖)]
-    have hlow : κ * (‖uc s‖ ^ 2 + ‖W s‖ ^ 2) ≤ ‖uc s‖ ^ 2 + θ * ‖W s‖ ^ 2 := by
-      rw [mul_add]
-      linarith [mul_le_of_le_one_left (sq_nonneg ‖uc s‖) hκ1,
-        mul_le_mul_of_nonneg_right hκθ (sq_nonneg ‖W s‖)]
-    have hzero2 : ‖uc s‖ ^ 2 + ‖W s‖ ^ 2 ≤ 0 := by
-      set X := ‖uc s‖ ^ 2 + ‖W s‖ ^ 2
-      have h1 := mul_le_mul_of_nonneg_left hρ2 (by positivity : (0:ℝ) ≤ (|γ| + 4 * |K|) * δ)
-      have h2 := mul_le_mul_of_nonneg_right hδc (by positivity : (0:ℝ) ≤ 2 * X)
-      have h3 : κ * X ≤ 0 := by linarith
-      by_contra h
-      linarith [mul_pos hκ0 (not_le.1 h)]
-    have hρ0 : ρ ≤ 0 :=
-      (pow_eq_zero_iff two_ne_zero).1 (le_antisymm (by linarith) (sq_nonneg ρ)) |>.le
-    intro t ht
-    have h := (hmax' t ht).trans hρ0
-    exact ⟨norm_eq_zero.1 (by linarith [norm_nonneg (uc t), norm_nonneg (W t)]),
-      norm_eq_zero.1 (by linarith [norm_nonneg (uc t), norm_nonneg (W t)])⟩
+    (div_le_self hκ0.le (by linarith : (1 : ℝ) ≤ 4 * (|γ| + 4 * |K| + 1))).trans hκ1
+  have hstep : ∀ r ∈ Icc 0 T, (∀ t ∈ Icc 0 r, uc t = 0 ∧ W t = 0) → ∀ t ∈ Icc r (min (r + δ) T), uc
+      t = 0 ∧ W t = 0 := pointwise_principal_eq_zero_hstep ha hucc huc_ae hTI huI rfl hWc hkey hθ
+      rfl hκ0 hκθ hκ1 rfl hδ0 hδc hδ1
   -- iterate the step
   have hind : ∀ n : ℕ, ∀ t ∈ Icc 0 (min (n * δ) T), uc t = 0 ∧ W t = 0 := by
     intro n

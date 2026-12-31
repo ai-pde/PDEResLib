@@ -87,7 +87,8 @@ theorem HasAngularTailBound.lintegral_physical_cutoffTestRemainder_le
   have hfar := h.lintegral_large_physical_difference_mul_comp_lineMap_le hf hd hs₀ hs hr
     hΦ hg hT.continuous (Complex.continuous_ofReal.measurable.comp hH) 0
   have hn : eLpNorm (Complex.ofReal ∘ H) 2 volume = eLpNorm H 2 volume :=
-    eLpNorm_congr_norm_ae (Complex.continuous_ofReal.comp_aestronglyMeasurable hH.aestronglyMeasurable)
+    eLpNorm_congr_norm_ae
+      (Complex.continuous_ofReal.comp_aestronglyMeasurable hH.aestronglyMeasurable)
       hH.aestronglyMeasurable (ae_of_all _ fun v ↦ Complex.norm_real (H v))
   simp only [hn, AffineMap.lineMap_apply_zero] at hnear hfar
   have hsum : (∫⁻ vs : Vel d, ∫⁻ v : Vel d, ∫⁻ σ : S,

@@ -42,10 +42,10 @@ variable {n : ℕ} {p : ℝ≥0}
 theorem sobolevConjugate_of_le (h : (n : ℝ≥0) ≤ p) : sobolevConjugate n p = 0 := by
   simp [sobolevConjugate, tsub_eq_zero_of_le h]
 
-/-- `p* = np/(n - p)` in `ℝ`, for `p < n`. -/
-theorem coe_sobolevConjugate (h : p < n) :
+/-- `p* = np/(n - p)` in `ℝ`, for `p ≤ n`. -/
+theorem coe_sobolevConjugate (h : p ≤ n) :
     (sobolevConjugate n p : ℝ) = n * p / (n - p) := by
-  rw [sobolevConjugate, NNReal.coe_div, NNReal.coe_mul, NNReal.coe_sub h.le, NNReal.coe_natCast]
+  rw [sobolevConjugate, NNReal.coe_div, NNReal.coe_mul, NNReal.coe_sub h, NNReal.coe_natCast]
 
 /-- **The defining relation** `1/p* = 1/p - 1/n`, for `0 < p < n`, in the form of the hypothesis
 of Mathlib's Gagliardo–Nirenberg–Sobolev inequality. -/
@@ -54,20 +54,20 @@ theorem inv_sobolevConjugate (hp : 0 < p) (h : p < n) :
   have hp' : (0 : ℝ) < p := hp
   have hpn : (p : ℝ) < n := by exact_mod_cast h
   have hn : (0 : ℝ) < n := hp'.trans hpn
-  rw [coe_sobolevConjugate h]
+  rw [coe_sobolevConjugate h.le]
   field_simp
 
 /-- `p* > 0` for `0 < p < n`. -/
 theorem sobolevConjugate_pos (hp : 0 < p) (h : p < n) : 0 < sobolevConjugate n p := by
   have hpn : (p : ℝ) < n := by exact_mod_cast h
-  rw [← NNReal.coe_pos, coe_sobolevConjugate h]
+  rw [← NNReal.coe_pos, coe_sobolevConjugate h.le]
   exact div_pos (mul_pos ((NNReal.coe_pos.2 hp).trans hpn) hp) (sub_pos.2 hpn)
 
 /-- `p < p*` for `0 < p < n`. -/
 theorem lt_sobolevConjugate (hp : 0 < p) (h : p < n) : p < sobolevConjugate n p := by
   have hp' : (0 : ℝ) < p := hp
   have hpn : (p : ℝ) < n := by exact_mod_cast h
-  rw [← NNReal.coe_lt_coe, coe_sobolevConjugate h, lt_div_iff₀ (sub_pos.2 hpn)]
+  rw [← NNReal.coe_lt_coe, coe_sobolevConjugate h.le, lt_div_iff₀ (sub_pos.2 hpn)]
   nlinarith
 
 /-- The Sobolev conjugate of `1` is `n/(n - 1)`, the Hölder conjugate of `n`. -/

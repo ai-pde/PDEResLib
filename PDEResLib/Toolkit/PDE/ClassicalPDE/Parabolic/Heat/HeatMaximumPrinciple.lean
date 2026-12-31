@@ -1,11 +1,26 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatSolutionProperty
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.MaximumPrinciple.Weak
-import Mathlib.Analysis.Calculus.DerivativeTest
-import Mathlib.Analysis.InnerProductSpace.Trace
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Analysis.Calculus.TangentCone.Pi
 
+/-!
+# The weak maximum principle for the heat equation
+
+For subsolutions of the heat equation on a bounded parabolic cylinder, the supremum over the closed
+cylinder equals the supremum over the parabolic boundary. The proof perturbs `u` by `ε‖x‖²`, which
+makes the differential inequality strict and excludes maxima in the interior and at the final time.
+
+## Main definitions
+
+* `Heat.parabolicCylinder`: the cylinder `Ω × (0, T]`.
+* `Heat.parabolicBoundary`: its closure minus the cylinder itself.
+
+## Main results
+
+* `Heat.heat_equation_max_principle_cube`: the maximum principle on a cube.
+* `Heat.heat_equation_max_principle`: the **weak maximum principle** for subsolutions on a bounded
+  open set.
+* `Heat.heat_equation_min_principle`: the weak minimum principle for supersolutions.
+-/
 
 open MeasureTheory Filter InnerProductSpace Measure Set
 open scoped Topology ENNReal Interval Laplacian Pointwise
@@ -161,15 +176,12 @@ lemma h_int_nhds {l T : ℝ} : ∀ p ∈ Interior n l T, Ω_T n l T ∈ 𝓝 p :
     · exact isOpen_Ioo
   exact Filter.mem_of_superset (h_open.mem_nhds hp) h_subset
 
-/-- If `v = fun x t ↦ u x t + ε * ‖x‖ ^ 2`, then for every `x t`, if `(x, t)` belongs to `Interior
-n l T`, then the derivative of `fun t' ↦ v x t'` at `t` equals the derivative of `fun t' ↦ u x t'`
-at `t`. -/
-lemma perturb_dt
-    {l T ε : ℝ} {u : E n → ℝ → ℝ} {v : E n → ℝ → ℝ}
-    (hv_def : v = fun x t ↦ u x t + ε * ‖x‖ ^ 2) :
-    ∀ x t, (x, t) ∈ Interior n l T
-    → deriv (fun t' ↦ v x t') t = deriv (fun t' ↦ u x t') t :=
-  fun x t _ ↦ by simp [hv_def]
+/-- If `v = fun x t ↦ u x t + ε * ‖x‖ ^ 2`, then `fun t' ↦ v x t'` and `fun t' ↦ u x t'` have the
+same derivative at every `t`. -/
+lemma perturb_dt {ε : ℝ} {u : E n → ℝ → ℝ} {v : E n → ℝ → ℝ}
+    (hv_def : v = fun x t ↦ u x t + ε * ‖x‖ ^ 2) (x : E n) (t : ℝ) :
+    deriv (fun t' ↦ v x t') t = deriv (fun t' ↦ u x t') t := by
+  simp [hv_def]
 
 /-- If `f` is of differentiability order `⊤`, then `fun x'' ↦ f (x'' - y)` is differentiable at
 `x'`. -/
@@ -226,7 +238,7 @@ lemma heat_equation_perturbation_ineq_nd
     ∀ x t, (x, t) ∈ Interior n l T →
     deriv (fun t' ↦ v x t') t - α * Δ (fun x' ↦ v x' t) x < 0 :=
   fun x t ht_interior ↦ by
-    rw [perturb_dt n hv_def x t ht_interior]
+    rw [perturb_dt n hv_def x t]
     rw [perturb_laplacian n hv_def h_smooth x t ht_interior]
     rw [h_pde x t ht_interior]
     have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
@@ -695,8 +707,7 @@ theorem heat_equation_max_principle_cube
 The declarations below generalize the cube-era theorem above
 (`heat_equation_max_principle_cube`, domain `[0,l]^n`) to an arbitrary
 nonempty open bounded domain `Ω ⊆ ℝⁿ`, with the parabolic cylinder
-`Ω_T = Ω × (0, T]` and parabolic boundary `Γ_T = closure Ω_T \ Ω_T`,
-following blueprint chapter `PDE_Basics_Heat_HeatMaximumPrincipleND.tex`. -/
+`Ω_T = Ω × (0, T]` and parabolic boundary `Γ_T = closure Ω_T \ Ω_T`. -/
 
 /-- The **parabolic cylinder** `Ω_T = Ω × (0, T]` over a spatial domain `Ω`
 with time horizon `T` (blueprint `def:parabolic-cylinder`). It contains the
@@ -712,32 +723,6 @@ bottom plus the lateral boundary,
 top edge `Ω × {T}` does NOT belong to `Γ_T`. -/
 def parabolicBoundary (Ω : Set (E n)) (T : ℝ) : Set (E n × ℝ) :=
   closure (parabolicCylinder n Ω T) \ parabolicCylinder n Ω T
-
-/- Planner strategy (blueprint `lem:heat-parabolic-compact`):
-   * `closure (Ω ×ˢ Ioc 0 T) = closure Ω ×ˢ Icc 0 T` via `closure_prod_eq`
-     (verified) and `closure_Ioc` (needs `0 ≠ T`, i.e. `hT.ne`).
-   * `closure Ω` is compact: `Metric.isCompact_of_isClosed_isBounded`
-     (verified name) fed by `isClosed_closure` and `hΩ_bdd.closure`
-     (`Bornology.IsBounded.closure`, verified); then the closure of the
-     cylinder is compact via `IsCompact.prod` with `isCompact_Icc`.
-   * Nonemptiness of the closure: `(x₀, 0)` or `(x₀, T)` with `x₀ ∈ Ω`.
-   * `parabolicBoundary` is compact: it is a closed subset of the compact
-     closure — closed because it is `closure \ (open ×ˢ Ioc)`… careful:
-     `Ioc 0 T` is not open, so `parabolicCylinder` is not open in `E n × ℝ`.
-     Instead use the explicit decomposition
-     `Γ_T = (closure Ω ×ˢ {0}) ∪ (frontier Ω ×ˢ Icc 0 T)` (prove it as an
-     inline `have` via `Set.ext`, splitting on `t = 0`, `x ∈ Ω`), each piece
-     closed (product of closed sets), then
-     `IsCompact.of_isClosed_subset` from the compact closure. Alternatively
-     avoid the decomposition: `Γ_T` is compact iff closed-in-compact, and
-     `Γ_T = closure Ω_T ∩ (Ω ×ˢ Ioc 0 T)ᶜ` — but the complement is not
-     closed, so the decomposition route is the robust one.
-   * Nonemptiness of the boundary: `(x₀, 0)` with `x₀ ∈ Ω` lies in the
-     closure (bottom face) but not in `Ω ×ˢ Ioc 0 T` (since `0 ∉ Ioc 0 T`,
-     `lt_irrefl`).
-   * The cube proof of `heat_equation_max_principle_cube` (the block of
-     `have`s starting at `h_closed`/`h_comp_spatial`) proves the analogous
-     compactness/nonemptiness facts inline — imitate it. -/
 /-- Compactness and nonemptiness of the closed parabolic cylinder and of the
 parabolic boundary (blueprint `lem:heat-parabolic-compact`). Consequently
 every function continuous on `closure Ω_T` attains finite extrema on both
@@ -783,26 +768,6 @@ lemma parabolic_compact_nonempty
     fun p hp ↦ hp.1
   exact ⟨h_cl_comp, ⟨_, h_bot⟩, h_cl_comp.of_isClosed_subset h_Γ_closed h_Γ_sub,
     ⟨(x₀, 0), h_bot, h_bot_not⟩⟩
-
-/- Planner strategy (blueprint `lem:heat-parabolic-perturbation-ineq`):
-   Mirror the cube's `heat_equation_perturbation_ineq_nd` above.
-   * Time derivative: the summand `ε * ‖x‖ ^ 2` is t-independent, so
-     `derivWithin (fun t' ↦ v x t') (Iic T) t = derivWithin (fun t' ↦ u x t') (Iic T) t`
-     via `derivWithin_add_const` (verified — already used in
-     `pde_boundary_val` above, line `h_v_t`).
-   * Laplacian: `Δ (fun x' ↦ v x' t) x = Δ (fun x' ↦ u x' t) x + 2 * n * ε`
-     via Mathlib's `ContDiffAt.laplacian_add` + `laplacian_norm_sq_smul`
-     (stated at a point of `ℝⁿ`).
-     `ContDiffAt ℝ 2 (fun x' ↦ u x' t) x` needed by `laplacian_add`: the map
-     `x' ↦ (x', t)` sends the OPEN set `Ω` into `Ω ×ˢ Ioc 0 T` (using
-     `t ∈ Ioc 0 T` from the membership hypothesis), so
-     `(h_smooth.comp (contDiff_id.prodMk contDiff_const).contDiffOn h_maps).contDiffAt
-         (hΩ_open.mem_nhds hx)`
-     — cf. `hc_u` in `pde_boundary_val` above.
-   * Then `derivWithin u - α * (Δ u + 2nε) ≤ -2nαε` follows from the
-     subsolution hypothesis `h_pde x t` and `hα` by `nlinarith`/`linarith`.
-   * The strict form `< 0` needed downstream follows since `0 < n, α, ε`
-     (`Nat.cast_pos.mpr hn`, `positivity`). -/
 /-- Strict differential inequality for the perturbed function
 `v = u + ε‖x‖²` (blueprint `lem:heat-parabolic-perturbation-ineq`): if `u`
 is a subsolution of the heat equation on the parabolic cylinder
@@ -810,9 +775,9 @@ is a subsolution of the heat equation on the parabolic cylinder
 at every point of the cylinder, the time derivative being one-sided from
 below at `t = T`. -/
 lemma parabolic_perturbation_ineq
-    {n : ℕ} (hn : 0 < n)
+    {n : ℕ}
     {Ω : Set (E n)} (hΩ_open : IsOpen Ω)
-    {T : ℝ} {α : ℝ} (hα : 0 < α) {ε : ℝ} (hε : 0 < ε)
+    {T : ℝ} {α : ℝ} {ε : ℝ}
     {u v : E n → ℝ → ℝ}
     (hv_def : v = fun x t ↦ u x t + ε * ‖x‖ ^ 2)
     (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2)
@@ -846,30 +811,6 @@ lemma parabolic_perturbation_ineq
         - α * Δ (fun x' ↦ u x' t) x - 2 * (n : ℝ) * α * ε := by
         rw [h_v_t, h_v_lapl]; ring
     _ ≤ -2 * (n : ℝ) * α * ε := by linarith
-
-/- Planner strategy (blueprint `lem:heat-parabolic-no-interior-max`):
-   Port the cube's `heat_equation_no_interior_max` above.
-   * `Ω ×ˢ Ioo 0 T` is open (`hΩ_open.prod isOpen_Ioo`) and contained in
-     `closure (Ω ×ˢ Ioc 0 T)` (`subset_closure` composed with
-     `Set.prod_mono subset_rfl Ioo_subset_Ioc_self`), so the closure is a
-     neighborhood of `(x₀, t₀)` (`mem_of_superset (h_open.mem_nhds _)`),
-     and `IsMaxOn.isLocalMax` upgrades the max to an `IsLocalMax`.
-   * `ContDiffAt ℝ 2 (fun p ↦ v p.1 p.2) (x₀, t₀)` from
-     `hv_smooth.contDiffAt` — `Ω ×ˢ Ioc 0 T ∈ 𝓝 (x₀, t₀)` by the same open
-     subset.
-   * Time slice: `deriv (fun t' ↦ v x₀ t') t₀ = 0` via
-     `IsLocalMax.hasDerivAt_eq_zero` on the composed local max — cf.
-     `h_v_t_zero` in the cube proof. The strict-inequality hypothesis is
-     stated with `derivWithin (Iic T)`; at `t₀ < T` it collapses to `deriv`
-     via `derivWithin_of_mem_nhds (Iic_mem_nhds ht.2)` (both names VERIFIED:
-     `Iic_mem_nhds : a < b → Iic b ∈ 𝓝 a`,
-     `derivWithin_of_mem_nhds : s ∈ 𝓝 x → derivWithin f s x = deriv f x`).
-   * Space slice: `Δ (fun x' ↦ v x' t₀) x₀ ≤ 0` via
-     `PDEResLib.Laplace.laplacian_nonpos_of_isLocalMax`, with the slice
-     `ContDiffAt` from `hc_v.comp x₀ (contDiffAt_id.prodMk contDiffAt_const)`.
-   * Contradiction with
-     `h_v_pde_ineq x₀ t₀ ⟨hx₀, Ioo_subset_Ioc_self ht₀⟩` by `nlinarith`
-     (uses `hα`). -/
 /-- No maximizer of the perturbed function in the open interior
 `Ω × (0, T)` of the cylinder (blueprint
 `lem:heat-parabolic-no-interior-max`): a `C²` function satisfying the
@@ -913,36 +854,6 @@ lemma parabolic_no_interior_max
   have h_ineq := h_v_pde_ineq x₀ t₀ ⟨h_int.1, Set.Ioo_subset_Ioc_self h_int.2⟩
   rw [derivWithin_of_mem_nhds (Iic_mem_nhds h_int.2.2), h_v_t_zero] at h_ineq
   nlinarith
-
-/- Planner strategy (blueprint `lem:heat-parabolic-no-top-edge-max`):
-   Port the cube's `heat_equation_no_top_edge_max` above — SIMPLER here:
-   the strict-inequality hypothesis holds AT `t = T` directly
-   (`T ∈ Ioc 0 T` via `Set.right_mem_Ioc.mpr hT`), so NO
-   `pde_boundary_val`-style limiting argument is needed.
-   * Spatial slice: `(x₀, T)` maximizes over `closure (Ω ×ˢ Ioc 0 T)`, which
-     contains `Ω ×ˢ {T}` (`subset_closure` on `⟨hx, right_mem_Ioc.mpr hT⟩`),
-     so `x' ↦ v x' T` has a local max at `x₀` (`Ω` open, `hΩ_open.mem_nhds`);
-     `ContDiffAt` of the slice from `hv_smooth` composed with `x' ↦ (x', T)`
-     (maps `Ω` into the cylinder since `T ∈ Ioc 0 T`); then
-     `PDEResLib.Laplace.laplacian_nonpos_of_isLocalMax` gives
-     `Δ (fun x' ↦ v x' T) x₀ ≤ 0`. Cf. `h_vxx_le` in the cube proof.
-   * Time direction: one-sided derivative
-     `0 ≤ derivWithin (fun t ↦ v x₀ t) (Iic T) T` from maximality from below.
-     CAUTION: the cube route `deriv_nonneg_of_isLocalMaxOn_Icc_right_S`
-     (proved above) is stated on `Icc 0 T`, but here the slice is only C¹ on
-     `Ioc 0 T` (regularity does NOT reach `t = 0`). Either (a) re-run that
-     lemma's `posTangentConeAt` argument directly at `T` relative to
-     `Iic T` / `Icc (T/2) T` (its proof shape —
-     `mem_posTangentConeAt_of_segment_subset`, then
-     `IsLocalMaxOn.hasFDerivWithinAt_nonpos` — works verbatim on
-     `Icc (T/2) T` with endpoint gap `T/2 > 0`), converting
-     `derivWithin (Iic T)` to `derivWithin (Icc (T/2) T)` at `T` by
-     `derivWithin_congr_set'` (cf. cube proof line `h_vt_ge`); or (b) apply
-     the lemma as-is after an affine reparametrization. [Route choice left
-     to the prover; (a) expected cheaper.]
-   * Contradiction with
-     `h_v_pde_ineq x₀ T ⟨hx₀, Set.right_mem_Ioc.mpr hT⟩` by `nlinarith`
-     (uses `hα`). -/
 /-- Helper generalizing `deriv_nonneg_of_isLocalMaxOn_Icc_right_S` from
 `Icc 0 T` to an arbitrary `Icc a T` with `a < T`: a `C¹` function on
 `Icc a T` with a local max (relative to `Icc a T`) at the right endpoint has
@@ -1019,27 +930,13 @@ lemma parabolic_no_top_edge_max
         hmax (subset_closure (h_top_mem t ht))
   have h_ineq := h_v_pde_ineq x₀ T ⟨hx₀, Set.right_mem_Ioc.mpr hT⟩
   nlinarith
-
-/- Planner strategy (blueprint `lem:heat-parabolic-closure-decompose`):
-   Pure membership case split — cf. the cube's `Omega_T_decompose` above,
-   but simpler (no interior/frontier bookkeeping needed here):
-   * `intro p hp`; `by_cases hp' : p ∈ Ω ×ˢ Set.Ioc 0 T`. If NOT, `p` lies
-     in the set difference `⟨hp, hp'⟩` — left-left disjunct.
-   * If yes: `p.1 ∈ Ω` and `p.2 ∈ Ioc 0 T`; split `p.2 ≤ T` via
-     `eq_or_lt_of_le hp'.2.2` — either `p.2 = T` (right disjunct,
-     `Ω ×ˢ {T}`) or `p.2 < T` (middle disjunct, `Ω ×ˢ Ioo 0 T`).
-   * The closure formula
-     `closure (Ω ×ˢ Ioc 0 T) = closure Ω ×ˢ Icc 0 T` (`closure_prod_eq` +
-     `closure_Ioc hT.ne`, established the same way inside
-     `parabolic_compact_nonempty` above) should NOT be needed for this
-     membership split; `hT` is kept to match the blueprint statement. -/
 /-- Three-piece decomposition of the closed parabolic cylinder (blueprint
 `lem:heat-parabolic-closure-decompose`): every point of
 `closure (Ω × (0, T])` lies in the parabolic boundary
 `closure (Ω × (0, T]) \ (Ω × (0, T])`, in the open interior `Ω × (0, T)`,
 or on the open top edge `Ω × {T}`. -/
 lemma parabolic_closure_decompose
-    {n : ℕ} {Ω : Set (E n)} {T : ℝ} (hT : 0 < T) :
+    {n : ℕ} {Ω : Set (E n)} {T : ℝ} :
     closure (Ω ×ˢ Set.Ioc 0 T) ⊆
       (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T))
         ∪ Ω ×ˢ Set.Ioo 0 T ∪ Ω ×ˢ ({T} : Set ℝ) := by
@@ -1049,26 +946,6 @@ lemma parabolic_closure_decompose
     · exact Or.inr ⟨hp'.1, heq⟩
     · exact Or.inl (Or.inr ⟨hp'.1, hp'.2.1, hlt⟩)
   · exact Or.inl (Or.inl ⟨hp, hp'⟩)
-
-/- Planner strategy (blueprint `lem:heat-parabolic-max-on-boundary`):
-   Cf. the cube's `max_v_on_S_boundary` above.
-   * `parabolic_compact_nonempty n hΩ_open hΩ_bdd hΩ_ne hT` gives
-     `IsCompact (closure (parabolicCylinder n Ω T))` and its nonemptiness;
-     `parabolicCylinder n Ω T` is DEFINITIONALLY `Ω ×ˢ Set.Ioc 0 T`
-     (`unfold parabolicCylinder` / `show` / `rfl`-rewrite), so both facts
-     transfer to the inline spelling.
-   * `IsCompact.exists_isMaxOn` (VERIFIED:
-     `IsCompact s → s.Nonempty → ContinuousOn f s → ∃ x ∈ s, IsMaxOn f s x`)
-     applied to `fun p ↦ v p.1 p.2` on the closure gives a maximizer
-     `(x₀, t₀) ∈ closure (Ω ×ˢ Ioc 0 T)` with
-     `IsMaxOn (fun p ↦ v p.1 p.2) (closure (Ω ×ˢ Set.Ioc 0 T)) (x₀, t₀)`.
-   * Case split on `parabolic_closure_decompose hT` applied to the
-     maximizer:
-     - in the set difference: done, take `s = (x₀, t₀)` (an `IsMaxOn` IS the
-       required `∀ p ∈ closure …, v p.1 p.2 ≤ v s.1 s.2` up to unfolding);
-     - in `Ω ×ˢ Ioo 0 T`: contradicts `h_no_int x₀ t₀`;
-     - in `Ω ×ˢ {T}`: `Set.mem_singleton_iff` forces `t₀ = T`, contradicting
-       `h_no_top x₀`. -/
 /-- Attainment of the maximum on the parabolic boundary (blueprint
 `lem:heat-parabolic-max-on-boundary`): a function continuous on the closed
 cylinder whose maximum is excluded from the open interior and from the open
@@ -1094,46 +971,13 @@ lemma parabolic_max_on_boundary
   have h_cl_ne' : (closure (Ω ×ˢ Set.Ioc 0 T)).Nonempty := h_cl_ne
   obtain ⟨⟨x₀, t₀⟩, hp_in, hp_max⟩ :=
     h_cl_comp'.exists_isMaxOn h_cl_ne' h_v_cont
-  rcases parabolic_closure_decompose hT hp_in with (h_Γ | h_int) | h_top
+  rcases parabolic_closure_decompose hp_in with (h_Γ | h_int) | h_top
   · exact ⟨(x₀, t₀), h_Γ, hp_max⟩
   · exact absurd hp_max (h_no_int x₀ t₀ h_int)
   · obtain ⟨hx₀, ht₀⟩ := h_top
     rw [Set.mem_singleton_iff] at ht₀
     subst ht₀
     exact absurd hp_max (h_no_top x₀ hx₀)
-
-/- Planner strategy (blueprint `thm:heat-max-principle-nd`):
-   ASSEMBLE from the five sub-lemmas above
-   (`parabolic_perturbation_ineq`, `parabolic_no_interior_max`,
-   `parabolic_no_top_edge_max`, `parabolic_closure_decompose`,
-   `parabolic_max_on_boundary`) — do not re-derive their content inline.
-   The statement uses the INLINE spelling `Ω ×ˢ Set.Ioc 0 T` so that it
-   matches `Problems.Undergraduate.Problem11.min_principle` (and Problems
-   12–13) verbatim; it is definitionally equal to `parabolicCylinder n Ω T`
-   (and the RHS set to `parabolicBoundary n Ω T`), so
-   `parabolic_compact_nonempty` applies via `show`/`rfl`-rewriting.
-   * ≥ direction: `Γ_T ⊆ closure Ω_T`, so `csSup_le` + `le_csSup` with
-     bounds from compactness (`IsCompact.image_of_continuousOn` +
-     `.bddAbove`, via `parabolic_compact_nonempty`).
-   * ≤ direction: `le_of_forall_pos_le_add`; fix `δ > 0`, set
-     `M = max 1 (sSup ((‖·‖^2) '' closure Ω))` (`M > 0`; `‖x‖² ≤ M` on
-     `closure Ω` by `le_csSup` from compactness of `closure Ω`,
-     `hΩ_bdd.isCompact_closure`), `ε = δ / M`, perturb
-     `v = fun x t ↦ u x t + ε * ‖x‖ ^ 2` (continuous on the closure:
-     `h_cont.add`; `C²` on the cylinder: `h_smooth.add` of the smooth
-     perturbation term, cf. `hc_v_term` in the cube proof).
-   * `parabolic_perturbation_ineq` gives `∂ₜ v - α Δ v ≤ -2nαε`, hence `< 0`
-     (`0 < 2nαε` by `positivity` with `hn`); feed that to
-     `parabolic_no_interior_max` and `parabolic_no_top_edge_max`, whose
-     conclusions are exactly the two exclusion hypotheses of
-     `parabolic_max_on_boundary`. Attainment comes from
-     `parabolic_compact_nonempty` + `parabolic_max_on_boundary` (which does
-     the `parabolic_closure_decompose` case split internally), producing a
-     boundary maximizer `s ∈ Γ_T`.
-   * Close with the ε = δ/M `calc` chain mirroring the cube proof's closing
-     `calc` (see `heat_equation_max_principle_cube` above, the block from
-     `refine csSup_le …` through `div_mul_cancel₀ δ hM_pos.ne'`):
-     `u p ≤ v p ≤ v s ≤ sSup_Γ u + ε * M = sSup_Γ u + δ`. -/
 /-- **Weak maximum principle for subsolutions of the heat equation** on an
 arbitrary nonempty open bounded domain (blueprint `thm:heat-max-principle-nd`).
 
@@ -1200,7 +1044,7 @@ theorem heat_equation_max_principle
         - α * Δ (fun x' ↦ v x' t) x < 0 := by
     intro x t hxt
     refine lt_of_le_of_lt
-      (parabolic_perturbation_ineq hn hΩ_open hα hε rfl h_smooth h_pde x t hxt) ?_
+      (parabolic_perturbation_ineq hΩ_open rfl h_smooth h_pde x t hxt) ?_
     have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
     have h_pos : (0 : ℝ) < 2 * (n : ℝ) * α * ε := by positivity
     linarith
@@ -1222,20 +1066,6 @@ theorem heat_equation_max_principle
       _ = sSup ((fun p : E n × ℝ ↦ u p.1 p.2) ''
             (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T))) + δ := by
           rw [div_mul_cancel₀ δ hM_pos.ne']
-
-/- Planner strategy (blueprint `cor:heat-min-principle`):
-   Apply `heat_equation_max_principle` to `-u`:
-   * `(-u)` has the same regularity (`h_cont.neg`, `h_smooth.neg`).
-   * Subsolution inequality for `-u`: `derivWithin (fun t' ↦ -u x t') (Iic T) t
-     = -derivWithin … ` via `derivWithin_neg` (or `derivWithin.neg` — check
-     exact name/form), and `Δ (fun x' ↦ -u x' t) x = -Δ (fun x' ↦ u x' t) x`
-     from Mathlib's `laplacian_neg`. Then `h_pde` for `u` (`≥`) negates to
-     the `≤` form.
-   * Convert `sInf`/`sSup`: `Real.sInf_neg : sInf (-s) = -sSup s` (verified;
-     NOT `Real.sInf_eq_neg_sSup_neg` — that name does not exist). Note
-     `(fun p ↦ -u p.1 p.2) '' A = -((fun p ↦ u p.1 p.2) '' A)` via
-     `Set.image_neg_eq_neg`/`Set.neg_image` (verify exact name; fallback:
-     `Set.image_comp` with `Neg.neg`). Then negate both sides. -/
 /-- **Weak minimum principle for supersolutions of the heat equation**
 (blueprint `cor:heat-min-principle`): if `u` is a supersolution,
 `∂ₜ u ≥ α Δ u` on the parabolic cylinder, with the same regularity as in
@@ -1280,3 +1110,5 @@ theorem heat_equation_min_principle
     · rintro ⟨p, hp, hy⟩; exact ⟨p, hp, by linarith⟩
   rw [h_img, h_img, Real.sSup_neg, Real.sSup_neg, neg_inj] at h_max
   exact h_max
+
+end Heat

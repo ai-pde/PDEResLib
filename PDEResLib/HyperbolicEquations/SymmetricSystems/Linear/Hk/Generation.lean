@@ -1,7 +1,4 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Friedrichs
-import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Energy
-import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.L2.Generation
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generation.LumerPhillips
 import Mathlib.Analysis.Normed.Module.WeakDual
 
 /-!
@@ -170,7 +167,6 @@ theorem exists_cutSys_bound (S : SymmetricSystem n m) {C : ℝ} (hS : S.Regular 
     refine mul_le_mul_of_nonneg_right ?_ (hCχ0 i)
     calc (j.choose i : ℝ) ≤ 2 ^ j := by exact_mod_cast Nat.choose_le_two_pow j i
       _ ≤ 2 ^ K := pow_le_pow_right₀ (by norm_num) hj
-
   have hgA : ∀ l x, ‖S.A l x‖ ≤ a0 + C * ‖x‖ := fun l x ↦ by
     have h1 := norm_A_sub_le S hS l x 0
     rw [sub_zero] at h1
@@ -241,13 +237,10 @@ theorem adjoint_op_cutSys_eq (S : SymmetricSystem n m) {R : ℝ} (hR : 0 < R)
   by_cases hx : x ∈ Metric.ball (0 : Sp n) R
   · have hev : ∀ᶠ y in 𝓝 x, cutoffFn (n := n) R y = 1 :=
       Filter.eventually_of_mem (Metric.isOpen_ball.mem_nhds hx) fun y hy ↦
-
         cutoffFn_eq_one hR (le_of_lt (mem_ball_zero_iff.1 hy))
     have h1 : cutoffFn (n := n) R x = 1 := hev.self_of_nhds
     have hA : ∀ k, fderiv ℝ (fun y ↦ cutoffFn R y • S.A k y) x = fderiv ℝ (S.A k) x := fun k ↦
-
       Filter.EventuallyEq.fderiv_eq (hev.mono fun y hy ↦ by simp [hy])
-
     simp [op, adjoint, divA, hA, cutSys, h1]
   · have hx' : x ∉ tsupport v := fun h ↦ hx (hv h)
     have h0 : v x = 0 := image_eq_zero_of_notMem_tsupport hx'
@@ -510,7 +503,6 @@ theorem exists_smul_sub_eq_of_re_inner_le (B : E →L[ℂ] E) {om lam : ℝ}
     exact norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h5 (sq_nonneg _)))
   obtain ⟨u, hu⟩ := LinearMap.mem_range.1
     (htop ▸ Submodule.mem_top : f ∈ LinearMap.range (G : E →ₗ[ℂ] E))
-
   exact ⟨u, (hG u).symm.trans hu, hu ▸ hlow u⟩
 
 
@@ -536,9 +528,10 @@ theorem exists_weak_clusterPt (u : ℕ → E) {r : ℝ} (hu : ∀ N, ‖u N‖ �
   exact h2.neBot.ne (disjoint_nhds_nhds.2 hne).eq_bot
 
 
-omit [CompleteSpace E] in
+omit [CompleteSpace E] [InnerProductSpace ℂ E] in
 /-- If `‖Tₙ‖ ≤ 1` eventually, `xₙ → y` and `Tₙ y → y`, then `Tₙ xₙ → y`. -/
-theorem tendsto_apply_of_tendsto {T : ℕ → E →L[ℂ] E} (hT : ∀ᶠ N in atTop, ‖T N‖ ≤ 1)
+theorem tendsto_apply_of_tendsto [NormedSpace ℂ E]
+    {T : ℕ → E →L[ℂ] E} (hT : ∀ᶠ N in atTop, ‖T N‖ ≤ 1)
     {x : ℕ → E} {y : E} (hx : Tendsto x atTop (𝓝 y))
     (hy : Tendsto (fun N ↦ T N y) atTop (𝓝 y)) :
     Tendsto (fun N ↦ T N (x N)) atTop (𝓝 y) := by
@@ -806,7 +799,7 @@ theorem exists_ofTest_of_domain {k : ℕ} {w : ContinuousWeight (⊤ : Opens (Sp
     ∃ U : 𝓓((⊤ : Opens (Sp n)), St m),
       (x : WeightedWkpSpace (volume : Measure (Sp n)) w 2 k (St m)) = ofTestFunction U ∧
         S.preOpHk k w x = ofTestFunction (S.opTest U) := by
-  obtain ⟨U, hU⟩ := x.2
+  obtain ⟨U, hU⟩ := x.property
   have hx : x = ⟨ofTestFunction U, ⟨U, rfl⟩⟩ := Subtype.ext hU.symm
   exact ⟨U, hU.symm, by rw [hx, preOpHk_apply]⟩
 

@@ -55,7 +55,7 @@ variable (hv : ℓ v = 1)
 /-- Points of `ker ℓ` are annihilated by `ℓ`. -/
 @[simp]
 theorem apply_coe_ker (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) : ℓ (y : E) = 0 :=
-  LinearMap.mem_ker.1 y.2
+  LinearMap.mem_ker.1 y.property
 
 /-- `π (y + t • v) = y` for `y ∈ ker ℓ`. -/
 @[simp]
@@ -122,6 +122,7 @@ variable {μ ν}
 private noncomputable def coordMeas : E ≃ᵐ LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ :=
   (kerProdEquivAlong ℓ hv).toHomeomorph.toMeasurableEquiv
 
+/-- The measurable graph coordinates are the map `kerProdEquivAlong`. -/
 private theorem coe_coordMeas : ⇑(coordMeas hv) = kerProdEquivAlong ℓ hv := rfl
 
 /-- The underlying function of `(coordMeas hv).symm` equals `(kerProdEquivAlong ℓ hv).symm`. -/
@@ -137,7 +138,7 @@ theorem measurePreserving_kerProdEquivAlong_symm {c : ℝ≥0}
 
 /-- **Tonelli in graph coordinates**: if `μ.map (π, ℓ) = c • ν.prod volume`, then
 `∫⁻ f dμ = c ∫⁻_{ker ℓ} ∫⁻_ℝ f (y + t • v) dt dν(y)`. -/
-theorem lintegral_eq_lintegral_lintegral_of_map_eq [SFinite ν] {c : ℝ≥0}
+theorem lintegral_eq_lintegral_lintegral_of_map_eq {c : ℝ≥0}
     (h : μ.map (kerProdEquivAlong ℓ hv) = c • ν.prod volume) {f : E → ℝ≥0∞}
     (hf : AEMeasurable f μ) :
     ∫⁻ x, f x ∂μ =
@@ -183,14 +184,15 @@ measurable and each `φ y` preserves Lebesgue measure, then `x ↦ π x + φ (π
 any additive Haar measure `μ` on `E`. -/
 theorem measurePreserving_fiberwise [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure]
     {φ : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ → ℝ}
-    (hφ : Measurable (Function.uncurry φ)) (hφv : ∀ y, (volume : Measure ℝ).map (φ y) = volume) :
+    (hφ : Measurable (Function.uncurry φ))
+      (hφv : ∀ᵐ y ∂Measure.addHaar, (volume : Measure ℝ).map (φ y) = volume) :
     MeasurePreserving (fun x ↦ (kerProjAlong ℓ hv x : E) + φ (kerProjAlong ℓ hv x) (ℓ x) • v)
       μ μ := by
   obtain ⟨c, -, h⟩ := exists_map_kerProdEquivAlong_eq_smul hv μ
     (Measure.addHaar : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)))
   have hP : MeasurePreserving (fun p : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ ↦ (p.1, φ p.1 p.2))
       (Measure.addHaar.prod volume) (Measure.addHaar.prod volume) :=
-    (MeasurePreserving.id _).skew_product hφ (Filter.Eventually.of_forall hφv)
+    (MeasurePreserving.id _).skew_product hφ hφv
   exact (measurePreserving_kerProdEquivAlong_symm hv h).comp
     ((hP.smul_measure c).comp ⟨(kerProdEquivAlong ℓ hv).continuous.measurable, h⟩)
 
@@ -229,7 +231,7 @@ volume`, then for measurable `g : ker ℓ → ℝ`, `A ⊆ ker ℓ`, `I ⊆ ℝ`
 `I = (0, η)` the region is the part of a graph cylinder above the graph; for `I = (-η, η)` it is
 a band around the graph. -/
 theorem setLIntegral_graphRegion_eq (hv : ℓ v = 1) {g : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ}
-    (hg : Measurable g) {μ : Measure E} {ν : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))} [SFinite ν]
+    (hg : Measurable g) {μ : Measure E} {ν : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))}
     {c : ℝ≥0} (hμ : μ.map (kerProdEquivAlong ℓ hv) = c • ν.prod volume)
     {A : Set (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))} (hA : MeasurableSet A) {I : Set ℝ}
     (hI : MeasurableSet I) {G : E → ℝ≥0∞} (hG : Measurable G) :

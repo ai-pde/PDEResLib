@@ -1,6 +1,5 @@
-import PDEResLib.KineticTheory.Boltzmann.Basic
+import PDEResLib.KineticTheory.Boltzmann.Operator.Basic
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Fourier.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Weighted.DyadicProfile
 
@@ -31,9 +30,11 @@ private theorem eventually_vel_ne (x : V) : ∀ᵐ y ∂volume, y ≠ x := by
   exact ae_iff.mpr (by simpa only [ne_eq, not_not, ofPred_eq_eq_singleton] using
     (measure_singleton x : (volume : Measure V) {x} = 0))
 
+/-- The kernel used in the proof of the local Hardy inequality. -/
 private def hardyBallKernel (q R : ℝ) (f : V → ℝ) (x y : V) : ℝ≥0∞ :=
   (ball (0 : V) (R * ‖x‖)).indicator (fun y ↦ ‖x‖ₑ ^ (-3 - q) * ‖f y‖ₑ ^ 2) y
 
+/-- The kernel of the local Hardy inequality is measurable. -/
 private theorem measurable_hardyBallKernel (q R : ℝ) {f : V → ℝ} (hf : Measurable f) :
     Measurable (Function.uncurry (hardyBallKernel q R f)) := by
   let k (x : V) := ‖x‖ₑ ^ (-3 - q)
@@ -56,6 +57,7 @@ private theorem measurable_hardyBallKernel (q R : ℝ) {f : V → ℝ} (hf : Mea
   exact (by unfold k; fun_prop : Measurable (fun p : V × V ↦ k p.1 * ‖f p.2‖ₑ ^ 2)).indicator
     (measurableSet_lt (by fun_prop) (by fun_prop))
 
+/-- A constant is its average over a ball of radius `R ‖x‖`. -/
 private theorem hardyBall_average (q R : ℝ) (hR : 0 < R) (f : V → ℝ) {x : V} (hx : x ≠ 0) :
     let ω := volume (ball (0 : V) 1)
     let c := (ENNReal.ofReal (R ^ (3 : ℝ)) * ω)⁻¹
@@ -87,6 +89,7 @@ private theorem hardyBall_average (q R : ℝ) (hR : 0 < R) (f : V → ℝ) {x : 
       (c * (ENNReal.ofReal (R ^ (3 : ℝ)) * ω)) *
         ((k x * ‖x‖ₑ ^ (3 : ℝ)) * ‖f x‖ₑ ^ 2) by unfold ω; ac_rfl, hcan, he, one_mul]
 
+/-- On the ball of radius `R ‖x‖`, the weight at `x` is bounded by the singular kernel. -/
 private theorem hardyBall_scale {q R : ℝ} (hq₀ : 0 < q) (hR : 0 < R) {x y : V}
     (hy : y ∈ ball (0 : V) (R * ‖x‖)) (hne : y ≠ x) :
     ‖x‖ₑ ^ (-3 - q) ≤ ENNReal.ofReal ((R + 1) ^ (3 + q)) * ‖x - y‖ₑ ^ (-3 - q) := by
@@ -108,6 +111,8 @@ private theorem hardyBall_scale {q R : ℝ} (hq₀ : 0 < q) (hR : 0 < R) {x y : 
     ← ENNReal.ofReal_mul (Real.rpow_nonneg (by positivity) _)]
   exact ENNReal.ofReal_le_ofReal h'
 
+/-- Integrating the Hardy kernel in the other order gives the weighted norm with a small constant.
+-/
 private theorem hardyBall_exchange {q R : ℝ} (hq₀ : 0 < q) (hR : 0 < R)
     {f : V → ℝ} (hf : Measurable f) :
     (∫⁻ x, ∫⁻ y, hardyBallKernel q R f x y) ≤
@@ -155,8 +160,9 @@ private theorem hardyBall_exchange {q R : ℝ} (hq₀ : 0 < q) (hR : 0 < R)
   ac_rfl
 
 
+/-- For a small constant, the returning term is at most half of the left side. -/
 private theorem hardyBall_small_return {q R : ℝ} (hR : 0 < R)
-    (hsmall : (6 / q) * R ^ (q - 3) < 1 / 2) :
+    (hsmall : (6 / q) * R ^ (q - 3) ≤ 1 / 2) :
     let ω := volume (ball (0 : V) 1)
     let c := (ENNReal.ofReal (R ^ (3 : ℝ)) * ω)⁻¹
     let D := ENNReal.ofReal (3 / q * R ^ q) * ω
@@ -177,8 +183,9 @@ private theorem hardyBall_small_return {q R : ℝ} (hR : 0 < R)
   apply ENNReal.ofReal_le_ofReal
   rw [show 2 * (3 / q * R ^ q / R ^ (3 : ℝ)) =
       (6 / q) * (R ^ q / R ^ (3 : ℝ)) by ring, ← Real.rpow_sub hR]
-  exact hsmall.le
+  exact hsmall
 
+/-- Pointwise form of the local Hardy inequality, before the integration in `x`. -/
 private theorem hardyBall_one_point {q R : ℝ} (hq₀ : 0 < q) (hR : 0 < R) {f : V → ℝ}
     (hf : Measurable f) (x : V) (hx : x ≠ 0) :
     let c := (ENNReal.ofReal (R ^ (3 : ℝ)) * volume (ball (0 : V) 1))⁻¹
@@ -262,7 +269,7 @@ theorem exists_lintegral_norm_rpow_sq_le_fractional_difference {q : ℝ}
     hardyBall_one_point hq₀ hR hf x hx
   have hSwap : (∫⁻ x, ∫⁻ y, T x y) ≤ D * ∫⁻ y, H y :=
     hardyBall_exchange hq₀ hR hf
-  have hcoef : 2 * c * D ≤ ENNReal.ofReal (1 / 2) := hardyBall_small_return hR hsmall
+  have hcoef : 2 * c * D ≤ ENNReal.ofReal (1 / 2) := hardyBall_small_return hR hsmall.le
   have hMain : (∫⁻ x, H x) ≤
       2 * c * (A * (∫⁻ x, ∫⁻ y, F x y) + D * ∫⁻ x, H x) := by
     have h := lintegral_mono_ae ((eventually_vel_ne (0 : V)).mono hOne)

@@ -112,7 +112,8 @@ theorem ae_norm_sq_sub_le_quasi (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT : 0 <
     with hg_def
   have hg : IntegrableOn g (Ioc 0 T) := h₁.2.1.sub h₂.2.1
   have hwm : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)) :=
-    continuous_subtypeVal.comp_aestronglyMeasurable (h₁.1.aestronglyMeasurable.sub h₂.1.aestronglyMeasurable)
+    continuous_subtypeVal.comp_aestronglyMeasurable
+      (h₁.1.aestronglyMeasurable.sub h₂.1.aestronglyMeasurable)
   have hprim : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
       inclusion _ (s' := s - 1) (by linarith) (w t)
         = inclusion _ (by linarith) (0 : 𝐇[n, m] s) - ∫ τ in (0 : ℝ)..t, g τ := by
@@ -144,7 +145,7 @@ theorem ae_norm_sq_sub_le_quasi (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT : 0 <
     rw [hgτ, map_add, inner_add_left, Complex.add_re]
     refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
     · rw [drift_apply]
-      exact abs_re_inner_quasiOp_L2_le a hs (v₁ τ).2 (u₁ τ - u₂ τ).2
+      exact abs_re_inner_quasiOp_L2_le a hs (v₁ τ).property (u₁ τ - u₂ τ).property
     · refine (Complex.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
       rw [← hw_emb]
       exact mul_le_mul_of_nonneg_right (norm_incl_drift_sub_le a hs _ _ _) (norm_nonneg _)
@@ -165,7 +166,7 @@ theorem ae_norm_sq_sub_le_quasi (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT : 0 <
     hWi.bdd_mul hVm hVb
   have hK₁' := (ae_restrict_iff' measurableSet_Ioc).1 hK₁
   have hR' := (ae_restrict_iff' measurableSet_Ioc).1 hR
-  have hE := ae_norm_sq_eq_of_primitive hs1 hT hwm 0 hg hprim
+  have hE := ae_norm_sq_eq_of_primitive hs1 hT.le hwm 0 hg hprim
   filter_upwards [hE, ae_restrict_mem measurableSet_Ioc] with t ht htI
   rw [map_zero, norm_zero, ← hw_emb] at ht
   refine (le_of_eq_neg_two_mul_integral (α := C₁ * K) (β := C₂ * R) htI hYi hPi ?_ ht).trans_eq

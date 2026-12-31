@@ -35,9 +35,9 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-! ### The chunk `Q = B(w, δ)` with `∫_Q ψ(−z) dz ≠ 0` -/
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- A nonzero Schwartz function on a nontrivial space is nonzero at some nonzero point. -/
-theorem exists_ne_zero_apply_ne_zero [Nontrivial V] (ψ : 𝓢(V, ℂ)) (hψ : ψ ≠ 0) :
+theorem exists_ne_zero_apply_ne_zero [NormedSpace ℝ V] [Nontrivial V] (ψ : 𝓢(V, ℂ)) (hψ : ψ ≠ 0) :
     ∃ x : V, x ≠ 0 ∧ ψ x ≠ 0 := by
   obtain ⟨x, hx⟩ : ∃ x, ψ x ≠ 0 := by
     by_contra h
@@ -104,6 +104,7 @@ theorem exists_chunk [Nontrivial V] (ψ : 𝓢(V, ℂ)) (hψ : ψ ≠ 0) :
 def chunkIntegral (ψ : 𝓢(V, ℂ)) (Q : Set V) (m : ℤ) : ℂ :=
   ∫ z in (2 : ℝ) ^ m • Q, ψ (-z)
 
+/-- The chunk integral at scale `0`. -/
 theorem chunkIntegral_zero (ψ : 𝓢(V, ℂ)) (Q : Set V) :
     chunkIntegral ψ Q 0 = ∫ z in Q, ψ (-z) := by
   simp [chunkIntegral]
@@ -114,13 +115,14 @@ theorem measureReal_two_zpow_smul (Q : Set V) (m : ℤ) :
   rw [measureReal_def, Measure.addHaar_smul_of_nonneg volume (zpow_pos (by norm_num) m).le,
     ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), measureReal_def]
 
+/-- A dyadic dilate of a set of finite measure has finite measure. -/
 theorem measure_two_zpow_smul_lt_top {Q : Set V} (hQ : volume Q < ∞) (m : ℤ) :
     volume ((2 : ℝ) ^ m • Q) < ∞ := by
   rw [Measure.addHaar_smul_of_nonneg volume (zpow_pos (by norm_num) m).le]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top hQ
 
 /-- Small scales `m = −n ≤ 0`: `‖a(−n)‖ ≤ M |Q| (1/2)^n`, `M = sup ‖ψ‖` (uses `d ≥ 1`). -/
-theorem norm_chunkIntegral_neg_le (hd : 0 < Module.finrank ℝ V) (ψ : 𝓢(V, ℂ)) {Q : Set V}
+theorem norm_chunkIntegral_neg_le (hd : Module.finrank ℝ V ≠ 0) (ψ : 𝓢(V, ℂ)) {Q : Set V}
     (hQ : volume Q < ∞) (n : ℕ) :
     ‖chunkIntegral ψ Q (-(n : ℤ))‖ ≤
       SchwartzMap.seminorm ℂ 0 0 ψ * volume.real Q * (1 / 2 : ℝ) ^ n := by
@@ -130,7 +132,7 @@ theorem norm_chunkIntegral_neg_le (hd : 0 < Module.finrank ℝ V) (ψ : 𝓢(V, 
       fun z _ ↦ SchwartzMap.norm_le_seminorm ℂ ψ (-z)
   rw [measureReal_two_zpow_smul, zpow_neg, zpow_natCast, inv_eq_one_div, ← one_div_pow] at h1
   have h2 : ((1 / 2 : ℝ) ^ n) ^ Module.finrank ℝ V ≤ (1 / 2 : ℝ) ^ n :=
-    pow_le_of_le_one (by positivity) (pow_le_one₀ (by norm_num) (by norm_num)) hd.ne'
+    pow_le_of_le_one (by positivity) (pow_le_one₀ (by norm_num) (by norm_num)) hd
   have hM : 0 ≤ SchwartzMap.seminorm ℂ 0 0 ψ := apply_nonneg _ _
   have hQ0 : 0 ≤ volume.real Q := measureReal_nonneg
   calc ‖chunkIntegral ψ Q (-(n : ℤ))‖
@@ -139,8 +141,9 @@ theorem norm_chunkIntegral_neg_le (hd : 0 < Module.finrank ℝ V) (ψ : 𝓢(V, 
     _ ≤ SchwartzMap.seminorm ℂ 0 0 ψ * ((1 / 2 : ℝ) ^ n * volume.real Q) := by gcongr
     _ = _ := by ring
 
-/-- Large scales `m = n ≥ 0`, `Q = B(w, δ)` with `0 < δ < ‖w‖`: `‖a(n)‖ ≤ S (‖w‖−δ)^{−(d+1)} |Q| (1/2)^n`,
-`S = sup ‖z‖^{d+1} ‖ψ(z)‖` (Schwartz decay on `2^n Q ⊆ {‖z‖ ≥ 2^n (‖w‖ − δ)}`). -/
+/-- Large scales `m = n ≥ 0`, `Q = B(w, δ)` with `0 < δ < ‖w‖`:
+`‖a(n)‖ ≤ S (‖w‖−δ)^{−(d+1)} |Q| (1/2)^n`, `S = sup ‖z‖^{d+1} ‖ψ(z)‖` (Schwartz decay on
+`2^n Q ⊆ {‖z‖ ≥ 2^n (‖w‖ − δ)}`). -/
 theorem norm_chunkIntegral_nat_le (ψ : 𝓢(V, ℂ)) {w : V} {δ : ℝ} (hδw : δ < ‖w‖)
     (n : ℕ) :
     ‖chunkIntegral ψ (ball w δ) (n : ℤ)‖ ≤
@@ -180,7 +183,7 @@ theorem norm_chunkIntegral_nat_le (ψ : 𝓢(V, ℂ)) {w : V} {δ : ℝ} (hδw :
 
 /-- **Uniform bound** `‖a(m)‖ ≤ K (1/2)^{|m|}` for all `m ∈ ℤ`, with
 `K = (M + S (‖w‖−δ)^{−(d+1)}) |Q|`. -/
-theorem norm_chunkIntegral_le (hd : 0 < Module.finrank ℝ V) (ψ : 𝓢(V, ℂ)) {w : V} {δ : ℝ}
+theorem norm_chunkIntegral_le (hd : Module.finrank ℝ V ≠ 0) (ψ : 𝓢(V, ℂ)) {w : V} {δ : ℝ}
     (hδw : δ < ‖w‖) (m : ℤ) :
     ‖chunkIntegral ψ (ball w δ) m‖ ≤
       (SchwartzMap.seminorm ℂ 0 0 ψ +
@@ -209,9 +212,11 @@ theorem norm_chunkIntegral_le (hd : 0 < Module.finrank ℝ V) (ψ : 𝓢(V, ℂ)
 def dyadicCopy (Q : Set V) (L : ℕ) (j : ℕ) : Set V := (2 : ℝ) ^ (-((L : ℤ) * j)) • Q
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The first dyadic copy of `Q` is `Q` itself. -/
 theorem dyadicCopy_zero (Q : Set V) (L : ℕ) : dyadicCopy Q L 0 = Q := by
   simp [dyadicCopy]
 
+/-- The dyadic copies of a measurable set are measurable. -/
 theorem measurableSet_dyadicCopy {Q : Set V} (hQ : MeasurableSet Q) (L j : ℕ) :
     MeasurableSet (dyadicCopy Q L j) :=
   hQ.const_smul₀ _
@@ -231,7 +236,7 @@ theorem dyadicCopy_subset_ball {Q : Set V} {b₀ : ℝ} (hQ : Q ⊆ ball 0 b₀)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- The copies `Q_j` are pairwise disjoint when `Q ⊆ {a₀ < ‖q‖ < b₀}` and `b₀ ≤ 2^L a₀`. -/
-theorem pairwise_disjoint_dyadicCopy {Q : Set V} {a₀ b₀ : ℝ} (ha₀ : 0 < a₀)
+theorem pairwise_disjoint_dyadicCopy {Q : Set V} {a₀ b₀ : ℝ} (ha₀ : 0 ≤ a₀)
     (hQ : ∀ q ∈ Q, a₀ < ‖q‖ ∧ ‖q‖ < b₀) {L : ℕ} (hL : b₀ ≤ 2 ^ L * a₀) :
     Pairwise (Function.onFun Disjoint (dyadicCopy Q L)) := by
   have key : ∀ i j : ℕ, i < j → Disjoint (dyadicCopy Q L i) (dyadicCopy Q L j) := by
@@ -254,7 +259,7 @@ theorem pairwise_disjoint_dyadicCopy {Q : Set V} {a₀ b₀ : ℝ} (ha₀ : 0 < 
         _ = (2 : ℝ) ^ (-((L : ℤ) * j) + L) * a₀ := by
             rw [zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0), zpow_natCast]; ring
         _ ≤ (2 : ℝ) ^ (-((L : ℤ) * i)) * a₀ :=
-            mul_le_mul_of_nonneg_right (zpow_le_zpow_right₀ (by norm_num) hexp) ha₀.le
+            mul_le_mul_of_nonneg_right (zpow_le_zpow_right₀ (by norm_num) hexp) ha₀
     have hz' : (2 : ℝ) ^ (-((L : ℤ) * j)) • q' = (2 : ℝ) ^ (-((L : ℤ) * i)) • q := hz
     rw [hz'] at h2
     linarith
@@ -267,6 +272,7 @@ theorem pairwise_disjoint_dyadicCopy {Q : Set V} {a₀ b₀ : ℝ} (ha₀ : 0 < 
 def counterexample (Q : Set V) (L : ℕ) : V → ℂ :=
   (⋃ j, dyadicCopy Q L j).indicator fun _ ↦ (1 : ℂ)
 
+/-- The counterexample function is measurable. -/
 theorem measurable_counterexample {Q : Set V} (hQ : MeasurableSet Q) (L : ℕ) :
     Measurable (counterexample Q L) :=
   measurable_const.indicator (MeasurableSet.iUnion fun j ↦ measurableSet_dyadicCopy hQ L j)
@@ -305,7 +311,8 @@ theorem proj_counterexample_zero {Q : Set V} (hQ : MeasurableSet Q) {L : ℕ}
     intro y
     by_cases hy : y ∈ ⋃ j, dyadicCopy Q L j <;> simp [hy]
   simp_rw [h]
-  rw [integral_indicator (MeasurableSet.iUnion hmeas), integral_iUnion hmeas hdisj hint.integrableOn]
+  rw [integral_indicator (MeasurableSet.iUnion hmeas),
+    integral_iUnion hmeas hdisj hint.integrableOn]
 
 /-- **Change of variables**: `∫_{Q_i} ψ_{Lj}(−y) dy = a(L(j − i))`. -/
 theorem setIntegral_dilatedKernel_dyadicCopy (ψ : 𝓢(V, ℂ)) (Q : Set V) (L i j : ℕ) :
@@ -334,6 +341,7 @@ theorem half_pow_mul_le {L n : ℕ} (hL : 1 ≤ L) (hn : 1 ≤ n) :
         pow_le_pow_of_le_one (by norm_num) (by norm_num) h1
     _ = 2 * (1 / 2 : ℝ) ^ L * (1 / 2 : ℝ) ^ (n' + 1) := by rw [pow_add, pow_succ]; ring
 
+/-- The absolute value of the negative integer `-(n + 1)` is `n + 1`. -/
 theorem natAbs_neg_natCast_add_one (n : ℕ) : (-((n : ℤ) + 1)).natAbs = n + 1 := by omega
 
 /-- `Σ_{m ∈ ℤ} (1/2)^{|m|} = 3`. -/
@@ -343,6 +351,7 @@ theorem summable_half_pow_natAbs : Summable fun m : ℤ ↦ (1 / 2 : ℝ) ^ m.na
   · simp only [natAbs_neg_natCast_add_one, pow_succ]
     exact summable_geometric_two.mul_right _
 
+/-- The sum of `2^{-|m|}` over the integers is `3`. -/
 theorem tsum_half_pow_natAbs : ∑' m : ℤ, (1 / 2 : ℝ) ^ m.natAbs = 3 := by
   rw [tsum_of_nat_of_neg_add_one]
   · simp only [Int.natAbs_natCast, natAbs_neg_natCast_add_one, pow_succ]
@@ -481,7 +490,7 @@ theorem exists_eLpNorm_top_eq_one_essSup_squareFunction_eq_top [Nontrivial V] (�
     mul_nonneg (add_nonneg (apply_nonneg _ _) (div_nonneg (apply_nonneg _ _) (by positivity)))
       measureReal_nonneg
   have hK : ∀ m : ℤ, ‖chunkIntegral ψ Q m‖ ≤ K * (1 / 2 : ℝ) ^ m.natAbs :=
-    norm_chunkIntegral_le hd ψ hδw
+    norm_chunkIntegral_le hd.ne' ψ hδw
   -- the lacunarity parameter `L`
   obtain ⟨L₁, hL₁⟩ := pow_unbounded_of_one_lt (b₀ / a₀) (by norm_num : (1 : ℝ) < 2)
   obtain ⟨L₂, hL₂⟩ := exists_pow_lt_of_lt_one (x := ‖chunkIntegral ψ Q 0‖ / 2 / (6 * K + 1))
@@ -498,7 +507,7 @@ theorem exists_eLpNorm_top_eq_one_essSup_squareFunction_eq_top [Nontrivial V] (�
     have h2 : (1 / 2 : ℝ) ^ L < ‖chunkIntegral ψ Q 0‖ / 2 / (6 * K + 1) := h1.trans_lt hL₂
     rw [lt_div_iff₀ (by positivity)] at h2
     nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) L]
-  have hdisj := pairwise_disjoint_dyadicCopy ha₀ hQab hLdisj
+  have hdisj := pairwise_disjoint_dyadicCopy ha₀.le hQab hLdisj
   refine ⟨counterexample Q L, measurable_counterexample hQmeas L,
     eLpNorm_top_counterexample hQmeas hQne L, ?_⟩
   have hlow : ∀ j : ℕ, ‖chunkIntegral ψ Q 0‖ / 2 ≤
@@ -525,7 +534,7 @@ theorem exists_eLpNorm_top_eq_one_essSup_squareFunction_eq_top [Nontrivial V] (�
   obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp hev
   refine lt_of_lt_of_le (measure_ball_pos volume (0 : V) hε) (measure_mono fun x hx ↦ ?_)
   have hx' := hball (mem_ball.mp hx)
-  show ENNReal.ofReal c < squareFunction ψ (counterexample Q L) x
+  change ENNReal.ofReal c < squareFunction ψ (counterexample Q L) x
   -- lower bound for `Sf(x)²`
   have hinjL : Set.InjOn (fun j : ℕ ↦ (L : ℤ) * j) ↑(Finset.range N) := by
     intro a _ b _ h

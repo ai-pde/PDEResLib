@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.BarrierAux
 /-!
 # Local well-posedness: the barrier subsolution and Proposition 10.2 (BCGJVY §10.5)
 
-Part of `KineticTheory/Landau/Implosion/LocalExistence.lean`. The collision term of the barrier
+Part of `KineticTheory/Landau/Implosion/LocalExistence/All.lean`. The collision term of the barrier
 (`lwp_collision_gauss_ge`), the scalar inequalities, `gaussBarrier_subsolution` and
 Proposition 10.2 (`gaussian_lower_bound`).
 -/
@@ -27,6 +27,59 @@ variable (H : MacroStability B (landau γ hγ hc ht) Wt P) {B' : Background} {ε
   {W1 : ℝ → MacroField}
 open SliceEmb (seE seE_update seInd seInd_insert seInd_empty seInd_abs se_sq_sum_le
   se_lintegral_affine)
+
+/-- Bound of the collision term `T` by the powers of `c` and `j` (step in the proof of
+`lwp_collision_gauss_ge`). -/
+private theorem lwp_collision_gauss_ge_hT {γ : ℝ} {B : Background} {Wt : SpatialWeight} {ν ζ₀ : ℝ}
+    (hpar : ∀ (B' : Background), B.Sibling B' → ∀ (s : ℝ), 0 ≤ s → ∀ (G : PhaseFn), IsPhaseRegular
+    (etaBar B.r) G → B'.YkNorm Wt s ν kL (etaBar B.r) G ≤ ζ₀ → ∀ (X V ξ : Vel 3), 1 / 2 *
+    ⟪diffMatrix γ (B'.M s X) V ξ, ξ⟫ ≤ ⟪diffMatrix γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W) V
+    ξ, ξ⟫ ∧ ⟪diffMatrix γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W) V ξ, ξ⟫ ≤ 3 / 2 *
+    ⟪diffMatrix γ (B'.M s X) V ξ, ξ⟫) {C₀ : ℝ} (hC₀1 : 1 ≤ C₀)
+    (hcomp : ∀ (c : ℝ), 0 < c → ∀ (u V ξ : Vel 3), sigmaForm γ c u V ξ / C₀ ≤ ⟪diffMatrix γ (Mloc c
+    u) V ξ, ξ⟫ ∧ ⟪diffMatrix γ (Mloc c u) V ξ, ξ⟫ ≤ C₀ * sigmaForm γ c u V ξ) (hC₀ : 0 ≤ C₀)
+    {B' : Background} (hB : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) {G : PhaseFn}
+    (hG : IsPhaseRegular (etaBar B.r) G) (hGn : B'.YkNorm Wt s ν kL (etaBar B.r) G ≤ ζ₀) {X : Vel 3}
+    (V : Vel 3) {c : ℝ} (hc_def : c = B'.Cs s X) (hc : 0 < c) {u : Vel 3} (hu_def : u = B'.Ubar X)
+    {z : Vel 3} (hz_def : z = B'.Vring s X V) {j : ℝ} (hj_def : j = bracket z) {F : Vel 3 → ℝ}
+    (hF_def : F = fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W) {A : Vel 3 → Vel 3}
+    (hA_def : A = diffMatrix γ F V) {T : ℝ}
+    (hTdef : T = ∑ i, ⟪(EuclideanSpace.basisFun (Fin 3) ℝ : Fin 3 → EuclideanSpace ℝ (Fin 3)) i, A
+    ((EuclideanSpace.basisFun (Fin 3) ℝ : Fin 3 → EuclideanSpace ℝ (Fin 3)) i)⟫)
+    (hMloc : B'.M s X = Mloc c u) : T ≤ 9 / 2 * C₀ * (c ^ (γ + 3) * c ^ 2 * j ^ (γ + 2)) := by
+  subst hA_def hF_def hj_def hz_def hu_def hc_def
+  set c : ℝ := B'.Cs s X with hc_def
+  set u : Vel 3 := B'.Ubar X with hu_def
+  set z : Vel 3 := B'.Vring s X V with hz_def
+  set j : ℝ := bracket z with hj_def
+  set F : Vel 3 → ℝ := fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W with hF_def
+  set A : Vel 3 → Vel 3 := diffMatrix γ F V with hA_def
+  have hb : ∀ i : Fin 3, ⟪EuclideanSpace.basisFun (Fin 3) ℝ i,
+      A (EuclideanSpace.basisFun (Fin 3) ℝ i)⟫ ≤
+      3 / 2 * C₀ * (c ^ (γ + 3) * c ^ 2 * j ^ (γ + 2)) := by
+    intro i
+    set e := EuclideanSpace.basisFun (Fin 3) ℝ i
+    have he : ‖e‖ = 1 := (EuclideanSpace.basisFun (Fin 3) ℝ).orthonormal.1 i
+    have h1 := (hpar B' hB s hs G hG hGn X V e).2
+    have h2 := (hcomp c hc u V e).2
+    rw [← hMloc] at h2
+    have h3 := lwp_sigmaForm_le (γ := γ) c hc.le u V e
+    rw [he] at h3
+    have e5 : c ^ (γ + 5) = c ^ (γ + 3) * c ^ 2 := by
+      rw [show γ + 5 = (γ + 3) + 2 by ring, Real.rpow_add hc,
+        show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    rw [e5] at h3
+    have hring : ringV c u V = z := rfl
+    rw [hring] at h3
+    rw [real_inner_comm]
+    have hC0' : 0 ≤ C₀ := hC₀
+    calc ⟪A e, e⟫ ≤ 3 / 2 * ⟪diffMatrix γ (B'.M s X) V e, e⟫ := h1
+      _ ≤ 3 / 2 * (C₀ * sigmaForm γ c u V e) := by linarith
+      _ ≤ 3 / 2 * (C₀ * (c ^ (γ + 3) * c ^ 2 * j ^ (γ + 2) * 1 ^ 2)) := by gcongr
+      _ = _ := by ring
+  calc T ≤ ∑ _i : Fin 3, 3 / 2 * C₀ * (c ^ (γ + 3) * c ^ 2 * j ^ (γ + 2)) := by
+        rw [hTdef]; exact Finset.sum_le_sum fun i _ ↦ hb i
+    _ = _ := by simp; ring
 
 /-- **The collision term of the barrier** (BCGJVY §10.5, term `II`, with (10.78)–(10.79)): for
 `F = M + M₁^{1/2}G`, `‖G‖_{Y^{k_L}_{η̄}} ≤ ζ`, and `a ≥ 1`,
@@ -150,7 +203,7 @@ theorem lwp_collision_gauss_ge {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt 
     have h1 := (hpar B' hB s hs G hG hGn X V w).1
     have h2 := (hcomp c hc u V w).1
     rw [← hMloc] at h2
-    rw [lwp_sigmaForm_radial hc] at h2
+    rw [lwp_sigmaForm_radial hc.ne'] at h2
     have e : c ^ (γ + 5) * c ^ 2 = c ^ (γ + 3) * c ^ 4 := by
       rw [show γ + 5 = (γ + 3) + 2 by ring, Real.rpow_add hc,
         show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]; ring
@@ -162,33 +215,8 @@ theorem lwp_collision_gauss_ge {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt 
       rw [div_mul_eq_mul_div]; field_simp; rfl
     rw [this]
     linarith
-  have hT : T ≤ 9 / 2 * C₀ * (c ^ (γ + 3) * c ^ 2 * j ^ (γ + 2)) := by
-    have hb : ∀ i : Fin 3, ⟪EuclideanSpace.basisFun (Fin 3) ℝ i,
-        A (EuclideanSpace.basisFun (Fin 3) ℝ i)⟫ ≤
-        3 / 2 * C₀ * (c ^ (γ + 3) * c ^ 2 * j ^ (γ + 2)) := by
-      intro i
-      set e := EuclideanSpace.basisFun (Fin 3) ℝ i
-      have he : ‖e‖ = 1 := (EuclideanSpace.basisFun (Fin 3) ℝ).orthonormal.1 i
-      have h1 := (hpar B' hB s hs G hG hGn X V e).2
-      have h2 := (hcomp c hc u V e).2
-      rw [← hMloc] at h2
-      have h3 := lwp_sigmaForm_le (γ := γ) c hc.le u V e
-      rw [he] at h3
-      have e5 : c ^ (γ + 5) = c ^ (γ + 3) * c ^ 2 := by
-        rw [show γ + 5 = (γ + 3) + 2 by ring, Real.rpow_add hc,
-          show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-      rw [e5] at h3
-      have hring : ringV c u V = z := rfl
-      rw [hring] at h3
-      rw [real_inner_comm]
-      have hC0' : 0 ≤ C₀ := hC₀.le
-      calc ⟪A e, e⟫ ≤ 3 / 2 * ⟪diffMatrix γ (B'.M s X) V e, e⟫ := h1
-        _ ≤ 3 / 2 * (C₀ * sigmaForm γ c u V e) := by linarith
-        _ ≤ 3 / 2 * (C₀ * (c ^ (γ + 3) * c ^ 2 * j ^ (γ + 2) * 1 ^ 2)) := by gcongr
-        _ = _ := by ring
-    calc T ≤ ∑ _i : Fin 3, 3 / 2 * C₀ * (c ^ (γ + 3) * c ^ 2 * j ^ (γ + 2)) := by
-          rw [hTdef]; exact Finset.sum_le_sum fun i _ ↦ hb i
-      _ = _ := by simp; ring
+  have hT : T ≤ 9 / 2 * C₀ * (c ^ (γ + 3) * c ^ 2 * j ^ (γ + 2)) := lwp_collision_gauss_ge_hT hpar
+      hC₀1 hcomp hC₀.le hB hs hG hGn V rfl hc rfl rfl rfl rfl rfl hTdef hMloc
   have hD : divergence (drift γ F) V ≤ Kd * (c ^ (γ + 3) * j ^ (γ + 2)) := by
     have h := hKd B' hB s hs G hG (hGn.trans hζ₀1.le) X V
     have hjj : j ^ γ ≤ j ^ (γ + 2) := Real.rpow_le_rpow_of_exponent_le hj1 (by linarith)

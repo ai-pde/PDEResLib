@@ -40,6 +40,7 @@ noncomputable section
 /-- The normalized Haar measure on `ℝ / ℤ`, as in Mathlib's `AddCircleMulti`. -/
 local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
+/-- The measure on the unit circle is a probability measure. -/
 local instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (IsProbabilityMeasure AddCircle.haarAddCircle)
 

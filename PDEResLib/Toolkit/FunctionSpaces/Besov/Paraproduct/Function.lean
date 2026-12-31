@@ -100,12 +100,13 @@ theorem sum_convolution_schwartz {ι : Type*} (s : Finset ι) (K : ι → 𝓢(V
   simp
 
 /-- `‖K ⋆ h‖_r ≤ ‖K‖_1 ‖h‖_r` (Young). -/
-theorem eLpNorm_convolution_schwartz_le (K : 𝓢(V, ℂ)) {h : V → ℂ} (hh : MemLp h r volume) :
+theorem eLpNorm_convolution_schwartz_le (K : 𝓢(V, ℂ)) {h : V → ℂ}
+    (hh : AEStronglyMeasurable h volume) :
     eLpNorm ((K : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h) r volume ≤
       eLpNorm (K : V → ℂ) 1 volume * eLpNorm h r volume := by
   rw [mul_comm]
   exact YoungConvolution.eLpNorm_convolution_mulC_le_one_left volume
-    K.continuous.aestronglyMeasurable hh.aestronglyMeasurable Fact.out
+    K.continuous.aestronglyMeasurable hh Fact.out
 
 /-- If `h` belongs to $L^{r}$ with respect to `volume`, then `(K : V → ℂ)
 ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h` belongs to $L^{r}$ with respect to `volume`. -/
@@ -229,15 +230,16 @@ theorem memLp_lowFn (N : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
 
 /-- If `h` belongs to $L^{r}$ with respect to `volume`, then the $L^{r}$ seminorm of `χ.blockFn j
 h` for `volume` is bounded above by `χ.blockConst * eLpNorm h r volume`. -/
-theorem eLpNorm_blockFn_le (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
+theorem eLpNorm_blockFn_le (j : ℕ) {h : V → ℂ} (hh : AEStronglyMeasurable h volume) :
     eLpNorm (χ.blockFn j h) r volume ≤ χ.blockConst * eLpNorm h r volume :=
   (eLpNorm_convolution_schwartz_le _ hh).trans
     (mul_le_mul_left (χ.eLpNorm_fourierInv_blockSchwartz_le j) _)
 
 /-- `S_N` is bounded on `L^r`, uniformly in `N`. -/
-theorem eLpNorm_lowFn_le (N : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
+theorem eLpNorm_lowFn_le (N : ℕ) {h : V → ℂ} (hh : AEStronglyMeasurable h volume) :
     eLpNorm (χ.lowFn N h) r volume ≤ χ.lowConst 1 * eLpNorm h r volume :=
-  (eLpNorm_convolution_schwartz_le _ hh).trans (by rw [← lowKernel, eLpNorm_lowKernel])
+  (eLpNorm_convolution_schwartz_le _ hh).trans
+    (by rw [← lowKernel, eLpNorm_lowKernel])
 
 /-- If `h` belongs to $L^{p}$ with respect to `volume`, then `χ.blockOp j (ofFun p hh)` equals
 `ofFun p (χ.memLp_blockFn j hh)`. -/
@@ -294,7 +296,8 @@ theorem blockFn_sum_window (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
     rw [FourierTransform.fourierInv_fourier_eq] at h1
     rw [kernel, ← SchwartzMap.convolution_apply, h1]
   rw [hsum, blockFn, ← YoungConvolution.convolution_assoc_mulC_of_memLp volume hr'
-    (k₁ := χ.kernel j) (𝓕⁻ (χ.blockSchwartz j) : 𝓢(V, ℂ)).integrable (M.memLp r' (by rintro rfl; simp at hr') volume) hh,
+    (k₁ := χ.kernel j) (𝓕⁻ (χ.blockSchwartz j) : 𝓢(V, ℂ)).integrable
+    (M.memLp r' (by rintro rfl; simp at hr') volume) hh,
     hKM, blockFn]
 
 /-- `S_N h → h` in `L^p` for `p < ∞`. -/

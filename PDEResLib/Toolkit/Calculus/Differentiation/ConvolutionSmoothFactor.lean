@@ -1,7 +1,5 @@
-import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 import Mathlib.Analysis.InnerProductSpace.Laplacian
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # Derivatives of a convolution fall on the smooth factor
@@ -37,15 +35,18 @@ theorem clm_comp_convolution [CompleteSpace E] [CompleteSpace E'] (T : E →L[�
   funext t
   simp
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- `precompR` of scalar multiplication is scalar multiplication. -/
-private theorem precompR_lsmul :
-    (lsmul ℝ ℝ : ℝ →L[ℝ] E →L[ℝ] E).precompR V = (lsmul ℝ ℝ : ℝ →L[ℝ] (V →L[ℝ] E) →L[ℝ] (V →L[ℝ] E)) := by
+private theorem precompR_lsmul [NormedSpace ℝ V] :
+    (lsmul ℝ ℝ : ℝ →L[ℝ] E →L[ℝ] E).precompR V =
+    (lsmul ℝ ℝ : ℝ →L[ℝ] (V →L[ℝ] E) →L[ℝ] (V →L[ℝ] E)) := by
   ext u v
   simp [ContinuousLinearMap.precompR]
 
+omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] in
 /-- The derivative of a convolution falls on the `C¹` compactly supported factor. -/
-private theorem fderiv_convolution_right' {f : V → ℝ} (hf : LocallyIntegrable f μ) {g : V → E}
+private theorem fderiv_convolution_right' [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+    {f : V → ℝ} (hf : LocallyIntegrable f μ) {g : V → E}
     (hg : ContDiff ℝ 1 g) (hgc : HasCompactSupport g) :
     fderiv ℝ (f ⋆[lsmul ℝ ℝ, μ] g) = f ⋆[lsmul ℝ ℝ, μ] fderiv ℝ g := by
   funext x
@@ -69,12 +70,14 @@ theorem iteratedFDeriv_convolution_right [CompleteSpace E] {f : V → ℝ} (hf :
     rw [iteratedFDeriv_succ_eq_comp_left, iteratedFDeriv_succ_eq_comp_left, ih,
       Function.comp_apply, fderiv_convolution_right' hf h1 (hgc.iteratedFDeriv n)]
     have := clm_comp_convolution
-      (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) ↦ V) E).symm.toLinearIsometry.toContinuousLinearMap
+      (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) ↦ V)
+      E).symm.toLinearIsometry.toContinuousLinearMap
       hf (h1.continuous_fderiv one_ne_zero) ((hgc.iteratedFDeriv (𝕜 := ℝ) n).fderiv ℝ) x
     simpa using this
 
+omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] in
 /-- Sup bound: `‖(f ⋆ g)(x)‖ ≤ B ∫ ‖g‖` when `|f| ≤ B`. -/
-theorem norm_convolution_le_of_bound {f : V → ℝ} {B : ℝ} (hfm : AEStronglyMeasurable f μ)
+theorem norm_convolution_le_of_bound [NormedSpace ℝ V] [FiniteDimensional ℝ V] {f : V → ℝ} {B : ℝ}
     (hfB : ∀ y, |f y| ≤ B) {g : V → E} (hg : Integrable g μ) (x : V) :
     ‖(f ⋆[lsmul ℝ ℝ, μ] g) x‖ ≤ B * ∫ y, ‖g y‖ ∂μ := by
   rw [convolution_lsmul]
@@ -83,7 +86,7 @@ theorem norm_convolution_le_of_bound {f : V → ℝ} {B : ℝ} (hfm : AEStrongly
         apply integral_mono_of_nonneg (ae_of_all _ fun y ↦ norm_nonneg _)
           ((hg.comp_sub_left x).norm.const_mul B)
         refine ae_of_all _ fun y ↦ ?_
-        show ‖f y • g (x - y)‖ ≤ B * ‖g (x - y)‖
+        change ‖f y • g (x - y)‖ ≤ B * ‖g (x - y)‖
         rw [norm_smul, Real.norm_eq_abs]
         exact mul_le_mul_of_nonneg_right (hfB y) (norm_nonneg _)
     _ = B * ∫ y, ‖g y‖ ∂μ := by
@@ -102,10 +105,13 @@ theorem laplacian_convolution_right {f : V → ℝ} (hf : LocallyIntegrable f μ
     simp [T, b]
   have hΔg : Δ g = T ∘ iteratedFDeriv ℝ 2 g := funext fun y ↦ hT g y
   rw [hT, iteratedFDeriv_convolution_right hf hg hgc 2,
-    clm_comp_convolution T hf (hg.continuous_iteratedFDeriv (WithTop.coe_le_coe.2 le_top)) (hgc.iteratedFDeriv 2), hΔg]
+    clm_comp_convolution T hf (hg.continuous_iteratedFDeriv (WithTop.coe_le_coe.2 le_top))
+    (hgc.iteratedFDeriv 2), hΔg]
 
+omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] in
 /-- Commutativity of the scalar convolution. -/
-theorem convolution_comm (f g : V → ℝ) : f ⋆[lsmul ℝ ℝ, μ] g = g ⋆[lsmul ℝ ℝ, μ] f := by
+theorem convolution_comm [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+    (f g : V → ℝ) : f ⋆[lsmul ℝ ℝ, μ] g = g ⋆[lsmul ℝ ℝ, μ] f := by
   have h : (lsmul ℝ ℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ).flip = lsmul ℝ ℝ := by
     ext
     simp

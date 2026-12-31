@@ -81,27 +81,27 @@ private lemma exists_ae_eq_primitive {T : ℝ} (hT : 0 < T) {g h : ℝ → ℝ}
 
 /-- The indefinite integral of an integrable time function, with any additive constant, is
 absolutely continuous on the closed time interval. -/
-private lemma ac_primitive {T : ℝ} (hT : 0 < T) {h : ℝ → ℝ} (hh : IntegrableOn h (Ioc 0 T))
+private lemma ac_primitive {T : ℝ} (hT : 0 ≤ T) {h : ℝ → ℝ} (hh : IntegrableOn h (Ioc 0 T))
     (c : ℝ) : AbsolutelyContinuousOnInterval (fun t ↦ c + ∫ s in (0 : ℝ)..t, h s) 0 T :=
   (contDiffOn_const (c := c) (n := 1)).absolutelyContinuousOnInterval.add
-    (((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2
+    (((intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2
       hh).absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc)
 
 /-- Integration by parts against the primitive representation `g = c + ∫₀ᵗ h`. -/
-private lemma integral_deriv_mul_of_primitive {T : ℝ} (hT : 0 < T) {g h : ℝ → ℝ}
+private lemma integral_deriv_mul_of_primitive {T : ℝ} (hT : 0 ≤ T) {g h : ℝ → ℝ}
     (hh : IntegrableOn h (Ioc 0 T)) {c : ℝ}
     (hc : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), g t = c + ∫ s in (0 : ℝ)..t, h s)
     {φ : ℝ → ℝ} (hφ : ContDiff ℝ 1 φ) (hφT : φ T = 0) :
     ∫ t in (0 : ℝ)..T, deriv φ t * g t = -(φ 0 * c) - ∫ t in (0 : ℝ)..T, φ t * h t := by
   set C : ℝ → ℝ := fun t ↦ c + ∫ s in (0 : ℝ)..t, h s with hC
   have hhI : IntervalIntegrable h volume 0 T :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hh
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 hh
   have hibp := (ac_primitive hT hh c).integral_mul_deriv_eq_deriv_mul
     hφ.contDiffOn.absolutelyContinuousOnInterval
   have h1 : ∫ t in (0 : ℝ)..T, deriv φ t * g t = ∫ t in (0 : ℝ)..T, C t * deriv φ t := by
     refine intervalIntegral.integral_congr_ae ?_
     filter_upwards [(ae_restrict_iff' measurableSet_Ioc).1 hc] with t ht htI
-    rw [uIoc_of_le hT.le] at htI
+    rw [uIoc_of_le hT] at htI
     rw [ht htI, mul_comm]
   have h2 : ∫ t in (0 : ℝ)..T, deriv C t * φ t = ∫ t in (0 : ℝ)..T, φ t * h t := by
     refine intervalIntegral.integral_congr_ae ?_
@@ -119,7 +119,7 @@ theorem integral_deriv_mul_of_weakDeriv_of_C1 {T : ℝ} (hT : 0 < T) {g h : ℝ 
   obtain ⟨c, hc⟩ := exists_ae_eq_primitive hT hh hgh
   have hz : ∀ t, t ∉ Ioo 0 T → φ t = 0 := fun t ht ↦
     image_eq_zero_of_notMem_tsupport fun h ↦ ht (hφs h)
-  rw [integral_deriv_mul_of_primitive hT hh hc hφ (hz T fun h ↦ lt_irrefl T h.2),
+  rw [integral_deriv_mul_of_primitive hT.le hh hc hφ (hz T fun h ↦ lt_irrefl T h.2),
     hz 0 fun h ↦ lt_irrefl 0 h.1]
   ring
 
@@ -132,7 +132,7 @@ theorem integral_deriv_mul_of_weakDeriv {T : ℝ} (hT : 0 < T) {g h : ℝ → �
     {φ : ℝ → ℝ} (hφ : ContDiff ℝ 1 φ) (hφT : φ T = 0) :
     ∫ t in (0 : ℝ)..T, deriv φ t * g t = -(φ 0 * gc 0) - ∫ t in (0 : ℝ)..T, φ t * h t := by
   obtain ⟨c, hc⟩ := exists_ae_eq_primitive hT hh hgh
-  have hcont := (ac_primitive hT hh c).continuousOn
+  have hcont := (ac_primitive hT.le hh c).continuousOn
   rw [uIcc_of_le hT.le] at hcont
   have hae' : gc =ᵐ[volume.restrict (Icc 0 T)] fun t ↦ c + ∫ s in (0 : ℝ)..t, h s := by
     rw [← Measure.restrict_congr_set Ioc_ae_eq_Icc]
@@ -140,7 +140,7 @@ theorem integral_deriv_mul_of_weakDeriv {T : ℝ} (hT : 0 < T) {g h : ℝ → �
     rw [h1, h2]
   have heq := Measure.eqOn_of_ae_eq hae' hgc hcont (by rw [interior_Icc, closure_Ioo hT.ne])
     (left_mem_Icc.2 hT.le)
-  rw [integral_deriv_mul_of_primitive hT hh hc hφ hφT, heq]
+  rw [integral_deriv_mul_of_primitive hT.le hh hc hφ hφT, heq]
   simp
 
 /-- **`C¹` tests**: for `g, h ∈ L¹(0, T)`, `h` is the weak derivative of `g` on `(0, T)` iff

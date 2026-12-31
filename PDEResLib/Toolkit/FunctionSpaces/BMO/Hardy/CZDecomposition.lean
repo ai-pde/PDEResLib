@@ -45,19 +45,24 @@ def czGood (h : EuclideanSpace ℝ (Fin n) → ℝ) (l : ℝ) (x : EuclideanSpac
 
 variable {h : EuclideanSpace ℝ (Fin n) → ℝ} {l : ℝ}
 
+/-- The complex-valued copy of a real function has the same norm. -/
 theorem enorm_cplx (h : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     ‖cplx h x‖ₑ = ‖h x‖ₑ := by
   simp [cplx, eNorm_eq_nnNorm]
 
+/-- The complex-valued copy of an integrable function is integrable. -/
 theorem integrable_cplx (hh : Integrable h) : Integrable (cplx h) := hh.ofReal
 
+/-- The good part of the Calderón–Zygmund decomposition is integrable. -/
 theorem integrable_czGood (hh : Integrable h) (l : ℝ) : Integrable (czGood h l) :=
   (integrable_goodPart (integrable_cplx hh)).re
 
+/-- Outside the Calderón–Zygmund set, the good part equals the function. -/
 theorem czGood_of_notMem {x : EuclideanSpace ℝ (Fin n)} (hx : x ∉ czSet (cplx h) l) :
     czGood h l x = h x := by
   rw [czGood, goodPart_of_notMem hx, cplx, Complex.ofReal_re]
 
+/-- The good part at height `l` is bounded by `2ⁿ l` almost everywhere. -/
 theorem ae_abs_czGood_le (hn : 0 < n) (hh : Integrable h) (hl : 0 < l) :
     ∀ᵐ x, |czGood h l x| ≤ 2 ^ n * l := by
   filter_upwards [ae_enorm_goodPart_le hn (integrable_cplx hh) hl] with x hx
@@ -74,7 +79,7 @@ theorem setIntegral_czGood (hh : Integrable h) {E : Set (EuclideanSpace ℝ (Fin
     simp_rw [sub_goodPart_eq_tsum_badPart]
     rw [integral_tsum (fun Q ↦ (integrable_badPart hc _).aestronglyMeasurable.restrict)]
     · refine (tsum_congr fun Q ↦ ?_).trans tsum_zero
-      rcases hcomp _ Q.2 with hQE | hQE
+      rcases hcomp _ Q.property with hQE | hQE
       · rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦
           badPart_of_notMem fun hxQ ↦ hx (hQE hxQ), integral_badPart]
       · exact setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦
@@ -86,7 +91,8 @@ theorem setIntegral_czGood (hh : Integrable h) {E : Set (EuclideanSpace ℝ (Fin
     rw [integral_sub hc.integrableOn (integrable_goodPart hc).integrableOn, sub_eq_zero] at hb
     exact hb.symm
   have hre := congrArg Complex.re hg
-  have h1 := integral_re (𝕜 := ℂ) (μ := volume.restrict E) (integrable_goodPart (l := l) hc).integrableOn
+  have h1 := integral_re (𝕜 := ℂ) (μ := volume.restrict E)
+    (integrable_goodPart (l := l) hc).integrableOn
   simp only [RCLike.re_to_complex] at h1
   rw [← h1] at hre
   simp only [cplx, integral_complex_ofReal, Complex.ofReal_re] at hre
@@ -98,7 +104,7 @@ theorem setIntegral_czGood (hh : Integrable h) {E : Set (EuclideanSpace ℝ (Fin
 theorem exists_czCube_superset (hn : 0 < n) (hh : Integrable h) {l l' : ℝ} (hl : 0 < l)
     (hll' : l ≤ l') {Q' : DyadicCube n} (hQ' : Q' ∈ czCubes (cplx h) l') :
     ∃ Q ∈ czCubes (cplx h) l, Q'.set ⊆ Q.set :=
-  exists_mem_czCubes_of_lt hn (integrable_cplx hh) hl
+  exists_mem_czCubes_of_lt hn.ne' (integrable_cplx hh) hl
     ((mul_le_mul_left (ENNReal.ofReal_le_ofReal hll') _).trans_lt hQ'.1)
 
 /-- A Calderón–Zygmund cube at a larger height lies in, or is disjoint from, each cube at a smaller
@@ -111,6 +117,7 @@ theorem subset_or_disjoint_of_mem_czCubes (hn : 0 < n) (hh : Integrable h) {l l'
   · exact Or.inl (he ▸ hsub)
   · exact Or.inr ((czCubes_pairwiseDisjoint hQ'' hQ he).mono_left hsub)
 
+/-- The Calderón–Zygmund sets decrease as the height increases. -/
 theorem czSet_anti (hn : 0 < n) (hh : Integrable h) {l l' : ℝ} (hl : 0 < l) (hll' : l ≤ l') :
     czSet (cplx h) l' ⊆ czSet (cplx h) l := fun x hx ↦ by
   obtain ⟨Q', hQ', hxQ'⟩ := mem_czSet_iff.mp hx
@@ -124,6 +131,7 @@ theorem DyadicCube.set_subset_cube (Q : DyadicCube n) : Q.set ⊆ cube Q.corner 
     rw [DyadicCube.corner_apply, abs_lt]
     constructor <;> nlinarith [DyadicCube.two_zpow_pos Q.j]
 
+/-- The cube with half-side `2^j` centred at a corner of a dyadic cube `Q` has volume `2ⁿ |Q|`. -/
 theorem volume_real_cube_corner (Q : DyadicCube n) :
     volume.real (cube Q.corner (2 ^ Q.j)) = 2 ^ n * volume.real Q.set := by
   rw [volume_real_cube _ (DyadicCube.two_zpow_pos Q.j).le, measureReal_def,
@@ -131,8 +139,8 @@ theorem volume_real_cube_corner (Q : DyadicCube n) :
     ENNReal.toReal_ofReal (by positivity), mul_pow]
 
 /-- **Location**: if `h` vanishes off `cube 0 R`, `R = 2^k`, and `∫ |h| ≤ l (2R)ⁿ`, then the
-Calderón–Zygmund cubes at height `l` lie in `cube 0 (2R)` (a cube meeting `cube 0 R` is either small,
-hence inside `cube 0 (2R)`, or of volume `≥ (2R)ⁿ`, hence of average `≤ l`). -/
+Calderón–Zygmund cubes at height `l` lie in `cube 0 (2R)` (a cube meeting `cube 0 R` is either
+small, hence inside `cube 0 (2R)`, or of volume `≥ (2R)ⁿ`, hence of average `≤ l`). -/
 theorem czCube_subset_cube {k : ℤ} (hh : Integrable h)
     (hsupp : Function.support h ⊆ cube 0 (2 ^ k)) (hI : ∫ x, |h x| ≤ l * (2 * 2 ^ k) ^ n)
     {Q : DyadicCube n} (hQ : Q ∈ czCubes (cplx h) l) : Q.set ⊆ cube 0 (2 * 2 ^ k) := by
@@ -205,11 +213,12 @@ theorem summable_volume_real_czCubes (hh : Integrable h) (hh2 : Integrable fun x
     Summable (fun Q : czCubes (cplx h) l ↦ volume.real (Q : DyadicCube n).set) ∧
       ∑' Q : czCubes (cplx h) l, volume.real (Q : DyadicCube n).set ≤
         l⁻¹ ^ 2 * ∫ x, h x ^ 2 := by
-  have hsum := hasSum_integral_iUnion (fun Q : czCubes (cplx h) l ↦ (Q : DyadicCube n).measurableSet_set)
+  have hsum :=
+    hasSum_integral_iUnion (fun Q : czCubes (cplx h) l ↦ (Q : DyadicCube n).measurableSet_set)
     pairwise_disjoint_czCubes_subtype hh2.integrableOn
   have hle : ∀ Q : czCubes (cplx h) l,
       volume.real (Q : DyadicCube n).set ≤ l⁻¹ ^ 2 * ∫ x in (Q : DyadicCube n).set, h x ^ 2 :=
-    fun Q ↦ volume_real_le_of_mem_czCubes hh hh2 hl Q.2
+    fun Q ↦ volume_real_le_of_mem_czCubes hh hh2 hl Q.property
   have hs : Summable (fun Q : czCubes (cplx h) l ↦ volume.real (Q : DyadicCube n).set) :=
     Summable.of_nonneg_of_le (fun _ ↦ measureReal_nonneg) hle (hsum.summable.mul_left _)
   refine ⟨hs, (hs.tsum_le_tsum hle (hsum.summable.mul_left _)).trans ?_⟩
@@ -217,7 +226,9 @@ theorem summable_volume_real_czCubes (hh : Integrable h) (hh2 : Integrable fun x
   exact mul_le_mul_of_nonneg_left (setIntegral_le_integral hh2 (ae_of_all _ fun x ↦ sq_nonneg _))
     (by positivity)
 
-theorem DyadicCube.volume_real_set (Q : DyadicCube n) : volume.real Q.set = ((2 : ℝ) ^ Q.j) ^ n := by
+/-- A dyadic cube of generation `j` has volume `(2^j)ⁿ`. -/
+theorem DyadicCube.volume_real_set (Q : DyadicCube n) : volume.real Q.set =
+    ((2 : ℝ) ^ Q.j) ^ n := by
   rw [measureReal_def, DyadicCube.volume_set, ← ENNReal.ofReal_pow (DyadicCube.two_zpow_pos _).le,
     ENNReal.toReal_ofReal (by positivity)]
 
@@ -394,7 +405,8 @@ theorem AtomicGauge.le_sqrt_integral_sq {P : (EuclideanSpace ℝ (Fin n) → ℝ
   have hXle : ∀ j, ∑' Q : czCubes (cplx h) (lv j), X j Q ≤ 3 * 4 ^ n * A / lv j := fun j ↦ by
     simp_rw [hXeq]
     rw [tsum_mul_left]
-    calc 3 * 2 ^ n * lv j * 2 ^ n * ∑' Q : czCubes (cplx h) (lv j), volume.real (Q : DyadicCube n).set
+    calc 3 * 2 ^ n * lv j * 2 ^ n * ∑' Q :
+      czCubes (cplx h) (lv j), volume.real (Q : DyadicCube n).set
         ≤ 3 * 2 ^ n * lv j * 2 ^ n * ((lv j)⁻¹ ^ 2 * A) :=
           mul_le_mul_of_nonneg_left (hvol j).2 (by have := hlv j; positivity)
       _ = 3 * 4 ^ n * A / lv j := by
@@ -419,14 +431,15 @@ theorem AtomicGauge.le_sqrt_integral_sq {P : (EuclideanSpace ℝ (Fin n) → ℝ
   have hsqrt : Real.sqrt A = l₀ * Real.sqrt V := by
     rw [hl₀sq, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hl₀.le]
   have hsV : 0 < Real.sqrt V := Real.sqrt_pos.mpr hV
-  calc 2 ^ n * lv 0 * (2 * (2 * R)) ^ n + ∑ j ∈ Finset.range K, ∑' Q : czCubes (cplx h) (lv j), X j Q
+  calc 2 ^ n * lv 0 * (2 * (2 * R)) ^ n + ∑ j ∈ Finset.range K, ∑' Q :
+    czCubes (cplx h) (lv j), X j Q
       ≤ 2 ^ n * lv 0 * (2 * (2 * R)) ^ n + 6 * 4 ^ n * A / l₀ := by gcongr
     _ = czConst n k * Real.sqrt A := by
         have e1 : czConst n k * Real.sqrt A = 7 * 8 ^ n * R ^ n * l₀ := by
           rw [czConst, hsqrt]
           field_simp
           rw [mul_comm ((2 : ℝ) ^ k) 2]
-          show R ^ n * Real.sqrt V = Real.sqrt V * R ^ n
+          change R ^ n * Real.sqrt V = Real.sqrt V * R ^ n
           ring
         have e2 : 6 * 4 ^ n * A / l₀ = 6 * 4 ^ n * l₀ * V := by
           rw [hl₀sq]; field_simp

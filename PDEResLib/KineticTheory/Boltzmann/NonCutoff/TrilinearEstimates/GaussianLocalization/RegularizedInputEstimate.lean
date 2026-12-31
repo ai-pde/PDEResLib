@@ -1,4 +1,3 @@
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.GaussianLocalization.GaussianInputEnergy
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.GaussianLocalization.GaussianRedistribution
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.TripleNorm.NonIsotropicSobolev
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.GaussianLocalization.ScaledGaussianMoment
@@ -18,14 +17,17 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- Local notation for `((V × V) × sphere (0 : V) 1)`. -/
 local notation "Z" => ((V × V) × sphere (0 : V) 1)
+
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
 /-- `fun v ↦ f v ^ 2` is integrable. -/
 private theorem integrable_sq_schwartz (f : 𝓢(V, ℝ)) : Integrable (fun v ↦ f v ^ 2) := by
-  simpa only [Real.norm_eq_abs, sq_abs] using (f.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
+  simpa only [Real.norm_eq_abs, sq_abs] using (f.memLp 2 two_ne_zero volume).integrable_norm_pow
+    two_ne_zero
 
 /-- `𝓕 (fun v ↦ (f v : ℂ))` is integrable. -/
 private theorem integrable_fourier_ofReal_schwartz (f : 𝓢(V, ℝ)) :
@@ -34,7 +36,9 @@ private theorem integrable_fourier_ofReal_schwartz (f : 𝓢(V, ℝ)) :
   rw [show (fun v ↦ (f v : ℂ)) = (F : V → ℂ) from rfl, ← SchwartzMap.fourier_coe]
   exact (𝓕 F : 𝓢(V, ℂ)).integrable
 
-private theorem regularizedInput_decomposition (R : CollisionKernel 3) {τ : ℝ} (_hτ : 0 < τ)
+/-- The squared input difference splits into a difference of `f`, a difference of `g` and a Gaussian
+remainder. -/
+private theorem regularizedInput_decomposition (R : CollisionKernel 3) {τ : ℝ}
     (f g : 𝓢(V, ℝ)) :
     let F (v : V) := M v ^ (τ / 4) * f v
     (∫⁻ x : Z, ENNReal.ofReal (M x.1.2 ^ τ *
@@ -74,6 +78,7 @@ private theorem regularizedInput_decomposition (R : CollisionKernel 3) {τ : ℝ
   dsimp only [q, m] at hsplit
   exact hsplit
 
+/-- Bound for the Gaussian remainder of the input difference. -/
 private theorem exists_regularizedInput_gaussian_remainder {K : CollisionKernel 3}
     {s γ τ : ℝ} {C : ℝ≥0} (hC : HasAngularTailBound K s C) (hs : 0 ≤ s) (hs' : s < 1)
     (hτ : 0 < τ) (weighted : Bool) (hrange : weighted = true → -3 * s ≤ γ) :
@@ -99,6 +104,7 @@ private theorem exists_regularizedInput_gaussian_remainder {K : CollisionKernel 
         (by decide) hs hs' (hrange hw) (ρ := τ / 2) (a := τ / 4)
         (by positivity) (by positivity)
 
+/-- The bound for the Gaussian remainder is absorbed by the non-isotropic energies. -/
 private theorem regularizedInput_absorb_gaussian_remainder {s γ : ℝ}
     {f g : V → ℝ} {K : CollisionKernel 3} {E J : ℝ≥0∞} {weighted : Bool}
     (hg : (∫⁻ v, ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2)) ≤ E * nonIsotropicEnergy K g) :
@@ -178,12 +184,13 @@ private theorem exists_regularizedInput_first_bound
   have h₁' := h₁.trans ((mul_le_mul_right hEf (A * Gw)).trans_eq hx)
   simpa only [← hF, Ef, Gw, L, β, mul_pow, mul_comm, mul_left_comm, mul_assoc] using h₁'
 
+/-- Bound for the part of the input difference with the difference of `g`. -/
 private theorem exists_regularizedInput_second_bound
     (K : CollisionKernel 3) {s γ b₀ : ℝ} (hs : 0 < s) (hs' : s < 1)
     (hγ : -3 < γ) (hb₀ : 0 < b₀) (hfwd : IsForwardSupported K) (hb : Measurable K.ang)
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
-    (_hkm : Measurable K.kin) (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
+    (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
     (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {τ : ℝ} (hτ : 0 < τ) :
     let β := γ + 2 * s
@@ -278,6 +285,7 @@ private theorem exists_regularizedInput_second_bound
   have h₂'' := h₂'.trans h₂bound
   simpa only [← hF, Eg, Fw, L, β, mul_pow, mul_comm, mul_left_comm, mul_assoc] using h₂''
 
+/-- Bound for the squared input difference with the regularized kernel. -/
 private theorem regularized_input_sq_bound
     (K : CollisionKernel 3) {s γ b₀ : ℝ} (hs : 0 < s) (hs' : s < 1)
     (hγ : -3 < γ) (hb₀ : 0 < b₀) (hfwd : IsForwardSupported K) (hb : Measurable K.ang)
@@ -301,7 +309,7 @@ private theorem regularized_input_sq_bound
   obtain ⟨D₁, hD₁, hfirst⟩ :=
     exists_regularizedInput_first_bound K hs hs' hγ hb₀ hfwd hb hmass hkm hk hasymp hτ
   obtain ⟨D₂, hD₂, hsecond⟩ :=
-    exists_regularizedInput_second_bound K hs hs' hγ hb₀ hfwd hb hmass hkm hk hasymp hτ
+    exists_regularizedInput_second_bound K hs hs' hγ hb₀ hfwd hb hmass hk hasymp hτ
   obtain ⟨C, hC, a, ha, haπ, c, hc, hlo⟩ :=
     exists_hasAngularTailBound_and_local_lower_of_tendsto K hs hb₀ hb hmass hasymp
   let Extra (f g : V → ℝ) :=
@@ -327,7 +335,7 @@ private theorem regularized_input_sq_bound
     regularizedInput_absorb_gaussian_remainder (weighted := weighted)
       (hweight g g.continuous.measurable)
   have h₃' := h₃.trans h₃bound
-  have hsplit := regularizedInput_decomposition R hτ f g
+  have hsplit := regularizedInput_decomposition (τ := τ) R f g
   refine hsplit.trans ((mul_le_mul_right (add_le_add (add_le_add h₁' h₂'') h₃') 3).trans ?_)
   let P := Fw * Eg + Gw * Ef + Min
   change 3 * (D₁ * (Gw * Ef) + D₂ * (Fw * Eg) + D₃ * P) ≤ 3 * (D₁ + D₂ + D₃) * P

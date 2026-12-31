@@ -9,8 +9,8 @@ import Mathlib.Analysis.Normed.Module.HahnBanach
   convergent subsequence (no separability assumed: the sequence lies in the closure of its span,
   which is separable).
 * `exists_mem_lift_of_tendsto_of_norm_le`: let `I : V →L[ℝ] Y` map a real Hilbert space into a
-  normed space. If `‖fₙ‖ ≤ A`, every `fₙ` lies in a closed convex set `C ⊆ V`, and `I fₙ → u` in `Y`,
-  then `u = I v` for some `v ∈ C` with `‖v‖ ≤ A`.
+  normed space. If `‖fₙ‖ ≤ A`, every `fₙ` lies in a closed convex set `C ⊆ V`, and `I fₙ → u` in
+  `Y`, then `u = I v` for some `v ∈ C` with `‖v‖ ≤ A`.
 * `exists_lift_of_tendsto_of_norm_le`: the case `C = V`.
 
 This is the step "bounded in the strong norm, convergent in the weak norm" of iteration arguments

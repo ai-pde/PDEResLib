@@ -208,7 +208,7 @@ theorem tendsto_iff_eLpNorm {w : ContinuousWeight Ω} {ι : Type*} {l : Filter �
     filter_upwards [coeFn_derivLp j hj (u i), coeFn_derivLp j hj u₀] with x h1 h2
     rw [Pi.sub_apply, h1, h2, FrobeniusMultilinear.toFrobenius_sub]
   exact ⟨fun h j hj ↦ (key j hj).1 (h ⟨j, Nat.lt_succ_of_le hj⟩),
-    fun h j ↦ (key j (Nat.lt_succ_iff.1 j.2)).2 (h j (Nat.lt_succ_iff.1 j.2))⟩
+    fun h j ↦ (key j (Nat.lt_succ_iff.1 j.isLt)).2 (h j (Nat.lt_succ_iff.1 j.isLt))⟩
 
 variable [μ.IsAddHaarMeasure]
 

@@ -87,7 +87,7 @@ theorem inner_proj_left (N : ℕ) (u v : VectorField d s) : ⟪proj N u, v⟫_�
 theorem norm_proj_le (N : ℕ) (u : VectorField d s) : ‖proj N u‖ ≤ ‖u‖ := by
   have h1 : ‖(TorusSobolev.proj (d := d) (s := s) N)‖ ≤ 1 :=
     ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ TorusSobolev.norm_mult_le _ _ x
-  show ‖map (TorusSobolev.proj N) u‖ ≤ ‖u‖
+  change ‖map (TorusSobolev.proj N) u‖ ≤ ‖u‖
   exact (norm_map_le _ u).trans (by nlinarith [norm_nonneg u])
 
 /-- If `t ≤ s` and `x ∈ solenoidal d t`, then `projSmooth N h x` belongs to `solenoidal d s`. -/
@@ -189,15 +189,16 @@ variable (d s) in
 /-- The Galerkin space `V_N` as a type: a real Hilbert space. -/
 abbrev GalSpace (N : ℕ) : Type _ := ↥(galSpace d s N)
 
+/-- The Galerkin space is complete. -/
 instance (N : ℕ) : CompleteSpace (GalSpace d s N) := (isClosed_galSpace N).completeSpace_coe
 
 /-- `(u : VectorField d s)` belongs to `solenoidal d s`. -/
 theorem GalSpace.mem_sigma {N : ℕ} (u : GalSpace d s N) : (u : VectorField d s) ∈ solenoidal d s :=
-  (mem_galSpace.1 u.2).1
+  (mem_galSpace.1 u.property).1
 
 /-- `proj N (u : VectorField d s)` equals `u`. -/
 theorem GalSpace.proj_eq {N : ℕ} (u : GalSpace d s N) : proj N (u : VectorField d s) = u :=
-  (mem_galSpace.1 u.2).2
+  (mem_galSpace.1 u.property).2
 
 /-- The VectorField.inclusion `V_N ⊂ Hˢ_σ`. -/
 def GalSpace.toSol (N : ℕ) : GalSpace d s N →L[ℝ] Solenoidal d s :=
@@ -212,7 +213,7 @@ theorem GalSpace.norm_toSol {N : ℕ} (u : GalSpace d s N) : ‖GalSpace.toSol N
 
 /-- `P_N u₀ ∈ V_N` for `u₀ ∈ Hˢ_σ`. -/
 def GalSpace.ofProj (N : ℕ) (u₀ : Solenoidal d s) : GalSpace d s N :=
-  ⟨proj N (u₀ : VectorField d s), mem_galSpace.2 ⟨proj_mem_sigma N u₀.2, proj_proj N _⟩⟩
+  ⟨proj N (u₀ : VectorField d s), mem_galSpace.2 ⟨proj_mem_sigma N u₀.property, proj_proj N _⟩⟩
 
 end Space
 
@@ -233,7 +234,7 @@ def galField (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ) (N : ℕ) (u :
 -/
 theorem galField_mem (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ) (N : ℕ) (u : Solenoidal d s) :
     galField hs ν N u ∈ galSpace d s N := by
-  have hu := mem_solenoidal.mp u.2
+  have hu := mem_solenoidal.mp u.property
   refine mem_galSpace.2 ⟨projSmooth_mem_sigma N _ (sub_mem
     (Submodule.smul_mem _ ν ⟨hu.1.laplacian, hu.2.laplacian⟩) ?_), proj_projSmooth N _ _⟩
   have hD : IsReal (drift hs u u) := by

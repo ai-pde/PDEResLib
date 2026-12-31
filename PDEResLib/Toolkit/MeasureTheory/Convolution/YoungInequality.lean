@@ -1,9 +1,3 @@
-import Mathlib.Analysis.Convolution
-import Mathlib.MeasureTheory.Integral.MeanInequalities
-import Mathlib.MeasureTheory.Measure.Haar.Unique
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.MeasureTheory.Function.LpSpace.Basic
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
@@ -172,12 +166,15 @@ theorem eLpNorm_convolution_le {k f : G → ℝ} (hk : AEStronglyMeasurable k μ
   set B := ∫⁻ t, F t ^ p ∂μ with hB
   -- the norms in terms of `A`, `B`
   have hkA : eLpNorm k (ENNReal.ofReal r) μ = A ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top (by fun_prop),
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
+      (by fun_prop),
       ENNReal.toReal_ofReal hr0.le]
   have hfB : eLpNorm f (ENNReal.ofReal p) μ = B ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top (by fun_prop),
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
+      (by fun_prop),
       ENNReal.toReal_ofReal hp0.le]
-  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top (by fun_prop),
+  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top
+    (by fun_prop),
     ENNReal.toReal_ofReal hq.le]
   -- pointwise bound raised to the power `q`
   set C := A ^ ((1 / r - 1 / q) * q) * B ^ ((1 / p - 1 / q) * q) with hC
@@ -244,10 +241,12 @@ theorem eLpNorm_convolution_le_top {k f : G → ℝ} (hk : AEStronglyMeasurable 
   have hK : AEMeasurable (fun t ↦ ‖k t‖ₑ) μ := hk.eNorm
   have hF : AEMeasurable (fun t ↦ ‖f t‖ₑ) μ := hf.eNorm
   have hkA : eLpNorm k (ENNReal.ofReal r) μ = (∫⁻ t, ‖k t‖ₑ ^ r ∂μ) ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top (by fun_prop),
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
+      (by fun_prop),
       ENNReal.toReal_ofReal hr0.le]
   have hfB : eLpNorm f (ENNReal.ofReal p) μ = (∫⁻ t, ‖f t‖ₑ ^ p ∂μ) ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top (by fun_prop),
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
+      (by fun_prop),
       ENNReal.toReal_ofReal hp0.le]
   rw [hkA, hfB, eLpNorm_exponent_top (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_eNorm_bound (Filter.Eventually.of_forall fun x ↦ ?_)
@@ -391,10 +390,12 @@ section Scaling
 def dilate (ρ : ℝ) (g : G → ℝ) : G → ℝ := fun x ↦ g (ρ • x)
 
 omit [MeasurableSpace G] [BorelSpace G] [FiniteDimensional ℝ G] [μ.IsAddHaarMeasure] in
+/-- A dilate of a continuous function is continuous. -/
 theorem continuous_dilate {ρ : ℝ} {g : G → ℝ} (hg : Continuous g) : Continuous (dilate ρ g) :=
   hg.comp (continuous_const.smul continuous_id)
 
 omit [MeasurableSpace G] [BorelSpace G] [FiniteDimensional ℝ G] [μ.IsAddHaarMeasure] in
+/-- A dilate of a compactly supported function has compact support. -/
 theorem hasCompactSupport_dilate {ρ : ℝ} (hρ : ρ ≠ 0) {g : G → ℝ} (hg : HasCompactSupport g) :
     HasCompactSupport (dilate ρ g) :=
   hg.comp_smul hρ
@@ -424,6 +425,7 @@ theorem convolution_dilate (ρ : ℝ) (k f : G → ℝ) (x : G) :
   simp only [convolution_def, dilate, ContinuousLinearMap.lsmul_apply, smul_eq_mul, smul_sub]
   exact Measure.integral_comp_smul μ (fun s ↦ k s * f (ρ • x - s)) ρ
 
+/-- The convolution of two dilates is a multiple of the dilate of the convolution. -/
 theorem convolution_dilate_eq (ρ : ℝ) (k f : G → ℝ) :
     (dilate ρ k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] dilate ρ f) =
       |(ρ ^ Module.finrank ℝ G)⁻¹| • dilate ρ (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) := by
@@ -457,56 +459,71 @@ section Necessity
 variable [Nontrivial G]
 
 /-- The normalized bump `g = φ.normed μ` with `φ` the standard bump of radii `1 < 2`. -/
-noncomputable def bump (μ : Measure G) [μ.IsAddHaarMeasure] : G → ℝ :=
+noncomputable def bump (μ : Measure G) : G → ℝ :=
   (⟨1, 2, one_pos, one_lt_two⟩ : ContDiffBump (0 : G)).normed μ
 
-omit [Nontrivial G] [BorelSpace G] in
+omit [μ.IsAddHaarMeasure] [Nontrivial G] [BorelSpace G] in
+/-- The bump function is continuous. -/
 theorem continuous_bump : Continuous (bump μ) := ContDiffBump.continuous_normed _
 
-omit [Nontrivial G] in
-theorem hasCompactSupport_bump : HasCompactSupport (bump μ) :=
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
+/-- The bump function has compact support. -/
+theorem hasCompactSupport_bump [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure] :
+    HasCompactSupport (bump μ) :=
   ContDiffBump.hasCompactSupport_normed _
 
-omit [Nontrivial G] [BorelSpace G] in
+omit [μ.IsAddHaarMeasure] [Nontrivial G] [BorelSpace G] in
+/-- The bump function is nonnegative. -/
 theorem bump_nonneg (x : G) : 0 ≤ bump μ x := ContDiffBump.nonneg_normed _ x
 
-omit [Nontrivial G] in
-theorem integral_bump : ∫ x, bump μ x ∂μ = 1 := ContDiffBump.integral_normed _
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
+/-- The bump function has integral `1`. -/
+theorem integral_bump [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure] :
+    ∫ x, bump μ x ∂μ = 1 := ContDiffBump.integral_normed _
 
-omit [Nontrivial G] [BorelSpace G] in
+omit [μ.IsAddHaarMeasure] [Nontrivial G] [BorelSpace G] in
+/-- The bump function is even. -/
 theorem bump_neg (x : G) : bump μ (-x) = bump μ x := ContDiffBump.normed_neg _ x
 
-omit [Nontrivial G] in
-theorem support_bump : Function.support (bump μ) = Metric.ball (0 : G) 2 :=
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
+/-- The bump function is nonzero exactly on the open ball of radius `2`. -/
+theorem support_bump [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure] :
+    Function.support (bump μ) = Metric.ball (0 : G) 2 :=
   ContDiffBump.support_normed_eq _
 
-omit [Nontrivial G] in
-theorem memLp_bump (s : ℝ≥0∞) : MemLp (bump μ) s μ :=
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
+/-- The bump function is in every `L^s`. -/
+theorem memLp_bump [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (s : ℝ≥0∞) : MemLp (bump μ) s μ :=
   (continuous_bump μ).memLp_of_hasCompactSupport (hasCompactSupport_bump μ)
 
-omit [Nontrivial G] in
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
 /-- `‖g‖_{L^s} ≠ 0`, since `∫ g = 1`. -/
-theorem eLpNorm_bump_ne_zero (s : ℝ≥0∞) (hs : s ≠ 0) : eLpNorm (bump μ) s μ ≠ 0 := by
+theorem eLpNorm_bump_ne_zero [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (s : ℝ≥0∞) (hs : s ≠ 0) : eLpNorm (bump μ) s μ ≠ 0 := by
   intro h
   rw [eLpNorm_eq_zero_iff hs] at h
   have := integral_eq_zero_of_ae h
   rw [integral_bump] at this
   exact one_ne_zero this
 
-omit [Nontrivial G] in
-theorem continuous_bump_convolution :
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
+/-- The convolution of the bump function with itself is continuous. -/
+theorem continuous_bump_convolution [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure] :
     Continuous (bump μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] bump μ) :=
   HasCompactSupport.continuous_convolution_right _ (hasCompactSupport_bump μ)
     (continuous_bump μ).locallyIntegrable (continuous_bump μ)
 
-omit [Nontrivial G] in
-theorem hasCompactSupport_bump_convolution :
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
+/-- The convolution of the bump function with itself has compact support. -/
+theorem hasCompactSupport_bump_convolution [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure] :
     HasCompactSupport (bump μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] bump μ) :=
   HasCompactSupport.convolution _ (hasCompactSupport_bump μ) (hasCompactSupport_bump μ)
 
-omit [Nontrivial G] in
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
 /-- `(g ⋆ g)(0) = ∫ g² > 0`. -/
-theorem bump_convolution_zero_pos : 0 < (bump μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] bump μ) 0 := by
+theorem bump_convolution_zero_pos [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure] :
+    0 < (bump μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] bump μ) 0 := by
   rw [convolution_def]
   simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul, zero_sub, bump_neg]
   have hnn : 0 ≤ fun t ↦ bump μ t * bump μ t := fun t ↦
@@ -519,6 +536,7 @@ theorem bump_convolution_zero_pos : 0 < (bump μ ⋆[ContinuousLinearMap.lsmul �
   exact Metric.measure_ball_pos μ 0 two_pos
 
 omit [Nontrivial G] in
+/-- The convolution of the bump function with itself has nonzero `L^q` norm. -/
 theorem eLpNorm_bump_convolution_ne_zero (q : ℝ≥0∞) (hq : q ≠ 0) :
     eLpNorm (bump μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] bump μ) q μ ≠ 0 := by
   intro h
@@ -529,6 +547,7 @@ theorem eLpNorm_bump_convolution_ne_zero (q : ℝ≥0∞) (hq : q ≠ 0) :
   exact lt_irrefl _ this
 
 omit [Nontrivial G] in
+/-- The convolution of the bump function with itself is in every `L^q`. -/
 theorem memLp_bump_convolution (q : ℝ≥0∞) :
     MemLp (bump μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] bump μ) q μ :=
   (continuous_bump_convolution μ).memLp_of_hasCompactSupport (hasCompactSupport_bump_convolution μ)
@@ -553,10 +572,13 @@ theorem inv_add_inv_eq_of_convolution_bound {p r q : ℝ≥0∞} (hp : 1 ≤ p) 
   set M := (eLpNorm g p μ).toReal with hM_def
   set M' := (eLpNorm g r μ).toReal with hM'_def
   set N := (eLpNorm c q μ).toReal with hN_def
-  have hM : 0 < M := ENNReal.toReal_pos (eLpNorm_bump_ne_zero μ p hp0) (memLp_bump μ p).eLpNorm_ne_top
-  have hM' : 0 < M' := ENNReal.toReal_pos (eLpNorm_bump_ne_zero μ r hr0) (memLp_bump μ r).eLpNorm_ne_top
+  have hM : 0 < M :=
+    ENNReal.toReal_pos (eLpNorm_bump_ne_zero μ p hp0) (memLp_bump μ p).eLpNorm_ne_top
+  have hM' : 0 < M' :=
+    ENNReal.toReal_pos (eLpNorm_bump_ne_zero μ r hr0) (memLp_bump μ r).eLpNorm_ne_top
   have hN : 0 < N :=
-    ENNReal.toReal_pos (eLpNorm_bump_convolution_ne_zero μ q hq0) (memLp_bump_convolution μ q).eLpNorm_ne_top
+    ENNReal.toReal_pos (eLpNorm_bump_convolution_ne_zero μ q hq0)
+      (memLp_bump_convolution μ q).eLpNorm_ne_top
   have ha0 : 0 ≤ a := ENNReal.toReal_nonneg
   have hb0 : 0 ≤ b := ENNReal.toReal_nonneg
   have he0 : 0 ≤ e := ENNReal.toReal_nonneg
@@ -686,8 +708,10 @@ theorem lintegral_rpow_lintegral_mul_le {K F : G → ℝ≥0∞} (hK : AEMeasura
           ← ENNReal.rpow_add_of_nonneg _ _ zero_le_one (by positivity)]
         congr 2 <;> (field_simp; ring)
 
+omit [μ.IsAddHaarMeasure] in
 /-- The positive convolution `x ↦ ∫⁻ K(t) F(x − t) dt` is a.e.-measurable. -/
-theorem aemeasurable_lintegral_mul_sub {K F : G → ℝ≥0∞} (hK : AEMeasurable K μ)
+theorem aemeasurable_lintegral_mul_sub [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    {K F : G → ℝ≥0∞} (hK : AEMeasurable K μ)
     (hF : AEMeasurable F μ) :
     AEMeasurable (fun x ↦ ∫⁻ t, K t * F (x - t) ∂μ) μ := by
   have hprod : AEMeasurable (fun z : G × G ↦ K z.2 * F (z.1 - z.2)) (μ.prod μ) :=

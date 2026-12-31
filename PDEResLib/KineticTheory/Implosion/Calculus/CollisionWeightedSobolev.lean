@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Implosion.Calculus.CollisionSmoothPhase
 import PDEResLib.KineticTheory.Implosion.Calculus.VelocityScaling
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # Sobolev bounds for phase-regular functions (input of `CollisionWeighted.lean`)
@@ -183,9 +182,9 @@ theorem iteratedFDeriv_pdXV_single {g : PhaseFn} (hg : Sm g) (T : Finset (Fin 3)
     rw [hnd.count, T.nodup_toList.count]
     congr 1
     simp only [List.mem_ofFn, Finset.mem_toList, eq_iff_iff]
-    exact ⟨fun ⟨j, hj⟩ ↦ hj ▸ (T.equivFin.symm j).2,
+    exact ⟨fun ⟨j, hj⟩ ↦ hj ▸ (T.equivFin.symm j).property,
       fun hi ↦ ⟨T.equivFin ⟨i, hi⟩, by simp⟩⟩
-  show iteratedFDeriv ℝ T.card (fun u ↦ jointFn (pdXV α β g) (X, u)) V _ = _
+  change iteratedFDeriv ℝ T.card (fun u ↦ jointFn (pdXV α β g) (X, u)) V _ = _
   rw [iteratedFDeriv_slice_apply (G := jointFn (pdXV α β g)) hS]
   have he : ∀ i : Fin 3, ContinuousLinearMap.inr ℝ (Vel 3) (Vel 3)
       (EuclideanSpace.single i (1 : ℝ)) = PhaseEmbedding.ed (.inr i) := fun i ↦ by
@@ -207,6 +206,27 @@ theorem iteratedFDeriv_pdXV_single {g : PhaseFn} (hg : Sm g) (T : Finset (Fin 3)
   rw [h0, h1, hcnt, add_zero]
 
 /-! ### Scaled phase-space Sobolev bound -/
+
+open PhaseEmbedding in
+/-- **Change of variables** `(x, v) ↦ (X₀ + lam • x, V₀ + v)` on phase space: the integral is
+multiplied by `(lam ^ 3)⁻¹`. -/
+private theorem lintegral_comp_add_Lr {lam : ℝ} (hlam0 : 0 < lam) (X₀ V₀ : Vel 3)
+    {F : Vel 3 × Vel 3 → ℝ≥0∞} (hF : Measurable F) :
+    ∫⁻ q : Vel 3 × Vel 3, F ((X₀, V₀) + Lr lam 1 q) =
+      ENNReal.ofReal ((lam ^ 3)⁻¹) * ∫⁻ q : Vel 3 × Vel 3, F q := by
+  have hm : Measurable fun q : Vel 3 × Vel 3 ↦ F ((X₀, V₀) + Lr lam 1 q) :=
+    hF.comp (measurable_const.add (Lr lam 1).continuous.measurable)
+  rw [Measure.volume_eq_prod, lintegral_prod _ hm.aemeasurable, lintegral_prod _ hF.aemeasurable]
+  have hin : ∀ x : Vel 3, ∫⁻ v : Vel 3, F ((X₀, V₀) + Lr lam 1 (x, v)) =
+      ∫⁻ v, F (X₀ + lam • x, v) := by
+    intro x
+    have e : ∀ v : Vel 3, (X₀, V₀) + Lr lam 1 (x, v) = (X₀ + lam • x, V₀ + v) := by
+      intro v; simp [Lr]
+    simp_rw [e]
+    exact lintegral_add_left_eq_self (fun v ↦ F (X₀ + lam • x, v)) V₀
+  simp_rw [hin]
+  have := VelScaling.lintegral_resc hlam0 X₀ (fun x ↦ ∫⁻ v, F (x, v))
+  simpa [VelScaling.resc, finrank_euclideanSpace_fin] using this
 
 open PhaseEmbedding in
 /-- **Scaled Sobolev bound**: for `g ∈ IsPhaseRegular w`,
@@ -252,7 +272,7 @@ theorem sup_of_regular {w : ℝ} {g : PhaseFn} (hg : IsPhaseRegular w g) (m : �
   set κ : Idx → ℝ := fun k ↦ Sum.elim (fun _ ↦ lam) (fun _ ↦ 1) k
   have hLed : ∀ k, L (Pi.single k 1) = κ k • ed k := by
     intro k
-    show Lr lam 1 (ed k) = _
+    change Lr lam 1 (ed k) = _
     rcases k with i | i
     · rw [ed_inl]; ext <;> simp [Lr, PhaseEmbedding.eX, κ]
     · rw [ed_inr]; ext <;> simp [Lr, PhaseEmbedding.eV, κ]
@@ -365,20 +385,7 @@ theorem sup_of_regular {w : ℝ} {g : PhaseFn} (hg : IsPhaseRegular w g) (m : �
       _ = ENNReal.ofReal (K₁ * bracket X₀ ^ 3) * (ENNReal.ofReal ((lam ^ 3)⁻¹) *
             ∫⁻ q : Vel 3 × Vel 3, F T q) := by
           congr 1
-          have hm : Measurable fun q : Vel 3 × Vel 3 ↦ F T ((X₀, V₀) + Lr lam 1 q) :=
-            (hFm T).comp (measurable_const.add (Lr lam 1).continuous.measurable)
-          rw [Measure.volume_eq_prod, lintegral_prod _ hm.aemeasurable,
-            lintegral_prod _ (hFm T).aemeasurable]
-          have hin : ∀ x : Vel 3, ∫⁻ v : Vel 3, F T ((X₀, V₀) + Lr lam 1 (x, v)) =
-              ∫⁻ v, F T (X₀ + lam • x, v) := by
-            intro x
-            have e : ∀ v : Vel 3, (X₀, V₀) + Lr lam 1 (x, v) = (X₀ + lam • x, V₀ + v) := by
-              intro v; simp [Lr]
-            simp_rw [e]
-            exact lintegral_add_left_eq_self (fun v ↦ F T (X₀ + lam • x, v)) V₀
-          simp_rw [hin]
-          have := VelScaling.lintegral_resc hlam0 X₀ (fun x ↦ ∫⁻ v, F T (x, v))
-          simpa [VelScaling.resc, finrank_euclideanSpace_fin] using this
+          exact lintegral_comp_add_Lr hlam0 X₀ V₀ (hFm T)
       _ = B T := by
           rw [← mul_assoc, ← ENNReal.ofReal_mul (mul_nonneg (by positivity) (pow_nonneg hJ0.le 3))]
           congr 2

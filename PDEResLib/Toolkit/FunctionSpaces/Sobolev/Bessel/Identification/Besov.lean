@@ -55,15 +55,15 @@ theorem _root_.Besov.Cutoff.weight_sq (s : ℝ) (j : ℕ) :
     Besov.Cutoff.weight s j ^ 2 = ENNReal.ofReal (((2 : ℝ) ^ (s * j)) ^ 2) := by
   rw [Besov.Cutoff.weight, ENNReal.ofReal_pow (by positivity)]
 
-/-- `xˢ ≤ max(cˢ, d^{−s}) aˢ` for `0 < x ≤ c a`, `0 < a ≤ d x`. -/
-private theorem rpow_le_max_mul {x a c d s : ℝ} (hx : 0 < x) (ha : 0 < a) (hc : 0 < c)
+/-- `xˢ ≤ max(cˢ, d^{−s}) aˢ` for `0 ≤ x ≤ c a`, `0 < a ≤ d x`. -/
+private theorem rpow_le_max_mul {x a c d s : ℝ} (hx : 0 ≤ x) (ha : 0 < a) (hc : 0 ≤ c)
     (hd : 0 < d) (h₁ : x ≤ c * a) (h₂ : a ≤ d * x) : x ^ s ≤ max (c ^ s) (d ^ (-s)) * a ^ s := by
   rcases le_total 0 s with hs | hs
-  · calc x ^ s ≤ (c * a) ^ s := Real.rpow_le_rpow hx.le h₁ hs
-      _ = c ^ s * a ^ s := Real.mul_rpow hc.le ha.le
+  · calc x ^ s ≤ (c * a) ^ s := Real.rpow_le_rpow hx h₁ hs
+      _ = c ^ s * a ^ s := Real.mul_rpow hc ha.le
       _ ≤ _ := by gcongr; exact le_max_left _ _
   · have h : d ^ s * x ^ s ≤ a ^ s := by
-      rw [← Real.mul_rpow hd.le hx.le]
+      rw [← Real.mul_rpow hd.le hx]
       exact Real.rpow_le_rpow_of_nonpos ha h₂ hs
     calc x ^ s = d ^ (-s) * (d ^ s * x ^ s) := by
           rw [← mul_assoc, ← Real.rpow_add hd, neg_add_cancel, Real.rpow_zero, one_mul]

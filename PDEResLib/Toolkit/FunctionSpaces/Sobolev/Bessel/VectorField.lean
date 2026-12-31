@@ -109,6 +109,7 @@ theorem norm_postcomp_le (u : BesselPotentialSpace E F s 2) : ‖postcomp L u‖
   rw [postcomp_apply, LinearIsometryEquiv.norm_map, ← norm_fourierRep u]
   exact L.norm_compLp_le _
 
+/-- Composing with `L` in the target has norm at most `‖L‖`. -/
 theorem opNorm_postcomp_le : ‖postcomp (E := E) (s := s) L‖ ≤ ‖L‖ :=
   ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) (norm_postcomp_le L)
 
@@ -211,6 +212,7 @@ theorem postcomp_lineDerivCLM (v : E) (u : BesselPotentialSpace E F s 2) :
     postcomp L (lineDerivCLM F v u) = lineDerivCLM G v (postcomp L u) :=
   postcomp_mult L _ u
 
+/-- Composing with a linear map in the target commutes with the frequency projection. -/
 theorem postcomp_proj (R : ℝ) (u : BesselPotentialSpace E F s 2) :
     postcomp L (proj F R u) = proj G R (postcomp L u) :=
   postcomp_mult L _ u
@@ -381,9 +383,11 @@ theorem componentsₗᵢ_symm_apply (f : PiLp 2 (fun _ : ι ↦ BesselPotentialS
     (componentsₗᵢ E s ι).symm f = ofComponents fun i ↦ f i :=
   rfl
 
+omit [DecidableEq ι] in
 /-- `⟪u, v⟫_{H^s} = Σᵢ ⟪uᵢ, vᵢ⟫_{H^s}`. -/
 theorem inner_eq_sum (u v : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :
     ⟪u, v⟫_ℂ = ∑ i, ⟪component i u, component i v⟫_ℂ := by
+  classical
   rw [← (componentsₗᵢ E s ι).inner_map_map u v, PiLp.inner_apply]
   rfl
 
@@ -413,6 +417,7 @@ theorem norm_map_le_of (A : BesselPotentialSpace E ℂ s 2 →L[ℂ] BesselPoten
   rw [component_map, ← mul_pow]
   exact pow_le_pow_left₀ (norm_nonneg _) (hA _) 2
 
+/-- Applying `A` to each component of a vector field has norm at most `‖A‖`. -/
 theorem norm_map_le (A : BesselPotentialSpace E ℂ s 2 →L[ℂ] BesselPotentialSpace E ℂ t 2)
     (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) : ‖map A u‖ ≤ ‖A‖ * ‖u‖ :=
   norm_map_le_of A (norm_nonneg _) A.le_opNorm u
@@ -428,6 +433,7 @@ theorem component_inclusion (h : t ≤ s) (u : BesselPotentialSpace E (Euclidean
     component i (inclusion _ h u) = inclusion ℂ h (component i u) :=
   postcomp_inclusion _ h u
 
+/-- A scalar Fourier multiplier acts on each component of a vector field. -/
 theorem component_mult {m : E → ℂ} {C : ℝ} (hm : IsMultiplier m s t C)
     (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :
     component i (mult _ m hm u) = mult ℂ m hm (component i u) :=
@@ -443,6 +449,7 @@ theorem component_lineDerivCLM (v : E) (u : BesselPotentialSpace E (EuclideanSpa
     component i (lineDerivCLM _ v u) = lineDerivCLM ℂ v (component i u) :=
   postcomp_lineDerivCLM _ v u
 
+/-- The frequency projection acts on each component of a vector field. -/
 theorem component_proj (R : ℝ) (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :
     component i (proj _ R u) = proj ℂ R (component i u) :=
   postcomp_proj _ R u

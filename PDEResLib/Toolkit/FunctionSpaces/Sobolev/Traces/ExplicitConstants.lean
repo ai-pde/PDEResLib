@@ -65,15 +65,16 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-! ### The identity -/
 
-omit [MeasurableSpace E] [BorelSpace E] in
+omit [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The divergence of `x ↦ x - x₀` is the dimension. -/
-private theorem trace_fderiv_sub_const (x₀ x : E) :
+private theorem trace_fderiv_sub_const [NormedSpace ℝ E] [FiniteDimensional ℝ E] (x₀ x : E) :
     LinearMap.trace ℝ E (fderiv ℝ (fun y ↦ y - x₀) x : E →ₗ[ℝ] E) = finrank ℝ E := by
   rw [fderiv_sub_const, fderiv_fun_id]
   exact LinearMap.trace_id ℝ E
 
+omit [InnerProductSpace ℝ H] in
 /-- `x ↦ Du(x) (x - x₀)` is in `L²(Ω)` for `u ∈ W^{1,2}(Ω; H)`, `Ω` bounded. -/
-private theorem memLp_weakFDeriv_apply_sub (hb : IsBounded (Ω : Set E)) (x₀ : E)
+private theorem memLp_weakFDeriv_apply_sub [NormedSpace ℝ H] (hb : IsBounded (Ω : Set E)) (x₀ : E)
     (u : WkpSpace volume Ω 2 1 H) :
     MemLp (fun x ↦ weakFDeriv volume Ω u x (x - x₀)) 2 (volume.restrict (Ω : Set E)) := by
   obtain ⟨M, hM⟩ := hb.isCompact_closure.exists_bound_of_continuousOn
@@ -205,9 +206,10 @@ theorem HasCkBoundary.setIntegral_norm_sq_le_trace [Nontrivial E]
         field_simp
         ring
 
+omit [InnerProductSpace ℝ H] in
 /-- The element of `W^{1,2}(Ω; H)` of a function of class `C¹` near `closure Ω`, with its weak
 differential and its trace. -/
-private theorem exists_wkpSpace_of_contDiffOn (hΩ : HasCkBoundary 1 (Ω : Set E))
+private theorem exists_wkpSpace_of_contDiffOn [NormedSpace ℝ H] (hΩ : HasCkBoundary 1 (Ω : Set E))
     (hb : IsBounded (Ω : Set E)) {O : Set E} (hΩO : closure (Ω : Set E) ⊆ O)
     {u : E → H} (hu : ContDiffOn ℝ 1 u O) :
     ∃ w : WkpSpace volume Ω 2 1 H, (w : E → H) =ᵐ[volume.restrict Ω] u ∧

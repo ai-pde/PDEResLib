@@ -39,6 +39,7 @@ theorem IsPeriodic.abs_sub_le_supNorm_fderiv_mul {F : (ι → ℝ) → ℝ} (hF 
 
 variable [DecidableEq ι]
 
+omit [DecidableEq ι] in
 /-- **Fast oscillation estimate** (Lemma 2.6, general form): for `L`-Lipschitz `F` and continuous
 periodic `G`, `|∫ F(x) G(n x) dx − ∫F ∫G| ≤ (2L/n) ∫|G|`. -/
 theorem abs_integral_mul_nsmul_sub_le {F G : (ι → ℝ) → ℝ} (hFc : Continuous F) {L : ℝ}
@@ -46,6 +47,7 @@ theorem abs_integral_mul_nsmul_sub_le {F G : (ι → ℝ) → ℝ} (hFc : Contin
     {n : ℕ} (hn : n ≠ 0) :
     |(∫ x, F x * G ((n : ℝ) • x) ∂vol ι) - (∫ x, F x ∂vol ι) * ∫ x, G x ∂vol ι|
       ≤ 2 * L / n * ∫ x, |G x| ∂vol ι := by
+  classical
   have hn' : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
   set N : ℝ := (n : ℝ) ^ Fintype.card ι with hNdef
   have hN : 0 < N := by positivity
@@ -146,12 +148,14 @@ theorem abs_integral_mul_nsmul_sub_le {F G : (ι → ℝ) → ℝ} (hFc : Contin
         linarith
     _ = 2 * L / n * a := by ring
 
+omit [DecidableEq ι] in
 /-- **Lemma 2.6**: for mean-zero continuous periodic `G` and `L`-Lipschitz `F`,
 `|∫ F(x) G(n x) dx| ≤ (2L/n) ‖G‖_{L¹}`. -/
 theorem abs_integral_mul_nsmul_le_of_integral_eq_zero {F G : (ι → ℝ) → ℝ} (hFc : Continuous F)
     {L : ℝ} (hL0 : 0 ≤ L) (hL : ∀ x y, |F x - F y| ≤ L * ‖x - y‖) (hG : IsPeriodic G)
     (hGc : Continuous G) (hG0 : ∫ x, G x ∂vol ι = 0) {n : ℕ} (hn : n ≠ 0) :
     |∫ x, F x * G ((n : ℝ) • x) ∂vol ι| ≤ 2 * L / n * ∫ x, |G x| ∂vol ι := by
+  classical
   have := abs_integral_mul_nsmul_sub_le hFc hL0 hL hG hGc hn
   rwa [hG0, mul_zero, sub_zero] at this
 

@@ -30,10 +30,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {p : ℝ≥0∞}
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 
-omit [NormedSpace ℝ G] in
+omit [NormedSpace ℝ G] [μ.IsAddHaarMeasure] in
 /-- **Continuity of dilations for continuous compactly supported functions**:
 `‖g (λ ·) - g‖_{Lᵖ} → 0` as `λ → 1`, `p < ∞`. -/
-theorem tendsto_eLpNorm_comp_smul_sub_of_continuous (hp' : p ≠ ⊤) {g : E → G}
+theorem tendsto_eLpNorm_comp_smul_sub_of_continuous [IsFiniteMeasureOnCompacts μ]
+    (hp' : p ≠ ⊤) {g : E → G}
     (hg : Continuous g) (hgc : HasCompactSupport g) :
     Tendsto (fun l : ℝ ↦ eLpNorm (fun x ↦ g (l • x) - g x) p μ) (𝓝 1) (𝓝 0) := by
   obtain ⟨R₀, hR₀⟩ := hgc.isCompact.isBounded.subset_closedBall 0
@@ -67,7 +68,8 @@ theorem tendsto_eLpNorm_comp_smul_sub_of_continuous (hp' : p ≠ ⊤) {g : E →
     refine mem_closedBall_zero_iff.2 ?_
     nlinarith [norm_nonneg x]
   refine (eLpNorm_sub_le_of_dist_bdd μ hp' isClosed_closedBall.measurableSet.nullMeasurableSet hδ.le
-    (f := fun x ↦ g (l • x)) (((hg.comp (continuous_const_smul l)).sub hg).aestronglyMeasurable) (fun x ↦ ?_) (fun x hx ↦ hsupp' hx) (fun x hx ↦ hsupp hx)).trans
+    (f := fun x ↦ g (l • x)) (((hg.comp (continuous_const_smul l)).sub hg).aestronglyMeasurable)
+    (fun x ↦ ?_) (fun x hx ↦ hsupp' hx) (fun x hx ↦ hsupp hx)).trans
     hδε.le
   by_cases hx : x ∈ S
   · refine (hgη ?_).le
@@ -96,7 +98,8 @@ theorem tendsto_eLpNorm_comp_smul_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) {F : E �
     (one_div_pos.2 (ENNReal.toReal_pos hp0 hp'))
   have hKt : K ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top
   have hK0 : K ≠ 0 := (zero_lt_one.trans_le hK1).ne'
-  have hscale : ∀ l : ℝ, 1 / 2 ≤ l → ∀ H : E → G, AEStronglyMeasurable H μ → eLpNorm (fun x ↦ H (l • x)) p μ ≤
+  have hscale : ∀ l : ℝ, 1 / 2 ≤ l → ∀ H : E → G, AEStronglyMeasurable H μ →
+    eLpNorm (fun x ↦ H (l • x)) p μ ≤
       K * eLpNorm H p μ := fun l hl H hm ↦ by
     have hl0 : l ≠ 0 := by linarith
     have h := eLpNorm_comp_add_smul_le (μ := μ) 0 hl0 hp0 hp' MeasurableSet.univ

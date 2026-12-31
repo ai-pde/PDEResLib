@@ -316,8 +316,9 @@ theorem hasTemperateGrowth_besselWeight (s : ℝ) :
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   [CompleteSpace F] in
+omit [InnerProductSpace ℂ F] in
 /-- `‖(1 + ‖ξ‖²)^{s/2} y‖² = (1 + ‖ξ‖²)^s ‖y‖²`. -/
-theorem enorm_besselWeight_smul_sq (s : ℝ) (ξ : E) (y : F) :
+theorem enorm_besselWeight_smul_sq [NormedSpace ℂ F] (s : ℝ) (ξ : E) (y : F) :
     ‖(((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ) • y‖ₑ ^ 2 =
       ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖y‖ₑ ^ 2 := by
   have hpos : (0 : ℝ) < 1 + ‖ξ‖ ^ 2 := by positivity
@@ -517,13 +518,14 @@ private theorem locallyIntegrableOn_linearIsometryEquiv_comp_apply (hh : MemLp h
     hh).locallyIntegrable one_le_two).locallyIntegrableOn _
 
 /-- Composition with a linear isometry equivalence transports the weak Fréchet derivative. -/
-private theorem hasWeakFDeriv_linearIsometryEquiv_comp [CompleteSpace G₁] {κ : Type*} [Fintype κ]
+private theorem hasWeakFDeriv_linearIsometryEquiv_comp [CompleteSpace G₁] {κ : Type*} [Finite κ]
     (b : Module.Basis κ ℝ E') (hg : MemLp g 2 μ) (hh : MemLp h 2 μ)
     (H : ∀ l, HasWeakLineDeriv μ ⊤ g (b l) (fun x ↦ L (h x) (b l))) :
-    HasWeakFDeriv μ ⊤ g (fun x ↦ L (h x)) :=
-  (hasWeakFDeriv_iff_basis b).2 ⟨(hg.locallyIntegrable one_le_two).locallyIntegrableOn _,
-    ((L.toLinearIsometry.toContinuousLinearMap.comp_memLp' hh).locallyIntegrable
-      one_le_two).locallyIntegrableOn _, H⟩
+    HasWeakFDeriv μ ⊤ g (fun x ↦ L (h x)) := by
+  have := Fintype.ofFinite κ
+  exact (hasWeakFDeriv_iff_basis b).2 ⟨(hg.locallyIntegrable one_le_two).locallyIntegrableOn _,
+      ((L.toLinearIsometry.toContinuousLinearMap.comp_memLp' hh).locallyIntegrable
+        one_le_two).locallyIntegrableOn _, H⟩
 
 end LinearIsometryEquiv
 
@@ -652,9 +654,11 @@ theorem memWkp_two_iff_lintegral_fourier_lt_top (hf : MemLp f 2) :
       ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 < ⊤ := by
   rw [memWkp_two_iff_memSobolev hf, memSobolev_two_iff_lintegral_lt_top]
 
+omit [InnerProductSpace ℂ F] in
 /-- `exists_hasWeakFDeriv_of_lintegral_fourier_lt_top` for a function `Ff` that satisfies the two
 Fourier identities of `𝓕f`. -/
-private theorem exists_hasWeakFDeriv_of_lintegral_lt_top {Ff : E → F} (hFf : MemLp Ff 2)
+private theorem exists_hasWeakFDeriv_of_lintegral_lt_top [NormedSpace ℂ F]
+    {Ff : E → F} (hFf : MemLp Ff 2)
     (hiff : MemWkp volume ⊤ 2 1 f ↔
       ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ ((1 : ℕ) : ℝ)) * ‖Ff ξ‖ₑ ^ 2 < ⊤)
     (hPl : ∀ {v : E} {g : E → F}, HasWeakLineDeriv volume ⊤ f v g → MemLp g 2 →
@@ -734,10 +738,10 @@ theorem ofReal_norm_sq_eq_lintegral (u : WkpSpace (volume : Measure E) ⊤ 2 k F
     ← Fin.sum_univ_eq_sum_range (fun j ↦ ∫⁻ x, ‖FrobeniusMultilinear.toFrobenius
       (weakIteratedFDeriv volume ⊤ j u x)‖ₑ ^ 2)]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  have e : ∫⁻ x in ((⊤ : Opens E) : Set E), ‖derivLp j (Nat.lt_succ_iff.1 j.2) u x‖ₑ ^ 2 =
+  have e : ∫⁻ x in ((⊤ : Opens E) : Set E), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) u x‖ₑ ^ 2 =
       ∫⁻ x in ((⊤ : Opens E) : Set E),
         ‖FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv volume ⊤ j u x)‖ₑ ^ 2 :=
-    lintegral_congr_ae ((coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) u).mono fun x hx ↦ by
+    lintegral_congr_ae ((coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) u).mono fun x hx ↦ by
       simp only [hx])
   rw [← enorm_sq_eq_ofReal_norm_sq, ← lintegral_enorm_sq_eq_enorm_sq, e, lintegral_restrict_top]
 

@@ -67,25 +67,26 @@ private theorem exists_cutoff : ∃ χ : E → ℝ, ContDiff ℝ ∞ χ ∧ HasC
   filter_upwards [Metric.isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hx)] with y hy
   exact b.one_of_mem_closedBall (Metric.ball_subset_closedBall hy)
 
-omit [BorelSpace E] in
+omit [CompleteSpace F] [BorelSpace E] in
 /-- A function with a weak derivative on the whole space is a.e. strongly measurable. -/
 theorem HasWeakLineDeriv.aestronglyMeasurable (h : HasWeakLineDeriv μ ⊤ f v g) :
     AEStronglyMeasurable f μ := by
   simpa using h.1.aestronglyMeasurable
 
-omit [BorelSpace E] in
+omit [CompleteSpace F] [BorelSpace E] in
 /-- A weak derivative on the whole space is a.e. strongly measurable. -/
 theorem HasWeakLineDeriv.aestronglyMeasurable_deriv (h : HasWeakLineDeriv μ ⊤ f v g) :
     AEStronglyMeasurable g μ := by
   simpa using h.2.1.aestronglyMeasurable
 
-omit [FiniteDimensional ℝ E] [BorelSpace E] in
+omit [CompleteSpace F] [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- The weak derivative identity on the whole space, for compactly supported smooth `φ`. -/
 theorem HasWeakLineDeriv.integral_fderiv_smul_eq_neg_of_hasCompactSupport
     (h : HasWeakLineDeriv μ ⊤ f v g) {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (hφc : HasCompactSupport φ) :
     ∫ x, fderiv ℝ φ x v • f x ∂μ = -∫ x, φ x • g x ∂μ := by
   simpa using (hasWeakLineDeriv_iff.1 h).2.2 φ hφ hφc (by simp)
 
+omit [CompleteSpace F] in
 /-- The real case of `HasWeakLineDeriv.integral_fderiv_smul_eq_neg_of_integrable`. -/
 private theorem integral_fderiv_smul_eq_neg_of_integrable_real
     (h : HasWeakLineDeriv μ ⊤ f v g) {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ)
@@ -231,6 +232,7 @@ private theorem norm_im_smul_I_smul_le (z : 𝕜) (y : F) :
         · rw [RCLike.norm_I]; split_ifs <;> norm_num
     _ = ‖z‖ := mul_one _
 
+omit [CompleteSpace F] in
 /-- **Weak derivatives tested against smooth integrable functions**: if `g` is a weak derivative
 of `f` along `v` on the whole space, then `∫ (∂_v φ) • f = -∫ φ • g` for every smooth `φ : E → 𝕜`
 (`𝕜 = ℝ` or `ℂ`) such that `φ • f`, `φ • g` and `(∂_v φ) • f` are integrable. -/
@@ -277,6 +279,7 @@ theorem HasWeakLineDeriv.integral_fderiv_smul_eq_neg_of_integrable
   simp_rw [rclike_smul_eq (fderiv ℝ φ _ v), rclike_smul_eq (φ _)]
   rw [integral_add i3 i6, integral_add i2 i5, Ir, Ii, neg_add]
 
+omit [CompleteSpace F] in
 /-- **Weak derivatives tested against smooth `L^q` functions**: if `g` is a weak derivative of `f`
 along `v` on the whole space with `f, g ∈ Lᵖ`, then `∫ (∂_v φ) • f = -∫ φ • g` for every smooth
 `φ : E → 𝕜` with `φ, ∂_v φ ∈ L^q`, `1/p + 1/q = 1`. -/
@@ -288,6 +291,7 @@ theorem HasWeakLineDeriv.integral_fderiv_smul_eq_neg_of_memLp {p q : ℝ≥0∞}
   h.integral_fderiv_smul_eq_neg_of_integrable hφ (memLp_one_iff_integrable.1 (hφq.smul hf))
     (memLp_one_iff_integrable.1 (hφq.smul hg)) (memLp_one_iff_integrable.1 (hDφ.smul hf))
 
+omit [CompleteSpace F] in
 /-- **Weak derivatives tested against Schwartz functions**: if `g` is a weak derivative of `f`
 along `v` on the whole space with `f, g ∈ Lᵖ`, `1 ≤ p`, then `∫ (∂_v φ) • f = -∫ φ • g` for every
 Schwartz function `φ`. -/

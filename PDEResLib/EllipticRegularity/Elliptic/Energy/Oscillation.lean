@@ -3,7 +3,7 @@ import PDEResLib.EllipticRegularity.Elliptic.Energy.Boundedness
 /-!
 # Oscillation decay and Hölder continuity for abstract De Giorgi classes
 
-In an energy setting `E` (`Abstract/Elliptic/Energy/Setting.lean`):
+In an energy setting `E` (`Elliptic/Energy/Setting.lean`):
 
 * `measureToPointwise_dgClass` — **De Giorgi's second lemma**: the De Giorgi classes satisfy the
   measure-to-pointwise estimate in the three-radius form (`MeasureToPointwiseBall`): if
@@ -17,6 +17,11 @@ In an energy setting `E` (`Abstract/Elliptic/Energy/Setting.lean`):
   (`ae_le_add_of_memDGPlus`) from `B_{r/2}` to `B_{r/4}` at the level `k_N` lowers the supremum.
 * `exists_holder_dgClass` — **Hölder continuity** (De Giorgi's theorem for De Giorgi classes), from
   the dilation-free `exists_holder_ballFamily`.
+
+Both are special cases of theorems for the classes with a source term of size `K r^β`:
+`measureToPointwise_dgClassSource`, where the source term is assumed to be small (it needs only one
+of the two inequalities, `measureToPointwise_dgPlusClassSource`), and
+`exists_holder_dgClassSource`, where `M` is replaced by `M + K R^β`.
 -/
 
 open MeasureTheory
@@ -77,15 +82,18 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X} (E : EnergySetting X �
 
 /-! ### De Giorgi's second lemma -/
 
-/-- **One step of De Giorgi's second lemma**: for `(u, g) ∈ DG⁺(B(z, r), γ)` with `u ≤ 1` on
-`B_r = B(z, r)` and `u ≤ 0` on a fraction `μ₀` of `B_{r/2}`, the isoperimetric inequality on
-`B_{r/2}` at the levels `k_j < k_{j+1}`, Hölder and the Caccioppoli inequality from `B_{r/2}` to
-`B_r` give `|B_{r/2} ∩ {u ≥ k_{j+1}}| ≤ K |B_{r/2}|^{1/p} |B_{r/2} ∩ {k_j < u < k_{j+1}}|^{1−1/p}`. -/
+/-- **One step of De Giorgi's second lemma**: for `(u, g) ∈ DG⁺(B(z, r), γ)` with a source term of
+size `H r^β ≤ 2⁻ʲ`, `u ≤ 1` on `B_r = B(z, r)` and `u ≤ 0` on a fraction `μ₀` of `B_{r/2}`, the
+isoperimetric inequality on `B_{r/2}` at the levels `k_j < k_{j+1}`, Hölder and the Caccioppoli
+inequality from `B_{r/2}` to `B_r` give
+`|B_{r/2} ∩ {u ≥ k_{j+1}}| ≤ K |B_{r/2}|^{1/p} |B_{r/2} ∩ {k_j < u < k_{j+1}}|^{1−1/p}`. -/
 theorem exists_measure_level_le {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < μ₀) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ z r, 0 < r → ∀ u g, (u, g) ∈ E.adm z r → MemDGPlus E γ z r u g →
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ H β τ : ℝ, 0 ≤ H → τ ≤ 1 →
+      ∀ z r, 0 < r → ∀ u g, (u, g) ∈ E.adm z r → MemDGPlusSource E γ H β τ z r u g →
       (∀ᵐ y ∂μ.restrict (E.ball z r), u y ≤ 1) →
       ENNReal.ofReal μ₀ * μ (E.ball z (r / 2)) ≤ μ {y | y ∈ E.ball z (r / 2) ∧ u y ≤ 0} →
-      ∀ j : ℕ, μ {y | y ∈ E.ball z (r / 2) ∧ dgLevel (j + 1) ≤ u y} ≤
+      ∀ j : ℕ, H * r ^ β ≤ (1 / 2 : ℝ) ^ j →
+        μ {y | y ∈ E.ball z (r / 2) ∧ dgLevel (j + 1) ≤ u y} ≤
         ENNReal.ofReal K * μ (E.ball z (r / 2)) ^ (1 / E.p) *
           μ (E.ball z (r / 2) ∩ {y | dgLevel j < u y ∧ u y < dgLevel (j + 1)}) ^ (1 - 1 / E.p) := by
   have hp1 := E.one_lt_p
@@ -97,8 +105,8 @@ theorem exists_measure_level_le {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < 
   set D₁ := max E.doublingConst 0
   have hCi : 0 ≤ Ci := le_max_right _ _
   have hD₁ : 0 ≤ D₁ := le_max_right _ _
-  set K := 2 * Ci * (γ * D₁) ^ (1 / p) * μ₀ ^ (-a) with hK
-  refine ⟨K, by positivity, fun z r hr u g hadm hDG hu1 hZ j ↦ ?_⟩
+  set K := 2 * Ci * ((γ + 1) * D₁) ^ (1 / p) * μ₀ ^ (-a) with hK
+  refine ⟨K, by positivity, fun H β τ hH0 hτ1 z r hr u g hadm hDG hu1 hZ j hHj ↦ ?_⟩
   have hr2 : 0 < r / 2 := by positivity
   set B := E.ball z (r / 2)
   have hBr : B ⊆ E.ball z r := E.ball_mono z (by linarith)
@@ -129,21 +137,47 @@ theorem exists_measure_level_le {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < 
       _ ≤ ENNReal.ofReal E.doublingConst * μ B := E.measure_ball_two_mul_le z _ hr2
       _ ≤ _ := mul_le_mul' (ENNReal.ofReal_le_ofReal (le_max_left _ _)) le_rfl
   have hC : ∫⁻ y in A, ENNReal.ofReal (g y ^ p) ∂μ ≤
-      ENNReal.ofReal ((((1 / 2 : ℝ) ^ j * (r / 2)⁻¹) ^ p * (γ * D₁))) * μ B := by
+      ENNReal.ofReal ((((1 / 2 : ℝ) ^ j * (r / 2)⁻¹) ^ p * ((γ + 1) * D₁))) * μ B := by
     calc ∫⁻ y in A, ENNReal.ofReal (g y ^ p) ∂μ
         ≤ ∫⁻ y in B ∩ {y | dgLevel j < u y}, ENNReal.ofReal (g y ^ p) ∂μ :=
           lintegral_mono_set fun y hy ↦ ⟨hy.1, hy.2.1⟩
       _ ≤ ENNReal.ofReal (γ * (r - r / 2) ^ (-p)) *
-            ∫⁻ y in E.ball z r, ENNReal.ofReal (max (u y - dgLevel j) 0 ^ p) ∂μ :=
+            ∫⁻ y in E.ball z r, ENNReal.ofReal (max (u y - dgLevel j) 0 ^ p) ∂μ +
+            ENNReal.ofReal ((H * r ^ β / r) ^ p) * (μ (E.ball z r) *
+              (μ (E.ball z r ∩ {y | dgLevel j < u y}) / μ (E.ball z r)) ^ (1 - τ)) :=
           hDG z r subset_rfl (r / 2) hr2 (by linarith) (dgLevel j)
       _ ≤ ENNReal.ofReal (γ * (r / 2) ^ (-p)) *
+            ∫⁻ _ in E.ball z r, ENNReal.ofReal (((1 / 2 : ℝ) ^ j) ^ p) ∂μ +
+          ENNReal.ofReal ((r / 2) ^ (-p)) *
             ∫⁻ _ in E.ball z r, ENNReal.ofReal (((1 / 2 : ℝ) ^ j) ^ p) ∂μ := by
           rw [show r - r / 2 = r / 2 by ring]
-          refine mul_le_mul' le_rfl (lintegral_mono_ae (hu1.mono fun y hy ↦
-            ENNReal.ofReal_le_ofReal ?_))
-          refine Real.rpow_le_rpow (le_max_right _ _) (max_le ?_ (by positivity)) hp0.le
-          simp only [dgLevel]; linarith
-      _ ≤ ENNReal.ofReal (γ * (r / 2) ^ (-p)) *
+          refine add_le_add (mul_le_mul' le_rfl (lintegral_mono_ae (hu1.mono fun y hy ↦
+            ENNReal.ofReal_le_ofReal ?_))) ?_
+          · refine Real.rpow_le_rpow (le_max_right _ _) (max_le ?_ (by positivity)) hp0.le
+            simp only [dgLevel]; linarith
+          -- the source term
+          rw [setLIntegral_const, ← mul_assoc, ← mul_assoc (ENNReal.ofReal ((r / 2) ^ (-p))),
+            ← ENNReal.ofReal_mul (by positivity)]
+          refine (mul_le_of_le_one_right' ?_).trans
+            (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl)
+          swap
+          · rw [Real.rpow_neg hr2.le, ← Real.inv_rpow hr2.le, ← Real.mul_rpow (by positivity)
+              (by positivity)]
+            refine Real.rpow_le_rpow (by positivity) ?_ hp0.le
+            calc H * r ^ β / r ≤ (1 / 2 : ℝ) ^ j / r := by gcongr
+              _ ≤ (r / 2)⁻¹ * (1 / 2 : ℝ) ^ j := by
+                  rw [inv_div, div_mul_eq_mul_div]
+                  gcongr
+                  linarith [pow_pos (by norm_num : (0 : ℝ) < 1 / 2) j]
+          · refine ENNReal.rpow_le_one (ENNReal.div_le_of_le_mul ?_) (by linarith)
+            rw [one_mul]
+            exact measure_mono Set.inter_subset_left
+      _ = ENNReal.ofReal ((γ + 1) * (r / 2) ^ (-p)) *
+            ∫⁻ _ in E.ball z r, ENNReal.ofReal (((1 / 2 : ℝ) ^ j) ^ p) ∂μ := by
+          rw [← add_mul, ← ENNReal.ofReal_add (by positivity) (by positivity)]
+          congr 2
+          ring
+      _ ≤ ENNReal.ofReal ((γ + 1) * (r / 2) ^ (-p)) *
             (ENNReal.ofReal (((1 / 2 : ℝ) ^ j) ^ p) * (ENNReal.ofReal D₁ * μ B)) := by
           rw [setLIntegral_const]; gcongr
       _ = _ := by
@@ -154,7 +188,7 @@ theorem exists_measure_level_le {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < 
             ← Real.rpow_neg hr2.le]
           ring
   have hCp : (∫⁻ y in A, ENNReal.ofReal (g y ^ p) ∂μ) ^ (1 / p) ≤
-      ENNReal.ofReal ((1 / 2 : ℝ) ^ j * (r / 2)⁻¹ * (γ * D₁) ^ (1 / p)) * μ B ^ (1 / p) := by
+      ENNReal.ofReal ((1 / 2 : ℝ) ^ j * (r / 2)⁻¹ * ((γ + 1) * D₁) ^ (1 / p)) * μ B ^ (1 / p) := by
     refine (ENNReal.rpow_le_rpow hC (by positivity)).trans_eq ?_
     rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
       ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity),
@@ -169,7 +203,7 @@ theorem exists_measure_level_le {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < 
     exact mul_ne_zero (mul_ne_zero h1 h2) (ENNReal.rpow_pos (pos_iff_ne_zero.mpr hB0) hBt).ne'
   have hXt : X₀ ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
     ENNReal.ofReal_ne_top) (ENNReal.rpow_ne_top_of_nonneg ha hBt)
-  have hreal : Ci * (r / 2) * ((1 / 2 : ℝ) ^ j * (r / 2)⁻¹ * (γ * D₁) ^ (1 / p)) =
+  have hreal : Ci * (r / 2) * ((1 / 2 : ℝ) ^ j * (r / 2)⁻¹ * ((γ + 1) * D₁) ^ (1 / p)) =
       (1 / 2 : ℝ) ^ (j + 1) * μ₀ ^ a * K := by
     rw [hK, Real.rpow_neg hμ₀.le, pow_succ]
     have : 0 < μ₀ ^ a := Real.rpow_pos_of_pos hμ₀ a
@@ -185,10 +219,10 @@ theorem exists_measure_level_le {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < 
         hiso.trans (mul_le_mul' (mul_le_mul' (ENNReal.ofReal_le_ofReal
           (mul_le_mul_of_nonneg_right (le_max_left _ _) hr2.le)) le_rfl) hH)
     _ ≤ ENNReal.ofReal (Ci * (r / 2)) * μ B ^ a *
-          (ENNReal.ofReal ((1 / 2 : ℝ) ^ j * (r / 2)⁻¹ * (γ * D₁) ^ (1 / p)) * μ B ^ (1 / p) *
+          (ENNReal.ofReal ((1 / 2 : ℝ) ^ j * (r / 2)⁻¹ * ((γ + 1) * D₁) ^ (1 / p)) * μ B ^ (1 / p) *
             μ A ^ s) := by
         gcongr
-    _ = ENNReal.ofReal (Ci * (r / 2) * ((1 / 2 : ℝ) ^ j * (r / 2)⁻¹ * (γ * D₁) ^ (1 / p))) *
+    _ = ENNReal.ofReal (Ci * (r / 2) * ((1 / 2 : ℝ) ^ j * (r / 2)⁻¹ * ((γ + 1) * D₁) ^ (1 / p))) *
           (μ B ^ a * μ B ^ (1 / p) * μ A ^ s) := by
         rw [ENNReal.ofReal_mul (p := Ci * (r / 2)) (by positivity)]; ring
     _ = X₀ * (ENNReal.ofReal K * μ B ^ (1 / p) * μ A ^ s) := by
@@ -196,10 +230,15 @@ theorem exists_measure_level_le {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < 
           ENNReal.ofReal_mul (p := (1 / 2 : ℝ) ^ (j + 1)) (by positivity)]
         ring
 
-/-- **De Giorgi's second lemma**: De Giorgi classes satisfy the measure-to-pointwise estimate. -/
-theorem measureToPointwise_dgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < μ₀) :
-    ∃ θ : ℝ, 0 < θ ∧ θ ≤ 1 ∧ MeasureToPointwiseBall E.toBallFamily (dgClass E γ) μ₀ θ := by
-  obtain ⟨Cb, hCb, hBd⟩ := ae_le_add_of_memDGPlus E hγ
+/-- **De Giorgi's second lemma with a source term**, for the one-sided class: the
+measure-to-pointwise estimate holds on the balls `B(z, r)` where the source term satisfies
+`K r^β ≤ h₀`. -/
+theorem measureToPointwise_dgPlusClassSource {γ μ₀ τ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < μ₀) (hτ : 0 ≤ τ)
+    (hτ1 : τ ≤ 1) (hτν : τ < E.p / E.nu) :
+    ∃ θ h₀ : ℝ, 0 < θ ∧ θ ≤ 1 ∧ 0 < h₀ ∧ ∀ β : ℝ, 0 ≤ β →
+      MeasureToPointwiseBall E.toBallFamily
+        (smallSourceClass (fun K ↦ dgPlusClassSource E γ K β τ) β h₀) μ₀ θ := by
+  obtain ⟨Cb, hCb, hBd⟩ := ae_le_add_of_memDGPlusSource E hγ hτ hτ1 hτν
   obtain ⟨K, hK, hstep⟩ := exists_measure_level_le E hγ hμ₀
   have hp1 := E.one_lt_p
   have hp0 : 0 < E.p := by linarith
@@ -208,14 +247,15 @@ theorem measureToPointwise_dgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0
   have hs : 0 < s := by
     have : 1 / p < 1 := (div_lt_one hp0).mpr hp1
     linarith
-  set δ := (2 * Cb) ^ (-p)
+  set δ := (4 * Cb) ^ (-p)
   have hδ : 0 < δ := by positivity
   obtain ⟨N, hN⟩ := exists_nat_gt (K ^ (1 / s) / δ ^ (1 / s))
   have hN0 : (N : ℝ≥0∞) ≠ 0 := by
     have : (0 : ℝ) < N := lt_of_le_of_lt (by positivity) hN
     exact_mod_cast (Nat.cast_pos.mp this).ne'
-  refine ⟨(1 / 2) ^ (N + 1), by positivity, pow_le_one₀ (by norm_num) (by norm_num),
-    fun z r hr u ⟨g, hadm, h₁, h₂⟩ hu1 hμ ↦ ?_⟩
+  set h₀ := min ((1 / 2 : ℝ) ^ N) ((1 / 2 : ℝ) ^ N * (4 * Cb)⁻¹) with hh₀
+  refine ⟨(1 / 2) ^ (N + 1), h₀, by positivity, pow_le_one₀ (by norm_num) (by norm_num),
+    by positivity, fun β hβ z r hr u ⟨H, hH, hHr, g, hadm, h₁⟩ hu1 hμ ↦ ?_⟩
   have hr2 : 0 < r / 2 := by positivity
   set B := E.ball z (r / 2)
   have hBr : B ⊆ E.ball z r := E.ball_mono z (by linarith)
@@ -226,7 +266,8 @@ theorem measureToPointwise_dgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0
   -- `|B_{r/2} ∩ {u ≥ k_N}| ≤ δ |B_{r/2}|`
   set T : ℕ → Set X := fun j ↦ {y | dgLevel j < u y ∧ u y < dgLevel (j + 1)}
   have hT : ∀ j, NullMeasurableSet (T j) (μ.restrict B) := fun j ↦
-    (nullMeasurableSet_lt aemeasurable_const hum).inter (nullMeasurableSet_lt hum aemeasurable_const)
+    (nullMeasurableSet_lt aemeasurable_const hum).inter
+      (nullMeasurableSet_lt hum aemeasurable_const)
   have hsum : ∑ j ∈ Finset.range N, μ (B ∩ T j) ≤ μ B := by
     have e : ∀ j, μ (B ∩ T j) = μ.restrict B (T j) := fun j ↦ by
       rw [Measure.restrict_apply₀ (hT j), Set.inter_comm]
@@ -239,10 +280,12 @@ theorem measureToPointwise_dgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0
       · linarith [hi.2, hj.1, dgLevel_mono (Nat.succ_le_of_lt h)]
       · linarith [hi.1, hj.2, dgLevel_mono (Nat.succ_le_of_lt h)]
   set En := {y | y ∈ B ∧ dgLevel N ≤ u y}
-  have hEN := natCast_mul_rpow_le_of_forall_lt hs (x := μ En) (K := ENNReal.ofReal K * μ B ^ (1 / p))
+  have hEN := natCast_mul_rpow_le_of_forall_lt hs (x := μ En)
+    (K := ENNReal.ofReal K * μ B ^ (1 / p))
     (fun j hj ↦ (measure_mono (show En ⊆ {y | y ∈ B ∧ dgLevel (j + 1) ≤ u y} from fun y hy ↦
       ⟨hy.1, (dgLevel_mono (Nat.succ_le_of_lt hj)).trans hy.2⟩)).trans
-      (hstep z r hr u g hadm h₁ hu1 hμ j)) hsum
+      (hstep H β τ hH hτ1 z r hr u g hadm h₁ hu1 hμ j (hHr.trans ((min_le_left _ _).trans
+        (pow_le_pow_of_le_one (by norm_num) (by norm_num) hj.le))))) hsum
   have hE : μ En ≤ ENNReal.ofReal δ * μ B := by
     have hpow : (ENNReal.ofReal K * μ B ^ (1 / p)) ^ (1 / s) * μ B =
         ENNReal.ofReal (K ^ (1 / s)) * μ B ^ (1 / s) := by
@@ -296,7 +339,7 @@ theorem measureToPointwise_dgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0
     refine ENNReal.div_le_of_le_mul (hint.trans_eq ?_)
     rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
   have hroot : ((⨍⁻ y in B, ENNReal.ofReal (max (u y - dgLevel N) 0 ^ p) ∂μ) ^ (1 / p)).toReal
-      ≤ (1 / 2 : ℝ) ^ N * (2 * Cb)⁻¹ := by
+      ≤ (1 / 2 : ℝ) ^ N * (4 * Cb)⁻¹ := by
     refine (ENNReal.toReal_mono (ENNReal.rpow_ne_top_of_nonneg (by positivity)
       ENNReal.ofReal_ne_top) (ENNReal.rpow_le_rpow havg (by positivity))).trans_eq ?_
     rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity),
@@ -305,16 +348,62 @@ theorem measureToPointwise_dgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0
       neg_mul, mul_inv_cancel₀ hp0.ne', Real.rpow_neg_one]
   -- local boundedness from `B_{r/2}` to `B_{r/4}` at the level `k_N`
   have hadmB : (u, g) ∈ E.adm z (r / 2) := E.adm_restrict z r z _ hr2 hBr hadm
-  have hBd' := hBd z (r / 2) hr2 u g hadmB (fun x₀ ρ h ↦ h₁ x₀ ρ (h.trans hBr)) (dgLevel N)
+  have hBd' := hBd H β hH hβ z (r / 2) hr2 u g hadmB (h₁.mono hBr) (dgLevel N)
+  have hHr2 : H * (r / 2) ^ β ≤ (1 / 2 : ℝ) ^ N * (4 * Cb)⁻¹ := by
+    refine le_trans ?_ (hHr.trans (min_le_right _ _))
+    gcongr
+    linarith
   rw [show r / 2 / 2 = r / 4 by ring] at hBd'
   filter_upwards [hBd'] with y hy
-  calc u y ≤ dgLevel N + Cb * ((⨍⁻ y' in B,
-        ENNReal.ofReal (max (u y' - dgLevel N) 0 ^ p) ∂μ) ^ (1 / p)).toReal := hy
-    _ ≤ dgLevel N + Cb * ((1 / 2 : ℝ) ^ N * (2 * Cb)⁻¹) := by gcongr
+  calc u y ≤ dgLevel N + Cb * (((⨍⁻ y' in B,
+        ENNReal.ofReal (max (u y' - dgLevel N) 0 ^ p) ∂μ) ^ (1 / p)).toReal +
+          H * (r / 2) ^ β) := hy
+    _ ≤ dgLevel N + Cb * ((1 / 2 : ℝ) ^ N * (4 * Cb)⁻¹ + (1 / 2 : ℝ) ^ N * (4 * Cb)⁻¹) := by
+        gcongr
     _ = 1 - (1 / 2) ^ (N + 1) := by
         simp only [dgLevel, pow_succ]; field_simp; ring
 
+/-- **De Giorgi's second lemma with a source term**: the measure-to-pointwise estimate holds on the
+balls `B(z, r)` where the source term satisfies `K r^β ≤ h₀`. -/
+theorem measureToPointwise_dgClassSource {γ μ₀ τ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < μ₀) (hτ : 0 ≤ τ)
+    (hτ1 : τ ≤ 1) (hτν : τ < E.p / E.nu) :
+    ∃ θ h₀ : ℝ, 0 < θ ∧ θ ≤ 1 ∧ 0 < h₀ ∧ ∀ β : ℝ, 0 ≤ β →
+      MeasureToPointwiseBall E.toBallFamily
+        (smallSourceClass (fun K ↦ dgClassSource E γ K β τ) β h₀) μ₀ θ := by
+  obtain ⟨θ, h₀, hθ, hθ1, hh₀, h⟩ := measureToPointwise_dgPlusClassSource E hγ hμ₀ hτ hτ1 hτν
+  exact ⟨θ, h₀, hθ, hθ1, hh₀, fun β hβ z r hr u ⟨K, hK, hKr, hu⟩ ↦
+    h β hβ z r hr u ⟨K, hK, hKr, dgClassSource_subset_dgPlusClassSource hu⟩⟩
+
+/-- **De Giorgi's second lemma**: De Giorgi classes satisfy the measure-to-pointwise estimate. -/
+theorem measureToPointwise_dgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < μ₀) :
+    ∃ θ : ℝ, 0 < θ ∧ θ ≤ 1 ∧ MeasureToPointwiseBall E.toBallFamily (dgClass E γ) μ₀ θ := by
+  obtain ⟨θ, h₀, hθ, hθ1, hh₀, h⟩ := measureToPointwise_dgClassSource E hγ hμ₀ le_rfl zero_le_one
+    (div_pos (by linarith [E.one_lt_p]) (by linarith [E.one_le_nu]))
+  exact ⟨θ, hθ, hθ1, fun z r hr u hu ↦ h 0 le_rfl z r hr u
+    ⟨0, le_rfl, by simpa using hh₀.le, dgClassSource_zero.ge hu⟩⟩
+
 /-! ### Hölder continuity -/
+
+/-- De Giorgi classes with a source term form a ball class with a source term. -/
+theorem isBallClassSource_dgClassSource (γ β τ : ℝ) :
+    IsBallClassSource E.toBallFamily (fun K ↦ dgClassSource E γ K β τ) where
+  restrict _ _ _ _ _ hr' hsub _ := dgClassSource_restrict hr' hsub
+  affine _ _ _ hK _ hu _ b ha := dgClassSource_affine hK hu ha b
+  neg _ _ _ _ := dgClassSource_neg
+
+/-- **Hölder continuity for De Giorgi classes with a source term**: for `u` in the class on
+`B(x, R)` with `|u| ≤ M` there, `u` is within `C (r/R)^α (M + K R^β)` of a constant on every
+`B(z, r)`, `z ∈ B(x, R/2)`, `r ≤ R/2`. -/
+theorem exists_holder_dgClassSource {γ β τ : ℝ} (hγ : 0 ≤ γ) (hβ : 0 < β) (hτ : 0 ≤ τ)
+    (hτ1 : τ ≤ 1) (hτν : τ < E.p / E.nu) :
+    ∃ α C : ℝ, 0 < α ∧ 0 < C ∧ ∀ K, 0 ≤ K → ∀ x R, 0 < R → ∀ u ∈ dgClassSource E γ K β τ x R,
+      ∀ M : ℝ, (∀ᵐ y ∂μ.restrict (E.ball x R), |u y| ≤ M) →
+      ∀ z ∈ E.ball x (R / 2), ∀ r, 0 < r → r ≤ R / 2 →
+        ∃ c : ℝ, ∀ᵐ y ∂μ.restrict (E.ball z r), |u y - c| ≤ C * (r / R) ^ α * (M + K * R ^ β) := by
+  obtain ⟨θ, h₀, hθ, hθ1, hh₀, hMP⟩ :=
+    measureToPointwise_dgClassSource E hγ (μ₀ := 1 / 2) one_half_pos hτ hτ1 hτν
+  exact exists_holder_region_source E.toBallFamily (isBallClassSource_dgClassSource E γ β τ)
+    (I := fun z r ↦ E.ball z (r / 2)) le_rfl hθ hθ1 hβ hh₀ (hMP β hβ.le)
 
 /-- **Hölder continuity for De Giorgi classes**: for `u ∈ DG(B(x, R), γ)` with `|u| ≤ M` in
 `B(x, R)`, `u` is within `C (r/R)^α M` of a constant on every `B(z, r)`, `z ∈ B(x, R/2)`,

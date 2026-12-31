@@ -1,9 +1,8 @@
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.SystemAux
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import PDEResLib.KineticTheory.Implosion.CrossTerms.Split
 
 /-!
-# The regularity of `L_{E,s}` (auxiliary for `Bootstrap/Prop95/Prop95Aux.lean`)
+# The regularity of `L_{E,s}` (auxiliary for `Bootstrap/Prop95/Main/Prop95Aux.lean`)
 
 BCGJVY (arXiv 2602.05981) §3, (3.9c)–(3.11): `L_{E,s}` is characterized in the interface only by
 the moment identity `MacroStability.macro_identity`. Here its regularity on macro-regular fields
@@ -516,7 +515,7 @@ theorem Ai_mul_basis (s : ℝ) (i j : Fin 5) (X V : Vel 3) :
   have hpV : ∀ k : Fin 3, pdV k (Hf B i s) X V =
       pdV k (B.basis i s) X V * B.basis 0 s X V + B.basis i s X V * pdV k (B.basis 0 s) X V := by
     intro k
-    show fderiv ℝ (fun W ↦ B.basis i s X W * B.basis 0 s X W) V _ = _
+    change fderiv ℝ (fun W ↦ B.basis i s X W * B.basis 0 s X W) V _ = _
     rw [fderiv_fun_mul hiV h0V]
     simp only [add_apply, smul_apply, smul_eq_mul, pdV]
     ring

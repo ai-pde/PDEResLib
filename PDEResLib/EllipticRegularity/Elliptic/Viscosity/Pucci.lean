@@ -1,23 +1,19 @@
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Algebra.Group.Pointwise.Set.Basic
 import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Basic.Real.Pointwise
 
 /-!
 # Pucci extremal operators
 
-For ellipticity constants `0 < λ ≤ Λ`, the **Pucci extremal operators** on symmetric `d × d` matrices
-are
+For ellipticity constants `0 < λ ≤ Λ`, the **Pucci extremal operators** on symmetric `d × d`
+matrices are
 
   `𝓜⁺(M) = sup_{A ∈ 𝒜} tr(A M)`,   `𝓜⁻(M) = inf_{A ∈ 𝒜} tr(A M)`,
 
-where `𝒜 = 𝒜_{λ,Λ}` is the set of symmetric matrices with `λ I ≤ A ≤ Λ I` (`ellipticSet`); equivalently
-`𝓜⁺(M) = Λ Σ_{eᵢ > 0} eᵢ + λ Σ_{eᵢ < 0} eᵢ` in terms of the eigenvalues of `M`. Every uniformly
-elliptic linear or fully nonlinear operator lies between them, which is why the Krylov–Safonov theory
-is stated for the classes defined by `𝓜⁻` and `𝓜⁺` (Caffarelli–Cabré, Chapter 2).
+where `𝒜 = 𝒜_{λ,Λ}` is the set of symmetric matrices with `λ I ≤ A ≤ Λ I` (`ellipticSet`);
+equivalently `𝓜⁺(M) = Λ Σ_{eᵢ > 0} eᵢ + λ Σ_{eᵢ < 0} eᵢ` in terms of the eigenvalues of `M`. Every
+uniformly elliptic linear or fully nonlinear operator lies between them, which is why the
+Krylov–Safonov theory is stated for the classes defined by `𝓜⁻` and `𝓜⁺` (Caffarelli–Cabré, Chapter
+2).
 
 * `pucciMinus_eq_neg_pucciPlus` — `𝓜⁻(M) = −𝓜⁺(−M)`;
 * `pucciPlus_add_le`, `pucciMinus_add_le`, … — the chain
@@ -79,7 +75,8 @@ theorem trace_mul_le_of_posSemidef {A P : Matrix (Fin d) (Fin d) ℝ}
   have := trace_mul_nonneg_of_posSemidef hA.2.2 hP
   rwa [sub_mul, trace_sub, smul_mul_assoc, one_mul, trace_smul, smul_eq_mul, sub_nonneg] at this
 
-/-- For `A ∈ 𝒜_{λ,Λ}`, `λ ≥ 0`: `tr(A M) ≤ Λ tr(I + M Mᵀ) / 2` (from `tr(A (I − M)(I − M)ᵀ) ≥ 0`). -/
+/-- For `A ∈ 𝒜_{λ,Λ}`, `λ ≥ 0`: `tr(A M) ≤ Λ tr(I + M Mᵀ) / 2` (from `tr(A (I − M)(I − M)ᵀ) ≥ 0`).
+-/
 theorem trace_mul_le_bound (hl : 0 ≤ lam) {A : Matrix (Fin d) (Fin d) ℝ}
     (hA : A ∈ ellipticSet d lam Lam) (M : Matrix (Fin d) (Fin d) ℝ) :
     (A * M).trace ≤ Lam * (1 + M * Mᵀ).trace / 2 := by
@@ -121,19 +118,19 @@ theorem pucciMinus_eq_neg_pucciPlus :
 
 /-- The upper Pucci operator bounds the trace pairing with every admissible elliptic matrix from
 above. -/
-theorem trace_mul_le_pucciPlus (hl : 0 < lam) {A : Matrix (Fin d) (Fin d) ℝ}
+theorem trace_mul_le_pucciPlus (hl : 0 ≤ lam) {A : Matrix (Fin d) (Fin d) ℝ}
     (hA : A ∈ ellipticSet d lam Lam) : (A * M).trace ≤ pucciPlus lam Lam M :=
-  le_csSup (pucci_image_bddAbove hl.le M) ⟨A, hA, rfl⟩
+  le_csSup (pucci_image_bddAbove hl M) ⟨A, hA, rfl⟩
 
 /-- The lower Pucci operator bounds the trace pairing with every admissible elliptic matrix from
 below. -/
-theorem pucciMinus_le_trace_mul (hl : 0 < lam) {A : Matrix (Fin d) (Fin d) ℝ}
+theorem pucciMinus_le_trace_mul (hl : 0 ≤ lam) {A : Matrix (Fin d) (Fin d) ℝ}
     (hA : A ∈ ellipticSet d lam Lam) : pucciMinus lam Lam M ≤ (A * M).trace := by
   rw [pucciMinus_eq_neg_pucciPlus, neg_le, ← trace_neg, ← Matrix.mul_neg]
   exact trace_mul_le_pucciPlus hl hA
 
 /-- The upper Pucci operator is subadditive. -/
-theorem pucciPlus_add_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
+theorem pucciPlus_add_le (hl : 0 ≤ lam) (hlL : lam ≤ Lam) :
     pucciPlus lam Lam (M + N) ≤ pucciPlus lam Lam M + pucciPlus lam Lam N := by
   refine csSup_le (pucci_image_nonempty hlL _) ?_
   rintro _ ⟨A, hA, rfl⟩
@@ -147,8 +144,8 @@ theorem pucciMinus_add_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
   rw [← sub_le_iff_le_add]
   refine le_csInf (pucci_image_nonempty hlL _) ?_
   rintro _ ⟨A, hA, rfl⟩
-  have h1 := pucciMinus_le_trace_mul (M := M + N) hl hA
-  have h2 := trace_mul_le_pucciPlus (M := N) hl hA
+  have h1 := pucciMinus_le_trace_mul (M := M + N) hl.le hA
+  have h2 := trace_mul_le_pucciPlus (M := N) hl.le hA
   rw [Matrix.mul_add, trace_add] at h1
   linarith
 
@@ -159,7 +156,7 @@ theorem pucciMinus_add_pucciMinus_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
   rintro _ ⟨A, hA, rfl⟩
   dsimp only
   rw [Matrix.mul_add, trace_add]
-  exact add_le_add (pucciMinus_le_trace_mul hl hA) (pucciMinus_le_trace_mul hl hA)
+  exact add_le_add (pucciMinus_le_trace_mul hl.le hA) (pucciMinus_le_trace_mul hl.le hA)
 
 /-- Adding `M` increases the upper Pucci operator by at least the lower Pucci operator of `M`. -/
 theorem pucciMinus_add_pucciPlus_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
@@ -167,8 +164,8 @@ theorem pucciMinus_add_pucciPlus_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
   rw [← le_sub_iff_add_le']
   refine csSup_le (pucci_image_nonempty hlL _) ?_
   rintro _ ⟨A, hA, rfl⟩
-  have h1 := pucciMinus_le_trace_mul (M := M) hl hA
-  have h2 := trace_mul_le_pucciPlus (M := M + N) hl hA
+  have h1 := pucciMinus_le_trace_mul (M := M) hl.le hA
+  have h2 := trace_mul_le_pucciPlus (M := M + N) hl.le hA
   rw [Matrix.mul_add, trace_add] at h2
   linarith
 
@@ -189,11 +186,11 @@ theorem pucciMinus_smul {t : ℝ} (ht : 0 ≤ t) :
   ring
 
 /-- **Ellipticity**: `𝓜⁺` is monotone in the order of symmetric matrices. -/
-theorem pucciPlus_mono (hl : 0 < lam) (hlL : lam ≤ Lam) (hN : N.PosSemidef) :
+theorem pucciPlus_mono (hl : 0 ≤ lam) (hlL : lam ≤ Lam) (hN : N.PosSemidef) :
     pucciPlus lam Lam M ≤ pucciPlus lam Lam (M + N) := by
   refine csSup_le (pucci_image_nonempty hlL _) ?_
   rintro _ ⟨A, hA, rfl⟩
-  have h1 := trace_mul_nonneg_of_posSemidef (ellipticSet.posSemidef hl.le hA) hN
+  have h1 := trace_mul_nonneg_of_posSemidef (ellipticSet.posSemidef hl hA) hN
   have h2 := trace_mul_le_pucciPlus (M := M + N) hl hA
   rw [Matrix.mul_add, trace_add] at h2
   linarith

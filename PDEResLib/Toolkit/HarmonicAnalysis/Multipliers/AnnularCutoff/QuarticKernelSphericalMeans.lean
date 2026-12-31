@@ -27,7 +27,6 @@ cutoff `AnnularCutoff.cutoff η ε`. With `σ = volume.toSphere` the surface mea
 open MeasureTheory Set Metric
 open scoped FourierTransform ContDiff RealInnerProductSpace
 
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -36,12 +35,12 @@ namespace QuarticSymbol
 variable {n : ℕ}
 
 /-- `m_I` is homogeneous of degree `0` (for `|I| = 4`). -/
-theorem symbol_smul {I : Fin n → ℕ} (hI : ∑ i, I i = 4) {ρ : ℝ} (hρ : 0 < ρ)
+theorem symbol_smul {I : Fin n → ℕ} (hI : ∑ i, I i = 4) {ρ : ℝ} (hρ : ρ ≠ 0)
     (w : EuclideanSpace ℝ (Fin n)) : symbol I (ρ • w) = symbol I w := by
   unfold symbol
   simp only [PiLp.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,
     Finset.prod_pow_eq_pow_sum, hI, ← Finset.mul_sum]
-  rw [mul_div_mul_left _ _ (pow_ne_zero 4 hρ.ne')]
+  rw [mul_div_mul_left _ _ (pow_ne_zero 4 hρ)]
 
 /-- `m_I(R_i ω) = (−1)^{I_i} m_I(ω)` for the coordinate reflection `R_i`. -/
 theorem symbol_coordReflection (I : Fin n → ℕ) (i : Fin n) (w : EuclideanSpace ℝ (Fin n)) :
@@ -66,7 +65,9 @@ theorem symbol_coordReflection (I : Fin n → ℕ) (i : Fin n) (w : EuclideanSpa
     · rw [PDEResLib.Laplace.coordReflection_apply_of_ne h]
   rw [hnum, hden, mul_div_assoc]
 
-theorem symbol_nonneg_of_even {I : Fin n → ℕ} (hI : ∀ i, Even (I i)) (w : EuclideanSpace ℝ (Fin n)) :
+/-- A symbol with even exponents is nonnegative. -/
+theorem symbol_nonneg_of_even {I : Fin n → ℕ} (hI : ∀ i, Even (I i))
+    (w : EuclideanSpace ℝ (Fin n)) :
     0 ≤ symbol I w := by
   unfold symbol
   exact div_nonneg (Finset.prod_nonneg fun i _ ↦ (hI i).pow_nonneg _) (sum_pow_four_nonneg w)
@@ -79,10 +80,12 @@ theorem continuous_symbol_sphere (I : Fin n → ℕ) :
   exact (contDiffAt_symbol I (ne_zero_of_mem_sphere one_ne_zero θ)).continuousAt.comp
     continuous_subtypeVal.continuousAt
 
+/-- The symbol is integrable on the unit sphere. -/
 theorem integrable_symbol_sphere (I : Fin n → ℕ) :
     Integrable (fun θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 ↦ symbol I θ)
       (volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere :=
-  integrableOn_univ.1 ((continuous_symbol_sphere I).continuousOn.integrableOn_compact isCompact_univ)
+  integrableOn_univ.1
+    ((continuous_symbol_sphere I).continuousOn.integrableOn_compact isCompact_univ)
 
 /-- `∫_S m_I dσ = 0` when some component of `I` is odd. -/
 theorem integral_sphere_symbol_eq_zero_of_odd {I : Fin n → ℕ} {i : Fin n} (hi : Odd (I i)) :
@@ -110,8 +113,8 @@ theorem exists_symbol_pos {I : Fin n → ℕ} (hI : ∑ i, I i = 4) (heven : ∀
   refine ⟨⟨‖w‖⁻¹ • w, ?_⟩, ?_⟩
   · rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm,
       inv_mul_cancel₀ (norm_ne_zero_iff.2 hw0)]
-  · show 0 < symbol I (‖w‖⁻¹ • w)
-    rwa [symbol_smul hI (inv_pos.2 (norm_pos_iff.2 hw0))]
+  · change 0 < symbol I (‖w‖⁻¹ • w)
+    rwa [symbol_smul hI (inv_pos.2 (norm_pos_iff.2 hw0)).ne']
 
 /-- `∫_S m_I dσ > 0` when all components of `I` are even (`|I| = 4`). -/
 theorem integral_sphere_symbol_pos_of_even {I : Fin n → ℕ} (hI : ∑ i, I i = 4)
@@ -243,8 +246,8 @@ theorem not_forall_integral_sphere_fourierInv_cutoff_eq_zero
   rw [hinv] at h0
   have h1 : Ψ u₀ = 1 := by
     simp only [hΨ]
-    rw [cutoff_eq_one hη hε (by rw [mem_sphere_zero_iff_norm.1 u₀.2]; norm_num)
-      (by rw [mem_sphere_zero_iff_norm.1 u₀.2]; norm_num), Complex.ofReal_one]
+    rw [cutoff_eq_one hη hε (by rw [mem_sphere_zero_iff_norm.1 u₀.property]; norm_num)
+      (by rw [mem_sphere_zero_iff_norm.1 u₀.property]; norm_num), Complex.ofReal_one]
   rw [h1] at h0
   exact one_ne_zero h0
 

@@ -198,6 +198,8 @@ theorem lintegral_collisionDisplacements_eq_lintegral_orthogonal (hd : 2 ≤ d)
   · exact (hA.comp
       (measurable_fst.prodMk (measurable_subtypeVal.comp measurable_snd))).aemeasurable
 
+/-- The velocities of a collision written as translates of the post-collisional velocities of `u`
+and `0`. -/
 private theorem incoming_collision_shift (v u : Vel d) (σ : sphere (0 : Vel d) 1) :
     ((v - u, postVel v (v - u) σ, postVelStar v (v - u) σ) : Vel d × Vel d × Vel d) =
       (v + -postVelStar u 0 σ + -postVel u 0 σ, v + -postVelStar u 0 σ, v + -postVel u 0 σ) := by

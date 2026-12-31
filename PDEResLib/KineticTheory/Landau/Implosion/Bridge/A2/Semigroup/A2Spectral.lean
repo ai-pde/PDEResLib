@@ -25,7 +25,7 @@ namespace KineticTheory.Landau.Implosion.A2
 
 open FluidEquations.CompressibleEuler.Implosion.LinearStability (fd_pow_bound)
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H] [CompleteSpace H]
   (T : C0Semigroup ℂ H)
 
 /-- Eigenvalues of `T 1` on an invariant finite-dimensional subspace of `D(A)` are `e^z`,
@@ -44,16 +44,16 @@ theorem exists_gen_eigen_of_T1 (W : Submodule ℂ H) [FiniteDimensional ℂ W]
   have : FiniteDimensional ℂ W' := Submodule.finiteDimensional_of_le hW'W
   have : Nontrivial W' := nontrivial_of_ne (⟨v, (hmemW v).2 ⟨hv, hvν⟩⟩ : W') 0
     (fun h ↦ hv0 (congrArg Subtype.val h))
-  have hAW' : ∀ x : W', T.generator ⟨(x : H), hD x (hW'W x.2)⟩ ∈ W' := by
+  have hAW' : ∀ x : W', T.generator ⟨(x : H), hD x (hW'W x.property)⟩ ∈ W' := by
     intro x
-    have hx := (hmemW x).1 x.2
+    have hx := (hmemW x).1 x.property
     refine (hmemW _).2 ⟨hAW _ hx.1, ?_⟩
     rw [← T.generator_apply_apply _ zero_le_one]
-    have : (⟨T 1 (x : H), T.apply_mem_domain (hD x (hW'W x.2)) zero_le_one⟩ :
-        T.generator.domain) = ν • ⟨(x : H), hD x (hW'W x.2)⟩ := Subtype.ext hx.2
+    have : (⟨T 1 (x : H), T.apply_mem_domain (hD x (hW'W x.property)) zero_le_one⟩ :
+        T.generator.domain) = ν • ⟨(x : H), hD x (hW'W x.property)⟩ := Subtype.ext hx.2
     rw [this, LinearPMap.map_smul]
   let B : W' →ₗ[ℂ] W' :=
-    { toFun := fun x ↦ ⟨T.generator ⟨(x : H), hD x (hW'W x.2)⟩, hAW' x⟩
+    { toFun := fun x ↦ ⟨T.generator ⟨(x : H), hD x (hW'W x.property)⟩, hAW' x⟩
       map_add' := fun x y ↦ Subtype.ext (by
         change T.generator ⟨(x : H) + y, _⟩ = T.generator ⟨(x : H), _⟩ +
           T.generator ⟨(y : H), _⟩
@@ -65,11 +65,11 @@ theorem exists_gen_eigen_of_T1 (W : Submodule ℂ H) [FiniteDimensional ℂ W]
   obtain ⟨u, hu⟩ := hz.exists_hasEigenvector
   have hBu : B u = z • u := Module.End.mem_eigenspace_iff.1 hu.1
   have hu0 : (u : H) ≠ 0 := fun h ↦ hu.2 (Subtype.ext h)
-  have hAu : T.generator ⟨(u : H), hD u (hW'W u.2)⟩ = z • (u : H) := congrArg Subtype.val hBu
-  have hexp := T.apply_eq_exp_smul_of_eigen ⟨(u : H), hD u (hW'W u.2)⟩ hAu zero_le_one
-  have hνu := ((hmemW u).1 u.2).2
+  have hAu : T.generator ⟨(u : H), hD u (hW'W u.property)⟩ = z • (u : H) := congrArg Subtype.val hBu
+  have hexp := T.apply_eq_exp_smul_of_eigen ⟨(u : H), hD u (hW'W u.property)⟩ hAu zero_le_one
+  have hνu := ((hmemW u).1 u.property).2
   simp only [Complex.ofReal_one, one_mul] at hexp
-  refine ⟨z, ⟨(u : H), hD u (hW'W u.2)⟩, hu0, hW'W u.2, hAu, ?_⟩
+  refine ⟨z, ⟨(u : H), hD u (hW'W u.property)⟩, hu0, hW'W u.property, hAu, ?_⟩
   have h0 : (ν - Complex.exp z) • (u : H) = 0 := by
     rw [sub_smul, ← hνu, ← hexp, sub_self]
   exact sub_eq_zero.1 ((smul_eq_zero.1 h0).resolve_right hu0)
@@ -95,7 +95,7 @@ theorem forward_decay_of_spec (W : Submodule ℂ H) [FiniteDimensional ℂ W]
   have hev : ∀ μ : ℂ, ∀ w : W, w ≠ 0 → a w = μ • w → ‖μ‖ < Real.exp (-lamS) := by
     intro μ w hw haw
     have hw' : (w : H) ≠ 0 := fun h ↦ hw (Subtype.ext h)
-    obtain ⟨z, x, hx0, hxW, hxz, hμ⟩ := exists_gen_eigen_of_T1 T W hD hAW w.2 hw'
+    obtain ⟨z, x, hx0, hxW, hxz, hμ⟩ := exists_gen_eigen_of_T1 T W hD hAW w.property hw'
       (by rw [← ha_apply, haw]; rfl)
     have hre := hspec z x hx0 hxW hxz
     rw [hμ, Complex.norm_exp]
@@ -217,7 +217,7 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
     exact V.smul_mem _ (V.sub_mem (hTV h' (le_of_lt hh') _ hx) hx)
   -- `A` and `T t` on `V`
   let A : Module.End ℂ V :=
-    { toFun := fun v ↦ ⟨T.generator ⟨v, hD v v.2⟩, hAV _ v.2⟩
+    { toFun := fun v ↦ ⟨T.generator ⟨v, hD v v.property⟩, hAV _ v.property⟩
       map_add' := fun x y ↦ Subtype.ext (by
         change T.generator ⟨(x : H) + y, _⟩ = T.generator ⟨(x : H), _⟩ +
           T.generator ⟨(y : H), _⟩
@@ -225,7 +225,7 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
       map_smul' := fun c x ↦ Subtype.ext (by
         change T.generator ⟨c • (x : H), _⟩ = c • T.generator ⟨(x : H), _⟩
         rw [← LinearPMap.map_smul]; rfl) }
-  have hA : ∀ v : V, (A v : H) = T.generator ⟨v, hD v v.2⟩ := fun v ↦ rfl
+  have hA : ∀ v : V, (A v : H) = T.generator ⟨v, hD v v.property⟩ := fun v ↦ rfl
   let Tt : ℝ → Module.End ℂ V := fun t ↦
     if ht : 0 ≤ t then (T t : H →ₗ[ℂ] H).restrict (hTV t ht) else 0
   have hTt : ∀ t (ht : 0 ≤ t) (v : V), (Tt t v : H) = T t v := fun t ht v ↦ by
@@ -233,12 +233,12 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
   have hcommA : ∀ t, 0 ≤ t → Commute A (Tt t) := fun t ht ↦ by
     refine LinearMap.ext fun v ↦ Subtype.ext ?_
     change (A (Tt t v) : H) = (Tt t (A v) : H)
-    have e1 : (A (Tt t v) : H) = T.generator ⟨T t v, T.apply_mem_domain (hD v v.2) ht⟩ := by
+    have e1 : (A (Tt t v) : H) = T.generator ⟨T t v, T.apply_mem_domain (hD v v.property) ht⟩ := by
       rw [hA]
       congr 1
       exact Subtype.ext (hTt t ht v)
     rw [e1, hTt t ht, hA]
-    exact T.generator_apply_apply ⟨v, hD v v.2⟩ ht
+    exact T.generator_apply_apply ⟨v, hD v v.property⟩ ht
   -- the generalized eigenspaces
   set s : Set ℂ := {z | -lam' < z.re}
   set Vp : Submodule ℂ V := ⨆ z ∈ s, A.maxGenEigenspace z
@@ -263,10 +263,10 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
   let QV : H →L[ℂ] V := Q.codRestrict V fun x ↦ LinearMap.mem_range_self _ x
   set Q' : H →L[ℂ] H := V.subtypeL.comp ((LinearMap.toContinuousLinearMap prj).comp QV)
   have hQ' : ∀ x, Q' x = (prj (QV x) : H) := fun x ↦ rfl
-  have hQVv : ∀ v : V, QV v = v := fun v ↦ Subtype.ext (hQV v v.2)
+  have hQVv : ∀ v : V, QV v = v := fun v ↦ Subtype.ext (hQV v v.property)
   have hprjp : ∀ v, prj (prj v) = prj v := fun v ↦
     Submodule.projection_apply_of_mem_left hc (Submodule.projection_apply_mem hc v)
-  have hQ'V : ∀ x, Q' x ∈ V := fun x ↦ (prj (QV x)).2
+  have hQ'V : ∀ x, Q' x ∈ V := fun x ↦ (prj (QV x)).property
   have hQ'Q' : ∀ x, Q' (Q' x) = Q' x := fun x ↦ by
     rw [hQ' (Q' x), show QV (Q' x) = prj (QV x) from
       (hQVv ⟨_, hQ'V x⟩).trans rfl, hprjp]
@@ -291,7 +291,7 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
     have hWmV : ∀ y ∈ Wm, ∃ v : V, v ∈ Vm ∧ (v : H) = y := fun y hy ↦ by
       obtain ⟨v, hv, rfl⟩ := hy; exact ⟨v, hv, rfl⟩
     have hDm : ∀ f ∈ Wm, f ∈ T.generator.domain := fun f hf ↦ by
-      obtain ⟨v, -, rfl⟩ := hWmV f hf; exact hD v v.2
+      obtain ⟨v, -, rfl⟩ := hWmV f hf; exact hD v v.property
     have hTm : ∀ t : ℝ, 0 ≤ t → ∀ f ∈ Wm, T t f ∈ Wm := fun t ht f hf ↦ by
       obtain ⟨v, hv, rfl⟩ := hWmV f hf
       exact ⟨Tt t v, (hpm _ (hcommA t ht)).2 ⟨v, hv, rfl⟩, hTt t ht v⟩
@@ -310,7 +310,7 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
       push Not at hre
       have hAv : A v = z • v := Subtype.ext (by
         rw [hA, Submodule.coe_smul]
-        have e : (⟨(v : H), hD v v.2⟩ : T.generator.domain) = x := Subtype.ext hvx
+        have e : (⟨(v : H), hD v v.property⟩ : T.generator.domain) = x := Subtype.ext hvx
         rw [e, hxz, hvx])
       have hvp : v ∈ Vp := (le_biSup (fun z ↦ A.maxGenEigenspace z) (show z ∈ s from hre))
         (heig z v hAv)

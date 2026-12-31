@@ -1,9 +1,7 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Basic
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.WeightedL2.Generation
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Commutator
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Euclidean.Norm
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Euclidean.PartialDerivNorm
-import PDEResLib.Toolkit.Calculus.Differentiation.IteratedFDerivSymmetry
 
 /-!
 # The energy estimate in weighted `Hᵏ`
@@ -41,7 +39,9 @@ variable {n m : ℕ}
 
 /-- `a` is `Cᵏ` with `‖Dʲ a‖ ≤ C` for `1 ≤ j ≤ k` (`a` itself may grow, e.g. linearly). -/
 structure CoeffBound (a : Sp n → (St m →L[ℂ] St m)) (k : ℕ) (C : ℝ) : Prop where
+  /-- The coefficient is `Cᵏ`. -/
   contDiff : ContDiff ℝ k a
+  /-- The derivatives of order `1 ≤ j ≤ k` are bounded by `C`. -/
   deriv_le : ∀ j, 1 ≤ j → j ≤ k → ∀ x, ‖iteratedFDeriv ℝ j a x‖ ≤ C
 
 namespace SymmetricSystem

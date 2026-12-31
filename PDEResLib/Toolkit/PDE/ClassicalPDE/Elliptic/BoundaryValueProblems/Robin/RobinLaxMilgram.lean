@@ -95,7 +95,7 @@ noncomputable def robinBilin (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ :
       map_smul' := fun c u ↦ LinearMap.ext fun v ↦ by simp [robinForm_smul_left] }
     ((Module.finrank ℝ E : ℝ) + |κ| * ‖T‖ ^ 2)
     (fun u v ↦ by
-      show ‖robinForm T κ u v‖ ≤ _
+      change ‖robinForm T κ u v‖ ≤ _
       rw [Real.norm_eq_abs]
       exact abs_robinForm_le T κ u v)
 

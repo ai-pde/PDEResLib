@@ -1,6 +1,4 @@
 import PDEResLib.Galerkin.ODE
-import PDEResLib.Galerkin.Compactness
-import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
 import PDEResLib.Galerkin.Tools
 import PDEResLib.Galerkin.Parabolic.Form
 
@@ -92,7 +90,7 @@ namespace AbstractGalerkin.UniquenessAux
 finite-dimensional subspaces, a weakly a.e.-strongly measurable function is a.e.-strongly
 measurable (orthogonal projections onto the `K n` converge pointwise to the identity). -/
 lemma aestronglyMeasurable_of_inner {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
-    [CompleteSpace X] {α : Type*} [MeasurableSpace α] {μ : Measure α} (K : ℕ → Submodule ℝ X)
+    {α : Type*} [MeasurableSpace α] {μ : Measure α} (K : ℕ → Submodule ℝ X)
     [∀ n, FiniteDimensional ℝ (K n)] (hmono : Monotone K)
     (hdense : ⊤ ≤ (⨆ n, K n).topologicalClosure) {g : α → X}
     (hg : ∀ v, AEStronglyMeasurable (fun t ↦ ⟪g t, v⟫) μ) : AEStronglyMeasurable g μ := by
@@ -108,7 +106,7 @@ lemma aestronglyMeasurable_of_inner {X : Type*} [NormedAddCommGroup X] [InnerPro
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       congr 1
       rw [Submodule.coe_inner]
-      have h2 := Submodule.starProjection_inner_eq_zero (g t) (b i : X) (b i).2
+      have h2 := Submodule.starProjection_inner_eq_zero (g t) (b i : X) (b i).property
       rw [inner_sub_left, Submodule.starProjection_apply, sub_eq_zero] at h2
       rw [real_inner_comm, ← h2]
     simp_rw [heq]

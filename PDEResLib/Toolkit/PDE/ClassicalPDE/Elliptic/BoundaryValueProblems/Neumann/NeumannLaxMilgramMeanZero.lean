@@ -76,7 +76,7 @@ noncomputable def meanCLM (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace �
 in Ω, v x`. -/
 theorem meanCLM_apply (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (v : WkpSpace volume Ω 2 1 ℝ) : meanCLM hb v = ∫ x in Ω, v x := by
-  show ⟪oneL2 hb, v.toLp⟫_ℝ = _
+  change ⟪oneL2 hb, v.toLp⟫_ℝ = _
   rw [inner_oneL2]
 
 /-- The **mean-zero subspace** `V = {v ∈ H¹(Ω) : ∫_Ω v = 0}`. -/
@@ -217,7 +217,7 @@ theorem existsUnique_neumannWeakSolution_meanZero
     set c : ℝ := meanCLM hb v / (volume (Ω : Set (EuclideanSpace ℝ (Fin d)))).toReal with hc
     set v₀ : WkpSpace volume Ω 2 1 ℝ := v - c • oneH1 hb with hv₀
     have hv₀_mem : v₀ ∈ meanZero hb := by
-      show v₀ ∈ LinearMap.ker (meanCLM hb : WkpSpace volume Ω 2 1 ℝ →ₗ[ℝ] ℝ)
+      change v₀ ∈ LinearMap.ker (meanCLM hb : WkpSpace volume Ω 2 1 ℝ →ₗ[ℝ] ℝ)
       rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, hv₀, map_sub, map_smul, smul_eq_mul,
         meanCLM_oneH1, hc, div_mul_cancel₀ _ hvol, sub_self]
     have hv_dec : v = v₀ + c • oneH1 hb := by rw [hv₀]; abel

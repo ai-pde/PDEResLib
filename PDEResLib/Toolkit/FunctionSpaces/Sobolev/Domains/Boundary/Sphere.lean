@@ -50,17 +50,18 @@ namespace PDEResLib
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- The boundary measure of a ball is the surface measure of its sphere. -/
-theorem boundaryMeasure_ball (c : E) {r : ℝ} (hr : r ≠ 0) :
+theorem boundaryMeasure_ball [NormedSpace ℝ E] (c : E) {r : ℝ} (hr : r ≠ 0) :
     boundaryMeasure (ball c r) = (μHE[finrank ℝ E - 1] : Measure E).restrict (sphere c r) := by
   rw [boundaryMeasure, frontier_ball c hr]
 
 /-! ### The identification `volume.toSphere = μHE[n - 1]` on the unit sphere -/
 
-omit [MeasurableSpace E] [BorelSpace E] in
+omit [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `div (φ x • x) = n φ x + Dφ(x) x`. -/
-private theorem trace_fderiv_smul_self {φ : E → ℝ} {x : E} (hφ : DifferentiableAt ℝ φ x) :
+private theorem trace_fderiv_smul_self [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {φ : E → ℝ} {x : E} (hφ : DifferentiableAt ℝ φ x) :
     LinearMap.trace ℝ E (fderiv ℝ (fun y ↦ φ y • y) x : E →ₗ[ℝ] E) =
       finrank ℝ E * φ x + fderiv ℝ φ x x := by
   have hd : HasFDerivAt (fun y ↦ φ y • y)
@@ -74,10 +75,11 @@ private theorem trace_fderiv_smul_self {φ : E → ℝ} {x : E} (hφ : Different
     mul_comm]
   rfl
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- The radial fundamental theorem of calculus:
 `∫₀¹ rⁿ⁻¹ (n G(r y) + DG(r y)(r y)) dr = G(y)` for `n ≠ 0`. -/
-private theorem integral_radial_div {G : E → ℝ} (hG : ContDiff ℝ 1 G) {n : ℕ} (hn : n ≠ 0)
+private theorem integral_radial_div [NormedSpace ℝ E]
+    {G : E → ℝ} (hG : ContDiff ℝ 1 G) {n : ℕ} (hn : n ≠ 0)
     (y : E) :
     ∫ r in Ioo (0 : ℝ) 1, r ^ (n - 1) * (n * G (r • y) + fderiv ℝ G (r • y) (r • y)) = G y := by
   have hderiv : ∀ r : ℝ, HasDerivAt (fun r : ℝ ↦ r ^ n * G (r • y))
@@ -134,7 +136,8 @@ private theorem setIntegral_sphere_eq_integral_toSphere_of_contDiff [Nontrivial 
   refine integral_congr_ae (Filter.Eventually.of_forall fun y ↦ ?_)
   have hy : ‖(y : E)‖ = 1 := by simp
   dsimp only
-  rw [setIntegral_congr_fun (s := Ioi (0 : ℝ)) measurableSet_Ioi (g := (Iio (1 : ℝ)).indicator fun r ↦
+  rw [setIntegral_congr_fun (s := Ioi (0 : ℝ)) measurableSet_Ioi
+      (g := (Iio (1 : ℝ)).indicator fun r ↦
       r ^ (n - 1) * h (r • (y : E))) fun r (hr : r ∈ Ioi (0 : ℝ)) ↦ ?_]
   · rw [integral_indicator measurableSet_Iio, Measure.restrict_restrict measurableSet_Iio,
       Iio_inter_Ioi]
@@ -175,7 +178,7 @@ theorem map_toSphere_volume :
       ).isFiniteMeasure_boundaryMeasure isBounded_ball
     rwa [boundaryMeasure_ball _ one_ne_zero] at this
   have hσ : ∀ᵐ x ∂σ, x ∈ sphere (0 : E) 1 :=
-    (ae_map_iff (by fun_prop) isClosed_sphere.measurableSet).2 (ae_of_all _ fun y ↦ y.2)
+    (ae_map_iff (by fun_prop) isClosed_sphere.measurableSet).2 (ae_of_all _ fun y ↦ y.property)
   have hτ : ∀ᵐ x ∂τ, x ∈ sphere (0 : E) 1 := ae_restrict_mem isClosed_sphere.measurableSet
   refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun f ↦
     eq_of_forall_dist_le fun ε hε ↦ ?_

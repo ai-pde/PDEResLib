@@ -44,7 +44,8 @@ lemma pd_eq_periodicDivergence_pd (i : Fin (n + 1)) (f : (Fin (n + 1) → ℝ) �
     pd i f = PeriodicDivergence.pd i f := rfl
 
 /-- The Laplacian of `f` equals `PeriodicDivergence.lap f`. -/
-lemma lap_eq_periodicDivergence_lap (f : (Fin (n + 1) → ℝ) → ℝ) : lap f = PeriodicDivergence.lap f := rfl
+lemma lap_eq_periodicDivergence_lap (f : (Fin (n + 1) → ℝ) → ℝ) :
+    lap f = PeriodicDivergence.lap f := rfl
 
 section divergence
 
@@ -129,7 +130,8 @@ theorem integral_mul_pd (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 g) (hfp : I
   linarith
 
 /-- `∫_{𝕋} f div F = − ∫_{𝕋} ∇f · F` for `C¹` periodic `f` and `F`. -/
-theorem integral_mul_div {F : (Fin (n + 1) → ℝ) → (Fin (n + 1) → ℝ)} (hf : ContDiff ℝ 1 f) (hF : ContDiff ℝ 1 F)
+theorem integral_mul_div {F : (Fin (n + 1) → ℝ) → (Fin (n + 1) → ℝ)} (hf : ContDiff ℝ 1 f)
+    (hF : ContDiff ℝ 1 F)
     (hfp : IsPeriodic f) (hFp : IsPeriodic F) :
     ∫ x, f x * div F x ∂(vol (Fin (n + 1)))
       = - ∫ x, ∑ i, pd i f x * F x i ∂(vol (Fin (n + 1))) := by

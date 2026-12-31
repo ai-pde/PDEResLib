@@ -1,6 +1,5 @@
 import Mathlib.Analysis.Fourier.FourierTransformDeriv
 import Mathlib.Analysis.Fourier.Inversion
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Top-order Fourier decay: `(2π‖w‖)^N ‖𝓕 f w‖ ≤ ∫ ‖D^N f‖`
@@ -39,7 +38,7 @@ theorem fourierPowSMulRight_neg_innerSL_apply_diag (g : V → E) (w : V) (N : �
   congr 2
   rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   congr 1
-  show -(innerSL ℝ w w) = _
+  change -(innerSL ℝ w w) = _
   rw [innerSL_apply_apply, real_inner_self_eq_norm_sq]
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in

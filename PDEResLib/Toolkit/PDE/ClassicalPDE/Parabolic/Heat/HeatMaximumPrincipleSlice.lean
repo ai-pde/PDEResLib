@@ -1,14 +1,7 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatMaximumPrinciple
 
-open MeasureTheory Filter InnerProductSpace Measure Set
-open scoped Topology ENNReal Interval Laplacian Pointwise
-
-namespace Heat
-
-variable (n : ℕ) (l T α : ℝ)
-variable (hl : 0 < l) (hT : 0 < T) (hα : 0 < α)
-
-/-! ## Slice-regularity variants
+/-!
+# The maximum principle for the heat equation under slice regularity
 
 The joint hypothesis `ContDiffOn ℝ 2 (fun p ↦ u p.1 p.2) (Ω ×ˢ Ioc 0 T)` in
 `heat_equation_max_principle` / `heat_equation_min_principle` is stronger
@@ -25,7 +18,21 @@ proof shows the only regularity consumed is
 
 The variants below take exactly these slice hypotheses. They strictly
 generalize the joint-`C²` theorems: slice regularity follows from joint
-regularity by composing with `x' ↦ (x', t)` resp. `t' ↦ (x, t')`. -/
+regularity by composing with `x' ↦ (x', t)` resp. `t' ↦ (x, t')`.
+
+## Main results
+
+* `Heat.heat_equation_max_principle_of_slice_regularity`: the weak maximum principle.
+* `Heat.heat_equation_min_principle_of_slice_regularity`: the weak minimum principle.
+-/
+
+open MeasureTheory Filter InnerProductSpace Measure Set
+open scoped Topology ENNReal Interval Laplacian Pointwise
+
+namespace Heat
+
+variable (n : ℕ) (l T α : ℝ)
+variable (hl : 0 < l) (hT : 0 < T) (hα : 0 < α)
 
 /-- One-sided first-derivative test at the right endpoint of `Iic T`: a
 function differentiable within `Iic T` at `T` with a local max relative to
@@ -56,9 +63,9 @@ lemma derivWithin_Iic_nonneg_of_isLocalMaxOn
 all the perturbation computation needs (the time-derivative side is handled
 by `derivWithin_add_const`, unconditionally). -/
 lemma parabolic_perturbation_ineq_of_slice_regularity
-    {n : ℕ} (hn : 0 < n)
+    {n : ℕ}
     {Ω : Set (E n)}
-    {T : ℝ} {α : ℝ} (hα : 0 < α) {ε : ℝ} (hε : 0 < ε)
+    {T : ℝ} {α : ℝ} {ε : ℝ}
     {u v : E n → ℝ → ℝ}
     (hv_def : v = fun x t ↦ u x t + ε * ‖x‖ ^ 2)
     (h_space : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
@@ -244,7 +251,7 @@ theorem heat_equation_max_principle_of_slice_regularity
         - α * Δ (fun x' ↦ v x' t) x < 0 := by
     intro x t hxt
     refine lt_of_le_of_lt
-      (parabolic_perturbation_ineq_of_slice_regularity hn hα hε rfl h_space h_pde
+      (parabolic_perturbation_ineq_of_slice_regularity rfl h_space h_pde
         x t hxt) ?_
     have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
     have h_pos : (0 : ℝ) < 2 * (n : ℝ) * α * ε := by positivity
@@ -315,3 +322,5 @@ theorem heat_equation_min_principle_of_slice_regularity
     · rintro ⟨p, hp, hy⟩; exact ⟨p, hp, by linarith⟩
   rw [h_img, h_img, Real.sSup_neg, Real.sSup_neg, neg_inj] at h_max
   exact h_max
+
+end Heat

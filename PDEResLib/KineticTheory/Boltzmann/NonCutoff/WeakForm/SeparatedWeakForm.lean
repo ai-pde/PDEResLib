@@ -1,4 +1,3 @@
-import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.FirstOrderTerms
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.WeakForm.SignedForm
 import PDEResLib.Toolkit.Calculus.Differentiation.TaylorSegment
 
@@ -20,7 +19,7 @@ namespace KineticTheory.Boltzmann.NonCutoff
 /-- The cutoff weak form is the sum of the input-difference term and the
 product-difference term, whenever the two resulting integrals converge. -/
 theorem Cutoff.signedWeakCollision_eq_add_inputDifference_productDifference
-    {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (K : CollisionKernel d) (Φ : ℝ → ℝ) (g h : Vel d → ℝ) (f : Vel d → E) :
     let μ := (volume : Measure (Vel d)).prod (volume.prod (sphereMeasure d))
     let weight := fun x : Vel d × Vel d × sphere (0 : Vel d) 1 ↦
@@ -48,7 +47,7 @@ theorem Cutoff.signedWeakCollision_eq_add_inputDifference_productDifference
 input difference vanishes against any radial displacement cutoff.
 The remaining term is the Hessian integrated along the collision segment. -/
 theorem integral_inputDifference_eq_integral_taylor
-    {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (vs : Vel d) (Φ b ψ : ℝ → ℝ) {h : Vel d → ℝ} (hh : ContDiff ℝ 2 h)
     (f : Vel d → E) :
     let μ := (volume : Measure (Vel d)).prod (sphereMeasure d)

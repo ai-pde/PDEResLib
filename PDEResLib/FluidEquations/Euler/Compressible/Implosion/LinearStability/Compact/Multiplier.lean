@@ -162,7 +162,7 @@ theorem exists_Iw_top_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) (k :
     ∃ A C : ℝ, 0 ≤ A ∧ 0 ≤ C ∧ ∀ W : R3 → St5, IsTestField W →
       Iw 1 η (2 * k) W ≤ A * RCLike.re (topInner w.field η (2 * k) W W) +
         C * RCLike.re (l2Inner η W W) := by
-  obtain ⟨C3, hC3⟩ := interp_B3 one_pos le_rfl η k one_pos
+  obtain ⟨C3, hC3⟩ := interp_B3 le_rfl η k one_pos
   obtain ⟨c, K, hc, hcK⟩ := w.comparable
   set c4 : ℝ := c ^ (4 * k)
   have hc4 : 0 < c4 := pow_pos hc _
@@ -218,7 +218,7 @@ theorem exists_Iw_lower_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) (k
       have := Iw_zero_le η hW
       have := re_topInner_self_nonneg w.field η (2 * k) W
       nlinarith
-    · obtain ⟨C2, hC2⟩ := interp_B2 one_pos le_rfl η (n := r) (m := 2 * k) r.2
+    · obtain ⟨C2, hC2⟩ := interp_B2 le_rfl η (n := r) (m := 2 * k) r.isLt
         (ν := ν / (A + 1)) (by positivity)
       refine ⟨ν / (A + 1) * C3 + |C2|, fun W hW ↦ ?_⟩
       have h2 := hC2 W hW
@@ -395,11 +395,11 @@ theorem wNormSq_add_le (u v : St5) : wNormSq (u + v) ≤ 2 * wNormSq u + 2 * wNo
       sq_nonneg (‖u c‖ - ‖v c‖)]
   nlinarith
 
-/-- If `θ` is smooth and `θ` has compact support, then there exists `Θ : ℝ` such that `Θ` is
+/-- If `θ` is continuous and `θ` has compact support, then there exists `Θ : ℝ` such that `Θ` is
 nonnegative and for every `X`, the absolute value of `θ X` is bounded above by `Θ`. -/
-theorem exists_abs_le_of_compact {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ)
+theorem exists_abs_le_of_compact {θ : R3 → ℝ} (hθ : Continuous θ)
     (hθc : HasCompactSupport θ) : ∃ Θ : ℝ, 0 ≤ Θ ∧ ∀ X, |θ X| ≤ Θ := by
-  obtain ⟨C, hC⟩ := hθ.continuous.bounded_above_of_compact_support hθc
+  obtain ⟨C, hC⟩ := hθ.bounded_above_of_compact_support hθc
   exact ⟨|C|, abs_nonneg _, fun X ↦ (Real.norm_eq_abs _ ▸ hC X).trans (le_abs_self _)⟩
 
 /-- **Top-order bound for the multiplier**: `T(θW) ≤ A T(W) + C L(W)`. -/
@@ -409,7 +409,7 @@ theorem exists_topInner_mul_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ
       RCLike.re (topInner w.field η (2 * k) (fun Y ↦ θ Y • W Y) (fun Y ↦ θ Y • W Y)) ≤
         A * RCLike.re (topInner w.field η (2 * k) W W) + C * RCLike.re (l2Inner η W W) := by
   obtain ⟨C, hC0, hC⟩ := exists_remLap_integral_le P w η k hθ hθc one_pos
-  obtain ⟨Θ, hΘ0, hΘ⟩ := exists_abs_le_of_compact hθ hθc
+  obtain ⟨Θ, hΘ0, hΘ⟩ := exists_abs_le_of_compact hθ.continuous hθc
   refine ⟨2 * Θ ^ 2 + 3, 3 * C, by positivity, by positivity, fun W hW ↦ ?_⟩
   set a : R3 → ℝ := fun X ↦ w.field X ^ (2 * (2 * k)) * bracket X ^ η
   have ha : Continuous a := (w.contDiff_field'.continuous.pow _).mul (continuous_bracket_rpow _)
@@ -553,7 +553,7 @@ theorem smul_mem_radialTest {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ) {σ : 
 /-- Multiplication by a radial multiplier, on radial test fields. -/
 def mulRad {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ) {σ : ℝ → ℝ} (hσ : ∀ X, θ X = σ ‖X‖) :
     radialTest →ₗ[ℂ] radialTest where
-  toFun W := ⟨fun X ↦ θ X • (W : R3 → St5) X, smul_mem_radialTest hθ hσ W.2⟩
+  toFun W := ⟨fun X ↦ θ X • (W : R3 → St5) X, smul_mem_radialTest hθ hσ W.property⟩
   map_add' V W := Subtype.ext (funext fun X ↦ by simp [smul_add])
   map_smul' c W := Subtype.ext (funext fun X ↦ by
     simp only [RingHom.id_apply, SetLike.val_smul, Pi.smul_apply]
@@ -585,13 +585,13 @@ theorem exists_mulX {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {k : ℕ}
       ∀ W : radialTest, M (ofRad W) = ofRad (mulRad hθ hσ W) := by
   set p := w.par η ϖ hϖ
   obtain ⟨A, C, hA, hC, hAC⟩ := exists_topInner_mul_le P w η k hθ hθc
-  obtain ⟨Θ, hΘ0, hΘ⟩ := exists_abs_le_of_compact hθ hθc
+  obtain ⟨Θ, hΘ0, hΘ⟩ := exists_abs_le_of_compact hθ.continuous hθc
   set CM := A + C * ϖ⁻¹ + Θ ^ 2
   have hCM : 0 ≤ CM := by positivity
   have hb : ∀ W : radialTest, xNormSq w.field η ϖ (2 * k) (mulRad hθ hσ W) ≤
       CM * xNormSq w.field η ϖ (2 * k) W := by
     intro W
-    have hWt : IsTestField (W : R3 → St5) := ⟨W.2.1, W.2.2.1⟩
+    have hWt : IsTestField (W : R3 → St5) := ⟨W.property.1, W.property.2.1⟩
     rw [xNormSq, xNormSq, re_xInner_two_mul _ _ _ hk, re_xInner_two_mul _ _ _ hk]
     have h1 := hAC W hWt
     have hT0 := re_topInner_self_nonneg w.field η (2 * k) W
@@ -600,12 +600,12 @@ theorem exists_mulX {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {k : ℕ}
     have h2 : RCLike.re (l2Inner η ((mulRad hθ hσ W : radialTest) : R3 → St5)
         (mulRad hθ hσ W)) ≤ Θ ^ 2 * RCLike.re (l2Inner η W W) := by
       rw [re_l2Inner_self, re_l2Inner_self, ← integral_const_mul]
-      have hc := W.2.1.continuous
+      have hc := W.property.1.continuous
       refine integral_mono (integrable_of_test ((continuous_bracket_rpow _).mul
-        (LinearStability.continuous_wNormSq' (hθ.continuous.smul hc))) W.2.2.1 fun X h0 ↦ by
+        (LinearStability.continuous_wNormSq' (hθ.continuous.smul hc))) W.property.2.1 fun X h0 ↦ by
           simp [mulRad, h0, wNormSq]) ((integrable_of_test ((continuous_bracket_rpow _).mul
         (LinearStability.continuous_wNormSq'
-            hc)) W.2.2.1 fun X h0 ↦ by simp [h0, wNormSq]).const_mul _)
+            hc)) W.property.2.1 fun X h0 ↦ by simp [h0, wNormSq]).const_mul _)
         fun X ↦ ?_
       change bracket X ^ η * wNormSq (θ X • (W : R3 → St5) X) ≤ _
       rw [wNormSq_real_smul]

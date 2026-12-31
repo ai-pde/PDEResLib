@@ -1,9 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.TestFunctionPairing
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Order.Interval.Set.Infinite
 
 /-!
 # The du Bois-Reymond lemma on an interval
@@ -98,7 +94,7 @@ theorem exists_primitive_of_tsupport_subset {a b : ℝ} {φ : ℝ → ℝ} (hφ 
       rw [tsupport_eq_empty_iff]
       funext x; exact hχ0 x
     refine ⟨χ, hsmooth, ?_, by rw [hts]; exact empty_subset _, hderiv⟩
-    show IsCompact (tsupport χ)
+    change IsCompact (tsupport χ)
     rw [hts]; exact isCompact_empty
 
 /-- There is a smooth compactly supported `ψ₀ ≥ 0` with `tsupport ψ₀ ⊆ (a,b)` and `∫ ψ₀ = 1`. -/

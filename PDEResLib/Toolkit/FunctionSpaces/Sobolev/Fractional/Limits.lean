@@ -84,6 +84,7 @@ seminorm of order `s` for noninteger `s`, and `0` otherwise. -/
 private def topSeminorm (v : WkpSpace μ Ω p ⌊s⌋₊ F) : ℝ≥0∞ :=
   if Int.fract s = 0 then 0 else homogeneousWspENorm μ Ω p s v
 
+/-- The norm of the fractional difference quotient is the top-order seminorm. -/
 private theorem enorm_fracDiffQuotLp_eq_topSeminorm (u : WspSpace μ Ω p s F) :
     ‖u.fracDiffQuotLp‖ₑ = topSeminorm s u.toWkpSpace := by
   rw [topSeminorm]
@@ -91,6 +92,7 @@ private theorem enorm_fracDiffQuotLp_eq_topSeminorm (u : WspSpace μ Ω p s F) :
   · simp [fracDiffQuotLp_of_fract_eq_zero hs]
   · exact enorm_fracDiffQuotLp hs u
 
+/-- The top-order fractional seminorm is lower semicontinuous. -/
 private theorem lowerSemicontinuous_topSeminorm :
     LowerSemicontinuous (topSeminorm (μ := μ) (Ω := Ω) (p := p) (F := F) s) := by
   by_cases hs : Int.fract s = 0

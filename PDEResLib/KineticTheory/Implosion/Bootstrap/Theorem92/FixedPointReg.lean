@@ -49,7 +49,7 @@ theorem isRadialMacro_iterDtW_fpr {W : ℝ → MacroField}
   have hg : ContDiff ℝ ∞ fun τ ↦ W τ X := hW.comp (contDiff_id.prodMk contDiff_const)
   have e : (fun τ ↦ W τ (R X)) = (rotMap R) ∘ fun τ ↦ W τ X := by
     funext τ; exact (isRadialMacro_iff_fpr _).1 (hr τ) R X
-  show iteratedDeriv j (fun τ ↦ W τ (R X)) s = rotMap R (iteratedDeriv j (fun τ ↦ W τ X) s)
+  change iteratedDeriv j (fun τ ↦ W τ (R X)) s = rotMap R (iteratedDeriv j (fun τ ↦ W τ X) s)
   rw [e, iteratedDeriv_eq_iteratedFDeriv, iteratedDeriv_eq_iteratedFDeriv,
     (rotMap R).iteratedFDeriv_comp_left hg.contDiffAt (by exact_mod_cast le_top)]
   rfl
@@ -269,14 +269,14 @@ theorem FPIter.isRadialMacro_Winf (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 
     · simp only [FPIter.ext, ite_eq_right hs]
       have hlocB := locSummableDerivs_jointBorel psiFP_contDiff psiFP_zero
         (it.contDiff_jet n) (it.scalesOK jb n)
-      show jointBorel psiFP (it.scale jb) (it.jet n) (s, R X) =
+      change jointBorel psiFP (it.scale jb) (it.jet n) (s, R X) =
         rotMap R (jointBorel psiFP (it.scale jb) (it.jet n) (s, X))
       unfold jointBorel
       rw [(rotMap R).map_tsum (summable_of_loc hlocB (s, X))]
       refine tsum_congr fun j ↦ ?_
       simp only [borelTermSmul]
       rw [(isRadialMacro_iff_fpr _).1 (it.isRadial_jet n j) R X, map_smul]
-  show ∑' n, it.ext jb n (s, R X) = rotMap R (∑' n, it.ext jb n (s, X))
+  change ∑' n, it.ext jb n (s, R X) = rotMap R (∑' n, it.ext jb n (s, X))
   rw [(rotMap R).map_tsum (summable_of_loc hloc (s, X))]
   exact tsum_congr hn
 

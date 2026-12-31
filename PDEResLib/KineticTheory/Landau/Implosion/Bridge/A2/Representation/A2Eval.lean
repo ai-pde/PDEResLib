@@ -6,7 +6,7 @@ import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Representation.A2Sobol
 For `p = w.par η ϖ` and the level `2k`, the point values `W ↦ ∂ᵢW(X)` of radial test fields
 (`|i| + 4 ≤ 2k`) extend to bounded maps `evalC i X : X^{2k}_{ℂ,η} → ℂ⁵` (`A2Sobolev`). We show
 that `X ↦ evalC i X` is differentiable in the operator norm with derivative
-`h ↦ Σₐ hₐ evalC (a :: i) X` (`hasFDerivAt_evalC`, from a second-order Taylor bound on test
+`h ↦ Σₐ hₐ evalC (a :: i) X` (`hasFDerivAt_evalR`, from a second-order Taylor bound on test
 fields extended by density), hence `C^m` for `|i| + m + 6 ≤ 2k` (`contDiff_evalC`).
 
 The **representation** of `x ∈ X^{2k}_{ℂ,η}` is `repr x X = evalC 0 X x`; it is `C^m` for
@@ -38,12 +38,12 @@ def evalPre {j : ℕ} (i : Fin j → Fin 3) (X : R3) :
   toFun W := iteratedFDeriv ℝ j (PreX.toFun W) X 𝐞[i]
   map_add' V W := by
     have h := iteratedFDeriv_add_apply (𝕜 := ℝ) (i := j) (x := X)
-      (contDiff_infty.1 (show radialTest from V).2.1 j).contDiffAt
-      (contDiff_infty.1 (show radialTest from W).2.1 j).contDiffAt
+      (contDiff_infty.1 (show radialTest from V).property.1 j).contDiffAt
+      (contDiff_infty.1 (show radialTest from W).property.1 j).contDiffAt
     exact congrArg (fun A ↦ A 𝐞[i]) h
   map_smul' c W := by
     have h := iteratedFDeriv_const_smul_apply (𝕜 := ℝ) (i := j) (x := X) (a := c)
-      (contDiff_infty.1 (show radialTest from W).2.1 j).contDiffAt
+      (contDiff_infty.1 (show radialTest from W).property.1 j).contDiffAt
     exact congrArg (fun A ↦ A 𝐞[i]) h
 
 /-- **The evaluation `x ↦ ∂ᵢx(X)`** on `X^{2k}_{ℂ,η}` (for `|i| + 4 ≤ 2k`; `0` otherwise). -/
@@ -245,7 +245,7 @@ theorem exists_taylor_evalC {j : ℕ} (hj : j + 6 ≤ 2 * k) {R : ℝ} (hR : 0 �
     rw [norm_smul, Real.norm_of_nonneg ht.1]
     have : t * ‖h‖ ≤ 1 := by nlinarith [ht.2, norm_nonneg h]
     linarith
-  have := taylor_iteratedFDeriv_apply_le (contDiff_infty.1 W.2.1 (j + 1 + 1)) i X h hM
+  have := taylor_iteratedFDeriv_apply_le (contDiff_infty.1 W.property.1 (j + 1 + 1)) i X h hM
   calc _ ≤ 9 * (C * ‖(ofRad W : XC (w.par η ϖ hϖ) (2 * k))‖) * ‖h‖ ^ 2 := this
     _ = _ := by ring
 

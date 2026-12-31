@@ -7,7 +7,8 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Bas
 
 Lions' vanishing lemma states that a sequence `(uₖ)` bounded in `W^{1,p}(E)`, `1 ≤ p < n = dim E`,
 with `sup_y ∫_{B(y,R)} |uₖ|^q → 0` for some `p ≤ q < p* = np/(n - p)`, tends to `0` in `L^r(E)`
-for every `q < r < p*`. This file provides its domain-independent ingredients.
+for every `q < r < p*`. This file provides its domain-independent ingredients. The lemma itself is
+`PDEResLib.tendsto_eLpNorm_zero_of_ball`, in `PDE/WeakLimits/Concentration/VanishingLemma.lean`.
 
 * **Exponent arithmetic** for the intermediate exponent `p₀ = p + pq/n`
   (`PDEResLib.vanishingExponent`): `q < p₀ < p*`, `(p₀ - p)/q = p/n` and
@@ -59,7 +60,7 @@ theorem lt_vanishingExponent (hp : 0 < p) (hpn : p < n) (hq : q < sobolevConjuga
   have hp' : (0 : ℝ) < p := hp
   have hpn' : (p : ℝ) < n := by exact_mod_cast hpn
   have hn : (0 : ℝ) < n := hp'.trans hpn'
-  rw [coe_sobolevConjugate hpn, lt_div_iff₀ (sub_pos.2 hpn')] at hq
+  rw [coe_sobolevConjugate hpn.le, lt_div_iff₀ (sub_pos.2 hpn')] at hq
   rw [vanishingExponent, ← sub_pos]
   have e : (p : ℝ) + p * q / n - q = (n * p - q * (n - p)) / n := by field_simp; ring
   rw [e]
@@ -71,7 +72,7 @@ theorem vanishingExponent_lt (hp : 0 < p) (hpn : p < n) (hq : q < sobolevConjuga
   have hp' : (0 : ℝ) < p := hp
   have hpn' : (p : ℝ) < n := by exact_mod_cast hpn
   have hn : (0 : ℝ) < n := hp'.trans hpn'
-  rw [coe_sobolevConjugate hpn] at hq ⊢
+  rw [coe_sobolevConjugate hpn.le] at hq ⊢
   rw [lt_div_iff₀ (sub_pos.2 hpn')] at hq
   rw [vanishingExponent, lt_div_iff₀ (sub_pos.2 hpn')]
   have e : ((p : ℝ) + p * q / n) * (n - p) = p * (n - p) + p * (q * (n - p)) / n := by
@@ -98,7 +99,7 @@ theorem inv_vanishingExponent (hp : 0 < p) (hpn : p < n) (hq : 0 < q) :
   have hpn' : (p : ℝ) < n := by exact_mod_cast hpn
   have hn : (0 : ℝ) < n := hp'.trans hpn'
   have hp0 : 0 < vanishingExponent n p q := by rw [vanishingExponent]; positivity
-  rw [coe_sobolevConjugate hpn]
+  rw [coe_sobolevConjugate hpn.le]
   have hnp : (n : ℝ) - p ≠ 0 := (sub_pos.2 hpn').ne'
   unfold vanishingExponent at hp0 ⊢
   field_simp

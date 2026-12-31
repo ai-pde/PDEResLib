@@ -1,10 +1,4 @@
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.Analysis.Distribution.FourierMultiplier
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 
 /-!
 # Smooth annular cutoffs, the quartic symbol `ω^I/Σωᵢ⁴`, and `L²` bounds for multipliers
@@ -51,8 +45,11 @@ variable {V : Type*} [NormedAddCommGroup V]
 
 /-- A smooth profile `η` with `η = 1` on `[1, ∞)` and `η = 0` on `(−∞, 1/2]`. -/
 structure IsProfile (η : ℝ → ℝ) : Prop where
+  /-- The profile is smooth. -/
   smooth : ContDiff ℝ ∞ η
+  /-- The profile is `1` on `[1, ∞)`. -/
   eq_one : ∀ t : ℝ, 1 ≤ t → η t = 1
+  /-- The profile vanishes on `(−∞, 1/2]`. -/
   eq_zero : ∀ t : ℝ, t ≤ 1 / 2 → η t = 0
 
 /-- The smooth radial cutoff `Ψ_ε(w) = η(‖w‖/ε) η(1/(ε‖w‖))`: equal to `1` on
@@ -61,9 +58,9 @@ def cutoff (η : ℝ → ℝ) (ε : ℝ) (w : V) : ℝ := η (‖w‖ / ε) * η
 
 variable {η : ℝ → ℝ}
 
-/-- Assume `IsProfile η`, `0 < ε`, `ε < ‖w‖`, and `‖w‖ < ε⁻¹`. Then `cutoff η ε w` equals one. -/
+/-- Assume `IsProfile η`, `0 < ε`, `ε < ‖w‖`, and `‖w‖ ≤ ε⁻¹`. Then `cutoff η ε w` equals one. -/
 theorem cutoff_eq_one (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {w : V} (h1 : ε < ‖w‖)
-    (h2 : ‖w‖ < ε⁻¹) : cutoff η ε w = 1 := by
+    (h2 : ‖w‖ ≤ ε⁻¹) : cutoff η ε w = 1 := by
   have hw : 0 < ‖w‖ := hε.trans h1
   unfold cutoff
   rw [hη.eq_one _ (by rw [le_div_iff₀ hε]; linarith),
@@ -109,7 +106,8 @@ theorem exists_bound (hη : IsProfile η) : ∃ B : ℝ, 1 ≤ B ∧ ∀ t : ℝ
   · exact le_trans (hB₀ t ⟨ht.le, ht1.le⟩) (le_max_right _ _)
 
 /-- Uniform bound for the cutoff family: `|Ψ_ε(w)| ≤ B²` for all `ε` and `w`. -/
-theorem abs_cutoff_le (hη : IsProfile η) : ∃ B : ℝ, 1 ≤ B ∧ ∀ (ε : ℝ) (w : V), |cutoff η ε w| ≤ B := by
+theorem abs_cutoff_le (hη : IsProfile η) : ∃ B :
+    ℝ, 1 ≤ B ∧ ∀ (ε : ℝ) (w : V), |cutoff η ε w| ≤ B := by
   obtain ⟨B, hB1, hB⟩ := exists_bound hη
   refine ⟨B * B, by nlinarith, fun ε w ↦ ?_⟩
   unfold cutoff
@@ -154,9 +152,11 @@ theorem contDiff_cutoff (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) :
   have := contDiff_cutoff_mul hη hε (g := fun _ : V ↦ (1 : ℝ)) (fun _ _ ↦ contDiffAt_const)
   simpa using this
 
+omit [InnerProductSpace ℝ V] in
 /-- If `IsProfile η` and `0 < ε`, then the map `fun w ↦ cutoff η ε w * g w` has compact support.
 -/
-theorem hasCompactSupport_cutoff_mul [FiniteDimensional ℝ V] (hη : IsProfile η) {ε : ℝ}
+theorem hasCompactSupport_cutoff_mul [NormedSpace ℝ V]
+    [FiniteDimensional ℝ V] (hη : IsProfile η) {ε : ℝ}
     (hε : 0 < ε) (g : V → ℝ) : HasCompactSupport (fun w ↦ cutoff η ε w * g w) := by
   refine HasCompactSupport.of_support_subset_isCompact
     (isCompact_closedBall (0 : V) (2 * ε⁻¹)) ?_
@@ -166,8 +166,10 @@ theorem hasCompactSupport_cutoff_mul [FiniteDimensional ℝ V] (hη : IsProfile 
   rw [Metric.mem_closedBall, dist_zero_right]
   exact (norm_mem_of_cutoff_ne_zero hη hε h).2.le
 
+omit [InnerProductSpace ℝ V] in
 /-- Ported support declaration (see the module docstring). -/
-theorem hasCompactSupport_cutoff [FiniteDimensional ℝ V] (hη : IsProfile η) {ε : ℝ}
+theorem hasCompactSupport_cutoff [NormedSpace ℝ V]
+    [FiniteDimensional ℝ V] (hη : IsProfile η) {ε : ℝ}
     (hε : 0 < ε) : HasCompactSupport (cutoff η ε : V → ℝ) := by
   have := hasCompactSupport_cutoff_mul hη hε (fun _ : V ↦ (1 : ℝ))
   simpa using this
@@ -193,9 +195,11 @@ variable {n : ℕ}
 def symbol (I : Fin n → ℕ) (w : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (∏ i, w i ^ I i) / ∑ i, w i ^ 4
 
+/-- The sum of the fourth powers of the coordinates is nonnegative. -/
 theorem sum_pow_four_nonneg (w : EuclideanSpace ℝ (Fin n)) : 0 ≤ ∑ i, w i ^ 4 :=
   Finset.sum_nonneg fun i _ ↦ by positivity
 
+/-- The sum of the fourth powers of the coordinates is positive away from the origin. -/
 theorem sum_pow_four_pos {w : EuclideanSpace ℝ (Fin n)} (hw : w ≠ 0) : 0 < ∑ i, w i ^ 4 := by
   rcases lt_or_eq_of_le (sum_pow_four_nonneg w) with h | h
   · exact h

@@ -11,8 +11,9 @@ that are `1`-periodic in every coordinate (`IsUnitPeriodic`), and integrals over
 over the periodicity cell `Q = [0,1]ᴺ = Icc 0 1`.
 
 * `integral_divergence_eq_zero`: for a `C¹` periodic vector field `F`, `∫_Q div F = 0` — Mathlib's
-  divergence theorem on the box `[0,1]ᴺ` (`MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`)
-  plus cancellation of the opposite faces `xᵢ = 0`, `xᵢ = 1` by periodicity.
+  divergence theorem on the box `[0,1]ᴺ`
+  (`MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`) plus cancellation of the
+  opposite faces `xᵢ = 0`, `xᵢ = 1` by periodicity.
 * `integral_gradSq_add_mul_lap`: the **periodic integration-by-parts identity**
   `∫_Q (|∇u|² + u Δu) = 0` for `u ∈ C²(𝕋ᴺ)`, i.e. `∫_Q (−Δu) u = ∫_Q |∇u|²` (the field
   `F = u ∇u`).
@@ -51,6 +52,7 @@ noncomputable def pd (i : Fin (n + 1)) (u : ℝⁿ⁺¹ → ℝ) (x : ℝⁿ⁺�
 /-- The Laplacian `Δu = Σᵢ ∂ᵢ∂ᵢu`. -/
 noncomputable def lap (u : ℝⁿ⁺¹ → ℝ) (x : ℝⁿ⁺¹) : ℝ := ∑ i, pd i (pd i u) x
 
+/-- A partial derivative of a `C^{k+1}` function is `C^k`. -/
 theorem contDiff_pd {k : ℕ} {u : ℝⁿ⁺¹ → ℝ} (hu : ContDiff ℝ (k + 1) u) (i : Fin (n + 1)) :
     ContDiff ℝ k (pd i u) :=
   (ContDiff.fderiv_right hu (m := k) le_rfl).clm_apply contDiff_const
@@ -141,7 +143,7 @@ theorem periodic_int_shift {u : ℝⁿ⁺¹ → ℝ} (hper : IsUnitPeriodic u) (
     intro t
     have : x + Pi.single i (t + 1) = (x + Pi.single i t) + Pi.single i 1 := by
       rw [add_assoc, ← Pi.single_add]
-    show u (x + Pi.single i (t + 1)) = u (x + Pi.single i t)
+    change u (x + Pi.single i (t + 1)) = u (x + Pi.single i t)
     rw [this]
     exact hper _ i
   have := (hp.int_mul k) 0

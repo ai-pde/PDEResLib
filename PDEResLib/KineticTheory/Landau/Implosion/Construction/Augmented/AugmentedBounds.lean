@@ -142,7 +142,7 @@ variable {γ : ℝ} {hγ : 0 ≤ γ} {hc : LandauCoercive γ} {ht : LandauTrilin
 
 /-- The ball (9.36) at scale `δ ≤ 1` lies in the decay ball of `A2_uniform`:
 `e^{(2/3)ωs}‖Ŵ₁(s)‖_{X^{2k}_{η_}} ≤ δ^{2/3} ≤ 1`. -/
-theorem aug_ball_decay {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hR : 1 ≤ δ ^ (-ellR γ B.r))
+theorem aug_ball_decay {δ : ℝ} (hδ : 0 ≤ δ) (hδ1 : δ ≤ 1) (hR : 1 ≤ δ ^ (-ellR γ B.r))
     {W1hat : ℝ → MacroField}
     (hball : ∀ s, 0 ≤ s → H.X (2 * Par.k) Par.etaLow (W1hat s) <
       ((B.atScale (landau γ hγ hc ht) δ hR).eps (landau γ hγ hc ht) δ s) ^ (2 / 3 : ℝ)) :
@@ -152,14 +152,14 @@ theorem aug_ball_decay {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hR : 1 ≤ �
   have h := hball s hs
   have he : ((B.atScale (landau γ hγ hc ht) δ hR).eps (landau γ hγ hc ht) δ s) ^ (2 / 3 : ℝ) =
       δ ^ (2 / 3 : ℝ) * Real.exp (-(2 / 3 * omega (landau γ hγ hc ht).γ B.r * s)) := by
-    show (δ * Real.exp (-(omega (landau γ hγ hc ht).γ B.r * s))) ^ (2 / 3 : ℝ) = _
-    rw [Real.mul_rpow hδ.le (Real.exp_pos _).le, ← Real.exp_mul]
+    change (δ * Real.exp (-(omega (landau γ hγ hc ht).γ B.r * s))) ^ (2 / 3 : ℝ) = _
+    rw [Real.mul_rpow hδ (Real.exp_pos _).le, ← Real.exp_mul]
     congr 2; ring
   rw [he] at h
   have hX : H.X (2 * Par.k) Par.etaLow (W1hat s) =
       XnNorm Wt (2 * Par.k) Par.etaLow (H.ϖ (2 * Par.k) Par.etaLow) (W1hat s) := rfl
   rw [← hX]
-  have hd : δ ^ (2 / 3 : ℝ) ≤ 1 := Real.rpow_le_one hδ.le hδ1 (by norm_num)
+  have hd : δ ^ (2 / 3 : ℝ) ≤ 1 := Real.rpow_le_one hδ hδ1 (by norm_num)
   have hE := Real.exp_pos (2 / 3 * omega (landau γ hγ hc ht).γ B.r * s)
   calc Real.exp (2 / 3 * omega (landau γ hγ hc ht).γ B.r * s) * H.X (2 * Par.k) Par.etaLow
         (W1hat s) ≤ Real.exp (2 / 3 * omega (landau γ hγ hc ht).γ B.r * s) *
@@ -369,7 +369,7 @@ theorem aug_step {ζ₁ ζ₂ c Cb : ℝ} (hL : LWPHolds H ζ₁ ζ₂ c Cb) {δ
     rf_iterDtW_add_neg (rf_contDiff_FE B' hG) hA2fam.1 j s
   have hT₁ : s ∈ Icc 0 (max T 0 + 1) := ⟨hs.1, by linarith [hs.2, le_max_left T 0]⟩
   have hA2b : H.X m (etaBar B.r) (iterDtW j (H.A2 W1hat) s) ≤ |CA| :=
-    (hCA W1hat hW1hat (aug_ball_decay H hδ hδ1 hR hball) hMin s hT₁).trans (le_abs_self _)
+    (hCA W1hat hW1hat (aug_ball_decay H hδ.le hδ1 hR hball) hMin s hT₁).trans (le_abs_self _)
   have hX1 : H.X n (etaBar B.r) (iterDtW j (fun τ ↦ B'.FE τ (G τ) + -H.A2 W1hat τ) s) ≤
       cX * (|KX| * SX + |CA|) := by
     rw [hsplit]
@@ -418,9 +418,9 @@ theorem aug_solutionBounds_of {ζ₁ ζ₂ c Cb : ℝ} (hL : LWPHolds H ζ₁ ζ
   have hstep := aug_step H hL hδ hδ1 hR hW1r hFr
   choose Φ hΦ0 hΦ using hstep
   refine ⟨fun n j T ↦ augRec Φ j n T, fun n j T ↦ by
-    show 0 ≤ augRec Φ j n T; rw [augRec_eq]; exact hΦ0 _ _ _ _,
+    change 0 ≤ augRec Φ j n T; rw [augRec_eq]; exact hΦ0 _ _ _ _,
     fun W1hat hW1hat hball hin Ft hFt0 hglob G hG hGev n j T s hs ↦ ?_⟩
-  show _ ≤ augRec Φ j n T
+  change _ ≤ augRec Φ j n T
   rw [augRec_eq]
   refine hΦ n j T _ W1hat hW1hat hball (fun i' hi' σ hσ ↦ ?_) Ft hFt0 hglob G hG hGev s hs
   rw [dite_eq_left hi']

@@ -5,7 +5,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaBar.BarMacro
 /-!
 # Construction (BCGJVY §10.1): the reformulation (10.1) ⇒ (9.39), auxiliary results
 
-Part of `KineticTheory/Landau/Implosion/Construction.lean`, upstream of `Solution.lean`.
+Part of `KineticTheory/Landau/Implosion/Construction/All.lean`, upstream of `Solution.lean`.
 Ingredients of `isSystemOn_of_augmented`: a solution `F̃` of (10.1) with `g = 1` is, on `[0, T']`,
 the restriction of a rotation-invariant regular family `G` (persistence clause of `LWPHolds`,
 `rf_exists_family`), and `W₁ = F_E(G) − A₂(Ŵ₁)`, `F̃_m = P_m G` solve (9.39).
@@ -89,7 +89,7 @@ smooth, rotation invariant, locally a single term), `aₖ(s) = εₖ ψ((s − 2
 `Σₖ e^{−2k²} poly(k) < ∞`, but the mass moment `∫ G √M₁ dV` (a combination of the components of
 `F_E(G)`) has second `s`-derivative `≳ e^{−k²} e^{eᵏ} e^{−Ck²} → ∞` at `s = 2⁻ᵏ → 0`, so it is not
 `C²`. -/
-theorem rf_FE_family {B B' : Background} (hB : B.Sibling B') {G : ℝ → PhaseFn}
+theorem rf_FE_family {B B' : Background} {G : ℝ → PhaseFn}
     (hG : IsRegularFamily (etaBar B.r) G) (hrot : ∀ s, IsRotInvariant (G s)) :
     IsMacroFamily (etaBar B.r) (fun s ↦ B'.FE s (G s)) ∧
       IsMacroFamilyLoc (etaBar B.r) (fun s ↦ B'.FE s (G s)) :=
@@ -103,7 +103,7 @@ invariant if `G` is (`P_m G = G + Σᵢ(−cᵢ)Φᵢ` with the coefficients of 
 bounding only `∂_s^{≤1}` was false (W14-D13; same counterexample as `rf_FE_family`: if
 `P_m G` and `G` were jointly smooth, so would be `F_M(F_E G)` and hence its coefficients `F_E G`,
 by evaluation at five velocities where the `Φᵢ(s, X, ·)` are independent). -/
-theorem rf_projMicro_family {B B' : Background} (hB : B.Sibling B') {G : ℝ → PhaseFn}
+theorem rf_projMicro_family {B B' : Background} {G : ℝ → PhaseFn}
     (hG : IsRegularFamily (etaBar B.r) G) (hrot : ∀ s, IsRotInvariant (G s)) :
     IsRegularFamily (etaBar B.r) (fun s ↦ B'.projMicro s (G s)) ∧
       ∀ s, IsRotInvariant (B'.projMicro s (G s)) := by
@@ -124,7 +124,7 @@ family `G` and
 `∂_s P_m G − [L_mic P_m G − P_m[(V·∇_X + 2d_M + d̃_M)P_M G] + ε_s⁻¹N(G, G) − P_m[M₁^{−1/2}E_M]]`
 (`projMicro_residual_bs` without the macroscopic remainder; see the module docstring). -/
 theorem rf_projMicro_residual_exact (Q : CollisionOperator) {B B' : Background}
-    (hB : B.Sibling B') {ε₀ : ℝ} {G : ℝ → PhaseFn} (hG : IsRegularFamily (etaBar B.r) G)
+    {ε₀ : ℝ} {G : ℝ → PhaseFn} (hG : IsRegularFamily (etaBar B.r) G)
     {s : ℝ} (hs : 0 < s) (X V : Vel 3) :
     B'.projMicro s (B'.residual Q ε₀ G s) X V =
       deriv (fun τ ↦ B'.projMicro τ (G τ) X V) s -

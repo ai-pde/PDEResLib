@@ -131,12 +131,15 @@ variable {γ : ℝ}
 namespace NestedOperatorNorm
 
 -- Make the standard operator norm instances available for the nested evaluation map.
+/-- The operator norm on the linear maps of velocity space. -/
 scoped instance {d : ℕ} : SeminormedAddCommGroup (Vel d →L[ℝ] Vel d) :=
   ContinuousLinearMap.toSeminormedAddCommGroup
 
+/-- The operator norm on the linear maps defined on matrices. -/
 scoped instance {d : ℕ} : SeminormedAddCommGroup ((Vel d →L[ℝ] Vel d) →L[ℝ] Vel d) :=
   ContinuousLinearMap.toSeminormedAddCommGroup (σ₁₂ := RingHom.id ℝ)
 
+/-- The normed space structure for the operator norm on the linear maps defined on matrices. -/
 scoped instance {d : ℕ} : NormedSpace ℝ ((Vel d →L[ℝ] Vel d) →L[ℝ] Vel d) :=
   ContinuousLinearMap.toNormedSpace (σ₁₂ := RingHom.id ℝ)
 

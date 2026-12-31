@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Divergence
-import Mathlib.Analysis.InnerProductSpace.Trace
 
 /-!
 # The divergence theorem for products with a vector field
@@ -67,7 +66,8 @@ theorem trace_fderiv_gradient_eq_laplacian {u : E → ℝ} {x : E} (hu : ContDif
     inner_smul_right, iteratedFDeriv_two_apply]
   rw [Finset.sum_eq_single j (fun i _ hij ↦ by
     rw [orthonormal_iff_ite.1 b.orthonormal j i, ite_eq_right (Ne.symm hij), mul_zero])
-    (fun h ↦ absurd (Finset.mem_univ j) h), orthonormal_iff_ite.1 b.orthonormal j j, ite_eq_left rfl,
+    (fun h ↦ absurd (Finset.mem_univ j) h), orthonormal_iff_ite.1 b.orthonormal j j,
+      ite_eq_left rfl,
     mul_one]
   simp
 

@@ -16,6 +16,7 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- The bounds `0 ≤ cos (θ/2)^{-p} - 1 ≤ θ²` for `0 ≤ p ≤ 2` and `0 < θ ≤ π/2`. -/
 private theorem cos_half_rpow_sub_one_bounds {p θ : ℝ}
     (hp : 0 ≤ p) (hp' : p ≤ 2) (hθ : θ ∈ Ioc 0 (Real.pi / 2)) :
     0 ≤ Real.cos (θ / 2) ^ (-p) - 1 ∧
@@ -50,6 +51,7 @@ private theorem cos_half_rpow_sub_one_bounds {p θ : ℝ}
   rw [hc₁]
   exact hsin.trans (by nlinarith [mul_nonneg (sub_nonneg.mpr hcsq) (sq_nonneg θ)])
 
+/-- The cancellation integrand for a power-law kernel. -/
 private theorem cancellationIntegrand_power {γ r θ : ℝ} (b : ℝ → ℝ)
     (hr : 0 ≤ r) (hθ : θ ∈ Ioc 0 (Real.pi / 2)) :
     cancellationIntegrand 3 (fun u t ↦ u ^ γ * b t) r θ =

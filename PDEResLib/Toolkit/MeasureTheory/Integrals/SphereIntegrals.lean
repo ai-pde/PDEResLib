@@ -59,8 +59,10 @@ variable {E F G : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Measu
 /-! ### Linear isometries act on the unit sphere preserving `toSphere` -/
 
 omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace F] [BorelSpace F] in
+omit [InnerProductSpace ℝ E] [InnerProductSpace ℝ F] in
 /-- `A σ` belongs to `sphere (0 : F) 1`. -/
-private theorem linearIsometryEquiv_mem_sphere (A : E ≃ₗᵢ[ℝ] F) (σ : sphere (0 : E) 1) :
+private theorem linearIsometryEquiv_mem_sphere [NormedSpace ℝ F] [NormedSpace ℝ E]
+    (A : E ≃ₗᵢ[ℝ] F) (σ : sphere (0 : E) 1) :
     A σ ∈ sphere (0 : F) 1 := by
   rw [mem_sphere_zero_iff_norm, A.norm_map, norm_eq_of_mem_sphere]
 
@@ -327,11 +329,11 @@ theorem map_prod_toSphere_swap [Nontrivial E] :
     ((measurable_one.indicator hs).comp (by fun_prop))
   exact this.symm
 
-/-- **Polar exchange**, Bochner form: for `(u, σ) ↦ F(u, σ)` integrable on `E × S`,
-`∫∫ F(|u|σ, û) du dσ = ∫∫ F(u, σ) du dσ` (product measure). -/
-theorem integral_prod_toSphere_swap [Nontrivial E] [CompleteSpace G] {F : E → E → G}
-    (hF : Integrable (fun p : E × sphere (0 : E) 1 ↦ F p.1 p.2)
-      ((volume : Measure E).prod (volume : Measure E).toSphere)) :
+/-- **Polar exchange**, Bochner form: for `(u, σ) ↦ F(u, σ)` almost everywhere strongly measurable
+on `E × S`, `∫∫ F(|u|σ, û) du dσ = ∫∫ F(u, σ) du dσ` (product measure). -/
+theorem integral_prod_toSphere_swap [Nontrivial E] {F : E → E → G}
+    (hF : AEStronglyMeasurable (fun p : E × sphere (0 : E) 1 ↦ F p.1 p.2)
+    ((volume : Measure E).prod (volume : Measure E).toSphere)) :
     ∫ p : E × sphere (0 : E) 1, F (‖p.1‖ • (p.2 : E)) (‖p.1‖⁻¹ • p.1)
         ∂(volume : Measure E).prod (volume : Measure E).toSphere =
       ∫ p : E × sphere (0 : E) 1, F p.1 p.2
@@ -344,7 +346,7 @@ theorem integral_prod_toSphere_swap [Nontrivial E] [CompleteSpace G] {F : E → 
   have hm : AEStronglyMeasurable (Function.uncurry F)
       (((volume : Measure E).prod (volume : Measure E).toSphere).map
         (fun p : E × sphere (0 : E) 1 ↦ (p.1, (p.2 : E)))) :=
-    hι.aestronglyMeasurable_map_iff.2 hF.aestronglyMeasurable
+    hι.aestronglyMeasurable_map_iff.2 hF
   rw [← map_prod_toSphere_swap] at hm
   have h1 := integral_map hT.aemeasurable hm
   rw [map_prod_toSphere_swap] at h1

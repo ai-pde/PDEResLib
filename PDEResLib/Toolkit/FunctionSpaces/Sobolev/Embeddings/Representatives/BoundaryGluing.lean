@@ -51,9 +51,9 @@ theorem exists_contDiff_ae_eq_of_local_frontier {m : ℕ∞} {Ω : Opens E}
     Metric.isCompact_of_isClosed_isBounded isClosed_frontier
       (hb.closure.subset frontier_subset_closure)
   obtain ⟨t, ht⟩ := hfc.elim_finite_subcover (fun x : frontier (Ω : Set E) ↦ V x)
-    (fun x ↦ hVo x x.2) fun x hx ↦ mem_iUnion.2 ⟨⟨x, hx⟩, hxV x hx⟩
+    (fun x ↦ hVo x x.property) fun x hx ↦ mem_iUnion.2 ⟨⟨x, hx⟩, hxV x hx⟩
   obtain ⟨ψ, hψd, -, -, hψ1, hψ0, hψi⟩ := exists_smooth_partition_of_frontier_subset hb
-    (fun i : t ↦ V (i : frontier (Ω : Set E))) (fun i ↦ hVo _ i.1.2)
+    (fun i : t ↦ V (i : frontier (Ω : Set E))) (fun i ↦ hVo _ i.val.property)
     fun x hx ↦ by
       obtain ⟨i, hi, hxi⟩ := mem_iUnion₂.1 (ht hx)
       exact mem_iUnion.2 ⟨⟨i, hi⟩, hxi⟩
@@ -63,7 +63,8 @@ theorem exists_contDiff_ae_eq_of_local_frontier {m : ℕ∞} {Ω : Opens E}
   refine ⟨fun y ↦ ∑ o, ψ o y • w o y, ContDiff.sum fun o _ ↦ ?_, ?_⟩
   · rcases o with _ | i
     · exact contDiff_smul_of_tsupport_subset (hψm none) Ω.isOpen (hψ0.trans hΩi.subset) hg₀
-    · exact contDiff_smul_of_tsupport_subset (hψm (some i)) (hVo _ i.1.2) (hψi i) (hg _ i.1.2)
+    · exact contDiff_smul_of_tsupport_subset (hψm (some i)) (hVo _ i.val.property) (hψi i)
+        (hg _ i.val.property)
   · have hterm : ∀ o, ∀ᵐ y ∂μ.restrict Ω, ψ o y • u y = ψ o y • w o y := by
       rintro (_ | i)
       · filter_upwards [hug₀] with y hy
@@ -71,8 +72,8 @@ theorem exists_contDiff_ae_eq_of_local_frontier {m : ℕ∞} {Ω : Opens E}
         rfl
       · set x := ((i : frontier (Ω : Set E)) : E)
         have hVm : MeasurableSet ((Ω : Set E) ∩ V x) :=
-          (Ω.isOpen.inter (hVo x i.1.2)).measurableSet
-        have h1 := (ae_restrict_iff' hVm).1 (hgu x i.1.2)
+          (Ω.isOpen.inter (hVo x i.val.property)).measurableSet
+        have h1 := (ae_restrict_iff' hVm).1 (hgu x i.val.property)
         rw [ae_restrict_iff' Ω.isOpen.measurableSet]
         filter_upwards [h1] with y hy hyΩ
         by_cases hyV : y ∈ V x

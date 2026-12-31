@@ -1,11 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Forms.FormContinuity
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.TrilinearRange
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.WeightedL2
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Forms.CollisionForm
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Forms.GaussianTestBound
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Forms.TestKineticProfiles
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.WeightedEnergy
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.FormApproximation
 
 /-! # The regularized two-weight estimate on the velocity energy domain -/
 
@@ -20,12 +13,16 @@ open AMUXY.JFA NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+
 /-- Local notation for `(V × V) × (V × V)`. -/
 local notation "P" => (V × V) × (V × V)
+
 /-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
@@ -162,9 +159,9 @@ private theorem NonCutoff.IsPowerLawNonCutoff.exists_regularized_squares_le
     have hfM (n : ℕ) : Measurable (F n : V → ℝ) := (F n).continuous.measurable
     have hgM (n : ℕ) : Measurable (G n : V → ℝ) := (G n).continuous.measurable
     have hFj := (tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub
-      K hfM hf hF hfE hFt).ennrpow_const 2
+      K hfM hf hfE hFt).ennrpow_const 2
     have hGj := (tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub
-      K hgM hg hG hgE hGt).ennrpow_const 2
+      K hgM hg hgE hGt).ennrpow_const 2
     simp only [← ENNReal.rpow_mul, show (1 / 2 : ℝ) * 2 = 1 by norm_num,
       ENNReal.rpow_one] at hFj hGj
     have hFw := hK.tendsto_weightedEnergy_of_tendsto_sub hf hfE hFt
@@ -179,7 +176,7 @@ private theorem NonCutoff.IsPowerLawNonCutoff.exists_regularized_squares_le
     obtain ⟨H, hH, hHt, hh'⟩ := hK.exists_velocityFormCore hh hhE
     have hm (n : ℕ) : Measurable (H n : V → ℝ) := (H n).continuous.measurable
     have ht := (tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub
-      K hm hh hH hhE hHt).ennrpow_const 2
+      K hm hh hhE hHt).ennrpow_const 2
     simp only [← ENNReal.rpow_mul, show (1 / 2 : ℝ) * 2 = 1 by norm_num, ENNReal.rpow_one] at ht
     have hlim := ENNReal.Tendsto.const_mul ht (a := B) (Or.inr hB)
     exact (gaussianWeightedTestEnergy_le_liminf hRm hK.measurable_angular hh hm hh').trans

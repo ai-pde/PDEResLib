@@ -1,7 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.SegmentIntegralBounds
 
-set_option synthInstance.maxSize 512
-
 /-!
 # Pairing with the localized kinetic factor in (L²)
 
@@ -10,6 +8,8 @@ different quadratic integrals. In the first, translation of the partner
 velocity separates the kinetic and test factors exactly. The resulting constant is
 `relativePairingConst`.
 -/
+
+set_option synthInstance.maxSize 512
 
 open MeasureTheory Metric Set AffineMap
 open scoped ENNReal NNReal RealInnerProductSpace
@@ -253,7 +253,7 @@ theorem HasAngularTailBound.lintegral_physical_relative_min_comp_lineMap_postVel
 /-- The physical relative-profile estimate averaged along the segment.
 It bounds the singular low-block Hessian remainder in He, Lemma 2.1. -/
 theorem HasAngularTailBound.lintegral_physical_relative_min_average_postVel_mul_le
-    {ι : ℝ} (κ : ℝ → ℝ) (hκ : Continuous κ)
+    {ι : ℝ} (κ : ℝ → ℝ) (hκ : Measurable κ)
     (hκI : MapsTo κ (Icc 0 1) (Icc 0 1)) {Φ f g H : Vel d → ℝ≥0∞}
     (hΦ : Measurable Φ) (hf : Measurable f)
     (hg : Measurable g) (hH : Continuous H) :
@@ -305,7 +305,7 @@ theorem HasAngularTailBound.lintegral_physical_relative_min_average_postVel_mul_
     have hg' : Measurable (fun y : ℝ × X ↦ g y.2.1) :=
       (hg.comp measurable_fst).comp measurable_snd
     have hcomp : Measurable (fun y : ℝ × X ↦ (κ y.1, y.2)) :=
-      (hκ.measurable.comp measurable_fst).prodMk measurable_snd
+      (hκ.comp measurable_fst).prodMk measurable_snd
     exact (hB.comp measurable_snd).mul
       ((hf'.comp measurable_snd).mul
         (hg'.mul (hH.measurable.comp (hline.measurable.comp hcomp))))

@@ -4,7 +4,7 @@ import PDEResLib.KineticTheory.Implosion.CrossTerms.FMBounds
 /-!
 # Cross terms: the macro forcing by the micro part loses one derivative (BCGJVY (7.1c))
 
-Part of `KineticTheory/Implosion/CrossTerms.lean`. Cauchy–Schwarz for the `X^k_η` pairing, and
+Part of `KineticTheory/Implosion/CrossTerms/All.lean`. Cauchy–Schwarz for the `X^k_η` pairing, and
 `CrossAux.XnSq_microForcing_le`: `‖(−I₁, −I₂, I₂)(g)‖²_{X^k_η} ≲ ‖g‖²_{Y^{k+1}_{Λ,η}}`. The moments
 are combinations of `μᵢ(g)` (`momentI1_eq`, `momentI2_eq`), whose weighted derivatives of order `m`
 are `≲ (Σ_{|a| ≤ m+1} ∫ Λ (D_a g)²)^{1/2}` (`mu_deriv_le`, from `mu_core` and `main_le`).

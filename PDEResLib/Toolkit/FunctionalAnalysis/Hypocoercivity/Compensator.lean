@@ -106,7 +106,7 @@ private theorem exists_graph_point (hS : S.IsClosed) (f : H) :
 /-- For closed `S`, the compensator takes values in the domain of `S`. -/
 theorem compensator_mem_domain (hS : S.IsClosed) (f : H) : S.compensator f ∈ S.domain := by
   obtain ⟨y, hy, -⟩ := exists_graph_point hS f
-  exact hy ▸ y.2
+  exact hy ▸ y.property
 
 /-- For closed `S`, `compCompensator` is `S` applied to the compensator. -/
 theorem apply_compensator_eq_compCompensator (hS : S.IsClosed) (f : H) :

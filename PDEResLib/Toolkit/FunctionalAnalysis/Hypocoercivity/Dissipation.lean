@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Hypocoercivity.MacroscopicTransport
 import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.Normed.Module.Seminorm.Basic
 
 /-!
 # Hypocoercive compensators, the modified entropy and its dissipation
@@ -92,6 +91,7 @@ theorem inner_starProjection_eq_of_mem_left {v : H} (hv : v ∈ U) (x : H) :
 noncomputable def orthogonalSeminorm : Seminorm 𝕜 H :=
   (normSeminorm 𝕜 H).comp (Uᗮ.starProjection : H →ₗ[𝕜] H)
 
+/-- The orthogonal seminorm of `f` is the distance from `f` to its projection. -/
 @[simp] theorem orthogonalSeminorm_apply (f : H) :
     U.orthogonalSeminorm f = ‖f - U.starProjection f‖ := by
   simp [orthogonalSeminorm, Submodule.starProjection_orthogonal_val]

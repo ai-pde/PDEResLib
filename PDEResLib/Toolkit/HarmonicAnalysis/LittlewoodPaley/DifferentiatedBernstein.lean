@@ -1,8 +1,6 @@
-import Mathlib.Analysis.Calculus.FDeriv.Measurable
 import Mathlib.Analysis.Complex.OperatorNorm
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.BernsteinL2
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleySquareL2
-import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 
 /-!
 # Directional derivatives of functions supported in a frequency ball
@@ -82,10 +80,10 @@ private theorem norm_clm_le_sum_norm_orthonormalBasis {F : Type*}
   exact mul_le_mul_of_nonneg_left hi (norm_nonneg _)
 
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- The Hessian evaluated on two vectors agrees with the corresponding
 two directional derivatives. -/
-private theorem lineDerivOp_lineDerivOp_eq_fderiv_fderiv_apply
+private theorem lineDerivOp_lineDerivOp_eq_fderiv_fderiv_apply [NormedSpace ℝ V]
     (f : 𝓢(V, ℂ)) (m n x : V) :
     (∂_{m} (∂_{n} f) : 𝓢(V, ℂ)) x = (fderiv ℝ (fderiv ℝ f) x) m n := by
   rw [SchwartzMap.lineDerivOp_apply_eq_fderiv]
@@ -156,10 +154,10 @@ theorem eLpNorm_fderiv_fderiv_le_of_fourier_support_ball
   rw [Finset.sum_const, Finset.card_univ, hcard, nsmul_eq_mul, Nat.cast_pow]
   exact (mul_assoc _ _ _).symm
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- The norm of `fderiv ℝ (fderiv ℝ (fun y ↦ (f y).re)) x` is bounded above by the norm of
 `fderiv ℝ (fderiv ℝ f) x`. -/
-private theorem norm_fderiv_fderiv_re_le (f : 𝓢(V, ℂ)) (x : V) :
+private theorem norm_fderiv_fderiv_re_le [NormedSpace ℝ V] (f : 𝓢(V, ℂ)) (x : V) :
     ‖fderiv ℝ (fderiv ℝ (fun y ↦ (f y).re)) x‖ ≤ ‖fderiv ℝ (fderiv ℝ f) x‖ := by
   let L := ContinuousLinearMap.compL ℝ V ℂ ℝ Complex.reCLM
   have hL (m : V →L[ℝ] ℂ) : ‖L m‖ ≤ ‖m‖ := by

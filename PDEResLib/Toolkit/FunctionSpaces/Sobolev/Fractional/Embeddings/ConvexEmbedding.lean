@@ -53,9 +53,11 @@ local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-! ### The translation form on a measurable set -/
 
+omit [μ.IsAddHaarMeasure] in
 /-- **The translation form on a measurable set** `Ω`, `0 < p < ∞`, `g` a.e. strongly measurable
 on `Ω`: `[g]_{W^{s,p}(Ω)}ᵖ = ∫ (∫_{Ω ∩ (Ω - h)} ‖g(x + h) - g(x)‖ᵖ dμ(x)) / ‖h‖^{n+sp} dμ(h)`. -/
-theorem fracDiffENorm_rpow_eq_lintegral_translation_restrict {Ω : Set E} (hΩ : MeasurableSet Ω)
+theorem fracDiffENorm_rpow_eq_lintegral_translation_restrict [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    {Ω : Set E} (hΩ : MeasurableSet Ω)
     (hp0 : p ≠ 0) (hp : p ≠ ⊤) {g : E → G} (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
     fracDiffENorm μ Ω p s g ^ p.toReal = ∫⁻ h,
       (∫⁻ x in Ω ∩ (· + h) ⁻¹' Ω, ‖g (x + h) - g x‖ₑ ^ p.toReal ∂μ) /
@@ -113,10 +115,12 @@ theorem fracDiffENorm_rpow_eq_lintegral_translation_restrict {Ω : Set E} (hΩ :
             ((hm.comp_measurable (measurable_add_const h)).sub hm).eNorm.pow_const _),
           div_eq_mul_inv]
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Seminorm from translation differences on a set**: if
 `‖g(· + h) - g‖_{Lᵖ(Ω ∩ (Ω - h))} ≤ φ(h)` for every `h`, then
 `[g]_{W^{s,p}(Ω)}ᵖ ≤ ∫ φ(h)ᵖ / ‖h‖^{n+sp} dμ(h)` (`Ω` measurable, `0 < p < ∞`). -/
-theorem fracDiffENorm_rpow_le_of_translation_restrict {Ω : Set E} (hΩ : MeasurableSet Ω)
+theorem fracDiffENorm_rpow_le_of_translation_restrict [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    {Ω : Set E} (hΩ : MeasurableSet Ω)
     (hp0 : p ≠ 0) (hp : p ≠ ⊤) {g : E → G} (hg : AEStronglyMeasurable g (μ.restrict Ω))
     {φ : E → ℝ≥0∞}
     (hφ : ∀ h, eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) ≤ φ h) :
@@ -277,7 +281,7 @@ whenever `x ∈ Ω ∩ R i`, `y ∈ Ω` and `‖x - y‖ ≤ ρ`. Then there is 
 `[f]_{W^{σ,p}(Ω)} ≤ C (‖f‖_{Lᵖ(Ω)} + ‖Df‖_{Lᵖ(Ω)})` for every `f ∈ W^{1,p}(Ω; F)`
 (`1 ≤ p < ∞`). Proof: `PDEResLib.exists_fracDiffENorm_rpow_le_of_shift_cover` with the `W^{1,p}`
 translation estimate. This is the common step of the convex and Lipschitz versions. -/
-theorem exists_fracDiffENorm_le_of_shift_cover (hΩ : μ Ω ≠ ⊤) {ι : Type*} [Fintype ι]
+theorem exists_fracDiffENorm_le_of_shift_cover (hΩ : μ Ω ≠ ⊤) {ι : Type*} [Finite ι]
     {R : ι → Set E} (hR : ∀ i, MeasurableSet (R i)) (hcov : (Ω : Set E) ⊆ ⋃ i, R i) (Λ : ι → ℝ)
     {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hshift : ∀ ρ : ℝ, 0 < ρ → ρ < r₀ → ∃ v : ι → E, (∀ i, ‖v i‖ ≤ Λ i * ρ) ∧
@@ -288,6 +292,7 @@ theorem exists_fracDiffENorm_le_of_shift_cover (hΩ : μ Ω ≠ ⊤) {ι : Type*
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : E → F, MemWkp μ Ω p 1 f →
       fracDiffENorm μ Ω p σ f ≤
         C * (eLpNorm f p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)) := by
+  have := Fintype.ofFinite ι
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
   have hq1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
   have hq0 : 0 < p.toReal := zero_lt_one.trans_le hq1

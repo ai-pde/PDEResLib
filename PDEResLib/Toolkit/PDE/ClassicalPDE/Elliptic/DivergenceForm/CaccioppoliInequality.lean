@@ -241,7 +241,7 @@ theorem setIntegral_sum_sq_le_of_tested_identity {α : Type*} [MeasurableSpace �
           have : Lam ^ 2 * 0 * C₀ ^ 2 = 0 := by ring
           rw [this] at hle
           exact sq_eq_zero_iff.mp (le_antisymm hle (sq_nonneg c))
-        rw [hc0, hsp2_zero.symm]; simp; positivity
+        rw [hc0, hsp2_zero.symm]; simp only [mul_zero, zero_add, ge_iff_le]; positivity
       · -- sp2 > 0: discriminant argument
         suffices h : 0 ≤ (2 * η x * v x * c +
             (lam / 2 * (η x ^ 2 * sp2) + 2 * Lam ^ 2 * C₀ ^ 2 / lam * v x ^ 2)) *
@@ -322,7 +322,6 @@ elliptic equations). -/
 theorem setIntegral_ball_half_sum_sq_le
     -- coefficients
     (a : E → Fin d → Fin d → ℝ)
-    (hmeas : ∀ i j, Measurable (fun x ↦ a x i j))
     (hsymm : ∀ x i j, a x i j = a x j i)
     -- ellipticity
     (lam Lam : ℝ) (hlam : 0 < lam) (hLam : 0 < Lam)
@@ -333,12 +332,9 @@ theorem setIntegral_ball_half_sum_sq_le
     -- solution data
     (v : E → ℝ) (p : E → Fin d → ℝ)
     (hv2 : IntegrableOn (fun x ↦ v x ^ 2) B₁)
-    (hp2 : IntegrableOn (fun x ↦ ∑ i, (p x i) ^ 2) B₁)
     -- cutoff
-    (η : E → ℝ) (Dη : E → Fin d → ℝ) (C₀ : ℝ) (hC₀ : 0 ≤ C₀)
-    (hη01 : ∀ x, η x ∈ Set.Icc (0 : ℝ) 1)
+    (η : E → ℝ) (Dη : E → Fin d → ℝ) (C₀ : ℝ)
     (hη1 : ∀ x ∈ B½, η x = 1)
-    (hη_supp : ∀ x, x ∉ B₁ → η x = 0)
     (hDη_bd : ∀ x, ∑ i, (Dη x i) ^ 2 ≤ C₀ ^ 2)
     -- integrability of the two pieces of the tested identity
     (hint_eta2_quad : IntegrableOn
@@ -380,11 +376,12 @@ theorem young_cross_term {lam Lam C₀ η w c s : ℝ} (hlam : 0 < lam) (hs : 0 
   · have hc0 : c = 0 := by
       have : c ^ 2 ≤ 0 := by rw [← hs0] at hc; linarith
       exact pow_eq_zero_iff (n := 2) (by norm_num) |>.mp (le_antisymm this (sq_nonneg c))
-    rw [hc0, ← hs0]; simp; positivity
+    rw [hc0, ← hs0]; simp only [mul_zero, zero_add, ge_iff_le]; positivity
   · suffices h : 0 ≤ (2 * η * w * c + (lam / 4 * (η ^ 2 * s) + 4 * Lam ^ 2 * C₀ ^ 2 / lam * w ^ 2))
         * (lam * s) from nonneg_of_mul_nonneg_left h (by positivity)
     have halg : (2 * η * w * c + (lam / 4 * (η ^ 2 * s) + 4 * Lam ^ 2 * C₀ ^ 2 / lam * w ^ 2))
-        * (lam * s) = (lam / 2 * η * s + 2 * w * c) ^ 2 + 4 * w ^ 2 * (Lam ^ 2 * C₀ ^ 2 * s - c ^ 2) := by
+        * (lam * s) = (lam / 2 * η * s + 2 * w * c) ^ 2 +
+        4 * w ^ 2 * (Lam ^ 2 * C₀ ^ 2 * s - c ^ 2) := by
       field_simp
       ring
     rw [halg]
@@ -432,7 +429,7 @@ coefficient form is symmetric with ellipticity bounds `λ, Λ`, `|Dη|² ≤ C�
 `0 ≤ Σᵢⱼ aᵢⱼ pᵢ (2η ∂ⱼη w) + Σⱼ Gⱼ (2η ∂ⱼη w) + Σⱼ Gⱼ (η² pⱼ)
       + (λ/2) η² |p|² + (4Λ²C₀²/λ + C₀) w² + (C₀ + 1/λ) |G|²`. -/
 theorem tested_source_integrand_nonneg {d : ℕ} {a : Fin d → Fin d → ℝ}
-    (hsymm : ∀ i j, a i j = a j i) {lam Lam : ℝ} (hlam : 0 < lam) (hLam : 0 < Lam)
+    (hsymm : ∀ i j, a i j = a j i) {lam Lam : ℝ} (hlam : 0 < lam) (hLam : 0 ≤ Lam)
     (hell_lower : ∀ ξ : Fin d → ℝ, lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a i j * ξ i * ξ j)
     (hell_upper : ∀ ξ : Fin d → ℝ, ∑ i, ∑ j, a i j * ξ i * ξ j ≤ Lam * ∑ i, ξ i ^ 2)
     {p G Dη : Fin d → ℝ} {η w C₀ : ℝ} (hC₀ : 0 ≤ C₀) (hη : η ∈ Set.Icc (0 : ℝ) 1)
@@ -471,7 +468,7 @@ theorem tested_source_integrand_nonneg {d : ℕ} {a : Fin d → Fin d → ℝ}
       _ ≤ (Lam * s) * (Lam * ∑ i, Dη i ^ 2) :=
           mul_le_mul (hell_upper _) (hell_upper _) (hpsd _) (by positivity)
       _ ≤ (Lam * s) * (Lam * C₀ ^ 2) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hDη hLam.le) (by positivity)
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hDη hLam) (by positivity)
       _ = Lam ^ 2 * s * C₀ ^ 2 := by ring
   have hg2 : g ^ 2 ≤ C₀ ^ 2 * t := by
     calc g ^ 2 ≤ (∑ j, G j ^ 2) * (∑ j, Dη j ^ 2) := Finset.sum_mul_sq_le_sq_mul_sq _ _ _
@@ -493,7 +490,7 @@ theorem tested_source_integrand_nonneg {d : ℕ} {a : Fin d → Fin d → ℝ}
 `∫_{B(y,r)} |p|² ≤ (2/λ) [ (4Λ²C₀²/λ + C₀) ∫_{B(y,R)} w² + (C₀ + 1/λ) ∫_{B(y,R)} |G|² ]`. -/
 theorem setIntegral_ball_sum_sq_le_of_tested_source (y : E) {r R : ℝ} (hrR : r ≤ R)
     (a : E → Fin d → Fin d → ℝ) (hsymm : ∀ x ∈ Metric.ball y R, ∀ i j, a x i j = a x j i)
-    (lam Lam : ℝ) (hlam : 0 < lam) (hLam : 0 < Lam)
+    (lam Lam : ℝ) (hlam : 0 < lam) (hLam : 0 ≤ Lam)
     (hell_lower : ∀ x ∈ Metric.ball y R, ∀ ξ : Fin d → ℝ,
       lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a x i j * ξ i * ξ j)
     (hell_upper : ∀ x ∈ Metric.ball y R, ∀ ξ : Fin d → ℝ,

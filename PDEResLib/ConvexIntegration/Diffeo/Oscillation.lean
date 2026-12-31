@@ -1,6 +1,5 @@
 import PDEResLib.ConvexIntegration.Diffeo.Integral
 import PDEResLib.ConvexIntegration.Operators.ImprovedHolder
-import PDEResLib.ConvexIntegration.Operators.FastOscillation
 
 /-!
 # Fast oscillations composed with a volume-preserving diffeomorphism
@@ -32,6 +31,7 @@ namespace SDiff
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] (Φ : SDiff ι)
 
+omit [DecidableEq ι] in
 /-- **Improved Hölder inequality with a diffeomorphism** (estimate (30)). -/
 theorem eLpNorm_mul_comp_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeriodic f) (hfc : ContDiff ℝ 1 f)
     (hg : IsPeriodic g) (hgc : Continuous g) {p : ℝ} (hp : 1 ≤ p) {n : ℕ} (hn : n ≠ 0) :
@@ -39,6 +39,7 @@ theorem eLpNorm_mul_comp_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeriodic 
       ≤ eLpNorm f (ENNReal.ofReal p) (vol ι) * eLpNorm g (ENNReal.ofReal p) (vol ι)
         + ENNReal.ofReal (2 * (p * supNorm f ^ (p - 1) * (supNorm (fderiv ℝ f) * Φ.normDinv)) / n)
           ^ (1 / p) * eLpNorm g (ENNReal.ofReal p) (vol ι) := by
+  classical
   set ft : (ι → ℝ) → ℝ := fun y ↦ f (Φ.invFun y) with hft
   have hftp : IsPeriodic ft := Φ.symm.isPeriodic_comp hf
   have hftc : ContDiff ℝ 1 ft := hfc.comp (Φ.contDiff_invFun.of_le (by exact_mod_cast le_top))
@@ -61,12 +62,14 @@ theorem eLpNorm_mul_comp_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeriodic 
   have hM : 0 ≤ supNorm f ^ (p - 1) := Real.rpow_nonneg (supNorm_nonneg f) _
   gcongr
 
+omit [DecidableEq ι] in
 /-- **Mean value of a fast oscillation composed with a diffeomorphism** (estimate (37)). -/
 theorem abs_integral_mul_comp_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeriodic f)
     (hfc : ContDiff ℝ 1 f) (hg : IsPeriodic g) (hgc : Continuous g)
     (hg0 : ∫ x, g x ∂(vol ι) = 0) {n : ℕ} (hn : n ≠ 0) :
     |∫ x, f x * g ((n : ℝ) • Φ x) ∂(vol ι)|
       ≤ 2 * (supNorm (fderiv ℝ f) * Φ.normDinv) / n * ∫ x, |g x| ∂(vol ι) := by
+  classical
   set ft : (ι → ℝ) → ℝ := fun y ↦ f (Φ.invFun y) with hft
   have hftp : IsPeriodic ft := Φ.symm.isPeriodic_comp hf
   have hftc : ContDiff ℝ 1 ft := hfc.comp (Φ.contDiff_invFun.of_le (by exact_mod_cast le_top))

@@ -77,7 +77,7 @@ theorem continuousLp_of_limit {F : ℝ → (ι → ℝ) → E} (hF : IsSmoothPer
     rw [hsplit]
     refine (eLpNorm_add_le hq).trans ?_
     gcongr
-    · show eLpNorm (fun x ↦ g t x - F t x) q (vol ι) ≤ _
+    · change eLpNorm (fun x ↦ g t x - F t x) q (vol ι) ≤ _
       rw [hF.eLpNorm_coe_sub q (g t) t, edist_dist, dist_eq_norm]
       exact ENNReal.ofReal_le_ofReal (hbound t ht hside)
   intro t₀ ht₀

@@ -106,7 +106,7 @@ private theorem tendsto_fracDiffENorm_normed_convolution_sub_aux {ι : Type*}
       (φ i).normed μ ⋆[lsm, μ] gh h - gh h := fun i h ↦ by
     funext x
     have := normed_convolution_comp_add_sub (φ i) hloc h x
-    show ((φ i).normed μ ⋆[lsm, μ] g) (x + h) - g (x + h) - (((φ i).normed μ ⋆[lsm, μ] g) x - g x)
+    change ((φ i).normed μ ⋆[lsm, μ] g) (x + h) - g (x + h) - (((φ i).normed μ ⋆[lsm, μ] g) x - g x)
       = ((φ i).normed μ ⋆[lsm, μ] fun y ↦ g (y + h) - g y) x - (g (x + h) - g x)
     rw [← this]
     abel
@@ -165,7 +165,8 @@ theorem tendsto_fracDiffENorm_normed_convolution_sub {ι : Type*} {φ : ι → C
   have hae : g =ᵐ[μ] g₀ := hg.aestronglyMeasurable.ae_eq_mk
   have hae' : g =ᵐ[μ.restrict univ] g₀ := by rwa [Measure.restrict_univ]
   have h₀ := tendsto_fracDiffENorm_normed_convolution_sub_aux (s := s) hφ hp hp'
-    hg.aestronglyMeasurable.stronglyMeasurable_mk (hg.ae_eq hae) (by rwa [← fracDiffENorm_congr_ae hae'])
+    hg.aestronglyMeasurable.stronglyMeasurable_mk (hg.ae_eq hae)
+    (by rwa [← fracDiffENorm_congr_ae hae'])
   refine h₀.congr fun i ↦ fracDiffENorm_congr_ae ?_
   filter_upwards [hae'] with x hx
   rw [Pi.sub_apply, Pi.sub_apply, hx, convolution_congr lsm (EventuallyEq.refl _ _) hae]
@@ -181,10 +182,11 @@ theorem exists_eLpNorm_normed_convolution_comp_add_sub_le (φ : ContDiffBump (0 
   have hv : ContDiff ℝ ∞ v := (φ.hasCompactSupport_normed (μ := μ)).contDiff_convolution_left _
     φ.contDiff_normed (hf.locallyIntegrable hp)
   refine ⟨eLpNorm (fderiv ℝ v) p μ, ?_, fun h ↦ ?_⟩
-  · rw [← eLpNorm_congr_norm_ae (hv.continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable
+  · rw [← eLpNorm_congr_norm_ae
+      (hv.continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable
       (hv.continuous_fderiv (by simp)).aestronglyMeasurable (Eventually.of_forall fun x ↦
       norm_iteratedFDeriv_one (𝕜 := ℝ) (x := x) v)]
-    exact (memLp_iteratedFDeriv_normed_convolution φ hp hp' hf 1).eLpNorm_ne_top
+    exact (memLp_iteratedFDeriv_normed_convolution φ hp hf 1).eLpNorm_ne_top
   · have := eLpNorm_sub_comp_add_le_of_contDiffOn (μ := μ) isOpen_univ
       (hv.of_le (by exact_mod_cast le_top)).contDiffOn (A := univ) (h := h)
       (fun _ _ _ _ ↦ mem_univ _) hp hp'
@@ -325,7 +327,8 @@ theorem tendsto_cutoff_smul_sub {χ : E → ℝ} {L : ℝ≥0} (hχ : LipschitzW
     rw [sub_smul, one_smul]
   -- `Lᵖ` convergence
   refine ⟨tendsto_eLpNorm_zero_of_dominated hp'
-    (fun i ↦ ((hψc i).aestronglyMeasurable.smul hv.aestronglyMeasurable).sub hv.aestronglyMeasurable) (hv.norm.const_mul (M + 1))
+    (fun i ↦ ((hψc i).aestronglyMeasurable.smul hv.aestronglyMeasurable).sub
+    hv.aestronglyMeasurable) (hv.norm.const_mul (M + 1))
     (fun i ↦ ae_of_all _ fun x ↦ ?_)
     (ae_of_all _ fun x ↦ ?_), ?_⟩
   · rw [hw, norm_smul, Real.norm_eq_abs]
@@ -342,9 +345,10 @@ theorem tendsto_cutoff_smul_sub {χ : E → ℝ} {L : ℝ≥0} (hχ : LipschitzW
     module
   have hQ : MemLp (fracDiffQuot p s v) p (μ.prod μ) := by
     simpa using memLp_fracDiffQuot (Ω := univ) (zero_lt_one.trans_le hp).ne'
-      (by simpa using hv.aestronglyMeasurable) (by simpa using hvs.lt_top)
+      (by simpa using hvs.lt_top)
   have hAm : ∀ i, AEStronglyMeasurable (A i) (μ.prod μ) := fun i ↦
-    (((hψc i).comp continuous_fst).sub continuous_const).aestronglyMeasurable.smul hQ.aestronglyMeasurable
+    (((hψc i).comp continuous_fst).sub continuous_const).aestronglyMeasurable.smul
+      hQ.aestronglyMeasurable
   have hBm : ∀ i, AEStronglyMeasurable (B i) (μ.prod μ) := fun i ↦
     ((((continuous_fst.sub continuous_snd).norm.measurable).pow_const _).mul
       (((hψc i).comp continuous_fst).sub ((hψc i).comp continuous_snd)).measurable
@@ -357,7 +361,7 @@ theorem tendsto_cutoff_smul_sub {χ : E → ℝ} {L : ℝ≥0} (hχ : LipschitzW
       (ae_of_all _ fun z ↦ by simpa using (hψlim z.1).smul_const (fracDiffQuot p s v z))
   -- the kernel part
   set a : ι → ℝ := fun i ↦ L * |c i|
-  have ha0 : ∀ i, 0 ≤ a i := fun i ↦ mul_nonneg L.2 (abs_nonneg _)
+  have ha0 : ∀ i, 0 ≤ a i := fun i ↦ mul_nonneg L.val_nonneg (abs_nonneg _)
   have hκ1 := eLpNorm_fracLipKernel_lt_top μ hp0 hp' hs₀ hs₁ zero_le_one zero_le_one
   have hκ : ∀ i, eLpNorm (fracLipKernel p s (a i) (2 * M)) p μ ≤
       ENNReal.ofReal (a i ^ s * (2 * M) ^ (1 - s)) *
@@ -421,7 +425,7 @@ theorem memWsp_testFunction (hp : 1 ≤ p) (hp' : p ≠ ⊤) (φ : 𝓓((⊤ : O
   refine (hCle _ (φ.contDiff.iteratedFDeriv_right (by exact_mod_cast le_top))).trans_lt
     (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2
       ⟨(memLp_iteratedFDeriv_testFunction φ _).eLpNorm_lt_top, ?_⟩))
-  rw [eLpNorm_congr_norm_ae 
+  rw [eLpNorm_congr_norm_ae
     ((φ.contDiff.iteratedFDeriv_right (m := 1)
       (by exact_mod_cast le_top)).continuous_fderiv one_ne_zero).aestronglyMeasurable
     (memLp_iteratedFDeriv_testFunction (p := p) φ _).aestronglyMeasurable
@@ -429,12 +433,12 @@ theorem memWsp_testFunction (hp : 1 ≤ p) (hp' : p ≠ ⊤) (φ : 𝓓((⊤ : O
   exact (memLp_iteratedFDeriv_testFunction φ _).eLpNorm_lt_top
 
 /-- **Test functions are dense in `W^{s,p}(E)`**, quantitative form: for `f ∈ W^{s,p}(E; F)`,
-`s = k + σ` (`k = ⌊s⌋₊`, `σ = Int.fract s`), `1 ≤ p < ∞` and `ε > 0`, there is a test function
+`s = k + σ` (`k = ⌊s⌋₊`, `σ = Int.fract s`), `1 ≤ p < ∞` and `ε ≠ 0`, there is a test function
 `ψ ∈ 𝓓(E, F)` with `‖D^j ψ - D^j f‖_{Lᵖ} ≤ ε` for all `j ≤ k` and, for noninteger `s`,
 `[D^k ψ - D^k f]_{W^{σ,p}(E)} ≤ ε` (`D^k` in the operator norm, as in `MemWsp`). Mollify, then
 cut off at infinity. -/
 theorem MemWsp.exists_testFunction_le (hf : MemWsp μ ⊤ p s f) (hp : 1 ≤ p) (hp' : p ≠ ⊤)
-    {ε : ℝ≥0∞} (hε : 0 < ε) :
+    {ε : ℝ≥0∞} (hε : ε ≠ 0) :
     ∃ ψ : 𝓓((⊤ : Opens E), F),
       (∀ j ≤ ⌊s⌋₊, eLpNorm (fun x ↦ iteratedFDeriv ℝ j ψ x - weakIteratedFDeriv μ ⊤ j f x) p μ
         ≤ ε) ∧
@@ -442,7 +446,7 @@ theorem MemWsp.exists_testFunction_le (hf : MemWsp μ ⊤ p s f) (hp : 1 ≤ p) 
         (fun x ↦ iteratedFDeriv ℝ ⌊s⌋₊ ψ x - weakIteratedFDeriv μ ⊤ ⌊s⌋₊ f x) ≤ ε) := by
   set k := ⌊s⌋₊
   set σ := Int.fract s
-  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
+  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε
   have hfk : MemWkp μ ⊤ p k f := hf.memWkp
   have hfL : MemLp f p μ := by simpa using hf.memLp
   have hDf : ∀ j ≤ k, AEStronglyMeasurable (weakIteratedFDeriv μ ⊤ j f) μ := fun j hj ↦
@@ -475,7 +479,7 @@ theorem MemWsp.exists_testFunction_le (hf : MemWsp μ ⊤ p s f) (hp : 1 ≤ p) 
   set v := (b i).normed μ ⋆[lsm, μ] f
   have hv : ContDiff ℝ ∞ v := hfk.contDiff_normed_convolution hp _
   have hvp : ∀ j, MemLp (iteratedFDeriv ℝ j v) p μ := fun j ↦
-    memLp_iteratedFDeriv_normed_convolution _ hp hp' hfL j
+    memLp_iteratedFDeriv_normed_convolution _ hp hfL j
   have hvc : ∀ j, Continuous (iteratedFDeriv ℝ j v) := fun j ↦
     hv.continuous_iteratedFDeriv (by exact_mod_cast le_top)
   -- cutoff
@@ -513,11 +517,7 @@ theorem MemWsp.exists_testFunction_le (hf : MemWsp μ ⊤ p s f) (hp : 1 ≤ p) 
     rw [hsplit, ← ENNReal.add_halves ε]
     exact (eLpNorm_add_le (ε := E [×j]→L[ℝ] F) hp).trans (add_le_add (hm1 j hj') (hi1 j hj'))
   · rw [hsplit, ← ENNReal.add_halves ε]
-    refine (fracDiffENorm_add_le hp ?_ ?_).trans (add_le_add (hm2 hσ) (hi2 hσ))
-    · rw [Measure.restrict_univ]
-      exact (hcont k).aestronglyMeasurable
-    · rw [Measure.restrict_univ]
-      exact (hvc k).aestronglyMeasurable.sub (hDf k le_rfl)
+    exact (fracDiffENorm_add_le hp).trans (add_le_add (hm2 hσ) (hi2 hσ))
 
 /-- **Test functions are dense in `W^{s,p}(E)`** for `1 ≤ p < ∞` and every real `s`: for
 `f ∈ W^{s,p}(E; F)`, `s = k + σ`, there are test functions `φ n ∈ 𝓓(E, F)` with `D^j φ n → D^j f`
@@ -530,7 +530,7 @@ theorem MemWsp.exists_testFunction_tendsto (hf : MemWsp μ ⊤ p s f) (hp : 1 �
         (fun x ↦ iteratedFDeriv ℝ ⌊s⌋₊ (φ n) x - weakIteratedFDeriv μ ⊤ ⌊s⌋₊ f x)) atTop
           (𝓝 0)) := by
   choose φ hφ using fun n : ℕ ↦ hf.exists_testFunction_le hp hp'
-    (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ)))
+    (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ))).ne'
   have h0 : Tendsto (fun n : ℕ ↦ ENNReal.ofReal (1 / ((n : ℝ) + 1))) atTop (𝓝 0) := by
     simpa using ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
   exact ⟨φ, fun j hj ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0

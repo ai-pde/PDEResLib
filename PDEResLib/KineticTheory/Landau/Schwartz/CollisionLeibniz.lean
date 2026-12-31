@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Schwartz.Conservation
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
 /-!
 # Differentiating velocity convolutions of phase-space families
@@ -314,7 +313,8 @@ theorem LocPoly.clm (L : E × Vel d →L[ℝ] ℝ) {K : ℝ} (hL : ∀ p : E × 
       simp only [pow_one]
       nlinarith [mul_nonneg hK hv, mul_nonneg hLn hv, mul_nonneg (mul_nonneg hK hv) hR,
         mul_nonneg (mul_nonneg hLn hv) hR, mul_nonneg hK hR, mul_nonneg hLn hR]
-    · rw [iteratedFDeriv_const_of_ne (by omega)]; simp; positivity
+    · rw [iteratedFDeriv_const_of_ne (by omega)]; simp only [Pi.zero_apply, norm_zero, pow_one,
+        ge_iff_le]; positivity
 
 /-! ### The velocity convolution -/
 

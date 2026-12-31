@@ -237,17 +237,17 @@ theorem addHaar_inter_preimage_eq_zero_of_leftInvOn (hS : LipschitzOnWith L' S V
   refine measure_mono_null (fun x hx ↦ ?_) h0
   exact ⟨T x, ⟨hx.2, hmaps hx.1⟩, hleft hx.1⟩
 
-/-- **Domination for bi-Lipschitz maps**: if `T` is continuous on the open set `U` with
+/-- **Domination for bi-Lipschitz maps**: if `T` is continuous on the measurable set `U` with
 `T(U) ⊆ V` and has a left inverse `S` that is `L'`-Lipschitz on the open set `V`, then `T` pushes
 `μ` restricted to `U` forward to at most `L' ^ dim E • μ` restricted to `V`. -/
-theorem map_restrict_le_of_leftInvOn_of_lipschitzOnWith (hU : IsOpen U) (hV : IsOpen V)
+theorem map_restrict_le_of_leftInvOn_of_lipschitzOnWith (hU : MeasurableSet U) (hV : IsOpen V)
     (hTc : ContinuousOn T U) (hS : LipschitzOnWith L' S V) (hmaps : MapsTo T U V)
     (hleft : LeftInvOn S T U) :
     (μ.restrict U).map T ≤ ENNReal.ofReal ((L' : ℝ) ^ finrank ℝ E) • μ.restrict V := by
   rw [Measure.le_iff]
   intro t ht
-  rw [Measure.map_apply_of_aemeasurable (hTc.aemeasurable hU.measurableSet) ht,
-    Measure.restrict_apply' hU.measurableSet, smul_apply, smul_eq_mul,
+  rw [Measure.map_apply_of_aemeasurable (hTc.aemeasurable hU) ht,
+    Measure.restrict_apply' hU, smul_apply, smul_eq_mul,
     Measure.restrict_apply ht]
   calc μ (T ⁻¹' t ∩ U) ≤ μ (S '' (t ∩ V)) :=
         measure_mono fun x hx ↦ ⟨T x, ⟨hx.1, hmaps hx.2⟩, hleft hx.2⟩
@@ -273,7 +273,7 @@ theorem restrict_image_le_map_restrict_of_lipschitzOnWith (hU : IsOpen U)
 
 /-- **Bi-Lipschitz maps do not create null sets**: under the hypotheses of
 `map_restrict_le_of_leftInvOn_of_lipschitzOnWith`, `(μ.restrict U).map T ≪ μ.restrict V`. -/
-theorem map_restrict_absolutelyContinuous_of_leftInvOn (hU : IsOpen U) (hV : IsOpen V)
+theorem map_restrict_absolutelyContinuous_of_leftInvOn (hU : MeasurableSet U) (hV : IsOpen V)
     (hTc : ContinuousOn T U) (hS : LipschitzOnWith L' S V) (hmaps : MapsTo T U V)
     (hleft : LeftInvOn S T U) : (μ.restrict U).map T ≪ μ.restrict V :=
   absolutelyContinuous_map_of_map_le

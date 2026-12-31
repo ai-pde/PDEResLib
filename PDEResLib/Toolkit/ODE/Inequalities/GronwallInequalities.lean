@@ -4,7 +4,6 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Order.CompletePartialOrder
 
 /-!
 # Grönwall inequalities (differential form)
@@ -145,7 +144,9 @@ theorem le_add_integral_mul_exp_of_hasDerivAt_le_add_Icc {E E' F : ℝ → ℝ} 
       HasDerivAt (fun τ ↦ ∫ s in (0 : ℝ)..τ, F s) (F τ) τ := by
     intro τ hτ
     apply intervalIntegral.integral_hasDerivAt_right
-      (hFint.mono_set (by rw [uIcc_of_le hτ.1.le, uIcc_of_le hT]; exact Icc_subset_Icc le_rfl hτ.2.le))
+      (hFint.mono_set (by
+        rw [uIcc_of_le hτ.1.le, uIcc_of_le hT]
+        exact Icc_subset_Icc le_rfl hτ.2.le))
       (ContinuousOn.stronglyMeasurableAtFilter isOpen_Ioo (hFcont.mono Ioo_subset_Icc_self) τ hτ)
       (hFcont.continuousAt (Icc_mem_nhds hτ.1 hτ.2))
   have hanti : AntitoneOn g (Icc 0 T) := by

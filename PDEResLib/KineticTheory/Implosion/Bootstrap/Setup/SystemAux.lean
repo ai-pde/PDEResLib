@@ -1,12 +1,11 @@
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.Interface
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.RegularFM
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.ResidualMicro
-import PDEResLib.KineticTheory.Implosion.MicroLinear.ErrorForcing
 
 /-!
 # Nonlinear stability: `F_M`, `F_E` and the moment identities (BCGJVY §9.1)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. Auxiliary results for §9.1: Schwartz and
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. Auxiliary results for §9.1: Schwartz and
 smoothness properties of the basis and of `F_M`, the coordinates `feOf`, `P_M`/`P_m`/`F_E` of
 `g + F_M(W)`, Lemma 6.2 for families (`projMicro_residual_bs`), conservation
 (`pairV_nonlinSym_bs`), `E_ρ = E_P` (`FE_errorTerm_bs`), additivity of `L_{E,s}`
@@ -138,6 +137,7 @@ theorem FE_eq_feOf_pair_bs {s : ℝ} {g : PhaseFn} {X : Vel 3}
     B.FE s g X = feOf (fun j ↦ pairV (g X) (B.basis j s X)) := by
   rw [B.FE_eq_coords s g X hg]; rfl
 
+/-- The map `feOf` is additive. -/
 private theorem feOf_add (f g : Fin 5 → ℝ) : feOf (f + g) = feOf f + feOf g := by
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
   · simp only [feOf, Pi.add_apply, Prod.fst_add, add_div, add_smul]; abel
@@ -240,7 +240,7 @@ families) and `X` (`FMAux.LDX_mul`). Stated modulo the macroscopic subspace, the
 depend on the coefficient of `d_M` in the `P_M`-term of `L_mic` (6.7a); `hs` is not needed. -/
 theorem projMicro_residual_bs (Q : CollisionOperator) {η ε₀ : ℝ} {Fm : ℝ → PhaseFn}
     {W : ℝ → MacroField} (hFm : IsRegularFamily η Fm)
-    (hW : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 ↦ W p.1 p.2)) {s : ℝ} (hs : 0 < s) (X : Vel 3) :
+    (hW : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 ↦ W p.1 p.2)) {s : ℝ} (X : Vel 3) :
     ∃ c : Fin 5 → ℝ, ∀ V,
       B.projMicro s (B.residual Q ε₀ (fun τ Y U ↦ Fm τ Y U + B.FM τ (W τ) Y U) s) X V =
         deriv (fun τ ↦ B.projMicro τ (fun Y U ↦ Fm τ Y U + B.FM τ (W τ) Y U) X V) s -
@@ -340,19 +340,19 @@ theorem FE_errorTerm_bs (s : ℝ) (X : Vel 3) :
       = C⁻¹ ^ 2 * (B.errorM s X V * (‖V - B.Ubar X‖ ^ 2 / 3)) := fun V ↦ by
     rw [mul_inv_cancel_left₀ (hq V), hnV]; ring
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
-  · show ∫ V, (√(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V)) • B.Vring s X V = _
+  · change ∫ V, (√(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V)) • B.Vring s X V = _
     have e : ∀ V, (√(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V)) • B.Vring s X V =
         C⁻¹ • (B.errorM s X V • (V - B.Ubar X)) := fun V ↦ by
       rw [mul_inv_cancel_left₀ (hq V), Vring, smul_comm]
     simp_rw [e]
     rw [integral_smul, hU, smul_smul, errorMacro]
     congr 1; field_simp; rfl
-  · show ∫ V, √(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V) *
+  · change ∫ V, √(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V) *
       (‖B.Vring s X V‖ ^ 2 / 3) = _
     simp_rw [hc2]
     rw [integral_const_mul, hP, errorMacro]
     field_simp; rw [mul_comm]
-  · show ∫ V, √(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V) *
+  · change ∫ V, √(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V) *
       (1 - ‖B.Vring s X V‖ ^ 2 / 3) = _
     have e : ∀ V, √(B.M1 s X V) * ((√(B.M1 s X V))⁻¹ * B.errorM s X V) *
         (1 - ‖B.Vring s X V‖ ^ 2 / 3) =

@@ -56,12 +56,12 @@ open Besov.Cutoff (weight)
 
 /-- Comparison of real powers: if `b ≤ c a` and `a ≤ c b` with `c ≥ 1`, then
 `b^ℓ ≤ c^{|ℓ|} a^ℓ`. -/
-theorem rpow_le_rpow_abs_mul_rpow {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 1 ≤ c)
+theorem rpow_le_rpow_abs_mul_rpow {a b c : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hc : 1 ≤ c)
     (hba : b ≤ c * a) (hab : a ≤ c * b) (ℓ : ℝ) : b ^ ℓ ≤ c ^ |ℓ| * a ^ ℓ := by
   have hc0 : 0 < c := one_pos.trans_le hc
   rcases le_total 0 ℓ with hℓ | hℓ
   · rw [abs_of_nonneg hℓ, ← Real.mul_rpow hc0.le ha.le]
-    exact Real.rpow_le_rpow hb.le hba hℓ
+    exact Real.rpow_le_rpow hb hba hℓ
   · have h1 : a / c ≤ b := (div_le_iff₀ hc0).2 (by linarith)
     calc b ^ ℓ ≤ (a / c) ^ ℓ := Real.rpow_le_rpow_of_nonpos (div_pos ha hc0) h1 hℓ
       _ = c ^ |ℓ| * a ^ ℓ := by
@@ -96,7 +96,7 @@ theorem bracket_rpow_le_of_block_ne_zero (ℓ : ℝ) {j : ℕ} {v : E} (h : χ.b
   have h1 := two_pow_le_two_mul_bracket_of_block_ne_zero χ h
   have h2 := bracket_le_four_mul_two_pow_of_block_ne_zero χ h
   rw [mul_comm ℓ, Real.rpow_mul zero_le_two, Real.rpow_natCast]
-  exact rpow_le_rpow_abs_mul_rpow (pow_pos two_pos j) (bracket_pos v) (by norm_num) h2
+  exact rpow_le_rpow_abs_mul_rpow (pow_pos two_pos j) (bracket_pos v).le (by norm_num) h2
     (h1.trans (by linarith [bracket_pos v])) ℓ
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
@@ -106,7 +106,7 @@ theorem two_rpow_le_of_block_ne_zero (ℓ : ℝ) {j : ℕ} {v : E} (h : χ.block
   have h1 := two_pow_le_two_mul_bracket_of_block_ne_zero χ h
   have h2 := bracket_le_four_mul_two_pow_of_block_ne_zero χ h
   rw [mul_comm ℓ, Real.rpow_mul zero_le_two, Real.rpow_natCast]
-  exact rpow_le_rpow_abs_mul_rpow (bracket_pos v) (pow_pos two_pos j) (by norm_num)
+  exact rpow_le_rpow_abs_mul_rpow (bracket_pos v) (pow_pos two_pos j).le (by norm_num)
     (h1.trans (by linarith [bracket_pos v])) h2 ℓ
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in

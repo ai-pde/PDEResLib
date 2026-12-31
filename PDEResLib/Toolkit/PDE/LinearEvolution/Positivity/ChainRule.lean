@@ -133,14 +133,17 @@ section Steklov
 private def steklovKernel (h : ℝ) : ℝ → ℝ :=
   (Icc 0 h).indicator fun _ ↦ h⁻¹
 
+/-- The Steklov kernel is integrable. -/
 private theorem integrable_steklovKernel (h : ℝ) : Integrable (steklovKernel h) :=
   (integrableOn_const (C := h⁻¹) (s := Icc 0 h) (μ := volume)
     measure_Icc_lt_top.ne).integrable_indicator measurableSet_Icc
 
+/-- The Steklov kernel has integral `1`. -/
 private theorem integral_steklovKernel {h : ℝ} (hh : 0 < h) : ∫ s, steklovKernel h s = 1 := by
   rw [steklovKernel, integral_indicator measurableSet_Icc, setIntegral_const, Real.volume_real_Icc,
     max_eq_left (by linarith), sub_zero, smul_eq_mul, mul_inv_cancel₀ hh.ne']
 
+/-- The Steklov kernel is supported in `[-h, h]`. -/
 private theorem support_steklovKernel_subset (h : ℝ) :
     Function.support (steklovKernel h) ⊆ Metric.closedBall 0 h := by
   refine Set.support_indicator_subset.trans fun s hs ↦ ?_
@@ -187,7 +190,7 @@ theorem inner_continuousRep_sub_eq [p.HolderConjugate q] (hab : a < b) (h : G.Me
       (Eventually.of_forall fun τ ↦ by simp)
   have e := h.inner_continuousRep_eq hab hc hs ht
   have hrep : ∀ τ ∈ Icc a b, G.continuousRep a b (fun _ ↦ v) τ = G.ι v := fun τ hτ ↦
-    G.eqOn_continuousRep hab continuousOn_const (Eventually.of_forall fun _ ↦ rfl) hτ
+    G.eqOn_continuousRep hab.ne continuousOn_const (Eventually.of_forall fun _ ↦ rfl) hτ
   rw [hrep t ht, hrep s hs] at e
   simp only [Pi.zero_apply, zero_apply, add_zero] at e
   rw [inner_sub_left, e]
@@ -217,13 +220,15 @@ theorem le_add_two_mul_integral_of_subgradient (hab : a < b) (h : G.MemW a b 2 2
   have hfi : ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, IntervalIntegrable f volume x y := fun x hx y hy ↦
     (hf.mono (uIcc_subset_Icc hx hy)).intervalIntegrable
   set z : ℝ → V := fun τ ↦ N (u τ) with hzdef
-  have hz : MemLp z 2 μ := MemLp.of_le_mul h.memLp (hN.comp_aestronglyMeasurable h.memLp.aestronglyMeasurable)
+  have hz : MemLp z 2 μ :=
+    MemLp.of_le_mul h.memLp (hN.comp_aestronglyMeasurable h.memLp.aestronglyMeasurable)
     (Eventually.of_forall fun τ ↦ hNC (u τ))
   -- pairings with `z` are integrable on `(a, b)`
   have hpair : ∀ {F : ℝ → StrongDual ℝ V}, MemLp F 2 μ →
       IntegrableOn (fun τ ↦ F τ (z τ)) (Ioo a b) :=
     fun {F} hF ↦ (hF.norm.integrable_mul hz.norm).mono'
-      ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hF.aestronglyMeasurable hz.aestronglyMeasurable)
+      ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂
+      hF.aestronglyMeasurable hz.aestronglyMeasurable)
       (Eventually.of_forall fun τ ↦ (F _).le_opNorm _)
   have hii : ∀ {φ : ℝ → ℝ}, IntegrableOn φ (Ioo a b) → ∀ x ∈ Icc a b, ∀ y ∈ Icc a b,
       IntervalIntegrable φ volume x y := fun hφ x hx y hy ↦ by
@@ -233,7 +238,8 @@ theorem le_add_two_mul_integral_of_subgradient (hab : a < b) (h : G.MemW a b 2 2
   -- the Steklov averages of `w`
   set g : ℝ → StrongDual ℝ V := (Ioo a b).indicator w with hgdef
   have hg : MemLp g 2 volume :=
-    (memLp_indicator_iff_restrict (ε := StrongDual ℝ V) measurableSet_Ioo.nullMeasurableSet).2 h.memLp_deriv
+    (memLp_indicator_iff_restrict (ε := StrongDual ℝ V) measurableSet_Ioo.nullMeasurableSet).2
+      h.memLp_deriv
   set S : ℝ → ℝ → StrongDual ℝ V := fun ε ↦
     steklovKernel ε ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] g with hSdef
   have hS : ∀ ε, MemLp (S ε) 2 volume := fun ε ↦

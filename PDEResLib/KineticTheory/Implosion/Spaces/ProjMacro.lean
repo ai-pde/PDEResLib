@@ -60,7 +60,7 @@ theorem SpAux.projMacro_comm_L2 (B : Background) (Wt : SpatialWeight) (α β : M
     intro a ha
     have hmem : (a, (0 : MI)) ∈ miPairs (n - 1) := by
       refine mem_miPairs.2 ?_
-      show a.abs + MI.abs 0 ≤ n - 1
+      change a.abs + MI.abs 0 ≤ n - 1
       rw [miabs_zero]; omega
     have h := Finset.single_le_sum (f := fun p : MI × MI ↦ ∫⁻ V,
       ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2)) (fun _ _ ↦ zero_le) hmem
@@ -81,39 +81,39 @@ theorem SpAux.projMacro_comm_L2 (B : Background) (Wt : SpatialWeight) (α β : M
   have h4 : (4 : ℝ) ^ (lX α).length ≤ 4 ^ n := pow_le_pow_right₀ (by norm_num) hlα
   -- the three groups
   set r : Fin 5 → ℝ := fun i ↦ ∫ W, ∑ j : Fin N,
-      B'.Dab Wt s (cnt (partsNR (lX α))[j.1].1) 0 f X W *
-        B'.Dab Wt s (cnt (partsNR (lX α))[j.1].2) 0 (B'.basis i s) X W with hr
+      B'.Dab Wt s (cnt (partsNR (lX α))[j.val].1) 0 f X W *
+        B'.Dab Wt s (cnt (partsNR (lX α))[j.val].2) 0 (B'.basis i s) X W with hr
   have hG1 : ∫⁻ V, ENNReal.ofReal ((∑ i, r i * B'.Dab Wt s 0 β (B'.basis i s) X V) ^ 2) ≤
       ENNReal.ofReal C1 * S := by
     have hmem : ((0 : MI), β) ∈ miPairs n := mem_miPairs.2 (by simp [miabs_zero, n])
     have h := lint_sq_sum_le r (fun i V ↦ B'.Dab Wt s 0 β (B'.basis i s) X V)
-      (fun i ↦ cont_Dab_slice B' Wt s 0 β (sm_basis B' i s) X) hK0
+      (fun i ↦ cont_Dab_slice B' Wt s 0 β (sm_basis B' i s) X)
       (fun i ↦ hKi i (0, β) hmem) (E := ENNReal.ofReal (4 ^ n * K) * S) (fun i ↦ by
-        refine (coef_rest_le B' Wt s f (lX α) X hlα hK0 hfS (sm_basis B' i s)
+        refine (coef_rest_le B' Wt s f (lX α) X hlα hfS (sm_basis B' i s)
           (hKi i)).trans ?_
         exact mul_le_mul' (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right h4 hK0))
           (hS2 _ (by omega)))
     refine h.trans (le_of_eq ?_)
     rw [← mul_assoc, ← ENNReal.ofReal_mul (mul_nonneg (sq_nonneg _) hK0)]
   set c2 : Fin 5 × Fin N → ℝ := fun q ↦
-      (∫ W, B'.Dab Wt s (cnt (partsNR (lX α))[q.2.1].1) 0 f X W * B'.basis q.1 s X W) +
-        ∫ W, ∑ j : Fin (partsNR (partsNR (lX α))[q.2.1].1).length,
-          B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.1].1)[j.1].1) 0 f X W *
-            B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.1].1)[j.1].2) 0
+      (∫ W, B'.Dab Wt s (cnt (partsNR (lX α))[q.2.val].1) 0 f X W * B'.basis q.1 s X W) +
+        ∫ W, ∑ j : Fin (partsNR (partsNR (lX α))[q.2.val].1).length,
+          B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.val].1)[j.val].1) 0 f X W *
+            B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.val].1)[j.val].2) 0
               (B'.basis q.1 s) X W with hc2
   have hG2 : ∫⁻ V, ENNReal.ofReal ((∑ q : Fin 5 × Fin N, c2 q *
-      B'.Dab Wt s (cnt (partsNR (lX α))[q.2.1].2) β (B'.basis q.1 s) X V) ^ 2) ≤
+      B'.Dab Wt s (cnt (partsNR (lX α))[q.2.val].2) β (B'.basis q.1 s) X V) ^ 2) ≤
       ENNReal.ofReal C2 * S := by
     have hcoef : ∀ q : Fin 5 × Fin N, ENNReal.ofReal (c2 q ^ 2) ≤
         ENNReal.ofReal (2 * K + 2 * (4 ^ n * K)) * S := by
       intro q
-      obtain ⟨-, -, h3⟩ := partsNR_spec (lX α) _ (List.getElem_mem q.2.2)
+      obtain ⟨-, -, h3⟩ := partsNR_spec (lX α) _ (List.getElem_mem q.2.isLt)
       rw [length_lX] at h3
-      set l := (partsNR (lX α))[q.2.1].1
+      set l := (partsNR (lX α))[q.2.val].1
       have hl : l.length ≤ n := by omega
       have e1 := (coef_first_le B' Wt s (cnt l) X hfS (sm_basis B' q.1 s) (hΦL2 q.1)).trans
         (mul_le_mul_right (hS1 (cnt l) (by rw [miabs_cnt]; omega)) (ENNReal.ofReal K))
-      have e2 := (coef_rest_le B' Wt s f l X hl hK0 hfS (sm_basis B' q.1 s) (hKi q.1)).trans
+      have e2 := (coef_rest_le B' Wt s f l X hl hfS (sm_basis B' q.1 s) (hKi q.1)).trans
         (mul_le_mul' (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
           (pow_le_pow_right₀ (by norm_num) hl) hK0)) (hS2 _ (by omega)))
       have e3 := (ofReal_sq_add_le _ _).trans (add_le_add (mul_le_mul_right e1 2)
@@ -124,18 +124,18 @@ theorem SpAux.projMacro_comm_L2 (B : Background) (Wt : SpatialWeight) (α β : M
         ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
       ring
     have hψ : ∀ q : Fin 5 × Fin N, ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s
-        (cnt (partsNR (lX α))[q.2.1].2) β (B'.basis q.1 s) X V ^ 2) ≤ ENNReal.ofReal K := by
+        (cnt (partsNR (lX α))[q.2.val].2) β (B'.basis q.1 s) X V ^ 2) ≤ ENNReal.ofReal K := by
       intro q
-      have hc := cnt_le_of_parts (List.getElem_mem q.2.2)
+      have hc := cnt_le_of_parts (List.getElem_mem q.2.isLt)
       rw [length_lX] at hc
-      have hmem : (cnt (partsNR (lX α))[q.2.1].2, β) ∈ miPairs n := mem_miPairs.2 (by
-        show (cnt (partsNR (lX α))[q.2.1].2).abs + β.abs ≤ n
+      have hmem : (cnt (partsNR (lX α))[q.2.val].2, β) ∈ miPairs n := mem_miPairs.2 (by
+        change (cnt (partsNR (lX α))[q.2.val].2).abs + β.abs ≤ n
         omega)
-      exact hKi q.1 (cnt (partsNR (lX α))[q.2.1].2, β) hmem
+      exact hKi q.1 (cnt (partsNR (lX α))[q.2.val].2, β) hmem
     have h := lint_sq_sum_le c2 (fun q V ↦ B'.Dab Wt s
-        (cnt (partsNR (lX α))[q.2.1].2) β (B'.basis q.1 s) X V)
-      (fun q ↦ cont_Dab_slice B' Wt s (cnt (partsNR (lX α))[q.2.1].2) β (sm_basis B' q.1 s) X)
-      hK0 hψ hcoef
+        (cnt (partsNR (lX α))[q.2.val].2) β (B'.basis q.1 s) X V)
+      (fun q ↦ cont_Dab_slice B' Wt s (cnt (partsNR (lX α))[q.2.val].2) β (sm_basis B' q.1 s) X) hψ
+        hcoef
     refine h.trans (le_of_eq ?_)
     rw [← mul_assoc, ← ENNReal.ofReal_mul (mul_nonneg (sq_nonneg _) hK0)]
   have hG3 : ∫⁻ V, ENNReal.ofReal ((∑ i, (∫ W, B'.Dab Wt s α 0 f X W * B'.basis i s X W) *
@@ -167,14 +167,14 @@ theorem SpAux.projMacro_comm_L2 (B : Background) (Wt : SpatialWeight) (α β : M
       rintro (i | i)
       · exact (coef_first_le B' Wt s α X hfS (sm_basis B' i s) (hΦL2 i)).trans
           (mul_le_mul_right (hS1 α hαn) _)
-      · show ENNReal.ofReal ((-∫ W, B'.Dab Wt s α β f X W * B'.basis i s X W) ^ 2) ≤ _
+      · change ENNReal.ofReal ((-∫ W, B'.Dab Wt s α β f X W * B'.basis i s X W) ^ 2) ≤ _
         rw [neg_sq, ibp_Dab B' Wt hs hf i α β X, mul_pow, ← pow_mul, mul_comm β.abs 2,
           pow_mul, neg_one_sq, one_pow, one_mul]
         refine (ofReal_sq_integral_mul_le (cont_Dab_slice B' Wt s α 0 hfS X)
           (cont_Dab_slice B' Wt s 0 β (sm_basis B' i s) X)).trans ?_
         rw [mul_comm]
         exact mul_le_mul' (hKi i (0, β) hmem) (hS1 α hαn)
-    have h := lint_sq_sum_le c3 ψ3 hcont hK0 hψb hcb
+    have h := lint_sq_sum_le c3 ψ3 hcont hψb hcb
     have e : ∀ V, (∑ i, (∫ W, B'.Dab Wt s α 0 f X W * B'.basis i s X W) *
         B'.Dab Wt s 0 β (B'.basis i s) X V - ∑ i, (∫ W, B'.Dab Wt s α β f X W *
           B'.basis i s X W) * B'.basis i s X V) = ∑ t, c3 t * ψ3 t V := by
@@ -192,7 +192,7 @@ theorem SpAux.projMacro_comm_L2 (B : Background) (Wt : SpatialWeight) (α β : M
   have hexp : ∀ V, B'.Dab Wt s α β (B'.projMacro s f) X V -
       B'.projMacro s (B'.Dab Wt s α β f) X V =
       (∑ i, r i * B'.Dab Wt s 0 β (B'.basis i s) X V) + ((∑ q : Fin 5 × Fin N, c2 q *
-        B'.Dab Wt s (cnt (partsNR (lX α))[q.2.1].2) β (B'.basis q.1 s) X V) + G3 V) := by
+        B'.Dab Wt s (cnt (partsNR (lX α))[q.2.val].2) β (B'.basis q.1 s) X V) + G3 V) := by
     intro V
     rw [hr, hc2, hG3def]
     exact comm_expand B' Wt hs hf α β X V
@@ -201,11 +201,11 @@ theorem SpAux.projMacro_comm_L2 (B : Background) (Wt : SpatialWeight) (α β : M
     continuous_finsetSum _ fun i _ ↦
       continuous_const.mul (cont_Dab_slice B' Wt s 0 β (sm_basis B' i s) X)
   have hc2' : Continuous fun V ↦ ∑ q : Fin 5 × Fin N, c2 q *
-      B'.Dab Wt s (cnt (partsNR (lX α))[q.2.1].2) β (B'.basis q.1 s) X V :=
+      B'.Dab Wt s (cnt (partsNR (lX α))[q.2.val].2) β (B'.basis q.1 s) X V :=
     continuous_finsetSum _ fun q _ ↦ continuous_const.mul
-      (cont_Dab_slice B' Wt s (cnt (partsNR (lX α))[q.2.1].2) β (sm_basis B' q.1 s) X)
+      (cont_Dab_slice B' Wt s (cnt (partsNR (lX α))[q.2.val].2) β (sm_basis B' q.1 s) X)
   have k1 := lint_sq_add_le (G := fun V ↦ (∑ q : Fin 5 × Fin N, c2 q *
-        B'.Dab Wt s (cnt (partsNR (lX α))[q.2.1].2) β (B'.basis q.1 s) X V) + G3 V) hc1
+        B'.Dab Wt s (cnt (partsNR (lX α))[q.2.val].2) β (B'.basis q.1 s) X V) + G3 V) hc1
   have k2 := lint_sq_add_le (G := G3) hc2'
   refine k1.trans ((add_le_add (mul_le_mul_right hG1 2) (mul_le_mul_right (k2.trans
     (add_le_add (mul_le_mul_right hG2 2) (mul_le_mul_right hG3 2))) 2)).trans (le_of_eq ?_))
@@ -277,7 +277,7 @@ theorem ddL_eV_slice {g : PhaseFn} (hg : Sm g) (l : List (Fin 3)) (X V : Vel 3) 
   | nil => rfl
   | cons i l ih =>
     have hfun : (ddL (l.map eV) g X) = dXL l (g X) := funext fun W ↦ ih W
-    show fderiv ℝ (jt (ddL (l.map eV) g)) (X, V) (eV i) =
+    change fderiv ℝ (jt (ddL (l.map eV) g)) (X, V) (eV i) =
       fderiv ℝ (dXL l (g X)) V (EuclideanSpace.single i 1)
     rw [eV, fderiv_jt_apply (hg.ddLs _), map_zero, zero_add, hfun]
 
@@ -290,7 +290,7 @@ theorem dXL_affine {h : Vel 3 → ℝ} (hh : ContDiff ℝ ∞ h) (U : Vel 3) (c 
   | cons i l ih =>
     have hfun : dXL l (fun w ↦ h (U + c • w)) = fun w ↦ c ^ l.length * dXL l h (U + c • w) :=
       funext ih
-    show fderiv ℝ (dXL l (fun w ↦ h (U + c • w))) w (EuclideanSpace.single i 1) =
+    change fderiv ℝ (dXL l (fun w ↦ h (U + c • w))) w (EuclideanSpace.single i 1) =
       c ^ (l.length + 1) * fderiv ℝ (dXL l h) (U + c • w) (EuclideanSpace.single i 1)
     have hd : DifferentiableAt ℝ (dXL l h) (U + c • w) :=
       ((contDiff_dXL hh l).differentiable (by simp)) _
@@ -399,7 +399,8 @@ theorem dXL_slice_Dab (B' : Background) (Wt : SpatialWeight) (s : ℝ) {g : Phas
   have hP : Sm (pdXV a b g) := by rw [pdXV_eq hg]; exact hg.ddLs _
   have e : B'.Dab Wt s a b g = mulX (fun Y ↦ Wt.φ Y ^ a.abs * B'.Cs s Y ^ b.abs)
       (pdXV a b g) := rfl
-  rw [← ddL_eV_slice (sm_Dab B' Wt s a b hg), e, ddL_eV_mulX hw hP, ddL_eV_pdXV hg]
+  rw [← ddL_eV_slice (sm_Dab B' Wt s a b hg), e, ddL_eV_mulX (hw.differentiable (by simp)) hP,
+    ddL_eV_pdXV hg]
   simp only [mulX, Dab, miabs_add, miabs_cnt, pow_add]
   ring
 
@@ -603,7 +604,7 @@ theorem sigma_Dab_basis_le (B : Background) (Q : CollisionOperator) (Wt : Spatia
     rw [e3]
     have hmem : (p.1, p.2 + cnt [k]) ∈ miPairs (n + 1) := by
       refine mem_miPairs.2 ?_
-      show p.1.abs + (p.2 + cnt [k]).abs ≤ n + 1
+      change p.1.abs + (p.2 + cnt [k]).abs ≤ n + 1
       rw [miabs_add, miabs_cnt]; simp; omega
     have h := hK B' hB' s hs X (U + c • w) i _ hmem
     rw [Vring_affine, sqrtM1_affine] at h
@@ -798,6 +799,118 @@ theorem sigma_zero (B' : Background) (Q : CollisionOperator) (s : ℝ) (X : Vel 
 end FMAux
 
 
+namespace FMAux
+
+open PhaseCalc
+
+/-- The number of terms of the Leibniz expansion of a list of length at most `n` is at most
+`2 ^ n`; the bound of its square. -/
+private theorem length_partsNR_sq_le {n : ℕ} {l : List (Fin 3)} (hl : l.length ≤ n) :
+    ((partsNR l).length : ℝ) ^ 2 ≤ 4 ^ n := by
+  have h := length_partsNR l
+  have h2 : (partsNR l).length ≤ 2 ^ n :=
+    (Nat.le.intro h).trans (Nat.pow_le_pow_right (by norm_num) hl)
+  have h3 : ((partsNR l).length : ℝ) ≤ 2 ^ n := by exact_mod_cast h2
+  calc ((partsNR l).length : ℝ) ^ 2 ≤ (2 ^ n) ^ 2 := by gcongr
+    _ = 4 ^ n := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
+
+/-- **The lower-order sums in the expansion of the commutator**: the moment of the sum over the
+proper parts of `l` is bounded by the sum `Sσ` of the lower-order `σ`-norms. -/
+private theorem coef_partsNR_sigma_le (B' : Background) (Q : CollisionOperator)
+    (Wt : SpatialWeight) (s : ℝ) (X : Vel 3) (f : PhaseFn) (i : Fin 5) {n m : ℕ}
+    {l : List (Fin 3)} (hl : l.length ≤ n)
+    (hgS : ∀ a : MI, IsSchwartzFn (fun w ↦ B'.Dab Wt s a 0 f X (B'.Ubar X + B'.Cs s X • w)))
+    (hgc : ∀ a : MI, Continuous (B'.Dab Wt s a 0 f X))
+    (hΦc : ∀ a b : MI, Continuous (B'.Dab Wt s a b (B'.basis i s) X)) {Kχ : ℝ}
+    (hχ : ∀ p : MI × MI, p ∈ miPairs n → ∀ V, |B'.Dab Wt s p.1 p.2 (B'.basis i s) X V| ≤
+      Kχ * bracket (B'.Vring s X V) ^ m * √(B'.M1 s X V))
+    {Cg : ℝ} (hCg0 : 0 ≤ Cg) (hCg : ∀ g, IsSchwartzFn g →
+      ∫⁻ v, ENNReal.ofReal (bracket v ^ Q.gain * g v ^ 2) ≤ ENNReal.ofReal Cg * Q.dissNormSq g)
+    {Mμ : ℝ} (hMμ : ∫⁻ w : Vel 3, ENNReal.ofReal (bracket w ^ (2 * (m + ⌈|Q.gain|⌉₊)) * mu w) ≤
+      ENNReal.ofReal Mμ) (hCgK : 0 ≤ Cg * Kχ ^ 2 * Mμ) {Sσ : ℝ≥0∞}
+    (hS1 : ∀ a : MI, a.abs ≤ n - 1 → B'.sigmaNormSq Q s X (B'.Dab Wt s a 0 f X) ≤ Sσ) :
+    ENNReal.ofReal ((∫ W, ∑ j : Fin (partsNR l).length,
+      B'.Dab Wt s (cnt ((partsNR l)[j.val]'j.isLt).1) 0 f X W *
+        B'.Dab Wt s (cnt ((partsNR l)[j.val]'j.isLt).2) 0 (B'.basis i s) X W) ^ 2) *
+      ENNReal.ofReal (B'.Cs s X ^ (Q.γ + 3)) ≤
+        ENNReal.ofReal (4 ^ n * (Cg * Kχ ^ 2 * Mμ)) * Sσ := by
+  have h := coef_sigma_le B' Q s X (Finset.univ : Finset (Fin (partsNR l).length))
+    (fun j ↦ B'.Dab Wt s (cnt ((partsNR l)[j.val]'j.isLt).1) 0 f X)
+    (fun j ↦ B'.Dab Wt s (cnt ((partsNR l)[j.val]'j.isLt).2) 0 (B'.basis i s) X)
+    (fun j ↦ hgS (cnt ((partsNR l)[j.val]'j.isLt).1))
+      (fun j ↦ hgc (cnt ((partsNR l)[j.val]'j.isLt).1))
+    (fun j ↦ hΦc (cnt ((partsNR l)[j.val]'j.isLt).2) 0) (fun j V ↦ by
+      have hc := cnt_le_of_parts (List.getElem_mem j.isLt)
+      have hmem : (cnt ((partsNR l)[j.val]'j.isLt).2, (0 : MI)) ∈ miPairs n := by
+        refine mem_miPairs.2 ?_
+        change (cnt ((partsNR l)[j.val]'j.isLt).2).abs + MI.abs 0 ≤ n
+        rw [miabs_zero]; omega
+      exact hχ (cnt ((partsNR l)[j.val]'j.isLt).2, 0) hmem V) hCg0 hCg hMμ
+  refine h.trans ?_
+  have hsum : ∑ j : Fin (partsNR l).length,
+      B'.sigmaNormSq Q s X (B'.Dab Wt s (cnt ((partsNR l)[j.val]'j.isLt).1) 0 f X) ≤
+        ((partsNR l).length : ℝ≥0∞) * Sσ := by
+    calc _ ≤ ∑ _j : Fin (partsNR l).length, Sσ := Finset.sum_le_sum fun j _ ↦ by
+          obtain ⟨-, -, h3⟩ := partsNR_spec l _ (List.getElem_mem j.isLt)
+          exact hS1 _ (by rw [miabs_cnt]; omega)
+      _ = _ := by simp
+  calc ENNReal.ofReal ((Finset.univ : Finset (Fin (partsNR l).length)).card *
+        (Cg * Kχ ^ 2 * Mμ)) * ∑ j : Fin (partsNR l).length,
+          B'.sigmaNormSq Q s X (B'.Dab Wt s (cnt ((partsNR l)[j.val]'j.isLt).1) 0 f X)
+      ≤ ENNReal.ofReal ((partsNR l).length * (Cg * Kχ ^ 2 * Mμ)) *
+          (((partsNR l).length : ℝ≥0∞) * Sσ) := by
+        rw [Finset.card_univ, Fintype.card_fin]; gcongr
+    _ = ENNReal.ofReal (((partsNR l).length : ℝ) ^ 2 * (Cg * Kχ ^ 2 * Mμ)) * Sσ := by
+        rw [← ENNReal.ofReal_natCast, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
+        congr 2; ring
+    _ ≤ _ := by gcongr; exact length_partsNR_sq_le hl
+
+/-- The bound of the square of a sum of two coefficients, from the bounds `K` and `M * K`, `1 ≤ M`,
+of the two. -/
+private theorem ofReal_sq_add_mul_le {a b K M : ℝ} {y S : ℝ≥0∞} (hK : 0 ≤ K) (hM : 1 ≤ M)
+    (ha : ENNReal.ofReal (a ^ 2) * y ≤ ENNReal.ofReal K * S)
+    (hb : ENNReal.ofReal (b ^ 2) * y ≤ ENNReal.ofReal (M * K) * S) :
+    ENNReal.ofReal ((a + b) ^ 2) * y ≤ ENNReal.ofReal (4 * M * K) * S := by
+  calc ENNReal.ofReal ((a + b) ^ 2) * y
+      ≤ (2 * ENNReal.ofReal (a ^ 2) + 2 * ENNReal.ofReal (b ^ 2)) * y := by
+        gcongr; exact ofReal_sq_add_le a b
+    _ ≤ 2 * (ENNReal.ofReal K * S) + 2 * (ENNReal.ofReal (M * K) * S) := by
+        rw [add_mul, mul_assoc, mul_assoc]
+        gcongr
+    _ ≤ 2 * (ENNReal.ofReal (M * K) * S) + 2 * (ENNReal.ofReal (M * K) * S) := by
+        gcongr
+        exact le_mul_of_one_le_left hK hM
+    _ = (2 + 2) * ENNReal.ofReal (M * K) * S := by ring
+    _ = ENNReal.ofReal (4 * M * K) * S := by
+        rw [show (2 + 2 : ℝ≥0∞) = ENNReal.ofReal 4 by norm_num,
+          ← ENNReal.ofReal_mul (by norm_num), mul_assoc]
+
+/-- The final summation: a sum of products `c t ^ 2 * p t` is bounded if `p t ≤ Cψ y` and
+`c t ^ 2 * y ≤ Cc S`. -/
+private theorem card_mul_sum_mul_le {ι : Type*} [Fintype ι] {c : ι → ℝ} {p : ι → ℝ≥0∞}
+    {y S : ℝ≥0∞} {Cψ Cc : ℝ} (hCψ : 0 ≤ Cψ)
+    (hc : ∀ t, ENNReal.ofReal (c t ^ 2) * y ≤ ENNReal.ofReal Cc * S)
+    (hp : ∀ t, p t ≤ ENNReal.ofReal Cψ * y) :
+    (Fintype.card ι : ℝ≥0∞) * ∑ t, ENNReal.ofReal (c t ^ 2) * p t ≤
+      ENNReal.ofReal ((Fintype.card ι : ℝ) * (Fintype.card ι * (Cψ * Cc))) * S := by
+  calc (Fintype.card ι : ℝ≥0∞) * ∑ t, ENNReal.ofReal (c t ^ 2) * p t
+      ≤ (Fintype.card ι : ℝ≥0∞) * ∑ _t : ι, ENNReal.ofReal Cψ * (ENNReal.ofReal Cc * S) := by
+        refine mul_le_mul_right (Finset.sum_le_sum fun t _ ↦ ?_) _
+        calc ENNReal.ofReal (c t ^ 2) * p t
+            ≤ ENNReal.ofReal (c t ^ 2) * (ENNReal.ofReal Cψ * y) := by gcongr; exact hp t
+          _ = ENNReal.ofReal Cψ * (ENNReal.ofReal (c t ^ 2) * y) := by ring
+          _ ≤ _ := mul_le_mul_right (hc t) _
+    _ = _ := by
+        have e : ENNReal.ofReal ((Fintype.card ι : ℝ) * ((Fintype.card ι : ℝ) * (Cψ * Cc))) =
+            (Fintype.card ι : ℝ≥0∞) * ((Fintype.card ι : ℝ≥0∞) *
+              (ENNReal.ofReal Cψ * ENNReal.ofReal Cc)) := by
+          rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
+            ENNReal.ofReal_mul hCψ, ENNReal.ofReal_natCast]
+        rw [e, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+        ring
+
+end FMAux
+
 /-- **BCGJVY (C.13) with `N = 0`.** Pointwise in `X`,
 `‖R_{α,β}(X, ·)‖_σ ≲ ‖D^{<|α|+|β|} f(X, ·)‖_σ`. Proof in the paper: the expansion of `R_{α,β}` used
 for (C.12) writes it as a finite combination of `D_{α',β'}Φᵢ` with coefficients
@@ -843,7 +956,7 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
     intro a ha
     have hmem : (a, (0 : MI)) ∈ miPairs (n - 1) := by
       refine mem_miPairs.2 ?_
-      show a.abs + MI.abs 0 ≤ n - 1
+      change a.abs + MI.abs 0 ≤ n - 1
       rw [miabs_zero]; omega
     have h := Finset.single_le_sum (f := fun p : MI × MI ↦
       B'.sigmaNormSq Q s X (B'.Dab Wt s p.1 p.2 f X)) (fun _ _ ↦ zero_le) hmem
@@ -864,51 +977,9 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
   have hΦc : ∀ (i : Fin 5) (a b : MI), Continuous (B'.Dab Wt s a b (B'.basis i s) X) :=
     fun i a b ↦ cont_Dab_slice B' Wt s a b (sm_basis B' i s) X
   have hCgK : 0 ≤ Cg * Kχ ^ 2 * Mμ := by positivity
-  have hN : ∀ l : List (Fin 3), l.length ≤ n → ((partsNR l).length : ℝ) ^ 2 ≤ 4 ^ n := by
-    intro l hl
-    have h := length_partsNR l
-    have h2 : (partsNR l).length ≤ 2 ^ n :=
-      (Nat.le.intro h).trans (Nat.pow_le_pow_right (by norm_num) hl)
-    have h3 : ((partsNR l).length : ℝ) ≤ 2 ^ n := by exact_mod_cast h2
-    calc ((partsNR l).length : ℝ) ^ 2 ≤ (2 ^ n) ^ 2 := by gcongr
-      _ = 4 ^ n := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
   -- the lower-order sums
-  have hrest : ∀ (i : Fin 5) (l : List (Fin 3)), l.length ≤ n →
-      ENNReal.ofReal ((∫ W, ∑ j : Fin (partsNR l).length,
-        B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).1) 0 f X W *
-          B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).2) 0 (B'.basis i s) X W) ^ 2) *
-        ENNReal.ofReal (B'.Cs s X ^ (Q.γ + 3)) ≤
-          ENNReal.ofReal (4 ^ n * (Cg * Kχ ^ 2 * Mμ)) * Sσ := by
-    intro i l hl
-    have h := coef_sigma_le B' Q s X (Finset.univ : Finset (Fin (partsNR l).length))
-      (fun j ↦ B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).1) 0 f X)
-      (fun j ↦ B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).2) 0 (B'.basis i s) X)
-      (fun j ↦ hgS (cnt ((partsNR l)[j.1]'j.2).1)) (fun j ↦ hgc (cnt ((partsNR l)[j.1]'j.2).1))
-      (fun j ↦ hΦc i (cnt ((partsNR l)[j.1]'j.2).2) 0) (fun j V ↦ by
-        have hc := cnt_le_of_parts (List.getElem_mem j.2)
-        have hmem : (cnt ((partsNR l)[j.1]'j.2).2, (0 : MI)) ∈ miPairs n := by
-          refine mem_miPairs.2 ?_
-          show (cnt ((partsNR l)[j.1]'j.2).2).abs + MI.abs 0 ≤ n
-          rw [miabs_zero]; omega
-        exact hχ i (cnt ((partsNR l)[j.1]'j.2).2, 0) hmem V) hCg0.le hCg hMμ
-    refine h.trans ?_
-    have hsum : ∑ j : Fin (partsNR l).length,
-        B'.sigmaNormSq Q s X (B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).1) 0 f X) ≤
-          ((partsNR l).length : ℝ≥0∞) * Sσ := by
-      calc _ ≤ ∑ _j : Fin (partsNR l).length, Sσ := Finset.sum_le_sum fun j _ ↦ by
-            obtain ⟨-, -, h3⟩ := partsNR_spec l _ (List.getElem_mem j.2)
-            exact hS1 _ (by rw [miabs_cnt]; omega)
-        _ = _ := by simp
-    calc ENNReal.ofReal ((Finset.univ : Finset (Fin (partsNR l).length)).card *
-          (Cg * Kχ ^ 2 * Mμ)) * ∑ j : Fin (partsNR l).length,
-            B'.sigmaNormSq Q s X (B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).1) 0 f X)
-        ≤ ENNReal.ofReal ((partsNR l).length * (Cg * Kχ ^ 2 * Mμ)) *
-            (((partsNR l).length : ℝ≥0∞) * Sσ) := by
-          rw [Finset.card_univ, Fintype.card_fin]; gcongr
-      _ = ENNReal.ofReal (((partsNR l).length : ℝ) ^ 2 * (Cg * Kχ ^ 2 * Mμ)) * Sσ := by
-          rw [← ENNReal.ofReal_natCast, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-          congr 2; ring
-      _ ≤ _ := by gcongr; exact hN l hl
+  have hrest := fun (i : Fin 5) (l : List (Fin 3)) (hl : l.length ≤ n) ↦
+    coef_partsNR_sigma_le B' Q Wt s X f i hl hgS hgc (hΦc i) (hχ i) hCg0.le hCg hMμ hCgK hS1
   have hfirst : ∀ (i : Fin 5) (a b : MI), a.abs ≤ n - 1 → (b, (0 : MI)) ∈ miPairs n →
       ENNReal.ofReal ((∫ W, B'.Dab Wt s a 0 f X W * B'.Dab Wt s b 0 (B'.basis i s) X W) ^ 2) *
         ENNReal.ofReal (B'.Cs s X ^ (Q.γ + 3)) ≤ ENNReal.ofReal (Cg * Kχ ^ 2 * Mμ) * Sσ := by
@@ -917,13 +988,14 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
       hCg0.le hCg hMμ).trans (by gcongr; exact hS1 a ha)
   -- the expansion as one finite combination
   let r : Fin 5 → ℝ := fun i ↦ ∫ W, ∑ j : Fin N,
-      B'.Dab Wt s (cnt ((partsNR (lX α))[j.1]'j.2).1) 0 f X W *
-        B'.Dab Wt s (cnt ((partsNR (lX α))[j.1]'j.2).2) 0 (B'.basis i s) X W
+      B'.Dab Wt s (cnt ((partsNR (lX α))[j.val]'j.isLt).1) 0 f X W *
+        B'.Dab Wt s (cnt ((partsNR (lX α))[j.val]'j.isLt).2) 0 (B'.basis i s) X W
   let c2 : Fin 5 × Fin N → ℝ := fun q ↦
-      (∫ W, B'.Dab Wt s (cnt ((partsNR (lX α))[q.2.1]'q.2.2).1) 0 f X W * B'.basis q.1 s X W) +
-        ∫ W, ∑ j : Fin (partsNR ((partsNR (lX α))[q.2.1]'q.2.2).1).length,
-          B'.Dab Wt s (cnt ((partsNR ((partsNR (lX α))[q.2.1]'q.2.2).1)[j.1]'j.2).1) 0 f X W *
-            B'.Dab Wt s (cnt ((partsNR ((partsNR (lX α))[q.2.1]'q.2.2).1)[j.1]'j.2).2) 0
+      (∫ W, B'.Dab Wt s (cnt ((partsNR (lX α))[q.2.val]'q.2.isLt).1) 0 f X W * B'.basis q.1 s X W) +
+        ∫ W, ∑ j : Fin (partsNR ((partsNR (lX α))[q.2.val]'q.2.isLt).1).length,
+          B'.Dab Wt s (cnt ((partsNR ((partsNR (lX α))[q.2.val]'q.2.isLt).1)[j.val]'j.isLt).1) 0 f X
+          W *
+            B'.Dab Wt s (cnt ((partsNR ((partsNR (lX α))[q.2.val]'q.2.isLt).1)[j.val]'j.isLt).2) 0
               (B'.basis q.1 s) X W
   let c3 : Fin 5 ⊕ Fin 5 → ℝ := fun t ↦ if β = 0 then 0 else Sum.elim
       (fun i ↦ ∫ W, B'.Dab Wt s α 0 f X W * B'.basis i s X W)
@@ -932,7 +1004,8 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
       (fun i ↦ B'.Dab Wt s 0 β (B'.basis i s) X) (fun i ↦ B'.basis i s X)
   let cc : ι → ℝ := Sum.elim r (Sum.elim c2 c3)
   let ψψ : ι → Vel 3 → ℝ := Sum.elim (fun i ↦ B'.Dab Wt s 0 β (B'.basis i s) X)
-    (Sum.elim (fun q ↦ B'.Dab Wt s (cnt ((partsNR (lX α))[q.2.1]'q.2.2).2) β (B'.basis q.1 s) X) ψ3)
+    (Sum.elim (fun q ↦ B'.Dab Wt s (cnt ((partsNR (lX α))[q.2.val]'q.2.isLt).2) β
+    (B'.basis q.1 s) X) ψ3)
   have hR : (fun V ↦ B'.Dab Wt s α β (B'.projMacro s f) X V -
       B'.projMacro s (B'.Dab Wt s α β f) X V) = fun V ↦ ∑ t, cc t * ψψ t V := by
     funext V
@@ -961,12 +1034,12 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
     have h0β : ((0 : MI), β) ∈ miPairs n := mem_miPairs.2 (by simp [miabs_zero, n])
     rintro (i | q | i | i)
     · exact hCψ B' hB' s hs X i (0, β) h0β
-    · have hc := cnt_le_of_parts (List.getElem_mem q.2.2)
+    · have hc := cnt_le_of_parts (List.getElem_mem q.2.isLt)
       rw [length_lX] at hc
-      have hmem : (cnt ((partsNR (lX α))[q.2.1]'q.2.2).2, β) ∈ miPairs n := mem_miPairs.2 (by
-        show (cnt ((partsNR (lX α))[q.2.1]'q.2.2).2).abs + β.abs ≤ n
+      have hmem : (cnt ((partsNR (lX α))[q.2.val]'q.2.isLt).2, β) ∈ miPairs n := mem_miPairs.2 (by
+        change (cnt ((partsNR (lX α))[q.2.val]'q.2.isLt).2).abs + β.abs ≤ n
         omega)
-      exact hCψ B' hB' s hs X q.1 (cnt ((partsNR (lX α))[q.2.1]'q.2.2).2, β) hmem
+      exact hCψ B' hB' s hs X q.1 (cnt ((partsNR (lX α))[q.2.val]'q.2.isLt).2, β) hmem
     · exact hCψ B' hB' s hs X i (0, β) h0β
     · have h := hCψ B' hB' s hs X i (0, 0) (mem_miPairs.2 (by simp [miabs_zero]))
       simp only [Dab_zero] at h
@@ -975,7 +1048,6 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
   have hcb : ∀ t, ENNReal.ofReal (cc t ^ 2) * ENNReal.ofReal (B'.Cs s X ^ (Q.γ + 3)) ≤
       ENNReal.ofReal Cc * Sσ := by
     have h4n : (1 : ℝ) ≤ 4 ^ n := one_le_pow₀ (by norm_num)
-    have hCc4 : Cc / 4 = 4 ^ n * (Cg * Kχ ^ 2 * Mμ) := by simp only [Cc]; ring
     have hCc1 : 4 ^ n * (Cg * Kχ ^ 2 * Mμ) ≤ Cc := by
       simp only [Cc]
       exact mul_le_mul_of_nonneg_right
@@ -985,38 +1057,15 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
       exact le_mul_of_one_le_left hCgK (one_le_mul_of_one_le_of_one_le (by norm_num) h4n)
     rintro (i | q | t)
     · exact (hrest i (lX α) hlα).trans (by gcongr)
-    · obtain ⟨-, -, h3⟩ := partsNR_spec (lX α) _ (List.getElem_mem q.2.2)
+    · obtain ⟨-, -, h3⟩ := partsNR_spec (lX α) _ (List.getElem_mem q.2.isLt)
       rw [length_lX] at h3
-      set l := ((partsNR (lX α))[q.2.1]'q.2.2).1
+      set l := ((partsNR (lX α))[q.2.val]'q.2.isLt).1
       have hl : l.length ≤ n := by omega
       have e1 := hfirst q.1 (cnt l) 0 (by rw [miabs_cnt]; omega)
         (mem_miPairs.2 (by simp [miabs_zero]))
       simp only [Dab_zero] at e1
       have e2 := hrest q.1 l hl
-      have e3 := ofReal_sq_add_le
-        (∫ W, B'.Dab Wt s (cnt l) 0 f X W * B'.basis q.1 s X W)
-        (∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).1) 0 f X W *
-          B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).2) 0 (B'.basis q.1 s) X W)
-      calc ENNReal.ofReal (cc (Sum.inr (Sum.inl q)) ^ 2) *
-            ENNReal.ofReal (B'.Cs s X ^ (Q.γ + 3))
-          ≤ (2 * ENNReal.ofReal ((∫ W, B'.Dab Wt s (cnt l) 0 f X W * B'.basis q.1 s X W) ^ 2) +
-              2 * ENNReal.ofReal ((∫ W, ∑ j : Fin (partsNR l).length,
-                B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).1) 0 f X W *
-                  B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).2) 0 (B'.basis q.1 s) X W) ^ 2)) *
-              ENNReal.ofReal (B'.Cs s X ^ (Q.γ + 3)) := by gcongr; exact e3
-        _ ≤ 2 * (ENNReal.ofReal (Cg * Kχ ^ 2 * Mμ) * Sσ) +
-              2 * (ENNReal.ofReal (4 ^ n * (Cg * Kχ ^ 2 * Mμ)) * Sσ) := by
-            rw [add_mul, mul_assoc, mul_assoc]
-            gcongr
-        _ ≤ 2 * (ENNReal.ofReal (Cc / 4) * Sσ) + 2 * (ENNReal.ofReal (Cc / 4) * Sσ) := by
-            gcongr
-            · rw [hCc4]; exact le_mul_of_one_le_left hCgK h4n
-            · rw [hCc4]
-        _ = (2 + 2) * ENNReal.ofReal (Cc / 4) * Sσ := by ring
-        _ = ENNReal.ofReal Cc * Sσ := by
-            rw [show (2 + 2 : ℝ≥0∞) = ENNReal.ofReal 4 by norm_num,
-              ← ENNReal.ofReal_mul (by norm_num)]
-            congr 2; ring
+      exact ofReal_sq_add_mul_le hCgK h4n e1 e2
     · by_cases hβ : β = 0
       · simp only [cc, c3, Sum.elim_inr, ite_eq_left hβ]
         simp
@@ -1036,24 +1085,7 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
         exact (coef_sigma_single B' Q s X _ _ (hgS α) (hgc α) (hΦc i 0 β)
           (hχ i (0, β) h0β) hCg0.le hCg hMμ).trans (by gcongr; exact hS1 α hαn)
   refine (sigma_sum_le B' Q s X cc ψψ hψS).trans ?_
-  calc (Fintype.card ι : ℝ≥0∞) * ∑ t, ENNReal.ofReal (cc t ^ 2) * B'.sigmaNormSq Q s X (ψψ t)
-      ≤ (Fintype.card ι : ℝ≥0∞) * ∑ _t : ι, ENNReal.ofReal Cψ * (ENNReal.ofReal Cc * Sσ) := by
-        refine mul_le_mul_right (Finset.sum_le_sum fun t _ ↦ ?_) _
-        calc ENNReal.ofReal (cc t ^ 2) * B'.sigmaNormSq Q s X (ψψ t)
-            ≤ ENNReal.ofReal (cc t ^ 2) * (ENNReal.ofReal Cψ *
-                ENNReal.ofReal (B'.Cs s X ^ (Q.γ + 3))) := by gcongr; exact hψσ t
-          _ = ENNReal.ofReal Cψ * (ENNReal.ofReal (cc t ^ 2) *
-                ENNReal.ofReal (B'.Cs s X ^ (Q.γ + 3))) := by ring
-          _ ≤ _ := mul_le_mul_right (hcb t) _
-    _ = _ := by
-        have hCc0 : 0 ≤ Cc := by positivity
-        have e : ENNReal.ofReal ((Fintype.card ι : ℝ) * ((Fintype.card ι : ℝ) * (Cψ * Cc))) =
-            (Fintype.card ι : ℝ≥0∞) * ((Fintype.card ι : ℝ≥0∞) *
-              (ENNReal.ofReal Cψ * ENNReal.ofReal Cc)) := by
-          rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
-            ENNReal.ofReal_mul hCψ0, ENNReal.ofReal_natCast]
-        rw [e, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-        ring
+  exact card_mul_sum_mul_le hCψ0 hcb hψσ
 
 /-- `(X, V) ↦ D_{α,β} f(X, V)` is smooth for jointly smooth `f`. -/
 theorem SpAux.contDiff_Dab (B' : Background) (Wt : SpatialWeight) (s : ℝ) (α β : MI)

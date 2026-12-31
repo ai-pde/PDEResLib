@@ -16,10 +16,13 @@ variable {d : ℕ}
 
 /-- Real velocity space of dimension `d`. -/
 local notation "V" => Vel d
+
 /-- An ordered pair of velocities. -/
 local notation "P" => (V × V)
+
 /-- Local notation for `(P × sphere (0 : V) 1)`. -/
 local notation "Z" => (P × sphere (0 : V) 1)
+
 /-- The standard Maxwellian in dimension `d`. -/
 local notation "M" => stdMaxwellian d
 
@@ -27,7 +30,7 @@ local notation "M" => stdMaxwellian d
 in the non-isotropic energy on the finite-energy domain. The sequence
 (q_n) represents the part removed by the cutoffs and tends pointwise to zero. -/
 theorem HasAngularTailBound.tendsto_nonIsotropicEnergy_mul_of_tendsto_zero
-    [NeZero d] {K : CollisionKernel d} {s γ : ℝ} {C : ℝ≥0}
+    {K : CollisionKernel d} {s γ : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : s < 1)
     (hγ : -(d : ℝ) < γ + 2 * s) (hk : Measurable K.kin)
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) {g : V → ℝ}
@@ -154,7 +157,7 @@ theorem HasAngularTailBound.tendsto_nonIsotropicEnergy_mul_of_tendsto_zero
 /-- Compactly supported measurable functions approximate any measurable
 finite-energy function with finite weighted squared norm in the same energy. -/
 theorem HasAngularTailBound.exists_compactlySupported_approx_nonIsotropicEnergy
-    [NeZero d] {K : CollisionKernel d} {s γ : ℝ} {C : ℝ≥0}
+    {K : CollisionKernel d} {s γ : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : s < 1)
     (hγ : -(d : ℝ) < γ + 2 * s) (hk : Measurable K.kin)
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) {g : V → ℝ}

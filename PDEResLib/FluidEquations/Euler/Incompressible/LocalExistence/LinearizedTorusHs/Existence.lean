@@ -1,4 +1,3 @@
-import PDEResLib.Galerkin.BasisExistence
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Torus.Solenoidal
 import PDEResLib.Galerkin.Hyperbolic.FirstOrder.Pointwise
 import PDEResLib.FluidEquations.Euler.Incompressible.LocalExistence.LinearizedTorusHs.Transport
@@ -131,13 +130,13 @@ theorem hyperbolicForm_linEuler (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {v : �
           gcongr
           exact hK t
   · -- lower bound
-    have hvt := mem_solenoidal.mp (v t).2
+    have hvt := mem_solenoidal.mp (v t).property
     have key : drift hs (v t) ((solenoidalTriple d s).ι w)
         = VectorField.inclusion (t := s - 1) (by linarith)
             (transport (r := s) (by linarith) le_rfl (v t : VectorField d s)
                 (w : VectorField d (s + 1))) := by
       rw [incl_transport (by linarith) (by linarith)]
-      show transport _ _ _ (VectorField.inclusion _ (VectorField.inclusion _ _)) = _
+      change transport _ _ _ (VectorField.inclusion _ (VectorField.inclusion _ _)) = _
       rw [VectorField.inclusion_inclusion]
       rfl
     rw [linEulerForm_apply, key, pair_inclusion_left]
@@ -220,7 +219,8 @@ theorem intervalIntegral_mem_sigma {r a b : ℝ} {g : ℝ → VectorField d r}
 /-- **Pointwise ⇒ strong**: a pointwise solution of the abstract problem (primitive identity in
 `V' = (H^{s+1}_σ)'`) is a strong solution in `H^{s−1}`. -/
 theorem isLinEulerSolution_of_pointwise (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : ℝ}
-    {v : ℝ → Solenoidal d s} (hv : StronglyMeasurable v) {K : ℝ} (hK : ∀ t, ‖v t‖ ≤ K)
+    {v : ℝ → Solenoidal d s} (hv : AEStronglyMeasurable v (volume.restrict (Set.Ioc 0 T))) {K : ℝ}
+    (hK : ∀ t, ‖v t‖ ≤ K)
     {f : ℝ → Solenoidal d s} (hf : MemLp f 2 (volume.restrict (Ioc 0 T))) (u₀ : Solenoidal d s)
     {u : ℝ → Solenoidal d s}
     (hu : IsPointwiseSolutionHyperbolic (solenoidalTriple d s) (linEulerForm hs v) f u₀ T u) :
@@ -237,7 +237,7 @@ theorem isLinEulerSolution_of_pointwise (hs : (Fintype.card d : ℝ) / 2 + 1 < s
     ⟨((VectorField.inclusion (d := d) (t := s - 1) (s := s) (by linarith)).restrictScalars ℝ).comp
       (solenoidal d s).subtypeL, fun _ ↦ rfl⟩
   have hΦσ : ∀ x, Φ x ∈ solenoidal d (s - 1) := fun x ↦ by
-    rw [hΦ]; exact (TorusSobolev.Solenoidal.inclusion (t := s - 1) (by linarith) x).2
+    rw [hΦ]; exact (TorusSobolev.Solenoidal.inclusion (t := s - 1) (by linarith) x).property
   -- (i) integrability of the right-hand side
   have hRm : AEStronglyMeasurable (linEulerRhs hs v f u) (volume.restrict (Ioc 0 T)) := by
     have hc : Continuous fun p : Solenoidal d s × Solenoidal d s × Solenoidal d s ↦
@@ -252,7 +252,8 @@ theorem isLinEulerSolution_of_pointwise (hs : (Fintype.card d : ℝ) / 2 + 1 < s
       funext t
       simp only [linEulerRhs, Function.comp_apply]
     rw [he]
-    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk (hu.aestronglyMeasurable.prodMk hf.aestronglyMeasurable))
+    exact hc.comp_aestronglyMeasurable
+      (hv.prodMk (hu.aestronglyMeasurable.prodMk hf.aestronglyMeasurable))
   have hRi : IntegrableOn (linEulerRhs hs v f u) (Ioc 0 T) := by
     refine Integrable.mono' ((hui.norm.const_mul (transportConst d (s - 1) * K)).add hfi.norm) hRm
       (.of_forall fun t ↦ ?_)
@@ -268,9 +269,9 @@ theorem isLinEulerSolution_of_pointwise (hs : (Fintype.card d : ℝ) / 2 + 1 < s
           exact hK t
   have hRσ : ∀ τ, linEulerRhs hs v f u τ ∈ solenoidal d (s - 1) := by
     intro τ
-    have hvτ := mem_solenoidal.mp (v τ).2
-    have huτ := mem_solenoidal.mp (u τ).2
-    have hfτ := mem_solenoidal.mp (f τ).2
+    have hvτ := mem_solenoidal.mp (v τ).property
+    have huτ := mem_solenoidal.mp (u τ).property
+    have hfτ := mem_solenoidal.mp (f τ).property
     refine sub_mem (leray_mem_sigma ?_) ⟨hfτ.1.inclusion, hfτ.2.inclusion⟩
     rw [drift_apply]
     exact IsReal.transport _ _ hvτ.1 huτ.1.inclusion
@@ -328,7 +329,7 @@ theorem linEuler_existence (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d : �
   have hγ : |transportEnergyConst d hs * K| = transportEnergyConst d hs * K :=
     abs_of_nonneg (mul_nonneg (transportEnergyConst_nonneg hs) ((norm_nonneg _).trans (hK 0)))
   rw [hγ] at hbd
-  exact ⟨u, isLinEulerSolution_of_pointwise hs hv hK hf u₀ hu, hbd⟩
+  exact ⟨u, isLinEulerSolution_of_pointwise hs hv.aestronglyMeasurable hK hf u₀ hu, hbd⟩
 
 end LinEulerTheorem
 

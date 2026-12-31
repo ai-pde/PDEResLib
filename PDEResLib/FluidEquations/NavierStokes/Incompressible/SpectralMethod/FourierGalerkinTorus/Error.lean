@@ -61,8 +61,8 @@ theorem neg_re_inner_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ}
   set Vs := GalSpace.toSol N V with hVs
   set E := Us - Vs with hE
   set W : VectorField d 0 := l2emb hs E with hW
-  have hEσ := mem_solenoidal.mp E.2
-  have hVσ := mem_solenoidal.mp Vs.2
+  have hEσ := mem_solenoidal.mp E.property
+  have hVσ := mem_solenoidal.mp Vs.property
   have hVp : ∀ i k, TorusSobolev.projSymbol N k * coeff (V : VectorField d s) i k = coeff
       (V : VectorField d s) i k :=
     fun i k ↦ by rw [← coeff_proj, GalSpace.proj_eq]
@@ -184,7 +184,7 @@ theorem IsGalerkinSolution.eq_add_integral {hs : (Fintype.card d : ℝ) / 2 + 1 
       exact ((galSpace d s N).subtypeL.hasFDerivAt.comp_hasDerivAt x hd).hasDerivWithinAt)
     ((hcF.mono (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1)
   rw [key, h.1]
-  show _ = proj N (u₀ : VectorField d s) + (_ - proj N (u₀ : VectorField d s))
+  change _ = proj N (u₀ : VectorField d s) + (_ - proj N (u₀ : VectorField d s))
   abel
 
 /-- **Error estimate** for the Fourier–Galerkin scheme: for a.e. `t ∈ (0,T]`,
@@ -249,7 +249,8 @@ theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (
   have huNm : AEStronglyMeasurable uN (volume.restrict (Ioc 0 T)) :=
     (hcont.aestronglyMeasurable measurableSet_Icc).mono_measure hμ
   have hEfm : AEStronglyMeasurable Ef (volume.restrict (Ioc 0 T)) :=
-    ((TorusSobolev.Solenoidal.inclusion hss).continuous.comp_aestronglyMeasurable hu.1.aestronglyMeasurable).sub
+    ((TorusSobolev.Solenoidal.inclusion hss).continuous.comp_aestronglyMeasurable
+      hu.1.aestronglyMeasurable).sub
       ((GalSpace.toSol N).continuous.comp_aestronglyMeasurable huNm)
   have hwm : AEStronglyMeasurable e (volume.restrict (Ioc 0 T)) :=
     continuous_subtypeVal.comp_aestronglyMeasurable hEfm
@@ -284,7 +285,7 @@ theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (
         VectorField.inclusion_inclusion]
     rw [hev, ht, hNi, hg_def, intervalIntegral.integral_add hi₁ hi₂, map_sub]
     abel
-  have hE := ae_norm_sq_eq_of_primitive hs1 hT hwm _ hgi hprim
+  have hE := ae_norm_sq_eq_of_primitive hs1 hT.le hwm _ hgi hprim
   -- the initial error
   have hw₀ : (VectorField.inclusion (t := 0) (by linarith)
       ((u₀ : VectorField d s) - proj N (u₀ : VectorField d s)) : VectorField d 0)
@@ -380,7 +381,7 @@ theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (
   rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero, zero_add] at h1
   have h2 : K * η t ≤ K * (Real.exp (K * T) * (T * c₀)) := mul_le_mul_of_nonneg_left h1 hK0
   have h3 : A ^ 2 * t ≤ A ^ 2 * T := mul_le_mul_of_nonneg_left htI.2 (sq_nonneg _)
-  show y t ≤ c₀ * (1 + K * T * Real.exp (K * T))
+  change y t ≤ c₀ * (1 + K * T * Real.exp (K * T))
   nlinarith
 
 end FluidEquations.IncompressibleTorus

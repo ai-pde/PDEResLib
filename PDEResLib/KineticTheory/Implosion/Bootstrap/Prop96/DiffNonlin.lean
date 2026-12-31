@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop96.DiffCore
 /-!
 # The nonlinear term of the difference system (BCGJVY §9.6, (9.76)–(9.77))
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. The bound of
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. The bound of
 `ε_s⁻¹⟨N_Δ, F̃_{Δ,m}⟩_{Y^{2k+2}_{η_}}` for the difference system (9.73):
 
 * `MacroStability.nonlinDiff_pairing_le_df`: the eight pieces of `N_Δ` (`nonlinDiff_df`) by
@@ -243,7 +243,7 @@ theorem nonlinDiff_pairing_le_df (E : B.CollisionYEstimates Q Wt) (H : MacroStab
   have h8 := hC4 B' hB s hs _ _ d (hFMe hwB) (hFMe hwD) hdl (hmac wD)
   rw [hmax] at h1 h3 h5 h7
   rw [hEta] at h4 h8
-  obtain ⟨-, hsplit⟩ := Background.YkInner_nonlinDiff_df Q Wt (ν := ν) (k := k') hB hs hηle ha
+  obtain ⟨-, hsplit⟩ := Background.YkInner_nonlinDiff_df Q Wt (ν := ν) (k := k') hs hηle ha
     (hFMb hwA) hb (hFMb hwB) hd (hFMb hwD) hdl
   rw [hsplit]
   have hYF : ∀ (n : ℕ) (η : ℝ) (w : MacroField), 0 ≤ B'.YkNorm Wt s ν n η (B'.FM s w) :=

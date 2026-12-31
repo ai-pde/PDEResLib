@@ -76,7 +76,8 @@ theorem galerkin_solution (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
       _ ≤ |M| * S * S := by gcongr <;> exact hS _
   have hFm : ∀ k : Fin m, AEStronglyMeasurable (fun t ↦ f t (B.w k))
       (volume.restrict (Icc 0 T)) := fun k ↦
-    (ContinuousLinearMap.apply ℝ ℝ (B.w k)).continuous.comp_aestronglyMeasurable hf'.aestronglyMeasurable
+    (ContinuousLinearMap.apply ℝ ℝ (B.w k)).continuous.comp_aestronglyMeasurable
+      hf'.aestronglyMeasurable
   have hFint : IntegrableOn (fun t ↦ ‖fun k : Fin m ↦ f t (B.w k)‖) (Icc 0 T) := by
     refine ((hf'.integrable one_le_two).norm.mul_const S).mono' ?_ (ae_of_all _ fun t ↦ ?_)
     · exact (L.continuous.comp_aestronglyMeasurable hf'.aestronglyMeasurable).norm
@@ -93,7 +94,7 @@ theorem galerkin_solution (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
   exact Finset.sum_congr rfl fun j _ ↦ mul_comm _ _
 
 /-- **Energy estimate** for the Galerkin approximations, uniform in `m`. -/
-theorem galerkin_energy (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
+theorem galerkin_energy (ha : ParabolicForm G a M θ γ) (hT : 0 ≤ T)
     (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) {u₀ : H} {m : ℕ} {y : ℝ → Fin m → ℝ}
     (hyc : Continuous y) (hy0 : y 0 = B.coeffH m u₀)
     (hyac : ∀ k, AbsolutelyContinuousOnInterval (fun t ↦ y t k) 0 T)
@@ -142,7 +143,7 @@ theorem galerkin_energy (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
   have hfint : Integrable (fun t ↦ ‖f t‖ ^ 2) (volume.restrict (Ioc 0 T)) :=
     hf.norm.integrable_sq
   have hφint : IntervalIntegrable (fun t ↦ ‖f t‖ ^ 2 / θ) volume 0 T :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 (hfint.div_const θ)
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 (hfint.div_const θ)
   have hineq : ∀ᵐ t ∂(volume.restrict (Icc 0 T)),
       deriv E t ≤ (2 * γ') * E t + ‖f t‖ ^ 2 / θ := by
     filter_upwards [hderiv] with t ht
@@ -153,16 +154,16 @@ theorem galerkin_energy (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
     rw [hE]
     simp only [hu, hy0]
     exact pow_le_pow_left₀ (norm_nonneg _) (B.norm_projH_le m u₀) 2
-  have hgron := AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT.le (by positivity)
+  have hgron := AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT (by positivity)
       hEac hφint hineq
     (fun t _ ↦ by positivity) hE0 (sq_nonneg _)
   have hIf : ∫ s in (0 : ℝ)..T, ‖f s‖ ^ 2 / θ = If / θ := by
-    rw [intervalIntegral.integral_of_le hT.le, integral_div]
+    rw [intervalIntegral.integral_of_le hT, integral_div]
   rw [hIf] at hgron
   have hFTC : ∫ t in Ioc (0 : ℝ) T, deriv E t = E T - E 0 := by
-    rw [← intervalIntegral.integral_of_le hT.le]; exact hEac.integral_deriv_eq_sub
+    rw [← intervalIntegral.integral_of_le hT]; exact hEac.integral_deriv_eq_sub
   have hderint : Integrable (deriv E) (volume.restrict (Ioc 0 T)) :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).1 hEac.intervalIntegrable_deriv
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).1 hEac.intervalIntegrable_deriv
   have hucont : Continuous u := B.continuous_approx hyc
   have huint : Integrable (fun t ↦ ‖u t‖ ^ 2) (volume.restrict (Ioc 0 T)) :=
     (hucont.norm.pow 2).integrableOn_Icc.mono_set Ioc_subset_Icc_self
@@ -183,14 +184,14 @@ theorem galerkin_energy (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
   rw [integral_const_mul, integral_sub hR1 hderint,
     integral_add (integrable_const _) (hfint.div_const θ), integral_const, integral_div,
     hFTC] at hmono
-  have hvol : (volume.restrict (Ioc (0 : ℝ) T)).real univ = T := by simp [hT.le]
+  have hvol : (volume.restrict (Ioc (0 : ℝ) T)).real univ = T := by simp [hT]
   rw [hvol, smul_eq_mul] at hmono
   have hET : 0 ≤ E T := Finset.sum_nonneg fun k _ ↦ sq_nonneg _
   have : T * (2 * γ' * K₀) = 2 * γ' * T * K₀ := by ring
   linarith
 
 /-- The Galerkin equation tested against `wₖ` (`k < m`) and a time test `φ`. -/
-theorem galerkin_tested (hT : 0 < T) (hM : ∀ t u v, |a t u v| ≤ M * ‖u‖ * ‖v‖)
+theorem galerkin_tested (hT : 0 ≤ T) (hM : ∀ t u v, |a t u v| ≤ M * ‖u‖ * ‖v‖)
     (hmeas : ∀ u v, Measurable fun t ↦ a t u v)
     (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) {u₀ : H} {m : ℕ} {y : ℝ → Fin m → ℝ}
     (hyc : Continuous y) (hy0 : y 0 = B.coeffH m u₀)
@@ -204,7 +205,7 @@ theorem galerkin_tested (hT : 0 < T) (hM : ∀ t u v, |a t u v| ≤ M * ‖u‖ 
   simp_rw [B.inner_approx_w]
   have hφac := hφ.1.absolutelyContinuousOnInterval 0 T
   have hibp := hφac.integral_deriv_mul_eq_sub (hyac k)
-  rw [hφ.2 T le_rfl, hy0, intervalIntegral.integral_of_le hT.le] at hibp
+  rw [hφ.2 T le_rfl, hy0, intervalIntegral.integral_of_le hT] at hibp
   have hder : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
       deriv (fun s ↦ y s k) t = f t (B.w k) - a t (B.approx (y t)) (B.w k) :=
     ae_restrict_of_ae_restrict_of_subset Ioc_subset_Icc_self (hyd.mono fun t ht ↦ (ht k).deriv)

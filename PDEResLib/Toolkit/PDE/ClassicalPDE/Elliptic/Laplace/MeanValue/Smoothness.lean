@@ -1,8 +1,4 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.MeanValue.Basic
-import Mathlib.Analysis.Convolution
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Continuous functions with the mean value property are smooth and harmonic
@@ -76,7 +72,7 @@ theorem radialKernel_eq_one (ε : ℝ) (hε : 0 < ε) {y : E} (hy : ‖y‖ ≤ 
     radialKernel ε hε y = 1 := by
   apply (radialBump ε hε).one_of_mem_closedBall
   rw [mem_closedBall, dist_zero_right, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-  show ‖y‖ ^ 2 ≤ ε ^ 2 / 2
+  change ‖y‖ ^ 2 ≤ ε ^ 2 / 2
   nlinarith [norm_nonneg y]
 
 /-- If `0 < ε`, then `radialKernel (E := E) ε hε` has compact support. -/
@@ -259,13 +255,13 @@ theorem contDiffOn_of_sphere_mean_value [Nontrivial E] {Ω : Set E} (hΩ : IsOpe
       ← integral_radialKernel_mul_eq hε (hu.mono (hxK.trans hKΩ)) fun ρ hρ hρε ↦
         hmv x hx.1 ρ hρ ((closedBall_subset_closedBall hρε.le).trans (hxK.trans hKΩ))]
     · refine setIntegral_congr_fun isOpen_ball.measurableSet fun t ht ↦ ?_
-      show η (x - t) * ũ t = η (x - t) * u t
+      change η (x - t) * ũ t = η (x - t) * u t
       rw [hũ_def, indicator_of_mem (hxK (ball_subset_closedBall ht))]
     · intro t ht
       rw [hη_def, radialKernel_eq_zero ε hε ?_, zero_mul]
       rw [← dist_eq_norm, dist_comm]
       exact not_lt.mp fun h ↦ ht (mem_ball.mpr h)
-  show u x = c⁻¹ * (η ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ũ) x
+  change u x = c⁻¹ * (η ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ũ) x
   rw [hconvx, mul_comm, mul_assoc, mul_inv_cancel₀ hc.ne', mul_one]
 
 /-- **Continuous functions with the spherical mean value property are smooth and harmonic.** -/

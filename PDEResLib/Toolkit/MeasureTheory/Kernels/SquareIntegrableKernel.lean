@@ -40,11 +40,11 @@ omit [SFinite μ] in
 /-- If `k` belongs to $L^2$ with respect to `μ.prod ν`, then `kernelIntegral ν k u` is almost
 everywhere strongly measurable with respect to `μ`. -/
 private theorem aestronglyMeasurable_kernelIntegral {k : X × Y → ℝ}
-    (hk : MemLp k 2 (μ.prod ν)) (u : LY) :
+    (hk : AEStronglyMeasurable k (μ.prod ν)) (u : LY) :
     AEStronglyMeasurable (kernelIntegral ν k u) μ := by
   have hu := (Lp.aestronglyMeasurable u).comp_quasiMeasurePreserving
     (Measure.quasiMeasurePreserving_snd (μ := μ) (ν := ν))
-  exact (hk.aestronglyMeasurable.mul hu).integral_prod_right'
+  exact (hk.mul hu).integral_prod_right'
 
 omit [SFinite μ] in
 /-- If `k` belongs to $L^2$ with respect to `μ.prod ν`, then for almost every `x` with respect to
@@ -64,10 +64,11 @@ omit [SFinite μ] in
 $L^2$ with respect to `μ`. -/
 private theorem memLp_kernelIntegral {k : X × Y → ℝ} (hk : MemLp k 2 (μ.prod ν)) (u : LY) :
     MemLp (kernelIntegral ν k u) 2 μ := by
-  apply (memLp_two_iff_integrable_sq_norm (aestronglyMeasurable_kernelIntegral hk u)).2
+  apply (memLp_two_iff_integrable_sq_norm
+    (aestronglyMeasurable_kernelIntegral hk.aestronglyMeasurable u)).2
   have h := ae_norm_kernelIntegral_sq_le hk u
   refine (hk.integrable_sq.integral_prod_left.mul_const (‖u‖ ^ 2)).mono'
-    ((aestronglyMeasurable_kernelIntegral hk u).norm.pow _) ?_
+    ((aestronglyMeasurable_kernelIntegral hk.aestronglyMeasurable u).norm.pow _) ?_
   filter_upwards [h] with x hx
   rw [Real.norm_of_nonneg (sq_nonneg _)]
   exact hx
@@ -177,7 +178,7 @@ theorem isCompactOperator_squareIntegrableKernelOperator
     simpa only [integral_zero] using
       tendsto_integral_of_dominated_convergence (F := fun n x ↦
         ‖kernelIntegral ν k (w n) x‖ ^ 2) (f := fun _ ↦ 0) (fun x ↦ J x * C ^ 2)
-        (fun n ↦ (aestronglyMeasurable_kernelIntegral hk (w n)).norm.pow _)
+        (fun n ↦ (aestronglyMeasurable_kernelIntegral hk.aestronglyMeasurable (w n)).norm.pow _)
         (hJ.mul_const _) hdom hlim
   simpa only [Real.sqrt_zero, Real.sqrt_sq (norm_nonneg _)] using hSq.sqrt
 

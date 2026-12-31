@@ -1,4 +1,3 @@
-import PDEResLib.ConvexIntegration.Torus.Calculus
 import PDEResLib.ConvexIntegration.Torus.Integration
 import PDEResLib.ConvexIntegration.Torus.SmoothNorms
 import Mathlib.Topology.MetricSpace.HolderNorm
@@ -36,7 +35,8 @@ theorem pd_pd_eq_fderiv_fderiv (hf : ContDiff ℝ 2 f) (i j : Fin d) (x : Fin d 
   have hd : HasFDerivAt (fderiv ℝ f) (fderiv ℝ (fderiv ℝ f) x) x :=
     ((hf.fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero x).hasFDerivAt
   have h := (ContinuousLinearMap.apply ℝ ℝ (Pi.single j (1 : ℝ) : Fin d → ℝ)).hasFDerivAt.comp x hd
-  have he : pd j f = (ContinuousLinearMap.apply ℝ ℝ (Pi.single j (1 : ℝ) : Fin d → ℝ)) ∘ fderiv ℝ f := by
+  have he : pd j f = (ContinuousLinearMap.apply ℝ ℝ (Pi.single j (1 : ℝ) : Fin d → ℝ)) ∘
+      fderiv ℝ f := by
     funext y; rfl
   rw [pd_apply, he, h.fderiv]
   rfl

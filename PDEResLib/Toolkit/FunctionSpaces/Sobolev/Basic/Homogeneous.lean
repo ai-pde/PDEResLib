@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Space
-import Mathlib.Analysis.Analytic.IteratedFDeriv
 
 /-!
 # Homogeneous Sobolev seminorms `‖D^k f‖_{Lᵖ(Ω)}`
@@ -50,11 +49,11 @@ pointwise norm as in the bundled spaces `WkpSpace`). The homogeneous Sobolev spa
 * Here the extended Lᵖ seminorm is given by its integral formula on arbitrary functions,
   denoted by `eLpNorm`.
 * **Seminorm only.** The homogeneous Sobolev space is treated through its seminorm, in the style
-  of the extended seminorm condition `eLpNorm f p μ < ∞`: there is no predicate, no bundled normed type, no quotient by
-  polynomials and no completeness claim. `Ẇ^{k,p}(Ω)` modulo polynomials of degree `< k` is
-  complete only in favourable situations (e.g. `Ω = ℝⁿ` and `k < n/p` requires a further
-  realization of the quotient as a function space), and the natural statements of PDE (a priori
-  estimates, scaling, interpolation) only involve the seminorm.
+  of the extended seminorm condition `eLpNorm f p μ < ∞`: there is no predicate, no bundled normed
+  type, no quotient by polynomials and no completeness claim. `Ẇ^{k,p}(Ω)` modulo polynomials of
+  degree `< k` is complete only in favourable situations (e.g. `Ω = ℝⁿ` and `k < n/p` requires a
+  further realization of the quotient as a function space), and the natural statements of PDE (a
+  priori estimates, scaling, interpolation) only involve the seminorm.
 * **Junk-free.** The seminorm is `∞` when `f` has no weak differentials up to order `k` on `Ω`
   (and not the value at the junk choice `weakIteratedFDeriv = 0`), so that
   `homogeneousWkpENorm μ Ω p k f < ∞` is the correct membership condition and the seminorm
@@ -160,8 +159,8 @@ private theorem memLp_iff_eLpNorm_toFrobenius_lt_top {A : E → E [×j]→L[ℝ]
     fun h ↦ (memLp_iff_eLpNorm_of_ne_zero hp0).2 <|
       (eLpNorm_mono hA fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius (A x)).trans_lt h⟩
 
-/-- **The homogeneous Sobolev space `Ẇ^{k,p}(Ω)`, `k ≥ 1`, `p ≠ 0`**: `|f|_{Ẇ^{k,p}(Ω)} < ∞` iff `f` has
-weak differentials up to order `k` on `Ω` with the top one in `Lᵖ(Ω)`. -/
+/-- **The homogeneous Sobolev space `Ẇ^{k,p}(Ω)`, `k ≥ 1`, `p ≠ 0`**: `|f|_{Ẇ^{k,p}(Ω)} < ∞` iff `f`
+has weak differentials up to order `k` on `Ω` with the top one in `Lᵖ(Ω)`. -/
 theorem homogeneousWkpENorm_lt_top_iff (hp0 : p ≠ 0) (hk : 0 < k) :
     homogeneousWkpENorm μ Ω p k f < ⊤ ↔
       ∃ D, HasWeakFTaylorSeriesUpTo μ Ω k f D ∧ MemLp (D k) p (μ.restrict Ω) := by
@@ -172,11 +171,9 @@ theorem homogeneousWkpENorm_lt_top_iff (hp0 : p ≠ 0) (hk : 0 < k) :
   · rw [hD.homogeneousWkpENorm_eq]
     exact (memLp_iff_eLpNorm_toFrobenius_lt_top hp0 hp.aestronglyMeasurable).1 hp
 
-/-- **The homogeneous Sobolev space `Ẇ^{k,p}(Ω)`, all `k`**: for an a.e. strongly measurable `f`
-(automatic for `k ≥ 1`, see `homogeneousWkpENorm_lt_top_iff`) and `p ≠ 0`, `|f|_{Ẇ^{k,p}(Ω)} < ∞` iff `f`
-has weak differentials up to order `k` on `Ω` with the top one in `Lᵖ(Ω)`. -/
-theorem homogeneousWkpENorm_lt_top_iff_of_aestronglyMeasurable (hp0 : p ≠ 0)
-    (hf : AEStronglyMeasurable f (μ.restrict Ω)) :
+/-- **The homogeneous Sobolev space `Ẇ^{k,p}(Ω)`, all `k`**: for `p ≠ 0`, `|f|_{Ẇ^{k,p}(Ω)} < ∞` iff
+`f` has weak differentials up to order `k` on `Ω` with the top one in `Lᵖ(Ω)`. -/
+theorem homogeneousWkpENorm_lt_top_iff_of_aestronglyMeasurable (hp0 : p ≠ 0) :
     homogeneousWkpENorm μ Ω p k f < ⊤ ↔
       ∃ D, HasWeakFTaylorSeriesUpTo μ Ω k f D ∧ MemLp (D k) p (μ.restrict Ω) := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
@@ -201,9 +198,10 @@ theorem memWkp_iff_forall_homogeneousWkpENorm_lt_top (hp0 : p ≠ 0) :
       ∀ j ≤ k, homogeneousWkpENorm μ Ω p j f < ⊤ := by
   refine ⟨fun h ↦ ⟨h.aestronglyMeasurable, fun j hj ↦ h.homogeneousWkpENorm_lt_top hj⟩,
     fun ⟨hf, h⟩ ↦ ?_⟩
-  obtain ⟨D, hD, -⟩ := (homogeneousWkpENorm_lt_top_iff_of_aestronglyMeasurable hp0 hf).1 (h k le_rfl)
+  obtain ⟨D, hD, -⟩ :=
+    (homogeneousWkpENorm_lt_top_iff_of_aestronglyMeasurable hp0).1 (h k le_rfl)
   refine memWkp_iff.2 ⟨D, hD, fun j hj ↦ ?_⟩
-  obtain ⟨D', hD', hp⟩ := (homogeneousWkpENorm_lt_top_iff_of_aestronglyMeasurable hp0 hf).1 (h j hj)
+  obtain ⟨D', hD', hp⟩ := (homogeneousWkpENorm_lt_top_iff_of_aestronglyMeasurable hp0).1 (h j hj)
   exact hp.ae_eq (hD'.ae_eq (hD.of_le hj) le_rfl)
 
 /-! ### Seminorm properties -/
@@ -289,10 +287,8 @@ theorem homogeneousWkpENorm_add_le (hk : 0 < k) (hp : 1 ≤ p) (f g : E → F) :
   · rw [homogeneousWkpENorm_of_not hf, top_add]
     exact le_top
 
-/-- **Triangle inequality**, all `k`, `1 ≤ p`, for a.e. strongly measurable `f, g` (for `k = 0`,
-`eLpNorm` of non-measurable functions is not subadditive). -/
-theorem homogeneousWkpENorm_add_le_of_aestronglyMeasurable (hp : 1 ≤ p)
-    (hf : AEStronglyMeasurable f (μ.restrict Ω)) (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
+/-- **Triangle inequality**, all `k`, `1 ≤ p`. No measurability is needed. -/
+theorem homogeneousWkpENorm_add_le_of_aestronglyMeasurable (hp : 1 ≤ p) :
     homogeneousWkpENorm μ Ω p k (f + g) ≤
       homogeneousWkpENorm μ Ω p k f + homogeneousWkpENorm μ Ω p k g := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
@@ -394,15 +390,17 @@ theorem homogeneousWkpENorm_eq_zero_of_contDiffOn (hf : ContDiffOn ℝ k f Ω)
 
 /-- **Constants** have vanishing homogeneous seminorm of every order `k ≥ 1`. -/
 @[simp]
-theorem homogeneousWkpENorm_const (hk : 0 < k) (c : F) :
+theorem homogeneousWkpENorm_const (hk : k ≠ 0) (c : F) :
     homogeneousWkpENorm μ Ω p k (fun _ : E ↦ c) = 0 :=
   homogeneousWkpENorm_eq_zero_of_contDiffOn contDiffOn_const fun _ _ ↦ by
-    rw [iteratedFDeriv_const_of_ne hk.ne']; rfl
+    rw [iteratedFDeriv_const_of_ne hk]; rfl
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
+omit [InnerProductSpace ℝ E] in
 /-- The `k`-th differential of the homogeneous polynomial `x ↦ A (x, …, x)` of degree `j < k`
 vanishes. -/
-private theorem iteratedFDeriv_comp_diagonal_eq_zero {j : ℕ} (A : E [×j]→L[ℝ] F) {k : ℕ}
+private theorem iteratedFDeriv_comp_diagonal_eq_zero [NormedSpace ℝ E]
+    {j : ℕ} (A : E [×j]→L[ℝ] F) {k : ℕ}
     (hjk : j < k) : iteratedFDeriv ℝ k (fun x ↦ A fun _ ↦ x) = 0 := by
   obtain ⟨i, rfl⟩ : ∃ i, k = j + 1 + i := ⟨k - (j + 1), by omega⟩
   induction i with

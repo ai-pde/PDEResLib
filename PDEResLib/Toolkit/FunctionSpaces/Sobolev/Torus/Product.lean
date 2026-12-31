@@ -74,7 +74,7 @@ variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
 private def shiftLp (hp : 0 < p.toReal) (m : d → ℤ) (g : lp (fun _ : d → ℤ ↦ ℝ) p) :
     lp (fun _ : d → ℤ ↦ ℝ) p :=
   ⟨fun j ↦ g (j - m), (memℓp_gen_iff hp).2
-    ((Equiv.subRight m).summable_iff.2 ((memℓp_gen_iff hp).1 g.2))⟩
+    ((Equiv.subRight m).summable_iff.2 ((memℓp_gen_iff hp).1 g.memℓp'))⟩
 
 omit [Fact (1 ≤ p)] in
 /-- If `0 < p.toReal`, then the norm of `shiftLp hp m g` equals the norm of `g`. -/
@@ -109,6 +109,7 @@ private theorem hasSum_sq_l2 (Y : lp (fun _ : d → ℤ ↦ ℝ) 2) :
   simpa only [ENNReal.toReal_ofNat, Real.rpow_two, Real.norm_eq_abs, sq_abs] using
     lp.hasSum_norm (p := 2) (by norm_num) Y
 
+/-- The absolute values of an `ℓ¹` sequence sum to its norm. -/
 private theorem hasSum_abs_l1 (Y : lp (fun _ : d → ℤ ↦ ℝ) 1) : HasSum (fun k ↦ |Y k|) ‖Y‖ := by
   simpa only [ENNReal.toReal_one, Real.rpow_one, Real.norm_eq_abs] using
     lp.hasSum_norm (p := 1) (by norm_num) Y
@@ -129,6 +130,7 @@ private theorem norm_l2R (h : (d → ℤ) → ℝ) (hh : Summable fun k ↦ h k 
   rw [← Real.sqrt_sq (norm_nonneg (l2R h hh)), ← (hasSum_sq_l2 _).tsum_eq]
   rfl
 
+/-- The norm in `ℓ¹` of a summable sequence is the sum of its absolute values. -/
 private theorem norm_l1R (h : (d → ℤ) → ℝ) (hh : Summable fun k ↦ ‖h k‖) :
     ‖l1R h hh‖ = ∑' k, ‖h k‖ :=
   (hasSum_abs_l1 (l1R h hh)).tsum_eq.symm
@@ -201,6 +203,8 @@ theorem tsum_sq_conv_le {a b : (d → ℤ) → ℂ} (ha : Summable fun k ↦ ‖
     ∑' k, ‖conv a b k‖ ^ 2 ≤ l1norm a ^ 2 * ∑' k, ‖b k‖ ^ 2 :=
   (summable_sq_conv_and_tsum_sq_conv_le ha hb).2
 
+/-- Young's inequality in `ℓ¹`: the convolution of two summable sequences is summable, with the
+product bound. -/
 private theorem summable_norm_conv_and_l1norm_conv_le {a b : (d → ℤ) → ℂ}
     (ha : Summable fun k ↦ ‖a k‖)
     (hb : Summable fun k ↦ ‖b k‖) :
@@ -601,6 +605,8 @@ variable {d : Type*} [Fintype d]
 local notation "Λ" => (d → ℤ)
 local notation "b" => TorusSobolev.bracket (d := d)
 
+/-- A product of two negative powers of brackets is bounded by the sum of the powers with the total
+exponent. -/
 private theorem inv_power_mul_le_add {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) (n m : Λ) :
     b n ^ (-2 * r) * b m ^ (-2 * t) ≤
       b n ^ (-2 * (r + t)) + b m ^ (-2 * (r + t)) := by
@@ -618,6 +624,8 @@ private theorem inv_power_mul_le_add {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) (
       _ = b m ^ (-2 * (r + t)) := by rw [← Real.rpow_add hm]; congr 1; ring
       _ ≤ _ := le_add_of_nonneg_left (Real.rpow_nonneg hn.le _)
 
+/-- For `r + t > d/2`, the sum of the two weights over all pairs `n + m = k` is bounded uniformly in
+`k`. -/
 private theorem sum_pair_fiber_inv_power_le {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t)
     (hst : (Fintype.card d : ℝ) / 2 < r + t) (S : Finset (Λ × Λ)) (k : Λ) :
     (∑ nm ∈ S with nm.1 + nm.2 = k, b nm.1 ^ (-2 * r) * b nm.2 ^ (-2 * t)) ≤
@@ -727,6 +735,7 @@ theorem exists_finset_sum_frequency_product_le {r t : ℝ} (hr : 0 ≤ r) (ht : 
     Real.sqrt_mul hW] at h'
   exact h'.trans_eq (by ring)
 
+/-- The integral of `e_n e_m e_{-k}` over the torus is `1` if `n + m = k` and `0` otherwise. -/
 private theorem integral_mFourier_triple (n m k : Λ) [DecidableEq Λ] :
     (∫ x : UnitAddTorus d, UnitAddTorus.mFourier n x * UnitAddTorus.mFourier m x *
       UnitAddTorus.mFourier (-k) x) = if n + m = k then 1 else 0 := by

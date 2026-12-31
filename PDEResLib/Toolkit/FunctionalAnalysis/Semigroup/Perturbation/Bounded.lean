@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Resolvent
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.DuhamelMildSolutionTimeDependent
-import PDEResLib.Toolkit.ODE.Inequalities.GronwallInequalities
 
 /-!
 # Bounded perturbations
@@ -112,15 +111,15 @@ private theorem pert_lip {K : ℝ} (hK : 0 < K) (a b : X) :
   exact mul_le_mul_of_nonneg_left (B.le_opNorm _) hK.le
 
 omit [CompleteSpace X] in
-/-- If `0 < K` and `t ∈ Icc 0 τ`, then `∫ r in (0 : ℝ)..t, pertClamp T τ K (t - r) (K • B (u r))`
+/-- If `K ≠ 0` and `t ∈ Icc 0 τ`, then `∫ r in (0 : ℝ)..t, pertClamp T τ K (t - r) (K • B (u r))`
 is the integral `∫ r in (0 : ℝ)..t, T (t - r) (B (u r))`. -/
-private theorem pert_conv {τ K t : ℝ} (hK : 0 < K) (ht : t ∈ Icc 0 τ) (u : ℝ → X) :
+private theorem pert_conv {τ K t : ℝ} (hK : K ≠ 0) (ht : t ∈ Icc 0 τ) (u : ℝ → X) :
     ∫ r in (0 : ℝ)..t, pertClamp T τ K (t - r) (K • B (u r)) =
       ∫ r in (0 : ℝ)..t, T (t - r) (B (u r)) := by
   refine intervalIntegral.integral_congr fun r hr ↦ ?_
   rw [uIcc_of_le ht.1] at hr
   rw [pertClamp_apply T (sub_nonneg.2 hr.2) (by linarith [hr.1, ht.2]),
-    ContinuousLinearMap.map_smul_of_tower, smul_smul, inv_mul_cancel₀ hK.ne', one_smul]
+    ContinuousLinearMap.map_smul_of_tower, smul_smul, inv_mul_cancel₀ hK, one_smul]
 
 /-- `u` solves the variation-of-constants equation for `T` and `B` on `[0, τ]`. -/
 private def PertSol (x : X) (τ : ℝ) (u : ℝ → X) : Prop :=
@@ -154,7 +153,7 @@ private theorem pert_exists (x : X) {τ : ℝ} (hτ : 0 ≤ τ) : ∃ u, PertSol
     (pertClamp_norm_le T hK hTK hτ) (mul_nonneg hK.le (norm_nonneg _))
   refine ⟨u, huc.continuousOn, fun t ht ↦ ?_⟩
   rw [hu t ht]
-  exact congrArg _ (pert_conv T B hK ht u)
+  exact congrArg _ (pert_conv T B hK.ne' ht u)
 
 /-- If `PertSol T B x τ u` and `PertSol T B x τ v`, then for every `t ∈ Icc 0 τ`, `u t` equals `v
 t`. -/
@@ -165,7 +164,7 @@ private theorem pert_unique {x : X} {τ : ℝ} {u v : ℝ → X} (hu : PertSol T
   obtain ⟨K, hK, hTK⟩ := pert_bound T τ
   have heq : ∀ {w : ℝ → X}, PertSol T B x τ w → ∀ t ∈ Icc 0 τ,
       w t = T t x + ∫ r in (0 : ℝ)..t, pertClamp T τ K (t - r) ((fun _ y ↦ K • B y) r (w r)) :=
-    fun hw t ht ↦ by rw [hw.2 t ht]; exact congrArg _ (pert_conv T B hK ht _).symm
+    fun hw t ht ↦ by rw [hw.2 t ht]; exact congrArg _ (pert_conv T B hK.ne' ht _).symm
   exact Duhamel.TimeDependent.eqOn_of_eq_add_integral (mul_nonneg hK.le (norm_nonneg _))
     (pertClamp T τ K) (pertClamp_norm_le T hK hTK hτ) (fun _ y ↦ K • B y)
     (fun _ a b ↦ pert_lip B hK a b) (fun t ↦ T t x) hu.1 hv.1
@@ -303,7 +302,7 @@ private theorem pertFun_add_time {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (x : 
     have hsp := pert_split T (g := fun σ ↦ B (u σ)) (B.continuous.comp_continuousOn hu.1) hr.1 ht
       hrt.2
     beta_reduce at hsp
-    show u (r + t) = T r (u t) + ∫ σ in (0 : ℝ)..r, T (r - σ) (B (u (σ + t)))
+    change u (r + t) = T r (u t) + ∫ σ in (0 : ℝ)..r, T (r - σ) (B (u (σ + t)))
     rw [hu.2 (r + t) hrt, hsp, hu.2 t htm, _root_.map_add, T.map_add_apply hr.1 ht]
     abel
   rw [hut]
@@ -410,7 +409,7 @@ private def pertSemigroup : C0Semigroup 𝕜 X where
   toFun := pertCLM T B
   map_zero' := by
     ext x
-    show pertFun T B 0 x = x
+    change pertFun T B 0 x = x
     have h := pertFun_eqn T B le_rfl x
     simpa using h
   map_add' s t hs ht := by
@@ -468,7 +467,8 @@ private theorem pert_tendsto_D (x : X) :
     simp only [hS0, T.map_zero_apply] at this
     exact this.le
   · exact (hΨ.comp ((continuousOn_const.sub continuousOn_id).prodMk continuousOn_id)
-      fun σ (hσ : σ ∈ Icc 0 h) ↦ ⟨show (0 : ℝ) ≤ h - σ by linarith [hσ.2], hσ.1⟩).intervalIntegrable_of_Icc
+      fun σ (hσ : σ ∈ Icc 0 h) ↦
+      ⟨show (0 : ℝ) ≤ h - σ by linarith [hσ.2], hσ.1⟩).intervalIntegrable_of_Icc
       hh.le
 
 /-- If `0 ≤ h`, then `h⁻¹ • (pertSemigroup T B h x - x)` equals `h⁻¹ • (T h x - x) + h⁻¹ • ∫ σ in
@@ -476,7 +476,7 @@ private theorem pert_tendsto_D (x : X) :
 private theorem pert_quot (x : X) {h : ℝ} (hh : 0 ≤ h) :
     h⁻¹ • (pertSemigroup T B h x - x) = h⁻¹ • (T h x - x) +
       h⁻¹ • ∫ σ in (0 : ℝ)..h, T (h - σ) (B (pertFun T B σ x)) := by
-  show h⁻¹ • (pertFun T B h x - x) = _
+  change h⁻¹ • (pertFun T B h x - x) = _
   rw [pertFun_eqn T B hh x, ← smul_add]
   congr 1
   abel

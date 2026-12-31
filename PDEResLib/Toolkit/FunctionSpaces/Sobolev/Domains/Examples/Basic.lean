@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Examples.Convex
 import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -204,13 +203,15 @@ section Box
 
 variable {ι : Type*} [Fintype ι]
 
+omit [Fintype ι] in
 /-- **Open boxes have Lipschitz boundary**, in coordinates given by any continuous linear map
 `e : E →L[ℝ] (ι → ℝ)`. -/
-theorem hasLipschitzBoundary_preimage_pi_Ioo (e : E →L[ℝ] (ι → ℝ)) (a b : ι → ℝ) :
-    HasLipschitzBoundary (e ⁻¹' univ.pi fun i ↦ Ioo (a i) (b i)) :=
-  Convex.hasLipschitzBoundary_of_isOpen
-    ((convex_pi fun i _ ↦ convex_Ioo (a i) (b i)).linear_preimage (e : E →ₗ[ℝ] ι → ℝ))
-    ((isOpen_set_pi finite_univ fun _ _ ↦ isOpen_Ioo).preimage e.continuous)
+theorem hasLipschitzBoundary_preimage_pi_Ioo [Finite ι] (e : E →L[ℝ] (ι → ℝ)) (a b : ι → ℝ) :
+    HasLipschitzBoundary (e ⁻¹' univ.pi fun i ↦ Ioo (a i) (b i)) := by
+  have := Fintype.ofFinite ι
+  exact Convex.hasLipschitzBoundary_of_isOpen
+      ((convex_pi fun i _ ↦ convex_Ioo (a i) (b i)).linear_preimage (e : E →ₗ[ℝ] ι → ℝ))
+      ((isOpen_set_pi finite_univ fun _ _ ↦ isOpen_Ioo).preimage e.continuous)
 
 /-- **Open boxes have Lipschitz boundary.** -/
 theorem hasLipschitzBoundary_pi_Ioo (a b : ι → ℝ) :
@@ -226,10 +227,12 @@ theorem hasLipschitzBoundary_Icc {a b : ι → ℝ} (h : ∀ i, a i < b i) :
     (isOpen_set_pi finite_univ fun _ _ ↦ isOpen_Ioo)
     fun i _ ↦ ⟨by linarith [h i], by linarith [h i]⟩
 
+omit [Fintype ι] in
 /-- **Closed boxes have Lipschitz boundary**, in coordinates given by any continuous linear
 equivalence `e : E ≃L[ℝ] (ι → ℝ)`. -/
-theorem hasLipschitzBoundary_preimage_Icc (e : E ≃L[ℝ] (ι → ℝ)) {a b : ι → ℝ}
+theorem hasLipschitzBoundary_preimage_Icc [Finite ι] (e : E ≃L[ℝ] (ι → ℝ)) {a b : ι → ℝ}
     (h : ∀ i, a i < b i) : HasLipschitzBoundary (e ⁻¹' Icc a b) := by
+  have := Fintype.ofFinite ι
   rw [← e.image_symm_eq_preimage]
   exact (hasLipschitzBoundary_Icc h).image_continuousLinearEquiv e.symm
 

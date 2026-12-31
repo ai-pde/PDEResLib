@@ -1,7 +1,4 @@
-import PDEResLib.EllipticRegularity.Tail.Fractional
-import PDEResLib.EllipticRegularity.Holder
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.LocalBound
-import Mathlib.MeasureTheory.Integral.Average
 
 /-!
 # Fractional De Giorgi classes (`p = 2`)
@@ -23,7 +20,7 @@ Thm 1.4) — that verification belongs to the papers.
 * `ae_le_of_memFDGPlus` — **local boundedness with tail** (DKP 2016, Thm 1.1):
   `u ≤ δ Tail(u₊; x₀, r/2) + C δ^{−β} (⨍_{B_r} u₊²)^{1/2}` a.e. in `B_{r/2}`, `0 < δ ≤ 1`;
 * `isScaleInvariantClass_fdgClass`, `measureToPointwiseTail_fdgClass` — the inputs of the tail
-  engine (`Abstract/Tail/Tail.lean`);
+  engine (`Foundations/Tail/Tail.lean`);
 * `exists_holder_fdgClass` — **Hölder continuity** (DKP 2016, Thm 1.2; Cozzi, Thm 6.4).
 
 ## Proofs
@@ -32,8 +29,8 @@ Thm 1.4) — that verification belongs to the papers.
   right-hand side scale by `r^{d−2s}` (`MemFDGPlus.comp_affine`); for `a > 0`,
   `(a u + b − k)₊ = a (u − (k − b)/a)₊` and both sides scale by `a²` (`MemFDGPlus.affine`).
 * Local boundedness: rescale to `B_1(0)` and run the De Giorgi iteration of
-  `Abstract/Nonlocal/Energy/LocalBound.lean`, whose gain of integrability is the local fractional
-  Faber–Krahn inequality (`Abstract/Nonlocal/Energy/FaberKrahn.lean`); `β = d/(4s)`.
+  `Nonlocal/Energy/LocalBound.lean`, whose gain of integrability is the local fractional
+  Faber–Krahn inequality (`Nonlocal/Energy/FaberKrahn.lean`); `β = d/(4s)`.
 * Measure-to-pointwise: on `B_ρ` with `|B_1 ∖ B_ρ| ≤ μ₀|B_1|/2`, the good term at level `1 − η`
   bounds `|{u > 1 − η/2} ∩ B_ρ| ≲ η` (`volume_superlevel_le`); local boundedness of
   `(u − 1 + η/2)₊` on `B_{1/4}(x₀)`, `x₀ ∈ B_{1/2}`, with its tail controlled by the dyadic
@@ -91,7 +88,8 @@ theorem scale_factor_eq {s r : ℝ} (hr : 0 < r) :
     r ^ d * r ^ d * r ^ (-((d : ℝ) + 2 * s)) = r ^ ((d : ℝ) - 2 * s) := by
   rw [← Real.rpow_natCast, ← Real.rpow_add hr, ← Real.rpow_add hr]; ring_nf
 
-/-- The Gagliardo energy under `x = z + r y`: `[w]²_{B_{rρ}(z + r c)} = r^{d−2s} [w(z + r ·)]²_{B_ρ(c)}`. -/
+/-- The Gagliardo energy under `x = z + r y`: `[w]²_{B_{rρ}(z + r c)} = r^{d−2s} [w(z + r
+·)]²_{B_ρ(c)}`. -/
 theorem gagliardoBall_comp_affine (s : ℝ) (w : E → ℝ) (z c : E) {r : ℝ} (hr : 0 < r) (ρ : ℝ) :
     gagliardoBall s w (z + r • c) (r * ρ) =
       ENNReal.ofReal (r ^ ((d : ℝ) - 2 * s)) * gagliardoBall s (fun y ↦ w (z + r • y)) c ρ := by
@@ -118,7 +116,8 @@ theorem ball_affine_subset {z c : E} {r ρ : ℝ} (hr : 0 < r) (h : ball c ρ �
     mul_one] at h1
   exact h1
 
-/-- The coefficient of the local term: `(rR)^{2(1−s)}/(rR − rρ)² · rᵈ = r^{d−2s} R^{2(1−s)}/(R − ρ)²`. -/
+/-- The coefficient of the local term: `(rR)^{2(1−s)}/(rR − rρ)² · rᵈ = r^{d−2s} R^{2(1−s)}/(R −
+ρ)²`. -/
 theorem coeff_local_comp {s r R ρ : ℝ} (hr : 0 < r) (hR : 0 < R) :
     (r * R) ^ (2 * (1 - s)) / (r * R - r * ρ) ^ 2 * r ^ d =
       r ^ ((d : ℝ) - 2 * s) * (R ^ (2 * (1 - s)) / (R - ρ) ^ 2) := by
@@ -134,12 +133,12 @@ theorem coeff_local_comp {s r R ρ : ℝ} (hr : 0 < r) (hR : 0 < R) :
 
 /-- The coefficient of the tail term:
 `(rR/(rR − rρ))^{d+2s} (rR)^{−2s} rᵈ = r^{d−2s} (R/(R − ρ))^{d+2s} R^{−2s}`. -/
-theorem coeff_tail_comp {s r R ρ : ℝ} (hr : 0 < r) (hR : 0 < R) :
+theorem coeff_tail_comp {s r R ρ : ℝ} (hr : 0 < r) (hR : 0 ≤ R) :
     (r * R / (r * R - r * ρ)) ^ ((d : ℝ) + 2 * s) * (r * R) ^ (-(2 * s)) * r ^ d =
       r ^ ((d : ℝ) - 2 * s) * ((R / (R - ρ)) ^ ((d : ℝ) + 2 * s) * R ^ (-(2 * s))) := by
   have key : r ^ (-(2 * s)) * r ^ d = r ^ ((d : ℝ) - 2 * s) := by
     rw [← Real.rpow_natCast r d, ← Real.rpow_add hr]; ring_nf
-  rw [← mul_sub, mul_div_mul_left _ _ hr.ne', Real.mul_rpow hr.le hR.le, ← key]
+  rw [← mul_sub, mul_div_mul_left _ _ hr.ne', Real.mul_rpow hr.le hR, ← key]
   ring
 
 /-- **Rescaling** `DG⁺_s`: `u ∈ DG⁺_s(B_r(z))` gives `u(z + r ·) ∈ DG⁺_s(B_1(0))`. -/
@@ -160,7 +159,7 @@ theorem MemFDGPlus.comp_affine {s H : ℝ} {z : E} {r : ℝ} (hr : 0 < r) {u : E
     rw [← mul_sub]; positivity
   rw [← mul_assoc (ENNReal.ofReal (_ / _)), ← ENNReal.ofReal_mul (by positivity),
     coeff_local_comp hr hR0, ENNReal.ofReal_mul (by positivity),
-    ← mul_assoc (ENNReal.ofReal (_ * _)), ← ENNReal.ofReal_mul hc₂, coeff_tail_comp hr hR0,
+    ← mul_assoc (ENNReal.ofReal (_ * _)), ← ENNReal.ofReal_mul hc₂, coeff_tail_comp hr hR0.le,
     ENNReal.ofReal_mul (by positivity)]
   simp only [κ]
   ring
@@ -219,7 +218,8 @@ theorem MemFDGPlus.affine {s H : ℝ} {Ω : Set E} {u : E → ℝ} (h : MemFDGPl
       ENNReal.ofReal_mul ha.le, sq, ENNReal.ofReal_mul ha.le]
     ring
   have hI2 : ∫⁻ x in ball x₀ r, ENNReal.ofReal (max (a * u x + b - k) 0 ^ 2) =
-      ENNReal.ofReal (a ^ 2) * ∫⁻ x in ball x₀ r, ENNReal.ofReal (max (u x - (k - b) / a) 0 ^ 2) := by
+      ENNReal.ofReal (a ^ 2) * ∫⁻ x in ball x₀ r,
+      ENNReal.ofReal (max (u x - (k - b) / a) 0 ^ 2) := by
     simp_rw [max_affine_sub ha, mul_pow]
     exact lintegral_ofReal_const_mul (sq_nonneg a) _
   have hI1 : ∫⁻ x in ball x₀ r, ENNReal.ofReal (max (a * u x + b - k) 0) =
@@ -250,7 +250,8 @@ theorem ae_le_of_memFDGPlus (hd : 0 < d) {s H : ℝ} (hs : 0 < s) (hs1 : s < 1)
     ∃ C β : ℝ, 0 < C ∧ 0 < β ∧ ∀ (x₀ : E) (r : ℝ), 0 < r → ∀ u : E → ℝ, Measurable u →
       ∫⁻ x in ball x₀ r, ENNReal.ofReal (u x ^ 2) < ⊤ → MemFDGPlus s H (ball x₀ r) u →
       ∀ δ : ℝ, 0 < δ → δ ≤ 1 → ∀ᵐ y ∂(volume.restrict (ball x₀ (r / 2))),
-        ENNReal.ofReal (u y) ≤ ENNReal.ofReal δ * fractionalTail d s (fun y ↦ max (u y) 0) x₀ (r / 2) +
+        ENNReal.ofReal (u y) ≤ ENNReal.ofReal δ *
+        fractionalTail d s (fun y ↦ max (u y) 0) x₀ (r / 2) +
           ENNReal.ofReal (C * δ ^ (-β)) *
             (⨍⁻ x in ball x₀ r, ENNReal.ofReal (max (u x) 0 ^ 2) ∂volume) ^ (1 / 2 : ℝ) := by
   obtain ⟨C, β, hC, hβ, hunit⟩ := exists_unit_localBound hd hs hs1 hH
@@ -414,7 +415,7 @@ theorem volume_nonpos_inter_ball_ge (hd : 0 < d) {u : E → ℝ} {μ₀ ρ : ℝ
 /-- **The good-term measure estimate** (Cozzi): for `u ∈ DG⁺_s(B_1)` with `u ≤ 1` in `B_1`,
 `Tail((u − 1)₊; 0, 1) ≤ η`, and `u ≤ 0` on a set of measure `≥ m` in `B_ρ`, the good term at level
 `1 − η` on `B_ρ ⊂ B_{r₁}` forces `|{u > 1 − η/2} ∩ B_ρ| ≤ K η`. -/
-theorem volume_superlevel_le {s H : ℝ} (hs : 0 < s) (hH : 0 ≤ H) {T : TailFunctional (euclidean d)}
+theorem volume_superlevel_le {s H : ℝ} (hs : 0 ≤ s) (hH : 0 ≤ H) {T : TailFunctional (euclidean d)}
     (hT : T.tail = fractionalTail d s) {u : E → ℝ} (hu : Measurable u)
     (hP : MemFDGPlus s H (ball 0 1) u) (h1 : ∀ᵐ y ∂volume.restrict (ball (0 : E) 1), u y ≤ 1)
     {η ρ r₁ m : ℝ} (hη : 0 < η) (hη2 : η ≤ 1 / 2) (hρ : 0 < ρ) (hρr : ρ < r₁) (hr₁ : r₁ ≤ 1)
@@ -453,13 +454,15 @@ theorem volume_superlevel_le {s H : ℝ} (hs : 0 < s) (hH : 0 ≤ H) {T : TailFu
           exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (le_max_right _ _) hx 2))
       _ ≤ _ := by
           rw [setLIntegral_const, ENNReal.ofReal_mul (by positivity)]; gcongr
-  have hI1 : ∫⁻ x in ball (0 : E) r₁, ENNReal.ofReal (max (u x - ℓ) 0) ≤ ENNReal.ofReal (η * V) := by
+  have hI1 : ∫⁻ x in ball (0 : E) r₁, ENNReal.ofReal (max (u x - ℓ) 0) ≤
+      ENNReal.ofReal (η * V) := by
     calc _ ≤ ∫⁻ _ in ball (0 : E) r₁, ENNReal.ofReal η := lintegral_mono_ae (by
           filter_upwards [hw] with x hx
           exact ENNReal.ofReal_le_ofReal hx)
       _ ≤ _ := by rw [setLIntegral_const, ENNReal.ofReal_mul hη.le]; gcongr
   -- the tail of the truncation
-  have hTl : fractionalTail d s (fun y ↦ max (u y - ℓ) 0) 0 r₁ ≤ ENNReal.ofReal (η * (1 + T.C)) := by
+  have hTl : fractionalTail d s (fun y ↦ max (u y - ℓ) 0) 0 r₁ ≤
+      ENNReal.ofReal (η * (1 + T.C)) := by
     have h := T.tail_le_of_abs_le zero_le_one hη.le (f := fun y ↦ max (u y - ℓ) 0)
       (u := fun y ↦ max (u y - 1) 0) (fun y ↦ by
         rw [abs_of_nonneg (le_max_right _ _), abs_of_nonneg (le_max_right _ _), one_mul]
@@ -467,7 +470,7 @@ theorem volume_superlevel_le {s H : ℝ} (hs : 0 < s) (hH : 0 ≤ H) {T : TailFu
           (by linarith [le_max_right (u y - 1) 0])) 0 hr₁0
     rw [hT] at h
     have hz : fractionalTail d s (fun y ↦ max (u y - 1) 0) 0 r₁ ≤ ENNReal.ofReal η :=
-      (fractionalTail_le_of_ae_eq_zero hs.le hr₁0.le hr₁ (by
+      (fractionalTail_le_of_ae_eq_zero hs hr₁0.le hr₁ (by
         filter_upwards [h1] with y hy; exact max_eq_right (by linarith))).trans htail
     refine h.trans ?_
     rw [ENNReal.ofReal_one, one_mul, mul_add, mul_one, ENNReal.ofReal_add hη.le (by positivity)]
@@ -479,7 +482,7 @@ theorem volume_superlevel_le {s H : ℝ} (hs : 0 < s) (hH : 0 ≤ H) {T : TailFu
     exact (setLIntegral_mono' hA fun x hx ↦ ENNReal.ofReal_le_ofReal
       (le_max_of_le_left (by simp only [ℓ]; linarith [hx.1.out]))).trans
       (lintegral_mono_set Set.inter_subset_right)
-  have hlow := fdgGoodTerm_ge (u := u) (ℓ := ℓ) hs.le (by linarith) (hρr.le.trans hr₁)
+  have hlow := fdgGoodTerm_ge (u := u) (ℓ := ℓ) hs (by linarith) (hρr.le.trans hr₁)
     ((measurableSet_le hu measurable_const).inter measurableSet_ball) (fun y hy ↦ hy.1)
     Set.inter_subset_right
   have hcacc := hP 0 r₁ (ball_subset_ball hr₁) ρ hρ hρr ℓ
@@ -645,7 +648,7 @@ theorem measureToPointwiseTail_fdgClass (hd : 0 < d) {s H μ₀ : ℝ} (hs : 0 <
   change ∀ᵐ y ∂volume.restrict (ball (0 : E) (1 / 2)), u y ≤ 1 - η / 4
   -- the good-term estimate: `|{u > 1 − η/2} ∩ B_ρ| ≤ K η`
   have hS0 := volume_nonpos_inter_ball_ge hd hμ₀.le (by linarith) hρ1.le (le_max_right _ _) hmeas
-  have hA := volume_superlevel_le (η := η) (ρ := ρ) (r₁ := r₁) (m := m) hs hH hT hu.1 hu.2.2.1
+  have hA := volume_superlevel_le (η := η) (ρ := ρ) (r₁ := r₁) (m := m) hs.le hH hT hu.1 hu.2.2.1
     h1 hη hη2 (by linarith)
     (by simp only [r₁]; linarith) (by simp only [r₁]; linarith) (by positivity)
     (htail.trans (ENNReal.ofReal_le_ofReal (by linarith))) hS0

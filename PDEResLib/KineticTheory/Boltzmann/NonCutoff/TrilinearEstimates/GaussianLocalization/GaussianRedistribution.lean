@@ -20,10 +20,13 @@ variable {d : ℕ}
 
 /-- The standard Maxwellian in dimension `d`. -/
 local notation "M" => stdMaxwellian d
+
 /-- The fourth root of the standard Maxwellian. -/
 local notation "q₄" => (fun v : Vel d ↦ Real.sqrt (Real.sqrt (stdMaxwellian d v)))
+
 /-- An ordered pair of velocities. -/
 local notation "P" => (Vel d × Vel d)
+
 /-- Local notation for `(P × sphere (0 : Vel d) 1)`. -/
 local notation "Z" => (P × sphere (0 : Vel d) 1)
 
@@ -302,6 +305,7 @@ theorem kineticPower_mul_regularizedKineticRatio (γ : ℝ) {r : ℝ} (hr : 0 < 
   · rw [show 2 * γ = γ + γ by ring, Real.rpow_add hr]
     field_simp [hn, hn']
 
+/-- The Gaussian-weighted test energy as an integral for the redistributed kernel. -/
 private theorem gaussianWeightedTestEnergy_transfer
     (K : CollisionKernel d) (γ : ℝ) (hb : Measurable K.ang)
     (hkin : ∀ r > 0, K.kin r = r ^ γ) {h : Vel d → ℝ} (hh : Measurable h) :

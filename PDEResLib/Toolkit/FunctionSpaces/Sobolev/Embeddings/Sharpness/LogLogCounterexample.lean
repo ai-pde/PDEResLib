@@ -1,4 +1,3 @@
-import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkp
 
@@ -86,7 +85,7 @@ theorem hasWeakFDeriv_of_contDiffOn_diff_singleton {f : E → F} {x₀ : E}
     have : a k • (x - x₀) ∈ closedBall (0 : E) η.rIn := by
       rw [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (ha k).le]
       have := (lt_div_iff₀' (ha k)).1 hx
-      show a k * ‖x - x₀‖ ≤ 1; linarith
+      change a k * ‖x - x₀‖ ≤ 1; linarith
     simp [χ, η.one_of_mem_closedBall this]
   have hχb : ∀ k x, ‖χ k x‖ ≤ 1 := fun k x ↦ by
     have h1 := η.nonneg (x := a k • (x - x₀))
@@ -117,7 +116,7 @@ theorem hasWeakFDeriv_of_contDiffOn_diff_singleton {f : E → F} {x₀ : E}
     have : η.rOut ≤ dist (a k • (x - x₀)) 0 := by
       rw [dist_zero_right, norm_smul, Real.norm_of_nonneg (ha k).le]
       have := (div_le_iff₀' (ha k)).1 hx
-      show 2 ≤ _; linarith
+      change 2 ≤ _; linarith
     simp [χ, η.zero_of_le_dist this]
   -- the test functions `ψₖ = χₖ φ` on `Ω \ {x₀}`
   have hχt : ∀ k, x₀ ∉ tsupport (χ k) := fun k ↦ by
@@ -133,7 +132,7 @@ theorem hasWeakFDeriv_of_contDiffOn_diff_singleton {f : E → F} {x₀ : E}
   have hψ : ∀ k x, ψ k x = χ k x * φ x := fun k x ↦ rfl
   have hDψ : ∀ k x, fderiv ℝ (ψ k) x v = χ k x * fderiv ℝ φ x v + φ x * fderiv ℝ (χ k) x v :=
     fun k x ↦ by
-      show fderiv ℝ (fun x ↦ χ k x * φ x) x v = _
+      change fderiv ℝ (fun x ↦ χ k x * φ x) x v = _
       rw [fderiv_fun_mul (((hχs k).differentiable (by simp)) x)
         ((φ.contDiff.differentiable (by simp)) x)]
       simp only [add_apply, smul_apply, smul_eq_mul]
@@ -334,8 +333,10 @@ private theorem hasFDerivAt_log_neg_log_norm {x : E} (hx0 : x ≠ 0)
 
 variable [Nontrivial E]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `∫_{B(0, r)} ‖x‖^{-1/2} dμ = n μ(B(0, 1)) r^{n - 1/2} / (n - 1/2)`, `n = dim E ≥ 1`. -/
-private theorem setIntegral_ball_norm_rpow {r : ℝ} (hr : 0 < r) :
+private theorem setIntegral_ball_norm_rpow [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {r : ℝ} (hr : 0 ≤ r) :
     ∫ x in ball (0 : E) r, ‖x‖ ^ (-(1 / 2 : ℝ)) ∂μ = finrank ℝ E * μ.real (ball 0 1) *
       (r ^ ((finrank ℝ E : ℝ) - 1 / 2) / ((finrank ℝ E : ℝ) - 1 / 2)) := by
   have hn0 : 1 ≤ finrank ℝ E := Module.finrank_pos (R := ℝ) (M := E)
@@ -356,7 +357,7 @@ private theorem setIntegral_ball_norm_rpow {r : ℝ} (hr : 0 < r) :
     refine setIntegral_congr_fun measurableSet_Ioo fun y hy ↦ ?_
     rw [← Real.rpow_natCast, ← Real.rpow_add hy.1, Nat.cast_sub hn0]
     congr 1; push_cast; ring
-  rw [e2, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hr.le,
+  rw [e2, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hr,
     integral_rpow (Or.inl (by linarith)), Real.zero_rpow (by linarith), sub_zero, nsmul_eq_mul,
     smul_eq_mul, show (finrank ℝ E : ℝ) - 3 / 2 + 1 = (finrank ℝ E : ℝ) - 1 / 2 by ring]
   ring
@@ -486,7 +487,7 @@ theorem hasWeakFDeriv_log_neg_log_norm (hn : 2 ≤ finrank ℝ E) :
       exact ENNReal.ofReal_le_ofReal (abs_log_neg_log_norm_le hx0 (hx.trans_le hrR))
     rw [← ofReal_integral_eq_lintegral_ofReal (hint.const_mul 2)
       (Eventually.of_forall fun x ↦ by positivity), integral_const_mul,
-      setIntegral_ball_norm_rpow hr] at h1
+      setIntegral_ball_norm_rpow hr.le] at h1
     refine (mul_le_mul_of_nonneg_left h1 zero_le).trans (le_of_eq ?_)
     rw [← ENNReal.ofReal_mul (by positivity)]
     congr 1
@@ -512,9 +513,9 @@ theorem memWkp_log_neg_log_norm (hn : 2 ≤ finrank ℝ E) :
   memWkp_one_iff.2 ⟨memLp_log_neg_log_norm, _, hasWeakFDeriv_log_neg_log_norm hn,
     memLp_fderiv_log_neg_log_norm hn⟩
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] [μ.IsAddHaarMeasure] in
 /-- **`log log (1/|x|) ∉ L^∞(B(0, e⁻¹))`**. -/
-theorem eLpNorm_log_neg_log_norm_top :
+theorem eLpNorm_log_neg_log_norm_top [μ.IsOpenPosMeasure] [NormedSpace ℝ E] :
     eLpNorm (fun x : E ↦ Real.log (-Real.log ‖x‖)) ⊤ (μ.restrict (ball 0 (Real.exp (-1)))) =
       ⊤ := by
   set R := Real.exp (-1)
@@ -575,9 +576,9 @@ theorem weakFDeriv_log_neg_log_norm_ae_eq (hn : 2 ≤ finrank ℝ E) :
         fderiv ℝ fun x : E ↦ Real.log (-Real.log ‖x‖) :=
   (hasWeakFDeriv_log_neg_log_norm hn).weakFDeriv_ae_eq
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] [μ.IsAddHaarMeasure] in
 /-- `log log (1/|x|)` is not essentially bounded on `B(0, e⁻¹)`. -/
-theorem not_memLp_top_log_neg_log_norm :
+theorem not_memLp_top_log_neg_log_norm [μ.IsOpenPosMeasure] [NormedSpace ℝ E] :
     ¬ MemLp (fun x : E ↦ Real.log (-Real.log ‖x‖)) ⊤ (μ.restrict (ball 0 (Real.exp (-1)))) :=
   fun h ↦ h.eLpNorm_ne_top eLpNorm_log_neg_log_norm_top
 

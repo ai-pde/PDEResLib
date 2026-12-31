@@ -45,7 +45,7 @@ theorem FPIter.X_sub_le (it : H.FPIter δ hR W1in Fmin Cb θ) (n N : ℕ) {s : �
         ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ) := by
   induction N with
   | zero =>
-    show XnNorm Wt (2 * P.k) P.etaLow _ (it.W (n + 0) s - it.W n s) ≤ _
+    change XnNorm Wt (2 * P.k) P.etaLow _ (it.W (n + 0) s - it.W n s) ≤ _
     rw [add_zero, sub_self, XnNorm_zero_df]
     simp
   | succ N ih =>
@@ -160,7 +160,7 @@ theorem FPIter.fixed (it : H.FPIter δ hR W1in Fmin Cb θ) (ctx : H.FPContext δ
   have hA2 : ∀ s, 0 ≤ s → H.A2 W' s = H.A2 (it.Winf jb) s := by
     intro s hs
     have hsub := H.A2_sub W' (it.Winf jb) hsys.1 hadm.1
-      ⟨_, H.decay_of_ball_df hδ hR hball'⟩ ⟨_, H.decay_of_ball_df hδ hR hadm.2.1⟩ s hs
+      ⟨_, H.decay_of_ball_df hδ.le hR hball'⟩ ⟨_, H.decay_of_ball_df hδ.le hR hadm.2.1⟩ s hs
     obtain ⟨CA, hCA⟩ := H.A2_bound
     have hb := hCA _ hfam 0 (fun τ hτ ↦ by
       show Real.exp _ * XnNorm Wt _ _ _ (W' τ - it.Winf jb τ) ≤ 0

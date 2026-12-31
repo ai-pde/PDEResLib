@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.GaussianLocalization.QuarticGaussianPairing
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.GaussianLocalization.RegularKineticEstimate
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # The perturbative trilinear pairing
@@ -17,24 +16,31 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- An ordered pair of velocities. -/
 local notation "P" => (V × V)
+
 /-- Local notation for `(P × sphere (0 : V) 1)`. -/
 local notation "Z" => (P × sphere (0 : V) 1)
+
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
 /-- The six coefficients $1,4,10,20,35,56$ in the quartic Gaussian expansion. -/
 private def quarticCoefficient : Fin 6 → ℝ := ![1, 4, 10, 20, 35, 56]
+
 /-- The four signed coefficients $84,-216,189,-56$ of the Gaussian remainder. -/
 private def remainderCoefficient : Fin 4 → ℝ := ![84, -216, 189, -56]
 
 /-- The partner Maxwellian exponent $(6-i)/20$ in the quartic term. -/
 private def quarticStarPower (i : Fin 6) : ℝ := (6 - (i : ℕ) : ℝ) / 20
+
 /-- The test Maxwellian exponent $i/20$ in the quartic term. -/
 private def quarticTestPower (i : Fin 6) : ℝ := (i : ℕ) / 20
+
 /-- The input Maxwellian exponent $(4-i)/20$ in the remainder term. -/
 private def remainderInputPower (i : Fin 4) : ℝ := (4 - (i : ℕ) : ℝ) / 20
+
 /-- The test Maxwellian exponent $(2+2i)/20$ in the remainder term. -/
 private def remainderTestPower (i : Fin 4) : ℝ := (2 + 2 * (i : ℕ) : ℝ) / 20
 
@@ -262,6 +268,8 @@ private theorem cutoff_symmetricPerturbationPairing_eq_sum
     intro i _
     ring
 
+/-- The cutoff pairings with a remainder Gaussian converge to the weak form with Gaussian-weighted
+inputs. -/
 private theorem tendsto_remainderGaussian_pairing
     {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (hC : HasAngularTailBound K s C)
     (hs : 0 < s) (hs' : s < 1) (hγ : -3 < γ) (hkm : Measurable K.kin)
@@ -297,6 +305,7 @@ private theorem tendsto_remainderGaussian_pairing
   simp_rw [hT, hU'] at hl
   exact hl
 
+/-- The integrands with a quartic Gaussian difference are integrable and bounded by the energies. -/
 private theorem exists_quarticGaussian_integrand_bound
     (K : CollisionKernel 3) {s γ b₀ : ℝ} (hs : 0 < s) (hs' : s < 1)
     (hγ : -3 < γ)
@@ -381,6 +390,7 @@ private theorem exists_quarticGaussian_integrand_bound
       (ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.mul_ne_top (hD₀ i) hE') hSq) hUq))
   exact ⟨hInt, hbnd⟩
 
+/-- A bound for the integral of the norm gives a bound for half the integral times a constant. -/
 private theorem enorm_half_integral_coefficient_le (c : ℝ) {μ : Measure Z} {q : Z → ℝ}
     {A X Y : ℝ≥0∞} (h : (∫⁻ x, ‖q x‖ₑ ∂μ) ≤ A * X * Y) :
     ‖(c : ℂ) * ((((1 / 2 : ℝ) * ∫ x, q x ∂μ) : ℝ) : ℂ)‖ₑ ≤
@@ -519,7 +529,7 @@ theorem eLpNorm_two_bracket_mul_eq (a : ℝ) {f : V → ℝ}
     Real.norm_eq_abs, sq_abs, mul_pow, ← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos v).le]
   congr 2
   norm_num
-  ring
+  ring_nf
 
 /-- Theorem 1.2 of AMUXY JFA (2012) on the finite-energy real Schwartz
 core, with the three input terms in the same norm form as in the paper. -/

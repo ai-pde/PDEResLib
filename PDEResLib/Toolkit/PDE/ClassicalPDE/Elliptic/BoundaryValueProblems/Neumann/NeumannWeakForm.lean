@@ -1,4 +1,3 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Divergence
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.DivergenceField
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Basic
 
@@ -27,7 +26,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {Ω : Set E}
 
 /-- **Green's identity for `Δu + ⟨B,∇u⟩ + cu = f`.** -/
-theorem integral_boundaryMeasure_mul_inner_gradient_eq (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem integral_boundaryMeasure_mul_inner_gradient_eq (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {u ψ : E → ℝ}
     (hu : ContDiffOn ℝ 2 u O)
@@ -52,7 +51,7 @@ theorem integral_boundaryMeasure_mul_inner_gradient_eq (hΩ : IsOpen Ω) (hb : I
       hψ.continuousOn).mono
       hΩO).integrableOn_compact hK).mono_set subset_closure
   rw [← hG, ← integral_add h1 h2]
-  refine setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ ?_
+  refine setIntegral_congr_fun hΩ fun x hx ↦ ?_
   have h := heq x hx
   have hlap : Δ u x = f x - ⟪B x, gradient u x⟫ - c x * u x := by linarith
   rw [hlap, real_inner_comm (gradient u x) (gradient ψ x)]
@@ -60,7 +59,7 @@ theorem integral_boundaryMeasure_mul_inner_gradient_eq (hΩ : IsOpen Ω) (hb : I
 
 /-- **Weak form of the Neumann problem**: if `∂_ν u = g` on `∂Ω`, then for every `ψ ∈ C¹(Ω̄)`
 `∫_Ω ∇u·∇ψ + ∫_Ω (f − ⟨B,∇u⟩ − cu) ψ = ∫_{∂Ω} g ψ dS`. -/
-theorem neumann_weak_form (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem neumann_weak_form (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {u ψ : E → ℝ}
     (hu : ContDiffOn ℝ 2 u O)
@@ -71,7 +70,8 @@ theorem neumann_weak_form (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (∫ x in Ω, ⟪gradient u x, gradient ψ x⟫) +
         ∫ x in Ω, (f x - ⟪B x, gradient u x⟫ - c x * u x) * ψ x =
       ∫ x, g x * ψ x ∂PDEResLib.boundaryMeasure Ω := by
-  rw [← integral_boundaryMeasure_mul_inner_gradient_eq hΩ hb hC1 hO hΩO hu hψ hB hc hf heq]
+  rw [← integral_boundaryMeasure_mul_inner_gradient_eq hΩ hb hC1 hO hΩO hu hψ
+    hB hc hf heq]
   refine setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ ?_
   rw [hg x hx, mul_comm]
 
@@ -85,7 +85,8 @@ theorem neumann_compatibility_general (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (heq : ∀ x ∈ Ω, Δ u x + ⟪B x, gradient u x⟫ + c x * u x = f x)
     (hg : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = g x) :
     ∫ x, g x ∂PDEResLib.boundaryMeasure Ω = ∫ x in Ω, (f x - ⟪B x, gradient u x⟫ - c x * u x) := by
-  have h := neumann_weak_form hΩ hb hC1 hO hΩO hu (ψ := fun _ ↦ (1 : ℝ)) contDiffOn_const
+  have h := neumann_weak_form hΩ.measurableSet hb hC1 hO hΩO hu (ψ := fun _ ↦ (1 : ℝ))
+    contDiffOn_const
     hB hc hf heq hg
   have hgrad1 : ∀ x, gradient (fun _ : E ↦ (1 : ℝ)) x = 0 := fun x ↦ gradient_fun_const x 1
   simp only [hgrad1, inner_zero_right, integral_zero, zero_add, mul_one] at h

@@ -2,7 +2,6 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Hardy.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.StarShaped
 import PDEResLib.Toolkit.Calculus.Cutoffs.ConcentricBallCutoff
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDerivatives.LaplacianHessian
-import PDEResLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
 /-!
 # Hardy's inequality on a ball without support condition
@@ -55,6 +54,7 @@ namespace PDEResLib
 inequality `∫_B u² / ‖x‖² ≤ C_n ∫_B (‖Du‖² + u² / r²)` for the inverse-square weight). -/
 def inverseSquareBallConst (n : ℕ) : ℝ := 2 * n / ((n : ℝ) - 2) + 4 / ((n : ℝ) - 2) ^ 2
 
+/-- The constant in Hardy's inequality on a ball is positive for `n ≥ 3`. -/
 theorem inverseSquareBallConst_pos {n : ℕ} (hn : 3 ≤ n) : 0 < inverseSquareBallConst n := by
   have : (3 : ℝ) ≤ n := by exact_mod_cast hn
   unfold inverseSquareBallConst
@@ -125,14 +125,18 @@ theorem integral_mul_div_sub_eq {w : E → ℝ} (hw : ContDiff ℝ 1 w) (hwc : H
 
 /-! ### The identity on the ball -/
 
-omit [μ.IsAddHaarMeasure] in
-private theorem integrableOn_ball_of_continuous {h : E → ℝ} (hh : Continuous h) (r : ℝ)
+omit [μ.IsAddHaarMeasure] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- A continuous function is integrable on every ball around `0`. -/
+private theorem integrableOn_ball_of_continuous [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {h : E → ℝ} (hh : Continuous h) (r : ℝ)
     [IsFiniteMeasureOnCompacts μ] : IntegrableOn h (ball 0 r) μ :=
   (hh.continuousOn.integrableOn_compact (isCompact_closedBall 0 r)).mono_set ball_subset_closedBall
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The cutoffs `ζ_k ∈ C_c^∞(B(0, r))`, `ζ_k = 1` on `B(0, r - r/(k+2))`, converge to the indicator
 of `B(0, r)`: `∫ ζ_k h → ∫_{B(0, r)} h` for continuous `h`. -/
-private theorem tendsto_integral_cutoff {r : ℝ} {ζ : ℕ → E → ℝ}
+private theorem tendsto_integral_cutoff [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {r : ℝ} {ζ : ℕ → E → ℝ}
     (hζc : ∀ k, Continuous (ζ k)) (hζs : ∀ k, tsupport (ζ k) ⊆ ball 0 r)
     (hζ1 : ∀ k : ℕ, ∀ x ∈ ball (0 : E) (r - r / ((k : ℝ) + 2)), ζ k x = 1)
     (hζI : ∀ k x, ζ k x ∈ Icc (0 : ℝ) 1) {h : E → ℝ} (hh : Continuous h) :
@@ -582,7 +586,8 @@ theorem MemWkp.setIntegral_sq_div_norm_sq_le_ball (hn : 3 ≤ finrank ℝ E) {r 
     rw [(hquot _ hi (hφL n).aestronglyMeasurable).2, ← hRHS _ _ (hφL n) (hDφL n)]
     exact ENNReal.ofReal_le_ofReal (Real.sqrt_le_sqrt hle)
   -- Fatou along an a.e. convergent subsequence
-  obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm (p := 2) two_ne_zero h0).exists_seq_tendsto_ae
+  obtain ⟨ns, hns, hae⟩ :=
+    (tendstoInMeasure_of_tendsto_eLpNorm (p := 2) two_ne_zero h0).exists_seq_tendsto_ae
   have hlim : ∀ᵐ x ∂ν, Tendsto (fun i ↦ (φ (ns i) : E → ℝ) x / ‖x‖) atTop (𝓝 (u x / ‖x‖)) :=
     hae.mono fun x hx ↦ hx.div_const _
   have hfatou := Lp.eLpNorm_lim_le_liminf_eLpNorm (p := 2) (fun i ↦
@@ -596,7 +601,8 @@ theorem MemWkp.setIntegral_sq_div_norm_sq_le_ball (hn : 3 ≤ finrank ℝ E) {r 
     refine hfatou.trans ?_
     rw [← hconv.liminf_eq]
     exact liminf_le_liminf (Eventually.of_forall fun i ↦ hbound (ns i))
-  have hM : MemLp (fun x ↦ u x / ‖x‖) 2 ν := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| hle.trans_lt ENNReal.ofReal_lt_top
+  have hM : MemLp (fun x ↦ u x / ‖x‖) 2 ν :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| hle.trans_lt ENNReal.ofReal_lt_top
   refine ⟨hM, ?_⟩
   have hint : ∫ x in ball 0 r, u x ^ 2 / ‖x‖ ^ 2 ∂μ =
       (eLpNorm (fun x ↦ u x / ‖x‖) 2 ν).toReal ^ 2 := by

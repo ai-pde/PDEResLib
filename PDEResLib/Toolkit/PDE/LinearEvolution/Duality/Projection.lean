@@ -56,43 +56,60 @@ structure ProjectedEvolutionData (V W H : Type*)
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] where
   /-- The time horizon. -/
   T : ℝ
+  /-- The time horizon is positive. -/
   T_pos : 0 < T
   /-- The inclusion `V → W`. -/
   incVW : V →L[ℝ] W
   /-- The inclusion `W → H`. -/
   incWH : W →L[ℝ] H
+  /-- The inclusion `V → H` is injective. -/
   injective : Function.Injective (incWH ∘L incVW)
+  /-- The inclusion `V → H` has dense range. -/
   denseRange : DenseRange (incWH ∘L incVW)
   /-- The truncations `P N : H → H`. -/
   proj : ℕ → H →L[ℝ] H
+  /-- The truncations are idempotent. -/
   proj_proj : ∀ N h, proj N (proj N h) = proj N h
+  /-- The truncations are symmetric. -/
   inner_proj_left : ∀ N h k, ⟪proj N h, k⟫ = ⟪h, proj N k⟫
+  /-- The truncations converge strongly to the identity. -/
   tendsto_proj : ∀ h, Tendsto (fun N ↦ proj N h) atTop (𝓝 h)
   /-- The truncations on `V`. -/
   projV : ℕ → V →ₗ[ℝ] V
+  /-- The truncations on `V` and on `H` agree under the inclusion. -/
   incWH_incVW_projV : ∀ N v, incWH (incVW (projV N v)) = proj N (incWH (incVW v))
   /-- The skew form `σ`, defined on a subspace of `V`, with values in `H'`. -/
   skewForm : V →ₗ.[ℝ] StrongDual ℝ H
+  /-- The truncations map `V` into the domain of the skew form. -/
   projV_mem_domain : ∀ N v, projV N v ∈ skewForm.domain
+  /-- The truncations commute with the skew form. -/
   skewForm_projV : ∀ N (d : skewForm.domain) (h : H),
     skewForm ⟨projV N d, projV_mem_domain N d⟩ h = skewForm d (proj N h)
+  /-- The skew form is bounded on the range of each truncation. -/
   exists_norm_skewForm_projV_le : ∀ N, ∃ C, ∀ v,
     ‖skewForm ⟨projV N v, projV_mem_domain N v⟩‖ ≤ C * ‖v‖
   /-- The constant `C_σ` in the quasi-skewness bound `|σ(d, d)| ≤ C_σ ‖d‖²_H`. -/
   skewConst : ℝ
+  /-- The quasi-skewness constant is nonnegative. -/
   skewConst_nonneg : 0 ≤ skewConst
+  /-- The skew form is quasi-skew. -/
   abs_skewForm_self_le : ∀ d : skewForm.domain,
     |skewForm d (incWH (incVW d))| ≤ skewConst * ‖incWH (incVW d)‖ ^ 2
   /-- The Gårding form `b(t) : W × V → ℝ` (solution slot first, test slot second). -/
   gardingForm : ℝ → W →L[ℝ] V →L[ℝ] ℝ
+  /-- The Gårding form is square integrable in time. -/
   memLp_gardingForm : MemLp gardingForm 2 (volume.restrict (Ioo 0 T))
   /-- The coercivity constant `c` of the Gårding inequality. -/
   gardingConst : ℝ
+  /-- The coercivity constant is positive. -/
   gardingConst_pos : 0 < gardingConst
   /-- The coefficient `a(t)` of the Gårding inequality. -/
   gardingCoeff : ℝ → ℝ
+  /-- The coefficient `a` is integrable in time. -/
   integrableOn_gardingCoeff : IntegrableOn gardingCoeff (Ioo 0 T)
+  /-- The coefficient `a` is nonnegative. -/
   gardingCoeff_nonneg : ∀ᵐ t ∂volume.restrict (Ioo 0 T), 0 ≤ gardingCoeff t
+  /-- The Gårding inequality `b(t; v, v) ≥ c ‖v‖²_W − a(t) ‖v‖²_H`. -/
   garding : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ v : V,
     gardingConst * ‖incVW v‖ ^ 2 - gardingCoeff t * ‖incWH (incVW v)‖ ^ 2 ≤
       gardingForm t (incVW v) v
@@ -253,6 +270,7 @@ def projected (N : ℕ) : LinearEvolutionData V W H where
 /-- The Gårding form of the truncated problem. -/
 @[simp] theorem projected_gardingForm (N : ℕ) : (Q.projected N).gardingForm = Q.gardingForm :=
   rfl
+
 /-- The Gårding constant of the truncated problem. -/
 @[simp] theorem projected_gardingConst (N : ℕ) :
     (Q.projected N).gardingConst = Q.gardingConst := rfl

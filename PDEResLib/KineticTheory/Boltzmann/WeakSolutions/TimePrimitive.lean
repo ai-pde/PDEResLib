@@ -1,7 +1,6 @@
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 import PDEResLib.KineticTheory.Boltzmann.WeakSolutions.PhaseEquation
 import PDEResLib.Toolkit.PDE.WeakSolutions.TestSeparation
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Density
 
 /-! # Strong time primitives of separated spatial moment identities -/
 
@@ -35,9 +34,9 @@ theorem HasSeparatedMomentEquation.ae_eq_primitive {d : ℕ} {T : ℝ}
   have hD : Dense D := (dense_range_toLp_of_hasCompactSupport
     (μ := (volume : Measure (Vel d))) (p := 2) (by norm_num)).mono (by
       rintro z ⟨c, rfl⟩
-      refine ⟨c.2.1.toSchwartzMap c.2.2, c.2.1, ?_⟩
+      refine ⟨c.property.1.toSchwartzMap c.property.2, c.property.1, ?_⟩
       apply Lp.ext
-      exact ((c.2.1.toSchwartzMap c.2.2).coeFn_toLp two_ne_zero volume).trans
+      exact ((c.property.1.toSchwartzMap c.property.2).coeFn_toLp two_ne_zero volume).trans
         (MemLp.coeFn_toLp _).symm)
   apply ae_eq_add_intervalIntegral_of_forall_weak_initial
     (hD.mono (Submodule.subset_span (R := ℝ))) hq hr
@@ -84,8 +83,8 @@ theorem ae_eq_primitive_of_vanishesBeforeEnd {d : ℕ} {T : ℝ}
         η 0 * ⟪q₀, c.toLp 2 volume⟫ + ∫ t in Ioo 0 T, ⟪r t, c.toLp 2 volume⟫ * η t) :
     ∀ᵐ t ∂volume.restrict (Ioo 0 T), q t = q₀ + ∫ s in 0..t, r s := by
   let J := {b : ℚ // 0 < (b : ℝ) ∧ (b : ℝ) < T}
-  let I (b : J) := Ioo (0 : ℝ) (b.1 : ℝ)
-  have hsub (b : J) : I b ⊆ Ioo 0 T := fun _ ht ↦ ⟨ht.1, ht.2.trans b.2.2⟩
+  let I (b : J) := Ioo (0 : ℝ) (b.val : ℝ)
+  have hsub (b : J) : I b ⊆ Ioo 0 T := fun _ ht ↦ ⟨ht.1, ht.2.trans b.property.2⟩
   have hcover : Ioo 0 T = ⋃ b : J, I b := by
     ext t
     simp only [mem_iUnion]
@@ -94,20 +93,20 @@ theorem ae_eq_primitive_of_vanishesBeforeEnd {d : ℕ} {T : ℝ}
     exact ⟨⟨b, ht.1.trans hb, hbT⟩, ht.1, hb⟩
   rw [hcover, ae_restrict_iUnion_iff]
   intro b
-  apply HasSeparatedMomentEquation.ae_eq_primitive b.2.1 (hq.mono_set (hsub b))
+  apply HasSeparatedMomentEquation.ae_eq_primitive b.property.1 (hq.mono_set (hsub b))
     (hr.mono_set (hsub b))
   intro c hc η hη hηc hEnd
-  have hη' {t : ℝ} (ht : (b.1 : ℝ) < t) : deriv η t = 0 := by
+  have hη' {t : ℝ} (ht : (b.val : ℝ) < t) : deriv η t = 0 := by
     have he : η =ᶠ[𝓝 t] (0 : ℝ → ℝ) := by
       filter_upwards [Ioi_mem_nhds ht] with s hs
       exact hEnd s hs.le
     simpa using he.deriv_eq
-  have hs (t : ℝ) (ht : t ∈ Ioo 0 T \ I b) : (b.1 : ℝ) ≤ t :=
+  have hs (t : ℝ) (ht : t ∈ Ioo 0 T \ I b) : (b.val : ℝ) ≤ t :=
     le_of_not_gt fun hb ↦ ht.2 ⟨ht.1.1, hb⟩
   have hL := setIntegral_eq_of_subset_of_ae_sdiff_eq_zero
     (f := fun t ↦ ⟪q t, c.toLp 2 volume⟫ * deriv η t)
     measurableSet_Ioo.nullMeasurableSet (hsub b) (by
-      filter_upwards [volume.ae_ne (b.1 : ℝ)] with t hne
+      filter_upwards [volume.ae_ne (b.val : ℝ)] with t hne
       intro ht
       rw [hη' ((hs t ht).lt_of_ne hne.symm), mul_zero])
   have hR := setIntegral_eq_of_subset_of_forall_sdiff_eq_zero (μ := volume)
@@ -116,7 +115,7 @@ theorem ae_eq_primitive_of_vanishesBeforeEnd {d : ℕ} {T : ℝ}
   change -(∫ t in I b, ⟪q t, c.toLp 2 volume⟫ * deriv η t) =
     η 0 * ⟪q₀, c.toLp 2 volume⟫ + ∫ t in I b, ⟪r t, c.toLp 2 volume⟫ * η t
   rw [← hL, ← hR]
-  exact h c hc η hη hηc ⟨b.1, b.2.2, hEnd⟩
+  exact h c hc η hη hηc ⟨b.val, b.property.2, hEnd⟩
 
 /-- A spatial L² moment has a strong time primitive once the tested collision source
 and flux together are represented by an integrable spatial L² field. -/

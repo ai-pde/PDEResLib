@@ -129,27 +129,33 @@ private theorem sum_enorm_prod_fourierSymbol_sq (ξ : E) (k : ℕ) :
 private theorem natFloor_add_fract {s : ℝ} (hs : 0 ≤ s) : (⌊s⌋₊ : ℝ) + Int.fract s = s := by
   rw [natCast_floor_eq_intCast_floor hs, Int.floor_add_fract]
 
+/-- A nonzero fractional part lies in `(0, 1)`. -/
 private theorem fract_mem_Ioo {s : ℝ} (hσ : Int.fract s ≠ 0) : Int.fract s ∈ Ioo (0 : ℝ) 1 :=
   ⟨(Int.fract_nonneg s).lt_of_ne' hσ, Int.fract_lt_one s⟩
 
+/-- Squaring is injective on `ℝ≥0∞`. -/
 private theorem eq_of_sq_eq {a b : ℝ≥0∞} (h : a ^ 2 = b ^ 2) : a = b := by
   rw [← ENNReal.pow_rpow_inv_natCast two_ne_zero a, h, ENNReal.pow_rpow_inv_natCast two_ne_zero]
 
+/-- The square of the square root is the number, in `ℝ≥0∞`. -/
 private theorem rpow_half_sq (a : ℝ≥0∞) : (a ^ (1 / 2 : ℝ)) ^ 2 = a := by
   simpa using ENNReal.rpow_inv_natCast_pow two_ne_zero a
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℂ F]
   [CompleteSpace F] in
+omit [InnerProductSpace ℝ E] in
 /-- The constant `c_{n,σ}^{1/2} (2π)^k` is finite for noninteger `s`. -/
-private theorem fourierConst_mul_ne_top {s : ℝ} (hσ : Int.fract s ≠ 0) :
+private theorem fourierConst_mul_ne_top [NormedSpace ℝ E] {s : ℝ} (hσ : Int.fract s ≠ 0) :
     fracFourierConst (Module.finrank ℝ E) (Int.fract s) ^ (1 / 2 : ℝ) *
       ENNReal.ofReal ((2 * π) ^ ⌊s⌋₊) ≠ ⊤ :=
   ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by norm_num)
     (fracFourierConst_ne_top _ (fract_mem_Ioo hσ).1 (fract_mem_Ioo hσ).2)) ENNReal.ofReal_ne_top
 
 omit [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℂ F] [CompleteSpace F] in
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The constant `c_{n,σ}^{1/2} (2π)^k` is nonzero for noninteger `s` and `E ≠ 0`. -/
-private theorem fourierConst_mul_ne_zero [Nontrivial E] {s : ℝ} (hσ : Int.fract s ≠ 0) :
+private theorem fourierConst_mul_ne_zero [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [Nontrivial E] {s : ℝ} (hσ : Int.fract s ≠ 0) :
     fracFourierConst (Module.finrank ℝ E) (Int.fract s) ^ (1 / 2 : ℝ) *
       ENNReal.ofReal ((2 * π) ^ ⌊s⌋₊) ≠ 0 :=
   mul_ne_zero (ENNReal.rpow_pos (fracFourierConst_pos Module.finrank_pos.ne' _)
@@ -177,7 +183,8 @@ theorem MemWkp.fracDiffENorm_two_sq_eq {k : ℕ} (h : MemWkp volume ⊤ 2 k f) {
   have hg : ∀ t : Fin k → Fin (Module.finrank ℝ E),
       MemLp (fun x ↦ weakIteratedFDeriv volume ⊤ k f x fun i ↦ b (t i)) 2 :=
     fun t ↦ memLp_apply_const (hDp k le_rfl) _
-  rw [fracDiffENorm_two_toFrobenius_sq (by rw [Measure.restrict_univ]; exact (hDp k le_rfl).aestronglyMeasurable),
+  rw [fracDiffENorm_two_toFrobenius_sq
+    (by rw [Measure.restrict_univ]; exact (hDp k le_rfl).aestronglyMeasurable),
     Finset.sum_congr rfl fun t _ ↦ PDEResLib.fracDiffENorm_two_sq_eq (hg t) σ,
     ← Finset.mul_sum, mul_assoc]
   congr 1
@@ -305,7 +312,7 @@ theorem homogeneousWspENorm_two_eq {s : ℝ} (hs : 0 ≤ s) (hσ : Int.fract s �
   set fn : ℕ → E → F := fun n ↦
     (φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f
   have hW : ∀ n, MemWkp volume ⊤ 2 ⌊s⌋₊ (fn n) := fun n ↦
-    memWkp_normed_convolution (φ n) one_le_two (by norm_num) hf _
+    memWkp_normed_convolution (φ n) one_le_two hf _
   have hbound : ∀ n, homogeneousSobolevENorm s ((hW n).memLp_top.toLp (fn n) : 𝓢'(E, F)) ≤
       homogeneousWspENorm volume ⊤ 2 s f /
         (fracFourierConst (Module.finrank ℝ E) (Int.fract s) ^ (1 / 2 : ℝ) *
@@ -357,10 +364,11 @@ theorem memWsp_two_iff_homogeneousWspENorm_lt_top {s : ℝ} (hs : 0 ≤ s) (hf :
   rw [homogeneousWspENorm_two_eq hs hσ hf] at h
   exact ENNReal.lt_top_of_mul_ne_top_right h.ne (fourierConst_mul_ne_zero hσ)
 
-omit [InnerProductSpace ℂ F] [CompleteSpace F] in
+omit [InnerProductSpace ℂ F] [CompleteSpace F] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- A real function is in `W^{s,p}` iff its complexification is (any measure, open set,
 exponent and order). -/
-theorem memWsp_ofReal_iff {μ : Measure E} {Ω : Opens E} {p : ℝ≥0∞} {s : ℝ} {g : E → ℝ} :
+theorem memWsp_ofReal_iff [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {μ : Measure E} {Ω : Opens E} {p : ℝ≥0∞} {s : ℝ} {g : E → ℝ} :
     MemWsp μ Ω p s (fun x ↦ (g x : ℂ)) ↔ MemWsp μ Ω p s g := by
   have key : MemWkp μ Ω p ⌊s⌋₊ g →
       fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω ⌊s⌋₊ fun x ↦ (g x : ℂ)) =

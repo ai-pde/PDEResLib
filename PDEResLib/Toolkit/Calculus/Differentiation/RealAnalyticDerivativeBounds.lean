@@ -1,8 +1,4 @@
 import Mathlib.Analysis.Calculus.Taylor
-import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.Analysis.Calculus.FDeriv.CompCLM
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Real analyticity from factorial bounds on the derivatives
@@ -94,6 +90,7 @@ theorem iteratedDerivWithin_comp_line_eq {f : E → F} {Ω : Set E} (hΩ : IsOpe
 noncomputable def taylorFormalSeries (f : E → F) (x₀ : E) : FormalMultilinearSeries ℝ E F :=
   fun k ↦ (k ! : ℝ)⁻¹ • iteratedFDeriv ℝ k f x₀
 
+/-- The `k`-th term of the formal Taylor series is `D^k f(x₀) / k!`. -/
 theorem taylorFormalSeries_apply (f : E → F) (x₀ : E) (k : ℕ) (y : Fin k → E) :
     taylorFormalSeries f x₀ k y = (k ! : ℝ)⁻¹ • iteratedFDeriv ℝ k f x₀ y := rfl
 

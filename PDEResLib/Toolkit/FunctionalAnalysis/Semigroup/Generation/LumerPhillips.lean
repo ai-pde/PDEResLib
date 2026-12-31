@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generation.HilleYosida
-import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
@@ -139,7 +138,7 @@ private theorem lp_dense (hdiss : ∀ x : A.domain, re ⟪A x, (x : X)⟫_𝕜 �
     Submodule.eq_bot_iff]
   intro y hy
   obtain ⟨x, hx⟩ := hrange y
-  have horth : ⟪(x : X), y⟫_𝕜 = 0 := (Submodule.mem_orthogonal _ _).1 hy _ x.2
+  have horth : ⟪(x : X), y⟫_𝕜 = 0 := (Submodule.mem_orthogonal _ _).1 hy _ x.property
   have hk := lp_key hdiss lam₀ x
   rw [hx, ← inner_conj_symm, horth, _root_.map_zero, _root_.map_zero] at hk
   have hsq : ‖(x : X)‖ ^ 2 ≤ 0 := by nlinarith
@@ -176,7 +175,7 @@ theorem re_inner_generator_le (T : C0Semigroup 𝕜 X) {ω : ℝ} (hT : T.IsBoun
       fun h ↦ ?_
     simp [slope, smul_eq_mul]
   refine le_of_tendsto_of_tendsto h1 h2 (eventually_nhdsWithin_of_forall fun h (hh : 0 < h) ↦ ?_)
-  show re ⟪h⁻¹ • (T h x - x), (x : X)⟫_𝕜 ≤ h⁻¹ * (Real.exp (ω * h) - 1) * ‖(x : X)‖ ^ 2
+  change re ⟪h⁻¹ • (T h x - x), (x : X)⟫_𝕜 ≤ h⁻¹ * (Real.exp (ω * h) - 1) * ‖(x : X)‖ ^ 2
   rw [lp_re_inner_real_smul, inner_sub_left, map_sub, inner_self_eq_norm_sq]
   have hle : re ⟪T h x, (x : X)⟫_𝕜 ≤ Real.exp (ω * h) * ‖(x : X)‖ ^ 2 := by
     refine (re_inner_le_norm _ _).trans ?_

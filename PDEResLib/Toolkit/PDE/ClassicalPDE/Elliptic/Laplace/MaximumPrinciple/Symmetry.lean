@@ -62,11 +62,12 @@ theorem mem_of_apply_mem_of_preimage_eq {A : E → E} {S : Set E} (hS : A ⁻¹'
 
 section Isometry
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- **Differentiating a symmetry identity.** If `u = u ∘ A` near a fixed point `p` of the isometry
 `A` and `v` is reversed by `A` (`A v = -v`), then the directional derivative of `u` at `p` in the
 direction `v` vanishes: `∂ᵥu(p) = -∂ᵥu(p)`. -/
-theorem fderiv_apply_eq_zero_of_eventuallyEq_comp {A : E ≃ₗᵢ[ℝ] E} {u : E → ℝ} {p v : E}
+theorem fderiv_apply_eq_zero_of_eventuallyEq_comp [NormedSpace ℝ E]
+    {A : E ≃ₗᵢ[ℝ] E} {u : E → ℝ} {p v : E}
     (hu : DifferentiableAt ℝ u p) (heq : u =ᶠ[𝓝 p] fun q ↦ u (A q)) (hp : A p = p)
     (hv : A v = -v) : fderiv ℝ u p v = 0 := by
   have hu' : HasFDerivAt u (fderiv ℝ u p) (A p) := by
@@ -158,9 +159,13 @@ variable {D B V : Set E}
 /-- A bounded harmonic function on `D`, continuous up to the boundary `B` away from the
 exceptional set `V`. -/
 structure IsBoundedHarmonic (D B V : Set E) (u : E → ℝ) : Prop where
+  /-- `u` is `C²` on `D`. -/
   contDiffOn : ContDiffOn ℝ 2 u D
+  /-- `u` is harmonic in `D`. -/
   harmonic : ∀ p ∈ D, Δ u p = 0
+  /-- `u` is bounded on `D`. -/
   bounded : ∃ M : ℝ, ∀ p ∈ D, |u p| ≤ M
+  /-- `u` is continuous on `D` and up to the boundary points outside `V`. -/
   cont : ContinuousOn u (D ∪ (B \ V))
 
 namespace IsBoundedHarmonic
@@ -225,7 +230,7 @@ theorem value_eq_inv_card_of_cyclic_symmetry (hD : IsOpen D) (h0D : (0 : E) ∈ 
     (hpart : ∀ p ∈ B \ V, ∃! j, p ∈ edge j)
     (hRedge : ∀ j, R ⁻¹' edge j = edge (j + 1))
     (u : Fin n → E → ℝ) (hu : ∀ j, IsBoundedHarmonic D B V (u j))
-    (hbc : ∀ j, ∀ p ∈ B \ V, u j p = (edge j).indicator (fun _ ↦ (1:ℝ)) p)
+    (hbc : ∀ j, ∀ p ∈ B \ V, u j p = (edge j).indicator (fun _ ↦ (1 : ℝ)) p)
     (huniq : ∀ v w : E → ℝ, IsBoundedHarmonic D B V v → IsBoundedHarmonic D B V w →
       (∀ p ∈ B \ V, v p = w p) → ∀ p ∈ D, v p = w p) :
     u 0 0 = 1 / n := by
@@ -259,7 +264,7 @@ theorem value_eq_inv_card_of_cyclic_symmetry (hD : IsOpen D) (h0D : (0 : E) ∈ 
   have hall' : ∀ j : Fin n, u j 0 = u 0 0 := fun j ↦ hall j.val j.isLt
   -- Step 3: the sum is the constant `1`
   have hsum : IsBoundedHarmonic D B V (∑ j, u j) := IsBoundedHarmonic.sum hD hu
-  have hbcsum : ∀ p ∈ B \ V, (∑ j, u j) p = (fun _ ↦ (1:ℝ)) p := by
+  have hbcsum : ∀ p ∈ B \ V, (∑ j, u j) p = (fun _ ↦ (1 : ℝ)) p := by
     intro p hp
     obtain ⟨j₀, hj₀, huniq'⟩ := hpart p hp
     rw [Finset.sum_apply]
@@ -359,20 +364,20 @@ theorem value_eq_inv_card_of_cyclic_symmetry_single (hD : IsOpen D) (h0D : (0 : 
     intro p hp
     obtain ⟨i, hi, hiu⟩ := hpart p hp
     refine ⟨i - j₀, ?_, fun j hj ↦ ?_⟩
-    · show p ∈ edge (i - j₀ + j₀)
+    · change p ∈ edge (i - j₀ + j₀)
       rwa [sub_add_cancel]
     · have := hiu (j + j₀) hj
       rw [← this]
       simp
   have hRedge' : ∀ j, R ⁻¹' edge' j = edge' (j + 1) := by
     intro j
-    show R ⁻¹' edge (j + j₀) = edge (j + 1 + j₀)
+    change R ⁻¹' edge (j + j₀) = edge (j + 1 + j₀)
     rw [hRedge, add_right_comm]
   have hbc : ∀ j, ∀ p ∈ B \ V, U j p = (edge' j).indicator (fun _ ↦ (1 : ℝ)) p := by
     intro j p hp
     have hq : (⇑R)^[(j : ℕ)] p ∈ B \ V := iterate_mem_diff_of_preimage_eq hRB hRV hp _
     have hmem : p ∈ edge' j ↔ (⇑R)^[(j : ℕ)] p ∈ edge j₀ := by
-      show p ∈ edge (j + j₀) ↔ _
+      change p ∈ edge (j + j₀) ↔ _
       rw [← mem_preimage, preimage_iterate_of_cyclic hRedge, Fin.ofNat_val_eq_self, add_comm]
     by_cases hpe : p ∈ edge' j
     · rw [indicator_of_mem hpe]

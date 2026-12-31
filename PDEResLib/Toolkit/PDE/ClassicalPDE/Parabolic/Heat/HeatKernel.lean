@@ -3,6 +3,23 @@ import Mathlib.LinearAlgebra.FreeModule.PID
 import Mathlib.MeasureTheory.Integral.Pi
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Radial
 
+/-!
+# The heat kernel on `ℝⁿ`
+
+The Gaussian heat kernel `Φ(x, t) = (4παt)^{-n/2} exp(-‖x‖² / (4αt))` with diffusivity `α > 0`: its
+positivity, its total mass, its time and space derivatives, and the heat equation it solves.
+
+## Main definitions
+
+* `Heat.heatKernelND`: the heat kernel.
+
+## Main results
+
+* `Heat.integral_heatKernelND_one_gaussian`: the heat kernel has integral `1`.
+* `Heat.laplacian_heatKernelND_x`: the spatial Laplacian of the heat kernel.
+* `Heat.heatKernelND_solves_heat_eq`: `∂ₜ Φ = α Δ Φ` for `t > 0`.
+-/
+
 open MeasureTheory Filter InnerProductSpace Measure Set
 open scoped Topology ENNReal Interval Laplacian
 
@@ -28,10 +45,12 @@ noncomputable def aND (α : ℝ) (t : ℝ) : ℝ := 1 / (4 * α * t)
 @[simp]
 noncomputable def cND (n : ℕ) (α : ℝ) (t : ℝ) : ℝ := 1 / (Real.sqrt ((heatKND α) * t))^n
 
+/-- The constant of the heat kernel is positive. -/
 lemma heatKND_pos {α : ℝ} (hα : α > 0) : heatKND α > 0 := by
   unfold heatKND
   positivity
 
+/-- The normalizing factor of the heat kernel is positive. -/
 lemma aND_pos {α t : ℝ} (hα : α > 0) (ht : t > 0) : aND α t > 0 := by
   unfold aND
   positivity
@@ -41,19 +60,23 @@ lemma cND_pos {n : ℕ} {α t : ℝ} (hα : α > 0) (ht : t > 0) : cND n α t > 
   unfold cND heatKND
   positivity
 
+/-- The heat kernel is positive. -/
 lemma heatKernelND_pos {n : ℕ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
     0 < heatKernelND α x t := by
   unfold heatKernelND
   positivity
 
+/-- The heat kernel as a constant times a Gaussian. -/
 lemma heatKernelND_eq_const_mul_exp {n : ℕ} {α t : ℝ} (x : E n) :
     heatKernelND α x t = (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
         Real.exp (-‖x‖^2 / (4 * α * t)) := by
   exact rfl
 
+/-- The function `exp (-x²)` is integrable. -/
 lemma integrable_exp_neg_sq : Integrable (fun x : ℝ ↦ Real.exp (-x^2)) := by
   simpa using integrable_exp_neg_mul_sq (b := 1) zero_lt_one
 
+/-- The Gaussian of the heat kernel is the standard Gaussian at a rescaled point. -/
 lemma exp_neg_norm_sq_eq_smul {n : ℕ} {α t : ℝ} (x : E n) (hα : 0 < α) (ht : 0 < t) :
     Real.exp (-‖x‖^2 / (4 * α * t)) = Real.exp (-‖(Real.sqrt (4 * α * t))⁻¹ • x‖^2) := by
   congr 1
@@ -61,6 +84,7 @@ lemma exp_neg_norm_sq_eq_smul {n : ℕ} {α t : ℝ} (x : E n) (hα : 0 < α) (h
       Real.sq_sqrt (by positivity)]
   ring
 
+/-- The integral of the heat Gaussian, by a change of variables. -/
 lemma integral_exp_neg_norm_sq_smul {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     ∫ x : E n, Real.exp (-‖x‖^2 / (4 * α * t)) =
       (Real.sqrt (4 * α * t))^n * ∫ u : E n, Real.exp (-‖u‖^2) := by
@@ -76,17 +100,20 @@ lemma integral_exp_neg_norm_sq_smul {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 
   simp only [smul_eq_mul, abs_pow, abs_of_pos h_pos, inv_pow, inv_inv]
 
 
+/-- The product of one-dimensional Gaussians is integrable. -/
 lemma integrable_pi_gaussian (m : ℕ) :
     Integrable (fun u : Fin m → ℝ ↦ ∏ i : Fin m, Real.exp (-(u i)^2)) := by
   rw [MeasureTheory.volume_pi]
   exact MeasureTheory.Integrable.fintype_prod_dep
     (f := fun (_ : Fin m) (x : ℝ) ↦ Real.exp (-x ^ 2)) (fun _ ↦ integrable_exp_neg_sq)
 
+/-- The product of a Gaussian in one variable and one in the others is integrable. -/
 lemma integrable_prod_gaussian (m : ℕ) :
     Integrable (fun p : ℝ × (Fin m → ℝ) ↦ Real.exp (-(p.1)^2) * ∏ i : Fin m, Real.exp (-(p.2 i)^2))
         ((volume : Measure ℝ).prod (volume : Measure (Fin m → ℝ))) := by
   exact integrable_exp_neg_sq.mul_prod (integrable_pi_gaussian m)
 
+/-- The Gaussian integral in `m + 1` variables splits off the first variable. -/
 lemma integral_fin_succ_pi_gaussian (m : ℕ) :
     ∫ u : Fin (m + 1) → ℝ, Real.exp (-(u 0)^2) * ∏ i : Fin m, Real.exp (-(u (Fin.succ i))^2) =
     (∫ x : ℝ, Real.exp (-x^2)) * ∫ v : Fin m → ℝ, (∏ i : Fin m, Real.exp (-(v i)^2)) := by
@@ -111,6 +138,7 @@ lemma integral_fin_succ_pi_gaussian (m : ℕ) :
     rw [integral_const_mul]
   rw [h_integral_map, h_fubini, h_inner, integral_mul_const]
 
+/-- The Gaussian integral is the product of the one-dimensional integrals. -/
 lemma integral_fin_pi_gaussian (n : ℕ) :
     ∫ u : Fin n → ℝ, (∏ i : Fin n, Real.exp (-(u i)^2)) = ∏ _ : Fin n, ∫ x : ℝ,
         Real.exp (-x^2) := by
@@ -129,6 +157,7 @@ lemma integral_fin_pi_gaussian (n : ℕ) :
         Fin.prod_univ_succ (fun _ ↦ ∫ x : ℝ, Real.exp (-x^2))
     rw [h_eq, integral_fin_succ_pi_gaussian m, ih, h_prod_succ]
 
+/-- The integral of `exp (-‖u‖²)` over `ℝⁿ` is `(√π)ⁿ`. -/
 lemma integral_gaussian_norm_euclidean {n : ℕ} :
     ∫ u : E n, Real.exp (-‖u‖^2) = (Real.sqrt Real.pi)^n := by
   have h_eq : (fun u : E n ↦ Real.exp (-‖u‖^2)) = fun u ↦ ∏ i : Fin n, Real.exp (-(u i)^2) := by
@@ -158,6 +187,7 @@ lemma integral_gaussian_norm_euclidean {n : ℕ} :
   simp_rw [h_int]
   rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
+/-- The heat kernel has integral `1`. -/
 lemma integral_heatKernelND_one_gaussian {n : ℕ} (hα : 0 < α) (ht : 0 < t) :
     ∫ x : E n, heatKernelND α x t = 1 := by
   unfold heatKernelND
@@ -171,6 +201,7 @@ lemma integral_heatKernelND_one_gaussian {n : ℕ} (hα : 0 < α) (ht : 0 < t) :
 
 section Derivatives
 
+/-- The derivative of `1 / (√τ)ⁿ`. -/
 lemma deriv_sqrt_inv_pow_n {x : ℝ} {n : ℕ} (hx : x > 0) :
     HasDerivAt (fun τ ↦ 1 / (Real.sqrt τ)^n)
                 (-((n : ℝ) / (2 * x)) * (1 / (Real.sqrt x)^n)) x := by
@@ -188,6 +219,7 @@ lemma deriv_sqrt_inv_pow_n {x : ℝ} {n : ℕ} (hx : x > 0) :
     ring_nf
 
 
+/-- The derivative of the squared norm. -/
 lemma hasFDerivAt_norm_sq {n : ℕ} (x : E n) :
     HasFDerivAt (fun x' : E n ↦ ‖x'‖^2) ((2 : ℝ) • innerSL ℝ x) x := by
   rw [show (fun x' : E n ↦ ‖x'‖^2) = fun x' ↦ ⟪x', x'⟫_ℝ from funext fun x' ↦
@@ -198,9 +230,9 @@ lemma hasFDerivAt_norm_sq {n : ℕ} (x : E n) :
   simp [real_inner_comm v x]
   ring
 
-/-- If `0 < t` and `0 < α`, then the Fréchet derivative of `fun x' ↦ Real.exp (-‖x'‖^2 / (4 * α *
+/-- If `t ≠ 0` and `α ≠ 0`, then the Fréchet derivative of `fun x' ↦ Real.exp (-‖x'‖^2 / (4 * α *
 t))` at `x` is `(-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t))) • innerSL ℝ x`. -/
-lemma hasFDerivAt_exp_neg_norm_sq {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) (hα : 0 < α) :
+lemma hasFDerivAt_exp_neg_norm_sq {n : ℕ} {α t : ℝ} (x : E n) (ht : t ≠ 0) (hα : α ≠ 0) :
     HasFDerivAt (fun x' ↦ Real.exp (-‖x'‖^2 / (4 * α * t)))
       ((-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t))) • innerSL ℝ x) x := by
   have h := ((hasFDerivAt_norm_sq x).neg.mul_const (4 * α * t)⁻¹).exp
@@ -212,6 +244,7 @@ lemma hasFDerivAt_exp_neg_norm_sq {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) 
   ring
 
 
+/-- The time derivative of the heat kernel. -/
 lemma hasDerivAt_heatKernelND_t {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht : 0 < t) :
     HasDerivAt (fun τ ↦ heatKernelND α x τ)
       ((-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
@@ -231,7 +264,8 @@ lemma hasDerivAt_heatKernelND_t {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht
   simp only [Function.comp_apply]
   field_simp
 
-lemma hasFDerivAt_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
+/-- The spatial derivative of the heat kernel. -/
+lemma hasFDerivAt_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (ht : t ≠ 0) (hα : α ≠ 0) :
     HasFDerivAt (fun x' ↦ heatKernelND α x' t)
       ((-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t)) *
         (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • (innerSL ℝ x)) x := by
@@ -265,7 +299,7 @@ lemma gradient_heatKernelND_x {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t)
       (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • x' := by
   funext x'
   unfold gradient
-  rw [(hasFDerivAt_heatKernelND_x ht hα).fderiv]
+  rw [(hasFDerivAt_heatKernelND_x ht.ne' hα.ne').fderiv]
   have h_isom : (toDual ℝ (E n)).symm (innerSL ℝ x') = x' := by
     change (toDual ℝ (E n)).symm (toDual ℝ (E n) x') = x'
     exact LinearIsometryEquiv.symm_apply_apply (toDual ℝ (E n)) x'
@@ -288,7 +322,7 @@ lemma laplacian_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (
         (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) =
       fun x' ↦ (-(1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
           Real.exp (-‖x'‖^2 / (4 * α * t)) from funext fun x' ↦ by ring]
-    apply HasFDerivAt.congr_fderiv ((hasFDerivAt_exp_neg_norm_sq x ht hα).const_mul
+    apply HasFDerivAt.congr_fderiv ((hasFDerivAt_exp_neg_norm_sq x ht.ne' hα.ne').const_mul
         (-(1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)))
     ext v
     simp only [_root_.smul_apply, smul_eq_mul]

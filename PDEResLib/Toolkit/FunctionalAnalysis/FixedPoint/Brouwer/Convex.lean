@@ -1,4 +1,3 @@
-import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
 import PDEResLib.Toolkit.FunctionalAnalysis.FixedPoint.Brouwer.Ball
 
 /-!

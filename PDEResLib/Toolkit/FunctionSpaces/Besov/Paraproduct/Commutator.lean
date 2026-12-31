@@ -108,7 +108,7 @@ theorem eLpNorm_count_le_of_injOn (a b : ℕ → ℝ≥0∞) (σ : ℕ → ℕ) 
         refine tsum_comp_le_tsum_of_injective (f := fun j : {j | P j} ↦ σ j) ?_
           (fun k ↦ a k ^ q.toReal)
         intro i j hij
-        exact Subtype.ext (hσ i j i.2 j.2 hij)
+        exact Subtype.ext (hσ i j i.property j.property hij)
 
 /-- The tail sequence `d ↦ a_{j + d − 2}` (`d ≥ 2 − j`), used for `∑_{k ≥ j − 2} a_k`. -/
 def tailSeq (a : ℕ → ℝ≥0∞) (j d : ℕ) : ℝ≥0∞ := if 2 ≤ j + d then a (j + d - 2) else 0
@@ -240,7 +240,7 @@ theorem eLpNorm_nearPart_le (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
   refine (eLpNorm_sum_le (μ := volume) Fact.out).trans ?_
   calc ∑ i ∈ Finset.Icc (j - 2) (j + 2), eLpNorm (χ.blockFn i h) r volume
       ≤ ∑ i ∈ Finset.Icc (j - 2) (j + 2), χ.blockConst * eLpNorm h r volume :=
-        Finset.sum_le_sum fun i _ ↦ χ.eLpNorm_blockFn_le i hh
+        Finset.sum_le_sum fun i _ ↦ χ.eLpNorm_blockFn_le i hh.aestronglyMeasurable
     _ = (Finset.Icc (j - 2) (j + 2)).card * (χ.blockConst * eLpNorm h r volume) := by
         rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ 5 * (χ.blockConst * eLpNorm h r volume) := by
@@ -315,9 +315,10 @@ theorem ofFun_sub {f g : V → ℂ} (hf : MemLp f p volume) (hg : MemLp g p volu
 
 /-- If `∀ i, MemLp (F i) p volume` and `(∑ i ∈ s, F i)` belongs to $L^{p}$ with respect to
 `volume`, then `ofFun p h` expands as the sum `∑ i ∈ s, ofFun p (hF i)`. -/
-theorem ofFun_finsetSum {ι : Type*} [DecidableEq ι] (s : Finset ι) {F : ι → V → ℂ}
+theorem ofFun_finsetSum {ι : Type*} (s : Finset ι) {F : ι → V → ℂ}
     (hF : ∀ i, MemLp (F i) p volume) (h : MemLp (∑ i ∈ s, F i) p volume) :
     ofFun p h = ∑ i ∈ s, ofFun p (hF i) := by
+  classical
   induction s using Finset.induction_on with
   | empty =>
     simp only [Finset.sum_empty]
@@ -462,7 +463,7 @@ theorem eLpNorm_blockFn_lowFn_mul_high (hp : p ≠ ⊤) (m : ℕ) {a G : V → �
       rw [blockFn_lowFn_mul_blockFn χ m (by omega) ha hGi]
       rfl
     rw [hfun]
-    refine (χ.eLpNorm_blockFn_le _ (memLp_mul_top hA hG1)).trans ?_
+    refine (χ.eLpNorm_blockFn_le _ (memLp_mul_top hA hG1).aestronglyMeasurable).trans ?_
     rw [mul_assoc]
     gcongr
     have hAm := hA.aestronglyMeasurable
@@ -583,7 +584,7 @@ theorem eLpNorm_commutator_le_near (hp : p ≠ ⊤) (j : ℕ) {f G : V → ℂ}
   have hFhD : MemLp (fun y ↦ Fh y * D y) p volume := hFh.fun_mul hDi
   have hT4 : eLpNorm T4 p volume ≤
       χ.blockConst * eLpNorm Fh p volume * ((1 + 5 * χ.blockConst) * eLpNorm G ⊤ volume) := by
-    refine (χ.eLpNorm_blockFn_le j hFhD).trans ?_
+    refine (χ.eLpNorm_blockFn_le j hFhD.aestronglyMeasurable).trans ?_
     rw [mul_assoc]
     gcongr
     have hm := hFh.aestronglyMeasurable
@@ -646,7 +647,7 @@ theorem eLpNorm_sub_lowPart_le (hp : p ≠ ⊤) (j : ℕ) {f : V → ℂ} (hf : 
   exact ge_of_tendsto ht (eventually_atTop.2 ⟨j, hbound⟩)
 
 /-- `‖Δ̃_j G‖_{L^p} ≤ ∑_{a ∈ W j} ∑_{b ∈ W a} ‖Δ_b G‖_{L^p}`. -/
-theorem eLpNorm_nearPart_le_window (j : ℕ) {G : V → ℂ} (hG : MemLp G p volume) :
+theorem eLpNorm_nearPart_le_window (j : ℕ) {G : V → ℂ} :
     eLpNorm (χ.nearPart j G) p volume ≤
       ∑ a ∈ Cutoff.window j, ∑ b ∈ Cutoff.window a, eLpNorm (χ.blockFn b G) p volume := by
   refine (eLpNorm_sum_le (μ := volume) Fact.out).trans ?_
@@ -777,7 +778,7 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
   have hblkG : ∀ b, eLpNorm (χ.blockFn b G) p volume ≤
       Cd * ENNReal.ofReal ((2 : ℝ) ^ (b : ℝ)) * ‖e‖ₑ * ∑ c ∈ window b, β c := by
     intro b
-    rw [χ.blockFn_fderiv b e hgC hg hGp]
+    rw [χ.blockFn_fderiv b e (hgC.differentiable one_ne_zero) hg hGp]
     exact (hder b e hg).2
   -- the bound at frequency `2^j`
   set k₁ := Cc * Cd * (4 * w ^ 3) * ‖e‖ₑ * Lf with hk₁
@@ -790,7 +791,7 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
     have hcore := Commutator.eLpNorm_commutator_le_near χ hp j hfi hf hGp hGi
     have hT1 := hcomm j hfd hfi hpt (Commutator.memLp_nearPart χ j hGp)
     rw [ENNReal.ofReal_toReal hdf.eLpNorm_ne_top] at hT1
-    have hH := Commutator.eLpNorm_nearPart_le_window χ j hGp
+    have hH := Commutator.eLpNorm_nearPart_le_window (p := p) χ j (G := G)
     have htail := Commutator.eLpNorm_sub_lowPart_le χ hp j hf
     have hfirst : weight s j * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) *
         eLpNorm (χ.nearPart j G) p volume ≤

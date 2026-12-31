@@ -116,13 +116,16 @@ theorem contDiff_halfSpaceCutoff (k : ℕ) : ContDiff ℝ ∞ (halfSpaceCutoff �
 theorem halfSpaceCutoff_eq_zero {k : ℕ} {x : E} (h : k * ℓ x ≤ 1) : halfSpaceCutoff ℓ k x = 0 :=
   Real.smoothTransition.zero_of_nonpos (by linarith)
 
+/-- The half-space cutoff equals `1` where `ℓ x ≥ 2 / k`. -/
 theorem halfSpaceCutoff_eq_one {k : ℕ} {x : E} (h : 2 ≤ k * ℓ x) : halfSpaceCutoff ℓ k x = 1 :=
   Real.smoothTransition.one_of_one_le (by linarith)
 
+/-- The half-space cutoff is bounded by `1` in absolute value. -/
 theorem abs_halfSpaceCutoff_le_one (k : ℕ) (x : E) : |halfSpaceCutoff ℓ k x| ≤ 1 := by
   rw [halfSpaceCutoff, abs_of_nonneg (Real.smoothTransition.nonneg _)]
   exact Real.smoothTransition.le_one _
 
+/-- The derivative of the half-space cutoff. -/
 theorem fderiv_halfSpaceCutoff_apply (k : ℕ) (x w : E) :
     fderiv ℝ (halfSpaceCutoff ℓ k) x w =
       deriv Real.smoothTransition (k * ℓ x - 1) * (k * ℓ w) := by
@@ -155,11 +158,13 @@ def cutoffTestFunction {U : Opens E} {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ
       have : ((k + 1 : ℕ) : ℝ) * ℓ x ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hk.le (not_lt.1 h')
       exact absurd (mem_ofPred_eq ▸ h) (by linarith)⟩
 
+/-- The cut-off test function is the product of `ψ` and the half-space cutoff. -/
 theorem cutoffTestFunction_apply {U : Opens E} {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ)
     (hψc : HasCompactSupport ψ) (hψU : tsupport ψ ⊆ U) (k : ℕ) (x : E) :
     cutoffTestFunction (ℓ := ℓ) hψ hψc hψU k x = ψ x * halfSpaceCutoff ℓ (k + 1) x :=
   rfl
 
+/-- The derivative of the cut-off test function, by the product rule. -/
 theorem fderiv_cutoffTestFunction_apply {U : Opens E} {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ)
     (hψc : HasCompactSupport ψ) (hψU : tsupport ψ ⊆ U) (k : ℕ) (x w : E) :
     fderiv ℝ (cutoffTestFunction (ℓ := ℓ) hψ hψc hψU k) x w =
@@ -322,19 +327,23 @@ def scaledExtensionDeriv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] 
     (Df : E → E →L[ℝ] F) : E → E →L[ℝ] F :=
   fun x ↦ if 0 < ℓ x then Df x else (Df (flatScale ℓ v a x)).comp (flatScale ℓ v a)
 
+/-- The scaled extension agrees with `f` on the half-space `ℓ > 0`. -/
 theorem scaledExtension_of_pos {F : Type*} (a : ℝ) (f : E → F) {x : E} (hx : 0 < ℓ x) :
     scaledExtension ℓ v a f x = f x := by
   rw [scaledExtension, ite_eq_left hx]
 
+/-- Where `ℓ ≤ 0`, the scaled extension is `f` at the scaled reflected point. -/
 theorem scaledExtension_of_nonpos {F : Type*} (a : ℝ) (f : E → F) {x : E} (hx : ℓ x ≤ 0) :
     scaledExtension ℓ v a f x = f (flatScale ℓ v a x) := by
   rw [scaledExtension, ite_eq_right (not_lt.2 hx)]
 
+/-- The derivative of the scaled extension agrees with `Df` on the half-space `ℓ > 0`. -/
 theorem scaledExtensionDeriv_of_pos {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (a : ℝ) (Df : E → E →L[ℝ] F) {x : E} (hx : 0 < ℓ x) :
     scaledExtensionDeriv ℓ v a Df x = Df x := by
   rw [scaledExtensionDeriv, ite_eq_left hx]
 
+/-- Where `ℓ ≤ 0`, the derivative of the scaled extension is given by the chain rule. -/
 theorem scaledExtensionDeriv_of_nonpos {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (a : ℝ) (Df : E → E →L[ℝ] F) {x : E} (hx : ℓ x ≤ 0) :
     scaledExtensionDeriv ℓ v a Df x = (Df (flatScale ℓ v a x)).comp (flatScale ℓ v a) := by
@@ -347,6 +356,106 @@ section WeakDeriv
 variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] {μ : Measure E}
   [μ.IsAddHaarMeasure] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {U : Opens E} {f : E → F} {Df : E → E →L[ℝ] F} {a : ℝ}
+
+omit [CompleteSpace F] in
+/-- Passage to the limit in the integrals of `G k` (step in the proof of
+`integral_indicator_eq_neg_scaled`). -/
+private theorem integral_indicator_eq_neg_scaled_hGlim (E : Type u_1) [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (ℓ : E →L[ℝ] ℝ) (v : E) [MeasurableSpace E] [BorelSpace E] (μ : Measure E)
+    (U : Opens E) (f : E → F) (a : ℝ) (ha : 0 < a) (φ : 𝓓(U, ℝ)) (w : E) :
+    let S : E →L[ℝ] E := flatScale ℓ v a;
+    let R' : E →L[ℝ] E := flatScale ℓ v a⁻¹;
+    let H : Set E := {x | 0 < ℓ x};
+    let ψ : E → ℝ := ⇑φ;
+    let ψ' : E → ℝ := (fun _ : E ↦ a⁻¹) * (ψ ∘ R');
+    ∀ hψ : ContDiff ℝ ∞ ψ, ∀ hψc : HasCompactSupport ψ, ∀ hψU : tsupport ψ ⊆ U,
+    ∀ hψ' : ContDiff ℝ ∞ ψ', ∀ hψ'c : HasCompactSupport ψ', ∀ hψ'U : tsupport ψ' ⊆ U,
+    let T : ℕ → 𝓓(U ⊓ openHalfSpace ℓ, ℝ) := fun k ↦ cutoffTestFunction (ℓ := ℓ) hψ hψc hψU k;
+    let T' : ℕ → 𝓓(U ⊓ openHalfSpace ℓ, ℝ) := fun k ↦ cutoffTestFunction (ℓ := ℓ) hψ' hψ'c hψ'U k;
+    (LocallyIntegrableOn f (↑(U ⊓ openHalfSpace ℓ) : Set E) μ) →
+    let G : ℕ → E → F := fun k x ↦ fderiv ℝ (T k) x w • f x + fderiv ℝ (T' k) x (S w) • f x;
+    let K : Set E := tsupport ψ ∪ tsupport ψ';
+    (MeasurableSet (K ∩ H)) → (IntegrableOn f (K ∩ H) μ) → ∀ M₁ : ℝ,
+    (∀ (x : E), ‖fderiv ℝ ψ x‖ ≤ M₁) → ∀ M₂ : ℝ, (∀ (x : E), ‖fderiv ℝ ψ' x‖ ≤ M₂) →
+    ∀ L : ℝ≥0, (LipschitzWith L ψ) → ∀ Cη : ℝ,
+    (∀ (t : ℝ), |deriv Real.smoothTransition t| ≤ Cη) →
+    (∀ k x, G k x = (halfSpaceCutoff ℓ (k + 1) x * (fderiv ℝ ψ x w + fderiv ℝ ψ' x (S w)) +
+    deriv Real.smoothTransition ((k + 1 : ℕ) * ℓ x - 1) * ((k + 1 : ℕ) * ℓ w) * (ψ x - ψ (R' x))) •
+    f x) →
+    (∀ k x, ℓ x ≤ 0 → halfSpaceCutoff ℓ (k + 1) x = 0 ∧ deriv Real.smoothTransition ((k + 1
+    : ℕ) * ℓ x - 1) = 0) →
+    (∀ x, 0 < ℓ x → ∀ᶠ k : ℕ in atTop, halfSpaceCutoff ℓ (k + 1) x = 1 ∧ deriv
+    Real.smoothTransition ((k + 1 : ℕ) * ℓ x - 1) = 0) →
+    (∀ x, x ∉ K → ψ x = 0 ∧ ψ' x = 0 ∧ fderiv ℝ ψ x = 0 ∧ fderiv ℝ ψ' x = 0) →
+    (∀ x, x ∉ K → ψ (R' x) = 0) →
+    let C : ℝ := M₁ * ‖w‖ + M₂ * ‖S w‖ + Cη * |ℓ w| * (2 * L * ((1 + a⁻¹) * ‖v‖));
+    (0 ≤ Cη) → (0 ≤ C) → Tendsto (fun k ↦ ∫ x, G k x ∂μ) atTop (𝓝 (∫ x, H.indicator (fun
+    x ↦ (fderiv ℝ ψ x w + fderiv ℝ ψ' x (S w)) • f x) x ∂μ)) := by
+  intro S R' H ψ ψ' hψ hψc hψU hψ' hψ'c hψ'U T T' hfl G K hKH hfK M₁ hM₁ M₂ hM₂ L hL Cη hCη hG hzero
+      hlarge hnotK hψR' C hCη0 hC0
+  refine tendsto_integral_of_dominated_convergence ((K ∩ H).indicator fun x ↦ C * ‖f x‖)
+    (fun k ↦ ((integrable_fderiv_testFunction_smul _ w hfl).add
+      (integrable_fderiv_testFunction_smul _ (S w) hfl)).aestronglyMeasurable)
+    (IntegrableOn.integrable_indicator (hfK.norm.const_mul C) hKH)
+    (fun k ↦ ae_of_all _ fun x ↦ ?_)
+    (ae_of_all _ fun x ↦ ?_)
+  · rw [hG]
+    by_cases hxH : x ∈ H
+    swap
+    · rw [(hzero k x (not_lt.1 hxH)).1, (hzero k x (not_lt.1 hxH)).2]
+      simp only [zero_mul, add_zero, zero_smul, norm_zero]
+      exact indicator_nonneg (fun y _ ↦ mul_nonneg hC0 (norm_nonneg _)) x
+    by_cases hxK : x ∈ K
+    swap
+    · obtain ⟨h₁, -, h₃, h₄⟩ := hnotK x hxK
+      simp only [h₁, hψR' x hxK, h₃, h₄, zero_apply, add_zero, mul_zero, sub_self,
+        zero_smul, norm_zero]
+      exact indicator_nonneg (fun y _ ↦ mul_nonneg hC0 (norm_nonneg _)) x
+    rw [indicator_of_mem (show x ∈ K ∩ H from ⟨hxK, hxH⟩), norm_smul]
+    refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+    have hxH' : 0 < ℓ x := hxH
+    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+    · rw [norm_mul, Real.norm_eq_abs]
+      refine (mul_le_of_le_one_left (norm_nonneg _) (abs_halfSpaceCutoff_le_one _ _)).trans ?_
+      refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;>
+        refine ((ContinuousLinearMap.le_opNorm _ _).trans ?_) <;>
+        gcongr
+      · exact hM₁ x
+      · exact hM₂ x
+    · by_cases hd : deriv Real.smoothTransition ((k + 1 : ℕ) * ℓ x - 1) = 0
+      · rw [hd]
+        simp only [zero_mul, norm_zero]
+        positivity
+      have hk2 : ((k + 1 : ℕ) : ℝ) * ℓ x ≤ 2 := by
+        by_contra h
+        exact hd (deriv_smoothTransition_eq_zero (Or.inr (by linarith)))
+      have hlip : |ψ x - ψ (R' x)| ≤ L * (ℓ x * ((1 + a⁻¹) * ‖v‖)) := by
+        rw [← Real.dist_eq]
+        refine (hL.dist_le_mul x (R' x)).trans_eq ?_
+        rw [dist_eq_norm, flatScale_apply, sub_sub_cancel, norm_smul, Real.norm_eq_abs,
+          abs_of_pos (by positivity)]
+        ring
+      rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_of_pos (by positivity :
+        (0 : ℝ) < ((k + 1 : ℕ) : ℝ))]
+      calc |deriv Real.smoothTransition (((k + 1 : ℕ) : ℝ) * ℓ x - 1)| *
+            (((k + 1 : ℕ) : ℝ) * |ℓ w|) * |ψ x - ψ (R' x)|
+          ≤ Cη * (((k + 1 : ℕ) : ℝ) * |ℓ w|) * (L * (ℓ x * ((1 + a⁻¹) * ‖v‖))) := by
+            gcongr
+            · exact hCη _
+        _ = Cη * |ℓ w| * (L * ((1 + a⁻¹) * ‖v‖)) * (((k + 1 : ℕ) : ℝ) * ℓ x) := by ring
+        _ ≤ Cη * |ℓ w| * (L * ((1 + a⁻¹) * ‖v‖)) * 2 := by gcongr
+        _ = Cη * |ℓ w| * (2 * L * ((1 + a⁻¹) * ‖v‖)) := by ring
+  · by_cases hxH : x ∈ H
+    · refine tendsto_const_nhds.congr' ?_
+      filter_upwards [hlarge x hxH] with k hk
+      show _ = G k x
+      rw [hG, hk.1, hk.2, indicator_of_mem hxH]
+      simp
+    · refine tendsto_const_nhds.congr' (Eventually.of_forall fun k ↦ ?_)
+      change _ = G k x
+      rw [hG, (hzero k x (not_lt.1 hxH)).1, (hzero k x (not_lt.1 hxH)).2,
+        indicator_of_notMem hxH]
+      simp
 
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- The integration-by-parts identity of the scaled extension, folded onto `{ℓ > 0}`: for
@@ -453,71 +562,10 @@ private theorem integral_indicator_eq_neg_scaled (hv : ℓ v = 1) (ha : 0 < a)
   have hCη0 : 0 ≤ Cη := (abs_nonneg _).trans (hCη 0)
   have ha' : 0 < a⁻¹ := inv_pos.2 ha
   have hC0 : 0 ≤ C := by positivity
-  have hGlim : Tendsto (fun k ↦ ∫ x, G k x ∂μ) atTop (𝓝 (∫ x, H.indicator
-      (fun x ↦ (fderiv ℝ ψ x w + fderiv ℝ ψ' x (S w)) • f x) x ∂μ)) := by
-    refine tendsto_integral_of_dominated_convergence ((K ∩ H).indicator fun x ↦ C * ‖f x‖)
-      (fun k ↦ ((integrable_fderiv_testFunction_smul _ w hfl).add
-        (integrable_fderiv_testFunction_smul _ (S w) hfl)).aestronglyMeasurable)
-      (IntegrableOn.integrable_indicator (hfK.norm.const_mul C) hKH)
-      (fun k ↦ ae_of_all _ fun x ↦ ?_)
-      (ae_of_all _ fun x ↦ ?_)
-    · rw [hG]
-      by_cases hxH : x ∈ H
-      swap
-      · rw [(hzero k x (not_lt.1 hxH)).1, (hzero k x (not_lt.1 hxH)).2]
-        simp only [zero_mul, add_zero, zero_smul, norm_zero]
-        exact indicator_nonneg (fun y _ ↦ mul_nonneg hC0 (norm_nonneg _)) x
-      by_cases hxK : x ∈ K
-      swap
-      · obtain ⟨h₁, -, h₃, h₄⟩ := hnotK x hxK
-        simp only [h₁, hψR' x hxK, h₃, h₄, zero_apply, add_zero, mul_zero, sub_self,
-          zero_smul, norm_zero]
-        exact indicator_nonneg (fun y _ ↦ mul_nonneg hC0 (norm_nonneg _)) x
-      rw [indicator_of_mem (show x ∈ K ∩ H from ⟨hxK, hxH⟩), norm_smul]
-      refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-      have hxH' : 0 < ℓ x := hxH
-      refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-      · rw [norm_mul, Real.norm_eq_abs]
-        refine (mul_le_of_le_one_left (norm_nonneg _) (abs_halfSpaceCutoff_le_one _ _)).trans ?_
-        refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;>
-          refine ((ContinuousLinearMap.le_opNorm _ _).trans ?_) <;>
-          gcongr
-        · exact hM₁ x
-        · exact hM₂ x
-      · by_cases hd : deriv Real.smoothTransition ((k + 1 : ℕ) * ℓ x - 1) = 0
-        · rw [hd]
-          simp only [zero_mul, norm_zero]
-          positivity
-        have hk2 : ((k + 1 : ℕ) : ℝ) * ℓ x ≤ 2 := by
-          by_contra h
-          exact hd (deriv_smoothTransition_eq_zero (Or.inr (by linarith)))
-        have hlip : |ψ x - ψ (R' x)| ≤ L * (ℓ x * ((1 + a⁻¹) * ‖v‖)) := by
-          rw [← Real.dist_eq]
-          refine (hL.dist_le_mul x (R' x)).trans_eq ?_
-          rw [dist_eq_norm, flatScale_apply, sub_sub_cancel, norm_smul, Real.norm_eq_abs,
-            abs_of_pos (by positivity)]
-          ring
-        rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_of_pos (by positivity :
-          (0 : ℝ) < ((k + 1 : ℕ) : ℝ))]
-        calc |deriv Real.smoothTransition (((k + 1 : ℕ) : ℝ) * ℓ x - 1)| *
-              (((k + 1 : ℕ) : ℝ) * |ℓ w|) * |ψ x - ψ (R' x)|
-            ≤ Cη * (((k + 1 : ℕ) : ℝ) * |ℓ w|) * (L * (ℓ x * ((1 + a⁻¹) * ‖v‖))) := by
-              gcongr
-              · exact hCη _
-          _ = Cη * |ℓ w| * (L * ((1 + a⁻¹) * ‖v‖)) * (((k + 1 : ℕ) : ℝ) * ℓ x) := by ring
-          _ ≤ Cη * |ℓ w| * (L * ((1 + a⁻¹) * ‖v‖)) * 2 := by gcongr
-          _ = Cη * |ℓ w| * (2 * L * ((1 + a⁻¹) * ‖v‖)) := by ring
-    · by_cases hxH : x ∈ H
-      · refine tendsto_const_nhds.congr' ?_
-        filter_upwards [hlarge x hxH] with k hk
-        show _ = G k x
-        rw [hG, hk.1, hk.2, indicator_of_mem hxH]
-        simp
-      · refine tendsto_const_nhds.congr' (Eventually.of_forall fun k ↦ ?_)
-        show _ = G k x
-        rw [hG, (hzero k x (not_lt.1 hxH)).1, (hzero k x (not_lt.1 hxH)).2,
-          indicator_of_notMem hxH]
-        simp
+  have hGlim : Tendsto (fun k ↦ ∫ x, G k x ∂μ) atTop (𝓝 (∫ x, H.indicator (fun x ↦ (fderiv ℝ ψ x w +
+      fderiv ℝ ψ' x (S w)) • f x) x ∂μ)) := integral_indicator_eq_neg_scaled_hGlim E ℓ v μ U f a ha
+      φ w hψ hψc hψU hψ' hψ'c hψ'U hfl hKH hfK M₁ hM₁ M₂ hM₂ L hL Cη hCη hG hzero hlarge hnotK hψR'
+      hCη0 hC0
   -- the right-hand side
   set C' : ℝ := B₁ * ‖w‖ + B₂ * ‖S w‖
   have hB₁0 : 0 ≤ B₁ := (norm_nonneg _).trans (hB₁ 0)
@@ -556,7 +604,7 @@ private theorem integral_indicator_eq_neg_scaled (hv : ℓ v = 1) (ha : 0 < a)
         show _ = Hk k x
         rw [hHk, hk.1, indicator_of_mem hxH, one_smul]
       · refine tendsto_const_nhds.congr' (Eventually.of_forall fun k ↦ ?_)
-        show _ = Hk k x
+        change _ = Hk k x
         rw [hHk, (hzero k x (not_lt.1 hxH)).1, indicator_of_notMem hxH, zero_smul]
   exact tendsto_nhds_unique (hGlim.congr fun k ↦ hGH k) hHlim.neg
 
@@ -623,6 +671,7 @@ variable (ℓ v) in
 def scaledFold (a : ℝ) (x : E) : E :=
   if 0 < ℓ x then x else flatScale ℓ v a x
 
+/-- The scaled extension is composition with the scaled fold map. -/
 theorem scaledExtension_eq_comp {F : Type*} (a : ℝ) (f : E → F) :
     scaledExtension ℓ v a f = f ∘ scaledFold ℓ v a := by
   funext x
@@ -634,6 +683,7 @@ variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] {μ : Meas
   [μ.IsAddHaarMeasure] {U : Opens E} {a : ℝ}
 
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
+/-- The scaled fold map is measurable. -/
 theorem measurable_scaledFold : Measurable (scaledFold ℓ v a) := by
   have : scaledFold ℓ v a = fun x ↦ if x ∈ {x : E | 0 < ℓ x} then x else flatScale ℓ v a x :=
     rfl
@@ -698,6 +748,7 @@ theorem _root_.MeasureTheory.MemLp.scaledExtension (hv : ℓ v = 1) (ha : 0 < a)
   exact hg.comp_of_map_le measurable_scaledFold.aemeasurable (map_scaledFold_le hv ha hU)
     ENNReal.ofReal_ne_top
 
+omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
 /-- The differential of a scaled extension as a sum of two truncated functions. -/
 private theorem scaledExtensionDeriv_eq_indicator_add {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] (ℓ : E →L[ℝ] ℝ) (v : E) (a : ℝ) (Df : E → E →L[ℝ] F) :

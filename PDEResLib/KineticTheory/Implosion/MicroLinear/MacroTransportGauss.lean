@@ -140,7 +140,7 @@ theorem iv_coef_le (B' : Background) (s : ℝ) {h : PhaseFn} (hL : FMAux.LDX h)
   have e : Wt.φ X ^ t.length * dXL t (FMAux.Iv h) X = ∫ V, B'.Dab Wt s (cnt t) 0 h X V := by
     rw [hL.dXL_Iv, FMAux.Iv, ← integral_const_mul]
     refine integral_congr_ae (Filter.Eventually.of_forall fun V ↦ ?_)
-    show Wt.φ X ^ t.length * ddL (t.map eX) h X V = _
+    change Wt.φ X ^ t.length * ddL (t.map eX) h X V = _
     rw [FMAux.ddL_eX_slice hS, FMAux.dXL_slice_eq hS]
     simp only [Dab, miabs_cnt, FMAux.miabs_zero, pow_zero, mul_one]
   rw [e]
@@ -194,16 +194,16 @@ theorem Dab_mulX_rest_le (B' : Background) (s : ℝ) {w : Vel 3 → ℝ} (hw : C
   have hG0 : 0 ≤ G := hGd ▸ (abs_nonneg _).trans (hK (0, 0) (mem_miPairs.2 (by
     simp [FMAux.miabs_zero])) V)
   have h2 : ∀ j : Fin (partsNR (lX a)).length,
-      |(Wt.φ X ^ ((partsNR (lX a))[j.1]).1.length * dXL ((partsNR (lX a))[j.1]).1 w X) *
-        B'.Dab Wt s (cnt ((partsNR (lX a))[j.1]).2) b H X V| ≤ E * G := by
+      |(Wt.φ X ^ ((partsNR (lX a))[j.val]).1.length * dXL ((partsNR (lX a))[j.val]).1 w X) *
+        B'.Dab Wt s (cnt ((partsNR (lX a))[j.val]).2) b H X V| ≤ E * G := by
     intro j
-    obtain ⟨-, h2, h3⟩ := partsNR_spec (lX a) _ (List.getElem_mem j.2)
+    obtain ⟨-, h2, h3⟩ := partsNR_spec (lX a) _ (List.getElem_mem j.isLt)
     rw [length_lX] at h3
     have hab := congrArg MI.abs h2
     rw [miabs_add, miabs_cnt, miabs_cnt, cnt_lX] at hab
     rw [abs_mul, hGd]
-    exact mul_le_mul (hE _ h3) (hK (cnt ((partsNR (lX a))[j.1]).2, b)
-      (mem_miPairs.2 (by show (cnt _).abs + b.abs ≤ _; rw [miabs_cnt]; omega)) V)
+    exact mul_le_mul (hE _ h3) (hK (cnt ((partsNR (lX a))[j.val]).2, b)
+      (mem_miPairs.2 (by change (cnt _).abs + b.abs ≤ _; rw [miabs_cnt]; omega)) V)
       (abs_nonneg _) hE0
   have hn : ((partsNR (lX a)).length : ℝ) ≤ 2 ^ a.abs := by
     have := length_partsNR (lX a)
@@ -211,8 +211,8 @@ theorem Dab_mulX_rest_le (B' : Background) (s : ℝ) {w : Vel 3 → ℝ} (hw : C
     exact_mod_cast h
   have hEG : 0 ≤ E * G := mul_nonneg hE0 hG0
   calc |∑ j : Fin (partsNR (lX a)).length,
-          (Wt.φ X ^ ((partsNR (lX a))[j.1]).1.length * dXL ((partsNR (lX a))[j.1]).1 w X) *
-            B'.Dab Wt s (cnt ((partsNR (lX a))[j.1]).2) b H X V|
+          (Wt.φ X ^ ((partsNR (lX a))[j.val]).1.length * dXL ((partsNR (lX a))[j.val]).1 w X) *
+            B'.Dab Wt s (cnt ((partsNR (lX a))[j.val]).2) b H X V|
       ≤ ∑ _j : Fin (partsNR (lX a)).length, E * G :=
         (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ ↦ h2 j)
     _ = (partsNR (lX a)).length * (E * G) := by simp

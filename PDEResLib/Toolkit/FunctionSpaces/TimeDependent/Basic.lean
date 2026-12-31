@@ -171,7 +171,8 @@ theorem norm_intervalIntegral_le_of_memLp [NormedSpace ℝ X] (hp : 1 ≤ p)
         setIntegral_norm_le_eLpNorm hst hp (hf.mono_measure hμ)
     _ ≤ |t - s| ^ (1 - p.toReal⁻¹) * (eLpNorm f p (volume.restrict (Ioo a b))).toReal := by
         rw [abs_of_nonneg (sub_nonneg.2 hst)]
-        exact mul_le_mul_of_nonneg_left (ENNReal.toReal_mono hf.eLpNorm_ne_top (eLpNorm_mono_measure _ hμ))
+        exact mul_le_mul_of_nonneg_left
+          (ENNReal.toReal_mono hf.eLpNorm_ne_top (eLpNorm_mono_measure _ hμ))
           (Real.rpow_nonneg (sub_nonneg.2 hst) _)
 
 omit [NullSingletonClass μ] in
@@ -213,7 +214,8 @@ theorem tendsto_integral_norm_mul_norm {Y : Type*} [NormedAddCommGroup Y] {q : �
       simpa using (ENNReal.toReal_mono (hF n).eLpNorm_ne_top ht).trans (hM n)
     simpa using tendsto_integral_of_dominated_convergence (F := fun n t ↦ ‖F n t‖ * ‖g t‖)
       (f := fun _ ↦ 0)
-      (fun t ↦ M * ‖g t‖) (fun n ↦ (hF n).aestronglyMeasurable.norm.mul hg.aestronglyMeasurable.norm)
+      (fun t ↦ M * ‖g t‖) (fun n ↦
+        (hF n).aestronglyMeasurable.norm.mul hg.aestronglyMeasurable.norm)
       ((memLp_one_iff_integrable.1 hg).norm.const_mul M)
       (fun n ↦ (hb n).mono fun t ht ↦ by
         rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _))]
@@ -251,7 +253,8 @@ theorem abs_intervalIntegral_le_setIntegral {g G : ℝ → ℝ} (hG : Integrable
           ((ae_restrict_of_ae_restrict_of_subset hsub hgG').mono fun τ h ↦ by
             simpa only [Real.norm_eq_abs] using h)
     _ ≤ ∫ τ in Ioc a b, G τ :=
-        setIntegral_mono_set hG' (hgG'.mono fun τ h ↦ (abs_nonneg _).trans h) (Filter.Eventually.of_forall hsub)
+        setIntegral_mono_set hG' (hgG'.mono fun τ h ↦ (abs_nonneg _).trans h)
+          (Filter.Eventually.of_forall hsub)
 
 end Interval
 
@@ -340,7 +343,8 @@ theorem toReal_eLpNorm_weakFDeriv_one_le (u : W^{k,p}(a, b; X)) (hk : 1 ≤ k) :
   refine le_trans ?_ (WkpSpace.toReal_eLpNorm_le_norm u hk)
   rw [← eLpNorm_weakFDeriv]
   refine ENNReal.toReal_mono (u.memWkp.memLp_weakFDeriv hk).eLpNorm_ne_top
-    (eLpNorm_mono ((u.memWkp.memLp_weakFDeriv hk).aestronglyMeasurable.apply_continuousLinearMap _) fun t ↦ ?_)
+    (eLpNorm_mono ((u.memWkp.memLp_weakFDeriv hk).aestronglyMeasurable.apply_continuousLinearMap _)
+    fun t ↦ ?_)
   simpa using (weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t).le_opNorm 1
 
 end OneDimensional
@@ -421,6 +425,7 @@ theorem sub (h₁ : G.MemW a b p q u₁ w₁) (h₂ : G.MemW a b p q u₂ w₂) 
     G.MemW a b p q (u₁ - u₂) (w₁ - w₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
 
+/-- A constant multiple of a pair `(u, w)` in the space is in the space. -/
 theorem const_smul (c : ℝ) (h : G.MemW a b p q u w) : G.MemW a b p q (c • u) (c • w) := by
   refine ⟨h.1.const_smul c, h.2.1.const_smul c,
     (h.2.2.const_smul c).congr_ae (Eventually.of_forall fun t ↦ ?_) EventuallyEq.rfl⟩
@@ -428,6 +433,7 @@ theorem const_smul (c : ℝ) (h : G.MemW a b p q u w) : G.MemW a b p q (c • u)
 
 end MemW
 
+/-- The zero pair is in the space. -/
 theorem memW_zero : G.MemW a b p q 0 0 := by
   refine ⟨MemLp.zero, MemLp.zero (ε := StrongDual ℝ V),
     (hasWeakLineDeriv_zero (F := StrongDual ℝ V)).congr_ae

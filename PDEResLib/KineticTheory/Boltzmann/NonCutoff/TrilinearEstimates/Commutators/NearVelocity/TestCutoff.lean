@@ -40,6 +40,7 @@ theorem measurePreserving_collisionPartnerFirst : MeasurePreserving collisionPar
       ((volume : Measure V).prod volume) (volume.prod volume)).prod
       (MeasurePreserving.id (sphereMeasure 3)))
 
+/-- The angular density is integrable away from grazing collisions. -/
 private theorem integrable_angular_density {J : CollisionKernel 3} {s : ℝ} {C : ℝ≥0}
     (ht : HasAngularTailBound J s C) {ε : ℝ} (hε : 0 < ε) :
     IntegrableOn (fun θ ↦ Real.sin θ * J.ang (Real.cos θ)) (Ioc ε (Real.pi / 2)) := by
@@ -60,6 +61,7 @@ private theorem integrable_angular_density {J : CollisionKernel 3} {s : ℝ} {C 
     · rw [Ioc_eq_empty (by linarith [Real.pi_pos]), Measure.restrict_empty, lintegral_zero_measure]
       exact ENNReal.zero_lt_top
 
+/-- The truncated angular density of a forward-supported power-law kernel. -/
 private theorem forward_power_angularTruncation_eq
     {J : CollisionKernel 3} (hfwd : IsForwardSupported J) (γ ε : ℝ) (v u : V) (σ : Ω) :
     angularTruncation (fun r t ↦ r ^ γ * (if t < 0 then 0 else J.ang t)) ε
@@ -75,6 +77,7 @@ private theorem forward_power_angularTruncation_eq
   simp only [angularTruncation, CollisionKernel.angularTruncation, he]
   split_ifs <;> simp
 
+/-- The gain and loss terms of a truncated kernel are integrable for a Schwartz function. -/
 private theorem integrable_power_gain_loss_squares
     {J : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (ht : HasAngularTailBound J s C)
     (hfwd : IsForwardSupported J) (hγ : -3 < γ) (hγ' : γ ≤ -1)
@@ -161,6 +164,7 @@ private theorem integrable_power_gain_loss_squares
     simp only [cancellationLoss, B, hd x.2 hx, Nat.reduceSub, pow_one]
     ring
 
+/-- The pairing with the cancellation kernel is integrable for Schwartz functions. -/
 private theorem integrable_cancellation_pairing_power
     {J : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (ht : HasAngularTailBound J s C)
     (hs : s < 1) (hγ : -3 < γ) (hγ' : γ ≤ -1) {ε : ℝ} (hε : 0 ≤ ε) (f p : S) :

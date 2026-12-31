@@ -1,11 +1,8 @@
-import Mathlib.MeasureTheory.Integral.MeanInequalities
-import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.MeasureTheory.Group.LIntegral
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-!
-# Young's inequality for Volterra integrals: `‖∫₀ᵗ k(t−s) H(s) ds‖_{L²(0,T)} ≤ ‖k‖_{L¹(0,T)} ‖H‖_{L²(0,T)}`
+# Young's inequality for Volterra integrals: `‖∫₀ᵗ k(t−s) H(s) ds‖_{L²(0,T)} ≤ ‖k‖_{L¹(0,T)}
+‖H‖_{L²(0,T)}`
 
 For a nonnegative kernel `k` and a nonnegative function `H` (both `ℝ≥0∞`-valued, Lebesgue
 integrals), the Volterra integral `V(t) = ∫₀ᵗ k(t − s) H(s) ds` satisfies

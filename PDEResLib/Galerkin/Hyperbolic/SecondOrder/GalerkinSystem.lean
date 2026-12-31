@@ -1,7 +1,4 @@
 import PDEResLib.Galerkin.Hyperbolic.SecondOrder.Form
-import PDEResLib.Galerkin.ODE
-import PDEResLib.Galerkin.Compactness
-import PDEResLib.Galerkin.Tools
 import PDEResLib.Galerkin.Parabolic.GalerkinSystem
 import PDEResLib.Galerkin.Hyperbolic.FirstOrder.GalerkinSystem
 
@@ -33,7 +30,8 @@ variable {G : GelfandTriple V H} (B : Basis G)
 namespace Basis
 
 /-- `span {w₀, …, w_{m−1}}` in `V`. -/
-noncomputable def spanV (m : ℕ) : Submodule ℝ V := Submodule.span ℝ (Set.range fun k : Fin m ↦ B.w k)
+noncomputable def spanV (m : ℕ) : Submodule ℝ V :=
+    Submodule.span ℝ (Set.range fun k : Fin m ↦ B.w k)
 
 /-- The span of the first `m` Galerkin vectors is finite dimensional. -/
 instance (m : ℕ) : FiniteDimensional ℝ (B.spanV m) :=
@@ -85,10 +83,11 @@ theorem exists_galerkin_secondOrder (ha : SecondOrderForm G a₀ a₁ M K θ γ)
       (∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k, HasDerivAt (fun s ↦ y s k) (z t k) t) ∧
       ∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k,
         HasDerivAt (fun s ↦ z s k)
-          (⟪f t, G.ι (B.w k)⟫ - (a₀ t (B.approx (y t)) (B.w k) + a₁ t (B.approx (y t)) (B.w k))) t := by
-  have hfI : MemLp f 2 (volume.restrict (Icc (0:ℝ) T)) :=
+          (⟪f t, G.ι (B.w k)⟫ - (a₀ t (B.approx (y t)) (B.w k) + a₁ t (B.approx (y t)) (B.w k)))
+          t := by
+  have hfI : MemLp f 2 (volume.restrict (Icc (0 : ℝ) T)) :=
     (Measure.restrict_congr_set Ioc_ae_eq_Icc :
-      volume.restrict (Ioc (0:ℝ) T) = volume.restrict (Icc 0 T)) ▸ hf
+      volume.restrict (Ioc (0 : ℝ) T) = volume.restrict (Icc 0 T)) ▸ hf
   have ha₀c : ∀ u v, Continuous fun t ↦ a₀ t u v := fun u v ↦
     (LipschitzWith.of_dist_le_mul (K := (|K| * ‖u‖ * ‖v‖).toNNReal) fun s t ↦ by
       rw [Real.dist_eq, Real.dist_eq, Real.coe_toNNReal _ (by positivity)]
@@ -110,11 +109,18 @@ theorem exists_galerkin_secondOrder (ha : SecondOrderForm G a₀ a₁ M K θ γ)
       (fun k ↦ Fin.append (A t k) 0)
   set F' : ℝ → Fin (m + m) → ℝ := fun t ↦ Fin.append 0 fun k ↦ ⟪f t, G.ι (B.w k)⟫
   have hA' : ∀ t i j, |A' t i j| ≤ 1 + (|M| * S * S + |M| * S) := fun t ↦
-    Fin.addCases (fun k ↦ Fin.addCases (fun j ↦ by simp [A']; positivity)
-      fun j ↦ by simp only [A', Fin.append_left, Fin.append_right]; split_ifs <;> simp <;> positivity)
+    Fin.addCases (fun k ↦ Fin.addCases (fun j ↦ by
+        simp only [Fin.append_left, Pi.zero_apply, abs_zero, A']
+        positivity)
+      fun j ↦ by
+        simp only [A', Fin.append_left, Fin.append_right]
+        split_ifs <;>
+          simp only [abs_neg, abs_one, le_add_iff_nonneg_right, abs_zero] <;> positivity)
       fun k ↦ Fin.addCases (fun j ↦ by
         simpa [A'] using (hA t k j).trans (le_add_of_nonneg_left zero_le_one))
-        fun j ↦ by simp [A']; positivity
+        fun j ↦ by
+          simp only [Fin.append_right, Pi.zero_apply, abs_zero, A']
+          positivity
   have hA'm : ∀ i j, Measurable fun t ↦ A' t i j :=
     Fin.addCases (fun k ↦ Fin.addCases (fun j ↦ by simp [A', measurable_const])
       fun j ↦ by simp [A', measurable_const])
@@ -125,7 +131,8 @@ theorem exists_galerkin_secondOrder (ha : SecondOrderForm G a₀ a₁ M K θ γ)
   have hF'm : ∀ i, AEStronglyMeasurable (fun t ↦ F' t i) (volume.restrict (Icc 0 T)) :=
     Fin.addCases (fun k ↦ by simp [F', aestronglyMeasurable_const])
       fun k ↦ by
-        simpa [F'] using hfI.aestronglyMeasurable.inner (aestronglyMeasurable_const (b := G.ι (B.w k)))
+        simpa [F'] using hfI.aestronglyMeasurable.inner
+          (aestronglyMeasurable_const (b := G.ι (B.w k)))
   have hF'int : IntegrableOn (fun t ↦ ‖F' t‖) (Icc 0 T) := by
     refine (hfI.integrable (by norm_num)).norm.mono'
       (aemeasurable_pi_iff.2 fun i ↦ (hF'm i).aemeasurable).aestronglyMeasurable.norm
@@ -147,7 +154,7 @@ theorem exists_galerkin_secondOrder (ha : SecondOrderForm G a₀ a₁ M K θ γ)
     simp [A, B.form_approx_left, Finset.sum_add_distrib, mul_add, mul_comm]
 
 /-- The Galerkin equations tested against a `C²` time test (two integrations by parts). -/
-theorem galerkin_secondOrder_tested {T : ℝ} (hT : 0 < T)
+theorem galerkin_secondOrder_tested {T : ℝ} (hT : 0 ≤ T)
     {f : ℝ → H} (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) (u₀ : V) (u₁ : H) {m : ℕ}
     {y z : ℝ → Fin m → ℝ}
     (hy0 : y 0 = B.coeffV m u₀) (hz0 : z 0 = B.coeffH m u₁)
@@ -176,13 +183,13 @@ theorem galerkin_secondOrder_tested {T : ℝ} (hT : 0 < T)
       (by rw [closure_Ioi]; exact mem_Ici.2 le_rfl)
   have h1 := (hyac kk).integral_mul_deriv_eq_deriv_mul (hψ.absolutelyContinuousOnInterval 0 T)
   have h2 := (hzac kk).integral_mul_deriv_eq_deriv_mul (hφ1.absolutelyContinuousOnInterval 0 T)
-  have hae := fun t (ht : t ∈ uIoc (0 : ℝ) T) ↦ Ioc_subset_Icc_self (uIoc_of_le hT.le ▸ ht)
+  have hae := fun t (ht : t ∈ uIoc (0 : ℝ) T) ↦ Ioc_subset_Icc_self (uIoc_of_le hT ▸ ht)
   have h3 : ∫ t in (0 : ℝ)..T, deriv (fun s ↦ y s kk) t * deriv φ t
       = ∫ t in (0 : ℝ)..T, z t kk * deriv φ t :=
     intervalIntegral.integral_congr_ae (by
       filter_upwards [(ae_restrict_iff' measurableSet_Icc).1 hyd] with t ht htI
       rw [(ht (hae t htI) kk).deriv])
-  have hF := (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2
+  have hF := (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2
     (integrable_cont_mul hφ.1.continuous (integrable_inner_of_memLp hf (G.ι (B.w k))))
   have h4 : ∫ t in (0 : ℝ)..T,
         φ t * (a₀ t (B.approx (y t)) (B.w k) + a₁ t (B.approx (y t)) (B.w k))
@@ -201,14 +208,14 @@ theorem galerkin_secondOrder_tested {T : ℝ} (hT : 0 < T)
 
 /-- The Galerkin velocity `ι(Σ zₖ wₖ)` is the weak time derivative of the position `Σ yₖ wₖ`,
 tested against `v ∈ V` and `C¹` tests supported in `(0, T)`. -/
-theorem galerkin_secondOrder_velocity {T : ℝ} (hT : 0 < T) {m : ℕ}
+theorem galerkin_secondOrder_velocity {T : ℝ} (hT : 0 ≤ T) {m : ℕ}
     {y z : ℝ → Fin m → ℝ}
     (hyac : ∀ k, AbsolutelyContinuousOnInterval (fun t ↦ y t k) 0 T)
     (hyd : ∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k, HasDerivAt (fun s ↦ y s k) (z t k) t) :
-    ∀ v : V, ∀ φ : ℝ → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Ioo 0 T →
+    ∀ v : V, ∀ φ : ℝ → ℝ, ContDiff ℝ 1 φ → tsupport φ ⊆ Ioo 0 T →
       ∫ t in (0 : ℝ)..T, deriv φ t * ⟪G.ι (B.approx (y t)), G.ι v⟫ =
         -∫ t in (0 : ℝ)..T, φ t * ⟪G.ι (B.approx (z t)), G.ι v⟫ := by
-  intro v φ hφ _ hsupp
+  intro v φ hφ hsupp
   have hφ0 : ∀ t ∉ Ioo 0 T, φ t = 0 := fun t ht ↦
     image_eq_zero_of_notMem_tsupport fun h ↦ ht (hsupp h)
   have hin : ∀ d : Fin m → ℝ, ⟪G.ι (B.approx d), G.ι v⟫ = ∑ j, d j * ⟪G.ι (B.w j), G.ι v⟫ :=
@@ -221,7 +228,7 @@ theorem galerkin_secondOrder_velocity {T : ℝ} (hT : 0 < T) {m : ℕ}
       = ∫ t in (0 : ℝ)..T, φ t * ∑ j, z t j * ⟪G.ι (B.w j), G.ι v⟫ := by
     refine intervalIntegral.integral_congr_ae ?_
     filter_upwards [(ae_restrict_iff' measurableSet_Icc).1 hyd] with t ht htI
-    rw [uIoc_of_le hT.le] at htI
+    rw [uIoc_of_le hT] at htI
     rw [(HasDerivAt.fun_sum fun j _ ↦ (ht (Ioc_subset_Icc_self htI) j).mul_const _).deriv,
       mul_comm]
   simp_rw [mul_comm (deriv φ _)]

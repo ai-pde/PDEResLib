@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Foundations.MaxwellianMoments
+import PDEResLib.KineticTheory.Foundations.Basic.MaxwellianMoments
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.Blocks
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.KineticBlocks.AnnularMultipliers
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.KineticBlocks.LocalizedPowers

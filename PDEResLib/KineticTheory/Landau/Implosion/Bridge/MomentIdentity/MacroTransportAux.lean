@@ -47,7 +47,7 @@ theorem LDX_mul_poly {η : ℝ} {f G : PhaseFn} (hf : IsPhaseRegular η f) (hG :
   set Sf := ∑ p ∈ miPairs L, |Cf p.1|
   set Sg := ∑ p ∈ miPairs L, |Cg p.1|
   have hmem : ∀ a : MI, a.abs ≤ L → (a, (0 : MI)) ∈ miPairs L := fun a ha ↦
-    PhaseCalc.mem_miPairs.2 (by simp [miabs_zero]; exact ha)
+    PhaseCalc.mem_miPairs.2 (by simp only [miabs_zero, add_zero]; exact ha)
   have hSf : ∀ a : MI, a.abs ≤ L → |Cf a| ≤ Sf := fun a ha ↦
     Finset.single_le_sum (f := fun p : MI × MI ↦ |Cf p.1|) (fun _ _ ↦ abs_nonneg _) (hmem a ha)
   have hSg : ∀ a : MI, a.abs ≤ L → |Cg a| ≤ Sg := fun a ha ↦
@@ -214,7 +214,7 @@ theorem sum_coord_mul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- `∂_{Xₖ} h = (dd (eX k) h)` as an `fderiv` at fixed `V`. -/
 theorem dd_eX_eq {h : PhaseFn} (hh : Sm h) (k : Fin 3) (Y V : Vel 3) :
     dd (eX k) h Y V = fderiv ℝ (fun Z ↦ h Z V) Y (EuclideanSpace.single k 1) := by
-  show fderiv ℝ (jt h) (Y, V) (eX k) = _
+  change fderiv ℝ (jt h) (Y, V) (eX k) = _
   rw [eX, fderiv_jt_apply hh, map_zero, add_zero]
 
 /-- **Conservation form** of the free transport of the macroscopic part: for
@@ -489,7 +489,10 @@ theorem tMom_P (B : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g : PhaseFn
     tMom B s (B.projMacro s g) (fun w ↦ ‖w‖ ^ 2 / 3) X = trP B s (B.FE s g) X := by
   have hc := tMom_cons B hs hg X ![kappa⁻¹, 0, 0, 0, √6 / (3 * kappa)]
     (fun w ↦ ‖w‖ ^ 2 / 3) (fun w ↦ by
-      simp [Fin.sum_univ_five, refPoly]; unfold kappa; field_simp; ring) (by
+      simp only [refPoly, Fin.isValue, Fin.sum_univ_five, Matrix.cons_val_zero, mul_one,
+        Matrix.cons_val_one, zero_mul, add_zero, Matrix.cons_val, ne_eq, Nat.ofNat_nonneg,
+        sqrt_eq_zero, OfNat.ofNat_ne_zero, not_false_eq_true,
+        div_mul_div_cancel₀']; unfold kappa; field_simp; ring) (by
       simp only [fderiv_normSq_third]
       exact (PolyGrowth.const _).mul ((Implosion.Background.polyGrowth_Vring_bs B s X).inner
           (polyGrowth_dVr B s X)))

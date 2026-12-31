@@ -4,7 +4,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaLow.LowMicro
 /-!
 # Proposition 9.5: the `E_{k+1,η_}` inequality (9.58a)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean` (split from `Prop95.lean` 2026-11-17 so that
+Part of `KineticTheory/Implosion/Bootstrap/All.lean` (split from `Prop95.lean` 2026-11-17 so that
 the three differential inequalities of §9.5.1–9.5.3 can be worked on separately).
 `boot_low_deriv_bs` is used by `prop95_on_bs` in `Prop95.lean`.
 
@@ -26,6 +26,145 @@ namespace KineticTheory.Implosion
 variable {B : Background} {Q : CollisionOperator} {Wt : SpatialWeight} {P : Parameters B Q}
 
 /-! ### The pointwise differential inequalities (BCGJVY §9.5.1–9.5.3) -/
+
+/-- The `Y_{η_}` norms of `D_{a,b}N(f, g)` are finite for `f`, `g` regular with weight `η̄` (from
+the `Y_η̄` norms). -/
+private theorem YNormSq_etaLow_Dab_nonlinColl_lt_top (P : Parameters B Q) :
+    ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ f g, IsPhaseRegular (etaBar B.r) f →
+      IsPhaseRegular (etaBar B.r) g → ∀ a b : MI,
+        YNormSq P.etaLow (B'.Dab Wt s a b (B'.nonlinColl Q s f g)) < ⊤ :=
+  fun _ _ _ hs _ _ hf hg a b ↦ lt_of_le_of_lt
+    (YNormSq_mono_lw (MacroStability.etaLow_le_etaBar_bs P) _)
+    (Background.yfin_nonlinColl_bs Q Wt hs hf hg a b)
+
+/-- If `0 ≤ e ≤ 1`, then `C * e ≤ |C|`. -/
+private theorem mul_le_abs_of_le_one {C e : ℝ} (he : 0 ≤ e) (he1 : e ≤ 1) : C * e ≤ |C| :=
+  (mul_le_mul_of_nonneg_right (le_abs_self _) he).trans (mul_le_of_le_one_right (abs_nonneg _) he1)
+
+/-- Monotonicity of `C * a * x` in `a`, for a constant `C` of any sign. -/
+private theorem mul_mul_le_abs_mul_mul {C a b x : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hx : 0 ≤ x) :
+    C * a * x ≤ |C| * b * x :=
+  mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_right (le_abs_self _) ha).trans
+    (mul_le_mul_of_nonneg_left hab (abs_nonneg _))) hx
+
+/-- **Young's inequality** with a factor `N`, `N ^ 2 ≤ 1`:
+`C N L ≤ u ε⁻¹ L ^ 2 + (C ^ 2 / (4 u)) ε`. -/
+private theorem young_eps_of_sq_le_one {C u N L ε : ℝ} (hu : 0 < u) (hε : 0 < ε) (hN : N ^ 2 ≤ 1) :
+    C * N * L ≤ u * (ε⁻¹ * L ^ 2) + C ^ 2 / (4 * u) * ε := by
+  have h := young_eps_half (C := C) (N := N) (L := L) hu hε
+  have h1 : C ^ 2 / (4 * u) * ε * N ^ 2 ≤ C ^ 2 / (4 * u) * ε :=
+    mul_le_of_le_one_right (by positivity) hN
+  have h2 : u / ε * L ^ 2 = u * (ε⁻¹ * L ^ 2) := by rw [div_eq_mul_inv]; ring
+  linarith
+
+/-- **The forcing terms are `O(ε)`**: the bound of the pairings of `(L_{E,s} − L_E)W₂` (norms `b₂`,
+`b₀`) and of the profile error (norms `d₂`, `d₀`) with `W₁` (norms `x₂, x₀ ≤ 1`), from the bounds
+of these norms by `ρ ≤ ε`, where `ρ = R_s^{-r}`. -/
+private theorem forcing_terms_le {κ ϖ ρ ε Ce2 Ce0 Cr2 Cr0 Co3 Co1 A M X3 X1 b2 d2 b0 d0 x2 x0 : ℝ}
+    (hκ : 0 ≤ κ) (hϖ : 0 ≤ ϖ) (hρ : 0 ≤ ρ) (hρε : ρ ≤ ε) (hCo3 : 0 ≤ Co3) (hCo1 : 0 ≤ Co1)
+    (hb20 : 0 ≤ b2) (hd20 : 0 ≤ d2) (hb00 : 0 ≤ b0) (hd00 : 0 ≤ d0) (hX30 : 0 ≤ X3) (hX10 : 0 ≤ X1)
+    (hx2 : x2 ≤ 1) (hx0 : x0 ≤ 1)
+    (hb2 : b2 ≤ Ce2 * ρ * X3) (hX3 : X3 ≤ Co3 * M) (hb0 : b0 ≤ Ce0 * ρ * X1) (hX1 : X1 ≤ Co1 * M)
+    (hM : M ≤ |A|) (hd2 : d2 ≤ Cr2 * ρ) (hd0 : d0 ≤ Cr0 * ρ) :
+    2 * κ * ((b2 + d2) * x2) + 2 * κ * (ϖ * ((b0 + d0) * x0)) ≤
+      (2 * κ * (|Ce2| * Co3 * |A| + |Cr2|) + 2 * κ * ϖ * (|Ce0| * Co1 * |A| + |Cr0|)) * ε := by
+  have key : ∀ {c X Co : ℝ}, 0 ≤ X → 0 ≤ Co → X ≤ Co * M → c * ρ * X ≤ |c| * Co * |A| * ε := by
+    intro c X Co hX hCo hXM
+    have hXA : X ≤ Co * |A| := hXM.trans (mul_le_mul_of_nonneg_left hM hCo)
+    have hε : 0 ≤ ε := hρ.trans hρε
+    calc c * ρ * X ≤ |c| * ρ * X := by gcongr; exact le_abs_self c
+      _ ≤ |c| * ε * (Co * |A|) := by gcongr
+      _ = |c| * Co * |A| * ε := by ring
+  have key' : ∀ {c : ℝ}, c * ρ ≤ |c| * ε := fun {c} ↦
+    (mul_le_mul_of_nonneg_right (le_abs_self c) hρ).trans
+      (mul_le_mul_of_nonneg_left hρε (abs_nonneg _))
+  have h2 : (b2 + d2) * x2 ≤ (|Ce2| * Co3 * |A| + |Cr2|) * ε := by
+    refine (mul_le_of_le_one_right (by positivity) hx2).trans ?_
+    rw [add_mul]
+    exact add_le_add (hb2.trans (key hX30 hCo3 hX3)) (hd2.trans key')
+  have h0 : (b0 + d0) * x0 ≤ (|Ce0| * Co1 * |A| + |Cr0|) * ε := by
+    refine (mul_le_of_le_one_right (by positivity) hx0).trans ?_
+    rw [add_mul]
+    exact add_le_add (hb0.trans (key hX10 hCo1 hX1)) (hd0.trans key')
+  have h2' := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 2 * κ)
+  have h0' := mul_le_mul_of_nonneg_left h0 (by positivity : (0 : ℝ) ≤ 2 * κ * ϖ)
+  linarith
+
+/-- The linear cross terms `I₂`, `Z₁`, `Z₂` are at most a constant times the product of the
+macroscopic norm and the dissipation norm (step in the proof of `boot_low_deriv_bs`). -/
+private theorem boot_low_deriv_bs_hcross (H : MacroStability B Q Wt P) {η : ℝ}
+    (hη_def : η = P.etaLow) {k' : ℕ} (hk'_def : k' = 2 * P.k + 2) {ϖ2 : ℝ} (hϖ2_def : ϖ2 = H.ϖ k' η)
+    {ν : ℝ} (hν_def : ν = P.ν) {Cx Cd δ : ℝ} (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) {B' : Background}
+    (hB'_def : B' = B.atScale Q δ hR) {W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} {s x2 : ℝ}
+    (hx2_def : x2 = H.X k' η (W1 s)) {L : ℝ} (hL_def : L = B'.YkLamNorm Q Wt s ν k' η (Fm s))
+    (hx20 : 0 ≤ x2) (hL0 : 0 ≤ L) {I2 : ℝ}
+    (hI2_def : I2 = XnInner Wt k' η ϖ2 (W1 s) (B'.microForcing s (Fm s))) {Z1 : ℝ}
+    (hZ1_def : Z1 = B'.YkInner Wt s ν k' η (B'.projMicro s (freeTransport (B'.FM s (W1 s)))) (Fm s))
+    {Z2 : ℝ}
+    (hZ2_def : Z2 = B'.YkInner Wt s ν k' η (B'.projMicro s fun X V ↦ (2 * B'.dM s X V + B'.dMtilde s
+    X V) * B'.FM s (W1 s) X V) (Fm s))
+    (hx : |kappa * XnInner Wt k' η ϖ2 (W1 s) (B'.microForcing s (Fm s)) - B'.YkInner Wt s ν k' η
+    (B'.projMicro s (freeTransport (B'.FM s (W1 s)))) (Fm s)| ≤ Cx * XnNorm Wt k' η ϖ2 (W1 s) *
+    B'.YkLamNorm Q Wt s ν k' η (Fm s))
+    (hy : |B'.YkInner Wt s ν k' η (B'.projMicro s fun X V ↦ (2 * B'.dM s X V + B'.dMtilde s X V) *
+    B'.FM s (W1 s) X V) (Fm s)| ≤ Cd * XnNorm Wt k' η ϖ2 (W1 s) * B'.YkLamNorm Q Wt s ν k' η (Fm s))
+    : 2 * (kappa * I2 - (Z1 + Z2)) ≤ (2 * (|Cx| + |Cd|)) * x2 * L := by
+  subst hZ2_def hZ1_def hI2_def hL_def hx2_def hB'_def hν_def hϖ2_def hk'_def hη_def
+  set η : ℝ := P.etaLow with hη_def
+  set k' : ℕ := 2 * P.k + 2 with hk'_def
+  set ϖ2 : ℝ := H.ϖ k' η with hϖ2_def
+  set ν : ℝ := P.ν with hν_def
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set x2 : ℝ := H.X k' η (W1 s) with hx2_def
+  set L : ℝ := B'.YkLamNorm Q Wt s ν k' η (Fm s) with hL_def
+  set I2 : ℝ := XnInner Wt k' η ϖ2 (W1 s) (B'.microForcing s (Fm s)) with hI2_def
+  set Z1 : ℝ := B'.YkInner Wt s ν k' η (B'.projMicro s (freeTransport (B'.FM s (W1 s)))) (Fm s) with
+      hZ1_def
+  set Z2 : ℝ := B'.YkInner Wt s ν k' η (B'.projMicro s fun X V ↦
+      (2 * B'.dM s X V + B'.dMtilde s X V) * B'.FM s (W1 s) X V) (Fm s) with hZ2_def
+  have h1 : kappa * I2 - Z1 ≤ |Cx| * x2 * L :=
+    (le_abs_self _).trans (hx.trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (le_abs_self _) hx20) hL0))
+  have h2 : -Z2 ≤ |Cd| * x2 * L :=
+    (neg_le_abs _).trans (hy.trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (le_abs_self _) hx20) hL0))
+  linarith
+
+/-- The nonlinear cross term is at most a constant times `ε^{2/3 - ℓ}` and the dissipation norm
+(step in the proof of `boot_low_deriv_bs`). -/
+private theorem boot_low_deriv_bs_hZ3 {H : MacroStability B Q Wt P} {CA η : ℝ}
+    (hη_def : η = P.etaLow) {k' : ℕ} (hk'_def : k' = 2 * P.k + 2) {ν : ℝ} (hν_def : ν = P.ν)
+    {Co3 : ℝ} (hCo30 : 0 ≤ Co3) {Cl δ : ℝ} (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) {B' : Background}
+    (hB'_def : B' = B.atScale Q δ hR) (W1hat : ℝ → MacroField) {Fm : ℝ → PhaseFn} {s ε : ℝ}
+    (hε_def : ε = B'.eps Q δ s) {W2 : MacroField} (hW2_def : W2 = H.A2 W1hat s) {L : ℝ}
+    (hL_def : L = B'.YkLamNorm Q Wt s ν k' η (Fm s)) (hL0 : 0 ≤ L)
+    (hA6' : H.X (2 * P.k + 6) η W2 ≤ |CA| * ε ^ (2 / 3 - ell))
+    (hX3 : XnNorm Wt (k' + 1) η (H.ϖ (k' + 1) η) W2 ≤ Co3 * H.X (2 * P.k + 6) η W2)
+    (hX30 : 0 ≤ XnNorm Wt (k' + 1) η (H.ϖ (k' + 1) η) W2) {Z3 : ℝ}
+    (hZ3_def : Z3 = B'.YkInner Wt s ν k' η (B'.macroForcing s (B'.FM s W2)) (Fm s))
+    (hz : |B'.YkInner Wt s ν k' η (B'.macroForcing s (B'.FM s W2)) (Fm s)| ≤ Cl * B'.YkLamNorm Q Wt
+    s ν k' η (Fm s) * XnNorm Wt (k' + 1) η (H.ϖ (k' + 1) η) W2) :
+    -(2 * Z3) ≤ (2 * |Cl| * Co3 * |CA|) * ε ^ (2 / 3 - ell) * L := by
+  subst hZ3_def hL_def hW2_def hε_def hB'_def hν_def hk'_def hη_def
+  set η : ℝ := P.etaLow with hη_def
+  set k' : ℕ := 2 * P.k + 2 with hk'_def
+  set ν : ℝ := P.ν with hν_def
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set ε : ℝ := B'.eps Q δ s with hε_def
+  set W2 : MacroField := H.A2 W1hat s with hW2_def
+  set L : ℝ := B'.YkLamNorm Q Wt s ν k' η (Fm s) with hL_def
+  set Z3 : ℝ := B'.YkInner Wt s ν k' η (B'.macroForcing s (B'.FM s W2)) (Fm s) with hZ3_def
+  have h1 : -Z3 ≤ |Cl| * L * (Co3 * (|CA| * ε ^ (2 / 3 - ell))) := by
+    refine (neg_le_abs _).trans (hz.trans ?_)
+    gcongr
+    · exact le_abs_self _
+    · exact hX3.trans (mul_le_mul_of_nonneg_left hA6' hCo30)
+  have e : |Cl| * L * (Co3 * (|CA| * ε ^ (2 / 3 - ell))) =
+      (|Cl| * Co3 * |CA|) * ε ^ (2 / 3 - ell) * L := by ring
+  have e' : (2 * |Cl| * Co3 * |CA|) * ε ^ (2 / 3 - ell) * L =
+      2 * ((|Cl| * Co3 * |CA|) * ε ^ (2 / 3 - ell) * L) := by ring
+  rw [e] at h1; rw [e']
+  linarith
 
 /-- **The `E_{k+1,η_}` differential inequality** (BCGJVY (9.58a)): for `δ` small, along
 a solution of (9.39) on `[0, T)` with input in the ball (9.36), at every `s ∈ (0, T)` where the
@@ -59,14 +198,8 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
         D ≤ -(2 * P.lam1) * H.energyLow B' s (W1 s) (Fm s) -
           c * (B'.eps Q δ s)⁻¹ * B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) P.etaLow (Fm s) ^ 2 +
           C * B'.eps Q δ s := by
-  -- the finiteness of the `Y_{η_}` norms of `D_{a,b}N(f, g)` (from the `η̄` ones)
-  have hyfin : ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ f g, IsPhaseRegular (etaBar B.r) f →
-      IsPhaseRegular (etaBar B.r) g → ∀ a b : MI,
-        YNormSq P.etaLow (B'.Dab Wt s a b (B'.nonlinColl Q s f g)) < ⊤ :=
-    fun B' hB s hs f g hf hg a b ↦ lt_of_le_of_lt
-      (YNormSq_mono_lw (MacroStability.etaLow_le_etaBar_bs P) _)
-      (Background.yfin_nonlinColl_bs Q Wt hB hs hf hg a b)
-  obtain ⟨δm, Cmi, hδm, hCmi, hMic⟩ := H.low_micro_bound_lw hQ E hEta hν hk22 hgain hyfin
+  obtain ⟨δm, Cmi, hδm, hCmi, hMic⟩ := H.low_micro_bound_lw hQ E hEta hν hk22 hgain
+    (YNormSq_etaLow_Dab_nonlinColl_lt_top P)
   obtain ⟨δ0, hδ0, hR01⟩ := H.exists_delta_R01
   obtain ⟨CA, hA⟩ := fixedPoint_A2_bound_bs H
   have hηl := MacroStability.etaLow_le_etaBar_bs P
@@ -99,7 +232,7 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   obtain ⟨Cl, hCl⟩ := B.cross_micro_loss Q Wt hQ k' hk'e hηl ν (H.ϖ (k' + 1) η) hν0 hν1
     (H.ϖ_pos _ _)
   obtain ⟨Cc, hCc⟩ := B.cross_macro_loss Q Wt hQ (2 * P.k) (even_two_mul _) hηl ν ϖ0 hν0 hν1
-    hϖ00
+    hϖ00.le
   have hCγ := E.Cγ_pos
   set u := E.Cγ / 24 with hu
   have hu0 : 0 < u := by positivity
@@ -169,11 +302,7 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   have hA6 : H.X (2 * P.k + 6) η W2 ≤ |CA| := by
     have h := hA δ hδ hδle hR W1hat hW hball s hs0
     have h1 : ε ^ (2 / 3 - ell) ≤ 1 := Real.rpow_le_one hε0.le hε1 (by norm_num [ell])
-    have h2 := Real.rpow_nonneg hε0.le (2 / 3 - ell)
-    calc H.X (2 * P.k + 6) η W2 ≤ CA * ε ^ (2 / 3 - ell) := h
-      _ ≤ |CA| * ε ^ (2 / 3 - ell) := mul_le_mul_of_nonneg_right (le_abs_self _) h2
-      _ ≤ |CA| * 1 := mul_le_mul_of_nonneg_left h1 (abs_nonneg _)
-      _ = |CA| := mul_one _
+    exact h.trans (mul_le_abs_of_le_one (Real.rpow_nonneg hε0.le _) h1)
   have hA6' : H.X (2 * P.k + 6) η W2 ≤ |CA| * ε ^ (2 / 3 - ell) := by
     have h := hA δ hδ hδle hR W1hat hW hball s hs0
     exact h.trans (mul_le_mul_of_nonneg_right (le_abs_self _) (Real.rpow_nonneg hε0.le _))
@@ -187,55 +316,15 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   set d2 := H.X k' η (B'.errorMacro s) with hd2def
   set b0 := H.X (2 * P.k) η (H.LEs B' s W2 - H.LE W2) with hb0def
   set d0 := H.X (2 * P.k) η (B'.errorMacro s) with hd0def
-  have key : ∀ {c X M : ℝ}, 0 ≤ X → X ≤ M →
-      c * B'.Rs s ^ (-B.r) * X ≤ |c| * ε * M := fun {c X M} hX hXM ↦
-    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self c) hRpos) hX).trans
-      (mul_le_mul (mul_le_mul_of_nonneg_left hRε1 (abs_nonneg _)) hXM hX
-        (mul_nonneg (abs_nonneg _) hε0.le))
-  have hb2 : b2 ≤ |Ce2| * Co3 * |CA| * ε := by
-    have h := hCe2 B' hB s hs0 W2 hW2 (hA2.1.2.1 s).2
-    rw [sub_self, zero_div, add_zero] at h
-    refine h.trans ((key hX30 (hX3.trans (mul_le_mul_of_nonneg_left hA6 hCo30))).trans
-      (le_of_eq (by ring)))
-  have hb0 : b0 ≤ |Ce0| * Co1 * |CA| * ε := by
-    have h := hCe0 B' hB s hs0 W2 hW2 (hA2.1.2.1 s).2
-    rw [sub_self, zero_div, add_zero] at h
-    refine h.trans ((key hX10 ((hCo1 W2 hW2l).trans (mul_le_mul_of_nonneg_left hA6 hCo10))).trans
-      (le_of_eq (by ring)))
-  have hd2 : d2 ≤ |Cr2| * ε := by
-    have h := hCr2 B' hB s hs0
-    rw [e2] at h
-    exact h.trans ((mul_le_mul_of_nonneg_right (le_abs_self _) hRpos).trans
-      (mul_le_mul_of_nonneg_left hRε1 (abs_nonneg _)))
-  have hd0 : d0 ≤ |Cr0| * ε := by
-    have h := hCr0 B' hB s hs0
-    exact h.trans ((mul_le_mul_of_nonneg_right (le_abs_self _) hRpos).trans
-      (mul_le_mul_of_nonneg_left hRε1 (abs_nonneg _)))
-  have hb20 : 0 ≤ b2 := Real.sqrt_nonneg _
-  have hd20 : 0 ≤ d2 := Real.sqrt_nonneg _
-  have hb00 : 0 ≤ b0 := Real.sqrt_nonneg _
-  have hd00 : 0 ≤ d0 := Real.sqrt_nonneg _
-  have hBD : 2 * kappa * ((b2 + d2) * x2) + 2 * kappa * (H.ϖZ * ((b0 + d0) * x0)) ≤ KB * ε := by
-    have h1 : (b2 + d2) * x2 ≤ (|Ce2| * Co3 * |CA| + |Cr2|) * ε := by
-      calc (b2 + d2) * x2 ≤ (b2 + d2) * 1 := mul_le_mul_of_nonneg_left hx2le (by positivity)
-        _ ≤ (|Ce2| * Co3 * |CA| * ε + |Cr2| * ε) := by rw [mul_one]; exact add_le_add hb2 hd2
-        _ = _ := by ring
-    have h0 : (b0 + d0) * x0 ≤ (|Ce0| * Co1 * |CA| + |Cr0|) * ε := by
-      calc (b0 + d0) * x0 ≤ (b0 + d0) * 1 := mul_le_mul_of_nonneg_left hx0le (by positivity)
-        _ ≤ (|Ce0| * Co1 * |CA| * ε + |Cr0| * ε) := by rw [mul_one]; exact add_le_add hb0 hd0
-        _ = _ := by ring
-    have h1' := mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ 2 * kappa)
-    have h0' := mul_le_mul_of_nonneg_left h0 (by positivity : (0 : ℝ) ≤ 2 * kappa * H.ϖZ)
-    rw [hKB]
-    have e : (2 * kappa * (|Ce2| * Co3 * |CA| + |Cr2|) +
-        2 * kappa * H.ϖZ * (|Ce0| * Co1 * |CA| + |Cr0|)) * ε =
-        2 * kappa * ((|Ce2| * Co3 * |CA| + |Cr2|) * ε) +
-          2 * kappa * H.ϖZ * ((|Ce0| * Co1 * |CA| + |Cr0|) * ε) := by ring
-    rw [e]
-    have e' : 2 * kappa * (H.ϖZ * ((b0 + d0) * x0)) = 2 * kappa * H.ϖZ * ((b0 + d0) * x0) := by
-      ring
-    rw [e']
-    linarith
+  have hb2 := hCe2 B' hB s hs0 W2 hW2 (hA2.1.2.1 s).2
+  have hb0 := hCe0 B' hB s hs0 W2 hW2 (hA2.1.2.1 s).2
+  rw [sub_self, zero_div, add_zero] at hb2 hb0
+  have hd2 := hCr2 B' hB s hs0
+  rw [e2] at hd2
+  have hBD : 2 * kappa * ((b2 + d2) * x2) + 2 * kappa * (H.ϖZ * ((b0 + d0) * x0)) ≤ KB * ε :=
+    forcing_terms_le hk0 hϖZ.le hRpos hRε1 hCo30 hCo10 (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+      (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) hX30 hX10 hx2le hx0le hb2 hX3 hb0
+      (hCo1 W2 hW2l) hA6 hd2 (hCr0 B' hB s hs0)
   -- the cross terms (7.1a), (7.1b), (7.1d), (7.1c)
   set I2 := XnInner Wt k' η ϖ2 (W1 s) (B'.microForcing s (Fm s)) with hI2
   set I0 := XnInner Wt (2 * P.k) η ϖ0 (W1 s) (B'.microForcing s (Fm s)) with hI0
@@ -247,30 +336,16 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   have hy := hCd B' hB s hs0 (W1 s) hW1l (Fm s) hgl hmic
   have hz := hCl B' hB s hs0 W2 hW2l (Fm s) hgl hmic
   have hc := hCc B' hB s hs0 (W1 s) hW1l (Fm s) hgl hmic
-  have hcross : 2 * (kappa * I2 - (Z1 + Z2)) ≤ (2 * (|Cx| + |Cd|)) * x2 * L := by
-    have h1 : kappa * I2 - Z1 ≤ |Cx| * x2 * L :=
-      (le_abs_self _).trans (hx.trans (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_right (le_abs_self _) hx20) hL0))
-    have h2 : -Z2 ≤ |Cd| * x2 * L :=
-      (neg_le_abs _).trans (hy.trans (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_right (le_abs_self _) hx20) hL0))
-    linarith
-  have hZ3 : -(2 * Z3) ≤ (2 * |Cl| * Co3 * |CA|) * ε ^ (2 / 3 - ell) * L := by
-    have h1 : -Z3 ≤ |Cl| * L * (Co3 * (|CA| * ε ^ (2 / 3 - ell))) := by
-      refine (neg_le_abs _).trans (hz.trans ?_)
-      gcongr
-      · exact le_abs_self _
-      · exact hX3.trans (mul_le_mul_of_nonneg_left hA6' hCo30)
-    have e : |Cl| * L * (Co3 * (|CA| * ε ^ (2 / 3 - ell))) =
-        (|Cl| * Co3 * |CA|) * ε ^ (2 / 3 - ell) * L := by ring
-    have e' : (2 * |Cl| * Co3 * |CA|) * ε ^ (2 / 3 - ell) * L =
-        2 * ((|Cl| * Co3 * |CA|) * ε ^ (2 / 3 - ell) * L) := by ring
-    rw [e] at h1; rw [e']
-    linarith
+  have hcross : 2 * (kappa * I2 - (Z1 + Z2)) ≤ (2 * (|Cx| + |Cd|)) * x2 * L :=
+      boot_low_deriv_bs_hcross H rfl rfl rfl rfl hR rfl rfl rfl hx20 hL0 rfl rfl rfl hx hy (η := η)
+      (k' := k') (ϖ2 := ϖ2) (ν := ν) (B' := B') (x2 := x2) (L := L) (I2 := I2) (Z1 := Z1) (Z2 := Z2)
+  have hZ3 : -(2 * Z3) ≤ (2 * |Cl| * Co3 * |CA|) * ε ^ (2 / 3 - ell) * L := boot_low_deriv_bs_hZ3
+      rfl rfl rfl hCo30 hR rfl W1hat rfl rfl rfl hL0 hA6' hX3 hX30 rfl hz (η := η) (k' := k') (ν :=
+      ν) (B' := B') (ε := ε) (W2 := W2) (L := L) (Z3 := Z3)
   have hfin : B'.YkLamNormSq Q Wt s ν (2 * P.k + 1 + 1) η (Fm s) < ⊤ := by
     refine ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
     exact B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hgl hs0 p.1 p.2) hs0
-  have hLs := YkLamNorm_le_succ_bs B' Q Wt s hν0 hν1 (2 * P.k + 1) η hfin
+  have hLs := YkLamNorm_le_succ_bs B' Q Wt s hν0 hν1 (2 * P.k + 1) η hfin.ne
   have hI0 : 2 * kappa * (H.ϖZ * I0) ≤ (2 * kappa * H.ϖZ * |Cc|) * x0 * L := by
     have hL1 : 0 ≤ B'.YkLamNorm Q Wt s ν (2 * P.k + 1) η (Fm s) :=
       B'.YkLamNorm_nonneg_ml Q Wt _ _ _ _ _
@@ -278,34 +353,21 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
       refine (le_abs_self _).trans (hc.trans ?_)
       have e : 2 * P.k + 1 + 1 = k' := by rw [hk']
       rw [e] at hLs
-      calc Cc * B'.YkLamNorm Q Wt s ν (2 * P.k + 1) η (Fm s) * XnNorm Wt (2 * P.k) η ϖ0 (W1 s)
-          ≤ |Cc| * B'.YkLamNorm Q Wt s ν (2 * P.k + 1) η (Fm s) * x0 :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self _) hL1) hx00
-        _ ≤ |Cc| * L * x0 := by gcongr
+      exact mul_mul_le_abs_mul_mul hL1 hLs hx00
     have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ 2 * kappa * H.ϖZ)
     have e : 2 * kappa * (H.ϖZ * I0) = 2 * kappa * H.ϖZ * I0 := by ring
     have e' : (2 * kappa * H.ϖZ * |Cc|) * x0 * L = 2 * kappa * H.ϖZ * (|Cc| * L * x0) := by ring
     rw [e, e']; exact h2
   -- Young
-  have y1 := young_eps_half (C := 2 * (|Cx| + |Cd|)) (N := x2) (L := L)
-      hu0 hε0
-  have y3 := young_eps_half (C := 2 * |Cl| * Co3 * |CA|)
-      (N := ε ^ (2 / 3 - ell)) (L := L) hu0 hε0
-  have y0 := young_eps_half (C := 2 * kappa * H.ϖZ * |Cc|) (N := x0)
-      (L := L) hu0 hε0
   have hN3 : (ε ^ (2 / 3 - ell)) ^ 2 ≤ 1 :=
     pow_le_one₀ (Real.rpow_nonneg hε0.le _)
       (Real.rpow_le_one hε0.le hε1 (by norm_num [ell]))
-  have t1 : K1 * ε * x2 ^ 2 ≤ K1 * ε := by
-    have := mul_le_mul_of_nonneg_left hx21 (by positivity : (0 : ℝ) ≤ K1 * ε); linarith
-  have t3 : K3 * ε * (ε ^ (2 / 3 - ell)) ^ 2 ≤ K3 * ε := by
-    have := mul_le_mul_of_nonneg_left hN3 (by positivity : (0 : ℝ) ≤ K3 * ε); linarith
-  have t0 : K0 * ε * x0 ^ 2 ≤ K0 * ε := by
-    have := mul_le_mul_of_nonneg_left hx01 (by positivity : (0 : ℝ) ≤ K0 * ε); linarith
-  have eu : u / ε * L ^ 2 = u * (ε⁻¹ * L ^ 2) := by rw [div_eq_mul_inv]; ring
-  rw [eu, ← hK1] at y1
-  rw [eu, ← hK3] at y3
-  rw [eu, ← hK0] at y0
+  have y1 := young_eps_of_sq_le_one (C := 2 * (|Cx| + |Cd|)) (L := L) hu0 hε0 hx21
+  have y3 := young_eps_of_sq_le_one (C := 2 * |Cl| * Co3 * |CA|) (L := L) hu0 hε0 hN3
+  have y0 := young_eps_of_sq_le_one (C := 2 * kappa * H.ϖZ * |Cc|) (L := L) hu0 hε0 hx01
+  rw [← hK1] at y1
+  rw [← hK3] at y3
+  rw [← hK0] at y0
   -- the rates
   have hlam : P.lam1 ≤ B.lamEta η := P.lam1_lt.le
   have hlam0 : 0 < P.lam1 := P.omega_pos.trans P.lam1_gt
@@ -316,7 +378,6 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   have hEL : H.energyLow B' s (W1 s) (Fm s) = kappa * Zs + Nl ^ 2 := rfl
   rw [hEL]
   have hS := mul_le_mul_of_nonneg_left hZle (by positivity : (0 : ℝ) ≤ 2 * kappa)
-  have hL2 : 2 * u * (ε⁻¹ * L ^ 2) = 2 * u * (ε⁻¹ * L ^ 2) := rfl
   clear_value x2 x0 Nl L Zs I2 I0 Z1 Z2 Z3 b2 d2 b0 d0 ε
   linarith
 

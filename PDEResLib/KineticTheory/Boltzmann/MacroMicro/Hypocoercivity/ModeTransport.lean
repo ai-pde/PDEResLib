@@ -82,6 +82,7 @@ theorem inner_modeSpeedOp_eq (ξ : Vel 3) (f g : (modeSpeedOp ξ).domain) :
 def modeSpeedSchwartz (ξ : Vel 3) : 𝓢(Vel 3, ℝ) →L[ℝ] 𝓢(Vel 3, ℝ) :=
   SchwartzMap.smulLeftCLM ℝ (modeSpeed ξ)
 
+/-- Multiplication by the speed of a mode on Schwartz functions. -/
 theorem modeSpeedSchwartz_apply (ξ : Vel 3) (f : 𝓢(Vel 3, ℝ)) (v : Vel 3) :
     modeSpeedSchwartz ξ f v = modeSpeed ξ v * f v := by
   exact SchwartzMap.smulLeftCLM_apply_apply
@@ -102,7 +103,8 @@ theorem modeSpeedOp_schwartz (ξ : Vel 3) (f : 𝓢(Vel 3, ℝ)) :
       (modeSpeedSchwartz ξ f).toLp 2 volume := by
   apply Lp.ext
   filter_upwards [modeSpeedOp_apply_ae ξ ⟨f.toLp 2 volume, schwartz_mem_modeSpeedDomain ξ f⟩,
-    f.coeFn_toLp two_ne_zero volume, (modeSpeedSchwartz ξ f).coeFn_toLp two_ne_zero volume] with v h₁ h₂ h₃
+    f.coeFn_toLp two_ne_zero volume, (modeSpeedSchwartz ξ f).coeFn_toLp two_ne_zero volume] with v
+    h₁ h₂ h₃
   rw [h₁, h₃, modeSpeedSchwartz_apply]
   exact congrArg (modeSpeed ξ v * ·) h₂
 
@@ -110,12 +112,16 @@ theorem modeSpeedOp_schwartz (ξ : Vel 3) (f : 𝓢(Vel 3, ℝ)) :
 def modeTransportDomain (ξ : Vel 3) : Submodule ℝ VelocityMode :=
   ((modeSpeedDomain ξ).prod (modeSpeedDomain ξ)).comap (WithLp.linearEquiv 2 ℝ _).toLinearMap
 
+/-- The first component of an element of the transport domain, as an element of the domain of the
+speed operator. -/
 private def modeDomainFst (ξ : Vel 3) :
     modeTransportDomain ξ →ₗ[ℝ] (modeSpeedOp ξ).domain where
   toFun f := ⟨(f : VelocityMode).fst, f.property.1⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+/-- The second component of an element of the transport domain, as an element of the domain of the
+speed operator. -/
 private def modeDomainSnd (ξ : Vel 3) :
     modeTransportDomain ξ →ₗ[ℝ] (modeSpeedOp ξ).domain where
   toFun f := ⟨(f : VelocityMode).snd, f.property.2⟩

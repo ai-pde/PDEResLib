@@ -214,8 +214,9 @@ theorem enorm_sub_setAverage_le_of_contDiffOn (hn : 0 < finrank ℝ E) {U : Set 
         mul_le_mul_right (lintegral_mono hJ) _
     _ = _ := by rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, mul_assoc]
 
+omit [μ.IsAddHaarMeasure] in
 /-- The Riesz potential `x ↦ ∫_Ω |x - z|^{1-n} h(z) dz` of an a.e.-measurable `h` is measurable. -/
-theorem measurable_lintegral_rieszKernel_mul {Ω : Set E} {h : E → ℝ≥0∞}
+theorem measurable_lintegral_rieszKernel_mul [SigmaFinite μ] {Ω : Set E} {h : E → ℝ≥0∞}
     (hh : AEMeasurable h (μ.restrict Ω)) :
     Measurable fun x ↦ ∫⁻ z in Ω, rieszKernel (x - z) * h z ∂μ := by
   have e : (fun x ↦ ∫⁻ z in Ω, rieszKernel (x - z) * h z ∂μ) =

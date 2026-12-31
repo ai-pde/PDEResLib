@@ -1,7 +1,4 @@
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-import Mathlib.Analysis.Fourier.FourierTransformDeriv
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # The compact multiplier kernel estimate `‖𝓕⁻ m‖_{L¹} ≤ C Σ_{|β| ≤ d+1} ‖∂^β m‖_{L¹}`
@@ -46,9 +43,11 @@ theorem integrable_norm_iteratedFDeriv (m : 𝓢(V, ℂ)) (j : ℕ) :
   have h := integrable_pow_mul_iteratedFDeriv volume m 0 j
   simpa only [pow_zero, one_mul] using h
 
+/-- The sum of the `L¹` norms of the derivatives is nonnegative. -/
 theorem derivSum_nonneg (m : 𝓢(V, ℂ)) : 0 ≤ derivSum m :=
   Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ norm_nonneg _
 
+/-- The `L¹` norm of each derivative up to order `n + 1` is bounded by the sum. -/
 theorem integral_norm_iteratedFDeriv_le_derivSum (m : 𝓢(V, ℂ)) {j : ℕ}
     (hj : j ≤ Module.finrank ℝ V + 1) :
     ∫ v, ‖iteratedFDeriv ℝ j (m : V → ℂ) v‖ ≤ derivSum m :=
@@ -86,11 +85,12 @@ theorem one_add_pow_le_two_pow_mul {r : ℝ} (hr : 0 ≤ r) (m : ℕ) :
       _ ≤ 2 ^ m * (1 + r ^ m) := by gcongr; linarith
 
 /-- The dimensional factor `2^{d+1}(1 + 2^{d+1})`. -/
-def weightConst (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [FiniteDimensional ℝ V] : ℝ :=
+def weightConst (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] :
+    ℝ :=
   2 ^ (Module.finrank ℝ V + 1) * (1 + 2 ^ (Module.finrank ℝ V + 1))
 
-omit [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The integral of the weight is positive. -/
 theorem weightConst_pos : 0 < weightConst V := by unfold weightConst; positivity
 
 /-- `|𝓕m(x)| (1 + |x|)^{d+1} ≤ 2^{d+1}(1 + 2^{d+1}) S(m)`. -/
@@ -108,9 +108,9 @@ theorem norm_fourier_mul_one_add_pow_le (m : 𝓢(V, ℂ)) (x : V) :
     _ ≤ 2 ^ (d + 1) * (derivSum m + 2 ^ (d + 1) * derivSum m) := by gcongr
     _ = weightConst V * derivSum m := by unfold weightConst; ring
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- `(1 + |x|)^{d+1}` as a real power equals the natural power. -/
-theorem one_add_norm_rpow_eq (x : V) :
+theorem one_add_norm_rpow_eq [NormedSpace ℝ V] (x : V) :
     (1 + ‖x‖) ^ ((Module.finrank ℝ V : ℝ) + 1) = (1 + ‖x‖) ^ (Module.finrank ℝ V + 1) := by
   rw [← Real.rpow_natCast]
   push_cast
@@ -160,6 +160,7 @@ def kernelConst (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] : ℝ :=
   weightConst V * ∫ x : V, (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) + 1))
 
+/-- The constant of the kernel bound is nonnegative. -/
 theorem kernelConst_nonneg : 0 ≤ kernelConst V :=
   mul_nonneg (weightConst_pos (V := V)).le (integral_nonneg fun _ ↦ by positivity)
 

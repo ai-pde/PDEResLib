@@ -25,7 +25,8 @@ variable {G : GelfandTriple V H} (B : Basis G) {a₀ a₁ : ℝ → V →L[ℝ] 
 against their coefficients. -/
 private theorem form_approx (L : V →L[ℝ] V →L[ℝ] ℝ) {m : ℕ} (d e : Fin m → ℝ) :
     L (B.approx d) (B.approx e) = ∑ j, ∑ k, d j * e k * L (B.w j) (B.w k) := by
-  simp [Basis.approx, map_sum, map_smul, Finset.mul_sum, mul_assoc]
+  simp only [Basis.approx, map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul, Finset.mul_sum,
+    mul_assoc]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
@@ -36,7 +37,7 @@ private theorem clm_approx (φ : V →L[ℝ] ℝ) {m : ℕ} (e : Fin m → ℝ) 
   simp [Basis.approx, map_sum, map_smul]
 
 /-- **Energy bound**, uniform in `m`. -/
-theorem galerkin_secondOrder_energy (ha : SecondOrderForm G a₀ a₁ M K θ γ) {T : ℝ} (hT : 0 < T)
+theorem galerkin_secondOrder_energy (ha : SecondOrderForm G a₀ a₁ M K θ γ) {T : ℝ} (hT : 0 ≤ T)
     {f : ℝ → H} (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) (u₀ : V) (u₁ : H) :
     ∃ C : ℝ, ∀ (m : ℕ) (y z : ℝ → Fin m → ℝ), Continuous y → Continuous z →
       y 0 = B.coeffV m u₀ → z 0 = B.coeffH m u₁ →
@@ -45,7 +46,8 @@ theorem galerkin_secondOrder_energy (ha : SecondOrderForm G a₀ a₁ M K θ γ)
       (∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k, HasDerivAt (fun s ↦ y s k) (z t k) t) →
       (∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k,
         HasDerivAt (fun s ↦ z s k)
-          (⟪f t, G.ι (B.w k)⟫ - (a₀ t (B.approx (y t)) (B.w k) + a₁ t (B.approx (y t)) (B.w k))) t) →
+          (⟪f t, G.ι (B.w k)⟫ - (a₀ t (B.approx (y t)) (B.w k) + a₁ t (B.approx (y t)) (B.w k)))
+          t) →
       ∀ t ∈ Icc 0 T, ‖B.approx (y t)‖ ^ 2 + ‖G.ι (B.approx (z t))‖ ^ 2 ≤ C := by
   have hθ := ha.θ_pos
   obtain ⟨C₁, hC₁⟩ : ∃ C₁, C₁ = |γ| + 1 + |M| + 1 + (|M| + |K|) / θ := ⟨_, rfl⟩
@@ -85,7 +87,7 @@ theorem galerkin_secondOrder_energy (ha : SecondOrderForm G a₀ a₁ M K θ γ)
       rw [ae_restrict_iff' measurableSet_Icc]
       filter_upwards [ae_all_iff.2 fun j ↦ ae_all_iff.2 fun k ↦ (ha_ac j k).ae_differentiableAt]
         with s hs hsI j k
-      exact hs j k (by rwa [uIcc_of_le hT.le])
+      exact hs j k (by rwa [uIcc_of_le hT])
     filter_upwards [ha_diff, hyd, hzd] with s hda hy hz
     set u := B.approx (y s)
     set v := B.approx (z s)
@@ -152,12 +154,13 @@ theorem galerkin_secondOrder_energy (ha : SecondOrderForm G a₀ a₁ M K θ γ)
   have hδ0 : 0 ≤ δ := by
     linarith [hlow 0, mul_nonneg hθ.le (sq_nonneg ‖B.approx (y 0)‖),
       sq_nonneg ‖G.ι (B.approx (z 0))‖, sq_nonneg ‖G.ι (B.approx (y 0))‖]
-  have hgr := AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT.le hC₁0 hEac
-    ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hf.norm.integrable_sq) hineq
+  have hgr := AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT hC₁0 hEac
+    ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 hf.norm.integrable_sq) hineq
     (fun _ _ ↦ sq_nonneg _) hE0 hδ0 t ht
   have hl := hlow t
   have hu : ‖B.approx (y t)‖ ^ 2 ≤ E t / θ := by
-    rw [le_div_iff₀ hθ]; nlinarith [sq_nonneg ‖G.ι (B.approx (z t))‖, sq_nonneg ‖G.ι (B.approx (y t))‖]
+    rw [le_div_iff₀ hθ]
+    nlinarith [sq_nonneg ‖G.ι (B.approx (z t))‖, sq_nonneg ‖G.ι (B.approx (y t))‖]
   calc _ ≤ E t + E t / θ := by
         linarith [mul_nonneg hθ.le (sq_nonneg ‖B.approx (y t)‖), sq_nonneg ‖G.ι (B.approx (y t))‖]
     _ = (1 + 1 / θ) * E t := by ring

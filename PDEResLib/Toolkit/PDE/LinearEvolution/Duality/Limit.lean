@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.PDE.LinearEvolution.Duality.Truncation
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.BoundedLift
-import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.WeakLimitClosedConvex
 
 /-!
 # Existence of weak solutions: the limit
@@ -55,7 +54,7 @@ private def aeMemSet (L : W →L[ℝ] H) (T : ℝ) (K : Set H) :
 private theorem convex_aeMemSet (L : W →L[ℝ] H) {K : Set H} (hKc : Convex ℝ K) :
     Convex ℝ (aeMemSet L T K) := by
   intro w₁ hw₁ w₂ hw₂ a b ha hb hab
-  show ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
+  change ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
   filter_upwards [Lp.coeFn_add (a • w₁) (b • w₂), Lp.coeFn_smul a w₁, Lp.coeFn_smul b w₂,
     show ∀ᵐ t ∂volume.restrict (Ioo 0 T), L (w₁ t) ∈ K from hw₁,
     show ∀ᵐ t ∂volume.restrict (Ioo 0 T), L (w₂ t) ∈ K from hw₂] with t h1 h2 h3 h4 h5
@@ -74,7 +73,7 @@ private theorem isClosed_aeMemSet (L : W →L[ℝ] H) {K : Set H} (hK : IsClosed
   obtain ⟨ns, hns, hae⟩ := hmeas.exists_seq_tendsto_ae
   have hall : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ i, L (w (ns i) t) ∈ K :=
     ae_all_iff.mpr fun i ↦ hw (ns i)
-  show ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
+  change ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
   filter_upwards [hae, hall] with t ht hmem
   exact hK.mem_of_tendsto ((L.continuous.tendsto _).comp ht) (Eventually.of_forall hmem)
 

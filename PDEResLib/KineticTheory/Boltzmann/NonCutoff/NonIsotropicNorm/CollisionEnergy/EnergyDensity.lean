@@ -18,8 +18,10 @@ variable {d : ℕ}
 
 /-- Real velocity space of dimension `d`. -/
 local notation "V" => Vel d
+
 /-- Local notation for `((V × V) × sphere (0 : V) 1)`. -/
 local notation "Z" => ((V × V) × sphere (0 : V) 1)
+
 /-- The standard Maxwellian in dimension `d`. -/
 local notation "M" => stdMaxwellian d
 
@@ -202,7 +204,7 @@ of the square roots of the energies. -/
 theorem tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub
     (K : CollisionKernel d) {ι : Type*} {l : Filter ι} {F : ι → V → ℝ} {g : V → ℝ}
     (hF : ∀ i, Measurable (F i)) (hg : Measurable g)
-    (hfin : ∀ i, nonIsotropicEnergy K (F i) ≠ ⊤) (hE : nonIsotropicEnergy K g ≠ ⊤)
+    (hE : nonIsotropicEnergy K g ≠ ⊤)
     (hlim : Tendsto (fun n ↦ (nonIsotropicEnergy K (F n - g)) ^ (1 / 2 : ℝ)) l (𝓝 0)) :
     Tendsto (fun n ↦ (nonIsotropicEnergy K (F n)) ^ (1 / 2 : ℝ)) l
       (𝓝 ((nonIsotropicEnergy K g) ^ (1 / 2 : ℝ))) := by
@@ -220,8 +222,7 @@ theorem tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub
       (collisionEnergyVector (F n) - collisionEnergyVector g) 2 K.collisionMeasure) l (𝓝 0) := by
     simp_rw [← he, fun n ↦ eLpNorm_collisionEnergyVector_eq K ((hF n).sub hg)]
     exact hlim
-  have h := tendsto_eLpNorm_of_tendsto_eLpNorm_sub
-    (fun n ↦ (measurable_collisionEnergyVector (hF n)).aestronglyMeasurable) (hm _ hg hE) hlim'
+  have h := tendsto_eLpNorm_of_tendsto_eLpNorm_sub (hm _ hg hE) hlim'
   simpa only [fun i ↦ eLpNorm_collisionEnergyVector_eq K (hF i),
     eLpNorm_collisionEnergyVector_eq K hg] using h
 

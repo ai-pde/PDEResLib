@@ -11,8 +11,8 @@ For `f ∈ BMO(Q)` on a cube `Q` with `‖f‖_{BMO(Q)} ≤ M`, `M > 0`:
 * `laverage_exp_le` — exponential integrability `⨍_Q e^{c₀ |f − f_Q| / M} ≤ C`;
 * `laverage_rpow_le` — the `Lᵖ` characterization `(⨍_Q |f − f_Q|^p)^{1/p} ≤ C(n,p) ‖f‖_{BMO(Q)}`,
   `0 < p < ∞` (the converse for `p ≥ 1` is Jensen);
-* `laverage_exp_mul_laverage_exp_neg_le` — for real `f`: `(⨍_Q e^{c₀ f / M})(⨍_Q e^{−c₀ f / M}) ≤ C²`
-  (the crossover estimate of Moser's Harnack proof).
+* `laverage_exp_mul_laverage_exp_neg_le` — for real `f`: `(⨍_Q e^{c₀ f / M})(⨍_Q e^{−c₀ f / M}) ≤
+  C²` (the crossover estimate of Moser's Harnack proof).
 -/
 
 open MeasureTheory Set
@@ -123,7 +123,8 @@ theorem openSet_ae_eq_set (D : DyadicCube n) : D.openSet =ᵐ[volume] D.set :=
 
 /-- A dyadic subcube of `[0,1)ⁿ` has its open cube inside `(0,1)ⁿ`. -/
 theorem openSet_subset_unitCube {D : DyadicCube n} (hj : D.j ≤ 0)
-    (hD : D.set ⊆ (unitCube : DyadicCube n).set) : D.openSet ⊆ (unitCube : DyadicCube n).openSet := by
+    (hD : D.set ⊆ (unitCube : DyadicCube n).set) :
+    D.openSet ⊆ (unitCube : DyadicCube n).openSet := by
   intro y hy
   rw [DyadicCube.mem_openSet_iff]
   intro i
@@ -137,7 +138,8 @@ theorem openSet_subset_unitCube {D : DyadicCube n} (hj : D.j ≤ 0)
     rw [hk, zpow_neg, zpow_natCast, inv_mul_cancel₀ (by positivity)]
   have hpos := DyadicCube.two_zpow_pos D.j
   have hm : (D.m i : ℝ) < ((2 ^ k : ℤ) : ℝ) := by push_cast; nlinarith
-  have hm' : (D.m i : ℝ) + 1 ≤ 2 ^ k := by exact_mod_cast Int.add_one_le_of_lt (by exact_mod_cast hm)
+  have hm' : (D.m i : ℝ) + 1 ≤ 2 ^ k := by
+    exact_mod_cast Int.add_one_le_of_lt (by exact_mod_cast hm)
   constructor <;> nlinarith
 
 /-- `‖⨍_s f − a‖ ≤ ⨍_s ‖f − a‖`. -/
@@ -159,7 +161,8 @@ theorem enorm_setAverage_sub_le {s : Set (EuclideanSpace ℝ (Fin n))} (h0 : vol
 open CalderonZygmund in
 /-- **Calderón–Zygmund decomposition of a cube** at height `2M`, for `⨍_Q |f − f_Q| ≤ M`: countably
 many open subcubes `Q_i ⊆ Q` with `∑ |Q_i| ≤ |Q|/2`, `|f_{Q_i} − f_Q| ≤ 2ⁿ · 2M`, and
-`|f − f_Q| ≤ 2M` a.e. on `Q \ ⋃ Q_i`. (The dyadic Calderón–Zygmund cubes of `|f − f_Q| ∘ aff c r`.) -/
+`|f − f_Q| ≤ 2M` a.e. on `Q \ ⋃ Q_i`. (The dyadic Calderón–Zygmund cubes of `|f − f_Q| ∘ aff c r`.)
+-/
 theorem exists_czCubes (hr : 0 < r) {M : ℝ} (hM : 0 < M) {f : EuclideanSpace ℝ (Fin n) → F}
     (hf : IntegrableOn f (cube c r)) (hosc : meanOsc f (cube c r) ≤ ENNReal.ofReal M) :
     ∃ (ι : Type) (_ : Countable ι) (c' : ι → EuclideanSpace ℝ (Fin n)) (r' : ι → ℝ),
@@ -254,13 +257,13 @@ theorem exists_czCubes (hr : 0 < r) {M : ℝ} (hM : 0 < M) {f : EuclideanSpace �
     rw [volume_cube _ (by positivity), hvolQ, DyadicCube.volume_set,
       ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
     congr 2; ring
-  refine ⟨czCubes g (2 * M), inferInstance, fun D ↦ T (center D.1), fun D ↦ r * 2 ^ D.1.j,
-    fun D ↦ by positivity, fun D ↦ hsubQ D D.2, ?_, fun D ↦ ?_, ?_⟩
+  refine ⟨czCubes g (2 * M), inferInstance, fun D ↦ T (center D.val), fun D ↦ r * 2 ^ D.val.j,
+    fun D ↦ by positivity, fun D ↦ hsubQ D D.property, ?_, fun D ↦ ?_, ?_⟩
   · -- total measure
     have hhalf : ENNReal.ofReal M = 2⁻¹ * ENNReal.ofReal (2 * M) := by
       rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat, ← mul_assoc,
         ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top, one_mul]
-    calc ∑' D : czCubes g (2 * M), volume (cube (T (center D.1)) (r * 2 ^ D.1.j))
+    calc ∑' D : czCubes g (2 * M), volume (cube (T (center D.val)) (r * 2 ^ D.val.j))
         = volume (cube c r) * ∑' D : czCubes g (2 * M), volume (D : DyadicCube n).set := by
           simp_rw [hvol]; exact ENNReal.tsum_mul_left
       _ ≤ volume (cube c r) * ((∫⁻ y, ‖g y‖ₑ) / ENNReal.ofReal (2 * M)) := by
@@ -271,23 +274,26 @@ theorem exists_czCubes (hr : 0 < r) {M : ℝ} (hM : 0 < M) {f : EuclideanSpace �
           exact ENNReal.div_le_of_le_mul (hosc.trans hhalf.le)
       _ = 2⁻¹ * volume (cube c r) := mul_comm _ _
   · -- the averages over the selected cubes
-    set Q' := cube (T (center D.1)) (r * 2 ^ D.1.j)
+    set Q' := cube (T (center D.val)) (r * 2 ^ D.val.j)
     have hQ'0 : volume Q' ≠ 0 := by
       rw [volume_cube _ (by positivity)]; exact (ENNReal.ofReal_pos.2 (by positivity)).ne'
-    have hQ'top : volume Q' ≠ ∞ := by rw [volume_cube _ (by positivity)]; exact ENNReal.ofReal_ne_top
+    have hQ'top : volume Q' ≠ ∞ := by
+      rw [volume_cube _ (by positivity)]
+      exact ENNReal.ofReal_ne_top
     have key : ‖(⨍ y in Q', f y) - fQ‖ₑ ≤ 2 ^ n * ENNReal.ofReal (2 * M) := by
-      refine (enorm_setAverage_sub_le hQ'0 hQ'top (hf.mono_set (hsubQ D D.2)) fQ).trans ?_
+      refine (enorm_setAverage_sub_le hQ'0 hQ'top (hf.mono_set (hsubQ D D.property)) fQ).trans ?_
       rw [setLAverage_eq]
       refine ENNReal.div_le_of_le_mul ?_
-      have h1 := lintegral_le_of_mem_czCubes D.2
-      rw [hD_int D (hsubQ D D.2)] at h1
+      have h1 := lintegral_le_of_mem_czCubes D.property
+      rw [hD_int D (hsubQ D D.property)] at h1
       have hQ0 : volume (cube c r) ≠ 0 := by
         rw [hvolQ]; exact (ENNReal.ofReal_pos.2 (by positivity)).ne'
       have hQtop : volume (cube c r) ≠ ∞ := by rw [hvolQ]; exact ENNReal.ofReal_ne_top
       calc ∫⁻ x in Q', ‖f x - fQ‖ₑ
           = volume (cube c r) * ((volume (cube c r))⁻¹ * ∫⁻ x in Q', ‖f x - fQ‖ₑ) := by
             rw [← mul_assoc, ENNReal.mul_inv_cancel hQ0 hQtop, one_mul]
-        _ ≤ volume (cube c r) * (2 ^ n * ENNReal.ofReal (2 * M) * volume (D : DyadicCube n).set) := by
+        _ ≤ volume (cube c r) *
+            (2 ^ n * ENNReal.ofReal (2 * M) * volume (D : DyadicCube n).set) := by
             gcongr
         _ = 2 ^ n * ENNReal.ofReal (2 * M) * volume Q' := by rw [hvol]; ring
     rw [← ofReal_norm, show (2 : ℝ≥0∞) ^ n * ENNReal.ofReal (2 * M) =
@@ -305,7 +311,7 @@ theorem exists_czCubes (hr : 0 < r) {M : ℝ} (hM : 0 < M) {f : EuclideanSpace �
       rw [mem_czSet_iff]
       rintro ⟨D, hD, hyD'⟩
       refine hyD ⟨D, hD⟩ ?_
-      show y ∈ T ⁻¹' cube (T (center D)) (r * 2 ^ D.j)
+      change y ∈ T ⁻¹' cube (T (center D)) (r * 2 ^ D.j)
       rw [preimage_aff_cube hr]
       exact hy2 D hyD'
     have := hy1 hyΩ
@@ -402,7 +408,8 @@ theorem laverage_exp_le (n : ℕ) :
     ∃ c₀ C : ℝ, 0 < c₀ ∧ 0 < C ∧
       ∀ (f : EuclideanSpace ℝ (Fin n) → F) (c : EuclideanSpace ℝ (Fin n)) (r M : ℝ), 0 < r → 0 < M →
         MemBMOOn (cube c r) f → seminormOn (cube c r) f ≤ ENNReal.ofReal M →
-          ⨍⁻ x in cube c r, ENNReal.ofReal (Real.exp (c₀ * ‖f x - ⨍ y in cube c r, f y‖ / M)) ∂volume ≤
+          ⨍⁻ x in cube c r, ENNReal.ofReal
+          (Real.exp (c₀ * ‖f x - ⨍ y in cube c r, f y‖ / M)) ∂volume ≤
             ENNReal.ofReal C := by
   have hlog : 0 < Real.log (3 / 2) := Real.log_pos (by norm_num)
   refine ⟨Real.log (3 / 2) / (4 * 2 ^ n), 6, by positivity, by norm_num,
@@ -420,14 +427,16 @@ theorem laverage_exp_le (n : ℕ) :
     (hfQ.aestronglyMeasurable.sub aestronglyMeasurable_const).norm.aemeasurable
   -- pointwise: `e^{c₀ s / M} ≤ ∑_k (3/2)^{k+1} 1_{s ≥ k A}`
   have hpt : ∀ x, ENNReal.ofReal (Real.exp (Real.log (3 / 2) / (4 * 2 ^ n) * s x / M)) ≤
-      ∑' k : ℕ, (Ici ((k : ℝ) * A)).indicator (fun _ ↦ ENNReal.ofReal ((3 / 2) ^ (k + 1))) (s x) := by
+      ∑' k : ℕ, (Ici ((k : ℝ) * A)).indicator
+      (fun _ ↦ ENNReal.ofReal ((3 / 2) ^ (k + 1))) (s x) := by
     intro x
     have ht : 0 ≤ s x / A := div_nonneg (norm_nonneg _) hA.le
     refine le_trans ?_ (le_tsum _ ⌊s x / A⌋₊)
     rw [indicator_of_mem (show s x ∈ Ici ((⌊s x / A⌋₊ : ℝ) * A) from
       (le_div_iff₀ hA).1 (Nat.floor_le ht))]
     refine ENNReal.ofReal_le_ofReal ?_
-    calc Real.exp (Real.log (3 / 2) / (4 * 2 ^ n) * s x / M) = Real.exp (Real.log (3 / 2) * (s x / A)) := by
+    calc Real.exp (Real.log (3 / 2) / (4 * 2 ^ n) * s x / M) =
+        Real.exp (Real.log (3 / 2) * (s x / A)) := by
           congr 1; simp only [A]; field_simp
       _ ≤ Real.exp (((⌊s x / A⌋₊ + 1 : ℕ) : ℝ) * Real.log (3 / 2)) := by
           refine Real.exp_le_exp.2 ?_
@@ -470,13 +479,13 @@ theorem laverage_exp_le (n : ℕ) :
     _ ≤ ∑' k : ℕ, ENNReal.ofReal (3 / 2 * (3 / 4) ^ k) * volume Q := tsum_le_tsum hterm
     _ = ENNReal.ofReal 6 * volume Q := by rw [ENNReal.tsum_mul_right, hsum]
 
-/-- `x^p ≤ (1 + N!) eˣ` for `x ≥ 0`, `0 < p ≤ N`. -/
-private theorem rpow_le_mul_exp {p : ℝ} (hp : 0 < p) {x : ℝ} (hx : 0 ≤ x) :
+/-- `x^p ≤ (1 + N!) eˣ` for `x ≥ 0`, `0 ≤ p ≤ N`. -/
+private theorem rpow_le_mul_exp {p : ℝ} (hp : 0 ≤ p) {x : ℝ} (hx : 0 ≤ x) :
     x ^ p ≤ (1 + (⌈p⌉₊).factorial) * Real.exp x := by
   have hN : (0 : ℝ) < (⌈p⌉₊).factorial := by exact_mod_cast Nat.factorial_pos _
   have hexp := Real.add_one_le_exp x
   rcases le_total x 1 with h1 | h1
-  · nlinarith [Real.rpow_le_one hx h1 hp.le]
+  · nlinarith [Real.rpow_le_one hx h1 hp]
   · have := Real.pow_div_factorial_le_exp x hx ⌈p⌉₊
     rw [div_le_iff₀ hN] at this
     have : x ^ p ≤ x ^ (⌈p⌉₊ : ℝ) := Real.rpow_le_rpow_of_exponent_le h1 (Nat.le_ceil p)
@@ -513,7 +522,7 @@ theorem laverage_rpow_le (n : ℕ) {p : ℝ} (hp : 0 < p) :
       rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hp.le,
         ← ENNReal.ofReal_mul (by positivity)]
       refine ENNReal.ofReal_le_ofReal ?_
-      have := rpow_le_mul_exp hp (x := c₀ * ‖f x - fQ‖ / M) (by positivity)
+      have := rpow_le_mul_exp hp.le (x := c₀ * ‖f x - fQ‖ / M) (by positivity)
       calc ‖f x - fQ‖ ^ p = (M / c₀) ^ p * (c₀ * ‖f x - fQ‖ / M) ^ p := by
             rw [← Real.mul_rpow (by positivity) (by positivity)]
             congr 1
@@ -547,7 +556,9 @@ theorem laverage_rpow_le (n : ℕ) {p : ℝ} (hp : 0 < p) :
   have hε' : (0 : ℝ) < ε := hε
   refine (hmain (S.toReal + ε / Cp) (by positivity) ?_).trans (le_of_eq ?_)
   · rw [← ENNReal.ofReal_toReal hS]
-    exact ENNReal.ofReal_le_ofReal (by simp only [ENNReal.toReal_ofReal ENNReal.toReal_nonneg]; linarith [div_pos hε' hCp])
+    exact ENNReal.ofReal_le_ofReal (by
+      simp only [ENNReal.toReal_ofReal ENNReal.toReal_nonneg]
+      linarith [div_pos hε' hCp])
   · rw [mul_add, mul_div_cancel₀ _ hCp.ne', ENNReal.ofReal_add (by positivity) hε'.le,
       ENNReal.ofReal_mul hCp.le, ENNReal.ofReal_toReal hS, ENNReal.ofReal_coe_nnreal]
 
@@ -558,7 +569,8 @@ theorem laverage_exp_mul_laverage_exp_neg_le (n : ℕ) :
       ∀ (f : EuclideanSpace ℝ (Fin n) → ℝ) (c : EuclideanSpace ℝ (Fin n)) (r M : ℝ), 0 < r → 0 < M →
         MemBMOOn (cube c r) f → seminormOn (cube c r) f ≤ ENNReal.ofReal M →
           (⨍⁻ x in cube c r, ENNReal.ofReal (Real.exp (c₀ * f x / M)) ∂volume) *
-            (⨍⁻ x in cube c r, ENNReal.ofReal (Real.exp (-(c₀ * f x / M))) ∂volume) ≤ ENNReal.ofReal (C ^ 2) := by
+            (⨍⁻ x in cube c r, ENNReal.ofReal (Real.exp (-(c₀ * f x / M))) ∂volume) ≤
+            ENNReal.ofReal (C ^ 2) := by
   obtain ⟨c₀, C, hc₀, hC, hexp⟩ := laverage_exp_le (F := ℝ) n
   refine ⟨c₀, C, hc₀, hC, fun f c r M hr hM hf hfM ↦ ?_⟩
   set a := ⨍ y in cube c r, f y

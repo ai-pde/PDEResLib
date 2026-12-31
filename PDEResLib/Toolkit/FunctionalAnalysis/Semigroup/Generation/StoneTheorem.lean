@@ -1,9 +1,6 @@
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Calculus.UniformLimitsDeriv
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Tactic.Module
 
 /-!
 # Stone's theorem for skew-symmetric operators on a real Hilbert space
@@ -11,9 +8,9 @@ import Mathlib.Tactic.Module
 Let `E` be a real Hilbert space, `D ⊆ E` a submodule and `A : D →ₗ[ℝ] E` a linear operator which
 is **skew-symmetric** (`⟪A z, w⟫ = -⟪z, A w⟫` for `z, w ∈ D`) and satisfies the **range
 condition** `Ran (λ - A) = E` for every `λ ≠ 0` (this is `Ran (λ ∓ A) = E` for all `λ > 0`; it is
-what the Lax–Milgram step of the semigroup method for the wave equation provides, see
-`WaveSemigroup.exists_wave_resolvent`). Then `A` generates a strongly continuous one-parameter
-group of isometries `S : ℝ → E →L[ℝ] E` (`IsSkewSymmetric.exists_isIsometryGroup_isGeneratedBy`):
+what the Lax–Milgram step of the semigroup method for the wave equation provides). Then `A`
+generates a strongly continuous one-parameter group of isometries `S : ℝ → E →L[ℝ] E`
+(`IsSkewSymmetric.exists_isIsometryGroup_isGeneratedBy`):
 
 * `S 0 = 1`, `S (s + t) = S s * S t`, `‖S t z‖ = ‖z‖`, `t ↦ S t z` continuous (`IsIsometryGroup`);
 * for `z ∈ D`: `S t z ∈ D`, `A (S t z) = S t (A z)` and `HasDerivAt (fun t ↦ S t z) (S t (A z)) t`
@@ -57,23 +54,28 @@ namespace IsSkewAdjointCLM
 
 variable {K L : E →L[ℝ] E}
 
+/-- A skew-adjoint operator satisfies `⟪K x, x⟫ = 0`. -/
 theorem inner_self (hK : IsSkewAdjointCLM K) (x : E) : ⟪K x, x⟫_ℝ = 0 := by
   have h1 := hK x x
   have h2 : ⟪x, K x⟫_ℝ = ⟪K x, x⟫_ℝ := real_inner_comm _ _
   linarith
 
+/-- The sum of two skew-adjoint operators is skew-adjoint. -/
 theorem add (hK : IsSkewAdjointCLM K) (hL : IsSkewAdjointCLM L) : IsSkewAdjointCLM (K + L) := by
   intro x y
   simp only [add_apply, inner_add_left, inner_add_right, hK x y, hL x y]
   ring
 
+/-- The negative of a skew-adjoint operator is skew-adjoint. -/
 theorem neg (hK : IsSkewAdjointCLM K) : IsSkewAdjointCLM (-K) := by
   intro x y
   simp only [neg_apply, inner_neg_left, inner_neg_right, hK x y]
 
+/-- The difference of two skew-adjoint operators is skew-adjoint. -/
 theorem sub (hK : IsSkewAdjointCLM K) (hL : IsSkewAdjointCLM L) : IsSkewAdjointCLM (K - L) := by
   rw [sub_eq_add_neg]; exact hK.add hL.neg
 
+/-- A real multiple of a skew-adjoint operator is skew-adjoint. -/
 theorem smul (hK : IsSkewAdjointCLM K) (c : ℝ) : IsSkewAdjointCLM (c • K) := by
   intro x y
   simp only [smul_apply, inner_smul_left, inner_smul_right, hK x y,
@@ -82,6 +84,7 @@ theorem smul (hK : IsSkewAdjointCLM K) (c : ℝ) : IsSkewAdjointCLM (c • K) :=
 
 end IsSkewAdjointCLM
 
+/-- The exponential at time `0` is the identity. -/
 theorem exp_zero_smul (K : E →L[ℝ] E) : exp ((0 : ℝ) • K) = 1 := by
   rw [zero_smul, exp_zero]
 
@@ -105,6 +108,7 @@ theorem hasDerivAt_exp_smul_apply (K : E →L[ℝ] E) (z : E) (t : ℝ) :
   have h := (hasDerivAt_exp_smul_const K t).clm_apply (hasDerivAt_const t z)
   simpa using h
 
+/-- The orbits of the exponential group are continuous. -/
 theorem continuous_exp_smul_apply (K : E →L[ℝ] E) (z : E) :
     Continuous fun s : ℝ ↦ exp (s • K) z :=
   (differentiable_exp_smul_const ℝ K).continuous.clm_apply continuous_const
@@ -260,12 +264,14 @@ def HasResolventRange (A : D →ₗ[ℝ] E) : Prop :=
 variable {A : D →ₗ[ℝ] E}
 
 omit [CompleteSpace E] in
+/-- A skew-symmetric operator satisfies `⟪A z, z⟫ = 0` on its domain. -/
 theorem IsSkewSymmetric.inner_self (hA : IsSkewSymmetric A) (z : D) : ⟪A z, (z : E)⟫_ℝ = 0 := by
   have h1 := hA z z
   have h2 : ⟪(z : E), A z⟫_ℝ = ⟪A z, (z : E)⟫_ℝ := real_inner_comm _ _
   linarith
 
 omit [CompleteSpace E] in
+/-- A skew-symmetric operator satisfies `⟪z, A z⟫ = 0` on its domain. -/
 theorem IsSkewSymmetric.inner_self' (hA : IsSkewSymmetric A) (z : D) : ⟪(z : E), A z⟫_ℝ = 0 := by
   rw [real_inner_comm]; exact hA.inner_self z
 
@@ -274,6 +280,7 @@ omit [CompleteSpace E] in
 def shift (A : D →ₗ[ℝ] E) (lam : ℝ) : D →ₗ[ℝ] E := lam • D.subtype - A
 
 omit [CompleteSpace E] in
+/-- Formula for the shifted operator `λ - A`. -/
 theorem shift_apply (lam : ℝ) (z : D) : shift A lam z = lam • (z : E) - A z := by
   simp [shift]
 
@@ -282,7 +289,8 @@ omit [CompleteSpace E] in
 theorem norm_shift_apply_ge (hA : IsSkewSymmetric A) (lam : ℝ) (z : D) :
     |lam| * ‖(z : E)‖ ≤ ‖shift A lam z‖ := by
   have h1 : ⟪shift A lam z, (z : E)⟫_ℝ = lam * (‖(z : E)‖ * ‖(z : E)‖) := by
-    rw [shift_apply, inner_sub_left, inner_smul_left, hA.inner_self, real_inner_self_eq_norm_mul_norm]
+    rw [shift_apply, inner_sub_left, inner_smul_left, hA.inner_self,
+      real_inner_self_eq_norm_mul_norm]
     simp
   have h2 : |⟪shift A lam z, (z : E)⟫_ℝ| ≤ ‖shift A lam z‖ * ‖(z : E)‖ := abs_real_inner_le_norm _ _
   have hnn : 0 ≤ ‖(z : E)‖ * ‖(z : E)‖ := mul_nonneg (norm_nonneg _) (norm_nonneg _)
@@ -292,6 +300,7 @@ theorem norm_shift_apply_ge (hA : IsSkewSymmetric A) (lam : ℝ) (z : D) :
   · exact le_of_mul_le_mul_right h2 h0
 
 omit [CompleteSpace E] in
+/-- For a skew-symmetric `A` and `λ ≠ 0`, the operator `λ - A` is injective. -/
 theorem shift_injective (hA : IsSkewSymmetric A) {lam : ℝ} (hlam : lam ≠ 0) :
     Function.Injective (shift A lam) := by
   intro z w h
@@ -306,6 +315,7 @@ theorem shift_injective (hA : IsSkewSymmetric A) {lam : ℝ} (hlam : lam ≠ 0) 
   exact sub_eq_zero.mp (Subtype.ext this)
 
 omit [CompleteSpace E] in
+/-- Under the range condition, `λ - A` is bijective for `λ ≠ 0`. -/
 theorem shift_bijective (hA : IsSkewSymmetric A) (hR : HasResolventRange A) {lam : ℝ}
     (hlam : lam ≠ 0) : Function.Bijective (shift A lam) :=
   ⟨shift_injective hA hlam, fun y ↦ by
@@ -336,11 +346,13 @@ theorem resolventD_shift {lam : ℝ} (hlam : lam ≠ 0) (z : D) :
   exact (LinearEquiv.ofBijective (shift A lam) (shift_bijective hA hR hlam)).symm_apply_apply z
 
 omit [CompleteSpace E] in
+/-- The solution of `λ z - A z = y` is the resolvent applied to `y`. -/
 theorem resolventD_eq {lam : ℝ} (hlam : lam ≠ 0) {y : E} {z : D} (h : lam • (z : E) - A z = y) :
     resolventD hA hR lam hlam y = z := by
   rw [← h]; exact resolventD_shift hA hR hlam z
 
 omit [CompleteSpace E] in
+/-- The resolvent, with values in the domain, is bounded by `1 / |λ|`. -/
 theorem norm_resolventD_le {lam : ℝ} (hlam : lam ≠ 0) (y : E) :
     ‖(resolventD hA hR lam hlam y : E)‖ ≤ |lam|⁻¹ * ‖y‖ := by
   have h := norm_shift_apply_ge hA lam (resolventD hA hR lam hlam y)
@@ -356,10 +368,12 @@ def resolvent (lam : ℝ) (hlam : lam ≠ 0) : E →L[ℝ] E :=
     norm_resolventD_le hA hR hlam y
 
 omit [CompleteSpace E] in
+/-- The resolvent as a bounded operator has the values of `resolventD`. -/
 theorem resolvent_apply {lam : ℝ} (hlam : lam ≠ 0) (y : E) :
     resolvent hA hR lam hlam y = (resolventD hA hR lam hlam y : E) := rfl
 
 omit [CompleteSpace E] in
+/-- The resolvent takes values in the domain. -/
 theorem resolvent_apply_mem {lam : ℝ} (hlam : lam ≠ 0) (y : E) :
     resolvent hA hR lam hlam y ∈ D := by
   rw [resolvent_apply]; exact Subtype.mem _
@@ -367,15 +381,18 @@ theorem resolvent_apply_mem {lam : ℝ} (hlam : lam ≠ 0) (y : E) :
 omit [CompleteSpace E] in
 /-- `(λ - A) (R λ y) = y`, with the membership proof `resolvent_apply_mem`. -/
 theorem shift_resolvent {lam : ℝ} (hlam : lam ≠ 0) (y : E) :
-    lam • resolvent hA hR lam hlam y - A ⟨resolvent hA hR lam hlam y, resolvent_apply_mem hA hR hlam y⟩ = y :=
+    lam • resolvent hA hR lam hlam y -
+    A ⟨resolvent hA hR lam hlam y, resolvent_apply_mem hA hR hlam y⟩ = y :=
   shift_resolventD hA hR hlam y
 
 omit [CompleteSpace E] in
+/-- The resolvent is a left inverse of `λ - A`. -/
 theorem resolvent_shift {lam : ℝ} (hlam : lam ≠ 0) (z : D) :
     resolvent hA hR lam hlam (lam • (z : E) - A z) = z := by
   rw [resolvent_apply, resolventD_shift]
 
 omit [CompleteSpace E] in
+/-- The resolvent is bounded by `1 / |λ|`. -/
 theorem norm_resolvent_apply_le {lam : ℝ} (hlam : lam ≠ 0) (y : E) :
     ‖resolvent hA hR lam hlam y‖ ≤ |lam|⁻¹ * ‖y‖ :=
   norm_resolventD_le hA hR hlam y
@@ -463,7 +480,7 @@ theorem dense_domain : Dense (D : Set E) := by
   set z := resolventD hA hR 1 one_ne_zero y with hz
   have hy' : (1 : ℝ) • (z : E) - A z = y := shift_resolventD hA hR one_ne_zero y
   rw [one_smul] at hy'
-  have h0 : ⟪(z : E), y⟫_ℝ = 0 := hy z z.2
+  have h0 : ⟪(z : E), y⟫_ℝ = 0 := hy z z.property
   rw [← hy', inner_sub_right, hA.inner_self', sub_zero, real_inner_self_eq_norm_sq] at h0
   have hz0 : (z : E) = 0 := by
     have := pow_eq_zero_iff (n := 2) two_ne_zero |>.mp h0
@@ -506,18 +523,22 @@ theorem tendsto_smul_resolvent {mu : ℕ → ℝ} (hmu : ∀ n, mu n ≠ 0)
   simpa only [one_apply_eq_self, smul_apply] using this
 
 omit hA hR in
+/-- The number `n + 1` is nonzero in `ℝ`. -/
 theorem natSucc_ne_zero (n : ℕ) : ((n : ℝ) + 1) ≠ 0 := by positivity
 
 omit hA hR in
+/-- The number `-(n + 1)` is nonzero in `ℝ`. -/
 theorem neg_natSucc_ne_zero (n : ℕ) : -((n : ℝ) + 1) ≠ 0 := neg_ne_zero.mpr (by positivity)
 
 omit hA hR in
+/-- The numbers `|n + 1|` tend to infinity. -/
 theorem tendsto_abs_natSucc : Tendsto (fun n : ℕ ↦ |(n : ℝ) + 1|) atTop atTop := by
   have : Tendsto (fun n : ℕ ↦ (n : ℝ) + 1) atTop atTop :=
     tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
   exact this.congr fun n ↦ (abs_of_pos (by positivity)).symm
 
 omit hA hR in
+/-- The numbers `|-(n + 1)|` tend to infinity. -/
 theorem tendsto_abs_neg_natSucc : Tendsto (fun n : ℕ ↦ |-((n : ℝ) + 1)|) atTop atTop := by
   simpa only [abs_neg] using tendsto_abs_natSucc
 
@@ -537,11 +558,13 @@ theorem yosida_skewAdjoint (n : ℕ) : IsSkewAdjointCLM (yosida hA hR n) := by
   ring
 
 omit [CompleteSpace E] in
+/-- The Yosida approximations commute with the resolvents. -/
 theorem commute_yosida_resolvent (n : ℕ) {lam : ℝ} (hlam : lam ≠ 0) :
     Commute (yosida hA hR n) (resolvent hA hR lam hlam) :=
   ((commute_resolvent hA hR _ hlam).add_left (commute_resolvent hA hR _ hlam)).smul_left _
 
 omit [CompleteSpace E] in
+/-- The Yosida approximations commute with each other. -/
 theorem commute_yosida (n m : ℕ) : Commute (yosida hA hR n) (yosida hA hR m) :=
   ((commute_yosida_resolvent hA hR n _).add_right (commute_yosida_resolvent hA hR n _)).smul_right _
 
@@ -725,7 +748,7 @@ theorem limit_mem (t : ℝ) (z : D) : ∃ hz : S t z ∈ D, A ⟨S t z, hz⟩ = 
     rw [hu, ← resolvent_apply, resolvent_limit hA hR hS one_ne_zero, resolvent_shift]
   have hu2 : (1 : ℝ) • (u : E) - A u = S t ((1 : ℝ) • (z : E) - A z) :=
     shift_resolventD hA hR one_ne_zero _
-  have hmem : S t z ∈ D := by rw [← hu1]; exact u.2
+  have hmem : S t z ∈ D := by rw [← hu1]; exact u.property
   refine ⟨hmem, ?_⟩
   have heq : (⟨S t z, hmem⟩ : D) = u := Subtype.ext hu1.symm
   rw [heq]
@@ -738,16 +761,23 @@ end Construction
 
 /-- A strongly continuous one-parameter group of isometries. -/
 structure IsIsometryGroup (S : ℝ → E →L[ℝ] E) : Prop where
+  /-- `S 0` is the identity. -/
   map_zero : S 0 = 1
+  /-- `S (s + t) = S s S t` for all `s, t`. -/
   map_add : ∀ s t, S (s + t) = S s * S t
+  /-- Every `S t` preserves the norm. -/
   norm_apply : ∀ t z, ‖S t z‖ = ‖z‖
+  /-- The orbits are continuous. -/
   continuous_apply : ∀ z, Continuous fun t ↦ S t z
 
 /-- `S` is generated by `A` on `D`: `D` is invariant, `A (S t z) = S t (A z)` and
 `d/dt S t z = S t (A z)` for `z ∈ D`. -/
 structure IsGeneratedBy {D : Submodule ℝ E} (S : ℝ → E →L[ℝ] E) (A : D →ₗ[ℝ] E) : Prop where
+  /-- The domain `D` is invariant under the group. -/
   mem : ∀ (t : ℝ) (z : D), S t z ∈ D
+  /-- `A` commutes with the group on `D`. -/
   map_apply : ∀ (t : ℝ) (z : D), A ⟨S t z, mem t z⟩ = S t (A z)
+  /-- The orbit of `z ∈ D` has the derivative `S t (A z)`. -/
   hasDerivAt : ∀ (t : ℝ) (z : D), HasDerivAt (fun s ↦ S s (z : E)) (S t (A z)) t
 
 /-- **Stone's theorem** (skew-symmetric form / Lumer–Phillips for isometry groups): a

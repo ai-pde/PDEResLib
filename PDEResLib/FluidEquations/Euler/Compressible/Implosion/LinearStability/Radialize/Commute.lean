@@ -78,12 +78,19 @@ theorem div3_pair {U U' : R3 → R3} (hU : Differentiable ℝ U) (hU' : Differen
 
 /-- The pair hypotheses: `(U', P', B')(QX) = (QU, P, B)(X)`, all fields differentiable. -/
 structure PairRel (U U' : R3 → R3) (Pf Pf' Bf Bf' : R3 → ℝ) : Prop where
+  /-- `U` is differentiable. -/
   dU : Differentiable ℝ U
+  /-- `U'` is differentiable. -/
   dU' : Differentiable ℝ U'
+  /-- `P'` is differentiable. -/
   dP' : Differentiable ℝ Pf'
+  /-- `B'` is differentiable. -/
   dB' : Differentiable ℝ Bf'
+  /-- `U'(QX) = Q U(X)`. -/
   hU : ∀ X, U' (Q X) = Q (U X)
+  /-- `P'(QX) = P(X)`. -/
   hP : ∀ X, Pf' (Q X) = Pf X
+  /-- `B'(QX) = B(X)`. -/
   hB : ∀ X, Bf' (Q X) = Bf X
 
 variable {bg : Background} {s : ℝ} (h : BgEqv bg s)
@@ -279,7 +286,7 @@ theorem opE_avgR (hE : BgEqv bg s) (hW : ContDiff ℝ ∞ W) :
         ∂haarRot := by
     unfold avgR
     refine integral_congr_ae (Filter.Eventually.of_forall fun g ↦ ?_)
-    show rotF (g : R3 →L[ℝ] R3) (opE bg s W) X = opE bg s (rotF (g : R3 →L[ℝ] R3) W) X
+    change rotF (g : R3 →L[ℝ] R3) (opE bg s W) X = opE bg s (rotF (g : R3 →L[ℝ] R3) W) X
     exact (opE_rotF hE g hW X).symm
   have hA : ∀ k, Integrable (fun g : Rot ↦ Acoef bg s k X
       (pd k (rotF (g : R3 →L[ℝ] R3) W) X)) haarRot := fun k ↦

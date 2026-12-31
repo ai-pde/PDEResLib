@@ -108,13 +108,13 @@ theorem totallyBounded_setOf_ae_eq_of_lipschitzOn {Ω : Set α} (hΩ : TotallyBo
   obtain ⟨tF, -, htFf, hFcov⟩ :=
     finite_approx_of_totallyBounded (isCompact_closedBall (0 : F) B).totallyBounded η hη
   -- the chosen representative of an element of `A`
-  have hA : ∀ u : A, ∃ h ∈ S, (u : Lp F p (μ.restrict Ω)) =ᵐ[μ.restrict Ω] h := fun u ↦ u.2
+  have hA : ∀ u : A, ∃ h ∈ S, (u : Lp F p (μ.restrict Ω)) =ᵐ[μ.restrict Ω] h := fun u ↦ u.property
   choose rep hrepS hrep using hA
   -- the code: a point of the net of `closedBall 0 B` near each value on the net of `Ω`
   have hcode : ∀ (u : A) (a : tΩ), ∃ b : tF, dist (rep u a) b < η := by
     intro u a
     have hm : rep u a ∈ closedBall (0 : F) B :=
-      mem_closedBall_zero_iff.2 (hB _ (hrepS u) a (htΩ a.2))
+      mem_closedBall_zero_iff.2 (hB _ (hrepS u) a (htΩ a.property))
     obtain ⟨b, hb, hab⟩ := mem_iUnion₂.1 (hFcov hm)
     exact ⟨⟨b, hb⟩, hab⟩
   choose code hcode using hcode
@@ -254,7 +254,7 @@ theorem totallyBounded_setOf_contDiffOn (hp : p ≠ ∞) {Ω U : Set E}
       rw [hh]
       refine (dist_normed_convolution_le_of_lipschitzWith φ hint hLρ x y).trans ?_
       rw [mul_right_comm]
-      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hle Lρ.2) dist_nonneg)
+      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hle Lρ.val_nonneg) dist_nonneg)
   refine ⟨_, hT, fun u ⟨ψ, hψ, hψM, hDψM, hu⟩ ↦ ?_⟩
   obtain ⟨hint, -⟩ := hL1 ψ hψ hψM
   set h := φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] K.indicator ψ

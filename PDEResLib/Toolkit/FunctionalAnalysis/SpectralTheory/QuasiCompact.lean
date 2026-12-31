@@ -1,9 +1,6 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.SpectralTheory.RieszProjection
 import PDEResLib.Toolkit.FunctionalAnalysis.SpectralTheory.AnalyticFredholm
 import PDEResLib.Toolkit.FunctionalAnalysis.SpectralTheory.CompactProjection
-import Mathlib.Analysis.Normed.Algebra.GelfandFormula
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 /-!
 # Quasi-compact operators
@@ -116,7 +113,7 @@ private theorem qc_finite_not_isUnit (hC : IsCompactOperator C) (hV : ‖V‖ < 
     have hn : ‖z₀‖ = ‖V + C‖ + r + 1 := by
       rw [hz₀, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)]
     have hz₀Ω : z₀ ∈ {z : ℂ | r < ‖z‖} := by
-      show r < ‖z₀‖
+      change r < ‖z₀‖
       rw [hn]; linarith [norm_nonneg (V + C)]
     have hzV : z₀ ∈ resolventSet ℂ V := qc_mem_resolventSet (lt_trans hV hz₀Ω)
     have hzU : z₀ ∈ resolventSet ℂ (V + C) := qc_mem_resolventSet (by rw [hn]; linarith)
@@ -158,6 +155,8 @@ theorem finite_spectrum_add_compact (hC : IsCompactOperator C) (hV : ‖V‖ < r
   rw [← qc_isUnit_iff hzV]
   exact spectrum.mem_iff.mp hz.1
 
+/-- If `C` is compact and `‖V‖ < r`, every spectral value of `V + C` of modulus larger than `r` is
+an eigenvalue. -/
 theorem hasEigenvalue_add_compact (hC : IsCompactOperator C) (hV : ‖V‖ < r) {z : ℂ}
     (hz : z ∈ _root_.spectrum ℂ (V + C)) (hrz : r < ‖z‖) :
     Module.End.HasEigenvalue ((V + C : X →L[ℂ] X) : X →ₗ[ℂ] X) z := by

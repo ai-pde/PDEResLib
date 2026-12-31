@@ -1,6 +1,4 @@
 import Mathlib.Analysis.Fourier.AddCircleMulti
-import Mathlib.Analysis.InnerProductSpace.l2Space
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Sobolev spaces `Hˢ(𝕋ᵈ)` on the torus, via Fourier coefficients
@@ -487,9 +485,11 @@ variable {d : Type*} [Fintype d]
 
 /-! ### Separability of `Hˢ(𝕋ᵈ)` -/
 
+omit [Fintype d] in
 /-- The sequence space over the integer lattice at the specified exponent is separable. -/
-private theorem separableSpace_lp :
+private theorem separableSpace_lp [Finite d] :
     TopologicalSpace.SeparableSpace (lp (fun _ : d → ℤ ↦ ℂ) 2) := by
+  have := Fintype.ofFinite d
   have hS : TopologicalSpace.IsSeparable
       (⋃ k : d → ℤ, Set.range (lp.single (E := fun _ : d → ℤ ↦ ℂ) 2 k)) :=
     TopologicalSpace.IsSeparable.iUnion fun k ↦ TopologicalSpace.isSeparable_range
@@ -500,8 +500,11 @@ private theorem separableSpace_lp :
     (Filter.Eventually.of_forall fun F ↦ ?_)
   exact Submodule.sum_mem _ fun k _ ↦ Submodule.subset_span (Set.mem_iUnion.2 ⟨k, ⟨u k, rfl⟩⟩)
 
+omit [Fintype d] in
 /-- `Hˢ(𝕋ᵈ)` is separable (it is isometric to `ℓ²(ℤᵈ)`). -/
-instance instSeparableSpace {s : ℝ} : TopologicalSpace.SeparableSpace (TorusSobolev d s) := by
+instance instSeparableSpace [Finite d] {s : ℝ} :
+    TopologicalSpace.SeparableSpace (TorusSobolev d s) := by
+  have := Fintype.ofFinite d
   have := separableSpace_lp (d := d)
   exact (weightedSeqₗᵢ d s).symm.surjective.denseRange.separableSpace
     (weightedSeqₗᵢ d s).symm.continuous

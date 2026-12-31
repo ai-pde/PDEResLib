@@ -1,11 +1,10 @@
-import PDEResLib.KineticTheory.Implosion.EnergyIdentity
+import PDEResLib.KineticTheory.Implosion.Framework.EnergyIdentity
 import PDEResLib.KineticTheory.Implosion.CrossTerms.Moments
-import PDEResLib.KineticTheory.Implosion.MicroLinear.Theorem63
 
 /-!
 # Nonlinear stability: parameters and the macroscopic interface (BCGJVY §2.5.1, §9.1)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean` (see there for the overview). The parameters
+Part of `KineticTheory/Implosion/Bootstrap/All.lean` (see there for the overview). The parameters
 (`ell`, `ellR`, `Parameters`), macro families and symmetry (`IsRotInvariant`,
 `IsRadialMacro`, `IsMacroFamily`, `iterDtW`), `errorMacro`, `residual`,
 `YCoerciveAt`, `NuAdmissible`, Theorem 6.3 at a given `ν` (`Lmic_estimate_at_bs`), the
@@ -46,9 +45,9 @@ theorem omega_lt_one_seventh {γ r : ℝ} (hγ : γ ≤ 2) (hr1 : 1 < r) (hr : r
   linarith
 
 /-- With `ε₀ = δ`, `R₀ = δ^{−ℓ_r}`: `R_s = R₀ e^{s/r} = ε_s^{−ℓ_r}` (2.43b). -/
-theorem Rs_eq_eps_rpow {γ r δ : ℝ} (hδ : 0 < δ) (hω : omega γ r ≠ 0) (s : ℝ) :
+theorem Rs_eq_eps_rpow {γ r δ : ℝ} (hδ : 0 ≤ δ) (hω : omega γ r ≠ 0) (s : ℝ) :
     δ ^ (-ellR γ r) * Real.exp (s / r) = (δ * Real.exp (-(omega γ r * s))) ^ (-ellR γ r) := by
-  rw [Real.mul_rpow hδ.le (Real.exp_pos _).le, ← Real.exp_mul]
+  rw [Real.mul_rpow hδ (Real.exp_pos _).le, ← Real.exp_mul]
   congr 2
   unfold ellR
   field_simp
@@ -57,21 +56,37 @@ theorem Rs_eq_eps_rpow {γ r δ : ℝ} (hδ : 0 < δ) (hω : omega γ r ≠ 0) (
 `k` (4.36), the `Y`-norm parameter `ν` (Theorem 6.3), the decay exponent `η_` and the rates
 `ω < λ₁ < λ_{η_}`, `(2/3 − ℓ)ω < λ_s < λ_u < (2/3)ω`. -/
 structure Parameters (B : Background) (Q : CollisionOperator) where
+  /-- The regularity index `k` (4.36). -/
   k : ℕ
+  /-- The parameter `ν` of the `Y`-norms (Theorem 6.3). -/
   ν : ℝ
+  /-- `ν` is positive. -/
   ν_pos : 0 < ν
+  /-- `ν ≤ 1`. -/
   ν_le_one : ν ≤ 1
+  /-- The rate `ω` is positive. -/
   omega_pos : 0 < omega Q.γ B.r
+  /-- The lower decay exponent `η_`. -/
   etaLow : ℝ
+  /-- Lower bound of the gap: `4ωr < η̄ − η_`. -/
   etaLow_gt : 4 * omega Q.γ B.r * B.r < etaBar B.r - etaLow
+  /-- Upper bound of the gap: `η̄ − η_ < (1 + ω)r/2`. -/
   etaLow_lt : etaBar B.r - etaLow < (1 + omega Q.γ B.r) * B.r / 2
+  /-- The rate `λ₁`. -/
   lam1 : ℝ
+  /-- The rate `λ_s` of the stable part. -/
   lamS : ℝ
+  /-- The rate `λ_u` of the unstable part. -/
   lamU : ℝ
+  /-- `ω < λ₁`. -/
   lam1_gt : omega Q.γ B.r < lam1
+  /-- `λ₁ < λ_{η_}`. -/
   lam1_lt : lam1 < B.lamEta etaLow
+  /-- `(2/3 − ℓ)ω < λ_s`. -/
   lamS_gt : (2 / 3 - ell) * omega Q.γ B.r < lamS
+  /-- `λ_s < λ_u`. -/
   lamS_lt : lamS < lamU
+  /-- `λ_u < (2/3)ω`. -/
   lamU_lt : lamU < 2 / 3 * omega Q.γ B.r
 
 /-! ### Macro families and symmetry -/
@@ -148,7 +163,7 @@ def Parameters.NuAdmissible {B : Background} {Q : CollisionOperator} (P : Parame
 unrelated to `P.ν`; `Parameters.NuAdmissible` gives `YCoerciveAt` at `P.ν` directly). -/
 theorem Background.Lmic_estimate_at_bs (B : Background) (Q : CollisionOperator)
     (Wt : SpatialWeight) (hQ : TransportAdmissible Q B.r) {Cγ ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1)
-    (k : ℕ) {η : ℝ} (hη : η ≤ etaBar B.r) (hY : B.YCoerciveAt Q Wt Cγ ν k η) :
+    (k : ℕ) {η : ℝ} (hY : B.YCoerciveAt Q Wt Cγ ν k η) :
     ∃ C : ℝ, ∀ B', B.Sibling B' →
       ∀ ε₀, 0 < ε₀ → ∀ g : ℝ → PhaseFn, IsRegularFamily η g →
       (∀ s, 0 ≤ s → B'.projMicro s (g s) = g s) → ∀ s, 0 < s →
@@ -160,7 +175,7 @@ theorem Background.Lmic_estimate_at_bs (B : Background) (Q : CollisionOperator)
             C * B'.YkNorm Wt s ν k η (g s) ^ (2 * (1 - Q.theta)) *
               B'.YkLamNorm Q Wt s ν k η (g s) ^ (2 * Q.theta) -
             C * B'.YkNorm Wt s ν k η (g s) * B'.YkLamNorm Q Wt s ν k η (g s) := by
-  obtain ⟨C1, hC1⟩ := B.transport_estimate_k Q Wt hQ k hη ν hν hν1
+  obtain ⟨C1, hC1⟩ := B.transport_estimate_k Q Wt hQ k ν hν hν1
   obtain ⟨C2, hC2⟩ := B.projMacro_transport_estimate Q Wt hQ k η ν hν hν1
   obtain ⟨C3, hC3⟩ := B.projMacro_dM_estimate Q Wt hQ k η ν hν hν1
   refine ⟨|C1| + |C2| + |C3|, fun B' hB ε₀ hε₀ g hg hm s hs ↦ ?_⟩
@@ -168,7 +183,7 @@ theorem Background.Lmic_estimate_at_bs (B : Background) (Q : CollisionOperator)
   have hms := hm s hs.le
   have hrr : B'.r = B.r := by simp only [Background.r, hB.1]
   have hcv : B'.cv = B.cv := by simp only [Background.cv, hrr]
-  rw [B'.Lmic_pairing_split Q Wt hg hs ε₀ ν k, hcv]
+  rw [B'.Lmic_pairing_split Q Wt hg hs.le ε₀ ν k, hcv]
   set N := B'.YkNorm Wt s ν k η (g s)
   set L := B'.YkLamNorm Q Wt s ν k η (g s)
   have hN : 0 ≤ N := B'.YkNorm_nonneg_ml Wt _ _ _ _ _
@@ -231,13 +246,18 @@ theorem Background.Lmic_estimate_at_bs (B : Background) (Q : CollisionOperator)
   siblings, `R₀ ≥ 1`, which part B does not provide.) -/
 structure MacroStability (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight)
     (P : Parameters B Q) where
+  /-- The constants `ϖ n η` of the norms `Xⁿ_η` (4.6). -/
   ϖ : ℕ → ℝ → ℝ
   /-- The weights of the `X`-norms are positive (BCGJVY choose `ϖ > 0`; without it the energy
   does not control the norms, and `YNorm_FM_comparable` needs `0 < ϖ`). -/
   ϖ_pos : ∀ n η, 0 < ϖ n η
+  /-- The constant `ϖ'_{k+1}` of the norm of `Z^{2k+2}` (9.7). -/
   ϖZ : ℝ
+  /-- The constant of the norm of `Z^{2k+2}` is positive. -/
   ϖZ_pos : 0 < ϖZ
+  /-- The linearized Euler operator `L_{E,s}` around the truncated profile. -/
   LEs : Background → ℝ → MacroField → MacroField
+  /-- The limit `L_E` of the linearized Euler operators (3.10). -/
   LE : MacroField → MacroField
   /-- The compact part `K_k` (Prop. 4.6), a linear map. -/
   K : MacroField →ₗ[ℝ] MacroField
@@ -249,9 +269,11 @@ structure MacroStability (B : Background) (Q : CollisionOperator) (Wt : SpatialW
   K_bound : ∃ C : ℝ, ∀ f, IsMacroRegular (etaBar B.r) f →
     XnNorm Wt (2 * P.k + 6) P.etaLow (ϖ (2 * P.k + 6) P.etaLow) (K f) ≤
       C * XnNorm Wt 0 P.etaLow (ϖ 0 P.etaLow) f
+  /-- The map `A₂` (9.4)–(9.5), which gives the second macroscopic part `W₂`. -/
   A2 : (ℝ → MacroField) → ℝ → MacroField
   /-- The threshold `R₀₁` of (4.2a) above which part B's coercivity estimates hold. -/
   R01 : ℝ
+  /-- The threshold `R₀₁` is at least `1`. -/
   one_le_R01 : 1 ≤ R01
   /-- (3.11): the hydrodynamic fields of any smooth `F̃` satisfy
   `∂_s F_E(F̃) − L_{E,s} F_E(F̃) − (−I₁, −I₂, I₂)(P_m F̃) + (C̄_s³E_U, C̄_s³E_P, 0) =
@@ -284,7 +306,7 @@ structure MacroStability (B : Background) (Q : CollisionOperator) (Wt : SpatialW
   BCGJVY's (4.5c) has only the first term; for the modified profile `C̄_s = R_s^{−r+1}` in the far
   field (2.14a) the error of (4.16) also contains `R_s^{−r+1}⟨X⟩^{−1}` (erratum found in part B).
   The extra term is harmless in Proposition 9.5: it is `≤ R_s^{−r+1}‖f‖²_{X⁰_{η̄}}` and
-  `∫₀^∞ R_s^{−r+1} ds < ∞` (`integral_Rs_rpow_le`), so the Grönwall argument for (9.44c)
+  `∫₀^∞ R_s^{−r+1} ds < ∞`, so the Grönwall argument for (9.44c)
   absorbs it. -/
   critical : ∃ C : ℝ, ∀ B', B.Sibling B' → R01 ≤ B'.R0 → ∀ s, 0 ≤ s → ∀ f,
     IsMacroRegular (etaBar B.r) f → IsRadialMacro f →

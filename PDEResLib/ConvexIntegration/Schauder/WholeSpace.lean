@@ -1,7 +1,4 @@
-import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLaplacianSecondDerivative
-import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.SingularIntegralHolderWholeSpace
 import PDEResLib.ConvexIntegration.Schauder.WholeSpaceAux
-import Mathlib.Topology.MetricSpace.HolderNorm
 
 /-!
 # Schauder theory, IV: the Hölder estimate for the Laplacian on `ℝⁿ`

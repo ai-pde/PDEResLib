@@ -315,13 +315,13 @@ theorem inner_continuousRep_eq (hab : a < b)
   have hc₂ := h₂.continuousOn_continuousRep hab
   have eadd : EqOn (G.continuousRep a b (u₁ + u₂))
       (G.continuousRep a b u₁ + G.continuousRep a b u₂) (Icc a b) :=
-    G.eqOn_continuousRep hab (hc₁.add hc₂) <| by
+    G.eqOn_continuousRep hab.ne (hc₁.add hc₂) <| by
       filter_upwards [h₁.continuousRep_ae_eq hab, h₂.continuousRep_ae_eq hab]
         with τ e₁ e₂
       simp only [Pi.add_apply, map_add, e₁, e₂]
   have esub : EqOn (G.continuousRep a b (u₁ - u₂))
       (G.continuousRep a b u₁ - G.continuousRep a b u₂) (Icc a b) :=
-    G.eqOn_continuousRep hab (hc₁.sub hc₂) <| by
+    G.eqOn_continuousRep hab.ne (hc₁.sub hc₂) <| by
       filter_upwards [h₁.continuousRep_ae_eq hab, h₂.continuousRep_ae_eq hab]
         with τ e₁ e₂
       simp only [Pi.sub_apply, map_sub, e₁, e₂]

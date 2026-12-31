@@ -280,8 +280,10 @@ theorem WkpSpace.eLpNorm_weakIteratedFDeriv_le_enorm [Fact (1 ≤ q)] (u : WkpSp
   exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable fun x ↦
       FrobeniusMultilinear.norm_le_norm_toFrobenius _
 
+omit [μ.IsAddHaarMeasure] in
 /-- A bound `‖D^j u‖_{L^q(Ω)} ≤ C ‖u‖_{W^{k,p}(Ω)}` from an inclusion of function spaces. -/
-private theorem exists_eLpNorm_weakIteratedFDeriv_le_enorm_of_memWkp [Fact (1 ≤ p)]
+private theorem exists_eLpNorm_weakIteratedFDeriv_le_enorm_of_memWkp [IsFiniteMeasureOnCompacts μ]
+    [Fact (1 ≤ p)]
     (hq1 : 1 ≤ q) (h : ∀ ⦃f : E → F⦄, MemWkp μ Ω p k f → MemWkp μ Ω q j f) :
     ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F,
       eLpNorm (weakIteratedFDeriv μ Ω j u) q (μ.restrict Ω) ≤ C * ‖u‖ₑ := by

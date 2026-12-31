@@ -1,12 +1,11 @@
 import PDEResLib.Toolkit.Calculus.Integration.ParametricIntervalIntegralSmooth
-import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
 # Smoothness of Duhamel integrals
 
 For a smooth scalar coefficient `c` and a smooth curve `O` (an orbit `e^{tL_E}h` extended to
-`t < 0`, `A2Orbit.contDiff_orbit_extension`), the Duhamel integral
-`s ↦ ∫₀ˢ c(s') O(s − s') ds'` is `C^∞` on `ℝ` (`contDiff_duhamel`): it equals
+`t < 0`, `contDiff_orbit_extension`), the Duhamel integral
+`s ↦ ∫₀ˢ c(s') O(s − s') ds'` is `C^∞` on `ℝ`: it equals
 `s ∫₀¹ c(su) O(s − su) du`, a parametric integral over a fixed interval
 (`ParametricIntervalIntegral.contDiffOn_infty_intervalIntegral`). Used for
 `A₂(W₁)(s) = −e^{sL_E}h₀ + Σᵢ ∫₀ˢ cᵢ(s') e^{(s−s')L_E}hᵢ ds'` (BCGJVY (9.4)).

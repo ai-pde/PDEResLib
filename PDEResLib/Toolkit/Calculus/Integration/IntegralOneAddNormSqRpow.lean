@@ -1,7 +1,4 @@
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # The integral `∫_{ℝ^d} (1 + |x|²)^{−s} dx = π^{d/2} Γ(s − d/2) / Γ(s)`
@@ -12,18 +9,21 @@ normalised on an orthonormal basis) and `s > d/2`,
 `∫_V (1 + ‖x‖²)^{−s} dx = π^{d/2} · Γ(s − d/2) / Γ(s)`.
 
 The proof is the classical **Gamma-function subordination**:
-`Γ(s) (1 + |x|²)^{−s} = ∫_0^∞ t^{s−1} e^{−t(1+|x|²)} dt`, Fubini–Tonelli on `(0,∞) × V`, the Gaussian
-integral `∫_V e^{−t|x|²} dx = (π/t)^{d/2}`, and `∫_0^∞ t^{s−d/2−1} e^{−t} dt = Γ(s − d/2)`.
+`Γ(s) (1 + |x|²)^{−s} = ∫_0^∞ t^{s−1} e^{−t(1+|x|²)} dt`, Fubini–Tonelli on `(0,∞) × V`, the
+Gaussian integral `∫_V e^{−t|x|²} dx = (π/t)^{d/2}`, and `∫_0^∞ t^{s−d/2−1} e^{−t} dt = Γ(s − d/2)`.
 
 This is the normalisation integral of the Poisson kernel of the half-space (`s = (d+1)/2`), of the
 Cauchy/Student-type densities, and of the Bessel-potential kernels.
 
 ## Main declarations
 
-* `OneAddNormSqIntegral.integral_rpow_mul_exp_neg_mul_Ioi_eq` — `∫_0^∞ t^{s−1} e^{−rt} dt = Γ(s) r^{−s}`;
+* `OneAddNormSqIntegral.integral_rpow_mul_exp_neg_mul_Ioi_eq` —
+  `∫_0^∞ t^{s−1} e^{−rt} dt = Γ(s) r^{−s}`;
 * `OneAddNormSqIntegral.integrableOn_rpow_mul_exp_neg_mul_Ioi` — integrability of that integrand;
-* `OneAddNormSqIntegral.gamma_mul_rpow_neg_one_add_norm_sq` — the subordination identity at `r = 1 + |x|²`;
-* `OneAddNormSqIntegral.integral_rexp_neg_mul_one_add_norm_sq` — `∫_V e^{−t(1+|x|²)} dx = e^{−t} (π/t)^{d/2}`;
+* `OneAddNormSqIntegral.gamma_mul_rpow_neg_one_add_norm_sq` — the subordination identity at
+  `r = 1 + |x|²`;
+* `OneAddNormSqIntegral.integral_rexp_neg_mul_one_add_norm_sq` —
+  `∫_V e^{−t(1+|x|²)} dx = e^{−t} (π/t)^{d/2}`;
 * `OneAddNormSqIntegral.integral_rpow_neg_one_add_norm_sq` — the main formula.
 -/
 
@@ -47,7 +47,8 @@ theorem integrableOn_rpow_mul_exp_neg_mul_Ioi {s r : ℝ} (hs : 0 < s) (hr : 0 <
   refine h.congr_fun (fun t _ ↦ ?_) measurableSet_Ioi
   simp only [Real.rpow_one, neg_mul]
 
-/-- **Gamma subordination**: `Γ(s) (1 + |x|²)^{−s} = ∫_0^∞ t^{s−1} e^{−t(1+|x|²)} dt` for `s > 0`. -/
+/-- **Gamma subordination**: `Γ(s) (1 + |x|²)^{−s} = ∫_0^∞ t^{s−1} e^{−t(1+|x|²)} dt` for `s > 0`.
+-/
 theorem gamma_mul_rpow_neg_one_add_norm_sq {V : Type*} [NormedAddCommGroup V] {s : ℝ}
     (hs : 0 < s) (x : V) :
     Real.Gamma s * (1 + ‖x‖ ^ 2) ^ (-s) =
@@ -73,7 +74,8 @@ theorem integral_rexp_neg_mul_one_add_norm_sq {t : ℝ} (ht : 0 < t) :
 
 /-- The joint integrand `t^{s−1} e^{−t(1+|x|²)}` is integrable on `(0,∞) × V` when `s > d/2`. -/
 theorem integrable_uncurry_rpow_mul_exp {s : ℝ} (hs : (Module.finrank ℝ V : ℝ) / 2 < s) :
-    Integrable (Function.uncurry fun (t : ℝ) (x : V) ↦ t ^ (s - 1) * Real.exp (-((1 + ‖x‖ ^ 2) * t)))
+    Integrable (Function.uncurry fun (t : ℝ) (x : V) ↦
+    t ^ (s - 1) * Real.exp (-((1 + ‖x‖ ^ 2) * t)))
       ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
   have hs0 : 0 < s := lt_of_le_of_lt (by positivity) hs
   have hmeas : AEStronglyMeasurable
@@ -120,9 +122,11 @@ theorem integral_rpow_neg_one_add_norm_sq {s : ℝ} (hs : (Module.finrank ℝ V 
       ∫ t in Ioi (0 : ℝ), π ^ (d / 2) * (t ^ (s - d / 2 - 1) * Real.exp (-(1 * t))) := by
     refine setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ ?_
     have ht : (0 : ℝ) < t := ht
-    rw [integral_const_mul, integral_rexp_neg_mul_one_add_norm_sq ht, Real.div_rpow Real.pi_pos.le ht.le,
+    rw [integral_const_mul, integral_rexp_neg_mul_one_add_norm_sq ht,
+      Real.div_rpow Real.pi_pos.le ht.le,
       div_eq_mul_inv, ← Real.rpow_neg ht.le, one_mul]
-    have e : t ^ (s - 1) * (π ^ (d / 2) * (t ^ (-(d / 2)))) = π ^ (d / 2) * t ^ (s - d / 2 - 1) := by
+    have e : t ^ (s - 1) * (π ^ (d / 2) * (t ^ (-(d / 2)))) =
+        π ^ (d / 2) * t ^ (s - d / 2 - 1) := by
       rw [← mul_assoc, mul_comm (t ^ (s - 1)), mul_assoc, ← Real.rpow_add ht]
       congr 2
       ring

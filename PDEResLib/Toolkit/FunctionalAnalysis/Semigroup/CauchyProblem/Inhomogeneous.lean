@@ -1,7 +1,4 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generator
-import Mathlib.Analysis.Calculus.ContDiff.Defs
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.DuhamelMildSolutionTimeDependent
 
 /-!
@@ -207,7 +204,8 @@ private theorem inh_hasDerivAt_comp {t s : ℝ} (hs : s < t) {u : ℝ → X} {u'
 /-- If `f` is continuous on `Icc 0 τ`, then `T.mild x f` is continuous on `Icc 0 τ`. -/
 theorem continuousOn_mild {f : ℝ → X} {τ : ℝ} (hf : ContinuousOn f (Icc 0 τ)) (x : X) :
     ContinuousOn (T.mild x f) (Icc 0 τ) :=
-  ((T.continuousOn_apply x).mono (Icc_subset_Ici_self : Icc 0 τ ⊆ Ici (0 : ℝ))).add (T.inh_continuousOn_forcing hf)
+  ((T.continuousOn_apply x).mono (Icc_subset_Ici_self : Icc 0 τ ⊆ Ici (0 : ℝ))).add
+    (T.inh_continuousOn_forcing hf)
 
 /-- **Classical regularity.** For `x ∈ D(A)` and `f ∈ C¹`, the mild solution takes values in
 `D(A)` and satisfies `u' = A u + f` on `[0, ∞)`. -/
@@ -245,7 +243,8 @@ theorem mild_classical (x : T.generator.domain) {f : ℝ → X} (hf : ContDiff �
         · rw [sub_zero, abs_lt]; constructor <;> linarith [hσ.1, hσ.2]
       · exact (T.inh_continuousOn_apply continuousOn_id
           (hfc.comp (continuous_const.sub continuous_id)).continuousOn
-          fun r (hr : r ∈ Icc t₀ (t₀ + h)) ↦ show (0 : ℝ) ≤ r from ht₀.trans hr.1).intervalIntegrable_of_Icc
+          fun r (hr : r ∈ Icc t₀ (t₀ + h)) ↦ show (0 : ℝ) ≤
+            r from ht₀.trans hr.1).intervalIntegrable_of_Icc
           (by linarith)
     have hB : Tendsto (fun h ↦ ∫ σ in (0 : ℝ)..t₀, T σ (h⁻¹ • (f (t₀ + h - σ) - f (t₀ - σ))))
         (𝓝[>] 0) (𝓝 (∫ σ in (0 : ℝ)..t₀, T σ (deriv f (t₀ - σ)))) := by
@@ -365,7 +364,7 @@ theorem mild_classical (x : T.generator.domain) {f : ℝ → X} (hf : ContDiff �
     rw [hadd, ← smul_sub]
     congr 1
     abel
-  have h1 : T t x ∈ T.generator.domain := T.apply_mem_domain x.2 ht
+  have h1 : T t x ∈ T.generator.domain := T.apply_mem_domain x.property ht
   have h2 : v t ∈ T.generator.domain := T.mem_domain_of_hasGenAt hG
   have hmem : T.mild x f t ∈ T.generator.domain := T.generator.domain.add_mem h1 h2
   refine ⟨hmem, ?_⟩
@@ -374,7 +373,7 @@ theorem mild_classical (x : T.generator.domain) {f : ℝ → X} (hf : ContDiff �
       Subtype.ext rfl
     rw [hsplit, LinearPMap.map_add, T.generator_apply_apply x ht, T.generator_eq_of_hasGenAt h2 hG]
   rw [hAu]
-  show HasDerivWithinAt (fun y ↦ T y x + v y) _ (Ici 0) t
+  change HasDerivWithinAt (fun y ↦ T y x + v y) _ (Ici 0) t
   exact ((T.hasDerivWithinAt_apply x ht).add hvD).congr_deriv (by abel)
 
 /-- **Uniqueness.** A classical solution of `u' = A u + f` on `[0, τ]` is the mild solution. -/

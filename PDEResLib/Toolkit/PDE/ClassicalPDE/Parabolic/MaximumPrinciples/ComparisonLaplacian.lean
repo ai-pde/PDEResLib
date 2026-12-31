@@ -1,13 +1,13 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.MaximumPrinciples.WeakMaximumPrinciple
-import Mathlib.Analysis.InnerProductSpace.Laplacian
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Invariance
 
 /-!
 # The parabolic comparison principle in Mathlib's `Δ`, on any finite-dimensional inner product space
 
-The parabolic maximum-principle layer (`PDE/Equations/Parabolic/MaximumPrinciples/WeakMaximumPrinciple.lean`)
-is stated on `EuclideanSpace ℝ (Fin n)` with the coordinate Laplacian `Parabolic.spatialLaplacian`
-(the trace `Σᵢ ∂ᵢᵢ` spelled through `Elliptic.hessianEntry`).  This file
+The parabolic maximum-principle layer
+(`PDE/Equations/Parabolic/MaximumPrinciples/WeakMaximumPrinciple.lean`) is stated on
+`EuclideanSpace ℝ (Fin n)` with the coordinate Laplacian `Parabolic.spatialLaplacian` (the trace
+`Σᵢ ∂ᵢᵢ` spelled through `Elliptic.hessianEntry`).  This file
 
 * identifies that trace with Mathlib's Laplacian `Δ` (`Elliptic.sum_hessianEntry_eq_laplacian`,
   `Parabolic.spatialLaplacian_eq_laplacian`) — unconditionally, both being the sum of the second
@@ -83,10 +83,10 @@ section General
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- Membership in the closure of the image of a set under a linear isometry equivalence. -/
-theorem mem_closure_image_linearIsometryEquiv_iff
-    {E' : Type*} [NormedAddCommGroup E'] [InnerProductSpace ℝ E'] (e : E ≃ₗᵢ[ℝ] E')
+theorem mem_closure_image_linearIsometryEquiv_iff [NormedSpace ℝ E]
+    {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] (e : E ≃ₗᵢ[ℝ] E')
     {U : Set E} {y : E'} : y ∈ closure (e '' U) ↔ e.symm y ∈ closure U := by
   have h : e '' closure U = closure (e '' U) := e.toHomeomorph.image_closure U
   rw [← h]
@@ -96,10 +96,10 @@ theorem mem_closure_image_linearIsometryEquiv_iff
   · intro h
     exact ⟨e.symm y, h, by simp⟩
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- Membership in the frontier of the image of a set under a linear isometry equivalence. -/
-theorem mem_frontier_image_linearIsometryEquiv_iff
-    {E' : Type*} [NormedAddCommGroup E'] [InnerProductSpace ℝ E'] (e : E ≃ₗᵢ[ℝ] E')
+theorem mem_frontier_image_linearIsometryEquiv_iff [NormedSpace ℝ E]
+    {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] (e : E ≃ₗᵢ[ℝ] E')
     {U : Set E} {y : E'} : y ∈ frontier (e '' U) ↔ e.symm y ∈ frontier U := by
   have h : e '' frontier U = frontier (e '' U) := e.toHomeomorph.image_frontier U
   rw [← h]

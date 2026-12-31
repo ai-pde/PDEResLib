@@ -89,7 +89,7 @@ theorem exists_mem_frontier_dist_le {s : Set E} {y w : E} {t : ℝ} (ht : 0 ≤ 
       rwa [mem_preimage, h0] at this
   obtain ⟨r, hr⟩ := hfr
   refine ⟨γ r, hγ.frontier_preimage_subset s hr, ?_⟩
-  have hr1 := r.2
+  have hr1 := r.property
   calc ‖y - γ r‖ = |(r : ℝ)| * ‖w‖ := by simp [γ, norm_smul]
     _ ≤ t * ‖w‖ := by
         gcongr
@@ -249,7 +249,7 @@ theorem LipschitzAtlas.exists_mem_band (A : LipschitzAtlas Ω) {x z : E} (hz : z
       rw [← Real.dist_eq, dist_comm]
       refine ((A.lipschitzWith i).dist_le_mul _ _).trans ?_
       rw [dist_eq_norm]
-      exact mul_le_mul_of_nonneg_left hπ A.L.2
+      exact mul_le_mul_of_nonneg_left hπ A.L.val_nonneg
     have heq : c.ℓ x - c.g (π x) = (c.ℓ x - c.ℓ z) + (c.g (π z) - c.g (π x)) := by
       rw [hgz]; ring
     rw [mem_Icc, ← abs_le, heq]
@@ -261,7 +261,7 @@ theorem LipschitzAtlas.exists_mem_band (A : LipschitzAtlas Ω) {x z : E} (hz : z
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Translation and the frontier: `‖∫_U ψ(x + a) - ∫_U ψ‖ ≤ ∫_{(U + a) Δ U} ‖ψ‖` for a measurable
 `U` and an integrable `ψ`. -/
-private theorem enorm_setIntegral_add_sub_le {μ : Measure E} [μ.IsAddHaarMeasure] {U : Set E}
+private theorem enorm_setIntegral_add_sub_le {μ : Measure E} [μ.IsAddLeftInvariant] {U : Set E}
     (hU : MeasurableSet U) {ψ : E → F} (hψ : Integrable ψ μ) (a : E) :
     ‖∫ x in U, ψ (x + a) ∂μ - ∫ x in U, ψ x ∂μ‖ₑ ≤
       ∫⁻ x in ((fun y ↦ y - a) ⁻¹' U) ∆ U, ‖ψ x‖ₑ ∂μ := by
@@ -488,7 +488,7 @@ theorem HasLipschitzBoundary.exists_norm_setIntegral_fderiv_apply_le
 
 /-- **Gauss–Green inequality**, operator-norm form: on a bounded Lipschitz domain there is `C`
 with `‖∫_Ω Dψ dμ‖ ≤ C ∫_{∂Ω} ‖ψ‖ dσ` for every `C¹` function `ψ : E → F`. -/
-theorem HasLipschitzBoundary.exists_norm_setIntegral_fderiv_le [CompleteSpace F]
+theorem HasLipschitzBoundary.exists_norm_setIntegral_fderiv_le
     (h : HasLipschitzBoundary Ω) (hb : IsBounded Ω) :
     ∃ C : ℝ≥0, ∀ ψ : E → F, ContDiff ℝ 1 ψ →
       ‖∫ x in Ω, fderiv ℝ ψ x ∂μ‖ ≤ C * ∫ x, ‖ψ x‖ ∂boundaryMeasure Ω := by
@@ -534,7 +534,7 @@ theorem HasLipschitzBoundary.exists_abs_setIntegral_divergence_le (h : HasLipsch
 
 /-- **Zero boundary values**: on a bounded Lipschitz domain, `∫_Ω Dψ dμ = 0` for every `C¹`
 function `ψ : E → F` vanishing on `∂Ω`. -/
-theorem HasLipschitzBoundary.setIntegral_fderiv_eq_zero [CompleteSpace F]
+theorem HasLipschitzBoundary.setIntegral_fderiv_eq_zero
     (h : HasLipschitzBoundary Ω) (hb : IsBounded Ω) {ψ : E → F} (hψ : ContDiff ℝ 1 ψ)
     (hψ0 : ∀ x ∈ frontier Ω, ψ x = 0) : ∫ x in Ω, fderiv ℝ ψ x ∂μ = 0 := by
   obtain ⟨C, hC⟩ := h.exists_norm_setIntegral_fderiv_le (F := F) μ hb

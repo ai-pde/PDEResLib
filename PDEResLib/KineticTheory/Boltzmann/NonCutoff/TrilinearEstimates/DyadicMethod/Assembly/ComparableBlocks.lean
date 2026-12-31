@@ -190,7 +190,7 @@ theorem HasAngularTailBound.exists_low_high_and_comparable_kinetic_block_bounds_
   by_cases hneg : γ + 2 * s ≤ 0
   · simpa only [ite_eq_left hneg] using
       h.exists_enorm_signedWeakCollision_singular_low_kinetic_block_le
-        hf hs₀ hs hγ hβ χ hχ
+        hf hs₀.le hs hγ hβ χ hχ
   · simpa only [ite_eq_right hneg] using
       h.exists_enorm_signedWeakCollision_nonnegative_low_kinetic_block_le
         hf hs₀ hs (le_of_lt (lt_of_not_ge hneg)) χ hχ

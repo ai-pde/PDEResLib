@@ -1,10 +1,5 @@
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Analysis.Fourier.Convolution
 import Mathlib.Analysis.Distribution.FourierMultiplier
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # The Fourier transform on Schwartz space: conventions and calculus rules
@@ -98,6 +93,7 @@ f)`. -/
 @[simp] lemma listMul_cons (v : V) (L : List V) (f : 𝓢(V, E)) :
     listMul (v :: L) f = -(2 * π * Complex.I) • smulLeftCLM E (inner ℝ · v) (listMul L f) := rfl
 
+/-- Multiplication by the symbols of a list of directional derivatives. -/
 theorem listMul_apply (L : List V) (f : 𝓢(V, E)) (x : V) :
     listMul L f x = (L.map fun v ↦ -(2 * π * Complex.I) * (⟪x, v⟫ : ℝ)).prod • f x := by
   induction L with
@@ -114,6 +110,7 @@ theorem listMul_apply (L : List V) (f : 𝓢(V, E)) (x : V) :
 def unitaryConst (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] : ℝ :=
   (2 * π) ^ (-(Module.finrank ℝ V : ℝ) / 2)
 
+/-- The constant of the unitary Fourier transform is positive. -/
 lemma unitaryConst_pos : 0 < unitaryConst V := by
   unfold unitaryConst; positivity
 
@@ -236,14 +233,15 @@ def monomialDeriv (α : Fin d → ℕ) (f : 𝓢(EuclideanSpace ℝ (Fin d), E))
   listDeriv (multiIndexList α) f
 
 /-- Bridge to the elementary definition: as a plain function, `D^α f` is the fold of the
-coordinate partial derivatives `g ↦ (x ↦ fderiv ℝ g x eⱼ)` over the list `e₀^{α₀}, …, e_{d-1}^{α_{d-1}}`
-of standard basis vectors (`eⱼ = EuclideanSpace.single j 1`). -/
+coordinate partial derivatives `g ↦ (x ↦ fderiv ℝ g x eⱼ)` over the list
+`e₀^{α₀}, …, e_{d-1}^{α_{d-1}}` of standard basis vectors (`eⱼ = EuclideanSpace.single j 1`). -/
 theorem monomialDeriv_coe (α : Fin d → ℕ) (f : 𝓢(EuclideanSpace ℝ (Fin d), E)) :
     ⇑(monomialDeriv α f) =
       ((List.ofFn fun j ↦ List.replicate (α j) (EuclideanSpace.single j (1 : ℝ))).flatten).foldr
         (fun v (h : EuclideanSpace ℝ (Fin d) → E) x ↦ fderiv ℝ h x v) ⇑f :=
   listDeriv_coe _ f
 
+/-- A product over the list of a multi-index is the product of the powers of its entries. -/
 theorem prod_map_multiIndexList {M : Type*} [CommMonoid M] (α : Fin d → ℕ)
     (g : EuclideanSpace ℝ (Fin d) → M) :
     ((multiIndexList α).map g).prod = ∏ j, g (stdBasis j) ^ α j := by
@@ -287,6 +285,7 @@ omit [MeasurableSpace V] [BorelSpace V] in
 @[simp] lemma scaleEquiv_apply (c : ℝ) (hc : c ≠ 0) (x : V) : scaleEquiv c hc x = c • x := by
   simp [scaleEquiv]
 
+/-- The number `(2π)⁻¹` is nonzero. -/
 lemma two_pi_inv_ne_zero : (2 * π)⁻¹ ≠ 0 := inv_ne_zero (by positivity)
 
 /-- The unitary Fourier transform of a Schwartz function, as a Schwartz function:
@@ -295,6 +294,7 @@ def unitaryS (f : 𝓢(V, E)) : 𝓢(V, E) :=
   (unitaryConst V : ℂ) •
     compCLMOfContinuousLinearEquiv ℂ (scaleEquiv (2 * π)⁻¹ two_pi_inv_ne_zero) (𝓕 f)
 
+/-- The unitary Fourier transform on Schwartz functions has the values of `unitaryFT`. -/
 theorem unitaryS_apply (f : 𝓢(V, E)) (ξ : V) : unitaryS f ξ = unitaryFT f ξ := by
   rw [unitaryFT_eq, unitaryS, smul_apply, compCLMOfContinuousLinearEquiv_apply,
     Function.comp_apply, scaleEquiv_apply, Complex.coe_smul, fourier_coe]
@@ -303,6 +303,7 @@ theorem unitaryS_apply (f : 𝓢(V, E)) (ξ : V) : unitaryS f ξ = unitaryFT f �
 theorem unitaryS_coe (f : 𝓢(V, E)) : ⇑(unitaryS f) = unitaryFT ⇑f :=
   funext (unitaryS_apply f)
 
+/-- The derivatives of the unitary Fourier transform, in terms of the usual Fourier transform. -/
 theorem listDeriv_unitaryS (L : List V) (f : 𝓢(V, E)) :
     listDeriv L (unitaryS f) = (unitaryConst V : ℂ) •
       compCLMOfContinuousLinearEquiv ℂ (scaleEquiv (2 * π)⁻¹ two_pi_inv_ne_zero)
@@ -418,7 +419,8 @@ theorem fourier_gaussian_diag {a : Fin d → ℝ} (ha : ∀ j, 0 < a j) (ξ : Eu
   have hint : ∀ v : Fin d → ℝ,
       Complex.exp (((-2 * π * ⟪(WithLp.toLp 2 v : EuclideanSpace ℝ (Fin d)), ξ⟫ : ℝ) : ℂ) *
           Complex.I) •
-        Complex.exp (-∑ j, (a j : ℂ) * (((WithLp.toLp 2 v : EuclideanSpace ℝ (Fin d)) j : ℝ) : ℂ) ^ 2)
+        Complex.exp (-∑ j, (a j : ℂ) *
+          (((WithLp.toLp 2 v : EuclideanSpace ℝ (Fin d)) j : ℝ) : ℂ) ^ 2)
       = Complex.exp (-∑ j, (a j : ℂ) * (v j : ℂ) ^ 2 +
           ∑ j, (-(2 * π * Complex.I) * (ξ j : ℂ)) * (v j : ℂ)) := by
     intro v
@@ -489,6 +491,7 @@ theorem integral_norm_sq_fourier' (f : 𝓢(V, ℂ)) :
   integral_norm_sq_fourier f
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The normalization `c² (2π)^d = 1` of the unitary constant. -/
 lemma unitaryConst_sq_mul_two_pi_pow :
     unitaryConst V ^ 2 * (2 * π) ^ Module.finrank ℝ V = 1 := by
   unfold unitaryConst
@@ -637,12 +640,14 @@ lemma integrable_conj_mul (g h : 𝓢(V, ℂ)) : Integrable (fun x ↦ conj (g x
   have := (bilinLeftCLM conjMulCLM h.hasTemperateGrowth g).integrable (μ := volume)
   refine this.congr (Filter.Eventually.of_forall fun x ↦ ?_)
   rw [bilinLeftCLM_apply]
-  show conjMulCLM (g x) (h x) = conj (g x) * h x
+  change conjMulCLM (g x) (h x) = conj (g x) * h x
   rfl
 
+/-- The square of a Schwartz function is integrable. -/
 lemma integrable_norm_sq (g : 𝓢(V, ℂ)) : Integrable (fun x ↦ ‖g x‖ ^ 2) :=
   (g.memLp 2 two_ne_zero).integrable_norm_pow (p := 2) two_ne_zero
 
+/-- The integral of `conj f * f` is the squared `L²` norm. -/
 lemma integral_conj_mul_self (f : 𝓢(V, ℂ)) :
     ∫ x, conj (f x) * f x = ((∫ x, ‖f x‖ ^ 2 : ℝ) : ℂ) := by
   rw [← integral_complex_ofReal]
@@ -670,6 +675,7 @@ lemma coordMul_apply (j : Fin d) (a : EuclideanSpace ℝ (Fin d))
     coordMul j a f x = ((x j - a j : ℝ) : ℂ) * f x := by
   rw [coordMul, smulLeftCLM_apply_apply (hasTemperateGrowth_coord_sub j a), Complex.real_smul]
 
+/-- The squared modulus of `(x_j - a_j) f`. -/
 lemma norm_coordMul_sq (j : Fin d) (a : EuclideanSpace ℝ (Fin d))
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) (x : EuclideanSpace ℝ (Fin d)) :
     ‖coordMul j a f x‖ ^ 2 = (x j - a j) ^ 2 * ‖f x‖ ^ 2 := by
@@ -706,6 +712,7 @@ lemma lineDerivOp_coordMul_apply (j : Fin d) (a : EuclideanSpace ℝ (Fin d))
   push_cast
   ring
 
+/-- Integration by parts for `(x_j - a_j) f` against `∂_j f`. -/
 lemma integral_conj_coordMul_mul_lineDerivOp (j : Fin d) (a : EuclideanSpace ℝ (Fin d))
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) :
     ∫ x, conj (coordMul j a f x) * ∂_{stdBasis j} f x =
@@ -749,11 +756,13 @@ def shiftDeriv (j : Fin d) (b : EuclideanSpace ℝ (Fin d)) (f : 𝓢(EuclideanS
     𝓢(EuclideanSpace ℝ (Fin d), ℂ) :=
   ∂_{stdBasis j} f - (2 * π * Complex.I * (b j : ℝ)) • f
 
+/-- Formula for the shifted derivative `∂_j - 2π i b_j`. -/
 lemma shiftDeriv_apply (j : Fin d) (b : EuclideanSpace ℝ (Fin d))
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) (x : EuclideanSpace ℝ (Fin d)) :
     shiftDeriv j b f x = ∂_{stdBasis j} f x - (2 * π * Complex.I * (b j : ℝ)) * f x := by
   rw [shiftDeriv, sub_apply, smul_apply, smul_eq_mul]
 
+/-- On the Fourier side the shifted derivative is multiplication by `2π i (ξ_j - b_j)`. -/
 lemma fourier_shiftDeriv_apply (j : Fin d) (b : EuclideanSpace ℝ (Fin d))
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) (ξ : EuclideanSpace ℝ (Fin d)) :
     𝓕 (shiftDeriv j b f) ξ = (2 * π * Complex.I * ((ξ j - b j : ℝ) : ℂ)) * 𝓕 f ξ := by
@@ -764,6 +773,7 @@ lemma fourier_shiftDeriv_apply (j : Fin d) (b : EuclideanSpace ℝ (Fin d))
   push_cast
   ring
 
+/-- Plancherel's theorem for the shifted derivative. -/
 lemma integral_norm_sq_shiftDeriv (j : Fin d) (b : EuclideanSpace ℝ (Fin d))
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) :
     ∫ x, ‖shiftDeriv j b f x‖ ^ 2 = 4 * π ^ 2 * ∫ ξ, ‖coordMul j b (𝓕 f) ξ‖ ^ 2 := by
@@ -899,7 +909,7 @@ theorem fourier_laplacian_apply (f : 𝓢(V, E)) (ξ : V) :
   rw [smul_apply, smulLeftCLM_apply_apply (Function.hasTemperateGrowth_norm_sq _), smul_smul] at h1
   rw [h1, ← Complex.coe_smul]
   congr 1
-  ring
+  ring_nf
 
 /-- `𝓕(-Δf + c f)(ξ) = (c + 4π²|ξ|²) 𝓕f(ξ)` for Schwartz `f : 𝓢(V, ℂ)` and a real constant `c`
 (the Fourier symbol of the Helmholtz-type operator `-Δ + c`). -/

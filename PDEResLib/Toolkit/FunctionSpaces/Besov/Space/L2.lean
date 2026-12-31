@@ -1,7 +1,6 @@
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Fourier.LpSpace
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Space.Embeddings
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # `B^0_{2,2} = L²`
@@ -186,7 +185,8 @@ theorem blockOp_coe_Lp_two (j : ℕ) (h : Lp ℂ 2 (volume : Measure V)) :
   rw [blockOp, TemperedDistribution.fourierMultiplierCLM_apply,
     MeasureTheory.Lp.fourier_toTemperedDistribution_eq,
     ← MeasureTheory.Lp.toTemperedDistribution_smul_eq (p := ∞) (q := 2) (r := 2)
-      (χ.blockSchwartz j).hasTemperateGrowth ((χ.blockSchwartz j).memLp ∞ ENNReal.top_ne_zero volume),
+      (χ.blockSchwartz j).hasTemperateGrowth
+      ((χ.blockSchwartz j).memLp ∞ ENNReal.top_ne_zero volume),
     MeasureTheory.Lp.fourierInv_toTemperedDistribution_eq]
   rfl
 

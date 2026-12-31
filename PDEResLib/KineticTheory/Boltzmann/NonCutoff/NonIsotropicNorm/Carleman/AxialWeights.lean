@@ -23,6 +23,151 @@ private theorem axial_le_sq (R x : ℝ) (hx : x ∈ Ioo (0 : ℝ) 1) :
   exact lt_of_lt_of_le zero_lt_one
     (le_add_of_nonneg_right (mul_nonneg (sq_nonneg _) (by linarith)))
 
+/-- Bound of the integral over `(0, 1)` by `bracket R ^ (p - 1)` (step in the proof of
+`exists_lintegral_axial_bracket_weights_le`). -/
+private theorem exists_lintegral_axial_bracket_weights_le_step {p q : ℝ} (hq : 1 < q) {B : ℝ → ℝ≥0∞}
+    (hB_def : B = fun r ↦ ENNReal.ofReal (bracket r ^ (-q))) (hB : Measurable B) {M : ℝ≥0∞}
+    (hM_def : M = ∫⁻ r : ℝ, B r) {a : ℝ} (ha_def : a = min p 0 / 2) {N : ℝ≥0∞}
+    (hN_def : N = ∫⁻ x in Ioo (0 : ℝ) 1, ENNReal.ofReal ((1 - x) ^ a)) {C₁ : ℝ≥0∞}
+    (hC₁_def : C₁ = ENNReal.ofReal ((2 : ℝ) ^ (|p| + 1))) {C₂ : ℝ≥0∞}
+    (hC₂_def : C₂ = ENNReal.ofReal ((2 : ℝ) ^ q)) {C₃ : ℝ≥0∞}
+    (hC₃_def : C₃ = ENNReal.ofReal ((2 : ℝ) ^ (|p| + |p - 1|))) {R : ℝ} (hR : 0 ≤ R) {S : Set ℝ}
+    (hS_def : S = Ioo (0 : ℝ) 1) {U : ℝ} (hU_def : U = bracket R) (hU : 0 < U) (hU₁ : 1 ≤ U)
+    {T : ℝ → ℝ≥0∞}
+    (hT_def : T = fun x ↦ ENNReal.ofReal ((1 + R ^ 2 * (1 - x ^ 2)) ^ (p / 2) * bracket (R * x) ^
+    (-q))) (hT : ∀ x ∈ S,
+    let V := √(1 + R ^ 2 * (1 - x ^ 2));
+    T x = ENNReal.ofReal (V ^ p * bracket (R * x) ^ (-q))) (hW : ∀ x ∈ S,
+    let V := √(1 + R ^ 2 * (1 - x ^ 2));
+    1 ≤ V ∧ V ≤ U ∧ U * √(1 - x) ≤ V) (hR₁ : 1 ≤ R) : ∫⁻ x in Ioo 0 1, ENNReal.ofReal ((1 + R ^ 2 *
+    (1 - x ^ 2)) ^ (p / 2) * bracket (R * x) ^ (-q)) ≤ (C₁ * M + C₂ * N + C₃) * ENNReal.ofReal
+    (bracket R ^ (p - 1)) := by
+  subst hT_def hU_def hS_def hC₃_def hC₂_def hC₁_def hN_def ha_def hM_def hB_def
+  set B : ℝ → ℝ≥0∞ := fun r ↦ ENNReal.ofReal (bracket r ^ (-q)) with hB_def
+  set M : ℝ≥0∞ := ∫⁻ r : ℝ, B r with hM_def
+  set a : ℝ := min p 0 / 2 with ha_def
+  set N : ℝ≥0∞ := ∫⁻ x in Ioo (0 : ℝ) 1, ENNReal.ofReal ((1 - x) ^ a) with hN_def
+  set C₁ : ℝ≥0∞ := ENNReal.ofReal ((2 : ℝ) ^ (|p| + 1)) with hC₁_def
+  set C₂ : ℝ≥0∞ := ENNReal.ofReal ((2 : ℝ) ^ q) with hC₂_def
+  set C₃ : ℝ≥0∞ := ENNReal.ofReal ((2 : ℝ) ^ (|p| + |p - 1|)) with hC₃_def
+  set S : Set ℝ := Ioo (0 : ℝ) 1 with hS_def
+  set U : ℝ := bracket R with hU_def
+  set T : ℝ → ℝ≥0∞ := fun x ↦
+    ENNReal.ofReal ((1 + R ^ 2 * (1 - x ^ 2)) ^ (p / 2) * bracket (R * x) ^
+      (-q)) with hT_def
+  let L (x : ℝ) := ENNReal.ofReal ((2 : ℝ) ^ |p| * U ^ p) * B (R * x)
+  let E (x : ℝ) := ENNReal.ofReal ((2 : ℝ) ^ q * U ^ (p - q)) *
+    ENNReal.ofReal ((1 - x) ^ a)
+  have hL : Measurable L :=
+    measurable_const.mul (hB.comp (by fun_prop : Measurable fun x : ℝ ↦ R * x))
+  have hdom (x : ℝ) (hx : x ∈ S) : T x ≤ L x + E x := by
+    let V := Real.sqrt (1 + R ^ 2 * (1 - x ^ 2))
+    obtain ⟨hV₁, hVU, hUV⟩ := hW x hx
+    have hV : 0 < V := zero_lt_one.trans_le hV₁
+    have hT' : T x = ENNReal.ofReal (V ^ p * bracket (R * x) ^ (-q)) := hT x hx
+    rw [hT']
+    by_cases hx' : x ≤ 1 / 2
+    · have hl : U ≤ 2 * V := by
+        have hs : 1 / 2 ≤ Real.sqrt (1 - x) := by
+          rw [← sq_le_sq₀ (by norm_num : 0 ≤ (1 : ℝ) / 2) (Real.sqrt_nonneg _),
+            Real.sq_sqrt (by linarith)]
+          nlinarith
+        nlinarith [mul_le_mul_of_nonneg_left hs hU.le]
+      have hVp : V ^ p ≤ 2 ^ |p| * U ^ p := by
+        rcases le_or_gt 0 p with h | h
+        · exact (Real.rpow_le_rpow hV.le hVU h).trans
+            (le_mul_of_one_le_left (by positivity)
+              (Real.one_le_rpow (by norm_num) (abs_nonneg _)))
+        · have hh := Real.rpow_le_rpow_of_nonpos (by positivity : 0 < U / 2)
+            (by linarith : U / 2 ≤ V) h.le
+          rw [Real.div_rpow hU.le (by norm_num), div_eq_mul_inv, ← Real.rpow_neg (by norm_num),
+            ← abs_of_neg h, mul_comm] at hh
+          exact hh
+      refine le_trans ?_ le_self_add
+      dsimp [L, B]
+      rw [← ENNReal.ofReal_mul (by positivity)]
+      exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right hVp (bracket_rpow_nonneg _ _))
+    · have hs : U ≤ 2 * bracket (R * x) := by
+        have hx'' : R ≤ 2 * (R * x) := by
+          nlinarith [mul_nonneg hR (show 0 ≤ x - 1 / 2 by linarith)]
+        dsimp only [U]
+        rw [← sq_le_sq₀ (bracket_pos _).le (mul_nonneg (by norm_num) (bracket_pos _).le),
+          mul_pow, bracket_sq, bracket_sq,
+          Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]
+        nlinarith [pow_le_pow_left₀ hR hx'' 2]
+      have hlong := Real.rpow_le_rpow_of_nonpos (by positivity : 0 < U / 2)
+        (show U / 2 ≤ bracket (R * x) by linarith) (show -q ≤ 0 by linarith)
+      rw [Real.div_rpow hU.le (by norm_num), div_eq_mul_inv, ← Real.rpow_neg (by norm_num),
+        neg_neg] at hlong
+      have htrans : V ^ p ≤ U ^ p * (1 - x) ^ a := by
+        rcases le_or_gt 0 p with h | h
+        · simpa only [a, min_eq_right h, zero_div, Real.rpow_zero, mul_one] using
+            Real.rpow_le_rpow hV.le hVU h
+        · have hp' := Real.rpow_le_rpow_of_nonpos
+              (mul_pos hU (Real.sqrt_pos.2 (by linarith [hx.2]))) hUV h.le
+          have hh : Real.sqrt (1 - x) ^ p = (1 - x) ^ (p / 2) := by
+            rw [Real.sqrt_eq_rpow, ← Real.rpow_mul (sub_nonneg.mpr hx.2.le)]
+            congr 1
+            ring
+          rw [Real.mul_rpow hU.le (Real.sqrt_nonneg _), hh] at hp'
+          simpa only [a, min_eq_left h.le] using hp'
+      refine le_trans ?_ le_add_self
+      dsimp [E]
+      rw [← ENNReal.ofReal_mul (by positivity)]
+      apply ENNReal.ofReal_le_ofReal
+      calc
+        _ ≤ (U ^ p * (1 - x) ^ a) * (U ^ (-q) * 2 ^ q) :=
+          mul_le_mul htrans hlong (bracket_rpow_nonneg _ _)
+            (mul_nonneg (Real.rpow_nonneg hU.le _) (Real.rpow_nonneg (by linarith [hx.2]) _))
+        _ = _ := by rw [show p - q = p + (-q) by ring, Real.rpow_add hU]; ring
+  have hscale : (∫⁻ x : ℝ, B (R * x)) = ENNReal.ofReal (R⁻¹) * M := by
+    have hmeas : Measurable (fun x : ℝ ↦ R * x) := by fun_prop
+    have hr : 0 < R := zero_lt_one.trans_le hR₁
+    rw [← lintegral_map hB hmeas, Real.map_volume_mul_left hr.ne', lintegral_smul_measure]
+    simp [M, abs_of_pos hr]
+  have hC₁ : (∫⁻ x in S, L x) ≤ C₁ * M * ENNReal.ofReal (U ^ (p - 1)) := by
+    have hh : U ≤ 2 * R := by
+      have hn : 1 ≤ ‖R‖ := by simpa [Real.norm_eq_abs, abs_of_nonneg hR] using hR₁
+      simpa [Real.norm_eq_abs, abs_of_nonneg hR] using bracket_le_two_mul_norm hn
+    have hh' : R⁻¹ ≤ 2 * U⁻¹ := by
+      rw [inv_eq_one_div, div_le_iff₀ (zero_lt_one.trans_le hR₁)]
+      calc
+        1 = U⁻¹ * U := (inv_mul_cancel₀ hU.ne').symm
+        _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_left hh (inv_nonneg.mpr hU.le)]
+    dsimp only [L]
+    have hB' : Measurable fun x : ℝ ↦ B (R * x) := hB.comp (by fun_prop)
+    rw [lintegral_const_mul _ hB']
+    calc
+      _ ≤ ENNReal.ofReal (2 ^ |p| * U ^ p) * (∫⁻ x : ℝ, B (R * x)) :=
+        mul_le_mul_right (setLIntegral_le_lintegral _ _) _
+      _ ≤ ENNReal.ofReal (2 ^ |p| * U ^ p) * (ENNReal.ofReal (2 * U⁻¹) * M) := by
+        rw [hscale]
+        gcongr
+      _ = (ENNReal.ofReal (2 ^ |p| * U ^ p) * ENNReal.ofReal (2 * U⁻¹)) * M := by
+        rw [mul_assoc]
+      _ = (C₁ * ENNReal.ofReal (U ^ (p - 1))) * M := by
+        congr 1
+        dsimp only [C₁]
+        rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+        apply congrArg ENNReal.ofReal
+        rw [show p - 1 = p + (-1) by ring, Real.rpow_add hU, Real.rpow_neg_one,
+          Real.rpow_add (by norm_num : (0 : ℝ) < 2), Real.rpow_one]
+        ring
+      _ = _ := by ac_rfl
+  have hC₂ : (∫⁻ x in S, E x) ≤ C₂ * N * ENNReal.ofReal (U ^ (p - 1)) := by
+    dsimp only [E, C₂]
+    have hm : Measurable fun x : ℝ ↦ ENNReal.ofReal ((1 - x) ^ a) := by fun_prop
+    rw [lintegral_const_mul _ hm, ENNReal.ofReal_mul (by positivity), mul_right_comm]
+    exact mul_le_mul_right (ENNReal.ofReal_le_ofReal
+      (Real.rpow_le_rpow_of_exponent_le hU₁ (by linarith))) _
+  calc
+    _ ≤ ∫⁻ x in S, L x + E x := setLIntegral_mono' measurableSet_Ioo hdom
+    _ = _ + _ := lintegral_add_left hL E
+    _ ≤ (C₁ * M + C₂ * N) * ENNReal.ofReal (U ^ (p - 1)) := by
+      rw [add_mul]
+      exact add_le_add hC₁ hC₂
+    _ ≤ _ := mul_le_mul_left le_self_add _
+
 /-- On a half interval of axial directions, an integrable longitudinal
 weight gains one power while the transverse weight retains its exponent.
 The endpoint condition on the transverse exponent is (p > -2). -/
@@ -98,118 +243,8 @@ theorem exists_lintegral_axial_bracket_weights_le {p q : ℝ} (hp : -2 < p) (hq 
         Real.sq_sqrt (sub_nonneg.mpr hx.2.le), Real.sq_sqrt hz]
       nlinarith
   by_cases hR₁ : 1 ≤ R
-  · let L (x : ℝ) := ENNReal.ofReal ((2 : ℝ) ^ |p| * U ^ p) * B (R * x)
-    let E (x : ℝ) := ENNReal.ofReal ((2 : ℝ) ^ q * U ^ (p - q)) *
-      ENNReal.ofReal ((1 - x) ^ a)
-    have hL : Measurable L :=
-      measurable_const.mul (hB.comp (by fun_prop : Measurable fun x : ℝ ↦ R * x))
-    have hdom (x : ℝ) (hx : x ∈ S) : T x ≤ L x + E x := by
-      let V := Real.sqrt (1 + R ^ 2 * (1 - x ^ 2))
-      obtain ⟨hV₁, hVU, hUV⟩ := hW x hx
-      have hV : 0 < V := zero_lt_one.trans_le hV₁
-      have hT' : T x = ENNReal.ofReal (V ^ p * bracket (R * x) ^ (-q)) := hT x hx
-      rw [hT']
-      by_cases hx' : x ≤ 1 / 2
-      · have hl : U ≤ 2 * V := by
-          have hs : 1 / 2 ≤ Real.sqrt (1 - x) := by
-            rw [← sq_le_sq₀ (by norm_num : 0 ≤ (1 : ℝ) / 2) (Real.sqrt_nonneg _),
-              Real.sq_sqrt (by linarith)]
-            nlinarith
-          nlinarith [mul_le_mul_of_nonneg_left hs hU.le]
-        have hVp : V ^ p ≤ 2 ^ |p| * U ^ p := by
-          rcases le_or_gt 0 p with h | h
-          · exact (Real.rpow_le_rpow hV.le hVU h).trans
-              (le_mul_of_one_le_left (by positivity)
-                (Real.one_le_rpow (by norm_num) (abs_nonneg _)))
-          · have hh := Real.rpow_le_rpow_of_nonpos (by positivity : 0 < U / 2)
-              (by linarith : U / 2 ≤ V) h.le
-            rw [Real.div_rpow hU.le (by norm_num), div_eq_mul_inv, ← Real.rpow_neg (by norm_num),
-              ← abs_of_neg h, mul_comm] at hh
-            exact hh
-        refine le_trans ?_ le_self_add
-        dsimp [L, B]
-        rw [← ENNReal.ofReal_mul (by positivity)]
-        exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right hVp (bracket_rpow_nonneg _ _))
-      · have hs : U ≤ 2 * bracket (R * x) := by
-          have hx'' : R ≤ 2 * (R * x) := by
-            nlinarith [mul_nonneg hR (show 0 ≤ x - 1 / 2 by linarith)]
-          dsimp only [U]
-          rw [← sq_le_sq₀ (bracket_pos _).le (mul_nonneg (by norm_num) (bracket_pos _).le),
-            mul_pow, bracket_sq, bracket_sq,
-            Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]
-          nlinarith [pow_le_pow_left₀ hR hx'' 2]
-        have hlong := Real.rpow_le_rpow_of_nonpos (by positivity : 0 < U / 2)
-          (show U / 2 ≤ bracket (R * x) by linarith) (show -q ≤ 0 by linarith)
-        rw [Real.div_rpow hU.le (by norm_num), div_eq_mul_inv, ← Real.rpow_neg (by norm_num),
-          neg_neg] at hlong
-        have htrans : V ^ p ≤ U ^ p * (1 - x) ^ a := by
-          rcases le_or_gt 0 p with h | h
-          · simpa only [a, min_eq_right h, zero_div, Real.rpow_zero, mul_one] using
-              Real.rpow_le_rpow hV.le hVU h
-          · have hp' := Real.rpow_le_rpow_of_nonpos
-                (mul_pos hU (Real.sqrt_pos.2 (by linarith [hx.2]))) hUV h.le
-            have hh : Real.sqrt (1 - x) ^ p = (1 - x) ^ (p / 2) := by
-              rw [Real.sqrt_eq_rpow, ← Real.rpow_mul (sub_nonneg.mpr hx.2.le)]
-              congr 1
-              ring
-            rw [Real.mul_rpow hU.le (Real.sqrt_nonneg _), hh] at hp'
-            simpa only [a, min_eq_left h.le] using hp'
-        refine le_trans ?_ le_add_self
-        dsimp [E]
-        rw [← ENNReal.ofReal_mul (by positivity)]
-        apply ENNReal.ofReal_le_ofReal
-        calc
-          _ ≤ (U ^ p * (1 - x) ^ a) * (U ^ (-q) * 2 ^ q) :=
-            mul_le_mul htrans hlong (bracket_rpow_nonneg _ _)
-              (mul_nonneg (Real.rpow_nonneg hU.le _) (Real.rpow_nonneg (by linarith [hx.2]) _))
-          _ = _ := by rw [show p - q = p + (-q) by ring, Real.rpow_add hU]; ring
-    have hscale : (∫⁻ x : ℝ, B (R * x)) = ENNReal.ofReal (R⁻¹) * M := by
-      have hmeas : Measurable (fun x : ℝ ↦ R * x) := by fun_prop
-      have hr : 0 < R := zero_lt_one.trans_le hR₁
-      rw [← lintegral_map hB hmeas, Real.map_volume_mul_left hr.ne', lintegral_smul_measure]
-      simp [M, abs_of_pos hr]
-    have hC₁ : (∫⁻ x in S, L x) ≤ C₁ * M * ENNReal.ofReal (U ^ (p - 1)) := by
-      have hh : U ≤ 2 * R := by
-        have hn : 1 ≤ ‖R‖ := by simpa [Real.norm_eq_abs, abs_of_nonneg hR] using hR₁
-        simpa [Real.norm_eq_abs, abs_of_nonneg hR] using bracket_le_two_mul_norm hn
-      have hh' : R⁻¹ ≤ 2 * U⁻¹ := by
-        rw [inv_eq_one_div, div_le_iff₀ (zero_lt_one.trans_le hR₁)]
-        calc
-          1 = U⁻¹ * U := (inv_mul_cancel₀ hU.ne').symm
-          _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_left hh (inv_nonneg.mpr hU.le)]
-      dsimp only [L]
-      have hB' : Measurable fun x : ℝ ↦ B (R * x) := hB.comp (by fun_prop)
-      rw [lintegral_const_mul _ hB']
-      calc
-        _ ≤ ENNReal.ofReal (2 ^ |p| * U ^ p) * (∫⁻ x : ℝ, B (R * x)) :=
-          mul_le_mul_right (setLIntegral_le_lintegral _ _) _
-        _ ≤ ENNReal.ofReal (2 ^ |p| * U ^ p) * (ENNReal.ofReal (2 * U⁻¹) * M) := by
-          rw [hscale]
-          gcongr
-        _ = (ENNReal.ofReal (2 ^ |p| * U ^ p) * ENNReal.ofReal (2 * U⁻¹)) * M := by
-          rw [mul_assoc]
-        _ = (C₁ * ENNReal.ofReal (U ^ (p - 1))) * M := by
-          congr 1
-          dsimp only [C₁]
-          rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
-          apply congrArg ENNReal.ofReal
-          rw [show p - 1 = p + (-1) by ring, Real.rpow_add hU, Real.rpow_neg_one,
-            Real.rpow_add (by norm_num : (0 : ℝ) < 2), Real.rpow_one]
-          ring
-        _ = _ := by ac_rfl
-    have hC₂ : (∫⁻ x in S, E x) ≤ C₂ * N * ENNReal.ofReal (U ^ (p - 1)) := by
-      dsimp only [E, C₂]
-      have hm : Measurable fun x : ℝ ↦ ENNReal.ofReal ((1 - x) ^ a) := by fun_prop
-      rw [lintegral_const_mul _ hm, ENNReal.ofReal_mul (by positivity), mul_right_comm]
-      exact mul_le_mul_right (ENNReal.ofReal_le_ofReal
-        (Real.rpow_le_rpow_of_exponent_le hU₁ (by linarith))) _
-    calc
-      _ ≤ ∫⁻ x in S, L x + E x := setLIntegral_mono' measurableSet_Ioo hdom
-      _ = _ + _ := lintegral_add_left hL E
-      _ ≤ (C₁ * M + C₂ * N) * ENNReal.ofReal (U ^ (p - 1)) := by
-        rw [add_mul]
-        exact add_le_add hC₁ hC₂
-      _ ≤ _ := mul_le_mul_left le_self_add _
+  · exact exists_lintegral_axial_bracket_weights_le_step hq rfl hB rfl rfl rfl rfl rfl rfl hR rfl
+      rfl hU hU₁ rfl hT hW hR₁
   · have hU₂ : U ≤ 2 := bracket_le_two_of_norm_le_one (by
       simpa [Real.norm_eq_abs, abs_of_nonneg hR] using (le_of_not_ge hR₁))
     have hsmall (x : ℝ) (hx : x ∈ S) : T x ≤ C₃ * ENNReal.ofReal (U ^ (p - 1)) := by

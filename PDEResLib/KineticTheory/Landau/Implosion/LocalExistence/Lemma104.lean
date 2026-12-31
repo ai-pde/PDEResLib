@@ -1,10 +1,9 @@
 import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.Theorem101
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!
 # Local well-posedness: Lemma 10.4 (BCGJVY App. C.4)
 
-Part of `KineticTheory/Landau/Implosion/LocalExistence.lean`. Auxiliary calculus on phase space
+Part of `KineticTheory/Landau/Implosion/LocalExistence/All.lean`. Auxiliary calculus on phase space
 (`lwp_*`) and Lemma 10.4: the weighted diffusion `deltaW` (10.24), `deltaW_inner`,
 `deltaW_inner_k` (10.25a)–(10.25b).
 -/
@@ -139,7 +138,7 @@ def diffWeight (B' : Background) (s : ℝ) (h : PhaseFn) : PhaseFn :=
 
 /-- **BCGJVY Lemma 10.4, (10.25a)** (integration by parts, App. C.4): for smooth compactly
 supported `h`, `⟨Δ_W h, h⟩_{Y_{η̄}} = −‖⟨X⟩⟨V̊⟩²h‖²_{Y¹_{η̄}}`. -/
-theorem deltaW_inner (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (hν : 0 < ν)
+theorem deltaW_inner (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (hν : 0 ≤ ν)
     (h : PhaseFn) (hh : ContDiff ℝ (⊤ : ℕ∞) (fun p : Vel 3 × Vel 3 ↦ h p.1 p.2))
     (hsupp : HasCompactSupport (fun p : Vel 3 × Vel 3 ↦ h p.1 p.2)) :
     B'.YkInner Wt s ν 0 (etaBar B'.r) (deltaW B' Wt s ν h) h =
@@ -188,7 +187,7 @@ theorem deltaW_inner (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (hν : 
     have hdW : deltaW B' Wt s ν h X V = -ν⁻¹ * bracket X ^ 2 * bracket (B'.Vring s X V) ^ 4 *
         h X V +
         bracket X ^ (1 - η) * bracket (B'.Vring s X V) ^ 2 * S := by
-      show -ν⁻¹ * bracket X ^ 2 * bracket (B'.Vring s X V) ^ 4 * h X V +
+      change -ν⁻¹ * bracket X ^ 2 * bracket (B'.Vring s X V) ^ 4 * h X V +
         bracket X ^ (1 - η) * bracket (B'.Vring s X V) ^ 2 *
           ∑ i : Fin 3, (pdX i (fun Y W ↦ Wt.φ Y ^ 2 * bracket Y ^ η * pdX i q Y W) X V +
             pdV i (fun Y W ↦ B'.Cs s Y ^ 2 * bracket Y ^ η * pdV i q Y W) X V) = _
@@ -332,7 +331,7 @@ theorem deltaW_inner (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (hν : 
   have hcV : ∀ i : Fin 3, Background.yCoeff ν 1 0 (Pi.single i 1) = 1 := fun i ↦ by
     simp [Background.yCoeff, Implosion.Background.FMAux.miabs_zero,
         Implosion.Background.tt_abs_single, lwp_fact_zero]
-  rw [lwp_YkNormSq_toReal B' Wt s hν.le 1 η q hfin, lwp_miPairs_one,
+  rw [lwp_YkNormSq_toReal B' Wt s hν 1 η q hfin, lwp_miPairs_one,
     Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_insert (by decide),
     Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_insert (by decide),
     Finset.sum_singleton, hL]
@@ -342,7 +341,7 @@ theorem deltaW_inner (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (hν : 
 /-- (10.25b) for `k ≥ 1` (BCGJVY App. C.4): the commutators `[D_{α,β}, Δ_W]` are lower order,
 `|⟨[D_{α,β}, Δ_W] h, D_{α,β} h⟩| ≤ ¼‖⟨X⟩⟨V̊⟩²h‖²_{Y^{k+1}_{η̄}} + C_k ‖⟨X⟩⟨V̊⟩²h‖²_{Y^k_{η̄}}`
 (derivatives of `φ₁, C̄_s, ⟨X⟩, ⟨V̊⟩`, Lemma C.2/Corollary C.3), summed with (10.25a) for each
-`D_{α,β} h`. -/
+`D_{α,β} h`. **Not proved yet**; only `deltaW_inner_k` uses it. -/
 theorem deltaW_inner_k_pos (B : Background) (Wt : SpatialWeight) (ν : ℝ) (hν : 0 < ν)
     (hν1 : ν ≤ 1) (k : ℕ) (hk : 0 < k) : ∃ Ck : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 ≤ s →
       ∀ h : PhaseFn, ContDiff ℝ (⊤ : ℕ∞) (fun p : Vel 3 × Vel 3 ↦ h p.1 p.2) →
@@ -364,7 +363,7 @@ theorem deltaW_inner_k (B : Background) (Wt : SpatialWeight) (ν : ℝ) (hν : 0
             Ck * (B'.YkNormSq Wt s ν k (etaBar B'.r) (diffWeight B' s h)).toReal) := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · refine ⟨0, fun B' _ s _ h hh hsupp ↦ ?_⟩
-    rw [deltaW_inner B' Wt s ν hν h hh hsupp, ite_eq_left rfl, add_zero]
+    rw [deltaW_inner B' Wt s ν hν.le h hh hsupp, ite_eq_left rfl, add_zero]
     have := ENNReal.toReal_nonneg
       (a := B'.YkNormSq Wt s ν (0 + 1) (etaBar B'.r) (diffWeight B' s h))
     linarith

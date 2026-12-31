@@ -1,5 +1,4 @@
 import PDEResLib.ConvexIntegration.Transport.SmoothFamilies
-import PDEResLib.ConvexIntegration.Torus.LpTools
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
@@ -87,7 +86,7 @@ section construction
 noncomputable def sabs (ε a : ℝ) : ℝ := Real.sqrt (ε ^ 2 + a ^ 2) - ε
 
 /-- If `0 ≤ ε`, then `sabs ε a` is nonnegative. -/
-theorem sabs_nonneg {ε : ℝ} (_hε : 0 ≤ ε) (a : ℝ) : 0 ≤ sabs ε a := by
+theorem sabs_nonneg {ε : ℝ} (a : ℝ) : 0 ≤ sabs ε a := by
   unfold sabs
   have : ε ≤ Real.sqrt (ε ^ 2 + a ^ 2) :=
     Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg a])
@@ -130,7 +129,7 @@ theorem norm_sub_le_sum_sabs {ε : ℝ} (hε : 0 ≤ ε) (v : Fin d → ℝ) :
     rw [hnorm]
     calc |v j₀| - ε ≤ sabs ε (v j₀) := abs_sub_le_sabs ε _
       _ ≤ ∑ j, sabs ε (v j) := Finset.single_le_sum (f := fun j ↦ sabs ε (v j))
-          (fun j _ ↦ sabs_nonneg hε _) (Finset.mem_univ j₀)
+          (fun j _ ↦ sabs_nonneg _) (Finset.mem_univ j₀)
 
 /-- If `0 ≤ ε`, then `∑ j, sabs ε (v j)` is bounded above by `d * ‖v‖`. -/
 theorem sum_sabs_le {ε : ℝ} (hε : 0 ≤ ε) (v : Fin d → ℝ) : ∑ j, sabs ε (v j) ≤ d * ‖v‖ := by
@@ -210,7 +209,7 @@ theorem exists_defectCutoff (hR : IsSmoothPeriodic R₀) {δ : ℝ} (hδ : 0 < �
       rw [div_lt_one hba] at hlt
       linarith
     have := hlow t
-    show N t ≤ δ / 4
+    change N t ≤ δ / 4
     linarith
   · -- vanishing near the zeros of `R₀`
     intro t ht

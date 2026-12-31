@@ -1,5 +1,4 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.SelfSimilar
-import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # The linearized Euler equations around the (modified) imploding profile (BCGJVY §3.2, App. A)
@@ -58,7 +57,7 @@ micro part `M₁^{1/2}F̃_m = M_{ρ,U,Θ} − M − M₁^{1/2}F̃_M` has the exp
   3C̄_s∇C̄_s)`), `Erho_eq`, `EP_eq` (`E_ρ = E_P = 3E_C`), `EU_eq_of_vel`
   (`E_U = C̄_s⁻¹(3C̄_s∇C̄_s − 3C̄∇C̄)`);
 * the modified profile (2.13)–(2.14): `Rs`, `cutoffR`, `modSound`, `ImplodingProfile.modBg`
-  (positivity `modSound_pos`, joint differentiability `differentiableAt_modSound`), with the exact
+  (positivity `modSound_pos`), with the exact
   error formula `ImplodingProfile.modBg_Cs_mul_EC` (BCGJVY, proof of Lemma A.1, p. 119)
 
     `C̄_s E_C = ⅓(1 − χ_{R_s})(∇·Ū)R_s^{−r+1} − (R_s^{−r+1} − C̄)Ū·∇χ_{R_s}`
@@ -310,18 +309,21 @@ local macro "decomp_U_coord_tac" : tactic => `(tactic| (
     field_simp
     ring))
 
+/-- The first component of the decomposition of the projected velocity equation. -/
 private theorem decomp_U_coord0 :
     (bg.projU ρ U P s X).ofLp 0 = (dS (bg.pertU ρ U) s X -
       bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X + (bg.Cs s X ^ 3) • bg.EU s X +
       bg.NU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X).ofLp 0 := by
   decomp_U_coord_tac
 
+/-- The second component of the decomposition of the projected velocity equation. -/
 private theorem decomp_U_coord1 :
     (bg.projU ρ U P s X).ofLp 1 = (dS (bg.pertU ρ U) s X -
       bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X + (bg.Cs s X ^ 3) • bg.EU s X +
       bg.NU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X).ofLp 1 := by
   decomp_U_coord_tac
 
+/-- The third component of the decomposition of the projected velocity equation. -/
 private theorem decomp_U_coord2 :
     (bg.projU ρ U P s X).ofLp 2 = (dS (bg.pertU ρ U) s X -
       bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X + (bg.Cs s X ^ 3) • bg.EU s X +
@@ -341,8 +343,8 @@ private theorem decomp_U_aux :
 
 end decompU
 
--- measured: 640807 heartbeats (`#count_heartbeats`, Lean/Mathlib v4.36)
 set_option maxHeartbeats 770000 in
+-- measured: 640807 heartbeats (`#count_heartbeats`, Lean/Mathlib v4.36)
 /-- The `P̃`- and `B̃`-identities, with jets. -/
 private theorem decomp_PB_aux {ρ P : ℝ → R3 → ℝ} {U : ℝ → R3 → R3} {s : ℝ} {X : R3}
     {rS cS pS : ℝ} {rX cX pX : Fin 3 → ℝ} {US : R3} {UX : Fin 3 → R3}
@@ -653,17 +655,17 @@ theorem Rs_pos {R0 : ℝ} (hR0 : 0 < R0) (cx s : ℝ) : 0 < Rs R0 cx s :=
   mul_pos hR0 (Real.exp_pos _)
 
 /-- `R_s^{−r+1} = R₀^{−r+1} e^{c̄_v s}`. -/
-theorem Rs_rpow (P : ImplodingProfile) {R0 : ℝ} (hR0 : 0 < R0) (s : ℝ) :
+theorem Rs_rpow (P : ImplodingProfile) {R0 : ℝ} (hR0 : 0 ≤ R0) (s : ℝ) :
     Rs R0 P.cx s ^ (-P.r + 1) = R0 ^ (-P.r + 1) * Real.exp (P.cv * s) := by
   have hr : P.r ≠ 0 := by linarith [P.one_lt_r]
-  rw [Rs, Real.mul_rpow hR0.le (Real.exp_pos _).le, ← Real.exp_mul]
+  rw [Rs, Real.mul_rpow hR0 (Real.exp_pos _).le, ← Real.exp_mul]
   congr 2
   simp only [ImplodingProfile.cx, ImplodingProfile.cv]
   field_simp
   ring
 
 /-- `∂ₛ R_s^{−r+1} = c̄_v R_s^{−r+1}`. -/
-theorem hasDerivAt_Rs_rpow (P : ImplodingProfile) {R0 : ℝ} (hR0 : 0 < R0) (s : ℝ) :
+theorem hasDerivAt_Rs_rpow (P : ImplodingProfile) {R0 : ℝ} (hR0 : 0 ≤ R0) (s : ℝ) :
     HasDerivAt (fun τ ↦ Rs R0 P.cx τ ^ (-P.r + 1)) (P.cv * Rs R0 P.cx s ^ (-P.r + 1)) s := by
   rw [show (fun τ ↦ Rs R0 P.cx τ ^ (-P.r + 1)) = fun τ ↦ R0 ^ (-P.r + 1) *
     Real.exp (P.cv * τ) from funext (Rs_rpow P hR0)]
@@ -735,7 +737,7 @@ theorem modBg_Cs_mul_EC {χ : R3 → ℝ} {R0 : ℝ} (hR0 : 0 < R0) {s : ℝ} {X
           fderiv ℝ (cutoffR χ (Rs R0 P.cx s)) X (velField P.U X) := by
   set R := Rs R0 P.cx s with hR
   have hχt := hasDerivAt_cutoffR hχ
-  have hK := hasDerivAt_Rs_rpow P hR0 s
+  have hK := hasDerivAt_Rs_rpow P hR0.le s
   have hχx := hasFDerivAt_cutoffR hχ
   have hCb : HasFDerivAt (soundField P.C) (fderiv ℝ (soundField P.C) X) X :=
     ((P.contDiff_sound.differentiable (by simp)) X).hasFDerivAt

@@ -1,8 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 
-open MeasureTheory ENNReal Filter Topology NNReal
-
 /-! # Abstract weak-limit tools
 
 No PDE content: weak-to-CLM convergence and weak-limit identification over a bare real
@@ -11,6 +9,10 @@ concrete Bochner spaces only at the point of use), the fundamental lemma of the 
 of variations on `[0,T]`, and dominated-integrability helpers.
 Used by `PDE.Methods.Galerkin.Parabolic.LimitPassage`. -/
 
+open MeasureTheory ENNReal Filter Topology NNReal
+
+/-- If the inner products with every vector converge, then every continuous linear functional
+converges. -/
 lemma clm_tendsto_of_tendsto_inner
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     (Λ : E →L[ℝ] ℝ) {xseq : ℕ → E} {x : E}
@@ -42,21 +44,21 @@ zero a.e.  This is Mathlib's `ae_eq_zero_of_integral_contDiff_smul_eq_zero` tran
 restricted measure on `[0,T]`; the `C¹`-vs-`C∞` and boundary bookkeeping is the reason it is
 fielded here. -/
 lemma fundamental_lemma_cov {T : ℝ} (h : ℝ → ℝ)
-    (hint : IntegrableOn h (Set.Icc (0:ℝ) T))
+    (hint : IntegrableOn h (Set.Icc (0 : ℝ) T))
     (H : ∀ φ : ℝ → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Set.Ioo 0 T →
-      ∫ t in Set.Icc (0:ℝ) T, φ t * h t = 0) :
-    ∀ᵐ t ∂(volume.restrict (Set.Icc (0:ℝ) T)), h t = 0 := by
+      ∫ t in Set.Icc (0 : ℝ) T, φ t * h t = 0) :
+    ∀ᵐ t ∂(volume.restrict (Set.Icc (0 : ℝ) T)), h t = 0 := by
   -- `h = 0` a.e. on the open interior `Ioo 0 T` (Mathlib's fundamental lemma on open sets; the
   -- `C¹` test functions of `H` include all `C∞` ones).
-  have hres : ∀ᵐ x ∂(volume.restrict (Set.Icc (0:ℝ) T)), x ∈ Set.Ioo (0:ℝ) T → h x = 0 := by
+  have hres : ∀ᵐ x ∂(volume.restrict (Set.Icc (0 : ℝ) T)), x ∈ Set.Ioo (0 : ℝ) T → h x = 0 := by
     refine isOpen_Ioo.ae_eq_zero_of_integral_contDiff_smul_eq_zero
       (hint.locallyIntegrable.locallyIntegrableOn _) ?_
     intro g g_diff g_supp g_tsupp
     simpa only [smul_eq_mul] using H g (g_diff.of_le (by norm_num)) g_supp g_tsupp
   -- a.e. point of `Icc 0 T` lies in `Ioo 0 T` (the boundary `{0,T}` is null).
-  have haeIoo : ∀ᵐ x ∂(volume.restrict (Set.Icc (0:ℝ) T)), x ∈ Set.Ioo (0:ℝ) T := by
+  have haeIoo : ∀ᵐ x ∂(volume.restrict (Set.Icc (0 : ℝ) T)), x ∈ Set.Ioo (0 : ℝ) T := by
     rw [ae_restrict_iff' measurableSet_Icc]
-    filter_upwards [Ioo_ae_eq_Icc (a := (0:ℝ)) (b := T)] with x hx hxIcc
+    filter_upwards [Ioo_ae_eq_Icc (a := (0 : ℝ)) (b := T)] with x hx hxIcc
     exact hx.mpr hxIcc
   filter_upwards [hres, haeIoo] with x h1 h2
   exact h1 h2
@@ -76,22 +78,22 @@ lemma clm_tendsto_of_weak {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
 
 /-- Finiteness of the restricted time measure on `[0,T]`. -/
 instance isFiniteMeasure_restrict_Icc {T : ℝ} :
-    IsFiniteMeasure (volume.restrict (Set.Icc (0:ℝ) T)) :=
+    IsFiniteMeasure (volume.restrict (Set.Icc (0 : ℝ) T)) :=
   ⟨by rw [Measure.restrict_apply_univ]; exact measure_Icc_lt_top⟩
 
-/-- int(f*g) = 0 and f not 0, implies g = 0 a.e.-/
+/-- int(f*g) = 0 and f not 0, implies g = 0 a.e. -/
 lemma dominated_time_integrable {T : ℝ} (φ h g : ℝ → ℝ) (C : ℝ)
-    (hφm : Measurable φ) (hφb : ∀ t, |φ t| ≤ C)
-    (hmeas : AEStronglyMeasurable h (volume.restrict (Set.Icc (0:ℝ) T)))
-    (hg : Integrable g (volume.restrict (Set.Icc (0:ℝ) T)))
-    (hbound : ∀ᵐ t ∂(volume.restrict (Set.Icc (0:ℝ) T)), |h t| ≤ g t) :
-    IntegrableOn (fun t ↦ φ t * h t) (Set.Icc (0:ℝ) T) := by
-  have hh_int : Integrable h (volume.restrict (Set.Icc (0:ℝ) T)) := by
+    (hφm : AEStronglyMeasurable φ (volume.restrict (Set.Icc 0 T))) (hφb : ∀ t, |φ t| ≤ C)
+    (hmeas : AEStronglyMeasurable h (volume.restrict (Set.Icc (0 : ℝ) T)))
+    (hg : Integrable g (volume.restrict (Set.Icc (0 : ℝ) T)))
+    (hbound : ∀ᵐ t ∂(volume.restrict (Set.Icc (0 : ℝ) T)), |h t| ≤ g t) :
+    IntegrableOn (fun t ↦ φ t * h t) (Set.Icc (0 : ℝ) T) := by
+  have hh_int : Integrable h (volume.restrict (Set.Icc (0 : ℝ) T)) := by
     refine Integrable.mono' hg hmeas ?_
     filter_upwards [hbound] with t ht
     rw [Real.norm_eq_abs]; exact ht
   refine Integrable.mono' (hh_int.norm.const_mul C)
-    (hφm.aestronglyMeasurable.mul hmeas) ?_
+    (hφm.mul hmeas) ?_
   filter_upwards with t
   rw [Real.norm_eq_abs, abs_mul, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (hφb t) (abs_nonneg _)

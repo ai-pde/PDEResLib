@@ -497,7 +497,7 @@ theorem yCoeff_le_fact' {ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1) {k k' : ℕ}
 omit hγ hc ht B Wt in
 /-- Assume `0 ≤ A`, `0 ≤ Bc`, `0 ≤ M`, `0 ≤ x`, `0 ≤ y`, and `A ≤ M * Bc`. Then `A * x * y` is
 bounded above by `√M * (√Bc * x) * (√A * y)`. -/
-theorem coef_split {A Bc M x y : ℝ} (hA : 0 ≤ A) (_hB : 0 ≤ Bc) (hM : 0 ≤ M) (hx : 0 ≤ x)
+theorem coef_split {A Bc M x y : ℝ} (hA : 0 ≤ A) (hM : 0 ≤ M) (hx : 0 ≤ x)
     (hy : 0 ≤ y) (h : A ≤ M * Bc) : A * x * y ≤ √M * (√Bc * x) * (√A * y) := by
   have h1 : √A ≤ √M * √Bc := by rw [← Real.sqrt_mul hM]; exact Real.sqrt_le_sqrt h
   have hA' : A = √A * √A := (Real.mul_self_sqrt hA).symm
@@ -615,7 +615,7 @@ theorem term_low {KL : ℕ} (hKL : KL = 22) {η η₁ η₂ : ℝ} {ν : ℝ} (h
         B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η h := by
   obtain ⟨hab, -⟩ := abs_le_of_leibniz hq
   have hpk := (PhaseCalc.mem_miPairs).1 hp
-  have hpos := Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2
+  have hpos := Implosion.Background.yCoeff_nonneg_ml hν.le k p.1 p.2
   set Nf := B'.YkNorm Wt s ν KL η₁ f
   set Ng := B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η₂ g
   set Nh := B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η h
@@ -625,7 +625,7 @@ theorem term_low {KL : ℕ} (hKL : KL = 22) {η η₁ η₂ : ℝ} {ν : ℝ} (h
   have hfinf := (YkNormSq_lt_top Wt B hf B' hB' hs ν KL).ne
   have hfing := (YkLamNormSq_lt_top hγ hc ht Wt hg B' hs ν k).ne
   have hfinh := (YkLamNormSq_lt_top hγ hc ht Wt hh B' hs ν k).ne
-  have hH := sqrt_yC_mul_YLam_le hγ hc ht Wt B' s hν k η h hfinh hp
+  have hH := sqrt_yC_mul_YLam_le hγ hc ht Wt B' s hν.le k η h hfinh hp
   have hfact : (p.1.abs.factorial : ℝ) ≤ M := hM _ (by omega)
   have hsq : √(p.1.abs.factorial : ℝ) ≤ √M := Real.sqrt_le_sqrt hfact
   have hsM : 0 ≤ √M := Real.sqrt_nonneg _
@@ -635,9 +635,9 @@ theorem term_low {KL : ℕ} (hKL : KL = 22) {η η₁ η₂ : ℝ} {ν : ℝ} (h
     have hNf1 : B'.YkNorm Wt s 1 (q.1.1.abs + q.1.2.abs + 3) η₁ f ≤ Nf :=
       YkNorm_mono Wt B' s hν hν1 hcase η₁ f hfinf
     have hb : q.2 ∈ miPairs k := by rw [PhaseCalc.mem_miPairs]; omega
-    have hG := sqrt_yC_mul_YLam_le hγ hc ht Wt B' s hν k η₂ g hfing hb
+    have hG := sqrt_yC_mul_YLam_le hγ hc ht Wt B' s hν.le k η₂ g hfing hb
     have hc1 := yCoeff_le_fact' (p := p) (q := q.2) (k := k) (k' := k) hν hν1 (by omega)
-    have hsplit := coef_split hpos (Implosion.Background.yCoeff_nonneg_ml hν k q.2.1 q.2.2)
+    have hsplit := coef_split hpos
         (Nat.cast_nonneg _)
       (Real.sqrt_nonneg (B'.YLamNormSq (landau γ hγ hc ht) s η₂ (B'.Dab Wt s q.2.1 q.2.2 g)).toReal)
       (Real.sqrt_nonneg (B'.YLamNormSq (landau γ hγ hc ht) s η (B'.Dab Wt s p.1 p.2 h)).toReal) hc1
@@ -651,7 +651,7 @@ theorem term_low {KL : ℕ} (hKL : KL = 22) {η η₁ η₂ : ℝ} {ν : ℝ} (h
           √(B'.YLamNormSq (landau γ hγ hc ht) s η (B'.Dab Wt s p.1 p.2 h)).toReal) := by ring
       _ ≤ KA * Nf * (√(p.1.abs.factorial : ℝ) * Ng * Nh) := by
           refine mul_le_mul (mul_le_mul_of_nonneg_left hNf1 hKA) (hsplit.trans ?_)
-            (mul_nonneg (mul_nonneg (Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2)
+            (mul_nonneg (mul_nonneg (Implosion.Background.yCoeff_nonneg_ml hν.le k p.1 p.2)
                 (Real.sqrt_nonneg _))
               (Real.sqrt_nonneg _)) (mul_nonneg hKA hNf)
           exact mul_le_mul (mul_le_mul_of_nonneg_left hG (Real.sqrt_nonneg _)) hH
@@ -667,10 +667,10 @@ theorem term_low {KL : ℕ} (hKL : KL = 22) {η η₁ η₂ : ℝ} {ν : ℝ} (h
     have hNg1 : B'.YkLamNorm (landau γ hγ hc ht) Wt s 1 (q.2.1.abs + q.2.2.abs + 4) η₂ g ≤ Ng :=
       YkLamNorm_mono hγ hc ht Wt B' s hν hν1 hb4 η₂ g hfing
     have ha : q.1 ∈ miPairs KL := by rw [PhaseCalc.mem_miPairs]; omega
-    have hF := sqrt_yC_mul_Y_le Wt B' s hν KL η₁ f hfinf ha
+    have hF := sqrt_yC_mul_Y_le Wt B' s hν.le KL η₁ f hfinf ha
     have hc1 := yCoeff_le_fact' (p := p) (q := q.1) (k := k) (k' := KL) hν hν1
       (by omega)
-    have hsplit := coef_split hpos (Implosion.Background.yCoeff_nonneg_ml hν KL q.1.1 q.1.2)
+    have hsplit := coef_split hpos
         (Nat.cast_nonneg _)
       (Real.sqrt_nonneg (YNormSq η₁ (B'.Dab Wt s q.1.1 q.1.2 f)).toReal)
       (Real.sqrt_nonneg (B'.YLamNormSq (landau γ hγ hc ht) s η (B'.Dab Wt s p.1 p.2 h)).toReal) hc1
@@ -686,7 +686,7 @@ theorem term_low {KL : ℕ} (hKL : KL = 22) {η η₁ η₂ : ℝ} {ν : ℝ} (h
           √(B'.YLamNormSq (landau γ hγ hc ht) s η (B'.Dab Wt s p.1 p.2 h)).toReal) := by ring
       _ ≤ KB * Ng * (√(p.1.abs.factorial : ℝ) * Nf * Nh) := by
           refine mul_le_mul (mul_le_mul_of_nonneg_left hNg1 hKB) (hsplit.trans ?_)
-            (mul_nonneg (mul_nonneg (Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2)
+            (mul_nonneg (mul_nonneg (Implosion.Background.yCoeff_nonneg_ml hν.le k p.1 p.2)
                 (Real.sqrt_nonneg _))
               (Real.sqrt_nonneg _)) (mul_nonneg hKB hNg)
           exact mul_le_mul (mul_le_mul_of_nonneg_left hF (Real.sqrt_nonneg _)) hH
@@ -729,9 +729,9 @@ theorem low_core {η η₁ η₂ : ℝ} (hsum : η + etaBar B.r ≤ η₁ + η�
       ≤ ∑ p ∈ miPairs k, Background.yCoeff ν k p.1 p.2 * (Cs p * ∑ q ∈ leibnizPairs p.1 p.2,
           bnd hγ hc ht Wt KL B' s η η₁ η₂ f g h (KA p q) (KB p q) p q) := by
         refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun p _ ↦ ?_)
-        rw [abs_mul, abs_of_nonneg (Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2)]
+        rw [abs_mul, abs_of_nonneg (Implosion.Background.yCoeff_nonneg_ml hν.le k p.1 p.2)]
         exact mul_le_mul_of_nonneg_left (hbd p B' hB' s hs f g h hf hg hh)
-          (Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2)
+          (Implosion.Background.yCoeff_nonneg_ml hν.le k p.1 p.2)
     _ = ∑ p ∈ miPairs k, Cs p * ∑ q ∈ leibnizPairs p.1 p.2, Background.yCoeff ν k p.1 p.2 *
           bnd hγ hc ht Wt KL B' s η η₁ η₂ f g h (KA p q) (KB p q) p q := by
         refine Finset.sum_congr rfl fun p _ ↦ ?_
@@ -803,7 +803,7 @@ theorem term_high {KL : ℕ} (hKL : KL = 22) {η η₁ η₂ : ℝ} {ν : ℝ} (
         B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η h) := by
   obtain ⟨hab, hcomp⟩ := abs_le_of_leibniz hq
   have hpk := (PhaseCalc.mem_miPairs).1 hp
-  have hpos := Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2
+  have hpos := Implosion.Background.yCoeff_nonneg_ml hν.le k p.1 p.2
   set NfL := B'.YkNorm Wt s ν KL η₁ f
   set Nf := B'.YkNorm Wt s ν k η₁ f
   set Ng := B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η₂ g
@@ -819,7 +819,7 @@ theorem term_high {KL : ℕ} (hKL : KL = 22) {η η₁ η₂ : ℝ} {ν : ℝ} (
   have hfing := (YkLamNormSq_lt_top hγ hc ht Wt hg B' hs ν k).ne
   have hfing' := (YkLamNormSq_lt_top hγ hc ht Wt hg B' hs ν (k - 1)).ne
   have hfinh := (YkLamNormSq_lt_top hγ hc ht Wt hh B' hs ν k).ne
-  have hH := sqrt_yC_mul_YLam_le hγ hc ht Wt B' s hν k η h hfinh hp
+  have hH := sqrt_yC_mul_YLam_le hγ hc ht Wt B' s hν.le k η h hfinh hp
   have hfact : (p.1.abs.factorial : ℝ) ≤ M := hM _ (by omega)
   have hsq : √(p.1.abs.factorial : ℝ) ≤ √M := Real.sqrt_le_sqrt hfact
   have hsM : 0 ≤ √M := Real.sqrt_nonneg _
@@ -836,10 +836,10 @@ theorem term_high {KL : ℕ} (hKL : KL = 22) {η η₁ η₂ : ℝ} {ν : ℝ} (
     have hNf1 : B'.YkNorm Wt s 1 (q.1.1.abs + q.1.2.abs + 3) η₁ f ≤ NfL :=
       YkNorm_mono Wt B' s hν hν1 hcase η₁ f hfinf'
     have hb : q.2 ∈ miPairs k := by rw [hmain]; exact hp
-    have hG := sqrt_yC_mul_YLam_le hγ hc ht Wt B' s hν k η₂ g hfing hb
+    have hG := sqrt_yC_mul_YLam_le hγ hc ht Wt B' s hν.le k η₂ g hfing hb
     have hc1 : Background.yCoeff ν k p.1 p.2 ≤ 1 * Background.yCoeff ν k q.2.1 q.2.2 := by
       rw [hmain, one_mul]
-    have hsplit := coef_split hpos (Implosion.Background.yCoeff_nonneg_ml hν k q.2.1 q.2.2)
+    have hsplit := coef_split hpos
         zero_le_one
       (Real.sqrt_nonneg (B'.YLamNormSq (landau γ hγ hc ht) s η₂ (B'.Dab Wt s q.2.1 q.2.2 g)).toReal)
       (Real.sqrt_nonneg (B'.YLamNormSq (landau γ hγ hc ht) s η (B'.Dab Wt s p.1 p.2 h)).toReal) hc1
@@ -865,10 +865,10 @@ theorem term_high {KL : ℕ} (hKL : KL = 22) {η η₁ η₂ : ℝ} {ν : ℝ} (
     · have hNf1 : B'.YkNorm Wt s 1 (q.1.1.abs + q.1.2.abs + 3) η₁ f ≤ Nf :=
         YkNorm_mono Wt B' s hν hν1 (by omega) η₁ f hfinf
       have hb : q.2 ∈ miPairs (k - 1) := by rw [PhaseCalc.mem_miPairs]; omega
-      have hG := sqrt_yC_mul_YLam_le hγ hc ht Wt B' s hν (k - 1) η₂ g hfing' hb
+      have hG := sqrt_yC_mul_YLam_le hγ hc ht Wt B' s hν.le (k - 1) η₂ g hfing' hb
       have hc1 := yCoeff_le_fact' (p := p) (q := q.2) (k := k) (k' := k - 1) hν hν1
         (by push_cast [Nat.cast_sub (by omega : 1 ≤ k)]; omega)
-      have hsplit := coef_split hpos (Implosion.Background.yCoeff_nonneg_ml hν (k - 1) q.2.1 q.2.2)
+      have hsplit := coef_split hpos
           (Nat.cast_nonneg _)
         (Real.sqrt_nonneg
           (B'.YLamNormSq (landau γ hγ hc ht) s η₂ (B'.Dab Wt s q.2.1 q.2.2 g)).toReal)
@@ -900,10 +900,10 @@ theorem term_high {KL : ℕ} (hKL : KL = 22) {η η₁ η₂ : ℝ} {ν : ℝ} (
       have hNg1 : B'.YkLamNorm (landau γ hγ hc ht) Wt s 1 (q.2.1.abs + q.2.2.abs + 4) η₂ g ≤ Ng' :=
         YkLamNorm_mono hγ hc ht Wt B' s hν hν1 hb4 η₂ g hfing'
       have ha : q.1 ∈ miPairs k := by rw [PhaseCalc.mem_miPairs]; omega
-      have hF := sqrt_yC_mul_Y_le Wt B' s hν k η₁ f hfinf ha
+      have hF := sqrt_yC_mul_Y_le Wt B' s hν.le k η₁ f hfinf ha
       have hc1 := yCoeff_le_fact' (p := p) (q := q.1) (k := k) (k' := k) hν hν1
         (by omega)
-      have hsplit := coef_split hpos (Implosion.Background.yCoeff_nonneg_ml hν k q.1.1 q.1.2)
+      have hsplit := coef_split hpos
           (Nat.cast_nonneg _)
         (Real.sqrt_nonneg (YNormSq η₁ (B'.Dab Wt s q.1.1 q.1.2 f)).toReal)
         (Real.sqrt_nonneg
@@ -980,9 +980,9 @@ theorem high_core {η η₁ η₂ : ℝ} (hsum : η + etaBar B.r ≤ η₁ + η�
         ≤ ∑ p ∈ miPairs k, Background.yCoeff ν k p.1 p.2 * (Cs p * ∑ q ∈ leibnizPairs p.1 p.2,
             bnd hγ hc ht Wt KL B' s η η₁ η₂ f g h (KA p q) (KB p q) p q) := by
           refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun p _ ↦ ?_)
-          rw [abs_mul, abs_of_nonneg (Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2)]
+          rw [abs_mul, abs_of_nonneg (Implosion.Background.yCoeff_nonneg_ml hν.le k p.1 p.2)]
           exact mul_le_mul_of_nonneg_left (hbd p B' hB' s hs f g h hf hg hh)
-            (Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2)
+            (Implosion.Background.yCoeff_nonneg_ml hν.le k p.1 p.2)
       _ = ∑ p ∈ miPairs k, Cs p * ∑ q ∈ leibnizPairs p.1 p.2, Background.yCoeff ν k p.1 p.2 *
             bnd hγ hc ht Wt KL B' s η η₁ η₂ f g h (KA p q) (KB p q) p q := by
           refine Finset.sum_congr rfl fun p _ ↦ ?_

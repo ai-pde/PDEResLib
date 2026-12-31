@@ -239,10 +239,12 @@ variable {ι : Type*} [Fintype ι] (μ : Measure (ι → ℝ)) [μ.IsAddHaarMeas
 def openBox (a b : ι → ℝ) : Opens (ι → ℝ) :=
   ⟨univ.pi fun i ↦ Ioo (a i) (b i), isOpen_set_pi finite_univ fun _ _ ↦ isOpen_Ioo⟩
 
+/-- The open box as a product of open intervals. -/
 theorem coe_openBox (a b : ι → ℝ) :
     (openBox a b : Set (ι → ℝ)) = univ.pi fun i ↦ Ioo (a i) (b i) :=
   rfl
 
+/-- An open box is bounded. -/
 theorem isBounded_openBox (a b : ι → ℝ) : IsBounded (openBox a b : Set (ι → ℝ)) :=
   (Metric.isBounded_Icc a b).subset fun _ hx ↦
     ⟨fun i ↦ (hx i (mem_univ i)).1.le, fun i ↦ (hx i (mem_univ i)).2.le⟩
@@ -275,6 +277,7 @@ def boxOpens (e : E ≃L[ℝ] (ι → ℝ)) (a b : ι → ℝ) : Opens E :=
   ⟨e ⁻¹' univ.pi fun i ↦ Ioo (a i) (b i),
     (isOpen_set_pi finite_univ fun _ _ ↦ isOpen_Ioo).preimage e.continuous⟩
 
+/-- The preimage of an open box under a linear equivalence, as a set. -/
 theorem coe_boxOpens (e : E ≃L[ℝ] (ι → ℝ)) (a b : ι → ℝ) :
     (boxOpens e a b : Set E) = e ⁻¹' univ.pi fun i ↦ Ioo (a i) (b i) :=
   rfl

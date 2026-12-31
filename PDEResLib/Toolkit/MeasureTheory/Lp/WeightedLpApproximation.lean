@@ -20,7 +20,7 @@ omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 /-- A bounded multiplier supported on a set of finite measure controls the $L^p$ error by the
 $L^2$ error with the corresponding measure factor. -/
 private theorem eLpNorm_indicator_mul_sub_le {p : ℝ≥0∞} (hp₂ : p ≤ 2)
-    {S : Set E} (hS : MeasurableSet S) (w χ f g : E → ℝ) {M : ℝ} (hM : 0 ≤ M)
+    {S : Set E} (hS : MeasurableSet S) (w χ f g : E → ℝ) {M : ℝ}
     (hw : ∀ x ∈ S, ‖w x‖ ≤ M) (hc : ∀ x, ‖χ x‖ ≤ 1)
     (hwm : AEStronglyMeasurable w μ) (hχ : AEStronglyMeasurable χ μ)
     (hf : AEStronglyMeasurable f μ) (hg : AEStronglyMeasurable g μ) :
@@ -137,7 +137,7 @@ theorem exists_schwartz_weighted_one_two_sub_lt
     have hm : AEStronglyMeasurable (S.indicator (fun x ↦ w x * (χ x * (F x - g x)))) μ :=
       (hwc.aestronglyMeasurable.mul (hc.continuous.aestronglyMeasurable.mul
         (hFm.sub hg.continuous.aestronglyMeasurable))).indicator hSc.measurableSet
-    have hb := eLpNorm_indicator_mul_sub_le hp₂ hSc.measurableSet w χ F g hM₀ hw hχ
+    have hb := eLpNorm_indicator_mul_sub_le hp₂ hSc.measurableSet w χ F g hw hχ
       hwc.aestronglyMeasurable hc.continuous.aestronglyMeasurable hFm
       hg.continuous.aestronglyMeasurable
     refine hb.trans ?_

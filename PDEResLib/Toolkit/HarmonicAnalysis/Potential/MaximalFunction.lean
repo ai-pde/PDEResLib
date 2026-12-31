@@ -1,6 +1,4 @@
 import Mathlib.MeasureTheory.Covering.Vitali
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 
 /-!
@@ -95,7 +93,7 @@ theorem lintegral_rpow_eq_lintegral_meas_lt {ν : Measure α} [SFinite ν] {G : 
   have hGG : G =ᵐ[ν] G' := hG.ae_eq_mk
   have hset : ∀ s : ℝ, ν {x | ENNReal.ofReal s < G x} = ν {x | ENNReal.ofReal s < G' x} :=
     fun s ↦ measure_congr (hGG.mono fun x hx ↦ by
-      show (ENNReal.ofReal s < G x) ↔ (ENNReal.ofReal s < G' x); rw [hx])
+      change (ENNReal.ofReal s < G x) ↔ (ENNReal.ofReal s < G' x); rw [hx])
   simp_rw [hset]
   rw [lintegral_congr_ae (hGG.mono fun x hx ↦ show G x ^ p = G' x ^ p by rw [hx])]
   have hG' : Measurable G' := hG.measurable_mk
@@ -145,9 +143,10 @@ theorem lintegral_ball_le_measure_mul_maximalFunction (f : E → ℝ≥0∞) (x 
         exact le_iSup₂ (f := fun r (_ : 0 < r) ↦ (μ (ball x r))⁻¹ * ∫⁻ y in ball x r, f y ∂μ)
           r hr
 
-omit [BorelSpace E] in
+omit [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- If `∫_{B(x,r)} f ≤ c μ(B(x,r))` for every `r > 0`, then `M f (x) ≤ c`. -/
-theorem maximalFunction_le_of_forall {f : E → ℝ≥0∞} {x : E} {c : ℝ≥0∞}
+theorem maximalFunction_le_of_forall [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ]
+    {f : E → ℝ≥0∞} {x : E} {c : ℝ≥0∞}
     (h : ∀ r > 0, ∫⁻ y in ball x r, f y ∂μ ≤ c * μ (ball x r)) : maximalFunction μ f x ≤ c := by
   refine iSup₂_le fun r hr ↦ ?_
   have h0 : μ (ball x r) ≠ 0 := (measure_ball_pos μ x hr).ne'

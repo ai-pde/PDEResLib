@@ -17,6 +17,7 @@ def modeMicroscopicSeminorm (p : ℝ) (hp : p ≤ 0) : Seminorm ℝ VelocityMode
     ((modePairWeight p hp).comp (ContinuousLinearMap.id ℝ _ -
       modeMacroSpace.starProjection)).toLinearMap
 
+/-- The microscopic seminorm is the weighted norm of the microscopic part. -/
 theorem modeMicroscopicSeminorm_apply (p : ℝ) (hp : p ≤ 0) (f : VelocityMode) :
     modeMicroscopicSeminorm p hp f =
       ‖modePairWeight p hp (f - modeMacroSpace.starProjection f)‖ := rfl
@@ -25,6 +26,7 @@ theorem modeMicroscopicSeminorm_apply (p : ℝ) (hp : p ≤ 0) (f : VelocityMode
 def weightedGuoModeInteraction (ξ : Vel 3) (δ p : ℝ) : VelocityMode →L[ℝ] VelocityMode :=
   modeRotatePair (guoVelocityInteractionOf (fun i ↦ weightedModeMoment p (macroMomentDual i)) ξ δ)
 
+/-- The weighted interaction operator applied to a weighted mode is the interaction operator. -/
 theorem weightedGuoModeInteraction_comp_weight (ξ : Vel 3) (δ p : ℝ) (hp : p ≤ 0)
     (f : VelocityMode) :
     weightedGuoModeInteraction ξ δ p (modePairWeight p hp f) = guoModeInteraction ξ δ f := by
@@ -47,6 +49,7 @@ theorem norm_guoModeMicro_le (ξ : Vel 3) (δ p : ℝ) (hp : p ≤ 0) (f : Veloc
   rw [← weightedGuoModeInteraction_comp_weight ξ δ p hp]
   exact ContinuousLinearMap.le_opNorm _ _
 
+/-- The weight of exponent `0` is the identity. -/
 private theorem modePairWeight_zero (f : VelocityMode) : modePairWeight 0 le_rfl f = f := by
   have he (g : ModeVelocity) : modeVelocityWeight 0 le_rfl g = g := by
     apply Lp.ext

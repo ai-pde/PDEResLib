@@ -1,4 +1,3 @@
-import Mathlib.Analysis.MeanInequalities
 import PDEResLib.Toolkit.Calculus.Series.ENNRealSquareSums
 
 /-!

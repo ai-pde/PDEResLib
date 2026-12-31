@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Implosion.Decomposition
+import PDEResLib.KineticTheory.Implosion.Framework.Decomposition
 
 /-!
 # The linearized collision operator vanishes on the macroscopic subspace
@@ -103,7 +103,7 @@ theorem hasTemperateGrowth_refPoly_lb (i : Fin 5) : (refPoly i).HasTemperateGrow
   · exact (Function.HasTemperateGrowth.const _).mul (hc 0)
   · exact (Function.HasTemperateGrowth.const _).mul (hc 1)
   · exact (Function.HasTemperateGrowth.const _).mul (hc 2)
-  · show (fun v : Vel 3 ↦ (kappa * ‖v‖ ^ 2 - 3) / √6).HasTemperateGrowth
+  · change (fun v : Vel 3 ↦ (kappa * ‖v‖ ^ 2 - 3) / √6).HasTemperateGrowth
     simp_rw [div_eq_mul_inv]
     exact (((Function.HasTemperateGrowth.const kappa).mul
       (Function.hasTemperateGrowth_norm_sq (Vel 3))).sub

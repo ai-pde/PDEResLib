@@ -79,7 +79,7 @@ theorem sobolevConjugate_step {n m : ℕ} {p q : ℝ≥0} (hp : 1 ≤ p)
   have hpn' : (p : ℝ) < n := by push_cast at hmp; nlinarith
   have hpn : p < n := by exact_mod_cast hpn'
   refine ⟨hpn, ?_, ?_⟩
-  · rw [coe_sobolevConjugate hpn, mul_div_assoc', div_lt_iff₀ (sub_pos.2 hpn')]
+  · rw [coe_sobolevConjugate hpn.le, mul_div_assoc', div_lt_iff₀ (sub_pos.2 hpn')]
     push_cast at hmp
     nlinarith
   · rw [inv_sobolevConjugate (zero_lt_one.trans_le hp) hpn, hq]

@@ -123,7 +123,8 @@ theorem MemWkpZero.eLpNorm_le_of_forall_testFunction (hf : MemWkpZero μ Ω p k 
     tendstoInMeasure_of_tendsto_eLpNorm hp0 (tendsto_eLpNorm_clm_comp_sub L₀ (hφ j₀ hj₀))
   obtain ⟨ns, hns, hae⟩ := hTIM.exists_seq_tendsto_ae
   have hlimm : AEStronglyMeasurable (fun x ↦ L₀ (weakIteratedFDeriv μ Ω j₀ f x)) ν :=
-    L₀.continuous.comp_aestronglyMeasurable ((hW.memLp_weakIteratedFDeriv hj₀).aestronglyMeasurable.mono_ac hν)
+    L₀.continuous.comp_aestronglyMeasurable
+      ((hW.memLp_weakIteratedFDeriv hj₀).aestronglyMeasurable.mono_ac hν)
   calc eLpNorm (fun x ↦ L₀ (weakIteratedFDeriv μ Ω j₀ f x)) q ν
       ≤ atTop.liminf fun n ↦ eLpNorm (a (ns n)) q ν :=
         Lp.eLpNorm_lim_le_liminf_eLpNorm (fun n ↦ (ha (ns n)).aestronglyMeasurable) _

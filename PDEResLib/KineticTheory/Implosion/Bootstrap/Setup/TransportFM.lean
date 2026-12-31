@@ -2,7 +2,7 @@ import PDEResLib.KineticTheory.Implosion.Spaces.DerivDM
 import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacroAux
 
 /-!
-# The transport part of `F_M(w)` against the basis (auxiliary for `Bootstrap.lean`)
+# The transport part of `F_M(w)` against the basis (auxiliary for `Bootstrap/All.lean`)
 
 At a fixed point `(s, X)` and for a smooth macro field `w`,
 `[∂_s + T + d_M − (3/2)c̄_v] F_M(w) · Φⱼ = M₁ · P` with `P` of polynomial growth in `V`

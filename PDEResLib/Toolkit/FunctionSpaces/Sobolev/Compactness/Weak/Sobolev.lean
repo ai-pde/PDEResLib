@@ -85,11 +85,14 @@ private theorem setIntegralSmulCLM_apply {G : Type*} [NormedAddCommGroup G] [Nor
     {ψ : E → ℝ} (hψ : Continuous ψ) (hψc : HasCompactSupport ψ) (g : Lp G p (μ.restrict Ω)) :
     setIntegralSmulCLM (μ := μ) hψ hψc g = ∫ x in Ω, ψ x • g x ∂μ := rfl
 
-/-- **Weak limits keep weak derivatives**: if `fₙ ⇀ f` and `gₙ ⇀ g` weakly in `Lᵖ(Ω; F)`,
-`1 ≤ p ≤ ∞`, and `gₙ` is a weak derivative of `fₙ` along `v` on `Ω`, then `g` is a weak
-derivative of `f` along `v` on `Ω`. -/
-theorem hasWeakLineDeriv_of_weakTendsto {f g : ℕ → Lp F p (μ.restrict Ω)}
-    {f₀ g₀ : Lp F p (μ.restrict Ω)} {v : E} (hf : WeakTendsto f f₀) (hg : WeakTendsto g g₀)
+omit [CompleteSpace F] in
+/-- **Weak limits keep weak derivatives**: if `fₙ ⇀ f` weakly in `Lᵖ(Ω; F)` and `gₙ ⇀ g` weakly in
+`L^q(Ω; F)`, `1 ≤ p, q ≤ ∞`, and `gₙ` is a weak derivative of `fₙ` along `v` on `Ω`, then `g` is a
+weak derivative of `f` along `v` on `Ω`. -/
+theorem hasWeakLineDeriv_of_weakTendsto {q : ℝ≥0∞} [Fact (1 ≤ q)]
+    {f : ℕ → Lp F p (μ.restrict Ω)} {g : ℕ → Lp F q (μ.restrict Ω)}
+    {f₀ : Lp F p (μ.restrict Ω)} {g₀ : Lp F q (μ.restrict Ω)} {v : E}
+    (hf : WeakTendsto f f₀) (hg : WeakTendsto g g₀)
     (h : ∀ n, HasWeakLineDeriv μ Ω (f n) v (g n)) : HasWeakLineDeriv μ Ω f₀ v g₀ := by
   refine ⟨locallyIntegrableOn_of_memLp_restrict (Lp.memLp f₀) Fact.out,
     locallyIntegrableOn_of_memLp_restrict (Lp.memLp g₀) Fact.out, fun φ ↦ ?_⟩
@@ -103,15 +106,15 @@ theorem hasWeakLineDeriv_of_weakTendsto {f g : ℕ → Lp F p (μ.restrict Ω)}
   exact weakTendsto_unique h₁ h₂
 
 /-- **Weak limits keep weak differentials**: if `fₙ ⇀ f` weakly in `Lᵖ(Ω; F)`, `Dfₙ ⇀ Df` weakly
-in `Lᵖ(Ω; E →L[ℝ] F)`, `1 ≤ p ≤ ∞`, and `Dfₙ` is a weak differential of `fₙ` on `Ω`, then `Df` is
-a weak differential of `f` on `Ω`. -/
-theorem hasWeakFDeriv_of_weakTendsto {f : ℕ → Lp F p (μ.restrict Ω)}
-    {Df : ℕ → Lp (E →L[ℝ] F) p (μ.restrict Ω)} {f₀ : Lp F p (μ.restrict Ω)}
-    {Df₀ : Lp (E →L[ℝ] F) p (μ.restrict Ω)} (hf : WeakTendsto f f₀) (hDf : WeakTendsto Df Df₀)
+in `L^q(Ω; E →L[ℝ] F)`, `1 ≤ p, q ≤ ∞`, and `Dfₙ` is a weak differential of `fₙ` on `Ω`, then `Df`
+is a weak differential of `f` on `Ω`. -/
+theorem hasWeakFDeriv_of_weakTendsto {q : ℝ≥0∞} [Fact (1 ≤ q)] {f : ℕ → Lp F p (μ.restrict Ω)}
+    {Df : ℕ → Lp (E →L[ℝ] F) q (μ.restrict Ω)} {f₀ : Lp F p (μ.restrict Ω)}
+    {Df₀ : Lp (E →L[ℝ] F) q (μ.restrict Ω)} (hf : WeakTendsto f f₀) (hDf : WeakTendsto Df Df₀)
     (h : ∀ n, HasWeakFDeriv μ Ω (f n) (Df n)) : HasWeakFDeriv μ Ω f₀ Df₀ := by
   refine ⟨locallyIntegrableOn_of_memLp_restrict (Lp.memLp Df₀) Fact.out, fun v ↦ ?_⟩
   set L : (E →L[ℝ] F) →L[ℝ] F := ContinuousLinearMap.apply ℝ F v
-  have hL := hasWeakLineDeriv_of_weakTendsto hf (hDf.map (L.compLpL p (μ.restrict Ω)))
+  have hL := hasWeakLineDeriv_of_weakTendsto hf (hDf.map (L.compLpL q (μ.restrict Ω)))
     fun n ↦ ((h n).2 v).congr_ae (Filter.EventuallyEq.refl _ _)
       (L.coeFn_compLp' (Df n)).symm
   exact hL.congr_ae (Filter.EventuallyEq.refl _ _) (L.coeFn_compLp' Df₀)
@@ -166,7 +169,7 @@ theorem weakTendsto_iff_derivLp {u : ℕ → WkpSpace μ Ω p k F} {v : WkpSpace
   refine ⟨fun h j hj ↦ h.map (derivLpCLM ℝ μ Ω p k F j hj), fun h ↦ ?_⟩
   refine weakTendsto_of_isometry_piLp (toPiLp μ Ω p k F) norm_def fun j ↦ ?_
   simp only [toPiLp_apply]
-  exact h j (Nat.lt_succ_iff.1 j.2)
+  exact h j (Nat.lt_succ_iff.1 j.isLt)
 
 omit [Fact (1 ≤ p)] in
 /-- `D^0 u` is `u`, through the identification `F ≃ FrobeniusMultilinear E F 0`. -/
@@ -197,7 +200,7 @@ theorem exists_derivLp_eq_of_weakTendsto {u : ℕ → WkpSpace μ Ω p k F}
   set G' : PiLp p (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) p (μ.restrict Ω)) :=
     WithLp.toLp p fun j ↦ G j
   have hconv : WeakTendsto (fun n ↦ toPiLp μ Ω p k F (u n)) G' :=
-    weakTendsto_piLp_iff.2 fun j ↦ hG j (Nat.lt_succ_iff.1 j.2)
+    weakTendsto_piLp_iff.2 fun j ↦ hG j (Nat.lt_succ_iff.1 j.isLt)
   have hmem : G' ∈ Set.range (toPiLp μ Ω p k F) :=
     mem_of_weakTendsto_of_isClosed_of_convex isClosed_range_toPiLp
       (LinearMap.range (toPiLp μ Ω p k F)).convex (fun n ↦ Set.mem_range_self _) hconv

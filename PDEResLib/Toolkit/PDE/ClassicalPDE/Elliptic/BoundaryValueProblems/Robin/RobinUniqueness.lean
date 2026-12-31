@@ -81,7 +81,7 @@ private theorem continuousOn_gradient {O : Set E} (hO : IsOpen O) {u : E → ℝ
 and satisfies the homogeneous Robin condition `⟪∇w, ν⟫ = −β w` on `∂Ω`, then
 `∫_Ω |∇w|² + β ∫_{∂Ω} w² dσ = 0`. Green's first identity with `u = v = w`: the cross term `w Δw`
 dies on `Ω`, and the Robin condition rewrites the boundary flux as `−β w²`. -/
-theorem robin_energy_identity (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 : HasCkBoundary 1 Ω)
+theorem robin_energy_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω) (hC1 : HasCkBoundary 1 Ω)
     {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O) {w : E → ℝ} (hw : ContDiffOn ℝ 2 w O)
     {β : ℝ} (hlap : ∀ x ∈ Ω, Δ w x = 0)
     (hRobin : ∀ x ∈ frontier Ω, ⟪gradient w x, outwardNormal Ω x⟫ = -(β * w x)) :
@@ -89,7 +89,7 @@ theorem robin_energy_identity (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 : HasCk
   have hG := hC1.setIntegral_mul_laplacian_add_inner_gradient_eq hb hO hΩO (hw.of_le one_le_two) hw
   have hL : ∫ x in Ω, (w x * Δ w x + ⟪gradient w x, gradient w x⟫) =
       ∫ x in Ω, ‖gradient w x‖ ^ 2 := by
-    refine setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ ?_
+    refine setIntegral_congr_fun hΩ fun x hx ↦ ?_
     rw [hlap x hx, real_inner_self_eq_norm_sq]
     ring
   have hR : ∫ x, w x * ⟪gradient w x, outwardNormal Ω x⟫ ∂boundaryMeasure Ω =
@@ -119,7 +119,7 @@ theorem robin_eq_zero [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 
   · simp [hemp]
   have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
   -- Step 1: the energy identity, and nonnegativity of both terms.
-  have hE := robin_energy_identity hΩ hb hC1 hO hΩO hw hlap hRobin
+  have hE := robin_energy_identity hΩ.measurableSet hb hC1 hO hΩO hw hlap hRobin
   have h1 : 0 ≤ ∫ x in Ω, ‖gradient w x‖ ^ 2 :=
     setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
   have h2 : 0 ≤ ∫ x, w x ^ 2 ∂boundaryMeasure Ω := integral_nonneg fun x ↦ sq_nonneg _
@@ -172,8 +172,11 @@ theorem robin_eq_zero [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 
 /-- **Classical solution of the Poisson–Robin problem** `Δu = f` in `Ω`, `a u + ∂_ν u = g` on
 `∂Ω`, with `u ∈ C²` on a neighbourhood `O` of `Ω̄`. -/
 structure IsPoissonRobinSolution (Ω O : Set E) (a : ℝ) (f g u : E → ℝ) : Prop where
+  /-- `u` is `C²` on `O`. -/
   smooth : ContDiffOn ℝ 2 u O
+  /-- The equation `Δu = f` holds in `Ω`. -/
   pde : ∀ x ∈ Ω, Δ u x = f x
+  /-- The boundary condition `a u + ∂_ν u = g` holds on the boundary. -/
   bc : ∀ x ∈ frontier Ω, a * u x + ⟪gradient u x, outwardNormal Ω x⟫ = g x
 
 /-- **Uniqueness for the Poisson–Robin problem** (`a > 0`) on a bounded connected open `C¹`
@@ -189,7 +192,7 @@ theorem IsPoissonRobinSolution.unique [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsB
   set w : E → ℝ := fun x ↦ u₁ x - u₂ x with hw_def
   have hwC2 : ContDiffOn ℝ 2 w O := h₁.smooth.sub h₂.smooth
   have hharm : ∀ x ∈ Ω, Δ w x = 0 := fun x hx ↦ by
-    show Δ (u₁ - u₂) x = 0
+    change Δ (u₁ - u₂) x = 0
     rw [ContDiffAt.laplacian_sub (h₁.smooth.contDiffAt (hO.mem_nhds (hΩsub hx)))
       (h₂.smooth.contDiffAt (hO.mem_nhds (hΩsub hx))), h₁.pde x hx, h₂.pde x hx, sub_self]
   have hbc_w : ∀ x ∈ frontier Ω, ⟪gradient w x, outwardNormal Ω x⟫ = -(a * w x) :=
@@ -215,7 +218,7 @@ every `C²` function `v`,
 `λ ∫_Ω u v = ∫_Ω ⟪∇u, ∇v⟫ + β ∫_{∂Ω} u v dσ`
 (Green's first identity with the pair `(v, u)`; the Robin condition rewrites the boundary flux).
 -/
-theorem robin_eigen_identity (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 : HasCkBoundary 1 Ω)
+theorem robin_eigen_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω) (hC1 : HasCkBoundary 1 Ω)
     {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O) {u v : E → ℝ} (hu : ContDiffOn ℝ 2 u O)
     (hv : ContDiffOn ℝ 2 v O) {β lam : ℝ} (heig : ∀ x ∈ Ω, -Δ u x = lam * u x)
     (hRobin : ∀ x ∈ frontier Ω, ⟪gradient u x, outwardNormal Ω x⟫ = -(β * u x)) :
@@ -229,7 +232,7 @@ theorem robin_eigen_identity (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 : HasCkB
       ((continuousOn_gradient hO hu).inner (continuousOn_gradient hO hv))
   have hL : ∫ x in Ω, (v x * Δ u x + ⟪gradient v x, gradient u x⟫) =
       ∫ x in Ω, (-lam * (u x * v x) + ⟪gradient u x, gradient v x⟫) := by
-    refine setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ ?_
+    refine setIntegral_congr_fun hΩ fun x hx ↦ ?_
     have h := heig x hx
     rw [real_inner_comm]
     have : Δ u x = -(lam * u x) := by linarith
@@ -261,7 +264,7 @@ theorem robin_eigenvalue_pos [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω
     (hne : ∃ x ∈ Ω, u x ≠ 0) : 0 < lam := by
   obtain ⟨x₀, hx₀, hux₀⟩ := hne
   have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have hE := robin_eigen_identity hΩ hb hC1 hO hΩO hu hu heig hRobin
+  have hE := robin_eigen_identity hΩ.measurableSet hb hC1 hO hΩO hu hu heig hRobin
   have h1 : 0 ≤ ∫ x in Ω, ⟪gradient u x, gradient u x⟫ :=
     setIntegral_nonneg hΩ.measurableSet fun x _ ↦ real_inner_self_nonneg
   have h2 : 0 ≤ ∫ x, u x * u x ∂boundaryMeasure Ω := integral_nonneg fun x ↦ mul_self_nonneg _
@@ -296,7 +299,7 @@ theorem robin_eigenvalue_pos [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω
 /-- **Orthogonality of Robin eigenfunctions**: eigenfunctions for distinct eigenvalues are
 orthogonal in `L²(Ω)`. The eigenvalue identity is applied to `(u, v)` and to `(v, u)`; the
 right-hand sides agree (the Robin energy form is symmetric), so `(λ − μ) ∫_Ω u v = 0`. -/
-theorem robin_eigenfunctions_orthogonal (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem robin_eigenfunctions_orthogonal (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O) {u v : E → ℝ}
     (hu : ContDiffOn ℝ 2 u O) (hv : ContDiffOn ℝ 2 v O) {β lam mu : ℝ}
     (heig_u : ∀ x ∈ Ω, -Δ u x = lam * u x)
@@ -307,11 +310,11 @@ theorem robin_eigenfunctions_orthogonal (hΩ : IsOpen Ω) (hb : IsBounded Ω)
   have h1 := robin_eigen_identity hΩ hb hC1 hO hΩO hu hv heig_u hRobin_u
   have h2 := robin_eigen_identity hΩ hb hC1 hO hΩO hv hu heig_v hRobin_v
   have hvu : ∫ x in Ω, v x * u x = ∫ x in Ω, u x * v x :=
-    setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ mul_comm _ _
+    setIntegral_congr_fun hΩ fun x _ ↦ mul_comm _ _
   have hvu' : ∫ x, v x * u x ∂boundaryMeasure Ω = ∫ x, u x * v x ∂boundaryMeasure Ω :=
     integral_congr_ae (Eventually.of_forall fun x ↦ mul_comm _ _)
   have hgrad : ∫ x in Ω, ⟪gradient v x, gradient u x⟫ = ∫ x in Ω, ⟪gradient u x, gradient v x⟫ :=
-    setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ real_inner_comm _ _
+    setIntegral_congr_fun hΩ fun x _ ↦ real_inner_comm _ _
   rw [hvu, hvu', hgrad] at h2
   have : (lam - mu) * ∫ x in Ω, u x * v x = 0 := by linarith
   exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hne)

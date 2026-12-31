@@ -194,6 +194,7 @@ variable [FiniteDimensional ℝ E] {R : ∀ H : Submodule ℝ E, (H → ℝ) →
 def partition : Option A.ι → E → ℝ :=
   (A.exists_smooth_partition isOpen_univ (subset_univ _)).choose
 
+/-- The defining properties of the partition of unity subordinate to the atlas. -/
 private theorem partition_spec :
     (∀ o, ContDiff ℝ ∞ (A.partition o)) ∧ (∀ o, HasCompactSupport (A.partition o)) ∧
       (∀ o x, A.partition o x ∈ Icc (0 : ℝ) 1) ∧ (∀ x ∈ closure Ω, ∑ o, A.partition o x = 1) ∧
@@ -295,6 +296,8 @@ def atlasOperator (T : Option A.ι → (E → G) →ₗ[ℝ] (E → G)) : (E →
     simp only [map_smul, Pi.smul_apply, RingHom.id_apply, Finset.smul_sum]
     exact Finset.sum_congr rfl fun o _ ↦ smul_comm _ _ _
 
+/-- The atlas operator is the sum over the charts of the partition function times the local
+operator. -/
 theorem atlasOperator_apply (T : Option A.ι → (E → G) →ₗ[ℝ] (E → G)) (f : E → G) (x : E) :
     A.atlasOperator T f x = ∑ o, A.partition o x • T o f x :=
   rfl
@@ -373,12 +376,11 @@ theorem aestronglyMeasurable_atlasOperator {T : Option A.ι → (E → G) →ₗ
   funext x
   rw [atlasOperator_apply, Finset.sum_apply]
 
-/-- **`Lᵖ` bound for an atlas operator** (`1 ≤ p`): if each piece `T o f` is a.e. strongly
-measurable on its fold domain with `Lᵖ` norm there at most `B`, then
+/-- **`Lᵖ` bound for an atlas operator** (`1 ≤ p`): if each piece `T o f` has `Lᵖ` norm at most
+`B` on its fold domain, then
 `‖A.atlasOperator T f‖_{Lᵖ(E)} ≤ N B`, `N` the number of pieces. -/
 theorem eLpNorm_atlasOperator_le {T : Option A.ι → (E → G) →ₗ[ℝ] (E → G)} {p : ℝ≥0∞}
     (hp : 1 ≤ p) {f : E → G} {B : ℝ≥0∞}
-    (hT : ∀ o, AEStronglyMeasurable (T o f) (μ.restrict (A.foldDomain o)))
     (hB : ∀ o, eLpNorm (T o f) p (μ.restrict (A.foldDomain o)) ≤ B) :
     eLpNorm (A.atlasOperator T f) p μ ≤ Fintype.card (Option A.ι) * B := by
   have e : A.atlasOperator T f = ∑ o, fun x ↦ A.partition o x • T o f x := by
@@ -403,6 +405,7 @@ def extension : (E → G) →ₗ[ℝ] (E → G) :=
 
 variable {G}
 
+/-- The extension is the sum over the charts of the partition function times the folded function. -/
 theorem extension_apply (f : E → G) (x : E) :
     A.extension G f x = ∑ o, A.partition o x • f (A.foldMap o x) :=
   rfl
@@ -447,7 +450,8 @@ theorem map_foldMap_le (hΩ : MeasurableSet Ω) (o : Option A.ι) :
 theorem quasiMeasurePreserving_foldMap (hΩ : MeasurableSet Ω) (o : Option A.ι) :
     QuasiMeasurePreserving (A.foldMap o) (μ.restrict (A.foldDomain o))
       (μ.restrict Ω) :=
-  ⟨(A.measurable_foldMap hΩ o).aemeasurable, absolutelyContinuous_map_of_map_le (A.map_foldMap_le μ hΩ o)⟩
+  ⟨(A.measurable_foldMap hΩ o).aemeasurable,
+    absolutelyContinuous_map_of_map_le (A.map_foldMap_le μ hΩ o)⟩
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 
@@ -491,8 +495,7 @@ theorem eLpNorm_extension_le (hΩ : MeasurableSet Ω) {p : ℝ≥0∞} (hp : 1 �
     (hf : AEStronglyMeasurable f (μ.restrict Ω)) :
     eLpNorm (A.extension G f) p μ ≤
       Fintype.card (Option A.ι) * 2 ^ (1 / p).toReal * eLpNorm f p (μ.restrict Ω) :=
-  (A.eLpNorm_atlasOperator_le (T := fun o ↦ LinearMap.funLeft ℝ G (A.foldMap o)) hp (fun o ↦
-    hf.comp_of_map_le (A.measurable_foldMap hΩ o).aemeasurable (A.map_foldMap_le μ hΩ o))
+  (A.eLpNorm_atlasOperator_le (T := fun o ↦ LinearMap.funLeft ℝ G (A.foldMap o)) hp
     fun o ↦ eLpNorm_comp_le_of_map_le hf (A.measurable_foldMap hΩ o).aemeasurable
       (A.map_foldMap_le μ hΩ o) p).trans_eq (mul_assoc _ _ _).symm
 
@@ -501,7 +504,7 @@ end Measure
 end GraphAtlas
 
 /-- **The fold maps of a Lipschitz atlas are Lipschitz on the fold domains.** -/
-theorem LipschitzAtlas.lipschitzOnWith_foldMap [FiniteDimensional ℝ E] {Ω : Set E}
+theorem LipschitzAtlas.lipschitzOnWith_foldMap {Ω : Set E}
     (A : LipschitzAtlas Ω) (o : Option A.ι) :
     ∃ Λ : ℝ≥0, LipschitzOnWith Λ (A.foldMap o) (A.foldDomain o) := by
   cases o with

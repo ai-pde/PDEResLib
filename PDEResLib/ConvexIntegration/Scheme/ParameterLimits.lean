@@ -1,6 +1,4 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Limits used to choose the parameters of a convex-integration step

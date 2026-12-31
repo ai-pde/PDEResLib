@@ -49,7 +49,8 @@ def evalAt {r : ℝ} (hr : (n : ℝ) / 2 < r) (x : Sp n) :
 /-- If `(n : ℝ) / 2 < r`, then `evalAt hr x F` equals `toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n
 := n) hr) F x`. -/
 theorem evalAt_apply {r : ℝ} (hr : (n : ℝ) / 2 < r) (x : Sp n)
-    (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ r 2) : evalAt hr x F = toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) hr) F x :=
+    (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ r 2) : evalAt hr x F =
+    toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) hr) F x :=
   rfl
 
 variable (n m) in
@@ -78,7 +79,8 @@ theorem pointwise_injective (hs : (n : ℝ) / 2 < s) {v w : 𝐇[n, m] s} (hv : 
 /-- `|Re 𝓕⁻vᵢ(x)| ≤ C_{n,r} ‖vᵢ‖_{Hʳ}`. -/
 theorem abs_re_toZeroAtInfty_le {r : ℝ} (hr : (n : ℝ) / 2 < r)
     (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ r 2) (x : Sp n) :
-    |(toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) hr) F x).re| ≤ (sobolevEmbeddingConst (Sp n) r).toReal * ‖F‖ :=
+    |(toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) hr) F x).re| ≤
+        (sobolevEmbeddingConst (Sp n) r).toReal * ‖F‖ :=
   (Complex.abs_re_le_norm _).trans (norm_fourierInv_fourierRep_le (finrank_lt (n := n) hr) F x)
 
 /-- If `(n : ℝ) / 2 < s`, then there exists `C : ℝ` such that `C` is nonnegative and for every `(v
@@ -95,8 +97,10 @@ theorem exists_abs_pointwise_le (hs : (n : ℝ) / 2 < s) :
 (half_lt_of_half_add_one_lt hr)) F` is continuously differentiable. -/
 theorem contDiff_toZeroAtInfty_one {r : ℝ} (hr : (n : ℝ) / 2 + 1 < r)
     (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ r 2) :
-    ContDiff ℝ 1 (toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) (half_lt_of_half_add_one_lt hr)) F) :=
-  contDiff_toZeroAtInfty _ F (n := 1) (by simpa using finrank_lt (n := n) (r := r - 1) (by linarith))
+    ContDiff ℝ 1
+        (toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) (half_lt_of_half_add_one_lt hr)) F) :=
+  contDiff_toZeroAtInfty _ F (n := 1)
+    (by simpa using finrank_lt (n := n) (r := r - 1) (by linarith))
 
 /-- If `(n : ℝ) / 2 + 1 < s`, then `pointwise n m (half_lt_of_half_add_one_lt hs) v` is
 continuously differentiable. -/
@@ -118,7 +122,8 @@ theorem fderiv_pointwise_apply (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s)
   have heq := hi.unique hc
   have := congrArg (fun L : Sp n →L[ℝ] ℝ ↦ L e) heq
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply] at this
-  rw [this, Complex.reCLM_apply, fderiv_toZeroAtInfty (finrank_lt (n := n) (r := s - 1) (by linarith))]
+  rw [this, Complex.reCLM_apply,
+    fderiv_toZeroAtInfty (finrank_lt (n := n) (r := s - 1) (by linarith))]
 
 /-! ### The classical equation -/
 
@@ -154,10 +159,12 @@ theorem pointwise_quasiOp (hr : (n : ℝ) / 2 < r) (hrs : r ≤ s) {v : 𝐇[n, 
     intro k l
     rw [toZeroAtInfty_inclusion hd (finrank_lt (n := n) hr) hrr, hD]
     exact toZeroAtInfty_eq_ofReal_re hd ((hu l).lineDerivCLM _) x
-  have hV : ∀ j, toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) hr) (inclusion ℂ hrs (component j v)) x
+  have hV : ∀ j, toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) hr)
+    (inclusion ℂ hrs (component j v)) x
       = (pointwise n m (hr.trans_le hrs) v x j : ℂ) := by
     intro j
-    rw [toZeroAtInfty_inclusion (finrank_lt (n := n) (hr.trans_le hrs)) (finrank_lt (n := n) hr) hrs]
+    rw [toZeroAtInfty_inclusion (finrank_lt (n := n) (hr.trans_le hrs))
+      (finrank_lt (n := n) hr) hrs]
     exact toZeroAtInfty_eq_ofReal_re _ (hv j) x
   funext i
   change ((evalAt hr x) (component i (quasiOp a hr hrs v u))).re = _

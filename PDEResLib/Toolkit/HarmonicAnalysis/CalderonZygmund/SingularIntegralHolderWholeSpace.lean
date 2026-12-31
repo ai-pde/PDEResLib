@@ -1,8 +1,6 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundHormanderCondition
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.ConvolutionL2Fourier
-import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.HomogeneousKernelAnnulusBounds
 import PDEResLib.Toolkit.HarmonicAnalysis.Riesz.RieszKernelWeakGradient
-import Mathlib.MeasureTheory.Constructions.HaarToSphere
 
 /-!
 # Hölder estimate for singular integrals on the whole space
@@ -59,7 +57,8 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- Translation of a set integral: `∫_{(·−h)⁻¹ s} g(w − h) dw = ∫_s g`. -/
 theorem setIntegral_preimage_sub_right (g : V → ℂ) (h : V) {s : Set V} (hs : MeasurableSet s) :
     ∫ w in (fun w ↦ w - h) ⁻¹' s, g (w - h) = ∫ v in s, g v := by
-  rw [← integral_indicator hs, ← integral_indicator (measurableSet_preimage (measurable_sub_const h) hs)]
+  rw [← integral_indicator hs,
+    ← integral_indicator (measurableSet_preimage (measurable_sub_const h) hs)]
   have : ((fun w ↦ w - h) ⁻¹' s).indicator (fun w ↦ g (w - h)) =
       fun w ↦ s.indicator g (w - h) := by
     funext w
@@ -91,8 +90,8 @@ theorem setIntegral_ball_sub_right_real (g : V → ℝ) (h : V) (r : ℝ) :
 
 variable [Nontrivial V]
 
-/-- `∫_{B(0,R)} ‖y‖^{α−d} = σ R^α/α` for `α > 0`, `R > 0`. -/
-theorem setIntegral_rpow_norm_ball {α : ℝ} (hα : 0 < α) {R : ℝ} (hR : 0 < R) :
+/-- `∫_{B(0,R)} ‖y‖^{α−d} = σ R^α/α` for `α > 0`, `R ≥ 0`. -/
+theorem setIntegral_rpow_norm_ball {α : ℝ} (hα : 0 < α) {R : ℝ} (hR : 0 ≤ R) :
     ∫ y in ball (0 : V) R, ‖y‖ ^ (α - Module.finrank ℝ V) =
       (volume : Measure V).toSphere.real univ * (R ^ α / α) := by
   have hd : 1 ≤ Module.finrank ℝ V := Module.finrank_pos
@@ -121,7 +120,7 @@ theorem setIntegral_rpow_norm_ball {α : ℝ} (hα : 0 < α) {R : ℝ} (hR : 0 <
     · simp [indicator_of_notMem hmem]
   rw [h2, setIntegral_indicator measurableSet_Iio]
   have hI : Ioi (0 : ℝ) ∩ Iio R = Ioo 0 R := rfl
-  rw [hI, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hR.le,
+  rw [hI, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hR,
     integral_rpow (Or.inl (by linarith)), sub_add_cancel, Real.zero_rpow hα.ne', sub_zero]
 
 /-- `‖y‖^{α−d}` is integrable on `B(c, R)` as a function of `‖y − c‖` (`α > 0`). -/
@@ -141,8 +140,8 @@ theorem setIntegral_closedBall_eq_zero_of_sphere {K : V → ℂ} (hK : Integrabl
   set G : V → ℂ := (closedBall (0 : V) R).indicator K with hGdef
   have hGi : Integrable G := hK.indicator measurableSet_closedBall
   -- the function on the product space
-  set F : sphere (0 : V) 1 × Ioi (0 : ℝ) → ℂ := fun p ↦ G (p.2.1 • (p.1 : V)) with hFdef
-  have hcomp : ∀ x : ({(0 : V)}ᶜ : Set V), F (homeomorphUnitSphereProd V x) = G x.1 := by
+  set F : sphere (0 : V) 1 × Ioi (0 : ℝ) → ℂ := fun p ↦ G (p.2.val • (p.1 : V)) with hFdef
+  have hcomp : ∀ x : ({(0 : V)}ᶜ : Set V), F (homeomorphUnitSphereProd V x) = G x.val := by
     intro x
     simp only [hFdef]
     have := congrArg Subtype.val ((homeomorphUnitSphereProd V).symm_apply_apply x)
@@ -152,12 +151,13 @@ theorem setIntegral_closedBall_eq_zero_of_sphere {K : V → ℂ} (hK : Integrabl
       ((volume : Measure V).toSphere.prod (Measure.volumeIoiPow (Module.finrank ℝ V - 1))) := by
     rw [← (volume : Measure V).measurePreserving_homeomorphUnitSphereProd.integrable_comp_emb
       (Homeomorph.measurableEmbedding _)]
-    have : (F ∘ homeomorphUnitSphereProd V) = fun x : ({(0 : V)}ᶜ : Set V) ↦ G x.1 := by
+    have : (F ∘ homeomorphUnitSphereProd V) = fun x : ({(0 : V)}ᶜ : Set V) ↦ G x.val := by
       funext x; exact hcomp x
     rw [this]
     exact (integrableOn_iff_comap_subtypeVal (measurableSet_singleton _).compl).1 hGi.integrableOn
-  calc ∫ z in closedBall (0 : V) R, K z = ∫ z, G z := (integral_indicator measurableSet_closedBall).symm
-    _ = ∫ x : ({(0 : V)}ᶜ : Set V), G x.1 ∂((volume : Measure V).comap (↑)) := by
+  calc ∫ z in closedBall (0 : V) R, K z = ∫ z, G z :=
+    (integral_indicator measurableSet_closedBall).symm
+    _ = ∫ x : ({(0 : V)}ᶜ : Set V), G x.val ∂((volume : Measure V).comap (↑)) := by
         rw [integral_subtype_comap (measurableSet_singleton _).compl G, restrict_compl_singleton]
     _ = ∫ p, F p ∂((volume : Measure V).toSphere.prod
           (Measure.volumeIoiPow (Module.finrank ℝ V - 1))) := by
@@ -169,20 +169,20 @@ theorem setIntegral_closedBall_eq_zero_of_sphere {K : V → ℂ} (hK : Integrabl
     _ = 0 := by
         refine integral_eq_zero_of_ae (Eventually.of_forall fun r ↦ ?_)
         simp only [Pi.zero_apply, hFdef]
-        have hr : (0 : ℝ) < r.1 := r.2
-        by_cases hrR : r.1 ≤ R
-        · have hmem : ∀ u : sphere (0 : V) 1, r.1 • (u : V) ∈ closedBall (0 : V) R := by
+        have hr : (0 : ℝ) < r.val := r.property
+        by_cases hrR : r.val ≤ R
+        · have hmem : ∀ u : sphere (0 : V) 1, r.val • (u : V) ∈ closedBall (0 : V) R := by
             intro u
             rw [mem_closedBall_zero_iff, norm_smul, Real.norm_eq_abs, abs_of_pos hr,
-              mem_sphere_zero_iff_norm.1 u.2, mul_one]
+              mem_sphere_zero_iff_norm.1 u.property, mul_one]
             exact hrR
           simp only [hGdef]
           simp_rw [indicator_of_mem (hmem _)]
-          exact hS r.1 hr
-        · have hmem : ∀ u : sphere (0 : V) 1, r.1 • (u : V) ∉ closedBall (0 : V) R := by
+          exact hS r.val hr
+        · have hmem : ∀ u : sphere (0 : V) 1, r.val • (u : V) ∉ closedBall (0 : V) R := by
             intro u hu
             rw [mem_closedBall_zero_iff, norm_smul, Real.norm_eq_abs, abs_of_pos hr,
-              mem_sphere_zero_iff_norm.1 u.2, mul_one] at hu
+              mem_sphere_zero_iff_norm.1 u.property, mul_one] at hu
             exact hrR hu
           simp only [hGdef]
           simp_rw [indicator_of_notMem (hmem _)]
@@ -243,7 +243,7 @@ theorem norm_setIntegral_near_le (hn : 1 ≤ n) {K : E n → ℂ} {A : ℝ} (hA0
     _ = A * M * ∫ v in ball (0 : E n) R, ‖v‖ ^ (α - n) := by
         rw [setIntegral_ball_sub_right_real (fun v : E n ↦ ‖v‖ ^ (α - n)) c R]
     _ = A * M * (unitSphereArea n * (R ^ α / α)) := by
-        have := setIntegral_rpow_norm_ball (V := E n) hα hR
+        have := setIntegral_rpow_norm_ball (V := E n) hα hR.le
         rw [hfr] at this
         rw [this]
         rfl
@@ -305,7 +305,8 @@ theorem norm_setIntegral_far_le (hn : 1 ≤ n) {K : E n → ℂ} (hKd : Differen
     {h : E n} {d : ℝ} (hd : 0 < d) (hh : ‖h‖ ≤ d) :
     ‖∫ w in {w : E n | 2 * d < ‖w‖}, (K w - K (w - h)) * g w‖ ≤
       2 ^ (n + 1) * A * M * (unitSphereArea n * ((2 * d) ^ (α - 1) / (1 - α))) * d := by
-  have hmeas : MeasurableSet {w : E n | 2 * d < ‖w‖} := measurableSet_lt measurable_const measurable_norm
+  have hmeas : MeasurableSet {w : E n | 2 * d < ‖w‖} :=
+    measurableSet_lt measurable_const measurable_norm
   have hpt : ∀ w ∈ {w : E n | 2 * d < ‖w‖},
       ‖(K w - K (w - h)) * g w‖ ≤ 2 ^ (n + 1) * A * d * M * ‖w‖ ^ (α - n - 1) := by
     intro w hw
@@ -345,8 +346,8 @@ def holderConst (n : ℕ) (α : ℝ) : ℝ :=
   unitSphereArea n * (3 ^ α / α + 4 ^ α / α) + 3 ^ n * volume.real (ball (0 : E n) 1) +
     2 ^ (n + 1) * 2 ^ (α - 1) * unitSphereArea n / (1 - α)
 
-/-- If `0 < α` and `α < 1`, then `holderConst n α` is nonnegative. -/
-theorem holderConst_nonneg {α : ℝ} (hα : 0 < α) (hα1 : α < 1) : 0 ≤ holderConst n α := by
+/-- If `0 ≤ α` and `α < 1`, then `holderConst n α` is nonnegative. -/
+theorem holderConst_nonneg {α : ℝ} (hα : 0 ≤ α) (hα1 : α < 1) : 0 ≤ holderConst n α := by
   unfold holderConst
   have h1 := unitSphereArea_nonneg n
   have h2 : (0 : ℝ) ≤ volume.real (ball (0 : E n) 1) := measureReal_nonneg
@@ -355,7 +356,7 @@ theorem holderConst_nonneg {α : ℝ} (hα : 0 < α) (hα1 : α < 1) : 0 ≤ hol
   have h5 : (0 : ℝ) ≤ 4 ^ α := Real.rpow_nonneg (by norm_num) _
   have h6 : (0 : ℝ) ≤ 2 ^ (α - 1) := Real.rpow_nonneg (by norm_num) _
   exact add_nonneg (add_nonneg
-    (mul_nonneg h1 (add_nonneg (div_nonneg h4 hα.le) (div_nonneg h5 hα.le)))
+    (mul_nonneg h1 (add_nonneg (div_nonneg h4 hα) (div_nonneg h5 hα)))
     (mul_nonneg (by positivity) h2))
     (div_nonneg (mul_nonneg (mul_nonneg (by positivity) h6) h1) h3.le)
 
@@ -519,7 +520,8 @@ theorem norm_conv_sub_conv_le (hn : 1 ≤ n) {K : E n → ℂ} (hKd : Differenti
           2 ^ (n + 1) * A * M * (unitSphereArea n * ((2 * d) ^ (α - 1) / (1 - α))) * d :=
         add_le_add (add_le_add b1 (add_le_add b2a b2b)) b3
     _ = holderConst n α * A * M * d ^ α := by
-        rw [h3, h4, show 2 ^ (n + 1) * A * M * (unitSphereArea n * ((2 * d) ^ (α - 1) / (1 - α))) * d
+        rw [h3, h4, show 2 ^ (n + 1) * A * M *
+          (unitSphereArea n * ((2 * d) ^ (α - 1) / (1 - α))) * d
           = 2 ^ (n + 1) * A * M * unitSphereArea n / (1 - α) * ((2 * d) ^ (α - 1) * d) by ring, h2]
         unfold holderConst
         ring

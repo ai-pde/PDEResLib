@@ -1,7 +1,4 @@
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.Analysis.Normed.Group.Quotient
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Topology.Algebra.Module.Basic
 
 /-!
 # Closed operators commute with the Bochner integral (Hille's theorem)
@@ -32,7 +29,7 @@ theorem mem_graph_iff {D : Submodule ℝ X} {A : D →ₗ[ℝ] X} {p : X × X} :
     p ∈ graph D A ↔ ∃ h : p.1 ∈ D, A ⟨p.1, h⟩ = p.2 := by
   constructor
   · rintro ⟨d, rfl⟩
-    exact ⟨d.2, by simp⟩
+    exact ⟨d.property, by simp⟩
   · rintro ⟨h, hA⟩
     exact ⟨⟨p.1, h⟩, by ext <;> simp [hA]⟩
 

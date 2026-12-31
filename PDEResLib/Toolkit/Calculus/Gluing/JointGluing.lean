@@ -1,6 +1,4 @@
 import PDEResLib.Toolkit.Calculus.Differentiation.IteratedFDerivSymmetry
-import Mathlib.Analysis.Calculus.TangentCone.Real
-import Mathlib.Analysis.Convex.Basic
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!
@@ -139,7 +137,8 @@ theorem hasFDerivAt_ite_jg {G : ℝ × E → W} (hG : Differentiable ℝ G)
   rcases lt_trichotomy p.1 0 with hp | hp | hp
   · rw [ite_eq_right (not_le.2 hp)]
     refine (hasFDerivAt_const (0 : W) p).congr_of_eventuallyEq ?_
-    filter_upwards [(isOpen_lt continuous_fst (continuous_const (y := (0 : ℝ)))).mem_nhds hp] with q hq
+    filter_upwards [(isOpen_lt continuous_fst (continuous_const (y := (0 : ℝ)))).mem_nhds hp] with q
+      hq
     rw [ite_eq_right (not_le.2 hq)]
   · have hp' : p = (0, p.2) := Prod.ext hp rfl
     rw [ite_eq_left hp.ge, hp', h1]
@@ -152,7 +151,8 @@ theorem hasFDerivAt_ite_jg {G : ℝ × E → W} (hG : Differentiable ℝ G)
     split_ifs <;> simp
   · rw [ite_eq_left hp.le]
     refine (hG p).hasFDerivAt.congr_of_eventuallyEq ?_
-    filter_upwards [(isOpen_lt (continuous_const (y := (0 : ℝ))) continuous_fst).mem_nhds hp] with q hq
+    filter_upwards [(isOpen_lt (continuous_const (y := (0 : ℝ))) continuous_fst).mem_nhds hp] with q
+      hq
     rw [ite_eq_left hq.le]
 
 /-- **Flat functions extend by zero** (joint form): if all derivatives of the smooth `f` vanish
@@ -272,7 +272,8 @@ theorem iteratedFDeriv_piecewise_of_neg (k : ℕ) {p : ℝ × E} (hp : p.1 < 0) 
     iteratedFDeriv ℝ k (fun q : ℝ × E ↦ if 0 ≤ q.1 then f q else F q) p =
       iteratedFDeriv ℝ k F p := by
   refine (Filter.EventuallyEq.iteratedFDeriv (𝕜 := ℝ) ?_ k).eq_of_nhds
-  filter_upwards [(isOpen_lt continuous_fst (continuous_const (y := (0 : ℝ)))).mem_nhds hp] with _q hq
+  filter_upwards [(isOpen_lt continuous_fst (continuous_const (y := (0 : ℝ)))).mem_nhds hp] with _q
+    hq
   exact ite_eq_right (not_le.2 hq)
 
 /-- The time derivatives of the glued function on `s ≥ 0` are those of `f`. -/

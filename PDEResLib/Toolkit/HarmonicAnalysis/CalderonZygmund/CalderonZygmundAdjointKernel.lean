@@ -1,11 +1,4 @@
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Comp
-import Mathlib.Analysis.Calculus.FDeriv.Add
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.ConvolutionL2Fourier
-import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
 
 /-!
 # The adjoint kernel of a convolution operator
@@ -39,36 +32,39 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 def adjKernel (K : V → ℂ) : V → ℂ := fun z ↦ (starRingEnd ℂ) (K (-z))
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The adjoint kernel at `z` has the norm of the kernel at `-z`. -/
 theorem norm_adjKernel (K : V → ℂ) (z : V) : ‖adjKernel K z‖ = ‖K (-z)‖ := by
   simp [adjKernel]
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The adjoint of a continuous kernel is continuous. -/
 theorem continuous_adjKernel {K : V → ℂ} (hK : Continuous K) : Continuous (adjKernel K) :=
   Complex.continuous_conj.comp (hK.comp continuous_neg)
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- If `K` is differentiable, then `adjKernel K` is differentiable. -/
-theorem differentiable_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) :
+theorem differentiable_adjKernel [NormedSpace ℝ V] {K : V → ℂ} (hK : Differentiable ℝ K) :
     Differentiable ℝ (adjKernel K) :=
   Complex.conjCLE.differentiable.comp (hK.comp differentiable_id.neg)
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- `D K̃ (z) = conj ∘ D K (−z) ∘ (−id)`. -/
-theorem hasFDerivAt_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) (z : V) :
+theorem hasFDerivAt_adjKernel [NormedSpace ℝ V] {K : V → ℂ} (hK : Differentiable ℝ K) (z : V) :
     HasFDerivAt (adjKernel K)
       ((Complex.conjCLE : ℂ →L[ℝ] ℂ) ∘L (fderiv ℝ K (-z) ∘L (-ContinuousLinearMap.id ℝ V))) z := by
   have h1 : HasFDerivAt (fun z : V ↦ -z) (-ContinuousLinearMap.id ℝ V) z := (hasFDerivAt_id z).neg
   have h2 := (hK (-z)).hasFDerivAt.comp z h1
   exact Complex.conjCLE.hasFDerivAt.comp z h2
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- If `K` is differentiable, then the norm of `fderiv ℝ (adjKernel K) z` equals the norm of
 `fderiv ℝ K (-z)`. -/
-theorem norm_fderiv_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) (z : V) :
+theorem norm_fderiv_adjKernel [NormedSpace ℝ V] {K : V → ℂ} (hK : Differentiable ℝ K) (z : V) :
     ‖fderiv ℝ (adjKernel K) z‖ = ‖fderiv ℝ K (-z)‖ := by
   rw [(hasFDerivAt_adjKernel hK z).fderiv]
   have h : ((Complex.conjCLE : ℂ →L[ℝ] ℂ) ∘L (fderiv ℝ K (-z) ∘L (-ContinuousLinearMap.id ℝ V))) =
-      ((Complex.conjLIE : ℂ ≃ₗᵢ[ℝ] ℂ) : ℂ →L[ℝ] ℂ) ∘L (fderiv ℝ K (-z) ∘L (-ContinuousLinearMap.id ℝ V)) :=
+      ((Complex.conjLIE : ℂ ≃ₗᵢ[ℝ] ℂ) : ℂ →L[ℝ] ℂ) ∘L
+      (fderiv ℝ K (-z) ∘L (-ContinuousLinearMap.id ℝ V)) :=
     rfl
   rw [h, ContinuousLinearMap.opNorm_linearIsometryEquiv_comp, ContinuousLinearMap.comp_neg,
     norm_neg, ContinuousLinearMap.comp_id]
@@ -90,7 +86,7 @@ theorem adjKernel_fourierInv (m : V → ℂ) :
     conj_fourierChar_neg]
 
 /-- The integrand of the pairing identity. -/
-theorem integrable_pairing_integrand {K f g : V → ℂ} {M : ℝ} (hKc : Continuous K)
+theorem integrable_pairing_integrand {K f g : V → ℂ} {M : ℝ} (hKc : Measurable K)
     (hK : ∀ x, ‖K x‖ ≤ M) (hf : Integrable f) (hg : Integrable g) :
     Integrable (Function.uncurry fun x y ↦ K (x - y) * f y * (starRingEnd ℂ) (g x))
       (volume.prod volume) := by
@@ -99,7 +95,7 @@ theorem integrable_pairing_integrand {K f g : V → ℂ} {M : ℝ} (hKc : Contin
   have h1 : Integrable (fun z : V × V ↦ (starRingEnd ℂ) (g z.1) * f z.2) (volume.prod volume) :=
     hgc.mul_prod hf
   have hKm : AEStronglyMeasurable (fun z : V × V ↦ K (z.1 - z.2)) (volume.prod volume) :=
-    (hKc.measurable.comp (measurable_fst.sub measurable_snd)).aestronglyMeasurable
+    (hKc.comp (measurable_fst.sub measurable_snd)).aestronglyMeasurable
   have h2 := h1.bdd_mul hKm (Filter.Eventually.of_forall fun z ↦ hK (z.1 - z.2))
   refine h2.congr (Filter.Eventually.of_forall fun z ↦ ?_)
   simp only [Function.uncurry]
@@ -116,7 +112,7 @@ theorem conj_conv_adjKernel (K g : V → ℂ) (y : V) :
 
 /-- **Pairing identity**: `∫ (K ∗ f) conj g = ∫ f conj (K̃ ∗ g)` for bounded continuous `K`,
 integrable `f, g`. -/
-theorem integral_conv_mul_conj {K f g : V → ℂ} {M : ℝ} (hKc : Continuous K) (hK : ∀ x, ‖K x‖ ≤ M)
+theorem integral_conv_mul_conj {K f g : V → ℂ} {M : ℝ} (hKc : Measurable K) (hK : ∀ x, ‖K x‖ ≤ M)
     (hf : Integrable f) (hg : Integrable g) :
     ∫ x, conv K f x * (starRingEnd ℂ) (g x) =
       ∫ y, f y * (starRingEnd ℂ) (conv (adjKernel K) g y) := by
@@ -134,6 +130,7 @@ theorem integral_conv_mul_conj {K f g : V → ℂ} {M : ℝ} (hKc : Continuous K
 
 /-! ### The zero-dimensional case -/
 
+/-- The zero-dimensional space has volume `1`. -/
 theorem volume_univ_zero_dim : (volume : Measure (EuclideanSpace ℝ (Fin 0))) Set.univ = 1 := by
   have h := (PiLp.volume_preserving_toLp (Fin 0)).measure_preimage
     (MeasurableSet.univ.nullMeasurableSet (μ := volume))
@@ -141,10 +138,12 @@ theorem volume_univ_zero_dim : (volume : Measure (EuclideanSpace ℝ (Fin 0))) S
   simp at h
   exact h.symm
 
+/-- The zero-dimensional space has volume `1`, as a real number. -/
 theorem measureReal_univ_zero_dim :
     (volume : Measure (EuclideanSpace ℝ (Fin 0))).real Set.univ = 1 := by
   rw [measureReal_def, volume_univ_zero_dim, ENNReal.toReal_one]
 
+/-- The inner product vanishes in dimension zero. -/
 theorem inner_zero_dim (v w : EuclideanSpace ℝ (Fin 0)) : ⟪v, w⟫ = 0 := by
   rw [Subsingleton.elim v 0, inner_zero_left]
 
@@ -154,11 +153,13 @@ theorem integral_zero_dim (F : EuclideanSpace ℝ (Fin 0) → ℂ) (x : Euclidea
   rw [integral_unique, measureReal_univ_zero_dim, one_smul]
   exact congrArg F (Subsingleton.elim _ _)
 
+/-- In dimension zero the Fourier transform is the identity. -/
 theorem fourier_zero_dim (f : EuclideanSpace ℝ (Fin 0) → ℂ) (w x : EuclideanSpace ℝ (Fin 0)) :
     𝓕 f w = f x := by
   rw [Real.fourier_eq, integral_zero_dim _ x, inner_zero_dim, neg_zero, AddChar.map_zero_eq_one,
     one_smul]
 
+/-- In dimension zero the inverse Fourier transform is the identity. -/
 theorem fourierInv_zero_dim (f : EuclideanSpace ℝ (Fin 0) → ℂ) (w x : EuclideanSpace ℝ (Fin 0)) :
     𝓕⁻ f w = f x := by
   rw [Real.fourierInv_eq, integral_zero_dim _ x, inner_zero_dim, AddChar.map_zero_eq_one, one_smul]

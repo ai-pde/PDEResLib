@@ -126,7 +126,8 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_ae_eq_zero (hp : p ≠ ∞) {K :
     (convex_ball 0 R) isBounded_ball (fun n ↦ (hB n).1) (fun n ↦ (hB n).2.1.trans (hfM n))
     (fun n ↦ (hB n).2.2.trans (hDfM n))
   have hBm : MeasurableSet (ball (0 : E) R) := measurableSet_ball
-  refine ⟨(ball (0 : E) R).indicator h, φ, hφ, (memLp_indicator_iff_restrict hBm.nullMeasurableSet).2 hh, ?_⟩
+  refine ⟨(ball (0 : E) R).indicator h, φ, hφ,
+    (memLp_indicator_iff_restrict hBm.nullMeasurableSet).2 hh, ?_⟩
   refine hlim.congr fun n ↦ (eLpNorm_indicator_eq_eLpNorm_restrict hBm.nullMeasurableSet).symm.trans
     (eLpNorm_congr_ae ?_)
   filter_upwards [hfK (φ n)] with x hx

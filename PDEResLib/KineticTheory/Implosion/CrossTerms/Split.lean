@@ -1,14 +1,13 @@
 import PDEResLib.KineticTheory.Implosion.CrossTerms.Moments
 import PDEResLib.KineticTheory.Implosion.MicroLinear.MacroForcing
-import PDEResLib.KineticTheory.Implosion.Spaces.FMComparable
 
 /-!
 # Cross terms: additivity of the `Y^k_η` pairing in the macro forcing
 
-Part of `KineticTheory/Implosion/CrossTerms.lean`. `CrossAux.YkInner_macroForcing_split`:
+Part of `KineticTheory/Implosion/CrossTerms/All.lean`. `CrossAux.YkInner_macroForcing_split`:
 `⟨P_m[V·∇_X F_M + (2d_M + d̃_M)F_M], g⟩_{Y^k_η} = ⟨P_m[V·∇_X F_M], g⟩ + ⟨P_m[(2d_M + d̃_M)F_M], g⟩`.
 The two pieces have finite `Y^k_η` norms: `P_m[V·∇_X F_M] = Σ ∂ⱼcᵢ P_m[VⱼΦᵢ] + Σ cᵢ P_m[V·∇_X Φᵢ]`,
-and `P_m G` of a Gaussian symbol `G` is Gaussian (`Dab_projMicro_gauss_le`: the coefficients
+and `P_m G` of a Gaussian symbol `G` is Gaussian (`gaussB_projMicro`: the coefficients
 `⟨G, Φₗ⟩_V` are differentiated under the integral, `MacroTr.iv_coef_le`); the weighted derivatives
 of `cᵢ(W)`, `∂ⱼcᵢ(W)` are square integrable for macro-regular `W`. The Gaussian helpers
 (`MacroTr.gauss_local_decay`, `LDX_gauss`, `Dab_mulX_gauss_le`, …) are in
@@ -74,6 +73,8 @@ theorem gaussB_of_gsym {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G) {K0 : �
         have := bracket_pos (B'.Vring s X V); gcongr
     _ = _ := by rw [pow_add]; ring
 
+/-- The derivatives of a Gaussian-type symbol times a basis function are bounded by a polynomial
+times the Maxwellian. -/
 private theorem gauss_basis_product_bound {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G)
     {K0 : ℝ} (hK0 : 0 ≤ K0) {n : ℕ}
     (hm : ∀ j : Idx, SpAux.Adm B j → ∀ X V, m j X V ≤ K0 * jv j X V ^ n * √(j.1.M1 j.2 X V))
@@ -105,7 +106,7 @@ private theorem gauss_basis_product_bound {m G : Idx → PhaseFn} (hG : GaussSym
         omega
 
 /-- **`P_m` of a Gaussian symbol is Gaussian-bounded**: the coefficients `⟨G, Φₗ⟩_V` have bounded
-weighted derivatives (`iv_gauss_deriv_le`). -/
+weighted derivatives. -/
 theorem gaussB_projMicro {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G) {K0 : ℝ} (hK0 : 0 ≤ K0)
     {n : ℕ}
     (hm : ∀ j : Idx, SpAux.Adm B j → ∀ X V, m j X V ≤ K0 * jv j X V ^ n * √(j.1.M1 j.2 X V))
@@ -395,7 +396,7 @@ theorem gsym_Gf (t : Option (Fin 3) × Fin 5) : ∃ (m : Idx → PhaseFn) (K0 : 
           norm_num
 
 /-- `Gₜ Φₗ` is integrable in `V` (and `∫ Gₜ Φₗ dV` is smooth). -/
-theorem ldx_gsym_basis {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G) {K0 : ℝ} (_hK0 : 0 ≤ K0)
+theorem ldx_gsym_basis {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G) {K0 : ℝ}
     {n : ℕ}
     (hm : ∀ j : Idx, SpAux.Adm B j → ∀ X V, m j X V ≤ K0 * jv j X V ^ n * √(j.1.M1 j.2 X V))
     {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) (l : Fin 5) :
@@ -469,7 +470,7 @@ theorem YkInner_macroForcing_split (B' : Background) (Wt : SpatialWeight) {s : �
   have hw : ∀ t, ContDiff ℝ ∞ (w t) := fun t ↦ contDiff_dXL (FMAux.contDiff_wc hW.1 _) _
   set G : Option (Fin 3) × Fin 5 → PhaseFn := fun t ↦ Gf t (B', s)
   have hGL : ∀ t l X, Integrable fun V ↦ G t X V * B'.basis l s X V := fun t l X ↦
-    (ldx_gsym_basis B' Wt (hGs t) (hK0 t) (hm t) hB' hs l).integrable X
+    (ldx_gsym_basis B' Wt (hGs t) (hm t) hB' hs l).integrable X
   set H : Option (Fin 3) × Fin 5 → PhaseFn := fun t ↦ B'.projMicro s (G t)
   have hH : ∀ t, GaussB Wt B' s (H t) := fun t ↦
     gaussB_projMicro B' Wt (hGs t) (hK0 t) (hm t) hB' hs

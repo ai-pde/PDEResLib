@@ -40,9 +40,11 @@ namespace PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- **A function in `L^q(Ω)` dominating `c ‖x - y‖^{-a}` near `y ∈ Ω`**: `a q < n`,
 `n = dim E ≥ 1`. -/
-theorem mul_lt_of_memLp_of_ae_le (hn : 0 < finrank ℝ E) {Ω : Set E} (hΩ : IsOpen Ω) {y : E}
+theorem mul_lt_of_memLp_of_ae_le [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hn : 0 < finrank ℝ E) {Ω : Set E} (hΩ : IsOpen Ω) {y : E}
     (hy : y ∈ Ω) {q : ℝ} (hq : 0 < q) {a c : ℝ} (hc : 0 < c) {w : E → ℝ}
     (hw : MemLp w (ENNReal.ofReal q) (μ.restrict Ω))
     (hle : ∀ᵐ z ∂μ.restrict Ω, c * ‖z - y‖ ^ (-a) ≤ w z) :
@@ -78,10 +80,12 @@ theorem mul_lt_of_memLp_of_ae_le (hn : 0 < finrank ℝ E) {Ω : Set E} (hΩ : Is
   have := (integrableOn_ball_norm_rpow_iff μ hn hr (-a * q)).1 hint3
   linarith
 
+omit [InnerProductSpace ℝ E] [μ.IsAddHaarMeasure] in
 /-- **No representative continuous at the singularity**: if `w` dominates `c ‖x - y‖^{-a}`
 (`a > 0`, `c > 0`) a.e. on the open set `Ω ∋ y`, then no `g` continuous at `y` agrees with `w`
-a.e. on `Ω` (`E ≠ 0`). -/
-theorem not_ae_le_of_continuousAt [Nontrivial E] {Ω : Set E} (hΩ : IsOpen Ω) {y : E}
+a.e. on `Ω`. -/
+theorem not_ae_le_of_continuousAt [NullSingletonClass μ] [μ.IsOpenPosMeasure]
+    {Ω : Set E} (hΩ : IsOpen Ω) {y : E}
     (hy : y ∈ Ω) {a c : ℝ} (ha : 0 < a) (hc : 0 < c) {g w : E → ℝ} (hg : ContinuousAt g y)
     (hgw : g =ᵐ[μ.restrict Ω] w) (hle : ∀ᵐ z ∂μ.restrict Ω, c * ‖z - y‖ ^ (-a) ≤ w z) :
     False := by
@@ -160,7 +164,7 @@ private theorem lt_of_memWkp_of_lt {Ω : Opens E} {y : E} (hy : y ∈ Ω) {q : �
       have hqn1 : (1 : ℝ≥0) < (finrank ℝ E : ℝ≥0) := by
         have : (1 : ℝ) < finrank ℝ E := hqn
         exact_mod_cast this
-      rw [← ENNReal.ofReal_coe_nnreal, coe_sobolevConjugate hqn1] at h
+      rw [← ENNReal.ofReal_coe_nnreal, coe_sobolevConjugate hqn1.le] at h
       convert h using 2
       · simp [n]
     · have hqq : (q.toNNReal : ℝ) = q := Real.coe_toNNReal _ hq0.le
@@ -170,7 +174,7 @@ private theorem lt_of_memWkp_of_lt {Ω : Opens E} {y : E} (hy : y ∈ Ω) {q : �
       have h := MemWkp.memLp_sobolevConjugate_of_hasConeCondition (μ := μ) (hΩ := hcone)
         (hp := hq1') (hpn := hqn') (hf := hw')
       rw [← ENNReal.ofReal_coe_nnreal, coe_sobolevConjugate (by
-        rw [← NNReal.coe_lt_coe, hqq]; exact_mod_cast hqn), hqq] at h
+        rw [← NNReal.coe_le_coe, hqq]; exact_mod_cast hqn.le), hqq] at h
       exact h
   have h := mul_lt_of_memLp_of_ae_le (μ := μ) hn isOpen_ball (mem_ball_self hr)
     (by positivity : 0 < n * q / (n - q)) hc hL hleB
@@ -178,8 +182,10 @@ private theorem lt_of_memWkp_of_lt {Ω : Opens E} {y : E} (hy : y ∈ Ω) {q : �
   rw [lt_sub_iff_add_lt, lt_div_iff₀ hq0]
   nlinarith
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The case `p = n = 1`: in dimension one, `W^{1,1}` functions are continuous. -/
-private theorem false_of_memWkp_one_of_finrank_eq_one (hn : finrank ℝ E = 1) {Ω : Opens E}
+private theorem false_of_memWkp_one_of_finrank_eq_one [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hn : finrank ℝ E = 1) {Ω : Opens E}
     {y : E} (hy : y ∈ Ω) {a c : ℝ} (ha : 0 < a) (hc : 0 < c) {w : E → ℝ}
     (hw : MemWkp μ Ω 1 1 w) (hle : ∀ᵐ z ∂μ.restrict Ω, c * ‖z - y‖ ^ (-a) ≤ w z) : False := by
   -- a linear isomorphism `L : ℝ ≃ E`
@@ -204,7 +210,7 @@ private theorem false_of_memWkp_one_of_finrank_eq_one (hn : finrank ℝ E = 1) {
       exact hL1 x
   -- the lower bound in the coordinate `t`
   set t₀ : ℝ := L.symm y
-  have ht₀ : t₀ ∈ U := by show L t₀ ∈ Ω; simpa [t₀] using hy
+  have ht₀ : t₀ ∈ U := by change L t₀ ∈ Ω; simpa [t₀] using hy
   have hLm : AEMeasurable (L : ℝ → E) ((volume : Measure ℝ).restrict U) :=
     L.continuous.measurable.aemeasurable
   have hac := absolutelyContinuous_map_of_map_le (map_restrict_le_smul_restrict_of_mapsTo

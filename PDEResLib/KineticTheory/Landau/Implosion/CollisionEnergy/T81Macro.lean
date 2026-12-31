@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.Theorem81
-import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacroRep
 import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.Lemma65
 
 /-!
@@ -634,14 +633,14 @@ theorem macro_core_a {η η₁ η₂ : ℝ} (hsum : η + etaBar B.r ≤ η₁ + 
       ≤ ∑ p ∈ miPairs k, Background.yCoeff ν k p.1 p.2 *
           (Cs p * ∑ q ∈ leibnizPairs p.1 p.2, K (q, p) * N) := by
         refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun p hp ↦ ?_)
-        rw [abs_mul, abs_of_nonneg (Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2)]
-        refine mul_le_mul_of_nonneg_left ?_ (Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2)
+        rw [abs_mul, abs_of_nonneg (Implosion.Background.yCoeff_nonneg_ml hν.le k p.1 p.2)]
+        refine mul_le_mul_of_nonneg_left ?_ (Implosion.Background.yCoeff_nonneg_ml hν.le k p.1 p.2)
         refine hCs p B' hB' s hs f g h hf hg hh (fun q ↦ K (q, p) * N)
           (fun q ↦ mul_nonneg (hK0 _) hN) fun q hq ↦ ?_
         have hl := (abs_le_of_leibniz hq).1
         have hpk := PhaseCalc.mem_miPairs.1 hp
         refine (hK (q, p) (by
-          show q.1.1.abs + q.1.2.abs + (q.2.1.abs + q.2.2.abs) ≤ k; omega) hp hk8 B' hB' s hs
+          change q.1.1.abs + q.1.2.abs + (q.2.1.abs + q.2.2.abs) ≤ k; omega) hp hk8 B' hB' s hs
           hν hν1 f g h hf hg hh hmac).trans
           (le_of_eq ?_)
         rw [hNdef]; ring_nf
@@ -683,14 +682,14 @@ theorem macro_core_b (hadm : Admissible γ B.r) {ηl η : ℝ}
       ≤ ∑ p ∈ miPairs k, Background.yCoeff ν k p.1 p.2 *
           (Cs p * ∑ q ∈ leibnizPairs p.1 p.2, K (q, p) * N) := by
         refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun p hp ↦ ?_)
-        rw [abs_mul, abs_of_nonneg (Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2)]
-        refine mul_le_mul_of_nonneg_left ?_ (Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2)
+        rw [abs_mul, abs_of_nonneg (Implosion.Background.yCoeff_nonneg_ml hν.le k p.1 p.2)]
+        refine mul_le_mul_of_nonneg_left ?_ (Implosion.Background.yCoeff_nonneg_ml hν.le k p.1 p.2)
         refine hCs p B' hB' s hs f g h hf hg hh (fun q ↦ K (q, p) * N)
           (fun q ↦ mul_nonneg (hK0 _) hN) fun q hq ↦ ?_
         have hl := (abs_le_of_leibniz hq).1
         have hpk := PhaseCalc.mem_miPairs.1 hp
         refine (hK (q, p) (by
-          show q.1.1.abs + q.1.2.abs + (q.2.1.abs + q.2.2.abs) ≤ k; omega) hp hk14 B' hB' s hs
+          change q.1.1.abs + q.1.2.abs + (q.2.1.abs + q.2.2.abs) ≤ k; omega) hp hk14 B' hB' s hs
           hν hν1 f g h hf hg hh hmac).trans
           (le_of_eq ?_)
         rw [hNdef]; ring_nf

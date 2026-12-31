@@ -61,15 +61,19 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 section FDerivCLM
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `D (f + g) = Df + Dg` a.e. on `Ω`, for `f, g ∈ W^{1,p}`. -/
-private theorem weakFDeriv_add_ae {f g : E → F} (hf : MemWkp μ Ω p 1 f)
+private theorem weakFDeriv_add_ae [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {f g : E → F} (hf : MemWkp μ Ω p 1 f)
     (hg : MemWkp μ Ω p 1 g) :
     weakFDeriv μ Ω (f + g) =ᵐ[μ.restrict Ω] weakFDeriv μ Ω f + weakFDeriv μ Ω g := by
   filter_upwards [hf.weakIteratedFDeriv_add hg (j := 1) le_rfl] with x hx
   simp [weakFDeriv, hx]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `D (c • f) = c • Df` a.e. on `Ω`, for `f ∈ W^{1,p}`. -/
-private theorem weakFDeriv_smul_ae (c : ℝ) {f : E → F} (hf : MemWkp μ Ω p 1 f) :
+private theorem weakFDeriv_smul_ae [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (c : ℝ) {f : E → F} (hf : MemWkp μ Ω p 1 f) :
     weakFDeriv μ Ω (c • f) =ᵐ[μ.restrict Ω] c • weakFDeriv μ Ω f := by
   filter_upwards [hf.weakIteratedFDeriv_const_smul c (j := 1) le_rfl] with x hx
   simp [weakFDeriv, hx]
@@ -124,16 +128,18 @@ theorem WkpSpace.coeFn_fderivCLM (u : WkpSpace μ Ω p (k + 1) F) :
       weakFDeriv μ Ω (u : E → F) :=
   WkpSpace.coeFn_fderivₗ u
 
-omit [Fact (1 ≤ p)] in
+omit [Fact (1 ≤ p)] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- **The weak differential of a `W₀^{k+1,p}` function is in `W₀^{k,p}`**. -/
-theorem MemWkpZero.weakFDeriv_memWkpZero {f : E → F} (h : MemWkpZero μ Ω p (k + 1) f) :
+theorem MemWkpZero.weakFDeriv_memWkpZero [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {f : E → F} (h : MemWkpZero μ Ω p (k + 1) f) :
     MemWkpZero μ Ω p k (weakFDeriv μ Ω f) := by
   obtain ⟨hf, φ, hφ⟩ := h
   refine ⟨MemWkp.weakFDeriv_memWkp hf, fun n ↦ TestFunction.fderivCLM ℝ ⊤ ⊤ (φ n), fun j hj ↦
     (hφ (j + 1) (by omega)).congr' (Eventually.of_forall fun n ↦ eLpNorm_congr_norm_ae
       ((aestronglyMeasurable_iteratedFDeriv_testFunction (φ n) (j + 1) _).sub
         (hf.memLp_weakIteratedFDeriv (by omega)).aestronglyMeasurable)
-      ((aestronglyMeasurable_iteratedFDeriv_testFunction (TestFunction.fderivCLM ℝ ⊤ ⊤ (φ n)) j _).sub
+      ((aestronglyMeasurable_iteratedFDeriv_testFunction
+        (TestFunction.fderivCLM ℝ ⊤ ⊤ (φ n)) j _).sub
         ((MemWkp.weakFDeriv_memWkp hf).memLp_weakIteratedFDeriv hj).aestronglyMeasurable) ?_)⟩
   filter_upwards [MemWkp.weakIteratedFDeriv_weakFDeriv_ae_eq hf hj] with x hx
   have hd : ⇑(TestFunction.fderivCLM ℝ ⊤ ⊤ (φ n)) = fderiv ℝ (φ n) :=

@@ -14,8 +14,8 @@ Let `K : ℝⁿ → ℂ` be differentiable with the standard gradient bound
   `∫_{‖x − c‖ > 2r} ‖K(x − y) − K(x − c)‖ dx ≤ 2^n σ_n A`, where `σ_n = unitSphereArea n` is the
   total surface measure of the unit sphere. After translating by `c`, the integrand is bounded by
   `2^(n+1) A ‖y − c‖ ‖z‖^(−n−1)` on `{‖z‖ > 2r}`, and the radial integral
-  `∫_{‖z‖>2r} ‖z‖^(−n−1) = σ_n / (2r)` (`HomogeneousKernelAnnulus.setIntegral_rpow_norm_gtNorm_eq_E`)
-  closes the estimate.
+  `∫_{‖z‖>2r} ‖z‖^(−n−1) = σ_n / (2r)`
+  (`HomogeneousKernelAnnulus.setIntegral_rpow_norm_gtNorm_eq_E`) closes the estimate.
 
 Blueprint: Calderón–Zygmund theory, Hörmander condition for kernels with gradient bounds.
 -/

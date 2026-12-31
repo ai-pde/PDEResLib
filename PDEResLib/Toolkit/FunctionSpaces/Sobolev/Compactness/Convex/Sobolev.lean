@@ -87,6 +87,80 @@ section WeakType
 
 variable [Nontrivial E]
 
+/-- The integral of the `p'`-th power of the truncated kernel, computed in polar coordinates (step
+in the proof of `exists_rpow_mul_measure_le_lintegral_rpow_mul`). -/
+private theorem exists_rpow_mul_measure_le_lintegral_rpow_mul_h2 (p : ℝ) {n : ℝ}
+    (hn_def : n = (finrank ℝ E : ℝ)) {p' : ℝ} (hp'_def : p' = p.conjExponent) (hp'0 : 0 < p')
+    {b : ℝ} (hb : b = (1 - n) * p') (hnb : n + b < 0) {B₁ : ℝ≥0∞}
+    (hB₁_def : B₁ = μ (ball (0 : E) 1)) {K₂ : ℝ}
+    (hK₂_def : K₂ = (n / -(n + b) * B₁.toReal) ^ (1 / p')) (G : E → ℝ≥0∞) (t : ℝ≥0∞) {N : ℝ≥0∞}
+    (hN_def : N = eLpNorm G (ENNReal.ofReal p) μ) {T : ℝ} (hT_def : T = t.toReal) {N' : ℝ}
+    (hN'_def : N' = N.toReal) {u : ℝ} (hu_def : u = N' / T) {δ : ℝ}
+    (hδ_def : δ = (2 * K₂ * u) ^ (p / (n - p))) (hδ0 : 0 < δ) {kf : E → ℝ≥0∞}
+    (hkf : kf = (ball (0 : E) δ)ᶜ.indicator fun w ↦ ‖w‖ₑ ^ (1 - n)) :
+    ∫⁻ w, kf w ^ p' ∂μ = ENNReal.ofReal (n * δ ^ (n + b) / -(n + b)) * B₁ := by
+  subst hkf hδ_def hu_def hN'_def hT_def hN_def hK₂_def hB₁_def hb hp'_def hn_def
+  set n : ℝ := (finrank ℝ E : ℝ) with hn_def
+  set p' : ℝ := p.conjExponent with hp'_def
+  set b : ℝ := (1 - n) * p' with hb
+  set B₁ : ℝ≥0∞ := μ (ball (0 : E) 1) with hB₁_def
+  set K₂ : ℝ := (n / -(n + b) * B₁.toReal) ^ (1 / p') with hK₂_def
+  set N : ℝ≥0∞ := eLpNorm G (ENNReal.ofReal p) μ with hN_def
+  set T : ℝ := t.toReal with hT_def
+  set N' : ℝ := N.toReal with hN'_def
+  set u : ℝ := N' / T with hu_def
+  set δ : ℝ := (2 * K₂ * u) ^ (p / (n - p)) with hδ_def
+  set kf : E → ℝ≥0∞ := (ball (0 : E) δ)ᶜ.indicator fun w ↦ ‖w‖ₑ ^ (1 - n) with hkf
+  rw [← lintegral_compl_ball_norm_rpow μ (by rw [← hn_def]; linarith) hδ0,
+    ← lintegral_indicator measurableSet_ball.compl]
+  congr 1
+  funext w
+  by_cases hw : w ∈ (ball (0 : E) δ)ᶜ
+  · simp [hkf, hw, ← ENNReal.rpow_mul, hb]
+  · simp [hkf, hw, ENNReal.zero_rpow_of_pos hp'0]
+
+include μ in
+omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] [Nontrivial E] in
+/-- The powers of `δ`, `T` and `N'` combine to `C' N'^Q` for the chosen radius `δ` (step in the
+proof of `exists_rpow_mul_measure_le_lintegral_rpow_mul`). -/
+private theorem exists_rpow_mul_measure_le_lintegral_rpow_mul_hfinal {p n : ℝ}
+    (hn_def : n = (finrank ℝ E : ℝ)) (hpn : p < finrank ℝ E) {Q : ℝ} (hQ : Q = n * p / (n - p))
+    {p' : ℝ} (hp'_def : p' = p.conjExponent) {b : ℝ} (hb_def : b = (1 - n) * p') {B₁ : ℝ≥0∞}
+    (hB₁_def : B₁ = μ (ball (0 : E) 1)) {K₁ : ℝ} (hK₁_def : K₁ = n * B₁.toReal) (hK₁0 : 0 < K₁)
+    {K₂ : ℝ} (hK₂_def : K₂ = (n / -(n + b) * B₁.toReal) ^ (1 / p')) (hK₂0 : 0 < K₂) {C' : ℝ}
+    (hC' : C' = (2 * K₁) ^ p * (2 * K₂) ^ (p * p / (n - p))) (G : E → ℝ≥0∞) (t : ℝ≥0∞) {N : ℝ≥0∞}
+    (hN_def : N = eLpNorm G (ENNReal.ofReal p) μ) {T : ℝ} (hT_def : T = t.toReal) (hT0 : 0 < T)
+    {N' : ℝ} (hN'_def : N' = N.toReal) (hN'0 : 0 < N') {u : ℝ} (hu : u = N' / T) (hu0 : 0 < u)
+    {δ : ℝ} (hδ : δ = (2 * K₂ * u) ^ (p / (n - p))) :
+    T ^ Q * (2 * K₁ * δ * N' / T) ^ p = C' * N' ^ Q := by
+  subst hδ hu hN'_def hT_def hN_def hC' hK₂_def hK₁_def hB₁_def hb_def hp'_def hQ hn_def
+  set n : ℝ := (finrank ℝ E : ℝ) with hn_def
+  set Q : ℝ := n * p / (n - p) with hQ
+  set p' : ℝ := p.conjExponent with hp'_def
+  set b : ℝ := (1 - n) * p' with hb_def
+  set B₁ : ℝ≥0∞ := μ (ball (0 : E) 1) with hB₁_def
+  set K₁ : ℝ := n * B₁.toReal with hK₁_def
+  set K₂ : ℝ := (n / -(n + b) * B₁.toReal) ^ (1 / p') with hK₂_def
+  set C' : ℝ := (2 * K₁) ^ p * (2 * K₂) ^ (p * p / (n - p)) with hC'
+  set N : ℝ≥0∞ := eLpNorm G (ENNReal.ofReal p) μ with hN_def
+  set T : ℝ := t.toReal with hT_def
+  set N' : ℝ := N.toReal with hN'_def
+  set u : ℝ := N' / T with hu
+  set δ : ℝ := (2 * K₂ * u) ^ (p / (n - p)) with hδ
+  have e1 : 2 * K₁ * δ * N' / T = 2 * K₁ * (δ * u) := by rw [hu]; ring
+  have e2 : δ * u = (2 * K₂) ^ (p / (n - p)) * u ^ (n / (n - p)) := by
+    rw [hδ, Real.mul_rpow (by positivity) hu0.le]
+    have : n / (n - p) = p / (n - p) + 1 := by field_simp; ring
+    rw [this, Real.rpow_add hu0, Real.rpow_one]
+    ring
+  rw [e1, e2, Real.mul_rpow (x := 2 * K₁) (by positivity) (by positivity),
+    Real.mul_rpow (x := (2 * K₂) ^ (p / (n - p))) (by positivity) (by positivity),
+    ← Real.rpow_mul (by positivity),
+    ← Real.rpow_mul hu0.le, hC', hu, Real.div_rpow hN'0.le hT0.le]
+  have : n / (n - p) * p = Q := by rw [hQ]; ring
+  rw [this, show p / (n - p) * p = p * p / (n - p) by ring]
+  field_simp
+
 variable (μ) in
 /-- **Weak-type `(p, p*)` estimate for the Riesz potential of order `1`**: for `1 < p < n`,
 `n = dim E`, there is `C < ∞` with `t^{p*} μ{I G ≥ t} ≤ C ‖G‖_{Lᵖ}^{p*}` for every measurable
@@ -151,7 +225,7 @@ theorem exists_rpow_mul_measure_le_lintegral_rpow_mul {p : ℝ} (hp : 1 < p)
       simp [hw]
     have : {x | t ≤ Y x} = ∅ := by
       ext x; simp [hY0 x, ht0]
-    show t ^ Q * μ {x | t ≤ Y x} ≤ _
+    change t ^ Q * μ {x | t ≤ Y x} ≤ _
     rw [this]; simp
   -- the main case `0 < N < ∞`, `0 < t < ∞`
   set T := t.toReal with hT
@@ -183,7 +257,8 @@ theorem exists_rpow_mul_measure_le_lintegral_rpow_mul {p : ℝ} (hp : 1 < p)
     exact lintegral_congr fun w ↦ by simp only [hk w, add_mul]
   have hGp : ∀ x, (∫⁻ w, G (x - w) ^ p ∂μ) ^ (1 / p) = N := fun x ↦ by
     rw [lintegral_sub_left_eq_self (fun w ↦ G w ^ p) x, hN,
-      eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top (by fun_prop),
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
+      (by fun_prop),
       ENNReal.toReal_ofReal hp0.le]
     simp only [eNorm_eq_self]
   -- the far part is at most `t / 2`
@@ -197,14 +272,10 @@ theorem exists_rpow_mul_measure_le_lintegral_rpow_mul {p : ℝ} (hp : 1 < p)
       (hG.comp (measurable_const.sub measurable_id)).aemeasurable (f := kf)
       (g := fun w ↦ G (x - w))
     rw [hGp x] at h1
-    have h2 : ∫⁻ w, kf w ^ p' ∂μ = ENNReal.ofReal (n * δ ^ (n + b) / -(n + b)) * B₁ := by
-      rw [← lintegral_compl_ball_norm_rpow μ (by rw [← hn_def]; linarith) hδ0,
-        ← lintegral_indicator measurableSet_ball.compl]
-      congr 1
-      funext w
-      by_cases hw : w ∈ (ball (0 : E) δ)ᶜ
-      · simp [hkf, hw, ← ENNReal.rpow_mul, hb]
-      · simp [hkf, hw, ENNReal.zero_rpow_of_pos hp'0]
+    have h2 : ∫⁻ w, kf w ^ p' ∂μ = ENNReal.ofReal (n * δ ^ (n + b) / -(n + b)) * B₁ :=
+        exists_rpow_mul_measure_le_lintegral_rpow_mul_h2 p hn_def rfl hp'0 hb hnb rfl rfl G t rfl
+        rfl rfl rfl rfl hδ0 hkf (p' := p') (B₁ := B₁) (K₂ := K₂) (N := N) (T := T) (N' := N') (u :=
+        u) (δ := δ)
     have h3 : (ENNReal.ofReal (n * δ ^ (n + b) / -(n + b)) * B₁) ^ (1 / p') * N =
         ENNReal.ofReal (T / 2) := by
       have hnb' : 0 < -(n + b) := by linarith
@@ -273,20 +344,10 @@ theorem exists_rpow_mul_measure_le_lintegral_rpow_mul {p : ℝ} (hp : 1 < p)
               (by positivity)]
           congr 2
           field_simp
-  have hfinal : T ^ Q * (2 * K₁ * δ * N' / T) ^ p = C' * N' ^ Q := by
-    have e1 : 2 * K₁ * δ * N' / T = 2 * K₁ * (δ * u) := by rw [hu]; ring
-    have e2 : δ * u = (2 * K₂) ^ (p / (n - p)) * u ^ (n / (n - p)) := by
-      rw [hδ, Real.mul_rpow (by positivity) hu0.le]
-      have : n / (n - p) = p / (n - p) + 1 := by field_simp; ring
-      rw [this, Real.rpow_add hu0, Real.rpow_one]
-      ring
-    rw [e1, e2, Real.mul_rpow (x := 2 * K₁) (by positivity) (by positivity),
-      Real.mul_rpow (x := (2 * K₂) ^ (p / (n - p))) (by positivity) (by positivity),
-      ← Real.rpow_mul (by positivity),
-      ← Real.rpow_mul hu0.le, hC', hu, Real.div_rpow hN'0.le hT0.le]
-    have : n / (n - p) * p = Q := by rw [hQ]; ring
-    rw [this, show p / (n - p) * p = p * p / (n - p) by ring]
-    field_simp
+  have hfinal : T ^ Q * (2 * K₁ * δ * N' / T) ^ p = C' * N' ^ Q :=
+      exists_rpow_mul_measure_le_lintegral_rpow_mul_hfinal rfl hpn hQ rfl rfl rfl rfl hK₁0 rfl hK₂0
+      hC' G t rfl rfl hT0 rfl hN'0 hu hu0 hδ (n := n) (p' := p') (b := b) (B₁ := B₁) (K₁ := K₁) (K₂
+      := K₂) (N := N) (T := T) (N' := N')
   calc t ^ Q * μ {x | t ≤ Y x} ≤ ENNReal.ofReal T ^ Q *
         ENNReal.ofReal ((2 * K₁ * δ * N' / T) ^ p) := by rw [← hte]; gcongr
     _ = ENNReal.ofReal C' * N ^ Q := by
@@ -308,7 +369,7 @@ constant `C` of the weak-type estimate for the Riesz potential, for a convex ope
 diameter at most `D`, `ψ ∈ C¹(Ω)` and `0 ≤ λ < ∞`,
 `λ^{p*} |{x ∈ Ω : |Ω|^{-1/p} ‖ψ‖_{Lᵖ(Ω)} + λ < ‖ψ x‖}| ≤
 ((Dⁿ/n) |Ω|⁻¹)^{p*} C ‖Dψ‖_{Lᵖ(Ω)}^{p*}`. -/
-private theorem rpow_mul_measure_lt_enorm_le_of_contDiffOn {p : ℝ} (hp : 1 < p)
+private theorem rpow_mul_measure_lt_enorm_le_of_contDiffOn {p : ℝ} (hp : 1 ≤ p)
     {C : ℝ≥0∞}
     (hC : ∀ G : E → ℝ≥0∞, Measurable G → ∀ t : ℝ≥0∞, t ≠ ∞ →
       t ^ (finrank ℝ E * p / (finrank ℝ E - p)) *
@@ -331,7 +392,7 @@ private theorem rpow_mul_measure_lt_enorm_le_of_contDiffOn {p : ℝ} (hp : 1 < p
   have hmt : m ≠ ⊤ := ((measure_mono (hΩD x₀ hx₀)).trans_lt measure_closedBall_lt_top).ne
   have hn : 0 < n := finrank_pos
   set c := ENNReal.ofReal (D ^ n / n) with hc
-  have hc0 : c ≠ 0 := by rw [hc]; simp; positivity
+  have hc0 : c ≠ 0 := by rw [hc]; simp only [ne_eq, ENNReal.ofReal_eq_zero, not_le]; positivity
   have hct : c ≠ ∞ := ENNReal.ofReal_ne_top
   set G : E → ℝ≥0∞ := Ω.indicator fun z ↦ ‖fderiv ℝ ψ z‖ₑ with hG
   have hGm : Measurable G := (measurable_fderiv ℝ ψ).eNorm.indicator hΩ.measurableSet
@@ -343,7 +404,7 @@ private theorem rpow_mul_measure_lt_enorm_le_of_contDiffOn {p : ℝ} (hp : 1 < p
   set β := (m ^ (1 / p))⁻¹ * eLpNorm ψ (ENNReal.ofReal p) (μ.restrict Ω) with hβ
   have hψm : AEStronglyMeasurable ψ (μ.restrict Ω) :=
     hψ.continuousOn.aestronglyMeasurable hΩ.measurableSet
-  have hmean := inv_mul_lintegral_le hΩ0 hmt hψm hp.le
+  have hmean := inv_mul_lintegral_le hΩ0 hmt hψm hp
   set t := l * m * c⁻¹ with ht
   have htt : t ≠ ∞ := ENNReal.mul_ne_top (ENNReal.mul_ne_top hl hmt) (ENNReal.inv_ne_top.2 hc0)
   -- the set is contained in a superlevel set of the Riesz potential
@@ -404,7 +465,7 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
   have hpe : (p : ℝ≥0∞) = ENNReal.ofReal P := by simp [hPdef]
   set Q : ℝ := (finrank ℝ E : ℝ) * P / (finrank ℝ E - P) with hQ
-  have hQe : (sobolevConjugate (finrank ℝ E) p : ℝ) = Q := coe_sobolevConjugate hpn
+  have hQe : (sobolevConjugate (finrank ℝ E) p : ℝ) = Q := coe_sobolevConjugate hpn.le
   have hQ0 : 0 < Q := div_pos (mul_pos (by exact_mod_cast hn) hP0) (by linarith)
   obtain ⟨Cw, hCw, hw⟩ := exists_rpow_mul_measure_le_lintegral_rpow_mul μ hP hpn'
   set D' := max D 1 with hD'
@@ -445,16 +506,15 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   have hat : a ≠ ∞ := ENNReal.inv_ne_top.2 (ENNReal.rpow_pos (pos_iff_ne_zero.2 hΩ0) hΩt).ne'
   have hβ : Tendsto (fun j ↦ a * eLpNorm (φ j : E → F) p ν) atTop
       (𝓝 (a * eLpNorm f p ν)) :=
-    ENNReal.Tendsto.const_mul (tendsto_eLpNorm_of_tendsto_eLpNorm_sub
-      (fun j ↦ (hφc j).aestronglyMeasurable) hfL h0) (Or.inr hat)
+    ENNReal.Tendsto.const_mul (tendsto_eLpNorm_of_tendsto_eLpNorm_sub hfL h0) (Or.inr hat)
   have hN : Tendsto (fun j ↦ eLpNorm (fderiv ℝ (φ j)) p ν) atTop
       (𝓝 (eLpNorm (weakIteratedFDeriv μ Ω 1 f) p ν)) := by
-    refine (tendsto_eLpNorm_of_tendsto_eLpNorm_sub
-      (fun j ↦ aestronglyMeasurable_iteratedFDeriv_testFunction (φ j) 1 ν) hDf
+    refine (tendsto_eLpNorm_of_tendsto_eLpNorm_sub hDf
       (hφ 1 le_rfl)).congr fun j ↦ ?_
     exact eLpNorm_congr_norm_ae
       (aestronglyMeasurable_iteratedFDeriv_testFunction (φ j) 1 ν)
-      (((φ j).contDiff.continuous_fderiv (by simp)).aestronglyMeasurable) (Eventually.of_forall fun x ↦ norm_iteratedFDeriv_one _)
+      (((φ j).contDiff.continuous_fderiv (by simp)).aestronglyMeasurable)
+        (Eventually.of_forall fun x ↦ norm_iteratedFDeriv_one _)
   -- an a.e. convergent subsequence
   have hTIM : TendstoInMeasure ν (fun j ↦ (φ j : E → F)) atTop f :=
     tendstoInMeasure_of_tendsto_eLpNorm hp0' h0
@@ -466,7 +526,7 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   have hl2Q : (l / 2) ^ Q ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg hQ0.le hl2
   have hSj : ∀ j, (l / 2) ^ Q * μ (S j) ≤ K * eLpNorm (fderiv ℝ (φ (ns j))) p ν ^ Q := by
     intro j
-    have := rpow_mul_measure_lt_enorm_le_of_contDiffOn (μ := μ) hP (fun G hG t ht ↦ hw G hG t ht)
+    have := rpow_mul_measure_lt_enorm_le_of_contDiffOn (μ := μ) hP.le (fun G hG t ht ↦ hw G hG t ht)
       (by rwa [← hQ]) Ω.isOpen hΩc hD'0 hΩD' hΩ0
       (((φ (ns j)).contDiff.of_le (by exact_mod_cast le_top)).contDiffOn) hl2
     rw [← hpe, ← hQ] at this
@@ -513,6 +573,122 @@ end WeakSobolev
 /-! ### The Sobolev inequality on convex sets -/
 
 section Strong
+
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- The superlevel set of `g` at height `2τ 2^k` is contained in a superlevel set of the truncation
+`v_k` relative to its average (step in the proof of `exists_eLpNorm_sobolevConjugate_le_of_convex`).
+-/
+private theorem exists_eLpNorm_sobolevConjugate_le_of_convex_hlevel {p : ℝ≥0} (m : ℝ≥0∞) {P : ℝ}
+    (hP_def : P = (p : ℝ)) {b : ℝ≥0∞} (hb_def : b = (m ^ (1 / P))⁻¹) {Ω : Opens E} {f : E → ℝ}
+    {ν : Measure E} (hν_def : ν = μ.restrict (Ω : Set E)) (hΩm : MeasurableSet (Ω : Set E))
+    (hfL : MemLp f p ν) {g : E → ℝ} (hg_def : g = hfL.aestronglyMeasurable.mk f) {X : ℝ≥0∞}
+    (hX_def : X = eLpNorm g p ν) {β : ℝ≥0∞} (hβ_def : β = b * X) {τ : ℝ} (hτ_def : τ = 2 * β.toReal)
+    {a : ℕ → ℝ} (ha_def : a = fun k ↦ τ * 2 ^ k) (ha0 : ∀ k, 0 < a k) {v : ℕ → E → ℝ}
+    (hv : v = fun k x ↦ min (max (|g x| - a k) 0) (2 * a k - a k))
+    (hmean : ∀ k, (μ Ω ^ (1 / P))⁻¹ * eLpNorm (v k) p ν ≤ ENNReal.ofReal (a k / 2)) :
+    ∀ k, ν {x | τ * 2 ^ (k + 1) < |g x|} ≤ μ {x | x ∈ Ω ∧ (μ Ω ^ (1 / P))⁻¹ * eLpNorm (v k) p ν +
+    ENNReal.ofReal (a k / 4) < ‖v k x‖ₑ} := by
+  subst hv ha_def hτ_def hβ_def hX_def hg_def hν_def hb_def hP_def
+  set P : ℝ := (p : ℝ) with hP_def
+  set b : ℝ≥0∞ := (m ^ (1 / P))⁻¹ with hb_def
+  set ν : Measure E := μ.restrict (Ω : Set E) with hν_def
+  set g : E → ℝ := hfL.aestronglyMeasurable.mk f with hg_def
+  set X : ℝ≥0∞ := eLpNorm g p ν with hX_def
+  set β : ℝ≥0∞ := b * X with hβ_def
+  set τ : ℝ := 2 * β.toReal with hτ_def
+  set a : ℕ → ℝ := fun k ↦ τ * 2 ^ k with ha_def
+  set v : ℕ → E → ℝ := fun k x ↦ min (max (|g x| - a k) 0) (2 * a k - a k) with hv
+  intro k
+  rw [Measure.restrict_apply' hΩm]
+  refine measure_mono fun x hx ↦ ⟨hx.2, ?_⟩
+  have hx' : 2 * a k < |g x| := by
+    have h : τ * 2 ^ (k + 1) < |g x| := hx.1
+    change 2 * (τ * 2 ^ k) < |g x|
+    calc 2 * (τ * 2 ^ k) = τ * 2 ^ (k + 1) := by ring
+      _ < |g x| := h
+  have hvx : v k x = a k := by
+    simp only [hv]
+    rw [max_eq_left (by linarith [ha0 k]), min_eq_right (by linarith [ha0 k])]
+    ring
+  rw [hvx, Real.eNorm_of_nonneg (ha0 k).le]
+  calc _ ≤ ENNReal.ofReal (a k / 2) + ENNReal.ofReal (a k / 4) := add_le_add (hmean k) le_rfl
+    _ = ENNReal.ofReal (3 * a k / 4) := by
+        rw [← ENNReal.ofReal_add (by linarith [ha0 k]) (by linarith [ha0 k])]; congr 1; ring
+    _ < ENNReal.ofReal (a k) := (ENNReal.ofReal_lt_ofReal_iff (ha0 k)).2 (by linarith [ha0 k])
+
+/-- The weak derivative of the truncation `v_k` is bounded by that of `g` on the layer
+`a_k < |g| < 2a_k` (step in the proof of `exists_eLpNorm_sobolevConjugate_le_of_convex`). -/
+private theorem exists_eLpNorm_sobolevConjugate_le_of_convex_hDv {p : ℝ≥0} (m : ℝ≥0∞) {P : ℝ}
+    (hP_def : P = (p : ℝ)) {b : ℝ≥0∞} (hb_def : b = (m ^ (1 / P))⁻¹) {Ω : Opens E} {f : E → ℝ}
+    {ν : Measure E} (hν_def : ν = μ.restrict (Ω : Set E)) (hfL : MemLp f p ν) {g : E → ℝ}
+    (hg_def : g = hfL.aestronglyMeasurable.mk f) (hg : MemWkp μ Ω p 1 g) {X : ℝ≥0∞}
+    (hX_def : X = eLpNorm g p ν) {β : ℝ≥0∞} (hβ_def : β = b * X) {τ : ℝ} (hτ_def : τ = 2 * β.toReal)
+    {a : ℕ → ℝ} (ha_def : a = fun k ↦ τ * 2 ^ k) {v : ℕ → E → ℝ}
+    (hv_def : v = fun k x ↦ min (max (|g x| - a k) 0) (2 * a k - a k)) :
+    ∀ k, ∀ᵐ x ∂ν, ‖weakFDeriv μ Ω (v k) x‖ₑ ≤ {x | a k < |g x| ∧ |g x| < 2 * a k}.indicator (fun x ↦
+    ‖weakFDeriv μ Ω g x‖ₑ) x := by
+  subst hv_def ha_def hτ_def hβ_def hX_def hg_def hν_def hb_def hP_def
+  set P : ℝ := (p : ℝ) with hP_def
+  set b : ℝ≥0∞ := (m ^ (1 / P))⁻¹ with hb_def
+  set ν : Measure E := μ.restrict (Ω : Set E) with hν_def
+  set g : E → ℝ := hfL.aestronglyMeasurable.mk f with hg_def
+  set X : ℝ≥0∞ := eLpNorm g p ν with hX_def
+  set β : ℝ≥0∞ := b * X with hβ_def
+  set τ : ℝ := 2 * β.toReal with hτ_def
+  set a : ℕ → ℝ := fun k ↦ τ * 2 ^ k with ha_def
+  set v : ℕ → E → ℝ := fun k x ↦ min (max (|g x| - a k) 0) (2 * a k - a k) with hv_def
+  intro k
+  filter_upwards [hg.abs.weakFDeriv_min_max_sub_const (a k) (2 * a k), hg.weakFDeriv_abs]
+    with x h1 h2
+  have h1' : weakFDeriv μ Ω (v k) x = {x | a k < |g x| ∧ |g x| < 2 * a k}.indicator
+      (weakFDeriv μ Ω fun x ↦ |g x|) x := h1
+  rw [h1']
+  by_cases hx : x ∈ {x | a k < |g x| ∧ |g x| < 2 * a k}
+  · rw [indicator_of_mem hx, indicator_of_mem hx, h2, eNorm_smul]
+    refine mul_le_of_le_one_left zero_le ?_
+    rw [Real.eNorm_eq_ofReal_abs]
+    refine ENNReal.ofReal_le_one.2 ?_
+    rcases lt_trichotomy (g x) 0 with h | h | h
+    · simp [Real.sign_of_neg h]
+    · simp [h]
+    · simp [Real.sign_of_pos h]
+  · rw [indicator_of_notMem hx, indicator_of_notMem hx]
+    exact le_of_eq (eNorm_zero (E := E →L[ℝ] ℝ))
+
+include μ in
+omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- The term `k = 0` of the layer sum is bounded by the `L^P` norm (step in the proof of
+`exists_eLpNorm_sobolevConjugate_le_of_convex`). -/
+private theorem exists_eLpNorm_sobolevConjugate_le_of_convex_hterm0 {p : ℝ≥0} (m : ℝ≥0∞) {P : ℝ}
+    (hPdef : P = (p : ℝ)) (hp0' : (p : ℝ≥0∞) ≠ 0) {Q : ℝ}
+    (hQ_def : Q = (sobolevConjugate (finrank ℝ E) p : ℝ)) (hQ0 : 0 < Q) {b : ℝ≥0∞}
+    (hb_def : b = (m ^ (1 / P))⁻¹) (Ω : Opens E) {f : E → ℝ} {ν : Measure E}
+    (hν_def : ν = μ.restrict (Ω : Set E)) (hfL : MemLp f p ν) {g : E → ℝ}
+    (hg_def : g = hfL.aestronglyMeasurable.mk f) {X : ℝ≥0∞} (hX_def : X = eLpNorm g p ν) {β : ℝ≥0∞}
+    (hβ_def : β = b * X) {τ : ℝ} (hτ_def : τ = 2 * β.toReal) (hτ0 : 0 < τ) : ENNReal.ofReal (τ * 2 ^
+    (0 + 1)) ^ Q * ν {x | τ * 2 ^ 0 < |g x|} ≤ 2 ^ Q * (ENNReal.ofReal τ ^ (Q - P) * X ^ P) := by
+  subst hτ_def hβ_def hX_def hg_def hν_def hb_def hQ_def hPdef
+  set P : ℝ := (p : ℝ) with hPdef
+  set Q : ℝ := (sobolevConjugate (finrank ℝ E) p : ℝ) with hQ_def
+  set b : ℝ≥0∞ := (m ^ (1 / P))⁻¹ with hb_def
+  set ν : Measure E := μ.restrict (Ω : Set E) with hν_def
+  set g : E → ℝ := hfL.aestronglyMeasurable.mk f with hg_def
+  set X : ℝ≥0∞ := eLpNorm g p ν with hX_def
+  set β : ℝ≥0∞ := b * X with hβ_def
+  set τ : ℝ := 2 * β.toReal with hτ_def
+  have hcheb := mul_meas_ge_le_pow_eLpNorm' ν hp0' ENNReal.coe_ne_top (f := g) (ENNReal.ofReal τ)
+  rw [ENNReal.coe_toReal, ← hPdef] at hcheb
+  have hsub : {x | τ * 2 ^ 0 < |g x|} ⊆ {x | ENNReal.ofReal τ ≤ ‖g x‖ₑ} := fun x hx ↦ by
+    simp only [mem_ofPred_eq, pow_zero, mul_one] at hx ⊢
+    rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal hx.le
+  have hτQ : ENNReal.ofReal (τ * 2 ^ (0 + 1)) ^ Q =
+      2 ^ Q * (ENNReal.ofReal τ ^ (Q - P) * ENNReal.ofReal τ ^ P) := by
+    rw [← ENNReal.rpow_add _ _ (by simpa using hτ0) ENNReal.ofReal_ne_top, sub_add_cancel,
+      ← ENNReal.mul_rpow_of_nonneg _ _ hQ0.le, zero_add, pow_one, ENNReal.ofReal_mul hτ0.le,
+      ENNReal.ofReal_ofNat, mul_comm]
+  rw [hτQ, mul_assoc, mul_assoc]
+  exact mul_le_mul' le_rfl (mul_le_mul' le_rfl ((mul_le_mul' le_rfl (measure_mono hsub)).trans
+    hcheb))
 
 /-- **Sobolev inequality on convex sets, uniform form**: for `1 < p < n`, `n = dim E`,
 `p* = np/(n - p)`, `D` and `m > 0` there is `C < ∞` such that
@@ -599,29 +775,14 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
       _ = ENNReal.ofReal (τ / 2) := by
           rw [hτ, mul_div_cancel_left₀ _ two_ne_zero, ENNReal.ofReal_toReal hβt]
       _ ≤ _ := ENNReal.ofReal_le_ofReal (by
-          show τ / 2 ≤ τ * 2 ^ k / 2
+          change τ / 2 ≤ τ * 2 ^ k / 2
           have : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ one_le_two
           nlinarith)
   -- the superlevel sets of `g` are superlevel sets of the slices
-  have hlevel : ∀ k, ν {x | τ * 2 ^ (k + 1) < |g x|} ≤ μ {x | x ∈ Ω ∧
-      (μ Ω ^ (1 / P))⁻¹ * eLpNorm (v k) p ν + ENNReal.ofReal (a k / 4) < ‖v k x‖ₑ} := by
-    intro k
-    rw [Measure.restrict_apply' hΩm]
-    refine measure_mono fun x hx ↦ ⟨hx.2, ?_⟩
-    have hx' : 2 * a k < |g x| := by
-      have h : τ * 2 ^ (k + 1) < |g x| := hx.1
-      show 2 * (τ * 2 ^ k) < |g x|
-      calc 2 * (τ * 2 ^ k) = τ * 2 ^ (k + 1) := by ring
-        _ < |g x| := h
-    have hvx : v k x = a k := by
-      simp only [hv]
-      rw [max_eq_left (by linarith [ha0 k]), min_eq_right (by linarith [ha0 k])]
-      ring
-    rw [hvx, Real.eNorm_of_nonneg (ha0 k).le]
-    calc _ ≤ ENNReal.ofReal (a k / 2) + ENNReal.ofReal (a k / 4) := add_le_add (hmean k) le_rfl
-      _ = ENNReal.ofReal (3 * a k / 4) := by
-          rw [← ENNReal.ofReal_add (by linarith [ha0 k]) (by linarith [ha0 k])]; congr 1; ring
-      _ < ENNReal.ofReal (a k) := (ENNReal.ofReal_lt_ofReal_iff (ha0 k)).2 (by linarith [ha0 k])
+  have hlevel : ∀ k, ν {x | τ * 2 ^ (k + 1) < |g x|} ≤ μ {x | x ∈ Ω ∧ (μ Ω ^ (1 / P))⁻¹ * eLpNorm (v
+      k) p ν + ENNReal.ofReal (a k / 4) < ‖v k x‖ₑ} :=
+      exists_eLpNorm_sobolevConjugate_le_of_convex_hlevel m rfl rfl rfl hΩm hfL rfl rfl rfl rfl rfl
+      ha0 hv hmean
   have hterm : ∀ k, ENNReal.ofReal (τ * 2 ^ (k + 1 + 1)) ^ Q * ν {x | τ * 2 ^ (k + 1) < |g x|} ≤
       A₂ * eLpNorm (weakIteratedFDeriv μ Ω 1 (v k)) p ν ^ Q := by
     intro k
@@ -640,25 +801,9 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
           mul_le_mul' le_rfl ((mul_le_mul' le_rfl (hlevel k)).trans this)
       _ = _ := by rw [hA₂, mul_assoc (16 ^ Q)]
   -- the weak differentials of the slices
-  have hDv : ∀ k, ∀ᵐ x ∂ν, ‖weakFDeriv μ Ω (v k) x‖ₑ ≤
-      {x | a k < |g x| ∧ |g x| < 2 * a k}.indicator (fun x ↦ ‖weakFDeriv μ Ω g x‖ₑ) x := by
-    intro k
-    filter_upwards [hg.abs.weakFDeriv_min_max_sub_const (a k) (2 * a k), hg.weakFDeriv_abs]
-      with x h1 h2
-    have h1' : weakFDeriv μ Ω (v k) x = {x | a k < |g x| ∧ |g x| < 2 * a k}.indicator
-        (weakFDeriv μ Ω fun x ↦ |g x|) x := h1
-    rw [h1']
-    by_cases hx : x ∈ {x | a k < |g x| ∧ |g x| < 2 * a k}
-    · rw [indicator_of_mem hx, indicator_of_mem hx, h2, eNorm_smul]
-      refine mul_le_of_le_one_left zero_le ?_
-      rw [Real.eNorm_eq_ofReal_abs]
-      refine ENNReal.ofReal_le_one.2 ?_
-      rcases lt_trichotomy (g x) 0 with h | h | h
-      · simp [Real.sign_of_neg h]
-      · simp [h]
-      · simp [Real.sign_of_pos h]
-    · rw [indicator_of_notMem hx, indicator_of_notMem hx]
-      exact le_of_eq (eNorm_zero (E := E →L[ℝ] ℝ))
+  have hDv : ∀ k, ∀ᵐ x ∂ν, ‖weakFDeriv μ Ω (v k) x‖ₑ ≤ {x | a k < |g x| ∧ |g x| < 2 * a k}.indicator
+      (fun x ↦ ‖weakFDeriv μ Ω g x‖ₑ) x := exists_eLpNorm_sobolevConjugate_le_of_convex_hDv m rfl
+      rfl rfl hfL rfl hg rfl rfl rfl rfl rfl
   have hrpow : ∀ (w : E → E [×1]→L[ℝ] ℝ), AEStronglyMeasurable w ν →
       eLpNorm w p ν ^ P = ∫⁻ x, ‖w x‖ₑ ^ P ∂ν := fun w hw ↦ by
     have := eLpNorm_rpow_toReal_eq_lintegral (ν := ν) (f := w) hp0' ENNReal.coe_ne_top hw
@@ -669,10 +814,11 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
     have e : ∀ (u : E → ℝ) x, ‖weakIteratedFDeriv μ Ω 1 u x‖ₑ = ‖weakFDeriv μ Ω u x‖ₑ :=
       fun u x ↦ by rw [← ofReal_norm, ← ofReal_norm, norm_weakFDeriv]
     simp_rw [e]
-    rw [← lintegral_tsum fun k ↦ ((hvW k).memLp_weakFDeriv le_rfl).aestronglyMeasurable.eNorm.pow_const P]
+    rw [← lintegral_tsum fun k ↦
+      ((hvW k).memLp_weakFDeriv le_rfl).aestronglyMeasurable.eNorm.pow_const P]
     refine lintegral_mono_ae ?_
     filter_upwards [ae_all_iff.2 hDv] with x hx
-    refine (tsum_le_tsum fun k ↦ ?_).trans (tsum_indicator_dyadic_le hτ0 |g x|
+    refine (tsum_le_tsum fun k ↦ ?_).trans (tsum_indicator_dyadic_le hτ0.le |g x|
       (‖weakFDeriv μ Ω g x‖ₑ ^ P))
     by_cases hk : a k < |g x| ∧ |g x| < 2 * a k
     · have h := hx k
@@ -699,21 +845,9 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
       hgm.aestronglyMeasurable
     rw [ENNReal.coe_toReal, ← hPdef] at this
     exact this.symm
-  have hterm0 : ENNReal.ofReal (τ * 2 ^ (0 + 1)) ^ Q * ν {x | τ * 2 ^ 0 < |g x|} ≤
-      2 ^ Q * (ENNReal.ofReal τ ^ (Q - P) * X ^ P) := by
-    have hcheb := mul_meas_ge_le_pow_eLpNorm' ν hp0' ENNReal.coe_ne_top (f := g) (ENNReal.ofReal τ)
-    rw [ENNReal.coe_toReal, ← hPdef] at hcheb
-    have hsub : {x | τ * 2 ^ 0 < |g x|} ⊆ {x | ENNReal.ofReal τ ≤ ‖g x‖ₑ} := fun x hx ↦ by
-      simp only [mem_ofPred_eq, pow_zero, mul_one] at hx ⊢
-      rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal hx.le
-    have hτQ : ENNReal.ofReal (τ * 2 ^ (0 + 1)) ^ Q =
-        2 ^ Q * (ENNReal.ofReal τ ^ (Q - P) * ENNReal.ofReal τ ^ P) := by
-      rw [← ENNReal.rpow_add _ _ (by simpa using hτ0) ENNReal.ofReal_ne_top, sub_add_cancel,
-        ← ENNReal.mul_rpow_of_nonneg _ _ hQ0.le, zero_add, pow_one, ENNReal.ofReal_mul hτ0.le,
-        ENNReal.ofReal_ofNat, mul_comm]
-    rw [hτQ, mul_assoc, mul_assoc]
-    exact mul_le_mul' le_rfl (mul_le_mul' le_rfl ((mul_le_mul' le_rfl (measure_mono hsub)).trans
-      hcheb))
+  have hterm0 : ENNReal.ofReal (τ * 2 ^ (0 + 1)) ^ Q * ν {x | τ * 2 ^ 0 < |g x|} ≤ 2 ^ Q *
+      (ENNReal.ofReal τ ^ (Q - P) * X ^ P) := exists_eLpNorm_sobolevConjugate_le_of_convex_hterm0 m
+      hPdef hp0' rfl hQ0 rfl Ω rfl hfL rfl rfl rfl rfl hτ0
   have hrest : ∑' k, ENNReal.ofReal (τ * 2 ^ (k + 1 + 1)) ^ Q *
       ν {x | τ * 2 ^ (k + 1) < |g x|} ≤ A₂ * Y ^ Q :=
     (tsum_le_tsum hterm).trans (by rw [ENNReal.tsum_mul_left]; gcongr)
@@ -732,7 +866,8 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   -- taking `Q`-th roots
   have hs0 : (sobolevConjugate (finrank ℝ E) p : ℝ≥0∞) ≠ 0 := by
     simpa using (sobolevConjugate_pos (zero_lt_one.trans hp) hpn).ne'
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hs0 ENNReal.coe_ne_top (by fun_prop), ENNReal.coe_toReal, ← hQ]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hs0 ENNReal.coe_ne_top (by fun_prop),
+    ENNReal.coe_toReal, ← hQ]
   have hQi : 0 < 1 / Q := by positivity
   calc (∫⁻ x, ‖g x‖ₑ ^ Q ∂ν) ^ (1 / Q) ≤ (A₁ * X ^ Q + A₂ * Y ^ Q) ^ (1 / Q) :=
         ENNReal.rpow_le_rpow hint hQi.le
@@ -778,7 +913,8 @@ theorem MemWkp.memLp_sobolevConjugate_of_convex {Ω : Opens E} {p : ℝ≥0} {f 
   refine (memLp_iff_eLpNorm_of_ne_zero (by
     exact_mod_cast (sobolevConjugate_pos (zero_lt_one.trans hp) hpn).ne')).2
     ((h f hf).trans_lt (ENNReal.mul_lt_top hC.lt_top ?_))
-  exact ENNReal.add_lt_top.2 ⟨hfL.eLpNorm_lt_top, (hf.memLp_weakIteratedFDeriv le_rfl).eLpNorm_lt_top⟩
+  exact ENNReal.add_lt_top.2
+    ⟨hfL.eLpNorm_lt_top, (hf.memLp_weakIteratedFDeriv le_rfl).eLpNorm_lt_top⟩
 
 /-- **Uniform Sobolev inequality on balls of a fixed radius**: for `1 < p < n = dim E` and
 `r > 0` there is `C < ∞` with `‖f‖_{L^{p*}(B(y, r))} ≤ C (‖f‖_{Lᵖ(B(y, r))} + ‖Df‖_{Lᵖ(B(y, r))})`,

@@ -53,7 +53,7 @@ variable (ℓ : E →L[ℝ] ℝ) {v : E} (hv : ℓ v = 1)
 
 /-- `ℓ` vanishes on the image of the projection. -/
 @[simp] theorem apply_coe_kerProjAlong (x : E) : ℓ (kerProjAlong ℓ hv x : E) = 0 :=
-  (kerProjAlong ℓ hv x).2
+  (kerProjAlong ℓ hv x).property
 
 /-- The projection along `v` kills `v`. -/
 @[simp] theorem kerProjAlong_self : kerProjAlong ℓ hv v = 0 := by ext; simp [hv]
@@ -71,7 +71,7 @@ variable (ℓ : E →L[ℝ] ℝ) {v : E} (hv : ℓ v = 1)
 /-- The projection along `v` is the identity on `ker ℓ`. -/
 @[simp] theorem kerProjAlong_coe (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) :
     kerProjAlong ℓ hv (y : E) = y := by
-  ext; simp [show ℓ y = 0 from y.2]
+  ext; simp [show ℓ y = 0 from y.property]
 
 /-- Every `x` splits as `π x + ℓ x • v`. -/
 theorem coe_kerProjAlong_add_smul (x : E) : (kerProjAlong ℓ hv x : E) + ℓ x • v = x := by simp
@@ -439,6 +439,7 @@ private def linearPart (e : E ≃ᴬ[ℝ] E') : E ≃L[ℝ] E' :=
     continuous_toFun := e.toContinuousAffineMap.contLinear.continuous
     continuous_invFun := e.symm.toContinuousAffineMap.contLinear.continuous }
 
+/-- An affine equivalence is its linear part plus its value at `0`. -/
 private theorem linearPart_add (e : E ≃ᴬ[ℝ] E') (x : E) : linearPart e x + e 0 = e x := by
   exact (congrFun (AffineMap.decomp (e.toAffineEquiv : E →ᵃ[ℝ] E')) x).symm
 

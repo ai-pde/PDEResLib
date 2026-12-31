@@ -1,7 +1,6 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.L2.Generation
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Perturbation.Conjugation
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.SqrtIso
-import Mathlib.MeasureTheory.Measure.WithDensity
 
 /-!
 # Generation in weighted `L²`
@@ -143,7 +142,8 @@ def wSys (S : SymmetricSystem n m) (hw : Good w) : SymmetricSystem n m where
   B x := S.B x - ∑ k, (pdw w k x / (2 * w x)) • S.A k x
   contDiff_A := S.contDiff_A
   contDiff_B := S.contDiff_B.sub (ContDiff.sum fun k _ ↦
-    ((contDiff_pdw hw k).div (contDiff_const.mul hw.2) fun x ↦ (mul_pos (by norm_num : 0 < (2 : ℝ)) (hw.1 x)).ne').smul (S.contDiff_A k))
+    ((contDiff_pdw hw k).div (contDiff_const.mul hw.2) fun x ↦
+      (mul_pos (by norm_num : 0 < (2 : ℝ)) (hw.1 x)).ne').smul (S.contDiff_A k))
   isSelfAdjoint_A := S.isSelfAdjoint_A
 
 /-- Conjugating the system by the weight gives a regular system with constant `C + n * C / 2`. -/
@@ -155,7 +155,7 @@ theorem regular_wSys {S : SymmetricSystem n m} {C : ℝ} (hS : S.Regular C) (hw 
     have := hS.nonneg; have : 0 ≤ n * C / 2 := by positivity
     linarith)
   B_le x := by
-    show ‖S.B x - ∑ k, (pdw w k x / (2 * w x)) • S.A k x‖ ≤ C + n * C / 2
+    change ‖S.B x - ∑ k, (pdw w k x / (2 * w x)) • S.A k x‖ ≤ C + n * C / 2
     have hwx := hw.1 x
     have hk : ∀ k, ‖(pdw w k x / (2 * w x)) • S.A k x‖ ≤ C / 2 := fun k ↦ by
       rw [norm_smul, Real.norm_eq_abs, abs_div, abs_of_pos (by positivity : 0 < 2 * w x)]
@@ -208,8 +208,11 @@ variable {n m : ℕ} (S : SymmetricSystem n m)
 
 /-- `w` is an admissible weight for `S` with constant `C`. -/
 structure IsWeight (w : Sp n → ℝ) (C : ℝ) : Prop where
+  /-- The weight is positive. -/
   pos : ∀ x, 0 < w x
+  /-- The weight is smooth. -/
   contDiff : ContDiff ℝ ∞ w
+  /-- The weight is compatible with the principal coefficients: `‖Aₖ‖ ‖∇w‖ ≤ C w`. -/
   compat : ∀ k x, ‖S.A k x‖ * ‖fderiv ℝ w x‖ ≤ C * w x
 
 /-- The classes of test functions in `L²_w`. -/
@@ -250,7 +253,7 @@ def preOpWAux (S : SymmetricSystem n m) (hw : Good w) : L2w n m w →ₗ.[ℂ] L
   toFun := (wIso (m := m) hw).symm.toLinearEquiv.toLinearMap.comp
     ((wSys S hw).preOp.toFun.comp
       (((wIso (m := m) hw).toLinearEquiv.toLinearMap.domRestrict _).codRestrict
-        (wSys S hw).preOp.domain fun f ↦ (mem_testDomainW_iff hw f.1).1 f.2))
+        (wSys S hw).preOp.domain fun f ↦ (mem_testDomainW_iff hw f.val).1 f.property))
 
 /-- If `Good w`, then `preOpWAux S hw` equals `(wSys S hw).preOp.conj (wIso
 hw).toContinuousLinearEquiv.toLinearEquiv`. -/

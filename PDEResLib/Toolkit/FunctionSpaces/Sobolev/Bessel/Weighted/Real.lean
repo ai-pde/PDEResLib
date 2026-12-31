@@ -118,10 +118,10 @@ private theorem continuous_ofRealLp (m w : ℝ) :
 private theorem surjective_ofRealLp (m w : ℝ) :
     Function.Surjective (ofRealLp (E := E) m w) := by
   intro u
-  let L : Lp ℂ 2 (volume : Measure E) := weightedLpIso m w u.1
-  have hu : u.1.toDistribution.IsReal := u.2
+  let L : Lp ℂ 2 (volume : Measure E) := weightedLpIso m w u.val
+  have hu : u.val.toDistribution.IsReal := u.property
   have hr : (L : 𝓢'(E, ℂ)).IsReal := by
-    change ((BesselPotentialSpace.besselLp (toBessel u.1)) : 𝓢'(E, ℂ)).IsReal
+    change ((BesselPotentialSpace.besselLp (toBessel u.val)) : 𝓢'(E, ℂ)).IsReal
     rw [← BesselPotentialSpace.besselPotential_toDistribution, toDistribution_toBessel]
     exact (isReal_smulLeftCLM_bracketWeight hu w).besselPotential m
   have he : LpComplexification.ofRealLp (LpComplexification.reLp L) = L := by
@@ -133,7 +133,7 @@ private theorem surjective_ofRealLp (m w : ℝ) :
     exact Complex.ext rfl hz.symm
   refine ⟨LpComplexification.reLp L, Subtype.ext ?_⟩
   rw [coe_ofRealLp, he]
-  exact (weightedLpIso m w).symm_apply_apply u.1
+  exact (weightedLpIso m w).symm_apply_apply u.val
 
 /-- There exists `f : 𝓢(E, ℝ)` such that `ofRealSchwartzₗ m w f` equals `ofRealLp m w (g.toLp 2)`.
 -/

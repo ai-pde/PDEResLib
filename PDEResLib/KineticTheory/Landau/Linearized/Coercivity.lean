@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Linearized.Basic
-import PDEResLib.KineticTheory.Landau.Operator.Scaling
 
 /-!
 # Coercivity of the linearized Landau operator
@@ -21,7 +20,8 @@ We follow exactly this structure:
   - `sigmaNormSq_affine`: `|G|²_{σ,M_{ρ,u,θ}} = θ^{d/2} ρ θ^{γ/2} |G̃|²_{σ,μ}`;
   - `macroProj_affine`: `(P_{u,θ} g)(u + √θ ξ) = P_{0,1} g̃(ξ)`;
   - `integral_eq_pow_mul_integral_affine`: `∫ F = θ^{d/2} ∫ F(u + √θ ξ) dξ`,
-  built on the dilation/translation covariance of `Q` (`KineticTheory/Landau/Operator/Scaling.lean`).
+  built on the dilation/translation covariance of `Q`
+  (`KineticTheory/Landau/Operator/Scaling.lean`).
 
 In particular the paper's reference Gaussian `μ = M_{1,0,3/5}` (BCGJVY (2.16)) and its local
 Maxwellians are all covered by one hypothesis `GuoCoercive 3 γ δ`.
@@ -92,9 +92,9 @@ section Normalize
 
 variable {γ θ : ℝ} {u : Vel d}
 
-/-- If `0 < θ`, then `(√θ) ^ d` equals `θ ^ ((d : ℝ) / 2)`. -/
-theorem sqrt_pow_eq_rpow (hθ : 0 < θ) : (√θ) ^ d = θ ^ ((d : ℝ) / 2) := by
-  rw [Real.sqrt_eq_rpow, ← rpow_natCast, ← rpow_mul hθ.le]; ring_nf
+/-- If `0 ≤ θ`, then `(√θ) ^ d` equals `θ ^ ((d : ℝ) / 2)`. -/
+theorem sqrt_pow_eq_rpow (hθ : 0 ≤ θ) : (√θ) ^ d = θ ^ ((d : ℝ) / 2) := by
+  rw [Real.sqrt_eq_rpow, ← rpow_natCast, ← rpow_mul hθ]; ring_nf
 
 /-- If `0 < θ`, then `maxwellian ρ u θ (u + √θ • ξ)` equals `ρ * θ ^ (-(d : ℝ) / 2) * maxwellian 1
 0 1 ξ`. -/
@@ -140,7 +140,7 @@ theorem macroProj_affine (hθ : 0 < θ) (g : Vel d → ℝ) (ξ : Vel d) :
     macroProj u θ g (u + √θ • ξ) = macroProj 0 1 (fun x ↦ g (u + √θ • x)) ξ := by
   have hl : 0 < √θ := Real.sqrt_pos.2 hθ
   have hc : (√θ) ^ d * θ ^ (-(d : ℝ) / 4) * θ ^ (-(d : ℝ) / 4) = 1 := by
-    rw [sqrt_pow_eq_rpow hθ, mul_assoc, ← rpow_add hθ, ← rpow_add hθ]; ring_nf; simp
+    rw [sqrt_pow_eq_rpow hθ.le, mul_assoc, ← rpow_add hθ, ← rpow_add hθ]; ring_nf; simp
   simp only [macroProj]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [integral_eq_pow_mul_integral_affine u hl, smul_eq_mul, macroBasis_affine hθ]
@@ -189,7 +189,7 @@ theorem sigmaNormSq_affine (hθ : 0 < θ) (ρ : ℝ) (G : Vel d → ℝ) :
     have h1 : l ^ (γ + 2) = θ ^ (γ / 2) * (l * l) := by
       rw [rpow_add hl, rpow_two, hldef, Real.sqrt_eq_rpow, ← rpow_mul hθ.le]; ring_nf
     have h2 : l ^ d * θ ^ (-(d : ℝ) / 2) = 1 := by
-      rw [hldef, sqrt_pow_eq_rpow hθ, ← rpow_add hθ]; ring_nf; simp
+      rw [hldef, sqrt_pow_eq_rpow hθ.le, ← rpow_add hθ]; ring_nf; simp
     have h3 : l ^ (γ + 2) * l⁻¹ * l⁻¹ = θ ^ (γ / 2) := by rw [h1]; field_simp
     calc l ^ d * l ^ (γ + 2) * (ρ * θ ^ (-(d : ℝ) / 2)) * l⁻¹ * l⁻¹
         = (l ^ d * θ ^ (-(d : ℝ) / 2)) * ρ * (l ^ (γ + 2) * l⁻¹ * l⁻¹) := by ring

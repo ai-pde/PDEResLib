@@ -1,11 +1,7 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.TripleNorm.NonIsotropicSobolev
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.KineticBlocks.SchwartzRelativePower
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.WeakForm.SchwartzTruncation
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.SharpUpperBound
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.MainEstimates.SharpUpperBound
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.TripleNormCoercivity.PowerCancellation
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.MaxwellKernel
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.TrilinearRange
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.FormApproximation
 
 /-! # The Maxwell-molecule upper bound used in Lemma 2.13 -/
 
@@ -20,10 +16,13 @@ open NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
+
 /-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ s l 2`. -/
 local notation "H" "[" s "," l "]" => WeightedBesselPotentialSpace V ℂ s l 2
 

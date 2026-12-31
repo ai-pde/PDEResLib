@@ -1,12 +1,11 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
-import Mathlib.Topology.ContinuousMap.ZeroAtInfty
 
 /-!
 # Fourier inversion for a bounded continuous function with integrable distributional transform
 
 Let `φ : V → ℂ` be continuous on a finite-dimensional real inner product space `V` (bounded, say,
-so that `φ` is a tempered distribution), and suppose that its distributional Fourier transform is the
-integrable function `q`, i.e. `⟨φ, 𝓕ψ⟩ = ⟨q, ψ⟩` for every Schwartz function `ψ`:
+so that `φ` is a tempered distribution), and suppose that its distributional Fourier transform is
+the integrable function `q`, i.e. `⟨φ, 𝓕ψ⟩ = ⟨q, ψ⟩` for every Schwartz function `ψ`:
 
   `∫ φ(x) 𝓕ψ(x) dx = ∫ q(ξ) ψ(ξ) dξ`  for all `ψ ∈ 𝓢(V, ℂ)`.
 
@@ -18,8 +17,8 @@ with `φ`", used e.g. for multiplication operators on `Hˢ` with a multiplier `�
 
 Proof: `∫ (𝓕⁻q) 𝓕ψ = ∫ q ψ` by Fubini (`FourierL2.integral_fourierInv_mul_eq`) and Fourier
 inversion on `𝓢`; hence `φ` and `𝓕⁻q` have the same integrals against all Schwartz functions
-(the Fourier transform is onto `𝓢`), so they agree a.e. (`FourierL2.ae_eq_of_integral_schwartz_mul_eq`)
-and, being continuous, everywhere.
+(the Fourier transform is onto `𝓢`), so they agree a.e.
+(`FourierL2.ae_eq_of_integral_schwartz_mul_eq`) and, being continuous, everywhere.
 
 Also: `exists_norm_le_of_tendsto_cocompact` (a continuous function vanishing at infinity is
 bounded) and `integrable_mul_schwartz` (`φ ψ ∈ L¹` for bounded measurable `φ`, Schwartz `ψ`).

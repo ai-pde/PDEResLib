@@ -6,8 +6,9 @@ import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.BernsteinL2
 For bounded symbols `s₁, s₂` (`FourierMultiplierL2.BoundedSymbol`) and `g ∈ L²(V)`:
 
 * `integrable_norm_sq_mul_norm_sq_fourier`: `|m|² |𝓕g|² ∈ L¹`;
-* `norm_multiplier_le_of_ae_le` / `norm_multiplier_le_of_le`: if `|m₁(ξ)| |𝓕g(ξ)| ≤ K |m₂(ξ)| |𝓕g(ξ)|`
-  a.e. (in particular if `|m₁| ≤ K |m₂|` pointwise), then `‖T_{m₁} g‖ ≤ K ‖T_{m₂} g‖` (Plancherel);
+* `norm_multiplier_le_of_ae_le` / `norm_multiplier_le_of_le`: if
+  `|m₁(ξ)| |𝓕g(ξ)| ≤ K |m₂(ξ)| |𝓕g(ξ)|` a.e. (in particular if `|m₁| ≤ K |m₂|` pointwise), then
+  `‖T_{m₁} g‖ ≤ K ‖T_{m₂} g‖` (Plancherel);
 * `fourier_multiplier_ae_eq`: `𝓕(T_m g) = m · 𝓕g` a.e.;
 * `ae_norm_multiplier_le`: if `m` vanishes outside a set `A` of finite measure, then
   `|T_m g(x)| ≤ |A|^{1/2} ‖T_m g‖₂` a.e. (Bernstein's `L²`–`L^∞` inequality for the
@@ -76,8 +77,8 @@ theorem integrable_norm_sq_mul_norm_sq_fourier (s : BoundedSymbol V)
   rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
   exact pow_le_pow_left₀ (norm_nonneg _) (s.norm_le ξ) 2
 
-/-- **Comparison of multipliers (a.e. form)**: if `|m₁(ξ)| |𝓕g(ξ)| ≤ K |m₂(ξ)| |𝓕g(ξ)|` for a.e. `ξ`,
-then `‖T_{m₁} g‖ ≤ K ‖T_{m₂} g‖`. -/
+/-- **Comparison of multipliers (a.e. form)**: if `|m₁(ξ)| |𝓕g(ξ)| ≤ K |m₂(ξ)| |𝓕g(ξ)|` for a.e.
+`ξ`, then `‖T_{m₁} g‖ ≤ K ‖T_{m₂} g‖`. -/
 theorem norm_multiplier_le_of_ae_le (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V))
     {K : ℝ} (hK : 0 ≤ K)
     (h : ∀ᵐ ξ, ‖s₁.m ξ‖ * ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖ ≤

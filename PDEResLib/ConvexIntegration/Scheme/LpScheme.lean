@@ -41,10 +41,13 @@ variable (s : ClassicalDefect ι)
 
 /-- `s.ρ` is smooth and periodic. -/
 theorem ρ_smooth : IsSmoothPeriodic s.ρ := s.sol.ρ_smooth
+
 /-- `s.u` is smooth and periodic. -/
 theorem u_smooth : IsSmoothPeriodic s.u := s.sol.u_smooth
+
 /-- `s.R` is smooth and periodic. -/
 theorem R_smooth : IsSmoothPeriodic s.R := s.sol.R_smooth
+
 /-- `fun t x ↦ pd i (s.u t) x` is smooth and periodic. -/
 theorem pd_u_smooth (i : ι) : IsSmoothPeriodic fun t x ↦ pd i (s.u t) x := s.u_smooth.pd i
 
@@ -142,7 +145,8 @@ theorem ClassicalDefect.norm_w_sub_le (s₀ s₁ : ClassicalDefect ι) (t : ℝ)
     ((s₁.u_smooth.contDiff_slice t).sub (s₀.u_smooth.contDiff_slice t)).of_le (by simp)
   rw [Prod.norm_def]
   refine max_le ?_ ?_
-  · rw [Prod.fst_sub, ClassicalDefect.w, ClassicalDefect.w, s₁.u_smooth.norm_toLp_sub pt s₀.u_smooth]
+  · rw [Prod.fst_sub, ClassicalDefect.w, ClassicalDefect.w,
+      s₁.u_smooth.norm_toLp_sub pt s₀.u_smooth]
     exact toReal_eLpNorm_le_w1pNorm pt _
   · rw [Prod.snd_sub, pi_norm_le_iff_of_nonneg hw]
     intro i

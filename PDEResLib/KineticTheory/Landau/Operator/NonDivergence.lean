@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Operator.KernelHessian
-import PDEResLib.KineticTheory.Landau.Trilinear.Kernel
 
 /-!
 # The non-divergence form of the Landau operator

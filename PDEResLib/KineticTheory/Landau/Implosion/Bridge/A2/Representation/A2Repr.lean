@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Representation.A2Eval
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.FarField
 
 /-!
 # Representation of part B's spaces, step 3: derivatives, compatibility, weak injectivity
@@ -12,8 +11,6 @@ For `x ∈ X^{2k}_{ℂ,η}` (`XC (w.par η ϖ) (2k)`) with representation `repr 
 * `evalC_incl`, `repr_incl`: compatibility with part B's inclusions `X^{2k'}_{η,ϖ'} → X^{2k}_{η,ϖ}`;
 * `lintegral_densK_le`: Fatou: `∫ (φ₁^{4k}⟨X⟩^η|Δᵏx|² + ϖ⟨X⟩^η|x|²) ≤ ‖x‖²_{X^{2k}}` for the
   pointwise values of `x ∈ X^{2k'}`, `2k + 4 ≤ 2k'` (`Δᵏx(X)` through `evalC`);
-* `inclK_eq_zero_of_repr`: **weak injectivity**: if `x ∈ X^{2k'}_{ℂ,η}`, `2k + 6 ≤ 2k'`, and
-  `repr x = 0`, then `x = 0` in `X^{2k}_{ℂ,η}`;
 * `IsSmoothX`: `x` lies in every `X^{2k'}_{ℂ,η}`; then `repr x` is `C^∞`
   (`IsSmoothX.contDiff_repr`).
 -/
@@ -117,8 +114,8 @@ variable (w η ϖ) in
 def densK (k : ℕ) (X : R3) (u v : St5) : ℝ :=
   w.field X ^ (2 * (2 * k)) * bracket X ^ η * wNormSq u + ϖ * (bracket X ^ η * wNormSq v)
 
-/-- If `0 < ϖ`, then `densK w η ϖ k X u v` is nonnegative. -/
-theorem densK_nonneg (hϖ : 0 < ϖ) (k : ℕ) (X : R3) (u v : St5) :
+/-- If `0 ≤ ϖ`, then `densK w η ϖ k X u v` is nonnegative. -/
+theorem densK_nonneg (hϖ : 0 ≤ ϖ) (k : ℕ) (X : R3) (u v : St5) :
     0 ≤ densK w η ϖ k X u v := by
   unfold densK
   have := wNormSq_nonneg u
@@ -151,8 +148,8 @@ theorem xNormSq_eq_integral_densK {k : ℕ} (hk : 1 ≤ k) (W : radialTest) :
     xNormSq w.field η ϖ (2 * k) W =
       ∫ X, densK w η ϖ k X (lapIter k (W : R3 → St5) X) ((W : R3 → St5) X) := by
   obtain ⟨k0, rfl⟩ : ∃ k0, k = k0 + 1 := ⟨k - 1, by omega⟩
-  have hW := W.2.1
-  have hWc := W.2.2.1
+  have hW := W.property.1
+  have hWc := W.property.2.1
   have e : 2 * (k0 + 1) = (2 * k0 + 1) + 1 := by ring
   rw [e, xNormSq_succ_eq, ladN]
   have i1 : Integrable fun X ↦ w.field X ^ (2 * ((2 * k0 + 1) + 1)) * bracket X ^ η *
@@ -193,7 +190,7 @@ theorem lintegral_densK_le {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hk : 1 ≤ k
     intro X
     have h1 : ∀ m, lapIter k (W m : R3 → St5) X = ∑ i, evalC w η hϖ' k' (d i) X (u m) := by
       intro m
-      rw [hd _ (W m).2.1, ← hW m]
+      rw [hd _ (W m).property.1, ← hW m]
       exact Finset.sum_congr rfl fun i _ ↦ (evalC_ofRad (by omega) _ X _).symm
     have h2 : ∀ m, (W m : R3 → St5) X = repr (w := w) (η := η) (hϖ := hϖ') (k := k') (u m) X := by
       intro m
@@ -214,7 +211,7 @@ theorem lintegral_densK_le {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hk : 1 ≤ k
   have hint : ∀ m, ∫⁻ X, ENNReal.ofReal (densK w η ϖ k X (lapIter k (W m : R3 → St5) X)
       ((W m : R3 → St5) X)) = ENNReal.ofReal (‖(inclK w η hϖ hϖ' hkk') (u m)‖ ^ 2) := by
     intro m
-    have hcW := (W m).2.1
+    have hcW := (W m).property.1
     have hi : Integrable fun X ↦ densK w η ϖ k X (lapIter k (W m : R3 → St5) X)
         ((W m : R3 → St5) X) := by
       have hc : Continuous fun X ↦ densK w η ϖ k X (lapIter k (W m : R3 → St5) X)
@@ -225,21 +222,21 @@ theorem lintegral_densK_le {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hk : 1 ≤ k
           (continuous_const.mul ((continuous_bracket_rpow η).mul
             (continuous_wNormSq' hcW.continuous)))
       refine hc.integrable_of_hasCompactSupport ?_
-      refine HasCompactSupport.intro ((W m).2.2.1.isCompact.union
-        (hasCompactSupport_lapIter k (W m).2.2.1).isCompact) fun X hX ↦ ?_
+      refine HasCompactSupport.intro ((W m).property.2.1.isCompact.union
+        (hasCompactSupport_lapIter k (W m).property.2.1).isCompact) fun X hX ↦ ?_
       have h0 : (W m : R3 → St5) X = 0 :=
         image_eq_zero_of_notMem_tsupport fun h ↦ hX (Or.inl h)
       have h1 : lapIter k (W m : R3 → St5) X = 0 :=
         image_eq_zero_of_notMem_tsupport fun h ↦ hX (Or.inr h)
       simp [densK, h0, h1, wNormSq]
     rw [← ofReal_integral_eq_lintegral_ofReal hi
-      (Eventually.of_forall fun X ↦ densK_nonneg hϖ _ X _ _),
+      (Eventually.of_forall fun X ↦ densK_nonneg hϖ.le _ X _ _),
       ← xNormSq_eq_integral_densK hk, ← hW m, hι, norm_ofRad_sq]
     rfl
   have hmeas : ∀ m, Measurable fun X ↦ ENNReal.ofReal (densK w η ϖ k X
       (lapIter k (W m : R3 → St5) X) ((W m : R3 → St5) X)) := by
     intro m
-    have hcW := (W m).2.1
+    have hcW := (W m).property.1
     refine ENNReal.measurable_ofReal.comp (Continuous.measurable ?_)
     unfold densK
     exact (((w.contDiff_field'.continuous.pow _).mul (continuous_bracket_rpow η)).mul

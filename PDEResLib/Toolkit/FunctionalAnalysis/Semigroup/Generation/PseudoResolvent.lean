@@ -62,13 +62,16 @@ private theorem pr_comm
 /-- The sequence `μₙ = n + 2|ω| + 1`, with `ω < μₙ ≤ 2 (μₙ − ω)` and `μₙ → ∞`. -/
 private def prMu (ω : ℝ) (n : ℕ) : ℝ := n + (2 * |ω| + 1)
 
+/-- The approximation points lie to the right of `ω`. -/
 private theorem prMu_gt (ω : ℝ) (n : ℕ) : ω < prMu ω n := by
   have := le_abs_self ω; have := abs_nonneg ω; have : (0 : ℝ) ≤ n := n.cast_nonneg
   unfold prMu; linarith
 
+/-- The approximation points are at most twice their distance to `ω`. -/
 private theorem prMu_le (ω : ℝ) (n : ℕ) : prMu ω n ≤ 2 * (prMu ω n - ω) := by
   have := le_abs_self ω; have : (0 : ℝ) ≤ n := n.cast_nonneg; unfold prMu; linarith
 
+/-- The distance of the approximation points to `ω` tends to infinity. -/
 private theorem tendsto_prMu_sub (ω : ℝ) : Tendsto (fun n ↦ prMu ω n - ω) atTop atTop := by
   unfold prMu
   exact tendsto_atTop_add_const_right _ _

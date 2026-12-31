@@ -1,6 +1,3 @@
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.MeasureTheory.Integral.Lebesgue.Add
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Space.Embeddings
 
 /-!
@@ -130,7 +127,7 @@ namespace BesovSpace
 
 /-- `χ.besovNorm s p q u.toDist` is finite. -/
 theorem besovNorm_toDist_lt_top (u : χ.BesovSpace s p q) : χ.besovNorm s p q u.toDist < ∞ :=
-  (u : ↥(χ.besovSubmodule s p q)).2
+  (u : ↥(χ.besovSubmodule s p q)).property
 
 /-- `χ.besovNorm s p q u.toDist` is finite. -/
 theorem besovNorm_toDist_ne_top (u : χ.BesovSpace s p q) : χ.besovNorm s p q u.toDist ≠ ∞ :=

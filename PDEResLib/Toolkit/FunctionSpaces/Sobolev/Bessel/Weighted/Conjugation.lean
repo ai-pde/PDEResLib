@@ -270,12 +270,14 @@ theorem temperedConjugation_schwartz (φ : 𝓢(E, ℂ)) :
 variable {m ℓ : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The bracket weight commutes with complex conjugation of tempered distributions. -/
 private theorem toBessel_temperedConjugation {u : 𝓢'(E, ℂ)} :
     TemperedDistribution.smulLeftCLM ℂ (bracketWeight ℓ) (temperedConjugation u) =
       temperedConjugation (TemperedDistribution.smulLeftCLM ℂ (bracketWeight ℓ) u) :=
   (temperedConjugation_smulLeftCLM (hasTemperateGrowth_bracketWeight ℓ)
     (fun v ↦ by rw [bracketWeight_eq, Complex.conj_ofReal]) u).symm
 
+/-- Complex conjugation preserves the weighted Sobolev spaces. -/
 private theorem memWeightedSobolev_temperedConjugation {u : 𝓢'(E, ℂ)}
     (hu : MemWeightedSobolev m ℓ p u) : MemWeightedSobolev m ℓ p (temperedConjugation u) := by
   obtain ⟨g, hg⟩ := hu

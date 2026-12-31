@@ -7,8 +7,8 @@ import Mathlib.MeasureTheory.Function.L2Space
 
 Let `E` be a finite-dimensional real normed space with an additive Haar measure `μ`,
 `d = finrank ℝ E`. Mollifiers are, as in `Toolkit/MeasureTheory/Convolution/Mollifier.lean`,
-Mathlib's normed bump functions `ρ = φ.normed μ` (`φ : ContDiffBump (0 : E)`, radius `ε = φ.rOut`), and
-mollification is Mathlib's convolution `ρ ⋆[lsmul ℝ ℝ, μ] f`, `x ↦ ∫ ρ t • f (x - t) dμ(t)`;
+Mathlib's normed bump functions `ρ = φ.normed μ` (`φ : ContDiffBump (0 : E)`, radius `ε = φ.rOut`),
+and mollification is Mathlib's convolution `ρ ⋆[lsmul ℝ ℝ, μ] f`, `x ↦ ∫ ρ t • f (x - t) dμ(t)`;
 the standard mollifier of radius `ε` is `(bumpOfRadius E ε).normed μ`. This file collects the
 quantitative facts used in Friedrichs' commutator lemma: the commutator integrand is dominated by
 `ε^{-d}` on `closedBall 0 ε`, and a pointwise bound by a convolution with such a box kernel gives
@@ -183,8 +183,10 @@ theorem _root_.ContDiffBump.normed_le_div_rOut_pow (f : ContDiffBump (0 : E)) {K
   refine (f.normed_le_div_measure_closedBall_rOut μ K hK x).trans (le_of_eq ?_)
   rw [Measure.addHaar_real_closedBall' μ _ f.rOut_pos.le, div_div, mul_comm]
 
+omit [μ.IsAddHaarMeasure] in
 /-- The derivative of a normed bump function vanishes outside `closedBall 0 rOut`. -/
-theorem _root_.ContDiffBump.fderiv_normed_eq_zero (f : ContDiffBump (0 : E)) {z : E}
+theorem _root_.ContDiffBump.fderiv_normed_eq_zero [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (f : ContDiffBump (0 : E)) {z : E}
     (hz : f.rOut < ‖z‖) : fderiv ℝ (f.normed μ) z = 0 := by
   by_contra hne
   have := (support_fderiv_subset ℝ (f := f.normed μ)) hne
@@ -236,6 +238,7 @@ theorem boxKernel_of_norm_le {z : E} (hz : ‖z‖ ≤ ε) :
   rw [boxKernel, indicator_of_mem (by simpa using hz)]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The box kernel vanishes outside the closed ball of radius `ε`. -/
 theorem boxKernel_of_lt_norm {z : E} (hz : ε < ‖z‖) : boxKernel E K ε z = 0 := by
   rw [boxKernel, indicator_of_notMem (by simpa using hz)]
 

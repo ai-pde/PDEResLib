@@ -1,5 +1,4 @@
 import PDEResLib.KineticTheory.Boltzmann.PhaseSobolev.WeightedComponents
-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.SliceEnergy
 
 /-! # Closedness of the non-isotropic collision graph on one phase component -/

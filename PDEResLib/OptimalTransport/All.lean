@@ -1,0 +1,8 @@
+import PDEResLib.Toolkit.MeasureTheory.Wasserstein.Basic
+import PDEResLib.OptimalTransport.Existence
+import PDEResLib.Toolkit.MeasureTheory.Wasserstein.Metric
+import PDEResLib.OptimalTransport.CyclicalMonotone
+import PDEResLib.OptimalTransport.Rockafellar
+import PDEResLib.OptimalTransport.Brenier
+import PDEResLib.OptimalTransport.CConcave
+import PDEResLib.OptimalTransport.Duality

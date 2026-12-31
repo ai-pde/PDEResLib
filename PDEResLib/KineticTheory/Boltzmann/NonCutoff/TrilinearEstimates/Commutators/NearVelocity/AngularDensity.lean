@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.DensityComparison
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.CommutatorAngularCancellation
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.RadialDensity
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.Estimate.CommutatorAngularCancellation
 
 /-! # The signed local gain in AMUXY JFA 2012, Corollary 3.15 -/
 
@@ -22,6 +21,7 @@ def localAngularDensity (J : CollisionKernel 3) (γ : ℝ) (u : V) (x : V × S) 
   (if ‖x.1 - u‖ ∈ Ioc 0 1 then ‖x.1 - u‖ ^ γ else 0) *
     J.ang (⟪x.1 - u, (x.2 : V)⟫ / ‖x.1 - u‖)
 
+/-- The angular density as a nonnegative extended real is the local density. -/
 theorem ofReal_localAngularDensity (J : CollisionKernel 3) (γ : ℝ)
     (u v : V) (σ : S) :
     ENNReal.ofReal (localAngularDensity J γ u (v, σ)) = localDensity J γ (u, v, σ) := by

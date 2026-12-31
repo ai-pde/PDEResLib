@@ -28,18 +28,21 @@ section rules
 
 variable {f g : EuclideanSpace ℝ (Fin d) → ℝ} {x : EuclideanSpace ℝ (Fin d)} (k : Fin d)
 
+/-- The partial derivative of a sum is the sum of the partial derivatives. -/
 theorem pd_add (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     pd k (fun y ↦ f y + g y) x = pd k f x + pd k g x := by
   unfold pd
   rw [fderiv_fun_add hf hg]
   rfl
 
+/-- The partial derivative of a difference is the difference of the partial derivatives. -/
 theorem pd_sub (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     pd k (fun y ↦ f y - g y) x = pd k f x - pd k g x := by
   unfold pd
   rw [fderiv_fun_sub hf hg]
   rfl
 
+/-- Product rule for partial derivatives. -/
 theorem pd_mul (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     pd k (fun y ↦ f y * g y) x = pd k f x * g x + f x * pd k g x := by
   unfold pd
@@ -47,22 +50,26 @@ theorem pd_mul (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
   simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
   ring
 
+/-- A constant factor comes out of a partial derivative. -/
 theorem pd_const_mul (c : ℝ) (hf : DifferentiableAt ℝ f x) :
     pd k (fun y ↦ c * f y) x = c * pd k f x := by
   unfold pd
   rw [fderiv_const_mul hf]
   simp only [_root_.smul_apply, smul_eq_mul]
 
+/-- The partial derivatives of a constant function vanish. -/
 theorem pd_const (c : ℝ) : pd k (fun _ : EuclideanSpace ℝ (Fin d) ↦ c) x = 0 := by
   unfold pd
   rw [fderiv_fun_const]
   rfl
 
+/-- The partial derivative of `-f` is minus that of `f`. -/
 theorem pd_neg : pd k (fun y ↦ -f y) x = -pd k f x := by
   unfold pd
   rw [fderiv_fun_neg]
   rfl
 
+/-- The partial derivative of `f²` is `2 f ∂ₖf`. -/
 theorem pd_pow_two (hf : DifferentiableAt ℝ f x) :
     pd k (fun y ↦ f y ^ 2) x = 2 * f x * pd k f x := by
   have h : (fun y ↦ f y ^ 2) = fun y ↦ f y * f y := by funext y; ring

@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.Geometry
-import PDEResLib.KineticTheory.Boltzmann.Cutoff.Basic
-import PDEResLib.Toolkit.MeasureTheory.Integrals.SphereIntegrals
+import PDEResLib.KineticTheory.Boltzmann.Cutoff.Operator.Basic
 
 /-!
 # Bobylev's formula: the exchange step

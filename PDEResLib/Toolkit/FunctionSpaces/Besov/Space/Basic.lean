@@ -1,5 +1,4 @@
 import Mathlib.MeasureTheory.Function.LpSeminorm.Count
-import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.Blocks
 
 /-!
@@ -112,7 +111,8 @@ theorem eLpNorm_count_window_le (a : ℕ → ℝ≥0∞) (hq : 1 ≤ q) :
   set b : ℕ → ℝ≥0∞ := fun k ↦ Nat.casesOn k 0 (fun m ↦ a m) with hb
   calc eLpNorm (fun k ↦ ∑ j ∈ Cutoff.window k, a j) q Measure.count
       ≤ eLpNorm (a + (fun k ↦ a (k + 1)) + b) q Measure.count :=
-        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun k ↦ by simpa using sum_window_le a k
+        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun k ↦ by
+          simpa using sum_window_le a k
     _ ≤ eLpNorm a q Measure.count + eLpNorm (fun k ↦ a (k + 1)) q Measure.count +
           eLpNorm b q Measure.count := by
         refine (eLpNorm_add_le hq).trans ?_

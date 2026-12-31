@@ -1,4 +1,3 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkp
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
 
 /-!

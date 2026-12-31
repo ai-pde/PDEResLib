@@ -1,10 +1,6 @@
 import Mathlib.Topology.Algebra.Order.Floor
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Topology.MetricSpace.Contracting
-import Mathlib.Analysis.SpecificLimits.Basic
 import PDEResLib.Toolkit.ODE.Inequalities.GronwallInequalities
 
 /-!
@@ -129,6 +125,7 @@ lemma extTD_of_mem (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) {t : ℝ} (ht : t 
   simp [extTD, projIcc_of_mem hT ht]
 
 omit [NormedSpace ℝ X] in
+/-- Extending from `[0, T]` to `ℝ` does not increase the distance of two functions. -/
 lemma norm_extTD_sub_le (hT : 0 ≤ T) (u v : C(Icc (0 : ℝ) T, X)) (t : ℝ) :
     ‖extTD hT u t - extTD hT v t‖ ≤ ‖u - v‖ := by
   have := ContinuousMap.norm_coe_le_norm (u - v) (projIcc 0 T hT t)
@@ -183,9 +180,10 @@ lemma norm_picardTD_sub_le (u v : C(Icc (0 : ℝ) T, X)) (t : Icc (0 : ℝ) T) :
       _ = M * ‖extTD hT u r - extTD hT v r‖ := one_mul _
   rw [picardTD_apply, picardTD_apply, add_sub_add_left_eq_sub,
     ← intervalIntegral.integral_sub (hcu.intervalIntegrable 0 t) (hcv.intervalIntegrable 0 t)]
-  refine (intervalIntegral.norm_integral_le_integral_norm t.2.1).trans ?_
-  exact intervalIntegral.integral_mono_on t.2.1 ((hcu.sub hcv).norm.intervalIntegrable 0 t)
-    ((((continuous_extTD hT u).sub (continuous_extTD hT v)).norm.const_mul M).intervalIntegrable 0 t)
+  refine (intervalIntegral.norm_integral_le_integral_norm t.property.1).trans ?_
+  exact intervalIntegral.integral_mono_on t.property.1 ((hcu.sub hcv).norm.intervalIntegrable 0 t)
+    ((((continuous_extTD hT u).sub (continuous_extTD hT v)).norm.const_mul M).intervalIntegrable 0
+    t)
     fun r _ ↦ hpt r
 
 include hS hN in
@@ -208,13 +206,13 @@ lemma norm_iterate_picardTD_sub_le (hM : 0 ≤ M) (u v : C(Icc (0 : ℝ) T, X)) 
           extTD hT ((picardTD hT S hSc N hNc w hw)^[m] v) r‖ ≤
           M * ((M * r) ^ m / m.factorial * ‖u - v‖) := by
       intro r hr
-      have hr' : r ∈ Icc (0 : ℝ) T := ⟨hr.1, hr.2.trans t.2.2⟩
+      have hr' : r ∈ Icc (0 : ℝ) T := ⟨hr.1, hr.2.trans t.property.2⟩
       rw [extTD_of_mem hT _ hr', extTD_of_mem hT _ hr']
       exact mul_le_mul_of_nonneg_left (ih ⟨r, hr'⟩) hM
     calc ∫ r in (0 : ℝ)..(t : ℝ), M * ‖extTD hT ((picardTD hT S hSc N hNc w hw)^[m] u) r -
             extTD hT ((picardTD hT S hSc N hNc w hw)^[m] v) r‖
         ≤ ∫ r in (0 : ℝ)..(t : ℝ), M * ((M * r) ^ m / m.factorial * ‖u - v‖) :=
-          intervalIntegral.integral_mono_on t.2.1
+          intervalIntegral.integral_mono_on t.property.1
             ((((continuous_extTD hT ((picardTD hT S hSc N hNc w hw)^[m] u)).sub
               (continuous_extTD hT ((picardTD hT S hSc N hNc w hw)^[m] v))).norm.const_mul
                 M).intervalIntegrable 0 t)
@@ -240,8 +238,8 @@ lemma norm_iterate_picardTD_sub_le' (hM : 0 ≤ M) (u v : C(Icc (0 : ℝ) T, X))
   intro t
   rw [sub_apply]
   refine (norm_iterate_picardTD_sub_le hT S hSc N hNc hN w hw hS hM u v m t).trans ?_
-  have h1 : 0 ≤ M * (t : ℝ) := mul_nonneg hM t.2.1
-  have h2 : M * (t : ℝ) ≤ M * T := mul_le_mul_of_nonneg_left t.2.2 hM
+  have h1 : 0 ≤ M * (t : ℝ) := mul_nonneg hM t.property.1
+  have h2 : M * (t : ℝ) ≤ M * T := mul_le_mul_of_nonneg_left t.property.2 hM
   gcongr
 
 variable [CompleteSpace X]
@@ -267,7 +265,7 @@ theorem exists_fixedPoint_picardTD (hM : 0 ≤ M) :
   set x := hC.fixedPoint with hx
   have hfix : Function.IsFixedPt (F^[m]) x := hC.fixedPoint_isFixedPt
   have hFx : Function.IsFixedPt (F^[m]) (F x) := by
-    show F^[m] (F x) = F x
+    change F^[m] (F x) = F x
     rw [← Function.iterate_succ_apply, Function.iterate_succ_apply', hfix.eq]
   refine ⟨x, ?_⟩
   rw [hC.fixedPoint_unique hFx, ← hx]
@@ -314,7 +312,8 @@ include hSc hS hfi in
 lemma intervalIntegrable_forcing_integrand {t : ℝ} (ht : t ∈ Icc 0 T) :
     IntervalIntegrable (fun s ↦ S (t - s) (f s)) volume 0 t := by
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le ht.1]
-  refine Integrable.mono' (hfi.mono_set (Ioc_subset_Icc_self.trans (Icc_subset_Icc le_rfl ht.2))).norm
+  refine Integrable.mono'
+    (hfi.mono_set (Ioc_subset_Icc_self.trans (Icc_subset_Icc le_rfl ht.2))).norm
     (aestronglyMeasurable_forcing_integrand S hSc hfi ht) (ae_of_all _ fun s ↦ ?_)
   calc ‖S (t - s) (f s)‖ ≤ ‖S (t - s)‖ * ‖f s‖ := ContinuousLinearMap.le_opNorm _ _
     _ ≤ 1 * ‖f s‖ := mul_le_mul_of_nonneg_right (hS _) (norm_nonneg _)

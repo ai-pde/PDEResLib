@@ -461,7 +461,9 @@ theorem Dab_FM_le (n : ℕ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' → 
       exact (Real.sqrt_le_sqrt (FMAux.le_En Wt _ X (by omega))).trans
         (sqrt_En_le_sum Wt W n X l)
     · have h2 : (1 + 2 ^ p.1.abs : ℝ) ≤ 1 + 2 ^ n := by
-        gcongr; norm_num; omega
+        gcongr
+        · norm_num
+        · omega
       have := hKBn0 l; have := Real.sqrt_nonneg (B'.M1 s X V)
       have := bracket_pos (B'.Vring s X V); have hE0 : 0 ≤ E := hE ▸ Real.sqrt_nonneg _
       calc (1 + 2 ^ p.1.abs) * KBn l * E * bracket (B'.Vring s X V) ^ (2 * (n + 2)) *

@@ -14,6 +14,7 @@ variable {d : ℕ}
 
 /-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
+
 /-- Lebesgue measure on velocity space. -/
 local notation "μ" => (volume : Measure (Vel d))
 

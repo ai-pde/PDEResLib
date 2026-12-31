@@ -1,6 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.Maxwellian.MaxwellianWidth
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.FormApproximation
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.TrilinearRange
 
 /-! # Changing the kinetic exponent on the finite-energy domain -/
 
@@ -19,11 +18,11 @@ local notation "V" => Vel 3
 /-- Squared energies converge along strong approximation in the form norm. -/
 theorem AMUXY.JFA.tendsto_nonIsotropicEnergy_of_formCore (K : CollisionKernel 3)
     {F : ℕ → V → ℝ} {g : V → ℝ} (hF : ∀ n, Measurable (F n)) (hg : Measurable g)
-    (hf : ∀ n, nonIsotropicEnergy K (F n) ≠ ⊤) (hgE : nonIsotropicEnergy K g ≠ ⊤)
+    (hgE : nonIsotropicEnergy K g ≠ ⊤)
     (h : Tendsto (fun n ↦ (nonIsotropicEnergy K (F n - g)) ^ (1 / 2 : ℝ))
       atTop (𝓝 0)) :
     Tendsto (fun n ↦ nonIsotropicEnergy K (F n)) atTop (𝓝 (nonIsotropicEnergy K g)) := by
-  have hh := (tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K hF hg hf hgE h).ennrpow_const 2
+  have hh := (tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K hF hg hgE h).ennrpow_const 2
   simpa only [← ENNReal.rpow_mul, show (1 / 2 : ℝ) * 2 = 1 by norm_num, ENNReal.rpow_one]
     using hh
 
@@ -55,7 +54,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_bracket_weight_energy_le
     hpt.mono fun v hv ↦ hv.const_mul (w v)
   have hl := nonIsotropicEnergy_le_liminf R (hw.mul hg)
     (fun n ↦ hw.mul (hUm n)) hpt'
-  have ht := tendsto_nonIsotropicEnergy_of_formCore K hUm hg hU hE hUlim
+  have ht := tendsto_nonIsotropicEnergy_of_formCore K hUm hg hE hUlim
   have ht' := ENNReal.Tendsto.const_mul (a := D) ht (Or.inr hD)
   change nonIsotropicEnergy R (fun v ↦ w v * g v) ≤ D * nonIsotropicEnergy K g
   refine hl.trans ?_

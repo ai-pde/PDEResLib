@@ -1,9 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.AngularDensity
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.TestDifference
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.CommutatorAngularCancellation
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.GaussianFactors
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.TestCutoff
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.TestRadial
 
 /-! # The signed near term with both tests at the incoming velocity -/
 
@@ -33,6 +29,7 @@ def localIncomingWeightIncrement (J : CollisionKernel 3) (γ ℓ : ℝ) (v u : V
   ∫ σ : Ω, localAngularDensity J γ u (v, σ) *
     (bracket (postVel v u σ) ^ ℓ - bracket v ^ ℓ) * localCommutatorGaussian v u ∂sphereMeasure 3
 
+/-- The brackets of two velocities at distance at most `1` are comparable. -/
 private theorem bracket_ratio_to_partner {v u : V} (hr : ‖v - u‖ ≤ 1) (p : ℝ) :
     bracket u ^ |p| ≤ 2 ^ |p| * bracket v ^ |p| := by
   have hu : bracket u ≤ 2 * bracket v := by
@@ -42,6 +39,7 @@ private theorem bracket_ratio_to_partner {v u : V} (hr : ‖v - u‖ ≤ 1) (p :
   exact (Real.rpow_le_rpow (bracket_pos u).le hu (abs_nonneg _)).trans_eq
     (Real.mul_rpow (by norm_num) (bracket_pos v).le)
 
+/-- The Gaussian absorbs the weights for small relative velocities. -/
 private theorem exists_local_incoming_weight_le (ℓ : ℝ) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ v u : V, ‖v - u‖ ≤ 1 →
       (bracket u ^ |ℓ - 2| * bracket v ^ (ℓ - 2) + bracket v ^ (ℓ - 1)) *
@@ -62,6 +60,8 @@ private theorem exists_local_incoming_weight_le (ℓ : ℝ) :
       ring
     _ ≤ _ := mul_le_mul_of_nonneg_left (hA₁ v u hr) (by positivity)
 
+/-- The incoming weight increment is bounded by a power of the relative speed, uniformly in the
+cutoff. -/
 private theorem exists_enorm_localIncomingWeightIncrement_le
     {K : CollisionKernel 3} {s γ a : ℝ} {C : ℝ≥0} (ht : HasAngularTailBound K s C)
     (hfwd : IsForwardSupported K) (hs : s < 1) (ha : a ≤ γ) (ℓ : ℝ) :

@@ -1,5 +1,3 @@
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.Real.Sqrt
 import PDEResLib.Toolkit.Calculus.Domains.UnitCircleGeometry
 
 /-!
@@ -37,10 +35,12 @@ of times `τ j → ∞` with `γ (τ j) → q`. -/
 def omegaLimitSet (γ : ℝ → E) : Set E :=
   {q | ∃ τ : ℕ → ℝ, Tendsto τ atTop atTop ∧ Tendsto (fun j ↦ γ (τ j)) atTop (𝓝 q)}
 
+/-- A point is in the `ω`-limit set exactly when it is a limit along times tending to infinity. -/
 theorem mem_omegaLimitSet {γ : ℝ → E} {q : E} :
     q ∈ omegaLimitSet γ ↔
       ∃ τ : ℕ → ℝ, Tendsto τ atTop atTop ∧ Tendsto (fun j ↦ γ (τ j)) atTop (𝓝 q) := Iff.rfl
 
+/-- A limit along times tending to infinity is in the `ω`-limit set. -/
 theorem mem_omegaLimitSet_of_tendsto {γ : ℝ → E} {q : E} {τ : ℕ → ℝ} (hτ : Tendsto τ atTop atTop)
     (h : Tendsto (fun j ↦ γ (τ j)) atTop (𝓝 q)) : q ∈ omegaLimitSet γ := ⟨τ, hτ, h⟩
 
@@ -99,7 +99,8 @@ theorem exists_tendsto_atTop_cos_sin_eq {ω : ℝ} (hω : ω ≠ 0) (θ₀ φ : 
         = (θ₀ - φ) / ω + (2 * Real.pi / |ω|) * (j : ℝ) := by
       intro j
       rcases lt_or_gt_of_ne hω with hneg | hpos
-      · simp only [k, ite_eq_right (not_lt.2 hneg.le), abs_of_neg hneg, Int.cast_neg, Int.cast_natCast]
+      · simp only [k, ite_eq_right (not_lt.2 hneg.le), abs_of_neg hneg, Int.cast_neg,
+          Int.cast_natCast]
         field_simp
       · simp only [k, ite_eq_left hpos, abs_of_pos hpos, Int.cast_natCast]
         field_simp

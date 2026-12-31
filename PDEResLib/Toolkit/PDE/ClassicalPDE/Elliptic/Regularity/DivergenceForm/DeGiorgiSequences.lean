@@ -25,50 +25,65 @@ noncomputable def radius (n : ℕ) : ℝ := 1 / 2 * (1 + (1 / 2 : ℝ) ^ n)
 /-- The levels `k_n = M(1 − 2⁻ⁿ)`. -/
 noncomputable def level (M : ℝ) (n : ℕ) : ℝ := M * (1 - (1 / 2 : ℝ) ^ n)
 
+/-- The first radius is `1`. -/
 theorem radius_zero : radius 0 = 1 := by simp [radius]; norm_num
 
+/-- The first level is `0`. -/
 theorem level_zero (M : ℝ) : level M 0 = 0 := by simp [level]
 
+/-- The powers of `1/2` are positive. -/
 theorem half_pow_pos (n : ℕ) : 0 < (1 / 2 : ℝ) ^ n := by positivity
 
+/-- The powers of `1/2` are at most `1`. -/
 theorem half_pow_le_one (n : ℕ) : (1 / 2 : ℝ) ^ n ≤ 1 :=
   pow_le_one₀ (by norm_num) (by norm_num)
 
+/-- Every radius is larger than `1/2`. -/
 theorem half_lt_radius (n : ℕ) : 1 / 2 < radius n := by
   unfold radius; have := half_pow_pos n; linarith
 
+/-- Every radius is positive. -/
 theorem radius_pos (n : ℕ) : 0 < radius n := by linarith [half_lt_radius n]
 
+/-- Every radius is at most `1`. -/
 theorem radius_le_one (n : ℕ) : radius n ≤ 1 := by
   unfold radius; have := half_pow_le_one n; linarith
 
+/-- The radii decrease strictly. -/
 theorem radius_succ_lt (n : ℕ) : radius (n + 1) < radius n := by
   unfold radius
   have h : (1 / 2 : ℝ) ^ (n + 1) < (1 / 2 : ℝ) ^ n :=
     pow_lt_pow_right_of_lt_one₀ (by norm_num) (by norm_num) (Nat.lt_succ_self n)
   linarith
 
+/-- Consecutive radii differ by `2^{-(n+2)}`. -/
 theorem radius_sub_succ (n : ℕ) : radius n - radius (n + 1) = (1 / 2 : ℝ) ^ (n + 2) := by
   unfold radius; ring
 
-theorem level_succ_sub (M : ℝ) (n : ℕ) : level M (n + 1) - level M n = M * (1 / 2 : ℝ) ^ (n + 1) := by
+/-- Consecutive levels differ by `M 2^{-(n+1)}`. -/
+theorem level_succ_sub (M : ℝ) (n : ℕ) : level M (n + 1) - level M n =
+    M * (1 / 2 : ℝ) ^ (n + 1) := by
   unfold level; ring
 
+/-- The levels increase when `M ≥ 0`. -/
 theorem level_le_succ {M : ℝ} (hM : 0 ≤ M) (n : ℕ) : level M n ≤ level M (n + 1) := by
   have h := level_succ_sub M n
   have : 0 ≤ M * (1 / 2 : ℝ) ^ (n + 1) := by positivity
   linarith
 
+/-- The levels increase strictly when `M > 0`. -/
 theorem level_lt_succ {M : ℝ} (hM : 0 < M) (n : ℕ) : level M n < level M (n + 1) := by
   have h := level_succ_sub M n
   have : 0 < M * (1 / 2 : ℝ) ^ (n + 1) := by positivity
   linarith
 
+/-- Every level is at most `M`. -/
 theorem level_le {M : ℝ} (hM : 0 ≤ M) (n : ℕ) : level M n ≤ M := by
   unfold level
   have := half_pow_pos n
   nlinarith
 
+/-- Every level is nonnegative. -/
 theorem level_nonneg {M : ℝ} (hM : 0 ≤ M) (n : ℕ) : 0 ≤ level M n := by
   unfold level
   have := half_pow_le_one n

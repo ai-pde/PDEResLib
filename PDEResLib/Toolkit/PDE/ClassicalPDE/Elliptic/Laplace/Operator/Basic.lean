@@ -110,7 +110,7 @@ theorem gradient_inner_left (ξ x : V) : gradient (fun y : V ↦ ⟪ξ, y⟫) x 
   have hξ : innerSL ℝ ξ = toDual ℝ V ξ := by
     ext y
     simp [toDual_apply_apply]
-  show (toDual ℝ V).symm (fderiv ℝ (fun y : V ↦ ⟪ξ, y⟫) x) = ξ
+  change (toDual ℝ V).symm (fderiv ℝ (fun y : V ↦ ⟪ξ, y⟫) x) = ξ
   rw [h.fderiv, hξ, LinearIsometryEquiv.symm_apply_apply]
 
 end Linear

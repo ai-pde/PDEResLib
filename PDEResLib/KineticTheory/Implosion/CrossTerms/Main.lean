@@ -1,10 +1,9 @@
-import PDEResLib.KineticTheory.Implosion.CrossTerms.Split
 import PDEResLib.KineticTheory.Implosion.CrossTerms.TopIBP
 
 /-!
 # Cross terms: Lemma 7.2 and Proposition 7.1 (BCGJVY §7)
 
-Part of `KineticTheory/Implosion/CrossTerms.lean`. Cauchy–Schwarz for the `X^k_η` pairing,
+Part of `KineticTheory/Implosion/CrossTerms/All.lean`. Cauchy–Schwarz for the `X^k_η` pairing,
 frozen remainders and coefficient bounds, Lemma 7.2 (`cross_main_terms`), the integration by
 parts helper `CrossAux.top_cross_ibp` ((7.8)–(7.11)) and Proposition 7.1 (`cross_cancellation`,
 `cross_dM`, `cross_macro_loss`, `cross_micro_loss`).
@@ -131,7 +130,7 @@ theorem pdXV_frz (X : Vel 3) (α β : MI) (h : PhaseFn) :
   split_ifs with hα
   · subst hα; rfl
   · set H : Vel 3 → ℝ := fun V ↦ (pdV 0)^[β 0] ((pdV 1)^[β 1] ((pdV 2)^[β 2] h)) X V
-    show (pdX 0)^[α 0] ((pdX 1)^[α 1] ((pdX 2)^[α 2] (fun _ V ↦ H V)))  = (0 : PhaseFn)
+    change (pdX 0)^[α 0] ((pdX 1)^[α 1] ((pdX 2)^[α 2] (fun _ V ↦ H V)))  = (0 : PhaseFn)
     by_cases h2 : α 2 = 0
     · by_cases h1 : α 1 = 0
       · have h0 : α 0 ≠ 0 := fun h0 ↦ hα (funext fun j ↦ by fin_cases j <;> simp_all)
@@ -365,10 +364,10 @@ theorem frozen_remainder_le (B : Background) (Wt : SpatialWeight) (α : MI) : �
       have hβ : p.2.abs ≤ 1 := by rw [hp1, FMAux.miabs_zero] at hp'; omega
       have hb : ∀ i, ∫⁻ V, ENNReal.ofReal (g (some i) V ^ 2) ≤ ENNReal.ofReal K2 := fun i ↦
         hg ▸ hK2 B' hB' s hs X i (0, p.2) (mem_miPairs_iff_ml.2 (by
-          show (0 : MI).abs + p.2.abs ≤ 1; rw [FMAux.miabs_zero]; omega))
+          change (0 : MI).abs + p.2.abs ≤ 1; rw [FMAux.miabs_zero]; omega))
       have hf : ∫⁻ V, ENNReal.ofReal (g none V ^ 2) ≤ ENNReal.ofReal (Kf * D) :=
         hg ▸ hD ▸ hKf B' hB' s hs W hW X (α, p.2) (mem_miPairs_iff_ml.2 (by
-          show α.abs + p.2.abs ≤ α.abs + 1; omega)) le_rfl
+          change α.abs + p.2.abs ≤ α.abs + 1; omega)) le_rfl
       have hsa : ∑ i, a i ^ 2 ≤ K1 * D := by
         have := hK1 B' hB' s hs W hW X α le_rfl
         simp_rw [ha'] at this; rw [hD]; exact this
@@ -624,7 +623,7 @@ theorem cross_cancellation (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even
     have hfin : B'.YkLamNormSq Q Wt s ν (n + n) η g < ⊤ :=
       ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top
         (B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hg hs p.1 p.2) hs)
-    show B'.YkLamNorm Q Wt s ν (0 + 1) η g ^ 2 ≤ B'.YkLamNorm Q Wt s ν (n + n) η g ^ 2
+    change B'.YkLamNorm Q Wt s ν (0 + 1) η g ^ 2 ≤ B'.YkLamNorm Q Wt s ν (n + n) η g ^ 2
     unfold YkLamNorm
     rw [Real.sq_sqrt ENNReal.toReal_nonneg, Real.sq_sqrt ENNReal.toReal_nonneg]
     refine ENNReal.toReal_mono hfin.ne ?_
@@ -710,21 +709,21 @@ theorem cross_dM (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) {η : 
 /-- **BCGJVY Proposition 7.1, (7.1c)** (the macro forcing costs one derivative of `F̃_m`):
 `|⟨W, (−I₁, −I₂, I₂)(F̃_m)⟩_{X^k_η}| ≲ ‖F̃_m‖_{Y^{k+1}_{Λ,η}} ‖W‖_{X^k_η}`. -/
 theorem cross_macro_loss (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) {η : ℝ}
-    (hη : η ≤ etaBar B.r) (ν ϖ : ℝ) (hν : 0 < ν) (hν1 : ν ≤ 1) (hϖ : 0 < ϖ) :
+    (hη : η ≤ etaBar B.r) (ν ϖ : ℝ) (hν : 0 < ν) (hν1 : ν ≤ 1) (hϖ : 0 ≤ ϖ) :
     ∃ C : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ W, IsMacroRegular η W →
       ∀ g, IsPhaseRegular η g → B'.projMicro s g = g →
       |XnInner Wt k η ϖ W (B'.microForcing s g)| ≤
         C * B'.YkLamNorm Q Wt s ν (k + 1) η g * XnNorm Wt k η ϖ W := by
   have _ := hη
-  obtain ⟨C, hC0, hC⟩ := CrossAux.XnSq_microForcing_le B Q Wt hQ hk η ν ϖ hν hν1 hϖ.le
+  obtain ⟨C, hC0, hC⟩ := CrossAux.XnSq_microForcing_le B Q Wt hQ hk η ν ϖ hν hν1 hϖ
   refine ⟨√C, fun B' hB' s hs W hW g hg _ ↦ ?_⟩
   obtain ⟨hFi, hFle⟩ := hC B' hB' s hs g hg
   have hWi : Integrable (CrossAux.xI Wt k η ϖ W W) := by
     obtain ⟨m, rfl⟩ := hk
-    have h := (FMAux.integrand_facts Wt m η ϖ hϖ.le hW).2
+    have h := (FMAux.integrand_facts Wt m η ϖ hϖ hW).2
     rw [← two_mul]
     exact h
-  have h := CrossAux.abs_XnInner_le Wt hk η hϖ.le hWi hFi
+  have h := CrossAux.abs_XnInner_le Wt hk η hϖ hWi hFi
   have hL0 := B'.YkLamNorm_nonneg_ml Q Wt s ν (k + 1) η g
   have hF : XnNorm Wt k η ϖ (B'.microForcing s g) ≤ √C * B'.YkLamNorm Q Wt s ν (k + 1) η g := by
     rw [XnNorm, ← Real.sqrt_sq hL0, ← Real.sqrt_mul hC0]
@@ -756,7 +755,7 @@ theorem cross_micro_loss (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k
   set N₁ := B'.YkNorm Wt s ν (k + 1) η (B'.FM s W) with hN₁
   have hL0 : 0 ≤ L := B'.YkLamNorm_nonneg_ml Q Wt s ν k η g
   have hN0 : 0 ≤ N := B'.YkNorm_nonneg_ml Wt s ν k η _
-  have hNN : N ≤ N₁ := CrossAux.YkNorm_le_succ B' Wt s hν hν1 k η hfin
+  have hNN : N ≤ N₁ := CrossAux.YkNorm_le_succ B' Wt s hν hν1 k η hfin.ne
   have hνp : 0 ≤ ν ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg hν.le _
   have h1 := hCt ν hν hν1 B' hB' s hs W hW g hg hm
   have h2 := hCx B' hB' s hs (B'.FM s W) hFS hfin g hg

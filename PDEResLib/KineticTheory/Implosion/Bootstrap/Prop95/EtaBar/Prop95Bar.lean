@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaBar.BarMicroBound
 /-!
 # Proposition 9.5: the `E_{k+1,η̄}` inequality (9.66)–(9.68)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean` (split from `Prop95.lean` 2026-11-17).
+Part of `KineticTheory/Implosion/Bootstrap/All.lean` (split from `Prop95.lean` 2026-11-17).
 `boot_bar_deriv_bs` is used by `prop95_on_bs` in `Prop95.lean`.
 -/
 

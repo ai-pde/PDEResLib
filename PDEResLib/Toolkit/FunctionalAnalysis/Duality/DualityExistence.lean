@@ -142,10 +142,11 @@ theorem exists_apply_eq_of_coercive (a : V →ₗ[ℝ] StrongDual ℝ H) (j : V 
     _ ≤ M * (K / α * ‖a φ‖) := mul_le_mul_of_nonneg_left hq hM
     _ = M * K / α * ‖a φ‖ := by ring
 
-omit [CompleteSpace H] in
+omit [CompleteSpace H] [InnerProductSpace ℝ H] in
 /-- Uniqueness: if the adjoint images separate points (e.g. dense range of the adjoint), the
 duality solution is unique. -/
-theorem eq_of_apply_eq (a : V →ₗ[ℝ] StrongDual ℝ H) (hsep : ∀ w : H, (∀ φ, a φ w = 0) → w = 0)
+theorem eq_of_apply_eq [NormedSpace ℝ H]
+    (a : V →ₗ[ℝ] StrongDual ℝ H) (hsep : ∀ w : H, (∀ φ, a φ w = 0) → w = 0)
     {u₁ u₂ : H} (h : ∀ φ, a φ u₁ = a φ u₂) : u₁ = u₂ :=
   sub_eq_zero.mp (hsep _ fun φ ↦ by rw [map_sub, h, sub_self])
 

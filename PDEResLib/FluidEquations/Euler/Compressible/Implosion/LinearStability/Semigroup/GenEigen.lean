@@ -79,11 +79,17 @@ theorem generator_comm (T : C0Semigroup ℂ E) (Q : E →L[ℂ] E)
 /-- The output of `C0Semigroup.exists_stable_splitting` at rate `λ_s`: a finite-rank projection
 commuting with `T`, with range in `D(A)`, and decay at rate `λ_s` on its kernel. -/
 structure Splitting (T : C0Semigroup ℂ E) (lamS : ℝ) where
+  /-- The projection onto the finite-dimensional part. -/
   Q : E →L[ℂ] E
+  /-- `Q` is a projection. -/
   idem : Q * Q = Q
+  /-- `Q` has finite rank. -/
   fin : FiniteDimensional ℂ (LinearMap.range (Q : E →ₗ[ℂ] E))
+  /-- `Q` commutes with the semigroup. -/
   comm : ∀ t : ℝ, 0 ≤ t → Commute (T t) Q
+  /-- The range of `Q` lies in the domain of the generator. -/
   dom : ∀ x, Q x ∈ T.generator.domain
+  /-- The semigroup decays at rate `λ_s` on the kernel of `Q`. -/
   decay : ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t → ∀ x : E, Q x = 0 →
     ‖T t x‖ ≤ C * Real.exp (-lamS * t) * ‖x‖
 
@@ -108,10 +114,10 @@ theorem V_le : S.V ≤ T.generator.domain := fun v hv ↦ by
   rw [← S.Q_apply_of_mem hv]; exact S.dom v
 
 /-- `T.generator ⟨v, S.V_le v.2⟩` belongs to `S.V`. -/
-theorem gen_mem (v : S.V) : T.generator ⟨v, S.V_le v.2⟩ ∈ S.V := by
-  obtain ⟨_hx, h⟩ := generator_comm T S.Q S.comm ⟨v, S.V_le v.2⟩
-  have e : (⟨S.Q v, S.dom v⟩ : T.generator.domain) = ⟨v, S.V_le v.2⟩ :=
-    Subtype.ext (S.Q_apply_of_mem v.2)
+theorem gen_mem (v : S.V) : T.generator ⟨v, S.V_le v.property⟩ ∈ S.V := by
+  obtain ⟨_hx, h⟩ := generator_comm T S.Q S.comm ⟨v, S.V_le v.property⟩
+  have e : (⟨S.Q v, S.dom v⟩ : T.generator.domain) = ⟨v, S.V_le v.property⟩ :=
+    Subtype.ext (S.Q_apply_of_mem v.property)
   rw [← e, h]
   exact S.Q_mem _
 
@@ -120,7 +126,7 @@ def B : Module.End ℂ S.V :=
   (T.generator.toFun.comp (Submodule.inclusion S.V_le)).codRestrict S.V fun v ↦ S.gen_mem v
 
 /-- `(S.B v : E)` equals `T.generator ⟨v, S.V_le v.2⟩`. -/
-theorem B_apply (v : S.V) : (S.B v : E) = T.generator ⟨v, S.V_le v.2⟩ := rfl
+theorem B_apply (v : S.V) : (S.B v : E) = T.generator ⟨v, S.V_le v.property⟩ := rfl
 
 /-- The projection as a map into its range. -/
 def QV : E →L[ℂ] S.V := S.Q.codRestrict S.V S.Q_mem
@@ -139,7 +145,7 @@ theorem gen_sub_Q (x : T.generator.domain) :
     ∃ h : (x : E) - S.Q x ∈ T.generator.domain,
       T.generator ⟨(x : E) - S.Q x, h⟩ = T.generator x - S.Q (T.generator x) := by
   obtain ⟨hx, e⟩ := generator_comm T S.Q S.comm x
-  refine ⟨T.generator.domain.sub_mem x.2 hx, ?_⟩
+  refine ⟨T.generator.domain.sub_mem x.property hx, ?_⟩
   rw [← e, ← LinearPMap.map_sub]
   rfl
 
@@ -198,7 +204,7 @@ variable (S : Splitting T lamS)
 omit [CompleteSpace E] in
 /-- `(((S.B - z • 1) v : S.V) : E)` equals `T.generator ⟨v, S.V_le v.2⟩ - z • (v : E)`. -/
 theorem B_sub_apply (z : ℂ) (v : S.V) :
-    (((S.B - z • 1) v : S.V) : E) = T.generator ⟨v, S.V_le v.2⟩ - z • (v : E) := rfl
+    (((S.B - z • 1) v : S.V) : E) = T.generator ⟨v, S.V_le v.property⟩ - z • (v : E) := rfl
 
 /-- Elements of a Jordan chain at `z` (`Re z > −λ_s`) lie in the range of the projection and in
 the generalized eigenspace of the restricted generator. -/
@@ -283,8 +289,9 @@ def tau (t : ℝ) (ht : 0 ≤ t) : Module.End ℂ S.V :=
 /-- If `0 ≤ t`, then `S.B` commutes with `S.tau t ht`. -/
 theorem commute_B_tau (t : ℝ) (ht : 0 ≤ t) : Commute S.B (S.tau t ht) := by
   refine LinearMap.ext fun v ↦ Subtype.ext ?_
-  change T.generator ⟨T t v, S.V_le (S.T_mem t ht v v.2)⟩ = T t (T.generator ⟨v, S.V_le v.2⟩)
-  rw [← T.generator_apply_apply ⟨v, S.V_le v.2⟩ ht]
+  change T.generator ⟨T t v, S.V_le (S.T_mem t ht v v.property)⟩ =
+    T t (T.generator ⟨v, S.V_le v.property⟩)
+  rw [← T.generator_apply_apply ⟨v, S.V_le v.property⟩ ht]
 
 /-- The projection onto the generalized eigenspace at `z` of the restricted generator, composed with
 the splitting projection: a finite-rank projection on `E`. -/
@@ -384,7 +391,7 @@ end Splitting
 
 /-- On a Hilbert space, `piZ z` (`Re z > −λ_s`) kills vectors whose orbit decays at rate `λ_s`. -/
 theorem Splitting.piZ_eq_zero_of_decay {H : Type*} [NormedAddCommGroup H]
-    [InnerProductSpace ℂ H] [CompleteSpace H] {T : C0Semigroup ℂ H} {lamS : ℝ}
+    [NormedSpace ℂ H] [CompleteSpace H] {T : C0Semigroup ℂ H} {lamS : ℝ}
     (S : Splitting T lamS) {z : ℂ} (hz : -lamS < z.re) {x : H} {K : ℝ}
     (hx : ∀ t : ℝ, 0 ≤ t → ‖T t x‖ ≤ K * Real.exp (-lamS * t)) : S.piZ z x = 0 := by
   set lamU := (lamS - z.re) / 2
@@ -419,7 +426,7 @@ intertwining two `C₀`-semigroups (`ι T_F = T_H ι`, `ι A_F ⊆ A_H ι`), eac
 the same rate `λ_s` (`exists_stable_splitting`). Then every Jordan chain of `A_H` at `z`,
 `Re z > −λ_s`, lies in `ι(F)`. -/
 theorem chain_mem_range {H F : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H] [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
+    [CompleteSpace H] [NormedAddCommGroup F] [NormedSpace ℂ F]
     (TX : C0Semigroup ℂ H) (TY : C0Semigroup ℂ F) (ι : F →L[ℂ] H) (hι : DenseRange ι)
     (hgen : ∀ y : TY.generator.domain, ∃ h : ι y ∈ TX.generator.domain,
       TX.generator ⟨ι y, h⟩ = ι (TY.generator y))
@@ -434,7 +441,7 @@ theorem chain_mem_range {H F : Type*} [NormedAddCommGroup H] [InnerProductSpace 
   -- the intertwining `L : V_Y → V_X`, `L v = Q_X ι v`
   set L : SY.V →ₗ[ℂ] SX.V := SX.QV.toLinearMap ∘ₗ ι.toLinearMap ∘ₗ SY.V.subtype
   have hgenV : ∀ v : SY.V, ∃ h : ι v ∈ TX.generator.domain,
-      TX.generator ⟨ι v, h⟩ = ι (SY.B v) := fun v ↦ hgen ⟨v, SY.V_le v.2⟩
+      TX.generator ⟨ι v, h⟩ = ι (SY.B v) := fun v ↦ hgen ⟨v, SY.V_le v.property⟩
   have hLB : ∀ v, SX.B (L v) = L (SY.B v) := by
     intro v
     ext1

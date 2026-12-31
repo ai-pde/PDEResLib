@@ -68,7 +68,7 @@ theorem rpow_mul_measure_lt_enorm_le_of_forall_finiteCone_subset {F : Type*}
   have hn1 : (1 : ℝ) < n := by exact_mod_cast hn
   set Q : ℝ := (sobolevConjugate n 1 : ℝ)
   have hQ : Q = n / (n - 1) := by
-    simp only [Q]; rw [coe_sobolevConjugate (by exact_mod_cast hn1)]; simp
+    simp only [Q]; rw [coe_sobolevConjugate (by exact_mod_cast hn1.le)]; simp
   have hQ0 : 0 < Q := by rw [hQ]; exact div_pos (by linarith) (by linarith)
   set M := (μ (coneBall c r (h / 2)))⁻¹
   set Λ := ENNReal.ofReal (2 ^ (3 * n + 1) * (‖c‖ + r) ^ (2 * n) /
@@ -89,10 +89,10 @@ theorem rpow_mul_measure_lt_enorm_le_of_forall_finiteCone_subset {F : Type*}
   set X := eLpNorm g 1 (μ.restrict U)
   set G : E → ℝ≥0∞ := (U : Set E).indicator fun z ↦ ‖weakFDeriv μ U g z‖ₑ
   have hG : AEMeasurable G μ :=
-    (aemeasurable_indicator_iff hUm).2 
+    (aemeasurable_indicator_iff hUm).2
       (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable.eNorm
   have hGint : ∫⁻ z, G z ∂μ = eLpNorm (weakFDeriv μ U g) 1 (μ.restrict U) := by
-    rw [lintegral_indicator hUm, 
+    rw [lintegral_indicator hUm,
       eLpNorm_one_eq_lintegral_eNorm (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable]
   have hpot := hgW.ae_enorm_sub_coneAverage_le_rieszPotential le_rfl ENNReal.one_ne_top hn hr hh
     hA hAU hcone
@@ -108,7 +108,8 @@ theorem rpow_mul_measure_lt_enorm_le_of_forall_finiteCone_subset {F : Type*}
     rw [hgx] at hlt
     have hBU : ∀ y ∈ coneBall c r (h / 2), x + y ∈ (U : Set E) := fun y hy ↦
       hcone x hxA (add_mem_finiteCone_of_mem_coneBall (half_pos hh) (half_lt_self hh) hy)
-    have ha := enorm_coneAverage_le hg.aestronglyMeasurable hr (half_pos hh) hBU (integrableOn_comp_add_of_memLp hg le_rfl
+    have ha := enorm_coneAverage_le hg.aestronglyMeasurable hr (half_pos hh) hBU
+      (integrableOn_comp_add_of_memLp le_rfl
       hgW.memLp (measure_coneBall_ne_top μ c r _) hBU) le_rfl ENNReal.one_ne_top
     rw [ENNReal.toReal_one, div_one, ENNReal.rpow_one] at ha
     have htri : ‖g x‖ₑ ≤ ‖coneAverage μ g c r (h / 2) x‖ₑ +
@@ -134,6 +135,93 @@ theorem rpow_mul_measure_lt_enorm_le_of_forall_finiteCone_subset {F : Type*}
     _ ≤ Λ ^ Q * (ENNReal.ofReal (n / 1) * μ (ball (0 : E) 1) *
           (2 * eLpNorm (weakFDeriv μ U g) 1 (μ.restrict U)) ^ Q) := mul_le_mul' le_rfl hweak
     _ = _ := by rw [ENNReal.mul_rpow_of_nonneg _ _ hQ0.le]; ring
+
+omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- The level sets of `g` are contained, in measure, in level sets of the truncations `v k` (step in
+the proof of `exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_subset`). -/
+private theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_subset_hlevel
+    (c : E) (r h : ℝ) {M : ℝ≥0∞} (hM_def : M = (μ (coneBall c r (h / 2)))⁻¹) {U : Opens E}
+    {A : Set E} {f : E → ℝ} (hA : MeasurableSet A) (hf : MemWkp μ U 1 1 f) {ν : Measure E}
+    (hν_def : ν = μ.restrict A) {νU : Measure E} (hνU_def : νU = μ.restrict (U : Set E)) {g : E → ℝ}
+    (hg_def : g = hf.memLp.aestronglyMeasurable.mk f) {X : ℝ≥0∞} (hX_def : X = eLpNorm g 1 νU)
+    {β : ℝ≥0∞} (hβ_def : β = M * X) {τ : ℝ} (hτ_def : τ = 2 * β.toReal) {a : ℕ → ℝ}
+    (ha_def : a = fun k ↦ τ * 2 ^ k) (ha0 : ∀ k, 0 < a k) {v : ℕ → E → ℝ}
+    (hv_def : v = fun k x ↦ min (max (|g x| - a k) 0) (2 * a k - a k))
+    (hmean : ∀ k, M * eLpNorm (v k) 1 νU ≤ ENNReal.ofReal (a k / 2)) :
+    ∀ k, ν {x | τ * 2 ^ (k + 1) < |g x|} ≤ μ {x | x ∈ A ∧ M * eLpNorm (v k) 1 νU + ENNReal.ofReal (a
+    k / 4) < ‖v k x‖ₑ} := by
+  subst hv_def ha_def hτ_def hβ_def hX_def hg_def hνU_def hν_def hM_def
+  set M : ℝ≥0∞ := (μ (coneBall c r (h / 2)))⁻¹ with hM_def
+  set ν : Measure E := μ.restrict A with hν_def
+  set νU : Measure E := μ.restrict (U : Set E) with hνU_def
+  set g : E → ℝ := hf.memLp.aestronglyMeasurable.mk f with hg_def
+  set X : ℝ≥0∞ := eLpNorm g 1 νU with hX_def
+  set β : ℝ≥0∞ := M * X with hβ_def
+  set τ : ℝ := 2 * β.toReal with hτ_def
+  set a : ℕ → ℝ := fun k ↦ τ * 2 ^ k with ha_def
+  set v : ℕ → E → ℝ := fun k x ↦ min (max (|g x| - a k) 0) (2 * a k - a k) with hv_def
+  intro k
+  rw [Measure.restrict_apply' hA]
+  refine measure_mono fun x hx ↦ ⟨hx.2, ?_⟩
+  have hx' : 2 * a k < |g x| := by
+    have h : τ * 2 ^ (k + 1) < |g x| := hx.1
+    change 2 * (τ * 2 ^ k) < |g x|
+    calc 2 * (τ * 2 ^ k) = τ * 2 ^ (k + 1) := by ring
+      _ < |g x| := h
+  have hvx : v k x = a k := by
+    simp only [v]
+    rw [max_eq_left (by linarith [ha0 k]), min_eq_right (by linarith [ha0 k])]
+    ring
+  rw [hvx, Real.eNorm_of_nonneg (ha0 k).le]
+  calc _ ≤ ENNReal.ofReal (a k / 2) + ENNReal.ofReal (a k / 4) := add_le_add (hmean k) le_rfl
+    _ = ENNReal.ofReal (3 * a k / 4) := by
+        rw [← ENNReal.ofReal_add (by linarith [ha0 k]) (by linarith [ha0 k])]; congr 1; ring
+    _ < ENNReal.ofReal (a k) := (ENNReal.ofReal_lt_ofReal_iff (ha0 k)).2 (by linarith [ha0 k])
+
+omit [μ.IsAddHaarMeasure] in
+/-- The `L¹` norms of the weak derivatives of the truncations `v k` sum to at most `Y` (step in the
+proof of `exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_subset`). -/
+private theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_subset_hsum
+    (c : E) (r h : ℝ) {M : ℝ≥0∞} (hM_def : M = (μ (coneBall c r (h / 2)))⁻¹) {U : Opens E}
+    {f : E → ℝ} (hf : MemWkp μ U 1 1 f) {νU : Measure E} (hνU_def : νU = μ.restrict (U : Set E))
+    {g : E → ℝ} (hg_def : g = hf.memLp.aestronglyMeasurable.mk f) (hg : MemWkp μ U 1 1 g) {X : ℝ≥0∞}
+    (hX_def : X = eLpNorm g 1 νU) {Y : ℝ≥0∞} (hY_def : Y = eLpNorm (weakFDeriv μ U g) 1 νU)
+    {β : ℝ≥0∞} (hβ_def : β = M * X) {τ : ℝ} (hτ_def : τ = 2 * β.toReal) (hτ0 : 0 < τ) {a : ℕ → ℝ}
+    (ha_def : a = fun k ↦ τ * 2 ^ k) {v : ℕ → E → ℝ}
+    (hv_def : v = fun k x ↦ min (max (|g x| - a k) 0) (2 * a k - a k))
+    (hvW : ∀ k, MemWkp μ U 1 1 (v k))
+    (hDv : ∀ k, ∀ᵐ x ∂νU, ‖weakFDeriv μ U (v k) x‖ₑ ≤ {x | a k < |g x| ∧ |g x| < 2 * a k}.indicator
+    (fun x ↦ ‖weakFDeriv μ U g x‖ₑ) x) : ∑' k, eLpNorm (weakFDeriv μ U (v k)) 1 νU ≤ Y := by
+  subst hv_def ha_def hτ_def hβ_def hY_def hX_def hg_def hνU_def hM_def
+  set M : ℝ≥0∞ := (μ (coneBall c r (h / 2)))⁻¹ with hM_def
+  set νU : Measure E := μ.restrict (U : Set E) with hνU_def
+  set g : E → ℝ := hf.memLp.aestronglyMeasurable.mk f with hg_def
+  set X : ℝ≥0∞ := eLpNorm g 1 νU with hX_def
+  set Y : ℝ≥0∞ := eLpNorm (weakFDeriv μ U g) 1 νU with hY_def
+  set β : ℝ≥0∞ := M * X with hβ_def
+  set τ : ℝ := 2 * β.toReal with hτ_def
+  set a : ℕ → ℝ := fun k ↦ τ * 2 ^ k with ha_def
+  set v : ℕ → E → ℝ := fun k x ↦ min (max (|g x| - a k) 0) (2 * a k - a k) with hv_def
+  have hDvm : ∀ k, AEStronglyMeasurable (weakFDeriv μ U (v k)) νU := fun k ↦
+    ((hvW k).memLp_weakFDeriv le_rfl).aestronglyMeasurable
+  rw [tsum_congr fun k ↦ eLpNorm_one_eq_lintegral_eNorm (hDvm k), show Y = _ from
+    eLpNorm_one_eq_lintegral_eNorm (hg.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
+    ← lintegral_tsum fun k ↦ (hDvm k).eNorm]
+  refine lintegral_mono_ae ?_
+  filter_upwards [ae_all_iff.2 hDv] with x hx
+  refine (tsum_le_tsum fun k ↦ ?_).trans (tsum_indicator_dyadic_le hτ0.le |g x|
+    ‖weakFDeriv μ U g x‖ₑ)
+  by_cases hk : a k < |g x| ∧ |g x| < 2 * a k
+  · have h := hx k
+    rw [indicator_of_mem (show x ∈ {x | a k < |g x| ∧ |g x| < 2 * a k} from hk)] at h
+    rw [indicator_of_mem (show |g x| ∈ {s : ℝ | τ * 2 ^ k < s ∧ s < 2 * (τ * 2 ^ k)}
+      from hk)]
+    exact h
+  · have h := hx k
+    rw [indicator_of_notMem (show x ∉ {x | a k < |g x| ∧ |g x| < 2 * a k} from hk),
+      nonpos_iff_eq_zero] at h
+    rw [h]
+    exact bot_le
 
 /-- **`W^{1,1}(U) ↪ L^{n/(n-1)}(A)` for cones with a fixed axis**: for `n = dim E ≥ 2`, `c ∈ E` and
 `r, h > 0` there is `C < ∞` such that for every open `U`, every measurable `A ⊆ U` with
@@ -209,32 +297,18 @@ theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_sub
     exact (min_le_left _ _).trans (max_le (by linarith [ha0 k]) (abs_nonneg _))
   have hmean : ∀ k, M * eLpNorm (v k) 1 νU ≤ ENNReal.ofReal (a k / 2) := by
     intro k
-    calc M * eLpNorm (v k) 1 νU ≤ M * X := mul_le_mul' le_rfl (eLpNorm_mono (by fun_prop) fun x ↦ hvg k x)
+    calc M * eLpNorm (v k) 1 νU ≤ M * X :=
+      mul_le_mul' le_rfl (eLpNorm_mono (by fun_prop) fun x ↦ hvg k x)
       _ = ENNReal.ofReal (τ / 2) := by
           rw [mul_div_cancel_left₀ _ two_ne_zero, ENNReal.ofReal_toReal hβt]
       _ ≤ _ := ENNReal.ofReal_le_ofReal (by
-          show τ / 2 ≤ τ * 2 ^ k / 2
+          change τ / 2 ≤ τ * 2 ^ k / 2
           have : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ one_le_two
           nlinarith)
-  have hlevel : ∀ k, ν {x | τ * 2 ^ (k + 1) < |g x|} ≤ μ {x | x ∈ A ∧
-      M * eLpNorm (v k) 1 νU + ENNReal.ofReal (a k / 4) < ‖v k x‖ₑ} := by
-    intro k
-    rw [Measure.restrict_apply' hA]
-    refine measure_mono fun x hx ↦ ⟨hx.2, ?_⟩
-    have hx' : 2 * a k < |g x| := by
-      have h : τ * 2 ^ (k + 1) < |g x| := hx.1
-      show 2 * (τ * 2 ^ k) < |g x|
-      calc 2 * (τ * 2 ^ k) = τ * 2 ^ (k + 1) := by ring
-        _ < |g x| := h
-    have hvx : v k x = a k := by
-      simp only [v]
-      rw [max_eq_left (by linarith [ha0 k]), min_eq_right (by linarith [ha0 k])]
-      ring
-    rw [hvx, Real.eNorm_of_nonneg (ha0 k).le]
-    calc _ ≤ ENNReal.ofReal (a k / 2) + ENNReal.ofReal (a k / 4) := add_le_add (hmean k) le_rfl
-      _ = ENNReal.ofReal (3 * a k / 4) := by
-          rw [← ENNReal.ofReal_add (by linarith [ha0 k]) (by linarith [ha0 k])]; congr 1; ring
-      _ < ENNReal.ofReal (a k) := (ENNReal.ofReal_lt_ofReal_iff (ha0 k)).2 (by linarith [ha0 k])
+  have hlevel : ∀ k, ν {x | τ * 2 ^ (k + 1) < |g x|} ≤ μ {x | x ∈ A ∧ M * eLpNorm (v k) 1 νU +
+      ENNReal.ofReal (a k / 4) < ‖v k x‖ₑ} :=
+      exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_subset_hlevel μ c r h rfl
+      hA hf rfl rfl rfl rfl rfl rfl rfl ha0 rfl hmean
   have hterm : ∀ k, ENNReal.ofReal (τ * 2 ^ (k + 1 + 1)) ^ Q * ν {x | τ * 2 ^ (k + 1) < |g x|} ≤
       A₂ * eLpNorm (weakFDeriv μ U (v k)) 1 νU ^ Q := by
     intro k
@@ -272,27 +346,9 @@ theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_sub
       · simp [Real.sign_of_pos h]
     · rw [indicator_of_notMem hx, indicator_of_notMem hx]
       exact le_of_eq (eNorm_zero (E := E →L[ℝ] ℝ))
-  have hsum : ∑' k, eLpNorm (weakFDeriv μ U (v k)) 1 νU ≤ Y := by
-    have hDvm : ∀ k, AEStronglyMeasurable (weakFDeriv μ U (v k)) νU := fun k ↦
-      ((hvW k).memLp_weakFDeriv le_rfl).aestronglyMeasurable
-    rw [tsum_congr fun k ↦ eLpNorm_one_eq_lintegral_eNorm (hDvm k), show Y = _ from
-      eLpNorm_one_eq_lintegral_eNorm (hg.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
-      ← lintegral_tsum fun k ↦ (hDvm k).eNorm]
-    refine lintegral_mono_ae ?_
-    filter_upwards [ae_all_iff.2 hDv] with x hx
-    refine (tsum_le_tsum fun k ↦ ?_).trans (tsum_indicator_dyadic_le hτ0 |g x|
-      ‖weakFDeriv μ U g x‖ₑ)
-    by_cases hk : a k < |g x| ∧ |g x| < 2 * a k
-    · have h := hx k
-      rw [indicator_of_mem (show x ∈ {x | a k < |g x| ∧ |g x| < 2 * a k} from hk)] at h
-      rw [indicator_of_mem (show |g x| ∈ {s : ℝ | τ * 2 ^ k < s ∧ s < 2 * (τ * 2 ^ k)}
-        from hk)]
-      exact h
-    · have h := hx k
-      rw [indicator_of_notMem (show x ∉ {x | a k < |g x| ∧ |g x| < 2 * a k} from hk),
-        nonpos_iff_eq_zero] at h
-      rw [h]
-      exact bot_le
+  have hsum : ∑' k, eLpNorm (weakFDeriv μ U (v k)) 1 νU ≤ Y :=
+      exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_subset_hsum μ c r h rfl
+      hf rfl rfl hg rfl rfl rfl rfl hτ0 rfl rfl hvW hDv
   have hsumQ : ∑' k, eLpNorm (weakFDeriv μ U (v k)) 1 νU ^ Q ≤ Y ^ Q :=
     (ENNRealSequence.tsum_rpow_le_rpow_tsum _ hQ1.le).trans
       (ENNReal.rpow_le_rpow hsum hQ0.le)
@@ -341,7 +397,8 @@ theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_sub
   -- taking `Q`-th roots
   have hs0 : (sobolevConjugate n 1 : ℝ≥0∞) ≠ 0 := by
     simpa using (sobolevConjugate_pos one_pos (by exact_mod_cast hn1 : (1 : ℝ≥0) < n)).ne'
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hs0 ENNReal.coe_ne_top (by fun_prop), ENNReal.coe_toReal, ← hQdef]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hs0 ENNReal.coe_ne_top (by fun_prop),
+    ENNReal.coe_toReal, ← hQdef]
   have hQi : 0 < 1 / Q := by positivity
   calc (∫⁻ x, ‖g x‖ₑ ^ Q ∂ν) ^ (1 / Q) ≤ (A₁ * X ^ Q + A₂ * Y ^ Q) ^ (1 / Q) :=
         ENNReal.rpow_le_rpow hint hQi.le

@@ -41,7 +41,8 @@ theorem integral_mul_unitaryFT_eq {f : V → ℂ} (hf : Integrable f) (g : 𝓢(
   -- left-hand side
   have hL : ∫ x, f x * unitaryFT (g : V → ℂ) x =
       (c : ℂ) * ((2 * π) ^ n : ℝ) * ∫ y, f₂ y * 𝓕 (g : V → ℂ) y := by
-    have h1 : ∀ x, f x * unitaryFT (g : V → ℂ) x = (c : ℂ) * (f x * 𝓕 (g : V → ℂ) ((2 * π)⁻¹ • x)) := by
+    have h1 : ∀ x, f x * unitaryFT (g : V → ℂ) x =
+        (c : ℂ) * (f x * 𝓕 (g : V → ℂ) ((2 * π)⁻¹ • x)) := by
       intro x
       rw [unitaryFT_eq, Complex.real_smul]
       ring
@@ -54,7 +55,8 @@ theorem integral_mul_unitaryFT_eq {f : V → ℂ} (hf : Integrable f) (g : 𝓢(
     rw [h3, Complex.real_smul] at h2
     have h4 : ∫ x, f x * 𝓕 (g : V → ℂ) ((2 * π)⁻¹ • x) =
         (((2 * π) ^ n : ℝ) : ℂ) * ∫ y, f₂ y * 𝓕 (g : V → ℂ) y := by
-      rw [h2, ← mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ (by positivity), Complex.ofReal_one,
+      rw [h2, ← mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ (by positivity),
+        Complex.ofReal_one,
         one_mul]
     rw [h4]
     ring

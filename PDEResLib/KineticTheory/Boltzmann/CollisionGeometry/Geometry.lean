@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Boltzmann.Basic
+import PDEResLib.KineticTheory.Boltzmann.Operator.Basic
 import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.SmulAddNormSmul
 
 /-!
@@ -387,7 +387,7 @@ theorem setLIntegral_comp_postVel_zero (hσ : ‖σ‖ = 1) (F : Vel d → ℝ�
     ((injOn_postVel_zero hσ).mono fun u (hu : 0 < ⟪u, σ⟫) ↦ by
       have := real_inner_le_norm u σ
       rw [hσ, mul_one] at this
-      show ‖u‖ + ⟪u, σ⟫ ≠ 0
+      change ‖u‖ + ⟪u, σ⟫ ≠ 0
       linarith)]
   refine setLIntegral_congr_fun (measurableSet_inner_pos σ) fun u hu ↦ ?_
   have hu0 := hne u hu
@@ -498,7 +498,7 @@ theorem setIntegral_comp_postVel_zero (hσ : ‖σ‖ = 1) (F : Vel d → G) :
     ((injOn_postVel_zero hσ).mono fun u (hu : 0 < ⟪u, σ⟫) ↦ by
       have := real_inner_le_norm u σ
       rw [hσ, mul_one] at this
-      show ‖u‖ + ⟪u, σ⟫ ≠ 0
+      change ‖u‖ + ⟪u, σ⟫ ≠ 0
       linarith)]
   refine setIntegral_congr_fun (measurableSet_inner_pos σ) fun u hu ↦ ?_
   have hu0 := hne u hu

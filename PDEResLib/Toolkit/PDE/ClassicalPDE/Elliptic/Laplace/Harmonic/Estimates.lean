@@ -1,7 +1,6 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.MeanValue.Smoothness
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.MeanValue.Subharmonic
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Invariance
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Ball
 
 /-!
 # Interior estimates for harmonic functions
@@ -82,9 +81,9 @@ theorem integrableOn_ball_of_continuousOn {u : E → ℝ} {c : E} {r : ℝ}
     (hu : ContinuousOn u (closedBall c r)) : IntegrableOn u (ball c r) :=
   (hu.integrableOn_compact (isCompact_closedBall c r)).mono_set ball_subset_closedBall
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- The outward unit normal `(1/r)(x − c)` has norm one on the sphere `S(c, r)`. -/
-theorem norm_normal_sphere {c x : E} {r : ℝ} (hr : 0 < r) (hx : x ∈ sphere c r) :
+theorem norm_normal_sphere [NormedSpace ℝ E] {c x : E} {r : ℝ} (hr : 0 < r) (hx : x ∈ sphere c r) :
     ‖(1 / r) • (x - c)‖ = 1 := by
   rw [norm_smul, Real.norm_eq_abs, abs_of_pos (one_div_pos.mpr hr), ← dist_eq_norm,
     mem_sphere.mp hx, one_div_mul_cancel hr.ne']
@@ -212,7 +211,8 @@ theorem norm_gradient_le_integral {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ} 
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
     calc |∫ y in ball x (r / 2), u y| ≤ ∫ y in ball x (r / 2), |u y| :=
           abs_integral_le_integral_abs
-      _ ≤ I := setIntegral_mono_set hint (ae_of_all _ fun y ↦ abs_nonneg _) (Filter.Eventually.of_forall hsub)
+      _ ≤ I := setIntegral_mono_set hint (ae_of_all _ fun y ↦ abs_nonneg _)
+        (Filter.Eventually.of_forall hsub)
   refine (norm_gradient_le_sup hO hr2 hB2 hu hharm hM).trans (le_of_eq ?_)
   rw [div_pow]
   field_simp

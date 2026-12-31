@@ -43,11 +43,11 @@ theorem integrable_of_ae_zero_off (h : Lp ℂ 2 (volume : Measure V)) {A : Set V
 
 /-- **Cauchy–Schwarz**: `∫ ‖h‖ ≤ |A|^{1/2} ‖h‖_{L²}` for `h ∈ L²` vanishing a.e. outside `A`. -/
 theorem integral_norm_le_sqrt_measure_mul_norm (h : Lp ℂ 2 (volume : Measure V)) {A : Set V}
-    (hA : MeasurableSet A) (hAfin : volume A < ∞) (hsupp : ∀ᵐ x, x ∉ A → h x = 0) :
+    (hA : MeasurableSet A) (hAfin : volume A ≠ ∞) (hsupp : ∀ᵐ x, x ∉ A → h x = 0) :
     ∫ x, ‖h x‖ ≤ Real.sqrt (volume A).toReal * ‖h‖ := by
   have hf : MemLp (A.indicator fun _ : V ↦ (1 : ℝ)) (ENNReal.ofReal 2) volume := by
     rw [ENNReal.ofReal_ofNat]
-    exact memLp_indicator_const 2 hA.nullMeasurableSet (1 : ℝ) (Or.inr hAfin.ne)
+    exact memLp_indicator_const 2 hA.nullMeasurableSet (1 : ℝ) (Or.inr hAfin)
   have hg : MemLp (fun x ↦ ‖h x‖) (ENNReal.ofReal 2) volume := by
     rw [ENNReal.ofReal_ofNat]
     exact (Lp.memLp h).norm
@@ -88,7 +88,7 @@ theorem ae_norm_fourierInv_le (h : Lp ℂ 2 (volume : Measure V)) {A : Set V}
   have hInt := integrable_of_ae_zero_off h hA hAfin hsupp
   filter_upwards [coeFn_fourierInv_ae_eq h hInt] with x hx
   rw [hx]
-  exact (norm_fourierInv_le _ x).trans (integral_norm_le_sqrt_measure_mul_norm h hA hAfin hsupp)
+  exact (norm_fourierInv_le _ x).trans (integral_norm_le_sqrt_measure_mul_norm h hA hAfin.ne hsupp)
 
 /-- **Bernstein's inequality**: if `f ∈ L²(V)` and `𝓕 f = 0` a.e. outside a set `A` of finite
 measure, then `|f(x)| ≤ |A|^{1/2} ‖f‖_{L²}` for a.e. `x`. -/

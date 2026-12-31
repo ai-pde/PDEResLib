@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.PDE.LinearEvolution.Setting
 import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
-import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # The backward energy estimate for the regularized adjoint problem
@@ -180,11 +179,13 @@ def viscousAdjoint (κ : ℝ) (r : V →L[ℝ] V →L[ℝ] ℝ) : backwardTests 
   toFun h := l2Rep P.μ (P.viscousAdjointDual κ r h)
   map_add' h₁ h₂ := by
     simp only [Submodule.coe_add]
-    rw [P.viscousAdjointDual_add κ r h₁.2 h₂.2,
-      l2Rep_add (P.memLp_viscousAdjointDual κ r h₁.2) (P.memLp_viscousAdjointDual κ r h₂.2)]
+    rw [P.viscousAdjointDual_add κ r h₁.property h₂.property,
+      l2Rep_add (P.memLp_viscousAdjointDual κ r h₁.property)
+      (P.memLp_viscousAdjointDual κ r h₂.property)]
   map_smul' c h := by
     simp only [Submodule.coe_smul, RingHom.id_apply]
-    rw [P.viscousAdjointDual_smul κ r h.2, l2Rep_smul (P.memLp_viscousAdjointDual κ r h.2)]
+    rw [P.viscousAdjointDual_smul κ r h.property,
+      l2Rep_smul (P.memLp_viscousAdjointDual κ r h.property)]
 
 /-- The adjoint operator is the Riesz representative of the adjoint image. -/
 theorem viscousAdjoint_apply (κ : ℝ) (r : V →L[ℝ] V →L[ℝ] ℝ) (h : backwardTests V P.T) :
@@ -303,7 +304,8 @@ theorem backward_energy_le {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ Cr) (r : V 
   -- `⟪u, G⟫ = ∫ w q(h)`
   have hqu : Integrable (fun t ↦ q t (u t)) P.μ :=
     (hq.norm.integrable_mul (Lp.memLp u).norm).mono'
-      ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hq.aestronglyMeasurable
+      ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂
+      hq.aestronglyMeasurable
         (Lp.memLp u).aestronglyMeasurable) (Eventually.of_forall fun t ↦ (q t).le_opNorm (u t))
   have hqu' : (fun t ↦ q t (u t)) =ᵐ[P.μ] fun t ↦ w t * q t (h t) := by
     filter_upwards [hu] with t ht

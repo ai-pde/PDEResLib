@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.Calculus.Gluing.Borel
 import PDEResLib.Toolkit.Calculus.Gluing.SmoothGluing
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.FarField
 
 /-!
@@ -13,8 +12,8 @@ For the construction of `A₂` (BCGJVY (9.4)) only orbits `s ↦ e^{sL_E} h` of 
   `t ↦ T t x₀` is `C^∞` on `[0, ∞)` with `∂ₜʲ T t x₀ = T t xⱼ`;
 * `ofRad_mem_domain`, `generator_ofRad`: radial test fields lie in the domain of part B's
   generator `L̄_E` and `L̄_E h = L_E h`; hence the orbit of a test field is `C^∞` on `[0, ∞)`
-  (`contDiffOn_orbit_ofRad`), with derivatives the orbits of `L_Eʲ h`;
-* `incl_orbit_ofRad`: the orbits at different levels `X^{n}_{ℂ,η}` are compatible with part B's
+  (`contDiffOn_orbit_infty`), with derivatives the orbits of `L_Eʲ h`;
+* `incl_orbit`: the orbits at different levels `X^{n}_{ℂ,η}` are compatible with part B's
   inclusions (`incl_generator`, `intertwine_of_generator`).
 -/
 

@@ -1,7 +1,6 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.EnergyPairing
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.WeightedL2
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Forms.BoundedInput
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.TrilinearRange
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.SobolevUpper
 
 /-! # The perturbative collision form on the velocity energy domain -/
@@ -27,6 +26,7 @@ def AMUXY.JFA.smoothCollisionPairing (K : CollisionKernel 3) (f g h : 𝓢(V, �
 of Theorem 1.2. Existence of approximations prevents a vacuous limit condition. -/
 structure AMUXY.JFA.IsCollisionFormLimit
     (K : CollisionKernel 3) (f g h : V → ℝ) (p : ℝ) : Prop where
+  /-- The three inputs have Schwartz energy approximations. -/
   exists_approximation : ∃ F G H : ℕ → 𝓢(V, ℝ),
     IsSchwartzEnergyApproximation K f F ∧ IsSchwartzEnergyApproximation K g G ∧
     IsSchwartzEnergyApproximation K h H

@@ -142,7 +142,7 @@ theorem exists_mem_closedBall_fixedPoint_of_mapsTo
       have : 0 < ‖x - g x‖ := by linarith
       positivity
     refine ⟨?_, hbx⟩
-    show 0 < a x ^ 2 - b x * (‖x‖ ^ 2 - 1)
+    change 0 < a x ^ 2 - b x * (‖x‖ ^ 2 - 1)
     have hx1 : ‖x‖ ≤ 1 := mem_closedBall_zero_iff.mp hx
     rcases hx1.lt_or_eq with hlt | heq
     · have : ‖x‖ ^ 2 < 1 := by nlinarith [norm_nonneg x]

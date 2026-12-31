@@ -1,6 +1,4 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Generation
-import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.WeightedL2.Generation
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Perturbation.Conjugation
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Stability.DissipativeCore
 
 /-!

@@ -179,7 +179,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- **The Neumann condition on `C₂` in the weak sense.** Let `Ω` be bounded open with `C¹`
 boundary `∂Ω = C₁ ∪ C₂`, `u ∈ C²(Ω̄)` with `−Δu = f` in `Ω`, and `ψ ∈ C¹(Ω̄)` with `ψ = 0` on
 `C₁`. If `u` satisfies the weak identity `∫_Ω ∇u·∇ψ = ∫_Ω f ψ`, then `∫_{C₂} ψ ∂_νu dS = 0`. -/
-theorem boundary_integral_normalDeriv_eq_zero_of_weak_identity (hΩ : IsOpen Ω)
+theorem boundary_integral_normalDeriv_eq_zero_of_weak_identity (hΩ : MeasurableSet Ω)
     (hb : IsBounded Ω) (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O)
     (hΩO : closure Ω ⊆ O)
     {C₁ C₂ : Set E}
@@ -196,7 +196,7 @@ theorem boundary_integral_normalDeriv_eq_zero_of_weak_identity (hΩ : IsOpen Ω)
   have hint : ∫ x in Ω, (-f x - ⟪(fun _ ↦ (0 : E)) x, gradient u x⟫ -
       (fun _ ↦ (0 : ℝ)) x * u x) * ψ x = -∫ x in Ω, f x * ψ x := by
     rw [← integral_neg]
-    refine setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_
+    refine setIntegral_congr_fun hΩ fun x _ ↦ ?_
     simp only [inner_zero_left, sub_zero, zero_mul]
     ring
   rw [hint, hweak, add_neg_cancel] at hG

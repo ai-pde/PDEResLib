@@ -1,6 +1,4 @@
 import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.Deriv.Add
 
 /-!
 # Existence and uniqueness for ODEs: solutions in a ball, gluing, global existence
@@ -48,7 +46,7 @@ theorem exists_forall_hasDerivWithinAt_Icc_mem_closedBall
   obtain ⟨α, hα⟩ := FunSpace.exists_isFixedPt_next hf hx
   refine ⟨α.compProj, by rw [FunSpace.compProj_val, ← hα, FunSpace.next_apply₀], fun t ht ↦ ?_,
     fun t ↦ α.compProj_mem_closedBall hf.mul_max_le⟩
-  apply hasDerivWithinAt_picard_Icc t₀.2 hf.continuousOn_uncurry
+  apply hasDerivWithinAt_picard_Icc t₀.property hf.continuousOn_uncurry
     α.continuous_compProj.continuousOn (fun _ ht' ↦ α.compProj_mem_closedBall hf.mul_max_le)
     x ht |>.congr_of_mem _ ht
   intro t' ht'
@@ -71,7 +69,7 @@ theorem Icc_mem_nhdsWithin_Ici_of_lt {a b t : ℝ} (hat : a ≤ t) (htb : t < b)
   exact ⟨hat.trans hs2, hs1.le⟩
 
 /-- For `a ≤ t < b`, the interval `[a, b]` is a neighbourhood of `t` within `[a, ∞)`. -/
-theorem Icc_mem_nhdsWithin_Ici_left_of_lt {a b t : ℝ} (_hat : a ≤ t) (htb : t < b) :
+theorem Icc_mem_nhdsWithin_Ici_left_of_lt {a b t : ℝ} (htb : t < b) :
     Icc a b ∈ 𝓝[Ici a] t := by
   refine mem_nhdsWithin.2 ⟨Iio b, isOpen_Iio, htb, ?_⟩
   rintro s ⟨hs1, hs2⟩
@@ -164,7 +162,7 @@ theorem exists_step_of_lipschitzWith (hf : LipschitzWith K f) (x₀ : E) (t₀ :
     have h2 : ‖f x‖ ≤ ‖f x - f x₀‖ + ‖f x₀‖ := norm_le_norm_sub_add _ _
     have h3 : (K : ℝ) * ‖x - x₀‖ ≤ K * (‖f x₀‖ + 1) :=
       mul_le_mul_of_nonneg_left hx K.coe_nonneg
-    show ‖f x‖ ≤ ‖f x₀‖ + K * (‖f x₀‖ + 1)
+    change ‖f x‖ ≤ ‖f x₀‖ + K * (‖f x₀‖ + 1)
     linarith
   have hm : (L : ℝ) * max (t₀ + h - t₀) (t₀ - t₀) ≤ (a : ℝ) - ((0 : ℝ≥0) : ℝ) := by
     have hL' : (L : ℝ) = ‖f x₀‖ + K * (‖f x₀‖ + 1) := rfl
@@ -258,13 +256,13 @@ theorem exists_forall_hasDerivWithinAt_Ici_of_lipschitzWith [CompleteSpace E] {f
   have ht' : t₀ ≤ t := ht
   have h1 : HasDerivWithinAt (α (t + 2)) (f (α (t + 2) t)) (Ici t₀) t :=
     (hα (t + 2) t ⟨ht', by linarith⟩).mono_of_mem_nhdsWithin
-      (Icc_mem_nhdsWithin_Ici_left_of_lt ht' (by linarith))
+      (Icc_mem_nhdsWithin_Ici_left_of_lt (by linarith))
   have hev : (fun s ↦ α (s + 1) s) =ᶠ[𝓝[Ici t₀] t] α (t + 2) := by
     filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by linarith : t < t + 1)),
       self_mem_nhdsWithin] with s hs1 hs2
     exact hcompat (s + 1) (t + 2) (by linarith [mem_Iio.1 hs1]) ⟨hs2, by linarith⟩
   have hteq : α (t + 1) t = α (t + 2) t := hcompat (t + 1) (t + 2) (by linarith) ⟨ht', by linarith⟩
-  show HasDerivWithinAt (fun s ↦ α (s + 1) s) (f (α (t + 1) t)) (Ici t₀) t
+  change HasDerivWithinAt (fun s ↦ α (s + 1) s) (f (α (t + 1) t)) (Ici t₀) t
   rw [hteq]
   exact h1.congr_of_eventuallyEq hev hteq
 

@@ -45,7 +45,7 @@ theorem ddL_list_sum {ι : Type*} (L : List ι) {F : ι → PhaseFn} (hF : ∀ i
     induction l with
     | nil => rfl
     | cons u l ih =>
-      rw [ddL_cons, ih]; funext X V; show fderiv ℝ (fun _ ↦ (0 : ℝ)) (X, V) u = 0; simp
+      rw [ddL_cons, ih]; funext X V; change fderiv ℝ (fun _ ↦ (0 : ℝ)) (X, V) u = 0; simp
   | cons a L ih =>
     simp only [List.map_cons, List.sum_cons]
     have hL : Sm (L.map F).sum := Sm.list_sum fun g hg ↦ by
@@ -430,7 +430,7 @@ theorem fpr_rest_le (B : Background) (n : ℕ) (σ : Sl) (t : List Idx) :
     have h4 : (4 : ℕ) ^ t.length = 2 ^ t.length * 2 ^ t.length := by
       rw [← mul_pow]; norm_num
     rw [h4]
-    show _ ≤ 2 ^ t.length * 2 ^ t.length
+    change _ ≤ 2 ^ t.length * 2 ^ t.length
     calc (L.map fun q ↦ ((splits q.2).map Prod.fst).length).sum + L''.length
         ≤ L.length * 2 ^ t.length + L''.length := Nat.add_le_add_right h1 _
       _ ≤ (L.length + 1) * 2 ^ t.length := by rw [add_mul, one_mul]; omega
@@ -766,7 +766,7 @@ theorem comm_left_terms (hγ : 0 ≤ γ) (t₀ : List Idx) :
     have eF : ddL (t₀.map ed) (Fs B' s f (d.2.2.P B' s)) =
         Fs B' s (fpr B' s f (d.2.2.P B' s) (t₀.map ed)) one := by
       rw [ddL_Fs B' s hf.1 hFP.1]; funext Y W
-      show smP B' s Y W * _ = smP B' s Y W * (_ * 1); rw [mul_one]
+      change smP B' s Y W * _ = smP B' s Y W * (_ * 1); rw [mul_one]
     rw [eF]
     congr 1
     rw [list_mul_sum, list_mul_sum, list_mul_sum, list_mul_sum, list_mul_sum,

@@ -41,8 +41,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {p : ℝ≥0∞} [Fact (1 ≤ p)] {U : Opens E} {V : Opens E'} {Φ : E → E'} {C : ℝ≥0∞} {L : ℝ≥0}
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] [Fact (1 ≤ p)] in
+omit [InnerProductSpace ℝ E] in
 /-- The weak differential of order `0` has the `Lᵖ` norm of the function. -/
-private theorem eLpNorm_weakIteratedFDeriv_zero {Ω : Opens E} (f : E → F) (ν : Measure E) :
+private theorem eLpNorm_weakIteratedFDeriv_zero [NormedSpace ℝ E]
+    {Ω : Opens E} (f : E → F) (ν : Measure E) :
     eLpNorm (weakIteratedFDeriv μ Ω 0 f) p ν = eLpNorm f p ν := by
   rw [weakIteratedFDeriv_zero]
   exact eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm f
@@ -163,11 +165,14 @@ section BiLipschitz
 
 variable {U V : Opens E} {T S : E → E} {L' : ℝ≥0}
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The domination of a bi-Lipschitz map, with constant `L' ^ dim E`. -/
-theorem map_restrict_le_of_biLipschitz (hT : LipschitzOnWith L T U)
+theorem map_restrict_le_of_biLipschitz [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hT : LipschitzOnWith L T U)
     (hS : LipschitzOnWith L' S V) (hmaps : MapsTo T U V) (hleft : LeftInvOn S T U) :
     (μ.restrict U).map T ≤ ENNReal.ofReal ((L' : ℝ) ^ finrank ℝ E) • μ :=
-  (map_restrict_le_of_leftInvOn_of_lipschitzOnWith U.isOpen V.isOpen hT.continuousOn hS hmaps
+  (map_restrict_le_of_leftInvOn_of_lipschitzOnWith U.isOpen.measurableSet V.isOpen
+    hT.continuousOn hS hmaps
     hleft).trans (by gcongr; exact Measure.restrict_le_self)
 
 variable (μ F p) in

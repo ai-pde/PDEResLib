@@ -15,9 +15,8 @@ For the iteration `Ŵⁿ` of `FixedPointIter.lean` (`MacroStability.FPIter`) and
   embedding at order `0`);
 * `MacroStability.FPIter.decay`: `‖DᵏDₙ‖ ≤ c ρⁿ`, `ρ < 1`, on boxes (forward interpolation,
   `Toolkit.Calculus.decay_iteratedFDeriv_of_forward`);
-* `MacroStability.FPIter.jet_decay`, `MacroStability.FPIter.jet_unif`: the same for the time jets
-  `∂ₛʲDₙ(0, ·)`, `∂ₛʲŴⁿ(0, ·)` and their `X`-derivatives on balls
-  (`norm_iteratedFDeriv_slice_jet_le_fpc`).
+* `MacroStability.FPIter.jet_decay`: the same for the time jets `∂ₛʲDₙ(0, ·)` and their
+  `X`-derivatives on balls (`norm_iteratedFDeriv_slice_jet_le_fpc`).
 
 Auxiliary: `jointW`, `basisFP` (the forward basis `(1, 0)`, `(0, eᵢ)`),
 `iteratedFDeriv_split_fpc` (reordering time and space directions),
@@ -73,7 +72,8 @@ theorem prod_norm_le_one_fpc (l : List E) (hl : ∀ e ∈ l, ‖e‖ ≤ 1) : (l
       intro h
       simp only [List.map_cons, List.prod_cons]
       obtain ⟨h0, h1⟩ := ih fun x hx ↦ h x (List.mem_cons_of_mem e hx)
-      exact ⟨mul_nonneg (norm_nonneg _) h0, (mul_le_of_le_one_left h0 (h e List.mem_cons_self)).trans h1⟩
+      exact ⟨mul_nonneg (norm_nonneg _) h0,
+        (mul_le_of_le_one_left h0 (h e List.mem_cons_self)).trans h1⟩
   exact (this l hl).2
 
 /-- The space slice: `D^m h(s, X)((0, y₁), …, (0, yₘ)) = D^m [h(s, ·)](X)(y₁, …, yₘ)`. -/
@@ -245,7 +245,7 @@ theorem FPIter.contDiff_incr (it : H.FPIter δ hR W1in Fmin Cb θ) (n : ℕ) :
 /-- Uniform bounds of the increments along forward directions (`hunif` of the
 interpolation). -/
 theorem FPIter.hunif (it : H.FPIter δ hR W1in Fmin Cb θ) {k : ℕ} (v : Fin k → ℝ × Vel 3)
-    (_hv : ∀ i, 0 ≤ (v i).1) (T R : ℝ) :
+    (T R : ℝ) :
     ∃ M : ℝ, ∀ n p, InBox T R p → ‖iteratedFDeriv ℝ k (it.incr n) p v‖ ≤ M := by
   obtain ⟨M, hM⟩ := H.norm_iteratedFDeriv_apply_jointW_le_fpc Cb v T R
   refine ⟨M + M, fun n p hp ↦ ?_⟩
@@ -283,7 +283,7 @@ theorem FPIter.hbase (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤ 2 * P.k)
   rw [norm_iteratedFDeriv_zero] at h1
   have h2 := it.contr n s hs0
   have hε : (B.atScale Q δ hR).eps Q δ s ≤ δ := by
-    show δ * Real.exp (-(omega Q.γ B.r * s)) ≤ δ
+    change δ * Real.exp (-(omega Q.γ B.r * s)) ≤ δ
     have : Real.exp (-(omega Q.γ B.r * s)) ≤ 1 := by
       rw [Real.exp_le_one_iff]
       have := P.omega_pos
@@ -292,7 +292,7 @@ theorem FPIter.hbase (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤ 2 * P.k)
   have hε0 : 0 ≤ (B.atScale Q δ hR).eps Q δ s := (mul_pos hδ (Real.exp_pos _)).le
   have h3 : ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ) ≤ δ ^ (2 / 3 : ℝ) :=
     Real.rpow_le_rpow hε0 hε (by norm_num)
-  show ‖(it.W (n + 1) s - it.W n s) X‖ ≤ _
+  change ‖(it.W (n + 1) s - it.W n s) X‖ ≤ _
   calc ‖(it.W (n + 1) s - it.W n s) X‖
       ≤ C * XnNorm Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow)
           (it.W (n + 1) s - it.W n s) := h1
@@ -307,7 +307,7 @@ theorem FPIter.decay (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤ 2 * P.k) 
       ‖iteratedFDeriv ℝ k (it.incr n) p‖ ≤ c * ρ ^ n :=
   decay_iteratedFDeriv_of_forward basisFP basisFP_fst_nonneg it.contDiff_incr
     (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num) (fun T R ↦ it.hbase hk hδ T R)
-    (fun k v hv T R ↦ it.hunif v hv T R)
+    (fun k v hv T R ↦ it.hunif v T R)
     k T R
 
 /-- **Decay of the time jets of the increments** at `s = 0`, with their `X`-derivatives, on

@@ -189,7 +189,8 @@ theorem Dab_comp (α₁ β₁ α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' �
         PhaseCalc.mulX (PhaseCalc.dXL p.1 w) (pdXV (α + PhaseCalc.cnt p.2) (β + β₁) f)).sum := by
     have hGS : PhaseCalc.Sm G := by rw [hG, PhaseCalc.pdXV_eq hSm]; exact hSm.ddLs _
     rw [PhaseCalc.pdXV_eq (hgS.mulX hwc), PhaseCalc.lst_eq, PhaseCalc.ddL_append,
-      PhaseCalc.ddL_eV_mulX hwc hgS, hg, PhaseCalc.ddL_eV_pdXV hSm, PhaseCalc.cnt_lX, ← hG,
+      PhaseCalc.ddL_eV_mulX (hwc.differentiable (by simp)) hgS, hg, PhaseCalc.ddL_eV_pdXV hSm,
+      PhaseCalc.cnt_lX, ← hG,
       PhaseCalc.ddL_mulX hwc hGS, hG, PhaseCalc.ddL_eX_pdXV hSm, PhaseCalc.cnt_lX]
     congr 2
     refine List.map_congr_left fun p _ ↦ ?_
@@ -362,7 +363,7 @@ theorem commutator_freeTransport (α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B
   have h2 : B'.Dab Wt s α β (freeTransport f) X V = w X * ∑ i,
       (V i * pdXV (α + Pi.single i 1) β f X V + (β i : ℝ) * Q i) := by
     rw [hwdef]
-    show _ * pdXV α β (freeTransport f) X V = _
+    change _ * pdXV α β (freeTransport f) X V = _
     rw [PhaseCalc.freeTransport_eq_mulV, PhaseCalc.pdXV_add (((hpS 0).mulV 0).add ((hpS 1).mulV 1))
       ((hpS 2).mulV 2), PhaseCalc.pdXV_add ((hpS 0).mulV 0) ((hpS 1).mulV 1),
       PhaseCalc.pdXV_mulV (hpS 0), PhaseCalc.pdXV_mulV (hpS 1), PhaseCalc.pdXV_mulV (hpS 2),
@@ -604,7 +605,7 @@ theorem commutator_selfSimilar (α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' 
     have : 0 < 1 / B.r := by positivity
     positivity
   refine ⟨Ct, fun B' hB' s hs f hf X V ↦ ?_⟩
-  have hr : B'.r = B.r := by show B'.P.r = B.P.r; rw [hB'.1]
+  have hr : B'.r = B.r := by change B'.P.r = B.P.r; rw [hB'.1]
   have hfT : PhaseCalc.SmT f := hf
   set G : ℝ → PhaseFn := fun τ ↦ pdXV α β (f τ) with hG
   have hGT : PhaseCalc.SmT G := PhaseCalc.SmT.pdXVs hfT α β
@@ -628,7 +629,7 @@ theorem commutator_selfSimilar (α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' 
     ((hCτ.pow b).const_mul (P ^ a)).mul hGτ
   have hSD : PhaseCalc.Sm (B'.Dab Wt s α β (f s)) := by rw [hDab]; exact hGs.mulX hwc
   rw [hDτ.deriv, add_sub_assoc, SpAux.transport_sub_free B' hSD, hDab,
-    PhaseCalc.sc_mulX hwc hGs]
+    PhaseCalc.sc_mulX (hwc.differentiable (by simp)) hGs]
   -- the right side
   have hR : (fun Y W ↦ deriv (fun τ ↦ f τ Y W) s + B'.transport (f s) Y W -
       freeTransport (f s) Y W) = PhaseCalc.dt f s + PhaseCalc.sc B'.cx B'.cv (f s) := by
@@ -638,7 +639,7 @@ theorem commutator_selfSimilar (α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' 
   have hRD : B'.Dab Wt s α β (PhaseCalc.dt f s + PhaseCalc.sc B'.cx B'.cv (f s)) X V =
       P ^ a * c ^ b * (PhaseCalc.dt G s X V + (PhaseCalc.sc B'.cx B'.cv (G s) X V +
         (B'.cx * a + B'.cv * b) * g)) := by
-    show P ^ a * c ^ b * pdXV α β _ X V = _
+    change P ^ a * c ^ b * pdXV α β _ X V = _
     rw [PhaseCalc.pdXV_add hdtS ((hfT.slice s).sc _ _), PhaseCalc.pdXV_dt hfT,
       PhaseCalc.pdXV_sc (hfT.slice s)]
     rfl

@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatBackwardFourierMode
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Radial
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # The heat operator on plane exponentials: principal symbol and the characteristic surface `t = 0`
@@ -41,7 +40,7 @@ theorem gradient_inner_add_const (ξ : V) (c : ℝ) (x : V) :
   have hξ : innerSL ℝ ξ = toDual ℝ V ξ := by
     ext y
     simp [toDual_apply_apply]
-  show (toDual ℝ V).symm (fderiv ℝ (fun y : V ↦ inner ℝ ξ y + c) x) = ξ
+  change (toDual ℝ V).symm (fderiv ℝ (fun y : V ↦ inner ℝ ξ y + c) x) = ξ
   rw [h.fderiv, hξ, LinearIsometryEquiv.symm_apply_apply]
 
 /-- The affine function `⟪ξ, ·⟫ + c` is harmonic. -/

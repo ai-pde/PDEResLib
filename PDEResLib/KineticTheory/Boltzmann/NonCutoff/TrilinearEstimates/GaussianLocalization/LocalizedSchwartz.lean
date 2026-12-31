@@ -1,10 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.GaussianLocalization.LocalHardy
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Slab
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Products.Multiplication
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.RadialDensity
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Forms.GaussianTestBound
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.GaussianIntegration
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Forms.CollisionForm
 
 /-! # Local relative velocities in AMUXY Proposition 3.3 -/
 

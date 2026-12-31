@@ -1,6 +1,5 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Mollifier
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Energy
-import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.L2.Friedrichs
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Rellich
 
 /-!
@@ -500,13 +499,13 @@ section Mult
 
 variable {n m : ℕ}
 
-/-- Multiplication by a bounded continuous matrix function on `L²`. -/
-private theorem exists_mulL2 {a : Sp n → (St m →L[ℂ] St m)} (ha : Continuous a) {c : ℝ}
+/-- Multiplication by a bounded measurable matrix function on `L²`. -/
+private theorem exists_mulL2 {a : Sp n → (St m →L[ℂ] St m)} (ha : AEStronglyMeasurable a) {c : ℝ}
     (hc : ∀ x, ‖a x‖ ≤ c) :
     ∃ M : L2 n m →L[ℂ] L2 n m, ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x ↦ a x (g x) := by
   have hm : ∀ g : L2 n m, AEStronglyMeasurable (fun x ↦ a x (g x)) volume := fun g ↦
     (continuous_fst.clm_apply continuous_snd).comp_aestronglyMeasurable
-      (ha.aestronglyMeasurable.prodMk (Lp.aestronglyMeasurable g))
+      (ha.prodMk (Lp.aestronglyMeasurable g))
   have hb : ∀ (g : L2 n m) x, ‖a x (g x)‖ ≤ c * ‖g x‖ := fun g x ↦
     ((a x).le_opNorm _).trans (by gcongr; exact hc x)
   have hL : ∀ g : L2 n m, MemLp (fun x ↦ a x (g x)) 2 volume := fun g ↦
@@ -704,7 +703,8 @@ private theorem contDiff_chiM (R : ℝ) : ContDiff ℝ ∞ (chiM (n := n) (m := 
 private theorem norm_chiM_le (R : ℝ) (x : Sp n) : ‖chiM (m := m) R x‖ ≤ 1 := by
   rw [chiM, norm_smul, Complex.norm_real, cutoffFn, Real.norm_of_nonneg
     (EuclideanBallCutoff.cutoff_nonneg _ _ _)]
-  exact (mul_le_of_le_one_left (norm_nonneg _) (EuclideanBallCutoff.cutoff_le_one _ _ _)).trans ContinuousLinearMap.norm_id_le
+  exact (mul_le_of_le_one_left (norm_nonneg _) (EuclideanBallCutoff.cutoff_le_one _ _ _)).trans
+    ContinuousLinearMap.norm_id_le
 
 /-- `chiM (m := m) R x` is self-adjoint. -/
 private theorem isSelfAdjoint_chiM (R : ℝ) (x : Sp n) : IsSelfAdjoint (chiM (m := m) R x) := by
@@ -885,7 +885,8 @@ private theorem mulT_chiM_adjoint (R : ℝ) (φ : 𝓓((⊤ : Opens (Sp n)), St 
   change chiM R x (S.adjoint.op (φ : Sp n → St m) x) =
     S.adjoint.op ((mulT (contDiff_chiM R) φ : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m) x -
       S.errFn R x ((φ : Sp n → St m) x)
-  rw [e, S.adjoint.op_smul (contDiff_cutoffFn R) φ.contDiff x, chiM_apply, errFn_apply]
+  rw [e, S.adjoint.op_smul ((contDiff_cutoffFn R).differentiable (by simp))
+    (φ.contDiff.differentiable (by simp)) x, chiM_apply, errFn_apply]
   simp [adjoint, smul_neg, Finset.sum_neg_distrib]
 
 /-- **The cutoff weak equation**: `L(χ U) = χ F − E U` weakly. -/
@@ -961,7 +962,8 @@ private theorem iteratedFDeriv_kernel {κ : Sp n → ℝ} (hκ : ContDiff ℝ �
       contDiff_const.mul (contDiff_iteratedFDeriv_apply hκ r _)
     funext y
     rw [iteratedFDeriv_cons_apply ((hφ.differentiable_iteratedFDeriv
-      (by exact_mod_cast WithTop.coe_lt_top _)) y), ih t, pd_kernel hκ₁ x e a y,
+      (by exact_mod_cast WithTop.coe_lt_top _)) y), ih t,
+      pd_kernel (hκ₁.differentiable (by simp)) x e a y,
       fderiv_const_mul ((contDiff_iteratedFDeriv_apply hκ r _).differentiable (by simp) _),
       smul_apply, ← iteratedFDeriv_cons_apply_real a t hκ, smul_eq_mul, ← neg_smul, pow_succ]
     ring_nf
@@ -980,7 +982,7 @@ private theorem locallyIntegrable_L2 (g : L2 n m) : LocallyIntegrable (g : Sp n 
 
 /-- `∂ᵢ(ρ_ε ⋆ u) = ρ_ε ⋆ ∂ᵢu` for `u ∈ Hᵏ`, `|i| ≤ k`. -/
 private theorem iteratedFDeriv_convolution_toL2one {k r : ℕ} (hr : r ≤ k) (i : Fin r → Fin n)
-    (u : Hk n m k) {ε : ℝ} (_hε : 0 < ε) :
+    (u : Hk n m k) {ε : ℝ} :
     (fun x ↦ iteratedFDeriv ℝ r ((bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume]
         (toL2one k u : Sp n → St m)) x 𝐞[i]) =
       (bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (dL2 hr i u : Sp n → St m) := by
@@ -1134,7 +1136,7 @@ private theorem norm_toLpT_derivT_opTest_le {k : ℕ} {B : ℝ} (hB0 : 0 ≤ B)
   have hiψ : (fun x ↦ iteratedFDeriv ℝ r (ψ : Sp n → St m) x 𝐞[i]) =
       (bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (V : Sp n → St m) := by
     rw [hψ]
-    exact iteratedFDeriv_convolution_toL2one hrk i W hε
+    exact iteratedFDeriv_convolution_toL2one hrk i W
   -- `∂ᵢ L ψ = L ∂ᵢ ψ + Γᵢ ψ`
   have hsplit : derivT i (S.opTest ψ) = S.opTest (derivT i ψ) + gammaT S i ψ := by
     simp [gammaT]
@@ -1194,9 +1196,10 @@ private theorem exists_test_approx_hk {C : ℝ} (hS : S.Regular C) {k : ℕ}
   have hR0 : 0 < R := by linarith
   -- multiplication operators
   obtain ⟨Mχ, hMχ⟩ :=
-    exists_mulL2 (contDiff_chiM (n := n) (m := m) R).continuous (norm_chiM_le R)
+    exists_mulL2 ((contDiff_chiM (n := n) (m := m) R).continuous).aestronglyMeasurable
+      (norm_chiM_le R)
   have hEb : ∀ j ≤ k, ∀ x, ‖iteratedFDeriv ℝ j (S.errFn R) x‖ ≤ CE := hCE R hR1
-  obtain ⟨ME, hME⟩ := exists_mulL2 (S.contDiff_errFn R).continuous (c := CE)
+  obtain ⟨ME, hME⟩ := exists_mulL2 ((S.contDiff_errFn R).continuous).aestronglyMeasurable (c := CE)
     (fun x ↦ by simpa using hEb 0 (Nat.zero_le _) x)
   obtain ⟨Ea, hEa, hEab⟩ := hKE (S.errFn R) (S.contDiff_errFn R) hEb
   -- the cut-off solution `L W = Y`

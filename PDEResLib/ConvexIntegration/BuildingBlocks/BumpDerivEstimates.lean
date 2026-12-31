@@ -1,9 +1,3 @@
-import PDEResLib.ConvexIntegration.BuildingBlocks.MovingBump
-import PDEResLib.ConvexIntegration.Operators.DirectionalAntidiv
-import PDEResLib.ConvexIntegration.Operators.ImprovedHolder
-import PDEResLib.ConvexIntegration.Transport.SmoothFamilies
-import PDEResLib.ConvexIntegration.Torus.EstimateTools
-import PDEResLib.ConvexIntegration.Scheme.StepEstimatesLp
 import PDEResLib.ConvexIntegration.BuildingBlocks.BumpEstimates
 
 /-!
@@ -114,8 +108,8 @@ theorem pdIter_const_mul_ep {f : (Fin d → ℝ) → ℝ} (hf : ContDiff ℝ ∞
     rw [pdIter_succ, pdIter_succ, ih]
     exact pd_const_smul ((contDiff_pdIter hf k).differentiable (by simp)) a σ
 
-/-- **Lemma 4.10** for one term: `‖∂_σ^k (b · a · dbump_ep m)‖_{L^r} ≤ 2^k B |a| μ^{−d/r} K^d (λμ)^k`
-when `|∂_σ^i b| ≤ B` for `i ≤ k`. -/
+/-- **Lemma 4.10** for one term: `‖∂_σ^k (b · a · dbump_ep m)‖_{L^r} ≤ 2^k B |a| μ^{−d/r} K^d
+(λμ)^k` when `|∂_σ^i b| ≤ B` for `i ≤ k`. -/
 theorem eLpNorm_pdIter_term_le_ep (hφ : IsBumpProfile φ) (hμ : 2 ≤ μ) {lam : ℕ} (hlam : lam ≠ 0)
     (hΛ : 1 ≤ (lam : ℝ) * μ) (c : Fin d → ℝ) {b : (Fin d → ℝ) → ℝ} (hb : ContDiff ℝ ∞ b)
     (hbp : IsPeriodic b) (σ : Fin d) (k : ℕ) {B : ℝ} (hB : 0 ≤ B)
@@ -124,7 +118,8 @@ theorem eLpNorm_pdIter_term_le_ep (hφ : IsBumpProfile φ) (hμ : 2 ≤ μ) {lam
     {r : ℝ} (hr : 1 ≤ r) :
     eLpNorm (pdIter σ k fun x ↦ b x * (a * dbump_ep φ m μ lam c x)) (ENNReal.ofReal r)
         (vol (Fin d))
-      ≤ ENNReal.ofReal (2 ^ k * B * (|a| * μ ^ (-((d : ℝ) / r)) * K ^ d) * ((lam : ℝ) * μ) ^ k) := by
+      ≤ ENNReal.ofReal (2 ^ k * B * (|a| * μ ^ (-((d : ℝ) / r)) * K ^ d) *
+          ((lam : ℝ) * μ) ^ k) := by
   have hμ0 : 0 < μ := by linarith
   have hr1 : 1 ≤ ENNReal.ofReal r := ENNReal.one_le_ofReal.2 hr
   refine eLpNorm_pdIter_mul_le (h := fun x ↦ a * dbump_ep φ m μ lam c x) hb hbp
@@ -150,10 +145,11 @@ theorem eLpNorm_pdIter_term_le_ep (hφ : IsBumpProfile φ) (hμ : 2 ≤ μ) {lam
   ring
 
 /-- Uniform bounds on `[0, 1]` for the directional derivatives of a smooth periodic family. -/
-theorem exists_bound_pdIter_ep {α : Type*} [Fintype α] {F : α → ℝ → (Fin d → ℝ) → ℝ}
+theorem exists_bound_pdIter_ep {α : Type*} [Finite α] {F : α → ℝ → (Fin d → ℝ) → ℝ}
     (hF : ∀ a, IsSmoothPeriodic (F a)) (N : ℕ) :
     ∃ B, 0 ≤ B ∧ ∀ a, ∀ t ∈ Icc (0 : ℝ) 1, ∀ σ : Fin d, ∀ k ≤ N, ∀ x,
       |pdIter σ k (F a t) x| ≤ B := by
+  have := Fintype.ofFinite α
   choose K hK0 hK using fun p : α × Fin d × Fin (N + 1) ↦
     ((hF p.1).pdIter p.2.1 p.2.2).exists_bound_nonneg 0 1
   refine ⟨∑ p, K p, Finset.sum_nonneg fun p _ ↦ hK0 p, fun a t ht σ k hk x ↦ ?_⟩
@@ -285,7 +281,8 @@ theorem eLpNorm_pd_dirAntidiv_le_osc_ep {f : (Fin d → ℝ) → ℝ} (hf : IsPe
   have hd : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   have e : (1 + 2 * d) * (1 + 2 * Real.pi) * A * (L + m) *
       (∑ k ∈ Finset.range N, (L / m) ^ (k + 1) + L ^ (N + 1) / (m : ℝ) ^ N)
-      = (1 + 2 * d) * E * (∑ k ∈ Finset.range N, (L / m) ^ (k + 1) + L ^ (N + 1) / (m : ℝ) ^ N) := by
+      = (1 + 2 * d) * E * (∑ k ∈
+          Finset.range N, (L / m) ^ (k + 1) + L ^ (N + 1) / (m : ℝ) ^ N) := by
     rw [hE]; ring
   rw [e]
   nlinarith [mul_nonneg hE0 hX, mul_nonneg hE0 hY, mul_nonneg (mul_nonneg hd hE0) hX]

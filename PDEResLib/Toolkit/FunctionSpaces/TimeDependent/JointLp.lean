@@ -74,7 +74,7 @@ theorem stronglyMeasurable_of_measurable_dist {T F : Type*} [MeasurableSpace T]
     (hg : ∀ x, Measurable fun t ↦ dist (g t) x) : StronglyMeasurable g := by
   borelize F
   refine Measurable.stronglyMeasurable (measurable_of_isOpen fun U hU ↦ ?_)
-  choose r hr0 hrU using fun x : U ↦ Metric.isOpen_iff.1 hU x x.2
+  choose r hr0 hrU using fun x : U ↦ Metric.isOpen_iff.1 hU x x.property
   obtain ⟨S, hSc, hS⟩ := isOpen_iUnion_countable (fun x : U ↦ Metric.ball (x : F) (r x))
     fun _ ↦ Metric.isOpen_ball
   have hU' : U = ⋃ x ∈ S, Metric.ball (x : F) (r x) := by
@@ -213,7 +213,8 @@ theorem ae_memLp_prodMk_left (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p
     exact (memLp_exponent_zero ht).2 ((measure_mono hsub).trans_lt hlt)
   have hint := (memLp_prod_iff_lintegral_lintegral hp0 hp hf.aestronglyMeasurable).1 hf
   filter_upwards [hf.aestronglyMeasurable.prodMk_left,
-    ae_lt_top' (hf.aestronglyMeasurable.eNorm.pow_const _).lintegral_prod_right' hint.ne] with t ht hlt
+    ae_lt_top' (hf.aestronglyMeasurable.eNorm.pow_const _).lintegral_prod_right' hint.ne] with t ht
+    hlt
   exact (memLp_iff_eLpNorm_of_ne_zero hp0).2
     ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp ht).2 hlt)
 
@@ -289,7 +290,8 @@ theorem eLpNorm_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (�
   refine lintegral_congr_ae ?_
   filter_upwards [ae_memLp_prodMk_left hp hf] with t ht
   rw [sectionLp_of_memLp ht, Lp.eNorm_def, eLpNorm_congr_ae ht.coeFn_toLp,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp ht.aestronglyMeasurable, ← ENNReal.rpow_mul, one_div, inv_mul_cancel₀ hpr,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp ht.aestronglyMeasurable, ← ENNReal.rpow_mul,
+    one_div, inv_mul_cancel₀ hpr,
     ENNReal.rpow_one]
 
 /-- The sections of a function in `Lᵖ(μ × ν)` form an element of `Lᵖ(μ; Lᵖ(ν))`. -/
@@ -418,6 +420,8 @@ theorem lpUncurry_symm_apply_ae (hp : p ≠ ∞) (g : Lp E p (μ.prod ν)) :
     ∀ᵐ t ∂μ, (lpUncurry 𝕜 hp).symm g t =ᵐ[ν] fun y ↦ g (t, y) :=
   lpCurry_apply_ae 𝕜 hp g
 
+/-- A function `F` represents the curried form of `g` exactly when `F t = g (t, ·)` almost
+everywhere, for almost every `t`. -/
 theorem ae_eq_lpUncurry_symm_iff (hp : p ≠ ∞) (g : Lp E p (μ.prod ν)) {F : T → Lp E p ν} :
     F =ᵐ[μ] (lpUncurry 𝕜 hp).symm g ↔ ∀ᵐ t ∂μ, F t =ᵐ[ν] fun y ↦ g (t, y) := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩

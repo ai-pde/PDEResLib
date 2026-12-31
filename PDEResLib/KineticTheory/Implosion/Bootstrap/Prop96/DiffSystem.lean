@@ -1,10 +1,9 @@
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop96.DiffAux
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Prop95Base
 
 /-!
 # The difference system (9.73) (BCGJVY §9.6)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. For two solutions `(W₁ᵃ, F̃ᵃ_m)`,
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. For two solutions `(W₁ᵃ, F̃ᵃ_m)`,
 `(W₁ᵇ, F̃ᵇ_m)` of (9.39) (`IsSystem`) with inputs `Ŵᵃ`, `Ŵᵇ` (decaying like `e^{−(2/3)ωs}` in
 `X^{2k}_{η_}`, e.g. in the ball (9.36)), the differences `W₁_Δ = W₁ᵃ − W₁ᵇ`,
 `F̃_{Δ,m} = F̃ᵃ_m − F̃ᵇ_m`, `W₂_Δ = A₂(Ŵᵃ) − A₂(Ŵᵇ) = A₂(Ŵᵃ − Ŵᵇ)` (`A2_sub`) satisfy
@@ -61,15 +60,21 @@ structure DiffSystem (H : MacroStability B Q Wt P) (B' : Background) (ε₀ : �
     (Wa Wb W1a W1b : ℝ → MacroField) (Fma Fmb : ℝ → PhaseFn) : Prop where
   /-- The input difference is a macro family (for `A2_bound`, `A2_solves`). -/
   input : IsMacroFamily (etaBar B.r) (fun τ ↦ Wa τ - Wb τ)
+  /-- The output difference `W₁_Δ` is a macro family. -/
   family : IsMacroFamily (etaBar B.r) (fun τ ↦ W1a τ - W1b τ)
+  /-- The output difference `W₁_Δ` has locally uniform bounds in time. -/
   loc : IsMacroFamilyLoc (etaBar B.r) (fun τ ↦ W1a τ - W1b τ)
+  /-- The microscopic difference `F̃_{Δ,m}` is a regular family. -/
   regular : IsRegularFamily (etaBar B.r) (fun τ Y U ↦ Fma τ Y U - Fmb τ Y U)
+  /-- The microscopic difference is purely microscopic: `P_m F̃_{Δ,m} = F̃_{Δ,m}`. -/
   micro : ∀ s, 0 ≤ s → B'.projMicro s (fun Y U ↦ Fma s Y U - Fmb s Y U) =
     fun Y U ↦ Fma s Y U - Fmb s Y U
   /-- `W₂_Δ = A₂(Ŵᵃ − Ŵᵇ)` on `s ≥ 0` (`A2_sub`). -/
   A2_eq : ∀ s, 0 ≤ s → H.A2 Wa s - H.A2 Wb s = H.A2 (fun τ ↦ Wa τ - Wb τ) s
+  /-- The difference `W₂_Δ` is regular and radial at every time. -/
   W2_regular : ∀ s, IsMacroRegular (etaBar B.r) (H.A2 Wa s - H.A2 Wb s) ∧
     IsRadialMacro (H.A2 Wa s - H.A2 Wb s)
+  /-- `L_E W₂_Δ` is regular at every positive time. -/
   LE_regular : ∀ s, 0 < s → IsMacroRegular (etaBar B.r) (H.LE (H.A2 Wa s - H.A2 Wb s))
   /-- The macroscopic equation of (9.73). -/
   macro_eq : ∀ s, 0 < s → ∀ X, HasDerivAt (fun τ ↦ (W1a τ - W1b τ) X)
@@ -96,7 +101,7 @@ theorem diffSystem_df (H : MacroStability B Q Wt P) {B' : Background} (hB : B.Si
       XnNorm Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) (Wb s) ≤ M)
     (ha : H.IsSystem B' ε₀ Wa W1a Fma) (hb : H.IsSystem B' ε₀ Wb W1b Fmb) :
     H.DiffSystem B' ε₀ Wa Wb W1a W1b Fma Fmb := by
-  have hrr : B'.r = B.r := by show B'.P.r = B.P.r; rw [hB.1]
+  have hrr : B'.r = B.r := by change B'.P.r = B.P.r; rw [hB.1]
   unfold IsSystem at ha hb
   rw [hrr] at ha hb
   obtain ⟨haF, haR, haM, haE, haL⟩ := ha
@@ -157,7 +162,7 @@ theorem diffSystem_df (H : MacroStability B Q Wt P) {B' : Background} (hB : B.Si
 
 /-- **Inputs in the ball (9.36) decay** like `e^{−(2/3)ωs}` in `X^{2k}_{η_}` (with `M = δ^{2/3}`):
 the hypotheses of `A2_sub`, `A2_bound` and `diffSystem_df`. -/
-theorem decay_of_ball_df (H : MacroStability B Q Wt P) {δ : ℝ} (hδ : 0 < δ)
+theorem decay_of_ball_df (H : MacroStability B Q Wt P) {δ : ℝ} (hδ : 0 ≤ δ)
     (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) {W : ℝ → MacroField}
     (hball : ∀ s, 0 ≤ s →
       H.X (2 * P.k) P.etaLow (W s) < ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)) :
@@ -167,7 +172,7 @@ theorem decay_of_ball_df (H : MacroStability B Q Wt P) {δ : ℝ} (hδ : 0 < δ)
   set w := omega Q.γ B.r
   have hb := (hball τ hτ).le
   have heps : (B.atScale Q δ hR).eps Q δ τ = δ * Real.exp (-(w * τ)) := rfl
-  rw [heps, Real.mul_rpow hδ.le (Real.exp_pos _).le, ← Real.exp_mul] at hb
+  rw [heps, Real.mul_rpow hδ (Real.exp_pos _).le, ← Real.exp_mul] at hb
   calc Real.exp (2 / 3 * w * τ) * XnNorm Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) (W τ)
       ≤ Real.exp (2 / 3 * w * τ) * (δ ^ (2 / 3 : ℝ) * Real.exp (-(w * τ) * (2 / 3))) :=
         mul_le_mul_of_nonneg_left hb (Real.exp_pos _).le
@@ -214,8 +219,8 @@ theorem A2_diff_bound_df (H : MacroStability B Q Wt P) :
           rw [mul_left_comm, mul_left_comm (Real.exp _), ← Real.exp_add]
           have : 2 / 3 * w * τ + -(w * τ) * (2 / 3) = 0 := by ring
           rw [this, Real.exp_zero, mul_one]
-  have hsub := H.A2_sub Wa Wb hWa hWb ⟨_, decay_of_ball_df H hδ hR hba⟩
-    ⟨_, decay_of_ball_df H hδ hR hbb⟩ s hs
+  have hsub := H.A2_sub Wa Wb hWa hWb ⟨_, decay_of_ball_df H hδ.le hR hba⟩
+    ⟨_, decay_of_ball_df H hδ.le hR hbb⟩ s hs
   have h := hC _ (hWa.sub_df hWb) _ hdec s hs
   rw [hsub] at h
   have hX6 : H.X (2 * P.k + 6) P.etaLow (H.A2 Wa s - H.A2 Wb s) =

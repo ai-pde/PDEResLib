@@ -317,8 +317,8 @@ theorem symInvDiv_eq (hn : 1 ≤ n) (v : (Fin (n + 1) → ℝ) → Fin (n + 1) �
   rw [hb, coefA]
   ring
 
-/-- Assume `1 ≤ n`, `v` is smooth, and `v` is periodic. Then `∑ i, symInvDiv v x i i` vanishes. -/
-theorem trace_symInvDiv (hn : 1 ≤ n) (hv : ContDiff ℝ ∞ v) (hp : IsPeriodic v)
+/-- If `1 ≤ n`, then `∑ i, symInvDiv v x i i` vanishes. -/
+theorem trace_symInvDiv (hn : 1 ≤ n)
     (x : Fin (n + 1) → ℝ) : ∑ i, symInvDiv v x i i = 0 := by
   have hl : ∑ i, pd i (pd i (invLap (div (invLapVec v)))) x = div (invLapVec v) x :=
     congrFun (lap_invLap (admissible_div_invLapVec v)) x
@@ -459,8 +459,8 @@ theorem exists_holder_pd_symInvDiv (hn : 1 ≤ n) {α : ℝ≥0} (hα0 : 0 < α)
     _ = ((2 * C₀ + ‖A‖₊ * (C₀ * C₀) + ‖c‖₊ * C₀ : ℝ≥0) : ℝ≥0∞) * S := by
         push_cast; ring
 
-/-- If `v` is smooth and `v` is periodic, then the map `fun x ↦ symInvDiv v x i j` is smooth. -/
-theorem contDiff_symInvDiv (hv : ContDiff ℝ ∞ v) (hp : IsPeriodic v) (i j : Fin (n + 1)) :
+/-- The map `fun x ↦ symInvDiv v x i j` is smooth. -/
+theorem contDiff_symInvDiv (i j : Fin (n + 1)) :
     ContDiff ℝ ∞ (fun x ↦ symInvDiv v x i j) := by
   have hw := contDiff_invLapVec_apply v
   have hφ : ContDiff ℝ ∞ (invLap (div (invLapVec v))) := (admissible_invLap _).1
@@ -475,9 +475,8 @@ theorem contDiff_symInvDiv (hv : ContDiff ℝ ∞ v) (hp : IsPeriodic v) (i j : 
     (contDiff_const.mul ((contDiff_pd_smooth (hw i) j).add (contDiff_pd_smooth (hw j) i)))).sub
     (contDiff_const.mul hite)
 
-/-- If `v` is smooth and `v` is periodic, then the map `fun x ↦ symInvDiv v x i j` is periodic.
--/
-theorem isPeriodic_symInvDiv (hv : ContDiff ℝ ∞ v) (hp : IsPeriodic v) (i j : Fin (n + 1)) :
+/-- The map `fun x ↦ symInvDiv v x i j` is periodic. -/
+theorem isPeriodic_symInvDiv (i j : Fin (n + 1)) :
     IsPeriodic (fun x ↦ symInvDiv v x i j) := by
   have hwp := isPeriodic_invLapVec v
   have hφp : IsPeriodic (invLap (div (invLapVec v))) := (admissible_invLap _).2.1

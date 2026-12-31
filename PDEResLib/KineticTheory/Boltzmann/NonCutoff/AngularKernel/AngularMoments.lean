@@ -19,9 +19,9 @@ used in He 2018 §2, with constants depending only on `d`, `s` and `C`:
 * the total cross-section of the truncation `b 1_{θ > ε}` is `≤ |S^{d−2}| C ε^{−2s}`
   (`lintegral_sphere_angularTruncation_le`), and `∫ b θ^a dσ < ∞` for `a > 2s`;
 * finite momentum transfer (`HasAngularTailBound.hasFiniteMomentumTransfer`) and the bound
-  `w(z) ≤ c C Φ(|z|) min(|z|², |z|^{2s})` on the remainder weight of `Boltzmann/WeakForm`
+  `w(z) ≤ c C Φ(|z|) min(|z|², |z|^{2s})` on the remainder weight of `Boltzmann/Operator/WeakForm`
   (`HasAngularTailBound.remainderWeight_le`);
-* the truncation theorems and the assembly lemmas of `Boltzmann/WeakForm` and
+* the truncation theorems and the assembly lemmas of `Boltzmann/Operator/WeakForm` and
   `NonCutoff/SignedForm` with the moment `f(v⋆) g(v) |Φ(|z|)| (|z| + |z|^{2s})`, and the assembly
   over the whole class: a bound proved for every cutoff, forward-supported kernel with tail
   constant `C` holds for `K` (`HasAngularTailBound.norm_signedWeakCollision_le_of_forall`).
@@ -54,7 +54,7 @@ private theorem lintegral_Ioc_rpow {r y : ℝ} (hr : -1 < r) (hy : 0 ≤ y) :
 /-- **Layer cake under a tail bound**: if `∫_x^y g ≤ C x^{−p}` for `0 < x < y`, then for
 `a > max(p, 0)`, `∫_0^y θ^a g(θ) dθ ≤ C (a/(a − p)) y^{a−p}`. -/
 theorem lintegral_Ioc_rpow_mul_le_of_tail {g : ℝ → ℝ≥0∞} (hg : Measurable g) {a p y : ℝ}
-    (ha : 0 < a) (hap : p < a) (hy : 0 < y) {C : ℝ≥0}
+    (ha : 0 < a) (hap : p < a) (hy : 0 ≤ y) {C : ℝ≥0}
     (htail : ∀ x ∈ Ioo 0 y, ∫⁻ θ in Ioc x y, g θ ≤ C * ENNReal.ofReal (x ^ (-p))) :
     ∫⁻ θ in Ioc 0 y, ENNReal.ofReal (θ ^ a) * g θ ≤
       C * ENNReal.ofReal (a / (a - p) * y ^ (a - p)) := by
@@ -101,7 +101,7 @@ theorem lintegral_Ioc_rpow_mul_le_of_tail {g : ℝ → ℝ≥0∞} (hg : Measura
     _ = ENNReal.ofReal a * (C * ENNReal.ofReal (y ^ (a - p) / (a - p))) := by
         rw [lintegral_indicator measurableSet_Ioc, Measure.restrict_restrict measurableSet_Ioc,
           inter_eq_left.2 Ioc_subset_Ioi_self, lintegral_const_mul _ (by fun_prop),
-          lintegral_Ioc_rpow (by linarith) hy.le, show a - p - 1 + 1 = a - p by ring]
+          lintegral_Ioc_rpow (by linarith) hy, show a - p - 1 + 1 = a - p by ring]
     _ = C * ENNReal.ofReal (a / (a - p) * y ^ (a - p)) := by
         rw [mul_left_comm, ← ENNReal.ofReal_mul ha.le]
         congr 2
@@ -154,7 +154,7 @@ theorem lintegral_Ioc_rpow_mul_le (h : HasAngularTailBound K s C) {a y : ℝ} (h
     (has : 2 * s < a) (hy : y ∈ Ioc 0 π) :
     ∫⁻ θ in Ioc 0 y, ENNReal.ofReal (θ ^ a) * ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ)) ≤
       C * ENNReal.ofReal (a / (a - 2 * s) * y ^ (a - 2 * s)) :=
-  lintegral_Ioc_rpow_mul_le_of_tail (measurable_angDensity h.measurable_ang) ha has hy.1
+  lintegral_Ioc_rpow_mul_le_of_tail (measurable_angDensity h.measurable_ang) ha has hy.1.le
     fun x hx ↦ (lintegral_mono_set (Ioc_subset_Ioc_right hy.2)).trans (by
       simpa only [neg_mul] using h.lintegral_Ioc_le x ⟨hx.1, hx.2.le.trans hy.2⟩)
 
@@ -583,7 +583,7 @@ theorem hasFiniteMomentumTransfer (h : HasAngularTailBound K s C) (hd : 2 ≤ d)
     exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top ((h.lintegral_sphere_min_le hd hs he
       one_pos).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top ENNReal.ofReal_lt_top))
 
-/-- **Remainder weight** (the bound flagged in `Boltzmann/WeakForm`):
+/-- **Remainder weight** (the bound flagged in `Boltzmann/Operator/WeakForm`):
 `w(z) = ∫ B min(|v′ − v|², 1) dσ ≤ c C Φ(|z|) min(|z|², |z|^{2s})`, `c = angularMomentConst d s`.
 For `Φ = |z|^γ` this is the order `|z|^γ min(|z|², |z|^{2s})` of AMUXY 2010. -/
 theorem remainderWeight_le (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : s < 1)
@@ -610,7 +610,8 @@ theorem remainderWeight_le (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : 
     have := h.lintegral_sphere_min_postVelStar_le hd hs z one_pos
     simp only [one_pow, one_rpow, mul_one] at this
     refine this.trans_eq ?_
-    rw [mul_assoc (C : ℝ), ENNReal.ofReal_mul (p := (C : ℝ)) C.2, ENNReal.ofReal_coe_nnreal]
+    rw [mul_assoc (C : ℝ), ENNReal.ofReal_mul (p := (C : ℝ)) C.val_nonneg,
+      ENNReal.ofReal_coe_nnreal]
   have h2 : ∫⁻ σ, ENNReal.ofReal (K.ang (⟪z, (σ : Vel d)⟫ / ‖z‖) *
       min (‖postVelStar z 0 σ‖ ^ 2) 1) ∂sphereMeasure d ≤
         ENNReal.ofReal (C * angularMomentConst d s * ‖z‖ ^ 2) := by
@@ -647,7 +648,7 @@ theorem remainderWeight_le (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : 
           rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
           exact mul_le_mul_right (h.lintegral_sphere_min_le hd hs he one_pos) _
       _ = _ := by
-          rw [one_rpow, mul_one, mul_assoc (C : ℝ), ENNReal.ofReal_mul (p := (C : ℝ)) C.2,
+          rw [one_rpow, mul_one, mul_assoc (C : ℝ), ENNReal.ofReal_mul (p := (C : ℝ)) C.val_nonneg,
             ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_mul hc]
           ring
   have hk := K.kin_nonneg ‖z‖

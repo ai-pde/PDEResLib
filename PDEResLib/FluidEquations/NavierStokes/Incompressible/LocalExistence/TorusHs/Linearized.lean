@@ -162,7 +162,7 @@ theorem parabolicForm_linNS (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ}
     simp only [linNSForm_apply]
     exact measurable_const.add (hc.comp_stronglyMeasurable hv).measurable
   · -- bound
-    show _ ≤ _ * ‖(u : VectorField d (s + 1))‖ * ‖(w : VectorField d (s + 1))‖
+    change _ ≤ _ * ‖(u : VectorField d (s + 1))‖ * ‖(w : VectorField d (s + 1))‖
     rw [linNSForm_apply, transportForm_apply]
     have h1 := abs_visc_le (u : VectorField d (s + 1)) (w : VectorField d (s + 1))
     have h2 : |(⟪transport (r := s) (by linarith) le_rfl (v t : VectorField d s)
@@ -190,7 +190,7 @@ theorem parabolicForm_linNS (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ}
         gcongr
       _ = _ := by ring
   · -- Gårding
-    have hvt := mem_solenoidal.mp (v t).2
+    have hvt := mem_solenoidal.mp (v t).property
     have h1 := re_inner_transport_ge hs hvt.1 hvt.2 (w : VectorField d (s + 1))
     have h2 : ‖(solenoidalTriple d s).ι w‖ = ‖(VectorField.inclusion (t := s)
         (by linarith) (w : VectorField d (s + 1)))‖ := rfl
@@ -209,7 +209,7 @@ theorem linNSForm_lower (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (h�
     -((transportEnergyConst d hs * K) * ‖(solenoidalTriple d s).ι w‖ ^ 2) ≤ linNSForm hs ν v t w w
         := by
   have hE0 := transportEnergyConst_nonneg (d := d) hs
-  have hvt := mem_solenoidal.mp (v t).2
+  have hvt := mem_solenoidal.mp (v t).property
   have h1 := re_inner_transport_ge hs hvt.1 hvt.2 (w : VectorField d (s + 1))
   have h2 : ‖(solenoidalTriple d s).ι w‖ = ‖(VectorField.inclusion (t := s)
       (by linarith) (w : VectorField d (s + 1)))‖ := rfl
@@ -251,7 +251,7 @@ def IsLinNSSolution (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ) (v : �
 omit [Fintype d] [DecidableEq d] in
 /-- The zero forcing (stated for an abstract `V`, so that instances are found as in the abstract
 theory). -/
-private theorem memLp_zero_dual {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+private theorem memLp_zero_dual {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (T : ℝ) : MemLp (0 : ℝ → StrongDual ℝ V) 2 (volume.restrict (Ioc (0 : ℝ) T)) :=
   memLp_const (0 : StrongDual ℝ V)
 
@@ -272,7 +272,7 @@ private theorem drift_incl (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (y : Soleno
           (transport (r := s) (by linarith) le_rfl (y : VectorField d s)
               (x : VectorField d (s + 1))) := by
   rw [incl_transport (by linarith) (by linarith)]
-  show transport _ _ _ (VectorField.inclusion _ (VectorField.inclusion _ _)) = _
+  change transport _ _ _ (VectorField.inclusion _ (VectorField.inclusion _ _)) = _
   rw [VectorField.inclusion_inclusion]
   rfl
 
@@ -285,7 +285,7 @@ private theorem linNSForm_eq_rpair (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν
           - ν • VectorField.inclusion (t := s - 1) (s := s + 1 - 2) (by linarith)
               (laplacian (x : VectorField d (s + 1))))
         (w : VectorField d (s + 1)) := by
-  have hw : IsDivFree (w : VectorField d (s + 1)) := (mem_solenoidal.mp w.2).2
+  have hw : IsDivFree (w : VectorField d (s + 1)) := (mem_solenoidal.mp w.property).2
   have hv : ∀ j, ⟪(VectorField.inclusion (t := s) (s := s + 1 - 1) (by linarith)
       (partialDeriv j (x : VectorField d (s + 1))) : VectorField d s),
         VectorField.inclusion (t := s) (s := s + 1 - 1) (by linarith)
@@ -300,7 +300,8 @@ private theorem linNSForm_eq_rpair (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν
 
 /-- **Primitive identity ⇒ strong solution** (as `isLinEulerSolution_of_pointwise`). -/
 private theorem isLinNSSolution_of_primitive (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν T : ℝ}
-    {v : ℝ → Solenoidal d s} (hv : StronglyMeasurable v) {K : ℝ} (hK : ∀ t, ‖v t‖ ≤ K)
+    {v : ℝ → Solenoidal d s} (hv : AEStronglyMeasurable v (volume.restrict (Set.Ioc 0 T))) {K : ℝ}
+    (hK : ∀ t, ‖v t‖ ≤ K)
     (u₀ : Solenoidal d s) {u : ℝ → Solenoidal d (s + 1)} {M θ γ : ℝ} (hT : 0 < T)
     (ha : ParabolicForm (solenoidalTriple d s) (linNSForm hs ν v) M θ γ)
     (hpw : IsPointwiseSolution (solenoidalTriple d s) (linNSForm hs ν v) 0 u₀ T u) :
@@ -317,7 +318,7 @@ private theorem isLinNSSolution_of_primitive (hs : (Fintype.card d : ℝ) / 2 + 
     ⟨((VectorField.inclusion (d := d) (t := s - 1) (s := s) (by linarith)).restrictScalars ℝ).comp
       (solenoidal d s).subtypeL, fun _ ↦ rfl⟩
   have hΦσ : ∀ x, Φ x ∈ solenoidal d (s - 1) := fun x ↦ by
-    rw [hΦ]; exact (TorusSobolev.Solenoidal.inclusion (t := s - 1) (by linarith) x).2
+    rw [hΦ]; exact (TorusSobolev.Solenoidal.inclusion (t := s - 1) (by linarith) x).property
   have hΦu : ∀ x : Solenoidal d (s + 1), Φ ((solenoidalTriple d s).ι x)
       = VectorField.inclusion (t := s - 1) (s := s + 1) (by linarith) (x : VectorField d (s + 1)) :=
           fun x ↦ by
@@ -339,7 +340,7 @@ private theorem isLinNSSolution_of_primitive (hs : (Fintype.card d : ℝ) / 2 + 
       funext t
       simp only [linNSRhs, Function.comp_apply]
     rw [he]
-    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk hu.aestronglyMeasurable)
+    exact hc.comp_aestronglyMeasurable (hv.prodMk hu.aestronglyMeasurable)
   have hRi : IntegrableOn (linNSRhs hs ν v u) (Ioc 0 T) := by
     obtain ⟨Lc, hL⟩ : ∃ Lc : ℝ, ∀ x : VectorField d (s + 1), ‖laplacian x‖ ≤ Lc * ‖x‖ :=
       ⟨_, (laplacian (d := d) (s := s + 1)).le_opNorm⟩
@@ -367,14 +368,14 @@ private theorem isLinNSSolution_of_primitive (hs : (Fintype.card d : ℝ) / 2 + 
       _ = (transportConst d (s - 1) * K + ‖ν‖ * Lc) * ‖u t‖ := by ring
   have hRσ : ∀ τ, linNSRhs hs ν v u τ ∈ solenoidal d (s - 1) := by
     intro τ
-    have hvτ := mem_solenoidal.mp (v τ).2
-    have huτ := mem_solenoidal.mp (u τ).2
+    have hvτ := mem_solenoidal.mp (v τ).property
+    have huτ := mem_solenoidal.mp (u τ).property
     refine sub_mem (leray_mem_sigma ?_)
       (Submodule.smul_mem _ ν ⟨huτ.1.laplacian.inclusion, huτ.2.laplacian.inclusion⟩)
     rw [drift_apply]
     exact IsReal.transport _ _ hvτ.1
       (mem_solenoidal.mp (TorusSobolev.Solenoidal.inclusion (t := s) (s := s + 1) (by linarith)
-          (u τ)).2).1.inclusion
+          (u τ)).property).1.inclusion
   -- (ii) evaluate the primitive identity at every `w ∈ H^{s+1}_σ`
   refine ⟨hu, hRi, ?_⟩
   filter_upwards [hprim, ae_restrict_mem measurableSet_Ioc] with t ht htI
@@ -438,7 +439,8 @@ theorem linNS_existence (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d : ℝ)
   have hβ : |transportEnergyConst d hs * K| = transportEnergyConst d hs * K :=
     abs_of_nonneg (mul_nonneg (transportEnergyConst_nonneg hs) ((norm_nonneg _).trans (hK 0)))
   rw [hβ] at hbd
-  exact ⟨u, isLinNSSolution_of_primitive hs hv hK u₀ hT ha hu, uc, hc, hae, h0, hbd⟩
+  exact ⟨u, isLinNSSolution_of_primitive hs hv.aestronglyMeasurable hK u₀ hT ha hu, uc, hc,
+    hae, h0, hbd⟩
 
 end LinNSTheorem
 

@@ -15,6 +15,7 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel 3 × Vel 3) × sphere (0 : Vel 3) 1
+
 /-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel 3 ↦ Real.sqrt (stdMaxwellian 3 v)
 

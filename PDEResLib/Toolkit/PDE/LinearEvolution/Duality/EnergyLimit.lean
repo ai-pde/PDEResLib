@@ -59,6 +59,7 @@ private def energySet (L : W →L[ℝ] H) (T c E : ℝ) : Set (Lp W 2 (volume.re
   {w | ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖L (w t)‖ ^ 2 +
     c * ‖LpToLpRestrictCLM ℝ W ℝ (volume.restrict (Ioo 0 T)) 2 (Ioc 0 t) w‖ ^ 2 ≤ E}
 
+/-- The energy set is convex. -/
 private theorem convex_energySet (L : W →L[ℝ] H) (hc : 0 ≤ c) :
     Convex ℝ (energySet L T c E) := by
   intro w₁ hw₁ w₂ hw₂ a b ha hb hab
@@ -67,7 +68,7 @@ private theorem convex_energySet (L : W →L[ℝ] H) (hc : 0 ≤ c) :
     filter_upwards [Lp.coeFn_add (a • w₁) (b • w₂), Lp.coeFn_smul a w₁, Lp.coeFn_smul b w₂]
       with t h1 h2 h3
     rw [h1, Pi.add_apply, h2, h3, Pi.smul_apply, Pi.smul_apply]
-  show ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
+  change ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
   filter_upwards [h1, hw₁, hw₂] with t ht ht₁ ht₂
   set R := LpToLpRestrictCLM ℝ W ℝ (volume.restrict (Ioo 0 T)) 2 (Ioc 0 t)
   rw [ht, map_add, map_smul, map_smul, map_add, map_smul, map_smul]
@@ -78,6 +79,7 @@ private theorem convex_energySet (L : W →L[ℝ] H) (hc : 0 ≤ c) :
   have k5 : a * E + b * E = E := by rw [← add_mul, hab, one_mul]
   linarith
 
+/-- The energy set is closed. -/
 private theorem isClosed_energySet (L : W →L[ℝ] H) : IsClosed (energySet L T c E) := by
   rw [← isSeqClosed_iff_isClosed]
   intro w wlim hw hlim
@@ -90,7 +92,7 @@ private theorem isClosed_energySet (L : W →L[ℝ] H) : IsClosed (energySet L T
       c * ‖LpToLpRestrictCLM ℝ W ℝ (volume.restrict (Ioo 0 T)) 2 (Ioc 0 t) (w (ns i))‖ ^ 2 ≤
         E :=
     ae_all_iff.mpr fun i ↦ hw (ns i)
-  show ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
+  change ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
   filter_upwards [hae, hall] with t ht hbd
   set R := LpToLpRestrictCLM ℝ W ℝ (volume.restrict (Ioo 0 T)) 2 (Ioc 0 t)
   have h1 : Tendsto (fun i ↦ ‖L (w (ns i) t)‖ ^ 2 + c * ‖R (w (ns i))‖ ^ 2) atTop
@@ -109,7 +111,7 @@ theorem ae_norm_sq_add_integral_le_of_weakTendsto [CompleteSpace W] (L : W →L[
       ‖L (u k t)‖ ^ 2 + c * ∫ s in 0..t, ‖u k s‖ ^ 2 ≤ E) :
     ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖L (ulim t)‖ ^ 2 + c * ∫ s in 0..t, ‖ulim s‖ ^ 2 ≤ E := by
   have hmem : ∀ k, u k ∈ energySet L T c E := fun k ↦ by
-    show ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
+    change ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
     filter_upwards [hu k, ae_restrict_mem measurableSet_Ioo] with t h ht
     rwa [norm_restrict_Ioc_sq ht]
   have hlim := mem_of_weakTendsto_of_isClosed_convex (isClosed_energySet L)

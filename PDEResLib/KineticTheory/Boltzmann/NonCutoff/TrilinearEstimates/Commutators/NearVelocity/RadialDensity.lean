@@ -1,8 +1,5 @@
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.SegmentIntegralBounds
 import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
-import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.WeightCommutator
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.Estimate.WeightCommutator
 
 /-! # The angular second moment at a local collision segment point -/
 
@@ -77,7 +74,8 @@ theorem lintegral_localRadial_mul_eq (p : ℝ) (u : V) (r : V → ℝ≥0∞) :
   intro w
   by_cases hw : w ∈ closedBall u 1
   · rw [indicator_of_mem hw, localRadial, ite_eq_left (mem_closedBall.mp hw)]
-  · rw [indicator_of_notMem hw, localRadial, ite_eq_right (fun h ↦ hw (mem_closedBall.mpr h)), zero_mul]
+  · rw [indicator_of_notMem hw, localRadial,
+      ite_eq_right (fun h ↦ hw (mem_closedBall.mpr h)), zero_mul]
 
 /-- Interchanging the two endpoints leaves the local radial weight unchanged. -/
 theorem localRadial_comm (p : ℝ) (u w : V) : localRadial p u w = localRadial p w u := by

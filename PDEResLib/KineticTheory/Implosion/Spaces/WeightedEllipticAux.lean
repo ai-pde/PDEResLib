@@ -39,11 +39,14 @@ theorem contDiff_zeta : ContDiff ℝ ∞ zeta :=
 
 /-- `zeta t` is nonnegative. -/
 theorem zeta_nonneg (t : ℝ) : 0 ≤ zeta t := Real.smoothTransition.nonneg _
+
 /-- `zeta t` is bounded above by `1`. -/
 theorem zeta_le_one (t : ℝ) : zeta t ≤ 1 := Real.smoothTransition.le_one _
+
 /-- If `t ≤ 1`, then `zeta t` equals one. -/
 theorem zeta_of_le_one {t : ℝ} (h : t ≤ 1) : zeta t = 1 :=
   Real.smoothTransition.one_of_one_le (by linarith)
+
 /-- `zeta` is antitone. -/
 theorem zeta_antitone : Antitone zeta := fun a b h ↦
   Real.smoothTransition.monotone (by linarith)
@@ -82,6 +85,7 @@ theorem contDiff_cut (R : ℝ) : ContDiff ℝ ∞ (cut Wt R) :=
 
 /-- `cut Wt R X` is nonnegative. -/
 theorem cut_nonneg (R : ℝ) (X : Vel 3) : 0 ≤ cut Wt R X := zeta_nonneg _
+
 /-- `cut Wt R X` is bounded above by `1`. -/
 theorem cut_le_one (R : ℝ) (X : Vel 3) : cut Wt R X ≤ 1 := zeta_le_one _
 
@@ -95,9 +99,9 @@ theorem dX_cut (R : ℝ) (X v : Vel 3) :
   have hφ' : HasFDerivAt (fun X ↦ Wt.φ X / R) (R⁻¹ • fderiv ℝ Wt.φ X) X := by
     simpa [div_eq_mul_inv] using hφ.mul_const R⁻¹
   have h := hz.comp_hasFDerivAt X hφ'
-  show fderiv ℝ (cut Wt R) X v = _
+  change fderiv ℝ (cut Wt R) X v = _
   rw [show cut Wt R = zeta ∘ fun X ↦ Wt.φ X / R from rfl, h.fderiv]
-  simp [div_eq_mul_inv]; left; ring
+  simp only [div_eq_mul_inv, smul_apply, smul_eq_mul, mul_eq_mul_left_iff]; left; ring
 
 /-- `|∂_v χ_R| ≲ φ₁⁻¹` for `‖v‖ ≤ 1`, uniformly in `R > 0`. -/
 theorem abs_dX_cut_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ R : ℝ, 0 < R → ∀ X v : Vel 3, ‖v‖ ≤ 1 →
@@ -108,7 +112,7 @@ theorem abs_dX_cut_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ R : ℝ, 0 < R → ∀ X v 
   have hφX : 0 < Wt.φ X := lt_of_lt_of_le (mul_pos hc (bracket_pos X)) (hφ X).1
   rw [dX_cut]
   by_cases h2 : 2 < Wt.φ X / R
-  · rw [deriv_zeta_eq_zero h2]; simp; positivity
+  · rw [deriv_zeta_eq_zero h2]; simp only [zero_mul, abs_zero, ge_iff_le]; positivity
   · replace h2 := not_lt.1 h2
     have hφR : Wt.φ X ≤ 2 * R := by rwa [div_le_iff₀ hR] at h2
     have hd : |fderiv ℝ Wt.φ X v| ≤ C1 :=
@@ -184,17 +188,17 @@ theorem lap_eq_sum_dX {f : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) :
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   have hD : Differentiable ℝ (fderiv ℝ f) :=
     (hf.fderiv_right (m := ∞) le_rfl).differentiable (by simp)
-  show _ = fderiv ℝ (fun Y ↦ fderiv ℝ f Y (ê c)) X (ê c)
+  change _ = fderiv ℝ (fun Y ↦ fderiv ℝ f Y (ê c)) X (ê c)
   rw [fderiv_clm_apply (hD X) (differentiableAt_const _)]
   simp
 
-/-- If `f` is smooth and `g` is smooth, then `dX v (fun X ↦ f X + g X)` is given pointwise by
-`fun X ↦ dX v f X + dX v g X`. -/
-theorem dX_add {f g : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (v : Vel 3) :
+/-- If `f` is differentiable and `g` is differentiable, then `dX v (fun X ↦ f X + g X)` is given
+pointwise by `fun X ↦ dX v f X + dX v g X`. -/
+theorem dX_add {f g : Vel 3 → ℝ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (v : Vel 3) :
     dX v (fun X ↦ f X + g X) = fun X ↦ dX v f X + dX v g X := by
   funext X
-  show fderiv ℝ (fun X ↦ f X + g X) X v = _
-  rw [fderiv_fun_add (hf.differentiable (by simp) X) (hg.differentiable (by simp) X)]
+  change fderiv ℝ (fun X ↦ f X + g X) X v = _
+  rw [fderiv_fun_add (hf X) (hg X)]
   rfl
 
 /-- If `f` is smooth and `g` is smooth, then `dXL l (fun X ↦ f X + g X)` is given pointwise by
@@ -204,8 +208,9 @@ theorem dXL_add {f g : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff �
   induction l with
   | nil => rfl
   | cons a l ih =>
-    show dX (ê a) (dXL l fun X ↦ f X + g X) = _
-    rw [ih, dX_add (contDiff_dXL hf l) (contDiff_dXL hg l)]
+    change dX (ê a) (dXL l fun X ↦ f X + g X) = _
+    rw [ih, dX_add ((contDiff_dXL hf l).differentiable (by simp))
+      ((contDiff_dXL hg l).differentiable (by simp))]
     rfl
 
 /-- If `∀ i, ContDiff ℝ ∞ (f i)`, then `dXL l (fun X ↦ ∑ i ∈ S, f i X)` is given pointwise by
@@ -220,7 +225,7 @@ theorem dXL_finsum {ι : Type*} (S : Finset ι) {f : ι → Vel 3 → ℝ}
       intro l
       induction l with
       | nil => rfl
-      | cons a l ih => show dX (ê a) (dXL l _) = _; rw [ih]; funext X; simp [dX]
+      | cons a l ih => change dX (ê a) (dXL l _) = _; rw [ih]; funext X; simp [dX]
     simpa using h0 l
   | insert b S hb ihS =>
     simp_rw [Finset.sum_insert hb]

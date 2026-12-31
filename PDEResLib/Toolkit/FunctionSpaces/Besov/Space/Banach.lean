@@ -49,6 +49,7 @@ def besselCLM (σ s t : ℝ) (h : t = s - σ) :
       rw [← ENNReal.toReal_mul]
       exact ENNReal.toReal_mono (ENNReal.mul_ne_top hKne u.besovNorm_toDist_ne_top) (hbd _))
 
+/-- The Bessel potential on Besov spaces is the Bessel potential of the underlying distribution. -/
 @[simp]
 theorem besselCLM_toDist (σ s t : ℝ) (h : t = s - σ) (u : χ.BesovSpace s p q) :
     (χ.besselCLM σ s t h u).toDist = besselPotential V ℂ σ u.toDist := by

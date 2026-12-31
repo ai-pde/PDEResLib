@@ -23,6 +23,7 @@ variable {d : ℕ}
 
 /-- Local notation for `((Vel d × Vel d) × sphere (0 : Vel d) 1)`. -/
 local notation "Z" => ((Vel d × Vel d) × sphere (0 : Vel d) 1)
+
 /-- Local notation for `Measure.prod (Measure.prod (volume : Measure (Vel d)) volume)
 (sphereMeasure d)`. -/
 local notation "ν" =>
@@ -413,7 +414,7 @@ theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_gauss
 the regularized kinetic power at the same Gaussian width. This is the
 fixed-width first-energy comparison in AMUXY JFA (2012), §2.3. -/
 theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_bracket_rpow_fixed_le
-    [NeZero d] {K : CollisionKernel d} {s β a ρ : ℝ} {C : ℝ≥0}
+    {K : CollisionKernel d} {s β a ρ : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hd : 2 ≤ d) (hs : s < 1) (hρ : 0 < ρ) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : 𝓢(Vel d, ℝ),
@@ -490,7 +491,7 @@ theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_brack
 only the common weighted squared L² term. This transports the Maxwell
 comparison (2.20) using the velocity-weight transfer. -/
 theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_regularized_gaussian_le
-    {K : CollisionKernel d} {s β : ℝ} {C : ℝ≥0} [NeZero d]
+    {K : CollisionKernel d} {s β : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hfwd : IsForwardSupported K) (hd : 2 ≤ d) (hs : s < 1)
     {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρ' : 0 < ρ') :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : 𝓢(Vel d, ℝ),

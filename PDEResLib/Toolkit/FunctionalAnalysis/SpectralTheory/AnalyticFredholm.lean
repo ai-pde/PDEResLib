@@ -1,10 +1,7 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.SpectralTheory.RieszSchauder
 import Mathlib.Analysis.Meromorphic.Basic
-import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.Normed.Module.Complemented
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
 # The analytic Fredholm theorem
@@ -307,7 +304,7 @@ theorem exists_frk_isUnit {K : X →L[ℂ] X} (hK : IsCompactOperator K) :
   have hπmem : ∀ x, x - (π x : X) ∈ Rg := fun x ↦ by
     rw [← Submodule.projectionOntoL_apply_eq_zero_iff htop, map_sub]
     change π x - π (π x : X) = 0
-    rw [Subtype.ext (hπN _ (π x).2), sub_self]
+    rw [Subtype.ext (hπN _ (π x).property), sub_self]
   set b := Module.finBasis ℂ N with hb
   refine ⟨Module.finrank ℂ N, fun i ↦ (LinearMap.toContinuousLinearMap (b.coord i)).comp π,
     fun i ↦ (b i : X), b.linearIndependent.map' N.subtype (Submodule.ker_subtype N), ?_⟩
@@ -352,7 +349,7 @@ theorem exists_frk_isUnit {K : X →L[ℂ] X} (hK : IsCompactOperator K) :
     have h0 : T x' = 0 := by rw [map_sub, hxy, sub_self]
     set n := (π x' : X) with hn
     set r := x' - n with hr
-    have hnN : n ∈ N := (π x').2
+    have hnN : n ∈ N := (π x').property
     have hrR : r ∈ Rg := hπmem x'
     have hdec : x' = n + r := by rw [hr]; abel
     have h1 : (n - S n) - S r = 0 := by
@@ -385,10 +382,10 @@ theorem exists_frk_isUnit {K : X →L[ℂ] X} (hK : IsCompactOperator K) :
       rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
       intro n hn
       have h' : (n : X) - S n = 0 := by rw [← hf, hn, Submodule.coe_zero]
-      exact Subtype.ext (hfixN n n.2 (sub_eq_zero.mp h').symm)
-    obtain ⟨n, hn⟩ := LinearMap.injective_iff_surjective.mp hfinj ⟨n', (π y).2⟩
+      exact Subtype.ext (hfixN n n.property (sub_eq_zero.mp h').symm)
+    obtain ⟨n, hn⟩ := LinearMap.injective_iff_surjective.mp hfinj ⟨n', (π y).property⟩
     refine ⟨(n : X) + ρ, ?_⟩
-    rw [map_add, hTρ, hTx, hπN _ n.2, ← hf, hn, hr']
+    rw [map_add, hTρ, hTx, hπN _ n.property, ← hf, hn, hr']
     abel
 
 end Riesz
@@ -415,6 +412,8 @@ structure LocalData (F : ℂ → X →L[ℂ] X) (z₁ : ℂ) where
   v : Fin k → ℂ → X
   /-- The coefficients of `B z x`. -/
   θ : X → Fin k → ℂ → ℂ
+  /-- Near `z₁` all the data are analytic, `d z ≠ 0` exactly when `1 − F z` is invertible, the
+  formula for the inverse holds, and the range of `B z` is spanned by the vectors `v i z`. -/
   ev : ∀ᶠ z in 𝓝 z₁, AnalyticAt ℂ d z ∧ AnalyticAt ℂ Mi z ∧ AnalyticAt ℂ B z ∧
     (∀ i, AnalyticAt ℂ (v i) z) ∧ (∀ x i, AnalyticAt ℂ (θ x i) z) ∧
     (IsUnit (1 - F z) ↔ d z ≠ 0) ∧
@@ -539,6 +538,7 @@ theorem circleIntegral_clm (L : E →L[ℂ] F') {f : ℂ → E} {c : ℂ} {R : �
   simp [map_smul]
 
 omit [CompleteSpace E] in
+/-- The circle integral of a finite sum is the sum of the circle integrals. -/
 theorem circleIntegral_finset_sum {ι : Type*} (s : Finset ι) {f : ι → ℂ → E} {c : ℂ} {R : ℝ}
     (hf : ∀ i ∈ s, CircleIntegrable (f i) c R) :
     (∮ z in C(c, R), ∑ i ∈ s, f i z) = ∑ i ∈ s, ∮ z in C(c, R), f i z := by
@@ -561,6 +561,7 @@ theorem circleIntegral_finset_sum {ι : Type*} (s : Finset ι) {f : ι → ℂ �
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
 
 omit [CompleteSpace E] in
+/-- Cauchy's theorem: the circle integral of a holomorphic function vanishes. -/
 theorem circleIntegral_eq_zero_of_diffOn {f : ℂ → E} {z₀ : ℂ} {ε δ : ℝ} (hε : 0 ≤ ε)
     (hεδ : ε < δ) (hf : DifferentiableOn ℂ f (Metric.ball z₀ δ)) :
     (∮ z in C(z₀, ε), f z) = 0 :=
@@ -574,6 +575,7 @@ def itds (z₀ : ℂ) (v : ℂ → E) : ℕ → ℂ → E
   | 0 => v
   | n + 1 => dslope (itds z₀ v n) z₀
 
+/-- The iterated difference quotients of a holomorphic function are holomorphic. -/
 theorem itds_differentiableOn {z₀ : ℂ} {δ : ℝ} {v : ℂ → E} (hδ : 0 < δ)
     (hv : DifferentiableOn ℂ v (Metric.ball z₀ δ)) (n : ℕ) :
     DifferentiableOn ℂ (itds z₀ v n) (Metric.ball z₀ δ) := by

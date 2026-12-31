@@ -64,8 +64,8 @@ theorem pointwise_drift (hs : (n : ℝ) / 2 + 1 < s) (hr : (n : ℝ) / 2 < s - 1
     pointwise n m hr (drift a hs v v)
       = classicalOp a (pointwise n m (half_lt_of_half_add_one_lt hs) (v : 𝐇[n, m] s)) := by
   rw [drift_apply]
-  exact pointwise_quasiOp_eq a hs hr _ (mem_realSubmodule.1 v.2)
-    ((mem_realSubmodule.1 v.2).inclusion _) rfl
+  exact pointwise_quasiOp_eq a hs hr _ (mem_realSubmodule.1 v.property)
+    ((mem_realSubmodule.1 v.property).inclusion _) rfl
     (pointwise_incl _ _ _ _)
 
 /-- If `(n : ℝ) / 2 + 1 < s`, then `linRhs a hs v 0 u t` equals `drift a hs (v t) (u t)`. -/
@@ -75,7 +75,7 @@ theorem linRhs_zero (hs : (n : ℝ) / 2 + 1 < s) (v u : ℝ → 𝐇ᵣ[n, m] s)
 
 /-- A property given by a closed set, holding a.e. on `(0, T]` along a path continuous on
 `[0, T]`, holds everywhere on `[0, T]`. -/
-theorem forall_mem_of_ae {X : Type*} [TopologicalSpace X] {T : ℝ} (hT : 0 < T)
+theorem forall_mem_of_ae {X : Type*} [TopologicalSpace X] {T : ℝ} (hT : 0 ≠ T)
     {g : ℝ → X} (hg : ContinuousOn g (Icc 0 T)) {B : Set X} (hB : IsClosed B)
     (h : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), g t ∈ B) : ∀ t ∈ Icc 0 T, g t ∈ B := by
   have h' := (ae_restrict_iff' measurableSet_Ioc).1 h
@@ -94,7 +94,7 @@ theorem forall_mem_of_ae {X : Type*} [TopologicalSpace X] {T : ℝ} (hT : 0 < T)
     rw [hUe] at this
     exact this
   intro t ht
-  rw [← closure_Ioo hT.ne] at ht
+  rw [← closure_Ioo hT] at ht
   exact (closure_minimal hsub hcl ht).2
 
 /-- The fundamental theorem of calculus at interior points for a primitive of a function
@@ -183,9 +183,9 @@ theorem exists_classical_of_isQuasiSolution (hs : (n : ℝ) / 2 + 1 < s) :
     exact (continuousOn_const.sub h).congr fun t _ ↦ hGdef t
   -- `G(t)` lies in the image of the closed `Hˢ`-ball for every `t ∈ [0, T]`
   have hB := isClosed_inclusion_image_realSubmodule_closedBall (E := Sp n) (ι := Fin m) hs1 R
-  have hGB := forall_mem_of_ae hT hG hB (by
+  have hGB := forall_mem_of_ae hT.ne hG hB (by
     filter_upwards [hu.1.2.2, huR] with t ht htR
-    exact ⟨u t, ⟨(u t).2, by simpa using htR⟩, ht.trans (hGdef t).symm⟩)
+    exact ⟨u t, ⟨(u t).property, by simpa using htR⟩, ht.trans (hGdef t).symm⟩)
   have hex : ∀ t, ∃ v : 𝐇ᵣ[n, m] s, t ∈ Icc 0 T →
       ‖v‖ ≤ R ∧ inclusion _ hs1 (v : 𝐇[n, m] s) = G t := by
     intro t
@@ -230,7 +230,7 @@ theorem exists_classical_of_isQuasiSolution (hs : (n : ℝ) / 2 + 1 < s) :
     exact this.congr fun v ↦ (hQdef v).symm
   have hQw : ∀ τ, pointwise n m hr' (Q (inclusion _ hs's.le (w τ : 𝐇[n, m] s)))
       = classicalOp a (pointwise n m hs0 (w τ : 𝐇[n, m] s)) := fun τ ↦ by
-    have hv := mem_realSubmodule.1 (w τ).2
+    have hv := mem_realSubmodule.1 (w τ).property
     rw [hQdef]
     exact pointwise_quasiOp_eq a hs hr' hq1 (hv.inclusion _) ((hv.inclusion _).inclusion _)
       (pointwise_incl _ _ _ _)
@@ -289,7 +289,7 @@ theorem exists_classical_of_isQuasiSolution (hs : (n : ℝ) / 2 + 1 < s) :
 
 /-- A classical representative satisfying the Sobolev hypotheses gives a quasilinear Sobolev
 solution with its value at zero as initial data. -/
-theorem isQuasiSolution_of_classical (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT : 0 < T)
+theorem isQuasiSolution_of_classical (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT : 0 ≤ T)
     {w : ℝ → 𝐇ᵣ[n, m] s} (hw : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)))
     {R : ℝ} (hR : ∀ t ∈ Icc 0 T, ‖w t‖ ≤ R)
     (hcl : IsClassicalSolution a T
@@ -307,7 +307,7 @@ theorem isQuasiSolution_of_classical (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT 
     funext (linRhs_zero a hs w w)
   have hFi : IntegrableOn (linRhs a hs w 0 w) (Ioc 0 T) := by
     rw [hF]
-    have hR0 : 0 ≤ R := (norm_nonneg _).trans (hR 0 (left_mem_Icc.2 hT.le))
+    have hR0 : 0 ≤ R := (norm_nonneg _).trans (hR 0 (left_mem_Icc.2 hT))
     refine Integrable.of_bound ((continuous_drift_self a hs).comp_aestronglyMeasurable hw)
       ((C₀ + C₁ * R) * R) ?_
     filter_upwards [hRae] with t ht
@@ -322,12 +322,13 @@ theorem isQuasiSolution_of_classical (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT 
     rw [linRhs_zero]; exact isReal_drift a hs _ _
   have hr : inclusion _ (s' := s - 1) (by linarith) (w 0 : 𝐇[n, m] s)
       - ∫ τ in (0 : ℝ)..t, linRhs a hs w 0 w τ ∈ realSubmodule (Sp n) (s - 1) (Fin m) :=
-    sub_mem ((mem_realSubmodule.1 (w 0).2).inclusion _) (intervalIntegral_mem_realSubmodule hreal)
-  refine pointwise_injective hr1 ((mem_realSubmodule.1 (w t).2).inclusion _)
+    sub_mem ((mem_realSubmodule.1 (w 0).property).inclusion _)
+      (intervalIntegral_mem_realSubmodule hreal)
+  refine pointwise_injective hr1 ((mem_realSubmodule.1 (w t).property).inclusion _)
     (mem_realSubmodule.1 hr) ?_
   funext x i
   have hcomm := (pointwiseCLM hr1 x i).intervalIntegral_comp_comm hFt
-  show pointwiseCLM hr1 x i _ = pointwiseCLM hr1 x i _
+  change pointwiseCLM hr1 x i _ = pointwiseCLM hr1 x i _
   rw [map_sub, ← hcomm]
   simp only [pointwiseCLM_apply]
   rw [pointwise_incl _ hs0, pointwise_incl _ hs0]
@@ -395,7 +396,7 @@ theorem quasilinear_classicalWellPosed (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ)
       _ = 4 * K₀ * (1 + ‖u₀‖) ^ 2 * t := by ring
   · -- uniqueness: `w' = w` a.e., and both have pointwise values continuous on `[0, T]`
     have hq' : IsQuasiSolution a hs u₀ T w' := by
-      have := isQuasiSolution_of_classical a hs hT hw'm hR' hw'cl
+      have := isQuasiSolution_of_classical a hs hT.le hw'm hR' hw'cl
       rwa [hw'0] at this
     have hae := quasi_uniqueness a hs hq' hwq
     have hpt : ∀ x i, pointwise n m hs0 (w' t : 𝐇[n, m] s) x i
@@ -405,11 +406,11 @@ theorem quasilinear_classicalWellPosed (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ)
           pointwise n m hs0 (w τ : 𝐇[n, m] s) x i)) (Icc 0 T) :=
         ((continuous_apply i).comp_continuousOn (hw'cl.1 x)).prodMk
           ((continuous_apply i).comp_continuousOn (hwcl.1 x))
-      refine forall_mem_of_ae hT hcont isClosed_diagonal ?_ t ht
+      refine forall_mem_of_ae hT.ne hcont isClosed_diagonal ?_ t ht
       filter_upwards [hae] with τ hτ
       rw [mem_diagonal_iff, hτ]
-    exact Subtype.ext (pointwise_injective hs0 (mem_realSubmodule.1 (w' t).2)
-      (mem_realSubmodule.1 (w t).2) (funext fun x ↦ funext fun i ↦ hpt x i))
+    exact Subtype.ext (pointwise_injective hs0 (mem_realSubmodule.1 (w' t).property)
+      (mem_realSubmodule.1 (w t).property) (funext fun x ↦ funext fun i ↦ hpt x i))
 
 end HyperbolicEquations.Quasilinear
 

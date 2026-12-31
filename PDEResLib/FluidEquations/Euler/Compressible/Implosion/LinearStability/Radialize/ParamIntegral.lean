@@ -1,10 +1,5 @@
 import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Smooth parametric integrals over a compact parameter space
@@ -27,7 +22,6 @@ space.
 open MeasureTheory Metric Filter Topology Set
 open scoped ContDiff
 
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -38,11 +32,14 @@ variable {G : Type} [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
 variable {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {j : G → M}
 variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [ProperSpace P]
 
+omit [SecondCountableTopology G] in
 /-- If `f` is continuous, then `f` is integrable with respect to `μ`. -/
 theorem integrable_of_continuous {F : Type} [NormedAddCommGroup F] {f : G → F}
     (hf : Continuous f) : Integrable f μ :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace f)
 
+omit [OpensMeasurableSpace G] [SecondCountableTopology G] [NormedSpace ℝ M] [NormedSpace ℝ P]
+    [MeasurableSpace G] in
 /-- A continuous `Ψ` is bounded on `closedBall q₀ 1 × j(G)`. -/
 theorem exists_bound {F : Type} [NormedAddCommGroup F] (hj : Continuous j) {Ψ : P × M → F}
     (hΨ : Continuous Ψ) (q₀ : P) : ∃ C, 0 ≤ C ∧ ∀ q ∈ closedBall q₀ 1, ∀ g, ‖Ψ (q, j g)‖ ≤ C := by
@@ -51,12 +48,15 @@ theorem exists_bound {F : Type} [NormedAddCommGroup F] (hj : Continuous j) {Ψ :
   exact ⟨max C 0, le_max_right _ _, fun q hq g ↦
     (hC (q, j g) ⟨hq, mem_range_self g⟩).trans (le_max_left _ _)⟩
 
+omit [CompactSpace G] [OpensMeasurableSpace G] [SecondCountableTopology G] [NormedSpace ℝ M]
+  [NormedSpace ℝ P] [ProperSpace P] [MeasurableSpace G] in
 /-- If `j` is continuous and `Ψ` is continuous, then the map `fun g ↦ Ψ (q, j g)` is continuous.
 -/
 theorem continuous_comp {F : Type} [NormedAddCommGroup F] (hj : Continuous j) {Ψ : P × M → F}
     (hΨ : Continuous Ψ) (q : P) : Continuous fun g ↦ Ψ (q, j g) :=
   hΨ.comp (continuous_const.prodMk hj)
 
+omit [NormedSpace ℝ M] [NormedSpace ℝ P] in
 /-- **Continuity of the parametric integral.** -/
 theorem continuous_integral {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] (hj : Continuous j)
     {Φ : P × M → F} (hΦ : Continuous Φ) : Continuous fun q ↦ ∫ g, Φ (q, j g) ∂μ := by
@@ -69,12 +69,14 @@ theorem continuous_integral {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F
   · exact Eventually.of_forall fun g ↦
       (hΦ.comp (continuous_id.prodMk continuous_const)).continuousAt
 
+omit [ProperSpace P] in
 /-- The norm of `ContinuousLinearMap.inl ℝ P M` is bounded above by `1`. -/
 theorem norm_inl_le_one : ‖ContinuousLinearMap.inl ℝ P M‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ by
     rw [ContinuousLinearMap.inl_apply, Prod.norm_def, norm_zero, one_mul]
     exact max_le le_rfl (norm_nonneg v)
 
+omit [ProperSpace P] in
 /-- If `Φ` is differentiable, then the Fréchet derivative of `fun y ↦ Φ (y, a)` at `q` equals
 `(fderiv ℝ Φ (q, a)).comp (ContinuousLinearMap.inl ℝ P M)`. -/
 theorem fderiv_slice {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {Φ : P × M → F}
@@ -84,6 +86,7 @@ theorem fderiv_slice {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {Φ :
 
 variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
 
+omit [CompleteSpace F] in
 /-- **Differentiation under the integral sign** over a compact parameter space. -/
 theorem hasFDerivAt_integral (hj : Continuous j) {Φ : P × M → F} (hΦ : ContDiff ℝ 1 Φ) (q₀ : P) :
     HasFDerivAt (fun q ↦ ∫ g, Φ (q, j g) ∂μ)
@@ -106,6 +109,7 @@ theorem hasFDerivAt_integral (hj : Continuous j) {Φ : P × M → F} (hΦ : Cont
   · exact Eventually.of_forall fun g q _ ↦
       (hΦd (q, j g)).hasFDerivAt.comp q (hasFDerivAt_prodMk_left q (j g))
 
+omit [CompleteSpace F] in
 /-- If `j` is continuous and `Φ` is continuously differentiable, then the Fréchet derivative of
 `(fun q ↦ ∫ g, Φ (q, j g) ∂μ)` at `q` is the integral `∫ g, fderiv ℝ (fun y ↦ Φ (y, j g)) q ∂μ`.
 -/
@@ -114,6 +118,7 @@ theorem fderiv_integral (hj : Continuous j) {Φ : P × M → F} (hΦ : ContDiff 
   rw [(hasFDerivAt_integral hj hΦ q).fderiv]
   simp only [fderiv_slice (hΦ.differentiable one_ne_zero)]
 
+omit [ProperSpace P] [CompleteSpace F] in
 /-- The `n`-th partial derivative in `q` as a function of `(q, a)`. -/
 theorem iteratedFDeriv_slice {Φ : P × M → F} (hΦ : ContDiff ℝ ∞ Φ) (n : ℕ) (q : P) (a : M) :
     iteratedFDeriv ℝ n (fun y ↦ Φ (y, a)) q =
@@ -128,6 +133,7 @@ theorem iteratedFDeriv_slice {Φ : P × M → F} (hΦ : ContDiff ℝ ∞ Φ) (n 
     iteratedFDeriv_comp_add_right]
   simp
 
+omit [ProperSpace P] [CompleteSpace F] in
 /-- If `Φ` is smooth, then `fun p : P × M ↦ iteratedFDeriv ℝ n (fun y ↦ Φ (y, p.2)) p.1` is
 smooth. -/
 theorem contDiff_slice_iter {Φ : P × M → F} (hΦ : ContDiff ℝ ∞ Φ) (n : ℕ) :

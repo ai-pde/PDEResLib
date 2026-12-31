@@ -1,4 +1,3 @@
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Robin.RobinUniqueness
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Neumann.NeumannEnergy
 
 /-!
@@ -49,8 +48,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 `u ∈ C²(Ω) ∩ C⁰(Ω̄)` with a well-defined normal derivative on `∂Ω`), and satisfies the equation
 pointwise in `Ω` and the boundary condition pointwise on `∂Ω = frontier Ω`. -/
 structure IsClassicalSolution (Ω : Set E) (β : ℝ) (f g u : E → ℝ) : Prop where
+  /-- `u` is `C²` on an open neighbourhood of the closure of `Ω`. -/
   smooth : ∃ O : Set E, IsOpen O ∧ closure Ω ⊆ O ∧ ContDiffOn ℝ 2 u O
+  /-- The equation `Δu = f` holds in `Ω`. -/
   pde : ∀ x ∈ Ω, Δ u x = f x
+  /-- The boundary condition `∂_ν u + βu = g` holds on the boundary. -/
   bc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ + β * u x = g x
 
 /-- A classical solution which is `C²` on `O` is a `IsPoissonRobinSolution` on `O`. -/
@@ -98,7 +100,7 @@ theorem IsClassicalSolution.eqOn_closure [Nontrivial E] (hΩ : IsOpen Ω) (hb : 
 
 Proof: Green's first identity `∫_Ω (v Δu + ⟪∇v, ∇u⟫) = ∫_{∂Ω} v ⟪∇u, ν⟫` with `Δu = f` on `Ω`
 and `⟪∇u, ν⟫ = g − βu` on `∂Ω`. -/
-theorem weak_identity (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 : PDEResLib.HasCkBoundary 1 Ω)
+theorem weak_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω) (hC1 : PDEResLib.HasCkBoundary 1 Ω)
     {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {β : ℝ} {f g u : E → ℝ} (hu : ContDiffOn ℝ 2 u O)
     (hpde : ∀ x ∈ Ω, Δ u x = f x)
@@ -127,8 +129,8 @@ theorem weak_identity (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 : PDEResLib.Has
       = (∫ x in Ω, f x * v x) + ∫ x in Ω, ⟪gradient u x, gradient v x⟫ := by
     rw [integral_add hI₁ hI₂]
     congr 1
-    · exact setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ by rw [hpde x hx, mul_comm]
-    · exact setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ real_inner_comm _ _
+    · exact setIntegral_congr_fun hΩ fun x hx ↦ by rw [hpde x hx, mul_comm]
+    · exact setIntegral_congr_fun hΩ fun x _ ↦ real_inner_comm _ _
   -- the boundary integral: insert `⟪∇u, ν⟫ = g − βu` and split
   have hLip := hC1.hasLipschitzBoundary le_rfl
   have hJ₁ : Integrable (fun x ↦ g x * v x) (PDEResLib.boundaryMeasure Ω) :=

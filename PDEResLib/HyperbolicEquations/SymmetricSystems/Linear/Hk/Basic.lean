@@ -1,6 +1,5 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.TestFunction
-import PDEResLib.Toolkit.Calculus.Differentiation.IteratedFDerivSymmetry
 
 /-!
 # The operator `L` on `Hᵏ_w`

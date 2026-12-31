@@ -62,7 +62,7 @@ omit [CompleteSpace X] in
 theorem IsBound.cRescale (hT : T.IsBound M ω) (z : ℂ) :
     (T.cRescale z).IsBound M (ω - z.re) := by
   intro t ht
-  show ‖Complex.exp (-(z * (t : ℂ))) • T t‖ ≤ _
+  change ‖Complex.exp (-(z * (t : ℂ))) • T t‖ ≤ _
   rw [norm_smul, Complex.norm_exp]
   have hre : (-(z * (t : ℂ))).re = -(z.re * t) := by simp
   rw [hre]
@@ -110,7 +110,7 @@ theorem hasGenAt_cRescale {x y : X} (h : T.HasGenAt x y) :
   have h3 := h1.add h2
   rw [one_smul, neg_smul, ← sub_eq_add_neg] at h3
   refine h3.congr' (Eventually.of_forall fun r ↦ ?_)
-  show _ = r⁻¹ • (T.cRescale z r x - x)
+  change _ = r⁻¹ • (T.cRescale z r x - x)
   rw [cr_quot_eq T z x r, neg_mul]
 
 omit [CompleteSpace X] in
@@ -120,7 +120,7 @@ theorem hasGenAt_of_cRescale {x u : X} (h : (T.cRescale z).HasGenAt x u) :
   have h1 := (cr_cexp_tendsto_one z).smul (h.sub ((cr_cexp_slope z).smul_const x))
   rw [one_smul, neg_smul, sub_neg_eq_add] at h1
   refine h1.congr' (Eventually.of_forall fun r ↦ ?_)
-  show Complex.exp (z * (r : ℂ)) •
+  change Complex.exp (z * (r : ℂ)) •
       (r⁻¹ • (T.cRescale z r x - x) - (r⁻¹ • (Complex.exp (-(z * (r : ℂ))) - 1)) • x) =
     r⁻¹ • (T r x - x)
   rw [cr_quot_eq T z x r, add_sub_cancel_right, smul_smul, ← Complex.exp_add,
@@ -159,6 +159,7 @@ private theorem sbRot_isBound (hT : T.IsBound M ω) (b : ℝ) : (sbRot T b).IsBo
   simpa using hT.cRescale ((b : ℂ) * Complex.I)
 
 omit [CompleteSpace X] in
+/-- The integrand of the complex resolvent, written with the rotated semigroup. -/
 private theorem sb_integrand (t : ℝ) (y : X) :
     Real.exp (-(z.re * t)) • sbRot T z.im t y = Complex.exp (-(z * (t : ℂ))) • T t y := by
   rw [cRescale_apply, sb_rsmul, smul_smul, Complex.ofReal_exp, ← Complex.exp_add]
@@ -168,6 +169,7 @@ private theorem sb_integrand (t : ℝ) (y : X) :
   ring
 
 omit [CompleteSpace X] in
+/-- The complex resolvent at `z` is the real resolvent of the rotated semigroup at `re z`. -/
 private theorem sb_complexResolvent_eq (y : X) :
     T.complexResolvent z y = (sbRot T z.im).resolvent z.re y := by
   unfold complexResolvent resolvent
@@ -176,6 +178,7 @@ private theorem sb_complexResolvent_eq (y : X) :
   exact (sb_integrand t y).symm
 
 omit [CompleteSpace X] in
+/-- The integrand of the complex resolvent is integrable for `re z > ω`. -/
 theorem integrableOn_complexResolvent (hT : T.IsBound M ω) (hz : ω < z.re) (x : X) :
     IntegrableOn (fun t : ℝ ↦ Complex.exp (-(z * (t : ℂ))) • T t x) (Ioi 0) := by
   have h := integrableOn_resolvent (sbRot_isBound hT z.im) hz x
@@ -196,7 +199,7 @@ private theorem sb_hasResolventAt (hT : T.IsBound M ω) (hz : ω < z.re) :
     refine ⟨hm', ?_⟩
     have hgen := cRescale_generator_apply (z := (z.im : ℂ) * Complex.I) hm'
     have hspec := U.smul_sub_generator_resolvent hUb hz y
-    show z • U.resolvent z.re y - T.generator ⟨U.resolvent z.re y, hm'⟩ = y
+    change z • U.resolvent z.re y - T.generator ⟨U.resolvent z.re y, hm'⟩ = y
     have hg' : T.generator ⟨U.resolvent z.re y, hm'⟩ =
         U.generator ⟨U.resolvent z.re y, hm⟩ + ((z.im : ℂ) * Complex.I) • U.resolvent z.re y := by
       rw [show U.generator ⟨U.resolvent z.re y, hm⟩ =
@@ -208,15 +211,16 @@ private theorem sb_hasResolventAt (hT : T.IsBound M ω) (hz : ω < z.re) :
       _ = z.re • U.resolvent z.re y - U.generator ⟨U.resolvent z.re y, hm⟩ := by
           rw [sb_rsmul, ← hzs]; module
       _ = y := hspec
-  · have hxU : (x : X) ∈ U.generator.domain := mem_domain_cRescale_iff.2 x.2
-    have hgen := cRescale_generator_apply (z := (z.im : ℂ) * Complex.I) x.2
+  · have hxU : (x : X) ∈ U.generator.domain := mem_domain_cRescale_iff.2 x.property
+    have hgen := cRescale_generator_apply (z := (z.im : ℂ) * Complex.I) x.property
     have hspec := U.resolvent_smul_sub_generator hUb hz ⟨x, hxU⟩
-    show U.resolvent z.re (z • (x : X) - T.generator x) = x
+    change U.resolvent z.re (z • (x : X) - T.generator x) = x
     have harg : z • (x : X) - T.generator x =
         z.re • (x : X) - U.generator ⟨x, hxU⟩ := by
-      rw [show U.generator ⟨x, hxU⟩ = U.generator ⟨x, mem_domain_cRescale_iff.2 x.2⟩ from rfl, hgen,
+      rw [show U.generator ⟨x, hxU⟩ =
+        U.generator ⟨x, mem_domain_cRescale_iff.2 x.property⟩ from rfl, hgen,
         sb_rsmul, ← hzs]
-      have : T.generator ⟨(x : X), x.2⟩ = T.generator x := rfl
+      have : T.generator ⟨(x : X), x.property⟩ = T.generator x := rfl
       rw [this]
       module
     rw [harg]
@@ -227,10 +231,12 @@ theorem mem_resolventSet_generator (hT : T.IsBound M ω) (hz : ω < z.re) :
     z ∈ Spectral.resolventSet T.generator :=
   ⟨_, sb_hasResolventAt hT hz⟩
 
+/-- The spectral resolvent of the generator is the Laplace transform of the semigroup. -/
 theorem resolvent_generator_apply (hT : T.IsBound M ω) (hz : ω < z.re) (x : X) :
     Spectral.resolvent T.generator z x = T.complexResolvent z x := by
   rw [(sb_hasResolventAt hT hz).resolvent_eq, resolventCLM_apply, sb_complexResolvent_eq]
 
+/-- At real points the spectral resolvent is the resolvent of the semigroup. -/
 theorem resolvent_generator_ofReal (hT : T.IsBound M ω) {lam : ℝ} (hlam : ω < lam) :
     Spectral.resolvent T.generator (lam : ℂ) = T.resolventCLM hT hlam := by
   have hz : ω < (lam : ℂ).re := by simpa using hlam

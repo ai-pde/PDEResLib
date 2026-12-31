@@ -130,7 +130,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **The dyadic kernel bound**: for `n = dim E ≥ 2`, `r > 0`, `ρ₀ > 0` and `ρⱼ = ρ₀ 2^{-j}`,
 `∑ⱼ ρⱼ^{1-n} 1_{finiteCone x c (2ρⱼ) r}(z) ≤ 2 (2(‖c‖+r))^{n-1} ‖z - x‖^{1-n}`. -/
-theorem tsum_rpow_indicator_finiteCone_le [FiniteDimensional ℝ E] (hn : 2 ≤ finrank ℝ E)
+theorem tsum_rpow_indicator_finiteCone_le (hn : 2 ≤ finrank ℝ E)
     {c : E} {r ρ₀ : ℝ} (hr : 0 < r) (hρ₀ : 0 < ρ₀) (x z : E) :
     ∑' j : ℕ, ENNReal.ofReal ((ρ₀ * (1 / 2) ^ j) ^ (1 - (finrank ℝ E : ℝ))) *
         (finiteCone x c (2 * (ρ₀ * (1 / 2) ^ j)) r).indicator 1 z ≤
@@ -242,7 +242,7 @@ theorem MemWkp.enorm_coneAverage_half_sub_le {U : Opens E} {g : E → F} {p : �
   have hBV : ∀ s, 0 < s → s ≤ ρ → ∀ y ∈ coneBall c r s, x + y ∈ (V : Set E) :=
     fun s hs hsρ y hy ↦ add_mem_finiteCone_of_mem_coneBall hs (by linarith) hy
   have hi : ∀ s, 0 < s → s ≤ ρ → IntegrableOn (fun y ↦ g (x + y)) (coneBall c r s) μ :=
-    fun s hs hsρ ↦ integrableOn_comp_add_of_memLp hg hp1 hgW.memLp
+    fun s hs hsρ ↦ integrableOn_comp_add_of_memLp hp1 hgW.memLp
       (measure_coneBall_ne_top μ c r s) fun y hy ↦ hcone (hBV s hs hsρ y hy)
   set L := ‖c‖ + r
   have htr : ∀ k : E, ∫⁻ z in {z | z - x ∈ coneBall c r (ρ / 2) ∧ z - x + k ∈ coneBall c r ρ},
@@ -272,7 +272,7 @@ theorem MemWkp.enorm_coneAverage_half_sub_le {U : Opens E} {g : E → F} {p : �
       have := (convex_finiteCone x c (2 * ρ) r).add_smul_sub_mem h₁ h₂ ht
       rwa [add_sub_cancel_left] at this
     have htrans := hgV.eLpNorm_sub_comp_add_le le_rfl ENNReal.one_ne_top hseg
-    rw [eLpNorm_one_eq_lintegral_eNorm (by fun_prop), 
+    rw [eLpNorm_one_eq_lintegral_eNorm (by fun_prop),
       eLpNorm_one_eq_lintegral_eNorm (hgV.memLp_weakFDeriv le_rfl).aestronglyMeasurable] at htrans
     refine htrans.trans ?_
     rw [lintegral_congr_ae (hDV.mono fun z hz ↦ by rw [hz])]
@@ -317,7 +317,7 @@ theorem MemWkp.ae_enorm_sub_coneAverage_le_rieszPotential {U : Opens E} {A : Set
   have hΛ₀ : 0 ≤ Λ₀ := by have := measureReal_ball_one_pos μ; positivity
   set G : E → ℝ≥0∞ := (U : Set E).indicator fun z ↦ ‖weakFDeriv μ U g z‖ₑ
   have hG : AEMeasurable G μ :=
-    (aemeasurable_indicator_iff hUm).2 
+    (aemeasurable_indicator_iff hUm).2
       (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable.eNorm
   -- replace `Df` by `Dg` in the potential
   have hI : rieszPotential μ 1 ((U : Set E).indicator fun z ↦ ‖weakFDeriv μ U f z‖ₑ) =

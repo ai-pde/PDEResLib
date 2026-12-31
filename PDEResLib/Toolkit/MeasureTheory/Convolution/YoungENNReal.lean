@@ -200,7 +200,8 @@ additive Haar measure, `K` a.e.-measurable). This is the `r = 1` case of
 and vector values. -/
 theorem eLpNorm_le_lintegral_mul_of_enorm_le {G H : Type*} [NormedAddCommGroup G]
     [NormedAddCommGroup H] {p : ℝ≥0∞} (hp : 1 ≤ p) {F : E → G}
-    (hFm : AEStronglyMeasurable F μ) {K : E → ℝ≥0∞} (hK : AEMeasurable K μ) {g : E → H} (hg : AEStronglyMeasurable g μ)
+    (hFm : AEStronglyMeasurable F μ) {K : E → ℝ≥0∞} (hK : AEMeasurable K μ) {g : E → H}
+      (hg : AEStronglyMeasurable g μ)
     (h : ∀ᵐ x ∂μ, ‖F x‖ₑ ≤ ∫⁻ y, K (x - y) * ‖g y‖ₑ ∂μ) :
     eLpNorm F p μ ≤ (∫⁻ t, K t ∂μ) * eLpNorm g p μ := by
   -- replace `F` by the a.e. equal `S.indicator F`, `S` the set where the bound holds

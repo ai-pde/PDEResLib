@@ -61,7 +61,7 @@ noncomputable def starProjectionComp (T : H →ₗ.[𝕜] H) (V : Submodule 𝕜
 /-- `(P_V T) x = P_V (T x)`. -/
 theorem starProjectionComp_apply (T : H →ₗ.[𝕜] H) (V : Submodule 𝕜 H)
     [V.HasOrthogonalProjection] (x : (T.starProjectionComp V).domain) :
-    T.starProjectionComp V x = V.starProjection (T ⟨x, x.2⟩) :=
+    T.starProjectionComp V x = V.starProjection (T ⟨x, x.property⟩) :=
   rfl
 
 variable {T : H →ₗ.[𝕜] H} {U : Submodule 𝕜 H} [U.HasOrthogonalProjection]
@@ -103,12 +103,13 @@ theorem isClosed_offDiagonal (hT : T.IsClosed) (N : H →L[𝕜] H)
       mem_graph_iff]
     constructor
     · rintro ⟨y, rfl, rfl⟩
-      refine ⟨⟨⟨y, y.2⟩, rfl, ?_⟩, starProjection_starProjectionComp_orthogonal ⟨_, y.2⟩⟩
-      rw [hN ⟨y, y.2⟩]
-      change _ = Uᗮ.starProjection (T.compStarProjection U ⟨y, y.2⟩) + _
+      refine ⟨⟨⟨y, y.property⟩, rfl, ?_⟩,
+      starProjection_starProjectionComp_orthogonal ⟨_, y.property⟩⟩
+      rw [hN ⟨y, y.property⟩]
+      change _ = Uᗮ.starProjection (T.compStarProjection U ⟨y, y.property⟩) + _
       rw [Submodule.starProjection_orthogonal_val, sub_add_cancel]
     · rintro ⟨⟨y, hy, hTy⟩, hPh⟩
-      refine ⟨⟨y, y.2⟩, hy, ?_⟩
+      refine ⟨⟨y, y.property⟩, hy, ?_⟩
       have hNy : N f ∈ U := by rw [← hy, hN y]; exact U.starProjection_apply_mem _
       change Uᗮ.starProjection (T.compStarProjection U y) = h
       rw [Submodule.starProjection_orthogonal_val, hTy, _root_.map_add, hPh, zero_add,
@@ -171,7 +172,7 @@ private theorem mem_offDiagonal_domain (u : T.domain) (hu : (u : H) ∈ U) :
     (u : H) ∈ ((T.starProjectionComp Uᗮ).compStarProjection U).domain := by
   change U.starProjection (u : H) ∈ T.domain
   rw [Submodule.starProjection_eq_self_iff.2 hu]
-  exact u.2
+  exact u.property
 
 omit hB [CompleteSpace H] in
 /-- `(1 - P) T P u = (1 - P) T u` for `u ∈ U ∩ D(T)`. -/
@@ -179,7 +180,7 @@ private theorem offDiagonal_apply_of_mem (u : T.domain) (hu : (u : H) ∈ U) :
     (T.starProjectionComp Uᗮ).compStarProjection U ⟨u, mem_offDiagonal_domain u hu⟩ =
       T u - U.starProjection (T u) := by
   have h : ∀ x : ((T.starProjectionComp Uᗮ).compStarProjection U).domain, (x : H) = u →
-      T ⟨U.starProjection x, x.2⟩ = T u := fun x hx ↦ congrArg T (Subtype.ext (by
+      T ⟨U.starProjection x, x.property⟩ = T u := fun x hx ↦ congrArg T (Subtype.ext (by
     change U.starProjection (x : H) = u
     rw [hx]; exact Submodule.starProjection_eq_self_iff.2 hu))
   rw [compStarProjection_apply, starProjectionComp_apply, Submodule.starProjection_orthogonal_val,
@@ -203,7 +204,7 @@ theorem mul_norm_sq_le_re_inner_macroscopicCompensator {lM : ℝ} (hlM : 0 ≤ l
       RCLike.re ⟪T.macroscopicCompensator U (T u), (u : H)⟫_𝕜 := by
   have h := mul_norm_sq_le_re_inner_compensator hB hlM (fun v hv ↦ by
     rw [starProjectionComp_apply, Submodule.starProjection_orthogonal_val]
-    exact hmacro ⟨v, v.2⟩ hv) ⟨u, mem_offDiagonal_domain u hu⟩
+    exact hmacro ⟨v, v.property⟩ hv) ⟨u, mem_offDiagonal_domain u hu⟩
   change lM / (1 + lM) * ‖U.starProjection (u : H)‖ ^ 2 ≤ RCLike.re ⟪T.macroscopicCompensator U
     ((T.starProjectionComp Uᗮ).compStarProjection U ⟨u, mem_offDiagonal_domain u hu⟩),
       (u : H)⟫_𝕜 at h

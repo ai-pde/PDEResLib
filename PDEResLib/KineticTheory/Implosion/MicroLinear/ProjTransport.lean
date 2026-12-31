@@ -81,7 +81,7 @@ open PhaseCalc FMAux
 W` equals `pdX k g X W * G X W + g X W * pdX k G X W`. -/
 theorem pdX_mul_ml {g G : PhaseFn} (hg : Sm g) (hG : Sm G) (k : Fin 3) (X W : Vel 3) :
     pdX k (fun Y W ↦ g Y W * G Y W) X W = pdX k g X W * G X W + g X W * pdX k G X W := by
-  show fderiv ℝ (fun Y ↦ g Y W * G Y W) X _ = fderiv ℝ (fun Y ↦ g Y W) X _ * G X W +
+  change fderiv ℝ (fun Y ↦ g Y W * G Y W) X _ = fderiv ℝ (fun Y ↦ g Y W) X _ * G X W +
     g X W * fderiv ℝ (fun Y ↦ G Y W) X _
   have h1 : DifferentiableAt ℝ (fun Y ↦ g Y W) X :=
     ((contDiff_sliceX hg W).differentiable (by simp)) X
@@ -98,7 +98,7 @@ theorem dXL_single_Iv {g G : PhaseFn} (hg : Sm g) (hG : Sm G)
       ∫ W, (pdX k g X W * G X W + g X W * pdX k G X W) := by
   rw [hL.dXL_Iv [k], Iv]
   refine integral_congr_ae (Filter.Eventually.of_forall fun W ↦ ?_)
-  show ddL [eX k] (fun Y W ↦ g Y W * G Y W) X W = _
+  change ddL [eX k] (fun Y W ↦ g Y W * G Y W) X W = _
   have hgG : Sm (fun Y W ↦ g Y W * G Y W) := hg.mul hG
   rw [show ddL [eX k] (fun Y W ↦ g Y W * G Y W) = dd (eX k) (fun Y W ↦ g Y W * G Y W) from rfl,
     ← pdX_eq hgG, pdX_mul_ml hg hG]
@@ -116,7 +116,7 @@ theorem pdX_VPhi (B' : Background) (s : ℝ) (i : Fin 5) (k : Fin 3) (X W : Vel 
   have hc : Sm (fun (_ : Vel 3) (W : Vel 3) ↦ W k) := PhaseSpace.contDiff_coordV k
   rw [pdX_mul_ml hc (sm_basis B' i s)]
   have : pdX k (fun (_ : Vel 3) (W : Vel 3) ↦ W k) X W = 0 := by
-    show fderiv ℝ (fun _ : Vel 3 ↦ W k) X _ = 0; simp
+    change fderiv ℝ (fun _ : Vel 3 ↦ W k) X _ = 0; simp
   rw [this]; ring
 
 /-- **The transport moments**: `⟨V·∇_X g, Φᵢ⟩_V = Σₖ ∂ₖ⟨g, VₖΦᵢ⟩_V − ⟨g, V·∇_X Φᵢ⟩_V`. -/
@@ -680,8 +680,8 @@ theorem rest_sq_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (B' : Background) (s : �
     (hc : ∀ a : MI, a.abs ≤ l.length → ∀ W,
       |B'.Dab Wt s a 0 G X W| ≤ c * (bracket (B'.Vring s X W) ^ N * √(B'.M1 s X W))) :
     ENNReal.ofReal ((∫ W, ∑ j : Fin (partsNR l).length,
-        B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 g X W *
-          B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 G X W) ^ 2) ≤
+        B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 g X W *
+          B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 G X W) ^ 2) ≤
       ((4 ^ l.length : ℕ) : ℝ≥0∞) * (ENNReal.ofReal (c ^ 2 / B'.Cs s X ^ ((Q.γ + 3) * θ)) *
         gaussMom N * ∑ q ∈ miPairs (l.length - 1),
           ∫⁻ W, ENNReal.ofReal (B'.Lam Q s X W ^ θ * B'.Dab Wt s q.1 q.2 g X W ^ 2)) := by
@@ -711,18 +711,18 @@ theorem rest_sq_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (B' : Background) (s : �
     (fun j ↦ cont_Dab_slice B' Wt s _ 0 hG X)).trans ?_
   calc ((Finset.univ : Finset (Fin (partsNR l).length)).card : ℝ≥0∞) *
         ∑ j : Fin (partsNR l).length, (∫⁻ W, ENNReal.ofReal (B'.Lam Q s X W ^ θ *
-          B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 g X W ^ 2)) *
-          ∫⁻ W, ENNReal.ofReal (B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 G X W ^ 2 /
+          B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 g X W ^ 2)) *
+          ∫⁻ W, ENNReal.ofReal (B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 G X W ^ 2 /
             B'.Lam Q s X W ^ θ)
       ≤ ((partsNR l).length : ℝ≥0∞) * ∑ _j : Fin (partsNR l).length, S * E := by
         rw [Finset.card_univ, Fintype.card_fin]
         gcongr with j
-        · have hc' := cnt_le_of_parts (List.getElem_mem j.2)
-          obtain ⟨h3, -, -⟩ := partsNR_spec l _ (List.getElem_mem j.2)
-          have : 1 ≤ ((partsNR l)[j.1]).2.length := List.length_pos_iff.2 h3
-          rw [← miabs_cnt ((partsNR l)[j.1]).2] at this
+        · have hc' := cnt_le_of_parts (List.getElem_mem j.isLt)
+          obtain ⟨h3, -, -⟩ := partsNR_spec l _ (List.getElem_mem j.isLt)
+          have : 1 ≤ ((partsNR l)[j.val]).2.length := List.length_pos_iff.2 h3
+          rw [← miabs_cnt ((partsNR l)[j.val]).2] at this
           exact hA _ (by omega)
-        · have hc' := cnt_le_of_parts (List.getElem_mem j.2)
+        · have hc' := cnt_le_of_parts (List.getElem_mem j.isLt)
           exact hψ _ (by omega)
     _ = (((partsNR l).length * (partsNR l).length : ℕ) : ℝ≥0∞) * (S * E) := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -735,8 +735,8 @@ theorem micro_moment_eq {B' : Background} {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g
     (hg : IsPhaseRegular η g) (hm : B'.projMicro s g = g) (i : Fin 5) (l : List (Fin 3))
     (X : Vel 3) :
     (∫ W, B'.Dab Wt s (cnt l) 0 g X W * B'.basis i s X W) =
-      -∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 g X W *
-        B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (B'.basis i s) X W := by
+      -∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 g X W *
+        B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (B'.basis i s) X W := by
   have h := coef_split_G B' Wt s hg (sm_basis B' i s) (Background.locPoly_basis Wt B' hs i) l X
   have hz : (Iv fun Y W ↦ g Y W * B'.basis i s Y W) = fun _ ↦ 0 := by
     funext Y
@@ -750,7 +750,7 @@ theorem micro_moment_eq {B' : Background} {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g
     | nil => intro Y; rfl
     | cons k l' ih =>
       intro Y
-      show fderiv ℝ (dXL l' fun _ : Vel 3 ↦ (0 : ℝ)) Y _ = 0
+      change fderiv ℝ (dXL l' fun _ : Vel 3 ↦ (0 : ℝ)) Y _ = 0
       rw [show dXL l' (fun _ : Vel 3 ↦ (0 : ℝ)) = fun _ ↦ 0 from funext ih]
       simp
   rw [h0, mul_zero] at h

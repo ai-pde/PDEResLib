@@ -59,16 +59,19 @@ def traceTwo : (E [×2]→L[ℝ] F) →L[ℝ] F :=
 
 variable {E F}
 
+/-- The trace of a bilinear form in the standard orthonormal basis. -/
 theorem traceTwo_apply (A : E [×2]→L[ℝ] F) :
     traceTwo E F A = ∑ i, A ![stdOrthonormalBasis ℝ E i, stdOrthonormalBasis ℝ E i] := by
   simp [traceTwo]
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- Replacing the first entry of a pair. -/
 private theorem update_vecCons_zero {α : Type*} (x y z : α) :
     Function.update ![x, y] 0 z = ![z, y] := by
   ext i; fin_cases i <;> rfl
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- Replacing the second entry of a pair. -/
 private theorem update_vecCons_one {α : Type*} (x y z : α) :
     Function.update ![x, y] 1 z = ![x, z] := by
   ext i; fin_cases i <;> rfl
@@ -82,6 +85,8 @@ private def toBilin (A : E [×2]→L[ℝ] F) : E →ₗ[ℝ] E →ₗ[ℝ] F :=
     (fun x y y' ↦ by simpa only [update_vecCons_one] using A.map_update_add ![x, y] 1 y y')
     (fun c x y ↦ by simpa only [update_vecCons_one] using A.map_update_smul ![x, y] 1 c y)
 
+/-- The trace in any orthonormal basis is the value on the canonical covariant tensor, so it does
+not depend on the basis. -/
 private theorem sum_apply_eq_lift {ι : Type*} [Fintype ι] (v : OrthonormalBasis ι ℝ E)
     (A : E [×2]→L[ℝ] F) :
     ∑ i, A ![v i, v i] = lift (toBilin A) (canonicalCovariantTensor E) := by
@@ -132,6 +137,7 @@ def weakLaplacian (f : E → F) : E → F :=
   fun x ↦ traceTwo E F (weakIteratedFDeriv μ Ω 2 f x)
 
 omit [BorelSpace E] in
+/-- The weak Laplacian is the trace of the second weak derivative. -/
 theorem weakLaplacian_apply (f : E → F) (x : E) :
     weakLaplacian μ Ω f x = traceTwo E F (weakIteratedFDeriv μ Ω 2 f x) := rfl
 
@@ -162,16 +168,19 @@ theorem weakLaplacian_memWkp (h : MemWkp μ Ω p (k + 2) f) :
   (h.weakIteratedFDeriv_memWkp (j := 2) (k := k) (by omega)).continuousLinearMap_comp
     (traceTwo E F)
 
+/-- The weak Laplacian is additive on `W^{2,p}`. -/
 theorem weakLaplacian_add (hf : MemWkp μ Ω p 2 f) (hg : MemWkp μ Ω p 2 g) :
     weakLaplacian μ Ω (f + g) =ᵐ[μ.restrict Ω] weakLaplacian μ Ω f + weakLaplacian μ Ω g := by
   filter_upwards [hf.weakIteratedFDeriv_add hg le_rfl] with x hx
   simp only [weakLaplacian_apply, Pi.add_apply, hx, map_add]
 
+/-- The weak Laplacian of a difference of `W^{2,p}` functions. -/
 theorem weakLaplacian_sub (hf : MemWkp μ Ω p 2 f) (hg : MemWkp μ Ω p 2 g) :
     weakLaplacian μ Ω (f - g) =ᵐ[μ.restrict Ω] weakLaplacian μ Ω f - weakLaplacian μ Ω g := by
   filter_upwards [hf.weakIteratedFDeriv_sub hg le_rfl] with x hx
   simp only [weakLaplacian_apply, Pi.sub_apply, hx, map_sub]
 
+/-- A constant factor comes out of the weak Laplacian. -/
 theorem weakLaplacian_const_smul (c : ℝ) (hf : MemWkp μ Ω p 2 f) :
     weakLaplacian μ Ω (c • f) =ᵐ[μ.restrict Ω] c • weakLaplacian μ Ω f := by
   filter_upwards [hf.weakIteratedFDeriv_const_smul c le_rfl] with x hx
@@ -221,9 +230,9 @@ private theorem norm_le_mul_of_homogeneousWkpENorm_le (v : WkpSpace μ Ω p k F)
   · have hq0 : 0 < p.toReal :=
       ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp
     rw [norm_eq_sum hp, norm_eq_sum hp]
-    set a : Fin (k + 3) → ℝ := fun m ↦ ‖derivLp m (Nat.lt_succ_iff.1 m.2) u‖ ^ p.toReal
+    set a : Fin (k + 3) → ℝ := fun m ↦ ‖derivLp m (Nat.lt_succ_iff.1 m.isLt) u‖ ^ p.toReal
     have ha : ∀ m, 0 ≤ a m := fun m ↦ by positivity
-    calc (∑ i : Fin (k + 1), ‖derivLp i (Nat.lt_succ_iff.1 i.2) v‖ ^ p.toReal) ^
+    calc (∑ i : Fin (k + 1), ‖derivLp i (Nat.lt_succ_iff.1 i.isLt) v‖ ^ p.toReal) ^
           (1 / p.toReal)
         ≤ (∑ i : Fin (k + 1), (c : ℝ) ^ p.toReal * a i.succ.succ) ^ (1 / p.toReal) := by
           refine Real.rpow_le_rpow (by positivity) (Finset.sum_le_sum fun i _ ↦ ?_)
@@ -300,6 +309,7 @@ theorem norm_laplacian_apply_le (u : WkpSpace μ Ω p (k + 2) F) :
     ‖laplacian μ Ω p k F u‖ ≤ Module.finrank ℝ E * ‖u‖ :=
   norm_ofMemWkp_weakLaplacian_le u
 
+/-- The Laplacian on Sobolev spaces has norm at most the dimension of the space. -/
 theorem norm_laplacian_le : ‖laplacian μ Ω p k F‖ ≤ Module.finrank ℝ E :=
   LinearMap.mkContinuous_norm_le _ (Nat.cast_nonneg _) _
 

@@ -1,6 +1,5 @@
 import PDEResLib.ConvexIntegration.BuildingBlocks.MikadoDerivatives
 import PDEResLib.ConvexIntegration.Operators.DivergenceAlgebra
-import PDEResLib.ConvexIntegration.Torus.LpNorm
 
 /-!
 # Mikado building blocks: products, dilations, norms
@@ -95,8 +94,10 @@ theorem integral_mikadoQuad_nsmul_sub_one (hμ : 2 ≤ μ) (hab : a + b = d - 1)
     {l : ℕ} (hl : l ≠ 0) (j : Fin d) :
     ∫ y, (mikadoQuad P a b μ j ((l : ℝ) • y) - 1) ∂(vol (Fin d)) = 0 := by
   have hi : Integrable (fun y ↦ mikadoQuad P a b μ j ((l : ℝ) • y)) (vol (Fin d)) :=
-    integrable_vol_of_continuous ((contDiff_mikadoQuad P hμ j).comp (contDiff_const_smul _)).continuous
-  rw [integral_sub hi (integrable_const _), integral_const, integral_mikadoQuad_nsmul P hμ hab hd hl]
+    integrable_vol_of_continuous
+      ((contDiff_mikadoQuad P hμ j).comp (contDiff_const_smul _)).continuous
+  rw [integral_sub hi (integrable_const _), integral_const,
+    integral_mikadoQuad_nsmul P hμ hab hd hl]
   simp [measureReal_def, vol]
 
 /-- `‖mikadoQuad(λ·) − 1‖_{L¹} ≤ 2`. -/
@@ -189,7 +190,8 @@ theorem pd_mikadoDensity (hμ : 2 ≤ μ) (i j : Fin d) :
 theorem pd_mikadoDensity_self (hμ : 2 ≤ μ) (j : Fin d) : pd j (mikadoDensity P a μ j) = 0 := by
   rw [pd_mikadoDensity P hμ j j, pd_pipe_self P hμ j, smul_zero]
 
-/-- The constant `c'_r = ‖φ'‖_{L^r} ‖φ‖_{L^r}^{n−1}` of the derivative bound in dimension `n + 1`. -/
+/-- The constant `c'_r = ‖φ'‖_{L^r} ‖φ‖_{L^r}^{n−1}` of the derivative bound in dimension `n + 1`.
+-/
 noncomputable def pipeDerivConst (n : ℕ) (r : ℝ) : ℝ :=
   (∫ s, |deriv P.φ s| ^ r) ^ (1 / r) * (∫ s, |P.φ s| ^ r) ^ (((n : ℝ) - 1) / r)
 

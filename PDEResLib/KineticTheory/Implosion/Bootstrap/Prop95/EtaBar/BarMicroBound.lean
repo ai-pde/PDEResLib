@@ -1,9 +1,9 @@
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.MicroBoundGen
+import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Main.MicroBoundGen
 
 /-!
 # Proposition 9.5, (9.66)–(9.67): the microscopic part of the `E_{k+1,η̄}` inequality
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`, used for `boot_bar_deriv_bs`
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`, used for `boot_bar_deriv_bs`
 (`Prop95Bar.lean`). BCGJVY = Bedrossian–Chen–Gualdani–Ji–Vicol–Yang, arXiv 2602.05981, §9.5.3.
 
 `d/ds‖F̃_m‖²_{Y^{2k+2}_{η̄}}` by Theorem 6.3 at `η = η̄` (`λ_{η̄} = 0`, micro-ness at `s` only:

@@ -1,6 +1,4 @@
 import Mathlib.Analysis.Calculus.ContDiff.Defs
-import Mathlib.Topology.EMetricSpace.Lipschitz
-import Mathlib.Analysis.Normed.Module.Basic
 
 /-!
 # Lipschitz, `C^k` and graph boundaries

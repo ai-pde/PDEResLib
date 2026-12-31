@@ -1,7 +1,4 @@
-import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.ConvolutionL2Fourier
-import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleySquareL2
-import Mathlib.MeasureTheory.Group.LIntegral
 
 /-!
 # Convolution with a bounded kernel and the convolution theorem (Calderón–Zygmund bridge)
@@ -36,7 +33,8 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-! ### Convolution with a bounded kernel -/
 
-/-- The convolution integrand `y ↦ K(x − y) h(y)` is integrable for bounded measurable `K`, integrable `h`. -/
+/-- The convolution integrand `y ↦ K(x − y) h(y)` is integrable for bounded measurable `K`,
+integrable `h`. -/
 theorem integrable_conv_integrand {K h : V → ℂ} {M : ℝ} (hKm : AEStronglyMeasurable K volume)
     (hK : ∀ x, ‖K x‖ ≤ M) (hh : Integrable h) (x : V) :
     Integrable (fun y ↦ K (x - y) * h y) :=
@@ -60,15 +58,19 @@ theorem conv_add {K h₁ h₂ : V → ℂ} {M : ℝ} (hKm : AEStronglyMeasurable
     conv K (h₁ + h₂) = conv K h₁ + conv K h₂ := by
   funext x
   simp only [conv, Pi.add_apply, mul_add]
-  exact integral_add (integrable_conv_integrand hKm hK hh₁ x) (integrable_conv_integrand hKm hK hh₂ x)
+  exact integral_add (integrable_conv_integrand hKm hK hh₁ x)
+    (integrable_conv_integrand hKm hK hh₂ x)
 
+/-- Convolution with a bounded kernel is compatible with differences. -/
 theorem conv_sub {K h₁ h₂ : V → ℂ} {M : ℝ} (hKm : AEStronglyMeasurable K volume)
     (hK : ∀ x, ‖K x‖ ≤ M) (hh₁ : Integrable h₁) (hh₂ : Integrable h₂) :
     conv K (h₁ - h₂) = conv K h₁ - conv K h₂ := by
   funext x
   simp only [conv, Pi.sub_apply, mul_sub]
-  exact integral_sub (integrable_conv_integrand hKm hK hh₁ x) (integrable_conv_integrand hKm hK hh₂ x)
+  exact integral_sub (integrable_conv_integrand hKm hK hh₁ x)
+    (integrable_conv_integrand hKm hK hh₂ x)
 
+/-- The convolution with a function cut off to `s` is the integral over `s`. -/
 theorem conv_indicator_eq_setIntegral (K h : V → ℂ) {s : Set V} (hs : MeasurableSet s) (x : V) :
     conv K (s.indicator h) x = ∫ y in s, K (x - y) * h y := by
   unfold conv

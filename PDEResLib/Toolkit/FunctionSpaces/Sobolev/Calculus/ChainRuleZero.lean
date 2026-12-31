@@ -57,6 +57,8 @@ private theorem norm_iteratedFDeriv_one_sub_weakIteratedFDeriv_one (φ f : E →
   rw [h, LinearIsometryEquiv.norm_map]
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/-- Composing with a linear isometry in the target does not change the `L^p` norm. -/
 private theorem eLpNorm_comp_linearIsometryEquiv {G H : Type*}
     [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup H] [NormedSpace ℝ H]
     (T : G ≃ₗᵢ[ℝ] H) (g : E → G) (ν : Measure E) :
@@ -166,6 +168,9 @@ private theorem memWkpZero_of_contDiff (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : E �
 
 variable {G : F → H} {C : ℝ} {u : E → F}
 
+omit [FiniteDimensional ℝ E] [BorelSpace E] [CompleteSpace F] [CompleteSpace H] in
+/-- If bounded operators `A n` tend to zero almost everywhere and `D` is in `L^p`, then `A n ∘ D`
+tends to zero in `L^p`. -/
 private theorem tendsto_eLpNorm_comp_of_tendsto_zero
     {A : ℕ → E → F →L[ℝ] H} {D : E → E →L[ℝ] F} {ν : Measure E}
     (hp : p ≠ ⊤) (hD : MemLp D p ν) {C : ℝ}

@@ -56,7 +56,7 @@ theorem exists_weakSolution (G : GelfandTriple V H) (B : Basis G) {a : ℝ → V
       rw [← real_inner_self_eq_norm_sq, MeasureTheory.L2.inner_def]
       exact integral_congr_ae ((hx m).mono fun t ht ↦ by
         simp only [ht, real_inner_self_eq_norm_sq])
-    have h2 := galerkin_energy B ha hT hf (hyc m) (hy0 m) (hyac m) (hyd m)
+    have h2 := galerkin_energy B ha hT.le hf (hyc m) (hy0 m) (hyac m) (hyd m)
     apply Real.le_sqrt_of_sq_le
     rw [h1, hC, le_div_iff₀ hθ]
     linarith
@@ -104,7 +104,7 @@ theorem exists_weakSolution (G : GelfandTriple V H) (B : Basis G) {a : ℝ → V
         = (∫ t in Ioc (0 : ℝ) T, φ t * f t (B.w k)) + φ 0 * ⟪u₀, G.ι (B.w k)⟫ := by
       refine eventually_atTop.2 ⟨k + 1, fun n hn ↦ ?_⟩
       have hk : k < s n := lt_of_lt_of_le (Nat.lt_of_succ_le hn) hs.le_apply
-      have htest := galerkin_tested B hT ha.bound ha.meas hf (hyc (s n)) (hy0 (s n))
+      have htest := galerkin_tested B hT.le ha.bound ha.meas hf (hyc (s n)) (hy0 (s n))
         (hyac (s n)) (hyd (s n)) ⟨k, hk⟩ hφ
       have e1 : ∫ t in Ioc (0 : ℝ) T, g₁ t (x (s n) t)
           = -(∫ t in Ioc (0 : ℝ) T, deriv φ t * ⟪G.ι (B.approx (y (s n) t)), G.ι (B.w k)⟫) := by
@@ -175,7 +175,8 @@ theorem exists_weakSolution (G : GelfandTriple V H) (B : Basis G) {a : ℝ → V
   obtain ⟨Λ₃, hΛ₃⟩ := exists_clm_of_integral' (μ := μ) (fun t ↦ φ t • f t)
     (fun z ↦ by
       have hfz : AEStronglyMeasurable (fun t ↦ f t z) μ :=
-        (ContinuousLinearMap.apply ℝ ℝ z).continuous.comp_aestronglyMeasurable hf.aestronglyMeasurable
+        (ContinuousLinearMap.apply ℝ ℝ z).continuous.comp_aestronglyMeasurable
+          hf.aestronglyMeasurable
       exact (hφ.1.continuous.aestronglyMeasurable.mul hfz).congr (ae_of_all _ fun t ↦ by simp))
     (fun t ↦ Cφ * ‖f t‖) (hfint.const_mul _)
     (hbd.mono fun t ht z ↦ by

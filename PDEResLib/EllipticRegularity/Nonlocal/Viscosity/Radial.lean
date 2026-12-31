@@ -1,6 +1,5 @@
 import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.Operator
-import PDEResLib.EllipticRegularity.Affine
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import PDEResLib.EllipticRegularity.Foundations.Geometry.Affine
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
@@ -33,7 +32,7 @@ theorem integrable_of_integral_ne_zero {α : Type*} [MeasurableSpace α] {μ : M
   by_contra hf; exact h (integral_undef hf)
 
 /-- `∫_{B_r} |y|^{b−d} dy = d |B_1| r^b / b`. -/
-theorem integral_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
+theorem integral_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 ≤ r) :
     ∫ y in ball (0 : E) r, ‖y‖ ^ (b - d) = d * volume.real (ball (0 : E) 1) * r ^ b / b := by
   have := nontrivial_euclidean hd
   rw [← integral_indicator measurableSet_ball]
@@ -50,7 +49,7 @@ theorem integral_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
     refine setIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
     rw [← Real.rpow_natCast, ← Real.rpow_add hs.1, Nat.cast_sub (by omega)]
     congr 1; push_cast; ring
-  rw [h2, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hr.le,
+  rw [h2, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hr,
     integral_rpow (Or.inl (by linarith)), sub_add_cancel, Real.zero_rpow hb.ne', sub_zero,
     nsmul_eq_mul, smul_eq_mul]
   ring
@@ -59,7 +58,7 @@ theorem integral_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
 theorem integrableOn_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
     IntegrableOn (fun y : E ↦ ‖y‖ ^ (b - d)) (ball 0 r) :=
   integrable_of_integral_ne_zero (by
-    rw [integral_ball_rpow hd hb hr]
+    rw [integral_ball_rpow hd hb hr.le]
     have := volume_real_ball_pos d
     have : (0 : ℝ) < d := by exact_mod_cast hd
     positivity)
@@ -117,7 +116,7 @@ theorem integral_ball_kernel_sq (hd : 0 < d) {σ r : ℝ} (hσ : σ < 2) (hr : 0
       d * volume.real (ball (0 : E) 1) * r ^ (2 - σ) := by
   rw [setIntegral_congr_ae measurableSet_ball
       ((ae_ne_zero hd).mono fun y hy _ ↦ sq_mul_nlKernel hy),
-    integral_ball_rpow hd (by linarith) hr]
+    integral_ball_rpow hd (by linarith) hr.le]
   field_simp [(by linarith : (2 : ℝ) - σ ≠ 0)]
 
 /-- Integrability of `|y|² |y|^{−d−σ}` on balls (`σ < 2`). -/
@@ -152,7 +151,7 @@ theorem measurableSet_dyRing (r₀ : ℝ) (j : ℕ) : MeasurableSet (dyRing d r�
     (measurableSet_lt measurable_norm measurable_const)
 
 /-- The annulus is the disjoint union of the first `K` rings. -/
-theorem lintegral_dyAnnulus {r₀ : ℝ} (hr₀ : 0 < r₀) (f : E → ℝ≥0∞) (K : ℕ) :
+theorem lintegral_dyAnnulus {r₀ : ℝ} (hr₀ : 0 ≤ r₀) (f : E → ℝ≥0∞) (K : ℕ) :
     ∫⁻ y in dyAnnulus d r₀ K, f y = ∑ j ∈ Finset.range K, ∫⁻ y in dyRing d r₀ j, f y := by
   induction K with
   | zero =>
@@ -165,9 +164,9 @@ theorem lintegral_dyAnnulus {r₀ : ℝ} (hr₀ : 0 < r₀) (f : E → ℝ≥0�
       ext y
       simp only [dyAnnulus, dyRing, mem_ofPred_eq, mem_union]
       have h1 : r₀ / 2 ^ (K + 1) ≤ r₀ / 2 ^ K :=
-        div_le_div_of_nonneg_left hr₀.le (by positivity) (pow_le_pow_right₀ (by norm_num)
+        div_le_div_of_nonneg_left hr₀ (by positivity) (pow_le_pow_right₀ (by norm_num)
           (Nat.le_succ K))
-      have h2 : r₀ / 2 ^ K ≤ r₀ := div_le_self hr₀.le (one_le_pow₀ (by norm_num))
+      have h2 : r₀ / 2 ^ K ≤ r₀ := div_le_self hr₀ (one_le_pow₀ (by norm_num))
       constructor
       · rintro ⟨ha, hb⟩
         by_cases hc : r₀ / 2 ^ K ≤ ‖y‖

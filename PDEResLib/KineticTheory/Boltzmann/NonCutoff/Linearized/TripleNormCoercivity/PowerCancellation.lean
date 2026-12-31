@@ -67,7 +67,7 @@ theorem HasAngularTailBound.exists_enorm_cancellationKernel_power_le
       have hcos := Real.one_sub_sq_div_two_le_cos (x := θ / 2)
       calc
         _ ≤ (L : ℝ) * (θ ^ 2 / 8) :=
-          mul_le_mul_of_nonneg_left (by nlinarith) L.2
+          mul_le_mul_of_nonneg_left (by nlinarith) L.val_nonneg
         _ = _ := by ring
     rw [cancellationIntegrand_power_eq γ K.ang hr ht', eNorm_mul, eNorm_mul,
       ← ofReal_norm (r ^ γ), Real.norm_of_nonneg (Real.rpow_nonneg hr _),

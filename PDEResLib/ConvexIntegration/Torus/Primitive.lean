@@ -102,7 +102,8 @@ lemma contDiff_prim_integrand {k : WithTop ℕ∞} (hc : ContDiff ℝ k h) (j : 
     ContDiff ℝ k fun q : (ι → ℝ) × ℝ ↦ (q.1 j) • h (q.1 + (q.1 j * (q.2 - 1)) • unitVec j) :=
   ((contDiff_apply ℝ (fun _ ↦ ℝ) j).comp contDiff_fst).smul
     (hc.comp (contDiff_fst.add
-      ((((contDiff_apply ℝ (fun _ ↦ ℝ) j).comp contDiff_fst).mul (contDiff_snd.sub contDiff_const)).smul
+      ((((contDiff_apply ℝ (fun _ ↦ ℝ) j).comp contDiff_fst).mul
+      (contDiff_snd.sub contDiff_const)).smul
         contDiff_const)))
 
 /-- If `h` is of differentiability order `k`, then `prim j h` is of differentiability order `k`.
@@ -118,8 +119,10 @@ theorem contDiff_prim {k : ℕ} (hc : ContDiff ℝ k h) (j : ι) : ContDiff ℝ 
 theorem contDiff_prim_smooth (hc : ContDiff ℝ ∞ h) (j : ι) : ContDiff ℝ ∞ (prim j h) :=
   contDiff_infty.2 fun k ↦ contDiff_prim (hc.of_le (by exact_mod_cast le_top)) j
 
+omit [Fintype ι] in
 /-- If `h` is continuous, then `prim j h` is continuous. -/
-theorem continuous_prim (hc : Continuous h) (j : ι) : Continuous (prim j h) := by
+theorem continuous_prim [Finite ι] (hc : Continuous h) (j : ι) : Continuous (prim j h) := by
+  have := Fintype.ofFinite ι
   have : prim j h = fun x ↦ ∫ s in Icc (0 : ℝ) 1,
       (fun q : (ι → ℝ) × ℝ ↦ (q.1 j) • h (q.1 + (q.1 j * (q.2 - 1)) • unitVec j)) (x, s) :=
     funext fun x ↦ prim_eq_integral_Icc x
@@ -172,7 +175,8 @@ theorem pd_prim_of_ne (hc : ContDiff ℝ 1 h) {i : ι} (hij : i ≠ j) :
   have hΦ : ContDiff ℝ 1 Φ := contDiff_prim_integrand hc j
   have hprim : prim j h = fun x ↦ ∫ s in Icc (0 : ℝ) 1, Φ (x, s) :=
     funext fun x ↦ prim_eq_integral_Icc x
-  have hd : HasFDerivAt (prim j h) (∫ s in Icc (0 : ℝ) 1, ParametricIntegral.partialX Φ (x, s)) x := by
+  have hd : HasFDerivAt (prim j h)
+      (∫ s in Icc (0 : ℝ) 1, ParametricIntegral.partialX Φ (x, s)) x := by
     rw [hprim]; exact ParametricIntegral.hasFDerivAt_integral_Icc hΦ x
   have hint : Integrable (fun s ↦ ParametricIntegral.partialX Φ (x, s)) ParametricIntegral.μI :=
     ParametricIntegral.integrable_integrand
@@ -203,6 +207,7 @@ theorem pd_prim_of_ne (hc : ContDiff ℝ 1 h) {i : ι} (hij : i ≠ j) :
     fderiv_comp x hhd hψ.differentiableAt, hψ.fderiv]
   simp [ContinuousLinearMap.comp_apply, hij, pd]
 
+omit [Fintype ι] in
 /-- On the cube, `|prim j h| ≤ avg j |h|` for periodic `h`. -/
 theorem norm_prim_le_avg (hh : IsPeriodic h) (hc : Continuous h) {x : ι → ℝ} (hx : x ∈ cube ι) :
     ‖prim j h x‖ ≤ avg j (fun y ↦ ‖h y‖) x := by

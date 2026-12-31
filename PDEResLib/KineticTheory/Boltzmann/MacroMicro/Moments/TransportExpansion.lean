@@ -31,6 +31,7 @@ def MacroCoefficients.field (a : MacroCoefficients) (v : Vel 3) : ℝ :=
 def MacroCoefficients.scale (r : ℝ) (a : MacroCoefficients) : MacroCoefficients :=
   ⟨r * a.density, fun j ↦ r * a.momentum j, r * a.energy⟩
 
+/-- Scaling the coefficients scales the macroscopic field. -/
 @[simp] theorem MacroCoefficients.scale_field (r : ℝ) (a : MacroCoefficients) (v : Vel 3) :
     (a.scale r).field v = r * a.field v := by
   simp only [scale, field, polynomial, mul_assoc]
@@ -75,6 +76,7 @@ def macroTransportMomentCoefficients (dt : MacroCoefficients) (dx : Fin 3 → Ma
   | .inr (.inr (.inr (.inl i))) => dt.momentum i + (dx i).density
   | .inr (.inr (.inr (.inr ()))) => dt.density
 
+/-- The squared norm in three coordinates. -/
 private theorem vel_norm_sq_fin3 (v : Vel 3) : ‖v‖ ^ 2 = v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
   rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_three]
   simp [Real.norm_eq_abs, sq_abs]

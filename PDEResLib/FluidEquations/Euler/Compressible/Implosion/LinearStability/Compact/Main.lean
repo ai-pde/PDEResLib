@@ -1,5 +1,3 @@
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact.Rellich
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact.Multiplier
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact.Proof
 
 /-!

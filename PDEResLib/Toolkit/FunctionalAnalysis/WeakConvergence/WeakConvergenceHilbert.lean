@@ -1,6 +1,4 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.WeakConvergenceSequences
-import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
-import Mathlib.Analysis.InnerProductSpace.Dual
 
 /-!
 # Weak convergence in Hilbert spaces: basic calculus
@@ -15,7 +13,7 @@ functional `ℓ`) we record:
 * weak lower semicontinuity of the norm `‖u‖ ≤ liminf ‖uⱼ‖`
   (`WeakTendsto.norm_le_of_frequently`, `WeakTendsto.norm_le_liminf`);
 * weak convergence plus convergence of norms gives strong convergence
-  (`WeakTendsto.tendsto_of_tendsto_norm`, `WeakTendsto.tendsto_of_tendsto_norm_sq`).
+  (`WeakTendsto.tendsto_of_tendsto_norm`).
 -/
 
 open Filter Topology

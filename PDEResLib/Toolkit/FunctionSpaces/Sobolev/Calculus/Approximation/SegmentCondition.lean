@@ -178,8 +178,9 @@ private theorem isTestApprox_sum {ι : Type*} (s : Finset ι) {g w : ι → E �
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
     exact ⟨(hg a ha').add h1, (h a ha').add (hg a ha') h1 h2 hp⟩
 
+omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- Approximability passes to limits in `W^{k,p}(Ω)`. -/
-private theorem IsTestApprox.of_approx (hp : 1 ≤ p) (hf : MemWkp μ Ω p k f)
+private theorem IsTestApprox.of_approx (hp : 1 ≤ p)
     (h : ∀ ε : ℝ, 0 < ε → ∃ g, MemWkp μ Ω p k g ∧ IsTestApprox μ Ω p k g T v ∧ ∀ j ≤ k,
       eLpNorm (fun x ↦ weakIteratedFDeriv μ Ω j g x - weakIteratedFDeriv μ Ω j f x) p
         (μ.restrict Ω) ≤ ENNReal.ofReal ε) :
@@ -231,10 +232,11 @@ private def transMoll (μ : Measure E) (g : E → F) (a : E) (n : ℕ) : E → F
   (bumpOfRadius E (1 / ((n : ℝ) + 1))).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ]
     fun x ↦ g (x + a)
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [μ.IsAddHaarMeasure] in
 /-- If `∀ x, g x ≠ 0 → x ∈ S`, then the support of `transMoll μ g a n` is contained in `thickening
 (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut ((· + a) ⁻¹' S)`. -/
-private theorem support_transMoll_subset {S : Set E} (hgS : ∀ x, g x ≠ 0 → x ∈ S) (a : E)
+private theorem support_transMoll_subset [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    {S : Set E} (hgS : ∀ x, g x ≠ 0 → x ∈ S) (a : E)
     (n : ℕ) :
     support (transMoll μ g a n) ⊆
       thickening (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut ((· + a) ⁻¹' S) := by
@@ -253,9 +255,10 @@ private theorem contDiff_transMoll (hg : MemLp g p μ) (hp : 1 ≤ p) (a : E) (n
     _ (bumpOfRadius E (1 / ((n : ℝ) + 1))).contDiff_normed
     ((hg.comp_measurePreserving (measurePreserving_add_right μ a)).locallyIntegrable hp)
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [μ.IsAddHaarMeasure] in
 /-- If `S` is compact and `∀ x, g x ≠ 0 → x ∈ S`, then `transMoll μ g a n` has compact support. -/
-private theorem hasCompactSupport_transMoll {S : Set E} (hS : IsCompact S)
+private theorem hasCompactSupport_transMoll [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    {S : Set E} (hS : IsCompact S)
     (hgS : ∀ x, g x ≠ 0 → x ∈ S) (a : E) (n : ℕ) : HasCompactSupport (transMoll μ g a n) :=
   HasCompactSupport.intro ((Homeomorph.addRight a).isCompact_preimage.2 hS).cthickening
     fun _ hx ↦ notMem_support.1 fun h ↦ hx (thickening_subset_cthickening _ _
@@ -575,7 +578,7 @@ theorem exists_segment_partition (hΩ : HasSegmentCondition (Ω : Set E)) (R : �
         (mem_interior_iff_mem_nhds.2 (hV x hxf))
   obtain ⟨b, hbI, hbfin, hbcov⟩ := hfr.elim_finite_subcover_image hWo hcov
   set s := hbfin.toFinset
-  have hsI : ∀ i : s, (i : Option E) ∈ I := fun i ↦ hbI (hbfin.mem_toFinset.1 i.2)
+  have hsI : ∀ i : s, (i : Option E) ∈ I := fun i ↦ hbI (hbfin.mem_toFinset.1 i.property)
   obtain ⟨ψ, hψs, hψc, -, hψ1, hψnone, hψsome⟩ := exists_smooth_partition_of_frontier_subset hb
     (fun i : s ↦ W i) (fun i ↦ hWo _ (hsI i)) fun x hx ↦ by
       obtain ⟨o, ho, hxo⟩ := mem_iUnion₂.1 (hbcov hx)
@@ -648,11 +651,13 @@ private theorem isTestApprox_of_ae_eq_zero (hp : 1 ≤ p) (hp' : p ≠ ⊤)
         simp only [g]
         by_cases hxt : x ∈ tsupport (ψ i)
         · exact indicator_of_mem (show x ∈ (Ω : Set E) ∩ S i from ⟨hxΩ, hxt, hxR⟩) _
-        · rw [indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i ↦ hxt h.2.1), image_eq_zero_of_notMem_tsupport hxt,
+        · rw [indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i ↦ hxt h.2.1),
+            image_eq_zero_of_notMem_tsupport hxt,
             zero_smul]
       simp only [hgx, ← Finset.sum_smul, hψ1 x ⟨subset_closure hxΩ, hxR⟩, one_smul]
     · rw [hx hxR]
-      exact Finset.sum_eq_zero fun i _ ↦ indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i ↦ hxR h.2.2) _
+      exact Finset.sum_eq_zero fun i _ ↦
+      indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i ↦ hxR h.2.2) _
   · rw [Finset.sum_apply]
     rcases hT with rfl | ⟨rfl, hcl, -, -⟩
     · exact absurd hx (notMem_empty x)
@@ -766,7 +771,7 @@ private theorem isTestApprox_of_segmentCondition (hf : MemWkp μ Ω p k f) (hp :
   set b : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩
   have hχ1 : ∀ x : E, ‖x‖ ≤ 1 → b x = 1 := fun x hx ↦
     b.one_of_mem_closedBall (mem_closedBall_zero_iff.2 hx)
-  refine IsTestApprox.of_approx hp hf fun ε hε ↦ ?_
+  refine IsTestApprox.of_approx hp fun ε hε ↦ ?_
   have hlim := fun j (hj : j ≤ k) ↦ hf.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub hp'
     b.contDiff b.hasCompactSupport hχ1 hj
   obtain ⟨m, hm⟩ := ((eventually_all_finset (Finset.range (k + 1))).2 fun j hj ↦

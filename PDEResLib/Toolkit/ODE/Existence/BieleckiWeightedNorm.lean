@@ -1,9 +1,3 @@
-import Mathlib.Topology.MetricSpace.Contracting
-import Mathlib.Topology.ContinuousMap.Compact
-import Mathlib.Topology.Order.ProjIcc
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Basic
 import PDEResLib.Toolkit.ODE.Existence.LipschitzGlobalExistence
 
 /-!
@@ -80,9 +74,11 @@ projection onto `[0, T]`): removing the weight `e^{-κ s}`. -/
 noncomputable def unweight (w : C(Icc 0 T, E)) : ℝ → E :=
   fun s ↦ Real.exp (κ * s) • IccExtend hT w s
 
+/-- The function with the exponential weight removed is continuous. -/
 theorem continuous_unweight (w : C(Icc 0 T, E)) : Continuous (unweight hT κ w) :=
   (Real.continuous_exp.comp (continuous_const.mul continuous_id)).smul w.continuous.Icc_extend'
 
+/-- On `[0, T]`, removing the weight multiplies by `exp (κ s)`. -/
 theorem unweight_of_mem (w : C(Icc 0 T, E)) {s : ℝ} (hs : s ∈ Icc 0 T) :
     unweight hT κ w s = Real.exp (κ * s) • w ⟨s, hs⟩ := by
   simp only [unweight, IccExtend_of_mem hT w hs]
@@ -112,6 +108,7 @@ noncomputable def picardMap (hf : Continuous f) (x₀ : E) (w : C(Icc 0 T, E)) :
         τ).hasDerivAt.continuousAt
     exact hc.comp continuous_subtypeVal⟩
 
+/-- Formula for the weighted Picard map. -/
 theorem picardMap_apply (hf : Continuous f) (x₀ : E) (w : C(Icc 0 T, E)) (t : Icc 0 T) :
     picardMap hT κ hf x₀ w t =
       Real.exp (-(κ * t)) • (x₀ + ∫ s in (0 : ℝ)..(t : ℝ), f (unweight hT κ w s)) := rfl
@@ -179,10 +176,10 @@ theorem contractingWith_picardMap {K : ℝ≥0} (hf : LipschitzWith K f) (hκ : 
       (picardMap hT κ hf.continuous x₀) := by
   have hκ0 : 0 < κ := lt_of_le_of_lt K.coe_nonneg hκ
   refine ⟨?_, LipschitzWith.of_dist_le_mul fun w₁ w₂ ↦ ?_⟩
-  · show (K : ℝ) / κ < 1
+  · change (K : ℝ) / κ < 1
     rwa [div_lt_one hκ0]
   · rw [dist_eq_norm, dist_eq_norm]
-    show ‖_‖ ≤ (K / κ) * ‖w₁ - w₂‖
+    change ‖_‖ ≤ (K / κ) * ‖w₁ - w₂‖
     rw [ContinuousMap.norm_le _ (mul_nonneg (div_nonneg K.coe_nonneg hκ0.le) (norm_nonneg _))]
     intro t
     rw [sub_apply]
@@ -237,18 +234,18 @@ theorem exists_unique_solution_Icc {K : ℝ≥0} (hf : LipschitzWith K f) (x₀ 
     abel
   -- … hence its weighted version is a fixed point of `Ψ`, so it is `w`
   have hβc' : Continuous fun t : Icc 0 T ↦ β t :=
-    hβc.comp_continuous continuous_subtypeVal fun t ↦ t.2
+    hβc.comp_continuous continuous_subtypeVal fun t ↦ t.property
   set wβ : C(Icc 0 T, E) := ⟨fun t ↦ Real.exp (-(κ * t)) • β t,
     (Real.continuous_exp.comp (continuous_const.mul continuous_subtypeVal).neg).smul hβc'⟩
     with hwβ
   have hunw : ∀ s ∈ Icc (0 : ℝ) T, unweight hT κ wβ s = β s := by
     intro s hs
     rw [unweight_of_mem hT κ wβ hs]
-    show Real.exp (κ * s) • (Real.exp (-(κ * s)) • β s) = β s
+    change Real.exp (κ * s) • (Real.exp (-(κ * s)) • β s) = β s
     rw [smul_smul, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_smul]
   have hfix : Ψ wβ = wβ := by
     ext ⟨t, ht⟩
-    show Real.exp (-(κ * t)) • (x₀ + ∫ s in (0 : ℝ)..t, f (unweight hT κ wβ s)) =
+    change Real.exp (-(κ * t)) • (x₀ + ∫ s in (0 : ℝ)..t, f (unweight hT κ wβ s)) =
       Real.exp (-(κ * t)) • β t
     rw [hβ_eq t ht]
     congr 2
@@ -289,7 +286,7 @@ theorem exists_forall_hasDerivWithinAt_Ici_of_forall_Icc {f : E → E} {a : ℝ}
   have ht' : a ≤ t := ht
   have h1 : HasDerivWithinAt (α (t + 2)) (f (α (t + 2) t)) (Ici a) t :=
     (hα (t + 2) (by linarith) t ⟨ht', by linarith⟩).mono_of_mem_nhdsWithin
-      (Icc_mem_nhdsWithin_Ici_left_of_lt ht' (by linarith))
+      (Icc_mem_nhdsWithin_Ici_left_of_lt (by linarith))
   have hev : (fun s ↦ α (s + 1) s) =ᶠ[𝓝[Ici a] t] α (t + 2) := by
     filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by linarith : t < t + 1)),
       self_mem_nhdsWithin] with s hs1 hs2
@@ -297,7 +294,7 @@ theorem exists_forall_hasDerivWithinAt_Ici_of_forall_Icc {f : E → E} {a : ℝ}
       ⟨hs2, by linarith⟩
   have hteq : α (t + 1) t = α (t + 2) t :=
     hcompat (t + 1) (t + 2) (by linarith) (by linarith) ⟨ht', by linarith⟩
-  show HasDerivWithinAt (fun s ↦ α (s + 1) s) (f (α (t + 1) t)) (Ici a) t
+  change HasDerivWithinAt (fun s ↦ α (s + 1) s) (f (α (t + 1) t)) (Ici a) t
   rw [hteq]
   exact h1.congr_of_eventuallyEq hev hteq
 

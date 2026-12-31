@@ -38,7 +38,8 @@ def weightedSchwartzToLp (w : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
 x ^ w * f x` almost everywhere with respect to `volume`. -/
 theorem coeFn_weightedSchwartzToLp (w : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (f : 𝓢(E, ℝ)) :
     ⇑(weightedSchwartzToLp w p f) =ᵐ[volume] fun x ↦ bracket x ^ w * f x := by
-  filter_upwards [(weightedSchwartzCLM w f).coeFn_toLp (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne' volume] with x hx
+  filter_upwards [(weightedSchwartzCLM w f).coeFn_toLp (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
+    volume] with x hx
   exact hx.trans (weightedSchwartzCLM_apply w f x)
 
 /-- The norm of `weightedSchwartzToLp w p f` equals `(eLpNorm (fun x ↦ bracket x ^ w * f x) p
@@ -137,23 +138,23 @@ theorem norm_weightedSchwartzToIntersection (w₁ w₂ : ℝ) (f : 𝓢(E, ℝ))
 theorem denseRange_weightedSchwartzToIntersection (w₁ w₂ : ℝ) :
     DenseRange (weightedSchwartzToIntersection (E := E) w₁ w₂) := by
   intro u
-  let f (x : E) : ℝ := u.1.snd x / bracket x ^ w₂
+  let f (x : E) : ℝ := u.val.snd x / bracket x ^ w₂
   have hf : AEStronglyMeasurable f (volume : Measure E) := by
     let W : E → ℝ := fun x ↦ (bracket x ^ w₂)⁻¹
     have hW : Continuous W :=
       (continuous_bracket_rpow w₂).inv₀ fun x ↦ (bracket_rpow_pos x w₂).ne'
-    have hmul : AEStronglyMeasurable ((u.1.snd : E → ℝ) * W) (volume : Measure E) :=
-      (Lp.aestronglyMeasurable u.1.snd).mul hW.aestronglyMeasurable
-    have he : f = (u.1.snd : E → ℝ) * W := funext fun x ↦ div_eq_mul_inv _ _
+    have hmul : AEStronglyMeasurable ((u.val.snd : E → ℝ) * W) (volume : Measure E) :=
+      (Lp.aestronglyMeasurable u.val.snd).mul hW.aestronglyMeasurable
+    have he : f = (u.val.snd : E → ℝ) * W := funext fun x ↦ div_eq_mul_inv _ _
     exact he.symm ▸ hmul
-  have he₁ : (fun x ↦ bracket x ^ w₁ * f x) =ᵐ[volume] u.1.fst := by
-    have hu : (u.1.fst : E → ℝ) =ᵐ[volume] fun x ↦ bracket x ^ w₁ * f x := u.2
+  have he₁ : (fun x ↦ bracket x ^ w₁ * f x) =ᵐ[volume] u.val.fst := by
+    have hu : (u.val.fst : E → ℝ) =ᵐ[volume] fun x ↦ bracket x ^ w₁ * f x := u.property
     exact hu.symm
-  have he₂ : (fun x ↦ bracket x ^ w₂ * f x) =ᵐ[volume] u.1.snd := ae_of_all _ fun x ↦ by
+  have he₂ : (fun x ↦ bracket x ^ w₂ * f x) =ᵐ[volume] u.val.snd := ae_of_all _ fun x ↦ by
     dsimp only [f]
     rw [mul_div_left_comm, div_self (bracket_rpow_pos x _).ne', mul_one]
-  have h₁ := MemLp.ae_eq he₁.symm (Lp.memLp u.1.fst)
-  have h₂ := MemLp.ae_eq he₂.symm (Lp.memLp u.1.snd)
+  have h₁ := MemLp.ae_eq he₁.symm (Lp.memLp u.val.fst)
+  have h₂ := MemLp.ae_eq he₂.symm (Lp.memLp u.val.snd)
   refine (Metric.mem_closure_iff).2 fun ε hε ↦ ?_
   obtain ⟨g, -, hg₁, hg₂⟩ := exists_schwartz_weighted_one_two_sub_lt
     (fun x ↦ bracket x ^ w₁) (fun x ↦ bracket x ^ w₂) (continuous_bracket_rpow _)
@@ -161,11 +162,11 @@ theorem denseRange_weightedSchwartzToIntersection (w₁ w₂ : ℝ) :
     (show 0 < ε / 2 by positivity)
   refine ⟨weightedSchwartzToIntersection w₁ w₂ g, ⟨g, rfl⟩, ?_⟩
   rw [dist_comm, dist_eq_norm, norm_sub_rev]
-  change ‖u.1 - WithLp.toLp 1 (weightedSchwartzToLp w₁ 1 g,
+  change ‖u.val - WithLp.toLp 1 (weightedSchwartzToLp w₁ 1 g,
     weightedSchwartzToLp w₂ 2 g)‖ < ε
   rw [WithLp.prod_norm_eq_of_L1]
-  change ‖u.1.fst - weightedSchwartzToLp w₁ 1 g‖ +
-    ‖u.1.snd - weightedSchwartzToLp w₂ 2 g‖ < ε
+  change ‖u.val.fst - weightedSchwartzToLp w₁ 1 g‖ +
+    ‖u.val.snd - weightedSchwartzToLp w₂ 2 g‖ < ε
   have hb (p : ℝ≥0∞) [Fact (1 ≤ p)] (w : ℝ) (v : Lp ℝ p (volume : Measure E))
       (he : (fun x ↦ bracket x ^ w * f x) =ᵐ[volume] v)
       (h : eLpNorm (fun x ↦ bracket x ^ w * (f x - g x)) p volume < ENNReal.ofReal (ε / 2)) :
@@ -176,6 +177,6 @@ theorem denseRange_weightedSchwartzToIntersection (w₁ w₂ : ℝ) :
     filter_upwards [he, coeFn_weightedSchwartzToLp w p g,
       Lp.coeFn_sub v (weightedSchwartzToLp w p g)] with x hx hy hz
     simp only [hz, Pi.sub_apply, ← hx, hy, mul_sub]
-  linarith [hb 1 w₁ u.1.fst he₁ hg₁, hb 2 w₂ u.1.snd he₂ hg₂]
+  linarith [hb 1 w₁ u.val.fst he₁ hg₁, hb 2 w₂ u.val.snd he₂ hg₂]
 
 end PDEResLib

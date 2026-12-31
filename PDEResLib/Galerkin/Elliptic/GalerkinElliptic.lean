@@ -30,7 +30,8 @@ structure EllipticForm (a : V →L[ℝ] V →L[ℝ] ℝ) (M α : ℝ) : Prop whe
   α_pos : 0 < α
 
 omit [CompleteSpace V] in
-/-- The Galerkin system on a finite-dimensional subspace `K` is solvable (injective ⇒ surjective). -/
+/-- The Galerkin system on a finite-dimensional subspace `K` is solvable (injective ⇒ surjective).
+-/
 private theorem galerkin_step {a : V →L[ℝ] V →L[ℝ] ℝ} {M α : ℝ} (ha : EllipticForm a M α)
     (K : Submodule ℝ V) [FiniteDimensional ℝ K] (ℓ : StrongDual ℝ V) :
     ∃ u ∈ K, ∀ v ∈ K, a u v = ℓ v := by

@@ -1,5 +1,4 @@
 import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
-import Mathlib.Tactic.FinCases
 
 /-!
 # Invariance of the Laplacian under isometries, translations and similarities
@@ -87,10 +86,10 @@ theorem laplacian_comp_sub_left (u : E → F) (x t : E) :
     Δ (fun s ↦ u (x - s)) t = Δ u (x - t) := by
   have h : (fun s ↦ u (x - s)) = fun s ↦ (u ∘ LinearIsometryEquiv.neg ℝ) (s + -x) := by
     funext s
-    show u (x - s) = u (-(s + -x))
+    change u (x - s) = u (-(s + -x))
     rw [neg_add_rev, neg_neg, sub_eq_add_neg]
   rw [h, laplacian_comp_add_right, laplacian_comp_linearIsometryEquiv]
-  show Δ u (-(t + -x)) = Δ u (x - t)
+  change Δ u (-(t + -x)) = Δ u (x - t)
   rw [neg_add_rev, neg_neg, sub_eq_add_neg]
 
 end Isometry
@@ -143,21 +142,23 @@ theorem laplacian_comp_const_smul_linearIsometryEquiv_eq_zero_on {u : E → ℝ}
     ∀ p ∈ (fun y ↦ c • A y) ⁻¹' D, Δ (fun y ↦ u (c • A y)) p = 0 :=
   fun _ hp ↦ laplacian_comp_const_smul_linearIsometryEquiv_eq_zero hc A (h _ hp)
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- The similarity `y ↦ c • A y` is smooth. -/
-theorem contDiff_const_smul_linearIsometryEquiv (c : ℝ) (A : E ≃ₗᵢ[ℝ] E) {n : WithTop ℕ∞} :
+theorem contDiff_const_smul_linearIsometryEquiv [NormedSpace ℝ E]
+    (c : ℝ) (A : E ≃ₗᵢ[ℝ] E) {n : WithTop ℕ∞} :
     ContDiff ℝ n (fun y : E ↦ c • A y) :=
   A.toContinuousLinearEquiv.contDiff.const_smul c
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- The similarity `y ↦ c • A y` is continuous. -/
-theorem continuous_const_smul_linearIsometryEquiv (c : ℝ) (A : E ≃ₗᵢ[ℝ] E) :
+theorem continuous_const_smul_linearIsometryEquiv [NormedSpace ℝ E] (c : ℝ) (A : E ≃ₗᵢ[ℝ] E) :
     Continuous (fun y : E ↦ c • A y) :=
   A.continuous.const_smul c
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- `C²` regularity in `D` pulls back along a smooth map to its preimage. -/
-theorem contDiffOn_comp_preimage {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+theorem contDiffOn_comp_preimage [NormedSpace ℝ E]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {T : F → E} (hT : ContDiff ℝ 2 T) {u : E → ℝ} {D : Set E}
     (hu : ContDiffOn ℝ 2 u D) : ContDiffOn ℝ 2 (u ∘ T) (T ⁻¹' D) :=
   hu.comp hT.contDiffOn (mapsTo_preimage T D)

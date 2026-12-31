@@ -117,9 +117,10 @@ theorem abs_bracket_rpow_sub_le (ξ η : E) (m : ℝ) :
             (bracket_rpow_pos _ _).le) (bracket_rpow_pos _ _).le))
     _ = _ := by ring
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- `⟨c ξ⟩ ≤ ⟨ξ⟩` for `|c| ≤ 1`. -/
-theorem bracket_smul_le {c : ℝ} (hc : |c| ≤ 1) (ξ : E) : bracket (c • ξ) ≤ bracket ξ := by
+theorem bracket_smul_le [NormedSpace ℝ E]
+    {c : ℝ} (hc : |c| ≤ 1) (ξ : E) : bracket (c • ξ) ≤ bracket ξ := by
   refine Real.sqrt_le_sqrt ?_
   rw [norm_smul, Real.norm_eq_abs]
   have := norm_nonneg ξ

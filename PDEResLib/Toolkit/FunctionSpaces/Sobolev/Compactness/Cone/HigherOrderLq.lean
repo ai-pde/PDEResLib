@@ -96,11 +96,11 @@ theorem isCompactOperator_inclusionOfMemWkp_succ_of_hasConeCondition {a : ℝ≥
     ((totallyBounded_inclusionOfMemWkp_image_of_hasConeCondition hΩ hb ha hq haq h 1
       ).closure.isCompact_of_isClosed isClosed_closure)
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- The intermediate exponent: for `1 ≤ p < ∞` and `1/q > 1/p - (k - j)/n`, there is
 `1 ≤ a < ∞` with `W^{k,p}(Ω) ⊂ W^{j+1,a}(Ω)` (`a = p` or `1/a > 1/p - (k - j - 1)/n`) and
 `1/a - 1/n < 1/q`. -/
-private theorem exists_intermediate_exponent (hp1 : 1 ≤ p) (hp : p ≠ ⊤)
+private theorem exists_intermediate_exponent [NormedSpace ℝ E] (hp1 : 1 ≤ p) (hp : p ≠ ⊤)
     (hpq : p.toReal⁻¹ - ((k : ℝ) - j) / n < q.toReal⁻¹) :
     ∃ a : ℝ≥0∞, 1 ≤ a ∧ a ≠ ⊤ ∧
       (a ≤ p ∨ p.toReal⁻¹ - ((k : ℝ) - (j + 1 : ℕ)) / n < a.toReal⁻¹) ∧

@@ -1,8 +1,4 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.WeakConvergenceHilbert
-import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
-import Mathlib.MeasureTheory.Function.LpSpace.Complete
-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
-import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
 # Weak limits stay in closed convex sets; a.e.-bounded sets in Bochner `L^p`
@@ -77,13 +73,13 @@ def aeBoundedSet (μ : Measure α) (p : ℝ≥0∞) (E : Type*) [NormedAddCommGr
   {w | ∀ᵐ t ∂μ, ‖w t‖ ≤ C}
 
 /-- `aeBoundedSet μ p E C` is convex over `ℝ`. -/
-theorem convex_aeBoundedSet [Fact (1 ≤ p)] (C : ℝ) : Convex ℝ (aeBoundedSet μ p E C) := by
+theorem convex_aeBoundedSet (C : ℝ) : Convex ℝ (aeBoundedSet μ p E C) := by
   intro w₁ hw₁ w₂ hw₂ a b ha hb hab
   have h1 : (a • w₁ + b • w₂ : Lp E p μ) =ᵐ[μ] fun t ↦ a • w₁ t + b • w₂ t := by
     filter_upwards [Lp.coeFn_add (a • w₁) (b • w₂), Lp.coeFn_smul a w₁, Lp.coeFn_smul b w₂]
       with t h1 h2 h3
     rw [h1, Pi.add_apply, h2, h3, Pi.smul_apply, Pi.smul_apply]
-  show ∀ᵐ t ∂μ, ‖(a • w₁ + b • w₂ : Lp E p μ) t‖ ≤ C
+  change ∀ᵐ t ∂μ, ‖(a • w₁ + b • w₂ : Lp E p μ) t‖ ≤ C
   filter_upwards [h1, hw₁, hw₂] with t ht ht₁ ht₂
   rw [ht]
   calc ‖a • w₁ t + b • w₂ t‖ ≤ ‖a • w₁ t‖ + ‖b • w₂ t‖ := norm_add_le _ _
@@ -106,7 +102,7 @@ theorem isClosed_aeBoundedSet [Fact (1 ≤ p)] (C : ℝ) :
     tendstoInMeasure_of_tendsto_eLpNorm hp0 hsn
   obtain ⟨ns, -, hae⟩ := hmeas.exists_seq_tendsto_ae
   have hall : ∀ᵐ t ∂μ, ∀ i, ‖w (ns i) t‖ ≤ C := ae_all_iff.mpr fun i ↦ hw (ns i)
-  show ∀ᵐ t ∂μ, ‖wlim t‖ ≤ C
+  change ∀ᵐ t ∂μ, ‖wlim t‖ ≤ C
   filter_upwards [hae, hall] with t ht hbd
   exact le_of_tendsto' ht.norm hbd
 

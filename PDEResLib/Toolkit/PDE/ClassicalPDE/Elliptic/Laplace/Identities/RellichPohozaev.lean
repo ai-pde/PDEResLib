@@ -78,8 +78,10 @@ private theorem contDiffOn_gradient {O : Set E} (hO : IsOpen O) {u : E → ℝ}
   ((toDual ℝ E).symm.toContinuousLinearEquiv.contDiff.comp_contDiffOn
     (hu.fderiv_of_isOpen (m := 1) hO (by norm_num)) :)
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `div (f G) = Df(G) + f div G`. -/
-private theorem trace_fderiv_smul {f : E → ℝ} {G : E → E} {x : E} (hf : DifferentiableAt ℝ f x)
+private theorem trace_fderiv_smul [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {f : E → ℝ} {G : E → E} {x : E} (hf : DifferentiableAt ℝ f x)
     (hG : DifferentiableAt ℝ G x) :
     LinearMap.trace ℝ E (fderiv ℝ (fun y ↦ f y • G y) x : E →ₗ[ℝ] E) =
       fderiv ℝ f x (G x) + f x * LinearMap.trace ℝ E (fderiv ℝ G x : E →ₗ[ℝ] E) := by
@@ -200,7 +202,7 @@ end Pointwise
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- On the sphere `‖x‖ = r`, the flux density of the dilation field is
 `2 r u_r² + (n − 2) u u_r − r ‖∇u‖²`, with `u_r = ⟪∇u, x/r⟫`. -/
-theorem inner_dilationField_normal [FiniteDimensional ℝ E] {u : E → ℝ} {r : ℝ} (hr : 0 < r)
+theorem inner_dilationField_normal [FiniteDimensional ℝ E] {u : E → ℝ} {r : ℝ} (hr : r ≠ 0)
     {x : E} (hx : x ∈ sphere (0 : E) r) :
     ⟪dilationField u x, r⁻¹ • x⟫ =
       2 * r * ⟪gradient u x, r⁻¹ • x⟫ ^ 2 +
@@ -252,7 +254,7 @@ theorem dilation_identity_ball_split {U : Set E} (hU : IsOpen U) {u : E → ℝ}
         c * (u x * ⟪gradient u x, r⁻¹ • x⟫) - r * ‖gradient u x‖ ^ 2) ∂σ := by
     refine setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_
     simp only [outwardNormal_ball hr hx, sub_zero]
-    rw [inner_dilationField_normal hr hx]
+    rw [inner_dilationField_normal hr.ne' hx]
     ring
   have h12 : IntegrableOn (fun x ↦ 2 * r * ⟪gradient u x, r⁻¹ • x⟫ ^ 2 +
       c * (u x * ⟪gradient u x, r⁻¹ • x⟫)) (sphere (0 : E) r) σ :=
