@@ -43,6 +43,8 @@ derivatives.
 * `PDEResLib.eLpNorm_comp_add_sub_le`: `‖g(· + h) - g‖_{Lᵖ} ≤ 2 ‖g‖_{Lᵖ}` for a
   right-invariant measure (`1 ≤ p`).
 * `PDEResLib.eLpNorm_const_mul_ennreal`: `‖c f‖_{Lᵖ} = c ‖f‖_{Lᵖ}` for `ℝ≥0∞`-valued `f`.
+* `PDEResLib.eLpNorm_le_ofReal_mul_sum_of_ae_norm_le`: `‖f‖ ≤ M ∑ᵢ ‖gᵢ‖` a.e. gives
+  `‖f‖_{Lᵖ} ≤ M ∑ᵢ ‖gᵢ‖_{Lᵖ}` (`1 ≤ p`).
 * `PDEResLib.ae_eq_of_tendsto_of_ae_eq`: limits in `Lᵖ` and in `L^q` of a.e. equal sequences
   agree a.e.
 * `PDEResLib.tendsto_integral_smul_of_tendsto_Lp`: pairings against a fixed function of
@@ -434,6 +436,25 @@ theorem eLpNorm_const_mul_ennreal {α : Type*} [MeasurableSpace α] {ν : Measur
   rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hP.le hc),
     ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
     mul_one_div_cancel hP.ne', ENNReal.rpow_one]
+
+/-- If `‖f‖ ≤ M ∑ᵢ ‖gᵢ‖` a.e. and `1 ≤ p`, then `‖f‖_{Lᵖ} ≤ M ∑ᵢ ‖gᵢ‖_{Lᵖ}`. The `gᵢ` may take
+values in different spaces, and no sign of `M` is assumed. -/
+theorem eLpNorm_le_ofReal_mul_sum_of_ae_norm_le {α ι : Type*} [MeasurableSpace α] {ν : Measure α}
+    {G : Type*} [NormedAddCommGroup G] {H : ι → Type*} [∀ i, NormedAddCommGroup (H i)] {p : ℝ≥0∞}
+    (hp : 1 ≤ p) {s : Finset ι} {f : α → G} {g : ∀ i, α → H i} (hf : AEStronglyMeasurable f ν)
+    (hg : ∀ i ∈ s, AEStronglyMeasurable (g i) ν) {M : ℝ}
+    (h : ∀ᵐ x ∂ν, ‖f x‖ ≤ M * ∑ i ∈ s, ‖g i x‖) :
+    eLpNorm f p ν ≤ ENNReal.ofReal M * ∑ i ∈ s, eLpNorm (g i) p ν := by
+  have h' : ∀ᵐ x ∂ν, ‖f x‖ ≤ max M 0 * ‖∑ i ∈ s, ‖g i x‖‖ := h.mono fun x hx ↦ hx.trans (by
+    rw [Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)]
+    gcongr
+    exact le_max_left _ _)
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hf h' p).trans ?_
+  rw [ENNReal.ofReal_max, ENNReal.ofReal_zero, max_eq_left zero_le]
+  gcongr
+  calc _ = eLpNorm (∑ i ∈ s, fun x ↦ ‖g i x‖) p ν := by congr 1; ext x; simp
+    _ ≤ ∑ i ∈ s, eLpNorm (fun x ↦ ‖g i x‖) p ν := eLpNorm_sum_le hp
+    _ = _ := Finset.sum_congr rfl fun i hi ↦ eLpNorm_norm _ (hg i hi)
 
 /-- At most one of the dyadic intervals `(τ 2ᵏ, τ 2ᵏ⁺¹)` contains a given `t`, so
 `∑ₖ 1_{(τ2ᵏ, τ2ᵏ⁺¹)}(t) c ≤ c`. -/

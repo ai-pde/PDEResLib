@@ -65,39 +65,29 @@ variable {X H H' : Type*} [MeasurableSpace X] [NormedAddCommGroup H] [NormedSpac
   [NormedAddCommGroup H'] [NormedSpace ℂ H'] {p : ℝ≥0∞} [Fact (1 ≤ p)] {μ : Measure X}
 
 variable (p μ) in
+/-- Applying `e` and then `e.symm` pointwise gives back the original `Lᵖ` function. -/
+private theorem compLpL_symm_compLpL (e : H ≃ₗᵢ⋆[ℂ] H) (u : Lp H p μ) :
+    (e.symm.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ
+      ((e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ u) = u := by
+  apply Lp.ext
+  filter_upwards [ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
+    (e.symm.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H)
+    ((e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ u),
+    ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
+    (e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H) u] with x h₁ h₂
+  rw [h₁, h₂]
+  exact e.symm_apply_apply (u x)
+
+variable (p μ) in
 /-- Pointwise application of a conjugate-linear isometric equivalence on `Lᵖ(μ; H)`. -/
 def lpConjugation (e : H ≃ₗᵢ⋆[ℂ] H) : Lp H p μ ≃ₗᵢ⋆[ℂ] Lp H p μ where
   toFun := (e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ
   invFun := (e.symm.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ
   map_add' := map_add _
   map_smul' := map_smulₛₗ _
-  left_inv u := by
-    apply Lp.ext
-    filter_upwards [ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
-      (e.symm.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H)
-      ((e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ u),
-      ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
-      (e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H) u] with x h₁ h₂
-    rw [h₁, h₂]
-    exact e.symm_apply_apply (u x)
-  right_inv u := by
-    apply Lp.ext
-    filter_upwards [ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
-      (e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H)
-      ((e.symm.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ u),
-      ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
-      (e.symm.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H) u] with x h₁ h₂
-    rw [h₁, h₂]
-    exact e.apply_symm_apply (u x)
-  norm_map' u := by
-    change ‖(e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ u‖ = ‖u‖
-    rw [Lp.norm_def, Lp.norm_def]
-    congr 1
-    refine eLpNorm_congr_norm_ae (Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _) ?_
-    filter_upwards [ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
-      (e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H) u] with x hx
-    rw [hx]
-    exact e.norm_map (u x)
+  left_inv := compLpL_symm_compLpL p μ e
+  right_inv := compLpL_symm_compLpL p μ e.symm
+  norm_map' := ContinuousLinearMap.norm_compLp_of_isometry e.isometry
 
 variable (p μ) in
 /-- The `Lᵖ` conjugation acts pointwise almost everywhere. -/

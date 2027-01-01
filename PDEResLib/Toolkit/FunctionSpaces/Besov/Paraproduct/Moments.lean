@@ -136,13 +136,8 @@ theorem hasFDerivAt_conv (φ : 𝓢(V, ℂ)) {f : V → ℂ} (hf : MemLp f r vol
       (hφc.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
   · refine ae_of_all _ fun y x hx ↦ ?_
     rw [norm_smul]
-    calc ‖f y‖ * ‖fderiv ℝ φ (x - y)‖
-        ≤ ‖f y‖ * (S * weight (Module.finrank ℝ V + 1) (x - y)) := by gcongr; exact hS _
-      _ ≤ ‖f y‖ * (S * (2 ^ (Module.finrank ℝ V + 1) *
-            weight (Module.finrank ℝ V + 1) (x₀ - y))) := by
-          gcongr
-          exact weight_le _ y hx
-      _ = _ := by ring
+    exact (mul_le_mul_of_nonneg_left ((hS _).trans (mul_le_mul_of_nonneg_left
+      (weight_le _ y hx) h0)) (norm_nonneg _)).trans_eq (by ring)
   · exact (integrable_comp_sub_mul (fun q hq ↦ memLp_weight q hq) hf.norm x₀).const_mul _
   · refine ae_of_all _ fun y x _ ↦ ?_
     have h1 : HasFDerivAt (fun x ↦ φ (x - y))

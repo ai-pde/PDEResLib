@@ -88,11 +88,8 @@ theorem HasWeakFDeriv.exists_lipschitzWith_ae_eq {f : E → F} {Df : E → E →
       (hlip n).dist_le_mul x y
   obtain ⟨g, hgA, hg⟩ := exists_holderOnWith_closure_eqOn one_pos
     ((holderOnWith_one (C := L)).2 hA)
-  have hAd : Dense A := Measure.dense_of_ae (μ := μ) hae
-  rw [hAd.closure_eq] at hg
-  refine ⟨g, lipschitzOnWith_univ.1 (holderOnWith_one.1 hg), ?_⟩
-  filter_upwards [hae] with x hx
-  exact hgA hx
+  rw [(Measure.dense_of_ae (μ := μ) hae : Dense A).closure_eq] at hg
+  exact ⟨g, lipschitzOnWith_univ.1 (holderOnWith_one.1 hg), hae.mono fun _ hx ↦ hgA hx⟩
 
 /-- **`W^{1,∞}(E; F)` functions are Lipschitz**: every `f ∈ W^{1,∞}(E; F)` agrees a.e. with a
 function which is Lipschitz with constant `‖Df‖_{L^∞}` and bounded by `‖f‖_{L^∞}` everywhere. -/

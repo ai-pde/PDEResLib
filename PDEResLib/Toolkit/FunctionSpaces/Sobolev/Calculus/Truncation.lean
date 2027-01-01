@@ -30,7 +30,8 @@ maximum-principle arguments.
   `.posPart_sub_const` (`k ≥ 0`), `.max_const` (`c ≤ 0`), `.min_const` (`c ≥ 0`),
   `.min_max_sub_const` (`0 ≤ k ≤ h`), the `_of_measure_ne_top` variants for all levels when
   `μ Ω < ∞`, the formulas `MemWkp.weakFDeriv_abs`, `.weakFDeriv_posPart`, ..., and
-  `MemWkp.ae_weakFDeriv_eq_zero_of_eq`.
+  `MemWkp.ae_weakFDeriv_eq_zero_of_eq`; and the dyadic slices of `|u|`, `u ∈ W^{1,1}(Ω)`:
+  `MemWkp.tsum_eLpNorm_weakFDeriv_dyadic_truncation_le`.
 * `PDEResLib.tendsto_eLpNorm_weakFDeriv_posPart_sub`: continuity of `u ↦ u⁺` in `W^{1,p}`,
   `1 ≤ p < ∞`.
 * `W₀^{1,p}(Ω)`, `1 ≤ p < ∞`: `PDEResLib.MemWkpZero.posPart_sub_const` (`k ≥ 0`), `.posPart`,
@@ -628,6 +629,40 @@ theorem weakFDeriv_min_max_sub_const (hu : MemWkp μ Ω p 1 u) (k h : ℝ) :
     weakFDeriv μ Ω (fun x ↦ min (max (u x - k) 0) (h - k)) =ᵐ[μ.restrict Ω]
       {x | k < u x ∧ u x < h}.indicator (weakFDeriv μ Ω u) :=
   ((hu.hasWeakFDeriv_weakFDeriv le_rfl).min_max_sub_const k h).weakFDeriv_ae_eq
+
+/-- **The dyadic slices of `|u|`**: for `u ∈ W^{1,1}(Ω)` and `τ > 0` the differentials of the
+truncations `min (|u| - a)⁺ a`, `a = τ 2ᵏ`, live on the disjoint sets `{a < |u| < 2a}`, so their
+`L¹` norms add up to at most `‖Du‖_{L¹(Ω)}`. -/
+theorem tsum_eLpNorm_weakFDeriv_dyadic_truncation_le (hu : MemWkp μ Ω 1 1 u)
+    {τ : ℝ} (hτ : 0 < τ) :
+    ∑' k : ℕ, eLpNorm (weakFDeriv μ Ω fun x ↦
+      Min.min (Max.max (|u x| - τ * 2 ^ k) 0) (2 * (τ * 2 ^ k) - τ * 2 ^ k)) 1 (μ.restrict Ω) ≤
+      eLpNorm (weakFDeriv μ Ω u) 1 (μ.restrict Ω) := by
+  have ha (k : ℕ) : 0 < τ * 2 ^ k := by positivity
+  have hvW (k : ℕ) : MemWkp μ Ω 1 1 fun x ↦
+      Min.min (Max.max (|u x| - τ * 2 ^ k) 0) (2 * (τ * 2 ^ k) - τ * 2 ^ k) :=
+    hu.abs.min_max_sub_const (ha k).le (by linarith [ha k])
+  have hDvm (k : ℕ) := ((hvW k).memLp_weakFDeriv le_rfl).aestronglyMeasurable
+  rw [tsum_congr fun k ↦ eLpNorm_one_eq_lintegral_eNorm (hDvm k),
+    eLpNorm_one_eq_lintegral_eNorm (hu.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
+    ← lintegral_tsum fun k ↦ (hDvm k).eNorm]
+  refine lintegral_mono_ae ?_
+  filter_upwards [ae_all_iff.2 fun k : ℕ ↦
+    hu.abs.weakFDeriv_min_max_sub_const (τ * 2 ^ k) (2 * (τ * 2 ^ k)),
+    hu.weakFDeriv_abs] with x h1 h2
+  refine (tsum_le_tsum fun k ↦ ?_).trans
+    (tsum_indicator_dyadic_le hτ.le |u x| ‖weakFDeriv μ Ω u x‖ₑ)
+  have hs : ‖(u x).sign‖ₑ ≤ 1 := by
+    rcases lt_trichotomy (u x) 0 with h | h | h <;> simp [h, Real.sign_of_neg, Real.sign_of_pos]
+  rw [h1 k]
+  by_cases hk : τ * 2 ^ k < |u x| ∧ |u x| < 2 * (τ * 2 ^ k)
+  · rw [indicator_of_mem (show x ∈ {x | τ * 2 ^ k < |u x| ∧ |u x| < 2 * (τ * 2 ^ k)} from hk),
+      indicator_of_mem (show |u x| ∈ {s | τ * 2 ^ k < s ∧ s < 2 * (τ * 2 ^ k)} from hk), h2,
+      eNorm_smul]
+    exact mul_le_of_le_one_left zero_le hs
+  · rw [indicator_of_notMem (show x ∉ {x | τ * 2 ^ k < |u x| ∧ |u x| < 2 * (τ * 2 ^ k)} from hk),
+      ← ofReal_norm, norm_zero, ENNReal.ofReal_zero]
+    exact zero_le
 
 /-- **The weak differential of `max u v`**: `D max u v = Du` on `{v ≤ u}` and `Dv` on `{u < v}`,
 a.e. on `Ω`. -/

@@ -46,10 +46,7 @@ theorem exists_schwartzMap_eq_on_finset [CompleteSpace F] (u : 𝓢'(E, F)) {s :
   have hV : FiniteDimensional ℂ V := FiniteDimensional.span_of_finite ℂ hs
   let W := V.map L
   let b := stdOrthonormalBasis ℂ W
-  have hb (k) : ∃ φ : 𝓢(E, ℂ), L φ = (b k).val := by
-    obtain ⟨φ, -, hφ⟩ := Submodule.mem_map.1 (b k).property
-    exact ⟨φ, hφ⟩
-  choose φ hφ using hb
+  choose φ hφ using fun k ↦ (Submodule.mem_map.1 (b k).property).imp fun _ ↦ And.right
   let J : 𝓢(E, ℂ) → F → 𝓢(E, F) := fun ψ v ↦ SchwartzMap.postcompCLM
     ((ContinuousLinearMap.toSpanSingleton ℂ v).restrictScalars ℝ ∘L
       Complex.conjCLE.toContinuousLinearMap) ψ

@@ -64,48 +64,24 @@ lemma integral_mul_le_L2 (f g : α → ℝ) (hf : MemLp f 2 μ) (hg : MemLp g 2 
   exact abs_real_inner_le_norm _ _
 
 /-- a,b,c parabolic coefficients bound in bilinear form -/
-lemma coeff_integral_bound [Nonempty α]
+lemma coeff_integral_bound
     (a : α → ℝ) (ha : AEStronglyMeasurable a μ) {M : ℝ} (hM : ∀ x, |a x| ≤ M)
     (f g : α → ℝ) (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
     |∫ x, a x * f x * g x ∂μ| ≤ M * (‖hf.toLp f‖ * ‖hg.toLp g‖) := by
-  have hfg : Integrable (fun x ↦ f x * g x) μ := hf.integrable_mul hg
-  have hafg : Integrable (fun x ↦ a x * f x * g x) μ := by
-    have h := Integrable.bdd_mul hfg ha
-      (Eventually.of_forall fun x ↦ (Real.norm_eq_abs (a x)).le.trans (hM x))
-    simpa [mul_assoc] using h
-  have habs : Integrable (fun x ↦ |f x| * |g x|) μ := by
-    simpa [abs_mul] using hfg.abs
-  have step1 : |∫ x, a x * f x * g x ∂μ| ≤ ∫ x, M * (|f x| * |g x|) ∂μ := by
-    refine abs_integral_le_integral_abs.trans (integral_mono hafg.abs (habs.const_mul M) ?_)
-    intro x
-    change |a x * f x * g x| ≤ M * (|f x| * |g x|)
-    rw [abs_mul, abs_mul, mul_assoc]
-    exact mul_le_mul_of_nonneg_right (hM x) (mul_nonneg (abs_nonneg _) (abs_nonneg _))
-  rw [integral_const_mul] at step1
-  have hf' : MemLp (fun x ↦ |f x|) 2 μ := by simpa [Real.norm_eq_abs] using hf.norm
-  have hg' : MemLp (fun x ↦ |g x|) 2 μ := by simpa [Real.norm_eq_abs] using hg.norm
-  have hcs : ∫ x, |f x| * |g x| ∂μ ≤ ‖hf.toLp f‖ * ‖hg.toLp g‖ := by
-    have hpos : 0 ≤ ∫ x, |f x| * |g x| ∂μ :=
-      integral_nonneg fun x ↦ mul_nonneg (abs_nonneg _) (abs_nonneg _)
-    have hcs0 := integral_mul_le_L2 (fun x ↦ |f x|) (fun x ↦ |g x|) hf' hg'
-    rw [abs_of_nonneg hpos] at hcs0
-    have e1 : ‖hf'.toLp (fun x ↦ |f x|)‖ = ‖hf.toLp f‖ := by
-      rw [← Real.sqrt_sq (norm_nonneg (hf'.toLp _)), ← Real.sqrt_sq (norm_nonneg (hf.toLp f)),
-          norm_toLp_sq, norm_toLp_sq]
-      simp only [abs_mul_abs_self]
-    have e2 : ‖hg'.toLp (fun x ↦ |g x|)‖ = ‖hg.toLp g‖ := by
-      rw [← Real.sqrt_sq (norm_nonneg (hg'.toLp _)), ← Real.sqrt_sq (norm_nonneg (hg.toLp g)),
-          norm_toLp_sq, norm_toLp_sq]
-      simp only [abs_mul_abs_self]
-    rwa [e1, e2] at hcs0
-  calc |∫ x, a x * f x * g x ∂μ|
-      ≤ M * ∫ x, |f x| * |g x| ∂μ := step1
-    _ ≤ M * (‖hf.toLp f‖ * ‖hg.toLp g‖) := by
-        have hMnn : 0 ≤ M := (abs_nonneg (a (Classical.arbitrary _))).trans (hM _)
-        gcongr
+  have hb (x) : ‖a x * f x‖ ≤ M * ‖f x‖ := by
+    rw [norm_mul]
+    exact mul_le_mul_of_nonneg_right (hM x) (norm_nonneg _)
+  have haf : MemLp (fun x ↦ a x * f x) 2 μ := hf.of_le_mul (ha.mul hf.aestronglyMeasurable)
+    (ae_of_all _ hb)
+  refine (integral_mul_le_L2 _ _ haf hg).trans ?_
+  rw [← mul_assoc]
+  refine mul_le_mul_of_nonneg_right (Lp.norm_le_mul_norm_of_ae_le_mul ?_) (norm_nonneg _)
+  filter_upwards [haf.coeFn_toLp, hf.coeFn_toLp] with x h1 h2
+  rw [h1, h2]
+  exact hb x
 
 /-- The bound `coeff_integral_bound` for elements `f, g` of `L²(μ)`. -/
-lemma coeff_integral_bound_Lp [Nonempty α]
+lemma coeff_integral_bound_Lp
     (a : α → ℝ) (ha : AEStronglyMeasurable a μ) {M : ℝ} (hM : ∀ x, |a x| ≤ M) (f g : Lp ℝ 2 μ) :
     |∫ x, a x * f x * g x ∂μ| ≤ M * (‖f‖ * ‖g‖) := by
   have h := coeff_integral_bound a ha hM f g (Lp.memLp f) (Lp.memLp g)

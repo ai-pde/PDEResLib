@@ -98,31 +98,10 @@ theorem MemWeightedWkp.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le (hp1 : 1 �
     (hf.hasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_contDiffOn_smul hψ hj)
   have hm := ((hf.contDiffOn_smul hψ hM).memLp_weakIteratedFDeriv hj).aestronglyMeasurable.congr he
   rw [eLpNorm_congr_ae he]
-  refine (eLpNorm_mono_ae hm (ae_norm_leibniz_le (fun i hi ↦ hM i (hi.trans hj))
-    (fun i ↦ weakIteratedFDeriv μ Ω i f))).trans ?_
-  have hsm (s : Finset (Fin j)) :=
-    (hf.memLp_weakIteratedFDeriv ((card_finset_fin_le sᶜ).trans hj)).aestronglyMeasurable
-  calc eLpNorm (fun x ↦ M * ∑ s : Finset (Fin j), ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
-        (w.measure μ)
-      = ‖M‖ₑ * eLpNorm (∑ s : Finset (Fin j), fun x ↦ ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
-          (w.measure μ) := by
-        rw [← eLpNorm_const_smul]
-        congr 1
-        ext x
-        simp
-    _ ≤ ‖M‖ₑ * ∑ s : Finset (Fin j), eLpNorm (fun x ↦ ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
-          (w.measure μ) := by
-        gcongr
-        exact eLpNorm_sum_le hp1
-    _ = _ := by
-        simp only [eLpNorm_norm _ (hsm _)]
-        rcases le_or_gt 0 M with hM0 | hM0
-        · rw [Real.eNorm_of_nonneg hM0]
-        · have hΩ : (Ω : Set E) = ∅ := Set.eq_empty_of_forall_notMem fun x hx ↦
-            absurd ((norm_nonneg _).trans (hM 0 (Nat.zero_le _) x hx)) (not_le.2 hM0)
-          have h0 : w.measure μ = 0 := by
-            rw [ContinuousWeight.measure, hΩ, Measure.restrict_empty, withDensity_zero_left]
-          simp [h0]
+  exact eLpNorm_le_ofReal_mul_sum_of_ae_norm_le hp1 hm (fun s _ ↦ (hf.memLp_weakIteratedFDeriv
+    ((card_finset_fin_le sᶜ).trans hj)).aestronglyMeasurable)
+    ((w.ae_measure_iff μ).2 (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx ↦
+      norm_leibniz_le_of_le j _ fun i hi ↦ hM i (hi.trans hj) x hx))
 
 end Predicate
 

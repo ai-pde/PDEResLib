@@ -30,6 +30,8 @@ spaces*, Thm 6.5). By `Lᵖ`-interpolation, `‖u‖_{L^q} ≤ ‖u‖_{Lᵖ} + 
   `W^{s,p}(E) ⊂ L^q(E)`, `p ≤ q ≤ p*_s`, in seminorm form.
 * `PDEResLib.enorm_rpow_mul_div_le_fracDiffENorm_rpow` (level-set lemma, for a Haar measure) and
   `PDEResLib.tsum_fracDiffENorm_rpow_le` (superadditivity, on any set `Ω`), both vector-valued.
+* `PDEResLib.lintegral_enorm_rpow_le_of_dyadic_weak_type`: weak-type bounds on dyadic levels give a
+  strong bound.
 * `PDEResLib.lintegral_rpow_le_dyadic` (dyadic layer cake), `PDEResLib.tsum_le_of_le_half` and
   `PDEResLib.rpow_one_sub_le` (the elementary inequalities of the dyadic lemma).
 
@@ -219,6 +221,44 @@ theorem lintegral_rpow_le_dyadic {P Q : ℝ} (hP : 0 ≤ P) (hPQ : P ≤ Q) {u :
         lintegral_const_mul _ (hu.eNorm.pow_const P),
         lintegral_tsum fun k ↦ (measurable_const.indicator (hmeas k)).aemeasurable]
       simp_rw [lintegral_indicator_const (hmeas _)]
+
+/-- **From weak-type bounds on dyadic levels to a strong bound**: if
+`(τ 2ᵏ)^Q ν{|g| > τ 2^{k+1}} ≤ B Yₖ^Q` for all `k`, `Q ≥ 1`, then
+`∫ |g|^Q ≤ (1 + 2^Q) τ^{Q-1} ∫ |g| + 4^Q B (∑ Yₖ)^Q`. -/
+theorem lintegral_enorm_rpow_le_of_dyadic_weak_type {g : α → ℝ}
+    (hg : Measurable g) {Q : ℝ} (hQ : 1 ≤ Q) {τ : ℝ} (hτ : 0 < τ) {B : ℝ≥0∞}
+    {Y : ℕ → ℝ≥0∞} (hY : ∀ k, ENNReal.ofReal (τ * 2 ^ k) ^ Q * ν {x | τ * 2 ^ (k + 1) < |g x|} ≤
+      B * Y k ^ Q) :
+    ∫⁻ x, ‖g x‖ₑ ^ Q ∂ν ≤ (1 + 2 ^ Q) * (ENNReal.ofReal τ ^ (Q - 1) * ∫⁻ x, ‖g x‖ₑ ∂ν) +
+      4 ^ Q * B * (∑' k, Y k) ^ Q := by
+  have hQ0 : 0 < Q := by linarith
+  have hdy := lintegral_rpow_le_dyadic (ν := ν) zero_le_one hQ hg hτ
+  rw [tsum_eq_zero_add' CompleteLattice.summable] at hdy
+  have h0 : ENNReal.ofReal (τ * 2 ^ (0 + 1)) ^ Q * ν {x | τ * 2 ^ 0 < |g x|} ≤
+      2 ^ Q * (ENNReal.ofReal τ ^ (Q - 1) * ∫⁻ x, ‖g x‖ₑ ∂ν) := by
+    have e : ENNReal.ofReal τ ^ Q = ENNReal.ofReal τ ^ (Q - 1) * ENNReal.ofReal τ ^ (1 : ℝ) := by
+      rw [← ENNReal.rpow_add _ _ (by simpa using hτ) ENNReal.ofReal_ne_top, sub_add_cancel]
+    rw [zero_add, pow_one, pow_zero, mul_one, mul_comm τ 2, ENNReal.ofReal_mul zero_le_two,
+      ENNReal.ofReal_ofNat, ENNReal.mul_rpow_of_nonneg _ _ hQ0.le, e, mul_assoc, mul_assoc]
+    gcongr
+    simpa using rpow_mul_meas_lt_le (ν := ν) zero_le_one hg τ
+  have h1 (k : ℕ) : ENNReal.ofReal (τ * 2 ^ (k + 1 + 1)) ^ Q * ν {x | τ * 2 ^ (k + 1) < |g x|} ≤
+      4 ^ Q * B * Y k ^ Q := by
+    rw [show τ * 2 ^ (k + 1 + 1) = 4 * (τ * 2 ^ k) by ring, ENNReal.ofReal_mul (by norm_num),
+      ENNReal.ofReal_ofNat, ENNReal.mul_rpow_of_nonneg _ _ hQ0.le, mul_assoc, mul_assoc]
+    exact mul_le_mul' le_rfl (hY k)
+  calc _ ≤ _ := hdy
+    _ ≤ ENNReal.ofReal τ ^ (Q - 1) * ∫⁻ x, ‖g x‖ₑ ^ (1 : ℝ) ∂ν +
+          (2 ^ Q * (ENNReal.ofReal τ ^ (Q - 1) * ∫⁻ x, ‖g x‖ₑ ∂ν) +
+            ∑' k, 4 ^ Q * B * Y k ^ Q) :=
+        add_le_add le_rfl (add_le_add h0 (tsum_le_tsum h1))
+    _ ≤ ENNReal.ofReal τ ^ (Q - 1) * ∫⁻ x, ‖g x‖ₑ ∂ν +
+          (2 ^ Q * (ENNReal.ofReal τ ^ (Q - 1) * ∫⁻ x, ‖g x‖ₑ ∂ν) +
+            4 ^ Q * B * (∑' k, Y k) ^ Q) := by
+        simp only [ENNReal.rpow_one, ENNReal.tsum_mul_left]
+        gcongr
+        exact ENNRealSequence.tsum_rpow_le_rpow_tsum _ hQ
+    _ = _ := by ring
 
 end LayerCake
 

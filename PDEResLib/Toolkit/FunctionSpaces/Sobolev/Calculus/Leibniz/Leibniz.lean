@@ -1,6 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.ProductRule
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Multilinear
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Frobenius
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 
 /-!
 # The Leibniz rule for weak derivatives
@@ -271,30 +272,10 @@ theorem MemWkp.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le (hp : 1 ≤ p)
   have he := hf.weakIteratedFDeriv_contDiffOn_smul hψ hj
   have hm := ((hf.contDiffOn_smul hψ hM).memLp_weakIteratedFDeriv hj).aestronglyMeasurable.congr he
   rw [eLpNorm_congr_ae he]
-  refine (eLpNorm_mono_ae hm (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx ↦
-    norm_leibniz_le_on (fun i hi ↦ hM i (hi.trans hj)) (Q := fun i ↦ weakIteratedFDeriv μ Ω i f)
-      hx)).trans ?_
-  have hsm (s : Finset (Fin j)) :=
-    (hf.memLp_weakIteratedFDeriv ((card_finset_fin_le sᶜ).trans hj)).aestronglyMeasurable
-  calc eLpNorm (fun x ↦ M * ∑ s : Finset (Fin j), ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
-        (μ.restrict Ω)
-      = ‖M‖ₑ * eLpNorm (∑ s : Finset (Fin j), fun x ↦ ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
-          (μ.restrict Ω) := by
-        rw [← eLpNorm_const_smul]
-        congr 1
-        ext x
-        simp
-    _ ≤ ‖M‖ₑ * ∑ s : Finset (Fin j), eLpNorm (fun x ↦ ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
-          (μ.restrict Ω) := by
-        gcongr
-        exact eLpNorm_sum_le hp
-    _ = _ := by
-        simp only [eLpNorm_norm _ (hsm _)]
-        rcases le_or_gt 0 M with hM0 | hM0
-        · rw [Real.eNorm_of_nonneg hM0]
-        · have hΩ : (Ω : Set E) = ∅ := Set.eq_empty_of_forall_notMem fun x hx ↦
-            absurd ((norm_nonneg _).trans (hM 0 (Nat.zero_le _) x hx)) (not_le.2 hM0)
-          simp [hΩ]
+  exact eLpNorm_le_ofReal_mul_sum_of_ae_norm_le hp hm (fun s _ ↦ (hf.memLp_weakIteratedFDeriv
+    ((card_finset_fin_le sᶜ).trans hj)).aestronglyMeasurable)
+    (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx ↦
+      norm_leibniz_le_of_le j _ fun i hi ↦ hM i (hi.trans hj) x hx)
 
 /-! ### Multipliers with bounded derivatives -/
 

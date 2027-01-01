@@ -491,16 +491,10 @@ lemma goodFun_delayOp (hδ : 0 ≤ δ) {u : ℝ → E} (hu : GoodFun x0 b u) :
     exact continuous_const.add
       ((hind.continuous_primitive t0).comp (continuous_delayedProj t0 h δ))
   refine ⟨hcont, fun t ↦ ?_⟩
-  rw [mem_closedBall, dist_eq_norm]
-  have h1 : ‖delayOp t0 h δ x0 f u t - x0‖ =
-      ‖∫ s in t0..(delayedProj t0 h δ t), f s (u s)‖ := by
-    unfold delayOp; congr 1; abel
-  rw [h1]
-  calc ‖∫ s in t0..(delayedProj t0 h δ t), f s (u s)‖
-      ≤ |prim t0 h m (delayedProj t0 h δ t) - prim t0 h m t0| :=
+  rw [mem_closedBall, dist_eq_norm, delayOp, add_sub_cancel_left]
+  calc _ ≤ |prim t0 h m (delayedProj t0 h δ t) - prim t0 h m t0| :=
         S.norm_integral_comp_le hu S.t0_mem (S.delayedProj_mem_Icc hδ t)
-    _ = |prim t0 h m (delayedProj t0 h δ t)| := by
-        rw [show prim t0 h m t0 = 0 from intervalIntegral.integral_same, sub_zero]
+    _ = |prim t0 h m (delayedProj t0 h δ t)| := by simp [prim]
     _ ≤ ∫ s in Icc (t0 - h) (t0 + h), m s := S.abs_prim_le _
     _ ≤ b := S.small
 

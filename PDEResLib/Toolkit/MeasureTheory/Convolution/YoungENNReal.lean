@@ -39,33 +39,19 @@ theorem lintegral_mul_rpow_le_lintegral_rpow_mul {α : Type*} {m : MeasurableSpa
     {ν : Measure α} {k g : α → ℝ≥0∞} (hk : AEMeasurable k ν) (hg : AEMeasurable g ν) {q : ℝ}
     (hq : 1 ≤ q) :
     (∫⁻ z, k z * g z ∂ν) ^ q ≤ (∫⁻ z, k z ∂ν) ^ (q - 1) * ∫⁻ z, k z * g z ^ q ∂ν := by
-  rcases hq.eq_or_lt with rfl | hq1
-  · simp
   have hq0 : 0 < q := by linarith
-  set q' := Real.conjExponent q
-  have hconj : q'.HolderConjugate q := (Real.HolderConjugate.conjExponent hq1).symm
-  have hsum : 1 / q' + 1 / q = 1 := by simpa [one_div] using hconj.inv_add_inv_eq_one
-  have hsplit : ∀ z, k z * g z = k z ^ (1 / q') * (k z ^ (1 / q) * g z) := fun z ↦ by
-    rw [← mul_assoc, ← ENNReal.rpow_add_of_nonneg _ _ (one_div_nonneg.2 hconj.pos.le)
-      (one_div_nonneg.2 hq0.le), hsum, ENNReal.rpow_one]
-  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq ν hconj (hk.pow_const (1 / q'))
-    ((hk.pow_const (1 / q)).mul hg)
-  simp only [Pi.mul_apply, ← hsplit] at h
-  have e1 : ∀ z, (k z ^ (1 / q')) ^ q' = k z := fun z ↦ by
-    rw [← ENNReal.rpow_mul, one_div_mul_cancel hconj.pos.ne', ENNReal.rpow_one]
-  have e2 : ∀ z, (k z ^ (1 / q) * g z) ^ q = k z * g z ^ q := fun z ↦ by
-    rw [ENNReal.mul_rpow_of_nonneg _ _ hq0.le, ← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne',
-      ENNReal.rpow_one]
-  simp only [e1, e2] at h
-  calc (∫⁻ z, k z * g z ∂ν) ^ q
-      ≤ ((∫⁻ z, k z ∂ν) ^ (1 / q') * (∫⁻ z, k z * g z ^ q ∂ν) ^ (1 / q)) ^ q :=
-        ENNReal.rpow_le_rpow h hq0.le
-    _ = (∫⁻ z, k z ∂ν) ^ (q - 1) * ∫⁻ z, k z * g z ^ q ∂ν := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ hq0.le, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
-          one_div_mul_cancel hq0.ne', ENNReal.rpow_one]
-        congr 2
-        have : q - 1 ≠ 0 := by linarith
-        simp only [q', Real.conjExponent]; field_simp
+  have hac := withDensity_absolutelyContinuous ν k
+  have h := eLpNorm'_le_eLpNorm'_mul_rpow_measure_univ zero_lt_one hq
+    (hg.mono_ac hac).aestronglyMeasurable
+  simp only [eLpNorm', eNorm_eq_self, ENNReal.rpow_one, div_one] at h
+  rw [lintegral_withDensity_eq_lintegral_mul₀ hk hg,
+    lintegral_withDensity_eq_lintegral_mul₀ hk (hg.pow_const q), withDensity_apply _ .univ,
+    Measure.restrict_univ] at h
+  refine (ENNReal.rpow_le_rpow h hq0.le).trans_eq ?_
+  rw [ENNReal.mul_rpow_of_nonneg _ _ hq0.le, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
+    one_div_mul_cancel hq0.ne', ENNReal.rpow_one, sub_mul, one_div_mul_cancel hq0.ne', one_mul,
+    mul_comm]
+  rfl
 
 /-- Young's inequality for a positive **measurable** kernel (see
 `PDEResLib.eLpNorm_le_lintegral_mul_of_enorm_le`). -/

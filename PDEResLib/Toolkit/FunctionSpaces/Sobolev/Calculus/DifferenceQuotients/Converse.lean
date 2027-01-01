@@ -298,10 +298,8 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_of_ne_top {Ω : Ope
       fun x ↦ (t n)⁻¹ • (f (x + t n • v) - f x)) p (μ.restrict Ω) := fun n ↦
     (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hp1).ne').2 <|
       (hQb n).trans_lt ENNReal.coe_lt_top
-  have hub : ∀ n, ‖((hQ n).toLp _ : Lp ℝ p (μ.restrict Ω))‖ ≤ C := fun n ↦ by
-    rw [Lp.norm_toLp]
-    exact ENNReal.toReal_le_of_le_ofReal C.val_nonneg
-      ((hQb n).trans_eq (ENNReal.ofReal_coe_nnreal).symm)
+  have hub (n) : ‖((hQ n).toLp _ : Lp ℝ p (μ.restrict Ω))‖ ≤ C :=
+    (Lp.norm_toLp _ _).trans_le (ENNReal.toReal_mono ENNReal.coe_ne_top (hQb n))
   -- weak sequential compactness in `Lᵖ(Ω)`
   obtain ⟨φ, G, hφ, hconv⟩ := LpDuality.exists_subseq_weakTendsto (q := q) hp1 hp hq1 hqt
     (fun n ↦ (hQ n).toLp _) hub

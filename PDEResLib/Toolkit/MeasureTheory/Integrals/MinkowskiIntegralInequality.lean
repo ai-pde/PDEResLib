@@ -393,34 +393,20 @@ theorem ae_lintegral_enorm_lt_top {f : α × β → E} (hf : StronglyMeasurable 
     ∀ᵐ x ∂μ, ∫⁻ y, ‖f (x, y)‖ₑ ∂ν < ∞ := by
   have hFm : Measurable fun z : α × β ↦ ‖f z‖ₑ := hf.eNorm
   have hHm : Measurable fun x ↦ ∫⁻ y, ‖f (x, y)‖ₑ ∂ν := hFm.lintegral_prod_right'
-  by_cases hp_top : p = ∞
-  · subst hp_top
-    have h3 : essSup (fun x ↦ ∫⁻ y, ‖f (x, y)‖ₑ ∂ν) μ ≤
-        ∫⁻ y, essSup (fun x ↦ ‖f (x, y)‖ₑ) μ ∂ν :=
-      essSup_lintegral_le (F := fun z ↦ ‖f z‖ₑ) hFm
-    have hR' : ∫⁻ y, eLpNorm (fun x ↦ f (x, y)) ∞ μ ∂ν =
-        ∫⁻ y, essSup (fun x ↦ ‖f (x, y)‖ₑ) μ ∂ν :=
-      lintegral_congr fun y ↦ eLpNorm_exponent_top
-        (hf.comp_measurable (by fun_prop)).aestronglyMeasurable
-    rw [hR'] at hfin
+  have hs (y) : AEStronglyMeasurable (fun x ↦ f (x, y)) μ :=
+    (hf.comp_measurable (by fun_prop)).aestronglyMeasurable
+  rcases eq_or_ne p ∞ with rfl | hp_top
+  · have h := (essSup_lintegral_le (μ := μ) (ν := ν) hFm).trans_lt
+      ((lintegral_congr fun y ↦ (eLpNorm_exponent_top (hs y)).symm).trans_lt hfin)
     filter_upwards [ENNReal.ae_le_essSup (fun x ↦ ∫⁻ y, ‖f (x, y)‖ₑ ∂ν)] with x hx
-    exact lt_of_le_of_lt hx (lt_of_le_of_lt h3 hfin)
-  · have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp).ne'
-    have hp1 : 1 ≤ p.toReal := by
-      rw [← ENNReal.toReal_one]
-      exact ENNReal.toReal_mono hp_top hp
-    have hppos : 0 < p.toReal := by linarith
-    have hmain := lintegral_rpow_lintegral_le (μ := μ) (ν := ν) (F := fun z ↦ ‖f z‖ₑ) hFm hp1
-    have hR' : ∫⁻ y, eLpNorm (fun x ↦ f (x, y)) p μ ∂ν =
-        ∫⁻ y, (∫⁻ x, ‖f (x, y)‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) ∂ν :=
-      lintegral_congr fun y ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp_top
-        (hf.comp_measurable (by fun_prop)).aestronglyMeasurable
-    rw [hR'] at hfin
-    have h1 : (∫⁻ x, (∫⁻ y, ‖f (x, y)‖ₑ ∂ν) ^ p.toReal ∂μ) < ∞ := by
-      have := lt_of_le_of_lt hmain hfin
-      rwa [ENNReal.rpow_lt_top_iff_of_pos (by positivity)] at this
-    filter_upwards [ae_lt_top (hHm.pow_const _) h1.ne] with x hx
-    rwa [ENNReal.rpow_lt_top_iff_of_pos hppos] at hx
+    exact hx.trans_lt h
+  · have hp1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp_top hp
+    have h := (lintegral_rpow_lintegral_le (μ := μ) (ν := ν) hFm hp1).trans_lt
+      ((lintegral_congr fun y ↦ (eLpNorm_eq_lintegral_rpow_eNorm_toReal
+        (zero_lt_one.trans_le hp).ne' hp_top (hs y)).symm).trans_lt hfin)
+    rw [ENNReal.rpow_lt_top_iff_of_pos (by positivity)] at h
+    filter_upwards [ae_lt_top (hHm.pow_const _) h.ne] with x hx
+    rwa [ENNReal.rpow_lt_top_iff_of_pos (by positivity)] at hx
 
 /-- If `∫ ‖f(·,y)‖_{L^p(μ)} dν(y) < ∞` for some `1 ≤ p ≤ ∞`, then `y ↦ f(x,y)` is `ν`-integrable
 for `μ`-a.e. `x`, so the inner integral `∫ f(x,y) dν(y)` of Minkowski's inequality is a genuine

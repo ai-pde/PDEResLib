@@ -184,37 +184,21 @@ theorem eLpNorm_convolution_le_bilin_one_left [SigmaFinite μ] [μ.IsAddLeftInva
     {k : G → E} {f : G → F}
     (hk : AEStronglyMeasurable k μ) (hf : AEStronglyMeasurable f μ) {q : ℝ≥0∞} (hq : 1 ≤ q) :
     eLpNorm (k ⋆[L, μ] f) q μ ≤ ‖L‖ₑ * (eLpNorm k 1 μ * eLpNorm f q μ) := by
-  have hmeas : AEStronglyMeasurable (fun z : G × G ↦ L (k z.2) (f (z.1 - z.2))) (μ.prod μ) :=
-    hk.convolution_integrand L hf
-  have hM := MinkowskiIntegral.eLpNorm_integral_le_of_aestronglyMeasurable hmeas hq
-  have hconv : (k ⋆[L, μ] f) = fun x ↦ ∫ y, L (k y) (f (x - y)) ∂μ := by
-    funext x; rw [convolution_def]
-  rw [hconv]
-  refine hM.trans ?_
-  -- each slice: `‖L (k y) (f (· − y))‖_q ≤ ‖L‖ ‖k y‖ ‖f‖_q`
-  have hslice : ∀ y, eLpNorm (fun x ↦ L (k y) (f (x - y))) q μ ≤
+  rw [show (k ⋆[L, μ] f) = fun x ↦ ∫ y, L (k y) (f (x - y)) ∂μ from rfl]
+  refine (MinkowskiIntegral.eLpNorm_integral_le_of_aestronglyMeasurable
+    (hk.convolution_integrand L hf) hq).trans ?_
+  have hslice (y) : eLpNorm (fun x ↦ L (k y) (f (x - y))) q μ ≤
       ‖L‖ₑ * ‖k y‖ₑ * eLpNorm f q μ := by
-    intro y
-    have hfy : AEStronglyMeasurable (fun x ↦ f (x - y)) μ :=
-      hf.comp_measurePreserving (measurePreserving_sub_right μ y)
-    calc eLpNorm (fun x ↦ L (k y) (f (x - y))) q μ
-        ≤ ‖L (k y)‖ₑ * eLpNorm (fun x ↦ f (x - y)) q μ := by
-          have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (μ := μ)
-            (f := fun x ↦ L (k y) (f (x - y))) (g := fun x ↦ f (x - y)) (c := ‖L (k y)‖)
-            ((L (k y)).continuous.comp_aestronglyMeasurable hfy)
-            (Eventually.of_forall fun x ↦ (L (k y)).le_opNorm (f (x - y))) q
-          simpa only [ofReal_norm] using h
-      _ ≤ ‖L‖ₑ * ‖k y‖ₑ * eLpNorm f q μ := by
-          rw [show (fun x ↦ f (x - y)) = f ∘ fun x ↦ x - y from rfl,
-            eLpNorm_comp_measurePreserving hf (measurePreserving_sub_right μ y)]
-          gcongr
-          rw [← ofReal_norm, ← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul (norm_nonneg _)]
-          exact ENNReal.ofReal_le_ofReal (L.le_opNorm _)
-  calc ∫⁻ y, eLpNorm (fun x ↦ L (k y) (f (x - y))) q μ ∂μ
-      ≤ ∫⁻ y, ‖L‖ₑ * ‖k y‖ₑ * eLpNorm f q μ ∂μ := lintegral_mono hslice
-    _ = ‖L‖ₑ * (eLpNorm k 1 μ * eLpNorm f q μ) := by
-        rw [eLpNorm_one_eq_lintegral_eNorm hk, lintegral_mul_const'' _ (hk.eNorm.const_mul _),
-          lintegral_const_mul' _ _ eNorm_ne_top, mul_assoc]
+    have hT := measurePreserving_sub_right μ y
+    have hfy : AEStronglyMeasurable (fun x ↦ f (x - y)) μ := hf.comp_measurePreserving hT
+    have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      ((L (k y)).continuous.comp_aestronglyMeasurable hfy)
+      (ae_of_all μ fun x ↦ L.le_opNorm₂ (k y) (f (x - y))) q
+    rwa [ENNReal.ofReal_mul (norm_nonneg L), ofReal_norm, ofReal_norm,
+      show eLpNorm (fun x ↦ f (x - y)) q μ = _ from eLpNorm_comp_measurePreserving hf hT] at h
+  refine (lintegral_mono hslice).trans_eq ?_
+  rw [eLpNorm_one_eq_lintegral_eNorm hk, lintegral_mul_const'' _ (hk.eNorm.const_mul _),
+    lintegral_const_mul' _ _ eNorm_ne_top, mul_assoc]
 
 /-- **Hölder endpoint**: for conjugate exponents `1/p + 1/r = 1` (in `ℝ≥0∞`),
 `‖k ⋆[L] f‖_{L^∞} ≤ ‖L‖ ‖k‖_{L^r} ‖f‖_{L^p}` (pointwise Hölder inequality and translation

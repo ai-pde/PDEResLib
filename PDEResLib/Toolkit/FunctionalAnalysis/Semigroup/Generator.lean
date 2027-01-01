@@ -254,35 +254,23 @@ omit [IsScalarTower ℝ 𝕜 X] in
 x`. -/
 private theorem hasGenAt_integral (x : X) {t : ℝ} (ht : 0 ≤ t) :
     T.HasGenAt (∫ s in (0 : ℝ)..t, T s x) (T t x - x) := by
-  have h1 := T.tendsto_avg x ht
   have h0 := T.tendsto_avg x le_rfl
   rw [T.map_zero_apply] at h0
-  refine (h1.sub h0).congr' (eventually_nhdsWithin_of_forall fun h hh ↦ ?_)
+  refine ((T.tendsto_avg x ht).sub h0).congr' (eventually_nhdsWithin_of_forall fun h hh ↦ ?_)
   have hh0 : 0 ≤ h := le_of_lt hh
+  have hI {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :=
+    T.intervalIntegrable_apply (a := u) (b := v) hu hv x
   have hcomm : T h (∫ s in (0 : ℝ)..t, T s x) = ∫ s in h..t + h, T s x := by
-    rw [← (T h).intervalIntegral_comp_comm (T.intervalIntegrable_apply le_rfl ht x)]
-    have : ∫ s in (0 : ℝ)..t, T h (T s x) = ∫ s in (0 : ℝ)..t, T (s + h) x := by
-      refine intervalIntegral.integral_congr fun s hs ↦ ?_
-      rw [uIcc_of_le ht] at hs
-      rw [add_comm, T.map_add_apply hh0 hs.1]
-    rw [this, intervalIntegral.integral_comp_add_right (fun s ↦ T s x), zero_add]
-  have hadj1 := intervalIntegral.integral_add_adjacent_intervals
-    (T.intervalIntegrable_apply le_rfl hh0 x)
-    (T.intervalIntegrable_apply (a := h) (b := t + h) hh0 (by linarith) x)
-  have hadj2 := intervalIntegral.integral_add_adjacent_intervals
-    (T.intervalIntegrable_apply le_rfl ht x)
-    (T.intervalIntegrable_apply (a := t) (b := t + h) ht (by linarith) x)
+    have e := intervalIntegral.integral_comp_add_right (a := 0) (b := t) (fun s ↦ T s x) h
+    rw [zero_add] at e
+    rw [← (T h).intervalIntegral_comp_comm (hI le_rfl ht), ← e]
+    refine intervalIntegral.integral_congr fun s hs ↦ ?_
+    rw [uIcc_of_le ht] at hs
+    rw [add_comm, T.map_add_apply hh0 hs.1]
   change h⁻¹ • (∫ s in t..t + h, T s x) - h⁻¹ • (∫ s in (0 : ℝ)..0 + h, T s x) =
     h⁻¹ • (T h (∫ s in (0 : ℝ)..t, T s x) - ∫ s in (0 : ℝ)..t, T s x)
-  rw [hcomm, zero_add, ← smul_sub]
-  congr 1
-  have e1 : ∫ s in h..t + h, T s x =
-      (∫ s in (0 : ℝ)..t + h, T s x) - ∫ s in (0 : ℝ)..h, T s x := by
-    rw [← hadj1]; abel
-  have e2 : ∫ s in t..t + h, T s x =
-      (∫ s in (0 : ℝ)..t + h, T s x) - ∫ s in (0 : ℝ)..t, T s x := by
-    rw [← hadj2]; abel
-  rw [e1, e2]; abel
+  rw [hcomm, zero_add, ← smul_sub, intervalIntegral.integral_interval_sub_interval_comm'
+    (hI ht (by positivity)) (hI le_rfl hh0) (hI ht le_rfl)]
 
 /-- If `0 ≤ t`, then `(∫ s in (0 : ℝ)..t, T s x)` belongs to `T.generator.domain`. -/
 theorem integral_mem_domain (x : X) {t : ℝ} (ht : 0 ≤ t) :

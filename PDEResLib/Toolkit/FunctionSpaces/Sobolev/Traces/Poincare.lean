@@ -508,8 +508,7 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_of_trace_ae_eq_zero
   set V := LinearMap.ker (L : WkpSpace μ Ω p 1 F →ₗ[ℝ] Lp F p (σ.restrict Γ))
   have hmem : ∀ u, u ∈ V ↔ (trace μ Ω p F u : E → F) =ᵐ[σ.restrict Γ] 0 := fun u ↦ by
     rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, Lp.eq_zero_iff_ae_eq_zero]
-    have h := LpToLpRestrictCLM_coeFn ℝ Γ (trace μ Ω p F u)
-    exact ⟨fun h' ↦ h.symm.trans h', fun h' ↦ h.trans h'⟩
+    exact (LpToLpRestrictCLM_coeFn ℝ Γ (trace μ Ω p F u)).congr_left
   -- a constant with zero trace on `Γ` is `0`
   have hconst : ∀ u ∈ V, ∀ c : F, (u : E → F) =ᵐ[μ.restrict Ω] (fun _ ↦ c) → u = 0 := by
     intro u hu c huc
@@ -519,9 +518,7 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_of_trace_ae_eq_zero
       obtain ⟨x, hx1, hx2⟩ := ((ae_restrict_of_ae h1).and ((hmem u).1 hu)).exists
       rw [hx1] at hx2
       exact hx2
-    refine WkpSpace.ext (Lp.eq_zero_iff_ae_eq_zero.2 (huc.trans ?_))
-    rw [hc0]
-    rfl
+    exact WkpSpace.ext (Lp.eq_zero_iff_ae_eq_zero.2 (huc.trans (by rw [hc0]; rfl)))
   obtain ⟨C, -, hC⟩ := WkpSpace.exists_eLpNorm_le_of_hasLipschitzBoundary_of_isClosed hΩ hb hc
     V L.isClosed_ker hconst
   exact ⟨max C 1, one_pos.trans_le (le_max_right _ _), fun u hu ↦ (hC u ((hmem u).2 hu)).trans

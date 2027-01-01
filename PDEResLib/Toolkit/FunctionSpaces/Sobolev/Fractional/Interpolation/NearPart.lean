@@ -24,6 +24,8 @@ of close points is joined by the polygonal path `x → x + v → y + v → y` in
   in `U`, and `g` satisfies the abstract segment translation estimate
   `∫_A ‖g(x + h) - g(x)‖ᵖ ≤ ‖h‖^{αp} M` (whenever `[x, x + h] ⊆ U` for `x ∈ A`), then the
   near-diagonal integral at scale `ρ` is at most `C μ(B_ρ) ρ^{αp} M`.
+* Its two steps: `PDEResLib.lintegral_enorm_sub_rpow_le_of_segment` (pairs joined by a segment in
+  `U`) and `PDEResLib.lintegral_enorm_sub_rpow_le_of_shift` (one piece with a single shift).
 * **Combination** `PDEResLib.exists_fracDiffENorm_rpow_le_of_shift_cover`: a shift cover at all
   scales `ρ < r₀` and the segment translation estimate give `[g]ᵖ ≤ K₁ ‖g‖ᵖ + K₂ M`.
 
@@ -265,68 +267,137 @@ private theorem enorm_sub_rpow_le_three (a b c d : G) {q : ℝ} (hq : 1 ≤ q) :
         · exact ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hq
     _ = _ := by ring
 
-/-- Bound of the third term of the splitting on `U ∩ R i` (step in the proof of
-`lintegral_enorm_sub_rpow_le_of_shift_cover_aux`). -/
-private theorem lintegral_enorm_sub_rpow_le_of_shift_cover_aux_hT₃ {E : Type u_1}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
-    [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {G : Type u_2} [NormedAddCommGroup G]
-    (p : ℝ≥0∞) {U : Set E} (hU : IsOpen U) {g : E → G} {α : ℝ} {M : ℝ≥0∞} {ι : Type u_3}
-    {R : ι → Set E} {ρ : ℝ} {v : ι → E} {Λ : ι → ℝ}
-    (hpath : ∀ i, ∀ x ∈ U ∩ R i, ∀ y ∈ U, ‖x - y‖ ≤ ρ → segment ℝ x (x + v i) ⊆ U ∧ segment ℝ (x + v
-    i) (y + v i) ⊆ U ∧ segment ℝ y (y + v i) ⊆ U) {q : ℝ} (hq_def : q = p.toReal)
-    (hseg : ∀ A : Set E, MeasurableSet A → ∀ h : E, (∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ U) →
-    ∫⁻ x in A, ‖g (x + h) - g x‖ₑ ^ p.toReal ∂μ ≤ ‖h‖ₑ ^ (α * p.toReal) * M) {V : ℝ≥0∞}
-    (hV_def : V = μ (closedBall (0 : E) ρ)) (hVt : V ≠ ⊤) {ν : Measure E}
-    (hν_def : ν = μ.restrict U) {S : Set (E × E)} (hS_def : S = {z | ‖z.1 - z.2‖ ≤ ρ})
-    (hS : ∀ x y, (x, y) ∈ S ↔ y ∈ closedBall x ρ) (hUR : ∀ i, MeasurableSet (U ∩ R i)) {i : ι}
-    {w : E} (hw_def : w = v i)
-    (hw : ‖w‖ₑ ^ (α * q) ≤ ENNReal.ofReal (Λ i) ^ (α * q) * ENNReal.ofReal ρ ^ (α * q))
-    {c : E × E → ℝ≥0∞} (hc_def : c = fun z ↦ ‖g (z.2 + w) - g z.2‖ₑ ^ q)
-    (hSc : Measurable (S.indicator c)) : ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator c (x, y) ∂ν ∂μ ≤ V *
-    (ENNReal.ofReal (Λ i) ^ (α * q) * ENNReal.ofReal ρ ^ (α * q) * M) := by
-  subst hc_def hw_def hS_def hν_def hV_def hq_def
-  set q : ℝ := p.toReal with hq_def
-  set V : ℝ≥0∞ := μ (closedBall (0 : E) ρ) with hV_def
-  set ν : Measure E := μ.restrict U with hν_def
-  set S : Set (E × E) := {z | ‖z.1 - z.2‖ ≤ ρ} with hS_def
-  set w : E := v i with hw_def
-  set c : E × E → ℝ≥0∞ := fun z ↦ ‖g (z.2 + w) - g z.2‖ₑ ^ q with hc_def
-  set B : Set E := {y | ∀ t ∈ Icc (0 : ℝ) 1, y + t • w ∈ U}
-  have hBm : MeasurableSet B := (isOpen_setOf_forall_add_smul_mem hU w).measurableSet
-  have hy : ∀ y ∈ U, ∫⁻ x in U ∩ R i, S.indicator c (x, y) ∂μ ≤
-      V * B.indicator (fun y ↦ ‖g (y + w) - g y‖ₑ ^ q) y := by
-    intro y hyU
-    by_cases hyB : y ∈ B
-    · rw [indicator_of_mem hyB]
-      calc ∫⁻ x in U ∩ R i, S.indicator c (x, y) ∂μ
-          ≤ ∫⁻ x, (closedBall y ρ).indicator (fun _ ↦ ‖g (y + w) - g y‖ₑ ^ q) x ∂μ := by
-            refine (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun x ↦ ?_)
-            by_cases hx : (x, y) ∈ S
-            · rw [indicator_of_mem hx, indicator_of_mem]
-              rwa [hS, mem_closedBall_comm] at hx
-            · rw [indicator_of_notMem hx]
-              exact zero_le
-        _ = V * ‖g (y + w) - g y‖ₑ ^ q := by
-            rw [lintegral_indicator_const measurableSet_closedBall,
-              Measure.addHaar_closedBall_center, mul_comm]
-    · rw [indicator_of_notMem hyB, mul_zero]
-      refine (setLIntegral_mono' (hUR i) fun x hx ↦ ?_).trans_eq lintegral_zero
-      by_cases hxy : (x, y) ∈ S
-      · exact absurd (fun t ht ↦ (hpath i x hx y hyU hxy).2.2
-          (add_smul_mem_segment y w ht)) hyB
-      · rw [indicator_of_notMem hxy]
-  calc ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator c (x, y) ∂ν ∂μ
-      = ∫⁻ y, ∫⁻ x in U ∩ R i, S.indicator c (x, y) ∂μ ∂ν :=
-        lintegral_lintegral_swap hSc.aemeasurable
-    _ ≤ ∫⁻ y in U, V * B.indicator (fun y ↦ ‖g (y + w) - g y‖ₑ ^ q) y ∂μ :=
-        setLIntegral_mono' hU.measurableSet hy
-    _ = V * ∫⁻ y in B ∩ U, ‖g (y + w) - g y‖ₑ ^ q ∂μ := by
-        rw [lintegral_const_mul' _ _ hVt, lintegral_indicator hBm,
-          Measure.restrict_restrict hBm]
-    _ ≤ V * (‖w‖ₑ ^ (α * q) * M) := by
+omit [NormedSpace ℝ G] in
+/-- **Pairs joined by a segment**: if `∫_A ‖g(x + h) - g(x)‖^q ≤ ‖h‖^β M` whenever `[x, x + h] ⊆ U`
+for `x ∈ A`, and `D` consists of pairs with `‖x - y‖ ≤ ρ` and `[x, y] ⊆ U`, then
+`∫∫_D ‖g x - g y‖^q ≤ μ(B_ρ) ρ^β M`. -/
+theorem lintegral_enorm_sub_rpow_le_of_segment {U : Set E} {g : E → G}
+    (hg : StronglyMeasurable g) {q β : ℝ} (hβ : 0 ≤ β) {M : ℝ≥0∞}
+    (hseg : ∀ A : Set E, MeasurableSet A → ∀ h : E,
+      (∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ U) →
+      ∫⁻ x in A, ‖g (x + h) - g x‖ₑ ^ q ∂μ ≤ ‖h‖ₑ ^ β * M)
+    {D : Set (E × E)} (hD : MeasurableSet D) {ρ : ℝ}
+    (hDρ : ∀ z ∈ D, ‖z.1 - z.2‖ ≤ ρ) (hDU : ∀ z ∈ D, segment ℝ z.1 z.2 ⊆ U) :
+    ∫⁻ z in D, ‖g z.1 - g z.2‖ₑ ^ q ∂(μ.prod μ) ≤
+      μ (closedBall 0 ρ) * (ENNReal.ofReal ρ ^ β * M) := by
+  have hm : Measurable fun z : E × E ↦ ‖g z.1 - g z.2‖ₑ ^ q :=
+    ((hg.comp_measurable measurable_fst).sub (hg.comp_measurable measurable_snd)).eNorm.pow_const _
+  have hsh := measurePreserving_prod_add μ μ
+  have hm' : Measurable fun z : E × E ↦
+      D.indicator (fun z ↦ ‖g z.1 - g z.2‖ₑ ^ q) (z.1, z.1 + z.2) :=
+    (hm.indicator hD).comp hsh.measurable
+  rw [← lintegral_indicator hD, ← hsh.lintegral_comp (hm.indicator hD),
+    lintegral_prod_symm' _ hm',
+    ← mul_comm (ENNReal.ofReal ρ ^ β * M), ← lintegral_indicator_const measurableSet_closedBall]
+  refine lintegral_mono fun h ↦ ?_
+  have hDh : MeasurableSet {x | (x, x + h) ∈ D} :=
+    hD.preimage (measurable_id.prodMk (measurable_add_const h))
+  calc ∫⁻ x, D.indicator (fun z ↦ ‖g z.1 - g z.2‖ₑ ^ q) (x, x + h) ∂μ
+      = ∫⁻ x in {x | (x, x + h) ∈ D}, ‖g (x + h) - g x‖ₑ ^ q ∂μ := by
+        rw [← lintegral_indicator hDh]
+        exact lintegral_congr fun x ↦ by
+          by_cases hx : (x, x + h) ∈ D <;> simp [hx, eNorm_sub_rev (g x)]
+    _ ≤ _ := by
+        by_cases hh : ‖h‖ ≤ ρ
+        · rw [indicator_of_mem (mem_closedBall_zero_iff.2 hh)]
+          refine (hseg _ hDh h fun x hx t ht ↦ hDU _ hx (add_smul_mem_segment x h ht)).trans ?_
+          gcongr
+          rw [← ofReal_norm]
+          exact ENNReal.ofReal_le_ofReal hh
+        · have : {x | (x, x + h) ∈ D} = ∅ := eq_empty_of_forall_notMem fun x hx ↦
+            hh (by simpa using hDρ _ hx)
+          simp [this]
+
+/-- A function of the first variable alone, integrated over the pairs `x ∈ C`, `y ∈ U` with
+`‖x - y‖ ≤ ρ`: the integral is at most `μ(B_ρ) ∫_C f`. -/
+theorem setLIntegral_prod_comp_fst_le (U C : Set E) {f : E → ℝ≥0∞} (hf : Measurable f) (ρ : ℝ) :
+    ∫⁻ z in {z : E × E | ‖z.1 - z.2‖ ≤ ρ}, f z.1 ∂((μ.restrict C).prod (μ.restrict U)) ≤
+      μ (closedBall 0 ρ) * ∫⁻ x in C, f x ∂μ := by
+  have hS : MeasurableSet {z : E × E | ‖z.1 - z.2‖ ≤ ρ} :=
+    (isClosed_le (continuous_fst.sub continuous_snd).norm continuous_const).measurableSet
+  rw [← lintegral_indicator hS,
+    lintegral_prod (fun z ↦ {z : E × E | ‖z.1 - z.2‖ ≤ ρ}.indicator (fun z ↦ f z.1) z)
+      ((hf.comp measurable_fst).indicator hS).aemeasurable,
+    ← lintegral_const_mul _ hf]
+  refine lintegral_mono fun x ↦ ?_
+  have e : (fun y ↦ {z : E × E | ‖z.1 - z.2‖ ≤ ρ}.indicator (fun z ↦ f z.1) (x, y)) =
+      (closedBall x ρ).indicator fun _ ↦ f x := by
+    ext y
+    have hy : y ∈ closedBall x ρ ↔ ‖x - y‖ ≤ ρ := by
+      rw [mem_closedBall, dist_eq_norm, norm_sub_rev]
+    by_cases h : ‖x - y‖ ≤ ρ <;> simp [hy, h]
+  rw [e, lintegral_indicator_const measurableSet_closedBall, mul_comm]
+  exact mul_le_mul' ((Measure.restrict_apply_le _ _).trans
+    (Measure.addHaar_closedBall_center μ x ρ).le) le_rfl
+
+omit [NormedSpace ℝ G] in
+/-- The near-diagonal estimate for `x` in one piece `C` of `U`, with a single shift `w`: the path
+`x → x + w → y + w → y` gives two legs of length `‖w‖` and one of length at most `ρ`. -/
+theorem lintegral_enorm_sub_rpow_le_of_shift {U C : Set E} (hU : IsOpen U)
+    (hC : MeasurableSet C) (hCU : C ⊆ U) {g : E → G} (hg : StronglyMeasurable g) {q β : ℝ}
+    (hq : 1 ≤ q) (hβ : 0 ≤ β) {M : ℝ≥0∞}
+    (hseg : ∀ A : Set E, MeasurableSet A → ∀ h : E,
+      (∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ U) →
+      ∫⁻ x in A, ‖g (x + h) - g x‖ₑ ^ q ∂μ ≤ ‖h‖ₑ ^ β * M) {ρ : ℝ} (hρ : 0 ≤ ρ) {w : E}
+    (hpath : ∀ x ∈ C, ∀ y ∈ U, ‖x - y‖ ≤ ρ → segment ℝ x (x + w) ⊆ U ∧
+      segment ℝ (x + w) (y + w) ⊆ U ∧ segment ℝ y (y + w) ⊆ U) :
+    ∫⁻ z in {z : E × E | ‖z.1 - z.2‖ ≤ ρ}, ‖g z.1 - g z.2‖ₑ ^ q
+        ∂((μ.restrict C).prod (μ.restrict U)) ≤
+      2 ^ (q - 1) * 2 ^ (q - 1) *
+        (μ (closedBall 0 ρ) * (2 * ‖w‖ₑ ^ β + ENNReal.ofReal ρ ^ β) * M) := by
+  set S : Set (E × E) := {z | ‖z.1 - z.2‖ ≤ ρ}
+  have hS : MeasurableSet S :=
+    (isClosed_le (continuous_fst.sub continuous_snd).norm continuous_const).measurableSet
+  set V := μ (closedBall (0 : E) ρ)
+  have hw : Measurable fun x ↦ ‖g (x + w) - g x‖ₑ ^ q :=
+    ((hg.comp_measurable (measurable_add_const w)).sub hg).eNorm.pow_const _
+  -- the first leg `x → x + w`
+  have hT₁ : ∫⁻ z in S, ‖g (z.1 + w) - g z.1‖ₑ ^ q ∂((μ.restrict C).prod (μ.restrict U)) ≤
+      V * (‖w‖ₑ ^ β * M) := by
+    refine (setLIntegral_prod_comp_fst_le U C hw ρ).trans (mul_le_mul' le_rfl
+      (hseg C hC w fun x hx t ht ↦ ?_))
+    exact (hpath x hx x (hCU hx) (by simpa using hρ)).1 (add_smul_mem_segment x w ht)
+  -- the middle leg `x + w → y + w`
+  have hT₂ : ∫⁻ z in S, ‖g (z.1 + w) - g (z.2 + w)‖ₑ ^ q ∂((μ.restrict C).prod (μ.restrict U)) ≤
+      V * (ENNReal.ofReal ρ ^ β * M) := by
+    have hD : MeasurableSet (S ∩ C ×ˢ U) := hS.inter (hC.prod hU.measurableSet)
+    have hT := measurePreserving_add_right (μ.prod μ) (-w, -w)
+    refine le_trans (le_of_eq ?_) (lintegral_enorm_sub_rpow_le_of_segment (μ := μ) hg hβ hseg
+      (hT.measurable hD) (ρ := ρ) (fun z hz ↦ by simpa [S] using hz.1) fun z hz ↦ by
+        simpa using (hpath _ hz.2.1 _ hz.2.2 (by simpa [S] using hz.1)).2.1)
+    rw [Measure.prod_restrict, Measure.restrict_restrict hS, ← hT.setLIntegral_comp_preimage_emb
+      (measurableEmbedding_addRight _)]
+    simp
+  -- the last leg `y + w → y`
+  have hT₃ : ∫⁻ z in S, ‖g (z.2 + w) - g z.2‖ₑ ^ q ∂((μ.restrict C).prod (μ.restrict U)) ≤
+      V * (‖w‖ₑ ^ β * M) := by
+    set B : Set E := {y | ∀ t ∈ Icc (0 : ℝ) 1, y + t • w ∈ U}
+    have hB : MeasurableSet B := (isOpen_setOf_forall_add_smul_mem hU w).measurableSet
+    have hsub : S ∩ C ×ˢ U ⊆ S ∩ C ×ˢ B := fun z hz ↦ ⟨hz.1, hz.2.1, fun t ht ↦
+      (hpath _ hz.2.1 _ hz.2.2 hz.1).2.2 (add_smul_mem_segment z.2 w ht)⟩
+    have hsw := (Measure.measurePreserving_swap (μ := μ.restrict B)
+      (ν := μ.restrict C)).setLIntegral_comp_preimage hS (hw.comp measurable_snd)
+    refine le_trans ?_ ((setLIntegral_prod_comp_fst_le C B hw ρ).trans (mul_le_mul' le_rfl
+      (hseg B hB w fun y hy ↦ hy)))
+    have hpre : Prod.swap ⁻¹' S = S := by ext z; simp [S, norm_sub_rev z.1 z.2]
+    rw [hpre] at hsw
+    refine le_trans ?_ hsw.ge
+    rw [Measure.prod_restrict, Measure.prod_restrict, Measure.restrict_restrict hS,
+      Measure.restrict_restrict hS]
+    exact lintegral_mono_set hsub
+  have h1 : Measurable fun z : E × E ↦ ‖g (z.1 + w) - g z.1‖ₑ ^ q := hw.comp measurable_fst
+  have h3 : Measurable fun z : E × E ↦ ‖g (z.2 + w) - g z.2‖ₑ ^ q := hw.comp measurable_snd
+  calc _ ≤ ∫⁻ z in S, 2 ^ (q - 1) * 2 ^ (q - 1) * (‖g (z.1 + w) - g z.1‖ₑ ^ q +
+          ‖g (z.1 + w) - g (z.2 + w)‖ₑ ^ q + ‖g (z.2 + w) - g z.2‖ₑ ^ q)
+          ∂((μ.restrict C).prod (μ.restrict U)) := lintegral_mono fun z ↦ by
+        simpa only [eNorm_sub_rev (g (z.1 + w)) (g z.1)] using
+          enorm_sub_rpow_le_three (g z.1) (g z.2) (g (z.1 + w)) (g (z.2 + w)) hq
+    _ ≤ 2 ^ (q - 1) * 2 ^ (q - 1) * (V * (‖w‖ₑ ^ β * M) + V * (ENNReal.ofReal ρ ^ β * M) +
+          V * (‖w‖ₑ ^ β * M)) := by
+        rw [lintegral_const_mul' _ _ (by finiteness), lintegral_add_right _ h3,
+          lintegral_add_left h1]
         gcongr
-        exact hseg _ (hBm.inter hU.measurableSet) w fun y hy ↦ hy.1
-    _ ≤ _ := by gcongr
+    _ = _ := by ring
 
 omit [NormedSpace ℝ G] in
 /-- The shift-cover estimate for a strongly measurable `g`. -/
@@ -348,170 +419,29 @@ private theorem lintegral_enorm_sub_rpow_le_of_shift_cover_aux {U : Set E} (hU :
         (μ (closedBall 0 ρ) * ENNReal.ofReal ρ ^ (α * p.toReal) * M) := by
   classical
   have hq1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
-  set q := p.toReal with hq_def
-  have hαq : 0 ≤ α * q := mul_nonneg hα (zero_le_one.trans hq1)
-  set c3 : ℝ≥0∞ := 2 ^ (q - 1) * 2 ^ (q - 1)
-  have hc3 : c3 ≠ ⊤ := ENNReal.mul_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top)
-    (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top)
-  set V := μ (closedBall (0 : E) ρ)
-  have hVt : V ≠ ⊤ := measure_closedBall_lt_top.ne
-  set ν := μ.restrict U
-  set S : Set (E × E) := {z | ‖z.1 - z.2‖ ≤ ρ}
-  have hSm : MeasurableSet S :=
+  have hβ : 0 ≤ α * p.toReal := mul_nonneg hα (zero_le_one.trans hq1)
+  have hS : MeasurableSet {z : E × E | ‖z.1 - z.2‖ ≤ ρ} :=
     (isClosed_le (continuous_fst.sub continuous_snd).norm continuous_const).measurableSet
-  have hS : ∀ x y, (x, y) ∈ S ↔ y ∈ closedBall x ρ := fun x y ↦ by
-    simp only [S, mem_ofPred_eq, mem_closedBall, dist_eq_norm, norm_sub_rev y x]
-  set F : E × E → ℝ≥0∞ := fun z ↦ ‖g z.1 - g z.2‖ₑ ^ q
-  have hgm : ∀ {X : Type _} [MeasurableSpace X] {φ ψ : X → E}, Measurable φ → Measurable ψ →
-      Measurable fun z ↦ ‖g (φ z) - g (ψ z)‖ₑ ^ q := fun hφ hψ ↦
-    ((hg.comp_measurable hφ).sub (hg.comp_measurable hψ)).eNorm.pow_const _
-  have hFm : Measurable F := hgm measurable_fst measurable_snd
-  have hUR : ∀ i, MeasurableSet (U ∩ R i) := fun i ↦ hU.measurableSet.inter (hR i)
-  -- Tonelli and the cover
-  have hstep : ∫⁻ z in S, F z ∂(ν.prod ν) ≤
-      ∑ i, ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator F (x, y) ∂ν ∂μ := by
-    rw [← lintegral_indicator hSm, lintegral_prod _ (hFm.indicator hSm).aemeasurable]
-    calc ∫⁻ x, ∫⁻ y, S.indicator F (x, y) ∂ν ∂ν
-        ≤ ∫⁻ x in ⋃ i, U ∩ R i, ∫⁻ y, S.indicator F (x, y) ∂ν ∂μ :=
-          lintegral_mono_set fun x hx ↦ mem_iUnion.2 (by
-            obtain ⟨i, hi⟩ := mem_iUnion.1 (hcov hx)
-            exact ⟨i, hx, hi⟩)
-      _ ≤ ∑' i, ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator F (x, y) ∂ν ∂μ := lintegral_iUnion_le _ _
-      _ = _ := tsum_fintype _
-  -- the estimate on each piece
-  have hpiece : ∀ i, ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator F (x, y) ∂ν ∂μ ≤
-      c3 * (2 * ENNReal.ofReal (Λ i) ^ (α * q) + 1) * (V * ENNReal.ofReal ρ ^ (α * q) * M) := by
-    intro i
-    set w := v i
-    have hΛ : 0 ≤ Λ i := nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (hv i)) hρ
-    have hw : ‖w‖ₑ ^ (α * q) ≤ ENNReal.ofReal (Λ i) ^ (α * q) * ENNReal.ofReal ρ ^ (α * q) := by
-      rw [← ENNReal.mul_rpow_of_nonneg _ _ hαq, ← ENNReal.ofReal_mul hΛ, ← ofReal_norm]
-      exact ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal (hv i)) hαq
-    set a : E × E → ℝ≥0∞ := fun z ↦ ‖g z.1 - g (z.1 + w)‖ₑ ^ q
-    set b : E × E → ℝ≥0∞ := fun z ↦ ‖g (z.1 + w) - g (z.2 + w)‖ₑ ^ q
-    set c : E × E → ℝ≥0∞ := fun z ↦ ‖g (z.2 + w) - g z.2‖ₑ ^ q
-    have ham : Measurable a := hgm measurable_fst (measurable_fst.add_const w)
-    have hbm : Measurable b := hgm (measurable_fst.add_const w) (measurable_snd.add_const w)
-    have hcm : Measurable c := hgm (measurable_snd.add_const w) measurable_snd
-    have hSa := ham.indicator hSm
-    have hSb := hbm.indicator hSm
-    have hSc := hcm.indicator hSm
-    have hpt : ∀ z, S.indicator F z ≤
-        c3 * (S.indicator a z + S.indicator b z + S.indicator c z) := fun z ↦ by
-      by_cases hz : z ∈ S
-      · simp only [indicator_of_mem hz]
-        exact enorm_sub_rpow_le_three _ _ _ _ hq1
-      · simp [indicator_of_notMem hz]
-    have hseg₀ : ∀ x ∈ U ∩ R i, ∀ t ∈ Icc (0 : ℝ) 1, x + t • w ∈ U := fun x hx t ht ↦
-      (hpath i x hx x hx.1 (by simpa using hρ.le)).1 (add_smul_mem_segment x w ht)
-    -- the first leg `x → x + w`
-    have hT₁ : ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator a (x, y) ∂ν ∂μ ≤
-        V * (ENNReal.ofReal (Λ i) ^ (α * q) * ENNReal.ofReal ρ ^ (α * q) * M) := by
-      calc ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator a (x, y) ∂ν ∂μ
-          ≤ ∫⁻ x in U ∩ R i, V * ‖g (x + w) - g x‖ₑ ^ q ∂μ := lintegral_mono fun x ↦ by
-            have e : (fun y ↦ S.indicator a (x, y)) =
-                (closedBall x ρ).indicator fun _ ↦ ‖g (x + w) - g x‖ₑ ^ q := by
-              ext y
-              simp only [indicator_apply, hS, a, eNorm_sub_rev (g x)]
-            rw [e, lintegral_indicator_const measurableSet_closedBall, mul_comm]
-            gcongr
-            exact (Measure.restrict_apply_le _ _).trans
-              (Measure.addHaar_closedBall_center μ x ρ).le
-        _ = V * ∫⁻ x in U ∩ R i, ‖g (x + w) - g x‖ₑ ^ q ∂μ := lintegral_const_mul' _ _ hVt
-        _ ≤ V * (‖w‖ₑ ^ (α * q) * M) := by gcongr; exact hseg _ (hUR i) w hseg₀
-        _ ≤ _ := by gcongr
-    -- the last leg `y + w → y`
-    have hT₃ : ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator c (x, y) ∂ν ∂μ ≤ V * (ENNReal.ofReal (Λ i) ^ (α *
-        q) * ENNReal.ofReal ρ ^ (α * q) * M) := lintegral_enorm_sub_rpow_le_of_shift_cover_aux_hT₃ p
-        hU hpath rfl hseg rfl hVt rfl rfl hS hUR rfl hw rfl hSc
-    -- the middle leg `x + w → y + w`
-    have hT₂ : ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator b (x, y) ∂ν ∂μ ≤
-        V * (ENNReal.ofReal ρ ^ (α * q) * M) := by
-      set S₂ : Set (E × E) := {z | ‖z.2‖ ≤ ρ ∧ z.1 + z.2 ∈ U}
-      have hS₂m : MeasurableSet S₂ :=
-        ((isClosed_le continuous_snd.norm continuous_const).measurableSet).inter
-          (hU.measurableSet.preimage (measurable_fst.add measurable_snd))
-      set F₂ : E × E → ℝ≥0∞ := fun z ↦ ‖g (z.1 + w) - g (z.1 + z.2 + w)‖ₑ ^ q
-      have hF₂m : Measurable F₂ :=
-        hgm (measurable_fst.add_const w) ((measurable_fst.add measurable_snd).add_const w)
-      have hinner : ∀ x, ∫⁻ y, S.indicator b (x, y) ∂ν = ∫⁻ h, S₂.indicator F₂ (x, h) ∂μ := by
-        intro x
-        rw [← lintegral_indicator hU.measurableSet,
-          ← lintegral_add_left_eq_self _ x]
-        refine lintegral_congr fun h ↦ ?_
-        have hn : ‖x - (x + h)‖ = ‖h‖ := by rw [sub_add_cancel_left, norm_neg]
-        simp only [indicator_apply, S, S₂, mem_ofPred_eq, hn, b, F₂]
-        by_cases h₁ : x + h ∈ U <;> by_cases h₂ : ‖h‖ ≤ ρ <;> simp [h₁, h₂]
-      have hfix : ∀ h : E, ∫⁻ x in U ∩ R i, S₂.indicator F₂ (x, h) ∂μ ≤
-          (closedBall (0 : E) ρ).indicator (fun _ ↦ ENNReal.ofReal ρ ^ (α * q) * M) h := by
-        intro h
-        by_cases hh : h ∈ closedBall (0 : E) ρ
-        · rw [indicator_of_mem hh]
-          have hhρ : ‖h‖ ≤ ρ := mem_closedBall_zero_iff.1 hh
-          set P : Set E := (· + h) ⁻¹' U
-          have hPm : MeasurableSet P := hU.measurableSet.preimage (measurable_add_const h)
-          have e₁ : (fun x ↦ S₂.indicator F₂ (x, h)) =
-              P.indicator fun x ↦ ‖g (x + w) - g (x + h + w)‖ₑ ^ q := by
-            ext x
-            simp only [indicator_apply, S₂, P, mem_ofPred_eq, mem_preimage, hhρ, true_and, F₂]
-          rw [e₁, lintegral_indicator hPm, Measure.restrict_restrict hPm]
-          set A' : Set E := (· + w) '' (P ∩ (U ∩ R i))
-          have hA'm : MeasurableSet A' :=
-            (measurableEmbedding_addRight w).measurableSet_image.2 (hPm.inter (hUR i))
-          calc ∫⁻ x in P ∩ (U ∩ R i), ‖g (x + w) - g (x + h + w)‖ₑ ^ q ∂μ
-              = ∫⁻ x in A', ‖g (x + h) - g x‖ₑ ^ q ∂μ := by
-                rw [← (measurePreserving_add_right μ w).setLIntegral_comp_emb
-                  (measurableEmbedding_addRight w)]
-                refine lintegral_congr fun x ↦ ?_
-                rw [add_right_comm x h w, eNorm_sub_rev]
-            _ ≤ ‖h‖ₑ ^ (α * q) * M := by
-                refine hseg _ hA'm h ?_
-                rintro _ ⟨x, ⟨hxP, hx⟩, rfl⟩ t ht
-                have h₂ := (hpath i x hx (x + h) hxP (by
-                  rw [sub_add_cancel_left, norm_neg]; exact hhρ)).2.1
-                rw [add_right_comm x h w] at h₂
-                exact h₂ (add_smul_mem_segment (x + w) h ht)
-            _ ≤ _ := by
-                gcongr
-                rw [← ofReal_norm]
-                exact ENNReal.ofReal_le_ofReal hhρ
-        · rw [indicator_of_notMem hh]
-          refine le_of_eq ((lintegral_congr fun x ↦ ?_).trans lintegral_zero)
-          exact indicator_of_notMem (s := S₂)
-            (fun (hx : (x, h) ∈ S₂) ↦ hh (mem_closedBall_zero_iff.2 hx.1)) _
-      calc ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator b (x, y) ∂ν ∂μ
-          = ∫⁻ x in U ∩ R i, ∫⁻ h, S₂.indicator F₂ (x, h) ∂μ ∂μ := lintegral_congr hinner
-        _ = ∫⁻ h, ∫⁻ x in U ∩ R i, S₂.indicator F₂ (x, h) ∂μ ∂μ :=
-            lintegral_lintegral_swap (hF₂m.indicator hS₂m).aemeasurable
-        _ ≤ ∫⁻ h, (closedBall (0 : E) ρ).indicator
-              (fun _ ↦ ENNReal.ofReal ρ ^ (α * q) * M) h ∂μ := lintegral_mono hfix
-        _ = V * (ENNReal.ofReal ρ ^ (α * q) * M) := by
-            rw [lintegral_indicator_const measurableSet_closedBall, mul_comm]
-    -- assemble the piece
-    have hprod : ∀ φ : E × E → ℝ≥0∞, Measurable φ → ∫⁻ x in U ∩ R i, ∫⁻ y, φ (x, y) ∂ν ∂μ =
-        ∫⁻ z, φ z ∂((μ.restrict (U ∩ R i)).prod ν) := fun φ hφ ↦
-      (lintegral_prod _ hφ.aemeasurable).symm
-    rw [hprod _ hSa] at hT₁
-    rw [hprod _ hSb] at hT₂
-    rw [hprod _ hSc] at hT₃
-    rw [hprod _ (hFm.indicator hSm)]
-    calc ∫⁻ z, S.indicator F z ∂((μ.restrict (U ∩ R i)).prod ν)
-        ≤ ∫⁻ z, c3 * (S.indicator a z + S.indicator b z + S.indicator c z)
-            ∂((μ.restrict (U ∩ R i)).prod ν) := lintegral_mono hpt
-      _ = c3 * (∫⁻ z, S.indicator a z ∂((μ.restrict (U ∩ R i)).prod ν) +
-            ∫⁻ z, S.indicator b z ∂((μ.restrict (U ∩ R i)).prod ν) +
-            ∫⁻ z, S.indicator c z ∂((μ.restrict (U ∩ R i)).prod ν)) := by
-          rw [lintegral_const_mul' _ _ hc3, lintegral_add_right _ hSc, lintegral_add_right _ hSb]
-      _ ≤ c3 * (V * (ENNReal.ofReal (Λ i) ^ (α * q) * ENNReal.ofReal ρ ^ (α * q) * M) +
-            V * (ENNReal.ofReal ρ ^ (α * q) * M) +
-            V * (ENNReal.ofReal (Λ i) ^ (α * q) * ENNReal.ofReal ρ ^ (α * q) * M)) := by
+  calc _ ≤ ∑ i, ∫⁻ z in {z : E × E | ‖z.1 - z.2‖ ≤ ρ}, ‖g z.1 - g z.2‖ₑ ^ p.toReal
+          ∂((μ.restrict (U ∩ R i)).prod (μ.restrict U)) := by
+        simp_rw [Measure.prod_restrict, Measure.restrict_restrict hS]
+        rw [← tsum_fintype (L := .unconditional _)]
+        refine (lintegral_mono_set fun z hz ↦ ?_).trans (lintegral_iUnion_le _ _)
+        obtain ⟨i, hi⟩ := mem_iUnion.1 (hcov hz.2.1)
+        exact mem_iUnion.2 ⟨i, hz.1, ⟨hz.2.1, hi⟩, hz.2.2⟩
+    _ ≤ _ := by
+        rw [Finset.sum_mul]
+        refine Finset.sum_le_sum fun i _ ↦ (lintegral_enorm_sub_rpow_le_of_shift hU
+          (hU.measurableSet.inter (hR i)) inter_subset_left hg hq1 hβ hseg hρ.le (hpath i)).trans ?_
+        have hw : ‖v i‖ₑ ^ (α * p.toReal) ≤
+            ENNReal.ofReal (Λ i) ^ (α * p.toReal) * ENNReal.ofReal ρ ^ (α * p.toReal) := by
+          rw [← ENNReal.mul_rpow_of_nonneg _ _ hβ, ← ENNReal.ofReal_mul' hρ.le, ← ofReal_norm]
           gcongr
-      _ = _ := by ring
-  calc ∫⁻ z in S, F z ∂(ν.prod ν) ≤ _ := hstep
-    _ ≤ ∑ i, c3 * (2 * ENNReal.ofReal (Λ i) ^ (α * q) + 1) *
-          (V * ENNReal.ofReal ρ ^ (α * q) * M) := Finset.sum_le_sum fun i _ ↦ hpiece i
-    _ = _ := by rw [Finset.sum_mul]
+          exact hv i
+        calc _ ≤ 2 ^ (p.toReal - 1) * 2 ^ (p.toReal - 1) * (μ (closedBall 0 ρ) *
+              (2 * (ENNReal.ofReal (Λ i) ^ (α * p.toReal) * ENNReal.ofReal ρ ^ (α * p.toReal)) +
+                ENNReal.ofReal ρ ^ (α * p.toReal)) * M) := by gcongr
+          _ = _ := by ring
 
 omit [NormedSpace ℝ G] in
 /-- **Near-diagonal estimate from a shift cover.** Let `U` be open, covered by measurable sets

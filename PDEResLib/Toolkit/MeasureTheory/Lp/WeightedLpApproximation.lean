@@ -27,29 +27,17 @@ private theorem eLpNorm_indicator_mul_sub_le {p : ℝ≥0∞} (hp₂ : p ≤ 2)
     eLpNorm (S.indicator (fun x ↦ w x * (χ x * (f x - g x)))) p μ ≤
       (ENNReal.ofReal M * (μ S ^ (1 / p.toReal - 1 / (2 : ℝ≥0∞).toReal))) *
         eLpNorm (f - g) 2 μ := by
-  let u := S.indicator (fun x ↦ w x * (χ x * (f x - g x)))
-  have hum : AEStronglyMeasurable u μ :=
-    (hwm.fun_mul (hχ.fun_mul (hf.fun_sub hg))).indicator hS
-  have hs : u.support ⊆ S := by
-    intro x hx
-    by_contra hxS
-    exact (Function.mem_support.1 hx) (indicator_of_notMem hxS _)
-  have hbound : eLpNorm u p μ ≤
-      ENNReal.ofReal M * eLpNorm (f - g) p (μ.restrict S) := by
-    rw [← eLpNorm_restrict_eq_of_support_subset hum hs]
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hum.restrict ((ae_restrict_mem (μ := μ) hS).mono
-      fun x hx ↦ ?_) _
-    rw [show u x = w x * (χ x * (f x - g x)) from indicator_of_mem hx _, Pi.sub_apply, norm_mul,
-      norm_mul, ← mul_assoc]
+  have hm : AEStronglyMeasurable (fun x ↦ w x * (χ x * (f x - g x))) μ :=
+    hwm.fun_mul (hχ.fun_mul (hf.fun_sub hg))
+  rw [eLpNorm_indicator_eq_eLpNorm_restrict hS.nullMeasurableSet, mul_assoc, mul_comm (μ S ^ _)]
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (g := f - g) hm.restrict
+    ((ae_restrict_mem hS).mono fun x hx ↦ ?_) p).trans (mul_le_mul_right ?_ _)
+  · rw [Pi.sub_apply, norm_mul, norm_mul, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right
-      ((mul_le_mul_of_nonneg_left (hc x) (norm_nonneg _)).trans
-        (by simpa only [mul_one] using hw x hx)) (norm_nonneg _)
-  refine hbound.trans ?_
-  rw [mul_assoc, mul_comm (μ S ^ _)]
-  apply mul_le_mul_right
-  refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp₂ (hf.sub hg).restrict).trans ?_
-  rw [Measure.restrict_apply_univ]
-  exact mul_le_mul_left (eLpNorm_mono_measure _ Measure.restrict_le_self) _
+      ((mul_le_of_le_one_right (norm_nonneg _) (hc x)).trans (hw x hx)) (norm_nonneg _)
+  · refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp₂ (hf.sub hg).restrict).trans ?_
+    rw [Measure.restrict_apply_univ]
+    exact mul_le_mul_left (eLpNorm_mono_measure _ Measure.restrict_le_self) _
 
 /-- A real function with a weighted L¹ and a weighted L² norm can be approximated by the
 same smooth compactly supported function in both norms. The weights are continuous,

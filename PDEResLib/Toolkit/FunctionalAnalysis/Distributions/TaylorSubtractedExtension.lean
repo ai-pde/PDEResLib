@@ -193,30 +193,18 @@ theorem integrableOn_outer {lam : ℝ} (hlam : 0 ≤ lam) {φ : E → ℝ} (hφc
   have hM0 : 0 ≤ M := le_trans (norm_nonneg _) (hM 0)
   have hmeas : AEStronglyMeasurable (fun x : E ↦ φ x * ‖x‖ ^ (-lam)) volume :=
     (hφc.measurable.mul (measurable_norm.pow_const _)).aestronglyMeasurable
+  have hK : IntegrableOn (fun x : E ↦ M * a ^ (-lam)) (tsupport φ ∩ (Metric.closedBall 0 a)ᶜ) :=
+    integrableOn_const ((measure_mono inter_subset_left).trans_lt hsupp.isCompact.measure_lt_top).ne
   have hsub : IntegrableOn (fun x : E ↦ φ x * ‖x‖ ^ (-lam))
       (tsupport φ ∩ (Metric.closedBall (0 : E) a)ᶜ) := by
-    apply Measure.integrableOn_of_bounded (M := M * a ^ (-lam))
-    · exact (lt_of_le_of_lt (measure_mono inter_subset_left) hsupp.isCompact.measure_lt_top).ne
-    · exact hmeas
-    · refine (ae_restrict_iff' ((isClosed_tsupport φ).measurableSet.inter
-        measurableSet_closedBall.compl)).mpr (ae_of_all _ fun x hx ↦ ?_)
-      have hxa : a ≤ ‖x‖ := by
-        have := hx.2
-        rw [mem_compl_iff, Metric.mem_closedBall, dist_zero_right, not_le] at this
-        exact this.le
-      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs,
-        abs_of_nonneg (Real.rpow_nonneg (norm_nonneg x) _)]
-      exact mul_le_mul (by simpa [Real.norm_eq_abs] using hM x)
-        (Real.rpow_le_rpow_of_nonpos ha hxa (by linarith)) (Real.rpow_nonneg (norm_nonneg x) _) hM0
-  have hdecomp : (Metric.closedBall (0 : E) a)ᶜ =
-      (tsupport φ ∩ (Metric.closedBall (0 : E) a)ᶜ) ∪
-        ((tsupport φ)ᶜ ∩ (Metric.closedBall (0 : E) a)ᶜ) := by
-    rw [← union_inter_distrib_right, union_compl_self, univ_inter]
-  rw [hdecomp]
-  refine hsub.union ?_
-  refine (integrableOn_zero (μ := volume)).congr_fun (fun x hx ↦ ?_)
-    ((isClosed_tsupport φ).measurableSet.compl.inter measurableSet_closedBall.compl)
-  simp [image_eq_zero_of_notMem_tsupport hx.1]
+    refine hK.mono' hmeas.restrict ((ae_restrict_iff' ((isClosed_tsupport φ).measurableSet.inter
+      measurableSet_closedBall.compl)).2 (ae_of_all _ fun x hx ↦ ?_))
+    have hxa : a ≤ ‖x‖ := by simpa using (not_le.1 fun h ↦ hx.2 (by simpa using h)).le
+    rw [norm_mul, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg x) _)]
+    exact mul_le_mul (hM x) (Real.rpow_le_rpow_of_nonpos ha hxa (by linarith))
+      (Real.rpow_nonneg (norm_nonneg x) _) hM0
+  exact hsub.of_forall_sdiff_eq_zero measurableSet_closedBall.compl fun x hx ↦ by
+    simp [image_eq_zero_of_notMem_tsupport fun h ↦ hx.2 ⟨h, hx.1⟩]
 
 /-! ## Linearity -/
 

@@ -188,19 +188,15 @@ theorem exists_eLpNorm_le_of_isClosed_of_compact (hΩ : IsPreconnected (Ω : Set
   -- the constant is in `Lᵖ(Ω)`, hence a Sobolev function with zero differential
   obtain ⟨n, hn⟩ := (hfc.eventually (gt_mem_nhds zero_lt_one)).exists
   have hcLp : MemLp (fun _ : E ↦ c) p (μ.restrict Ω) := by
-    have h1 : MemLp (f n - fun _ ↦ c) p (μ.restrict Ω) :=
-      (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2 <|
-        hn.trans ENNReal.one_lt_top
-    have h2 := (hf n).memLp.sub h1
-    rwa [sub_sub_cancel] at h2
+    simpa using (hf n).memLp.sub ((memLp_iff_eLpNorm_of_ne_zero
+      (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2 (hn.trans ENNReal.one_lt_top))
   have hcW : MemWkp μ Ω p 1 (fun _ : E ↦ c) :=
     memWkp_one_iff.2 ⟨hcLp, 0, hasWeakFDeriv_const c, MemLp.zero (ε := E →L[ℝ] F)⟩
   have hcD : weakIteratedFDeriv μ Ω 1 (fun _ : E ↦ c) =ᵐ[μ.restrict Ω] 0 :=
     (weakIteratedFDeriv_ae_eq_iteratedFDeriv contDiffOn_const le_rfl).trans
       (by rw [iteratedFDeriv_const_of_ne one_ne_zero])
-  refine hconst c (hclosed f _ hfS hcW hfc (hDf.congr fun n ↦ eLpNorm_congr_ae ?_))
-  filter_upwards [hcD] with x hx
-  simp [hx]
+  exact hconst c (hclosed f _ hfS hcW hfc (hDf.congr fun n ↦ eLpNorm_congr_ae
+    (hcD.mono fun x hx ↦ by simp [hx])))
 
 /-- **The Poincaré–Wirtinger inequality, from a compact embedding**: let `Ω` be a connected open
 set of finite measure on which bounded sequences of `W^{1,p}(Ω; F)` have subsequences converging
