@@ -94,9 +94,7 @@ theorem weight_le (k : ℕ) {x x₀ : V} (y : V) (hx : x ∈ Metric.ball x₀ 1)
     weight k (x - y) ≤ 2 ^ k * weight k (x₀ - y) := by
   have hd : ‖x₀ - y‖ ≤ 1 + ‖x - y‖ := by
     have : ‖x₀ - x‖ < 1 := by rw [norm_sub_rev]; exact mem_ball_iff_norm.mp hx
-    calc ‖x₀ - y‖ = ‖(x₀ - x) + (x - y)‖ := by rw [sub_add_sub_cancel]
-      _ ≤ ‖x₀ - x‖ + ‖x - y‖ := norm_add_le _ _
-      _ ≤ 1 + ‖x - y‖ := by linarith
+    linarith [norm_sub_le_norm_sub_add_norm_sub x₀ x y]
   have h1 : (1 + ‖x₀ - y‖) ^ k ≤ (1 + ‖x - y‖) ^ k * 2 ^ k := by
     rw [← mul_pow]
     exact pow_le_pow_left₀ (by positivity) (by linarith [norm_nonneg (x - y)]) k
@@ -209,6 +207,17 @@ def moment (φ : V → ℂ) : ℝ≥0∞ := eLpNorm (fun t ↦ ‖t‖ * ‖φ t
 theorem moment_ne_top (φ : 𝓢(V, ℂ)) : moment (φ : V → ℂ) ≠ ⊤ :=
   (memLp_one_iff_integrable.mpr (by simpa using φ.integrable_pow_mul volume 1)).eLpNorm_ne_top
 
+/-- The `L¹` norm of `N^d c f(N ·)` is `c ‖f‖_1`, for `c ≥ 0`. -/
+private theorem eLpNorm_one_smul_dilate {N c : ℝ} (hN : 0 < N) (hc : 0 ≤ c) {f : V → ℝ}
+    (hf : AEStronglyMeasurable f volume) :
+    eLpNorm ((N ^ Module.finrank ℝ V * c) • YoungConvolution.dilate N f) 1 volume =
+      ENNReal.ofReal c * eLpNorm f 1 volume := by
+  rw [eLpNorm_const_smul, YoungConvolution.eLpNorm_dilate volume hN hf, ← mul_assoc, div_one,
+    ENNReal.toReal_one, ENNReal.rpow_one, Real.eNorm_eq_ofReal (by positivity),
+    ← ENNReal.ofReal_mul (by positivity)]
+  congr 2
+  field_simp
+
 /-- **Moments of dilates**: `∫ |t| |K_N(t)| dt = N^{−1} ∫ |t| |K(t)| dt`. -/
 theorem moment_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) :
     moment (FourierSchwartz.scaledKernel m hN : V → ℂ) =
@@ -223,28 +232,17 @@ theorem moment_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) :
     field_simp
   have hmeas : AEStronglyMeasurable (fun s : V ↦ ‖s‖ * ‖(𝓕⁻ m : 𝓢(V, ℂ)) s‖) volume :=
     (continuous_norm.mul (𝓕⁻ m : 𝓢(V, ℂ)).continuous.norm).aestronglyMeasurable
-  rw [moment, hfun, eLpNorm_const_smul, YoungConvolution.eLpNorm_dilate volume hN hmeas, moment,
-    ← mul_assoc]
-  congr 1
-  rw [div_one, ENNReal.toReal_one, ENNReal.rpow_one, Real.eNorm_eq_ofReal (by positivity),
-    ← ENNReal.ofReal_mul (by positivity)]
-  congr 1
-  field_simp
+  rw [moment, hfun, eLpNorm_one_smul_dilate hN (by positivity) hmeas, moment]
 
 /-- Derivatives of dilates: `∂_e K_N(t) = N^{d+1} (∂_e K)(N t)`. -/
 theorem fderiv_scaledKernel_apply (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (t e : V) :
     fderiv ℝ (FourierSchwartz.scaledKernel m hN : V → ℂ) t e =
       ((N ^ Module.finrank ℝ V * N : ℝ) : ℂ) *
         fderiv ℝ ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) (N • t) e := by
-  set F : 𝓢(V, ℂ) := 𝓕⁻ m with hF
-  have hfun : (FourierSchwartz.scaledKernel m hN : V → ℂ) =
-      fun t ↦ ((N ^ Module.finrank ℝ V : ℝ) : ℂ) * F (N • t) :=
-    funext (FourierSchwartz.scaledKernel_apply m hN)
-  have hd := ((F.hasFDerivAt (N • t)).comp t ((hasFDerivAt_id t).const_smul N)).const_mul
-    ((N ^ Module.finrank ℝ V : ℝ) : ℂ)
-  rw [hfun]
-  rw [show (fun t ↦ ((N ^ Module.finrank ℝ V : ℝ) : ℂ) * F (N • t)) =
-    fun t ↦ ((N ^ Module.finrank ℝ V : ℝ) : ℂ) * (F ∘ fun t ↦ N • t) t from rfl, hd.fderiv]
+  have hd := (((𝓕⁻ m : 𝓢(V, ℂ)).hasFDerivAt (N • t)).comp t
+    ((hasFDerivAt_id t).const_smul N)).const_mul ((N ^ Module.finrank ℝ V : ℝ) : ℂ)
+  rw [(hd.congr_of_eventuallyEq
+    (.of_forall (FourierSchwartz.scaledKernel_apply m hN))).fderiv]
   simp [Complex.real_smul]
   ring
 
@@ -261,20 +259,13 @@ theorem eLpNorm_fderiv_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (e
     rw [fderiv_scaledKernel_apply, norm_mul, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos (by positivity)]
     rfl
-  have hmeas : AEStronglyMeasurable (fun s : V ↦ ‖fderiv ℝ (F : V → ℂ) s e‖) volume :=
-    (∂_{e} F : 𝓢(V, ℂ)).continuous.norm.aestronglyMeasurable
   have hscaled : AEStronglyMeasurable
       (fun t ↦ fderiv ℝ (FourierSchwartz.scaledKernel m hN : V → ℂ) t e) volume :=
     (∂_{e} (FourierSchwartz.scaledKernel m hN) : 𝓢(V, ℂ)).continuous.aestronglyMeasurable
   have hbase : AEStronglyMeasurable (fun t ↦ fderiv ℝ (F : V → ℂ) t e) volume :=
     (∂_{e} F : 𝓢(V, ℂ)).continuous.aestronglyMeasurable
-  rw [← eLpNorm_norm _ hscaled, hfun, eLpNorm_const_smul,
-    YoungConvolution.eLpNorm_dilate volume hN hmeas, ← mul_assoc, eLpNorm_norm _ hbase]
-  congr 1
-  rw [div_one, ENNReal.toReal_one, ENNReal.rpow_one, Real.eNorm_eq_ofReal (by positivity),
-    ← ENNReal.ofReal_mul (by positivity)]
-  congr 1
-  field_simp
+  rw [← eLpNorm_norm _ hscaled, hfun, eLpNorm_one_smul_dilate hN hN.le hbase.norm,
+    eLpNorm_norm _ hbase]
 
 /-- The $L^1$ seminorm of `fun t ↦ fderiv ℝ F t e` for `volume` is bounded above by `eLpNorm (fun
 t => fderiv ℝ F t) 1 volume * ‖e‖ₑ`. -/
@@ -409,28 +400,21 @@ theorem exists_fderiv_blockFn_le :
       volume).eLpNorm_ne_top
   refine ⟨max (D 0) (D 1), max_ne_top (hDne 0) (hDne 1), ?_⟩
   intro j e h hh
+  have hD' (i : ℕ) : eLpNorm (fun t ↦ fderiv ℝ
+      ((𝓕⁻ (χ.blockSchwartz i) : 𝓢(V, ℂ)) : V → ℂ) t e) 1 volume ≤ D i * ‖e‖ₑ :=
+    MomentsAux.eLpNorm_fderiv_apply_le e
+      (((𝓕⁻ (χ.blockSchwartz i)).smooth 1).continuous_fderiv one_ne_zero).aestronglyMeasurable
   have hker : eLpNorm (fun t ↦ fderiv ℝ (χ.kernel j) t e) 1 volume ≤
       max (D 0) (D 1) * ENNReal.ofReal ((2 : ℝ) ^ (j : ℝ)) * ‖e‖ₑ := by
     rcases j with _ | j
     · rw [Nat.cast_zero, Real.rpow_zero, ENNReal.ofReal_one, mul_one]
-      exact (MomentsAux.eLpNorm_fderiv_apply_le e
-        (((𝓕⁻ (χ.blockSchwartz 0) : 𝓢(V, ℂ)).smooth 1).continuous_fderiv
-          one_ne_zero).aestronglyMeasurable).trans
-        (mul_le_mul_left (le_max_left (D 0) (D 1)) _)
-    · rw [kernel, fourierInv_blockSchwartz_succ, MomentsAux.eLpNorm_fderiv_scaledKernel]
-      calc ENNReal.ofReal (2 ^ j) * eLpNorm (fun t ↦ fderiv ℝ
-            ((𝓕⁻ (χ.blockSchwartz 1) : 𝓢(V, ℂ)) : V → ℂ) t e) 1 volume
-          ≤ ENNReal.ofReal (2 ^ j) * (D 1 * ‖e‖ₑ) := by
-            gcongr
-            exact MomentsAux.eLpNorm_fderiv_apply_le e
-              (((𝓕⁻ (χ.blockSchwartz 1) : 𝓢(V, ℂ)).smooth 1).continuous_fderiv
-                one_ne_zero).aestronglyMeasurable
-        _ ≤ ENNReal.ofReal ((2 : ℝ) ^ ((j + 1 : ℕ) : ℝ)) * (max (D 0) (D 1) * ‖e‖ₑ) := by
-            gcongr
-            · rw [Real.rpow_natCast]
-              exact pow_le_pow_right₀ (by norm_num) (Nat.le_succ j)
-            · exact le_max_right _ _
-        _ = _ := by ring
+      exact (hD' 0).trans (mul_le_mul_left (le_max_left (D 0) (D 1)) _)
+    · rw [kernel, fourierInv_blockSchwartz_succ, MomentsAux.eLpNorm_fderiv_scaledKernel,
+        mul_comm (max _ _), mul_assoc]
+      refine mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) ((hD' 1).trans
+        (mul_le_mul_left (le_max_right _ _) _))
+      rw [Real.rpow_natCast]
+      exact pow_le_pow_right₀ one_le_two j.le_succ
   refine ⟨MomentsAux.differentiable_conv _ hh, ?_⟩
   set H := ∑ i ∈ window j, χ.blockFn i h with hHdef
   have hH : MemLp H r volume := memLp_finsetSum' _ fun i _ ↦ χ.memLp_blockFn i hh

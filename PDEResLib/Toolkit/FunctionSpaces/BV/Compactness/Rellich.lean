@@ -11,6 +11,8 @@ finite-dimensional. Then bounded subsets of `BV(Ω; F)` are relatively compact i
 
 ## Main results
 
+* `PDEResLib.MemWkp.eLpNorm_weakFDeriv_le_variation`: `‖Dg‖_{L¹(Ω)} ≤ |Dg|(Ω)` for
+  `g ∈ W^{1,1}(Ω; F)`, with the weak differential in the operator norm.
 * `PDEResLib.totallyBounded_setOf_memBV_of_memWkp`: on **any** open set `Ω` for which bounded
   subsets of `W^{1,1}(Ω; F)` are totally bounded in `L¹(Ω; F)`, so are bounded subsets of
   `BV(Ω; F)`.
@@ -42,18 +44,20 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
+/-- The `L¹` norm of the weak differential is at most the total variation. -/
+theorem MemWkp.eLpNorm_weakFDeriv_le_variation {g : E → F} (hg : MemWkp μ Ω 1 1 g) :
+    eLpNorm (weakFDeriv μ Ω g) 1 (μ.restrict Ω) ≤ variation μ Ω g := by
+  rw [eLpNorm_one_eq_lintegral_eNorm (hg.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
+    (hg.hasWeakFDeriv_weakFDeriv le_rfl).variation_eq]
+  refine lintegral_mono fun x ↦ ?_
+  rw [← ofReal_norm, ← ofReal_norm]
+  exact ENNReal.ofReal_le_ofReal (HSHom.norm_le_norm_ofCLM _)
+
 /-- For `g ∈ W^{1,1}(Ω)`, the `L¹` norm of the weak differential in the operator norm is at most the
 variation. -/
 theorem MemWkp.eLpNorm_weakIteratedFDeriv_one_le_variation {g : E → F} (hg : MemWkp μ Ω 1 1 g) :
-    eLpNorm (weakIteratedFDeriv μ Ω 1 g) 1 (μ.restrict Ω) ≤ variation μ Ω g := by
-  have hD := hg.hasWeakFDeriv_weakFDeriv le_rfl
-  rw [← eLpNorm_weakFDeriv, eLpNorm_one_eq_lintegral_eNorm
-    (hg.memLp_weakFDeriv le_rfl).aestronglyMeasurable, hD.variation_eq]
-  refine lintegral_mono fun x ↦ ?_
-  rw [← ofReal_norm, ← ofReal_norm]
-  refine ENNReal.ofReal_le_ofReal
-    (ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun v ↦ ?_)
-  simpa using HSHom.norm_eval_le v (HSHom.ofCLM E F (weakFDeriv μ Ω g x))
+    eLpNorm (weakIteratedFDeriv μ Ω 1 g) 1 (μ.restrict Ω) ≤ variation μ Ω g :=
+  eLpNorm_weakFDeriv (μ := μ) (Ω := Ω) g 1 _ ▸ hg.eLpNorm_weakFDeriv_le_variation
 
 /-! ### The general criterion -/
 
@@ -78,15 +82,10 @@ theorem totallyBounded_setOf_memBV_of_memWkp
   have hgn := (hgW n).memLp
   refine ⟨hgn.toLp (g n), ⟨g n, hgW n, ?_,
     (hgW n).eLpNorm_weakIteratedFDeriv_one_le_variation.trans hnV.le, hgn.coeFn_toLp⟩, ?_⟩
-  · calc eLpNorm (g n) 1 (μ.restrict Ω)
-        = eLpNorm ((g n - (u : E → F)) + (u : E → F)) 1 (μ.restrict Ω) := by rw [sub_add_cancel]
-      _ ≤ eLpNorm (g n - (u : E → F)) 1 (μ.restrict Ω) + eLpNorm u 1 (μ.restrict Ω) :=
-          eLpNorm_add_le le_rfl
-      _ ≤ ENNReal.ofReal 1 + ENNReal.ofReal (max M 0) := add_le_add
-          (hn1.le.trans (ENNReal.ofReal_le_ofReal (min_le_right _ _)))
-          (hu1.trans (ENNReal.ofReal_le_ofReal (le_max_left _ _)))
-      _ = ENNReal.ofReal (max M 0 + 1) := by
-          rw [← ENNReal.ofReal_add zero_le_one (le_max_right _ _), add_comm]
+  · rw [add_comm (max M 0), ENNReal.ofReal_add zero_le_one (le_max_right _ _)]
+    exact (eLpNorm_le_eLpNorm_sub_add le_rfl).trans (add_le_add
+      (hn1.le.trans (ENNReal.ofReal_le_ofReal (min_le_right _ _)))
+      (hu1.trans (ENNReal.ofReal_le_ofReal (le_max_left _ _))))
   · rw [dist_comm, Lp.dist_def]
     have e : eLpNorm (hgn.toLp (g n) - u : E → F) 1 (μ.restrict Ω) =
         eLpNorm (g n - (u : E → F)) 1 (μ.restrict Ω) :=

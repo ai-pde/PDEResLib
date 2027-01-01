@@ -486,37 +486,22 @@ and `‖y‖ ≥ δ`, namely `B(y) = c_n ((1 + δ²)/δ²)^{(n+1)/2} (1 + ‖y�
 theorem exists_halfSpacePoissonKernel_le_mul_of_le_norm {δ : ℝ} (hδ : 0 < δ) :
     ∃ B : E → ℝ, Integrable B ∧
       ∀ z, 0 < z → ∀ y, δ ≤ ‖y‖ → halfSpacePoissonKernel E z y ≤ z * B y := by
-  set n := finrank ℝ E with hn
-  have hs : (0 : ℝ) ≤ (n + 1 : ℝ) / 2 := by positivity
-  have hc : 0 ≤ halfSpacePoissonConst n := (halfSpacePoissonConst_pos n).le
-  refine ⟨fun y ↦ halfSpacePoissonConst n *
-    ((1 + δ ^ 2) / δ ^ 2) ^ ((n + 1 : ℝ) / 2) * (1 + ‖y‖ ^ 2) ^ (-((n + 1 : ℝ) / 2)), ?_, ?_⟩
-  · have h := integrable_rpow_neg_one_add_norm_sq (E := E) (μ := volume)
-      (r := n + 1) (by simp [hn])
-    simp only [neg_div] at h
-    exact h.const_mul _
-  · intro z hz y hy
-    have hy0 : 0 < ‖y‖ := hδ.trans_le hy
-    rw [halfSpacePoissonKernel, ← hn, div_eq_mul_inv, ← Real.rpow_neg (by positivity)]
-    have h1 : (‖y‖ ^ 2 + z ^ 2) ^ (-((n + 1 : ℝ) / 2)) ≤ (‖y‖ ^ 2) ^ (-((n + 1 : ℝ) / 2)) :=
-      Real.rpow_le_rpow_of_nonpos (by positivity) (by nlinarith) (by linarith)
-    have hle : δ ^ 2 / (1 + δ ^ 2) * (1 + ‖y‖ ^ 2) ≤ ‖y‖ ^ 2 := by
-      rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]; nlinarith
-    have h2 : (‖y‖ ^ 2) ^ (-((n + 1 : ℝ) / 2)) ≤
-        ((1 + δ ^ 2) / δ ^ 2) ^ ((n + 1 : ℝ) / 2) * (1 + ‖y‖ ^ 2) ^ (-((n + 1 : ℝ) / 2)) := by
-      calc (‖y‖ ^ 2) ^ (-((n + 1 : ℝ) / 2))
-          ≤ (δ ^ 2 / (1 + δ ^ 2) * (1 + ‖y‖ ^ 2)) ^ (-((n + 1 : ℝ) / 2)) :=
-            Real.rpow_le_rpow_of_nonpos (by positivity) hle (by linarith)
-        _ = _ := by
-            rw [Real.mul_rpow (by positivity) (by positivity),
-              Real.rpow_neg (by positivity : (0 : ℝ) ≤ δ ^ 2 / (1 + δ ^ 2)),
-              ← Real.inv_rpow (by positivity), inv_div]
-    calc halfSpacePoissonConst n * z *
-          (‖y‖ ^ 2 + z ^ 2) ^ (-((n + 1 : ℝ) / 2))
-        ≤ halfSpacePoissonConst n * z *
-          (((1 + δ ^ 2) / δ ^ 2) ^ ((n + 1 : ℝ) / 2) * (1 + ‖y‖ ^ 2) ^ (-((n + 1 : ℝ) / 2))) :=
-          mul_le_mul_of_nonneg_left (h1.trans h2) (by positivity)
-      _ = _ := by ring
+  have hc := halfSpacePoissonConst_pos (finrank ℝ E)
+  refine ⟨fun y ↦ halfSpacePoissonConst (finrank ℝ E) * (1 + δ⁻¹) ^ (finrank ℝ E + 1) *
+    (1 + ‖y‖) ^ (-((finrank ℝ E : ℝ) + 1)), (integrable_one_add_norm (by linarith)).const_mul _,
+    fun z hz y hy ↦ ?_⟩
+  have hy0 : 0 < ‖y‖ := hδ.trans_le hy
+  have h : 1 + ‖y‖ ≤ (1 + δ⁻¹) * ‖y‖ := by
+    have := mul_le_mul_of_nonneg_left hy (inv_nonneg.2 hδ.le)
+    rw [inv_mul_cancel₀ hδ.ne'] at this
+    linarith
+  refine (halfSpacePoissonKernel_le_div_norm_pow hz.le (norm_pos_iff.1 hy0)).trans ?_
+  beta_reduce
+  rw [Real.rpow_neg (by positivity), ← Nat.cast_add_one, Real.rpow_natCast, ← div_eq_mul_inv,
+    mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+  calc _ ≤ halfSpacePoissonConst (finrank ℝ E) * z * ((1 + δ⁻¹) * ‖y‖) ^ (finrank ℝ E + 1) := by
+        gcongr
+    _ = _ := by rw [mul_pow]; ring
 
 end Lp
 

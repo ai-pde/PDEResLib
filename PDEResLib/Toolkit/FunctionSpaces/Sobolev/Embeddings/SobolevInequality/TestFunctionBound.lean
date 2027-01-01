@@ -98,11 +98,7 @@ theorem MemWkpZero.eLpNorm_le_of_forall_testFunction (hf : MemWkpZero μ Ω p k 
     simpa using ENNReal.Tendsto.const_mul h0 (Or.inr ENNReal.coe_ne_top)
   have hbB : ∀ n, ∑ i ∈ s, (c i : ℝ≥0∞) * eLpNorm (b i n) p (μ.restrict Ω) ≤ B n := by
     intro n
-    refine Finset.sum_le_sum fun i hi ↦ mul_le_mul_of_nonneg_left ?_ zero_le
-    calc eLpNorm (b i n) p (μ.restrict Ω)
-        = eLpNorm ((fun x ↦ b i n x - b₀ i x) + b₀ i) p (μ.restrict Ω) := by
-          congr 1; funext x; simp
-      _ ≤ _ := eLpNorm_add_le hp
+    exact Finset.sum_le_sum fun i hi ↦ mul_le_mul' le_rfl (eLpNorm_le_eLpNorm_sub_add hp)
   set a : ℕ → E → G₀ := fun n x ↦ L₀ (iteratedFDeriv ℝ j₀ (φ n) x)
   have ha : ∀ n, Continuous (a n) := fun n ↦
     L₀.continuous.comp (continuous_iteratedFDeriv_testFunction (φ n) j₀)
@@ -186,14 +182,9 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp {r : ℝ≥0∞} {C : ℝ≥0
   have hW : MemWkp μ ⊤ r 1 φ := memWkp_of_contDiffOn hφ.contDiffOn fun j hj ↦
     ((hφ.continuous_iteratedFDeriv (by exact_mod_cast hj)).memLp_of_hasCompactSupport
       (hφc.iteratedFDeriv j))
-  refine (h φ hW).trans (le_of_eq ?_)
-  congr 1
-  have hae := weakIteratedFDeriv_ae_eq_iteratedFDeriv (μ := μ) (Ω := ⊤) hφ.contDiffOn le_rfl
+  have hae := weakFDeriv_ae_eq_fderiv (μ := μ) (Ω := ⊤) hφ.contDiffOn
   rw [restrict_top_eq] at hae
-  have hm := (hW.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-  rw [restrict_top_eq] at hm
-  exact eLpNorm_congr_norm_ae hm (hφ.continuous_fderiv one_ne_zero).aestronglyMeasurable
-    (hae.mono fun x hx ↦ by rw [hx, norm_iteratedFDeriv_one])
+  exact (h φ hW).trans_eq (by rw [← eLpNorm_weakFDeriv, eLpNorm_congr_ae hae])
 
 end WholeSpace
 

@@ -32,12 +32,8 @@ theorem parabilinform_congr_on (P P' : ParabolicCoeffs d)
     (hc : ∀ x ∈ Ω, P.c x = P'.c x) (u v : H1Zero volume Ω ℝ) :
     parabilinform P u v = parabilinform P' u v := by
   refine integral_congr_ae ?_
-  have hmem : ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))), x ∈ Ω :=
-    ae_restrict_mem Ω.isOpen.measurableSet
-  filter_upwards [hmem] with x hx
-  have h1 : ∀ i j, P.a i j x = P'.a i j x := fun i j ↦ ha i j x hx
-  have h2 : ∀ i, P.b i x = P'.b i x := fun i ↦ hb i x hx
-  simp only [h1, h2, hc x hx]
+  filter_upwards [ae_restrict_mem Ω.isOpen.measurableSet] with x hx
+  simp only [ha _ _ x hx, hb _ x hx, hc x hx]
 
 /-- **Pointwise Young inequality for the drift term**: if `Σᵢ bᵢ² ≤ Mb²` and `Mb² ≤ 4AC` with
 `A, C ≥ 0`, then `−(A Σᵢ pᵢ² + C w²) ≤ (Σᵢ bᵢ pᵢ) w`. -/

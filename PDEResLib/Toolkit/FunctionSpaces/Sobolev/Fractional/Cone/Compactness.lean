@@ -59,25 +59,15 @@ theorem HasConeCondition.hasUniformInteriorShift (hΩ : HasConeCondition Ω) :
   obtain ⟨h, θ, hh, hθ, hcone⟩ := hΩ
   refine ⟨2 / θ, h * θ / 4, by positivity, fun ρ hρ hρ₀ x hx ↦ ?_⟩
   obtain ⟨d, hd, hsub⟩ := hcone x hx
-  -- the cone of height `h' = 4ρ/θ ≤ h` contains `ball (x + (h'/2) • d) (2ρ)`
-  set h' : ℝ := 4 * ρ / θ with hh'_def
-  have hh' : 0 < h' := by positivity
-  have hh'h : h' ≤ h := by
-    rw [hh'_def, div_le_iff₀ hθ]
+  have hh' : 4 * ρ / θ ≤ h := by
+    rw [div_le_iff₀ hθ]
     linarith
-  refine ⟨x + (h' / 2) • d, fun y hy ↦ ?_, ?_⟩
-  · refine hsub (finiteCone_mono hh'h le_rfl (ball_subset_finiteCone hh' ?_))
-    rw [mem_closedBall] at hy
-    rw [mem_ball]
-    have : h' / 2 * θ = 2 * ρ := by
-      rw [hh'_def]
-      field_simp
-      ring
+  refine ⟨x + (4 * ρ / θ / 2) • d, fun y hy ↦ hsub (finiteCone_mono hh' le_rfl
+    (ball_subset_finiteCone (by positivity) (closedBall_subset_ball ?_ hy))), ?_⟩
+  · rw [show 4 * ρ / θ / 2 * θ = 2 * ρ by field_simp; ring]
     linarith
-  · rw [sub_add_cancel_left, norm_neg, norm_smul, hd, mul_one, Real.norm_of_nonneg (by positivity),
-      hh'_def]
-    apply le_of_eq
-    ring
+  · rw [sub_add_cancel_left, norm_neg, norm_smul, hd, mul_one, Real.norm_of_nonneg (by positivity)]
+    exact le_of_eq (by ring)
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
   [μ.IsAddHaarMeasure] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]

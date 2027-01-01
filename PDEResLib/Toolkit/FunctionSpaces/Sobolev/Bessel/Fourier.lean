@@ -79,12 +79,10 @@ theorem weightInv_ne_zero (s : ℝ) (ξ : E) : weightInv s ξ ≠ 0 := by
 theorem ofReal_mul_enorm_weightInv_sq (s : ℝ) (ξ : E) :
     ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖weightInv s ξ‖ₑ ^ 2 = 1 := by
   have hpos : (0 : ℝ) < 1 + ‖ξ‖ ^ 2 := by positivity
-  have h : (1 + ‖ξ‖ ^ 2) ^ s * ((1 + ‖ξ‖ ^ 2) ^ (-s / 2)) ^ 2 = (1 : ℝ) := by
-    rw [← Real.rpow_mul_natCast hpos.le, ← Real.rpow_add hpos]
-    simp
-  rw [weightInv, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_pos (Real.rpow_pos_of_pos hpos _), ← ENNReal.ofReal_pow (by positivity),
-    ← ENNReal.ofReal_mul (by positivity), h, ENNReal.ofReal_one]
+  rw [weightInv, ← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (by positivity),
+    ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul (by positivity),
+    ← Real.rpow_mul_natCast hpos.le, ← Real.rpow_add hpos]
+  simp
 
 /-- `fun ξ : E ↦ (1 + ‖ξ‖ ^ 2) ^ s` is continuous. -/
 theorem continuous_one_add_norm_sq_rpow (s : ℝ) : Continuous fun ξ : E ↦ (1 + ‖ξ‖ ^ 2) ^ s :=
@@ -97,13 +95,8 @@ theorem one_add_norm_sq_rpow_le_one_add_norm_rpow (s : ℝ) (ξ : E) :
   rcases le_or_gt s 0 with hs | hs
   · rw [max_eq_right hs, mul_zero, Real.rpow_zero]
     exact Real.rpow_le_one_of_one_le_of_nonpos (by nlinarith [sq_nonneg ‖ξ‖]) hs
-  · rw [max_eq_left hs.le]
-    have h1 : 1 + ‖ξ‖ ^ 2 ≤ (1 + ‖ξ‖) ^ (2 : ℕ) := by nlinarith [norm_nonneg ξ]
-    calc (1 + ‖ξ‖ ^ 2) ^ s ≤ ((1 + ‖ξ‖) ^ (2 : ℕ)) ^ s :=
-          Real.rpow_le_rpow (by positivity) h1 hs.le
-      _ = (1 + ‖ξ‖) ^ (2 * s) := by
-          rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
-          norm_num
+  · rw [max_eq_left hs.le, Real.rpow_mul (by positivity), Real.rpow_two]
+    exact Real.rpow_le_rpow (by positivity) (by nlinarith [norm_nonneg ξ]) hs.le
 
 end WeightFun
 
@@ -388,15 +381,12 @@ theorem fourier_apply_eq_integral (u : BesselPotentialSpace E F s 2) (φ : 𝓢(
 /-- `φ • 𝓕u` is integrable for `u ∈ H^{s'}` and Schwartz `φ`. -/
 theorem integrable_smul_fourierRep {s' : ℝ} (u : BesselPotentialSpace E F s' 2) (φ : 𝓢(E, ℂ)) :
     Integrable (fun ξ ↦ φ ξ • fourierRep u ξ) := by
-  have hc : (fun ξ : E ↦ (((1 + ‖ξ‖ ^ 2) ^ (-s' / 2) : ℝ) : ℂ)).HasTemperateGrowth := by
-    fun_prop
-  set ψ : 𝓢(E, ℂ) := SchwartzMap.smulLeftCLM ℂ
-    (fun ξ : E ↦ (((1 + ‖ξ‖ ^ 2) ^ (-s' / 2) : ℝ) : ℂ)) φ
-  have h1 : Integrable (fun ξ ↦ ψ ξ • weightedFourier u ξ) :=
-    memLp_one_iff_integrable.1 ((ψ.memLp 2 two_ne_zero volume).smul (Lp.memLp (weightedFourier u)))
+  have h1 := memLp_one_iff_integrable.1 (((SchwartzMap.smulLeftCLM ℂ
+    (weightInv s' : E → ℂ) φ).memLp 2 two_ne_zero volume).smul (Lp.memLp (weightedFourier u)))
   refine h1.congr ?_
   filter_upwards [coeFn_fourierRep u] with ξ hξ
-  rw [hξ, smul_smul, SchwartzMap.smulLeftCLM_apply_apply hc, smul_eq_mul, weightInv, mul_comm]
+  rw [Pi.smul_apply', hξ, smul_smul, SchwartzMap.smulLeftCLM_apply_apply
+    (by unfold weightInv; fun_prop), smul_eq_mul, mul_comm]
 
 variable (E F s) in
 /-- **Fourier description of `H^s`, weighted form**: `u ↦ 𝓕u` is a linear isometric equivalence
@@ -534,22 +524,19 @@ theorem toDistribution_fourierRepₗᵢ_symm {t : ℝ} {u : 𝓢'(E, F)} {g : Lp
   have hF : 𝓕 v.toDistribution = 𝓕 u := by
     ext φ
     rw [BesselPotentialSpace.fourier_apply_eq_integral, hv, H]
-  calc v.toDistribution = 𝓕⁻ (𝓕 v.toDistribution) := (fourierInv_fourier_eq _).symm
-    _ = 𝓕⁻ (𝓕 u) := by rw [hF]
-    _ = u := fourierInv_fourier_eq _
+  exact (fourierInv_fourier_eq (F := 𝓢'(E, F)) _).symm.trans
+    ((congrArg 𝓕⁻ hF).trans (fourierInv_fourier_eq _))
 
 /-- **Membership in `H^t` from the Fourier side.** If the Fourier transform of a tempered
 distribution `u` is a function `h ∈ L²((1 + ‖ξ‖²)^t dξ)`, then `u ∈ H^t`. -/
 theorem memSobolev_of_fourier_apply_eq_integral {t : ℝ} {u : 𝓢'(E, F)} {h : E → F}
     (hh : MemLp h 2 (hsMeasure E t)) (H : ∀ φ : 𝓢(E, ℂ), 𝓕 u φ = ∫ ξ, φ ξ • h ξ) :
     MemSobolev t 2 u := by
-  have H' : ∀ φ : 𝓢(E, ℂ), 𝓕 u φ = ∫ ξ, φ ξ • (hh.toLp h : E → F) ξ := fun φ ↦ by
-    rw [H]
-    refine integral_congr_ae ?_
-    filter_upwards [(absolutelyContinuous_hsMeasure t).ae_le hh.coeFn_toLp] with ξ hξ
+  rw [← toDistribution_fourierRepₗᵢ_symm (g := hh.toLp h) fun φ ↦
+    (H φ).trans (integral_congr_ae ?_)]
+  · exact BesselPotentialSpace.memSobolev _
+  · filter_upwards [(absolutelyContinuous_hsMeasure t).ae_le hh.coeFn_toLp] with ξ hξ
     rw [hξ]
-  rw [← toDistribution_fourierRepₗᵢ_symm H']
-  exact BesselPotentialSpace.memSobolev _
 
 /-- **Fourier characterization of `H^t`**: a tempered distribution `u` lies in `H^t` iff its
 Fourier transform is a locally integrable function `g` (`𝓕u(φ) = ∫ φ(ξ) • g(ξ) dξ`) with

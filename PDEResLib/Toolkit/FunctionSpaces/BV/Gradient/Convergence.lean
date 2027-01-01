@@ -48,8 +48,7 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [InnerPr
 theorem tendsto_eLpNorm_restrict_of_subset {ι : Type*} {l : Filter ι} {w : ι → E → F}
     (h : Tendsto (fun i ↦ eLpNorm (w i - u) 1 (μ.restrict Ω)) l (𝓝 0)) {K : Set E}
     (hK : K ⊆ Ω) : Tendsto (fun i ↦ eLpNorm (w i - u) 1 (μ.restrict K)) l (𝓝 0) :=
-  tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le) fun _ ↦
-    eLpNorm_mono_measure _ (Measure.restrict_mono hK le_rfl)
+  tendsto_eLpNorm_mono_measure (Measure.restrict_mono hK le_rfl) h
 
 /-- **Weak-* convergence of the gradient measures**: if `wᵢ → u` in `L¹_loc(Ω)` and the variations
 are bounded, then `∫ ⟪f, dDwᵢ⟫ → ∫ ⟪f, dDu⟫` for continuous `f` with compact support in `Ω`. -/

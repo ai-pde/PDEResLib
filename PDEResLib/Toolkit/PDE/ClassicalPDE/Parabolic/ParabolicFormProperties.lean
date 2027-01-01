@@ -27,13 +27,10 @@ variable (P : ParabolicCoeffs d)
 with `ε`). -/
 lemma mul_le_mul_sq_add_sq_div_four_mul {a b ε : ℝ} (hε : 0 < ε) :
     a * b ≤ ε * a ^ 2 + b ^ 2 / (4 * ε) := by
-  have h4ε : (0:ℝ) < 4 * ε := by linarith
-  rw [← sub_nonneg]
-  have hid : ε * a ^ 2 + b ^ 2 / (4 * ε) - a * b = (2 * ε * a - b) ^ 2 / (4 * ε) := by
+  have h : ε * a ^ 2 + b ^ 2 / (4 * ε) - a * b = (2 * ε * a - b) ^ 2 / (4 * ε) := by
     field_simp
     ring
-  rw [hid]
-  exact div_nonneg (sq_nonneg _) h4ε.le
+  exact sub_nonneg.1 (h ▸ by positivity)
 
 section Measure
 
@@ -58,8 +55,7 @@ lemma integral_mul_le_L2 (f g : α → ℝ) (hf : MemLp f 2 μ) (hg : MemLp g 2 
     refine integral_congr_ae ?_
     filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with x hfx hgx
     rw [Real.inner_apply, hfx, hgx]
-  rw [heq]
-  exact abs_real_inner_le_norm _ _
+  exact heq ▸ abs_real_inner_le_norm _ _
 
 /-- a,b,c parabolic coefficients bound in bilinear form -/
 lemma coeff_integral_bound
@@ -308,20 +304,20 @@ lemma parabilinform_zero_right (u : H1Zero volume Ω ℝ) : parabilinform P u 0 
 lemma parabilinform_sum_left {M : ℝ} (hP_bdd : P.IsBounded M) {ι : Type*}
     (s : Finset ι) (a : ι → ℝ) (w : ι → H1Zero volume Ω ℝ) (v : H1Zero volume Ω ℝ) :
     parabilinform P (∑ j ∈ s, a j • w j) v = ∑ j ∈ s, a j * parabilinform P (w j) v := by
-  classical
-  induction s using Finset.induction with
-  | empty => rw [Finset.sum_empty, Finset.sum_empty, parabilinform_zero_left]
-  | @insert j s hj ih =>
-    rw [Finset.sum_insert hj, Finset.sum_insert hj, parabilinform_add_left (P := P) hP_bdd,
-        parabilinform_smul_left, ih]
+  let L : H1Zero volume Ω ℝ →ₗ[ℝ] ℝ :=
+    { toFun := fun u ↦ parabilinform P u v
+      map_add' := fun u₁ u₂ ↦ parabilinform_add_left P hP_bdd u₁ u₂ v
+      map_smul' := fun k u ↦ parabilinform_smul_left P k u v }
+  simp_rw [← parabilinform_smul_left]
+  exact map_sum L _ s
 
 /-- Right slot expands over a finite linear combination. -/
 lemma parabilinform_sum_right {M : ℝ} (hP_bdd : P.IsBounded M) {ι : Type*}
     (s : Finset ι) (a : ι → ℝ) (w : ι → H1Zero volume Ω ℝ) (u : H1Zero volume Ω ℝ) :
     parabilinform P u (∑ j ∈ s, a j • w j) = ∑ j ∈ s, a j * parabilinform P u (w j) := by
-  classical
-  induction s using Finset.induction with
-  | empty => rw [Finset.sum_empty, Finset.sum_empty, parabilinform_zero_right]
-  | @insert j s hj ih =>
-    rw [Finset.sum_insert hj, Finset.sum_insert hj, parabilinform_add_right (P := P) hP_bdd,
-        parabilinform_smul_right, ih]
+  let L : H1Zero volume Ω ℝ →ₗ[ℝ] ℝ :=
+    { toFun := fun v ↦ parabilinform P u v
+      map_add' := parabilinform_add_right P hP_bdd u
+      map_smul' := fun k v ↦ parabilinform_smul_right P k u v }
+  simp_rw [← parabilinform_smul_right]
+  exact map_sum L _ s

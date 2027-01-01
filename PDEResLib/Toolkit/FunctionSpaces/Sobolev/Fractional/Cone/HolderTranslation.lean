@@ -204,14 +204,7 @@ theorem enorm_setAverage_sub_setAverage_rpow_le_of_translation {g : E → G}
   have hS : ∫⁻ a in A, Ψ a k ∂μ ≤ ∫⁻ z in S, ‖g (z + k) - g z‖ₑ ^ P ∂μ := by
     rw [← lintegral_indicator hA, ← lintegral_indicator hSm]
     refine lintegral_mono fun a ↦ ?_
-    by_cases h₁ : a ∈ A
-    · by_cases h₂ : a + k ∈ B
-      · rw [indicator_of_mem h₁, indicator_of_mem (show a ∈ S from ⟨h₁, h₂⟩)]
-        simp only [Ψ, Φ, indicator_of_mem h₂, le_rfl]
-      · rw [indicator_of_mem h₁]
-        simp only [Ψ, indicator_of_notMem h₂, zero_le]
-    · rw [indicator_of_notMem h₁]
-      exact zero_le
+    by_cases h₁ : a ∈ A <;> by_cases h₂ : a + k ∈ B <;> simp [Ψ, Φ, S, h₁, h₂]
   by_cases hk : k ∈ closedBall (0 : E) D
   · simpa [indicator_of_mem hk] using hS.trans (htr k (mem_closedBall_zero_iff.1 hk))
   · have hSe : S = ∅ := eq_empty_of_forall_notMem fun z hz ↦

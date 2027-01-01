@@ -52,14 +52,10 @@ theorem contDiffHolderOn_fderiv_apply_of_diffQuot {u : E → F} {v x₀ : E} {R 
     intro n x hx t ht
     have h1 : ‖t • a n • v‖ ≤ δ * ‖v‖ := by
       rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg ht.1]
-      calc t * (|a n| * ‖v‖) ≤ 1 * (δ * ‖v‖) := by
-            gcongr
-            exacts [ht.2, haδ n]
-        _ = _ := one_mul _
+      exact (mul_le_of_le_one_left (by positivity) ht.2).trans (by gcongr; exact haδ n)
     rw [mem_ball, dist_eq_norm] at hx ⊢
-    calc ‖x + t • a n • v - x₀‖ = ‖(x - x₀) + t • a n • v‖ := by congr 1; abel
-      _ ≤ ‖x - x₀‖ + ‖t • a n • v‖ := norm_add_le _ _
-      _ < R := by linarith
+    rw [add_sub_right_comm]
+    linarith [norm_add_le (x - x₀) (t • a n • v)]
   have hest := fun n ↦ h (a n) (ha1 n) (hseg n)
   -- the limit
   obtain ⟨h1, h2, -⟩ := contDiffOn_one_of_tendstoUniformlyOn hγ (hest 0).nonneg

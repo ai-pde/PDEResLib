@@ -156,25 +156,8 @@ theorem fderiv_fderiv_comp_apply {f : E' → F} {Φ : E → E'} {x : E} (hf : Co
 /-- The bound of a composition of operator-valued functions. -/
 theorem HolderBound.comp_clm {X : Type*} [PseudoMetricSpace X] {S : Set X} {P : X → E' →L[ℝ] F}
     {T : X → E →L[ℝ] E'} (hP : HolderBound α M P S) (hT : HolderBound α N T S) :
-    HolderBound α (2 * (M * N)) (fun x ↦ (P x).comp (T x)) S := by
-  have hM := hP.nonneg
-  have hN := hT.nonneg
-  refine ⟨by positivity, fun x hx ↦ ?_, fun x hx y hy ↦ ?_⟩
-  · have h1 : ‖(P x).comp (T x)‖ ≤ M * N := (ContinuousLinearMap.opNorm_comp_le _ _).trans
-      (mul_le_mul (hP.norm_le x hx) (hT.norm_le x hx) (norm_nonneg _) hM)
-    have : 0 ≤ M * N := by positivity
-    linarith
-  · have h1 : (P x).comp (T x) - (P y).comp (T y) =
-        (P x).comp (T x - T y) + (P x - P y).comp (T y) := by simp
-    rw [h1]
-    calc _ ≤ ‖P x‖ * ‖T x - T y‖ + ‖P x - P y‖ * ‖T y‖ := (norm_add_le _ _).trans
-          (add_le_add (ContinuousLinearMap.opNorm_comp_le _ _)
-            (ContinuousLinearMap.opNorm_comp_le _ _))
-      _ ≤ M * (N * dist x y ^ α) + M * dist x y ^ α * N := by
-          gcongr
-          exacts [hP.norm_le x hx, hT.norm_sub_le x hx y hy, hP.norm_sub_le x hx y hy,
-            hT.norm_le y hy]
-      _ = _ := by ring
+    HolderBound α (2 * (M * N)) (fun x ↦ (P x).comp (T x)) S :=
+  hP.bilin_of_opNorm_le_one (ContinuousLinearMap.norm_compL_le ℝ E E' F) hT
 
 /-- The bound of a function `G` with values in the bilinear maps which is given by
 `G(v, w) = P (Q(v, w)) + R(T v, T w)`. -/

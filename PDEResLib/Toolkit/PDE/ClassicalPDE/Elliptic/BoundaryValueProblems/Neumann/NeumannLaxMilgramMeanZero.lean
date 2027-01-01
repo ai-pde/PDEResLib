@@ -236,12 +236,9 @@ theorem IsNeumannWeakSolution.sub_ae_eq_const
     (h₁ : IsNeumannWeakSolution f T g u₁) (h₂ : IsNeumannWeakSolution f T g u₂) :
     ∃ C : ℝ, ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))),
       (u₁ - u₂ : WkpSpace volume Ω 2 1 ℝ) x = C := by
-  set w : WkpSpace volume Ω 2 1 ℝ := u₁ - u₂ with hw
-  have hzero : ∀ v : WkpSpace volume Ω 2 1 ℝ, dirichletForm w v = 0 := by
-    intro v
-    rw [hw, dirichletForm_sub_left, h₁ v, h₂ v, sub_self]
-  have hE : ‖w.derivLp 1 le_rfl‖ ^ 2 = 0 := by
-    rw [← dirichletEnergy_eq_norm_derivLp_sq, ← dirichletForm_self]; exact hzero w
+  have hE : ‖(u₁ - u₂).derivLp 1 le_rfl‖ ^ 2 = 0 := by
+    rw [← dirichletEnergy_eq_norm_derivLp_sq, ← dirichletForm_self, dirichletForm_sub_left,
+      h₁, h₂, sub_self]
   exact WkpSpace.exists_ae_eq_const_of_derivLp_eq_zero hΩc le_rfl
     (norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp hE))
 

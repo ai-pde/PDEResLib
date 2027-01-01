@@ -294,9 +294,7 @@ theorem exists_ae_eq_const_add_gradPrimitive (hΩ : IsPreconnected (Ω : Set ℝ
       hu.setIntegral_fderiv_smul_gradPrimitive, sub_self]
     simp
   obtain ⟨c, hc⟩ := exists_ae_eq_const_of_hasWeakFDeriv_zero (μ := volume) hΩ hD
-  refine ⟨c, ?_⟩
-  filter_upwards [hc] with x hx
-  rw [← hx, Pi.sub_apply, sub_add_cancel]
+  exact ⟨c, hc.mono fun x hx ↦ sub_eq_iff_eq_add.1 hx⟩
 
 /-- **The good representative** of `u ∈ BV(Ω)` on an open interval `Ω`: a function `v = u` a.e.
 whose pointwise variation on `Ω` is `|Du|(Ω)`, with `|v(y) - v(x)| ≤ |Du|((x, y])` and `v(y) - v(x)
@@ -311,8 +309,7 @@ theorem exists_goodRepresentative (hΩ : IsPreconnected (Ω : Set ℝ)) (hu : Me
   obtain ⟨c, hc⟩ := hu.exists_ae_eq_const_add_gradPrimitive hΩ
   refine ⟨fun x ↦ c + gradPrimitive Ω u x, hc, le_antisymm ?_ ?_, fun x y h ↦ ?_, fun x ↦ ?_,
     fun x hx ↦ ?_⟩
-  · refine le_trans (le_of_eq ?_) (hu.eVariationOn_gradPrimitive_le Ω)
-    simp only [eVariationOn, edist_add_left]
+  · simpa only [eVariationOn, edist_add_left] using hu.eVariationOn_gradPrimitive_le Ω
   · rw [variation_congr_ae hc]
     exact variation_le_eVariationOn
       ((locallyIntegrableOn_congr hc).1 hu.locallyIntegrableOn)
@@ -331,7 +328,6 @@ theorem exists_goodRepresentative (hΩ : IsPreconnected (Ω : Set ℝ)) (hu : Me
     · filter_upwards [Ioi_mem_nhds hz] with y hy using iff_of_true (mem_Iic.2 (le_of_lt hy)) hz.le
     · filter_upwards [Iio_mem_nhds hz] with y hy using
         iff_of_false (notMem_Iic.2 hy) (notMem_Iic.2 hz)
-
 
 end MemBV
 

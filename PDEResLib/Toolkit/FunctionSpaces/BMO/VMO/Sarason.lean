@@ -51,8 +51,7 @@ theorem integrable_kernel_smul_sub (hf : ∀ c r, IntegrableOn f (cube c r)) {δ
       (Measure.prod_mono Measure.restrict_le_self le_rfl)
   have h2 : Integrable (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) ↦
       kernel n δ p.2 • f p.1) ((volume.restrict (cube c r)).prod volume) := by
-    have h3 := ((integrable_kernel (n := n) δ).smul_prod (hf c r)).swap
-    exact h3
+    exact ((integrable_kernel (n := n) δ).smul_prod (hf c r)).swap
   refine (h2.sub h1).congr ?_
   have hae : ∀ᵐ p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)
       ∂((volume.restrict (cube c r)).prod volume), p.1 ∈ cube c r :=
@@ -96,18 +95,14 @@ omit [CompleteSpace F] in
 theorem tendsto_seminorm_translation_of_uniformContinuous (hg : UniformContinuous g) :
     Tendsto (fun h ↦ seminorm fun x ↦ g x - g (x - h)) (𝓝 0) (𝓝 0) := by
   refine ENNReal.tendsto_nhds_zero.2 fun ε hε ↦ ?_
-  obtain ⟨η, hη, hηε⟩ : ∃ η : ℝ, 0 < η ∧ ENNReal.ofReal (2 * η) ≤ ε := by
-    rcases eq_or_ne ε ⊤ with rfl | hεt
-    · exact ⟨1, one_pos, le_top⟩
-    · refine ⟨ε.toReal / 2, half_pos (ENNReal.toReal_pos hε.ne' hεt), ?_⟩
-      rw [mul_div_cancel₀ _ two_ne_zero, ENNReal.ofReal_toReal hεt]
-  obtain ⟨d, hd, hdg⟩ := Metric.uniformContinuous_iff.1 hg η hη
+  obtain ⟨η, -, hη, hηε⟩ := ENNReal.lt_iff_exists_real_btwn.1 hε
+  obtain ⟨d, hd, hdg⟩ := Metric.uniformContinuous_iff.1 hg _ (half_pos (ENNReal.ofReal_pos.1 hη))
   filter_upwards [Metric.ball_mem_nhds 0 hd] with h hh
-  refine (seminormOn_le_of_ae_norm_le (.of_forall fun x ↦ ?_)).trans hηε
-  rw [← dist_eq_norm]
-  refine (hdg ?_).le
-  rw [dist_eq_norm, sub_sub_cancel]
-  exact mem_ball_zero_iff.1 hh
+  refine (seminormOn_le_of_ae_norm_le (M := η / 2) (.of_forall fun x ↦ ?_)).trans ?_
+  · rw [← dist_eq_norm]
+    exact (hdg (by simpa [dist_eq_norm] using hh)).le
+  · rw [mul_div_cancel₀ _ two_ne_zero]
+    exact hηε.le
 
 omit [CompleteSpace F] in
 /-- Translation by `h` preserves `BMO`. -/

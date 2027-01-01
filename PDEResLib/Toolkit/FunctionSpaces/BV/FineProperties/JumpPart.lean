@@ -166,15 +166,10 @@ theorem hasProfile_of_tendsto_nhdsNE {w : ℝ → F}
   have h2 := eventually_nhdsWithin_iff.1 (ENNReal.tendsto_nhds_zero.1 h1 ε hε)
   obtain ⟨δ, hδ, h3⟩ := Metric.eventually_nhds_iff_ball.1 h2
   filter_upwards [Ioo_mem_nhdsGT hδ] with r hr
-  calc ⨍⁻ y in closedBall x r, ‖u y - w (y - x)‖ₑ ≤ ⨍⁻ _ in closedBall x r, ε := by
-        rw [setLAverage_eq, setLAverage_eq]
-        gcongr 1
-        refine lintegral_mono_ae ?_
-        filter_upwards [ae_restrict_mem measurableSet_closedBall,
-          ae_restrict_of_ae (Measure.ae_ne volume x)] with y hy hne
-        exact h3 y (closedBall_subset_ball hr.2 hy) hne
-    _ = ε := setLAverage_const (measure_closedBall_pos volume x hr.1).ne'
-        measure_closedBall_lt_top.ne ε
+  refine (laverage_le_essSup _).trans (essSup_le_of_ae_le _ ?_)
+  filter_upwards [ae_restrict_mem measurableSet_closedBall,
+    ae_restrict_of_ae (Measure.ae_ne volume x)] with y hy hne
+  exact h3 y (closedBall_subset_ball hr.2 hy) hne
 
 omit [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] in
 /-- The one-sided limits `a` from the right and `b` from the left give the step profile. -/
@@ -262,18 +257,16 @@ theorem MemBV.mem_jumpSet_iff (hu : MemBV volume Ω u) (hx : x ∈ Ω) :
   obtain ⟨a, b, hab, h⟩ := hu.exists_hasProfile_stepProfile hx
   rw [← hab, ne_eq, eNorm_eq_zero, sub_eq_zero]
   refine ⟨fun hJ e ↦ ?_, fun hne ↦ ⟨a, b, 1, by simp, hne, h⟩⟩
-  refine (jumpSet_inter_subset hu.1.aestronglyMeasurable ⟨hJ, hx⟩).1 ⟨a, ?_⟩
-  have he : stepProfile (1 : ℝ) a b = fun _ ↦ a := funext fun z ↦ by simp [stepProfile, ← e]
-  rwa [he] at h
+  exact (jumpSet_inter_subset hu.1.aestronglyMeasurable ⟨hJ, hx⟩).1
+    ⟨a, by simpa [HasApproxLimit, HasProfile, stepProfile, ← e] using h⟩
 
 /-- In dimension one, every approximate discontinuity point is a jump point. -/
 theorem MemBV.approxDiscontinuitySet_inter_eq (hu : MemBV volume Ω u) :
     approxDiscontinuitySet volume u ∩ Ω = jumpSet volume u ∩ Ω := by
   refine Subset.antisymm (fun x hx ↦ ⟨?_, hx.2⟩) (jumpSet_inter_subset hu.1.aestronglyMeasurable)
   obtain ⟨a, b, -, h⟩ := hu.exists_hasProfile_stepProfile hx.2
-  refine ⟨a, b, 1, by simp, fun e ↦ hx.1 ⟨a, ?_⟩, h⟩
-  have he : stepProfile (1 : ℝ) a b = fun _ ↦ a := funext fun z ↦ by simp [stepProfile, ← e]
-  rwa [he] at h
+  exact ⟨a, b, 1, by simp, fun e ↦ hx.1
+    ⟨a, by simpa [HasApproxLimit, HasProfile, stepProfile, ← e] using h⟩, h⟩
 
 /-- The jump set of a `BV` function of one variable is countable. -/
 theorem MemBV.countable_jumpSet_inter (hu : MemBV volume Ω u) :

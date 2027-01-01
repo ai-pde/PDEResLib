@@ -40,7 +40,7 @@ lemma affineField_norm_le {A : ℝ → Fin m → Fin m → ℝ} {F : ℝ → Fin
         rw [abs_mul]
         exact mul_le_mul (hA t k j) (norm_le_pi_norm y j) (abs_nonneg _) hκ
     _ = (m : ℝ) * κ * ‖y‖ := by
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
+        simp [mul_assoc]
 
 end AffineODE
 

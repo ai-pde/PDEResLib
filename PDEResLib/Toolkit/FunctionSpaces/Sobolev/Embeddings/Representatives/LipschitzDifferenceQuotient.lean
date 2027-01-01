@@ -38,11 +38,8 @@ theorem ae_norm_le_of_forall_ae_norm_apply_le [SeparableSpace E] {F : Type*}
     (h : ∀ v, ∀ᵐ x ∂ν, ‖D x v‖ ≤ C * ‖v‖) : ∀ᵐ x ∂ν, ‖D x‖ ≤ C := by
   obtain ⟨s, hsc, hsd⟩ := exists_countable_dense E
   filter_upwards [(ae_ball_iff hsc).2 fun v _ ↦ h v] with x hx
-  refine ContinuousLinearMap.opNorm_le_bound _ C.val_nonneg fun v ↦ ?_
-  have hcl : IsClosed {v : E | ‖D x v‖ ≤ C * ‖v‖} :=
-    isClosed_le (D x).continuous.norm (continuous_const.mul continuous_norm)
-  have : closure s ⊆ {v : E | ‖D x v‖ ≤ C * ‖v‖} := hcl.closure_subset_iff.2 hx
-  exact this (hsd.closure_eq ▸ mem_univ v)
+  exact ContinuousLinearMap.opNorm_le_bound _ C.val_nonneg
+    (hsd.induction hx (isClosed_le (D x).continuous.norm (continuous_const.mul continuous_norm)))
 
 /-- **Bounded `L^∞` difference quotients give `W^{1,∞}(E)`**: if `f ∈ L^∞(E)` and, for every
 `v ∈ E` and arbitrarily small `t > 0`, `‖f (· + t • v) - f‖_{L^∞} ≤ C ‖t • v‖`, then
@@ -59,13 +56,10 @@ theorem memWkp_top_of_frequently_eLpNorm_sub_le {f : E → ℝ} (hf : MemLp f �
   have h₁ := hb v
   have hDm : AEStronglyMeasurable (weakFDeriv μ ⊤ f) μ := by
     simpa only [restrict_top_eq] using (hW.memLp_weakFDeriv le_rfl).aestronglyMeasurable
-  rw [Opens.coe_top, Measure.restrict_univ, 
+  rw [Opens.coe_top, Measure.restrict_univ,
     eLpNorm_exponent_top (hDm.apply_continuousLinearMap v)] at h₁
   filter_upwards [ae_le_eLpNormEssSup (μ := μ) (f := fun x ↦ weakFDeriv μ ⊤ f x v)] with x hx
-  have h₂ := hx.trans h₁
-  rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_coe_nnreal] at h₂
-  exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1
-    (h₂.trans_eq (ENNReal.ofReal_mul (NNReal.coe_nonneg C)).symm)
+  simpa using ENNReal.toReal_mono (by finiteness) (hx.trans h₁)
 
 /-- **Bounded `L^∞` difference quotients give a Lipschitz representative**: if `f ∈ L^∞(E)` and,
 for every `v ∈ E` and arbitrarily small `t > 0`, `‖f (· + t • v) - f‖_{L^∞} ≤ C ‖t • v‖`, then `f`

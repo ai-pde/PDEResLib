@@ -38,23 +38,18 @@ private theorem ae_ae_enorm_sub_le_of_memWkp (hΩ : IsPreconnected (Ω : Set ℝ
     (hg : MemWkp volume Ω 1 1 g) :
     ∀ᵐ x ∂volume.restrict Ω, ∀ᵐ y ∂volume.restrict Ω, ‖g x - g y‖ₑ ≤ variation volume Ω g := by
   obtain ⟨w, -, hwg, hw⟩ := hg.exists_continuousOn_ae_eq_integral hΩ le_rfl
-  have hV : ∫⁻ t in Ω, ‖weakFDeriv volume Ω g t‖ₑ ≤ variation volume Ω g := by
-    rw [← eLpNorm_one_eq_lintegral_eNorm (hg.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
-      eLpNorm_weakFDeriv]
-    exact hg.eLpNorm_weakIteratedFDeriv_one_le_variation
   have hmem : ∀ᵐ x ∂volume.restrict (Ω : Set ℝ), x ∈ (Ω : Set ℝ) :=
     ae_restrict_mem Ω.isOpen.measurableSet
   filter_upwards [hwg, hmem] with x hx hxΩ
   filter_upwards [hwg, hmem] with y hy hyΩ
   rw [← hx, ← hy, hw x hxΩ y hyΩ]
-  refine le_trans ?_ hV
+  refine le_trans ?_ hg.eLpNorm_weakFDeriv_le_variation
+  rw [eLpNorm_one_eq_lintegral_eNorm (hg.memLp_weakFDeriv le_rfl).aestronglyMeasurable]
   have hsub : uIoc y x ⊆ Ω := uIoc_subset_uIcc.trans (hΩ.ordConnected.uIcc_subset hyΩ hxΩ)
   rw [← ofReal_norm, intervalIntegral.norm_intervalIntegral_eq, ofReal_norm]
   refine (eNorm_integral_le_lintegral_eNorm _).trans ((lintegral_mono fun t ↦ ?_).trans
     (lintegral_mono_set hsub))
-  rw [← ofReal_norm, ← ofReal_norm]
-  refine ENNReal.ofReal_le_ofReal ?_
-  simpa using (weakFDeriv volume Ω g t).le_opNorm 1
+  simpa using (weakFDeriv volume Ω g t).le_opENorm 1
 
 /-- **The oscillation is at most the variation**: for `u ∈ BV(Ω; F)` on an open interval `Ω`,
 `‖u x - u y‖ ≤ |Du|(Ω)` for a.e. `x, y ∈ Ω`. -/
@@ -110,8 +105,7 @@ theorem MemBV.eLpNorm_top_le_variation (hΩ : IsPreconnected (Ω : Set ℝ))
   filter_upwards [hx] with y hy
   rw [tsub_le_iff_right]
   calc ‖u x‖ₑ = ‖u y + (u x - u y)‖ₑ := by rw [add_sub_cancel]
-    _ ≤ ‖u y‖ₑ + ‖u x - u y‖ₑ := eNorm_add_le _ _
-    _ ≤ _ := by gcongr
+    _ ≤ _ := (eNorm_add_le _ _).trans (by gcongr)
 
 /-- `BV(Ω; F) ⊆ L^∞(Ω; F)` on an open interval `Ω ⊆ ℝ`. -/
 theorem MemBV.memLp_top (hΩ : IsPreconnected (Ω : Set ℝ)) (hu : MemBV volume Ω u) :

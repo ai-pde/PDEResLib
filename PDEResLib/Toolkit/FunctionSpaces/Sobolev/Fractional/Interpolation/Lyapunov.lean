@@ -50,10 +50,7 @@ theorem exists_setLIntegral_enorm_sub_rpow_le (hΩ : Bornology.IsBounded Ω) {c 
   obtain ⟨R, -, hΩR⟩ := hΩ.subset_ball_lt 0 0
   refine ⟨∫⁻ h in ball (0 : E) (2 * R), ‖h‖ₑ ^ (-c) ∂μ,
     (lintegral_ball_norm_rpow_lt_top μ (by linarith)).ne, ?_⟩
-  have h1 : ∀ᵐ x ∂μ.restrict Ω, x ∈ closure Ω :=
-    ae_restrict_of_ae_restrict_of_subset subset_closure
-      (ae_restrict_mem isClosed_closure.measurableSet)
-  filter_upwards [h1] with x hx
+  filter_upwards [ae_restrict_mem_closure] with x hx
   have hxR : ‖x‖ ≤ R := mem_closedBall_zero_iff.1 (closure_ball_subset_closedBall
     (closure_mono hΩR hx))
   have hsub : Ω ⊆ ball x (2 * R) := fun y hy ↦ by

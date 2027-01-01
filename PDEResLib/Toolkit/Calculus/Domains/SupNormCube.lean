@@ -38,10 +38,7 @@ theorem isOpen_openCube (a : ℝ) : IsOpen (openCube n a) := by
 /-- `{y : EuclideanSpace ℝ (Fin n) | ∀ i, |y i| ≤ a}` is closed. -/
 theorem isClosed_closedCube (a : ℝ) :
     IsClosed {y : EuclideanSpace ℝ (Fin n) | ∀ i, |y i| ≤ a} := by
-  have : {y : EuclideanSpace ℝ (Fin n) | ∀ i, |y i| ≤ a} =
-      ⋂ i, {y : EuclideanSpace ℝ (Fin n) | |y i| ≤ a} := by
-    ext y; simp
-  rw [this]
+  rw [Set.ofPred_forall]
   exact isClosed_iInter fun i ↦
     isClosed_le (continuous_abs.comp (PiLp.continuous_apply 2 _ i)) continuous_const
 
@@ -55,11 +52,8 @@ theorem closure_openCube_subset (a : ℝ) :
 theorem norm_sq_le_of_forall_abs_le {a : ℝ} {y : EuclideanSpace ℝ (Fin n)}
     (hy : ∀ i, |y i| ≤ a) : ‖y‖ ^ 2 ≤ (n : ℝ) * a ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq]
-  calc ∑ i, y i ^ 2 ≤ ∑ _i : Fin n, a ^ 2 := by
-        refine Finset.sum_le_sum fun i _ ↦ ?_
-        have := hy i
-        nlinarith [abs_nonneg (y i), sq_abs (y i)]
-    _ = (n : ℝ) * a ^ 2 := by simp
+  exact (Finset.sum_le_sum fun i _ ↦ sq_le_sq.2 ((hy i).trans (le_abs_self a))).trans_eq
+    (by simp)
 
 /-- `openCube n a` is bounded. -/
 theorem isBounded_openCube (a : ℝ) : Bornology.IsBounded (openCube n a) := by
@@ -84,9 +78,7 @@ theorem norm_sq_bounds_of_mem_frontier_openCube {a : ℝ} {y : EuclideanSpace �
     a ^ 2 ≤ ‖y‖ ^ 2 ∧ ‖y‖ ^ 2 ≤ (n : ℝ) * a ^ 2 := by
   obtain ⟨h1, i, hi⟩ := mem_frontier_openCube hy
   refine ⟨?_, norm_sq_le_of_forall_abs_le h1⟩
-  have h := PiLp.norm_apply_le y i
-  rw [Real.norm_eq_abs, hi] at h
-  have ha : 0 ≤ a := hi ▸ abs_nonneg _
-  nlinarith [norm_nonneg y]
+  rw [← hi]
+  exact pow_le_pow_left₀ (abs_nonneg _) (PiLp.norm_apply_le y i) 2
 
 end PDEResLib

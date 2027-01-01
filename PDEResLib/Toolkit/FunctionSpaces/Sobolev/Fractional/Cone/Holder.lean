@@ -91,9 +91,7 @@ theorem exists_enorm_setAverage_finiteCone_sub_le (hp : 1 ≤ p) (hp' : p ≠ �
     (measure_ball_pos μ _ one_pos).ne'
   have he : 0 ≤ n + τ * p.toReal := by positivity
   refine ⟨(c⁻¹ * c⁻¹ * ENNReal.ofReal (3 + 2 * θ) ^ (n + τ * p.toReal)) ^ p.toReal⁻¹,
-    ENNReal.rpow_ne_top_of_nonneg (inv_nonneg.2 hq.le) (ENNReal.mul_ne_top (ENNReal.mul_ne_top
-      (ENNReal.inv_ne_top.2 hc) (ENNReal.inv_ne_top.2 hc))
-        (ENNReal.rpow_ne_top_of_nonneg he ENNReal.ofReal_ne_top)),
+    ENNReal.rpow_ne_top_of_nonneg (by positivity) (by finiteness),
     fun U g hg x y d d' ρ ρ₁ ρ₂ hd hd' hρ hρ₁ hρ₁' hρ₂ hρ₂' hxy hK₁ hK₂ ↦ ?_⟩
   have hvol (z w : E) {r : ℝ} (hr : ρ / 2 ≤ r) :
       c * ENNReal.ofReal (ρ ^ finrank ℝ E) ≤ μ (finiteCone z w r θ) := by
@@ -149,6 +147,26 @@ theorem exists_null_enorm_sub_le_of_coneConditionOn (hp : 1 ≤ p) (hp' : p ≠ 
   obtain ⟨N, hN, hNb⟩ := hmain U A g _ hAU hc hg (hT U g hg.aestronglyMeasurable)
   exact ⟨N, hN, fun x hx y hy hxy ↦ (hNb x hx y hy hxy).trans_eq (by ring)⟩
 
+/-- If a finite cone with vertex `x`, height `h` and opening `θ` lies in `U` and the average of `g`
+over it has distance at most `D` from `g x`, then
+`|g(x)| ≤ D + ((h θ / 2) ^ n μ(B₁)) ^ (-1 / p) ‖g‖_{Lᵖ(U)}`. -/
+private theorem enorm_le_of_edist_setAverage_finiteCone_le (hp : 1 ≤ p) (hp' : p ≠ ∞) {h θ : ℝ}
+    (hh : 0 < h) (hθ : 0 < θ) {U : Set E} {x d : E} (hK : finiteCone x d h θ ⊆ U)
+    (hg : MemLp g p (μ.restrict U)) {D : ℝ≥0∞}
+    (hD : edist (g x) (⨍ z in finiteCone x d h θ, g z ∂μ) ≤ D) :
+    ‖g x‖ₑ ≤ D + (ENNReal.ofReal ((h / 2 * θ) ^ finrank ℝ E) * μ (ball 0 1))⁻¹ ^ p.toReal⁻¹ *
+      eLpNorm g p (μ.restrict U) := by
+  have hV : 0 < ENNReal.ofReal ((h / 2 * θ) ^ finrank ℝ E) * μ (ball (0 : E) 1) :=
+    ENNReal.mul_pos (ENNReal.ofReal_pos.2 (by positivity)).ne' (measure_ball_pos μ _ one_pos).ne'
+  have hKt := measure_finiteCone_ne_top (μ := μ) x d h θ
+  have hVK := le_measure_finiteCone μ x d hh hθ
+  have h₂ := enorm_setAverage_le_eLpNorm hK (hV.trans_le hVK).ne' hKt
+    (hg.integrableOn_of_subset hp hK hKt) hp hp'
+  rw [eDist_eq_eNorm_sub] at hD
+  calc ‖g x‖ₑ = ‖(g x - ⨍ z in finiteCone x d h θ, g z ∂μ) + ⨍ z in finiteCone x d h θ, g z ∂μ‖ₑ :=
+        by rw [sub_add_cancel]
+    _ ≤ _ := (eNorm_add_le _ _).trans (add_le_add hD (h₂.trans (by gcongr)))
+
 /-- **The fractional Morrey embedding under the cone condition, relative form.** Let
 `1 ≤ p < ∞`, `τ p > n`, `α = τ - n/p`, `h, θ > 0`. There is `C < ∞`, depending only on
 `μ, h, θ, p, τ`, such that for all `A ⊆ U` with `ConeConditionOn U A h θ` and every `g` a.e.
@@ -186,21 +204,10 @@ theorem exists_fracDiffENorm_top_le_of_coneConditionOn (hp : 1 ≤ p) (hp' : p �
       finiteCone x d ρ θ ⊆ U → edist (g x) (⨍ z in finiteCone x d ρ θ, g z ∂μ) ≤
         C₂ * ENNReal.ofReal (ρ ^ α) * S) : ‖g x‖ₑ ≤ B * (X + S) := by
     obtain ⟨d, hd, hK⟩ := hc x hx
-    have hKt := measure_finiteCone_ne_top (μ := μ) x d h θ
-    have hVK : V ≤ μ (finiteCone x d h θ) := le_measure_finiteCone μ x d hh hθ
-    have h₁ := hP (hAU hx) d h hd hh hK
-    have h₂ := enorm_setAverage_le_eLpNorm hK (hV.trans_le hVK).ne' hKt
-      (hg.integrableOn_of_subset hp hK hKt) hp hp'
-    rw [eDist_eq_eNorm_sub] at h₁
-    have h₃ := eNorm_add_le (g x - ⨍ z in finiteCone x d h θ, g z ∂μ)
-      (⨍ z in finiteCone x d h θ, g z ∂μ)
-    rw [sub_add_cancel] at h₃
-    calc ‖g x‖ₑ ≤ C₂ * H * S + V⁻¹ ^ p.toReal⁻¹ * X :=
-          h₃.trans (add_le_add h₁ (h₂.trans (by gcongr)))
-      _ ≤ C₂ * H * (X + S) + V⁻¹ ^ p.toReal⁻¹ * (X + S) := by
-          gcongr
-          exacts [le_add_self, le_self_add]
-      _ = _ := by ring
+    refine (enorm_le_of_edist_setAverage_finiteCone_le hp hp' hh hθ hK hg
+      (hP (hAU hx) d h hd hh hK)).trans (le_of_le_of_eq ?_ (add_mul _ _ _).symm)
+    gcongr
+    exacts [le_add_self, le_self_add]
   refine fracDiffENorm_top_le_of_forall_mem_diff (hgm.mono_set hAU)
     (measure_union_null hN (ae_iff.1 (hC₂b U g hg))) fun x hx y hy ↦ ?_
   simp only [Set.mem_sdiff, mem_union, not_or, mem_ofPred_eq, not_not] at hx hy

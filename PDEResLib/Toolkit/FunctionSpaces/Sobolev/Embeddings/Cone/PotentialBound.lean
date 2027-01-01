@@ -57,17 +57,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 theorem convex_finiteCone (x d : E) (h θ : ℝ) : Convex ℝ (finiteCone x d h θ) := by
   rintro _ ⟨t₁, ht₁, w₁, hw₁, rfl⟩ _ ⟨t₂, ht₂, w₂, hw₂, rfl⟩ a b ha hb hab
   set τ := a * t₁ + b * t₂
-  have hτ0 : 0 < τ := by
-    rcases ha.eq_or_lt with rfl | ha'
-    · rw [zero_add] at hab; subst hab; simp only [τ, zero_mul, zero_add, one_mul]; exact ht₂.1
-    exact add_pos_of_pos_of_nonneg (mul_pos ha' ht₁.1) (mul_nonneg hb ht₂.1.le)
-  have hτh : τ < h := by
-    rcases ha.eq_or_lt with rfl | ha'
-    · rw [zero_add] at hab; subst hab; simp only [τ, zero_mul, zero_add, one_mul]; exact ht₂.2
-    calc τ < a * h + b * h := add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left ht₁.2 ha')
-          (mul_le_mul_of_nonneg_left ht₂.2.le hb)
-      _ = h := by rw [← add_mul, hab, one_mul]
-  refine ⟨τ, ⟨hτ0, hτh⟩, (a * t₁ / τ) • w₁ + (b * t₂ / τ) • w₂, ?_, ?_⟩
+  have hτ : τ ∈ Ioo 0 h := convex_Ioo 0 h ht₁ ht₂ ha hb hab
+  have hτ0 := hτ.1
+  refine ⟨τ, hτ, (a * t₁ / τ) • w₁ + (b * t₂ / τ) • w₂, ?_, ?_⟩
   · refine convex_ball d θ hw₁ hw₂ (by have := ht₁.1; positivity)
       (by have := ht₂.1; positivity) ?_
     rw [← add_div, div_self hτ0.ne']
@@ -106,8 +98,7 @@ theorem tsum_indicator_two_pow_rpow_le {a : ℝ} (ha : 1 ≤ a) (Q : ℝ) :
       refine (hgeom N).trans ?_
       rw [← hpow]
       gcongr
-    · rw [Finset.sum_range_succ, indicator_of_notMem (by exact hN), add_zero]
-      exact ih
+    · rwa [Finset.sum_range_succ, indicator_of_notMem (by exact hN), add_zero]
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 

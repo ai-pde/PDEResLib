@@ -146,9 +146,7 @@ is real analytic at every point of `O` (factorial Cauchy estimates on `B(x₀, R
 `L = R/2`, then Taylor's theorem with remainder). -/
 theorem analyticAt_of_harmonic {O : Set E} (hO : IsOpen O) {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O)
     (hharm : ∀ x ∈ O, Δ u x = 0) {x₀ : E} (hx₀ : x₀ ∈ O) : AnalyticAt ℝ u x₀ := by
-  obtain ⟨R, hR, hball⟩ : ∃ R > 0, closedBall x₀ R ⊆ O := by
-    obtain ⟨ε, hε, hεO⟩ := Metric.isOpen_iff.mp hO x₀ hx₀
-    exact ⟨ε / 2, by positivity, (closedBall_subset_ball (by linarith)).trans hεO⟩
+  obtain ⟨R, hR, hball⟩ := Metric.nhds_basis_closedBall.mem_iff.1 (hO.mem_nhds hx₀)
   obtain ⟨M, hM⟩ := (isCompact_closedBall x₀ R).exists_bound_of_continuousOn
     (hu.continuousOn.mono hball)
   have hR2 : 0 < R / 2 := by positivity

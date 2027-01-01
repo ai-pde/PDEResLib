@@ -82,13 +82,9 @@ theorem laplacian_comp_add_right (u : E → F) (a x : E) :
 (unconditionally). -/
 theorem laplacian_comp_sub_left (u : E → F) (x t : E) :
     Δ (fun s ↦ u (x - s)) t = Δ u (x - t) := by
-  have h : (fun s ↦ u (x - s)) = fun s ↦ (u ∘ LinearIsometryEquiv.neg ℝ) (s + -x) := by
-    funext s
-    change u (x - s) = u (-(s + -x))
-    rw [neg_add_rev, neg_neg, sub_eq_add_neg]
-  rw [h, laplacian_comp_add_right, laplacian_comp_linearIsometryEquiv]
-  change Δ u (-(t + -x)) = Δ u (x - t)
-  rw [neg_add_rev, neg_neg, sub_eq_add_neg]
+  have h := laplacian_comp_add_right (u ∘ LinearIsometryEquiv.neg ℝ) (-x) t
+  rw [laplacian_comp_linearIsometryEquiv] at h
+  simpa [Function.comp_def, sub_eq_add_neg] using h
 
 end Isometry
 

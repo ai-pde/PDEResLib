@@ -226,12 +226,10 @@ theorem lineAvg_eq_zero_of_orth {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} {R
     lineAvg v χ x = 0 := by
   simp only [lineAvg, eq_zero_on_line_of_orth hv hsupp hx, integral_zero]
 
-set_option linter.unusedVariables false in
 /-- If all line averages of `χ` in direction `v` vanish, its half-line primitive vanishes far
 away (outside the ball of radius `2R`). -/
 theorem linePrim_eq_zero_of_lineAvg_eq_zero {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ}
-    (hχc : Continuous χ) (hc : HasCompactSupport χ) {R : ℝ} (hR : 0 ≤ R)
-    (hsupp : ∀ y, R < ‖y‖ → χ y = 0) (havg : ∀ x, lineAvg v χ x = 0) {x : Ed}
+    {R : ℝ} (hsupp : ∀ y, R < ‖y‖ → χ y = 0) (havg : ∀ x, lineAvg v χ x = 0) {x : Ed}
     (hx : 2 * R < ‖x‖) : linePrim v χ x = 0 := by
   by_cases horth : R < ‖x - ⟪x, v⟫_ℝ • v‖
   · simp only [linePrim, eq_zero_on_line_of_orth hv hsupp horth, integral_zero]
@@ -243,14 +241,14 @@ theorem linePrim_eq_zero_of_lineAvg_eq_zero {v : Ed} (hv : ‖v‖ = 1) {χ : Ed
   · exact setIntegral_eq_zero_of_forall_eq_zero fun s hs ↦
       eq_zero_of_inner_lt hv hsupp (by linarith) hs
 
-/-- Assume `‖v‖ = 1`, `χ` is continuous, `χ` has compact support, and `∀ x, lineAvg v χ x = 0`.
-Then `linePrim v χ` has compact support. -/
+/-- Assume `‖v‖ = 1`, `χ` has compact support, and `∀ x, lineAvg v χ x = 0`. Then `linePrim v χ`
+has compact support. -/
 theorem hasCompactSupport_linePrim_of_lineAvg_eq_zero {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ}
-    (hχc : Continuous χ) (hc : HasCompactSupport χ) (havg : ∀ x, lineAvg v χ x = 0) :
+    (hc : HasCompactSupport χ) (havg : ∀ x, lineAvg v χ x = 0) :
     HasCompactSupport (linePrim v χ) := by
   obtain ⟨R, hR, hsupp⟩ := exists_radius_eq_zero_of_norm_gt hc
   exact .intro (isCompact_closedBall (0 : Ed) (2 * R)) fun x hx ↦
-    linePrim_eq_zero_of_lineAvg_eq_zero hv hχc hc hR hsupp havg (by simpa using hx)
+    linePrim_eq_zero_of_lineAvg_eq_zero hv hsupp havg (by simpa using hx)
 
 /-! ## The averaging operator -/
 
@@ -266,11 +264,10 @@ theorem contDiff_avgOp {v : Ed} (hv : ‖v‖ = 1) {η₁ : ℝ → ℝ} (hη : 
     ContDiff ℝ ∞ (avgOp η₁ v χ) :=
   (hη.comp (contDiff_id.inner ℝ contDiff_const)).mul (contDiff_lineAvg hv hχ hc)
 
-set_option linter.unusedVariables false in
-/-- Assume `‖v‖ = 1`, `∀ t, Rη < |t| → η₁ t = 0`, `0 ≤ R`, `∀ y, R < ‖y‖ → χ y = 0`, and `R + Rη <
+/-- Assume `‖v‖ = 1`, `∀ t, Rη < |t| → η₁ t = 0`, `∀ y, R < ‖y‖ → χ y = 0`, and `R + Rη <
 ‖x‖`. Then `avgOp η₁ v χ x` vanishes. -/
 theorem avgOp_eq_zero {v : Ed} (hv : ‖v‖ = 1) {η₁ : ℝ → ℝ} {Rη : ℝ}
-    (hsuppη : ∀ t, Rη < |t| → η₁ t = 0) {χ : Ed → ℝ} {R : ℝ} (hR : 0 ≤ R)
+    (hsuppη : ∀ t, Rη < |t| → η₁ t = 0) {χ : Ed → ℝ} {R : ℝ}
     (hsupp : ∀ y, R < ‖y‖ → χ y = 0) {x : Ed} (hx : R + Rη < ‖x‖) :
     avgOp η₁ v χ x = 0 := by
   rw [avgOp, mul_eq_zero]
@@ -285,7 +282,7 @@ theorem hasCompactSupport_avgOp {v : Ed} (hv : ‖v‖ = 1) {η₁ : ℝ → ℝ
   obtain ⟨R, hR, hsupp⟩ := exists_radius_eq_zero_of_norm_gt hc
   obtain ⟨Rη, _, hsuppη⟩ := exists_radius_eq_zero_of_norm_gt hηs
   exact .intro (isCompact_closedBall (0 : Ed) (R + Rη)) fun x hx ↦
-    avgOp_eq_zero hv hsuppη hR hsupp (by simpa using hx)
+    avgOp_eq_zero hv hsuppη hsupp (by simpa using hx)
 
 /-! ## The zero-average property and the derivative of the primitive -/
 
@@ -356,7 +353,7 @@ theorem apply_mkTest_eq_apply_mkTest_avgOp (F : 𝓓((⊤ : Opens Ed), ℝ) →�
   have hχ's := hχ.sub (contDiff_avgOp hv hη hχ hc)
   have hχ'c := hc.sub (hasCompactSupport_avgOp hv hηs hc)
   have h := hF (mkTest (linePrim v (χ - avgOp η₁ v χ)) (contDiff_linePrim hv hχ's hχ'c)
-    (hasCompactSupport_linePrim_of_lineAvg_eq_zero hv hχ's.continuous hχ'c
+    (hasCompactSupport_linePrim_of_lineAvg_eq_zero hv hχ'c
       (lineAvg_sub_avgOp hv hη hηs hη1 hχ hc)))
   rw [← sub_eq_zero, ← map_sub, ← h]
   congr 1

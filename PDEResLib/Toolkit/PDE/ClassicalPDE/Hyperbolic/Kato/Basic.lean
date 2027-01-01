@@ -144,12 +144,8 @@ theorem lift_spec (ι : X → Y) {T : ℝ} (hT : 0 ≤ T) {g : C(Icc (0 : ℝ) T
 /-- If the path stays in the image `ι '' B` and `ι` is injective, the lift stays in `B`. -/
 theorem lift_mem (ι : X → Y) (hι : Function.Injective ι) {T : ℝ} (hT : 0 ≤ T) {B : Set X}
     {g : C(Icc (0 : ℝ) T, Y)} (hg : ∀ t, g t ∈ ι '' B) (t : ℝ) : lift ι hT g t ∈ B := by
-  have hr : g (projIcc 0 T hT t) ∈ range ι := by
-    obtain ⟨b, -, hb⟩ := hg (projIcc 0 T hT t); exact ⟨b, hb⟩
   obtain ⟨b, hb, hbe⟩ := hg (projIcc 0 T hT t)
-  have : ι (lift ι hT g t) = ι b := by
-    rw [hbe, lift, dite_eq_left hr]; exact hr.choose_spec
-  rw [hι this]; exact hb
+  rwa [hι ((lift_spec ι hT (fun s ↦ image_subset_range _ _ (hg s)) t).trans hbe.symm)]
 
 /-- An `X`-valued function whose image under `ι` is represented by the path a.e. equals the lift. -/
 theorem ae_eq_lift (ι : X → Y) (hι : Function.Injective ι) {T : ℝ} (hT : 0 ≤ T)
@@ -166,11 +162,9 @@ theorem stronglyMeasurable_lift [TopologicalSpace X] [TopologicalSpace.PseudoMet
     (P : ℕ → Y → X) (hP : ∀ N, Continuous (P N))
     (hPι : ∀ x, Tendsto (fun N ↦ P N (ι x)) atTop (𝓝 x)) :
     StronglyMeasurable (lift ι hT g) := by
-  set G : ℝ → Y := fun t ↦ g (projIcc 0 T hT t) with hG
-  refine stronglyMeasurable_of_tendsto (f := fun (N : ℕ) t ↦ P N (G t)) atTop
-    (fun N ↦ ((hP N).comp (g.continuous.comp continuous_projIcc)).stronglyMeasurable) ?_
-  refine tendsto_pi_nhds.2 fun t ↦ ?_
-  have hx : G t = ι (lift ι hT g t) := (lift_spec ι hT hg t).symm
-  simpa only [hx] using hPι (lift ι hT g t)
+  refine stronglyMeasurable_of_tendsto (f := fun (N : ℕ) t ↦ P N (g (projIcc 0 T hT t))) atTop
+    (fun N ↦ ((hP N).comp (g.continuous.comp continuous_projIcc)).stronglyMeasurable)
+    (tendsto_pi_nhds.2 fun t ↦ ?_)
+  simpa only [lift_spec ι hT hg t] using hPι (lift ι hT g t)
 
 end Kato

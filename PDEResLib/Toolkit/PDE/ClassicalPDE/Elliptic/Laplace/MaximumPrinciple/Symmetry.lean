@@ -72,15 +72,9 @@ theorem fderiv_apply_eq_zero_of_eventuallyEq_comp [NormedSpace ℝ E]
     (hv : A v = -v) : fderiv ℝ u p v = 0 := by
   have hu' : HasFDerivAt u (fderiv ℝ u p) (A p) := by
     rw [hp]; exact hu.hasFDerivAt
-  have hcomp : HasFDerivAt (fun q ↦ u (A q))
-      ((fderiv ℝ u p).comp (A.toContinuousLinearEquiv : E →L[ℝ] E)) p :=
-    hu'.comp p A.toContinuousLinearEquiv.hasFDerivAt
-  have h1 : fderiv ℝ u p = (fderiv ℝ u p).comp (A.toContinuousLinearEquiv : E →L[ℝ] E) :=
-    heq.fderiv_eq.trans hcomp.fderiv
-  have h2 := congrArg (fun L : E →L[ℝ] ℝ ↦ L v) h1
-  simp only [ContinuousLinearMap.comp_apply] at h2
-  have hAv : (A.toContinuousLinearEquiv : E →L[ℝ] E) v = A v := rfl
-  rw [hAv, hv, map_neg] at h2
+  have h1 := heq.fderiv_eq.trans (hu'.comp p A.toContinuousLinearEquiv.hasFDerivAt).fderiv
+  have h2 : fderiv ℝ u p v = fderiv ℝ u p (A v) := congr($h1 v)
+  rw [hv, map_neg] at h2
   linarith
 
 /-- **Symmetry principle for the Dirichlet problem.** Let `Ω` be bounded, open and invariant under
@@ -201,12 +195,8 @@ theorem comp (A : E ≃ₗᵢ[ℝ] E) (hD : A ⁻¹' D = D) (hB : A ⁻¹' B = B
   bounded := by
     obtain ⟨M, hM⟩ := hu.bounded
     exact ⟨M, fun p hp ↦ hM (A p) (mem_of_preimage_eq hD hp)⟩
-  cont := by
-    refine hu.cont.comp A.continuous.continuousOn ?_
-    intro p hp
-    rcases hp with hp | ⟨hpB, hpV⟩
-    · exact Or.inl (mem_of_preimage_eq hD hp)
-    · exact Or.inr ⟨mem_of_preimage_eq hB hpB, fun h ↦ hpV (mem_of_apply_mem_of_preimage_eq hV h)⟩
+  cont := hu.cont.comp A.continuous.continuousOn fun p hp ↦ hp.imp (mem_of_preimage_eq hD)
+    fun h ↦ ⟨mem_of_preimage_eq hB h.1, fun h' ↦ h.2 (mem_of_apply_mem_of_preimage_eq hV h')⟩
 
 end IsBoundedHarmonic
 
@@ -302,11 +292,8 @@ theorem IsBoundedHarmonic.mk_of_closure {D B V : Set E} (hB : B ⊆ closure D)
   contDiffOn := h2
   harmonic := hh
   bounded := hb
-  cont := by
-    refine hc.mono ?_
-    rintro p (hp | ⟨hpB, hpV⟩)
-    · exact ⟨subset_closure hp, hDV p hp⟩
-    · exact ⟨hB hpB, hpV⟩
+  cont := hc.mono (union_subset (fun p hp ↦ ⟨subset_closure hp, hDV p hp⟩)
+    (sdiff_subset_sdiff_left hB))
 
 /-- **Symmetry principle, single-function form.** Let `u` be a bounded harmonic function on `D`
 (continuous up to `B \ V`) with boundary value `1` on the edge `edge j₀` and `0` on every other

@@ -383,14 +383,8 @@ theorem locallyIntegrable_fundamentalSolution :
 `B(x₀, R)` whenever `f` is continuous on the closed ball. -/
 theorem integrableOn_fundamentalSolution_sub_mul (x₀ : E) (R : ℝ) {f : E → ℝ}
     (hf : ContinuousOn f (closedBall x₀ R)) :
-    IntegrableOn (fun x ↦ fundamentalSolution (x - x₀) * f x) (ball x₀ R) := by
-  obtain ⟨M, hM⟩ := (isCompact_closedBall x₀ R).exists_bound_of_continuousOn hf
-  have hΦ := integrableOn_fundamentalSolution_sub_ball x₀ R
-  refine Integrable.mono' (hΦ.norm.mul_const M) ?_ ?_
-  · exact hΦ.aestronglyMeasurable.mul
-      ((hf.mono ball_subset_closedBall).aestronglyMeasurable measurableSet_ball)
-  · refine ae_restrict_of_forall_mem measurableSet_ball fun x hx ↦ ?_
-    rw [norm_mul]
-    exact mul_le_mul_of_nonneg_left (hM x (ball_subset_closedBall hx)) (norm_nonneg _)
+    IntegrableOn (fun x ↦ fundamentalSolution (x - x₀) * f x) (ball x₀ R) :=
+  (integrableOn_fundamentalSolution_sub_ball x₀ R).mul_continuousOn_of_subset hf
+    measurableSet_ball (isCompact_closedBall x₀ R) ball_subset_closedBall
 
 end PDEResLib.Laplace

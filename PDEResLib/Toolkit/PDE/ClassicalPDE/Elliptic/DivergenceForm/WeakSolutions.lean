@@ -32,13 +32,33 @@ the Lax–Milgram theorem, and derives the energy estimate
   of the domain, not of the operator `L` (for bounded `Ω` it holds by
   `HkZero.exists_norm_toLp_sq_le_of_isBounded`).
 * The energy estimate (part (c)) is Poincaré-free, as in the source.
-* The data functional `v ↦ (f, v)_{L²}` is represented through the Riesz isometry
-  `HkZero.riesz` of `H¹₀(Ω)` applied to `HkNeg.ofLp f`.
+* The Lax–Milgram theorem is stated as `IsCoercive.existsUnique_forall_eq`: on a real Hilbert
+  space, a bounded coercive bilinear form `B` and a bounded linear functional `F` determine a
+  unique `u` with `B(u, v) = F(v)` for all `v` (packaging Mathlib's
+  `IsCoercive.continuousLinearEquivOfBilin`). It is applied to the data functional
+  `v ↦ (f, v)_{L²}`, which is `HkNeg.ofLp f`.
 -/
 
 open MeasureTheory Filter TopologicalSpace ParabolicCoeffs PDEResLib
 
 namespace Elliptic
+
+/-! ### The Lax–Milgram theorem -/
+
+/-- **Lax–Milgram theorem.** Let `V` be a real Hilbert space, `B : V →L V →L ℝ` a bounded
+bilinear form which is coercive (`∃ β > 0, B(v,v) ≥ β ‖v‖²`), and `F ∈ V*` a bounded linear
+functional. Then there is a unique `u ∈ V` with `B(u, v) = F(v)` for all `v ∈ V`. -/
+theorem _root_.IsCoercive.existsUnique_forall_eq {V : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V] [CompleteSpace V]
+    {B : V →L[ℝ] V →L[ℝ] ℝ} (hB : IsCoercive B) (F : V →L[ℝ] ℝ) :
+    ∃! u : V, ∀ v : V, B u v = F v := by
+  set e := hB.continuousLinearEquivOfBilin
+  have h (u : V) : (∀ v, B u v = F v) ↔ e u = (InnerProductSpace.toDual ℝ V).symm F := by
+    rw [ext_iff_inner_right ℝ]
+    simp only [e, InnerProductSpace.toDual_symm_apply, hB.continuousLinearEquivOfBilin_apply]
+  simpa only [h] using e.bijective.existsUnique _
+
+/-! ### Weak solutions -/
 
 variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 
@@ -142,23 +162,9 @@ theorem existsUnique_weakSolution (P : ParabolicCoeffs d) {M θ Cp : ℝ}
       ‖u.val.toLp‖ ^ 2 ≤ Cp * ‖u.val.derivLp 1 le_rfl‖ ^ 2)
     (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
     ∃! u : H1Zero volume Ω ℝ, IsWeakSolution P f u := by
-  have hcoer := bilinCLM_isCoercive P hM h2 hP_ell hCp hPoincare
-  set r := (HkZero.riesz volume Ω 1 ℝ).symm (HkNeg.ofLp volume Ω 1 ℝ f) with hr
-  have hrep : ∀ w, inner ℝ r w = inner ℝ f w.val.toLp := fun w ↦ by
-    rw [hr, HkZero.inner_riesz_symm_apply, HkNeg.ofLp_apply]
-  refine ⟨hcoer.continuousLinearEquivOfBilin.symm r, fun v ↦ ?_, fun u' hu' ↦ ?_⟩
-  · -- `B(u₀, v) = ⟪equiv u₀, v⟫ = ⟪r, v⟫ = (f, v)_{L²}`
-    have h1 := hcoer.continuousLinearEquivOfBilin_apply
-      (hcoer.continuousLinearEquivOfBilin.symm r) v
-    rw [ContinuousLinearEquiv.apply_symm_apply] at h1
-    calc parabilinform P (hcoer.continuousLinearEquivOfBilin.symm r) v
-        = bilinCLM (Ω := Ω) P hM (hcoer.continuousLinearEquivOfBilin.symm r) v := rfl
-      _ = inner ℝ r v := h1.symm
-      _ = inner ℝ f v.val.toLp := hrep v
-  · -- uniqueness via the Lax–Milgram uniqueness lemma
-    have hrep' : ∀ w, inner ℝ r w = bilinCLM (Ω := Ω) P hM u' w := fun w ↦ by
-      rw [hrep w, bilinCLM_apply, hu' w]
-    rw [hcoer.unique_continuousLinearEquivOfBilin hrep', ContinuousLinearEquiv.symm_apply_apply]
+  simpa only [IsWeakSolution, HkNeg.ofLp_apply, bilinCLM_apply] using
+    (bilinCLM_isCoercive P hM h2 hP_ell hCp hPoincare).existsUnique_forall_eq
+      (HkNeg.ofLp volume Ω 1 ℝ f)
 
 /-- **Energy estimate** (part (c) of the source problem, Poincaré-free):
 if `u` is a weak solution of `Lu = f` for a second-order-only, uniformly

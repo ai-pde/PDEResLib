@@ -59,11 +59,8 @@ theorem enorm_le_setLIntegral_Icc_add_one [CompleteSpace F] {f f' : ℝ → F}
   have hvol : volume (Icc a (a + 1)) = 1 := by simp [Real.volume_Icc]
   have key : ∀ t ∈ Icc a (a + 1), ‖f a‖ₑ ≤ ‖f t‖ₑ + ∫⁻ s in Icc a (a + 1), ‖f' s‖ₑ := by
     intro t ht
-    have hFTC : ∫ s in a..t, f' s = f t - f a :=
-      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hf s)
-        (hf'.intervalIntegrable a t)
-    have e : f a = f t - ∫ s in a..t, f' s := by rw [hFTC]; abel
-    rw [e]
+    rw [← sub_sub_cancel (f t) (f a), ← intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun s _ ↦ hf s) (hf'.intervalIntegrable a t)]
     refine (eNorm_sub_le).trans (add_le_add le_rfl ?_)
     rw [intervalIntegral.integral_of_le ht.1]
     exact (eNorm_integral_le_lintegral_eNorm _).trans
@@ -135,11 +132,7 @@ private theorem enorm_le_sum_lmarginal [Finite ι] [CompleteSpace F] (D : Finset
         rw [lintegral_add_left (Finset.measurable_sum _ fun T _ ↦ hmeas _),
           lintegral_finsetSum _ fun T _ ↦ hmeas _, lintegral_finsetSum _ fun T _ ↦ hmeas _,
           Finset.sum_powerset_insert hi]
-        congr 1
-        · refine Finset.sum_congr rfl fun T _ ↦ ?_
-          rw [lmarginal_insert _ (hm _) hi]
-        · refine Finset.sum_congr rfl fun T _ ↦ ?_
-          rw [lmarginal_insert _ (hm _) hi, Finset.insert_union, Finset.union_insert]
+        simp only [lmarginal_insert _ (hm _) hi, Finset.insert_union, Finset.union_insert]
 
 /-- **The unit-cube bound for a family of mixed derivatives.** If the functions `D T`
 (`T ⊆ ι`) are continuous and `∂ᵢ D_T = D_{T ∪ {i}}` for `i ∉ T`, then
@@ -168,11 +161,8 @@ theorem iteratedFDeriv_apply_single_eq_of_range_eq {u : (ι → ℝ) → F} (hu 
     rw [← Finset.mem_coe, ← hT]
     exact mem_range_self k
   have hn : n = #T := by
-    have : Finset.univ.image s = T := by
-      ext i
-      simp only [Finset.mem_image, Finset.mem_univ, true_and]
-      rw [← Finset.mem_coe, ← hT, Set.mem_range]
-    rw [← this, Finset.card_image_of_injective _ hs, card_univ, Fintype.card_fin]
+    rw [← show Finset.univ.image s = T from Finset.coe_injective (by simpa using hT),
+      Finset.card_image_of_injective _ hs, card_univ, Fintype.card_fin]
   subst hn
   let σ : Fin #T → Fin #T := fun k ↦ T.equivFin ⟨s k, hmem k⟩
   have hσ : Injective σ := fun a b hab ↦ hs (by
@@ -264,12 +254,7 @@ theorem lintegral_le_sqrt_lintegral_sq {α : Type*} [MeasurableSpace α] {ν : M
     (g := fun _ ↦ 1) aemeasurable_const
   simp only [Pi.mul_apply, mul_one, lintegral_const, one_pow, one_mul,
     ENNReal.rpow_two] at h
-  refine h.trans ?_
-  calc (∫⁻ y, f y ^ 2 ∂ν) ^ (1 / 2 : ℝ) * ν univ ^ (1 / 2 : ℝ)
-      ≤ (∫⁻ y, f y ^ 2 ∂ν) ^ (1 / 2 : ℝ) * 1 := by
-        gcongr
-        exact ENNReal.rpow_le_one hν (by norm_num)
-    _ = _ := mul_one _
+  exact h.trans (mul_le_of_le_one_right' (ENNReal.rpow_le_one hν (by norm_num)))
 
 /-- **The weighted `L²` unit-cube bound.** If `W(x) ≤ K W(y)` on the cube `x + [0,1]^ι`, then
 `W(x) ‖u(x)‖ ≤ K Σ_{T ⊆ ι} (∫_{x + [0,1]^ι} (W ‖∂_T u‖)²)^{1/2}`. -/

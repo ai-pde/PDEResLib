@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Products.Basic
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Embeddings.Interpolation
 
 /-!
 # Continuous representatives and interpolation between Sobolev levels in `H^s`
@@ -20,10 +21,9 @@ solutions into classical ones, with Mathlib's convention `𝓕f(ξ) = ∫ e^{-2�
   `s > 1 + d/2`.
 * `PDEResLib.im_fourierInv_eq_zero_of_ae_conj`, `im_toZeroAtInfty_eq_zero_of_ae_conj`: a Hermitian
   symmetric Fourier transform (`𝓕u(−ξ) = conj 𝓕u(ξ)`) gives a real-valued representative.
-* `norm_inclusion_sq_le_interp` (**interpolation between Sobolev levels**): for `r ≤ t ≤ s` and
-  `R > 0`, `‖u‖²_{H^t} ≤ R^{2(t−r)} ‖u‖²_{H^r} + R^{−2(s−t)} ‖u‖²_{H^s}` (split the frequencies at
-  `1 + ‖ξ‖² = R²`), and `continuousOn_inclusion_of_bounded`: a path bounded in `H^s` and
-  continuous into `H^r` is continuous into every `H^t`, `r ≤ t < s`.
+* `continuousOn_inclusion_of_bounded`: a path bounded in `H^s` and continuous into `H^r` is
+  continuous into every `H^t`, `r ≤ t < s` (by the interpolation between Sobolev levels
+  `norm_inclusion_sq_le_interp` of `Sobolev/Bessel/Embeddings/Interpolation.lean`).
 
 Vector fields `u : E → ℂᵐ` are the case `F = EuclideanSpace ℂ (Fin m)`; the results above apply to
 them directly.
@@ -110,18 +110,13 @@ theorem integral_norm_mul_norm_fourierRep_le (hs : (Module.finrank ℝ E : ℝ) 
   have hint : Integrable fun ξ ↦ ‖ξ‖ * ‖fourierRep u ξ‖ := by
     simpa only [pow_one] using integrable_pow_mul_fourierRep u (k := 1) (by simpa using hs)
   have h := lintegral_pow_mul_enorm_le s 1 (aestronglyMeasurable_fourierRep u)
-  simp only [pow_one, Nat.cast_one] at h
-  rw [← enorm_sq_eq_lintegral, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul,
-    show (1 : ℝ) - s = -(s - 1) by ring, ← sobolevEmbeddingConst] at h
-  norm_num at h
-  rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun ξ ↦ by positivity)
-    hint.aestronglyMeasurable]
-  have he : ∀ ξ, ENNReal.ofReal (‖ξ‖ * ‖fourierRep u ξ‖) = ‖ξ‖ₑ * ‖fourierRep u ξ‖ₑ := fun ξ ↦ by
-    rw [ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm]
-  simp_rw [he]
-  rw [← toReal_eNorm u, ← ENNReal.toReal_mul]
-  exact ENNReal.toReal_mono (ENNReal.mul_ne_top
-    (sobolevEmbeddingConst_lt_top (s := s - 1) (by linarith)).ne eNorm_ne_top) h
+  rw [← enorm_sq_eq_lintegral, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul, Nat.cast_one,
+    ← neg_sub s 1, ← sobolevEmbeddingConst] at h
+  have hC := (sobolevEmbeddingConst_lt_top (E := E) (s := s - 1) hs).ne
+  calc _ = ∫ ξ, ‖‖ξ‖ * ‖fourierRep u ξ‖‖ := by simp
+    _ ≤ _ := by
+      rw [integral_norm_eq_lintegral_eNorm hint.1]
+      simpa using ENNReal.toReal_mono (by finiteness) h
 
 open Real in
 /-- **Derivatives of the continuous representative**: for `s > 1 + d/2`,
@@ -154,64 +149,6 @@ end Representative
 /-! ### Interpolation between Sobolev levels -/
 
 section Interpolation
-
-omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- The pointwise interpolation inequality `xᵗ ≤ R^{2(t−r)} xʳ + R^{−2(s−t)} xˢ`, `x > 0`. -/
-private theorem rpow_le_interp {r t s R x : ℝ} (hrt : r ≤ t) (hts : t ≤ s) (hR : 0 < R)
-    (hx : 0 < x) : x ^ t ≤ R ^ (2 * (t - r)) * x ^ r + (R ^ (2 * (s - t)))⁻¹ * x ^ s := by
-  rcases le_or_gt x (R ^ 2) with h | h
-  · have h1 : x ^ t ≤ R ^ (2 * (t - r)) * x ^ r := by
-      rw [Real.rpow_mul hR.le, Real.rpow_two,
-        show x ^ t = x ^ (t - r) * x ^ r by rw [← Real.rpow_add hx]; ring_nf]
-      gcongr
-    have h2 : 0 ≤ (R ^ (2 * (s - t)))⁻¹ * x ^ s := by positivity
-    linarith
-  · have h1 : x ^ t ≤ (R ^ (2 * (s - t)))⁻¹ * x ^ s := by
-      rw [Real.rpow_mul hR.le, Real.rpow_two,
-        show x ^ t = (x ^ (s - t))⁻¹ * x ^ s by
-          rw [← Real.rpow_neg hx.le, ← Real.rpow_add hx]; ring_nf]
-      gcongr
-    have h2 : 0 ≤ R ^ (2 * (t - r)) * x ^ r := by positivity
-    linarith
-
-/-- **Interpolation between Sobolev levels**: for `r ≤ t ≤ s` and `R > 0`,
-`‖u‖²_{H^t} ≤ R^{2(t−r)} ‖u‖²_{H^r} + R^{−2(s−t)} ‖u‖²_{H^s}`. -/
-theorem norm_inclusion_sq_le_interp (hrt : r ≤ t) (hts : t ≤ s) {R : ℝ} (hR : 0 < R)
-    (u : BesselPotentialSpace E F s 2) :
-    ‖inclusion F hts u‖ ^ 2 ≤
-      R ^ (2 * (t - r)) * ‖inclusion F (hrt.trans hts) u‖ ^ 2 +
-        (R ^ (2 * (s - t)))⁻¹ * ‖u‖ ^ 2 := by
-  have ha : 0 ≤ R ^ (2 * (t - r)) := by positivity
-  have hb : 0 ≤ (R ^ (2 * (s - t)))⁻¹ := by positivity
-  set G : E → F := (fourierRep u : E → F)
-  have hpt : ∀ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ t) * ‖G ξ‖ₑ ^ 2 ≤
-      ENNReal.ofReal (R ^ (2 * (t - r))) * (ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ r) * ‖G ξ‖ₑ ^ 2) +
-        ENNReal.ofReal (R ^ (2 * (s - t)))⁻¹ *
-          (ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2) := fun ξ ↦ by
-    rw [← mul_assoc, ← mul_assoc, ← add_mul]
-    gcongr
-    rw [← ENNReal.ofReal_mul ha, ← ENNReal.ofReal_mul hb,
-      ← ENNReal.ofReal_add (by positivity) (by positivity)]
-    exact ENNReal.ofReal_le_ofReal (rpow_le_interp hrt hts hR (by positivity))
-  have hm : Measurable fun ξ ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ r) * ‖G ξ‖ₑ ^ 2 :=
-    (by fun_prop : Measurable fun ξ : E ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ r)).mul
-      ((Lp.stronglyMeasurable (fourierRep u)).eNorm.pow_const 2)
-  have key : ‖inclusion F hts u‖ₑ ^ 2 ≤ ENNReal.ofReal (R ^ (2 * (t - r))) *
-      ‖inclusion F (hrt.trans hts) u‖ₑ ^ 2 + ENNReal.ofReal (R ^ (2 * (s - t)))⁻¹ * ‖u‖ₑ ^ 2 := by
-    rw [enorm_sq_eq_lintegral_of_ae_eq _ (fourierRep_inclusion hts u),
-      enorm_sq_eq_lintegral_of_ae_eq _ (fourierRep_inclusion (hrt.trans hts) u),
-      enorm_sq_eq_lintegral]
-    refine (lintegral_mono hpt).trans_eq ?_
-    rw [lintegral_add_left (hm.const_mul _), lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-      lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  have hfin : ∀ (c : ℝ) {e : ℝ≥0∞}, e ≠ ⊤ → ENNReal.ofReal c * e ^ 2 ≠ ⊤ := fun c e he ↦
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.pow_ne_top he)
-  have h1 := hfin (R ^ (2 * (t - r))) (eNorm_ne_top (x := inclusion F (hrt.trans hts) u))
-  have h2 := hfin (R ^ (2 * (s - t)))⁻¹ (eNorm_ne_top (x := u))
-  have := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨h1, h2⟩) key
-  rw [ENNReal.toReal_add h1 h2, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal ha,
-    ENNReal.toReal_ofReal hb] at this
-  simpa only [ENNReal.toReal_pow, toReal_eNorm] using this
 
 /-- A path bounded in `H^s` and continuous into `H^r` is continuous into `H^t`, `r ≤ t < s`. -/
 theorem continuousOn_inclusion_of_bounded (hrt : r ≤ t) (hts : t < s) {S : Set ℝ}

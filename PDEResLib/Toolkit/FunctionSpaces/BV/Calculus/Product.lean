@@ -26,31 +26,6 @@ noncomputable section
 
 namespace PDEResLib
 
-/-- Integrals against a bounded function converge along sequences converging in `L¹`. -/
-theorem tendsto_integral_inner_of_tendsto_eLpNorm {X F ι : Type*} [MeasurableSpace X]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] {ν : Measure X} {l : Filter ι}
-    {w : ι → X → F} {u k : X → F} (hw : ∀ i, Integrable (w i) ν) (hu : Integrable u ν)
-    (h : Tendsto (fun i ↦ eLpNorm (w i - u) 1 ν) l (𝓝 0)) (hk : AEStronglyMeasurable k ν) {C : ℝ}
-    (hC : ∀ᵐ x ∂ν, ‖k x‖ ≤ C) :
-    Tendsto (fun i ↦ ∫ x, ⟪w i x, k x⟫ ∂ν) l (𝓝 (∫ x, ⟪u x, k x⟫ ∂ν)) := by
-  have hi {f : X → F} (hf : Integrable f ν) : Integrable (fun x ↦ ⟪f x, k x⟫) ν := by
-    refine (hf.norm.mul_const C).mono' (hf.aestronglyMeasurable.inner hk) (hC.mono fun x hx ↦ ?_)
-    exact (norm_inner_le_norm (𝕜 := ℝ) _ _).trans (by gcongr)
-  refine tendsto_integral_of_L1 _ (hi hu).aestronglyMeasurable (.of_forall fun i ↦ hi (hw i)) ?_
-  have h0 : Tendsto (fun i ↦ ENNReal.ofReal C * eLpNorm (w i - u) 1 ν) l (𝓝 0) := by
-    simpa using ENNReal.Tendsto.const_mul h (.inr ENNReal.ofReal_ne_top)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ zero_le)
-    fun i ↦ ?_
-  dsimp only
-  rw [eLpNorm_one_eq_lintegral_eNorm ((hw i).sub hu).aestronglyMeasurable,
-    ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_mono_ae (hC.mono fun x hx ↦ ?_)
-  rw [← inner_sub_left, mul_comm, Pi.sub_apply]
-  refine (eNorm_inner_le_eNorm _ _).trans ?_
-  gcongr
-  rw [← ofReal_norm]
-  exact ENNReal.ofReal_le_ofReal hx
-
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
@@ -120,18 +95,24 @@ theorem HSHom.continuous_eval_uncurry : Continuous fun p : E × HSHom E F ↦ HS
   rw [h]
   exact ((HSHom.ofCLM E F).symm.continuous.comp continuous_snd).clm_apply continuous_fst
 
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- The gradient of an `L`-Lipschitz function is bounded by `L`. -/
+private theorem norm_gradient_le_of_lipschitzWith {L : ℝ≥0} (hf : LipschitzWith L f) (x : E) :
+    ‖∇ f x‖ ≤ L := by
+  rw [gradient, LinearIsometryEquiv.norm_map]
+  exact norm_fderiv_le_of_lipschitz ℝ hf
+
 omit [FiniteDimensional ℝ F] in
 /-- The contraction of a test field with the gradient of a Lipschitz function is measurable and
 bounded. -/
 private theorem aestronglyMeasurable_eval_gradient {ν : Measure E} (f : E → ℝ)
     (Φ : 𝓓(Ω, HSHom E F)) :
     AEStronglyMeasurable (fun x ↦ HSHom.eval (∇ f x) (Φ x)) ν := by
-  have h1 : AEStronglyMeasurable (∇ f) ν :=
-    (OptimalTransport.measurable_gradient f).aestronglyMeasurable
-  have h2 : AEStronglyMeasurable (fun x ↦ Φ x) ν := Φ.continuous.aestronglyMeasurable
-  have h3 : AEStronglyMeasurable (fun x ↦ (∇ f x, Φ x)) ν := h1.prodMk h2
+  have h : AEStronglyMeasurable (fun x ↦ (∇ f x, Φ x)) ν :=
+    (OptimalTransport.measurable_gradient f).aestronglyMeasurable.prodMk
+      Φ.continuous.aestronglyMeasurable
   exact (HSHom.continuous_eval_uncurry (E := E) (F := F)).comp_aestronglyMeasurable
-    (f := fun x ↦ (∇ f x, Φ x)) h3
+    (f := fun x ↦ (∇ f x, Φ x)) h
 
 /-- The product rule for `C¹` functions with integrable gradient. -/
 private theorem setIntegral_inner_smul_fieldDiv_of_contDiffOn {g : E → F}
@@ -143,8 +124,9 @@ private theorem setIntegral_inner_smul_fieldDiv_of_contDiffOn {g : E → F}
   have hfΦ := continuous_smul_hasCompactSupport hf.continuous Φ.continuous Φ.hasCompactSupport
     Φ.tsupport_subset
   have hDg : HasWeakFDeriv μ Ω g (fderiv ℝ g) := hasWeakFDeriv_of_contDiffOn hg
-  have hDgi : IntegrableOn (fderiv ℝ g) Ω μ :=
-    memLp_one_iff_integrable.1 ((hDg.memBV_iff hgV.1).1 hgV)
+  have hDi : IntegrableOn (fun x ↦ HSHom.ofCLM E F (fderiv ℝ g x)) Ω μ :=
+    (HSHom.ofCLM E F).toContinuousLinearMap.integrable_comp
+      (memLp_one_iff_integrable.1 ((hDg.memBV_iff hgV.1).1 hgV))
   have hDf : HasWeakFDeriv μ Ω f (fderiv ℝ f) :=
     hasWeakFDeriv_fderiv_of_lipschitzOnWith hf.lipschitzOnWith
   have hfin := hgV.isFiniteMeasure_variationMeasure
@@ -152,16 +134,13 @@ private theorem setIntegral_inner_smul_fieldDiv_of_contDiffOn {g : E → F}
     hg).setIntegral_inner_fieldDiv_eq_neg Φ
   have e1 : ∫ x, ⟪gradDensity μ Ω g x, f x • Φ x⟫ ∂variationMeasure μ Ω g =
       ∫ x in Ω, ⟪HSHom.ofCLM E F (fderiv ℝ g x), f x • Φ x⟫ ∂μ := by
-    refine integral_inner_eq_of_forall_testFunction (Ω := Ω) hgV.integrable_gradDensity
-      ((HSHom.ofCLM E F).toContinuousLinearMap.integrable_comp hDgi) (fun Ψ ↦ ?_)
-      hfΦ.1 hfΦ.2.1 hfΦ.2.2
+    refine integral_inner_eq_of_forall_testFunction (Ω := Ω) hgV.integrable_gradDensity hDi
+      (fun Ψ ↦ ?_) hfΦ.1 hfΦ.2.1 hfΦ.2.2
     have h1 := hgV.integral_inner_fieldDiv_eq Ψ
     rw [hDg.setIntegral_inner_fieldDiv_eq_neg, neg_inj] at h1
     exact h1.symm
   obtain ⟨C, hC⟩ := Φ.hasCompactSupport.exists_bound_of_continuous Φ.continuous
-  have hfd (x : E) : ‖∇ f x‖ ≤ L := by
-    rw [gradient, LinearIsometryEquiv.norm_map]
-    exact norm_fderiv_le_of_lipschitz ℝ hf
+  have hfd := norm_gradient_le_of_lipschitzWith hf
   have hmΦ := aestronglyMeasurable_eval_gradient (ν := μ.restrict Ω) f Φ
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
   have i2 : Integrable (fun x ↦ ⟪g x, HSHom.eval (∇ f x) (Φ x)⟫) (μ.restrict Ω) :=
@@ -169,12 +148,10 @@ private theorem setIntegral_inner_smul_fieldDiv_of_contDiffOn {g : E → F}
       (HSHom.norm_eval_le _ _).trans (by gcongr; exacts [hC x, hfd x]))
   have i1 : Integrable (fun x ↦ ⟪HSHom.ofCLM E F (fderiv ℝ g x), f x • Φ x⟫) (μ.restrict Ω) := by
     obtain ⟨C', hC'⟩ := hfΦ.2.1.exists_bound_of_continuous hfΦ.1
-    exact integrable_inner_of_norm_le ((HSHom.ofCLM E F).toContinuousLinearMap.integrable_comp hDgi)
-      hfΦ.1.aestronglyMeasurable (.of_forall hC')
+    exact integrable_inner_of_norm_le hDi hfΦ.1.aestronglyMeasurable (.of_forall hC')
   rw [e1, ← integral_add i1 i2]
   refine Eq.trans ?_ (h.trans ?_)
-  · refine integral_congr_ae (.of_forall fun x ↦ ?_)
-    simp [real_inner_smul_left, real_inner_smul_right]
+  · simp [real_inner_smul_left, real_inner_smul_right]
   · rw [neg_inj]
     refine integral_congr_ae (.of_forall fun x ↦ ?_)
     have e2 : ((ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] F →L[ℝ] F).flip (g x)).comp
@@ -204,9 +181,7 @@ theorem setIntegral_inner_smul_fieldDiv (hu : MemBV μ Ω u) {L : ℝ≥0} (hf :
   obtain ⟨g, hg, hgW, h1, hv⟩ := hu.exists_memWkp_tendsto_variation
   have hK (K : Set E) (hK : K ⊆ Ω) (_ : IsCompact K) := tendsto_eLpNorm_restrict_of_subset h1 hK
   obtain ⟨C, hC⟩ := Φ.hasCompactSupport.exists_bound_of_continuous Φ.continuous
-  have hfd (x : E) : ‖∇ f x‖ ≤ L := by
-    rw [gradient, LinearIsometryEquiv.norm_map]
-    exact norm_fderiv_le_of_lipschitz ℝ hf
+  have hfd := norm_gradient_le_of_lipschitzWith hf
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
   have hd := continuous_smul_hasCompactSupport hf.continuous (divTest Φ).continuous
     (divTest Φ).hasCompactSupport (divTest Φ).tsupport_subset
@@ -220,12 +195,9 @@ theorem setIntegral_inner_smul_fieldDiv (hu : MemBV μ Ω u) {L : ℝ≥0} (hf :
     hu.integrableOn h1 (aestronglyMeasurable_eval_gradient f Φ) (C := C * L)
       (.of_forall fun x ↦ (HSHom.norm_eval_le _ _).trans (by gcongr; exacts [hC x, hfd x]))
   obtain ⟨M, hM⟩ : ∃ M : ℝ, ∀ n, variation μ Ω (g n) ≤ ENNReal.ofReal M := by
-    have hbdd : BddAbove (range fun n ↦ (variation μ Ω (g n)).toReal) :=
-      ((ENNReal.tendsto_toReal hu.2.ne).comp hv).bddAbove_range
-    obtain ⟨M, hM⟩ := hbdd
-    refine ⟨M, fun n ↦ ?_⟩
-    rw [← ENNReal.ofReal_toReal (hgW n).memBV.2.ne]
-    exact ENNReal.ofReal_le_ofReal (hM ⟨n, rfl⟩)
+    obtain ⟨M, hM⟩ := ((ENNReal.tendsto_toReal hu.2.ne).comp hv).bddAbove_range
+    exact ⟨M, fun n ↦ (ENNReal.le_ofReal_iff_toReal_le (hgW n).memBV.2.ne
+      (ENNReal.toReal_nonneg.trans (hM ⟨n, rfl⟩))).2 (hM ⟨n, rfl⟩)⟩
   have l2 := tendsto_integral_inner_gradDensity (fun n ↦ (hgW n).memBV.locallyIntegrableOn)
     hu.locallyIntegrableOn hK hM hfΦ.1 hfΦ.2.1 hfΦ.2.2
   simp only [setIntegral_inner_smul_fieldDiv_of_contDiffOn ((hg _).of_le (by simp))
@@ -242,9 +214,7 @@ theorem variation_smul_le (hu : MemBV μ Ω u) {L : ℝ≥0} (hf : LipschitzWith
     variation μ Ω (fun x ↦ f x • u x) ≤ ∫⁻ x, ‖f x‖ₑ ∂variationMeasure μ Ω u +
       ∫⁻ x in Ω, ‖fderiv ℝ f x‖ₑ * ‖u x‖ₑ ∂μ := by
   refine variation_le_iff.2 fun Φ hΦ ↦ ?_
-  have hΦ' (x : E) : ‖Φ x‖ₑ ≤ 1 := by
-    rw [← ofReal_norm, ← ENNReal.ofReal_one]
-    exact ENNReal.ofReal_le_ofReal (hΦ x)
+  have hΦ' (x : E) : ‖Φ x‖ₑ ≤ 1 := by simpa [← ofReal_norm] using hΦ x
   rw [hu.setIntegral_inner_smul_fieldDiv hf]
   refine (ENNReal.ofReal_le_ofReal (neg_le_abs _)).trans ?_
   rw [← Real.norm_eq_abs, ofReal_norm]

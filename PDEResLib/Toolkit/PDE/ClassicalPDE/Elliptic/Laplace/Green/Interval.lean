@@ -36,14 +36,10 @@ theorem IsOpen.eq_Ioo_sInf_sSup {s : Set ℝ} (ho : IsOpen s) (hc : IsPreconnect
   refine Subset.antisymm (fun y hy ↦ ?_) (IsConnected.Ioo_csInf_csSup_subset ⟨hne, hc⟩
     hb.bddBelow hb.bddAbove)
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 ho y hy
-  have h1 : y - ε / 2 ∈ s := hball (by
-    rw [mem_ball, Real.dist_eq, show y - ε / 2 - y = -(ε / 2) by ring, abs_neg,
-      abs_of_pos (by positivity)]
-    linarith)
-  have h2 : y + ε / 2 ∈ s := hball (by
-    rw [mem_ball, Real.dist_eq, show y + ε / 2 - y = ε / 2 by ring, abs_of_pos (by positivity)]
-    linarith)
-  exact ⟨lt_of_le_of_lt (csInf_le hb.bddBelow h1) (by linarith),
+  rw [Real.ball_eq_Ioo] at hball
+  have h1 : y - ε / 2 ∈ s := hball ⟨by linarith, by linarith⟩
+  have h2 : y + ε / 2 ∈ s := hball ⟨by linarith, by linarith⟩
+  exact ⟨(csInf_le hb.bddBelow h1).trans_lt (by linarith),
     lt_of_lt_of_le (by linarith) (le_csSup hb.bddAbove h2)⟩
 
 namespace PDEResLib.Laplace

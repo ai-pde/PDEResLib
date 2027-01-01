@@ -95,16 +95,12 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
   have hFint : Integrable F (volume.prod volume) := by
     refine ⟨hFm, ?_⟩
     rw [HasFiniteIntegral, lintegral_prod_symm _ hFm.eNorm]
-    calc ∫⁻ x, ∫⁻ y, ‖F (y, x)‖ₑ ≤ ∫⁻ x, ‖g x‖ₑ * C := by
-          refine lintegral_mono fun x ↦ ?_
-          simp only [hF, eNorm_mul]
-          calc ∫⁻ y, ‖g x‖ₑ * ‖K (x - y)‖ₑ * ‖f y‖ₑ
-              = ‖g x‖ₑ * ∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ := by
-                rw [← lintegral_const_mul' _ _ eNorm_ne_top]
-                simp only [mul_assoc]
-            _ ≤ ‖g x‖ₑ * C := mul_le_mul_right (hinner x) _
-      _ = (∫⁻ x, ‖g x‖ₑ) * C := lintegral_mul_const' _ _ hCfin.ne
-      _ < ∞ := ENNReal.mul_lt_top g.integrable.2 hCfin
+    refine (lintegral_mono fun x ↦ ?_ : _ ≤ ∫⁻ x, ‖g x‖ₑ * C).trans_lt ?_
+    · simp only [hF, eNorm_mul, mul_assoc]
+      rw [lintegral_const_mul' _ _ eNorm_ne_top]
+      exact mul_le_mul_right (hinner x) _
+    · rw [lintegral_mul_const' _ _ hCfin.ne]
+      exact ENNReal.mul_lt_top g.integrable.2 hCfin
   -- the computation
   rw [TemperedDistribution.fourierMultiplierCLM_apply_apply,
     MeasureTheory.Lp.toTemperedDistribution_apply]
@@ -140,25 +136,21 @@ theorem distLpNorm_fourierMultiplierCLM_le (σ : 𝓢(V, ℂ)) {q : ℝ≥0∞} 
   have hs0 : (1 + q⁻¹ - p⁻¹)⁻¹ ≠ 0 :=
     ENNReal.inv_ne_zero.mpr (ne_top_of_le_ne_top
       (ENNReal.add_ne_top.mpr ⟨ENNReal.one_ne_top, ENNReal.inv_ne_top.mpr hq0⟩) tsub_le_self)
-  by_cases hK0 : eLpNorm ((𝓕⁻ σ : 𝓢(V, ℂ)) : V → ℂ) (1 + q⁻¹ - p⁻¹)⁻¹ volume = 0
-  · -- a kernel of zero norm vanishes, hence so do the symbol and the multiplier
-    have hK : (𝓕⁻ σ : 𝓢(V, ℂ)) = 0 := by
-      have hae := (eLpNorm_eq_zero_iff hs0).mp hK0
-      ext x
-      exact congrFun ((Continuous.ae_eq_iff_eq (μ := volume) (𝓕⁻ σ : 𝓢(V, ℂ)).continuous
-        continuous_zero).mp hae) x
-    have hσ : σ = 0 := by
-      have h := congrArg (𝓕 : 𝓢(V, ℂ) → 𝓢(V, ℂ)) hK
-      rwa [FourierTransform.fourier_fourierInv_eq, FourierTransform.fourier_zero] at h
-    have hM : TemperedDistribution.fourierMultiplierCLM ℂ (σ : V → ℂ) u = 0 := by
-      have h0 : SchwartzMap.smulLeftCLM ℂ (σ : V → ℂ) = 0 := by
-        ext g x
-        rw [SchwartzMap.smulLeftCLM_apply_apply σ.hasTemperateGrowth, hσ]
-        simp
-      ext g
-      simp [TemperedDistribution.fourierMultiplierCLM_apply_apply, h0]
+  rcases eq_or_ne σ 0 with rfl | hσ
+  · have hM : TemperedDistribution.fourierMultiplierCLM ℂ ((0 : 𝓢(V, ℂ)) : V → ℂ) u = 0 := by
+      have h := TemperedDistribution.fourierMultiplierCLM_const (E := V) (F := ℂ) 0
+      rw [zero_smul] at h
+      exact congrArg (· u) h
     rw [hM, distLpNorm_zero]
     exact bot_le
+  -- the kernel of a nonzero symbol has nonzero norm
+  have hK0 : eLpNorm ((𝓕⁻ σ : 𝓢(V, ℂ)) : V → ℂ) (1 + q⁻¹ - p⁻¹)⁻¹ volume ≠ 0 := fun h ↦ by
+    have h1 : (𝓕⁻ σ : 𝓢(V, ℂ)) = 0 := DFunLike.coe_injective <|
+      ((𝓕⁻ σ : 𝓢(V, ℂ)).continuous.ae_eq_iff_eq volume continuous_zero).1
+        ((eLpNorm_eq_zero_iff hs0).1 h)
+    have h2 := congrArg (𝓕 : 𝓢(V, ℂ) → 𝓢(V, ℂ)) h1
+    rw [FourierTransform.fourier_fourierInv_eq, FourierTransform.fourier_zero] at h2
+    exact hσ h2
   by_cases hu : distLpNorm p u = ∞
   · rw [hu, ENNReal.mul_top hK0]
     exact le_top
@@ -175,9 +167,7 @@ theorem distLpNorm_fourierMultiplierCLM_le (σ : 𝓢(V, ℂ)) {q : ℝ≥0∞} 
     calc 1 + q⁻¹ - p⁻¹ ≤ 1 + q⁻¹ - q⁻¹ := tsub_le_tsub_left hqp _
       _ = 1 := ENNReal.add_sub_cancel_right (ENNReal.inv_ne_top.mpr hq0)
   have hrel : p⁻¹ + s⁻¹ = 1 + q⁻¹ := by
-    rw [hs, inv_inv]
-    have hle : p⁻¹ ≤ 1 + q⁻¹ := hpinv.trans le_self_add
-    rw [add_comm, tsub_add_cancel_of_le hle]
+    rw [hs, inv_inv, add_comm, tsub_add_cancel_of_le (hpinv.trans le_self_add)]
   have hmem : MemLp ((K : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (f : V → ℂ)) q volume :=
     YoungConvolution.memLp_convolution_mulC (μ := volume) hs1 hp1
       (by rw [add_comm, hrel, add_comm]) (K.memLp s (zero_lt_one.trans_le hs1).ne' volume)
@@ -187,5 +177,13 @@ theorem distLpNorm_fourierMultiplierCLM_le (σ : 𝓢(V, ℂ)) {q : ℝ≥0∞} 
   rw [fourierMultiplierCLM_coe_Lp σ f hmem, distLpNorm_coe, ← hf, Lp.eNorm_def, Lp.eNorm_def,
     eLpNorm_congr_ae hmem.coeFn_toLp]
   exact hconv
+
+/-- **Young's bound for multipliers on `L^p`**: `‖σ(D) u‖_p ≤ ‖𝓕⁻ σ‖_1 ‖u‖_p`. -/
+theorem distLpNorm_fourierMultiplierCLM_le_one (σ : 𝓢(V, ℂ)) (u : 𝓢'(V, ℂ)) :
+    distLpNorm p (TemperedDistribution.fourierMultiplierCLM ℂ (σ : V → ℂ) u) ≤
+      eLpNorm ((𝓕⁻ σ : 𝓢(V, ℂ)) : V → ℂ) 1 volume * distLpNorm p u := by
+  have h := distLpNorm_fourierMultiplierCLM_le (q := p) σ le_rfl u
+  rwa [ENNReal.add_sub_cancel_right (ENNReal.inv_ne_top.2 (zero_lt_one.trans_le hp.out).ne'),
+    inv_one] at h
 
 end Besov

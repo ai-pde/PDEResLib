@@ -43,15 +43,9 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E]
 
 /-- A nonnegative real number `a` with `a ≤ K / r` for every `r ≥ 1` vanishes. -/
-theorem eq_zero_of_le_div {a K : ℝ} (ha : 0 ≤ a) (h : ∀ r : ℝ, 1 ≤ r → a ≤ K / r) : a = 0 := by
-  by_contra hne
-  set r : ℝ := max 1 ((K + 1) / a) with hr_def
-  have hr1 : 1 ≤ r := le_max_left _ _
-  have hr2 : (K + 1) / a ≤ r := le_max_right _ _
-  have h1 := h r hr1
-  rw [le_div_iff₀ (by linarith)] at h1
-  rw [div_le_iff₀ (lt_of_le_of_ne ha (Ne.symm hne))] at hr2
-  linarith
+theorem eq_zero_of_le_div {a K : ℝ} (ha : 0 ≤ a) (h : ∀ r : ℝ, 1 ≤ r → a ≤ K / r) : a = 0 :=
+  le_antisymm (ge_of_tendsto (tendsto_const_nhds.div_atTop tendsto_id)
+    (eventually_atTop.2 ⟨1, h⟩)) ha
 
 /-- The derivative of a bounded harmonic function on `E` vanishes. -/
 theorem fderiv_eq_zero_of_bounded {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hharm : ∀ x, Δ u x = 0)
@@ -127,19 +121,12 @@ theorem tendsto_shift_div {φ : ℝ → ℝ} (hlim : Tendsto (fun R ↦ φ R / R
     Tendsto (fun R ↦ φ (c + R) / R) atTop (𝓝 0) := by
   have h1 : Tendsto (fun R ↦ φ (c + R) / (c + R)) atTop (𝓝 0) :=
     hlim.comp (tendsto_atTop_add_const_left atTop c tendsto_id)
-  have h2 : Tendsto (fun R : ℝ ↦ (c + R) / R) atTop (𝓝 1) := by
-    have : Tendsto (fun R : ℝ ↦ c / R + 1) atTop (𝓝 (0 + 1)) :=
-      (tendsto_const_nhds.div_atTop tendsto_id).add tendsto_const_nhds
-    rw [zero_add] at this
-    refine this.congr' ?_
-    filter_upwards [eventually_ne_atTop 0] with R hR
-    field_simp
-  have h3 := h1.mul h2
-  rw [zero_mul] at h3
-  refine h3.congr' ?_
+  have h2 : Tendsto (fun R : ℝ ↦ c / R + 1) atTop (𝓝 (0 + 1)) :=
+    (tendsto_const_nhds.div_atTop tendsto_id).add_const 1
+  rw [← zero_mul (0 + 1)]
+  refine (h1.mul h2).congr' ?_
   filter_upwards [eventually_ne_atTop 0, eventually_gt_atTop (-c)] with R hR hcR
-  have hcR' : c + R ≠ 0 := by linarith
-  field_simp
+  rw [div_add_one hR, div_mul_div_cancel₀ (by linarith)]
 
 /-- **Liouville with sublinear growth, derivative form**: if `u` is `C²` harmonic on `E` and
 `|u(x)| ≤ φ(‖x‖)` with `φ` nondecreasing and `φ(R)/R → 0`, then `Du ≡ 0`. -/

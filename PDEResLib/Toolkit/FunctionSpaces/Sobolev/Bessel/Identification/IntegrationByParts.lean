@@ -70,23 +70,25 @@ theorem MemWkp.integral_smul_weakFDeriv_apply_eq_neg [p.HolderConjugate q]
   rw [integral_add i1 i2] at h0
   exact eq_neg_of_add_eq_zero_left h0
 
-omit [μ.IsAddHaarMeasure] in
-/-- The one-dimensional elementary weak derivative as a weak differential. -/
-private theorem hasWeakFDeriv_of_forall_contDiff {μ : Measure ℝ} {f f' : ℝ → ℝ}
-    (hf : LocallyIntegrable f μ) (hf' : LocallyIntegrable f' μ)
+/-- If `f, f' ∈ Lᵖ(ℝ)`, `1 ≤ p`, and `∫ f φ' = -∫ f' φ` for all real test functions `φ`, then
+`f ∈ W^{1,p}(ℝ)` with weak derivative `f'`. -/
+private theorem memWkp_one_and_weakFDeriv_apply_one_ae_eq {f f' : ℝ → ℝ} (hp : 1 ≤ p)
+    (hf : MemLp f p volume) (hf' : MemLp f' p volume)
     (h : ∀ φ : ℝ → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ →
-      ∫ x, f x * deriv φ x ∂μ = -∫ x, f' x * φ x ∂μ) :
-    HasWeakFDeriv μ ⊤ f (fun x ↦ (ContinuousLinearMap.id ℝ ℝ).smulRight (f' x)) := by
-  have hl : HasWeakLineDeriv μ ⊤ f 1 f' := by
-    refine hasWeakLineDeriv_iff.2 ⟨hf.locallyIntegrableOn _, hf'.locallyIntegrableOn _,
-      fun φ hφ hc _ ↦ ?_⟩
-    simpa [mul_comm (f _), mul_comm (f' _)] using h φ hφ hc
-  refine ⟨(StrongDual.smulRightL ℝ ℝ ℝ
-    (ContinuousLinearMap.id ℝ ℝ)).locallyIntegrableOn_comp (hf'.locallyIntegrableOn _),
-    fun w ↦ ?_⟩
-  have := hl.smul_direction w
-  simp only [smul_eq_mul, mul_one] at this
-  assumption
+      ∫ x, f x * deriv φ x = -∫ x, f' x * φ x) :
+    MemWkp volume ⊤ p 1 f ∧ (fun x ↦ weakFDeriv volume ⊤ f x 1) =ᵐ[volume] f' := by
+  set L := StrongDual.smulRightL ℝ ℝ ℝ (ContinuousLinearMap.id ℝ ℝ)
+  have hl' := (hf'.locallyIntegrable hp).locallyIntegrableOn univ
+  have hl : HasWeakLineDeriv volume ⊤ f 1 f' :=
+    hasWeakLineDeriv_iff.2 ⟨(hf.locallyIntegrable hp).locallyIntegrableOn _, hl',
+      fun φ hφ hc _ ↦ by simpa [mul_comm (f _), mul_comm (f' _)] using h φ hφ hc⟩
+  have hD : HasWeakFDeriv volume ⊤ f (fun x ↦ L (f' x)) :=
+    ⟨L.locallyIntegrableOn_comp hl', fun w ↦ by simpa [L, Pi.smul_def] using hl.smul_direction w⟩
+  have e := hD.weakFDeriv_ae_eq
+  rw [Opens.coe_top, Measure.restrict_univ] at e
+  refine ⟨memWkp_one_iff.2 ⟨by simpa using hf, _, hD, ?_⟩, e.mono fun x hx ↦ by simp [hx, L]⟩
+  rw [Opens.coe_top, Measure.restrict_univ]
+  exact L.comp_memLp' hf'
 
 /-- **Integration by parts on the line**, elementary form: if `u, u' ∈ Lᵖ(ℝ)` and
 `v, v' ∈ L^q(ℝ)`, `1/p + 1/q = 1`, satisfy `∫ u φ' = -∫ u' φ` and `∫ v φ' = -∫ v' φ` for every
@@ -99,24 +101,14 @@ theorem integral_mul_eq_neg_of_forall_contDiff [p.HolderConjugate q] {u u' v v' 
     (hwv : ∀ φ : ℝ → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ →
       ∫ x, v x * deriv φ x = -∫ x, v' x * φ x) :
     ∫ x, u x * v' x = -∫ x, u' x * v x := by
-  have hp1 : 1 ≤ p := ENNReal.HolderConjugate.one_le p q
-  have hq1 : 1 ≤ q := ENNReal.HolderConjugate.one_le q p
-  set L := StrongDual.smulRightL ℝ ℝ ℝ (ContinuousLinearMap.id ℝ ℝ)
-  have hDu := hasWeakFDeriv_of_forall_contDiff (hu.locallyIntegrable hp1)
-    (hu'.locallyIntegrable hp1) hwu
-  have hDv := hasWeakFDeriv_of_forall_contDiff (hv.locallyIntegrable hq1)
-    (hv'.locallyIntegrable hq1) hwv
-  have hWu : MemWkp volume ⊤ p 1 u := memWkp_one_iff.2 ⟨by simpa using hu, _, hDu,
-    by rw [Opens.coe_top, Measure.restrict_univ]; exact L.comp_memLp' hu'⟩
-  have hWv : MemWkp volume ⊤ q 1 v := memWkp_one_iff.2 ⟨by simpa using hv, _, hDv,
-    by rw [Opens.coe_top, Measure.restrict_univ]; exact L.comp_memLp' hv'⟩
-  have h := hWu.integral_smul_weakFDeriv_apply_eq_neg hWv 1
-  have eu := hDu.weakFDeriv_ae_eq
-  have ev := hDv.weakFDeriv_ae_eq
-  simp only [Opens.coe_top, Measure.restrict_univ] at eu ev
+  obtain ⟨hWu, eu⟩ := memWkp_one_and_weakFDeriv_apply_one_ae_eq
+    (ENNReal.HolderConjugate.one_le p q) hu hu' hwu
+  obtain ⟨hWv, ev⟩ := memWkp_one_and_weakFDeriv_apply_one_ae_eq
+    (ENNReal.HolderConjugate.one_le q p) hv hv' hwv
   calc ∫ x, u x * v' x = ∫ x, u x • weakFDeriv volume ⊤ v x 1 :=
         integral_congr_ae (ev.mono fun x hx ↦ by simp [hx])
-    _ = -∫ x, weakFDeriv volume ⊤ u x 1 • v x := h
-    _ = -∫ x, u' x * v x := by simpa using integral_congr_ae (eu.mono fun x hx ↦ by simp [hx])
+    _ = -∫ x, weakFDeriv volume ⊤ u x 1 • v x := hWu.integral_smul_weakFDeriv_apply_eq_neg hWv 1
+    _ = -∫ x, u' x * v x :=
+        congrArg Neg.neg (integral_congr_ae (eu.mono fun x hx ↦ by simp [hx]))
 
 end PDEResLib

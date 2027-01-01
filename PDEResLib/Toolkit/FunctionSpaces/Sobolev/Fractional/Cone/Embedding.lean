@@ -88,16 +88,15 @@ theorem add_mem_finiteCone_of_mem_insert_finiteCone {x c z v : E} {r ρ : ℝ} (
   refine ⟨t + 2 * ρ, ⟨hT, by linarith⟩, (t + 2 * ρ)⁻¹ • (t • w + v), ?_, ?_⟩
   · have he : (t + 2 * ρ)⁻¹ • (t • w + v) - c =
         (t + 2 * ρ)⁻¹ • (t • (w - c) + (v - (2 * ρ) • c)) := by
-      have : t • (w - c) + (v - (2 * ρ) • c) = (t • w + v) - (t + 2 * ρ) • c := by
-        simp only [smul_sub, add_smul]; abel
-      rw [this, smul_sub, smul_smul, inv_mul_cancel₀ hT.ne', one_smul]
+      rw [eq_inv_smul_iff₀ hT.ne', smul_sub, smul_inv_smul₀ hT.ne']
+      module
     rw [mem_ball_iff_norm, he, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hT.le),
       inv_mul_lt_iff₀ hT]
     calc ‖t • (w - c) + (v - (2 * ρ) • c)‖ ≤ t * ‖w - c‖ + ρ * r / 2 := by
           refine (norm_add_le _ _).trans (add_le_add ?_ hv')
           rw [norm_smul, Real.norm_of_nonneg ht0]
       _ < (t + 2 * ρ) * r := by nlinarith
-  · rw [smul_smul, mul_inv_cancel₀ hT.ne', one_smul, add_assoc]
+  · rw [smul_inv_smul₀ hT.ne', add_assoc]
 
 /-! ### The cone-averaging embedding under a translation estimate with ball room -/
 
@@ -136,12 +135,8 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate (c : E) {r h s 
     -- the closed cones of height `2ρ` lie in `U`
     have hmem : ∀ x ∈ A, insert x (finiteCone x c (2 * ρ) r) ⊆ U := fun x hx ↦
       insert_subset (hAU hx) ((finiteCone_mono (by linarith) le_rfl).trans (hcone x hx))
-    have hSU : S ⊆ U := fun z hz ↦ by
-      obtain ⟨x, hx, h₁, -⟩ := hSk z hz
-      exact hmem x hx h₁
-    have hSkU : ∀ z ∈ S, z + k ∈ U := fun z hz ↦ by
-      obtain ⟨x, hx, -, h₂⟩ := hSk z hz
-      exact hmem x hx h₂
+    have hSU : S ⊆ U := fun z hz ↦ have ⟨x, hx, h₁, _⟩ := hSk z hz; hmem x hx h₁
+    have hSkU : ∀ z ∈ S, z + k ∈ U := fun z hz ↦ have ⟨x, hx, _, h₂⟩ := hSk z hz; hmem x hx h₂
     have hball : ∀ z ∈ S, ∀ b ∈ closedBall ((2 * ρ) • c) (ρ * r / 2), z + b ∈ U :=
       fun z hz b hb ↦ by
         obtain ⟨x, hx, h₁, -⟩ := hSk z hz

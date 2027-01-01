@@ -168,11 +168,8 @@ private theorem norm_le_norm_equivₗ (hs : 0 ≤ s) (u : WspSpace (volume : Mea
       rw [enorm_fracDiffQuotLp_eq hs hσ, ← toDistribution_equivₗ hs]
       gcongr
       exact BesselPotentialSpace.homogeneousSobolevENorm_le_enorm hs le_rfl _
-    have hfin : fracFourierConst (Module.finrank ℝ E) (Int.fract s) ^ (1 / 2 : ℝ) *
-        ENNReal.ofReal ((2 * π) ^ ⌊s⌋₊) * ‖equivₗ hs u‖ₑ ≠ ⊤ :=
-      ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by norm_num)
-        (fracFourierConst_ne_top _ hσ0 hσ1)) ENNReal.ofReal_ne_top) eNorm_ne_top
-    have h := ENNReal.toReal_mono hfin hle
+    have hfin := fracFourierConst_ne_top (Module.finrank ℝ E) hσ0 hσ1
+    have h := ENNReal.toReal_mono (by finiteness) hle
     rwa [toReal_eNorm, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal
       (by positivity), toReal_eNorm, ← ENNReal.toReal_rpow, ← Real.sqrt_eq_rpow] at h
   have key : ‖u‖ ^ 2 ≤ ((2 * π) ^ ⌊s⌋₊ * √(1 + c) * ‖equivₗ hs u‖) ^ 2 := by
@@ -205,6 +202,33 @@ private theorem norm_equivₗ_sq_le_of_fract_eq_zero (hs : 0 ≤ s) (hσ : Int.f
   rwa [← he, mul_pow, ← pow_mul, mul_comm (⌊s⌋₊) 2, pow_mul, Real.sq_sqrt zero_le_two,
     ← norm_of_fract_eq_zero hσ, h2] at h
 
+/-- With `c = C(n, σ)`, `σ = s - ⌊s⌋ ≠ 0`, one has
+`‖|ξ|^s 𝓕u‖²_{L²} ≤ max(1, (c (2π)^{2⌊s⌋})⁻¹) ‖Q‖²_{L²}`, where `Q` is the difference quotient of
+the derivatives of order `⌊s⌋` of `u`. -/
+private theorem toReal_homogeneousSobolevENorm_sq_le (hs : 0 ≤ s) (hσ : Int.fract s ≠ 0)
+    (u : WspSpace (volume : Measure E) ⊤ 2 s F) :
+    (homogeneousSobolevENorm s (toL2ₗ u : 𝓢'(E, F))).toReal ^ 2 ≤
+      max 1 ((fracFourierConst (Module.finrank ℝ E) (Int.fract s)).toReal *
+        (2 * π) ^ (2 * ⌊s⌋₊))⁻¹ * ‖u.fracDiffQuotLp‖ ^ 2 := by
+  rcases subsingleton_or_nontrivial E with hE | hE
+  · rw [homogeneousSobolevENorm_eq_zero_of_subsingleton
+      (hs.lt_of_ne (by rintro rfl; simp at hσ)) _, ENNReal.toReal_zero, zero_pow two_ne_zero]
+    positivity
+  set c := (fracFourierConst (Module.finrank ℝ E) (Int.fract s)).toReal
+  have hcpos : 0 < c := ENNReal.toReal_pos (fracFourierConst_pos Module.finrank_pos.ne' _).ne'
+    (fracFourierConst_ne_top _ ((Int.fract_nonneg s).lt_of_ne' hσ) (Int.fract_lt_one s))
+  have hpos : 0 < c * (2 * π) ^ (2 * ⌊s⌋₊) := by positivity
+  have h := congrArg ENNReal.toReal (enorm_fracDiffQuotLp_eq hs hσ u)
+  rw [toReal_eNorm, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal
+    (by positivity), ← ENNReal.toReal_rpow, ← Real.sqrt_eq_rpow] at h
+  have h' := congrArg (· ^ 2) h
+  simp only [mul_pow _ (ENNReal.toReal _), mul_pow (√_)] at h'
+  rw [h', Real.sq_sqrt hcpos.le, ← pow_mul, mul_comm ⌊s⌋₊ 2, ← mul_assoc]
+  refine le_mul_of_one_le_left (by positivity) ?_
+  rw [← inv_mul_cancel₀ hpos.ne']
+  gcongr
+  exact le_max_right _ _
+
 /-- `‖u‖_{H^s} ≤ (2^s max(1, (c (2π)^{2k})⁻¹))^{1/2} ‖u‖_{W^{s,2}}`. -/
 private theorem norm_equivₗ_le (hs : 0 ≤ s) (u : WspSpace (volume : Measure E) ⊤ 2 s F) :
     ‖equivₗ hs u‖ ≤ √(2 ^ s * max 1
@@ -219,20 +243,16 @@ private theorem norm_equivₗ_le (hs : 0 ≤ s) (u : WspSpace (volume : Measure 
   · refine (norm_equivₗ_sq_le_of_fract_eq_zero hs hσ u).trans ?_
     gcongr
     exact le_mul_of_one_le_right h2s.le hM1
-  have hσ1 := Int.fract_lt_one s
-  have hσ0 := (Int.fract_nonneg s).lt_of_ne' hσ
-  set T : 𝓢'(E, F) := (toL2ₗ u : 𝓢'(E, F)) with hT
-  set H := homogeneousSobolevENorm s T with hH
-  have hHw : H ≤ ‖equivₗ hs u‖ₑ := by
-    rw [hH, hT, ← toDistribution_equivₗ hs]
-    exact BesselPotentialSpace.homogeneousSobolevENorm_le_enorm hs le_rfl _
-  have hHt : H ≠ ⊤ := ne_top_of_le_ne_top eNorm_ne_top hHw
+  set H := homogeneousSobolevENorm s (toL2ₗ u : 𝓢'(E, F)) with hH
+  have hHt : H ≠ ⊤ := by
+    rw [hH, ← toDistribution_equivₗ hs]
+    exact ne_top_of_le_ne_top eNorm_ne_top
+      (BesselPotentialSpace.homogeneousSobolevENorm_le_enorm hs le_rfl _)
   -- `‖u‖²_{H^s} ≤ 2^s (‖u‖²_{L²} + ‖u‖²_{Ḣˢ})`
   have h1 : ‖equivₗ hs u‖ ^ 2 ≤ 2 ^ s * (‖toL2ₗ u‖ ^ 2 + H.toReal ^ 2) := by
     have h := BesselPotentialSpace.enorm_sq_le hs (equivₗ hs u)
     rw [toDistribution_equivₗ, homogeneousSobolevENorm_zero_lp] at h
-    have h' := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-      (ENNReal.add_ne_top.2 ⟨ENNReal.pow_ne_top eNorm_ne_top, ENNReal.pow_ne_top hHt⟩)) h
+    have h' := ENNReal.toReal_mono (by finiteness) h
     rwa [ENNReal.toReal_pow, toReal_eNorm, ENNReal.toReal_mul, ENNReal.toReal_ofReal h2s.le,
       ENNReal.toReal_add (ENNReal.pow_ne_top eNorm_ne_top) (ENNReal.pow_ne_top hHt),
       ENNReal.toReal_pow, ENNReal.toReal_pow, toReal_eNorm] at h'
@@ -240,27 +260,8 @@ private theorem norm_equivₗ_le (hs : 0 ≤ s) (u : WspSpace (volume : Measure 
   have h2 : ‖toL2ₗ u‖ ≤ ‖u.toWkpSpace‖ := by
     rw [← ENNReal.ofReal_le_ofReal_iff (norm_nonneg _), ofReal_norm, ofReal_norm]
     exact enorm_toL2ₗ_le u
-  -- `[D^k u]_{W^{σ,2}} = c^{1/2} (2π)^k ‖u‖_{Ḣˢ}`
-  have h3 : ‖u.fracDiffQuotLp‖ ^ 2 = c * (2 * π) ^ (2 * ⌊s⌋₊) * H.toReal ^ 2 := by
-    have h := congrArg ENNReal.toReal (enorm_fracDiffQuotLp_eq hs hσ u)
-    rw [toReal_eNorm, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal
-      (by positivity), ← ENNReal.toReal_rpow, ← Real.sqrt_eq_rpow] at h
-    rw [h, mul_pow, mul_pow, Real.sq_sqrt ENNReal.toReal_nonneg, ← pow_mul, mul_comm ⌊s⌋₊ 2]
-  -- `‖u‖²_{Ḣˢ} ≤ M [D^k u]²_{W^{σ,2}}`
-  have h4 : H.toReal ^ 2 ≤ M * ‖u.fracDiffQuotLp‖ ^ 2 := by
-    rcases subsingleton_or_nontrivial E with hE | hE
-    · have h0 : H = 0 := homogeneousSobolevENorm_eq_zero_of_subsingleton
-        (hs.lt_of_ne (by rintro rfl; simp at hσ)) _
-      rw [h0, ENNReal.toReal_zero, zero_pow two_ne_zero]
-      positivity
-    have hcpos : 0 < c := ENNReal.toReal_pos (fracFourierConst_pos Module.finrank_pos.ne' _).ne'
-      (fracFourierConst_ne_top _ hσ0 hσ1)
-    have hpos : 0 < c * (2 * π) ^ (2 * ⌊s⌋₊) := by positivity
-    rw [h3, ← mul_assoc]
-    refine le_mul_of_one_le_left (by positivity) ?_
-    calc (1 : ℝ) = (c * (2 * π) ^ (2 * ⌊s⌋₊))⁻¹ * (c * (2 * π) ^ (2 * ⌊s⌋₊)) :=
-          (inv_mul_cancel₀ hpos.ne').symm
-      _ ≤ M * (c * (2 * π) ^ (2 * ⌊s⌋₊)) := by gcongr; exact le_max_right _ _
+  have h4 : H.toReal ^ 2 ≤ M * ‖u.fracDiffQuotLp‖ ^ 2 :=
+    toReal_homogeneousSobolevENorm_sq_le hs hσ u
   rw [norm_sq_eq_add]
   calc ‖equivₗ hs u‖ ^ 2 ≤ 2 ^ s * (‖toL2ₗ u‖ ^ 2 + H.toReal ^ 2) := h1
     _ ≤ 2 ^ s * (M * ‖u.toWkpSpace‖ ^ 2 + M * ‖u.fracDiffQuotLp‖ ^ 2) := by

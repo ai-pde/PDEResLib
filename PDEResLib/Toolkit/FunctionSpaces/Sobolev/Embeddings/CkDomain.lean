@@ -52,7 +52,7 @@ theorem HasCkBoundary.exists_eLpNorm_sobolevConjugate_le (F : Type*) [NormedAddC
       eLpNorm f (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω) ≤
         C * (eLpNorm f p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)) := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by
-    exact_mod_cast (zero_le_one.trans (le_of_lt (by exact_mod_cast hp))).trans_lt hpn)
+    exact_mod_cast p.coe_nonneg.trans_lt hpn)
   exact ((hΩ.hasLipschitzBoundary hm).hasConeCondition hΩb).exists_eLpNorm_sobolevConjugate_le
     μ F hp hpn
 

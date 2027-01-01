@@ -26,6 +26,7 @@ the exponents, not on the size of `U` or `A`; in particular `U` need not be boun
   `‖f - A_ρ f‖_{Lᵖ(A)} ≤ ρ (‖c‖ + r) ‖Df‖_{Lᵖ(U)}`.
 * `measure_finiteCone_mul_enorm_le`: **Sobolev's integral representation on a cone** for `C¹`
   functions, `μ(K) ‖ψ x‖ ≤ ∫_K ‖ψ‖ + ((h (‖d‖ + θ))ⁿ / n) ∫_K ‖Dψ z‖ ‖z - x‖^{1-n} dz`.
+* `HasConeCondition.nontrivial`: the space is nontrivial if a nonempty set has the cone condition.
 
 ## Implementation notes
 
@@ -193,6 +194,15 @@ theorem HasConeCondition.exists_eLpNorm_le {Ω : Opens E} (hΩ : HasConeConditio
   obtain ⟨C, hC, hmain⟩ := exists_eLpNorm_restrict_le_of_coneConditionOn μ F hh hθ hp1 hp hpq hpqn
   exact ⟨C, hC, fun f hf ↦ hmain Ω Ω f Ω.isOpen.measurableSet subset_rfl hc hf⟩
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If a nonempty set has the cone condition, then `E` is nontrivial. -/
+theorem HasConeCondition.nontrivial {Ω : Set E} (hΩ : HasConeCondition Ω) (hne : Ω.Nonempty) :
+    Nontrivial E := by
+  obtain ⟨x, hx⟩ := hne
+  obtain ⟨h, θ, -, -, hc⟩ := hΩ
+  obtain ⟨d, hd, -⟩ := hc x hx
+  exact ⟨⟨d, 0, fun h0 ↦ by simp [h0] at hd⟩⟩
+
 /-- **`W^{1,p}(Ω) ↪ L^∞(Ω)` for `p > n` on open sets with the cone condition**: there is
 `C < ∞` with `‖f‖_{L^∞(Ω)} ≤ C (‖f‖_{Lᵖ(Ω)} + ‖Df‖_{Lᵖ(Ω)})` for all `f ∈ W^{1,p}(Ω; F)`,
 `n < p < ∞`. -/
@@ -201,15 +211,11 @@ theorem HasConeCondition.exists_eLpNorm_top_le {Ω : Opens E} (hΩ : HasConeCond
     ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : E → F, MemWkp μ Ω p 1 f →
       eLpNorm f ⊤ (μ.restrict Ω) ≤
         C * (eLpNorm f p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)) := by
-  rcases (Ω : Set E).eq_empty_or_nonempty with hΩe | ⟨x, hx⟩
+  rcases (Ω : Set E).eq_empty_or_nonempty with hΩe | hne
   · exact ⟨1, ENNReal.one_lt_top, fun f _ ↦ by simp [hΩe]⟩
-  -- `Ω` is nonempty, so `E` is nontrivial
-  obtain ⟨h, θ, -, -, hc⟩ := id hΩ
-  obtain ⟨d, hd, -⟩ := hc x hx
-  have hnt : Nontrivial E := ⟨⟨d, 0, fun h0 ↦ by simp [h0] at hd⟩⟩
+  have := hΩ.nontrivial hne
   have hn : (0 : ℝ) < finrank ℝ E := Nat.cast_pos.2 finrank_pos
-  have hnP : (finrank ℝ E : ℝ) < p.toReal := by
-    exact ENNReal.toReal_strict_mono hp hnp
+  have hnP : (finrank ℝ E : ℝ) < p.toReal := ENNReal.toReal_strict_mono hp hnp
   refine hΩ.exists_eLpNorm_le μ F hp1 hp le_top ?_
   simpa using one_div_lt_one_div_of_lt hn hnP
 
@@ -236,8 +242,7 @@ theorem measure_finiteCone_mul_enorm_le [Nontrivial E] {ψ : E → F} {U : Set E
     ((hψ.continuousOn.mono hK).aestronglyMeasurable hKm).eNorm
   calc μ K * ‖ψ x‖ₑ = ∫⁻ _ in K, ‖ψ x‖ₑ ∂μ := by rw [setLIntegral_const, mul_comm]
     _ ≤ ∫⁻ y in K, (‖ψ y‖ₑ + ‖ψ y - ψ x‖ₑ) ∂μ := lintegral_mono fun y ↦ by
-          calc ‖ψ x‖ₑ = ‖ψ y - (ψ y - ψ x)‖ₑ := by rw [sub_sub_cancel]
-            _ ≤ ‖ψ y‖ₑ + ‖ψ y - ψ x‖ₑ := eNorm_sub_le
+          simpa using eNorm_sub_le (a := ψ y) (b := ψ y - ψ x)
     _ = ∫⁻ y in K, ‖ψ y‖ₑ ∂μ + ∫⁻ y in K, ‖ψ y - ψ x‖ₑ ∂μ := lintegral_add_left' hm _
     _ ≤ _ := add_le_add le_rfl hriesz
 
@@ -259,11 +264,9 @@ theorem HasConeCondition.exists_eLpNorm_le_enorm {Ω : Opens E}
     (hpqn : 1 / p.toReal - 1 / finrank ℝ E < 1 / q.toReal) {k : ℕ} (hk : 1 ≤ k) :
     ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F, eLpNorm u q (μ.restrict Ω) ≤ C * ‖u‖ₑ := by
   obtain ⟨C, hC, hmain⟩ := hΩ.exists_eLpNorm_le μ F Fact.out hp hpq hpqn
-  refine ⟨2 * C, ENNReal.mul_lt_top ENNReal.ofNat_lt_top hC, fun u ↦ ?_⟩
-  refine (hmain u (u.memWkp.of_le hk)).trans ?_
-  rw [mul_comm 2 C, mul_assoc]
-  gcongr
-  exact u.eLpNorm_add_eLpNorm_weakFDeriv_le_enorm hk
+  exact ⟨C * 2, ENNReal.mul_lt_top hC ENNReal.ofNat_lt_top, fun u ↦ mul_assoc C 2 _ ▸
+    (hmain u (u.memWkp.of_le hk)).trans
+      (mul_le_mul' le_rfl (u.eLpNorm_add_eLpNorm_weakFDeriv_le_enorm hk))⟩
 
 end Bundled
 

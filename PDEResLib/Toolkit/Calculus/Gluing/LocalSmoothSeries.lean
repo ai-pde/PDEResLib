@@ -143,20 +143,16 @@ theorem iteratedFDeriv_tsum_of_loc (hf : ∀ i, ContDiff ℝ ∞ (f i)) (h : Loc
   obtain ⟨r, hr, hu⟩ := h x
   obtain ⟨χ, hχ, hχ1, hv⟩ := exists_cutoff_lss hf hr hu
   choose V hVs hVb using hv
-  have e1 : iteratedFDeriv ℝ k (fun y ↦ ∑' i, f i y) x =
-      iteratedFDeriv ℝ k (fun y ↦ ∑' i, χ y • f i y) x := by
+  have e (g : E → F) :
+      iteratedFDeriv ℝ k (fun y ↦ χ y • g y) x = iteratedFDeriv ℝ k g x := by
     refine (Filter.EventuallyEq.iteratedFDeriv (𝕜 := ℝ) ?_ k).eq_of_nhds
     filter_upwards [hχ1] with y hy
     simp [hy]
-  have e2 : ∀ i, iteratedFDeriv ℝ k (fun y ↦ χ y • f i y) x = iteratedFDeriv ℝ k (f i) x := by
-    intro i
-    refine (Filter.EventuallyEq.iteratedFDeriv (𝕜 := ℝ) ?_ k).eq_of_nhds
-    filter_upwards [hχ1] with y hy
-    simp [hy]
-  rw [e1, iteratedFDeriv_tsum_apply (f := fun i y ↦ χ y • f i y)
+  rw [← e, ← tsum_congr fun i ↦ e (f i)]
+  simp_rw [← tsum_const_smul'']
+  exact iteratedFDeriv_tsum_apply (f := fun i y ↦ χ y • f i y)
     (fun i ↦ hχ.smul (hf i)) (fun k _ ↦ hVs k)
-    (fun k i x _ ↦ hVb k i x) (by exact_mod_cast le_top) x]
-  simp_rw [e2]
+    (fun k i x _ ↦ hVb k i x) (by exact_mod_cast le_top) x
 
 /-- **Bound of the derivatives of the series** on a ball where the terms have summable bounds. -/
 theorem norm_iteratedFDeriv_tsum_le_of_loc (hf : ∀ i, ContDiff ℝ ∞ (f i))

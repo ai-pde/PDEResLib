@@ -69,11 +69,9 @@ theorem MemWkp.fracDiffENorm_lt_top_of_hasLipschitzBoundary (hf : MemWkp μ Ω p
 `[D^k f]_{W^{fract s, p}(Ω)} < ∞`. -/
 theorem MemWkp.memWsp_of_hasLipschitzBoundary {m : ℕ} {s : ℝ} (hf : MemWkp μ Ω p m f)
     (hL : HasLipschitzBoundary (Ω : Set E)) (hb : Bornology.IsBounded (Ω : Set E))
-    (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 0 ≤ s) (hsm : s ≤ m) : MemWsp μ Ω p s f := by
-  refine ⟨hf.of_le (Nat.floor_le_of_le hsm), fun hfr ↦ ?_⟩
-  have hk : ⌊s⌋₊ + 1 ≤ m :=
-    (Nat.floor_lt hs0).2 (hsm.lt_of_ne fun h ↦ hfr (by simp [h]))
-  exact (hf.weakIteratedFDeriv_memWkp hk).fracDiffENorm_lt_top_of_hasLipschitzBoundary hL hb hp1
-    hp (Int.fract_nonneg s) (Int.fract_lt_one s)
+    (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 0 ≤ s) (hsm : s ≤ m) : MemWsp μ Ω p s f :=
+  hf.memWsp_of_fracDiffENorm_lt_top hs0 hsm fun _ _ hg ↦
+    hg.fracDiffENorm_lt_top_of_hasLipschitzBoundary hL hb hp1 hp (Int.fract_nonneg s)
+      (Int.fract_lt_one s)
 
 end PDEResLib

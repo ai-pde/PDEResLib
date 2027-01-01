@@ -55,23 +55,21 @@ theorem eqOn_ball_of_le_of_eq {O : Set E} (hO : IsOpen O) {u : E → ℝ} (hu : 
   have hu_int : IntegrableOn u (ball c r) :=
     (hcont.integrableOn_compact (isCompact_closedBall c r)).mono_set ball_subset_closedBall
   have hmv := subharmonic_le_ball_average hO (ball_subset_closedBall.trans hB) hu hsub hcont hr
-  have hle' : ∀ x ∈ ball c r, u x ≤ M := fun x hx ↦ hle x (hB (ball_subset_closedBall hx))
+  have hle' : ∀ x ∈ ball c r, 0 ≤ M - u x := fun x hx ↦
+    sub_nonneg.2 (hle x (hB (ball_subset_closedBall hx)))
+  have hint := (integrableOn_const (C := M) (measure_ball_lt_top (μ := volume) (x := c)
+    (r := r)).ne).sub hu_int
   have hzero : ∫ x in ball c r, (M - u x) = 0 := by
-    have hge : 0 ≤ ∫ x in ball c r, (M - u x) :=
-      setIntegral_nonneg isOpen_ball.measurableSet fun x hx ↦ sub_nonneg.mpr (hle' x hx)
+    have hge := setIntegral_nonneg (μ := volume) measurableSet_ball hle'
     have h1 := measure_smul_setAverage (μ := volume) u (s := ball c r) measure_ball_lt_top.ne
     rw [integral_sub (integrableOn_const (C := M) measure_ball_lt_top.ne) hu_int, setIntegral_const,
       ← h1, smul_eq_mul, smul_eq_mul] at hge ⊢
     nlinarith [measureReal_nonneg (μ := (volume : Measure E)) (s := ball c r)]
-  have hae : (fun x ↦ M - u x) =ᵐ[volume.restrict (ball c r)] fun _ ↦ (0 : ℝ) :=
-    (setIntegral_eq_zero_iff_of_nonneg_ae ((ae_restrict_iff' isOpen_ball.measurableSet).mpr
-      (ae_of_all _ fun x hx ↦ sub_nonneg.mpr (hle' x hx)))
-      ((integrableOn_const (C := M) measure_ball_lt_top.ne).sub hu_int)).mp hzero
-  have heq : EqOn (fun x ↦ M - u x) (fun _ ↦ (0 : ℝ)) (ball c r) :=
-    Measure.eqOn_of_ae_eq hae (continuousOn_const.sub (hcont.mono ball_subset_closedBall))
-      continuousOn_const (by rw [isOpen_ball.interior_eq]; exact subset_closure)
-  intro x hx
-  linarith [heq hx]
+  have heq : EqOn (fun x ↦ M - u x) 0 (ball c r) := Measure.eqOn_open_of_ae_eq
+    ((setIntegral_eq_zero_iff_of_nonneg_ae (ae_restrict_of_forall_mem measurableSet_ball hle')
+      hint).1 hzero) isOpen_ball
+    (continuousOn_const.sub (hcont.mono ball_subset_closedBall)) continuousOn_const
+  exact fun x hx ↦ (sub_eq_zero.1 (heq hx)).symm
 
 /-- The set where a subharmonic `u ≤ M` attains `M` is open. -/
 private theorem isOpen_setOf_eq {O : Set E} (hO : IsOpen O) {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O)
@@ -104,11 +102,8 @@ omit [MeasurableSpace E] [BorelSpace E] in
 /-- `Δ(f²)(x) = 2 ‖∇f(x)‖² + 2 f(x) Δf(x)` for `f` `C²` at `x`. -/
 theorem laplacian_sq {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) :
     Δ (fun y ↦ f y ^ 2) x = 2 * ‖gradient f x‖ ^ 2 + 2 * f x * Δ f x := by
-  rw [PDEResLib.Laplace.laplacian_comp (φ := fun s : ℝ ↦ s ^ 2) (contDiff_id.pow 2).contDiffAt hf]
-  have h1 : deriv (fun s : ℝ ↦ s ^ 2) = fun s ↦ 2 * s := by
-    funext s
-    simp
-  rw [h1]
+  rw [PDEResLib.Laplace.laplacian_comp (φ := fun s : ℝ ↦ s ^ 2) (contDiff_id.pow 2).contDiffAt hf,
+    show deriv (fun s : ℝ ↦ s ^ 2) = fun s ↦ 2 * s by ext; simp]
   simp
 
 omit [MeasurableSpace E] [BorelSpace E] in

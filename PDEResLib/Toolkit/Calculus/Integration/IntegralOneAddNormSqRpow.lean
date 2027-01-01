@@ -64,12 +64,8 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 theorem integral_rexp_neg_mul_one_add_norm_sq {t : ℝ} (ht : 0 < t) :
     ∫ x : V, Real.exp (-((1 + ‖x‖ ^ 2) * t)) =
       Real.exp (-t) * (π / t) ^ ((Module.finrank ℝ V : ℝ) / 2) := by
-  have h : ∀ x : V, Real.exp (-((1 + ‖x‖ ^ 2) * t)) = Real.exp (-t) * Real.exp (-t * ‖x‖ ^ 2) := by
-    intro x
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  simp_rw [h]
+  simp_rw [show ∀ x : V, Real.exp (-((1 + ‖x‖ ^ 2) * t)) =
+    Real.exp (-t) * Real.exp (-t * ‖x‖ ^ 2) from fun x ↦ by rw [← Real.exp_add]; ring_nf]
   rw [integral_const_mul, GaussianFourier.integral_rexp_neg_mul_sq_norm ht]
 
 /-- The joint integrand `t^{s−1} e^{−t(1+|x|²)}` is integrable on `(0,∞) × V` when `s > d/2`. -/

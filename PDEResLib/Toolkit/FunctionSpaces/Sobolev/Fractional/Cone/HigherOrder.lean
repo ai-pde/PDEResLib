@@ -110,40 +110,34 @@ theorem MemWsp.memLp_weakIteratedFDeriv_of_hasConeCondition (hΩ : HasConeCondit
     {f : E → F} (h : MemWsp μ Ω p t f) {j : ℕ} (hj : j ≤ ⌊t⌋₊) {q : ℝ≥0∞} (hq1 : 1 ≤ q)
     (hpq : q ≤ p ∨ p.toReal⁻¹ - (t - j) / n < q.toReal⁻¹) :
     MemLp (weakIteratedFDeriv μ Ω j f) q (μ.restrict Ω) := by
-  have hΩf : μ Ω ≠ ⊤ := hb.measure_lt_top.ne
+  have hle {j : ℕ} (hj : j ≤ ⌊t⌋₊) {q : ℝ≥0∞} (hq1 : 1 ≤ q) (hqp : q ≤ p) :
+      MemLp (weakIteratedFDeriv μ Ω j f) q (μ.restrict Ω) :=
+    memLp_of_toReal_inv_le (h.1.memLp_weakIteratedFDeriv hj) hp1 hq1 hb.measure_lt_top.ne
+      ((ENNReal.le_iff_toReal_inv_le hq1 hp1).1 hqp)
   obtain ⟨i, hi⟩ : ∃ i, j + i = ⌊t⌋₊ := ⟨⌊t⌋₊ - j, by omega⟩
   induction i generalizing j q with
   | zero =>
     rcases le_or_gt q p with hqp | hpq'
-    · exact memLp_of_toReal_inv_le (h.1.memLp_weakIteratedFDeriv hj) hp1 hq1 hΩf
-        ((ENNReal.le_iff_toReal_inv_le hq1 hp1).1 hqp)
-    have hjk : j = ⌊t⌋₊ := by omega
-    subst hjk
-    have hfr : t - ⌊t⌋₊ = Int.fract t := by
-      rw [← Int.self_sub_floor, natCast_floor_eq_intCast_floor ht]
-    have hcond : p.toReal⁻¹ - Int.fract t / n < q.toReal⁻¹ := by
-      rcases hpq with hqp | hpq
-      · exact absurd hqp (not_le.2 hpq')
-      · rwa [hfr] at hpq
+    · exact hle hj hq1 hqp
+    obtain rfl : j = ⌊t⌋₊ := by omega
+    have hcond := hpq.resolve_left (not_le.2 hpq')
+    rw [natCast_floor_eq_intCast_floor ht, Int.self_sub_floor] at hcond
     by_cases hτ : Int.fract t = 0
     · rw [hτ, zero_div, sub_zero] at hcond
       exact absurd ((ENNReal.le_iff_toReal_inv_le hp1 hq1).1 hpq'.le) (not_le.2 hcond)
     have hD := h.1.memLp_weakIteratedFDeriv (le_refl ⌊t⌋₊)
-    obtain ⟨C, hC, hle⟩ := hΩ.exists_eLpNorm_le_fracDiffENorm μ (E [×⌊t⌋₊]→L[ℝ] F)
+    obtain ⟨C, hC, hCb⟩ := hΩ.exists_eLpNorm_le_fracDiffENorm μ (E [×⌊t⌋₊]→L[ℝ] F)
       Ω.isOpen.measurableSet hp1 hp hpq'.le (by simpa only [one_div] using hcond)
     exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hq1).ne').2
-      ((hle _ hD).trans_lt (ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
+      ((hCb _ hD).trans_lt (ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
       ⟨hD.eLpNorm_lt_top, h.2 hτ⟩))))
   | succ i ih =>
     rcases le_or_gt q p with hqp | hpq'
-    · exact memLp_of_toReal_inv_le (h.1.memLp_weakIteratedFDeriv hj) hp1 hq1 hΩf
-        ((ENNReal.le_iff_toReal_inv_le hq1 hp1).1 hqp)
+    · exact hle hj hq1 hqp
     have hcond : p.toReal⁻¹ - (t - j) / n < q.toReal⁻¹ := hpq.resolve_left (not_le.2 hpq')
-    have hn : 0 < finrank ℝ E := by
-      rcases Nat.eq_zero_or_pos (finrank ℝ E) with h0 | h0
-      · rw [h0, Nat.cast_zero, div_zero, sub_zero] at hcond
-        exact absurd ((ENNReal.le_iff_toReal_inv_le hq1 hp1).2 hcond.le) (not_le.2 hpq')
-      · exact h0
+    have hn : 0 < finrank ℝ E := Nat.pos_of_ne_zero fun h0 ↦ by
+      rw [h0, Nat.cast_zero, div_zero, sub_zero] at hcond
+      exact hpq'.not_ge ((ENNReal.le_iff_toReal_inv_le hq1 hp1).2 hcond.le)
     have hn0 : 0 < n⁻¹ := inv_pos.2 (Nat.cast_pos.2 hn)
     have hPi : p.toReal⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by simpa using ENNReal.toReal_mono hp hp1)
     have hq0 : 0 ≤ q.toReal⁻¹ := inv_nonneg.2 ENNReal.toReal_nonneg

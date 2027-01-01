@@ -446,22 +446,15 @@ theorem energy_identity_neumann_mean (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O)
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = 0) :
     ∫ x in Ω, ‖gradient u x‖ ^ 2 = -∫ x in Ω, (u x - ⨍ y in Ω, u y) * Δ u x := by
-  have hE := energy_identity hΩ.measurableSet hb hC1 hO hΩO hu
-  have hbdry : ∫ x, u x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
-      ∂PDEResLib.boundaryMeasure Ω = 0 :=
-    setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by rw [hbc x hx, mul_zero]
-  have hΔ0 : ∫ x in Ω, Δ u x = 0 := by
-    simpa [integral_neg] using integral_eq_zero_of_neumann_zero hΩ.measurableSet hb hC1 hO hΩO hu
-      (fun x _ ↦ rfl) hbc
-  have hΔi : IntegrableOn (Δ u) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO (hu.continuousOn_laplacian hO)
-  have huΔi : IntegrableOn (fun x ↦ u x * Δ u x) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO (hu.continuousOn.mul (hu.continuousOn_laplacian hO))
-  have hsplit : ∫ x in Ω, (u x - ⨍ y in Ω, u y) * Δ u x =
-      (∫ x in Ω, u x * Δ u x) - (⨍ y in Ω, u y) * ∫ x in Ω, Δ u x := by
-    rw [← integral_const_mul, ← integral_sub huΔi (hΔi.const_mul _)]
-    exact setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ by ring
-  rw [hsplit, hΔ0, mul_zero, sub_zero, hE, hbdry, zero_sub]
+  set c := ⨍ y in Ω, u y
+  have h : fderiv ℝ (fun y ↦ u y - c) = fderiv ℝ u := funext fun _ ↦ fderiv_sub_const c
+  have hg (x : E) : gradient (fun y ↦ u y - c) x = gradient u x := by rw [gradient, h, gradient]
+  have hΔ (x : E) : Δ (fun y ↦ u y - c) x = Δ u x := by
+    simp [PDEResLib.Laplace.laplacian_eq_sum_fderiv2 (stdOrthonormalBasis ℝ E), h]
+  have hE := energy_identity (u := fun y ↦ u y - c) hΩ.measurableSet hb hC1 hO hΩO
+    (hu.sub contDiffOn_const)
+  simp only [hg, hΔ] at hE
+  rw [hE, setIntegral_eq_zero_of_forall_eq_zero (fun x hx ↦ by rw [hbc x hx, mul_zero]), zero_sub]
 
 /-- **Gradient bound for the homogeneous Neumann problem from the Poincaré–Wirtinger
 inequality**: if `u ∈ C²(O)`, `O ⊇ closure Ω`, satisfies `∂_νu = 0` on `∂Ω`, and the mean-zero

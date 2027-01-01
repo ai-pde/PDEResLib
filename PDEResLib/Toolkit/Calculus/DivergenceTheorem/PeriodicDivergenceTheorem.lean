@@ -133,17 +133,13 @@ theorem exists_mem_Icc_ne_zero {u : ℝⁿ⁺¹ → ℝ} (hper : IsUnitPeriodic 
       intro x k
       rw [Finset.sum_insert ha, ← add_assoc]
       exact (ih (x + Pi.single a (k a : ℝ)) k).trans (periodic_int_shift hper x a (k a))
-  refine ⟨x₀ + ∑ i, Pi.single i ((-⌊x₀ i⌋ : ℤ) : ℝ), ?_, ?_⟩
-  · have hcoord : ∀ j, (x₀ + ∑ i, Pi.single i ((-⌊x₀ i⌋ : ℤ) : ℝ)) j = x₀ j - ⌊x₀ j⌋ := by
-      simp [Finset.sum_apply, Pi.single_apply, Finset.sum_ite_eq, sub_eq_add_neg]
-    constructor
-    · intro j
-      rw [hcoord j, Pi.zero_apply]
-      linarith [Int.floor_le (x₀ j)]
-    · intro j
-      rw [hcoord j, Pi.one_apply]
-      linarith [Int.lt_floor_add_one (x₀ j)]
-  · exact (hshift Finset.univ x₀ fun i ↦ -⌊x₀ i⌋).trans_ne hx₀
+  have hcoord : x₀ + ∑ i, Pi.single i ((-⌊x₀ i⌋ : ℤ) : ℝ) = fun j ↦ Int.fract (x₀ j) := by
+    ext j
+    simp [Finset.sum_apply, Pi.single_apply, Finset.sum_ite_eq, Int.fract, sub_eq_add_neg]
+  refine ⟨x₀ + ∑ i, Pi.single i ((-⌊x₀ i⌋ : ℤ) : ℝ), ?_,
+    (hshift Finset.univ x₀ fun i ↦ -⌊x₀ i⌋).trans_ne hx₀⟩
+  rw [hcoord]
+  exact ⟨fun j ↦ Int.fract_nonneg _, fun j ↦ (Int.fract_lt_one _).le⟩
 
 /-- `Q = [0,1]ᴺ` is the closure of its interior. -/
 theorem closure_interior_Icc : closure (interior (Icc (0 : ℝⁿ⁺¹) 1)) = Icc 0 1 := by
@@ -157,17 +153,11 @@ theorem setIntegral_sq_pos {u : ℝⁿ⁺¹ → ℝ} (hu : Continuous u) {y : �
     0 < ∫ x in Icc (0 : ℝⁿ⁺¹) 1, u x ^ 2 := by
   rw [setIntegral_pos_iff_support_of_nonneg_ae (Filter.Eventually.of_forall fun x ↦ sq_nonneg _)
     (hu.pow 2).integrableOn_Icc]
-  have hopen : IsOpen (Function.support fun x ↦ u x ^ 2) := by
-    exact isOpen_compl_singleton.preimage (hu.pow 2)
-  have hy_supp : y ∈ Function.support fun x ↦ u x ^ 2 := by
-    simp [Function.mem_support, hy0]
-  have hy_cl : y ∈ closure (interior (Icc (0 : ℝⁿ⁺¹) 1)) := by
-    rw [closure_interior_Icc]; exact hy
-  obtain ⟨z, hz⟩ := mem_closure_iff.mp hy_cl _ hopen hy_supp
-  have hW : IsOpen ((Function.support fun x ↦ u x ^ 2) ∩ interior (Icc (0 : ℝⁿ⁺¹) 1)) :=
-    hopen.inter isOpen_interior
-  have hpos : 0 < volume ((Function.support fun x ↦ u x ^ 2) ∩ interior (Icc (0 : ℝⁿ⁺¹) 1)) :=
-    hW.measure_pos volume ⟨z, hz⟩
-  exact lt_of_lt_of_le hpos (measure_mono (inter_subset_inter_right _ interior_subset))
+  have hopen : IsOpen (Function.support fun x ↦ u x ^ 2) :=
+    isOpen_compl_singleton.preimage (hu.pow 2)
+  have hy_cl : y ∈ closure (interior (Icc (0 : ℝⁿ⁺¹) 1)) := by rwa [closure_interior_Icc]
+  exact ((hopen.inter isOpen_interior).measure_pos volume
+    (mem_closure_iff.mp hy_cl _ hopen (pow_ne_zero 2 hy0))).trans_le
+      (measure_mono (inter_subset_inter_right _ interior_subset))
 
 end PeriodicDivergence

@@ -48,9 +48,7 @@ private theorem ae_eq_of_tendsto_eLpNorm {A B : Set α} {w : ℕ → α → F} {
     f =ᵐ[ν.restrict (A ∩ B)] g := by
   have h0 : eLpNorm (f - g) 1 (ν.restrict (A ∩ B)) ≤ 0 := by
     refine ge_of_tendsto' (by simpa using hf.add hg) fun n ↦ ?_
-    have e : f - g = (f - w n) + (w n - g) := by abel
-    rw [e]
-    refine (eLpNorm_add_le le_rfl).trans (add_le_add ?_ ?_)
+    refine (eLpNorm_sub_le_eLpNorm_sub_add_eLpNorm_sub le_rfl f (w n) g).trans (add_le_add ?_ ?_)
     · rw [eLpNorm_sub_comm]
       exact eLpNorm_mono_measure _ (Measure.restrict_mono inter_subset_left le_rfl)
     · exact eLpNorm_mono_measure _ (Measure.restrict_mono inter_subset_right le_rfl)
@@ -84,15 +82,11 @@ private theorem exists_countable_cover_convex {E : Type*} [NormedAddCommGroup E]
       (Ω : Set E) ⊆ ⋃ j, B j := by
   rcases (Ω : Set E).eq_empty_or_nonempty with h0 | ⟨x₀, hx₀⟩
   · exact ⟨fun _ ↦ ⊥, by simp, by simp, fun _ ↦ by simpa using convex_empty, by simp [h0]⟩
-  have hr : ∀ x : E, ∃ r > 0, x ∈ Ω → closedBall x r ⊆ Ω := fun x ↦ by
-    by_cases hx : x ∈ Ω
-    · obtain ⟨r, hr, h⟩ := nhds_basis_closedBall.mem_iff.1 (Ω.isOpen.mem_nhds hx)
-      exact ⟨r, hr, fun _ ↦ h⟩
-    · exact ⟨1, one_pos, fun h ↦ (hx h).elim⟩
-  choose r hr0 hr using hr
+  choose! r hr0 hr using fun x hx ↦
+    nhds_basis_closedBall.mem_iff.1 (Ω.isOpen.mem_nhds (show x ∈ Ω from hx))
   obtain ⟨t, htΩ, htc, ht⟩ := TopologicalSpace.countable_cover_nhdsWithin
-    (s := (Ω : Set E)) (f := fun x ↦ ball x (r x)) fun x _ ↦
-      mem_nhdsWithin_of_mem_nhds (ball_mem_nhds x (hr0 x))
+    (s := (Ω : Set E)) (f := fun x ↦ ball x (r x)) fun x hx ↦
+      mem_nhdsWithin_of_mem_nhds (ball_mem_nhds x (hr0 x hx))
   have htn : t.Nonempty := by
     obtain ⟨y, hy, -⟩ := mem_iUnion₂.1 (ht hx₀)
     exact ⟨y, hy⟩
@@ -154,10 +148,8 @@ theorem exists_subseq_tendsto_of_forall_variation_le {w : ℕ → E → F}
       (hKΩ.trans hB)
     have h0 : Tendsto (fun n ↦ ∑ j ∈ s, eLpNorm (w (φ n) - u) 1 (μ.restrict (B j))) atTop
         (𝓝 0) := by simpa using tendsto_finsetSum s fun j _ ↦ huB j
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ zero_le)
-      fun n ↦ ?_
-    exact (eLpNorm_mono_measure _ (Measure.restrict_mono hs le_rfl)).trans
-      (eLpNorm_one_restrict_biUnion_le s _ _)
+    exact tendsto_nhds_bot_mono' h0 fun n ↦ (eLpNorm_mono_measure _
+      (Measure.restrict_mono hs le_rfl)).trans (eLpNorm_one_restrict_biUnion_le s _ _)
   have hwloc : ∀ n, LocallyIntegrableOn (w n) Ω μ := fun n x hx ↦ by
     obtain ⟨j, hj⟩ := mem_iUnion.1 (hB hx)
     exact ⟨B j, mem_nhdsWithin_of_mem_nhds ((B j).isOpen.mem_nhds hj), (hM j n).1.integrableOn⟩

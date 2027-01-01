@@ -183,21 +183,11 @@ omit [InnerProductSpace ℝ E] in
 theorem inter_nonneg_subset_closure [NormedSpace ℝ E] {Ω : Set (WithLp 2 (E × ℝ))} (hΩ : IsOpen Ω) :
     Ω ∩ {p | 0 ≤ p.snd} ⊆ closure (Ω ∩ upperHalfSpace E) := by
   rintro x ⟨hxΩ, hx0⟩
-  have hx0' : (0 : ℝ) ≤ x.snd := hx0
-  rcases lt_or_eq_of_le hx0' with h | h
-  · exact subset_closure ⟨hxΩ, h⟩
-  · rw [mem_closure_iff_nhds]
-    intro U hU
-    obtain ⟨δ, hδ, hδU⟩ := Metric.mem_nhds_iff.mp (inter_mem hU (hΩ.mem_nhds hxΩ))
-    have hmem : x + (δ / 2) • halfSpaceNormal E ∈ ball x δ := by
-      rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, norm_halfSpaceNormal, mul_one,
-        Real.norm_eq_abs, abs_of_pos (by positivity)]
-      linarith
-    refine ⟨x + (δ / 2) • halfSpaceNormal E, (hδU hmem).1, (hδU hmem).2, ?_⟩
-    change 0 < (x + (δ / 2) • halfSpaceNormal E).snd
-    rw [WithLp.add_snd, WithLp.smul_snd, halfSpaceNormal_snd, smul_eq_mul, mul_one, ← h,
-      zero_add]
-    positivity
+  have h : Tendsto (fun t : ℝ ↦ x + t • halfSpaceNormal E) (𝓝[>] 0) (𝓝 x) :=
+    (Continuous.tendsto' (by fun_prop) 0 x (by simp)).mono_left nhdsWithin_le_nhds
+  refine mem_closure_of_tendsto h ?_
+  filter_upwards [h.eventually_mem (hΩ.mem_nhds hxΩ), self_mem_nhdsWithin] with t ht ht0
+  exact ⟨ht, by simpa [mem_upperHalfSpace] using add_pos_of_nonneg_of_pos hx0 ht0⟩
 
 omit [InnerProductSpace ℝ E] in
 /-- Points of `Ω ∩ {z = 0}` lie on the boundary of `Ω⁺ = Ω ∩ {z > 0}` (`Ω` open). -/

@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Homogeneous.Basic
+import PDEResLib.Toolkit.MeasureTheory.Integrals.DyadicShellWeightedBound
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 
 /-!
@@ -145,24 +146,9 @@ theorem enorm_translationDiffSymbol_sq_le (h ξ : E) :
 /-- The character `t ↦ e^{2πit}` on `ℝ` has temperate growth: all its derivatives are bounded. -/
 theorem hasTemperateGrowth_fourierChar :
     (fun t : ℝ ↦ (Real.fourierChar t : ℂ)).HasTemperateGrowth := by
-  have hd : ∀ n : ℕ, iteratedDeriv n (fun t : ℝ ↦ (Real.fourierChar t : ℂ)) =
-      fun t ↦ (2 * π * Complex.I) ^ n * Real.fourierChar t := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [iteratedDeriv_succ, ih]
-      ext t
-      rw [deriv_const_mul _ (Real.differentiable_fourierChar t), Real.deriv_fourierChar]
-      ring
-  have hc : ContDiff ℝ ⊤ (fun t : ℝ ↦ (Real.fourierChar t : ℂ)) := by
-    exact Complex.contDiff_exp.comp ((Complex.ofRealCLM.contDiff.comp
-      (contDiff_const.mul contDiff_id)).mul contDiff_const)
-  refine ⟨hc.of_le le_top, fun n ↦ ⟨0, (2 * π) ^ n, fun t ↦ ?_⟩⟩
-  rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, hd, norm_mul, Circle.norm_coe, mul_one,
-    norm_pow, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Complex.norm_ofNat,
-    Real.norm_of_nonneg Real.pi_pos.le]
-  simp
+  have h := Complex.hasTemperateGrowth_exp_mul_I.comp
+    (by fun_prop : (fun t : ℝ ↦ 2 * π * t).HasTemperateGrowth)
+  simpa [Real.fourierChar_apply, Function.comp_def] using h
 
 /-- The character `ξ ↦ e^{2πi⟪h, ξ⟫}` has temperate growth. -/
 theorem hasTemperateGrowth_fourierChar_inner (h : E) :
@@ -353,14 +339,12 @@ theorem lintegral_translationDiffSymbol_eq {ξ : E} (hξ : ξ ≠ 0) (σ : ℝ) 
     rw [eNorm_smul, hr, eNorm_norm, ENNReal.mul_rpow_of_ne_top eNorm_ne_top eNorm_ne_top,
       ENNReal.mul_inv (Or.inl hpow0) (Or.inl hpowT), ← mul_assoc, mul_comm (‖ξ‖ₑ ^ p),
       mul_assoc, ← mul_assoc (‖ξ‖ₑ ^ p), ENNReal.mul_inv_cancel hpow0 hpowT, one_mul]
-  have hmap : ∫⁻ z, G (r • z) = ENNReal.ofReal |(r ^ Module.finrank ℝ E)⁻¹| * ∫⁻ w, G w := by
-    rw [← lintegral_map hG (measurable_const_smul r), Measure.map_addHaar_smul volume hr0.ne',
-      lintegral_smul_measure, smul_eq_mul]
   simp_rw [hpt]
-  rw [lintegral_const_mul _ (f := fun z ↦ G (r • z)) (hG.comp (measurable_const_smul r)), hmap,
+  rw [lintegral_const_mul _ (f := fun z ↦ G (r • z)) (hG.comp (measurable_const_smul r)),
+    DyadicShellBound.lintegral_comp_smul volume hG.aemeasurable hr0,
     lintegral_translationDiffSymbol_unit he, ← mul_assoc]
   congr 1
-  rw [abs_of_pos (by positivity), ENNReal.ofReal_inv_of_pos (by positivity),
+  rw [ENNReal.ofReal_inv_of_pos (by positivity),
     ENNReal.ofReal_pow hr0.le, hr, ofReal_norm, ← ENNReal.rpow_natCast, ← ENNReal.rpow_neg,
     ← ENNReal.rpow_add _ _ hre0 eNorm_ne_top]
   congr 1
@@ -371,13 +355,8 @@ positive on the nonempty open set where `e^{2πi⟪z, e⟫} ≠ 1`. -/
 theorem fracFourierConst_pos {n : ℕ} (hn : n ≠ 0) (σ : ℝ) : 0 < fracFourierConst n σ := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := Nat.exists_eq_add_one.mpr (Nat.pos_of_ne_zero hn)
   set e : EuclideanSpace ℝ (Fin (m + 1)) := EuclideanSpace.single 0 1
-  have hs : Continuous (fun z : EuclideanSpace ℝ (Fin (m + 1)) ↦ (z, e)) :=
-    continuous_id.prodMk continuous_const
-  have hsym : Continuous (fun z : EuclideanSpace ℝ (Fin (m + 1)) ↦ translationDiffSymbol z e) := by
-    have h := continuous_translationDiffSymbol.comp hs
-    simpa only [Function.comp_def] using h
   have hU : IsOpen {z : EuclideanSpace ℝ (Fin (m + 1)) | translationDiffSymbol z e ≠ 0} :=
-    isOpen_ne_fun hsym continuous_const
+    isOpen_ne_fun (by unfold translationDiffSymbol; fun_prop) continuous_const
   have hz : translationDiffSymbol ((1 / 2 : ℝ) • e) e ≠ 0 := by
     have he : inner ℝ ((1 / 2 : ℝ) • e) e = 1 / 2 := by
       rw [real_inner_smul_left, real_inner_self_eq_norm_sq, PiLp.norm_single, norm_one]
@@ -402,8 +381,7 @@ theorem fracFourierConst_le_lintegral_min (σ : ℝ) :
   · rw [Module.finrank_zero_of_subsingleton, fracFourierConst_zero]
     exact zero_le
   obtain ⟨v, hv⟩ := exists_ne (0 : E)
-  have he : ‖‖v‖⁻¹ • v‖ = 1 := by
-    rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv)]
+  have he : ‖‖v‖⁻¹ • v‖ = 1 := by simp [norm_smul, hv]
   rw [← lintegral_translationDiffSymbol_unit he]
   refine lintegral_mono fun z ↦ ?_
   have hz := enorm_translationDiffSymbol_sq_le z (‖v‖⁻¹ • v)

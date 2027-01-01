@@ -206,15 +206,10 @@ theorem heat_equation_min_principle_of_slice_regularity
       rw [h1, h2]
       have := h_pde x t hxt
       linarith)
-  have h_img : ∀ A : Set (E n × ℝ),
+  have h_img (A : Set (E n × ℝ)) :
       (fun p : E n × ℝ ↦ -u p.1 p.2) '' A = -((fun p : E n × ℝ ↦ u p.1 p.2) '' A) := by
-    intro A
-    ext y
-    constructor
-    · rintro ⟨p, hp, rfl⟩; exact ⟨p, hp, by ring⟩
-    · rintro ⟨p, hp, hy⟩; exact ⟨p, hp, by linarith⟩
-  rw [h_img, h_img, Real.sSup_neg, Real.sSup_neg, neg_inj] at h_max
-  exact h_max
+    rw [← Set.image_neg_eq_neg, Set.image_image]
+  rwa [h_img, h_img, Real.sSup_neg, Real.sSup_neg, neg_inj] at h_max
 
 /-! ### Joint regularity -/
 

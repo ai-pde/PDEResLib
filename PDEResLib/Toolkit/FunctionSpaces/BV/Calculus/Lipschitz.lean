@@ -57,14 +57,10 @@ theorem exists_contDiff_lipschitzWith_dist_le {F H : Type*} [NormedAddCommGroup 
     rw [integral_mul_const, φ.integral_normed, one_mul]
   · refine φ.dist_normed_convolution_le hG.continuous.aestronglyMeasurable fun z hz ↦ ?_
     refine (hG.dist_le_mul _ _).trans ?_
-    have hz' : dist z y < r := hz
-    calc (L : ℝ) * dist z y ≤ L * r := by gcongr
-      _ = ε * (L / (L + 1)) := by simp only [r]; ring
-      _ ≤ ε * 1 := by
+    calc (L : ℝ) * dist z y ≤ (L + 1) * r := by
           gcongr
-          rw [div_le_one (by positivity)]
-          linarith
-      _ = ε := mul_one ε
+          exacts [le_add_of_nonneg_right zero_le_one, (Metric.mem_ball.1 hz).le]
+      _ = ε := mul_div_cancel₀ ε (by positivity)
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
@@ -98,15 +94,10 @@ theorem tendsto_eLpNorm_comp_sub_of_lipschitzWith {ι : Type*} {l : Filter ι} {
     (hu : AEStronglyMeasurable u ν)
     (h : Tendsto (fun i ↦ eLpNorm (w i - u) 1 ν) l (𝓝 0)) :
     Tendsto (fun i ↦ eLpNorm (G ∘ w i - G ∘ u) 1 ν) l (𝓝 0) := by
-  have h0 : Tendsto (fun i ↦ ENNReal.ofReal L * eLpNorm (w i - u) 1 ν) l (𝓝 0) := by
-    have := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal L) h (.inr ENNReal.ofReal_ne_top)
-    rwa [mul_zero] at this
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ zero_le)
-    fun i ↦ ?_
-  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul ((hG.continuous.comp_aestronglyMeasurable (hw i)).sub
-    (hG.continuous.comp_aestronglyMeasurable hu)) (.of_forall fun x ↦ ?_) 1
-  have h1 := hG.dist_le_mul (w i x) (u x)
-  rwa [dist_eq_norm, dist_eq_norm] at h1
+  refine tendsto_zero_of_le_const_mul (ENNReal.ofReal_ne_top (r := L)) h (.of_forall fun i ↦
+    eLpNorm_le_mul_eLpNorm_of_ae_le_mul ((hG.continuous.comp_aestronglyMeasurable (hw i)).sub
+      (hG.continuous.comp_aestronglyMeasurable hu)) (.of_forall fun x ↦ ?_) 1)
+  simpa only [dist_eq_norm, Pi.sub_apply] using hG.dist_le_mul (w i x) (u x)
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure]
   [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [InnerProductSpace ℝ H]
@@ -118,9 +109,7 @@ theorem integrable_comp_of_lipschitzWith {ν : Measure E} [IsFiniteMeasure ν]
     (hG.continuous.comp_aestronglyMeasurable hu.aestronglyMeasurable) (.of_forall fun x ↦ ?_)
   have h := hG.dist_le_mul (u x) 0
   rw [dist_zero_right, dist_eq_norm] at h
-  have h2 := norm_le_insert' (G (u x)) (G 0)
-  simp only [Function.comp_apply, Pi.add_apply]
-  linarith
+  exact (norm_le_insert' (G (u x)) (G 0)).trans (add_le_add_right h _)
 
 omit [BorelSpace E] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [InnerProductSpace ℝ H]
   [FiniteDimensional ℝ H] in
@@ -139,11 +128,8 @@ private theorem variation_comp_le_of_contDiff (hu : MemLp u 1 (μ.restrict Ω))
     variation μ Ω (G ∘ u) ≤ L * variation μ Ω u := by
   rcases eq_or_ne (variation μ Ω u) ∞ with hi | hi
   · rcases eq_or_ne L 0 with rfl | hL0
-    · have : G ∘ u = fun _ ↦ G 0 := funext fun x ↦ by
-        have := hL.dist_le_mul (u x) 0
-        simpa using this
-      rw [this, variation_const]
-      exact zero_le
+    · have : G ∘ u = fun _ ↦ G 0 := funext fun x ↦ by simpa using hL.dist_le_mul (u x) 0
+      simp [this, variation_const]
     · rw [hi, ENNReal.mul_top (by simpa using hL0)]
       exact le_top
   obtain ⟨g, -, hgW, h1, hv⟩ := MemBV.exists_memWkp_tendsto_variation (μ := μ) (Ω := Ω)
@@ -183,21 +169,12 @@ theorem variation_comp_le_of_lipschitzWith (hu : LocallyIntegrableOn u Ω μ)
     refine (variation_le_liminf (l := atTop) (w := fun n ↦ G' n ∘ u)
       (fun n ↦ (hGi (hG'L n)).locallyIntegrableOn) (hGi hG).locallyIntegrableOn
       fun K hK _ ↦ tendsto_eLpNorm_restrict_of_subset ?_ hK).trans ?_
-    · have h0 : Tendsto (fun n : ℕ ↦ ENNReal.ofReal (1 / ((n : ℝ) + 1)) * μ.restrict V univ) atTop
-          (𝓝 0) := by
-        have := ENNReal.tendsto_ofReal tendsto_one_div_add_atTop_nhds_zero_nat
-        rw [ENNReal.ofReal_zero] at this
-        simpa using ENNReal.Tendsto.mul_const this (.inr (measure_ne_top (μ.restrict V) univ))
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ zero_le)
-        fun n ↦ ?_
-      dsimp only
-      rw [eLpNorm_one_eq_lintegral_eNorm ((hGi (hG'L n)).sub (hGi hG)).aestronglyMeasurable,
-        ← lintegral_const]
-      refine lintegral_mono fun x ↦ ?_
-      rw [← ofReal_norm]
-      refine ENNReal.ofReal_le_ofReal ?_
-      have h1 := hG'd n (u x)
-      rwa [dist_eq_norm] at h1
+    · refine tendsto_zero_of_le_const_mul (C := μ.restrict V univ ^ (1 : ℝ≥0∞).toReal⁻¹)
+        (by simpa using hfin.measure_univ_lt_top.ne)
+        (by simpa using ENNReal.tendsto_ofReal tendsto_one_div_add_atTop_nhds_zero_nat)
+        (.of_forall fun n ↦ eLpNorm_le_of_ae_bound
+          ((hGi (hG'L n)).sub (hGi hG)).aestronglyMeasurable (.of_forall fun x ↦ ?_))
+      simpa [dist_eq_norm] using hG'd n (u x)
     · refine liminf_le_of_frequently_le' (.of_forall fun n ↦ ?_)
       refine (variation_comp_le_of_contDiff (memLp_one_iff_integrable.2 huV)
         ((hG'c n).of_le (by simp)) (hG'L n)).trans ?_

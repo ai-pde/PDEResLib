@@ -106,6 +106,10 @@ theorem norm_sq_eq_sum (b : OrthonormalBasis ι ℝ E) (A : HSHom E F) :
 theorem norm_eval_le (v : E) (A : HSHom E F) : ‖eval v A‖ ≤ ‖A‖ * ‖v‖ := by
   simpa [eval_eq] using FrobeniusMultilinear.norm_ofFrobenius_apply_le A fun _ ↦ v
 
+/-- The operator norm is at most the Frobenius norm. -/
+theorem norm_le_norm_ofCLM (L : E →L[ℝ] F) : ‖L‖ ≤ ‖ofCLM E F L‖ :=
+  L.opNorm_le_bound (norm_nonneg _) fun v ↦ by simpa using norm_eval_le v (ofCLM E F L)
+
 /-- Composition with a continuous linear map on the values: `A ↦ L ∘ A`. -/
 def postcomp (L : F →L[ℝ] G) : HSHom E F →L[ℝ] HSHom E G :=
   (ofCLM E G : (E →L[ℝ] G) →L[ℝ] HSHom E G) ∘L

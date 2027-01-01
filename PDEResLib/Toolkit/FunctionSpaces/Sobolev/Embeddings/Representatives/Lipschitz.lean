@@ -64,9 +64,7 @@ theorem HasWeakFDeriv.exists_lipschitzWith_ae_eq {f : E → F} {Df : E → E →
   set φ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
   have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
     tendsto_bumpOfRadius_one_div_rOut E
-  have hloc : LocallyIntegrable f μ := by
-    have := (h.2 0).1
-    rwa [TopologicalSpace.Opens.coe_top, locallyIntegrableOn_univ] at this
+  have hloc : LocallyIntegrable f μ := locallyIntegrableOn_univ.1 (h.2 0).1
   -- the mollifications are `L`-Lipschitz
   have hlip : ∀ n, LipschitzWith L ((φ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) := by
     intro n
@@ -100,22 +98,16 @@ theorem enorm_le_eLpNorm_top_of_continuousOn [μ.IsOpenPosMeasure] {Ω : Topolog
     {g : E → F}
     (hgc : ContinuousOn g Ω) {x : E} (hx : x ∈ Ω) :
     ‖g x‖ₑ ≤ eLpNorm g ⊤ (μ.restrict Ω) := by
+  have _ := ‹BorelSpace E› -- not needed
   by_cases hgm : AEStronglyMeasurable g (μ.restrict Ω)
   swap
   · rw [eLpNorm_of_not_aestronglyMeasurable hgm]
     exact le_top
   rw [eLpNorm_exponent_top hgm]
-  by_contra h
-  rw [not_le] at h
-  set U := (Ω : Set E) ∩ g ⁻¹' {z | eLpNormEssSup g (μ.restrict Ω) < ‖z‖ₑ}
-  have hU : IsOpen U := hgc.isOpen_inter_preimage Ω.isOpen
-    (isOpen_lt continuous_const continuous_eNorm)
-  have hpos : 0 < μ U := hU.measure_pos μ ⟨x, hx, h⟩
-  have hae := ae_le_eLpNormEssSup (f := g) (μ := μ.restrict Ω)
-  have h0 : μ.restrict Ω U = 0 :=
-    measure_mono_null (fun y hy ↦ not_le.2 hy.2) (ae_iff.1 hae)
-  rw [Measure.restrict_apply hU.measurableSet, inter_eq_left.2 inter_subset_left] at h0
-  exact hpos.ne' h0
+  have h := Measure.eqOn_open_of_ae_eq (f := fun y ↦ ‖g y‖ₑ ⊔ eLpNormEssSup g (μ.restrict Ω))
+    (ae_le_eLpNormEssSup.mono fun _ ↦ sup_eq_right.2) Ω.isOpen
+    (hgc.eNorm.sup continuousOn_const) continuousOn_const hx
+  exact sup_eq_right.1 h
 
 /-- **`W^{1,∞}(E; F)` functions are Lipschitz**: every `f ∈ W^{1,∞}(E; F)` agrees a.e. with a
 function which is Lipschitz with constant `‖Df‖_{L^∞}` and bounded by `‖f‖_{L^∞}` everywhere. -/
@@ -126,11 +118,11 @@ theorem MemWkp.exists_lipschitzWith_ae_eq_top {f : E → F} (hf : MemWkp μ ⊤ 
     simpa only [restrict_top_eq] using hf.memLp_weakFDeriv le_rfl
   have hbound : ∀ᵐ x ∂μ, ‖weakFDeriv μ ⊤ f x‖ ≤
       ((eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) ⊤ μ).toNNReal : ℝ) := by
-    rw [← eLpNorm_weakFDeriv, ENNReal.coe_toNNReal_eq_toReal,
-      eLpNorm_exponent_top hD.aestronglyMeasurable]
-    filter_upwards [ae_le_eLpNormEssSup (f := weakFDeriv μ ⊤ f) (μ := μ)] with x hx
-    rw [← eLpNorm_exponent_top hD.aestronglyMeasurable] at hx ⊢
-    simpa only [toReal_eNorm] using ENNReal.toReal_mono hD.eLpNorm_ne_top hx
+    have hne := hD.eLpNorm_ne_top
+    rw [eLpNorm_exponent_top hD.aestronglyMeasurable] at hne
+    rw [← eLpNorm_weakFDeriv, eLpNorm_exponent_top hD.aestronglyMeasurable]
+    exact (ae_le_eLpNormEssSup (f := weakFDeriv μ ⊤ f)).mono fun x hx ↦
+      NNReal.coe_le_coe.2 (ENNReal.le_toNNReal_of_coe_le (p := ‖weakFDeriv μ ⊤ f x‖₊) hx hne)
   obtain ⟨g, hg, hgf⟩ := (hf.hasWeakFDeriv_weakFDeriv le_rfl).exists_lipschitzWith_ae_eq hbound
   refine ⟨g, hg, hgf, fun x ↦ ?_⟩
   have h := enorm_le_eLpNorm_top_of_continuousOn (μ := μ) (Ω := ⊤) hg.continuous.continuousOn

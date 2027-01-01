@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderBound
 
 /-!
@@ -42,10 +43,8 @@ theorem HolderBound.segmentAverage {α M : ℝ} {g : E → F} {S T : Set E} {w :
   have hI : ∀ {t : ℝ}, t ∈ uIoc (0 : ℝ) 1 → t ∈ Icc (0 : ℝ) 1 := fun ht ↦ by
     rw [uIoc_of_le zero_le_one] at ht
     exact Ioc_subset_Icc_self ht
-  have hint : ∀ x ∈ T, IntervalIntegrable (fun t : ℝ ↦ g (x + t • w)) volume 0 1 := fun x hx ↦ by
-    refine ContinuousOn.intervalIntegrable ?_
-    rw [uIcc_of_le zero_le_one]
-    exact hgc.comp (by fun_prop) fun t ht ↦ hT x hx t ht
+  have hint : ∀ x ∈ T, IntervalIntegrable (fun t : ℝ ↦ g (x + t • w)) volume 0 1 := fun x hx ↦
+    (hgc.comp (by fun_prop) (hT x hx)).intervalIntegrable_of_Icc zero_le_one
   refine ⟨hg.nonneg, fun x hx ↦ ?_, fun x hx y hy ↦ ?_⟩
   · refine (intervalIntegral.norm_integral_le_of_norm_le_const fun t ht ↦
       hg.norm_le _ (hT x hx t (hI ht))).trans_eq ?_
@@ -108,17 +107,8 @@ theorem integral_translate_sub_mul {g φ : E → ℝ} (hg : Integrable g μ)
   have hDc : HasCompactSupport fun x ↦ fderiv ℝ φ x w := hφc.fderiv_apply ℝ w
   -- the average of the derivative of the test function
   have h1 : ∀ x, ∫ t in (0 : ℝ)..1, fderiv ℝ φ (x + -(t • w)) w = φ x - φ (x + -w) := fun x ↦ by
-    have h2 : ∀ t : ℝ, HasDerivAt (fun t : ℝ ↦ φ (x + t • -w)) (-fderiv ℝ φ (x + t • -w) w) t :=
-      fun t ↦ by
-        have h3 : HasDerivAt (fun t : ℝ ↦ x + t • -w) (-w) t := by
-          simpa using ((hasDerivAt_id t).smul_const (-w)).const_add x
-        rw [← map_neg]
-        exact (hφ.differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt t h3
-    have h4 := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := 1) (fun t _ ↦ h2 t)
-      ((hD.comp (by fun_prop : Continuous fun t : ℝ ↦ x + t • -w)).neg.intervalIntegrable 0 1)
-    rw [intervalIntegral.integral_neg] at h4
-    simp only [one_smul, zero_smul, smul_neg, neg_zero, add_zero] at h4
-    linarith
+    simpa using congrArg Neg.neg (SegmentFTC.integral_segment_eq_sub isOpen_univ hφ.contDiffOn
+      (x := x) (y := x + -w) fun _ _ ↦ mem_univ _)
   obtain ⟨C, hC⟩ := hDc.exists_bound_of_continuous hD
   obtain ⟨C', hC'⟩ := hφc.exists_bound_of_continuous hφ.continuous
   have h2 : IsFiniteMeasure (volume.restrict (uIoc (0 : ℝ) 1)) := ⟨by simp [uIoc]⟩

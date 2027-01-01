@@ -3,7 +3,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.TranslationEstimate
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Calculus.DensityGeneral
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Calculus.Multiplier
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Interpolation.Translation
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Space
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Limits
 
 /-!
 # Density of test functions in `W^{s,p}(E)`
@@ -71,19 +71,6 @@ local notation "lsm" => ContinuousLinearMap.lsmul ℝ ℝ
 /-! ### Mollification converges in the seminorm -/
 
 section Mollification
-
-omit [CompleteSpace G] in
-/-- The increments of a mollification are the mollification of the increments:
-`(ρ ⋆ g)(x + h) - (ρ ⋆ g)(x) = (ρ ⋆ (g(· + h) - g))(x)`. -/
-theorem normed_convolution_comp_add_sub (φ : ContDiffBump (0 : E)) {g : E → G}
-    (hg : LocallyIntegrable g μ) (h x : E) :
-    (φ.normed μ ⋆[lsm, μ] g) (x + h) - (φ.normed μ ⋆[lsm, μ] g) x =
-      (φ.normed μ ⋆[lsm, μ] fun y ↦ g (y + h) - g y) x := by
-  have hex := (φ.hasCompactSupport_normed (μ := μ)).convolutionExists_left lsm
-    φ.continuous_normed hg
-  simp only [convolution_def]
-  rw [← integral_sub (hex (x + h)) (hex x)]
-  simp only [ContinuousLinearMap.lsmul_apply, smul_sub, add_sub_right_comm]
 
 /-- **Mollification converges in the Gagliardo seminorm** on the whole space: for an additive Haar
 measure `μ`, `1 ≤ p < ∞`, every real order `s` and `g ∈ Lᵖ(E; G)` with `[g]_{W^{s,p}(E)} < ∞`,
@@ -201,6 +188,22 @@ end Cutoff
 
 section Truncation
 
+omit [NormedSpace ℝ G] [CompleteSpace G] in
+/-- If `v ∈ L^p` and `k(h) = min(L ‖h‖, M) ‖h‖^{-(s + n/p)}`, `0 < s < 1`, then
+`(x, y) ↦ ‖v(y)‖ k(x - y)` is in `L^p(E × E)`. -/
+private theorem memLp_norm_mul_fracLipKernel (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hs₀ : 0 < s)
+    (hs₁ : s < 1) {L M : ℝ} (hL : 0 ≤ L) (hM : 0 ≤ M) {v : E → G} (hv : MemLp v p μ) :
+    MemLp (fun z : E × E ↦ ‖v z.2‖ * ‖fracLipKernel (E := E) p s L M (z.1 - z.2)‖) p
+      (μ.prod μ) := by
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
+  have hk := (measurable_fracLipKernel (E := E) p s L M).stronglyMeasurable
+  refine (memLp_iff_eLpNorm_of_ne_zero hp0).2 ((eLpNorm_prod_le_of_le_mul hp0 hp' le_rfl
+    (hv.aestronglyMeasurable.comp_snd.norm.mul (hk.comp_measurable
+      (measurable_fst.sub measurable_snd)).aestronglyMeasurable.norm)
+    hv.aestronglyMeasurable hk (ae_of_all _ fun z ↦ ?_)).trans_lt (ENNReal.mul_lt_top
+      hv.eLpNorm_lt_top (eLpNorm_fracLipKernel_lt_top μ hp0 hp' hs₀ hs₁ hL hM)))
+  simp
+
 omit [CompleteSpace G] in
 /-- **Truncation in `W^{s,p}(E)`**, `0 < s < 1`, `1 ≤ p < ∞`: let `χ` be `L`-Lipschitz with
 `χ 0 = 1` and `|χ| ≤ M`, and `c i → 0`. For `v ∈ Lᵖ(E; G)` with `[v]_{W^{s,p}(E)} < ∞`, the
@@ -245,16 +248,8 @@ theorem tendsto_cutoff_smul_sub {χ : E → ℝ} {L : ℝ≥0} (hχ : LipschitzW
   simp only [hw, fracDiffENorm_univ]
   have hQ : MemLp (fracDiffQuot p s v) p (μ.prod μ) := by
     simpa using memLp_fracDiffQuot (Ω := univ) hp0 (by simpa using hvs.lt_top)
-  set k := fracLipKernel (E := E) p s L (2 * (M + 1))
-  have hk : StronglyMeasurable k := (measurable_fracLipKernel _ _ _ _).stronglyMeasurable
-  have hK : MemLp (fun z : E × E ↦ ‖v z.2‖ * ‖k (z.1 - z.2)‖) p (μ.prod μ) := by
-    have hKm : AEStronglyMeasurable (fun z : E × E ↦ ‖v z.2‖ * ‖k (z.1 - z.2)‖) (μ.prod μ) :=
-      hv.aestronglyMeasurable.comp_snd.norm.mul (hk.comp_measurable
-        (measurable_fst.sub measurable_snd)).aestronglyMeasurable.norm
-    exact (memLp_iff_eLpNorm_of_ne_zero hp0).2 ((eLpNorm_prod_le_of_le_mul hp0 hp' le_rfl hKm
-      hv.aestronglyMeasurable hk (ae_of_all _ fun z ↦ by
-        rw [norm_mul, norm_norm, norm_norm])).trans_lt (ENNReal.mul_lt_top hv.eLpNorm_lt_top
-          (eLpNorm_fracLipKernel_lt_top μ hp0 hp' hs₀ hs₁ L.coe_nonneg (by linarith))))
+  have hK := memLp_norm_mul_fracLipKernel hp hp' hs₀ hs₁ L.coe_nonneg
+    (by linarith : 0 ≤ 2 * (M + 1)) hv
   refine ⟨tendsto_eLpNorm_zero_of_dominated hp' hm (hv.norm.const_mul (M + 1))
       (fun i ↦ ae_of_all _ fun x ↦ ?_) (ae_of_all _ hlim),
     tendsto_eLpNorm_zero_of_dominated hp' (fun i ↦ (hm i).fracDiffQuot p s)
@@ -383,33 +378,20 @@ theorem exists_testFunction_tendsto_fracDiffENorm (hp : 1 ≤ p) (hp' : p ≠ �
       Tendsto (fun i ↦ fracDiffENorm μ univ p s (fun x ↦ φ i x - f x)) atTop (𝓝 0) := by
   have hk : ⌊s⌋₊ = 0 := Nat.floor_eq_zero.2 hs₁
   have hσ : Int.fract s = s := Int.fract_eq_self.2 ⟨hs₀.le, hs₁⟩
+  have hE (φ : E → F) : (fun x ↦ iteratedFDeriv ℝ 0 φ x - weakIteratedFDeriv μ ⊤ 0 f x) =
+      fun x ↦ (continuousMultilinearCurryFin0 ℝ E F).symm (φ x - f x) :=
+    funext fun x ↦ iteratedFDeriv_zero_sub_weakIteratedFDeriv_zero ..
   have hW : MemWsp μ ⊤ p s f := by
     refine ⟨by rw [hk]; exact memWkp_zero_iff.2 (by simpa using hf), fun _ ↦ ?_⟩
     rw [hk, hσ, weakIteratedFDeriv_zero, Opens.coe_top, fracDiffENorm_linearIsometryEquiv_comp
       (continuousMultilinearCurryFin0 ℝ E F).symm f]
     exact hfs.lt_top
   obtain ⟨φ, h1, h2⟩ := hW.exists_testFunction_tendsto hp hp'
-  have h2 := h2 (by rw [hσ]; exact hs₀.ne')
-  rw [hσ] at h2
   have h1 := h1 _ le_rfl
-  revert h1 h2
-  generalize ⌊s⌋₊ = k at hk ⊢
-  subst hk
-  intro h2 h1
-  have e0 : ∀ i, (fun x ↦ iteratedFDeriv ℝ 0 (φ i) x - weakIteratedFDeriv μ ⊤ 0 f x) =
-      fun x ↦ (continuousMultilinearCurryFin0 ℝ E F).symm (φ i x - f x) := fun i ↦
-    funext fun x ↦ iteratedFDeriv_zero_sub_weakIteratedFDeriv_zero ..
-  have e1 : ∀ i, eLpNorm (fun x ↦ iteratedFDeriv ℝ 0 (φ i) x - weakIteratedFDeriv μ ⊤ 0 f x) p μ =
-      eLpNorm (fun x ↦ φ i x - f x) p μ := fun i ↦
-    by rw [e0, eLpNorm_linearIsometryEquiv_comp]
-  have e2 : ∀ i, fracDiffENorm μ univ p s
-      (fun x ↦ iteratedFDeriv ℝ 0 (φ i) x - weakIteratedFDeriv μ ⊤ 0 f x) =
-      fracDiffENorm μ univ p s (fun x ↦ φ i x - f x) := fun i ↦
-    by
-      rw [e0]
-      exact fracDiffENorm_linearIsometryEquiv_comp
-        (continuousMultilinearCurryFin0 ℝ E F).symm _
-  simp only [e1, e2] at h1 h2
+  have h2 := h2 (hσ.symm ▸ hs₀.ne')
+  rw [hσ] at h2
+  rw [hk] at h1 h2
+  simp only [hE, eLpNorm_linearIsometryEquiv_comp, fracDiffENorm_linearIsometryEquiv_comp] at h1 h2
   exact ⟨φ, h1, h2⟩
 
 end Density
@@ -432,67 +414,30 @@ theorem WspSpace.dense_setOf_testFunction (hp : p ≠ ⊤) :
   set k := ⌊s⌋₊
   obtain ⟨φ, h1, h2⟩ := u.memWsp.exists_testFunction_tendsto hp1 hp
   have hφ : ∀ n, MemWsp μ ⊤ p s (φ n) := fun n ↦ memWsp_testFunction hp1 hp (φ n)
-  have hw : ∀ n, (WspSpace.ofMemWsp (hφ n) : E → F) =ᵐ[μ] φ n := fun n ↦ by
-    simpa using WspSpace.coeFn_ofMemWsp (hφ n)
-  refine mem_closure_of_tendsto (f := fun n ↦ WspSpace.ofMemWsp (hφ n)) (b := atTop) ?_
-    (Eventually.of_forall fun n ↦ ⟨φ n, hw n⟩)
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun n ↦ WspSpace.norm_le_add _) ?_
-  rw [← add_zero (0 : ℝ)]
-  have hc : ∀ v : WspSpace μ ⊤ p s F, (v.toWkpSpace : E → F) = v := fun v ↦ rfl
-  have hw' : ∀ n, (WspSpace.ofMemWsp (hφ n) : E → F) =ᵐ[μ.restrict (⊤ : Opens E)] φ n :=
+  have hw : ∀ n, (WspSpace.ofMemWsp (hφ n) : E → F) =ᵐ[μ.restrict (⊤ : Opens E)] φ n :=
     fun n ↦ WspSpace.coeFn_ofMemWsp (hφ n)
-  refine Tendsto.add ?_ ?_
-  · -- the `W^{k,p}` part
-    simp only [WspSpace.toWkpSpace_sub]
-    rw [← tendsto_iff_norm_sub_tendsto_zero, WkpSpace.tendsto_iff_eLpNorm]
-    intro j hj
-    have e : ∀ n, eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ ⊤ j u x)
-        p μ = eLpNorm (fun x ↦ weakIteratedFDeriv μ ⊤ j (WspSpace.ofMemWsp (hφ n)).toWkpSpace x -
-          weakIteratedFDeriv μ ⊤ j u.toWkpSpace x) p (μ.restrict (⊤ : Opens E)) := fun n ↦ by
-      rw [hc, hc]
-      simp only [restrict_top_eq]
-      refine eLpNorm_congr_ae ?_
-      have h₁ := weakIteratedFDeriv_congr_ae (j := j) (hw' n)
-      have h₂ := weakIteratedFDeriv_testFunction_ae_eq (μ := μ) (φ n) j
-      simp only [restrict_top_eq] at h₁ h₂
-      filter_upwards [h₁, h₂] with x hx₁ hx₂
-      rw [hx₁, hx₂]
-    exact (h1 j hj).congr e
-  · -- the fractional part, through the homogeneous seminorm
-    by_cases hσ : Int.fract s = 0
-    · simp only [WspSpace.fracDiffQuotLp_of_fract_eq_zero hσ, norm_zero]
-      exact tendsto_const_nhds
-    set T : (E [×k]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F k :=
-      (FrobeniusMultilinear.continuousLinearEquiv E F k).symm.toContinuousLinearMap
-    have hb : ∀ n, homogeneousWspENorm μ ⊤ p s ⇑(WspSpace.ofMemWsp (hφ n) - u) ≤
-        ‖T‖ₑ * fracDiffENorm μ univ p (Int.fract s)
-          (fun x ↦ iteratedFDeriv ℝ k (φ n) x - weakIteratedFDeriv μ ⊤ k u x) := by
-      intro n
-      have hae : (⇑(WspSpace.ofMemWsp (hφ n) - u) : E → F) =ᵐ[μ.restrict (⊤ : Opens E)]
-          ⇑(φ n) - ⇑u := by
-        filter_upwards [Lp.coeFn_sub (WspSpace.ofMemWsp (hφ n)).toLp u.toLp, hw' n] with x h₁ h₂
-        rw [Pi.sub_apply, ← h₂, ← Pi.sub_apply, ← h₁]
-        rfl
-      have hg : MemWkp μ ⊤ p k (⇑(φ n) - ⇑u) :=
-        (memWkp_testFunction (φ n)).sub u.memWsp.memWkp
-      rw [homogeneousWspENorm_congr_ae hae,
-        homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, hg.hasWeakFTaylorSeriesUpTo⟩]
-      refine (fracDiffENorm_continuousLinearMap_comp_le T _).trans_eq ?_
-      congr 1
-      have h₁ := (memWkp_testFunction (μ := μ) (p := p) (k := k) (φ n)).weakIteratedFDeriv_sub
-        u.memWsp.memWkp le_rfl
-      have h₂ := weakIteratedFDeriv_testFunction_ae_eq (μ := μ) (φ n) k
-      refine fracDiffENorm_congr_ae ?_
-      filter_upwards [h₁, h₂] with x hx₁ hx₂
-      rw [hx₁, Pi.sub_apply, hx₂]
-    have hlim : Tendsto (fun n ↦ homogeneousWspENorm μ ⊤ p s
-        ⇑(WspSpace.ofMemWsp (hφ n) - u)) atTop (𝓝 0) :=
-      tendsto_zero_of_le_const_mul eNorm_ne_top (h2 hσ) (.of_forall hb)
-    have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hlim
-    refine this.congr fun n ↦ ?_
-    simp only [comp_apply, ← WspSpace.enorm_fracDiffQuotLp hσ]
+  refine mem_closure_of_tendsto (f := fun n ↦ WspSpace.ofMemWsp (hφ n)) (b := atTop) ?_
+    (Eventually.of_forall fun n ↦ ⟨φ n, by simpa using hw n⟩)
+  have hW : Tendsto (fun n ↦ (WspSpace.ofMemWsp (hφ n)).toWkpSpace) atTop (𝓝 u.toWkpSpace) := by
+    refine WkpSpace.tendsto_iff_eLpNorm.2 fun j hj ↦ (h1 j hj).congr fun n ↦ ?_
+    have h := (weakIteratedFDeriv_congr_ae (j := j) (hw n)).trans
+      (weakIteratedFDeriv_testFunction_ae_eq (μ := μ) (φ n) j)
+    refine ((eLpNorm_congr_ae (h.sub .rfl)).trans ?_).symm
+    simp only [restrict_top_eq]
     rfl
+  by_cases hσ : Int.fract s = 0
+  · refine WspSpace.tendsto_iff.2 ⟨hW, ?_⟩
+    simpa only [WspSpace.fracDiffQuotLp_of_fract_eq_zero hσ] using tendsto_const_nhds
+  set T : (E [×k]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F k :=
+    (FrobeniusMultilinear.continuousLinearEquiv E F k).symm.toContinuousLinearMap
+  refine (WspSpace.tendsto_iff_homogeneousWspENorm hσ).2 ⟨hW, tendsto_zero_of_le_const_mul
+    (eNorm_ne_top (x := T)) (h2 hσ) (.of_forall fun n ↦ ?_)⟩
+  have hφk : MemWkp μ ⊤ p k (φ n) := memWkp_testFunction (φ n)
+  rw [homogeneousWspENorm_congr_ae ((hw n).sub .rfl), homogeneousWspENorm_of_fract_ne_zero hσ
+    ⟨_, (hφk.sub u.memWsp.memWkp).hasWeakFTaylorSeriesUpTo⟩]
+  refine (fracDiffENorm_continuousLinearMap_comp_le T _).trans_eq (congrArg _ ?_)
+  exact fracDiffENorm_congr_ae ((hφk.weakIteratedFDeriv_sub u.memWsp.memWkp le_rfl).trans
+    ((weakIteratedFDeriv_testFunction_ae_eq (φ n) k).sub .rfl))
 
 end Bundled
 

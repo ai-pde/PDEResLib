@@ -215,8 +215,8 @@ theorem exists_hasFDerivAt_of_fwdDiff_two [FiniteDimensional ℝ E] {s r : ℝ} 
     refine h3.trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
     have b1 : 0 ≤ 2 * (r / 4)⁻¹ * N := by positivity
     have b2 : 0 ≤ (r / 2) ^ (s - 1) / (2 ^ s - 2) * A := by positivity
-    calc _ = 2 * (r / 4)⁻¹ * A + (r / 2) ^ (s - 1) / (2 ^ s - 2) * N := by ring
-      _ ≤ C₂ * (A + N) := by rw [hC₂]; linarith
+    rw [hC₂, mul_div_assoc]
+    linarith
   obtain ⟨p, hp, hp'⟩ := exists_hasFDerivAt_of_mixed_difference (α := s - 1) (ρ := r / 4)
     (K := C₁ * N) (by linarith) (by positivity) (by positivity) isOpen_ball hL
     fun y hy h k hh hk ↦ abs_mixed_difference_le hs1 hs2 hN h2
@@ -478,9 +478,7 @@ theorem abs_fwdDiff_two_le_of_three {s γ r : ℝ} (hγ0 : 0 < γ) (hγ2 : γ < 
   refine ⟨4 * ((r / 8 / 2) ^ γ)⁻¹ + 4 / (4 - 2 ^ γ), by positivity,
     fun u x₀ A N hA hN huA h3 h hh y hy ↦ ?_⟩
   rcases eq_or_ne h 0 with rfl | h0
-  · rw [fwdDiff_iter_two_apply]
-    simp only [smul_zero, add_zero]
-    rw [show u y - 2 * u y + u y = 0 by ring, abs_zero]
+  · rw [show Δ_[(0 : E)]^[2] u y = 0 by simp [fwdDiff], abs_zero]
     positivity
   have hsub : closedBall y (((2 : ℕ) : ℝ) * (r / 8)) ⊆ ball x₀ r := fun z hz ↦ by
     rw [mem_closedBall] at hz
@@ -490,10 +488,8 @@ theorem abs_fwdDiff_two_le_of_three {s γ r : ℝ} (hγ0 : 0 < γ) (hγ2 : γ < 
   refine (abs_fwdDiff_iter_le_of_succ (m := 2) (γ := γ) (ρ := r / 8) (A := A) (B := N)
     hγ0.le (by exact_mod_cast hγ2) (by positivity) hA hN (fun z hz ↦ huA z (hsub hz))
     (fun h hh z hz ↦ (h3 h (by linarith) z (hsub hz)).trans ?_) h0 hh).trans ?_
-  · refine mul_le_mul_of_nonneg_left ?_ hN
-    rcases eq_or_ne h 0 with rfl | h0
-    · rw [norm_zero, Real.zero_rpow (by linarith), Real.zero_rpow hγ0.ne']
-    · exact Real.rpow_le_rpow_of_exponent_ge (norm_pos_iff.2 h0) (by linarith) hγs
+  · exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_ge_of_imp (norm_nonneg h)
+      (by linarith) hγs fun _ h ↦ absurd h (hγ0.trans_le hγs).ne') hN
   · refine mul_le_mul_of_nonneg_right ?_ (by positivity)
     have b1 : 0 ≤ 4 * ((r / 8 / 2) ^ γ)⁻¹ * N := by positivity
     have b2 : 0 ≤ 4 / (4 - 2 ^ γ) * A := by positivity
@@ -577,9 +573,7 @@ theorem contDiffHolderOn_two_of_fwdDiff_three [FiniteDimensional ℝ E] {s r : �
           C₂ * (c₁ + 5000) * (A + N) * ‖e‖ * ‖y - y'‖ ^ (s - 2) := by
     intro e
     have a1 : ∀ y ∈ ball x₀ (r / 256), |fderiv ℝ u y e| ≤ c₁ * (A + N) * ‖e‖ := fun y hy ↦ by
-      refine ((fderiv ℝ u y).le_opNorm e).trans ?_
-      exact mul_le_mul_of_nonneg_right (hDu y (ball_subset_ball (by linarith) hy)).2
-        (norm_nonneg e)
+      exact (fderiv ℝ u y).le_of_opNorm_le (hDu y (ball_subset_ball (by linarith) hy)).2 e
     have a2 : ∀ h : E, ‖h‖ < r / 256 → ∀ y ∈ ball x₀ (r / 256),
         |Δ_[h]^[2] (fun z ↦ fderiv ℝ u z e) y| ≤ 5000 * N * ‖e‖ * ‖h‖ ^ (s - 1) :=
       fun h hh y hy ↦ abs_fwdDiff_two_fderiv_apply_le hs2.le hs3.le hN h3
@@ -589,15 +583,12 @@ theorem contDiffHolderOn_two_of_fwdDiff_three [FiniteDimensional ℝ E] {s r : �
     rw [div_div, show (256 : ℝ) * 8 = 2048 by norm_num] at f1 f2
     refine ⟨fun y hy ↦ ⟨(f1 y hy).1, (f1 y hy).2.trans ?_⟩, fun y hy y' hy' ↦
       (f2 y hy y' hy').trans ?_⟩
-    · have b : 5000 * N * ‖e‖ ≤ 5000 * (A + N) * ‖e‖ := by gcongr; linarith
-      calc _ ≤ C₂ * (c₁ * (A + N) * ‖e‖ + 5000 * (A + N) * ‖e‖) := by gcongr
-        _ = _ := by ring
+    · have b : 0 ≤ C₂ * (5000 * A * ‖e‖) := by positivity
+      linarith
     · rw [show s - 1 - 1 = s - 2 by ring]
       refine mul_le_mul_of_nonneg_right ?_ (by positivity)
       have b1 : 0 ≤ C₂ * (c₁ * (A + N) * ‖e‖ + 5000 * A * ‖e‖) := by positivity
-      calc C₂ * (5000 * N * ‖e‖) ≤
-            C₂ * (5000 * N * ‖e‖) + C₂ * (c₁ * (A + N) * ‖e‖ + 5000 * A * ‖e‖) := by linarith
-        _ = _ := by ring
+      linarith
   obtain ⟨g1, g2, g3⟩ := contDiffHolderOn_two_of_forall_fderiv_apply isOpen_ball
     (by linarith : 0 < s - 2) (by positivity : 0 ≤ C₂ * (c₁ + 5000) * (A + N))
     (fun y hy ↦ (hDu y (hsubU hy)).1.differentiableWithinAt) (fun e ↦ (hg e).1) fun e ↦ (hg e).2

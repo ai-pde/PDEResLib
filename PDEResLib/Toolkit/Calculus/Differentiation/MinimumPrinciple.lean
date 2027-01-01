@@ -27,13 +27,11 @@ namespace Toolkit.Calculus
 neighbourhood of `s` and `f'(s) = d`, then `d ≤ 0`. -/
 theorem HasDerivAt.nonpos_of_pos_left {f : ℝ → ℝ} {d s : ℝ} (hf : HasDerivAt f d s)
     (h0 : f s = 0) (hpos : ∀ᶠ τ in 𝓝[<] s, 0 < f τ) : d ≤ 0 := by
-  have ht := (hasDerivWithinAt_iff_tendsto_slope.1 (hf.hasDerivWithinAt (s := Iio s)))
-  have hset : Iio s \ {s} = Iio s := Set.sdiff_singleton_eq_self (by simp)
-  rw [hset] at ht
-  refine le_of_tendsto ht ?_
+  refine le_of_tendsto ((hasDerivWithinAt_iff_tendsto_slope' self_notMem_Iio).1
+    (hf.hasDerivWithinAt (s := Iio s))) ?_
   filter_upwards [hpos, self_mem_nhdsWithin] with τ hτ hτs
   rw [slope_def_field, h0, sub_zero]
-  exact div_nonpos_of_nonneg_of_nonpos hτ.le (by linarith [mem_Iio.1 hτs])
+  exact div_nonpos_of_nonneg_of_nonpos hτ.le (sub_nonpos.2 (mem_Iio.1 hτs).le)
 
 /-- **The second-derivative test**: at a local minimum `x₀` of a function `g` that is `C²` at
 `x₀`, `D²g(x₀)(e, e) = ∂_e(∂_e g)(x₀) ≥ 0` for every `e`. -/

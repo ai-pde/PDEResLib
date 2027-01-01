@@ -77,41 +77,24 @@ theorem exists_kernel_le : ∃ A : ℝ≥0∞, A ≠ ⊤ ∧ ∀ (δ : ℝ), 0 <
     ∀ x z : EuclideanSpace ℝ (Fin n), ‖kernel n δ x‖ₑ * volume (cube z (2 * δ)) ≤ A := by
   set B := volume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) 1)
   have hB0 : B ≠ 0 := (Metric.measure_closedBall_pos volume _ one_pos).ne'
-  have hBt : B ≠ ⊤ := measure_closedBall_lt_top.ne
   refine ⟨ENNReal.ofReal (8 ^ n) / B, ENNReal.div_ne_top ENNReal.ofReal_ne_top hB0,
     fun δ hδ x z ↦ ?_⟩
-  have hr : (bump n δ).rIn = δ / 2 := by simp only [bump, hδ, dite_eq_left]
-  have hvol : volume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (δ / 2)) =
-      ENNReal.ofReal ((δ / 2) ^ n) * B := by
-    have := Measure.addHaar_closedBall' (volume : Measure (EuclideanSpace ℝ (Fin n))) 0
-      (half_pos hδ).le
-    simpa using this
-  have h1 : ‖kernel n δ x‖ₑ ≤ (ENNReal.ofReal ((δ / 2) ^ n) * B)⁻¹ := by
-    have h2 := (bump n δ).normed_le_div_measure_closedBall_rIn volume x
-    rw [hr, measureReal_def, hvol] at h2
-    have h3 : 0 < (ENNReal.ofReal ((δ / 2) ^ n) * B).toReal :=
-      ENNReal.toReal_pos (mul_ne_zero (ENNReal.ofReal_pos.2 (by positivity)).ne' hB0)
-        (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hBt)
-    rw [Real.eNorm_eq_ofReal (kernel_nonneg δ x)]
-    refine (ENNReal.ofReal_le_ofReal h2).trans_eq ?_
-    rw [one_div, ENNReal.ofReal_inv_of_pos h3, ENNReal.ofReal_toReal
-      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hBt)]
-  rw [volume_cube z (by positivity)]
-  have h4 : ENNReal.ofReal ((2 * (2 * δ)) ^ n) =
-      ENNReal.ofReal (8 ^ n) * ENNReal.ofReal ((δ / 2) ^ n) := by
-    rw [← ENNReal.ofReal_mul (by positivity), ← mul_pow]
-    congr 2
-    ring
-  have h5 : ENNReal.ofReal ((δ / 2) ^ n) ≠ 0 := (ENNReal.ofReal_pos.2 (by positivity)).ne'
-  calc ‖kernel n δ x‖ₑ * ENNReal.ofReal ((2 * (2 * δ)) ^ n)
-      ≤ (ENNReal.ofReal ((δ / 2) ^ n) * B)⁻¹ *
-          (ENNReal.ofReal (8 ^ n) * ENNReal.ofReal ((δ / 2) ^ n)) := by rw [h4]; gcongr
-    _ = ENNReal.ofReal (8 ^ n) * B⁻¹ *
-          (ENNReal.ofReal ((δ / 2) ^ n) * (ENNReal.ofReal ((δ / 2) ^ n))⁻¹) := by
-        rw [ENNReal.mul_inv (.inl h5) (.inl ENNReal.ofReal_ne_top)]; ring
-    _ = ENNReal.ofReal (8 ^ n) / B := by
-        rw [ENNReal.mul_inv_cancel h5 ENNReal.ofReal_ne_top, mul_one, ENNReal.div_eq_inv_mul,
-          mul_comm]
+  set v := volume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (δ / 2)) with hv
+  have hv0 : v ≠ 0 := (Metric.measure_closedBall_pos volume _ (half_pos hδ)).ne'
+  have h1 : ‖kernel n δ x‖ₑ ≤ v⁻¹ := by
+    have h := (bump n δ).normed_le_div_measure_closedBall_rIn volume x
+    rw [show (bump n δ).rIn = δ / 2 by simp only [bump, hδ, dite_eq_left], one_div] at h
+    rw [Real.eNorm_eq_ofReal (kernel_nonneg δ x),
+      ← ENNReal.ofReal_toReal (ENNReal.inv_ne_top.2 hv0), ENNReal.toReal_inv]
+    exact ENNReal.ofReal_le_ofReal h
+  refine (mul_le_mul_left h1 _).trans
+    ((ENNReal.inv_mul_le_iff hv0 measure_closedBall_lt_top.ne).2 (le_of_eq ?_))
+  rw [hv, Measure.addHaar_closedBall' _ _ (half_pos hδ).le, volume_cube z (by positivity),
+    finrank_euclideanSpace_fin, mul_assoc,
+    ENNReal.mul_div_cancel hB0 measure_closedBall_lt_top.ne, ← ENNReal.ofReal_mul (by positivity),
+    ← mul_pow]
+  congr 2
+  ring
 
 omit [NormedSpace ℝ F] in
 /-- Functions integrable on cubes are locally integrable. -/
@@ -194,47 +177,40 @@ theorem setLIntegral_cube_le_of_average {H : EuclideanSpace ℝ (Fin n) → ℝ�
     (hH : AEMeasurable H) {δ : ℝ} (hδ : 0 < δ) {B : ℝ≥0∞}
     (h : ∀ z, ∫⁻ x in cube z δ, H x ≤ B * volume (cube z δ)) (c : EuclideanSpace ℝ (Fin n))
     (r : ℝ) : ∫⁻ x in cube c r, H x ≤ B * volume (cube c (r + δ)) := by
-  set V := volume (cube (0 : EuclideanSpace ℝ (Fin n)) δ)
-  have hV (z : EuclideanSpace ℝ (Fin n)) : volume (cube z δ) = V := by
-    change volume (cube z δ) = volume (cube 0 δ)
+  set Q := cube (0 : EuclideanSpace ℝ (Fin n)) δ
+  have hV (z : EuclideanSpace ℝ (Fin n)) : volume (cube z δ) = volume Q := by
     rw [volume_cube z hδ.le, volume_cube 0 hδ.le]
-  have hV0 : V ≠ 0 := (volume_cube_pos 0 hδ).ne'
-  have hVt : V ≠ ⊤ := volume_cube_ne_top 0 δ
-  have hsymm (x z : EuclideanSpace ℝ (Fin n)) : x ∈ cube z δ ↔ z ∈ cube x δ :=
-    forall_congr' fun i ↦ by rw [abs_sub_comm]
-  have hP : MeasurableSet
-      {p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) | p.1 ∈ cube p.2 δ} := by
-    have : {p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) | p.1 ∈ cube p.2 δ} =
-        ⋂ i, {p | |p.1 i - p.2 i| < δ} := by ext; simp [cube]
-    rw [this]
-    exact (isOpen_iInter_of_finite fun i ↦ isOpen_lt (by fun_prop) continuous_const).measurableSet
-  set G := (cube c r).indicator H
-  have hG : AEMeasurable G := hH.indicator (measurableSet_cube c r)
-  refine (ENNReal.mul_le_mul_iff_right hV0 hVt).1 ?_
-  calc V * ∫⁻ x in cube c r, H x = ∫⁻ x, ∫⁻ z, (cube z δ).indicator G x := by
-        rw [← lintegral_indicator (measurableSet_cube c r), ← lintegral_const_mul'' _ hG]
-        refine lintegral_congr fun x ↦ ?_
-        rw [← hV x, mul_comm, ← setLIntegral_const, ← lintegral_indicator (measurableSet_cube x δ)]
-        exact lintegral_congr fun z ↦ by by_cases hz : z ∈ cube x δ <;> simp [hz, hsymm x z]
-    _ = ∫⁻ z, ∫⁻ x in cube z δ, G x := by
-        have hGm : AEMeasurable (Function.uncurry fun x z ↦ (cube z δ).indicator G x)
-            (volume.prod volume) :=
-          (hG.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst).indicator hP
-        rw [lintegral_lintegral_swap hGm]
-        exact lintegral_congr fun z ↦ lintegral_indicator (measurableSet_cube z δ) _
-    _ ≤ ∫⁻ z, (cube c (r + δ)).indicator (fun _ ↦ B * V) z := by
-        refine lintegral_mono fun z ↦ ?_
-        by_cases hz : z ∈ cube c (r + δ)
-        · rw [indicator_of_mem hz, ← hV z]
-          exact (lintegral_mono (indicator_le_self _ _)).trans (h z)
-        · rw [indicator_of_notMem hz]
-          refine (setLIntegral_eq_zero (measurableSet_cube z δ) fun x hx ↦ ?_).le
-          refine indicator_of_notMem (fun hxc ↦ hz fun i ↦ ?_) _
-          calc |z i - c i| ≤ |z i - x i| + |x i - c i| := abs_sub_le _ _ _
-            _ < δ + r := add_lt_add ((hsymm x z).1 hx i) (hxc i)
-            _ = r + δ := add_comm _ _
-    _ = V * (B * volume (cube c (r + δ))) := by
-        rw [lintegral_indicator (measurableSet_cube _ _), setLIntegral_const]
+  -- translate the variable by `t ∈ Q`, or by the centre `z`
+  have h1 (t) (ht : t ∈ Q) : ∫⁻ x in cube c r, H x ≤ ∫⁻ z in cube c (r + δ), H (t + z) := by
+    rw [← (measurePreserving_add_left volume t).setLIntegral_comp_preimage_emb
+      (measurableEmbedding_addLeft t)]
+    refine lintegral_mono_set fun z hz i ↦ ?_
+    have h2 := abs_lt.1 (hz i)
+    have h3 := abs_lt.1 (ht i)
+    simp only [PiLp.add_apply, PiLp.zero_apply] at h2 h3
+    exact abs_lt.2 ⟨by linarith, by linarith⟩
+  have h2 (z) : ∫⁻ t in Q, H (t + z) = ∫⁻ x in cube z δ, H x := by
+    rw [← (measurePreserving_add_right volume z).setLIntegral_comp_preimage_emb
+      (measurableEmbedding_addRight z) H]
+    congr 2
+    ext
+    simp [Q, cube]
+  have hm : AEMeasurable (Function.uncurry fun t z ↦ H (t + z))
+      ((volume.restrict Q).prod (volume.restrict (cube c (r + δ)))) :=
+    (hH.comp_quasiMeasurePreserving (quasiMeasurePreserving_add volume volume)).mono_measure
+      (Measure.prod_mono Measure.restrict_le_self Measure.restrict_le_self)
+  have hQ0 : volume Q ≠ 0 := (volume_cube_pos 0 hδ).ne'
+  refine (ENNReal.mul_le_mul_iff_right hQ0 (volume_cube_ne_top 0 δ)).1 ?_
+  calc volume Q * ∫⁻ x in cube c r, H x = ∫⁻ _ in Q, ∫⁻ x in cube c r, H x := by
+        rw [setLIntegral_const, mul_comm]
+    _ ≤ ∫⁻ t in Q, ∫⁻ z in cube c (r + δ), H (t + z) :=
+        setLIntegral_mono' (measurableSet_cube _ _) h1
+    _ = ∫⁻ z in cube c (r + δ), ∫⁻ t in Q, H (t + z) := lintegral_lintegral_swap hm
+    _ ≤ ∫⁻ _ in cube c (r + δ), B * volume Q := lintegral_mono fun z ↦ by
+        rw [h2, ← hV z]
+        exact h z
+    _ = volume Q * (B * volume (cube c (r + δ))) := by
+        rw [setLIntegral_const]
         ring
 
 omit [CompleteSpace F] in
@@ -278,8 +254,6 @@ theorem exists_seminorm_sub_mollify_le : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧
       seminorm (f - mollify f δ) ≤ C * oscModulus f (2 * δ) := by
   obtain ⟨A, hA, hdiff⟩ := exists_lintegral_sub_mollify_sub_le n F
   set N : ℝ≥0∞ := 2 ^ n
-  have hN : N ≠ ⊤ := by finiteness
-  have hN1 : 1 ≤ N := one_le_pow₀ one_le_two
   refine ⟨2 * ((A + N) * N) + 2 * (1 + A), by finiteness, fun f hf δ hδ ↦ ?_⟩
   have hfl : LocallyIntegrable f := locallyIntegrable_of_cube hf.integrableOn_cube
   have hgc : Continuous (mollify f δ) := (contDiff_mollify hfl δ).continuous
@@ -288,22 +262,18 @@ theorem exists_seminorm_sub_mollify_le : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧
   have hdouble (z : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 0 < r) :
       volume (cube z (2 * r)) = N * volume (cube z r) := by
     rw [volume_cube_mul z z zero_le_two hr.le, ENNReal.ofReal_ofNat]
-  have hHm : AEMeasurable (fun x ↦ ‖(f - mollify f δ) x‖ₑ) :=
-    (hfl.aestronglyMeasurable.sub hgc.aestronglyMeasurable).eNorm
   -- the average of `|f - f_δ|` over cubes of half-side `δ`
   have hsmall (z : EuclideanSpace ℝ (Fin n)) :
       ∫⁻ x in cube z δ, ‖(f - mollify f δ) x‖ₑ ≤ (A + N) * w * volume (cube z δ) := by
     have h := hdiff f hf δ hδ z δ le_rfl (⨍ y in cube z (2 * δ), f y)
     simp only [sub_self, sub_zero] at h
     refine h.trans ?_
-    calc _ ≤ N * volume (cube z δ) * w + A * w * volume (cube z δ) := by
-          gcongr
-          refine (lintegral_mono_set (cube_mono z (by linarith : δ ≤ 2 * δ))).trans ?_
-          rw [lintegral_eq_volume_mul_meanOsc (volume_cube_pos z h2δ).ne'
-            (volume_cube_ne_top _ _), hdouble z hδ]
-          gcongr
-          exact meanOsc_le_oscModulus z h2δ le_rfl
-      _ = (A + N) * w * volume (cube z δ) := by ring
+    rw [add_mul, add_mul, add_comm, mul_right_comm N, ← hdouble z hδ]
+    gcongr
+    refine (lintegral_mono_set (cube_mono z (by linarith : δ ≤ 2 * δ))).trans ?_
+    rw [lintegral_eq_volume_mul_meanOsc (volume_cube_pos z h2δ).ne' (volume_cube_ne_top _ _)]
+    gcongr
+    exact meanOsc_le_oscModulus z h2δ le_rfl
   refine seminormOn_le_of_forall fun c r hr _ ↦ ?_
   have hint : IntegrableOn (f - mollify f δ) (cube c r) :=
     (hf.integrableOn_cube c r).sub (hgc.integrableOn_cube c r)
@@ -311,24 +281,21 @@ theorem exists_seminorm_sub_mollify_le : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧
   · -- large cubes
     refine (meanOsc_cube_le_of_lintegral_le hr hint 0 (A := (A + N) * N * w) ?_).trans ?_
     · simp only [sub_zero]
-      calc ∫⁻ x in cube c r, ‖(f - mollify f δ) x‖ₑ
-          ≤ (A + N) * w * volume (cube c (r + δ)) :=
-            setLIntegral_cube_le_of_average hHm hδ hsmall c r
-        _ ≤ (A + N) * w * volume (cube c (2 * r)) := by
-            gcongr
-            exact cube_mono c (by linarith)
-        _ = (A + N) * N * w * volume (cube c r) := by rw [hdouble c hr]; ring
+      refine (setLIntegral_cube_le_of_average
+        (hfl.aestronglyMeasurable.sub hgc.aestronglyMeasurable).eNorm hδ hsmall c r).trans ?_
+      rw [mul_right_comm _ N, mul_assoc _ N, ← hdouble c hr]
+      gcongr
+      exact cube_mono c (by linarith)
     · rw [← mul_assoc]
       exact mul_le_mul_left le_self_add w
   · -- small cubes
     refine (meanOsc_cube_le_of_lintegral_le hr hint ((⨍ y in cube c r, f y) -
       ⨍ y in cube c (2 * δ), f y) (A := (1 + A) * w) ?_).trans ?_
     · refine (hdiff f hf δ hδ c r hrδ _).trans ?_
-      rw [lintegral_eq_volume_mul_meanOsc (volume_cube_pos c hr).ne' (volume_cube_ne_top c r)]
-      calc _ ≤ volume (cube c r) * w + A * w * volume (cube c r) := by
-            gcongr
-            exact meanOsc_le_oscModulus c hr (by linarith)
-        _ = (1 + A) * w * volume (cube c r) := by ring
+      rw [lintegral_eq_volume_mul_meanOsc (volume_cube_pos c hr).ne' (volume_cube_ne_top c r),
+        add_mul, add_mul, one_mul, mul_comm w]
+      gcongr
+      exact meanOsc_le_oscModulus c hr (by linarith)
     · rw [← mul_assoc]
       exact mul_le_mul_left le_add_self w
 

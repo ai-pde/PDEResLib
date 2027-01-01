@@ -85,39 +85,26 @@ theorem distLpNorm_add_le (T S : 𝓢'(V, ℂ)) :
   · simp [hT]
   by_cases hS : distLpNorm p S = ∞
   · simp [hS]
-  obtain ⟨f, rfl, hf⟩ := exists_eq_of_distLpNorm_ne_top hT
-  obtain ⟨g, rfl, hg⟩ := exists_eq_of_distLpNorm_ne_top hS
-  calc distLpNorm p ((f : 𝓢'(V, ℂ)) + (g : 𝓢'(V, ℂ)))
-        = distLpNorm p ((f + g : Lp ℂ p volume) : 𝓢'(V, ℂ)) := by rw [PDEResLib.coe_lp_add]
-    _ = ‖f + g‖ₑ := distLpNorm_coe _
-    _ ≤ ‖f‖ₑ + ‖g‖ₑ := eNorm_add_le _ _
-    _ = _ := by rw [hf, hg]
+  obtain ⟨f, rfl, -⟩ := exists_eq_of_distLpNorm_ne_top hT
+  obtain ⟨g, rfl, -⟩ := exists_eq_of_distLpNorm_ne_top hS
+  rw [← PDEResLib.coe_lp_add, distLpNorm_coe, distLpNorm_coe, distLpNorm_coe]
+  exact eNorm_add_le _ _
 
 /-- `distLpNorm p (c • T)` equals `‖c‖ₑ * distLpNorm p T`. -/
 theorem distLpNorm_smul (c : ℂ) (T : 𝓢'(V, ℂ)) :
     distLpNorm p (c • T) = ‖c‖ₑ * distLpNorm p T := by
-  by_cases hc : c = 0
-  · rw [hc, zero_smul ℂ T, distLpNorm_zero, eNorm_zero, zero_mul]
-  apply le_antisymm
-  · by_cases hT : distLpNorm p T = ∞
-    · rw [hT, ENNReal.mul_top (by simpa using hc)]; exact le_top
-    obtain ⟨f, rfl, hf⟩ := exists_eq_of_distLpNorm_ne_top hT
-    refine le_of_eq ?_
-    calc distLpNorm p (c • (f : 𝓢'(V, ℂ)))
-          = distLpNorm p ((c • f : Lp ℂ p volume) : 𝓢'(V, ℂ)) := by rw [PDEResLib.coe_lp_smul]
-      _ = ‖c‖ₑ * ‖f‖ₑ := by rw [distLpNorm_coe, eNorm_smul]
-      _ = ‖c‖ₑ * distLpNorm p (f : 𝓢'(V, ℂ)) := by rw [hf]
-  · by_cases hcT : distLpNorm p (c • T) = ∞
-    · rw [hcT]; exact le_top
-    obtain ⟨g, hg, hgn⟩ := exists_eq_of_distLpNorm_ne_top hcT
-    have hT : T = ((c⁻¹ • g : Lp ℂ p volume) : 𝓢'(V, ℂ)) := by
-      rw [PDEResLib.coe_lp_smul, hg, smul_smul, inv_mul_cancel₀ hc, one_smul]
-    refine le_of_eq ?_
-    calc ‖c‖ₑ * distLpNorm p T = ‖c‖ₑ * (‖c⁻¹‖ₑ * ‖g‖ₑ) := by
-          rw [hT, distLpNorm_coe, eNorm_smul]
-      _ = ‖g‖ₑ := by
-          rw [← mul_assoc, ← eNorm_mul, mul_inv_cancel₀ hc, eNorm_one, one_mul]
-      _ = distLpNorm p (c • T) := hgn
+  rcases eq_or_ne c 0 with rfl | hc
+  · rw [zero_smul ℂ T, distLpNorm_zero, eNorm_zero, zero_mul]
+  have key {c : ℂ} (hc : c ≠ 0) (T : 𝓢'(V, ℂ)) :
+      distLpNorm p (c • T) ≤ ‖c‖ₑ * distLpNorm p T := by
+    by_cases hT : distLpNorm p T = ∞
+    · simp [hT, ENNReal.mul_top, hc]
+    obtain ⟨f, rfl, -⟩ := exists_eq_of_distLpNorm_ne_top hT
+    rw [← PDEResLib.coe_lp_smul, distLpNorm_coe, distLpNorm_coe, eNorm_smul]
+  refine (key hc T).antisymm ?_
+  have h := mul_le_mul_right (key (inv_ne_zero hc) (c • T)) ‖c‖ₑ
+  rwa [smul_smul, inv_mul_cancel₀ hc, one_smul, ← mul_assoc, ← eNorm_mul, mul_inv_cancel₀ hc,
+    eNorm_one, one_mul] at h
 
 /-- The `L^p` norm of a tempered distribution is unchanged under negation. -/
 theorem distLpNorm_neg (T : 𝓢'(V, ℂ)) : distLpNorm p (-T) = distLpNorm p T := by
@@ -138,12 +125,7 @@ theorem eq_zero_of_distLpNorm_eq_zero {T : 𝓢'(V, ℂ)} (h : distLpNorm p T = 
 
 /-- `distLpNorm p (∑ i ∈ s, T i)` is bounded above by `∑ i ∈ s, distLpNorm p (T i)`. -/
 theorem distLpNorm_sum_le {ι : Type*} (s : Finset ι) (T : ι → 𝓢'(V, ℂ)) :
-    distLpNorm p (∑ i ∈ s, T i) ≤ ∑ i ∈ s, distLpNorm p (T i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha]
-    exact (distLpNorm_add_le _ _).trans (add_le_add le_rfl ih)
+    distLpNorm p (∑ i ∈ s, T i) ≤ ∑ i ∈ s, distLpNorm p (T i) :=
+  Finset.le_sum_of_subadditive _ distLpNorm_zero.le distLpNorm_add_le s T
 
 end Besov

@@ -65,17 +65,8 @@ theorem laplacian_exp_inner_add_const (ξ : V) (c lam : ℝ) (x : V) :
   have hu : ContDiffAt ℝ 2 (fun y : V ↦ inner ℝ ξ y + c) x :=
     ((ContDiff.inner ℝ contDiff_const contDiff_id).add contDiff_const).contDiffAt
   rw [PDEResLib.Laplace.laplacian_comp hφ.contDiffAt hu, gradient_inner_add_const,
-    laplacian_inner_add_const, deriv_exp_const_mul]
-  have h2 : deriv (fun s : ℝ ↦ lam * Real.exp (lam * s)) =
-      fun s ↦ lam * (lam * Real.exp (lam * s)) := by
-    funext s
-    have h : HasDerivAt (fun s : ℝ ↦ lam * Real.exp (lam * s))
-        (lam * (Real.exp (lam * s) * (lam * 1))) s :=
-      (((hasDerivAt_id s).const_mul lam).exp).const_mul lam
-    rw [h.deriv]
-    ring
-  rw [h2]
-  linarith
+    laplacian_inner_add_const, deriv_exp_const_mul, deriv_const_mul_field, deriv_exp_const_mul]
+  ring
 
 omit [FiniteDimensional ℝ V] in
 /-- Time derivative of the plane exponential: `∂ₜ e^{λ(⟪ξ,x⟫ + τt)} = λτ e^{λ(⟪ξ,x⟫ + τt)}`. -/

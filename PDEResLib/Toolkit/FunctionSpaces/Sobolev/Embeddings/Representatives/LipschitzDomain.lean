@@ -69,8 +69,7 @@ theorem exists_lipschitz_ae_eq_top_of_dist_lt (hL : HasLipschitzBoundary (Ω : S
   set D := eLpNorm (weakIteratedFDeriv μ Ω 1 f) ⊤ (μ.restrict Ω)
   rw [eLpNorm_weakFDeriv] at hgL
   calc ‖g x - g y‖ₑ ≤ ‖g x - g x'‖ₑ + ‖g x' - g y'‖ₑ + ‖g y' - g y‖ₑ := by
-        rw [show g x - g y = (g x - g x') + (g x' - g y') + (g y' - g y) by abel]
-        exact (eNorm_add_le _ _).trans (add_le_add_left (eNorm_add_le _ _) _)
+        simpa only [eDist_eq_eNorm_sub] using edist_triangle4 (g x) (g x') (g y') (g y)
     _ ≤ D * ‖x - x'‖ₑ + D * ‖x' - y'‖ₑ + D * ‖y' - y‖ₑ := by
         gcongr
         exacts [hgL x x' h1, hgL x' y' h2, hgL y' y h3]

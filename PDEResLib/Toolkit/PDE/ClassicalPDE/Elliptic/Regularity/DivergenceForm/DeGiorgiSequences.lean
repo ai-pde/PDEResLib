@@ -98,13 +98,10 @@ theorem inv_sq_radius_sub_succ (n : ℕ) : 1 / (radius n - radius (n + 1)) ^ 2 =
 /-- `(k_{n+1} − k_n)⁻² = 4 · 4ⁿ / M²`. -/
 theorem inv_sq_level_succ_sub {M : ℝ} (hM : M ≠ 0) (n : ℕ) :
     1 / (level M (n + 1) - level M n) ^ 2 = 4 * 4 ^ n / M ^ 2 := by
-  rw [level_succ_sub, mul_pow]
-  have h : ((1 / 2 : ℝ) ^ (n + 1)) ^ 2 = 1 / (4 * 4 ^ n) := by
-    rw [← pow_mul, one_div_pow]
-    congr 1
-    rw [show (n + 1) * 2 = 2 * n + 2 by ring, pow_add, pow_mul]; norm_num; ring
-  rw [h]
-  have hM2 : M ^ 2 ≠ 0 := pow_ne_zero 2 hM
+  have h : ((1 / 2 : ℝ) ^ (n + 1)) ^ 2 = (4 * 4 ^ n)⁻¹ := by
+    rw [pow_right_comm, ← pow_succ', ← inv_pow]
+    norm_num
+  rw [level_succ_sub, mul_pow, h]
   field_simp
 
 end DeGiorgi

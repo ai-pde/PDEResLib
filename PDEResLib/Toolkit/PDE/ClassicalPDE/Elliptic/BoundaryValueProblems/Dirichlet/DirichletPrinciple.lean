@@ -38,14 +38,9 @@ namespace Elliptic
 /-- If `∀ t : ℝ, 0 ≤ 2 * t * K + t ^ 2 * M`, then `K` vanishes. -/
 lemma linear_coeff_eq_zero {K M : ℝ} (h : ∀ t : ℝ, 0 ≤ 2 * t * K + t ^ 2 * M) :
     K = 0 := by
-  by_contra hK
-  have h1 := h 1; have hm1 := h (-1)
-  have hM : 0 < M := by
-    by_contra hM_le; exact hK (by nlinarith)
-  have h2 := h (-K / M)
-  have hsimp : 2 * (-K / M) * K + (-K / M) ^ 2 * M = -(K ^ 2 / M) := by field_simp; ring
-  have hpos : 0 < K ^ 2 / M := div_pos (by positivity) hM
-  linarith
+  have h' := discrim_le_zero (a := M) (b := 2 * K) (c := 0) fun t ↦ by linarith [h t]
+  rw [discrim] at h'
+  exact pow_eq_zero_iff two_ne_zero |>.1 (by nlinarith [sq_nonneg K])
 
 /-! ### The Dirichlet form on a general space -/
 
@@ -181,12 +176,8 @@ theorem dirichletForm_testFunctionToWkpSpace_eq_neg_integral_mul_laplacian
       -∫ x in Ω, u x * (∂_{b i} (∂_{b i} φ) : 𝓓(Ω, ℝ)) x := fun i ↦ by
     have h := ((u.memWkp.hasWeakFDeriv_weakFDeriv le_rfl).2 (b i)).2.2 (∂_{b i} φ)
     simp only [smul_eq_mul, ← testFunction_lineDerivOp_apply] at h
-    calc ∫ x in Ω, weakFDeriv volume Ω u x (b i) * (∂_{b i} φ : 𝓓(Ω, ℝ)) x
-        = ∫ x in Ω, (∂_{b i} φ : 𝓓(Ω, ℝ)) x * weakFDeriv volume Ω u x (b i) := by
-          congr 1; ext x; ring
-      _ = -∫ x in Ω, (∂_{b i} (∂_{b i} φ) : 𝓓(Ω, ℝ)) x * u x := by rw [h, neg_neg]
-      _ = -∫ x in Ω, u x * (∂_{b i} (∂_{b i} φ) : 𝓓(Ω, ℝ)) x := by
-          congr 2; ext x; ring
+    simp_rw [mul_comm (weakFDeriv volume Ω u _ _), mul_comm (u _)]
+    rw [h, neg_neg]
   have hae : ∀ᵐ x ∂volume.restrict (Ω : Set E), ∑ i, weakFDeriv volume Ω u x (b i) *
       weakFDeriv volume Ω (testFunctionToWkpSpace volume Ω 2 1 ℝ φ) x (b i) =
       ∑ i, weakFDeriv volume Ω u x (b i) * (∂_{b i} φ : 𝓓(Ω, ℝ)) x := by

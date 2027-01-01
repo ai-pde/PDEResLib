@@ -314,14 +314,8 @@ theorem eLpNorm_sub_comp_add_le_interp {Ω A : Set E} {g : E → G}
     (zero_lt_one.trans_le hq₂).ne' (sub_nonneg.2 hl1) (sub_le_self _ hl0)
     (by rwa [sub_sub_cancel])
   rw [sub_sub_cancel] at hI
-  refine hI.trans (mul_le_mul_of_nonneg_left (ENNReal.rpow_le_rpow ?_ hl0) zero_le)
-  calc eLpNorm (fun x ↦ g (x + h) - g x) q₂ (μ.restrict A)
-      ≤ eLpNorm (fun x ↦ g (x + h)) q₂ (μ.restrict A) + eLpNorm g q₂ (μ.restrict A) :=
-        eLpNorm_sub_le hq₂
-    _ ≤ eLpNorm g q₂ (μ.restrict Ω) + eLpNorm g q₂ (μ.restrict Ω) :=
-        add_le_add (eLpNorm_comp_add_right_restrict_le g hAh q₂)
-          (eLpNorm_mono_measure _ (Measure.restrict_mono hAΩ le_rfl))
-    _ = 2 * eLpNorm g q₂ (μ.restrict Ω) := (two_mul _).symm
+  exact hI.trans (mul_le_mul' le_rfl
+    (ENNReal.rpow_le_rpow (eLpNorm_sub_comp_add_le_two_mul hq₂ g hAΩ hAh) hl0))
 
 omit [NormedSpace ℝ G] in
 /-- The translation estimate with ball room as a bound of `Lᵖ` norms: if `B + h ⊆ U` and

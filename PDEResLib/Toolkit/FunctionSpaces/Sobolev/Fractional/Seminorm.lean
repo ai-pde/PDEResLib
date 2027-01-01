@@ -134,10 +134,7 @@ theorem norm_fracDiffQuot (z : E × E) :
 theorem enorm_fracDiffQuot (z : E × E) :
     ‖fracDiffQuot p s g z‖ₑ = ‖g z.1 - g z.2‖ₑ / ‖z.1 - z.2‖ₑ ^ (s + n * p⁻¹.toReal) := by
   rcases eq_or_ne z.1 z.2 with h | h
-  · obtain ⟨x, y⟩ := z
-    simp only at h
-    subst h
-    simp
+  · simp [fracDiffQuot_apply, h]
   have hr : 0 < ‖z.1 - z.2‖ := norm_pos_iff.2 (sub_ne_zero.2 h)
   rw [← ofReal_norm, norm_fracDiffQuot, ENNReal.ofReal_div_of_pos (Real.rpow_pos_of_pos hr _),
     ofReal_norm, ← ENNReal.ofReal_rpow_of_pos hr, ofReal_norm]
@@ -159,21 +156,14 @@ theorem norm_fracDiffQuot_comp_le (he : 0 ≤ s + n * p⁻¹.toReal) {Φ : E →
       (L : ℝ) ^ (s + n * p⁻¹.toReal) * ‖fracDiffQuot p s g (Prod.map Φ Φ z)‖ := by
   rw [norm_fracDiffQuot, norm_fracDiffQuot]
   simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd]
-  set e := s + n * p⁻¹.toReal
   rcases eq_or_ne (g (Φ z.1)) (g (Φ z.2)) with h | h
-  · rw [h, sub_self, norm_zero, zero_div, zero_div, mul_zero]
+  · simp [h]
   have hΦ : Φ z.1 ≠ Φ z.2 := fun h' ↦ h (by rw [h'])
-  have hz' : z.1 ≠ z.2 := fun h' ↦ hΦ (by rw [h'])
-  have h₁ : 0 < ‖z.1 - z.2‖ := norm_pos_iff.2 (sub_ne_zero.2 hz')
+  have h₁ : 0 < ‖z.1 - z.2‖ := norm_pos_iff.2 (sub_ne_zero.2 fun h' ↦ hΦ (by rw [h']))
   have h₂ : 0 < ‖Φ z.1 - Φ z.2‖ := norm_pos_iff.2 (sub_ne_zero.2 hΦ)
-  have h₃ : ‖Φ z.1 - Φ z.2‖ ^ e ≤ (L : ℝ) ^ e * ‖z.1 - z.2‖ ^ e := by
-    rw [← Real.mul_rpow L.coe_nonneg h₁.le]
-    exact Real.rpow_le_rpow h₂.le hz he
-  rw [mul_div_assoc', div_le_div_iff₀ (Real.rpow_pos_of_pos h₁ _) (Real.rpow_pos_of_pos h₂ _)]
-  calc ‖g (Φ z.1) - g (Φ z.2)‖ * ‖Φ z.1 - Φ z.2‖ ^ e
-      ≤ ‖g (Φ z.1) - g (Φ z.2)‖ * ((L : ℝ) ^ e * ‖z.1 - z.2‖ ^ e) :=
-        mul_le_mul_of_nonneg_left h₃ (norm_nonneg _)
-    _ = _ := by ring
+  rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity), mul_right_comm,
+    ← Real.mul_rpow L.coe_nonneg h₁.le, mul_comm]
+  gcongr
 
 /-- The difference quotient is symmetric in norm: `‖Q_g(y, x)‖ = ‖Q_g(x, y)‖`. -/
 theorem norm_fracDiffQuot_swap (g : E → G) (z : E × E) :
@@ -526,6 +516,13 @@ section Near
 
 variable {E : Type*} [NormedAddCommGroup E] {G : Type*} [NormedAddCommGroup G]
 
+/-- Almost every point of `s`, measurable or not, with respect to `μ.restrict s` is in the closure
+of `s`. -/
+theorem ae_restrict_mem_closure {α : Type*} [TopologicalSpace α] [MeasurableSpace α]
+    [OpensMeasurableSpace α] {μ : Measure α} {s : Set α} : ∀ᵐ x ∂μ.restrict s, x ∈ closure s :=
+  ae_restrict_of_ae_restrict_of_subset subset_closure
+    (ae_restrict_mem isClosed_closure.measurableSet)
+
 /-- **Kernel bound near the diagonal**: if `‖x - y‖ ≤ R` and `e ≥ 0`, then
 `‖g x - g y‖^q ≤ R^e (‖g x - g y‖^q / ‖x - y‖^e)` (`q > 0`). -/
 theorem enorm_sub_rpow_le_mul_div_of_norm_le (g : E → G) {q e R : ℝ} (hq : 0 < q) (he : 0 ≤ e)
@@ -598,6 +595,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {μ : Measure E} [SFinite μ] {p : ℝ≥0∞} {s : ℝ} {g : E → G}
 
 local notation "n" => (Module.finrank ℝ E : ℝ)
+
+omit [NormedSpace ℝ E] [SecondCountableTopology E] [NormedSpace ℝ G] in
+/-- `‖g(· + h) - g‖_{L^p(A)} ≤ 2 ‖g‖_{L^p(Ω)}` if `A ⊆ Ω` and `A + h ⊆ Ω`. -/
+theorem eLpNorm_sub_comp_add_le_two_mul [μ.IsAddRightInvariant] (hp : 1 ≤ p) {Ω A : Set E}
+    (g : E → G) (hAΩ : A ⊆ Ω) {h : E} (hAh : ∀ x ∈ A, x + h ∈ Ω) :
+    eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict A) ≤ 2 * eLpNorm g p (μ.restrict Ω) :=
+  (eLpNorm_sub_le hp).trans ((add_le_add (eLpNorm_comp_add_right_restrict_le g hAh p)
+    (eLpNorm_mono_measure _ (Measure.restrict_mono hAΩ le_rfl))).trans_eq (two_mul _).symm)
 
 /-- **The translation form on a measurable set** `Ω`, for a left-invariant `μ`, `0 < p < ∞` and `g`
 a.e. strongly measurable on `Ω`:
@@ -708,7 +713,23 @@ end Frobenius
 section Mollification
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-- The increments of a mollification are the mollification of the increments:
+`(ρ ⋆ g)(x + h) - (ρ ⋆ g)(x) = (ρ ⋆ (g(· + h) - g))(x)`. -/
+theorem normed_convolution_comp_add_sub {μ : Measure E} [μ.IsAddHaarMeasure] {G : Type*}
+    [NormedAddCommGroup G] [NormedSpace ℝ G] (φ : ContDiffBump (0 : E)) {g : E → G}
+    (hg : LocallyIntegrable g μ) (h x : E) :
+    (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) (x + h) -
+        (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) x =
+      (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] fun y ↦ g (y + h) - g y) x := by
+  have hex := (φ.hasCompactSupport_normed (μ := μ)).convolutionExists_left
+    (ContinuousLinearMap.lsmul ℝ ℝ) φ.continuous_normed hg
+  simp only [convolution_def]
+  rw [← integral_sub (hex (x + h)) (hex x)]
+  simp only [ContinuousLinearMap.lsmul_apply, smul_sub, add_sub_right_comm]
+
+variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 
 /-- **Mollification does not increase the Gagliardo seminorm** on the whole space: for an
 additive Haar measure `μ`, `1 ≤ p < ∞` and a locally integrable `g`,
@@ -720,23 +741,13 @@ theorem fracDiffENorm_normed_convolution_le {μ : Measure E}
     fracDiffENorm μ univ p σ (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) ≤
       fracDiffENorm μ univ p σ g := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp'
-  have hcpt := φ.hasCompactSupport_normed (μ := μ)
-  have hex := hcpt.convolutionExists_left (ContinuousLinearMap.lsmul ℝ ℝ) φ.continuous_normed hg
-  have hcont := hcpt.continuous_convolution_left (ContinuousLinearMap.lsmul ℝ ℝ)
-    φ.continuous_normed hg
-  rw [← ENNReal.rpow_le_rpow_iff hq,
+  have hcont := (φ.hasCompactSupport_normed (μ := μ)).continuous_convolution_left
+    (ContinuousLinearMap.lsmul ℝ ℝ) φ.continuous_normed hg
+  rw [← ENNReal.rpow_le_rpow_iff (ENNReal.toReal_pos hp0 hp'),
     fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hcont.aestronglyMeasurable,
     fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hg.aestronglyMeasurable]
   gcongr
-  have e : (fun x ↦ (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) (x + h) -
-      (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) x) =
-      φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] fun y ↦ g (y + h) - g y := by
-    funext x
-    simp only [convolution_def]
-    rw [← integral_sub (hex (x + h)) (hex x)]
-    simp only [ContinuousLinearMap.lsmul_apply, smul_sub, add_sub_right_comm]
-  rw [e]
+  simp only [normed_convolution_comp_add_sub φ hg]
   exact eLpNorm_normed_convolution_le φ hp
     ((hg.aestronglyMeasurable.comp_measurePreserving (measurePreserving_add_right μ h)).sub
       hg.aestronglyMeasurable)

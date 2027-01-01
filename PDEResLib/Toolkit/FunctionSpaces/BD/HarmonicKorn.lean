@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.Calculus.Differentiation.IteratedFDerivSymmetry
 import PDEResLib.Toolkit.Calculus.Series.ENNRealSquareSums
 import PDEResLib.Toolkit.FunctionSpaces.BD.GaugeHardy
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Harmonic.Estimates
@@ -116,16 +117,10 @@ theorem lintegral_weight_fderiv_sq_le_of_harmonic (hc : Convex ℝ Ω) (ho : IsO
   -- a measurable extension of `f²`
   let H : E → ℝ≥0∞ := Ω.indicator fun y ↦ ‖f y‖ₑ ^ 2
   have hH : Measurable H := by
-    have h1 : Measurable (Ω.indicator f) := by
-      classical
-      have := (hf.continuousOn).measurable_piecewise (g := fun _ ↦ (0 : ℝ))
-        continuous_const.continuousOn ho.measurableSet
-      exact this
-    have h2 : H = fun y ↦ ‖Ω.indicator f y‖ₑ ^ 2 := by
-      funext y
-      by_cases hy : y ∈ Ω <;> simp [H, hy]
-    rw [h2]
-    exact h1.eNorm.pow_const 2
+    classical
+    rw [show H = _ from (piecewise_eq_indicator ..).symm]
+    exact ((ENNReal.continuous_pow 2).comp_continuousOn hf.continuousOn.eNorm).measurable_piecewise
+      continuousOn_const ho.measurableSet
   have hHΩ : ∫⁻ x in Ω, H x = ∫⁻ x in Ω, ‖f x‖ₑ ^ 2 :=
     setLIntegral_congr_fun ho.measurableSet fun x hx ↦ indicator_of_mem hx _
   rw [mul_assoc, ← hHΩ]
@@ -190,29 +185,15 @@ theorem fderiv_fderiv_apply_eq_strainEntry (ho : IsOpen Ω) (hv : ∀ i, ContDif
   have hd (l : ι) (a : E) : DifferentiableAt ℝ (fun y ↦ fderiv ℝ (v l) y a) x :=
     ((contDiffOn_fderiv_apply ho (hv l) a).differentiableOn (by simp)).differentiableAt
       (ho.mem_nhds hx)
-  have hd' (l : ι) : DifferentiableAt ℝ (fderiv ℝ (v l)) x :=
-    (((hv l).fderiv_of_isOpen ho (m := ∞) (by simp)).differentiableOn (by simp)).differentiableAt
-      (ho.mem_nhds hx)
-  have e2 (l : ι) (a c : E) : fderiv ℝ (fun y ↦ fderiv ℝ (v l) y a) x c =
-      fderiv ℝ (fderiv ℝ (v l)) x c a := by
-    rw [fderiv_clm_apply (hd' l) (differentiableAt_const _)]
-    simp
-  have hs (l : ι) (a c : E) : fderiv ℝ (fderiv ℝ (v l)) x a c =
-      fderiv ℝ (fderiv ℝ (v l)) x c a :=
-    (((hv l).contDiffAt (ho.mem_nhds hx)).isSymmSndFDerivAt (by simp)) a c
+  have hs (l : ι) (a c : E) := fderiv_fderiv_apply_comm
+    (((hv l).contDiffAt (ho.mem_nhds hx)).of_le (WithTop.coe_le_coe.2 le_top)) a c
   have he (p q : ι) (c : E) : fderiv ℝ (strainEntry b v p q) x c =
-      (fderiv ℝ (fderiv ℝ (v q)) x c (b p) + fderiv ℝ (fderiv ℝ (v p)) x c (b q)) / 2 := by
-    have h : HasFDerivAt (strainEntry b v p q)
-        ((2 : ℝ)⁻¹ • (fderiv ℝ (fun y ↦ fderiv ℝ (v q) y (b p)) x +
-          fderiv ℝ (fun y ↦ fderiv ℝ (v p) y (b q)) x)) x := by
-      have h1 := ((hd q (b p)).hasFDerivAt.add (hd p (b q)).hasFDerivAt).const_smul (2 : ℝ)⁻¹
-      refine h1.congr_of_eventuallyEq (.of_forall fun y ↦ ?_)
-      simp only [strainEntry, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      ring
-    rw [h.fderiv, ← e2, ← e2]
-    simp only [smul_apply, add_apply, smul_eq_mul]
-    ring
-  rw [e2, he, he, he, hs j (b i) (b k), hs k (b i) (b j), hs i (b k) (b j)]
+      (fderiv ℝ (fun y ↦ fderiv ℝ (v q) y (b p)) x c +
+        fderiv ℝ (fun y ↦ fderiv ℝ (v p) y (b q)) x c) / 2 := by
+    have h := (((hd q (b p)).hasFDerivAt.add (hd p (b q)).hasFDerivAt).mul_const (2⁻¹ : ℝ)).fderiv
+    refine (congrArg (· c) h).trans ?_
+    simp [div_eq_inv_mul, mul_add]
+  rw [he, he, he, hs j (b i) (b k), hs k (b i) (b j), hs i (b k) (b j)]
   ring
 
 /-- The sum of the gradients of all entries of the strain. -/
@@ -469,12 +450,8 @@ theorem exists_lintegral_fderiv_sq_le_of_harmonic (hc : Convex ℝ Ω) (ho : IsO
   let Ω' : Set E := (fun x ↦ x + x₀) ⁻¹' Ω
   have ho' : IsOpen Ω' := ho.preimage (continuous_id.add continuous_const)
   have hc' : Convex ℝ Ω' := hc.translate_preimage_left x₀
-  have hb' : Bornology.IsBounded Ω' := by
-    obtain ⟨D, hD⟩ := hb.exists_norm_le
-    refine isBounded_iff_forall_norm_le.2 ⟨D + ‖x₀‖, fun x hx ↦ ?_⟩
-    have h := norm_sub_le (x + x₀) x₀
-    rw [add_sub_cancel_right] at h
-    linarith [hD _ hx]
+  have hb' : Bornology.IsBounded Ω' :=
+    (isometry_add_right x₀).antilipschitzWith.isBounded_preimage hb
   obtain ⟨r, hr, hB⟩ := Metric.isOpen_iff.1 ho' 0 (by simpa [Ω'] using hx₀)
   obtain ⟨C, hC⟩ := exists_lintegral_fderiv_sq_le_of_ball_subset hc' ho' hb' hr hB b
   refine ⟨C, fun v hv hharm i j ↦ ?_⟩

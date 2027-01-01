@@ -110,6 +110,42 @@ private theorem exists_interpolation_exponent {ν : ℝ} (hp1 : 1 ≤ p) (hp : p
     linarith
   exact ⟨q₂, ϑ, hq₂1, hq₂t, hpq₂, by rwa [hq₂x], hϑ0, hϑ1, hrel, hσϑ⟩
 
+omit [μ.IsAddHaarMeasure] [CompleteSpace G] in
+/-- **Interpolation with a Hölder seminorm**, qualitative form: if `‖x - y‖ ≤ R` on `Ω`,
+`1 ≤ p < q ≤ ∞`, `n < θ p` and the seminorms of `g` of orders `(θ, p)` and `(θ - n/p, ∞)` are
+finite, then the one of order `(σ, q)` is finite if `σ - n/q < θ - n/p`. -/
+private theorem fracDiffENorm_lt_top_of_fracDiffENorm_top {R : ℝ}
+    (hR : ∀ x ∈ Ω, ∀ y ∈ Ω, ‖x - y‖ ≤ R) (hp1 : 1 ≤ p) (hpq : p < q) {θ σ : ℝ}
+    (hsob : σ - n * q.toReal⁻¹ < θ - n * p.toReal⁻¹) {g : E → G}
+    (hg : AEStronglyMeasurable g (μ.restrict Ω)) (hgθ : fracDiffENorm μ Ω p θ g ≠ ⊤)
+    (hH : fracDiffENorm μ Ω ⊤ (θ - n / p.toReal) g ≠ ⊤) :
+    fracDiffENorm μ Ω q σ g < ⊤ := by
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
+  have hP : 0 < p.toReal := ENNReal.toReal_pos hp0 hpq.ne_top
+  rcases eq_or_ne q ⊤ with rfl | hqt
+  · simp only [ENNReal.toReal_top, inv_zero, mul_zero, sub_zero] at hsob
+    have hσα : σ ≤ θ - n / p.toReal := by rw [div_eq_mul_inv]; linarith
+    exact (fracDiffENorm_le_of_le_of_norm_sub_le (μ := μ) hσα hR g).trans_lt
+      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hH.lt_top)
+  have hPQ : p.toReal < q.toReal := (ENNReal.toReal_lt_toReal hpq.ne_top hqt).2 hpq
+  have hQ : 0 < q.toReal := hP.trans hPQ
+  have hPQ' : 0 ≤ q.toReal - p.toReal := sub_nonneg.2 hPQ.le
+  set α := θ - n / p.toReal
+  have hτθ : (σ * q.toReal - α * (q.toReal - p.toReal)) / p.toReal ≤ θ := by
+    rw [div_le_iff₀ hP]
+    have e : σ * q.toReal - α * (q.toReal - p.toReal) - θ * p.toReal =
+        q.toReal * (σ - n * q.toReal⁻¹ - (θ - n * p.toReal⁻¹)) := by
+      simp only [α]
+      field_simp
+      ring
+    nlinarith
+  have hτ : fracDiffENorm μ Ω p _ g ≠ ⊤ :=
+    ((fracDiffENorm_le_of_le_of_norm_sub_le (μ := μ) hτθ hR g).trans_lt
+      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hgθ.lt_top)).ne
+  exact (ENNReal.rpow_lt_top_iff_of_pos hQ).1 ((fracDiffENorm_rpow_le_of_fracDiffENorm_top hg hp0
+    hpq.le hqt hH σ).trans_lt (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg hPQ' hH)
+      (ENNReal.rpow_lt_top_of_nonneg hP.le hτ)))
+
 /-- **`W^{θ,p}(Ω) ⊂ W^{σ,q}(Ω)` for `0 ≤ σ < θ < 1`, at the level of the Gagliardo seminorm**: let
 `Ω` be bounded and measurable with Lipschitz boundary, `1 ≤ p < ∞`, `1 ≤ q ≤ ∞` and
 `σ - n/q < θ - n/p`. Every `g ∈ Lᵖ(Ω; G)` with `[g]_{W^{θ,p}(Ω)} < ∞` has
@@ -120,65 +156,32 @@ theorem HasLipschitzBoundary.fracDiffENorm_lt_top_of_fracDiffENorm (hL : HasLips
     (hsob : σ - n * q.toReal⁻¹ < θ - n * p.toReal⁻¹) {g : E → G}
     (hg : MemLp g p (μ.restrict Ω)) (hgθ : fracDiffENorm μ Ω p θ g ≠ ⊤) :
     fracDiffENorm μ Ω q σ g < ⊤ := by
+  have _ := hθ1
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
-  have hP : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  have hPi : 0 < p.toReal⁻¹ := inv_pos.2 hP
-  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg _
-  obtain ⟨R, hR⟩ := exists_norm_sub_le_of_isBounded hb
-  -- `q ≤ p`: Hölder in the exponent
-  rcases le_or_gt q p with hqp | hpq
-  · rcases hqp.lt_or_eq with hqp | rfl
-    · obtain ⟨C, hC, hle⟩ := exists_fracDiffENorm_le_mul (μ := μ) (G := G) hb
-        (zero_lt_one.trans_le hq1).ne' hqp hσθ
-      exact (hle g hg.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hC.lt_top hgθ.lt_top)
-    · exact fracDiffENorm_lt_top_of_le hp1 hp hb.measure_lt_top.ne hσ0 hσθ.le
-        hg.aestronglyMeasurable hgθ hg.eLpNorm_ne_top
-  have hMorrey : n < θ * p.toReal → fracDiffENorm μ Ω ⊤ (θ - n / p.toReal) g < ⊤ := fun hθn ↦ by
-    obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le (μ := μ) (G := G) hb hp1 hp hθn
-    exact (hle g hg.aestronglyMeasurable).trans_lt
-      (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2
-      ⟨hg.eLpNorm_lt_top, hgθ.lt_top⟩))
-  -- `q = ∞`: Morrey
-  rcases eq_or_ne q ⊤ with rfl | hqt
-  · simp only [ENNReal.toReal_top, inv_zero, mul_zero, sub_zero] at hsob
-    have hθn : n < θ * p.toReal := by
-      have : n * p.toReal⁻¹ < θ := by linarith
-      rwa [← div_eq_mul_inv, div_lt_iff₀ hP] at this
-    refine (fracDiffENorm_le_of_le_of_norm_sub_le (μ := μ) (by
-      rw [div_eq_mul_inv]; linarith) hR g).trans_lt
-      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hMorrey hθn))
-  have hQ : 0 < q.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hq1).ne' hqt
-  have hPQ : p.toReal < q.toReal := (ENNReal.toReal_lt_toReal hp hqt).2 hpq
+  have hgp := hg.eLpNorm_ne_top
+  rcases lt_trichotomy q p with hqp | rfl | hpq
+  · obtain ⟨C, hC, hle⟩ := exists_fracDiffENorm_le_mul (μ := μ) (G := G) hb
+      (zero_lt_one.trans_le hq1).ne' hqp hσθ
+    exact (hle g hg.aestronglyMeasurable).trans_lt (by finiteness)
+  · exact fracDiffENorm_lt_top_of_le hp1 hp hb.measure_lt_top.ne hσ0 hσθ.le
+      hg.aestronglyMeasurable hgθ hgp
   by_cases hθn : n < θ * p.toReal
-  · -- Hölder leg
-    set α := θ - n / p.toReal
-    have hH := hMorrey hθn
-    have h := fracDiffENorm_rpow_le_of_fracDiffENorm_top (μ := μ) (Ω := Ω) (g := g)
-      hg.aestronglyMeasurable hp0
-      hpq.le hqt hH.ne σ
-    set τ := (σ * q.toReal - α * (q.toReal - p.toReal)) / p.toReal
-    have hτθ : τ ≤ θ := by
-      rw [div_le_iff₀ hP]
-      have e : σ * q.toReal - α * (q.toReal - p.toReal) - θ * p.toReal =
-          q.toReal * (σ - n * q.toReal⁻¹ - (θ - n * p.toReal⁻¹)) := by
-        simp only [α]
-        field_simp
-        ring
-      nlinarith
-    have hτ : fracDiffENorm μ Ω p τ g < ⊤ :=
-      (fracDiffENorm_le_of_le_of_norm_sub_le (μ := μ) hτθ hR g).trans_lt
-        (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hgθ.lt_top)
-    have hfin := h.trans_lt (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg
-      (by linarith) hH.ne) (ENNReal.rpow_lt_top_of_nonneg hP.le hτ.ne))
-    exact (ENNReal.rpow_lt_top_iff_of_pos hQ).1 hfin
-  · -- `L^{q₂}` leg
-    obtain ⟨q₂, ϑ, hq₂1, hq₂t, hpq₂, hq₂, hϑ0, hϑ1, hrel, hσϑ⟩ :=
-      exists_interpolation_exponent hp1 hp hpq hqt hθ0 hσ0 (not_lt.1 hθn) hsob
-    obtain ⟨C, hC, hle⟩ := hL.exists_eLpNorm_le_fracDiffENorm μ G hΩ hb hp1 hp hpq₂ (s := θ)
-      (by rwa [one_div, one_div])
-    exact fracDiffENorm_lt_top_of_fracDiffENorm_ne_top hb hp0 hp hq₂1 hq₂t hϑ0 hϑ1 hrel hσϑ
-      hg.aestronglyMeasurable hgθ ((hle g hg).trans_lt (ENNReal.mul_lt_top hC
-        (ENNReal.add_lt_top.2 ⟨hg.eLpNorm_lt_top, hgθ.lt_top⟩))).ne
+  · obtain ⟨R, hR⟩ := exists_norm_sub_le_of_isBounded hb
+    obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le (μ := μ) (G := G) hb hp1 hp hθn
+    exact fracDiffENorm_lt_top_of_fracDiffENorm_top hR hp1 hpq hsob hg.aestronglyMeasurable hgθ
+      ((hle g hg.aestronglyMeasurable).trans_lt (by finiteness)).ne
+  have hqt : q ≠ ⊤ := by
+    rintro rfl
+    simp only [ENNReal.toReal_top, inv_zero, mul_zero, sub_zero] at hsob
+    refine hθn ((div_lt_iff₀ (ENNReal.toReal_pos hp0 hp)).1 ?_)
+    rw [div_eq_mul_inv]
+    linarith
+  obtain ⟨q₂, ϑ, hq₂1, hq₂t, hpq₂, hq₂, hϑ0, hϑ1, hrel, hσϑ⟩ :=
+    exists_interpolation_exponent hp1 hp hpq hqt hθ0 hσ0 (not_lt.1 hθn) hsob
+  obtain ⟨C, hC, hle⟩ := hL.exists_eLpNorm_le_fracDiffENorm μ G hΩ hb hp1 hp hpq₂ (s := θ)
+    (by rwa [one_div, one_div])
+  exact fracDiffENorm_lt_top_of_fracDiffENorm_ne_top hb hp0 hp hq₂1 hq₂t hϑ0 hϑ1 hrel hσϑ
+    hg.aestronglyMeasurable hgθ ((hle g hg).trans_lt (by finiteness)).ne
 
 end SameBand
 
@@ -197,8 +200,6 @@ private theorem MemWsp.fracDiffENorm_lt_top_of_lt_floor [Nontrivial E]
   have hn : (0 : ℝ) < n := Nat.cast_pos.2 finrank_pos
   have hΩc : HasConeCondition (Ω : Set E) := hL.hasConeCondition hb
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
-  have hP0 : 0 ≤ p.toReal⁻¹ := inv_nonneg.2 ENNReal.toReal_nonneg
-  have hQ0 : 0 ≤ q.toReal⁻¹ := inv_nonneg.2 ENNReal.toReal_nonneg
   set L₀ := p.toReal⁻¹ - (t - m - 1) / n with hL₀
   set Dg := (t - m - n * p.toReal⁻¹) - (σ - n * q.toReal⁻¹) with hDg
   have hDg0 : 0 < Dg := by linarith
@@ -234,6 +235,7 @@ private theorem MemWsp.fracDiffENorm_lt_top_of_lt_floor [Nontrivial E]
   have hny := mul_le_mul_of_nonneg_left hle hn.le
   have hnγ : n * (γ / n) = γ := by field_simp
   have hnL : n * L₀ = n * p.toReal⁻¹ - (t - m - 1) := by rw [hL₀]; field_simp
+  have hQ0 : 0 ≤ n * q.toReal⁻¹ := by positivity
   rcases max_cases L₀ 0 with h3 | h3 <;> rw [h3.1, mul_add, hnγ] at hny
   · linarith
   · nlinarith
@@ -252,8 +254,6 @@ theorem MemWsp.of_hasLipschitzBoundary [Nontrivial E] (hL : HasLipschitzBoundary
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   have hm : (⌊s⌋₊ : ℝ) ≤ s := Nat.floor_le hs
   have hmk : ⌊s⌋₊ ≤ ⌊t⌋₊ := Nat.floor_le_floor hst.le
-  have hP0 : 0 ≤ p.toReal⁻¹ := inv_nonneg.2 ENNReal.toReal_nonneg
-  have hQ0 : 0 ≤ q.toReal⁻¹ := inv_nonneg.2 ENNReal.toReal_nonneg
   -- the integer part
   have hcond : ∀ j : ℕ, (j : ℝ) ≤ s → q ≤ p ∨ p.toReal⁻¹ - (t - j) / n < q.toReal⁻¹ :=
     fun j hj ↦ by

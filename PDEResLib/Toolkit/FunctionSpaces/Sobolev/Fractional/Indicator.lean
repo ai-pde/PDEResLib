@@ -123,36 +123,24 @@ private theorem measurable_indKernel_midpoint (hB : MeasurableSet B) (x : E) :
     ((measurable_const.sub hm).eNorm.pow_const _)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- The midpoint bound `K(x, y) ≤ 2^{-(n + sp)} (K(x, m) + K(y, m))`, `m = (x + y)/2`. -/
-private theorem indKernel_le_midpoint (hsp : 0 ≤ s * p.toReal) (x y : E) :
-    indKernel s p B x y ≤ ((2 : ℝ≥0∞) ^ (n + s * p.toReal))⁻¹ *
-      (indKernel s p B x ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) +
-        indKernel s p B y ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y)) := by
+/-- With `m = (x + y) / 2` and `c = n + s p`,
+`2 ^ c K(x, y) ≤ K(x, m) + K(y, m)`. -/
+private theorem rpow_mul_indKernel_le_midpoint (hsp : 0 ≤ s * p.toReal) (x y : E) :
+    (2 : ℝ≥0∞) ^ (n + s * p.toReal) * indKernel s p B x y ≤
+      indKernel s p B x ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) +
+        indKernel s p B y ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) := by
   set m := (1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y
-  set c : ℝ := n + s * p.toReal
-  have hc : 0 ≤ c := by positivity
-  set u := B.indicator (1 : E → ℝ)
+  have hc : 0 ≤ n + s * p.toReal := by positivity
   have hxm : ‖x - y‖ₑ = 2 * ‖x - m‖ₑ := by
     rw [show x - y = (2 : ℝ) • (x - m) by module, eNorm_smul,
       Real.eNorm_eq_ofReal (by norm_num), ENNReal.ofReal_ofNat]
   have hym : ‖y - m‖ₑ = ‖x - m‖ₑ := by
     rw [show y - m = -(x - m) by module, eNorm_neg]
-  set A := (2 : ℝ≥0∞) ^ c
-  have hA0 : A ≠ 0 := (ENNReal.rpow_pos (by norm_num) (by norm_num)).ne'
-  have hAt : A ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hc (by norm_num)
-  have hρ : ‖x - y‖ₑ ^ c = A * ‖x - m‖ₑ ^ c := by
-    rw [hxm, ENNReal.mul_rpow_of_nonneg _ _ hc]
-  have htri : ‖u x - u y‖ₑ ≤ ‖u x - u m‖ₑ + ‖u y - u m‖ₑ := by
-    rw [← eDist_eq_eNorm_sub, ← eDist_eq_eNorm_sub, ← eDist_eq_eNorm_sub, edist_comm (u y)]
-    exact edist_triangle _ _ _
-  calc indKernel s p B x y = ‖u x - u y‖ₑ / (A * ‖x - m‖ₑ ^ c) := by
-        rw [indKernel, ← hρ]
-    _ ≤ (‖u x - u m‖ₑ + ‖u y - u m‖ₑ) / (A * ‖x - m‖ₑ ^ c) := by gcongr
-    _ = A⁻¹ * (‖u x - u m‖ₑ / ‖x - m‖ₑ ^ c + ‖u y - u m‖ₑ / ‖y - m‖ₑ ^ c) := by
-        rw [hym, ← ENNReal.add_div, div_eq_mul_inv, div_eq_mul_inv,
-          ENNReal.mul_inv (Or.inl hA0) (Or.inl hAt)]
-        ring
-    _ = _ := rfl
+  rw [indKernel, indKernel, indKernel, hym, ← ENNReal.add_div, hxm,
+    ENNReal.mul_rpow_of_nonneg _ _ hc, ← mul_div_assoc,
+    ENNReal.mul_div_mul_left _ _ (by simp) (by finiteness)]
+  gcongr
+  simpa only [eDist_eq_eNorm_sub] using edist_triangle_right (B.indicator (1 : E → ℝ) x) _ _
 
 /-- The halving inequality `2^{n + sp} T ≤ 2^{n + 1} T` for the Gagliardo integral `T` of an
 indicator on a convex set. -/
@@ -162,53 +150,34 @@ private theorem rpow_mul_lintegral_indKernel_le (hsp : 0 ≤ s * p.toReal) (hΩm
       (2 : ℝ≥0∞) ^ (n + 1) * ∫⁻ x in Ω, ∫⁻ y in Ω, indKernel s p B x y ∂μ ∂μ := by
   set K := indKernel s p B
   set T := ∫⁻ x in Ω, ∫⁻ y in Ω, K x y ∂μ ∂μ
-  set A := (2 : ℝ≥0∞) ^ (n + s * p.toReal)
-  have hA0 : A ≠ 0 := (ENNReal.rpow_pos (by norm_num) (by norm_num)).ne'
-  have hAt : A ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by positivity) (by norm_num)
+  have hAt : (2 : ℝ≥0∞) ^ (n + s * p.toReal) ≠ ⊤ :=
+    ENNReal.rpow_ne_top_of_nonneg (by positivity) (by norm_num)
   have hKm : Measurable fun z : E × E ↦ K z.1 z.2 := measurable_indKernel hB
-  have hM : Measurable fun z : E × E ↦ (1 / 2 : ℝ) • z.1 + (1 / 2 : ℝ) • z.2 := by fun_prop
   have h1 : Measurable fun z : E × E ↦ K z.1 ((1 / 2 : ℝ) • z.1 + (1 / 2 : ℝ) • z.2) :=
-    hKm.comp (g := fun z : E × E ↦ K z.1 z.2)
-      (f := fun z : E × E ↦ (z.1, (1 / 2 : ℝ) • z.1 + (1 / 2 : ℝ) • z.2))
-      (measurable_fst.prodMk hM)
+    hKm.comp (f := fun z : E × E ↦ (z.1, (1 / 2 : ℝ) • z.1 + (1 / 2 : ℝ) • z.2)) (by fun_prop)
   have h2 : Measurable fun z : E × E ↦ K z.2 ((1 / 2 : ℝ) • z.1 + (1 / 2 : ℝ) • z.2) :=
-    hKm.comp (g := fun z : E × E ↦ K z.1 z.2)
-      (f := fun z : E × E ↦ (z.2, (1 / 2 : ℝ) • z.1 + (1 / 2 : ℝ) • z.2))
-      (measurable_snd.prodMk hM)
-  -- each half: integrate `y ↦ K(x, m)` first, with the halving change of variables
+    hKm.comp (f := fun z : E × E ↦ (z.2, (1 / 2 : ℝ) • z.1 + (1 / 2 : ℝ) • z.2)) (by fun_prop)
   have hI1 : ∫⁻ x in Ω, ∫⁻ y in Ω, K x ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) ∂μ ∂μ ≤
-      2 ^ Module.finrank ℝ E * T := by
-    calc ∫⁻ x in Ω, ∫⁻ y in Ω, K x ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) ∂μ ∂μ
-        ≤ ∫⁻ x in Ω, 2 ^ Module.finrank ℝ E * ∫⁻ m in Ω, K x m ∂μ ∂μ :=
-          setLIntegral_mono' hΩm fun x hx ↦ setLIntegral_comp_midpoint_le hΩm hΩ hx (K x)
-      _ = _ := lintegral_const_mul' _ _ (by simp)
+      2 ^ Module.finrank ℝ E * T :=
+    (setLIntegral_mono' hΩm fun x hx ↦ setLIntegral_comp_midpoint_le hΩm hΩ hx (K x)).trans_eq
+      (lintegral_const_mul' _ _ (by simp))
   have hI2 : ∫⁻ x in Ω, ∫⁻ y in Ω, K y ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) ∂μ ∂μ ≤
       2 ^ Module.finrank ℝ E * T := by
     rw [lintegral_lintegral_swap h2.aemeasurable]
-    refine le_of_eq_of_le (lintegral_congr fun a ↦ lintegral_congr fun b ↦ ?_) hI1
-    rw [add_comm]
-  have hinner : ∀ x, ∫⁻ y in Ω, A⁻¹ * (K x ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) +
-      K y ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y)) ∂μ =
-      A⁻¹ * ((∫⁻ y in Ω, K x ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) ∂μ) +
-        ∫⁻ y in Ω, K y ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) ∂μ) := fun x ↦ by
-    rw [lintegral_const_mul' _ _ (ENNReal.inv_ne_top.2 hA0),
-      lintegral_add_left (measurable_indKernel_midpoint hB x)]
-  have hT : T ≤ A⁻¹ * (2 ^ Module.finrank ℝ E * T + 2 ^ Module.finrank ℝ E * T) := by
-    calc T ≤ ∫⁻ x in Ω, ∫⁻ y in Ω, A⁻¹ * (K x ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) +
+    simpa only [add_comm] using hI1
+  calc (2 : ℝ≥0∞) ^ (n + s * p.toReal) * T
+      = ∫⁻ x in Ω, ∫⁻ y in Ω, 2 ^ (n + s * p.toReal) * K x y ∂μ ∂μ := by
+        simp_rw [T, lintegral_const_mul' _ _ hAt]
+    _ ≤ ∫⁻ x in Ω, ∫⁻ y in Ω, (K x ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) +
           K y ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y)) ∂μ ∂μ :=
-          lintegral_mono fun x ↦ lintegral_mono fun y ↦ indKernel_le_midpoint hsp x y
-      _ = A⁻¹ * ((∫⁻ x in Ω, ∫⁻ y in Ω, K x ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) ∂μ ∂μ) +
-          ∫⁻ x in Ω, ∫⁻ y in Ω, K y ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) ∂μ ∂μ) := by
-          rw [lintegral_congr fun x ↦ hinner x,
-            lintegral_const_mul' _ _ (ENNReal.inv_ne_top.2 hA0),
-            lintegral_add_left h1.lintegral_prod_right']
-      _ ≤ _ := by gcongr
-  calc A * T ≤ A * (A⁻¹ * (2 ^ Module.finrank ℝ E * T + 2 ^ Module.finrank ℝ E * T)) := by
-        gcongr
+        lintegral_mono fun x ↦ lintegral_mono fun y ↦ rpow_mul_indKernel_le_midpoint hsp x y
+    _ ≤ 2 ^ Module.finrank ℝ E * T + 2 ^ Module.finrank ℝ E * T := by
+        rw [lintegral_congr fun x ↦ lintegral_add_left (measurable_indKernel_midpoint hB x) _,
+          lintegral_add_left h1.lintegral_prod_right']
+        exact add_le_add hI1 hI2
     _ = 2 ^ (n + 1) * T := by
-        rw [← mul_assoc, ENNReal.mul_inv_cancel hA0 hAt, one_mul, ← two_mul, ← mul_assoc,
-          ENNReal.rpow_add _ _ (by norm_num) (by norm_num), ENNReal.rpow_one,
-          ENNReal.rpow_natCast, mul_comm (2 : ℝ≥0∞)]
+        rw [← two_mul, ← mul_assoc, ENNReal.rpow_add _ _ (by norm_num) (by norm_num),
+          ENNReal.rpow_one, ENNReal.rpow_natCast, mul_comm (2 : ℝ≥0∞)]
 
 /-- **Indicators are a.e. constant when `s p > 1`.** If `Ω` is convex and measurable, `B` is
 measurable and `[1_B]_{W^{s,p}(Ω)} < ∞` with `s p > 1`, then `B` either has null intersection with
@@ -218,39 +187,25 @@ theorem measure_inter_eq_zero_or_measure_diff_eq_zero_of_fracDiffENorm_lt_top
     (h : fracDiffENorm μ Ω p s (B.indicator (1 : E → ℝ)) ≠ ⊤) :
     μ (Ω ∩ B) = 0 ∨ μ (Ω \ B) = 0 := by
   have hpr : 0 < p.toReal := by
-    rcases (ENNReal.toReal_nonneg (a := p)).lt_or_eq with h' | h'
-    · exact h'
-    · rw [← h', mul_zero] at hsp
-      norm_num at hsp
-  have hp0 : p ≠ 0 := fun h' ↦ by simp [h'] at hpr
-  have hp : p ≠ ⊤ := fun h' ↦ by simp [h'] at hpr
-  set T := ∫⁻ x in Ω, ∫⁻ y in Ω, indKernel s p B x y ∂μ ∂μ with hT
-  have hTtop : T ≠ ⊤ := by
-    rw [hT, ← fracDiffENorm_indicator_rpow hp0 hp hB]
-    exact ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg h
-  -- `T < ∞` and `2^{n + sp} T ≤ 2^{n + 1} T` force `T = 0`
-  have hT0 : T = 0 := by
-    by_contra hT0
-    have hle := (ENNReal.mul_le_mul_iff_left hT0 hTtop).1
-      (rpow_mul_lintegral_indKernel_le (μ := μ) (by linarith) hΩm hΩ hB)
-    have hlt : (2 : ℝ≥0∞) ^ (n + 1) < 2 ^ (n + s * p.toReal) :=
-      ENNReal.rpow_lt_rpow_of_exponent_lt (by norm_num) (by norm_num) (by linarith)
-    exact hle.not_gt hlt
-  -- hence `1_B x = 1_B y` for a.e. `(x, y) ∈ Ω × Ω`
+    refine ENNReal.toReal_nonneg.lt_of_ne fun h' ↦ ?_
+    rw [← h', mul_zero] at hsp
+    linarith
+  have hp0 : p ≠ 0 := (ENNReal.toReal_pos_iff.1 hpr).1.ne'
+  have hp : p ≠ ⊤ := (ENNReal.toReal_pos_iff.1 hpr).2.ne
   have hz : fracDiffENorm μ Ω p s (B.indicator (1 : E → ℝ)) = 0 := by
-    have h0 := fracDiffENorm_indicator_rpow (μ := μ) (Ω := Ω) (s := s) hp0 hp hB
-    rw [← hT, hT0, ENNReal.rpow_eq_zero_iff] at h0
-    rcases h0 with ⟨h0, -⟩ | ⟨-, h0⟩
-    · exact h0
-    · exact absurd h0 hpr.not_gt
+    by_contra h0
+    have hle := rpow_mul_lintegral_indKernel_le (μ := μ) (one_pos.trans hsp).le hΩm hΩ hB
+    rw [← fracDiffENorm_indicator_rpow hp0 hp hB, ENNReal.mul_le_mul_iff_left
+      (ENNReal.rpow_pos (pos_iff_ne_zero.2 h0) h).ne' (by finiteness)] at hle
+    exact hle.not_gt (ENNReal.rpow_lt_rpow_of_exponent_lt (by norm_num) (by norm_num)
+      (by linarith))
   rw [fracDiffENorm_eq_zero_iff hp0] at hz
   have hsub : B ×ˢ Bᶜ ⊆ {z : E × E | B.indicator (1 : E → ℝ) z.1 ≠ B.indicator 1 z.2} := by
     rintro ⟨x, y⟩ ⟨hx, hy⟩
     simp [Set.indicator_of_mem hx, Set.indicator_of_notMem hy]
   have h0 := measure_mono_null hsub (ae_iff.1 hz)
-  rw [Measure.prod_prod, Measure.restrict_apply hB, Measure.restrict_apply hB.compl,
+  rwa [Measure.prod_prod, Measure.restrict_apply hB, Measure.restrict_apply hB.compl,
     mul_eq_zero, Set.inter_comm, Set.inter_comm Bᶜ, ← Set.sdiff_eq] at h0
-  exact h0
 
 /-- `[1_B]_{W^{s,p}(Ω)} = ∞` when `s p > 1`, `Ω` is convex and `B` splits `Ω` into two parts of
 positive measure. -/
@@ -278,17 +233,13 @@ theorem not_memWsp_of_ae_eq_indicator {Ω : Opens E} (hs : s < 1) (hsp : 1 < s *
     (h₂ : μ (Ω \ B) ≠ 0) {g : E → ℝ} (hg : g =ᵐ[μ.restrict Ω] B.indicator (1 : E → ℝ)) :
     ¬ MemWsp μ Ω p s g := by
   intro h
-  have hs0 : 0 < s := by
-    by_contra h'
-    have : s * p.toReal ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (not_lt.1 h') ENNReal.toReal_nonneg
-    linarith
-  have hfl : ⌊s⌋₊ = 0 := Nat.floor_eq_zero.2 hs
+  have hs0 : 0 < s := pos_of_mul_pos_left (one_pos.trans hsp) ENNReal.toReal_nonneg
   have hfr : Int.fract s = s := Int.fract_eq_self.2 ⟨hs0.le, hs⟩
   have h' := h.2 (hfr.symm ▸ hs0.ne')
   rw [hfr] at h'
   revert h'
-  rw [hfl, imp_false, not_lt, top_le_iff]
-  rw [← fracDiffENorm_eq_top_of_ae_eq_indicator hsp Ω.isOpen.measurableSet hΩ hB h₁ h₂ hg]
+  rw [Nat.floor_eq_zero.2 hs, imp_false, not_lt, top_le_iff,
+    ← fracDiffENorm_eq_top_of_ae_eq_indicator hsp Ω.isOpen.measurableSet hΩ hB h₁ h₂ hg]
   simpa using fracDiffENorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E ℝ).symm g
 
 end Indicator

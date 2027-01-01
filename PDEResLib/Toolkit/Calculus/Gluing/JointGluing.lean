@@ -137,22 +137,19 @@ theorem hasFDerivAt_ite_jg {G : ℝ × E → W} (hG : Differentiable ℝ G)
   rcases lt_trichotomy p.1 0 with hp | hp | hp
   · rw [ite_eq_right (not_le.2 hp)]
     refine (hasFDerivAt_const (0 : W) p).congr_of_eventuallyEq ?_
-    filter_upwards [(isOpen_lt continuous_fst (continuous_const (y := (0 : ℝ)))).mem_nhds hp] with q
-      hq
+    filter_upwards [continuousAt_fst.eventually_lt_const hp] with q hq
     rw [ite_eq_right (not_le.2 hq)]
-  · have hp' : p = (0, p.2) := Prod.ext hp rfl
-    rw [ite_eq_left hp.ge, hp', h1]
-    have hd : HasFDerivAt G (0 : ℝ × E →L[ℝ] W) (0, p.2) := by
-      have := (hG (0, p.2)).hasFDerivAt
-      rwa [h1] at this
-    rw [hasFDerivAt_iff_isLittleO_nhds_zero] at hd ⊢
+  · obtain ⟨_, X⟩ := p
+    obtain rfl : _ = (0 : ℝ) := hp
+    have hd := (hG (0, X)).hasFDerivAt
+    rw [ite_eq_left le_rfl]
+    rw [h1, hasFDerivAt_iff_isLittleO_nhds_zero] at *
     refine IsBigO.trans_isLittleO (IsBigO.of_bound 1 (Eventually.of_forall fun h ↦ ?_)) hd
     simp only [h0, le_refl, ite_true, sub_zero, zero_apply, one_mul]
     split_ifs <;> simp
   · rw [ite_eq_left hp.le]
     refine (hG p).hasFDerivAt.congr_of_eventuallyEq ?_
-    filter_upwards [(isOpen_lt (continuous_const (y := (0 : ℝ))) continuous_fst).mem_nhds hp] with q
-      hq
+    filter_upwards [continuousAt_fst.eventually_const_lt hp] with q hq
     rw [ite_eq_left hq.le]
 
 /-- **Flat functions extend by zero** (joint form): if all derivatives of the smooth `f` vanish
@@ -228,11 +225,9 @@ theorem contDiff_piecewise_of_sJets {f F : ℝ × E → V} (hf : ContDiff ℝ �
 /-- The closed half-space `s ≥ 0` has unique derivatives. -/
 theorem uniqueDiffOn_halfSpace_jg : UniqueDiffOn ℝ {p : ℝ × E | 0 ≤ p.1} := by
   refine uniqueDiffOn_convex (convex_halfSpace_ge (f := fun p : ℝ × E ↦ p.1)
-    ⟨fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩ 0) ⟨(1, 0), ?_⟩
-  refine mem_interior_iff_mem_nhds.2 ?_
-  filter_upwards [(isOpen_lt (continuous_const (y := (0 : ℝ))) continuous_fst).mem_nhds
-    (show (0 : ℝ) < ((1, 0) : ℝ × E).1 from one_pos)] with q hq
-  exact hq.le
+    ⟨fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩ 0) ⟨(1, 0), mem_interior_iff_mem_nhds.2 ?_⟩
+  filter_upwards [(continuousAt_fst (p := ((1, 0) : ℝ × E))).eventually_const_lt one_pos]
+    with q hq using hq.le
 
 /-- **Smooth functions equal on the closed half-space `s ≥ 0` have equal derivatives there**
 (`s = 0` included). -/

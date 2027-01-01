@@ -66,23 +66,9 @@ theorem tsum_intExt_rpow (a : ℕ → ℝ≥0∞) {r : ℝ} (hr : 0 < r) :
 
 /-- Shifting a sequence (by an integer, extending by zero) does not increase its `ℓ^q` norm. -/
 theorem eLpNorm_count_intExt_shift_le (a : ℕ → ℝ≥0∞) (m : ℤ) :
-    eLpNorm (fun j : ℕ ↦ intExt a (j + m)) q Measure.count ≤ eLpNorm a q Measure.count := by
-  rcases eq_or_ne q 0 with rfl | hq0
-  · simp [eLpNorm_exponent_zero, Measurable.of_discrete.aestronglyMeasurable]
-  rcases eq_or_ne q ∞ with rfl | hqt
-  · rw [eLpNorm_count_top, eLpNorm_count_top]
-    refine iSup_le fun j ↦ ?_
-    unfold intExt
-    split_ifs
-    · exact le_iSup a _
-    · exact zero_le
-  have hr : 0 < q.toReal := ENNReal.toReal_pos hq0 hqt
-  rw [eLpNorm_count_eq _ hq0 hqt, eLpNorm_count_eq _ hq0 hqt]
-  refine ENNReal.rpow_le_rpow ?_ (by positivity)
-  calc ∑' j : ℕ, intExt a (j + m) ^ q.toReal ≤ ∑' n : ℤ, intExt a n ^ q.toReal :=
-        tsum_comp_le_tsum_of_injective (f := fun j : ℕ ↦ (j : ℤ) + m)
-          (fun x y h ↦ by simpa using h) (fun n ↦ intExt a n ^ q.toReal)
-    _ = ∑' k, a k ^ q.toReal := tsum_intExt_rpow a hr
+    eLpNorm (fun j : ℕ ↦ intExt a (j + m)) q Measure.count ≤ eLpNorm a q Measure.count :=
+  eLpNorm_count_le_of_reindex a _ (fun j ↦ ((j : ℤ) + m).toNat) (fun j ↦ 0 ≤ (j : ℤ) + m)
+    (by omega) fun _ ↦ le_rfl
 
 /-- **Minkowski's inequality for countable sums in `ℓ^q`**. -/
 theorem eLpNorm_count_tsum_le (F : ℕ → ℕ → ℝ≥0∞) (hq : 1 ≤ q) :
@@ -111,10 +97,7 @@ theorem eLpNorm_count_conv_le (c : ℤ → ℝ≥0∞) (a : ℕ → ℝ≥0∞) 
     eLpNorm (fun j : ℕ ↦ ∑' m : ℤ, c m * intExt a (j + m)) q Measure.count ≤
       (∑' m, c m) * eLpNorm a q Measure.count := by
   set e : ℕ ≃ ℤ := Equiv.intEquivNat.symm
-  have h1 : ∀ j : ℕ, ∑' m : ℤ, c m * intExt a (j + m) =
-      ∑' n : ℕ, c (e n) * intExt a (j + e n) := fun j ↦
-    (e.tsum_eq (fun m ↦ c m * intExt a (j + m))).symm
-  simp_rw [h1]
+  simp_rw [← e.tsum_eq fun m ↦ c m * intExt a (_ + m)]
   calc eLpNorm (fun j : ℕ ↦ ∑' n : ℕ, c (e n) * intExt a (j + e n)) q Measure.count
       ≤ ∑' n, eLpNorm (fun j : ℕ ↦ c (e n) * intExt a (j + e n)) q Measure.count :=
         eLpNorm_count_tsum_le (fun n j ↦ c (e n) * intExt a (j + e n)) hq
@@ -228,15 +211,8 @@ theorem sum_mul_sum_eq_paraproduct_add {R : Type*} [CommSemiring R] (X Y : ℕ �
   have hsplit : ∀ k, (∑ i ∈ Finset.range (k - 2), Y i) * X k +
       X k * ∑ i ∈ Finset.Icc (k - 2) (k + 2), Y i = X k * ∑ i ∈ Finset.range (k + 3), Y i := by
     intro k
-    rw [mul_comm, ← mul_add, ← Finset.sum_union]
-    · congr 2
-      ext i
-      simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Icc]
-      omega
-    · rw [Finset.disjoint_left]
-      intro i
-      simp only [Finset.mem_range, Finset.mem_Icc]
-      omega
+    rw [mul_comm, ← mul_add, show Finset.Icc (k - 2) (k + 2) = Finset.Ico (k - 2) (k + 3) from rfl,
+      Finset.sum_range_add_sum_Ico _ (by omega)]
   simp_rw [hsplit]
   rw [Finset.sum_mul]
   have h2 : ∀ k ∈ Finset.range (N + 1), X k * ∑ i ∈ Finset.range (N + 2 + 1), Y i =
@@ -390,20 +366,13 @@ theorem eLpNorm_blockFn_lowPart_mul_le (j k : ℕ) {a b : V → ℂ} (ha : MemLp
       if j ≤ k + 4 then χ.blockConst * χ.lowConst 1 * eLpNorm a ∞ volume *
         eLpNorm (χ.blockFn k b) p volume else 0 := by
   split_ifs with hjk
-  · have hm : MemLp (fun y ↦ χ.lowPart k a y * χ.blockFn k b y) p volume :=
-      (χ.memLp_lowPart k ha).fun_mul (χ.memLp_blockFn k hb)
-    calc eLpNorm (χ.blockFn j (fun y ↦ χ.lowPart k a y * χ.blockFn k b y)) p volume
-        ≤ χ.blockConst * eLpNorm (fun y ↦ χ.lowPart k a y * χ.blockFn k b y) p volume :=
-          χ.eLpNorm_blockFn_le j hm.aestronglyMeasurable
-      _ ≤ χ.blockConst * (eLpNorm (χ.lowPart k a) ∞ volume *
-            eLpNorm (χ.blockFn k b) p volume) := by
-          gcongr
-          exact eLpNorm_mul_le_top_mul (χ.memLp_lowPart k ha).aestronglyMeasurable
-      _ ≤ χ.blockConst * (χ.lowConst 1 * eLpNorm a ∞ volume *
-            eLpNorm (χ.blockFn k b) p volume) := by
-          gcongr
-          exact χ.eLpNorm_lowPart_le k ha
-      _ = _ := by ring
+  · have hl := χ.memLp_lowPart k ha
+    have hm : MemLp (fun y ↦ χ.lowPart k a y * χ.blockFn k b y) p volume :=
+      hl.fun_mul (χ.memLp_blockFn k hb)
+    refine (χ.eLpNorm_blockFn_le j hm.aestronglyMeasurable).trans ?_
+    rw [mul_assoc χ.blockConst, mul_assoc χ.blockConst]
+    exact mul_le_mul_right ((eLpNorm_mul_le_top_mul hl.aestronglyMeasurable).trans
+      (mul_le_mul_left (χ.eLpNorm_lowPart_le k ha) _)) _
   · rw [χ.blockFn_lowPart_mul_blockFn (Or.inr (by omega)) ha hbi, eLpNorm_zero]
 
 /-- **Remainder blocks**: `‖Δ_j(Δ_k a · Δ̃_k b)‖_p ≤ C_Δ² ‖a‖_∞ ∑_{|i−k|≤2} ‖Δ_i b‖_p`, and the
@@ -414,21 +383,13 @@ theorem eLpNorm_blockFn_mul_nearPart_le (j k : ℕ) {a b : V → ℂ} (ha : MemL
       if j ≤ k + 4 then χ.blockConst * χ.blockConst * eLpNorm a ∞ volume *
         ∑ i ∈ Finset.Icc (k - 2) (k + 2), eLpNorm (χ.blockFn i b) p volume else 0 := by
   split_ifs with hjk
-  · have hm : MemLp (fun y ↦ χ.blockFn k a y * χ.nearPart k b y) p volume :=
-      (χ.memLp_blockFn k ha).fun_mul (χ.memLp_nearPart k hb)
-    calc eLpNorm (χ.blockFn j (fun y ↦ χ.blockFn k a y * χ.nearPart k b y)) p volume
-        ≤ χ.blockConst * eLpNorm (fun y ↦ χ.blockFn k a y * χ.nearPart k b y) p volume :=
-          χ.eLpNorm_blockFn_le j hm.aestronglyMeasurable
-      _ ≤ χ.blockConst * (eLpNorm (χ.blockFn k a) ∞ volume *
-            eLpNorm (χ.nearPart k b) p volume) := by
-          gcongr
-          exact eLpNorm_mul_le_top_mul (χ.memLp_blockFn k ha).aestronglyMeasurable
-      _ ≤ χ.blockConst * (χ.blockConst * eLpNorm a ∞ volume *
-            ∑ i ∈ Finset.Icc (k - 2) (k + 2), eLpNorm (χ.blockFn i b) p volume) := by
-          gcongr
-          · exact χ.eLpNorm_blockFn_le k ha.aestronglyMeasurable
-          · exact χ.eLpNorm_nearPart_le k
-      _ = _ := by ring
+  · have hl := χ.memLp_blockFn k ha
+    have hm : MemLp (fun y ↦ χ.blockFn k a y * χ.nearPart k b y) p volume :=
+      hl.fun_mul (χ.memLp_nearPart k hb)
+    refine (χ.eLpNorm_blockFn_le j hm.aestronglyMeasurable).trans ?_
+    rw [mul_assoc χ.blockConst, mul_assoc χ.blockConst]
+    exact mul_le_mul_right ((eLpNorm_mul_le_top_mul hl.aestronglyMeasurable).trans
+      (mul_le_mul' (χ.eLpNorm_blockFn_le k ha.aestronglyMeasurable) (χ.eLpNorm_nearPart_le k))) _
   · rw [χ.blockFn_blockFn_mul_nearPart (by omega) ha hbi, eLpNorm_zero]
 
 /-- `S_N f · S_{N+2} g → f g` in `L^p`, `p < ∞`, for `f, g ∈ L^p ∩ L^∞`. -/
@@ -453,22 +414,10 @@ theorem tendsto_eLpNorm_mul_sub_lowFn_mul (hp : p ≠ ∞) {f g : V → ℂ} (hf
     funext x
     simp only [Pi.sub_apply, Pi.add_apply]
     ring
-  have hSf := χ.memLp_lowFn N hf
-  have hSfi := χ.memLp_lowFn N hfi
-  have hSg := χ.memLp_lowFn (N + 2) hg
-  rw [heq]
-  refine (eLpNorm_add_le Fact.out).trans (add_le_add ?_ ?_)
-  · calc eLpNorm (fun x ↦ (f x - χ.lowFn N f x) * g x) p volume
-        ≤ eLpNorm (f - χ.lowFn N f) p volume * eLpNorm g ∞ volume :=
-          eLpNorm_mul_le_mul_top hg.aestronglyMeasurable
-      _ = _ := by rw [eLpNorm_sub_comm]
-  · calc eLpNorm (fun x ↦ χ.lowFn N f x * (g x - χ.lowFn (N + 2) g x)) p volume
-        ≤ eLpNorm (χ.lowFn N f) ∞ volume * eLpNorm (g - χ.lowFn (N + 2) g) p volume :=
-          eLpNorm_mul_le_top_mul hSf.aestronglyMeasurable
-      _ ≤ _ := by
-          rw [eLpNorm_sub_comm]
-          gcongr
-          exact χ.eLpNorm_lowFn_le N hfi.aestronglyMeasurable
+  rw [heq, eLpNorm_sub_comm _ f, eLpNorm_sub_comm _ g]
+  exact (eLpNorm_add_le Fact.out).trans (add_le_add (eLpNorm_mul_le_mul_top hg.aestronglyMeasurable)
+    ((eLpNorm_mul_le_top_mul (χ.memLp_lowFn N hf).aestronglyMeasurable).trans
+      (mul_le_mul_left (χ.eLpNorm_lowFn_le N hfi.aestronglyMeasurable) _)))
 
 end Estimates
 

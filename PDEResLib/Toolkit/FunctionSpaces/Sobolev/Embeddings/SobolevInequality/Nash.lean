@@ -49,18 +49,16 @@ theorem eLpNorm_two_le_mul_add (hf : MemWkp volume ⊤ 2 1 f) {r : ℝ} (hr : 0 
   have hKi : Integrable K volume :=
     (integrable_indicator_iff measurableSet_ball).2 (integrableOn_const hVt)
   have hK1 : ∫ t, K t = 1 := by
-    rw [hK, integral_indicator measurableSet_ball, setIntegral_const, smul_eq_mul]
-    exact mul_inv_cancel₀ hVp.ne'
+    rw [hK, integral_indicator_const _ measurableSet_ball, smul_eq_mul, mul_inv_cancel₀ hVp.ne']
+  have hVe : ‖V⁻¹‖ₑ = (volume (ball (0 : E) r))⁻¹ := by
+    rw [Real.eNorm_of_nonneg (by positivity), ENNReal.ofReal_inv_of_pos hVp, hV,
+      ofReal_measureReal hVt]
   have hKn : ∫⁻ t, ‖K t‖ₑ = 1 := by
-    have h0 : ∀ t, 0 ≤ K t := fun t ↦ indicator_nonneg (fun _ _ ↦ by positivity) t
-    simp_rw [Real.eNorm_of_nonneg (h0 _)]
-    rw [← ofReal_integral_eq_lintegral_ofReal hKi (.of_forall h0), hK1, ENNReal.ofReal_one]
+    simp_rw [hK, eNorm_indicator_eq_indicator_eNorm]
+    rw [lintegral_indicator_const measurableSet_ball, hVe, ENNReal.inv_mul_cancel hV0 hVt]
   have hK2 : eLpNorm K 2 volume = volume (ball (0 : E) r) ^ (-(1 / 2) : ℝ) := by
-    have h1 : ‖V⁻¹‖ₑ = (volume (ball (0 : E) r))⁻¹ := by
-      rw [Real.eNorm_of_nonneg (by positivity), ENNReal.ofReal_inv_of_pos hVp, hV,
-        ofReal_measureReal hVt]
     rw [hK, eLpNorm_indicator_const (measurableSet_ball (x := (0 : E))).nullMeasurableSet
-      two_ne_zero ENNReal.ofNat_ne_top, h1,
+      two_ne_zero ENNReal.ofNat_ne_top, hVe,
       ← ENNReal.rpow_neg_one, ← ENNReal.rpow_add _ _ hV0 hVt]
     norm_num
   have h1 : eLpNorm (K ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f - f) 2 volume ≤
@@ -81,12 +79,8 @@ theorem eLpNorm_two_le_mul_add (hf : MemWkp volume ⊤ 2 1 f) {r : ℝ} (hr : 0 
   have h2 := YoungConvolution.eLpNorm_convolution_le_of_inv_add_inv volume hKi.aestronglyMeasurable
     hf2.aestronglyMeasurable (p := 1) (r := 2) (q := 2) le_rfl one_le_two (by simp)
   rw [hK2] at h2
-  have h3 : f = K ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f -
-      (K ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f - f) := by simp
-  calc eLpNorm f 2 volume = eLpNorm (K ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f -
-        (K ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f - f)) 2 volume := by rw [← h3]
-    _ ≤ _ := (eLpNorm_sub_le one_le_two).trans
-        ((add_comm _ _).trans_le (add_le_add h1 h2))
+  rw [eLpNorm_sub_comm] at h1
+  exact (eLpNorm_le_eLpNorm_sub_add one_le_two).trans (add_le_add h1 h2)
 
 /-- The optimization in the parameter, for real numbers. -/
 private theorem rpow_le_of_forall_le_mul_add {A G M β n : ℝ} (hA : 0 ≤ A) (hG : 0 ≤ G)

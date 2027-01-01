@@ -83,22 +83,14 @@ theorem MemWkp.memLp_of_hasConeCondition (hΩ : HasConeCondition (Ω : Set E))
   (h.memWkp_of_hasConeCondition hΩ hb hp1 hp (Nat.zero_le k) hq1
     (by simpa only [Nat.cast_zero, sub_zero] using hpq)).memLp
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- On a nonempty open set with the cone condition, `E` is nontrivial. -/
-private theorem nontrivial_of_hasConeCondition (hΩ : HasConeCondition (Ω : Set E)) {x : E}
-    (hx : x ∈ Ω) : Nontrivial E := by
-  obtain ⟨h, θ, -, -, hc⟩ := hΩ
-  obtain ⟨d, hd, -⟩ := hc x hx
-  exact ⟨⟨d, 0, fun h0 ↦ by simp [h0] at hd⟩⟩
-
 /-- **`W^{k,p}(Ω) ⊂ L^∞(Ω)` for `kp > n`** on bounded cone domains, `1 ≤ p < ∞`. -/
 theorem MemWkp.memLp_top_of_hasConeCondition (hΩ : HasConeCondition (Ω : Set E))
     (hb : Bornology.IsBounded (Ω : Set E)) (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (h : MemWkp μ Ω p k f)
     (hkp : n < k * p.toReal) : MemLp f ⊤ (μ.restrict Ω) := by
-  rcases (Ω : Set E).eq_empty_or_nonempty with hΩe | ⟨x, hx⟩
+  rcases (Ω : Set E).eq_empty_or_nonempty with hΩe | hne
   · rw [hΩe, Measure.restrict_empty]
     exact memLp_measure_zero
-  have := nontrivial_of_hasConeCondition hΩ hx
+  have := hΩ.nontrivial hne
   have hn : (0 : ℝ) < n := Nat.cast_pos.2 finrank_pos
   have hP : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
   refine h.memLp_of_hasConeCondition hΩ hb hp1 hp le_top (Or.inr ?_)
@@ -197,10 +189,8 @@ theorem MemWkp.memLp_sobolevConjugate_one_of_hasConeCondition_of_finiteDimension
     exact MemWkp.memLp_sobolevConjugate_one_of_hasConeCondition μ hΩ hn hℓ
   have he : MemLp (fun x ↦ e (g x)) (sobolevConjugate (finrank ℝ E) 1) (μ.restrict Ω) :=
     memLp_pi_iff.2 hc
-  have := (e.symm : (Fin _ → ℝ) →L[ℝ] V).lipschitzWith.comp_memLp (map_zero _) he
-  convert this using 1
-  funext x
-  simp
+  simpa [Function.comp_def] using
+    (e.symm : (Fin _ → ℝ) →L[ℝ] V).lipschitzWith.comp_memLp (map_zero _) he
 
 /-- **The critical embedding for `p = 1`**, `W^{j+m,1}(Ω) ⊂ W^{j,q}(Ω)` with `1/q = 1 - m/n`: let
 `Ω` be open with the cone condition (not necessarily bounded), `F` finite-dimensional, `n ≥ 2`

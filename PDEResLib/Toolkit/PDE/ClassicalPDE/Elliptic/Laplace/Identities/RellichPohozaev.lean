@@ -308,11 +308,7 @@ theorem hasDerivAt_scaled_energy_ball (hn : 2 ≤ finrank ℝ E) {U : Set E} (hU
   rcases k with _ | k
   · -- `n = 2`: `S₁ = 2 S₂`
     simp only [CharP.cast_eq_zero, zero_mul] at hsplit
-    have hS : S₁ = 2 * S₂ := by
-      have h0 : r * (S₁ - 2 * S₂) = 0 := by linarith
-      rcases mul_eq_zero.mp h0 with h | h
-      · exact absurd h hr.ne'
-      · linarith
+    have hS : S₁ = 2 * S₂ := mul_left_cancel₀ hr.ne' (by linarith)
     simp [hS]
   · -- `n ≥ 3`
     simp only [Nat.add_sub_cancel]

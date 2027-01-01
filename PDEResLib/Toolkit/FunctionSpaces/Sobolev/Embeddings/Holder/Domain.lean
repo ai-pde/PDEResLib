@@ -61,24 +61,16 @@ theorem _root_.HolderWith.of_le_of_norm_le {X G : Type*} [PseudoEMetricSpace X]
     [SeminormedAddCommGroup G] {f : X → G} {C M r s : ℝ≥0} (hf : HolderWith C r f)
     (hM : ∀ x, ‖f x‖ ≤ M) (hsr : s ≤ r) : HolderWith (max C (2 * M)) s f := by
   intro x y
-  have hM' : ∀ z, ‖f z‖ₑ ≤ M := fun z ↦ by
-    rw [← ofReal_norm]
-    exact ENNReal.ofReal_le_of_le_toReal (by simpa using hM z)
+  have hM' (z) : ‖f z‖ₑ ≤ M := eNorm_le_coe.2 (by exact_mod_cast hM z)
   rcases le_or_gt (edist x y) 1 with h | h
-  · calc edist (f x) (f y) ≤ C * edist x y ^ (r : ℝ) := hf x y
-      _ ≤ max C (2 * M) * edist x y ^ (s : ℝ) :=
-          mul_le_mul' (by exact_mod_cast le_max_left C (2 * M))
-            (ENNReal.rpow_le_rpow_of_exponent_ge h (by exact_mod_cast hsr))
-  · have h1 : 1 ≤ edist x y ^ (s : ℝ) := by
-      rcases eq_or_ne s 0 with hs | hs
-      · rw [hs, NNReal.coe_zero, ENNReal.rpow_zero]
-      · exact ENNReal.one_le_rpow h.le (by exact_mod_cast pos_iff_ne_zero.2 hs)
+  · exact (hf x y).trans (mul_le_mul' (by exact_mod_cast le_max_left C (2 * M))
+      (ENNReal.rpow_le_rpow_of_exponent_ge h (by exact_mod_cast hsr)))
+  · have h1 : 1 ≤ edist x y ^ (s : ℝ) := by simpa using ENNReal.rpow_le_rpow h.le s.coe_nonneg
     calc edist (f x) (f y) ≤ ↑(2 * M) := by
           rw [eDist_eq_eNorm_sub, two_mul, ENNReal.coe_add]
           exact eNorm_sub_le.trans (add_le_add (hM' x) (hM' y))
       _ ≤ max C (2 * M) * edist x y ^ (s : ℝ) := by
-          rw [← mul_one (↑(2 * M) : ℝ≥0∞)]
-          exact mul_le_mul' (by exact_mod_cast le_max_right C (2 * M)) h1
+          simpa using mul_le_mul' (ENNReal.coe_le_coe.2 (le_max_right C (2 * M))) h1
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
@@ -208,24 +200,15 @@ theorem HasLipschitzBoundary.exists_holderWith_ae_eq_enorm_higherOrder [Nontrivi
   obtain ⟨C₁, hC₁⟩ := hL.exists_holderWith_ae_eq_enorm (μ := μ) (F := F) hb hqt hnq
   refine ⟨2 * C₁ * ‖T‖₊, fun u ↦ ?_⟩
   obtain ⟨g, hg, hH, hB⟩ := hC₁ (T u)
-  have hTu : ‖T u‖₊ ≤ ‖T‖₊ * ‖u‖₊ := T.le_opNNNorm u
-  have hB' : ∀ x, ‖g x‖ ≤ ((C₁ * ‖T u‖₊ : ℝ≥0) : ℝ) := fun x ↦ by
-    exact hB x
-  have hαq' : α ≤ (1 - n / q.toReal).toNNReal := by
-    have : (0 : ℝ) ≤ α := α.coe_nonneg
-    rw [Real.le_toNNReal_iff_coe_le (by linarith)]
-    exact hαq
-  refine ⟨g, hg.trans (WkpSpace.coeFn_inclusionOfMemWkp hinc u), (hH.of_le_of_norm_le hB'
-    hαq').mono ?_, fun x ↦ ?_⟩
-  · rw [max_eq_right (le_mul_of_one_le_left (by positivity) one_le_two)]
-    calc 2 * (C₁ * ‖T u‖₊) ≤ 2 * (C₁ * (‖T‖₊ * ‖u‖₊)) := by gcongr
-      _ = 2 * C₁ * ‖T‖₊ * ‖u‖₊ := by ring
-  · calc ‖g x‖ ≤ C₁ * ‖T u‖ := hB x
-      _ ≤ C₁ * (‖T‖ * ‖u‖) := by gcongr; exact T.le_opNorm u
-      _ ≤ (2 * C₁ * ‖T‖₊ : ℝ≥0) * ‖u‖ := by
-          push_cast
-          nlinarith [norm_nonneg T, norm_nonneg u, C₁.coe_nonneg,
-            mul_nonneg (mul_nonneg C₁.coe_nonneg (norm_nonneg T)) (norm_nonneg u)]
+  have h1 : C₁ * ‖T u‖₊ ≤ 2 * (C₁ * ‖T u‖₊) := le_mul_of_one_le_left (by positivity) one_le_two
+  have h2 : 2 * (C₁ * ‖T u‖₊) ≤ 2 * C₁ * ‖T‖₊ * ‖u‖₊ := by
+    rw [mul_assoc, mul_assoc]
+    gcongr
+    exact T.le_opNNNorm u
+  exact ⟨g, hg.trans (WkpSpace.coeFn_inclusionOfMemWkp hinc u),
+    (hH.of_le_of_norm_le (M := C₁ * ‖T u‖₊) (fun x ↦ hB x)
+      (NNReal.le_toNNReal_of_coe_le hαq)).mono (by rwa [max_eq_right h1]),
+    fun x ↦ (hB x).trans (by exact_mod_cast h1.trans h2)⟩
 
 /-- **The Hölder seminorm bound up to the boundary**: under the hypotheses of
 `HasLipschitzBoundary.exists_holderWith_ae_eq_enorm_higherOrder` (in particular `k = 1`,
@@ -242,8 +225,7 @@ theorem HasLipschitzBoundary.exists_fracDiffENorm_top_le_enorm [Nontrivial E]
   refine ⟨C, ENNReal.coe_lt_top, fun u ↦ ?_⟩
   obtain ⟨g, hg, hH, -⟩ := hC u
   rw [← fracDiffENorm_congr_ae hg]
-  refine (fracDiffENorm_top_le_of_holderWith hH hα0).trans_eq ?_
-  rfl
+  exact fracDiffENorm_top_le_of_holderWith hH hα0
 
 /-- **The Hölder seminorm bound, all exponents `0 ≤ α < min 1 (k - n/p)`**: for `Ω` bounded and
 open with Lipschitz boundary, `1 ≤ p < ∞`, `k ≥ 1` and `0 ≤ α < 1` with `α < k - n/p`, there is

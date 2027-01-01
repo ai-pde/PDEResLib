@@ -76,23 +76,8 @@ lemma laplacian_eq_sum_deriv
   rw [laplacian_eq_iteratedFDeriv_orthonormalBasis f (EuclideanSpace.basisFun (Fin n) ℝ)]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [show (WithLp.equiv 2 (Fin n → ℝ)).symm (Pi.single i 1) = EuclideanSpace.basisFun (Fin n) ℝ i
-    by simp, iteratedFDeriv_two_apply]
-  set e := EuclideanSpace.basisFun (Fin n) ℝ i
-  have hline (t : ℝ) : HasDerivAt (fun s : ℝ ↦ x₀ + s • e) e t := by
-    simpa using ((hasDerivAt_id t).smul_const e).const_add x₀
-  have h0 : x₀ + (0 : ℝ) • e = x₀ := by simp
-  have hev : deriv (fun s : ℝ ↦ f (x₀ + s • e)) =ᶠ[𝓝 0] fun t ↦ fderiv ℝ f (x₀ + t • e) e := by
-    have h : ∀ᶠ y in 𝓝 (x₀ + (0 : ℝ) • e), ContDiffAt ℝ 2 f y :=
-      h0.symm ▸ h_smooth.eventually (by simp)
-    filter_upwards [(hline 0).continuousAt.eventually h] with t ht
-    exact ((ht.differentiableAt two_ne_zero).hasFDerivAt.comp_hasDerivAt t (hline t)).deriv
-  have h2 : HasFDerivAt (fderiv ℝ f) (fderiv ℝ (fderiv ℝ f) x₀) (x₀ + (0 : ℝ) • e) :=
-    h0.symm ▸ ((h_smooth.fderiv_right (m := 1) (by norm_num)).differentiableAt
-      one_ne_zero).hasFDerivAt
-  have h3 : HasDerivAt (fun t : ℝ ↦ fderiv ℝ f (x₀ + t • e)) (fderiv ℝ (fderiv ℝ f) x₀ e) 0 :=
-    h2.comp_hasDerivAt (0 : ℝ) (hline 0)
-  exact (hev.deriv_eq.trans ((h3.clm_apply (hasDerivAt_const (0 : ℝ) e)).deriv.trans
-    (by simp))).symm
+    by simp]
+  exact (PDEResLib.Laplace.deriv_deriv_comp_add_smul h_smooth _).symm
 
 /-- **One-dimensional Laplacian through the coordinate chart.** For a
 function on `E 1 = EuclideanSpace ℝ (Fin 1)` of the form `x ↦ f (x 0)` with
@@ -103,12 +88,9 @@ stated on `E 1` whose data are genuinely functions of the real coordinate. -/
 lemma laplacian_comp_coord {f : ℝ → ℝ} {x : E 1}
     (hf : ContDiffAt ℝ 2 f (x 0)) :
     Δ (fun x' : E 1 ↦ f (x' 0)) x = deriv (deriv f) (x 0) := by
-  have hcomp : ContDiffAt ℝ 2 (fun x' : E 1 ↦ f (x' 0)) x := hf.comp x (by fun_prop)
-  rw [laplacian_eq_sum_deriv 1 hcomp, Fin.sum_univ_one]
-  have hfun : (fun s : ℝ ↦ f ((x + s • (WithLp.equiv 2 (Fin 1 → ℝ)).symm
-        (Pi.single 0 (1 : ℝ))) 0)) = fun s : ℝ ↦ f (x 0 + s) := by simp
-  rw [hfun]
-  simp only [deriv_comp_const_add, add_zero]
+  have h : ContDiffAt ℝ 2 (fun x' : E 1 ↦ f (x' 0)) x := hf.comp x (by fun_prop)
+  rw [laplacian_eq_sum_deriv 1 h, Fin.sum_univ_one]
+  simp [deriv_comp_const_add]
 
 /-- At an interior point of `s`, the Laplacian relative to `s` (Mathlib's `Δ[s]`) is the
 Laplacian. -/
@@ -207,13 +189,11 @@ lemma heat_equation_perturbation_ineq_nd
     (h_pde : ∀ (x : E n) (t : ℝ), (x, t) ∈ Interior n l T →
       deriv (fun t' ↦ u x t') t = α * Δ (fun x' ↦ u x' t) x) :
     ∀ x t, (x, t) ∈ Interior n l T →
-    deriv (fun t' ↦ v x t') t - α * Δ (fun x' ↦ v x' t) x < 0 :=
-  fun x t ht_interior ↦ by
-    rw [perturb_dt n hv_def x t]
-    rw [perturb_laplacian n hv_def h_smooth x t ht_interior]
-    rw [h_pde x t ht_interior]
-    have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-    aesop
+    deriv (fun t' ↦ v x t') t - α * Δ (fun x' ↦ v x' t) x < 0 := fun x t ht ↦ by
+  have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have h : 0 < α * (2 * n * ε) := by positivity
+  rw [perturb_dt n hv_def x t, perturb_laplacian n hv_def h_smooth x t ht, h_pde x t ht]
+  linarith
 
 /-- If `p.2 ∈ t`, then `fderivWithin ℝ (fun x' ↦ f (x', p.2)) s p.1` equals `(fderivWithin ℝ f (s
 ×ˢ t) p).comp (ContinuousLinearMap.inl ℝ E ℝ)`. -/
@@ -269,30 +249,19 @@ lemma continuousOn_second_spatial_fderiv {n : ℕ} {l T : ℝ} {u : E n → ℝ 
     ContinuousOn (fun p : E n × ℝ ↦
       fderivWithin ℝ (fun x' ↦ fderivWithin ℝ (fun y ↦ u y p.2) (Ω_spatial n l) x') (Ω_spatial n l)
           p.1) (Ω_T n l T) := by
-  have h_unique_spatial := uniqueDiffOn_Ω_spatial n hl
-  let u_1 := fun p' : E n × ℝ ↦ fderivWithin ℝ (fun x' ↦ u x' p'.2) (Ω_spatial n l) p'.1
-  have h_unique_T : UniqueDiffOn ℝ (Ω_T n l T) := hΩ n hl hT
-  let CompL1 := (ContinuousLinearMap.compL ℝ (E n) (E n × ℝ) ℝ).flip
-      (ContinuousLinearMap.inl ℝ (E n) ℝ)
-  have h_u1_eq : Set.EqOn u_1 (fun p' ↦ CompL1 (fderivWithin ℝ (fun p'' : E n × ℝ ↦ u p''.1 p''.2)
-      (Ω_T n l T) p')) (Ω_T n l T) := by
-    exact fun p hp ↦ fderivWithin_slice_eq_comp_inl (h_unique_spatial p.1 hp.1) hp.2
-      (h_smooth.differentiableOn (by norm_num) p hp)
-  have h_fderiv_u_C1 : ContDiffOn ℝ 1 (fun p ↦ fderivWithin ℝ (fun p' : E n × ℝ ↦ u p'.1 p'.2)
-      (Ω_T n l T) p) (Ω_T n l T) :=
-    h_smooth.fderivWithin h_unique_T (by norm_num)
-  have h_u1_C1 : ContDiffOn ℝ 1 u_1 (Ω_T n l T) :=
-    (CompL1.contDiff.contDiffOn.comp h_fderiv_u_C1 (Set.mapsTo_univ _ _)).congr h_u1_eq
-  let CompL1_u1 : (E n × ℝ →L[ℝ] E n →L[ℝ] ℝ) →L[ℝ] (E n →L[ℝ] E n →L[ℝ] ℝ) :=
-    ContinuousLinearMap.precomp (E n →L[ℝ] ℝ) (ContinuousLinearMap.inl ℝ (E n) ℝ)
-  have h_partial_u1_eq : Set.EqOn (fun p ↦ fderivWithin ℝ (fun x' ↦ u_1 (x', p.2))
-      (Ω_spatial n l) p.1)
-      (fun p ↦ CompL1_u1 (fderivWithin ℝ u_1 (Ω_T n l T) p)) (Ω_T n l T) := by
-    exact fun p hp ↦ fderivWithin_slice_eq_comp_inl (h_unique_spatial p.1 hp.1) hp.2
-      (h_u1_C1.differentiableOn (by norm_num) p hp)
-  have h_fderiv_u1_cont : ContinuousOn (fun p ↦ fderivWithin ℝ u_1 (Ω_T n l T) p) (Ω_T n l T) :=
-    h_u1_C1.continuousOn_fderivWithin h_unique_T (by norm_num)
-  exact (CompL1_u1.continuous.comp_continuousOn h_fderiv_u1_cont).congr h_partial_u1_eq
+  have hx := uniqueDiffOn_Ω_spatial n hl
+  have hxt : UniqueDiffOn ℝ (Ω_T n l T) := hΩ n hl hT
+  let u₁ := fun p : E n × ℝ ↦ fderivWithin ℝ (fun x ↦ u x p.2) (Ω_spatial n l) p.1
+  let P₁ : (E n × ℝ →L[ℝ] ℝ) →L[ℝ] E n →L[ℝ] ℝ := .precomp ℝ (.inl ℝ (E n) ℝ)
+  let P₂ : (E n × ℝ →L[ℝ] E n →L[ℝ] ℝ) →L[ℝ] E n →L[ℝ] E n →L[ℝ] ℝ :=
+    .precomp (E n →L[ℝ] ℝ) (.inl ℝ (E n) ℝ)
+  have h₁ : ContDiffOn ℝ 1 u₁ (Ω_T n l T) :=
+    (P₁.contDiff.comp_contDiffOn (h_smooth.fderivWithin hxt (by norm_num))).congr fun p hp ↦
+      fderivWithin_slice_eq_comp_inl (hx p.1 hp.1) hp.2
+        (h_smooth.differentiableOn two_ne_zero p hp)
+  exact (P₂.continuous.comp_continuousOn (h₁.continuousOn_fderivWithin hxt le_rfl)).congr
+    fun p hp ↦ fderivWithin_slice_eq_comp_inl (f := u₁) (hx p.1 hp.1) hp.2
+      (h₁.differentiableOn one_ne_zero p hp)
 
 /-- Continuity, on the closed space-time cube, of the spatial Laplacian relative to the closed
 spatial cube (Mathlib's `Δ[s]`, a one-sided notion on the lateral boundary). -/

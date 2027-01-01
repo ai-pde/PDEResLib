@@ -75,11 +75,9 @@ theorem tendsto_integral_mul_of_tendsto_inner {F : ℕ → L²}
     simp_rw [mul_assoc]
     rw [integral_const_mul]
     simp
-  have h1 := (Complex.continuous_ofReal.tendsto 0).comp hre
-  have h2 := ((Complex.continuous_ofReal.tendsto 0).comp him).mul_const Complex.I
-  have h3 := h1.add h2
-  simp only [Function.comp_def, Complex.re_add_im, Complex.ofReal_zero, zero_mul, add_zero] at h3
-  exact h3
+  simpa [Complex.re_add_im] using
+    ((Complex.continuous_ofReal.tendsto 0).comp hre).add
+      (((Complex.continuous_ofReal.tendsto 0).comp him).mul_const Complex.I)
 
 /-! ### Multiplication by a Schwartz function on the Fourier side -/
 
@@ -388,24 +386,17 @@ theorem isCompactOperator_commL2 (φ : 𝓢(𝔼, ℂ)) (s : BoundedSymbol 𝔼)
     simpa using (hweak v).sub_const ⟪A, v⟫_ℝ
   set M' : ℝ := M + ‖A‖
   have hFM (k : ℕ) : ‖F k‖ ≤ M' := (norm_sub_le _ _).trans (add_le_add_left (hM' _) _)
-  have hdiff (k : ℕ) : ‖commL2 (ofSchwartz φ) s (u (σ k)) - commL2 (ofSchwartz φ) s (𝓕⁻ A)‖ₑ ^ 2 =
-      ∫⁻ ξ, ‖fourierComm φ s (F k) ξ‖ₑ ^ 2 := by
+  have hdiff (k : ℕ) : edist (commL2 (ofSchwartz φ) s (u (σ k))) (commL2 (ofSchwartz φ) s (𝓕⁻ A)) =
+      (∫⁻ ξ, ‖fourierComm φ s (F k) ξ‖ₑ ^ 2) ^ (1 / 2 : ℝ) := by
     have e1 : u (σ k) - 𝓕⁻ A = 𝓕⁻ (F k) := by
       rw [fourierInv_sub_L2, FourierTransform.fourierInv_fourier_eq]
-    rw [← map_sub, e1, ← eNorm_fourier_L2, Lp.eNorm_def,
-      PDEResLib.eLpNorm_two_sq (Lp.aestronglyMeasurable _)]
-    refine lintegral_congr_ae ?_
-    filter_upwards [fourier_commL2_ae_eq φ s (F k)] with ξ hξ
-    rw [hξ]
-  have hsq := tendsto_lintegral_fourierComm φ s hΛ hs hF0 hFM
-  simp_rw [← hdiff] at hsq
-  rw [tendsto_iff_edist_tendsto_0]
-  simp_rw [eDist_eq_eNorm_sub]
-  have h2 := ((ENNReal.continuous_rpow_const (y := 1 / 2)).tendsto 0).comp hsq
-  rw [ENNReal.zero_rpow_of_pos (by norm_num)] at h2
-  refine h2.congr fun k ↦ ?_
-  simp only [Function.comp_apply]
-  rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-  norm_num
+    have h := fourier_commL2_ae_eq φ s (F k)
+    rw [eDist_eq_eNorm_sub, ← map_sub, e1, ← eNorm_fourier_L2, Lp.eNorm_def, eLpNorm_congr_ae h,
+      ← PDEResLib.eLpNorm_two_sq ((Lp.aestronglyMeasurable _).congr h), ← ENNReal.rpow_natCast,
+      ← ENNReal.rpow_mul]
+    norm_num
+  simpa [tendsto_iff_edist_tendsto_0, hdiff, Function.comp_def] using
+    ((ENNReal.continuous_rpow_const (y := 1 / 2)).tendsto 0).comp
+      (tendsto_lintegral_fourierComm φ s hΛ hs hF0 hFM)
 
 end BMO

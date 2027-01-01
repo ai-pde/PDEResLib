@@ -64,7 +64,31 @@ noncomputable section
 
 namespace PDEResLib
 
-/-! ### Interpolation of weighted squares -/
+/-! ### Multiplication on Schwartz functions -/
+
+/-- On Schwartz functions, multiplication by a function of temperate growth (for instance the
+weight `⟨v⟩^ℓ`) is the Schwartz-space multiplication. -/
+theorem smulLeftCLM_coe_schwartz {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {g : E → ℂ} (hg : g.HasTemperateGrowth) (f : 𝓢(E, F)) :
+    smulLeftCLM F g (f : 𝓢'(E, F)) = ((SchwartzMap.smulLeftCLM F g f : 𝓢(E, F)) : 𝓢'(E, F)) := by
+  ext u
+  rw [smulLeftCLM_apply_apply, SchwartzMap.coe_apply, SchwartzMap.coe_apply]
+  congr 1 with x
+  rw [SchwartzMap.smulLeftCLM_apply_apply hg, SchwartzMap.smulLeftCLM_apply_apply hg, smul_smul,
+    smul_eq_mul, mul_comm]
+
+/-! ### Comparison and interpolation of squares -/
+
+/-- `x ≤ K^{1/2} y` from `x² ≤ K y²` in `ℝ≥0∞`. -/
+theorem le_rpow_inv_two_mul_of_sq_le {x y K : ℝ≥0∞} (h : x ^ 2 ≤ K * y ^ 2) :
+    x ≤ K ^ (2⁻¹ : ℝ) * y := by
+  have e : ∀ t : ℝ≥0∞, (t ^ 2) ^ (2⁻¹ : ℝ) = t := fun t ↦ by
+    simpa using ENNReal.pow_rpow_inv_natCast (n := 2) two_ne_zero t
+  calc x = (x ^ 2) ^ (2⁻¹ : ℝ) := (e x).symm
+    _ ≤ (K * y ^ 2) ^ (2⁻¹ : ℝ) := ENNReal.rpow_le_rpow h (by norm_num)
+    _ = K ^ (2⁻¹ : ℝ) * y := by rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), e]
 
 /-- Interpolation of weighted squares: `b^{θa + (1-θ)c} N² = (b^a N²)^θ (b^c N²)^{1-θ}` for
 `0 < b < ∞` and `0 ≤ θ ≤ 1` (the pointwise step of interpolating weighted `L²` norms). -/
@@ -72,16 +96,10 @@ theorem rpow_mul_sq_interpolate {b : ℝ≥0∞} (hb0 : b ≠ 0) (hbT : b ≠ �
     (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) (N : ℝ≥0∞) :
     b ^ (θ * a + (1 - θ) * c) * N ^ 2 = (b ^ a * N ^ 2) ^ θ * (b ^ c * N ^ 2) ^ (1 - θ) := by
   have h1θ : 0 ≤ 1 - θ := by linarith
-  simp only [← ENNReal.rpow_two]
-  rw [ENNReal.mul_rpow_of_nonneg _ _ hθ0, ENNReal.mul_rpow_of_nonneg _ _ h1θ,
-    ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
-  have hN : N ^ (2 : ℝ) = N ^ (2 * θ) * N ^ (2 * (1 - θ)) := by
-    rw [← ENNReal.rpow_add_of_nonneg (2 * θ) (2 * (1 - θ)) (by linarith) (by linarith)]
-    congr 1; ring
-  have hw : b ^ (θ * a + (1 - θ) * c) = b ^ (a * θ) * b ^ (c * (1 - θ)) := by
-    rw [← ENNReal.rpow_add _ _ hb0 hbT]; congr 1; ring
-  rw [hw, hN]
-  ring
+  rw [ENNReal.mul_rpow_of_nonneg _ _ hθ0, ENNReal.mul_rpow_of_nonneg _ _ h1θ, mul_mul_mul_comm,
+    ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, ← ENNReal.rpow_add _ _ hb0 hbT,
+    ← ENNReal.rpow_add_of_nonneg _ _ hθ0 h1θ, add_sub_cancel, ENNReal.rpow_one, mul_comm a,
+    mul_comm c]
 
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]

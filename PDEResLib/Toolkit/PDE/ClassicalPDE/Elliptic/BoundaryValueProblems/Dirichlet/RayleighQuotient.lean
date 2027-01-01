@@ -63,11 +63,9 @@ theorem IsRayleighMinimizer.isWeakEigenfunction {u : WkpSpace volume Ω 2 1 ℝ}
   have hmin : ∀ w ∈ WkpZero volume Ω 2 1 ℝ,
       dirichletEnergy u * l2Inner w w ≤ l2Inner u u * dirichletEnergy w := fun w hw ↦ by
     rcases eq_or_ne w 0 with rfl | h0
-    · have h := dirichletEnergy_smul (0 : ℝ) u
-      have h' := l2Inner_smul_right (0 : WkpSpace volume Ω 2 1 ℝ) 0 u
-      simp only [zero_smul, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul]
-        at h h'
-      rw [h, h', mul_zero, mul_zero]
+    · have h : dirichletEnergy (0 : WkpSpace volume Ω 2 1 ℝ) = 0 := by
+        simpa using dirichletEnergy_smul (0 : ℝ) u
+      simp [h, l2Inner]
     · have h := hu.2.2 w hw h0
       rw [rayleigh, rayleigh, div_le_div_iff₀ hB (l2Inner_self_pos h0)] at h
       linarith

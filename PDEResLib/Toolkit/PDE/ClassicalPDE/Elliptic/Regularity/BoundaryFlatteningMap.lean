@@ -222,15 +222,10 @@ theorem lintegral_comp_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : 
 /-- **`Φ` preserves Lebesgue measure** (the source's "in particular"). -/
 theorem measurePreserving_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : ContDiff ℝ 1 γ) :
     MeasurePreserving (flatten x0 γ) volume volume := by
-  refine ⟨measurable_flatten x0 hγ.continuous, ?_⟩
-  ext s hs
-  have hc := lintegral_comp_flatten x0 (hγ.differentiable one_ne_zero)
-    (s.indicator (1 : E n → ENNReal))
-  rw [Measure.map_apply (measurable_flatten x0 hγ.continuous) hs,
-    ← lintegral_indicator_one (measurable_flatten x0 hγ.continuous hs),
-    ← lintegral_indicator_one hs,
-    ← hc]
-  rfl
+  have hm := measurable_flatten x0 hγ.continuous
+  refine ⟨hm, Measure.ext fun s hs ↦ ?_⟩
+  rw [Measure.map_apply hm hs, ← lintegral_indicator_one (hm hs), ← lintegral_indicator_one hs]
+  exact lintegral_comp_flatten x0 (hγ.differentiable one_ne_zero) (s.indicator 1)
 
 /-- **Change of variables for Bochner integrals**: `∫ g(Φ(x)) dx = ∫ g(y) dy`. -/
 theorem integral_comp_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : ContDiff ℝ 1 γ)

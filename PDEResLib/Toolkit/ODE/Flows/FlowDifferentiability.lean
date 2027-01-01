@@ -257,6 +257,13 @@ private theorem norm_F_sub_sub_le (S : FlowSetup F x₀ C M ε α Y) {η θ : �
     ⟨hp, mem_ball_self hθ⟩
     ⟨hq, by rwa [mem_ball, dist_eq_norm]⟩
 
+/-- Trajectories starting close to `x` stay within `θ` of the trajectory of `x` on `[−ε, ε]`. -/
+private theorem exists_forall_norm_flow_sub_lt (S : FlowSetup F x₀ C M ε α Y) {x : E}
+    (hx : x ∈ closedBall x₀ 1) {θ : ℝ} (hθ : 0 < θ) :
+    ∃ δ > 0, ∀ y ∈ closedBall x₀ 1, ‖y - x‖ < δ → ∀ t ∈ Icc (-ε) ε, ‖α y t - α x t‖ < θ :=
+  ⟨θ / exp (C * ε), by positivity, fun _ hy hyx _ ht ↦
+    (S.norm_flow_sub_flow_le hy hx ht).trans_lt ((lt_div_iff₀ (exp_pos _)).1 hyx)⟩
+
 /-- **The `o(‖h‖)` estimate**: `‖α y t - α x t - Y x t (y - x)‖ ≤ c ‖y - x‖` for `y` close to
 `x`, uniformly in `t ∈ [-ε, ε]`. -/
 theorem exists_forall_norm_flow_sub_sub_le [FiniteDimensional ℝ E] (S : FlowSetup F x₀ C M ε α Y)
@@ -269,11 +276,8 @@ theorem exists_forall_norm_flow_sub_sub_le [FiniteDimensional ℝ E] (S : FlowSe
   set η : ℝ := c * C / (N * N) with hη
   have hη0 : 0 < η := by positivity
   obtain ⟨θ, hθ, hθ'⟩ := S.exists_forall_norm_fderiv_sub_lt hη0
-  refine ⟨θ / N, by positivity, fun y hy hyx t ht ↦ ?_⟩
-  have hLip : ∀ s ∈ Icc (-ε) ε, ‖α y s - α x s‖ < θ := fun s hs ↦
-    calc ‖α y s - α x s‖ ≤ ‖y - x‖ * N := S.norm_flow_sub_flow_le hy hx hs
-      _ < θ / N * N := by gcongr
-      _ = θ := div_mul_cancel₀ θ hN0.ne'
+  obtain ⟨δ, hδ, hLip⟩ := S.exists_forall_norm_flow_sub_lt hx hθ
+  refine ⟨δ, hδ, fun y hy hyx t ht ↦ ?_⟩
   -- Grönwall for the difference `Δ`
   set Δ : ℝ → E := fun s ↦ α y s - α x s - Y x s (y - x)
   have hΔ : ∀ s ∈ Icc (-ε) ε, HasDerivWithinAt Δ
@@ -290,7 +294,7 @@ theorem exists_forall_norm_flow_sub_sub_le [FiniteDimensional ℝ E] (S : FlowSe
     simp only [Δ, map_sub, ContinuousLinearMap.comp_apply]
     abel]
   refine norm_add_le_of_le (ContinuousLinearMap.le_of_opNorm_le _ (S.normDF _ hp) _)
-    ((S.norm_F_sub_sub_le hθ hθ' hp (S.mem y hy s hs) (hLip s hs)).trans ?_)
+    ((S.norm_F_sub_sub_le hθ hθ' hp (S.mem y hy s hs) (hLip y hy hyx s hs)).trans ?_)
   rw [mul_assoc, mul_comm N]
   gcongr
   exact S.norm_flow_sub_flow_le hy hx hs
@@ -305,13 +309,11 @@ theorem exists_forall_norm_Y_sub_Y_le [FiniteDimensional ℝ E] (S : FlowSetup F
   set η : ℝ := c * C / (N * N) with hη
   have hη0 : 0 < η := by positivity
   obtain ⟨θ, hθ, hθ'⟩ := S.exists_forall_norm_fderiv_sub_lt hη0
-  refine ⟨θ / N, by positivity, fun y hy hyx t ht ↦ ?_⟩
-  have hA : ∀ s ∈ Icc (-ε) ε, ‖fderiv ℝ F (α y s) - fderiv ℝ F (α x s)‖ ≤ η := by
-    refine fun s hs ↦ (hθ' _ (S.mem y hy s hs) _ (S.mem x hx s hs) ?_).le
-    rw [dist_eq_norm]
-    calc ‖α y s - α x s‖ ≤ ‖y - x‖ * N := S.norm_flow_sub_flow_le hy hx hs
-      _ < θ / N * N := by gcongr
-      _ = θ := div_mul_cancel₀ θ hN0.ne'
+  obtain ⟨δ, hδ, hLip⟩ := S.exists_forall_norm_flow_sub_lt hx hθ
+  refine ⟨δ, hδ, fun y hy hyx t ht ↦ ?_⟩
+  have hA : ∀ s ∈ Icc (-ε) ε, ‖fderiv ℝ F (α y s) - fderiv ℝ F (α x s)‖ ≤ η := fun s hs ↦
+    (hθ' _ (S.mem y hy s hs) _ (S.mem x hx s hs) (by
+      simpa [dist_eq_norm] using hLip y hy hyx s hs)).le
   have hD : ∀ s ∈ Icc (-ε) ε, HasDerivWithinAt (fun s ↦ Y y s - Y x s)
       ((fderiv ℝ F (α y s)).comp (Y y s) - (fderiv ℝ F (α x s)).comp (Y x s)) (Icc (-ε) ε) s :=
     fun s hs ↦ (S.Yderiv y hy s hs).sub (S.Yderiv x hx s hs)

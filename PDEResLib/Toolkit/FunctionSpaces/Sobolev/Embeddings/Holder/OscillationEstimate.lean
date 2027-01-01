@@ -63,17 +63,13 @@ theorem enorm_sub_le_lintegral_fderiv_segment {ψ : E → F} {U : Set E} (hU : I
     (hψ : ContDiffOn ℝ 1 ψ U) {x y : E} (hseg : ∀ t ∈ Icc (0 : ℝ) 1, x + t • (y - x) ∈ U) :
     ‖ψ y - ψ x‖ₑ ≤ ∫⁻ t in Ioc (0 : ℝ) 1, ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ := by
   have hd : ∀ t ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun t : ℝ ↦ ψ (x + t • (y - x)))
-      (fderiv ℝ ψ (x + t • (y - x)) (y - x)) t := by
-    intro t ht
-    have h1 : DifferentiableAt ℝ ψ (x + t • (y - x)) :=
-      (hψ.differentiableOn one_ne_zero).differentiableAt (hU.mem_nhds (hseg t ht))
-    have h2 : HasDerivAt (fun u : ℝ ↦ x + u • (y - x)) (y - x) t := by
-      simpa using ((hasDerivAt_id t).smul_const (y - x)).const_add x
-    exact h1.hasFDerivAt.comp_hasDerivAt t h2
-  have hc : ContinuousOn (fun t : ℝ ↦ fderiv ℝ ψ (x + t • (y - x)) (y - x)) (uIcc 0 1) := by
-    exact ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).comp
-      (continuous_const.add (continuous_id.smul continuous_const)).continuousOn
-      fun t ht ↦ hseg t ht).clm_apply continuousOn_const
+      (fderiv ℝ ψ (x + t • (y - x)) (y - x)) t := fun t ht ↦
+    ((hψ.differentiableOn one_ne_zero).differentiableAt
+      (hU.mem_nhds (hseg t (by simpa using ht)))).hasFDerivAt.comp_hasDerivAt t
+        (by simpa using ((hasDerivAt_id t).smul_const (y - x)).const_add x)
+  have hc : ContinuousOn (fun t : ℝ ↦ fderiv ℝ ψ (x + t • (y - x)) (y - x)) (uIcc 0 1) :=
+    ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).comp (by fun_prop)
+      fun t ht ↦ hseg t (by simpa using ht)).clm_apply continuousOn_const
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
   simp only [one_smul, zero_smul, add_zero, add_sub_cancel] at hftc
   rw [← hftc, intervalIntegral.integral_of_le zero_le_one]
@@ -109,8 +105,7 @@ theorem setLIntegral_comp_homothety [μ.IsAddHaarMeasure] {S : Set E} (hS : Meas
   have hA : MeasurableSet ((fun z : E ↦ x + t⁻¹ • (z - x)) ⁻¹' S) := hS.preimage (by fun_prop)
   have hSA : S = (fun y ↦ x + t • (y - x)) ⁻¹' ((fun z : E ↦ x + t⁻¹ • (z - x)) ⁻¹' S) := by
     ext y; simp [smul_smul, ht.ne']
-  rw [← abs_of_pos (inv_pos.2 (pow_pos ht _)), ← lintegral_indicator hA, ← abs_of_pos
-    (inv_pos.2 (pow_pos ht _)), abs_abs, abs_inv, ← lintegral_comp_homothety x ht.ne',
+  rw [← abs_of_pos (pow_pos ht _), ← lintegral_indicator hA, ← lintegral_comp_homothety x ht.ne',
     ← lintegral_indicator hS]
   exact lintegral_congr fun y ↦ by conv_lhs => rw [hSA]; exact indicator_comp_right _
 
@@ -150,11 +145,9 @@ theorem exponent_bounds_of_lt {n : ℕ} {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hnp : 
     1 / p.toReal ≤ 1 ∧ (n : ℝ) / p.toReal < 1 := by
   rcases eq_or_ne p ⊤ with rfl | hpt
   · simp
-  have hP1 : 1 ≤ p.toReal := by
-    exact ENNReal.toReal_mono hpt hp1
-  have hnP : (n : ℝ) < p.toReal := by
-    exact ENNReal.toReal_strict_mono hpt hnp
-  refine ⟨(div_le_one (by linarith)).2 hP1, (div_lt_one (by linarith)).2 hnP⟩
+  have hP1 : 1 ≤ p.toReal := ENNReal.toReal_mono hpt hp1
+  exact ⟨(div_le_one (by linarith)).2 hP1,
+    (div_lt_one (by linarith)).2 (ENNReal.toReal_strict_mono hpt hnp)⟩
 
 variable [μ.IsAddHaarMeasure]
 
@@ -178,10 +171,8 @@ theorem homothety_lintegral_fderiv_le {ψ : E → F} {S : Set E} (hS : Measurabl
     simp_rw [← eNorm_norm (fderiv ℝ ψ _)]
     refine (setLIntegral_enorm_le_eLpNorm_mul
       (measurable_fderiv ℝ ψ).norm.aestronglyMeasurable hp1).trans ?_
-    have heq : eLpNorm (fun z ↦ ‖fderiv ℝ ψ z‖) p (μ.restrict A) =
-        eLpNorm (fderiv ℝ ψ) p (μ.restrict A) := by
-      exact eLpNorm_norm _ (hD.mono_measure (Measure.restrict_mono_set _ hAS))
-    rw [measure_preimage_homothety_inv hS x ht0, ENNReal.mul_rpow_of_nonneg _ _ hq0, heq]
+    rw [measure_preimage_homothety_inv hS x ht0, ENNReal.mul_rpow_of_nonneg _ _ hq0,
+      eLpNorm_norm _ (hD.mono_measure (Measure.restrict_mono_set _ hAS))]
     gcongr
   calc ENNReal.ofReal (t ^ n)⁻¹ * ∫⁻ z in A, ‖fderiv ℝ ψ z‖ₑ ∂μ
       ≤ ENNReal.ofReal (t ^ n)⁻¹ * (eLpNorm (fderiv ℝ ψ) p (μ.restrict S) *

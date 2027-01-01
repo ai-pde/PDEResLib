@@ -178,8 +178,7 @@ theorem exists_enorm_trace_le_of_isCompact (hΩ : HasLipschitzBoundary (Ω : Set
   have hw := w.memWkp.hasWeakFDeriv_weakFDeriv le_rfl
   have hwL : Integrable w (μ.restrict Ω) := memLp_one_iff_integrable.1 w.memWkp.memLp
   have hDi : IntegrableOn (weakFDeriv μ Ω w) Ω μ :=
-    (L1.integrable_coeFn (WkpSpace.fderivLpCLM μ Ω 1 F le_rfl w)).congr
-      (WkpSpace.coeFn_fderivLpCLM le_rfl w)
+    memLp_one_iff_integrable.1 (w.memWkp.memLp_weakFDeriv le_rfl)
   have hv : ENNReal.ofReal (∫ x in Ω, (1 - χ x) * ‖weakFDeriv μ Ω w x‖ ∂μ) ≤
       variationMeasure μ Ω w Kᶜ := by
     rw [hw.variationMeasure_eq hDi, withDensity_apply _ hK.measurableSet.compl,
@@ -188,14 +187,10 @@ theorem exists_enorm_trace_le_of_isCompact (hΩ : HasLipschitzBoundary (Ω : Set
     by_cases hx : x ∈ K
     · simp [h4 hx]
     · rw [indicator_of_mem (show x ∈ Kᶜ from hx), ← ofReal_norm]
-      refine ENNReal.ofReal_le_ofReal ((mul_le_of_le_one_left (norm_nonneg _)
-        (by linarith [(h5 x).1])).trans ?_)
-      refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun v ↦ ?_
-      simpa only [HSHom.eval_ofCLM] using
-        HSHom.norm_eval_le v (HSHom.ofCLM E F (weakFDeriv μ Ω w x))
-  have hwn : ENNReal.ofReal (∫ x in Ω, ‖w x‖ ∂μ) = eLpNorm w 1 (μ.restrict Ω) := by
-    rw [ofReal_integral_norm_eq_lintegral_eNorm hwL,
-      eLpNorm_one_eq_lintegral_eNorm hwL.aestronglyMeasurable]
+      exact ENNReal.ofReal_le_ofReal ((mul_le_of_le_one_left (norm_nonneg _)
+        (by linarith [(h5 x).1])).trans (HSHom.norm_le_norm_ofCLM _))
+  have hwn : ENNReal.ofReal (∫ x in Ω, ‖w x‖ ∂μ) = eLpNorm w 1 (μ.restrict Ω) :=
+    (ofReal_integral_norm_eq_lintegral_eNorm hwL).trans (eLpNorm_one_eq_lintegral_eNorm hwL.1).symm
   have h0 : 0 ≤ ∫ x in Ω, ‖w x‖ ∂μ := integral_nonneg fun _ ↦ norm_nonneg _
   rw [← ofReal_norm]
   refine (ENNReal.ofReal_le_ofReal h).trans ?_
@@ -252,8 +247,8 @@ theorem tendsto_trace_zero_of_boundaryTight (hΩ : HasLipschitzBoundary (Ω : Se
   have hε2 := ENNReal.half_pos hε.ne'
   obtain ⟨K, hK, hKc, h1⟩ := ht (ε / 2 / C) (ENNReal.div_pos hε2.ne' ENNReal.coe_ne_top)
   obtain ⟨M, hM⟩ := hC K hK hKc
-  have h2 : Tendsto (fun i ↦ (M : ℝ≥0∞) * eLpNorm (w i) 1 (μ.restrict Ω)) l (𝓝 0) := by
-    simpa using ENNReal.Tendsto.const_mul hw (.inr (ENNReal.coe_ne_top (r := M)))
+  have h2 := tendsto_zero_of_le_const_mul (ENNReal.coe_ne_top (r := M)) hw
+    (.of_forall fun _ ↦ le_rfl)
   filter_upwards [h1, ENNReal.tendsto_nhds_zero.1 h2 _ hε2] with i hi1 hi2
   refine (hM (w i)).trans ?_
   rw [← ENNReal.add_halves ε]
@@ -271,13 +266,15 @@ theorem MemBV.exists_isOpen_variationMeasure_compl_le {u : E → F} (hu : MemBV 
   obtain ⟨K, hK, h1, h2⟩ := exists_compact_between hK₀c Ω.isOpen hK₀
   refine ⟨⟨interior K, isOpen_interior⟩, K, interior_subset, h2, hK, ?_⟩
   refine (measure_mono (compl_subset_compl.2 h1)).trans ?_
-  have h3 : K₀ᶜ ⊆ (Ω \ K₀ : Set E) ∪ (Ω : Set E)ᶜ := fun x hx ↦ by
-    by_cases hxΩ : x ∈ (Ω : Set E)
-    · exact .inl ⟨hxΩ, hx⟩
-    · exact .inr hxΩ
-  refine (measure_mono h3).trans ((measure_union_le _ _).trans ?_)
-  rw [variationMeasure_compl, add_zero]
+  rw [← measure_inter_conull variationMeasure_compl, inter_comm]
   exact h.le
+
+omit [FiniteDimensional ℝ F] [μ.IsAddHaarMeasure] in
+/-- A single function of bounded variation does not concentrate at `∂Ω`. -/
+theorem MemBV.boundaryTight {u : E → F} (hu : MemBV μ Ω u) : BoundaryTight μ Ω l fun _ ↦ u :=
+  fun _ hε ↦
+    have ⟨_, K, hVK, hK, hKc, h⟩ := hu.exists_isOpen_variationMeasure_compl_le hε.ne'
+    ⟨K, hK, hKc, .of_forall fun _ ↦ (measure_mono (compl_subset_compl.2 hVK)).trans h⟩
 
 omit [FiniteDimensional ℝ F] [μ.IsAddHaarMeasure] in
 /-- `BoundaryTight` only depends on the functions up to null sets. -/
@@ -316,26 +313,17 @@ theorem eventually_variationMeasure_compl_lt {w : ι → E → F} {u : E → F}
     variation_le_liminf (fun i ↦ ((hw i).locallyIntegrableOn).mono_set hVΩ)
       (hu.locallyIntegrableOn.mono_set hVΩ) fun K' hK' _ ↦
         tendsto_eLpNorm_restrict_of_subset h (hK'.trans hVΩ)
-  have hVfin : variation μ V u ≠ ∞ := ((variation_mono hVΩ).trans_lt hu.2).ne
-  rcases eq_or_ne (variation μ V u) 0 with h0 | h0
-  · have h1 : variation μ Ω u < a := by rwa [← hsplit hu, h0, zero_add]
-    filter_upwards [hv.eventually_lt_const h1] with i hi
+  rcases lt_or_ge (variation μ Ω u) a with h1 | h1
+  · filter_upwards [hv.eventually_lt_const h1] with i hi
     exact (le_add_self.trans_eq (hsplit (hw i))).trans_lt hi
-  · have h1 : variation μ Ω u < variation μ V u + a := by
+  · have h2 : variation μ Ω u < variation μ V u + a := by
       rw [← hsplit hu]
-      exact ENNReal.add_lt_add_left hVfin ha
-    obtain ⟨b, hb1, hb2⟩ : ∃ b < variation μ V u, variation μ Ω u < b + a := by
-      have hc : Tendsto (fun b : ℝ≥0∞ ↦ b + a) (𝓝[<] variation μ V u)
-          (𝓝 (variation μ V u + a)) :=
-        ((continuous_id.add continuous_const).tendsto _).mono_left nhdsWithin_le_nhds
-      have : (𝓝[<] variation μ V u).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, pos_iff_ne_zero.2 h0⟩
-      obtain ⟨b, hb, hb'⟩ := ((hc.eventually_const_lt h1).and self_mem_nhdsWithin).exists
-      exact ⟨b, hb', hb⟩
-    filter_upwards [hv.eventually_lt_const hb2,
-      eventually_lt_of_lt_liminf (hb1.trans_le hlsc)] with i hi1 hi2
-    by_contra hcon
-    refine absurd (hsplit (hw i)).symm (ne_of_lt (hi1.trans_le ?_))
-    exact add_le_add hi2.le (not_lt.1 hcon)
+      exact ENNReal.add_lt_add_left ((variation_mono hVΩ).trans_lt hu.2).ne ha
+    obtain ⟨b, hb1, hb2⟩ := exists_between (ENNReal.sub_lt_of_lt_add h1 h2)
+    filter_upwards [hv.eventually_lt_const (ENNReal.lt_add_of_sub_lt_right (.inl hu.2.ne) hb1),
+      eventually_lt_of_lt_liminf (hb2.trans_le hlsc)] with i hi1 hi2
+    refine lt_of_not_ge fun h3 ↦ (hi1.trans_le ?_).false
+    exact (add_le_add hi2.le h3).trans_eq (hsplit (hw i))
 
 omit [FiniteDimensional ℝ F] [μ.IsAddHaarMeasure] in
 /-- **Strictly convergent families do not concentrate at the boundary**: if `wᵢ → u` in `L¹(Ω)` and

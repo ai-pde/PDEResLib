@@ -85,6 +85,19 @@ theorem HasTaylorTwoAt.tendsto_secondDifference {w : E → ℝ} {L : E →L[ℝ]
   field_simp
   ring
 
+/-- If a function lies near `x` below an affine function with equality at `x`, then the quadratic
+form of its second-order expansion is nonpositive. -/
+theorem HasTaylorTwoAt.apply_self_nonpos (h : HasTaylorTwoAt f L Q x) {ℓ : E →L[ℝ] ℝ}
+    (hle : ∀ᶠ y in 𝓝 x, f y ≤ f x + ℓ (y - x)) (v : E) : Q v v ≤ 0 := by
+  have hlim (w : E) : Tendsto (fun t : ℝ ↦ x + t • w) (𝓝[≠] 0) (𝓝 x) :=
+    (Continuous.tendsto' (by fun_prop) 0 x (by simp)).mono_left nhdsWithin_le_nhds
+  refine le_of_tendsto (h.tendsto_secondDifference v) ?_
+  filter_upwards [(hlim v).eventually hle, (hlim (-v)).eventually hle] with t h1 h2
+  refine div_nonpos_of_nonpos_of_nonneg ?_ (sq_nonneg t)
+  simp only [add_sub_cancel_left, sub_sub_cancel_left, smul_neg, map_neg, ← sub_eq_add_neg] at h1 h2
+  rw [secondDifference]
+  linarith
+
 /-- A continuous function on `[−1, 1]` whose second difference between the end points is less than
 `κ` has an interior point at which all second differences are at most `κ t²`. -/
 theorem exists_forall_second_difference_le {g : ℝ → ℝ} (hg : ContinuousOn g (Icc (-1) 1)) {κ : ℝ}
@@ -134,10 +147,9 @@ theorem norm_sub_le_of_secondDifference {w : E → ℝ} {p : E → E →L[ℝ] �
     ‖p x - p y‖ ≤ 12 * K * ‖x - y‖ := by
   have hR : 0 < R / 8 := pos_of_mem_ball hx
   have hball {a b : E} (ha : a ∈ ball z (R / 8)) (hb : ‖b‖ < R / 2) : a + b ∈ ball z R := by
-    rw [mem_ball, dist_eq_norm] at ha ⊢
-    calc ‖a + b - z‖ = ‖(a - z) + b‖ := by congr 1; abel
-      _ ≤ ‖a - z‖ + ‖b‖ := norm_add_le _ _
-      _ < R := by linarith
+    rw [mem_ball_iff_norm] at ha ⊢
+    rw [add_sub_right_comm]
+    exact (norm_add_le _ _).trans_lt (by linarith)
   have hexp {a h : E} (ha : a ∈ ball z (R / 8)) (hh : ‖h‖ < R / 2) :
       |w (a + h) - w a - p a h| ≤ 2 * K * ‖h‖ ^ 2 := by
     have h1 := abs_sub_sub_le_of_second_difference (α := 1) (ρ := R / 2) (K := K) one_pos hK
@@ -158,35 +170,27 @@ theorem norm_sub_le_of_secondDifference {w : E → ℝ} {p : E → E →L[ℝ] �
   set s := ‖x - y‖ with hs
   have hs0 : 0 < s := norm_pos_iff.2 (sub_ne_zero.2 hxy)
   have hs1 : s < R / 4 := by
-    rw [mem_ball, dist_eq_norm] at hx hy
-    have h1 := norm_sub_le (x - z) (y - z)
-    rw [sub_sub_sub_cancel_right] at h1
-    linarith
-  -- increments of length `s`
-  have hstep : ∀ k : E, ‖k‖ = s → |(p x - p y) k| ≤ 12 * K * s ^ 2 := by
-    intro k hk
-    have hyx : ‖y - x‖ = s := by rw [hs, norm_sub_rev]
-    have hsum : ‖y - x + k‖ ≤ 2 * s := (norm_add_le _ _).trans_eq (by rw [hyx, hk]; ring)
-    have h1 := hexp hy (h := k) (by linarith)
-    have h2 := hexp hx (h := y - x) (by linarith)
-    have h3 := hexp hx (h := y - x + k) (by linarith)
-    have h4 : 2 * K * ‖y - x + k‖ ^ 2 ≤ 2 * K * (2 * s) ^ 2 := by gcongr
-    rw [show x + (y - x + k) = y + k by abel, map_add] at h3
-    rw [add_sub_cancel, hyx] at h2
-    rw [hk] at h1
-    rw [abs_le] at h1 h2 h3 ⊢
-    rw [sub_apply]
-    constructor <;> linarith
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
-  rcases eq_or_ne v 0 with rfl | hv
-  · simp
-  have hv0 : 0 < ‖v‖ := norm_pos_iff.2 hv
-  have h1 := hstep ((s / ‖v‖) • v) (by
-    rw [norm_smul, Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ hv0.ne'])
-  rw [map_smul, smul_eq_mul, abs_mul, abs_of_pos (by positivity), div_mul_eq_mul_div,
-    div_le_iff₀ hv0] at h1
-  refine le_of_mul_le_mul_left (h1.trans_eq ?_) hs0
-  ring
+    have h1 := dist_triangle_right x y z
+    rw [dist_eq_norm x y] at h1
+    linarith [mem_ball.1 hx, mem_ball.1 hy]
+  -- it suffices to estimate `p x - p y` on increments `k` of length `s`
+  refine ContinuousLinearMap.opNorm_le_of_unit_norm (by positivity) fun v hv ↦
+    le_of_mul_le_mul_left ?_ hs0
+  have hk : ‖s • v‖ = s := by rw [norm_smul, hv, mul_one, Real.norm_of_nonneg hs0.le]
+  rw [← Real.norm_of_nonneg hs0.le, ← norm_smul, ← map_smul, Real.norm_of_nonneg hs0.le]
+  generalize s • v = k at hk
+  have hyx : ‖y - x‖ = s := norm_sub_rev y x
+  have hsum : ‖y - x + k‖ ≤ 2 * s := (norm_add_le _ _).trans_eq (by rw [hyx, hk]; ring)
+  have h1 := hexp hy (h := k) (by linarith)
+  have h2 := hexp hx (h := y - x) (by linarith)
+  have h3 := hexp hx (h := y - x + k) (by linarith)
+  have h4 : 2 * K * ‖y - x + k‖ ^ 2 ≤ 2 * K * (2 * s) ^ 2 := by gcongr
+  rw [show x + (y - x + k) = y + k by abel, map_add] at h3
+  rw [add_sub_cancel, hyx] at h2
+  rw [hk] at h1
+  rw [abs_le] at h1 h2 h3
+  rw [sub_apply, Real.norm_eq_abs, abs_le]
+  constructor <;> linarith
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 

@@ -210,14 +210,9 @@ theorem temperedConjugation_map_of_isReal {D' : Type*} [NormedAddCommGroup D'] [
 theorem temperedConjugation_smulLeftCLM {g : D → ℂ} (hg : g.HasTemperateGrowth)
     (hreal : ∀ x, conj (g x) = g x) (u : 𝓢'(D, ℂ)) :
     temperedConjugation (TemperedDistribution.smulLeftCLM ℂ g u) =
-      TemperedDistribution.smulLeftCLM ℂ g (temperedConjugation u) := by
-  ext φ
-  have h : SchwartzMap.conjCLM (SchwartzMap.smulLeftCLM ℂ g φ) =
-      SchwartzMap.smulLeftCLM ℂ g (SchwartzMap.conjCLM φ) := by
-    ext x
-    simp only [SchwartzMap.conjCLM_apply, SchwartzMap.smulLeftCLM_apply_apply hg, smul_eq_mul,
-      map_mul, hreal]
-  simp only [temperedConjugation_apply, TemperedDistribution.smulLeftCLM_apply_apply, h]
+      TemperedDistribution.smulLeftCLM ℂ g (temperedConjugation u) :=
+  temperedConjugation_map_of_isReal (TemperedDistribution.smulLeftCLM ℂ g).toLinearMap
+    (fun _ ↦ TemperedDistribution.IsReal.smulLeftCLM hg hreal) u
 
 end Tempered
 

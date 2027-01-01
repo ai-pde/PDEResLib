@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 import PDEResLib.Toolkit.FunctionSpaces.BD.Strain
 import PDEResLib.Toolkit.MeasureTheory.Integrals.AECompactExhaustion
 
@@ -72,18 +73,10 @@ theorem eq_of_mem_rigidMotions_of_eqOn_ball {f g : E → E} (hf : f ∈ rigidMot
   obtain ⟨A, b, -, hA⟩ := (rigidMotions E).sub_mem hf hg
   have h0 : ∀ x ∈ ball x₀ r, A x + b = 0 := fun x hx ↦ by
     rw [← hA, Pi.sub_apply, h hx, sub_self]
-  have hx₀ := h0 x₀ (mem_ball_self hr)
-  have hA0 : ∀ v, A v = 0 := fun v ↦ by
-    have hc : Tendsto (fun t : ℝ ↦ x₀ + t • v) (𝓝[>] 0) (𝓝 x₀) := by
-      have : Continuous fun t : ℝ ↦ x₀ + t • v := by fun_prop
-      simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
-    obtain ⟨t, ht, ht0⟩ :=
-      ((hc.eventually (ball_mem_nhds x₀ hr)).and self_mem_nhdsWithin).exists
-    have h1 := h0 _ ht
-    rw [map_add, map_smul, add_right_comm, hx₀, zero_add] at h1
-    exact (smul_eq_zero.1 h1).resolve_left (ne_of_gt ht0)
-  have hb : b = 0 := by simpa [hA0] using hx₀
-  exact sub_eq_zero.1 (funext fun x ↦ by rw [hA, hA0, hb, add_zero, Pi.zero_apply])
+  have hA0 : A = 0 := (A.hasFDerivAt.add_const b).unique
+    ((hasFDerivAt_const 0 x₀).congr_of_eventuallyEq (eventually_of_mem (ball_mem_nhds x₀ hr) h0))
+  have hb : b = 0 := by simpa [hA0] using h0 x₀ (mem_ball_self hr)
+  exact sub_eq_zero.1 (funext fun x ↦ by simp [hA, hA0, hb])
 
 variable [FiniteDimensional ℝ E]
 
@@ -175,6 +168,15 @@ private theorem inner_sub_skewFit_eq (w : E → E) (x₀ x : E) {δ : ℝ} (hδ 
   field_simp
   ring
 
+omit [FiniteDimensional ℝ E] in
+/-- The norm is at most the sum of the absolute values of the coordinates in an orthonormal
+basis. -/
+theorem norm_le_sum_abs_inner {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E) (x : E) :
+    ‖x‖ ≤ ∑ i, |⟪b i, x⟫| := by
+  conv_lhs => rw [← b.sum_repr x]
+  refine (norm_sum_le _ _).trans_eq (Finset.sum_congr rfl fun i _ ↦ ?_)
+  rw [norm_smul, b.norm_eq_one, mul_one, b.repr_apply_apply, Real.norm_eq_abs]
+
 /-- **Distance to the fitted rigid motion**, in terms of the numbers `|⟪w y - w z, y - z⟫|` for
 `y, z` among `x`, `x₀` and the points `x₀ + δ bᵢ`. -/
 theorem norm_sub_sub_skewFit_le (w : E → E) (x₀ x : E) {δ : ℝ} (hδ : 0 < δ) :
@@ -187,10 +189,7 @@ theorem norm_sub_sub_skewFit_le (w : E → E) (x₀ x : E) {δ : ℝ} (hδ : 0 <
   set b := stdOrthonormalBasis ℝ E
   set e := w x - (w x₀ + skewFit w x₀ δ (x - x₀))
   calc ‖e‖ ≤ ∑ i, |⟪e, b i⟫| := by
-        conv_lhs => rw [← b.sum_repr e]
-        refine (norm_sum_le _ _).trans_eq (Finset.sum_congr rfl fun i _ ↦ ?_)
-        rw [norm_smul, b.norm_eq_one, mul_one, b.repr_apply_apply, real_inner_comm,
-          Real.norm_eq_abs]
+        simpa only [real_inner_comm] using norm_le_sum_abs_inner b e
     _ ≤ ∑ i, (δ⁻¹ * (I x (p i) + I x x₀ + I (p i) x₀) + (2 * δ ^ 2)⁻¹ * ‖x - x₀‖ *
           ∑ j, (I (p i) (p j) + I (p i) x₀ + I (p j) x₀)) := by
         refine Finset.sum_le_sum fun i _ ↦ ?_
@@ -231,25 +230,14 @@ theorem enorm_inner_sub_le_lintegral_segment {w : E → E} {U : Set E} (hU : IsO
     (hw : ContDiffOn ℝ 1 w U) {x y : E} (hseg : ∀ t ∈ Icc (0 : ℝ) 1, y + t • (x - y) ∈ U) :
     ‖⟪w x - w y, x - y⟫‖ₑ ≤
       ∫⁻ t in Ioc (0 : ℝ) 1, ‖⟪fderiv ℝ w (y + t • (x - y)) (x - y), x - y⟫‖ₑ := by
-  have hd : ∀ t ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun t : ℝ ↦ ⟪w (y + t • (x - y)), x - y⟫)
-      ⟪fderiv ℝ w (y + t • (x - y)) (x - y), x - y⟫ t := by
-    intro t ht
-    rw [uIcc_of_le zero_le_one] at ht
-    have h1 : DifferentiableAt ℝ w (y + t • (x - y)) :=
-      (hw.differentiableOn one_ne_zero).differentiableAt (hU.mem_nhds (hseg t ht))
-    have h2 : HasDerivAt (fun u : ℝ ↦ y + u • (x - y)) (x - y) t := by
-      simpa using ((hasDerivAt_id t).smul_const (x - y)).const_add y
-    simpa using (h1.hasFDerivAt.comp_hasDerivAt t h2).inner ℝ (hasDerivAt_const t (x - y))
-  have hc : ContinuousOn (fun t : ℝ ↦ ⟪fderiv ℝ w (y + t • (x - y)) (x - y), x - y⟫)
-      (uIcc 0 1) := by
-    rw [uIcc_of_le zero_le_one]
-    exact (((hw.continuousOn_fderiv_of_isOpen hU le_rfl).comp
-      (continuous_const.add (continuous_id.smul continuous_const)).continuousOn
-      fun t ht ↦ hseg t ht).clm_apply continuousOn_const).inner continuousOn_const
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
-  simp only [one_smul, zero_smul, add_zero, add_sub_cancel] at hftc
-  rw [inner_sub_left, ← hftc, intervalIntegral.integral_of_le zero_le_one]
-  exact eNorm_integral_le_lintegral_eNorm _
+  have h := SegmentFTC.enorm_sub_le_lintegral_segment_apply hU
+    (hw.inner ℝ (contDiffOn_const (c := x - y))) hseg
+  rw [← inner_sub_left] at h
+  refine h.trans_eq (setLIntegral_congr_fun measurableSet_Ioc fun t ht ↦ ?_)
+  have hd : DifferentiableAt ℝ w (y + t • (x - y)) :=
+    (hw.differentiableOn one_ne_zero).differentiableAt
+      (hU.mem_nhds (hseg t (Ioc_subset_Icc_self ht)))
+  simp [fderiv_inner_apply ℝ hd (differentiableAt_const _)]
 
 /-! ### Fields with zero strain -/
 
@@ -291,10 +279,8 @@ theorem exists_mem_rigidMotions_ae_eq_of_tendsto [IsFiniteMeasureOnCompacts μ] 
 theorem hasWeakLineDeriv_inner_zero_of_strainVariation_eq_zero (hu : LocallyIntegrableOn u Ω μ)
     (h : strainVariation μ Ω u = 0) (v : E) :
     HasWeakLineDeriv μ Ω (fun x ↦ ⟪u x, v⟫) v 0 := by
-  have hl : LocallyIntegrableOn (fun x ↦ ⟪u x, v⟫) Ω μ := by
-    intro x hx
-    obtain ⟨t, ht, hi⟩ := hu x hx
-    exact ⟨t, ht, hi.inner_const v⟩
+  have hl : LocallyIntegrableOn (fun x ↦ ⟪u x, v⟫) Ω μ := fun x hx ↦
+    (hu x hx).imp fun t ht ↦ ⟨ht.1, ht.2.inner_const v⟩
   refine ⟨hl, locallyIntegrableOn_zero, fun φ ↦ ?_⟩
   set A : HSHom E E := HSHom.ofCLM E E ((innerSL ℝ v).smulRight v)
   have hA : HSHom.transpose A = A := HSHom.ext_eval fun a ↦ ext_inner_right ℝ fun b ↦ by
@@ -304,11 +290,8 @@ theorem hasWeakLineDeriv_inner_zero_of_strainVariation_eq_zero (hu : LocallyInte
     ring
   let Φ : 𝓓(Ω, HSHom E E) := ⟨fun x ↦ φ x • A, φ.contDiff.smul contDiff_const,
     φ.hasCompactSupport.smul_right, (tsupport_smul_subset_left _ _).trans φ.tsupport_subset⟩
-  have hs : symTest Φ = Φ := by
-    ext x : 1
-    exact HSHom.sym_eq_self_iff.2 (by
-      change HSHom.transpose (φ x • A) = φ x • A
-      rw [map_smul, hA])
+  have hs : symTest Φ = Φ := TestFunction.ext fun x ↦ HSHom.sym_eq_self_iff.2
+    ((map_smul HSHom.transpose (φ x) A).trans (congrArg (φ x • ·) hA))
   have hΦ : ∀ x, fieldDiv Φ x = fderiv ℝ φ x v • v := fun x ↦ by
     have hd : DifferentiableAt ℝ φ x := φ.contDiff.differentiable (by simp) x
     have hz : fieldDiv (fun _ : E ↦ A) x = 0 := by simp [fieldDiv]
@@ -317,12 +300,11 @@ theorem hasWeakLineDeriv_inner_zero_of_strainVariation_eq_zero (hu : LocallyInte
       ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, real_inner_comm,
       InnerProductSpace.toDual_symm_apply]
   have h0 : strainFunctional μ Ω u Φ = 0 := by
-    have h1 := functionalMass_strainFunctional hu Ω le_rfl
-    rw [h] at h1
     obtain ⟨C, hC⟩ := Φ.hasCompactSupport.exists_bound_of_continuous Φ.continuous
     have h2 := ofReal_abs_apply_le_mul_functionalMass (L := strainFunctional μ Ω u)
       Φ.tsupport_subset ((norm_nonneg _).trans (hC 0)) hC
-    rw [h1, mul_zero, nonpos_iff_eq_zero, ENNReal.ofReal_eq_zero] at h2
+    rw [functionalMass_strainFunctional hu Ω le_rfl, h, mul_zero, nonpos_iff_eq_zero,
+      ENNReal.ofReal_eq_zero] at h2
     exact abs_nonpos_iff.1 h2
   rw [strainFunctional_apply_eq hu, hs, neg_eq_zero] at h0
   simp only [Pi.zero_apply, smul_zero, integral_zero, neg_zero]

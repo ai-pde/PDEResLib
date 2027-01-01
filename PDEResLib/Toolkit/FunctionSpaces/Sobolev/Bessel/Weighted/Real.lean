@@ -34,18 +34,24 @@ theorem isClosed_realSubmodule (m w : ℝ) :
     IsClosed (realSubmodule E m w : Set (WeightedBesselPotentialSpace E ℂ m w 2)) :=
   TemperedDistribution.isClosed_setOf_isReal.preimage continuous_toDistribution
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- Multiplication by the real bracket weight preserves reality of the tempered distribution. -/
-private theorem isReal_smulLeftCLM_bracketWeight {u : 𝓢'(E, ℂ)} (hu : u.IsReal) (w : ℝ) :
-    (TemperedDistribution.smulLeftCLM ℂ (bracketWeight w) u).IsReal := by
+/-- Multiplication by a real-valued function of temperate growth preserves real distributions. -/
+theorem _root_.TemperedDistribution.IsReal.smulLeftCLM {D : Type*} [NormedAddCommGroup D]
+    [NormedSpace ℝ D] {g : D → ℂ} (hg : g.HasTemperateGrowth) (hreal : ∀ x, conj (g x) = g x)
+    {u : 𝓢'(D, ℂ)} (hu : u.IsReal) :
+    (TemperedDistribution.smulLeftCLM ℂ g u).IsReal := by
   intro φ
-  simp only [TemperedDistribution.smulLeftCLM_apply_apply]
-  rw [← hu (SchwartzMap.smulLeftCLM ℂ (bracketWeight w) φ)]
+  rw [TemperedDistribution.smulLeftCLM_apply_apply, TemperedDistribution.smulLeftCLM_apply_apply,
+    ← hu]
   congr 1
   ext x
-  simp only [SchwartzMap.conjCLM_apply, SchwartzMap.smulLeftCLM_apply_apply
-    (hasTemperateGrowth_bracketWeight w), bracketWeight, smul_eq_mul,
-    map_mul, Complex.conj_ofReal]
+  simp [SchwartzMap.smulLeftCLM_apply_apply hg, hreal]
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- Multiplication by the real bracket weight preserves real distributions. -/
+private theorem isReal_smulLeftCLM_bracketWeight {u : 𝓢'(E, ℂ)} (hu : u.IsReal) (w : ℝ) :
+    (TemperedDistribution.smulLeftCLM ℂ (bracketWeight w) u).IsReal :=
+  TemperedDistribution.IsReal.smulLeftCLM (hasTemperateGrowth_bracketWeight w)
+    (fun _ ↦ Complex.conj_ofReal _) hu
 
 /-- The canonical embedding of real Schwartz functions in the real weighted space. -/
 def ofRealSchwartzₗ (m w : ℝ) : 𝓢(E, ℝ) →ₗ[ℝ] realSubmodule E m w where
@@ -108,11 +114,10 @@ private theorem surjective_ofRealLp (m w : ℝ) :
     Function.Surjective (ofRealLp (E := E) m w) := by
   intro u
   let L : Lp ℂ 2 (volume : Measure E) := weightedLpIso m w u.val
-  have hu : u.val.toDistribution.IsReal := u.property
   have hr : (L : 𝓢'(E, ℂ)).IsReal := by
     change ((BesselPotentialSpace.besselLp (toBessel u.val)) : 𝓢'(E, ℂ)).IsReal
     rw [← BesselPotentialSpace.besselPotential_toDistribution, toDistribution_toBessel]
-    exact (isReal_smulLeftCLM_bracketWeight hu w).besselPotential m
+    exact (isReal_smulLeftCLM_bracketWeight u.property w).besselPotential m
   have he : LpComplexification.ofRealLp (LpComplexification.reLp L) = L := by
     apply Lp.ext
     filter_upwards [LpComplexification.coeFn_ofRealLp (LpComplexification.reLp L),
@@ -136,23 +141,19 @@ private theorem exists_ofRealSchwartz_eq_ofRealLp (m w : ℝ) (g : 𝓢(E, ℝ))
     simp only [hx, hz, hy, G, SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply]
   let P := SchwartzMap.fourierMultiplierCLM ℂ (bracketWeight (-m) : E → ℂ) G
   let F := SchwartzMap.smulLeftCLM ℂ (bracketWeight (-w) : E → ℂ) P
-  have hP (x : E) : (P x).im = 0 := by
-    apply im_fourierMultiplierCLM_eq_zero_of_conj (hasTemperateGrowth_bracketWeight (-m))
-    · simp [bracketWeight]
-    · simp [G, SchwartzMap.postcompCLM_apply]
+  have hP (x : E) : (P x).im = 0 :=
+    im_fourierMultiplierCLM_eq_zero_of_conj (hasTemperateGrowth_bracketWeight (-m))
+      (by simp [bracketWeight]) _ (by simp [G, SchwartzMap.postcompCLM_apply]) x
   have hF (x : E) : (F x).im = 0 := by
-    rw [SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_bracketWeight (-w))]
-    simp [bracketWeight, hP x]
-  let realF : 𝓢(E, ℝ) := SchwartzMap.postcompCLM Complex.reCLM F
-  have he : SchwartzMap.postcompCLM Complex.ofRealCLM realF = F :=
-    SchwartzMap.ext fun x ↦ by
-      exact Complex.ext rfl (hF x).symm
-  have hEq : (ofSchwartz (SchwartzMap.postcompCLM Complex.ofRealCLM realF) :
-      WeightedBesselPotentialSpace E ℂ m w 2) =
+    simp [F, SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_bracketWeight (-w)),
+      bracketWeight, hP x]
+  have he : SchwartzMap.postcompCLM Complex.ofRealCLM (SchwartzMap.postcompCLM Complex.reCLM F) =
+      F := SchwartzMap.ext fun x ↦ Complex.ext rfl (hF x).symm
+  have hEq : (ofSchwartz F : WeightedBesselPotentialSpace E ℂ m w 2) =
       ofBessel (BesselPotentialSpace.ofLp (LpComplexification.ofRealLp (g.toLp 2))) := by
-    rw [he, ← hGlp, BesselPotentialSpace.ofLp_toLp_eq_ofSchwartz, ofBessel_ofSchwartz]
+    rw [← hGlp, BesselPotentialSpace.ofLp_toLp_eq_ofSchwartz, ofBessel_ofSchwartz]
     rfl
-  exact ⟨realF, Subtype.ext hEq⟩
+  exact ⟨SchwartzMap.postcompCLM Complex.reCLM F, Subtype.ext ((congrArg ofSchwartz he).trans hEq)⟩
 
 /-- Real Schwartz functions are dense in the real weighted Bessel potential space. -/
 theorem denseRange_ofRealSchwartzₗ (m w : ℝ) :

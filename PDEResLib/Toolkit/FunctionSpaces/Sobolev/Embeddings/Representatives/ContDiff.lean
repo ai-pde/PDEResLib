@@ -122,10 +122,9 @@ theorem HasWeakFTaylorSeriesUpTo.hasFTaylorSeriesUpToOn {Ω : TopologicalSpace.O
   zero_eq x _ := by simp [hD.1 x]
   fderivWithin m hm x hx := by
     have hm' : m < k := by exact_mod_cast hm
-    have h := (hD.2 m hm').hasFDerivAt_of_continuousOn (hc m hm'.le)
+    exact ((hD.2 m hm').hasFDerivAt_of_continuousOn (hc m hm'.le)
       ((continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (m + 1) ↦ E) F).continuous
-        |>.comp_continuousOn (hc (m + 1) hm')) hx
-    exact h.hasFDerivWithinAt
+        |>.comp_continuousOn (hc (m + 1) hm')) hx).hasFDerivWithinAt
   cont m hm := hc m (by exact_mod_cast hm)
 
 /-- A function with a continuous family of weak differentials up to order `k` on `Ω` is `Cᵏ`

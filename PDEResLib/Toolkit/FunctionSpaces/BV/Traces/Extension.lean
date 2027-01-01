@@ -83,13 +83,19 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
   {Ω Ω₁ Ω₂ : Opens E}
 
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
+/-- `∫ ⟪1_A f, g⟫ = ∫_A ⟪f, g⟫` for a measurable set `A`. -/
+private theorem integral_inner_indicator {ν : Measure E} {G : Type*} [NormedAddCommGroup G]
+    [InnerProductSpace ℝ G] {A : Set E} (hA : MeasurableSet A) (f g : E → G) :
+    ∫ x, ⟪A.indicator f x, g x⟫ ∂ν = ∫ x in A, ⟪f x, g x⟫ ∂ν := by
+  rw [← integral_indicator hA]
+  refine integral_congr_ae (.of_forall fun x ↦ ?_)
+  by_cases hx : x ∈ A <;> simp [hx]
+
 /-- The pairing of an integrable function with a test function is integrable. -/
 private theorem integrable_inner_test {ν : Measure E} {g : E → HSHom E F} (hg : Integrable g ν)
-    (Φ : 𝓓((⊤ : Opens E), HSHom E F)) : Integrable (fun x ↦ ⟪g x, Φ x⟫) ν := by
-  obtain ⟨M, hM⟩ := Φ.hasCompactSupport.exists_bound_of_continuous Φ.continuous
-  refine (hg.norm.mul_const M).mono' (hg.aestronglyMeasurable.inner
-    Φ.continuous.aestronglyMeasurable) (.of_forall fun x ↦ ?_)
-  exact (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (hM x) (norm_nonneg _))
+    (Φ : 𝓓((⊤ : Opens E), HSHom E F)) : Integrable (fun x ↦ ⟪g x, Φ x⟫) ν :=
+  integrable_inner_testFunction (hg.locallyIntegrable.locallyIntegrableOn _) Φ
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The norm of the sum of two boundary terms with opposite normals. -/
@@ -154,10 +160,7 @@ theorem IsBVTrace.integral_inner_indicator_fieldDiv_eq (hΩ : HasCkBoundary 1 (�
         ∫ x, ⟪-HSHom.tensor (outwardNormal (Ω : Set E) x) (T x), Φ x⟫
           ∂boundaryMeasure (Ω : Set E)) := by
   have h := hT.setIntegral_inner_fieldDiv_eq hΩ hb hu (Φ.contDiff.of_le (by simp))
-  have e1 : ∫ x, ⟪(Ω : Set E).indicator u x, fieldDiv Φ x⟫ = ∫ x in Ω, ⟪u x, fieldDiv Φ x⟫ := by
-    rw [← integral_indicator Ω.isOpen.measurableSet]
-    refine integral_congr_ae (.of_forall fun x ↦ ?_)
-    by_cases hx : x ∈ (Ω : Set E) <;> simp [hx]
+  rw [integral_inner_indicator Ω.isOpen.measurableSet]
   simp only [inner_neg_left, HSHom.inner_tensor_left, integral_neg]
   linarith
 
@@ -212,13 +215,9 @@ omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
 theorem IsOutwardNormal.eq_neg_of_disjoint {A B : Set E} (hAB : Disjoint A B) {x n m : E}
     (hn : IsOutwardNormal A x n) (hm : IsOutwardNormal B x m) : m = -n := by
   by_contra hne
-  have h1 : -1 < ⟪n, m⟫ := by
-    refine lt_of_le_of_ne ?_ fun h ↦ hne ?_
-    · have := (abs_le.1 (abs_real_inner_le_norm n m)).1
-      rwa [hn.norm_eq_one, hm.norm_eq_one, one_mul] at this
-    · refine ((inner_eq_one_iff_of_norm_eq_one (𝕜 := ℝ) ?_ hm.norm_eq_one).1 ?_).symm
-      · rw [norm_neg, hn.norm_eq_one]
-      · rw [inner_neg_left, ← h, neg_neg]
+  have h1 : ⟪-n, m⟫ < 1 := (inner_lt_one_iff_real_of_norm_eq_one
+    ((norm_neg n).trans hn.norm_eq_one) hm.norm_eq_one).2 (Ne.symm hne)
+  rw [inner_neg_left] at h1
   have hw1 : ⟪-(n + m), n⟫ < 0 := by
     rw [inner_neg_left, inner_add_left, real_inner_self_eq_norm_sq, hn.norm_eq_one,
       real_inner_comm]
@@ -338,12 +337,6 @@ theorem variationMeasure_glue (h₁ : HasCkBoundary 1 (Ω₁ : Set E)) (hb₁ : 
       measure_mono_null (compl_subset_compl.2 subset_union_right) variationMeasure_compl⟩
   have hB₁ := integrable_indicator_tensor h₁ hr₁ T₁
   have hB₂ := integrable_indicator_tensor h₂ hr₂ T₂
-  have hBi {A : Set E} (B : E → HSHom E F) (Φ : 𝓓((⊤ : Opens E), HSHom E F)) :
-      ∫ x, ⟪(frontier A).indicator B x, Φ x⟫ ∂unionBoundaryMeasure Ω₁ Ω₂ =
-        ∫ x, ⟪B x, Φ x⟫ ∂(unionBoundaryMeasure Ω₁ Ω₂).restrict (frontier A) := by
-    rw [← integral_indicator isClosed_frontier.measurableSet]
-    refine integral_congr_ae (.of_forall fun x ↦ ?_)
-    by_cases hx : x ∈ frontier A <;> simp [hx]
   -- the interior part
   have hI := integrable_piecewise_add (S := (Ω₁ : Set E)) variationMeasure_compl hΩ₂1
     hu₁.integrable_gradDensity hu₂.integrable_gradDensity
@@ -366,7 +359,9 @@ theorem variationMeasure_glue (h₁ : HasCkBoundary 1 (Ω₁ : Set E)) (hb₁ : 
     rw [integral_add (hdivi hu₁.integrable_indicator) (hdivi hu₂.integrable_indicator),
       hT₁.integral_inner_indicator_fieldDiv_eq h₁ hb₁ hu₁ Φ,
       hT₂.integral_inner_indicator_fieldDiv_eq h₂ hb₂ hu₂ Φ,
-      integral_add (integrable_inner_test hB₁ Φ) (integrable_inner_test hB₂ Φ), hBi, hBi, hr₁, hr₂]
+      integral_add (integrable_inner_test hB₁ Φ) (integrable_inner_test hB₂ Φ),
+      integral_inner_indicator isClosed_frontier.measurableSet,
+      integral_inner_indicator isClosed_frontier.measurableSet, hr₁, hr₂]
     ring
 
 /-- **The jump on an interface**: on the common boundary `Γ = ∂Ω₁ ∩ ∂Ω₂` the variation of the glued

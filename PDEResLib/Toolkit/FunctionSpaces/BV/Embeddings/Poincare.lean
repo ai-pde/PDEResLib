@@ -46,16 +46,10 @@ theorem hasWeakFDeriv_zero_of_variation_eq_zero [IsFiniteMeasureOnCompacts μ]
   have e0 : ∀ x, φ x • (0 : E → E →L[ℝ] F) x v = 0 := fun x ↦ smul_zero _
   simp only [e0, integral_zero, neg_zero]
   refine ext_inner_left ℝ fun w ↦ ?_
-  set A : HSHom E F := HSHom.ofCLM E F ((innerSL ℝ v).smulRight w)
-  let Φ : 𝓓(Ω, HSHom E F) := ⟨fun x ↦ φ x • A, φ.contDiff.smul contDiff_const,
+  let Φ : 𝓓(Ω, HSHom E F) := ⟨fun x ↦ φ x • HSHom.tensor v w, φ.contDiff.smul contDiff_const,
     φ.hasCompactSupport.smul_right, (tsupport_smul_subset_left _ _).trans φ.tsupport_subset⟩
-  have hΦ : ∀ x, fieldDiv Φ x = fderiv ℝ φ x v • w := fun x ↦ by
-    have hd : DifferentiableAt ℝ φ x := φ.contDiff.differentiable (by simp) x
-    have hz : fieldDiv (fun _ : E ↦ A) x = 0 := by simp [fieldDiv]
-    change fieldDiv (fun y ↦ φ y • A) x = _
-    rw [fieldDiv_smul hd (differentiableAt_const _), hz, smul_zero, zero_add, HSHom.eval_ofCLM,
-      ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, real_inner_comm,
-      InnerProductSpace.toDual_symm_apply]
+  have hΦ : ∀ x, fieldDiv Φ x = fderiv ℝ φ x v • w := fun x ↦
+    fieldDiv_smul_tensor (φ.contDiff.differentiable (by simp) x) v w
   obtain ⟨C, hC⟩ := Φ.hasCompactSupport.exists_bound_of_continuous Φ.continuous
   have h0 := ofReal_abs_integral_inner_fieldDiv_le (u := u) (μ := μ) Φ hC
   rw [h, mul_zero, nonpos_iff_eq_zero, ENNReal.ofReal_eq_zero] at h0
@@ -63,9 +57,7 @@ theorem hasWeakFDeriv_zero_of_variation_eq_zero [IsFiniteMeasureOnCompacts μ]
   have hi : IntegrableOn (fun x ↦ fderiv ℝ φ x v • u x) Ω μ :=
     (integrable_fderiv_testFunction_smul φ v hu).integrableOn
   rw [inner_zero_right, ← integral_inner hi, ← h1]
-  refine integral_congr_ae (.of_forall fun x ↦ ?_)
-  dsimp only
-  rw [hΦ, real_inner_smul_right, real_inner_smul_right, real_inner_comm]
+  simp only [hΦ, real_inner_smul_right, real_inner_comm]
 
 /-- **Constancy theorem in `BV`**: on a connected open set `Ω`, a locally integrable `u` has
 `|Du|(Ω) = 0` iff it is a.e. equal to a constant. -/
@@ -90,43 +82,26 @@ theorem MemBV.eLpNorm_sub_setAverage_le_of_forall_memWkp (hΩ : μ Ω ≠ ⊤) {
   obtain ⟨g, -, hgW, hg1, hgV⟩ := hu.exists_memWkp_tendsto_variation
   have : IsFiniteMeasure (μ.restrict Ω) := ⟨by simpa using hΩ.lt_top⟩
   have hle : μ.restrict S ≤ μ.restrict Ω := Measure.restrict_mono hSΩ le_rfl
-  have hSr : μ.real S ≠ 0 := by
-    rw [measureReal_def, ENNReal.toReal_ne_zero]
-    exact ⟨hS0, ((measure_mono hSΩ).trans_lt hΩ.lt_top).ne⟩
-  -- the means converge
-  have havg : ∀ n, ‖(⨍ y in S, g n y ∂μ) - ⨍ y in S, u y ∂μ‖ₑ ≤
-      ‖(μ.real S)⁻¹‖ₑ * eLpNorm (g n - u) 1 (μ.restrict Ω) := fun n ↦ by
-    have h1 : IntegrableOn (g n) S μ := (memLp_one_iff_integrable.1 (hgW n).memLp).mono_measure hle
-    have h2 : IntegrableOn u S μ := (memLp_one_iff_integrable.1 hu.memLp).mono_measure hle
-    have hm := ((hgW n).memLp.sub hu.memLp).aestronglyMeasurable
-    rw [setAverage_eq, setAverage_eq, ← smul_sub, ← integral_sub h1 h2, eNorm_smul,
-      eLpNorm_one_eq_lintegral_eNorm hm]
-    gcongr
-    exact (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono' hle le_rfl)
-  have hlim : Tendsto (fun n ↦ (1 + ‖(μ.real S)⁻¹‖ₑ * μ Ω) * eLpNorm (g n - u) 1 (μ.restrict Ω) +
-      C * variation μ Ω (g n)) atTop (𝓝 ((1 + ‖(μ.real S)⁻¹‖ₑ * μ Ω) * 0 + C * variation μ Ω u)) :=
-    (ENNReal.Tendsto.const_mul hg1 (.inr (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top,
-      ENNReal.mul_ne_top eNorm_ne_top hΩ⟩))).add (ENNReal.Tendsto.const_mul hgV (.inr hC))
-  rw [mul_zero, zero_add] at hlim
-  refine ge_of_tendsto' hlim fun n ↦ ?_
+  have _ := hS0 -- not needed: the means are `0` if `μ S = 0`
   set a := ⨍ y in S, u y ∂μ
-  set b := ⨍ y in S, g n y ∂μ
-  have e : (fun x ↦ u x - a) =
-      (fun x ↦ g n x - b) - (g n - u) + fun _ ↦ b - a := by
+  set b : ℕ → F := fun n ↦ ⨍ y in S, g n y ∂μ
+  have hb : Tendsto b atTop (𝓝 a) := by
+    simp only [a, b, setAverage_eq]
+    exact (tendsto_integral_of_L1' u (.of_forall fun n ↦
+      (memLp_one_iff_integrable.1 (hgW n).memLp).mono_measure hle)
+        (tendsto_eLpNorm_mono_measure hle hg1)).const_smul _
+  have hlim : Tendsto (fun n ↦ C * variation μ Ω (g n) + eLpNorm (g n - u) 1 (μ.restrict Ω) +
+      ‖b n - a‖ₑ * μ Ω) atTop (𝓝 (C * variation μ Ω u)) := by
+    simpa using ((ENNReal.Tendsto.const_mul hgV (.inr hC)).add hg1).add
+      (ENNReal.Tendsto.mul_const (tendsto_iff_eNorm_sub_tendsto_zero.1 hb) (.inr hΩ))
+  refine ge_of_tendsto' hlim fun n ↦ ?_
+  have e : (fun x ↦ u x - a) = (fun x ↦ g n x - b n) - (g n - u) + fun _ ↦ b n - a := by
     funext x
     simp
-  calc eLpNorm (fun x ↦ u x - a) 1 (μ.restrict Ω)
-      ≤ eLpNorm ((fun x ↦ g n x - b) - (g n - u)) 1 (μ.restrict Ω) +
-          eLpNorm (fun _ : E ↦ b - a) 1 (μ.restrict Ω) := by rw [e]; exact eLpNorm_add_le le_rfl
-    _ ≤ (C * variation μ Ω (g n) + eLpNorm (g n - u) 1 (μ.restrict Ω)) +
-          ‖(μ.real S)⁻¹‖ₑ * eLpNorm (g n - u) 1 (μ.restrict Ω) * μ Ω := by
-        gcongr
-        · exact (eLpNorm_sub_le le_rfl).trans (add_le_add (h _ (hgW n)) le_rfl)
-        · rw [eLpNorm_one_eq_lintegral_eNorm aestronglyMeasurable_const, lintegral_const,
-            Measure.restrict_apply_univ]
-          gcongr
-          exact havg n
-    _ = _ := by ring
+  rw [e]
+  refine (eLpNorm_add_le le_rfl).trans (add_le_add ?_ ?_)
+  · exact (eLpNorm_sub_le le_rfl).trans (add_le_add_left (h _ (hgW n)) _)
+  · simp [eLpNorm_one_eq_lintegral_eNorm aestronglyMeasurable_const]
 
 /-! ### Convex domains -/
 
@@ -149,8 +124,7 @@ theorem MemBV.eLpNorm_sub_setAverage_le_of_convex (hn : 0 < finrank ℝ E)
     fun g hg ↦ ?_
   refine (hg.eLpNorm_sub_setAverage_le hn hconv hdiam hSΩ hS0 le_rfl).trans ?_
   gcongr
-  rw [eLpNorm_weakFDeriv]
-  exact hg.eLpNorm_weakIteratedFDeriv_one_le_variation
+  exact hg.eLpNorm_weakFDeriv_le_variation
 
 /-- **Poincaré inequality in `BV` for functions vanishing on a set `Z` of positive measure** in a
 convex `Ω` of diameter at most `D`:
@@ -201,12 +175,8 @@ theorem MemBV.exists_eLpNorm_sub_average_le_ball (hn : 0 < finrank ℝ E) :
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
   congr 2
   have : r ^ n * r ^ (n * s) = r := by
-    rw [← Real.rpow_natCast, ← Real.rpow_add hr]
-    conv_rhs => rw [← Real.rpow_one r]
-    congr 1
-    simp only [s]
-    field_simp
-    ring
+    have : n + n * s = 1 := by simp only [s]; field_simp; ring
+    rw [← Real.rpow_natCast, ← Real.rpow_add hr, this, Real.rpow_one]
   rw [mul_pow, ← mul_assoc, mul_assoc _ (r ^ n), this]
 
 /-! ### Lipschitz domains -/

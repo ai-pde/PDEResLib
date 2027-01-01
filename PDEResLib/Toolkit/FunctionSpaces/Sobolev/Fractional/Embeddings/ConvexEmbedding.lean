@@ -72,23 +72,18 @@ theorem MemWkp.fracDiffENorm_lt_top_of_convex (hf : MemWkp μ Ω p 1 f)
     (hΩc : Convex ℝ (Ω : Set E)) (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 0 < s) (hs1 : s < 1) :
     fracDiffENorm μ Ω p s f < ⊤ := by
   have hq0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
-  refine (hf.fracDiffENorm_le_of_convex hΩc hp1 hp hs0 hs1).trans_lt (ENNReal.mul_lt_top
-    (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg (inv_nonneg.2 hq0.le)
-      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne))
-      (ENNReal.rpow_lt_top_of_nonneg (sub_pos.2 hs1).le (ENNReal.mul_ne_top
-        ENNReal.ofNat_ne_top hf.memLp.eLpNorm_ne_top)))
-    (ENNReal.rpow_lt_top_of_nonneg hs0.le (hf.memLp_weakFDeriv le_rfl).eLpNorm_ne_top))
+  have hD := (hf.memLp_weakFDeriv le_rfl).eLpNorm_ne_top
+  have hf' := hf.memLp.eLpNorm_ne_top
+  have hs1' : 0 ≤ 1 - s := sub_nonneg.2 hs1.le
+  exact (hf.fracDiffENorm_le_of_convex hΩc hp1 hp hs0 hs1).trans_lt (by finiteness)
 
 /-- **`W^{m,p}(Ω) ⊆ W^{s,p}(Ω)` on convex sets** for real `0 ≤ s ≤ m` (`Ω` convex open,
 `1 ≤ p < ∞`): for noninteger `s`, `k = ⌊s⌋₊ < m`, so `D^k f ∈ W^{1,p}(Ω)` and
 `[D^k f]_{W^{fract s, p}(Ω)} < ∞`. -/
 theorem MemWkp.memWsp_of_convex {m : ℕ} (hf : MemWkp μ Ω p m f) (hΩc : Convex ℝ (Ω : Set E))
-    (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 0 ≤ s) (hsm : s ≤ m) : MemWsp μ Ω p s f := by
-  refine ⟨hf.of_le (Nat.floor_le_of_le hsm), fun hfr ↦ ?_⟩
-  have hk : ⌊s⌋₊ + 1 ≤ m :=
-    (Nat.floor_lt hs0).2 (hsm.lt_of_ne fun h ↦ hfr (by simp [h]))
-  exact (hf.weakIteratedFDeriv_memWkp hk).fracDiffENorm_lt_top_of_convex hΩc hp1 hp
-    ((Int.fract_nonneg s).lt_of_ne' hfr) (Int.fract_lt_one s)
+    (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 0 ≤ s) (hsm : s ≤ m) : MemWsp μ Ω p s f :=
+  hf.memWsp_of_fracDiffENorm_lt_top hs0 hsm fun hfr _ hg ↦ hg.fracDiffENorm_lt_top_of_convex hΩc
+    hp1 hp ((Int.fract_nonneg s).lt_of_ne' hfr) (Int.fract_lt_one s)
 
 /-- **`W^{1,p}(Ω) ⊆ W^{σ,p}(Ω)` from a shift cover, uniformly, `0 ≤ σ < 1`**: let `Ω` be open of
 finite measure, covered by finitely many measurable pieces `R i` such that for every small `ρ` there
@@ -115,16 +110,14 @@ theorem exists_fracDiffENorm_le_of_shift_cover (hΩ : μ Ω ≠ ⊤) {ι : Type*
     Ω.isOpen hΩ hR hcov Λ hr₀ hshift hσ0 hσ1 hp1 hp
   set r := p.toReal⁻¹
   have hr0 : 0 ≤ r := inv_nonneg.2 hq0.le
-  refine ⟨K₁ ^ r + K₂ ^ r, ENNReal.add_ne_top.2 ⟨ENNReal.rpow_ne_top_of_nonneg hr0 h₁,
-    ENNReal.rpow_ne_top_of_nonneg hr0 h₂⟩, fun f hf ↦ ?_⟩
+  refine ⟨K₁ ^ r + K₂ ^ r, by finiteness, fun f hf ↦ ?_⟩
   set N := eLpNorm f p (μ.restrict Ω)
   set D := eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)
   have hmain := hK f hf.aestronglyMeasurable (D ^ p.toReal) fun A _ h hA ↦ by
     rw [one_mul, eLpNorm_rpow_toReal_eq_lintegral hp0 hp
       (hf.memLp_weakFDeriv le_rfl).aestronglyMeasurable]
     exact hf.lintegral_sub_comp_add_rpow_le hp1 hp hA
-  have hpow : ∀ x : ℝ≥0∞, (x ^ p.toReal) ^ r = x := fun x ↦ by
-    rw [← ENNReal.rpow_mul, mul_inv_cancel₀ hq0.ne', ENNReal.rpow_one]
+  have hpow : ∀ x : ℝ≥0∞, (x ^ p.toReal) ^ r = x := ENNReal.rpow_rpow_inv hq0.ne'
   calc fracDiffENorm μ Ω p σ f = (fracDiffENorm μ Ω p σ f ^ p.toReal) ^ r := (hpow _).symm
     _ ≤ (K₁ * N ^ p.toReal + K₂ * D ^ p.toReal) ^ r := ENNReal.rpow_le_rpow hmain hr0
     _ ≤ (K₁ * N ^ p.toReal) ^ r + (K₂ * D ^ p.toReal) ^ r :=

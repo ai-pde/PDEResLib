@@ -54,8 +54,6 @@ theorem fourierMultiplierCLM_blockOp_eq_sum_window {a : V → ℂ} (ha : a.HasTe
     (m : ℕ → 𝓢(V, ℂ)) (hm : ∀ i ξ, m i ξ = χ.block i ξ * a ξ) (j : ℕ) (u : 𝓢'(V, ℂ)) :
     fourierMultiplierCLM ℂ a (χ.blockOp j u) =
       ∑ i ∈ window j, fourierMultiplierCLM ℂ (m i : V → ℂ) (χ.blockOp j u) := by
-  have hsum := TemperedDistribution.fourierMultiplierCLM_sum ℂ (g := fun i ↦ (m i : V → ℂ))
-    (s := window j) fun i _ ↦ (m i).hasTemperateGrowth
   have hfun : (χ.blockSchwartz j : V → ℂ) * (fun ξ ↦ ∑ i ∈ window j, (m i : V → ℂ) ξ) =
       (χ.blockSchwartz j : V → ℂ) * a := by
     funext ξ
@@ -63,9 +61,9 @@ theorem fourierMultiplierCLM_blockOp_eq_sum_window {a : V → ℂ} (ha : a.HasTe
     rw [← Finset.sum_mul, ← Complex.ofReal_sum, ← mul_assoc, ← Complex.ofReal_mul,
       χ.block_mul_sum_window χ j ξ]
   have hS : (fun ξ ↦ ∑ i ∈ window j, (m i : V → ℂ) ξ).HasTemperateGrowth := by fun_prop
-  rw [← _root_.sum_apply, ← hsum]
-  simp only [blockOp]
-  rw [TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply
+  rw [← _root_.sum_apply, ← TemperedDistribution.fourierMultiplierCLM_sum ℂ fun i _ ↦
+    (m i).hasTemperateGrowth, blockOp,
+    TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply
       (χ.blockSchwartz j).hasTemperateGrowth hS,
     TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply
       (χ.blockSchwartz j).hasTemperateGrowth ha, hfun]
@@ -80,34 +78,18 @@ theorem distLpNorm_fourierMultiplierCLM_blockOp_le {a : V → ℂ} (ha : a.HasTe
     (u : 𝓢'(V, ℂ)) :
     distLpNorm p (fourierMultiplierCLM ℂ a (χ.blockOp j u)) ≤
       3 * (ENNReal.ofReal ((2 : ℝ) ^ |σ|) * C) * weight σ j * distLpNorm p (χ.blockOp j u) := by
-  have hs1 : (1 + p⁻¹ - p⁻¹)⁻¹ = (1 : ℝ≥0∞) := by
-    rw [ENNReal.add_sub_cancel_right (ENNReal.inv_ne_top.mpr
-      (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne'), inv_one]
   rw [χ.fourierMultiplierCLM_blockOp_eq_sum_window ha m hm j u]
-  refine (distLpNorm_sum_le _ _).trans ?_
-  have hterm : ∀ i ∈ window j, distLpNorm p (fourierMultiplierCLM ℂ (m i : V → ℂ) (χ.blockOp j u))
-      ≤ ENNReal.ofReal ((2 : ℝ) ^ |σ|) * C * weight σ j * distLpNorm p (χ.blockOp j u) :=
-    fun i hi ↦ by
-      have hY := distLpNorm_fourierMultiplierCLM_le (q := p) (m i) le_rfl (χ.blockOp j u)
-      rw [hs1] at hY
-      refine hY.trans (mul_le_mul_left ((hC i).trans ?_) _)
-      have hji : j ∈ window i := by
-        rw [mem_window_iff] at hi ⊢
-        omega
-      calc C * weight σ i ≤ C * (ENNReal.ofReal ((2 : ℝ) ^ |σ|) * weight σ j) :=
-            mul_le_mul_right (weight_le_of_mem_window hji) _
-        _ = _ := by ring
-  calc ∑ i ∈ window j, distLpNorm p (fourierMultiplierCLM ℂ (m i : V → ℂ) (χ.blockOp j u))
-      ≤ ∑ _i ∈ window j,
-          ENNReal.ofReal ((2 : ℝ) ^ |σ|) * C * weight σ j * distLpNorm p (χ.blockOp j u) :=
-        Finset.sum_le_sum hterm
-    _ = (window j).card *
-          (ENNReal.ofReal ((2 : ℝ) ^ |σ|) * C * weight σ j * distLpNorm p (χ.blockOp j u)) := by
-        rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ 3 * (ENNReal.ofReal ((2 : ℝ) ^ |σ|) * C * weight σ j * distLpNorm p (χ.blockOp j u)) := by
-        gcongr
-        exact_mod_cast card_window_le j
-    _ = _ := by ring
+  have hterm (i) (hi : i ∈ window j) :
+      distLpNorm p (fourierMultiplierCLM ℂ (m i : V → ℂ) (χ.blockOp j u)) ≤
+        ENNReal.ofReal ((2 : ℝ) ^ |σ|) * C * weight σ j * distLpNorm p (χ.blockOp j u) := by
+    refine (distLpNorm_fourierMultiplierCLM_le_one (m i) _).trans
+      (mul_le_mul_left ((hC i).trans ?_) _)
+    rw [mul_comm _ C, mul_assoc]
+    exact mul_le_mul_right (weight_le_of_mem_window (mem_window_iff.2 (mem_window_iff.1 hi).symm)) _
+  refine ((distLpNorm_sum_le _ _).trans (Finset.sum_le_card_nsmul _ _ _ hterm)).trans ?_
+  rw [nsmul_eq_mul, mul_assoc 3, mul_assoc 3]
+  gcongr
+  exact_mod_cast card_window_le j
 
 /-! ### Bessel potentials on a block (He (5.1)) -/
 
@@ -139,15 +121,9 @@ theorem exists_distLpNorm_blockOp_le_besselPotential (σ : ℝ) :
         C * weight (-σ) j * distLpNorm p (besselPotential V ℂ σ (χ.blockOp j u)) := by
   obtain ⟨C, hC, hCb⟩ := χ.exists_distLpNorm_besselPotential_blockOp_le (p := p) (-σ)
   refine ⟨C, hC, fun j u ↦ ?_⟩
-  have e : χ.blockOp j u =
-      besselPotential V ℂ (-σ) (χ.blockOp j (besselPotential V ℂ σ u)) := by
-    rw [← besselPotential_blockOp, besselPotential_besselPotential_apply, add_neg_cancel,
-      besselPotential_zero, ContinuousLinearMap.id_apply]
-  calc distLpNorm p (χ.blockOp j u)
-      = distLpNorm p (besselPotential V ℂ (-σ) (χ.blockOp j (besselPotential V ℂ σ u))) := by
-        rw [← e]
-    _ ≤ C * weight (-σ) j * distLpNorm p (χ.blockOp j (besselPotential V ℂ σ u)) := hCb j _
-    _ = _ := by rw [besselPotential_blockOp]
+  have h := hCb j (besselPotential V ℂ σ u)
+  rwa [← besselPotential_blockOp, besselPotential_besselPotential_apply, add_neg_cancel,
+    besselPotential_zero, ContinuousLinearMap.id_apply] at h
 
 /-! ### Derivatives of a block (He (5.2)) -/
 
@@ -157,8 +133,7 @@ theorem lineDerivOp_blockOp (e : V) (j : ℕ) (u : 𝓢'(V, ℂ)) :
   rw [TemperedDistribution.lineDeriv_eq_fourierMultiplierCLM,
     TemperedDistribution.lineDeriv_eq_fourierMultiplierCLM, map_smul]
   congr 1
-  simp only [blockOp]
-  rw [TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply
+  rw [blockOp, TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply
       (χ.blockSchwartz j).hasTemperateGrowth (hasTemperateGrowth_inner e),
     TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply
       (hasTemperateGrowth_inner e) (χ.blockSchwartz j).hasTemperateGrowth, mul_comm]

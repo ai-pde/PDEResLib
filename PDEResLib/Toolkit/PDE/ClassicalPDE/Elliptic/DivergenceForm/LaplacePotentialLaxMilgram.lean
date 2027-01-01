@@ -159,12 +159,7 @@ theorem existsUnique_laplacePotential_of_continuousOn
     ((closure (Ω : Set (EuclideanSpace ℝ (Fin d)))).indicator α)
     (measurable_indicator_closure hα_cont) hM
     (fun x ↦ Set.indicator_nonneg (fun y hy ↦ hα_nn y hy) x) F
-  refine (existsUnique_congr fun u ↦ forall_congr' fun v ↦ ?_).mp h
-  have h1 : ∀ x, (closure (Ω : Set (EuclideanSpace ℝ (Fin d)))).indicator α x * u.val x * v.val x
-      = (closure (Ω : Set (EuclideanSpace ℝ (Fin d)))).indicator α x * (u.val x * v.val x) :=
-    fun x ↦ mul_assoc _ _ _
-  simp_rw [h1, fun x ↦ mul_assoc _ _ _]
-  rw [integral_indicator_closure_mul]
+  simpa only [mul_assoc, integral_indicator_closure_mul] using h
 
 /-- **The Dirichlet Poisson problem** `−Δu = F`, `u = 0` on `∂Ω` (`Ω` bounded, `F ∈ H⁻¹(Ω)`):
 a unique `u ∈ H¹₀(Ω)` with `∫ Σᵢ ∂ᵢu ∂ᵢv = ⟨F, v⟩` for all `v ∈ H¹₀(Ω)`. -/
@@ -183,26 +178,18 @@ omit [NeZero d] in
 theorem integral_sum_partialDerivLp_mul_zero (u : H1Zero volume Ω ℝ) :
     ∫ x in Ω, (∑ i, u.val.partialDerivLp i le_rfl x *
       (0 : H1Zero volume Ω ℝ).val.partialDerivLp i le_rfl x) = 0 := by
-  have hM : ∀ x : EuclideanSpace ℝ (Fin d), |(fun _ ↦ (0 : ℝ)) x| ≤ 0 := fun x ↦ by
-    rw [abs_zero]
-  have h := parabilinform_laplacePotentialCoeffs (Ω := Ω) (fun _ ↦ (0 : ℝ)) measurable_const hM
-    u 0
+  have h := parabilinform_laplacePotentialCoeffs (Ω := Ω) (fun _ ↦ (0 : ℝ)) measurable_const
+    (fun _ ↦ abs_zero.le) u 0
   simp only [zero_mul, integral_zero, add_zero] at h
-  rw [← h]
-  have h0 : (0 : H1Zero volume Ω ℝ) = (0 : ℝ) • (0 : H1Zero volume Ω ℝ) := (zero_smul ℝ _).symm
-  rw [h0, parabilinform_smul_right, zero_mul]
+  rw [← h, ← zero_smul ℝ (0 : H1Zero volume Ω ℝ), parabilinform_smul_right, zero_mul]
 
 omit [NeZero d] in
 /-- Any integrand against the zero test function integrates to zero. -/
 theorem integral_mul_coeFn_zero (g : EuclideanSpace ℝ (Fin d) → ℝ) :
     ∫ x in Ω, g x * (0 : H1Zero volume Ω ℝ).val x = 0 := by
-  calc ∫ x in Ω, g x * (0 : H1Zero volume Ω ℝ).val x
-      = ∫ _x : EuclideanSpace ℝ (Fin d) in Ω, (0 : ℝ) := by
-        refine integral_congr_ae ?_
-        filter_upwards [Lp.coeFn_zero ℝ 2
-          (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))] with x hx
-        change g x * (0 : Lp ℝ 2 _) x = 0
-        rw [hx, Pi.zero_apply, mul_zero]
-    _ = 0 := integral_zero _ _
+  refine integral_eq_zero_of_ae ?_
+  filter_upwards [Lp.coeFn_zero ℝ 2
+    (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))] with x hx
+  exact (congrArg (g x * ·) hx).trans (mul_zero _)
 
 end Elliptic

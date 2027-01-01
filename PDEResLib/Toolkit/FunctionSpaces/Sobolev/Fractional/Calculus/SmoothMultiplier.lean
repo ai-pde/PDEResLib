@@ -62,19 +62,12 @@ theorem norm_fracDiffQuot_bilin_le (Φ : G₁ →L[ℝ] G₂ →L[ℝ] G₃) (φ
     (z : E × E) :
     ‖fracDiffQuot p s (fun x ↦ Φ (φ x) (g x)) z‖ ≤ ‖Φ‖ * (‖φ z.1‖ * ‖fracDiffQuot p s g z‖ +
       ‖g z.2‖ * (‖z.1 - z.2‖ ^ (-(s + n * p⁻¹.toReal)) * ‖φ z.1 - φ z.2‖)) := by
-  have hr : 0 ≤ ‖z.1 - z.2‖ ^ (-(s + n * p⁻¹.toReal)) := Real.rpow_nonneg (norm_nonneg _) _
-  simp only [fracDiffQuot_apply, norm_smul, Real.norm_of_nonneg hr]
   have h : Φ (φ z.1) (g z.1) - Φ (φ z.2) (g z.2) =
       Φ (φ z.1) (g z.1 - g z.2) + Φ (φ z.1 - φ z.2) (g z.2) := by
     rw [map_sub, map_sub, sub_apply, sub_add_sub_cancel]
-  rw [h]
-  calc ‖z.1 - z.2‖ ^ (-(s + n * p⁻¹.toReal)) *
-        ‖Φ (φ z.1) (g z.1 - g z.2) + Φ (φ z.1 - φ z.2) (g z.2)‖
-      ≤ ‖z.1 - z.2‖ ^ (-(s + n * p⁻¹.toReal)) *
-          (‖Φ‖ * ‖φ z.1‖ * ‖g z.1 - g z.2‖ + ‖Φ‖ * ‖φ z.1 - φ z.2‖ * ‖g z.2‖) := by
-        gcongr
-        exact (norm_add_le _ _).trans (add_le_add (Φ.le_opNorm₂ _ _) (Φ.le_opNorm₂ _ _))
-    _ = _ := by ring
+  refine norm_fracDiffQuot_le_of_norm_sub_le ?_
+  rw [h, mul_add, ← mul_assoc, ← mul_assoc]
+  exact (norm_add_le _ _).trans (add_le_add (Φ.le_opNorm₂ _ _) (Φ.le_opNorm₂ _ _))
 
 omit [μ.IsAddHaarMeasure] in
 /-- **Bilinear Lipschitz multipliers on a set**: for a continuous bilinear map `Φ`, `φ`

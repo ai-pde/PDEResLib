@@ -191,29 +191,15 @@ theorem frameInv_apply (v w q : ℝ × ℝ) :
 theorem frameInv_frame {v w : ℝ × ℝ} (h : det v w ≠ 0) (q : ℝ × ℝ) :
     frameInv v w (frame v w q) = q := by
   rw [frame_apply, frameInv_apply]
-  ext
-  · simp only [Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-    rw [div_eq_iff h]
-    simp only [det]
-    ring
-  · simp only [Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-    rw [div_eq_iff h]
-    simp only [det]
-    ring
+  ext <;> simp only [Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd, smul_eq_mul] <;>
+    rw [div_eq_iff h, det] <;> ring
 
 /-- The inverse frame map is a right inverse. -/
 theorem frame_frameInv {v w : ℝ × ℝ} (h : det v w ≠ 0) (q : ℝ × ℝ) :
     frame v w (frameInv v w q) = q := by
   rw [frameInv_apply, frame_apply]
-  ext
-  · simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]
-    rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, div_eq_iff h]
-    simp only [det]
-    ring
-  · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-    rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, div_eq_iff h]
-    simp only [det]
-    ring
+  ext <;> simp only [Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd, smul_eq_mul] <;>
+    rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, div_eq_iff h, det] <;> ring
 
 /-- The linear chart as a continuous linear equivalence (`det v w ≠ 0`). -/
 noncomputable def frameEquiv (v w : ℝ × ℝ) (h : det v w ≠ 0) : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) :=
@@ -225,13 +211,10 @@ theorem coe_frameEquiv (v w : ℝ × ℝ) (h : det v w ≠ 0) :
     ((frameEquiv v w h : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ)) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) = frame v w := rfl
 
 /-- `det (−w₂, w₁) w = −‖w‖² ≠ 0` for `w ≠ 0`: the perpendicular direction is transverse. -/
-theorem det_perp_ne_zero {w : ℝ × ℝ} (hw : w ≠ 0) : det (-w.2, w.1) w ≠ 0 := by
-  simp only [det]
-  intro h
-  apply hw
-  have hw1 : w.1 = 0 := by nlinarith [sq_nonneg w.1, sq_nonneg w.2]
-  have hw2 : w.2 = 0 := by nlinarith [sq_nonneg w.1, sq_nonneg w.2]
-  exact Prod.ext hw1 hw2
+theorem det_perp_ne_zero {w : ℝ × ℝ} (hw : w ≠ 0) : det (-w.2, w.1) w ≠ 0 := fun h ↦ by
+  simp only [det] at h
+  exact hw (Prod.ext (by simp; nlinarith [sq_nonneg w.1, sq_nonneg w.2])
+    (by simp; nlinarith [sq_nonneg w.1, sq_nonneg w.2]))
 
 variable {F : ℝ × ℝ → ℝ × ℝ} {φ : ℝ → ℝ × ℝ → ℝ × ℝ}
 

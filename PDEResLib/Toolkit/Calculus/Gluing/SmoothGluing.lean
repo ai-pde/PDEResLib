@@ -67,23 +67,17 @@ theorem contDiff_piecewise_of_jets {f F : ℝ → E} (hf : ContDiffOn ℝ ∞ f 
     (hj : ∀ j, iteratedDerivWithin j f (Ici 0) 0 = iteratedDeriv j F 0) :
     ContDiff ℝ ∞ fun t ↦ if 0 ≤ t then f t else F t := by
   have hu : UniqueDiffOn ℝ (Ici (0 : ℝ)) := uniqueDiffOn_Ici 0
-  have hd : ContDiffOn ℝ ∞ (fun t ↦ f t - F t) (Ici 0) := hf.sub hF.contDiffOn
-  have hflat : ∀ j, iteratedDerivWithin j (fun t ↦ f t - F t) (Ici 0) 0 = 0 := by
-    intro j
-    have h0 : (0 : ℝ) ∈ Ici (0 : ℝ) := mem_Ici.2 le_rfl
-    rw [show (fun t ↦ f t - F t) = f - F from rfl,
-      iteratedDerivWithin_sub h0 hu (hf.contDiffWithinAt h0 |>.of_le
-      (by exact_mod_cast le_top)) (hF.contDiffAt.contDiffWithinAt.of_le
-      (by exact_mod_cast le_top)), hj,
-      iteratedDerivWithin_eq_iteratedDeriv hu (hF.contDiffAt.of_le (by exact_mod_cast le_top)) h0,
-      sub_self]
-  have hI := contDiff_indicator_of_flat hd hflat
+  have h0 : (0 : ℝ) ∈ Ici (0 : ℝ) := self_mem_Ici
+  have hflat (j : ℕ) : iteratedDerivWithin j (f - F) (Ici 0) 0 = 0 := by
+    have hj' : (j : WithTop ℕ∞) ≤ ∞ := by exact_mod_cast le_top
+    have hFj : ContDiffAt ℝ j F 0 := hF.contDiffAt.of_le hj'
+    rw [iteratedDerivWithin_sub h0 hu ((hf 0 h0).of_le hj') hFj.contDiffWithinAt, hj,
+      iteratedDerivWithin_eq_iteratedDeriv hu hFj h0, sub_self]
   have e : (fun t ↦ if 0 ≤ t then f t else F t) =
-      fun t ↦ F t + (Ici (0 : ℝ)).indicator (fun t ↦ f t - F t) t := by
+      fun t ↦ F t + (Ici (0 : ℝ)).indicator (f - F) t := by
     funext t
-    by_cases ht : 0 ≤ t
-    · rw [ite_eq_left ht, indicator_of_mem (mem_Ici.2 ht)]; abel
-    · rw [ite_eq_right ht, indicator_of_notMem (by simpa using ht), add_zero]
-  simpa [e] using hF.add hI
+    by_cases ht : 0 ≤ t <;> simp [ht]
+  rw [e]
+  exact hF.add (contDiff_indicator_of_flat (hf.sub hF.contDiffOn) hflat)
 
 end Toolkit.Calculus

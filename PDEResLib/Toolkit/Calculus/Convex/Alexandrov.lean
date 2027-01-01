@@ -76,32 +76,6 @@ theorem hasTaylorTwoAt_quadratic (c : ℝ) (L : E →L[ℝ] ℝ) (Q : E →L[ℝ
     ContinuousLinearMap.flip_apply]
   ring
 
-/-- If a function lies near `x` below an affine function with equality at `x`, then the quadratic
-form of its second-order expansion is nonpositive. -/
-theorem HasTaylorTwoAt.apply_self_nonpos (h : HasTaylorTwoAt f L Q x) {ℓ : E →L[ℝ] ℝ}
-    (hle : ∀ᶠ y in 𝓝 x, f y ≤ f x + ℓ (y - x)) (v : E) : Q v v ≤ 0 := by
-  refine le_of_forall_pos_le_add fun η hη ↦ ?_
-  set c : ℝ := η / (2 * (‖v‖ ^ 2 + 1)) with hc
-  have hc0 : 0 < c := by positivity
-  have hcv : 2 * (c * ‖v‖ ^ 2) ≤ η := by
-    calc 2 * (c * ‖v‖ ^ 2) ≤ 2 * (c * (‖v‖ ^ 2 + 1)) := by linarith
-      _ = η := by rw [hc]; field_simp
-  have hev := (Asymptotics.isLittleO_iff.1 h hc0).and hle
-  have h1 : Tendsto (fun t : ℝ ↦ x + t • v) (𝓝[>] 0) (𝓝 x) :=
-    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-  have h2 : Tendsto (fun t : ℝ ↦ x + (-t) • v) (𝓝[>] 0) (𝓝 x) :=
-    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-  obtain ⟨t, ⟨⟨a1, a2⟩, ⟨b1, b2⟩⟩, ht⟩ :=
-    (((h1.eventually hev).and (h2.eventually hev)).and self_mem_nhdsWithin).exists
-  have ht2 : 0 < t ^ 2 := by positivity
-  simp only [add_sub_cancel_left, map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
-    norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, neg_sq,
-    abs_of_nonneg (by positivity : (0 : ℝ) ≤ t ^ 2 * ‖v‖ ^ 2)] at a1 a2 b1 b2
-  have a3 := neg_le_of_abs_le a1
-  have b3 := neg_le_of_abs_le b1
-  have h3 : t ^ 2 * Q v v ≤ t ^ 2 * (2 * (c * ‖v‖ ^ 2)) := by linarith
-  linarith [le_of_mul_le_mul_left h3 ht2]
-
 end Taylor
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {f : E → ℝ} {x x' p p' : E}

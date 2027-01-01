@@ -77,8 +77,7 @@ private theorem variation_min_add_variation_max_le_of_memLp {u v : E → ℝ}
     have hloc : ∀ {w : E → ℝ}, MemLp w 1 (μ.restrict Ω) → LocallyIntegrableOn w Ω μ := fun hw ↦
       IntegrableOn.locallyIntegrableOn (memLp_one_iff_integrable.1 hw)
     refine variation_le_liminf (fun n ↦ hloc (hgh n)) (hloc huv) fun K hK _ ↦ ?_
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ ↦ zero_le)
-      fun n ↦ ?_
+    refine tendsto_nhds_bot_mono' hsum fun n ↦ ?_
     have h1 := (hgW n).memLp.sub hu
     have h2 := (hhW n).memLp.sub hv
     calc eLpNorm ((fun x ↦ op (g n x) (h n x)) - fun x ↦ op (u x) (v x)) 1 (μ.restrict K)
@@ -89,10 +88,7 @@ private theorem variation_min_add_variation_max_le_of_memLp {u v : E → ℝ}
       _ ≤ eLpNorm (fun x ↦ ‖(g n - u) x‖) 1 (μ.restrict Ω) +
             eLpNorm (fun x ↦ ‖(h n - v) x‖) 1 (μ.restrict Ω) := eLpNorm_add_le le_rfl
       _ = _ := by
-          rw [eLpNorm_congr_norm_ae h1.aestronglyMeasurable.norm h1.aestronglyMeasurable
-              (.of_forall fun x ↦ norm_norm _),
-            eLpNorm_congr_norm_ae h2.aestronglyMeasurable.norm h2.aestronglyMeasurable
-              (.of_forall fun x ↦ norm_norm _)]
+          rw [eLpNorm_norm _ h1.aestronglyMeasurable, eLpNorm_norm _ h2.aestronglyMeasurable]
   have hmin := key min (fun a b c d ↦ (abs_min_sub_min_le_max a b c d).trans
     (max_le_add_of_nonneg (abs_nonneg _) (abs_nonneg _)))
     (fun n ↦ ((hgW n).min (hhW n)).memLp) (hu.inf hv)

@@ -91,16 +91,9 @@ lemma lipschitzWith_clampI (t0 h : ℝ) : LipschitzWith 1 (clampI t0 h) :=
 
 /-- `pull t0 δ` is Lipschitz with constant `1`. -/
 lemma lipschitzWith_pull (t0 δ : ℝ) : LipschitzWith 1 (pull t0 δ) := by
-  have h1 : LipschitzWith 1 fun τ : ℝ ↦ τ - δ :=
-    LipschitzWith.of_dist_le_mul fun x y ↦ by
-      simp [Real.dist_eq]
-  have h2 : LipschitzWith 1 fun τ : ℝ ↦ min (τ + δ) t0 := by
-    have ha : LipschitzWith 1 fun τ : ℝ ↦ τ + δ :=
-      LipschitzWith.of_dist_le_mul fun x y ↦ by
-        simp [Real.dist_eq]
-    simpa using ha.min (LipschitzWith.const' (K := 1) t0)
-  have h3 := h1.max h2
-  rwa [max_self] at h3
+  have h (c : ℝ) : LipschitzWith 1 fun τ : ℝ ↦ τ + c := .of_dist_le_mul fun x y ↦ by simp
+  have h' := (h (-δ)).max ((h δ).min_const t0)
+  rwa [max_self] at h'
 
 /-- `delayedProj t0 h δ` is Lipschitz with constant `1`. -/
 lemma lipschitzWith_delayedProj (t0 h δ : ℝ) :
@@ -150,28 +143,14 @@ lemma pull_eq_of_ge (hδ : 0 ≤ δ) (hτ : t0 ≤ τ) : pull t0 δ τ = max (τ
 /-- The pulled point is closer to the center: `|pull t0 δ τ - t0| = max (|τ - t0| - δ) 0`. -/
 lemma abs_pull_sub_center (hδ : 0 ≤ δ) (τ : ℝ) :
     |pull t0 δ τ - t0| = max (|τ - t0| - δ) 0 := by
-  rcases le_total τ t0 with hτ | hτ
-  · rw [pull_eq_of_le hδ hτ, abs_of_nonpos (by simp), abs_of_nonpos (by linarith)]
-    rcases le_total (τ + δ) t0 with h' | h'
-    · rw [min_eq_left h', max_eq_left (by linarith)]; ring
-    · rw [min_eq_right h', max_eq_right (by linarith)]; ring
-  · rw [pull_eq_of_ge hδ hτ, abs_of_nonneg (by linarith [le_max_right (τ - δ) t0]),
-      abs_of_nonneg (show (0:ℝ) ≤ τ - t0 by linarith)]
-    rcases le_total (τ - δ) t0 with h' | h'
-    · rw [max_eq_right h', max_eq_right (by linarith)]; ring
-    · rw [max_eq_left h', max_eq_left (by linarith)]; ring
+  simp only [pull, abs_eq_max_neg, max_def, min_def]
+  split_ifs <;> linarith
 
 /-- Pulling moves a point by at most `δ`. -/
 lemma abs_pull_sub_self (hδ : 0 ≤ δ) (τ : ℝ) : |pull t0 δ τ - τ| ≤ δ := by
-  rcases le_total τ t0 with hτ | hτ
-  · rw [pull_eq_of_le hδ hτ, abs_le]
-    rcases le_total (τ + δ) t0 with h' | h'
-    · rw [min_eq_left h']; constructor <;> linarith
-    · rw [min_eq_right h']; constructor <;> linarith
-  · rw [pull_eq_of_ge hδ hτ, abs_le]
-    rcases le_total (τ - δ) t0 with h' | h'
-    · rw [max_eq_right h']; constructor <;> linarith
-    · rw [max_eq_left h']; constructor <;> linarith
+  rw [pull, abs_le]
+  exact ⟨by linarith [le_max_left (τ - δ) (min (τ + δ) t0)], by
+    linarith [max_le (by linarith : τ - δ ≤ τ + δ) (min_le_left (τ + δ) t0)]⟩
 
 /-- If `0 ≤ δ`, then the absolute value of `delayedProj t0 h δ t - t0` equals `max (|clampI t0 h t
 - t0| - δ) 0`. -/
@@ -234,14 +213,9 @@ private noncomputable def snap (n : ℕ) (s : ℝ) : ℝ := (⌊s * ((n : ℝ) +
 /-- The absolute value of `snap n s - s` is bounded above by `1 / ((n : ℝ) + 1)`. -/
 private lemma abs_snap_sub_le (n : ℕ) (s : ℝ) : |snap n s - s| ≤ 1 / ((n : ℝ) + 1) := by
   have hn : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-  have h1 : (⌊s * ((n : ℝ) + 1)⌋ : ℝ) ≤ s * ((n : ℝ) + 1) := Int.floor_le _
-  have h2 : s * ((n : ℝ) + 1) < (⌊s * ((n : ℝ) + 1)⌋ : ℝ) + 1 := Int.lt_floor_add_one _
-  have : snap n s - s = ((⌊s * ((n : ℝ) + 1)⌋ : ℝ) - s * ((n : ℝ) + 1)) / ((n : ℝ) + 1) := by
-    rw [snap]
-    field_simp
-  rw [this, abs_div, abs_of_pos hn, div_le_div_iff_of_pos_right hn]
-  rw [abs_le]
-  constructor <;> linarith
+  rw [snap, div_sub' hn.ne', abs_div, abs_of_pos hn, div_le_div_iff_of_pos_right hn, abs_le]
+  constructor <;>
+    linarith [Int.floor_le (s * ((n : ℝ) + 1)), Int.lt_floor_add_one (s * ((n : ℝ) + 1))]
 
 /-- The map `fun n ↦ snap n s` converges to `s` at infinity. -/
 private lemma tendsto_snap (s : ℝ) : Tendsto (fun n ↦ snap n s) atTop (𝓝 s) := by
@@ -558,26 +532,11 @@ lemma tonelli_eq (k : ℕ) (t : ℝ) :
     tonelli t0 h x0 f k t =
       x0 + ∫ s in t0..(delayedProj t0 h (h / ((k : ℝ) + 1)) t),
         f s (tonelli t0 h x0 f k s) := by
-  have hδ : 0 ≤ h / ((k : ℝ) + 1) := (S.delta_pos k).le
-  have hne : ((k : ℝ) + 1) ≠ 0 := by positivity
-  have hall : ∀ s, delayIter t0 h (h / ((k : ℝ) + 1)) x0 f (k + 2) s
-      = delayIter t0 h (h / ((k : ℝ) + 1)) x0 f (k + 1) s := by
-    intro s
-    refine S.delayIter_agree hδ (k + 1) s ?_
-    have h1 : |clampI t0 h s - t0| ≤ h := abs_clampI_sub_center S.h_pos.le s
-    have heq : ((k + 1 : ℕ) : ℝ) * (h / ((k : ℝ) + 1)) = h := by
-      push_cast
-      rw [mul_comm, div_mul_cancel₀ _ hne]
-    linarith
-  have h1 : tonelli t0 h x0 f k t = delayOp t0 h (h / ((k : ℝ) + 1)) x0 f
-      (delayIter t0 h (h / ((k : ℝ) + 1)) x0 f (k + 1)) t := by
-    rw [tonelli, delayIter_succ]
-  rw [h1]
-  unfold delayOp
-  congr 1
-  refine intervalIntegral.integral_congr fun s _ ↦ ?_
-  rw [show delayIter t0 h (h / ((k : ℝ) + 1)) x0 f (k + 1) s
-      = tonelli t0 h x0 f k s from (hall s).symm]
+  have h (s : ℝ) : delayIter t0 h (h / ((k : ℝ) + 1)) x0 f (k + 1) s = tonelli t0 h x0 f k s :=
+    (S.delayIter_agree (S.delta_pos k).le (k + 1) s
+      ((abs_clampI_sub_center S.h_pos.le s).trans_eq (by push_cast; field_simp))).symm
+  conv_lhs => rw [tonelli, delayIter_succ, delayOp]
+  simp only [h]
 
 omit [CompleteSpace E] in
 /-- Differences of the Tonelli approximation are integrals between the delayed
@@ -868,49 +827,28 @@ theorem secondOrder_integral_to_firstOrder
     (u 0, v 0) = (u₀, v₀) ∧
     ∀ᵐ t ∂volume.restrict (Ioo 0 T), HasDerivAt (fun s ↦ (u s, v s))
       (secondOrderField F t (u t, v t)) t := by
-  have hvint : IntervalIntegrable v volume 0 T :=
-    (by simpa [uIcc_of_le hT] using hv : ContinuousOn v (uIcc 0 T)).intervalIntegrable
+  have hvint : IntervalIntegrable v volume 0 T := hv.intervalIntegrable_of_Icc hT
   let g := fun s ↦ secondOrderField F s (u s, v s)
-  have hg : IntervalIntegrable g volume 0 T := by
-    constructor
-    · exact hvint.1.prodMk hF.1
-    · exact hvint.2.prodMk hF.2
-  have hinit : (u 0, v 0) = (u₀, v₀) := by
-    have := hv_eq 0 ⟨le_rfl, hT⟩
-    simp only [intervalIntegral.integral_same, add_zero] at this
-    rw [hu₀, this]
+  have hg : IntervalIntegrable g volume 0 T := ⟨hvint.1.prodMk hF.1, hvint.2.prodMk hF.2⟩
+  have hinit : (u 0, v 0) = (u₀, v₀) := by simpa [hu₀] using hv_eq 0 ⟨le_rfl, hT⟩
   have heq : ∀ t ∈ Icc 0 T, (u t, v t) = (u₀, v₀) + ∫ s in 0..t, g s := by
     intro t ht
-    have hsub : uIcc 0 t ⊆ uIcc 0 T := by
-      rw [uIcc_of_le ht.1, uIcc_of_le hT]
-      exact Icc_subset_Icc le_rfl ht.2
-    have hgt := hg.mono_set hsub
+    have hsub : uIcc 0 t ⊆ uIcc 0 T := uIcc_subset_uIcc left_mem_uIcc (uIcc_of_le hT ▸ ht)
     have hvt := hvint.mono_set hsub
-    have hfund := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht.1
-      (hu.mono (Icc_subset_Icc le_rfl ht.2))
-      (fun s hs ↦ hu' s ⟨hs.1, lt_of_lt_of_le hs.2 ht.2⟩) hvt
-    apply Prod.ext
-    · have hc := (ContinuousLinearMap.fst ℝ E E).intervalIntegral_comp_comm hgt
-      change (∫ s in 0..t, v s) = (∫ s in 0..t, g s).1 at hc
-      change u t = u₀ + (∫ s in 0..t, g s).1
-      rw [← hc]
-      rw [hfund, hu₀, add_sub_cancel]
-    · have hc := (ContinuousLinearMap.snd ℝ E E).intervalIntegral_comp_comm hgt
-      change (∫ s in 0..t, F s (u s) (v s)) = (∫ s in 0..t, g s).2 at hc
-      change v t = v₀ + (∫ s in 0..t, g s).2
-      rw [← hc]
-      exact hv_eq t ht
-  refine ⟨heq, absolutelyContinuousOnInterval_of_eq_integral hg ?_, hinit, ?_⟩
-  · intro t ht
-    rw [hinit]
-    exact heq t (by simpa [uIcc_of_le hT] using ht)
+    have hu_eq := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht.1
+      (hu.mono (Icc_subset_Icc le_rfl ht.2)) (fun s hs ↦ hu' s ⟨hs.1, hs.2.trans_le ht.2⟩) hvt
+    have hpair : ∫ s in 0..t, g s = (∫ s in 0..t, v s, ∫ s in 0..t, F s (u s) (v s)) := by
+      simp only [intervalIntegral.integral_of_le ht.1]
+      exact integral_pair hvt.1 (hF.mono_set hsub).1
+    rw [hpair, hu_eq, hu₀, hv_eq t ht, Prod.mk_add_mk, add_sub_cancel]
+  refine ⟨heq, absolutelyContinuousOnInterval_of_eq_integral hg fun t ht ↦ ?_, hinit, ?_⟩
+  · rw [hinit]
+    exact heq t (uIcc_of_le hT ▸ ht)
   · rw [ae_restrict_iff' measurableSet_Ioo]
     filter_upwards [hg.ae_hasDerivAt_integral] with t ht htI
-    have hd := (ht (by simpa [uIcc_of_le hT] using Ioo_subset_Icc_self htI)
-      0 left_mem_uIcc).const_add (u₀, v₀)
-    apply hd.congr_of_eventuallyEq
-    filter_upwards [Ioo_mem_nhds htI.1 htI.2] with s hs
-    exact heq s (Ioo_subset_Icc_self hs)
+    refine ((ht (uIcc_of_le hT ▸ Ioo_subset_Icc_self htI) 0 left_mem_uIcc).const_add
+      (u₀, v₀)).congr_of_eventuallyEq ?_
+    filter_upwards [Ioo_mem_nhds htI.1 htI.2] with s hs using heq s (Ioo_subset_Icc_self hs)
 end SecondOrder
 
 end CaratheodoryExistence

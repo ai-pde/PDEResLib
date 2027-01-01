@@ -39,23 +39,18 @@ theorem norm_rieszSymbol_sub_le (j : Fin n) (ξ η : 𝔼) (hξ : ξ ≠ 0) :
   rw [rieszSymbol_m, rieszSymbol_m, ← mul_sub, norm_mul, norm_neg, Complex.norm_I, one_mul,
     ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, rieszReal, rieszReal,
     le_div_iff₀ hξ0]
-  have h1 : |ξ j - η j| ≤ ‖ξ - η‖ := by simpa using PiLp.norm_apply_le (ξ - η) j
+  have h1 : |ξ j - η j| ≤ ‖ξ - η‖ := PiLp.norm_apply_le (ξ - η) j
   have h2 : |η j / ‖η‖| ≤ 1 := by
     rw [abs_div, abs_norm]
-    exact div_le_one_of_le₀ (by simpa using PiLp.norm_apply_le η j) (norm_nonneg _)
+    exact div_le_one_of_le₀ (PiLp.norm_apply_le η j) (norm_nonneg _)
   have h3 : |‖ξ‖ - ‖η‖| ≤ ‖ξ - η‖ := abs_norm_sub_norm_le ξ η
   have h4 : (ξ j / ‖ξ‖ - η j / ‖η‖) * ‖ξ‖ = (ξ j - η j) - η j / ‖η‖ * (‖ξ‖ - ‖η‖) := by
-    rcases eq_or_ne η 0 with rfl | hη
-    · simp [div_mul_cancel₀ _ hξ0.ne']
-    · have hη0 : ‖η‖ ≠ 0 := norm_ne_zero_iff.2 hη
-      field_simp
-      ring
-  calc |ξ j / ‖ξ‖ - η j / ‖η‖| * ‖ξ‖ = |(ξ j - η j) - η j / ‖η‖ * (‖ξ‖ - ‖η‖)| := by
-        rw [← h4, abs_mul, abs_norm]
-    _ ≤ |ξ j - η j| + |η j / ‖η‖| * |‖ξ‖ - ‖η‖| := by
-        rw [← abs_mul]; exact abs_sub _ _
-    _ ≤ ‖ξ - η‖ + 1 * ‖ξ - η‖ := by gcongr
-    _ = _ := by ring
+    have h5 : η j / ‖η‖ * ‖η‖ = η j := div_mul_cancel_of_imp fun h ↦ by simp [norm_eq_zero.1 h]
+    linear_combination div_mul_cancel₀ (ξ j) hξ0.ne' - h5
+  rw [← abs_of_pos hξ0, ← abs_mul, abs_of_pos hξ0, h4]
+  refine (abs_sub _ _).trans ?_
+  rw [abs_mul, two_mul]
+  exact add_le_add h1 ((mul_le_of_le_one_left (abs_nonneg _) h2).trans h3)
 
 /-- **Continuity of the commutator in `b`**, in `L²`: for `gᵢ = bᵢ f`,
 `‖[b₁, R_j] f - [b₂, R_j] f‖₂ ≤ C ‖b₁ - b₂‖_BMO ‖f‖₂`. -/
@@ -81,18 +76,12 @@ theorem exists_eLpNorm_commutator_sub_le (hn : 0 < n) (j : Fin n) :
     filter_upwards [Lp.coeFn_sub (riesz j g₁) (riesz j g₂)] with x hx
     rw [hx, Pi.sub_apply, Pi.sub_apply]
     ring
-  have hmeas : AEStronglyMeasurable
-      (fun x ↦ (b₁ - b₂) x * riesz j f x - riesz j (g₁ - g₂) x) volume :=
-    ((hm₁.sub hm₂).mul (Lp.aestronglyMeasurable _)).sub (Lp.aestronglyMeasurable _)
-  rw [eLpNorm_congr_ae h4, Lp.eNorm_def,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hmeas,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
-      (Lp.aestronglyMeasurable f)]
-  simp only [ENNReal.toReal_ofNat]
-  refine (ENNReal.rpow_le_rpow h3 (by norm_num)).trans_eq ?_
-  rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
-    ← ENNReal.rpow_mul]
-  norm_num
+  rw [eLpNorm_congr_ae h4, Lp.eNorm_def]
+  simpa using eLpNorm_le_of_lintegral_rpow_le (p := 2)
+    (f := fun x ↦ (b₁ - b₂) x * riesz j f x - riesz j (g₁ - g₂) x) two_ne_zero
+    ENNReal.ofNat_ne_top
+    (((hm₁.sub hm₂).mul (Lp.aestronglyMeasurable _)).sub (Lp.aestronglyMeasurable _))
+    (Lp.aestronglyMeasurable f) (by simpa using h3)
 
 /-- Bounded measurable functions are in `BMO`. -/
 theorem memBMO_ofSchwartz (φ : 𝓢(𝔼, ℂ)) : MemBMO φ :=
@@ -135,15 +124,13 @@ theorem exists_schwartz_seminorm_sub_le {b : 𝔼 → ℂ} (hb : MemBMO b)
   obtain ⟨M, hM⟩ := hgc.exists_bound_of_continuous hg
   have hgB : MemBMO g := memBMOOn_of_ae_norm_le hg.aestronglyMeasurable.restrict (ae_of_all _ hM)
   refine ⟨φ, ?_⟩
-  calc seminorm (b - ⇑φ) = seminorm ((b - g) + (g - ⇑φ)) := by rw [sub_add_sub_cancel]
-    _ ≤ seminorm (b - g) + seminorm (g - ⇑φ) :=
-        seminormOn_add_le (hb.sub hgB).integrableOn (hgB.sub (memBMO_ofSchwartz φ)).integrableOn
-    _ ≤ ENNReal.ofReal (ε / 2) + ENNReal.ofReal (2 * (ε / 4)) :=
-        add_le_add hbg (seminormOn_le_of_ae_norm_le (ae_of_all _ fun x ↦ (hφ x).le))
-    _ = ENNReal.ofReal ε := by
-        rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
-        congr 1
-        ring
+  rw [← sub_add_sub_cancel b g]
+  refine (seminormOn_add_le (hb.sub hgB).integrableOn
+    (hgB.sub (memBMO_ofSchwartz φ)).integrableOn).trans ((add_le_add hbg
+      (seminormOn_le_of_ae_norm_le (ae_of_all _ fun x ↦ (hφ x).le))).trans_eq ?_)
+  rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+  congr 1
+  ring
 
 /-- For Schwartz functions, `‖[φ, R_j] - [ψ, R_j]‖ ≤ C ‖φ - ψ‖_BMO` as operators on `L²`. -/
 theorem exists_eNorm_commL2_sub_le (hn : 0 < n) (j : Fin n) :

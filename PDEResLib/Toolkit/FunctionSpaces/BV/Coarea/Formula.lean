@@ -58,6 +58,14 @@ theorem ofReal_integral_le_lintegral_ofReal {X : Type*} [MeasurableSpace X] {ν 
       ENNReal.ofReal_toReal_le
   · simp [integral_undef hi]
 
+/-- If the integrals of `fₖ ≥ 0` have a finite sum, then `fₖ → 0` a.e. -/
+theorem ae_tendsto_zero_of_tsum_lintegral_ne_top {X : Type*} [MeasurableSpace X] {ν : Measure X}
+    {f : ℕ → X → ℝ≥0∞} (hf : ∀ k, AEMeasurable (f k) ν) (h : ∑' k, ∫⁻ x, f k x ∂ν ≠ ⊤) :
+    ∀ᵐ x ∂ν, Tendsto (fun k ↦ f k x) atTop (𝓝 0) := by
+  rw [← lintegral_tsum hf] at h
+  filter_upwards [ae_lt_top' (.tsum hf) h] with x hx
+  exact ENNReal.tendsto_atTop_zero_of_tsum_ne_top hx.ne
+
 /-- The integral of the divergence of a test field, paired with a constant, is `0`. -/
 theorem setIntegral_inner_const_fieldDiv_eq_zero {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] (c : F) (Φ : 𝓓(Ω, HSHom E F)) :
@@ -71,26 +79,18 @@ theorem setIntegral_inner_const_fieldDiv_eq_zero {F : Type*} [NormedAddCommGroup
 theorem variation_le_lintegral_perimeter (hu : LocallyIntegrableOn u Ω μ) :
     variation μ Ω u ≤ ∫⁻ t : ℝ, perimeter μ Ω {x | t < u x} := by
   refine variation_le_iff.2 fun Φ hΦ ↦ ?_
-  have hum : AEStronglyMeasurable u (μ.restrict Ω) := hu.aestronglyMeasurable
+  have hi (a b : ℝ) : ⟪a, b⟫ = a * b := mul_comm _ _
   have hψ1 : Integrable (fieldDiv Φ) (μ.restrict Ω) := by
-    have h := (integrable_inner_fieldDiv
-      ((locallyIntegrable_const (μ := μ) (1 : ℝ)).locallyIntegrableOn _) Φ).integrableOn
-        (s := (Ω : Set E))
-    simp only [conj_trivial, RCLike.inner_apply, mul_one] at h
-    exact h
+    simpa only [hi, one_mul] using (integrable_inner_fieldDiv
+      ((locallyIntegrable_const (μ := μ) (1 : ℝ)).locallyIntegrableOn _) Φ).restrict
   have hψ0 : ∫ x in Ω, fieldDiv Φ x ∂μ = 0 := by
-    have h := setIntegral_inner_const_fieldDiv_eq_zero (μ := μ) (Ω := Ω) (1 : ℝ) Φ
-    simpa using h
-  have hi : ∀ a b : ℝ, ⟪a, b⟫ = a * b := fun a b ↦ mul_comm _ _
-  have huψ : Integrable (fun x ↦ u x * fieldDiv Φ x) (μ.restrict Ω) :=
-    (integrable_inner_fieldDiv hu Φ).integrableOn.congr (.of_forall fun x ↦ hi _ _)
-  simp only [hi]
-  rw [integral_mul_eq_integral_superlevel hum hψ1 hψ0 huψ]
+    simpa only [hi, one_mul] using setIntegral_inner_const_fieldDiv_eq_zero (μ := μ) (1 : ℝ) Φ
+  have huψ := (integrable_inner_fieldDiv hu Φ).restrict (s := (Ω : Set E))
+  simp only [hi] at huψ ⊢
+  rw [integral_mul_eq_integral_superlevel hu.aestronglyMeasurable hψ1 hψ0 huψ]
   refine (ofReal_integral_le_lintegral_ofReal _).trans (lintegral_mono fun t ↦ ?_)
-  have h := ofReal_integral_le_variation (u := {x | t < u x}.indicator fun _ ↦ (1 : ℝ)) (μ := μ)
-    Φ hΦ
-  simp only [hi] at h
-  exact h
+  simpa only [hi, perimeter] using ofReal_integral_le_variation (μ := μ)
+    (u := {x | t < u x}.indicator fun _ ↦ (1 : ℝ)) Φ hΦ
 
 /-! ### Weakly differentiable functions -/
 
@@ -103,10 +103,7 @@ private theorem variation_truncation {Du : E → E →L[ℝ] ℝ} (hD : HasWeakF
   rw [variation_const_smul, (hD.min_max_sub_const t (t + h)).variation_eq_real]
   congr 1
   refine lintegral_congr fun x ↦ ?_
-  by_cases hx : x ∈ {x | t < u x ∧ u x < t + h}
-  · rw [indicator_of_mem hx, indicator_of_mem hx]
-  · rw [indicator_of_notMem hx, indicator_of_notMem hx, ← ofReal_norm, norm_zero,
-      ENNReal.ofReal_zero]
+  by_cases hx : t < u x ∧ u x < t + h <;> simp [hx, ← ofReal_norm]
 
 /-- The perimeter of a superlevel set as a lower limit of integrals of `|Du|` over thin layers. -/
 private theorem perimeter_superlevel_le_liminf {Du : E → E →L[ℝ] ℝ} (hD : HasWeakFDeriv μ Ω u Du)
@@ -187,12 +184,9 @@ private theorem lintegral_layer_eq [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   have h1 : ∀ x, ∫⁻ t : ℝ, S.indicator (fun p ↦ ‖Du p.2‖ₑ) (t, x) =
       ENNReal.ofReal h * ‖Du x‖ₑ := fun x ↦ by
     have h2 : (fun t : ℝ ↦ S.indicator (fun p ↦ ‖Du p.2‖ₑ) (t, x)) =
-        (Ioo (u x - h) (u x)).indicator fun _ ↦ ‖Du x‖ₑ := funext fun t ↦ by
-      have h3 : (t, x) ∈ S ↔ t ∈ Ioo (u x - h) (u x) :=
-        ⟨fun hx ↦ ⟨sub_lt_iff_lt_add.2 hx.2, hx.1⟩, fun hx ↦ ⟨hx.2, sub_lt_iff_lt_add.1 hx.1⟩⟩
-      by_cases ht : (t, x) ∈ S
-      · rw [indicator_of_mem ht, indicator_of_mem (h3.1 ht)]
-      · rw [indicator_of_notMem ht, indicator_of_notMem (mt h3.2 ht)]
+        (Ioo (u x - h) (u x)).indicator fun _ ↦ ‖Du x‖ₑ := funext fun t ↦
+      indicator_eq_indicator
+        (and_comm.trans (and_congr_left' (sub_lt_iff_lt_add (a := u x)).symm)) rfl
     rw [h2, lintegral_indicator_const measurableSet_Ioo, Real.volume_Ioo, sub_sub_cancel, mul_comm]
   simp only [h1]
   rw [lintegral_const_mul'' _ hDm, ← mul_assoc, ← ofReal_norm, Real.norm_of_nonneg
@@ -218,8 +212,7 @@ private theorem lintegral_perimeter_le_of_hasWeakFDeriv {Du : E → E →L[ℝ] 
 private theorem lintegral_perimeter_le_of_memLp (hu : MemLp u 1 (μ.restrict Ω)) :
     ∫⁻ t : ℝ, perimeter μ Ω {x | t < u x} ≤ variation μ Ω u := by
   rcases eq_or_ne (variation μ Ω u) ⊤ with ht | ht
-  · rw [ht]
-    exact le_top
+  · exact ht ▸ le_top
   obtain ⟨g, -, hgW, hg1, hgV⟩ :=
     MemBV.exists_memWkp_tendsto_variation (μ := μ) (Ω := Ω) ⟨hu, ht.lt_top⟩
   have hum := hu.aestronglyMeasurable
@@ -244,21 +237,16 @@ private theorem lintegral_perimeter_le_of_memLp (hu : MemLp u 1 (μ.restrict Ω)
       (nullMeasurableSet_superlevel hum t))]
     rfl
   have hdt : ∀ᵐ t : ℝ, Tendsto (fun k ↦ d k t) atTop (𝓝 0) := by
-    have h1 : ∫⁻ t : ℝ, ∑' k, d k t ≠ ⊤ := by
-      rw [lintegral_tsum hdm]
-      refine ne_top_of_le_ne_top (b := ∑' k : ℕ, (2⁻¹ : ℝ≥0∞) ^ k) ?_ (tsum_le_tsum fun k ↦ ?_)
-      · simp
-      · rw [lintegral_measure_symmDiff_superlevel (hgm (N k)) hum]
-        exact (hN k).le
-    filter_upwards [ae_lt_top' (AEMeasurable.tsum hdm) h1] with t ht
-    exact ENNReal.tendsto_atTop_zero_of_tsum_ne_top ht.ne
+    refine ae_tendsto_zero_of_tsum_lintegral_ne_top hdm
+      (ne_top_of_le_ne_top (b := ∑' k : ℕ, (2⁻¹ : ℝ≥0∞) ^ k) (by simp) (tsum_le_tsum fun k ↦ ?_))
+    rw [lintegral_measure_symmDiff_superlevel (hgm (N k)) hum]
+    exact (hN k).le
   have hP : ∀ᵐ t : ℝ, perimeter μ Ω {x | t < u x} ≤
       liminf (fun k ↦ perimeter μ Ω {x | t < g (N k) x}) atTop := by
     filter_upwards [hdt] with t ht
     refine perimeter_le_liminf (fun k ↦ nullMeasurableSet_superlevel (hgm (N k)) t)
       (nullMeasurableSet_superlevel hum t) fun K hK _ ↦ ?_
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ht (fun _ ↦ zero_le)
-      fun k ↦ Measure.restrict_mono hK le_rfl _
+    exact tendsto_nhds_bot_mono' ht fun k ↦ Measure.restrict_mono hK le_rfl _
   refine (lintegral_mono_ae hP).trans ((lintegral_liminf_le fun k ↦
     measurable_perimeter_superlevel (hgm (N k))).trans ?_)
   rw [← (hgV.comp hNt).liminf_eq]

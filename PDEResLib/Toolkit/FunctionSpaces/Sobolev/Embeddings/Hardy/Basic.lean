@@ -136,7 +136,7 @@ theorem setIntegral_ball_fderiv_apply_self_eq {h : E → ℝ} (hh : ContDiff ℝ
     (hc.mono fun x hx h0 ↦ hx (by simp [h0]))
   rw [← integral_indicator measurableSet_ball, ← integral_indicator measurableSet_ball]
   refine (integral_congr_ae ?_).trans (key.trans (congrArg _ (integral_congr_ae ?_)))
-  · filter_upwards [measure_eq_zero_iff_ae_notMem.1 
+  · filter_upwards [measure_eq_zero_iff_ae_notMem.1
       (Measure.addHaar_sphere_of_ne_zero μ (0 : E) hr.ne')] with x hx
     rcases lt_or_gt_of_ne (mem_sphere_zero_iff_norm.not.1 hx) with h1 | h1
     · rw [indicator_of_mem (mem_ball_zero_iff.2 h1)]
@@ -167,7 +167,7 @@ theorem integral_mul_div_norm_sq_add_sq_eq {w : E → ℝ} (hw : ContDiff ℝ 1 
   have key := hC.integral_fderiv_apply_self_eq (μ := μ) hwc.mul_right
   have hi₁ : Integrable (fun x ↦ w x * (((finrank ℝ E : ℝ) - 2) * ‖x‖ ^ 2 + finrank ℝ E * ε) /
       (‖x‖ ^ 2 + ε) ^ 2) μ := by
-    refine Continuous.integrable_of_hasCompactSupport ?_ 
+    refine Continuous.integrable_of_hasCompactSupport ?_
       (hwc.mono fun x hx h ↦ hx (by simp [h]))
     fun_prop (disch := intros; positivity)
   have hi₂ : Integrable (fun x ↦ fderiv ℝ w x x / (‖x‖ ^ 2 + ε)) μ := by
@@ -196,24 +196,16 @@ theorem integral_mul_div_sub_eq {w : E → ℝ} (hw : ContDiff ℝ 1 w) (hwc : H
     ∫ x, w x * (((finrank ℝ E : ℝ) - 2) * ‖x‖ ^ 2 + finrank ℝ E * ε) / (‖x‖ ^ 2 + ε) ^ 2 ∂μ -
         finrank ℝ E / (r ^ 2 + ε) * ∫ x, w x ∂μ =
       -∫ x, fderiv ℝ w x x * (1 / (‖x‖ ^ 2 + ε) - 1 / (r ^ 2 + ε)) ∂μ := by
-  have h1 := integral_mul_div_norm_sq_add_sq_eq (μ := μ) hw hwc hε
-  have h2 := integral_fderiv_apply_self_eq (μ := μ) hw hwc
-  have hDw : Continuous fun x ↦ fderiv ℝ w x x :=
-    (hw.continuous_fderiv one_ne_zero).clm_apply continuous_id
-  have hsupp : HasCompactSupport fun x ↦ fderiv ℝ w x x :=
+  have _ := hr -- `0 < r` is not needed
+  have hs : HasCompactSupport fun x ↦ fderiv ℝ w x x :=
     (hwc.fderiv ℝ).mono fun x hx h ↦ hx (by simp [h])
-  have hpos : ∀ x : E, 0 < ‖x‖ ^ 2 + ε := fun x ↦ by positivity
   have hi1 : Integrable (fun x ↦ fderiv ℝ w x x / (‖x‖ ^ 2 + ε)) μ :=
-    (hDw.div ((continuous_norm.pow 2).add continuous_const) fun x ↦ (hpos x).ne')
-      |>.integrable_of_hasCompactSupport (hsupp.mono fun x hx h ↦ hx (by simp [h]))
-  have hi2 : Integrable (fun x ↦ fderiv ℝ w x x) μ := hDw.integrable_of_hasCompactSupport hsupp
-  rw [h1]
-  have e : ∫ x, fderiv ℝ w x x * (1 / (‖x‖ ^ 2 + ε) - 1 / (r ^ 2 + ε)) ∂μ =
-      ∫ x, fderiv ℝ w x x / (‖x‖ ^ 2 + ε) ∂μ - (r ^ 2 + ε)⁻¹ * ∫ x, fderiv ℝ w x x ∂μ := by
-    rw [← integral_const_mul, ← integral_sub hi1 (hi2.const_mul _)]
-    refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-    field_simp
-  rw [e, h2]
+    Continuous.integrable_of_hasCompactSupport (by fun_prop (disch := intros; positivity))
+      (hs.mono fun x hx h ↦ hx (by simp [h]))
+  have hi2 : Integrable (fun x ↦ fderiv ℝ w x x) μ :=
+    Continuous.integrable_of_hasCompactSupport (by fun_prop) hs
+  simp only [integral_mul_div_norm_sq_add_sq_eq hw hwc hε, mul_sub, mul_one_div]
+  rw [integral_sub hi1 (hi2.div_const _), integral_div, integral_fderiv_apply_self_eq hw hwc]
   ring
 
 /-! ### The regularized identity and estimate on a ball -/
@@ -405,33 +397,22 @@ theorem setIntegral_sq_div_norm_sq_le_of_tsupport_subset (hn : 3 ≤ finrank ℝ
         4 / ((finrank ℝ E : ℝ) - 2) ^ 2 *
           ∫ x in ball 0 r, (‖fderiv ℝ u x‖ ^ 2 + u x ^ 2 / r ^ 2) ∂μ := by
   obtain ⟨hint, hle⟩ := integral_sq_div_norm_sq_le (μ := μ) hn hu huc
-  have hm : AEStronglyMeasurable (fun x ↦ u x / ‖x‖) (μ.restrict (ball 0 r)) :=
-    (hu.continuous.measurable.div continuous_norm.measurable).aestronglyMeasurable
   have hoff : ∀ x ∉ ball (0 : E) r, u x = 0 := fun x hx ↦
     image_eq_zero_of_notMem_tsupport fun h ↦ hx (hsupp h)
   have hDoff : ∀ x ∉ ball (0 : E) r, fderiv ℝ u x = 0 := fun x hx ↦
     fderiv_of_notMem_tsupport ℝ fun h ↦ hx (hsupp h)
-  have hDu : Continuous fun x ↦ ‖fderiv ℝ u x‖ ^ 2 :=
-    (hu.continuous_fderiv one_ne_zero).norm.pow 2
   have hDi : Integrable (fun x ↦ ‖fderiv ℝ u x‖ ^ 2) μ :=
-    hDu.integrable_of_hasCompactSupport ((huc.fderiv ℝ).mono fun x hx h ↦ hx (by simp [h]))
+    Continuous.integrable_of_hasCompactSupport (by fun_prop)
+      ((huc.fderiv ℝ).mono fun x hx h ↦ hx (by simp [h]))
   have hui : Integrable (fun x ↦ u x ^ 2 / r ^ 2) μ :=
     ((hu.continuous.pow 2).div_const _).integrable_of_hasCompactSupport
       (huc.mono fun x hx h ↦ hx (by simp [h]))
-  refine ⟨(memLp_two_iff_integrable_sq hm).2 ((hint.restrict).congr
-    (Eventually.of_forall fun x ↦ by simp [div_pow])), ?_⟩
+  refine ⟨(memLp_div_norm_of_integrable hu.continuous.aestronglyMeasurable hint).restrict _, ?_⟩
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by simp [hoff x hx]]
-  calc ∫ x, u x ^ 2 / ‖x‖ ^ 2 ∂μ
-      ≤ (2 / ((finrank ℝ E : ℝ) - 2)) ^ 2 * ∫ x, ‖fderiv ℝ u x‖ ^ 2 ∂μ := hle
-    _ = 4 / ((finrank ℝ E : ℝ) - 2) ^ 2 * ∫ x in ball 0 r, ‖fderiv ℝ u x‖ ^ 2 ∂μ := by
-        rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by simp [hDoff x hx],
-          div_pow]
-        norm_num
-    _ ≤ _ := by
-        refine mul_le_mul_of_nonneg_left (setIntegral_mono hDi.integrableOn
-          (hDi.add hui).integrableOn fun x ↦ ?_) (by positivity)
-        have : 0 ≤ u x ^ 2 / r ^ 2 := by positivity
-        linarith
+  refine (hle.trans_eq ?_).trans (mul_le_mul_of_nonneg_left (setIntegral_mono hDi.integrableOn
+    (hDi.add hui).integrableOn fun x ↦ le_add_of_nonneg_right (by positivity)) (by positivity))
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by simp [hDoff x hx], div_pow]
+  norm_num
 
 /-- **Hardy's inequality for `C¹_c` functions**, in `L²` form:
 `‖u / ‖x‖‖_{L²} ≤ 2 / (n - 2) ‖Du‖_{L²}` for `u ∈ C¹_c(E)`, `n ≥ 3`. -/

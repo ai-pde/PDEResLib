@@ -38,13 +38,11 @@ omit [NormedSpace ℝ E] [ProperSpace E] in
 theorem exists_forall_mem_closedBall_of_continuousOn {x y : ℝ → E} {a b : ℝ}
     (hx : ContinuousOn x (Icc a b)) (hy : ContinuousOn y (Icc a b)) :
     ∃ R : ℝ, ∀ t ∈ Icc a b, x t ∈ closedBall 0 R ∧ y t ∈ closedBall 0 R := by
-  obtain ⟨R₁, hR₁⟩ := (isBounded_iff_subset_closedBall (0 : E)).1
-    (isCompact_Icc.image_of_continuousOn hx).isBounded
-  obtain ⟨R₂, hR₂⟩ := (isBounded_iff_subset_closedBall (0 : E)).1
-    (isCompact_Icc.image_of_continuousOn hy).isBounded
-  refine ⟨max R₁ R₂, fun t ht ↦ ⟨?_, ?_⟩⟩
-  · exact closedBall_subset_closedBall (le_max_left _ _) (hR₁ ⟨t, ht, rfl⟩)
-  · exact closedBall_subset_closedBall (le_max_right _ _) (hR₂ ⟨t, ht, rfl⟩)
+  obtain ⟨R₁, hR₁⟩ := isCompact_Icc.exists_bound_of_continuousOn hx
+  obtain ⟨R₂, hR₂⟩ := isCompact_Icc.exists_bound_of_continuousOn hy
+  exact ⟨max R₁ R₂, fun t ht ↦
+    ⟨mem_closedBall_zero_iff.2 ((hR₁ t ht).trans (le_max_left _ _)),
+      mem_closedBall_zero_iff.2 ((hR₂ t ht).trans (le_max_right _ _))⟩⟩
 
 /-- **Forward uniqueness on `[a, b]`** for a `C¹` field. -/
 theorem eqOn_Icc_of_contDiff {f : E → E} (hf : ContDiff ℝ 1 f) {x y : ℝ → E} {a b : ℝ}

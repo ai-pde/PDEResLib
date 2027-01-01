@@ -164,21 +164,13 @@ theorem sum_range_block' {m : ℕ} (hm : 1 ≤ m) (ξ : V) :
 /-- The window sum equals `1` on the corresponding annulus. -/
 theorem sum_window_eq_one {k : ℕ} {ξ : V} (hlt : ‖ξ‖ < 2 ^ (k + 1))
     (hgt : 1 ≤ k → 2 ^ (k - 1) < ‖ξ‖) : ∑ j ∈ window k, χ.block j ξ = 1 := by
-  have hIcc : window k = Finset.Ico (k - 1) (k + 2) := by
-    ext j; simp only [window, Finset.mem_Icc, Finset.mem_Ico]; omega
-  rw [hIcc, Finset.sum_Ico_eq_sub _ (by omega), χ.sum_range_block' (by omega),
-    show k + 2 - 1 = k + 1 by omega, χ.low_eq_one hlt.le]
-  rcases Nat.lt_or_ge k 2 with hk | hk
-  · have : k - 1 = 0 ∨ k - 1 = 1 := by omega
-    rcases Nat.eq_zero_or_pos k with h0 | hpos
-    · subst h0; simp
-    · have hk1 : k = 1 := by omega
-      subst hk1; simp
-  · rw [χ.sum_range_block' (by omega), χ.low_eq_zero (by
-      have h := hgt (by omega)
-      calc (2 : ℝ) ^ (k - 1 - 1 + 1) = 2 ^ (k - 1) := by congr 1; omega
-        _ ≤ ‖ξ‖ := h.le)]
-    simp
+  rw [show window k = Finset.Ico (k - 1) (k + 2) from rfl, Finset.sum_Ico_eq_sub _ (by omega),
+    χ.sum_range_block (k + 1), χ.low_eq_one hlt.le]
+  rcases k with _ | _ | k
+  · simp
+  · simp
+  · rw [show k + 1 + 1 - 1 = k + 1 from rfl, χ.sum_range_block, χ.low_eq_zero (hgt (by omega)).le,
+      sub_zero]
 
 /-- **Window identity**: for any two cutoffs, the `χ`-window around `k` reproduces the
 `χ'`-block `k`. -/
@@ -216,26 +208,23 @@ theorem block_mul_block_eq_zero_of_notMem_window {i j : ℕ} (h : j ∉ window i
 /-- The dyadic weight `2^{js}`. -/
 def weight (s : ℝ) (j : ℕ) : ℝ≥0∞ := ENNReal.ofReal ((2 : ℝ) ^ (s * j))
 
+/-- A weight at the center of a window differs from a weight in the window
+by at most the dyadic scale of its radius. -/
+theorem weight_le_of_mem_Icc {s : ℝ} {r i j : ℕ} (hj : j ∈ Finset.Icc (i - r) (i + r)) :
+    weight s i ≤ ENNReal.ofReal ((2 : ℝ) ^ (|s| * r)) * weight s j := by
+  rw [weight, weight, ← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add two_pos]
+  refine ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow_of_exponent_le one_le_two ?_)
+  have hi : (i : ℝ) ≤ j + r := by exact_mod_cast tsub_le_iff_right.1 (Finset.mem_Icc.1 hj).1
+  have hj' : (j : ℝ) ≤ i + r := by exact_mod_cast (Finset.mem_Icc.1 hj).2
+  have h : s * (i - j) ≤ |s| * r := (le_abs_self _).trans ((abs_mul _ _).trans_le
+    (mul_le_mul_of_nonneg_left (abs_le.2 ⟨by linarith, by linarith⟩) (abs_nonneg s)))
+  linarith
+
 /-- If `j ∈ window k`, then `weight s k` is bounded above by `ENNReal.ofReal ((2 : ℝ) ^ |s|) *
 weight s j`. -/
 theorem weight_le_of_mem_window {s : ℝ} {k j : ℕ} (hj : j ∈ window k) :
     weight s k ≤ ENNReal.ofReal ((2 : ℝ) ^ |s|) * weight s j := by
-  rw [weight, weight, ← ENNReal.ofReal_mul (by positivity)]
-  refine ENNReal.ofReal_le_ofReal ?_
-  rw [← Real.rpow_add two_pos]
-  refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
-  rw [mem_window_iff] at hj
-  have hk1 : (k : ℝ) ≤ j + 1 := by exact_mod_cast hj.1
-  have hj1 : (j : ℝ) ≤ k + 1 := by exact_mod_cast hj.2
-  have h1 : |(k : ℝ) - j| ≤ 1 := by
-    rw [abs_le]; constructor <;> linarith
-  have : s * k - s * j ≤ |s| := by
-    calc s * k - s * j = s * ((k : ℝ) - j) := by ring
-      _ ≤ |s * ((k : ℝ) - j)| := le_abs_self _
-      _ = |s| * |(k : ℝ) - j| := abs_mul _ _
-      _ ≤ |s| * 1 := mul_le_mul_of_nonneg_left h1 (abs_nonneg s)
-      _ = |s| := mul_one _
-  linarith
+  simpa using weight_le_of_mem_Icc (s := s) (r := 1) hj
 
 /-- `weight (s + t) j` equals `weight s j * weight t j`. -/
 theorem weight_add (s t : ℝ) (j : ℕ) : weight (s + t) j = weight s j * weight t j := by
@@ -254,7 +243,6 @@ theorem weight_mono {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (j : ℕ) : weight s�
 theorem weight_mul_weight_neg (ℓ : ℝ) (j : ℕ) : weight ℓ j * weight (-ℓ) j = 1 := by
   rw [weight, weight, ← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add two_pos, neg_mul,
     add_neg_cancel, Real.rpow_zero, ENNReal.ofReal_one]
-
 
 /-! ### Schwartz versions of the symbols -/
 

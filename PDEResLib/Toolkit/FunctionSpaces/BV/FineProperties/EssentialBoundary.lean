@@ -54,12 +54,9 @@ theorem continuousOn_measureReal_inter_closedBall [NormedSpace ℝ E] [FiniteDim
       abs_of_nonneg (sub_nonneg.2 (measureReal_mono hsub measure_closedBall_lt_top.ne)),
       ← measureReal_sdiff hsub measurableSet_closedBall measure_closedBall_lt_top.ne,
       sub_le_iff_le_add']
-    refine (measureReal_mono (fun y hy ↦ ?_) (measure_union_lt_top (hfin r).lt_top
-      (measure_lt_top_of_subset sdiff_subset measure_closedBall_lt_top.ne)).ne).trans
-      (measureReal_union_le _ _)
-    by_cases h : y ∈ closedBall x r
-    · exact .inl ⟨hy.1, h⟩
-    · exact .inr ⟨hy.2, h⟩
+    exact (measureReal_mono (fun y hy ↦ (em (y ∈ closedBall x r)).imp (fun h ↦ ⟨hy.1, h⟩)
+      fun h ↦ ⟨hy.2, h⟩) (measure_union_lt_top (hfin r).lt_top (measure_lt_top_of_subset
+        sdiff_subset measure_closedBall_lt_top.ne)).ne).trans (measureReal_union_le _ _)
   have hle' (r s : ℝ) : |μ.real (A ∩ closedBall x s) - μ.real (A ∩ closedBall x r)| ≤
       |μ.real (closedBall x s) - μ.real (closedBall x r)| := by
     rcases le_total r s with h | h
@@ -70,9 +67,8 @@ theorem continuousOn_measureReal_inter_closedBall [NormedSpace ℝ E] [FiniteDim
     refine ContinuousOn.congr (f := fun r ↦ r ^ finrank ℝ E * μ.real (ball (0 : E) 1))
       (by fun_prop) fun r hr ↦ Measure.addHaar_real_closedBall μ x (le_of_lt hr)
   intro r hr
-  have h0 := (tendsto_iff_dist_tendsto_zero.1 (hV r hr))
-  refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ ↦ dist_nonneg) (fun s ↦ ?_) h0)
-  exact hle' r s
+  exact tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ ↦ dist_nonneg) (hle' r)
+    (tendsto_iff_dist_tendsto_zero.1 (hV r hr)))
 
 /-- If a continuous function on `(0, ∞)` is eventually close to `0` or to `1`, then it has the limit
 `0` or the limit `1` at `0`. -/
@@ -111,18 +107,14 @@ theorem exists_frequently_density_mem_Icc [NormedSpace ℝ E] [FiniteDimensional
       μ.real (closedBall x r \ A) / μ.real (closedBall x r) = 1 - f r := by
     have hAr : NullMeasurableSet A (μ.restrict (closedBall x r)) := NullMeasurableSet.mono hA
       (Measure.restrict_mono ((closedBall_subset_closedBall hr.2.le).trans hb) le_rfl)
-    have h1 := measure_add_measure_compl₀ hAr
-    rw [Measure.restrict_apply₀ hAr, Measure.restrict_apply₀ hAr.compl,
-      Measure.restrict_apply_univ, inter_comm Aᶜ, ← sdiff_eq] at h1
-    have h2 : μ.real (A ∩ closedBall x r) + μ.real (closedBall x r \ A) =
-        μ.real (closedBall x r) := by
-      rw [measureReal_def, measureReal_def, measureReal_def, ← h1, ENNReal.toReal_add
-        (measure_ne_top_of_subset inter_subset_right measure_closedBall_lt_top.ne)
-        (measure_ne_top_of_subset sdiff_subset measure_closedBall_lt_top.ne)]
-    rw [hf, eq_sub_iff_add_eq, ← add_div, add_comm, h2, div_self (hV hr.1).ne']
-  have hfc : ContinuousOn f (Ioi 0) := (continuousOn_measureReal_inter_closedBall A x).div (by
-    refine ContinuousOn.congr (f := fun r ↦ r ^ finrank ℝ E * μ.real (ball (0 : E) 1))
-      (by fun_prop) fun r hr ↦ Measure.addHaar_real_closedBall μ x (le_of_lt hr))
+    have : IsFiniteMeasure (μ.restrict (closedBall x r)) :=
+      isFiniteMeasure_restrict.2 measure_closedBall_lt_top.ne
+    have h1 := measureReal_add_measureReal_compl₀ hAr
+    rw [measureReal_restrict_apply₀ hAr, measureReal_restrict_apply₀ hAr.compl,
+      measureReal_restrict_apply_univ, inter_comm Aᶜ, ← sdiff_eq] at h1
+    rw [hf, eq_sub_iff_add_eq, ← add_div, add_comm, h1, div_self (hV hr.1).ne']
+  have hfc : ContinuousOn f (Ioi 0) := (continuousOn_measureReal_inter_closedBall A x).div
+    (by simpa using continuousOn_measureReal_inter_closedBall (μ := μ) univ x)
     fun r hr ↦ (hV hr).ne'
   by_contra! hcon
   -- the fraction is eventually near `0` or near `1`
@@ -137,9 +129,7 @@ theorem exists_frequently_density_mem_Icc [NormedSpace ℝ E] [FiniteDimensional
     linarith [h1.2]
   rcases tendsto_zero_or_tendsto_one_of_continuousOn hfc hdich with h1 | h1
   · exact h.1 h1
-  · have h2 := h1.const_sub 1
-    rw [sub_self] at h2
-    refine h.2 (h2.congr' ?_)
+  · refine h.2 ((sub_self (1 : ℝ) ▸ h1.const_sub 1).congr' ?_)
     filter_upwards [Ioo_mem_nhdsGT hρ] with r hr using (hadd hr).symm
 
 /-- **The reduced boundary is contained in the essential boundary.** -/

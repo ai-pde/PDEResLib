@@ -195,12 +195,9 @@ open `Ω`, agrees a.e. on `Ω` with a function continuous on `Ω`. -/
 theorem MemWkp.exists_continuousOn_ae_eq (hf : MemWkp μ Ω p 1 f) (hp1 : 1 ≤ p)
     (hnp : (finrank ℝ E : ℝ≥0∞) < p) :
     ∃ g : E → F, ContinuousOn g Ω ∧ g =ᵐ[μ.restrict Ω] f := by
-  obtain ⟨g, hfg, hg⟩ := exists_ae_eq_forall_eqOn (μ := μ) Ω.isOpen (u := f) fun z hz ↦ by
+  obtain ⟨g, hg, hfg⟩ := exists_contDiffOn_ae_eq_of_local (μ := μ) (m := 0) (u := f) fun z hz ↦ by
     obtain ⟨ρ, hρ, hρΩ, h, hh, hhf⟩ := hf.exists_ball_continuous_ae_eq hp1 hnp hz
-    exact ⟨ball z ρ, hρΩ, isOpen_ball, mem_ball_self hρ, h, hh.continuousOn, hhf.symm⟩
-  refine ⟨g, fun z hz ↦ ?_, hfg.symm⟩
-  obtain ⟨ρ, hρ, hρΩ, h, hh, hhf⟩ := hf.exists_ball_continuous_ae_eq hp1 hnp hz
-  exact (hh.continuousAt.congr (eventually_of_mem (ball_mem_nhds z hρ) fun x hx ↦
-    (hg _ hρΩ isOpen_ball h hh.continuousOn hhf.symm hx).symm)).continuousWithinAt
+    exact ⟨ρ, hρ, hρΩ, h, contDiffOn_zero.2 hh.continuousOn, hhf.symm⟩
+  exact ⟨g, hg.continuousOn, hfg.symm⟩
 
 end PDEResLib

@@ -46,11 +46,8 @@ theorem HasInnerNormal.eventually_perimeterMeasure_le (h : HasInnerNormal μ Ω 
   have h1 := (le_abs_self _).trans (hu.abs_setIntegral_inner_gradDensity_le_of_norm_le hb hrρ
     (M := 1) (fun y ↦ ?_) ν (1 : ℝ))
   · rw [h.1, norm_one, one_mul, one_mul, one_mul] at h1
-    have h2 := hr.trans h1
-    linarith
-  · by_cases hy : y ∈ A
-    · simp [hy]
-    · simp [hy]
+    linarith [hr.trans h1]
+  · by_cases hy : y ∈ A <;> simp [hy]
 
 /-! ### The differential inequality -/
 
@@ -64,8 +61,8 @@ theorem setIntegral_norm_indicator_one (hD : NullMeasurableSet D (μ.restrict (b
   have h (y : E) : ‖D.indicator (fun _ ↦ (1 : ℝ)) y‖ = D.indicator (fun _ ↦ (1 : ℝ)) y :=
     Real.norm_of_nonneg (indicator_nonneg (fun _ _ ↦ zero_le_one) y)
   simp only [h]
-  rw [integral_indicator₀ hD', setIntegral_const, smul_eq_mul, mul_one, measureReal_def,
-    measureReal_def, Measure.restrict_apply₀ hD']
+  rw [integral_indicator₀ hD', setIntegral_const, smul_eq_mul, mul_one,
+    measureReal_restrict_apply₀ hD']
 
 /-- **Integration of the differential inequality** `m ^ (1 - q) ≤ K m'`: if `m` is nondecreasing and
 positive on `(0, r]` and satisfies the inequality at every point of differentiability, then
@@ -266,10 +263,7 @@ theorem exists_rpow_mul_pow_le_perimeterMeasure (hn : 2 ≤ finrank ℝ E) :
   have h3 := hC x r hr A (NullMeasurableSet.mono hA (Measure.restrict_mono hb le_rfl))
   have h4 := perimeterMeasure_apply_of_isOpen hA ⟨ball x r, isOpen_ball⟩
   rw [inf_eq_left.2 (show (⟨ball x r, isOpen_ball⟩ : Opens E) ≤ Ω from hb), Opens.coe_mk] at h4
-  have hae : (ball x r : Set E) =ᵐ[μ] closedBall x r :=
-    ae_eq_of_subset_of_measure_ge ball_subset_closedBall
-      (Measure.addHaar_closedBall_eq_addHaar_ball μ x r).le measurableSet_ball.nullMeasurableSet
-      measure_closedBall_lt_top.ne
+  have hae : (ball x r : Set E) =ᵐ[μ] closedBall x r := ball_ae_eq_closedBall x hr.ne'
   rw [← h4, measure_congr (ae_eq_set_inter hae .rfl), measure_congr (ae_eq_set_sdiff hae .rfl),
     inter_comm] at h3
   have h5 := (ENNReal.rpow_le_rpow (le_min (ENNReal.ofReal_le_of_le_toReal h1)
@@ -303,9 +297,7 @@ theorem exists_density_estimates (hn : 2 ≤ finrank ℝ E) :
   have ev1 := eventually_le_measure_inter hc h hx hu hA hA (a := 0) (fun y ↦ by rw [sub_zero])
     (fun _ _ ↦ rfl) fun _ _ ↦ rfl
   have ev2 := eventually_le_measure_inter hc h hx hu hA hA.compl (a := 1) (fun y ↦ by
-      by_cases hy : y ∈ A
-      · simp [hy]
-      · simp [hy]) (fun V hV ↦ perimeter_compl (hmono hV)) fun V hV ↦
+      by_cases hy : y ∈ A <;> simp [hy]) (fun V hV ↦ perimeter_compl (hmono hV)) fun V hV ↦
     perimeterMeasure_compl_set (hmono hV) ((perimeter_mono hV).trans_lt hu.2)
   obtain ⟨ρ, hρ, hb⟩ := nhds_basis_ball.mem_iff.1 (Ω.isOpen.mem_nhds hx)
   filter_upwards [ev1, ev2, Ioo_mem_nhdsGT hρ] with r h1 h2 hr

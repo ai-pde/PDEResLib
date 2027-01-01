@@ -41,18 +41,9 @@ namespace Besov
 /-- A finite family of monotone bounds has a common bound. -/
 theorem exists_bound_forall_le {P : ℕ → ℝ → Prop} (hmono : ∀ i C C', C ≤ C' → P i C → P i C')
     (h : ∀ i, ∃ C, P i C) (n : ℕ) : ∃ C, ∀ i ≤ n, P i C := by
-  induction n with
-  | zero =>
-    obtain ⟨C, hC⟩ := h 0
-    exact ⟨C, fun i hi ↦ by rw [Nat.le_zero.mp hi]; exact hC⟩
-  | succ n ih =>
-    obtain ⟨C, hC⟩ := ih
-    obtain ⟨C', hC'⟩ := h (n + 1)
-    refine ⟨max C C', fun i hi ↦ ?_⟩
-    rcases Nat.lt_or_ge i (n + 1) with hlt | hge
-    · exact hmono i _ _ (le_max_left _ _) (hC i (by omega))
-    · rw [show i = n + 1 by omega]
-      exact hmono _ _ _ (le_max_right _ _) hC'
+  choose C hC using h
+  exact ⟨(Finset.range (n + 1)).sup' Finset.nonempty_range_add_one C, fun i hi ↦
+    hmono i _ _ (Finset.le_sup' C (Finset.mem_range_succ_iff.2 hi)) (hC i)⟩
 
 namespace Cutoff
 
@@ -134,10 +125,8 @@ theorem exists_bound_iteratedFDeriv_normSq (n : ℕ) :
       ((contDiff_norm_sq ℝ (n := ∞)).continuous_iteratedFDeriv
         (by exact_mod_cast le_top)).continuousOn) n
   refine ⟨max M 1, le_max_right _ _, fun i hi1 hin η hη ↦ ?_⟩
-  calc ‖iteratedFDeriv ℝ i (fun η : V ↦ ‖η‖ ^ 2) η‖ ≤ M :=
-        hM i hin η (mem_closedBall_zero_iff.mpr hη)
-    _ ≤ max M 1 := le_max_left _ _
-    _ ≤ max M 1 ^ i := le_self_pow₀ (le_max_right _ _) (by omega)
+  exact (hM i hin η (mem_closedBall_zero_iff.mpr hη)).trans
+    ((le_max_left _ _).trans (le_self_pow₀ (le_max_right _ _) (by omega)))
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- If `1 ≤ i`, then `iteratedFDeriv ℝ i (fun η : V ↦ a + ‖η‖ ^ 2) η` equals `iteratedFDeriv ℝ i
@@ -175,22 +164,12 @@ theorem exists_bound_iteratedFDeriv_rpowSymbol (σ : ℝ) (n : ℕ) :
         rw [hf, iteratedFDeriv_const_add_normSq h1]
         exact hD i' h1 (hi'.trans hi) η hη4)
   have hcx : rpowSymbol σ ε = Complex.ofRealCLM ∘ ((fun t : ℝ ↦ t ^ (σ / 2)) ∘ f) := rfl
-  calc ‖iteratedFDeriv ℝ i (rpowSymbol σ ε) η‖
-      ≤ ‖Complex.ofRealCLM‖ * ‖iteratedFDeriv ℝ i ((fun t : ℝ ↦ t ^ (σ / 2)) ∘ f) η‖ := by
-        rw [hcx]
-        exact Complex.ofRealCLM.norm_iteratedFDeriv_comp_left
-          ((hfc.rpow_const_of_ne fun ξ ↦ by simp only [hf]; positivity).contDiffAt)
-          (by exact_mod_cast le_top)
-    _ ≤ 1 * (i ! * C * D ^ i) := by
-        rw [Complex.ofRealCLM_norm]
-        exact mul_le_mul_of_nonneg_left hreal zero_le_one
-    _ ≤ n ! * C * D ^ n := by
-        rw [one_mul]
-        have h1 : (i ! : ℝ) ≤ n ! := by exact_mod_cast Nat.factorial_le hi
-        have h2 : D ^ i ≤ D ^ n := pow_le_pow_right₀ hD1 hi
-        have h3 : (0 : ℝ) ≤ D ^ i := by positivity
-        calc (i ! : ℝ) * C * D ^ i ≤ n ! * C * D ^ i := by gcongr
-          _ ≤ n ! * C * D ^ n := by gcongr
+  rw [hcx]
+  refine (Complex.ofRealCLM.norm_iteratedFDeriv_comp_left
+    ((hfc.rpow_const_of_ne fun ξ ↦ by simp only [hf]; positivity).contDiffAt)
+    (by exact_mod_cast le_top)).trans ?_
+  rw [Complex.ofRealCLM_norm, one_mul]
+  exact hreal.trans (by gcongr)
 
 omit [MeasurableSpace V] [BorelSpace V] in
 /-- `m_ε = θ_1 (ε + ‖·‖²)^{σ/2}` vanishes near every point outside `1 ≤ ‖η‖ ≤ 4`. -/
@@ -230,11 +209,8 @@ theorem exists_seminorm_blockRpow_le (σ : ℝ) (k n : ℕ) :
           gcongr with i hi
           · exact norm_iteratedFDeriv_le_seminorm ℝ _ _ _
           · exact hR (n - i) (Nat.sub_le n i) ε hε hε1 η hη.1 hη.2
-  · have hout : ‖η‖ < 1 ∨ 4 < ‖η‖ := by
-      by_contra hc
-      push Not at hc
-      exact hη hc
-    rw [((χ.blockRpow_one_eventuallyEq_zero σ hε hout).iteratedFDeriv (𝕜 := ℝ) n).eq_of_nhds]
+  · rw [not_and_or, not_le, not_le] at hη
+    rw [((χ.blockRpow_one_eventuallyEq_zero σ hε hη).iteratedFDeriv (𝕜 := ℝ) n).eq_of_nhds]
     simp only [iteratedFDeriv_fun_zero, norm_zero, mul_zero]
     exact hB0
 
@@ -279,15 +255,11 @@ theorem besselBlockSchwartz_succ_apply (σ : ℝ) (k : ℕ) (ξ : V) :
   have hN0 : 0 < N := by positivity
   rw [besselBlockSchwartz_apply, blockRpow_apply, rpowSymbol, χ.block_succ_eq k ξ, ← hN]
   have hreal : (1 + ‖ξ‖ ^ 2) ^ (σ / 2) = N ^ σ * ((N ^ 2)⁻¹ + ‖N⁻¹ • ξ‖ ^ 2) ^ (σ / 2) := by
-    have h1 : (N ^ 2)⁻¹ + ‖N⁻¹ • ξ‖ ^ 2 = (N ^ 2)⁻¹ * (1 + ‖ξ‖ ^ 2) := by
-      rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hN0.le)]
-      field_simp
-    have h2 : ((N ^ 2)⁻¹) ^ (σ / 2) = (N ^ σ)⁻¹ := by
-      rw [Real.inv_rpow (by positivity), ← Real.rpow_natCast N 2, ← Real.rpow_mul hN0.le]
-      congr 2
-      linarith
-    rw [h1, Real.mul_rpow (by positivity) (by positivity), h2, ← mul_assoc,
-      mul_inv_cancel₀ (Real.rpow_pos_of_pos hN0 σ).ne', one_mul]
+    rw [show N ^ σ = (N ^ 2) ^ (σ / 2) by rw [← Real.rpow_natCast_mul hN0.le]; congr 1; simp; ring,
+      ← Real.mul_rpow (by positivity) (by positivity), norm_smul,
+      Real.norm_of_nonneg (inv_nonneg.mpr hN0.le)]
+    congr 1
+    field_simp
   rw [hreal]
   push_cast
   ring
@@ -309,13 +281,9 @@ theorem exists_eLpNorm_fourierInv_besselBlock_le (σ : ℝ) :
   have hN0 : 0 < N := by positivity
   have hε : (0 : ℝ) < (N ^ 2)⁻¹ := by positivity
   have hε1 : (N ^ 2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ (one_le_pow₀ one_le_two))
-  set c : ℂ := ((N ^ σ : ℝ) : ℂ) with hc
-  set m : 𝓢(V, ℂ) := c • χ.blockRpow σ hε 1 with hm
+  set m : 𝓢(V, ℂ) := ((N ^ σ : ℝ) : ℂ) • χ.blockRpow σ hε 1 with hm
   have hK : 𝓕⁻ (χ.besselBlockSchwartz σ (k + 1)) = FourierSchwartz.scaledKernel m hN0 :=
-    fourierInv_eq_scaledKernel hN0 fun ξ ↦ by
-      rw [χ.besselBlockSchwartz_succ_apply σ k ξ, hm, smul_apply, smul_eq_mul]
-  have hcn : ‖c‖ₑ = ENNReal.ofReal (N ^ σ) := by
-    rw [hc, ← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+    fourierInv_eq_scaledKernel hN0 fun ξ ↦ χ.besselBlockSchwartz_succ_apply σ k ξ
   have hpow : ENNReal.ofReal (N ^ σ) =
       ENNReal.ofReal ((2 : ℝ) ^ (-σ)) * ENNReal.ofReal ((2 : ℝ) ^ (σ * ((k + 1 : ℕ) : ℝ))) := by
     rw [← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add two_pos, hN,
@@ -327,12 +295,13 @@ theorem exists_eLpNorm_fourierInv_besselBlock_le (σ : ℝ) :
       = eLpNorm ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) 1 volume := by
         rw [hK, FourierSchwartz.eLpNorm_scaledKernel]
         simp
-    _ = ‖c‖ₑ * eLpNorm ((𝓕⁻ (χ.blockRpow σ hε 1) : 𝓢(V, ℂ)) : V → ℂ) 1 volume := by
-        rw [hm, FourierTransform.fourierInv_smul]
-        exact eLpNorm_const_smul c _ 1 volume
-    _ ≤ ENNReal.ofReal (N ^ σ) * C₁ := by
-        rw [hcn]
-        exact mul_le_mul_right (hC₁b _ hε hε1) _
+    _ = ENNReal.ofReal (N ^ σ) *
+          eLpNorm ((𝓕⁻ (χ.blockRpow σ hε 1) : 𝓢(V, ℂ)) : V → ℂ) 1 volume := by
+        rw [hm, FourierTransform.fourierInv_smul, ← Real.norm_of_nonneg (by positivity : 0 ≤ N ^ σ),
+          ← Complex.norm_real, ofReal_norm, Complex.norm_real,
+          Real.norm_of_nonneg (by positivity : 0 ≤ N ^ σ)]
+        exact eLpNorm_const_smul _ _ 1 volume
+    _ ≤ ENNReal.ofReal (N ^ σ) * C₁ := mul_le_mul_right (hC₁b _ hε hε1) _
     _ = ENNReal.ofReal ((2 : ℝ) ^ (-σ)) * C₁ *
           ENNReal.ofReal ((2 : ℝ) ^ (σ * ((k + 1 : ℕ) : ℝ))) := by
         rw [hpow]; ring
@@ -361,7 +330,6 @@ theorem derivSymbol_apply (m : V) (j : ℕ) (ξ : V) :
 theorem fourierInv_derivSymbol_succ (m : V) (k : ℕ) :
     𝓕⁻ (χ.derivSymbol m (k + 1)) = ((2 : ℂ) ^ k) •
       FourierSchwartz.scaledKernel (χ.derivSymbol m 1) (pow_pos two_pos k) := by
-  have h2 : ((2 : ℂ) ^ k) ≠ 0 := pow_ne_zero _ two_ne_zero
   have hdil : 𝓕⁻ (((2 : ℂ) ^ k)⁻¹ • χ.derivSymbol m (k + 1)) =
       FourierSchwartz.scaledKernel (χ.derivSymbol m 1) (pow_pos two_pos k) := by
     refine fourierInv_eq_scaledKernel _ fun ξ ↦ ?_
@@ -370,10 +338,8 @@ theorem fourierInv_derivSymbol_succ (m : V) (k : ℕ) :
     simp only [RCLike.conj_to_real, Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_pow,
       Complex.ofReal_ofNat]
     field_simp
-  have hlin : 𝓕⁻ (((2 : ℂ) ^ k)⁻¹ • χ.derivSymbol m (k + 1)) =
-      ((2 : ℂ) ^ k)⁻¹ • 𝓕⁻ (χ.derivSymbol m (k + 1)) :=
-    (FourierTransform.fourierInvCLM ℂ 𝓢(V, ℂ)).map_smul _ _
-  rw [← hdil, hlin, smul_smul, mul_inv_cancel₀ h2, one_smul]
+  rw [← hdil, FourierTransform.fourierInv_smul, smul_smul,
+    mul_inv_cancel₀ (pow_ne_zero _ two_ne_zero), one_smul]
 
 /-- The constant of the derivative kernels. -/
 def derivConst (m : V) : ℝ≥0∞ :=
@@ -399,14 +365,10 @@ theorem eLpNorm_fourierInv_derivSymbol_le (m : V) (j : ℕ) :
     simp only [one_div, inv_one, ENNReal.toReal_one, sub_self, mul_zero, Real.rpow_zero,
       ENNReal.ofReal_one, one_mul]
     have hw : ‖(2 : ℂ) ^ k‖ₑ ≤ weight 1 (k + 1) := by
-      rw [← ofReal_norm, norm_pow, Complex.norm_two, weight, one_mul]
-      refine ENNReal.ofReal_le_ofReal ?_
-      rw [← Real.rpow_natCast]
-      refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
-      simp
-    calc ‖(2 : ℂ) ^ k‖ₑ * eLpNorm ((𝓕⁻ (χ.derivSymbol m 1) : 𝓢(V, ℂ)) : V → ℂ) 1 volume
-        ≤ weight 1 (k + 1) * χ.derivConst m := mul_le_mul' hw (le_max_right _ _)
-      _ = χ.derivConst m * weight 1 (k + 1) := mul_comm _ _
+      rw [← ofReal_norm, norm_pow, Complex.norm_two, weight, one_mul, Real.rpow_natCast]
+      exact ENNReal.ofReal_le_ofReal (pow_le_pow_right₀ one_le_two k.le_succ)
+    rw [mul_comm]
+    exact mul_le_mul' (le_max_right _ _) hw
 
 end Cutoff
 

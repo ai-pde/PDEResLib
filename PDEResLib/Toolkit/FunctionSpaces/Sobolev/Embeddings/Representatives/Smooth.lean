@@ -13,9 +13,6 @@ regularity theory of elliptic equations ends with this statement).
 
 ## Main results
 
-* `PDEResLib.exists_contDiffOn_ae_eq_of_local`: **gluing local representatives**: if near every
-  point of `Ω` the function `u` agrees a.e. with a function of class `Cᵐ` there, then `u` agrees
-  a.e. on `Ω` with a function of class `Cᵐ` on `Ω`.
 * `PDEResLib.MemWkp.exists_continuousOn_ae_eq_of_lt`: `u ∈ W^{k,p}(Ω; F)` with `n < 2k` has a
   representative continuous on `Ω`.
 * `PDEResLib.MemWkp.exists_contDiffOn_ae_eq`: `f ∈ W^{k,p}(Ω; F)` with `n + 2N < 2k` has a
@@ -28,8 +25,8 @@ regularity theory of elliptic equations ends with this statement).
 * On a ball `B ⊆ Ω`, which has the cone condition, `W^{k,p}(B) ⊆ W^{k,2}(B) ⊆ W^{1,q}(B)` for some
   `q > n` (`PDEResLib.MemWkp.exists_memWkp_one_of_hasConeCondition`), and functions of `W^{1,q}(B)`
   have continuous representatives (`PDEResLib.MemWkp.exists_continuousOn_ae_eq`).
-* The local representatives are glued by `PDEResLib.exists_ae_eq_forall_eqOn`, and continuous
-  representatives of the weak differentials make the representative `C^N`
+* The local representatives are glued by `PDEResLib.exists_contDiffOn_ae_eq_of_local`, and
+  continuous representatives of the weak differentials make the representative `C^N`
   (`PDEResLib.HasWeakFTaylorSeriesUpTo.exists_contDiffOn_ae_eq`).
 -/
 
@@ -43,29 +40,6 @@ namespace PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {Ω : Opens E}
-
-section Gluing
-
-variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
-
-omit [μ.IsAddHaarMeasure] in
-/-- **Gluing local representatives**: if every point of `Ω` has a ball in `Ω` on which `u`
-agrees a.e. with a function of class `Cᵐ` on that ball, then `u` agrees a.e. on `Ω` with a
-function of class `Cᵐ` on `Ω`. -/
-theorem exists_contDiffOn_ae_eq_of_local [μ.IsOpenPosMeasure] {m : ℕ∞} {u : E → G}
-    (h : ∀ x ∈ (Ω : Set E), ∃ r > 0, ball x r ⊆ Ω ∧ ∃ g : E → G, ContDiffOn ℝ m g (ball x r) ∧
-      u =ᵐ[μ.restrict (ball x r)] g) :
-    ∃ g : E → G, ContDiffOn ℝ m g Ω ∧ u =ᵐ[μ.restrict Ω] g := by
-  obtain ⟨v, huv, hv⟩ := exists_ae_eq_forall_eqOn (μ := μ) Ω.isOpen (u := u) fun x hx ↦ by
-    obtain ⟨r, hr, hrΩ, g, hg, hgu⟩ := h x hx
-    exact ⟨ball x r, hrΩ, isOpen_ball, mem_ball_self hr, g, hg.continuousOn, hgu⟩
-  refine ⟨v, fun x hx ↦ ?_, huv⟩
-  obtain ⟨r, hr, hrΩ, g, hg, hgu⟩ := h x hx
-  have hB := ball_mem_nhds x hr
-  exact ((hg.contDiffAt hB).congr_of_eventuallyEq (eventually_of_mem hB
-    (hv _ hrΩ isOpen_ball g hg.continuousOn hgu))).contDiffWithinAt
-
-end Gluing
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
 
@@ -114,8 +88,6 @@ theorem exists_contDiffOn_infty_ae_eq {p : ℝ≥0∞} {f : E → F} (hf : ∀ k
   refine ⟨g, contDiffOn_infty.2 fun N ↦ ?_, hfg⟩
   obtain ⟨gN, hgN, hfgN, -⟩ := (hf (finrank ℝ E + N + 1)).exists_contDiffOn_ae_eq hp hn
     (N := N) (by omega)
-  refine hgN.congr fun x hx ↦ ?_
-  exact (Measure.eqOn_open_of_ae_eq (μ := μ) (hfg.symm.trans hfgN) Ω.isOpen hgc
-    hgN.continuousOn hx)
+  exact hgN.congr (Measure.eqOn_open_of_ae_eq (hfg.symm.trans hfgN) Ω.isOpen hgc hgN.continuousOn)
 
 end PDEResLib

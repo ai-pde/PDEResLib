@@ -73,22 +73,10 @@ theorem WspSpace.totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded
   have hvR : ‖v‖ ≤ R := (norm_toWkpSpace_le u).trans hu
   -- the seminorm of `D^k v` in operator norm is bounded by the homogeneous seminorm
   have hfrac : fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω ⌊s⌋₊ v) ≤
-      ENNReal.ofReal R := by
-    calc fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω ⌊s⌋₊ v)
-        ≤ (1 : ℝ≥0) * fracDiffENorm μ Ω p (Int.fract s)
-            (fun x ↦ FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ v x)) := by
-          refine fracDiffENorm_le_mul_of_norm_sub_le
-            ((v.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _)
-            fun x y ↦ ?_
-          rw [NNReal.coe_one, one_mul, ← FrobeniusMultilinear.toFrobenius_sub]
-          exact FrobeniusMultilinear.norm_le_norm_toFrobenius _
-      _ = homogeneousWspENorm μ Ω p s u := by
-          rw [ENNReal.coe_one, one_mul,
-            fracDiffENorm_congr_ae (WkpSpace.coeFn_derivLp ⌊s⌋₊ le_rfl v).symm,
-            ← WkpSpace.homogeneousWspENorm_eq_fracDiffENorm_derivLp v hs]
-          rfl
-      _ ≤ ‖u‖ₑ := homogeneousWspENorm_le_enorm hs u
-      _ ≤ ENNReal.ofReal R := (ofReal_norm u).symm.trans_le (ENNReal.ofReal_le_ofReal hu)
+      ENNReal.ofReal R :=
+    (v.memWkp.fracDiffENorm_weakIteratedFDeriv_le_homogeneousWspENorm hs).trans
+      ((homogeneousWspENorm_le_enorm hs u).trans
+        ((ofReal_norm u).symm.trans_le (ENNReal.ofReal_le_ofReal hu)))
   exact ⟨(v.memWkp.memLp_weakIteratedFDeriv hj).toLp _,
     ⟨v, v.memWkp, fun i ↦ WkpSpace.eLpNorm_weakIteratedFDeriv_le_ofReal hvR, hfrac,
       MemLp.coeFn_toLp _⟩, MemLp.coeFn_toLp _⟩

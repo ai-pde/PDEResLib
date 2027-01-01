@@ -46,22 +46,15 @@ theorem exists_perimeterMeasure_le_hausdorffMeasure (hn : 2 ≤ finrank ℝ E) :
   set C : ℝ := 2 * (finrank ℝ E * μ.real (ball (0 : E) 1))
   refine ⟨C.toNNReal, Real.toNNReal_pos.2 hC0, fun Ω A hu S ↦ ?_⟩
   have hfin : IsFiniteMeasure (perimeterMeasure μ Ω A) := hu.isFiniteMeasure_variationMeasure
-  have h1 : perimeterMeasure μ Ω A S ≤ perimeterMeasure μ Ω A (S ∩ reducedBoundary μ Ω A) := by
-    refine (measure_mono (t := S ∩ reducedBoundary μ Ω A ∪ (reducedBoundary μ Ω A)ᶜ)
-      fun y hy ↦ ?_).trans ((measure_union_le _ _).trans ?_)
-    · by_cases h : y ∈ reducedBoundary μ Ω A
-      · exact .inl ⟨hy, h⟩
-      · exact .inr h
-    · rw [perimeterMeasure_compl_reducedBoundary hu, add_zero]
-  refine h1.trans (measure_le_mul_hausdorffMeasure (C := (C.toNNReal : ℝ≥0∞))
+  rw [← measure_inter_conull (perimeterMeasure_compl_reducedBoundary hu)]
+  refine (measure_le_mul_hausdorffMeasure (C := (C.toNNReal : ℝ≥0∞))
     (by simpa using hC0) ENNReal.coe_ne_top fun x ⟨_, hxΩ, ν, hν⟩ ↦ ?_)
   filter_upwards [hν.eventually_perimeterMeasure_le hxΩ hu, self_mem_nhdsWithin] with r hr hr0
   have hr0' : 0 < r := hr0
   rw [ENNReal.rpow_natCast, ← ENNReal.ofReal_pow hr0'.le,
     show ((C.toNNReal : ℝ≥0) : ℝ≥0∞) = ENNReal.ofReal C from rfl, ← ENNReal.ofReal_mul hC0.le,
     ENNReal.le_ofReal_iff_toReal_le (measure_ne_top _ _) (by positivity)]
-  refine hr.trans (le_of_eq ?_)
-  ring
+  exact hr.trans_eq (by ring)
 
 variable (μ) in
 /-- **The Hausdorff measure of the reduced boundary is bounded by the perimeter measure.** -/
@@ -165,11 +158,7 @@ theorem MemBV.variationMeasure_absolutelyContinuous_hausdorffMeasure {F : Type*}
     variationMeasure μ Ω u ≪ μH[((finrank ℝ E - 1 : ℕ) : ℝ)] := by
   intro S hS
   have b := stdOrthonormalBasis ℝ F
-  refine measure_mono_null (t := (S ∩ Ω) ∪ (Ω : Set E)ᶜ) (fun x hx ↦ ?_)
-    (measure_union_null ?_ variationMeasure_compl)
-  · by_cases h : x ∈ (Ω : Set E)
-    · exact .inl ⟨hx, h⟩
-    · exact .inr h
+  rw [← measure_inter_conull variationMeasure_compl]
   -- localisation to balls
   refine measure_null_of_locally_null _ fun x hx ↦ ?_
   obtain ⟨r, hr, hb⟩ := nhds_basis_ball.mem_iff.1 (Ω.isOpen.mem_nhds hx.2)

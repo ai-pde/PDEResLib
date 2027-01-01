@@ -222,18 +222,9 @@ theorem divDataCLM_apply (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpac
 theorem norm_divDataCLM_le (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))))
     (G : Fin d → Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
     ‖divDataCLM f G‖ ≤ ‖f‖ + ∑ i, ‖G i‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
-  have h1 : |⟪f, v.val.toLp⟫_ℝ| ≤ ‖f‖ * ‖v‖ :=
-    (abs_real_inner_le_norm _ _).trans
-      (mul_le_mul_of_nonneg_left (HkZero.norm_toLpCLM_apply_le (𝕜 := ℝ) v) (norm_nonneg _))
-  have h2 : ∀ i, |⟪G i, v.val.partialDerivLp i le_rfl⟫_ℝ| ≤ ‖G i‖ * ‖v‖ := fun i ↦
-    (abs_real_inner_le_norm _ _).trans
-      (mul_le_mul_of_nonneg_left (v.val.norm_partialDerivLp_le i le_rfl) (norm_nonneg _))
-  calc |⟪f, v.val.toLp⟫_ℝ + ∑ i, ⟪G i, v.val.partialDerivLp i le_rfl⟫_ℝ|
-      ≤ |⟪f, v.val.toLp⟫_ℝ| + |∑ i, ⟪G i, v.val.partialDerivLp i le_rfl⟫_ℝ| := abs_add_le _ _
-    _ ≤ ‖f‖ * ‖v‖ + ∑ i, ‖G i‖ * ‖v‖ :=
-        add_le_add h1 ((Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ h2 i))
-    _ = (‖f‖ + ∑ i, ‖G i‖) * ‖v‖ := by rw [← Finset.sum_mul]; ring
+  refine (norm_add_le _ _).trans
+    (add_le_add ?_ (LinearMap.mkContinuous_norm_le _ (by positivity) _))
+  simpa using (HkNeg.ofLp volume Ω 1 ℝ).le_of_opNorm_le HkNeg.norm_ofLp_le_one f
 
 /-- **Weak solution of `−Δu = f − ∇·G`, `u = 0` on `∂Ω`**: `u ∈ H¹₀(Ω)` with
 `∫_Ω Du·Dv = ∫_Ω f v + ∫_Ω G·Dv` for every `v ∈ H¹₀(Ω)`. -/

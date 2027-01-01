@@ -28,15 +28,9 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F
 /-- `‖φ(x)‖ ≤ ∫ ‖φ'‖` for `φ ∈ C¹_c(ℝ; F)` (fundamental theorem of calculus), in `ℝ≥0∞`. -/
 theorem enorm_le_lintegral_enorm_deriv {φ : ℝ → F} (hφ : ContDiff ℝ 1 φ)
     (hc : HasCompactSupport φ) (x : ℝ) : ‖φ x‖ₑ ≤ ∫⁻ y, ‖deriv φ y‖ₑ := by
-  have hint : Integrable (deriv φ) :=
-    (hφ.continuous_deriv le_rfl).integrable_of_hasCompactSupport hc.deriv
-  have h := integral_Iic_of_hasDerivAt_of_tendsto' (a := x) (m := 0)
-    (fun y _ ↦ (hφ.differentiable one_ne_zero y).hasDerivAt) hint.integrableOn
-    (hc.is_zero_at_infty.mono_left atBot_le_cocompact)
-  rw [sub_zero] at h
-  rw [← ofReal_integral_norm_eq_lintegral_eNorm hint, ← ofReal_norm, ← h]
-  exact ENNReal.ofReal_le_ofReal ((norm_integral_le_integral_norm _).trans
-    (setIntegral_le_integral hint.norm (ae_of_all _ fun _ ↦ norm_nonneg _)))
+  have _ := ‹CompleteSpace F› -- not needed
+  exact (HasCompactSupport.eNorm_le_lintegral_Ici_deriv hφ hc x).trans
+    (setLIntegral_le_lintegral _ _)
 
 /-- `‖φ‖_∞ ≤ ‖φ'‖_{L¹}` for `φ ∈ C¹_c(ℝ; F)` (fundamental theorem of calculus). -/
 theorem eLpNorm_top_le_eLpNorm_fderiv_of_real {φ : ℝ → F} (hφ : ContDiff ℝ 1 φ)

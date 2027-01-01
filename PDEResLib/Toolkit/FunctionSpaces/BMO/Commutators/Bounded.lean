@@ -441,16 +441,12 @@ theorem exists_lintegral_rpow_commutator_le (hn : 0 < n) {p : ℝ} (hp : 1 < p) 
         gcongr
         exacts [hKb _, hbN_le N y]
       · exact tendsto_const_nhds.congr' ((hbN_lim y).mono fun N hN ↦ by simp only [hN])
-  calc ∫⁻ x, ‖commutator K b f x‖ₑ ^ p
-      = ∫⁻ x, liminf (fun N ↦ ‖commutator K (bN N) f x‖ₑ ^ p) atTop :=
-        lintegral_congr fun x ↦ (((ENNReal.continuous_rpow_const (y := p)).tendsto _).comp
-          (hlim x).eNorm).liminf_eq.symm
-    _ ≤ liminf (fun N ↦ ∫⁻ x, ‖commutator K (bN N) f x‖ₑ ^ p) atTop := by
-        refine lintegral_liminf_le' fun N ↦ AEMeasurable.pow_const ?_ p
-        have h1 : Integrable fun y ↦ bN N y * f y :=
-          hf.bdd_mul (hbNm N) (ae_of_all _ fun x ↦ norm_clamp_le N _)
-        exact (((hbNm N).mul (CZKernel.continuous_conv_fourierInv hm hf).aestronglyMeasurable).sub
-          (CZKernel.continuous_conv_fourierInv hm h1).aestronglyMeasurable).eNorm
-    _ ≤ _ := liminf_le_of_frequently_le' (Frequently.of_forall hbound)
+  refine PDEResLib.lintegral_le_of_tendsto (l := atTop) (fun N ↦ AEMeasurable.pow_const ?_ p)
+    (ae_of_all _ fun x ↦ ((ENNReal.continuous_rpow_const (y := p)).tendsto _).comp (hlim x).eNorm)
+    (.of_forall hbound)
+  have h1 : Integrable fun y ↦ bN N y * f y :=
+    hf.bdd_mul (hbNm N) (ae_of_all _ fun x ↦ norm_clamp_le N _)
+  exact (((hbNm N).mul (CZKernel.continuous_conv_fourierInv hm hf).aestronglyMeasurable).sub
+    (CZKernel.continuous_conv_fourierInv hm h1).aestronglyMeasurable).eNorm
 
 end BMO

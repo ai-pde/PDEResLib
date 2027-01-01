@@ -60,8 +60,4 @@ theorem enorm_sub_sub_fderiv_le_lintegral_fderiv_fderiv {f : E → F} (hf : Cont
       mul_le_mul_of_nonneg_right (sub_le_self _ ht.1.le) (norm_nonneg _)
     _ ≤ ‖u‖ ^ 2 * ‖D‖ := by
       rw [one_mul]
-      calc
-        _ ≤ ‖D u‖ * ‖u‖ := ContinuousLinearMap.le_opNorm _ _
-        _ ≤ (‖D‖ * ‖u‖) * ‖u‖ :=
-          mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
-        _ = _ := by ring
+      exact (D.le_opNorm₂ u u).trans_eq (by ring)

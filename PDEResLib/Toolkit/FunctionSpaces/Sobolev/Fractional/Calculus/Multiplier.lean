@@ -83,23 +83,30 @@ theorem fracDiffQuot_smul [NormedAlgebra ℝ 𝕜] [IsScalarTower ℝ 𝕜 G] (�
       φ z.1 • fracDiffQuot p s g z + fracDiffQuot p s φ z • g z.2 := by
   simp [fracDiffQuot_apply, smul_comm (φ z.1), smul_assoc, smul_sub, sub_smul]
 
+/-- If `‖u(x) - u(y)‖ ≤ A (‖φ(x)‖ ‖g(x) - g(y)‖ + ‖φ(x) - φ(y)‖ ‖g(y)‖)`, then the difference
+quotient of `u` at `(x, y)` is at most
+`A (‖φ(x)‖ ‖Q_g(x, y)‖ + ‖g(y)‖ ‖x - y‖^{-(s + n/p)} ‖φ(x) - φ(y)‖)`. -/
+theorem norm_fracDiffQuot_le_of_norm_sub_le {G' H : Type*} [NormedAddCommGroup G']
+    [NormedSpace ℝ G'] [NormedAddCommGroup H] {u : E → G'} {φ : E → H} {g : E → G} {A : ℝ}
+    {z : E × E} (h : ‖u z.1 - u z.2‖ ≤
+      A * (‖φ z.1‖ * ‖g z.1 - g z.2‖ + ‖φ z.1 - φ z.2‖ * ‖g z.2‖)) :
+    ‖fracDiffQuot p s u z‖ ≤ A * (‖φ z.1‖ * ‖fracDiffQuot p s g z‖ +
+      ‖g z.2‖ * (‖z.1 - z.2‖ ^ (-(s + n * p⁻¹.toReal)) * ‖φ z.1 - φ z.2‖)) := by
+  have hr : 0 ≤ ‖z.1 - z.2‖ ^ (-(s + n * p⁻¹.toReal)) := Real.rpow_nonneg (norm_nonneg _) _
+  simp only [fracDiffQuot_apply, norm_smul, Real.norm_of_nonneg hr]
+  exact (mul_le_mul_of_nonneg_left h hr).trans_eq (by ring)
+
 /-- **Pointwise product bound**: `‖Q_{φ g}(x, y)‖ ≤ ‖φ x‖ ‖Q_g(x, y)‖ +
 ‖g y‖ ‖x - y‖^{-(s+n/p)} ‖φ x - φ y‖` (no structure on `𝕜` beyond a normed field acting on
 `G`). -/
 theorem norm_fracDiffQuot_smul_le (φ : E → 𝕜) (g : E → G) (z : E × E) :
     ‖fracDiffQuot p s (fun x ↦ φ x • g x) z‖ ≤ ‖φ z.1‖ * ‖fracDiffQuot p s g z‖ +
       ‖g z.2‖ * (‖z.1 - z.2‖ ^ (-(s + n * p⁻¹.toReal)) * ‖φ z.1 - φ z.2‖) := by
-  have hr : 0 ≤ ‖z.1 - z.2‖ ^ (-(s + n * p⁻¹.toReal)) := Real.rpow_nonneg (norm_nonneg _) _
-  simp only [fracDiffQuot_apply, norm_smul, Real.norm_of_nonneg hr]
   have h : φ z.1 • g z.1 - φ z.2 • g z.2 = φ z.1 • (g z.1 - g z.2) + (φ z.1 - φ z.2) • g z.2 := by
     rw [smul_sub, sub_smul, sub_add_sub_cancel]
-  calc ‖z.1 - z.2‖ ^ (-(s + n * p⁻¹.toReal)) * ‖φ z.1 • g z.1 - φ z.2 • g z.2‖
-      ≤ ‖z.1 - z.2‖ ^ (-(s + n * p⁻¹.toReal)) *
-          (‖φ z.1‖ * ‖g z.1 - g z.2‖ + ‖φ z.1 - φ z.2‖ * ‖g z.2‖) := by
-        rw [h]
-        refine mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans ?_) hr
-        rw [norm_smul, norm_smul]
-    _ = _ := by ring
+  simpa only [one_mul] using norm_fracDiffQuot_le_of_norm_sub_le (A := 1) (by
+    rw [h, one_mul, ← norm_smul, ← norm_smul]
+    exact norm_add_le _ _)
 
 /-- **Pointwise kernel bound**: if `‖g x - g y‖ ≤ L ‖x - y‖` and `‖g x - g y‖ ≤ B`, then
 `‖Q_g(x, y)‖ ≤ κ_{L,B}(x - y)` (`PDEResLib.fracLipKernel`). -/
@@ -295,6 +302,34 @@ theorem fracDiffENorm_smul_le_of_lipschitzWith (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
   fracDiffENorm_smul_le_of_ae_mem hp hp' hs (ae_of_all _ (mem_univ (α := E)))
     (hφL.lipschitzOnWith (s := univ)) (fun x _ ↦ hφM x) hg
 
+omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
+/-- If `supp φ ⊆ K`, the `δ`-neighbourhood of `K` is contained in `U`, `‖φ‖ ≤ M` on `U` and `x ∉ U`,
+then the difference quotient of `φ g` at `(x, y)` is at most
+`M ‖(1_U g)(y)‖ min(δ⁻¹ ‖x - y‖, 1) ‖x - y‖^{-(s + n/p)}`. -/
+private theorem norm_fracDiffQuot_smul_le_of_notMem {U K : Set E} {δ : ℝ} (hδ : 0 < δ)
+    (hKU : thickening δ K ⊆ U) {φ : E → 𝕜} {M : ℝ≥0} (hφK : support φ ⊆ K)
+    (hφM : ∀ x ∈ U, ‖φ x‖ ≤ M) (g : E → G) {x : E} (hx : x ∉ U) (y : E) :
+    ‖fracDiffQuot p s (fun x ↦ φ x • g x) (x, y)‖ ≤
+      ‖((M : ℝ) • U.indicator g) y‖ * ‖fracLipKernel p s δ⁻¹ 1 (x - y)‖ := by
+  have hKU' : K ⊆ U := (self_subset_thickening hδ K).trans hKU
+  have hφx : φ x = 0 := notMem_support.1 fun h ↦ hx (hKU' (hφK h))
+  by_cases hy : y ∈ K
+  · have hxy : δ ≤ ‖x - y‖ := by
+      by_contra h
+      exact hx (hKU (mem_thickening_iff.2 ⟨y, hy, by rw [dist_eq_norm]; linarith⟩))
+    have hr : 0 ≤ ‖x - y‖ ^ (-(s + Module.finrank ℝ E * p⁻¹.toReal)) :=
+      Real.rpow_nonneg (norm_nonneg _) _
+    simp only [fracDiffQuot_apply, hφx, zero_smul, zero_sub, norm_smul, norm_neg,
+      Real.norm_of_nonneg hr, Pi.smul_apply, indicator_of_mem (hKU' hy),
+      Real.norm_of_nonneg M.coe_nonneg, fracLipKernel,
+      min_eq_right ((one_le_inv_mul₀ hδ).2 hxy), mul_one]
+    rw [mul_comm]
+    gcongr
+    exact hφM y (hKU' hy)
+  · simp only [fracDiffQuot_apply, hφx, notMem_support.1 fun h ↦ hy (hφK h),
+      zero_smul, sub_zero, smul_zero, norm_zero]
+    positivity
+
 /-- **Localization from a set to the whole space.** Let `U` be measurable, `δ > 0`, and let `φ`
 vanish outside `K`, where the `δ`-neighbourhood of `K` lies in `U`; let `φ` be `L`-Lipschitz on
 `U` with `‖φ‖ ≤ M` on `U`. Then for `1 ≤ p < ∞`, `s ≥ 0` and `g` a.e. strongly measurable on `U`,
@@ -314,10 +349,10 @@ theorem fracDiffENorm_univ_smul_le_of_thickening_subset (hp : 1 ≤ p) (hp' : p 
   set N := eLpNorm g p (μ.restrict U)
   set A := M * fracDiffENorm μ U p s g + ENNReal.ofReal (L ^ s * (2 * M) ^ (1 - s)) * c * N
   set B := M * N * (ENNReal.ofReal (δ ^ (-s)) * c)
-  have hKU' : K ⊆ U := (self_subset_thickening hδ K).trans hKU
   have hφg : AEStronglyMeasurable (fun x ↦ φ x • g x) μ := by
     have e : (fun x ↦ φ x • g x) = U.indicator fun x ↦ φ x • g x :=
-      (indicator_eq_self.2 fun x hx ↦ hKU' (hφK fun h ↦ hx (by simp [h]))).symm
+      (indicator_eq_self.2 fun x hx ↦ hKU (self_subset_thickening hδ K
+        (hφK fun h ↦ hx (by simp [h])))).symm
     rw [e]
     exact (aestronglyMeasurable_indicator_iff hU).2
       ((hφL.continuousOn.aestronglyMeasurable hU).smul hg)
@@ -334,23 +369,7 @@ theorem fracDiffENorm_univ_smul_le_of_thickening_subset (hp : 1 ≤ p) (hp' : p 
       (measurable_fracLipKernel (E := E) p s δ⁻¹ 1).stronglyMeasurable ?_).trans ?_
     · filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem hU.compl)]
         with ⟨x, y⟩ hx
-      have hφx : φ x = 0 := notMem_support.1 fun h ↦ hx (hKU' (hφK h))
-      by_cases hy : y ∈ K
-      · have hxy : δ ≤ ‖x - y‖ := by
-          by_contra h
-          exact hx (hKU (mem_thickening_iff.2 ⟨y, hy, by rw [dist_eq_norm]; linarith⟩))
-        have hr : 0 ≤ ‖x - y‖ ^ (-(s + Module.finrank ℝ E * p⁻¹.toReal)) :=
-          Real.rpow_nonneg (norm_nonneg _) _
-        simp only [fracDiffQuot_apply, hφx, zero_smul, zero_sub, norm_smul, norm_neg,
-          Real.norm_of_nonneg hr, Pi.smul_apply, indicator_of_mem (hKU' hy),
-          Real.norm_of_nonneg M.coe_nonneg, fracLipKernel,
-          min_eq_right ((one_le_inv_mul₀ hδ).2 hxy), mul_one]
-        rw [mul_comm]
-        gcongr
-        exact hφM y (hKU' hy)
-      · simp only [fracDiffQuot_apply, hφx, notMem_support.1 fun h ↦ hy (hφK h),
-          zero_smul, sub_zero, smul_zero, norm_zero]
-        positivity
+      exact norm_fracDiffQuot_smul_le_of_notMem hδ hKU hφK hφM g hx y
     · have hk' := eLpNorm_fracLipKernel_le (μ := μ) hp₀ hp' hs (inv_nonneg.2 hδ.le) zero_le_one
       rw [Real.one_rpow, mul_one, Real.inv_rpow hδ.le, ← Real.rpow_neg hδ.le] at hk'
       rw [eLpNorm_const_smul, eLpNorm_indicator_eq_eLpNorm_restrict hU.nullMeasurableSet,
@@ -483,8 +502,7 @@ theorem fracDiffENorm_rpow_le_near_far_of_support_subset [Nontrivial E] (hp₀ :
   rw [eLpNorm_rpow_toReal_eq_lintegral hp₀ hp
     (measurable_fracLipKernel _ _ _ _).aestronglyMeasurable,
     ← lintegral_near_far_profile μ hs₀ hs₁ hq hR
-    (ENNReal.rpow_ne_top_of_nonneg hq.le ENNReal.coe_ne_top)
-    (ENNReal.rpow_ne_top_of_nonneg hq.le ENNReal.coe_ne_top)]
+    (by finiteness) (by finiteness)]
   exact lintegral_mono fun h ↦ by exact_mod_cast enorm_fracLipKernel_rpow_le hp₀ hp L (2 * M) h
 
 /-- **Finiteness for Lipschitz functions with support of finite measure**: if `g` is Lipschitz
@@ -495,11 +513,9 @@ theorem fracDiffENorm_lt_top_of_lipschitzWith (hp₀ : p ≠ 0) (hp : p ≠ ⊤)
     (hgM : ∀ x, ‖g x‖ ≤ M) {K : Set E} (hK : support g ⊆ K) (hKμ : μ K ≠ ⊤) :
     fracDiffENorm μ Ω p s g < ⊤ := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
-  refine (fracDiffENorm_le_univ g).trans_lt ((ENNReal.rpow_lt_top_iff_of_pos hq).1 ?_)
-  refine (fracDiffENorm_rpow_le_of_support_subset hp₀ hp hgL hgM hK).trans_lt ?_
-  refine ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofNat_lt_top hKμ.lt_top) ?_
-  exact ENNReal.rpow_lt_top_of_nonneg hq.le (eLpNorm_fracLipKernel_lt_top μ hp₀ hp hs₀ hs₁
-    L.coe_nonneg (2 * M).coe_nonneg).ne
+  have hk := (eLpNorm_fracLipKernel_lt_top μ hp₀ hp hs₀ hs₁ L.coe_nonneg (2 * M).coe_nonneg).ne
+  exact (fracDiffENorm_le_univ g).trans_lt ((ENNReal.rpow_lt_top_iff_of_pos hq).1
+    ((fracDiffENorm_rpow_le_of_support_subset hp₀ hp hgL hgM hK).trans_lt (by finiteness)))
 
 /-- **`C¹` functions with compact support** have finite Gagliardo seminorm: for
 `g ∈ C¹_c(E; G)`, every set `Ω`, `0 < p < ∞` and `0 < s < 1`, `[g]_{W^{s,p}(Ω)} < ∞`. -/
@@ -551,11 +567,7 @@ theorem fracDiffENorm_smul_lt_top_of_contDiff (hp : 1 ≤ p) (hp' : p ≠ ⊤) (
     fracDiffENorm μ Ω p s (fun x ↦ φ x • g x) < ⊤ := by
   obtain ⟨L, hL⟩ := exists_lipschitzOnWith_of_isBounded hΩ.closure hφ
   obtain ⟨M, hM⟩ := exists_norm_le_of_isBounded hΩ.closure hφ.continuous.continuousOn
-  have hae : ∀ᵐ x ∂μ.restrict Ω, x ∈ closure Ω := by
-    change μ.restrict Ω (closure Ω)ᶜ = 0
-    rw [Measure.restrict_apply isClosed_closure.measurableSet.compl]
-    exact measure_mono_null (fun x hx ↦ hx.1 (subset_closure hx.2)) measure_empty
-  exact fracDiffENorm_smul_lt_top_of_ae_mem hp hp' hs₀ hs₁ hae hL hM hg hgs hg₂
+  exact fracDiffENorm_smul_lt_top_of_ae_mem hp hp' hs₀ hs₁ ae_restrict_mem_closure hL hM hg hgs hg₂
 
 end Bounded
 

@@ -110,17 +110,12 @@ theorem weak_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω) (hC1 : PDERes
   have hG := hC1.setIntegral_mul_laplacian_add_inner_gradient_eq hb hO hΩO hv hu
   -- continuity of the ingredients on `O`
   have hvC : ContinuousOn v O := hv.continuousOn
-  have hgradu : ContinuousOn (fun y ↦ gradient u y) O :=
-    (InnerProductSpace.toDual ℝ E).symm.continuous.comp_continuousOn
-      (hu.continuousOn_fderiv_of_isOpen hO (by norm_num))
-  have hgradv : ContinuousOn (fun y ↦ gradient v y) O :=
-    (InnerProductSpace.toDual ℝ E).symm.continuous.comp_continuousOn
-      (hv.continuousOn_fderiv_of_isOpen hO le_rfl)
   -- the bulk integral: split and insert `Δu = f`
   have hI₁ : IntegrableOn (fun x ↦ v x * Δ u x) Ω :=
     integrableOn_of_continuousOn_closure hb hΩO (hvC.mul (hu.continuousOn_laplacian hO))
   have hI₂ : IntegrableOn (fun x ↦ ⟪gradient v x, gradient u x⟫) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO (hgradv.inner hgradu)
+    integrableOn_of_continuousOn_closure hb hΩO ((Neumann.continuousOn_gradient hO hv).inner
+      (Neumann.continuousOn_gradient hO (hu.of_le one_le_two)))
   have hL : ∫ x in Ω, (v x * Δ u x + ⟪gradient v x, gradient u x⟫)
       = (∫ x in Ω, f x * v x) + ∫ x in Ω, ⟪gradient u x, gradient v x⟫ := by
     rw [integral_add hI₁ hI₂]

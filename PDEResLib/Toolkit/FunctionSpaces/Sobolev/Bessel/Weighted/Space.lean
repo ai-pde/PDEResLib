@@ -128,16 +128,15 @@ theorem smulLeftCLM_bracketWeight_neg_smulLeftCLM_bracketWeight (ℓ : ℝ) (f :
 theorem smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight_neg (ℓ : ℝ) (f : 𝓢'(E, F)) :
     smulLeftCLM F (bracketWeight ℓ) (smulLeftCLM F (bracketWeight (-ℓ)) f) = f := by simp
 
-/-- On Schwartz functions, multiplication by a function of temperate growth (for instance the
-weight `⟨v⟩^ℓ`) is the Schwartz-space multiplication. -/
-theorem smulLeftCLM_coe_schwartz [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    {g : E → ℂ} (hg : g.HasTemperateGrowth) (f : 𝓢(E, F)) :
-    smulLeftCLM F g (f : 𝓢'(E, F)) = ((SchwartzMap.smulLeftCLM F g f : 𝓢(E, F)) : 𝓢'(E, F)) := by
-  ext u
-  rw [smulLeftCLM_apply_apply, SchwartzMap.coe_apply, SchwartzMap.coe_apply]
-  congr 1 with x
-  rw [SchwartzMap.smulLeftCLM_apply_apply hg, SchwartzMap.smulLeftCLM_apply_apply hg, smul_smul,
-    smul_eq_mul, mul_comm]
+/-- `SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ)) (SchwartzMap.smulLeftCLM F (bracketWeight ℓ)
+f)` equals `f`. -/
+theorem smulLeftCLM_bracketWeight_neg_smulLeftCLM_bracketWeight_schwartz
+    (ℓ : ℝ) (f : 𝓢(E, F)) :
+    SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ)) (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) f)
+      = f := by
+  rw [SchwartzMap.smulLeftCLM_smulLeftCLM_apply (hasTemperateGrowth_bracketWeight (-ℓ))
+    (hasTemperateGrowth_bracketWeight ℓ), bracketWeight_mul_bracketWeight, neg_add_cancel,
+    bracketWeight_zero, SchwartzMap.smulLeftCLM_const, one_smul, ContinuousLinearMap.id_apply]
 
 end Distribution
 
@@ -459,15 +458,10 @@ instance instCompleteSpace : CompleteSpace (WeightedBesselPotentialSpace E F m �
 
 /-- The underlying tempered distribution depends continuously on `u ∈ H^{m,p}_ℓ`. -/
 theorem continuous_toDistribution :
-    Continuous (toDistribution : WeightedBesselPotentialSpace E F m ℓ p → 𝓢'(E, F)) := by
-  have h : (toDistribution : WeightedBesselPotentialSpace E F m ℓ p → 𝓢'(E, F)) =
-      smulLeftCLM F (bracketWeight (-ℓ)) ∘ BesselPotentialSpace.toDistribution ∘
-        toBesselₗᵢ E F m ℓ p := by
-    funext u
-    simp
-  rw [h]
-  exact (smulLeftCLM F (bracketWeight (-ℓ))).continuous.comp
-    (BesselPotentialSpace.continuous_toDistribution.comp (toBesselₗᵢ E F m ℓ p).continuous)
+    Continuous (toDistribution : WeightedBesselPotentialSpace E F m ℓ p → 𝓢'(E, F)) :=
+  ((smulLeftCLM F (bracketWeight (-ℓ))).continuous.comp
+    (BesselPotentialSpace.continuous_toDistribution.comp
+      (toBesselₗᵢ E F m ℓ p).continuous)).congr fun u ↦ by simp
 
 end Normed
 
@@ -645,22 +639,10 @@ theorem dualPairing_ofSchwartz (f g : 𝓢(E, F')) :
   rw [dualPairing, toBessel_ofSchwartz, toBessel_ofSchwartz,
     BesselPotentialSpace.besselLp_ofSchwartz, BesselPotentialSpace.besselLp_ofSchwartz,
     ← SchwartzMap.inner_fourier_toL2_eq, SchwartzMap.inner_toL2_toL2_eq (μ := volume)]
-  have h1 : ∀ ξ, inner ℂ (𝓕 (SchwartzMap.fourierMultiplierCLM F' (bracketWeight m)
-      (SchwartzMap.smulLeftCLM F' (bracketWeight ℓ) f)) ξ)
-      (𝓕 (SchwartzMap.fourierMultiplierCLM F' (bracketWeight (-m))
-        (SchwartzMap.smulLeftCLM F' (bracketWeight (-ℓ)) g)) ξ) =
-      inner ℂ (𝓕 (SchwartzMap.smulLeftCLM F' (bracketWeight ℓ) f) ξ)
-        (𝓕 (SchwartzMap.smulLeftCLM F' (bracketWeight (-ℓ)) g) ξ) := fun ξ ↦ by
-    rw [fourier_fourierMultiplierCLM_bracketWeight, fourier_fourierMultiplierCLM_bracketWeight,
-      inner_bracketWeight_smul_bracketWeight_neg_smul]
-  have e : ∀ s : ℝ, (fun ξ : E ↦ (((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ)) = bracketWeight s :=
-    fun s ↦ rfl
-  simp only [e]
-  rw [integral_congr_ae (Filter.Eventually.of_forall h1),
-    SchwartzMap.integral_inner_fourier_fourier]
-  congr 1 with x
-  rw [SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_bracketWeight ℓ),
-    SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_bracketWeight (-ℓ)),
+  simp_rw [← bracketWeight_def, fourier_fourierMultiplierCLM_bracketWeight,
+    inner_bracketWeight_smul_bracketWeight_neg_smul]
+  rw [SchwartzMap.integral_inner_fourier_fourier]
+  simp_rw [SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_bracketWeight _),
     inner_bracketWeight_smul_bracketWeight_neg_smul]
 
 end InnerProduct

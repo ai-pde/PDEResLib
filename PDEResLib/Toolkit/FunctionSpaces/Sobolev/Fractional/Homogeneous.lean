@@ -304,6 +304,20 @@ theorem homogeneousWspENorm_sub_le (hs : 1 ≤ s) (hp : 1 ≤ p) (f g : E → F)
 
 /-! #### Relation with `MemWsp` -/
 
+/-- The seminorm of the top-order weak derivative in the operator norm is at most the homogeneous
+seminorm, which is measured in the Frobenius norm: `[D^k f]_{W^{σ,p}(Ω)} ≤ [f]_{s,p}` for
+`f ∈ W^{k,p}(Ω)`, `s = k + σ` noninteger. -/
+theorem MemWkp.fracDiffENorm_weakIteratedFDeriv_le_homogeneousWspENorm
+    (h : MemWkp μ Ω p ⌊s⌋₊ f) (hs : Int.fract s ≠ 0) :
+    fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω ⌊s⌋₊ f) ≤
+      homogeneousWspENorm μ Ω p s f := by
+  rw [homogeneousWspENorm_of_fract_ne_zero hs ⟨_, h.hasWeakFTaylorSeriesUpTo⟩]
+  refine (fracDiffENorm_le_mul_of_norm_sub_le (C := 1)
+    ((h.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun x y ↦
+    ?_).trans_eq (one_mul _)
+  rw [← toFrobenius_sub, NNReal.coe_one, one_mul]
+  exact norm_le_norm_toFrobenius _
+
 /-- **`W^{s,p}(Ω)` through the homogeneous seminorm**: `f ∈ W^{s,p}(Ω)` iff `f ∈ W^{⌊s⌋₊,p}(Ω)` and
 `homogeneousWspENorm μ Ω p s f < ∞` (the operator and Frobenius norms of `D^k f` are
 equivalent). -/
@@ -312,23 +326,14 @@ theorem memWsp_iff_memWkp_and_homogeneousWspENorm_lt_top :
   by_cases hσ : Int.fract s = 0
   · rw [memWsp_iff_of_fract_eq_zero hσ, homogeneousWspENorm_of_fract_eq_zero hσ]
     exact ⟨fun h ↦ ⟨h, h.homogeneousWkpENorm_lt_top le_rfl⟩, fun h ↦ h.1⟩
-  refine ⟨fun h ↦ ⟨h.1, ?_⟩, fun h ↦ ⟨h.1, fun _ ↦ ?_⟩⟩
-  · rw [homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, h.1.hasWeakFTaylorSeriesUpTo⟩]
-    let C : ℝ≥0 := ⟨√((Module.finrank ℝ E : ℝ) ^ ⌊s⌋₊), Real.sqrt_nonneg _⟩
-    refine (fracDiffENorm_le_mul_of_norm_sub_le (C := C)
-      ((continuous_toFrobenius.comp_aestronglyMeasurable
-        (h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _) fun x y ↦
-        ?_).trans_lt
-      (ENNReal.mul_lt_top ENNReal.coe_lt_top (h.2 hσ))
-    exact norm_toFrobenius_le _
-  · have h₂ := h.2
-    rw [homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, h.1.hasWeakFTaylorSeriesUpTo⟩] at h₂
-    refine (fracDiffENorm_le_mul_of_norm_sub_le (C := 1)
-      ((h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun x y ↦
-      ?_).trans_lt
-      (by simpa using h₂)
-    rw [← toFrobenius_sub, NNReal.coe_one, one_mul]
-    exact norm_le_norm_toFrobenius _
+  refine ⟨fun h ↦ ⟨h.1, ?_⟩, fun h ↦ ⟨h.1, fun _ ↦
+    (h.1.fracDiffENorm_weakIteratedFDeriv_le_homogeneousWspENorm hσ).trans_lt h.2⟩⟩
+  rw [homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, h.1.hasWeakFTaylorSeriesUpTo⟩]
+  let C : ℝ≥0 := ⟨√((Module.finrank ℝ E : ℝ) ^ ⌊s⌋₊), Real.sqrt_nonneg _⟩
+  exact (fracDiffENorm_le_mul_of_norm_sub_le (C := C)
+    ((continuous_toFrobenius.comp_aestronglyMeasurable
+      (h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _)
+    fun x y ↦ norm_toFrobenius_le _).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top (h.2 hσ))
 
 /-- `W^{s,p}(Ω)` is contained in the homogeneous space of order `s`. -/
 theorem MemWsp.homogeneousWspENorm_lt_top (h : MemWsp μ Ω p s f) :

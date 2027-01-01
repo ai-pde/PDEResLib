@@ -51,18 +51,12 @@ theorem eNorm_average_sub_average_two_pow_le {b : EuclideanSpace ℝ (Fin n) →
       rw [pow_succ', mul_assoc, volume_cube_mul c c zero_le_two hRk.le, ENNReal.ofReal_ofNat]
     have h2 : (volume (cube c (2 ^ k * R)))⁻¹ * (volume (cube c (2 ^ (k + 1) * R)) *
         meanOsc b (cube c (2 ^ (k + 1) * R))) ≤ 2 ^ n * seminorm b := by
-      calc _ = 2 ^ n * ((volume (cube c (2 ^ k * R)))⁻¹ * volume (cube c (2 ^ k * R))) *
-            meanOsc b (cube c (2 ^ (k + 1) * R)) := by rw [hvol]; ring
-        _ = 2 ^ n * meanOsc b (cube c (2 ^ (k + 1) * R)) := by
-            rw [ENNReal.inv_mul_cancel (volume_cube_pos c hRk).ne' (volume_cube_ne_top c _),
-              mul_one]
-        _ ≤ _ := by gcongr; exact meanOsc_le_seminormOn hRk' (subset_univ _)
-    calc _ = ‖((⨍ y in cube c R, b y) - ⨍ y in cube c (2 ^ k * R), b y) +
-          ((⨍ y in cube c (2 ^ k * R), b y) - ⨍ y in cube c (2 ^ (k + 1) * R), b y)‖ₑ := by
-          rw [sub_add_sub_cancel]
-      _ ≤ _ := eNorm_add_le _ _
-      _ ≤ k * (2 ^ n * seminorm b) + 2 ^ n * seminorm b := add_le_add ih (h1.trans h2)
-      _ = _ := by push_cast; ring
+      rw [ENNReal.inv_mul_le_iff (volume_cube_pos c hRk).ne' (volume_cube_ne_top c _), hvol,
+        mul_comm (2 ^ n), mul_assoc]
+      gcongr
+      exact meanOsc_le_seminormOn hRk' (subset_univ _)
+    rw [← sub_add_sub_cancel _ (⨍ y in cube c (2 ^ k * R), b y)]
+    exact (eNorm_add_le _ _).trans ((add_le_add ih (h1.trans h2)).trans_eq (by push_cast; ring))
 
 /-- **Oscillation on dilated cubes**: `∫_{2ᵏQ} |b - b_Q|^q ≤ C ((k + 1) ‖b‖)^q |2ᵏQ|`. -/
 theorem exists_lintegral_sub_average_rpow_le (n : ℕ) {q : ℝ} (hq : 1 ≤ q) :
@@ -83,14 +77,10 @@ theorem exists_lintegral_sub_average_rpow_le (n : ℕ) {q : ℝ} (hq : 1 ≤ q) 
   set S := seminorm b
   set a := ⨍ y in Q, b y
   have h1 : ∫⁻ x in Q, ‖b x - a‖ₑ ^ q ≤ (ENNReal.ofReal A * S) ^ q * volume Q := by
-    have h2 := hA b c _ hRk ⟨fun c' r' _ _ ↦ hb.integrableOn_cube c' r',
-      (seminormOn_mono (subset_univ _)).trans_lt hb.seminormOn_lt_top⟩
-    have h3 : (⨍⁻ x in Q, ‖b x - a‖ₑ ^ q ∂volume) ≤ (ENNReal.ofReal A * S) ^ q := by
-      have h4 := ENNReal.rpow_le_rpow (h2.trans (mul_le_mul_right
-        (seminormOn_mono (f := b) (subset_univ Q)) _)) hq0.le
-      rwa [← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne', ENNReal.rpow_one] at h4
-    rw [setLAverage_eq] at h3
-    exact (ENNReal.div_le_iff hV0 hVt).1 h3
+    have h2 := (hA b c _ hRk ⟨fun c' r' _ _ ↦ hb.integrableOn_cube c' r',
+      (seminormOn_mono (subset_univ _)).trans_lt hb.seminormOn_lt_top⟩).trans
+        (mul_le_mul_right (seminormOn_mono (f := b) (subset_univ Q)) _)
+    rwa [one_div, ENNReal.rpow_inv_le_iff hq0, setLAverage_eq, ENNReal.div_le_iff hV0 hVt] at h2
   have h2 : ‖a - ⨍ y in cube c R, b y‖ₑ ≤ k * (2 ^ n * S) := by
     rw [← eNorm_neg, neg_sub]
     exact eNorm_average_sub_average_two_pow_le hb c hR k

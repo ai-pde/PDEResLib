@@ -95,27 +95,21 @@ theorem HasUniformInteriorShift.of_convex {Ω : Set E} (hΩc : Convex ℝ Ω)
     HasUniformInteriorShift Ω := by
   obtain ⟨R₁, hR₁⟩ := (isBounded_iff_subset_closedBall c).1 hΩb
   refine ⟨R₁ / r, r, hr, fun ρ hρ hρr x hx ↦ ⟨x + (ρ / r) • (c - x), fun z hz ↦ ?_, ?_⟩⟩
-  · set t := ρ / r with ht
+  · set t := ρ / r
     have ht0 : 0 < t := div_pos hρ hr
-    have ht1 : t ≤ 1 := (div_le_one hr).2 hρr
     have hw : c + t⁻¹ • (z - (x + t • (c - x))) ∈ Ω := by
       refine hcr ?_
-      rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
-        abs_of_pos (inv_pos.2 ht0), ht, inv_div]
-      rw [mem_closedBall, dist_eq_norm] at hz
-      calc r / ρ * ‖z - (x + t • (c - x))‖ ≤ r / ρ * ρ :=
-            mul_le_mul_of_nonneg_left hz (div_nonneg hr.le hρ.le)
-        _ = r := div_mul_cancel₀ r hρ.ne'
-    have h := hΩc hx hw (sub_nonneg.2 ht1) ht0.le (sub_add_cancel 1 t)
-    convert h using 1
-    rw [smul_add, smul_smul, mul_inv_cancel₀ ht0.ne', one_smul]
+      rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_smul, norm_inv,
+        Real.norm_of_nonneg ht0.le, inv_mul_le_iff₀ ht0, div_mul_cancel₀ ρ hr.ne']
+      exact mem_closedBall_iff_norm.1 hz
+    convert hΩc hx hw (sub_nonneg.2 ((div_le_one hr).2 hρr)) ht0.le (sub_add_cancel 1 t) using 1
+    rw [smul_add, smul_inv_smul₀ ht0.ne']
     module
-  · rw [sub_add_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg (div_nonneg hρ.le hr.le),
-      div_mul_eq_mul_div, div_mul_eq_mul_div, mul_comm R₁ ρ]
-    have hxc : ‖c - x‖ ≤ R₁ := by
-      rw [← dist_eq_norm, dist_comm]
-      exact hR₁ hx
-    exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hxc hρ.le) hr.le
+  · rw [sub_add_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg (by positivity)]
+    calc ρ / r * ‖c - x‖ ≤ ρ / r * R₁ := by
+          gcongr
+          exact mem_closedBall_iff_norm'.1 (hR₁ hx)
+      _ = R₁ / r * ρ := by ring
 
 /-- **Bounded convex open sets** have the uniform interior shift property. -/
 theorem HasUniformInteriorShift.of_isOpen_convex {Ω : Set E} (hΩo : IsOpen Ω)
@@ -203,24 +197,18 @@ theorem exists_measurable_index {N : ℕ} (A : Fin N → Set α) (hA : ∀ i, Me
     ∃ j : α → Fin (N + 1), Measurable j ∧
       ∀ x, (∃ i, x ∈ A i) → ∃ i, x ∈ A i ∧ j x = Fin.castSucc i := by
   classical
-  let P : α → ℕ → Prop := fun x k ↦ N ≤ k ∨ ∃ h : k < N, x ∈ A ⟨k, h⟩
-  have hP : ∀ x, ∃ k, P x k := fun x ↦ ⟨N, Or.inl le_rfl⟩
-  have hm : ∀ k, MeasurableSet {x | P x k} := by
-    intro k
-    by_cases hk : N ≤ k
+  let P : α → ℕ → Prop := fun x k ↦ ∀ h : k < N, x ∈ A ⟨k, h⟩
+  have hP : ∀ x, ∃ k, P x k := fun x ↦ ⟨N, fun h ↦ absurd h (lt_irrefl N)⟩
+  have hm : ∀ k, MeasurableSet {x | P x k} := fun k ↦ by
+    by_cases hk : k < N
+    · simpa [P, hk] using hA ⟨k, hk⟩
     · simp [P, hk]
-    · have h : {x | P x k} = A ⟨k, not_le.1 hk⟩ := by
-        simp [P, hk, not_le.1 hk]
-      rw [h]
-      exact hA _
   refine ⟨fun x ↦ ⟨min (Nat.find (hP x)) N, by omega⟩,
     (measurable_from_nat (f := fun k : ℕ ↦ (⟨min k N, by omega⟩ : Fin (N + 1)))).comp
       (measurable_find hP hm), ?_⟩
   rintro x ⟨i, hi⟩
-  have hlt : Nat.find (hP x) < N := (Nat.find_min' (hP x) (Or.inr ⟨i.isLt, hi⟩)).trans_lt i.isLt
-  obtain h | ⟨h, hx⟩ := Nat.find_spec (hP x)
-  · omega
-  · exact ⟨⟨_, h⟩, hx, Fin.ext (by simp [min_eq_left hlt.le])⟩
+  have hlt : Nat.find (hP x) < N := (Nat.find_min' (hP x) fun _ ↦ hi).trans_lt i.isLt
+  exact ⟨⟨_, hlt⟩, Nat.find_spec (hP x) hlt, Fin.ext (by simp [min_eq_left hlt.le])⟩
 
 end Index
 
@@ -233,57 +221,39 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   {Ω : Set E} {p : ℝ≥0∞} [Fact (1 ≤ p)] {σ : ℝ}
 
-/-- **The fractional Rellich theorem, total boundedness**: let `Ω` be bounded, measurable and have
-the uniform interior shift property, `1 ≤ p < ∞`, `σ > 0`, `F` finite-dimensional and `M : ℝ`.
-The `Lᵖ(Ω)`-classes of the functions `f` with `‖f‖_{Lᵖ(Ω)} ≤ M` and `[f]_{W^{σ,p}(Ω)} ≤ M` form a
-totally bounded subset of `Lᵖ(Ω; F)`. -/
-theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : MeasurableSet Ω)
-    (hΩb : Bornology.IsBounded Ω) (hΩ : HasUniformInteriorShift Ω) (hσ : 0 < σ) (M : ℝ) :
-    TotallyBounded {u : Lp F p (μ.restrict Ω) | ∃ f : E → F,
-      eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
-      fracDiffENorm μ Ω p σ f ≤ ENNReal.ofReal M ∧ u =ᵐ[μ.restrict Ω] f} := by
+/-- If every point of a bounded set `Ω` has distance at most `R ρ` from the centre of a ball of
+radius `ρ` in `Ω`, then there is a totally bounded set `T` of `Lᵖ(Ω)` such that each `u` with
+`‖u‖_{Lᵖ(Ω)} ≤ M` has some `a ∈ T` with
+`‖u - a‖ᵖ ≤ (R + 2) ^ (n + σ p) ρ ^ (σ p) / μ(B₁) [u]_{σ, p}ᵖ`. -/
+private theorem exists_totallyBounded_forall_exists_eLpNorm_sub_rpow_le (hp : p ≠ ∞)
+    (hΩm : MeasurableSet Ω) (hΩb : Bornology.IsBounded Ω) (hσ : 0 ≤ σ) (M : ℝ) {R ρ : ℝ}
+    (hR : 0 ≤ R) (hρ : 0 < ρ) (hΩ : ∀ x ∈ Ω, ∃ y, closedBall y ρ ⊆ Ω ∧ ‖x - y‖ ≤ R * ρ) :
+    ∃ T : Set (Lp F p (μ.restrict Ω)), TotallyBounded T ∧ ∀ u : Lp F p (μ.restrict Ω),
+      eLpNorm u p (μ.restrict Ω) ≤ ENNReal.ofReal M → ∃ a ∈ T,
+        eLpNorm (⇑u - ⇑a) p (μ.restrict Ω) ^ p.toReal ≤
+          ENNReal.ofReal ((R + 1 + 1) ^ (Module.finrank ℝ E + σ * p.toReal) *
+            ρ ^ (σ * p.toReal)) / μ (closedBall (0 : E) 1) *
+              fracDiffENorm μ Ω p σ u ^ p.toReal := by
   have hp1 : 1 ≤ p := Fact.out
-  have hq : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
-  have hσq : 0 < σ * p.toReal := by positivity
-  obtain ⟨R₀, ρ₀, hρ₀, hsh⟩ := hΩ
-  set R := max R₀ 0
   have : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩb.measure_lt_top.ne
-  have hm0 : μ (closedBall (0 : E) 1) ≠ 0 := (measure_closedBall_pos μ 0 one_pos).ne'
-  refine totallyBounded_of_forall_exists_dist_lt fun ε hε ↦ ?_
-  -- the scale `ρ`
-  have hlim : Tendsto (fun ρ : ℝ ↦ ENNReal.ofReal ((R + 1 + 1) ^ (Module.finrank ℝ E +
-      σ * p.toReal) * ρ ^ (σ * p.toReal)) / μ (closedBall (0 : E) 1) *
-        ENNReal.ofReal M ^ p.toReal) (𝓝[>] 0) (𝓝 0) := by
-    have h := (ENNReal.tendsto_ofReal (((Real.continuousAt_rpow_const 0 (σ * p.toReal)
-      (Or.inr hσq.le)).tendsto).const_mul ((R + 1 + 1) ^ (Module.finrank ℝ E +
-        σ * p.toReal)))).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
-    rw [Real.zero_rpow hσq.ne', mul_zero, ENNReal.ofReal_zero] at h
-    simpa using ENNReal.Tendsto.mul_const (ENNReal.Tendsto.div_const h (Or.inr hm0))
-      (Or.inr (by finiteness : ENNReal.ofReal M ^ p.toReal ≠ ⊤))
-  obtain ⟨ρ, hρε, hρ, hρρ₀⟩ := ((hlim.eventually (gt_mem_nhds (ENNReal.rpow_pos
-    (ENNReal.ofReal_pos.2 hε) ENNReal.ofReal_ne_top : 0 < ENNReal.ofReal ε ^ p.toReal))).and
-      (Ioc_mem_nhdsGT hρ₀)).exists
-  -- a finite cover of `Ω` by balls of radius `ρ` centred in `Ω`, and the shifted centres
   obtain ⟨t, htΩ, htf, hcov⟩ := finite_approx_of_totallyBounded
     (hΩb.isCompact_closure.totallyBounded.subset subset_closure) ρ hρ
   obtain ⟨N, xs, -, rfl⟩ := htf.fin_param
-  choose ys hysΩ hxys using fun i ↦ hsh ρ hρ hρρ₀ (xs i) (htΩ (mem_range_self i))
+  choose ys hysΩ hxys using fun i ↦ hΩ (xs i) (htΩ (mem_range_self i))
   obtain ⟨j, hj, hjcov⟩ := exists_measurable_index (fun i ↦ ball (xs i) ρ)
     fun _ ↦ measurableSet_ball
-  -- the step functions on the partition defined by `j`, a finite-dimensional space
+  -- the functions which are constant on each level set of the index `j`
   have hmem : ∀ c : Fin (N + 1) → F, MemLp (fun x ↦ c (j x)) p (μ.restrict Ω) := fun c ↦
     MemLp.of_bound (StronglyMeasurable.of_discrete.comp_measurable hj).aestronglyMeasurable ‖c‖
       (ae_of_all _ fun x ↦ norm_le_pi_norm c (j x))
   let Φ : (Fin (N + 1) → F) →ₗ[ℝ] Lp F p (μ.restrict Ω) :=
     { toFun := fun c ↦ (hmem c).toLp _, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-  -- the averages over the shifted balls, and their uniform bound
   set K : ℝ≥0∞ := (μ (closedBall (0 : E) ρ))⁻¹ ^ p.toReal⁻¹ * ENNReal.ofReal M
   have hK : K ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by positivity)
     (ENNReal.inv_ne_top.2 (measure_closedBall_pos μ 0 hρ).ne')) ENNReal.ofReal_ne_top
   refine ⟨Φ '' closedBall 0 K.toReal, ((isCompact_closedBall _ _).image
-    Φ.continuous_of_finiteDimensional).totallyBounded, fun u ⟨f, hf, hfs, huf⟩ ↦ ?_⟩
-  rw [← eLpNorm_congr_ae huf] at hf
-  rw [← fracDiffENorm_congr_ae huf] at hfs
+    Φ.continuous_of_finiteDimensional).totallyBounded, fun u hu ↦ ?_⟩
+  -- `u` is approximated by its averages over the balls of radius `ρ` around the points `ys i`
   set a : Fin (N + 1) → F := Fin.snoc (fun i : Fin N ↦ ⨍ z in closedBall (ys i) ρ, u z ∂μ) 0
     with ha
   refine ⟨Φ a, mem_image_of_mem _ ?_, ?_⟩
@@ -294,22 +264,53 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
       (measure_closedBall_pos μ _ hρ).ne' measure_closedBall_lt_top.ne
       ((Lp.memLp u).integrableOn_of_subset hp1 (hysΩ i) measure_closedBall_lt_top.ne)
       hp1 hp).trans ?_)
-    simpa [Measure.addHaar_closedBall_center] using mul_le_mul' le_rfl hf
-  -- the distance from `u` to its step function
-  have happ := eLpNorm_sub_rpow_le_fracDiffENorm (μ := μ) hp1 hp hΩm hσ.le (Lp.memLp u)
-    (hmem a).aestronglyMeasurable (by positivity : 0 ≤ R + 1) hρ fun x hx ↦ by
-      obtain ⟨_, ⟨i, rfl⟩, hxy⟩ := mem_iUnion₂.1 (hcov hx)
-      obtain ⟨i', hi', hji'⟩ := hjcov x ⟨i, hxy⟩
-      refine ⟨ys i', hysΩ i', ?_, by simp only [ha, hji', Fin.snoc_castSucc]⟩
-      rw [mem_ball, dist_eq_norm] at hi'
-      calc ‖x - ys i'‖ = ‖(x - xs i') + (xs i' - ys i')‖ := by rw [sub_add_sub_cancel]
-        _ ≤ ρ + R₀ * ρ := (norm_add_le _ _).trans (add_le_add hi'.le (hxys i'))
-        _ ≤ (R + 1) * ρ := by nlinarith [le_max_left R₀ 0]
-  have hlt := (happ.trans (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow hfs hq.le))).trans_lt hρε
-  rw [ENNReal.rpow_lt_rpow_iff hq] at hlt
-  rw [show Φ a = (hmem a).toLp _ from rfl, Lp.dist_def,
+    simpa [Measure.addHaar_closedBall_center] using mul_le_mul' le_rfl hu
+  rw [show Φ a = (hmem a).toLp _ from rfl,
     eLpNorm_congr_ae (EventuallyEq.rfl.sub (hmem a).coeFn_toLp)]
-  exact ENNReal.toReal_lt_of_lt_ofReal hlt
+  refine eLpNorm_sub_rpow_le_fracDiffENorm hp1 hp hΩm hσ (Lp.memLp u)
+    (hmem a).aestronglyMeasurable (by positivity) hρ fun x hx ↦ ?_
+  obtain ⟨_, ⟨i, rfl⟩, hxy⟩ := mem_iUnion₂.1 (hcov hx)
+  obtain ⟨i', hi', hji'⟩ := hjcov x ⟨i, hxy⟩
+  refine ⟨ys i', hysΩ i', ?_, by simp only [ha, hji', Fin.snoc_castSucc]⟩
+  linarith [norm_sub_le_norm_sub_add_norm_sub x (xs i') (ys i'), hxys i', mem_ball_iff_norm.1 hi']
+
+/-- **The fractional Rellich theorem, total boundedness**: let `Ω` be bounded, measurable and have
+the uniform interior shift property, `1 ≤ p < ∞`, `σ > 0`, `F` finite-dimensional and `M : ℝ`.
+The `Lᵖ(Ω)`-classes of the functions `f` with `‖f‖_{Lᵖ(Ω)} ≤ M` and `[f]_{W^{σ,p}(Ω)} ≤ M` form a
+totally bounded subset of `Lᵖ(Ω; F)`. -/
+theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : MeasurableSet Ω)
+    (hΩb : Bornology.IsBounded Ω) (hΩ : HasUniformInteriorShift Ω) (hσ : 0 < σ) (M : ℝ) :
+    TotallyBounded {u : Lp F p (μ.restrict Ω) | ∃ f : E → F,
+      eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
+      fracDiffENorm μ Ω p σ f ≤ ENNReal.ofReal M ∧ u =ᵐ[μ.restrict Ω] f} := by
+  have hq : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp
+  have hσq : 0 < σ * p.toReal := by positivity
+  obtain ⟨R₀, ρ₀, hρ₀, hsh⟩ := hΩ
+  set R := max R₀ 0
+  refine totallyBounded_of_forall_exists_dist_lt fun ε hε ↦ ?_
+  have hlim : Tendsto (fun ρ : ℝ ↦ ENNReal.ofReal ((R + 1 + 1) ^ (Module.finrank ℝ E +
+      σ * p.toReal) * ρ ^ (σ * p.toReal)) / μ (closedBall (0 : E) 1) *
+        ENNReal.ofReal M ^ p.toReal) (𝓝[>] 0) (𝓝 0) := by
+    have h := (ENNReal.tendsto_ofReal (((Real.continuousAt_rpow_const 0 (σ * p.toReal)
+      (Or.inr hσq.le)).tendsto).const_mul ((R + 1 + 1) ^ (Module.finrank ℝ E +
+        σ * p.toReal)))).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
+    rw [Real.zero_rpow hσq.ne', mul_zero, ENNReal.ofReal_zero] at h
+    simpa using ENNReal.Tendsto.mul_const (ENNReal.Tendsto.div_const h
+      (Or.inr (measure_closedBall_pos μ 0 one_pos).ne'))
+      (Or.inr (by finiteness : ENNReal.ofReal M ^ p.toReal ≠ ⊤))
+  obtain ⟨ρ, hρε, hρ, hρρ₀⟩ := ((hlim.eventually (gt_mem_nhds (ENNReal.rpow_pos
+    (ENNReal.ofReal_pos.2 hε) ENNReal.ofReal_ne_top : 0 < ENNReal.ofReal ε ^ p.toReal))).and
+      (Ioc_mem_nhdsGT hρ₀)).exists
+  obtain ⟨T, hT, hTu⟩ := exists_totallyBounded_forall_exists_eLpNorm_sub_rpow_le (μ := μ) (F := F)
+    hp hΩm hΩb hσ.le M (le_max_right R₀ 0) hρ fun x hx ↦ (hsh ρ hρ hρρ₀ x hx).imp fun y hy ↦
+      ⟨hy.1, hy.2.trans (by gcongr; exact le_max_left _ _)⟩
+  refine ⟨T, hT, fun u ⟨f, hf, hfs, huf⟩ ↦ ?_⟩
+  rw [← eLpNorm_congr_ae huf] at hf
+  rw [← fracDiffENorm_congr_ae huf] at hfs
+  obtain ⟨a, haT, ha⟩ := hTu u hf
+  have hlt := (ha.trans (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow hfs hq.le))).trans_lt hρε
+  rw [ENNReal.rpow_lt_rpow_iff hq] at hlt
+  exact ⟨a, haT, by rw [Lp.dist_def]; exact ENNReal.toReal_lt_of_lt_ofReal hlt⟩
 
 /-- **The fractional Rellich theorem, sequence form**: let `Ω` be bounded, measurable and have the
 uniform interior shift property, `1 ≤ p < ∞`, `σ > 0` and `F` finite-dimensional. A sequence

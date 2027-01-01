@@ -357,17 +357,11 @@ theorem contDiff_inputField (hf : ContDiff ℝ 1 f) (hu : ContDiff ℝ 1 u) :
 theorem fderiv_inputField_comp_inl (hf : ContDiff ℝ 1 f) (hu : ContDiff ℝ 1 u) (y : E) (t : ℝ) :
     (fderiv ℝ (inputField f u) (y, 0, t)).comp (ContinuousLinearMap.inl ℝ E (ℝ × ℝ)) =
       (fderiv ℝ f (y, 0)).comp (ContinuousLinearMap.inl ℝ E ℝ) := by
-  have hg := contDiff_inputField hf hu
-  have h1 : HasFDerivAt (fun v : E ↦ inputField f u (v, 0, t))
-      ((fderiv ℝ (inputField f u) (y, 0, t)).comp (ContinuousLinearMap.inl ℝ E (ℝ × ℝ))) y :=
-    (hg.differentiable one_ne_zero _).hasFDerivAt.comp y (hasFDerivAt_prodMk_left y ((0:ℝ), t))
-  have h2 : HasFDerivAt (fun v : E ↦ inputField f u (v, 0, t))
-      ((fderiv ℝ f (y, 0)).comp (ContinuousLinearMap.inl ℝ E ℝ)) y := by
-    have : (fun v : E ↦ inputField f u (v, 0, t)) = fun v ↦ f (v, 0) := by
-      simp [inputField]
-    rw [this]
-    exact (hf.differentiable one_ne_zero _).hasFDerivAt.comp y (hasFDerivAt_prodMk_left y (0:ℝ))
-  exact h1.unique h2
+  have h1 := ((contDiff_inputField hf hu).differentiable one_ne_zero _).hasFDerivAt.comp y
+    (hasFDerivAt_prodMk_left y ((0 : ℝ), t))
+  have h2 := (hf.differentiable one_ne_zero _).hasFDerivAt.comp y
+    (hasFDerivAt_prodMk_left y (0 : ℝ))
+  exact h1.unique (h2.congr_of_eventuallyEq (.of_forall fun v ↦ by simp [inputField]))
 
 /-- `D₂ (inputField f u) (y, 0, t) · 1 = D₂ f (y, 0) · u(t)`. -/
 theorem fderiv_inputField_apply (hf : ContDiff ℝ 1 f) (hu : ContDiff ℝ 1 u) (y : E) (t : ℝ) :

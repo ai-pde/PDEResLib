@@ -16,21 +16,14 @@ theorem norm_sub_smul_le_mul_of_norm_fderiv_le {f : E → F} {x : E} {c M : ℝ}
     (hM : ∀ t ∈ Set.Icc c 1, ‖fderiv ℝ f (t • x)‖ ≤ M) :
     ‖f (c • x) - f x‖ ≤ M * ((1 - c) * ‖x‖) := by
   let L : ℝ →ₗ[ℝ] E := LinearMap.id.smulRight x
-  let S := L '' Set.Icc c 1
-  have hS : Convex ℝ S := (convex_Icc c 1).linear_image L
-  have hL (t : ℝ) : L t = t • x := rfl
-  have hx : x ∈ S := ⟨1, ⟨hc, le_rfl⟩, by rw [hL, one_smul]⟩
-  have hcx : c • x ∈ S := ⟨c, ⟨le_rfl, hc⟩, hL c⟩
-  have hd (y : E) (hy : y ∈ S) : DifferentiableAt ℝ f y := by
-    obtain ⟨t, ht, rfl⟩ := hy
-    exact hf t ht
-  have hb (y : E) (hy : y ∈ S) : ‖fderiv ℝ f y‖ ≤ M := by
-    obtain ⟨t, ht, rfl⟩ := hy
-    exact hM t ht
+  have hS : Convex ℝ (L '' Set.Icc c 1) := (convex_Icc c 1).linear_image L
+  have hx : x ∈ L '' Set.Icc c 1 := ⟨1, ⟨hc, le_rfl⟩, one_smul ℝ x⟩
+  have hcx : c • x ∈ L '' Set.Icc c 1 := ⟨c, ⟨le_rfl, hc⟩, rfl⟩
   have hdist : ‖c • x - x‖ = (1 - c) * ‖x‖ := by
     rw [← neg_sub, norm_neg, show x - c • x = (1 - c) • x by rw [sub_smul, one_smul],
       norm_smul, Real.norm_of_nonneg (sub_nonneg.mpr hc)]
-  simpa only [hdist] using hS.norm_image_sub_le_of_norm_fderiv_le hd hb hx hcx
+  simpa only [hdist] using hS.norm_image_sub_le_of_norm_fderiv_le
+    (Set.forall_mem_image.2 hf) (Set.forall_mem_image.2 hM) hx hcx
 
 end
 

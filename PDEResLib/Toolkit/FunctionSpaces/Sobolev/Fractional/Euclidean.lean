@@ -65,10 +65,9 @@ theorem fracDiffENorm_apply_single_le (D : EuclideanSpace ℝ (Fin n) →
     exact le_top
   have hDs : AEStronglyMeasurable (fracDiffQuot p σ fun x ↦ D x fun m ↦
       EuclideanSpace.single (s m) 1) ((μ.restrict Ω).prod (μ.restrict Ω)) := by
-    have h := ((ContinuousMultilinearMap.apply ℝ (fun _ : Fin k ↦ EuclideanSpace ℝ (Fin n)) F
+    exact ((ContinuousMultilinearMap.apply ℝ (fun _ : Fin k ↦ EuclideanSpace ℝ (Fin n)) F
       fun m ↦ EuclideanSpace.single (s m) 1).continuous.comp
         FrobeniusMultilinear.continuous_ofFrobenius).comp_aestronglyMeasurable hD
-    assumption
   refine (fracDiffENorm_le_mul_of_norm_sub_le (C := 1) hDs fun x y ↦ ?_).trans_eq (one_mul _)
   rw [NNReal.coe_one, one_mul, ← toFrobenius_sub, ← sub_apply]
   exact norm_apply_single_le_norm_toFrobenius _ s
@@ -98,8 +97,7 @@ theorem fracDiffENorm_toFrobenius_le_sum (hp : 1 ≤ p)
     ((continuous_toFrobenius.comp_aestronglyMeasurable hD).fracDiffQuot _ _)
     (fun s _ ↦ (ContinuousMultilinearMap.apply ℝ (fun _ : Fin k ↦ EuclideanSpace ℝ (Fin n)) F
       _).continuous.comp_aestronglyMeasurable hD) fun x y ↦ ?_
-  refine (norm_toFrobenius_le_sum_norm_apply_single _).trans_eq ?_
-  rfl
+  exact norm_toFrobenius_le_sum_norm_apply_single _
 
 end Family
 
@@ -113,19 +111,20 @@ variable {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [Compl
 
 open FrobeniusMultilinear
 
+/-- Every multi-index of order `k` is the multi-index of a family of `k` directions. -/
+private theorem exists_multiIndexOf_eq_of_mem_piAntidiag {k : ℕ} {α : Fin n → ℕ}
+    (hα : α ∈ piAntidiag univ k) : ∃ t : Fin k → Fin n, multiIndexOf t = α := by
+  obtain rfl := (mem_piAntidiag.1 hα).1
+  exact exists_multiIndexOf_eq α
+
 /-- The number of multi-indices of order `k` is at most the number `nᵏ` of tuples. -/
 private theorem card_piAntidiag_le (k : ℕ) :
     #(piAntidiag (univ : Finset (Fin n)) k) ≤ n ^ k := by
   have h : piAntidiag (univ : Finset (Fin n)) k ⊆
-      (univ : Finset (Fin k → Fin n)).image multiIndexOf := by
-    intro α hα
-    have key : ∀ j (α : Fin n → ℕ), ∑ i, α i = j → ∃ t : Fin j → Fin n, multiIndexOf t = α := by
-      rintro _ α rfl
-      exact exists_multiIndexOf_eq α
-    obtain ⟨t, ht⟩ := key k α (mem_piAntidiag.1 hα).1
-    exact mem_image.2 ⟨t, mem_univ _, ht⟩
-  refine (card_le_card h).trans (card_image_le.trans_eq ?_)
-  simp
+      (univ : Finset (Fin k → Fin n)).image multiIndexOf := fun α hα ↦
+    have ⟨t, ht⟩ := exists_multiIndexOf_eq_of_mem_piAntidiag hα
+    mem_image.2 ⟨t, mem_univ _, ht⟩
+  exact (card_le_card h).trans (card_image_le.trans_eq (by simp))
 
 /-- `[∂^α u]_{W^{σ,p}(Ω)} ≤ [|D^j u|_Frob]_{W^{σ,p}(Ω)}` for `|α| = j`, for every `u`. -/
 theorem fracDiffENorm_weakPartialDeriv_le {σ : ℝ} {j : ℕ} {α : Fin n → ℕ} (hα : ∑ i, α i = j) :
@@ -203,25 +202,6 @@ theorem homogeneousWspENorm_le_sum_fracDiffENorm_weakPartialDeriv (hp : 1 ≤ p)
 
 /-! ### `W^{s,p}` in coordinates -/
 
-/-- **The textbook definition of `W^{s,p}(Ω)` as a theorem**: for `1 ≤ p`, `s = k + σ`,
-`u ∈ W^{s,p}(Ω)` iff `u ∈ W^{k,p}(Ω)` and, if `σ ≠ 0`, `[∂^α u]_{W^{σ,p}(Ω)} < ∞` for all
-multi-indices `|α| = k`. -/
-theorem memWsp_iff_weakPartialDeriv (hp : 1 ≤ p) :
-    MemWsp μ Ω p s u ↔ MemWkp μ Ω p ⌊s⌋₊ u ∧ (Int.fract s ≠ 0 →
-      ∀ α ∈ piAntidiag univ ⌊s⌋₊,
-        fracDiffENorm μ Ω p (Int.fract s) (weakPartialDeriv μ Ω α u) < ⊤) := by
-  rw [memWsp_iff_memWkp_and_homogeneousWspENorm_lt_top]
-  refine and_congr_right fun h ↦ ⟨fun hH hs α hα ↦ ?_, fun hα ↦ ?_⟩
-  · exact (single_le_sum (fun _ _ ↦ bot_le) hα).trans_lt
-      ((sum_fracDiffENorm_weakPartialDeriv_le hs).trans_lt
-        (ENNReal.mul_lt_top (ENNReal.pow_lt_top (ENNReal.natCast_lt_top n)) hH))
-  · by_cases hs : Int.fract s = 0
-    · simpa [homogeneousWspENorm_of_fract_eq_zero hs] using h.homogeneousWkpENorm_lt_top le_rfl
-    refine (homogeneousWspENorm_le_sum_fracDiffENorm_weakPartialDeriv hp hs h).trans_lt
-      (ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-        (ENNReal.pow_lt_top (ENNReal.natCast_lt_top n))) ?_)
-    exact ENNReal.sum_lt_top.2 fun α hα' ↦ hα hs α hα'
-
 /-- **`W^{s,p}(Ω)` in coordinates** (ordered tuples): for `1 ≤ p`, `s = k + σ`,
 `u ∈ W^{s,p}(Ω)` iff `u ∈ W^{k,p}(Ω)` and, if `σ ≠ 0`, `[D^k u (e_s)]_{W^{σ,p}(Ω)} < ∞` for all
 tuples `s : Fin k → Fin n`. -/
@@ -240,6 +220,21 @@ theorem memWsp_iff_apply_single (hp : 1 ≤ p) :
     · simpa [homogeneousWspENorm_of_fract_eq_zero hs] using h.homogeneousWkpENorm_lt_top le_rfl
     exact (homogeneousWspENorm_le_sum_fracDiffENorm_apply_single hp hs h).trans_lt
       (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.sum_lt_top.2 fun t _ ↦ ht hs t))
+
+/-- **The textbook definition of `W^{s,p}(Ω)` as a theorem**: for `1 ≤ p`, `s = k + σ`,
+`u ∈ W^{s,p}(Ω)` iff `u ∈ W^{k,p}(Ω)` and, if `σ ≠ 0`, `[∂^α u]_{W^{σ,p}(Ω)} < ∞` for all
+multi-indices `|α| = k`. -/
+theorem memWsp_iff_weakPartialDeriv (hp : 1 ≤ p) :
+    MemWsp μ Ω p s u ↔ MemWkp μ Ω p ⌊s⌋₊ u ∧ (Int.fract s ≠ 0 →
+      ∀ α ∈ piAntidiag univ ⌊s⌋₊,
+        fracDiffENorm μ Ω p (Int.fract s) (weakPartialDeriv μ Ω α u) < ⊤) := by
+  rw [memWsp_iff_apply_single hp]
+  refine and_congr_right fun h ↦ forall_congr' fun hs ↦ ⟨fun ht α hα ↦ ?_, fun hα t ↦ ?_⟩
+  · obtain ⟨t, rfl⟩ := exists_multiIndexOf_eq_of_mem_piAntidiag hα
+    rw [fracDiffENorm_congr_ae (h.weakPartialDeriv_ae_eq t rfl le_rfl)]
+    exact ht t
+  · rw [← fracDiffENorm_congr_ae (h.weakPartialDeriv_ae_eq t rfl le_rfl)]
+    exact hα _ (mem_piAntidiag.2 ⟨sum_multiIndexOf t, fun _ _ ↦ mem_univ _⟩)
 
 end Homogeneous
 

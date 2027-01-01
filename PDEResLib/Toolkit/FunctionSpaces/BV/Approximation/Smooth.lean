@@ -288,31 +288,26 @@ theorem exists_contDiffOn_tendsto_variation (hu : MemLp u 1 (μ.restrict Ω)) :
   have he : Tendsto e atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
   choose g hgs hg1 hgv using fun n ↦ exists_contDiffOn_variation_le hu (he0 n)
   have hgm : ∀ n, MemLp (g n) 1 (μ.restrict Ω) := fun n ↦ by
-    have hm : AEStronglyMeasurable (g n) (μ.restrict Ω) :=
-      (hgs n).continuousOn.aestronglyMeasurable Ω.isOpen.measurableSet
     have hd : MemLp (g n - u) 1 (μ.restrict Ω) :=
       (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 ((hg1 n).trans_lt ENNReal.ofReal_lt_top)
     simpa using hd.add hu
-  have hL1 : Tendsto (fun n ↦ eLpNorm (g n - u) 1 (μ.restrict Ω)) atTop (𝓝 0) := by
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_ (fun _ ↦ zero_le) hg1
-    simpa [comp_def] using (ENNReal.continuous_ofReal.tendsto 0).comp he
+  have he' : Tendsto (fun n ↦ ENNReal.ofReal (e n)) atTop (𝓝 0) := by
+    simpa using ENNReal.tendsto_ofReal he
+  have hL1 := tendsto_nhds_bot_mono' he' hg1
   refine ⟨g, hgs, hgm, fun h n ↦ (hgv n).trans_lt (ENNReal.add_lt_top.2
     ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top h, ENNReal.ofReal_lt_top⟩), hL1, ?_⟩
   have hloc : ∀ {w : E → F}, MemLp w 1 (μ.restrict Ω) → LocallyIntegrableOn w Ω μ := fun hw ↦
     IntegrableOn.locallyIntegrableOn (memLp_one_iff_integrable.1 hw)
   have hlow : variation μ Ω u ≤ liminf (fun n ↦ variation μ Ω (g n)) atTop :=
     variation_le_liminf (fun n ↦ hloc (hgm n)) (hloc hu) fun K hK _ ↦
-      tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hL1 (fun _ ↦ zero_le)
-        fun n ↦ eLpNorm_mono_measure _ (Measure.restrict_mono hK le_rfl)
+      tendsto_nhds_bot_mono' hL1 fun n ↦ eLpNorm_mono_measure _ (Measure.restrict_mono hK le_rfl)
   have hup : Tendsto (fun n ↦ ENNReal.ofReal (1 + e n) * variation μ Ω u + ENNReal.ofReal (e n))
       atTop (𝓝 (variation μ Ω u)) := by
     have h1 : Tendsto (fun n ↦ ENNReal.ofReal (1 + e n)) atTop (𝓝 1) := by
-      simpa [comp_def] using (ENNReal.continuous_ofReal.tendsto (1 + 0)).comp (he.const_add 1)
-    have h2 : Tendsto (fun n ↦ ENNReal.ofReal (e n)) atTop (𝓝 0) := by
-      simpa [comp_def] using (ENNReal.continuous_ofReal.tendsto 0).comp he
-    simpa using (ENNReal.Tendsto.mul_const h1 (.inl one_ne_zero)).add h2
-  refine tendsto_of_le_liminf_of_limsup_le hlow ?_
-  exact (limsup_le_limsup (.of_forall hgv)).trans_eq hup.limsup_eq
+      simpa using ENNReal.tendsto_ofReal (he.const_add 1)
+    simpa using (ENNReal.Tendsto.mul_const h1 (.inl one_ne_zero)).add he'
+  exact tendsto_of_le_liminf_of_limsup_le hlow
+    ((limsup_le_limsup (.of_forall hgv)).trans_eq hup.limsup_eq)
 
 /-- **Functions of bounded variation are limits of smooth `W^{1,1}` functions**: for `u ∈ BV(Ω; F)`
 there are `gₙ ∈ C^∞(Ω; F) ∩ W^{1,1}(Ω; F)` with `gₙ → u` in `L¹(Ω)` and `|Dgₙ|(Ω) → |Du|(Ω)`. -/

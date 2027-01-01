@@ -66,48 +66,26 @@ theorem one_add_sq_rpow_add_mul_sq_le {s m c R r q : ℝ} (hm : 0 ≤ m) (hc : 0
     (1 + r ^ 2) ^ (s + m) * a ^ 2 ≤
       (1 + R ^ 2) ^ m * ((1 + r ^ 2) ^ s * a ^ 2) +
         2 ^ m / c ^ 2 * ((1 + r ^ 2) ^ s * (q * a) ^ 2) := by
-  set t : ℝ := 1 + r ^ 2 with ht
-  have htpos : 0 < t := by positivity
-  have hts : 0 ≤ t ^ s := Real.rpow_nonneg htpos.le s
+  have htpos : 0 < 1 + r ^ 2 := by positivity
   rw [Real.rpow_add htpos]
   by_cases hrR : R ≤ r
-  · -- high frequencies: `t^m ≤ 2^m r^{2m} ≤ (2^m / c²) q²`
-    have hr1 : 1 ≤ r := hR.trans hrR
-    have hq' := hq hrR
-    have h1 : t ≤ 2 * r ^ 2 := by
-      have : 1 ≤ r ^ 2 := one_le_pow₀ hr1
-      linarith
-    have h2 : t ^ m ≤ 2 ^ m * (r ^ m) ^ 2 := by
-      calc t ^ m ≤ (2 * r ^ 2) ^ m := Real.rpow_le_rpow htpos.le h1 hm
-        _ = 2 ^ m * (r ^ m) ^ 2 := by
-          rw [Real.mul_rpow (by norm_num) (by positivity), Real.rpow_pow_comm hr]
-    have h3 : r ^ m ≤ q / c := by
-      rw [le_div_iff₀ hc]; linarith
-    have h4 : (r ^ m) ^ 2 ≤ (q / c) ^ 2 :=
-      pow_le_pow_left₀ (Real.rpow_nonneg hr m) h3 2
-    have h5 : t ^ m ≤ 2 ^ m / c ^ 2 * q ^ 2 := by
-      calc t ^ m ≤ 2 ^ m * (r ^ m) ^ 2 := h2
-        _ ≤ 2 ^ m * (q / c) ^ 2 :=
-          mul_le_mul_of_nonneg_left h4 (Real.rpow_nonneg (by norm_num) m)
-        _ = 2 ^ m / c ^ 2 * q ^ 2 := by field_simp
-    have h6 : t ^ s * t ^ m * a ^ 2 ≤ 2 ^ m / c ^ 2 * (t ^ s * (q * a) ^ 2) := by
-      calc t ^ s * t ^ m * a ^ 2 ≤ t ^ s * (2 ^ m / c ^ 2 * q ^ 2) * a ^ 2 :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h5 hts) (by positivity)
-        _ = 2 ^ m / c ^ 2 * (t ^ s * (q * a) ^ 2) := by ring
-    have h7 : 0 ≤ (1 + R ^ 2) ^ m * (t ^ s * a ^ 2) :=
-      mul_nonneg (Real.rpow_nonneg (by positivity) m) (by positivity)
-    linarith
-  · -- low frequencies: `t^m ≤ (1 + R²)^m`
-    rw [not_le] at hrR
-    have h1 : t ≤ 1 + R ^ 2 := by simpa [ht] using pow_le_pow_left₀ hr hrR.le 2
-    have h2 : t ^ m ≤ (1 + R ^ 2) ^ m := Real.rpow_le_rpow htpos.le h1 hm
-    have h3 : t ^ s * t ^ m * a ^ 2 ≤ (1 + R ^ 2) ^ m * (t ^ s * a ^ 2) := by
-      calc t ^ s * t ^ m * a ^ 2 ≤ t ^ s * (1 + R ^ 2) ^ m * a ^ 2 :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h2 hts) (by positivity)
-        _ = (1 + R ^ 2) ^ m * (t ^ s * a ^ 2) := by ring
-    have h4 : 0 ≤ 2 ^ m / c ^ 2 * (t ^ s * (q * a) ^ 2) :=
-      mul_nonneg (div_nonneg (Real.rpow_nonneg (by norm_num) m) (by positivity)) (by positivity)
-    linarith
+  · -- High frequencies: `1 + r² ≤ 2r²`, and the symbol controls `rᵐ`.
+    have h1 : 1 + r ^ 2 ≤ 2 * r ^ 2 := by nlinarith
+    have h2 : (1 + r ^ 2) ^ m ≤ 2 ^ m / c ^ 2 * q ^ 2 :=
+      calc (1 + r ^ 2) ^ m ≤ (2 * r ^ 2) ^ m := Real.rpow_le_rpow htpos.le h1 hm
+        _ = 2 ^ m / c ^ 2 * (c * r ^ m) ^ 2 := by
+          rw [Real.mul_rpow zero_le_two (sq_nonneg r), ← Real.rpow_pow_comm hr]
+          field_simp
+        _ ≤ _ := by gcongr; exact hq hrR
+    calc (1 + r ^ 2) ^ s * (1 + r ^ 2) ^ m * a ^ 2
+        ≤ (1 + r ^ 2) ^ s * (2 ^ m / c ^ 2 * q ^ 2) * a ^ 2 := by gcongr
+      _ = 2 ^ m / c ^ 2 * ((1 + r ^ 2) ^ s * (q * a) ^ 2) := by ring
+      _ ≤ _ := le_add_of_nonneg_left (by positivity)
+  · -- Low frequencies: the weight `(1 + r²)ᵐ` is bounded by `(1 + R²)ᵐ`.
+    calc (1 + r ^ 2) ^ s * (1 + r ^ 2) ^ m * a ^ 2
+        ≤ (1 + r ^ 2) ^ s * (1 + R ^ 2) ^ m * a ^ 2 := by gcongr; exact (not_le.1 hrR).le
+      _ = (1 + R ^ 2) ^ m * ((1 + r ^ 2) ^ s * a ^ 2) := by ring
+      _ ≤ _ := le_add_of_nonneg_right (by positivity)
 
 variable {X F : Type*} [NormedAddCommGroup X] [MeasurableSpace X] [BorelSpace X]
   [NormedAddCommGroup F] [NormedSpace ℂ F]
@@ -131,18 +109,12 @@ theorem lintegral_rpow_add_mul_enorm_sq_le_of_multiplier {μ : Measure X} {s m c
       (hg.eNorm.pow_const 2)).const_mul _
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
     ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← lintegral_add_left' hmeas]
-  refine lintegral_mono_ae ?_
-  filter_upwards [hh] with ξ hξ
-  have hw : ∀ t : ℝ, 0 ≤ (1 + ‖ξ‖ ^ 2) ^ t := fun t ↦ Real.rpow_nonneg (by positivity) t
+  refine lintegral_mono_ae (hh.mono fun ξ hξ ↦ ?_)
   rw [hξ, ← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
-    ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul (hw _),
-    ← ENNReal.ofReal_mul (hw _), ← ENNReal.ofReal_mul (hw _),
-    ← ENNReal.ofReal_mul (Real.rpow_nonneg (by positivity) _),
-    ← ENNReal.ofReal_mul (div_nonneg (Real.rpow_nonneg (by norm_num) _) (by positivity)),
-    ← ENNReal.ofReal_add (mul_nonneg (Real.rpow_nonneg (by positivity) _)
-      (mul_nonneg (hw _) (by positivity)))
-      (mul_nonneg (div_nonneg (Real.rpow_nonneg (by norm_num) _) (by positivity))
-        (mul_nonneg (hw _) (by positivity))), norm_smul]
+    ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul (by positivity),
+    ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+    ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+    ← ENNReal.ofReal_add (by positivity) (by positivity), norm_smul]
   exact ENNReal.ofReal_le_ofReal
     (one_add_sq_rpow_add_mul_sq_le hm hc hR (norm_nonneg ξ) (hQ ξ) ‖g ξ‖)
 
@@ -228,9 +200,8 @@ theorem norm_sq_le_of_fourierRep_ae_eq (hm : 0 ≤ m) (hc : 0 < c) (hR : 1 ≤ R
   have h := lintegral_fourierRep_le_of_fourierRep_ae_eq hm hc hR hQ hw
   rw [← enorm_sq_eq_lintegral_of_toDistribution_eq hv] at h
   simp only [← ofReal_norm] at h
-  exact sq_le_of_enorm (norm_nonneg _) (norm_nonneg _) (norm_nonneg _)
-    (Real.rpow_nonneg (by positivity) _)
-    (div_nonneg (Real.rpow_nonneg (by norm_num) _) (by positivity)) h
+  exact sq_le_of_enorm (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) (by positivity)
+    (by positivity) h
 
 /-- **Elliptic estimate for distributional Fourier multipliers.** If `|Q(ξ)| ≥ c ‖ξ‖^m` for
 `‖ξ‖ ≥ R ≥ 1` (`m ≥ 0`), `Q` has temperate growth, `u, w ∈ H^s` and `𝓕w = Q · 𝓕u`, then for `u`

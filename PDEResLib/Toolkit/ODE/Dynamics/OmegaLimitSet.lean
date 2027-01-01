@@ -92,24 +92,20 @@ theorem exists_tendsto_atTop_cos_sin_eq {ω : ℝ} (hω : ω ≠ 0) (θ₀ φ : 
       ∀ j, Real.cos (θ₀ - ω * τ j) = Real.cos φ ∧ Real.sin (θ₀ - ω * τ j) = Real.sin φ := by
   let k : ℕ → ℤ := fun j ↦ if 0 < ω then (j : ℤ) else -(j : ℤ)
   refine ⟨fun j ↦ (θ₀ - φ + k j * (2 * Real.pi)) / ω, ?_, fun j ↦ ?_⟩
-  · have hτ : ∀ j : ℕ, (θ₀ - φ + k j * (2 * Real.pi)) / ω
+  · have hτ (j : ℕ) : (θ₀ - φ + k j * (2 * Real.pi)) / ω
         = (θ₀ - φ) / ω + (2 * Real.pi / |ω|) * (j : ℝ) := by
-      intro j
-      rcases lt_or_gt_of_ne hω with hneg | hpos
-      · simp only [k, ite_eq_right (not_lt.2 hneg.le), abs_of_neg hneg, Int.cast_neg,
-          Int.cast_natCast]
+      rcases hω.lt_or_gt with h | h
+      · simp only [k, ite_eq_right h.not_gt, abs_of_neg h, Int.cast_neg, Int.cast_natCast]
         field_simp
-      · simp only [k, ite_eq_left hpos, abs_of_pos hpos, Int.cast_natCast]
+      · simp only [k, ite_eq_left h, abs_of_pos h, Int.cast_natCast]
         field_simp
     simp_rw [hτ]
     exact tendsto_atTop_add_const_left _ _
-      (tendsto_natCast_atTop_atTop.const_mul_atTop
-        (div_pos (by positivity) (abs_pos.2 hω)))
+      (tendsto_natCast_atTop_atTop.const_mul_atTop (by positivity))
   · have hωτ : θ₀ - ω * ((θ₀ - φ + k j * (2 * Real.pi)) / ω) = φ - k j * (2 * Real.pi) := by
       field_simp
       ring
-    rw [hωτ, Real.cos_sub_int_mul_two_pi, Real.sin_sub_int_mul_two_pi]
-    exact ⟨rfl, rfl⟩
+    simp only [hωτ, Real.cos_sub_int_mul_two_pi, Real.sin_sub_int_mul_two_pi, and_self]
 
 /-- **ω-limit set of a planar spiral.** If for `t ≥ 0`
 `γ(t) = λ(t) · (x₀ cos ωt + y₀ sin ωt, −x₀ sin ωt + y₀ cos ωt)` (uniform rotation at angular

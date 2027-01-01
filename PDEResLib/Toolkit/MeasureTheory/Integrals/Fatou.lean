@@ -1,7 +1,10 @@
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
-# Fatou's lemma for real integrals
+# Fatou's lemma for bounds
+
+`PDEResLib.lintegral_le_of_tendsto`: if `f n → g` almost everywhere and `∫⁻ f n ≤ C` eventually,
+then `∫⁻ g ≤ C`.
 
 If `0 ≤ f n → g` almost everywhere and `∫ f n ≤ B n` with `B n → b`, then `g` is integrable and
 `∫ g ≤ b` (`PDEResLib.integrable_and_integral_le_of_tendsto`): the form of Fatou's lemma in which
@@ -11,6 +14,17 @@ bounds on approximations are passed to their limit.
 open MeasureTheory Filter Topology
 
 namespace PDEResLib
+
+/-- **Fatou's lemma for bounds**: if `f i → g` almost everywhere and `∫⁻ f i ≤ C` eventually, then
+`∫⁻ g ≤ C`. -/
+theorem lintegral_le_of_tendsto {α ι : Type*} [MeasurableSpace α] {ν : Measure α} {l : Filter ι}
+    [l.NeBot] [l.IsCountablyGenerated] {f : ι → α → ENNReal} {g : α → ENNReal} {C : ENNReal}
+    (hf : ∀ i, AEMeasurable (f i) ν) (hlim : ∀ᵐ x ∂ν, Tendsto (fun i ↦ f i x) l (𝓝 (g x)))
+    (hle : ∀ᶠ i in l, ∫⁻ x, f i x ∂ν ≤ C) : ∫⁻ x, g x ∂ν ≤ C :=
+  calc ∫⁻ x, g x ∂ν = ∫⁻ x, liminf (fun i ↦ f i x) l ∂ν :=
+        lintegral_congr_ae (hlim.mono fun _ hx ↦ hx.liminf_eq.symm)
+    _ ≤ liminf (fun i ↦ ∫⁻ x, f i x ∂ν) l := lintegral_liminf_le' hf
+    _ ≤ C := liminf_le_of_frequently_le' hle.frequently
 
 /-- **Fatou's lemma for bounded integrals**: if `0 ≤ f n`, `f n → g`
 almost everywhere and `∫ f n ≤ B n → b`, then `g` is integrable and `∫ g ≤ b`. -/

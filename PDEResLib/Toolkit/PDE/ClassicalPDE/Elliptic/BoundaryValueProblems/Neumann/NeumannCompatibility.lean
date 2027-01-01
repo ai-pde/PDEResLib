@@ -53,24 +53,16 @@ theorem exists_continuous_no_neumann_solution (hΩ : IsOpen Ω) (hb : IsBounded 
     ∃ f : E → ℝ, Continuous f ∧ ¬ ∃ u : E → ℝ, ContDiffOn ℝ 2 u O ∧
       (∀ x ∈ Ω, Δ u x = f x) ∧
         ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = 1 := by
-  -- Volume of Ω is positive and finite
-  have hfin : volume Ω < ⊤ :=
-    lt_of_le_of_lt (measure_mono subset_closure) hb.isCompact_closure.measure_lt_top
   have hV_pos : 0 < (volume Ω).toReal :=
-    ENNReal.toReal_pos (ne_of_gt (hΩ.measure_pos volume hne)) hfin.ne
-  -- Argue by contradiction: suppose every continuous f admits a C² solution
+    ENNReal.toReal_pos (hΩ.measure_pos volume hne).ne' hb.measure_lt_top.ne
   by_contra hall
   push Not at hall
-  -- Apply to f = 0 and f = 1
   obtain ⟨u₀, hu₀, hpde₀, hbc₀⟩ := hall (fun _ ↦ 0) continuous_const
   obtain ⟨u₁, hu₁, hpde₁, hbc₁⟩ := hall (fun _ ↦ 1) continuous_const
-  -- By neumann_compatibility, ∫_Ω f = ∫_∂Ω 1 for both
   have e₀ := neumann_compatibility hΩ.measurableSet hb hC1 hO hΩO hu₀ hpde₀ hbc₀
   have e₁ := neumann_compatibility hΩ.measurableSet hb hC1 hO hΩO hu₁ hpde₁ hbc₁
-  -- Simplify the constant integrals
   simp only [integral_const, smul_eq_mul, mul_zero, mul_one, Measure.real,
     Measure.restrict_apply_univ] at e₀ e₁
-  -- e₀ : 0 = ... , e₁ : V = ...  ⟹  V = 0, contradicting V > 0
   linarith
 
 /-- **Compatibility for the Neumann problem `Δu − Ku = f`, `∂_νu = g`** (`K ∈ ℝ`): integrating

@@ -83,9 +83,9 @@ theorem memLp_norm_rpow_iff [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- For `α < 0`, `‖x‖^α` is essentially unbounded on `B(0, r)`: `‖‖x‖^α‖_{L^∞(B(0,r))} = ∞`. -/
-theorem eLpNorm_norm_rpow_top_eq_top [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r) {α : ℝ}
-    (hα : α < 0) : eLpNorm (fun x : E ↦ ‖x‖ ^ α) ∞ (μ.restrict (ball 0 r)) = ∞ := by
+theorem eLpNorm_norm_rpow_top_eq_top [NormedSpace ℝ E] (hn : 0 < finrank ℝ E) {r : ℝ}
+    (hr : 0 < r) {α : ℝ} (hα : α < 0) :
+    eLpNorm (fun x : E ↦ ‖x‖ ^ α) ∞ (μ.restrict (ball 0 r)) = ∞ := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
   refine eLpNorm_top_eq_top_of_tendsto_norm_atTop (ball_mem_nhds 0 hr) ?_
   exact ((tendsto_rpow_neg_nhdsGT_zero hα).comp tendsto_norm_nhdsNE_zero).congr fun x ↦
@@ -106,13 +106,9 @@ theorem not_exists_bounded_ae_eq_norm_rpow [NormedSpace ℝ E] [FiniteDimensiona
     ¬ ∃ g : E → ℝ, (∃ M : ℝ, ∀ x ∈ ball (0 : E) r, |g x| ≤ M) ∧
       (fun x : E ↦ ‖x‖ ^ α) =ᵐ[μ.restrict (ball 0 r)] g := by
   rintro ⟨g, ⟨M, hM⟩, hg⟩
-  have h1 : eLpNorm g ∞ (μ.restrict (ball 0 r)) ≤ ENNReal.ofReal M := by
-    rw [eLpNorm_exponent_top ((measurable_norm.pow_const _).aestronglyMeasurable.congr hg)]
-    refine eLpNormEssSup_le_of_ae_bound ?_
-    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
-    exact hM x hx
-  rw [← eLpNorm_congr_ae hg, eLpNorm_norm_rpow_top_eq_top μ hn hr hα] at h1
-  exact ENNReal.ofReal_ne_top (top_le_iff.1 h1)
+  exact not_memLp_top_norm_rpow μ hn hr hα ((memLp_top_of_bound
+    ((measurable_norm.pow_const _).aestronglyMeasurable.congr hg) M
+      (ae_restrict_of_forall_mem measurableSet_ball hM)).ae_eq hg.symm)
 
 /-! ### The weak gradient -/
 
@@ -233,6 +229,13 @@ theorem hasWeakFDeriv_norm_sub_rpow (hn : 0 < finrank ℝ E) {α : ℝ} (hα : 1
   simp only [← sub_eq_add_neg] at h
   exact h.mono fun x _ ↦ trivial
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `B(0, 1) - B(0, 1) ⊆ B(0, 2)`. -/
+private theorem sub_mem_ball_two {x y : E} (hx : x ∈ ball (0 : E) 1) (hy : y ∈ ball (0 : E) 1) :
+    x - y ∈ ball (0 : E) 2 := by
+  rw [mem_ball_zero_iff] at hx hy ⊢
+  linarith [norm_sub_le x y]
+
 /-- A translate `‖x - y‖^α`, `y ∈ B(0, 1)`, lies in `W^{1,p}(B(0, 1))`, with `Lᵖ` norms of the
 function and of its weak differential bounded by those of `‖x‖^α` on `B(0, 2)`. -/
 theorem memWkp_norm_sub_rpow (hn : 0 < finrank ℝ E) {α : ℝ} {p : ℝ≥0∞} (hp : 1 ≤ p)
@@ -241,11 +244,7 @@ theorem memWkp_norm_sub_rpow (hn : 0 < finrank ℝ E) {α : ℝ} {p : ℝ≥0∞
     MemWkp μ ⟨ball 0 1, isOpen_ball⟩ p 1 (fun x : E ↦ ‖x - y‖ ^ α) := by
   have h := (memWkp_norm_rpow (μ := μ) hn (r := 2) two_pos hp hpt hu hg).comp_add_right (-y)
   simp only [← sub_eq_add_neg] at h
-  refine h.mono_set fun x (hx : x ∈ ball (0 : E) 1) ↦ ?_
-  change x - y ∈ ball (0 : E) 2
-  rw [mem_ball, dist_zero_right] at hx hy ⊢
-  calc ‖x - y‖ ≤ ‖x‖ + ‖y‖ := norm_sub_le _ _
-    _ < 2 := by linarith
+  exact h.mono_set fun x hx ↦ sub_mem_ball_two hx hy
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- Translation bound: `‖h(· - y)‖_{Lᵖ(B(0,1))} ≤ ‖h‖_{Lᵖ(B(0,2))}` for `y ∈ B(0, 1)`. -/
@@ -257,11 +256,7 @@ theorem eLpNorm_comp_sub_ball_le [μ.IsAddLeftInvariant]
   have e := eLpNorm_comp_add_right (μ := μ) (-y) h p (ball 0 2)
   simp only [← sub_eq_add_neg] at e
   rw [← e]
-  refine eLpNorm_mono_measure _ (Measure.restrict_mono (fun x hx ↦ ?_) le_rfl)
-  change x - y ∈ ball (0 : E) 2
-  rw [mem_ball, dist_zero_right] at hx hy ⊢
-  calc ‖x - y‖ ≤ ‖x‖ + ‖y‖ := norm_sub_le _ _
-    _ < 2 := by linarith
+  exact eLpNorm_mono_measure _ (Measure.restrict_mono (fun x hx ↦ sub_mem_ball_two hx hy) le_rfl)
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- **The `Lᵖ` norm of a radial power on a ball**, in closed form (polar coordinates): for
@@ -359,15 +354,9 @@ theorem norm_ofMemWkp_norm_sub_rpow_le (hn : 0 < finrank ℝ E) {α : ℝ} {p : 
             rw [weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.norm_map, hz])
       _ ≤ _ := eLpNorm_comp_sub_ball_le (fun z : E ↦ ‖z‖ ^ α) p hy
   · refine le_trans (ENNReal.toReal_mono hDu.eLpNorm_ne_top ?_) hA₁
-    have h1 := weakIteratedFDeriv_congr_ae (μ := μ) (Ω := B) (j := 1) hcoe
-    have h2 := (hasWeakFDeriv_norm_sub_rpow (μ := μ) hn hα y B).weakFDeriv_ae_eq
-    calc eLpNorm (weakIteratedFDeriv μ B 1 (WkpSpace.ofMemWkp hvy)) p ν
-        = eLpNorm (fun z ↦ Du (z - y)) p ν := eLpNorm_congr_norm_ae
-          ((WkpSpace.ofMemWkp hvy).memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-          ((hvy.memLp_weakFDeriv le_rfl).aestronglyMeasurable.congr h2)
-          ((h1.and h2).mono fun z hz ↦ by
-            rw [hz.1, ← norm_weakFDeriv, hz.2])
-      _ ≤ _ := eLpNorm_comp_sub_ball_le Du p hy
+    rw [← eLpNorm_weakFDeriv, eLpNorm_congr_ae ((weakFDeriv_congr_ae hcoe).trans
+      (hasWeakFDeriv_norm_sub_rpow (μ := μ) hn hα y B).weakFDeriv_ae_eq)]
+    exact eLpNorm_comp_sub_ball_le Du p hy
 
 /-- **Uniform bound for translated radial powers**: the `W^{1,p}(B(0,1))` norms of `‖· - y‖^α`,
 `y ∈ B(0, 1)`, are bounded (by `‖‖x‖^α‖_{Lᵖ(B(0,2))} + √n ‖D‖x‖^α‖_{Lᵖ(B(0,2))}`; in closed form,
@@ -426,15 +415,10 @@ theorem exists_memWkp_tsum_norm_sub_rpow (hn : 0 < finrank ℝ E) {α : ℝ} {p 
         WkpSpace.coeFn_smul (c N) (v N), ih, WkpSpace.coeFn_ofMemWkp (hv N)] with z h1 h2 h3 h4
       rw [h1, Pi.add_apply, h2, Pi.smul_apply, h3, smul_eq_mul, h4]
   have hj : ∀ j ≤ 1, Tendsto (fun N ↦ eLpNorm (fun z ↦ weakIteratedFDeriv μ B j (S N) z -
-      weakIteratedFDeriv μ B j W z) p ν) atTop (𝓝 0) := by
-    intro j hj
-    have hcong : ∀ N, (fun z ↦ weakIteratedFDeriv μ B j
-        ((∑ k ∈ Finset.range N, c k • v k : WkpSpace μ B p 1 ℝ) : E → ℝ) z -
-          weakIteratedFDeriv μ B j W z) =ᵐ[ν]
-        fun z ↦ weakIteratedFDeriv μ B j (S N) z - weakIteratedFDeriv μ B j W z := fun N ↦
-      (weakIteratedFDeriv_congr_ae (μ := μ) (Ω := B) (j := j) (hScoe N)).mono fun z hz ↦ by
-        simp only [hz]
-    exact (WkpSpace.tendsto_iff_eLpNorm.1 hlim j hj).congr fun N ↦ eLpNorm_congr_ae (hcong N)
+      weakIteratedFDeriv μ B j W z) p ν) atTop (𝓝 0) := fun j hj ↦
+    (WkpSpace.tendsto_iff_eLpNorm.1 hlim j hj).congr fun N ↦ eLpNorm_congr_ae
+      ((weakIteratedFDeriv_congr_ae (μ := μ) (Ω := B) (j := j) (hScoe N)).mono fun z hz ↦ by
+        simp only [hz, W])
   refine ⟨W, W.memWkp, hj, ?_⟩
   -- a.e. convergence of the series in `Lᵖ`
   have hW : W.toLp = ∑' k, c k • (v k).toLp := (WkpSpace.toLpCLM ℝ μ B p 1 ℝ).map_tsum hsum

@@ -133,10 +133,7 @@ theorem mul_abs_gauge_sub_le (hc : Convex ℝ Ω) (hr : 0 < r) (hB : ball 0 r �
     r * |gauge Ω x - gauge Ω y| ≤ ‖x - y‖ := by
   have h := (hc.lipschitzWith_gauge (r := ⟨r, hr.le⟩) hr hB).dist_le_mul x y
   rw [Real.dist_eq, dist_eq_norm] at h
-  have h' : |gauge Ω x - gauge Ω y| ≤ r⁻¹ * ‖x - y‖ := h
-  calc
-    _ ≤ r * (r⁻¹ * ‖x - y‖) := mul_le_mul_of_nonneg_left h' hr.le
-    _ = _ := by rw [← mul_assoc, mul_inv_cancel₀ hr.ne', one_mul]
+  exact (le_inv_mul_iff₀ hr).1 h
 
 /-- The ball `B(x, r (1 - ρ x))` is contained in `Ω`. -/
 theorem ball_subset_of_gauge (hc : Convex ℝ Ω) (ho : IsOpen Ω) (hr : 0 < r) (hB : ball 0 r ⊆ Ω)

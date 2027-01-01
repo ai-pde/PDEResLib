@@ -35,11 +35,8 @@ theorem contDiff_borelTerm (hψ : ContDiff ℝ ∞ ψ) (ε : ℝ) (j : ℕ) :
 /-- Bounds of the derivatives of a compactly supported smooth cutoff. -/
 theorem exists_iteratedDeriv_le (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) :
     ∃ M : ℕ → ℝ, ∀ i t, ‖iteratedDeriv i ψ t‖ ≤ M i := by
-  have hc : HasCompactSupport ψ := by
-    refine HasCompactSupport.intro (isCompact_Icc (a := -1) (b := 1)) fun t ht ↦ hψ0 t ?_
-    simp only [mem_Icc, not_and_or, not_le] at ht
-    rcases ht with h | h <;> [rw [abs_of_neg (by linarith)]; rw [abs_of_pos (by linarith)]] <;>
-      linarith
+  have hc : HasCompactSupport ψ := .intro (isCompact_Icc (a := -1) (b := 1)) fun t ht ↦
+    hψ0 t (le_of_not_ge fun h ↦ ht (abs_le.1 h))
   choose M hM using fun i ↦ ((hψ.continuous_iteratedFDeriv (m := i)
     (by exact_mod_cast le_top)).bounded_above_of_compact_support (hc.iteratedFDeriv i))
   exact ⟨M, fun i t ↦ by rw [← norm_iteratedFDeriv_eq_norm_iteratedDeriv]; exact hM i t⟩
@@ -126,13 +123,10 @@ omit [CompleteSpace E] in
 compact support. -/
 theorem hasCompactSupport_borelTerm_smul (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) {ε : ℝ} (hε : 0 < ε)
     (j : ℕ) (v : E) : HasCompactSupport fun t ↦ borelTerm ψ ε j t • v := by
-  refine HasCompactSupport.intro (isCompact_Icc (a := -ε) (b := ε)) fun t ht ↦ ?_
+  refine .intro (isCompact_Icc (a := -ε) (b := ε)) fun t ht ↦ ?_
   have h1 : 1 ≤ |ε⁻¹ * t| := by
-    rw [abs_mul, abs_of_pos (inv_pos.2 hε), ← div_eq_inv_mul, le_div_iff₀ hε, one_mul]
-    simp only [mem_Icc, not_and_or, not_le] at ht
-    rcases ht with h | h
-    · rw [abs_of_neg (by linarith)]; linarith
-    · rw [abs_of_pos (by linarith)]; linarith
+    rw [abs_mul, abs_of_pos (inv_pos.2 hε), ← div_eq_inv_mul, one_le_div₀ hε]
+    exact le_of_not_ge fun h ↦ ht (abs_le.1 h)
   simp [borelTerm, hψ0 _ h1]
 
 /-- `fun j : ℕ ↦ A / ((j + (k + 1) - k)! : ℝ)` is summable. -/

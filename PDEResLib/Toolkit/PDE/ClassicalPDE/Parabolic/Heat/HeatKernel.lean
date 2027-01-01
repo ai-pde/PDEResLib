@@ -162,13 +162,7 @@ lemma deriv_sqrt_inv_pow_n {x : ℝ} {n : ℕ} (hx : x > 0) :
 /-- The derivative of the squared norm. -/
 lemma hasFDerivAt_norm_sq {n : ℕ} (x : E n) :
     HasFDerivAt (fun x' : E n ↦ ‖x'‖^2) ((2 : ℝ) • innerSL ℝ x) x := by
-  rw [show (fun x' : E n ↦ ‖x'‖^2) = fun x' ↦ ⟪x', x'⟫_ℝ from funext fun x' ↦
-      (real_inner_self_eq_norm_sq x').symm]
-  apply HasFDerivAt.congr_fderiv (HasFDerivAt.inner ℝ (hasFDerivAt_id (𝕜 := ℝ) x)
-      (hasFDerivAt_id (𝕜 := ℝ) x))
-  ext v
-  simp [real_inner_comm v x]
-  ring
+  simpa [ofNat_smul_eq_nsmul] using (hasStrictFDerivAt_norm_sq x).hasFDerivAt
 
 /-- If `t ≠ 0` and `α ≠ 0`, then the Fréchet derivative of `fun x' ↦ Real.exp (-‖x'‖^2 / (4 * α *
 t))` at `x` is `(-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t))) • innerSL ℝ x`. -/
@@ -235,11 +229,8 @@ lemma gradient_heatKernelND_x {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t)
     fun (x' : E n) ↦ (-(1 / (2 * α * t)) * Real.exp (-‖x'‖^2 / (4 * α * t)) *
       (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • x' := by
   funext x'
-  unfold gradient
-  rw [(hasFDerivAt_heatKernelND_x ht.ne' hα.ne').fderiv]
-  have h_isom : (toDual ℝ (E n)).symm (innerSL ℝ x') = x' := by
-    exact LinearIsometryEquiv.symm_apply_apply (toDual ℝ (E n)) x'
-  rw [map_smul, h_isom]
+  rw [gradient, (hasFDerivAt_heatKernelND_x ht.ne' hα.ne').fderiv, map_smul]
+  exact congrArg _ ((toDual ℝ (E n)).symm_apply_apply x')
 
 /-- The spatial Laplacian of the heat kernel, computed as the trace of the derivative of its
 gradient. -/

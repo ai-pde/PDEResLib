@@ -156,17 +156,13 @@ theorem exists_fracDiffENorm_univ_smul_comp_le (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
   set c := eLpNorm (fracLipKernel (E := E) p s 1 1) p μ
   have hc : c ≠ ⊤ := (eLpNorm_fracLipKernel_lt_top μ hp0 hp' hs₀ hs₁ zero_le_one zero_le_one).ne
   set e := s + (Module.finrank ℝ E : ℝ) * p⁻¹.toReal
-  have he : 0 ≤ e := add_nonneg hs₀.le (mul_nonneg (Nat.cast_nonneg _) ENNReal.toReal_nonneg)
+  have he : 0 ≤ e := by positivity
   set K : ℝ≥0∞ := ENNReal.ofReal (L ^ s * (2 * ((1 : ℝ≥0) : ℝ)) ^ (1 - s)) +
     2 * ((1 : ℝ≥0) : ℝ≥0∞) * ENNReal.ofReal (δ ^ (-s))
   set a₁ : ℝ≥0∞ := (C * C) ^ (1 / p).toReal * (Λ : ℝ≥0∞) ^ e
   set a₂ : ℝ≥0∞ := K * c * C ^ (1 / p).toReal
-  have ha₁ : a₁ ≠ ⊤ := ENNReal.mul_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg (ENNReal.mul_ne_top hC hC))
-    (ENNReal.rpow_ne_top_of_nonneg he ENNReal.coe_ne_top)
-  have ha₂ : a₂ ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.add_ne_top.2
-    ⟨ENNReal.ofReal_ne_top, ENNReal.mul_ne_top (by simp) ENNReal.ofReal_ne_top⟩) hc)
-    (ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg hC)
+  have ha₁ : a₁ ≠ ⊤ := by finiteness
+  have ha₂ : a₂ ≠ ⊤ := by finiteness
   refine ⟨(a₁ + a₂).toNNReal, fun f hf ↦ ?_⟩
   rw [ENNReal.coe_toNNReal (ENNReal.add_ne_top.2 ⟨ha₁, ha₂⟩)]
   have hfσ : AEStronglyMeasurable (f ∘ σ) (μ.restrict N) :=
@@ -183,11 +179,10 @@ theorem exists_fracDiffENorm_univ_smul_comp_le (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
           K * c * eLpNorm (f ∘ σ) p (μ.restrict N) := h₁
     _ ≤ ((1 : ℝ≥0) : ℝ≥0∞) * (a₁ * X) + K * c * (C ^ (1 / p).toReal * Y) := by gcongr
     _ = a₁ * X + a₂ * Y := by simp only [ENNReal.coe_one, one_mul, a₂]; ring
-    _ ≤ (a₁ + a₂) * X + (a₁ + a₂) * Y := by
+    _ ≤ (a₁ + a₂) * (Y + X) := by
+        rw [mul_add, add_comm]
         gcongr
-        · exact le_self_add
-        · exact le_add_self
-    _ = (a₁ + a₂) * (Y + X) := by ring
+        exacts [le_add_self, le_self_add]
 
 end Pullback
 
@@ -325,12 +320,10 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
     have h := WspSpace.enorm_le_of_mem_Ioo hs (T₀ u)
     rw [eLpNorm_congr_ae (hT₀ u), fracDiffENorm_congr_ae (hT₀ u), restrict_top_eq,
       Opens.coe_top] at h
-    have h' : ‖T₀ u‖ₑ ≤ (3 * C : ℝ≥0) * ‖u‖ₑ := (h.trans (add_le_add h₁ h₂)).trans ?_
-    · rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_coe_nnreal,
-        ← ENNReal.ofReal_mul NNReal.zero_le_coe] at h'
-      exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h'
-    calc _ ≤ C * ‖u‖ₑ + C * (‖u‖ₑ + ‖u‖ₑ) := by gcongr
-      _ = (3 * C : ℝ≥0) * ‖u‖ₑ := by push_cast; ring
+    have h' : ‖T₀ u‖ₑ ≤ (3 * C : ℝ≥0) * ‖u‖ₑ :=
+      calc _ ≤ C * ‖u‖ₑ + C * (‖u‖ₑ + ‖u‖ₑ) := (h.trans (add_le_add h₁ h₂)).trans (by gcongr)
+        _ = (3 * C : ℝ≥0) * ‖u‖ₑ := by push_cast; ring
+    simpa using ENNReal.toReal_mono (by finiteness) h'
   refine ⟨T₀.mkContinuous (3 * C) hbound, K, hK, fun u ↦ ⟨WspSpace.ext (Lp.ext ?_), ?_⟩⟩
   · filter_upwards [WspSpace.coeFn_restrict (p := p) (s := s) (F := F) le_top (T₀ u),
       ae_restrict_of_ae_restrict_of_subset (subset_univ _) (hT₀ u), ae_restrict_mem hΩ]

@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.ConvolutionL2Fourier
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 
 /-!
 # Preliminaries for the harmonic extension: the half-space `E × (0, ∞)` and Fourier tools on `E`
@@ -180,14 +181,9 @@ end HalfSpace
 theorem pow_mul_exp_neg_le {a t : ℝ} (ha : 0 < a) (ht : 0 ≤ t) (k : ℕ) :
     t ^ k * Real.exp (-(a * t)) ≤ k.factorial / a ^ k := by
   have h := Real.pow_div_factorial_le_exp _ (mul_nonneg ha.le ht) k
-  rw [div_le_iff₀ (by positivity)] at h
-  rw [le_div_iff₀ (pow_pos ha k)]
-  calc t ^ k * Real.exp (-(a * t)) * a ^ k = (a * t) ^ k * Real.exp (-(a * t)) := by ring
-    _ ≤ Real.exp (a * t) * k.factorial * Real.exp (-(a * t)) :=
-        mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
-    _ = k.factorial := by
-        rw [mul_comm (Real.exp _), mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero,
-          mul_one]
+  rw [div_le_iff₀ (by positivity), mul_pow] at h
+  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_div_iff₀ (Real.exp_pos _) (pow_pos ha k)]
+  linarith
 
 /-- `‖ξ‖ᵏ e^{-a‖ξ‖}` is integrable for `a > 0`, on any finite-dimensional real normed space with
 any additive Haar measure. -/
@@ -217,28 +213,16 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 `∫⁻ |𝓕⁻H|² = ∫⁻ |H|²` (both sides may be infinite). -/
 theorem lintegral_enorm_fourierInv_sq_of_integrable {H : E → ℂ} (hH : Integrable H) :
     ∫⁻ x, ‖𝓕⁻ H x‖ₑ ^ 2 = ∫⁻ ξ, ‖H ξ‖ₑ ^ 2 := by
-  have h := ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable hH
-  rw [ConvolutionL2.eLpNorm_two_eq
-      (FourierL2.continuous_fourierInv_of_integrable hH).aestronglyMeasurable,
-    ConvolutionL2.eLpNorm_two_eq hH.aestronglyMeasurable] at h
-  have h2 : ∀ a : ℝ≥0∞, (a ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = a := fun a ↦ by
-    rw [← ENNReal.rpow_mul]; norm_num
-  have := congrArg (fun a : ℝ≥0∞ ↦ a ^ (2 : ℝ)) h
-  simp only [h2, ENNReal.rpow_two] at this
-  exact this
+  rw [← eLpNorm_two_sq hH.aestronglyMeasurable, ← eLpNorm_two_sq
+    (FourierL2.continuous_fourierInv_of_integrable hH).aestronglyMeasurable,
+    ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable hH]
 
 /-- **Plancherel** for the Fourier transform of an integrable function:
 `∫⁻ |𝓕H|² = ∫⁻ |H|²` (both sides may be infinite). -/
 theorem lintegral_enorm_fourier_sq_of_integrable {H : E → ℂ} (hH : Integrable H) :
     ∫⁻ ξ, ‖𝓕 H ξ‖ₑ ^ 2 = ∫⁻ x, ‖H x‖ₑ ^ 2 := by
-  have hneg : MeasurePreserving (fun x : E ↦ -x) volume volume :=
-    Measure.measurePreserving_neg volume
-  have hG : Integrable (fun x : E ↦ H (-x)) :=
-    (hneg.integrable_comp_emb (MeasurableEquiv.neg E).measurableEmbedding).mpr hH
-  have e : 𝓕 H = 𝓕⁻ (fun x : E ↦ H (-x)) := by simp [Real.fourierInv_eq_fourier_comp_neg]
-  rw [e, lintegral_enorm_fourierInv_sq_of_integrable hG]
-  exact hneg.lintegral_comp_emb (MeasurableEquiv.neg E).measurableEmbedding
-    (fun x ↦ ‖H x‖ₑ ^ 2)
+  rw [← lintegral_enorm_fourierInv_sq_of_integrable hH, ← lintegral_neg_eq_self]
+  simp only [Real.fourierInv_eq_fourier_neg]
 
 /-- **Parseval**: `∫ 𝓕⁻H · conj f = ∫ H · conj (𝓕 f)` for integrable `H, f`. -/
 theorem integral_fourierInv_mul_conj {H f : E → ℂ} (hH : Integrable H) (hf : Integrable f) :

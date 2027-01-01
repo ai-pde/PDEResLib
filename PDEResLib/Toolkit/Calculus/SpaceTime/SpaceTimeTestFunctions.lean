@@ -63,29 +63,18 @@ theorem integrable_slice (hφ : Continuous φ) (hφc : HasCompactSupport φ) (t 
 /-- A continuous compactly supported function is bounded. -/
 theorem exists_bound (hφ : Continuous φ) (hφc : HasCompactSupport φ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ p, |φ p| ≤ C := by
-  obtain ⟨C, hC⟩ := hφc.exists_bound_of_continuousOn hφ.continuousOn
-  refine ⟨max C 0, le_max_right _ _, fun p ↦ ?_⟩
-  by_cases hp : p ∈ tsupport φ
-  · exact (hC p hp).trans (le_max_left _ _)
-  · rw [image_eq_zero_of_notMem_tsupport hp, abs_zero]
-    exact le_max_right _ _
+  obtain ⟨C, hC⟩ := hφc.exists_bound_of_continuous hφ
+  exact ⟨C, (norm_nonneg _).trans (hC 0), hC⟩
 
 /-- Uniform `L¹` bound of the slices: `∫ |φ(t,x)| dx ≤ C · |π₂(supp φ)|`. -/
 theorem integral_norm_slice_le (hφ : Continuous φ) (hφc : HasCompactSupport φ) {C : ℝ}
     (hC : ∀ p, |φ p| ≤ C) (t : ℝ) :
     ∫ x, ‖φ (t, x)‖ ≤ C * (volume (xSupport φ)).toReal := by
-  have hK : volume (xSupport φ) < ⊤ := (isCompact_xSupport hφc).measure_lt_top
-  have hzero : ∀ x, x ∉ xSupport φ → ‖φ (t, x)‖ = 0 := fun x hx ↦ by
-    rw [norm_eq_zero]; exact eq_zero_of_notMem_xSupport t hx
-  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hzero]
-  calc ∫ x in xSupport φ, ‖φ (t, x)‖ ≤ ∫ _x in xSupport φ, C := by
-        refine setIntegral_mono_on ?_ ?_ (isCompact_xSupport hφc).measurableSet fun x _ ↦ ?_
-        · exact (integrable_slice hφ hφc t).norm.integrableOn
-        · exact integrableOn_const hK.ne
-        · exact hC (t, x)
-    _ = C * (volume (xSupport φ)).toReal := by
-        rw [setIntegral_const, smul_eq_mul, mul_comm]
-        rfl
+  have _ := hφ
+  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := xSupport φ) fun x hx ↦ by
+    rw [eq_zero_of_notMem_xSupport t hx, norm_zero]]
+  exact (le_abs_self _).trans (norm_setIntegral_le_of_norm_le_const
+    (isCompact_xSupport hφc).measure_lt_top fun x _ ↦ (norm_norm _).trans_le (hC (t, x)))
 
 /-- **The slices are continuous in `L²`**: for continuous compactly supported `φ`, the map
 `t ↦ φ(t,·) ∈ L²(ℝⁿ)` is continuous. -/
@@ -192,19 +181,11 @@ theorem continuous_laplacian_slice :
 /-- The Laplacian of the slices vanishes outside `tsupport φ`. -/
 theorem laplacian_slice_eq_zero {p : ℝ × EuclideanSpace ℝ (Fin n)} (hp : p ∉ tsupport φ) :
     Δ (fun y ↦ φ (p.1, y)) p.2 = 0 := by
-  rw [laplacian_slice_eq hφ]
-  have hG : tsupport (spatialFDeriv φ) ⊆ tsupport φ := by
-    refine closure_minimal ?_ (isClosed_tsupport φ)
-    intro q hq
-    by_contra h
-    have : fderiv ℝ φ q = 0 := by
-      by_contra h'
-      exact h (support_fderiv_subset ℝ h')
-    exact hq (by simp [spatialFDeriv, this])
-  have : fderiv ℝ (spatialFDeriv φ) p = 0 := by
-    by_contra h
-    exact hp (hG (support_fderiv_subset ℝ h))
-  simp [this]
+  have _ := hφ
+  have h : (fun y ↦ φ (p.1, y)) =ᶠ[𝓝 p.2] fun _ ↦ 0 :=
+    ((Continuous.prodMk_right p.1).tendsto p.2).eventually
+      (notMem_tsupport_iff_eventuallyEq.1 hp)
+  simpa using (InnerProductSpace.laplacian_congr_nhds h).eq_of_nhds
 
 end smooth
 

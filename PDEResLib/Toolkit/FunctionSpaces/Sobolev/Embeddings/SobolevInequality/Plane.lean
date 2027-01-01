@@ -68,11 +68,8 @@ theorem enorm_le_lintegral_fderiv_line {E F : Type*} [NormedAddCommGroup E] [Nor
 theorem norm_sq_eq_sum_sq_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
     (L : E →L[ℝ] ℝ) : ‖L‖ ^ 2 = ∑ i, (L (b i)) ^ 2 := by
-  set a := (InnerProductSpace.toDual ℝ E).symm L
-  have hL : ∀ v, L v = ⟪a, v⟫ := fun v ↦ (InnerProductSpace.toDual_symm_apply (x := v)).symm
-  rw [show ‖L‖ = ‖a‖ from (LinearIsometryEquiv.norm_map _ _).symm,
-    ← real_inner_self_eq_norm_sq, ← b.sum_inner_mul_inner a a]
-  simp only [hL, sq, real_inner_comm]
+  rw [← (InnerProductSpace.toDual ℝ E).symm.norm_map L, ← b.sum_sq_inner_left]
+  simp only [InnerProductSpace.toDual_symm_apply]
 
 /-- In the plane, `|L e₁| + |L e₂| ≤ √2 ‖L‖` for a linear functional `L`. -/
 theorem abs_apply_single_zero_add_abs_apply_single_one_le
@@ -82,9 +79,8 @@ theorem abs_apply_single_zero_add_abs_apply_single_one_le
   simp only [Fin.sum_univ_two, EuclideanSpace.basisFun_apply] at h
   set a := L (EuclideanSpace.single 0 1)
   set b := L (EuclideanSpace.single 1 1)
-  rw [← Real.sqrt_sq (by positivity : 0 ≤ |a| + |b|), ← Real.sqrt_sq (norm_nonneg L),
-    ← Real.sqrt_mul (by norm_num)]
-  refine Real.sqrt_le_sqrt ?_
+  refine (sq_le_sq₀ (by positivity) (by positivity)).1 ?_
+  rw [mul_pow, Real.sq_sqrt zero_le_two]
   nlinarith [sq_nonneg (|a| - |b|), sq_abs a, sq_abs b]
 
 /-! ### The plane -/
@@ -183,17 +179,12 @@ theorem integral_sq_le_mul_integral_fderiv_single (hu : ContDiff ℝ 1 u)
     (hu.continuous.abs.pow 2).integrable_of_hasCompactSupport
       (huc.mono fun x hx h ↦ hx (by simp [h]))
   have e1 : ∫⁻ x, ‖u x‖ₑ ^ 2 = ENNReal.ofReal (∫ x, |u x| ^ 2) := by
-    rw [ofReal_integral_eq_lintegral_ofReal hsq (Eventually.of_forall fun x ↦ by positivity)]
-    refine lintegral_congr fun x ↦ ?_
-    rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs]
+    simpa using (ofReal_integral_norm_eq_lintegral_eNorm hsq).symm
   have e2 : ∀ v, ∫⁻ x, ‖fderiv ℝ u x v‖ₑ = ENNReal.ofReal (∫ x, |fderiv ℝ u x v|) := fun v ↦ by
-    rw [ofReal_integral_eq_lintegral_ofReal (integrable_abs_fderiv_apply hu huc v)
-      (Eventually.of_forall fun x ↦ abs_nonneg _)]
-    exact lintegral_congr fun x ↦ by rw [← ofReal_norm, Real.norm_eq_abs]
-  rw [e1, e2, e2, ← ENNReal.ofReal_mul (integral_nonneg fun x ↦ abs_nonneg _),
-    ENNReal.ofReal_le_ofReal_iff (mul_nonneg (integral_nonneg fun x ↦ abs_nonneg _)
-      (integral_nonneg fun x ↦ abs_nonneg _))] at hL
-  exact hL
+    simpa using
+      (ofReal_integral_norm_eq_lintegral_eNorm (integrable_abs_fderiv_apply hu huc v)).symm
+  rwa [e1, e2, e2, ← ENNReal.ofReal_mul (by positivity),
+    ENNReal.ofReal_le_ofReal_iff (by positivity)] at hL
 
 /-- **The Gagliardo–Nirenberg–Sobolev inequality in the plane, squared form**:
 `∫ |u|² ≤ (∫ |Du|)² / 2` for `u ∈ C¹_c(ℝ²)`. -/
@@ -209,11 +200,9 @@ theorem integral_sq_le_sq_integral_norm_fderiv_div_two (hu : ContDiff ℝ 1 u)
     exact integral_mono ((integrable_abs_fderiv_apply hu huc _).add
       (integrable_abs_fderiv_apply hu huc _)) ((integrable_norm_fderiv hu huc).const_mul _)
       fun x ↦ abs_apply_single_zero_add_abs_apply_single_one_le (fderiv ℝ u x)
-  have h4 : I₀ * I₁ ≤ (I₀ + I₁) ^ 2 / 4 := by nlinarith [sq_nonneg (I₀ - I₁)]
-  have h5 : (I₀ + I₁) ^ 2 ≤ (√2 * D) ^ 2 := pow_le_pow_left₀ (by positivity) hsum 2
-  have h6 : (√2 * D) ^ 2 = 2 * D ^ 2 := by rw [mul_pow, Real.sq_sqrt (by norm_num)]
-  have := integral_sq_le_mul_integral_fderiv_single hu huc
-  linarith
+  have h := pow_le_pow_left₀ (by positivity) hsum 2
+  rw [mul_pow, Real.sq_sqrt zero_le_two] at h
+  linarith [integral_sq_le_mul_integral_fderiv_single hu huc, four_mul_le_sq_add I₀ I₁]
 
 /-- **The Gagliardo–Nirenberg–Sobolev inequality in the plane** (`p = 1`, `1* = 2`) with the
 explicit constant `2^{-1/2}`: `(∫_{ℝ²} |u|²)^{1/2} ≤ 2^{-1/2} ∫_{ℝ²} |Du|` for `u ∈ C¹_c(ℝ²)`. -/
@@ -237,20 +226,15 @@ theorem integral_abs_fderiv_apply_single_le_integral_norm_fderiv (hu : ContDiff 
 /-- **GNS in the plane with constant `1`, squared form**: `∫ |u|² ≤ (∫ |Du|)²`. -/
 theorem integral_sq_le_sq_integral_norm_fderiv (hu : ContDiff ℝ 1 u)
     (huc : HasCompactSupport u) :
-    ∫ x, |u x| ^ 2 ≤ (∫ x, ‖fderiv ℝ u x‖) ^ 2 := by
-  have h := integral_sq_le_sq_integral_norm_fderiv_div_two hu huc
-  have : 0 ≤ (∫ x, ‖fderiv ℝ u x‖) ^ 2 := sq_nonneg _
-  linarith
+    ∫ x, |u x| ^ 2 ≤ (∫ x, ‖fderiv ℝ u x‖) ^ 2 :=
+  (integral_sq_le_sq_integral_norm_fderiv_div_two hu huc).trans (half_le_self (sq_nonneg _))
 
 /-- **GNS in the plane with constant `1`**: `(∫_{ℝ²} |u|²)^{1/2} ≤ ∫_{ℝ²} |Du|`. -/
 theorem rpow_integral_sq_le_integral_norm_fderiv (hu : ContDiff ℝ 1 u)
     (huc : HasCompactSupport u) :
-    (∫ x, |u x| ^ 2) ^ ((1 : ℝ) / 2) ≤ ∫ x, ‖fderiv ℝ u x‖ := by
-  refine (rpow_integral_sq_le_inv_sqrt_two_mul hu huc).trans ?_
-  have hD : 0 ≤ ∫ x, ‖fderiv ℝ u x‖ := integral_nonneg fun x ↦ norm_nonneg _
-  have : (√2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by
-    rw [show (1 : ℝ) = √1 by simp]; exact Real.sqrt_le_sqrt (by norm_num))
-  nlinarith
+    (∫ x, |u x| ^ 2) ^ ((1 : ℝ) / 2) ≤ ∫ x, ‖fderiv ℝ u x‖ :=
+  (rpow_integral_sq_le_inv_sqrt_two_mul hu huc).trans <| mul_le_of_le_one_left (by positivity)
+    (inv_le_one_of_one_le₀ (Real.one_le_sqrt.2 one_le_two))
 
 end RealPlane
 

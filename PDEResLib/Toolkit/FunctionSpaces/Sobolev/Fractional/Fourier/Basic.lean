@@ -31,6 +31,9 @@ definition of `H^s`; nothing here defines a second one.
   (integer or not), `memWsp_two_iff_memSobolev_ofReal` for real functions (through
   `memWsp_ofReal_iff`), and `memWsp_two_iff_homogeneousWspENorm_lt_top`
   (`W^{s,2} = L² ∩ Ẇ^{s,2}`: only the top-order seminorm needs to be finite).
+* Linear isometries `L` of the values (any measure, open set and exponent):
+  `MemWkp.linearIsometry_comp` and `MemWsp.linearIsometry_comp` (`L ∘ f` is in the same space as
+  `f`), `MemWkp.weakIteratedFDeriv_linearIsometry_comp` (`D^j (L ∘ f) = L ∘ D^j f`).
 * Mollification (any additive Haar measure, `1 ≤ p < ∞`):
   `homogeneousWspENorm_normed_convolution_le` (mollifying does not increase the seminorm, from
   `fracDiffENorm_normed_convolution_le`). The lower semicontinuity of `‖·‖_{Ḣᵗ}` along `L²`
@@ -259,6 +262,65 @@ theorem homogeneousWspENorm_normed_convolution_le {G : Type*} [NormedAddCommGrou
 
 end Mollification
 
+/-! ### Linear isometries of the values -/
+
+section Membership
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+  {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G]
+  {μ : Measure E} {Ω : Opens E} {p : ℝ≥0∞} {s : ℝ} {f : E → F}
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F]
+  [CompleteSpace G] in
+/-- `‖L ∘ A - L ∘ B‖ = ‖A - B‖` for a linear isometry `L` (operator norm). -/
+private theorem norm_compContinuousMultilinearMap_sub {j : ℕ} (L : F →ₗᵢ[ℝ] G)
+    (A B : E [×j]→L[ℝ] F) :
+    ‖L.toContinuousLinearMap.compContinuousMultilinearMap A -
+      L.toContinuousLinearMap.compContinuousMultilinearMap B‖ = ‖A - B‖ := by
+  have e : L.toContinuousLinearMap.compContinuousMultilinearMap A -
+      L.toContinuousLinearMap.compContinuousMultilinearMap B =
+        L.toContinuousLinearMap.compContinuousMultilinearMap (A - B) := by
+    ext m
+    simp
+  simpa [e] using L.norm_compContinuousMultilinearMap _
+
+omit [FiniteDimensional ℝ E] in
+/-- `L ∘ f ∈ W^{k,p}` for `f ∈ W^{k,p}` and a linear isometry `L` of the values. -/
+theorem MemWkp.linearIsometry_comp {k : ℕ} (L : F →ₗᵢ[ℝ] G) (hf : MemWkp μ Ω p k f) :
+    MemWkp μ Ω p k (fun x ↦ L (f x)) :=
+  hf.continuousLinearMap_comp L.toContinuousLinearMap
+
+/-- The weak differentials of `L ∘ f` are `L ∘ D^j f`, a.e. on `Ω`. -/
+theorem MemWkp.weakIteratedFDeriv_linearIsometry_comp {k j : ℕ} (L : F →ₗᵢ[ℝ] G)
+    (hf : MemWkp μ Ω p k f) (hj : j ≤ k) :
+    weakIteratedFDeriv μ Ω j (fun x ↦ L (f x)) =ᵐ[μ.restrict Ω]
+      fun x ↦
+        L.toContinuousLinearMap.compContinuousMultilinearMap (weakIteratedFDeriv μ Ω j f x) :=
+  hf.weakIteratedFDeriv_continuousLinearMap_comp L.toContinuousLinearMap hj
+
+/-- The Gagliardo seminorm of `D^k (L ∘ f)` is that of `D^k f`, for `f ∈ W^{k,p}`. -/
+private theorem fracDiffENorm_weakIteratedFDeriv_linearIsometry_comp (L : F →ₗᵢ[ℝ] G)
+    {k : ℕ} (hf : MemWkp μ Ω p k f) (σ : ℝ) :
+    fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k fun x ↦ L (f x)) =
+      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) :=
+  (fracDiffENorm_congr_ae (hf.weakIteratedFDeriv_linearIsometry_comp L le_rfl)).trans
+    (fracDiffENorm_congr_norm
+      (((ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin k ↦ E) F G
+        L.toContinuousLinearMap).continuous.comp_aestronglyMeasurable
+        (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _)
+      ((hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun _ _ ↦
+        norm_compContinuousMultilinearMap_sub L _ _)
+
+/-- `W^{s,p}` is stable under postcomposition with a linear isometry of the values. -/
+theorem MemWsp.linearIsometry_comp (L : F →ₗᵢ[ℝ] G) (h : MemWsp μ Ω p s f) :
+    MemWsp μ Ω p s (fun x ↦ L (f x)) :=
+  ⟨h.1.linearIsometry_comp L, fun hσ ↦
+    (fracDiffENorm_weakIteratedFDeriv_linearIsometry_comp L h.1 _).symm ▸ h.2 hσ⟩
+
+end Membership
+
 /-! ### The identity for `L²` functions and `W^{s,2} = H^s` -/
 
 section Identity
@@ -306,6 +368,17 @@ theorem homogeneousWspENorm_two_eq {s : ℝ} (hs : 0 ≤ s) (hσ : Int.fract s �
   exact ((homogeneousSobolevENorm_le_of_tendsto hs htend hbound).trans_lt
     (ENNReal.div_lt_top hlt.ne hA)).ne hH
 
+/-- For `f ∈ L²` and `s ≥ 0` with fractional part `≠ 0`, `[f]_{W^{s,2}} < ∞` if and only if
+`‖|ξ|^s 𝓕f‖_{L²} < ∞`. -/
+theorem homogeneousWspENorm_two_lt_top_iff {s : ℝ} (hs : 0 ≤ s) (hσ : Int.fract s ≠ 0)
+    (hf : MemLp f 2) : homogeneousWspENorm volume ⊤ 2 s f < ⊤ ↔
+      homogeneousSobolevENorm s (hf.toLp f : 𝓢'(E, F)) < ⊤ := by
+  rw [homogeneousWspENorm_two_eq hs hσ hf]
+  refine ⟨fun h ↦ ?_, ENNReal.mul_lt_top (fourierConst_mul_ne_top hσ).lt_top⟩
+  rcases subsingleton_or_nontrivial E with hE | hE
+  · exact homogeneousSobolevENorm_lt_top_of_subsingleton hs hf
+  · exact ENNReal.lt_top_of_mul_ne_top_right h.ne (fourierConst_mul_ne_zero hσ)
+
 /-- **`W^{s,2}(E; F) = H^s(E; F)`**: for `f ∈ L²(E; F)` and every real `s ≥ 0`, `f` lies in the
 fractional Sobolev space `W^{s,2}` iff it lies in Mathlib's Bessel potential space
 `H^s = H^{s,2}`. -/
@@ -315,16 +388,10 @@ theorem memWsp_two_iff_memSobolev {s : ℝ} (hs : 0 ≤ s) (hf : MemLp f 2) :
   · have hk : (⌊s⌋₊ : ℝ) = s := by simpa [hσ] using natFloor_add_fract hs
     rw [memWsp_iff_of_fract_eq_zero hσ, memWkp_two_iff_memSobolev hf, hk]
   rw [memWsp_iff_memWkp_and_homogeneousWspENorm_lt_top,
-    memSobolev_two_iff_homogeneousSobolevENorm hs, homogeneousSobolevENorm_zero_lp]
-  refine ⟨fun ⟨hk, hfin⟩ ↦ ⟨eNorm_lt_top, ?_⟩, fun ⟨_, hfin⟩ ↦ ?_⟩
-  · rcases subsingleton_or_nontrivial E with hE | hE
-    · exact homogeneousSobolevENorm_lt_top_of_subsingleton hs hf
-    rw [hk.homogeneousWspENorm_two_eq hs hσ] at hfin
-    exact ENNReal.lt_top_of_mul_ne_top_right hfin.ne (fourierConst_mul_ne_zero hσ)
-  · have hk := memWkp_of_homogeneousSobolevENorm_lt_top (Nat.floor_le hs) hf hfin
-    refine ⟨hk, ?_⟩
-    rw [hk.homogeneousWspENorm_two_eq hs hσ]
-    exact ENNReal.mul_lt_top (fourierConst_mul_ne_top hσ).lt_top hfin
+    memSobolev_two_iff_homogeneousSobolevENorm hs, homogeneousSobolevENorm_zero_lp,
+    homogeneousWspENorm_two_lt_top_iff hs hσ hf]
+  exact ⟨fun h ↦ ⟨eNorm_lt_top, h.2⟩, fun h ↦
+    ⟨memWkp_of_homogeneousSobolevENorm_lt_top (Nat.floor_le hs) hf h.2, h.2⟩⟩
 
 /-- **`W^{s,2} = L² ∩ Ẇ^{s,2}`**: for `f ∈ L²(E; F)` and `s ≥ 0`, `f ∈ W^{s,2}` iff
 `homogeneousWspENorm volume ⊤ 2 s f < ∞` (no condition on the derivatives of order `< s` beyond
@@ -337,11 +404,7 @@ theorem memWsp_two_iff_homogeneousWspENorm_lt_top {s : ℝ} (hs : 0 ≤ s) (hf :
     exact (memWsp_iff_of_fract_eq_zero hσ).2 ((memWkp_two_iff_homogeneousWkpENorm_lt_top hf).2 h)
   rw [memWsp_two_iff_memSobolev hs hf, memSobolev_two_iff_homogeneousSobolevENorm hs,
     homogeneousSobolevENorm_zero_lp]
-  refine ⟨eNorm_lt_top, ?_⟩
-  rcases subsingleton_or_nontrivial E with hE | hE
-  · exact homogeneousSobolevENorm_lt_top_of_subsingleton hs hf
-  rw [homogeneousWspENorm_two_eq hs hσ hf] at h
-  exact ENNReal.lt_top_of_mul_ne_top_right h.ne (fourierConst_mul_ne_zero hσ)
+  exact ⟨eNorm_lt_top, (homogeneousWspENorm_two_lt_top_iff hs hσ hf).1 h⟩
 
 omit [InnerProductSpace ℂ F] [CompleteSpace F] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- A real function is in `W^{s,p}` iff its complexification is (any measure, open set,
@@ -349,28 +412,11 @@ exponent and order). -/
 theorem memWsp_ofReal_iff [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {μ : Measure E} {Ω : Opens E} {p : ℝ≥0∞} {s : ℝ} {g : E → ℝ} :
     MemWsp μ Ω p s (fun x ↦ (g x : ℂ)) ↔ MemWsp μ Ω p s g := by
-  have key : MemWkp μ Ω p ⌊s⌋₊ g →
-      fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω ⌊s⌋₊ fun x ↦ (g x : ℂ)) =
-        fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω ⌊s⌋₊ g) := fun hg ↦ by
-    refine (fracDiffENorm_congr_ae
-      (hg.weakIteratedFDeriv_continuousLinearMap_comp Complex.ofRealCLM le_rfl)).trans
-      (fracDiffENorm_congr_norm
-        (((ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin ⌊s⌋₊ ↦ E) ℝ ℂ
-          Complex.ofRealCLM).continuous.comp_aestronglyMeasurable
-          (hg.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _)
-        ((hg.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _)
-        fun x y ↦ ?_)
-    have e : ∀ A B : E [×⌊s⌋₊]→L[ℝ] ℝ, Complex.ofRealCLM.compContinuousMultilinearMap A -
-        Complex.ofRealCLM.compContinuousMultilinearMap B =
-          Complex.ofRealCLM.compContinuousMultilinearMap (A - B) := fun A B ↦ by
-      ext m
-      simp
-    rw [e]
-    exact Complex.ofRealLI.norm_compContinuousMultilinearMap _
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · have hg := memWkp_ofReal_iff.1 h.1
-    exact ⟨hg, fun hσ ↦ key hg ▸ h.2 hσ⟩
-  · exact ⟨memWkp_ofReal_iff.2 h.1, fun hσ ↦ (key h.1).symm ▸ h.2 hσ⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ h.linearIsometry_comp Complex.ofRealLI⟩
+  have hg := memWkp_ofReal_iff.1 h.1
+  refine ⟨hg, fun hσ ↦ ?_⟩
+  rw [← fracDiffENorm_weakIteratedFDeriv_linearIsometry_comp Complex.ofRealLI hg]
+  exact h.2 hσ
 
 /-- **`W^{s,2}(E) = H^s(E)` for real functions**: a real `L²` function `g` on `E` is in
 `W^{s,2}(E)` (`s ≥ 0`) iff its complexification lies in Mathlib's `H^s = H^{s,2}`. -/

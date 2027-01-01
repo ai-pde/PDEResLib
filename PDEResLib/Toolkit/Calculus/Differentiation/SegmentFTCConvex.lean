@@ -36,14 +36,10 @@ theorem continuous_segment (x y : E) : Continuous fun t : ℝ ↦ x + t • (y -
 theorem hasDerivAt_comp_segment {U : Set E} (hU : IsOpen U) {v : E → ℝ}
     (hv : ContDiffOn ℝ 1 v U) {x y : E} {t : ℝ} (ht : x + t • (y - x) ∈ U) :
     HasDerivAt (fun s : ℝ ↦ v (x + s • (y - x))) (fderiv ℝ v (x + t • (y - x)) (y - x)) t := by
-  have hd : DifferentiableAt ℝ v (x + t • (y - x)) :=
-    (hv.differentiableOn one_ne_zero).differentiableAt (hU.mem_nhds ht)
   have hφ : HasDerivAt (fun s : ℝ ↦ x + s • (y - x)) (y - x) t := by
-    have h1 : HasDerivAt (fun s : ℝ ↦ s • (y - x)) ((1 : ℝ) • (y - x)) t :=
-      HasDerivAt.smul_const (c := fun s : ℝ ↦ s) (hasDerivAt_id t) (y - x)
-    rw [one_smul] at h1
-    exact h1.const_add x
-  exact hd.hasFDerivAt.comp_hasDerivAt t hφ
+    simpa using ((hasDerivAt_id t).smul_const (y - x)).const_add x
+  exact ((hv.differentiableOn one_ne_zero).differentiableAt
+    (hU.mem_nhds ht)).hasFDerivAt.comp_hasDerivAt t hφ
 
 /-- Continuity of `t ↦ Dv(x + t(y − x)) (y − x)` on `[0, 1]` when the segment lies in `U`. -/
 theorem continuousOn_fderiv_segment_apply {U : Set E} (hU : IsOpen U) {v : E → ℝ}
@@ -103,15 +99,10 @@ theorem enorm_sub_le_lintegral_segment_apply {U : Set E} (hU : IsOpen U) {v : E 
   have hint : IntegrableOn (fun t : ℝ ↦ |fderiv ℝ v (x + t • (y - x)) (y - x)|) (Ioc 0 1) :=
     ((continuousOn_fderiv_segment_apply hU hv hseg).abs.integrableOn_Icc).mono_set
       Ioc_subset_Icc_self
-  calc ‖v y - v x‖ₑ = ENNReal.ofReal |v y - v x| := by
-        rw [Real.eNorm_eq_ofReal_abs]
-    _ ≤ ENNReal.ofReal (∫ t in (0 : ℝ)..1, |fderiv ℝ v (x + t • (y - x)) (y - x)|) :=
-        ENNReal.ofReal_le_ofReal (abs_sub_le_integral_segment_apply hU hv hseg)
-    _ = ∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal |fderiv ℝ v (x + t • (y - x)) (y - x)| := by
-        rw [intervalIntegral.integral_of_le zero_le_one]
-        exact ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun t ↦ abs_nonneg _)
-    _ = ∫⁻ t in Ioc (0 : ℝ) 1, ‖fderiv ℝ v (x + t • (y - x)) (y - x)‖ₑ := by
-        simp_rw [Real.eNorm_eq_ofReal_abs]
+  simp_rw [Real.eNorm_eq_ofReal_abs]
+  refine (ENNReal.ofReal_le_ofReal (abs_sub_le_integral_segment_apply hU hv hseg)).trans_eq ?_
+  rw [intervalIntegral.integral_of_le zero_le_one]
+  exact ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun t ↦ abs_nonneg _)
 
 /-! ### Convex sets: every segment is admissible -/
 

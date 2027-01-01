@@ -50,17 +50,11 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] i
 theorem meanOsc_le_add (hw : StronglyMeasurable w) (hw' : StronglyMeasurable w') {S : ℝ≥0∞}
     (hS : ∀ r : ℝ, 0 < r → ⨍⁻ y in closedBall x r, ‖w (y - x) - w' (y - x)‖ₑ ∂μ ≤ S) :
     meanOsc μ u x w' ≤ meanOsc μ u x w + S := by
-  have h : (fun k : ℕ ↦ ⨍⁻ y in closedBall x ((1 / 2 : ℝ) ^ k), ‖u y - w' (y - x)‖ₑ ∂μ) ≤
-      (fun k : ℕ ↦ ⨍⁻ y in closedBall x ((1 / 2 : ℝ) ^ k), ‖u y - w (y - x)‖ₑ ∂μ) +
-        fun _ ↦ S := fun k ↦ by
-    refine le_trans ?_ (add_le_add le_rfl (hS ((1 / 2 : ℝ) ^ k) (by positivity)))
-    dsimp only
-    rw [setLAverage_eq, setLAverage_eq, setLAverage_eq, ← ENNReal.add_div, ← lintegral_add_right']
-    · gcongr 1
-      refine lintegral_mono fun y ↦ ?_
-      calc ‖u y - w' (y - x)‖ₑ = ‖(u y - w (y - x)) + (w (y - x) - w' (y - x))‖ₑ := by
-            rw [sub_add_sub_cancel]
-        _ ≤ _ := eNorm_add_le _ _
+  have h (k : ℕ) : ⨍⁻ y in closedBall x ((1 / 2 : ℝ) ^ k), ‖u y - w' (y - x)‖ₑ ∂μ ≤
+      ⨍⁻ y in closedBall x ((1 / 2 : ℝ) ^ k), ‖u y - w (y - x)‖ₑ ∂μ + S := by
+    refine ((laverage_mono_ae (.of_forall fun y ↦ ?_)).trans (lintegral_add_right' _ ?_).le).trans
+      (add_le_add le_rfl (hS ((1 / 2 : ℝ) ^ k) (by positivity)))
+    · simpa only [eDist_eq_eNorm_sub] using edist_triangle (u y) (w (y - x)) (w' (y - x))
     · fun_prop
   refine (limsup_le_limsup (.of_forall h)).trans ((ENNReal.limsup_add_le _ _).trans ?_)
   rw [limsup_const]
@@ -137,12 +131,12 @@ private theorem cauchySeq_of_eqOn_cone (hu : AEStronglyMeasurable u μ) {f : ℕ
     exact (eNorm_sub_mul_coneFraction_le_meanOsc hu (hf j) hCo hC (hv j) (hv k)).trans
       (add_le_add (h j) (h k))
 
-omit [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
-/-- Averages of constants. -/
-private theorem setLAverage_const_le [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    (C : ℝ≥0∞) {r : ℝ} (hr : 0 < r) :
-    ⨍⁻ _ in closedBall x r, C ∂μ ≤ C :=
-  (setLAverage_const (measure_closedBall_pos μ x hr).ne' measure_closedBall_lt_top.ne C).le
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
+  [μ.IsAddHaarMeasure] in
+/-- A function bounded by `C` has averages bounded by `C`. -/
+private theorem setLAverage_le_of_forall_le {f : E → ℝ≥0∞} {C : ℝ≥0∞} (h : ∀ y, f y ≤ C)
+    (s : Set E) : ⨍⁻ y in s, f y ∂μ ≤ C :=
+  (laverage_le_essSup _).trans (essSup_le_of_ae_le _ (.of_forall h))
 
 /-- `u` has an approximate limit at `x` iff the mean oscillations around the elements of a dense set
 are arbitrarily small. -/
@@ -151,13 +145,11 @@ theorem exists_hasApproxLimit_iff [CompleteSpace G] (hu : AEStronglyMeasurable u
       ∀ k : ℕ, ∃ q ∈ D, meanOsc μ u x (fun _ ↦ q) < (k + 1 : ℝ≥0∞)⁻¹ := by
   constructor
   · rintro ⟨a, ha⟩ k
-    have hk : (0 : ℝ≥0∞) < (k + 1 : ℝ≥0∞)⁻¹ :=
-      ENNReal.inv_pos.2 (ENNReal.add_ne_top.2 ⟨ENNReal.natCast_ne_top k, ENNReal.one_ne_top⟩)
-    obtain ⟨q, hq, hqD⟩ := EMetric.dense_iff.1 hD a _ hk
+    obtain ⟨q, hq, hqD⟩ := EMetric.dense_iff.1 hD a (k + 1 : ℝ≥0∞)⁻¹ (by simp)
     refine ⟨q, hqD, ?_⟩
     have h := meanOsc_le_add (μ := μ) (u := u) (x := x) (w := fun _ ↦ a) (w' := fun _ ↦ q)
       stronglyMeasurable_const stronglyMeasurable_const (S := ‖a - q‖ₑ)
-      fun r hr ↦ setLAverage_const_le _ hr
+      fun _ _ ↦ setLAverage_le_of_forall_le (fun _ ↦ le_rfl) _
     rw [hasProfile_iff_meanOsc.1 ha, zero_add, ← eDist_eq_eNorm_sub, edist_comm] at h
     exact h.trans_lt hq
   · intro h
@@ -172,7 +164,7 @@ theorem exists_hasApproxLimit_iff [CompleteSpace G] (hu : AEStronglyMeasurable u
         tendsto_inv_nat_add_one.add (tendsto_iff_edist_tendsto_0.1 ha)
     refine ge_of_tendsto' h2 fun k ↦ ?_
     refine (meanOsc_le_add (w := fun _ ↦ q k) stronglyMeasurable_const stronglyMeasurable_const
-      fun r hr ↦ setLAverage_const_le _ hr).trans ?_
+      fun _ _ ↦ setLAverage_le_of_forall_le (fun _ ↦ le_rfl) _).trans ?_
     gcongr
     exact (hq k).le
 
@@ -201,13 +193,11 @@ omit [FiniteDimensional ℝ E] in
 private theorem measurableSet_wedgeDiff (ν n : E) : MeasurableSet (wedgeDiff ν n) := by
   have o (m : E) : MeasurableSet {z : E | 0 < ⟪z, m⟫} :=
     (isOpen_lt continuous_const (continuous_id.inner continuous_const)).measurableSet
-  have h : wedgeDiff ν n = ({z : E | 0 < ⟪z, ν⟫} \ {z | 0 < ⟪z, n⟫}) ∪
-      ({z : E | 0 < ⟪z, n⟫} \ {z | 0 < ⟪z, ν⟫}) := by
+  have h : wedgeDiff ν n = symmDiff {z : E | 0 < ⟪z, ν⟫} {z | 0 < ⟪z, n⟫} := by
     ext z
-    simp only [wedgeDiff, mem_ofPred_eq, mem_union, Set.mem_sdiff]
+    simp only [wedgeDiff, mem_ofPred_eq, mem_symmDiff]
     tauto
-  rw [h]
-  exact ((o ν).diff (o n)).union ((o n).diff (o ν))
+  exact h ▸ (o ν).symmDiff (o n)
 
 /-- Hyperplanes have measure zero. -/
 theorem measure_setOf_inner_sub_eq_zero (hν : ν ≠ 0) (x : E) : μ {y | ⟪y - x, ν⟫ = 0} = 0 := by
@@ -237,13 +227,9 @@ private theorem tendsto_coneFraction_wedgeDiff (hν : ν ≠ 0) {m : ℕ → E}
         ((continuous_const.inner continuous_id).tendsto ν).comp hm
       have hev : ∀ᶠ k in atTop, (0 < ⟪y - x, ν⟫ ↔ 0 < ⟪y - x, m k⟫) := by
         rcases lt_or_gt_of_ne hy0 with h0 | h0
-        · filter_upwards [hc.eventually_lt_const h0] with k hk
-          exact ⟨fun h ↦ absurd h h0.not_gt, fun h ↦ absurd h hk.not_gt⟩
-        · filter_upwards [hc.eventually_const_lt h0] with k hk
-          exact ⟨fun _ ↦ hk, fun _ ↦ h0⟩
-      filter_upwards [hev] with k hk
-      simp only [mem_empty_iff_false, iff_false]
-      exact fun h ↦ h.2 hk)
+        · exact (hc.eventually_lt_const h0).mono fun k hk ↦ iff_of_false h0.not_gt hk.not_gt
+        · exact (hc.eventually_const_lt h0).mono fun k hk ↦ iff_of_true h0 hk
+      exact hev.mono fun k hk ↦ iff_of_false (fun h ↦ h.2 hk) (notMem_empty y))
   rw [measure_empty] at h
   simpa [coneFraction] using ENNReal.Tendsto.div_const h
     (.inr (measure_closedBall_pos μ x one_pos).ne')
@@ -265,26 +251,16 @@ private theorem setLAverage_stepProfile_sub_le (a b : G) {r : ℝ} (hr : 0 < r) 
   by_cases hy : y - x ∈ wedgeDiff ν n
   · rw [indicator_of_mem (show y ∈ {y | y - x ∈ wedgeDiff ν n} from hy)]
     unfold stepProfile
-    split_ifs
-    · simp
-    · exact le_rfl
-    · rw [← eNorm_neg, neg_sub]
-    · simp
+    split_ifs <;> simp [eNorm_sub_rev b a]
   · have hy' : (0 < ⟪y - x, ν⟫ ↔ 0 < ⟪y - x, n⟫) := not_not.1 hy
-    have he : stepProfile n a b (y - x) = stepProfile ν a b (y - x) := by
-      simp only [stepProfile, hy']
-    rw [he, sub_self, eNorm_zero]
-    exact zero_le
+    simp [stepProfile, hy']
 
-omit [BorelSpace E] in
+omit [BorelSpace E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- Comparison of step profiles with the same normal. -/
-private theorem setLAverage_stepProfile_sub_le' (a b c d : G) {r : ℝ} (hr : 0 < r) :
+private theorem setLAverage_stepProfile_sub_le' (a b c d : G) (r : ℝ) :
     ⨍⁻ y in closedBall x r, ‖stepProfile n a b (y - x) - stepProfile n c d (y - x)‖ₑ ∂μ ≤
       ‖a - c‖ₑ + ‖b - d‖ₑ := by
-  refine le_trans ?_ (setLAverage_const_le (μ := μ) (x := x) (‖a - c‖ₑ + ‖b - d‖ₑ) hr)
-  rw [setLAverage_eq, setLAverage_eq]
-  gcongr 1
-  refine lintegral_mono fun y ↦ ?_
+  refine setLAverage_le_of_forall_le (fun y ↦ ?_) _
   unfold stepProfile
   split_ifs
   · exact le_self_add
@@ -313,7 +289,7 @@ private theorem exists_meanOsc_stepProfile_lt {D : Set G} (hD : Dense D)
         setLAverage_stepProfile_sub_le (μ := μ) (x := x) (ν := ν) (n := m j) a b hr
   have h2 := meanOsc_le_add (μ := μ) (u := u) (x := x)
     (stronglyMeasurable_stepProfile (m j : E) a b) (stronglyMeasurable_stepProfile (m j : E) p q)
-    fun r hr ↦ setLAverage_stepProfile_sub_le' a b p q hr
+    fun r _ ↦ setLAverage_stepProfile_sub_le' a b p q r
   rw [hasProfile_iff_meanOsc.1 h, zero_add] at h1
   rw [mem_eball, edist_comm, eDist_eq_eNorm_sub] at hp hq
   refine h2.trans_lt (lt_of_lt_of_eq (ENNReal.add_lt_add (h1.trans_lt hj)
@@ -369,7 +345,7 @@ theorem exists_stepProfile_iff [CompleteSpace G] (hu : AEStronglyMeasurable u μ
       setLAverage_stepProfile_sub_le a b hr).trans (add_le_add ?_ le_rfl)
   exact (meanOsc_le_add (stronglyMeasurable_stepProfile _ (p (ψ k)) (q (ψ k)))
     (stronglyMeasurable_stepProfile _ a b)
-    fun r hr ↦ setLAverage_stepProfile_sub_le' _ _ a b hr).trans (add_le_add (hm _).le le_rfl)
+    fun r _ ↦ setLAverage_stepProfile_sub_le' _ _ a b r).trans (add_le_add (hm _).le le_rfl)
 
 /-- **The jump set is a Borel set.** -/
 theorem measurableSet_jumpSet [CompleteSpace G] [SecondCountableTopology G]
@@ -387,8 +363,7 @@ theorem measurableSet_jumpSet [CompleteSpace G] [SecondCountableTopology G]
       exact ⟨jumpSet_subset hu hx, a, b, ν, hν, hp⟩
     · rintro ⟨hx, a, b, ν, hν, hp⟩
       refine ⟨a, b, ν, hν, fun hab ↦ hx ⟨a, ?_⟩, hp⟩
-      have he : stepProfile ν a b = fun _ ↦ a := funext fun z ↦ by simp [stepProfile, ← hab]
-      rwa [he] at hp
+      simpa [HasApproxLimit, HasProfile, stepProfile, ← hab] using hp
   rw [h]
   exact (measurableSet_approxDiscontinuitySet hu).inter (.iInter fun k ↦ .biUnion hDc fun p _ ↦
     .biUnion hDc fun q _ ↦ .biUnion hAc fun m _ ↦

@@ -148,15 +148,9 @@ theorem openSet_subset_unitCube {D : DyadicCube n} (hj : D.j ≤ 0)
 theorem enorm_setAverage_sub_le {s : Set (EuclideanSpace ℝ (Fin n))} (h0 : volume s ≠ 0)
     (htop : volume s ≠ ∞) {f : EuclideanSpace ℝ (Fin n) → F} (hf : IntegrableOn f s) (a : F) :
     ‖(⨍ x in s, f x) - a‖ₑ ≤ ⨍⁻ x in s, ‖f x - a‖ₑ ∂volume := by
-  have : IsProbabilityMeasure ((volume s)⁻¹ • volume.restrict s) :=
+  have : IsProbabilityMeasure ((volume.restrict s univ)⁻¹ • volume.restrict s) :=
     ⟨by simp [ENNReal.inv_mul_cancel h0 htop]⟩
-  rw [setAverage_eq', setLAverage_eq']
-  have hfi : Integrable f ((volume s)⁻¹ • volume.restrict s) :=
-    hf.smul_measure (ENNReal.inv_ne_top.2 h0)
-  calc ‖(∫ x, f x ∂(volume s)⁻¹ • volume.restrict s) - a‖ₑ
-      = ‖∫ x, (f x - a) ∂(volume s)⁻¹ • volume.restrict s‖ₑ := by
-        rw [integral_sub hfi (integrable_const a), integral_const]; simp
-    _ ≤ _ := eNorm_integral_le_lintegral_eNorm _
+  exact enorm_integral_sub_le hf.to_average a
 
 /-! ### One Calderón–Zygmund step inside a cube -/
 
@@ -470,10 +464,9 @@ theorem laverage_rpow_le (n : ℕ) {p : ℝ} (hp : 0 < p) :
   calc (⨍⁻ x in cube c r, ‖f x - fQ‖ₑ ^ p ∂volume) ^ (1 / p)
       ≤ (ENNReal.ofReal ((p / (c₀ / M)) ^ p) * ENNReal.ofReal C) ^ (1 / p) := by
         gcongr
-        refine (setLAverage_mono_ae _ (Filter.Eventually.of_forall h1)).trans ?_
+        refine (setLAverage_mono_ae _ (.of_forall h1)).trans ?_
         rw [setLAverage_const_mul _ ENNReal.ofReal_ne_top]
-        gcongr
-        exact hexp f c r M hr hM hf hm.le
+        exact mul_le_mul_right (hexp f c r M hr hM hf hm.le) _
     _ = ENNReal.ofReal (M * Cp) := by
       rw [← ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_rpow_of_nonneg (by positivity)
         (by positivity), Real.mul_rpow (by positivity) hC.le, one_div,
@@ -512,22 +505,19 @@ theorem laverage_exp_mul_laverage_exp_neg_le (n : ℕ) :
           gcongr
           exact hexp f c r M hr hM hf hfM
       _ = _ := (ENNReal.ofReal_mul (Real.exp_pos _).le).symm
-  have hcM : 0 < c₀ / M := div_pos hc₀ hM
   calc (⨍⁻ x in cube c r, ENNReal.ofReal (Real.exp (c₀ * f x / M)) ∂volume) *
         (⨍⁻ x in cube c r, ENNReal.ofReal (Real.exp (-(c₀ * f x / M))) ∂volume)
       ≤ ENNReal.ofReal (Real.exp (c₀ * a / M) * C) *
           ENNReal.ofReal (Real.exp (-(c₀ * a / M)) * C) := by
         gcongr
         · refine key _ _ fun x ↦ ?_
-          have := mul_le_mul_of_nonneg_left (le_abs_self (f x - a)) hcM.le
-          rw [Real.norm_eq_abs]
-          simp only [mul_div_right_comm c₀] at this ⊢
-          nlinarith
+          rw [← add_div, ← mul_add]
+          gcongr
+          linarith [Real.le_norm_self (f x - a)]
         · refine key _ _ fun x ↦ ?_
-          have := mul_le_mul_of_nonneg_left (neg_abs_le (f x - a)) hcM.le
-          rw [Real.norm_eq_abs]
-          simp only [mul_div_right_comm c₀] at this ⊢
-          nlinarith
+          rw [← neg_div, ← neg_div, ← add_div, ← mul_neg, ← mul_neg, ← mul_add]
+          gcongr
+          linarith [neg_le_abs (f x - a), Real.norm_eq_abs (f x - a)]
     _ = ENNReal.ofReal (C ^ 2) := by
         rw [← ENNReal.ofReal_mul (by positivity), Real.exp_neg]
         congr 1

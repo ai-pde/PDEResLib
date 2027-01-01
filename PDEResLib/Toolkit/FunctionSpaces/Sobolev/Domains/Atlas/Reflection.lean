@@ -392,7 +392,7 @@ theorem eLpNorm_atlasOperator_le {T : Option A.ι → (E → G) →ₗ[ℝ] (E �
 
 /-- **An atlas operator maps into `W^{n,p}(E)`** if each piece `T o f` is in `W^{n,p}` of its fold
 domain: the pieces are cut off by the partition of unity, extended by zero and summed. -/
-theorem memWkp_atlasOperator [μ.IsAddHaarMeasure] [CompleteSpace G]
+theorem memWkp_atlasOperator [CompleteSpace G]
     {T : Option A.ι → (E → G) →ₗ[ℝ] (E → G)} {f : E → G} {p : ℝ≥0∞} {n : ℕ}
     (hT : ∀ o, MemWkp μ (A.foldDomainOpens o) p n (T o f)) :
     MemWkp μ ⊤ p n (A.atlasOperator T f) := by

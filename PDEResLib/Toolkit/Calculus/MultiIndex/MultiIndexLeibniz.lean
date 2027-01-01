@@ -141,10 +141,7 @@ theorem foldrDeriv_add_single {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (L : Lis
         simp [hkj]
       simpa [hcongr, Pi.add_apply, Pi.single_eq_same] using
         Function.iterate_succ_apply' (pd j) (α j) _
-    · have hi' : i ∈ L := by
-        rcases List.mem_cons.mp hi with h | h
-        · exact absurd h.symm hij
-        · exact h
+    · have hi' : i ∈ L := (List.mem_cons.1 hi).resolve_left (Ne.symm hij)
       rw [ih hL' hi', pd_iterate_comm (contDiff_foldrDeriv hf L α) i j]
       simp [hij]
 

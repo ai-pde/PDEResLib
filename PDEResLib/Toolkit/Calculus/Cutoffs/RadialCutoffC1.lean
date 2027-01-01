@@ -1,6 +1,8 @@
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Gradient.Basic
 
@@ -81,19 +83,15 @@ theorem intervalIntegrable_rho (a b : ℝ) :
 theorem mass_ge (hδ : 0 < δ) (hδ' : δ < 1 / 2) (hrR : r < R) :
     (1 - 2 * δ) * (R - r) ≤ mass r R δ := by
   have hpos : 0 < δ * (R - r) := mul_pos hδ (sub_pos.mpr hrR)
-  set a := r + δ * (R - r) with ha
-  set b := R - δ * (R - r) with hb
-  have hab : a ≤ b := by nlinarith
-  have h1 : ∫ t in a..b, rho r R δ t = ∫ t in a..b, (1 : ℝ) := by
-    refine intervalIntegral.integral_congr fun t ht ↦ ?_
-    rw [uIcc_of_le hab] at ht
-    exact rho_eq_one hpos ht.1 ht.2
-  have h2 : ∫ t in a..b, (1 : ℝ) = b - a := by simp
-  have h3 : ∫ t in a..b, rho r R δ t ≤ ∫ t in r..R, rho r R δ t :=
-    intervalIntegral.integral_mono_interval (by nlinarith) hab (by nlinarith)
-      (MeasureTheory.ae_of_all _ fun t ↦ rho_nonneg) (intervalIntegrable_rho r R)
-  unfold mass
-  linarith
+  have hab : r + δ * (R - r) ≤ R - δ * (R - r) := by nlinarith
+  calc (1 - 2 * δ) * (R - r) = ∫ _ in (r + δ * (R - r))..(R - δ * (R - r)), (1 : ℝ) := by
+        rw [intervalIntegral.integral_const, smul_eq_mul]; ring
+    _ = ∫ t in (r + δ * (R - r))..(R - δ * (R - r)), rho r R δ t :=
+        intervalIntegral.integral_congr fun t ht ↦ by
+          rw [uIcc_of_le hab] at ht
+          exact (rho_eq_one hpos ht.1 ht.2).symm
+    _ ≤ mass r R δ := intervalIntegral.integral_mono_interval (by linarith) hab (by linarith)
+        (.of_forall fun _ ↦ rho_nonneg) (intervalIntegrable_rho r R)
 
 /-- The total mass of the ramp density is positive when `0 < δ < 1/2` and `r < R`. -/
 theorem mass_pos (hδ : 0 < δ) (hδ' : δ < 1 / 2) (hrR : r < R) : 0 < mass r R δ :=
@@ -108,12 +106,8 @@ noncomputable def profile (r R δ : ℝ) (t : ℝ) : ℝ :=
 
 /-- The radial profile has derivative `-rho / mass`, by the fundamental theorem of calculus. -/
 theorem hasDerivAt_profile (t : ℝ) :
-    HasDerivAt (profile r R δ) (-(rho r R δ t / mass r R δ)) t := by
-  have h : HasDerivAt (fun t ↦ ∫ s in r..t, rho r R δ s) (rho r R δ t) t :=
-    (continuous_rho.integral_hasStrictDerivAt r t).hasDerivAt
-  have h2 : HasDerivAt (fun t ↦ 1 - (∫ s in r..t, rho r R δ s) / mass r R δ)
-      (-(rho r R δ t / mass r R δ)) t := (h.div_const (mass r R δ)).const_sub 1
-  exact h2
+    HasDerivAt (profile r R δ) (-(rho r R δ t / mass r R δ)) t :=
+  ((continuous_rho.integral_hasStrictDerivAt r t).hasDerivAt.div_const (mass r R δ)).const_sub 1
 
 /-- Formula for the derivative of the radial profile: `-rho / mass`. -/
 theorem deriv_profile (t : ℝ) : deriv (profile r R δ) t = -(rho r R δ t / mass r R δ) :=
@@ -121,11 +115,14 @@ theorem deriv_profile (t : ℝ) : deriv (profile r R δ) t = -(rho r R δ t / ma
 
 /-- The radial profile is `C¹`. -/
 theorem contDiff_profile : ContDiff ℝ 1 (profile r R δ) := by
-  rw [contDiff_one_iff_deriv]
-  refine ⟨fun t ↦ (hasDerivAt_profile t).differentiableAt, ?_⟩
-  have h : deriv (profile r R δ) = fun t ↦ -(rho r R δ t / mass r R δ) :=
-    funext fun t ↦ deriv_profile t
-  simpa [h] using (continuous_rho.div_const _).neg
+  rw [contDiff_one_iff_deriv, funext (deriv_profile (r := r) (R := R) (δ := δ))]
+  exact ⟨fun t ↦ (hasDerivAt_profile t).differentiableAt, (continuous_rho.div_const _).neg⟩
+
+/-- The radial profile is decreasing. -/
+theorem antitone_profile (hmass : 0 ≤ mass r R δ) : Antitone (profile r R δ) :=
+  antitone_of_deriv_nonpos (contDiff_profile.differentiable one_ne_zero) fun t ↦ by
+    rw [deriv_profile]
+    exact neg_nonpos.2 (div_nonneg rho_nonneg hmass)
 
 /-- The radial profile equals `1` on `(-∞, r]`. -/
 theorem profile_eq_one (hpos : 0 ≤ δ * (R - r)) (ht : t ≤ r) : profile r R δ t = 1 := by
@@ -144,31 +141,14 @@ theorem profile_eq_zero (hpos : 0 ≤ δ * (R - r)) (hmass : mass r R δ ≠ 0) 
 
 /-- The radial profile is at most `1`. -/
 theorem profile_le_one (hpos : 0 < δ * (R - r)) (hmass : 0 ≤ mass r R δ) (t : ℝ) :
-    profile r R δ t ≤ 1 := by
-  by_cases ht : t ≤ r
-  · exact (profile_eq_one hpos.le ht).le
-  · push Not at ht
-    unfold profile
-    have h : 0 ≤ ∫ s in r..t, rho r R δ s :=
-      intervalIntegral.integral_nonneg ht.le fun s _ ↦ rho_nonneg
-    simpa using div_nonneg h hmass
+    profile r R δ t ≤ 1 :=
+  (antitone_profile hmass (min_le_left t r)).trans_eq (profile_eq_one hpos.le (min_le_right t r))
 
 /-- The radial profile is nonnegative. -/
 theorem profile_nonneg (hpos : 0 < δ * (R - r)) (hmass : 0 < mass r R δ) (t : ℝ) :
-    0 ≤ profile r R δ t := by
-  by_cases ht : t ≤ r
-  · rw [profile_eq_one hpos.le ht]; exact zero_le_one
-  · push Not at ht
-    by_cases htR : R ≤ t
-    · rw [profile_eq_zero hpos.le hmass.ne' htR]
-    · push Not at htR
-      unfold profile
-      have h : ∫ s in r..t, rho r R δ s ≤ ∫ s in r..R, rho r R δ s :=
-        intervalIntegral.integral_mono_interval le_rfl ht.le htR.le
-          (MeasureTheory.ae_of_all _ fun s ↦ rho_nonneg) (intervalIntegrable_rho r R)
-      have : (∫ s in r..t, rho r R δ s) / mass r R δ ≤ 1 := by
-        rw [div_le_one hmass]; exact h
-      linarith
+    0 ≤ profile r R δ t :=
+  (profile_eq_zero hpos.le hmass.ne' (le_max_right t R)).symm.trans_le
+    (antitone_profile hmass.le (le_max_left t R))
 
 /-- The derivative of the radial profile is bounded by `1 / mass`. -/
 theorem abs_deriv_profile_le (hmass : 0 < mass r R δ) (t : ℝ) :
@@ -222,36 +202,25 @@ theorem cutoff_mem_Icc (hpos : 0 < δ * (R - r)) (hmass : 0 < mass r R δ) (x : 
 
 /-- Near a point with `‖x − x₀‖ < r` the cutoff is identically `1`. -/
 theorem cutoff_eventuallyEq_one (hpos : 0 < δ * (R - r)) (hx : ‖x - x₀‖ < r) :
-    cutoff x₀ r R δ =ᶠ[𝓝 x] fun _ ↦ (1 : ℝ) := by
-  have hopen : IsOpen {y : E | ‖y - x₀‖ < r} :=
-    isOpen_lt ((continuous_id.sub continuous_const).norm) continuous_const
-  filter_upwards [hopen.mem_nhds hx] with y hy
-  exact cutoff_eq_one hpos (le_of_lt hy)
+    cutoff x₀ r R δ =ᶠ[𝓝 x] fun _ ↦ (1 : ℝ) :=
+  ((by fun_prop : Continuous fun y : E ↦ ‖y - x₀‖).continuousAt.eventually_lt_const hx).mono
+    fun _ hy ↦ cutoff_eq_one hpos hy.le
 
 /-- Near a point with `‖x − x₀‖ > R` the cutoff is identically `0`. -/
 theorem cutoff_eventuallyEq_zero (hpos : 0 < δ * (R - r)) (hmass : mass r R δ ≠ 0)
-    (hx : R < ‖x - x₀‖) : cutoff x₀ r R δ =ᶠ[𝓝 x] fun _ ↦ (0 : ℝ) := by
-  have hopen : IsOpen {y : E | R < ‖y - x₀‖} :=
-    isOpen_lt continuous_const ((continuous_id.sub continuous_const).norm)
-  filter_upwards [hopen.mem_nhds hx] with y hy
-  exact cutoff_eq_zero hpos hmass (le_of_lt hy)
+    (hx : R < ‖x - x₀‖) : cutoff x₀ r R δ =ᶠ[𝓝 x] fun _ ↦ (0 : ℝ) :=
+  ((by fun_prop : Continuous fun y : E ↦ ‖y - x₀‖).continuousAt.eventually_const_lt hx).mono
+    fun _ hy ↦ cutoff_eq_zero hpos hmass hy.le
 
 /-- The distance function `y ↦ ‖y − x₀‖` is `1`-Lipschitz. -/
 theorem lipschitzWith_norm_sub (x₀ : E) : LipschitzWith 1 fun y : E ↦ ‖y - x₀‖ := by
-  refine LipschitzWith.of_dist_le_mul fun a b ↦ ?_
-  rw [NNReal.coe_one, one_mul, Real.dist_eq, dist_eq_norm]
-  calc |‖a - x₀‖ - ‖b - x₀‖| ≤ ‖(a - x₀) - (b - x₀)‖ := abs_norm_sub_norm_le _ _
-    _ = ‖a - b‖ := by rw [sub_sub_sub_cancel_right]
+  simpa only [dist_eq_norm] using LipschitzWith.dist_left x₀
 
 /-- The topological support of the cutoff lies in the closed ball of radius `R`. -/
 theorem tsupport_cutoff_subset (hpos : 0 < δ * (R - r)) (hmass : mass r R δ ≠ 0) :
-    tsupport (cutoff x₀ r R δ) ⊆ Metric.closedBall x₀ R := by
-  refine closure_minimal ?_ Metric.isClosed_closedBall
-  intro x hx
-  rw [Metric.mem_closedBall, dist_eq_norm]
-  by_contra h
-  push Not at h
-  exact hx (cutoff_eq_zero hpos hmass h.le)
+    tsupport (cutoff x₀ r R δ) ⊆ Metric.closedBall x₀ R :=
+  closure_minimal (fun _ hx ↦ mem_closedBall_iff_norm.2
+    (le_of_not_ge fun h ↦ hx (cutoff_eq_zero hpos hmass h))) Metric.isClosed_closedBall
 
 /-- In a proper space the radial cutoff has compact support. -/
 theorem hasCompactSupport_cutoff [ProperSpace E] (hpos : 0 < δ * (R - r)) (hmass : mass r R δ ≠ 0) :
@@ -265,15 +234,9 @@ variable [InnerProductSpace ℝ E]
 theorem hasFDerivAt_cutoff (hx0 : x - x₀ ≠ 0) :
     HasFDerivAt (cutoff x₀ r R δ)
       (deriv (profile r R δ) ‖x - x₀‖ • fderiv ℝ (fun y : E ↦ ‖y - x₀‖) x) x := by
-  have hN : DifferentiableAt ℝ (fun y : E ↦ ‖y - x₀‖) x :=
-    ((contDiffAt_norm ℝ (n := 1) hx0).comp x (contDiffAt_id.sub contDiffAt_const)).differentiableAt
-      one_ne_zero
-  have h : HasFDerivAt (profile r R δ ∘ fun y : E ↦ ‖y - x₀‖)
-      ((-(rho r R δ ‖x - x₀‖ / mass r R δ)) • fderiv ℝ (fun y : E ↦ ‖y - x₀‖) x) x :=
-    HasDerivAt.comp_hasFDerivAt (h₂ := profile r R δ) (f := fun y : E ↦ ‖y - x₀‖) x
-      (hasDerivAt_profile (r := r) (R := R) (δ := δ) ‖x - x₀‖) hN.hasFDerivAt
   rw [deriv_profile]
-  exact h
+  exact (hasDerivAt_profile ‖x - x₀‖).comp_hasFDerivAt x
+    (((differentiableAt_id.sub_const x₀).norm ℝ hx0).hasFDerivAt)
 
 /-- The cutoff is globally `C¹` (it is constant near `x₀`). -/
 theorem contDiff_cutoff (hr : 0 < r) (hpos : 0 < δ * (R - r)) :
@@ -305,21 +268,13 @@ theorem fderiv_cutoff_eq_zero_of_gt [NormedSpace ℝ E]
 /-- **Gradient bound**: `‖D(cutoff)(x)‖ ≤ 1/mass` everywhere. -/
 theorem norm_fderiv_cutoff_le (hr : 0 < r) (hpos : 0 < δ * (R - r)) (hmass : 0 < mass r R δ)
     (x : E) : ‖fderiv ℝ (cutoff x₀ r R δ) x‖ ≤ 1 / mass r R δ := by
-  by_cases hx : ‖x - x₀‖ < r
-  · rw [fderiv_cutoff_eq_zero_of_lt hpos hx, norm_zero]; positivity
-  · have hx0 : x - x₀ ≠ 0 := by
-      intro h; rw [h, norm_zero] at hx; exact hx hr
-    have hN : DifferentiableAt ℝ (fun y : E ↦ ‖y - x₀‖) x :=
-      ((contDiffAt_norm ℝ (n := 1) hx0).comp x
-        (contDiffAt_id.sub contDiffAt_const)).differentiableAt
-        one_ne_zero
-    have hNle : ‖fderiv ℝ (fun y : E ↦ ‖y - x₀‖) x‖ ≤ 1 := by
-      simpa using hN.hasFDerivAt.le_of_lipschitz (lipschitzWith_norm_sub x₀)
-    rw [(hasFDerivAt_cutoff hx0).fderiv, norm_smul, Real.norm_eq_abs]
-    calc |deriv (profile r R δ) ‖x - x₀‖| * ‖fderiv ℝ (fun y : E ↦ ‖y - x₀‖) x‖
-        ≤ (1 / mass r R δ) * 1 :=
-          mul_le_mul (abs_deriv_profile_le hmass _) hNle (norm_nonneg _) (by positivity)
-      _ = 1 / mass r R δ := mul_one _
+  have _ := hr
+  have _ := hpos
+  have h : LipschitzWith (1 / mass r R δ).toNNReal (profile r R δ) :=
+    lipschitzWith_of_nnNorm_deriv_le (contDiff_profile.differentiable one_ne_zero) fun t ↦
+      NNReal.coe_le_coe.1 ((abs_deriv_profile_le hmass t).trans (Real.le_coe_toNNReal _))
+  have h1 := norm_fderiv_le_of_lipschitz ℝ (x₀ := x) (h.comp (lipschitzWith_norm_sub x₀))
+  rwa [mul_one, Real.coe_toNNReal _ (by positivity)] at h1
 
 /-- **Explicit gradient bound**: `‖D(cutoff)(x)‖ ≤ 1/((1 − 2δ)(R − r))`. -/
 theorem norm_fderiv_cutoff_le' (hr : 0 < r) (hδ : 0 < δ) (hδ' : δ < 1 / 2) (hrR : r < R) (x : E) :
@@ -354,13 +309,7 @@ variable {d : ℕ}
 `Σᵢ (∂ᵢη)² = ‖Dη‖²` for the coordinate partials `∂ᵢη = Dη(eᵢ)` of a differentiable `η`. -/
 theorem sum_sq_apply_single_eq_norm_sq (L : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) :
     ∑ i, L (EuclideanSpace.single i 1) ^ 2 = ‖L‖ ^ 2 := by
-  set g : EuclideanSpace ℝ (Fin d) := (InnerProductSpace.toDual ℝ _).symm L with hg_def
-  have hg : ∀ i, L (EuclideanSpace.single i 1) = g i := fun i ↦ by
-    have h := InnerProductSpace.toDual_symm_apply (𝕜 := ℝ) (y := L) (x := EuclideanSpace.single i 1)
-    rw [← h, ← hg_def, EuclideanSpace.inner_single_right]
-    simp
-  simp_rw [hg]
-  rw [← EuclideanSpace.real_norm_sq_eq g, hg_def, LinearIsometryEquiv.norm_map]
+  simp [(EuclideanSpace.basisFun (Fin d) ℝ).norm_dual L]
 
 /-- `Σᵢ (∂ᵢη(x))² ≤ K²` whenever `‖Dη(x)‖ ≤ K`. -/
 theorem sum_sq_fderiv_single_le {η : EuclideanSpace ℝ (Fin d) → ℝ} {x : EuclideanSpace ℝ (Fin d)}

@@ -54,9 +54,7 @@ Sobolev conjugate `p* = np/(n - p)`. -/
 theorem MemWkp.memWkp_sobolevConjugate {p : ℝ≥0} {k : ℕ} (hf : MemWkp μ ⊤ p (k + 1) f)
     (hp : 1 ≤ p) (hpn : p < finrank ℝ E) :
     MemWkp μ ⊤ (sobolevConjugate (finrank ℝ E) p) k f := by
-  have hn : 0 < finrank ℝ E := by
-    have : (1 : ℝ≥0) < finrank ℝ E := hp.trans_lt hpn
-    exact_mod_cast (zero_lt_one.trans this)
+  have hn : 0 < finrank ℝ E := Nat.cast_pos.1 (zero_le.trans_lt hpn)
   refine memWkp_iff_weakIteratedFDeriv.2
     ⟨(memWkp_iff_weakIteratedFDeriv.1 (hf.of_le k.le_succ)).1, fun j hj ↦ ?_⟩
   have hD : MemWkp μ ⊤ p 1 (weakIteratedFDeriv μ ⊤ j f) :=
@@ -92,14 +90,11 @@ theorem MemWkp.memWkp_of_inv_eq {k : ℕ} : ∀ (m : ℕ) {p q : ℝ≥0},
     MemWkp μ ⊤ p (k + m) f → 1 ≤ p → (m : ℝ) * p < finrank ℝ E →
       (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - m / finrank ℝ E → MemWkp μ ⊤ q k f
   | 0, p, q, hf, _, _, hq => by
-    have : q = p := by
-      rw [Nat.cast_zero, zero_div, sub_zero, inv_inj] at hq
-      exact_mod_cast hq
-    simpa [this] using hf
+    obtain rfl : q = p := by simpa using hq
+    simpa using hf
   | m + 1, p, q, hf, hp, hmp, hq => by
     obtain ⟨hpn, hm', hq'⟩ := sobolevConjugate_step hp hmp hq
-    have hf' : MemWkp μ ⊤ p (k + m + 1) f := by simpa [add_assoc] using hf
-    exact MemWkp.memWkp_of_inv_eq m (hf'.memWkp_sobolevConjugate hp hpn)
+    exact MemWkp.memWkp_of_inv_eq m (MemWkp.memWkp_sobolevConjugate (k := k + m) hf hp hpn)
       (hp.trans (lt_sobolevConjugate (zero_lt_one.trans_le hp) hpn).le) hm' hq'
 
 /-- **`W^{m,p}(E; F) ⊆ L^q(E; F)`** for `F` finite-dimensional, `1 ≤ p`, `m p < n` and
@@ -119,19 +114,15 @@ theorem exists_eLpNorm_weakIteratedFDeriv_le (j : ℕ) : ∀ (m : ℕ) {p q : �
         eLpNorm (weakIteratedFDeriv μ ⊤ j f) q μ ≤
           C * eLpNorm (weakIteratedFDeriv μ ⊤ (j + m) f) p μ
   | 0, p, q, _, _, hq => by
-    have : q = p := by
-      rw [Nat.cast_zero, zero_div, sub_zero, inv_inj] at hq
-      exact_mod_cast hq
-    exact ⟨1, fun f _ ↦ by simp [this]⟩
+    obtain rfl : q = p := by simpa using hq
+    exact ⟨1, fun f _ ↦ by simp⟩
   | m + 1, p, q, hp, hmp, hq => by
     obtain ⟨hpn, hm', hq'⟩ := sobolevConjugate_step hp hmp hq
-    have hn : 0 < finrank ℝ E := by
-      have : (1 : ℝ≥0) < finrank ℝ E := hp.trans_lt hpn
-      exact_mod_cast (zero_lt_one.trans this)
+    have hn : 0 < finrank ℝ E := Nat.cast_pos.1 (zero_le.trans_lt hpn)
     obtain ⟨C, hC⟩ := exists_eLpNorm_weakIteratedFDeriv_le j m
       (hp.trans (lt_sobolevConjugate (zero_lt_one.trans_le hp) hpn).le) hm' hq'
     refine ⟨C * SNormLESNormFDerivOfEqConst (E [×(j + m)]→L[ℝ] F) μ p, fun f hf ↦ ?_⟩
-    have hf' : MemWkp μ ⊤ p (j + m + 1) f := by simpa [add_assoc] using hf
+    have hf' : MemWkp μ ⊤ p (j + m + 1) f := hf
     have hD : MemWkp μ ⊤ p 1 (weakIteratedFDeriv μ ⊤ (j + m) f) :=
       hf'.weakIteratedFDeriv_memWkp le_rfl
     have hgns := hD.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn
@@ -140,13 +131,10 @@ theorem exists_eLpNorm_weakIteratedFDeriv_le (j : ℕ) : ∀ (m : ℕ) {p q : �
         eLpNorm (weakIteratedFDeriv μ ⊤ (j + m + 1) f) p μ := by
       simpa only [restrict_top_eq] using
         hf'.eLpNorm_weakIteratedFDeriv_one_weakIteratedFDeriv (Nat.lt_succ_self _)
-    calc eLpNorm (weakIteratedFDeriv μ ⊤ j f) q μ
-        ≤ C * eLpNorm (weakIteratedFDeriv μ ⊤ (j + m) f) (sobolevConjugate (finrank ℝ E) p) μ :=
-          hC f (hf'.memWkp_sobolevConjugate hp hpn)
-      _ ≤ C * (SNormLESNormFDerivOfEqConst (E [×(j + m)]→L[ℝ] F) μ p *
-            eLpNorm (weakIteratedFDeriv μ ⊤ (j + m + 1) f) p μ) := by
-          rw [← hjm]; gcongr
-      _ = _ := by rw [ENNReal.coe_mul, mul_assoc, add_assoc]
+    refine (hC f (hf'.memWkp_sobolevConjugate hp hpn)).trans ?_
+    rw [ENNReal.coe_mul, mul_assoc]
+    gcongr
+    exact hgns.trans_eq (congrArg _ hjm)
 
 /-- **Sobolev inequality of order `m`**: for `F` finite-dimensional, `1 ≤ p`, `m p < n` and
 `1/q = 1/p - m/n`, there is `C` with `‖f‖_{L^q} ≤ C ‖D^m f‖_{Lᵖ}` for every `f ∈ W^{m,p}(E; F)`. -/

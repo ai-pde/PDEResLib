@@ -109,16 +109,9 @@ end regularity
 theorem pd_pd_eq_iteratedFDeriv {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) (i j : Fin d) :
     pd i (pd j f) x =
       iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1] := by
-  have hd : DifferentiableAt ℝ (fderiv ℝ f) x :=
-    (hf.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero
   rw [iteratedFDeriv_two_apply]
-  unfold pd
-  have h : fderiv ℝ (fun y ↦ fderiv ℝ f y (EuclideanSpace.single j 1)) x =
-      (fderiv ℝ (fderiv ℝ f) x).flip (EuclideanSpace.single j 1) := by
-    rw [fderiv_clm_apply hd (differentiableAt_const _), fderiv_fun_const]
-    simp
-  rw [h]
-  simp
+  exact PDEResLib.Laplace.fderiv_apply_const
+    ((hf.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero) _ _
 
 /-- **The identity-coefficient operator is minus the sum of second partials**:
 `ellipticOp 1 0 0 f x = −Σᵢ ∂ᵢ∂ᵢ f (x)` for `f` `C²` at `x`. -/

@@ -190,15 +190,8 @@ private theorem MemWkp.ae_hasFDerivAt_of_isBounded {B : Opens E}
   have hωt : ω ≠ ⊤ := measure_ball_lt_top.ne
   set C₀ : ℝ≥0∞ := 3 * ω ^ (-(1 / q.toReal)) * ENNReal.ofReal (1 - finrank ℝ E / q.toReal)⁻¹
   set C₁ : ℝ≥0∞ := C₀ * ω ^ (1 / q.toReal) * ENNReal.ofReal (2 ^ (finrank ℝ E / q.toReal))
-  have hC₁ : C₁ ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.mul_ne_top
-    (ENNReal.mul_ne_top (by simp) (ENNReal.rpow_ne_top_of_ne_zero hω hωt)) ENNReal.ofReal_ne_top)
-      (ENNReal.rpow_ne_top_of_nonneg (by positivity) hωt)) ENNReal.ofReal_ne_top
-  have h2 : Tendsto (fun h : E ↦ 2 * ‖h‖) (𝓝[≠] 0) (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-    · simpa using ((continuous_const.mul continuous_norm).tendsto (0 : E)).mono_left
-        (nhdsWithin_le_nhds (s := {0}ᶜ)) (f := fun h : E ↦ 2 * ‖h‖)
-    · filter_upwards [self_mem_nhdsWithin] with h (hh : h ≠ 0)
-      exact mul_pos two_pos (norm_pos_iff.2 hh)
+  have hC₁ : C₁ ≠ ⊤ := by finiteness
+  have h2 := tendsto_const_mul_norm_nhdsNE_zero (E := E) two_pos
   refine hasFDerivAt_of_enorm_sub_le (φ := fun h ↦ C₁ * R (2 * ‖h‖) ^ (1 / q.toReal)) ?_ ?_
   · simpa [hq0] using ENNReal.Tendsto.const_mul
       ((hx.comp h2).ennrpow_const (1 / q.toReal)) (.inr hC₁)

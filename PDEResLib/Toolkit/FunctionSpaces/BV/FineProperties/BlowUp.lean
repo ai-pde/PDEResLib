@@ -41,26 +41,21 @@ theorem mem_iff_inner_pos_of_monotone {H N : Set E} (hν : ‖ν‖ = 1) (hN : �
     (h1 : ∀ s ∈ Ioc (0 : ℝ) 1, μ (H ∩ closedBall 0 s) ≠ 0)
     (h2 : ∀ s ∈ Ioc (0 : ℝ) 1, μ (closedBall 0 s \ H) ≠ 0) {z : E} (hz : z ∈ ball (0 : E) 2 \ N)
     (hz0 : ⟪z, ν⟫ ≠ 0) : z ∈ H ↔ 0 < ⟪z, ν⟫ := by
-  have hle {y : E} {s : ℝ} (hy : y ∈ closedBall (0 : E) s) : |⟪y, ν⟫| ≤ s := by
-    refine (abs_real_inner_le_norm _ _).trans ?_
-    rw [hν, mul_one]
-    exact mem_closedBall_zero_iff.1 hy
+  have hle {y : E} {s : ℝ} (hy : y ∈ closedBall (0 : E) s) : |⟪y, ν⟫| ≤ s :=
+    (abs_real_inner_le_norm _ _).trans (by simpa [hν] using hy)
   have hsub {s : ℝ} (hs : s ≤ 1) : closedBall (0 : E) s ⊆ ball 0 2 :=
     closedBall_subset_ball (by linarith)
   have hex {S : Set E} (hS : μ S ≠ 0) : ∃ y ∈ S, y ∉ N := by
     by_contra! hcon
     exact hS (measure_mono_null hcon hN)
-  constructor
-  · intro hzH
-    by_contra hneg
-    have hs : min |⟪z, ν⟫| 1 ∈ Ioc (0 : ℝ) 1 := ⟨lt_min (abs_pos.2 hz0) one_pos, min_le_right _ _⟩
+  have hs : min |⟪z, ν⟫| 1 ∈ Ioc (0 : ℝ) 1 := ⟨lt_min (abs_pos.2 hz0) one_pos, min_le_right _ _⟩
+  refine ⟨fun hzH ↦ ?_, fun hpos ↦ ?_⟩
+  · by_contra hneg
     obtain ⟨y, hy, hyN⟩ := hex (h2 _ hs)
     refine hy.2 (hmono z hz y ⟨hsub hs.2 hy.1, hyN⟩ ?_ hzH)
     have h3 := (abs_le.1 ((hle hy.1).trans (min_le_left _ _))).1
     rwa [abs_of_nonpos (not_lt.1 hneg), neg_neg] at h3
-  · intro hpos
-    have hs : min |⟪z, ν⟫| 1 ∈ Ioc (0 : ℝ) 1 := ⟨lt_min (abs_pos.2 hz0) one_pos, min_le_right _ _⟩
-    obtain ⟨y, hy, hyN⟩ := hex (h1 _ hs)
+  · obtain ⟨y, hy, hyN⟩ := hex (h1 _ hs)
     refine hmono y ⟨hsub hs.2 hy.2, hyN⟩ z hz ?_ hy.1
     have h3 := (abs_le.1 ((hle hy.2).trans (min_le_left _ _))).2
     rwa [abs_of_pos hpos] at h3
@@ -129,11 +124,10 @@ private theorem measure_ne_zero_of_tendsto {S : ℕ → Set E} {T : Set E} {s c 
     filter_upwards [hS] with k hk
     refine (ENNReal.ofReal_le_of_le_toReal hk).trans ?_
     rw [Measure.restrict_apply' measurableSet_closedBall]
-    refine (measure_mono (t := (S k ∆ T ∩ closedBall 0 s) ∪ (T ∩ closedBall 0 s))
-      fun z hz ↦ ?_).trans ((measure_union_le _ _).trans_eq (by rw [h0, add_zero]))
-    by_cases hT : z ∈ T
-    · exact .inr ⟨hT, hz.2⟩
-    · exact .inl ⟨.inl ⟨hz.1, hT⟩, hz.2⟩
+    exact (measure_mono (t := (S k ∆ T ∩ closedBall 0 s) ∪ (T ∩ closedBall 0 s))
+      fun z (hz : z ∈ S k ∩ closedBall 0 s) ↦ (em (z ∈ T)).symm.imp
+        (fun hT ↦ ⟨.inl ⟨hz.1, hT⟩, hz.2⟩) fun hT ↦ ⟨hT, hz.2⟩).trans
+          ((measure_union_le _ _).trans_eq (by rw [h0, add_zero]))
   exact (ENNReal.ofReal_pos.2 hc).ne' (le_antisymm h1 zero_le)
 
 /-- Rescaling of a lower density bound: if `c (r s) ^ n ≤ μ(T ∩ B_{rs}(x))`, then the set

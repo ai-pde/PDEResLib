@@ -207,28 +207,19 @@ theorem measurableEmbedding_ofLp :
 theorem integrableOn_lift_sq {g : E → ℝ} {φ : ℝ → ℝ} {Ω : Set E} {I : Set ℝ}
     (hg : IntegrableOn (fun x ↦ g x ^ 2) Ω) (hφ : IntegrableOn (fun t ↦ φ t ^ 2) I) :
     IntegrableOn (fun p ↦ lift g φ p ^ 2) (prodSet Ω I) := by
-  have h : IntegrableOn (fun q : E × ℝ ↦ g q.1 ^ 2 * φ q.2 ^ 2) (Ω ×ˢ I) := by
-    have := hg.mul_prod hφ
-    rwa [Measure.prod_restrict, ← Measure.volume_eq_prod] at this
-  have h' := ((WithLp.volume_preserving_ofLp E ℝ).integrableOn_comp_preimage
-    measurableEmbedding_ofLp (f := fun q : E × ℝ ↦ g q.1 ^ 2 * φ q.2 ^ 2)
-    (s := Ω ×ˢ I)).mpr h
-  rwa [show (fun p : WithLp 2 (E × ℝ) ↦ lift g φ p ^ 2) =
-      (fun q : E × ℝ ↦ g q.1 ^ 2 * φ q.2 ^ 2) ∘ WithLp.ofLp from
-    funext fun p ↦ by simp [lift, mul_pow]]
+  have h := hg.mul_prod hφ
+  rw [Measure.prod_restrict, ← Measure.volume_eq_prod] at h
+  simp only [lift, mul_pow]
+  exact ((WithLp.volume_preserving_ofLp E ℝ).integrableOn_comp_preimage
+    measurableEmbedding_ofLp).2 h
 
 /-- `∫ p in prodSet Ω I, lift g φ p ^ 2` equals `(∫ x in Ω, g x ^ 2) * ∫ t in I, φ t ^ 2`. -/
 theorem setIntegral_lift_sq (g : E → ℝ) (φ : ℝ → ℝ) (Ω : Set E) (I : Set ℝ) :
     ∫ p in prodSet Ω I, lift g φ p ^ 2 = (∫ x in Ω, g x ^ 2) * ∫ t in I, φ t ^ 2 := by
-  have h := (WithLp.volume_preserving_ofLp E ℝ).setIntegral_preimage_emb
-    measurableEmbedding_ofLp (fun q : E × ℝ ↦ g q.1 ^ 2 * φ q.2 ^ 2) (Ω ×ˢ I)
-  calc ∫ p in prodSet Ω I, lift g φ p ^ 2
-      = ∫ p in (WithLp.ofLp : WithLp 2 (E × ℝ) → E × ℝ) ⁻¹' (Ω ×ˢ I),
-          g (WithLp.ofLp p).1 ^ 2 * φ (WithLp.ofLp p).2 ^ 2 := by
-        simp only [lift, mul_pow, prodSet]
-    _ = ∫ y in Ω ×ˢ I, g y.1 ^ 2 * φ y.2 ^ 2 ∂((volume : Measure E).prod volume) := by
-        exact h
-    _ = _ := setIntegral_prod_mul (fun a ↦ g a ^ 2) (fun b ↦ φ b ^ 2) Ω I
+  simp only [lift, mul_pow]
+  exact ((WithLp.volume_preserving_ofLp E ℝ).setIntegral_preimage_emb measurableEmbedding_ofLp
+    (fun q : E × ℝ ↦ g q.1 ^ 2 * φ q.2 ^ 2) (Ω ×ˢ I)).trans
+    (setIntegral_prod_mul (fun a ↦ g a ^ 2) (fun b ↦ φ b ^ 2) Ω I)
 
 end Fubini
 
@@ -330,14 +321,8 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 /-- If `x ∈ Metric.closedBall (0 : E) (5 / 8)`, then `Metric.closedBall x (1 / 4)` is contained in
 `Metric.ball (0 : E) 1`. -/
 theorem closedBall_quarter_subset {x : E} (hx : x ∈ Metric.closedBall (0 : E) (5 / 8)) :
-    Metric.closedBall x (1 / 4) ⊆ Metric.ball (0 : E) 1 := by
-  intro z hz
-  rw [Metric.mem_closedBall, dist_zero_right] at hx
-  rw [Metric.mem_closedBall, dist_eq_norm] at hz
-  rw [Metric.mem_ball, dist_zero_right]
-  calc ‖z‖ = ‖(z - x) + x‖ := by rw [sub_add_cancel]
-    _ ≤ ‖z - x‖ + ‖x‖ := norm_add_le _ _
-    _ < 1 := by linarith
+    Metric.closedBall x (1 / 4) ⊆ Metric.ball (0 : E) 1 :=
+  Metric.closedBall_subset_ball' (by linarith [Metric.mem_closedBall.1 hx])
 
 variable (E) in
 /-- The dimensional constant `K_φ = |B_{1/4}|⁻¹ ∫_{−1/4}^{1/4} φ²` (`|B_{1/4}|` in `E ×₂ ℝ`). -/
@@ -442,14 +427,9 @@ theorem norm_iteratedFDeriv_le_lift {g : E → ℝ} {φ : ℝ → ℝ} {Ω : Set
     {x : E} (hx : x ∈ Ω) :
     ‖iteratedFDeriv ℝ k g x‖ ≤ ‖iteratedFDeriv ℝ k (lift g φ) (sliceEmb E x)‖ := by
   rw [iteratedFDeriv_eq_comp_sliceEmb hΩ hg hφ hφ0 k hx]
-  refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
-  have hprod : ∏ _i : Fin k, ‖sliceEmb E‖ ≤ 1 :=
-    Finset.prod_le_one₀ (fun _ _ ↦ ContinuousLinearMap.opNorm_nonneg _)
-      (fun _ _ ↦ norm_sliceEmb_le)
-  calc ‖iteratedFDeriv ℝ k (lift g φ) (sliceEmb E x)‖ * ∏ _i : Fin k, ‖sliceEmb E‖
-      ≤ ‖iteratedFDeriv ℝ k (lift g φ) (sliceEmb E x)‖ * 1 :=
-        mul_le_mul_of_nonneg_left hprod (norm_nonneg _)
-    _ = _ := mul_one _
+  exact (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans
+    (mul_le_of_le_one_right (norm_nonneg _)
+      (Finset.prod_le_one₀ (fun _ _ ↦ norm_nonneg _) fun _ _ ↦ norm_sliceEmb_le))
 
 variable [MeasurableSpace E] [BorelSpace E]
 

@@ -146,25 +146,9 @@ theorem coeFn_weightedFourier_of_le (h : s' ≤ s) (u : BesselPotentialSpace E F
     (v : BesselPotentialSpace E F s' 2) (huv : u.toDistribution = v.toDistribution) :
     (weightedFourier v : E → F) =ᵐ[volume]
       fun ξ ↦ (((1 + ‖ξ‖ ^ 2) ^ ((s' - s) / 2) : ℝ) : ℂ) • weightedFourier u ξ := by
-  set m : E → ℂ := fun ξ ↦ (((1 + ‖ξ‖ ^ 2) ^ ((s' - s) / 2) : ℝ) : ℂ) with hm_def
-  have hm : m.HasTemperateGrowth := by fun_prop
-  have hmem : MemLp (fun ξ ↦ m ξ • weightedFourier u ξ) 2 (volume : Measure E) := by
-    refine (Lp.memLp (weightedFourier u)).of_le
-      ((hm.1.continuous.aestronglyMeasurable).smul (Lp.aestronglyMeasurable _))
-      (Filter.Eventually.of_forall fun ξ ↦ ?_)
-    rw [norm_smul]
-    exact mul_le_of_le_one_left (norm_nonneg _)
-      (norm_one_add_norm_sq_rpow_le_one ξ (by linarith))
-  suffices hv : weightedFourier v = hmem.toLp _ from hv ▸ hmem.coeFn_toLp
-  rw [weightedFourier_eq_iff, ← huv,
-    ← smulLeftCLM_toTemperedDistribution_eq_of_ae_eq hm hmem.coeFn_toLp,
-    ← smulLeftCLM_fourier_toDistribution,
-    smulLeftCLM_smulLeftCLM_apply (by fun_prop) hm]
-  refine congrArg (fun g ↦ smulLeftCLM F g _) (funext fun ξ ↦ ?_)
-  simp only [Pi.mul_apply, hm_def]
-  rw [← Complex.ofReal_mul, one_add_norm_sq_rpow_mul_rpow]
-  congr 2
-  ring
+  have _ := h
+  simpa using weightedFourier_ae_eq_of_fourier_eq (Function.HasTemperateGrowth.const 1)
+    (show 𝓕 v.toDistribution = smulLeftCLM F (fun _ ↦ 1) (𝓕 u.toDistribution) by simp [huv])
 
 /-- `‖u‖_{H^{s'}} ≤ ‖u‖_{H^s}` for `s' ≤ s`, in `ℝ≥0∞`. -/
 theorem enorm_le_enorm_of_le (h : s' ≤ s) (u : BesselPotentialSpace E F s 2)
@@ -332,14 +316,11 @@ theorem exists_eq_of_fourier_eq {u : 𝓢'(E, F)} {G : E → F} (hG : MemLp G 2 
     (h : ∀ φ : 𝓢(E, ℂ), 𝓕 u φ = ∫ ξ, φ ξ • G ξ) :
     ∃ v : BesselPotentialSpace E F s 2,
       v.toDistribution = u ∧ (fourierRep v : E → F) =ᵐ[volume] G := by
-  have hvG : (fourierRep ((fourierRepₗᵢ E F s).symm (hG.toLp G)) : E → F) =ᵐ[volume] G := by
-    rw [← fourierRepₗᵢ_apply, LinearIsometryEquiv.apply_symm_apply]
-    exact (absolutelyContinuous_hsMeasure s).ae_le hG.coeFn_toLp
-  refine ⟨_, toDistribution_fourierRepₗᵢ_symm fun φ ↦ ?_, hvG⟩
-  rw [h]
-  refine integral_congr_ae ?_
-  filter_upwards [(absolutelyContinuous_hsMeasure s).ae_le hG.coeFn_toLp] with ξ hξ
-  rw [hξ]
+  have hae : hG.toLp G =ᵐ[volume] G := (absolutelyContinuous_hsMeasure s).ae_le hG.coeFn_toLp
+  refine ⟨(fourierRepₗᵢ E F s).symm (hG.toLp G), toDistribution_fourierRepₗᵢ_symm fun φ ↦ ?_, ?_⟩
+  · rw [h]
+    exact integral_congr_ae (hae.mono fun ξ hξ ↦ by simp only [hξ])
+  · rwa [← fourierRepₗᵢ_apply, LinearIsometryEquiv.apply_symm_apply]
 
 /-- In the situation of `memSobolev_of_fourier_apply_eq_integral`, `fourierRep u = G` almost
 everywhere. -/

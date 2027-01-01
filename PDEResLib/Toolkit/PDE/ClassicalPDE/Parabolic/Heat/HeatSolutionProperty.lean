@@ -32,11 +32,7 @@ lemma heatKernelND_even (z : E n) : heatKernelND α (-z) t = heatKernelND α z t
 /-- The heat kernel has integral `1` in the variable `y`. -/
 lemma heatKernelND_mass_one_x_sub_y_even (x : E n) (hα : 0 < α) (ht : 0 < t) :
     ∫ y : E n, heatKernelND α (x - y) t = (1 : ℝ) := by
-  rw [show (fun y : E n ↦ heatKernelND α (x - y) t) = fun y : E n ↦ heatKernelND α (-x + y) t by
-    ext y
-    have h_eq : x - y = -(-x + y) := by abel
-    rw [h_eq, heatKernelND_even]]
-  rw [MeasureTheory.integral_add_left_eq_self (f := fun y : E n ↦ heatKernelND α y t)]
+  rw [integral_sub_left_eq_self (fun y : E n ↦ heatKernelND α y t) volume x]
   exact integral_heatKernelND_one_gaussian α t hα ht
 
 /-- The solution of the heat equation is bounded by the bound of its data. -/
@@ -142,40 +138,28 @@ lemma gaussian_tail_tendsto_zeroND :
         z) atTop (𝓝 0) := by
   have h_lim : Tendsto (fun R : ℝ ↦ (1 / R ^ 2) * ∫ z : E n, ‖z‖ ^ (2 : ℝ) *
       Real.exp (-‖z‖^2)) atTop (𝓝 0) := by
-    simpa [one_div] using (tendsto_inv_atTop_zero.comp (tendsto_pow_atTop (α := ℝ) (n := 2)
-        (by norm_num))).mul_const _
-  have h_bound : ∀ᶠ R in atTop, ∫ z : E n, Set.indicator {w : E n | R ≤ ‖w‖} (fun w ↦
-      Real.exp (-‖w‖^2)) z ≤ (1 / R ^ 2) * ∫ z : E n, ‖z‖ ^ (2 : ℝ) * Real.exp (-‖z‖^2) := by
-    refine eventually_atTop.2 ⟨1, fun R hR ↦ ?_⟩
-    rw [← MeasureTheory.integral_const_mul]
-    have hIntR : Integrable (fun z : E n ↦ (1 / R ^ 2) * (‖z‖ ^ (2 : ℝ) * Real.exp (-‖z‖^2))) :=
-      integrable_norm_rpow_two_mul_gaussianND.const_mul (1 / R ^ 2)
-    exact integral_mono (Integrable.indicator integrable_gaussianND
-        (isClosed_le continuous_const continuous_norm).measurableSet) hIntR (fun z ↦
-        gaussian_tail_boundND (by positivity) z)
-  exact squeeze_zero' (Eventually.of_forall fun R ↦ integral_nonneg fun z ↦
-    Set.indicator_nonneg (fun _ _ ↦ (Real.exp_pos _).le) z) h_bound h_lim
+    simpa using (tendsto_pow_atTop (α := ℝ) two_ne_zero).inv_tendsto_atTop.mul_const
+      (∫ z : E n, ‖z‖ ^ (2 : ℝ) * Real.exp (-‖z‖ ^ 2))
+  refine squeeze_zero' (.of_forall fun R ↦ integral_nonneg fun z ↦
+    Set.indicator_nonneg (fun _ _ ↦ (Real.exp_pos _).le) z) ?_ h_lim
+  filter_upwards [eventually_gt_atTop 0] with R hR
+  rw [← integral_const_mul]
+  exact integral_mono (integrable_gaussianND.indicator
+    (isClosed_le continuous_const continuous_norm).measurableSet)
+    (integrable_norm_rpow_two_mul_gaussianND.const_mul _) (gaussian_tail_boundND hR)
 
 /-- The mass of the heat kernel outside a fixed ball tends to zero as `t ↓ 0`. -/
 lemma heatKernelND_tail_tendsto_zero {α δ : ℝ} (x : E n) (hα : 0 < α) (hδ : 0 < δ) :
     Tendsto (fun t : ℝ ↦ ∫ y : E n, Set.indicator {y : E n | δ ≤ ‖y - x‖} (fun y ↦
         heatKernelND α (x - y) t) y) (𝓝[>] 0) (𝓝 (0 : ℝ)) := by
-  have h_sqrt : Tendsto (fun t : ℝ ↦ Real.sqrt (4 * α * t)) (𝓝[>] 0) (𝓝[>] 0) := by
-    have h_cont : Continuous (fun t : ℝ ↦ Real.sqrt (4 * α * t)) :=
-        continuous_sqrt.comp (continuous_const.mul continuous_id)
-    refine tendsto_nhdsWithin_iff.mpr ⟨?_, eventually_of_mem self_mem_nhdsWithin
-        fun t _ ↦ by aesop⟩
-    simpa using (h_cont.tendsto 0).mono_left nhdsWithin_le_nhds
-  refine (tendsto_congr' (eventually_of_mem self_mem_nhdsWithin fun t ht ↦
-      heatTail_changeOfVariablesND x hα ht)).mpr ?_
-  have h_comp := (@gaussian_tail_tendsto_zeroND n).comp
-      (Tendsto.const_mul_atTop hδ (tendsto_inv_nhdsGT_zero.comp h_sqrt))
-  have h_tendsto := Tendsto.const_mul (1 / Real.pi ^ ((n : ℝ) / 2)) h_comp
-  rw [mul_zero] at h_tendsto
-  refine Tendsto.congr' ?_ h_tendsto
-  apply Eventually.of_forall
-  intro t
-  simp [Function.comp, div_eq_mul_inv]
+  have h_sqrt : Tendsto (fun t : ℝ ↦ √(4 * α * t)) (𝓝[>] 0) (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨(Continuous.tendsto' (by fun_prop) 0 0 (by simp)).mono_left
+      nhdsWithin_le_nhds, eventually_mem_nhdsWithin.mono fun t (ht : 0 < t) ↦ ?_⟩
+    exact Real.sqrt_pos.2 (by positivity)
+  refine (tendsto_congr' (eventually_mem_nhdsWithin.mono fun t ht ↦
+    heatTail_changeOfVariablesND x hα ht)).2 ?_
+  simpa [Function.comp_def, div_eq_mul_inv] using (gaussian_tail_tendsto_zeroND.comp
+    ((tendsto_inv_nhdsGT_zero.comp h_sqrt).const_mul_atTop hδ)).const_mul (1 / π ^ ((n : ℝ) / 2))
 
 /-- The solution of the heat equation takes the initial value `g x` as `t ↓ 0`. -/
 theorem heatKernelND_IVP_limit

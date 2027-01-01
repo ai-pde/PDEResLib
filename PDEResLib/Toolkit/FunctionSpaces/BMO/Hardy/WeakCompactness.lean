@@ -53,11 +53,9 @@ theorem exists_subset_gridCube (c : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 
     linarith
   · have h3 := abs_sub_round (c i / (2 : ℝ) ^ (k + 1))
     have h4 : |c i - 2 ^ (k + 1) * (round (c i / (2 : ℝ) ^ (k + 1)) : ℝ)| ≤ 2 ^ (k + 1) / 2 := by
-      have e : c i - 2 ^ (k + 1) * (round (c i / (2 : ℝ) ^ (k + 1)) : ℝ) =
-          2 ^ (k + 1) * (c i / 2 ^ (k + 1) - round (c i / (2 : ℝ) ^ (k + 1))) := by
-        rw [mul_sub, mul_div_cancel₀ _ h2.ne']
-      rw [e, abs_mul, abs_of_pos h2]
-      nlinarith
+      nth_rewrite 1 [← mul_div_cancel₀ (c i) h2.ne']
+      rw [← mul_sub, abs_mul, abs_of_pos h2]
+      linarith [mul_le_mul_of_nonneg_left h3 h2.le]
     change |x i - 2 ^ (k + 1) * (round (c i / (2 : ℝ) ^ (k + 1)) : ℝ)| < 2 ^ (k + 1 + 1)
     rw [zpow_add_one₀ two_ne_zero (k + 1)]
     calc _ ≤ |x i - c i| + |c i - 2 ^ (k + 1) * (round (c i / (2 : ℝ) ^ (k + 1)) : ℝ)| :=
@@ -141,9 +139,7 @@ theorem sum_norm_restrictAtoms_le (ξ : lp (fun _ : Atom n ↦ ℝ) 1)
   refine hasSum_le (fun a ↦ ?_) (hasSum_sum fun Q _ ↦ hasSum_norm_one _) (hasSum_norm_one ξ)
   simp only [restrictAtoms_apply, indicator_apply, mem_ofPred_eq, apply_ite abs, abs_zero]
   rw [Finset.sum_ite_eq]
-  split_ifs
-  · exact le_rfl
-  · exact abs_nonneg _
+  split_ifs <;> simp
 
 /-- An atomic sum is the sum of its parts belonging to finitely many cubes and the rest. -/
 theorem eq_sum_restrictAtoms_add (ξ : lp (fun _ : Atom n ↦ ℝ) 1)
@@ -163,18 +159,14 @@ theorem abs_apply_restrictAtoms_le (Φ : StrongDual ℝ (lp (fun _ : Atom n ↦ 
     (ξ : lp (fun _ : Atom n ↦ ℝ) 1) :
     |Φ (restrictAtoms ξ S)| ≤ C * ‖restrictAtoms ξ S‖ := by
   set η := restrictAtoms ξ S
-  have h1 := (lp.hasSum_single ENNReal.one_ne_top η).map Φ Φ.continuous
   have h2 := (hasSum_norm_one η).mul_left C
-  rw [← h1.tsum_eq, ← h2.tsum_eq, ← Real.norm_eq_abs]
+  rw [← (hasSum_mul_apply_single Φ η).tsum_eq, ← h2.tsum_eq, ← Real.norm_eq_abs]
   refine tsum_of_norm_bounded h2.summable.hasSum fun a ↦ ?_
-  have hs : lp.single 1 a (η a) = η a • lp.single (E := fun _ : Atom n ↦ ℝ) 1 a 1 := by
-    rw [← lp.single_smul, smul_eq_mul, mul_one]
-  rw [Function.comp_apply, hs, map_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, mul_comm]
+  rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, mul_comm]
   by_cases ha : a ∈ S
   · gcongr
     exact h a ha
-  · have h0 : η a = 0 := indicator_of_notMem ha _
-    rw [h0, abs_zero, mul_zero, mul_zero]
+  · rw [show η a = 0 from indicator_of_notMem ha _, abs_zero, mul_zero, mul_zero]
 
 /-! ### Functions bounded by a constant on a cube, in terms of integrals -/
 
@@ -251,15 +243,11 @@ against `v`. -/
 theorem functional_eq_integral {b : Space n ℝ} {v : EuclideanSpace ℝ (Fin n) → ℝ}
     (hv : MemLp v ∞ volume) (hb : b.toFun =ᵐ[volume] v) (ξ : lp (fun _ : Atom n ↦ ℝ) 1) :
     functional b ξ = ∫ x, atomSum n ξ x * v x := by
-  have h := abs_apply_restrictAtoms_le (C := 0) (S := univ)
-    (functional b - (boundedPairing v hv).comp (atomSum n)) (fun a _ ↦ by
-      have h1 : functional b (lp.single 1 a 1) = coeffs b a := by
-        rw [← pairingSpace_mk, pairingSpace_mk_single]
-      rw [sub_apply, h1, ContinuousLinearMap.comp_apply, atomSum_single,
-        boundedPairing_apply, coeffs, integral_congr_ae (hb.mono fun x hx ↦
-          congrArg ((a.val : EuclideanSpace ℝ (Fin n) → ℝ) x * ·) hx), sub_self, abs_zero]) ξ
-  rw [zero_mul, restrictAtoms_univ, abs_nonpos_iff, sub_apply, sub_eq_zero] at h
-  rw [h, ContinuousLinearMap.comp_apply, boundedPairing_apply]
+  rw [← boundedPairing_apply hv, ← ContinuousLinearMap.comp_apply]
+  refine DFunLike.congr_fun (ext_apply_single fun a ↦ ?_) ξ
+  rw [ContinuousLinearMap.comp_apply, atomSum_single, boundedPairing_apply, ← pairingSpace_mk,
+    pairingSpace_mk_single, coeffs]
+  exact integral_congr_ae (hb.mono fun x hx ↦ congrArg (_ * ·) hx)
 
 /-- Testing an atom of a small cube against a function with oscillation at most `ε` there. -/
 private theorem IsAtom.abs_integral_mul_le_of_forall_abs_sub_le {φ v : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -284,24 +272,19 @@ bounded in terms of `k` and `R`. -/
 private theorem abs_index_le_of_mem_gridCube {j : ℤ} {z : Fin n → ℤ} {k : ℕ} (hj : -(k : ℤ) ≤ j)
     {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ gridCube j z) {R : ℝ} (hxR : ‖x‖ ≤ R) (i : Fin n) :
     |z i| ≤ ⌈R * 2 ^ k + 2⌉ := by
-  have h4 : |x i - 2 ^ j * z i| < 2 ^ (j + 1) := hx i
   have hpos : (0 : ℝ) < 2 ^ j := by positivity
+  have h4 : |x i - 2 ^ j * z i| < 2 ^ j * 2 := zpow_add_one₀ (two_ne_zero (α := ℝ)) j ▸ hx i
   have h6 : (2 : ℝ) ^ j * |(z i : ℝ)| ≤ R + 2 ^ j * 2 := by
-    rw [zpow_add_one₀ two_ne_zero] at h4
-    calc (2 : ℝ) ^ j * |(z i : ℝ)| = |x i - (x i - 2 ^ j * z i)| := by
-          rw [sub_sub_cancel, abs_mul, abs_of_pos hpos]
-      _ ≤ |x i| + |x i - 2 ^ j * z i| := abs_sub _ _
-      _ ≤ _ := add_le_add ((PiLp.norm_apply_le x i).trans hxR) h4.le
+    have h5 := abs_sub_abs_le_abs_sub (2 ^ j * (z i : ℝ)) (x i)
+    rw [abs_mul, abs_of_pos hpos, abs_sub_comm] at h5
+    linarith [(PiLp.norm_apply_le x i).trans hxR, Real.norm_eq_abs (x i)]
   have h7 : (1 : ℝ) ≤ 2 ^ k * 2 ^ j := by
     rw [← zpow_natCast, ← zpow_add₀ two_ne_zero]
     exact one_le_zpow₀ one_le_two (by linarith)
   have h9 : |(z i : ℝ)| ≤ R * 2 ^ k + 2 := by
     refine le_of_mul_le_mul_left ?_ hpos
     nlinarith [(norm_nonneg x).trans hxR]
-  have h10 : ((|z i| : ℤ) : ℝ) ≤ (⌈R * 2 ^ k + 2⌉ : ℤ) := by
-    rw [Int.cast_abs]
-    exact h9.trans (Int.le_ceil _)
-  exact Int.cast_le.1 h10
+  exact_mod_cast h9.trans (Int.le_ceil _)
 
 /-- **Only finitely many cubes matter**: for a continuous function `v` of compact support and `ε >
 0`, `|∫ a v| ≤ ε` for all atoms `a` except those belonging to finitely many cubes of the family. -/

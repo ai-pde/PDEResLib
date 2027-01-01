@@ -220,11 +220,9 @@ theorem HasConeCondition.exists_eLpNorm_sobolevConjugate_le_enorm {Ω : Opens E}
     ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F,
       eLpNorm u (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω) ≤ C * ‖u‖ₑ := by
   obtain ⟨C, hC, hmain⟩ := hΩ.exists_eLpNorm_sobolevConjugate_le μ F hp hpn
-  refine ⟨2 * C, ENNReal.mul_lt_top ENNReal.ofNat_lt_top hC, fun u ↦ ?_⟩
-  refine (hmain u (u.memWkp.of_le hk)).trans ?_
-  rw [mul_comm 2 C, mul_assoc]
-  gcongr
-  exact u.eLpNorm_add_eLpNorm_weakFDeriv_le_enorm hk
+  exact ⟨C * 2, ENNReal.mul_lt_top hC ENNReal.ofNat_lt_top, fun u ↦ mul_assoc C 2 _ ▸
+    (hmain u (u.memWkp.of_le hk)).trans
+      (mul_le_mul' le_rfl (u.eLpNorm_add_eLpNorm_weakFDeriv_le_enorm hk))⟩
 
 end Bundled
 

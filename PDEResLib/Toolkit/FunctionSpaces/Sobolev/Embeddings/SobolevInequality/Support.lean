@@ -74,12 +74,9 @@ theorem eLpNorm_le_eLpNorm_mul_rpow_measure_of_ae_eq_zero {α G : Type*} {m : Me
   have hA' : MeasurableSet A' := measurableSet_toMeasurable ν A
   have hind : g =ᵐ[ν] A'.indicator g := by
     filter_upwards [hgA] with x hx
-    by_cases hxA : x ∈ A'
-    · rw [indicator_of_mem hxA]
-    · rw [indicator_of_notMem hxA, hx fun h ↦ hxA (subset_toMeasurable ν A h)]
+    exact (indicator_apply_eq_self.2 fun h ↦ hx fun h' ↦ h (subset_toMeasurable ν A h')).symm
   rw [eLpNorm_congr_ae hind, eLpNorm_indicator_eq_eLpNorm_restrict hA'.nullMeasurableSet,
-    ← measure_toMeasurable A,
-    ← Measure.restrict_apply_univ]
+    ← measure_toMeasurable A, ← Measure.restrict_apply_univ]
   exact (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hpq hg.restrict).trans
     (mul_le_mul_left (eLpNorm_mono_measure g Measure.restrict_le_self) _)
 

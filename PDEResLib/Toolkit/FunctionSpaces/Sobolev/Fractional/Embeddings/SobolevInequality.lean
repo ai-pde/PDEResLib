@@ -466,6 +466,21 @@ theorem fracSobolevConst_pos : 0 < fracSobolevConst μ s p := by
 
 variable [BorelSpace E]
 
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
+  [μ.IsAddHaarMeasure] in
+/-- If `|B|^{-1/q} ‖v‖_{L^q} ≤ |v(x)| / 2`, then `|v(x)| ≤ 2 |v(x) - ⨍_B v|`. -/
+private theorem enorm_le_two_mul_enorm_sub_setAverage [CompleteSpace F] {q : ℝ≥0∞} (hq : 1 ≤ q)
+    (hq' : q ≠ ⊤) {v : E → F} {x : E} {B : Set E} (hB : μ B ≠ 0) (hB' : μ B ≠ ⊤)
+    (hint : IntegrableOn v B μ)
+    (h : (μ B)⁻¹ ^ q.toReal⁻¹ * eLpNorm v q μ ≤ ‖v x‖ₑ / 2) :
+    ‖v x‖ₑ ≤ 2 * ‖v x - ⨍ y in B, v y ∂μ‖ₑ := by
+  have hav := enorm_setAverage_le_eLpNorm (subset_univ B) hB hB' hint hq hq'
+  rw [Measure.restrict_univ] at hav
+  rw [← ENNReal.div_le_iff' two_ne_zero ENNReal.ofNat_ne_top, ← ENNReal.sub_half eNorm_ne_top,
+    tsub_le_iff_right]
+  simpa using (eNorm_add_le (v x - ⨍ y in B, v y ∂μ) (⨍ y in B, v y ∂μ)).trans
+    (add_le_add le_rfl (hav.trans h))
+
 /-- **Pointwise estimate** behind the fractional Sobolev inequality: for `1 ≤ p < ∞`, `s > 0`,
 `σ = sp/n`, `1 ≤ q < ∞` with `p + qσ = q`, a function `v ∈ L^q(E; F)` with `‖v‖_{L^q} ≠ 0` and
 every `x`,
@@ -496,22 +511,15 @@ private theorem enorm_rpow_le_mul_lintegral [Nontrivial E] [CompleteSpace F] {p 
   have hta : t * a = 2 * N := ENNReal.div_mul_cancel ha ha'
   set m := t ^ q.toReal
   have hm : m ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.2 ht) ht').ne'
-  have hm' : m ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hQ.le ht'
+  have hm' : m ≠ ⊤ := by finiteness
   obtain ⟨R, -, hRm, hB⟩ := exists_radius_forall_measure_ball_eq (μ := μ) hm hm'
   have hint : IntegrableOn v (ball x R) μ :=
     (hv.locallyIntegrable hq).integrableOn_isCompact (isCompact_closedBall x R) |>.mono_set
       ball_subset_closedBall
-  have hav : ‖⨍ y in ball x R, v y ∂μ‖ₑ ≤ a / 2 := by
-    refine (enorm_setAverage_le_eLpNorm (subset_univ _) (hB x ▸ hm) (hB x ▸ hm')
-      hint hq hq').trans_eq ?_
-    rw [hB x, Measure.restrict_univ, ENNReal.inv_rpow, ENNReal.rpow_rpow_inv hQ.ne', mul_comm,
-      ← div_eq_mul_inv, ENNReal.div_eq_div_iff two_ne_zero ENNReal.ofNat_ne_top ht ht', ← hta]
   have hA : a ≤ 2 * ‖v x - ⨍ y in ball x R, v y ∂μ‖ₑ := by
-    rw [← ENNReal.div_le_iff' two_ne_zero ENNReal.ofNat_ne_top, ← ENNReal.sub_half ha',
-      tsub_le_iff_right]
-    exact (by simpa using eNorm_add_le (v x - ⨍ y in ball x R, v y ∂μ) (⨍ y in ball x R, v y ∂μ) :
-      a ≤ _).trans
-      (add_le_add le_rfl hav)
+    refine enorm_le_two_mul_enorm_sub_setAverage hq hq' (hB x ▸ hm) (hB x ▸ hm') hint (le_of_eq ?_)
+    rw [hB x, ENNReal.inv_rpow, ENNReal.rpow_rpow_inv hQ.ne', mul_comm, ← div_eq_mul_inv,
+      ENNReal.div_eq_div_iff two_ne_zero ENNReal.ofNat_ne_top ht ht', ← hta]
   have hA' := enorm_sub_setAverage_rpow_le_mul_lintegral (s := s) (Ω := univ) hp hp'
     (by positivity) measurableSet_ball (subset_univ _) (hB x ▸ hm) (hB x ▸ hm') hint (x := x)
     (R := R) fun z hz ↦ by rw [← dist_eq_norm, dist_comm]; exact (mem_ball.1 hz).le

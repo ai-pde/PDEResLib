@@ -38,10 +38,8 @@ theorem exists_ae_norm_le_of_memLp_top {a : V → ℂ} (ha : MemLp a ⊤ volume)
     ∃ C, ∀ᵐ z ∂(volume : Measure V), ‖a z‖ ≤ C := by
   refine ⟨(eLpNorm a ⊤ volume).toReal, ?_⟩
   filter_upwards [ae_le_eLpNormEssSup (f := a) (μ := volume)] with z hz
-  rw [eLpNorm_exponent_top ha.aestronglyMeasurable]
-  rw [← ofReal_norm] at hz
-  exact (ENNReal.ofReal_le_iff_le_toReal
-    (by rw [← eLpNorm_exponent_top ha.aestronglyMeasurable]; exact ha.eLpNorm_ne_top)).1 hz
+  rw [← eLpNorm_exponent_top ha.aestronglyMeasurable, ← ofReal_norm] at hz
+  exact (ENNReal.ofReal_le_iff_le_toReal ha.eLpNorm_ne_top).1 hz
 
 /-- Continuity of `r ↦ e^{2πir}` as a complex-valued function. -/
 theorem continuous_coe_fourierChar : Continuous fun r : ℝ ↦ (𝐞 r : ℂ) := by fun_prop
@@ -229,11 +227,8 @@ theorem blockFn_blockFn_mul_blockFn_eq_zero {i j k : ℕ}
 theorem blockFn_lowPart_mul_blockFn {j k : ℕ} (hjk : j + 3 ≤ k ∨ k + 3 ≤ j) {a b : V → ℂ}
     (ha : MemLp a ⊤ volume) (hb : MemLp b ⊤ volume) :
     χ.blockFn j (fun y ↦ χ.lowPart k a y * χ.blockFn k b y) = 0 := by
-  have hsum : (fun y ↦ χ.lowPart k a y * χ.blockFn k b y) =
-      fun y ↦ ∑ i ∈ Finset.range (k - 2), χ.blockFn i a y * χ.blockFn k b y := by
-    ext y
-    simp [lowPart, Finset.sum_apply, Finset.sum_mul]
-  rw [hsum, χ.blockFn_finset_sum (f := fun i y ↦ χ.blockFn i a y * χ.blockFn k b y) _
+  simp only [lowPart, Finset.sum_apply, Finset.sum_mul]
+  rw [χ.blockFn_finset_sum (f := fun i y ↦ χ.blockFn i a y * χ.blockFn k b y) _
     (fun i _ ↦ (χ.memLp_blockFn i ha).fun_mul (χ.memLp_blockFn k hb)) j]
   refine Finset.sum_eq_zero fun i hi ↦ ?_
   rw [Finset.mem_range] at hi
@@ -263,11 +258,8 @@ theorem blockFn_lowPart_mul_blockFn {j k : ℕ} (hjk : j + 3 ≤ k ∨ k + 3 ≤
 theorem blockFn_blockFn_mul_nearPart {j k : ℕ} (hjk : k + 5 ≤ j) {a b : V → ℂ}
     (ha : MemLp a ⊤ volume) (hb : MemLp b ⊤ volume) :
     χ.blockFn j (fun y ↦ χ.blockFn k a y * χ.nearPart k b y) = 0 := by
-  have hsum : (fun y ↦ χ.blockFn k a y * χ.nearPart k b y) =
-      fun y ↦ ∑ i ∈ Finset.Icc (k - 2) (k + 2), χ.blockFn k a y * χ.blockFn i b y := by
-    ext y
-    simp [nearPart, Finset.sum_apply, Finset.mul_sum]
-  rw [hsum, χ.blockFn_finset_sum (f := fun i y ↦ χ.blockFn k a y * χ.blockFn i b y) _
+  simp only [nearPart, Finset.sum_apply, Finset.mul_sum]
+  rw [χ.blockFn_finset_sum (f := fun i y ↦ χ.blockFn k a y * χ.blockFn i b y) _
     (fun i _ ↦ (χ.memLp_blockFn k ha).fun_mul (χ.memLp_blockFn i hb)) j]
   refine Finset.sum_eq_zero fun i hi ↦ ?_
   rw [Finset.mem_Icc] at hi

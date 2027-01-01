@@ -27,7 +27,9 @@ differences `‖g(· + h) - g‖_{Lᵖ}` give bounds on the seminorm.
   `C = (n / (p s (1-s)) · μ(B(0,1)))^{1/p}`.
 * **`W^{1,p}(E) ⊆ W^{s,p}(E)`**: `MemWkp.fracDiffENorm_le`
   (`[f]_{W^{s,p}(E)} ≤ C (2 ‖f‖_{Lᵖ})^{1-s} ‖Df‖_{Lᵖ}^s`), `MemWkp.fracDiffENorm_lt_top`, and
-  `MemWkp.memWsp_of_le`: `W^{m,p}(E) ⊆ W^{s,p}(E)` for all real `0 ≤ s ≤ m`.
+  `MemWkp.memWsp_of_le`: `W^{m,p}(E) ⊆ W^{s,p}(E)` for all real `0 ≤ s ≤ m`. The reduction of
+  this inclusion to `m = 1`, `s < 1` holds on every open set
+  (`MemWkp.memWsp_of_fracDiffENorm_lt_top`).
 
 ## Implementation notes
 
@@ -79,16 +81,8 @@ theorem eLpNorm_sub_comp_add_restrict_le (hp1 : 1 ≤ p) {Ω : Set E} {g : E →
     (hg : AEStronglyMeasurable g (μ.restrict Ω)) (h : E) :
     eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) ≤
       2 * eLpNorm g p (μ.restrict Ω) := by
-  have hS : ∀ x ∈ Ω ∩ (· + h) ⁻¹' Ω, x + h ∈ Ω := fun x hx ↦ hx.2
-  have h₂ : AEStronglyMeasurable g (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) :=
-    hg.mono_measure (Measure.restrict_mono inter_subset_left le_rfl)
-  calc eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω))
-      ≤ eLpNorm (fun x ↦ g (x + h)) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) +
-          eLpNorm g p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) := eLpNorm_sub_le hp1
-    _ ≤ eLpNorm g p (μ.restrict Ω) + eLpNorm g p (μ.restrict Ω) :=
-        add_le_add (eLpNorm_comp_add_right_restrict_le g hS p)
-          (eLpNorm_mono_measure _ (Measure.restrict_mono inter_subset_left le_rfl))
-    _ = _ := (two_mul _).symm
+  have _ := hg
+  exact eLpNorm_sub_comp_add_le_two_mul hp1 g inter_subset_left fun x hx ↦ hx.2
 
 /-- **Interpolation through translations on a set**: let `Ω` be measurable, `1 ≤ p < ∞`,
 `0 < s < 1`, `g` a.e. strongly measurable on `Ω`, and
@@ -201,23 +195,27 @@ theorem MemWkp.fracDiffENorm_le (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (hp :
 theorem MemWkp.fracDiffENorm_lt_top (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (hp : p ≠ ⊤)
     (hs0 : 0 < s) (hs1 : s < 1) : fracDiffENorm μ univ p s f < ⊤ := by
   have hq0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
-  have hD := (hf.memLp_weakFDeriv le_rfl).eLpNorm_lt_top
+  have hD := (hf.memLp_weakFDeriv le_rfl).eLpNorm_ne_top
+  have hf' := hf.memLp_top.eLpNorm_ne_top
+  have hs1' : 0 ≤ 1 - s := sub_nonneg.2 hs1.le
   rw [restrict_top_eq] at hD
-  refine (hf.fracDiffENorm_le hp1 hp hs0 hs1).trans_lt (ENNReal.mul_lt_top
-    (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg (inv_nonneg.2 hq0.le)
-      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne))
-      (ENNReal.rpow_lt_top_of_nonneg (sub_pos.2 hs1).le (ENNReal.mul_ne_top
-        ENNReal.ofNat_ne_top hf.memLp_top.eLpNorm_ne_top)))
-    (ENNReal.rpow_lt_top_of_nonneg hs0.le hD.ne))
+  exact (hf.fracDiffENorm_le hp1 hp hs0 hs1).trans_lt (by finiteness)
+
+omit [μ.IsAddHaarMeasure] in
+/-- Reduction to the first order: let `0 ≤ s ≤ m` and `f ∈ W^{m,p}(Ω)`. If `s` is an integer or
+`[g]_{W^{σ,p}(Ω)} < ∞` for `σ = fract s` and every `g ∈ W^{1,p}(Ω)` with values in the
+`⌊s⌋₊`-linear maps, then `f ∈ W^{s,p}(Ω)`. -/
+theorem MemWkp.memWsp_of_fracDiffENorm_lt_top {Ω : Opens E} {m : ℕ} (hf : MemWkp μ Ω p m f)
+    (hs0 : 0 ≤ s) (hsm : s ≤ m) (h : Int.fract s ≠ 0 → ∀ g : E → E [×⌊s⌋₊]→L[ℝ] F,
+      MemWkp μ Ω p 1 g → fracDiffENorm μ Ω p (Int.fract s) g < ⊤) : MemWsp μ Ω p s f := by
+  refine ⟨hf.of_le (Nat.floor_le_of_le hsm), fun hfr ↦ h hfr _ (hf.weakIteratedFDeriv_memWkp ?_)⟩
+  exact (Nat.floor_lt hs0).2 (hsm.lt_of_ne fun h ↦ hfr (by simp [h]))
 
 /-- **`W^{m,p}(E) ⊆ W^{s,p}(E)` for real `0 ≤ s ≤ m`** (`1 ≤ p < ∞`): for noninteger `s`,
 `k = ⌊s⌋₊ < m`, so `D^k f ∈ W^{1,p}(E)` and `[D^k f]_{W^{fract s, p}(E)} < ∞`. -/
 theorem MemWkp.memWsp_of_le {m : ℕ} (hf : MemWkp μ ⊤ p m f) (hp1 : 1 ≤ p) (hp : p ≠ ⊤)
-    (hs0 : 0 ≤ s) (hsm : s ≤ m) : MemWsp μ ⊤ p s f := by
-  refine ⟨hf.of_le (Nat.floor_le_of_le hsm), fun hfr ↦ ?_⟩
-  have hk : ⌊s⌋₊ + 1 ≤ m :=
-    (Nat.floor_lt hs0).2 (hsm.lt_of_ne fun h ↦ hfr (by simp [h]))
-  exact (hf.weakIteratedFDeriv_memWkp hk).fracDiffENorm_lt_top hp1 hp
-    ((Int.fract_nonneg s).lt_of_ne' hfr) (Int.fract_lt_one s)
+    (hs0 : 0 ≤ s) (hsm : s ≤ m) : MemWsp μ ⊤ p s f :=
+  hf.memWsp_of_fracDiffENorm_lt_top hs0 hsm fun hfr _ hg ↦
+    hg.fracDiffENorm_lt_top hp1 hp ((Int.fract_nonneg s).lt_of_ne' hfr) (Int.fract_lt_one s)
 
 end PDEResLib

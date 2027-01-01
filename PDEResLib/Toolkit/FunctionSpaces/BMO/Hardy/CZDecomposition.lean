@@ -87,16 +87,11 @@ theorem setIntegral_czGood (hh : Integrable h) {E : Set (EuclideanSpace ℝ (Fin
     · refine ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hc.hasFiniteIntegral.ne)
         ((tsum_le_tsum fun Q ↦ setLIntegral_le_lintegral _ _).trans
           tsum_lintegral_enorm_badPart_le)
-  have hg : ∫ x in E, goodPart (cplx h) l x = ∫ x in E, cplx h x := by
-    rw [integral_sub hc.integrableOn (integrable_goodPart hc).integrableOn, sub_eq_zero] at hb
-    exact hb.symm
-  have hre := congrArg Complex.re hg
+  rw [integral_sub hc.integrableOn (integrable_goodPart hc).integrableOn, sub_eq_zero] at hb
   have h1 := integral_re (𝕜 := ℂ) (μ := volume.restrict E)
     (integrable_goodPart (l := l) hc).integrableOn
-  simp only [RCLike.re_to_complex] at h1
-  rw [← h1] at hre
-  simp only [cplx, integral_complex_ofReal, Complex.ofReal_re] at hre
-  exact hre
+  rw [← hb] at h1
+  simpa [cplx, czGood, integral_complex_ofReal] using h1
 
 /-! ### Nesting and location of the Calderón–Zygmund cubes -/
 

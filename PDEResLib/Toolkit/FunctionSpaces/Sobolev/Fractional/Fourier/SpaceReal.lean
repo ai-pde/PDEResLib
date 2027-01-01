@@ -24,9 +24,10 @@ real-valued functions.
 
 * `FrobeniusMultilinear.norm_toFrobenius_linearIsometry_comp`: the Frobenius norm is preserved by
   a linear isometry of the values.
-* `PDEResLib.MemWkp.linearIsometry_comp`, `PDEResLib.MemWsp.linearIsometry_comp`,
-  `PDEResLib.homogeneousWspENorm_linearIsometry_comp`, `PDEResLib.WkpSpace.norm_eq_of_ae_eq_comp`,
-  `PDEResLib.WspSpace.norm_eq_of_ae_eq_comp`: membership, the seminorm and the bundled norms.
+* `PDEResLib.homogeneousWspENorm_linearIsometry_comp`, `PDEResLib.WkpSpace.norm_eq_of_ae_eq_comp`,
+  `PDEResLib.WspSpace.norm_eq_of_ae_eq_comp`: the seminorm and the bundled norms. Membership
+  (`PDEResLib.MemWkp.linearIsometry_comp`, `PDEResLib.MemWsp.linearIsometry_comp`) is in
+  `Sobolev/Fractional/Fourier/Basic.lean`.
 * `PDEResLib.WspSpace.norm_ofMemWsp_ofReal`, `PDEResLib.WspSpace.norm_ofRealₗᵢ`:
   `‖ofReal ∘ u‖_{W^{s,p}(Ω; ℂ)} = ‖u‖_{W^{s,p}(Ω; ℝ)}`.
 * `PDEResLib.WspSpace.norm_toBesselPotentialSpaceOfReal_le`,
@@ -57,65 +58,6 @@ theorem norm_toFrobenius_linearIsometry_comp (L : F₁ →ₗᵢ[ℝ] F₂)
 end PDEResLib.FrobeniusMultilinear
 
 namespace PDEResLib
-
-/-! ### Membership and seminorms -/
-
-section Membership
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-  {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G]
-  {μ : Measure E} {Ω : Opens E} {p : ℝ≥0∞} {s : ℝ} {f : E → F}
-
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F]
-  [CompleteSpace G] in
-/-- `‖L ∘ A - L ∘ B‖ = ‖A - B‖` for a linear isometry `L` (operator norm). -/
-private theorem norm_compContinuousMultilinearMap_sub {j : ℕ} (L : F →ₗᵢ[ℝ] G)
-    (A B : E [×j]→L[ℝ] F) :
-    ‖L.toContinuousLinearMap.compContinuousMultilinearMap A -
-      L.toContinuousLinearMap.compContinuousMultilinearMap B‖ = ‖A - B‖ := by
-  have e : L.toContinuousLinearMap.compContinuousMultilinearMap A -
-      L.toContinuousLinearMap.compContinuousMultilinearMap B =
-        L.toContinuousLinearMap.compContinuousMultilinearMap (A - B) := by
-    ext m
-    simp
-  simpa [e] using L.norm_compContinuousMultilinearMap _
-
-omit [FiniteDimensional ℝ E] in
-/-- `L ∘ f ∈ W^{k,p}` for `f ∈ W^{k,p}` and a linear isometry `L` of the values. -/
-theorem MemWkp.linearIsometry_comp {k : ℕ} (L : F →ₗᵢ[ℝ] G) (hf : MemWkp μ Ω p k f) :
-    MemWkp μ Ω p k (fun x ↦ L (f x)) :=
-  hf.continuousLinearMap_comp L.toContinuousLinearMap
-
-/-- The weak differentials of `L ∘ f` are `L ∘ D^j f`, a.e. on `Ω`. -/
-theorem MemWkp.weakIteratedFDeriv_linearIsometry_comp {k j : ℕ} (L : F →ₗᵢ[ℝ] G)
-    (hf : MemWkp μ Ω p k f) (hj : j ≤ k) :
-    weakIteratedFDeriv μ Ω j (fun x ↦ L (f x)) =ᵐ[μ.restrict Ω]
-      fun x ↦
-        L.toContinuousLinearMap.compContinuousMultilinearMap (weakIteratedFDeriv μ Ω j f x) :=
-  hf.weakIteratedFDeriv_continuousLinearMap_comp L.toContinuousLinearMap hj
-
-/-- The Gagliardo seminorm of `D^k (L ∘ f)` is that of `D^k f`, for `f ∈ W^{k,p}`. -/
-private theorem fracDiffENorm_weakIteratedFDeriv_linearIsometry_comp (L : F →ₗᵢ[ℝ] G)
-    {k : ℕ} (hf : MemWkp μ Ω p k f) (σ : ℝ) :
-    fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k fun x ↦ L (f x)) =
-      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) :=
-  (fracDiffENorm_congr_ae (hf.weakIteratedFDeriv_linearIsometry_comp L le_rfl)).trans
-    (fracDiffENorm_congr_norm
-      (((ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin k ↦ E) F G
-        L.toContinuousLinearMap).continuous.comp_aestronglyMeasurable
-        (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _)
-      ((hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun _ _ ↦
-        norm_compContinuousMultilinearMap_sub L _ _)
-
-/-- `W^{s,p}` is stable under postcomposition with a linear isometry of the values. -/
-theorem MemWsp.linearIsometry_comp (L : F →ₗᵢ[ℝ] G) (h : MemWsp μ Ω p s f) :
-    MemWsp μ Ω p s (fun x ↦ L (f x)) :=
-  ⟨h.1.linearIsometry_comp L, fun hσ ↦
-    (fracDiffENorm_weakIteratedFDeriv_linearIsometry_comp L h.1 _).symm ▸ h.2 hσ⟩
-
-end Membership
 
 /-! ### Seminorms and bundled norms -/
 

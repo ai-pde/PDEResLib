@@ -107,15 +107,11 @@ theorem variation_le_sum_lineVariation [OpensMeasurableSpace E] (hu : LocallyInt
     variation μ Ω u ≤ ∑ i, lineVariation μ Ω u (b i) := by
   refine variation_le_iff.2 fun Φ hΦ ↦ ?_
   let ψ : ι → 𝓓(Ω, F) := fun i ↦ TestFunction.postcompCLM (HSHom.eval (b i)) Φ
-  have hψ (i : ι) (x : E) : ‖ψ i x‖ ≤ 1 := by
-    refine (HSHom.norm_eval_le (b i) (Φ x)).trans ?_
-    rw [b.norm_eq_one, mul_one]
-    exact hΦ x
+  have hψ (i : ι) (x : E) : ‖ψ i x‖ ≤ 1 :=
+    (HSHom.norm_eval_le (b i) (Φ x)).trans (by rw [b.norm_eq_one, mul_one]; exact hΦ x)
   have hi (i : ι) : Integrable (fun x ↦ ⟪u x, fderiv ℝ (ψ i) x (b i)⟫) (μ.restrict Ω) := by
-    have h1 := (integrable_inner_fieldDiv hu (tensorTest (b i) (ψ i))).integrableOn
-      (s := (Ω : Set E))
-    simp only [fieldDiv_tensorTest] at h1
-    exact h1
+    simpa only [fieldDiv_tensorTest] using
+      (integrable_inner_fieldDiv hu (tensorTest (b i) (ψ i))).restrict
   have e (x : E) : ⟪u x, fieldDiv Φ x⟫ = ∑ i, ⟪u x, fderiv ℝ (ψ i) x (b i)⟫ := by
     rw [fieldDiv_eq_sum_fderiv b (Φ.contDiff.differentiable (by simp) x), inner_sum]
     rfl
@@ -244,16 +240,12 @@ private theorem ae_tendsto_lintegral_slice (hv : ℓ v = 1)
       ∫⁻ t : ℝ, w k ((y : E) + t • v)) ν :=
     ((aemeasurable_smul_measure_iff hc').1 ((hw k).comp_quasiMeasurePreserving
       (measurePreserving_kerProdEquivAlong_symm hv h).quasiMeasurePreserving)).lintegral_prod_right'
-  have h1 : ∫⁻ y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ), ∑' k, (∫⁻ t : ℝ, w k ((y : E) + t • v)) ∂ν ≠
-      ∞ := by
-    rw [lintegral_tsum hm]
-    refine ne_top_of_le_ne_top (b := ∑' k : ℕ, (c : ℝ≥0∞)⁻¹ * 2⁻¹ ^ k) ?_ (tsum_le_tsum fun k ↦ ?_)
-    · rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv]
-      exact ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hc') ENNReal.ofNat_ne_top
-    · rw [← ENNReal.mul_le_iff_le_inv hc' ENNReal.coe_ne_top]
-      exact (lintegral_eq_lintegral_lintegral_of_map_eq hv h (hw k)).symm.trans_le (hle k)
-  filter_upwards [ae_lt_top' (AEMeasurable.tsum hm) h1] with y hy
-  exact ENNReal.tendsto_atTop_zero_of_tsum_ne_top hy.ne
+  refine ae_tendsto_zero_of_tsum_lintegral_ne_top hm <| ne_top_of_le_ne_top
+    (b := ∑' k : ℕ, (c : ℝ≥0∞)⁻¹ * 2⁻¹ ^ k) ?_ (tsum_le_tsum fun k ↦ ?_)
+  · rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric_two]
+    exact ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hc') ENNReal.ofNat_ne_top
+  · rw [← ENNReal.mul_le_iff_le_inv hc' ENNReal.coe_ne_top]
+    exact (lintegral_eq_lintegral_lintegral_of_map_eq hv h (hw k)).symm.trans_le (hle k)
 
 omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
 /-- The variation of a smooth function on a line is the integral of its directional derivative. -/
@@ -283,11 +275,9 @@ private theorem exists_measurable_slices_le (hv : ℓ v = 1)
   have hgs (φ) : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (g φ) :=
     φ.hasCompactSupport_normed.contDiff_convolution_left _ φ.contDiff_normed hu.locallyIntegrable
   have hsub (k : ℕ) : ∃ φ : ContDiffBump (0 : E), eLpNorm (g φ - u) 1 μ < 2⁻¹ ^ k := by
-    obtain ⟨ε, hε⟩ := ((tendsto_eLpNorm_normed_convolution_sub (μ := μ)
-      (tendsto_bumpOfRadius_rOut E) le_rfl ENNReal.one_ne_top
-        (memLp_one_iff_integrable.2 hu)).eventually_lt_const
-          (ENNReal.pow_pos (by simp : (0 : ℝ≥0∞) < 2⁻¹) k)).exists
-    exact ⟨_, hε⟩
+    exact ((tendsto_eLpNorm_normed_convolution_sub (μ := μ) (tendsto_bumpOfRadius_rOut E) le_rfl
+      ENNReal.one_ne_top (memLp_one_iff_integrable.2 hu)).eventually_lt_const
+        (ENNReal.pow_pos (by simp) k)).exists.imp' _ fun _ ↦ id
   choose φ hφ using hsub
   have hgm (k) : AEStronglyMeasurable (g (φ k) - u) μ :=
     (hgs _).continuous.aestronglyMeasurable.sub hu.aestronglyMeasurable
@@ -309,9 +299,8 @@ private theorem exists_measurable_slices_le (hv : ℓ v = 1)
     have hgy (k) : Continuous fun t : ℝ ↦ g (φ k) ((y : E) + t • v) :=
       (hgs _).continuous.comp (by fun_prop)
     refine variation_le_liminf (fun k ↦ (hgy k).locallyIntegrable.locallyIntegrableOn _)
-      (huy.locallyIntegrable.locallyIntegrableOn _) fun K _ _ ↦ ?_
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hy (fun _ ↦ zero_le)
-      fun k ↦ ?_
+      (huy.locallyIntegrable.locallyIntegrableOn _) fun K _ _ ↦
+        tendsto_nhds_bot_mono' hy fun k ↦ ?_
     dsimp only
     rw [eLpNorm_one_eq_lintegral_eNorm ((hgy k).aestronglyMeasurable.sub
       huy.aestronglyMeasurable).restrict]

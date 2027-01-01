@@ -6,10 +6,9 @@ import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.WeakSolutions
 This file complements `WeakSolutions.lean` (which treats `Lu = −Σ ∂ᵢ(aᵢⱼ ∂ⱼu)` with `L²` data)
 with the variants that occur in the training problems:
 
-* `IsCoercive.existsUnique_forall_eq` — the **Lax–Milgram theorem** in its textbook form: on a real
-  Hilbert space, a bounded coercive bilinear form `B` and a bounded linear functional `F` determine
-  a unique `u` with `B(u, v) = F(v)` for all `v` (packaging Mathlib's
-  `IsCoercive.continuousLinearEquivOfBilin`).
+* `Elliptic.existsUnique_forall_eq_of_coercive` — the **Lax–Milgram theorem**
+  (`IsCoercive.existsUnique_forall_eq` in `WeakSolutions.lean`) with an explicit coercivity
+  constant.
 * `Elliptic.IsWeakSolutionDual` — weak solutions of `Lu = F`, `u = 0` on `∂Ω`, for data
   `F ∈ H⁻¹(Ω) = (H¹₀(Ω))*` (`H1Neg volume Ω ℝ`); `existsUnique_weakSolutionDual_of_isCoercive` is
   Lax–Milgram for the form `parabilinform P` (any `ParabolicCoeffs`, i.e.
@@ -33,19 +32,6 @@ open MeasureTheory Filter TopologicalSpace ParabolicCoeffs PDEResLib
 namespace Elliptic
 
 /-! ### The Lax–Milgram theorem -/
-
-/-- **Lax–Milgram theorem.** Let `V` be a real Hilbert space, `B : V →L V →L ℝ` a bounded
-bilinear form which is coercive (`∃ β > 0, B(v,v) ≥ β ‖v‖²`), and `F ∈ V*` a bounded linear
-functional. Then there is a unique `u ∈ V` with `B(u, v) = F(v)` for all `v ∈ V`. -/
-theorem _root_.IsCoercive.existsUnique_forall_eq {V : Type*} [NormedAddCommGroup V]
-    [InnerProductSpace ℝ V] [CompleteSpace V]
-    {B : V →L[ℝ] V →L[ℝ] ℝ} (hB : IsCoercive B) (F : V →L[ℝ] ℝ) :
-    ∃! u : V, ∀ v : V, B u v = F v := by
-  set e := hB.continuousLinearEquivOfBilin
-  have h (u : V) : (∀ v, B u v = F v) ↔ e u = (InnerProductSpace.toDual ℝ V).symm F := by
-    rw [ext_iff_inner_right ℝ]
-    simp only [e, InnerProductSpace.toDual_symm_apply, hB.continuousLinearEquivOfBilin_apply]
-  simpa only [h] using e.bijective.existsUnique _
 
 /-- Lax–Milgram with the coercivity constant made explicit: if `β > 0` and `β ‖v‖² ≤ B(v,v)` for
 all `v`, then every `F ∈ V*` has a unique `u` with `B(u, ·) = F`. -/

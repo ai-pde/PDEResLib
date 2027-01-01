@@ -153,7 +153,7 @@ section Domination
 variable {G : Type*} [NormedAddCommGroup F] [NormedAddCommGroup G]
 
 /-- A sequence which is dominated by a uniformly integrable sequence is uniformly integrable. -/
-theorem uniformIntegrable_of_norm_le [IsFiniteMeasure μ] {f : ℕ → α → F} {g : ℕ → α → G}
+theorem uniformIntegrable_of_norm_le {f : ℕ → α → F} {g : ℕ → α → G}
     (hu : UniformIntegrable f 1 μ) (hg : ∀ n, AEStronglyMeasurable (g n) μ) {C : ℝ≥0}
     (h : ∀ n x, ‖g n x‖₊ ≤ C * ‖f n x‖₊) : UniformIntegrable g 1 μ := by
   have key (n : ℕ) {ν : Measure α} (hν : ν ≤ μ) : eLpNorm (g n) 1 ν ≤ C * eLpNorm (f n) 1 ν :=

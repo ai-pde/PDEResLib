@@ -49,10 +49,9 @@ variable {ψ : ℝ → ℝ}
 theorem iteratedDeriv_borelTerm_eq_zero_of_le (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) {ε : ℝ}
     (hε : 0 < ε) (j i : ℕ) {s : ℝ} (hs : ε < |s|) : iteratedDeriv i (borelTerm ψ ε j) s = 0 := by
   have h : borelTerm ψ ε j =ᶠ[𝓝 s] fun _ ↦ (0 : ℝ) := by
-    have ho : IsOpen {t : ℝ | ε < |t|} := isOpen_lt continuous_const continuous_abs
-    filter_upwards [ho.mem_nhds hs] with t ht
+    filter_upwards [continuous_abs.continuousAt.eventually_const_lt hs] with t ht
     have h1 : 1 ≤ |ε⁻¹ * t| := by
-      rw [abs_mul, abs_of_pos (inv_pos.2 hε), ← div_eq_inv_mul, le_div_iff₀ hε, one_mul]
+      rw [abs_mul, abs_of_pos (inv_pos.2 hε), ← div_eq_inv_mul, one_le_div₀ hε]
       exact ht.le
     simp [borelTerm, hψ0 _ h1]
   simp [h.iteratedDeriv_eq]
@@ -63,16 +62,13 @@ theorem abs_iteratedDeriv_borelTerm_le' (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ 
     ∃ A : ℕ → ℝ, (∀ i, 0 ≤ A i) ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ i j : ℕ, i < j → ∀ t,
       |iteratedDeriv i (borelTerm ψ ε j) t| ≤ A i * (ε / ((j - i)! : ℝ)) := by
   obtain ⟨M, hM⟩ := exists_iteratedDeriv_le hψ hψ0
-  have hM0 : ∀ i, 0 ≤ M i := fun i ↦ (norm_nonneg _).trans (hM i 0)
-  refine ⟨fun i ↦ ∑ l ∈ Finset.range (i + 1), (i.choose l : ℝ) * M l,
-    fun i ↦ Finset.sum_nonneg fun l _ ↦ mul_nonneg (by positivity) (hM0 l), ?_⟩
+  have hA (i : ℕ) : 0 ≤ ∑ l ∈ Finset.range (i + 1), (i.choose l : ℝ) * M l :=
+    Finset.sum_nonneg fun l _ ↦ mul_nonneg (by positivity) ((norm_nonneg _).trans (hM l 0))
+  refine ⟨fun i ↦ ∑ l ∈ Finset.range (i + 1), (i.choose l : ℝ) * M l, hA, ?_⟩
   intro ε hε hε1 i j hij t
   refine (abs_iteratedDeriv_borelTerm_le hψ hψ0 hM hε hij.le t).trans ?_
-  have hA : 0 ≤ ∑ l ∈ Finset.range (i + 1), (i.choose l : ℝ) * M l :=
-    Finset.sum_nonneg fun l _ ↦ mul_nonneg (by positivity) (hM0 l)
-  have hpow : ε ^ (j - i) ≤ ε := by
-    calc ε ^ (j - i) ≤ ε ^ 1 := pow_le_pow_of_le_one hε.le hε1 (by omega)
-      _ = ε := pow_one _
+  have hpow : ε ^ (j - i) ≤ ε := pow_le_of_le_one hε.le hε1 (by omega)
+  have := hA i
   gcongr
 
 /-- `‖Dⁱ(f ∘ L)(x)‖ ≤ ‖Dⁱf(Lx)‖` for `‖L‖ ≤ 1`. -/
@@ -81,11 +77,9 @@ theorem norm_iteratedFDeriv_comp_clm_le_jb {E₁ E₂ F₁ : Type*} [NormedAddCo
     [NormedSpace ℝ F₁] {f : E₂ → F₁} (hf : ContDiff ℝ ∞ f) (L : E₁ →L[ℝ] E₂) (hL : ‖L‖ ≤ 1)
     (i : ℕ) (x : E₁) : ‖iteratedFDeriv ℝ i (f ∘ L) x‖ ≤ ‖iteratedFDeriv ℝ i f (L x)‖ := by
   rw [L.iteratedFDeriv_comp_right hf x (by exact_mod_cast le_top)]
-  refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
-  calc ‖iteratedFDeriv ℝ i f (L x)‖ * ∏ _ : Fin i, ‖L‖
-      ≤ ‖iteratedFDeriv ℝ i f (L x)‖ * ∏ _ : Fin i, (1 : ℝ) := by
-        gcongr with k
-      _ = _ := by simp
+  exact (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans
+    (mul_le_of_le_one_right (norm_nonneg _)
+      (Finset.prod_le_one₀ (fun _ _ ↦ norm_nonneg _) fun _ _ ↦ hL))
 
 variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup V]
   [NormedSpace ℝ V]

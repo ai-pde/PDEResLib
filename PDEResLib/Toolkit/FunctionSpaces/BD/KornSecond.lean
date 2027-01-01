@@ -1,7 +1,9 @@
 import Mathlib.Analysis.InnerProductSpace.LaxMilgram
 import PDEResLib.Toolkit.FunctionSpaces.BD.HarmonicKorn
 import PDEResLib.Toolkit.FunctionSpaces.BD.Korn
+import PDEResLib.Toolkit.FunctionSpaces.BD.RigidMotion
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Dirichlet.DirichletPrinciple
+import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Green.WholeSpace
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Weyl
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Localization
 
@@ -117,14 +119,9 @@ omit [MeasurableSpace E] [BorelSpace E] in
 /-- `c Δφ = Σⱼ c ∂ⱼ∂ⱼφ`, with the second derivatives written as test functions. -/
 private theorem mul_laplacian_eq_sum (φ : 𝓓(Ω, ℝ)) (c : ℝ) (x : E) :
     c * Δ (φ : E → ℝ) x = ∑ j, H1Neg.testLineDeriv (H1Neg.testLineDeriv φ (b j)) (b j) x • c := by
-  have hφ : ContDiff ℝ 2 (φ : E → ℝ) := φ.contDiff.of_le (WithTop.coe_le_coe.2 le_top)
-  have hd : Differentiable ℝ (fderiv ℝ (φ : E → ℝ)) :=
-    (hφ.fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero
-  rw [Laplace.laplacian_eq_sum_fderiv2 b, mul_comm, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ ↦ congrArg (· * _) ?_
-  change _ = fderiv ℝ (fun y ↦ fderiv ℝ φ y (b j)) x (b j)
-  rw [fderiv_clm_apply (hd x) (differentiableAt_const _)]
-  simp
+  rw [← Laplace.sum_fderiv_fderiv_eq_laplacian_of_contDiff b
+    (φ.contDiff.of_le (WithTop.coe_le_coe.2 le_top)), mul_comm, Finset.sum_mul]
+  rfl
 
 /-- The field `2 e bᵢ - (tr e) bᵢ`, `e = sym A`, whose divergence is `Δuᵢ` for `A = Du`. -/
 def strainField (i : ι) (A : E →L[ℝ] E) : E :=
@@ -137,16 +134,8 @@ theorem HasWeakFDeriv.integral_apply_mul_fderiv_comm {f : E → ℝ} {Df : E →
   have h1 := (hf.2 a).2.2 (H1Neg.testLineDeriv φ c)
   have h2 := (hf.2 c).2.2 (H1Neg.testLineDeriv φ a)
   have hs (x : E) : fderiv ℝ (H1Neg.testLineDeriv φ c) x a =
-      fderiv ℝ (H1Neg.testLineDeriv φ a) x c := by
-    have hφ : ContDiff ℝ 2 (φ : E → ℝ) := φ.contDiff.of_le (WithTop.coe_le_coe.2 le_top)
-    have hd : Differentiable ℝ (fderiv ℝ (φ : E → ℝ)) :=
-      (hφ.fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero
-    have e (p q : E) : fderiv ℝ (H1Neg.testLineDeriv φ p) x q = fderiv ℝ (fderiv ℝ φ) x q p := by
-      change fderiv ℝ (fun y ↦ fderiv ℝ φ y p) x q = _
-      rw [fderiv_clm_apply (hd x) (differentiableAt_const _)]
-      simp
-    rw [e, e]
-    exact (hφ.contDiffAt.isSymmSndFDerivAt (by simp)) a c
+      fderiv ℝ (H1Neg.testLineDeriv φ a) x c :=
+    fderiv_fderiv_apply_comm (φ.contDiff.of_le (WithTop.coe_le_coe.2 le_top)).contDiffAt a c
   simp only [hs, smul_eq_mul] at h1 h2
   exact neg_injective (h1.symm.trans h2)
 
@@ -191,6 +180,11 @@ theorem integral_mul_laplacian_eq_strain (hu : HasWeakFDeriv volume Ω u Du) (i 
   exact Finset.sum_congr rfl fun j _ ↦ ((hc i).2 (b j)).2.2 (H1Neg.testLineDeriv φ (b j))
 
 omit [MeasurableSpace E] [BorelSpace E] in
+/-- The entries of a linear map in an orthonormal basis are at most its norm. -/
+private theorem abs_inner_eval_le (A : HSHom E E) (i j : ι) : |⟪HSHom.eval (b i) A, b j⟫| ≤ ‖A‖ :=
+  (abs_real_inner_le_norm _ _).trans (by simpa [b.norm_eq_one] using HSHom.norm_eval_le (b i) A)
+
+omit [MeasurableSpace E] [BorelSpace E] in
 /-- `strainField` depends only on the symmetric part: `|2 e bᵢ - (tr e) bᵢ| ≤ 3 n |e|`. -/
 theorem norm_strainField_le (i : ι) (A : E →L[ℝ] E) :
     ‖strainField b i A‖ ≤ 3 * Fintype.card ι * ‖HSHom.sym (HSHom.ofCLM E E A)‖ := by
@@ -200,22 +194,17 @@ theorem norm_strainField_le (i : ι) (A : E →L[ℝ] E) :
       HSHom.inner_eval_transpose, HSHom.eval_ofCLM]
     rw [real_inner_comm (b q)]
     ring
-  have hle (p q : ι) : |⟪HSHom.eval (b p) e, b q⟫| ≤ ‖e‖ := by
-    refine (abs_real_inner_le_norm _ _).trans ?_
-    rw [b.norm_eq_one, mul_one]
-    simpa [b.norm_eq_one] using HSHom.norm_eval_le (b p) e
   have h1 : ‖∑ j, (⟪b j, A (b i)⟫ + ⟪b i, A (b j)⟫) • b j‖ ≤ Fintype.card ι * (2 * ‖e‖) := by
     refine (norm_sum_le _ _).trans ((Finset.sum_le_sum (g := fun _ ↦ 2 * ‖e‖) fun j _ ↦ ?_).trans
       (le_of_eq (by simp)))
     rw [norm_smul, b.norm_eq_one, mul_one, he i j, Real.norm_eq_abs, abs_mul, abs_two]
-    exact mul_le_mul_of_nonneg_left (hle i j) zero_le_two
+    exact mul_le_mul_of_nonneg_left (abs_inner_eval_le b e i j) zero_le_two
   have h2 : ‖(∑ j, ⟪b j, A (b j)⟫) • b i‖ ≤ Fintype.card ι * ‖e‖ := by
     rw [norm_smul, b.norm_eq_one, mul_one]
     refine (norm_sum_le _ _).trans ((Finset.sum_le_sum (g := fun _ ↦ ‖e‖) fun j _ ↦ ?_).trans
       (le_of_eq (by simp)))
-    have h3 : ⟪b j, A (b j)⟫ = ⟪HSHom.eval (b j) e, b j⟫ := by linarith [he j j]
-    rw [h3]
-    exact hle j j
+    rw [show ⟪b j, A (b j)⟫ = ⟪HSHom.eval (b j) e, b j⟫ by linarith [he j j]]
+    exact abs_inner_eval_le b e j j
   refine (norm_sub_le _ _).trans ((add_le_add h1 h2).trans (le_of_eq (by ring)))
 
 omit [MeasurableSpace E] [BorelSpace E] in
@@ -273,10 +262,7 @@ private theorem eLpNorm_ofCLM_le_of_entry {ι : Type*} [Fintype ι] (b : Orthono
     refine (Finset.sum_le_sum fun i _ ↦ ?_).trans
       (Finset.sum_sq_le_sq_sum_of_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ abs_nonneg _)
     rw [HSHom.eval_ofCLM]
-    refine pow_le_pow_left₀ (norm_nonneg _) ?_ 2
-    conv_lhs => rw [← b.sum_repr (A x (b i))]
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
-    rw [norm_smul, b.norm_eq_one, mul_one, b.repr_apply_apply, Real.norm_eq_abs]
+    exact pow_le_pow_left₀ (norm_nonneg _) (norm_le_sum_abs_inner b _) 2
   have hm1 : AEStronglyMeasurable (fun x ↦ HSHom.ofCLM E E (A x)) ν :=
     (HSHom.ofCLM E E).continuous.comp_aestronglyMeasurable hA
   have e : (fun x ↦ ∑ i, ∑ j, |⟪b j, A x (b i)⟫|) =
@@ -285,14 +271,10 @@ private theorem eLpNorm_ofCLM_le_of_entry {ι : Type*} [Fintype ι] (b : Orthono
     simp only [Finset.sum_apply]
   refine (eLpNorm_mono_eNorm_ae hm1 (.of_forall hpt)).trans ?_
   rw [e]
-  refine (eLpNorm_sum_le one_le_two).trans ((Finset.sum_le_sum (g := fun _ ↦
-    (Fintype.card ι * B : ℝ≥0∞)) fun i _ ↦ ?_).trans (le_of_eq ?_))
-  · refine (eLpNorm_sum_le one_le_two).trans ((Finset.sum_le_sum (g := fun _ ↦ B)
-      fun j _ ↦ ?_).trans (le_of_eq ?_))
-    · refine le_trans (eLpNorm_mono_ae (hcomp i j).norm (.of_forall fun x ↦ ?_)) (hB i j)
-      simp
-    · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  refine (eLpNorm_sum_le one_le_two).trans ((Finset.sum_le_card_nsmul _ _ _ fun i _ ↦
+    (eLpNorm_sum_le one_le_two).trans (Finset.sum_le_card_nsmul _ _ B fun j _ ↦ ?_)).trans_eq
+      (by simp only [Finset.card_univ, nsmul_eq_mul]))
+  exact (eLpNorm_mono_ae (hcomp i j).norm (.of_forall fun x ↦ by simp)).trans (hB i j)
 
 /-- The correction `w ∈ H₀¹(Ω)` with `Δw = div (strainField b i Du)`, bounded in `H¹` by the
 strain. -/
@@ -430,11 +412,9 @@ private theorem eLpNorm_strainEntry_le {ι : Type*} [Fintype ι] (b : Orthonorma
     rw [real_inner_comm (b j) (Du x (b i))]
     ring
   have h1 : eLpNorm (fun x ↦ ⟪HSHom.eval (b i) (HSHom.sym (HSHom.ofCLM E E (Du x))), b j⟫)
-      2 ν ≤
-      eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 ν := by
-    refine eLpNorm_mono_ae (((HSHom.eval (b i)).continuous.comp_aestronglyMeasurable hsm).inner
-      aestronglyMeasurable_const) (.of_forall fun x ↦ (norm_inner_le_norm _ _).trans ?_)
-    simpa [b.norm_eq_one] using HSHom.norm_eval_le (b i) (HSHom.sym (HSHom.ofCLM E E (Du x)))
+      2 ν ≤ eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 ν :=
+    eLpNorm_mono_ae (((HSHom.eval (b i)).continuous.comp_aestronglyMeasurable hsm).inner
+      aestronglyMeasurable_const) (.of_forall fun x ↦ abs_inner_eval_le b _ i j)
   have h2 : ‖(2 : ℝ)⁻¹‖ₑ ≤ 1 := by
     rw [← ofReal_norm]
     exact ENNReal.ofReal_le_one.2 (by norm_num)
@@ -599,9 +579,8 @@ theorem exists_eLpNorm_fderiv_le_of_iUnion {κ : Type*} [Finite κ] {U : κ → 
   set S := eLpNorm u 2 (μ.restrict Ω) +
     eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 (μ.restrict Ω)
   have hi (i : κ) : eLpNorm (fun x ↦ HSHom.ofCLM E E (Du x)) 2 (μ.restrict (U i)) ≤ C i * S := by
-    refine (hC i u Du (hu.mono (hsub i))).trans (mul_le_mul_right (add_le_add ?_ ?_) _)
-    · exact eLpNorm_mono_measure _ (Measure.restrict_mono (hsub i) le_rfl)
-    · exact eLpNorm_mono_measure _ (Measure.restrict_mono (hsub i) le_rfl)
+    refine (hC i u Du (hu.mono (hsub i))).trans (mul_le_mul_right (add_le_add ?_ ?_) _) <;>
+      exact eLpNorm_mono_measure _ (Measure.restrict_mono (hsub i) le_rfl)
   have hm : AEStronglyMeasurable (fun x ↦ HSHom.ofCLM E E (Du x)) (μ.restrict Ω) :=
     (HSHom.ofCLM E E).continuous.comp_aestronglyMeasurable hu.1.aestronglyMeasurable
   refine (ENNReal.pow_le_pow_left_iff two_ne_zero).1 ?_

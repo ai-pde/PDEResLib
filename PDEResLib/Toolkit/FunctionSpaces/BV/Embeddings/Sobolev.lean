@@ -60,9 +60,7 @@ theorem MemBV.eLpNorm_le_of_forall_memWkp {q A C : ℝ≥0∞} (hA : A ≠ ⊤) 
   rw [← hlim.liminf_eq]
   refine liminf_le_liminf (.of_forall fun n ↦ (h _ (hgW (φ n))).trans ?_)
   gcongr
-  calc eLpNorm (g (φ n)) 1 (μ.restrict Ω)
-      = eLpNorm ((g (φ n) - u) + u) 1 (μ.restrict Ω) := by rw [sub_add_cancel]
-    _ ≤ _ := eLpNorm_add_le le_rfl
+  exact eLpNorm_le_eLpNorm_sub_add le_rfl
 
 /-! ### The whole space -/
 
@@ -111,8 +109,7 @@ theorem HasConeCondition.exists_eLpNorm_sobolevConjugate_le_variation (F : Type*
       rw [← mul_add]
       refine (hmain g hg).trans ?_
       gcongr
-      rw [eLpNorm_weakFDeriv]
-      exact hg.eLpNorm_weakIteratedFDeriv_one_le_variation
+      exact hg.eLpNorm_weakFDeriv_le_variation
   have hm := hu.memLp.aestronglyMeasurable
   rw [eLpNorm_norm _ hm, eLpNorm_norm _ hm, ← mul_add] at h
   refine h.trans ?_

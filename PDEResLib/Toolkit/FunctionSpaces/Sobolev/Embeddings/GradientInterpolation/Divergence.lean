@@ -152,8 +152,7 @@ theorem MemWkp.setIntegral_norm_weakFDeriv_rpow_le_of_divergence {p : ℝ≥0∞
       (E [×2]→L[ℝ] ℝ) →L[ℝ] FrobeniusMultilinear E ℝ 2).comp_memLp'
         (hu.memLp_weakIteratedFDeriv le_rfl)).norm
   have := hu0.setIntegral_norm_weakFDeriv_rpow_le_of_divergence hp2 hpt hg hdiv hh
-    (K := (p.toReal - 1) * finrank ℝ E) (by have : (0 : ℝ) ≤ p.toReal - 1 := by linarith
-                                            positivity)
+    (K := (p.toReal - 1) * finrank ℝ E) (mul_nonneg (by linarith) (Nat.cast_nonneg _))
     (hbound.mono fun x hx ↦ by rwa [abs_norm])
   simpa only [abs_norm] using this
 

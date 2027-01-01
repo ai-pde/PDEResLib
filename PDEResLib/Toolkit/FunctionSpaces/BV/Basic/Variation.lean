@@ -1,6 +1,8 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.TestField
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
+import PDEResLib.Toolkit.MeasureTheory.Lp.ENNRealEstimates
 import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
 # The total variation of a function of several variables
@@ -27,6 +29,8 @@ vector fields `φ` with `|φ| ≤ 1` (`Basic/Real.lean`).
 * `PDEResLib.variation_le_liminf`: **lower semicontinuity** of the variation under convergence in
   `L¹_loc(Ω)`; `PDEResLib.variation_le_liminf_of_tendsto_integral` assumes only convergence of the
   integrals against test functions.
+* `PDEResLib.tendsto_integral_inner_of_tendsto_eLpNorm`: integrals `∫ ⟪f, g⟫` converge under
+  convergence of `f` in `L¹`, for a bounded factor `g`.
 * `PDEResLib.MemBV.of_tendsto`: an `L¹(Ω)` limit of functions of bounded variation, with bounded
   variations, is of bounded variation.
 
@@ -250,6 +254,25 @@ theorem variation_le_liminf_of_tendsto_integral
 
 variable [OpensMeasurableSpace E]
 
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
+  [NormedAddCommGroup F] [InnerProductSpace ℝ F] [OpensMeasurableSpace E] in
+/-- Integrals against a bounded function converge along sequences converging in `L¹`. -/
+theorem tendsto_integral_inner_of_tendsto_eLpNorm {X F ι : Type*} [MeasurableSpace X]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] {ν : Measure X} {l : Filter ι}
+    {w : ι → X → F} {u k : X → F} (hw : ∀ i, Integrable (w i) ν) (hu : Integrable u ν)
+    (h : Tendsto (fun i ↦ eLpNorm (w i - u) 1 ν) l (𝓝 0)) (hk : AEStronglyMeasurable k ν) {C : ℝ}
+    (hC : ∀ᵐ x ∂ν, ‖k x‖ ≤ C) :
+    Tendsto (fun i ↦ ∫ x, ⟪w i x, k x⟫ ∂ν) l (𝓝 (∫ x, ⟪u x, k x⟫ ∂ν)) := by
+  have hi {f : X → F} (hf : Integrable f ν) : Integrable (fun x ↦ ⟪f x, k x⟫) ν := by
+    refine (hf.norm.mul_const C).mono' (hf.aestronglyMeasurable.inner hk) (hC.mono fun x hx ↦ ?_)
+    exact (norm_inner_le_norm (𝕜 := ℝ) _ _).trans (by gcongr)
+  refine tendsto_integral_of_L1' _ (.of_forall fun i ↦ hi (hw i)) <|
+    tendsto_zero_of_le_const_mul (ENNReal.ofReal_ne_top (r := C)) h <| .of_forall fun i ↦
+      eLpNorm_le_mul_eLpNorm_of_ae_le_mul ((hi (hw i)).sub (hi hu)).aestronglyMeasurable
+        (hC.mono fun x hx ↦ ?_) 1
+  rw [Pi.sub_apply, ← inner_sub_left, mul_comm]
+  exact (norm_inner_le_norm (𝕜 := ℝ) _ _).trans (by gcongr; rfl)
+
 omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- Convergence in `L¹_loc(Ω)` implies convergence of the integrals against test functions. -/
 theorem tendsto_integral_inner_testFunction [NormedSpace ℝ E]
@@ -259,31 +282,16 @@ theorem tendsto_integral_inner_testFunction [NormedSpace ℝ E]
       Tendsto (fun i ↦ eLpNorm (w i - u) 1 (μ.restrict K)) l (𝓝 0)) (ψ : 𝓓(Ω, F)) :
     Tendsto (fun i ↦ ∫ x in Ω, ⟪w i x, ψ x⟫ ∂μ) l (𝓝 (∫ x in Ω, ⟪u x, ψ x⟫ ∂μ)) := by
   obtain ⟨C, hC⟩ := ψ.hasCompactSupport.exists_bound_of_continuous ψ.continuous
-  set K := tsupport ψ
-  have hKc : IsCompact K := ψ.hasCompactSupport
-  have hKΩ : K ⊆ Ω := ψ.tsupport_subset
-  rw [tendsto_iff_edist_tendsto_0]
-  have h0 : Tendsto (fun i ↦ ENNReal.ofReal C * eLpNorm (w i - u) 1 (μ.restrict K)) l (𝓝 0) := by
-    simpa using ENNReal.Tendsto.const_mul (h K hKΩ hKc) (.inr ENNReal.ofReal_ne_top)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ zero_le)
-    fun i ↦ ?_
-  have hd : LocallyIntegrableOn (w i - u) Ω μ := (hw i).sub hu
-  have hm : AEStronglyMeasurable (w i - u) (μ.restrict K) :=
-    (hd.integrableOn_compact_subset hKΩ hKc).aestronglyMeasurable
-  dsimp only
-  rw [eDist_eq_eNorm_sub, ← integral_sub (integrable_inner_testFunction (hw i) ψ).integrableOn
-    (integrable_inner_testFunction hu ψ).integrableOn, eLpNorm_one_eq_lintegral_eNorm hm,
-    ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  have hz : ∀ x ∉ K, ⟪w i x, ψ x⟫ - ⟪u x, ψ x⟫ = 0 := fun x hx ↦ by
-    simp [image_eq_zero_of_notMem_tsupport hx]
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ hz x fun h ↦ hx (hKΩ h),
-    ← setIntegral_eq_integral_of_forall_compl_eq_zero hz]
-  refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun x ↦ ?_)
-  rw [← inner_sub_left, mul_comm, Pi.sub_apply]
-  refine (eNorm_inner_le_eNorm _ _).trans ?_
-  gcongr
-  rw [← ofReal_norm]
-  exact ENNReal.ofReal_le_ofReal (hC x)
+  have hKc : IsCompact (tsupport ψ) := ψ.hasCompactSupport
+  have e (f : E → F) : ∫ x in Ω, ⟪f x, ψ x⟫ ∂μ = ∫ x in tsupport ψ, ⟪f x, ψ x⟫ ∂μ :=
+    setIntegral_eq_of_subset_of_forall_sdiff_eq_zero Ω.isOpen.measurableSet ψ.tsupport_subset
+      fun x hx ↦ by simp [image_eq_zero_of_notMem_tsupport hx.2]
+  simp only [e]
+  exact tendsto_integral_inner_of_tendsto_eLpNorm
+    (fun i ↦ (hw i).integrableOn_compact_subset ψ.tsupport_subset hKc)
+    (hu.integrableOn_compact_subset ψ.tsupport_subset hKc) (h _ ψ.tsupport_subset hKc)
+    (ψ.continuous.stronglyMeasurable_of_hasCompactSupport ψ.hasCompactSupport).aestronglyMeasurable
+    (.of_forall hC)
 
 /-- **Lower semicontinuity of the variation** under convergence in `L¹_loc(Ω)`:
 `|Du|(Ω) ≤ lim inf |Dwᵢ|(Ω)`. -/
@@ -358,8 +366,8 @@ theorem of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {w : ι → E → F} {
   have hle : variation μ Ω u ≤ C := by
     refine (variation_le_liminf (fun i ↦ (hw i).locallyIntegrableOn)
       (IntegrableOn.locallyIntegrableOn (memLp_one_iff_integrable.1 hu))
-      fun K hK _ ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h
-        (fun _ ↦ zero_le) fun i ↦ eLpNorm_mono_measure _ (Measure.restrict_mono hK le_rfl)).trans ?_
+      fun K hK _ ↦ tendsto_nhds_bot_mono' h fun i ↦
+        eLpNorm_mono_measure _ (Measure.restrict_mono hK le_rfl)).trans ?_
     exact liminf_le_of_frequently_le' hwC.frequently
   exact ⟨⟨hu, hle.trans_lt hC.lt_top⟩, hle⟩
 

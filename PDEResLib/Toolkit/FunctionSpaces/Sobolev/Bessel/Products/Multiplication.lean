@@ -1,6 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Embeddings.Basic
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungENNReal
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierInversionTempered
+import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.ShortTimeFourier
 
 /-!
 # Multiplication by functions with integrable weighted Fourier transform on `H^s`
@@ -92,24 +93,14 @@ theorem one_add_norm_sq_rpow_le_mul (ξ η : E) (t : ℝ) :
   have hη : (0 : ℝ) < 1 + ‖η‖ ^ 2 := by positivity
   have hd : (0 : ℝ) < 1 + ‖ξ - η‖ ^ 2 := by positivity
   rcases le_or_gt 0 t with ht | ht
-  · rw [abs_of_nonneg ht, ← Real.mul_rpow (by norm_num) hd.le,
-      ← Real.mul_rpow (by positivity) hη.le]
+  · rw [abs_of_nonneg ht, ← Real.mul_rpow zero_le_two hd.le, ← Real.mul_rpow (by positivity) hη.le]
     exact Real.rpow_le_rpow hξ.le (one_add_norm_sq_le_two_mul_mul ξ η) ht
-  · rw [abs_of_neg ht]
-    have h := Real.rpow_le_rpow hη.le (one_add_norm_sq_le_two_mul_mul η ξ) (neg_nonneg.2 ht.le)
-    rw [Real.mul_rpow (by positivity) hξ.le, Real.mul_rpow (by norm_num) (by positivity),
+  · have h := Real.rpow_le_rpow_of_nonpos hη (one_add_norm_sq_le_two_mul_mul η ξ) ht.le
+    rw [Real.mul_rpow (by positivity) hξ.le, Real.mul_rpow zero_le_two (by positivity),
       norm_sub_rev] at h
-    have e1 : (1 + ‖ξ‖ ^ 2) ^ t * (1 + ‖ξ‖ ^ 2) ^ (-t) = 1 := by
-      rw [← Real.rpow_add hξ, add_neg_cancel, Real.rpow_zero]
-    have e2 : (1 + ‖η‖ ^ 2) ^ (-t) * (1 + ‖η‖ ^ 2) ^ t = 1 := by
-      rw [← Real.rpow_add hη, neg_add_cancel, Real.rpow_zero]
-    calc (1 + ‖ξ‖ ^ 2) ^ t
-        = (1 + ‖ξ‖ ^ 2) ^ t * ((1 + ‖η‖ ^ 2) ^ (-t) * (1 + ‖η‖ ^ 2) ^ t) := by rw [e2, mul_one]
-      _ ≤ (1 + ‖ξ‖ ^ 2) ^ t * ((2 ^ (-t) * (1 + ‖ξ - η‖ ^ 2) ^ (-t) * (1 + ‖ξ‖ ^ 2) ^ (-t)) *
-            (1 + ‖η‖ ^ 2) ^ t) := by gcongr
-      _ = 2 ^ (-t) * (1 + ‖ξ - η‖ ^ 2) ^ (-t) * (1 + ‖η‖ ^ 2) ^ t *
-            ((1 + ‖ξ‖ ^ 2) ^ t * (1 + ‖ξ‖ ^ 2) ^ (-t)) := by ring
-      _ = _ := by rw [e1, mul_one]
+    rw [abs_of_neg ht, Real.rpow_neg zero_le_two, Real.rpow_neg hd.le, ← mul_inv, ← div_eq_inv_mul,
+      le_div_iff₀' (by positivity)]
+    exact h
 
 /-- Peetre's inequality for the Japanese bracket `⟨ξ⟩^s = (1 + ‖ξ‖²)^{s/2}`, in `ℝ≥0∞`:
 `⟨ξ⟩^s ≤ 2^{|s|/2} ⟨ξ - η⟩^{|s|} ⟨η⟩^s`. -/
@@ -126,26 +117,46 @@ end Bracket
 
 section Young
 
+/-- **Young's inequality `L¹ ⋆ L² ⊂ L²`** for `ℝ≥0∞`-valued functions:
+`‖∫ K(η) L(· − η) dη‖_{L²} ≤ (∫ K) ‖L‖_{L²}` (the case `p = q = 2`, `r = 1` of
+`PDEResLib.eLpNorm_lintegral_mul_sub_le`, `Toolkit/MeasureTheory/Convolution/YoungENNReal.lean`). -/
+theorem eLpNorm_two_lintegral_mul_sub_le {K L : E → ℝ≥0∞} (hK : AEMeasurable K)
+    (hL : AEMeasurable L) :
+    eLpNorm (fun ξ ↦ ∫⁻ η, K η * L (ξ - η)) 2 volume ≤ (∫⁻ η, K η) * eLpNorm L 2 volume := by
+  have h := eLpNorm_lintegral_mul_sub_le hK hL (p := 2) (r := 1) (q := 2)
+    one_le_two le_rfl two_pos (by norm_num)
+  rw [ENNReal.ofReal_one, ENNReal.ofReal_ofNat,
+    eLpNorm_one_eq_lintegral_eNorm hK.aestronglyMeasurable] at h
+  simpa only [eNorm_eq_self] using h
+
+/-- Young's inequality `L¹ ⋆ L² ⊂ L²` for a function bounded by a positive convolution: if
+`f(ξ) ≤ C ∫ K(ζ) G(ξ - ζ) dζ`, then `∫ f² ≤ (C ∫ K)² ∫ G²`. -/
+theorem lintegral_sq_le_of_le_lintegral_mul_sub {f K G : E → ℝ≥0∞} {C : ℝ≥0∞} (hC : C ≠ ⊤)
+    (hK : AEMeasurable K) (hG : AEMeasurable G)
+    (h : ∀ ξ, f ξ ≤ C * ∫⁻ ζ, K ζ * G (ξ - ζ)) :
+    ∫⁻ ξ, f ξ ^ 2 ≤ (C * ∫⁻ ζ, K ζ) ^ 2 * ∫⁻ η, G η ^ 2 := by
+  have hm : AEMeasurable (fun ξ ↦ ∫⁻ ζ, K ζ * G (ξ - ζ)) (volume : Measure E) :=
+    (hK.comp_snd.mul (hG.comp_quasiMeasurePreserving
+      (quasiMeasurePreserving_sub volume volume))).lintegral_prod_right'
+  have hsq {g : E → ℝ≥0∞} (hg : AEMeasurable g) : eLpNorm g 2 volume ^ 2 = ∫⁻ x, g x ^ 2 := by
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      hg.aestronglyMeasurable, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+    norm_num
+  have hY := pow_le_pow_left₀ bot_le (eLpNorm_two_lintegral_mul_sub_le hK hG) 2
+  rw [mul_pow, hsq hm, hsq hG] at hY
+  calc ∫⁻ ξ, f ξ ^ 2 ≤ ∫⁻ ξ, C ^ 2 * (∫⁻ ζ, K ζ * G (ξ - ζ)) ^ 2 :=
+        lintegral_mono fun ξ ↦ by rw [← mul_pow]; gcongr; exact h ξ
+    _ = C ^ 2 * ∫⁻ ξ, (∫⁻ ζ, K ζ * G (ξ - ζ)) ^ 2 := lintegral_const_mul' _ _ (by finiteness)
+    _ ≤ (C * ∫⁻ ζ, K ζ) ^ 2 * ∫⁻ η, G η ^ 2 := by rw [mul_pow, mul_assoc]; gcongr C ^ 2 * ?_
+
 /-- **Young's inequality `L¹ ⋆ L² → L²`** (squared, `lintegral` form):
 `∫ (∫ K(ζ) G(ξ - ζ) dζ)² dξ ≤ (∫ K)² ∫ G²`. The case `p = q = 2`, `r = 1` of
 `PDEResLib.eLpNorm_lintegral_mul_sub_le` (`Toolkit/MeasureTheory/Convolution/YoungENNReal.lean`),
 squared. -/
 theorem lintegral_convolution_sq_le {K G : E → ℝ≥0∞} (hK : AEMeasurable K) (hG : Measurable G) :
     ∫⁻ ξ, (∫⁻ ζ, K ζ * G (ξ - ζ)) ^ 2 ≤ (∫⁻ ζ, K ζ) ^ 2 * ∫⁻ η, G η ^ 2 := by
-  have h := eLpNorm_lintegral_mul_sub_le hK hG.aemeasurable (p := 2) (r := 1) (q := 2)
-    one_le_two le_rfl two_pos (by norm_num)
-  have hC : AEStronglyMeasurable (fun ξ ↦ ∫⁻ ζ, K ζ * G (ξ - ζ)) (volume : Measure E) :=
-    (hK.comp_snd.mul
-      ((hG.comp measurable_sub).aemeasurable)).lintegral_prod_right'.aestronglyMeasurable
-  have hsq (f : E → ℝ≥0∞) (hf : AEStronglyMeasurable f volume) :
-      eLpNorm f 2 volume ^ 2 = ∫⁻ x, f x ^ 2 := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf]
-    rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-    norm_num
-  rw [ENNReal.ofReal_one, ENNReal.ofReal_ofNat,
-    eLpNorm_one_eq_lintegral_eNorm hK.aestronglyMeasurable] at h
-  simpa only [mul_pow, hsq _ hC, hsq _ hG.aestronglyMeasurable,
-    eNorm_eq_self] using pow_le_pow_left₀ bot_le h 2
+  simpa using lintegral_sq_le_of_le_lintegral_mul_sub ENNReal.one_ne_top hK hG.aemeasurable
+    fun ξ ↦ (one_mul _).ge
 
 end Young
 
@@ -158,43 +169,17 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F
 theorem fourier_fourierInv_smul_eq_integral {q : E → ℂ} (hq : Integrable q) {f : E → F}
     (hf : Integrable f) (ξ : E) :
     𝓕 (fun x ↦ 𝓕⁻ q x • f x) ξ = ∫ ζ, q ζ • 𝓕 f (ξ - ζ) := by
-  set G : E → E → F := fun x ζ ↦
-    (Complex.exp (↑(-2 * Real.pi * ⟪x, ξ⟫) * Complex.I) *
-      (Complex.exp (↑(2 * Real.pi * ⟪ζ, x⟫) * Complex.I) * q ζ)) • f x with hG
-  have hGint : Integrable (Function.uncurry G) (volume.prod volume) := by
-    have hmaj : Integrable (fun p : E × E ↦ ‖q p.2‖ * ‖f p.1‖) (volume.prod volume) :=
-      (Integrable.mul_prod hf.norm hq.norm).congr (ae_of_all _ fun p ↦ mul_comm _ _)
-    refine hmaj.mono' ?_ (ae_of_all _ fun ⟨x, ζ⟩ ↦ ?_)
-    · refine AEStronglyMeasurable.smul ?_ hf.aestronglyMeasurable.comp_fst
-      refine AEStronglyMeasurable.mul (Continuous.aestronglyMeasurable (by fun_prop)) ?_
-      exact AEStronglyMeasurable.mul (Continuous.aestronglyMeasurable (by fun_prop))
-        hq.aestronglyMeasurable.comp_snd
-    · rw [Function.uncurry_apply_pair, hG]
-      simp only [norm_smul, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, le_refl]
-  calc 𝓕 (fun x ↦ 𝓕⁻ q x • f x) ξ
-      = ∫ x, ∫ ζ, G x ζ := by
-        rw [Real.fourier_eq']
-        refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-        simp only [hG, Real.fourierInv_eq', smul_eq_mul]
-        rw [smul_smul, ← integral_const_mul, integral_smul_const]
-    _ = ∫ ζ, ∫ x, G x ζ := integral_integral_swap hGint
-    _ = ∫ ζ, q ζ • 𝓕 f (ξ - ζ) := by
-        refine integral_congr_ae (ae_of_all _ fun ζ ↦ ?_)
-        dsimp only
-        rw [Real.fourier_eq', ← integral_smul]
-        refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-        simp only [hG, smul_smul]
-        congr 1
-        have hexp : Complex.exp (↑(-2 * Real.pi * ⟪x, ξ⟫) * Complex.I) *
-            Complex.exp (↑(2 * Real.pi * ⟪ζ, x⟫) * Complex.I) =
-            Complex.exp (↑(-2 * Real.pi * ⟪x, ξ - ζ⟫) * Complex.I) := by
-          rw [← Complex.exp_add]
-          congr 1
-          rw [inner_sub_right, real_inner_comm ζ x]
-          push_cast
-          ring
-        rw [← hexp]
-        ring
+  have hg : Integrable fun x ↦ Real.fourierChar (-⟪x, ξ⟫) • f x :=
+    (Real.fourierIntegral_convergent_iff ξ).2 hf
+  have hshift (ζ : E) : 𝓕⁻ (fun x ↦ Real.fourierChar (-⟪x, ξ⟫) • f x) ζ = 𝓕 f (ξ - ζ) := by
+    rw [Real.fourierInv_eq, Real.fourier_eq]
+    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+    beta_reduce
+    rw [smul_smul, ← AddChar.map_add_eq_mul, inner_sub_right]
+    ring_nf
+  have h := integral_fourierInv_smul_eq_integral_smul_fourierInv hq hg
+  simp only [hshift, smul_comm (𝓕⁻ q _)] at h
+  rw [Real.fourier_eq, h]
 
 /-- The function `φ = 𝓕⁻ q` is bounded: it lies in `L^∞`. -/
 theorem memLp_top_fourierInv {q : E → ℂ} (hq : Integrable q) :
@@ -240,13 +225,6 @@ theorem ofReal_rpow_mul_enorm_fourier_fourierInv_smul_le {q : E → ℂ} (hq : I
               gcongr
           _ = _ := by ring
 
-omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- `(1 + ‖η‖²)^t = ((1 + ‖η‖²)^{t/2})²` in `ℝ≥0∞`. -/
-theorem ofReal_one_add_norm_sq_rpow_eq_sq (t : ℝ) (η : E) :
-    ENNReal.ofReal ((1 + ‖η‖ ^ 2) ^ t) = ENNReal.ofReal ((1 + ‖η‖ ^ 2) ^ (t / 2)) ^ 2 := by
-  rw [← ENNReal.ofReal_pow (by positivity), ← Real.rpow_mul_natCast (by positivity)]
-  norm_num
-
 /-- **The multiplier estimate** on the Fourier side. Let `φ = 𝓕⁻ q` with `q` integrable and
 `∫ (1 + ‖ζ‖²)^{a/2} ‖q(ζ)‖ dζ < ∞`, and `|s| ≤ a`. For every integrable `f`,
 `∫ (1 + ‖ξ‖²)^s ‖𝓕(φ f)(ξ)‖² dξ ≤ (2^{|s|/2} ∫ ⟨ζ⟩^a ‖q(ζ)‖ dζ)² ∫ (1 + ‖ξ‖²)^s ‖𝓕f(ξ)‖² dξ`. -/
@@ -256,39 +234,22 @@ theorem lintegral_rpow_mul_enorm_fourier_fourierInv_smul_le {a s : ℝ} (hs : |s
     ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 (fun x ↦ 𝓕⁻ q x • f x) ξ‖ₑ ^ 2 ≤
       ENNReal.ofReal (2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) ^ 2 *
         ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 f ξ‖ₑ ^ 2 := by
-  set K : E → ℝ≥0∞ := fun ζ ↦ ENNReal.ofReal ((1 + ‖ζ‖ ^ 2) ^ (|s| / 2)) * ‖q ζ‖ₑ with hK_def
-  set G : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal ((1 + ‖η‖ ^ 2) ^ (s / 2)) * ‖𝓕 f η‖ₑ with hG_def
-  have hK : AEMeasurable K :=
-    (ENNReal.measurable_ofReal.comp (continuous_one_add_norm_sq_rpow _).measurable).aemeasurable.mul
-      hq.aemeasurable.eNorm
-  have hG : Measurable G :=
-    (ENNReal.measurable_ofReal.comp (continuous_one_add_norm_sq_rpow _).measurable).mul
-      (FourierL2.continuous_fourier_of_integrable hf).eNorm.measurable
-  have hKint : ∫⁻ ζ, K ζ ≤ ENNReal.ofReal (∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) := by
+  have hw : ∀ t : ℝ, AEMeasurable fun ζ : E ↦ ENNReal.ofReal ((1 + ‖ζ‖ ^ 2) ^ t) := fun t ↦
+    (ENNReal.measurable_ofReal.comp (continuous_one_add_norm_sq_rpow t).measurable).aemeasurable
+  have hKint : ∫⁻ ζ, ENNReal.ofReal ((1 + ‖ζ‖ ^ 2) ^ (|s| / 2)) * ‖q ζ‖ₑ ≤
+      ENNReal.ofReal (∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) := by
     rw [ofReal_integral_eq_lintegral_ofReal hqa (ae_of_all _ fun ζ ↦ by positivity)]
     refine lintegral_mono fun ζ ↦ ?_
     rw [ENNReal.ofReal_mul (by positivity), ofReal_norm]
     gcongr ?_ * _
     exact ENNReal.ofReal_le_ofReal (one_add_norm_sq_rpow_le_rpow ζ (by linarith))
-  have hpt : ∀ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 (fun x ↦ 𝓕⁻ q x • f x) ξ‖ₑ ^ 2 ≤
-      ENNReal.ofReal (2 ^ (|s| / 2)) ^ 2 * (∫⁻ ζ, K ζ * G (ξ - ζ)) ^ 2 := fun ξ ↦ by
-    rw [ofReal_one_add_norm_sq_rpow_eq_sq s ξ, ← mul_pow, ← mul_pow]
-    exact pow_le_pow_left₀ (by positivity)
-      (ofReal_rpow_mul_enorm_fourier_fourierInv_smul_le hq hf s ξ) 2
-  have hG2 : ∫⁻ η, G η ^ 2 = ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 f ξ‖ₑ ^ 2 := by
-    refine lintegral_congr fun η ↦ ?_
-    rw [hG_def, mul_pow, ← ofReal_one_add_norm_sq_rpow_eq_sq]
-  calc _ ≤ ∫⁻ ξ, ENNReal.ofReal (2 ^ (|s| / 2)) ^ 2 * (∫⁻ ζ, K ζ * G (ξ - ζ)) ^ 2 :=
-        lintegral_mono hpt
-    _ = ENNReal.ofReal (2 ^ (|s| / 2)) ^ 2 * ∫⁻ ξ, (∫⁻ ζ, K ζ * G (ξ - ζ)) ^ 2 :=
-        lintegral_const_mul' _ _ (by finiteness)
-    _ ≤ ENNReal.ofReal (2 ^ (|s| / 2)) ^ 2 * ((∫⁻ ζ, K ζ) ^ 2 * ∫⁻ η, G η ^ 2) := by
-        gcongr
-        exact lintegral_convolution_sq_le hK hG
-    _ ≤ ENNReal.ofReal (2 ^ (|s| / 2)) ^ 2 *
-          (ENNReal.ofReal (∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) ^ 2 * ∫⁻ η, G η ^ 2) := by
-        gcongr
-    _ = _ := by rw [hG2, ENNReal.ofReal_mul (by positivity), mul_pow, mul_assoc]
+  simp_rw [ofReal_one_add_norm_sq_rpow_eq_sq s, ← mul_pow]
+  refine (lintegral_sq_le_of_le_lintegral_mul_sub ENNReal.ofReal_ne_top
+    ((hw _).mul hq.aemeasurable.eNorm)
+    ((hw _).mul (FourierL2.continuous_fourier_of_integrable hf).eNorm.measurable.aemeasurable)
+    (ofReal_rpow_mul_enorm_fourier_fourierInv_smul_le hq hf s)).trans ?_
+  rw [ENNReal.ofReal_mul (by positivity)]
+  exact mul_le_mul_left (pow_le_pow_left₀ bot_le (mul_le_mul_right hKint _) 2) _
 
 /-- Finiteness form of the multiplier estimate: `φ f ∈ H^s` on the Fourier side if `f` is. -/
 theorem lintegral_fourier_fourierInv_smul_lt_top {a s : ℝ} (hs : |s| ≤ a) {q : E → ℂ}
@@ -305,29 +266,11 @@ end Estimate
 theorem integrable_one_add_norm_sq_rpow_mul_norm {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] (a : ℝ) (g : 𝓢(E, V)) :
     Integrable fun ζ ↦ (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖g ζ‖ := by
-  set n : ℕ := ⌈a / 2⌉₊
-  have hmaj : Integrable fun ζ : E ↦ (2 : ℝ) ^ n * (‖ζ‖ ^ 0 * ‖g ζ‖ + ‖ζ‖ ^ (2 * n) * ‖g ζ‖) :=
-    ((g.integrable_pow_mul volume 0).add (g.integrable_pow_mul volume (2 * n))).const_mul _
-  refine hmaj.mono' ?_ (ae_of_all _ fun ζ ↦ ?_)
-  · exact ((continuous_one_add_norm_sq_rpow _).mul g.continuous.norm).aestronglyMeasurable
-  · rw [Real.norm_of_nonneg (by positivity)]
-    have ht : 0 ≤ ‖ζ‖ ^ 2 := by positivity
-    have h1 : (1 + ‖ζ‖ ^ 2) ^ (a / 2) ≤ (1 + ‖ζ‖ ^ 2) ^ (n : ℝ) :=
-      Real.rpow_le_rpow_of_exponent_le (by linarith) (Nat.le_ceil _)
-    rw [Real.rpow_natCast] at h1
-    have h2 : (1 + ‖ζ‖ ^ 2) ^ n ≤ 2 ^ n * (1 + (‖ζ‖ ^ 2) ^ n) := by
-      rcases le_total (‖ζ‖ ^ 2) 1 with h | h
-      · calc (1 + ‖ζ‖ ^ 2) ^ n ≤ (2 : ℝ) ^ n := pow_le_pow_left₀ (by positivity) (by linarith) n
-          _ ≤ 2 ^ n * (1 + (‖ζ‖ ^ 2) ^ n) :=
-            le_mul_of_one_le_right (by positivity) (by linarith [pow_nonneg ht n])
-      · calc (1 + ‖ζ‖ ^ 2) ^ n ≤ (2 * ‖ζ‖ ^ 2) ^ n :=
-            pow_le_pow_left₀ (by positivity) (by linarith) n
-          _ = 2 ^ n * (‖ζ‖ ^ 2) ^ n := mul_pow _ _ _
-          _ ≤ 2 ^ n * (1 + (‖ζ‖ ^ 2) ^ n) := by gcongr; linarith
-    calc (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖g ζ‖
-        ≤ (2 ^ n * (1 + (‖ζ‖ ^ 2) ^ n)) * ‖g ζ‖ :=
-          mul_le_mul_of_nonneg_right (h1.trans h2) (norm_nonneg _)
-      _ = 2 ^ n * (‖ζ‖ ^ 0 * ‖g ζ‖ + ‖ζ‖ ^ (2 * n) * ‖g ζ‖) := by ring
+  refine (SchwartzMap.smulLeftCLM V (fun ζ : E ↦ (1 + ‖ζ‖ ^ 2) ^ (a / 2)) g).integrable.norm.congr
+    (ae_of_all _ fun ζ ↦ ?_)
+  beta_reduce
+  rw [SchwartzMap.smulLeftCLM_apply_apply (by fun_prop), norm_smul,
+    Real.norm_of_nonneg (by positivity)]
 
 namespace BesselPotentialSpace
 
@@ -358,16 +301,15 @@ theorem norm_ofMemSobolev_fourierInv_smul_le (hs : |s| ≤ a) (hq : Integrable q
         ‖ofMemSobolev (memSobolev_of_integrable hf h)‖ := by
   have hC : 0 ≤ 2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖ :=
     mul_nonneg (by positivity) (integral_nonneg fun ζ ↦ by positivity)
-  have key : ‖ofMemSobolev (memSobolev_fourierInv_smul hs hq hqa hf h)‖ₑ ^ 2 ≤
-      (ENNReal.ofReal (2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) *
-        ‖ofMemSobolev (memSobolev_of_integrable hf h)‖ₑ) ^ 2 := by
-    rw [enorm_sq_ofMemSobolev_of_integrable (integrable_fourierInv_smul hq hf)
-        (lintegral_fourier_fourierInv_smul_lt_top hs hq hqa hf h), mul_pow,
+  have key : ‖ofMemSobolev (memSobolev_fourierInv_smul hs hq hqa hf h)‖ₑ ≤
+      ENNReal.ofReal (2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) *
+        ‖ofMemSobolev (memSobolev_of_integrable hf h)‖ₑ := by
+    rw [← ENNReal.pow_le_pow_left_iff two_ne_zero, mul_pow,
+      enorm_sq_ofMemSobolev_of_integrable (integrable_fourierInv_smul hq hf)
+        (lintegral_fourier_fourierInv_smul_lt_top hs hq hqa hf h),
       enorm_sq_ofMemSobolev_of_integrable hf h]
     exact lintegral_rpow_mul_enorm_fourier_fourierInv_smul_le hs hq hqa hf
-  have h2 := (ENNReal.pow_le_pow_left_iff two_ne_zero).1 key
-  rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul hC] at h2
-  exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hC (norm_nonneg _))).1 h2
+  simpa [ENNReal.toReal_ofReal hC] using ENNReal.toReal_mono (by finiteness) key
 
 /-- `∫ (1 + ‖ξ‖²)^s ‖𝓕f(ξ)‖² dξ < ∞` for a Schwartz function `f`. -/
 theorem lintegral_fourier_schwartz_lt_top (s : ℝ) (f : 𝓢(E, F)) :
@@ -549,18 +491,14 @@ theorem toDistribution_smulLeftFourierInv (hφ : (𝓕⁻ q).HasTemperateGrowth)
 theorem coeFn_toL2_smulLeftFourierInv (hs0 : 0 ≤ s) (u : BesselPotentialSpace E F s 2) :
     (toL2 F hs0 (smulLeftFourierInv hs hq hqa u) : E → F) =ᵐ[volume]
       fun x ↦ 𝓕⁻ q x • toL2 F hs0 u x := by
-  set T : Lp F 2 (volume : Measure E) →L[ℂ] Lp F 2 (volume : Measure E) :=
+  let T : Lp F 2 (volume : Measure E) →L[ℂ] Lp F 2 (volume : Measure E) :=
     (ContinuousLinearMap.lsmul ℂ ℂ : ℂ →L[ℂ] F →L[ℂ] F).holderL volume ∞ 2 2
-      ((memLp_top_fourierInv hq).toLp _) with hT
-  have hTg : ∀ g : Lp F 2 (volume : Measure E), (T g : E → F) =ᵐ[volume] fun x ↦ 𝓕⁻ q x • g x :=
-    fun g ↦ by
-      filter_upwards [ContinuousLinearMap.coeFn_holder (r := 2)
-        (ContinuousLinearMap.lsmul ℂ ℂ : ℂ →L[ℂ] F →L[ℂ] F)
-        ((memLp_top_fourierInv hq).toLp _) g, (memLp_top_fourierInv hq).coeFn_toLp] with x h₁ h₂
-      rw [hT, show ∀ v, ((ContinuousLinearMap.lsmul ℂ ℂ : ℂ →L[ℂ] F →L[ℂ] F).holderL volume ∞ 2 2
-        ((memLp_top_fourierInv hq).toLp _)) v = ContinuousLinearMap.holder 2
-          (ContinuousLinearMap.lsmul ℂ ℂ) ((memLp_top_fourierInv hq).toLp _) v from fun _ ↦ rfl,
-        h₁, h₂, ContinuousLinearMap.lsmul_apply]
+      ((memLp_top_fourierInv hq).toLp _)
+  have hTg (g : Lp F 2 (volume : Measure E)) : (T g : E → F) =ᵐ[volume] fun x ↦ 𝓕⁻ q x • g x := by
+    filter_upwards [ContinuousLinearMap.coeFn_holder (r := 2)
+      (ContinuousLinearMap.lsmul ℂ ℂ : ℂ →L[ℂ] F →L[ℂ] F)
+      ((memLp_top_fourierInv hq).toLp _) g, (memLp_top_fourierInv hq).coeFn_toLp] with x h₁ h₂
+    exact h₁.trans (by rw [h₂, ContinuousLinearMap.lsmul_apply])
   have key : toL2 F hs0 ∘L smulLeftFourierInv hs hq hqa = T ∘L toL2 F hs0 := by
     refine ext_ofSchwartz (by simp) fun f ↦ ?_
     simp only [ContinuousLinearMap.comp_apply, toL2_ofSchwartz]
@@ -569,13 +507,11 @@ theorem coeFn_toL2_smulLeftFourierInv (hs0 : 0 ≤ s) (u : BesselPotentialSpace 
     refine coe_lp_eq_of_ae_eq ?_
     filter_upwards [MemLp.coeFn_toLp (memLp_one_iff_integrable.2
       (integrable_fourierInv_smul hq f.integrable)), hTg (f.toLp 2),
-      f.coeFn_toLp two_ne_zero volume]
-      with x h₁ h₂ h₃
+      f.coeFn_toLp two_ne_zero volume] with x h₁ h₂ h₃
     rw [h₁, h₂, h₃]
-  have hu := congrArg (fun M ↦ M u) key
-  simp only [ContinuousLinearMap.comp_apply] at hu
-  rw [hu]
-  exact hTg _
+  have hu : toL2 F hs0 (smulLeftFourierInv hs hq hqa u) = T (toL2 F hs0 u) :=
+    DFunLike.congr_fun key u
+  exact hu ▸ hTg _
 
 include hs hq hqa in
 /-- **Multiplication of `H^s` distributions by `φ = 𝓕⁻ q`**: if `φ` has temperate growth and
@@ -640,17 +576,10 @@ theorem norm_ofSchwartz_smulLeftCLM_le (φ : 𝓢(E, ℂ)) (f : 𝓢(E, F)) :
   have e : (ofSchwartz (SchwartzMap.smulLeftCLM F (φ : E → ℂ) f) :
       BesselPotentialSpace E F s 2) =
       ofMemSobolev (memSobolev_smulLeftCLM_schwartz φ (ofSchwartz f :
-        BesselPotentialSpace E F s 2).memSobolev) := by
-    refine ext ?_
-    rw [toDistribution_ofSchwartz, toDistribution_ofMemSobolev, toDistribution_ofSchwartz]
-    ext ψ
-    rw [SchwartzMap.coe_apply, smulLeftCLM_apply_apply, SchwartzMap.coe_apply]
-    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-    dsimp only
-    rw [SchwartzMap.smulLeftCLM_apply_apply φ.hasTemperateGrowth,
-      SchwartzMap.smulLeftCLM_apply_apply φ.hasTemperateGrowth, smul_smul, smul_eq_mul, mul_comm]
-  rw [e]
-  exact norm_ofMemSobolev_smulLeftCLM_schwartz_le φ _
+        BesselPotentialSpace E F s 2).memSobolev) := ext <| by
+    rw [toDistribution_ofSchwartz, toDistribution_ofMemSobolev, toDistribution_ofSchwartz,
+      smulLeftCLM_coe_schwartz φ.hasTemperateGrowth]
+  exact e ▸ norm_ofMemSobolev_smulLeftCLM_schwartz_le φ _
 
 end SchwartzMultiplier
 

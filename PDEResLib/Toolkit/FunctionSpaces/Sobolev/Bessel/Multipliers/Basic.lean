@@ -152,11 +152,8 @@ theorem of_bounded (hm : AEStronglyMeasurable m volume) (hC : 0 ≤ C) (hb : ∀
 theorem one_add_norm_sq_rpow_mul_norm_sq_le (h : IsMultiplier m s t C) (ξ : E) :
     (1 + ‖ξ‖ ^ 2) ^ t * ‖m ξ‖ ^ 2 ≤ C ^ 2 * (1 + ‖ξ‖ ^ 2) ^ s := by
   have hb := pow_le_pow_left₀ (mul_nonneg (norm_nonneg _) (bracket_rpow_nonneg ξ t)) (h.bound ξ) 2
-  have e : ∀ a : ℝ, (bracket ξ ^ a) ^ 2 = (1 + ‖ξ‖ ^ 2) ^ a := fun a ↦ by
-    rw [← Real.rpow_mul_natCast (bracket_pos ξ).le, ← rpow_bracket_two_mul]
-    congr 1
-    ring
-  rw [mul_pow, mul_pow, e, e] at hb
+  rw [mul_pow, mul_pow, sq_bracket_rpow, sq_bracket_rpow, rpow_bracket_two_mul,
+    rpow_bracket_two_mul] at hb
   linarith
 
 /-- The symbol bound in `ℝ≥0∞`, for the weights of `hsMeasure`. -/
@@ -490,16 +487,12 @@ theorem isMultiplier_lineDerivCLM (v : E) :
     IsMultiplier (fun ξ : E ↦ (2 * π * Complex.I * ⟪ξ, v⟫ : ℂ)) s (s - 1) (2 * π * ‖v‖) := by
   refine ⟨(by fun_prop : Continuous fun ξ : E ↦ (2 * π * Complex.I * ⟪ξ, v⟫ : ℂ))
     |>.aestronglyMeasurable, by positivity, fun ξ ↦ ?_⟩
-  have hn : ‖(2 * π * Complex.I * ⟪ξ, v⟫ : ℂ)‖ = 2 * π * |⟪ξ, v⟫| := by simp
-  rw [hn]
-  conv_rhs => rw [show s = 1 + (s - 1) by ring, Real.rpow_add (bracket_pos ξ), Real.rpow_one]
-  have h1 : |⟪ξ, v⟫| ≤ ‖v‖ * bracket ξ :=
-    (abs_real_inner_le_norm ξ v).trans (by
-      rw [mul_comm]; exact mul_le_mul_of_nonneg_left (norm_le_bracket ξ) (norm_nonneg v))
-  have h2 := bracket_rpow_nonneg ξ (s - 1)
-  calc 2 * π * |⟪ξ, v⟫| * bracket ξ ^ (s - 1)
-      ≤ 2 * π * (‖v‖ * bracket ξ) * bracket ξ ^ (s - 1) := by gcongr
-    _ = _ := by ring
+  have hb := bracket_pos ξ
+  have h1 : |⟪ξ, v⟫| ≤ bracket ξ * ‖v‖ :=
+    (abs_real_inner_le_norm ξ v).trans (by gcongr; exact norm_le_bracket ξ)
+  calc _ = 2 * π * |⟪ξ, v⟫| * bracket ξ ^ (s - 1) := by simp
+    _ ≤ 2 * π * (bracket ξ * ‖v‖) * bracket ξ ^ (s - 1) := by gcongr
+    _ = _ := by rw [Real.rpow_sub_one hb.ne']; field_simp
 
 variable (F) in
 /-- The **directional derivative** `∂_v : H^s →L[ℂ] H^{s−1}` (symbol `2πi⟪ξ, v⟫`), the restriction

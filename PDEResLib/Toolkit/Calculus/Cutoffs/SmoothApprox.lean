@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.LocallyConvex.SeparatingDual
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.Topology.ContinuousMap.StoneWeierstrass
@@ -48,14 +49,9 @@ def smoothRestrict (K : Set E) : Subalgebra ℝ C(K, ℝ) where
 /-- Restrictions of smooth functions to the compact set separate its points. -/
 theorem smoothRestrict_separatesPoints (K : Set E) : (smoothRestrict K).SeparatesPoints := by
   intro x y hxy
-  have hne : ‖(x : E) - y‖ ≠ 0 := by
-    simpa [norm_ne_zero_iff, sub_ne_zero] using fun h ↦ hxy (Subtype.ext h)
-  obtain ⟨g, -, hg⟩ := exists_dual_vector ℝ ((x : E) - y) hne
-  refine ⟨fun z ↦ g z, ⟨⟨fun z : K ↦ g z, by fun_prop⟩, ⟨fun z ↦ g z, g.contDiff,
-    fun z ↦ rfl⟩, rfl⟩, ?_⟩
-  intro h
-  rw [← sub_eq_zero, ← map_sub, hg] at h
-  exact hne (by exact_mod_cast h)
+  obtain ⟨g, hg⟩ := SeparatingDual.exists_separating_of_ne (R := ℝ) (Subtype.coe_ne_coe.2 hxy)
+  exact ⟨fun z ↦ g z, ⟨⟨fun z : K ↦ g z, by fun_prop⟩, ⟨fun z ↦ g z, g.contDiff,
+    fun z ↦ rfl⟩, rfl⟩, hg⟩
 
 /-- **Scalar smooth approximation.** -/
 theorem exists_contDiff_near_real {K : Set E} (hK : IsCompact K) {f : E → ℝ}

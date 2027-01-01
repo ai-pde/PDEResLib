@@ -86,20 +86,10 @@ theorem MemWkpZero.eLpNorm_mul_mul_le {s t : ℝ≥0∞}
       (SNormLESNormFDerivOfEqConst ℝ μ p * eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω)) *
       (SNormLESNormFDerivOfEqConst ℝ μ p * eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω))
     := by
-  set q : ℝ≥0∞ := (sobolevConjugate (finrank ℝ E) p : ℝ≥0∞)
-  have h1 := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm (p := s) (q := q) (r := t)
-    (fun a b : ℝ ↦ a * b) 1 (continuous_fst.mul continuous_snd)
-    hV hu.memLp.aestronglyMeasurable (ae_of_all _ fun x ↦ by simp [norm_mul])
-  have h2 := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm (p := t) (q := q) (r := 1)
-    (fun a b : ℝ ↦ a * b) 1 (continuous_fst.mul continuous_snd)
-    (hV.mul hu.memLp.aestronglyMeasurable) hw.memLp.aestronglyMeasurable
-    (ae_of_all _ fun x ↦ by simp [norm_mul])
-  rw [ENNReal.coe_one, one_mul] at h1 h2
-  refine h2.trans ?_
-  gcongr
-  · exact h1.trans (mul_le_mul_right
-      (hu.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate hp hpn) _)
-  · exact hw.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate hp hpn
+  refine (hw.eLpNorm_smul_le (r := t) hp hpn
+    (hV.mul hu.memLp.aestronglyMeasurable)).trans (mul_le_mul' ?_ le_rfl)
+  exact (eLpNorm_smul_le_mul_eLpNorm (p := s) (r := t) hV hu.memLp.aestronglyMeasurable).trans
+    (mul_le_mul' le_rfl (hu.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate hp hpn))
 
 /-- **Drifts paired with `W₀^{1,p}(Ω)`**: for `1 ≤ p < n`, `1/s + 1/p = 1/t`, `1/t + 1/p* = 1`
 (for `p = 2`: `s = n`), a vector field `b : E → E` a.e. strongly measurable on `Ω` and
@@ -112,23 +102,15 @@ theorem MemWkpZero.eLpNorm_weakFDeriv_apply_mul_le {s t : ℝ≥0∞}
       eLpNorm b s (μ.restrict Ω) * eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω) *
         (SNormLESNormFDerivOfEqConst ℝ μ p *
           eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω)) := by
-  set q : ℝ≥0∞ := (sobolevConjugate (finrank ℝ E) p : ℝ≥0∞)
   have hDu : AEStronglyMeasurable (weakFDeriv μ Ω u) (μ.restrict Ω) :=
     (hu.memWkp.memLp_weakFDeriv le_rfl).aestronglyMeasurable
   have hEval := (isBoundedBilinearMap_apply (𝕜 := ℝ) (E := E) (F := ℝ)).continuous
   have h1 := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm (p := s) (q := (p : ℝ≥0∞)) (r := t)
     (fun y (A : E →L[ℝ] ℝ) ↦ A y) 1 (hEval.comp continuous_swap) hb hDu
     (ae_of_all _ fun x ↦ by simpa [mul_comm] using (weakFDeriv μ Ω u x).le_opNorm (b x))
-  have h2 := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm (p := t) (q := q) (r := 1)
-    (fun a c : ℝ ↦ a * c) 1 (continuous_fst.mul continuous_snd)
-    (hEval.comp_aestronglyMeasurable (hDu.prodMk hb)) hw.memLp.aestronglyMeasurable
-    (ae_of_all _ fun x ↦ by simp [norm_mul])
-  rw [ENNReal.coe_one, one_mul] at h1 h2
-  refine h2.trans ?_
-  gcongr
-  · rw [← eLpNorm_weakFDeriv]
-    exact h1
-  · exact hw.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate hp hpn
+  rw [ENNReal.coe_one, one_mul, eLpNorm_weakFDeriv] at h1
+  exact (hw.eLpNorm_smul_le (r := t) hp hpn
+    (hEval.comp_aestronglyMeasurable (hDu.prodMk hb))).trans (mul_le_mul' h1 le_rfl)
 
 section Bundled
 

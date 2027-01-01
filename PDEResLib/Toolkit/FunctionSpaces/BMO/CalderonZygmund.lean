@@ -51,16 +51,12 @@ theorem eNorm_conv_indicator_sub_le {K f : EuclideanSpace ℝ (Fin n) → ℂ} (
     (hT : MeasurableSet T) (x c : EuclideanSpace ℝ (Fin n)) :
     ‖conv K (T.indicator f) x - conv K (T.indicator f) c‖ₑ ≤
       ∫⁻ y in T, ‖K (x - y) - K (c - y)‖ₑ * ‖f y‖ₑ := by
-  have hsub : conv K (T.indicator f) x - conv K (T.indicator f) c =
-      ∫ y in T, (K (x - y) - K (c - y)) * f y := by
-    unfold conv
-    rw [← integral_indicator hT, ← integral_sub
-      (CZKernel.integrable_conv_integrand_of_continuous hK hM (hf.indicator hT) x)
-      (CZKernel.integrable_conv_integrand_of_continuous hK hM (hf.indicator hT) c)]
-    simp_rw [Set.indicator_mul_right, sub_mul]
-  rw [hsub]
-  simpa only [eNorm_mul] using eNorm_integral_le_lintegral_eNorm
-    (μ := volume.restrict T) fun y ↦ (K (x - y) - K (c - y)) * f y
+  rw [conv, conv, ← integral_sub
+    (CZKernel.integrable_conv_integrand_of_continuous hK hM (hf.indicator hT) x)
+    (CZKernel.integrable_conv_integrand_of_continuous hK hM (hf.indicator hT) c),
+    ← lintegral_indicator hT]
+  refine (eNorm_integral_le_lintegral_eNorm _).trans_eq (lintegral_congr fun y ↦ ?_)
+  by_cases hy : y ∈ T <;> simp [hy, ← sub_mul, eNorm_mul]
 
 /-- **Near part** (Plancherel and Cauchy–Schwarz): if `|f| ≤ M` a.e., `|t| ≤ T` and `|s| ≤ S`, then
 `∫_s |K ∗ (1_t f)| ≤ C₀ √T M √S`. -/
@@ -171,19 +167,17 @@ theorem meanOsc_conv_le (hn : 0 < n) {m : EuclideanSpace ℝ (Fin n) → ℂ} (h
     rw [← mul_pow]
     ring
   have hnear := lintegral_conv_indicator_le hm hC₀ hf hM0 hM ht hvol.le hvt hV.le (by positivity)
-  set a := conv K (T.indicator f) c
-  have hfar : ∀ x ∈ cube c r, ‖conv K (T.indicator f) x - a‖ₑ ≤ ENNReal.ofReal (H * M) :=
-    fun x hx ↦ (enorm_conv_sub_conv_le hn hm hK hA hf hM hρ
-      (norm_sub_le_of_mem_cube hr.le hx)).trans_eq (ENNReal.ofReal_mul hH0).symm
   rw [add_mul, ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat,
     ENNReal.ofReal_add (by positivity) (by positivity)]
-  refine meanOsc_cube_le_of_forall_sub_le hr (integrableOn_conv_cube hm hf c hr.le) a
+  refine meanOsc_cube_le_of_forall_sub_le hr (integrableOn_conv_cube hm hf c hr.le)
+    (conv K (T.indicator f) c)
     (hnear.trans_eq ?_) fun x hx ↦ ?_
   · rw [hvol, ← ENNReal.ofReal_mul (by positivity), Real.sqrt_mul (by positivity)]
     congr 1
     linear_combination (C₀ * √κ * M) * Real.mul_self_sqrt hV.le
   · rw [← hsplit, Pi.add_apply, add_sub_cancel_left]
-    exact hfar x hx
+    exact (enorm_conv_sub_conv_le hn hm hK hA hf hM hρ
+      (norm_sub_le_of_mem_cube hr.le hx)).trans_eq (ENNReal.ofReal_mul hH0).symm
 
 /-- **`L^∞ → BMO`** for Calderón–Zygmund convolution operators, uniformly in the symbol. -/
 theorem seminorm_conv_le (hn : 0 < n) (A C₀ : ℝ) :
@@ -200,10 +194,8 @@ theorem seminorm_conv_le (hn : 0 < n) (A C₀ : ℝ) :
   have hM0 : 0 ≤ M := by
     obtain ⟨x, hx⟩ := hM.exists
     exact (norm_nonneg _).trans hx
-  have hC : 2 * (C₀ * √κ + H * A) ≤ 2 * (|C₀| * √κ + H * |A|) + 1 := by
-    have h1 := mul_le_mul_of_nonneg_right (le_abs_self C₀) (Real.sqrt_nonneg κ)
-    have h2 := mul_le_mul_of_nonneg_left (le_abs_self A) hH0
-    linarith
+  have hC : 2 * (C₀ * √κ + H * A) ≤ 2 * (|C₀| * √κ + H * |A|) + 1 :=
+    le_add_of_le_of_nonneg (by gcongr <;> exact le_abs_self _) zero_le_one
   have hbound : seminorm (conv (𝓕⁻ m) f) ≤
       ENNReal.ofReal ((2 * (|C₀| * √κ + H * |A|) + 1) * M) :=
     iSup_le fun c ↦ iSup_le fun r ↦ iSup_le fun hr ↦ iSup_le fun _ ↦

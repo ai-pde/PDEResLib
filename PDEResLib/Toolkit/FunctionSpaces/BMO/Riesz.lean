@@ -12,6 +12,8 @@ transform `riesz j` on `L²(ℝⁿ)` are defined in `Toolkit/HarmonicAnalysis/Ri
 smoothness off `0`, symbol class `0`); they are re-exported here under their old names
 `BMO.rieszSymbol`, `BMO.riesz`, …. This file contains the BMO part:
 
+* `integrable_fourierInv_truncRiesz` — the truncated Riesz kernels are integrable;
+* `exists_seq_multiplier_tendsto_riesz` — the truncated transforms converge to `R_j` in `L²`;
 * `memBMO_riesz` — `‖R_j f‖_BMO ≤ C(n) ‖f‖_∞` for `f ∈ L² ∩ L^∞`.
 
 Proof: approximate the symbol by the smooth compactly supported truncations
@@ -91,6 +93,16 @@ theorem tendsto_truncRiesz (hη : IsProfile η) (j : Fin n) (ξ : EuclideanSpace
     simp [truncRiesz, rieszSymbol]
   · exact tendsto_const_nhds.congr' ((eventually_cutoff_eq_one hη hξ).mono fun ε h ↦ by
       simp [truncRiesz, h])
+
+/-- The truncated Riesz kernels are integrable, being Schwartz functions. -/
+theorem integrable_fourierInv_truncRiesz {η : ℝ → ℝ} (hη : IsProfile η) (j : Fin n) {ε : ℝ}
+    (hε : 0 < ε) : Integrable (𝓕⁻ (truncRiesz η j ε)) := by
+  set φ := (hasCompactSupport_truncRiesz hη j hε).toSchwartzMap (contDiff_truncRiesz hη j hε)
+  have h : 𝓕⁻ (truncRiesz η j ε) = (𝓕⁻ φ : SchwartzMap (EuclideanSpace ℝ (Fin n)) ℂ) := by
+    rw [SchwartzMap.fourierInv_coe]
+    rfl
+  rw [h]
+  exact (𝓕⁻ φ).integrable
 
 /-- `Ψ_ε (−i ξ_j/|ξ|)` is a symbol of order `0` with constants independent of `ε > 0`. -/
 theorem exists_isSymbolZero_truncRiesz (hη : IsProfile η) (j : Fin n) (N : ℕ) :
@@ -204,52 +216,59 @@ end General
 
 /-! ### The BMO bound -/
 
+/-- **The Riesz transforms are strong limits of operators with regular kernels**: there are bounded
+symbols `s k` with a common bound `B`, whose kernels `𝓕⁻ (s k)` are integrable, differentiable and
+satisfy the Calderón–Zygmund bounds with a common constant `A`, such that `s k (D) h → R_j h` in
+`L²` for every `h`. -/
+theorem exists_seq_multiplier_tendsto_riesz (j : Fin n) :
+    ∃ (A B : ℝ) (s : ℕ → BoundedSymbol (EuclideanSpace ℝ (Fin n))),
+      (∀ k, (s k).bound = B ∧ Integrable (s k).m ∧ Integrable (𝓕⁻ (s k).m) ∧
+        Differentiable ℝ (𝓕⁻ (s k).m) ∧ ∀ x : EuclideanSpace ℝ (Fin n), x ≠ 0 →
+          ‖𝓕⁻ (s k).m x‖ ≤ A / ‖x‖ ^ n ∧ ‖fderiv ℝ (𝓕⁻ (s k).m) x‖ ≤ A / ‖x‖ ^ (n + 1)) ∧
+      ∀ h : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n))),
+        Tendsto (fun k ↦ multiplier (s k) h) atTop (𝓝 (riesz j h)) := by
+  obtain ⟨η, hη⟩ := CZLaplacianSchwartz.exists_isProfile
+  obtain ⟨A, hA⟩ := kernelBounds_truncRiesz hη j
+  obtain ⟨B, -, hB⟩ := norm_truncRiesz_le hη j
+  have hε (k : ℕ) : 0 < 1 / ((k : ℝ) + 1) := by positivity
+  refine ⟨A, B, fun k ↦ ⟨truncRiesz η j (1 / ((k : ℝ) + 1)),
+    (contDiff_truncRiesz hη j (hε k)).continuous.measurable, B, hB _⟩, fun k ↦
+    ⟨rfl, integrable_truncRiesz hη j (hε k), integrable_fourierInv_truncRiesz hη j (hε k),
+      hA _ (hε k)⟩, tendsto_multiplier _ (rieszSymbol j) (fun k ξ ↦ hB _ ξ) fun ξ ↦
+    (tendsto_truncRiesz hη j ξ).comp (tendsto_nhdsWithin_iff.2
+      ⟨tendsto_one_div_add_atTop_nhds_zero_nat, .of_forall hε⟩)⟩
+
 /-- The BMO bound for a single Riesz transform. -/
 theorem seminorm_riesz_le (hn : 0 < n) (j : Fin n) :
     ∃ C : ℝ, 0 < C ∧ ∀ (g : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))) (M : ℝ),
       (∀ᵐ x, ‖g x‖ ≤ M) →
         seminorm (riesz j g : EuclideanSpace ℝ (Fin n) → ℂ) ≤ ENNReal.ofReal (C * M) := by
-  obtain ⟨η, hη⟩ := CZLaplacianSchwartz.exists_isProfile
-  obtain ⟨A, hA⟩ := kernelBounds_truncRiesz hη j
-  obtain ⟨B, hB1, hB⟩ := norm_truncRiesz_le hη j
+  obtain ⟨A, B, s, hs, hconv⟩ := exists_seq_multiplier_tendsto_riesz j
   obtain ⟨C, hC, hCZ⟩ := seminorm_conv_le hn A B
   refine ⟨C, hC, fun g M hM ↦ ?_⟩
-  -- the cutoff parameters `ε_k = 1/(k+1) → 0⁺`
-  set ε : ℕ → ℝ := fun k ↦ 1 / ((k : ℝ) + 1)
-  have hε : ∀ k, 0 < ε k := fun k ↦ by positivity
-  have hεlim : Tendsto ε atTop (𝓝[>] 0) :=
-    tendsto_nhdsWithin_iff.2 ⟨tendsto_one_div_add_atTop_nhds_zero_nat, Eventually.of_forall hε⟩
   obtain ⟨gL, hgi, hgb, hgL⟩ := exists_seq_integrable_tendsto_Lp ENNReal.ofNat_ne_top g hM
-  -- the approximating symbols and operators
-  let s : ℕ → BoundedSymbol (EuclideanSpace ℝ (Fin n)) := fun k ↦
-    ⟨truncRiesz η j (ε k), (contDiff_truncRiesz hη j (hε k)).continuous.measurable, B, hB (ε k)⟩
-  have hsint : ∀ k, Integrable (s k).m := fun k ↦ integrable_truncRiesz hη j (hε k)
   set u : ℕ → EuclideanSpace ℝ (Fin n) → ℂ := fun k ↦ conv (𝓕⁻ (s k).m) (gL k)
-  have hu_bd : ∀ k, seminorm (u k) ≤ ENNReal.ofReal (C * M) := fun k ↦
-    (hCZ _ (hsint k) (hB _) (hA _ (hε k)).1 (hA _ (hε k)).2 (gL k) M (hgi k) (hgb k)).2
-  have hu_ae (k : ℕ) := conv_ae_eq_multiplier (s k) (hsint k) (gL k) (hgi k)
+  have hu_bd (k : ℕ) : seminorm (u k) ≤ ENNReal.ofReal (C * M) := by
+    obtain ⟨hb, hi, -, hd, hk⟩ := hs k
+    exact (hCZ _ hi (hb ▸ (s k).norm_le) hd hk (gL k) M (hgi k) (hgb k)).2
+  have hu_ae (k : ℕ) := conv_ae_eq_multiplier (s k) (hs k).2.1 (gL k) (hgi k)
   -- `L²` convergence of the approximants to `R_j g`
-  have h1 : Tendsto (fun k ↦ multiplier (s k) g) atTop (𝓝 (riesz j g)) :=
-    tendsto_multiplier s (rieszSymbol j) (fun k ξ ↦ hB _ ξ)
-      (fun ξ ↦ (tendsto_truncRiesz hη j ξ).comp hεlim) g
   have h2 : Tendsto (fun k ↦ multiplier (s k) (gL k) - multiplier (s k) g) atTop (𝓝 0) := by
     refine squeeze_zero_norm (a := fun k ↦ B * ‖gL k - g‖) (fun k ↦ ?_) ?_
-    · rw [← multiplier_sub]
+    · rw [← multiplier_sub, ← (hs k).1]
       exact norm_multiplier_le _ _
     · simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hgL).const_mul B
   have hlim : Tendsto (fun k ↦ multiplier (s k) (gL k)) atTop (𝓝 (riesz j g)) := by
-    simpa using h2.add h1
+    simpa using h2.add (hconv g)
   -- lower semicontinuity of the BMO seminorm
   have hL2cube (w : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))) (c) (r : ℝ) :
       IntegrableOn (w : EuclideanSpace ℝ (Fin n) → ℂ) (cube c r) := by
     have := isFiniteMeasure_restrict.2 (volume_cube_ne_top c r)
     exact ((Lp.memLp w).restrict _).integrable one_le_two
-  calc seminorm (riesz j g : EuclideanSpace ℝ (Fin n) → ℂ)
-      ≤ liminf (fun k ↦ seminorm (u k)) atTop :=
-        seminormOn_le_liminf (fun c r _ _ ↦ hL2cube _ c r)
-          (fun k c r _ _ ↦ (hL2cube _ c r).congr_fun_ae ((hu_ae k).symm.restrict))
-          fun c r _ _ ↦ tendsto_setLIntegral_of_tendsto_Lp hlim hu_ae (volume_cube_ne_top c r)
-    _ ≤ ENNReal.ofReal (C * M) := liminf_le_of_frequently_le' (Frequently.of_forall hu_bd)
+  exact (seminormOn_le_liminf (fun c r _ _ ↦ hL2cube _ c r)
+    (fun k c r _ _ ↦ (hL2cube _ c r).congr_fun_ae ((hu_ae k).symm.restrict))
+    fun c r _ _ ↦ tendsto_setLIntegral_of_tendsto_Lp hlim hu_ae (volume_cube_ne_top c r)).trans
+    (liminf_le_of_frequently_le' (.of_forall hu_bd))
 
 /-- **Riesz transforms map `L² ∩ L^∞` into BMO**: `‖R_j f‖_BMO ≤ C(n) ‖f‖_∞`. -/
 theorem memBMO_riesz (hn : 0 < n) :
@@ -261,16 +280,13 @@ theorem memBMO_riesz (hn : 0 < n) :
   choose C hC hbound using fun j ↦ seminorm_riesz_le hn j
   refine ⟨∑ j, C j, Finset.sum_pos (fun j _ ↦ hC j) ⟨⟨0, hn⟩, Finset.mem_univ _⟩,
     fun j g M hM ↦ ?_⟩
-  have hM0 : 0 ≤ M := by
-    obtain ⟨x, hx⟩ := hM.exists
-    exact (norm_nonneg _).trans hx
+  have hM0 : 0 ≤ M := hM.exists.elim fun x hx ↦ (norm_nonneg _).trans hx
   have hle : seminorm (riesz j g : EuclideanSpace ℝ (Fin n) → ℂ) ≤
-      ENNReal.ofReal ((∑ j, C j) * M) :=
-    (hbound j g M hM).trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
-      (Finset.single_le_sum (fun i _ ↦ (hC i).le) (Finset.mem_univ j)) hM0))
+      ENNReal.ofReal ((∑ j, C j) * M) := (hbound j g M hM).trans <| by
+    gcongr
+    exact Finset.single_le_sum (fun i _ ↦ (hC i).le) (Finset.mem_univ j)
   refine ⟨MemBMOOn.mk (fun c r hr _ ↦ ?_) (hle.trans_lt ENNReal.ofReal_lt_top), hle⟩
-  have := isFiniteMeasure_restrict.2
-    (show volume (cube c r) ≠ ⊤ by rw [volume_cube c hr.le]; exact ENNReal.ofReal_ne_top)
+  have := isFiniteMeasure_restrict.2 (volume_cube_ne_top c r)
   exact ((Lp.memLp _).restrict _).integrable one_le_two
 
 end BMO

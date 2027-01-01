@@ -49,23 +49,16 @@ theorem abs_rpow_sub_rpow_le {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (m : ℝ) :
   wlog hyx : y ≤ x generalizing x y
   · have h := this hy hx (le_of_not_ge hyx)
     rwa [abs_sub_comm, max_comm, abs_sub_comm y] at h
-  rcases hyx.eq_or_lt with rfl | hlt
-  · simp
-  obtain ⟨c, hc, hd⟩ := exists_hasDerivAt_eq_slope (fun t ↦ t ^ m) (fun t ↦ m * t ^ (m - 1))
-    hlt (fun t ht ↦ (Real.continuousAt_rpow_const _ _
-      (Or.inl (hy.trans_le ht.1).ne')).continuousWithinAt)
-    (fun t ht ↦ Real.hasDerivAt_rpow_const (Or.inl (hy.trans ht.1).ne'))
-  have hc0 : 0 < c := hy.trans hc.1
-  have hcmax : c ^ (m - 1) ≤ max (x ^ (m - 1)) (y ^ (m - 1)) := by
-    rcases le_total 0 (m - 1) with h | h
-    · exact le_max_of_le_left (Real.rpow_le_rpow hc0.le hc.2.le h)
-    · exact le_max_of_le_right (Real.rpow_le_rpow_of_nonpos hy hc.1.le h)
-  have hxy : (x - y) ≠ 0 := (sub_pos.2 hlt).ne'
-  have e : x ^ m - y ^ m = m * c ^ (m - 1) * (x - y) := by
-    rw [hd]
-    field_simp
-  rw [e, abs_mul, abs_mul, abs_of_pos (Real.rpow_pos_of_pos hc0 _)]
+  refine Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (𝕜 := ℝ) (f := (· ^ m))
+    (s := Set.Icc y x) (fun c hc ↦
+      (Real.hasDerivAt_rpow_const (Or.inl (hy.trans_le hc.1).ne')).hasDerivWithinAt)
+    (fun c hc ↦ ?_) (convex_Icc y x) (Set.left_mem_Icc.2 hyx) (Set.right_mem_Icc.2 hyx)
+  have hc0 : 0 < c := hy.trans_le hc.1
+  rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)]
   gcongr
+  rcases le_total 0 (m - 1) with h | h
+  · exact le_max_of_le_left (Real.rpow_le_rpow hc0.le hc.2 h)
+  · exact le_max_of_le_right (Real.rpow_le_rpow_of_nonpos hy hc.1 h)
 
 section Elementary
 
@@ -126,13 +119,9 @@ theorem bracket_le_add (ξ η : E) : bracket ξ ≤ bracket η + bracket (ξ - �
     by nlinarith [bracket_sq η, bracket_sq (ξ - η)]⟩
 
 /-- `|⟨ξ⟩ − ⟨η⟩| ≤ ⟨ξ − η⟩`. -/
-theorem abs_bracket_sub_le (ξ η : E) : |bracket ξ - bracket η| ≤ bracket (ξ - η) := by
-  rw [abs_sub_le_iff]
-  constructor
-  · linarith [bracket_le_add ξ η]
-  · have := bracket_le_add η ξ
-    rw [bracket_sub_comm] at this
-    linarith
+theorem abs_bracket_sub_le (ξ η : E) : |bracket ξ - bracket η| ≤ bracket (ξ - η) :=
+  abs_sub_le_iff.2 ⟨by linarith [bracket_le_add ξ η],
+    by linarith [bracket_le_add η ξ, bracket_sub_comm ξ η]⟩
 
 /-- `⟨ξ⟩ˢ ≤ 2ˢ (⟨η⟩ˢ + ⟨ξ − η⟩ˢ)` for `s ≥ 0`. -/
 theorem rpow_bracket_le_add (ξ η : E) {s : ℝ} (hs : 0 ≤ s) :
@@ -187,14 +176,10 @@ theorem one_add_norm_le_bracket (ξ : E) : 1 + ‖ξ‖ ≤ √2 * bracket ξ :=
 
 /-- `⟨ξ⟩ ≤ ⟨η⟩ + ‖ξ − η‖`. -/
 theorem bracket_le_add_norm_sub (ξ η : E) : bracket ξ ≤ bracket η + ‖ξ - η‖ := by
+  have h := norm_le_norm_add_norm_sub' ξ η
   have hη := bracket_pos η
-  have hnη := norm_le_bracket η
-  have hξη : ‖ξ‖ ≤ ‖η‖ + ‖ξ - η‖ := by
-    calc ‖ξ‖ = ‖η + (ξ - η)‖ := by rw [add_sub_cancel]
-      _ ≤ ‖η‖ + ‖ξ - η‖ := norm_add_le _ _
-  refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
-  have h2 := bracket_sq η
-  nlinarith [norm_nonneg ξ, norm_nonneg (ξ - η), norm_nonneg η]
+  exact Real.sqrt_le_iff.2 ⟨by positivity,
+    by nlinarith [bracket_sq η, norm_le_bracket η, norm_nonneg ξ, norm_nonneg (ξ - η)]⟩
 
 /-- `⟨ξ⟩ ≤ 4 ⟨η⟩` for `‖η − ξ‖ ≤ 2`. -/
 theorem bracket_le_four_mul {ξ η : E} (h : ‖η - ξ‖ ≤ 2) : bracket ξ ≤ 4 * bracket η := by
@@ -233,15 +218,13 @@ theorem bracket_le_of_norm_le {ξ : E} {R : ℝ} (hR : 1 ≤ R) {k : ℝ} (hk : 
 
 /-- `(⟨ξ⟩⁴)⁻¹ ≤ 4 (1 + ‖ξ‖)⁻⁴`. -/
 theorem bracket_inv_four_le (ξ : E) : (bracket ξ ^ 4)⁻¹ ≤ 4 * (1 + ‖ξ‖) ^ (-(4 : ℝ)) := by
+  have h : (1 + ‖ξ‖) ^ 4 ≤ 4 * bracket ξ ^ 4 := by
+    have := pow_le_pow_left₀ (by positivity) (one_add_norm_le_bracket ξ) 4
+    rwa [mul_pow, show (√2 : ℝ) ^ 4 = (√2 ^ 2) ^ 2 by ring, Real.sq_sqrt zero_le_two,
+      show (2 : ℝ) ^ 2 = 4 by norm_num] at this
   have hJ := bracket_pos ξ
-  have hs : bracket ξ ^ 2 = 1 + ‖ξ‖ ^ 2 := bracket_sq ξ
-  have h2 : (1 + ‖ξ‖) ^ 2 ≤ 2 * bracket ξ ^ 2 := by nlinarith [sq_nonneg (‖ξ‖ - 1)]
-  have h3 : (1 + ‖ξ‖) ^ 4 ≤ 4 * bracket ξ ^ 4 := by
-    have := pow_le_pow_left₀ (by positivity) h2 2
-    linarith
-  have e : (1 + ‖ξ‖) ^ (-(4 : ℝ)) = ((1 + ‖ξ‖) ^ 4)⁻¹ := by
-    norm_cast
-  rw [e, ← div_eq_mul_inv, le_div_iff₀ (by positivity), inv_mul_le_iff₀ (by positivity)]
+  rw [show (1 + ‖ξ‖) ^ (-(4 : ℝ)) = ((1 + ‖ξ‖) ^ 4)⁻¹ by norm_cast, ← div_eq_mul_inv,
+    le_div_iff₀ (by positivity), inv_mul_le_iff₀ (by positivity)]
   linarith
 
 /-! ### Real powers -/
@@ -267,9 +250,7 @@ theorem bracket_rpow_le_pow (ξ : E) (g : ℝ) : bracket ξ ^ g ≤ bracket ξ ^
   rw [← Real.rpow_natCast]
   refine Real.rpow_le_rpow_of_exponent_le (one_le_bracket ξ) ?_
   push_cast
-  have h1 := Nat.le_ceil |g|
-  have h2 := le_abs_self g
-  linarith
+  linarith [Nat.le_ceil |g|, le_abs_self g]
 
 /-- `bracket ξ ^ (e + 2)` equals `bracket ξ ^ e * bracket ξ ^ 2`. -/
 theorem bracket_rpow_add_two (ξ : E) (e : ℝ) :
@@ -362,53 +343,35 @@ theorem exists_le_bracket_rpow (p R : ℝ) :
 /-- `1 ≤ (R + 3)^{|η|} ⟨ξ⟩^{2n + η}` for `‖ξ‖ ≤ R + 2`, `R ≥ 0`. -/
 theorem one_le_const_mul_bracket_rpow {R : ℝ} (hR : 0 ≤ R) (η : ℝ) (n : ℕ) {ξ : E}
     (hξ : ‖ξ‖ ≤ R + 2) : 1 ≤ (R + 3) ^ |η| * bracket ξ ^ (2 * (n : ℝ) + η) := by
-  have hj1 := one_le_bracket ξ
   have hj := bracket_pos ξ
-  have h3 : bracket ξ ≤ R + 3 := bracket_le_add_three hξ
-  have e1 : bracket ξ ^ (-|η|) ≤ bracket ξ ^ (2 * (n : ℝ) + η) :=
-    Real.rpow_le_rpow_of_exponent_le hj1 (by
-      have := neg_abs_le η; linarith)
-  have e2 : (R + 3) ^ (-|η|) ≤ bracket ξ ^ (-|η|) :=
-    Real.rpow_le_rpow_of_nonpos hj h3 (by simp)
-  have hR3 : 0 < R + 3 := by linarith
-  have e3 : (R + 3) ^ |η| * (R + 3) ^ (-|η|) = 1 := by
-    rw [Real.rpow_neg hR3.le, mul_inv_cancel₀ (Real.rpow_pos_of_pos hR3 _).ne']
-  have hp : 0 ≤ (R + 3) ^ |η| := (Real.rpow_pos_of_pos hR3 _).le
-  calc (1 : ℝ) = (R + 3) ^ |η| * (R + 3) ^ (-|η|) := e3.symm
-    _ ≤ _ := mul_le_mul_of_nonneg_left (e2.trans e1) hp
+  calc 1 = bracket ξ ^ |η| * bracket ξ ^ (-|η|) := by
+        rw [← Real.rpow_add hj, add_neg_cancel, Real.rpow_zero]
+    _ ≤ _ := by
+        gcongr
+        · exact bracket_le_add_three hξ
+        · exact one_le_bracket ξ
+        · linarith [neg_abs_le η, (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
 
 /-- `⟨ξ⟩^q ≤ (⟨ξ₀⟩ + 1)^{|q|}` on the ball `B(ξ₀, 1)`. -/
 theorem bracket_rpow_le_ball (q : ℝ) {ξ₀ ξ : E} (hξ : ξ ∈ Metric.ball ξ₀ 1) :
     bracket ξ ^ q ≤ (bracket ξ₀ + 1) ^ |q| := by
-  have hJ1 := one_le_bracket ξ
   have hle : bracket ξ ≤ bracket ξ₀ + 1 := by
-    have hd : ‖ξ - ξ₀‖ < 1 := by rw [← dist_eq_norm]; exact hξ
-    linarith [bracket_le_add_norm_sub ξ ξ₀]
-  rcases le_or_gt 0 q with hq | hq
-  · simpa [abs_of_nonneg hq] using Real.rpow_le_rpow (by linarith) hle hq
-  · calc bracket ξ ^ q ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hJ1 hq.le
-      _ ≤ (bracket ξ₀ + 1) ^ |q| :=
-          Real.one_le_rpow (by linarith [one_le_bracket ξ₀]) (abs_nonneg _)
+    linarith [bracket_le_add_norm_sub ξ ξ₀, mem_ball_iff_norm.1 hξ]
+  exact (bracket_rpow_mono (le_abs_self q)).trans
+    (Real.rpow_le_rpow (bracket_pos ξ).le hle (abs_nonneg q))
 
 /-- `⟨η⟩^p ≤ 2^{|p|} ⟨ξ⟩^p` when `‖ξ − η‖ ≤ ⟨η⟩/2`. -/
 theorem bracket_rpow_le_of_near {ξ η : E} (h : ‖ξ - η‖ ≤ bracket η / 2) (p : ℝ) :
     bracket η ^ p ≤ 2 ^ |p| * bracket ξ ^ p := by
   have hY := bracket_pos η
   have hX := bracket_pos ξ
-  have h1 : bracket η / 2 ≤ bracket ξ := by
-    have := bracket_le_add_norm_sub η ξ; rw [norm_sub_rev] at this; linarith
-  have h2 : bracket ξ ≤ 2 * bracket η := by have := bracket_le_add_norm_sub ξ η; linarith
   rcases le_total 0 p with hp | hp
-  · rw [abs_of_nonneg hp]
-    calc bracket η ^ p ≤ (2 * bracket ξ) ^ p := Real.rpow_le_rpow hY.le (by linarith) hp
-      _ = 2 ^ p * bracket ξ ^ p := Real.mul_rpow (by norm_num) hX.le
-  · rw [abs_of_nonpos hp]
-    calc bracket η ^ p = (2 * bracket η) ^ p * 2 ^ (-p) := by
-          rw [Real.mul_rpow (by norm_num) hY.le, Real.rpow_neg (by norm_num)]
-          field_simp
-      _ ≤ bracket ξ ^ p * 2 ^ (-p) :=
-          mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_nonpos hX h2 hp) (by positivity)
-      _ = 2 ^ (-p) * bracket ξ ^ p := mul_comm _ _
+  · rw [abs_of_nonneg hp, ← Real.mul_rpow zero_le_two hX.le]
+    refine Real.rpow_le_rpow hY.le ?_ hp
+    linarith [bracket_le_add_norm_sub η ξ, norm_sub_rev ξ η]
+  · rw [abs_of_nonpos hp, Real.rpow_neg zero_le_two, ← div_eq_inv_mul, le_div_iff₀ (by positivity),
+      ← Real.mul_rpow hY.le zero_le_two]
+    exact Real.rpow_le_rpow_of_nonpos hX (by linarith [bracket_le_add_norm_sub ξ η]) hp
 
 end Elementary
 
@@ -422,6 +385,18 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 theorem continuous_bracket_rpow (η : ℝ) : Continuous fun ξ : E ↦ bracket ξ ^ η :=
   continuous_bracket.rpow_const fun ξ ↦ Or.inl (bracket_pos ξ).ne'
 
+/-- `(bracket v ^ ℓ) ^ 2` equals `bracket v ^ (2 * ℓ)`. -/
+theorem sq_bracket_rpow {E : Type*} [NormedAddCommGroup E] (ℓ : ℝ) (v : E) :
+    (bracket v ^ ℓ) ^ 2 = bracket v ^ (2 * ℓ) := by
+  rw [← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos v).le]
+  norm_num [mul_comm]
+
+/-- `(⟨v⟩^ℓ)² = ⟨v⟩^{2ℓ}` in `ℝ≥0∞`. -/
+theorem enorm_bracket_rpow_sq {E : Type*} [NormedAddCommGroup E] (ℓ : ℝ) (v : E) :
+    ‖bracket v ^ ℓ‖ₑ ^ 2 = ENNReal.ofReal (bracket v ^ (2 * ℓ)) := by
+  rw [Real.eNorm_of_nonneg (bracket_rpow_nonneg v ℓ),
+    ← ENNReal.ofReal_pow (bracket_rpow_nonneg v ℓ), sq_bracket_rpow]
+
 /-- `fun ξ : E ↦ ENNReal.ofReal (bracket ξ ^ η)` is measurable. -/
 theorem measurable_ofReal_bracket [MeasurableSpace E] [OpensMeasurableSpace E] (η : ℝ) :
     Measurable fun ξ : E ↦ ENNReal.ofReal (bracket ξ ^ η) :=
@@ -432,27 +407,20 @@ theorem bracket_pow_mul_exp_le (N : ℕ) {b : ℝ} (hb : 0 < b) : ∃ K : ℝ, 0
     bracket v ^ N * Real.exp (-(b * ‖v‖ ^ 2)) ≤ K * Real.exp (-(b / 2 * ‖v‖ ^ 2)) := by
   refine ⟨(2 / b) ^ N * N.factorial * Real.exp (b / 2), by positivity, fun v ↦ ?_⟩
   set y := b / 2 * (1 + ‖v‖ ^ 2) with hy
-  have hy0 : 0 ≤ y := by positivity
-  have h1 : bracket v ^ N ≤ (1 + ‖v‖ ^ 2) ^ N := by
-    have hj := one_le_bracket v
-    calc bracket v ^ N ≤ (bracket v ^ 2) ^ N :=
-          pow_le_pow_left₀ (by linarith) (by nlinarith) N
-      _ = (1 + ‖v‖ ^ 2) ^ N := by rw [bracket_sq]
-  have h2 : (1 + ‖v‖ ^ 2) ^ N = (2 / b) ^ N * y ^ N := by
-    rw [← mul_pow, hy]; field_simp
-  have h3 : y ^ N ≤ N.factorial * Real.exp y := by
-    have := Real.pow_div_factorial_le_exp (x := y) hy0 N
-    rwa [div_le_iff₀ (by positivity), mul_comm] at this
-  have h4 : Real.exp y * Real.exp (-(b * ‖v‖ ^ 2)) =
+  have h1 : bracket v ^ N ≤ (2 / b) ^ N * y ^ N := by
+    rw [← mul_pow, show 2 / b * y = bracket v ^ 2 by rw [hy, bracket_sq]; field_simp]
+    have := one_le_bracket v
+    exact pow_le_pow_left₀ (by positivity) (le_self_pow₀ this two_ne_zero) N
+  have h2 : y ^ N ≤ N.factorial * Real.exp y :=
+    (div_le_iff₀' (by positivity)).1 (Real.pow_div_factorial_le_exp (x := y) (by positivity) N)
+  have h3 : Real.exp y * Real.exp (-(b * ‖v‖ ^ 2)) =
       Real.exp (b / 2) * Real.exp (-(b / 2 * ‖v‖ ^ 2)) := by
     rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
-  have he := Real.exp_pos (-(b * ‖v‖ ^ 2))
   calc bracket v ^ N * Real.exp (-(b * ‖v‖ ^ 2))
-      ≤ ((2 / b) ^ N * (N.factorial * Real.exp y)) * Real.exp (-(b * ‖v‖ ^ 2)) := by
-        refine mul_le_mul_of_nonneg_right (h1.trans ?_) he.le
-        rw [h2]; exact mul_le_mul_of_nonneg_left h3 (by positivity)
-    _ = (2 / b) ^ N * N.factorial * (Real.exp y * Real.exp (-(b * ‖v‖ ^ 2))) := by ring
-    _ = _ := by rw [h4]; ring
+      ≤ (2 / b) ^ N * (N.factorial * Real.exp y) * Real.exp (-(b * ‖v‖ ^ 2)) := by
+        gcongr
+        exact h1.trans (by gcongr)
+    _ = _ := by linear_combination (2 / b) ^ N * N.factorial * h3
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
@@ -475,51 +443,31 @@ theorem hasFDerivAt_bracket (ξ : E) :
 theorem hasFDerivAt_bracket_rpow (η : ℝ) (ξ : E) :
     HasFDerivAt (fun Y : E ↦ bracket Y ^ η)
       ((η * bracket ξ ^ η / bracket ξ ^ 2) • innerSL ℝ ξ) ξ := by
-  have hpos : 0 < 1 + ‖ξ‖ ^ 2 := by positivity
-  have h := (((hasFDerivAt_id ξ).norm_sq).const_add 1).rpow_const (p := η / 2)
-    (Or.inl hpos.ne')
-  have e : (fun Y : E ↦ bracket Y ^ η) = fun Y ↦ (1 + ‖id Y‖ ^ 2) ^ (η / 2) := by
-    funext Y; rw [bracket_rpow_eq]; rfl
-  rw [e]
-  refine h.congr_fderiv (ContinuousLinearMap.ext fun u ↦ ?_)
-  have hJ2 : bracket ξ ^ 2 = 1 + ‖ξ‖ ^ 2 := bracket_sq ξ
-  simp only [smul_apply, ContinuousLinearMap.comp_apply,
-    innerSL_apply_apply, smul_eq_mul, id, ContinuousLinearMap.id_apply, nsmul_eq_mul]
-  rw [Real.rpow_sub hpos, Real.rpow_one, ← hJ2, bracket_rpow_eq, hJ2]
-  ring
+  have hJ := bracket_pos ξ
+  refine ((hasFDerivAt_bracket ξ).rpow_const (Or.inl hJ.ne')).congr_fderiv ?_
+  ext u
+  simp only [smul_apply, innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul, bracket_rpow_sub_one]
+  push_cast
+  field_simp
 
 /-- `∂ᵥ⟨ξ⟩^η = η ⟨ξ⟩^{η−1} ⟪ξ, v⟫ / ⟨ξ⟩`. -/
 theorem fderiv_bracket_rpow (η : ℝ) (ξ v : E) :
     fderiv ℝ (fun Y ↦ bracket Y ^ η) ξ v
       = η * bracket ξ ^ (η - 1) * (inner ℝ ξ v / bracket ξ) := by
-  have h1 : HasFDerivAt (fun Y : E ↦ 1 + ‖Y‖ ^ 2) (2 • innerSL ℝ ξ) ξ :=
-    (hasStrictFDerivAt_norm_sq ξ).hasFDerivAt.const_add 1
-  have h2 := h1.sqrt (by positivity)
-  have h3 := h2.rpow_const (p := η) (Or.inl (bracket_pos ξ).ne')
-  rw [HasFDerivAt.fderiv (f := fun Y ↦ bracket Y ^ η) h3]
-  simp only [smul_apply, smul_eq_mul, innerSL_apply_apply, nsmul_eq_mul]
-  have : √(1 + ‖ξ‖ ^ 2) = bracket ξ := rfl
-  rw [this]
-  ring
+  have hJ := bracket_pos ξ
+  rw [(hasFDerivAt_bracket_rpow η ξ).fderiv, bracket_rpow_sub_one]
+  simp only [smul_apply, innerSL_apply_apply, smul_eq_mul]
+  field_simp
 
 /-- `ξ · ∇⟨ξ⟩ − ⟨ξ⟩ = −⟨ξ⟩⁻¹`. -/
 theorem fderiv_bracket_apply_self (ξ : E) :
     fderiv ℝ (fun ξ : E ↦ bracket ξ) ξ ξ - bracket ξ = -(bracket ξ)⁻¹ := by
-  have h1 : HasFDerivAt (fun Y : E ↦ 1 + ‖Y‖ ^ 2)
-      (2 • (innerSL ℝ ((fun Y : E ↦ Y) ξ)).comp (ContinuousLinearMap.id ℝ E)) ξ :=
-    ((hasFDerivAt_id ξ).norm_sq).const_add 1
-  have h2 := h1.sqrt (by positivity)
-  have hJ : 0 < bracket ξ := bracket_pos ξ
-  rw [show (fun ξ : E ↦ bracket ξ) = fun Y ↦ √(1 + ‖Y‖ ^ 2) from rfl, h2.fderiv]
-  simp only [smul_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.id_apply, innerSL_apply_apply, real_inner_self_eq_norm_sq, smul_eq_mul,
-    nsmul_eq_mul]
-  have e : √(1 + ‖ξ‖ ^ 2) = bracket ξ := rfl
-  rw [e]
-  have hsq : bracket ξ ^ 2 = 1 + ‖ξ‖ ^ 2 := bracket_sq ξ
+  have hJ := bracket_pos ξ
+  rw [(hasFDerivAt_bracket ξ).fderiv]
+  simp only [smul_apply, innerSL_apply_apply, real_inner_self_eq_norm_sq, smul_eq_mul, nsmul_eq_mul]
   field_simp
   push_cast
-  linarith
+  linarith [bracket_sq ξ]
 
 end Calculus
 

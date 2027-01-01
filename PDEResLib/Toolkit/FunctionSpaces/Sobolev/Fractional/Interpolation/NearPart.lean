@@ -65,6 +65,31 @@ private theorem dyadic_coeff_eq {δ σ α q : ℝ} (hδ : 0 < δ) (N k : ℕ) :
   push_cast
   ring
 
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- **Dyadic decomposition of the kernel `‖x - y‖^{-e}`**, `e ≥ 0`: for `N ≥ 0` with `N = 0` on the
+diagonal and `δ > 0`, `N(x, y) ‖x - y‖^{-e}` is at most `δ^{-e} N(x, y)` plus the sum over `k` of
+`(δ 2^{-k-1})^{-e} N(x, y)` over those `k` with `‖x - y‖ ≤ δ 2^{-k}`. -/
+private theorem div_enorm_sub_rpow_le_add_tsum {N : E × E → ℝ≥0∞} (hN : ∀ x, N (x, x) = 0)
+    {e δ : ℝ} (he : 0 ≤ e) (hδ : 0 < δ) (z : E × E) :
+    N z / ‖z.1 - z.2‖ₑ ^ e ≤ ENNReal.ofReal (δ ^ (-e)) * N z +
+      ∑' k : ℕ, ENNReal.ofReal ((δ * 2⁻¹ ^ (k + 1)) ^ (-e)) *
+        {z : E × E | ‖z.1 - z.2‖ ≤ δ * 2⁻¹ ^ k}.indicator N z := by
+  obtain ⟨x, y⟩ := z
+  rcases le_or_gt δ ‖x - y‖ with h1 | h1
+  · exact le_add_right (div_enorm_sub_rpow_le _ he hδ h1)
+  rcases eq_or_ne x y with rfl | h2
+  · simp [hN]
+  have ht : 0 < ‖x - y‖ := norm_pos_iff.2 (sub_ne_zero.2 h2)
+  obtain ⟨k, hk1, hk2⟩ := exists_nat_pow_near ((one_le_div ht).2 h1.le)
+    (by norm_num : (1 : ℝ) < 2)
+  have hz : ‖x - y‖ ≤ δ * 2⁻¹ ^ k := by
+    rwa [inv_pow, ← div_eq_mul_inv, le_div_comm₀ ht (by positivity)]
+  refine le_add_left (le_trans ?_ (le_tsum _ k))
+  rw [indicator_of_mem hz]
+  refine div_enorm_sub_rpow_le _ he (by positivity) ?_
+  rw [inv_pow, ← div_eq_mul_inv]
+  exact ((div_lt_comm₀ ht (by positivity)).1 hk2).le
+
 /-- **Gagliardo seminorm from a near-part estimate.** Let `μ(Ω) < ∞`, `r₀ > 0`, `0 ≤ σ < α`,
 `1 ≤ p < ∞` and `C < ∞`. There are finite `K₁, K₂` such that for every `g` a.e. strongly
 measurable on `Ω` and every `M`, if
@@ -94,35 +119,14 @@ theorem exists_fracDiffENorm_rpow_le_of_near_bound {Ω : Set E} (hΩ : μ Ω ≠
   set B₁ := μ (ball (0 : E) 1)
   refine ⟨ENNReal.ofReal (δ ^ (-e)) * (2 ^ q * μ Ω),
     (1 - ENNReal.ofReal θ)⁻¹ * (ENNReal.ofReal c₀ * (C * B₁)), by finiteness,
-    ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 (tsub_pos_iff_lt.2 hθ1).ne') (by
-      finiteness), fun g hg M hnear ↦ ?_⟩
+    ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 (tsub_pos_iff_lt.2 hθ1).ne') (by finiteness),
+    fun g hg M hnear ↦ ?_⟩
   set ν := μ.restrict Ω
   set N : E × E → ℝ≥0∞ := fun z ↦ ‖g z.1 - g z.2‖ₑ ^ q
   have hN : AEMeasurable N (ν.prod ν) := (hg.comp_fst.sub hg.comp_snd).eNorm.pow_const q
   set S : ℕ → Set (E × E) := fun k ↦ {z | ‖z.1 - z.2‖ ≤ δ * 2⁻¹ ^ k}
   have hS (k : ℕ) : MeasurableSet (S k) :=
     (isClosed_le (continuous_fst.sub continuous_snd).norm continuous_const).measurableSet
-  -- the kernel is bounded by its value at `δ` and a dyadic series
-  have hpt (z : E × E) : N z / ‖z.1 - z.2‖ₑ ^ e ≤ ENNReal.ofReal (δ ^ (-e)) * N z +
-      ∑' k, ENNReal.ofReal ((δ * 2⁻¹ ^ (k + 1)) ^ (-e)) * (S k).indicator N z := by
-    rcases le_or_gt δ ‖z.1 - z.2‖ with h1 | h1
-    · exact le_add_right (div_enorm_sub_rpow_le _ he hδ h1)
-    rcases eq_or_ne z.1 z.2 with h2 | h2
-    · simp [N, h2, ENNReal.zero_rpow_of_pos hq0]
-    have ht : 0 < ‖z.1 - z.2‖ := norm_pos_iff.2 (sub_ne_zero.2 h2)
-    obtain ⟨k, hk1, hk2⟩ := exists_nat_pow_near ((one_le_div ht).2 h1.le)
-      (by norm_num : (1 : ℝ) < 2)
-    rw [le_div_iff₀ ht] at hk1
-    rw [div_lt_iff₀ ht] at hk2
-    have hzS : z ∈ S k := by
-      change ‖z.1 - z.2‖ ≤ δ * 2⁻¹ ^ k
-      rw [inv_pow, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
-      linarith
-    refine le_add_left (le_trans ?_ (le_tsum _ k))
-    rw [indicator_of_mem hzS]
-    refine div_enorm_sub_rpow_le _ he (by positivity) ?_
-    rw [inv_pow, ← div_eq_mul_inv, div_le_iff₀ (by positivity)]
-    linarith
   -- the term of scale `δ 2^{-k}`
   have hA (k : ℕ) : ENNReal.ofReal ((δ * 2⁻¹ ^ (k + 1)) ^ (-e)) * ∫⁻ z in S k, N z ∂(ν.prod ν) ≤
       ENNReal.ofReal θ ^ k * (ENNReal.ofReal c₀ * (C * B₁) * M) := by
@@ -144,7 +148,8 @@ theorem exists_fracDiffENorm_rpow_le_of_near_bound {Ω : Set E} (hΩ : μ Ω ≠
     simpa using lintegral_enorm_sub_rpow_mul_le hg (by simpa using ENNReal.toReal_mono hp hp1)
       measurable_one (fun _ ↦ rfl) (ae_of_all _ fun x ↦ (by simp [ν] : _ ≤ μ Ω))
   rw [fracDiffENorm_rpow_eq_lintegral_prod hp0 hp (hg.fracDiffQuot p _)]
-  refine (lintegral_mono hpt).trans ?_
+  refine (lintegral_mono (div_enorm_sub_rpow_le_add_tsum (N := N)
+    (by simp [N, ENNReal.zero_rpow_of_pos hq0]) he hδ)).trans ?_
   rw [lintegral_add_left' (hN.const_mul _), lintegral_const_mul'' _ hN,
     lintegral_tsum fun k ↦ (hN.indicator (hS k)).const_mul _]
   simp only [lintegral_const_mul'' _ (hN.indicator (hS _)), lintegral_indicator (hS _)]
@@ -169,18 +174,16 @@ private theorem enorm_sub_rpow_le_three (a b c d : G) {q : ℝ} (hq : 1 ≤ q) :
     ‖a - b‖ₑ ^ q ≤ 2 ^ (q - 1) * 2 ^ (q - 1) * (‖a - c‖ₑ ^ q + ‖c - d‖ₑ ^ q + ‖d - b‖ₑ ^ q) := by
   set K : ℝ≥0∞ := 2 ^ (q - 1)
   have hK : 1 ≤ K := by
-    calc (1 : ℝ≥0∞) = 2 ^ (0 : ℝ) := ENNReal.rpow_zero.symm
-      _ ≤ K := ENNReal.rpow_le_rpow_of_exponent_le one_le_two (by linarith)
-  have h₁ : ‖a - b‖ₑ ≤ ‖a - c‖ₑ + (‖c - d‖ₑ + ‖d - b‖ₑ) := by
-    calc ‖a - b‖ₑ = ‖(a - c) + ((c - d) + (d - b))‖ₑ := by congr 1; abel
-      _ ≤ _ := (eNorm_add_le _ _).trans (add_le_add le_rfl (eNorm_add_le _ _))
-  calc ‖a - b‖ₑ ^ q ≤ (‖a - c‖ₑ + (‖c - d‖ₑ + ‖d - b‖ₑ)) ^ q := by gcongr
-    _ ≤ K * (‖a - c‖ₑ ^ q + (‖c - d‖ₑ + ‖d - b‖ₑ) ^ q) :=
+    simpa using ENNReal.rpow_le_rpow_of_exponent_le one_le_two (sub_nonneg.2 hq)
+  have h : ‖a - b‖ₑ ≤ ‖a - c‖ₑ + ‖c - d‖ₑ + ‖d - b‖ₑ := by
+    simpa only [eDist_eq_eNorm_sub] using edist_triangle4 a c d b
+  calc ‖a - b‖ₑ ^ q ≤ (‖a - c‖ₑ + ‖c - d‖ₑ + ‖d - b‖ₑ) ^ q := by gcongr
+    _ ≤ K * ((‖a - c‖ₑ + ‖c - d‖ₑ) ^ q + ‖d - b‖ₑ ^ q) :=
         ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hq
-    _ ≤ K * (K * ‖a - c‖ₑ ^ q + K * (‖c - d‖ₑ ^ q + ‖d - b‖ₑ ^ q)) := by
+    _ ≤ K * (K * (‖a - c‖ₑ ^ q + ‖c - d‖ₑ ^ q) + K * ‖d - b‖ₑ ^ q) := by
         gcongr
-        · exact le_mul_of_one_le_left zero_le hK
         · exact ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hq
+        · exact le_mul_of_one_le_left zero_le hK
     _ = _ := by ring
 
 omit [NormedSpace ℝ G] in
@@ -426,15 +429,11 @@ theorem exists_fracDiffENorm_rpow_le_of_shift_cover {U : Set E} (hU : IsOpen U) 
   have := Fintype.ofFinite ι
   have hq1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
   have hα : 0 ≤ α := hσ.trans hσα.le
-  have h2 : (2 : ℝ≥0∞) ^ (p.toReal - 1) ≠ ⊤ :=
-    ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top
+  have hq1' : 0 ≤ p.toReal - 1 := sub_nonneg.2 hq1
   obtain ⟨K₁, K₂, h₁, h₂, hK⟩ := exists_fracDiffENorm_rpow_le_of_near_bound (μ := μ) (G := G)
     hUf hr₀ hσ hσα hp1 hp (∑ i, 2 ^ (p.toReal - 1) * 2 ^ (p.toReal - 1) *
       (2 * ENNReal.ofReal (Λ i) ^ (α * p.toReal) + 1))
-    (ENNReal.sum_ne_top.2 fun i _ ↦ ENNReal.mul_ne_top (ENNReal.mul_ne_top h2 h2)
-      (ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top
-        (ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top),
-        ENNReal.one_ne_top⟩))
+    (ENNReal.sum_ne_top.2 fun i _ ↦ by finiteness)
   refine ⟨K₁, K₂, h₁, h₂, fun g hg M hseg ↦ hK g hg M fun ρ hρ hρr ↦ ?_⟩
   obtain ⟨v, hv, hpath⟩ := hshift ρ hρ hρr
   exact lintegral_enorm_sub_rpow_le_of_shift_cover hU hg hp1 hp hα hseg hR hcov hρ hv hpath

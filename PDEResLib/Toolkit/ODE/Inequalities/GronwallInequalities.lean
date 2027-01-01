@@ -43,17 +43,14 @@ theorem le_mul_exp_of_hasDerivAt_le_Icc {E E' : ℝ → ℝ} {C T : ℝ}
     (hcont : ContinuousOn E (Icc 0 T))
     (hderiv : ∀ t ∈ Ioo 0 T, HasDerivAt E (E' t) t) (hineq : ∀ t ∈ Ioo 0 T, E' t ≤ C * E t)
     {t : ℝ} (ht : t ∈ Icc 0 T) : E t ≤ E 0 * Real.exp (C * t) := by
-  set g : ℝ → ℝ := fun τ ↦ E τ * Real.exp (-C * τ) with hg
-  have hgc : ContinuousOn g (Icc 0 T) := hcont.mul (Continuous.continuousOn (by fun_prop))
-  have hanti : AntitoneOn g (Icc 0 T) := by
-    refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 T) hgc (fun τ hτ ↦
-      (hasDerivAt_mul_exp_neg (hderiv τ (by rwa [interior_Icc] at hτ))).hasDerivWithinAt)
-      fun τ hτ ↦ ?_
-    rw [interior_Icc] at hτ
-    exact mul_nonpos_of_nonpos_of_nonneg (by linarith [hineq τ hτ]) (Real.exp_pos _).le
-  have hle := hanti ⟨le_rfl, ht.1.trans ht.2⟩ ht ht.1
-  simp only [hg, mul_zero, Real.exp_zero, mul_one] at hle
-  rwa [← div_le_iff₀ (Real.exp_pos _), div_eq_mul_inv, ← Real.exp_neg, ← neg_mul]
+  have h := intervalIntegral.sub_le_integral_of_hasDeriv_right_of_le (φ := fun _ ↦ 0)
+    (g := fun τ ↦ E τ * Real.exp (-C * τ)) ht.1
+    ((hcont.mono (Icc_subset_Icc_right ht.2)).mul (by fun_prop))
+    (fun τ hτ ↦ (hasDerivAt_mul_exp_neg (hderiv τ ⟨hτ.1, hτ.2.trans_le ht.2⟩)).hasDerivWithinAt)
+    MeasureTheory.integrableOn_zero fun τ hτ ↦ mul_nonpos_of_nonpos_of_nonneg
+      (by linarith [hineq τ ⟨hτ.1, hτ.2.trans_le ht.2⟩]) (Real.exp_pos _).le
+  rw [← div_le_iff₀ (Real.exp_pos _), div_eq_mul_inv, ← Real.exp_neg, ← neg_mul]
+  simpa using h
 
 /-- **Grönwall on `[0, ∞)`.** If `E` is continuous on `[0, ∞)`, differentiable on `(0, ∞)`
 with `E' ≤ C E`, then `E(t) ≤ E(0) e^{Ct}` for `t ≥ 0`. -/
@@ -63,30 +60,22 @@ theorem le_mul_exp_of_hasDerivAt_le {E E' : ℝ → ℝ} {C : ℝ} (hcont : Cont
   le_mul_exp_of_hasDerivAt_le_Icc (T := t + 1) (hcont.mono fun τ hτ ↦ hτ.1)
     (fun τ hτ ↦ hderiv τ hτ.1) (fun τ hτ ↦ hineq τ hτ.1) ⟨ht, by linarith⟩
 
-/-- A function continuous on `[0, ∞)` with zero derivative on `(0, ∞)` is constant there. -/
-theorem eq_of_hasDerivAt_zero {E : ℝ → ℝ} (hcont : ContinuousOn E (Ici 0))
-    (hderiv : ∀ t, 0 < t → HasDerivAt E 0 t) {t : ℝ} (ht : 0 ≤ t) : E t = E 0 := by
-  have h1 := le_mul_exp_of_hasDerivAt_le (E' := fun _ ↦ 0) (C := 0) hcont hderiv
-    (fun τ _ ↦ by simp) ht
-  have h2 := le_mul_exp_of_hasDerivAt_le (E := fun τ ↦ -E τ) (E' := fun _ ↦ 0) (C := 0)
-    hcont.neg (fun τ hτ ↦ (hderiv τ hτ).neg.congr_deriv neg_zero) (fun τ _ ↦ by simp) ht
-  simp only [zero_mul, Real.exp_zero, mul_one] at h1 h2
-  linarith
-
 /-- **Endpoint constancy on `[a, b]`.** A function continuous on `[a, b]` with zero derivative on
 the open interval `(a, b)` is constant on `[a, b]` (mean value theorem; no derivative is needed at
 the endpoints). -/
 theorem eq_of_hasDerivAt_zero_Icc {f : ℝ → ℝ} {a b : ℝ} (hcont : ContinuousOn f (Icc a b))
     (hderiv : ∀ x ∈ Ioo a b, HasDerivAt f 0 x) {x : ℝ} (hx : x ∈ Icc a b) : f x = f a := by
-  rcases eq_or_lt_of_le hx.1 with rfl | hax
+  rcases hx.1.eq_or_lt with rfl | hax
   · rfl
   obtain ⟨c, -, hc⟩ := exists_hasDerivAt_eq_slope f (fun _ ↦ (0 : ℝ)) hax
     (hcont.mono (Icc_subset_Icc_right hx.2)) (fun z hz ↦ hderiv z (Ioo_subset_Ioo_right hx.2 hz))
-  have hne : x - a ≠ 0 := sub_ne_zero.mpr hax.ne'
-  have h0 : f x - f a = 0 := by
-    have h := hc.symm
-    rwa [div_eq_iff hne, zero_mul] at h
-  linarith
+  exact sub_eq_zero.1 ((div_eq_zero_iff.1 hc.symm).resolve_right (sub_ne_zero.2 hax.ne'))
+
+/-- A function continuous on `[0, ∞)` with zero derivative on `(0, ∞)` is constant there. -/
+theorem eq_of_hasDerivAt_zero {E : ℝ → ℝ} (hcont : ContinuousOn E (Ici 0))
+    (hderiv : ∀ t, 0 < t → HasDerivAt E 0 t) {t : ℝ} (ht : 0 ≤ t) : E t = E 0 :=
+  eq_of_hasDerivAt_zero_Icc (hcont.mono Icc_subset_Ici_self) (fun s hs ↦ hderiv s hs.1)
+    (right_mem_Icc.2 ht)
 
 /-- **Uniqueness for the linear ODE `Y' = λ(t) Y` with bounded coefficient**: a function
 continuous on `[0, T]`, differentiable on `(0, T)` with `Y' = λ Y`, `|λ| ≤ K`, and `Y(0) = 0`

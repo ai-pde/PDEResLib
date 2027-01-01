@@ -33,6 +33,10 @@ theorem tsum_inv_two_pow_sq_le : ∑' j : ℕ, (((2 : ℝ≥0∞) ^ j)⁻¹) ^ 2
         exact mul_le_of_le_one_left' (pow_le_one₀ zero_le (ENNReal.inv_le_one.2 one_le_two))
     _ = 2 := ENNReal.tsum_geometric_two
 
+/-- The square of `x ^ (1 / 2)` is `x`, for an extended nonnegative real `x`. -/
+theorem rpow_half_sq (x : ℝ≥0∞) : (x ^ (1 / 2 : ℝ)) ^ 2 = x := by
+  simpa using ENNReal.rpow_inv_natCast_pow two_ne_zero x
+
 /-- **Cauchy–Schwarz for series** in `ℝ≥0∞`: `(∑ a_j b_j)² ≤ (∑ a_j²)(∑ b_j²)`. -/
 theorem tsum_mul_sq_le (a b : ℕ → ℝ≥0∞) :
     (∑' j, a j * b j) ^ 2 ≤ (∑' j, a j ^ 2) * ∑' j, b j ^ 2 := by
@@ -41,10 +45,7 @@ theorem tsum_mul_sq_le (a b : ℕ → ℝ≥0∞) :
     (f := a) (g := b) (measurable_of_countable a).aemeasurable
     (measurable_of_countable b).aemeasurable
   simp only [lintegral_count, Pi.mul_apply, ENNReal.rpow_two] at h
-  have key : ∀ x : ℝ≥0∞, (x ^ (1 / 2 : ℝ)) ^ 2 = x := fun x ↦ by
-    rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-    norm_num
   have h2 := pow_le_pow_left₀ zero_le h 2
-  rwa [mul_pow, key, key] at h2
+  rwa [mul_pow, rpow_half_sq, rpow_half_sq] at h2
 
 end ENNReal

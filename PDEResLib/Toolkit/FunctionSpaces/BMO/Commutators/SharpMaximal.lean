@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Hardy.CZDecomposition
 import PDEResLib.Toolkit.HarmonicAnalysis.Potential.MaximalFunction
+import PDEResLib.Toolkit.MeasureTheory.Integrals.Fatou
 
 /-!
 # The sharp maximal function
@@ -151,14 +152,10 @@ theorem ae_eNorm_le_dyadicMaximal (hn : 0 < n) {f : EuclideanSpace ℝ (Fin n) �
     ae_all_iff.2 fun q ↦ ae_enorm_le_of_notMem_czSet hn hf (by exact_mod_cast q.property)
   filter_upwards [h] with x hx
   by_contra! hlt
-  obtain ⟨q, hq0, hq1, hq2⟩ := ENNReal.lt_iff_exists_rat_btwn.1 hlt
-  have hq : 0 < q := by
-    refine lt_of_le_of_ne hq0 fun h0 ↦ ?_
-    rw [← h0] at hq1
-    simp at hq1
-  have h1 := hx ⟨q, hq⟩ fun hmem ↦ (not_lt.2 hq1.le)
-    ((lt_dyadicMaximal_iff hn hf (by exact_mod_cast hq)).2 hmem)
-  exact (not_le.2 hq2) h1
+  obtain ⟨q, -, hq1, hq2⟩ := ENNReal.lt_iff_exists_rat_btwn.1 hlt
+  have hq : (0 : ℝ) < q := Real.toNNReal_pos.1 (by exact_mod_cast pos_of_gt hq1)
+  exact (hx ⟨q, by exact_mod_cast hq⟩ fun hmem ↦
+    hq1.not_gt ((lt_dyadicMaximal_iff hn hf hq).2 hmem)).not_gt hq2
 
 /-! ### The good-`λ` inequality -/
 
@@ -375,19 +372,12 @@ theorem exists_lintegral_rpow_le_sharpFun (hn : 0 < n) {p : ℝ} (hp : 1 < p) :
   -- monotone convergence
   calc ∫⁻ x, ‖f x‖ₑ ^ p ≤ ∫⁻ x, dyadicMaximal f x ^ p :=
         lintegral_mono_ae ((ae_eNorm_le_dyadicMaximal hn hf).mono fun x hx ↦ by gcongr)
-    _ ≤ ∫⁻ x, liminf (fun N : ℕ ↦ min (dyadicMaximal f x) N ^ p) atTop := by
-        refine lintegral_mono fun x ↦ ?_
-        have h1 : Tendsto (fun N : ℕ ↦ min (dyadicMaximal f x) (N : ℝ≥0∞) ^ p) atTop
-            (𝓝 (dyadicMaximal f x ^ p)) := by
-          have h2 := (tendsto_const_nhds (x := dyadicMaximal f x)).min ENNReal.tendsto_nat_nhds_top
-          rw [min_eq_left le_top] at h2
-          exact ((ENNReal.continuous_rpow_const (y := p)).tendsto _).comp h2
-        exact h1.liminf_eq.ge
-    _ ≤ liminf (fun N : ℕ ↦ ∫⁻ x, min (dyadicMaximal f x) N ^ p) atTop :=
-        lintegral_liminf_le fun N ↦
-          ((measurable_dyadicMaximal f).min measurable_const).pow_const p
-    _ ≤ _ := liminf_le_of_le (by isBoundedDefault) fun b hb ↦ by
-        obtain ⟨N, hN⟩ := hb.exists
-        exact hN.trans (htrunc N)
+    _ ≤ _ := by
+        refine PDEResLib.lintegral_le_of_tendsto (l := atTop)
+          (fun N ↦ (((measurable_dyadicMaximal f).min measurable_const).pow_const p).aemeasurable)
+          (ae_of_all _ fun x ↦ ?_) (.of_forall htrunc)
+        have h2 := (tendsto_const_nhds (x := dyadicMaximal f x)).min ENNReal.tendsto_nat_nhds_top
+        rw [min_eq_left le_top] at h2
+        exact ((ENNReal.continuous_rpow_const (y := p)).tendsto _).comp h2
 
 end BMO

@@ -49,9 +49,8 @@ theorem integrableOn_inv_mul_neg_log_rpow {n : ℝ} (hn : 1 < n) :
   set F : ℝ → ℝ := fun y ↦ (-Real.log y) ^ (1 - n) / (n - 1)
   have hn1 : 0 < n - 1 := by linarith
   have hneg : ∀ y ∈ Ioc (0 : ℝ) (Real.exp (-1)), 0 < -Real.log y := fun y hy ↦ by
-    have : Real.log y ≤ -1 := by
-      calc Real.log y ≤ Real.log (Real.exp (-1)) := Real.log_le_log hy.1 hy.2
-        _ = -1 := Real.log_exp _
+    have := Real.log_le_log hy.1 hy.2
+    rw [Real.log_exp] at this
     linarith
   have hderiv : ∀ y ∈ Ioo (0 : ℝ) (Real.exp (-1)),
       HasDerivAt F (y⁻¹ * (-Real.log y) ^ (-n)) y := fun y hy ↦ by
@@ -65,15 +64,11 @@ theorem integrableOn_inv_mul_neg_log_rpow {n : ℝ} (hn : 1 < n) :
     intro y hy
     rcases eq_or_lt_of_le hy.1 with h0 | h0
     · subst h0
-      have hF0 : F 0 = 0 := by
-        simp only [F, Real.log_zero, neg_zero]
-        rw [Real.zero_rpow (by linarith), zero_div]
-      have hlim : Tendsto F (𝓝[>] 0) (𝓝 0) := by
-        have h1 : Tendsto (fun y : ℝ ↦ -Real.log y) (𝓝[>] 0) atTop :=
-          tendsto_neg_atBot_atTop.comp Real.tendsto_log_nhdsGT_zero
-        simpa using ((tendsto_rpow_neg_atTop hn1).comp h1).div_const (n - 1)
+      have hF0 : F 0 = 0 := by simp [F, Real.zero_rpow (show 1 - n ≠ 0 by linarith)]
       have h4 : ContinuousWithinAt F (Ioi 0) 0 := by
-        rw [ContinuousWithinAt, hF0]; exact hlim
+        rw [ContinuousWithinAt, hF0]
+        simpa using ((tendsto_rpow_neg_atTop hn1).comp (tendsto_neg_atBot_atTop.comp
+          Real.tendsto_log_nhdsGT_zero)).div_const (n - 1)
       exact (continuousWithinAt_Ioi_iff_Ici.mp h4).mono Icc_subset_Ici_self
     · have hL : 0 < -Real.log y := hneg y ⟨h0, hy.2⟩
       exact ((((Real.continuousAt_log h0.ne').neg).rpow_const (Or.inl hL.ne')).div_const

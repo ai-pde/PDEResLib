@@ -56,20 +56,18 @@ theorem iteratedFDeriv_convolution_right [CompleteSpace E] {f : V → ℝ} (hf :
   | zero =>
     funext x
     rw [iteratedFDeriv_zero_eq_comp, iteratedFDeriv_zero_eq_comp]
-    have := clm_comp_convolution
+    simpa using clm_comp_convolution
       (continuousMultilinearCurryFin0 ℝ V E).symm.toLinearIsometry.toContinuousLinearMap hf
       hg.continuous hgc x
-    simpa using this
   | succ n ih =>
     funext x
     have h1 : ContDiff ℝ 1 (iteratedFDeriv ℝ n g) := hg.iteratedFDeriv_right (mod_cast le_top)
     rw [iteratedFDeriv_succ_eq_comp_left, iteratedFDeriv_succ_eq_comp_left, ih,
       Function.comp_apply, fderiv_convolution_right' hf h1 (hgc.iteratedFDeriv n)]
-    have := clm_comp_convolution
+    simpa using clm_comp_convolution
       (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) ↦ V)
       E).symm.toLinearIsometry.toContinuousLinearMap
       hf (h1.continuous_fderiv one_ne_zero) ((hgc.iteratedFDeriv (𝕜 := ℝ) n).fderiv ℝ) x
-    simpa using this
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] in
 /-- Sup bound: `‖(f ⋆ g)(x)‖ ≤ B ∫ ‖g‖` when `|f| ≤ B`. -/
@@ -118,15 +116,12 @@ theorem exists_forall_norm_iteratedFDeriv_normed_convolution_sub_le {g : V → �
     ∃ δ > 0, ∀ φ : ContDiffBump (0 : V), φ.rOut ≤ δ → ∀ x,
       ‖iteratedFDeriv ℝ n (φ.normed μ ⋆[lsmul ℝ ℝ, μ] g) x - iteratedFDeriv ℝ n g x‖ ≤ ε := by
   have hGc : Continuous (iteratedFDeriv ℝ n g) := hg.continuous_iteratedFDeriv (mod_cast le_top)
-  have hGs : HasCompactSupport (iteratedFDeriv ℝ n g) := hgc.iteratedFDeriv n
-  have hGu : UniformContinuous (iteratedFDeriv ℝ n g) :=
-    hGc.uniformContinuous_of_tendsto_cocompact hGs.is_zero_at_infty
-  obtain ⟨δ, hδ, hδ'⟩ := Metric.uniformContinuous_iff.1 hGu ε hε
+  obtain ⟨δ, hδ, hδ'⟩ := Metric.uniformContinuous_iff.1
+    ((hgc.iteratedFDeriv (𝕜 := ℝ) n).uniformContinuous_of_continuous hGc) ε hε
   refine ⟨δ, hδ, fun φ hφ x ↦ ?_⟩
   rw [iteratedFDeriv_convolution_right φ.integrable_normed.locallyIntegrable hg hgc n,
     ← dist_eq_norm]
-  apply φ.dist_normed_convolution_le hGc.aestronglyMeasurable
-  intro y hy
-  exact (hδ' (lt_of_lt_of_le (mem_ball.1 hy) hφ)).le
+  exact φ.dist_normed_convolution_le hGc.aestronglyMeasurable fun y hy ↦
+    (hδ' ((mem_ball.1 hy).trans_le hφ)).le
 
 end ConvolutionSmoothFactor

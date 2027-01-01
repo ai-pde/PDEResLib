@@ -169,13 +169,21 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace
 /-- The norm of `RCLike.im z • (RCLike.I : 𝕜) • y` is bounded above by the norm of `z • y`. -/
 private theorem norm_im_smul_I_smul_le (z : 𝕜) (y : F) :
     ‖RCLike.im z • (RCLike.I : 𝕜) • y‖ ≤ ‖z • y‖ := by
-  rw [norm_smul, norm_smul, norm_smul, Real.norm_eq_abs, ← mul_assoc]
-  gcongr
-  calc |RCLike.im z| * ‖(RCLike.I : 𝕜)‖ ≤ ‖z‖ * 1 := by
-        gcongr
-        · exact RCLike.abs_im_le_norm z
-        · rw [RCLike.norm_I]; split_ifs <;> norm_num
-    _ = ‖z‖ := mul_one _
+  rw [norm_smul, norm_smul, norm_smul, Real.norm_eq_abs]
+  have hI : ‖(RCLike.I : 𝕜)‖ ≤ 1 := by rw [RCLike.norm_I]; split_ifs <;> norm_num
+  exact mul_le_mul (RCLike.abs_im_le_norm z) (mul_le_of_le_one_left (norm_nonneg y) hI)
+    (by positivity) (norm_nonneg z)
+
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [CompleteSpace F] [IsScalarTower ℝ 𝕜 F] in
+/-- If `ψ` is continuous and `ψ • f` is integrable, then so are `(re ψ) • f` and `(im ψ) • i f`. -/
+private theorem integrable_re_smul_and_im_smul_I_smul {ψ : E → 𝕜} (hψ : Continuous ψ)
+    (hf : AEStronglyMeasurable f μ) (h : Integrable (fun x ↦ ψ x • f x) μ) :
+    Integrable (fun x ↦ RCLike.re (ψ x) • f x) μ ∧
+      Integrable (fun x ↦ RCLike.im (ψ x) • (RCLike.I : 𝕜) • f x) μ :=
+  ⟨h.mono ((RCLike.continuous_re.comp hψ).aestronglyMeasurable.smul hf)
+    (ae_of_all _ fun _ ↦ norm_re_smul_le _ _),
+  h.mono ((RCLike.continuous_im.comp hψ).aestronglyMeasurable.smul (hf.const_smul _))
+    (ae_of_all _ fun _ ↦ norm_im_smul_I_smul_le _ _)⟩
 
 omit [CompleteSpace F] in
 /-- **Weak derivatives tested against smooth integrable functions**: if `g` is a weak derivative
@@ -191,34 +199,14 @@ theorem HasWeakLineDeriv.integral_fderiv_smul_eq_neg_of_integrable
     simpa [Function.comp_def] using RCLike.reCLM.contDiff.comp hφ
   have him : ContDiff ℝ ∞ (fun x ↦ RCLike.im (φ x)) := by
     simpa [Function.comp_def] using RCLike.imCLM.contDiff.comp hφ
-  have hfm := h.aestronglyMeasurable
-  have hgm := h.aestronglyMeasurable_deriv
-  have hI : HasWeakLineDeriv μ ⊤ ((RCLike.I : 𝕜) • f) v ((RCLike.I : 𝕜) • g) := h.const_smul _
-  have hcre : Continuous fun x ↦ RCLike.re (fderiv ℝ φ x v) :=
-    RCLike.continuous_re.comp ((hφ.continuous_fderiv (by simp)).clm_apply continuous_const)
-  have hcim : Continuous fun x ↦ RCLike.im (fderiv ℝ φ x v) :=
-    RCLike.continuous_im.comp ((hφ.continuous_fderiv (by simp)).clm_apply continuous_const)
-  -- integrability of the real and imaginary parts
-  have i1 : Integrable (fun x ↦ RCLike.re (φ x) • f x) μ :=
-    hφf.mono (hre.continuous.aestronglyMeasurable.smul hfm)
-      (ae_of_all _ fun x ↦ norm_re_smul_le _ _)
-  have i2 : Integrable (fun x ↦ RCLike.re (φ x) • g x) μ :=
-    hφg.mono (hre.continuous.aestronglyMeasurable.smul hgm)
-      (ae_of_all _ fun x ↦ norm_re_smul_le _ _)
-  have i3 : Integrable (fun x ↦ RCLike.re (fderiv ℝ φ x v) • f x) μ :=
-    hDφf.mono (hcre.aestronglyMeasurable.smul hfm) (ae_of_all _ fun x ↦ norm_re_smul_le _ _)
-  have i4 : Integrable (fun x ↦ RCLike.im (φ x) • (RCLike.I : 𝕜) • f x) μ :=
-    hφf.mono (him.continuous.aestronglyMeasurable.smul (hfm.const_smul _))
-      (ae_of_all _ fun x ↦ norm_im_smul_I_smul_le _ _)
-  have i5 : Integrable (fun x ↦ RCLike.im (φ x) • (RCLike.I : 𝕜) • g x) μ :=
-    hφg.mono (him.continuous.aestronglyMeasurable.smul (hgm.const_smul _))
-      (ae_of_all _ fun x ↦ norm_im_smul_I_smul_le _ _)
-  have i6 : Integrable (fun x ↦ RCLike.im (fderiv ℝ φ x v) • (RCLike.I : 𝕜) • f x) μ :=
-    hDφf.mono (hcim.aestronglyMeasurable.smul (hfm.const_smul _))
-      (ae_of_all _ fun x ↦ norm_im_smul_I_smul_le _ _)
+  obtain ⟨i1, i4⟩ := integrable_re_smul_and_im_smul_I_smul hφ.continuous h.aestronglyMeasurable hφf
+  obtain ⟨i2, i5⟩ :=
+    integrable_re_smul_and_im_smul_I_smul hφ.continuous h.aestronglyMeasurable_deriv hφg
+  obtain ⟨i3, i6⟩ := integrable_re_smul_and_im_smul_I_smul
+    ((hφ.continuous_fderiv (by simp)).clm_apply continuous_const) h.aestronglyMeasurable hDφf
   have Ir := integral_fderiv_smul_eq_neg_of_integrable_real h hre i1 i2
     (by simpa only [fderiv_re_apply hφ1] using i3)
-  have Ii := integral_fderiv_smul_eq_neg_of_integrable_real hI him i4 i5
+  have Ii := integral_fderiv_smul_eq_neg_of_integrable_real (h.const_smul (RCLike.I : 𝕜)) him i4 i5
     (by simpa only [fderiv_im_apply hφ1, Pi.smul_apply] using i6)
   simp only [fderiv_re_apply hφ1, fderiv_im_apply hφ1, Pi.smul_apply] at Ir Ii
   simp_rw [rclike_smul_eq (fderiv ℝ φ _ v), rclike_smul_eq (φ _)]

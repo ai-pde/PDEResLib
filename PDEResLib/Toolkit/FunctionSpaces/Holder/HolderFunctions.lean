@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.CompletenessCriterion
 import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderBound
 
 /-!
@@ -102,16 +103,8 @@ theorem norm_le_iff {f : HolderFunctions α X F} {M : ℝ} : ‖f‖ ≤ M ↔ H
 theorem normedSpaceCore : NormedSpace.Core ℝ (HolderFunctions α X F) where
   norm_nonneg f := f.holderBound.nonneg
   norm_smul c f := by
-    have h1 : ∀ (c : ℝ) (f : HolderFunctions α X F), ‖c • f‖ ≤ ‖c‖ * ‖f‖ := fun c f ↦ by
-      have hf := f.holderBound
-      have h0 := hf.nonneg
-      refine norm_le ⟨by positivity, fun x hx ↦ ?_, fun x hx y hy ↦ ?_⟩
-      · rw [smul_apply, norm_smul]
-        gcongr
-        exact hf.norm_le x hx
-      · rw [smul_apply, smul_apply, ← smul_sub, norm_smul, mul_assoc]
-        gcongr
-        exact hf.norm_sub_le x hx y hy
+    have h1 : ∀ (c : ℝ) (f : HolderFunctions α X F), ‖c • f‖ ≤ ‖c‖ * ‖f‖ := fun c f ↦
+      norm_le (f.holderBound.const_smul c)
     refine le_antisymm (h1 c f) ?_
     rcases eq_or_ne c 0 with rfl | hc
     · rw [norm_zero, zero_mul]
@@ -125,10 +118,9 @@ theorem normedSpaceCore : NormedSpace.Core ℝ (HolderFunctions α X F) where
     · have h1 := f.holderBound.norm_le x (mem_univ x)
       rw [h] at h1
       exact norm_le_zero_iff.1 h1
-    · refine le_antisymm (norm_le ⟨le_rfl, fun x _ ↦ ?_, fun x _ y _ ↦ ?_⟩) f.holderBound.nonneg
-      · rw [h]; exact norm_zero.le
-      · rw [h, zero_mul]; exact (norm_sub_rev _ _).trans_le (by simp [show ∀ z : X,
-          (0 : HolderFunctions α X F) z = 0 from fun _ ↦ rfl])
+    · rw [h]
+      exact le_antisymm (norm_le ((holderBound_const 0).mono Subset.rfl norm_zero.le))
+        (holderBound _).nonneg
 
 /-- The normed group of bounded Hölder functions. -/
 instance : NormedAddCommGroup (HolderFunctions α X F) := NormedAddCommGroup.ofCore normedSpaceCore
@@ -142,30 +134,26 @@ theorem norm_apply_le (f : HolderFunctions α X F) (x : X) : ‖f x‖ ≤ ‖f�
 
 /-- **Completeness** of the space of bounded Hölder functions. -/
 instance instCompleteSpace [CompleteSpace F] : CompleteSpace (HolderFunctions α X F) := by
-  refine Metric.complete_of_cauchySeq_tendsto fun u hu ↦ ?_
-  have h1 : ∀ x, CauchySeq fun n ↦ u n x := fun x ↦ by
-    refine Metric.cauchySeq_iff'.2 fun ε hε ↦ ?_
-    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff'.1 hu ε hε
-    refine ⟨N, fun n hn ↦ lt_of_le_of_lt ?_ (hN n hn)⟩
-    rw [dist_eq_norm, dist_eq_norm]
-    exact norm_apply_le (u n - u N) x
+  refine EMetric.completeSpace_of_forall_edist_le fun u hu ↦ ?_
+  have h1 : ∀ x, CauchySeq fun n ↦ u n x := fun x ↦
+    (LipschitzWith.of_dist_le_mul (K := 1) (f := fun f : HolderFunctions α X F ↦ f x) fun f g ↦ by
+      simpa [dist_eq_norm] using norm_apply_le (f - g) x).uniformContinuous.comp_cauchySeq hu
   choose v hv using fun x ↦ cauchySeq_tendsto_of_complete (h1 x)
-  have h2 : ∀ ε > 0, ∃ N, ∀ n ≥ N, HolderBound α ε (fun x ↦ u n x - v x) univ := fun ε hε ↦ by
-    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 hu ε hε
-    refine ⟨N, fun n hn ↦ HolderBound.of_tendsto (l := atTop)
-      (k := fun m x ↦ u n x - u (max m N) x) (fun m ↦ ?_) fun x _ ↦ ?_⟩
-    · have h3 := (hN n hn (max m N) (le_max_right _ _)).le
-      rw [dist_eq_norm] at h3
-      exact norm_le_iff.1 h3
-    · exact ((hv x).comp (tendsto_atTop_mono (fun m ↦ le_max_left m N) tendsto_id)).const_sub _
-  obtain ⟨N, hN⟩ := h2 1 one_pos
-  have h3 : HolderBound α (‖u N‖ + 1) v univ :=
-    ((u N).holderBound.sub (hN N le_rfl)).congr fun x _ ↦ (sub_sub_cancel _ _).symm
-  refine ⟨mk v h3, Metric.tendsto_atTop.2 fun ε hε ↦ ?_⟩
-  obtain ⟨N', hN'⟩ := h2 (ε / 2) (half_pos hε)
-  refine ⟨N', fun n hn ↦ ?_⟩
-  rw [dist_eq_norm]
-  exact (norm_le (hN' n hn)).trans_lt (half_lt_self hε)
+  have h2 : ∀ m (ε : ℝ), (∀ᶠ n in atTop, ‖u m - u n‖ ≤ ε) →
+      HolderBound α ε (fun x ↦ u m x - v x) univ := fun m ε h ↦ by
+    obtain ⟨N, hN⟩ := eventually_atTop.1 h
+    exact .of_tendsto (l := atTop) (k := fun n x ↦ u m x - u (n + N) x)
+      (fun n ↦ norm_le_iff.1 (hN _ le_add_self))
+      fun x _ ↦ ((hv x).comp (tendsto_add_atTop_nat N)).const_sub _
+  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 hu 1 one_pos
+  have h3 := (u N).holderBound.sub (h2 N 1 (eventually_atTop.2 ⟨N, fun n hn ↦ by
+    simpa [dist_eq_norm] using (hN N le_rfl n hn).le⟩))
+  refine ⟨mk v (h3.congr fun x _ ↦ (sub_sub_cancel _ _).symm), fun m ε hε ↦ ?_⟩
+  rcases eq_or_ne ε ⊤ with rfl | hεt
+  · exact le_top
+  lift ε to NNReal using hεt
+  simp only [edist_le_coe, ← NNReal.coe_le_coe, coe_nnDist, dist_eq_norm] at hε ⊢
+  exact norm_le (h2 m ε hε)
 
 end HolderFunctions
 

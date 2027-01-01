@@ -219,13 +219,9 @@ theorem rpow_one_div_le_of_le_mul_rpow {X C r : ℝ} (hr : 2 ≤ r) (hX : 0 ≤ 
     (hC : 0 ≤ C) (h : X ≤ C * X ^ ((r - 2) / r)) : X ^ (1 / r) ≤ C ^ (1 / 2 : ℝ) := by
   rcases hX.eq_or_lt with rfl | hX
   · rw [Real.zero_rpow (by positivity)]; positivity
-  have hsplit : X = X ^ ((r - 2) / r) * X ^ (2 / r) := by
-    rw [← Real.rpow_add hX, show (r - 2) / r + 2 / r = 1 by field_simp; ring, Real.rpow_one]
   have h2 : X ^ (2 / r) ≤ C := by
-    have hpos : 0 < X ^ ((r - 2) / r) := Real.rpow_pos_of_pos hX _
-    have h' : X ^ ((r - 2) / r) * X ^ (2 / r) ≤ X ^ ((r - 2) / r) * C := by
-      rw [← hsplit, mul_comm]; exact h
-    exact le_of_mul_le_mul_left h' hpos
+    rw [show 2 / r = 1 - (r - 2) / r by field_simp; ring, Real.rpow_sub hX, Real.rpow_one]
+    exact (div_le_iff₀ (by positivity)).2 h
   calc X ^ (1 / r) = (X ^ (2 / r)) ^ (1 / 2 : ℝ) := by
         rw [← Real.rpow_mul hX.le]; field_simp
     _ ≤ C ^ (1 / 2 : ℝ) := Real.rpow_le_rpow (by positivity) h2 (by norm_num)
@@ -356,9 +352,7 @@ theorem MemWkpZero.eLpNorm_weakFDeriv_le {p : ℝ≥0∞} {u : E → ℝ} (hu : 
       ENNReal.ofReal (√((finrank ℝ E : ℝ) + p.toReal - 2)) *
         eLpNorm (φ n) p (μ.restrict Ω) ^ (1 / 2 : ℝ) *
           eLpNorm (iteratedFDeriv ℝ 2 (φ n)) p (μ.restrict Ω) ^ (1 / 2 : ℝ) := by
-    have hc' : ContDiff ℝ ((2 : ℕ∞) : WithTop ℕ∞) (φ n) :=
-      (φ n).contDiff.of_le (WithTop.coe_le_coe.2 le_top)
-    have hc : ContDiff ℝ 2 (φ n) := hc'
+    have hc : ContDiff ℝ 2 (φ n) := (φ n).contDiff.of_le (by simp)
     have hs := (φ n).tsupport_subset
     have e2 : eLpNorm (iteratedFDeriv ℝ 2 (φ n)) p (μ.restrict Ω) =
         eLpNorm (iteratedFDeriv ℝ 2 (φ n)) p μ :=

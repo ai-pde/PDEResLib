@@ -1,3 +1,5 @@
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -12,6 +14,8 @@ Main declarations:
 * `SmoothStep.deriv_eq_zero_of_neg`, `SmoothStep.deriv_eq_zero_of_one_lt`,
   `SmoothStep.deriv2_eq_zero_of_neg`, `SmoothStep.deriv2_eq_zero_of_one_lt`;
 * `SmoothStep.exists_bound_deriv_deriv2` — a common bound `M` for `|H'|` and `|H''|`;
+* `SmoothStep.norm_fderiv_comp_sub_mul_norm_sq_le` — the gradient bound for the radial step
+  `x ↦ H(a - b ‖x - x₀‖²)`;
 * `SmoothStep.hasDerivAt_scaled`, `SmoothStep.hasDerivAt_deriv_scaled` — derivatives of the
   rescaled step `t ↦ H((t − R)/a)`;
 * `SmoothStep.contDiff_scaled` — smoothness of the rescaled step.
@@ -75,15 +79,10 @@ theorem deriv2_eq_zero_of_one_lt {t : ℝ} (ht : 1 < t) : deriv (deriv H) t = 0 
 theorem exists_bound_of_vanish {g : ℝ → ℝ} (hg : Continuous g)
     (h0 : ∀ t, t < 0 → g t = 0) (h1 : ∀ t, 1 < t → g t = 0) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |g t| ≤ M := by
-  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (hg.continuousOn (s := Icc (0 : ℝ) 1))
-  refine ⟨max C 0, le_max_right _ _, fun t ↦ ?_⟩
-  by_cases ht : t ∈ Icc (0 : ℝ) 1
-  · exact (hC t ht).trans (le_max_left _ _)
-  · rw [mem_Icc, not_and_or, not_le, not_le] at ht
-    rcases ht with ht | ht
-    · rw [h0 t ht, abs_zero]; exact le_max_right _ _
-    · rw [h1 t ht, abs_zero]; exact le_max_right _ _
+  obtain ⟨C, hC⟩ := hg.bounded_above_of_compact_support
+    (.intro (isCompact_Icc (a := (0 : ℝ)) (b := 1)) fun t ht ↦
+      (not_and_or.1 ht).elim (fun h ↦ h0 t (not_le.1 h)) fun h ↦ h1 t (not_le.1 h))
+  exact ⟨C, (norm_nonneg _).trans (hC 0), hC⟩
 
 /-- The derivative of the smooth step `H` is bounded. -/
 theorem exists_bound_deriv : ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |deriv H t| ≤ M :=
@@ -102,6 +101,32 @@ theorem exists_bound_deriv_deriv2 :
   obtain ⟨M₂, hM₂, h₂⟩ := exists_bound_deriv2
   exact ⟨max M₁ M₂, le_max_of_le_left hM₁, fun t ↦
     ⟨(h₁ t).trans (le_max_left _ _), (h₂ t).trans (le_max_right _ _)⟩⟩
+
+/-- **Gradient of a radial step**: if `|H'| ≤ M`, `0 ≤ b`, `0 ≤ r` and `a ≤ b r²`, then the function
+`x ↦ H(a - b ‖x - x₀‖²)`, which vanishes outside the ball `B(x₀, r)`, has a derivative of norm at
+most `2 M b r` at every point. -/
+theorem norm_fderiv_comp_sub_mul_norm_sq_le {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {M a b r : ℝ} (hM : ∀ t, |deriv H t| ≤ M) (hb : 0 ≤ b) (hr : 0 ≤ r)
+    (hab : a ≤ b * r ^ 2) (x₀ x : E) :
+    ‖fderiv ℝ (fun y ↦ H (a - b * ‖y - x₀‖ ^ 2)) x‖ ≤ 2 * M * b * r := by
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
+  rcases le_total ‖x - x₀‖ r with hx | hx
+  · have h := (hasDerivAt (a - b * ‖x - x₀‖ ^ 2)).comp_hasFDerivAt x
+      ((((hasFDerivAt_id x).sub_const x₀).norm_sq.const_mul b).const_sub a)
+    rw [show fderiv ℝ (fun y ↦ H (a - b * ‖y - x₀‖ ^ 2)) x = _ from h.fderiv]
+    calc _ ≤ M * (b * (2 * ‖x - x₀‖)) := by
+          simp only [norm_smul, norm_neg, Real.norm_eq_abs, abs_of_nonneg hb]
+          gcongr
+          · exact hM _
+          · simpa [-map_sub] using norm_nsmul_le (n := 2) (a := innerSL ℝ (x - x₀))
+      _ ≤ M * (b * (2 * r)) := by gcongr
+      _ = 2 * M * b * r := by ring
+  · have h0 : H (a - b * ‖x - x₀‖ ^ 2) = 0 :=
+      Real.smoothTransition.zero_of_nonpos (sub_nonpos.2 (hab.trans (by gcongr)))
+    have h : IsLocalMin (fun y ↦ H (a - b * ‖y - x₀‖ ^ 2)) x :=
+      .of_forall fun _ ↦ h0.trans_le (Real.smoothTransition.nonneg _)
+    rw [h.fderiv_eq_zero, norm_zero]
+    positivity
 
 /-! ### The rescaled step `t ↦ H((t − R)/a)` -/
 
@@ -132,11 +157,9 @@ theorem contDiff_scaled {k : ℕ∞} (R a : ℝ) : ContDiff ℝ k (scaled R a) :
 
 /-- The rescaled step has derivative `H'((t - R) / a) / a` at `t`. -/
 theorem hasDerivAt_scaled (R a t : ℝ) :
-    HasDerivAt (scaled R a) (deriv H ((t - R) / a) / a) t := by
-  have h := (hasDerivAt ((t - R) / a)).comp t (((hasDerivAt_id t).sub_const R).div_const a)
-  have e : deriv H ((t - R) / a) * (1 / a) = deriv H ((t - R) / a) / a := by ring
-  rw [← e]
-  exact h
+    HasDerivAt (scaled R a) (deriv H ((t - R) / a) / a) t :=
+  ((hasDerivAt ((t - R) / a)).comp t (((hasDerivAt_id t).sub_const R).div_const a)).congr_deriv
+    (by ring)
 
 /-- Formula for the derivative of the rescaled step. -/
 theorem deriv_scaled (R a t : ℝ) : deriv (scaled R a) t = deriv H ((t - R) / a) / a :=
@@ -145,11 +168,7 @@ theorem deriv_scaled (R a t : ℝ) : deriv (scaled R a) t = deriv H ((t - R) / a
 /-- The derivative of the rescaled step has derivative `H''((t - R) / a) / a²` at `t`. -/
 theorem hasDerivAt_deriv_scaled (R a t : ℝ) :
     HasDerivAt (fun s ↦ deriv H ((s - R) / a) / a) (deriv (deriv H) ((t - R) / a) / a / a) t := by
-  have h := ((hasDerivAt_deriv ((t - R) / a)).comp t
+  simpa [div_eq_mul_inv, mul_assoc] using ((hasDerivAt_deriv ((t - R) / a)).comp t
     (((hasDerivAt_id t).sub_const R).div_const a)).div_const a
-  have e : deriv (deriv H) ((t - R) / a) * (1 / a) / a = deriv (deriv H) ((t - R) / a) / a / a := by
-    ring
-  rw [← e]
-  exact h
 
 end SmoothStep

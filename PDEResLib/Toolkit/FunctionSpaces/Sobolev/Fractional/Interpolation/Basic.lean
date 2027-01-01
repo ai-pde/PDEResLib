@@ -267,16 +267,13 @@ theorem fracDiffENorm_le_of_le_of_norm_sub_le [OpensMeasurableSpace E]
     [SecondCountableTopology E]
     (hσε : σ ≤ ε) {R : ℝ} (hR : ∀ x ∈ Ω, ∀ y ∈ Ω, ‖x - y‖ ≤ R) (g : E → G) :
     fracDiffENorm μ Ω p σ g ≤ ENNReal.ofReal (R ^ (ε - σ)) * fracDiffENorm μ Ω p ε g := by
-  have h1 : ∀ᵐ x ∂μ.restrict Ω, x ∈ closure Ω :=
-    ae_restrict_of_ae_restrict_of_subset subset_closure
-      (ae_restrict_mem isClosed_closure.measurableSet)
   have hc : closure Ω ×ˢ closure Ω ⊆ {z : E × E | ‖z.1 - z.2‖ ≤ R} := by
     rw [← closure_prod_eq]
     exact closure_minimal (fun z hz ↦ hR _ hz.1 _ hz.2)
       (isClosed_le (continuous_fst.sub continuous_snd).norm continuous_const)
   have hae : ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω), ‖z.1 - z.2‖ ≤ R := by
-    filter_upwards [Measure.quasiMeasurePreserving_fst.ae h1,
-      Measure.quasiMeasurePreserving_snd.ae h1] with z h₁ h₂
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae ae_restrict_mem_closure,
+      Measure.quasiMeasurePreserving_snd.ae ae_restrict_mem_closure] with z h₁ h₂
     exact hc ⟨h₁, h₂⟩
   have e : fracDiffQuot p σ g = (fun z : E × E ↦ ‖z.1 - z.2‖ ^ (ε - σ)) • fracDiffQuot p ε g := by
     simpa using fracDiffQuot_eq_smul (p := p) (σ := σ) (ε := ε) p g
@@ -293,14 +290,12 @@ theorem fracDiffENorm_le_of_le_of_norm_sub_le [OpensMeasurableSpace E]
       ENNReal.mul_top (ENNReal.ofReal_pos.2 (Real.rpow_pos_of_pos hR0 _)).ne']
     exact le_top
   rw [fracDiffENorm, e]
-  refine (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (((continuous_fst.sub
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (((continuous_fst.sub
     continuous_snd).norm.measurable.pow_const _).aestronglyMeasurable.smul hgε)
-    (c := (R ^ (ε - σ)).toNNReal) (hae.mono fun z hz ↦ ?_) p).trans_eq
-      rfl
-  rw [Pi.smul_apply', nnNorm_smul]
+    (hae.mono fun z hz ↦ ?_) p
+  rw [Pi.smul_apply', norm_smul, Real.norm_of_nonneg (by positivity)]
   gcongr
-  rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_of_nonneg (by positivity), Real.coe_toNNReal']
-  exact (Real.rpow_le_rpow (norm_nonneg _) hz (sub_nonneg.2 hσε)).trans (le_max_left _ _)
+  exact hz
 
 omit [MeasurableSpace E] in
 /-- **Pointwise Lyapunov bound**: if `‖g x‖, ‖g y‖ ≤ M` and `0 < p ≤ q < ∞`, the difference
@@ -337,8 +332,7 @@ theorem fracDiffENorm_rpow_le_of_ae_enorm_le [OpensMeasurableSpace E]
   have hpq' : 0 ≤ q.toReal - p.toReal := sub_nonneg.2 (ENNReal.toReal_mono hq hpq)
   rw [fracDiffENorm_rpow_eq_lintegral_prod hq0 hq (hg.fracDiffQuot _ _),
     fracDiffENorm_rpow_eq_lintegral_prod hp0 hp (hg.fracDiffQuot _ _),
-    ← lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hpq'
-      (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hM))]
+    ← lintegral_const_mul' _ _ (by finiteness)]
   refine lintegral_mono_ae ?_
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae hgM,
     Measure.quasiMeasurePreserving_snd.ae hgM] with z h₁ h₂

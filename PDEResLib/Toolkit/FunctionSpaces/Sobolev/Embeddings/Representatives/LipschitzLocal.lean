@@ -76,6 +76,6 @@ theorem MemWkp.exists_segment_lipschitz_ae_eq (hf : MemWkp μ Ω ⊤ 1 f) :
   refine ⟨g, hgc, hgf, fun x hx ↦ ?_, fun x y hseg ↦
     hf.enorm_sub_le_of_segment_subset hgc hgf hseg⟩
   rw [← eLpNorm_congr_ae hgf]
-  exact (enorm_le_eLpNorm_top_of_continuousOn hgc hx).trans le_rfl
+  exact enorm_le_eLpNorm_top_of_continuousOn hgc hx
 
 end PDEResLib

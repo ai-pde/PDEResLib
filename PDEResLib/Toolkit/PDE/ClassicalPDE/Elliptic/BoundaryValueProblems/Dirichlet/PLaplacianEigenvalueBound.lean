@@ -102,14 +102,11 @@ theorem isWeakEigenpair_iff_gradNorm (lam : ℝ) (u : WkpZero volume Ω p 1 ℝ)
 /-- `|∇u|^{p−2} ∇u · ∇u = |∇u|^p`. -/
 theorem pFlux_self (hp0 : p.toReal ≠ 0) (u : WkpSpace volume Ω p 1 ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : pFlux u u x = gradSq u x ^ (p.toReal / 2) := by
-  unfold pFlux
-  rw [show ∑ i, weakPartialDerivSingle volume Ω i u x * weakPartialDerivSingle volume Ω i u x
-    = gradSq u x from Finset.sum_congr rfl fun i _ ↦ (sq _).symm]
   have h := Real.rpow_add' (gradSq_nonneg u x) (y := (p.toReal - 2) / 2) (z := 1)
     (by intro h; apply hp0; linarith)
-  rw [Real.rpow_one] at h
-  rw [← h]
-  congr 1; ring
+  rw [Real.rpow_one, show (p.toReal - 2) / 2 + 1 = p.toReal / 2 by ring] at h
+  rw [h, pFlux]
+  simp only [gradSq, sq]
 
 /-- `|u|^{p−2} u · u = |u|^p`. -/
 theorem pSource_self (hp0 : p.toReal ≠ 0) (u : WkpSpace volume Ω p 1 ℝ)
@@ -182,13 +179,10 @@ theorem aestronglyMeasurable_gradNorm (u : WkpSpace volume Ω p 1 ℝ) :
 /-- `|∇u| ∈ L^p(Ω)`. -/
 theorem memLp_gradNorm (u : WkpSpace volume Ω p 1 ℝ) :
     MemLp (gradNorm u) p (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) := by
-  have hsum : MemLp (fun x ↦ ∑ i, |weakPartialDerivSingle volume Ω i u x|) p
-      (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) :=
-    memLp_finsetSum _ fun i _ ↦ (memLp_pd u i).abs
-  refine hsum.of_le (aestronglyMeasurable_gradNorm u) (Filter.Eventually.of_forall fun x ↦ ?_)
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (gradNorm_nonneg u x),
-    abs_of_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)]
-  exact gradNorm_le_sum_abs u x
+  refine (memLp_finsetSum Finset.univ fun i _ ↦ (memLp_pd u i).abs).of_le
+    (aestronglyMeasurable_gradNorm u) (Filter.Eventually.of_forall fun x ↦ ?_)
+  rw [Real.norm_of_nonneg (gradNorm_nonneg u x)]
+  exact (gradNorm_le_sum_abs u x).trans (le_abs_self _)
 
 /-- `‖∂ᵢu‖_{L^p(Ω)} ≤ ‖∇u‖_{L^p(Ω)}`. -/
 theorem eLpNorm_pd_le (u : WkpSpace volume Ω p 1 ℝ) (i : Fin d) :

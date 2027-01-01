@@ -29,14 +29,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   {u : E → F}
 
-/-- The `L¹` norm of the weak differential is at most the total variation. -/
-theorem MemWkp.eLpNorm_weakFDeriv_le_variation {g : E → F} (hg : MemWkp μ Ω 1 1 g) :
-    eLpNorm (weakFDeriv μ Ω g) 1 (μ.restrict Ω) ≤ variation μ Ω g := by
-  refine le_trans (le_of_eq ?_) hg.eLpNorm_weakIteratedFDeriv_one_le_variation
-  exact eLpNorm_congr_norm_ae (hg.memLp_weakFDeriv le_rfl).aestronglyMeasurable
-    (hg.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-    (.of_forall fun x ↦ norm_weakFDeriv _ x)
-
 /-- **The translation estimate in `BV`**: `‖u(· + h) - u‖_{L¹(A)} ≤ |h| |Du|(Ω)` if the segments
 `[x, x + h]`, `x ∈ A`, are in `Ω`. -/
 theorem MemBV.eLpNorm_comp_add_sub_le (hu : MemBV μ Ω u) {A : Set E} {h : E}

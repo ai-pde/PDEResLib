@@ -34,6 +34,12 @@ namespace PDEResLib
 
 section General
 
+/-- The sum of two measures that are finite on compact sets is finite on compact sets. -/
+private theorem isFiniteMeasureOnCompacts_add {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
+    (μ s : Measure X) [IsFiniteMeasureOnCompacts μ] [IsFiniteMeasureOnCompacts s] :
+    IsFiniteMeasureOnCompacts (μ + s) :=
+  ⟨fun _ hK ↦ ENNReal.add_lt_top.2 ⟨hK.measure_lt_top, hK.measure_lt_top⟩⟩
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [IsFiniteMeasureOnCompacts μ]
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
@@ -47,9 +53,7 @@ theorem MemBV.ofCLM_acGradient_ae_eq (hu : MemBV μ Ω u) {s : Measure E} [IsFin
       ∫ x in Ω, ⟪u x, fieldDiv Φ x⟫ ∂μ = -∫ x in Ω, ⟪g x, Φ x⟫ ∂(μ + s)) :
     (fun x ↦ HSHom.ofCLM E F (acGradient μ Ω u x)) =ᵐ[μ.restrict Ω] g := by
   have hmΩ : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
-  have hfc : IsFiniteMeasureOnCompacts (μ + s) := ⟨fun K hK ↦ by
-    rw [add_apply]
-    exact ENNReal.add_lt_top.2 ⟨hK.measure_lt_top, measure_lt_top s K⟩⟩
+  have hfc := isFiniteMeasureOnCompacts_add μ s
   set ν := μ + s
   have hV : variationMeasure μ Ω u = (ν.restrict Ω).withDensity fun x ↦ ‖g x‖ₑ :=
     variationMeasure_eq_withDensity hu.locallyIntegrableOn hg h
@@ -102,9 +106,8 @@ private theorem uniformIntegrable_comp {α β : Type*} [MeasurableSpace α] [Nor
     {ν : Measure α} {f : ℕ → α → β} (hf : UniformIntegrable f 1 ν) (ns : ℕ → ℕ) :
     UniformIntegrable (fun n ↦ f (ns n)) 1 ν := by
   obtain ⟨h2, h3⟩ := hf
-  exact ⟨tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2
-    (fun _ ↦ bot_le) fun ε ↦ iSup_le fun n ↦ le_iSup (fun i ↦ ⨆ (s : Set α) (_ : ν s ≤ ε),
-      eLpNorm (f i) 1 (ν.restrict s)) (ns n), (iSup_le fun n ↦ le_iSup _ (ns n)).trans_lt h3⟩
+  exact ⟨tendsto_nhds_bot_mono' h2 fun ε ↦ iSup_comp_le (fun i ↦ ⨆ (s : Set α) (_ : ν s ≤ ε),
+    eLpNorm (f i) 1 (ν.restrict s)) ns, (iSup_comp_le _ ns).trans_lt h3⟩
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   {Ω : Opens ℝ} {u : ℝ → F}
@@ -180,9 +183,7 @@ private theorem memSBV_of_setIntegral_inner_fieldDiv_eq (hu : MemLp u 1 (volume.
     MemSBV volume Ω u ∧ jumpSet volume u ∩ Ω ⊆ S ∧
       (fun x ↦ HSHom.ofCLM ℝ F (acGradient volume Ω u x)) =ᵐ[volume.restrict Ω] g := by
   have hloc : LocallyIntegrableOn u Ω volume := locallyIntegrableOn_of_memLp_restrict hu le_rfl
-  have hfc : IsFiniteMeasureOnCompacts (volume + s) := ⟨fun K hK ↦ by
-    rw [add_apply]
-    exact ENNReal.add_lt_top.2 ⟨hK.measure_lt_top, measure_lt_top s K⟩⟩
+  have hfc := isFiniteMeasureOnCompacts_add volume s
   have hs : s ⟂ₘ (volume : Measure ℝ) :=
     ⟨(S : Set ℝ)ᶜ, S.measurableSet.compl, hsS, by
       rw [compl_compl]; exact S.finite_toSet.measure_zero _⟩
@@ -190,11 +191,9 @@ private theorem memSBV_of_setIntegral_inner_fieldDiv_eq (hu : MemLp u 1 (volume.
     MemBV.variationMeasure_eq_withDensity hloc hg h
   have hac : variationMeasure volume Ω u ≪ volume + s :=
     hV ▸ (withDensity_absolutelyContinuous _ _).trans Measure.restrict_le_self.absolutelyContinuous
-  have huB : MemBV volume Ω u := by
-    refine ⟨hu, ?_⟩
-    rw [← variationMeasure_univ hloc, hV, withDensity_apply _ MeasurableSet.univ,
-      Measure.restrict_univ]
-    exact hg.2
+  have huB : MemBV volume Ω u := ⟨hu, by
+    rw [← variationMeasure_univ hloc, hV, withDensity_apply _ .univ, Measure.restrict_univ]
+    exact hg.2⟩
   refine ⟨memSBV_iff.2 ⟨huB, S, S.measurableSet, ?_, .mk fun A hA hA0 ↦ ?_⟩, fun x hx ↦ ?_,
     huB.ofCLM_acGradient_ae_eq hs hg h⟩
   · refine isSigmaFiniteSet_of_measure_lt_top ?_
@@ -250,9 +249,8 @@ theorem memSBV_of_gradFunctional_eq (hu : MemLp u 1 (volume.restrict Ω)) {f : �
     obtain ⟨C, hC⟩ := Φ.hasCompactSupport.exists_bound_of_continuous Φ.continuous
     have hi : IntegrableOn (fun x ↦ ⟪f x, Φ x⟫) Ω :=
       integrable_inner_of_norm_le hf Φ.continuous.aestronglyMeasurable (.of_forall hC)
-    have e1 : (fun x ↦ ⟪g x, Φ x⟫) =ᵐ[volume.restrict Ω] fun x ↦ ⟪f x, Φ x⟫ := by
-      filter_upwards [hgf Ω] with x hx
-      rw [hx]
+    have e1 : (fun x ↦ ⟪g x, Φ x⟫) =ᵐ[volume.restrict Ω] fun x ↦ ⟪f x, Φ x⟫ :=
+      (hgf Ω).mono fun x hx ↦ congrArg (⟪·, Φ x⟫) hx
     rw [Measure.restrict_add, integral_add_measure (hi.congr e1.symm) (hgs _).restrict,
       integral_congr_ae e1]
     congr 1
@@ -317,15 +315,9 @@ private theorem exists_subseq_memSBV (hb : Bornology.IsBounded (Ω : Set ℝ)) {
       (tendsto_finsetSum Finset.univ fun i _ ↦
         (hc₀ i).inner ((Φ.continuous.tendsto _).comp (hp₀ i)))
   refine ⟨φ₁ ∘ φ₂, hφ, h1, ?_, fun g hg hg1 ↦ ?_⟩
-  · refine (encard_le_encard h2).trans ?_
-    rw [← image_univ]
-    refine (encard_image_le _ _).trans ?_
-    simp
-  · have e : ∫ x in Ω, ⟪HSHom.ofCLM ℝ F (acGradient volume Ω u x), g x⟫ =
-        ∫ x in Ω, ⟪f x, g x⟫ := integral_congr_ae (by
-      filter_upwards [h3] with x hx
-      rw [hx])
-    rw [e]
+  · rw [← image_univ] at h2
+    exact (encard_le_encard h2).trans ((encard_image_le _ _).trans (by simp))
+  · rw [integral_congr_ae (h3.mono fun x hx ↦ congrArg (⟪·, g x⟫) hx)]
     exact hweak' g hg hg1
 
 /-- **The closure theorem for `SBV` on the line**: let `Ω ⊆ ℝ` be bounded and open, `wₙ ∈ SBV(Ω; F)`

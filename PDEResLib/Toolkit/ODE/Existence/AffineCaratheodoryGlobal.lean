@@ -65,20 +65,17 @@ lemma affineField_comp_intervalIntegrable {A : ℝ → Fin m → Fin m → ℝ} 
     (hFint : Integrable (fun t ↦ ‖F t‖) volume)
     {γ : ℝ → Fin m → ℝ} (hγ : Continuous γ) (c c' : ℝ) :
     IntervalIntegrable (fun s ↦ affineField A F s (γ s)) volume c c' := by
-  obtain ⟨C, hC⟩ :=
-    ((isCompact_uIcc (a := c) (b := c')).image_of_continuousOn hγ.norm.continuousOn).bddAbove
+  obtain ⟨C, hC⟩ := (isCompact_uIcc (a := c) (b := c')).exists_bound_of_continuousOn
+    hγ.continuousOn
   rw [intervalIntegrable_iff]
-  have hbig : IntegrableOn (fun s ↦ affineField A F s (γ s)) (Set.uIcc c c') volume := by
-    refine Integrable.mono'
-      ((hFint.integrableOn).add
-        (integrableOn_const (C := (m : ℝ) * κ * C) (hs := isCompact_uIcc.measure_lt_top.ne)))
-      ((affineField_comp_aestronglyMeasurable hAmeas hFmeas hγ).restrict) ?_
-    filter_upwards [ae_restrict_mem measurableSet_uIcc] with s hs
-    simp only [Pi.add_apply]
-    refine (affineField_norm_le hκ hA s (γ s)).trans ?_
-    have h1 : ‖γ s‖ ≤ C := hC ⟨s, hs, rfl⟩
-    gcongr
-  exact hbig.mono_set Set.uIoc_subset_uIcc
+  refine IntegrableOn.mono_set (Integrable.mono' (hFint.integrableOn.add
+      (integrableOn_const (C := (m : ℝ) * κ * C) (hs := isCompact_uIcc.measure_lt_top.ne)))
+    (affineField_comp_aestronglyMeasurable hAmeas hFmeas hγ).restrict ?_) Set.uIoc_subset_uIcc
+  filter_upwards [ae_restrict_mem measurableSet_uIcc] with s hs
+  refine (affineField_norm_le hκ hA s (γ s)).trans ?_
+  simp only [Pi.add_apply]
+  gcongr
+  exact hC s hs
 
 /-- **Local Carathéodory step** for the affine system, via `CaratheodoryExistence.IsSetup`.  The
 ball radius is slaved to the start value (`b = ‖x0‖+1`), which makes the admissible step length `δ`
@@ -144,22 +141,16 @@ lemma absolutelyContinuousOnInterval_of_integral_eq {T : ℝ} (hT : 0 ≤ T)
     (hgint : IntervalIntegrable g volume 0 T)
     (hyeq : ∀ t ∈ Set.Icc (0 : ℝ) T, y t = y₀ + ∫ s in (0 : ℝ)..t, g s) (i : Fin m) :
     AbsolutelyContinuousOnInterval (fun t ↦ y t i) 0 T := by
+  let P : (Fin m → ℝ) →L[ℝ] ℝ := .proj i
   have hLg : IntervalIntegrable (fun s ↦ g s i) volume 0 T := by
     rw [intervalIntegrable_iff] at hgint ⊢
-    exact (ContinuousLinearMap.proj i : (Fin m → ℝ) →L[ℝ] ℝ).integrable_comp hgint
-  have h0 : y 0 = y₀ := by
-    have h := hyeq 0 (Set.left_mem_Icc.mpr hT)
-    simpa using h
-  refine AbsolutelyContinuousOnInterval.of_integral_eq hLg (fun t ht ↦ ?_)
+    exact P.integrable_comp hgint
+  have h0 : y 0 = y₀ := by simpa using hyeq 0 (Set.left_mem_Icc.2 hT)
+  refine AbsolutelyContinuousOnInterval.of_integral_eq hLg fun t ht ↦ ?_
+  have hgu := hgint.mono_set (Set.uIcc_subset_uIcc_left ht)
   rw [Set.uIcc_of_le hT] at ht
-  have hgu : IntervalIntegrable g volume 0 t :=
-    hgint.mono_set (by
-      rw [Set.uIcc_of_le ht.1, Set.uIcc_of_le hT]
-      exact Set.Icc_subset_Icc le_rfl ht.2)
-  have hproj : (∫ s in (0 : ℝ)..t, g s) i = ∫ s in (0 : ℝ)..t, g s i :=
-    ((ContinuousLinearMap.proj i :
-      (Fin m → ℝ) →L[ℝ] ℝ).intervalIntegral_comp_comm hgu).symm
-  rw [h0, hyeq t ht, Pi.add_apply, hproj]
+  rw [h0, hyeq t ht, Pi.add_apply]
+  exact congrArg (y₀ i + ·) (P.intervalIntegral_comp_comm hgu).symm
 
 /-- **Global Carathéodory existence on `[0,T]` for the affine system.**  With `A` uniformly
 bounded and measurable in `t` and `‖F‖` integrable, the system `y' = F(t) − A(t)y` has a global

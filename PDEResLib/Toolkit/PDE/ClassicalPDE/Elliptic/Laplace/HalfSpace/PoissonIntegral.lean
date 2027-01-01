@@ -253,10 +253,11 @@ private theorem integrable_one_add_norm_rpow_neg :
 integrable majorant. -/
 private theorem exists_integrable_kernel_le {p₀ : 𝔼} {r : ℝ} (hr : 0 < r)
     (hB : closedBall p₀ r ⊆ upperHalfSpace E) : ∃ B : E → ℝ, Integrable B ∧
-      ∀ p ∈ closedBall p₀ r, ∀ y, halfSpacePoissonKernel E p.snd (p.fst - y) ≤ B y :=
-  ⟨_, integrable_one_add_norm_rpow_neg.const_mul _, fun _ hp ↦
+      ∀ p ∈ closedBall p₀ r, ∀ y, ‖halfSpacePoissonKernel E p.snd (p.fst - y)‖ ≤ B y :=
+  ⟨_, integrable_one_add_norm_rpow_neg.const_mul _, fun _ hp y ↦
     have h := mem_closedBall_bounds hp
-    halfSpacePoissonKernel_le_bound (snd_sub_pos_of_closedBall_subset hr hB) h.1 h.2.1 h.2.2⟩
+    (Real.norm_of_nonneg (halfSpacePoissonKernel_nonneg (hB hp).le _)).trans_le
+      (halfSpacePoissonKernel_le_bound (snd_sub_pos_of_closedBall_subset hr hB) h.1 h.2.1 h.2.2 y)⟩
 
 /-- `(p, y) ↦ P_{p.snd}(p.fst − y)` is measurable. -/
 private theorem measurable_kernel_pair :
@@ -297,22 +298,15 @@ theorem continuousOn_poissonExtension {g : E → ℝ} (hg : AEStronglyMeasurable
   intro p₀ hp₀
   obtain ⟨r, hr, hB⟩ := nhds_basis_closedBall.mem_iff.1 (isOpen_upperHalfSpace.mem_nhds hp₀)
   obtain ⟨B, hBi, hKB⟩ := exists_integrable_kernel_le hr hB
-  have hev : poissonExtension g =ᶠ[𝓝 p₀]
-      fun p ↦ ∫ y, halfSpacePoissonKernel E p.snd (p.fst - y) * g y := by
-    filter_upwards [isOpen_upperHalfSpace.mem_nhds hp₀] with p hp using poissonExtension_of_mem hp
-  refine (ContinuousAt.congr ?_ hev.symm).continuousWithinAt
-  refine continuousAt_of_dominated (bound := fun y ↦ B y * C) ?_ ?_ (hBi.mul_const C)
-    (.of_forall fun y ↦ (contDiffAt_halfSpacePoissonKernel y
-      (ne_toLp_of_mem hp₀ y)).continuousAt.mul continuousAt_const)
-  · filter_upwards [isOpen_upperHalfSpace.mem_nhds hp₀] with p hp
-    exact ((continuous_halfSpacePoissonKernel hp).comp
+  have hev : ∀ᶠ p in 𝓝 p₀, p ∈ upperHalfSpace E := isOpen_upperHalfSpace.mem_nhds hp₀
+  refine (ContinuousAt.congr (continuousAt_of_dominated (bound := fun y ↦ B y * C) ?_ ?_
+    (hBi.mul_const C) (.of_forall fun y ↦ (contDiffAt_halfSpacePoissonKernel y
+      (ne_toLp_of_mem hp₀ y)).continuousAt.mul continuousAt_const))
+    (hev.mono fun p hp ↦ (poissonExtension_of_mem hp).symm)).continuousWithinAt
+  · exact hev.mono fun p hp ↦ ((continuous_halfSpacePoissonKernel hp).comp
       (continuous_sub_left p.fst)).aestronglyMeasurable.mul hg
-  · filter_upwards [closedBall_mem_nhds p₀ hr] with p hp
-    refine .of_forall fun y ↦ ?_
-    have hK0 : 0 ≤ halfSpacePoissonKernel E p.snd (p.fst - y) :=
-      halfSpacePoissonKernel_nonneg (hB hp).le _
-    rw [norm_mul, Real.norm_of_nonneg hK0]
-    exact mul_le_mul (hKB p hp y) (hC y) (abs_nonneg _) (hK0.trans (hKB p hp y))
+  · filter_upwards [closedBall_mem_nhds p₀ hr] with p hp using
+      .of_forall fun y ↦ norm_mul_le_of_le (hKB p hp y) (hC y)
 
 /-- **Spherical mean value property of the Poisson integral** of bounded measurable data on every
 closed ball in the open half-space. -/
@@ -330,12 +324,8 @@ theorem sphere_mean_value_poissonExtension {g : E → ℝ} (hg : AEStronglyMeasu
       (((μHE[finrank ℝ 𝔼 - 1] : Measure 𝔼).restrict (sphere p₀ r)).prod volume) := by
     refine ((hBi.mul_const C).comp_snd _).mono' (measurable_kernel_pair.aestronglyMeasurable.mul
       (hg.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd)) ?_
-    filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem hmS)] with w hw
-    have hK0 : 0 ≤ halfSpacePoissonKernel E w.1.snd (w.1.fst - w.2) :=
-      halfSpacePoissonKernel_nonneg (hB (hS hw)).le _
-    have hKw := hKB _ (hS hw) w.2
-    rw [norm_mul, Real.norm_of_nonneg hK0]
-    exact mul_le_mul hKw (hC _) (abs_nonneg _) (hK0.trans hKw)
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem hmS)] with w hw using
+      norm_mul_le_of_le (hKB _ (hS hw) w.2) (hC _)
   rw [setAverage_eq, setIntegral_congr_fun hmS fun p hp ↦ poissonExtension_of_mem (hB (hS hp)),
     integral_integral_swap hF, ← integral_smul,
     poissonExtension_of_mem (hB (mem_closedBall_self hr.le))]
@@ -591,24 +581,16 @@ theorem aestronglyMeasurable_mul_sub {k : E → ℝ} (hk : Continuous k)
 theorem abs_poissonExtension_le (hθ : MemLp θ q volume) {z : ℝ} (hz : 0 < z) (x : E) :
     |poissonExtension θ (WithLp.toLp 2 (x, z))| ≤
       (eLpNorm (halfSpacePoissonKernel E z) q.conjExponent volume * eLpNorm θ q volume).toReal := by
-  have hP := memLp_halfSpacePoissonKernel (E := E) hz (r := q.conjExponent)
-    (by exact le_self_add)
-  have hPx : MemLp (fun y ↦ halfSpacePoissonKernel E z (x - y)) q.conjExponent volume :=
-    hP.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)
-  have hb : ‖poissonExtension θ (WithLp.toLp 2 (x, z))‖ₑ ≤
-      eLpNorm (halfSpacePoissonKernel E z) q.conjExponent volume * eLpNorm θ q volume := by
-    rw [poissonExtension_toLp hz]
-    refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
-    have hm : AEStronglyMeasurable (fun y ↦ halfSpacePoissonKernel E z (x - y) * θ y) volume :=
-      hPx.aestronglyMeasurable.mul hθ.aestronglyMeasurable
-    rw [← eLpNorm_one_eq_lintegral_eNorm hm,
-      ← eLpNorm_comp_measurePreserving hP.aestronglyMeasurable
+  have hP := memLp_halfSpacePoissonKernel (E := E) hz (r := q.conjExponent) le_self_add
+  have hPx := hP.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)
+  rw [poissonExtension_toLp hz, ← Real.norm_eq_abs, ← toReal_eNorm,
+    ← eLpNorm_comp_measurePreserving hP.aestronglyMeasurable
       (Measure.measurePreserving_sub_left volume x)]
-    exact eLpNorm_smul_le_mul_eLpNorm (φ := fun y ↦ halfSpacePoissonKernel E z (x - y))
-      hPx.aestronglyMeasurable hθ.aestronglyMeasurable
-  rw [← Real.norm_eq_abs, ← ENNReal.ofReal_le_iff_le_toReal
-    (ENNReal.mul_ne_top hP.eLpNorm_ne_top hθ.eLpNorm_ne_top), ofReal_norm]
-  exact hb
+  refine ENNReal.toReal_mono (ENNReal.mul_ne_top hPx.eLpNorm_ne_top hθ.eLpNorm_ne_top)
+    ((eNorm_integral_le_lintegral_eNorm _).trans ?_)
+  rw [← eLpNorm_one_eq_lintegral_eNorm (f := fun y ↦ halfSpacePoissonKernel E z (x - y) * θ y)
+    (hPx.aestronglyMeasurable.mul hθ.aestronglyMeasurable)]
+  exact eLpNorm_smul_le_mul_eLpNorm hPx.aestronglyMeasurable hθ.aestronglyMeasurable
 
 /-- **Semigroup property of the extension**: `Θ(·, b + a) = P_b ∗ Θ(·, a)` for `a, b > 0`. -/
 theorem poissonExtension_add (hθ : MemLp θ q volume) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
@@ -723,20 +705,14 @@ theorem tendsto_poissonExtension (hθ : MemLp θ q volume) (hq : q ≠ ⊤) :
 theorem poissonExtension_le_of_ae_le (hθ : MemLp θ q volume) {M : ℝ} (hM : ∀ᵐ x, θ x ≤ M)
     {p : WithLp 2 (E × ℝ)} (hp : p ∈ upperHalfSpace E) :
     poissonExtension θ p ≤ M := by
-  have hz : 0 < (WithLp.ofLp p).2 := hp
-  rw [poissonExtension, ite_eq_left hz]
-  set z := (WithLp.ofLp p).2
-  set x := (WithLp.ofLp p).1
-  have hK : Integrable (fun y ↦ halfSpacePoissonKernel E z (x - y) * M) :=
-    ((integrable_halfSpacePoissonKernel hz).comp_sub_left x).mul_const M
-  calc ∫ y, halfSpacePoissonKernel E z (x - y) * θ y
-      ≤ ∫ y, halfSpacePoissonKernel E z (x - y) * M :=
-        integral_mono_ae (integrable_halfSpacePoissonKernel_sub_mul hθ hz x) hK (by
-          filter_upwards [hM] with y hy
-          exact mul_le_mul_of_nonneg_left hy (halfSpacePoissonKernel_pos hz _).le)
-    _ = M := by
-        rw [integral_mul_const, integral_sub_left_eq_self (halfSpacePoissonKernel E z) volume x,
-          integral_halfSpacePoissonKernel hz, one_mul]
+  have hz : 0 < p.snd := hp
+  have hK := (integrable_halfSpacePoissonKernel hz).comp_sub_left p.fst
+  rw [poissonExtension_of_mem hp]
+  refine (integral_mono_ae (integrable_halfSpacePoissonKernel_sub_mul hθ hz p.fst)
+    (hK.mul_const M) (hM.mono fun y hy ↦ mul_le_mul_of_nonneg_left hy
+      (halfSpacePoissonKernel_pos hp _).le)).trans_eq ?_
+  rw [integral_mul_const, integral_sub_left_eq_self (halfSpacePoissonKernel E p.snd) volume p.fst,
+    integral_halfSpacePoissonKernel hz, one_mul]
 
 /-! ### Elementary properties: linearity, order, symmetries, measurability -/
 
@@ -802,20 +778,13 @@ theorem poissonExtension_mono {ψ : E → ℝ} (hθ : MemLp θ q volume) (hψ : 
 theorem poissonExtension_affine (hθ : MemLp θ q volume) (a b : ℝ) {p : 𝔼}
     (hp : p ∈ upperHalfSpace E) :
     poissonExtension (fun x ↦ a * θ x + b) p = a * poissonExtension θ p + b := by
-  have hz : 0 < (WithLp.ofLp p).2 := hp
-  simp only [poissonExtension, ite_eq_left hz]
-  set z := (WithLp.ofLp p).2
-  set x := (WithLp.ofLp p).1
-  have hK : Integrable (fun y ↦ halfSpacePoissonKernel E z (x - y)) :=
-    (integrable_halfSpacePoissonKernel hz).comp_sub_left x
-  have hθK : Integrable (fun y ↦ halfSpacePoissonKernel E z (x - y) * θ y) :=
-    integrable_halfSpacePoissonKernel_sub_mul hθ hz x
-  have hmass : ∫ y, halfSpacePoissonKernel E z (x - y) = 1 := by
-    rw [integral_sub_left_eq_self, integral_halfSpacePoissonKernel hz]
-  simp_rw [mul_add, show ∀ y, halfSpacePoissonKernel E z (x - y) * (a * θ y) =
-      a * (halfSpacePoissonKernel E z (x - y) * θ y) from fun y ↦ by ring]
-  rw [integral_add (hθK.const_mul a) (hK.mul_const b), integral_const_mul,
-    integral_mul_const, hmass, one_mul]
+  have hz : 0 < p.snd := hp
+  have hK := (integrable_halfSpacePoissonKernel hz).comp_sub_left p.fst
+  have hθK := integrable_halfSpacePoissonKernel_sub_mul hθ hz p.fst
+  simp_rw [poissonExtension_of_mem hp, mul_add, mul_left_comm _ a]
+  rw [integral_add (hθK.const_mul a) (hK.mul_const b), integral_const_mul, integral_mul_const,
+    integral_sub_left_eq_self (halfSpacePoissonKernel E p.snd) volume p.fst,
+    integral_halfSpacePoissonKernel hz, one_mul]
 
 omit [Fact (1 ≤ q)] in
 /-- **Translation**: translating the data translates the Poisson integral horizontally. -/
@@ -823,12 +792,9 @@ theorem poissonExtension_comp_add_right (θ : E → ℝ) (a x : E) (z : ℝ) :
     poissonExtension (fun y ↦ θ (y + a)) (WithLp.toLp 2 (x, z)) =
       poissonExtension θ (WithLp.toLp 2 (x + a, z)) := by
   by_cases hz : 0 < z
-  · rw [poissonExtension_toLp hz, poissonExtension_toLp hz]
-    calc (∫ y, halfSpacePoissonKernel E z (x - y) * θ (y + a)) =
-        ∫ y, halfSpacePoissonKernel E z (x + a - (y + a)) * θ (y + a) := by
-          simp only [add_sub_add_right_eq_sub]
-      _ = _ := integral_add_right_eq_self
-        (fun y ↦ halfSpacePoissonKernel E z (x + a - y) * θ y) a
+  · rw [poissonExtension_toLp hz, poissonExtension_toLp hz,
+      ← integral_add_right_eq_self (fun y ↦ halfSpacePoissonKernel E z (x + a - y) * θ y) a]
+    simp only [add_sub_add_right_eq_sub]
   · simp only [poissonExtension, hz, ite_false]
 
 omit [Fact (1 ≤ q)] in

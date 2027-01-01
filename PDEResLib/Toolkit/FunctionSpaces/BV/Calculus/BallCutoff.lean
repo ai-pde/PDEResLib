@@ -92,19 +92,15 @@ theorem norm_fderiv_radialCutoff_le [NormedSpace ℝ E] (h : r < R) (y : E) :
   · rw [indicator_of_mem hy]
     refine (norm_fderiv_le_of_lipschitz ℝ (lipschitzWith_radialCutoff h)).trans_eq ?_
     exact Real.coe_toNNReal _ (inv_nonneg.2 (by linarith))
-  · rw [indicator_of_notMem hy]
-    have h0 : fderiv ℝ (radialCutoff x r R) y = 0 := by
+  · obtain ⟨c, hc⟩ : ∃ c : ℝ, radialCutoff x r R =ᶠ[𝓝 y] fun _ ↦ c := by
       by_cases h1 : y ∈ closedBall x R
-      · have h2 : y ∈ ball x r := not_not.1 fun h2 ↦ hy ⟨h1, h2⟩
-        have h3 : radialCutoff x r R =ᶠ[𝓝 y] fun _ ↦ 1 := by
-          filter_upwards [isOpen_ball.mem_nhds h2] with z hz
-          exact radialCutoff_eq_one h (ball_subset_closedBall hz)
-        rw [h3.fderiv_eq, fderiv_fun_const]
-      · have h3 : radialCutoff x r R =ᶠ[𝓝 y] fun _ ↦ 0 := by
-          filter_upwards [isClosed_closedBall.isOpen_compl.mem_nhds h1] with z hz
-          exact radialCutoff_eq_zero h fun hz' ↦ hz (ball_subset_closedBall hz')
-        rw [h3.fderiv_eq, fderiv_fun_const]
-    rw [h0, norm_zero]
+      · refine ⟨1, ?_⟩
+        filter_upwards [isOpen_ball.mem_nhds (not_not.1 fun h2 ↦ hy ⟨h1, h2⟩)] with z hz
+        exact radialCutoff_eq_one h (ball_subset_closedBall hz)
+      · refine ⟨0, ?_⟩
+        filter_upwards [isClosed_closedBall.isOpen_compl.mem_nhds h1] with z hz
+        exact radialCutoff_eq_zero h fun hz' ↦ hz (ball_subset_closedBall hz')
+    rw [indicator_of_notMem hy, hc.fderiv_eq, fderiv_const_apply, norm_zero]
 
 /-! ### Integration by parts against Lipschitz functions -/
 
@@ -124,21 +120,17 @@ theorem MemBV.integral_mul_inner_gradDensity_eq (hu : MemBV μ Ω u) {L : ℝ≥
     (tsupport_smul_subset_left _ _).trans h3⟩
   have hψ (y : E) : ψ y = η y • c := rfl
   have e1 (y : E) (hy : f y ≠ 0) : fderiv ℝ ψ y v = 0 := by
-    have h5 : (fun z ↦ ψ z) =ᶠ[𝓝 y] fun _ ↦ c := by
+    have h5 : ψ =ᶠ[𝓝 y] fun _ ↦ c := by
       filter_upwards [(hf.continuous.isOpen_support).mem_nhds hy] with z hz
       rw [hψ, h4 (subset_tsupport _ hz), Pi.one_apply, one_smul]
-    have h6 : fderiv ℝ ψ y = 0 := by
-      rw [show (ψ : E → F) = fun z ↦ ψ z from rfl, h5.fderiv_eq, fderiv_fun_const]
-    rw [h6]
+    rw [h5.fderiv_eq, fderiv_fun_const]
     rfl
   have h := hu.setIntegral_inner_smul_fieldDiv hf (tensorTest v ψ)
   have h0 : ∫ y in Ω, ⟪f y • u y, fieldDiv (tensorTest v ψ) y⟫ ∂μ = 0 := by
     refine integral_eq_zero_of_ae (.of_forall fun y ↦ ?_)
-    dsimp only
-    rw [fieldDiv_tensorTest]
     by_cases hy : f y = 0
     · simp [hy]
-    · simp [e1 y hy]
+    · simp [fieldDiv_tensorTest, e1 y hy]
   rw [h0, eq_comm, neg_eq_zero, add_eq_zero_iff_eq_neg] at h
   have e2 : ∀ y, f y * ⟪gradDensity μ Ω u y, HSHom.tensor v c⟫ =
       f y * ⟪gradDensity μ Ω u y, tensorTest v ψ y⟫ := fun y ↦ by
@@ -226,6 +218,13 @@ theorem MemBV.abs_integral_radialCutoff_mul_inner_le (hu : MemBV μ Ω u) (h : r
 
 /-! ### Passage to the limit -/
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- Open and closed balls of radius `r ≠ 0` agree up to a null set. -/
+theorem ball_ae_eq_closedBall [NormedSpace ℝ E] [FiniteDimensional ℝ E] (x : E) (hr : r ≠ 0) :
+    (ball x r : Set E) =ᵐ[μ] closedBall x r := by
+  rw [← closedBall_sdiff_sphere]
+  exact sdiff_null_ae_eq_self (Measure.addHaar_sphere_of_ne_zero μ x hr)
+
 omit [FiniteDimensional ℝ F] [InnerProductSpace ℝ F] in
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The mean of `|w|` over the annuli `B_R \ B_r` tends to the derivative at `r` of the integral
@@ -242,11 +241,7 @@ theorem tendsto_annulus_of_hasDerivAt [NormedSpace ℝ E] [FiniteDimensional ℝ
   have hi {s : ℝ} (hs : s ≤ ρ) : IntegrableOn (fun y ↦ ‖w y‖) (closedBall x s) μ :=
     (hw.mono_set ((closedBall_subset_closedBall hs).trans hρ)).norm
   have e : (closedBall x R \ ball x r : Set E) =ᵐ[μ] (closedBall x R \ closedBall x r : Set E) :=
-    ae_eq_set_sdiff .rfl (ae_eq_of_subset_of_measure_ge ball_subset_closedBall (by
-      rw [← ball_union_sphere]
-      refine (measure_union_le _ _).trans ?_
-      rw [Measure.addHaar_sphere_of_ne_zero μ x hr.1.ne', add_zero])
-      measurableSet_ball.nullMeasurableSet measure_closedBall_lt_top.ne)
+    ae_eq_set_sdiff .rfl (ball_ae_eq_closedBall x hr.1.ne')
   rw [slope_def_field, setIntegral_congr_set e, setIntegral_sdiff measurableSet_closedBall
     (hi hR.2.le) (closedBall_subset_closedBall hR.1.le), div_eq_inv_mul]
 

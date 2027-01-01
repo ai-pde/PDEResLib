@@ -54,15 +54,9 @@ theorem holderSeminorm_le_two_mul_supENorm_add_holderSeminorm {α β : ℝ} (hβ
 
 /-- **Hölder embedding, norm form**: `‖u‖_{C^{0,β}(A)} ≤ 3 ‖u‖_{C^{0,α}(A)}` for `0 ≤ β ≤ α`. -/
 theorem holderENorm_le_three_mul_holderENorm {α β : ℝ} (hβ0 : 0 ≤ β) (hβα : β ≤ α) :
-    holderENorm β u A ≤ 3 * holderENorm α u A := by
-  have h := holderSeminorm_le_two_mul_supENorm_add_holderSeminorm (u := u) (A := A) hβ0 hβα
-  calc holderENorm β u A = supENorm u A + holderSeminorm β u A := rfl
-    _ ≤ supENorm u A + (2 * supENorm u A + holderSeminorm α u A) := add_le_add le_rfl h
-    _ = 3 * supENorm u A + holderSeminorm α u A := by ring
-    _ ≤ 3 * supENorm u A + 3 * holderSeminorm α u A :=
-        add_le_add le_rfl
-          (le_mul_of_one_le_left (zero_le : (0 : ℝ≥0∞) ≤ holderSeminorm α u A) (by norm_num))
-    _ = 3 * holderENorm α u A := by rw [holderENorm, mul_add]
+    holderENorm β u A ≤ 3 * holderENorm α u A :=
+  (add_le_add le_rfl (holderSeminorm_le_two_mul_supENorm_add_holderSeminorm hβ0 hβα)).trans
+    (le_iff_exists_add.2 ⟨2 * holderSeminorm α u A, by rw [holderENorm]; ring⟩)
 
 /-- `C^{0,α}(A) ⊂ C^{0,β}(A)` for `0 ≤ β ≤ α`: a finite `C^{0,α}` norm forces a finite
 `C^{0,β}` norm. -/

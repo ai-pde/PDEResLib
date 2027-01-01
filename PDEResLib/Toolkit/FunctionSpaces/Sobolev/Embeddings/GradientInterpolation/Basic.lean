@@ -103,11 +103,8 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 `|∑ᵢ A(bᵢ, bᵢ)| ≤ card ι ‖A‖`. -/
 theorem abs_sum_apply_le (b : OrthonormalBasis ι ℝ E) (A : E [×2]→L[ℝ] ℝ) :
     |∑ i, A ![b i, b i]| ≤ Fintype.card ι * ‖A‖ := by
-  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  calc ∑ i, |A ![b i, b i]| ≤ ∑ _i : ι, ‖A‖ := Finset.sum_le_sum fun i _ ↦ by
-        refine (A.le_opNorm _).trans (le_of_eq ?_)
-        simp [Fin.prod_univ_two, b.orthonormal.1 i]
-    _ = Fintype.card ι * ‖A‖ := by simp [Finset.card_univ]
+  simpa using norm_sum_le_of_le Finset.univ fun i _ ↦ show ‖A ![b i, b i]‖ ≤ ‖A‖ by
+    simpa [Fin.prod_univ_two, b.orthonormal.1 i] using A.le_opNorm ![b i, b i]
 
 omit [μ.IsAddHaarMeasure] in
 /-- The weak divergence of the weak gradient is the weak Laplacian: for `u ∈ W^{2,p}(Ω)`, the
@@ -120,31 +117,21 @@ theorem MemWkp.setIntegral_fderiv_apply_gradient_eq_neg {p : ℝ≥0∞} {u : E 
   have hD := hu.hasWeakFTaylorSeriesUpTo
   have hline : ∀ i, HasWeakLineDeriv μ Ω (fun x ↦ weakFDeriv μ Ω u x (b i)) (b i)
       (fun x ↦ weakIteratedFDeriv μ Ω 2 u x ![b i, b i]) := fun i ↦ by
-    have h := hD.hasWeakLineDeriv_apply (j := 1) (by norm_num) (b i) ![b i]
-    have e : (fun x ↦ weakFDeriv μ Ω u x (b i)) =
-        fun x ↦ weakIteratedFDeriv μ Ω 1 u x ![b i] := by
-      funext x
-      rw [weakFDeriv_apply]
-      congr 1
-      ext k; fin_cases k; rfl
-    rw [e]
-    exact h
+    simp only [weakFDeriv_apply, ← Matrix.cons_fin_one (b i) ![]]
+    exact hD.hasWeakLineDeriv_apply (j := 1) (by norm_num) (b i) ![b i]
   have hpt : ∀ x, fderiv ℝ φ x ((InnerProductSpace.toDual ℝ E).symm (weakFDeriv μ Ω u x)) =
       ∑ i, fderiv ℝ φ x (b i) • weakFDeriv μ Ω u x (b i) := fun x ↦ by
     conv_lhs => rw [← b.sum_repr' ((InnerProductSpace.toDual ℝ E).symm (weakFDeriv μ Ω u x))]
     simp only [map_sum, map_smul, smul_eq_mul]
     exact Finset.sum_congr rfl fun i _ ↦ by
       rw [real_inner_comm, InnerProductSpace.toDual_symm_apply, mul_comm]
-  have hint : ∀ i, Integrable (fun x ↦ φ x * weakIteratedFDeriv μ Ω 2 u x ![b i, b i])
-      (μ.restrict Ω) := fun i ↦ by
-    have := (TestFunction.integrable_smul φ (hline i).2.1).integrableOn (s := Ω)
-    exact this
-  simp_rw [hpt, Finset.mul_sum]
+  simp_rw [hpt, Finset.mul_sum, ← smul_eq_mul]
   rw [integral_finsetSum _ fun i _ ↦
       (integrable_fderiv_testFunction_smul φ (b i) (hline i).1).integrableOn,
-    integral_finsetSum _ fun i _ ↦ hint i, ← Finset.sum_neg_distrib]
+    integral_finsetSum _ fun i _ ↦ (TestFunction.integrable_smul φ (hline i).2.1).integrableOn,
+    ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  simpa only [smul_eq_mul] using (hline i).2.2 φ
+  exact (hline i).2.2 φ
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
   [μ.IsAddHaarMeasure] in
@@ -177,9 +164,7 @@ theorem MemWkp.setIntegral_norm_weakFDeriv_sq_eq_neg [IsFiniteMeasureOnCompacts 
   set G : E → E := fun x ↦ (InnerProductSpace.toDual ℝ E).symm (weakFDeriv μ Ω u x)
   have hDu : MemLp (weakFDeriv μ Ω u) 2 (μ.restrict Ω) := hu.memLp_weakFDeriv (by norm_num)
   have hG : MemLp G 2 (μ.restrict Ω) :=
-    hDu.of_le ((InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable
-      hDu.aestronglyMeasurable)
-      (Eventually.of_forall fun x ↦ by simp [G])
+    (InnerProductSpace.toDual ℝ E).symm.lipschitzWith.comp_memLp (map_zero _) hDu
   have key := hu0.setIntegral_weakFDeriv_apply_eq_neg (p := 2) (q := 2) hG
     (hu.memLp_sum_weakIteratedFDeriv_two_apply b)
     (fun φ ↦ hu.setIntegral_fderiv_apply_gradient_eq_neg b φ)
@@ -220,9 +205,7 @@ theorem MemWkp.setIntegral_norm_weakFDeriv_sq_le_finrank_mul {u : E → ℝ}
           sq_nonneg _) (hint.const_mul _) (Eventually.of_forall fun x ↦ ?_))
         have h := abs_sum_apply_le b (weakIteratedFDeriv μ Ω 2 u x)
         rw [Fintype.card_fin] at h
-        dsimp only
-        rw [← mul_pow, ← sq_abs]
-        exact pow_le_pow_left₀ (abs_nonneg _) h 2
+        simpa only [sq_abs, mul_pow] using pow_le_pow_left₀ (abs_nonneg _) h 2
     _ = √(∫ x in Ω, ‖weakIteratedFDeriv μ Ω 2 u x‖ ^ 2 ∂μ) * finrank ℝ E := by
         rw [integral_const_mul, Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity),
           mul_comm]

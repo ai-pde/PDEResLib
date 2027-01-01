@@ -99,10 +99,8 @@ theorem laplacian_fderiv_eq_zero {O : Set E} (hO : IsOpen O) {u : E → ℝ}
   have hsm := contDiffOn_of_harmonic hO hu hharm
   rw [laplacian_fderiv_apply
     ((hsm.contDiffAt (hO.mem_nhds hx)).of_le (WithTop.coe_le_coe.mpr le_top)) w]
-  have hev : Δ u =ᶠ[𝓝 x] fun _ ↦ (0 : ℝ) := by
-    filter_upwards [hO.mem_nhds hx] with y hy
-    exact hharm y hy
-  simp [hev.fderiv_eq, fderiv_const_apply]
+  have hev : Δ u =ᶠ[𝓝 x] 0 := eventually_of_mem (hO.mem_nhds hx) hharm
+  simp [hev.fderiv_eq]
 
 /-- Unnormalised mean value property: `∫_{B(c,r)} u = |B(c,r)| u(c)`. -/
 theorem integral_ball_eq_of_harmonic {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ} (hr : 0 < r)
@@ -172,6 +170,16 @@ theorem norm_gradient_le_sup {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ} (hr :
   refine ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg (by positivity) hM0) fun w ↦ ?_
   simpa using fderiv_apply_bound_sup hO hr hB hu hharm hM w
 
+/-- `|u(c)| |B(c,r)| ≤ ∫_{B(c,r)} |u|` for a harmonic function (mean value property). -/
+theorem abs_mul_volume_le_integral_abs {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ} (hr : 0 < r)
+    (hB : closedBall c r ⊆ O) {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O)
+    (hharm : ∀ y ∈ O, Δ u y = 0) :
+    |u c| * (volume : Measure E).real (ball c r) ≤ ∫ y in ball c r, |u y| := by
+  calc |u c| * (volume : Measure E).real (ball c r) = |∫ y in ball c r, u y| := by
+        rw [integral_ball_eq_of_harmonic hO hr hB hu hharm, abs_mul,
+          abs_of_pos (measureReal_ball_pos c hr), mul_comm]
+    _ ≤ ∫ y in ball c r, |u y| := abs_integral_le_integral_abs
+
 /-- **Interior gradient estimate, `L¹` form** (Evans §2.2, Theorem 7, `k = 1`): for `u ∈ C²(O)`
 harmonic on `O ⊇ B̄(c, r)`, `‖∇u(c)‖ ≤ (2^{n+1} n / (α r^{n+1})) ∫_{B(c,r)} |u|`, where
 `α = |B(0,1)|`. -/
@@ -195,26 +203,14 @@ theorem norm_gradient_le_integral {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ} 
     have hBx : closedBall x (r / 2) ⊆ O :=
       (closedBall_subset_closedBall' (by linarith)).trans hB
     have hsub : ball x (r / 2) ⊆ ball c r := ball_subset_ball' (by linarith)
-    have hmv := integral_ball_eq_of_harmonic hO hr2 hBx hu hharm
-    rw [measureReal_ball_eq_mul x hr2, ← hn, ← hα_def] at hmv
-    rw [show u x = (1 / ((r / 2) ^ n * α)) * ∫ y in ball x (r / 2), u y by
-      rw [hmv]; field_simp, abs_mul, abs_of_pos (by positivity)]
-    exact mul_le_mul_of_nonneg_left (abs_integral_le_integral_abs.trans (setIntegral_mono_set hint
-      (ae_of_all _ fun y ↦ abs_nonneg _) (.of_forall hsub))) (by positivity)
+    have h := (abs_mul_volume_le_integral_abs hO hr2 hBx hu hharm).trans (setIntegral_mono_set
+      hint (ae_of_all _ fun y ↦ abs_nonneg _) (.of_forall hsub))
+    rw [measureReal_ball_eq_mul x hr2] at h
+    rwa [one_div, ← div_eq_inv_mul, le_div_iff₀ (by positivity)]
   refine (norm_gradient_le_sup hO hr2 hB2 hu hharm hM).trans (le_of_eq ?_)
   rw [div_pow]
   field_simp
   ring
-
-/-- `|u(c)| |B(c,r)| ≤ ∫_{B(c,r)} |u|` for a harmonic function (mean value property). -/
-theorem abs_mul_volume_le_integral_abs {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ} (hr : 0 < r)
-    (hB : closedBall c r ⊆ O) {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O)
-    (hharm : ∀ y ∈ O, Δ u y = 0) :
-    |u c| * (volume : Measure E).real (ball c r) ≤ ∫ y in ball c r, |u y| := by
-  calc |u c| * (volume : Measure E).real (ball c r) = |∫ y in ball c r, u y| := by
-        rw [integral_ball_eq_of_harmonic hO hr hB hu hharm, abs_mul,
-          abs_of_pos (measureReal_ball_pos c hr), mul_comm]
-    _ ≤ ∫ y in ball c r, |u y| := abs_integral_le_integral_abs
 
 /-! ### Harnack inequalities from the mean value property -/
 
@@ -254,17 +250,12 @@ theorem apply_le_two_pow_mul_apply_center {O : Set E} (hO : IsOpen O) {c : E} {R
     (hB : closedBall c R ⊆ O) {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O)
     (hharm : ∀ x ∈ O, Δ u x = 0) (hu0 : ∀ y ∈ O, 0 ≤ u y) {x : E} (hx : x ∈ ball c (R / 2)) :
     u x ≤ 2 ^ finrank ℝ E * u c := by
-  have hR2 : 0 < R / 2 := by positivity
-  have hsub : ball x (R / 2) ⊆ ball c R := ball_subset_ball' (by linarith [mem_ball.mp hx])
-  have hmv : ∀ {y : E} {ρ : ℝ}, 0 < ρ → closedBall y ρ ⊆ O → u y = ⨍ z in ball y ρ, u z :=
-    fun hρ hBy ↦ mean_value_ball hO (ball_subset_closedBall.trans hBy) hu hharm
-      (hu.continuousOn.mono hBy) hρ
-  have h := le_of_mean_value_of_ball_subset hR2 hR hsub
-    (fun y hy ↦ hu0 y (hB (ball_subset_closedBall hy)))
-    (integrableOn_ball_of_continuousOn (hu.continuousOn.mono hB))
-    (hmv hR2 ((closedBall_subset_closedBall' (by linarith [mem_ball.mp hx])).trans hB))
-    (hmv hR hB)
-  rwa [show R / (R / 2) = 2 by field_simp] at h
+  have hcont := hu.continuousOn.mono hB
+  refine apply_le_two_pow_mul_apply_center_of_mean_value hR
+    (fun y hy ↦ hu0 y (hB (ball_subset_closedBall hy))) (integrableOn_ball_of_continuousOn hcont)
+    (fun y ρ hρ hsub ↦ mean_value_ball hO (hsub.trans (ball_subset_closedBall.trans hB)) hu hharm
+      (hcont.mono ?_) hρ) hx
+  simpa [closure_ball, hρ.ne', hR.ne'] using closure_mono hsub
 
 /-! ### The strong minimum principle -/
 

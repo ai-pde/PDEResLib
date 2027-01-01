@@ -108,13 +108,8 @@ theorem setIntegral_mul_trace_fderiv_smul_gradient_eq (hΩ : MeasurableSet Ω) (
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- A function continuous on `closure Ω` and vanishing on `Ω` vanishes on `closure Ω`. -/
 lemma eq_zero_on_closure_of_continuousOn {f : E → ℝ} (hf : ContinuousOn f (closure Ω))
-    (h0 : ∀ x ∈ Ω, f x = 0) : ∀ x ∈ closure Ω, f x = 0 := by
-  have hcl : IsClosed (closure Ω ∩ f ⁻¹' {0}) :=
-    hf.preimage_isClosed_of_isClosed isClosed_closure isClosed_singleton
-  have hsub : closure Ω ⊆ closure Ω ∩ f ⁻¹' {0} :=
-    hcl.closure_subset_iff.mpr fun x hx ↦ ⟨subset_closure hx, h0 x hx⟩
-  intro x hx
-  exact (hsub hx).2
+    (h0 : ∀ x ∈ Ω, f x = 0) : ∀ x ∈ closure Ω, f x = 0 :=
+  Set.EqOn.of_subset_closure (g := 0) h0 hf continuousOn_const subset_closure subset_rfl
 
 /-! ### 4. The homogeneous dynamic-boundary problem -/
 

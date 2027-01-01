@@ -32,17 +32,9 @@ def cubeOpens (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) : Opens (EuclideanSpace
 
 /-- Cubes are convex. -/
 theorem convex_cube (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) : Convex ℝ (cube c r) := by
-  intro x hx y hy a b ha hb hab i
-  have h1 := abs_lt.1 (hx i)
-  have h2 := abs_lt.1 (hy i)
-  have e : (a • x + b • y) i - c i = a * (x i - c i) + b * (y i - c i) := by
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-    linear_combination (c i) * hab
-  rw [e, abs_lt]
-  rcases ha.eq_or_lt with rfl | ha
-  · obtain rfl : b = 1 := by linarith
-    constructor <;> linarith
-  · constructor <;> nlinarith
+  rw [cube_eq_preimage]
+  exact (convex_pi fun i _ ↦ convex_Ioo _ _).linear_preimage
+    (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).toLinearMap
 
 variable (n F) in
 /-- On cubes, the mean oscillation is bounded by the `Lⁿ` norm of the gradient. -/
@@ -59,10 +51,7 @@ theorem exists_meanOsc_le_eLpNorm_weakFDeriv (hn : 0 < n) :
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have hdiam : ∀ x ∈ cube c r, ∀ y ∈ cube c r, ‖x - y‖ ≤ √n * (2 * r) := fun x hx y hy ↦ by
     rw [← dist_eq_norm]
-    have h1 := dist_le_of_mem_cube hr.le hx
-    have h2 := dist_le_of_mem_cube hr.le hy
-    have h3 := dist_triangle_right x y c
-    linarith
+    linarith [dist_le_of_mem_cube hr.le hx, dist_le_of_mem_cube hr.le hy, dist_triangle_right x y c]
   set V := volume (cube c r) with hV
   have hV0 : V ≠ 0 := (volume_cube_pos c hr).ne'
   have hVt : V ≠ ⊤ := volume_cube_ne_top c r

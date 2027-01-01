@@ -95,6 +95,22 @@ private theorem exists_norm_sub_sub_smul_le_of_mem_insert_finiteCone {x v z : E}
     exact mul_le_of_le_one_right ht.1.le hu.le
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `‖v‖ ≤ Λ`, `z` lies in the ball of radius `t₁` around `x - t₁ v` and `z + k` in the ball of
+radius `t₂` around `x - t₂ v`, with `0 ≤ t₁, t₂ < R`, then `‖k‖ ≤ (Λ + 2) R`. -/
+private theorem norm_le_of_norm_sub_sub_smul_le {x v z k : E} {Λ R t₁ t₂ : ℝ} (hv : ‖v‖ ≤ Λ)
+    (ht₁ : t₁ ∈ Ico 0 R) (ht₂ : t₂ ∈ Ico 0 R) (h₁ : ‖z - (x - t₁ • v)‖ ≤ t₁)
+    (h₂ : ‖z + k - (x - t₂ • v)‖ ≤ t₂) : ‖k‖ ≤ (Λ + 2) * R := by
+  have h₃ : ‖(t₁ - t₂) • v‖ ≤ R * Λ := by
+    rw [norm_smul, Real.norm_eq_abs]
+    exact mul_le_mul (abs_sub_le_iff.2 ⟨by linarith [ht₁.2, ht₂.1], by linarith [ht₁.1, ht₂.2]⟩)
+      hv (norm_nonneg v) (ht₁.1.trans ht₁.2.le)
+  calc ‖k‖ = ‖(z + k - (x - t₂ • v)) - (z - (x - t₁ • v)) + (t₁ - t₂) • v‖ := by
+        congr 1; module
+    _ ≤ ‖z + k - (x - t₂ • v)‖ + ‖z - (x - t₁ • v)‖ + ‖(t₁ - t₂) • v‖ :=
+        (norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)
+    _ ≤ (Λ + 2) * R := by linarith [ht₁.2, ht₂.2]
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The segment form of the old cone condition (`Sobolev.HasConeCondition U A w Λ r₀` unfolds to
 the hypothesis, on `Fin d → ℝ` with the sup norm) gives, for `0 < r₀`, the hypotheses of this
 file: `A ⊆ U` (at `t = 0`) and the fixed-axis cone condition with `v = Λ • w` (at `t = 1`). -/
@@ -141,19 +157,20 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate_of_closedBall_s
     rcases S.eq_empty_or_nonempty with rfl | ⟨z₀, hz₀⟩
     · simp
     -- the points of `S` and their translates lie in `U`, with ball room
-    have hSU : S ⊆ U := fun z hz ↦ by
-      obtain ⟨x, hx, h₁, -⟩ := hSk z hz
-      obtain ⟨t, ht, hzt⟩ := exists_norm_sub_sub_smul_le_of_mem_insert_finiteCone (by positivity) h₁
-      exact hmem hx ⟨ht.1, by linarith [ht.2]⟩ hzt
-    have hSkU : ∀ z ∈ S, z + k ∈ U := fun z hz ↦ by
-      obtain ⟨x, hx, -, h₂⟩ := hSk z hz
-      obtain ⟨t, ht, hzt⟩ := exists_norm_sub_sub_smul_le_of_mem_insert_finiteCone (by positivity) h₂
-      exact hmem hx ⟨ht.1, by linarith [ht.2]⟩ hzt
+    have hSk' : ∀ z ∈ S, ∃ x ∈ A, (∃ t ∈ Ico 0 (2 * ρ), ‖z - (x - t • v)‖ ≤ t) ∧
+        ∃ t ∈ Ico 0 (2 * ρ), ‖z + k - (x - t • v)‖ ≤ t := fun z hz ↦ by
+      obtain ⟨x, hx, h₁, h₂⟩ := hSk z hz
+      exact ⟨x, hx, exists_norm_sub_sub_smul_le_of_mem_insert_finiteCone (by positivity) h₁,
+        exists_norm_sub_sub_smul_le_of_mem_insert_finiteCone (by positivity) h₂⟩
+    have hSU : S ⊆ U := fun z hz ↦
+      have ⟨x, hx, ⟨t, ht, hzt⟩, _⟩ := hSk' z hz
+      hmem hx ⟨ht.1, by linarith [ht.2]⟩ hzt
+    have hSkU : ∀ z ∈ S, z + k ∈ U := fun z hz ↦
+      have ⟨x, hx, _, t, ht, hzt⟩ := hSk' z hz
+      hmem hx ⟨ht.1, by linarith [ht.2]⟩ hzt
     have hroom : ∀ z ∈ S, ∀ b ∈ closedBall (-((2 * ρ) • v)) (2 * ρ), z + b ∈ U :=
       fun z hz b hb ↦ by
-        obtain ⟨x, hx, h₁, -⟩ := hSk z hz
-        obtain ⟨t, ht, hzt⟩ :=
-          exists_norm_sub_sub_smul_le_of_mem_insert_finiteCone (by positivity) h₁
+        obtain ⟨x, hx, ⟨t, ht, hzt⟩, -⟩ := hSk' z hz
         rw [mem_closedBall, dist_eq_norm] at hb
         refine mem_of_norm_sub_sub_smul_le hAU hball hx (t := t + 2 * ρ)
           ⟨by linarith [ht.1], by linarith [ht.2]⟩ ?_
@@ -164,20 +181,8 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate_of_closedBall_s
       rw [norm_neg, norm_smul, Real.norm_of_nonneg (by positivity)]
       nlinarith [norm_nonneg v]
     have hk : ‖k‖ ≤ (Λ + 2) * (2 * ρ) := by
-      obtain ⟨x, -, h₁, h₂⟩ := hSk z₀ hz₀
-      obtain ⟨t₁, ht₁, e₁⟩ :=
-        exists_norm_sub_sub_smul_le_of_mem_insert_finiteCone (by positivity) h₁
-      obtain ⟨t₂, ht₂, e₂⟩ :=
-        exists_norm_sub_sub_smul_le_of_mem_insert_finiteCone (by positivity) h₂
-      have e₃ : ‖(t₁ - t₂) • v‖ ≤ 2 * ρ * Λ := by
-        rw [norm_smul, Real.norm_eq_abs]
-        exact mul_le_mul (abs_sub_le_iff.2 ⟨by linarith [ht₁.2, ht₂.1], by linarith [ht₁.1,
-          ht₂.2]⟩) hv (norm_nonneg v) (by positivity)
-      calc ‖k‖ = ‖(z₀ + k - (x - t₂ • v)) - (z₀ - (x - t₁ • v)) + (t₁ - t₂) • v‖ := by
-            congr 1; rw [sub_smul]; abel
-        _ ≤ ‖z₀ + k - (x - t₂ • v)‖ + ‖z₀ - (x - t₁ • v)‖ + ‖(t₁ - t₂) • v‖ :=
-            (norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)
-        _ ≤ (Λ + 2) * (2 * ρ) := by nlinarith [ht₁.2, ht₂.2]
+      obtain ⟨x, -, ⟨t₁, ht₁, e₁⟩, t₂, ht₂, e₂⟩ := hSk' z₀ hz₀
+      exact norm_le_of_norm_sub_sub_smul_le hv ht₁ ht₂ e₁ e₂
     refine (hT.eLpNorm_sub_comp_add_le hg.aestronglyMeasurable hp0 hp hS (by positivity) hSU hSkU
       hroom hc hk).trans_eq ?_
     rw [hK_def, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),

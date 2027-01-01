@@ -89,6 +89,13 @@ section CauchySchwarz
 
 variable {F : Type*} [NormedAddCommGroup F]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `(1 + ‖η‖²)^t = ((1 + ‖η‖²)^{t/2})²` in `ℝ≥0∞`. -/
+theorem ofReal_one_add_norm_sq_rpow_eq_sq (t : ℝ) (η : E) :
+    ENNReal.ofReal ((1 + ‖η‖ ^ 2) ^ t) = ENNReal.ofReal ((1 + ‖η‖ ^ 2) ^ (t / 2)) ^ 2 := by
+  rw [← ENNReal.ofReal_pow (by positivity), ← Real.rpow_mul_natCast (by positivity)]
+  norm_num
+
 /-- **Cauchy–Schwarz on the Fourier side, with a moment**:
 `∫ ‖ξ‖^k ‖G‖ ≤ (∫ (1 + ‖ξ‖²)^{k - s})^{1/2} (∫ (1 + ‖ξ‖²)^s ‖G‖²)^{1/2}`. -/
 theorem lintegral_pow_mul_enorm_le (s : ℝ) (k : ℕ) {G : E → F}
@@ -96,41 +103,17 @@ theorem lintegral_pow_mul_enorm_le (s : ℝ) (k : ℕ) {G : E → F}
     ∫⁻ ξ, ‖ξ‖ₑ ^ k * ‖G ξ‖ₑ ≤
       (∫⁻ ξ : E, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) - s))) ^ (1 / 2 : ℝ) *
         (∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2) ^ (1 / 2 : ℝ) := by
-  set a : E → ℝ≥0∞ := fun ξ ↦ ENNReal.ofReal (‖ξ‖ ^ k * (1 + ‖ξ‖ ^ 2) ^ (-s / 2)) with ha
-  set b : E → ℝ≥0∞ := fun ξ ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2)) * ‖G ξ‖ₑ with hb
-  have hab : ∀ ξ, ‖ξ‖ₑ ^ k * ‖G ξ‖ₑ = (a * b) ξ := fun ξ ↦ by
-    simp only [ha, hb, Pi.mul_apply]
-    rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), mul_assoc,
-      one_add_norm_sq_rpow_mul_rpow, show -s / 2 + s / 2 = 0 by ring, Real.rpow_zero, mul_one,
-      ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
-  have haM : AEMeasurable a volume := by fun_prop
-  have hbM : AEMeasurable b volume := (by fun_prop : Measurable fun ξ : E ↦
-    ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2))).aemeasurable.mul hG.eNorm
-  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq volume Real.HolderConjugate.two_two haM hbM
-  have ha2 : ∀ ξ, a ξ ^ (2 : ℝ) ≤ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) - s)) := fun ξ ↦ by
-    simp only [ha, ENNReal.rpow_two]
-    rw [← ENNReal.ofReal_pow (by positivity)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    have hpos : (0 : ℝ) < 1 + ‖ξ‖ ^ 2 := by positivity
-    have h1 : (‖ξ‖ ^ k) ^ 2 ≤ (1 + ‖ξ‖ ^ 2) ^ (k : ℝ) := by
-      rw [Real.rpow_natCast, ← pow_mul, mul_comm, pow_mul]
-      exact pow_le_pow_left₀ (by positivity) (by linarith) k
-    calc (‖ξ‖ ^ k * (1 + ‖ξ‖ ^ 2) ^ (-s / 2)) ^ 2
-        = (‖ξ‖ ^ k) ^ 2 * (1 + ‖ξ‖ ^ 2) ^ (-s) := by
-          rw [mul_pow, ← Real.rpow_mul_natCast hpos.le]
-          simp
-      _ ≤ (1 + ‖ξ‖ ^ 2) ^ (k : ℝ) * (1 + ‖ξ‖ ^ 2) ^ (-s) := by gcongr
-      _ = (1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) - s) := by
-          rw [one_add_norm_sq_rpow_mul_rpow, sub_eq_add_neg]
-  have hb2 : ∀ ξ, b ξ ^ (2 : ℝ) = ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2 := fun ξ ↦ by
-    simp only [hb, ENNReal.rpow_two]
-    rw [mul_pow, ← ENNReal.ofReal_pow (by positivity), ← Real.rpow_mul_natCast (by positivity)]
-    simp
-  rw [lintegral_congr hab]
-  refine h.trans ?_
-  simp only [hb2, one_div]
-  gcongr
-  exact ha2 _
+  have hw (t : ℝ) : AEMeasurable fun ξ : E ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ t) := by fun_prop
+  have hab (ξ : E) : ‖ξ‖ₑ ^ k * ‖G ξ‖ₑ ≤ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ ((k - s) / 2)) *
+      (ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2)) * ‖G ξ‖ₑ) := by
+    rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), one_add_norm_sq_rpow_mul_rpow,
+      ← add_div, sub_add_cancel, ← ofReal_norm ξ, ← ENNReal.ofReal_pow (norm_nonneg _),
+      Real.rpow_div_two_eq_sqrt _ (by positivity), Real.rpow_natCast]
+    gcongr
+    exact Real.le_sqrt_of_sq_le (by linarith)
+  refine (lintegral_mono hab).trans ?_
+  simpa [mul_pow, ← ofReal_one_add_norm_sq_rpow_eq_sq] using ENNReal.lintegral_mul_le_Lp_mul_Lq
+    volume Real.HolderConjugate.two_two (hw ((k - s) / 2)) ((hw (s / 2)).mul hG.eNorm)
 
 /-- **Moments of functions in `L²((1 + ‖ξ‖²)^s dξ)` are integrable**: if
 `∫ (1 + ‖ξ‖²)^s ‖G‖² < ∞` and `dim E < 2(s - k)`, then `‖ξ‖^k ‖G(ξ)‖` is integrable. -/
@@ -140,15 +123,12 @@ theorem integrable_pow_mul_of_lintegral_lt_top {s : ℝ} {G : E → F}
     (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - k)) :
     Integrable (fun ξ ↦ ‖ξ‖ ^ k * ‖G ξ‖) := by
   refine ⟨((continuous_norm.pow k).aestronglyMeasurable).mul hG.norm, ?_⟩
-  rw [hasFiniteIntegral_iff_eNorm]
-  have he : ∀ ξ, ‖‖ξ‖ ^ k * ‖G ξ‖‖ₑ = ‖ξ‖ₑ ^ k * ‖G ξ‖ₑ := fun ξ ↦ by
-    rw [eNorm_mul, eNorm_pow, eNorm_norm, eNorm_norm]
-  simp_rw [he]
-  refine (lintegral_pow_mul_enorm_le s k hG).trans_lt (ENNReal.mul_lt_top ?_ ?_)
-  · refine ENNReal.rpow_lt_top_of_nonneg (by norm_num) ?_
-    have := lintegral_one_add_norm_sq_rpow_neg_lt_top (E := E) (s := s - k) hs
-    simpa using this.ne
-  · exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) hfin
+  simp only [hasFiniteIntegral_iff_eNorm, eNorm_mul, eNorm_pow, eNorm_norm]
+  have h := lintegral_one_add_norm_sq_rpow_neg_lt_top (E := E) hs
+  rw [neg_sub] at h
+  exact (lintegral_pow_mul_enorm_le s k hG).trans_lt (ENNReal.mul_lt_top
+    (ENNReal.rpow_lt_top_of_nonneg (by norm_num) h.ne)
+    (ENNReal.rpow_lt_top_of_nonneg (by norm_num) hfin))
 
 end CauchySchwarz
 

@@ -14,11 +14,7 @@ namespace ENNReal
 theorem le_rpow_half_mul_of_sq_le {x A y : ℝ≥0∞} (h : x ^ 2 ≤ A * y ^ 2) :
     x ≤ A ^ (1 / 2 : ℝ) * y := by
   refine (ENNReal.pow_le_pow_left_iff two_ne_zero).1 (h.trans_eq ?_)
-  rw [mul_pow]
-  have ha : (A ^ (1 / 2 : ℝ)) ^ (2 : ℕ) = A := by
-    rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-    norm_num
-  rw [ha]
+  rw [mul_pow, rpow_half_sq]
 
 
 /-- A weighted sum of one-sided shifts is bounded by the mass of the weights
@@ -30,19 +26,13 @@ theorem tsum_weighted_shift_mul_sq_le (a b c : ℕ → ℝ≥0∞) :
   have hshift (k : ℕ) : (∑' j, a j * b (j + k)) ≤ P ^ (1 / 2 : ℝ) := by
     have hb := tsum_comp_le_tsum_of_injective
       (f := fun j : ℕ ↦ j + k) (fun _ _ h ↦ Nat.add_right_cancel h) (fun j ↦ b j ^ 2)
-    have hd := (tsum_mul_sq_le a (fun j ↦ b (j + k))).trans (mul_le_mul_right hb _)
-    refine (ENNReal.pow_le_pow_left_iff two_ne_zero).1 (hd.trans_eq ?_)
-    rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-    norm_num [P]
+    refine (ENNReal.pow_le_pow_left_iff two_ne_zero).1 ?_
+    rw [rpow_half_sq]
+    exact (tsum_mul_sq_le a fun j ↦ b (j + k)).trans (mul_le_mul_right hb _)
   calc
     _ ≤ (∑' k, c k * P ^ (1 / 2 : ℝ)) ^ 2 :=
       pow_le_pow_left (tsum_le_tsum fun k ↦ mul_le_mul_right (hshift k) _) 2
-    _ = _ := by
-      rw [ENNReal.tsum_mul_right, mul_pow]
-      have hP : (P ^ (1 / 2 : ℝ)) ^ (2 : ℕ) = P := by
-        rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-        norm_num
-      rw [hP]
+    _ = _ := by rw [ENNReal.tsum_mul_right, mul_pow, rpow_half_sq]
 
 /-- The square sum of finite window sums is controlled by the maximum
 window size and the maximum number of windows containing a fixed index. -/

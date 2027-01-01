@@ -74,6 +74,16 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
   {μ : Measure E} {Ω Ω' : Opens E} {u v : E → F}
 
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- The divergence of `φ (v ⊗ c)` is `(∂_v φ) c`. -/
+theorem fieldDiv_smul_tensor {φ : E → ℝ} {x : E} (hφ : DifferentiableAt ℝ φ x) (v : E) (c : F) :
+    fieldDiv (fun y ↦ φ y • HSHom.tensor v c) x = fderiv ℝ φ x v • c := by
+  rw [fieldDiv_eq_sum (stdOrthonormalBasis ℝ E), (hφ.hasFDerivAt.smul_const _).fderiv]
+  conv_rhs => rw [← (stdOrthonormalBasis ℝ E).sum_repr' v, map_sum, Finset.sum_smul]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [ContinuousLinearMap.smulRight_apply, map_smul, HSHom.eval_tensor, smul_smul, map_smul,
+    smul_eq_mul, mul_comm, real_inner_comm]
+
 /-! ### The functional and its measure -/
 
 /-- The distributional gradient of `u` on `Ω`, as the linear functional `Φ ↦ -∫_Ω ⟪u, div Φ⟫ dμ` on
@@ -167,11 +177,8 @@ theorem gradFunctional_congr_ae (h : u =ᵐ[μ.restrict Ω] v) :
   by_cases hu : LocallyIntegrableOn u Ω μ
   · have hv : LocallyIntegrableOn v Ω μ := (locallyIntegrableOn_congr h).1 hu
     refine LinearMap.ext fun Φ ↦ ?_
-    rw [gradFunctional_apply hu, gradFunctional_apply hv]
-    congr 1
-    refine integral_congr_ae ?_
-    filter_upwards [h] with x hx
-    rw [hx]
+    rw [gradFunctional_apply hu, gradFunctional_apply hv,
+      integral_congr_ae (h.mono fun x hx ↦ congrArg (⟪·, fieldDiv Φ x⟫) hx)]
   · have hv : ¬LocallyIntegrableOn v Ω μ := fun hv ↦ hu ((locallyIntegrableOn_congr h).2 hv)
     rw [gradFunctional, gradFunctional, dite_eq_right hu, dite_eq_right hv]
 
@@ -317,19 +324,11 @@ theorem setIntegral_fderiv_smul_eq (hu : MemBV μ Ω u) (φ : 𝓓(Ω, ℝ)) (v 
     exact ((HSHom.eval v).integrable_comp hu.integrable_gradDensity).bdd_smul C
       φ.continuous.aestronglyMeasurable (.of_forall hC)
   refine ext_inner_left ℝ fun c ↦ ?_
-  let T : ℝ →L[ℝ] HSHom E F := ContinuousLinearMap.toSpanSingleton ℝ (HSHom.tensor v c)
-  let Φ : 𝓓(Ω, HSHom E F) := TestFunction.postcompCLM T φ
+  let Φ : 𝓓(Ω, HSHom E F) := TestFunction.postcompCLM
+    (ContinuousLinearMap.toSpanSingleton ℝ (HSHom.tensor v c)) φ
   have hΦ (x : E) : Φ x = φ x • HSHom.tensor v c := rfl
-  have hdiv (x : E) : fieldDiv Φ x = fderiv ℝ φ x v • c := by
-    have h1 : fderiv ℝ Φ x = T ∘L fderiv ℝ φ x :=
-      T.hasFDerivAt.comp x (φ.contDiff.differentiable (by simp) x).hasFDerivAt |>.fderiv
-    rw [fieldDiv_eq_sum (stdOrthonormalBasis ℝ E), h1]
-    simp only [ContinuousLinearMap.comp_apply, T, ContinuousLinearMap.toSpanSingleton_apply,
-      map_smul, HSHom.eval_tensor, smul_smul, ← Finset.sum_smul]
-    congr 1
-    conv_rhs => rw [← (stdOrthonormalBasis ℝ E).sum_repr' v, map_sum]
-    exact Finset.sum_congr rfl fun i _ ↦ by
-      rw [map_smul, smul_eq_mul, mul_comm, real_inner_comm]
+  have hdiv (x : E) : fieldDiv Φ x = fderiv ℝ φ x v • c :=
+    fieldDiv_smul_tensor (φ.contDiff.differentiable (by simp) x) v c
   have h := hu.integral_inner_fieldDiv_eq Φ
   simp only [hdiv, hΦ, real_inner_smul_right, HSHom.inner_tensor] at h
   rw [inner_neg_right, ← integral_inner hi, ← integral_inner hj]
