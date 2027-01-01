@@ -37,48 +37,127 @@ namespace Moser
 
 /-- The pointwise inequality behind the energy estimate: with `X = η u^{(s−2)/2} |∇u|` and
 `Y = u^{s/2}`, the negative term `−(1−s) lam X²` absorbs the products `X Y`. -/
-private theorem energy_pointwise {e lam Lam B η m w p DD DE Db g : ℝ} (hη0 : 0 ≤ η) (he : 0 < e)
+theorem energy_pointwise {e lam Lam B η m w p DD DE Db g : ℝ} (hη0 : 0 ≤ η) (he : 0 < e)
     (hlam : 0 < lam) (hw : 0 < w) (hD : lam * p ^ 2 ≤ DD) (hE : DE ≤ 2 * η * g * (Lam * p))
     (hb : Db ≤ p * B) (hm : 2 * g * Lam + η * B ≤ m) (hp : 0 ≤ p) :
     η ^ 2 * (-e * w ^ (-e - 1) * DD) + w ^ (-e) * DE + η ^ 2 * (w ^ (-e) * Db) ≤
       -(e * lam / 2) * (η ^ 2 * (w ^ (-e - 1) * p ^ 2)) +
         m ^ 2 / (2 * (e * lam)) * w ^ (1 - e) := by
-  have hwe : 0 < w ^ (-e) := by positivity
-  have hw1 : 0 < w ^ (-e - 1) := by positivity
-  have hw2 : 0 < w ^ (1 - e) := by positivity
-  have hprod : w ^ (-e - 1) * w ^ (1 - e) = w ^ (-e) * w ^ (-e) := by
-    rw [← Real.rpow_add hw, ← Real.rpow_add hw]
-    congr 1
-    ring
-  have h1 : η ^ 2 * (-e * w ^ (-e - 1) * DD) ≤ -(e * lam) * (η ^ 2 * (w ^ (-e - 1) * p ^ 2)) := by
-    have := mul_le_mul_of_nonneg_left hD (by positivity : 0 ≤ η ^ 2 * (e * w ^ (-e - 1)))
-    linarith
-  have h2 : w ^ (-e) * DE + η ^ 2 * (w ^ (-e) * Db) ≤ m * (η * w ^ (-e) * p) := by
-    have h3 := mul_le_mul_of_nonneg_left hE hwe.le
-    have h4 := mul_le_mul_of_nonneg_left hb (by positivity : 0 ≤ η ^ 2 * w ^ (-e))
-    have h5 := mul_le_mul_of_nonneg_right hm (by positivity : 0 ≤ η * w ^ (-e) * p)
-    linarith
   have hc : 0 < e * lam := by positivity
+  set v := w ^ (1 - e)
+  have hv : 0 < v := by positivity
+  rw [show -e = 1 - e - 1 by ring, Real.rpow_sub_one hw.ne', Real.rpow_sub_one hw.ne',
+    show w ^ (1 - e) = v from rfl]
+  have h1 := mul_le_mul_of_nonneg_left hD (by positivity : 0 ≤ η ^ 2 * (e * (v / w / w)))
+  have h2 := mul_le_mul_of_nonneg_left hE (by positivity : 0 ≤ v / w)
+  have h3 := mul_le_mul_of_nonneg_left hb (by positivity : 0 ≤ η ^ 2 * (v / w))
+  have h4 := mul_le_mul_of_nonneg_right hm (by positivity : 0 ≤ η * (v / w) * p)
   -- Young's inequality
-  have h3 : m * (η * w ^ (-e) * p) ≤ e * lam / 2 * (η ^ 2 * (w ^ (-e - 1) * p ^ 2)) +
-      m ^ 2 / (2 * (e * lam)) * w ^ (1 - e) := by
-    set X := √(w ^ (-e - 1))
-    set Y := √(w ^ (1 - e))
-    have hX : X ^ 2 = w ^ (-e - 1) := Real.sq_sqrt hw1.le
-    have hY : Y ^ 2 = w ^ (1 - e) := Real.sq_sqrt hw2.le
-    have hXY : X * Y = w ^ (-e) := by
-      rw [← Real.sqrt_mul hw1.le, hprod, Real.sqrt_mul_self hwe.le]
-    rw [← hX, ← hY, ← hXY]
-    have h6 : 0 ≤ (e * lam * (η * X * p) - m * Y) ^ 2 / (2 * (e * lam)) := by positivity
-    have h7 : (e * lam * (η * X * p) - m * Y) ^ 2 / (2 * (e * lam)) =
-        e * lam / 2 * (η ^ 2 * (X ^ 2 * p ^ 2)) + m ^ 2 / (2 * (e * lam)) * Y ^ 2 -
-          m * (η * (X * Y) * p) := by
-      field_simp
-      ring
-    linarith
+  have h5 : 0 ≤ v * (e * lam * (η * p / w) - m) ^ 2 / (2 * (e * lam)) := by positivity
+  have h6 : v * (e * lam * (η * p / w) - m) ^ 2 / (2 * (e * lam)) =
+      e * lam / 2 * (η ^ 2 * (v / w / w * p ^ 2)) + m ^ 2 / (2 * (e * lam)) * v -
+        m * (η * (v / w) * p) := by
+    field_simp
+    ring
   linarith
 
 variable {d : ℕ+}
+
+/-- Nonpositive powers of a function `u ≥ a > 0` are bounded: `|u^r| ≤ a^r` a.e. for `r ≤ 0`. -/
+theorem ae_norm_rpow_le_of_ae_ge {α : Type*} [MeasurableSpace α] {ν : Measure α} {u : α → ℝ}
+    {a r : ℝ} (ha : 0 < a) (hua : ∀ᵐ y ∂ν, a ≤ u y) (hr : r ≤ 0) :
+    ∀ᵐ y ∂ν, ‖u y ^ r‖ ≤ a ^ r := hua.mono fun y hy ↦ by
+  rw [Real.norm_of_nonneg (Real.rpow_nonneg (ha.le.trans hy) _)]
+  exact Real.rpow_le_rpow_of_nonpos ha hy hr
+
+/-- Powers `u^r`, `r ≤ 1`, of an integrable function `u ≥ a > 0` are integrable. -/
+theorem integrable_rpow_of_ae_ge {α : Type*} [MeasurableSpace α] {ν : Measure α}
+    {u : α → ℝ} (hu : Integrable u ν) {a r : ℝ} (ha : 0 < a)
+    (hua : ∀ᵐ y ∂ν, a ≤ u y) (hr : r ≤ 1) : Integrable (fun y ↦ u y ^ r) ν :=
+  (hu.bdd_mul (hu.1.aemeasurable.pow_const (r - 1)).aestronglyMeasurable
+    (ae_norm_rpow_le_of_ae_ge ha hua (sub_nonpos.2 hr))).congr (hua.mono fun y hy ↦ by
+      have h0 : u y ≠ 0 := (ha.trans_le hy).ne'
+      simp only [Real.rpow_sub_one h0, div_mul_cancel₀ _ h0])
+
+/-- **The energy inequality for small powers of supersolutions, with a cutoff**: if `u ≥ a > 0` is a
+supersolution in `Ω` and `0 < e ≤ 1`, then
+`∫ η² u^{−e−1} |∇u|² ≤ (m / (e lam))² ∫ u^{1−e}` for every cutoff `0 ≤ η ≤ 1` in `Ω` with
+`2 |∇η| |Lam| + B ≤ m`. Both integrals are finite. -/
+theorem integral_sq_mul_rpow_mul_le_of_isWeakSupersolution
+    {Ω : Opens (EuclideanSpace ℝ (Fin d))} (hΩ : volume (Ω : Set (EuclideanSpace ℝ (Fin d))) ≠ ⊤)
+    {A : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)}
+    {b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} {u η : EuclideanSpace ℝ (Fin d) → ℝ}
+    {lam Lam B a e m : ℝ} (hlam : 0 < lam) (hu : IsWeakSupersolution Ω A b 0 0 u)
+    (hA : IsEllipticWithDrift Ω lam Lam B A b) (ha : 0 < a)
+    (hua : ∀ᵐ y ∂volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))), a ≤ u y) (he : 0 < e)
+    (hη : ContDiff ℝ ∞ η) (hηc : HasCompactSupport η) (hηΩ : tsupport η ⊆ Ω)
+    (hηI : ∀ y, η y ∈ Icc (0 : ℝ) 1) (hm : ∀ y, 2 * ‖fderiv ℝ η y‖ * |Lam| + B ≤ m) :
+    Integrable (fun y ↦ η y ^ 2 * (u y ^ (-e - 1) * ‖weakFDeriv volume Ω u y‖ ^ 2))
+        (volume.restrict Ω) ∧
+      ∫ y in Ω, η y ^ 2 * (u y ^ (-e - 1) * ‖weakFDeriv volume Ω u y‖ ^ 2) ≤
+        (m / (e * lam)) ^ 2 * ∫ y in Ω, u y ^ (1 - e) := by
+  set ν := volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))
+  have : IsFiniteMeasure ν := isFiniteMeasure_restrict.2 hΩ
+  have hupow (r : ℝ) : AEStronglyMeasurable (fun y ↦ u y ^ r) ν :=
+    (hu.1.aestronglyMeasurable.aemeasurable.pow_const r).aestronglyMeasurable
+  have hbdd {r : ℝ} (hr : r ≤ 0) := ae_norm_rpow_le_of_ae_ge ha hua hr
+  have hηb : ∀ᵐ y ∂ν, ‖η y ^ 2‖ ≤ 1 := ae_of_all _ fun y ↦ by
+    rw [Real.norm_of_nonneg (by positivity)]
+    exact pow_le_one₀ (hηI y).1 (hηI y).2
+  have hηm : AEStronglyMeasurable (fun y ↦ η y ^ 2) ν :=
+    (hη.continuous.pow 2).aestronglyMeasurable
+  have hφc := hηc.comp_left (g := fun t : ℝ ↦ t ^ 2) (by simp)
+  -- the weak inequality with the test function `η² u^{−e}`
+  have htest := hu.integral_comp_nonneg hΩ hA.elliptic hA.aestronglyMeasurable_drift hA.drift_le
+    hua (k := fun t ↦ t ^ (-e)) (k' := fun t ↦ -e * t ^ (-e - 1)) (C := e * a ^ (-e - 1))
+    (fun t ht ↦ Real.hasDerivAt_rpow_const (Or.inl (ha.trans_le ht).ne'))
+    (continuousOn_const.mul (continuousOn_id.rpow_const fun t ht ↦ Or.inl (ha.trans_le ht).ne'))
+    (fun t ht ↦ by
+      rw [abs_mul, abs_neg, abs_of_pos he, abs_of_nonneg (Real.rpow_nonneg (ha.le.trans ht) _)]
+      exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos ha ht (by linarith)) he.le)
+    (fun t ht ↦ Real.rpow_nonneg (ha.le.trans ht) _) (φ := fun y ↦ η y ^ 2) (hη.pow 2) hφc
+    ((tsupport_comp_subset (g := fun t : ℝ ↦ t ^ 2) (by simp) η).trans hηΩ)
+    (fun y ↦ sq_nonneg _)
+  set Du := weakFDeriv volume Ω u
+  have hDuL : MemLp Du 2 ν := hu.1.memLp_weakFDeriv le_rfl
+  -- integrability
+  have hI1 := (((hA.elliptic.integrable_flux hu.1 hDuL).bdd_mul (hupow (-e - 1))
+    (hbdd (by linarith))).const_mul (-e)).bdd_mul hηm hηb
+  have hI2 := (hA.elliptic.integrable_flux hu.1 ((((hη.pow 2).continuous_fderiv
+    (by simp)).memLp_of_hasCompactSupport (hφc.fderiv ℝ)).restrict _)).bdd_mul (hupow (-e))
+      (hbdd (by linarith))
+  have hI3 := (((memLp_drift hA.aestronglyMeasurable_drift hA.drift_le hu.1).integrable
+    one_le_two).bdd_mul (hupow (-e)) (hbdd (by linarith))).bdd_mul hηm hηb
+  simp only [← mul_assoc (-e)] at hI1
+  have hJ1 : Integrable (fun y ↦ η y ^ 2 * (u y ^ (-e - 1) * ‖Du y‖ ^ 2)) ν :=
+    (((hDuL.integrable_norm_pow two_ne_zero)).bdd_mul (hupow _)
+      (hbdd (by linarith))).bdd_mul hηm hηb
+  have hJ2 : Integrable (fun y ↦ u y ^ (1 - e)) ν :=
+    integrable_rpow_of_ae_ge (hu.1.memLp.integrable one_le_two) ha hua (by linarith)
+  refine ⟨hJ1, ?_⟩
+  -- the pointwise inequality, integrated
+  have h1 := htest.trans (integral_mono_ae ((hI1.add hI2).add hI3)
+    ((hJ1.const_mul (-(e * lam / 2))).add (hJ2.const_mul (m ^ 2 / (2 * (e * lam))))) ?_)
+  · rw [Pi.add_def, integral_add (hJ1.const_mul _) (hJ2.const_mul _), integral_const_mul,
+      integral_const_mul] at h1
+    refine le_of_mul_le_mul_left ?_ (by positivity : 0 < e * lam / 2)
+    rw [show e * lam / 2 * ((m / (e * lam)) ^ 2 * ∫ y, u y ^ (1 - e) ∂ν) =
+      m ^ 2 / (2 * (e * lam)) * ∫ y, u y ^ (1 - e) ∂ν by field_simp]
+    linarith
+  filter_upwards [hua, hA.elliptic.ae_mul_sq_le_weakFDeriv_apply u, hA.elliptic.upper, hA.drift_le]
+    with y h1 h2 h3 h4
+  have hflux := (A y).le_of_opNorm_le (h3.trans (le_abs_self _)) (weakGrad Ω u y)
+  rw [norm_weakGrad] at hflux
+  have hη0 := (hηI y).1
+  refine energy_pointwise (Lam := |Lam|) (B := B) (g := ‖fderiv ℝ η y‖) hη0 he hlam
+    (ha.trans_le h1) h2 ?_ ((le_abs_self _).trans ((Du y).le_opNorm_of_le h4))
+    ((add_le_add le_rfl (mul_le_of_le_one_left hA.bound_nonneg (hηI y).2)).trans (hm y))
+    (norm_nonneg _)
+  · have hDφ : fderiv ℝ (fun y ↦ η y ^ 2) y = (2 * η y) • fderiv ℝ η y := by
+      simpa using ((hη.differentiable (by simp)) y).hasFDerivAt.pow 2 |>.fderiv
+    rw [hDφ, smul_apply, smul_eq_mul, mul_assoc (2 * η y)]
+    exact mul_le_mul_of_nonneg_left ((le_abs_self _).trans ((fderiv ℝ η y).le_opNorm_of_le hflux))
+      (by positivity)
 
 /-- **The energy estimate for small powers of supersolutions**: if `u ≥ a > 0` is a supersolution in
 `B_R(x)` and `0 ≤ s < 1`, then
@@ -100,150 +179,39 @@ theorem exists_lintegral_rpow_mul_le_of_isWeakSupersolution (d : ℕ+) {lam : �
   refine ⟨((2 * C₀ * |Lam| + |κ|) / lam) ^ 2, by positivity,
     fun {A b u B ρ R a s x} hu hA hκ ha hua hs0 hs1 hρ hρR ↦ ?_⟩
   obtain ⟨η, hη, hηc, hηR, hη1, hηI, hDη⟩ := hcut x hρ.le hρR
-  have hR : 0 < R := hρ.trans hρR
   have hδ : 0 < R - ρ := sub_pos.2 hρR
-  set U : Opens (EuclideanSpace ℝ (Fin d)) := ⟨ball x R, isOpen_ball⟩ with hU
-  set ν := volume.restrict (ball x R) with hν
-  have hUt : volume (U : Set (EuclideanSpace ℝ (Fin d))) ≠ ⊤ := measure_ball_lt_top.ne
-  have : IsFiniteMeasure ν := isFiniteMeasure_restrict.2 hUt
-  set e := 1 - s with he
-  have he0 : 0 < e := by linarith
-  have hum : AEMeasurable u ν := hu.1.aestronglyMeasurable.aemeasurable
-  have hupow (r : ℝ) : AEStronglyMeasurable (fun y ↦ u y ^ r) ν :=
-    (hum.pow_const r).aestronglyMeasurable
-  have hbdd {r : ℝ} (hr : r ≤ 0) : ∀ᵐ y ∂ν, ‖u y ^ r‖ ≤ a ^ r := hua.mono fun y hy ↦ by
-    have h0 : 0 < u y := ha.trans_le hy
-    rw [Real.norm_of_nonneg (by positivity)]
-    exact Real.rpow_le_rpow_of_nonpos ha hy hr
-  have hηb : ∀ᵐ y ∂ν, ‖η y ^ 2‖ ≤ 1 := ae_of_all _ fun y ↦ by
-    rw [Real.norm_of_nonneg (by positivity)]
-    exact pow_le_one₀ (hηI y).1 (hηI y).2
-  have hηm : AEStronglyMeasurable (fun y ↦ η y ^ 2) ν :=
-    (hη.continuous.pow 2).aestronglyMeasurable
-  -- the weak inequality with the test function `η² u^{s−1}`
-  have htest := hu.integral_comp_nonneg hUt hA.elliptic hA.aestronglyMeasurable_drift hA.drift_le
-    hua (k := fun t ↦ t ^ (-e)) (k' := fun t ↦ -e * t ^ (-e - 1)) (C := e * a ^ (-e - 1))
-    (fun t ht ↦ Real.hasDerivAt_rpow_const (Or.inl (ha.trans_le ht).ne'))
-    (continuousOn_const.mul (continuousOn_id.rpow_const fun t ht ↦ Or.inl (ha.trans_le ht).ne'))
-    (fun t ht ↦ by
-      have h0 : 0 < t := ha.trans_le ht
-      rw [abs_mul, abs_neg, abs_of_pos he0, abs_of_pos (by positivity)]
-      exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos ha ht (by linarith)) he0.le)
-    (fun t ht ↦ Real.rpow_nonneg (ha.le.trans ht) _) (φ := fun y ↦ η y ^ 2) (hη.pow 2)
-    (hηc.comp_left (g := fun t : ℝ ↦ t ^ 2) (by simp))
-    ((tsupport_comp_subset (g := fun t : ℝ ↦ t ^ 2) (by simp) η).trans hηR)
-    (fun y ↦ sq_nonneg _)
-  have hDφ (y : EuclideanSpace ℝ (Fin d)) :
-      fderiv ℝ (fun y ↦ η y ^ 2) y = (2 * η y) • fderiv ℝ η y := by
-    have := ((hη.differentiable (by simp)) y).hasFDerivAt.pow 2
-    simpa using this.fderiv
-  set Du := weakFDeriv volume U u with hDu
-  have hDuL : MemLp Du 2 ν := hu.1.memLp_weakFDeriv le_rfl
-  set m := (2 * C₀ * |Lam| + |κ|) / (R - ρ) with hm
-  have hm0 : 0 ≤ m := by positivity
-  -- integrability
-  have hI1 : Integrable (fun y ↦ Du y (A y (weakGrad U u y))) ν :=
-    hA.elliptic.integrable_flux hu.1 hDuL
-  have hφc := hηc.comp_left (g := fun t : ℝ ↦ t ^ 2) (by simp)
-  have hDφL : MemLp (fderiv ℝ fun y ↦ η y ^ 2) 2 ν :=
-    (((hη.pow 2).continuous_fderiv (by simp)).memLp_of_hasCompactSupport
-      (hφc.fderiv ℝ)).restrict _
-  have hI2 := hA.elliptic.integrable_flux hu.1 hDφL
-  have hI3 : Integrable (fun y ↦ Du y (b y)) ν :=
-    (memLp_drift hA.aestronglyMeasurable_drift hA.drift_le hu.1).integrable one_le_two
-  have hI : Integrable (fun y ↦ η y ^ 2 * (-e * u y ^ (-e - 1) * Du y (A y (weakGrad U u y))) +
-      u y ^ (-e) * fderiv ℝ (fun y ↦ η y ^ 2) y (A y (weakGrad U u y)) +
-      η y ^ 2 * (u y ^ (-e) * Du y (b y))) ν := by
-    refine ((Integrable.bdd_mul ?_ hηm hηb).add (hI2.bdd_mul (hupow _) (hbdd (by linarith)))).add
-      ((hI3.bdd_mul (hupow _) (hbdd (by linarith))).bdd_mul hηm hηb)
-    have := (hI1.bdd_mul (hupow (-e - 1)) (hbdd (by linarith))).const_mul (-e)
-    simpa only [mul_assoc] using this
-  have hJ1 : Integrable (fun y ↦ η y ^ 2 * (u y ^ (-e - 1) * ‖Du y‖ ^ 2)) ν :=
-    (((hDuL.integrable_norm_pow two_ne_zero)).bdd_mul (hupow _)
-      (hbdd (by linarith))).bdd_mul hηm hηb
-  have hJ2 : Integrable (fun y ↦ u y ^ (1 - e)) ν := by
-    refine ((integrable_const (1 : ℝ)).add (hu.1.memLp.integrable one_le_two)).mono'
-      (hupow _) (hua.mono fun y hy ↦ ?_)
-    have h0 : 0 < u y := ha.trans_le hy
-    rw [Real.norm_of_nonneg (by positivity)]
-    change _ ≤ 1 + u y
-    rcases le_total (u y) 1 with h1 | h1
-    · linarith [Real.rpow_le_one h0.le h1 (by linarith : 0 ≤ 1 - e)]
-    · have := Real.rpow_le_rpow_of_exponent_le h1 (by linarith : 1 - e ≤ 1)
-      rw [Real.rpow_one] at this
-      linarith
-  -- the pointwise inequality
-  have hpt : ∀ᵐ y ∂ν, η y ^ 2 * (-e * u y ^ (-e - 1) * Du y (A y (weakGrad U u y))) +
-      u y ^ (-e) * fderiv ℝ (fun y ↦ η y ^ 2) y (A y (weakGrad U u y)) +
-      η y ^ 2 * (u y ^ (-e) * Du y (b y)) ≤
-        -(e * lam / 2) * (η y ^ 2 * (u y ^ (-e - 1) * ‖Du y‖ ^ 2)) +
-          m ^ 2 / (2 * (e * lam)) * u y ^ (1 - e) := by
-    filter_upwards [hua, hA.elliptic.lower, hA.elliptic.upper, hA.drift_le] with y h1 h2 h3 h4
-    have hflux : ‖A y (weakGrad U u y)‖ ≤ |Lam| * ‖Du y‖ := by
-      refine ((A y).le_opNorm _).trans ?_
-      rw [norm_weakGrad]
-      exact mul_le_mul_of_nonneg_right (h3.trans (le_abs_self _)) (norm_nonneg _)
-    refine energy_pointwise (Lam := |Lam|) (B := B) (g := ‖fderiv ℝ η y‖) (hηI y).1 he0 hlam
-      (ha.trans_le h1) ?_ ?_ ?_ ?_ (norm_nonneg _)
-    · have := h2 (weakGrad U u y)
-      rwa [real_inner_comm, inner_weakGrad, norm_weakGrad] at this
-    · rw [hDφ, smul_apply, smul_eq_mul, mul_assoc]
-      have h5 := (le_abs_self _).trans ((fderiv ℝ η y).le_opNorm (A y (weakGrad U u y)))
-      have h6 := h5.trans (mul_le_mul_of_nonneg_left hflux (norm_nonneg _))
-      have h7 := mul_le_mul_of_nonneg_left h6 (by linarith [(hηI y).1] : 0 ≤ 2 * η y)
-      linarith
-    · exact (le_abs_self _).trans (((Du y).le_opNorm _).trans
-        (mul_le_mul_of_nonneg_left h4 (norm_nonneg _)))
-    · have h5 : 2 * ‖fderiv ℝ η y‖ * |Lam| ≤ 2 * (C₀ / (R - ρ)) * |Lam| := by
-        gcongr
-        exact hDη y
-      have h6 : η y * B ≤ |κ| / (R - ρ) := by
-        refine (mul_le_of_le_one_left hA.bound_nonneg (hηI y).2).trans ?_
-        rw [le_div_iff₀ hδ]
-        exact ((mul_le_mul_of_nonneg_left (by linarith) hA.bound_nonneg).trans hκ).trans
-          (le_abs_self _)
-      refine (add_le_add h5 h6).trans_eq ?_
-      rw [hm]
-      ring
-  -- the integral inequality
-  have hc : 0 < e * lam := by positivity
-  have hmain : ∫ y, η y ^ 2 * (u y ^ (-e - 1) * ‖Du y‖ ^ 2) ∂ν ≤
-      (m / (e * lam)) ^ 2 * ∫ y, u y ^ (1 - e) ∂ν := by
-    have h1 : 0 ≤ ∫ y, (-(e * lam / 2) * (η y ^ 2 * (u y ^ (-e - 1) * ‖Du y‖ ^ 2)) +
-        m ^ 2 / (2 * (e * lam)) * u y ^ (1 - e)) ∂ν :=
-      htest.trans (integral_mono_ae hI ((hJ1.const_mul _).add (hJ2.const_mul _)) hpt)
-    rw [integral_add (hJ1.const_mul _) (hJ2.const_mul _), integral_const_mul,
-      integral_const_mul] at h1
-    have h2 : e * lam / 2 * ∫ y, η y ^ 2 * (u y ^ (-e - 1) * ‖Du y‖ ^ 2) ∂ν ≤
-        e * lam / 2 * ((m / (e * lam)) ^ 2 * ∫ y, u y ^ (1 - e) ∂ν) := by
-      have h3 : e * lam / 2 * ((m / (e * lam)) ^ 2 * ∫ y, u y ^ (1 - e) ∂ν) =
-          m ^ 2 / (2 * (e * lam)) * ∫ y, u y ^ (1 - e) ∂ν := by
-        field_simp
-      rw [h3]
-      linarith
-    exact le_of_mul_le_mul_left h2 (by positivity)
-  -- integrals in `[0, ∞]`
-  have hJ1n : 0 ≤ᵐ[ν] fun y ↦ η y ^ 2 * (u y ^ (-e - 1) * ‖Du y‖ ^ 2) := hua.mono fun y hy ↦ by
-    have h0 : 0 < u y := ha.trans_le hy
-    change 0 ≤ _
-    positivity
-  have hJ2n : 0 ≤ᵐ[ν] fun y ↦ u y ^ (1 - e) := hua.mono fun y hy ↦
-    Real.rpow_nonneg (ha.le.trans hy) _
-  have hs1e : 1 - e = s := by rw [he]; ring
+  have he0 : 0 < 1 - s := by linarith
+  have hm (y : EuclideanSpace ℝ (Fin d)) :
+      2 * ‖fderiv ℝ η y‖ * |Lam| + B ≤ (2 * C₀ * |Lam| + |κ|) / (R - ρ) := by
+    rw [le_div_iff₀ hδ, add_mul, mul_right_comm]
+    refine add_le_add ?_ (((mul_le_mul_of_nonneg_left (by linarith) hA.bound_nonneg).trans
+      hκ).trans (le_abs_self _))
+    have := (le_div_iff₀ hδ).1 (hDη y)
+    rw [mul_assoc 2]
+    gcongr
+  have : IsFiniteMeasure (volume.restrict (ball x R)) :=
+    isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
+  obtain ⟨hJ1, hmain⟩ := integral_sq_mul_rpow_mul_le_of_isWeakSupersolution measure_ball_lt_top.ne
+    hlam hu hA ha hua he0 hη hηc hηR hηI hm
+  have hJ2 := integrable_rpow_of_ae_ge (hu.1.memLp.integrable one_le_two) ha hua hs1.le
+  rw [show -(1 - s) - 1 = s - 2 by ring] at hJ1 hmain
+  rw [sub_sub_cancel] at hmain
+  set Du := weakFDeriv volume ⟨ball x R, isOpen_ball⟩ u
+  have hu0 := hua.mono fun y hy ↦ ha.trans_le hy
   calc ∫⁻ y in ball x ρ, ENNReal.ofReal (u y ^ (s - 2) * ‖Du y‖ ^ 2)
-      ≤ ∫⁻ y in ball x ρ, ENNReal.ofReal (η y ^ 2 * (u y ^ (-e - 1) * ‖Du y‖ ^ 2)) := by
-        refine le_of_eq (setLIntegral_congr_fun measurableSet_ball fun y hy ↦ ?_)
-        rw [hη1 y hy, one_pow, one_mul, show s - 2 = -e - 1 by rw [he]; ring]
-    _ ≤ ∫⁻ y, ENNReal.ofReal (η y ^ 2 * (u y ^ (-e - 1) * ‖Du y‖ ^ 2)) ∂ν :=
+      = ∫⁻ y in ball x ρ, ENNReal.ofReal (η y ^ 2 * (u y ^ (s - 2) * ‖Du y‖ ^ 2)) :=
+        setLIntegral_congr_fun measurableSet_ball fun y hy ↦ by
+          rw [hη1 y hy, one_pow, one_mul]
+    _ ≤ ∫⁻ y in ball x R, ENNReal.ofReal (η y ^ 2 * (u y ^ (s - 2) * ‖Du y‖ ^ 2)) :=
         lintegral_mono_set (ball_subset_ball hρR.le)
-    _ = ENNReal.ofReal (∫ y, η y ^ 2 * (u y ^ (-e - 1) * ‖Du y‖ ^ 2) ∂ν) :=
-        (ofReal_integral_eq_lintegral_ofReal hJ1 hJ1n).symm
-    _ ≤ ENNReal.ofReal ((m / (e * lam)) ^ 2 * ∫ y, u y ^ (1 - e) ∂ν) :=
-        ENNReal.ofReal_le_ofReal hmain
+    _ = ENNReal.ofReal (∫ y in ball x R, η y ^ 2 * (u y ^ (s - 2) * ‖Du y‖ ^ 2)) :=
+        (ofReal_integral_eq_lintegral_ofReal hJ1 (hu0.mono fun y hy ↦ by
+          dsimp only [Pi.zero_apply]; positivity)).symm
+    _ ≤ _ := ENNReal.ofReal_le_ofReal hmain
     _ = _ := by
-        rw [ENNReal.ofReal_mul (by positivity), ofReal_integral_eq_lintegral_ofReal hJ2 hJ2n, hs1e]
+        rw [ENNReal.ofReal_mul (by positivity), ofReal_integral_eq_lintegral_ofReal hJ2
+          (hu0.mono fun y hy ↦ Real.rpow_nonneg hy.le _), Real.rpow_neg hδ.le, Real.rpow_two]
         congr 2
-        rw [hm, Real.rpow_neg hδ.le, Real.rpow_two]
         field_simp
 
 /-- **The logarithmic estimate**: if `u ≥ a > 0` is a supersolution in `B_R(x)`, then

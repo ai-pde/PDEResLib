@@ -1,5 +1,4 @@
 import PDEResLib.EllipticRegularity.Parabolic.Boundary.FlatAbsorption
-import PDEResLib.EllipticRegularity.Parabolic.Schauder.SecondOrder
 
 /-!
 # The `C^{2+α,1+α/2}` estimate up to a flat lateral boundary
@@ -64,77 +63,33 @@ theorem exists_derivative_bounds_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 < α) 
           R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C * (S + Φ) ∧
             R ^ 2 * |timeDeriv u y| ≤ C * (S + Φ) := by
   obtain ⟨C₁, hC₁, hbd⟩ := exists_hessian_bound_halfSpace d hα hα1 hlam Lam hκ
-  set Λ := max Lam 0 with hΛ
-  have hΛ0 : 0 ≤ Λ := le_max_right _ _
-  set C₂ := 8 * C₁ with hC₂
-  set C₄ := 128 + C₂ with hC₄
+  have hΛ0 : 0 ≤ max Lam 0 := le_max_right _ _
+  set C₄ := 128 + 8 * C₁ with hC₄
   have hC₄0 : 0 < C₄ := by positivity
-  set C₆ := d * Λ * C₄ + κ * C₄ + κ + 1 with hC₆
-  have hC₆0 : 0 < C₆ := by positivity
-  refine ⟨C₄ + C₆, by positivity,
-    fun U z₀ R Φ S K a ℓ A b c f u hU hRU hR hℓ hS hΦ hco hsym hu hK heq hf0 hf h0 hbv ↦ ?_⟩
-  set H : Set (ℝ × 𝔼 d) := ((halfSpace (spaceForm ℓ) a : Opens (ℝ × 𝔼 d)) :
-    Set (ℝ × 𝔼 d)) with hH
-  set N := S + Φ with hN
-  have hN0 : 0 ≤ N := by positivity
-  have hSN : S ≤ N := le_add_of_nonneg_right hΦ
-  have hΦN : Φ ≤ N := le_add_of_nonneg_left hS
-  have hVR : ∀ {s}, 0 ≤ s → s < 1 → closedCylinder z₀ (s * R) ∩ H ⊆ cylinder z₀ R ∩ H :=
-    fun hs0 hs ↦ inter_subset_inter_left _
-      (closedCylinder_subset_cylinder z₀ (by positivity) (by nlinarith))
-  have hH : ∀ y ∈ closedCylinder z₀ (5 / 8 * R) ∩ H,
-      R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C₂ * N := fun y hy ↦ by
-    have h1 := hbd U z₀ R Φ S K a ℓ A b c f u hU hRU hR hℓ hco hsym hu hK heq hf0 hf h0 hbv y
-      (hVR (by norm_num) (by norm_num) hy)
+  refine ⟨C₄ + (d * max Lam 0 * C₄ + κ * C₄ + κ + 1), by positivity,
+    fun U z₀ R Φ S K a ℓ A b c f u hU hRU hR hℓ hS hΦ hco hsym hu hK heq hf0 hf h0 hbv y hy ↦ ?_⟩
+  have hVR : closedCylinder z₀ (5 / 8 * R) ∩ halfSpace (spaceForm ℓ) a ⊆
+      cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a := inter_subset_inter_left _
+    (closedCylinder_subset_cylinder z₀ (by positivity) (by linarith))
+  have h4 : 0 ≤ C₁ * (S + Φ) := by positivity
+  have hH : ∀ y ∈ closedCylinder z₀ (5 / 8 * R) ∩ halfSpace (spaceForm ℓ) a,
+      R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ 8 * C₁ * (S + Φ) := fun y hy ↦ by
     have h2 := parabolicDist_le_of_mem_closedCylinder (by positivity : 0 ≤ 5 / 8 * R) hy.1
-    have h3 : (3 / 8 * R) ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C₁ * N :=
-      le_trans (by gcongr; linarith) h1
-    have h4 : 0 ≤ C₁ * N := by positivity
-    rw [hC₂]
+    have h3 : (3 / 8 * R) ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C₁ * (S + Φ) :=
+      le_trans (by gcongr; linarith)
+        (hbd U z₀ R Φ S K a ℓ A b c f u hU hRU hR hℓ hco hsym hu hK heq hf0 hf h0 hbv y (hVR hy))
     linarith
-  set V := closedCylinder z₀ (9 / 16 * R) ∩ H with hV
-  have hVR' : V ⊆ cylinder z₀ R ∩ H := hVR (by norm_num) (by norm_num)
-  have hV8 : V ⊆ closedCylinder z₀ (5 / 8 * R) ∩ H := inter_subset_inter_left _
-    (closedCylinder_subset_closedCylinder z₀ (by positivity) (by linarith))
-  have hH' : ∀ y ∈ V, R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C₄ * N := fun y hy ↦
-    (hH y (hV8 hy)).trans (by
-      gcongr
-      linarith)
-  have hG : ∀ y ∈ V, R * ‖spaceFDeriv u y‖ ≤ C₄ * N := fun y hy ↦ by
-    have h1 : ∀ x ∈ closedBall y.2 (R / 16) ∩ halfSpace ℓ a,
-        (y.1, x) ∈ closedCylinder z₀ (5 / 8 * R) ∩ H := fun x hx ↦ by
-      refine ⟨⟨(hV8 hy).1.1, ?_⟩, hx.2⟩
-      have h3 := dist_triangle x y.2 z₀.2
-      exact mem_closedBall.2 (by linarith [mem_closedBall.1 hx.1, mem_closedBall.1 hy.1.2])
-    have h2 : ∀ x ∈ closedBall y.2 (R / 16) ∩ halfSpace ℓ a, (y.1, x) ∈ cylinder z₀ R ∩ H :=
-      fun x hx ↦ hVR (by norm_num) (by norm_num) (h1 x hx)
-    have h3 := hu.norm_spaceFDeriv_le_halfSpace (K := C₂ * N / R ^ 2) hℓ
-      (by positivity : 0 < R / 16) hy.2 (fun x hx ↦ hRU (h2 x hx)) (fun x hx ↦ h0 _ (h2 x hx))
-      fun x hx ↦ (le_div_iff₀' (by positivity)).2 (hH _ (h1 x hx))
-    calc R * ‖spaceFDeriv u y‖ ≤ R * (8 * S / (R / 16) + 2 * (C₂ * N / R ^ 2) * (R / 16)) := by
-          gcongr
-      _ = 128 * S + C₂ * N / 8 := by
-          field_simp
-          ring
-      _ ≤ _ := by
-          have h4 : 0 ≤ C₂ * N := by positivity
-          rw [hC₄, add_mul]
-          linarith
-  have hT : ∀ y ∈ V, R ^ 2 * |timeDeriv u y| ≤ C₆ * N := fun y hy ↦ by
-    refine (abs_timeDeriv_le hR hκ hco (hVR' hy) (heq y (hVR' hy)) (hf0 y (hVR' hy))
-      (h0 y (hVR' hy)) (hG y hy) (hH' y hy)).2.trans ?_
-    calc d * Lam * (C₄ * N) + κ * (C₄ * N) + κ * S + Φ ≤
-          d * Λ * (C₄ * N) + κ * (C₄ * N) + κ * N + N := by
-          gcongr
-          exact le_max_left _ _
-      _ = _ := by rw [hC₆]; ring
-  refine fun y hy ↦ ⟨(hG y hy).trans ?_, (hH' y hy).trans ?_, (hT y hy).trans ?_⟩
-  · gcongr
-    linarith
-  · gcongr
-    linarith
-  · gcongr
-    linarith
+  have h1 : ∀ x ∈ closedBall y.2 (1 / 16 * R) ∩ halfSpace ℓ a,
+      (y.1, x) ∈ closedCylinder z₀ (5 / 8 * R) ∩ halfSpace (spaceForm ℓ) a := fun x hx ↦
+    ⟨mk_mem_closedCylinder_of_mem_closedBall hy.1 hx.1 (by linarith) (by positivity) (by linarith),
+      hx.2⟩
+  have hy5 := h1 y.2 ⟨mem_closedBall_self (by positivity), hy.2⟩
+  refine derivative_bounds_of_gradient_hessian hR hκ hC₄0.le hS hΦ hco (hVR hy5) (heq y (hVR hy5))
+    (hf0 y (hVR hy5)) (h0 y (hVR hy5)) ?_ ((hH y hy5).trans (by gcongr; linarith))
+  have h3 := hu.mul_norm_spaceFDeriv_le_halfSpace hℓ (by norm_num) hR hy.2
+    (fun x hx ↦ hRU (hVR (h1 x hx))) (fun x hx ↦ h0 _ (hVR (h1 x hx))) fun x hx ↦ hH _ (h1 x hx)
+  rw [hC₄, add_mul]
+  linarith
 
 /-- **The `C^{2+α,1+α/2}` estimate up to a flat lateral boundary.** Let `u` be of class `C^{2,1}`
 and solve `∂ₜu = tr(A D²u) + b·∇u + c u + f` in `Q_R(z₀) ∩ H`, with zero boundary values at the
@@ -177,124 +132,66 @@ theorem exists_hessian_holder_estimate_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 
           C * (S + Φ) * (parabolicDist y z / R) ^ α := by
   obtain ⟨σ₀, C₁, hσ₀, hσ₀1, hC₁, hloc⟩ :=
     exists_local_hessian_estimate_halfSpace d hα hα1 hlam Lam hκ
-  obtain ⟨C₄, hC₄0, hbd⟩ := exists_derivative_bounds_halfSpace d hα hα1 hlam Lam hκ
+  obtain ⟨C₄, hC₄, hbd⟩ := exists_derivative_bounds_halfSpace d hα hα1 hlam Lam hκ
   obtain ⟨C₃, hC₃, hcomp⟩ := exists_quadratic_part_sub_le_of_approx_halfSpace d α
-  set Λ := max Lam 0 with hΛ
-  have hΛ0 : 0 ≤ Λ := le_max_right _ _
-  set C₅ := 1 + 2 * C₄ with hC₅
-  set s := σ₀ / 16 with hs
-  have hs0 : 0 < s := by positivity
-  have hs1 : s ≤ 1 / 16 := by rw [hs]; linarith
-  set C₇ := (1 / s) ^ 2 * (C₃ * (C₁ * C₅) * (1 / s) ^ α) with hC₇
-  have hC₇0 : 0 < C₇ := by positivity
-  set C₈ := 1 + 2 * κ * C₄ + κ + (d + 5) * κ * C₄ + 9 * κ * C₄ with hC₈
-  have hC₈0 : 0 < C₈ := by positivity
-  set C₉ := 2 * C₄ * (1 / (s / 2)) ^ α with hC₉
-  have hC₉0 : 0 < C₉ := by positivity
-  have hdΛ : 0 ≤ d * Λ * C₇ := by positivity
-  refine ⟨C₄ + (C₇ + (C₈ + d * Λ * C₇) + C₉), by positivity,
+  obtain ⟨C, hC, hnear⟩ := exists_holder_estimate_of_near d (s := σ₀ / 16)
+    (C₈ := 1 + 2 * κ * C₄ + κ + (d + 5) * κ * C₄ + 9 * κ * C₄) (M := C₃ * (C₁ * (1 + 2 * C₄))) hα.le
+    (by positivity) hC₄ (by positivity) (by positivity) (le_max_right Lam 0)
+  refine ⟨C, hC,
     fun U z₀ R Φ S K a ℓ A b c f u hU hRU hR hℓ hS hΦ hco hsym hu hK heq hf0 hf h0 hbv ↦ ?_⟩
   set H : Set (ℝ × 𝔼 d) := ((halfSpace (spaceForm ℓ) a : Opens (ℝ × 𝔼 d)) :
     Set (ℝ × 𝔼 d)) with hH
-  set N := S + Φ with hN
-  have hN0 : 0 ≤ N := by positivity
-  have hSN : S ≤ N := le_add_of_nonneg_right hΦ
-  have hΦN : Φ ≤ N := le_add_of_nonneg_left hS
-  set V := closedCylinder z₀ (9 / 16 * R) ∩ H with hV
-  have hVR : V ⊆ cylinder z₀ R ∩ H := inter_subset_inter_left _
+  have hVR : closedCylinder z₀ (9 / 16 * R) ∩ H ⊆ cylinder z₀ R ∩ H := inter_subset_inter_left _
     (closedCylinder_subset_cylinder z₀ (by positivity) (by linarith))
   have hbds := hbd U z₀ R Φ S K a ℓ A b c f u hU hRU hR hℓ hS hΦ hco hsym hu hK heq hf0 hf h0 hbv
-  have hG : ∀ y ∈ V, R * ‖spaceFDeriv u y‖ ≤ C₄ * N := fun y hy ↦ (hbds y hy).1
-  have hH' : ∀ y ∈ V, R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C₄ * N := fun y hy ↦
-    (hbds y hy).2.1
-  have hT : ∀ y ∈ V, R ^ 2 * |timeDeriv u y| ≤ C₄ * N := fun y hy ↦ (hbds y hy).2.2
-  have hhalf : cylinder z₀ (R / 2) ∩ H ⊆ V := inter_subset_inter_left _
-    ((cylinder_subset_closedCylinder z₀ _).trans
+  have hhalf : cylinder z₀ (R / 2) ∩ H ⊆ closedCylinder z₀ (9 / 16 * R) ∩ H :=
+    inter_subset_inter_left _ ((cylinder_subset_closedCylinder z₀ _).trans
       (closedCylinder_subset_closedCylinder z₀ (by positivity) (by linarith)))
   -- small cylinders around the points
-  have hsmall : ∀ z ∈ cylinder z₀ (R / 2) ∩ H, closedCylinder z (1 / 16 * R) ∩ H ⊆ V :=
+  have hsmall : ∀ z ∈ cylinder z₀ (R / 2) ∩ H,
+      closedCylinder z (1 / 16 * R) ∩ H ⊆ closedCylinder z₀ (9 / 16 * R) ∩ H :=
     fun z hz ↦ inter_subset_inter_left _ (closedCylinder_subset_of_mem hz.1)
+  have hσR : σ₀ / 16 * R ≤ 1 / 16 * R := by
+    gcongr
   -- the approximation by the Taylor polynomials
-  have happ : ∀ z ∈ cylinder z₀ (R / 2) ∩ H, ∃ a₀, ∀ r, 0 < r → r ≤ s * R →
+  have happ : ∀ z ∈ cylinder z₀ (R / 2) ∩ H, ∃ a₀, ∀ r, 0 < r → r ≤ σ₀ / 16 * R →
       ∀ y ∈ cylinder z r ∩ H,
       |u y - parabPoly z (u z) (spaceFDeriv u z) (spaceFDeriv (spaceFDeriv u) z) a₀ y| ≤
-        C₁ * C₅ * N * (r / (s * R)) ^ (2 + α) := fun z hz ↦ by
+        C₁ * (1 + 2 * C₄) * (S + Φ) * (r / (σ₀ / 16 * R)) ^ (2 + α) := fun z hz ↦ by
     have hzV := hsmall z hz
     have hzR := hzV.trans hVR
-    obtain ⟨-, a₀, ha⟩ := hloc U z R (1 / 16) Φ S (C₄ * N) (C₄ * N) a ℓ A b c f u hU
+    obtain ⟨-, a₀, ha⟩ := hloc U z R (1 / 16) Φ S (C₄ * (S + Φ)) (C₄ * (S + Φ)) a ℓ A b c f u hU
       (hzR.trans hRU) hℓ hz.2 hR (by norm_num) (by norm_num) (hco.mono hα.le hκ hzR hR le_rfl)
       (hsym z (hVR (hhalf hz))) hu
       (fun x hx ↦ heq x (hzR hx)) (fun x hx ↦ hf0 x (hzR hx))
       (fun x hx ↦ hf x (hzR hx) z (hVR (hhalf hz))) (fun x hx ↦ h0 x (hzR hx))
-      (fun x hx ↦ hG x (hzV hx)) (fun x hx ↦ hH' x (hzV hx)) fun t ht x hx ↦ by
-        have h4 := hz.1.1.1
-        have h5 := mem_ball.1 hz.1.2
-        exact hbv t ⟨by nlinarith [ht.1, sq_nonneg R], ht.2.trans_le hz.1.1.2⟩ x
-          (ball_subset_ball' (by linarith) hx)
-    refine ⟨a₀, fun r hr hrρ y hy ↦ (ha r hr (hrρ.trans_eq (by rw [hs]; ring)) y hy).trans ?_⟩
-    have h6 : r / (1 / 16 * R) ≤ r / (s * R) := by gcongr
-    rw [mul_assoc C₁ C₅]
+      (fun x hx ↦ (hbds x (hzV hx)).1) (fun x hx ↦ (hbds x (hzV hx)).2.1) fun t ht x hx ↦ by
+        have h1 : (t, x) ∈ cylinder z₀ R := closedCylinder_subset_cylinder z₀ (by positivity)
+          (by linarith) (closedCylinder_subset_of_mem hz.1
+            (cylinder_subset_closedCylinder z _ ⟨Ioo_subset_Ioc_self ht, hx⟩))
+        exact hbv t ⟨h1.1.1, ht.2.trans_le hz.1.1.2⟩ x h1.2
+    refine ⟨a₀, fun r hr hrρ y hy ↦ (ha r hr (hrρ.trans_eq (by ring)) y hy).trans ?_⟩
+    rw [mul_assoc C₁ (1 + 2 * C₄)]
     gcongr
-    have h1 : ((1 : ℝ) / 16) ^ (2 + α) ≤ 1 :=
-      Real.rpow_le_one (by norm_num) (by norm_num) (by positivity)
-    calc S + Φ + (1 / 16) ^ 2 * (C₄ * N) + (1 / 16) ^ (2 + α) * (C₄ * N) ≤
-          N + 1 * (C₄ * N) + 1 * (C₄ * N) := by
-          gcongr
-          norm_num
-      _ = _ := by rw [hC₅]; ring
-  have hle : C₄ * N ≤ (C₄ + (C₇ + (C₈ + d * Λ * C₇) + C₉)) * N := by
-    gcongr
-    exact le_add_of_nonneg_right (by positivity)
-  refine ⟨fun y hy ↦ ⟨(hG y (hhalf hy)).trans hle, (hH' y (hhalf hy)).trans hle,
-    (hT y (hhalf hy)).trans hle⟩, fun y hy z hz ↦ ?_⟩
-  have hδ : 0 ≤ (parabolicDist y z / R) ^ α :=
-    Real.rpow_nonneg (div_nonneg (parabolicDist_nonneg y z) hR.le) _
-  obtain ⟨h1, h2⟩ := hessian_timeDeriv_sub_le_of_near (V := cylinder z₀ (R / 2) ∩ H) (A := A)
-    (u := u) (s := s / 2) (P := C₄ * N) (M := C₇ * N) (M' := C₈ * N) hα.le hR
-    (by positivity) (by positivity) (by positivity) (by positivity) hΛ0
+    exact local_size_le hS hΦ hC₄.le (by norm_num) (by norm_num) hα.le
+  refine hnear (cylinder z₀ (R / 2) ∩ H) R (S + Φ) A u hR (by positivity)
     (fun z hz ↦ (hco.upper z (hVR (hhalf hz))).trans (le_max_left Lam 0))
-    (fun y hy ↦ hH' y (hhalf hy)) (fun y hy ↦ hT y (hhalf hy)) (fun y hy z hz hyz hd0 h ↦ by
-    replace h : parabolicDist y z ≤ s * R / 2 := by linarith
-    have hp0 := parabolicDist_nonneg y z
-    set δ := (parabolicDist y z / R) ^ α with hδ
-    have hδ0 : 0 ≤ δ := by positivity
-    obtain ⟨a₀, ha⟩ := happ z hz
-    obtain ⟨a₀', ha'⟩ := happ y hy
-    have hyU := hRU (hVR (hhalf hy))
-    have hzU := hRU (hVR (hhalf hz))
-    have h1 := hcomp z y (s * R) (C₁ * C₅ * N) _ _ _ _ _ _ _ _ _ _ u (by positivity)
-      (by positivity) hℓ hy.2 (hu.spaceFDeriv_symm hU hzU)
-      (hu.spaceFDeriv_symm hU hyU) ha ha' hyz hd0 h
-    have h2 : (parabolicDist y z / (s * R)) ^ α = (1 / s) ^ α * δ := by
-      rw [hδ, ← Real.mul_rpow (by positivity) (by positivity)]
-      congr 1
-      field_simp
-    rw [h2, norm_bilin_sub_rev] at h1
-    have h3 : R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y - spaceFDeriv (spaceFDeriv u) z‖ ≤
-        C₇ * N * δ := by
-      calc _ = (1 / s) ^ 2 * ((s * R) ^ 2 *
-            ‖spaceFDeriv (spaceFDeriv u) y - spaceFDeriv (spaceFDeriv u) z‖) := by field_simp
-        _ ≤ (1 / s) ^ 2 * (C₃ * (C₁ * C₅ * N) * ((1 / s) ^ α * δ)) := by gcongr
-        _ = (1 / s) ^ 2 * (C₃ * (C₁ * C₅) * (1 / s) ^ α) * N * δ := by ring
-    have hzV := hsmall z hz
-    have hzR := hzV.trans hVR
-    have h4 := abs_frozen_sub_le_halfSpace hα.le hα1.le hR hκ (by positivity) (by linarith) hU hℓ
-      hz.2 (hzR.trans hRU) (hco.mono hα.le hκ hzR hR le_rfl) hu (fun x hx ↦ heq x (hzR hx))
-      (fun x hx ↦ hf x (hzR hx) z (hVR (hhalf hz))) (fun x hx ↦ h0 x (hzR hx))
-      (fun x hx ↦ hG x (hzV hx)) (fun x hx ↦ hH' x (hzV hx)) (fun x hx ↦ hT x (hzV hx))
-      ⟨mem_closedCylinder_of_parabolicDist_le hyz (h.trans (by nlinarith) : _ ≤ 1 / 16 * R), hy.2⟩
-    have h6 : Φ + 2 * κ * (C₄ * N) + κ * S + (d + 5) * κ * (C₄ * N) + 9 * κ * (C₄ * N) ≤
-        C₈ * N := by
-      calc _ ≤ N + 2 * κ * (C₄ * N) + κ * N + (d + 5) * κ * (C₄ * N) + 9 * κ * (C₄ * N) := by
-            gcongr
-        _ = _ := by rw [hC₈]; ring
-    exact ⟨h3, h4.trans (mul_le_mul_of_nonneg_right h6 hδ0)⟩) y hy z hz
-  refine ⟨h1.trans (mul_le_mul_of_nonneg_right ?_ hδ), h2.trans (mul_le_mul_of_nonneg_right ?_ hδ)⟩
-  · have : 0 ≤ (C₄ + (C₈ + d * Λ * C₇)) * N := by positivity
-    rw [hC₉]
-    linarith
-  · have : 0 ≤ (C₄ + C₇) * N := by positivity
-    rw [hC₉]
-    linarith
+    (fun y hy ↦ hbds y (hhalf hy)) fun y hy z hz hyz hd0 h ↦ ?_
+  obtain ⟨a₀, ha⟩ := happ z hz
+  obtain ⟨a₀', ha'⟩ := happ y hy
+  refine ⟨(hcomp z y (σ₀ / 16 * R) (C₁ * (1 + 2 * C₄) * (S + Φ)) _ _ _ _ _ _ _ _ _ _ u
+    (by positivity) (by positivity) hℓ hy.2 (hu.spaceFDeriv_symm hU (hRU (hVR (hhalf hz))))
+    (hu.spaceFDeriv_symm hU (hRU (hVR (hhalf hy)))) ha ha' hyz hd0 h).trans_eq (by ring), ?_⟩
+  have hzV := hsmall z hz
+  have hzR := hzV.trans hVR
+  refine (abs_frozen_sub_le_halfSpace hα.le hα1.le hR hκ (by positivity) (by linarith) hU hℓ
+    hz.2 (hzR.trans hRU) (hco.mono hα.le hκ hzR hR le_rfl) hu (fun x hx ↦ heq x (hzR hx))
+    (fun x hx ↦ hf x (hzR hx) z (hVR (hhalf hz))) (fun x hx ↦ h0 x (hzR hx))
+    (fun x hx ↦ (hbds x (hzV hx)).1) (fun x hx ↦ (hbds x (hzV hx)).2.1)
+    (fun x hx ↦ (hbds x (hzV hx)).2.2)
+    ⟨mem_closedCylinder_of_parabolicDist_le hyz (by linarith : _ ≤ 1 / 16 * R), hy.2⟩).trans
+      (mul_le_mul_of_nonneg_right ?_
+        (Real.rpow_nonneg (div_nonneg (parabolicDist_nonneg y z) hR.le) _))
+  linarith [mul_nonneg hκ hΦ]
 
 end EllipticRegularity.Parabolic

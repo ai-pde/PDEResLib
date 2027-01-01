@@ -10,7 +10,9 @@ For `T x = z + R x` (`R > 0`) on `ℝᵈ`:
   `u ∘ T ∈ S̲(λ, Λ, R² f ∘ T)` in `T⁻¹ Ω`, from the same statement `IsViscositySub.comp_affine` for
   general operators;
 * `IsPucciSub.rescale`, `IsPucciSuper.rescale` — **scaling**, the case `Ω = B_R(z)`;
-* `IsPucciSuper.mono`, `IsPucciSuper.mono_rhs` — restriction to a smaller set and enlarging `f`.
+* `IsPucciSuper.mono`, `IsPucciSuper.mono_rhs` — restriction to a smaller set and enlarging `f`;
+* `IsPucciSub.const_sub`, `IsPucciSuper.const_sub` — `m − u ∈ S̄(λ, Λ, −f)` for `u ∈ S̲(λ, Λ, f)`,
+  and conversely.
 
 The measure-theoretic changes of variables under `T` are in `Foundations/Geometry/Affine.lean`.
 -/
@@ -35,27 +37,7 @@ theorem IsViscositySub.comp_affine
     (z : E) {c r : ℝ} (hc : 0 < c) (hr : 0 < r) :
     IsViscositySub (fun M x ↦ c * r ^ 2 * G ((c * r ^ 2)⁻¹ • M) (z + r • x))
       ((fun x ↦ z + r • x) ⁻¹' Ω) fun x ↦ c * u (z + r • x) := by
-  have hmaps : Set.MapsTo (fun x ↦ z + r • x) ((fun x ↦ z + r • x) ⁻¹' Ω) Ω := fun _ hx ↦ hx
-  refine ⟨continuousOn_const.mul (hu.1.comp (by fun_prop) hmaps), fun x₀ hx₀ φ hφ he hle ↦ ?_⟩
-  have hA : ∀ y, z + r • (r⁻¹ • y + -(r⁻¹ • z)) = y := fun y ↦ by
-    simp [smul_add, smul_smul, hr.ne']
-  have hA0 : r⁻¹ • (z + r • x₀) + -(r⁻¹ • z) = x₀ := by
-    simp [smul_add, smul_smul, hr.ne']
-  have hAc : Continuous fun y ↦ r⁻¹ • y + -(r⁻¹ • z) := by fun_prop
-  have hφ' : ContDiffAt ℝ 2 φ (r⁻¹ • (z + r • x₀) + -(r⁻¹ • z)) := by rwa [hA0]
-  have hψ : ContDiffAt ℝ 2 (fun y ↦ c⁻¹ * φ (r⁻¹ • y + -(r⁻¹ • z)) + 0) (z + r • x₀) :=
-    (contDiffAt_const.mul (ContDiffAt.comp (f := fun y ↦ r⁻¹ • y + -(r⁻¹ • z)) _ hφ'
-      (by fun_prop))).add contDiffAt_const
-  have hlim : Tendsto (fun y ↦ r⁻¹ • y + -(r⁻¹ • z)) (𝓝 (z + r • x₀)) (𝓝 x₀) :=
-    hAc.tendsto' _ _ hA0
-  have h := hu.2 _ (hmaps hx₀) _ hψ
-    (by simp only [hA0, add_zero] at he ⊢; rw [← he, inv_mul_cancel_left₀ hc.ne'])
-    ((hlim.eventually hle).mono fun y hy ↦ by
-      simp only [hA, add_zero] at hy ⊢
-      rwa [le_inv_mul_iff₀ hc])
-  rw [hessian_const_mul_add (fun y ↦ φ (r⁻¹ • y + -(r⁻¹ • z))), hessian_comp_smul_add, hA0,
-    smul_smul, inv_pow, ← mul_inv] at h
-  exact mul_nonneg (by positivity) h
+  simpa using hu.comp_affine_add z hc hr 0
 
 /-- **Affine change of variables** in the class `S̲`. -/
 theorem IsPucciSub.comp_affine (z : E) {r : ℝ} (hr : 0 < r) (hu : IsPucciSub lam Lam f Ω u) :
@@ -79,17 +61,13 @@ theorem IsPucciSuper.comp_affine (z : E) {r : ℝ} (hr : 0 < r) (hu : IsPucciSup
 theorem IsPucciSub.rescale {z : EuclideanSpace ℝ (Fin d)}
     {r : ℝ} (hr : 0 < r) (hu : IsPucciSub lam Lam f (ball z r) u) :
     IsPucciSub lam Lam (fun x ↦ r ^ 2 * f (z + r • x)) (ball 0 1) (fun x ↦ u (z + r • x)) := by
-  have h1 := preimage_affine_ball z 0 hr 1
-  rw [smul_zero, add_zero, mul_one] at h1
-  exact h1 ▸ hu.comp_affine z hr
+  simpa only [← preimage_affine_ball_zero z hr 1, mul_one] using hu.comp_affine z hr
 
 /-- **Scaling** of the class `S̄`. -/
 theorem IsPucciSuper.rescale {z : EuclideanSpace ℝ (Fin d)}
     {r : ℝ} (hr : 0 < r) (hu : IsPucciSuper lam Lam f (ball z r) u) :
     IsPucciSuper lam Lam (fun x ↦ r ^ 2 * f (z + r • x)) (ball 0 1) (fun x ↦ u (z + r • x)) := by
-  have h1 := preimage_affine_ball z 0 hr 1
-  rw [smul_zero, add_zero, mul_one] at h1
-  exact h1 ▸ hu.comp_affine z hr
+  simpa only [← preimage_affine_ball_zero z hr 1, mul_one] using hu.comp_affine z hr
 
 /-- Restriction of `S̄` to a smaller set. -/
 theorem IsPucciSuper.mono {Ω' : Set E} (hu : IsPucciSuper lam Lam f Ω u) (h : Ω' ⊆ Ω) :
@@ -108,5 +86,17 @@ theorem IsPucciSuper.mono_rhs {g : E → ℝ} (hu : IsPucciSuper lam Lam f Ω u)
     have := hu.2 x₀ hx₀ φ hφ he hle
     dsimp only at this ⊢
     linarith [hfg x₀ hx₀]⟩
+
+/-- `m − u ∈ S̄(λ, Λ, −f)` for `u ∈ S̲(λ, Λ, f)`. -/
+theorem IsPucciSub.const_sub (hl : 0 < lam) (hlL : lam ≤ Lam) (hu : IsPucciSub lam Lam f Ω u)
+    (m : ℝ) : IsPucciSuper lam Lam (fun x ↦ -f x) Ω (fun x ↦ m - u x) := by
+  have h : IsPucciSuper lam Lam (fun x ↦ -f x) Ω (fun x ↦ -u x) :=
+    isPucciSuper_neg_iff.2 (by simpa using hu)
+  convert h.affine hl hlL zero_le_one m using 2 <;> ring
+
+/-- `m − u ∈ S̲(λ, Λ, −f)` for `u ∈ S̄(λ, Λ, f)`. -/
+theorem IsPucciSuper.const_sub (hl : 0 < lam) (hlL : lam ≤ Lam) (hu : IsPucciSuper lam Lam f Ω u)
+    (m : ℝ) : IsPucciSub lam Lam (fun x ↦ -f x) Ω (fun x ↦ m - u x) := by
+  convert (isPucciSuper_neg_iff.1 hu).affine hl hlL zero_le_one m using 2 <;> ring
 
 end EllipticRegularity

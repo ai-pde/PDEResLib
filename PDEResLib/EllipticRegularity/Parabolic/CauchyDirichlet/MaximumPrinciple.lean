@@ -48,55 +48,27 @@ theorem exists_le_of_timeDeriv_le_operator_Ioo [Nontrivial E] {Ω : Set E} (hΩ 
       (∀ z ∈ Ico t₀ T ×ˢ closure Ω, z ∉ Ioo t₀ T ×ˢ Ω →
         ∀ ε > 0, ∀ᶠ y in 𝓝[Ioo t₀ T ×ˢ Ω] z, u y < ε) → ∀ z ∈ Ioo t₀ T ×ˢ Ω, u z ≤ C * N := by
   obtain ⟨C, e, hC, he, hbar⟩ := exists_exp_barrier hb hlam M
-  refine ⟨C, hC, fun t₀ T A b c u N hN hlow hbM hc hu hle hbd z₁ hz₁ ↦ ?_⟩
-  have ht := hz₁.1.1
-  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+  refine ⟨C, hC, fun t₀ T A b c u N hN hlow hbM hc hu hle hbd z₁ hz₁ ↦
+    le_of_forall_pos_le_add fun ε hε ↦ ?_⟩
   by_contra hcon
   rw [not_le] at hcon
   obtain ⟨k, hk0, hk⟩ := hbar N ε hN hε
-  set B : E → ℝ := fun x ↦ k * Real.exp ((|M| + 1) / lam * innerSL ℝ e x) with hB
-  have hBc : Continuous fun z : ℝ × E ↦ B z.2 := by fun_prop
   have hopen : IsOpen (Ioo t₀ T ×ˢ Ω) := isOpen_Ioo.prod hΩ
-  -- the maximum
-  set p : ℝ × E → ℝ := (Ioo t₀ T ×ˢ Ω).indicator fun x ↦ max (u x) 0 with hp
-  have hpc : ContinuousOn p (Icc t₀ z₁.1 ×ˢ closure Ω) := fun z hz ↦
-    (continuousAt_indicator_max hopen (fun h ↦ hu.continuousOn.continuousAt (hopen.mem_nhds h))
-      (hbd z ⟨⟨hz.1.1, hz.1.2.trans_lt hz₁.1.2⟩, hz.2⟩)).continuousWithinAt
-  have hz₁' : z₁ ∈ Icc t₀ z₁.1 ×ˢ closure Ω := ⟨⟨ht.le, le_rfl⟩, subset_closure hz₁.2⟩
-  obtain ⟨q, hq, hmax⟩ := (isCompact_Icc.prod hb.isCompact_closure).exists_isMaxOn ⟨z₁, hz₁'⟩
-    (hpc.add hBc.continuousOn)
-  have hmax' : ∀ y ∈ Icc t₀ z₁.1 ×ˢ closure Ω, p y + B y.2 ≤ p q + B q.2 := fun y hy ↦ hmax hy
-  have hpos : 0 < p q := by
-    have h1 := hmax' z₁ hz₁'
-    have h2 : u z₁ ≤ p z₁ := by rw [hp, indicator_of_mem hz₁]; exact le_max_left _ _
-    have h3 : B q.2 ≤ C * N + ε := (hk q.2 hq.2).2
-    have h4 : 0 ≤ B z₁.2 := by positivity
-    linarith
-  have hqU : q ∈ Ioo t₀ T ×ˢ Ω := by
-    by_contra h
-    rw [hp, indicator_of_notMem h] at hpos
-    exact lt_irrefl _ hpos
-  have hpu : p q = u q := by
-    rw [hp, indicator_of_mem hqU] at hpos ⊢
-    exact max_eq_left_iff.2 (le_of_not_ge fun h ↦ by rw [max_eq_right h] at hpos; exact hpos.false)
-  have hq0 : t₀ < q.1 := hqU.1.1
-  have hle' : ∀ y ∈ Ioo t₀ T ×ˢ Ω, t₀ ≤ y.1 → y.1 ≤ z₁.1 → u y + B y.2 ≤ u q + B q.2 := by
-    intro y hy h1 h2
-    have h3 := hmax' y ⟨⟨h1, h2⟩, subset_closure hy.2⟩
-    have h4 : u y ≤ p y := by rw [hp, indicator_of_mem hy]; exact le_max_left _ _
-    rw [hpu] at h3
-    linarith
+  obtain ⟨q, ⟨hq, hqU⟩, hpos, hmax⟩ := exists_max_add_of_lt
+    ((isCompact_Icc (a := t₀) (b := z₁.1)).prod hb.isCompact_closure) hopen
+    (B := fun z ↦ k * Real.exp ((|M| + 1) / lam * innerSL ℝ e z.2)) hu.continuousOn (by fun_prop)
+    (fun z hz ↦ hbd z ⟨⟨hz.1.1, hz.1.2.trans_lt hz₁.1.2⟩, hz.2⟩)
+    ⟨⟨⟨hz₁.1.1.le, le_rfl⟩, subset_closure hz₁.2⟩, hz₁⟩ fun z hz ↦ by
+      linarith [(hk z.2 hz.2).2, (by positivity :
+        0 ≤ k * Real.exp ((|M| + 1) / lam * innerSL ℝ e z₁.2))]
   -- the derivatives at the maximum
-  have h1 : 0 ≤ timeDeriv u q := timeDeriv_nonneg_of_le hq0 (hu.differentiableAt_time q hqU)
-    fun s hs ↦ by
-      have := hle' (s, q.2) ⟨⟨hs.1, hs.2.trans hqU.1.2⟩, hqU.2⟩ hs.1.le (hs.2.le.trans hq.1.2)
-      exact le_of_add_le_add_right this
-  have hloc : IsLocalMax (fun x ↦ u (q.1, x) + B x) q.2 := by
-    filter_upwards [hΩ.mem_nhds hqU.2] with y hy
-    exact hle' (q.1, y) ⟨hqU.1, hy⟩ hq0.le hq.1.2
+  have h1 : 0 ≤ timeDeriv u q := timeDeriv_nonneg_of_le hqU.1.1 (hu.differentiableAt_time q hqU)
+    fun s hs ↦ le_of_add_le_add_right (hmax (s, q.2) ⟨⟨⟨hs.1.le, hs.2.le.trans hq.1.2⟩, hq.2⟩,
+      ⟨hs.1, hs.2.trans hqU.1.2⟩, hqU.2⟩)
   have h2 := operator_le_of_isLocalMax_add_exp (u := fun x ↦ u (q.1, x)) hlam hk0.le he
-    (hlow q hqU) (hbM q hqU) (hc q hqU) (hpu ▸ hpos.le)
-    (hu.contDiffAt_slice hopen hqU) hloc
+    (hlow q hqU) (hbM q hqU) (hc q hqU) hpos (hu.contDiffAt_slice hopen hqU) (by
+      filter_upwards [hΩ.mem_nhds hqU.2] with y hy
+        using hmax (q.1, y) ⟨⟨hq.1, subset_closure hy⟩, hqU.1, hy⟩)
   have h3 : timeDeriv u q ≤ hessianTrace (A q) (fderiv ℝ (fderiv ℝ fun x ↦ u (q.1, x)) q.2) +
       fderiv ℝ (fun x ↦ u (q.1, x)) q.2 (b q) + c q * u (q.1, q.2) + N := hle q hqU
   linarith [(hk q.2 hq.2).1]
@@ -170,33 +142,19 @@ theorem exists_abs_le_of_isClassicalSolution {Ω : Set (𝔼 d)} (hΩ : IsOpen �
       (∀ t ∈ J, ∀ x ∈ frontier Ω, Tendsto u (𝓝[J ×ˢ Ω] (t, x)) (𝓝 0)) →
       (∀ z ∈ J ×ˢ Ω, z.1 ≤ t₀ → u z = 0) → ∀ z ∈ J ×ˢ Ω, |u z| ≤ C * N := by
   obtain ⟨C, hC, h⟩ := exists_le_of_timeDeriv_le_operator hΩ hb hlam M
-  have key : ∀ (J : Set ℝ) (A : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b : ℝ × (𝔼 d) → 𝔼 d)
-      (c f u : ℝ × (𝔼 d) → ℝ) (N t₀ : ℝ), IsOpen J → IsLowerSet J → 0 ≤ N →
-      (∀ z ∈ J ×ˢ Ω, ∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A z ξ) ξ) → (∀ z ∈ J ×ˢ Ω, ‖b z‖ ≤ M) →
-      (∀ z ∈ J ×ˢ Ω, c z ≤ 0) → IsClassicalSolution (J ×ˢ Ω) A b c f u →
-      (∀ z ∈ J ×ˢ Ω, |f z| ≤ N) →
-      (∀ t ∈ J, ∀ x ∈ frontier Ω, Tendsto u (𝓝[J ×ˢ Ω] (t, x)) (𝓝 0)) →
-      (∀ z ∈ J ×ˢ Ω, z.1 ≤ t₀ → u z = 0) → ∀ z ∈ J ×ˢ Ω, u z ≤ C * N :=
-    fun J A b c f u N t₀ hJ hJl hN hlow hbM hc hu hf hbd h0 ↦
-      h J A b c u N t₀ hJ hJl hN (fun z hz _ ↦ hlow z hz) (fun z hz _ ↦ hbM z hz)
-        (fun z hz _ ↦ hc z hz) hu.isC21On
-        (fun z hz _ ↦ by rw [hu.equation z hz]; linarith [le_abs_self (f z), hf z hz])
-        (fun t ht _ x hx ε hε ↦ (hbd t ht x hx).eventually_lt_const hε)
-        fun z hz ht ↦ (h0 z hz ht).le
-  refine ⟨C, hC, fun J A b c f u N t₀ hJ hJl hN hlow hbM hc hu hf hbd h0 z hz ↦
-    abs_le.2 ⟨?_, key J A b c f u N t₀ hJ hJl hN hlow hbM hc hu hf hbd h0 z hz⟩⟩
-  have h1 : IsClassicalSolution (J ×ˢ Ω) A b c 0 0 := by
-    have h2 := hu.add_smul (hJ.prod hΩ) hu (-1)
-    have h3 : ∀ g : ℝ × (𝔼 d) → ℝ, (fun z ↦ g z + (-1 : ℝ) • g z) = 0 := fun g ↦ by
-      ext z
-      simp
-    rwa [h3, h3] at h2
-  have h4 := key J A b c _ _ N t₀ hJ hJl hN hlow hbM hc (h1.add_smul (hJ.prod hΩ) hu (-1))
-    (fun z hz ↦ by simpa using hf z hz) (fun t ht x hx ↦ by simpa using (hbd t ht x hx).neg)
-    (fun z hz ht ↦ by simp [h0 z hz ht]) z hz
-  have h5 : (0 : ℝ × (𝔼 d) → ℝ) z + (-1 : ℝ) • u z = -u z := by simp
-  rw [h5] at h4
-  linarith
+  refine ⟨C, hC, fun J A b c f u N t₀ hJ hJl hN hlow hbM hc hu hf hbd h0 z hz ↦ ?_⟩
+  have key : ∀ g v, IsClassicalSolution (J ×ˢ Ω) A b c g v → (∀ z ∈ J ×ˢ Ω, |g z| ≤ N) →
+      (∀ t ∈ J, ∀ x ∈ frontier Ω, Tendsto v (𝓝[J ×ˢ Ω] (t, x)) (𝓝 0)) →
+      (∀ z ∈ J ×ˢ Ω, z.1 ≤ t₀ → v z = 0) → v z ≤ C * N := fun g v hv hg hvb hv0 ↦
+    h J A b c v N t₀ hJ hJl hN (fun z hz _ ↦ hlow z hz) (fun z hz _ ↦ hbM z hz)
+      (fun z hz _ ↦ hc z hz) hv.isC21On
+      (fun z hz _ ↦ by rw [hv.equation z hz]; linarith [le_abs_self (g z), hg z hz])
+      (fun t ht _ x hx ε hε ↦ (hvb t ht x hx).eventually_lt_const hε)
+      (fun z hz ht ↦ (hv0 z hz ht).le) z hz
+  have h1 : IsClassicalSolution (J ×ˢ Ω) A b c (fun z ↦ -f z) fun z ↦ -u z := by
+    simpa using (hu.add_smul (hJ.prod hΩ) hu (-1)).add_smul (hJ.prod hΩ) hu (-1)
+  exact abs_le'.2 ⟨key f u hu hf hbd h0, key _ _ h1 (fun y hy ↦ (abs_neg _).trans_le (hf y hy))
+    (fun t ht x hx ↦ by simpa using (hbd t ht x hx).neg) fun z hz ht ↦ by simp [h0 z hz ht]⟩
 
 /-- **Uniqueness for the Cauchy–Dirichlet problem** with `c ≤ 0`. -/
 theorem IsClassicalSolution.eqOn {Ω : Set (𝔼 d)} (hΩ : IsOpen Ω) (hb : IsBounded Ω)

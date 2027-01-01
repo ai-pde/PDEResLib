@@ -17,8 +17,10 @@ have convergent subsequences.
 
 * `IsViscositySub.of_tendsto`, `IsOperatorSolution.of_tendsto`: stability, with
   `IsViscositySolution.of_tendsto` for the equations `F(D²u) = f`.
-* `exists_subseq_tendsto_operator`: compactness of the operators.
+* `exists_subseq_tendsto_operator`, `exists_subseq_tendstoUniformlyOn_operator`: compactness of the
+  operators.
 * `exists_subseq_tendsto_solution`: compactness of the solutions.
+* `exists_limit_isOperatorSolution`: compactness of the equations together with their solutions.
 
 ## References
 
@@ -51,73 +53,19 @@ theorem IsViscositySub.of_tendsto (hlL : lam ≤ Lam) (hΩ : IsOpen Ω)
     (hGc : ∀ M : Matrix (Fin d) (Fin d) ℝ, M.IsSymm → ContinuousOn (G M) Ω)
     (hus : ∀ k, IsViscositySub (Gs k) Ω (us k)) (hu : TendstoLocallyUniformlyOn us u atTop Ω) :
     IsViscositySub G Ω u := by
-  obtain ⟨J, hJ⟩ : ∃ J : E →L[ℝ] E →L[ℝ] ℝ, ∀ a b, J a b = ⟪a, b⟫ := ⟨innerSL ℝ, fun _ _ ↦ rfl⟩
-  refine ⟨hu.continuousOn (Frequently.of_forall fun k ↦ (hus k).1), fun x₀ hx₀ φ hφ he hle ↦ ?_⟩
-  set B := fderiv ℝ (fderiv ℝ φ) x₀ with hB
-  rw [hessian_eq_symmMatrix hφ, ← hB]
-  have hBs := isSymm_symmMatrix B
-  have key : ∀ ε : ℝ, 0 < ε → 0 ≤ G (symmMatrix B) x₀ + 2 * ε + Lam * d * (4 * ε) := by
-    intro ε hε
-    have hfc := ((hGc _ hBs).continuousAt (hΩ.mem_nhds hx₀)).eventually
-      (ball_mem_nhds (G (symmMatrix B) x₀) hε)
-    obtain ⟨R, hR, hball⟩ := Metric.nhds_basis_closedBall.eventually_iff.1
-      ((((Asymptotics.isLittleO_iff.1 (isLittleO_taylor_two hφ) hε).and hle).and
-        (hΩ.mem_nhds hx₀)).and hfc)
-    set K := closedBall x₀ R with hK
-    have hKΩ : K ⊆ Ω := fun z hz ↦ (hball hz).1.2
-    have hKc : IsCompact K := isCompact_closedBall x₀ R
-    -- the quadratic polynomial above `φ`
-    set P : E → ℝ := fun z ↦ φ x₀ + fderiv ℝ φ x₀ (z - x₀) +
-      1 / 2 * (B + (4 * ε) • J) (z - x₀) (z - x₀) with hP
-    have hPc : ContDiff ℝ 2 P := by fun_prop
-    have huP : ∀ z ∈ K, u z ≤ P z - ε * ‖z - x₀‖ ^ 2 := fun z hz ↦ by
-      have h1 := (hball hz).1.1.1
-      have h2 := (hball hz).1.1.2
-      rw [norm_pow, norm_norm, Real.norm_eq_abs] at h1
-      simp only [hP, _root_.add_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, hJ,
-        real_inner_self_eq_norm_sq]
-      linarith [(le_abs_self _).trans h1]
-    have hη : 0 < ε * R ^ 2 / 2 := by positivity
-    have h1 := (tendstoLocallyUniformlyOn_iff_forall_isCompact hΩ).1 hu K hKΩ hKc
-    have h2 := (tendstoLocallyUniformlyOn_iff_forall_isCompact hΩ).1 (hG _ hBs) K hKΩ hKc
-    obtain ⟨k, hk1, hk2⟩ := ((Metric.tendstoUniformlyOn_iff.1 h1 _ hη).and
-      (Metric.tendstoUniformlyOn_iff.1 h2 _ hε)).exists
-    obtain ⟨x, hxK, hmax⟩ := hKc.exists_isMaxOn ⟨x₀, mem_closedBall_self hR.le⟩
-      (((hus k).1.mono hKΩ).sub hPc.continuous.continuousOn)
-    have h4 : us k x₀ - P x₀ ≤ us k x - P x := hmax (mem_closedBall_self hR.le)
-    have h5 : P x₀ = u x₀ := by simp [hP, he]
-    have h6 := hk1 x₀ (mem_closedBall_self hR.le)
-    have h7 := hk1 x hxK
-    rw [Real.dist_eq] at h6 h7
-    have h8 := huP x hxK
-    have hxb : x ∈ ball x₀ R := by
-      rw [mem_ball, dist_eq_norm]
-      by_contra h
-      push Not at h
-      have h9 : ε * R ^ 2 ≤ ε * ‖x - x₀‖ ^ 2 := by gcongr
-      linarith [(abs_lt.1 h6).2, (abs_lt.1 h7).1]
-    have h9 := (hus k).2 x (hKΩ hxK) (fun z ↦ P z + (us k x - P x))
-      (hPc.contDiffAt.add contDiffAt_const) (by ring) (by
-        filter_upwards [isOpen_ball.mem_nhds hxb] with z hz
-        have h10 : us k z - P z ≤ us k x - P x := hmax (ball_subset_closedBall hz)
-        linarith)
-    have h10 : hessian (fun z ↦ P z + (us k x - P x)) x = symmMatrix B + (4 * ε) • 1 := by
-      rw [← symmMatrix_add_smul hJ, ← hessian_quadratic_half (φ x₀ + (us k x - P x))
-        (fderiv ℝ φ x₀) _ x₀ x]
-      congr 1
-      ext z
-      simp only [hP]
-      ring
-    rw [h10] at h9
-    have h11 := (hGs k x (hKΩ hxK)).add_smul_one_le hlL hBs (by positivity : 0 ≤ 4 * ε)
-    have h12 := hk2 x hxK
-    have h13 := (hball hxK).2
-    rw [Real.dist_eq] at h12 h13
-    linarith [(abs_lt.1 h12).1, (abs_lt.1 h13).2]
-  have h1 : Tendsto (fun ε : ℝ ↦ G (symmMatrix B) x₀ + 2 * ε + Lam * d * (4 * ε)) (𝓝[>] 0)
-      (𝓝 (G (symmMatrix B) x₀)) :=
-    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-  exact ge_of_tendsto h1 (by filter_upwards [self_mem_nhdsWithin] with ε hε using key ε hε)
+  refine ⟨hu.continuousOn (Frequently.of_forall fun k ↦ (hus k).1), fun x₀ hx₀ φ hφ he hle ↦
+    le_of_forall_pos_le_add_const_mul (C := 2 + 4 * (Lam * d)) fun ε hε ↦ ?_⟩
+  have hs : (hessian φ x₀).IsSymm := hessian_eq_symmMatrix hφ ▸ isSymm_symmMatrix _
+  obtain ⟨V, hV, h1⟩ := Metric.tendstoLocallyUniformlyOn_iff.1 (hG _ hs) ε hε x₀ hx₀
+  rw [hΩ.nhdsWithin_eq hx₀] at hV
+  obtain ⟨k, hk, x, ⟨⟨hxV, h2⟩, hxΩ⟩, h3⟩ := (h1.and (IsViscositySub.eventually_exists_nonneg hΩ
+    hus hu hx₀ hφ he hle hε (inter_mem hV (((hGc _ hs).continuousAt (hΩ.mem_nhds hx₀)).eventually
+      (ball_mem_nhds _ hε))))).exists
+  have h4 := (hGs k x hxΩ).add_smul_one_le hlL hs (by positivity : 0 ≤ 4 * ε)
+  have h5 : dist (G (hessian φ x₀) x) (G (hessian φ x₀) x₀) < ε := h2
+  have h6 := hk x hxV
+  rw [Real.dist_eq, abs_lt] at h5 h6
+  linarith
 
 /-- **Stability of viscosity solutions** under locally uniform convergence. -/
 theorem IsOperatorSolution.of_tendsto (hlL : lam ≤ Lam) (hΩ : IsOpen Ω)
@@ -155,15 +103,12 @@ theorem IsViscositySolution.of_tendsto (hlL : lam ≤ Lam) (hΩ : IsOpen Ω)
     (hu : TendstoLocallyUniformlyOn us u atTop Ω) (hf : ContinuousOn f Ω)
     (hfs : TendstoLocallyUniformlyOn fs f atTop Ω) : IsViscositySolution F f Ω u := by
   refine isViscositySolution_iff_isOperatorSolution.2 (IsOperatorSolution.of_tendsto
-    (Gs := fun k M x ↦ Fs k M - fs k x) hlL hΩ (fun k x _ M N hM hN ↦ ?_) (fun M hM ↦ ?_)
+    (Gs := fun k M x ↦ Fs k M - fs k x) hlL hΩ (fun k x _ ↦ (hFs k).sub_const _) (fun M hM ↦ ?_)
     (fun M _ ↦ continuousOn_const.sub hf)
     (fun k ↦ isViscositySolution_iff_isOperatorSolution.1 (hus k)) hu)
-  · have h1 := hFs k M N hM hN
-    dsimp only
-    linarith
-  · have h1 : TendstoLocallyUniformlyOn (fun k (_ : E) ↦ Fs k M) (fun _ ↦ F M) atTop Ω :=
-      ((hF M hM).tendstoUniformlyOn_const Ω).tendstoLocallyUniformlyOn
-    exact h1.sub hfs
+  have h1 : TendstoLocallyUniformlyOn (fun k (_ : E) ↦ Fs k M) (fun _ ↦ F M) atTop Ω :=
+    ((hF M hM).tendstoUniformlyOn_const Ω).tendstoLocallyUniformlyOn
+  exact h1.sub hfs
 
 /-! ### Compactness of the operators -/
 
@@ -183,37 +128,22 @@ theorem exists_symmMatrix_eq {M : Matrix (Fin d) (Fin d) ℝ} (hM : M.IsSymm) :
 theorem IsUniformlyElliptic.abs_sub_le (hF : IsUniformlyElliptic lam Lam F) (hl : 0 ≤ lam)
     (hlL : lam ≤ Lam) (Q Q' : E →L[ℝ] E →L[ℝ] ℝ) :
     |F (symmMatrix Q) - F (symmMatrix Q')| ≤ Lam * d * ‖Q - Q'‖ := by
-  obtain ⟨J, hJ⟩ : ∃ J : E →L[ℝ] E →L[ℝ] ℝ, ∀ a b, J a b = ⟪a, b⟫ := ⟨innerSL ℝ, fun _ _ ↦ rfl⟩
   have key : ∀ Q Q' : E →L[ℝ] E →L[ℝ] ℝ,
-      F (symmMatrix Q) - F (symmMatrix Q') ≤ Lam * d * ‖Q - Q'‖ := fun Q Q' ↦ by
-    have h1 := hF.sub_le_pucciPlus (isSymm_symmMatrix Q) (isSymm_symmMatrix Q')
-    rw [← symmMatrix_sub] at h1
-    have h2 : (symmMatrix (‖Q - Q'‖ • J - (Q - Q'))).PosSemidef := by
-      refine posSemidef_symmMatrix fun a ↦ ?_
-      have h3 := (le_abs_self _).trans ((Q - Q').le_opNorm₂ a a)
-      simp only [_root_.sub_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, hJ,
-        real_inner_self_eq_norm_sq] at h3 ⊢
-      linarith
-    have h3 := pucciPlus_mono (M := symmMatrix (Q - Q')) hl hlL h2
-    have h7 : Q - Q' + (‖Q - Q'‖ • J - (Q - Q')) = ‖Q - Q'‖ • J := by
-      ext a b
-      simp only [_root_.add_apply, _root_.sub_apply]
-      ring
-    rw [← symmMatrix_add, h7] at h3
-    have h4 := (isUniformlyElliptic_pucciPlus (d := d) hl hlL).add_smul_one_le hlL
-      (M := 0) Matrix.isSymm_zero (norm_nonneg (Q - Q'))
-    have h5 : symmMatrix (‖Q - Q'‖ • J) = 0 + ‖Q - Q'‖ • (1 : Matrix (Fin d) (Fin d) ℝ) := by
-      rw [zero_add, ← symmMatrix_innerSL hJ]
-      ext i j
-      simp [symmMatrix]
-      ring
-    rw [h5] at h3
-    have h6 : pucciPlus lam Lam (0 : Matrix (Fin d) (Fin d) ℝ) = 0 := by
-      simpa using pucciPlus_smul (lam := lam) (Lam := Lam)
-        (M := (0 : Matrix (Fin d) (Fin d) ℝ)) le_rfl
-    linarith
+      F (symmMatrix Q) - F (symmMatrix Q') ≤ Lam * d * ‖Q - Q'‖ := fun Q Q' ↦
+    sub_le_iff_le_add'.2 (hF.symmMatrix_le hl hlL (Q - Q').opNorm_nonneg fun a ↦ by
+      have h1 := (le_abs_self _).trans ((Q - Q').le_opNorm₂ a a)
+      simp only [_root_.sub_apply] at h1
+      linarith)
   exact abs_sub_le_iff.2 ⟨key Q Q',
     (key Q' Q).trans_eq (congrArg (Lam * d * ·) (norm_sub_rev Q' Q))⟩
+
+/-- Uniformly elliptic operators are continuous functions of the bilinear form. -/
+theorem IsUniformlyElliptic.continuous_comp_symmMatrix (hF : IsUniformlyElliptic lam Lam F)
+    (hl : 0 ≤ lam) (hlL : lam ≤ Lam) :
+    Continuous fun Q : E →L[ℝ] E →L[ℝ] ℝ ↦ F (symmMatrix Q) := by
+  refine (LipschitzWith.of_dist_le' (α := E →L[ℝ] E →L[ℝ] ℝ) (K := Lam * d)
+    fun Q Q' ↦ ?_).continuous
+  exact (hF.abs_sub_le hl hlL Q Q').trans_eq (congrArg (Lam * d * ·) (dist_eq_norm Q Q').symm)
 
 /-- **Compactness of uniformly elliptic operators.** A sequence of uniformly elliptic operators
 with `F_k(0) = 0` has a subsequence which converges at every symmetric matrix to a uniformly
@@ -233,9 +163,7 @@ theorem exists_subseq_tendsto_operator (hl : 0 ≤ lam) (hlL : lam ≤ Lam)
   obtain ⟨n, hn, g, hg, -⟩ :=
     ArzelaAscoliSeq.exists_subseq_tendstoLocallyUniformlyOn_of_locally_lipschitz
     (X := E →L[ℝ] E →L[ℝ] ℝ) isOpen_univ (u := fun k Q ↦ Fs k (symmMatrix Q))
-    (fun k ↦ (LipschitzWith.of_dist_le_mul (K := (Lam * d).toNNReal) fun Q Q' ↦ by
-      rw [Real.coe_toNNReal _ (by positivity), Real.dist_eq]
-      exact hlip k Q Q').continuous.continuousOn)
+    (fun k ↦ (LipschitzWith.of_dist_le' (K := Lam * d) (hlip k)).continuous.continuousOn)
     (fun Q _ ↦ ⟨Lam * d * dist Q 0, fun k ↦ by
       simpa [symmMatrix_zero, hF0 k] using hlip k Q 0⟩)
     (fun Q _ ↦ ⟨1, one_pos, Lam * d, by positivity, fun k Q' _ ↦ hlip k Q' Q⟩)
@@ -257,6 +185,37 @@ theorem exists_subseq_tendsto_operator (hl : 0 ≤ lam) (hlL : lam ≤ Lam)
   · exact le_of_tendsto_of_tendsto' (((hlim M hM).const_smul a).add ((hlim N hN).const_smul b))
       (hlim _ ((hconc 0).1 hM hN ha hb hab)) fun k ↦ (hconc (n k)).2 hM hN ha hb hab
 
+/-- **Operators with a vanishing dependence on the point.** Let `G_k(M, x)` be uniformly elliptic
+and concave in `M`, with `G_k(0, x₀) = 0`, and let `G_k(M, x)` and `G_k(M, x₀)` differ by at most
+`(1 + ‖M‖) / (k + 1)`. Then `|G_k(0, x)| ≤ 1`, and a subsequence converges, uniformly in `x`, to an
+operator which does not depend on `x`. -/
+theorem exists_subseq_tendstoUniformlyOn_operator {X : Type*} [TopologicalSpace X] {S : Set X}
+    {x₀ : X} (hx₀ : x₀ ∈ S) {Gs : ℕ → Matrix (Fin d) (Fin d) ℝ → X → ℝ} (hl : 0 ≤ lam)
+    (hlL : lam ≤ Lam) (hGs : ∀ k, IsConcaveOperator lam Lam (Gs k) S) (hG0 : ∀ k, Gs k 0 x₀ = 0)
+    (hosc : ∀ k, ∀ x ∈ S, ∀ Q : E →L[ℝ] E →L[ℝ] ℝ,
+      |Gs k (symmMatrix Q) x - Gs k (symmMatrix Q) x₀| ≤ 1 / ((k : ℝ) + 1) * (1 + ‖Q‖)) :
+    (∀ k, ∀ x ∈ S, |Gs k 0 x| ≤ 1) ∧ ∃ n : ℕ → ℕ, StrictMono n ∧
+      ∃ F : Matrix (Fin d) (Fin d) ℝ → ℝ, IsUniformlyElliptic lam Lam F ∧ F 0 = 0 ∧
+        ConcaveOn ℝ {M : Matrix (Fin d) (Fin d) ℝ | M.IsSymm} F ∧
+        ∀ M : Matrix (Fin d) (Fin d) ℝ, M.IsSymm →
+          TendstoUniformlyOn (fun k ↦ Gs (n k) M) (fun _ ↦ F M) atTop S := by
+  refine ⟨fun k x hx ↦ ?_, ?_⟩
+  · have h1 := hosc k x hx 0
+    rw [symmMatrix_zero, hG0, sub_zero, ContinuousLinearMap.opNorm_zero, add_zero, mul_one] at h1
+    exact h1.trans ((div_le_one (by positivity)).2 (by linarith [k.cast_nonneg (α := ℝ)]))
+  obtain ⟨n, hn, F, hF, hF0, hFc, hFlim⟩ := exists_subseq_tendsto_operator hl hlL
+    (fun k ↦ (hGs k).elliptic x₀ hx₀) hG0 (fun k ↦ (hGs k).concave x₀ hx₀)
+  refine ⟨n, hn, F, hF, hF0, hFc, fun M hM ↦ Metric.tendstoUniformlyOn_iff.2 fun ε hε ↦ ?_⟩
+  obtain ⟨Q, rfl⟩ := exists_symmMatrix_eq hM
+  have h1 : Tendsto (fun k ↦ 1 / ((n k : ℝ) + 1) * (1 + ‖Q‖)) atTop (𝓝 0) := by
+    simpa using (tendsto_one_div_add_atTop_nhds_zero_nat.comp hn.tendsto_atTop).mul_const (1 + ‖Q‖)
+  filter_upwards [h1.eventually (gt_mem_nhds (half_pos hε)),
+    (hFlim _ hM).eventually (ball_mem_nhds _ (half_pos hε))] with k hk1 hk2 x hx
+  rw [Real.dist_eq] at hk2
+  rw [dist_comm, Real.dist_eq]
+  refine (abs_sub_le _ (Gs (n k) (symmMatrix Q) x₀) _).trans_lt ?_
+  linarith [(hosc (n k) x hx Q).trans_lt hk1]
+
 /-! ### Compactness of the solutions -/
 
 /-- **Compactness of solutions.** Solutions in the unit ball of equations with uniformly elliptic
@@ -277,15 +236,10 @@ theorem exists_subseq_tendsto_solution (hd : 0 < d) (hl : 0 < lam) (hlL : lam �
     (fun k ↦ (hus k).sub.1) (fun x hx ↦ ⟨1, fun k ↦ hu1 k x hx⟩) (fun x hx ↦ by
       set R := 1 - ‖x‖ with hR
       have hR0 : 0 < R := sub_pos.2 (mem_ball_zero_iff.1 hx)
-      have hRB : ball x R ⊆ ball 0 1 := fun y hy ↦ by
-        rw [mem_ball, dist_eq_norm] at hy
-        rw [mem_ball_zero_iff]
-        linarith [norm_le_norm_sub_add y x]
+      have hRB : ball x R ⊆ ball 0 1 := ball_subset_ball' (by rw [dist_zero_right]; linarith)
       have h1 : Tendsto (fun y ↦ C * (‖x - y‖ / R) ^ α * (1 + R ^ 2 * 1)) (𝓝 x) (𝓝 0) := by
         have h2 : Continuous fun y ↦ C * (‖x - y‖ / R) ^ α * (1 + R ^ 2 * 1) := by
-          have h3 : Continuous fun y ↦ (‖x - y‖ / R) ^ α :=
-            (Real.continuous_rpow_const hα.le).comp (by fun_prop)
-          fun_prop
+          fun_prop (disch := exact hα.le)
         exact h2.tendsto' _ _ (by simp [Real.zero_rpow hα.ne'])
       refine Metric.equicontinuousAt_of_continuity_modulus _ h1 _ ?_
       filter_upwards [ball_mem_nhds x (half_pos hR0)] with y hy k
@@ -294,5 +248,38 @@ theorem exists_subseq_tendsto_solution (hd : 0 < d) (hl : 0 < lam) (hlL : lam �
         ((hsup k).mono hRB) ((hGc k).neg.mono hRB) (fun z hz ↦ hu1 k z (hRB hz))
         (fun z hz ↦ (abs_neg _).trans_le (hG1 k z (hRB hz))) x (mem_ball_self (half_pos hR0)) y hy)
   exact ⟨n, hn, u, hu⟩
+
+/-- **Compactness of the equations together with the solutions.** Let `G_k(M, x)` be uniformly
+elliptic and concave in `M`, with `G_k(0, 0) = 0`, and let `G_k(M, x)` and `G_k(M, 0)` differ by at
+most `(1 + ‖M‖) / (k + 1)`. Then solutions `u_k` of `G_k(D²u, x) = 0` in the unit ball with
+`|u_k| ≤ 1` have a subsequence which converges to a solution of an equation `F(D²u) = 0`. -/
+theorem exists_limit_isOperatorSolution (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
+    (hGs : ∀ k, IsConcaveOperator lam Lam (Gs k) (ball 0 1)) (hG0 : ∀ k, Gs k 0 0 = 0)
+    (hus : ∀ k, IsOperatorSolution (Gs k) (ball 0 1) (us k))
+    (hu1 : ∀ k, ∀ x ∈ ball (0 : E) 1, |us k x| ≤ 1)
+    (hosc : ∀ k, ∀ x ∈ ball (0 : E) 1, ∀ Q : E →L[ℝ] E →L[ℝ] ℝ,
+      |Gs k (symmMatrix Q) x - Gs k (symmMatrix Q) 0| ≤ 1 / ((k : ℝ) + 1) * (1 + ‖Q‖)) :
+    ∃ (n : ℕ → ℕ) (F : Matrix (Fin d) (Fin d) ℝ → ℝ) (u : E → ℝ),
+      IsUniformlyElliptic lam Lam F ∧ F 0 = 0 ∧
+      ConcaveOn ℝ {M : Matrix (Fin d) (Fin d) ℝ | M.IsSymm} F ∧
+      IsOperatorSolution (fun M _ ↦ F M) (ball 0 1) u ∧ (∀ x ∈ ball (0 : E) 1, |u x| ≤ 1) ∧
+      (∀ M : Matrix (Fin d) (Fin d) ℝ, M.IsSymm →
+        Tendsto (fun k ↦ Gs (n k) M 0) atTop (𝓝 (F M))) ∧
+      TendstoLocallyUniformlyOn (fun k ↦ us (n k)) u atTop (ball 0 1) := by
+  have h0 : (0 : E) ∈ ball (0 : E) 1 := mem_ball_self one_pos
+  obtain ⟨hG1, n, hn, F, hF, hF0, hFc, hFlim⟩ :=
+    exists_subseq_tendstoUniformlyOn_operator h0 hl.le hlL hGs hG0 hosc
+  obtain ⟨m, hm, u, hulim⟩ := exists_subseq_tendsto_solution hd hl hlL
+    (fun k ↦ (hGs (n k)).elliptic) (fun k ↦ hus (n k))
+    (fun k ↦ (hGs (n k)).continuousOn 0 Matrix.isSymm_zero) (fun k ↦ hG1 (n k))
+    (fun k ↦ hu1 (n k))
+  have hGlim : ∀ M : Matrix (Fin d) (Fin d) ℝ, M.IsSymm → TendstoUniformlyOn
+      (fun k ↦ Gs (n (m k)) M) (fun _ ↦ F M) atTop (ball 0 1) := fun M hM v hv ↦
+    hm.tendsto_atTop.eventually (hFlim M hM v hv)
+  exact ⟨fun k ↦ n (m k), F, u, hF, hF0, hFc, .of_tendsto hlL isOpen_ball
+    (fun k ↦ (hGs (n (m k))).elliptic) (fun M hM ↦ (hGlim M hM).tendstoLocallyUniformlyOn)
+    (fun _ _ ↦ continuousOn_const) (fun k ↦ hus (n (m k))) hulim,
+    fun x hx ↦ le_of_tendsto' (hulim.tendsto_at hx).abs fun k ↦ hu1 (n (m k)) x hx,
+    fun M hM ↦ (hGlim M hM).tendsto_at h0, hulim⟩
 
 end EllipticRegularity

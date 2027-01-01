@@ -45,47 +45,32 @@ theorem tendsto_parabolicBoundary {E : Type*} [NormedAddCommGroup E] {Ω : Set E
     (h2 : ∀ x ∈ Ω, Tendsto h (𝓝[Ioo 0 T ×ˢ Ω] (0, x)) (𝓝 0)) {z : ℝ × E}
     (hz : z ∈ Ico 0 T ×ˢ closure Ω) (hzQ : z ∉ Ioo 0 T ×ˢ Ω) :
     Tendsto h (𝓝[Ioo 0 T ×ˢ Ω] z) (𝓝 0) := by
-  have hcl : ∀ y ∈ Ico 0 T ×ˢ closure Ω, y ∈ closure (Ioo 0 T ×ˢ Ω) := fun y hy ↦ by
-    rw [closure_prod_eq, closure_Ioo hT.ne]
-    exact ⟨Ico_subset_Icc_self hy.1, hy.2⟩
-  obtain ⟨g, -, hg, hlim⟩ := HolderBound.exists_extension_closure (X := ParabolicSpace E) hh hα
-  have hlim' : ∀ y ∈ Ico 0 T ×ˢ closure Ω, Tendsto h (𝓝[Ioo 0 T ×ˢ Ω] y) (𝓝 (g y)) :=
-    fun y hy ↦ hlim y (hcl y hy)
-  have hne : ∀ y ∈ Ico 0 T ×ˢ closure Ω, (𝓝[Ioo 0 T ×ˢ Ω] y).NeBot := fun y hy ↦
-    mem_closure_iff_nhdsWithin_neBot.1 (hcl y hy)
-  have hfr : ∀ x ∈ closure Ω, x ∉ Ω → x ∈ frontier Ω := fun x hx hxΩ ↦ by
-    rw [hΩ.frontier_eq]
-    exact ⟨hx, hxΩ⟩
+  have hcl : ∀ y ∈ Ico 0 T ×ˢ closure Ω, y ∈ closure (Ioo 0 T ×ˢ Ω) := fun y hy ↦
+    mem_closure_Ioo_prod hT (Ico_subset_Icc_self hy.1) hy.2
+  obtain ⟨g, -, hg, hlim⟩ := hh.exists_extension_closure hα
   rcases hz.1.1.eq_or_lt with h0 | h0
   · by_cases hzΩ : z.2 ∈ Ω
     · rw [show z = (0, z.2) from Prod.ext h0.symm rfl]
       exact h2 z.2 hzΩ
     -- the points of the edge
-    have h3 : ∀ y ∈ Ω, g (0, y) = 0 := fun y hy ↦ by
-      have hy' : ((0 : ℝ), y) ∈ Ico 0 T ×ˢ closure Ω := ⟨left_mem_Ico.2 hT, subset_closure hy⟩
-      have := hne _ hy'
-      exact tendsto_nhds_unique (hlim' _ hy') (h2 y hy)
+    have h3 : ∀ y ∈ Ω, ((0 : ℝ), y) ∈ closure (Ioo 0 T ×ˢ Ω) ∧ g (0, y) = 0 := fun y hy ↦ by
+      have hy' := hcl (0, y) ⟨left_mem_Ico.2 hT, subset_closure hy⟩
+      have : (𝓝[Ioo 0 T ×ˢ Ω] ((0 : ℝ), y)).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hy'
+      have h4 : Tendsto h (𝓝[Ioo 0 T ×ˢ Ω] (0, y)) (𝓝 (g (0, y))) := hlim _ hy'
+      exact ⟨hy', tendsto_nhds_unique h4 (h2 y hy)⟩
     have h4 : g z = 0 := by
-      have hne' : (𝓝[Ω] z.2).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hz.2
-      have h5 : Tendsto (fun y ↦ K * dist z.2 y ^ α) (𝓝[Ω] z.2) (𝓝 0) := by
-        have h6 : Continuous fun y ↦ K * dist z.2 y ^ α :=
-          continuous_const.mul ((continuous_const.dist continuous_id).rpow_const
-            fun _ ↦ Or.inr hα.le)
-        have h7 := h6.tendsto z.2
-        rw [dist_self, Real.zero_rpow hα.ne', mul_zero] at h7
-        exact h7.mono_left nhdsWithin_le_nhds
-      refine norm_le_zero_iff.1 (ge_of_tendsto h5 (eventually_mem_nhdsWithin.mono fun y hy ↦ ?_))
-      have h6 := hg.norm_sub_le z (hcl z hz) (0, y)
-        (hcl (0, y) ⟨left_mem_Ico.2 hT, subset_closure hy⟩)
-      rw [h3 y hy, sub_zero] at h6
-      have h7 : parabolicDist z (0, y) = dist z.2 y := by
-        rw [parabolicDist, ← h0, sub_self, abs_zero, Real.sqrt_zero, max_eq_right dist_nonneg]
-      exact h6.trans_eq (congrArg (fun q ↦ K * q ^ α) h7)
-    have h5 := hlim' z hz
-    rwa [h4] at h5
-  · have hzΩ : z.2 ∉ Ω := fun h ↦ hzQ ⟨⟨h0, hz.1.2⟩, h⟩
-    exact tendsto_lateral_of_slice hα hh ⟨h0, hz.1.2⟩
-      (h1 z.1 ⟨h0, hz.1.2⟩ z.2 (hfr z.2 hz.2 hzΩ))
+      have : (𝓝[Ω] z.2).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hz.2
+      have h5 : Tendsto (fun y ↦ ((0 : ℝ), y)) (𝓝[Ω] z.2) (𝓝[closure (Ioo 0 T ×ˢ Ω)] z) :=
+        tendsto_nhdsWithin_iff.2 ⟨((by fun_prop : Continuous fun y : E ↦ ((0 : ℝ), y)).tendsto'
+          z.2 z (Prod.ext h0 rfl)).mono_left nhdsWithin_le_nhds,
+          eventually_mem_nhdsWithin.mono fun y hy ↦ (h3 y hy).1⟩
+      exact tendsto_nhds_unique (((HolderBound.continuousOn (X := ParabolicSpace E) hg hα z
+        (hcl z hz)).tendsto.comp h5).congr' (eventually_mem_nhdsWithin.mono fun y hy ↦
+          (h3 y hy).2)) tendsto_const_nhds
+    exact h4 ▸ hlim z (hcl z hz)
+  · refine tendsto_lateral_of_slice hα hh ⟨h0, hz.1.2⟩ (h1 z.1 ⟨h0, hz.1.2⟩ z.2 ?_)
+    rw [hΩ.frontier_eq]
+    exact ⟨hz.2, fun h ↦ hzQ ⟨⟨h0, hz.1.2⟩, h⟩⟩
 
 /-- **Uniqueness for the Cauchy–Dirichlet problem.** Two classical solutions with the same values at
 the parabolic boundary are equal if the coefficient `c` is bounded from above. -/
@@ -115,18 +100,15 @@ theorem IsClassicalSolution.eqOn_Ioo {Ω : Set (𝔼 d)} (hΩ : IsOpen Ω) (hb :
         congr 1
         simp) (fun y hy hyQ ε hε ↦ by
         have h3 : Tendsto (fun z : ℝ × (𝔼 d) ↦ Real.exp (-M * z.1)) (𝓝[Ioo 0 T ×ˢ Ω] y)
-            (𝓝 (Real.exp (-M * y.1))) := by
-          have h4 : Continuous fun z : ℝ × (𝔼 d) ↦ Real.exp (-M * z.1) := by fun_prop
-          exact (h4.tendsto y).mono_left nhdsWithin_le_nhds
+            (𝓝 (Real.exp (-M * y.1))) :=
+          ((by fun_prop : Continuous fun z : ℝ × (𝔼 d) ↦ Real.exp (-M * z.1)).tendsto y).mono_left
+            nhdsWithin_le_nhds
         have h4 := h3.smul (hww y hy hyQ)
         rw [smul_zero] at h4
         refine (h4.eventually_lt_const hε).mono fun z hz ↦ ?_
         rwa [neg_one_smul, ← sub_eq_add_neg]) z hz
     rw [mul_zero, neg_one_smul, ← sub_eq_add_neg, smul_eq_mul] at h2
-    have h3 : w z - w' z ≤ 0 := by
-      by_contra h
-      exact absurd h2 (not_le.2 (mul_pos (Real.exp_pos _) (not_le.1 h)))
-    linarith
+    exact sub_nonpos.1 (nonpos_of_mul_nonpos_right h2 (Real.exp_pos _))
   refine fun z hz ↦ le_antisymm (key hu hv hbd z hz) (key hv hu (fun y hy hyQ ↦ ?_) z hz)
   simpa using (hbd y hy hyQ).neg
 
@@ -171,6 +153,22 @@ theorem HasInitialVelocity.tendsto_parabolicOperator {φ : (𝔼 d) → ℝ} {w 
   rw [sub_zero] at h5
   exact h5
 
+/-- **The values at the edge.** If a Hölder function `F₁` on `ℝ × Ω` tends to zero at the point
+`(0, x)`, `x ∈ ∂Ω`, in `(0, T) × Ω`, then `F₁ (0, ·)` tends to zero at `x`. -/
+theorem tendsto_initialSlice {E : Type*} [NormedAddCommGroup E] {Ω : Set E} (hT : 0 < T)
+    (hα : 0 < α) {F₁ : ℝ × E → ℝ} (hF : ParabolicHolderBound α K F₁ (univ ×ˢ Ω)) {x : E}
+    (hx : x ∈ closure Ω) (h : Tendsto F₁ (𝓝[Ioo 0 T ×ˢ Ω] (0, x)) (𝓝 0)) :
+    Tendsto (fun x ↦ F₁ (0, x)) (𝓝[Ω] x) (𝓝 0) := by
+  obtain ⟨g, -, -, hg⟩ := hF.exists_extension_closure hα
+  have hsub : Ioo 0 T ×ˢ Ω ⊆ univ ×ˢ Ω := prod_mono (subset_univ _) Subset.rfl
+  have hcl := mem_closure_Ioo_prod (z := (0, x)) hT (left_mem_Icc.2 hT.le) hx
+  have : (𝓝[Ioo 0 T ×ˢ Ω] ((0 : ℝ), x)).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hcl
+  have h1 : Tendsto F₁ (𝓝[univ ×ˢ Ω] (0, x)) (𝓝 (g (0, x))) := hg (0, x) (closure_mono hsub hcl)
+  rw [tendsto_nhds_unique (h1.mono_left (nhdsWithin_mono _ hsub)) h] at h1
+  exact h1.comp (tendsto_nhdsWithin_iff.2 ⟨((by fun_prop : Continuous fun y : E ↦
+    ((0 : ℝ), y)).tendsto x).mono_left nhdsWithin_le_nhds,
+    eventually_mem_nhdsWithin.mono fun y hy ↦ ⟨mem_univ _, hy⟩⟩)
+
 /-- **Existence for the Cauchy–Dirichlet problem.** -/
 theorem exists_isClassicalSolution_cauchyDirichlet (hΩb : IsBounded (Ω : Set (𝔼 d))) (hα : 0 < α)
     (hα1 : α < 1) (hbd : HasHolderBoundary 2 α (Ω : Set (𝔼 d))) (hT : 0 < T) (hlam : 0 < lam)
@@ -192,29 +190,13 @@ theorem exists_isClassicalSolution_cauchyDirichlet (hΩb : IsBounded (Ω : Set (
   -- the initial velocity of the difference
   set F : ℝ × (𝔼 d) → ℝ := fun z ↦ f z - parabolicOperator A b c g z with hF
   have hFb : ParabolicHolderBound α _ F (Ioo 0 T ×ˢ (Ω : Set (𝔼 d))) :=
-    HolderBound.sub (X := ParabolicSpace (𝔼 d)) hf
-      (parabolicHolderBound_parabolicOperator hA hb hc hgK)
-  obtain ⟨F₁, -, hF1, -, hF2⟩ := hFb.exists_extension_time hT hα
+    hf.sub (parabolicHolderBound_parabolicOperator hA hb hc hgK)
+  obtain ⟨F₁, hF0, hF1, -, hF2⟩ := hFb.exists_extension_time hT hα
   have hφ : HolderBound α _ (fun x ↦ F₁ (0, x)) (Ω : Set (𝔼 d)) :=
     (hF1.slice 0).mono (fun x hx ↦ ⟨mem_univ _, hx⟩) le_rfl
-  have hφ0 : ∀ x ∈ frontier (Ω : Set (𝔼 d)), Tendsto (fun x ↦ F₁ (0, x)) (𝓝[Ω] x) (𝓝 0) := by
-    intro x hx
-    refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
-    obtain ⟨δ, hδ, h1⟩ := Metric.mem_nhdsWithin_iff.1
-      (Metric.tendsto_nhds.1 (hcomp x hx) (ε / 2) (half_pos hε))
-    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (ball_mem_nhds x hδ)]
-      with y hy hyx
-    have hne : (𝓝[Ioo 0 T ×ˢ (Ω : Set (𝔼 d))] ((0 : ℝ), y)).NeBot := by
-      rw [← mem_closure_iff_nhdsWithin_neBot, closure_prod_eq, closure_Ioo hT.ne]
-      exact ⟨left_mem_Icc.2 hT.le, subset_closure hy⟩
-    have h2 : ∀ᶠ z in 𝓝[Ioo 0 T ×ˢ (Ω : Set (𝔼 d))] ((0 : ℝ), y), dist (F z) 0 ≤ ε / 2 := by
-      have h3 : ball ((0 : ℝ), x) δ ∈ 𝓝 ((0 : ℝ), y) := isOpen_ball.mem_nhds (by
-        rw [mem_ball, Prod.dist_eq, dist_self, max_eq_right dist_nonneg]
-        exact hyx)
-      filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds h3] with z hz hzb
-      exact (h1 ⟨hzb, hz⟩ : dist (F z) 0 < ε / 2).le
-    exact (le_of_tendsto ((hF2 0 le_rfl y hy).dist tendsto_const_nhds) h2).trans_lt
-      (half_lt_self hε)
+  have hφ0 : ∀ x ∈ frontier (Ω : Set (𝔼 d)), Tendsto (fun x ↦ F₁ (0, x)) (𝓝[Ω] x) (𝓝 0) :=
+    fun x hx ↦ tendsto_initialSlice hT hα hF1 hx.1
+      ((hcomp x hx).congr' (eventually_mem_nhdsWithin.mono fun z hz ↦ (hF0 hz).symm))
   obtain ⟨w, hw⟩ := exists_hasInitialVelocity Ω.isOpen hΩb hα hα1.le hbd hφ hφ0
   have hsub : Ioo 0 T ×ˢ (Ω : Set (𝔼 d)) ⊆ Ioi 0 ×ˢ (Ω : Set (𝔼 d)) :=
     prod_mono Ioo_subset_Ioi_self Subset.rfl
@@ -222,14 +204,11 @@ theorem exists_isClassicalSolution_cauchyDirichlet (hΩb : IsBounded (Ω : Set (
   have hwC := hw.isC21On.mono hsub
   have hwB := hL.mono hsub le_rfl
   -- the data which vanish at the initial time
-  have hF3 := HolderBound.sub (X := ParabolicSpace (𝔼 d)) hFb
-    (parabolicHolderBound_parabolicOperator hA hb hc hwB)
+  have hF3 := hFb.sub (parabolicHolderBound_parabolicOperator hA hb hc hwB)
   obtain ⟨v, hv, hvc⟩ := exists_isClassicalSolution_of_tendsto_zero hΩb hα hα1 hbd hT hlam hlow hsym
     hA hb hc hF3 fun x hx ↦ by
-      have h1 := (hF2 0 le_rfl x hx).sub (hw.tendsto_parabolicOperator
-        (HolderBound.norm_le (X := ParabolicSpace (𝔼 d)) hA)
-        (HolderBound.norm_le (X := ParabolicSpace (𝔼 d)) hb)
-        (HolderBound.norm_le (X := ParabolicSpace (𝔼 d)) hc) hx)
+      have h1 := (hF2 0 le_rfl x hx).sub (hw.tendsto_parabolicOperator (hA.norm_le) (hb.norm_le)
+        (hc.norm_le) hx)
       rwa [sub_self] at h1
   have hsub' : Ioo 0 T ×ˢ (Ω : Set (𝔼 d)) ⊆ Iio T ×ˢ (Ω : Set (𝔼 d)) :=
     prod_mono Ioo_subset_Iio_self Subset.rfl
@@ -289,8 +268,7 @@ theorem existsUnique_cauchyDirichlet (hΩb : IsBounded (Ω : Set (𝔼 d))) (hα
   obtain ⟨u, hu, hL, hu0⟩ := exists_isClassicalSolution_cauchyDirichlet hΩb hα hα1 hbd hT hlam hlow
     hsym hA hb hc hf hg hgK hcomp
   refine ⟨u, ⟨hu, hL, hu0⟩, fun v hv hv0 ↦ hv.eqOn_Ioo Ω.isOpen hΩb hlam hlow
-    (HolderBound.norm_le (X := ParabolicSpace (𝔼 d)) hb) (fun z hz ↦ (le_abs_self _).trans
-      (HolderBound.norm_le (X := ParabolicSpace (𝔼 d)) hc z hz)) hu fun z hz hzQ ↦ ?_⟩
+    (hb.norm_le) (fun z hz ↦ (le_abs_self _).trans (hc.norm_le z hz)) hu fun z hz hzQ ↦ ?_⟩
   simpa using (hv0 z hz hzQ).sub (hu0 z hz hzQ)
 
 end EllipticRegularity.Parabolic

@@ -54,11 +54,9 @@ theorem MemW21.exists_eLpNorm_hessian_le (d : ℕ+) {lam : ℝ} (hlam : 0 < lam)
             ((parabolic d).avgMeasure Z (2 * R))) := by
   have hp' : (2 : ℝ) < p := by exact_mod_cast hp
   have hs1 : (1 : ℝ) < p / 2 := by linarith
-  have hd : (0 : ℝ) < (d : ℕ) := by exact_mod_cast d.pos
   obtain ⟨δ, C₀, hδ, hmain⟩ := exists_lintegral_gradient_rpow_le d hlam Lam hs1
   obtain ⟨K, hK, hnorm⟩ := exists_eLpNorm_le_of_lintegral_rpow_le (parabolic d) hp C₀ (2 * d)
-  obtain ⟨ω₀, hω0, hωδ⟩ := exists_mul_ofReal_sq_eq (c := 2 * (d : ℕ)) (by positivity) hδ hd
-  push_cast at hωδ
+  obtain ⟨ω₀, hω0, hsmall⟩ := exists_sum_enorm_sub_hessianTrace_smul_le d hδ
   refine ⟨ω₀, K, hω0, hK, fun Z R A A₀ u ut Du H hR hu mA hlow hup hω ↦ ?_⟩
   have mH := hu.memLp_hessian
   have mt := hu.memLp_timeDeriv
@@ -68,34 +66,17 @@ theorem MemW21.exists_eLpNorm_hessian_le (d : ℕ+) {lam : ℝ} (hlam : 0 < lam)
   set h : ℝ × (𝔼 d) → ℝ := fun y ↦ ut y - hessianTrace (A y) (H y) with hh
   have mh : AEStronglyMeasurable h (volume.restrict (cylinder Z (2 * R))) :=
     mt.aestronglyMeasurable.sub (aestronglyMeasurable_hessianTrace mA mH.aestronglyMeasurable)
-  have hcard : Fintype.card (Fin (finrank ℝ (𝔼 d))) = (d : ℕ) := by simp
-  have hωδ' : 2 * (Fintype.card (Fin (finrank ℝ (𝔼 d))) : ℝ≥0∞) *
-      ENNReal.ofReal (finrank ℝ (𝔼 d) * ω₀) ^ 2 = δ := by
-    rw [hcard, finrank_euclideanSpace_fin]
-    exact hωδ
   have h1 := hmain A₀ hlow hup Z R (fun i y ↦ -((ut y - hessianTrace A₀ (H y)) • b i)) (fun _ ↦ 0)
     (fun i y ↦ Du y (b i)) (fun i y ↦ (H y).flip (b i)) (fun y ↦ (2 * d : ℝ≥0) * ‖h y‖ₑ ^ 2) hR
     (fun i ↦ hu.isWeakSolution_deriv A₀ (b i)) (fun _ ↦ MemLp.zero)
     (fun i ↦ ((ContinuousLinearMap.toSpanSingleton ℝ (b i)).comp_memLp' mg).neg)
     ((mh.eNorm.pow_const 2).const_mul _) ?_
-  · refine hnorm Z R H h (fun y ↦ ∑ i, ‖(H y).flip (b i)‖ₑ ^ 2) _ hR mH.aestronglyMeasurable mh
-      (ae_of_all _ fun y ↦ (enorm_sq_le_sum_and_sum_le b (H y)).1) (ae_of_all _ fun y ↦ ?_)
-      (ae_of_all _ fun y ↦ le_rfl) h1
-    refine (enorm_sq_le_sum_and_sum_le b (H y)).2.trans ?_
-    rw [hcard]
-    push_cast
-    gcongr
-    exact le_mul_of_one_le_left zero_le one_le_two
+  · exact hnorm Z R H h (fun y ↦ ∑ i, ‖(H y).flip (b i)‖ₑ ^ 2) _ hR mH.aestronglyMeasurable mh
+      (ae_of_all _ fun y ↦ (enorm_sq_le_sum_and_sum_le b (H y)).1)
+      (ae_of_all _ fun y ↦ sum_enorm_flip_sq_le d (H y)) (ae_of_all _ fun y ↦ le_rfl) h1
   · filter_upwards [hω] with y hy
-    have h2 := sum_enorm_sub_hessianTrace_smul_le b hy (ut y) (H y)
-    rw [hωδ', hcard] at h2
-    simp only [Pi.zero_apply, eNorm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-      mul_zero, add_zero, eNorm_neg]
-    refine h2.trans (add_le_add ?_ (le_of_eq ?_))
-    · gcongr
-      exact (enorm_sq_le_sum_and_sum_le b (H y)).1
-    · push_cast
-      rfl
+    simpa only [Pi.zero_apply, eNorm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      mul_zero, add_zero, eNorm_neg] using hsmall hy (ut y) (H y)
 
 /-- **Caccioppoli's inequality for constant coefficients.** If `w` solves
 `∂ₜw − ∇·(A₀ ∇w) = f − ∇·F` in `Q_{2r}(z)`, then
@@ -112,7 +93,7 @@ theorem exists_eLpNorm_deriv_le_of_const (d : ℕ+) {lam : ℝ} (hlam : 0 < lam)
           eLpNorm F 2 (volume.restrict (cylinder z (2 * r))) +
           ENNReal.ofReal r * eLpNorm f 2 (volume.restrict (cylinder z (2 * r)))) := by
   obtain ⟨C, hC, hcac⟩ := exists_eLpNorm_deriv_le d hlam Lam 0
-  refine ⟨4 * C.toNNReal, fun A₀ hlow hup z r F f w Dw hr hw hf hF ↦ ?_⟩
+  refine ⟨C.toNNReal * 4, fun A₀ hlow hup z r F f w Dw hr hw hf hF ↦ ?_⟩
   have h1 := hcac z (2 * r) (fun _ ↦ A₀) 0 F f w Dw 0 (by positivity) hw
     (isEllipticCoeff_const hlam hlow hup _) (by simp) hf hF
   rw [mul_div_cancel_left₀ _ two_ne_zero, ENNReal.ofReal_mul zero_le_two,
@@ -123,24 +104,21 @@ theorem exists_eLpNorm_deriv_le_of_const (d : ℕ+) {lam : ℝ} (hlam : 0 < lam)
   set nf := eLpNorm f 2 (volume.restrict (cylinder z (2 * r)))
   have hrr : ENNReal.ofReal r⁻¹ * ENNReal.ofReal r = 1 := by
     rw [← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ hr.ne', ENNReal.ofReal_one]
-  have hCc : ENNReal.ofReal C = C.toNNReal := rfl
-  rw [hCc] at h1
-  push_cast
-  have h2 : ∀ a : ℝ≥0∞, a ≤ 4 * a := fun a ↦ le_mul_of_one_le_left zero_le (by norm_num)
-  have h3 : ∀ a : ℝ≥0∞, 2 * a ≤ 4 * a := fun a ↦ mul_le_mul' (by norm_num) le_rfl
-  calc N ≤ 2 * N := le_mul_of_one_le_left zero_le one_le_two
-    _ = ENNReal.ofReal r⁻¹ * (2 * ENNReal.ofReal r * N) := by
-        rw [show ENNReal.ofReal r⁻¹ * (2 * ENNReal.ofReal r * N) =
-          2 * (ENNReal.ofReal r⁻¹ * ENNReal.ofReal r) * N by ring, hrr, mul_one]
+  calc N ≤ 2 * (ENNReal.ofReal r⁻¹ * ENNReal.ofReal r) * N := by
+        rw [hrr, mul_one]
+        exact le_mul_of_one_le_left zero_le one_le_two
+    _ = ENNReal.ofReal r⁻¹ * (2 * ENNReal.ofReal r * N) := by ring
     _ ≤ ENNReal.ofReal r⁻¹ * (C.toNNReal * (nw + 2 * ENNReal.ofReal r *
-          (nF + 2 * ENNReal.ofReal r * nf))) := by gcongr
-    _ = C.toNNReal * (ENNReal.ofReal r⁻¹ * nw + (ENNReal.ofReal r⁻¹ * ENNReal.ofReal r) *
+          (nF + 2 * ENNReal.ofReal r * nf))) := mul_le_mul' le_rfl h1
+    _ = C.toNNReal * (1 * (ENNReal.ofReal r⁻¹ * nw) + (ENNReal.ofReal r⁻¹ * ENNReal.ofReal r) *
           (2 * nF + 4 * (ENNReal.ofReal r * nf))) := by ring
     _ ≤ C.toNNReal * (4 * (ENNReal.ofReal r⁻¹ * nw) +
-          (4 * nF + 4 * (ENNReal.ofReal r * nf))) := by
-        rw [hrr, one_mul]
-        exact mul_le_mul' le_rfl (add_le_add (h2 _) (add_le_add (h3 _) le_rfl))
-    _ = _ := by ring
+          1 * (4 * nF + 4 * (ENNReal.ofReal r * nf))) := by
+        rw [hrr]
+        gcongr <;> norm_num
+    _ = _ := by
+        push_cast
+        ring
 
 /-- **One second derivative for constant coefficients**: the bound of `∇∂_e u` for `‖e‖ = 1` and
 `u ∈ W^{2,1}_2(Q_{4r}(z))` by `u` and `∂ₜu − tr(A₀ D²u)`. -/
@@ -156,53 +134,28 @@ theorem MemW21.exists_eLpNorm_two_flip_le (d : ℕ+) {lam : ℝ} (hlam : 0 < lam
   obtain ⟨C, hC⟩ := exists_eLpNorm_deriv_le_of_const d hlam Lam
   refine ⟨C * (C * 2 + 1), fun A₀ hlow hup z r u ut Du H e hr he hu ↦ ?_⟩
   have mg := hu.memLp_sub_hessianTrace A₀
-  have hv := hu.isWeakSolution A₀
   have hu2 := hu.mono (S₀ := z.1 - (2 * r) ^ 2) (S₁ := z.1) (Ω' := openBall z.2 (2 * r))
     (by nlinarith) le_rfl (show openBall z.2 (2 * r) ≤ openBall z.2 (4 * r) from
       ball_subset_ball (by linarith))
-  have hw := hu2.isWeakSolution_deriv A₀ e
-  have mDu := hu2.memL2H1.memLp_cylinder.2
   rw [← restrict_cylinder] at mg
-  set g : ℝ × (𝔼 d) → ℝ := fun y ↦ ut y - hessianTrace A₀ (H y) with hg
+  set g : ℝ × (𝔼 d) → ℝ := fun y ↦ ut y - hessianTrace A₀ (H y)
   have hr2 : volume.restrict (cylinder z (2 * r)) ≤ volume.restrict (cylinder z (4 * r)) :=
     Measure.restrict_mono (cylinder_subset_cylinder z (by positivity) (by linarith)) le_rfl
-  set nu := eLpNorm u 2 (volume.restrict (cylinder z (4 * r))) with hnu
-  set ng := eLpNorm g 2 (volume.restrict (cylinder z (4 * r))) with hng
-  have hrr : ENNReal.ofReal r⁻¹ * ENNReal.ofReal r = 1 := by
-    rw [← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ hr.ne', ENNReal.ofReal_one]
   -- the gradient on the cylinder of radius `2r`
-  have hDu : eLpNorm Du 2 (volume.restrict (cylinder z (2 * r))) ≤
-      C * (ENNReal.ofReal r⁻¹ * nu + 2 * ENNReal.ofReal r * ng) := by
-    have h1 := hC A₀ hlow hup z (2 * r) 0 g u Du (by positivity)
-    rw [show 2 * (2 * r) = 4 * r by ring] at h1
-    refine (h1 hv mg MemLp.zero).trans ?_
-    rw [eLpNorm_zero, add_zero, ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat]
-    gcongr
-    linarith
+  have hDu := hC A₀ hlow hup z (2 * r) 0 g u Du (by positivity)
+  rw [show 2 * (2 * r) = 4 * r by ring] at hDu
+  replace hDu := hDu (hu.isWeakSolution A₀) mg MemLp.zero
+  rw [eLpNorm_zero, add_zero] at hDu
   have mge : MemLp (fun y ↦ -(g y • e)) 2 (volume.restrict (cylinder z (4 * r))) :=
     ((ContinuousLinearMap.toSpanSingleton ℝ e).comp_memLp' mg).neg
-  have h1 := hC A₀ hlow hup z r (fun y ↦ -(g y • e)) 0 (fun y ↦ Du y e) _ hr hw MemLp.zero
-    (mge.mono_measure hr2)
+  have h1 := hC A₀ hlow hup z r (fun y ↦ -(g y • e)) 0 (fun y ↦ Du y e) _ hr
+    (hu2.isWeakSolution_deriv A₀ e) MemLp.zero (mge.mono_measure hr2)
   rw [eLpNorm_zero, mul_zero, add_zero] at h1
-  have h3 : eLpNorm (fun y ↦ Du y e) 2 (volume.restrict (cylinder z (2 * r))) ≤
-      eLpNorm Du 2 (volume.restrict (cylinder z (2 * r))) := by
-    refine eLpNorm_mono (memLp_clm_apply mDu e).aestronglyMeasurable fun y ↦ ?_
-    have h4 := (Du y).le_opNorm e
-    rwa [he, mul_one] at h4
-  have h5 : eLpNorm (fun y ↦ -(g y • e)) 2 (volume.restrict (cylinder z (2 * r))) ≤ ng := by
-    refine (eLpNorm_mono_measure _ hr2).trans (eLpNorm_mono mge.aestronglyMeasurable fun y ↦ ?_)
+  refine le_mul_add_of_gradient_bounds hr (h1.trans ?_) hDu
+  gcongr
+  · exact eLpNorm_apply_le_of_norm_eq_one he hu2.memL2H1.memLp_cylinder.2.aestronglyMeasurable
+  · refine (eLpNorm_mono_measure _ hr2).trans (eLpNorm_mono mge.aestronglyMeasurable fun y ↦ ?_)
     rw [norm_neg, norm_smul, he, mul_one]
-  calc _ ≤ C * (ENNReal.ofReal r⁻¹ * (C * (ENNReal.ofReal r⁻¹ * nu + 2 * ENNReal.ofReal r * ng)) +
-          ng) := h1.trans (by gcongr; exact h3.trans hDu)
-    _ = C * (C * 1 * (ENNReal.ofReal r⁻¹ ^ 2 * nu) +
-          (C * 2 * (ENNReal.ofReal r⁻¹ * ENNReal.ofReal r) + 1) * ng) := by ring
-    _ ≤ C * ((C * 2 + 1) * (ENNReal.ofReal r⁻¹ ^ 2 * nu) + (C * 2 + 1) * ng) := by
-        rw [hrr, mul_one (_ * 2)]
-        gcongr
-        exact (mul_le_mul' le_rfl one_le_two).trans le_self_add
-    _ = _ := by
-        push_cast
-        ring
 
 /-- **Second derivatives for constant coefficients.** For `u ∈ W^{2,1}_2(Q_{4r}(z))`,
 `‖D²u‖_{L²(Q_r)} ≤ C (r⁻² ‖u‖_{L²(Q_{4r})} + ‖∂ₜu − tr(A₀ D²u)‖_{L²(Q_{4r})})`. -/

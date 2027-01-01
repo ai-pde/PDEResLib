@@ -99,50 +99,31 @@ theorem IsNonlocalDirichletSol.ae_eq (hd : 0 < d) (hs : 0 < s) (hΩ : Bornology.
 theorem HasLocalEnergy.nonlocalForm_add_left (hs : 0 < s) (hK : IsNonlocalKernel s lam Lam A K)
     (hu : HasLocalEnergy s Ω u) (hg : HasLocalEnergy s Ω g) (hΩ : IsOpen Ω)
     (hφ : IsNonlocalTest s Ω φ) :
-    nonlocalForm K (u + g) φ = nonlocalForm K u φ + nonlocalForm K g φ := by
-  unfold nonlocalForm
-  rw [← mul_add, ← integral_add (integrable_nonlocalIntegrand hs hK hu hΩ hφ)
-    (integrable_nonlocalIntegrand hs hK hg hΩ hφ)]
-  congr 2
-  funext z
-  simp only [nonlocalIntegrand, Pi.add_apply]
-  ring
+    nonlocalForm K (u + g) φ = nonlocalForm K u φ + nonlocalForm K g φ :=
+  nonlocalForm_add_left_of_integrable (integrable_nonlocalIntegrand hs hK hu hΩ hφ)
+    (integrable_nonlocalIntegrand hs hK hg hΩ hφ)
 
 /-- The form is additive in the second argument, for a function of local energy. -/
 theorem HasLocalEnergy.nonlocalForm_add_right (hs : 0 < s) (hK : IsNonlocalKernel s lam Lam A K)
     (hu : HasLocalEnergy s Ω u) (hΩ : IsOpen Ω) {ψ : E → ℝ} (hφ : IsNonlocalTest s Ω φ)
     (hψ : IsNonlocalTest s Ω ψ) :
-    nonlocalForm K u (φ + ψ) = nonlocalForm K u φ + nonlocalForm K u ψ := by
-  unfold nonlocalForm
-  rw [← mul_add, ← integral_add (integrable_nonlocalIntegrand hs hK hu hΩ hφ)
-    (integrable_nonlocalIntegrand hs hK hu hΩ hψ)]
-  congr 2
-  funext z
-  simp only [nonlocalIntegrand, Pi.add_apply]
-  ring
+    nonlocalForm K u (φ + ψ) = nonlocalForm K u φ + nonlocalForm K u ψ :=
+  nonlocalForm_add_right_of_integrable (integrable_nonlocalIntegrand hs hK hu hΩ hφ)
+    (integrable_nonlocalIntegrand hs hK hu hΩ hψ)
 
 /-- The pairing with `f ∈ L²(Ω)` is bounded: `|∫_Ω f φ| ≤ N (∫_Ω f² + 1)` if `∫ φ² ≤ N²`. -/
 theorem abs_setIntegral_mul_le (hf : MemLp f 2 (volume.restrict Ω)) (hφ : MemLp φ 2 volume)
     {N : ℝ} (hN : 0 < N) (h : ∫ x, φ x ^ 2 ≤ N ^ 2) :
     |∫ x in Ω, f x * φ x| ≤ ((∫ x in Ω, f x ^ 2) + 1) * N := by
-  have h1 := hf.integrable_sq.const_mul N
-  have h2 := (hφ.restrict Ω).integrable_sq.const_mul N⁻¹
-  have h3 : ∫ x in Ω, φ x ^ 2 ≤ N ^ 2 :=
-    (setIntegral_le_integral hφ.integrable_sq (.of_forall fun x ↦ sq_nonneg _)).trans h
-  have h4 : |∫ x in Ω, f x * φ x| ≤ ∫ x in Ω, (N * f x ^ 2 + N⁻¹ * φ x ^ 2) := by
-    rw [← Real.norm_eq_abs]
-    refine norm_integral_le_of_norm_le (h1.add h2) (.of_forall fun x ↦ ?_)
-    rw [Real.norm_eq_abs, abs_mul, ← sq_abs (f x), ← sq_abs (φ x)]
-    have h5 : N * |f x| ^ 2 + N⁻¹ * |φ x| ^ 2 - 2 * (|f x| * |φ x|) =
-        N⁻¹ * (N * |f x| - |φ x|) ^ 2 := by field_simp; ring
-    have h6 : 0 ≤ N⁻¹ * (N * |f x| - |φ x|) ^ 2 := by positivity
-    have h7 : 0 ≤ |f x| * |φ x| := by positivity
-    linarith
-  rw [integral_add h1 h2, integral_const_mul, integral_const_mul] at h4
-  have h5 : N⁻¹ * ∫ x in Ω, φ x ^ 2 ≤ N := by
-    rw [inv_mul_le_iff₀ hN]
-    exact h3.trans_eq (sq N)
-  linarith
+  refine (L2Convergence.abs_integral_mul_le hf (hφ.restrict Ω)).trans ?_
+  rw [L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hf,
+    L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq (hφ.restrict Ω)]
+  simp only [Real.norm_eq_abs, sq_abs]
+  have h0 : 0 ≤ ∫ x in Ω, f x ^ 2 := integral_nonneg fun _ ↦ sq_nonneg _
+  gcongr
+  · exact Real.sqrt_le_iff.2 ⟨by positivity, by nlinarith⟩
+  · exact Real.sqrt_le_iff.2 ⟨hN.le, (setIntegral_le_integral hφ.integrable_sq
+      (.of_forall fun x ↦ sq_nonneg _)).trans h⟩
 
 /-- A linear functional on a subspace which is bounded on nonzero vectors is continuous. -/
 theorem _root_.Submodule.exists_continuousLinearMap_of_bound {H : Type*} [NormedAddCommGroup H]
@@ -164,11 +145,8 @@ theorem exists_abs_dirichletData_le (hs : s ∈ Ioo (0 : ℝ) 1) (hΩ : Bornolog
     ∃ C : ℝ, ∀ (v : GlobalEnergySpace d s) (φ : E → ℝ), IsDirichletTest s Ω φ →
       (v : E → ℝ) =ᵐ[volume] φ → 0 < ‖v‖ →
         |(∫ x in Ω, f x * φ x) - nonlocalForm K g φ| ≤ C * ‖v‖ := by
-  obtain ⟨B, hB, hbound⟩ := hg.exists_abs_nonlocalForm_le hs.1 hK hΩ' hΩ.isCompact_closure hcl
-  have hle : ∀ {t : ℝ≥0∞} {n : ℝ}, t ≠ ⊤ → 0 ≤ n → t.toReal ^ 2 ≤ n ^ 2 → t ≤ ENNReal.ofReal n :=
-    fun {t n} ht hn h1 ↦ by
-      rw [← ENNReal.ofReal_toReal ht]
-      exact ENNReal.ofReal_le_ofReal (le_of_sq_le_sq h1 hn)
+  obtain ⟨B, hB, hbound⟩ :=
+    hg.exists_abs_nonlocalForm_le_of_sq_le hs.1 hK hΩ' hΩ.isCompact_closure hcl
   refine ⟨(∫ x in Ω, f x ^ 2) + 1 + B, fun v φ hφ hv hn ↦ ?_⟩
   have h1 : ∫ x, φ x ^ 2 ≤ ‖v‖ ^ 2 :=
     le_trans (integral_congr_ae (hv.mono fun x hx ↦ congrArg (· ^ 2) hx)).ge
@@ -177,13 +155,9 @@ theorem exists_abs_dirichletData_le (hs : s ∈ Ioo (0 : ℝ) 1) (hΩ : Bornolog
     rw [hφ.gagliardoSq_eq, ← fracDiffENorm_congr_ae (ae_restrict_of_ae hv),
       ← (hasGlobalEnergy_coe hs v).gagliardoSq_eq]
     exact gagliardoSq_le_norm_sq hs v
-  have h2 := abs_setIntegral_mul_le hf hφ.memLp hn h1
-  have h3 := hbound φ (hφ.isNonlocalTest hΩ hcl)
-    (closure_mono (Function.support_subset_iff'.2 hφ.zero)) ‖v‖ hn
-    (hle hφ.memLp.eLpNorm_ne_top hn.le (by rwa [toReal_eLpNorm_sq_eq_integral hφ.memLp]))
-    (hle hφ.energy.ne hn.le (by rwa [← hφ.gagliardoSq_eq]))
-  have h4 := abs_sub (∫ x in Ω, f x * φ x) (nonlocalForm K g φ)
-  linarith
+  linarith [abs_sub (∫ x in Ω, f x * φ x) (nonlocalForm K g φ),
+    abs_setIntegral_mul_le hf hφ.memLp hn h1, hbound φ (hφ.isNonlocalTest hΩ hcl)
+      (closure_mono (Function.support_subset_iff'.2 hφ.zero)) ‖v‖ hn h1 h0]
 
 /-- The data of the Dirichlet problem as a linear functional on the energy space. -/
 theorem exists_dirichletFunctionalₗ (hs : s ∈ Ioo (0 : ℝ) 1) (hΩ : Bornology.IsBounded Ω)
@@ -249,18 +223,9 @@ theorem norm_dirichletToLp_sq (hs : s ∈ Ioo (0 : ℝ) 1) (v : dirichletSubmodu
     ← eLpNorm_restrict_coe_top, dirichletToLp_apply, Lp.norm_def]
 
 /-- Elements of the energy space with zero `L²` norm vanish. -/
-theorem eq_zero_of_ae_eq_zero (hs : s ∈ Ioo (0 : ℝ) 1) (v : GlobalEnergySpace d s)
-    (h : (v : E → ℝ) =ᵐ[volume] 0) : v = 0 := by
-  have h1 := norm_sq_le_two_mul hs v
-  have hv := hasGlobalEnergy_coe hs v
-  have h2 : ∫ x, (v : E → ℝ) x ^ 2 = 0 := by
-    rw [integral_congr_ae (g := fun _ ↦ (0 : ℝ)) (h.mono fun x hx ↦ by simp [hx]), integral_zero]
-  have h3 : gagliardoSq s (v : E → ℝ) = 0 := by
-    rw [hv.gagliardoSq_eq, fracDiffENorm_congr_ae (ae_restrict_of_ae h),
-      ← (hv.congr_ae h).gagliardoSq_eq]
-    simp [gagliardoSq]
-  rw [h2, h3, add_zero, mul_zero] at h1
-  exact norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h1 (sq_nonneg _)))
+theorem eq_zero_of_ae_eq_zero (_hs : s ∈ Ioo (0 : ℝ) 1) (v : GlobalEnergySpace d s)
+    (h : (v : E → ℝ) =ᵐ[volume] 0) : v = 0 :=
+  WspSpace.ext ((Lp.eq_zero_iff_ae_eq_zero).2 (ae_restrict_of_ae h))
 
 /-- **Uniqueness in the energy space**: `E(v, w) = 0` for all `w` only for `v = 0`. -/
 theorem eq_zero_of_forall_nonlocalForm_eq_zero (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ) 1)

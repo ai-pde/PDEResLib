@@ -145,32 +145,24 @@ theorem pucciPlus_add_le (hl : 0 ≤ lam) (hlL : lam ≤ Lam) :
 /-- Adding `N` increases the lower Pucci operator by at most the upper Pucci operator of `N`. -/
 theorem pucciMinus_add_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
     pucciMinus lam Lam (M + N) ≤ pucciMinus lam Lam M + pucciPlus lam Lam N := by
-  rw [← sub_le_iff_le_add]
-  refine le_csInf (pucci_image_nonempty hlL _) ?_
-  rintro _ ⟨A, hA, rfl⟩
-  have h1 := pucciMinus_le_trace_mul (M := M + N) hl.le hA
-  have h2 := trace_mul_le_pucciPlus (M := N) hl.le hA
-  rw [Matrix.mul_add, trace_add] at h1
+  have h := pucciPlus_add_le hl.le hlL (M := -(M + N)) (N := N)
+  rw [neg_add, neg_add_cancel_right, ← neg_add] at h
+  rw [pucciMinus_eq_neg_pucciPlus, pucciMinus_eq_neg_pucciPlus]
   linarith
 
 /-- The lower Pucci operator is superadditive. -/
 theorem pucciMinus_add_pucciMinus_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
     pucciMinus lam Lam M + pucciMinus lam Lam N ≤ pucciMinus lam Lam (M + N) := by
-  refine le_csInf (pucci_image_nonempty hlL _) ?_
-  rintro _ ⟨A, hA, rfl⟩
-  dsimp only
-  rw [Matrix.mul_add, trace_add]
-  exact add_le_add (pucciMinus_le_trace_mul hl.le hA) (pucciMinus_le_trace_mul hl.le hA)
+  rw [pucciMinus_eq_neg_pucciPlus, pucciMinus_eq_neg_pucciPlus, pucciMinus_eq_neg_pucciPlus,
+    neg_add]
+  linarith [pucciPlus_add_le hl.le hlL (M := -M) (N := -N)]
 
 /-- Adding `M` increases the upper Pucci operator by at least the lower Pucci operator of `M`. -/
 theorem pucciMinus_add_pucciPlus_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
     pucciMinus lam Lam M + pucciPlus lam Lam N ≤ pucciPlus lam Lam (M + N) := by
-  rw [← le_sub_iff_add_le']
-  refine csSup_le (pucci_image_nonempty hlL _) ?_
-  rintro _ ⟨A, hA, rfl⟩
-  have h1 := pucciMinus_le_trace_mul (M := M) hl.le hA
-  have h2 := trace_mul_le_pucciPlus (M := M + N) hl.le hA
-  rw [Matrix.mul_add, trace_add] at h2
+  have h := pucciPlus_add_le hl.le hlL (M := -M) (N := M + N)
+  rw [neg_add_cancel_left] at h
+  rw [pucciMinus_eq_neg_pucciPlus]
   linarith
 
 /-- The upper Pucci operator is positively homogeneous. -/

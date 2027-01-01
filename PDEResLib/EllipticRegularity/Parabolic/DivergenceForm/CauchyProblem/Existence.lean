@@ -142,12 +142,8 @@ theorem integral_source_sub_eq_zero_of_path (hT : 0 < T)
     rfl
   have e2 : (h1Triple Ω).j (timeDerivPath φ t) (u t) =
       ∫ x, U (t, x) * fderiv ℝ φ (t, x) (1, 0) ∂ν := by
-    rw [GelfandTriple.j_apply, L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [h2.1, coeFn_timeDerivPath φ t] with x j1 j2
-    have j3 : ((h1Triple Ω).ι (u t) : E → ℝ) x = U (t, x) := j1.symm
-    rw [j2, j3]
-    simp
+    rw [GelfandTriple.j_apply, real_inner_comm]
+    exact inner_eq_integral_mul_of_ae_eq h2.1.symm (coeFn_timeDerivPath φ t)
   rw [eq_sub_of_add_eq (h1 (testPath φ t)), e1, e2, sub_add, ← integral_sub]
   · congr 1
     refine integral_congr_ae (.of_forall fun x ↦ ?_)
@@ -174,17 +170,11 @@ theorem exists_path_of_source [Nontrivial E] (hΩ : (Ω : Set E).Nonempty) (hT :
   rw [restrict_Ioo_eq_restrict_Ioc] at hg
   obtain ⟨⟨u, hu, ⟨u', hu', hd, heq⟩, uc, hc, hae, h0⟩, -⟩ :=
     AbstractGalerkin.exists_unique_pointwiseSolution (h1Triple Ω) Bas ha hT hg u₀
-  rw [← restrict_Ioo_eq_restrict_Ioc] at hu hu' hae
+  simp only [← restrict_Ioo_eq_restrict_Ioc] at hu hu' hae heq
   refine ⟨u, u', uc, ⟨hu, hu', hd⟩, ?_, hc, hae, h0⟩
-  obtain ⟨S, hSc, hSd⟩ := exists_countable_dense (H1Zero volume Ω ℝ)
-  have h1 (v : H1Zero volume Ω ℝ) :
-      ∀ᵐ t ∂volume.restrict (Ioo 0 T), u' t v + a t (u t) v = g t v := by
-    have := heq v
-    rw [← restrict_Ioo_eq_restrict_Ioc] at this
-    exact this
-  filter_upwards [(ae_ball_iff hSc).2 fun v _ ↦ h1 v] with t ht v
-  exact (isClosed_eq (((u' t) + a t (u t)).continuous) (g t).continuous).closure_subset_iff.2
-    ht (hSd v)
+  have hdense := denseRange_denseSeq (H1Zero volume Ω ℝ)
+  filter_upwards [ae_all_iff.2 fun n ↦ heq (denseSeq _ n)] with t ht
+  exact congrFun (hdense.equalizer (u' t + a t (u t)).continuous (g t).continuous (funext ht))
 
 /-- The solution of the evolution equation on the Gelfand triple `H¹₀(Ω) ⊂ L²(Ω)`. -/
 theorem exists_path [Nontrivial E] (hΩ : (Ω : Set E).Nonempty) (hT : 0 < T)
@@ -303,6 +293,39 @@ theorem IsWeakSolution.congr_coeff {A' : ℝ × E → E →L[ℝ] E} {b' : ℝ �
   filter_upwards [hA, hb] with z j1 j2
   rw [j1, j2]
 
+/-- **Existence for the Cauchy–Dirichlet problem with data**, when the functionals
+`v ↦ ∫ (f(T₀ + t) v + ⟪F(T₀ + t), ∇v⟫)` are given as a square integrable path `g` in the dual space:
+the solution is a continuous path in `L²(Ω)`. -/
+theorem exists_isWeakSolution_continuousOn_of_source [Nontrivial E] (hΩ : (Ω : Set E).Nonempty)
+    (hT : T₀ < T₁) (hA : IsEllipticCoeff (timeCylinder T₀ T₁ Ω) lam Lam B A b) {f : ℝ × E → ℝ}
+    {F : ℝ × E → E}
+    (hf : MemLp (fun z ↦ f (timeShift T₀ z)) 2 (volume.restrict (timeCylinder 0 (T₁ - T₀) Ω)))
+    (hF : MemLp (fun z ↦ F (timeShift T₀ z)) 2 (volume.restrict (timeCylinder 0 (T₁ - T₀) Ω)))
+    {g : ℝ → StrongDual ℝ (H1Zero volume Ω ℝ)}
+    (hg : MemLp g 2 (volume.restrict (Ioo 0 (T₁ - T₀))))
+    (hgf : ∀ᵐ t ∂volume.restrict (Ioo 0 (T₁ - T₀)), ∀ v : H1Zero volume Ω ℝ, g t v =
+      ∫ x in Ω, (f (timeShift T₀ (t, x)) * (v : WkpSpace volume Ω 2 1 ℝ) x +
+        weakFDeriv volume Ω (v : WkpSpace volume Ω 2 1 ℝ) x (F (timeShift T₀ (t, x)))))
+    (u₀ : Lp ℝ 2 (volume.restrict (Ω : Set E))) :
+    ∃ (u : ℝ × E → ℝ) (Du : ℝ × E → E →L[ℝ] ℝ), IsWeakSolution T₀ T₁ Ω A b f F u Du ∧
+      (∀ᵐ t ∂volume.restrict (Ioo T₀ T₁), MemWkpZero volume Ω 2 1 fun x ↦ u (t, x)) ∧
+      ∃ uc : ℝ → Lp ℝ 2 (volume.restrict (Ω : Set E)), ContinuousOn uc (Icc T₀ T₁) ∧
+        uc T₀ = u₀ ∧ ∀ᵐ t ∂volume.restrict (Ioo T₀ T₁),
+          uc t =ᵐ[volume.restrict (Ω : Set E)] fun x ↦ u (t, x) := by
+  -- translation to the time interval `(0, T₁ − T₀)`
+  obtain ⟨A', b', h1, h2, h3, h4, h5, h6, h7⟩ := hA.exists_stronglyMeasurable
+  have hmS : Measurable (timeShift T₀ : ℝ × E → ℝ × E) :=
+    (measurable_fst.add_const T₀).prodMk measurable_snd
+  have hT' : 0 < T₁ - T₀ := sub_pos.2 hT
+  obtain ⟨a, M, θ, γ, ha, hform⟩ := exists_parabolicForm hA.lam_pos (h1.comp_measurable hmS)
+    (h2.comp_measurable hmS) (fun z ↦ h3 _) (fun z ↦ h4 _) (fun z ↦ h5 _) Ω
+  obtain ⟨u, u', uc, hu, heq, hc, hae, h0⟩ := exists_path_of_source hΩ hT' ha hg u₀
+  obtain ⟨U, DU, hU, hU0, hcU⟩ := exists_isWeakSolution_of_path_of_source hT'
+    (IsEllipticCoeff.of_forall hA.lam_pos (h1.comp_measurable hmS) (h2.comp_measurable hmS)
+      (fun z ↦ h3 _) (fun z ↦ h4 _) fun z ↦ h5 _) hf hF hform hgf hu heq hae
+  obtain ⟨k1, k2, k3, k4⟩ := isWeakSolution_translate_path hU hU0 hc hcU
+  exact ⟨_, _, k1.congr_coeff h6 h7, k2, _, k3, by simpa using h0, k4⟩
+
 /-- **Existence for the Cauchy–Dirichlet problem**: let `A`, `b` be bounded measurable elliptic
 coefficients on `(T₀, T₁) × Ω`. For every `f ∈ L²(Ω)` there is a weak solution `u` of
 `∂ₜu − ∇·(A ∇u) + b·∇u = 0` with `u(t) ∈ H¹₀(Ω)` for almost every `t`, which is a continuous path in
@@ -315,19 +338,9 @@ theorem exists_isWeakSolution_continuousOn [Nontrivial E] (hΩ : (Ω : Set E).No
       ∃ uc : ℝ → Lp ℝ 2 (volume.restrict (Ω : Set E)), ContinuousOn uc (Icc T₀ T₁) ∧
         uc T₀ = hf.toLp f ∧ ∀ᵐ t ∂volume.restrict (Ioo T₀ T₁),
           uc t =ᵐ[volume.restrict (Ω : Set E)] fun x ↦ u (t, x) := by
-  -- translation to the time interval `(0, T₁ − T₀)`
-  obtain ⟨A', b', h1, h2, h3, h4, h5, h6, h7⟩ := hA.exists_stronglyMeasurable
-  have hmS : Measurable (timeShift T₀ : ℝ × E → ℝ × E) :=
-    (measurable_fst.add_const T₀).prodMk measurable_snd
-  have hT' : 0 < T₁ - T₀ := sub_pos.2 hT
-  obtain ⟨a, M, θ, γ, ha, hform⟩ := exists_parabolicForm hA.lam_pos (h1.comp_measurable hmS)
-    (h2.comp_measurable hmS) (fun z ↦ h3 _) (fun z ↦ h4 _) (fun z ↦ h5 _) Ω
-  obtain ⟨u, u', uc, hu, heq, hc, hae, h0⟩ := exists_path hΩ hT' ha (hf.toLp f)
-  obtain ⟨U, DU, hU, hU0, hcU⟩ := exists_isWeakSolution_of_path hT'
-    (IsEllipticCoeff.of_forall hA.lam_pos (h1.comp_measurable hmS) (h2.comp_measurable hmS)
-      (fun z ↦ h3 _) (fun z ↦ h4 _) fun z ↦ h5 _) hform hu heq hae
-  obtain ⟨k1, k2, k3, k4⟩ := isWeakSolution_translate_path (f := 0) (F := 0) hU hU0 hc hcU
-  exact ⟨_, _, k1.congr_coeff h6 h7, k2, _, k3, by simpa using h0, k4⟩
+  exact exists_isWeakSolution_continuousOn_of_source hΩ hT hA (f := 0) (F := 0) (g := fun _ ↦ 0)
+    .zero' .zero' (.of_bound aestronglyMeasurable_const 0 (.of_forall fun _ ↦ norm_zero.le))
+    (.of_forall fun t v ↦ by simp) _
 
 /-- A function on the cylinder which is a continuous path in `L²(Ω)` has the value of the path as
 its initial value at every time. -/
@@ -336,22 +349,16 @@ theorem hasInitialValue_of_continuousOn {u : ℝ × E → ℝ}
     (hae : ∀ᵐ t ∂volume.restrict (Ioo T₀ T₁),
       uc t =ᵐ[volume.restrict (Ω : Set E)] fun x ↦ u (t, x)) {s : ℝ} (hs : s ∈ Ico T₀ T₁)
     {f : E → ℝ} (hf : uc s =ᵐ[volume.restrict (Ω : Set E)] f) : HasInitialValue s T₁ Ω u f := by
-  have hsub : Ioo s T₁ ⊆ Icc T₀ T₁ := fun t ht ↦ ⟨hs.1.trans ht.1.le, ht.2.le⟩
-  have h1 : Tendsto (fun t ↦ ‖uc t - uc s‖ₑ) (𝓝[Icc T₀ T₁] s) (𝓝 0) := by
-    have h2 : Tendsto (fun t ↦ uc t - uc s) (𝓝[Icc T₀ T₁] s) (𝓝 (uc s - uc s)) :=
-      (hc s ⟨hs.1, hs.2.le⟩).tendsto.sub_const _
-    rw [sub_self] at h2
-    simpa using h2.eNorm
+  have h1 : Tendsto (fun t ↦ edist (uc t) (uc s)) (𝓝[Icc T₀ T₁] s) (𝓝 0) :=
+    tendsto_iff_edist_tendsto_0.1 (hc s ⟨hs.1, hs.2.le⟩)
   have hle : 𝓝 s ⊓ ae (volume.restrict (Ioo s T₁)) ≤ 𝓝[Icc T₀ T₁] s :=
     inf_le_inf le_rfl (le_principal_iff.2 (mem_of_superset (ae_restrict_mem measurableSet_Ioo)
-      hsub))
+      fun t ht ↦ ⟨hs.1.trans ht.1.le, ht.2.le⟩))
   refine (h1.mono_left hle).congr' ?_
   refine (inf_le_right : 𝓝 s ⊓ ae (volume.restrict (Ioo s T₁)) ≤ _) ?_
   filter_upwards [ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo_left hs.1) hae] with t k1
-  rw [Lp.eNorm_def]
-  refine eLpNorm_congr_ae ?_
-  filter_upwards [Lp.coeFn_sub (uc t) (uc s), k1, hf] with x j1 j2 j3
-  rw [j1, Pi.sub_apply, j2, j3]
+  rw [Lp.edist_def]
+  exact eLpNorm_congr_ae (k1.sub hf)
 
 /-- **Existence for the Cauchy–Dirichlet problem**, with the initial value as a limit in
 `L²(Ω)`. -/

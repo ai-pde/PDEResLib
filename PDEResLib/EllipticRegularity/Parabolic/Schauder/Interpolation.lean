@@ -1,5 +1,6 @@
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Regularity.Holder
 import PDEResLib.EllipticRegularity.Parabolic.Schauder.SpaceTime
+import PDEResLib.Toolkit.Calculus.Differentiation.DerivativeInterpolation
 
 /-!
 # The variation of functions of class `C^{2,1}`
@@ -16,6 +17,8 @@ Lipschitz continuous for the parabolic distance, so Hölder continuous in time w
 ## Main results
 
 * `IsC21On.norm_sub_le`: the variation of `u`.
+* `IsC21On.norm_spaceFDeriv_sub_le_of_closedBall`: the variation of `Du` on a convex product set
+  that contains a ball.
 * `IsC21On.norm_spaceFDeriv_sub_le`: the variation of `Du`.
 -/
 
@@ -25,6 +28,8 @@ open scoped Topology
 noncomputable section
 
 namespace EllipticRegularity.Parabolic
+
+open PDEResLib
 
 /-! ### Closed cylinders -/
 
@@ -92,6 +97,13 @@ end Cylinder
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F] {u : ℝ × E → F} {U : Set (ℝ × E)}
 
+/-- **The variation in time** of a function of class `C^{2,1}` with `|∂ₜu| ≤ M`. -/
+theorem IsC21On.norm_sub_le_of_timeDeriv (hu : IsC21On u U) {I : Set ℝ} (hI : Convex ℝ I) {x : E}
+    {M : ℝ} (hsub : ∀ s ∈ I, (s, x) ∈ U) (h3 : ∀ s ∈ I, ‖timeDeriv u (s, x)‖ ≤ M) {s t : ℝ}
+    (hs : s ∈ I) (ht : t ∈ I) : ‖u (s, x) - u (t, x)‖ ≤ M * |s - t| :=
+  hI.norm_image_sub_le_of_norm_hasDerivWithin_le (f := fun s ↦ u (s, x))
+    (fun s hs ↦ (hu.differentiableAt_time (s, x) (hsub s hs)).hasDerivAt.hasDerivWithinAt) h3 ht hs
+
 /-- **The variation of a function of class `C^{2,1}`** between two points of a convex product set,
 first in time and then in space. -/
 theorem IsC21On.norm_sub_le (hu : IsC21On u U) {I : Set ℝ} {B : Set E} (hI : Convex ℝ I)
@@ -99,19 +111,54 @@ theorem IsC21On.norm_sub_le (hu : IsC21On u U) {I : Set ℝ} {B : Set E} (hI : C
     (h1 : ∀ w ∈ I ×ˢ B, ‖spaceFDeriv u w‖ ≤ M₁) (h3 : ∀ w ∈ I ×ˢ B, ‖timeDeriv u w‖ ≤ M₃)
     {y z : ℝ × E} (hy : y ∈ I ×ˢ B) (hz : z ∈ I ×ˢ B) :
     ‖u y - u z‖ ≤ M₃ * |y.1 - z.1| + M₁ * dist y.2 z.2 := by
-  have e1 : ‖u y - u (z.1, y.2)‖ ≤ M₃ * |y.1 - z.1| :=
-    hI.norm_image_sub_le_of_norm_hasDerivWithin_le (f := fun s ↦ u (s, y.2))
-      (f' := fun s ↦ timeDeriv u (s, y.2))
-      (fun s hs ↦ (hu.differentiableAt_time (s, y.2)
-        (hsub ⟨hs, hy.2⟩)).hasDerivAt.hasDerivWithinAt)
-      (fun s hs ↦ h3 (s, y.2) ⟨hs, hy.2⟩) hz.1 hy.1
+  have e1 := hu.norm_sub_le_of_timeDeriv hI (fun s hs ↦ hsub ⟨hs, hy.2⟩)
+    (fun s hs ↦ h3 (s, y.2) ⟨hs, hy.2⟩) hy.1 hz.1
   have e2 : ‖u (z.1, y.2) - u z‖ ≤ M₁ * dist y.2 z.2 := by
     rw [dist_eq_norm]
     exact hB.norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ) (f := fun x ↦ u (z.1, x))
       (fun x hx ↦ hu.differentiableAt_space (z.1, x) (hsub ⟨hz.1, hx⟩))
       (fun x hx ↦ h1 (z.1, x) ⟨hz.1, hx⟩) hz.2 hy.2
-  calc ‖u y - u z‖ = ‖(u y - u (z.1, y.2)) + (u (z.1, y.2) - u z)‖ := by rw [sub_add_sub_cancel]
-    _ ≤ _ := (norm_add_le _ _).trans (add_le_add e1 e2)
+  exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add e1 e2)
+
+/-- **The variation of `Du`** between two points of a convex product set `I × B`, if `|D²u| ≤ M₂`
+and `|∂ₜu| ≤ M₃` there and `B` contains the ball `B̄_ρ(m)`. The variation in time is estimated at
+the center `m`, by the interpolation between `u(s, ·) − u(t, ·)` and its second differential. -/
+theorem IsC21On.norm_spaceFDeriv_sub_le_of_closedBall (hu : IsC21On u U) {I : Set ℝ} {B : Set E}
+    (hI : Convex ℝ I) (hB : Convex ℝ B) (hsub : I ×ˢ B ⊆ U) {M₂ M₃ : ℝ}
+    (h2 : ∀ w ∈ I ×ˢ B, ‖spaceFDeriv (spaceFDeriv u) w‖ ≤ M₂)
+    (h3 : ∀ w ∈ I ×ˢ B, ‖timeDeriv u w‖ ≤ M₃) {y z : ℝ × E} (hy : y ∈ I ×ˢ B) (hz : z ∈ I ×ˢ B)
+    {m : E} {ρ : ℝ} (hρ : 0 < ρ) (hm : closedBall m ρ ⊆ B) :
+    ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤
+      M₂ * (‖y.2 - m‖ + ‖z.2 - m‖) + (2 * (M₃ * |y.1 - z.1|) / ρ + 2 * M₂ * ρ) := by
+  have hM₂ : 0 ≤ M₂ := (norm_nonneg _).trans (h2 z hz)
+  have hmB : m ∈ B := hm (mem_closedBall_self hρ.le)
+  have hsp : ∀ t ∈ I, ∀ x ∈ B, ‖spaceFDeriv u (t, x) - spaceFDeriv u (t, m)‖ ≤ M₂ * ‖x - m‖ :=
+    fun t ht x hx ↦ hB.norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ)
+      (f := fun x ↦ spaceFDeriv u (t, x))
+      (fun x hx ↦ hu.differentiableAt_spaceFDeriv (t, x) (hsub ⟨ht, hx⟩))
+      (fun x hx ↦ h2 (t, x) ⟨ht, hx⟩) hmB hx
+  have d1 : ∀ t ∈ I, ∀ x ∈ closedBall m ρ, DifferentiableAt ℝ (fun x ↦ u (t, x)) x :=
+    fun t ht x hx ↦ hu.differentiableAt_space (t, x) (hsub ⟨ht, hm hx⟩)
+  have hd : ∀ x ∈ closedBall m ρ, fderiv ℝ (fun x ↦ u (y.1, x) - u (z.1, x)) x =
+      spaceFDeriv u (y.1, x) - spaceFDeriv u (z.1, x) := fun x hx ↦
+    fderiv_fun_sub (d1 _ hy.1 x hx) (d1 _ hz.1 x hx)
+  have htime := norm_fderiv_le_of_norm_fderiv_sub_le (ω := 2 * M₂ * ρ) hρ
+    (fun x hx ↦ (d1 _ hy.1 x hx).fun_sub (d1 _ hz.1 x hx))
+    (fun x hx ↦ hu.norm_sub_le_of_timeDeriv hI (fun s hs ↦ hsub ⟨hs, hm hx⟩)
+      (fun s hs ↦ h3 (s, x) ⟨hs, hm hx⟩) hy.1 hz.1) fun x hx ↦ by
+        rw [hd x hx, hd m (mem_closedBall_self hρ.le), sub_sub_sub_comm]
+        have h4 : M₂ * ‖x - m‖ ≤ M₂ * ρ := by
+          gcongr
+          exact mem_closedBall_iff_norm.1 hx
+        linarith [_root_.norm_sub_le (spaceFDeriv u (y.1, x) - spaceFDeriv u (y.1, m))
+          (spaceFDeriv u (z.1, x) - spaceFDeriv u (z.1, m)), hsp _ hy.1 x (hm hx),
+          hsp _ hz.1 x (hm hx)]
+  rw [hd m (mem_closedBall_self hρ.le)] at htime
+  have h5 := hsp _ hz.1 _ hz.2
+  rw [norm_sub_rev] at h5
+  linarith [norm_sub_le_norm_sub_add_norm_sub (spaceFDeriv u y) (spaceFDeriv u (y.1, m))
+    (spaceFDeriv u z), norm_sub_le_norm_sub_add_norm_sub (spaceFDeriv u (y.1, m))
+    (spaceFDeriv u (z.1, m)) (spaceFDeriv u z), hsp _ hy.1 _ hy.2]
 
 /-- **The variation of `Du`**: if `|D²u| ≤ M₂` and `|∂ₜu| ≤ M₃` on a closed cylinder with the center
 `z`, then `|Du(y) − Du(z)| ≤ (3 M₂ + 2 M₃) d(y, z)` with the parabolic distance `d`. -/
@@ -123,68 +170,23 @@ theorem IsC21On.norm_spaceFDeriv_sub_le (hu : IsC21On u U) {z y : ℝ × E} {r M
   have hz := mem_closedCylinder_self z hr
   have hM₂ : 0 ≤ M₂ := (norm_nonneg _).trans (h2 z hz)
   have hM₃ : 0 ≤ M₃ := (norm_nonneg _).trans (h3 z hz)
-  -- the variation in space
-  have hsp : ∀ t ∈ Icc (z.1 - r ^ 2) z.1, ∀ x ∈ closedBall z.2 r,
-      ‖spaceFDeriv u (t, x) - spaceFDeriv u (t, z.2)‖ ≤ M₂ * ‖x - z.2‖ := fun t ht x hx ↦
-    (convex_closedBall z.2 r).norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ)
-      (f := fun x ↦ spaceFDeriv u (t, x))
-      (fun x hx ↦ hu.differentiableAt_spaceFDeriv (t, x) (hsub ⟨ht, hx⟩))
-      (fun x hx ↦ h2 (t, x) ⟨ht, hx⟩) hz.2 hx
-  -- the variation in time
-  set h := √|y.1 - z.1| with hh
-  have hh0 : 0 ≤ h := Real.sqrt_nonneg _
-  have hh2 : |y.1 - z.1| = h ^ 2 := (Real.sq_sqrt (abs_nonneg _)).symm
-  have hhr : h ≤ r := (le_max_left _ _).trans (parabolicDist_le_of_mem_closedCylinder hr hy)
-  have htime : ‖spaceFDeriv u (y.1, z.2) - spaceFDeriv u z‖ ≤ 2 * (M₂ + M₃) * h := by
-    rcases hh0.eq_or_lt with h0 | h0
-    · have h4 : y.1 = z.1 := by
-        rw [← h0, zero_pow two_ne_zero, abs_nonpos_iff.symm.trans (by rw [abs_abs])] at hh2
-        exact sub_eq_zero.1 (abs_nonpos_iff.1 hh2)
-      rw [h4, ← h0, mul_zero]
-      simp
-    refine ContinuousLinearMap.opNorm_le_of_unit_norm (by positivity) fun v hv ↦ ?_
-    set x' := z.2 + h • v with hx'
-    have hx'z : ‖x' - z.2‖ = h := by
-      rw [hx', add_sub_cancel_left, norm_smul, hv, mul_one, Real.norm_of_nonneg hh0]
-    have hx'm : x' ∈ closedBall z.2 h := mem_closedBall_iff_norm.2 hx'z.le
-    have hbr : closedBall z.2 h ⊆ closedBall z.2 r := closedBall_subset_closedBall hhr
-    have htay : ∀ t ∈ Icc (z.1 - r ^ 2) z.1,
-        ‖u (t, x') - u (t, z.2) - h • spaceFDeriv u (t, z.2) v‖ ≤ M₂ * h ^ 2 := fun t ht ↦ by
-      have h4 := (convex_closedBall z.2 h).norm_image_sub_le_of_norm_fderiv_le' (𝕜 := ℝ)
-        (f := fun x ↦ u (t, x)) (φ := spaceFDeriv u (t, z.2)) (C := M₂ * h)
-        (fun x hx ↦ hu.differentiableAt_space (t, x) (hsub ⟨ht, hbr hx⟩))
-        (fun x hx ↦ (hsp t ht x (hbr hx)).trans (by
-          gcongr
-          exact mem_closedBall_iff_norm.1 hx)) (mem_closedBall_self hh0) hx'm
-      rw [hx'z, hx', add_sub_cancel_left, map_smul] at h4
-      exact h4.trans_eq (by ring)
-    have htt : ∀ x ∈ closedBall z.2 r, ‖u (y.1, x) - u (z.1, x)‖ ≤ M₃ * h ^ 2 := fun x hx ↦ by
-      rw [← hh2]
-      exact (convex_Icc _ _).norm_image_sub_le_of_norm_hasDerivWithin_le (f := fun s ↦ u (s, x))
-        (f' := fun s ↦ timeDeriv u (s, x))
-        (fun s hs ↦ (hu.differentiableAt_time (s, x) (hsub ⟨hs, hx⟩)).hasDerivAt.hasDerivWithinAt)
-        (fun s hs ↦ h3 (s, x) ⟨hs, hx⟩) hz.1 hy.1
-    have h5 : h • (spaceFDeriv u (y.1, z.2) - spaceFDeriv u z) v =
-        (u (z.1, x') - u (z.1, z.2) - h • spaceFDeriv u (z.1, z.2) v) -
-          (u (y.1, x') - u (y.1, z.2) - h • spaceFDeriv u (y.1, z.2) v) +
-            ((u (y.1, x') - u (z.1, x')) - (u (y.1, z.2) - u (z.1, z.2))) := by
-      rw [sub_apply, smul_sub]
-      abel
-    have h6 : h * ‖(spaceFDeriv u (y.1, z.2) - spaceFDeriv u z) v‖ ≤
-        h * (2 * (M₂ + M₃) * h) := by
-      rw [← Real.norm_of_nonneg hh0, ← norm_smul, Real.norm_of_nonneg hh0, h5]
-      refine (norm_add_le _ _).trans ((add_le_add (_root_.norm_sub_le _ _)
-        (_root_.norm_sub_le _ _)).trans ?_)
-      linarith [htay z.1 hz.1, htay y.1 hy.1, htt x' (hbr hx'm), htt z.2 hz.2]
-    exact le_of_mul_le_mul_left h6 h0
-  have hd1 : ‖y.2 - z.2‖ ≤ parabolicDist y z :=
-    (dist_eq_norm y.2 z.2).symm.trans_le (le_max_right _ _)
-  have hd2 : h ≤ parabolicDist y z := le_max_left _ _
-  calc ‖spaceFDeriv u y - spaceFDeriv u z‖ = ‖(spaceFDeriv u y - spaceFDeriv u (y.1, z.2)) +
-        (spaceFDeriv u (y.1, z.2) - spaceFDeriv u z)‖ := by rw [sub_add_sub_cancel]
-    _ ≤ M₂ * ‖y.2 - z.2‖ + 2 * (M₂ + M₃) * h :=
-        (norm_add_le _ _).trans (add_le_add (hsp y.1 hy.1 y.2 hy.2) htime)
-    _ ≤ M₂ * parabolicDist y z + 2 * (M₂ + M₃) * parabolicDist y z := by gcongr
-    _ = _ := by ring
+  set d := parabolicDist y z with hd
+  have hdr : d ≤ r := parabolicDist_le_of_mem_closedCylinder hr hy
+  rcases (parabolicDist_nonneg y z).eq_or_lt with h0 | h0
+  · have h4 := mem_closedCylinder_of_parabolicDist_le hy.1.2 h0.symm.le
+    have h5 : y = z := Prod.ext (by nlinarith [h4.1.1, h4.1.2]) (by simpa using h4.2)
+    rw [h5, sub_self, norm_zero]
+    positivity
+  refine (hu.norm_spaceFDeriv_sub_le_of_closedBall (convex_Icc _ _) (convex_closedBall _ _) hsub h2
+    h3 hy hz h0 (closedBall_subset_closedBall hdr)).trans ?_
+  have h4 : 2 * (M₃ * |y.1 - z.1|) / d ≤ 2 * (M₃ * d ^ 2) / d := by
+    gcongr
+    exact abs_sub_le_sq_parabolicDist y z
+  have h5 : 2 * (M₃ * d ^ 2) / d = 2 * M₃ * d := by field_simp
+  have h6 : M₂ * ‖y.2 - z.2‖ ≤ M₂ * d := by
+    gcongr
+    exact (dist_eq_norm y.2 z.2).symm.trans_le (le_max_right _ _)
+  rw [sub_self, norm_zero, add_zero]
+  linarith
 
 end EllipticRegularity.Parabolic

@@ -98,18 +98,14 @@ theorem pucciMinusFn_mono {lam Lam : ℝ} (hl : 0 ≤ lam) (hL : 0 ≤ Lam) : Mo
     (pucciMinusFn lam Lam) :=
   fun s t hst ↦ by
     unfold pucciMinusFn
-    have h1 : max s 0 ≤ max t 0 := max_le_max hst le_rfl
-    have h2 : max (-t) 0 ≤ max (-s) 0 := max_le_max (neg_le_neg hst) le_rfl
-    nlinarith
+    gcongr
 
 /-- `m⁺` is monotone. -/
 theorem pucciPlusFn_mono {lam Lam : ℝ} (hl : 0 ≤ lam) (hL : 0 ≤ Lam) : Monotone
     (pucciPlusFn lam Lam) :=
   fun s t hst ↦ by
     unfold pucciPlusFn
-    have h1 : max s 0 ≤ max t 0 := max_le_max hst le_rfl
-    have h2 : max (-t) 0 ≤ max (-s) 0 := max_le_max (neg_le_neg hst) le_rfl
-    nlinarith
+    gcongr
 
 /-- `m⁻(s + t) ≤ m⁻(s) + m⁺(t)` (for `0 ≤ λ ≤ Λ`). -/
 theorem pucciMinusFn_add_le {lam Lam : ℝ} (hlL : lam ≤ Lam) (s t : ℝ) :
@@ -146,11 +142,7 @@ theorem pucciMinusFn_mul {lam Lam c : ℝ} (hc : 0 ≤ c) (t : ℝ) :
 /-- `m⁺(c t) = c m⁺(t)` for `c ≥ 0`. -/
 theorem pucciPlusFn_mul {lam Lam c : ℝ} (hc : 0 ≤ c) (t : ℝ) :
     pucciPlusFn lam Lam (c * t) = c * pucciPlusFn lam Lam t := by
-  unfold pucciPlusFn
-  have h1 : max (c * t) 0 = c * max t 0 := by rw [mul_max_of_nonneg _ _ hc, mul_zero]
-  have h2 : max (-(c * t)) 0 = c * max (-t) 0 := by
-    rw [mul_max_of_nonneg _ _ hc, mul_zero, mul_neg]
-  rw [h1, h2]; ring
+  rw [← neg_neg t, mul_neg, pucciPlusFn_neg, pucciPlusFn_neg, pucciMinusFn_mul hc, mul_neg]
 
 /-- `|m⁻(t)| ≤ Λ |t|`. -/
 theorem abs_pucciMinusFn_le {lam Lam : ℝ} (hl : 0 ≤ lam) (hlL : lam ≤ Lam) (t : ℝ) :
@@ -177,6 +169,10 @@ theorem pucciMinusFn_le_pos {lam Lam : ℝ} (hL : 0 ≤ Lam) (t : ℝ) :
 theorem pucciPlusFn_of_nonneg {lam Lam t : ℝ} (ht : 0 ≤ t) : pucciPlusFn lam Lam t = Lam * t := by
   simp [pucciPlusFn, max_eq_left ht, max_eq_right (neg_nonpos.2 ht)]
 
+/-- The value of `m⁺` at nonpositive numbers. -/
+theorem pucciPlusFn_of_nonpos {lam Lam t : ℝ} (ht : t ≤ 0) : pucciPlusFn lam Lam t = lam * t := by
+  rw [pucciPlusFn, max_eq_right ht, max_eq_left (neg_nonneg.2 ht)]; ring
+
 /-- `m⁻(t) = λ t` for `t ≥ 0`. -/
 theorem pucciMinusFn_of_nonneg {lam Lam t : ℝ} (ht : 0 ≤ t) : pucciMinusFn lam Lam t = lam * t := by
   simp [pucciMinusFn, max_eq_left ht, max_eq_right (neg_nonpos.2 ht)]
@@ -193,16 +189,10 @@ theorem integral_le_of_le_add {α : Type*} [MeasurableSpace α] {μ : Measure α
     ∫ x, F x ∂μ ≤ A + B := by
   by_cases hF : Integrable F μ
   · have hGi : Integrable G μ := by
-      refine (hGp.add (hF.abs.add hH.abs)).mono' hG ?_
-      filter_upwards [hle] with x hx
-      rw [Real.norm_eq_abs]
-      rcases le_total 0 (G x) with h | h
-      · rw [abs_of_nonneg h]
-        have : 0 ≤ |F x| + |H x| := by positivity
-        simp only [Pi.add_apply]; linarith [le_max_left (G x) 0]
-      · rw [abs_of_nonpos h]
-        simp only [Pi.add_apply]
-        linarith [neg_abs_le (F x), le_abs_self (H x), le_max_right (G x) 0]
+      refine (hGp.add (hF.abs.add hH.abs)).mono' hG (hle.mono fun x hx ↦ abs_le.2 ?_)
+      simp only [Pi.add_apply]
+      constructor <;> linarith [le_max_left (G x) 0, le_max_right (G x) 0, neg_abs_le (F x),
+        le_abs_self (H x), abs_nonneg (F x), abs_nonneg (H x)]
     calc ∫ x, F x ∂μ ≤ ∫ x, (G x + H x) ∂μ := integral_mono_ae hF (hGi.add hH) hle
       _ = ∫ x, G x ∂μ + ∫ x, H x ∂μ := integral_add hGi hH
       _ ≤ A + B := add_le_add hGA hHB
@@ -218,6 +208,11 @@ theorem secondDiff_neg (v : E → ℝ) (x y : E) :
 /-- Second differences are additive. -/
 theorem secondDiff_add (v w : E → ℝ) (x y : E) :
     secondDiff (fun z ↦ v z + w z) x y = secondDiff v x y + secondDiff w x y := by
+  simp only [secondDiff]; ring
+
+/-- Second differences of a difference. -/
+theorem secondDiff_sub (v w : E → ℝ) (x y : E) :
+    secondDiff (fun z ↦ v z - w z) x y = secondDiff v x y - secondDiff w x y := by
   simp only [secondDiff]; ring
 
 /-- Second differences ignore constants. -/
@@ -261,25 +256,27 @@ theorem nonlocalPucciMinus_const_mul (σ lam Lam : ℝ) (v : E → ℝ) {a : ℝ
     integral_const_mul]
   ring
 
+/-- Change of variables `y = r y'` in integrals of functions of second differences against a
+kernel. -/
+theorem integral_secondDiff_comp_affine_kernel (m : ℝ → ℝ) (v k : E → ℝ) (σ : ℝ) (a x : E) {r : ℝ}
+    (hr : 0 < r) :
+    ∫ y, m (secondDiff (fun z ↦ v (a + r • z)) x y) * (r ^ ((d : ℝ) + σ) * k (r • y)) =
+      r ^ σ * ∫ y, m (secondDiff v (a + r • x) y) * k y := by
+  have h := Measure.integral_comp_smul_of_nonneg volume
+    (fun y ↦ m (secondDiff v (a + r • x) y) * k y) r (hR := hr.le)
+  simp only [secondDiff_comp_affine, mul_left_comm _ (r ^ ((d : ℝ) + σ))]
+  rw [integral_const_mul, h, finrank_euclideanSpace_fin, smul_eq_mul, Real.rpow_add hr,
+    Real.rpow_natCast]
+  field_simp
+
 /-- Change of variables `y = r y'` in the kernel integral: homogeneity of degree `σ`. -/
 theorem integral_secondDiff_comp_affine (m : ℝ → ℝ) (σ : ℝ) (v : E → ℝ) (a : E) {r : ℝ}
     (hr : 0 < r) (x : E) :
     ∫ y, m (secondDiff (fun z ↦ v (a + r • z)) x y) * nlKernel d σ y =
       r ^ σ * ∫ y, m (secondDiff v (a + r • x) y) * nlKernel d σ y := by
-  have hk : ∀ y : E, nlKernel d σ y = r ^ ((d : ℝ) + σ) * nlKernel d σ (r • y) := fun y ↦ by
-    rw [nlKernel_smul σ hr.le, ← mul_assoc, ← Real.rpow_add hr, add_neg_cancel, Real.rpow_zero,
-      one_mul]
-  have hfun : (fun y ↦ m (secondDiff (fun z ↦ v (a + r • z)) x y) * nlKernel d σ y) =
-      fun y ↦ r ^ ((d : ℝ) + σ) * (m (secondDiff v (a + r • x) (r • y)) * nlKernel d σ
-          (r • y)) := by
-    funext y; rw [secondDiff_comp_affine, hk y]; ring
-  rw [hfun, integral_const_mul]
-  rw [Measure.integral_comp_smul volume
-      (fun y ↦ m (secondDiff v (a + r • x) y) * nlKernel d σ y) r,
-    finrank_euclideanSpace_fin, smul_eq_mul, ← mul_assoc]
-  congr 1
-  rw [abs_of_pos (by positivity), Real.rpow_add hr, Real.rpow_natCast, mul_comm ((r ^ d)),
-    mul_assoc, mul_inv_cancel₀ (by positivity), mul_one]
+  rw [← integral_secondDiff_comp_affine_kernel m v _ σ a x hr]
+  simp only [nlKernel_smul σ hr.le, ← mul_assoc (r ^ ((d : ℝ) + σ)), ← Real.rpow_add hr,
+    add_neg_cancel, Real.rpow_zero, one_mul]
 
 /-- `𝓜⁻ (v(a + r ·))(x) = r^σ 𝓜⁻ v(a + r x)`. -/
 theorem nonlocalPucciMinus_comp_affine (σ lam Lam : ℝ) (v : E → ℝ) (a : E) {r : ℝ} (hr : 0 < r)
@@ -325,6 +322,11 @@ theorem IntegrableWeighted.add {σ : ℝ} {u v : E → ℝ} (hu : IntegrableWeig
     (hv : IntegrableWeighted σ v) : IntegrableWeighted σ (fun z ↦ u z + v z) :=
   (hu.integrable.add hv.integrable).congr (.of_forall fun y ↦ by simp [add_mul])
 
+/-- Weighted integrability of differences. -/
+theorem IntegrableWeighted.sub {σ : ℝ} {u v : E → ℝ} (hu : IntegrableWeighted σ u)
+    (hv : IntegrableWeighted σ v) : IntegrableWeighted σ fun y ↦ u y - v y := by
+  simpa only [sub_eq_add_neg] using hu.add hv.neg
+
 /-- A weighted-integrable function is a.e.-strongly measurable. -/
 theorem IntegrableWeighted.aestronglyMeasurable {σ : ℝ} {u : E → ℝ} (hu : IntegrableWeighted σ u) :
     AEStronglyMeasurable u volume := by
@@ -343,61 +345,74 @@ theorem IntegrableWeighted.mono {σ : ℝ} {u v : E → ℝ} (hu : IntegrableWei
   simp only [norm_mul, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (h y) (abs_nonneg _)
 
+/-- Weighted integrability of the absolute value. -/
+theorem IntegrableWeighted.abs {σ : ℝ} {v : E → ℝ} (hv : IntegrableWeighted σ v) :
+    IntegrableWeighted σ fun y ↦ |v y| :=
+  hv.mono (continuous_abs.comp_aestronglyMeasurable hv.aestronglyMeasurable) fun y ↦
+    (abs_abs (v y)).le
+
+/-- A bounded measurable function is weighted-integrable (`σ > 0`). -/
+theorem integrableWeighted_of_bounded {σ : ℝ} (hσ : 0 < σ) {v : E → ℝ}
+    (hv : AEStronglyMeasurable v volume) {B : ℝ} (hB : ∀ x, |v x| ≤ B) : IntegrableWeighted σ v :=
+  (integrableWeighted_const hσ B).mono hv fun x ↦ (hB x).trans (le_abs_self B)
+
+/-- **Comparable bases, negative powers**: `a ≤ c b` gives `b^{−q} ≤ c^q a^{−q}` for `q ≥ 0`. -/
+theorem rpow_neg_le_of_le_mul {a b c q : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hq : 0 ≤ q)
+    (h : a ≤ c * b) : b ^ (-q) ≤ c ^ q * a ^ (-q) := by
+  calc b ^ (-q) = c ^ q * (c * b) ^ (-q) := by
+        rw [Real.mul_rpow hc.le hb.le, ← mul_assoc, ← Real.rpow_add hc, add_neg_cancel,
+          Real.rpow_zero, one_mul]
+    _ ≤ _ := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos ha h (neg_nonpos.2 hq))
+        (Real.rpow_nonneg hc.le q)
+
+/-- Balls under `z ↦ a + r z`. -/
+theorem add_smul_mem_ball {r s : ℝ} (hr : 0 < r) (a : E) {z : E}
+    (hz : z ∈ ball (0 : E) s) : a + r • z ∈ ball a (r * s) := by
+  rw [mem_ball_iff_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hr.le]
+  exact mul_lt_mul_of_pos_left (mem_ball_zero_iff.1 hz) hr
+
+/-- Balls under the inverse of `z ↦ a + r z`. -/
+theorem inv_smul_sub_mem_ball {r s : ℝ} (hr : 0 < r) {a x : E} (hx : x ∈ ball a (r * s)) :
+    r⁻¹ • (x - a) ∈ ball (0 : E) s := by
+  rw [mem_ball_zero_iff, norm_smul, Real.norm_of_nonneg (by positivity), inv_mul_lt_iff₀ hr]
+  exact mem_ball_iff_norm.1 hx
+
 /-- `(1 + |z|)^{−q} ≤ c^q (1 + |a + r z|)^{−q}` with `c = max (1 + |a|) r`. -/
 theorem weight_le_comp_affine {q : ℝ} (hq : 0 ≤ q) (a : E) {r : ℝ} (hr : 0 < r) (z : E) :
     (1 + ‖z‖) ^ (-q) ≤ max (1 + ‖a‖) r ^ q * (1 + ‖a + r • z‖) ^ (-q) := by
-  have hc : 0 < max (1 + ‖a‖) r := lt_max_of_lt_right hr
-  have hTz : ‖a + r • z‖ ≤ ‖a‖ + r * ‖z‖ :=
-    (norm_add_le _ _).trans (by rw [norm_smul, Real.norm_of_nonneg hr.le])
-  have h1 : 1 + ‖a + r • z‖ ≤ max (1 + ‖a‖) r * (1 + ‖z‖) := by
-    have h2 : 1 + ‖a‖ ≤ max (1 + ‖a‖) r := le_max_left _ _
-    have h3 : r ≤ max (1 + ‖a‖) r := le_max_right _ _
-    nlinarith [norm_nonneg z]
-  have h0 : 0 < 1 + ‖a + r • z‖ := by positivity
-  have h2 := Real.rpow_le_rpow_of_nonpos h0 h1 (neg_nonpos.2 hq)
-  rw [Real.mul_rpow hc.le (by positivity)] at h2
-  have h3 : max (1 + ‖a‖) r ^ q * max (1 + ‖a‖) r ^ (-q) = 1 := by
-    rw [← Real.rpow_add hc, add_neg_cancel, Real.rpow_zero]
-  calc (1 + ‖z‖) ^ (-q) = max (1 + ‖a‖) r ^ q * (max (1 + ‖a‖) r ^ (-q) * (1 + ‖z‖) ^ (-q)) := by
-        rw [← mul_assoc, h3, one_mul]
-    _ ≤ _ := mul_le_mul_of_nonneg_left h2 (by positivity)
+  refine rpow_neg_le_of_le_mul (by positivity) (by positivity) (lt_max_of_lt_right hr) hq ?_
+  have h : ‖a + r • z‖ ≤ ‖a‖ + r * ‖z‖ :=
+    (norm_add_le _ _).trans_eq (by rw [norm_smul, Real.norm_of_nonneg hr.le])
+  nlinarith [norm_nonneg z, le_max_left (1 + ‖a‖) r, le_max_right (1 + ‖a‖) r]
+
+/-- Composition with `z ↦ a + r z`, `r ≠ 0`, preserves a.e.-strong measurability. -/
+private theorem aestronglyMeasurable_comp_affine {u : E → ℝ} (hu : AEStronglyMeasurable u volume)
+    (a : E) {r : ℝ} (hr : r ≠ 0) : AEStronglyMeasurable (fun z ↦ u (a + r • z)) volume :=
+  (hu.comp_measurePreserving (measurePreserving_add_left volume a)).comp_quasiMeasurePreserving
+    (Measure.quasiMeasurePreserving_smul volume hr)
 
 /-- Weighted integrability is preserved by `u ↦ u(a + r ·)`, `r > 0`. -/
 theorem IntegrableWeighted.comp_affine {σ : ℝ} (hσ : 0 ≤ σ) {u : E → ℝ}
     (hu : IntegrableWeighted σ u) (a : E) {r : ℝ} (hr : 0 < r) :
     IntegrableWeighted σ (fun z ↦ u (a + r • z)) := by
-  have hq : (0 : ℝ) ≤ (d : ℝ) + σ := by positivity
-  have hcomp : Integrable (fun z : E ↦ u (a + r • z) * (1 + ‖a + r • z‖) ^ (-((d : ℝ) + σ))) := by
-    have h1 := hu.integrable.comp_add_left a
-    exact h1.comp_smul (μ := volume) hr.ne'
-  have hcont : Continuous fun z : E ↦
-      (1 + ‖z‖) ^ (-((d : ℝ) + σ)) / (1 + ‖a + r • z‖) ^ (-((d : ℝ) + σ)) :=
-    Continuous.div (continuous_weight _) ((continuous_weight _).comp
-      (by fun_prop : Continuous fun z : E ↦ a + r • z)) fun z ↦ (weight_pos σ _).ne'
-  have hmeas : AEStronglyMeasurable
-      (fun z : E ↦ u (a + r • z) * (1 + ‖z‖) ^ (-((d : ℝ) + σ))) volume := by
-    refine (hcomp.aestronglyMeasurable.mul hcont.aestronglyMeasurable).congr
-      (.of_forall fun z ↦ ?_)
-    simp only [Pi.mul_apply]
-    rw [mul_assoc, mul_div_cancel₀ _ (weight_pos σ _).ne']
-  refine (hcomp.norm.const_mul (max (1 + ‖a‖) r ^ ((d : ℝ) + σ))).mono' hmeas
-    (.of_forall fun z ↦ ?_)
-  have h1 : ‖u (a + r • z) * (1 + ‖z‖) ^ (-((d : ℝ) + σ))‖ =
-      |u (a + r • z)| * (1 + ‖z‖) ^ (-((d : ℝ) + σ)) := by
-    rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (weight_pos σ z)]
-  have h2 : ‖u (a + r • z) * (1 + ‖a + r • z‖) ^ (-((d : ℝ) + σ))‖ =
-      |u (a + r • z)| * (1 + ‖a + r • z‖) ^ (-((d : ℝ) + σ)) := by
-    rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (weight_pos σ _)]
-  rw [h1, h2]
-  calc |u (a + r • z)| * (1 + ‖z‖) ^ (-((d : ℝ) + σ))
-      ≤ |u (a + r • z)| * (max (1 + ‖a‖) r ^ ((d : ℝ) + σ) *
-          (1 + ‖a + r • z‖) ^ (-((d : ℝ) + σ))) :=
-        mul_le_mul_of_nonneg_left (weight_le_comp_affine hq a hr z) (abs_nonneg _)
-    _ = _ := by ring
+  have hcomp : Integrable (fun z : E ↦ u (a + r • z) * (1 + ‖a + r • z‖) ^ (-((d : ℝ) + σ))) :=
+    (hu.integrable.comp_add_left a).comp_smul (μ := volume) hr.ne'
+  refine (hcomp.norm.const_mul (max (1 + ‖a‖) r ^ ((d : ℝ) + σ))).mono'
+    ((aestronglyMeasurable_comp_affine hu.aestronglyMeasurable a hr.ne').mul
+      (continuous_weight _).aestronglyMeasurable) (.of_forall fun z ↦ ?_)
+  rw [norm_mul, norm_mul, Real.norm_of_nonneg (weight_pos σ z).le,
+    Real.norm_of_nonneg (weight_pos σ _).le, mul_left_comm]
+  exact mul_le_mul_of_nonneg_left (weight_le_comp_affine (by positivity) a hr z) (norm_nonneg _)
 
 /-! ### Invariances of the viscosity inequalities -/
 
 section Invariance
+
+/-- The negative of a test configuration for `−u`. -/
+theorem neg_piecewise_neg (N : Set E) [DecidablePred (· ∈ N)] (φ u : E → ℝ) :
+    (fun y ↦ -N.piecewise φ (fun x ↦ -u x) y) = N.piecewise (fun y ↦ -φ y) u := by
+  funext y
+  by_cases hy : y ∈ N <;> simp [hy]
 
 /-- `𝓜⁺ u ≥ f` gives `𝓜⁻(−u) ≤ −f`. -/
 theorem IsNonlocalPucciSub.neg {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E} {u : E → ℝ}
@@ -408,9 +423,8 @@ theorem IsNonlocalPucciSub.neg {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E} {
   refine ⟨hw.neg, hc.neg, fun x hx N hN hxN hNΩ φ hφ hφM hφx hφu ↦ ?_⟩
   have h1 := h x hx N hN hxN hNΩ (fun y ↦ -φ y) hφ.neg (by simpa using hφM) (by simp [hφx])
     (fun y hy ↦ by linarith [hφu y hy])
-  have h2 : N.piecewise φ (fun z ↦ -u z) = fun z ↦ -(N.piecewise (fun y ↦ -φ y) u z) := by
-    funext z; by_cases hz : z ∈ N <;> simp [hz]
-  rw [h2, nonlocalPucciMinus_neg]; linarith
+  rw [← neg_piecewise_neg, nonlocalPucciPlus_neg] at h1
+  linarith
 
 /-- `𝓜⁻ u ≤ f` gives `𝓜⁺(−u) ≥ −f`. -/
 theorem IsNonlocalPucciSuper.neg {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E} {u : E → ℝ}
@@ -421,9 +435,8 @@ theorem IsNonlocalPucciSuper.neg {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E}
   refine ⟨hw.neg, hc.neg, fun x hx N hN hxN hNΩ φ hφ hφM hφx hφu ↦ ?_⟩
   have h1 := h x hx N hN hxN hNΩ (fun y ↦ -φ y) hφ.neg (by simpa using hφM) (by simp [hφx])
     (fun y hy ↦ by linarith [hφu y hy])
-  have h2 : N.piecewise φ (fun z ↦ -u z) = fun z ↦ -(N.piecewise (fun y ↦ -φ y) u z) := by
-    funext z; by_cases hz : z ∈ N <;> simp [hz]
-  rw [h2, nonlocalPucciPlus_neg]; linarith
+  rw [← neg_piecewise_neg, nonlocalPucciMinus_neg] at h1
+  linarith
 
 /-- Supersolutions on smaller sets with larger right-hand sides. -/
 theorem IsNonlocalPucciSuper.mono {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E} {u : E → ℝ} {g : E → ℝ}
@@ -485,38 +498,23 @@ theorem IsNonlocalPucciSuper.comp_affine {σ lam Lam : ℝ} {f : E → ℝ} {u :
       (fun z ↦ u (a + r • z)) := by
   classical
   obtain ⟨hw, hc, h⟩ := hu
-  have hmaps : MapsTo (fun z : E ↦ a + r • z) (ball 0 R) (ball a (r * R)) := fun z hz ↦ by
-    rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hr.le]
-    rw [mem_ball_zero_iff] at hz
-    exact mul_lt_mul_of_pos_left hz hr
+  have hmaps : MapsTo (fun z : E ↦ a + r • z) (ball 0 R) (ball a (r * R)) := fun z ↦
+    add_smul_mem_ball hr a
   refine ⟨hw.comp_affine hσ a hr, hc.comp (by fun_prop) hmaps,
     fun z hz Ñ hÑ hzÑ hÑΩ φ hφ ⟨M, hM⟩ hφz hφu ↦ ?_⟩
-  set S : E → E := fun y ↦ r⁻¹ • (y - a) with hS
-  have hSa : ∀ w : E, S (a + r • w) = w := fun w ↦ by
-    simp [S, smul_smul, inv_mul_cancel₀ hr.ne']
-  have haS : ∀ y : E, a + r • S y = y := fun y ↦ by
-    simp [S, smul_smul, mul_inv_cancel₀ hr.ne']
-  have hScont : Continuous S := by fun_prop
-  set N : Set E := S ⁻¹' Ñ
-  have hN : IsOpen N := hÑ.preimage hScont
-  have hxN : a + r • z ∈ N := by simp only [N, mem_preimage, hSa]; exact hzÑ
-  have hNΩ : N ⊆ ball a (r * R) := fun y hy ↦ by
-    rw [← haS y]; exact hmaps (hÑΩ hy)
-  have h1 := h (a + r • z) (hmaps hz) N hN hxN hNΩ (fun y ↦ φ (S y))
-    (hφ.comp ((by fun_prop : ContDiff ℝ 2 fun y : E ↦ r⁻¹ • (y - a)).contDiffOn)
-      fun y hy ↦ hy) ⟨M, fun y hy ↦ hM _ hy⟩
-    (by simp only [hSa]; exact hφz) (fun y hy ↦ by
-      have := hφu (S y) hy
-      simp only at this
-      rwa [haS] at this)
+  set S : E → E := fun y ↦ r⁻¹ • (y - a)
+  have hSa (w : E) : S (a + r • w) = w := by simp [S, smul_smul, inv_mul_cancel₀ hr.ne']
+  have haS (y : E) : a + r • S y = y := by simp [S, smul_smul, mul_inv_cancel₀ hr.ne']
+  have hS : ContDiff ℝ 2 S := by fun_prop
+  have hmem (w : E) : a + r • w ∈ S ⁻¹' Ñ ↔ w ∈ Ñ := by rw [mem_preimage, hSa]
+  have h1 := h (a + r • z) (hmaps hz) (S ⁻¹' Ñ) (hÑ.preimage hS.continuous) ((hmem z).2 hzÑ)
+    (fun y hy ↦ haS y ▸ hmaps (hÑΩ hy)) (fun y ↦ φ (S y)) (hφ.comp hS.contDiffOn fun y hy ↦ hy)
+    ⟨M, fun y hy ↦ hM _ hy⟩ (by simpa only [hSa] using hφz)
+    (fun y hy ↦ by simpa only [haS] using hφu (S y) hy)
   have h2 : Ñ.piecewise φ (fun z ↦ u (a + r • z)) =
-      fun w ↦ N.piecewise (fun y ↦ φ (S y)) u (a + r • w) := by
+      fun w ↦ (S ⁻¹' Ñ).piecewise (fun y ↦ φ (S y)) u (a + r • w) := by
     funext w
-    by_cases hw : w ∈ Ñ
-    · have : a + r • w ∈ N := by simp only [N, mem_preimage, hSa]; exact hw
-      simp [hw, this, hSa]
-    · have : a + r • w ∉ N := by simp only [N, mem_preimage, hSa]; exact hw
-      simp [hw, this]
+    simp only [Set.piecewise, hmem, hSa]
   rw [h2, nonlocalPucciMinus_comp_affine _ _ _ _ _ hr]
   exact mul_le_mul_of_nonneg_left h1 (Real.rpow_nonneg hr.le _)
 
@@ -527,6 +525,13 @@ theorem IsNonlocalPucciSub.const_mul {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Se
   have := (hu.neg.const_mul ha).neg
   simpa using this
 
+/-- Supersolutions with constant right-hand side under `u ↦ b u(a + r ·)`. -/
+theorem IsNonlocalPucciSuper.const_mul_comp_affine {σ lam Lam C C' : ℝ} {Ω : Set E} {u : E → ℝ}
+    (hσ : 0 ≤ σ) (hu : IsNonlocalPucciSuper σ lam Lam (fun _ ↦ C) Ω u) {a : E} {b r R : ℝ}
+    (hr : 0 < r) (hb : 0 < b) (hΩ : ball a (r * R) ⊆ Ω) (hC : b * (r ^ σ * C) ≤ C') :
+    IsNonlocalPucciSuper σ lam Lam (fun _ ↦ C') (ball 0 R) (fun z ↦ b * u (a + r • z)) :=
+  (((hu.mono hΩ fun _ _ ↦ le_rfl).comp_affine hσ hr).const_mul hb).mono subset_rfl fun _ _ ↦ hC
+
 /-- Translation–dilation of subsolutions. -/
 theorem IsNonlocalPucciSub.comp_affine {σ lam Lam : ℝ} {f : E → ℝ} {u : E → ℝ} (hσ : 0 ≤ σ)
     {a : E} {r R : ℝ} (hr : 0 < r)
@@ -535,6 +540,14 @@ theorem IsNonlocalPucciSub.comp_affine {σ lam Lam : ℝ} {f : E → ℝ} {u : E
       (fun z ↦ u (a + r • z)) := by
   have := (hu.neg.comp_affine hσ hr).neg
   simpa using this
+
+/-- Subsolutions with constant right-hand side under `u ↦ b u(a + r ·)`. -/
+theorem IsNonlocalPucciSub.const_mul_comp_affine {σ lam Lam C C' : ℝ} {Ω : Set E} {u : E → ℝ}
+    (hσ : 0 ≤ σ) (hu : IsNonlocalPucciSub σ lam Lam (fun _ ↦ -C) Ω u) {a : E} {b r R : ℝ}
+    (hr : 0 < r) (hb : 0 < b) (hΩ : ball a (r * R) ⊆ Ω) (hC : b * (r ^ σ * C) ≤ C') :
+    IsNonlocalPucciSub σ lam Lam (fun _ ↦ -C') (ball 0 R) (fun z ↦ b * u (a + r • z)) := by
+  simpa using ((hu.neg.mono subset_rfl fun _ _ ↦ (neg_neg C).le).const_mul_comp_affine hσ hr hb hΩ
+    hC).neg
 
 end Invariance
 
@@ -546,64 +559,46 @@ theorem _root_.Continuous.exists_abs_le_ball {φ : E → ℝ} (hφ : Continuous 
   obtain ⟨M, hM⟩ := (isCompact_closedBall x η).exists_bound_of_continuousOn hφ.continuousOn
   exact ⟨M, fun y hy ↦ hM y (ball_subset_closedBall hy)⟩
 
+/-- **Second differences from the Lipschitz constant of the derivative**: if `φ` is differentiable
+on a convex set `s` with `|Dφ(z) − Dφ(w)| ≤ C |z − w|`, then `|δ(φ, x, y)| ≤ C |y|²` for `x`,
+`x + y`, `x − y` in `s`. (Mean value inequality for `z ↦ φ(z + y) − φ(z)` on the segment from
+`x − y` to `x`.) -/
+theorem abs_secondDiff_le_of_norm_fderiv_sub_le {φ : E → ℝ} {s : Set E} (hs : Convex ℝ s) {C : ℝ}
+    (hφ : ∀ z ∈ s, DifferentiableAt ℝ φ z)
+    (hC : ∀ z ∈ s, ∀ w ∈ s, ‖fderiv ℝ φ z - fderiv ℝ φ w‖ ≤ C * ‖z - w‖) {x y : E} (hx : x ∈ s)
+    (h1 : x + y ∈ s) (h2 : x - y ∈ s) : |secondDiff φ x y| ≤ C * ‖y‖ ^ 2 := by
+  have hseg (p : E) (hp : p ∈ segment ℝ (x - y) x) : p ∈ s ∧ p + y ∈ s := by
+    refine ⟨hs.segment_subset h2 hx hp, hs.segment_subset hx h1 ?_⟩
+    have := (mem_segment_translate ℝ y).2 hp
+    rwa [add_sub_cancel, add_comm y x, add_comm y p] at this
+  have h := (convex_segment (𝕜 := ℝ) (x - y) x).norm_image_sub_le_of_norm_hasFDerivWithin_le
+    (f := fun p ↦ φ (p + y) - φ p) (C := C * ‖y‖) (fun p hp ↦ (((hasFDerivAt_comp_add_right y).2
+      (hφ _ (hseg p hp).2).hasFDerivAt).sub (hφ _ (hseg p hp).1).hasFDerivAt).hasFDerivWithinAt)
+    (fun p hp ↦ by simpa using hC _ (hseg p hp).2 _ (hseg p hp).1)
+    (left_mem_segment ℝ _ _) (right_mem_segment ℝ _ _)
+  rw [sub_sub_cancel, sub_add_cancel, Real.norm_eq_abs] at h
+  rw [show secondDiff φ x y = φ (x + y) - φ x - (φ x - φ (x - y)) by rw [secondDiff]; ring]
+  exact h.trans_eq (by ring)
+
 /-- **Second-order Taylor bound, locally uniform in the base point**: for `φ` of class `C²` on an
-open `N ∋ x₀`, `|δ(φ, x, y)| ≤ C |y|²` for `x` near `x₀` and small `y`. (The derivative is Lipschitz
-near `x₀`; apply the mean value inequality to `s ↦ φ(x + s y) + φ(x − s y)`.) -/
+open `N ∋ x₀`, `|δ(φ, x, y)| ≤ C |y|²` for `x` near `x₀` and small `y`. -/
 theorem exists_abs_secondDiff_le_of_mem_ball {φ : E → ℝ} {N : Set E} (hN : IsOpen N) {x₀ : E}
     (hx₀ : x₀ ∈ N) (hφ : ContDiffOn ℝ 2 φ N) :
     ∃ C η : ℝ, 0 ≤ C ∧ 0 < η ∧ ball x₀ (2 * η) ⊆ N ∧
       ∀ x ∈ ball x₀ η, ∀ y : E, ‖y‖ < η → |secondDiff φ x y| ≤ C * ‖y‖ ^ 2 := by
-  have hφx : ContDiffAt ℝ 2 φ x₀ := hφ.contDiffAt (hN.mem_nhds hx₀)
-  obtain ⟨K, t, ht, hK⟩ := (hφx.fderiv_right (m := 1) (by norm_num)).exists_lipschitzOnWith
+  obtain ⟨K, t, ht, hK⟩ := ((hφ.contDiffAt (hN.mem_nhds hx₀)).fderiv_right (m := 1)
+    (by norm_num)).exists_lipschitzOnWith
   obtain ⟨η₀, hη₀, hball⟩ := Metric.mem_nhds_iff.1 (inter_mem ht (hN.mem_nhds hx₀))
-  refine ⟨2 * K, η₀ / 2, by positivity, by positivity, fun z hz ↦ (hball ?_).2,
-    fun x hx y hy ↦ ?_⟩
+  refine ⟨K, η₀ / 2, K.2, by positivity, fun z hz ↦ (hball ?_).2, fun x hx y hy ↦ ?_⟩
   · rwa [mul_div_cancel₀ _ (two_ne_zero' ℝ)] at hz
-  have hmem : ∀ s ∈ Icc (0 : ℝ) 1, x + s • y ∈ t ∩ N ∧ x - s • y ∈ t ∩ N := fun s hs ↦ by
-    have hsy : ‖s • y‖ < η₀ / 2 := by
-      rw [norm_smul, Real.norm_of_nonneg hs.1]
-      exact lt_of_le_of_lt (mul_le_of_le_one_left (norm_nonneg _) hs.2) hy
-    rw [mem_ball] at hx
-    refine ⟨hball ?_, hball ?_⟩
-    · have h1 : dist (x + s • y) x < η₀ / 2 := by rwa [dist_eq_norm, add_sub_cancel_left]
-      rw [mem_ball]
-      linarith [dist_triangle (x + s • y) x x₀]
-    · have h1 : dist (x - s • y) x < η₀ / 2 := by
-        rwa [dist_eq_norm, sub_sub_cancel_left, norm_neg]
-      rw [mem_ball]
-      linarith [dist_triangle (x - s • y) x x₀]
-  have hdiff : ∀ z ∈ N, DifferentiableAt ℝ φ z := fun z hz ↦
-    (hφ.contDiffAt (hN.mem_nhds hz)).differentiableAt (by norm_num)
-  set g : ℝ → ℝ := fun s ↦ φ (x + s • y) + φ (x - s • y)
-  set g' : ℝ → ℝ := fun s ↦ fderiv ℝ φ (x + s • y) y - fderiv ℝ φ (x - s • y) y
-  have hderiv : ∀ s ∈ Icc (0 : ℝ) 1, HasDerivWithinAt g (g' s) (Icc 0 1) s := fun s hs ↦ by
-    have h1 : HasDerivAt (fun s : ℝ ↦ x + s • y) y s := by
-      simpa using ((hasDerivAt_id s).smul_const y).const_add x
-    have h2 : HasDerivAt (fun s : ℝ ↦ x - s • y) (-y) s := by
-      simpa using ((hasDerivAt_id s).smul_const y).const_sub x
-    have d1 := (hdiff _ (hmem s hs).1.2).hasFDerivAt.comp_hasDerivAt s h1
-    have d2 := (hdiff _ (hmem s hs).2.2).hasFDerivAt.comp_hasDerivAt s h2
-    have := (d1.add d2).hasDerivWithinAt (s := Icc (0 : ℝ) 1)
-    have e : g' s = fderiv ℝ φ (x + s • y) y + fderiv ℝ φ (x - s • y) (-y) := by
-      simp [g', map_neg, sub_eq_add_neg]
-    rw [e]; exact this
-  have hbound : ∀ s ∈ Ico (0 : ℝ) 1, ‖g' s‖ ≤ 2 * K * ‖y‖ ^ 2 := fun s hs ↦ by
-    have hs' : s ∈ Icc (0 : ℝ) 1 := Ico_subset_Icc_self hs
-    have hL := hK.dist_le_mul _ (hmem s hs').1.1 _ (hmem s hs').2.1
-    rw [dist_eq_norm, dist_eq_norm, show x + s • y - (x - s • y) = (2 * s) • y by
-      rw [mul_smul]; abel_nf; simp [two_smul]] at hL
-    rw [norm_smul, Real.norm_of_nonneg (by linarith [hs.1])] at hL
-    calc ‖g' s‖ = ‖(fderiv ℝ φ (x + s • y) - fderiv ℝ φ (x - s • y)) y‖ := by
-          simp [g']
-      _ ≤ ‖fderiv ℝ φ (x + s • y) - fderiv ℝ φ (x - s • y)‖ * ‖y‖ :=
-          ContinuousLinearMap.le_opNorm _ _
-      _ ≤ K * (2 * s * ‖y‖) * ‖y‖ := by gcongr
-      _ ≤ K * (2 * 1 * ‖y‖) * ‖y‖ := by gcongr; exact hs.2.le
-      _ = 2 * K * ‖y‖ ^ 2 := by ring
-  have := norm_image_sub_le_of_norm_deriv_le_segment_01' hderiv hbound
-  have hg : g 1 - g 0 = secondDiff φ x y := by
-    simp only [g, secondDiff, one_smul, zero_smul, add_zero, sub_zero]; ring
-  rwa [hg, Real.norm_eq_abs] at this
+  rw [mem_ball_iff_norm] at hx
+  refine abs_secondDiff_le_of_norm_fderiv_sub_le (convex_ball x₀ η₀) (fun z hz ↦
+    (hφ.contDiffAt (hN.mem_nhds (hball hz).2)).differentiableAt (by norm_num))
+    (fun z hz w hw ↦ hK.norm_sub_le (hball hz).1 (hball hw).1) ?_ ?_ ?_ <;>
+    rw [mem_ball_iff_norm]
+  · linarith
+  · rw [add_sub_right_comm]; linarith [norm_add_le (x - x₀) y]
+  · rw [sub_right_comm]; linarith [norm_sub_le (x - x₀) y]
 
 /-- **Second-order Taylor bound**: a `C²` function on an open `N ∋ x` has `|δ(φ, x, y)| ≤ C |y|²`
 for small `y`. -/
@@ -613,28 +608,42 @@ theorem exists_abs_secondDiff_le {φ : E → ℝ} {N : Set E} (hN : IsOpen N) {x
   obtain ⟨C, η, hC, hη, -, h⟩ := exists_abs_secondDiff_le_of_mem_ball hN hx hφ
   exact ⟨C, η, hC, hη, h x (mem_ball_self hη)⟩
 
+/-- The second-order Taylor bound for a test configuration: `V = φ` on an open `N ∋ x`, `V = u`
+outside, with `φ` of class `C²` on `N`, has `|δ(V, x, y)| ≤ C |y|²` for small `y`. -/
+theorem exists_abs_secondDiff_piecewise_le {φ : E → ℝ} {N : Set E} (hN : IsOpen N) {x : E}
+    (hx : x ∈ N) (hφ : ContDiffOn ℝ 2 φ N) (u : E → ℝ) [DecidablePred (· ∈ N)] :
+    ∃ C η : ℝ, 0 ≤ C ∧ 0 < η ∧ ∀ y : E, ‖y‖ < η →
+      |secondDiff (N.piecewise φ u) x y| ≤ C * ‖y‖ ^ 2 := by
+  obtain ⟨C, η, hC, hη, hηN, h⟩ := exists_abs_secondDiff_le_of_mem_ball hN hx hφ
+  refine ⟨C, η, hC, hη, fun y hy ↦ ?_⟩
+  have h1 : x + y ∈ N := hηN (by rw [mem_ball_iff_norm, add_sub_cancel_left]; linarith)
+  have h2 : x - y ∈ N := hηN (by
+    rw [mem_ball_iff_norm, sub_sub_cancel_left, norm_neg]; linarith)
+  simpa only [secondDiff, piecewise_eq_of_mem _ _ _ h1, piecewise_eq_of_mem _ _ _ h2,
+    piecewise_eq_of_mem _ _ _ hx] using h x (mem_ball_self hη) y hy
+
+/-- The trivial bound `|δ(v, x, y)| ≤ |v(x + y)| + |v(x − y)| + 2 |v(x)|`. -/
+theorem abs_secondDiff_le (v : E → ℝ) (x y : E) :
+    |secondDiff v x y| ≤ |v (x + y)| + |v (x - y)| + 2 * |v x| := by
+  refine (abs_sub _ _).trans (add_le_add (abs_add_le _ _) ?_)
+  rw [abs_mul, abs_two]
+
+/-- Second differences of a bounded function are bounded. -/
+theorem abs_secondDiff_le_four_mul {A : ℝ} {u : E → ℝ} (hu : ∀ x, |u x| ≤ A) (x y : E) :
+    |secondDiff u x y| ≤ 4 * A :=
+  (abs_secondDiff_le u x y).trans (by linarith [hu (x + y), hu (x - y), hu x])
+
 /-! ### Integrability of the kernel integrands -/
 
 /-- On `|y| ≥ η`, the kernel is dominated by the weight at any `z` with `|z| ≤ |x| + |y|`. -/
 theorem nlKernel_le_weight {σ : ℝ} (hσ : 0 ≤ σ) {η : ℝ} (hη : 0 < η) (x : E) {y z : E}
     (hy : η ≤ ‖y‖) (hz : ‖z‖ ≤ ‖x‖ + ‖y‖) :
     nlKernel d σ y ≤ ((1 + ‖x‖ + η) / η) ^ ((d : ℝ) + σ) * (1 + ‖z‖) ^ (-((d : ℝ) + σ)) := by
-  set c := (1 + ‖x‖ + η) / η
-  have hc : 0 < c := by positivity
   have hy0 : 0 < ‖y‖ := hη.trans_le hy
-  have h1 : 1 + ‖z‖ ≤ c * ‖y‖ := by
-    have : (1 + ‖x‖) ≤ (1 + ‖x‖) / η * ‖y‖ := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hη]; nlinarith [norm_nonneg x]
-    have hc' : c * ‖y‖ = (1 + ‖x‖) / η * ‖y‖ + ‖y‖ := by
-      simp only [c]; field_simp
-    linarith
-  have h2 := Real.rpow_le_rpow_of_nonpos (by positivity) h1 (by linarith : -((d : ℝ) + σ) ≤ 0)
-  rw [Real.mul_rpow hc.le hy0.le] at h2
-  have h3 : c ^ ((d : ℝ) + σ) * c ^ (-((d : ℝ) + σ)) = 1 := by
-    rw [← Real.rpow_add hc, add_neg_cancel, Real.rpow_zero]
-  calc nlKernel d σ y = c ^ ((d : ℝ) + σ) * (c ^ (-((d : ℝ) + σ)) * ‖y‖ ^ (-((d : ℝ) + σ))) := by
-        rw [← mul_assoc, h3, one_mul]; rfl
-    _ ≤ _ := mul_le_mul_of_nonneg_left h2 (by positivity)
+  refine rpow_neg_le_of_le_mul (by positivity) hy0 (by positivity) (by positivity) ?_
+  rw [div_mul_eq_mul_div, le_div_iff₀ hη]
+  nlinarith [mul_le_mul_of_nonneg_left hy (by positivity : 0 ≤ 1 + ‖x‖),
+    mul_le_mul_of_nonneg_right hz hη.le]
 
 /-- Far from the origin, `u(x ± y) |y|^{−d−σ}` is integrable for weighted-integrable `u`. -/
 theorem IntegrableWeighted.integrableOn_compl_ball {σ : ℝ} (hσ : 0 ≤ σ) {u : E → ℝ}
@@ -643,27 +652,16 @@ theorem IntegrableWeighted.integrableOn_compl_ball {σ : ℝ} (hσ : 0 ≤ σ) {
   have hs0 : s ≠ 0 := by rintro rfl; simp at hs
   have hcomp : Integrable (fun y : E ↦ u (x + s • y) * (1 + ‖x + s • y‖) ^ (-((d : ℝ) + σ))) :=
     (hu.integrable.comp_add_left x).comp_smul (μ := volume) hs0
-  have hmeas : AEStronglyMeasurable (fun y : E ↦ u (x + s • y) * nlKernel d σ y) volume := by
-    have hw : Continuous fun y : E ↦ ((1 + ‖x + s • y‖) ^ (-((d : ℝ) + σ)))⁻¹ :=
-      ((continuous_weight _).comp (by fun_prop : Continuous fun y : E ↦ x + s • y)).inv₀
-        fun y ↦ (weight_pos σ _).ne'
-    have hm : AEStronglyMeasurable (fun y : E ↦ u (x + s • y)) volume := by
-      refine (hcomp.aestronglyMeasurable.mul hw.aestronglyMeasurable).congr
-        (.of_forall fun y ↦ ?_)
-      simp only [Pi.mul_apply]
-      rw [mul_assoc, mul_inv_cancel₀ (weight_pos σ _).ne', mul_one]
-    exact hm.mul (measurable_nlKernel σ).aestronglyMeasurable
   refine (hcomp.norm.const_mul (((1 + ‖x‖ + η) / η) ^ ((d : ℝ) + σ))).integrableOn.mono'
-    hmeas.restrict ((ae_restrict_iff' measurableSet_ball.compl).2 (.of_forall fun y hy ↦ ?_))
-  have hy : η ≤ ‖y‖ := by simpa using hy
-  have hz : ‖x + s • y‖ ≤ ‖x‖ + ‖y‖ := (norm_add_le _ _).trans (by
+    ((aestronglyMeasurable_comp_affine hu.aestronglyMeasurable x hs0).mul
+      (measurable_nlKernel σ).aestronglyMeasurable).restrict
+    (ae_restrict_of_forall_mem measurableSet_ball.compl fun y hy ↦ ?_)
+  have hz : ‖x + s • y‖ ≤ ‖x‖ + ‖y‖ := (norm_add_le _ _).trans_eq (by
     rw [norm_smul, Real.norm_eq_abs, hs, one_mul])
-  rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (nlKernel_nonneg σ y), norm_mul,
-    Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (weight_pos σ _)]
-  calc |u (x + s • y)| * nlKernel d σ y ≤ |u (x + s • y)| * (((1 + ‖x‖ + η) / η) ^ ((d : ℝ) + σ) *
-        (1 + ‖x + s • y‖) ^ (-((d : ℝ) + σ))) :=
-        mul_le_mul_of_nonneg_left (nlKernel_le_weight hσ hη x hy hz) (abs_nonneg _)
-    _ = _ := by ring
+  rw [norm_mul, norm_mul, Real.norm_of_nonneg (nlKernel_nonneg σ y),
+    Real.norm_of_nonneg (weight_pos σ _).le, mul_left_comm]
+  exact mul_le_mul_of_nonneg_left (nlKernel_le_weight hσ hη x (by simpa using hy) hz)
+    (norm_nonneg _)
 
 /-- Near the origin, `f |y|^{−d−σ}` is integrable when `|f| ≤ C |y|²` and `σ < 2`. -/
 theorem integrableOn_ball_of_le_sq (hd : 0 < d) {σ : ℝ} (hσ : σ < 2) {f : E → ℝ}
@@ -672,19 +670,15 @@ theorem integrableOn_ball_of_le_sq (hd : 0 < d) {σ : ℝ} (hσ : σ < 2) {f : E
     IntegrableOn (fun y ↦ f y * nlKernel d σ y) (ball 0 η) := by
   refine integrableOn_ball_of_norm_le_rpow (α := (d : ℝ) + σ - 2) (C := C)
     (by rw [finrank_euclideanSpace_fin]; exact hd) (by rw [finrank_euclideanSpace_fin]; linarith)
-    ((ae_restrict_iff' measurableSet_ball).2 (.of_forall fun y hy ↦ ?_))
+    (ae_restrict_of_forall_mem measurableSet_ball fun y hy ↦ ?_)
     (hf.mul (measurable_nlKernel σ).aestronglyMeasurable)
-  rw [mem_ball_zero_iff] at hy
   rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (nlKernel_nonneg σ y)]
-  refine (mul_le_mul_of_nonneg_right (hle y hy) (nlKernel_nonneg σ y)).trans ?_
+  refine (mul_le_mul_of_nonneg_right (hle y (mem_ball_zero_iff.1 hy))
+    (nlKernel_nonneg σ y)).trans ?_
   rcases eq_or_ne y 0 with rfl | hy0
-  · simp only [norm_zero]
-    rw [zero_pow two_ne_zero, mul_zero, zero_mul]
-    exact mul_nonneg hC (Real.rpow_nonneg le_rfl _)
-  · have hy' : 0 < ‖y‖ := norm_pos_iff.2 hy0
-    rw [mul_assoc, nlKernel, ← Real.rpow_natCast, ← Real.rpow_add hy']
-    norm_num
-    exact le_of_eq (by ring_nf)
+  · simpa using mul_nonneg hC (Real.rpow_nonneg le_rfl _)
+  · rw [mul_assoc, nlKernel, ← Real.rpow_natCast, ← Real.rpow_add (norm_pos_iff.2 hy0)]
+    exact le_of_eq (by push_cast; ring_nf)
 
 /-- **Integrability from near and far bounds**: `|f| ≤ C |y|²` on `B_η` and `|f| ≤ B` outside, with
 `B |y|^{−d−σ}` integrable outside `B_η`. -/
@@ -694,12 +688,11 @@ theorem integrable_kernel_of_bounds (hd : 0 < d) {σ : ℝ} (hσ : σ < 2) {f B 
     (hB : IntegrableOn (fun y ↦ B y * nlKernel d σ y) (ball 0 η)ᶜ) :
     Integrable (fun y ↦ f y * nlKernel d σ y) := by
   rw [← integrableOn_univ, ← union_compl_self (ball (0 : E) η)]
-  refine (integrableOn_ball_of_le_sq hd hσ hf hC hnear).union ?_
-  refine hB.mono' (hf.mul (measurable_nlKernel σ).aestronglyMeasurable).restrict
-    ((ae_restrict_iff' measurableSet_ball.compl).2 (.of_forall fun y hy ↦ ?_))
-  have hy : η ≤ ‖y‖ := by simpa using hy
+  refine (integrableOn_ball_of_le_sq hd hσ hf hC hnear).union
+    (hB.mono' (hf.mul (measurable_nlKernel σ).aestronglyMeasurable).restrict
+      (ae_restrict_of_forall_mem measurableSet_ball.compl fun y hy ↦ ?_))
   rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (nlKernel_nonneg σ y)]
-  exact mul_le_mul_of_nonneg_right (hfar y hy) (nlKernel_nonneg σ y)
+  exact mul_le_mul_of_nonneg_right (hfar y (by simpa using hy)) (nlKernel_nonneg σ y)
 
 /-- The far bound for second differences of a weighted-integrable function. -/
 theorem IntegrableWeighted.integrableOn_compl_ball_bound {σ : ℝ} (hσ : 0 < σ) {u : E → ℝ}
@@ -719,9 +712,8 @@ theorem aestronglyMeasurable_secondDiff {V : E → ℝ} (hV : AEStronglyMeasurab
     AEStronglyMeasurable (fun y ↦ secondDiff V x y) volume := by
   have h1 : AEStronglyMeasurable (fun y : E ↦ V (x + y)) volume :=
     hV.comp_measurePreserving (measurePreserving_add_left volume x)
-  have h2 : AEStronglyMeasurable (fun y : E ↦ V (x - y)) volume := by
-    have := h1.comp_measurePreserving (Measure.measurePreserving_neg (volume : Measure E))
-    simpa [Function.comp_def, ← sub_eq_add_neg] using this
+  have h2 : AEStronglyMeasurable (fun y : E ↦ V (x - y)) volume :=
+    hV.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)
   exact (h1.add h2).sub aestronglyMeasurable_const
 
 /-- Measurability of a test configuration `φ` on `N`, `u` outside. -/
@@ -741,47 +733,39 @@ theorem integrable_testFn (hd : 0 < d) {σ : ℝ} (hσ0 : 0 < σ) (hσ : σ < 2)
     (hφ : ContDiffOn ℝ 2 φ (ball x η)) {M : ℝ} (hφM : ∀ y ∈ ball x η, |φ y| ≤ M)
     [DecidablePred (· ∈ ball x η)] :
     Integrable (fun y ↦ m (secondDiff ((ball x η).piecewise φ u) x y) * nlKernel d σ y) := by
-  obtain ⟨C, η', hC, hη', hT⟩ := exists_abs_secondDiff_le isOpen_ball (mem_ball_self hη) hφ
+  have hx := mem_ball_self (x := x) hη
+  obtain ⟨C, ρ, hC, hρ, hT⟩ := exists_abs_secondDiff_piecewise_le isOpen_ball hx hφ u
   set V := (ball x η).piecewise φ u
-  have hVm : AEStronglyMeasurable V volume :=
-    aestronglyMeasurable_piecewise isOpen_ball.measurableSet hφ.continuousOn hu.aestronglyMeasurable
-  have hM : 0 ≤ M := (abs_nonneg _).trans (hφM x (mem_ball_self hη))
-  have hVle : ∀ z, |V z| ≤ |u z| + M := fun z ↦ by
+  have hM : 0 ≤ M := (abs_nonneg _).trans (hφM x hx)
+  have hVle (z : E) : |V z| ≤ |u z| + M := by
     by_cases hz : z ∈ ball x η
     · simp only [V, piecewise_eq_of_mem _ _ _ hz]; linarith [hφM z hz, abs_nonneg (u z)]
     · simp only [V, piecewise_eq_of_notMem _ _ _ hz]; linarith
-  set η'' := min η η'
-  have hη'' : 0 < η'' := lt_min hη hη'
-  have hfar : IntegrableOn (fun y ↦ (L * (|u (x + y)| + |u (x - y)| + (2 * M + 2 * |V x|))) *
-      nlKernel d σ y) (ball 0 η'')ᶜ :=
-    MeasureTheory.IntegrableOn.congr_fun
-      ((hu.integrableOn_compl_ball_bound hσ0 x hη'' (2 * M + 2 * |V x|)).const_mul L)
-      (fun y _ ↦ by ring) measurableSet_ball.compl
   refine integrable_kernel_of_bounds hd hσ (hmc.comp_aestronglyMeasurable
-    (aestronglyMeasurable_secondDiff hVm x)) (by positivity : 0 ≤ L * C) (fun y hy ↦ ?_)
-    (fun y _ ↦ ?_) hfar
-  · have hy1 : ‖y‖ < η := hy.trans_le (min_le_left _ _)
-    have hy2 : ‖y‖ < η' := hy.trans_le (min_le_right _ _)
-    have hm1 : x + y ∈ ball x η := by rw [mem_ball_iff_norm, add_sub_cancel_left]; exact hy1
-    have hm2 : x - y ∈ ball x η := by rw
-        [mem_ball_iff_norm, sub_sub_cancel_left, norm_neg]; exact hy1
-    have hδ : secondDiff V x y = secondDiff φ x y := by
-      simp only [secondDiff, V, piecewise_eq_of_mem _ _ _ hm1, piecewise_eq_of_mem _ _ _ hm2,
-        piecewise_eq_of_mem _ _ _ (mem_ball_self hη)]
-    calc |m (secondDiff V x y)| ≤ L * |secondDiff V x y| := hm _
-      _ ≤ L * (C * ‖y‖ ^ 2) := by rw [hδ]; exact mul_le_mul_of_nonneg_left (hT y hy2) hL
-      _ = L * C * ‖y‖ ^ 2 := by ring
-  · calc |m (secondDiff V x y)| ≤ L * |secondDiff V x y| := hm _
-      _ ≤ L * (|u (x + y)| + |u (x - y)| + (2 * M + 2 * |V x|)) := by
-        refine mul_le_mul_of_nonneg_left ?_ hL
-        have h1 := hVle (x + y)
-        have h2 := hVle (x - y)
-        unfold secondDiff
-        calc |V (x + y) + V (x - y) - 2 * V x| ≤ |V (x + y)| + |V (x - y)| + 2 * |V x| := by
-              have := abs_sub (V (x + y) + V (x - y)) (2 * V x)
-              have := abs_add_le (V (x + y)) (V (x - y))
-              rw [abs_mul, abs_two] at *; linarith
-          _ ≤ _ := by linarith
+    (aestronglyMeasurable_secondDiff (aestronglyMeasurable_piecewise isOpen_ball.measurableSet
+      hφ.continuousOn hu.aestronglyMeasurable) x)) (by positivity : 0 ≤ L * C)
+    (fun y hy ↦ (hm _).trans ?_) (fun y _ ↦ (hm _).trans ?_)
+    (B := fun y ↦ L * (|u (x + y)| + |u (x - y)| + (2 * M + 2 * |V x|)))
+    (MeasureTheory.IntegrableOn.congr_fun
+      ((hu.integrableOn_compl_ball_bound hσ0 x hρ (2 * M + 2 * |V x|)).const_mul L)
+      (fun y _ ↦ by ring) measurableSet_ball.compl)
+  · rw [mul_assoc]; exact mul_le_mul_of_nonneg_left (hT y hy) hL
+  · refine mul_le_mul_of_nonneg_left ((abs_secondDiff_le V x y).trans ?_) hL
+    linarith [hVle (x + y), hVle (x - y)]
+
+/-- The kernel integrand is integrable at a point where the function itself is `C²`. -/
+theorem integrable_comp_secondDiff_of_contDiffAt (hd : 0 < d) {σ : ℝ} (hσ0 : 0 < σ) (hσ : σ < 2)
+    {m : ℝ → ℝ} {L : ℝ} (hL : 0 ≤ L) (hm : ∀ t, |m t| ≤ L * |t|) (hmc : Continuous m) {u : E → ℝ}
+    (hu : IntegrableWeighted σ u) {x : E} (hx : ContDiffAt ℝ 2 u x) :
+    Integrable (fun y ↦ m (secondDiff u x y) * nlKernel d σ y) := by
+  classical
+  obtain ⟨η, hη, hη'⟩ := Metric.eventually_nhds_iff_ball.1 (hx.eventually (by simp))
+  have hc : ContDiffOn ℝ 2 u (ball x η) := fun y hy ↦ (hη' y hy).contDiffWithinAt
+  have hsub : closedBall x (η / 2) ⊆ ball x η := closedBall_subset_ball (half_lt_self hη)
+  obtain ⟨M, hM⟩ := (isCompact_closedBall x (η / 2)).exists_bound_of_continuousOn
+    (hc.continuousOn.mono hsub)
+  simpa only [Set.piecewise_same] using integrable_testFn hd hσ0 hσ hL hm hmc hu (half_pos hη)
+    (hc.mono (ball_subset_closedBall.trans hsub)) fun y hy ↦ hM y (ball_subset_closedBall hy)
 
 /-! ### The truncation lemma -/
 
@@ -799,8 +783,47 @@ theorem integrable_of_lintegral_kernel_lt_top {σ : ℝ} {e : E → ℝ}
       (measurable_nlKernel σ).aestronglyMeasurable
   have hnn : 0 ≤ᵐ[volume] fun y ↦ e (x + y) * nlKernel d σ y :=
     .of_forall fun y ↦ mul_nonneg (he0 _) (nlKernel_nonneg σ y)
-  refine ⟨⟨hm, (hasFiniteIntegral_iff_ofReal hnn).2 hI.lt_top⟩, ?_⟩
-  exact integral_eq_lintegral_of_nonneg_ae hnn hm
+  exact ⟨⟨hm, (hasFiniteIntegral_iff_ofReal hnn).2 hI.lt_top⟩,
+    integral_eq_lintegral_of_nonneg_ae hnn hm⟩
+
+/-- At a zero `x` of a nonnegative `e`, the kernel integral of `δ(e, x, ·)` is twice the one of
+`e(x + ·)`. -/
+theorem integrable_secondDiff_of_lintegral_kernel_lt_top {σ : ℝ} {e : E → ℝ}
+    (he : AEStronglyMeasurable e volume) (he0 : ∀ z, 0 ≤ e z) {x : E} (hx : e x = 0)
+    (hI : ∫⁻ y, ENNReal.ofReal (e (x + y) * nlKernel d σ y) ≠ ⊤) :
+    Integrable (fun y ↦ secondDiff e x y * nlKernel d σ y) ∧
+      ∫ y, secondDiff e x y * nlKernel d σ y =
+        2 * (∫⁻ y, ENNReal.ofReal (e (x + y) * nlKernel d σ y)).toReal := by
+  obtain ⟨h1, h1'⟩ := integrable_of_lintegral_kernel_lt_top he he0 x hI
+  have h2 : Integrable fun y ↦ e (x - y) * nlKernel d σ y := by
+    simpa [nlKernel_neg, ← sub_eq_add_neg] using h1.comp_neg
+  have h2' : ∫ y, e (x - y) * nlKernel d σ y = ∫ y, e (x + y) * nlKernel d σ y := by
+    rw [← integral_neg_eq_self (fun y ↦ e (x + y) * nlKernel d σ y)]
+    simp [nlKernel_neg, ← sub_eq_add_neg]
+  simp only [secondDiff, hx, mul_zero, sub_zero, add_mul]
+  exact ⟨h1.add h2, by rw [integral_add h1 h2, h2', h1', two_mul]⟩
+
+/-- At a test function `φ` touching a weighted-integrable `u` from below at `x`, the positive part
+of the second difference is integrable against the kernel; `φ` need not be bounded. -/
+theorem integrable_posPart_secondDiff_piecewise (hd : 0 < d) {σ : ℝ} (hσ0 : 0 < σ) (hσ : σ < 2)
+    {u φ : E → ℝ} (hu : IntegrableWeighted σ u) {N : Set E} (hN : IsOpen N) {x : E} (hx : x ∈ N)
+    (hφ : ContDiffOn ℝ 2 φ N) (hφx : φ x = u x) (hφu : ∀ y ∈ N, φ y ≤ u y)
+    [DecidablePred (· ∈ N)] :
+    Integrable fun y ↦ max (secondDiff (N.piecewise φ u) x y) 0 * nlKernel d σ y := by
+  obtain ⟨C, η, hC, hη, hT⟩ := exists_abs_secondDiff_piecewise_le hN hx hφ u
+  have hle (z : E) : N.piecewise φ u z ≤ u z := by
+    by_cases hz : z ∈ N <;> simp [hz, hφu z]
+  refine integrable_kernel_of_bounds hd hσ ((continuous_id.max continuous_const)
+    |>.comp_aestronglyMeasurable (aestronglyMeasurable_secondDiff (aestronglyMeasurable_piecewise
+      hN.measurableSet hφ.continuousOn hu.aestronglyMeasurable) x)) hC
+    (fun y hy ↦ ?_) (fun y _ ↦ ?_) (hu.integrableOn_compl_ball_bound hσ0 x hη (2 * |u x|))
+  · rw [abs_of_nonneg (le_max_right _ _)]
+    exact max_le ((le_abs_self _).trans (hT y hy)) (by positivity)
+  · rw [abs_of_nonneg (le_max_right _ _)]
+    refine max_le ?_ (by positivity)
+    rw [secondDiff, piecewise_eq_of_mem _ _ _ hx, hφx]
+    linarith [hle (x + y), hle (x - y), le_abs_self (u (x + y)), le_abs_self (u (x - y)),
+      neg_abs_le (u x)]
 
 /-- **Truncation lemma.** If `𝓜⁻ v ≤ K` in `Ω` and `v ≥ 0` on `U ⊇ Ω`, then `𝓜⁻ v⁺ ≤ K + T` in `Ω`,
 where `T` bounds the effect of `v⁻` (which vanishes on `U`):
@@ -818,124 +841,60 @@ theorem IsNonlocalPucciSuper.max_zero (hd : 0 < d) {σ lam Lam K T : ℝ} (hσ0 
   have h2σ : 0 < 2 - σ := by linarith
   have hL : 0 < Lam := hl.trans_le hlL
   refine ⟨hw.mono ((continuous_id.max continuous_const).comp_aestronglyMeasurable hvm)
-    (fun y ↦ ?_), (continuous_id.max continuous_const).comp_continuousOn hc,
+    (fun y ↦ abs_max_le_max_abs_abs.trans (by simp)),
+    (continuous_id.max continuous_const).comp_continuousOn hc,
     fun x hx N hN hxN hNΩ φ hφ hφM hφx hφu ↦ ?_⟩
-  · rcases le_total 0 (v y) with h | h
-    · rw [max_eq_left h]
-    · rw [max_eq_right h, abs_zero]; exact abs_nonneg _
-  have hNU : N ⊆ U := hNΩ.trans hΩU
-  have hφx' : φ x = v x := by rw [hφx]; exact max_eq_left (hv0 x (hΩU hx))
-  have hφu' : ∀ y ∈ N, φ y ≤ v y := fun y hy ↦
-    (hφu y hy).trans_eq (max_eq_left (hv0 y (hNU hy)))
+  have hvN (y : E) (hy : y ∈ N) : max (v y) 0 = v y := max_eq_left (hv0 y (hΩU (hNΩ hy)))
+  have hφx' : φ x = v x := hφx.trans (hvN x hxN)
+  have hφu' (y : E) (hy : y ∈ N) : φ y ≤ v y := (hφu y hy).trans_eq (hvN y hy)
   have hG := h x hx N hN hxN hNΩ φ hφ hφM hφx' hφu'
   set V := N.piecewise φ v with hV
   set e : E → ℝ := fun z ↦ max (-v z) 0 with he
-  have he0 : ∀ z, 0 ≤ e z := fun z ↦ le_max_right _ _
-  have hem : AEStronglyMeasurable e volume :=
-    (continuous_neg.max continuous_const).comp_aestronglyMeasurable hvm
-  have hex : e x = 0 := max_eq_right (by linarith [hv0 x (hΩU hx)])
+  have he0 (z : E) : 0 ≤ e z := le_max_right _ _
+  have heN (z : E) (hz : z ∈ N) : e z = 0 :=
+    max_eq_right (neg_nonpos.2 (hv0 z (hΩU (hNΩ hz))))
   have hW : N.piecewise φ (fun y ↦ max (v y) 0) = fun z ↦ V z + e z := by
     funext z
     by_cases hz : z ∈ N
-    · simp only [V, piecewise_eq_of_mem _ _ _ hz, e]
-      rw [max_eq_right (by linarith [hv0 z (hNU hz)]), add_zero]
+    · simp only [V, piecewise_eq_of_mem _ _ _ hz, heN z hz, add_zero]
     · simp only [V, piecewise_eq_of_notMem _ _ _ hz, e]
-      rcases le_total 0 (v z) with h | h
-      · rw [max_eq_left h, max_eq_right (by linarith), add_zero]
-      · rw [max_eq_right h, max_eq_left (by linarith)]; ring
-  have hVle : ∀ z, V z ≤ v z := fun z ↦ by
-    by_cases hz : z ∈ N
-    · simp only [V, piecewise_eq_of_mem _ _ _ hz]; exact hφu' z hz
-    · simp only [V, piecewise_eq_of_notMem _ _ _ hz]; rfl
-  have hVx : V x = v x := by simp only [V, piecewise_eq_of_mem _ _ _ hxN]; exact hφx'
-  have hVm : AEStronglyMeasurable V volume :=
-    aestronglyMeasurable_piecewise hN.measurableSet hφ.continuousOn hvm
+      rcases le_total 0 (v z) with h | h <;> simp [h]
   -- the tail integrals
   have hI := htail x hx
-  have hpos : (0 : ℝ≥0∞) < ENNReal.ofReal (2 * (2 - σ) * Lam) := by
-    rw [ENNReal.ofReal_pos]; positivity
-  have hIfin : ∫⁻ y, ENNReal.ofReal (e (x + y) * nlKernel d σ y) ≠ ⊤ := by
-    intro htop
-    rw [htop, ENNReal.mul_top hpos.ne'] at hI
+  have hIfin : ∫⁻ y, ENNReal.ofReal (e (x + y) * nlKernel d σ y) ≠ ⊤ := fun htop ↦ by
+    rw [htop, ENNReal.mul_top (ENNReal.ofReal_pos.2 (by positivity)).ne'] at hI
     exact ENNReal.ofReal_ne_top (top_le_iff.1 hI)
-  obtain ⟨hint, hinteq⟩ := integrable_of_lintegral_kernel_lt_top hem he0 x hIfin
-  have hint' : Integrable (fun y ↦ e (x - y) * nlKernel d σ y) := by
-    have := hint.comp_neg
-    simpa [nlKernel_neg, ← sub_eq_add_neg] using this
-  have hinteq' : ∫ y, e (x - y) * nlKernel d σ y = ∫ y, e (x + y) * nlKernel d σ y := by
-    rw [← integral_neg_eq_self (fun y ↦ e (x + y) * nlKernel d σ y)]
-    simp [nlKernel_neg, ← sub_eq_add_neg]
-  have hItoReal : 2 * (2 - σ) * Lam *
-      (∫⁻ y, ENNReal.ofReal (e (x + y) * nlKernel d σ y)).toReal ≤ T := by
+  obtain ⟨hint, hinteq⟩ := integrable_secondDiff_of_lintegral_kernel_lt_top
+    ((continuous_neg.max continuous_const).comp_aestronglyMeasurable hvm) he0 (heN x hxN) hIfin
+  have hHB : ∫ y, Lam * (secondDiff e x y * nlKernel d σ y) ≤ T / (2 - σ) := by
     have := ENNReal.toReal_mono ENNReal.ofReal_ne_top hI
-    rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity),
+    rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity),
       ENNReal.toReal_ofReal hT] at this
-  -- the integrands
-  set F := fun y ↦ pucciMinusFn lam Lam (secondDiff (fun z ↦ V z + e z) x y) * nlKernel d σ y
-  set G := fun y ↦ pucciMinusFn lam Lam (secondDiff V x y) * nlKernel d σ y
-  set H := fun y ↦ Lam * (e (x + y) * nlKernel d σ y + e (x - y) * nlKernel d σ y)
-  have hFGH : ∀ y, F y ≤ G y + H y := fun y ↦ by
-    have hδe : secondDiff e x y = e (x + y) + e (x - y) := by
-      simp only [secondDiff, hex, mul_zero, sub_zero]
-    have h1 := pucciMinusFn_add_le hlL (secondDiff V x y) (secondDiff e x y)
-    rw [pucciPlusFn_of_nonneg (by rw [hδe]; exact add_nonneg (he0 _) (he0 _)), hδe] at h1
+    rw [integral_const_mul, hinteq, le_div_iff₀ h2σ]
+    linarith
+  -- the positive part at the test function, and the junk lemma
+  have hGm : AEStronglyMeasurable
+      (fun y ↦ pucciMinusFn lam Lam (secondDiff V x y) * nlKernel d σ y) volume :=
+    (pucciMinusFn_continuous.comp_aestronglyMeasurable (aestronglyMeasurable_secondDiff
+      (aestronglyMeasurable_piecewise hN.measurableSet hφ.continuousOn hvm) x)).mul
+      (measurable_nlKernel σ).aestronglyMeasurable
+  have hGp : Integrable fun y ↦
+      max (pucciMinusFn lam Lam (secondDiff V x y) * nlKernel d σ y) 0 := by
+    refine ((integrable_posPart_secondDiff_piecewise hd hσ0 hσ hw hN hxN hφ hφx' hφu').const_mul
+      lam).mono' ((continuous_id.max continuous_const).comp_aestronglyMeasurable hGm)
+      (.of_forall fun y ↦ ?_)
     have hk := nlKernel_nonneg σ y
-    calc F y = pucciMinusFn lam Lam (secondDiff V x y + secondDiff e x y) * nlKernel d σ y := by
-          simp only [F, secondDiff_add]
-      _ ≤ (pucciMinusFn lam Lam (secondDiff V x y) + Lam * (e (x + y) + e (x - y))) *
-            nlKernel d σ y := by rw [hδe]; exact mul_le_mul_of_nonneg_right h1 hk
-      _ = G y + H y := by simp only [G, H]; ring
-  have hH : Integrable H := (hint.add hint').const_mul Lam
-  have hHint : ∫ y, H y = 2 * Lam * (∫⁻ y, ENNReal.ofReal (e (x + y) * nlKernel d σ y)).toReal := by
-    simp only [H]
-    rw [integral_const_mul, integral_add hint hint', hinteq', hinteq]; ring
-  have hGm : AEStronglyMeasurable G volume :=
-    ((pucciMinusFn_continuous).comp_aestronglyMeasurable
-      (aestronglyMeasurable_secondDiff hVm x)).mul (measurable_nlKernel σ).aestronglyMeasurable
-  -- the positive part of `G` is integrable
-  obtain ⟨C, η', hC, hη', hTay⟩ := exists_abs_secondDiff_le hN hxN hφ
-  obtain ⟨ηN, hηN, hballN⟩ := Metric.mem_nhds_iff.1 (hN.mem_nhds hxN)
-  set ρ := min η' ηN
-  have hρ : 0 < ρ := lt_min hη' hηN
-  have hfp : Integrable (fun y ↦ max (secondDiff V x y) 0 * nlKernel d σ y) := by
-    refine integrable_kernel_of_bounds hd hσ ((continuous_id.max continuous_const)
-      |>.comp_aestronglyMeasurable (aestronglyMeasurable_secondDiff hVm x)) hC (η := ρ)
-      (fun y hy ↦ ?_) (fun y _ ↦ ?_) (hw.integrableOn_compl_ball_bound hσ0 x hρ (2 * |v x|))
-    · have hy1 : ‖y‖ < ηN := hy.trans_le (min_le_right _ _)
-      have hm1 : x + y ∈ N := hballN (by rw [mem_ball_iff_norm, add_sub_cancel_left]; exact hy1)
-      have hm2 : x - y ∈ N := hballN (by
-        rw [mem_ball_iff_norm, sub_sub_cancel_left, norm_neg]; exact hy1)
-      have hδ : secondDiff V x y = secondDiff φ x y := by
-        simp only [secondDiff, V, piecewise_eq_of_mem _ _ _ hm1, piecewise_eq_of_mem _ _ _ hm2,
-          piecewise_eq_of_mem _ _ _ hxN]
-      rw [hδ]
-      refine (abs_max_le_max_abs_abs.trans ?_).trans (hTay y (hy.trans_le (min_le_left _ _)))
-      rw [abs_zero]; exact max_le le_rfl (abs_nonneg _)
-    · rw [abs_of_nonneg (le_max_right _ _)]
-      refine max_le ?_ (by positivity)
-      unfold secondDiff
-      rw [hVx]
-      linarith [hVle (x + y), hVle (x - y), le_abs_self (v (x + y)), le_abs_self (v (x - y)),
-        neg_abs_le (v x)]
-  have hGp : Integrable (fun y ↦ max (G y) 0) := by
-    refine (hfp.const_mul lam).mono'
-      ((continuous_id.max continuous_const).comp_aestronglyMeasurable hGm) (.of_forall fun y ↦ ?_)
-    have hk := nlKernel_nonneg σ y
-    rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)]
-    refine max_le ?_ (by positivity)
-    simp only [G]
-    have := pucciMinusFn_le_pos hL.le (secondDiff V x y) (lam := lam)
-    nlinarith
-  -- conclude with the junk lemma
-  rw [hW, nonlocalPucciMinus_eq]
-  have hGA : ∫ y, G y ≤ K / (2 - σ) := by
-    rw [le_div_iff₀ h2σ, mul_comm]; exact hG
-  have hHB : ∫ y, H y ≤ T / (2 - σ) := by
-    rw [hHint, le_div_iff₀ h2σ]; linarith
-  have := integral_le_of_le_add hGm hGp hH (.of_forall hFGH) hGA hHB (by positivity)
-  change (2 - σ) * ∫ y, F y ≤ K + T
-  calc (2 - σ) * ∫ y, F y ≤ (2 - σ) * (K / (2 - σ) + T / (2 - σ)) :=
-        mul_le_mul_of_nonneg_left this h2σ.le
-    _ = K + T := by field_simp
+    rw [Real.norm_of_nonneg (le_max_right _ _), ← mul_assoc]
+    exact max_le (mul_le_mul_of_nonneg_right (pucciMinusFn_le_pos hL.le _) hk) (by positivity)
+  have := integral_le_of_le_add (F := fun y ↦
+      pucciMinusFn lam Lam (secondDiff (fun z ↦ V z + e z) x y) * nlKernel d σ y)
+    hGm hGp (hint.const_mul Lam) (.of_forall fun y ↦ ?_)
+    (A := K / (2 - σ)) (by rw [le_div_iff₀ h2σ, mul_comm]; exact hG) hHB (by positivity)
+  · rw [hW, nonlocalPucciMinus_eq, ← le_div_iff₀' h2σ, add_div]
+    exact this
+  · have hδ : 0 ≤ secondDiff e x y := by
+      simpa [secondDiff, heN x hxN] using add_nonneg (he0 (x + y)) (he0 (x - y))
+    rw [secondDiff_add, ← mul_assoc, ← add_mul, ← pucciPlusFn_of_nonneg (lam := lam) hδ]
+    exact mul_le_mul_of_nonneg_right (pucciMinusFn_add_le hlL _ _) (nlKernel_nonneg σ y)
 
 end EllipticRegularity

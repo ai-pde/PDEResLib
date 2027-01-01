@@ -77,6 +77,12 @@ theorem IsClassicalSolution.contDiffHolderOn_add_two (h : IsClassicalSolution U 
       (hb.of_succ hU hα1.le) (hc.of_succ hU hα1.le)
       (contDiffHolderOn_derivData hU hα hα1.le hA hb hc hf hu v)
 
+/-- A smooth function on an open set is in `C^{k,α}_loc` for every `k` and every `α ≤ 1`. -/
+theorem _root_.ContDiffOn.contDiffHolderOn_of_infty {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {g : E → F} {S : Set E}
+    (hg : ContDiffOn ℝ ∞ g S) (hS : IsOpen S) (hα1 : α ≤ 1) (k : ℕ) : ContDiffHolderOn k α g S :=
+  (_root_.contDiffOn_infty.1 hg (k + 1)).contDiffHolderOn hS hα1
+
 /-- **Smoothness of solutions.** Classical solutions of an elliptic equation with smooth
 coefficients and smooth data are smooth. -/
 theorem IsClassicalSolution.contDiffOn_infty (h : IsClassicalSolution U A b c f u)
@@ -84,10 +90,10 @@ theorem IsClassicalSolution.contDiffOn_infty (h : IsClassicalSolution U A b c f 
     (hA : ContDiffOn ℝ ∞ A U) (hb : ContDiffOn ℝ ∞ b U) (hc : ContDiffOn ℝ ∞ c U)
     (hf : ContDiffOn ℝ ∞ f U) : ContDiffOn ℝ ∞ u U := by
   refine _root_.contDiffOn_infty.2 fun k ↦ ?_
-  have h1 : ∀ {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {g : (𝔼 d) → F},
-      ContDiffOn ℝ ∞ g U → ContDiffHolderOn k (1 / 2) g U := fun hg ↦
-    (_root_.contDiffOn_infty.1 hg (k + 1)).contDiffHolderOn hU (by norm_num)
-  exact ((h.contDiffHolderOn_add_two hU (by norm_num) (by norm_num) hell (h1 hA) (h1 hb) (h1 hc)
-    (h1 hf)).of_le hU (by norm_num) (by omega : k ≤ k + 2)).1
+  have h1 : (1 / 2 : ℝ) ≤ 1 := by norm_num
+  exact ((h.contDiffHolderOn_add_two hU one_half_pos one_half_lt_one hell
+    (hA.contDiffHolderOn_of_infty hU h1 k) (hb.contDiffHolderOn_of_infty hU h1 k)
+    (hc.contDiffHolderOn_of_infty hU h1 k) (hf.contDiffHolderOn_of_infty hU h1 k)).of_le hU h1
+      (by omega : k ≤ k + 2)).1
 
 end EllipticRegularity

@@ -127,22 +127,9 @@ private theorem hasDerivAt_inner_testPath (φ : 𝓓(timeCylinder T₀ T₁ Ω, 
   obtain ⟨M, hM⟩ := hcc.exists_bound_of_continuous hc
   set K : Set E := Prod.snd '' tsupport φ
   have hK : IsCompact K := φ.hasCompactSupport.isCompact.image continuous_snd
-  have e1 (s : ℝ) : inner ℝ ((h1Triple Ω).ι (testPath φ s)) v = ∫ x, φ (s, x) * v x
-        ∂volume.restrict (Ω : Set E) := by
-    rw [L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [coeFn_testPath φ s] with x hx
-    have h3 : ((h1Triple Ω).ι (testPath φ s) : E → ℝ) x = φ (s, x) := hx
-    rw [h3]
-    simp [mul_comm]
-  have e2 : inner ℝ (timeDerivPath φ t) v = ∫ x, fderiv ℝ φ (t, x) (1, 0) * v x
-        ∂volume.restrict (Ω : Set E) := by
-    rw [L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [coeFn_timeDerivPath φ t] with x hx
-    rw [hx]
-    simp [mul_comm]
-  rw [show (fun t ↦ inner ℝ ((h1Triple Ω).ι (testPath φ t)) v) = _ from funext e1, e2]
+  rw [show (fun t ↦ inner ℝ ((h1Triple Ω).ι (testPath φ t)) v) = _ from
+    funext fun s ↦ inner_eq_integral_mul_of_ae_eq (coeFn_testPath φ s) .rfl,
+    inner_eq_integral_mul_of_ae_eq (coeFn_timeDerivPath φ t) .rfl]
   have hv := Lp.memLp v
   have hmeas (s : ℝ) : AEStronglyMeasurable (fun x ↦ φ (s, x) * v x)
       (volume.restrict (Ω : Set E)) :=

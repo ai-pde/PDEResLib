@@ -44,6 +44,27 @@ open PDEResLib
 
 /-! ### Extension of functions given on an interval -/
 
+/-- The function `s / √(s² + δ²)` is continuously differentiable, with the derivative
+`δ² / (s² + δ²)^{3/2}` in `[0, δ⁻¹]`. -/
+theorem hasDerivAt_div_sqrt {δ : ℝ} (hδ : 0 < δ) :
+    ContDiff ℝ 1 (fun s : ℝ ↦ s / √(s ^ 2 + δ ^ 2)) ∧
+    ∀ s : ℝ, HasDerivAt (fun s : ℝ ↦ s / √(s ^ 2 + δ ^ 2)) (δ ^ 2 / √(s ^ 2 + δ ^ 2) ^ 3) s ∧
+      0 ≤ δ ^ 2 / √(s ^ 2 + δ ^ 2) ^ 3 ∧ |δ ^ 2 / √(s ^ 2 + δ ^ 2) ^ 3| ≤ δ⁻¹ := by
+  have hs (s : ℝ) : 0 < √(s ^ 2 + δ ^ 2) := absApprox_pos hδ.ne' s
+  refine ⟨contDiff_id.div (contDiff_absApprox hδ.ne') fun s ↦ (hs s).ne',
+    fun s ↦ ⟨?_, by positivity, ?_⟩⟩
+  · refine ((hasDerivAt_id s).div (hasDerivAt_absApprox hδ.ne' s) (hs s).ne').congr_deriv ?_
+    have := (hs s).ne'
+    simp only [id, absApprox]
+    field_simp
+    rw [Real.sq_sqrt (by positivity)]
+    ring
+  · rw [abs_of_nonneg (by positivity)]
+    calc δ ^ 2 / √(s ^ 2 + δ ^ 2) ^ 3 ≤ δ ^ 2 / δ ^ 3 := by
+          gcongr
+          exact (le_abs_self δ).trans (abs_le_absApprox_left δ s)
+      _ = δ⁻¹ := by field_simp
+
 /-- A `C¹` function on an interval `I`, with bounded derivative, has a `C¹` extension to `ℝ` with
 bounded derivative. The map `κ` is a continuous retraction to `I`. -/
 theorem exists_contDiff_extension {I : Set ℝ} (hI : I.OrdConnected) {κ : ℝ → ℝ}
@@ -154,13 +175,10 @@ private theorem IsWeakSubsolution.of_weakFDeriv_eq (h : IsWeakSubsolution Ω A b
   have hI2 := integrable_weakForm hA hb hB hv φ.contDiff φ.hasCompactSupport
   have h3 : 0 ≤ ∫ x in Ω, (φ x • weakFDeriv volume Ω g x) (A x (weakGrad Ω u x)) := by
     refine integral_nonneg_of_ae ?_
-    filter_upwards [hDg, hA.lower, hc] with x hx h4 h5
-    have h6 := h4 (weakGrad Ω u x)
-    rw [real_inner_comm, inner_weakGrad] at h6
-    have h7 : 0 ≤ weakFDeriv volume Ω u x (A x (weakGrad Ω u x)) :=
-      (mul_nonneg hA.lam_pos.le (sq_nonneg _)).trans h6
+    filter_upwards [hDg, hA.ae_mul_sq_le_weakFDeriv_apply u, hc] with x hx h4 h5
     simp only [hx, smul_apply, smul_eq_mul]
-    exact mul_nonneg (hφ x) (mul_nonneg h5 h7)
+    exact mul_nonneg (hφ x)
+      (mul_nonneg h5 ((mul_nonneg hA.lam_pos.le (sq_nonneg _)).trans h4))
   have h4 : (∫ x in Ω, (φ x • weakFDeriv volume Ω g x) (A x (weakGrad Ω u x))) +
       weakForm Ω A b v φ ≤ 0 := by
     rw [weakForm, ← integral_add hI1 hI2]
@@ -209,25 +227,22 @@ theorem IsWeakSubsolution.exists_truncated_comp (h : IsWeakSubsolution Ω A b 0 
     simp only [hκ, max_eq_left ht.1, min_eq_left ht.2]
   have hgc : ContinuousOn g (Ici a) := fun t ht ↦ (hg t ht).continuousAt.continuousWithinAt
   have hgmono : MonotoneOn g (Ici a) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici a) hgc (fun t ht ↦ ?_) fun t ht ↦ ?_
-    · rw [interior_Ici] at ht
-      exact (hg t (le_of_lt ht)).differentiableAt.differentiableWithinAt
-    · rw [interior_Ici] at ht
-      rw [(hg t (le_of_lt ht)).deriv]
-      exact hg'0 t (le_of_lt ht)
+    exact monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici a) hgc
+      (fun t ht ↦ (hg t (interior_subset ht)).hasDerivWithinAt)
+      fun t ht ↦ hg'0 t (interior_subset ht)
   have hgκ : Continuous fun t ↦ g (κ t) := hgc.comp_continuous hκc fun t ↦ (hκI t).1
+  have hgκ0 (t : ℝ) : 0 ≤ g (κ t) := hg0 _ (hκI t).1
   -- the truncated function
-  set Γ : ℝ → ℝ := fun t ↦ G a + ∫ s in a..t, g (κ s) with hΓ
-  have hΓD (t : ℝ) : HasDerivAt Γ (g (κ t)) t :=
-    (intervalIntegral.integral_hasDerivAt_right (hgκ.intervalIntegrable _ _)
-      (hgκ.stronglyMeasurableAtFilter _ _) hgκ.continuousAt).const_add _
-  have hGi {t : ℝ} (ht : a ≤ t) : IntervalIntegrable g volume a t :=
-    (hgc.mono (by rw [uIcc_of_le ht]; exact Icc_subset_Ici_self)).intervalIntegrable
-  have hGint {t : ℝ} (ht : a ≤ t) : G t = G a + ∫ s in a..t, g s := by
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s hs ↦ hG s ?_) (hGi ht)]
-    · ring
-    · rw [uIcc_of_le ht] at hs
-      exact hs.1
+  obtain ⟨Γ, -, hΓD, hΓ⟩ := exists_contDiff_extension ordConnected_Icc hκc hκI hκid
+    (fun t ht ↦ hG t ht.1) (hgc.mono fun t ht ↦ ht.1)
+  have hΓa : Γ a = G a := hΓ a (left_mem_Icc.2 haN.le)
+  have hΓG : MonotoneOn (fun t ↦ G t - Γ t) (Ici a) := by
+    have hD (t) (ht : a ≤ t) := (hG t ht).sub (hΓD t)
+    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici a)
+      (fun t ht ↦ (hD t ht).continuousAt.continuousWithinAt)
+      (fun t ht ↦ (hD t (interior_subset ht)).hasDerivWithinAt) fun t ht ↦ ?_
+    have hat : a ≤ t := interior_subset ht
+    exact sub_nonneg.2 (hgmono (hκI t).1 hat ((min_le_left _ _).trans_eq (max_eq_left hat)))
   -- the test function
   have hw : MemWkp volume Ω 2 1 fun x ↦ min (max (u x) a) N :=
     (h.1.max_const_of_measure_ne_top hΩ a).min_const_of_measure_ne_top hΩ N
@@ -245,9 +260,9 @@ theorem IsWeakSubsolution.exists_truncated_comp (h : IsWeakSubsolution Ω A b 0 
       simp [indicator, h6, h4]
   obtain ⟨h3, h4⟩ := memWkp_comp_of_mem_interval hΩ h.1 ordConnected_univ continuous_id
     (fun _ ↦ mem_univ _) (fun _ _ ↦ rfl) (fun t _ ↦ hΓD t) hgκ.continuousOn (C := g N)
-    (fun t _ ↦ (abs_of_nonneg (hg0 _ (hκI t).1)).trans_le
+    (fun t _ ↦ (abs_of_nonneg (hgκ0 t)).trans_le
       (hgmono (hκI t).1 haN.le (hκI t).2)) (ae_of_all _ fun _ ↦ mem_univ _)
-  refine ⟨fun x ↦ Γ (u x), h.of_weakFDeriv_eq hA hb hB h1 (fun x ↦ hg0 _ (hκI (u x)).1)
+  refine ⟨fun x ↦ Γ (u x), h.of_weakFDeriv_eq hA hb hB h1 (fun x ↦ hgκ0 (u x))
     (c := fun x ↦ g' (κ (u x)) *
       ({x | max (u x) a < N} ∩ {x | a < u x}).indicator (fun _ ↦ (1 : ℝ)) x)
     (ae_of_all _ fun x ↦ mul_nonneg (hg'0 _ (hκI (u x)).1)
@@ -255,17 +270,11 @@ theorem IsWeakSubsolution.exists_truncated_comp (h : IsWeakSubsolution Ω A b 0 
   · filter_upwards [h2, hDw] with x h5 h6
     rw [h5, h6, smul_smul]
   · filter_upwards [hu] with x hx
-    refine ⟨?_, ?_, fun hxN ↦ ?_⟩
-    · exact le_add_of_nonneg_right (intervalIntegral.integral_nonneg hx fun s hs ↦
-        hg0 _ (hκI s).1)
-    · rw [hGint hx]
-      refine add_le_add le_rfl (intervalIntegral.integral_mono_on hx
-        (hgκ.intervalIntegrable _ _) (hGi hx) fun s hs ↦ hgmono (hκI s).1 hs.1 ?_)
-      exact (min_le_left _ _).trans_eq (max_eq_left hs.1)
-    · rw [hGint hx]
-      refine congrArg (G a + ·) (intervalIntegral.integral_congr fun s hs ↦ ?_)
-      rw [uIcc_of_le hx] at hs
-      simp only [hκid s ⟨hs.1, hs.2.trans hxN⟩]
+    refine ⟨hΓa.symm.trans_le (monotone_of_hasDerivAt_nonneg hΓD hgκ0 hx), ?_,
+      fun hxN ↦ hΓ _ ⟨hx, hxN⟩⟩
+    have := hΓG self_mem_Ici hx hx
+    simp only [hΓa, sub_self] at this
+    exact sub_nonneg.1 this
 
 /-! ### Supersolutions -/
 

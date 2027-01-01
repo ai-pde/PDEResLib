@@ -78,6 +78,32 @@ theorem operator_comp {Φ : E → E} {w : E → ℝ} {x : E} (hw : ContDiffAt �
     ContinuousLinearMap.comp_apply]
   ring
 
+/-- **The Hölder bounds of the transformed coefficients** `T A Tᵀ` and `T b + ∑_i D(e_i, A e_i)` on
+a metric space, from the bounds `P` of `T` and `D` and the bounds `Q` of `A`, `b` and `c`. -/
+theorem exists_holderBound_push {X : Type*} [PseudoMetricSpace X] (E : Type*) [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (α P Q : ℝ) :
+    ∃ M', ∀ (S : Set X) (T A : X → E →L[ℝ] E) (D : X → E →L[ℝ] E →L[ℝ] E) (b : X → E) (c : X → ℝ),
+      HolderBound α P T S → HolderBound α P D S → HolderBound α Q A S → HolderBound α Q b S →
+      HolderBound α Q c S → HolderBound α M' (fun x ↦ pushMatrix (T x) (A x)) S ∧
+      HolderBound α M' (fun x ↦ T x (b x) + ∑ i, D x (stdOrthonormalBasis ℝ E i)
+        (A x (stdOrthonormalBasis ℝ E i))) S ∧ HolderBound α M' c S := by
+  set e := stdOrthonormalBasis ℝ E with he
+  set C₁ := 2 * (P * (2 * (Q * P))) with hC₁
+  set C₂ := 2 * (P * Q) + ∑ i, 2 * (P * ‖e i‖ * (Q * ‖e i‖)) with hC₂
+  refine ⟨|C₁| + |C₂| + |Q|, fun S T A D b c hT hD hA hb hc ↦ ⟨?_, ?_, hc.mono Subset.rfl ?_⟩⟩
+  · have hT' : HolderBound α P (fun x ↦ ContinuousLinearMap.adjoint (T x)) S := by
+      refine ⟨hT.nonneg, fun x hx ↦ ?_, fun x hx y hy ↦ ?_⟩
+      · rw [LinearIsometryEquiv.norm_map]
+        exact hT.norm_le x hx
+      · rw [← map_sub, LinearIsometryEquiv.norm_map]
+        exact hT.norm_sub_le x hx y hy
+    exact (hT.comp_clm (hA.comp_clm hT')).mono Subset.rfl
+      (by linarith [le_abs_self C₁, abs_nonneg C₂, abs_nonneg Q])
+  · exact ((hT.clm_apply hb).add (HolderBound.sum Finset.univ fun i _ ↦
+      (hD.clm_apply_const (e i)).clm_apply (hA.clm_apply_const (e i)))).mono Subset.rfl
+        (by linarith [le_abs_self C₂, abs_nonneg C₁, abs_nonneg Q])
+  · linarith [le_abs_self Q, abs_nonneg C₁, abs_nonneg C₂]
+
 end Operator
 
 variable {d : ℕ}
@@ -122,6 +148,47 @@ theorem IsClassicalSolution.comp_invFun (hΩ : IsOpen Ω) {r : ℝ} (hr : r ≤ 
   rw [h1] at h2
   exact h2
 
+/-- The bounds of the maps of a chart on the two sides, inside the domain. -/
+theorem BoundaryChart.exists_bounds_inter (hα : 0 < α) (hα1 : α ≤ 1) :
+    ∃ M L, 0 ≤ M ∧ 0 ≤ L ∧ HolderTwoBound α M Φ.toFun (Φ.nbhd Φ.radius ∩ Ω) ∧
+      HolderTwoBound α M Φ.invFun (Φ.flatBall Φ.radius ∩ Φ.halfSpace) ∧
+      ∀ x ∈ Φ.flatBall Φ.radius ∩ Φ.halfSpace, ∀ y ∈ Φ.flatBall Φ.radius ∩ Φ.halfSpace,
+        dist (Φ.invFun x) (Φ.invFun y) ≤ L * dist x y := by
+  obtain ⟨M, L, hM, hL, hΦ, hΨ, -, h⟩ := Φ.exists_bounds hα hα1 Φ.radius
+  exact ⟨M, L, hM, hL, hΦ.mono inter_subset_left le_rfl, hΨ.mono inter_subset_left le_rfl,
+    fun x hx y hy ↦ h x hx.1 y hy.1⟩
+
+/-- The matrix on the flat side is symmetric. -/
+theorem BoundaryChart.inner_matrix_comm {y : 𝔼 d}
+    (h : ∀ ξ η, inner ℝ (A (Φ.invFun y) ξ) η = inner ℝ ξ (A (Φ.invFun y) η)) (ξ η : 𝔼 d) :
+    inner ℝ (Φ.matrix A y ξ) η = inner ℝ ξ (Φ.matrix A y η) := by
+  rw [BoundaryChart.matrix, inner_pushMatrix, h, real_inner_comm, ← inner_pushMatrix,
+    real_inner_comm]
+
+/-- **The ellipticity of the matrix on the flat side.** -/
+theorem BoundaryChart.exists_matrix_lower (hα : 0 < α) (hα1 : α ≤ 1) {lam : ℝ} (hlam : 0 < lam) :
+    ∃ lam', 0 < lam' ∧ ∀ (A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d), ∀ y ∈ Φ.flatBall Φ.radius ∩ Φ.halfSpace,
+      (∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A (Φ.invFun y) ξ) ξ) →
+        ∀ ξ, lam' * ‖ξ‖ ^ 2 ≤ inner ℝ (Φ.matrix A y ξ) ξ := by
+  obtain ⟨M₁, L, hM₁, -, -, hΨ, -⟩ := Φ.exists_bounds_inter hα hα1
+  refine ⟨lam / (M₁ + 1) ^ 2, by positivity, fun A y hy hlow ξ ↦ ?_⟩
+  rw [BoundaryChart.matrix, inner_pushMatrix]
+  refine le_trans ?_ (hlow _)
+  set T := fderiv ℝ Φ.toFun (Φ.invFun y) with hT
+  set T' := fderiv ℝ Φ.invFun y with hT'
+  have h3 : ‖ξ‖ ≤ (M₁ + 1) * ‖ContinuousLinearMap.adjoint T ξ‖ := by
+    have h4 : ContinuousLinearMap.adjoint T' (ContinuousLinearMap.adjoint T ξ) = ξ := by
+      rw [← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.adjoint_comp,
+        Φ.fderiv_comp_fderiv_invFun, ContinuousLinearMap.adjoint_id]
+      rfl
+    conv_lhs => rw [← h4]
+    refine ContinuousLinearMap.le_of_opNorm_le _ ?_ _
+    rw [LinearIsometryEquiv.norm_map]
+    exact (hΨ.one.norm_le y hy).trans (by linarith)
+  calc lam / (M₁ + 1) ^ 2 * ‖ξ‖ ^ 2 ≤
+        lam / (M₁ + 1) ^ 2 * ((M₁ + 1) * ‖ContinuousLinearMap.adjoint T ξ‖) ^ 2 := by gcongr
+    _ = _ := by field_simp
+
 /-- **The bounds of the coefficients on the flat side** depend only on the chart and on the bounds
 of the coefficients. -/
 theorem BoundaryChart.exists_coeff_bounds (hα : 0 < α) (hα1 : α ≤ 1) {lam : ℝ} (hlam : 0 < lam)
@@ -138,63 +205,16 @@ theorem BoundaryChart.exists_coeff_bounds (hα : 0 < α) (hα1 : α ≤ 1) {lam 
       HolderBound α M' (Φ.matrix A) (Φ.flatBall Φ.radius ∩ Φ.halfSpace) ∧
       HolderBound α M' (Φ.drift A b) (Φ.flatBall Φ.radius ∩ Φ.halfSpace) ∧
       HolderBound α M' (c ∘ Φ.invFun) (Φ.flatBall Φ.radius ∩ Φ.halfSpace) := by
-  obtain ⟨M₁, L, hM₁, hL, hΦ, hΨ, -, hΨL⟩ := Φ.exists_bounds hα hα1 Φ.radius
+  obtain ⟨M₁, L, hM₁, hL, hΦ, -, hΨL⟩ := Φ.exists_bounds_inter hα hα1
+  obtain ⟨lam', hlam', hlow'⟩ := Φ.exists_matrix_lower hα hα1 hlam
+  obtain ⟨M', hM'⟩ := exists_holderBound_push (X := 𝔼 d) (𝔼 d) α ((1 + L ^ α) * M₁)
+    ((1 + L ^ α) * M)
   have hmaps := Φ.mapsTo_invFun le_rfl
-  have hL' : ∀ x ∈ Φ.flatBall Φ.radius ∩ Φ.halfSpace, ∀ y ∈ Φ.flatBall Φ.radius ∩ Φ.halfSpace,
-      dist (Φ.invFun x) (Φ.invFun y) ≤ L * dist x y := fun x hx y hy ↦ hΨL x hx.1 y hy.1
-  set K := 1 + L ^ α with hK
-  have hK0 : 0 ≤ K := by positivity
-  have e1 := (hΦ.one.mono (inter_subset_left (t := Ω)) le_rfl).comp_of_lipschitz hα.le hmaps hL hL'
-  have e2 := (hΦ.two.mono (inter_subset_left (t := Ω)) le_rfl).comp_of_lipschitz hα.le hmaps hL hL'
-  have e3 : HolderBound α (K * M₁) (fun y ↦ ContinuousLinearMap.adjoint
-      (fderiv ℝ Φ.toFun (Φ.invFun y))) (Φ.flatBall Φ.radius ∩ Φ.halfSpace) := by
-    refine ⟨e1.nonneg, fun x hx ↦ ?_, fun x hx y hy ↦ ?_⟩
-    · rw [LinearIsometryEquiv.norm_map]
-      exact e1.norm_le x hx
-    · rw [← map_sub, LinearIsometryEquiv.norm_map]
-      exact e1.norm_sub_le x hx y hy
-  set e := stdOrthonormalBasis ℝ (𝔼 d) with he
-  set C₁ := 2 * (K * M₁ * (2 * (K * M * (K * M₁)))) with hC₁
-  set C₂ := 2 * (K * M₁ * (K * M)) + ∑ i, 2 * (K * M₁ * ‖e i‖ * (K * M * ‖e i‖)) with hC₂
-  refine ⟨lam / (M₁ + 1) ^ 2, |C₁| + |C₂| + |K * M|, by positivity,
-    fun A b c hlow hsym hA hb hc ↦ ?_⟩
-  have a1 := hA.comp_of_lipschitz hα.le hmaps hL hL'
-  have a2 := hb.comp_of_lipschitz hα.le hmaps hL hL'
-  have a3 := hc.comp_of_lipschitz hα.le hmaps hL hL'
-  refine ⟨fun y hy ξ ↦ ?_, fun y hy ξ η ↦ ?_, ?_, ?_, ?_⟩
-  · have hy1 := hmaps hy
-    rw [BoundaryChart.matrix, inner_pushMatrix]
-    refine le_trans ?_ (hlow _ hy1 _)
-    set T := fderiv ℝ Φ.toFun (Φ.invFun y) with hT
-    set T' := fderiv ℝ Φ.invFun y with hT'
-    have h1 : T.comp T' = ContinuousLinearMap.id ℝ (𝔼 d) := by
-      have h2 := fderiv_comp y (Φ.contDiff_toFun.differentiable two_ne_zero (Φ.invFun y))
-        (Φ.contDiff_invFun.differentiable two_ne_zero y)
-      rw [show Φ.toFun ∘ Φ.invFun = id from funext Φ.right_inv, fderiv_id] at h2
-      exact h2.symm
-    have h3 : ‖ξ‖ ≤ (M₁ + 1) * ‖ContinuousLinearMap.adjoint T ξ‖ := by
-      have h4 : ContinuousLinearMap.adjoint T' (ContinuousLinearMap.adjoint T ξ) = ξ := by
-        rw [← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.adjoint_comp, h1,
-          ContinuousLinearMap.adjoint_id]
-        rfl
-      calc ‖ξ‖ = ‖ContinuousLinearMap.adjoint T' (ContinuousLinearMap.adjoint T ξ)‖ := by rw [h4]
-        _ ≤ ‖T'‖ * ‖ContinuousLinearMap.adjoint T ξ‖ := by
-            refine (ContinuousLinearMap.le_opNorm _ _).trans_eq ?_
-            rw [LinearIsometryEquiv.norm_map]
-        _ ≤ _ := by
-            gcongr
-            exact (hΨ.one.norm_le y hy.1).trans (by linarith)
-    calc lam / (M₁ + 1) ^ 2 * ‖ξ‖ ^ 2 ≤
-          lam / (M₁ + 1) ^ 2 * ((M₁ + 1) * ‖ContinuousLinearMap.adjoint T ξ‖) ^ 2 := by gcongr
-      _ = _ := by field_simp
-  · rw [BoundaryChart.matrix, inner_pushMatrix, hsym _ (hmaps hy), real_inner_comm,
-      ← inner_pushMatrix, real_inner_comm]
-  · refine (e1.comp_clm (a1.comp_clm e3)).mono Subset.rfl ?_
-    linarith [le_abs_self C₁, abs_nonneg C₂, abs_nonneg (K * M)]
-  · refine ((e1.clm_apply a2).add (HolderBound.sum Finset.univ fun i _ ↦
-      (e2.clm_apply_const (e i)).clm_apply (a1.clm_apply_const (e i)))).mono Subset.rfl ?_
-    linarith [le_abs_self C₂, abs_nonneg C₁, abs_nonneg (K * M)]
-  · refine a3.mono Subset.rfl ?_
-    linarith [le_abs_self (K * M), abs_nonneg C₁, abs_nonneg C₂]
+  exact ⟨lam', M', hlam', fun A b c hlow hsym hA hb hc ↦
+    ⟨fun y hy ↦ hlow' A y hy (hlow _ (hmaps hy)),
+      fun y hy ↦ Φ.inner_matrix_comm (hsym _ (hmaps hy)),
+      hM' _ _ _ _ _ _ (hΦ.one.comp_of_lipschitz hα.le hmaps hL hΨL)
+        (hΦ.two.comp_of_lipschitz hα.le hmaps hL hΨL) (hA.comp_of_lipschitz hα.le hmaps hL hΨL)
+        (hb.comp_of_lipschitz hα.le hmaps hL hΨL) (hc.comp_of_lipschitz hα.le hmaps hL hΨL)⟩⟩
 
 end EllipticRegularity

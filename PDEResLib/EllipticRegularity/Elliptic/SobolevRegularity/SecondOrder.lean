@@ -57,11 +57,9 @@ theorem exists_eLpNorm_weakHessian_le (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (L
               ((euclidean d).avgMeasure x₀ (2 * R))) := by
   have hp' : (2 : ℝ) < p := by exact_mod_cast hp
   have hs1 : (1 : ℝ) < p / 2 := by linarith
-  have hd : (0 : ℝ) < (d : ℕ) := by exact_mod_cast d.pos
   obtain ⟨δ, C₀, hδ, hmain⟩ := exists_lintegral_gradient_rpow_le d hlam Lam hs1
   obtain ⟨K, hK, hnorm⟩ := exists_eLpNorm_le_of_lintegral_rpow_le (euclidean d) hp C₀ (2 * d)
-  obtain ⟨ω₀, hω0, hωδ⟩ := exists_mul_ofReal_sq_eq (c := 2 * (d : ℕ)) (by positivity) hδ hd
-  push_cast at hωδ
+  obtain ⟨ω₀, hω0, hsmall⟩ := exists_sum_enorm_sub_hessianTrace_smul_le d hδ
   refine ⟨ω₀, K, hω0, hK, fun x₀ R A A₀ u hR hu mA hlow hup hω ↦ ?_⟩
   set Ω : Opens (𝔼 d) := ⟨ball x₀ (2 * R), isOpen_ball⟩ with hΩ
   set H := weakHessian Ω u with hH
@@ -70,45 +68,26 @@ theorem exists_eLpNorm_weakHessian_le (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (L
   set h : (𝔼 d) → ℝ := fun x ↦ hessianTrace (A x) (H x) with hh
   have mh : AEStronglyMeasurable h (volume.restrict (ball x₀ (2 * R))) :=
     aestronglyMeasurable_hessianTrace mA mH.aestronglyMeasurable
-  set Φ : (𝔼 d) → ℝ≥0∞ := fun x ↦
-    ∑ i, ‖weakFDeriv volume Ω (fun x ↦ weakFDeriv volume Ω u x (b i)) x‖ₑ ^ 2 with hΦ
   have hflip : ∀ᵐ x ∂volume.restrict (ball x₀ (2 * R)), ∀ i,
-      weakFDeriv volume Ω (fun x ↦ weakFDeriv volume Ω u x (b i)) x = (H x).flip (b i) := by
+      weakFDeriv volume ⟨ball x₀ (2 * R), isOpen_ball⟩ (fun x ↦ weakFDeriv volume Ω u x (b i)) x =
+        (H x).flip (b i) := by
     refine ae_all_iff.2 fun i ↦ ?_
     filter_upwards [(memWkp_weakFDeriv_apply hu (b i)).2] with x hx
     ext v
     exact hx v
-  have hΦ1 : ∀ᵐ x ∂volume.restrict (ball x₀ (2 * R)), ‖H x‖ₑ ^ 2 ≤ Φ x := by
-    filter_upwards [hflip] with x hx
-    simp only [hΦ, hx]
-    exact (enorm_sq_le_sum_and_sum_le b (H x)).1
-  have hcard : Fintype.card (Fin (finrank ℝ (𝔼 d))) = (d : ℕ) := by simp
-  have hωδ' : 2 * (Fintype.card (Fin (finrank ℝ (𝔼 d))) : ℝ≥0∞) *
-      ENNReal.ofReal (finrank ℝ (𝔼 d) * ω₀) ^ 2 = δ := by
-    rw [hcard, finrank_euclideanSpace_fin]
-    exact hωδ
-  have hΦ2 : ∀ᵐ x ∂volume.restrict (ball x₀ (2 * R)), Φ x ≤ (2 * d : ℝ≥0) * ‖H x‖ₑ ^ 2 := by
-    filter_upwards [hflip] with x hx
-    simp only [hΦ, hx]
-    refine (enorm_sq_le_sum_and_sum_le b (H x)).2.trans ?_
-    rw [hcard]
-    push_cast
-    gcongr
-    exact le_mul_of_one_le_left zero_le one_le_two
   have h1 := hmain A₀ hlow hup x₀ R (fun i x ↦ hessianTrace A₀ (H x) • b i) (fun _ ↦ 0)
     (fun i x ↦ weakFDeriv volume Ω u x (b i)) (fun x ↦ (2 * d : ℝ≥0) * ‖h x‖ₑ ^ 2) hR
     (fun i ↦ isWeakSolution_weakFDeriv_apply hu A₀ (b i)) (fun _ ↦ MemLp.zero)
     (fun i ↦ (ContinuousLinearMap.toSpanSingleton ℝ (b i)).comp_memLp'
       (memLp_hessianTrace A₀ mH)) ((mh.eNorm.pow_const 2).const_mul _) ?_
-  · exact hnorm x₀ R H h Φ _ hR mH.aestronglyMeasurable mh hΦ1 hΦ2 (ae_of_all _ fun x ↦ le_rfl) h1
-  · filter_upwards [hω, hΦ1] with x hx hx1
-    have h2 := sum_enorm_hessianTrace_smul_le b hx (H x)
-    rw [hωδ', hcard] at h2
+  · refine hnorm x₀ R H h _ _ hR mH.aestronglyMeasurable mh ?_ ?_ (ae_of_all _ fun _ ↦ le_rfl)
+      h1 <;>
+      filter_upwards [hflip] with x hx <;> simp only [hx]
+    exacts [(enorm_sq_le_sum_and_sum_le b (H x)).1, sum_enorm_flip_sq_le d (H x)]
+  · filter_upwards [hω, hflip] with x hx hx1
     simp only [Pi.zero_apply, eNorm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-      mul_zero, add_zero]
-    refine h2.trans (add_le_add (by gcongr) (le_of_eq ?_))
-    push_cast
-    rfl
+      mul_zero, add_zero, hx1]
+    simpa only [zero_sub, neg_smul, eNorm_neg] using hsmall hx 0 (H x)
 
 /-- **Caccioppoli's inequality for constant coefficients.** If `w` solves
 `−∇·(A₀ ∇w) = f − ∇·F` in `B_{2r}(z)`, then
@@ -123,106 +102,25 @@ theorem exists_eLpNorm_weakFDeriv_le_of_const (d : ℕ+) {lam : ℝ} (hlam : 0 <
         C * (ENNReal.ofReal r⁻¹ * eLpNorm w 2 (volume.restrict (ball z (2 * r))) +
           eLpNorm F 2 (volume.restrict (ball z (2 * r))) +
           ENNReal.ofReal r * eLpNorm f 2 (volume.restrict (ball z (2 * r)))) := by
-  have hq : (1 : ℝ≥0) < d + 1 := by
-    have : (0 : ℝ≥0) < (d : ℕ) := by exact_mod_cast d.pos
-    exact lt_add_of_pos_left 1 this
-  have hdq : (d : ℝ) < 2 * ((d + 1 : ℝ≥0) : ℝ) := by
-    push_cast
-    have : (0 : ℝ) ≤ (d : ℕ) := by positivity
-    linarith
-  obtain ⟨C₁, hC₁, hcac⟩ := exists_eLpNorm_weakFDeriv_avg_le d hq hdq hlam Lam 0
-  set c₁ : ℝ≥0 := Real.toNNReal C₁ with hc₁
-  set c₂ : ℝ≥0 := Real.toNNReal lam⁻¹ with hc₂
-  refine ⟨c₁ + (4 * c₁ + 1) * (4 * c₂), fun A₀ hlow hup z r F f w hr hw hf hF ↦ ?_⟩
-  obtain ⟨h, hh, hg, hD, hP⟩ := exists_comparison_of_const hlam hlow hup hr hw hf hF
-  set Ω : Opens (𝔼 d) := ⟨ball z (2 * r), isOpen_ball⟩ with hΩ
-  have hA₀ : IsEllipticCoeff Ω lam Lam fun _ ↦ A₀ :=
+  obtain ⟨C, hC, hcac⟩ := exists_eLpNorm_weakFDeriv_le d hlam Lam 0
+  refine ⟨C.toNNReal * 4, fun A₀ hlow hup z r F f w hr hw hf hF ↦ ?_⟩
+  have h := hcac z (2 * r) (fun _ ↦ A₀) 0 F f w 0 (p := 2) (q := 2) (S := (2 * (2 * r)).toNNReal)
+    (θ := 0) le_rfl (fun v hv _ _ ↦ by
+      rw [ENNReal.rpow_zero, mul_one, eLpNorm_weakFDeriv]
+      exact hv.eLpNorm_le_of_subset_closedBall one_le_two ball_subset_closedBall) (by positivity) hw
     ⟨hlam, aestronglyMeasurable_const, ae_of_all _ fun _ ↦ hlow, ae_of_all _ fun _ ↦ hup⟩
-  have hsub : ball z r ⊆ ball z (2 * r) := ball_subset_ball (by linarith)
-  set Dg := weakFDeriv volume Ω fun x ↦ w x - h x with hDg
-  set nw := eLpNorm w 2 (volume.restrict (ball z (2 * r))) with hnw
-  set nF := eLpNorm F 2 (volume.restrict (ball z (2 * r))) with hnF
-  set nf := eLpNorm f 2 (volume.restrict (ball z (2 * r))) with hnf
-  set nD := eLpNorm Dg 2 (volume.restrict (ball z (2 * r))) with hnD
-  have h1 : eLpNorm (weakFDeriv volume Ω h) 2 (volume.restrict (ball z r)) ≤
-      c₁ * (ENNReal.ofReal r⁻¹ * eLpNorm h 2 (volume.restrict (ball z (2 * r)))) := by
-    have h2 := hcac z (2 * r) (fun _ ↦ A₀) 0 0 0 h 0 (by positivity) hh hA₀
-      aestronglyMeasurable_zero (ae_of_all _ fun _ ↦ by simp) le_rfl (by simp) MemLp.zero MemLp.zero
-    rw [eLpNorm_zero, eLpNorm_zero, add_zero, mul_zero, add_zero,
-      mul_div_cancel_left₀ _ two_ne_zero,
-      eLpNorm_two_avgMeasure, eLpNorm_two_avgMeasure] at h2
-    have hV0 : volume (ball z r) ≠ 0 := (measure_ball_pos volume _ hr).ne'
-    have hVt : volume (ball z r) ≠ ∞ := measure_ball_lt_top.ne
-    have hk0 : volume (ball z r) ^ (-(1 / 2 : ℝ)) ≠ 0 := by
-      simp [ENNReal.rpow_eq_zero_iff, hV0, hVt]
-    have hkt : volume (ball z r) ^ (-(1 / 2 : ℝ)) ≠ ∞ := ENNReal.rpow_ne_top_of_ne_zero hV0 hVt
-    refine (ENNReal.mul_le_mul_iff_right hk0 hkt).1 (h2.trans ?_)
-    have h3 : volume (ball z (2 * r)) ^ (-(1 / 2 : ℝ)) ≤ volume (ball z r) ^ (-(1 / 2 : ℝ)) := by
-      rw [ENNReal.rpow_neg, ENNReal.rpow_neg]
-      exact ENNReal.inv_le_inv.2 (ENNReal.rpow_le_rpow (measure_mono hsub) (by norm_num))
-    have h4 : ENNReal.ofReal (2 * r)⁻¹ ≤ ENNReal.ofReal r⁻¹ :=
-      ENNReal.ofReal_le_ofReal (inv_anti₀ hr (by linarith))
-    calc ENNReal.ofReal C₁ * (ENNReal.ofReal (2 * r)⁻¹ * (volume (ball z (2 * r)) ^ (-(1 / 2 : ℝ)) *
-          eLpNorm h 2 (volume.restrict (ball z (2 * r)))))
-        ≤ ENNReal.ofReal C₁ * (ENNReal.ofReal r⁻¹ * (volume (ball z r) ^ (-(1 / 2 : ℝ)) *
-          eLpNorm h 2 (volume.restrict (ball z (2 * r))))) := by gcongr
-      _ = _ := by
-          rw [hc₁, ← ENNReal.ofReal]
-          ring
-  have mw := hw.1.memLp.aestronglyMeasurable
-  have mg := hg.memLp.aestronglyMeasurable
-  have h2 : eLpNorm h 2 (volume.restrict (ball z (2 * r))) ≤ nw + ENNReal.ofReal (4 * r) * nD := by
-    have h3 : h = fun x ↦ w x - (w x - h x) := funext fun x ↦ by ring
-    calc eLpNorm h 2 (volume.restrict (ball z (2 * r)))
-        = eLpNorm (fun x ↦ w x - (w x - h x)) 2 (volume.restrict (ball z (2 * r))) := by rw [← h3]
-      _ ≤ nw + eLpNorm (fun x ↦ w x - h x) 2 (volume.restrict (ball z (2 * r))) :=
-          eLpNorm_sub_le one_le_two
-      _ ≤ _ := by gcongr
-  have h3 : eLpNorm (weakFDeriv volume Ω w) 2 (volume.restrict (ball z r)) ≤
-      eLpNorm (weakFDeriv volume Ω h) 2 (volume.restrict (ball z r)) + nD := by
-    have h4 : weakFDeriv volume Ω w =ᵐ[volume.restrict (ball z r)]
-        fun x ↦ weakFDeriv volume Ω h x + Dg x := by
-      have h5 : ∀ᵐ x ∂volume.restrict (ball z (2 * r)),
-          Dg x = weakFDeriv volume Ω w x - weakFDeriv volume Ω h x :=
-        ((hw.1.hasWeakFDeriv_weakFDeriv le_rfl).sub
-          (hh.1.hasWeakFDeriv_weakFDeriv le_rfl)).weakFDeriv_ae_eq
-      filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub h5] with x hx
-      rw [hx]
-      abel
-    rw [eLpNorm_congr_ae h4]
-    exact (eLpNorm_add_le (μ := volume.restrict (ball z r)) (f := weakFDeriv volume Ω h) (g := Dg)
-      one_le_two).trans (add_le_add le_rfl
-      (eLpNorm_mono_measure _ (Measure.restrict_mono hsub le_rfl)))
-  have h4r : ENNReal.ofReal (4 * r) = 4 * ENNReal.ofReal r := by
-    rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat]
-  have hrr : ENNReal.ofReal r⁻¹ * ENNReal.ofReal r = 1 := by
-    rw [← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ hr.ne', ENNReal.ofReal_one]
-  have hD' : nD ≤ 4 * c₂ * (nF + ENNReal.ofReal r * nf) := by
-    calc nD ≤ c₂ * (nF + ENNReal.ofReal (4 * r) * nf) := hD
-      _ ≤ c₂ * (4 * nF + 4 * (ENNReal.ofReal r * nf)) := by
-          rw [h4r, mul_assoc]
-          gcongr
-          exact le_mul_of_one_le_left zero_le (by norm_num)
-      _ = _ := by ring
-  calc eLpNorm (weakFDeriv volume Ω w) 2 (volume.restrict (ball z r))
-      ≤ c₁ * (ENNReal.ofReal r⁻¹ * (nw + ENNReal.ofReal (4 * r) * nD)) + nD :=
-        h3.trans (add_le_add (h1.trans (by gcongr)) le_rfl)
-    _ = c₁ * (ENNReal.ofReal r⁻¹ * nw) +
-          (4 * c₁ * (ENNReal.ofReal r⁻¹ * ENNReal.ofReal r) + 1) * nD := by
-        rw [h4r]
-        ring
-    _ ≤ c₁ * (ENNReal.ofReal r⁻¹ * nw) +
-          (4 * c₁ + 1) * (4 * c₂ * (nF + ENNReal.ofReal r * nf)) := by
-        rw [hrr, mul_one]
-        gcongr
-    _ ≤ ((c₁ + (4 * c₁ + 1) * (4 * c₂) : ℝ≥0) : ℝ≥0∞) * (ENNReal.ofReal r⁻¹ * nw) +
-          ((c₁ + (4 * c₁ + 1) * (4 * c₂) : ℝ≥0) : ℝ≥0∞) * (nF + ENNReal.ofReal r * nf) := by
-        push_cast
-        rw [← mul_assoc (4 * (c₁ : ℝ≥0∞) + 1)]
-        gcongr
-        · exact le_self_add
-        · exact le_add_self
-    _ = _ := by ring
+    aestronglyMeasurable_zero (ae_of_all _ fun _ ↦ by simp) le_rfl (by simp) hf hF
+  rw [mul_div_cancel_left₀ _ two_ne_zero, ENNReal.rpow_zero, mul_one] at h
+  refine h.trans ?_
+  rw [ENNReal.coe_mul, mul_assoc]
+  refine mul_le_mul' le_rfl ?_
+  rw [mul_add, mul_add]
+  have h4 (a : ℝ≥0∞) : a ≤ (4 : ℝ≥0) * a := le_mul_of_one_le_left zero_le (by norm_num)
+  refine add_le_add (add_le_add (le_trans ?_ (h4 _)) (h4 _)) (le_of_eq ?_)
+  · gcongr
+    linarith
+  · rw [← mul_assoc, ← mul_assoc, show 2 * 2 * r = (4 : ℝ≥0) * r by norm_num,
+      ← ENNReal.ofReal, ENNReal.ofReal_mul (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal]
 
 /-- **One second derivative for constant coefficients**: the bound of `∇∂_e u` for `‖e‖ = 1` and
 `u ∈ W^{2,2}(B_{4r}(z))` by `u` and `tr(A₀ D²u)`. -/
@@ -237,7 +135,7 @@ theorem exists_eLpNorm_two_weakHessian_flip_le (d : ℕ+) {lam : ℝ} (hlam : 0 
             (volume.restrict (ball z (4 * r)))) := by
   obtain ⟨C, hC⟩ := exists_eLpNorm_weakFDeriv_le_of_const d hlam Lam
   refine ⟨C * (C * 2 + 1), fun A₀ hlow hup z r u e hr he hu ↦ ?_⟩
-  set Ω : Opens (𝔼 d) := ⟨ball z (4 * r), isOpen_ball⟩ with hΩ
+  set Ω : Opens (𝔼 d) := ⟨ball z (4 * r), isOpen_ball⟩
   obtain ⟨g, hg⟩ : ∃ g : (𝔼 d) → ℝ, g = fun x ↦ hessianTrace A₀ (weakHessian Ω u x) := ⟨_, rfl⟩
   have hw : IsWeakSolution Ω (fun _ ↦ A₀) 0 0 (fun x ↦ g x • e)
       (fun x ↦ weakFDeriv volume Ω u x e) := hg ▸ isWeakSolution_weakFDeriv_apply hu A₀ e
@@ -245,54 +143,27 @@ theorem exists_eLpNorm_two_weakHessian_flip_le (d : ℕ+) {lam : ℝ} (hlam : 0 
     hg ▸ isWeakSolution_hessianTrace hu A₀
   have mg : MemLp g 2 (volume.restrict (ball z (4 * r))) :=
     hg ▸ memLp_hessianTrace A₀ (memLp_weakHessian hu)
-  have mDu := hu.memLp_weakFDeriv one_le_two
   rw [← hg]
-  have hs1 : ball z r ⊆ ball z (2 * r) := ball_subset_ball (by linarith)
   have hs2 : ball z (2 * r) ⊆ ball z (4 * r) := ball_subset_ball (by linarith)
-  have hr2 : volume.restrict (ball z (2 * r)) ≤ volume.restrict (ball z (4 * r)) :=
-    Measure.restrict_mono hs2 le_rfl
-  set nu := eLpNorm u 2 (volume.restrict (ball z (4 * r))) with hnu
-  set ng := eLpNorm g 2 (volume.restrict (ball z (4 * r))) with hng
-  have hrr : ENNReal.ofReal r⁻¹ * ENNReal.ofReal r = 1 := by
-    rw [← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ hr.ne', ENNReal.ofReal_one]
+  have hr2 := Measure.restrict_mono hs2 (le_refl (volume : Measure (𝔼 d)))
   -- the gradient on the ball of radius `2r`
-  have hDu : eLpNorm (weakFDeriv volume Ω u) 2 (volume.restrict (ball z (2 * r))) ≤
-      C * (ENNReal.ofReal r⁻¹ * nu + 2 * ENNReal.ofReal r * ng) := by
-    have h1 := hC A₀ hlow hup z (2 * r) 0 (fun x ↦ -g x) u (by positivity)
-    rw [show 2 * (2 * r) = 4 * r by ring] at h1
-    refine (h1 hv mg.neg MemLp.zero).trans ?_
-    have h2 : eLpNorm (fun x ↦ -g x) 2 (volume.restrict (ball z (4 * r))) = ng :=
-      eLpNorm_neg g 2 _
-    rw [eLpNorm_zero, add_zero, h2, ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat]
-    gcongr
-    linarith
-  set U : Opens (𝔼 d) := ⟨ball z (2 * r), isOpen_ball⟩ with hU
-  have hUΩ : U ≤ Ω := hs2
+  have hDu := hC A₀ hlow hup z (2 * r) 0 (fun x ↦ -g x) u (by positivity)
+  rw [show 2 * (2 * r) = 4 * r by ring] at hDu
+  replace hDu := hDu hv mg.neg MemLp.zero
   have mge : MemLp (fun x ↦ g x • e) 2 (volume.restrict (ball z (4 * r))) :=
     (ContinuousLinearMap.toSpanSingleton ℝ e).comp_memLp' mg
   have h1 := hC A₀ hlow hup z r (fun x ↦ g x • e) 0 (fun x ↦ weakFDeriv volume Ω u x e) hr
-    (hw.mono hUΩ) MemLp.zero (mge.mono_measure hr2)
-  have h2 := ae_restrict_of_ae_restrict_of_subset hs1 (weakFDeriv_ae_eq_of_le hw.1 hUΩ)
-  rw [eLpNorm_congr_ae h2, eLpNorm_zero, mul_zero, add_zero] at h1
-  have h3 : eLpNorm (fun x ↦ weakFDeriv volume Ω u x e) 2 (volume.restrict (ball z (2 * r))) ≤
-      eLpNorm (weakFDeriv volume Ω u) 2 (volume.restrict (ball z (2 * r))) := by
-    refine eLpNorm_mono ((memLp_clm_apply mDu e).aestronglyMeasurable.mono_measure hr2) fun x ↦ ?_
-    have h4 := (weakFDeriv volume Ω u x).le_opNorm e
-    rwa [he, mul_one] at h4
-  have h5 : eLpNorm (fun x ↦ g x • e) 2 (volume.restrict (ball z (2 * r))) ≤ ng := by
-    refine (eLpNorm_mono_measure _ hr2).trans (eLpNorm_mono mge.aestronglyMeasurable fun x ↦ ?_)
+    (hw.mono hs2) MemLp.zero (mge.mono_measure hr2)
+  rw [eLpNorm_congr_ae (ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (by linarith))
+    (weakFDeriv_ae_eq_of_le hw.1 (show ⟨ball z (2 * r), isOpen_ball⟩ ≤ Ω from hs2))),
+    eLpNorm_zero, mul_zero, add_zero] at h1
+  rw [eLpNorm_zero, add_zero, show (fun x ↦ -g x) = -g from rfl, eLpNorm_neg] at hDu
+  refine le_mul_add_of_gradient_bounds hr (h1.trans ?_) hDu
+  gcongr
+  · exact eLpNorm_apply_le_of_norm_eq_one he
+      ((hu.memLp_weakFDeriv one_le_two).mono_measure hr2).aestronglyMeasurable
+  · refine (eLpNorm_mono_measure _ hr2).trans (eLpNorm_mono mge.aestronglyMeasurable fun x ↦ ?_)
     rw [norm_smul, he, mul_one]
-  calc _ ≤ C * (ENNReal.ofReal r⁻¹ * (C * (ENNReal.ofReal r⁻¹ * nu + 2 * ENNReal.ofReal r * ng)) +
-          ng) := h1.trans (by gcongr; exact h3.trans hDu)
-    _ = C * (C * 1 * (ENNReal.ofReal r⁻¹ ^ 2 * nu) +
-          (C * 2 * (ENNReal.ofReal r⁻¹ * ENNReal.ofReal r) + 1) * ng) := by ring
-    _ ≤ C * ((C * 2 + 1) * (ENNReal.ofReal r⁻¹ ^ 2 * nu) + (C * 2 + 1) * ng) := by
-        rw [hrr, mul_one (_ * 2)]
-        gcongr
-        exact (mul_le_mul' le_rfl one_le_two).trans le_self_add
-    _ = _ := by
-        push_cast
-        ring
 
 /-- **Second derivatives for constant coefficients.** For `u ∈ W^{2,2}(B_{4r}(z))`,
 `‖D²u‖_{L²(B_r)} ≤ C (r⁻² ‖u‖_{L²(B_{4r})} + ‖tr(A₀ D²u)‖_{L²(B_{4r})})`. -/
@@ -509,12 +380,11 @@ theorem memLp_weakHessian_of_hessianTrace {Ω : Opens (𝔼 d)} {lam Lam : ℝ}
   obtain ⟨ω₀, hω₀, hmain⟩ := exists_memLp_weakHessian_ball d hA.lam_pos Lam hp
   refine memLp_restrict_of_isCompact (G := (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ) hK fun x hx ↦ ?_
   obtain ⟨hlow, hup⟩ := hA.of_continuousOn hc (hKΩ hx)
-  have hnhds : (Ω : Set (𝔼 d)) ∩ {y | ‖A y - A x‖ < ω₀} ∈ 𝓝 x :=
-    inter_mem (Ω.isOpen.mem_nhds (hKΩ hx))
-      ((((hc.continuousAt (Ω.isOpen.mem_nhds (hKΩ hx))).sub continuousAt_const).norm.eventually_lt
-        continuousAt_const (by simpa using hω₀)))
-  obtain ⟨R, hR, hRΩ⟩ := Metric.mem_nhds_iff.1 hnhds
-  have hsub : ball x R ⊆ Ω := fun y hy ↦ (hRΩ hy).1
+  obtain ⟨R, hRΩ, hR⟩ :=
+    ((eventually_ball_subset_norm_sub_lt hc (hKΩ hx) hω₀ 1).and self_mem_nhdsWithin).exists
+  simp only [one_mul] at hRΩ
+  have hR : 0 < R := hR
+  have hsub : ball x R ⊆ Ω := fun y hy ↦ (hRΩ y hy).1
   have hle : (⟨ball x R, isOpen_ball⟩ : Opens (𝔼 d)) ≤ Ω := hsub
   have hres : volume.restrict (ball x R) ≤ volume.restrict (Ω : Set (𝔼 d)) :=
     Measure.restrict_mono hsub le_rfl
@@ -526,7 +396,7 @@ theorem memLp_weakHessian_of_hessianTrace {Ω : Opens (𝔼 d)} {lam Lam : ℝ}
     rw [hy]
   have key := hmain x R A (A x) u hR (hu.mono_set hle)
     (hA.aestronglyMeasurable.mono_measure hres) hlow hup
-    ((ae_restrict_iff' measurableSet_ball).2 (ae_of_all _ fun y hy ↦ (hRΩ hy).2.le)) hf'
+    ((ae_restrict_iff' measurableSet_ball).2 (ae_of_all _ fun y hy ↦ (hRΩ y hy).2.le)) hf'
   have h8 : 0 < R / 8 := by positivity
   exact ⟨ball x (R / 8), mem_nhdsWithin_of_mem_nhds (ball_mem_nhds x h8), key.ae_eq
     (ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (by linarith)) hH)⟩

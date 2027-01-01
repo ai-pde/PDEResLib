@@ -1,3 +1,4 @@
+import PDEResLib.EllipticRegularity.Elliptic.Energy.Class
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.Class
 import PDEResLib.EllipticRegularity.Nonlocal.Equation.TestFunctions
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
@@ -51,43 +52,31 @@ theorem lintegral_add_ofReal_neg_le {X : Type*} [MeasurableSpace X] {μ : Measur
     {I P N : X → ℝ} (hI : Integrable I μ) (hP0 : ∀ x, 0 ≤ P x) (hP : ∀ᵐ x ∂μ, P x ≤ I x + N x) :
     ∫⁻ x, ENNReal.ofReal (P x) ∂μ + 2 * ENNReal.ofReal (-(1 / 2 * ∫ x, I x ∂μ)) ≤
       ∫⁻ x, ENNReal.ofReal (N x) ∂μ + 2 * ENNReal.ofReal (1 / 2 * ∫ x, I x ∂μ) := by
-  set c := 1 / 2 * ∫ x, I x ∂μ with hc
-  set J := ∫⁻ x, ENNReal.ofReal (-I x) ∂μ
-  have hJ : J ≠ ⊤ := hI.neg.lintegral_lt_top.ne
-  have h1 : ∫⁻ x, ENNReal.ofReal (I x) ∂μ + 2 * ENNReal.ofReal (-c) =
-      J + 2 * ENNReal.ofReal c := by
-    have e := integral_eq_lintegral_pos_part_sub_lintegral_neg_part hI
-    have hI' : ∫⁻ x, ENNReal.ofReal (I x) ∂μ ≠ ⊤ := hI.lintegral_lt_top.ne
-    rw [← ENNReal.toReal_eq_toReal_iff' (by finiteness) (by finiteness),
-      ENNReal.toReal_add hI' (by finiteness), ENNReal.toReal_add hJ (by finiteness),
-      ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal', ENNReal.toReal_ofReal',
-      ENNReal.toReal_ofNat]
-    have h2 : max c 0 - max (-c) 0 = c := by
-      rcases le_total c 0 with h | h
-      · rw [max_eq_right h, max_eq_left (by linarith)]; ring
-      · rw [max_eq_left h, max_eq_right (by linarith)]; ring
-    linarith
-  refine (ENNReal.add_le_add_iff_left hJ).1 ?_
-  calc J + (∫⁻ x, ENNReal.ofReal (P x) ∂μ + 2 * ENNReal.ofReal (-c))
-      = ∫⁻ x, (ENNReal.ofReal (-I x) + ENNReal.ofReal (P x)) ∂μ + 2 * ENNReal.ofReal (-c) := by
-        have hm : AEMeasurable (fun x ↦ ENNReal.ofReal (-I x)) μ :=
-          hI.neg.aemeasurable.ennreal_ofReal
-        rw [lintegral_add_left' hm, add_assoc]
-    _ ≤ ∫⁻ x, (ENNReal.ofReal (I x) + ENNReal.ofReal (N x)) ∂μ + 2 * ENNReal.ofReal (-c) := by
-        gcongr ?_ + _
-        refine lintegral_mono_ae ?_
-        filter_upwards [hP] with x hx
-        rcases le_total (I x) 0 with h | h
-        · rw [ENNReal.ofReal_of_nonpos h, zero_add]
-          rw [← ENNReal.ofReal_add (by linarith) (hP0 x)]
-          exact ENNReal.ofReal_le_ofReal (by linarith)
-        · rw [ENNReal.ofReal_of_nonpos (by linarith : -I x ≤ 0), zero_add]
-          exact (ENNReal.ofReal_le_ofReal hx).trans ENNReal.ofReal_add_le
-    _ = (∫⁻ x, ENNReal.ofReal (I x) ∂μ + 2 * ENNReal.ofReal (-c)) +
-          ∫⁻ x, ENNReal.ofReal (N x) ∂μ := by
-        rw [lintegral_add_left' hI.aemeasurable.ennreal_ofReal _, add_right_comm]
-    _ = _ := by
-        rw [h1, add_assoc, add_comm (2 * ENNReal.ofReal c)]
+  set a := ∫⁻ x, ENNReal.ofReal (I x) ∂μ with ha
+  set b := ∫⁻ x, ENNReal.ofReal (-I x) ∂μ with hb
+  have ha' : a ≠ ⊤ := hI.lintegral_lt_top.ne
+  have hb' : b ≠ ⊤ := hI.neg.lintegral_lt_top.ne
+  have h2 (t : ℝ) : 2 * ENNReal.ofReal (1 / 2 * t) = ENNReal.ofReal t := by
+    rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul zero_le_two]
+    congr 1
+    ring
+  have h1 : a + ENNReal.ofReal (-∫ x, I x ∂μ) = b + ENNReal.ofReal (∫ x, I x ∂μ) := by
+    rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part hI, ← ha, ← hb, neg_sub,
+      ENNReal.ofReal_sub _ ENNReal.toReal_nonneg, ENNReal.ofReal_sub _ ENNReal.toReal_nonneg,
+      ENNReal.ofReal_toReal ha', ENNReal.ofReal_toReal hb', add_tsub_eq_max, add_tsub_eq_max,
+      max_comm]
+  rw [← mul_neg, h2, h2]
+  refine (ENNReal.add_le_add_iff_left hb').1 ?_
+  have hm : AEMeasurable (fun x ↦ ENNReal.ofReal (-I x)) μ := hI.neg.aemeasurable.ennreal_ofReal
+  rw [← add_assoc, add_left_comm b, ← h1, ← add_assoc, add_comm _ a, hb, ha,
+    ← lintegral_add_left' hm, ← lintegral_add_left' hI.aemeasurable.ennreal_ofReal]
+  gcongr ?_ + _
+  refine lintegral_mono_ae (hP.mono fun x hx ↦ ?_)
+  rcases le_total (I x) 0 with h | h
+  · rw [ENNReal.ofReal_of_nonpos h, zero_add, ← ENNReal.ofReal_add (by linarith) (hP0 x)]
+    exact ENNReal.ofReal_le_ofReal (by linarith)
+  · rw [ENNReal.ofReal_of_nonpos (by linarith : -I x ≤ 0), zero_add]
+    exact (ENNReal.ofReal_le_ofReal hx).trans ENNReal.ofReal_add_le
 
 /-- The positive part of an integral is at most the integral of the positive part. -/
 theorem ofReal_integral_le_lintegral {Y : Type*} [MeasurableSpace Y] {ν : Measure Y} (g : Y → ℝ) :
@@ -104,22 +93,13 @@ theorem exists_lipschitz_ball_cutoff {X : Type*} [PseudoMetricSpace X] (x₀ : X
     (h : ρ < ρ') : ∃ η : X → ℝ, LipschitzWith (ρ' - ρ)⁻¹.toNNReal η ∧ (∀ x, 0 ≤ η x) ∧
       (∀ x, η x ≤ 1) ∧ (∀ x ∈ ball x₀ ρ, η x = 1) ∧ ∀ x ∉ ball x₀ ρ', η x = 0 := by
   have hp : 0 < ρ' - ρ := sub_pos.2 h
-  refine ⟨fun x ↦ max 0 (min 1 ((ρ' - dist x x₀) * (ρ' - ρ)⁻¹)), ?_, fun x ↦ le_max_left _ _,
-    fun x ↦ max_le zero_le_one (min_le_left _ _), fun x hx ↦ ?_, fun x hx ↦ ?_⟩
-  · refine (LipschitzWith.of_dist_le_mul fun x y ↦ ?_).const_min 1 |>.const_max 0
-    rw [Real.coe_toNNReal _ (inv_pos.2 hp).le, Real.dist_eq, ← sub_mul, abs_mul,
-      abs_of_pos (inv_pos.2 hp), mul_comm]
-    refine mul_le_mul_of_nonneg_left ?_ (inv_pos.2 hp).le
-    rw [sub_sub_sub_cancel_left, abs_sub_comm]
-    exact abs_dist_sub_le x y x₀
-  · have : 1 ≤ (ρ' - dist x x₀) * (ρ' - ρ)⁻¹ := by
-      rw [← div_eq_mul_inv, one_le_div hp]
-      linarith [mem_ball.1 hx]
-    simp [min_eq_left this]
-  · have : (ρ' - dist x x₀) * (ρ' - ρ)⁻¹ ≤ 0 :=
-      mul_nonpos_of_nonpos_of_nonneg (by linarith [not_lt.1 (mt mem_ball.2 hx)])
-        (inv_pos.2 hp).le
-    exact max_eq_left ((min_le_right _ _).trans this)
+  refine ⟨fun x ↦ thickenedIndicator hp (ball x₀ ρ) x, ?_, fun x ↦ NNReal.coe_nonneg _,
+    fun x ↦ mod_cast thickenedIndicator_le_one hp _ x,
+    fun x hx ↦ by simp [thickenedIndicator_one hp _ hx], fun x hx ↦ ?_⟩
+  · rw [Real.toNNReal_inv]
+    exact lipschitzWith_thickenedIndicator hp _
+  · simpa using thickenedIndicator_zero hp _ fun h ↦
+      hx (by simpa using thickening_ball x₀ (ρ' - ρ) ρ h)
 
 /-- The terms kept on the left of the Caccioppoli inequality: the energy of `η w₊` and the mixed
 terms `η² w₊(x) w₋(y) |x − y|^{−d−2s}`, with `w = u − k`. -/
@@ -150,9 +130,7 @@ theorem nonlocalIntegrand_cutoff_eq (k : ℝ) (z : E × E) :
         (η z.1 ^ 2 * max (u z.1 - k) 0 * max (k - u z.2) 0 * K z.1 z.2 +
           η z.2 ^ 2 * max (u z.2 - k) 0 * max (k - u z.1) 0 * K z.2 z.1) := by
   have h (t : ℝ) : t - k = max (t - k) 0 - max (k - t) 0 := by
-    rcases le_total t k with h | h
-    · rw [max_eq_right (by linarith), max_eq_left (by linarith)]; ring
-    · rw [max_eq_left (by linarith), max_eq_right (by linarith)]; ring
+    rw [← neg_sub t k, max_zero_sub_max_neg_zero_eq_self]
   have h0 (t : ℝ) : max (t - k) 0 * max (k - t) 0 = 0 := by
     rcases le_total t k with h | h
     · rw [max_eq_right (by linarith), zero_mul]
@@ -208,68 +186,53 @@ theorem caccioppoliLeft_le {B B' : Set E} (hBB' : B' ⊆ B) (hη0 : ∀ x, 0 ≤
       nonlocalIntegrand K u (fun x ↦ η x ^ 2 * max (u x - k) 0) z +
         (caccioppoliRight s lam Lam K u η k B B' z +
           caccioppoliRight s lam Lam K u η k B B' z.swap) := by
-  have hLam : 0 ≤ Lam := hlam.le.trans hL
-  have hR := caccioppoliRight_nonneg (s := s) (K := K) (u := u) (η := η) hlam.le hLam k B B' z
-  have hR' := caccioppoliRight_nonneg (s := s) (K := K) (u := u) (η := η) hlam.le hLam k B B'
-    z.swap
-  rw [nonlocalIntegrand_cutoff_eq, caccioppoliLeft]
-  set κ := ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) with hκdef
-  have hκ : 0 ≤ κ := by positivity
-  have ha : 0 ≤ max (u z.1 - k) 0 := le_max_right _ _
-  have hb : 0 ≤ max (u z.2 - k) 0 := le_max_right _ _
-  have m1 := mul_le_mul_of_nonneg_left h1 (show 0 ≤ η z.1 ^ 2 * max (u z.1 - k) 0 *
-    max (k - u z.2) 0 from mul_nonneg (mul_nonneg (sq_nonneg _) ha) (le_max_right _ _))
-  have m2 := mul_le_mul_of_nonneg_left h1' (show 0 ≤ η z.2 ^ 2 * max (u z.2 - k) 0 *
-    max (k - u z.1) 0 from mul_nonneg (mul_nonneg (sq_nonneg _) hb) (le_max_right _ _))
-  suffices h : lam / 2 * κ * (η z.1 * max (u z.1 - k) 0 - η z.2 * max (u z.2 - k) 0) ^ 2 ≤
-      (max (u z.1 - k) 0 - max (u z.2 - k) 0) *
-        (η z.1 ^ 2 * max (u z.1 - k) 0 * K z.1 z.2 -
-          η z.2 ^ 2 * max (u z.2 - k) 0 * K z.2 z.1) +
+  have hR := caccioppoliRight_nonneg (s := s) (K := K) (u := u) (η := η) hlam.le (hlam.le.trans hL)
+    k B B'
+  -- the far part, where the second point is outside `B`
+  have far (w : E × E) (hw : w.2 ∉ B) (h1 : lam * ‖w.1 - w.2‖ ^ (-((d : ℝ) + 2 * s)) ≤ K w.1 w.2)
+      (h2 : K w.1 w.2 ≤ Lam * ‖w.1 - w.2‖ ^ (-((d : ℝ) + 2 * s))) :
+      lam / 2 * ‖w.1 - w.2‖ ^ (-((d : ℝ) + 2 * s)) *
+          (η w.1 * max (u w.1 - k) 0 - η w.2 * max (u w.2 - k) 0) ^ 2 ≤
+        (max (u w.1 - k) 0 - max (u w.2 - k) 0) * (η w.1 ^ 2 * max (u w.1 - k) 0 * K w.1 w.2 -
+          η w.2 ^ 2 * max (u w.2 - k) 0 * K w.2 w.1) +
+        caccioppoliRight s lam Lam K u η k B B' w := by
+    rw [hη _ fun h ↦ hw (hBB' h)]
+    by_cases hw1 : w.1 ∈ B'
+    · rw [caccioppoliRight, indicator_of_notMem (show w ∉ B ×ˢ B from fun h ↦ hw h.2),
+        indicator_of_mem (show w ∈ B' ×ˢ Bᶜ from ⟨hw1, hw⟩)]
+      simpa using sq_le_cutoff_far hlam.le (by positivity) h1 h2 (le_max_right (u w.1 - k) 0)
+        (le_max_right (u w.2 - k) 0) (hη0 w.1) (hη1 w.1)
+    · simpa [hη _ hw1] using hR w
+  have key : lam / 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) *
+        (η z.1 * max (u z.1 - k) 0 - η z.2 * max (u z.2 - k) 0) ^ 2 ≤
+      (max (u z.1 - k) 0 - max (u z.2 - k) 0) * (η z.1 ^ 2 * max (u z.1 - k) 0 * K z.1 z.2 -
+        η z.2 ^ 2 * max (u z.2 - k) 0 * K z.2 z.1) +
       (caccioppoliRight s lam Lam K u η k B B' z +
-        caccioppoliRight s lam Lam K u η k B B' z.swap) by linarith
-  by_cases hB : z.1 ∈ B ∧ z.2 ∈ B
-  · have hswap : kernelDrift s K z.swap = kernelDrift s K z := by
-      simp only [kernelDrift, Prod.fst_swap, Prod.snd_swap, norm_sub_rev z.2]
-      ring
-    have e1 : caccioppoliRight s lam Lam K u η k B B' z = max (u z.1 - k) 0 ^ 2 *
-        (Lam * κ * (η z.1 - η z.2) ^ 2 + kernelDrift s K z / lam) := by
-      rw [caccioppoliRight, indicator_of_mem (show z ∈ B ×ˢ B from hB),
-        indicator_of_notMem (show z ∉ B' ×ˢ Bᶜ from fun h ↦ h.2 hB.2), add_zero]
-    have e2 : caccioppoliRight s lam Lam K u η k B B' z.swap = max (u z.2 - k) 0 ^ 2 *
-        (Lam * κ * (η z.1 - η z.2) ^ 2 + kernelDrift s K z / lam) := by
-      rw [caccioppoliRight, indicator_of_mem (show z.swap ∈ B ×ˢ B from hB.symm),
-        indicator_of_notMem (show z.swap ∉ B' ×ˢ Bᶜ from fun h ↦ h.2 hB.1), add_zero, hswap]
-      simp only [Prod.fst_swap, Prod.snd_swap, norm_sub_rev z.2, ← hκdef]
-      ring
-    rw [e1, e2, ← add_mul]
-    exact mul_sq_sub_le_cutoff hlam hκ h1 h1' h2 h2' (kernelDrift_nonneg s K z)
-      (sq_sub_eq_kernelDrift_mul s K z).le hL ha hb (hη0 _) (hη1 _) (hη0 _) (hη1 _)
-  by_cases hz1 : z.1 ∈ B'
-  · have hz2 : z.2 ∉ B := fun h ↦ hB ⟨hBB' hz1, h⟩
-    have e1 : caccioppoliRight s lam Lam K u η k B B' z =
-        Lam * (max (u z.1 - k) 0 * (max (u z.2 - k) 0 * κ)) := by
-      rw [caccioppoliRight, indicator_of_notMem (show z ∉ B ×ˢ B from fun h ↦ hz2 h.2),
-        indicator_of_mem (show z ∈ B' ×ˢ Bᶜ from ⟨hz1, hz2⟩), zero_add]
-    have h := sq_le_cutoff_far hlam.le hκ h1 h2 ha hb (hη0 z.1) (hη1 z.1)
-    rw [hη _ fun h ↦ hz2 (hBB' h), e1]
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul, sub_zero]
-    linarith
-  by_cases hz2 : z.2 ∈ B'
-  · have hz1' : z.1 ∉ B := fun h ↦ hB ⟨h, hBB' hz2⟩
-    have e2 : caccioppoliRight s lam Lam K u η k B B' z.swap =
-        Lam * (max (u z.2 - k) 0 * (max (u z.1 - k) 0 * κ)) := by
-      rw [caccioppoliRight, indicator_of_notMem (show z.swap ∉ B ×ˢ B from fun h ↦ hz1' h.2),
-        indicator_of_mem (show z.swap ∈ B' ×ˢ Bᶜ from ⟨hz2, hz1'⟩), zero_add]
-      simp only [Prod.fst_swap, Prod.snd_swap, norm_sub_rev z.2, ← hκdef]
-    have h := sq_le_cutoff_far hlam.le hκ h1' h2' hb ha (hη0 z.2) (hη1 z.2)
-    rw [hη _ hz1, e2]
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul, zero_sub,
-      neg_sq]
-    linarith
-  · rw [hη _ hz1, hη _ hz2]
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul, sub_zero,
-      mul_zero, zero_add]
-    exact add_nonneg hR hR'
+        caccioppoliRight s lam Lam K u η k B B' z.swap) := by
+    by_cases hB2 : z.2 ∈ B
+    · by_cases hB1 : z.1 ∈ B
+      · rw [caccioppoliRight, caccioppoliRight, indicator_of_mem (show z ∈ B ×ˢ B from ⟨hB1, hB2⟩),
+          indicator_of_notMem (show z ∉ B' ×ˢ Bᶜ from fun h ↦ h.2 hB2),
+          indicator_of_mem (show z.swap ∈ B ×ˢ B from ⟨hB2, hB1⟩),
+          indicator_of_notMem (show z.swap ∉ B' ×ˢ Bᶜ from fun h ↦ h.2 hB1), kernelDrift_swap]
+        have := mul_sq_sub_le_cutoff hlam (by positivity) h1 h1' h2 h2' (kernelDrift_nonneg s K z)
+          (sq_sub_eq_kernelDrift_mul s K z).le hL (le_max_right (u z.1 - k) 0)
+          (le_max_right (u z.2 - k) 0) (hη0 z.1) (hη1 z.1) (hη0 z.2) (hη1 z.2)
+        simp only [Prod.fst_swap, Prod.snd_swap, norm_sub_rev z.2,
+          ← neg_sub (η z.1) (η z.2), neg_sq,
+          add_zero]
+        linarith
+      · have h := far z.swap hB1 (by simpa [norm_sub_rev] using h1')
+          (by simpa [norm_sub_rev] using h2')
+        simp only [Prod.fst_swap, Prod.snd_swap, norm_sub_rev z.2] at h
+        linarith [hR z]
+    · linarith [far z hB2 h1 h2, hR z.swap]
+  rw [nonlocalIntegrand_cutoff_eq, caccioppoliLeft]
+  have m1 := mul_le_mul_of_nonneg_left h1 (show 0 ≤ η z.1 ^ 2 * max (u z.1 - k) 0 *
+    max (k - u z.2) 0 by positivity)
+  have m2 := mul_le_mul_of_nonneg_left h1' (show 0 ≤ η z.2 ^ 2 * max (u z.2 - k) 0 *
+    max (k - u z.1) 0 by positivity)
+  linarith
 
 /-! ### The integrals of the two sides -/
 
@@ -280,66 +243,50 @@ theorem gagliardoBall_add_fdgGoodTerm_le (hu : AEStronglyMeasurable u volume) (h
     ENNReal.ofReal (lam / 2) * (gagliardoBall s (fun x ↦ max (u x - k) 0) x₀ ρ +
         fdgGoodTerm s u k x₀ ρ) ≤
       ∫⁻ z, ENNReal.ofReal (caccioppoliLeft s lam u η k z) ∂(volume.prod volume) := by
+  set B := ball x₀ ρ
+  have hu1 : AEMeasurable (fun z : E × E ↦ u z.1) (volume.prod volume) := hu.comp_fst.aemeasurable
+  have hu2 : AEMeasurable (fun z : E × E ↦ u z.2) (volume.prod volume) := hu.comp_snd.aemeasurable
   set g₁ : E × E → ℝ≥0∞ := fun z ↦ ENNReal.ofReal
     ((max (u z.1 - k) 0 - max (u z.2 - k) 0) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)))
   set g₂ : E × E → ℝ≥0∞ := fun z ↦ ENNReal.ofReal (max (u z.1 - k) 0) *
     ENNReal.ofReal (max (k - u z.2) 0 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)))
-  have hκ : Measurable fun z : E × E ↦ ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) := by fun_prop
-  have hu1 : AEMeasurable (fun z : E × E ↦ u z.1) (volume.prod volume) := hu.comp_fst.aemeasurable
-  have hu2 : AEMeasurable (fun z : E × E ↦ u z.2) (volume.prod volume) := hu.comp_snd.aemeasurable
-  have hg₁ : AEMeasurable g₁ (volume.prod volume) :=
-    ((((hu1.sub_const k).max aemeasurable_const).sub ((hu2.sub_const k).max
-      aemeasurable_const)).pow_const 2).mul hκ.aemeasurable |>.ennreal_ofReal
-  have hg₂ : AEMeasurable g₂ (volume.prod volume) :=
-    ((hu1.sub_const k).max aemeasurable_const).ennreal_ofReal.mul
-      (((hu2.const_sub k).max aemeasurable_const).mul hκ.aemeasurable).ennreal_ofReal
+  have hg₁ : AEMeasurable g₁ (volume.prod volume) := by fun_prop
+  have hg₂ : AEMeasurable g₂ (volume.prod volume) := by fun_prop
+  have hB : MeasurableSet B := measurableSet_ball
   have e₁ : gagliardoBall s (fun x ↦ max (u x - k) 0) x₀ ρ =
-      ∫⁻ z, (ball x₀ ρ ×ˢ ball x₀ ρ).indicator g₁ z ∂(volume.prod volume) := by
-    rw [lintegral_indicator (measurableSet_ball.prod measurableSet_ball), ← Measure.prod_restrict,
-      lintegral_prod _ (hg₁.mono_measure (Measure.prod_mono Measure.restrict_le_self
-        Measure.restrict_le_self))]
+      ∫⁻ z, (B ×ˢ B).indicator g₁ z ∂(volume.prod volume) := by
+    rw [lintegral_indicator (hB.prod hB), setLIntegral_prod _ hg₁.restrict]
     rfl
   have e₂ : fdgGoodTerm s u k x₀ ρ =
-      ∫⁻ z, (ball x₀ ρ ×ˢ univ).indicator g₂ z ∂(volume.prod volume) := by
-    rw [lintegral_indicator (measurableSet_ball.prod MeasurableSet.univ), ← Measure.prod_restrict,
-      Measure.restrict_univ, lintegral_prod _ (hg₂.mono_measure (Measure.prod_mono
-        Measure.restrict_le_self le_rfl))]
+      ∫⁻ z, (B ×ˢ univ).indicator g₂ z ∂(volume.prod volume) := by
+    rw [lintegral_indicator (hB.prod .univ), setLIntegral_prod _ hg₂.restrict,
+      Measure.restrict_univ]
     simp only [g₂, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     rfl
-  rw [e₁, e₂, ← lintegral_add_left' (hg₁.indicator (measurableSet_ball.prod measurableSet_ball)),
+  rw [e₁, e₂, ← lintegral_add_left' (hg₁.indicator (hB.prod hB)),
     ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine lintegral_mono fun z ↦ ?_
-  have ha : 0 ≤ max (u z.1 - k) 0 := le_max_right _ _
-  have hb : 0 ≤ max (u z.2 - k) 0 := le_max_right _ _
-  have ha' : 0 ≤ max (k - u z.1) 0 := le_max_right _ _
-  have hb' : 0 ≤ max (k - u z.2) 0 := le_max_right _ _
-  have h1 : (ball x₀ ρ ×ˢ ball x₀ ρ).indicator g₁ z ≤ ENNReal.ofReal
-      (‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) *
-        (η z.1 * max (u z.1 - k) 0 - η z.2 * max (u z.2 - k) 0) ^ 2) := by
-    by_cases hz : z ∈ ball x₀ ρ ×ˢ ball x₀ ρ
-    · rw [indicator_of_mem hz, hη _ hz.1, hη _ hz.2, one_mul, one_mul, mul_comm]
-    · rw [indicator_of_notMem hz]
-      exact zero_le
-  have h2 : (ball x₀ ρ ×ˢ univ).indicator g₂ z ≤ ENNReal.ofReal
+  have h1 : (B ×ˢ B).indicator g₁ z ≤ ENNReal.ofReal (‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) *
+      (η z.1 * max (u z.1 - k) 0 - η z.2 * max (u z.2 - k) 0) ^ 2) :=
+    indicator_apply_le' (fun hz ↦ by rw [hη _ hz.1, hη _ hz.2, one_mul, one_mul, mul_comm])
+      fun _ ↦ zero_le
+  have h2 : (B ×ˢ univ).indicator g₂ z ≤ ENNReal.ofReal
       (2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) *
         (η z.1 ^ 2 * max (u z.1 - k) 0 * max (k - u z.2) 0 +
           η z.2 ^ 2 * max (u z.2 - k) 0 * max (k - u z.1) 0)) := by
-    by_cases hz : z ∈ ball x₀ ρ ×ˢ (univ : Set E)
-    · rw [indicator_of_mem hz, hη _ hz.1]
-      simp only [g₂]
-      rw [← ENNReal.ofReal_mul ha]
-      refine ENNReal.ofReal_le_ofReal ?_
-      have n1 : 0 ≤ max (u z.1 - k) 0 * max (k - u z.2) 0 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) := by
-        positivity
-      have n2 : 0 ≤ η z.2 ^ 2 * max (u z.2 - k) 0 * max (k - u z.1) 0 *
-        ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) := by positivity
-      linarith
-    · rw [indicator_of_notMem hz]
-      exact zero_le
-  refine (mul_le_mul' le_rfl (add_le_add h1 h2)).trans ?_
-  rw [← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_mul (by positivity)]
-  refine ENNReal.ofReal_le_ofReal (le_of_eq ?_)
-  rw [caccioppoliLeft]
+    refine indicator_apply_le' (fun hz ↦ ?_) fun _ ↦ zero_le
+    simp only [g₂]
+    rw [← ENNReal.ofReal_mul (le_max_right _ _), hη _ hz.1]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have n1 : 0 ≤ max (u z.1 - k) 0 * max (k - u z.2) 0 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) := by
+      positivity
+    have n2 : 0 ≤ η z.2 ^ 2 * max (u z.2 - k) 0 * max (k - u z.1) 0 *
+      ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) := by positivity
+    linarith
+  refine (mul_le_mul' le_rfl (add_le_add h1 h2)).trans_eq ?_
+  rw [← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_mul (by positivity),
+    caccioppoliLeft]
+  congr 1
   ring
 
 /-- The constant `d |B_1| 2^{2−2s} / (2 − 2s)` of `∫_{B_{2r}} |h|^{2−d−2s} dh = c r^{2−2s}`. -/
@@ -360,67 +307,137 @@ theorem lintegral_sq_sub_cutoff_le (hd : 0 < d) (hs1 : s < 1) {L : ℝ≥0} (hη
       ENNReal.ofReal (L ^ 2 * (cutoffConst d s * r ^ (2 - 2 * s))) := by
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   have hp : 0 < 2 - 2 * s := by linarith
-  set b : ℝ := 2 - d - 2 * s
   have hpt (y : E) : ENNReal.ofReal (‖x - y‖ ^ (-((d : ℝ) + 2 * s)) * (η x - η y) ^ 2) ≤
-      ENNReal.ofReal (L ^ 2) * ‖y - x‖ₑ ^ b := by
-    have h1 : (η x - η y) ^ 2 ≤ L ^ 2 * ‖x - y‖ ^ 2 := by
-      rw [← mul_pow, ← sq_abs]
-      have := hη.dist_le_mul x y
-      rw [Real.dist_eq, dist_eq_norm] at this
-      gcongr
-    have h2 : ‖x - y‖ ^ (-((d : ℝ) + 2 * s)) * (η x - η y) ^ 2 ≤ L ^ 2 * ‖y - x‖ ^ b := by
-      rcases eq_or_ne x y with rfl | hxy
-      · simp only [sub_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero]
-        positivity
-      · have hn : 0 < ‖x - y‖ := norm_pos_iff.2 (sub_ne_zero.2 hxy)
-        calc _ ≤ ‖x - y‖ ^ (-((d : ℝ) + 2 * s)) * (L ^ 2 * ‖x - y‖ ^ 2) := by gcongr
-          _ = L ^ 2 * ‖y - x‖ ^ b := by
-            rw [norm_sub_rev y x, mul_left_comm, ← Real.rpow_natCast ‖x - y‖ 2,
-              ← Real.rpow_add hn]
-            congr 2
-            push_cast
-            ring
-    refine (ENNReal.ofReal_le_ofReal h2).trans ?_
-    rw [ENNReal.ofReal_mul (by positivity)]
-    exact mul_le_mul' le_rfl (ofReal_norm_rpow_le_enorm_rpow _ _)
+      ENNReal.ofReal (L ^ 2) * ‖y - x‖ₑ ^ (2 - d - 2 * s) := by
+    have h1 : (η x - η y) ^ 2 ≤ L ^ 2 * ‖x - y‖ ^ (2 : ℝ) := by
+      rw [Real.rpow_two, ← mul_pow, ← sq_abs, ← Real.dist_eq, ← dist_eq_norm]
+      exact pow_le_pow_left₀ dist_nonneg (hη.dist_le_mul x y) 2
+    refine le_trans (ENNReal.ofReal_le_ofReal ?_) ((ENNReal.ofReal_mul (by positivity)).trans_le
+      (mul_le_mul' le_rfl (ofReal_norm_rpow_le_enorm_rpow (y - x) (2 - d - 2 * s))))
+    rw [norm_sub_rev y x, show (2 - d - 2 * s : ℝ) = -((d : ℝ) + 2 * s) + 2 by ring]
+    refine (mul_le_mul_of_nonneg_left h1 (by positivity)).trans ?_
+    rw [mul_left_comm]
+    exact mul_le_mul_of_nonneg_left (Real.le_rpow_add (norm_nonneg _) _ _) (by positivity)
   have hsub : ball x₀ r ⊆ ball x (2 * r) := fun y hy ↦ by
     rw [mem_ball] at *
     linarith [dist_triangle_right y x x₀]
-  calc _ ≤ ∫⁻ y in ball x (2 * r), ENNReal.ofReal (L ^ 2) * ‖y - x‖ₑ ^ b :=
-        (lintegral_mono fun y ↦ hpt y).trans (lintegral_mono_set hsub)
-    _ = ENNReal.ofReal (L ^ 2) * (ENNReal.ofReal (d * (2 * r) ^ (2 - 2 * s) / (2 - 2 * s)) *
-          volume (ball (0 : E) 1)) := by
-        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-          setLIntegral_ball_norm_sub (μ := volume) (fun h : E ↦ ‖h‖ₑ ^ b) x (2 * r),
-          lintegral_ball_norm_rpow volume
-            (by rw [finrank_euclideanSpace_fin]; simp only [b]; linarith) (by positivity),
-          finrank_euclideanSpace_fin, show (d : ℝ) + b = 2 - 2 * s by
-            simp only [b]; ring]
-    _ = _ := by
-        rw [← ENNReal.ofReal_toReal (measure_ball_lt_top (μ := volume) (x := (0 : E)) (r := 1)).ne,
-          ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity), cutoffConst,
-          Real.mul_rpow two_pos.le hr.le]
-        congr 1
-        ring
+  refine ((lintegral_mono hpt).trans (lintegral_mono_set hsub)).trans_eq ?_
+  rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, setLIntegral_ball_norm_sub (μ := volume)
+      (fun h : E ↦ ‖h‖ₑ ^ (2 - d - 2 * s)) x (2 * r), lintegral_ball_norm_rpow volume
+      (by rw [finrank_euclideanSpace_fin]; linarith) (by positivity), finrank_euclideanSpace_fin,
+    show (d : ℝ) + (2 - d - 2 * s) = 2 - 2 * s by ring,
+    ← ENNReal.ofReal_toReal (measure_ball_lt_top (μ := volume) (x := (0 : E)) (r := 1)).ne,
+    ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity), cutoffConst,
+    Real.mul_rpow two_pos.le hr.le]
+  congr 1
+  ring
+
+/-- The error term near the diagonal is measurable. -/
+private theorem aemeasurable_caccioppoliNear (hK : Measurable (Function.uncurry K))
+    (hu : AEStronglyMeasurable u volume) (hη : Measurable η) (k : ℝ) :
+    AEMeasurable (fun z : E × E ↦ max (u z.1 - k) 0 ^ 2 *
+      (Lam * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) * (η z.1 - η z.2) ^ 2 + kernelDrift s K z / lam))
+      (volume.prod volume) := by
+  have hu1 : AEMeasurable (fun z : E × E ↦ u z.1) (volume.prod volume) := hu.comp_fst.aemeasurable
+  have hD := measurable_kernelDrift hK s
+  fun_prop
 
 /-- The right terms are measurable. -/
 theorem aemeasurable_caccioppoliRight (hK : Measurable (Function.uncurry K))
     (hu : AEStronglyMeasurable u volume) (hη : Measurable η) (k : ℝ) (x₀ : E) (r r' : ℝ) :
     AEMeasurable (caccioppoliRight s lam Lam K u η k (ball x₀ r) (ball x₀ r'))
       (volume.prod volume) := by
-  have hκ : Measurable fun z : E × E ↦ ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) := by fun_prop
-  have h1 : Measurable fun z : E × E ↦ Lam * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) *
-      (η z.1 - η z.2) ^ 2 + kernelDrift s K z / lam :=
-    (by fun_prop : Measurable fun z : E × E ↦ Lam * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) *
-      (η z.1 - η z.2) ^ 2).add ((measurable_kernelDrift hK s).div_const lam)
-  have ha1 := (hu.comp_fst (ν := (volume : Measure E))).aemeasurable.sub_const k |>.max
-    (aemeasurable_const (b := (0 : ℝ)))
-  have ha2 := (hu.comp_snd (μ := (volume : Measure E))).aemeasurable.sub_const k |>.max
-    (aemeasurable_const (b := (0 : ℝ)))
-  exact (((ha1.pow_const 2).mul h1.aemeasurable).indicator
+  have hu1 : AEMeasurable (fun z : E × E ↦ u z.1) (volume.prod volume) := hu.comp_fst.aemeasurable
+  have hu2 : AEMeasurable (fun z : E × E ↦ u z.2) (volume.prod volume) := hu.comp_snd.aemeasurable
+  exact ((aemeasurable_caccioppoliNear hK hu hη k).indicator
     (measurableSet_ball.prod measurableSet_ball)).add
-      (((ha1.mul (ha2.mul hκ.aemeasurable)).const_mul Lam).indicator
-        (measurableSet_ball.prod measurableSet_ball.compl))
+      (AEMeasurable.indicator (by fun_prop) (measurableSet_ball.prod measurableSet_ball.compl))
+
+/-- The integral of the positive part of two functions cut off outside product sets is at most the
+sum of the iterated integrals over these sets. -/
+private theorem lintegral_ofReal_add_indicator_prod_le {S T S' T' : Set E} (hS : MeasurableSet S)
+    (hT : MeasurableSet T) (hS' : MeasurableSet S') (hT' : MeasurableSet T') {g g' : E × E → ℝ}
+    (hg : AEMeasurable g (volume.prod volume)) :
+    ∫⁻ z, ENNReal.ofReal ((S ×ˢ T).indicator g z + (S' ×ˢ T').indicator g' z)
+        ∂(volume.prod volume) ≤
+      (∫⁻ x in S, ∫⁻ y in T, ENNReal.ofReal (g (x, y))) +
+        ∫⁻ x in S', ∫⁻ y in T', ENNReal.ofReal (g' (x, y)) := by
+  have h {S T : Set E} (hS : MeasurableSet S) (hT : MeasurableSet T) (g : E × E → ℝ) :
+      ∫⁻ z, ENNReal.ofReal ((S ×ˢ T).indicator g z) ∂(volume.prod volume) ≤
+        ∫⁻ x in S, ∫⁻ y in T, ENNReal.ofReal (g (x, y)) := by
+    have e (z : E × E) : ENNReal.ofReal ((S ×ˢ T).indicator g z) =
+        (S ×ˢ T).indicator (fun z ↦ ENNReal.ofReal (g z)) z :=
+      (congrFun (indicator_comp_of_zero ENNReal.ofReal_zero) z).symm
+    simp only [e]
+    rw [lintegral_indicator (hS.prod hT), ← Measure.prod_restrict]
+    exact lintegral_prod_le _
+  refine (lintegral_mono fun z ↦ ENNReal.ofReal_add_le).trans ?_
+  rw [lintegral_add_left' (hg.indicator (hS.prod hT)).ennreal_ofReal]
+  exact add_le_add (h hS hT g) (h hS' hT' g')
+
+/-- **The error terms near the diagonal**. -/
+private theorem lintegral_caccioppoliNear_le (hd : 0 < d) (hs1 : s < 1)
+    (hK : IsNonlocalKernel s lam Lam A K) (hLam : 0 ≤ Lam) {L : ℝ≥0} (hη : LipschitzWith L η)
+    {x₀ : E} {r : ℝ} (hr : 0 < r) (v : E → ℝ) :
+    ∫⁻ x in ball x₀ r, ∫⁻ y in ball x₀ r, ENNReal.ofReal (v x ^ 2 *
+        (Lam * ‖x - y‖ ^ (-((d : ℝ) + 2 * s)) * (η x - η y) ^ 2 + kernelDrift s K (x, y) / lam)) ≤
+      ENNReal.ofReal (Lam * (L ^ 2 * (cutoffConst d s * r ^ (2 - 2 * s))) + A / lam) *
+        (∫⁻ x in ball x₀ r, ENNReal.ofReal (v x ^ 2)) := by
+  have hlam := hK.lam_pos
+  have hc := cutoffConst_nonneg (d := d) hs1
+  rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  refine lintegral_mono_ae ?_
+  filter_upwards [ae_restrict_mem measurableSet_ball, ae_restrict_of_ae hK.drift] with x hx hdr
+  simp only [ENNReal.ofReal_mul (sq_nonneg (v x))]
+  rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, mul_comm]
+  refine mul_le_mul' ((lintegral_mono fun y ↦ ENNReal.ofReal_add_le).trans ?_) le_rfl
+  have hηm := hη.continuous.measurable
+  simp only [mul_assoc Lam, div_eq_mul_inv, ENNReal.ofReal_mul hLam,
+    ENNReal.ofReal_mul (kernelDrift_nonneg s K _)]
+  rw [lintegral_add_left (by fun_prop), lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+    lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, ENNReal.ofReal_add
+      (mul_nonneg hLam (by positivity)) (mul_nonneg hK.drift_nonneg (by positivity)),
+    ENNReal.ofReal_mul hLam, ENNReal.ofReal_mul hK.drift_nonneg]
+  gcongr
+  · exact lintegral_sq_sub_cutoff_le hd hs1 hη hr hx
+  · exact (setLIntegral_le_lintegral _ _).trans hdr
+
+/-- **The error terms far from the diagonal**, for a nonnegative function `v`. -/
+private theorem lintegral_caccioppoliFar_le (hs : 0 < s) (hLam : 0 ≤ Lam) {x₀ : E} {ρ r : ℝ}
+    (hρ : 0 < ρ) (hρr : ρ < r) {v : E → ℝ} (hv : ∀ x, 0 ≤ v x)
+    (hvm : AEStronglyMeasurable v volume) :
+    ∫⁻ x in ball x₀ ((r + ρ) / 2), ∫⁻ y in (ball x₀ r)ᶜ,
+        ENNReal.ofReal (Lam * (v x * (v y * ‖x - y‖ ^ (-((d : ℝ) + 2 * s))))) ≤
+      ENNReal.ofReal (Lam * (2 * r / (r - ρ)) ^ ((d : ℝ) + 2 * s)) *
+        ((∫⁻ x in ball x₀ r, ENNReal.ofReal (v x)) * tailIntegral d s v x₀ r) := by
+  have hr : 0 < r := hρ.trans hρr
+  have hrρ : 0 < r - ρ := sub_pos.2 hρr
+  set M := Lam * (2 * r / (r - ρ)) ^ ((d : ℝ) + 2 * s)
+  have hM : 0 ≤ M := by positivity
+  have hpt : ∀ x ∈ ball x₀ ((r + ρ) / 2), ∀ y ∈ (ball x₀ r)ᶜ,
+      ENNReal.ofReal (Lam * (v x * (v y * ‖x - y‖ ^ (-((d : ℝ) + 2 * s))))) ≤
+        ENNReal.ofReal M * ENNReal.ofReal (v x) *
+          (‖v y‖ₑ * ENNReal.ofReal (‖y - x₀‖ ^ (-((d : ℝ) + 2 * s)))) := by
+    intro x hx y hy
+    rw [Real.eNorm_of_nonneg (hv y), ← ENNReal.ofReal_mul (hv y), ← ENNReal.ofReal_mul hM,
+      ← ENNReal.ofReal_mul (mul_nonneg hM (hv x))]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have h := norm_sub_rpow_neg_le (q := (d : ℝ) + 2 * s) (by positivity)
+      (show (r + ρ) / 2 < r by linarith) (mem_ball_iff_norm.1 hx).le
+      (not_lt.1 (mt mem_ball_iff_norm.2 hy))
+    rw [show r - (r + ρ) / 2 = (r - ρ) / 2 by ring, div_div_eq_mul_div, mul_comm r 2] at h
+    linarith [mul_le_mul_of_nonneg_left h (mul_nonneg (mul_nonneg hLam (hv x)) (hv y))]
+  calc _ ≤ ∫⁻ x in ball x₀ ((r + ρ) / 2),
+        ENNReal.ofReal M * ENNReal.ofReal (v x) * tailIntegral d s v x₀ r := by
+        refine setLIntegral_mono' measurableSet_ball fun x hx ↦ ?_
+        refine (setLIntegral_mono' measurableSet_ball.compl (hpt x hx)).trans_eq ?_
+        rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+          ENNReal.ofReal_ne_top), tailIntegral]
+    _ ≤ ∫⁻ x in ball x₀ r, ENNReal.ofReal M * ENNReal.ofReal (v x) * tailIntegral d s v x₀ r :=
+        lintegral_mono_set (ball_subset_ball (by linarith))
+    _ = _ := by
+        rw [lintegral_mul_const'' _ (hvm.aemeasurable.ennreal_ofReal.restrict.const_mul _),
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, mul_assoc]
 
 /-- **The error terms**: the integral of `caccioppoliRight` for the balls `B_r(x₀)` and
 `B_{(r+ρ)/2}(x₀)`. -/
@@ -434,127 +451,13 @@ theorem lintegral_caccioppoliRight_le (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1)
         ENNReal.ofReal (Lam * (2 * r / (r - ρ)) ^ ((d : ℝ) + 2 * s)) *
           ((∫⁻ x in ball x₀ r, ENNReal.ofReal (max (u x - k) 0)) *
             tailIntegral d s (fun y ↦ max (u y - k) 0) x₀ r) := by
-  have hr : 0 < r := hρ.trans hρr
-  have hrρ : 0 < r - ρ := sub_pos.2 hρr
-  have hlam := hK.lam_pos
-  have ha (x : E) : 0 ≤ max (u x - k) 0 := le_max_right _ _
-  have hD := kernelDrift_nonneg s K
-  set g₁ : E × E → ℝ := fun z ↦ max (u z.1 - k) 0 ^ 2 *
-    (Lam * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) * (η z.1 - η z.2) ^ 2 + kernelDrift s K z / lam)
-  set g₂ : E × E → ℝ := fun z ↦ Lam * (max (u z.1 - k) 0 *
-    (max (u z.2 - k) 0 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s))))
-  have hg₁ : ∀ z, 0 ≤ g₁ z := fun z ↦ by have := hD z; positivity
-  have hg₂ : ∀ z, 0 ≤ g₂ z := fun z ↦ by have := ha z.1; have := ha z.2; positivity
-  have near : ∫⁻ z, ENNReal.ofReal ((ball x₀ r ×ˢ ball x₀ r).indicator g₁ z)
-      ∂(volume.prod volume) ≤
-        ENNReal.ofReal (Lam * (L ^ 2 * (cutoffConst d s * r ^ (2 - 2 * s))) + A / lam) *
-          (∫⁻ x in ball x₀ r, ENNReal.ofReal (max (u x - k) 0 ^ 2)) := by
-    have e : ∀ z, ENNReal.ofReal ((ball x₀ r ×ˢ ball x₀ r).indicator g₁ z) =
-        (ball x₀ r ×ˢ ball x₀ r).indicator (fun z ↦ ENNReal.ofReal (g₁ z)) z := fun z ↦ by
-      by_cases hz : z ∈ ball x₀ r ×ˢ ball x₀ r <;> simp [hz]
-    simp only [e]
-    rw [lintegral_indicator (measurableSet_ball.prod measurableSet_ball), ← Measure.prod_restrict]
-    refine (lintegral_prod_le _).trans ?_
-    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine lintegral_mono_ae ?_
-    filter_upwards [ae_restrict_mem measurableSet_ball, ae_restrict_of_ae hK.drift] with x hx hdr
-    simp only [g₁, ENNReal.ofReal_mul (sq_nonneg _)]
-    rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, mul_comm]
-    refine mul_le_mul' ?_ le_rfl
-    calc ∫⁻ y in ball x₀ r, ENNReal.ofReal (Lam * ‖x - y‖ ^ (-((d : ℝ) + 2 * s)) *
-            (η x - η y) ^ 2 + kernelDrift s K (x, y) / lam)
-        ≤ ∫⁻ y in ball x₀ r, (ENNReal.ofReal Lam *
-              ENNReal.ofReal (‖x - y‖ ^ (-((d : ℝ) + 2 * s)) * (η x - η y) ^ 2) +
-            ENNReal.ofReal (kernelDrift s K (x, y)) * ENNReal.ofReal lam⁻¹) := by
-          refine lintegral_mono fun y ↦ ?_
-          rw [← ENNReal.ofReal_mul hLam, ← ENNReal.ofReal_mul (hD _), ← div_eq_mul_inv, mul_assoc]
-          exact ENNReal.ofReal_add_le
-      _ = ENNReal.ofReal Lam * (∫⁻ y in ball x₀ r,
-              ENNReal.ofReal (‖x - y‖ ^ (-((d : ℝ) + 2 * s)) * (η x - η y) ^ 2)) +
-            (∫⁻ y in ball x₀ r, ENNReal.ofReal (kernelDrift s K (x, y))) *
-              ENNReal.ofReal lam⁻¹ := by
-          have hηm := hη.continuous.measurable
-          rw [lintegral_add_left (by fun_prop), lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-            lintegral_mul_const' _ _ ENNReal.ofReal_ne_top]
-      _ ≤ ENNReal.ofReal Lam * ENNReal.ofReal (L ^ 2 * (cutoffConst d s * r ^ (2 - 2 * s))) +
-            ENNReal.ofReal A * ENNReal.ofReal lam⁻¹ := by
-          gcongr
-          · exact lintegral_sq_sub_cutoff_le hd hs1 hη hr hx
-          · exact (setLIntegral_le_lintegral _ _).trans hdr
-      _ = _ := by
-          have := cutoffConst_nonneg (d := d) hs1
-          have := hK.drift_nonneg
-          rw [← ENNReal.ofReal_mul hLam, ← ENNReal.ofReal_mul hK.drift_nonneg,
-            ← ENNReal.ofReal_add (by positivity) (by positivity), div_eq_mul_inv]
-  have far : ∫⁻ z, ENNReal.ofReal ((ball x₀ ((r + ρ) / 2) ×ˢ (ball x₀ r)ᶜ).indicator g₂ z)
-      ∂(volume.prod volume) ≤ ENNReal.ofReal (Lam * (2 * r / (r - ρ)) ^ ((d : ℝ) + 2 * s)) *
-          ((∫⁻ x in ball x₀ r, ENNReal.ofReal (max (u x - k) 0)) *
-            tailIntegral d s (fun y ↦ max (u y - k) 0) x₀ r) := by
-    have e : ∀ z, ENNReal.ofReal ((ball x₀ ((r + ρ) / 2) ×ˢ (ball x₀ r)ᶜ).indicator g₂ z) =
-        (ball x₀ ((r + ρ) / 2) ×ˢ (ball x₀ r)ᶜ).indicator (fun z ↦ ENNReal.ofReal (g₂ z)) z :=
-      fun z ↦ by by_cases hz : z ∈ ball x₀ ((r + ρ) / 2) ×ˢ (ball x₀ r)ᶜ <;> simp [hz]
-    simp only [e]
-    rw [lintegral_indicator (measurableSet_ball.prod measurableSet_ball.compl),
-      ← Measure.prod_restrict]
-    refine (lintegral_prod_le _).trans ?_
-    have hpt : ∀ x ∈ ball x₀ ((r + ρ) / 2), ∀ y ∈ (ball x₀ r)ᶜ, ENNReal.ofReal (g₂ (x, y)) ≤
-        ENNReal.ofReal (Lam * (2 * r / (r - ρ)) ^ ((d : ℝ) + 2 * s)) *
-          ENNReal.ofReal (max (u x - k) 0) * (‖max (u y - k) 0‖ₑ *
-            ENNReal.ofReal (‖y - x₀‖ ^ (-((d : ℝ) + 2 * s)))) := by
-      intro x hx y hy
-      rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (ha y), ← ENNReal.ofReal_mul (ha y),
-        ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by have := ha x; positivity)]
-      refine ENNReal.ofReal_le_ofReal ?_
-      have hy' : r ≤ ‖y - x₀‖ := by simpa [dist_eq_norm] using hy
-      have hx' : ‖x - x₀‖ < (r + ρ) / 2 := by simpa [dist_eq_norm] using hx
-      have h1 : (r - ρ) / (2 * r) * ‖y - x₀‖ ≤ ‖x - y‖ := by
-        have h2 : ‖y - x₀‖ - ‖x - x₀‖ ≤ ‖x - y‖ := by
-          have := norm_sub_norm_le (y - x₀) (x - x₀)
-          rwa [sub_sub_sub_cancel_right, norm_sub_rev y x] at this
-        have h3 : (r - ρ) / (2 * r) * ‖y - x₀‖ =
-            ‖y - x₀‖ - (r + ρ) / 2 * (‖y - x₀‖ / r) := by field_simp; ring
-        have h4 : 1 ≤ ‖y - x₀‖ / r := (one_le_div hr).2 hy'
-        nlinarith
-      have h5 : ‖x - y‖ ^ (-((d : ℝ) + 2 * s)) ≤
-          (2 * r / (r - ρ)) ^ ((d : ℝ) + 2 * s) * ‖y - x₀‖ ^ (-((d : ℝ) + 2 * s)) := by
-        have hy0 : 0 < ‖y - x₀‖ := hr.trans_le hy'
-        refine (Real.rpow_le_rpow_of_nonpos (by positivity) h1
-          (by linarith [d.cast_nonneg (α := ℝ)])).trans (le_of_eq ?_)
-        rw [Real.mul_rpow (by positivity) hy0.le, Real.rpow_neg (by positivity),
-          ← Real.inv_rpow (by positivity), inv_div]
-      have := mul_le_mul_of_nonneg_left h5 (show 0 ≤ Lam * max (u x - k) 0 * max (u y - k) 0 from
-        mul_nonneg (mul_nonneg hLam (ha x)) (ha y))
-      simp only [g₂]
-      linarith
-    calc _ ≤ ∫⁻ x in ball x₀ ((r + ρ) / 2),
-          ENNReal.ofReal (Lam * (2 * r / (r - ρ)) ^ ((d : ℝ) + 2 * s)) *
-            ENNReal.ofReal (max (u x - k) 0) *
-              tailIntegral d s (fun y ↦ max (u y - k) 0) x₀ r := by
-          refine setLIntegral_mono' measurableSet_ball fun x hx ↦ ?_
-          refine (setLIntegral_mono' measurableSet_ball.compl (hpt x hx)).trans (le_of_eq ?_)
-          rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-            ENNReal.ofReal_ne_top), tailIntegral]
-      _ ≤ ∫⁻ x in ball x₀ r,
-          ENNReal.ofReal (Lam * (2 * r / (r - ρ)) ^ ((d : ℝ) + 2 * s)) *
-            ENNReal.ofReal (max (u x - k) 0) *
-              tailIntegral d s (fun y ↦ max (u y - k) 0) x₀ r :=
-          lintegral_mono_set (ball_subset_ball (by linarith))
-      _ = _ := by
-          have hm : AEMeasurable (fun x ↦ ENNReal.ofReal (max (u x - k) 0))
-              (volume.restrict (ball x₀ r)) :=
-            ((hu.aemeasurable.sub_const k).max aemeasurable_const).ennreal_ofReal.restrict
-          rw [lintegral_mul_const'' _ (hm.const_mul _),
-            lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, mul_assoc]
-  refine (lintegral_mono fun z ↦ ENNReal.ofReal_add_le).trans ?_
-  refine (lintegral_add_left' ?_ _).trans_le (add_le_add near far)
-  refine (AEMeasurable.indicator ?_ (measurableSet_ball.prod measurableSet_ball)).ennreal_ofReal
-  have hηm := hη.continuous.measurable
-  have h1 : Measurable fun z : E × E ↦ Lam * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) *
-      (η z.1 - η z.2) ^ 2 + kernelDrift s K z / lam :=
-    (by fun_prop : Measurable fun z : E × E ↦ Lam * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) *
-      (η z.1 - η z.2) ^ 2).add ((measurable_kernelDrift hK.measurable s).div_const lam)
-  exact (((hu.comp_fst.aemeasurable.sub_const k).max aemeasurable_const).pow_const 2).mul
-    h1.aemeasurable
+  refine (lintegral_ofReal_add_indicator_prod_le measurableSet_ball measurableSet_ball
+    measurableSet_ball measurableSet_ball.compl (aemeasurable_caccioppoliNear hK.measurable hu
+      hη.continuous.measurable k)).trans (add_le_add ?_ ?_)
+  · exact lintegral_caccioppoliNear_le hd hs1 hK hLam hη (hρ.trans hρr) fun x ↦ max (u x - k) 0
+  · exact lintegral_caccioppoliFar_le (v := fun x ↦ max (u x - k) 0) hs hLam hρ hρr
+      (fun x ↦ le_max_right _ _)
+      ((hu.sub aestronglyMeasurable_const).sup aestronglyMeasurable_const)
 
 /-! ### The Caccioppoli inequality -/
 
@@ -729,10 +632,8 @@ theorem caccioppoli_terms_le (hs : 0 ≤ s) (hs1 : s < 1) (hlam : 0 < lam) (hLam
             exact pow_le_pow_left₀ hrρ.le (by linarith) 2
         _ = r ^ (2 * s) * q := by rw [hq, ← mul_div_assoc, h1]
         _ ≤ _ := by gcongr
-    have e3 : A / lam ≤ A * R₀ ^ (2 * s) / lam * q := by
-      calc A / lam = A / lam * 1 := (mul_one _).symm
-        _ ≤ A / lam * (R₀ ^ (2 * s) * q) := by gcongr
-        _ = _ := by ring
+    have e3 : A / lam ≤ A * R₀ ^ (2 * s) / lam * q :=
+      (le_mul_of_one_le_right (by positivity) e2).trans_eq (by ring)
     have e4 : 0 ≤ Lam * 2 ^ ((d : ℝ) + 2 * s) * q := by positivity
     rw [e1, hB, caccioppoliConst, mul_assoc (4 / lam)]
     gcongr
@@ -805,13 +706,8 @@ theorem IsNonlocalWeakSub.memFDGPlus (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1)
     (hu : IsNonlocalWeakSub s (ball z R) K 0 u) :
     MemFDGPlus s (caccioppoliConst d s lam Lam A R₀) (ball z R) u := by
   intro x₀ r hr ρ hρ hρr k
-  have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
-  have hrR : r ≤ R := by
-    have hr0 := hρ.trans hρr
-    have hR0 := pos_of_mem_ball (hr (mem_ball_self hr0))
-    have h := Metric.diam_mono hr isBounded_ball
-    rw [Metric.diam_ball_eq _ hr0.le, Metric.diam_ball_eq _ hR0.le] at h
-    linarith
+  have hrR : r ≤ R := radius_le_of_ball_subset (d := ⟨d, hd⟩)
+    (pos_of_mem_ball (hr (mem_ball_self (hρ.trans hρr)))) hr
   simpa using hu.caccioppoli hd hs hs1 hK isOpen_ball hρ hρr hr (hrR.trans hR) k
 
 end EllipticRegularity

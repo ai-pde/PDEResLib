@@ -219,13 +219,8 @@ theorem memLp_restrict_of_eLpNorm_avgMeasure_lt_top {F : Type*} [NormedAddCommGr
 
 /-- The measures of concentric cylinders. -/
 theorem inv_measure_cyl (z : X) {r R : ℝ} (hr : 0 < r) (hR : 0 < R) :
-    (μ (G.cyl z r))⁻¹ = ENNReal.ofReal ((R / r) ^ G.dim) * (μ (G.cyl z R))⁻¹ := by
-  have h2 : μ (G.cyl z R) = ENNReal.ofReal ((R / r) ^ G.dim) * μ (G.cyl z r) := by
-    rw [measure_cyl z hR, measure_cyl z hr, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
-      ← Real.mul_rpow (by positivity) hr.le, div_mul_cancel₀ _ hr.ne']
-  have h3 : ENNReal.ofReal ((R / r) ^ G.dim) ≠ 0 := (ENNReal.ofReal_pos.2 (by positivity)).ne'
-  rw [h2, ENNReal.mul_inv (Or.inl h3) (Or.inl ENNReal.ofReal_ne_top), ← mul_assoc,
-    ENNReal.mul_inv_cancel h3 ENNReal.ofReal_ne_top, one_mul]
+    (μ (G.cyl z r))⁻¹ = ENNReal.ofReal ((R / r) ^ G.dim) * (μ (G.cyl z R))⁻¹ :=
+  inv_measure_cyl_eq_mul z z hr hR
 
 /-- An averaged norm on `Q_r(z)` in terms of the norm on `Q_r(z)` and the measure of `Q_R(z)`. -/
 theorem eLpNorm_avgMeasure_eq {F : Type*} [NormedAddCommGroup F] {g : X → F} {q : ℝ≥0∞}
@@ -286,6 +281,23 @@ theorem eLpNorm_avgMeasure_le_of_two_step {F F₁ F₂ : Type*} [NormedAddCommGr
         · exact mul_le_mul' le_rfl le_add_self
     _ = _ := by ring
 
+/-- `(t²)^{p/2} = t^p`. -/
+private theorem sq_rpow_half (t : ℝ≥0∞) (p : ℝ) : (t ^ 2) ^ (p / 2) = t ^ p := by
+  rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+  congr 1
+  push_cast
+  ring
+
+/-- If `J ≤ c |h|²`, then `∫ J^{p/2} ≤ c^{p/2} ‖h‖_p^p`. -/
+private theorem lintegral_rpow_half_le {H : Type*} [NormedAddCommGroup H] {ν : Measure X}
+    {h : X → H} (mh : AEStronglyMeasurable h ν) {J : X → ℝ≥0∞} {c p : ℝ≥0} (hp : p ≠ 0)
+    (hJ : ∀ᵐ x ∂ν, J x ≤ c * ‖h x‖ₑ ^ 2) :
+    ∫⁻ x, J x ^ (p / 2 : ℝ) ∂ν ≤ c ^ (p / 2 : ℝ) * eLpNorm h p ν ^ (p : ℝ) := by
+  rw [eLpNorm_nnreal_pow_eq_lintegral hp mh, ← lintegral_const_mul' _ _ (by finiteness)]
+  refine lintegral_mono_ae (hJ.mono fun x hx ↦ ?_)
+  rw [← sq_rpow_half ‖h x‖ₑ, ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
+  gcongr
+
 /-- **From integrals to averaged norms.** Let `|g|² ≤ Φ ≤ c |g|²` and `J ≤ c |h|²`. If
 `∫_{Q_R} Φ^{p/2} ≤ C (μ(Q_{2R}) (⨍_{Q_{2R}} Φ)^{p/2} + ∫_{Q_{2R}} J^{p/2})`, then the `L^p` average
 of `g` on `Q_R` is bounded by the `L²` average of `g` and the `L^p` average of `h` on `Q_{2R}`. -/
@@ -304,86 +316,58 @@ theorem exists_eLpNorm_le_of_lintegral_rpow_le (G : CylinderGeometry X μ) {p : 
       eLpNorm g p (G.avgMeasure x₀ R) ≤ ENNReal.ofReal K *
         (eLpNorm g 2 (G.avgMeasure x₀ (2 * R)) +
           eLpNorm h p (G.avgMeasure x₀ (2 * R))) := by
-  set s : ℝ := p / 2 with hs
-  have hp' : (2 : ℝ) < p := by exact_mod_cast hp
+  set s : ℝ := p / 2
   have hp0 : p ≠ 0 := (two_pos.trans hp).ne'
-  have hpR : (0 : ℝ) < p := by linarith
+  have hpR : (0 : ℝ) < p := by exact_mod_cast two_pos.trans hp
   have hs0 : 0 < s := by positivity
-  have hsq : ∀ t : ℝ≥0∞, (t ^ 2) ^ s = t ^ (p : ℝ) := fun t ↦ by
-    rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-    congr 1
-    rw [hs]
-    push_cast
-    ring
-  set D : ℝ≥0 := Real.toNNReal (2 ^ G.dim) with hD
-  set K : ℝ := D * C * c ^ s * 2 + 1 with hK
-  have hK0 : 0 < K := by positivity
-  refine ⟨K ^ (1 / (p : ℝ)), by positivity,
+  have hsq (t : ℝ≥0∞) : (t ^ 2) ^ s = t ^ (p : ℝ) := sq_rpow_half t p
+  set D : ℝ≥0 := Real.toNNReal (2 ^ G.dim)
+  refine ⟨((D * C * (c ^ s * 2) + 1) ^ (1 / (p : ℝ)) : ℝ≥0), by positivity,
     fun {G₁ G₂} _ _ x₀ R g h Φ J hR mg mh hgΦ hΦg hJh hmain ↦ ?_⟩
-  set V := μ (G.cyl x₀ (2 * R)) with hV
+  set V := μ (G.cyl x₀ (2 * R))
   have h2R : 0 < 2 * R := by positivity
-  have hV0 : V ≠ 0 := measure_cyl_ne_zero x₀ h2R
-  have hVt : V ≠ ∞ := measure_cyl_ne_top x₀ h2R
   have hVR : (μ (G.cyl x₀ R))⁻¹ = D * V⁻¹ := by
     rw [inv_measure_cyl x₀ hR h2R, mul_div_cancel_right₀ _ hR.ne']
     rfl
   have hB : G.cyl x₀ R ⊆ G.cyl x₀ (2 * R) := G.cyl_mono x₀ (by linarith)
   set a := eLpNorm g 2 (G.avgMeasure x₀ (2 * R)) with ha
-  set n := eLpNorm h p (G.avgMeasure x₀ (2 * R)) with hn
-  have hct : (c : ℝ≥0∞) ^ s ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg hs0.le ENNReal.coe_ne_top
+  set n := eLpNorm h p (G.avgMeasure x₀ (2 * R))
   have e1 : (V⁻¹ * ∫⁻ x in G.cyl x₀ (2 * R), Φ x ∂μ) ^ s ≤ c ^ s * a ^ (p : ℝ) := by
     rw [← hsq, ← ENNReal.mul_rpow_of_nonneg _ _ hs0.le, ha,
       eLpNorm_two_sq_eq_lintegral (aestronglyMeasurable_avgMeasure mg), lintegral_avgMeasure,
-      mul_left_comm,
-      ← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
+      mul_left_comm, ← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
     gcongr ?_ ^ s
     gcongr V⁻¹ * ?_
     exact lintegral_mono_ae hΦg
   have e2 : V⁻¹ * ∫⁻ x in G.cyl x₀ (2 * R), J x ^ s ∂μ ≤ c ^ s * n ^ (p : ℝ) := by
-    rw [hn, eLpNorm_nnreal_pow_eq_lintegral hp0 (aestronglyMeasurable_avgMeasure mh),
-      lintegral_avgMeasure,
-      mul_left_comm, ← lintegral_const_mul' _ _ hct]
-    gcongr V⁻¹ * ?_
-    refine lintegral_mono_ae ?_
-    filter_upwards [hJh] with x hx
-    rw [← hsq, ← ENNReal.mul_rpow_of_nonneg _ _ hs0.le]
-    gcongr
-  have hKe : D * C * (c : ℝ≥0∞) ^ s * 2 ≤ ENNReal.ofReal K := by
-    have h1 : ENNReal.ofReal K = ((D * C * c ^ s * 2 + 1 : ℝ≥0) : ℝ≥0∞) := by
-      rw [← ENNReal.ofReal_coe_nnreal, hK]
-      push_cast
-      rfl
-    rw [h1]
-    push_cast [ENNReal.coe_rpow_of_nonneg _ hs0.le]
-    exact le_self_add
-  have hfinal : eLpNorm g p (G.avgMeasure x₀ R) ^ (p : ℝ) ≤
-      ENNReal.ofReal K * (a + n) ^ (p : ℝ) := by
-    rw [eLpNorm_nnreal_pow_eq_lintegral hp0 (aestronglyMeasurable_avgMeasure
-      (mg.mono_measure (Measure.restrict_mono hB le_rfl))), lintegral_avgMeasure, hVR]
-    calc D * V⁻¹ * ∫⁻ x in G.cyl x₀ R, ‖g x‖ₑ ^ (p : ℝ) ∂μ
-        ≤ D * V⁻¹ * ∫⁻ x in G.cyl x₀ R, Φ x ^ s ∂μ := by
-          gcongr D * V⁻¹ * ?_
-          refine lintegral_mono_ae ?_
-          filter_upwards [ae_restrict_of_ae_restrict_of_subset hB hgΦ] with x hx
-          rw [← hsq]
-          gcongr
-      _ ≤ D * V⁻¹ * (C * (V * (V⁻¹ * ∫⁻ x in G.cyl x₀ (2 * R), Φ x ∂μ) ^ s +
-            ∫⁻ x in G.cyl x₀ (2 * R), J x ^ s ∂μ)) := by gcongr
-      _ = D * C * (V⁻¹ * V * (V⁻¹ * ∫⁻ x in G.cyl x₀ (2 * R), Φ x ∂μ) ^ s +
-            V⁻¹ * ∫⁻ x in G.cyl x₀ (2 * R), J x ^ s ∂μ) := by ring
-      _ ≤ D * C * (c ^ s * (a + n) ^ (p : ℝ) + c ^ s * (a + n) ^ (p : ℝ)) := by
-          rw [ENNReal.inv_mul_cancel hV0 hVt, one_mul]
-          refine mul_le_mul' le_rfl (add_le_add (e1.trans ?_) (e2.trans ?_))
-          · gcongr
-            exact le_self_add
-          · gcongr
-            exact le_add_self
-      _ = D * C * (c : ℝ≥0∞) ^ s * 2 * (a + n) ^ (p : ℝ) := by ring
-      _ ≤ _ := by gcongr
-  have h5 := ENNReal.rpow_le_rpow hfinal (by positivity : (0 : ℝ) ≤ 1 / p)
-  rwa [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
-    mul_one_div_cancel hpR.ne', ENNReal.rpow_one, ENNReal.rpow_one,
-    ENNReal.ofReal_rpow_of_pos hK0] at h5
+    rw [← lintegral_avgMeasure]
+    exact lintegral_rpow_half_le (aestronglyMeasurable_avgMeasure mh) hp0
+      ((ae_avgMeasure_iff x₀ h2R).2 hJh)
+  rw [← ENNReal.rpow_le_rpow_iff hpR, ENNReal.ofReal_coe_nnreal,
+    ENNReal.coe_rpow_of_nonneg _ (by positivity), ENNReal.mul_rpow_of_nonneg _ _ hpR.le, one_div,
+    ENNReal.rpow_inv_rpow hpR.ne', eLpNorm_nnreal_pow_eq_lintegral hp0
+      (aestronglyMeasurable_avgMeasure (mg.mono_measure (Measure.restrict_mono hB le_rfl))),
+    lintegral_avgMeasure, hVR]
+  calc _ ≤ D * V⁻¹ * ∫⁻ x in G.cyl x₀ R, Φ x ^ s ∂μ := by
+        gcongr D * V⁻¹ * ?_
+        refine lintegral_mono_ae ?_
+        filter_upwards [ae_restrict_of_ae_restrict_of_subset hB hgΦ] with x hx
+        rw [← hsq]
+        gcongr
+    _ ≤ D * V⁻¹ * (C * (V * (V⁻¹ * ∫⁻ x in G.cyl x₀ (2 * R), Φ x ∂μ) ^ s +
+          ∫⁻ x in G.cyl x₀ (2 * R), J x ^ s ∂μ)) := by gcongr
+    _ = D * C * (V⁻¹ * V * (V⁻¹ * ∫⁻ x in G.cyl x₀ (2 * R), Φ x ∂μ) ^ s +
+          V⁻¹ * ∫⁻ x in G.cyl x₀ (2 * R), J x ^ s ∂μ) := by ring
+    _ ≤ D * C * (c ^ s * (a + n) ^ (p : ℝ) + c ^ s * (a + n) ^ (p : ℝ)) := by
+        rw [ENNReal.inv_mul_cancel (measure_cyl_ne_zero x₀ h2R) (measure_cyl_ne_top x₀ h2R),
+          one_mul]
+        refine mul_le_mul' le_rfl (add_le_add (e1.trans ?_) (e2.trans ?_)) <;> gcongr
+        exacts [le_self_add, le_add_self]
+    _ = D * C * ((c : ℝ≥0∞) ^ s * 2) * (a + n) ^ (p : ℝ) := by ring
+    _ ≤ _ := by
+        push_cast [ENNReal.coe_rpow_of_nonneg _ hs0.le]
+        gcongr
+        exact le_self_add
 
 /-- **From integrals to averaged norms with data** `F` and `t f`: if `∫_{Q_R} |g|^p ≤ C (μ(Q_{2R})
 (⨍_{Q_{2R}} |g|²)^{p/2} + ∫_{Q_{2R}} (2 |F|² + 2 t² |f|²)^{p/2})`, then the `L^p` average of `g` on

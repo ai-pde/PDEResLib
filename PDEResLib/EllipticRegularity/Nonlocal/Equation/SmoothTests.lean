@@ -1,5 +1,7 @@
 import PDEResLib.EllipticRegularity.Nonlocal.Equation.WeakSolutions
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Calculus.Density
+import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.SmoothTestFunctionDensity
+import PDEResLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
 /-!
 # Smooth test functions suffice
@@ -9,6 +11,8 @@ functions in `H^s` with compact support. This file proves that smooth ones suffi
 
 ## Main results
 
+* `exists_abs_nonlocalForm_le_young`: a bound of the form, uniform in the kernel, with a free
+  parameter.
 * `HasLocalEnergy.exists_abs_nonlocalForm_le`: for `u` of local energy the form is a bounded
   functional of the test functions supported in a fixed compact subset of `Ω`.
 * `isNonlocalWeakSol_of_contDiff`: the equation for smooth test functions with compact support
@@ -33,173 +37,15 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 theorem integral_sq_sub_eq_toReal_sq (hφ : fracDiffENorm volume univ 2 s φ < ⊤) :
     ∫ z : E × E, (φ z.1 - φ z.2) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) ∂(volume.prod volume) =
       (fracDiffENorm volume univ 2 s φ).toReal ^ 2 := by
-  have h := memLp_fracDiffQuot two_ne_zero hφ
-  rw [Measure.restrict_univ] at h
-  have h2 := h.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top
-  rw [fracDiffENorm, Measure.restrict_univ, h2, ENNReal.toReal_ofReal (by positivity)]
-  have e : (fun z : E × E ↦ ‖fracDiffQuot 2 s φ z‖ ^ (2 : ℝ≥0∞).toReal) = fun z ↦
-      (φ z.1 - φ z.2) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) := by
-    funext z
-    rw [← fracDiffQuot_two_sq, ENNReal.toReal_ofNat, Real.rpow_ofNat, Real.norm_eq_abs, sq_abs]
-  rw [e, ENNReal.toReal_ofNat, ← Real.rpow_natCast, ← Real.rpow_mul]
-  · norm_num
-  · exact integral_nonneg fun z ↦ by positivity
+  rw [fracDiffENorm, ← L2Convergence.integral_sq_eq_sq_toReal_eLpNorm_two
+    (memLp_fracDiffQuot two_ne_zero hφ), Measure.restrict_univ]
+  simp only [fracDiffQuot_two_sq]
 
 /-- The square of the Gagliardo seminorm of a test function as a Bochner integral. -/
 theorem IsNonlocalTest.integral_sq_sub (hφ : IsNonlocalTest s Ω φ) :
     ∫ z : E × E, (φ z.1 - φ z.2) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) ∂(volume.prod volume) =
       (fracDiffENorm volume univ 2 s φ).toReal ^ 2 :=
   integral_sq_sub_eq_toReal_sq hφ.energy
-
-/-- `∬ g(x)² (K(x, y) − K(y, x))² |x − y|^{d+2s} dy dx ≤ A ∫ g²`. -/
-theorem integral_sq_mul_kernelDrift_le (hK : IsNonlocalKernel s lam Lam A K) {g : E → ℝ}
-    (hg : MemLp g 2 volume) :
-    ∫ z : E × E, g z.1 ^ 2 * kernelDrift s K z ∂(volume.prod volume) ≤ A * ∫ x, g x ^ 2 := by
-  have hi := integrable_sq_mul_kernelDrift hK hg
-  rw [integral_prod _ hi, ← integral_const_mul]
-  refine integral_mono_ae hi.integral_prod_left (hg.integrable_sq.const_mul A) ?_
-  filter_upwards [hK.drift] with x hx
-  simp only [integral_const_mul]
-  rw [mul_comm A]
-  refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
-  rw [integral_eq_lintegral_of_nonneg_ae (.of_forall fun y ↦ kernelDrift_nonneg s K (x, y))
-    ((measurable_kernelDrift hK.measurable s).comp measurable_prodMk_left).aestronglyMeasurable]
-  exact ENNReal.toReal_le_of_le_ofReal hK.drift_nonneg hx
-
-/-- **The form is bounded on test functions** supported in a compact `C ⊆ Ω`, normalized version. -/
-theorem HasLocalEnergy.exists_abs_nonlocalForm_le_of_le_one (hs : 0 < s)
-    (hK : IsNonlocalKernel s lam Lam A K) (hu : HasLocalEnergy s Ω u) (hΩ : IsOpen Ω) {C : Set E}
-    (hC : IsCompact C) (hCΩ : C ⊆ Ω) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ φ, IsNonlocalTest s Ω φ → tsupport φ ⊆ C → ∫ x, φ x ^ 2 ≤ 1 →
-      (fracDiffENorm volume univ 2 s φ).toReal ≤ 1 → |nonlocalForm K u φ| ≤ B := by
-  obtain ⟨δ, hδ, hδΩ⟩ := hC.exists_cthickening_subset_open hΩ hCΩ
-  have hC' : IsCompact (cthickening δ C) := hC.cthickening
-  obtain ⟨M, hM0, hM⟩ := exists_kernel_le_weight (d := d) hs hC hδ
-  have hfar : ∀ x ∈ C, ∀ y ∉ cthickening δ C, δ ≤ ‖x - y‖ := fun x hx y hy ↦ by
-    by_contra h
-    exact hy (mem_cthickening_of_dist_le y x δ _ hx (by rw [dist_comm, dist_eq_norm]; linarith))
-  set w : E → ℝ := fun y ↦ (1 + ‖y‖) ^ (-((d : ℝ) + 2 * s))
-  have hw0 : ∀ y, 0 ≤ w y := fun y ↦ by positivity
-  set G : E × E → ℝ := (cthickening δ C ×ˢ cthickening δ C).indicator fun z : E × E ↦
-    (u z.1 - u z.2) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s))
-  have hG : Integrable G (volume.prod volume) := by
-    rw [integrable_indicator_iff (hC'.measurableSet.prod hC'.measurableSet), IntegrableOn,
-      ← Measure.prod_restrict]
-    exact integrable_sq_sub_of_fracDiffENorm_lt_top (hu.energy _ hδΩ hC')
-  set W := ∫ y, w y
-  set W' := ∫ y, |u y| * w y
-  have hW : 0 ≤ W := integral_nonneg hw0
-  have hW' : 0 ≤ W' := integral_nonneg fun y ↦ mul_nonneg (abs_nonneg _) (hw0 y)
-  set U := ∫ x in C, u x ^ 2
-  have hU : 0 ≤ U := integral_nonneg fun x ↦ sq_nonneg _
-  set V := volume.real C
-  have hG0 : 0 ≤ ∫ z, G z ∂(volume.prod volume) :=
-    integral_nonneg fun z ↦ indicator_nonneg (fun _ _ ↦ by positivity) z
-  have hA := hK.drift_nonneg
-  refine ⟨(|Lam| + 1) * ∫ z, G z ∂(volume.prod volume) + |Lam| + 2 * A +
-    2 * (|Lam| * M) * ((U + 1) * W + (V + 1) * W'), by positivity, fun φ hφ hφC h2 hen ↦ ?_⟩
-  have hφ0 : ∀ x ∉ C, φ x = 0 := fun x hx ↦
-    image_eq_zero_of_notMem_tsupport fun h ↦ hx (hφC h)
-  have hsq := hφ.memLp.integrable_sq
-  have hsqC : ∫ x in C, φ x ^ 2 ≤ 1 :=
-    (setIntegral_le_integral hsq (.of_forall fun x ↦ sq_nonneg _)).trans h2
-  have huC := (hu.memLp C hCΩ hC).integrable_sq
-  have b1 : ∫ x, |u x * φ x| ≤ U + 1 := by
-    have e : ∫ x, |u x * φ x| = ∫ x in C, |u x * φ x| :=
-      (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by simp [hφ0 x hx]).symm
-    rw [e]
-    calc _ ≤ ∫ x in C, (u x ^ 2 + φ x ^ 2) := by
-          refine integral_mono (hu.integrable_mul hφ).abs.integrableOn
-            (huC.add hsq.integrableOn) fun x ↦ ?_
-          simp only [abs_mul]
-          nlinarith [sq_nonneg (|u x| - |φ x|), sq_abs (u x), sq_abs (φ x)]
-      _ ≤ _ := by
-          rw [integral_add huC hsq.integrableOn]
-          linarith
-  have b2 : ∫ x, |φ x| ≤ V + 1 := by
-    have e : ∫ x, |φ x| = ∫ x in C, |φ x| :=
-      (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by simp [hφ0 x hx]).symm
-    have hone : IntegrableOn (fun _ : E ↦ (1 : ℝ)) C := integrableOn_const hC.measure_lt_top.ne
-    rw [e]
-    calc _ ≤ ∫ x in C, (1 + φ x ^ 2) := by
-          refine integral_mono hφ.integrable.abs.integrableOn (hone.add hsq.integrableOn) fun x ↦ ?_
-          simp only
-          nlinarith [sq_nonneg (|φ x| - 1), sq_abs (φ x)]
-      _ ≤ _ := by
-          rw [integral_add hone hsq.integrableOn]
-          simp only [integral_const, smul_eq_mul, mul_one, measureReal_restrict_apply_univ]
-          linarith
-  have hF := integrable_formTailMajorant hs hu hφ
-  have b3 : ∫ z, formTailMajorant s u φ z ∂(volume.prod volume) ≤ (U + 1) * W + (V + 1) * W' := by
-    have hw : Integrable w := by simpa only [one_mul] using (integrableWeighted_const (d := d)
-      (show 0 < 2 * s by positivity) 1).integrable
-    have huw : Integrable fun y : E ↦ |u y| * w y := by
-      refine hu.weighted.integrable.norm.congr (.of_forall fun y ↦ ?_)
-      simp only [norm_mul, Real.norm_eq_abs]
-      rw [abs_of_nonneg (hw0 y)]
-    unfold formTailMajorant
-    rw [integral_add ((hu.integrable_mul hφ).abs.mul_prod hw) (hφ.integrable.abs.mul_prod huw),
-      integral_prod_mul (fun x ↦ |u x * φ x|) w, integral_prod_mul (fun x ↦ |φ x|)
-        fun y ↦ |u y| * w y]
-    gcongr
-  have b3' : ∫ z, formTailMajorant s u φ z.swap ∂(volume.prod volume) ≤
-      (U + 1) * W + (V + 1) * W' := by
-    rwa [integral_prod_swap (μ := volume) (ν := volume) (formTailMajorant s u φ)]
-  have hH := integrable_sq_mul_kernelDrift hK hφ.memLp
-  have b4 : ∫ z : E × E, φ z.1 ^ 2 * kernelDrift s K z ∂(volume.prod volume) ≤ A :=
-    (integral_sq_mul_kernelDrift_le hK hφ.memLp).trans (mul_le_of_le_one_right hA h2)
-  have eH : (fun z : E × E ↦ φ z.2 ^ 2 * kernelDrift s K z) =
-      fun z ↦ φ z.swap.1 ^ 2 * kernelDrift s K z.swap := by
-    funext z
-    simp only [kernelDrift, Prod.fst_swap, Prod.snd_swap, norm_sub_rev z.2]
-    ring
-  have hH' : Integrable (fun z : E × E ↦ φ z.2 ^ 2 * kernelDrift s K z) (volume.prod volume) := by
-    rw [eH]
-    exact hH.swap
-  have b4' : ∫ z : E × E, φ z.2 ^ 2 * kernelDrift s K z ∂(volume.prod volume) ≤ A := by
-    rw [eH, integral_prod_swap (μ := volume) (ν := volume)
-      fun z : E × E ↦ φ z.1 ^ 2 * kernelDrift s K z]
-    exact b4
-  have b5 : ∫ z : E × E, (φ z.1 - φ z.2) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s))
-      ∂(volume.prod volume) ≤ 1 := by
-    rw [hφ.integral_sq_sub]
-    exact pow_le_one₀ ENNReal.toReal_nonneg hen
-  have i1 := hG.const_mul (|Lam| + 1)
-  have i2 := hφ.integrable_sq_sub.const_mul |Lam|
-  have i3 := (hF.add hF.swap).const_mul (|Lam| * M)
-  have hbound : ∀ᵐ z ∂(volume.prod volume : Measure (E × E)), ‖nonlocalIntegrand K u φ z‖ ≤
-      (|Lam| + 1) * G z + |Lam| * ((φ z.1 - φ z.2) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s))) +
-        (φ z.1 ^ 2 * kernelDrift s K z + φ z.2 ^ 2 * kernelDrift s K z) +
-        |Lam| * M * (formTailMajorant s u φ z + formTailMajorant s u φ z.swap) := by
-    filter_upwards [hK.lower, hK.upper, hK.transpose.lower, hK.transpose.upper]
-      with z h1 h2 h1' h2'
-    have hL : ∀ {t}, t ≤ Lam * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) →
-        t ≤ |Lam| * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) := fun h ↦
-      h.trans (mul_le_mul_of_nonneg_right (le_abs_self Lam) (by positivity))
-    exact abs_nonlocalIntegrand_le_majorant (self_subset_cthickening _) hM0
-      (fun x hx y hy ↦ hM x hx y (hfar x hx y hy)) hφ0 hK.lam_pos h1 h1' (hL h2) (hL h2')
-  have hint := norm_integral_le_of_norm_le (((i1.add i2).add (hH.add hH')).add i3) hbound
-  have hsum : ∫ z : E × E, ((|Lam| + 1) * G z +
-      |Lam| * ((φ z.1 - φ z.2) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s))) +
-        (φ z.1 ^ 2 * kernelDrift s K z + φ z.2 ^ 2 * kernelDrift s K z) +
-        |Lam| * M * (formTailMajorant s u φ z + formTailMajorant s u φ z.swap))
-      ∂(volume.prod volume) ≤ (|Lam| + 1) * ∫ z, G z ∂(volume.prod volume) + |Lam| + 2 * A +
-    2 * (|Lam| * M) * ((U + 1) * W + (V + 1) * W') := by
-    refine (integral_add ((i1.add i2).add (hH.add hH')) i3).trans_le ?_
-    refine (add_le_add_left ((integral_add (i1.add i2) (hH.add hH')).trans_le (add_le_add_left
-      (integral_add i1 i2).le _)) _).trans ?_
-    have e3 := integral_add hF hF.swap
-    have e4 := integral_add hH hH'
-    simp only [Pi.add_apply, Function.comp_apply] at e3 e4 ⊢
-    rw [integral_const_mul, integral_const_mul, integral_const_mul, e3, e4]
-    have h1 := mul_le_mul_of_nonneg_left b5 (abs_nonneg Lam)
-    have h2 := mul_le_mul_of_nonneg_left (add_le_add b3 b3')
-      (show 0 ≤ |Lam| * M by positivity)
-    linarith
-  rw [nonlocalForm, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
-  have := hint.trans hsum
-  rw [Real.norm_eq_abs] at this
-  linarith [abs_nonneg (∫ z, nonlocalIntegrand K u φ z ∂(volume.prod volume))]
 
 /-- Multiples of test functions are test functions. -/
 theorem IsNonlocalTest.const_mul (hφ : IsNonlocalTest s Ω φ) (c : ℝ) :
@@ -223,12 +69,24 @@ theorem IsNonlocalTest.sub (hφ : IsNonlocalTest s Ω φ) (hψ : IsNonlocalTest 
 /-- The form is homogeneous in the test function. -/
 theorem nonlocalForm_const_mul_right (K : E → E → ℝ) (u φ : E → ℝ) (c : ℝ) :
     nonlocalForm K u (fun x ↦ c * φ x) = c * nonlocalForm K u φ := by
-  have e : nonlocalIntegrand K u (fun x ↦ c * φ x) = fun z ↦ c * nonlocalIntegrand K u φ z := by
-    funext z
-    simp only [nonlocalIntegrand]
-    ring
-  unfold nonlocalForm
-  rw [e, integral_const_mul]
+  rw [nonlocalForm, nonlocalForm, mul_left_comm, ← integral_const_mul c]
+  congr 2 with z
+  simp only [nonlocalIntegrand]
+  ring
+
+/-- The form is homogeneous in the first argument. -/
+theorem nonlocalForm_const_mul_left (K : E → E → ℝ) (u φ : E → ℝ) (c : ℝ) :
+    nonlocalForm K (fun x ↦ c * u x) φ = c * nonlocalForm K u φ := by
+  rw [nonlocalForm, nonlocalForm, mul_left_comm, ← integral_const_mul c]
+  congr 2 with z
+  simp only [nonlocalIntegrand]
+  ring
+
+/-- The energy is quadratic. -/
+theorem gagliardoSq_const_mul (s a : ℝ) (φ : E → ℝ) :
+    gagliardoSq s (fun x ↦ a * φ x) = a ^ 2 * gagliardoSq s φ := by
+  rw [gagliardoSq, gagliardoSq, ← integral_const_mul]
+  congr 1 with z
   ring
 
 /-- The form is additive in the test function. -/
@@ -236,13 +94,174 @@ theorem nonlocalForm_sub_right (hs : 0 < s) (hK : IsNonlocalKernel s lam Lam A K
     (hu : HasLocalEnergy s Ω u) (hΩ : IsOpen Ω) (hφ : IsNonlocalTest s Ω φ)
     (hψ : IsNonlocalTest s Ω ψ) :
     nonlocalForm K u (φ - ψ) = nonlocalForm K u φ - nonlocalForm K u ψ := by
-  unfold nonlocalForm
-  rw [← mul_sub, ← integral_sub (integrable_nonlocalIntegrand hs hK hu hΩ hφ)
-    (integrable_nonlocalIntegrand hs hK hu hΩ hψ)]
-  congr 2
-  funext z
-  simp only [nonlocalIntegrand, Pi.sub_apply]
-  ring
+  have h := nonlocalForm_add_right_of_integrable (integrable_nonlocalIntegrand hs hK hu hΩ
+    (hφ.sub hψ)) (integrable_nonlocalIntegrand hs hK hu hΩ hψ)
+  rw [sub_add_cancel] at h
+  exact eq_sub_of_add_eq h.symm
+
+/-! ### A bound of the form -/
+
+/-- Local energy functions are stable under multiples. -/
+theorem HasLocalEnergy.const_mul {u : E → ℝ} (h : HasLocalEnergy s Ω u) (c : ℝ) :
+    HasLocalEnergy s Ω fun x ↦ c * u x where
+  weighted := (h.weighted.integrable.const_mul c).congr (.of_forall fun x ↦ by ring)
+  memLp C hC hC' := (h.memLp C hC hC').const_mul c
+  energy C hC hC' := by
+    have e : (fun x ↦ c * u x) = c • u := rfl
+    rw [e, fracDiffENorm_const_smul]
+    exact ENNReal.mul_lt_top eNorm_lt_top (h.energy C hC hC')
+
+/-- The local energy density of the bound of the form: `∬_{C × C} |u(x) − u(y)|² |x − y|^{−d−2s}`
+and `∫_C u²`. -/
+def localEnergySq (s : ℝ) (C : Set E) (u : E → ℝ) : ℝ :=
+  (∫ z : E × E, (u z.1 - u z.2) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s))
+    ∂((volume.restrict C).prod (volume.restrict C))) + ∫ x in C, u x ^ 2
+
+/-- The local energy is nonnegative. -/
+theorem localEnergySq_nonneg (s : ℝ) (C : Set E) (u : E → ℝ) : 0 ≤ localEnergySq s C u :=
+  add_nonneg (integral_nonneg fun _ ↦ by positivity) (integral_nonneg fun _ ↦ sq_nonneg _)
+
+/-- The local energy is quadratic. -/
+theorem localEnergySq_const_mul (s : ℝ) (C : Set E) (u : E → ℝ) (c : ℝ) :
+    localEnergySq s C (fun x ↦ c * u x) = c ^ 2 * localEnergySq s C u := by
+  simp only [localEnergySq, mul_add, ← integral_const_mul]
+  congr 1 <;> congr 1 with x <;> ring
+
+/-- The weighted integral is homogeneous. -/
+theorem weightedIntegral_const_mul (s : ℝ) (u : E → ℝ) (c : ℝ) :
+    weightedIntegral s (fun x ↦ c * u x) = |c| * weightedIntegral s u := by
+  simp only [weightedIntegral, ← integral_const_mul, abs_mul, mul_assoc]
+
+/-- `∫ |φ| ≤ |C|^{1/2} (∫ φ²)^{1/2}` for `φ ∈ L²` which vanishes outside `C`. -/
+theorem integral_abs_le_sqrt_mul {C : Set E} (hC : IsCompact C) {φ : E → ℝ}
+    (hφ : MemLp φ 2 volume) (h0 : ∀ x ∉ C, φ x = 0) :
+    ∫ x, |φ x| ≤ √(volume C).toReal * √(∫ x, φ x ^ 2) := by
+  have : IsFiniteMeasure (volume.restrict C) := isFiniteMeasure_restrict.2 hC.measure_lt_top.ne
+  have h1 : MemLp (fun _ ↦ (1 : ℝ)) 2 (volume.restrict C) := memLp_const 1
+  have h := L2Convergence.integral_abs_mul_le h1 (hφ.restrict C)
+  rw [L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq h1,
+    L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq (hφ.restrict C)] at h
+  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := C) fun x hx ↦ by simp [h0 x hx],
+    ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := C) (f := fun x ↦ φ x ^ 2) fun x hx ↦ by
+      simp [h0 x hx]]
+  simpa [Measure.real] using h
+
+/-- The bound of the form with the parameter `1`. -/
+private theorem exists_abs_nonlocalForm_le_young_one (hs : 0 < s) (Lam A : ℝ) {C C' : Set E}
+    (hC : IsCompact C) (hC' : IsCompact C') (hCC' : C ⊆ interior C') :
+    ∃ B : ℝ, 0 < B ∧ ∀ (lam : ℝ) (Ω : Set E) (K : E → E → ℝ) (u φ : E → ℝ),
+      IsNonlocalKernel s lam Lam A K → IsOpen Ω → C' ⊆ Ω → HasLocalEnergy s Ω u →
+      IsNonlocalTest s Ω φ → (∀ x ∉ C, φ x = 0) → |nonlocalForm K u φ| ≤
+        B * (localEnergySq s C' u + (gagliardoSq s φ + ∫ x, φ x ^ 2) +
+          weightedIntegral s u * √(∫ x, φ x ^ 2)) := by
+  obtain ⟨M, hM0, hM⟩ := exists_kernel_le_weight_of_subset_interior (d := d) hs hC hCC'
+  set W := ∫ y : E, (1 + ‖y‖) ^ (-((d : ℝ) + 2 * s))
+  have hW0 : 0 ≤ W := integral_nonneg fun _ ↦ by positivity
+  set V := √(volume C).toReal
+  refine ⟨|Lam| + 1 + |A| + |Lam| * M * (W + V), by positivity,
+    fun lam Ω K u φ hK _ hC'Ω hu hφ h0 ↦ ?_⟩
+  have hbd := (integrable_nonlocalIntegrand_and_integral_abs_le hs hK hu hφ hM0 h0 hM
+    (hCC'.trans interior_subset) hC' hC'Ω).2
+  rw [hu.integral_formTailMajorant hs hφ] at hbd
+  have hu2 := (integrable_indicator_iff hC'.measurableSet).2 (hu.memLp C' hC'Ω hC').integrable_sq
+  have h1 : ∫ x, |u x * φ x| ≤ (∫ x in C', u x ^ 2) + ∫ x, φ x ^ 2 := by
+    rw [← integral_indicator hC'.measurableSet, ← integral_add hu2 hφ.memLp.integrable_sq]
+    refine integral_mono (hu.integrable_mul hφ).abs (hu2.add hφ.memLp.integrable_sq) fun x ↦ ?_
+    by_cases hx : x ∈ C'
+    · simp only [indicator_of_mem hx, abs_mul]
+      nlinarith [sq_nonneg (|u x| - |φ x|), sq_abs (u x), sq_abs (φ x)]
+    · simp [h0 x fun h ↦ hx (interior_subset (hCC' h)), hx]
+  have h2 := mul_le_mul_of_nonneg_right (integral_abs_le_sqrt_mul hC hφ.memLp h0)
+    (weightedIntegral_nonneg s u)
+  rw [localEnergySq]
+  set X := ∫ z : E × E, (u z.1 - u z.2) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s))
+    ∂((volume.restrict C').prod (volume.restrict C'))
+  set Y := ∫ x in C', u x ^ 2
+  set Z := ∫ x, φ x ^ 2
+  have hX : 0 ≤ X := integral_nonneg fun _ ↦ by positivity
+  have hY : 0 ≤ Y := integral_nonneg fun _ ↦ sq_nonneg _
+  have hZ : 0 ≤ Z := integral_nonneg fun _ ↦ sq_nonneg _
+  have hG := gagliardoSq_nonneg s φ
+  have hR : 0 ≤ weightedIntegral s u * √Z :=
+    mul_nonneg (weightedIntegral_nonneg s u) (Real.sqrt_nonneg _)
+  set S := X + Y + (gagliardoSq s φ + Z) + weightedIntegral s u * √Z with hS
+  have hS0 : 0 ≤ S := by positivity
+  calc |nonlocalForm K u φ| ≤ 1 / 2 * ∫ z, |nonlocalIntegrand K u φ z| ∂(volume.prod volume) := by
+        rw [nonlocalForm, abs_mul, abs_of_pos one_half_pos]
+        gcongr
+        exact abs_integral_le_integral_abs
+    _ ≤ 1 / 2 *
+        ((|Lam| + 1) * S + |Lam| * S + 2 * |A| * S + |Lam| * M * (2 * (S * W + V * S))) := by
+        refine mul_le_mul_of_nonneg_left (hbd.trans ?_) one_half_pos.le
+        have h3 : (∫ x, |φ x|) * weightedIntegral s u ≤ V * S := by
+          refine h2.trans ?_
+          rw [mul_assoc, mul_comm √Z]
+          gcongr
+          linarith
+        gcongr
+        · linarith
+        · linarith
+        · exact le_abs_self A
+        · linarith
+        · linarith
+    _ ≤ _ := by linarith [mul_nonneg (abs_nonneg Lam) hS0]
+
+/-- **A bound of the form with a free parameter**, uniform in the kernel: if `φ` vanishes outside
+the compact set `C`, which lies in the interior of `C'`, then for every `δ > 0` `|E_K(u, φ)| ≤ B (δ
+P(u) + δ⁻¹ ([φ]² + ∫ φ²) + (∫ |u| (1 + |y|)^{−d−2s}) (∫ φ²)^{1/2})`, where `P(u)` is the local
+energy of `u` on `C'`. -/
+theorem exists_abs_nonlocalForm_le_young (hs : 0 < s) (Lam A : ℝ) {C C' : Set E}
+    (hC : IsCompact C) (hC' : IsCompact C') (hCC' : C ⊆ interior C') :
+    ∃ B : ℝ, 0 < B ∧ ∀ (lam : ℝ) (Ω : Set E) (K : E → E → ℝ) (u φ : E → ℝ),
+      IsNonlocalKernel s lam Lam A K → IsOpen Ω → C' ⊆ Ω → HasLocalEnergy s Ω u →
+      IsNonlocalTest s Ω φ → (∀ x ∉ C, φ x = 0) → ∀ δ : ℝ, 0 < δ → |nonlocalForm K u φ| ≤
+        B * (δ * localEnergySq s C' u + δ⁻¹ * (gagliardoSq s φ + ∫ x, φ x ^ 2) +
+          weightedIntegral s u * √(∫ x, φ x ^ 2)) := by
+  obtain ⟨B, hB, h⟩ := exists_abs_nonlocalForm_le_young_one hs Lam A hC hC' hCC'
+  refine ⟨B, hB, fun lam Ω K u φ hK hΩ hC'Ω hu hφ h0 δ hδ ↦ ?_⟩
+  have ha : 0 < √δ := Real.sqrt_pos.2 hδ
+  have := h lam Ω K _ _ hK hΩ hC'Ω (hu.const_mul √δ) (hφ.const_mul (√δ)⁻¹) fun x hx ↦ by
+    simp [h0 x hx]
+  simp only [mul_pow, integral_const_mul] at this
+  rw [nonlocalForm_const_mul_left, nonlocalForm_const_mul_right, mul_inv_cancel_left₀ ha.ne',
+    localEnergySq_const_mul, gagliardoSq_const_mul, weightedIntegral_const_mul, inv_pow,
+    Real.sq_sqrt hδ.le, abs_of_pos ha, Real.sqrt_mul (by positivity), Real.sqrt_inv] at this
+  refine this.trans_eq ?_
+  field_simp
+
+/-- **The form is bounded on test functions** supported in a compact `C ⊆ Ω`, for the squares of
+the `L²` norm and the energy. -/
+theorem HasLocalEnergy.exists_abs_nonlocalForm_le_of_sq_le (hs : 0 < s)
+    (hK : IsNonlocalKernel s lam Lam A K) (hu : HasLocalEnergy s Ω u) (hΩ : IsOpen Ω) {C : Set E}
+    (hC : IsCompact C) (hCΩ : C ⊆ Ω) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ φ, IsNonlocalTest s Ω φ → tsupport φ ⊆ C → ∀ N : ℝ, 0 < N →
+      ∫ x, φ x ^ 2 ≤ N ^ 2 → gagliardoSq s φ ≤ N ^ 2 → |nonlocalForm K u φ| ≤ B * N := by
+  obtain ⟨C', hC', hCC', hC'Ω⟩ := exists_compact_between hC hΩ hCΩ
+  obtain ⟨B, hB, h⟩ := exists_abs_nonlocalForm_le_young (d := d) hs Lam A hC hC' hCC'
+  have hP := localEnergySq_nonneg s C' u
+  have hW := weightedIntegral_nonneg s u
+  refine ⟨B * (localEnergySq s C' u + 2 + weightedIntegral s u), by positivity,
+    fun φ hφ hφC N hN h2 hen ↦ (h lam Ω K u φ hK hΩ hC'Ω hu hφ (fun x hx ↦
+      image_eq_zero_of_notMem_tsupport fun h ↦ hx (hφC h)) N hN).trans ?_⟩
+  rw [mul_assoc]
+  gcongr
+  calc _ ≤ N * localEnergySq s C' u + N⁻¹ * (N ^ 2 + N ^ 2) + weightedIntegral s u * N := by
+        gcongr
+        exact Real.sqrt_le_iff.2 ⟨hN.le, h2⟩
+    _ = _ := by
+        field_simp
+        ring
+
+/-- **The form is bounded on test functions** supported in a compact `C ⊆ Ω`, normalized version. -/
+theorem HasLocalEnergy.exists_abs_nonlocalForm_le_of_le_one (hs : 0 < s)
+    (hK : IsNonlocalKernel s lam Lam A K) (hu : HasLocalEnergy s Ω u) (hΩ : IsOpen Ω) {C : Set E}
+    (hC : IsCompact C) (hCΩ : C ⊆ Ω) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ φ, IsNonlocalTest s Ω φ → tsupport φ ⊆ C → ∫ x, φ x ^ 2 ≤ 1 →
+      (fracDiffENorm volume univ 2 s φ).toReal ≤ 1 → |nonlocalForm K u φ| ≤ B := by
+  obtain ⟨B, hB, h⟩ := hu.exists_abs_nonlocalForm_le_of_sq_le hs hK hΩ hC hCΩ
+  refine ⟨B, hB, fun φ hφ hφC h2 hen ↦ ?_⟩
+  simpa using h φ hφ hφC 1 one_pos (by simpa using h2)
+    (hφ.integral_sq_sub.trans_le (pow_le_pow_left₀ ENNReal.toReal_nonneg hen 2))
 
 /-- **The form is a bounded functional** of the test functions supported in a compact `C ⊆ Ω`, for
 the norm of `H^s`. -/
@@ -252,53 +271,24 @@ theorem HasLocalEnergy.exists_abs_nonlocalForm_le (hs : 0 < s)
     ∃ B : ℝ, 0 ≤ B ∧ ∀ φ, IsNonlocalTest s Ω φ → tsupport φ ⊆ C → ∀ N : ℝ, 0 < N →
       eLpNorm φ 2 volume ≤ ENNReal.ofReal N →
       fracDiffENorm volume univ 2 s φ ≤ ENNReal.ofReal N → |nonlocalForm K u φ| ≤ B * N := by
-  obtain ⟨B, hB, h⟩ := hu.exists_abs_nonlocalForm_le_of_le_one hs hK hΩ hC hCΩ
-  refine ⟨B, hB, fun φ hφ hφC N hN h2 hen ↦ ?_⟩
-  have hψ := hφ.const_mul N⁻¹
-  have hinv : ‖N⁻¹‖ₑ * ENNReal.ofReal N = 1 := by
-    rw [Real.eNorm_of_nonneg (by positivity), ← ENNReal.ofReal_mul (by positivity),
-      inv_mul_cancel₀ hN.ne', ENNReal.ofReal_one]
-  have e1 : eLpNorm (fun x ↦ N⁻¹ * φ x) 2 volume ≤ 1 := by
-    have := eLpNorm_const_smul N⁻¹ φ 2 volume
-    calc _ = ‖N⁻¹‖ₑ * eLpNorm φ 2 volume := this
-      _ ≤ _ := (mul_le_mul' le_rfl h2).trans hinv.le
-  have e2 : fracDiffENorm volume univ 2 s (fun x ↦ N⁻¹ * φ x) ≤ 1 := by
-    have := fracDiffENorm_const_smul (μ := volume) (Ω := univ) (p := 2) (s := s) N⁻¹ φ
-    calc _ = ‖N⁻¹‖ₑ * fracDiffENorm volume univ 2 s φ := this
-      _ ≤ _ := (mul_le_mul' le_rfl hen).trans hinv.le
-  have e1' : ∫ x, (N⁻¹ * φ x) ^ 2 ≤ 1 := by
-    have h3 := hψ.memLp.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top
-    simp only [ENNReal.toReal_ofNat, Real.rpow_ofNat, Real.norm_eq_abs, sq_abs] at h3
-    rw [h3, ENNReal.ofReal_le_one] at e1
-    have h0 : 0 ≤ ∫ x, (N⁻¹ * φ x) ^ 2 := integral_nonneg fun x ↦ sq_nonneg _
-    by_contra hlt
-    exact absurd e1 (not_le.2 (Real.one_lt_rpow (not_le.1 hlt) (by norm_num)))
-  have key := h _ hψ (tsupport_mul_subset_right.trans hφC) e1'
-    (ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using e2))
-  rw [nonlocalForm_const_mul_right, abs_mul, abs_of_nonneg (inv_nonneg.2 hN.le),
-    inv_mul_le_iff₀ hN] at key
-  linarith
+  obtain ⟨B, hB, h⟩ := hu.exists_abs_nonlocalForm_le_of_sq_le hs hK hΩ hC hCΩ
+  refine ⟨B, hB, fun φ hφ hφC N hN h2 hen ↦ h φ hφ hφC N hN ?_ (hφ.integral_sq_sub.trans_le
+    (pow_le_pow_left₀ ENNReal.toReal_nonneg (ENNReal.toReal_le_of_le_ofReal hN.le hen) 2))⟩
+  rw [L2Convergence.integral_sq_eq_sq_toReal_eLpNorm_two hφ.memLp]
+  exact pow_le_pow_left₀ ENNReal.toReal_nonneg (ENNReal.toReal_le_of_le_ofReal hN.le h2) 2
 
 /-- `|∫ f ψ| ≤ ‖f‖_{L²(C)} ‖ψ‖_{L²}` for `ψ` supported in `C`. -/
 theorem abs_integral_mul_le_of_support {C : Set E} (hf : MemLp f 2 (volume.restrict C))
-    (hψ : AEStronglyMeasurable ψ volume) (hψC : ∀ x ∉ C, ψ x = 0) {N : ℝ} (hN : 0 ≤ N)
+    (_hψ : AEStronglyMeasurable ψ volume) (hψC : ∀ x ∉ C, ψ x = 0) {N : ℝ} (hN : 0 ≤ N)
     (h : eLpNorm ψ 2 volume ≤ ENNReal.ofReal N) :
     |∫ x, f x * ψ x| ≤ (eLpNorm f 2 (volume.restrict C)).toReal * N := by
-  have e : ∫ x, f x * ψ x = ∫ x in C, f x * ψ x :=
-    (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by simp [hψC x hx]).symm
-  have h1 : ‖∫ x in C, f x * ψ x‖ₑ ≤ eLpNorm f 2 (volume.restrict C) * ENNReal.ofReal N := by
-    calc _ ≤ ∫⁻ x in C, ‖f x * ψ x‖ₑ := eNorm_integral_le_lintegral_eNorm _
-      _ = eLpNorm (fun x ↦ f x * ψ x) 1 (volume.restrict C) :=
-          (eLpNorm_one_eq_lintegral_eNorm (hf.aestronglyMeasurable.mul hψ.restrict)).symm
-      _ ≤ eLpNorm f 2 (volume.restrict C) * eLpNorm ψ 2 (volume.restrict C) :=
-          eLpNorm_smul_le_mul_eLpNorm hf.aestronglyMeasurable hψ.restrict
-      _ ≤ _ := by
-          gcongr
-          exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans h
-  rw [e, ← Real.norm_eq_abs, ← toReal_eNorm]
-  refine (ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top ENNReal.ofReal_ne_top)
-    h1).trans_eq ?_
-  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hN]
+  have hψ2 : MemLp ψ 2 volume :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (h.trans_lt ENNReal.ofReal_lt_top)
+  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := C) fun x hx ↦ by simp [hψC x hx]]
+  refine (L2Convergence.abs_integral_mul_le hf (hψ2.restrict C)).trans ?_
+  gcongr
+  exact ENNReal.toReal_le_of_le_ofReal hN
+    ((eLpNorm_mono_measure _ Measure.restrict_le_self).trans h)
 
 /-- **Approximation by smooth test functions** in the norm of `H^s`, with supports in a fixed
 neighbourhood of the support. -/
@@ -321,12 +311,8 @@ theorem IsNonlocalTest.exists_contDiff_close (hφ : IsNonlocalTest s Ω φ) {δ 
     ((h2.eventually (ge_mem_nhds hN')).and (hη.eventually (ge_mem_nhds hδ)))).exists
   set ψ := (η n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ
   have hloc := hφ.memLp.locallyIntegrable one_le_two
-  have hsupp : tsupport ψ ⊆ cthickening δ (tsupport φ) := by
-    refine closure_minimal ((support_convolution_subset _).trans ?_) isClosed_cthickening
-    rintro _ ⟨a, ha, b, hb, rfl⟩
-    refine mem_cthickening_of_dist_le _ b δ _ (subset_tsupport φ hb) ?_
-    rw [(η n).support_normed_eq, mem_ball_zero_iff] at ha
-    simpa [dist_eq_norm] using ha.le.trans hn3
+  have hsupp := PDEResLib.SmoothTestFunctionDensity.tsupport_normed_convolution_subset
+    (μ := volume) (η n) φ hn3
   have hsm : ContDiff ℝ ∞ ψ := (η n).hasCompactSupport_normed.contDiff_convolution_left _
     (η n).contDiff_normed hloc
   have hcomp : HasCompactSupport ψ :=
@@ -351,9 +337,7 @@ theorem isNonlocalWeakSol_of_contDiff (hs : 0 < s) (hK : IsNonlocalKernel s lam 
   have hfC := hf _ hδΩ hC
   obtain ⟨B, hB, hform⟩ := hu.exists_abs_nonlocalForm_le hs hK hΩ hC hδΩ
   set F := (eLpNorm f 2 (volume.restrict (cthickening δ (tsupport φ)))).toReal
-  have hF : 0 ≤ F := ENNReal.toReal_nonneg
-  have key : ∀ N : ℝ, 0 < N → |nonlocalForm K u φ - ∫ x, f x * φ x| ≤ (B + F) * N := by
-    intro N hN
+  have key (N : ℝ) (hN : 0 < N) : |nonlocalForm K u φ - ∫ x, f x * φ x| ≤ (B + F) * N := by
     obtain ⟨ψ, hψ, hψt, hψs, h1, h2⟩ := hφ.exists_contDiff_close hδ hδΩ hN
     have hsupp : tsupport (ψ - φ) ⊆ cthickening δ (tsupport φ) :=
       (tsupport_sub ψ φ).trans (union_subset hψs (self_subset_cthickening _))
@@ -361,23 +345,18 @@ theorem isNonlocalWeakSol_of_contDiff (hs : 0 < s) (hK : IsNonlocalKernel s lam 
     have e2 := abs_integral_mul_le_of_support hfC (hψt.sub hφ).memLp.aestronglyMeasurable
       (fun x hx ↦ image_eq_zero_of_notMem_tsupport fun h ↦ hx (hsupp h)) hN.le h1
     have i {χ : E → ℝ} (hχ : IsNonlocalTest s Ω χ)
-        (hχC : tsupport χ ⊆ cthickening δ (tsupport φ)) : Integrable fun x ↦ f x * χ x := by
-      refine (integrableOn_iff_integrable_of_support_subset
-        (s := cthickening δ (tsupport φ)) fun x hx ↦ ?_).1
-          (hfC.integrable_mul (hχ.memLp.restrict _))
-      by_contra hx'
-      exact hx (by simp [image_eq_zero_of_notMem_tsupport fun h ↦ hx' (hχC h)])
-    have e3 : ∫ x, f x * (ψ - φ) x = (∫ x, f x * ψ x) - ∫ x, f x * φ x := by
-      rw [← integral_sub (i hψt hψs) (i hφ (self_subset_cthickening _))]
-      simp only [Pi.sub_apply, mul_sub]
-    rw [nonlocalForm_sub_right hs hK hu hΩ hψt hφ, h ψ hψ hψt.compact hψt.subset] at e1
-    rw [e3] at e2
-    rw [abs_le] at e1 e2 ⊢
-    constructor <;> linarith [e1.1, e1.2, e2.1, e2.2]
-  refine sub_eq_zero.1 (abs_nonpos_iff.1 (le_of_forall_pos_le_add fun ε hε ↦ ?_))
-  have hBF : 0 < B + F + 1 := by positivity
-  refine (key (ε / (B + F + 1)) (by positivity)).trans ?_
-  rw [zero_add, ← mul_div_assoc, div_le_iff₀ hBF]
-  nlinarith
+        (hχC : tsupport χ ⊆ cthickening δ (tsupport φ)) : Integrable fun x ↦ f x * χ x :=
+      (integrableOn_iff_integrable_of_support_subset ((Function.support_mul_subset_right _ _).trans
+        ((subset_tsupport χ).trans hχC))).1 (hfC.integrable_mul (hχ.memLp.restrict _))
+    simp only [Pi.sub_apply, mul_sub] at e2
+    rw [integral_sub (i hψt hψs) (i hφ (self_subset_cthickening _)), abs_sub_comm] at e2
+    rw [nonlocalForm_sub_right hs hK hu hΩ hψt hφ, h ψ hψ hψt.compact hψt.subset,
+      abs_sub_comm] at e1
+    linarith [abs_sub_le (nonlocalForm K u φ) (∫ x, f x * ψ x) (∫ x, f x * φ x),
+      abs_sub_comm (∫ x, f x * ψ x) (∫ x, f x * φ x)]
+  have hlim : Tendsto (fun N : ℝ ↦ (B + F) * N) (𝓝[>] 0) (𝓝 0) := by
+    simpa using ((tendsto_id (x := 𝓝 (0 : ℝ))).const_mul (B + F)).mono_left
+      (nhdsWithin_le_nhds (s := Ioi 0))
+  exact sub_eq_zero.1 (abs_nonpos_iff.1 (ge_of_tendsto hlim (eventually_mem_nhdsWithin.mono key)))
 
 end EllipticRegularity

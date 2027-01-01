@@ -45,10 +45,10 @@ theorem exists_isNonlocalElliptic_fracLaplacian (hd : 0 < d) {s₀ : ℝ} (hs₀
   refine ⟨k / 2, K / 2, by positivity, by linarith, fun s hs hs1 Ω ↦ ?_⟩
   obtain ⟨h1, h2⟩ := h s hs hs1
   simp only [fracLaplacian_eq_neg_linearNonlocal]
-  refine isNonlocalElliptic_linearNonlocal hd (by linarith) (by linarith) (by positivity)
-    (by linarith) (fun x _ ↦ (measurable_nlKernel _).const_mul _) (fun x _ y ↦ ?_) fun x _ y ↦ ?_
-  · exact mul_le_mul_of_nonneg_right (by linarith) (nlKernel_nonneg _ y)
-  · exact mul_le_mul_of_nonneg_right (by linarith) (nlKernel_nonneg _ y)
+  exact isNonlocalElliptic_linearNonlocal hd (by linarith) (by linarith) (by positivity)
+    (by linarith) (fun x _ ↦ (measurable_nlKernel _).const_mul _)
+    (fun x _ y ↦ mul_le_mul_of_nonneg_right (by linarith) (nlKernel_nonneg _ y))
+    fun x _ y ↦ mul_le_mul_of_nonneg_right (by linarith) (nlKernel_nonneg _ y)
 
 /-- The fractional Laplacian of `0` vanishes. -/
 theorem fracLaplacian_zero_apply (s : ℝ) (x : E) : fracLaplacian s (0 : E → ℝ) x = 0 :=

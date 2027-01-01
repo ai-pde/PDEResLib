@@ -1,5 +1,6 @@
 import Mathlib.MeasureTheory.Group.LIntegral
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import PDEResLib.EllipticRegularity.Foundations.Geometry.Cylinders
 
 /-!
 # Functions with small averages over shrinking sets
@@ -29,20 +30,14 @@ private theorem measure_mul_setLIntegral_le {g : X → ℝ≥0∞} (hg : Measura
     μ Q * ∫⁻ y in closedBall z₀ δ, g y ∂μ ≤ μ Q * (e * μ (closedBall z₀ (2 * δ))) := by
   have h1 : ∀ w ∈ Q, ∫⁻ y in closedBall z₀ δ, g y ∂μ ≤
       ∫⁻ z in closedBall z₀ (2 * δ), g (z + w) ∂μ := fun w hw ↦ by
-    rw [← lintegral_indicator isClosed_closedBall.measurableSet,
-      ← lintegral_indicator isClosed_closedBall.measurableSet,
-      ← lintegral_add_right_eq_self ((closedBall z₀ δ).indicator g) w]
-    refine lintegral_mono fun z ↦ ?_
-    by_cases hz : z + w ∈ closedBall z₀ δ
-    · have h2 : z ∈ closedBall z₀ (2 * δ) := by
-        rw [mem_closedBall_iff_norm] at hz ⊢
-        have h3 := mem_closedBall_zero_iff.1 (hQ hw)
-        have h4 : z - z₀ = z + w - z₀ - w := by abel
-        rw [h4]
-        linarith [norm_sub_le (z + w - z₀) w]
-      rw [indicator_of_mem hz, indicator_of_mem h2]
-    · rw [indicator_of_notMem hz]
-      exact zero_le
+    rw [← (measurePreserving_add_right μ w).setLIntegral_comp_preimage
+      isClosed_closedBall.measurableSet hg]
+    refine lintegral_mono_set fun z hz ↦ ?_
+    rw [mem_preimage, mem_closedBall_iff_norm] at hz
+    have h3 := mem_closedBall_zero_iff.1 (hQ hw)
+    have h4 : z - z₀ = z + w - z₀ - w := by abel
+    rw [mem_closedBall_iff_norm, h4]
+    linarith [norm_sub_le (z + w - z₀) w]
   have hm : Measurable fun p : X × X ↦ g (p.2 + p.1) :=
     hg.comp (measurable_snd.add measurable_fst)
   calc μ Q * ∫⁻ y in closedBall z₀ δ, g y ∂μ =
@@ -85,15 +80,8 @@ theorem ae_eq_zero_of_averages_tendsto_zero {g : X → ℝ≥0∞} (hg : Measura
       ((measure_mono (hQ n)).trans_lt measure_closedBall_lt_top).ne
     rw [h2r, ENNReal.div_mul_cancel hV0 hVt] at h1
     exact (ENNReal.mul_le_mul_iff_right (hQ0 n) hfin).1 h1
-  rw [ae_restrict_iff' hS.measurableSet]
-  refine ae_iff.2 (measure_null_of_locally_null _ fun x hx ↦ ?_)
-  obtain ⟨hxS, -⟩ : x ∈ S ∧ ¬g x = 0 := by simpa using hx
-  obtain ⟨r, hr, h0⟩ := hloc x hxS
-  refine ⟨_, inter_mem self_mem_nhdsWithin (mem_nhdsWithin_of_mem_nhds (closedBall_mem_nhds x hr)),
-    ?_⟩
-  have h1 := (ae_restrict_iff' isClosed_closedBall.measurableSet).1
-    ((lintegral_eq_zero_iff hg).1 h0)
-  refine measure_mono_null (fun y hy ↦ ?_) (ae_iff.1 h1)
-  exact fun h2 ↦ hy.1 fun _ ↦ h2 hy.2
+  refine ae_restrict_of_forall_nhds hS.measurableSet fun x hx ↦ ?_
+  obtain ⟨r, hr, h0⟩ := hloc x hx
+  exact ⟨_, closedBall_mem_nhds x hr, (lintegral_eq_zero_iff hg).1 h0⟩
 
 end EllipticRegularity

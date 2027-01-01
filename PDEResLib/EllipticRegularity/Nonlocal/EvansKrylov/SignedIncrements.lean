@@ -73,12 +73,12 @@ theorem integrable_posPart_secondDiff_sub (hu : Continuous u)
     (hx : Integrable fun y ↦ secondDiff u x y * nlKernel d σ y)
     (hx' : Integrable fun y ↦ secondDiff u x' y * nlKernel d σ y) :
     Integrable fun y ↦ max (secondDiff u x y - secondDiff u x' y) 0 * nlKernel d σ y := by
-  refine (integrable_abs_secondDiff_sub hx hx').mono' ?_ (.of_forall fun y ↦ ?_)
-  · have h := fun x ↦ (continuous_secondDiff hu).comp (Continuous.prodMk_right x)
-    exact ((((h x).sub (h x')).max continuous_const).measurable.mul
-      (measurable_nlKernel σ)).aestronglyMeasurable
-  · rw [Real.norm_of_nonneg (mul_nonneg (le_max_right _ _) (nlKernel_nonneg σ y))]
-    exact mul_le_mul_of_nonneg_right (max_le (le_abs_self _) (abs_nonneg _)) (nlKernel_nonneg σ y)
+  have h := fun x ↦ (continuous_secondDiff hu).comp (Continuous.prodMk_right x)
+  refine (integrable_abs_secondDiff_sub hx hx').mono' ((((h x).sub (h x')).max
+    continuous_const).measurable.mul (measurable_nlKernel σ)).aestronglyMeasurable
+      (.of_forall fun y ↦ ?_)
+  rw [Real.norm_of_nonneg (mul_nonneg (le_max_right _ _) (nlKernel_nonneg σ y))]
+  exact mul_le_mul_of_nonneg_right (max_le (le_abs_self _) (abs_nonneg _)) (nlKernel_nonneg σ y)
 
 /-- The positive parts of the increments are integrable against weights. -/
 theorem IsJumpWeight.integrable_posPart (hw : IsJumpWeight σ c w) (hu : Continuous u)
@@ -106,25 +106,14 @@ theorem setIntegral_abs_eq_signedIncrement_add (hσ : σ ≤ 2) (hu : Continuous
       (hw.integrable_posPart hu hx' hx).integrableOn]
   congr 1
   funext y
-  rw [← add_mul, modelWeight, mul_left_comm]
-  congr 1
-  rcases le_total (secondDiff u x y) (secondDiff u x' y) with h | h
-  · rw [abs_of_nonpos (by linarith), max_eq_right (by linarith), max_eq_left (by linarith)]; ring
-  · rw [abs_of_nonneg (by linarith), max_eq_left (by linarith), max_eq_right (by linarith)]; ring
+  rw [← add_mul, modelWeight, mul_left_comm, ← neg_sub (secondDiff u x y),
+    max_zero_add_max_neg_zero_eq_abs_self]
 
 /-- Splitting an integral over a ball into a smaller ball and an annulus. -/
 theorem setIntegral_ball_eq_add_annulus {h : E → ℝ} (hh : Integrable h) (hρr : ρ ≤ r) :
     ∫ y in ball (0 : E) r, h y = (∫ y in ball (0 : E) ρ, h y) + ∫ y in annulus d ρ r, h y := by
-  have hU : ball (0 : E) ρ ∪ annulus d ρ r = ball 0 r := by
-    ext y
-    simp only [annulus, mem_union, mem_inter_iff, mem_compl_iff]
-    refine ⟨fun h1 ↦ h1.elim (fun h2 ↦ ball_subset_ball hρr h2) fun h2 ↦ h2.2, fun h1 ↦ ?_⟩
-    by_cases h2 : y ∈ ball (0 : E) ρ
-    · exact Or.inl h2
-    · exact Or.inr ⟨h2, h1⟩
-  have hdisj : Disjoint (ball (0 : E) ρ) (annulus d ρ r) :=
-    Set.disjoint_left.2 fun y hy hy' ↦ (show y ∉ ball (0 : E) ρ from hy'.1) hy
-  rw [← setIntegral_union hdisj (measurableSet_annulus ρ r) hh.integrableOn hh.integrableOn, hU]
+  rw [annulus, inter_comm, ← sdiff_eq, setIntegral_sdiff measurableSet_ball hh.integrableOn
+    (ball_subset_ball hρr), add_sub_cancel]
 
 /-- Splitting the integral of the positive part into small and large displacements. -/
 theorem signedIncrement_univ_eq (hw : IsJumpWeight σ c w) (hu : Continuous u)
@@ -152,22 +141,18 @@ theorem IsPointwiseConcaveSol.signedIncrement_le (hσ : σ ≤ 2) (hl : 0 ≤ la
       Lam * signedIncrement (modelWeight d σ) univ u x' x + b := by
   refine le_of_forall_pos_le_add fun ε hε ↦ ?_
   obtain ⟨a, ha⟩ := hsol.exists_le x hx ε hε
-  have ha' := hsol.nonneg x' hx' a
   have h1 := hsol.integrable x hx
   have h2 := hsol.integrable x' hx'
-  have hm := fun x ↦ aestronglyMeasurable_secondDiff (d := d) hu.aestronglyMeasurable x
-  have hik := fun x hx ↦ integrable_mul_of_abs_le_kernel (hsol.integrable x hx) (hm x)
-    (hk a).measurable ((hk a).abs_le hσ hl)
-  have hG : Integrable fun y ↦ (secondDiff u x' y - secondDiff u x y) * nlKernel d σ y :=
-    (h2.sub h1).congr (.of_forall fun y ↦ by simp only [Pi.sub_apply]; ring)
-  have hGk : Integrable fun y ↦ (secondDiff u x' y - secondDiff u x y) * k a y :=
-    ((hik x' hx').sub (hik x hx)).congr (.of_forall fun y ↦ by simp only [Pi.sub_apply]; ring)
-  have h3 := integral_mul_le_pucciPlusFn hl hlL hG ((hm x').sub (hm x)) hGk (hk a).lower
-    (hk a).upper
-  have h4 : ∫ y, (secondDiff u x' y - secondDiff u x y) * k a y =
-      (∫ y, secondDiff u x' y * k a y) - ∫ y, secondDiff u x y * k a y := by
-    rw [← integral_sub (hik x' hx') (hik x hx)]
-    exact integral_congr_ae (.of_forall fun y ↦ by ring)
+  have hm := hu.aestronglyMeasurable (μ := volume)
+  have i1 := (hk a).integrable_secondDiff_mul hσ hl hm h1
+  have i2 := (hk a).integrable_secondDiff_mul hσ hl hm h2
+  have h3 := integral_mul_le_pucciPlusFn hl hlL
+    (g := fun y ↦ secondDiff u x' y - secondDiff u x y)
+    ((h2.sub h1).congr (.of_forall fun y ↦ (sub_mul _ _ _).symm))
+    ((aestronglyMeasurable_secondDiff hm x').sub (aestronglyMeasurable_secondDiff hm x))
+    ((i2.sub i1).congr (.of_forall fun y ↦ (sub_mul _ _ _).symm)) (hk a).lower (hk a).upper
+  simp only [sub_mul] at h3
+  rw [integral_sub i2 i1] at h3
   have h5 : (2 - σ) * ∫ y, pucciPlusFn lam Lam (secondDiff u x' y - secondDiff u x y) *
       nlKernel d σ y = Lam * signedIncrement (modelWeight d σ) univ u x' x -
         lam * signedIncrement (modelWeight d σ) univ u x x' := by
@@ -177,13 +162,8 @@ theorem IsPointwiseConcaveSol.signedIncrement_le (hσ : σ ≤ 2) (hl : 0 ≤ la
     simp only [signedIncrement, setIntegral_univ, modelWeight, mul_left_comm _ (2 - σ),
       integral_const_mul]
     rw [← mul_sub, ← h7]
-    congr 2
-    funext y
-    rw [pucciPlusFn, neg_sub]
-    ring
-  have h6 := abs_le.1 (hf a)
-  rw [h4, h5] at h3
-  linarith [h6.1, h6.2]
+    simp only [pucciPlusFn, neg_sub, sub_mul, mul_assoc]
+  linarith [abs_le.1 (hf a), hsol.nonneg x' hx' a]
 
 /-- The increments of the averages are integrals of the increments. -/
 theorem jumpAverage_sub (hw : IsJumpWeight σ c w) (hu : Continuous u)
@@ -239,19 +219,15 @@ theorem jumpAverage_sub_add_compl (hw : IsJumpWeight σ c w) (hu : Continuous u)
       (jumpAverage w D u x - jumpAverage w D u x') =
         signedIncrement w s u x x' - signedIncrement w s u x' x := by
   have hi := (jumpAverage_sub hw hu hx hx' D).1
-  have h1 := hw.integrable_posPart hu hx hx'
-  have h2 := hw.integrable_posPart hu hx' hx
   have h3 := setIntegral_union (disjoint_sdiff_left (s := D) (t := s)) hD
     hi.integrableOn hi.integrableOn
   rw [sdiff_union_of_subset hDs] at h3
   rw [(jumpAverage_sub hw hu hx hx' _).2, (jumpAverage_sub hw hu hx hx' _).2, ← h3,
-    signedIncrement, signedIncrement, ← integral_sub h1.integrableOn h2.integrableOn]
+    signedIncrement, signedIncrement, ← integral_sub (hw.integrable_posPart hu hx hx').integrableOn
+      (hw.integrable_posPart hu hx' hx).integrableOn]
   congr 1
   funext y
-  rw [← sub_mul]
-  congr 1
-  rcases le_total (secondDiff u x y) (secondDiff u x' y) with h | h
-  · rw [max_eq_right (by linarith), max_eq_left (by linarith)]; ring
-  · rw [max_eq_left (by linarith), max_eq_right (by linarith)]; ring
+  rw [← sub_mul, ← neg_sub (secondDiff u x y) (secondDiff u x' y),
+    max_zero_sub_max_neg_zero_eq_self]
 
 end EllipticRegularity

@@ -1,4 +1,5 @@
-import PDEResLib.EllipticRegularity.Foundations.Geometry.AverageMeasure
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.DecayIteration
+import PDEResLib.Toolkit.MeasureTheory.Lp.ENNRealEstimates
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Function.LpSpace.Complete
@@ -47,6 +48,26 @@ noncomputable section
 namespace EllipticRegularity
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
+
+/-- **Sequences with geometric increments in `L^s`.** If `‖p_{k+1} − p_k‖_s ≤ A λᵏ` and `p_k → q` in
+`L^s`, then `‖p_0 − q‖_s ≤ A / (1 − λ)`. -/
+theorem eLpNorm_sub_le_of_geometric {ν : Measure X} {s : ℝ≥0∞} (hs : 1 ≤ s) {p : ℕ → X → ℝ}
+    {q : X → ℝ} {A lam : ℝ≥0∞} (h : ∀ k, eLpNorm (p (k + 1) - p k) s ν ≤ A * lam ^ k)
+    (hlim : Tendsto (fun k ↦ eLpNorm (p k - q) s ν) atTop (𝓝 0)) :
+    eLpNorm (p 0 - q) s ν ≤ A * (1 - lam)⁻¹ := by
+  have key (k : ℕ) : eLpNorm (p 0 - q) s ν ≤
+      ∑ l ∈ Finset.range k, A * lam ^ l + eLpNorm (p k - q) s ν := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      refine ih.trans ?_
+      rw [Finset.sum_range_succ, add_assoc, ← sub_add_sub_cancel (p k) (p (k + 1)) q]
+      exact add_le_add le_rfl ((eLpNorm_add_le hs).trans
+        (add_le_add (eLpNorm_sub_comm (p k) _ s ν ▸ h k) le_rfl))
+  refine ge_of_tendsto' (by simpa using hlim.const_add (A * (1 - lam)⁻¹)) fun k ↦
+    (key k).trans (add_le_add ?_ le_rfl)
+  rw [← ENNReal.tsum_geometric, ← ENNReal.tsum_mul_left]
+  exact sum_le_tsum _
 
 /-- A finite-dimensional space of functions which is invariant under the scaling maps of `G`, and
 whose elements grow at most like `r^{-m}` from the cylinder `Q_r` to `Q_1`. The averages are taken
@@ -129,6 +150,55 @@ theorem exists_tendsto (hs : 1 ≤ s) {p : ℕ → X → ℝ} (hp : ∀ j, p j �
   refine h1.congr fun j ↦ eLpNorm_congr_ae ?_
   exact ((P.memLp _ (hp j)).coeFn_toLp).sub ((P.memLp _ q.property).coeFn_toLp)
 
+/-- **Consecutive approximations.** If `p_j ∈ P` approximates `u` on `Q_{2^{-j}}` up to an error
+`M 2^{-jβ}`, then on every cylinder `Q_{2^{-i}}` the differences `p_{i+k+1} − p_{i+k}` decay
+geometrically in `k`, with the ratio `2^{-(β-m)}`. -/
+theorem exists_eLpNorm_succ_sub_le (hs : 1 ≤ s) (hβ : 0 ≤ β) :
+    ∃ K : ℝ, 0 < K ∧ ∀ (M : ℝ) (u : X → ℝ) (p : ℕ → X → ℝ), 0 ≤ M → (∀ j, p j ∈ P.carrier) →
+      (∀ j, eLpNorm (u - p j) s (G.avgMeasure G.origin ((1 / 2) ^ j)) ≤
+        ENNReal.ofReal (M * ((1 / 2) ^ j) ^ β)) → ∀ i k : ℕ,
+      eLpNorm (p (i + (k + 1)) - p (i + k)) s (G.avgMeasure G.origin ((1 / 2) ^ i)) ≤
+        ENNReal.ofReal (K * M * ((1 / 2) ^ i) ^ β) *
+          ENNReal.ofReal ((1 / 2 : ℝ) ^ (β - m)) ^ k := by
+  obtain ⟨C₀, hC₀, hgrow⟩ := P.exists_growth
+  set D : ℝ := 2 ^ G.dim
+  refine ⟨C₀ * 2 ^ m * (1 + D), by positivity, fun M u p hM hp hup i k ↦ ?_⟩
+  have hr0 (j : ℕ) : (0 : ℝ) < (1 / 2) ^ j := by positivity
+  have hle {i j : ℕ} (hij : i ≤ j) : ((1 : ℝ) / 2) ^ j ≤ (1 / 2) ^ i :=
+    pow_le_pow_of_le_one (by norm_num) (by norm_num) hij
+  -- two consecutive approximations are close on the smaller cylinder
+  have hstep (j) : eLpNorm (p (j + 1) - p j) s (G.avgMeasure G.origin ((1 / 2) ^ (j + 1))) ≤
+      ENNReal.ofReal ((1 + D) * M * ((1 / 2) ^ j) ^ β) := by
+    have h1 := (CylinderGeometry.eLpNorm_avgMeasure_le hs G.origin (hr0 (j + 1)) (hle j.le_succ)
+      (u - p j)).trans (mul_le_mul_right (hup j) _)
+    rw [show ((1 : ℝ) / 2) ^ j / (1 / 2) ^ (j + 1) = 2 by rw [pow_succ]; field_simp,
+      ← ENNReal.ofReal_mul (by positivity)] at h1
+    have h2 := (hup (j + 1)).trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow (hr0 _).le (hle j.le_succ) hβ) hM))
+    rw [← sub_sub_sub_cancel_left (p j) (p (j + 1)) u]
+    refine (eLpNorm_sub_le hs).trans ((add_le_add h1 h2).trans_eq ?_)
+    rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+    congr 1
+    ring
+  -- and, by the growth condition, on every larger cylinder
+  refine (hgrow _ (P.carrier.sub_mem (hp _) (hp _)) _ _ (hr0 _) (hle (by omega))).trans
+    ((mul_le_mul_right (hstep (i + k)) _).trans_eq ?_)
+  rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_pow (by positivity),
+    ← ENNReal.ofReal_mul (by positivity)]
+  have h1 : ((1 : ℝ) / 2) ^ i / (1 / 2) ^ (i + k + 1) = 2 * 2 ^ k := by
+    rw [pow_succ, pow_add]
+    field_simp
+    rw [← mul_pow]
+    norm_num
+  have h2 : ((2 : ℝ) ^ k) ^ m * ((1 / 2) ^ k) ^ β = ((1 / 2) ^ (β - m)) ^ k := by
+    rw [← Real.rpow_pow_comm (by norm_num), ← Real.rpow_pow_comm (by norm_num), ← mul_pow,
+      Real.rpow_sub (by norm_num), one_div, Real.inv_rpow (by norm_num) m, div_inv_eq_mul,
+      mul_comm]
+  rw [h1, Real.mul_rpow (by norm_num) (by positivity), pow_add,
+    Real.mul_rpow (by positivity) (by positivity), ← h2]
+  congr 1
+  ring
+
 /-- Campanato's lemma on the unit cylinder: existence. -/
 theorem exists_approximation_unit (hs : 1 ≤ s) (hβ : 0 ≤ β) (hmβ : m < β) :
     ∃ C : ℝ, 0 < C ∧ ∀ (M : ℝ) (u : X → ℝ), 0 ≤ M →
@@ -136,128 +206,39 @@ theorem exists_approximation_unit (hs : 1 ≤ s) (hβ : 0 ≤ β) (hmβ : m < β
         eLpNorm (u - p) s (G.avgMeasure G.origin r) ≤ ENNReal.ofReal (M * r ^ β)) →
       ∃ p ∈ P.carrier, ∀ r, 0 < r → r ≤ 1 →
         eLpNorm (u - p) s (G.avgMeasure G.origin r) ≤ ENNReal.ofReal (C * M * r ^ β) := by
-  obtain ⟨C₀, hC₀, hgrow⟩ := P.exists_growth
-  set D : ℝ := 2 ^ G.dim with hD
-  have hD1 : 1 ≤ D := Real.one_le_rpow one_le_two G.dim_nonneg
+  obtain ⟨K, hK0, hstep⟩ := P.exists_eLpNorm_succ_sub_le hs hβ
+  obtain ⟨C₁, hC₁, hgeo⟩ := exists_approximation_of_geometric G hs hβ (θ := 1 / 2)
+    (by norm_num) (by norm_num)
   set lam : ℝ := (1 / 2) ^ (β - m) with hlam
   have hlam0 : 0 < lam := by positivity
-  have hlam1 : lam < 1 := Real.rpow_lt_one (by norm_num) (by norm_num) (by linarith)
-  set K : ℝ := C₀ * 2 ^ m * (1 + D) with hK
-  have hK0 : 0 < K := by positivity
-  have hsum : 0 < 1 - lam := by linarith
-  refine ⟨D * (1 + K / (1 - lam)) * 2 ^ β, by positivity, fun M u hM h ↦ ?_⟩
-  have hr0 : ∀ j : ℕ, (0 : ℝ) < (1 / 2) ^ j := fun j ↦ by positivity
-  have hr1 : ∀ j : ℕ, ((1 : ℝ) / 2) ^ j ≤ 1 := fun j ↦ pow_le_one₀ (by norm_num) (by norm_num)
+  have hsum : 0 < 1 - lam :=
+    sub_pos.2 (Real.rpow_lt_one (by norm_num) (by norm_num) (by linarith))
+  refine ⟨C₁ * (1 + K / (1 - lam)), by positivity, fun M u hM h ↦ ?_⟩
+  have hr0 (j : ℕ) : (0 : ℝ) < (1 / 2) ^ j := by positivity
+  have hr1 (j : ℕ) : ((1 : ℝ) / 2) ^ j ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
   choose p hp hup using fun j : ℕ ↦ h _ (hr0 j) (hr1 j)
-  -- two consecutive approximations are close on the smaller cylinder
-  have hstep : ∀ j, eLpNorm (p (j + 1) - p j) s (G.avgMeasure G.origin ((1 / 2) ^ (j + 1))) ≤
-      ENNReal.ofReal ((1 + D) * M * ((1 / 2) ^ j) ^ β) := by
-    intro j
-    have hle : ((1 : ℝ) / 2) ^ (j + 1) ≤ (1 / 2) ^ j :=
-      pow_le_pow_of_le_one (by norm_num) (by norm_num) j.le_succ
-    have h1 : eLpNorm (u - p j) s (G.avgMeasure G.origin ((1 / 2) ^ (j + 1))) ≤
-        ENNReal.ofReal (D * (M * ((1 / 2) ^ j) ^ β)) := by
-      refine (CylinderGeometry.eLpNorm_avgMeasure_le hs _ (hr0 _) hle _).trans ?_
-      rw [show ((1 : ℝ) / 2) ^ j / (1 / 2) ^ (j + 1) = 2 by rw [pow_succ]; field_simp,
-        ENNReal.ofReal_mul (by positivity)]
-      gcongr
-      exact hup j
-    have h2 : eLpNorm (u - p (j + 1)) s (G.avgMeasure G.origin ((1 / 2) ^ (j + 1))) ≤
-        ENNReal.ofReal (M * ((1 / 2) ^ j) ^ β) := by
-      refine (hup (j + 1)).trans (ENNReal.ofReal_le_ofReal ?_)
-      gcongr
-    have h3 : p (j + 1) - p j = (u - p j) - (u - p (j + 1)) := by abel
-    rw [h3]
-    refine (eLpNorm_sub_le hs).trans ((add_le_add h1 h2).trans ?_)
-    rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
-    exact ENNReal.ofReal_le_ofReal (by linarith)
-  -- and, by the growth condition, on every larger cylinder
-  have hdiff : ∀ i k, eLpNorm (p (i + k + 1) - p (i + k)) s (G.avgMeasure G.origin ((1 / 2) ^ i)) ≤
-      ENNReal.ofReal (K * M * ((1 / 2) ^ i) ^ β * lam ^ k) := by
-    intro i k
-    have hle : ((1 : ℝ) / 2) ^ (i + k + 1) ≤ (1 / 2) ^ i :=
-      pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
-    refine (hgrow _ (P.carrier.sub_mem (hp _) (hp _)) _ _ (hr0 _) hle).trans ?_
-    refine (mul_le_mul_right (hstep (i + k)) _).trans ?_
-    rw [← ENNReal.ofReal_mul (by positivity)]
-    refine ENNReal.ofReal_le_ofReal (le_of_eq ?_)
-    have h1 : ((1 : ℝ) / 2) ^ i / (1 / 2) ^ (i + k + 1) = 2 * 2 ^ k := by
-      rw [pow_succ, pow_add]
-      field_simp
-      rw [← mul_pow]
-      norm_num
-    have h2 : ((2 : ℝ) ^ k) ^ m * ((1 / 2) ^ k) ^ β = lam ^ k := by
-      rw [hlam, ← Real.rpow_pow_comm (by norm_num), ← Real.rpow_pow_comm (by norm_num), ← mul_pow,
-        Real.rpow_sub (by norm_num), one_div, Real.inv_rpow (by norm_num) m, div_inv_eq_mul,
-        mul_comm]
-    rw [h1, Real.mul_rpow (by norm_num) (by positivity), pow_add,
-      Real.mul_rpow (by positivity) (by positivity), ← h2]
-    ring
-  obtain ⟨q, hq, hlim⟩ := P.exists_tendsto hs hp hlam0.le hlam1 (K := K * M) fun j ↦ by
-    simpa using hdiff 0 j
-  refine ⟨q, hq, ?_⟩
+  have hdiff := hstep M u p hM hp hup
+  obtain ⟨q, hq, hlim⟩ := P.exists_tendsto hs hp hlam0.le (sub_pos.1 hsum) (K := K * M) fun j ↦ by
+    simpa [ENNReal.ofReal_mul (mul_nonneg hK0.le hM), ENNReal.ofReal_pow hlam0.le] using hdiff 0 j
   -- the limit is close to every approximation
-  have hpq : ∀ i, eLpNorm (p i - q) s (G.avgMeasure G.origin ((1 / 2) ^ i)) ≤
-      ENNReal.ofReal (K / (1 - lam) * M * ((1 / 2) ^ i) ^ β) := by
-    intro i
-    have hpart : ∀ k, eLpNorm (p (i + k) - p i) s (G.avgMeasure G.origin ((1 / 2) ^ i)) ≤
-        ENNReal.ofReal (K * M * ((1 / 2) ^ i) ^ β * ∑ l ∈ Finset.range k, lam ^ l) := by
-      intro k
-      induction k with
-      | zero => simp
-      | succ k ih =>
-        have h1 : p (i + (k + 1)) - p i = (p (i + k + 1) - p (i + k)) + (p (i + k) - p i) := by
-          rw [← add_assoc]; abel
-        rw [h1, Finset.sum_range_succ, mul_add, add_comm (_ * ∑ l ∈ _, _),
-          ENNReal.ofReal_add (by positivity) (mul_nonneg (by positivity)
-            (Finset.sum_nonneg fun l _ ↦ pow_nonneg hlam0.le l))]
-        exact (eLpNorm_add_le hs).trans
-          (add_le_add (hdiff i k) ih)
-    have hlim' : Tendsto (fun k ↦ ENNReal.ofReal ((1 / (1 / 2) ^ i) ^ G.dim) *
-        eLpNorm (p (i + k) - q) s (G.avgMeasure G.origin 1) +
-        ENNReal.ofReal (K / (1 - lam) * M * ((1 / 2) ^ i) ^ β)) atTop
-        (𝓝 (ENNReal.ofReal (K / (1 - lam) * M * ((1 / 2) ^ i) ^ β))) := by
-      have h1 := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal ((1 / (1 / 2) ^ i) ^ G.dim))
-        (hlim.comp (tendsto_add_atTop_nat i)) (.inr ENNReal.ofReal_ne_top)
-      have h2 := h1.add_const (ENNReal.ofReal (K / (1 - lam) * M * ((1 / 2) ^ i) ^ β))
-      simpa [Function.comp_def, add_comm] using h2
-    refine ge_of_tendsto' hlim' fun k ↦ ?_
-    have h1 : p i - q = (p (i + k) - q) - (p (i + k) - p i) := by abel
-    rw [h1]
-    refine (eLpNorm_sub_le hs).trans (add_le_add
-      (CylinderGeometry.eLpNorm_avgMeasure_le hs _ (hr0 i) (hr1 i) _) ((hpart k).trans ?_))
-    refine ENNReal.ofReal_le_ofReal ?_
-    have h2 : ∑ l ∈ Finset.range k, lam ^ l ≤ (1 - lam)⁻¹ :=
-      (summable_geometric_of_lt_one hlam0.le hlam1).sum_le_tsum _ (fun _ _ ↦ by positivity)
-        |>.trans_eq (tsum_geometric_of_lt_one hlam0.le hlam1)
-    calc _ ≤ K * M * ((1 / 2) ^ i) ^ β * (1 - lam)⁻¹ := by gcongr
-      _ = _ := by ring
-  intro r hr hr1'
-  obtain ⟨i, hi1, hi2⟩ := exists_nat_pow_near_of_lt_one hr hr1' (y := (1 : ℝ) / 2) (by norm_num)
-    (by norm_num)
-  have hratio : (1 / 2) ^ i / r ≤ 2 := by
-    rw [div_le_iff₀ hr]
-    rw [pow_succ] at hi1
-    linarith
-  have h1 : eLpNorm (u - q) s (G.avgMeasure G.origin ((1 / 2) ^ i)) ≤
-      ENNReal.ofReal ((1 + K / (1 - lam)) * M * ((1 / 2) ^ i) ^ β) := by
-    have h2 : u - q = (u - p i) + (p i - q) := by abel
-    rw [h2]
-    refine (eLpNorm_add_le hs).trans
-      ((add_le_add (hup i) (hpq i)).trans ?_)
+  have key (i : ℕ) : eLpNorm (u - q) s (G.avgMeasure G.origin ((1 / 2) ^ i * 1)) ≤
+      ENNReal.ofReal ((1 + K / (1 - lam)) * M * ((1 / 2) ^ β) ^ i) := by
+    have hpq := eLpNorm_sub_le_of_geometric hs (p := fun k ↦ p (i + k)) (hdiff i)
+      (PDEResLib.tendsto_zero_of_le_const_mul ENNReal.ofReal_ne_top
+        (hlim.comp (tendsto_add_atTop_nat i))
+        (.of_forall fun k ↦ by
+          simpa [add_comm] using
+            CylinderGeometry.eLpNorm_avgMeasure_le hs G.origin (hr0 i) (hr1 i) (p (i + k) - q)))
+    rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ hlam0.le, ← ENNReal.ofReal_inv_of_pos hsum,
+      ← ENNReal.ofReal_mul (by positivity)] at hpq
+    rw [mul_one, Real.rpow_pow_comm (by norm_num), ← sub_add_sub_cancel u (p i) q]
+    refine (eLpNorm_add_le hs).trans ((add_le_add (hup i) hpq).trans_eq ?_)
     rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
-    exact ENNReal.ofReal_le_ofReal (by linarith)
-  refine (CylinderGeometry.eLpNorm_avgMeasure_le hs _ hr hi2 _).trans ?_
-  refine (mul_le_mul_right h1 _).trans ?_
-  rw [← ENNReal.ofReal_mul (by positivity)]
-  refine ENNReal.ofReal_le_ofReal ?_
-  have h3 : ((1 / 2 : ℝ) ^ i / r) ^ G.dim ≤ D :=
-    Real.rpow_le_rpow (by positivity) hratio G.dim_nonneg
-  have h4 : ((1 / 2 : ℝ) ^ i) ^ β ≤ 2 ^ β * r ^ β := by
-    rw [← Real.mul_rpow (by norm_num) hr.le]
-    exact Real.rpow_le_rpow (by positivity) ((div_le_iff₀ hr).1 hratio) hβ
-  calc _ ≤ D * ((1 + K / (1 - lam)) * M * (2 ^ β * r ^ β)) := by gcongr
-    _ = _ := by ring
+    ring_nf
+  refine ⟨q, hq, fun r hr hr1' ↦ ?_⟩
+  obtain ⟨_, rfl, h⟩ := hgeo {q} G.origin 1 ((1 + K / (1 - lam)) * M) u one_pos (by positivity)
+    (fun i ↦ ⟨q, rfl, key i⟩) r hr hr1'
+  simpa [mul_assoc] using h
 
 /-- A function of the space whose averages over `Q_r(o)` decay like `r^β`, `β > m`, vanishes. -/
 theorem eq_zero_of_decay (hs : 1 ≤ s) (hmβ : m < β) {q : X → ℝ} (hq : q ∈ P.carrier) {M : ℝ}
@@ -266,20 +247,16 @@ theorem eq_zero_of_decay (hs : 1 ≤ s) (hmβ : m < β) {q : X → ℝ} (hq : q 
   obtain ⟨C, hC, hgrow⟩ := P.exists_growth
   refine P.eq_zero_of_ae q hq ?_
   have hlim : Tendsto (fun r : ℝ ↦ ENNReal.ofReal (C * M * r ^ (β - m))) (𝓝[>] 0) (𝓝 0) := by
-    have h1 : Tendsto (fun r : ℝ ↦ r ^ (β - m)) (𝓝[>] 0) (𝓝 0) := by
-      have h2 := (Real.continuousAt_rpow_const 0 (β - m) (.inr (by linarith))).tendsto
-      rw [Real.zero_rpow (by linarith)] at h2
-      exact h2.mono_left nhdsWithin_le_nhds
-    simpa using ENNReal.tendsto_ofReal (h1.const_mul (C * M))
-  have h0 : eLpNorm q s (G.avgMeasure G.origin 1) ≤ 0 := by
-    refine ge_of_tendsto hlim ?_
-    filter_upwards [Ioc_mem_nhdsGT (zero_lt_one' ℝ)] with r hr
-    refine (hgrow q hq r 1 hr.1 hr.2).trans ((mul_le_mul_right (h r hr.1 hr.2) _).trans_eq ?_)
-    have hr0 := hr.1
-    rw [← ENNReal.ofReal_mul (by positivity), one_div, Real.inv_rpow hr0.le, Real.rpow_sub hr0]
-    congr 1
-    field_simp
-  exact (eLpNorm_eq_zero_iff (zero_lt_one.trans_le hs).ne').1 (le_antisymm h0 bot_le)
+    have h1 := (Real.continuousAt_rpow_const 0 (β - m) (.inr (by linarith))).tendsto
+    rw [Real.zero_rpow (by linarith)] at h1
+    simpa using ENNReal.tendsto_ofReal ((h1.mono_left nhdsWithin_le_nhds).const_mul (C * M))
+  refine (eLpNorm_eq_zero_iff (zero_lt_one.trans_le hs).ne').1
+    (le_antisymm (ge_of_tendsto hlim ?_) bot_le)
+  filter_upwards [Ioc_mem_nhdsGT (zero_lt_one' ℝ)] with r ⟨hr0, hr1⟩
+  refine (hgrow q hq r 1 hr0 hr1).trans ((mul_le_mul_right (h r hr0 hr1) _).trans_eq ?_)
+  rw [← ENNReal.ofReal_mul (by positivity), one_div, Real.inv_rpow hr0.le, Real.rpow_sub hr0]
+  congr 1
+  field_simp
 
 /-- **Campanato's lemma.** If on every cylinder `Q_r(z)`, `r ≤ R`, some element of `P` approximates
 `u` up to an error `M (r/R)^β` with `β > m`, then exactly one element of `P` approximates `u` at all

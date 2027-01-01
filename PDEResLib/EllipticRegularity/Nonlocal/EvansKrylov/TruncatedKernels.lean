@@ -123,29 +123,23 @@ theorem abs_farSource_sub_le [Nonempty ι] (hd : 0 < d) (hσ0 : 0 < σ) (hσ : �
   rw [neg_sub_neg, abs_sub_comm]
   refine abs_iInf_sub_iInf_le fun i ↦ ?_
   have hm := fun x ↦ aestronglyMeasurable_secondDiff hv.aestronglyMeasurable x
-  have h1 := ((hk i).integrable_mul_farKernel hd hσ0 hσ hl hε (hm x)
+  have hi (x : E) := ((hk i).integrable_mul_farKernel hd hσ0 hσ hl hε (hm x)
     (abs_secondDiff_le_four_mul hvA x)).1
-  have h2 := ((hk i).integrable_mul_farKernel hd hσ0 hσ hl hε (hm x')
-    (abs_secondDiff_le_four_mul hvA x')).1
-  have h3 : ∀ y, |secondDiff v x y - secondDiff v x' y| ≤ 4 * B * ‖x - x'‖ ^ α := fun y ↦ by
-    have g1 := hvB (x + y) (x' + y)
-    have g2 := hvB (x - y) (x' - y)
-    have g3 := hvB x x'
-    rw [add_sub_add_right_eq_sub] at g1
-    rw [sub_sub_sub_cancel_right] at g2
-    rw [abs_le] at g1 g2 g3 ⊢
-    simp only [secondDiff]
-    constructor <;> linarith
-  have h4 := ((hk i).integrable_mul_farKernel hd hσ0 hσ hl hε ((hm x).sub (hm x')) h3).2
-  have h5 : ∫ y, (secondDiff v x y - secondDiff v x' y) * farKernel σ lam ε (k i) y =
-      (∫ y, secondDiff v x y * farKernel σ lam ε (k i) y) -
-        ∫ y, secondDiff v x' y * farKernel σ lam ε (k i) y := by
-    rw [← integral_sub h1 h2]
-    simp only [sub_mul]
-  simp only [Pi.sub_apply, h5] at h4
-  have h6 := hf i
-  rw [abs_le] at h4 h6 ⊢
-  constructor <;> linarith
+  have h4 := ((hk i).integrable_mul_farKernel hd hσ0 hσ hl hε ((hm x).sub (hm x'))
+    (abs_secondDiff_sub_secondDiff_le hvB x x')).2
+  simp only [Pi.sub_apply, sub_mul (secondDiff _ _ _)] at h4
+  rw [integral_sub (hi x) (hi x')] at h4
+  rw [add_sub_add_comm]
+  exact (abs_add_le _ _).trans ((add_le_add h4 (hf i)).trans_eq (by ring))
+
+/-- The extremal operator with `λ = Λ` is the integral against the kernel `(2 − σ) λ |y|^{−d−σ}`. -/
+private theorem nonlocalPucciPlus_eq_integral (σ lam : ℝ) (T : E → ℝ) (x : E) :
+    nonlocalPucciPlus σ lam lam T x =
+      ∫ y, secondDiff T x y * ((2 - σ) * lam * nlKernel d σ y) := by
+  rw [nonlocalPucciPlus_eq, ← integral_const_mul]
+  refine integral_congr_ae (.of_forall fun y ↦ ?_)
+  simp only [pucciPlusFn, ← mul_sub, max_zero_sub_max_neg_zero_eq_self]
+  ring
 
 open Classical in
 /-- **The value of the truncated concave operator** at a function which agrees with `v` away from a
@@ -157,36 +151,23 @@ private theorem concaveNonlocal_truncatedKernel [Nonempty ι] (hd : 0 < d) (hσ0
     (hTv : ∀ y : E, ε ≤ ‖y‖ → secondDiff T x y = secondDiff v x y) :
     concaveNonlocal (fun i ↦ truncatedKernel σ lam ε (k i)) f T x =
       nonlocalPucciPlus σ lam lam T x - farSource σ lam ε k f v x := by
-  have hTi := hT.integrable hd hσ0 hσ
   have hf := fun i ↦ (hk i).integrable_mul_farKernel hd hσ0 hσ.le hl hε
     (aestronglyMeasurable_secondDiff hv.aestronglyMeasurable x) (abs_secondDiff_le_four_mul hvA x)
-  have h1 : ∀ i, ∫ y, secondDiff T x y * truncatedKernel σ lam ε (k i) y =
-      nonlocalPucciPlus σ lam lam T x + ∫ y, secondDiff v x y * farKernel σ lam ε (k i) y :=
-    fun i ↦ by
-      rw [nonlocalPucciPlus_eq, ← integral_const_mul, ← integral_add ?_ (hf i).1]
-      · refine integral_congr_ae (.of_forall fun y ↦ ?_)
-        have g1 : pucciPlusFn lam lam (secondDiff T x y) = lam * secondDiff T x y := by
-          rw [pucciPlusFn, ← mul_sub]
-          congr 1
-          exact max_zero_sub_eq_self _
-        simp only [g1, truncatedKernel, farKernel]
-        split_ifs with h
-        · ring
-        · rw [hTv y (not_lt.1 h)]
-          ring
-      · refine (hTi.const_mul ((2 - σ) * lam)).congr (.of_forall fun y ↦ ?_)
-        have g1 : pucciPlusFn lam lam (secondDiff T x y) = lam * secondDiff T x y := by
-          rw [pucciPlusFn, ← mul_sub]
-          congr 1
-          exact max_zero_sub_eq_self _
-        simp only [g1]
-        ring
+  have h1 (i : ι) : ∫ y, secondDiff T x y * truncatedKernel σ lam ε (k i) y =
+      nonlocalPucciPlus σ lam lam T x + ∫ y, secondDiff v x y * farKernel σ lam ε (k i) y := by
+    rw [nonlocalPucciPlus_eq_integral, ← integral_add (((hT.integrable hd hσ0 hσ).const_mul
+      ((2 - σ) * lam)).congr (.of_forall fun y ↦ mul_left_comm _ _ _)) (hf i).1]
+    refine integral_congr_ae (.of_forall fun y ↦ ?_)
+    simp only [truncatedKernel, farKernel]
+    split_ifs with h
+    · ring
+    · rw [hTv y (not_lt.1 h)]
+      ring
   have hbdd : BddBelow (range fun i ↦
       (∫ y, secondDiff v x y * farKernel σ lam ε (k i) y) + f i x) := by
     obtain ⟨b, hb⟩ := hb
-    refine ⟨-((2 - σ) * Lam * farKernelMass d σ ε * (4 * A)) + b, ?_⟩
-    rintro _ ⟨i, rfl⟩
-    exact add_le_add (abs_le.1 (hf i).2).1 (hb (mem_range_self i))
+    exact ⟨_, forall_mem_range.2 fun i ↦
+      add_le_add (abs_le.1 (hf i).2).1 (hb (mem_range_self i))⟩
   simp only [concaveNonlocal, h1, farSource, sub_neg_eq_add, add_assoc]
   exact (OrderIso.addLeft (nonlocalPucciPlus σ lam lam T x)).map_ciInf hbdd |>.symm
 
@@ -201,35 +182,17 @@ theorem isNonlocalViscSol_of_truncatedKernel [Nonempty ι] (hd : 0 < d) (hσ0 : 
   classical
   have hvw := hsol.1.1
   -- the test functions in small neighbourhoods
-  have key : ∀ x ∈ Ω, ∀ N : Set E, IsOpen N → x ∈ N → N ⊆ ball x ε → ∀ φ : E → ℝ,
-      ContDiffOn ℝ 2 φ N → (∃ M, ∀ y ∈ N, |φ y| ≤ M) → φ x = v x →
+  have key (x : E) (hx : x ∈ Ω) (N : Set E) (hN : IsOpen N) (hxN : x ∈ N) (hNε : N ⊆ ball x ε)
+      (φ : E → ℝ) (hφ : ContDiffOn ℝ 2 φ N) (hM : ∃ M, ∀ y ∈ N, |φ y| ≤ M) (hφx : φ x = v x) :
       concaveNonlocal (fun i ↦ truncatedKernel σ lam ε (k i)) f (N.piecewise φ v) x =
         nonlocalPucciPlus σ lam lam (N.piecewise φ v) x - farSource σ lam ε k f v x := by
-    intro x hx N hN hxN hNε φ hφ hM hφx
     refine concaveNonlocal_truncatedKernel hd hσ0 hσ hl hε hk hv hvA (hb x hx)
       (isNonlocalAdmissible_piecewise hσ0 hvw hN hxN hφ hM) fun y hy ↦ ?_
-    have m1 : x + y ∉ N := fun h ↦ by
-      have := hNε h
-      rw [mem_ball, dist_eq_norm, add_sub_cancel_left] at this
-      linarith
-    have m2 : x - y ∉ N := fun h ↦ by
-      have := hNε h
-      rw [mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg] at this
-      linarith
+    have m1 : x + y ∉ N := fun h ↦ hy.not_gt (by simpa [dist_eq_norm] using hNε h)
+    have m2 : x - y ∉ N := fun h ↦ hy.not_gt (by simpa [dist_eq_norm] using hNε h)
     simp only [secondDiff, piecewise_eq_of_notMem _ _ _ m1, piecewise_eq_of_notMem _ _ _ m2,
       piecewise_eq_of_mem _ _ _ hxN, hφx]
   have hell := isNonlocalElliptic_nonlocalPucciPlus (d := d) hd hσ0 hσ hl le_rfl Ω
-  have hmono : ∀ x ∈ Ω, ∀ T T' : E → ℝ, IsNonlocalAdmissible σ T x → IsNonlocalAdmissible σ T' x →
-      (∀ y, T y ≤ T' y) → T x = T' x →
-      nonlocalPucciPlus σ lam lam T x ≤ nonlocalPucciPlus σ lam lam T' x := by
-    intro x hx T T' hT hT' hle hxx
-    have h1 := hell x hx T T' hT hT'
-    have h2 := nonlocalPucciPlus_le_of_secondDiff_le (S := ∅) (m := 0) hd hσ0 hσ hl le_rfl
-      (hT.sub hT') .empty integrableOn_empty (fun y ↦ by
-        simp only [secondDiff]
-        linarith [hle (x + y), hle (x - y)]) (by simp)
-    rw [setIntegral_empty, mul_zero, neg_zero] at h2
-    linarith
   refine ⟨⟨hvw, hsol.1.2.1, fun x hx N hN hxN hNΩ φ hφ hM hφx hle ↦ ?_⟩,
     ⟨hvw, hsol.2.2.1, fun x hx N hN hxN hNΩ φ hφ hM hφx hle ↦ ?_⟩⟩
   all_goals
@@ -244,20 +207,14 @@ theorem isNonlocalViscSol_of_truncatedKernel [Nonempty ι] (hd : 0 < d) (hσ0 : 
     have h1 := key x hx N' hN' hxN' hN'ε φ hφ' hM' hφx
     have hxx : N'.piecewise φ v x = N.piecewise φ v x := by simp [hxN, hxN']
   · have h2 := hsol.1.2.2 x hx N' hN' hxN' (hN'N.trans hNΩ) φ hφ' hM' hφx fun y hy ↦ hle y (hN'N hy)
-    have h3 := hmono x hx _ _ hT' hT (fun y ↦ by
-      by_cases hy' : y ∈ N'
-      · simp [hy', hN'N hy']
-      · by_cases hy : y ∈ N
-        · simpa [hy, hy'] using hle y hy
-        · simp [hy, hy']) hxx
+    have h3 := hell.le_of_touch hσ.le hl hx hT' hT (piecewise_le
+      (fun y hy ↦ (piecewise_eq_of_mem _ _ _ (hN'N hy)).ge)
+      fun y _ ↦ le_piecewise (g := v) hle (fun _ _ ↦ le_rfl) y) hxx
     linarith
   · have h2 := hsol.2.2.2 x hx N' hN' hxN' (hN'N.trans hNΩ) φ hφ' hM' hφx fun y hy ↦ hle y (hN'N hy)
-    have h3 := hmono x hx _ _ hT hT' (fun y ↦ by
-      by_cases hy' : y ∈ N'
-      · simp [hy', hN'N hy']
-      · by_cases hy : y ∈ N
-        · simpa [hy, hy'] using hle y hy
-        · simp [hy, hy']) hxx.symm
+    have h3 := hell.le_of_touch hσ.le hl hx hT hT' (le_piecewise
+      (fun y hy ↦ (piecewise_eq_of_mem _ _ _ (hN'N hy)).le)
+      fun y _ ↦ piecewise_le (g := v) hle (fun _ _ ↦ le_rfl) y) hxx.symm
     linarith
 
 end EllipticRegularity

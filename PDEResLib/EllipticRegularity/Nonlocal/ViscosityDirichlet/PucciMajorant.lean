@@ -18,6 +18,7 @@ be `C²` near `x`. This notion implies the inequality for the functions touching
 * `IsPucciMajorized.add`, `IsPucciMajorized.const_mul`, `IsPucciMajorized.sum`: sums.
 * `IsPucciMajorized.of_comp_affine`: translations and dilations.
 * `isPucciMajorized_of_secondDiff_le`: functions with nonpositive second differences.
+* `nonlocalPucciPlus_le_of_secondDiff_le`: a negative upper bound of `𝓜⁺ v(x)`.
 -/
 
 open MeasureTheory Metric Set
@@ -65,14 +66,10 @@ theorem IsPucciMajorized.add (hlL : lam ≤ Lam) (h₁ : IsPucciMajorized σ lam
     IsPucciMajorized σ lam Lam (fun y ↦ ζ₁ y + ζ₂ y) x (c₁ + c₂) := by
   obtain ⟨g₁, hg₁, hle₁, hc₁⟩ := h₁
   obtain ⟨g₂, hg₂, hle₂, hc₂⟩ := h₂
-  refine ⟨fun y ↦ g₁ y + g₂ y, (hg₁.add hg₂).congr (.of_forall fun y ↦ (add_mul _ _ _).symm),
-    fun y ↦ ?_, ?_⟩
+  refine ⟨fun y ↦ g₁ y + g₂ y, by simp only [add_mul]; exact hg₁.add hg₂, fun y ↦ ?_, ?_⟩
   · have h1 := pucciPlusFn_sub_le hlL (secondDiff ζ₁ x y + secondDiff ζ₂ x y) (secondDiff ζ₂ x y)
     rw [add_sub_cancel_right] at h1
-    have h2 : secondDiff (fun y ↦ ζ₁ y + ζ₂ y) x y = secondDiff ζ₁ x y + secondDiff ζ₂ x y := by
-      simp only [secondDiff]
-      ring
-    rw [h2]
+    rw [secondDiff_add]
     linarith [hle₁ y, hle₂ y]
   · simp only [add_mul]
     rw [integral_add hg₁ hg₂]
@@ -82,12 +79,8 @@ theorem IsPucciMajorized.add (hlL : lam ≤ Lam) (h₁ : IsPucciMajorized σ lam
 theorem IsPucciMajorized.const_mul_add (h : IsPucciMajorized σ lam Lam ζ x c) {a : ℝ} (ha : 0 ≤ a)
     (b : ℝ) : IsPucciMajorized σ lam Lam (fun y ↦ a * ζ y + b) x (a * c) := by
   obtain ⟨g, hg, hle, hc⟩ := h
-  refine ⟨fun y ↦ a * g y, (hg.const_mul a).congr (.of_forall fun y ↦ (mul_assoc _ _ _).symm),
-    fun y ↦ ?_, ?_⟩
-  · have h2 : secondDiff (fun y ↦ a * ζ y + b) x y = a * secondDiff ζ x y := by
-      simp only [secondDiff]
-      ring
-    rw [h2, pucciPlusFn_mul ha]
+  refine ⟨fun y ↦ a * g y, by simpa only [mul_assoc] using hg.const_mul a, fun y ↦ ?_, ?_⟩
+  · rw [secondDiff_add_const (fun y ↦ a * ζ y), secondDiff_const_mul, pucciPlusFn_mul ha]
     exact mul_le_mul_of_nonneg_left (hle y) ha
   · simp only [mul_assoc]
     rw [integral_const_mul]
@@ -115,7 +108,6 @@ theorem IsPucciMajorized.of_comp_affine {a z : E} {r : ℝ} (hr : 0 < r)
     (h : IsPucciMajorized σ lam Lam (fun z ↦ ζ (a + r • z)) z c) :
     IsPucciMajorized σ lam Lam ζ (a + r • z) (c / r ^ σ) := by
   obtain ⟨g, hg, hle, hc⟩ := h
-  have hrσ : 0 < r ^ σ := Real.rpow_pos_of_pos hr σ
   have hrd : 0 < r ^ ((d : ℝ) + σ) := Real.rpow_pos_of_pos hr _
   have e : (fun y ↦ g (r⁻¹ • y) * nlKernel d σ y) = fun y ↦
       (r ^ ((d : ℝ) + σ))⁻¹ * (g (r⁻¹ • y) * nlKernel d σ (r⁻¹ • y)) := by
@@ -125,12 +117,10 @@ theorem IsPucciMajorized.of_comp_affine {a z : E} {r : ℝ} (hr : 0 < r)
   refine ⟨fun y ↦ g (r⁻¹ • y), ?_, fun y ↦ ?_, ?_⟩
   · rw [e]
     exact (hg.comp_smul (inv_ne_zero hr.ne')).const_mul _
-  · have h1 := hle (r⁻¹ • y)
-    rwa [secondDiff_comp_affine, smul_inv_smul₀ hr.ne'] at h1
-  · have h1 := Measure.integral_comp_inv_smul_of_nonneg volume
-      (fun y ↦ g y * nlKernel d σ y) hr.le
-    rw [e, integral_const_mul, h1, finrank_euclideanSpace_fin, smul_eq_mul, Real.rpow_add hr,
-      Real.rpow_natCast, ← neg_div, le_div_iff₀ hrσ]
+  · simpa only [secondDiff_comp_affine, smul_inv_smul₀ hr.ne'] using hle (r⁻¹ • y)
+  · rw [e, integral_const_mul, Measure.integral_comp_inv_smul_of_nonneg volume
+      (fun y ↦ g y * nlKernel d σ y) hr.le, finrank_euclideanSpace_fin, smul_eq_mul,
+      Real.rpow_add hr, Real.rpow_natCast, ← neg_div, le_div_iff₀ (by positivity)]
     refine le_trans (le_of_eq ?_) hc
     field_simp
 
@@ -142,17 +132,11 @@ theorem isPucciMajorized_of_secondDiff_le (hl : 0 ≤ lam) {S : Set E} (hS : Mea
     IsPucciMajorized σ lam Lam ζ x ((2 - σ) * lam * m * ∫ y in S, nlKernel d σ y) := by
   have hg : (fun y ↦ S.indicator (fun _ ↦ -(lam * m)) y * nlKernel d σ y) =
       S.indicator fun y ↦ -(lam * m) * nlKernel d σ y := by
-    funext y
-    by_cases hy : y ∈ S
-    · simp only [indicator_of_mem hy]
-    · simp only [indicator_of_notMem hy, zero_mul]
-  have hneg : ∀ t ≤ (0 : ℝ), pucciPlusFn lam Lam t = lam * t := fun t ht ↦ by
-    rw [pucciPlusFn, max_eq_right ht, max_eq_left (neg_nonneg.2 ht)]
-    ring
+    simp only [← indicator_mul_left]
   refine ⟨S.indicator fun _ ↦ -(lam * m), ?_, fun y ↦ ?_, le_of_eq ?_⟩
   · rw [hg]
     exact (integrable_indicator_iff hS).2 (hSi.const_mul _)
-  · rw [hneg _ (h0 y)]
+  · rw [pucciPlusFn_of_nonpos (h0 y)]
     by_cases hy : y ∈ S
     · rw [indicator_of_mem hy]
       linarith [mul_le_mul_of_nonneg_left (hm y hy) hl]
@@ -160,5 +144,15 @@ theorem isPucciMajorized_of_secondDiff_le (hl : 0 ≤ lam) {S : Set E} (hS : Mea
       exact mul_nonpos_of_nonneg_of_nonpos hl (h0 y)
   · rw [hg, integral_indicator hS, integral_const_mul]
     ring
+
+/-- **A negative upper bound of `𝓜⁺`**: if the second differences of `v` at `x` are nonpositive, and
+at most `−m` for the displacements in `S`, then `𝓜⁺ v(x) ≤ −(2 − σ) λ m ∫_S |y|^{−d−σ} dy`. -/
+theorem nonlocalPucciPlus_le_of_secondDiff_le (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2)
+    (hl : 0 ≤ lam) (hlL : lam ≤ Lam) {x : E} {v : E → ℝ} (hv : IsNonlocalAdmissible σ v x)
+    {S : Set E} (hS : MeasurableSet S) (hSi : IntegrableOn (nlKernel d σ) S) {m : ℝ}
+    (h0 : ∀ y, secondDiff v x y ≤ 0) (hm : ∀ y ∈ S, secondDiff v x y ≤ -m) :
+    nonlocalPucciPlus σ lam Lam v x ≤ -((2 - σ) * lam * m * ∫ y in S, nlKernel d σ y) :=
+  (isPucciMajorized_of_secondDiff_le hl hS hSi h0 hm).nonlocalPucciPlus_le hd hσ0 hσ hl hlL hv
+    (fun _ ↦ le_rfl) rfl
 
 end EllipticRegularity

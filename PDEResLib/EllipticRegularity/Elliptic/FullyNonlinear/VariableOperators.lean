@@ -71,18 +71,6 @@ theorem IsViscositySub.sub_quadPoly (hu : IsViscositySub G Ω u) (z : E) (c : �
   dsimp only
   rwa [h2, sub_add_cancel]
 
-/-- A viscosity subsolution satisfies the Pucci inequality with the right-hand side `−G(0, x)`. -/
-theorem IsViscositySub.isPucciSub_of_elliptic (hu : IsViscositySub G Ω u)
-    (hG : ∀ x ∈ Ω, IsUniformlyElliptic lam Lam fun M ↦ G M x) :
-    IsPucciSub lam Lam (fun x ↦ -G 0 x) Ω u := by
-  refine ⟨hu.1, fun x hx φ hφ he hle ↦ ?_⟩
-  have h1 := hu.2 x hx φ hφ he hle
-  dsimp only
-  rw [hessian_eq_symmMatrix hφ] at h1 ⊢
-  have h2 := (hG x hx).sub_le_pucciPlus (isSymm_symmMatrix (fderiv ℝ (fderiv ℝ φ) x)) isSymm_zero
-  rw [sub_zero] at h2
-  linarith
-
 namespace IsOperatorSolution
 
 /-- A viscosity solution is a solution in every smaller set. -/
@@ -198,10 +186,7 @@ theorem IsConcaveOperator.comp (hH : IsConcaveOperator lam Lam H S)
 /-- Subtraction of a constant from a family of concave operators. -/
 theorem IsConcaveOperator.sub_const (hH : IsConcaveOperator lam Lam H S) (a : ℝ) :
     IsConcaveOperator lam Lam (fun M x ↦ H M x - a) S where
-  elliptic := fun x hx P Q hP hQ ↦ by
-    have h1 := hH.elliptic x hx P Q hP hQ
-    dsimp only at h1 ⊢
-    linarith
+  elliptic := fun x hx ↦ (hH.elliptic x hx).sub_const a
   concave := fun x hx ↦ (hH.concave x hx).add_const (-a)
   continuousOn := fun M hM ↦ (hH.continuousOn M hM).sub continuousOn_const
 

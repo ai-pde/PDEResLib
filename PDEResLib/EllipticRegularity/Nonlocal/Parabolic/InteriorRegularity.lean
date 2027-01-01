@@ -39,15 +39,11 @@ theorem IsParabolicNonlocalSub.memPFDGPlus_sub_mul (hd : 0 < d) (hs : 0 < s) (hs
       fun t x ↦ u t x - N * t := by
   have h1 := (hu.neg.sub_primitive hs (P := fun t ↦ -N * t) (by fun_prop) fun a b _ _ ↦ by
     rw [intervalIntegral.integral_const, smul_eq_mul]
-    ring).neg
-  have e1 : (fun (t : ℝ) (x : E) ↦ -(0 : ℝ → E → ℝ) t x) = 0 := by
-    funext t x
-    simp
+    ring).neg_of_zero
   have e2 : (fun (t : ℝ) (x : E) ↦ -(-u t x - -N * t)) = fun t x ↦ u t x - N * t := by
     funext t x
     ring
-  rw [e1, e2] at h1
-  exact h1.memPFDGPlus hd hs hs1 hK hR
+  exact (e2 ▸ h1).memPFDGPlus hd hs hs1 hK hR
 
 /-- **Weak solutions with bounded right-hand sides are in the parabolic De Giorgi class**. -/
 theorem IsParabolicNonlocalSol.mem_pfdgClass (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1)
@@ -69,12 +65,6 @@ theorem totalMass_mono (hs : 0 < s) {v w : E → ℝ} (hv : IntegrableWeighted (
   integral_mono (hv.integrable_totalMass hs x₀ hR) (hw.integrable_totalMass hs x₀ hR) fun y ↦
     mul_le_mul_of_nonneg_right (max_le_max (hvw y) le_rfl) (by positivity)
 
-/-- Weighted integrability of the absolute value. -/
-theorem IntegrableWeighted.abs {σ : ℝ} {v : E → ℝ} (hv : IntegrableWeighted σ v) :
-    IntegrableWeighted σ fun y ↦ |v y| :=
-  hv.mono (continuous_abs.comp_aestronglyMeasurable hv.aestronglyMeasurable) fun y ↦
-    (abs_abs (v y)).le
-
 /-- The tail is the far mass of the absolute value, multiplied by `r^{2s}`. -/
 theorem fractionalTail_eq_farMass (hs : 0 < s) {v : E → ℝ} (hv : IntegrableWeighted (2 * s) v)
     (z : E) {r : ℝ} (hr : 0 < r) :
@@ -85,6 +75,42 @@ theorem fractionalTail_eq_farMass (hs : 0 < s) {v : E → ℝ} (hv : IntegrableW
   congr 1
   refine lintegral_congr fun y ↦ ?_
   rw [max_eq_left (abs_nonneg _), ENNReal.ofReal_mul (abs_nonneg _), Real.eNorm_eq_ofReal_abs]
+
+/-- The integral in time of the total mass of `w ≤ |u|`, if the total mass of `|u|` is bounded at
+almost every time. -/
+private theorem HasParabolicEnergy.integral_totalMass_le (hs : 0 < s) {Ω : Set E}
+    {u w : ℝ → E → ℝ} {t₀ R M : ℝ} {x₀ : E} (hR : 0 < R)
+    (hw : HasParabolicEnergy s (Icc (t₀ - R ^ (2 * s)) t₀) Ω w)
+    (hu : HasParabolicEnergy s (Icc (t₀ - R ^ (2 * s)) t₀) Ω u) (hwu : ∀ t y, w t y ≤ |u t y|)
+    (hM : ∀ᵐ t ∂volume.restrict (Icc (t₀ - R ^ (2 * s)) t₀),
+      R ^ (2 * s) * totalMass s x₀ R (fun y ↦ |u t y|) ≤ M) :
+    ∫ τ in (t₀ - R ^ (2 * s))..t₀, totalMass s x₀ R (w τ) ≤ M := by
+  have hl : 0 < R ^ (2 * s) := by positivity
+  have hT₀ : t₀ - R ^ (2 * s) ≤ t₀ := sub_le_self _ hl.le
+  calc _ ≤ ∫ _ in (t₀ - R ^ (2 * s))..t₀, M / R ^ (2 * s) := by
+        refine intervalIntegral.integral_mono_ae_restrict hT₀
+          (hw.intervalIntegrable_totalMass hs hT₀ Subset.rfl x₀ hR) intervalIntegrable_const ?_
+        filter_upwards [hM, hw.ae_integrableWeighted Subset.rfl,
+          hu.ae_integrableWeighted Subset.rfl] with τ h3 h4 h5
+        rw [le_div_iff₀ hl, mul_comm]
+        exact (mul_le_mul_of_nonneg_left (totalMass_mono hs h4 h5.abs (hwu τ) x₀ hR) hl.le).trans h3
+    _ = M := by
+        rw [intervalIntegral.integral_const, smul_eq_mul, sub_sub_cancel, mul_div_cancel₀ _ hl.ne']
+
+/-- The tail with respect to a smaller ball in terms of the total mass. -/
+private theorem fractionalTail_le_mul_totalMass (hs : 0 < s) {v : E → ℝ}
+    (hv : IntegrableWeighted (2 * s) v) {x₀ : E} {κ R : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1)
+    (hR : 0 < R) : fractionalTail d s v x₀ (κ * R) ≤ ENNReal.ofReal
+      ((2 / κ) ^ ((d : ℝ) + 2 * s) * (R ^ (2 * s) * totalMass s x₀ R fun y ↦ |v y|)) := by
+  have hρR : κ * R ≤ R := mul_le_of_le_one_left hR.le hκ1
+  rw [fractionalTail_eq_farMass hs hv x₀ (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have h5 := farMass_le_totalMass hs hv.abs (by positivity : 0 < κ * R) hρR
+    (mem_ball_self hR (x := x₀))
+  rw [mul_div_mul_right _ _ hR.ne'] at h5
+  have h6 := farMass_nonneg s x₀ (κ * R) fun y ↦ |v y|
+  calc _ ≤ R ^ (2 * s) * ((2 / κ) ^ ((d : ℝ) + 2 * s) * totalMass s x₀ R fun y ↦ |v y|) := by gcongr
+    _ = _ := by ring
 
 /-- **Interior Hölder regularity** for weak solutions of `∂ₜu + L_{K(t)} u = f` with `|f| ≤ N`. If
 `R^{2s} ∫ |u(t, y)| max(R, |y − x₀|)^{−d−2s} dy ≤ M` for almost every `t` and `N R^{2s} ≤ M`, then
@@ -111,49 +137,25 @@ theorem exists_holder_of_isParabolicNonlocalSol (hd : 0 < d) (hs : 0 < s) (hs1 :
   obtain ⟨α, C₂, hα, hC₂, h2⟩ := exists_holder_of_mem_pfdgClass (d := d) hd hs hs1 (half_pos hlam)
     (mul_nonneg (half_pos hlam).le hH)
   -- the ratio of the radii
-  obtain ⟨hκ0, hκ1, hκ2⟩ := mul_rpow_max_le hs one_pos (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
-  rw [one_mul] at hκ0 hκ1 hκ2
-  rw [Real.one_rpow, mul_one] at hκ2
-  rw [mul_one] at hκ1
-  obtain ⟨κ₀, hκ₀⟩ : ∃ κ₀, κ₀ = (1 / 2 : ℝ) ^ max 1 (1 / (2 * s)) / 2 := ⟨_, rfl⟩
-  rw [← hκ₀] at hκ2
-  have hκ₀0 : 0 < κ₀ := by rw [hκ₀]; positivity
-  have hκ₀1 : κ₀ ≤ 1 / 4 := by rw [hκ₀]; linarith
-  have hgap : 0 < κ₀ ^ (2 * s) - (κ₀ / 2) ^ (2 * s) :=
-    sub_pos.2 (Real.rpow_lt_rpow (by positivity) (by linarith) (by positivity))
-  obtain ⟨κ, hκ⟩ : ∃ κ, κ = min (κ₀ / 2) (κ₀ ^ (2 * s) - (κ₀ / 2) ^ (2 * s)) := ⟨_, rfl⟩
-  obtain ⟨D, hD⟩ : ∃ D, D = 2 * C₁ + (2 / κ₀) ^ ((d : ℝ) + 2 * s) + 1 := ⟨_, rfl⟩
-  have hD0 : 0 < D := by rw [hD]; positivity
-  refine ⟨κ, α, D + C₂ * κ₀⁻¹ ^ α * D, by rw [hκ]; exact lt_min (by positivity) hgap, hα,
-    by positivity, fun K x₀ t₀ R N M Ω f u hK hR hRR hΩ hN hNM hu hf hM ↦ ?_⟩
+  obtain ⟨κ₀, hκ₀0, hκ₀1, hκ₀2⟩ := exists_mul_rpow_le_of_pos (by positivity : 0 < 2 * s) 1
+    one_half_pos (by norm_num : (0 : ℝ) < 1 / 4)
+  obtain ⟨κ, hκ0, hκ⟩ := exists_between (lt_min (half_pos hκ₀0)
+    (sub_pos.2 (Real.rpow_lt_rpow (half_pos hκ₀0).le (half_lt_self hκ₀0) (by positivity :
+      0 < 2 * s))))
+  obtain ⟨hκ1, hκ2⟩ := lt_min_iff.1 hκ
+  set D := 2 * C₁ + (2 / κ₀) ^ ((d : ℝ) + 2 * s) + 1 with hD
+  have hD0 : 0 < D := by positivity
+  refine ⟨κ, α, D + C₂ * κ₀⁻¹ ^ α * D, hκ0, hα, by positivity,
+    fun K x₀ t₀ R N M Ω f u hK hR hRR hΩ hN hNM hu hf hM ↦ ?_⟩
   have hl : 0 < R ^ (2 * s) := by positivity
   have hM0 : 0 ≤ M := (mul_nonneg hN hl.le).trans hNM
-  have hT₀ : t₀ - R ^ (2 * s) ≤ t₀ := sub_le_self _ hl.le
-  obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = κ₀ * R := ⟨_, rfl⟩
-  have hρ0 : 0 < ρ := by rw [hρ]; positivity
-  have hρR : ρ ≤ R / 4 := by rw [hρ]; nlinarith
-  have hρs : ρ ^ (2 * s) = κ₀ ^ (2 * s) * R ^ (2 * s) := by
-    rw [hρ, Real.mul_rpow hκ₀0.le hR.le]
-  have hρs2 : (ρ / 2) ^ (2 * s) = (κ₀ / 2) ^ (2 * s) * R ^ (2 * s) := by
-    rw [hρ, mul_div_right_comm, Real.mul_rpow (by positivity) hR.le]
-  have hρl : ρ ^ (2 * s) ≤ R ^ (2 * s) / 2 := by rw [hρs]; nlinarith
+  have hDM : 0 ≤ C₁ * M ∧ 0 ≤ (2 / κ₀) ^ ((d : ℝ) + 2 * s) * M := ⟨by positivity, by positivity⟩
+  set ρ := κ₀ * R with hρ
+  have hρ0 : 0 < ρ := by positivity
+  have hρR : ρ ≤ R / 4 := by nlinarith
+  have hρs : ρ ^ (2 * s) = κ₀ ^ (2 * s) * R ^ (2 * s) := Real.mul_rpow hκ₀0.le hR.le
+  have hρl : ρ ^ (2 * s) ≤ R ^ (2 * s) / 2 := by nlinarith
   -- the bound on the smaller cylinder
-  have hmass : ∀ w : ℝ → E → ℝ, HasParabolicEnergy s (Icc (t₀ - R ^ (2 * s)) t₀) Ω w →
-      (∀ t y, w t y ≤ |u t y|) → ∫ τ in (t₀ - R ^ (2 * s))..t₀, totalMass s x₀ R (w τ) ≤ M := by
-    intro w hw hwu
-    rw [intervalIntegral.integral_of_le hT₀, ← integral_Icc_eq_integral_Ioc]
-    calc ∫ τ in Icc (t₀ - R ^ (2 * s)) t₀, totalMass s x₀ R (w τ)
-        ≤ ∫ _ in Icc (t₀ - R ^ (2 * s)) t₀, M / R ^ (2 * s) := by
-          refine integral_mono_ae (hw.integrableOn_totalMass hs Subset.rfl x₀ hR)
-            (integrable_const _) ?_
-          filter_upwards [hM, hw.ae_integrableWeighted Subset.rfl,
-            hu.1.ae_integrableWeighted Subset.rfl] with τ h3 h4 h5
-          rw [le_div_iff₀ hl, mul_comm]
-          exact (mul_le_mul_of_nonneg_left (totalMass_mono hs h4 h5.abs (hwu τ) x₀ hR) hl.le).trans
-            h3
-      _ = M := by
-          rw [setIntegral_const, smul_eq_mul, Measure.real, Real.volume_Icc, sub_sub_cancel,
-            ENNReal.toReal_ofReal hl.le, mul_div_cancel₀ _ hl.ne']
   have hup : ∀ g w : ℝ → E → ℝ, IsParabolicNonlocalSol s (Icc (t₀ - R ^ (2 * s)) t₀) Ω K g w →
       (∀ t ∈ Icc (t₀ - R ^ (2 * s)) t₀, ∀ᵐ x : E, x ∈ Ω → |g t x| ≤ N) →
       (∀ t y, w t y ≤ |u t y|) → ∀ t ∈ Icc (t₀ - R ^ (2 * s) / 2) t₀,
@@ -161,13 +163,9 @@ theorem exists_holder_of_isParabolicNonlocalSol (hd : 0 < d) (hs : 0 < s) (hs1 :
     intro g w hw hg hwu t ht
     filter_upwards [h1 K x₀ t₀ R N Ω w hK hR hRR hΩ hN (hw.sub.of_le hN fun t ht ↦
       (hg t ht).mono fun x hx hxΩ ↦ (abs_le.1 (hx hxΩ)).2) t ht] with x hx
-    refine hx.trans ?_
-    have h3 := mul_le_mul_of_nonneg_left (add_le_add (hmass w hw.1 hwu) hNM) hC₁.le
-    have h4 : 0 ≤ (2 / κ₀) ^ ((d : ℝ) + 2 * s) * M := by positivity
-    rw [hD]
-    linarith
-  have hI : Icc (t₀ - ρ ^ (2 * s)) t₀ ⊆ Icc (t₀ - R ^ (2 * s)) t₀ :=
-    Icc_subset_Icc_left (by linarith)
+    linarith [mul_le_mul_of_nonneg_left
+      (add_le_add (hw.1.integral_totalMass_le hs hR hu.1 hwu hM) hNM) hC₁.le, hDM.2]
+  have hI := Icc_sub_rpow_subset hs hρ0.le (by linarith : ρ ≤ R) t₀
   have hbd : ∀ t ∈ Icc (t₀ - ρ ^ (2 * s)) t₀, ∀ᵐ y ∂volume.restrict (ball x₀ ρ),
       |u t y| ≤ D * M := fun t ht ↦ by
     have ht' : t ∈ Icc (t₀ - R ^ (2 * s) / 2) t₀ := ⟨by linarith [ht.1], ht.2⟩
@@ -181,63 +179,30 @@ theorem exists_holder_of_isParabolicNonlocalSol (hd : 0 < d) (hs : 0 < s) (hs1 :
       fractionalTail d s (u t) x₀ ρ ≤ ENNReal.ofReal (D * M) := by
     filter_upwards [ae_restrict_of_ae_restrict_of_subset hI hM,
       hu.1.ae_integrableWeighted hI] with t h3 h4
-    rw [fractionalTail_eq_farMass hs h4 x₀ hρ0]
-    refine ENNReal.ofReal_le_ofReal ?_
-    have h5 := farMass_le_totalMass hs h4.abs hρ0 (by linarith : ρ ≤ R) (mem_ball_self hR (x := x₀))
-    rw [show 2 * R / ρ = 2 / κ₀ by rw [hρ]; field_simp] at h5
-    have h6 := totalMass_nonneg hR.le s x₀ fun y ↦ |u t y|
-    calc ρ ^ (2 * s) * farMass s x₀ ρ (fun y ↦ |u t y|)
-        ≤ R ^ (2 * s) * ((2 / κ₀) ^ ((d : ℝ) + 2 * s) * totalMass s x₀ R fun y ↦ |u t y|) := by
-          have := farMass_nonneg s x₀ ρ fun y ↦ |u t y|
-          gcongr
-          linarith
-      _ = (2 / κ₀) ^ ((d : ℝ) + 2 * s) * (R ^ (2 * s) * totalMass s x₀ R fun y ↦ |u t y|) := by ring
-      _ ≤ (2 / κ₀) ^ ((d : ℝ) + 2 * s) * M := by gcongr
-      _ ≤ D * M := by
-          rw [hD]
-          gcongr
-          linarith
+    refine (fractionalTail_le_mul_totalMass hs h4 hκ₀0 (by linarith) hR).trans
+      (ENNReal.ofReal_le_ofReal ?_)
+    linarith [mul_le_mul_of_nonneg_left h3 (by positivity : 0 ≤ (2 / κ₀) ^ ((d : ℝ) + 2 * s)),
+      hDM.1]
   have hsubρ : ball x₀ ρ ⊆ Ω := (ball_subset_ball (by linarith)).trans hΩ
   have hmem := IsParabolicNonlocalSol.mem_pfdgClass hd hs hs1 hK
     (by linarith [le_max_left R₀ 0] : ρ ≤ max R₀ 0) hN (hu.mono hI hsubρ) fun t ht ↦
       (hf t (hI ht)).mono fun x hx hxρ ↦ hx (hsubρ hxρ)
   obtain ⟨v, hv1, hv2⟩ := h2 t₀ x₀ ρ N (D * M) hρ0 hN
-    (by
-      have h3 : N * ρ ^ (2 * s) ≤ N * R ^ (2 * s) := by gcongr; linarith
-      have h4 : 1 * M ≤ D * M := by
-        gcongr
-        rw [hD]
-        linarith [(by positivity : 0 ≤ 2 * C₁ + (2 / κ₀) ^ ((d : ℝ) + 2 * s))]
-      linarith) u hmem hbd htail
+    (by linarith [mul_le_mul_of_nonneg_left hρl hN, hDM.1, hDM.2, mul_nonneg hN hl.le])
+    u hmem hbd htail
   have hJ : Icc (t₀ - κ * R ^ (2 * s)) t₀ ⊆ Icc (t₀ - ρ ^ (2 * s) + (ρ / 2) ^ (2 * s)) t₀ := by
     refine Icc_subset_Icc_left ?_
-    have h3 : κ * R ^ (2 * s) ≤ (κ₀ ^ (2 * s) - (κ₀ / 2) ^ (2 * s)) * R ^ (2 * s) := by
-      rw [hκ]
-      gcongr
-      exact min_le_right _ _
-    rw [hρs, hρs2]
-    linarith
-  have hB : ball x₀ (κ * R) ⊆ ball x₀ (ρ / 2) := ball_subset_ball (by
-    have h3 : κ * R ≤ κ₀ / 2 * R := by
-      rw [hκ]
-      gcongr
-      exact min_le_left _ _
-    rw [hρ]
-    linarith)
+    rw [hρs, hρ, mul_div_right_comm, Real.mul_rpow (by positivity) hR.le]
+    linarith [mul_le_mul_of_nonneg_right hκ2.le hl.le]
+  have hB : ball x₀ (κ * R) ⊆ ball x₀ (ρ / 2) :=
+    ball_subset_ball (by linarith [mul_le_mul_of_nonneg_right hκ1.le hR.le])
   have hC' : 0 ≤ C₂ * κ₀⁻¹ ^ α * D := by positivity
   refine ⟨v, fun t ht ↦ ⟨ae_restrict_of_ae_restrict_of_subset hB (hv1 t (hJ ht)).1, fun x hx ↦
     ((hv1 t (hJ ht)).2 x (hB hx)).trans (by gcongr; linarith)⟩, fun t ht x hx t' ht' x' hx' ↦ ?_⟩
-  have h3 := hv2 t (hJ ht) x (hB hx) t' (hJ ht') x' (hB hx')
-  have h4 : 0 ≤ (dist x x' + |t - t'| ^ (1 / (2 * s))) / R := by positivity
-  have e3 : (dist x x' + |t - t'| ^ (1 / (2 * s))) / ρ =
-      κ₀⁻¹ * ((dist x x' + |t - t'| ^ (1 / (2 * s))) / R) := by
-    rw [hρ]
-    field_simp
-  rw [e3, Real.mul_rpow (by positivity) h4] at h3
-  calc |v t x - v t' x'| ≤ _ := h3
-    _ = C₂ * κ₀⁻¹ ^ α * D * ((dist x x' + |t - t'| ^ (1 / (2 * s))) / R) ^ α * M := by ring
-    _ ≤ _ := by
-        gcongr
-        linarith
+  refine (hv2 t (hJ ht) x (hB hx) t' (hJ ht') x' (hB hx')).trans ?_
+  rw [hρ, ← div_div, div_right_comm, div_eq_inv_mul _ κ₀, Real.mul_rpow (by positivity)
+    (by positivity)]
+  have h3 : 0 ≤ D * ((dist x x' + |t - t'| ^ (1 / (2 * s))) / R) ^ α * M := by positivity
+  linarith
 
 end EllipticRegularity

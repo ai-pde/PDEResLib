@@ -75,10 +75,8 @@ private theorem IsWeakSubsolution.exists_forall_cutoff_ball_le {R : ℝ}
         ∫ z in Ioc t₁ t₂ ×ˢ ball 0 R, fderiv ℝ ζ z.2 (A z (gradOf (Du z))) ≤
           ∫ x in ball 0 R, ζ x * u (t₁, x) := by
   have : IsFiniteMeasure (volume.restrict ((timeCylinder T₀ T₁ (openBall 0 R) :
-      Opens (ℝ × EuclideanSpace ℝ (Fin d))) : Set (ℝ × EuclideanSpace ℝ (Fin d)))) := by
-    refine ⟨?_⟩
-    rw [Measure.restrict_apply_univ]
-    exact (volume_cylinder_ne_top T₀ T₁ 0 R).lt_top
+      Opens (ℝ × EuclideanSpace ℝ (Fin d))) : Set (ℝ × EuclideanSpace ℝ (Fin d)))) :=
+    isFiniteMeasure_restrict.2 (volume_cylinder_ne_top T₀ T₁ 0 R)
   have key := h.exists_forall_cutoff_drift_le hA hζ hζc hR hζ0
   simp only [Pi.zero_apply, smul_zero, one_smul, zero_add, map_zero, zero_mul, add_zero] at key
   exact key
@@ -218,37 +216,17 @@ theorem IsWeakSolution.exists_forall_weighted_gradient_le (h : IsWeakSolution T�
     simp
   rw [eN] at hle'
   -- the gradient vanishes almost everywhere where `u = 0`
-  have hum := h.1.memLp.aestronglyMeasurable
-  have hDum := h.1.memLp_deriv.aestronglyMeasurable
   have hzero : ∀ᵐ z ∂volume.restrict (Ioo T₀ T₁ ×ˢ (univ : Set (EuclideanSpace ℝ (Fin d)))),
-      u z = 0 → Du z = 0 := by
-    rw [restrict_timeCylinder] at hum hDum
-    have h0 := nullMeasurableSet_eq_fun hum.aemeasurable (g := fun _ ↦ (0 : ℝ)) aemeasurable_const
-    have h0' := nullMeasurableSet_eq_fun hDum.norm.aemeasurable (g := fun _ ↦ (0 : ℝ))
-      aemeasurable_const
-    have h1 := h0.compl.union h0'
-    have e : {z | u z = 0}ᶜ ∪ {z | ‖Du z‖ = 0} = {z | u z = 0 → Du z = 0} := by
-      ext z
-      simp [imp_iff_not_or]
-    rw [e] at h1
-    have h2 := ae_prod_of_ae_ae h1 (h.1.hasWeakFDeriv.mono fun t ht ↦ ht.ae_eq_zero_of_eq 0)
-    rw [← restrict_timeCylinder] at h2
-    exact h2
+      u z = 0 → Du z = 0 := h.1.ae_deriv_eq_zero
   have hsum : ∀ᵐ z ∂volume.restrict (Ioo T₀ T₁ ×ˢ (univ : Set (EuclideanSpace ℝ (Fin d)))),
       Real.exp (2 * φ z.2) * ‖Du z‖ ^ 2 =
         Real.exp (2 * φ z.2) * ‖{z | 0 < u z}.indicator Du z‖ ^ 2 +
           Real.exp (2 * φ z.2) * ‖{z | 0 < (-u) z}.indicator (-Du) z‖ ^ 2 := by
     filter_upwards [hzero] with z hz
     rcases lt_trichotomy (u z) 0 with h1 | h1 | h1
-    · rw [indicator_of_notMem (show z ∉ {z | 0 < u z} from h1.not_gt),
-        indicator_of_mem (show z ∈ {z | 0 < (-u) z} from neg_pos.2 h1)]
-      simp
-    · rw [hz h1, indicator_of_notMem (show z ∉ {z | 0 < u z} from h1.not_gt),
-        indicator_of_notMem (show z ∉ {z | 0 < (-u) z} from (neg_eq_zero.2 h1).not_gt)]
-      simp
-    · rw [indicator_of_mem (show z ∈ {z | 0 < u z} from h1),
-        indicator_of_notMem (show z ∉ {z | 0 < (-u) z} from (neg_neg_of_pos h1).not_gt)]
-      simp
+    · simp [indicator, h1, h1.not_gt]
+    · simp [indicator, h1, hz h1]
+    · simp [indicator, h1, h1.not_gt]
   refine ⟨(hD.add hD').congr (hsum.mono fun z hz ↦ hz.symm), S ∩ S', hS.and hS',
     inter_subset_left.trans hST, fun t₁ h1 t₂ h2 h12 ↦ ?_⟩
   have hsub : Ioc t₁ t₂ ×ˢ (univ : Set (EuclideanSpace ℝ (Fin d))) ⊆ Ioo T₀ T₁ ×ˢ univ :=
@@ -256,6 +234,92 @@ theorem IsWeakSolution.exists_forall_weighted_gradient_le (h : IsWeakSolution T�
   rw [integral_congr_ae (ae_restrict_of_ae_restrict_of_subset hsub hsum),
     integral_add (hD.mono_set hsub) (hD'.mono_set hsub), mul_add]
   linarith [hle t₁ h1.1 t₂ h2.1 h12, hle' t₁ h1.2 t₂ h2.2 h12]
+
+/-- A bounded weight with Lipschitz constant `1` that is at most `|x|` everywhere and at least
+`R / 4` where `|x| ≥ R / 2`. -/
+private theorem exists_isBoundedWeight_ge (d : ℕ+) {R : ℝ} (hR : 0 < R) :
+    ∃ φ : EuclideanSpace ℝ (Fin d) → ℝ, IsBoundedWeight 1 φ ∧ (∀ x, φ x ≤ ‖x‖) ∧
+      ∀ x, R / 2 ≤ ‖x‖ → R / 4 ≤ φ x := by
+  have hφ := isBoundedWeight_radial zero_le_one (half_pos hR) (0 : EuclideanSpace ℝ (Fin d))
+  refine ⟨_, hφ, fun x ↦ ?_, fun x hx ↦ ?_⟩
+  · have h1 := (abs_le.1 (hφ.abs_sub_le x 0)).2
+    have h2 : (R / 2) ^ 3 / ((R / 2) ^ 2 + ‖(0 : EuclideanSpace ℝ (Fin d)) - 0‖ ^ 2) = R / 2 := by
+      rw [sub_zero, norm_zero]
+      field_simp
+      norm_num
+    beta_reduce at h1
+    rw [h2, sub_self, mul_zero, sub_zero, one_mul ‖_‖, sub_zero x] at h1
+    simpa only [sub_zero] using h1
+  · have h1 : (R / 2) ^ 3 / ((R / 2) ^ 2 + ‖x - 0‖ ^ 2) ≤ R / 4 := by
+      rw [sub_zero, div_le_iff₀ (by positivity)]
+      nlinarith [mul_nonneg hR.le (sub_nonneg.2 (pow_le_pow_left₀ (half_pos hR).le hx 2))]
+    linarith
+
+/-- The pointwise bound of the error of the cutoff function `ζ` of radius `R`, for a weight `p` that
+is at least `R / 4` where `|x| ≥ R / 2`:
+`|Dζ(x) v| ≤ N Λ e^{−R/4} (1_{B_R}(x) + e^{2p} n²)` if `|Dζ| ≤ N` and `|v| ≤ Λ n`. -/
+private theorem norm_fderiv_cutoff_apply_le {R N Λ n p : ℝ} {x v : EuclideanSpace ℝ (Fin d)}
+    (hζR : tsupport ζ ⊆ ball 0 R) (hζ1 : ∀ x ∈ ball 0 (R / 2), ζ x = 1)
+    (hN : ∀ x, ‖fderiv ℝ ζ x‖ ≤ N) (hΛ : 0 ≤ Λ) (hv : ‖v‖ ≤ Λ * n) (hn : 0 ≤ n)
+    (hp : R / 2 ≤ ‖x‖ → R / 4 ≤ p) :
+    ‖fderiv ℝ ζ x v‖ ≤ N * Λ * Real.exp (-(R / 4)) *
+      ((ball 0 R).indicator (fun _ ↦ (1 : ℝ)) x + Real.exp (2 * p) * n ^ 2) := by
+  have hN0 : 0 ≤ N := (norm_nonneg _).trans (hN 0)
+  have h0 : 0 ≤ (ball 0 R).indicator (fun _ ↦ (1 : ℝ)) x := indicator_nonneg (by simp) x
+  by_cases hx : x ∈ ball 0 (R / 2)
+  · rw [(Filter.eventuallyEq_of_mem (isOpen_ball.mem_nhds hx) hζ1).fderiv_eq, fderiv_const_apply,
+      zero_apply, norm_zero]
+    positivity
+  by_cases hx2 : x ∈ ball 0 R
+  · have h1 : n ≤ Real.exp (-(R / 4)) * (1 + Real.exp (2 * p) * n ^ 2) := by
+      have h2 : Real.exp (-p) ≤ Real.exp (-(R / 4)) :=
+        Real.exp_le_exp.2 (neg_le_neg (hp (by simpa using hx)))
+      have h3 : Real.exp (2 * p) * n ^ 2 = (Real.exp p * n) ^ 2 := by
+        rw [mul_pow, ← Real.exp_natCast_mul, Nat.cast_ofNat]
+      have h4 : Real.exp p * n ≤ 1 + (Real.exp p * n) ^ 2 := by
+        nlinarith [sq_nonneg (Real.exp p * n - 1)]
+      calc n = Real.exp (-p) * (Real.exp p * n) := by
+            rw [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+        _ ≤ _ := by rw [h3]; gcongr
+    rw [indicator_of_mem hx2, mul_assoc, mul_assoc]
+    exact (ContinuousLinearMap.le_of_opNorm_le _ (hN _) _).trans
+      (mul_le_mul_of_nonneg_left (hv.trans (mul_le_mul_of_nonneg_left h1 hΛ)) hN0)
+  · rw [show fderiv ℝ ζ x = 0 from image_eq_zero_of_notMem_tsupport fun h ↦
+      hx2 (hζR (tsupport_fderiv_subset ℝ h)), zero_apply, norm_zero]
+    positivity
+
+/-- The indicator function of `B_R` is integrable on `(t₁, t₂) × ℝᵈ`, with the integral
+`(t₂ − t₁) R^d |B_1|`. -/
+private theorem integral_indicator_ball {R t₁ t₂ : ℝ} (hR : 0 < R) (h : t₁ ≤ t₂) :
+    IntegrableOn (fun z : ℝ × EuclideanSpace ℝ (Fin d) ↦ (ball 0 R).indicator (fun _ ↦ (1 : ℝ)) z.2)
+      (Ioc t₁ t₂ ×ˢ univ) ∧
+    ∫ z in Ioc t₁ t₂ ×ˢ univ, (ball (0 : EuclideanSpace ℝ (Fin d)) R).indicator
+      (fun _ ↦ (1 : ℝ)) z.2 =
+        (t₂ - t₁) * (R ^ (d : ℕ) * volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1)) := by
+  rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict, Measure.restrict_univ]
+  refine ⟨((integrable_indicator_iff measurableSet_ball).2
+    (integrableOn_const measure_ball_lt_top.ne)).comp_snd _, ?_⟩
+  rw [integral_fun_snd, measureReal_restrict_apply_univ, Real.volume_real_Ioc_of_le h]
+  refine congrArg _ ((integral_indicator_one measurableSet_ball).trans ?_)
+  rw [measureReal_def, Measure.addHaar_ball_of_pos volume _ hR, finrank_euclideanSpace_fin,
+    ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), measureReal_def]
+
+/-- The norm of `e^φ f` is at most `e^ρ ‖f‖₂` if `φ ≤ |x|` and `f` vanishes where `|x| ≥ ρ`. -/
+private theorem toReal_eLpNorm_exp_mul_le {φ : EuclideanSpace ℝ (Fin d) → ℝ} {α ρ : ℝ}
+    (hφ : IsBoundedWeight α φ) (hφle : ∀ x, φ x ≤ ‖x‖)
+    (f : Lp ℝ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))) (hf : ∀ᵐ x, ρ ≤ ‖x‖ → f x = 0) :
+    (eLpNorm (fun x ↦ Real.exp (φ x) * f x) 2 volume).toReal ≤ Real.exp ρ * ‖f‖ := by
+  refine ENNReal.toReal_le_of_le_ofReal (by positivity) ?_
+  rw [ENNReal.ofReal_mul (Real.exp_nonneg _), Lp.norm_def,
+    ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top _)]
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    (hφ.memLp_exp_mul (Lp.memLp f)).aestronglyMeasurable ?_ 2
+  filter_upwards [hf] with x hx
+  rcases le_total ρ ‖x‖ with h1 | h1
+  · simp [hx h1]
+  · rw [norm_mul, Real.norm_of_nonneg (Real.exp_nonneg _)]
+    gcongr
+    exact (hφle x).trans h1
 
 /-- The error of the cutoff function of radius `R`. -/
 private theorem exists_abs_integral_cutoff_sub_le {uc : ℝ → Lp ℝ 2 (volume : Measure (EuclideanSpace
@@ -270,137 +334,48 @@ private theorem exists_abs_integral_cutoff_sub_le {uc : ℝ → Lp ℝ 2 (volume
           N * Real.exp (-(R / 4)) * (K * (R ^ (d : ℕ) + 1)) := by
   have hlam := hA.lam_pos
   have hT' : 0 ≤ T₁ - T₀ := (sub_pos.2 hT).le
-  set β := volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1) with hβ
+  set β := volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1)
   set n₀ := Real.exp ρ * ‖uc T₀‖ with hn₀
   set Q := 2 * ((1 + 4 * (Lam ^ 2 / lam) * 1 ^ 2 * (T₁ - T₀)) *
-    (Real.exp (2 * (Lam ^ 2 / lam) * 1 ^ 2 * (T₁ - T₀)) * n₀) ^ 2) with hQ
+    (Real.exp (2 * (Lam ^ 2 / lam) * 1 ^ 2 * (T₁ - T₀)) * n₀) ^ 2)
   refine ⟨|Lam| * ((T₁ - T₀) * β + Q / lam), fun R hR ζ hζ hζc hζR hζ1 hζ0 N hN ↦ ?_⟩
   have hN0 : 0 ≤ N := (norm_nonneg _).trans (hN 0)
-  -- the weight
-  set φ : EuclideanSpace ℝ (Fin d) → ℝ := fun y ↦
-    1 * (R / 2 - (R / 2) ^ 3 / ((R / 2) ^ 2 + ‖y - 0‖ ^ 2)) with hφd
-  have hφ : IsBoundedWeight 1 φ := isBoundedWeight_radial zero_le_one (half_pos hR) 0
-  have hφ0 : φ 0 = 0 := by
-    simp only [hφd, sub_self, norm_zero]
-    field_simp
-    ring
-  have hφle (x) : φ x ≤ ‖x‖ := by
-    have := (abs_le.1 (hφ.abs_sub_le x 0)).2
-    rwa [hφ0, sub_zero, sub_zero, one_mul] at this
-  have hφge (x : EuclideanSpace ℝ (Fin d)) (hx : R / 2 ≤ ‖x‖) : R / 4 ≤ φ x := by
-    have h7 : (R / 2) ^ 3 / ((R / 2) ^ 2 + ‖x - 0‖ ^ 2) ≤ R / 4 := by
-      rw [sub_zero, div_le_iff₀ (by positivity)]
-      nlinarith [mul_nonneg hR.le (sub_nonneg.2 (pow_le_pow_left₀ (half_pos hR).le hx 2))]
-    simp only [hφd]
-    linarith
+  obtain ⟨φ, hφ, hφle, hφge⟩ := exists_isBoundedWeight_ge d hR
   have hf := Lp.memLp (uc T₀)
-  have hNφ : (eLpNorm (fun x ↦ Real.exp (φ x) * uc T₀ x) 2 volume).toReal ≤ n₀ := by
-    refine ENNReal.toReal_le_of_le_ofReal (by positivity) ?_
-    rw [hn₀, ENNReal.ofReal_mul (Real.exp_nonneg _), Lp.norm_def,
-      ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top _)]
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hφ.memLp_exp_mul hf).aestronglyMeasurable ?_ 2
-    filter_upwards [hsupp] with x hx
-    rcases le_total ρ ‖x‖ with h1 | h1
-    · simp [hx h1]
-    · rw [norm_mul, Real.norm_of_nonneg (Real.exp_nonneg _)]
-      gcongr
-      exact (hφle x).trans h1
+  have hNφ := toReal_eLpNorm_exp_mul_le hφ hφle (uc T₀) hsupp
   obtain ⟨-, S₁, hS₁, hST, h1⟩ := h.isWeakSolution.exists_forall_cutoff_eq hA hζ hζc hζ0
   obtain ⟨hDi, S₂, hS₂, -, h2⟩ := h.isWeakSolution.exists_forall_weighted_gradient_le hA hf
     (h.hasInitialValue (left_mem_Ico.2 hT)) hφ
   refine ⟨S₁ ∩ S₂, hS₁.and hS₂, fun t₁ ht₁ t₂ ht₂ h12 ↦ ?_⟩
-  have h3 := h1 t₁ ht₁.1 t₂ ht₂.1 h12
-  have h4 := h2 t₁ ht₁.2 t₂ ht₂.2 h12
   have hsub : Ioc t₁ t₂ ×ˢ (univ : Set (EuclideanSpace ℝ (Fin d))) ⊆ Ioo T₀ T₁ ×ˢ univ :=
     prod_mono (fun t ht ↦ ⟨(hST ht₁.1).1.trans ht.1, ht.2.trans_lt (hST ht₂.1).2⟩) Subset.rfl
   have h5 : ∫ z in Ioc t₁ t₂ ×ˢ univ, Real.exp (2 * φ z.2) * ‖Du z‖ ^ 2 ≤ Q / lam := by
     rw [le_div_iff₀ hlam, mul_comm]
-    refine h4.trans ?_
-    rw [hQ]
-    gcongr
-  -- the pointwise bound of the error
-  set P : Set (ℝ × EuclideanSpace ℝ (Fin d)) := univ ×ˢ ball 0 R with hP
-  have hPm : MeasurableSet P := MeasurableSet.univ.prod measurableSet_ball
-  have hvol : (volume.restrict (Ioc t₁ t₂ ×ˢ (univ : Set (EuclideanSpace ℝ (Fin d))))) P =
-      ENNReal.ofReal ((t₂ - t₁) * (R ^ (d : ℕ) * β)) := by
-    rw [Measure.restrict_apply hPm, hP, prod_inter_prod, univ_inter, inter_univ,
-      Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioc,
-      Measure.addHaar_ball volume _ hR.le, finrank_euclideanSpace_fin,
-      ENNReal.ofReal_mul (sub_nonneg.2 h12), ENNReal.ofReal_mul (by positivity), hβ,
-      ofReal_measureReal measure_ball_lt_top.ne]
-  have hPi : Integrable (P.indicator fun _ ↦ (1 : ℝ))
-      (volume.restrict (Ioc t₁ t₂ ×ˢ (univ : Set (EuclideanSpace ℝ (Fin d))))) :=
-    (integrable_indicator_iff hPm).2 (integrableOn_const (by
-      rw [hvol]
-      exact ENNReal.ofReal_ne_top))
-  have h6 : ‖∫ z in Ioc t₁ t₂ ×ˢ univ, fderiv ℝ ζ z.2 (A z (gradOf (Du z)))‖ ≤
-      ∫ z in Ioc t₁ t₂ ×ˢ univ, N * |Lam| * Real.exp (-(R / 4)) *
-        (P.indicator (fun _ ↦ (1 : ℝ)) z + Real.exp (2 * φ z.2) * ‖Du z‖ ^ 2) := by
-    refine norm_integral_le_of_norm_le ((hPi.add (hDi.mono_set hsub)).const_mul _) ?_
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hA.upper] with z hz
-    have hpos : 0 ≤ P.indicator (fun _ ↦ (1 : ℝ)) z :=
-      indicator_nonneg (fun _ _ ↦ zero_le_one) z
-    have hrhs : 0 ≤ N * |Lam| * Real.exp (-(R / 4)) *
-        (P.indicator (fun _ ↦ (1 : ℝ)) z + Real.exp (2 * φ z.2) * ‖Du z‖ ^ 2) := by positivity
-    by_cases hz1 : z.2 ∈ ball 0 (R / 2)
-    · have e : ζ =ᶠ[𝓝 z.2] fun _ ↦ 1 := by
-        filter_upwards [isOpen_ball.mem_nhds hz1] with y hy using hζ1 y hy
-      rw [e.fderiv_eq, fderiv_const_apply, zero_apply, norm_zero]
-      exact hrhs
-    by_cases hz2 : z.2 ∈ ball 0 R
-    · have hz3 : R / 2 ≤ ‖z.2‖ := by simpa using hz1
-      have hz4 : z ∈ P := ⟨mem_univ _, hz2⟩
-      have k1 : ‖A z (gradOf (Du z))‖ ≤ |Lam| * ‖Du z‖ := by
-        simpa only [norm_gradOf] using
-          ContinuousLinearMap.le_of_opNorm_le _ (hz.trans (le_abs_self _)) (gradOf (Du z))
-      have k2 : ‖Du z‖ ≤ Real.exp (-(R / 4)) * (1 + Real.exp (2 * φ z.2) * ‖Du z‖ ^ 2) := by
-        have k3 : Real.exp (-φ z.2) ≤ Real.exp (-(R / 4)) :=
-          Real.exp_le_exp.2 (neg_le_neg (hφge _ hz3))
-        have k4 : ‖Du z‖ = Real.exp (-φ z.2) * (Real.exp (φ z.2) * ‖Du z‖) := by
-          rw [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
-        have k5 : Real.exp (2 * φ z.2) * ‖Du z‖ ^ 2 = (Real.exp (φ z.2) * ‖Du z‖) ^ 2 := by
-          rw [mul_pow, ← Real.exp_natCast_mul]
-          norm_num
-        rw [k5]
-        set c := Real.exp (φ z.2) * ‖Du z‖
-        have k6 : c ≤ 1 + c ^ 2 := by nlinarith [sq_nonneg (c - 1)]
-        calc ‖Du z‖ = Real.exp (-φ z.2) * c := k4
-          _ ≤ Real.exp (-(R / 4)) * (1 + c ^ 2) := by gcongr
-      rw [indicator_of_mem hz4]
-      calc ‖fderiv ℝ ζ z.2 (A z (gradOf (Du z)))‖ ≤ N * ‖A z (gradOf (Du z))‖ :=
-            ContinuousLinearMap.le_of_opNorm_le _ (hN _) _
-        _ ≤ N * (|Lam| * (Real.exp (-(R / 4)) *
-            (1 + Real.exp (2 * φ z.2) * ‖Du z‖ ^ 2))) := by
-            refine mul_le_mul_of_nonneg_left (k1.trans ?_) hN0
-            exact mul_le_mul_of_nonneg_left k2 (abs_nonneg _)
-        _ = _ := by ring
-    · have e : fderiv ℝ ζ z.2 = 0 := image_eq_zero_of_notMem_tsupport fun hx' ↦
-        hz2 (hζR (tsupport_fderiv_subset ℝ hx'))
-      rw [e, zero_apply, norm_zero]
-      exact hrhs
+    exact (h2 t₁ ht₁.2 t₂ ht₂.2 h12).trans (by simp only [Q]; gcongr)
+  obtain ⟨hPi, hPe⟩ := integral_indicator_ball (d := d) hR h12
+  have h8 : t₂ - t₁ ≤ T₁ - T₀ := sub_le_sub (hST ht₂.1).2.le (hST ht₁.1).1.le
+  have h6 := norm_integral_le_of_norm_le ((hPi.add (hDi.mono_set hsub)).const_mul
+    (N * |Lam| * Real.exp (-(R / 4)))) (by
+      filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hA.upper] with z hz
+      exact norm_fderiv_cutoff_apply_le hζR hζ1 hN (abs_nonneg Lam) (by
+        simpa only [norm_gradOf] using ContinuousLinearMap.le_of_opNorm_le _
+          (hz.trans (le_abs_self _)) (gradOf (Du z))) (norm_nonneg (Du z)) (hφge z.2))
   have h7 : (∫ x, ζ x * u (t₂, x)) - ∫ x, ζ x * u (t₁, x) =
-      -∫ z in Ioc t₁ t₂ ×ˢ univ, fderiv ℝ ζ z.2 (A z (gradOf (Du z))) := by linarith
+      -∫ z in Ioc t₁ t₂ ×ˢ univ, fderiv ℝ ζ z.2 (A z (gradOf (Du z))) := by
+    linarith [h1 t₁ ht₁.1 t₂ ht₂.1 h12]
   rw [h7, abs_neg, ← Real.norm_eq_abs]
   refine h6.trans ?_
-  have h11 : ∫ z in Ioc t₁ t₂ ×ˢ univ, P.indicator (fun _ ↦ (1 : ℝ)) z =
-      (t₂ - t₁) * (R ^ (d : ℕ) * β) := by
-    have := sub_nonneg.2 h12
-    refine (integral_indicator_one hPm).trans ?_
-    rw [measureReal_def, hvol, ENNReal.toReal_ofReal (by positivity)]
-  rw [integral_const_mul, integral_add hPi (hDi.mono_set hsub), h11]
-  have h8 : (t₂ - t₁) * (R ^ (d : ℕ) * β) ≤ (T₁ - T₀) * (R ^ (d : ℕ) * β) := by
-    gcongr
-    · exact (hST ht₂.1).2.le
-    · exact (hST ht₁.1).1.le
-  have h9 : 0 ≤ Q / lam := by positivity
-  have h10 : (t₂ - t₁) * (R ^ (d : ℕ) * β) + (∫ z in Ioc t₁ t₂ ×ˢ univ,
-      Real.exp (2 * φ z.2) * ‖Du z‖ ^ 2) ≤
-        ((T₁ - T₀) * β + Q / lam) * (R ^ (d : ℕ) + 1) := by
+  simp only [Pi.add_apply]
+  rw [integral_const_mul, integral_add hPi (hDi.mono_set hsub), hPe]
+  have h10 : (T₁ - T₀) * (R ^ (d : ℕ) * β) + Q / lam ≤
+      ((T₁ - T₀) * β + Q / lam) * (R ^ (d : ℕ) + 1) := by
     have k1 : 0 ≤ (T₁ - T₀) * β := by positivity
     have k2 : 0 ≤ Q / lam * R ^ (d : ℕ) := by positivity
     linarith
   calc _ ≤ N * |Lam| * Real.exp (-(R / 4)) *
-        (((T₁ - T₀) * β + Q / lam) * (R ^ (d : ℕ) + 1)) := by gcongr
+        (((T₁ - T₀) * β + Q / lam) * (R ^ (d : ℕ) + 1)) := by
+        gcongr
+        exact (add_le_add (mul_le_mul_of_nonneg_right h8 (by positivity)) h5).trans h10
     _ = _ := by ring
 
 /-- The values of the path are integrable if the initial value is. -/
@@ -441,6 +416,40 @@ theorem IsSolutionPath.integrable {uc : ℝ → Lp ℝ 2 (volume : Measure (Eucl
         lintegral_liminf_le' fun n ↦ (hs n).2.1.eNorm
     _ ≤ M := liminf_le_of_frequently_le' (Eventually.of_forall fun n ↦ (hs n).2.2).frequently
 
+/-- An estimate of the increments of `t ↦ ∫ ζ u(t)` between almost all times holds between the
+initial time and every later time. -/
+private theorem IsSolutionPath.abs_integral_cutoff_sub_le
+    {uc : ℝ → Lp ℝ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))}
+    (h : IsSolutionPath T₀ T₁ A u Du uc) (hT : T₀ < T₁) (hζ : MemLp ζ 2 volume) {S : Set ℝ} {ε : ℝ}
+    (hS : ∀ᵐ t ∂volume.restrict (Ioo T₀ T₁), t ∈ S) (hle : ∀ t₁ ∈ S, ∀ t₂ ∈ S, t₁ ≤ t₂ →
+      |(∫ x, ζ x * u (t₂, x)) - ∫ x, ζ x * u (t₁, x)| ≤ ε) {t : ℝ} (ht : t ∈ Icc T₀ T₁) :
+    |(∫ x, ζ x * uc t x) - ∫ x, ζ x * uc T₀ x| ≤ ε := by
+  have hcont : ContinuousOn (fun s ↦ ∫ x, ζ x * uc s x) (Icc T₀ T₁) := by
+    refine (continuousOn_const (c := hζ.toLp ζ).inner (𝕜 := ℝ) h.continuousOn).congr fun s _ ↦ ?_
+    beta_reduce
+    rw [L2.inner_def]
+    refine integral_congr_ae (hζ.coeFn_toLp.mono fun x hx ↦ ?_)
+    simp [hx, mul_comm]
+  have heq : ∀ᵐ s ∂volume.restrict (Ioo T₀ T₁), ∫ x, ζ x * u (s, x) = ∫ x, ζ x * uc s x :=
+    h.ae_eq.mono fun s hs ↦ integral_congr_ae (hs.mono fun x hx ↦ by simp only [hx])
+  have h1 : ∀ᵐ s ∂volume.restrict (Ioo T₀ T₁),
+      |(∫ x, ζ x * uc s x) - ∫ x, ζ x * uc T₀ x| ≤ ε := by
+    filter_upwards [hS, heq, ae_restrict_mem measurableSet_Ioo] with s hs hs' hsT
+    have := neBot_nhds_inf_ae hT
+    have h2 : Tendsto (fun r ↦ ∫ x, ζ x * uc r x) (𝓝 T₀ ⊓ ae (volume.restrict (Ioo T₀ T₁)))
+        (𝓝 (∫ x, ζ x * uc T₀ x)) :=
+      (hcont T₀ (left_mem_Icc.2 hT.le)).tendsto.mono_left (inf_le_inf le_rfl
+        (le_principal_iff.2 (mem_of_superset (ae_restrict_mem measurableSet_Ioo)
+          Ioo_subset_Icc_self)))
+    refine le_of_tendsto (tendsto_const_nhds.sub h2).abs ?_
+    filter_upwards [eventually_mem_and_le hsT.1 hS, heq.filter_mono inf_le_right] with r hr hr'
+    rw [← hs', ← hr']
+    exact hle r hr.1 s hs hr.2
+  have h3 := TimeDependent.eqOn_Icc_of_ae_eq hT.ne
+    ((hcont.sub continuousOn_const).abs.sup continuousOn_const) continuousOn_const
+    (h1.mono fun s hs ↦ max_eq_right hs) ht
+  exact (le_max_left _ _).trans h3.le
+
 /-- **Conservation of mass**: the integral of the solution does not depend on time, for integrable
 initial values that vanish outside a ball. -/
 theorem IsSolutionPath.integral_eq {uc : ℝ → Lp ℝ 2 (volume : Measure (EuclideanSpace ℝ (Fin d)))}
@@ -453,42 +462,11 @@ theorem IsSolutionPath.integral_eq {uc : ℝ → Lp ℝ 2 (volume : Measure (Euc
   choose ζ hζ hζc hζR hζ1 hζI hζD _ using fun n : ℕ ↦ hcut 0 ((n : ℝ) + 1) (by positivity)
   set ε : ℕ → ℝ := fun n ↦ C / ((n : ℝ) + 1) * Real.exp (-(((n : ℝ) + 1) / 4)) *
     (K * (((n : ℝ) + 1) ^ (d : ℕ) + 1)) with hε
-  -- the estimate at every time
   have key (n : ℕ) : |(∫ x, ζ n x * uc t x) - ∫ x, ζ n x * uc T₀ x| ≤ ε n := by
     obtain ⟨S, hS, hle⟩ := hK ((n : ℝ) + 1) (by positivity) (ζ n) (hζ n) (hζc n) (hζR n) (hζ1 n)
       (fun x ↦ (hζI n x).1) _ (hζD n)
-    have hζL : MemLp (ζ n) 2 volume := (hζ n).continuous.memLp_of_hasCompactSupport (hζc n)
-    have hcont : ContinuousOn (fun s ↦ ∫ x, ζ n x * uc s x) (Icc T₀ T₁) := by
-      have h1 : ContinuousOn (fun s ↦ inner ℝ (hζL.toLp _) (uc s)) (Icc T₀ T₁) :=
-        continuousOn_const.inner h.continuousOn
-      refine h1.congr fun s _ ↦ ?_
-      beta_reduce
-      rw [L2.inner_def]
-      refine integral_congr_ae ?_
-      filter_upwards [hζL.coeFn_toLp] with x hx
-      rw [hx]
-      simp [mul_comm]
-    have heq : ∀ᵐ s ∂volume.restrict (Ioo T₀ T₁),
-        ∫ x, ζ n x * u (s, x) = ∫ x, ζ n x * uc s x := by
-      filter_upwards [h.ae_eq] with s hs
-      exact integral_congr_ae (hs.mono fun x hx ↦ by simp only [hx])
-    have h1 : ∀ᵐ s ∂volume.restrict (Ioo T₀ T₁),
-        |(∫ x, ζ n x * uc s x) - ∫ x, ζ n x * uc T₀ x| ≤ ε n := by
-      filter_upwards [hS, heq, ae_restrict_mem measurableSet_Ioo] with s hs hs' hsT
-      have := neBot_nhds_inf_ae hT
-      have h2 : Tendsto (fun r ↦ ∫ x, ζ n x * uc r x) (𝓝 T₀ ⊓ ae (volume.restrict (Ioo T₀ T₁)))
-          (𝓝 (∫ x, ζ n x * uc T₀ x)) :=
-        (hcont T₀ (left_mem_Icc.2 hT.le)).tendsto.mono_left (inf_le_inf le_rfl
-          (le_principal_iff.2 (mem_of_superset (ae_restrict_mem measurableSet_Ioo)
-            Ioo_subset_Icc_self)))
-      refine le_of_tendsto (tendsto_const_nhds.sub h2).abs ?_
-      filter_upwards [eventually_mem_and_le hsT.1 hS, heq.filter_mono inf_le_right] with r hr hr'
-      rw [← hs', ← hr']
-      exact hle r hr.1 s hs hr.2
-    have h3 := TimeDependent.eqOn_Icc_of_ae_eq hT.ne
-      ((hcont.sub continuousOn_const).abs.sup continuousOn_const) continuousOn_const
-      (h1.mono fun s hs ↦ max_eq_right hs) ht
-    exact (le_max_left _ _).trans h3.le
+    exact h.abs_integral_cutoff_sub_le hT
+      ((hζ n).continuous.memLp_of_hasCompactSupport (hζc n)) hS hle ht
   -- the limit of the cutoff functions
   have hlim {s : ℝ} (hs : s ∈ Icc T₀ T₁) :
       Tendsto (fun n ↦ ∫ x, ζ n x * uc s x) atTop (𝓝 (∫ x, uc s x)) := by
@@ -498,26 +476,21 @@ theorem IsSolutionPath.integral_eq {uc : ℝ → Lp ℝ 2 (volume : Measure (Euc
       (fun n ↦ .of_forall fun x ↦ ?_) (.of_forall fun x ↦ ?_)
     · rw [norm_mul, Real.norm_of_nonneg (hζI n x).1]
       exact mul_le_of_le_one_left (norm_nonneg _) (hζI n x).2
-    · obtain ⟨N, hN⟩ := exists_nat_gt (2 * ‖x‖)
-      refine tendsto_const_nhds.congr' ?_
-      filter_upwards [eventually_ge_atTop N] with n hn
-      have h4 : (N : ℝ) ≤ n := by exact_mod_cast hn
+    · refine tendsto_const_nhds.congr' ?_
+      filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop (2 * ‖x‖)] with n hn
       rw [hζ1 n x (mem_ball_zero_iff.2 (by linarith)), one_mul]
   have hε0 : Tendsto ε atTop (𝓝 0) := by
     have h1 : Tendsto (fun n : ℕ ↦ ((n : ℝ) + 1) / 4) atTop atTop :=
       (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop).atTop_div_const (by norm_num)
     have h2 := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero (d : ℕ)).comp h1
-    have h3 := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 0).comp h1
-    have h4 : Tendsto (fun n : ℕ ↦ C / ((n : ℝ) + 1)) atTop (𝓝 0) := by
-      simpa [div_eq_mul_inv] using
-        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul C
+    have h3 := Real.tendsto_exp_neg_atTop_nhds_zero.comp h1
+    have h4 := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul C
     have h5 := h4.mul (((h2.const_mul (4 ^ (d : ℕ))).add h3).const_mul K)
     simp only [mul_zero, add_zero] at h5
     refine h5.congr fun n ↦ ?_
-    simp only [hε, Function.comp_apply, div_pow, pow_zero, one_mul]
+    simp only [hε, Function.comp_apply, div_pow]
     field_simp
-  have h6 := ((hlim ht).sub (hlim (left_mem_Icc.2 hT.le))).abs
-  have h7 := le_of_tendsto_of_tendsto' h6 hε0 key
-  exact sub_eq_zero.1 (abs_nonpos_iff.1 h7)
+  exact sub_eq_zero.1 (abs_eq_zero.1 (le_antisymm (le_of_tendsto_of_tendsto'
+    ((hlim ht).sub (hlim (left_mem_Icc.2 hT.le))).abs hε0 key) (abs_nonneg _)))
 
 end EllipticRegularity.Parabolic

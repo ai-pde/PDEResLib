@@ -58,8 +58,7 @@ theorem IsPointwiseNonlocalSol.exists_fderiv_holder (hd : 0 < d) (hl : 0 < lam) 
   obtain ⟨e1, e2⟩ := h2 u x₀ A (C₁ * (A + F)) hA (by positivity) (fun y _ ↦ huA y)
     fun h _ y hy ↦ (h3 y (ball_quarter_subset hx₀ hy)).2 h
   have hle : C₂ * (A + C₁ * (A + F)) ≤ C₂ * (1 + C₁) * (A + F) := by
-    have : 0 ≤ C₂ * F := by positivity
-    linarith
+    linarith [mul_nonneg hC₂.le hF]
   rw [div_div, show (4 : ℝ) * 64 = 256 by norm_num] at e1 e2
   exact ⟨fun x hx ↦ ⟨(e1 x hx).1, (e1 x hx).2.trans hle⟩, fun x hx y hy ↦
     (e2 x hx y hy).trans (mul_le_mul_of_nonneg_right hle (by positivity))⟩
@@ -86,9 +85,8 @@ theorem IsPointwiseNonlocalSol.exists_contDiffHolderOn_two (hd : 0 < d) (hl : 0 
   have hA : 0 ≤ A := (abs_nonneg _).trans (huA 0)
   have h3 := h1 σ le_rfl hσ A F K f u hF hK hu huA huh hf hS
   have hle : C₂ * (A + C₁ * (A + F)) ≤ C₂ * (1 + C₁) * (A + F) := by
-    have : 0 ≤ C₂ * F := by positivity
-    linarith
-  have key := fun x₀ (hx₀ : x₀ ∈ ball (0 : E) (1 / 4)) ↦ h2 u x₀ A (C₁ * (A + F)) hA
+    linarith [mul_nonneg hC₂.le hF]
+  have key (x₀ : E) (hx₀ : x₀ ∈ ball (0 : E) (1 / 4)) := h2 u x₀ A (C₁ * (A + F)) hA
     (by positivity) (fun y _ ↦ huA y) fun h _ y hy ↦ (h3 y (ball_quarter_subset hx₀ hy)).2 h
   refine ⟨ContDiffHolderOn.of_locally fun x hx ↦ ⟨_, isOpen_ball, mem_ball_self (by norm_num),
     (key x hx).1⟩, fun x hx ↦ ?_⟩

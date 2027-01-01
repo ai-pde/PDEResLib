@@ -43,86 +43,48 @@ private theorem sum_range_pow_le {p : ℝ} (hp : 0 ≤ p) (hp1 : p < 1) (n : ℕ
 theorem sum_min_rpow_le (hα : 0 < α) (hαβ : α < β) (n : ℕ) {r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
     ∑ j ∈ Finset.range n, min ((r * (1 / 2) ^ j) ^ α) (s ^ β * (r * (1 / 2) ^ j) ^ (α - β)) ≤
       ((1 - (1 / 2 : ℝ) ^ α)⁻¹ + (1 - (1 / 2 : ℝ) ^ (β - α))⁻¹) * s ^ α := by
-  set p : ℝ := (1 / 2) ^ α
-  set q : ℝ := (1 / 2) ^ (β - α)
-  have hp : 0 < p := by positivity
-  have hp1 : p < 1 := Real.rpow_lt_one (by norm_num) (by norm_num) hα
-  have hq : 0 < q := by positivity
-  have hq1 : q < 1 := Real.rpow_lt_one (by norm_num) (by norm_num) (by linarith)
-  have hP : 0 < (1 - p)⁻¹ := inv_pos.2 (by linarith)
-  have hQ : 0 < (1 - q)⁻¹ := inv_pos.2 (by linarith)
-  have hsα : 0 < s ^ α := Real.rpow_pos_of_pos hs α
-  -- the scales below `s`
-  have hsmall : ∀ (n : ℕ) (r : ℝ), 0 < r → r ≤ s →
-      ∑ j ∈ Finset.range n, min ((r * (1 / 2) ^ j) ^ α) (s ^ β * (r * (1 / 2) ^ j) ^ (α - β)) ≤
-        (1 - p)⁻¹ * s ^ α := fun n r hr hrs ↦ by
-    calc _ ≤ ∑ j ∈ Finset.range n, s ^ α * p ^ j := by
-          refine Finset.sum_le_sum fun j _ ↦ (min_le_left _ _).trans ?_
-          rw [Real.mul_rpow hr.le (by positivity), ← Real.rpow_natCast, ← Real.rpow_mul
-            (by norm_num), mul_comm (j : ℝ), Real.rpow_mul (by norm_num), Real.rpow_natCast]
-          gcongr
-      _ = s ^ α * ∑ j ∈ Finset.range n, p ^ j := (Finset.mul_sum _ _ _).symm
-      _ ≤ s ^ α * (1 - p)⁻¹ := by
-          gcongr
-          exact sum_range_pow_le hp.le hp1 n
-      _ = _ := mul_comm _ _
-  -- the scales above `s`
-  have hlarge : ∀ (n : ℕ) (r : ℝ), s < r →
-      ∑ j ∈ Finset.range n, min ((r * (1 / 2) ^ j) ^ α) (s ^ β * (r * (1 / 2) ^ j) ^ (α - β)) ≤
-        ((1 - p)⁻¹ + (1 - q)⁻¹) * s ^ α - q * (1 - q)⁻¹ * (s ^ β * r ^ (α - β)) := by
-    intro n
-    have hX : ∀ r : ℝ, s < r → s ^ β * r ^ (α - β) ≤ s ^ α := fun r hrs ↦ by
-      calc s ^ β * r ^ (α - β) ≤ s ^ β * s ^ (α - β) := by
-            refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-            exact Real.rpow_le_rpow_of_nonpos hs hrs.le (by linarith)
-        _ = s ^ α := by rw [← Real.rpow_add hs]; congr 1; ring
-    have hq' : (1 - q)⁻¹ = 1 + q * (1 - q)⁻¹ := by
-      have : 1 - q ≠ 0 := by linarith
-      field_simp
-      ring
-    induction n with
-    | zero =>
-      intro r hrs
-      have h1 := mul_le_mul_of_nonneg_left (hX r hrs) (by positivity : 0 ≤ q * (1 - q)⁻¹)
-      have h2 : q * (1 - q)⁻¹ * s ^ α ≤ (1 - q)⁻¹ * s ^ α := by
-        have : 0 ≤ (1 - q)⁻¹ * s ^ α := by positivity
-        nlinarith
-      simp only [Finset.range_zero, Finset.sum_empty]
-      linarith [mul_pos hP hsα]
-    | succ n ih =>
-      intro r hrs
-      have hr : 0 < r := hs.trans hrs
-      rw [Finset.sum_range_succ', pow_zero, mul_one]
-      have e : ∀ j : ℕ, r * (1 / 2) ^ (j + 1) = r / 2 * (1 / 2) ^ j := fun j ↦ by
-        rw [pow_succ]; ring
-      simp only [e]
-      have h0 := min_le_right (r ^ α) (s ^ β * r ^ (α - β))
-      rcases le_or_gt (r / 2) s with h | h
-      · have h1 := hsmall n (r / 2) (by positivity) h
-        have h2 := mul_le_mul_of_nonneg_left (hX r hrs) hQ.le
-        have h3 : (1 - q)⁻¹ * (s ^ β * r ^ (α - β)) = s ^ β * r ^ (α - β) +
-            q * (1 - q)⁻¹ * (s ^ β * r ^ (α - β)) := by
-          nth_rewrite 1 [hq']
-          ring
-        linarith
-      · have h1 := ih (r / 2) h
-        have h2 : r ^ (α - β) = q * (r / 2) ^ (α - β) := by
-          rw [show r / 2 = 1 / 2 * r by ring, Real.mul_rpow (by norm_num) hr.le, ← mul_assoc,
-            ← Real.rpow_add (by norm_num)]
-          simp
-        have h3 : (1 - q)⁻¹ * (s ^ β * r ^ (α - β)) =
-            q * (1 - q)⁻¹ * (s ^ β * (r / 2) ^ (α - β)) := by rw [h2]; ring
-        have h4 : (1 - q)⁻¹ * (s ^ β * r ^ (α - β)) = s ^ β * r ^ (α - β) +
-            q * (1 - q)⁻¹ * (s ^ β * r ^ (α - β)) := by
-          nth_rewrite 1 [hq']
-          ring
-        linarith
-  rcases le_or_gt r s with h | h
-  · refine (hsmall n r hr h).trans ?_
-    linarith [mul_pos hQ hsα]
-  · refine (hlarge n r h).trans ?_
-    have : 0 ≤ q * (1 - q)⁻¹ * (s ^ β * r ^ (α - β)) := by positivity
-    linarith
+  have hp : (0 : ℝ) < (1 / 2) ^ α := by positivity
+  have hp1 : (1 / 2 : ℝ) ^ α < 1 := Real.rpow_lt_one (by norm_num) (by norm_num) hα
+  have hq : (0 : ℝ) < (1 / 2) ^ (β - α) := by positivity
+  have hq1 : (1 / 2 : ℝ) ^ (β - α) < 1 :=
+    Real.rpow_lt_one (by norm_num) (by norm_num) (by linarith)
+  -- the first scale below `s`
+  have hex : ∃ m : ℕ, r * (1 / 2) ^ m ≤ s := by
+    obtain ⟨m, hm⟩ := exists_pow_lt_of_lt_one (div_pos hs hr) (one_half_lt_one (α := ℝ))
+    exact ⟨m, ((lt_div_iff₀' hr).1 hm).le⟩
+  classical
+  set m := Nat.find hex
+  set f : ℕ → ℝ := fun j ↦ min ((r * (1 / 2) ^ j) ^ α) (s ^ β * (r * (1 / 2) ^ j) ^ (α - β))
+  have h1 (i : ℕ) : f (m + i) ≤ ((1 / 2 : ℝ) ^ α) ^ i * s ^ α := by
+    refine (min_le_left _ _).trans ?_
+    rw [pow_add, ← mul_assoc, Real.mul_rpow (by positivity) (by positivity), mul_comm,
+      Real.rpow_pow_comm (by norm_num)]
+    gcongr
+    exact Nat.find_spec hex
+  have h2 (j : ℕ) (hj : j < m) : f (m - 1 - j) ≤ ((1 / 2 : ℝ) ^ (β - α)) ^ j * s ^ α := by
+    have h3 : s * ((1 / 2 : ℝ) ^ j)⁻¹ ≤ r * (1 / 2) ^ (m - 1 - j) := by
+      rw [mul_inv_le_iff₀ (by positivity), mul_assoc, ← pow_add, Nat.sub_add_cancel (by omega)]
+      exact (not_le.1 (Nat.find_min hex (by omega : m - 1 < m))).le
+    calc _ ≤ s ^ β * (s * ((1 / 2 : ℝ) ^ j)⁻¹) ^ (α - β) := (min_le_right _ _).trans
+          (mul_le_mul_of_nonneg_left
+            (Real.rpow_le_rpow_of_nonpos (by positivity) h3 (by linarith)) (by positivity))
+      _ = _ := by
+        rw [Real.mul_rpow hs.le (by positivity), ← mul_assoc, ← Real.rpow_add hs, add_sub_cancel,
+          ← Real.rpow_neg_eq_inv_rpow, neg_sub, ← Real.rpow_pow_comm (by norm_num), mul_comm]
+  calc ∑ j ∈ Finset.range n, f j ≤ ∑ j ∈ Finset.range (m + n), f j :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by omega)) fun _ _ _ ↦ by
+          positivity
+    _ = ∑ j ∈ Finset.range m, f (m - 1 - j) + ∑ i ∈ Finset.range n, f (m + i) := by
+        rw [Finset.sum_range_add, Finset.sum_range_reflect]
+    _ ≤ ∑ j ∈ Finset.range m, ((1 / 2 : ℝ) ^ (β - α)) ^ j * s ^ α +
+          ∑ i ∈ Finset.range n, ((1 / 2 : ℝ) ^ α) ^ i * s ^ α :=
+        add_le_add (Finset.sum_le_sum fun j hj ↦ h2 j (Finset.mem_range.1 hj))
+          (Finset.sum_le_sum fun i _ ↦ h1 i)
+    _ ≤ _ := by
+        rw [← Finset.sum_mul, ← Finset.sum_mul, ← add_mul, add_comm]
+        gcongr
+        · exact sum_range_pow_le hp.le hp1 n
+        · exact sum_range_pow_le hq.le hq1 m
 
 /-- **The multiscale barrier** at the point `b` of the sphere of radius `r₀` around `a`: the sum
 over `j ≤ n` of the barriers of the balls of radius `r_j = 2^{−j} r₀` which touch the sphere from
@@ -142,37 +104,39 @@ theorem continuous_multiscaleBarrier (hβ : 0 ≤ β) (r₀ : ℝ) (n : ℕ) (a 
   continuous_finsetSum _ fun j _ ↦ continuous_const.mul
     ((continuous_exteriorBarrier hβ).comp (by fun_prop))
 
+/-- The norm of the rescaled points in the multiscale barrier is `|x − b| / r_j`, up to one. -/
+private theorem abs_norm_scale_sub_le {r₀ : ℝ} (hr₀ : 0 < r₀) {a b : E} (hab : dist b a = r₀)
+    (j : ℕ) (x : E) : |‖(r₀ * (1 / 2) ^ j)⁻¹ • (x - (b + (1 / 2 : ℝ) ^ j • (a - b)))‖ -
+      ‖x - b‖ / (r₀ * (1 / 2) ^ j)| ≤ 1 := by
+  have hr : 0 < r₀ * (1 / 2) ^ j := by positivity
+  rw [norm_smul, Real.norm_of_nonneg (by positivity), inv_mul_eq_div, ← sub_div, abs_div,
+    abs_of_pos hr, div_le_one hr]
+  refine (abs_norm_sub_norm_le _ _).trans_eq ?_
+  rw [sub_add_eq_sub_sub, sub_sub_cancel_left, norm_neg, norm_smul,
+    Real.norm_of_nonneg (by positivity), ← dist_eq_norm, dist_comm, hab, mul_comm]
+
 /-- **The upper bound of the multiscale barrier** by a multiple of `|x − b|^α`. -/
 theorem multiscaleBarrier_le (hℓ : 0 ≤ ℓ) (hℓ1 : ℓ ≤ 1) (hα : 0 < α) (hαβ : α < β) {r₀ : ℝ}
     (hr₀ : 0 < r₀) (n : ℕ) {a b : E} (hab : dist b a = r₀) (x : E) :
     multiscaleBarrier ℓ β α r₀ n a b x ≤
       ((1 - (1 / 2 : ℝ) ^ α)⁻¹ + (1 - (1 / 2 : ℝ) ^ (β - α))⁻¹) * (3 * ‖x - b‖) ^ α := by
   have hβ : 0 < β := hα.trans hαβ
-  have hbar : ∀ j : ℕ, 0 < r₀ * (1 / 2) ^ j → ‖(r₀ * (1 / 2) ^ j)⁻¹ • (x - (b + (1 / 2 : ℝ) ^ j •
-      (a - b)))‖ ≤ 1 + ‖x - b‖ / (r₀ * (1 / 2) ^ j) := fun j hr ↦ by
-    have h1 : ‖(1 / 2 : ℝ) ^ j • (a - b)‖ = r₀ * (1 / 2) ^ j := by
-      rw [norm_smul, Real.norm_of_nonneg (by positivity), ← dist_eq_norm, dist_comm, hab, mul_comm]
-    have h2 := norm_sub_le (x - b) ((1 / 2 : ℝ) ^ j • (a - b))
-    rw [h1, sub_sub] at h2
-    rw [norm_smul, Real.norm_of_nonneg (by positivity), inv_mul_eq_div, div_le_iff₀ hr, add_mul,
-      div_mul_cancel₀ _ hr.ne']
-    linarith
+  have hbar (j : ℕ) := (abs_le.1 (abs_norm_scale_sub_le hr₀ hab j x)).2
   rcases (norm_nonneg (x - b)).eq_or_lt with h0 | h0
   · refine le_trans (le_of_eq (Finset.sum_eq_zero fun j _ ↦ ?_)) (by
       rw [← h0, mul_zero, Real.zero_rpow hα.ne', mul_zero])
-    have h1 := hbar j (by positivity)
-    rw [← h0, zero_div, add_zero] at h1
+    have h1 := hbar j
+    rw [← h0, zero_div, sub_zero] at h1
     rw [exteriorBarrier_eq_zero hℓ hβ h1, mul_zero]
   refine le_trans (Finset.sum_le_sum fun j _ ↦ ?_)
     (sum_min_rpow_le hα hαβ (n + 1) hr₀ (by positivity : 0 < 3 * ‖x - b‖))
+  have h1 := hbar j
   set r := r₀ * (1 / 2) ^ j
   have hr : 0 < r := by positivity
-  have hrα : 0 < r ^ α := Real.rpow_pos_of_pos hr α
-  have h1 := hbar j hr
   set X := r⁻¹ • (x - (b + (1 / 2 : ℝ) ^ j • (a - b)))
   have hle1 : exteriorBarrier ℓ β X ≤ 1 :=
     (exteriorBarrier_le hℓ hβ.le X).trans (Real.rpow_le_one hℓ hℓ1 hβ.le)
-  refine le_min (mul_le_of_le_one_right hrα.le hle1) ?_
+  refine le_min (mul_le_of_le_one_right (by positivity) hle1) ?_
   have h3 : exteriorBarrier ℓ β X ≤ (3 * ‖x - b‖ / r) ^ β := by
     set t := ‖x - b‖ / r
     have ht : 0 < t := by positivity
@@ -192,66 +156,45 @@ theorem min_rpow_le_multiscaleBarrier (hℓ : 0 < ℓ) (hℓ1 : ℓ ≤ 1) (hα 
     {r₀ : ℝ} (hr₀ : 0 < r₀) (n : ℕ) {a b : E} (hab : dist b a = r₀) (x : E) :
     min ‖x - b‖ r₀ ^ α ≤
       6 * ℓ⁻¹ ^ β * multiscaleBarrier ℓ β α r₀ n a b x + 3 * (r₀ * (1 / 2) ^ n) ^ α := by
-  have hW := multiscaleBarrier_nonneg (β := β) (α := α) hℓ.le hr₀ n a b x
   have hmin : 0 ≤ min ‖x - b‖ r₀ := le_min (norm_nonneg _) hr₀.le
-  have hc : ∀ c : ℝ, 1 ≤ c → c ^ α ≤ c := fun c hc ↦ by
-    simpa using Real.rpow_le_rpow_of_exponent_le hc hα1
+  rw [mul_assoc]
+  set W := ℓ⁻¹ ^ β * multiscaleBarrier ℓ β α r₀ n a b x
+  have hW : 0 ≤ W := mul_nonneg (by positivity) (multiscaleBarrier_nonneg hℓ.le hr₀ n a b x)
   -- the contribution of one scale
-  have hone : ∀ j ≤ n, 3 * (r₀ * (1 / 2) ^ j) ≤ ‖x - b‖ →
-      (r₀ * (1 / 2) ^ j) ^ α ≤ ℓ⁻¹ ^ β * multiscaleBarrier ℓ β α r₀ n a b x := fun j hj h ↦ by
-    have hr : 0 < r₀ * (1 / 2 : ℝ) ^ j := by positivity
-    have h1 : ‖(1 / 2 : ℝ) ^ j • (a - b)‖ = r₀ * (1 / 2) ^ j := by
-      rw [norm_smul, Real.norm_of_nonneg (by positivity), ← dist_eq_norm, dist_comm, hab, mul_comm]
-    have h2 := norm_sub_norm_le (x - b) ((1 / 2 : ℝ) ^ j • (a - b))
-    rw [h1, sub_sub] at h2
-    have h3 : 2 ≤ ‖(r₀ * (1 / 2) ^ j)⁻¹ • (x - (b + (1 / 2 : ℝ) ^ j • (a - b)))‖ := by
-      rw [norm_smul, Real.norm_of_nonneg (by positivity), inv_mul_eq_div, le_div_iff₀ hr]
-      linarith
-    have h6 : ∀ X : E, 2 ≤ ‖X‖ → exteriorBarrier ℓ β X = ℓ ^ β := fun X hX ↦
-      exteriorBarrier_eq_of_le (by nlinarith)
+  have hone (j : ℕ) (hj : j ≤ n) (h : 3 * (r₀ * (1 / 2) ^ j) < ‖x - b‖) :
+      (r₀ * (1 / 2) ^ j) ^ α ≤ W := by
+    have h2 := (abs_le.1 (abs_norm_scale_sub_le hr₀ hab j x)).1
+    have h3 := (lt_div_iff₀ (by positivity)).2 h
+    have h5 : exteriorBarrier ℓ β ((r₀ * (1 / 2) ^ j)⁻¹ • (x - (b + (1 / 2 : ℝ) ^ j • (a - b)))) =
+        ℓ ^ β := exteriorBarrier_eq_of_le (by nlinarith)
     have h4 : (r₀ * (1 / 2) ^ j) ^ α * ℓ ^ β ≤ multiscaleBarrier ℓ β α r₀ n a b x := by
-      rw [← h6 _ h3]
+      rw [← h5]
       exact Finset.single_le_sum (f := fun j ↦ (r₀ * (1 / 2) ^ j) ^ α * exteriorBarrier ℓ β
         ((r₀ * (1 / 2) ^ j)⁻¹ • (x - (b + (1 / 2 : ℝ) ^ j • (a - b)))))
         (fun j _ ↦ mul_nonneg (by positivity) (exteriorBarrier_nonneg hℓ.le β _))
         (Finset.mem_range.2 (by omega))
-    have h5 : ℓ⁻¹ ^ β * ℓ ^ β = 1 := by
-      rw [← Real.mul_rpow (by positivity) hℓ.le, inv_mul_cancel₀ hℓ.ne', Real.one_rpow]
-    calc _ = ℓ⁻¹ ^ β * ((r₀ * (1 / 2) ^ j) ^ α * ℓ ^ β) := by
-          rw [mul_left_comm, h5, mul_one]
-      _ ≤ _ := by gcongr
-  have hrn : 0 ≤ (r₀ * (1 / 2) ^ n) ^ α := by positivity
-  have h4W : 0 ≤ ℓ⁻¹ ^ β * multiscaleBarrier ℓ β α r₀ n a b x := by positivity
-  by_cases hex : ∃ j ≤ n, 3 * (r₀ * (1 / 2) ^ j) ≤ ‖x - b‖
-  · classical
-    obtain ⟨hj, hjx⟩ := Nat.find_spec hex
-    have h1 := hone _ hj hjx
-    rcases Nat.eq_zero_or_pos (Nat.find hex) with h0 | h0
-    · rw [h0, pow_zero, mul_one] at h1
-      have h2 := (Real.rpow_le_rpow hmin (min_le_right ‖x - b‖ r₀) hα.le).trans h1
-      rw [mul_assoc]
-      linarith only [h2, h4W, hrn]
-    · have h2 := Nat.find_min hex (Nat.sub_lt h0 one_pos)
-      have h3 : ‖x - b‖ < 3 * (r₀ * (1 / 2) ^ (Nat.find hex - 1)) := by
-        by_contra h
-        exact h2 ⟨by omega, not_lt.1 h⟩
-      have h4 : (1 / 2 : ℝ) ^ (Nat.find hex - 1) = 2 * (1 / 2) ^ Nat.find hex := by
-        obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero h0.ne'
-        rw [hm, Nat.succ_sub_one, pow_succ]; ring
-      rw [h4] at h3
-      calc _ ≤ (6 * (r₀ * (1 / 2) ^ Nat.find hex)) ^ α :=
-            Real.rpow_le_rpow hmin ((min_le_left _ _).trans (by linarith)) hα.le
-        _ = 6 ^ α * (r₀ * (1 / 2) ^ Nat.find hex) ^ α :=
-            Real.mul_rpow (by norm_num) (by positivity)
-        _ ≤ 6 * (ℓ⁻¹ ^ β * multiscaleBarrier ℓ β α r₀ n a b x) :=
-            mul_le_mul (hc 6 (by norm_num)) h1 (by positivity) (by norm_num)
-        _ ≤ _ := by rw [mul_assoc]; linarith only [hrn]
-  · push Not at hex
-    calc _ ≤ (3 * (r₀ * (1 / 2) ^ n)) ^ α :=
-          Real.rpow_le_rpow hmin ((min_le_left _ _).trans (hex n le_rfl).le) hα.le
-      _ = 3 ^ α * (r₀ * (1 / 2) ^ n) ^ α := Real.mul_rpow (by norm_num) (by positivity)
-      _ ≤ 3 * (r₀ * (1 / 2) ^ n) ^ α := by gcongr; exact hc 3 (by norm_num)
-      _ ≤ _ := by rw [mul_assoc]; linarith only [h4W]
+    refine ((le_div_iff₀ (Real.rpow_pos_of_pos hℓ β)).2 h4).trans_eq ?_
+    simp only [W, Real.inv_rpow hℓ.le, inv_mul_eq_div]
+  have key (m : ℕ) (hm : m ≤ n) :
+      ‖x - b‖ ≤ 3 * (r₀ * (1 / 2) ^ m) ∨ min ‖x - b‖ r₀ ^ α ≤ 6 * W := by
+    induction m with
+    | zero =>
+      refine (le_or_gt _ _).imp_right fun h ↦ ?_
+      have h1 := hone 0 hm h
+      rw [pow_zero, mul_one] at h1
+      exact (Real.rpow_le_rpow hmin (min_le_right _ _) hα.le).trans (by linarith)
+    | succ m ih =>
+      refine (ih (by omega)).elim (fun h0 ↦ (le_or_gt _ _).imp_right fun h ↦ ?_) .inr
+      calc _ ≤ (6 * (r₀ * (1 / 2) ^ (m + 1))) ^ α :=
+            Real.rpow_le_rpow hmin ((min_le_left _ _).trans (h0.trans_eq (by ring))) hα.le
+        _ ≤ 6 * (r₀ * (1 / 2) ^ (m + 1)) ^ α :=
+            mul_rpow_le_mul_rpow (by norm_num) (by positivity) hα1
+        _ ≤ 6 * W := by gcongr; exact hone _ hm h
+  have h0 : 0 ≤ (r₀ * (1 / 2) ^ n) ^ α := by positivity
+  rcases key n le_rfl with h | h
+  · refine ((Real.rpow_le_rpow hmin ((min_le_left _ _).trans h) hα.le).trans
+      (mul_rpow_le_mul_rpow (by norm_num) (by positivity) hα1)).trans (by linarith)
+  · linarith
 
 /-- One scale of the multiscale barrier. -/
 private theorem exists_isPucciMajorized_scale {r₀ : ℝ} (hr₀ : 0 < r₀)
@@ -271,24 +214,15 @@ private theorem exists_isPucciMajorized_scale {r₀ : ℝ} (hr₀ : 0 < r₀)
     rw [dist_eq_norm, show a' - a = (1 - (1 / 2 : ℝ) ^ j) • (b - a) by rw [ha']; module,
       norm_smul, Real.norm_of_nonneg (by linarith), ← dist_eq_norm, hab, hrdef]
     ring
-  have h3 := dist_triangle x a' a
-  have h4 := dist_triangle_right x a' a
   have hn : ‖r⁻¹ • (x - a')‖ = dist x a' / r := by
     rw [norm_smul, Real.norm_of_nonneg (by positivity), dist_eq_norm, inv_mul_eq_div]
-  have e1 : (fun z ↦ exteriorBarrier ℓ β (r⁻¹ • (a' + r • z - a'))) = exteriorBarrier ℓ β := by
-    funext z
-    rw [add_sub_cancel_left, inv_smul_smul₀ hr.ne']
-  have h5 : IsPucciMajorized σ lam Lam (exteriorBarrier ℓ β) (r⁻¹ • (x - a')) c := by
-    refine h _ ?_ ?_
-    · rw [hn, one_lt_div hr]; linarith
-    · rw [hn]; gcongr; linarith
-  rw [← e1] at h5
-  have h6 := IsPucciMajorized.of_comp_affine
-    (ζ := fun y ↦ exteriorBarrier ℓ β (r⁻¹ • (y - a'))) hr h5
+  have h5 := h (r⁻¹ • (x - a')) (by rw [hn, one_lt_div hr]; linarith [dist_triangle x a' a])
+    (by rw [hn]; gcongr; linarith [dist_triangle_right x a' a])
+  have h6 := IsPucciMajorized.of_comp_affine (a := a')
+    (ζ := fun y ↦ exteriorBarrier ℓ β (r⁻¹ • (y - a'))) hr (z := r⁻¹ • (x - a'))
+    (by simpa only [add_sub_cancel_left, inv_smul_smul₀ hr.ne'] using h5)
   rw [smul_inv_smul₀ hr.ne', add_sub_cancel] at h6
-  have h7 := h6.const_mul_add (Real.rpow_nonneg hr.le α) 0
-  simp only [add_zero] at h7
-  exact h7
+  simpa only [add_zero] using h6.const_mul_add (Real.rpow_nonneg hr.le α) 0
 
 /-- **The multiscale barrier is a strict supersolution** outside the ball of radius `r₀` around `a`.
 The numbers `ℓ` and `β` are the same for all orders in `[σ₀, 2)`, and the constant does not depend

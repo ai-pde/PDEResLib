@@ -1,4 +1,5 @@
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Nash.WeightedBound
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.Gluing
 
 /-!
 # Continuous representatives of solutions on the whole space
@@ -49,26 +50,15 @@ theorem exists_continuousOn_of_forall_nhds [BorelSpace X] [SecondCountableTopolo
     (hU : IsOpen U) {u : X → ℝ} (h : ∀ z ∈ U, ∃ V : Set X, IsOpen V ∧ z ∈ V ∧
       ∃ v : X → ℝ, ContinuousOn v V ∧ u =ᵐ[μ.restrict V] v) :
     ∃ w : X → ℝ, ContinuousOn w U ∧ u =ᵐ[μ.restrict U] w := by
-  classical
-  choose! V hV hzV v hv huv using h
-  set w : X → ℝ := fun z ↦ v z z
-  have hw {z : X} (hz : z ∈ U) : EqOn w (v z) (V z ∩ U) := fun y hy ↦ by
-    have h1 : v y =ᵐ[μ.restrict (V y ∩ V z)] v z :=
-      ((huv y hy.2).filter_mono (ae_mono (Measure.restrict_mono inter_subset_left
-        le_rfl))).symm.trans
-        ((huv z hz).filter_mono (ae_mono (Measure.restrict_mono inter_subset_right le_rfl)))
-    exact Measure.eqOn_open_of_ae_eq h1 ((hV y hy.2).inter (hV z hz))
-      ((hv y hy.2).mono inter_subset_left) ((hv z hz).mono inter_subset_right)
-      ⟨hzV y hy.2, hy.1⟩
-  refine ⟨w, fun z hz ↦ ?_, ?_⟩
-  · have h1 : V z ∩ U ∈ 𝓝 z := ((hV z hz).inter hU).mem_nhds ⟨hzV z hz, hz⟩
-    have h2 : ContinuousAt (v z) z := (hv z hz).continuousAt ((hV z hz).mem_nhds (hzV z hz))
-    exact (h2.congr ((hw hz).symm.eventuallyEq_of_mem h1)).continuousWithinAt
-  · refine ae_restrict_of_forall_nhds hU.measurableSet fun z hz ↦
-      ⟨V z ∩ U, ((hV z hz).inter hU).mem_nhds ⟨hzV z hz, hz⟩, ?_⟩
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset inter_subset_left (huv z hz),
-      ae_restrict_mem ((hV z hz).inter hU).measurableSet] with y h1 h2
-    exact h1.trans (hw hz h2).symm
+  have h' : ∀ z ∈ U, ∃ V ⊆ U, IsOpen V ∧ z ∈ V ∧
+      ∃ v : X → ℝ, ContinuousOn v V ∧ u =ᵐ[μ.restrict V] v := fun z hz ↦ by
+    obtain ⟨V, hV, hzV, v, hv, huv⟩ := h z hz
+    exact ⟨V ∩ U, inter_subset_right, hV.inter hU, ⟨hzV, hz⟩, v, hv.mono inter_subset_left,
+      ae_restrict_of_ae_restrict_of_subset inter_subset_left huv⟩
+  obtain ⟨w, huw, hw⟩ := exists_ae_eq_forall_eqOn hU h'
+  refine ⟨w, continuousOn_of_forall_continuousAt fun z hz ↦ ?_, huw⟩
+  obtain ⟨V, hVU, hV, hzV, v, hv, huv⟩ := h' z hz
+  exact ((hv.congr (hw V hVU hV v hv huv)).continuousAt (hV.mem_nhds hzV))
 
 end General
 
@@ -209,8 +199,7 @@ theorem exists_abs_sub_le_mul_norm (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam 
             |w x - w y| ≤ C * (parabolicDist x y / R) ^ α * √(R ^ (d : ℕ))⁻¹ * ‖uc T₀‖ := by
   obtain ⟨α, C, hα, hα1, hC, hol⟩ := exists_holder_representative_of_isWeakSolution d hlam Lam 0
   set β := volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1) with hβd
-  have hβ : 0 < β :=
-    ENNReal.toReal_pos (measure_ball_pos volume _ one_pos).ne' measure_ball_lt_top.ne
+  have hβ : 0 < β := volume_real_ball_pos d
   refine ⟨α, C / √β, hα, hα1, by positivity,
     fun T₀ T₁ A u w Du uc hu hA hw huw z R hR h0 h1 x hx y hy ↦ ?_⟩
   obtain ⟨v, hv1, hv2⟩ := hol T₀ T₁ ⊤ A 0 u Du 0 hu.isWeakSolution hA z R hR h0 h1
@@ -218,13 +207,13 @@ theorem exists_abs_sub_le_mul_norm (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam 
   have hle : (R / 4) ^ 2 ≤ R ^ 2 := by nlinarith [sq_nonneg R]
   have hsub : Ioo (z.1 - (R / 4) ^ 2) z.1 ×ˢ ball z.2 (R / 4) ⊆ Ioo T₀ T₁ ×ˢ univ :=
     prod_mono (Ioo_subset_Ioo (by linarith) h1) (subset_univ _)
-  have heq : EqOn w v (Ioo (z.1 - (R / 4) ^ 2) z.1 ×ˢ ball z.2 (R / 4)) :=
-    Measure.eqOn_open_of_ae_eq (μ := volume)
-      ((huw.filter_mono (ae_mono (Measure.restrict_mono hsub le_rfl))).symm.trans
-        (hv1.filter_mono (ae_mono (Measure.restrict_mono
-          (Set.prod_mono Ioo_subset_Ioc_self Subset.rfl) le_rfl))))
-      (isOpen_Ioo.prod isOpen_ball) (hw.mono hsub)
+  have heq : EqOn w v (Ioo (z.1 - (R / 4) ^ 2) z.1 ×ˢ ball z.2 (R / 4)) := by
+    refine Measure.eqOn_open_of_ae_eq (μ := volume) ?_ (isOpen_Ioo.prod isOpen_ball) (hw.mono hsub)
       (continuous_of_le_parabolicDist hα hv2).continuousOn
+    filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub huw,
+      ae_restrict_of_ae_restrict_of_subset (prod_mono Ioo_subset_Ioc_self Subset.rfl) hv1]
+      with x j1 j2
+    exact j1.symm.trans j2
   rw [heq hx, heq hy]
   have hp : 0 ≤ (parabolicDist x y / R) ^ α :=
     Real.rpow_nonneg (div_nonneg (parabolicDist_nonneg _ _) hR.le) _

@@ -1,3 +1,4 @@
+import PDEResLib.EllipticRegularity.Elliptic.SobolevRegularity.FirstOrder
 import PDEResLib.EllipticRegularity.Parabolic.Schauder.FirstOrder
 import PDEResLib.EllipticRegularity.Parabolic.SobolevRegularity.CylinderComparison
 import PDEResLib.EllipticRegularity.Parabolic.SobolevRegularity.GradientComparison
@@ -34,13 +35,6 @@ open PDEResLib CylinderGeometry
 variable {d : ℕ+}
 
 local notation "𝔼" d => EuclideanSpace ℝ (Fin d)
-
-/-- Integrability on the open cylinder as integrability on the backward cylinder. -/
-theorem MemL2H1.memLp_cylinder {z : ℝ × 𝔼 d} {R : ℝ} {u : ℝ × (𝔼 d) → ℝ}
-    {Du : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] ℝ} (h : MemL2H1 (z.1 - R ^ 2) z.1 (openBall z.2 R) u Du) :
-    MemLp u 2 (volume.restrict (cylinder z R)) ∧ MemLp Du 2 (volume.restrict (cylinder z R)) := by
-  rw [restrict_cylinder]
-  exact ⟨h.memLp, h.memLp_deriv⟩
 
 /-- **Higher integrability of gradients.** Let `wᵢ` solve `∂ₜwᵢ − ∇·(A₀ ∇wᵢ) = fᵢ − ∇·Fᵢ` in
 `Q_{2R}(Z)`, and let `Φ = ∑ |∇wᵢ|²`. If `∑ (|Fᵢ|² + R² |fᵢ|²) ≤ δ Φ + G` with a small `δ`, then
@@ -142,12 +136,8 @@ theorem exists_eLpNorm_deriv_le_of_isWeakSolution (d : ℕ+) {lam : ℝ} (hlam :
     · rw [sub_sub_cancel_left, ← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul hω0.le, norm_neg,
         ← norm_gradOf (Du y)]
       exact ENNReal.ofReal_le_ofReal ((A y - A₀).le_of_opNorm_le hy1 _)
-    · rw [sub_sub_cancel_left, ← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul hω0.le,
-        ← ENNReal.ofReal_mul hR.le, norm_neg]
-      refine ENNReal.ofReal_le_ofReal ?_
-      calc R * ‖Du y (b y)‖ ≤ R * (‖Du y‖ * B) := by gcongr; exact (Du y).le_opNorm_of_le hy2
-        _ = B * R * ‖Du y‖ := by ring
-        _ ≤ _ := by gcongr
+    · rw [sub_sub_cancel_left, eNorm_neg]
+      exact ofReal_mul_enorm_apply_le (Du y) hR.le hy2 hBR
 
 /-- **Backward cylinders at the points of a cylinder which contains its final time.** For small `R`
 the backward cylinder of radius `R` with a slightly later vertex is a neighborhood of `z` in
@@ -163,17 +153,11 @@ theorem eventually_cylinder_nhds {T₀ T₁ M : ℝ} {Ω : Opens (𝔼 d)} (hM :
   obtain ⟨δ, hδ, -, hδO⟩ := (eventually_parabolicBall_subset hO hzO).exists
   obtain ⟨ε, hε, hεΩ⟩ := Metric.isOpen_iff.1 Ω.isOpen z.2 hz.2
   have hM0 : 0 < M := one_pos.trans_le hM
-  have e1 : ∀ᶠ R in 𝓝[>] (0 : ℝ), (M * R) ^ 2 < z.1 - T₀ := by
-    have h1 : Tendsto (fun R : ℝ ↦ (M * R) ^ 2) (𝓝 0) (𝓝 ((M * 0) ^ 2)) :=
-      (by fun_prop : Continuous fun R : ℝ ↦ (M * R) ^ 2).tendsto 0
-    rw [mul_zero, zero_pow two_ne_zero] at h1
-    exact nhdsWithin_le_nhds (h1.eventually_lt_const (sub_pos.2 hz.1.1))
-  have e2 : ∀ᶠ R in 𝓝[>] (0 : ℝ), M * R < min δ ε := by
-    have h1 : Tendsto (fun R : ℝ ↦ M * R) (𝓝 0) (𝓝 (M * 0)) :=
-      (continuous_const_mul M).tendsto 0
-    rw [mul_zero] at h1
-    exact nhdsWithin_le_nhds (h1.eventually_lt_const (lt_min hδ hε))
-  filter_upwards [e1, e2, self_mem_nhdsWithin] with R h1 h2 hR
+  have e1 : ∀ᶠ R in 𝓝[>] (0 : ℝ), (M * R) ^ 2 < z.1 - T₀ :=
+    nhdsWithin_le_nhds (((by fun_prop : Continuous fun R : ℝ ↦ (M * R) ^ 2).tendsto' 0 0
+      (by simp)).eventually_lt_const (sub_pos.2 hz.1.1))
+  filter_upwards [e1, eventually_mul_lt_nhdsGT M (lt_min hδ hε), self_mem_nhdsWithin]
+    with R h1 h2 hR
   have hR : 0 < R := hR
   have hv := pastVertex_fst_mem hz.1.2 (R / 2)
   have hv2 : (pastVertex T₁ z (R / 2)).1 ≤ z.1 + (R / 2) ^ 2 := min_le_left _ _
@@ -231,21 +215,14 @@ theorem IsWeakSolution.memLp_deriv_of_continuousOn {T₀ T₁ lam Lam B : ℝ} {
   obtain ⟨hlow, hup⟩ := hA.of_continuousOn hc (hKΩ hz)
   have hV : {y | ‖A y - A z‖ < ω₀} ∈ 𝓝[Ioc T₀ T₁ ×ˢ (Ω : Set (𝔼 d))] z :=
     ((hc z (hKΩ hz)).sub continuousWithinAt_const).norm.eventually_lt_const (by simpa using hω₀)
-  have hBR : ∀ᶠ R in 𝓝[>] (0 : ℝ), B * R < ω₀ := by
-    have h1 : Tendsto (fun R : ℝ ↦ B * R) (𝓝 0) (𝓝 (B * 0)) :=
-      (continuous_const_mul B).tendsto 0
-    rw [mul_zero] at h1
-    exact nhdsWithin_le_nhds (h1.eventually_lt_const hω₀)
   obtain ⟨R, ⟨h0, h1, h2, h3, -, h5⟩, hR1, hR⟩ :=
-    ((eventually_cylinder_nhds one_le_two (hKΩ hz) hV).and (hBR.and self_mem_nhdsWithin)).exists
+    ((eventually_cylinder_nhds one_le_two (hKΩ hz) hV).and
+      ((eventually_mul_lt_nhdsGT B hω₀).and self_mem_nhdsWithin)).exists
   have hR : 0 < R := hR
   have h2R : 0 < 2 * R := by positivity
   set v := pastVertex T₁ z (R / 2) with hv
   have hres : volume.restrict (cylinder v (2 * R)) ≤ volume.restrict (timeCylinder T₀ T₁ Ω) :=
     restrict_cylinder_le h0 h1 h2
-  have hfin : IsFiniteMeasure (volume.restrict (cylinder v (2 * R))) :=
-    ⟨by rw [Measure.restrict_apply_univ]
-        exact (volume_cylinder_ne_zero_and_ne_top v h2R).2.lt_top⟩
   have hp2 : (2 : ℝ≥0∞) ≤ p := by exact_mod_cast hp.le
   have hf' := hf.mono_measure hres
   have hF' := hF.mono_measure hres
@@ -253,14 +230,11 @@ theorem IsWeakSolution.memLp_deriv_of_continuousOn {T₀ T₁ lam Lam B : ℝ} {
   have key := hmain v R A (A z) b F f u Du B hR hu' (hA.mono (timeCylinder_mono h0 h1 h2)) hlow hup
     ((ae_restrict_iff' (measurableSet_cylinder _ _)).2 (ae_of_all _ fun y hy ↦ (h3 hy).le)) hR1.le
     (hf'.mono_exponent hp2) (hF'.mono_exponent hp2)
-  refine ⟨cylinder v R, nhdsWithin_mono _ hKΩ h5, ?_⟩
-  refine memLp_restrict_of_eLpNorm_avgMeasure_lt_top (G := parabolic d) (two_pos.trans hp).ne' hR
-    (key.trans_lt ?_) (ae_eq_refl _)
-  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.add_lt_top.2
-    ⟨ENNReal.add_lt_top.2
-      ⟨((memLp_avgMeasure_iff (G := parabolic d) h2R).2 hu'.1.memLp_cylinder.2).eLpNorm_lt_top,
-        ((memLp_avgMeasure_iff (G := parabolic d) h2R).2 hF').eLpNorm_lt_top⟩,
-      ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-        ((memLp_avgMeasure_iff (G := parabolic d) h2R).2 hf').eLpNorm_lt_top⟩)
+  have e1 := ((memLp_avgMeasure_iff (G := parabolic d) h2R).2
+    hu'.1.memLp_cylinder.2).eLpNorm_ne_top
+  have e2 := ((memLp_avgMeasure_iff (G := parabolic d) h2R).2 hF').eLpNorm_ne_top
+  have e3 := ((memLp_avgMeasure_iff (G := parabolic d) h2R).2 hf').eLpNorm_ne_top
+  exact ⟨cylinder v R, nhdsWithin_mono _ hKΩ h5, memLp_restrict_of_eLpNorm_avgMeasure_lt_top
+    (G := parabolic d) (two_pos.trans hp).ne' hR (key.trans_lt (by finiteness)) (ae_eq_refl _)⟩
 
 end EllipticRegularity.Parabolic

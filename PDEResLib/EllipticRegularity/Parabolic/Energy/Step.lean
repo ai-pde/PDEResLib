@@ -50,16 +50,8 @@ theorem measure_ball_le_pow (BY : BallFamily Y μY) (x : Y) {t : ℝ} (ht : 0 < 
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ', mul_assoc, pow_succ, ENNReal.ofReal_mul (by positivity),
-      mul_comm (ENNReal.ofReal _),
-      mul_assoc]
-    calc μY (BY.ball x (2 * (2 ^ m * t)))
-        ≤ ENNReal.ofReal BY.doublingConst * μY (BY.ball x (2 ^ m * t)) :=
-          BY.measure_ball_two_mul_le x _ (by positivity)
-      _ ≤ ENNReal.ofReal (max BY.doublingConst 1) * (ENNReal.ofReal (max BY.doublingConst 1 ^ m) *
-            μY (BY.ball x t)) := by
-          gcongr
-          exact le_max_left _ _
+    rw [pow_succ', mul_assoc, pow_succ', ENNReal.ofReal_mul (by positivity), mul_assoc]
+    exact (BY.measure_ball_two_mul_le_max x (by positivity)).trans (mul_le_mul' le_rfl ih)
 
 /-- The fraction bookkeeping of the propagation step (real arithmetic). -/
 theorem propagation_arith {α₁ bρ br P' Q' G H c : ℝ} (hα : 0 < α₁) (hα1 : α₁ ≤ 1)
@@ -101,33 +93,22 @@ theorem ae_le_of_density_le {u : ℝ × Y → ℝ} (hu : Measurable u) {Z : ℝ 
       (volume.prod μY) (thetaCyl P.spatial Z θ ρ ∩ {y | k < u y}) ≤
       (volume.prod μY) (thetaCyl P.spatial Z θ ρ)) :
     ∀ᵐ y ∂((volume.prod μY).restrict (thetaCyl P.spatial Z θ (ρ / 2))), u y ≤ k + (1 - k) / 2 := by
-  set Q := thetaCyl P.spatial Z θ ρ
-  have hQ0 := measure_thetaCyl_pos P.spatial Z hθ hρ
-  have hQt := (measure_thetaCyl_lt_top P.spatial Z θ ρ).ne
-  have h4 : ENNReal.ofReal (4 * C ^ 2) ≠ 0 := by
-    rw [Ne, ENNReal.ofReal_eq_zero, not_le]; positivity
-  have hA : ⨍⁻ y' in Q, ENNReal.ofReal (max (u y' - k) 0 ^ 2) ∂(volume.prod μY) ≤
-      ENNReal.ofReal ((1 - k) ^ 2 / (4 * C ^ 2)) := by
-    rw [setLAverage_eq, ENNReal.div_le_iff hQ0.ne' hQt]
-    calc _ ≤ ENNReal.ofReal ((1 - k) ^ 2) * (volume.prod μY) (Q ∩ {y | k < u y}) :=
-          setLIntegral_max_sub_sq_le hu hu1
-      _ ≤ ENNReal.ofReal ((1 - k) ^ 2) * ((volume.prod μY) Q / ENNReal.ofReal (4 * C ^ 2)) := by
-          gcongr
-          rw [ENNReal.le_div_iff_mul_le (Or.inl h4) (Or.inl ENNReal.ofReal_ne_top), mul_comm]
-          exact hdens
-      _ = _ := by
-          rw [ENNReal.ofReal_div_of_pos (by positivity), div_eq_mul_inv, div_eq_mul_inv]; ring
-  have hA' : ((⨍⁻ y' in Q, ENNReal.ofReal (max (u y' - k) 0 ^ 2) ∂(volume.prod μY)) ^
-      (1 / 2 : ℝ)).toReal ≤ (1 - k) / (2 * C) := by
-    refine ENNReal.toReal_le_of_le_ofReal (by have := sub_nonneg.2 hk; positivity) ?_
-    rw [← rpow_half_sq_div (sub_nonneg.2 hk) hC, ← ENNReal.ofReal_rpow_of_nonneg (by positivity)
-      (by norm_num)]
+  have hk' := sub_nonneg.2 hk
+  have h4 : ENNReal.ofReal (4 * C ^ 2) ≠ 0 := by simpa using hC.ne'
+  have hA : ((⨍⁻ y' in thetaCyl P.spatial Z θ ρ, ENNReal.ofReal (max (u y' - k) 0 ^ 2)
+      ∂(volume.prod μY)) ^ (1 / 2 : ℝ)).toReal ≤ (1 - k) / (2 * C) := by
+    refine ENNReal.toReal_le_of_le_ofReal (by positivity) ?_
+    rw [← rpow_half_sq_div hk' hC, ← ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num),
+      setLAverage_eq]
+    refine ENNReal.rpow_le_rpow ((ENNReal.div_le_iff (measure_thetaCyl_pos _ Z hθ hρ).ne'
+      (measure_thetaCyl_lt_top _ Z θ ρ).ne).2 ((setLIntegral_max_sub_sq_le hu hu1).trans ?_))
+      (by norm_num)
+    rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.mul_comm_div]
     gcongr
+    rwa [ENNReal.le_div_iff_mul_le (.inl h4) (.inl ENNReal.ofReal_ne_top), mul_comm]
   filter_upwards [hb] with y hy
-  have : C * ((⨍⁻ y' in Q, ENNReal.ofReal (max (u y' - k) 0 ^ 2) ∂(volume.prod μY)) ^
-      (1 / 2 : ℝ)).toReal ≤ (1 - k) / 2 := by
-    calc _ ≤ C * ((1 - k) / (2 * C)) := by gcongr
-      _ = (1 - k) / 2 := by field_simp
+  have := mul_le_mul_of_nonneg_left hA hC.le
+  rw [show C * ((1 - k) / (2 * C)) = (1 - k) / 2 by field_simp] at this
   linarith
 
 /-- The two-time energy inequality between `B(x₀, ρ) ⊂ B(x₀, r)` at level `k`, times `t₁ < t₂`
@@ -342,6 +323,165 @@ theorem regain_at {γ θ C : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hC : 0 < C)
     rw [thetaCyl, show θ * (ρ' / 2) ^ 2 = θ * ρ' ^ 2 / 4 by ring, hθρ]; congr 2; ring
   rwa [hset] at hout
 
+/-- **Good starting times**: every set `S ⊆ (t − r², t]` of positive measure contains a time `σ`
+with `u(σ) ≤ 1` a.e. on `B_{r'}` and with the two-time energy inequality between `B_ρ` and `B_{r'}`
+from `σ` on, at the level `0` and at countably many levels `k_j`. -/
+theorem exists_good_time {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 ≤ r) {u g : ℝ × Y → ℝ}
+    (hP : MemPDGPlus P γ z r u g)
+    (hu1 : ∀ᵐ y ∂((volume.prod μY).restrict (parabolicCyl P.spatial z r)), u y ≤ 1)
+    {ρ r' : ℝ} (hρ : 0 < ρ) (hρr' : ρ < r') (hr'r : r' ≤ r) (k : ℕ → ℝ) {S : Set ℝ}
+    (hS : S ⊆ Ioc (z.1 - r ^ 2) z.1) (hS0 : volume S ≠ 0) :
+    ∃ σ ∈ S, (∀ᵐ x ∂(μY.restrict (P.spatial.ball z.2 r')), u (σ, x) ≤ 1) ∧
+      (∀ᵐ t₂ ∂(volume.restrict (Ioc σ z.1)), TwoTimeIneq P γ u g z.2 ρ r' 0 σ t₂) ∧
+      ∀ j : ℕ, ∀ᵐ t₂ ∂(volume.restrict (Ioc σ z.1)), TwoTimeIneq P γ u g z.2 ρ r' (k j) σ t₂ := by
+  rw [parabolicCyl_of_pos _ _ hr] at hu1
+  have hB := P.spatial.ball_mono z.2 hr'r
+  refine exists_mem_of_ae_restrict measurableSet_Ioc hS hS0 ?_
+  filter_upwards [ae_slice_of_ae_prod hu1, hP z.2 r' hB ρ hρ hρr' 0,
+    ae_all_iff.2 fun j ↦ hP z.2 r' hB ρ hρ hρr' (k j)] with σ h1 h2 h3
+  exact ⟨ae_restrict_of_ae_restrict_of_subset hB h1, h2, h3⟩
+
+/-- **Level strips on the short cylinder** `(σ, T₀] × B_ρ`, `ρ ≤ r' ≤ 2R`, `T₀ − σ ≤ δR²`: if
+`u(τ) ≤ 1 − θ₀` on a fraction `β` of `B_ρ` for a.e. `τ ∈ (σ, T₀]` and
+`γ (r'−ρ)^{−2} (T₀ − σ) ≤ 1`, then
+`N (β^{1−1/ν} |{u > 1 − θ₀ 2^{−N}}|)² ≤ 32 C_I² δ R⁴ |B_{2R}|²` on this cylinder. -/
+theorem strip_short {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 ≤ r) {u g : ℝ × Y → ℝ}
+    (hadm : (u, g) ∈ P.adm z r)
+    (hu1 : ∀ᵐ y ∂((volume.prod μY).restrict (parabolicCyl P.spatial z r)), u y ≤ 1)
+    {β θ₀ ρ r' σ T₀ δ R : ℝ} (hβ : 0 < β) (hθ₀ : 0 < θ₀) (hρ : 0 < ρ) (hρr' : ρ ≤ r')
+    (hr'r : r' ≤ r) (hr'R : r' ≤ 2 * R) (hσ : z.1 - r ^ 2 ≤ σ) (hT₀ : T₀ ≤ z.1) (hδ : 0 ≤ δ)
+    (hσT : T₀ - σ ≤ δ * R ^ 2) (hΓ0 : 0 ≤ γ * (r' - ρ) ^ (-2 : ℝ))
+    (hΓ : γ * (r' - ρ) ^ (-2 : ℝ) * (T₀ - σ) ≤ 1) (N : ℕ)
+    (hinfo : ∀ᵐ τ ∂(volume.restrict (Ioc σ T₀)), ENNReal.ofReal β * μY (P.spatial.ball z.2 ρ) ≤
+      μY (P.spatial.ball z.2 ρ ∩ {x | u (τ, x) ≤ 1 - θ₀}))
+    (hσk : ∀ j : ℕ, ∀ᵐ t₂ ∂(volume.restrict (Ioc σ z.1)),
+      TwoTimeIneq P γ u g z.2 ρ r' (1 - θ₀ / 2 ^ j) σ t₂)
+    (hσ1 : ∀ᵐ x ∂(μY.restrict (P.spatial.ball z.2 r')), u (σ, x) ≤ 1) :
+    (N : ℝ) * (β ^ (1 - 1 / P.nu) * ((volume.prod μY)
+        (Ioc σ T₀ ×ˢ P.spatial.ball z.2 ρ ∩ {y | 1 - θ₀ / 2 ^ N < u y})).toReal) ^ 2 ≤
+      32 * max P.isoConst 0 ^ 2 * δ * R ^ 4 * (μY (P.spatial.ball z.2 (2 * R))).toReal ^ 2 := by
+  have hstrip := measure_inter_lt_strip_le (P.measurable_fst z r (u, g) hadm)
+    (P.measurable_snd z r (u, g) hadm) (P.snd_nonneg z r (u, g) hadm)
+    (P.spatial.measurableSet_ball _ _) (P.spatial.measure_ball_pos _ _ hρ).ne'
+    (P.spatial.measure_ball_lt_top _ _).ne P.one_le_nu hβ hθ₀ N hinfo
+    (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc hσ hT₀)
+      (isoperimetric_ae_ball P hr hadm hρ (hρr'.trans hr'r)))
+    (fun j _ ↦ by simpa only [sub_sub_cancel] using
+      energy_short_le P hr (P.measurable_fst z r (u, g) hadm) hu1 hr'r hσ hT₀ (hσk j) hσ1)
+  have hB := measure_mono (μ := μY) (P.spatial.ball_mono z.2 hr'R)
+  refine strip_real_bound (c := ENNReal.ofReal (P.isoConst * ρ)) (by positivity)
+    (le_max_right _ _) hδ (by linarith) (P.spatial.measure_ball_lt_top z.2 (2 * R)).ne (by
+      rw [← ENNReal.ofReal_rpow_of_nonneg hβ.le
+        (sub_nonneg.2 (div_le_one_of_le₀ P.one_le_nu (by linarith [P.one_le_nu])))]
+      exact hstrip) ?_ ?_ (ENNReal.ofReal_le_ofReal ?_)
+  · rw [← mul_assoc, ← ENNReal.ofReal_mul hΓ0, two_mul]
+    exact add_le_add hB ((mul_le_of_le_one_left' (ENNReal.ofReal_le_one.2 hΓ)).trans hB)
+  · rw [Measure.prod_prod, Real.volume_Ioc]
+    exact mul_le_mul' (ENNReal.ofReal_le_ofReal hσT)
+      (measure_mono (P.spatial.ball_mono _ (hρr'.trans hr'R)))
+  · rw [mul_comm (2 : ℝ), mul_assoc]
+    exact mul_le_mul (le_max_left _ _) (hρr'.trans hr'R) hρ.le (le_max_right _ _)
+
+/-- **Regain on the short cylinder**: if `θ ρ'² = δ'/2`, `ρ' ≤ ρ` and
+`4C² |(σ, T₀] × B_ρ ∩ {u > k}| ≤ (δ'/2) |B_{ρ'}|`, then `u ≤ k + (1−k)/2` on
+`(σ + 3δ'/8, T₀] × B_{ρ'/2}` (`regain_at` on the cylinders with top time in `[σ + δ'/2, T₀]`). -/
+theorem regain_short {γ θ C : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hC : 0 < C)
+    (hlb : ∀ z R, 0 < R → ∀ u g, (u, g) ∈ P.adm z R → EnergyPlusOn P γ θ z R u g →
+      ∀ k : ℝ, ∀ᵐ y ∂((volume.prod μY).restrict (thetaCyl P.spatial z θ (R / 2))),
+        u y ≤ k + C * ((⨍⁻ y' in thetaCyl P.spatial z θ R,
+          ENNReal.ofReal (max (u y' - k) 0 ^ 2) ∂(volume.prod μY)) ^ (1 / 2 : ℝ)).toReal)
+    {z : ℝ × Y} {r : ℝ} (hr : 0 ≤ r) {u g : ℝ × Y → ℝ} (hadm : (u, g) ∈ P.adm z r)
+    (hP : MemPDGPlus P γ z r u g)
+    (hu1 : ∀ᵐ y ∂((volume.prod μY).restrict (parabolicCyl P.spatial z r)), u y ≤ 1)
+    {σ T₀ ρ ρ' δ' k : ℝ} (hρ' : 0 < ρ') (hρ'ρ : ρ' ≤ ρ) (hρr : ρ ≤ r) (hδ' : 0 < δ')
+    (hθρ : θ * ρ' ^ 2 = δ' / 2) (hσ : z.1 - r ^ 2 ≤ σ) (hσ' : z.1 - r ^ 2 ≤ σ + δ' / 2 - ρ' ^ 2)
+    (hσT : σ + δ' / 2 ≤ T₀) (hT₀ : T₀ ≤ z.1) (hk : k ≤ 1)
+    (hdens : ENNReal.ofReal (4 * C ^ 2) *
+        (volume.prod μY) (Ioc σ T₀ ×ˢ P.spatial.ball z.2 ρ ∩ {y | k < u y}) ≤
+      ENNReal.ofReal (δ' / 2) * μY (P.spatial.ball z.2 ρ')) :
+    ∀ᵐ y ∂((volume.prod μY).restrict
+      (Ioc (σ + δ' / 2 - δ' / 8) T₀ ×ˢ P.spatial.ball z.2 (ρ' / 2))), u y ≤ k + (1 - k) / 2 := by
+  refine ae_restrict_Ioc_prod_of_windows (by positivity) hσT fun T hT hT' ↦
+    regain_at P hθ hθ1 hC hlb hr hadm hP hu1 hρ' (hρ'ρ.trans hρr) hθρ (by linarith)
+      (by linarith) (hT'.trans hT₀) hk (hdens.trans' (mul_le_mul' le_rfl (measure_mono
+        (inter_subset_inter_left _ ?_))))
+  rw [thetaCyl, hθρ]
+  exact prod_mono (Ioc_subset_Ioc (by simp only; linarith) hT') (P.spatial.ball_mono _ hρ'ρ)
+
+omit [SFinite μY] in
+/-- **Density relative to a smaller ball**: if `c ν(A) (2 C_D^m) ≤ h |B_s|` with `s ≤ 2^m t`, then
+`c ν(A) ≤ (h/2) |B_t|`, by `m` doublings. -/
+theorem ofReal_mul_measure_le_of_doubling (BY : BallFamily Y μY) {x : Y} {t : ℝ} (ht : 0 < t)
+    (m : ℕ) {s : ℝ} (hs : s ≤ 2 ^ m * t) {a : ℝ≥0∞} {c h : ℝ} (hc : 0 ≤ c) (hh : 0 ≤ h)
+    (ha : a ≠ ⊤)
+    (hX : c * a.toReal * (2 * max BY.doublingConst 1 ^ m) ≤ h * (μY (BY.ball x s)).toReal) :
+    ENNReal.ofReal c * a ≤ ENNReal.ofReal (h / 2) * μY (BY.ball x t) := by
+  have hbt := (BY.measure_ball_lt_top x t).ne
+  have hB := ENNReal.toReal_mono (by finiteness) (measure_ball_le_pow BY x ht m hs)
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity)] at hB
+  rw [← ENNReal.ofReal_toReal ha, ← ENNReal.ofReal_toReal hbt, ← ENNReal.ofReal_mul hc,
+    ← ENNReal.ofReal_mul (by positivity)]
+  refine ENNReal.ofReal_le_ofReal (le_of_mul_le_mul_right (hX.trans
+    ((mul_le_mul_of_nonneg_left hB hh).trans_eq ?_))
+    (by positivity : 0 < 2 * max BY.doublingConst 1 ^ m))
+  ring
+
+/-- **Level strips after a set of starting times**: for `α ∈ (0, 1]` there are `θ₀, β, δ` such that
+every set `S ⊆ (p, p + δR²/8]` of positive measure, at whose times `u ≤ 0` on a fraction `α` of
+`B_R`, contains a time `σ` with `N (β^{1−1/ν} |{u > 1 − θ₀ 2^{−N}}|)² ≤ 32 C_I² δ R⁴ |B_{2R}|²`
+on `(σ, p + δR²] × B_ρ` for some `ρ ∈ [R, 2R]` and all `N`. -/
+theorem exists_strip_of_initial {γ : ℝ} (hγ : 0 ≤ γ) {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) :
+    ∃ θ₀ β δ : ℝ, 0 < θ₀ ∧ θ₀ ≤ 1 ∧ 0 < β ∧ 0 < δ ∧ δ ≤ 1 / 16 ∧
+    ∀ z r, 0 < r → ∀ u g, (u, g) ∈ P.adm z r → MemPDGPlus P γ z r u g →
+      (∀ᵐ y ∂((volume.prod μY).restrict (parabolicCyl P.spatial z r)), u y ≤ 1) →
+      ∀ R, 0 < R → 2 * R ≤ r → ∀ p : ℝ, p + δ * R ^ 2 ≤ z.1 →
+      ∀ S : Set ℝ, S ⊆ Ioc p (p + δ * R ^ 2 / 8) → S ⊆ Ioi (z.1 - r ^ 2) → volume S ≠ 0 →
+      (∀ σ ∈ S, ENNReal.ofReal α * μY (P.spatial.ball z.2 R) ≤
+        μY (P.spatial.ball z.2 R ∩ {x | u (σ, x) ≤ 0})) →
+      ∃ σ ∈ S, ∃ ρ, R ≤ ρ ∧ ρ ≤ 2 * R ∧ ∀ N : ℕ,
+        (N : ℝ) * (β ^ (1 - 1 / P.nu) * ((volume.prod μY) (Ioc σ (p + δ * R ^ 2) ×ˢ
+          P.spatial.ball z.2 ρ ∩ {y | 1 - θ₀ / 2 ^ N < u y})).toReal) ^ 2 ≤
+        32 * max P.isoConst 0 ^ 2 * δ * R ^ 4 * (μY (P.spatial.ball z.2 (2 * R))).toReal ^ 2 := by
+  set CD := max P.spatial.doublingConst 1
+  have hCD1 : 1 ≤ CD := le_max_right _ _
+  set α₁ := α / CD
+  have hα₁ : 0 < α₁ := by positivity
+  have hα₁1 : α₁ ≤ 1 := div_le_one_of_le₀ (hα1.trans hCD1) (by linarith)
+  obtain ⟨Np, hNp, hpair⟩ := exists_radius_pair P.spatial (ε := α₁ / 4) (by positivity)
+  set δ := min (1 / 16) (α₁ / (4 * (γ * (Np : ℝ) ^ 2 + 1)))
+  have hδ : 0 < δ := lt_min (by norm_num) (by positivity)
+  have hδγ : γ * (Np : ℝ) ^ 2 * δ ≤ α₁ / 4 := by
+    calc γ * (Np : ℝ) ^ 2 * δ ≤ (γ * (Np : ℝ) ^ 2 + 1) * (α₁ / (4 * (γ * (Np : ℝ) ^ 2 + 1))) :=
+          mul_le_mul (by linarith) (min_le_right _ _) hδ.le (by positivity)
+      _ = α₁ / 4 := by field_simp
+  refine ⟨α₁ / 8, α₁ / 4, δ, by positivity, by linarith, by positivity, hδ, min_le_left _ _,
+    fun z r hr u g hadm hP hu1 R hR h2R p hpT S hS hS' hS0 hinfo ↦ ?_⟩
+  obtain ⟨ρ, hρ1, hρ2, hratio⟩ := hpair z.2 R hR
+  have hRN : 0 < R / Np := by positivity
+  obtain ⟨σ, hσS, hσ1, hσ0, hσk⟩ := exists_good_time P hr.le hP hu1 (by linarith : 0 < ρ)
+    (lt_add_of_pos_right ρ hRN) (hρ2.trans h2R) (fun j ↦ 1 - α₁ / 8 / 2 ^ j)
+    (fun s hs ↦ ⟨hS' hs, (hS hs).2.trans (by linarith [mul_pos hδ (pow_pos hR 2)])⟩) hS0
+  have hσlow : z.1 - r ^ 2 < σ := hS' hσS
+  have hΓ : γ * (ρ + R / Np - ρ) ^ (-2 : ℝ) = γ * (Np : ℝ) ^ 2 / R ^ 2 := by
+    rw [add_sub_cancel_left, Real.rpow_neg hRN.le, Real.rpow_two]
+    field_simp
+  have hΓ0 : 0 ≤ γ * (ρ + R / Np - ρ) ^ (-2 : ℝ) := by rw [hΓ]; positivity
+  have hΓh : ∀ τ ≤ p + δ * R ^ 2, γ * (ρ + R / Np - ρ) ^ (-2 : ℝ) * (τ - σ) ≤ α₁ / 4 := by
+    refine fun τ hτ ↦ (mul_le_mul_of_nonneg_left
+      (by linarith [(hS hσS).1] : τ - σ ≤ δ * R ^ 2) hΓ0).trans (hδγ.trans' (le_of_eq ?_))
+    rw [hΓ]; field_simp
+  have hQσ : ENNReal.ofReal α₁ * μY (P.spatial.ball z.2 (ρ + R / Np)) ≤
+      μY (P.spatial.ball z.2 (ρ + R / Np) ∩ {x | u (σ, x) ≤ 0}) := by
+    refine le_trans ?_ ((hinfo σ hσS).trans (measure_mono (inter_subset_inter_left _
+      (P.spatial.ball_mono _ (by linarith)))))
+    rw [← div_mul_cancel₀ α (by positivity : CD ≠ 0), ENNReal.ofReal_mul hα₁.le, mul_assoc]
+    exact mul_le_mul' le_rfl ((measure_mono (P.spatial.ball_mono _ hρ2)).trans
+      (P.spatial.measure_ball_two_mul_le_max _ hR))
+  exact ⟨σ, hσS, ρ, hρ1, by linarith, fun N ↦ strip_short P hr.le hadm hu1 (by positivity)
+    (by positivity) (by linarith) (by linarith) (hρ2.trans h2R) hρ2 hσlow.le hpT hδ.le
+    (by linarith [(hS hσS).1]) hΓ0 ((hΓh _ le_rfl).trans (by linarith)) N
+    (slice_info_short P hr (P.measurable_fst z r (u, g) hadm) hu1 hα₁ hα₁1 (hρ2.trans h2R)
+      hσlow.le hpT hratio hQσ hΓ0 hΓh hσ0 hσ1) hσk hσ1⟩
 
 /-- **One step of the parabolic second lemma** (see the module docstring). `δ` depends on `α`;
 `η` depends on `α` and the radius ratio `λ` of the regain cylinders (shape `θ = δ/(2λ²) ≤ 1`). -/
@@ -357,186 +497,40 @@ theorem step_lemma {γ : ℝ} (hγ : 0 ≤ γ) {α : ℝ} (hα : 0 < α) (hα1 :
         μY (P.spatial.ball z.2 R₁ ∩ {x | u (σ, x) ≤ 0})) →
       ∀ᵐ τ ∂(volume.restrict (Ioc (p + δ * R₁ ^ 2 / 2) (p + δ * R₁ ^ 2))),
         ∀ᵐ x ∂(μY.restrict (P.spatial.ball z.2 (lam * R₁ / 2))), u (τ, x) ≤ 1 - η := by
-  set CD := max P.spatial.doublingConst 1 with hCD
-  have hCD1 : 1 ≤ CD := le_max_right _ _
-  set α₁ := α / CD with hα₁def
-  have hα₁ : 0 < α₁ := by positivity
-  have hα₁1 : α₁ ≤ 1 := div_le_one_of_le₀ (hα1.trans hCD1) (by linarith)
-  obtain ⟨Np, hNp, hpair⟩ := exists_radius_pair P.spatial (ε := α₁ / 4) (by positivity)
-  set δ := min (1 / 16) (α₁ / (4 * (γ * (Np : ℝ) ^ 2 + 1))) with hδdef
-  have hδ : 0 < δ := lt_min (by norm_num) (by positivity)
-  have hδγ : γ * (Np : ℝ) ^ 2 * δ ≤ α₁ / 4 := by
-    calc γ * (Np : ℝ) ^ 2 * δ ≤ (γ * (Np : ℝ) ^ 2 + 1) * (α₁ / (4 * (γ * (Np : ℝ) ^ 2 + 1))) :=
-          mul_le_mul (by linarith) (min_le_right _ _) hδ.le (by positivity)
-      _ = α₁ / 4 := by field_simp
-  refine ⟨δ, hδ, min_le_left _ _, fun lam hlam hlam1 hδlam ↦ ?_⟩
-  set θ' := δ / (2 * lam ^ 2) with hθ'def
-  have hθ' : 0 < θ' := by positivity
-  have hθ'1 : θ' ≤ 1 := by rw [div_le_one (by positivity)]; exact hδlam
-  obtain ⟨C, hC, hlb⟩ := ae_le_add_of_energyPlusOn P hγ hθ' hθ'1
+  obtain ⟨θ₀, β, δ, hθ₀, hθ₀1, hβ, hδ, hδ1, hstrip⟩ := exists_strip_of_initial P hγ hα hα1
+  refine ⟨δ, hδ, hδ1, fun lam hlam hlam1 hδlam ↦ ?_⟩
+  have hθ1 : δ / (2 * lam ^ 2) ≤ 1 := (div_le_one (by positivity)).2 hδlam
+  obtain ⟨C, hC, hlb⟩ := ae_le_add_of_energyPlusOn P hγ (by positivity) hθ1
   obtain ⟨m, hm⟩ := pow_unbounded_of_one_lt (2 / lam) (by norm_num : (1 : ℝ) < 2)
-  have hm' : 2 ≤ 2 ^ m * lam := by
-    rw [div_lt_iff₀ hlam] at hm; linarith
-  set bβ := (α₁ / 4) ^ (1 - 1 / P.nu) with hbβdef
-  have hbβ : 0 < bβ := Real.rpow_pos_of_pos (by positivity) _
-  set Ci := max P.isoConst 0
-  set N : ℕ := ⌈2048 * C ^ 4 * Ci ^ 2 * (CD ^ m) ^ 2 / (bβ ^ 2 * δ)⌉₊ + 1 with hNdef
-  have hN : 2048 * C ^ 4 * Ci ^ 2 * (CD ^ m) ^ 2 ≤ N * (bβ ^ 2 * δ) := by
-    rw [← div_le_iff₀ (by positivity)]
-    calc _ ≤ (⌈2048 * C ^ 4 * Ci ^ 2 * (CD ^ m) ^ 2 / (bβ ^ 2 * δ)⌉₊ : ℝ) := Nat.le_ceil _
-      _ ≤ N := by rw [hNdef]; push_cast; linarith
-  refine ⟨α₁ / 8 / 2 ^ (N + 1), by positivity, ?_, ?_⟩
-  · calc α₁ / 8 / 2 ^ (N + 1) ≤ α₁ / 8 := div_le_self (by positivity) (one_le_pow₀ (by norm_num))
-      _ ≤ 1 := by linarith
-  intro z r hr u hu hu1 R₁ hR₁ h2R₁ p hroom hpT S hS hS' hS0 hinfo
-  obtain ⟨g, hadm, hP, -⟩ := hu
-  have hum := P.measurable_fst z r (u, g) hadm
-  obtain ⟨ρ, hρ1, hρ2, hratio⟩ := hpair z.2 R₁ hR₁
-  set r' := ρ + R₁ / Np with hr'def
-  have hρ0 : 0 < ρ := by linarith
-  have hRN : 0 < R₁ / Np := by positivity
-  have hρr' : ρ < r' := by linarith
-  have hr'r : r' ≤ r := by linarith
-  have hBsub : P.spatial.ball z.2 r' ⊆ P.spatial.ball z.2 r := P.spatial.ball_mono _ hr'r
-  set kk : ℕ → ℝ := fun j ↦ 1 - α₁ / 8 / 2 ^ j with hkk
-  have hu1' := hu1
-  rw [parabolicCyl_of_pos _ _ hr.le] at hu1'
-  have hgood : ∀ᵐ σ ∂(volume.restrict (Ioc (z.1 - r ^ 2) z.1)),
-      (∀ᵐ x ∂(μY.restrict (P.spatial.ball z.2 r')), u (σ, x) ≤ 1) ∧
-      (∀ᵐ t₂ ∂(volume.restrict (Ioc σ z.1)), TwoTimeIneq P γ u g z.2 ρ r' 0 σ t₂) ∧
-      ∀ j : ℕ, ∀ᵐ t₂ ∂(volume.restrict (Ioc σ z.1)), TwoTimeIneq P γ u g z.2 ρ r' (kk j) σ t₂ := by
-    filter_upwards [ae_slice_of_ae_prod hu1', hP z.2 r' hBsub ρ hρ0 hρr' 0,
-      ae_all_iff.2 fun j ↦ hP z.2 r' hBsub ρ hρ0 hρr' (kk j)] with σ h1 h2 h3
-    exact ⟨ae_restrict_of_ae_restrict_of_subset hBsub h1, h2, h3⟩
-  obtain ⟨σ, hσS, hσ1, hσ0, hσk⟩ := exists_mem_of_ae_restrict measurableSet_Ioc
-    (fun s hs ↦ ⟨hS' hs, (hS hs).2.trans (by
-      have := mul_pos hδ (pow_pos hR₁ 2); linarith)⟩) hS0 hgood
+  rw [div_lt_iff₀ hlam] at hm
+  set CD := max P.spatial.doublingConst 1
+  have hCD : 0 < CD := by positivity
+  have hpos : 0 < (β ^ (1 - 1 / P.nu)) ^ 2 * δ := by positivity
+  obtain ⟨N, hN⟩ := exists_nat_gt
+    (2048 * C ^ 4 * max P.isoConst 0 ^ 2 * (CD ^ m) ^ 2 / ((β ^ (1 - 1 / P.nu)) ^ 2 * δ))
+  have hN0 : (0 : ℝ) < N := hN.trans_le' (by positivity)
+  refine ⟨θ₀ / 2 ^ (N + 1), by positivity,
+    (div_le_self hθ₀.le (one_le_pow₀ one_le_two)).trans hθ₀1, ?_⟩
+  intro z r hr u ⟨g, hadm, hP, _⟩ hu1 R₁ hR₁ h2R₁ p hroom hpT S hS hS' hS0 hinfo
+  obtain ⟨σ, hσS, ρ, hρ1, hρ2, hNr⟩ :=
+    hstrip z r hr u g hadm hP hu1 R₁ hR₁ h2R₁ p hpT S hS hS' hS0 hinfo
   have hσ := hS hσS
-  have hσlow : z.1 - r ^ 2 < σ := hS' hσS
-  set T₀ := p + δ * R₁ ^ 2 with hT₀
-  have hb2t : μY (P.spatial.ball z.2 (2 * R₁)) ≠ ⊤ := (P.spatial.measure_ball_lt_top _ _).ne
-  have hbrb2 : μY (P.spatial.ball z.2 r') ≤ μY (P.spatial.ball z.2 (2 * R₁)) :=
-    measure_mono (P.spatial.ball_mono _ hρ2)
-  have hΓ : γ * (r' - ρ) ^ (-2 : ℝ) = γ * (Np : ℝ) ^ 2 / R₁ ^ 2 := by
-    rw [show r' - ρ = R₁ / Np by rw [hr'def]; ring, Real.rpow_neg hRN.le, Real.rpow_two]
-    field_simp
-  have hΓ0 : 0 ≤ γ * (r' - ρ) ^ (-2 : ℝ) := by rw [hΓ]; positivity
-  have hΓh : ∀ τ, τ ≤ T₀ → γ * (r' - ρ) ^ (-2 : ℝ) * (τ - σ) ≤ α₁ / 4 := fun τ hτ ↦ by
-    rcases le_total τ σ with h | h
-    · exact (mul_nonpos_of_nonneg_of_nonpos hΓ0 (by linarith)).trans (by positivity)
-    calc γ * (r' - ρ) ^ (-2 : ℝ) * (τ - σ) ≤ γ * (Np : ℝ) ^ 2 / R₁ ^ 2 * (δ * R₁ ^ 2) := by
-          rw [hΓ]; gcongr; linarith [hσ.1]
-      _ = γ * (Np : ℝ) ^ 2 * δ := by field_simp
-      _ ≤ α₁ / 4 := hδγ
-  have hQσ : ENNReal.ofReal α₁ * μY (P.spatial.ball z.2 r') ≤
-      μY (P.spatial.ball z.2 r' ∩ {x | u (σ, x) ≤ 0}) := by
-    calc ENNReal.ofReal α₁ * μY (P.spatial.ball z.2 r')
-        ≤ ENNReal.ofReal α₁ * (ENNReal.ofReal CD * μY (P.spatial.ball z.2 R₁)) := by
-          gcongr
-          exact hbrb2.trans ((P.spatial.measure_ball_two_mul_le _ _ hR₁).trans
-            (by gcongr; exact le_max_left _ _))
-      _ = ENNReal.ofReal α * μY (P.spatial.ball z.2 R₁) := by
-          rw [← mul_assoc, ← ENNReal.ofReal_mul hα₁.le, hα₁def, div_mul_cancel₀ _ (by linarith)]
-      _ ≤ _ := (hinfo σ hσS).trans (measure_mono (inter_subset_inter_left _
-          (P.spatial.ball_mono _ (by linarith))))
-  -- (1) slice information on `B_ρ`, (2) strips on `W = (σ, T₀] × B_ρ`
-  have hPS := slice_info_short P hr hum hu1 hα₁ hα₁1 hr'r hσlow.le hpT hratio hQσ hΓ0 hΓh hσ0 hσ1
-  have hstrip := measure_inter_lt_strip_le hum (P.measurable_snd z r (u, g) hadm)
-    (P.snd_nonneg z r (u, g) hadm) (P.spatial.measurableSet_ball _ _)
-    (P.spatial.measure_ball_pos _ _ hρ0).ne' (P.spatial.measure_ball_lt_top _ _).ne
-    P.one_le_nu (by positivity : 0 < α₁ / 4) (by positivity : 0 < α₁ / 8) N hPS
-    (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc hσlow.le hpT)
-      (isoperimetric_ae_ball P hr.le hadm hρ0 (by linarith : ρ ≤ r)))
-    (fun j _ ↦ by simpa only [hkk, sub_sub_cancel] using
-      energy_short_le P hr.le hum hu1 hr'r hσlow.le hpT (hσk j) hσ1)
-  set A := (volume.prod μY) (Ioc σ T₀ ×ˢ P.spatial.ball z.2 ρ ∩ {y | 1 - α₁ / 8 / 2 ^ N < u y})
-  have hK2 : μY (P.spatial.ball z.2 r') + ENNReal.ofReal (γ * (r' - ρ) ^ (-2 : ℝ)) *
-      (ENNReal.ofReal (T₀ - σ) * μY (P.spatial.ball z.2 r')) ≤
-      2 * μY (P.spatial.ball z.2 (2 * R₁)) := by
-    rw [← mul_assoc, ← ENNReal.ofReal_mul hΓ0, two_mul]
-    gcongr
-    calc ENNReal.ofReal (γ * (r' - ρ) ^ (-2 : ℝ) * (T₀ - σ)) * μY (P.spatial.ball z.2 r')
-        ≤ 1 * μY (P.spatial.ball z.2 r') := by
-          gcongr; rw [ENNReal.ofReal_le_one]; linarith [hΓh T₀ le_rfl]
-      _ ≤ _ := by rw [one_mul]; exact hbrb2
-  have hNr := strip_real_bound (Nn := N) (A := A) (Ci := Ci) (δ := δ) (R := R₁)
-    (c := ENNReal.ofReal (P.isoConst * ρ))
-    (W := (volume.prod μY) (Ioc σ T₀ ×ˢ P.spatial.ball z.2 ρ)) hbβ.le
-    (le_max_right _ _) hδ.le hR₁.le hb2t (by
-      rw [← ENNReal.ofReal_rpow_of_nonneg (by positivity) (by
-        rw [sub_nonneg, div_le_one (by linarith [P.one_le_nu])]; exact P.one_le_nu)]
-      exact hstrip) hK2 (by
-      rw [Measure.prod_prod, Real.volume_Ioc]
-      gcongr
-      · linarith [hσ.1]
-      · exact P.spatial.ball_mono _ (by linarith)) (ENNReal.ofReal_le_ofReal (by
-      calc P.isoConst * ρ ≤ Ci * ρ := mul_le_mul_of_nonneg_right (le_max_left _ _) hρ0.le
-        _ ≤ Ci * (2 * R₁) := mul_le_mul_of_nonneg_left (by linarith) (le_max_right _ _)
-        _ = 2 * Ci * R₁ := by ring))
-  have hAt : A ≠ ⊤ := ne_top_of_le_ne_top (by
-      rw [Measure.prod_prod]; exact ENNReal.mul_ne_top (by simp)
-        (P.spatial.measure_ball_lt_top _ _).ne) (measure_mono inter_subset_left)
-  have hX := density_real_bound ENNReal.toReal_nonneg (by positivity)
-    ENNReal.toReal_nonneg (by positivity : (0 : ℝ) ≤ CD ^ m) hNr hN hδ.le
-  -- (3) regain on the cylinders of shape `θ'`, then the windows
-  have hkN : kk N + (1 - kk N) / 2 = 1 - α₁ / 8 / 2 ^ (N + 1) := by
-    simp only [hkk, pow_succ]; field_simp; ring
   have hlR : 0 < lam * R₁ := by positivity
-  have hlR1 : lam * R₁ ≤ R₁ := mul_le_of_le_one_left hR₁.le hlam1
-  have h2m : 2 * R₁ ≤ 2 ^ m * (lam * R₁) := by
-    calc 2 * R₁ ≤ 2 ^ m * lam * R₁ := by gcongr
-      _ = _ := by ring
-  have hθl : θ' * (lam * R₁) ^ 2 = δ * R₁ ^ 2 / 2 := by rw [hθ'def]; field_simp
-  have hregain : ∀ T, σ + δ * R₁ ^ 2 / 2 ≤ T → T ≤ T₀ →
-      ∀ᵐ y ∂((volume.prod μY).restrict
-        (Ioc (T - δ * R₁ ^ 2 / 8) T ×ˢ P.spatial.ball z.2 (lam * R₁ / 2))),
-        u y ≤ 1 - α₁ / 8 / 2 ^ (N + 1) := by
-    intro T hT hT'
-    have hQsub : thetaCyl P.spatial (T, z.2) θ' (lam * R₁) ⊆
-        Ioc σ T₀ ×ˢ P.spatial.ball z.2 ρ := by
-      rw [thetaCyl, hθl]
-      exact prod_mono (Ioc_subset_Ioc (by simp only; linarith) hT')
-        (P.spatial.ball_mono _ (hlR1.trans hρ1))
-    have hB2BL : (μY (P.spatial.ball z.2 (2 * R₁))).toReal ≤
-        CD ^ m * (μY (P.spatial.ball z.2 (lam * R₁))).toReal := by
-      have := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-        (P.spatial.measure_ball_lt_top _ _).ne)
-        (measure_ball_le_pow P.spatial z.2 hlR m (s := 2 * R₁) h2m)
-      rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity)] at this
-    have hkN1 : kk N ≤ 1 := by
-      have : 0 < α₁ / 8 / 2 ^ N := by positivity
-      simp only [hkk]; linarith
-    have hdens : ENNReal.ofReal (4 * C ^ 2) *
-        (volume.prod μY) (thetaCyl P.spatial (T, z.2) θ' (lam * R₁) ∩ {y | kk N < u y}) ≤
-        ENNReal.ofReal (δ * R₁ ^ 2 / 2) * μY (P.spatial.ball z.2 (lam * R₁)) := by
-      calc ENNReal.ofReal (4 * C ^ 2) *
-            (volume.prod μY) (thetaCyl P.spatial (T, z.2) θ' (lam * R₁) ∩ {y | kk N < u y})
-          ≤ ENNReal.ofReal (4 * C ^ 2) * A := by
-            gcongr; exact measure_mono (inter_subset_inter_left _ hQsub)
-        _ = ENNReal.ofReal (4 * C ^ 2 * A.toReal) := by
-            rw [ENNReal.ofReal_mul (p := 4 * C ^ 2) (by positivity), ENNReal.ofReal_toReal hAt]
-        _ ≤ ENNReal.ofReal (δ * R₁ ^ 2 / 2 * (μY (P.spatial.ball z.2 (lam * R₁))).toReal) := by
-            refine ENNReal.ofReal_le_ofReal ?_
-            have hCDm : 0 < CD ^ m := by positivity
-            calc 4 * C ^ 2 * A.toReal
-                = 4 * C ^ 2 * A.toReal * (2 * CD ^ m) / (2 * CD ^ m) := by field_simp
-              _ ≤ δ * R₁ ^ 2 * (μY (P.spatial.ball z.2 (2 * R₁))).toReal / (2 * CD ^ m) := by
-                  gcongr
-              _ ≤ δ * R₁ ^ 2 * (CD ^ m * (μY (P.spatial.ball z.2 (lam * R₁))).toReal) /
-                  (2 * CD ^ m) := by gcongr
-              _ = _ := by field_simp
-        _ = _ := by
-            rw [ENNReal.ofReal_mul (by positivity),
-              ENNReal.ofReal_toReal (P.spatial.measure_ball_lt_top _ _).ne]
-    have hout := regain_at P hθ' hθ'1 hC hlb hr.le hadm hP hu1 hlR (by linarith) hθl
-      (by rw [mul_pow]; linarith [hσ.1]) (by linarith) (hT'.trans hpT) hkN1 hdens
-    rwa [hkN] at hout
-  have hall := ae_restrict_Ioc_prod_of_windows (c := σ + δ * R₁ ^ 2 / 2) (b := T₀)
-    (ℓ := δ * R₁ ^ 2 / 8) (by positivity)
-    (by linarith [hσ.2, mul_nonneg hδ.le (sq_nonneg R₁)]) hregain
-  have hsub : Ioc (p + δ * R₁ ^ 2 / 2) T₀ ×ˢ P.spatial.ball z.2 (lam * R₁ / 2) ⊆
-      Ioc (σ + δ * R₁ ^ 2 / 2 - δ * R₁ ^ 2 / 8) T₀ ×ˢ P.spatial.ball z.2 (lam * R₁ / 2) :=
-    prod_mono (Ioc_subset_Ioc_left (by linarith [hσ.2])) le_rfl
-  exact ae_slice_of_ae_prod (ae_restrict_of_ae_restrict_of_subset hsub hall)
+  have hδR : 0 < δ * R₁ ^ 2 := by positivity
+  have hX := density_real_bound ENNReal.toReal_nonneg (by positivity) ENNReal.toReal_nonneg
+    (by positivity : 0 ≤ CD ^ m) (hNr N) ((div_le_iff₀ hpos).1 hN.le) hδ.le
+  have hdens := ofReal_mul_measure_le_of_doubling P.spatial (x := z.2) hlR m (s := 2 * R₁)
+    (by rw [← mul_assoc]; gcongr) (by positivity : 0 ≤ 4 * C ^ 2) hδR.le
+    ((measure_mono inter_subset_left).trans_lt (by
+      rw [Measure.prod_prod]
+      exact ENNReal.mul_lt_top (by simp) (P.spatial.measure_ball_lt_top _ _))).ne hX
+  have hall := regain_short P (by positivity) hθ1 hC hlb hr.le hadm hP hu1 hlR
+    ((mul_le_of_le_one_left hR₁.le hlam1).trans hρ1) (by linarith) hδR (by field_simp)
+    (hS' hσS).le (by rw [mul_pow]; linarith [hσ.1]) (by linarith [hσ.2]) hpT
+    (sub_le_self _ (by positivity)) hdens
+  rw [show 1 - θ₀ / 2 ^ N + (1 - (1 - θ₀ / 2 ^ N)) / 2 = 1 - θ₀ / 2 ^ (N + 1) by
+    rw [pow_succ]; field_simp; ring] at hall
+  exact ae_slice_of_ae_prod (ae_restrict_of_ae_restrict_of_subset
+    (prod_mono (Ioc_subset_Ioc_left (by linarith [hσ.2])) le_rfl) hall)
 
 end EllipticRegularity

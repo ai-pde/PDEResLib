@@ -43,7 +43,64 @@ variable {d : ℕ} {lam Lam : ℝ} {G : Matrix (Fin d) (Fin d) ℝ → Euclidean
 /-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
-/-! ### Iteration over the scales -/
+/-! ### Rescaling and iteration -/
+
+/-- The change of a coefficient `v` to `v + r w` with `‖w‖ ≤ K` is at most `K r`. -/
+theorem norm_sub_add_smul_le {V : Type*} [SeminormedAddCommGroup V] [NormedSpace ℝ V] {v w : V}
+    {K r : ℝ} (hr : 0 ≤ r) (hw : ‖w‖ ≤ K) : ‖v - (v + r • w)‖ ≤ K * r := by
+  rw [sub_add_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg hr, mul_comm]
+  gcongr
+
+/-- **Dependent choice along an invariant.** If every element with the property `p k` has a
+successor with the property `p (k + 1)` which is related to it by `q k`, then there is a sequence
+of such elements with a given start. -/
+theorem exists_seq_of_forall_exists_succ {T : Type*} {p : ℕ → T → Prop} {q : ℕ → T → T → Prop}
+    {x₀ : T} (h0 : p 0 x₀) (h : ∀ k x, p k x → ∃ y, p (k + 1) y ∧ q k x y) :
+    ∃ x : ℕ → T, x 0 = x₀ ∧ ∀ k, p k (x k) ∧ q k (x k) (x (k + 1)) := by
+  have : Nonempty T := ⟨x₀⟩
+  choose! next hnext using h
+  let x : ℕ → T := fun k ↦ Nat.rec x₀ next k
+  have hx : ∀ k, p k (x k) := fun k ↦ by
+    induction k with
+    | zero => exact h0
+    | succ k ih => exact (hnext k _ ih).1
+  exact ⟨x, rfl, fun k ↦ ⟨hx k, (hnext k _ (hx k)).2⟩⟩
+
+/-- **The oscillation of a rescaled operator.** If the oscillation of `G(M, ·)` between two points
+is at most `(N + L ‖M‖) τ s`, then that of `c G(c⁻¹ M + B, ·)` is at most `δ (1 + ‖M‖) s`, where
+`δ` bounds `c (N + L ‖B‖) τ` and `L τ`. -/
+theorem abs_rescaled_sub_le {X : Type*} {H : Matrix (Fin d) (Fin d) ℝ → X → ℝ} {x y : X}
+    {B : E →L[ℝ] E →L[ℝ] ℝ} {c N L b τ s δ : ℝ} (hc : 0 < c) (hL : 0 ≤ L) (hτ : 0 ≤ τ)
+    (hs : 0 ≤ s) (hB : ‖B‖ ≤ b) (h1 : c * (N + L * b) * τ ≤ δ) (h2 : L * τ ≤ δ)
+    (h : ∀ Q, |H (symmMatrix Q) x - H (symmMatrix Q) y| ≤ (N + L * ‖Q‖) * (τ * s))
+    (Q : E →L[ℝ] E →L[ℝ] ℝ) :
+    |c * H (c⁻¹ • symmMatrix Q + symmMatrix B) x - c * H (c⁻¹ • symmMatrix Q + symmMatrix B) y| ≤
+      δ * (1 + ‖Q‖) * s := by
+  have h3 : ‖c⁻¹ • Q + B‖ ≤ c⁻¹ * ‖Q‖ + b := by
+    refine ((c⁻¹ • Q).opNorm_add_le B).trans (add_le_add ((Q.opNorm_smul_le _).trans_eq ?_) hB)
+    rw [Real.norm_of_nonneg (inv_nonneg.2 hc.le)]
+  have h4 := h (c⁻¹ • Q + B)
+  rw [symmMatrix_add, symmMatrix_smul] at h4
+  rw [← mul_sub, abs_mul, abs_of_pos hc]
+  calc _ ≤ c * ((N + L * (c⁻¹ * ‖Q‖ + b)) * (τ * s)) := by
+        gcongr
+        exact h4.trans (by gcongr)
+    _ = (c * (N + L * b) * τ + L * τ * ‖Q‖) * s := by
+        field_simp
+        ring
+    _ ≤ (δ + δ * ‖Q‖) * s := by gcongr
+    _ = _ := by ring
+
+/-- The constant of the normalization: after a dilation by `ρ ≤ 1` and a division by `A`, a
+quantity `K ≤ δ A` becomes at most `δ`. -/
+theorem inv_mul_sq_mul_rpow_le {A K α δ ρ : ℝ} (hA : 0 < A) (hK : 0 ≤ K) (hKA : K ≤ δ * A)
+    (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hα : 0 ≤ α) : A⁻¹ * ρ ^ 2 * K * ρ ^ α ≤ δ := by
+  have h1 : ρ ^ 2 * ρ ^ α ≤ 1 :=
+    (mul_le_of_le_one_right (sq_nonneg ρ) (Real.rpow_le_one hρ.le hρ1 hα)).trans
+      (pow_le_one₀ hρ.le hρ1)
+  calc A⁻¹ * ρ ^ 2 * K * ρ ^ α = A⁻¹ * K * (ρ ^ 2 * ρ ^ α) := by ring
+    _ ≤ A⁻¹ * K := mul_le_of_le_one_right (by positivity) h1
+    _ ≤ δ := by rwa [inv_mul_le_iff₀ hA, mul_comm A]
 
 /-- **From the scale `r` to the scale `θ r`.** If a quadratic polynomial `P` with `G(D²P, 0) = 0`
 and `‖D²P‖ ≤ A` approximates the solution in `B_r` with the error `r^{2+α}`, and the oscillation of
@@ -74,77 +131,42 @@ theorem exists_quadratic_step {K A α θ δ δ' r : ℝ} (hα : 0 < α) (hδ' : 
   have hb : a⁻¹ * r ^ 2 = (r ^ α)⁻¹ := by rw [h2]; field_simp
   have hsol := (hu.sub_quadPoly 0 c l B).comp_affine 0 (inv_pos.2 ha0) hr
   rw [hb] at hsol
-  have hmem : ∀ x ∈ ball (0 : E) 1, ‖r • x‖ < r := fun x hx ↦ by
-    rw [norm_smul, Real.norm_of_nonneg hr.le]
-    exact mul_lt_of_lt_one_right hr (mem_ball_zero_iff.1 hx)
-  have hsub : MapsTo (fun x : E ↦ 0 + r • x) (ball 0 1) (ball 0 1) := fun x hx ↦ by
-    simp only [zero_add, mem_ball_zero_iff]
-    exact (hmem x hx).trans_le hr1
-  have hshift : ∀ Q : E →L[ℝ] E →L[ℝ] ℝ,
-      ((r ^ α)⁻¹)⁻¹ • symmMatrix Q + symmMatrix B = symmMatrix (r ^ α • Q + B) := fun Q ↦ by
-    rw [inv_inv, symmMatrix_add, symmMatrix_smul]
+  have hmem : ∀ x ∈ ball (0 : E) 1, ‖0 + r • x‖ < r := fun x hx ↦
+    mem_ball_zero_iff.1 (mapsTo_affine_ball 0 hr hx)
+  have hsub := (mapsTo_affine_ball (0 : E) hr).mono_right (ball_subset_ball hr1)
+  have hδ'δ : δ' ≤ δ := (le_mul_of_one_le_right hδ'
+    (by linarith [(ContinuousLinearMap.opNorm_nonneg B).trans hBA])).trans hδA
   obtain ⟨c₁, l₁, B₁, hB₁, hFB₁, hc, hl, hBn, h⟩ := himp _ _
     (hG.comp (isSymm_symmMatrix B) (inv_pos.2 hrα) (by fun_prop) hsub) (by simp [hGB])
     (hsol.mono hsub) (fun x hx ↦ by
       rw [abs_mul, abs_of_pos (inv_pos.2 ha0), inv_mul_le_iff₀ ha0, mul_one]
-      have h3 := hsub hx
-      rw [mem_ball_zero_iff] at h3
-      refine happ _ h3 ?_
-      rw [zero_add]
-      exact (hmem x hx).le) (fun x hx Q ↦ by
-      have h3 := hosc _ (hsub hx) (r ^ α • Q + B)
-      have h4 : ‖r ^ α • Q + B‖ ≤ ‖Q‖ + A := by
-        refine ((r ^ α • Q).opNorm_add_le B).trans (add_le_add ((Q.opNorm_smul_le _).trans ?_) hBA)
-        rw [Real.norm_of_nonneg hrα.le]
-        exact mul_le_of_le_one_left (norm_nonneg Q) (Real.rpow_le_one hr.le hr1 hα.le)
-      have h5 : ‖0 + r • x‖ ^ α ≤ r ^ α := by
-        rw [zero_add]
-        exact Real.rpow_le_rpow (norm_nonneg _) (hmem x hx).le hα.le
-      have hA : 0 ≤ A := (norm_nonneg B).trans hBA
-      have h6 : δ' * (1 + ‖r ^ α • Q + B‖) ≤ δ * (1 + ‖Q‖) := by
-        calc δ' * (1 + ‖r ^ α • Q + B‖) ≤ δ' * ((1 + A) * (1 + ‖Q‖)) := by
-              refine mul_le_mul_of_nonneg_left ?_ hδ'
-              linarith [mul_nonneg hA (norm_nonneg Q)]
-          _ = δ' * (1 + A) * (1 + ‖Q‖) := by ring
-          _ ≤ _ := mul_le_mul_of_nonneg_right hδA (by positivity)
-      rw [smul_zero, add_zero, hshift, ← mul_sub, abs_mul, abs_of_pos (inv_pos.2 hrα),
-        inv_mul_le_iff₀ hrα, mul_comm (r ^ α)]
-      exact h3.trans (mul_le_mul h6 h5 (by positivity)
-        ((mul_nonneg hδ' (by positivity)).trans h6)))
-  rw [hshift, smul_zero, add_zero] at hFB₁
-  refine ⟨c + a * c₁, l + (r * r ^ α) • l₁, B + r ^ α • B₁, fun v w ↦ ?_, ?_, ?_, ?_, ?_,
-    fun x hx ↦ ?_⟩
+      exact happ _ ((hmem x hx).trans_le hr1) (hmem x hx).le) (fun x hx Q ↦ by
+      rw [smul_zero, add_zero, ← mul_one (δ * _)]
+      refine abs_rescaled_sub_le (N := δ') (L := δ') (inv_pos.2 hrα) hδ' hrα.le zero_le_one hBA
+        (by field_simp; linarith) ((mul_le_of_le_one_right hδ'
+          (Real.rpow_le_one hr.le hr1 hα.le)).trans hδ'δ) (fun Q ↦ (hosc _ (hsub hx) Q).trans ?_) Q
+      rw [mul_one, ← mul_one_add]
+      gcongr
+      exact (hmem x hx).le)
+  rw [inv_inv, ← symmMatrix_smul, ← symmMatrix_add, smul_zero, add_zero] at hFB₁
+  refine ⟨c + a * c₁, l + (r * r ^ α) • l₁, B + r ^ α • B₁, fun v w ↦ ?_, ?_,
+    norm_sub_add_smul_le (V := ℝ) ha0.le hc, by
+      rw [h1]
+      exact norm_sub_add_smul_le (mul_pos hr hrα).le hl,
+    norm_sub_add_smul_le (V := E →L[ℝ] E →L[ℝ] ℝ) hrα.le hBn, fun x hx ↦ ?_⟩
   · simp only [_root_.add_apply, _root_.smul_apply, hB v w, hB₁ v w]
   · rw [add_comm B]
     exact (mul_eq_zero.1 hFB₁).resolve_left (inv_pos.2 hrα).ne'
-  · rw [sub_add_cancel_left, abs_neg, abs_mul, abs_of_pos ha0, mul_comm]
-    gcongr
-  · rw [sub_add_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg (by positivity), h1, mul_comm]
-    gcongr
-  · have h3 : B - (B + r ^ α • B₁) = (-r ^ α) • B₁ := by
-      ext v w
-      simp
-    rw [h3]
-    refine (B₁.opNorm_smul_le _).trans ?_
-    rw [norm_neg, Real.norm_of_nonneg hrα.le, mul_comm]
-    gcongr
-  · have h3 : ‖r⁻¹ • x‖ ≤ θ := by
-      rwa [norm_smul, norm_inv, Real.norm_of_nonneg hr.le, inv_mul_le_iff₀ hr, mul_comm]
-    have h4 := h _ h3
-    have h5 : 0 + r • r⁻¹ • x = x := by rw [zero_add, smul_inv_smul₀ hr.ne']
-    have h6 : quadPoly 0 (c + a * c₁) (l + (r * r ^ α) • l₁) (B + r ^ α • B₁) x =
-        quadPoly 0 c l B x + a * quadPoly 0 c₁ l₁ B₁ (r⁻¹ • x) := by
-      simp only [quadPoly, sub_zero, _root_.add_apply, _root_.smul_apply, map_smul, smul_eq_mul, h2]
-      field_simp
+  · obtain ⟨y, rfl⟩ : ∃ y, r • y = x := ⟨r⁻¹ • x, smul_inv_smul₀ hr.ne' x⟩
+    have h3 : ‖y‖ ≤ θ := by
+      rwa [norm_smul, Real.norm_of_nonneg hr.le, mul_comm, mul_le_mul_iff_left₀ hr] at hx
+    have h4 := h y h3
+    have h5 : u (r • y) - quadPoly 0 (c + a * c₁) (l + (r * r ^ α) • l₁) (B + r ^ α • B₁) (r • y) =
+        a * (a⁻¹ * (u (0 + r • y) - quadPoly 0 c l B (0 + r • y)) - quadPoly 0 c₁ l₁ B₁ y) := by
+      rw [mul_sub, mul_inv_cancel_left₀ ha0.ne', h2, zero_add]
+      simp only [quadPoly, sub_zero, _root_.add_apply, _root_.smul_apply, map_smul, smul_eq_mul]
       ring
-    simp only [h5] at h4
-    have hθ : 0 ≤ θ := (norm_nonneg _).trans h3
-    rw [h6, Real.mul_rpow hθ hr.le, ← ha]
-    have h7 : u x - (quadPoly 0 c l B x + a * quadPoly 0 c₁ l₁ B₁ (r⁻¹ • x)) =
-        a * (a⁻¹ * (u x - quadPoly 0 c l B x) - quadPoly 0 c₁ l₁ B₁ (r⁻¹ • x)) := by
-      field_simp
-      ring
-    rw [h7, abs_mul, abs_of_pos ha0, mul_comm]
+    rw [h5, abs_mul, abs_of_pos ha0, Real.mul_rpow ((norm_nonneg _).trans h3) hr.le, mul_comm]
     gcongr
 
 /-- A power with a natural exponent and one with a real exponent commute. -/
@@ -265,12 +287,16 @@ theorem exists_quadratic_approx_origin (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (h
   -- the sequence of polynomials
   let T := ℝ × (EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) ×
     (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ)
-  let p : ℕ → T → Prop := fun k P ↦ (∀ v w, P.2.2 v w = P.2.2 w v) ∧ G (symmMatrix P.2.2) 0 = 0 ∧
-    ‖P.2.2‖ ≤ K / (1 - θ ^ α) * (1 - (θ ^ k) ^ α) ∧
-    ∀ x : EuclideanSpace ℝ (Fin d), ‖x‖ < 1 → ‖x‖ ≤ θ ^ k →
-      |u x - quadPoly 0 P.1 P.2.1 P.2.2 x| ≤ (θ ^ k) ^ (2 + α)
-  have hstep : ∀ k P, p k P → ∃ P' : T, p (k + 1) P' ∧ |P.1 - P'.1| ≤ K * (θ ^ k) ^ (2 + α) ∧
-      ‖P.2.1 - P'.2.1‖ ≤ K * (θ ^ k) ^ (1 + α) ∧ ‖P.2.2 - P'.2.2‖ ≤ K * (θ ^ k) ^ α := by
+  obtain ⟨P, hP0, hP⟩ := exists_seq_of_forall_exists_succ (T := T) (x₀ := (0, 0, 0))
+    (p := fun k P ↦ (∀ v w, P.2.2 v w = P.2.2 w v) ∧ G (symmMatrix P.2.2) 0 = 0 ∧
+      ‖P.2.2‖ ≤ K / (1 - θ ^ α) * (1 - (θ ^ k) ^ α) ∧ ∀ x, ‖x‖ < 1 → ‖x‖ ≤ θ ^ k →
+        |u x - quadPoly 0 P.1 P.2.1 P.2.2 x| ≤ (θ ^ k) ^ (2 + α))
+    (q := fun k P P' ↦ |P.1 - P'.1| ≤ K * (θ ^ k) ^ (2 + α) ∧
+      ‖P.2.1 - P'.2.1‖ ≤ K * (θ ^ k) ^ (1 + α) ∧ ‖P.2.2 - P'.2.2‖ ≤ K * (θ ^ k) ^ α)
+    ⟨fun v w ↦ rfl, (congrArg (G · 0) symmMatrix_zero).trans hG0, by
+      rw [pow_zero, Real.one_rpow, sub_self, mul_zero]
+      exact ContinuousLinearMap.opNorm_zero.le,
+      fun x hx _ ↦ by simpa [quadPoly] using hu1 x (mem_ball_zero_iff.2 hx)⟩ (by
     rintro k P ⟨h1, h2, h0, h3⟩
     have hkα : 0 ≤ (θ ^ k) ^ α := by positivity
     obtain ⟨c', l', B', h4, h5, h6, h7, h8, h9⟩ := exists_quadratic_step hα (by positivity)
@@ -281,23 +307,12 @@ theorem exists_quadratic_approx_origin (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (h
       (G := EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) hθ hθα h0 h8
     refine ⟨(c', l', B'), ⟨h4, h5, h10, fun x _ hx ↦ ?_⟩, h6, h7, h8⟩
     rw [pow_succ'] at hx ⊢
-    exact h9 x hx
-  choose! next hnext using hstep
-  let P : ℕ → T := fun k ↦ Nat.rec (0, 0, 0) (fun k P ↦ next k P) k
-  have hP : ∀ k, p k (P k) := fun k ↦ by
-    induction k with
-    | zero =>
-      refine ⟨fun v w ↦ rfl, ?_, ?_, fun x hx _ ↦ ?_⟩
-      · exact (congrArg (G · 0) symmMatrix_zero).trans hG0
-      · rw [pow_zero, Real.one_rpow, sub_self, mul_zero]
-        exact ContinuousLinearMap.opNorm_zero.le
-      · simpa [P, quadPoly] using hu1 x (mem_ball_zero_iff.2 hx)
-    | succ k ih => exact (hnext k (P k) ih).1
+    exact h9 x hx)
   obtain ⟨c', l', B', hB', hBn, happ⟩ := exists_quadPoly_of_geometric hα hθ hθ1 hK.le
-    (fun k ↦ (hP k).1) (fun k ↦ (hnext k (P k) (hP k)).2.1) (fun k ↦ (hnext k (P k) (hP k)).2.2.1)
-    (fun k ↦ (hnext k (P k) (hP k)).2.2.2) (fun k ↦ (hP k).2.2.2)
-  have h0 : (P 0).2.2 - B' = -B' := zero_sub B'
-  rw [h0, ContinuousLinearMap.opNorm_neg] at hBn
+    (fun k ↦ (hP k).1.1) (fun k ↦ (hP k).2.1) (fun k ↦ (hP k).2.2.1) (fun k ↦ (hP k).2.2.2)
+    (fun k ↦ (hP k).1.2.2.2)
+  rw [hP0, show ((0, 0, 0) : T).2.2 - B' = -B' from zero_sub B', ContinuousLinearMap.opNorm_neg]
+    at hBn
   have h1 : 0 ≤ (1 + 3 * (K / (1 - θ ^ α))) * (θ ^ (2 + α))⁻¹ := by positivity
   refine ⟨c', l', B', hB', by linarith, fun x hx ↦ (happ x hx).trans ?_⟩
   gcongr
@@ -333,13 +348,9 @@ theorem IsHolderOperator.isConcaveOperator {α N L : ℝ} (hα : 0 < α)
     obtain ⟨Q, rfl⟩ := exists_symmMatrix_eq hM
     intro x hx
     rw [ContinuousWithinAt, tendsto_iff_norm_sub_tendsto_zero]
-    have h1 : Continuous fun y : E ↦ (N + L * ‖Q‖) * ‖y - x‖ ^ α :=
-      continuous_const.mul ((continuous_id.sub continuous_const).norm.rpow_const
-        fun _ ↦ Or.inr hα.le)
-    have h2 : Tendsto (fun y : E ↦ (N + L * ‖Q‖) * ‖y - x‖ ^ α) (𝓝[Ω] x) (𝓝 0) :=
-      tendsto_nhdsWithin_of_tendsto_nhds
-        (h1.tendsto' _ _ (by rw [sub_self, norm_zero, Real.zero_rpow hα.ne', mul_zero]))
-    refine squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_ h2
+    refine squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_
+      (tendsto_const_mul_rpow_zero (N + L * ‖Q‖) hα
+        ((tendsto_norm_sub_self x).mono_left nhdsWithin_le_nhds))
     filter_upwards [self_mem_nhdsWithin] with y hy using hG.abs_sub_le y hy x hx Q
 
 /-- A dilation with a ratio at most one preserves the class of the operators. -/
@@ -376,12 +387,9 @@ theorem IsOperatorSolution.exists_normalized_at (hd : 0 < d) (hl : 0 < lam) (hlL
         |H (symmMatrix Q) y - H (symmMatrix Q) 0| ≤ δ * (1 + ‖Q‖) * ‖y‖ ^ α := by
   have hN := hG.nonneg
   have hL := hG.slope_nonneg
-  obtain ⟨J, hJ⟩ : ∃ J : E →L[ℝ] E →L[ℝ] ℝ, ∀ a b, J a b = ⟪a, b⟫ := ⟨innerSL ℝ, fun _ _ ↦ rfl⟩
-  have hJ1 : ‖J‖ ≤ 1 := ContinuousLinearMap.opNorm_le_bound₂ _ zero_le_one fun a b ↦ by
-    rw [hJ, one_mul]
-    exact norm_inner_le_norm a b
-  have hz1 : ‖z‖ < 1 / 2 := mem_ball_zero_iff.1 hz
-  have hzb : z ∈ ball (0 : E) 1 := mem_ball_zero_iff.2 (by linarith)
+  obtain ⟨J, hJ, hJ1⟩ : ∃ J : E →L[ℝ] E →L[ℝ] ℝ, (∀ a b, J a b = ⟪a, b⟫) ∧ ‖J‖ ≤ 1 :=
+    ⟨innerSL ℝ, fun _ _ ↦ rfl, norm_innerSL_le ℝ⟩
+  have hzb : z ∈ ball (0 : E) 1 := ball_subset_ball (by norm_num) hz
   obtain ⟨t, ht, htb⟩ := (hG.elliptic z hzb).exists_add_smul_one_eq hd hl hlL (M := 0)
     Matrix.isSymm_zero 0
   have htN : |t| ≤ N / lam := by
@@ -389,16 +397,10 @@ theorem IsOperatorSolution.exists_normalized_at (hd : 0 < d) (hl : 0 < lam) (hlL
     rw [zero_sub, abs_neg]
     gcongr
     exact hG.abs_le z hzb
-  have hsJ : symmMatrix (t • J) = 0 + t • 1 := by
-    rw [symmMatrix_smul, symmMatrix_innerSL hJ, zero_add]
-  rw [← hsJ] at ht
+  rw [← symmMatrix_innerSL hJ, zero_add, ← symmMatrix_smul] at ht
   have hn : ∀ x : E, ‖ρ • x‖ = ρ * ‖x‖ := fun x ↦ by rw [norm_smul, Real.norm_of_nonneg hρ.le]
-  have hsub : MapsTo (fun x : E ↦ z + ρ • x) (ball 0 1) (ball 0 1) := fun x hx ↦ by
-    rw [mem_ball_zero_iff] at hx ⊢
-    refine (norm_add_le _ _).trans_lt ?_
-    rw [hn]
-    have h1 : ρ * ‖x‖ ≤ ρ := mul_le_of_le_one_right hρ.le hx.le
-    linarith
+  have hsub : MapsTo (fun x : E ↦ z + ρ • x) (ball 0 1) (ball 0 1) :=
+    (mapsTo_affine_ball z hρ).mono_right (ball_subset_ball' (by linarith [mem_ball.1 hz]))
   have hquad : ∀ y, quadPoly z 0 0 (t • J) (z + ρ • y) = t * ‖ρ • y‖ ^ 2 / 2 := fun y ↦ by
     simp only [quadPoly, add_sub_cancel_left, _root_.zero_apply, _root_.smul_apply, smul_eq_mul, hJ,
       ← real_inner_self_eq_norm_sq]
@@ -409,52 +411,32 @@ theorem IsOperatorSolution.exists_normalized_at (hd : 0 < d) (hl : 0 < lam) (hlL
   refine ⟨t, htN, _, (hG.isConcaveOperator hα).comp (isSymm_symmMatrix (t • J)) hc0 (by fun_prop)
     hsub, by simp only [smul_zero, zero_add, add_zero, ht, mul_zero], hsol, fun x hx ↦ ?_,
     fun x hx Q ↦ ?_⟩
-  · have h1 : ‖x‖ < 1 := mem_ball_zero_iff.1 hx
-    rw [abs_mul, abs_of_pos (inv_pos.2 hA0), inv_mul_le_iff₀ hA0, mul_one, hn]
+  · rw [abs_mul, abs_of_pos (inv_pos.2 hA0), inv_mul_le_iff₀ hA0, mul_one, hn]
+    have h3 : (ρ * ‖x‖) ^ 2 ≤ 1 := pow_le_one₀ (by positivity)
+      ((mul_le_of_le_one_right hρ.le (mem_ball_zero_iff.1 hx).le).trans (by linarith))
     have h2 : |t * (ρ * ‖x‖) ^ 2 / 2| ≤ N / lam := by
       rw [abs_div, abs_mul, abs_two, abs_of_nonneg (sq_nonneg (ρ * ‖x‖))]
-      have h3 : (ρ * ‖x‖) ^ 2 ≤ 1 :=
-        pow_le_one₀ (by positivity) (by
-          linarith [mul_le_of_le_one_right hρ.le h1.le])
-      have h4 := mul_le_of_le_one_right (abs_nonneg t) h3
-      linarith [abs_nonneg t]
-    refine (abs_sub _ _).trans ?_
-    linarith [huM _ (hsub hx)]
-  · set c := A⁻¹ * ρ ^ 2
-    have h1 : c⁻¹ • symmMatrix Q + symmMatrix (t • J) = symmMatrix (c⁻¹ • Q + t • J) := by
-      rw [symmMatrix_add, symmMatrix_smul c⁻¹]
-    have h2 : ‖c⁻¹ • Q + t • J‖ ≤ c⁻¹ * ‖Q‖ + N / lam := by
-      refine ((c⁻¹ • Q).opNorm_add_le (t • J)).trans
-        (add_le_add (Q.opNorm_smul_le _) (J.opNorm_smul_le _)) |>.trans ?_
-      rw [Real.norm_of_nonneg (by positivity), Real.norm_eq_abs]
-      gcongr
-      exact (mul_le_of_le_one_right (abs_nonneg t) hJ1).trans htN
-    have h3 := hG.abs_sub_le _ (hsub hx) z hzb (c⁻¹ • Q + t • J)
-    rw [add_sub_cancel_left, hn, Real.mul_rpow hρ.le (norm_nonneg x)] at h3
-    have hρα : ρ ^ α ≤ 1 := Real.rpow_le_one hρ.le (by linarith) hα.le
-    have h4 : c * (N + L * (N / lam)) ≤ δ := by
-      have h5 : c ≤ A⁻¹ :=
-        mul_le_of_le_one_right (by positivity) (pow_le_one₀ hρ.le (by linarith))
-      calc c * (N + L * (N / lam)) ≤ A⁻¹ * (δ * A) := by gcongr
-        _ = δ := by field_simp
-    have hδ : 0 ≤ δ := (by positivity : 0 ≤ L * ρ ^ α).trans hLρ
-    have h5 : c * ((N + L * (c⁻¹ * ‖Q‖ + N / lam)) * ρ ^ α) ≤ δ * (1 + ‖Q‖) := by
-      have h6 : c * ((N + L * (c⁻¹ * ‖Q‖ + N / lam)) * ρ ^ α) =
-          c * (N + L * (N / lam)) * ρ ^ α + L * ρ ^ α * ‖Q‖ := by
-        field_simp
-        ring
-      have h7 : c * (N + L * (N / lam)) * ρ ^ α ≤ δ :=
-        (mul_le_of_le_one_right (by positivity) hρα).trans h4
-      have h8 : L * ρ ^ α * ‖Q‖ ≤ δ * ‖Q‖ := mul_le_mul_of_nonneg_right hLρ (norm_nonneg Q)
-      rw [h6, mul_add δ, mul_one]
-      exact add_le_add h7 h8
-    rw [smul_zero, add_zero, h1, ← mul_sub, abs_mul, abs_of_pos hc0]
-    calc c * |G (symmMatrix (c⁻¹ • Q + t • J)) (z + ρ • x) - G (symmMatrix (c⁻¹ • Q + t • J)) z|
-        ≤ c * ((N + L * (c⁻¹ * ‖Q‖ + N / lam)) * (ρ ^ α * ‖x‖ ^ α)) := by
-          refine mul_le_mul_of_nonneg_left (h3.trans ?_) hc0.le
-          gcongr
-      _ = c * ((N + L * (c⁻¹ * ‖Q‖ + N / lam)) * ρ ^ α) * ‖x‖ ^ α := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right h5 (by positivity)
+      linarith [abs_nonneg t, mul_le_of_le_one_right (abs_nonneg t) h3]
+    exact (abs_sub _ _).trans (by linarith [huM _ (hsub hx)])
+  · rw [smul_zero, add_zero]
+    refine abs_rescaled_sub_le hc0 hL (by positivity) (by positivity)
+      (((J.opNorm_smul_le t).trans (mul_le_of_le_one_right (norm_nonneg t) hJ1)).trans htN)
+      (inv_mul_sq_mul_rpow_le hA0 (by positivity) hAN hρ (by linarith) hα.le) hLρ (fun Q ↦ ?_) Q
+    have h3 := hG.abs_sub_le _ (hsub hx) z hzb Q
+    rwa [add_sub_cancel_left, hn, Real.mul_rpow hρ.le (norm_nonneg x)] at h3
+
+/-- A bound `C₀ s^β` after a dilation by `ρ` and a division by `A` is a bound `K (ρ s)^β` for the
+original quantity. -/
+theorem mul_le_mul_rpow_of_rescale {A C₀ D K β ρ s x : ℝ} (hA : 0 < A) (hρ : 0 < ρ)
+    (hD : C₀ * (ρ ^ β)⁻¹ ≤ D) (hK : D * A ≤ K) (hs : 0 ≤ s) (h : x ≤ C₀ * s ^ β) :
+    A * x ≤ K * (ρ * s) ^ β := by
+  have h1 : C₀ ≤ D * ρ ^ β := (mul_inv_le_iff₀ (by positivity)).1 hD
+  rw [Real.mul_rpow hρ.le hs]
+  calc A * x ≤ A * (D * ρ ^ β * s ^ β) := by
+        gcongr
+        exact h.trans (by gcongr)
+    _ = D * A * (ρ ^ β * s ^ β) := by ring
+    _ ≤ _ := by gcongr
 
 /-- **The quadratic polynomial at a point.** The constants depend on `L`, which bounds the growth
 of the oscillation of the operator in the matrix. -/
@@ -473,62 +455,51 @@ theorem exists_quadratic_approx_of_isHolderOperator (d : ℕ) (hd : 0 < d) {lam 
   refine ⟨α₀, hα₀, hα₀1, fun α hα hαα L hL ↦ ?_⟩
   obtain ⟨δ, C₀, hδ, hC₀, horig⟩ := horig α hα hαα
   obtain ⟨ρ, hρ, hρ1, hLρ⟩ := exists_mul_rpow_le_of_pos hα L hδ one_half_pos
-  set D := C₀ * (ρ ^ 2)⁻¹ + 1 + C₀ * (ρ ^ (2 + α))⁻¹ with hD
-  have hD0 : 0 < D := by positivity
+  obtain ⟨D, hD1, hD2⟩ : ∃ D, C₀ * (ρ ^ 2)⁻¹ + 1 ≤ D ∧ C₀ * (ρ ^ (2 + α))⁻¹ ≤ D :=
+    ⟨_, le_max_left _ _, le_max_right _ _⟩
+  have hD0 : 0 < D := lt_of_lt_of_le (by positivity) hD1
   refine ⟨ρ / 2, D * (1 + 1 / lam + (1 + L / lam) / δ), by positivity, by positivity,
     fun G u M N hG hM hu huM z hz ↦ ?_⟩
   have hN := hG.nonneg
-  obtain ⟨J, hJ⟩ : ∃ J : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ,
-    ∀ a b, J a b = ⟪a, b⟫ := ⟨innerSL ℝ, fun _ _ ↦ rfl⟩
-  have hJ1 : ‖J‖ ≤ 1 := ContinuousLinearMap.opNorm_le_bound₂ _ zero_le_one fun a b ↦ by
-    rw [hJ, one_mul]
-    exact norm_inner_le_norm a b
+  obtain ⟨J, hJ, hJ1⟩ : ∃ J : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ,
+    (∀ a b, J a b = ⟪a, b⟫) ∧ ‖J‖ ≤ 1 := ⟨innerSL ℝ, fun _ _ ↦ rfl, norm_innerSL_le ℝ⟩
   obtain ⟨A, hA⟩ : ∃ A, A = M + N / lam + (N + L * (N / lam)) / δ := ⟨_, rfl⟩
   have hNl : 0 ≤ N / lam := by positivity
   have hNδ : 0 ≤ (N + L * (N / lam)) / δ := by positivity
   have hA0 : 0 < A := by linarith
-  have hAMN : A ≤ (1 + 1 / lam + (1 + L / lam) / δ) * (M + N) := by
-    have h1 : 0 ≤ (1 / lam + (1 + L / lam) / δ) * M := by positivity
+  have hfin : D * A ≤ D * (1 + 1 / lam + (1 + L / lam) / δ) * (M + N) := by
+    have h1 : 0 ≤ (1 / lam + (1 + L / lam) / δ) * M + N := by positivity
     have h2 : A = M + (1 / lam + (1 + L / lam) / δ) * N := by rw [hA]; ring
-    rw [h2]
+    rw [mul_assoc, h2]
+    gcongr
     linarith
   obtain ⟨t, htN, H, hH, hH0, hsol, hv, hosc⟩ := hu.exists_normalized_at hd hl hlL hα hG huM hA0
     (by linarith) (by rw [← div_le_iff₀' hδ]; linarith) hρ hρ1.le hLρ hz
   obtain ⟨c₁, l₁, B₁, hB₁, hBn, happ⟩ := horig H _ hH hH0 hsol hv hosc
-  have hfin : D * A ≤ D * (1 + 1 / lam + (1 + L / lam) / δ) * (M + N) := by
-    rw [mul_assoc]
-    gcongr
   refine ⟨A * c₁, (A * ρ⁻¹) • l₁, (A * (ρ ^ 2)⁻¹) • B₁ + t • J, fun v w ↦ ?_, ?_, fun x hx ↦ ?_⟩
   · simp only [_root_.add_apply, _root_.smul_apply, hJ, hB₁ v w, real_inner_comm v w]
   · refine ((((A * (ρ ^ 2)⁻¹) • B₁).opNorm_add_le (t • J)).trans (add_le_add (B₁.opNorm_smul_le _)
       (J.opNorm_smul_le _))).trans (le_trans ?_ hfin)
     rw [Real.norm_of_nonneg (by positivity), Real.norm_eq_abs]
-    have h1 : A * (ρ ^ 2)⁻¹ * ‖B₁‖ ≤ A * (ρ ^ 2)⁻¹ * C₀ := by gcongr
-    have h2 := mul_le_of_le_one_right (abs_nonneg t) hJ1
-    have h3 : 0 ≤ C₀ * (ρ ^ (2 + α))⁻¹ * A := by positivity
-    have h4 : D * A = A * (ρ ^ 2)⁻¹ * C₀ + A + C₀ * (ρ ^ (2 + α))⁻¹ * A := by rw [hD]; ring
-    linarith
-  · have hn : ‖ρ⁻¹ • (x - z)‖ = ρ⁻¹ * ‖x - z‖ := by
-      rw [norm_smul, Real.norm_of_nonneg (by positivity)]
-    have h1 := happ (ρ⁻¹ • (x - z)) (by
-      rw [hn, inv_mul_lt_iff₀ hρ]
-      linarith)
-    rw [smul_inv_smul₀ hρ.ne', hn, add_sub_cancel] at h1
-    have h3 : u x - quadPoly z (A * c₁) ((A * ρ⁻¹) • l₁) ((A * (ρ ^ 2)⁻¹) • B₁ + t • J) x =
-        A * (A⁻¹ * (u x - t * ‖x - z‖ ^ 2 / 2) - quadPoly 0 c₁ l₁ B₁ (ρ⁻¹ • (x - z))) := by
-      simp only [quadPoly, sub_zero, _root_.add_apply, _root_.smul_apply, map_smul, smul_eq_mul, hJ,
-        real_inner_self_eq_norm_sq]
+    calc _ ≤ A * (ρ ^ 2)⁻¹ * C₀ + A * 1 := by
+          gcongr
+          linarith
+      _ = (C₀ * (ρ ^ 2)⁻¹ + 1) * A := by ring
+      _ ≤ D * A := by gcongr
+  · obtain ⟨y, rfl⟩ : ∃ y, z + ρ • y = x :=
+      ⟨ρ⁻¹ • (x - z), by rw [smul_inv_smul₀ hρ.ne', add_sub_cancel]⟩
+    rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hρ.le] at hx ⊢
+    have h1 := happ y (by nlinarith)
+    have h3 : u (z + ρ • y) -
+        quadPoly z (A * c₁) ((A * ρ⁻¹) • l₁) ((A * (ρ ^ 2)⁻¹) • B₁ + t • J) (z + ρ • y) =
+        A * (A⁻¹ * (u (z + ρ • y) - t * ‖ρ • y‖ ^ 2 / 2) - quadPoly 0 c₁ l₁ B₁ y) := by
+      simp only [quadPoly, sub_zero, add_sub_cancel_left, _root_.add_apply, _root_.smul_apply,
+        map_smul, smul_eq_mul, hJ, ← real_inner_self_eq_norm_sq, real_inner_smul_left,
+        real_inner_smul_right]
       field_simp
       ring
     rw [h3, abs_mul, abs_of_pos hA0]
-    rw [Real.mul_rpow (by positivity) (norm_nonneg _), Real.inv_rpow hρ.le] at h1
-    have h6 : 0 ≤ ‖x - z‖ ^ (2 + α) := by positivity
-    refine (mul_le_mul_of_nonneg_left h1 hA0.le).trans
-      (le_trans ?_ (mul_le_mul_of_nonneg_right hfin h6))
-    have h7 : 0 ≤ (C₀ * (ρ ^ 2)⁻¹ + 1) * A * ‖x - z‖ ^ (2 + α) := by positivity
-    have h8 : D * A * ‖x - z‖ ^ (2 + α) = (C₀ * (ρ ^ 2)⁻¹ + 1) * A * ‖x - z‖ ^ (2 + α) +
-        A * (C₀ * ((ρ ^ (2 + α))⁻¹ * ‖x - z‖ ^ (2 + α))) := by rw [hD]; ring
-    linarith
+    exact mul_le_mul_rpow_of_rescale hA0 hρ hD2 hfin (norm_nonneg y) h1
 
 /-- **The interior `C^{2,α}` estimate for operators depending on the point.** Let `u` be a viscosity
 solution of `G(D²u, x) = 0` in `B_1` with `|u| ≤ M`, where the operators `G(·, x)` are uniformly
@@ -568,60 +539,39 @@ theorem exists_holderBound_fderiv_fderiv_of_isHolderOperator_ball (d : ℕ) (hd 
   obtain ⟨α₀, hα₀, hα₀1, h⟩ := exists_holderBound_fderiv_fderiv_of_isHolderOperator d hd hl hlL
   refine ⟨α₀, hα₀, hα₀1, fun α hα hαα L hL r hr hr1 ↦ ?_⟩
   obtain ⟨C, hC, h⟩ := h α hα hαα L hL
-  have hr2 : 1 ≤ (r ^ 2)⁻¹ := (one_le_inv₀ (by positivity)).2 (pow_le_one₀ hr.le hr1)
-  have hrα : 1 ≤ (r ^ α)⁻¹ := (one_le_inv₀ (by positivity)).2 (Real.rpow_le_one hr.le hr1 hα.le)
-  refine ⟨C * (r ^ 2)⁻¹ * (r ^ α)⁻¹, by positivity, fun G u M N z hG hM hu huM ↦ ?_⟩
+  refine ⟨(1 + r⁻¹ ^ α) * (C * (r ^ 2)⁻¹), by positivity, fun G u M N z hG hM hu huM ↦ ?_⟩
   have hN := hG.nonneg
-  have hr2' : (r ^ 2)⁻¹ * r ^ 2 = 1 := inv_mul_cancel₀ (by positivity)
-  have hnorm : ∀ x : EuclideanSpace ℝ (Fin d), ‖r • x‖ = r * ‖x‖ := fun x ↦ by
-    rw [norm_smul, Real.norm_of_nonneg hr.le]
-  have hsub : MapsTo (fun x : EuclideanSpace ℝ (Fin d) ↦ z + r • x) (ball 0 1) (ball z r) :=
-    fun x hx ↦ by
-      rw [mem_ball_zero_iff] at hx
-      rw [mem_ball, dist_eq_norm, add_sub_cancel_left, hnorm]
-      exact mul_lt_of_lt_one_right hr hx
+  have hr2 : (r ^ 2)⁻¹ * r ^ 2 = 1 := inv_mul_cancel₀ (by positivity)
+  have hsub := mapsTo_affine_ball z hr
   have hsol := (hu.comp_affine z (inv_pos.2 (pow_pos hr 2)) hr).mono hsub
-  simp only [hr2', inv_one, one_mul, one_smul] at hsol
+  simp only [hr2, inv_one, one_mul, one_smul] at hsol
   obtain ⟨h1, h2⟩ := h _ _ ((r ^ 2)⁻¹ * M) N (hG.comp_affine hα.le z hr.le hr1 hsub)
     (by positivity) hsol fun x hx ↦ by
     rw [abs_mul, abs_of_pos (by positivity)]
     gcongr
     exact huM _ (hsub hx)
   set v := fun x ↦ (r ^ 2)⁻¹ * u (z + r • x) with hv
-  have hmem : ∀ x ∈ ball z (r / 2), r⁻¹ • (x - z) ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2) :=
-    fun x hx ↦ by
-      rw [mem_ball, dist_eq_norm] at hx
-      rw [mem_ball_zero_iff, norm_smul, norm_inv, Real.norm_of_nonneg hr.le, inv_mul_lt_iff₀ hr]
-      linarith
+  have hmem : MapsTo (fun x ↦ r⁻¹ • (x - z)) (ball z (r / 2)) (ball 0 (1 / 2)) := fun x hx ↦ by
+    rw [mem_ball_zero_iff, norm_smul, norm_inv, Real.norm_of_nonneg hr.le, inv_mul_lt_iff₀ hr]
+    linarith [mem_ball_iff_norm.1 hx]
   have huv : u = fun x ↦ r ^ 2 * v (r⁻¹ • (x - z)) := by
     ext x
     simp only [hv]
     rw [smul_inv_smul₀ hr.ne', add_sub_cancel, mul_inv_cancel_left₀ (by positivity)]
-  have hD : ∀ x ∈ ball z (r / 2),
-      fderiv ℝ (fderiv ℝ u) x = fderiv ℝ (fderiv ℝ v) (r⁻¹ • (x - z)) := fun x hx ↦ by
-    have h3 := ((h1.contDiffAt (isOpen_ball.mem_nhds (hmem x hx))).fderiv_right (m := 1)
+  have hD : EqOn (fderiv ℝ (fderiv ℝ u)) (fun x ↦ fderiv ℝ (fderiv ℝ v) (r⁻¹ • (x - z)))
+      (ball z (r / 2)) := fun x hx ↦ by
+    have h3 := ((h1.contDiffAt (isOpen_ball.mem_nhds (hmem hx))).fderiv_right (m := 1)
       (by norm_num)).differentiableAt one_ne_zero
     have h4 := hasFDerivAt_fderiv_comp_affine (r ^ 2) r⁻¹ z x h3.hasFDerivAt
     rw [← huv] at h4
     rw [h4.fderiv, inv_pow, mul_inv_cancel₀ (by positivity), one_smul]
-  have hK : C * ((r ^ 2)⁻¹ * M + N) ≤ C * (r ^ 2)⁻¹ * (M + N) := by
-    have h3 : N ≤ (r ^ 2)⁻¹ * N := le_mul_of_one_le_left hN hr2
-    rw [mul_assoc, mul_add _ M N]
+  refine ⟨huv ▸ contDiffOn_const.mul (h1.comp (by fun_prop) hmem),
+    ((h2.comp_of_lipschitz hα.le hmem (inv_nonneg.2 hr.le) fun x _ y _ ↦ ?_).congr hD).mono
+      subset_rfl ?_⟩
+  · rw [dist_smul₀, dist_sub_right, Real.norm_of_nonneg (inv_nonneg.2 hr.le)]
+  · have h3 : N ≤ (r ^ 2)⁻¹ * N :=
+      le_mul_of_one_le_left hN ((one_le_inv₀ (by positivity)).2 (pow_le_one₀ hr.le hr1))
+    rw [mul_assoc, mul_assoc C, mul_add _ M N]
     gcongr
-  constructor
-  · rw [huv]
-    refine contDiffOn_const.mul (h1.comp (by fun_prop) hmem)
-  · refine ⟨by positivity, fun x hx ↦ ?_, fun x hx y hy ↦ ?_⟩
-    · rw [hD x hx]
-      refine (h2.norm_le _ (hmem x hx)).trans (hK.trans ?_)
-      exact mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (by positivity) hrα) (by positivity)
-    · rw [hD x hx, hD y hy]
-      refine (h2.norm_sub_le _ (hmem x hx) _ (hmem y hy)).trans ?_
-      rw [dist_eq_norm, dist_eq_norm, ← smul_sub, sub_sub_sub_cancel_right, norm_smul, norm_inv,
-        Real.norm_of_nonneg hr.le, Real.mul_rpow (by positivity) (norm_nonneg _),
-        Real.inv_rpow hr.le]
-      calc C * ((r ^ 2)⁻¹ * M + N) * ((r ^ α)⁻¹ * ‖x - y‖ ^ α)
-          ≤ C * (r ^ 2)⁻¹ * (M + N) * ((r ^ α)⁻¹ * ‖x - y‖ ^ α) := by gcongr
-        _ = _ := by ring
 
 end EllipticRegularity

@@ -46,6 +46,24 @@ private theorem le_of_mem_closure {X : Type*} [TopologicalSpace X] {f : X → �
   exact le_of_tendsto (hf.tendsto.mono_left nhdsWithin_le_nhds)
     (eventually_mem_nhdsWithin.mono h)
 
+/-- An inequality `w(y) ≤ C w(v)` for almost all `y ∈ U` and `v ∈ V` extends to the points of the
+closures of the open sets `U` and `V` where `w` is continuous. -/
+private theorem le_mul_of_ae_ae_le {O U V : Set (ℝ × EuclideanSpace ℝ (Fin d))} {C : ℝ}
+    {w : ℝ × EuclideanSpace ℝ (Fin d) → ℝ} {p q : ℝ × EuclideanSpace ℝ (Fin d)} (hO : IsOpen O)
+    (hw : ContinuousOn w O) (hU : IsOpen U) (hUO : U ⊆ O) (hV : IsOpen V) (hVO : V ⊆ O)
+    (h : ∀ᵐ y ∂volume.restrict U, ∀ᵐ v ∂volume.restrict V, w y ≤ C * w v)
+    (hp : p ∈ O) (hpU : p ∈ closure U) (hq : q ∈ O) (hqV : q ∈ closure V) : w p ≤ C * w q := by
+  have h1 : ∀ᵐ y ∂volume.restrict U, ∀ v ∈ V, w y ≤ C * w v := h.mono fun y hy v hv ↦
+    le_of_ae_le_of_continuousOn hV (continuousOn_const (c := w y)) ((hw.mono hVO).const_smul C)
+      hy hv
+  have h2 (v) (hv : v ∈ V) : w p ≤ C * w v :=
+    le_of_mem_closure (hw.continuousAt (hO.mem_nhds hp)) hpU fun y hy ↦
+      le_of_ae_le_of_continuousOn hU (hw.mono hUO) (continuousOn_const (c := C * w v))
+        (h1.mono fun y h ↦ h v hv) hy
+  exact sub_nonpos.1 (le_of_mem_closure (f := fun v ↦ w p - C * w v)
+    (continuousAt_const.sub ((hw.continuousAt (hO.mem_nhds hq)).const_mul C)) hqV
+    fun v hv ↦ sub_nonpos.2 (h2 v hv))
+
 /-- One step of the chain: the Harnack inequality for the continuous representative. -/
 private theorem exists_harnack_step (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam : ℝ) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ (T₀ T₁ : ℝ)
@@ -70,48 +88,54 @@ private theorem exists_harnack_step (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam
     rw [h2]
     exact hw0 y h3
   have key := hH T₀ T₁ ⊤ A 0 u Du 0 hu hA hu0 (t, x) ϱ hϱ h0 h1.le (subset_univ _) (by simp)
-  set U : Set (ℝ × EuclideanSpace ℝ (Fin d)) := Ioo (t - (ϱ / 2) ^ 2) t ×ˢ ball x (ϱ / 2) with hU
-  set V : Set (ℝ × EuclideanSpace ℝ (Fin d)) :=
-    Ioo (t + 40 * ϱ ^ 2) (t + 60 * ϱ ^ 2) ×ˢ ball x ϱ with hV
-  have hUO : IsOpen U := isOpen_Ioo.prod isOpen_ball
-  have hVO : IsOpen V := isOpen_Ioo.prod isOpen_ball
-  have hUs : U ⊆ Ioo T₀ T₁ ×ˢ univ :=
+  have hUs : Ioo (t - (ϱ / 2) ^ 2) t ×ˢ ball x (ϱ / 2) ⊆ Ioo T₀ T₁ ×ˢ univ :=
     prod_mono (Ioo_subset_Ioo (by nlinarith) (by linarith)) (subset_univ _)
-  have hVs : V ⊆ Ioo T₀ T₁ ×ˢ univ :=
+  have hVs : Ioo (t + 40 * ϱ ^ 2) (t + 60 * ϱ ^ 2) ×ˢ ball x ϱ ⊆ Ioo T₀ T₁ ×ˢ univ :=
     prod_mono (Ioo_subset_Ioo (by linarith) h1.le) (subset_univ _)
-  have h2 : ∀ᵐ y ∂volume.restrict U, ∀ᵐ v ∂volume.restrict V, u y ≤ C * u v := by
-    refine (key.filter_mono (ae_mono (Measure.restrict_mono
-      (Set.prod_mono Ioo_subset_Ioc_self Subset.rfl) le_rfl))).mono fun y hy ↦ ?_
-    exact hy.filter_mono (ae_mono (Measure.restrict_mono
-      (Set.prod_mono Ioo_subset_Ioc_self Subset.rfl) le_rfl))
-  have huU := huw.filter_mono (ae_mono (Measure.restrict_mono hUs le_rfl))
-  have huV := huw.filter_mono (ae_mono (Measure.restrict_mono hVs le_rfl))
-  have h3 : ∀ᵐ y ∂volume.restrict U, ∀ v ∈ V, w y ≤ C * w v := by
-    filter_upwards [h2, huU] with y hy hy'
-    refine fun v hv ↦ le_of_ae_le_of_continuousOn (μ := volume) hVO
-      (continuousOn_const (c := w y)) ((hw.mono hVs).const_smul C) ?_ hv
-    filter_upwards [hy, huV] with v h4 h5
-    rwa [hy', h5] at h4
-  have h4 (v) (hv : v ∈ V) (y) (hy : y ∈ U) : w y ≤ C * w v :=
-    le_of_ae_le_of_continuousOn (μ := volume) hUO (hw.mono hUs)
-      (continuousOn_const (c := C * w v)) (h3.mono fun y h ↦ h v hv) hy
-  have hz1 : (t, x) ∈ Ioo T₀ T₁ ×ˢ (univ : Set (EuclideanSpace ℝ (Fin d))) :=
-    ⟨⟨by linarith, by linarith⟩, mem_univ _⟩
-  have hz2 : (t + 60 * ϱ ^ 2, x') ∈ Ioo T₀ T₁ ×ˢ (univ : Set (EuclideanSpace ℝ (Fin d))) :=
+  have hq : (t + 60 * ϱ ^ 2, x') ∈ Ioo T₀ T₁ ×ˢ (univ : Set (EuclideanSpace ℝ (Fin d))) :=
     ⟨⟨by linarith, h1⟩, mem_univ _⟩
-  have hc1 : (t, x) ∈ closure U := by
-    rw [hU, closure_prod_eq, closure_Ioo (by nlinarith [sq_nonneg ϱ])]
+  refine (le_mul_of_ae_ae_le (p := (t, x)) hO hw (isOpen_Ioo.prod isOpen_ball) hUs
+    (isOpen_Ioo.prod isOpen_ball) hVs ?_ ⟨⟨by linarith, by linarith⟩, mem_univ _⟩ ?_ hq ?_).trans
+    (mul_le_mul_of_nonneg_right (le_max_left _ _) (hw0 _ hq))
+  · filter_upwards [ae_restrict_of_ae_restrict_of_subset
+      (prod_mono_left Ioo_subset_Ioc_self) key, ae_restrict_of_ae_restrict_of_subset hUs huw]
+      with y hy hy'
+    filter_upwards [ae_restrict_of_ae_restrict_of_subset (prod_mono_left Ioo_subset_Ioc_self) hy,
+      ae_restrict_of_ae_restrict_of_subset hVs huw] with v h4 h5
+    rwa [hy', h5] at h4
+  · rw [closure_prod_eq, closure_Ioo (by nlinarith [sq_nonneg ϱ])]
     exact ⟨⟨by nlinarith [sq_nonneg ϱ], le_rfl⟩, subset_closure (mem_ball_self (half_pos hϱ))⟩
-  have hc2 : (t + 60 * ϱ ^ 2, x') ∈ closure V := by
-    rw [hV, closure_prod_eq, closure_Ioo (by linarith)]
+  · rw [closure_prod_eq, closure_Ioo (by linarith)]
     exact ⟨⟨by linarith, le_rfl⟩, subset_closure (by rwa [mem_ball_iff_norm])⟩
-  have h5 (v) (hv : v ∈ V) : w (t, x) ≤ C * w v :=
-    le_of_mem_closure (hw.continuousAt (hO.mem_nhds hz1)) hc1 (h4 v hv)
-  have h6 : w (t, x) - C * w (t + 60 * ϱ ^ 2, x') ≤ 0 :=
-    le_of_mem_closure (f := fun v ↦ w (t, x) - C * w v)
-      (continuousAt_const.sub ((hw.continuousAt (hO.mem_nhds hz2)).const_mul C)) hc2
-      fun v hv ↦ sub_nonpos.2 (h5 v hv)
-  exact (sub_nonpos.1 h6).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (hw0 _ hz2))
+
+/-- **The chain of cylinders**: a bound `w(t, x) ≤ C w(t + 60 ϱ², x')` for `|x' − x| < ϱ` gives
+`w(t₀, x₀) ≤ C^N w(t₀ + 60 ϱ² N, x₁)` if `|x₁ − x₀| < N ϱ`. -/
+private theorem le_pow_mul_of_chain {w : ℝ × EuclideanSpace ℝ (Fin d) → ℝ} {C ϱ S₀ S₁ t₀ : ℝ}
+    {x₀ x₁ : EuclideanSpace ℝ (Fin d)} (hC : 0 ≤ C) {N : ℕ} (hN : 0 < N)
+    (hstep : ∀ (t : ℝ) (x x' : EuclideanSpace ℝ (Fin d)), S₀ ≤ t → t + 60 * ϱ ^ 2 < S₁ →
+      ‖x' - x‖ < ϱ → w (t, x) ≤ C * w (t + 60 * ϱ ^ 2, x')) (h0 : S₀ ≤ t₀)
+    (h1 : t₀ + 60 * ϱ ^ 2 * N < S₁) (hx : ‖x₁ - x₀‖ / N < ϱ) :
+    w (t₀, x₀) ≤ C ^ N * w (t₀ + 60 * ϱ ^ 2 * N, x₁) := by
+  have key (k : ℕ) (hk : k ≤ N) : w (t₀, x₀) ≤
+      C ^ k * w (t₀ + 60 * ϱ ^ 2 * k, x₀ + ((k : ℝ) / N) • (x₁ - x₀)) := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      refine (ih (by omega)).trans ?_
+      have hk' : 60 * ϱ ^ 2 * ((k + 1 : ℕ) : ℝ) ≤ 60 * ϱ ^ 2 * N := by gcongr
+      have h3 : t₀ + 60 * ϱ ^ 2 * k + 60 * ϱ ^ 2 = t₀ + 60 * ϱ ^ 2 * ((k + 1 : ℕ) : ℝ) := by
+        push_cast
+        ring
+      have h2 := hstep (t₀ + 60 * ϱ ^ 2 * k) (x₀ + ((k : ℝ) / N) • (x₁ - x₀))
+        (x₀ + (((k + 1 : ℕ) : ℝ) / N) • (x₁ - x₀))
+        (h0.trans (le_add_of_nonneg_right (by positivity))) (by linarith) (by
+          rw [add_sub_add_left_eq_sub, ← sub_smul, ← sub_div, Nat.cast_succ, add_sub_cancel_left,
+            norm_smul, Real.norm_of_nonneg (by positivity), one_div_mul_eq_div]
+          exact hx)
+      rw [h3] at h2
+      rw [pow_succ C k, mul_assoc (C ^ k)]
+      exact mul_le_mul_of_nonneg_left h2 (by positivity)
+  simpa [div_self (Nat.cast_ne_zero.2 hN.ne' : (N : ℝ) ≠ 0)] using key N le_rfl
 
 /-- **The Harnack inequality on the whole space**: a nonnegative solution satisfies
 `u(t₀, x₀) ≤ C exp(K |x₁ − x₀|² / (t₁ − t₀)) u(t₁, x₁)` for `t₀ < t₁` with
@@ -135,19 +159,11 @@ theorem exists_harnack_whole_space (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam 
   have hh0 : 0 < h := sub_pos.2 h01
   set q := ‖x₁ - x₀‖ ^ 2 / h with hq
   have hq0 : 0 ≤ q := by positivity
-  set N : ℕ := ⌊60 * q⌋₊ + 2 with hN
-  have hN1 : 60 * q < N := by
-    rw [hN]
-    push_cast
-    linarith [Nat.lt_floor_add_one (60 * q)]
-  have hN2 : (N : ℝ) ≤ 60 * q + 2 := by
-    rw [hN]
-    push_cast
-    linarith [Nat.floor_le (show 0 ≤ 60 * q by positivity)]
-  have hN3 : (2 : ℝ) ≤ N := by
-    rw [hN]
-    push_cast
-    linarith [(Nat.cast_nonneg ⌊60 * q⌋₊ : (0 : ℝ) ≤ _)]
+  obtain ⟨N, hN1, hN2, hN3⟩ : ∃ N : ℕ, 60 * q < N ∧ (N : ℝ) ≤ 60 * q + 2 ∧ (2 : ℝ) ≤ N := by
+    refine ⟨⌊60 * q⌋₊ + 2, ?_, ?_, ?_⟩ <;> push_cast
+    · linarith [Nat.lt_floor_add_one (60 * q)]
+    · linarith [Nat.floor_le (show 0 ≤ 60 * q by positivity)]
+    · linarith [(Nat.cast_nonneg ⌊60 * q⌋₊ : (0 : ℝ) ≤ _)]
   have hN0 : (0 : ℝ) < N := by linarith
   -- the radius of the cylinders
   set ϱ := √(h / (60 * N)) with hϱ
@@ -156,53 +172,21 @@ theorem exists_harnack_whole_space (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam 
   have hϱN : 60 * ϱ ^ 2 * N = h := by
     rw [hϱ2]
     field_simp
-  have hϱ64 : 64 * ϱ ^ 2 ≤ h := by nlinarith [sq_nonneg ϱ]
   have hlen : ‖x₁ - x₀‖ / N < ϱ := by
     refine lt_of_pow_lt_pow_left₀ 2 hϱ0.le ?_
-    have h1 : ‖x₁ - x₀‖ ^ 2 = q * h := by
-      rw [hq]
-      field_simp
+    have h1 : ‖x₁ - x₀‖ ^ 2 = q * h := (div_mul_cancel₀ _ hh0.ne').symm
     rw [hϱ2, div_pow, h1, div_lt_div_iff₀ (by positivity) (by positivity)]
-    have h2 := mul_lt_mul_of_pos_right hN1 (mul_pos hh0 hN0)
-    linarith
-  -- the chain
-  have key (k : ℕ) (hk : k ≤ N) : w (t₀, x₀) ≤
-      C ^ k * w (t₀ + 60 * ϱ ^ 2 * k, x₀ + ((k : ℝ) / N) • (x₁ - x₀)) := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      refine (ih (by omega)).trans ?_
-      have hk' : (k : ℝ) + 1 ≤ N := by exact_mod_cast hk
-      have hk0 : (0 : ℝ) ≤ 60 * ϱ ^ 2 * k := by positivity
-      have h1 : 60 * ϱ ^ 2 * (k + 1) ≤ h := by
-        rw [← hϱN]
-        gcongr
-      have h2 := hstep T₀ T₁ A u w Du hu hA hw huw hw0 (t₀ + 60 * ϱ ^ 2 * k) ϱ
-        (x₀ + ((k : ℝ) / N) • (x₁ - x₀)) (x₀ + (((k + 1 : ℕ) : ℝ) / N) • (x₁ - x₀)) hϱ0
-        (by linarith) (by linarith) (by
-          rw [add_sub_add_left_eq_sub, ← sub_smul, norm_smul, Real.norm_of_nonneg (by
-            push_cast
-            rw [← sub_div]
-            simp)]
-          refine lt_of_eq_of_lt ?_ hlen
-          push_cast
-          ring)
-      have h3 : t₀ + 60 * ϱ ^ 2 * k + 60 * ϱ ^ 2 = t₀ + 60 * ϱ ^ 2 * ((k + 1 : ℕ) : ℝ) := by
-        push_cast
-        ring
-      rw [h3] at h2
-      rw [pow_succ C k, mul_assoc (C ^ k)]
-      exact mul_le_mul_of_nonneg_left h2 (by positivity)
-  have h1 := key N le_rfl
-  rw [hϱN, div_self hN0.ne', one_smul, add_sub_cancel, add_sub_cancel] at h1
+    linarith [mul_lt_mul_of_pos_right hN1 (mul_pos hh0 hN0)]
+  have h1 := le_pow_mul_of_chain hC0.le (Nat.cast_pos.1 hN0)
+    (fun t x x' h2 h3 h4 ↦ hstep T₀ T₁ A u w Du hu hA hw huw hw0 t ϱ x x' hϱ0 (by linarith) h3 h4)
+    (by nlinarith [sq_nonneg ϱ] : T₀ + 64 * ϱ ^ 2 ≤ t₀) (by linarith) hlen
+  rw [hϱN, add_sub_cancel] at h1
   refine h1.trans (mul_le_mul_of_nonneg_right ?_ (hw0 _ ⟨⟨by linarith, hT1⟩, mem_univ _⟩))
   calc C ^ N = Real.exp (N * Real.log C) := by rw [Real.exp_natCast_mul, Real.exp_log hC0]
-    _ ≤ Real.exp (2 * Real.log C + (60 * Real.log C + 1) * q) := by
+    _ ≤ Real.exp ((2 : ℕ) * Real.log C + (60 * Real.log C + 1) * q) := by
         refine Real.exp_le_exp.2 ?_
+        push_cast
         nlinarith [mul_le_mul_of_nonneg_right hN2 (Real.log_nonneg hC)]
-    _ = C ^ 2 * Real.exp ((60 * Real.log C + 1) * q) := by
-        rw [Real.exp_add]
-        congr 1
-        rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.exp_natCast_mul, Real.exp_log hC0]
+    _ = _ := by rw [Real.exp_add, Real.exp_natCast_mul, Real.exp_log hC0]
 
 end EllipticRegularity.Parabolic

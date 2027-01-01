@@ -143,18 +143,11 @@ theorem exists_seq_tendsto (h : IsSolutionPath T₀ T₁ A u Du uc) {t : ℝ} (h
   have hex (n : ℕ) : ∃ s ∈ Ioo T₀ T₁, |s - t| < 1 / ((n : ℝ) + 1) ∧
       p s ∧ uc s =ᵐ[volume] fun x ↦ u (s, x) := by
     have hδ : 0 < 1 / ((n : ℝ) + 1) := by positivity
-    have h1 : max T₀ (t - 1 / ((n : ℝ) + 1)) < t := max_lt ht.1 (by linarith)
-    have hsub : Ioo (max T₀ (t - 1 / ((n : ℝ) + 1))) t ⊆ Ioo T₀ T₁ :=
-      Ioo_subset_Ioo (le_max_left _ _) ht.2
-    have h2 : (ae (volume.restrict (Ioo (max T₀ (t - 1 / ((n : ℝ) + 1))) t))).NeBot := by
-      rw [ae_neBot, Ne, Measure.restrict_eq_zero, Real.volume_Ioo, ENNReal.ofReal_eq_zero, not_le]
-      exact sub_pos.2 h1
-    obtain ⟨s, h3, h4, h5⟩ := ((ae_restrict_of_ae_restrict_of_subset hsub hp).and
-      ((ae_restrict_of_ae_restrict_of_subset hsub h.ae_eq).and
-        (ae_restrict_mem measurableSet_Ioo))).exists
-    refine ⟨s, hsub h5, ?_, h3, h4⟩
-    rw [abs_sub_comm, abs_of_pos (sub_pos.2 h5.2)]
-    linarith [(le_max_right T₀ (t - 1 / ((n : ℝ) + 1))).trans_lt h5.1]
+    obtain ⟨s, h1, h2, h3⟩ := exists_between_of_ae_Ioo (hp.and h.ae_eq) (le_max_left T₀ _)
+      (max_lt ht.1 (sub_lt_self t hδ)) ht.2
+    refine ⟨s, ⟨(le_max_left _ _).trans_lt h1, h2.trans_le ht.2⟩, ?_, h3⟩
+    rw [abs_sub_comm, abs_of_pos (sub_pos.2 h2)]
+    linarith [(le_max_right T₀ (t - 1 / ((n : ℝ) + 1))).trans_lt h1]
   choose s hs hst hsp hsu using hex
   have hlim : Tendsto s atTop (𝓝 t) := by
     rw [tendsto_iff_dist_tendsto_zero]

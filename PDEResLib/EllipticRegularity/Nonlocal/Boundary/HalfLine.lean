@@ -58,25 +58,21 @@ private theorem integral_one_add_rpow (s : ℝ) {a : ℝ} (ha : 0 < a) :
       ∫ w in Ioo (a / (1 + a)) 1, (1 - w) ^ (s - 1) * w ^ (-1 - 2 * s) := by
   have himg : (fun w : ℝ ↦ w / (1 - w)) '' Ioo (a / (1 + a)) 1 = Ioi a := by
     ext t
-    constructor
+    refine ⟨?_, fun ht ↦ ?_⟩
     · rintro ⟨w, ⟨h1, h2⟩, rfl⟩
       rw [div_lt_iff₀ (by linarith)] at h1
       rw [mem_Ioi, lt_div_iff₀ (by linarith)]
       linarith
-    · intro ht
-      have ht' : a < t := ht
-      refine ⟨t / (1 + t), ⟨?_, ?_⟩, ?_⟩
-      · rw [div_lt_div_iff₀ (by linarith) (by linarith)]; linarith
-      · rw [div_lt_one (by linarith)]; linarith
-      · have : 1 + t ≠ 0 := by linarith
-        field_simp
-        ring
-  have hder : ∀ w ∈ Ioo (a / (1 + a)) 1,
+    · rw [mem_Ioi] at ht
+      have h1 : 0 < 1 + t := by linarith
+      refine ⟨t / (1 + t), ⟨?_, (div_lt_one h1).2 (by linarith)⟩, by field_simp; ring⟩
+      rw [div_lt_div_iff₀ (by linarith) h1]
+      linarith
+  have hder (w : ℝ) (hw : w ∈ Ioo (a / (1 + a)) 1) :
       HasDerivWithinAt (fun w : ℝ ↦ w / (1 - w)) ((1 - w) ^ 2)⁻¹ (Ioo (a / (1 + a)) 1) w := by
-    rintro w ⟨h1, h2⟩
-    have h3 := (hasDerivAt_id' w).fun_div ((hasDerivAt_id' w).const_sub 1) (by linarith : 1 - w ≠ 0)
-    refine (h3.congr_deriv ?_).hasDerivWithinAt
-    have : 1 - w ≠ 0 := by linarith
+    have h1 : 1 - w ≠ 0 := by linarith [hw.2]
+    refine (((hasDerivAt_id' w).fun_div ((hasDerivAt_id' w).const_sub 1) h1).congr_deriv
+      ?_).hasDerivWithinAt
     field_simp
     ring
   have hinj : InjOn (fun w : ℝ ↦ w / (1 - w)) (Ioo (a / (1 + a)) 1) := by
@@ -92,14 +88,9 @@ private theorem integral_one_add_rpow (s : ℝ) {a : ℝ} (ha : 0 < a) :
   simp only [smul_eq_mul]
   rw [abs_of_pos (by positivity), e1, Real.div_rpow hw0.le hw1.le, Real.inv_rpow hw1.le,
     ← Real.rpow_neg hw1.le, ← Real.rpow_natCast, ← Real.rpow_neg hw1.le, div_eq_mul_inv,
-    ← Real.rpow_neg hw1.le]
-  calc _ = (1 - w) ^ (-((2 : ℕ) : ℝ)) * (1 - w) ^ (-s) * (1 - w) ^ (-(-1 - 2 * s)) *
-        w ^ (-1 - 2 * s) := by ring
-    _ = _ := by
-        rw [← Real.rpow_add hw1, ← Real.rpow_add hw1]
-        congr 2
-        push_cast
-        ring
+    ← Real.rpow_neg hw1.le, show s - 1 = -((2 : ℕ) : ℝ) + -s + -(-1 - 2 * s) by push_cast; ring,
+    Real.rpow_add hw1, Real.rpow_add hw1]
+  ring
 
 /-- The second difference is quadratic near `0`. -/
 theorem abs_halfLineDiff_le (hs : 0 ≤ s) (hs1 : s ≤ 1) {t : ℝ} (ht : |t| ≤ 1 / 2) :
@@ -113,50 +104,56 @@ theorem abs_halfLineDiff_le (hs : 0 ≤ s) (hs1 : s ≤ 1) {t : ℝ} (ht : |t| �
   rw [h3]
   exact (abs_add_le _ _).trans (by linarith)
 
+/-- The bound `|(1 + t)^β + (1 − t)₊^β − 2| ≤ 16 min(t², t^β)`. -/
+theorem abs_halfLineDiff_le_min {β : ℝ} (hβ : 0 ≤ β) (hβ1 : β ≤ 1) {t : ℝ} (ht : 0 ≤ t) :
+    |halfLineDiff β t| ≤ 16 * min (t ^ (2 : ℝ)) (t ^ β) := by
+  rw [Real.rpow_two, mul_min_of_nonneg _ _ (by norm_num)]
+  rcases le_or_gt t (1 / 2) with h | h
+  · have h1 := abs_halfLineDiff_le hβ hβ1 (t := t) (by rwa [abs_of_nonneg ht])
+    have h2 : t ^ 2 ≤ t ^ β := by
+      rcases ht.eq_or_lt with rfl | ht0
+      · rw [zero_pow two_ne_zero]
+        positivity
+      rw [← Real.rpow_two]
+      exact Real.rpow_le_rpow_of_exponent_ge ht0 (by linarith) (by linarith)
+    have := sq_nonneg t
+    exact le_min (by linarith) (by linarith)
+  have h1 := Real.rpow_add_le_add_rpow (p := β) zero_le_one ht hβ hβ1
+  rw [Real.one_rpow] at h1
+  have h2 : (1 + t) ^ β ≤ 1 + t := Real.rpow_le_self_of_one_le (by linarith) hβ1
+  have h3 : max (1 - t) 0 ^ β ≤ 1 :=
+    Real.rpow_le_one (le_max_right _ _) (max_le (by linarith) zero_le_one) hβ
+  have h4 : 0 ≤ max (1 - t) 0 ^ β := Real.rpow_nonneg (le_max_right _ _) _
+  have h5 : 1 ≤ (1 + t) ^ β := Real.one_le_rpow (by linarith) hβ
+  have h6 : 1 / 2 ≤ t ^ β := by
+    calc (1 / 2 : ℝ) ≤ (1 / 2) ^ β :=
+          Real.self_le_rpow_of_le_one (by norm_num) (by norm_num) hβ1
+      _ ≤ _ := Real.rpow_le_rpow (by norm_num) h.le hβ
+  rw [halfLineDiff]
+  exact le_min (abs_le.2 ⟨by nlinarith, by nlinarith⟩) (abs_le.2 ⟨by linarith, by linarith⟩)
+
 /-- The second difference is integrable against `t^{−1−2s}`. -/
 theorem integrableOn_halfLineDiff (hs : 0 < s) (hs1 : s < 1) :
     IntegrableOn (fun t ↦ halfLineDiff s t * t ^ (-1 - 2 * s)) (Ioi 0) := by
   have hm : Measurable fun t ↦ halfLineDiff s t * t ^ (-1 - 2 * s) := by
     unfold halfLineDiff
     fun_prop
-  rw [← Ioc_union_Ioi_eq_Ioi (by norm_num : (0 : ℝ) ≤ 1 / 2)]
-  refine IntegrableOn.union ?_ ?_
-  · have h1 : IntegrableOn (fun t : ℝ ↦ 4 * t ^ (1 - 2 * s)) (Ioc 0 (1 / 2)) :=
-      ((intervalIntegral.intervalIntegrable_rpow' (by linarith)).1).const_mul 4
-    refine h1.mono' hm.aestronglyMeasurable ((ae_restrict_mem measurableSet_Ioc).mono ?_)
-    intro t ht
-    have ht0 : 0 < t := ht.1
-    rw [Real.norm_eq_abs, abs_mul, abs_of_pos (by positivity : 0 < t ^ (-1 - 2 * s))]
-    have h2 := abs_halfLineDiff_le hs.le hs1.le (t := t) (by rw [abs_of_pos ht0]; exact ht.2)
-    calc _ ≤ 4 * t ^ 2 * t ^ (-1 - 2 * s) := mul_le_mul_of_nonneg_right h2 (by positivity)
-      _ = _ := by
-        rw [mul_assoc, ← Real.rpow_natCast, ← Real.rpow_add ht0]
-        congr 2
-        push_cast
-        ring
-  · have h1 : IntegrableOn (fun t : ℝ ↦ t ^ (-1 - s) + 4 * t ^ (-1 - 2 * s)) (Ioi (1 / 2)) :=
-      (integrableOn_Ioi_rpow_of_lt (by linarith) one_half_pos).add
-        ((integrableOn_Ioi_rpow_of_lt (by linarith) one_half_pos).const_mul 4)
-    refine h1.mono' hm.aestronglyMeasurable ((ae_restrict_mem measurableSet_Ioi).mono ?_)
-    intro t ht
-    have ht0 : 0 < t := one_half_pos.trans ht
+  have hle {t : ℝ} (ht : 0 < t) : ‖halfLineDiff s t * t ^ (-1 - 2 * s)‖ ≤
+      min (16 * t ^ (1 - 2 * s)) (16 * t ^ (-1 - s)) := by
     have hw : 0 < t ^ (-1 - 2 * s) := by positivity
-    rw [Real.norm_eq_abs, abs_mul, abs_of_pos hw]
-    have h2 : (1 + t) ^ s ≤ 1 + t ^ s := by
-      have := Real.rpow_add_le_add_rpow (p := s) zero_le_one ht0.le hs.le hs1.le
-      rwa [Real.one_rpow] at this
-    have h3 : max (1 - t) 0 ^ s ≤ 1 :=
-      Real.rpow_le_one (le_max_right _ _) (max_le (by linarith) zero_le_one) hs.le
-    have h4 : 0 ≤ max (1 - t) 0 ^ s := Real.rpow_nonneg (le_max_right _ _) _
-    have h5 : 0 ≤ (1 + t) ^ s := by positivity
-    have h6 : 0 ≤ t ^ s := by positivity
-    have h7 : |halfLineDiff s t| ≤ t ^ s + 4 := by
-      rw [halfLineDiff, abs_le]
-      constructor <;> linarith
-    calc _ ≤ (t ^ s + 4) * t ^ (-1 - 2 * s) := mul_le_mul_of_nonneg_right h7 hw.le
-      _ = _ := by
-        rw [add_mul, ← Real.rpow_add ht0]
-        ring_nf
+    rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg hw.le, show 1 - 2 * s =
+      2 + (-1 - 2 * s) by ring, show -1 - s = s + (-1 - 2 * s) by ring, Real.rpow_add ht,
+      Real.rpow_add ht, ← mul_assoc, ← mul_assoc, ← min_mul_of_nonneg _ _ hw.le,
+      ← mul_min_of_nonneg _ _ (by norm_num)]
+    exact mul_le_mul_of_nonneg_right (abs_halfLineDiff_le_min hs.le hs1.le ht.le) hw.le
+  rw [← Ioc_union_Ioi_eq_Ioi (zero_le_one (α := ℝ))]
+  refine IntegrableOn.union ?_ ?_
+  · exact (((intervalIntegral.intervalIntegrable_rpow' (by linarith)).1).const_mul 16).mono'
+      hm.aestronglyMeasurable ((ae_restrict_mem measurableSet_Ioc).mono fun t ht ↦
+        (hle ht.1).trans (min_le_left _ _))
+  · exact ((integrableOn_Ioi_rpow_of_lt (by linarith) one_pos).const_mul 16).mono'
+      hm.aestronglyMeasurable ((ae_restrict_mem measurableSet_Ioi).mono fun t ht ↦
+        (hle (one_pos.trans ht)).trans (min_le_right _ _))
 
 /-- The function `(1 − w)^{s−1} w^{−1−2s}` is integrable on `(δ, 1)`. -/
 private theorem intervalIntegrable_aux (hs : 0 < s) (r : ℝ) (hr : s - 1 ≤ r) {δ : ℝ} (hδ : 0 < δ)
@@ -169,6 +166,21 @@ private theorem intervalIntegrable_aux (hs : 0 < s) (r : ℝ) (hr : s - 1 ≤ r)
   refine h1.mul_continuousOn fun w hw ↦ ?_
   rw [uIcc_of_le hδ1.le] at hw
   exact (Real.continuousAt_rpow_const _ _ (Or.inl (hδ.trans_le hw.1).ne')).continuousWithinAt
+
+/-- The integral of the derivative in `hasDerivAt_antideriv`. -/
+private theorem integral_antideriv (hs : 0 < s) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) :
+    (∫ w in δ..1, (1 - w) ^ (s - 1) * w ^ (-1 - 2 * s)) +
+      ∫ w in δ..1, (1 - w) ^ s * w ^ (-1 - 2 * s) = δ ^ (-(2 * s)) * (1 - δ) ^ s / s := by
+  have j1 := intervalIntegrable_aux hs (s - 1) le_rfl hδ hδ1
+  have j2 := intervalIntegrable_aux hs s (by linarith) hδ hδ1
+  have hc : ContinuousOn (fun w : ℝ ↦ -(w ^ (-(2 * s)) * (1 - w) ^ s / s)) (Icc δ 1) :=
+    fun w hw ↦ (((Real.continuousAt_rpow_const _ _ (.inl (hδ.trans_le hw.1).ne')).mul
+      ((continuousAt_const.sub continuousAt_id).rpow_const (.inr hs.le))).div_const
+        s).neg.continuousWithinAt
+  rw [← intervalIntegral.integral_add j1 j2, intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le
+    hδ1.le hc (fun w hw ↦ hasDerivAt_antideriv hs.ne' (hδ.trans hw.1) hw.2) (j1.add j2), sub_self,
+    Real.zero_rpow hs.ne']
+  ring
 
 /-- The integral over `(δ/(1 − δ), ∞)`. -/
 private theorem setIntegral_halfLineDiff (hs : 0 < s) (hs1 : s < 1) {δ : ℝ} (hδ : 0 < δ)
@@ -191,61 +203,88 @@ private theorem setIntegral_halfLineDiff (hs : 0 < s) (hs1 : s < 1) {δ : ℝ} (
     exact mul_le_of_le_one_left (by positivity)
       (Real.rpow_le_one (le_max_right _ _) (max_le (by linarith) zero_le_one) hs.le)
   have iT := (integrableOn_halfLineDiff hs hs1).mono_set (Ioi_subset_Ioi hε0.le)
-  have iA : IntegrableOn (fun t : ℝ ↦ (1 + t) ^ s * t ^ (-1 - 2 * s)) (Ioi ε) := by
-    refine ((iT.sub iB).add (hC.const_mul 2)).congr (ae_of_all _ fun t ↦ ?_)
-    simp only [Pi.add_apply, Pi.sub_apply, halfLineDiff]
-    ring
   have hsum : ∫ t in Ioi ε, halfLineDiff s t * t ^ (-1 - 2 * s) =
       (∫ t in Ioi ε, (1 + t) ^ s * t ^ (-1 - 2 * s)) +
         (∫ t in Ioi ε, max (1 - t) 0 ^ s * t ^ (-1 - 2 * s)) -
           2 * ∫ t in Ioi ε, t ^ (-1 - 2 * s) := by
-    rw [← integral_const_mul, ← integral_add iA iB, ← integral_sub (iA.fun_add iB) (hC.const_mul 2)]
-    refine integral_congr_ae (ae_of_all _ fun t ↦ ?_)
-    simp only [halfLineDiff]
+    have e (t : ℝ) : (1 + t) ^ s * t ^ (-1 - 2 * s) = halfLineDiff s t * t ^ (-1 - 2 * s) -
+        max (1 - t) 0 ^ s * t ^ (-1 - 2 * s) + 2 * t ^ (-1 - 2 * s) := by
+      rw [halfLineDiff]
+      ring
+    simp only [e]
+    rw [integral_add (iT.fun_sub iB) (hC.const_mul 2), integral_sub iT iB, integral_const_mul]
     ring
   have hB : ∫ t in Ioi ε, max (1 - t) 0 ^ s * t ^ (-1 - 2 * s) =
       ∫ w in ε..1, (1 - w) ^ s * w ^ (-1 - 2 * s) := by
     rw [intervalIntegral.integral_of_le hε1.le]
     refine (setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi Ioc_subset_Ioi_self
       fun t ht ↦ ?_).trans (setIntegral_congr_fun measurableSet_Ioc fun t ht ↦ ?_)
-    · have h1 : 1 < t := by
-        by_contra! h
-        exact ht.2 ⟨ht.1, h⟩
+    · have h1 : 1 < t := not_le.1 fun h ↦ ht.2 ⟨ht.1, h⟩
       rw [max_eq_right (by linarith), Real.zero_rpow hs.ne', zero_mul]
     · rw [max_eq_left (by linarith [ht.2])]
   have hA : ∫ t in Ioi ε, (1 + t) ^ s * t ^ (-1 - 2 * s) =
       ∫ w in δ..1, (1 - w) ^ (s - 1) * w ^ (-1 - 2 * s) := by
     rw [integral_one_add_rpow s hε0, hδε, intervalIntegral.integral_of_le (by linarith),
       integral_Ioc_eq_integral_Ioo]
-  have j1 := intervalIntegrable_aux hs (s - 1) le_rfl hδ (by linarith)
-  have j2 := intervalIntegrable_aux hs s (by linarith) hδ (by linarith)
-  have hFTC : ∫ w in δ..1, ((1 - w) ^ (s - 1) * w ^ (-1 - 2 * s) +
-      (1 - w) ^ s * w ^ (-1 - 2 * s)) = δ ^ (-(2 * s)) * (1 - δ) ^ s / s := by
-    have hc : ContinuousOn (fun w : ℝ ↦ -(w ^ (-(2 * s)) * (1 - w) ^ s / s)) (Icc δ 1) := by
-      intro w hw
-      have h1 : ContinuousAt (fun w : ℝ ↦ w ^ (-(2 * s))) w :=
-        Real.continuousAt_rpow_const _ _ (Or.inl (hδ.trans_le hw.1).ne')
-      have h2 : ContinuousAt (fun w : ℝ ↦ (1 - w) ^ s) w :=
-        (continuousAt_const.sub continuousAt_id).rpow_const (Or.inr hs.le)
-      exact ((h1.mul h2).div_const s).neg.continuousWithinAt
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (by linarith) hc
-      (fun w hw ↦ hasDerivAt_antideriv hs.ne' (hδ.trans hw.1) hw.2) (j1.add j2)]
-    rw [sub_self, Real.zero_rpow hs.ne']
-    ring
-  rw [intervalIntegral.integral_add j1 j2] at hFTC
-  have hδε' : δ ≤ ε := by rw [hε, le_div_iff₀ hδ']; nlinarith
-  have j3 : IntervalIntegrable (fun w : ℝ ↦ (1 - w) ^ s * w ^ (-1 - 2 * s)) volume δ ε :=
-    j2.mono_set (by
-      rw [uIcc_of_le hδε', uIcc_of_le (by linarith)]
-      exact Icc_subset_Icc_right hε1.le)
+  have h2 : 2 * (-ε ^ (-(2 * s)) / -(2 * s)) = ε ^ (-(2 * s)) / s := by field_simp
   have j4 := intervalIntegrable_aux hs s (by linarith) hε0 hε1
-  have hsplit := intervalIntegral.integral_add_adjacent_intervals j3 j4
   rw [hsum, hA, hB, integral_Ioi_rpow_of_lt (by linarith) hε0,
-    show -1 - 2 * s + 1 = -(2 * s) by ring]
-  have h2 : 2 * (-ε ^ (-(2 * s)) / -(2 * s)) = ε ^ (-(2 * s)) / s := by
-    field_simp
-  rw [h2]
-  linarith
+    show -1 - 2 * s + 1 = -(2 * s) by ring, h2]
+  linarith [integral_antideriv hs hδ (by linarith), intervalIntegral.integral_add_adjacent_intervals
+    ((intervalIntegrable_aux hs s (by linarith) hδ (by linarith)).trans j4.symm) j4]
+
+/-- Bounds of the integral of `(1 − w)^s w^{−1−2s}` over `(δ, ε)`. -/
+private theorem integral_Ioc_bounds (hs : 0 < s) (hs1 : s < 1) {δ ε : ℝ} (hδ : 0 < δ)
+    (hδε : δ ≤ ε) (hε : ε < 1) :
+    (ε - δ) * ((1 - ε) * ε ^ (-1 - 2 * s)) ≤ ∫ w in δ..ε, (1 - w) ^ s * w ^ (-1 - 2 * s) ∧
+      ∫ w in δ..ε, (1 - w) ^ s * w ^ (-1 - 2 * s) ≤ (ε - δ) * δ ^ (-1 - 2 * s) := by
+  have hint : IntervalIntegrable (fun w : ℝ ↦ (1 - w) ^ s * w ^ (-1 - 2 * s)) volume δ ε :=
+    (intervalIntegrable_aux hs s (by linarith) hδ (by linarith)).mono_set (by
+      rw [uIcc_of_le hδε, uIcc_of_le (by linarith)]
+      exact Icc_subset_Icc_right hε.le)
+  rw [← smul_eq_mul, ← smul_eq_mul (ε - δ), ← intervalIntegral.integral_const,
+    ← intervalIntegral.integral_const]
+  refine ⟨intervalIntegral.integral_mono_on hδε intervalIntegrable_const hint fun w hw ↦ ?_,
+    intervalIntegral.integral_mono_on hδε hint intervalIntegrable_const fun w hw ↦ ?_⟩
+  · have hw0 : 0 < w := hδ.trans_le hw.1
+    have hw1 : 0 < 1 - w := by linarith [hw.2]
+    have h1 := Real.self_le_rpow_of_le_one hw1.le (by linarith) hs1.le
+    exact mul_le_mul (by linarith [hw.2]) (Real.rpow_le_rpow_of_nonpos hw0 hw.2 (by linarith))
+      (Real.rpow_nonneg (by linarith) _) (by positivity)
+  · have hw0 : 0 < w := hδ.trans_le hw.1
+    exact (mul_le_of_le_one_left (by positivity) (Real.rpow_le_one (by linarith [hw.2])
+      (by linarith) hs.le)).trans (Real.rpow_le_rpow_of_nonpos hδ hw.1 (by linarith))
+
+/-- The cancellation of the terms of first order in `δ`, where `P` stands for `(1 − δ)^s`, `D` for
+`δ^{−2s}` and `J` for the integral over `(δ, ε)`. -/
+private theorem abs_sub_sub_le_mul_sq (hs : 0 < s) {δ ε P D J : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1 / 4)
+    (hε : ε * (1 - δ) = δ) (hD : 0 < D) (hP1 : P ≤ 1 - s * δ) (hP2 : 1 - δ ≤ P)
+    (hP3 : 1 - s * δ - 2 * δ ^ 2 ≤ P) (hJ1 : J ≤ D * ε)
+    (hJ2 : D * (P * P) * ((1 - ε) * δ) ≤ J) :
+    |D * P / s - D * (P * P) / s - J| ≤ (2 / s + 6) * (D * δ ^ 2) := by
+  have hδ' : 0 < 1 - δ := by linarith
+  have hP0 : 0 < P := by linarith
+  have f1 : P * (1 - P) / s ≤ δ + 2 / s * δ ^ 2 := by
+    rw [div_le_iff₀ hs, show (δ + 2 / s * δ ^ 2) * s = s * δ + 2 * δ ^ 2 by field_simp]
+    linarith [sq_nonneg (1 - P)]
+  have f2 : (1 - δ) * δ ≤ P * (1 - P) / s := by
+    rw [le_div_iff₀ hs]
+    linarith [mul_le_mul hP2 (by linarith : s * δ ≤ 1 - P) (by positivity) hP0.le]
+  have k0 : ε ≤ 2 * δ := by nlinarith
+  have k1 : ε ≤ δ + 2 * δ ^ 2 := by nlinarith [mul_le_mul_of_nonneg_right k0 hδ.le]
+  have k2 : δ - 4 * δ ^ 2 ≤ P * P * ((1 - ε) * δ) := by
+    refine le_trans ?_ (mul_le_mul (mul_le_mul hP2 hP2 hδ'.le hP0.le) (mul_le_mul_of_nonneg_right
+      (by linarith : 1 - 2 * δ ≤ 1 - ε) hδ.le) (mul_nonneg (by linarith) hδ.le) (by positivity))
+    have h4 : 0 ≤ δ ^ 3 * (5 - 2 * δ) := mul_nonneg (by positivity) (by linarith)
+    linarith
+  have hsD : 0 ≤ 2 / s * (D * δ ^ 2) := by positivity
+  have hD2 : 0 ≤ D * δ ^ 2 := by positivity
+  have g1 := mul_le_mul_of_nonneg_left f1 hD.le
+  have g2 := mul_le_mul_of_nonneg_left f2 hD.le
+  have g3 := mul_le_mul_of_nonneg_left k1 hD.le
+  have g4 := mul_le_mul_of_nonneg_left k2 hD.le
+  rw [show D * P / s - D * (P * P) / s = D * (P * (1 - P) / s) by ring]
+  exact abs_le.2 ⟨by linarith, by linarith⟩
 
 /-- The integral over `(δ/(1 − δ), ∞)` is of order `δ^{2−2s}`. -/
 private theorem abs_setIntegral_halfLineDiff_le (hs : 0 < s) (hs1 : s < 1) {δ : ℝ} (hδ : 0 < δ)
@@ -256,131 +295,48 @@ private theorem abs_setIntegral_halfLineDiff_le (hs : 0 < s) (hs1 : s < 1) {δ :
   have hδ' : 0 < 1 - δ := by linarith
   set ε := δ / (1 - δ) with hε
   have hε0 : 0 < ε := by positivity
-  have hεδ : ε * (1 - δ) = δ := by rw [hε]; field_simp
-  have hε2 : ε ≤ 2 * δ := by rw [hε, div_le_iff₀ hδ']; nlinarith
-  have hδε : δ ≤ ε := by rw [hε, le_div_iff₀ hδ']; nlinarith
-  set D := δ ^ (-(2 * s)) with hD
-  have hD0 : 0 < D := by positivity
-  set P := (1 - δ) ^ s with hP
-  have hP1 : P ≤ 1 - s * δ := by
-    have := rpow_one_add_le_one_add_mul_self (s := -δ) (by linarith) hs.le hs1.le
-    rw [← sub_eq_add_neg] at this
-    linarith
-  have hP2 : 1 - δ ≤ P := by
-    have := Real.rpow_le_rpow_of_exponent_ge hδ' (by linarith) hs1.le
-    rwa [Real.rpow_one] at this
-  have hP3 : 1 - s * δ - 2 * δ ^ 2 ≤ P := by
-    have h := SecondDifference.abs_rpow_add_sub_sub_le hs.le hs1.le one_pos (x := -δ)
-      (by rw [abs_neg, abs_of_pos hδ]; linarith)
-    simp only [Real.one_rpow, neg_sq, mul_one, ← sub_eq_add_neg] at h
-    linarith [(abs_le.1 h).1]
-  have hεD : ε ^ (-(2 * s)) = D * (P * P) := by
-    have h : (1 - δ) ^ (2 * s) = P * P := by rw [two_mul, Real.rpow_add hδ']
-    rw [hε, Real.div_rpow hδ.le hδ'.le, Real.rpow_neg hδ'.le, div_inv_eq_mul, h]
-  -- the last integral
-  set J := ∫ w in δ..ε, (1 - w) ^ s * w ^ (-1 - 2 * s) with hJ
-  have hint : IntervalIntegrable (fun w : ℝ ↦ (1 - w) ^ s * w ^ (-1 - 2 * s)) volume δ ε :=
-    (intervalIntegrable_aux hs s (by linarith) hδ (by linarith)).mono_set (by
-      rw [uIcc_of_le hδε, uIcc_of_le (by linarith)]
-      exact Icc_subset_Icc_right (by linarith))
-  have epow : ∀ a : ℝ, 0 < a → a ^ (-1 - 2 * s) * a = a ^ (-(2 * s)) := fun a ha ↦ by
+  have hεδ : ε * (1 - δ) = δ := div_mul_cancel₀ _ hδ'.ne'
+  have hδε : δ ≤ ε := le_div_self hδ.le hδ' (by linarith)
+  have hP1 := rpow_one_add_le_one_add_mul_self (s := -δ) (by linarith) hs.le hs1.le
+  rw [← sub_eq_add_neg] at hP1
+  have hP2 := Real.self_le_rpow_of_le_one hδ'.le (by linarith) hs1.le
+  have hP3 := SecondDifference.abs_rpow_add_sub_sub_le hs.le hs1.le one_pos (x := -δ)
+    (by rw [abs_neg, abs_of_pos hδ]; linarith)
+  simp only [Real.one_rpow, neg_sq, mul_one, ← sub_eq_add_neg] at hP3
+  have hεD : ε ^ (-(2 * s)) = δ ^ (-(2 * s)) * ((1 - δ) ^ s * (1 - δ) ^ s) := by
+    rw [hε, Real.div_rpow hδ.le hδ'.le, Real.rpow_neg hδ'.le, div_inv_eq_mul, two_mul,
+      Real.rpow_add hδ']
+  have epow (a : ℝ) (ha : 0 < a) : a ^ (-(2 * s)) = a ^ (-1 - 2 * s) * a := by
     rw [← Real.rpow_add_one ha.ne']
-    congr 1
-    ring
-  have hJ1 : J ≤ D * ε := by
-    have h := intervalIntegral.integral_mono_on hδε hint
-      (intervalIntegrable_const (c := δ ^ (-1 - 2 * s))) fun w hw ↦ by
-        have hw0 : 0 < w := hδ.trans_le hw.1
-        have h1 : (1 - w) ^ s ≤ 1 :=
-          Real.rpow_le_one (by linarith [hw.2]) (by linarith) hs.le
-        have h2 : w ^ (-1 - 2 * s) ≤ δ ^ (-1 - 2 * s) :=
-          Real.rpow_le_rpow_of_nonpos hδ hw.1 (by linarith)
-        exact (mul_le_of_le_one_left (by positivity) h1).trans h2
-    rw [intervalIntegral.integral_const, smul_eq_mul] at h
-    refine h.trans_eq ?_
-    rw [hD, ← epow δ hδ, show ε - δ = δ * ε by linarith]
-    ring
-  have hJ2 : D * (P * P) * ((1 - ε) * δ) ≤ J := by
-    have h := intervalIntegral.integral_mono_on hδε
-      (intervalIntegrable_const (c := (1 - ε) * ε ^ (-1 - 2 * s))) hint fun w hw ↦ by
-        have hw0 : 0 < w := hδ.trans_le hw.1
-        have hw1 : 0 < 1 - w := by linarith [hw.2]
-        have h1 : 1 - w ≤ (1 - w) ^ s := by
-          have := Real.rpow_le_rpow_of_exponent_ge hw1 (by linarith) hs1.le
-          rwa [Real.rpow_one] at this
-        have h2 : ε ^ (-1 - 2 * s) ≤ w ^ (-1 - 2 * s) :=
-          Real.rpow_le_rpow_of_nonpos hw0 hw.2 (by linarith)
-        exact mul_le_mul (by linarith [hw.2]) h2 (by positivity) (by positivity)
-    rw [intervalIntegral.integral_const, smul_eq_mul] at h
-    refine le_trans (le_of_eq ?_) h
-    rw [← hεD, ← epow ε hε0, show ε - δ = δ * ε by linarith]
-    ring
-  have hpow : δ ^ (2 - 2 * s) = D * δ ^ 2 := by
-    rw [hD, ← Real.rpow_natCast, ← Real.rpow_add hδ]
-    congr 1
-    push_cast
-    ring
+    ring_nf
+  have hpow : δ ^ (2 - 2 * s) = δ ^ (-(2 * s)) * δ ^ 2 := by
+    rw [sub_eq_neg_add, Real.rpow_add hδ, Real.rpow_two]
+  obtain ⟨hJ2, hJ1⟩ := integral_Ioc_bounds hs hs1 hδ hδε (by nlinarith)
+  rw [show ε - δ = δ * ε by linarith] at hJ1 hJ2
   rw [hεD, hpow]
-  have hP0 : 0 < P := by linarith
-  have hF : D * P / s - D * (P * P) / s = D * (P * (1 - P) / s) := by ring
-  have f1 : P * (1 - P) / s ≤ δ + 2 / s * δ ^ 2 := by
-    rw [div_le_iff₀ hs]
-    have : (δ + 2 / s * δ ^ 2) * s = s * δ + 2 * δ ^ 2 := by field_simp
-    rw [this]
-    linarith [sq_nonneg (1 - P)]
-  have f2 : (1 - δ) * δ ≤ P * (1 - P) / s := by
-    rw [le_div_iff₀ hs]
-    nlinarith [mul_le_mul hP2 (by linarith : s * δ ≤ 1 - P) (by positivity) hP0.le]
-  have g1 := mul_le_mul_of_nonneg_left f1 hD0.le
-  have g2 := mul_le_mul_of_nonneg_left f2 hD0.le
-  have k1 : ε ≤ δ + 2 * δ ^ 2 := by
-    rw [hε, div_le_iff₀ hδ']
-    nlinarith [mul_pos hδ hδ, mul_pos (mul_pos hδ hδ) hδ]
-  have k2 : δ - 4 * δ ^ 2 ≤ P * P * ((1 - ε) * δ) := by
-    have h1 : (1 - δ) * (1 - δ) ≤ P * P := mul_le_mul hP2 hP2 hδ'.le hP0.le
-    have h2 : (1 - 2 * δ) * δ ≤ (1 - ε) * δ := mul_le_mul_of_nonneg_right (by linarith) hδ.le
-    have h3 := mul_le_mul h1 h2 (mul_nonneg (by linarith) hδ.le) (by positivity)
-    refine le_trans ?_ h3
-    have h4 : 0 ≤ δ ^ 3 * (5 - 2 * δ) := mul_nonneg (by positivity) (by linarith)
-    linarith
-  have g3 := mul_le_mul_of_nonneg_left k1 hD0.le
-  have g4 := mul_le_mul_of_nonneg_left k2 hD0.le
-  have hsD : 0 ≤ 2 / s * (D * δ ^ 2) := by positivity
-  have hD2 : 0 ≤ D * δ ^ 2 := by positivity
-  rw [hF, abs_le]
-  constructor <;> nlinarith
+  refine abs_sub_sub_le_mul_sq hs hδ hδ1 hεδ (by positivity) (by linarith) hP2
+    (by linarith [(abs_le.1 hP3).1]) (hJ1.trans_eq ?_) (hJ2.trans_eq' ?_)
+  · rw [epow δ hδ]; ring
+  · rw [← hεD, epow ε hε0]; ring
 
 /-- **The function `t₊^s` solves the equation of order `2s` on the half line**:
 `∫₀^∞ ((1 + t)^s + (1 − t)₊^s − 2) t^{−1−2s} dt = 0`. -/
 theorem integral_halfLine_eq_zero (hs : 0 < s) (hs1 : s < 1) :
     ∫ t in Ioi (0 : ℝ), halfLineDiff s t * t ^ (-1 - 2 * s) = 0 := by
   have hlim : Tendsto (fun δ : ℝ ↦ δ / (1 - δ)) (𝓝[>] 0) (𝓝 0) := by
-    have h : ContinuousAt (fun δ : ℝ ↦ δ / (1 - δ)) 0 := by
-      have h10 : (1 : ℝ) - 0 ≠ 0 := by norm_num
-      exact continuousAt_id.div (continuousAt_const.sub continuousAt_id) h10
-    have h' := h.tendsto
-    simp only [zero_div] at h'
-    exact h'.mono_left nhdsWithin_le_nhds
+    have h : ContinuousAt (fun δ : ℝ ↦ δ / (1 - δ)) 0 :=
+      continuousAt_id.div (continuousAt_const.sub continuousAt_id) (by norm_num : (1 : ℝ) - 0 ≠ 0)
+    simpa using h.tendsto.mono_left nhdsWithin_le_nhds
+  have hbd : Tendsto (fun δ : ℝ ↦ (2 / s + 6) * δ ^ (2 - 2 * s)) (𝓝[>] 0) (𝓝 0) := by
+    have h := ((Real.continuousAt_rpow_const 0 (2 - 2 * s) (.inr (by linarith))).tendsto.const_mul
+      (2 / s + 6)).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
+    rwa [Real.zero_rpow (by linarith), mul_zero] at h
   have h1 := (aecover_Ioi_of_Ioi (μ := volume) (A := (0 : ℝ)) hlim)
     |>.integral_tendsto_of_countably_generated (integrableOn_halfLineDiff hs hs1)
-  have hbd : Tendsto (fun δ : ℝ ↦ (2 / s + 6) * δ ^ (2 - 2 * s)) (𝓝[>] 0) (𝓝 0) := by
-    have h : ContinuousAt (fun δ : ℝ ↦ (2 / s + 6) * δ ^ (2 - 2 * s)) 0 :=
-      continuousAt_const.mul (Real.continuousAt_rpow_const _ _ (Or.inr (by linarith)))
-    have h' := h.tendsto
-    rw [Real.zero_rpow (by linarith), mul_zero] at h'
-    exact h'.mono_left nhdsWithin_le_nhds
-  have h2 : Tendsto (fun δ : ℝ ↦ ∫ t in Ioi (δ / (1 - δ)), halfLineDiff s t * t ^ (-1 - 2 * s))
-      (𝓝[>] 0) (𝓝 0) := by
-    refine squeeze_zero_norm' ?_ hbd
-    filter_upwards [self_mem_nhdsWithin,
-      mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4))] with δ h3 h4
-    exact abs_setIntegral_halfLineDiff_le hs hs1 h3 h4
-  refine tendsto_nhds_unique (h1.congr' ?_) h2
-  filter_upwards [self_mem_nhdsWithin,
-    mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4))] with δ h3 h4
-  have h3' : 0 < δ := h3
-  have h4' : δ < 1 / 4 := h4
+  refine tendsto_nhds_unique h1 (squeeze_zero_norm' ?_ hbd)
+  filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 4)] with δ hδ
   rw [Measure.restrict_restrict measurableSet_Ioi, inter_eq_left.2 (Ioi_subset_Ioi
-    (div_nonneg h3'.le (by linarith)))]
+    (div_nonneg hδ.1.le (by linarith [hδ.2])))]
+  exact abs_setIntegral_halfLineDiff_le hs hs1 hδ.1 hδ.2
 
 end EllipticRegularity

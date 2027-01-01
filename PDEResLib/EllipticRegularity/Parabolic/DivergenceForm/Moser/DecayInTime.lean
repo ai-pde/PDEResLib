@@ -13,6 +13,7 @@ a fixed fraction of the ball.
 
 * `le_of_forall_add_sq_mul_le`: the bound, for a function defined at almost every time.
 * `le_of_forall_add_integral_le`: the same bound with an energy term.
+* `rpow_le_of_forall_add_rpow_mul_measure_le`: the bound for `W' ≤ −c W^{1+p}` on a set of times.
 * `rpow_le_of_forall_add_rpow_mul_le`: the decay of solutions of `y' ≤ −c y^{1+p}`.
 * `exists_good_slices`: a set that fills a fraction of a product set has many large time slices.
 
@@ -30,35 +31,123 @@ noncomputable section
 namespace EllipticRegularity.Parabolic
 
 /-- The measure of the part of a set after the time `t` is continuous in `t`. -/
-private theorem continuous_measureReal_inter_Ioc {G : Set ℝ} (hG : MeasurableSet G) {a T : ℝ} :
-    ContinuousOn (fun t ↦ volume.real (G ∩ Ioc t T)) (Icc a T) := by
-  have h1 (t : ℝ) (ht : t ∈ Icc a T) :
-      volume.real (G ∩ Ioc t T) = ∫ s in t..T, G.indicator (fun _ ↦ (1 : ℝ)) s := by
-    rw [intervalIntegral.integral_of_le ht.2, integral_indicator hG, Measure.restrict_restrict hG,
-      setIntegral_const, smul_eq_mul, mul_one]
-  have h2 (c d : ℝ) : IntervalIntegrable (G.indicator fun _ ↦ (1 : ℝ)) volume c d := by
-    refine (intervalIntegrable_const (c := (1 : ℝ))).mono_fun
-      (measurable_const.indicator hG).aestronglyMeasurable (.of_forall fun s ↦ ?_)
-    exact norm_indicator_le_norm_self (fun _ ↦ (1 : ℝ)) s
-  have h3 : Continuous fun t ↦ ∫ s in t..T, G.indicator (fun _ ↦ (1 : ℝ)) s := by
-    have h4 : (fun t ↦ ∫ s in t..T, G.indicator (fun _ ↦ (1 : ℝ)) s) =
-        fun t ↦ -∫ s in T..t, G.indicator (fun _ ↦ (1 : ℝ)) s :=
-      funext fun t ↦ intervalIntegral.integral_symm T t
-    rw [h4]
-    exact (intervalIntegral.continuous_primitive h2 T).neg
-  exact h3.continuousOn.congr h1
+private theorem continuous_measureReal_inter_Ioc {G : Set ℝ} {T : ℝ} :
+    Continuous fun t ↦ volume.real (G ∩ Ioc t T) := by
+  refine (LipschitzWith.of_le_add fun t s ↦ ?_).continuous
+  have h1 : G ∩ Ioc t T ⊆ (G ∩ Ioc s T) ∪ Ioc t s := fun x hx ↦
+    (le_or_gt x s).elim (fun h ↦ .inr ⟨hx.2.1, h⟩) fun h ↦ .inl ⟨hx.1, h, hx.2.2⟩
+  have h2 : volume ((G ∩ Ioc s T) ∪ Ioc t s) ≠ ⊤ := measure_union_ne_top
+    (measure_ne_top_of_subset inter_subset_right measure_Ioc_lt_top.ne) measure_Ioc_lt_top.ne
+  refine (measureReal_mono h1 h2).trans ((measureReal_union_le _ _).trans ?_)
+  rw [Real.volume_real_Ioc, dist_comm, Real.dist_eq]
+  exact add_le_add le_rfl (max_le (le_abs_self _) (abs_nonneg _))
 
-/-- An almost everywhere defined set of times meets every open interval on which a property holds
-near a point. -/
-private theorem exists_mem_of_eventually {S : Set ℝ} {a T s₀ : ℝ}
-    (hS : ∀ᵐ t ∂volume.restrict (Ioo a T), t ∈ S) (hs₀ : s₀ ∈ Ioo a T) {p : ℝ → Prop}
-    (hp : ∀ᶠ s in 𝓝 s₀, p s) : ∃ s ∈ S, s ∈ Ioo a T ∧ p s := by
-  obtain ⟨O, hO, hOo, hsO⟩ := eventually_nhds_iff.1 (hp.and (isOpen_Ioo.mem_nhds hs₀))
-  by_contra! h
-  have h1 : ∀ᵐ t, t ∉ O := by
-    filter_upwards [(ae_restrict_iff' measurableSet_Ioo).1 hS] with t ht htO
-    exact h t (ht (hO t htO).2) (hO t htO).2 (hO t htO).1
-  exact (hOo.measure_pos volume ⟨s₀, hsO⟩).ne' (measure_eq_zero_iff_ae_notMem.2 h1)
+/-- A property that holds at almost every time of `(a, T)` holds at some time of each interval
+`(b, c) ⊆ (a, T)`. -/
+theorem exists_between_of_ae_Ioo {a T b c : ℝ} {p : ℝ → Prop}
+    (hp : ∀ᵐ t ∂volume.restrict (Ioo a T), p t) (hab : a ≤ b) (hbc : b < c) (hcT : c ≤ T) :
+    ∃ t, b < t ∧ t < c ∧ p t := by
+  obtain ⟨t, ht, h⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae
+    (by simpa using hbc) (ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo hab hcT) hp)
+  exact ⟨t, ht.1, ht.2, h⟩
+
+/-- For a set `S` of almost all times, the measure of `G ∩ (s, T]` takes values in each interval
+`(α, β) ⊆ [0, |G ∩ (a, T]|]` at times `s` of `S`. -/
+private theorem exists_mem_measureReal_inter_Ioc_mem_Ioo {S G : Set ℝ} {a T α β : ℝ} (haT : a < T)
+    (hS : ∀ᵐ t ∂volume.restrict (Ioo a T), t ∈ S) (hα : 0 ≤ α) (hαβ : α < β)
+    (hβ : β ≤ volume.real (G ∩ Ioc a T)) :
+    ∃ s ∈ S, s ∈ Ioo a T ∧ volume.real (G ∩ Ioc s T) ∈ Ioo α β := by
+  have hg : Continuous fun t ↦ volume.real (G ∩ Ioc t T) := continuous_measureReal_inter_Ioc
+  obtain ⟨y, hαy, hyβ⟩ := exists_between hαβ
+  obtain ⟨s₀, hs₀, rfl⟩ := intermediate_value_Ioo' haT.le hg.continuousOn
+    (show y ∈ Ioo _ _ from ⟨by simpa using hα.trans_lt hαy, hyβ.trans_le hβ⟩)
+  obtain ⟨b, c, hbc, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.1
+    ((hg.tendsto s₀).eventually (Ioo_mem_nhds hαy hyβ) |>.and (Ioo_mem_nhds hs₀.1 hs₀.2))
+  have h1 : Ioo b c ⊆ Ioo a T := fun s hs ↦ (hsub hs).2
+  obtain ⟨s, hs, hsS⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae
+    (by simpa using hbc.1.trans hbc.2) (ae_restrict_of_ae_restrict_of_subset h1 hS)
+  exact ⟨s, hsS, h1 hs, (hsub hs).1⟩
+
+/-- The doubled values `2^k Y` for the equation `y' = −c y^{1+p}` and the time `δ = 1/(c Y^p)`:
+`2^k Y = c (2^k Y)^{1+p} δ 2^{−pk}`. -/
+private theorem two_pow_mul_eq_mul_rpow {c p Y δ : ℝ} (hY : 0 < Y) (hδ : c * Y ^ p * δ = 1)
+    (k : ℕ) : 2 ^ k * Y = c * (2 ^ k * Y) ^ (1 + p) * (δ * (2 ^ (-p)) ^ k) := by
+  have h : ((2 : ℝ) ^ k) ^ p * (2 ^ (-p)) ^ k = 1 := by
+    rw [← Real.rpow_pow_comm zero_le_two, ← mul_pow, ← Real.rpow_add two_pos, add_neg_cancel,
+      Real.rpow_zero, one_pow]
+  rw [Real.rpow_add (by positivity), Real.rpow_one, Real.mul_rpow (by positivity) hY.le]
+  linear_combination (-(2 ^ k * Y)) * (h + ((2 : ℝ) ^ k) ^ p * (2 ^ (-p)) ^ k * hδ)
+
+/-- **The differential inequality `y' ≤ −c y^{1+p}` on a set of times**, in integrated form: let
+`y(t₂) + c X^{1+p} |G ∩ (t₁, t₂]| ≤ y(t₁)` for all times `t₁ ≤ t₂` of a set `S` of full measure and
+all `0 ≤ X ≤ y(t₂)`. If `y(T) > 0`, then `y(T)^p ≤ 2 / (c (1 − 2^{−p}) |G ∩ (a, T]|)`, with no
+condition on the initial value. -/
+theorem rpow_le_of_forall_add_rpow_mul_measure_le {S G : Set ℝ} (hG : MeasurableSet G) {y : ℝ → ℝ}
+    {a T c p : ℝ} (haT : a < T) (hc : 0 < c) (hp : 0 < p)
+    (hS : ∀ᵐ t ∂volume.restrict (Ioo a T), t ∈ S) (hT : T ∈ S) (hyT : 0 < y T)
+    (hGm : 0 < volume.real (G ∩ Ioc a T))
+    (h : ∀ t₁ ∈ S, ∀ t₂ ∈ S, a < t₁ → t₁ ≤ t₂ → t₂ ≤ T → ∀ X, 0 ≤ X → X ≤ y t₂ →
+      y t₂ + c * X ^ (1 + p) * volume.real (G ∩ Ioc t₁ t₂) ≤ y t₁) :
+    y T ^ p ≤ 2 / (c * (1 - 2 ^ (-p)) * volume.real (G ∩ Ioc a T)) := by
+  set Y := y T
+  set q : ℝ := 2 ^ (-p)
+  set g : ℝ → ℝ := fun t ↦ volume.real (G ∩ Ioc t T)
+  have hq0 : 0 < q := by positivity
+  have h1q : 0 < 1 - q :=
+    sub_pos.2 (Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (neg_lt_zero.2 hp))
+  have hg0 (t : ℝ) : 0 ≤ g t := measureReal_nonneg
+  have hfin (t s : ℝ) : volume (G ∩ Ioc t s) ≠ ⊤ :=
+    measure_ne_top_of_subset inter_subset_right measure_Ioc_lt_top.ne
+  have hanti {t s : ℝ} (hts : t ≤ s) : g s ≤ g t :=
+    measureReal_mono (inter_subset_inter_right _ (Ioc_subset_Ioc_left hts)) (hfin _ _)
+  by_contra! hlt
+  obtain ⟨δ, hδ, hδY⟩ : ∃ δ, 0 < δ ∧ c * Y ^ p * δ = 1 :=
+    ⟨(c * Y ^ p)⁻¹, by positivity, mul_inv_cancel₀ (by positivity)⟩
+  have hδM : 2 * δ / (1 - q) < g a := by
+    rw [div_lt_iff₀ (by positivity)] at hlt
+    rw [div_lt_iff₀ h1q]
+    calc 2 * δ < Y ^ p * (c * (1 - q) * g a) * δ := by gcongr
+      _ = _ := by linear_combination g a * (1 - q) * hδY
+  have hB (k : ℕ) : 2 * δ * (1 - q ^ k) / (1 - q) ≤ 2 * δ / (1 - q) := by
+    refine div_le_div_of_nonneg_right ?_ h1q.le
+    exact mul_le_of_le_one_right (by positivity) (by linarith [pow_pos hq0 k])
+  -- the doubling argument
+  have key (k : ℕ) : ∃ t ∈ S, a < t ∧ t ≤ T ∧ g t ≤ 2 * δ * (1 - q ^ k) / (1 - q) ∧
+      2 ^ k * Y ≤ y t := by
+    induction k with
+    | zero => exact ⟨T, hT, haT, le_rfl, by simp [g], by simp [Y]⟩
+    | succ k ih =>
+      obtain ⟨t, htS, hat, htT, hgt, hyt⟩ := ih
+      have e1 : 2 * δ * (1 - q ^ (k + 1)) / (1 - q) =
+          2 * δ * (1 - q ^ k) / (1 - q) + 2 * δ * q ^ k := by
+        field_simp
+        ring
+      have h3 : 0 < δ * q ^ k := by positivity
+      obtain ⟨s, hsS, hs, h4, h5⟩ := exists_mem_measureReal_inter_Ioc_mem_Ioo (G := G)
+        (α := g t + δ * q ^ k) (β := g t + 2 * δ * q ^ k) haT hS (add_nonneg (hg0 t) h3.le)
+        (by linarith) (by linarith [hB (k + 1)])
+      have hst : s ≤ t := (lt_of_not_ge fun h ↦ by linarith [hanti h]).le
+      refine ⟨s, hsS, hs.1, hs.2.le, by linarith, ?_⟩
+      have h6 : g s = volume.real (G ∩ Ioc s t) + g t := by
+        rw [← measureReal_union ((Ioc_disjoint_Ioc_of_le le_rfl).mono inter_subset_right
+          inter_subset_right) (hG.inter measurableSet_Ioc) (hfin _ _) (hfin _ _),
+          ← inter_union_distrib_left, Ioc_union_Ioc_eq_Ioc hst htT]
+      have h8 : 2 ^ k * Y ≤ c * (2 ^ k * Y) ^ (1 + p) * volume.real (G ∩ Ioc s t) := by
+        refine (two_pow_mul_eq_mul_rpow hyT hδY k).trans_le ?_
+        gcongr
+        linarith
+      rw [pow_succ]
+      linarith [h s hsS t htS hs.1 hst htT _ (by positivity) hyt]
+  -- a time before all the times of the doubling argument
+  obtain ⟨s, hsS, hs, h1, -⟩ := exists_mem_measureReal_inter_Ioc_mem_Ioo haT hS
+    (by positivity) hδM le_rfl
+  obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (y s / Y) (one_lt_two (α := ℝ))
+  obtain ⟨t, htS, -, htT, hgt, hyt⟩ := key k
+  have hst : s ≤ t := (lt_of_not_ge fun h ↦ by linarith [hanti h, hB k]).le
+  have h2 := h s hsS t htS hs.1 hst htT 0 le_rfl (hyt.trans' (by positivity))
+  rw [Real.zero_rpow (by positivity), mul_zero, zero_mul, add_zero] at h2
+  rw [div_lt_iff₀ hyT] at hk
+  linarith
 
 /-- **A quadratic differential inequality in integrated form**: let
 `W(t₂) + c X² |G ∩ (t₁, t₂]| ≤ W(t₁)` for all times `t₁ ≤ t₂` of a set `S` of full measure and all
@@ -69,91 +158,15 @@ theorem le_of_forall_add_sq_mul_le {S G : Set ℝ} (hG : MeasurableSet G) {W : �
     (h : ∀ t₁ ∈ S, ∀ t₂ ∈ S, a < t₁ → t₁ ≤ t₂ → t₂ ≤ T → ∀ X, 0 ≤ X → X ≤ W t₂ →
       W t₂ + c * X ^ 2 * volume.real (G ∩ Ioc t₁ t₂) ≤ W t₁) :
     W T ≤ 16 / (c * volume.real (G ∩ Ioc a T)) := by
-  set M := volume.real (G ∩ Ioc a T) with hM
-  set m := M / 2 with hm
-  have hm0 : 0 < m := by positivity
-  set g : ℝ → ℝ := fun t ↦ volume.real (G ∩ Ioc t T)
-  have hgc : ContinuousOn g (Icc a T) := continuous_measureReal_inter_Ioc hG
-  have hg0 (t : ℝ) : 0 ≤ g t := measureReal_nonneg
-  have hgT : g T = 0 := by simp [g]
-  have hsplit {t s : ℝ} (hts : t ≤ s) (hs : s ≤ T) :
-      g t = volume.real (G ∩ Ioc t s) + g s := by
-    have hfin (x y : ℝ) : volume (G ∩ Ioc x y) ≠ ⊤ :=
-      ne_top_of_le_ne_top measure_Ioc_lt_top.ne (measure_mono inter_subset_right)
-    simp only [g]
-    rw [← Ioc_union_Ioc_eq_Ioc hts hs, inter_union_distrib_left]
-    refine measureReal_union ?_ (hG.inter measurableSet_Ioc) (hfin _ _) (hfin _ _)
-    exact (Ioc_disjoint_Ioc_of_le le_rfl).mono inter_subset_right inter_subset_right
-  by_contra! hlt
-  set X := W T
-  have hX : 0 < X := lt_of_le_of_lt (by positivity) hlt
-  have hX8 : 8 ≤ c * X * m := by
-    rw [div_lt_iff₀ (by positivity)] at hlt
-    rw [hm]
-    linarith
-  -- the doubling argument
-  have key (k : ℕ) : ∀ t ∈ S, a < t → t ≤ T → m * (1 - (1 / 2) ^ k) ≤ g t → 2 ^ k * X ≤ W t := by
-    induction k with
-    | zero =>
-      intro t ht hat htT _
-      simpa using h t ht T hT hat htT le_rfl 0 le_rfl hX.le
-    | succ k ih =>
-      intro t ht hat htT hgt
-      have hp : (0 : ℝ) < (1 / 2) ^ k := by positivity
-      have hp1 : (1 / 2 : ℝ) ^ k ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-      rw [pow_succ] at hgt
-      set y := m * (1 - (1 / 2) ^ k) + m * (1 / 2) ^ k / 8 with hy
-      have hmp : 0 < m * (1 / 2) ^ k := by positivity
-      have hy0 : 0 < y := by
-        have : 0 ≤ m * (1 - (1 / 2) ^ k) := mul_nonneg hm0.le (by linarith)
-        linarith
-      have hyt : y < g t := by
-        refine lt_of_lt_of_le ?_ hgt
-        rw [hy]
-        linarith
-      obtain ⟨s₀, hs₀, hgs⟩ := intermediate_value_Icc' htT
-        (hgc.mono (Icc_subset_Icc_left hat.le)) (show y ∈ Icc (g T) (g t) from
-          ⟨by rw [hgT]; exact hy0.le, hyt.le⟩)
-      have hs1 : t < s₀ := hs₀.1.lt_of_ne fun e ↦ by rw [e] at hyt; exact hyt.ne hgs.symm
-      have hs2 : s₀ < T := hs₀.2.lt_of_ne fun e ↦ by rw [e, hgT] at hgs; exact hy0.ne hgs
-      have hcs : ContinuousAt g s₀ := hgc.continuousAt (Icc_mem_nhds (hat.trans hs1) hs2)
-      have hev : ∀ᶠ s in 𝓝 s₀, m * (1 - (1 / 2) ^ k) < g s ∧
-          g s < m * (1 - (1 / 2) ^ k) + m * (1 / 2) ^ k / 4 :=
-        hcs.eventually (Ioo_mem_nhds (by rw [hgs, hy]; linarith) (by rw [hgs, hy]; linarith))
-      obtain ⟨s, hsS, hsT, h1, h2⟩ := exists_mem_of_eventually
-        (ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo_left hat.le) hS) ⟨hs1, hs2⟩ hev
-      have h3 := ih s hsS (hat.trans hsT.1) hsT.2.le h1.le
-      have h4 := h t ht s hsS hat hsT.1.le hsT.2.le (2 ^ k * X) (by positivity) h3
-      have h5 : m * (1 / 2) ^ k / 4 ≤ volume.real (G ∩ Ioc t s) := by
-        have := hsplit hsT.1.le hsT.2.le
-        linarith
-      have h6 : 2 ^ k * X ≤ c * (2 ^ k * X) ^ 2 * volume.real (G ∩ Ioc t s) := by
-        have h7 : (2 : ℝ) ^ k * (1 / 2) ^ k = 1 := by rw [← mul_pow]; norm_num
-        calc 2 ^ k * X ≤ 2 ^ k * X * (c * X * m / 4) :=
-              le_mul_of_one_le_right (by positivity) (by linarith)
-          _ = c * (2 ^ k * X) ^ 2 * (m * (1 / 2) ^ k / 4) := by
-              linear_combination (-(c * X ^ 2 * 2 ^ k * m / 4)) * h7
-          _ ≤ _ := by gcongr
-      rw [pow_succ]
-      linarith
-  -- the conclusion
-  have hga : g a = M := rfl
-  have hev : ∀ᶠ s in 𝓝[>] a, m < g s := by
-    have h1 : ContinuousWithinAt g (Ioi a) a :=
-      (hgc a ⟨le_rfl, haT.le⟩).mono_of_mem_nhdsWithin (Icc_mem_nhdsGT haT)
-    exact h1.eventually (lt_mem_nhds (by rw [hga]; linarith))
-  obtain ⟨b, hb, hbs⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 (hev.and (Ioo_mem_nhdsGT haT))
-  have hab : a < b := hb
-  obtain ⟨t, htS, htT, h1⟩ := exists_mem_of_eventually
-    (ae_restrict_of_ae_restrict_of_subset
-      (Ioo_subset_Ioo_right (min_le_right b T)) hS) (s₀ := (a + min b T) / 2)
-      ⟨by linarith [lt_min hab haT], by linarith [lt_min hab haT]⟩ (p := fun _ ↦ True)
-      (.of_forall fun _ ↦ trivial)
-  have h2 := hbs ⟨htT.1, htT.2.trans_le (min_le_left _ _)⟩
-  obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (W t / X) (one_lt_two (α := ℝ))
-  rw [div_lt_iff₀ hX] at hk
-  refine absurd (key k t htS htT.1 h2.2.2.le (le_trans ?_ h2.1.le)) (not_le.2 hk)
-  exact mul_le_of_le_one_right hm0.le (by linarith [show (0 : ℝ) < (1 / 2) ^ k by positivity])
+  rcases le_or_gt (W T) 0 with h0 | h0
+  · exact h0.trans (by positivity)
+  have h1 := rpow_le_of_forall_add_rpow_mul_measure_le (p := 1) hG haT hc one_pos hS hT h0 hGm
+    fun t₁ h1 t₂ h2 ha h12 h2T X hX hXW ↦ by
+      simpa [one_add_one_eq_two] using h t₁ h1 t₂ h2 ha h12 h2T X hX hXW
+  rw [Real.rpow_one] at h1
+  refine h1.trans ((div_le_div_iff₀ (by norm_num; positivity) (by positivity)).2 ?_)
+  norm_num [Real.rpow_neg_one]
+  nlinarith [mul_pos hc hGm]
 
 /-- **Decay with an energy term**: let `y(t₂) + ∫_{t₁}^{t₂} e ≤ y(t₁) + M (t₂ − t₁)` for all times
 `t₁ ≤ t₂` of a set `S` of full measure, and let `c y² ≤ e` at almost all times of a set `G`. Then
@@ -201,113 +214,36 @@ theorem rpow_le_of_forall_add_rpow_mul_le {S : Set ℝ} {y : ℝ → ℝ} {a T c
     (h : ∀ t₁ ∈ S, ∀ t₂ ∈ S, a < t₁ → t₁ ≤ t₂ → t₂ ≤ T →
       y t₂ + c * y t₂ ^ (1 + p) * (t₂ - t₁) ≤ y t₁) :
     y T ^ p ≤ 2 / (c * (1 - 2 ^ (-p)) * (T - a)) := by
-  set q : ℝ := 2 ^ (-p) with hq
-  have hq0 : 0 < q := by positivity
-  have hq1 : q < 1 := Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (neg_lt_zero.2 hp)
-  have h1q : 0 < 1 - q := sub_pos.2 hq1
-  have hTa : 0 < T - a := sub_pos.2 haT
-  rcases (hy T hT).eq_or_lt with h0 | hY
-  · rw [← h0, Real.zero_rpow hp.ne']
-    positivity
-  set Y := y T
-  have hYp : 0 < Y ^ p := Real.rpow_pos_of_pos hY p
-  by_contra! hlt
-  set δ : ℝ := (c * Y ^ p)⁻¹ with hδ
-  have hδ0 : 0 < δ := by positivity
-  have hδT : 2 * δ / (1 - q) < T - a := by
-    rw [div_lt_iff₀ (by positivity)] at hlt
-    rw [div_lt_iff₀ h1q, hδ, ← div_eq_mul_inv, div_lt_iff₀ (by positivity)]
-    linarith
-  -- the doubling argument
-  have key (k : ℕ) : ∃ t ∈ S, t ≤ T ∧ T - 2 * δ * (1 - q ^ k) / (1 - q) ≤ t ∧ 2 ^ k * Y ≤ y t := by
-    induction k with
-    | zero => exact ⟨T, hT, le_rfl, by simp, by simp [Y]⟩
-    | succ k ih =>
-      obtain ⟨t, htS, htT, hta, hyt⟩ := ih
-      have hqk : 0 < q ^ k := by positivity
-      have e1 : 2 * δ * (1 - q ^ (k + 1)) / (1 - q) =
-          2 * δ * (1 - q ^ k) / (1 - q) + 2 * δ * q ^ k := by
-        field_simp
-        ring
-      have h2 : 2 * δ * (1 - q ^ (k + 1)) / (1 - q) ≤ 2 * δ / (1 - q) := by
-        refine div_le_div_of_nonneg_right ?_ h1q.le
-        exact mul_le_of_le_one_right (by positivity) (by linarith [pow_pos hq0 (k + 1)])
-      have h3 : 0 < δ * q ^ k := by positivity
-      have hsub : Ioo (t - 2 * δ * q ^ k) (t - δ * q ^ k) ⊆ Ioo a T := fun s hs ↦
-        ⟨by linarith [hs.1], by linarith [hs.2]⟩
-      have : (ae (volume.restrict (Ioo (t - 2 * δ * q ^ k) (t - δ * q ^ k)))).NeBot := by
-        rw [ae_neBot, Ne, Measure.restrict_eq_zero, Real.volume_Ioo, ENNReal.ofReal_eq_zero, not_le]
-        linarith
-      obtain ⟨s, hsS, hs⟩ := ((ae_restrict_of_ae_restrict_of_subset hsub hS).and
-        (ae_restrict_mem measurableSet_Ioo)).exists
-      refine ⟨s, hsS, (hsub hs).2.le, by rw [e1]; linarith [hs.1], ?_⟩
-      have h4 := h s hsS t htS (hsub hs).1 (by linarith [hs.2]) htT
-      have h5 : 0 < 2 ^ k * Y := by positivity
-      have h6 : 2 ^ k * Y ≤ c * y t ^ (1 + p) * (t - s) := by
-        have e2 : ((2 : ℝ) ^ k) ^ p * q ^ k = 1 := by
-          rw [hq, ← Real.rpow_natCast 2 k, ← Real.rpow_mul zero_le_two,
-            ← Real.rpow_natCast (2 ^ (-p)) k, ← Real.rpow_mul zero_le_two, ← Real.rpow_add two_pos]
-          simp [mul_comm]
-        calc 2 ^ k * Y = 2 ^ k * Y * (((2 : ℝ) ^ k) ^ p * q ^ k) := by rw [e2, mul_one]
-          _ = c * (2 ^ k * Y * (2 ^ k * Y) ^ p) * (δ * q ^ k) := by
-              rw [hδ, Real.mul_rpow (by positivity) hY.le]
-              field_simp
-          _ ≤ c * (y t * y t ^ p) * (t - s) := by
-              have h7 : δ * q ^ k ≤ t - s := by linarith [hs.2]
-              have h8 : 0 ≤ y t := h5.le.trans hyt
-              gcongr
-          _ = _ := by rw [Real.rpow_add (h5.trans_le hyt), Real.rpow_one]
-      rw [pow_succ]
-      linarith
-  -- a time before all the times of the doubling argument
-  have hL : a < T - 2 * δ / (1 - q) := by linarith
-  have : (ae (volume.restrict (Ioo a (T - 2 * δ / (1 - q))))).NeBot := by
-    rw [ae_neBot, Ne, Measure.restrict_eq_zero, Real.volume_Ioo, ENNReal.ofReal_eq_zero, not_le]
-    linarith
-  have h7 : 0 < 2 * δ / (1 - q) := by positivity
-  have hsub : Ioo a (T - 2 * δ / (1 - q)) ⊆ Ioo a T := Ioo_subset_Ioo_right (by linarith)
-  obtain ⟨s, hsS, hs⟩ := ((ae_restrict_of_ae_restrict_of_subset hsub hS).and
-    (ae_restrict_mem measurableSet_Ioo)).exists
-  obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (y s / Y) (one_lt_two (α := ℝ))
-  obtain ⟨t, htS, htT, hta, hyt⟩ := key k
-  have h8 : 2 * δ * (1 - q ^ k) / (1 - q) ≤ 2 * δ / (1 - q) := by
-    refine div_le_div_of_nonneg_right ?_ h1q.le
-    exact mul_le_of_le_one_right (by positivity) (by linarith [pow_pos hq0 k])
-  have hst : s ≤ t := by linarith [hs.2]
-  have h9 := h s hsS t htS hs.1 hst htT
-  have h10 : 0 ≤ c * y t ^ (1 + p) * (t - s) :=
-    mul_nonneg (mul_nonneg hc.le (Real.rpow_nonneg (hy t htS) _)) (by linarith)
-  rw [div_lt_iff₀ hY] at hk
-  linarith
+  rcases (hy T hT).eq_or_lt with h0 | h0
+  · have : (2 : ℝ) ^ (-p) < 1 :=
+      Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (neg_lt_zero.2 hp)
+    rw [← h0, Real.zero_rpow hp.ne']
+    exact div_nonneg two_pos.le (mul_nonneg (mul_nonneg hc.le (by linarith)) (by linarith))
+  have e {t s : ℝ} (hts : t ≤ s) : volume.real (univ ∩ Ioc t s) = s - t := by
+    rw [univ_inter, Real.volume_real_Ioc_of_le hts]
+  rw [← e haT.le]
+  refine rpow_le_of_forall_add_rpow_mul_measure_le .univ haT hc hp hS hT h0
+    (by rw [e haT.le]; linarith) fun t₁ h1 t₂ h2 ha h12 h2T X hX hXy ↦ ?_
+  rw [e h12]
+  refine (h t₁ h1 t₂ h2 ha h12 h2T).trans' ?_
+  have := sub_nonneg.2 h12
+  gcongr
 
 /-- A bound for the integrals over `(T, s]`, for almost every `s < t`, is a bound for the integral
 over `(T, t)`. -/
 theorem lintegral_Ioo_le_of_ae {F : ℝ → ℝ≥0∞} {T t : ℝ} (hTt : T < t) {K : ℝ≥0∞}
     (h : ∀ᵐ s ∂volume.restrict (Ioo T t), ∫⁻ τ in Ioc T s, F τ ≤ K) :
     ∫⁻ τ in Ioo T t, F τ ≤ K := by
-  have h1 (r : ℝ) (hr : r < t) : ∃ s, r < s ∧ s < t ∧ ∫⁻ τ in Ioc T s, F τ ≤ K := by
-    have h2 : Ioo (max T r) t ⊆ Ioo T t := Ioo_subset_Ioo_left (le_max_left _ _)
-    have : (ae (volume.restrict (Ioo (max T r) t))).NeBot := by
-      rw [ae_neBot, Ne, Measure.restrict_eq_zero, Real.volume_Ioo, ENNReal.ofReal_eq_zero, not_le,
-        sub_pos]
-      exact max_lt hTt hr
-    obtain ⟨s, hs, hs'⟩ := ((ae_restrict_of_ae_restrict_of_subset h2 h).and
-      (ae_restrict_mem measurableSet_Ioo)).exists
-    exact ⟨s, (le_max_right _ _).trans_lt hs'.1, hs'.2, hs⟩
-  choose! s hs1 hs2 hs3 using h1
-  set σ : ℕ → ℝ := fun n ↦ s (t - 1 / (n + 1))
-  have hlt (n : ℕ) : t - 1 / ((n : ℝ) + 1) < t := sub_lt_self _ (by positivity)
+  choose σ h1 _ h3 using fun n : ℕ ↦ exists_between_of_ae_Ioo h (le_max_left T (t - 1 / (n + 1)))
+    (max_lt hTt (sub_lt_self t (by positivity))) le_rfl
   have hU : Ioo T t ⊆ ⋃ n, Ioc T (σ n) := by
     intro τ hτ
     obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.2 hτ.2)
-    exact mem_iUnion.2 ⟨n, hτ.1, by linarith [hs1 _ (hlt n)]⟩
-  refine (lintegral_mono_set hU).trans ?_
-  rw [setLIntegral_iUnion_of_directed]
-  · exact iSup_le fun n ↦ hs3 _ (hlt n)
-  · intro m n
-    rcases le_total (σ m) (σ n) with h | h
-    · exact ⟨n, Ioc_subset_Ioc_right h, Subset.rfl⟩
-    · exact ⟨m, Subset.rfl, Ioc_subset_Ioc_right h⟩
+    exact mem_iUnion.2 ⟨n, hτ.1, by linarith [(le_max_right _ _).trans_lt (h1 n)]⟩
+  have hd := (Std.Total.directed (r := (· ≤ ·)) σ).mono_comp _ (rb := (· ⊆ ·)) (g := Ioc T)
+    fun _ _ h ↦ Ioc_subset_Ioc_right h
+  exact (lintegral_mono_set hU).trans
+    ((setLIntegral_iUnion_of_directed _ hd).trans_le (iSup_le h3))
 
 /-- **Good time slices**: if a set `P` fills a fraction `μ₀` of `I × B`, then the times at which its
 slice fills a fraction `μ₀/2` of `B` have measure at least `μ₀/2 |I|`. -/
@@ -318,40 +254,21 @@ theorem exists_good_slices {Y : Type*} [MeasurableSpace Y] {ν : Measure Y} [SFi
     (h : ENNReal.ofReal μ₀ * (volume.prod ν) (I ×ˢ B) ≤ (volume.prod ν) (I ×ˢ B ∩ P)) :
     ∃ G ⊆ I, MeasurableSet G ∧ ENNReal.ofReal (μ₀ / 2) * volume I ≤ volume G ∧
       ∀ t ∈ G, ENNReal.ofReal (μ₀ / 2) * ν B ≤ ν (B ∩ Prod.mk t ⁻¹' P) := by
-  set m : ℝ → ℝ≥0∞ := fun t ↦ ν (B ∩ Prod.mk t ⁻¹' P) with hm
-  have hmm : Measurable m := by
-    have := measurable_measure_prodMk_left (ν := ν) ((MeasurableSet.univ.prod hB).inter hP)
-    convert this using 3
-    ext x
-    simp
+  set m : ℝ → ℝ≥0∞ := fun t ↦ ν (B ∩ Prod.mk t ⁻¹' P)
+  have hm : m = fun t ↦ ν.restrict B (Prod.mk t ⁻¹' P) := funext fun t ↦ by
+    rw [Measure.restrict_apply' hB, inter_comm]
   set c := ENNReal.ofReal (μ₀ / 2) * ν B
+  have hc : MeasurableSet {t | c ≤ m t} :=
+    measurableSet_le measurable_const (hm ▸ measurable_measure_prodMk_left hP)
   set G := I ∩ {t | c ≤ m t}
-  have hG : MeasurableSet G := hI.inter (measurableSet_le measurable_const hmm)
-  refine ⟨G, inter_subset_left, hG, ?_, fun t ht ↦ ht.2⟩
+  refine ⟨G, inter_subset_left, hI.inter hc, ?_, fun t ht ↦ ht.2⟩
   have h1 : (volume.prod ν) (I ×ˢ B ∩ P) = ∫⁻ t in I, m t := by
-    rw [Measure.prod_apply ((hI.prod hB).inter hP), ← lintegral_indicator hI]
-    refine lintegral_congr fun t ↦ ?_
-    by_cases ht : t ∈ I
-    · rw [indicator_of_mem ht]
-      congr 1
-      ext x
-      simp [ht]
-    · rw [indicator_of_notMem ht]
-      convert measure_empty (μ := ν)
-      ext x
-      simp [ht]
+    rw [inter_comm, ← Measure.restrict_apply hP, ← Measure.prod_restrict, Measure.prod_apply hP, hm]
   have h2 : ∫⁻ t in I, m t ≤ ν B * volume G + c * volume I := by
-    calc ∫⁻ t in I, m t ≤ ∫⁻ t in I, (G.indicator (fun _ ↦ ν B) t + c) := by
-          refine setLIntegral_mono' hI fun t ht ↦ ?_
-          by_cases h3 : c ≤ m t
-          · rw [indicator_of_mem (show t ∈ G from ⟨ht, h3⟩)]
-            exact (measure_mono inter_subset_left).trans le_self_add
-          · exact (not_le.1 h3).le.trans le_add_self
-      _ ≤ _ := by
-          rw [lintegral_add_right _ measurable_const, setLIntegral_const]
-          gcongr
-          refine (setLIntegral_le_lintegral _ _).trans ?_
-          rw [lintegral_indicator_const hG]
+    rw [← lintegral_inter_add_sdiff m I hc, ← setLIntegral_const, ← setLIntegral_const]
+    exact add_le_add (lintegral_mono fun t ↦ measure_mono inter_subset_left)
+      ((setLIntegral_mono' (hI.diff hc) fun t ht ↦ (not_le.1 ht.2).le).trans
+        (lintegral_mono_set sdiff_subset))
   have h3 : ν B * (ENNReal.ofReal (μ₀ / 2) * volume I) + c * volume I ≤
       ν B * volume G + c * volume I := by
     refine le_trans (le_of_eq ?_) (h.trans (h1.trans_le h2))

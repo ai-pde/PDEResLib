@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Function.AEEqOfLIntegral
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Function.EssSup
 import Mathlib.MeasureTheory.Integral.Average
@@ -81,6 +82,49 @@ private theorem rpow_le_of_recursion {χ k l : ℝ} (hχ : 1 < χ) (hk : 0 ≤ k
   gcongr
   exact (summable_moser_exponents hχ k l).sum_le_tsum _ fun i _ ↦ by positivity
 
+/-- If `w₊² ≤ C I` with `I < ∞`, then `w ≤ √C I^{1/2}`. -/
+theorem le_sqrt_mul_toReal_of_ofReal_rpow_two_le {C w : ℝ} {I : ℝ≥0∞} (hC : 0 ≤ C) (hI : I ≠ ⊤)
+    (h : ENNReal.ofReal w ^ (2 : ℝ) ≤ ENNReal.ofReal C * I) :
+    w ≤ √C * (I ^ (1 / 2 : ℝ)).toReal := by
+  rw [← ENNReal.toReal_rpow, ← Real.sqrt_eq_rpow, ← Real.sqrt_mul hC]
+  rcases le_total w 0 with h0 | h0
+  · exact h0.trans (Real.sqrt_nonneg _)
+  · rw [ENNReal.rpow_two, ← ENNReal.ofReal_pow h0, ← ENNReal.ofReal_toReal hI,
+      ← ENNReal.ofReal_mul hC] at h
+    exact Real.le_sqrt_of_sq_le ((ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h)
+
+/-- **The supremum as a limit of `L^p` averages**: if `((∫ f^{pₙ}) / V)^{1/pₙ} ≤ M` for exponents
+`pₙ → ∞` and a number `0 < V < ∞`, then `f ≤ M` almost everywhere. -/
+theorem ae_le_of_forall_rpow_lintegral_div_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    [IsFiniteMeasure μ] {f : α → ℝ≥0∞} (hf : AEMeasurable f μ) {V M : ℝ≥0∞} (hV0 : V ≠ 0)
+    (hV : V ≠ ⊤) {p : ℕ → ℝ} (hp0 : ∀ n, 0 < p n) (hp : Tendsto p atTop atTop)
+    (h : ∀ n, ((∫⁻ x, f x ^ p n ∂μ) / V) ^ (p n)⁻¹ ≤ M) : ∀ᵐ x ∂μ, f x ≤ M := by
+  rw [ae_le_const_iff_forall_gt_measure_zero]
+  intro l' hl'
+  obtain ⟨l, hl, hll⟩ := exists_between hl'
+  refine measure_mono_null (t := {x | l ≤ f x}) (fun x hx ↦ hll.le.trans hx)
+    (by_contra fun hpos ↦ ?_)
+  -- `f ≥ l > M` on a set of positive measure
+  set θ := μ {x | l ≤ f x} / V with hθ
+  have hθ0 : 0 < θ.toReal := ENNReal.toReal_pos (ENNReal.div_ne_zero.2 ⟨hpos, hV⟩)
+    (ENNReal.div_ne_top (measure_ne_top _ _) hV0)
+  have hle (n : ℕ) : l * θ ^ (p n)⁻¹ ≤ M := by
+    refine le_trans ?_ (h n)
+    have h1 := mul_meas_ge_le_lintegral₀ (hf.pow_const (p n)) (l ^ p n)
+    simp only [ENNReal.rpow_le_rpow_iff (hp0 n)] at h1
+    calc l * θ ^ (p n)⁻¹ = (l ^ p n * μ {x | l ≤ f x} / V) ^ (p n)⁻¹ := by
+          rw [mul_div_assoc, ENNReal.mul_rpow_of_nonneg _ _ (inv_nonneg.2 (hp0 n).le),
+            ENNReal.rpow_rpow_inv (hp0 n).ne']
+      _ ≤ _ := ENNReal.rpow_le_rpow (ENNReal.div_le_div_right h1 _) (inv_nonneg.2 (hp0 n).le)
+  have hlim : Tendsto (fun n ↦ θ ^ (p n)⁻¹) atTop (𝓝 1) := by
+    have h2 := ENNReal.tendsto_ofReal
+      (((Real.continuous_const_rpow hθ0.ne').tendsto 0).comp hp.inv_tendsto_atTop)
+    simpa [← ENNReal.ofReal_rpow_of_pos hθ0, (ENNReal.toReal_pos_iff.1 hθ0).2.ne,
+      Function.comp_def] using h2
+  have h3 := ENNReal.Tendsto.const_mul hlim (Or.inr (hll.trans_le le_top).ne) (a := l)
+  rw [mul_one] at h3
+  exact absurd (le_of_tendsto' h3 hle) (not_le.2 hl)
+
 /-- **Moser's iteration**: let `S ⊆ Bₙ ⊆ B₀` be sets of finite measure with
 `⨍_{Bₙ₊₁} f^{χⁿ⁺¹} ≤ (K aⁿ ⨍_{Bₙ} f^{χⁿ})^χ` for all `n`, where `χ > 1`. Then
 `f ≤ C ⨍_{B₀} f` almost everywhere on `S`, with a constant `C` that depends on `χ`, `K` and `a`. -/
@@ -103,52 +147,17 @@ theorem exists_ae_le_of_reverse_holder {χ K a : ℝ} (hχ : 1 < χ) (hK : 1 ≤
   have hM : M = ENNReal.ofReal (Real.exp (∑' i : ℕ, χ⁻¹ ^ i * (Real.log K + i * Real.log a))) *
       ⨍⁻ x in B 0, f x ∂μ := by simp [M, hΦ]
   rw [← hM]
-  suffices hess : essSup f (μ.restrict S) ≤ M from
-    (ENNReal.ae_le_essSup f).mono fun x hx ↦ hx.trans hess
-  refine le_of_forall_gt_imp_ge_of_dense fun l hl ↦ essSup_le_of_ae_le l ?_
-  rcases eq_or_ne l ⊤ with rfl | hlt
-  · exact ae_of_all _ fun x ↦ le_top
-  by_contra hcon
-  -- `f > l` on a part of positive measure
-  set θ := μ.restrict S {x | l ≤ f x} / μ (B 0) with hθ
-  have hpos : μ.restrict S {x | l ≤ f x} ≠ 0 := fun h0 ↦ hcon <| by
-    refine measure_mono_null (fun x hx ↦ ?_) h0
-    have hx' : ¬f x ≤ l := hx
-    exact (not_le.1 hx').le
-  have hSt : μ.restrict S {x | l ≤ f x} ≤ μ (B 0) :=
-    (measure_mono (subset_univ _)).trans
-      ((Measure.restrict_apply_univ S).trans_le (measure_mono (hSB 0)))
-  have hθ0 : θ ≠ 0 := ENNReal.div_ne_zero.2 ⟨hpos, hBt⟩
-  have hB0 : μ (B 0) ≠ 0 := fun h0 ↦ hpos (nonpos_iff_eq_zero.1 (hSt.trans_eq h0))
-  have hθt : θ ≠ ⊤ := ENNReal.div_ne_top (ne_top_of_le_ne_top hBt hSt) hB0
-  have hle (n : ℕ) : l * θ ^ (χ⁻¹ ^ n) ≤ M := by
-    refine le_trans ?_ (hy n)
-    have h1 : l ^ (χ ^ n) * θ ≤ Φ n := by
-      have h2 : l ^ (χ ^ n) * μ.restrict S {x | l ≤ f x} ≤ ∫⁻ x in S, f x ^ (χ ^ n) ∂μ := by
-        have h3 := mul_meas_ge_le_lintegral₀ (hf.pow_const (χ ^ n)) (l ^ (χ ^ n))
-        have h4 : {x | l ≤ f x} = {x | l ^ (χ ^ n) ≤ f x ^ (χ ^ n)} := by
-          ext x
-          exact (ENNReal.rpow_le_rpow_iff (by positivity)).symm
-        rwa [← h4] at h3
-      change _ ≤ ⨍⁻ x in B n, f x ^ (χ ^ n) ∂μ
-      rw [setLAverage_eq, hθ, ← mul_div_assoc]
-      exact ENNReal.div_le_div (h2.trans (lintegral_mono_set (hSB n))) (measure_mono (hB n))
-    refine le_trans (le_of_eq ?_) (ENNReal.rpow_le_rpow h1 (by positivity : 0 ≤ χ⁻¹ ^ n))
-    rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul, ← mul_pow,
-      mul_inv_cancel₀ hχ0.ne', one_pow, ENNReal.rpow_one]
-  have hlim : Tendsto (fun n : ℕ ↦ l * θ ^ (χ⁻¹ ^ n)) atTop (𝓝 (l * 1)) := by
-    refine ENNReal.Tendsto.const_mul ?_ (Or.inr hlt)
-    have h1 : Tendsto (fun n : ℕ ↦ χ⁻¹ ^ n) atTop (𝓝 0) :=
-      tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity) (inv_lt_one_of_one_lt₀ hχ)
-    have hθr : θ = ENNReal.ofReal θ.toReal := (ENNReal.ofReal_toReal hθt).symm
-    have hθp : 0 < θ.toReal := ENNReal.toReal_pos hθ0 hθt
-    have h2 := ENNReal.tendsto_ofReal (((Real.continuous_const_rpow hθp.ne').tendsto 0).comp h1)
-    rw [Real.rpow_zero, ENNReal.ofReal_one] at h2
-    refine h2.congr fun n ↦ ?_
-    rw [hθr, ENNReal.ofReal_rpow_of_pos hθp, ENNReal.toReal_ofReal hθp.le]
-    rfl
-  rw [mul_one] at hlim
-  exact absurd (le_of_tendsto' hlim hle) (not_le.2 hl)
+  by_cases hS : μ S = 0
+  · rw [Measure.restrict_eq_zero.2 hS]
+    simp
+  have : IsFiniteMeasure (μ.restrict S) :=
+    isFiniteMeasure_restrict.2 (ne_top_of_le_ne_top hBt (measure_mono (hSB 0)))
+  refine ae_le_of_forall_rpow_lintegral_div_le hf (fun h0 ↦ hS (measure_mono_null (hSB 0) h0)) hBt
+    (fun n ↦ by positivity) (tendsto_pow_atTop_atTop_of_one_lt hχ) fun n ↦ ?_
+  rw [← inv_pow]
+  refine (ENNReal.rpow_le_rpow ?_ (by positivity)).trans (hy n)
+  simp only [hΦ, setLAverage_eq]
+  exact ENNReal.div_le_div (lintegral_mono_set (hSB n)) (measure_mono (hB n))
 
 /-- **Moser's iteration on a family of balls or cylinders**: let the sets `B r` increase with `r`.
 If the averages of the powers of `f` satisfy reverse Hölder inequalities between `B r` and `B ρ`,

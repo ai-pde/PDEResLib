@@ -13,7 +13,8 @@ property is Lebesgue differentiation along the closed dyadic cubes
 (`CalderonZygmund.closedCubes_tendsto_filterAt`).
 
 `dyadicCenter k m` is the center of `dyadicCube k m`; `norm_sub_le_of_mem_dyadicCube` and
-`volume_dyadicCube` give its diameter and volume.
+`volume_dyadicCube` give its diameter and volume, and `exists_eq_dyadicCube_of_mem_parent` the
+distance of the center from the points of the parent cube.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -46,17 +47,11 @@ theorem forall_bounds_iff_subset {d : ℕ} (k : ℕ) (m : Fin d → ℤ) :
   constructor
   · intro h x hx i
     obtain ⟨h1, h2⟩ := hx i
-    obtain ⟨hm0, hmk⟩ := h i
-    have hm0' : (0 : ℝ) ≤ m i := by exact_mod_cast hm0
-    have hmk' : (m i : ℝ) + 1 ≤ 2 ^ k := by exact_mod_cast hmk
+    have hm0 : (0 : ℝ) ≤ m i := by exact_mod_cast (h i).1
+    have hmk : (m i : ℝ) + 1 ≤ 2 ^ k := by exact_mod_cast (h i).2
     simp only [zpow_neg, zpow_natCast] at h1 h2
-    simp only [Pi.zero_apply, Int.cast_zero, zero_mul, zero_add, zpow_zero,
-      one_mul]
-    constructor
-    · exact le_trans (by positivity) h1
-    · calc x i < ((m i : ℝ) + 1) * (2 ^ k)⁻¹ := h2
-        _ ≤ 2 ^ k * (2 ^ k)⁻¹ := by gcongr
-        _ = 1 := mul_inv_cancel₀ hk.ne'
+    simp only [Pi.zero_apply, Int.cast_zero, zero_mul, zero_add, zpow_zero, one_mul]
+    exact ⟨h1.trans' (by positivity), h2.trans_le (mul_inv_le_one_of_le₀ hmk hk.le)⟩
   · intro h i
     obtain ⟨h1, h2⟩ := h (DyadicCube.corner_mem_set _) i
     simp only [Pi.zero_apply, Int.cast_zero, zero_mul, zero_add, zpow_zero,
@@ -217,18 +212,10 @@ theorem ball_dyadicCenter_subset (k : ℕ) (m : Fin d → ℤ) :
   rw [mem_dyadicCube_iff]
   intro i
   have h := (Real.norm_eq_abs _ ▸ PiLp.norm_apply_le (y - dyadicCenter k m) i).trans_lt hy
-  rw [abs_lt] at h
-  simp only [PiLp.sub_apply, dyadicCenter] at h
-  have hk : (0 : ℝ) < 2 ^ k := by positivity
-  constructor
-  · rw [div_le_iff₀ hk]
-    have := h.1
-    field_simp at this ⊢
-    linarith
-  · rw [lt_div_iff₀ hk]
-    have := h.2
-    field_simp at this ⊢
-    linarith
+  have e : (1 / 2 : ℝ) / 2 ^ k = (2 ^ k)⁻¹ / 2 := by ring
+  simp only [abs_lt, PiLp.sub_apply, dyadicCenter, add_div, e] at h
+  rw [add_div, one_div]
+  constructor <;> linarith
 
 /-- The center of a dyadic cube lies in the cube. -/
 theorem dyadicCenter_mem (k : ℕ) (m : Fin d → ℤ) : dyadicCenter k m ∈ dyadicCube k m :=
@@ -240,13 +227,25 @@ theorem norm_sub_le_of_mem_dyadicCube {k : ℕ} {m : Fin d → ℤ} {x y : Eucli
   rw [dyadicCube_eq_set] at hx hy
   simpa [zpow_neg, zpow_natCast] using DyadicCube.norm_sub_le_of_mem hx hy
 
+/-- Every cube of generation `k + 1` in the unit cube is a dyadic cube, and the distance of its
+center from the points of the parent cube is at most `2 d 2^{−(k+1)}`. -/
+theorem exists_eq_dyadicCube_of_mem_parent {k : ℕ} {Q : Set (EuclideanSpace ℝ (Fin d))}
+    (hQ : Q ∈ (euclideanUnitCube d).cubes (k + 1)) {x : EuclideanSpace ℝ (Fin d)}
+    (hx : x ∈ (euclideanUnitCube d).parent Q) :
+    ∃ m, Q = dyadicCube (k + 1) m ∧
+      ‖x - dyadicCenter (k + 1) m‖ ≤ 2 * (d * ((2 : ℝ) ^ (k + 1))⁻¹) := by
+  have hQP := (euclideanUnitCube d).subset_parent k Q hQ
+  obtain ⟨m', -, hP⟩ := (euclideanUnitCube d).parent_mem k Q hQ
+  obtain ⟨m, -, rfl⟩ := hQ
+  rw [hP] at hx hQP
+  refine ⟨m, rfl, (norm_sub_le_of_mem_dyadicCube hx (hQP (dyadicCenter_mem _ _))).trans_eq ?_⟩
+  rw [pow_succ, mul_inv]
+  ring
+
 /-- A dyadic cube is measurable. -/
 theorem measurableSet_dyadicCube (k : ℕ) (m : Fin d → ℤ) : MeasurableSet (dyadicCube k m) := by
-  have : dyadicCube k m = ⋂ i, (fun x : EuclideanSpace ℝ (Fin d) ↦ x i) ⁻¹'
-      dyadicInterval k (m i) := by
-    ext x; simp [dyadicCube]
-  rw [this]
-  exact .iInter fun i ↦ (EuclideanSpace.proj i).continuous.measurable measurableSet_Ico
+  rw [dyadicCube_eq_set]
+  exact DyadicCube.measurableSet_set _
 
 /-- The volume of a dyadic cube of generation `k` is its side length raised to the dimension. -/
 theorem volume_dyadicCube (k : ℕ) (m : Fin d → ℤ) :

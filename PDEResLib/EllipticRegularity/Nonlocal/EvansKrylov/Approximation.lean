@@ -1,5 +1,6 @@
 import PDEResLib.EllipticRegularity.Nonlocal.EvansKrylov.ApproximatingProblem
 import PDEResLib.EllipticRegularity.Nonlocal.EvansKrylov.AprioriEstimate
+import Mathlib.Analysis.Normed.Module.Ray
 
 /-!
 # Approximation of viscosity solutions of the concave equation
@@ -52,12 +53,7 @@ theorem exists_abs_integral_truncatedKernel_sub_le (hd : 0 < d) (hσ0 : 0 < σ) 
   obtain ⟨ε, h1, hε⟩ := (((tendsto_setIntegral_ball_zero hd hi).eventually (ge_mem_nhds he)).and
     self_mem_nhdsWithin).exists
   refine ⟨ε, hε, fun k v x hk hv hM ↦ ?_⟩
-  have hvi : Integrable fun y ↦ secondDiff v x y * nlKernel d σ y := by
-    refine ((integrable_min_rpow_mul_nlKernel hd hσ0 hγ).const_mul M).mono'
-      ((aestronglyMeasurable_secondDiff hv.aestronglyMeasurable x).mul
-        (measurable_nlKernel σ).aestronglyMeasurable) (.of_forall fun y ↦ ?_)
-    rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (nlKernel_nonneg σ y), ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right (hM y) (nlKernel_nonneg σ y)
+  have hvi := integrable_secondDiff_of_abs_le_min hd hσ0 hv hγ hM
   rw [← integral_sub (hk.integrable_secondDiff_mul hσ.le hl hv.aestronglyMeasurable hvi)
     ((hk.truncatedKernel hσ.le hlL ε).integrable_secondDiff_mul hσ.le hl hv.aestronglyMeasurable
       hvi), ← Real.norm_eq_abs]
@@ -119,6 +115,16 @@ theorem exists_abs_sub_le_of_approximate_solution [Nonempty ι] (hd : 0 < d) (h�
   rw [abs_le]
   constructor <;> linarith
 
+/-- The nearest point of the sphere of radius `R`. -/
+private theorem exists_norm_eq_norm_sub_eq {x : E} (hx : x ≠ 0) (hxR : ‖x‖ ≤ R) :
+    ∃ b : E, ‖b‖ = R ∧ ‖x - b‖ = R - ‖x‖ := by
+  have hR : 0 ≤ R := (norm_nonneg x).trans hxR
+  have h1 : ‖(R / ‖x‖) • x‖ = R := by
+    rw [norm_smul, Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ (norm_ne_zero_iff.2 hx)]
+  refine ⟨(R / ‖x‖) • x, h1, ?_⟩
+  rw [(SameRay.sameRay_nonneg_smul_right x (by positivity)).norm_sub, h1,
+    abs_of_nonpos (by linarith), neg_sub]
+
 /-- **Approximation of viscosity solutions by regular solutions.** Let `u` be a viscosity solution
 of `inf_i (∫ δ(u, x, y) k_i(y) dy + f_i(x)) = 0` in `B_1`, bounded and Hölder continuous on `ℝᵈ`.
 For `R < 1` there are functions `v`, uniformly close to `u`, with uniform bounds and Hölder
@@ -147,7 +153,6 @@ theorem exists_approximation [Nonempty ι] (hd : 0 < d) {σ₀ : ℝ} (hσ₀ : 
     hk hsol huA huh hf1 hf2 hb hfB ↦ ?_⟩
   have hσ0 : 0 < σ := hσ₀.trans_le hσσ₀
   have hA : 0 ≤ A := (abs_nonneg _).trans (huA 0)
-  have hu : Continuous u := continuous_of_abs_sub_le_rpow hα huh
   have hsubR : ball (0 : E) R ⊆ ball 0 1 := ball_subset_ball hR1.le
   obtain ⟨C₁, hC₁, htr⟩ := htr α hα (hαγ.le.trans (min_le_left _ _)) σ hσσ₀ hσ R hR hR1.le
   obtain ⟨Cc, hCc, hcmp⟩ :=
@@ -155,21 +160,16 @@ theorem exists_approximation [Nonempty ι] (hd : 0 < d) {σ₀ : ℝ} (hσ₀ : 
   set M : ℝ := C₁ * (A + B₀ + F)
   have hM : 0 ≤ M := by positivity
   refine ⟨M, fun τ hτ ↦ ?_⟩
+  have hτ3 : 0 < τ / 3 := by positivity
   -- the exterior data, and the distance `η` to the boundary
-  obtain ⟨g, L, hL, hgA, hgh, hgL, hgu⟩ :=
-    exists_lipschitz_approximation hα huA huh (by positivity : 0 < τ / 3)
+  obtain ⟨g, L, hL, hgA, hgh, hgL, hgu⟩ := exists_lipschitz_approximation hα huA huh hτ3
   obtain ⟨η, hη, hηR, hητ⟩ : ∃ η : ℝ, 0 < η ∧ 4 * η < R ∧ (M + A) * (2 * η) ^ α ≤ τ / 3 := by
-    have h1 : Tendsto (fun η : ℝ ↦ (M + A) * (2 * η) ^ α) (𝓝[>] 0) (𝓝 0) := by
-      have h2 : Continuous fun η : ℝ ↦ (M + A) * (2 * η) ^ α :=
-        continuous_const.mul ((continuous_const.mul continuous_id).rpow_const fun _ ↦ .inr hα.le)
-      simpa [Real.zero_rpow hα.ne'] using (h2.tendsto 0).mono_left nhdsWithin_le_nhds
-    obtain ⟨η, h3, h4, h5⟩ := ((h1.eventually (ge_mem_nhds (by positivity : 0 < τ / 3))).and
-      (Ioo_mem_nhdsGT (by positivity : 0 < R / 4))).exists
-    exact ⟨η, h4, by linarith, h3⟩
+    obtain ⟨t, h1, h2, h3⟩ := exists_mul_rpow_le_of_pos hα (M + A) hτ3 (half_pos hR)
+    exact ⟨t / 2, by positivity, by linarith, by rwa [mul_div_cancel₀ _ two_ne_zero]⟩
   -- the bound of the second differences and the choice of the truncation
   obtain ⟨C₂, hC₂, hap⟩ := hap α hα hα1 (hαγ.trans_le (min_le_right _ _)) hασ₀ η hη (by linarith)
   obtain ⟨γ, hγ, -, C₃, hC₃, hsd⟩ := exists_abs_secondDiff_le_mul_min (d := d) hσ0 hσ hα hα1
-    (by positivity : 0 < η / 2) (by linarith)
+    (half_pos hη) (by linarith)
   have he : 0 < τ / 3 / Cc := by positivity
   obtain ⟨ε, hε, herr⟩ := exists_abs_integral_truncatedKernel_sub_le (d := d)
     (M := C₃ * (M + C₂ * (M + F))) hd hσ0 hσ hl.le hlL hγ he
@@ -179,66 +179,43 @@ theorem exists_approximation [Nonempty ι] (hd : 0 < d) {σ₀ : ℝ} (hσ₀ : 
   have hv : Continuous v := continuous_of_abs_sub_le_rpow hα hvh
   have hk' := fun i ↦ (hk i).truncatedKernel hσ.le hlL ε
   refine ⟨_, v, hk', hpt, hvA, hvh, hinc, ?_⟩
-  have hball : ∀ a : E, ‖a‖ < R - η → ∀ s ≤ η, ball a s ⊆ ball (0 : E) R := fun a ha s hs z hz ↦ by
-    rw [mem_ball, dist_eq_norm] at hz
-    rw [mem_ball_zero_iff]
-    linarith [norm_sub_norm_le z a]
-  have h3 : ∀ a : E, ‖a‖ < R - η → ∀ h : E,
-      |Δ_[h]^[3] v a| ≤ C₂ * (M + F) * ‖h‖ ^ (σ + α) := fun a ha ↦ by
-    have hs := hball a ha η le_rfl
-    refine (hap σ hσσ₀ hσ _ f v M F a hF hk' ?_ hvA hvh
+  have h3 (a : E) (ha : ‖a‖ < R - η) (h : E) :
+      |Δ_[h]^[3] v a| ≤ C₂ * (M + F) * ‖h‖ ^ (σ + α) := by
+    have hs : ball a η ⊆ ball 0 R := ball_subset_ball' (by rw [dist_zero_right]; linarith)
+    have hs' : ball a (3 / 4 * η) ⊆ ball 0 (R - η / 4) :=
+      ball_subset_ball' (by rw [dist_zero_right]; linarith)
+    obtain ⟨T, hT⟩ := hinc (R - η / 4) (by linarith)
+    exact (hap σ hσσ₀ hσ _ f v M F a hF hk' (hpt.mono hs) hvA hvh
       (fun i x hx x' hx' ↦ hf1 i x (hsubR (hs hx)) x' (hsubR (hs hx')))
-      (fun i x hx y hy hy' ↦ hf2 i x (hsubR (hs hx)) y (hsubR (hs hy)) (hsubR (hs hy'))) ?_).2.2
-    · exact ⟨fun x hx ↦ hpt.integrable x (hs hx), fun x hx ↦ hpt.nonneg x (hs hx),
-        fun x hx ↦ hpt.exists_le x (hs hx)⟩
-    · obtain ⟨T, hT⟩ := hinc (R - η / 4) (by linarith)
-      have hs' : ball a (3 / 4 * η) ⊆ ball (0 : E) (R - η / 4) := fun z hz ↦ by
-        rw [mem_ball, dist_eq_norm] at hz
-        rw [mem_ball_zero_iff]
-        linarith [norm_sub_norm_le z a]
-      exact ⟨T, fun x hx x' hx' ↦ hT x (hs' hx) x' (hs' hx')⟩
-  have hsd' : ∀ x ∈ ball (0 : E) (R - 2 * η), ∀ y, |secondDiff v x y| ≤
-      C₃ * (M + C₂ * (M + F)) * min (‖y‖ ^ γ) (‖y‖ ^ (0 : ℝ)) := fun x hx ↦ by
-    refine hsd v x M (C₂ * (M + F)) hM (by positivity) hvA fun y _ z hz ↦ h3 z ?_ y
-    rw [mem_ball, dist_eq_norm] at hz
-    rw [mem_ball_zero_iff] at hx
-    linarith [norm_sub_norm_le z x]
+      (fun i x hx y hy hy' ↦ hf2 i x (hsubR (hs hx)) y (hsubR (hs hy)) (hsubR (hs hy')))
+      ⟨T, fun x hx x' hx' ↦ hT x (hs' hx) x' (hs' hx')⟩).2.2 h
+  have hsd' (x : E) (hx : x ∈ ball (0 : E) (R - 2 * η)) := hsd v x M (C₂ * (M + F)) hM
+    (by positivity) hvA fun y _ z hz ↦ h3 z (mem_ball_zero_iff.1 (ball_subset_ball'
+      (by rw [dist_zero_right]; linarith [mem_ball_zero_iff.1 hx]) hz)) y
   -- comparison in the smaller ball
   have hsubρ : ball (0 : E) (R - 2 * η) ⊆ ball 0 R := ball_subset_ball (by linarith)
   have hsubρ1 := hsubρ.trans hsubR
   have hfin := hcmp k f u v M F (R - 2 * η) (τ / 3 / Cc) (τ / 3 + τ / 3) (by linarith) he.le hk
-    (fun i x hx x' hx' ↦ hf1 i x (hsubρ1 hx) x' (hsubρ1 hx')) (fun x hx ↦ hb x (hsubρ1 hx)) hu hv
-    hvA ⟨⟨hsol.1.1, hsol.1.2.1.mono hsubρ1, fun x hx N hN hxN hNΩ ↦
-      hsol.1.2.2 x (hsubρ1 hx) N hN hxN (hNΩ.trans hsubρ1)⟩, hsol.2.1, hsol.2.2.1.mono hsubρ1,
-      fun x hx N hN hxN hNΩ ↦ hsol.2.2.2 x (hsubρ1 hx) N hN hxN (hNΩ.trans hsubρ1)⟩
+    (fun i x hx x' hx' ↦ hf1 i x (hsubρ1 hx) x' (hsubρ1 hx')) (fun x hx ↦ hb x (hsubρ1 hx))
+    (continuous_of_abs_sub_le_rpow hα huh) hv hvA (hsol.mono hsubρ1)
     (fun x hx ↦ hpt.integrable x (hsubρ hx)) (fun x hx i ↦ ?_) (fun x hx ζ hζ ↦ ?_) (fun x hx ↦ ?_)
     (by positivity)
   · intro x
-    have h4 : Cc * (τ / 3 / Cc) = τ / 3 := mul_div_cancel₀ _ hCc.ne'
-    linarith [hfin x]
+    linarith [hfin x, mul_div_cancel₀ (τ / 3) hCc.ne']
   · linarith [hpt.nonneg x (hsubρ hx) i, (abs_le.1 (herr (k i) v x (hk i) hv (hsd' x hx))).1]
   · obtain ⟨i, hi⟩ := hpt.exists_le x (hsubρ hx) ζ hζ
     exact ⟨i, by linarith [(abs_le.1 (herr (k i) v x (hk i) hv (hsd' x hx))).2]⟩
   · by_cases hxR : x ∈ ball (0 : E) R
     · rw [mem_ball_zero_iff, not_lt] at hx
-      rw [mem_ball_zero_iff] at hxR
-      have hx0 : 0 < ‖x‖ := by linarith
-      set b : E := (R / ‖x‖) • x
-      have hb' : ‖b‖ = R := by
-        rw [norm_smul, Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ hx0.ne']
-      have hbR : b ∉ ball (0 : E) R := by simp [hb']
-      have hxb : ‖x - b‖ ≤ 2 * η := by
-        have h4 : x - b = (1 - R / ‖x‖) • x := by simp only [b]; module
-        have h5 : 1 - R / ‖x‖ ≤ 0 := by
-          rw [sub_nonpos, one_le_div hx0]
-          exact hxR.le
-        rw [h4, norm_smul, Real.norm_of_nonpos h5, neg_sub, sub_mul, div_mul_cancel₀ _ hx0.ne']
+      obtain ⟨b, hbR, hxb⟩ := exists_norm_eq_norm_sub_eq (norm_pos_iff.1 (by linarith))
+        (mem_ball_zero_iff.1 hxR).le
+      have h4 : (M + A) * ‖x - b‖ ^ α ≤ (M + A) * (2 * η) ^ α := by
+        gcongr
         linarith
-      have h4 : (M + A) * ‖x - b‖ ^ α ≤ (M + A) * (2 * η) ^ α := by gcongr
       have h5 := hvh x b
       have h6 := huh x b
       have h7 := hgu b
-      rw [hvg b hbR] at h5
+      rw [hvg b (by simp [hbR])] at h5
       rw [abs_le] at h5 h6 h7 ⊢
       constructor <;> linarith
     · rw [hvg x hxR]

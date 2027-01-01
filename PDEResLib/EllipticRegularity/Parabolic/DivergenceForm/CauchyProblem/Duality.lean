@@ -43,17 +43,19 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 def reversedAdjoint (T₀ T₁ : ℝ) (A : ℝ × E → E →L[ℝ] E) (z : ℝ × E) : E →L[ℝ] E :=
   ContinuousLinearMap.adjoint (A (T₀ + T₁ - z.1, z.2))
 
+/-- The reversal `t ↦ a + b − t` preserves the Lebesgue measure on `(a, b)`. -/
+private theorem measurePreserving_add_sub_Ioo (a b : ℝ) :
+    MeasurePreserving (fun t : ℝ ↦ a + b - t) (volume.restrict (Ioo a b))
+      (volume.restrict (Ioo a b)) := by
+  simpa using (Measure.measurePreserving_sub_left (volume : Measure ℝ) (a + b)).restrict_preimage
+    (measurableSet_Ioo (a := a) (b := b))
+
 /-- The reversal of time preserves the measure on the cylinder. -/
 theorem measurePreserving_reverse (T₀ T₁ : ℝ) (Ω : Opens E) :
     MeasurePreserving (fun z : ℝ × E ↦ (T₀ + T₁ - z.1, z.2))
       (volume.restrict (timeCylinder T₀ T₁ Ω)) (volume.restrict (timeCylinder T₀ T₁ Ω)) := by
-  have h1 : MeasurePreserving (fun t : ℝ ↦ T₀ + T₁ - t) (volume.restrict (Ioo T₀ T₁))
-      (volume.restrict (Ioo T₀ T₁)) := by
-    have := (Measure.measurePreserving_sub_left (volume : Measure ℝ) (T₀ + T₁)).restrict_preimage
-      (measurableSet_Ioo (a := T₀) (b := T₁))
-    simpa using this
   rw [restrict_timeCylinder]
-  exact h1.prod (MeasurePreserving.id _)
+  exact (measurePreserving_add_sub_Ioo T₀ T₁).prod (MeasurePreserving.id _)
 
 /-- The adjoint coefficients are elliptic with the same constants. -/
 theorem IsEllipticCoeff.reversedAdjoint
@@ -83,9 +85,7 @@ theorem memW_reverse {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ
     G.MemW 0 T 2 2 (fun t ↦ v (T - t)) fun t ↦ -v' (T - t) := by
   have hq : MeasurePreserving (fun t : ℝ ↦ T - t) (volume.restrict (Ioo 0 T))
       (volume.restrict (Ioo 0 T)) := by
-    have := (Measure.measurePreserving_sub_left (volume : Measure ℝ) T).restrict_preimage
-      (measurableSet_Ioo (a := 0) (b := T))
-    simpa using this
+    simpa using measurePreserving_add_sub_Ioo 0 T
   refine ⟨h.1.comp_measurePreserving hq, (h.2.1.comp_measurePreserving hq).neg, ?_⟩
   have h1 : HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ (fun t ↦ G.jι (v t))
       ((-ContinuousLinearMap.id ℝ ℝ) (1 : ℝ)) (fun t ↦ -v' t) := by
@@ -122,9 +122,7 @@ private theorem inner_eq_of_paths (hT : 0 < T)
     ⟪uc T, vc 0⟫_ℝ = ⟪uc 0, vc T⟫_ℝ := by
   have hq : MeasurePreserving (fun t : ℝ ↦ T - t) (volume.restrict (Ioo 0 T))
       (volume.restrict (Ioo 0 T)) := by
-    have := (Measure.measurePreserving_sub_left (volume : Measure ℝ) T).restrict_preimage
-      (measurableSet_Ioo (a := 0) (b := T))
-    simpa using this
+    simpa using measurePreserving_add_sub_Ioo 0 T
   have h0 : (0 : ℝ) ∈ Icc 0 T := left_mem_Icc.2 hT.le
   have h1 : T ∈ Icc 0 T := right_mem_Icc.2 hT.le
   have key := hu.inner_continuousRep_eq hT (memW_reverse hv) h0 h1

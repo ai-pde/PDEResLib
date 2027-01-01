@@ -1,5 +1,6 @@
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.DeGiorgi.Regularity
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Moser.DecayInTime
+import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Moser.ReverseHolder
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Nash.GlobalEnergy
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Nash
 
@@ -51,30 +52,21 @@ private theorem exists_nash_sq (d : ℕ+) :
       ∫⁻ x, ENNReal.ofReal (f x) ≤ ENNReal.ofReal M →
       (∫ x, f x ^ 2) ^ (1 + 2 / (d : ℝ)) ≤ K * (M ^ 2) ^ (2 / (d : ℝ)) * ∫ x, ‖Df x‖ ^ 2 := by
   have hd : 0 < (d : ℝ) := by exact_mod_cast d.pos
-  have hne : Nontrivial (EuclideanSpace ℝ (Fin d)) :=
-    Module.finrank_pos_iff.1 (by rw [finrank_euclideanSpace_fin]; exact d.pos : 0 < Module.finrank ℝ
-      (EuclideanSpace ℝ (Fin d)))
-  have hβ : 0 < volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1) :=
-    ENNReal.toReal_pos (measure_ball_pos volume _ one_pos).ne' measure_ball_lt_top.ne
+  have hβ : 0 < volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1)  := volume_real_ball_pos d
   set K : ℝ := 2 ^ (1 + 2 / (d : ℝ)) *
     volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1) ^ (-(1 / (d : ℝ))) with hK
   have hK0 : 0 < K := by positivity
   refine ⟨K ^ 2, by positivity, fun f Df M hM hf0 hf hDf hfM ↦ ?_⟩
   have hf2 : MemLp f 2 volume := by simpa using hf.memLp
   have hD2 : MemLp (weakFDeriv volume ⊤ f) 2 volume := by simpa using hf.memLp_weakFDeriv le_rfl
-  have e1 : eLpNorm f 1 volume = ∫⁻ x, ENNReal.ofReal (f x) := by
+  have e1 : eLpNorm f 1 volume ≤ ENNReal.ofReal M := by
     rw [eLpNorm_one_eq_lintegral_eNorm hf2.aestronglyMeasurable]
-    exact lintegral_congr fun x ↦ Real.eNorm_of_nonneg (hf0 x)
-  have hf1 : MemLp f 1 volume := by
-    rw [memLp_one_iff_integrable]
-    refine ⟨hf2.aestronglyMeasurable, ?_⟩
-    rw [hasFiniteIntegral_iff_ofReal (.of_forall hf0)]
-    exact hfM.trans_lt ENNReal.ofReal_lt_top
+    exact (lintegral_congr fun x ↦ Real.eNorm_of_nonneg (hf0 x)).trans_le hfM
+  have hf1 : MemLp f 1 volume :=
+    (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 (e1.trans_lt ENNReal.ofReal_lt_top)
   have h := eLpNorm_two_rpow_le_nash hf hf1
   rw [finrank_euclideanSpace_fin, ← hK] at h
-  have h1 : (eLpNorm f 1 volume).toReal ≤ M := by
-    rw [e1]
-    exact ENNReal.toReal_le_of_le_ofReal hM hfM
+  have h1 := ENNReal.toReal_le_of_le_ofReal hM e1
   have h2 : (eLpNorm f 2 volume).toReal ^ 2 = ∫ x, f x ^ 2 := by
     rw [toReal_eLpNorm_two_sq hf2]
     simp
@@ -96,6 +88,61 @@ private theorem exists_nash_sq (d : ℕ+) :
         rw [← Real.rpow_natCast M 2, ← Real.rpow_mul hM, mul_comm ((2 : ℕ) : ℝ), Real.rpow_mul hM,
           Real.rpow_natCast]
         ring
+
+/-- A lower bound `a ≤ ∫ g(t, x) dx` for almost every `t ∈ (t₁, t₂]` gives
+`(t₂ − t₁) a ≤ ∫∫ g` over `(t₁, t₂] × ℝᵈ`. -/
+private theorem sub_mul_le_setIntegral_prod {g : ℝ × EuclideanSpace ℝ (Fin d) → ℝ} {t₁ t₂ a : ℝ}
+    (hg : IntegrableOn g (Ioc t₁ t₂ ×ˢ univ)) (h12 : t₁ ≤ t₂)
+    (h : ∀ᵐ t ∂volume.restrict (Ioc t₁ t₂), a ≤ ∫ x, g (t, x)) :
+    (t₂ - t₁) * a ≤ ∫ z in Ioc t₁ t₂ ×ˢ univ, g z := by
+  rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict, Measure.restrict_univ] at hg
+  rw [Measure.volume_eq_prod, ← Measure.prod_restrict, Measure.restrict_univ, integral_prod _ hg]
+  have h1 := integral_mono_ae (integrable_const a) hg.integral_prod_left h
+  rwa [setIntegral_const, Real.volume_real_Ioc_of_le h12, smul_eq_mul] at h1
+
+/-- The constants of Nash's decay estimate: a bound of `Y^{1/D}` as a bound of `Y`. -/
+private theorem le_mul_rpow_of_rpow_le {Y M K lam p D τ : ℝ} (hY : 0 ≤ Y) (hM : 0 < M) (hK : 0 < K)
+    (hlam : 0 < lam) (hD : 0 ≤ D) (hpD : p * D = 1) (hq : 0 < 1 - (2 : ℝ) ^ (-p)) (hτ : 0 < τ)
+    (h : Y ^ p ≤ 2 / (2 * lam / (K * (M ^ 2) ^ p) * (1 - 2 ^ (-p)) * τ)) :
+    Y ≤ (K / (lam * (1 - 2 ^ (-p)))) ^ D * M ^ 2 * τ ^ (-D) := by
+  calc Y = (Y ^ p) ^ D := by rw [← Real.rpow_mul hY, hpD, Real.rpow_one]
+    _ ≤ (2 / (2 * lam / (K * (M ^ 2) ^ p) * (1 - 2 ^ (-p)) * τ)) ^ D := by gcongr
+    _ = (K / (lam * (1 - 2 ^ (-p))) * (M ^ 2) ^ p * τ⁻¹) ^ D := by
+        congr 1
+        field_simp
+    _ = _ := by
+        rw [Real.mul_rpow (by positivity) (by positivity),
+          Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul (by positivity), hpD,
+          Real.rpow_one, Real.inv_rpow hτ.le, ← Real.rpow_neg hτ.le]
+
+/-- **The differential inequality in integrated form**: if `y^{1+p} ≤ k ∫ |G(t, ·)|²` for almost
+every `t`, and `y(t₂) + 2 lam ∫∫ |G|² ≤ y(t₁)`, then `y(t₂) + (2 lam/k) y(t₂)^{1+p} (t₂ − t₁) ≤
+y(t₁)`, as `y` is nonincreasing. -/
+private theorem add_rpow_mul_le_of_energy {T₀ T₁ lam k p : ℝ} (hlam : 0 < lam) (hk : 0 < k)
+    (hp : 0 < p) {S : Set ℝ} {y : ℝ → ℝ}
+    {G : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ}
+    (hG : IntegrableOn (fun z ↦ ‖G z‖ ^ 2) (Ioo T₀ T₁ ×ˢ univ)) (hy : ∀ t, 0 ≤ y t)
+    (hS : ∀ᵐ t ∂volume.restrict (Ioo T₀ T₁), t ∈ S) (hST : S ⊆ Ioo T₀ T₁)
+    (hslice : ∀ᵐ t ∂volume.restrict (Ioo T₀ T₁), y t ^ (1 + p) ≤ k * ∫ x, ‖G (t, x)‖ ^ 2)
+    (hle : ∀ t₁ ∈ S, ∀ t₂ ∈ S, t₁ ≤ t₂ →
+      y t₂ + 2 * lam * ∫ z in Ioc t₁ t₂ ×ˢ univ, ‖G z‖ ^ 2 ≤ y t₁) :
+    ∀ t₁ ∈ S, ∀ t₂ ∈ S, t₁ ≤ t₂ → y t₂ + 2 * lam / k * y t₂ ^ (1 + p) * (t₂ - t₁) ≤ y t₁ := by
+  intro t₁ h1 t₂ h2 h12
+  have hsub : Ioc t₁ t₂ ⊆ Ioo T₀ T₁ := fun t ht ↦
+    ⟨(hST h1).1.trans ht.1, ht.2.trans_lt (hST h2).2⟩
+  have h3 : (t₂ - t₁) * (k⁻¹ * y t₂ ^ (1 + p)) ≤ ∫ z in Ioc t₁ t₂ ×ˢ univ, ‖G z‖ ^ 2 := by
+    refine sub_mul_le_setIntegral_prod (hG.mono_set (prod_mono hsub Subset.rfl)) h12 ?_
+    filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hslice,
+      ae_restrict_of_ae_restrict_of_subset hsub hS, ae_restrict_mem measurableSet_Ioc]
+      with t h4 h5 h6
+    have h7 : y t₂ ≤ y t := (le_add_of_nonneg_right (mul_nonneg (by positivity)
+      (integral_nonneg fun z ↦ sq_nonneg _))).trans (hle t h5 t₂ h2 h6.2)
+    rw [inv_mul_le_iff₀ hk]
+    exact (Real.rpow_le_rpow (hy _) h7 (by positivity)).trans h4
+  refine (add_le_add_right ?_ _).trans (hle t₁ h1 t₂ h2 h12)
+  calc 2 * lam / k * y t₂ ^ (1 + p) * (t₂ - t₁)
+      = 2 * lam * ((t₂ - t₁) * (k⁻¹ * y t₂ ^ (1 + p))) := by ring
+    _ ≤ _ := by gcongr
 
 /-- **Nash's decay estimate**: if `∂ₜu − ∇·(A ∇u) ≤ 0` on `(T₀, T₁) × ℝᵈ` and `∫ u₊(t) ≤ M` for
 almost every `t`, then `∫ u₊(t)² ≤ C M² (t − T₀)^{−d/2}`. There is no condition on the size of `u`
@@ -124,7 +171,7 @@ theorem exists_integral_sq_le_of_isWeakSubsolution (d : ℕ+) {lam : ℝ} (hlam 
   set Dw := {z | 0 < u z}.indicator Du
   set y : ℝ → ℝ := fun t ↦ ∫ x, max (u (t, x)) 0 ^ 2 with hy
   have hy0 (t : ℝ) : 0 ≤ y t := integral_nonneg fun x ↦ sq_nonneg _
-  have hDi : IntegrableOn (fun z ↦ ‖Dw z‖ ^ 2) (Ioo T₀ T₁ ×ˢ univ) (volume.prod volume) :=
+  have hDi : IntegrableOn (fun z ↦ ‖Dw z‖ ^ 2) (Ioo T₀ T₁ ×ˢ univ) :=
     hw.memLp_deriv.norm.integrable_sq
   -- Nash's inequality on almost every slice
   have hslice : ∀ᵐ t ∂volume.restrict (Ioo T₀ T₁),
@@ -132,9 +179,6 @@ theorem exists_integral_sq_le_of_isWeakSubsolution (d : ℕ+) {lam : ℝ} (hlam 
     filter_upwards [hw.ae_memWkp, hmass] with t h1 h2
     refine hnash _ _ M hM (fun x ↦ le_max_right _ _) h1.1 (by simpa using h1.2) ?_
     simpa only [ENNReal.ofReal_max, ENNReal.ofReal_zero, max_eq_left (zero_le)] using h2
-  have hyle (t₁ t₂ : ℝ) (h1 : t₁ ∈ S) (h2 : t₂ ∈ S) (h12 : t₁ ≤ t₂) : y t₂ ≤ y t₁ := by
-    refine (le_add_of_nonneg_right ?_).trans (hle t₁ h1 t₂ h2 h12)
-    exact mul_nonneg (by positivity) (integral_nonneg fun z ↦ sq_nonneg _)
   rcases hM.eq_or_lt with rfl | hM0
   · filter_upwards [hS, hslice] with t ht h1
     refine ⟨hSi t ht, le_of_eq ?_⟩
@@ -142,66 +186,16 @@ theorem exists_integral_sq_le_of_isWeakSubsolution (d : ℕ+) {lam : ℝ} (hlam 
     have h2 : y t ^ (1 + p) = 0 := le_antisymm h1 (Real.rpow_nonneg (hy0 t) _)
     rw [zero_pow two_ne_zero, mul_zero, zero_mul]
     exact ((Real.rpow_eq_zero (hy0 t) (by positivity)).1 h2)
-  set c : ℝ := 2 * lam / (K * (M ^ 2) ^ p) with hc
-  have hc0 : 0 < c := by positivity
-  -- the differential inequality in integrated form
-  have key : ∀ t₁ ∈ S, ∀ t₂ ∈ S, t₁ ≤ t₂ → y t₂ + c * y t₂ ^ (1 + p) * (t₂ - t₁) ≤ y t₁ := by
-    intro t₁ h1 t₂ h2 h12
-    have hsub : Ioc t₁ t₂ ⊆ Ioo T₀ T₁ := fun t ht ↦
-      ⟨(hST h1).1.trans ht.1, ht.2.trans_lt (hST h2).2⟩
-    have hDi' := hDi.mono_set (prod_mono hsub (Subset.refl univ))
-    have e : ∫ z in Ioc t₁ t₂ ×ˢ univ, ‖Dw z‖ ^ 2 = ∫ t in Ioc t₁ t₂, ∫ x, ‖Dw (t, x)‖ ^ 2 := by
-      rw [Measure.volume_eq_prod, setIntegral_prod _ hDi']
-      simp only [Measure.restrict_univ]
-    have hint : IntegrableOn (fun t ↦ ∫ x, ‖Dw (t, x)‖ ^ 2) (Ioc t₁ t₂) := by
-      rw [IntegrableOn, ← Measure.prod_restrict, Measure.restrict_univ] at hDi'
-      exact hDi'.integral_prod_left
-    have h3 : ∫ _ in Ioc t₁ t₂, (K * (M ^ 2) ^ p)⁻¹ * y t₂ ^ (1 + p) ≤
-        ∫ t in Ioc t₁ t₂, ∫ x, ‖Dw (t, x)‖ ^ 2 := by
-      refine setIntegral_mono_ae_restrict (integrableOn_const measure_Ioc_lt_top.ne) hint ?_
-      filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hslice,
-        ae_restrict_of_ae_restrict_of_subset hsub hS, ae_restrict_mem measurableSet_Ioc]
-        with t h4 h5 h6
-      rw [inv_mul_le_iff₀ (by positivity)]
-      exact (Real.rpow_le_rpow (hy0 _) (hyle t t₂ h5 h2 h6.2) (by positivity)).trans h4
-    rw [setIntegral_const, Real.volume_real_Ioc_of_le h12, smul_eq_mul, ← e] at h3
-    refine le_trans ?_ (hle t₁ h1 t₂ h2 h12)
-    refine add_le_add_right ?_ _
-    calc c * y t₂ ^ (1 + p) * (t₂ - t₁)
-        = 2 * lam * ((t₂ - t₁) * ((K * (M ^ 2) ^ p)⁻¹ * y t₂ ^ (1 + p))) := by
-          rw [hc]
-          ring
-      _ ≤ _ := by gcongr
+  have hc0 : 0 < K * (M ^ 2) ^ p := by positivity
   filter_upwards [hS] with t ht
   refine ⟨hSi t ht, ?_⟩
   have htT := (hST ht).1
-  have ht0 : 0 < t - T₀ := sub_pos.2 htT
-  have h1 := rpow_le_of_forall_add_rpow_mul_le htT hc0 hp0
+  have h1 := rpow_le_of_forall_add_rpow_mul_le htT (by positivity) hp0
     (ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo_right (hST ht).2.le) hS) ht
-    (fun s _ ↦ hy0 s) fun t₁ h1 t₂ h2 _ h12 _ ↦ key t₁ h1 t₂ h2 h12
-  have hpd : p * ((d : ℝ) / 2) = 1 := by
-    rw [hp]
-    field_simp
-  calc y t = (y t ^ p) ^ ((d : ℝ) / 2) := by rw [← Real.rpow_mul (hy0 t), hpd, Real.rpow_one]
-    _ ≤ (2 / (c * (1 - 2 ^ (-p)) * (t - T₀))) ^ ((d : ℝ) / 2) :=
-        Real.rpow_le_rpow (Real.rpow_nonneg (hy0 t) _) h1 (by positivity)
-    _ = (K / (lam * (1 - 2 ^ (-p))) * (M ^ 2) ^ p * (t - T₀)⁻¹) ^ ((d : ℝ) / 2) := by
-        congr 1
-        rw [hc]
-        field_simp
-    _ = _ := by
-        rw [Real.mul_rpow (by positivity) (by positivity),
-          Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul (by positivity), hpd,
-          Real.rpow_one, Real.inv_rpow ht0.le, ← Real.rpow_neg ht0.le]
-
-/-- The volume of a backward cylinder. -/
-private theorem volume_cylinder (z : ℝ × EuclideanSpace ℝ (Fin d)) {R : ℝ} (hR : 0 < R) :
-    volume (cylinder z R) = ENNReal.ofReal
-      (R ^ 2 * (R ^ (d : ℕ) * volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1))) := by
-  rw [cylinder, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioc,
-    Measure.addHaar_ball volume z.2 hR.le, finrank_euclideanSpace_fin, sub_sub_cancel,
-    ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
-    ofReal_measureReal measure_ball_lt_top.ne]
+    (fun s _ ↦ hy0 s) fun t₁ h1 t₂ h2 _ h12 _ ↦
+      add_rpow_mul_le_of_energy hlam hc0 hp0 hDi hy0 hS hST hslice hle t₁ h1 t₂ h2 h12
+  exact le_mul_rpow_of_rpow_le (hy0 t) hM0 hK hlam (by positivity)
+    (by rw [hp]; field_simp) hq (sub_pos.2 htT) h1
 
 /-- The mean of `u₊²` over a cylinder, when its integral over almost every slice is at most `Y`. -/
 theorem setLAverage_cylinder_le {u : ℝ × EuclideanSpace ℝ (Fin d) → ℝ}
@@ -212,8 +206,7 @@ theorem setLAverage_cylinder_le {u : ℝ × EuclideanSpace ℝ (Fin d) → ℝ}
     ⨍⁻ y in cylinder z R, ENNReal.ofReal (max (u y - 0) 0 ^ 2) ≤
       ENNReal.ofReal (Y / volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1) *
         (R ^ (d : ℕ))⁻¹) := by
-  have hβ : 0 < volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1) :=
-    ENNReal.toReal_pos (measure_ball_pos volume _ one_pos).ne' measure_ball_lt_top.ne
+  have hβ : 0 < volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1)  := volume_real_ball_pos d
   have h1 : ∫⁻ y in cylinder z R, ENNReal.ofReal (max (u y - 0) 0 ^ 2) ≤
       ENNReal.ofReal (R ^ 2 * Y) := by
     calc ∫⁻ y in cylinder z R, ENNReal.ofReal (max (u y - 0) 0 ^ 2)
@@ -231,11 +224,13 @@ theorem setLAverage_cylinder_le {u : ℝ × EuclideanSpace ℝ (Fin d) → ℝ}
       _ = _ := by
           rw [setLIntegral_const, Real.volume_Ioc, sub_sub_cancel, mul_comm,
             ENNReal.ofReal_mul (by positivity)]
-  rw [setLAverage_eq, volume_cylinder z hR]
+  rw [setLAverage_eq, volume_cylinder z hR, ← ofReal_measureReal measure_ball_lt_top.ne,
+    ← ENNReal.ofReal_mul (by positivity)]
   refine (ENNReal.div_le_div_right h1 _).trans_eq ?_
   rw [← ENNReal.ofReal_div_of_pos (by positivity)]
   congr 1
   field_simp
+  ring
 
 /-- The square root of the mean of `u₊²` over a cylinder, when its integral over almost every slice
 is at most `Y`. -/
@@ -274,6 +269,23 @@ theorem ae_slab_of_ae_cylinder {T₀ T₁ : ℝ} {P : ℝ × EuclideanSpace ℝ 
     ring
   · linarith
 
+/-- The constants of the pointwise decay: `√(C₁ M² a^{−δ}/β) √(a^{−δ}) ≤ √(C₁/β) 2^δ M τ^{−δ}` for
+`0 < τ ≤ 2a`. -/
+private theorem sqrt_mul_sqrt_rpow_le {C₁ β M a δ τ : ℝ} (hC₁ : 0 < C₁) (hβ : 0 < β) (hM : 0 ≤ M)
+    (ha : 0 < a) (hδ : 0 ≤ δ) (hτ : 0 < τ) (hτa : τ ≤ 2 * a) :
+    √(C₁ * M ^ 2 * a ^ (-δ) / β) * √(a ^ (-δ)) ≤ √(C₁ / β) * 2 ^ δ * M * τ ^ (-δ) := by
+  have h1 : a ^ (-δ) ≤ 2 ^ δ * τ ^ (-δ) := by
+    calc a ^ (-δ) ≤ (τ / 2) ^ (-δ) :=
+          Real.rpow_le_rpow_of_nonpos (by positivity) (by linarith) (neg_nonpos.2 hδ)
+      _ = _ := by
+          rw [Real.div_rpow hτ.le zero_le_two, Real.rpow_neg zero_le_two, div_inv_eq_mul, mul_comm]
+  calc √(C₁ * M ^ 2 * a ^ (-δ) / β) * √(a ^ (-δ)) = √(C₁ / β) * M * a ^ (-δ) := by
+        rw [show C₁ * M ^ 2 * a ^ (-δ) / β = C₁ / β * M ^ 2 * a ^ (-δ) by ring,
+          Real.sqrt_mul (by positivity), Real.sqrt_mul (by positivity), Real.sqrt_sq hM, mul_assoc,
+          Real.mul_self_sqrt (by positivity)]
+    _ ≤ √(C₁ / β) * M * (2 ^ δ * τ ^ (-δ)) := by gcongr
+    _ = _ := by ring
+
 /-- **The pointwise decay of subsolutions of bounded mass**: if `∂ₜu − ∇·(A ∇u) ≤ 0` on
 `(T₀, T₁) × ℝᵈ` and `∫ u₊(t) ≤ M` for almost every `t`, then `u(t, x) ≤ C M (t − T₀)^{−d/2}` almost
 everywhere. The constant depends only on the dimension and the ellipticity constants. -/
@@ -290,8 +302,7 @@ theorem exists_ae_le_rpow_of_isWeakSubsolution (d : ℕ+) {lam : ℝ} (hlam : 0 
   obtain ⟨C₁, hC₁, hL2⟩ := exists_integral_sq_le_of_isWeakSubsolution d hlam
   obtain ⟨C₂, hC₂, hbd⟩ := exists_ae_le_of_isWeakSubsolution d hlam Lam 0
   set β := volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1) with hβd
-  have hβ : 0 < β :=
-    ENNReal.toReal_pos (measure_ball_pos volume _ one_pos).ne' measure_ball_lt_top.ne
+  have hβ : 0 < β  := volume_real_ball_pos d
   have hd : 0 < (d : ℝ) := by exact_mod_cast d.pos
   refine ⟨C₂ * √(C₁ / β) * 2 ^ ((d : ℝ) / 2), by positivity,
     fun T₀ T₁ A u Du M hu hA hM hmass ↦ ?_⟩
@@ -307,11 +318,8 @@ theorem exists_ae_le_rpow_of_isWeakSubsolution (d : ℕ+) {lam : ℝ} (hlam : 0 
   have hsub : Ioc (z.1 - R ^ 2) z.1 ⊆ Ioo T₀ T₁ := fun t ht ↦
     ⟨by linarith [ht.1], by linarith [ht.2]⟩
   have hRd : (R ^ (d : ℕ))⁻¹ = a ^ (-((d : ℝ) / 2)) := by
-    rw [Real.rpow_neg ha0.le, ← hR2, ← Real.rpow_natCast R 2, ← Real.rpow_mul hR0.le,
-      ← Real.rpow_natCast]
-    congr 2
-    push_cast
-    ring
+    rw [Real.rpow_neg ha0.le, Real.rpow_div_two_eq_sqrt _ ha0.le, ha, Real.sqrt_sq hR0.le,
+      Real.rpow_natCast]
   have h2 := laverage_cylinder_le (u := u) (z := z) (Y := C₁ * M ^ 2 * a ^ (-((d : ℝ) / 2))) hR0
     (by positivity) (hum.mono_measure (Measure.restrict_mono (prod_mono hsub Subset.rfl)
       le_rfl)) (by
@@ -330,21 +338,10 @@ theorem exists_ae_le_rpow_of_isWeakSubsolution (d : ℕ+) {lam : ℝ} (hlam : 0 
     rw [div_pow, hR2] at this
     linarith
   rw [zero_add]
-  calc _ ≤ C₂ * (√(C₁ * M ^ 2 * a ^ (-((d : ℝ) / 2)) / β) * √(R ^ (d : ℕ))⁻¹) := by gcongr
-    _ = C₂ * √(C₁ / β) * M * a ^ (-((d : ℝ) / 2)) := by
-        have e : C₁ * M ^ 2 * a ^ (-((d : ℝ) / 2)) / β =
-            C₁ / β * M ^ 2 * a ^ (-((d : ℝ) / 2)) := by ring
-        rw [hRd, e, Real.sqrt_mul (by positivity), Real.sqrt_mul (by positivity),
-          Real.sqrt_sq hM]
-        have := Real.mul_self_sqrt (Real.rpow_nonneg ha0.le (-((d : ℝ) / 2)))
-        linear_combination C₂ * √(C₁ / β) * M * this
-    _ ≤ C₂ * √(C₁ / β) * M * ((y.1 - T₀) / 2) ^ (-((d : ℝ) / 2)) := by
-        gcongr ?_ * ?_
-        exact Real.rpow_le_rpow_of_nonpos (by positivity) (by linarith)
-          (neg_nonpos.2 (by positivity))
-    _ = _ := by
-        rw [Real.div_rpow h7.le zero_le_two, Real.rpow_neg zero_le_two, div_inv_eq_mul]
-        ring
+  rw [hRd] at h2
+  refine (mul_le_mul_of_nonneg_left (h2.trans (sqrt_mul_sqrt_rpow_le hC₁ hβ hM ha0 (by positivity)
+    h7 (by linarith))) hC₂.le).trans_eq ?_
+  ring
 
 /-- **The bound from `L¹` to `L^∞`**: a weak solution of `∂ₜu − ∇·(A ∇u) = 0` on `(T₀, T₁) × ℝᵈ`
 satisfies `|u(t, x)| ≤ C (t − s)^{−d/2} ∫ |u(s)|` for almost all `(t, x)` with `t > s`, for almost

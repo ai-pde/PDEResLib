@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Leibniz
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.KernelBounds
 
 /-!
 # Nonnegative test functions
@@ -16,7 +16,7 @@ functions such as `η² (u − k)₊`.
 
 ## Implementation notes
 
-The approximations are `χ (ρ_ε ⋆ g)`: mollification keeps the sign, and the cutoff keeps the
+The approximations are `ρ_ε ⋆ (χ g)`: mollification keeps the sign, and for small `ε` it keeps the
 support inside `Ω`.
 
 ## References
@@ -48,80 +48,33 @@ theorem exists_testFunction_nonneg_tendsto (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hg 
       Tendsto (fun n ↦ eLpNorm (fun x ↦ φ n x - χ x * g x) p (μ.restrict Ω)) atTop (𝓝 0) ∧
       Tendsto (fun n ↦ eLpNorm (fun x ↦ fderiv ℝ (φ n) x -
         weakFDeriv μ Ω (fun x ↦ χ x * g x) x) p (μ.restrict Ω)) atTop (𝓝 0) := by
-  set ρ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
-  have hρ : Tendsto (fun n ↦ (ρ n).rOut) atTop (𝓝 0) :=
-    tendsto_bumpOfRadius_one_div_rOut E
-  set G : ℕ → E → ℝ := fun n ↦ (ρ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g
-  have hGs (n : ℕ) : ContDiff ℝ ∞ (G n) := hg.contDiff_normed_convolution hp (ρ n)
-  have hG0 (n : ℕ) (x : E) : 0 ≤ G n x :=
-    integral_nonneg fun t ↦ mul_nonneg ((ρ n).nonneg_normed t) (hg0 _)
-  have hD := hg.hasWeakFDeriv_weakFDeriv le_rfl
-  set Dg := weakFDeriv μ ⊤ g
-  have hgL : MemLp g p μ := by simpa using hg.memLp
-  have hDL : MemLp Dg p μ := by simpa using hg.memLp_weakFDeriv le_rfl
-  have hGD (n : ℕ) (x : E) : fderiv ℝ (G n) x =
-      ((ρ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] Dg) x :=
-    hD.fderiv_normed_convolution (ρ n) (by simp)
-  have h0 : Tendsto (fun n ↦ eLpNorm (G n - g) p μ) atTop (𝓝 0) :=
-    tendsto_eLpNorm_normed_convolution_sub hρ hp hp' hgL
-  have h1 : Tendsto (fun n ↦ eLpNorm (fderiv ℝ (G n) - Dg) p μ) atTop (𝓝 0) := by
-    refine (tendsto_eLpNorm_normed_convolution_sub hρ hp hp' hDL).congr fun n ↦ ?_
-    rw [← funext (hGD n)]
-  have hχ1 : ContDiff ℝ 1 χ := hχ.of_le (by simp)
-  have hDχ : Continuous (fderiv ℝ χ) := hχ1.continuous_fderiv one_ne_zero
-  obtain ⟨M, hM⟩ := hχc.exists_bound_of_continuous hχ.continuous
-  obtain ⟨M', hM'⟩ := (hχc.fderiv ℝ).exists_bound_of_continuous hDχ
-  have hGm (n : ℕ) : AEStronglyMeasurable (G n - g) (μ.restrict Ω) :=
-    ((hGs n).continuous.aestronglyMeasurable.sub hgL.aestronglyMeasurable).restrict
-  have hDm (n : ℕ) : AEStronglyMeasurable (fderiv ℝ (G n) - Dg) (μ.restrict Ω) :=
-    (((hGs n).continuous_fderiv (by simp)).aestronglyMeasurable.sub
-      hDL.aestronglyMeasurable).restrict
-  have hzero {a b : ℕ → ℝ≥0∞} {c : ℝ≥0∞} (hc : c ≠ ⊤) (ha : Tendsto a atTop (𝓝 0))
-      (hb : ∀ n, b n ≤ c * a n) : Tendsto b atTop (𝓝 0) :=
-    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      (by simpa using ENNReal.Tendsto.const_mul ha (.inr hc)) (fun _ ↦ zero_le) hb
-  have hA : Tendsto (fun n ↦ eLpNorm (fun x ↦ χ x * (G n - g) x) p (μ.restrict Ω)) atTop
-      (𝓝 0) := by
-    refine hzero (c := ENNReal.ofReal M) ENNReal.ofReal_ne_top h0 fun n ↦ ?_
-    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-      (hχ.continuous.aestronglyMeasurable.mul (hGm n)) (ae_of_all _ fun x ↦ ?_) p).trans
-      (mul_le_mul_right (eLpNorm_mono_measure _ Measure.restrict_le_self) _)
-    rw [Pi.mul_apply, norm_mul]
-    exact mul_le_mul_of_nonneg_right (hM x) (norm_nonneg _)
-  have hB : Tendsto (fun n ↦ eLpNorm (fun x ↦ χ x • (fderiv ℝ (G n) - Dg) x) p
-      (μ.restrict Ω)) atTop (𝓝 0) := by
-    refine hzero (c := ENNReal.ofReal M) ENNReal.ofReal_ne_top h1 fun n ↦ ?_
-    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-      (hχ.continuous.aestronglyMeasurable.smul (hDm n)) (ae_of_all _ fun x ↦ ?_) p).trans
-      (mul_le_mul_right (eLpNorm_mono_measure _ Measure.restrict_le_self) _)
-    rw [Pi.smul_apply', norm_smul]
-    exact mul_le_mul_of_nonneg_right (hM x) (norm_nonneg _)
-  have hC : Tendsto (fun n ↦ eLpNorm (fun x ↦ (G n - g) x • fderiv ℝ χ x) p
-      (μ.restrict Ω)) atTop (𝓝 0) := by
-    refine hzero (c := ENNReal.ofReal M') ENNReal.ofReal_ne_top h0 fun n ↦ ?_
-    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-      ((hGm n).smul hDχ.aestronglyMeasurable) (ae_of_all _ fun x ↦ ?_) p).trans
-      (mul_le_mul_right (eLpNorm_mono_measure _ Measure.restrict_le_self) _)
-    rw [Pi.smul_apply', norm_smul, mul_comm]
-    exact mul_le_mul_of_nonneg_right (hM' x) (norm_nonneg _)
-  refine ⟨fun n ↦ ⟨fun x ↦ χ x * G n x, hχ.mul (hGs n), hχc.mul_right,
-    (tsupport_mul_subset_left).trans hχΩ⟩, fun n x ↦ mul_nonneg (hχ0 x) (hG0 n x), ?_, ?_⟩
-  · refine hA.congr fun n ↦ ?_
-    congr 1
-    funext x
-    exact mul_sub _ _ _
-  · have hW := (hD.mono (le_top : Ω ≤ ⊤)).weakFDeriv_smul_of_contDiffOn hχ1.contDiffOn
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      (by simpa using hB.add hC) (fun _ ↦ zero_le) fun n ↦ ?_
-    refine (eLpNorm_congr_ae ?_).trans_le (eLpNorm_add_le hp)
-    filter_upwards [hW] with x hx
-    have hf : fderiv ℝ (fun x ↦ χ x * G n x) x = χ x • fderiv ℝ (G n) x + G n x • fderiv ℝ χ x :=
-      fderiv_fun_mul (hχ1.differentiable one_ne_zero x) ((hGs n).differentiable (by simp) x)
-    change fderiv ℝ (fun x ↦ χ x * G n x) x - _ = _
-    simp only [smul_eq_mul] at hx
-    rw [hf, hx]
-    ext v
-    simp
-    ring
+  have hh : MemWkp μ ⊤ p 1 fun x ↦ χ x * g x :=
+    MemWkp.contDiff_smul_of_hasCompactSupport (hχ.of_le (by simp)) hχc hg
+  have hhL : MemLp (fun x ↦ χ x * g x) p μ := by simpa using hh.memLp
+  have hD := hh.hasWeakFDeriv_weakFDeriv le_rfl
+  obtain ⟨δ, hδ, hsub⟩ := hχc.isCompact.exists_cthickening_subset_open Ω.isOpen hχΩ
+  have hmoll := tendsto_bumpOfRadius_one_div_rOut E
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hmoll.eventually (gt_mem_nhds hδ))
+  set ρ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / (((n + N : ℕ) : ℝ) + 1))
+  have hρ : Tendsto (fun n ↦ (ρ n).rOut) atTop (𝓝 0) := hmoll.comp (tendsto_add_atTop_nat N)
+  have hsupp (n : ℕ) : tsupport ((ρ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ]
+      fun x ↦ χ x * g x) ⊆ Metric.cthickening δ (tsupport χ) :=
+    closure_minimal ((support_normed_convolution_subset (ρ n) _).trans <|
+      (Metric.cthickening_mono (hN _ (Nat.le_add_left N n)).le _).trans <|
+        Metric.cthickening_subset_of_subset _ ((Function.support_mul_subset_left _ _).trans
+          subset_closure)) Metric.isClosed_cthickening
+  refine ⟨fun n ↦ ⟨_, hh.contDiff_normed_convolution hp (ρ n),
+    hχc.isCompact.cthickening.of_isClosed_subset (isClosed_tsupport _) (hsupp n),
+    (hsupp n).trans hsub⟩,
+    fun n x ↦ integral_nonneg fun t ↦ mul_nonneg ((ρ n).nonneg_normed t)
+      (mul_nonneg (hχ0 _) (hg0 _)),
+    tendsto_eLpNorm_mono_measure Measure.restrict_le_self
+      (tendsto_eLpNorm_normed_convolution_sub hρ hp hp' hhL), ?_⟩
+  refine (tendsto_eLpNorm_mono_measure Measure.restrict_le_self
+    (tendsto_eLpNorm_normed_convolution_sub hρ hp hp'
+      (by simpa using hh.memLp_weakFDeriv le_rfl))).congr fun n ↦ eLpNorm_congr_ae ?_
+  filter_upwards [(hD.mono (le_top : Ω ≤ ⊤)).weakFDeriv_ae_eq] with x hx
+  rw [hx, Pi.sub_apply, ← hD.fderiv_normed_convolution (ρ n) (by simp)]
+  rfl
 
 end EllipticRegularity

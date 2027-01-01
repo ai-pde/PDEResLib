@@ -73,31 +73,20 @@ theorem IsWeakSolution.sub (hu : IsWeakSolution U A b f F u) (hv : IsWeakSolutio
       weakFDeriv volume U u - weakFDeriv volume U v :=
     ((hu.1.hasWeakFDeriv_weakFDeriv le_rfl).sub
       (hv.1.hasWeakFDeriv_weakFDeriv le_rfl)).weakFDeriv_ae_eq
-  have e1 : (fun x ↦ A x (weakGrad U (u - v) x)) =ᵐ[volume.restrict (U : Set E)]
-      fun x ↦ A x (weakGrad U u x) - A x (weakGrad U v x) := by
-    filter_upwards [hD] with x hx
-    rw [weakGrad, hx, Pi.sub_apply, map_sub, map_sub]
-    rfl
-  have e2 : (fun x ↦ weakFDeriv volume U (u - v) x (b x)) =ᵐ[volume.restrict (U : Set E)]
-      fun x ↦ weakFDeriv volume U u x (b x) - weakFDeriv volume U v x (b x) := by
-    filter_upwards [hD] with x hx
-    rw [hx, Pi.sub_apply, sub_apply]
-  refine (isWeakSolution_iff_integral_eq_zero (hu.1.sub hv.1)
-    (Integrable.congr (Integrable.sub hPu hPv) e1.symm) (Integrable.sub hF hG)
-    (Integrable.congr (Integrable.sub hbu hbv) e2.symm) (Integrable.sub hf hg)).2 fun φ ↦ ?_
-  have h1 := (isWeakSolution_iff_integral_eq_zero hu.1 hPu hF hbu hf).1 hu φ
-  have h2 := (isWeakSolution_iff_integral_eq_zero hv.1 hPv hG hbv hg).1 hv φ
-  have i1 := integrableOn_pairing (Integrable.sub hPu hF) (Integrable.sub hbu hf) φ.contDiff
-    φ.hasCompactSupport
-  have i2 := integrableOn_pairing (Integrable.sub hPv hG) (Integrable.sub hbv hg) φ.contDiff
-    φ.hasCompactSupport
-  rw [← sub_zero (0 : ℝ)]
-  nth_rewrite 1 [← h1]
-  rw [← h2]
-  refine Eq.trans (integral_congr_ae ?_) (integral_sub i1 i2)
-  filter_upwards [e1, e2] with x hx1 hx2
-  rw [hx1, hx2]
-  simp only [Pi.sub_apply, map_sub]
-  ring
+  refine ⟨hu.1.sub hv.1, fun φ ↦ ?_⟩
+  have hi {P : E → E} {q : E → ℝ} (hP : IntegrableOn P U) (hq : IntegrableOn q U) :=
+    integrableOn_pairing hP hq φ.contDiff φ.hasCompactSupport
+  have h1 : weakForm U A b (u - v) φ = weakForm U A b u φ - weakForm U A b v φ := by
+    rw [weakForm, weakForm, weakForm, ← integral_sub (hi hPu hbu) (hi hPv hbv)]
+    refine integral_congr_ae (hD.mono fun x hx ↦ ?_)
+    simp only [weakGrad, hx, Pi.sub_apply, map_sub, sub_apply]
+    ring
+  have h2 : dataForm U (f - g) (F - G) φ = dataForm U f F φ - dataForm U g G φ := by
+    simp only [dataForm, add_comm (_ * _)]
+    rw [← integral_sub (hi hF hf) (hi hG hg)]
+    refine integral_congr_ae (.of_forall fun x ↦ ?_)
+    simp only [Pi.sub_apply, map_sub]
+    ring
+  rw [h1, h2, hu.2 φ, hv.2 φ]
 
 end EllipticRegularity

@@ -114,21 +114,9 @@ theorem tendsto_clockAverage (ha : 0 < a) (hη : Continuous η) (hηc : HasCompa
   have h1 : clockAverage a η φ (0, x) = φ x • ∫ y, η y := by
     rw [clockAverage, boundedClock_zero, Real.sqrt_zero, scaledAverage_zero]
   rw [← h1]
-  have h2 := parabolicHolderBound_clockAverage ha hη hηc hφ hα hα1
-  set C := (∫ y, (1 + ‖y‖) * ‖η y‖) * N
-  refine tendsto_iff_norm_sub_tendsto_zero.2 ?_
-  have h3 : Tendsto (fun z : ℝ × E ↦ C * parabolicDist (0, x) z ^ α) (𝓝[Ioi 0 ×ˢ univ] (0, x))
-      (𝓝 0) := by
-    have h4 : Continuous fun z : ℝ × E ↦ C * parabolicDist (0, x) z ^ α :=
-      continuous_const.mul ((continuous_parabolicDist (0, x)).rpow_const fun _ ↦ Or.inr hα.le)
-    have h5 := h4.tendsto (0, x)
-    rw [parabolicDist_self, Real.zero_rpow hα.ne', mul_zero] at h5
-    exact h5.mono_left nhdsWithin_le_nhds
-  refine squeeze_zero' (.of_forall fun _ ↦ norm_nonneg _) ?_ h3
-  filter_upwards [self_mem_nhdsWithin] with z hz
-  rw [norm_sub_rev]
-  exact HolderBound.norm_sub_le (X := ParabolicSpace E) h2 (0, x) ⟨self_mem_Ici, mem_univ _⟩ z
-    ⟨(mem_Ioi.1 hz.1).le, mem_univ _⟩
+  exact (HolderBound.continuousOn (X := ParabolicSpace E)
+    (parabolicHolderBound_clockAverage ha hη hηc hφ hα hα1) hα (0, x)
+    ⟨self_mem_Ici, mem_univ _⟩).mono (prod_mono Ioi_subset_Ici_self Subset.rfl)
 
 /-- The function `w(t, x) = θ(t) ∫ φ(x − √θ(t) y) ρ(y) dy` with the **initial velocity** `φ`. -/
 def velocityLift (a : ℝ) (ρ φ : E → ℝ) (z : ℝ × E) : ℝ :=
@@ -202,29 +190,16 @@ private theorem exists_clock_bounds (ha : 0 < a) (hα : 0 ≤ α) (hα1 : α ≤
       exact abs_boundedClock_sub_le ha (mem_Ioi.1 ht).le (mem_Ioi.1 hs).le) univ
   have h2 : ParabolicHolderBound α (2 * √a + 1) (fun z : ℝ × E ↦ √(boundedClock a z.1))
       (Ioi 0 ×ˢ univ) := by
-    have h3 : ∀ t : ℝ, √(boundedClock a t) ≤ √a := fun t ↦
-      Real.sqrt_le_sqrt (boundedClock_lt ha t).le
-    refine ⟨by positivity, fun z _ ↦ ?_, fun y hy z hz ↦ ?_⟩
-    · rw [Real.norm_of_nonneg (Real.sqrt_nonneg _)]
-      linarith [h3 z.1, Real.sqrt_nonneg a]
-    · change |√(boundedClock a y.1) - √(boundedClock a z.1)| ≤
-        (2 * √a + 1) * parabolicDist y z ^ α
-      have h4 : |√(boundedClock a y.1) - √(boundedClock a z.1)| ≤ parabolicDist y z :=
-        ((abs_sqrt_sub_sqrt_le (boundedClock_pos ha hy.1).le (boundedClock_pos ha hz.1).le).trans
-          (Real.sqrt_le_sqrt (abs_boundedClock_sub_le ha (mem_Ioi.1 hy.1).le
-            (mem_Ioi.1 hz.1).le))).trans (le_max_left _ _)
-      have h5 := parabolicDist_nonneg y z
-      rcases le_total (parabolicDist y z) 1 with h6 | h6
-      · have h7 : parabolicDist y z ≤ parabolicDist y z ^ α := by
-          conv_lhs => rw [← Real.rpow_one (parabolicDist y z)]
-          exact Real.rpow_le_rpow_of_exponent_ge' h5 h6 hα hα1
-        have h8 := Real.rpow_nonneg h5 α
-        nlinarith [Real.sqrt_nonneg a]
-      · have h7 := Real.one_le_rpow h6 hα
-        have h8 : |√(boundedClock a y.1) - √(boundedClock a z.1)| ≤ √a :=
-          abs_le.2 ⟨by linarith [h3 z.1, Real.sqrt_nonneg (boundedClock a y.1)],
-            by linarith [h3 y.1, Real.sqrt_nonneg (boundedClock a z.1)]⟩
-        nlinarith [Real.sqrt_nonneg a]
+    have h4 : ∀ t : ℝ, |√(boundedClock a t)| ≤ √a := fun t ↦ by
+      rw [abs_of_nonneg (Real.sqrt_nonneg _)]
+      exact Real.sqrt_le_sqrt (boundedClock_lt ha t).le
+    refine ⟨by positivity, fun z _ ↦ (h4 z.1).trans (by linarith [Real.sqrt_nonneg a]),
+      fun y hy z hz ↦ le_add_mul_rpow_of_le hα hα1 (by positivity) zero_le_one
+        (parabolicDist_nonneg y z) ((abs_sub _ _).trans (by linarith [h4 y.1, h4 z.1])) fun _ ↦ ?_⟩
+    rw [one_mul]
+    exact ((abs_sqrt_sub_sqrt_le (boundedClock_pos ha hy.1).le (boundedClock_pos ha hz.1).le).trans
+      (Real.sqrt_le_sqrt (abs_boundedClock_sub_le ha (mem_Ioi.1 hy.1).le
+        (mem_Ioi.1 hz.1).le))).trans (le_max_left _ _)
   have h3 : ParabolicHolderBound α (2 * 1 + a⁻¹) (fun z : ℝ × E ↦ Real.exp (-(z.1 / a)))
       (Ioi 0 ×ˢ univ) := by
     refine parabolicHolderBound_comp_fst (p := fun t ↦ Real.exp (-(t / a))) hα hα1 (by positivity)
@@ -234,10 +209,8 @@ private theorem exists_clock_bounds (ha : 0 < a) (hα : 0 ≤ α) (hα1 : α ≤
     · refine (abs_exp_neg_sub_le (div_nonneg (mem_Ioi.1 ht).le ha.le)
         (div_nonneg (mem_Ioi.1 hs).le ha.le)).trans_eq ?_
       rw [← sub_div, abs_div, abs_of_pos ha, div_eq_inv_mul]
-  refine ⟨(2 * a + 1) + (2 * √a + 1) + (2 * 1 + a⁻¹),
-    HolderBound.mono (X := ParabolicSpace E) h1 Subset.rfl ?_,
-    HolderBound.mono (X := ParabolicSpace E) h2 Subset.rfl ?_,
-    HolderBound.mono (X := ParabolicSpace E) h3 Subset.rfl ?_⟩ <;>
+  refine ⟨(2 * a + 1) + (2 * √a + 1) + (2 * 1 + a⁻¹), h1.mono Subset.rfl ?_, h2.mono Subset.rfl ?_,
+    h3.mono Subset.rfl ?_⟩ <;>
   linarith [Real.sqrt_nonneg a, inv_pos.2 ha]
 
 /-- **The regularity**: the function belongs to `C^{2+α,1+α/2}((0, ∞) × E)`. -/
@@ -262,13 +235,12 @@ theorem exists_parabolicHolderTwoBound_velocityLift (ha : 0 < a) (hρ : ContDiff
     (hasCompactSupport_scaleKernel hρc) hφ hα hα1).mono hsub le_rfl
   have m0 : ParabolicHolderBound α _ (velocityLift a ρ φ) (Ioi 0 ×ˢ univ) :=
     ParabolicHolderBound.smul h1 k0
-  have m1 := HolderBound.congr (X := ParabolicSpace E) (ParabolicHolderBound.smul h2 k1)
+  have m1 := (ParabolicHolderBound.smul h2 k1).congr
     fun z hz ↦ spaceFDeriv_velocityLift ha hρ1 hρc hφc hz.1
-  have m2 := HolderBound.congr (X := ParabolicSpace E) k2
-    fun z hz ↦ spaceFDeriv_spaceFDeriv_velocityLift ha hρ hρc hφc hz.1
-  have m3 := HolderBound.congr (X := ParabolicSpace E) (ParabolicHolderBound.smul h3
-    (HolderBound.add (X := ParabolicSpace E) k0 (HolderBound.const_smul (X := ParabolicSpace E)
-      k3 (1 / 2)))) fun z hz ↦ (hasDerivAt_velocityLift ha hρ1 hρc hφ hα hz.1).deriv
+  have m2 := k2.congr fun z hz ↦ spaceFDeriv_spaceFDeriv_velocityLift ha hρ hρc hφc hz.1
+  have m3 := (ParabolicHolderBound.smul h3
+    (k0.add (k3.const_smul (1 / 2)))).congr fun z hz ↦
+      (hasDerivAt_velocityLift ha hρ1 hρc hφ hα hz.1).deriv
   obtain ⟨K, hK⟩ := ParabolicHolderTwoBound.exists_of_bounds m0 m1 m2 m3
   refine ⟨hK.isC21On hα hopen (fun z hz ↦
     (hasDerivAt_velocityLift ha hρ1 hρc hφ hα hz.1).differentiableAt) fun z hz ↦ ?_, K, hK⟩
@@ -294,9 +266,7 @@ theorem tendsto_velocityLift (ha : 0 < a) (hρ : ContDiff ℝ 2 ρ) (hρc : HasC
     have h1 : Continuous fun z : ℝ × E ↦ boundedClock a z.1 := by
       unfold boundedClock
       fun_prop
-    have h2 := h1.tendsto (0, x)
-    rw [boundedClock_zero] at h2
-    exact h2.mono_left nhdsWithin_le_nhds
+    exact (h1.tendsto' (0, x) 0 (boundedClock_zero a)).mono_left nhdsWithin_le_nhds
   have k0 := tendsto_clockAverage ha hρ.continuous hρc hφ hα hα1 x
   have k1 := tendsto_clockAverage ha hD1.continuous hDc hφ hα hα1 x
   have k2 := tendsto_clockAverage ha (hD1.continuous_fderiv one_ne_zero)
@@ -315,11 +285,9 @@ theorem tendsto_velocityLift (ha : 0 < a) (hρ : ContDiff ℝ 2 ρ) (hρc : HasC
     exact k2.congr' (hmem.mono fun z hz ↦
       (spaceFDeriv_spaceFDeriv_velocityLift ha hρ hρc hφc hz).symm)
   · have h1 : Tendsto (fun z : ℝ × E ↦ Real.exp (-(z.1 / a))) (𝓝[Ioi 0 ×ˢ univ] (0, x))
-        (𝓝 1) := by
-      have h2 : Continuous fun z : ℝ × E ↦ Real.exp (-(z.1 / a)) := by fun_prop
-      have h3 := h2.tendsto (0, x)
-      simp only [zero_div, neg_zero, Real.exp_zero] at h3
-      exact h3.mono_left nhdsWithin_le_nhds
+        (𝓝 1) :=
+      ((by fun_prop : Continuous fun z : ℝ × E ↦ Real.exp (-(z.1 / a))).tendsto' (0, x) 1
+        (by simp)).mono_left nhdsWithin_le_nhds
     have h2 := h1.smul (k0.add (k3.const_smul (1 / 2 : ℝ)))
     rw [smul_zero, add_zero, one_smul] at h2
     exact h2.congr' (hmem.mono fun z hz ↦ (hasDerivAt_velocityLift ha hρ' hρc hφ hα hz).deriv.symm)

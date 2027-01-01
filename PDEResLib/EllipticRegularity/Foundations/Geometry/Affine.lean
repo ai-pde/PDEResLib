@@ -6,7 +6,9 @@ import Mathlib.MeasureTheory.Integral.Average
 
 For the affine map `T y = a + r y` (`r > 0`):
 
-* `preimage_affine_ball` — `T⁻¹ B_{rρ}(a + r c) = B_ρ(c)`, in any real normed space;
+* `norm_add_smul_sub_add_smul` — `|T x − T y| = r |x − y|`, in any real normed space;
+* `preimage_affine_ball`, `preimage_affine_ball_zero`, `mapsTo_affine_ball`,
+  `exists_mem_ball_affine_eq` — `T⁻¹ B_{rρ}(a + r c) = B_ρ(c)`, in any real normed space;
 * `map_restrict_preimage_affine`, `setLIntegral_comp_affine`, `setLAverage_comp_affine` — for an
   additive Haar measure `μ` on a finite-dimensional space `E`, `T_*(μ|_{T⁻¹ S}) = r^{−dim E} μ|_S`,
   hence `∫_{T⁻¹ S} F ∘ T dμ = r^{−dim E} ∫_S F dμ` and `⨍_{T⁻¹ S} F ∘ T dμ = ⨍_S F dμ`;
@@ -15,6 +17,7 @@ For the affine map `T y = a + r y` (`r > 0`):
   `setLIntegral_eq_comp_affine`, `setLIntegral_ball_eq_comp_affine`, `lintegral_eq_comp_affine`
   (`∫_S f = rᵈ ∫_{T⁻¹ S} f ∘ T`),
   `eLpNorm_comp_affine` (`‖g ∘ T‖_{L^d(T⁻¹ S)} = r^{−1} ‖g‖_{L^d(S)}`),
+  `eLpNorm_sq_mul_comp_affine` (`‖r² g ∘ T‖_{L^d(T⁻¹ S)} = r ‖g‖_{L^d(S)}`),
   and `volume_ball_eq`, `volume_real_ball_pos` (`|B_r(x)| = rᵈ |B_1| > 0`).
 -/
 
@@ -31,12 +34,33 @@ section General
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/-- The map `x ↦ a + r x` multiplies distances by `r`. -/
+theorem norm_add_smul_sub_add_smul {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] (a : V)
+    {r : ℝ} (hr : 0 ≤ r) (x y : V) : ‖a + r • x - (a + r • y)‖ = r * ‖x - y‖ := by
+  rw [add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg hr]
+
 /-- For `r > 0`, `T y = a + r y` pulls `B_{rρ}(a + r c)` back to `B_ρ(c)`. -/
 theorem preimage_affine_ball (a c : E) {r : ℝ} (hr : 0 < r) (ρ : ℝ) :
     (fun y : E ↦ a + r • y) ⁻¹' ball (a + r • c) (r * ρ) = ball c ρ := by
   ext y
   simp only [Set.mem_preimage, mem_ball, dist_eq_norm, add_sub_add_left_eq_sub, ← smul_sub,
     norm_smul_lt_mul_iff hr]
+
+/-- For `r > 0`, `T y = a + r y` pulls `B_{rρ}(a)` back to `B_ρ(0)`. -/
+theorem preimage_affine_ball_zero (a : E) {r : ℝ} (hr : 0 < r) (ρ : ℝ) :
+    (fun y : E ↦ a + r • y) ⁻¹' ball a (r * ρ) = ball 0 ρ := by
+  simpa using preimage_affine_ball a 0 hr ρ
+
+/-- Every point of `B_{rρ}(a)` is `a + r y` with `y ∈ B_ρ(0)`. -/
+theorem exists_mem_ball_affine_eq {a x : E} {r ρ : ℝ} (hr : 0 < r) (hx : x ∈ ball a (r * ρ)) :
+    ∃ y ∈ ball (0 : E) ρ, a + r • y = x := by
+  have h : a + r • r⁻¹ • (x - a) = x := by simp [smul_smul, hr.ne']
+  exact ⟨_, by rwa [← preimage_affine_ball_zero a hr, Set.mem_preimage, h], h⟩
+
+/-- `T y = a + r y` maps `B_1(0)` into `B_r(a)`. -/
+theorem mapsTo_affine_ball (a : E) {r : ℝ} (hr : 0 < r) :
+    Set.MapsTo (fun y : E ↦ a + r • y) (ball 0 1) (ball a r) := fun y hy ↦ by
+  rwa [← preimage_affine_ball_zero a hr, mul_one] at hy
 
 variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E)
   [μ.IsAddHaarMeasure]
@@ -124,6 +148,26 @@ theorem eLpNorm_comp_affine {ε : Type*}
   congr 1
   rw [ENNReal.ofReal_rpow_of_pos (Real.rpow_pos_of_pos hr _), ← Real.rpow_mul hr.le,
     neg_mul, mul_one_div_cancel (Nat.cast_ne_zero.mpr hd.ne'), Real.rpow_neg_one]
+
+/-- **The scaling of a right-hand side**: `‖r² g ∘ T‖_{L^d(T⁻¹ S)} = r ‖g‖_{L^d(S)}` for
+`T y = a + r y`, `r > 0`. -/
+theorem eLpNorm_sq_mul_comp_affine (hd : 0 < d) (a : E) {r : ℝ} (hr : 0 < r) {S : Set E}
+    {g : E → ℝ} (hg : AEStronglyMeasurable g (volume.restrict S)) :
+    eLpNorm (fun y ↦ r ^ 2 * g (a + r • y)) d
+      (volume.restrict ((fun y ↦ a + r • y) ⁻¹' S)) =
+      ENNReal.ofReal r * eLpNorm g d (volume.restrict S) := by
+  change eLpNorm (r ^ 2 • fun y ↦ g (a + r • y)) _ _ = _
+  rw [eLpNorm_const_smul, eLpNorm_comp_affine hd a hr S hg, Real.eNorm_of_nonneg (by positivity),
+    ← mul_assoc, ← ENNReal.ofReal_mul (by positivity), sq, mul_assoc, mul_inv_cancel₀ hr.ne',
+    mul_one]
+
+/-- The scaling of a right-hand side on a ball: `‖r² g(a + r ·)‖_{L^d(B_1)} = r ‖g‖_{L^d(B_r(a))}`
+for `r > 0`. -/
+theorem eLpNorm_sq_mul_comp_affine_ball (hd : 0 < d) (a : E) {r : ℝ} (hr : 0 < r) {g : E → ℝ}
+    (hg : AEStronglyMeasurable g (volume.restrict (ball a r))) :
+    eLpNorm (fun y ↦ r ^ 2 * g (a + r • y)) d (volume.restrict (ball 0 1)) =
+      ENNReal.ofReal r * eLpNorm g d (volume.restrict (ball a r)) := by
+  rw [← eLpNorm_sq_mul_comp_affine hd a hr hg, ← preimage_affine_ball_zero a hr 1, mul_one]
 
 /-- `|B_r(x)| = rᵈ |B_1|` for `r > 0`. -/
 theorem volume_ball_eq (x : E) {r : ℝ} (hr : 0 < r) :

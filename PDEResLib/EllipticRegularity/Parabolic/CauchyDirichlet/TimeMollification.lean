@@ -34,19 +34,9 @@ def timeConv (ρ : ℝ → ℝ) (f : ℝ × E → ℝ) (z : ℝ × E) : ℝ := �
 
 /-- The slices in time of Hölder functions are continuous. -/
 theorem ParabolicHolderBound.continuous_slice (hf : ParabolicHolderBound α N f (univ ×ˢ S))
-    (hα : 0 < α) {x : E} (hx : x ∈ S) : Continuous fun t ↦ f (t, x) := by
-  refine continuous_iff_continuousAt.2 fun t ↦ tendsto_iff_norm_sub_tendsto_zero.2 ?_
-  have h1 : ∀ r, ‖f (r, x) - f (t, x)‖ ≤ N * √|r - t| ^ α := fun r ↦ by
-    have h2 := HolderBound.norm_sub_le (X := ParabolicSpace E) hf (r, x) ⟨mem_univ _, hx⟩ (t, x)
-      ⟨mem_univ _, hx⟩
-    have h3 : parabolicDist (r, x) (t, x) = √|r - t| := by
-      rw [parabolicDist, dist_self, max_eq_left (Real.sqrt_nonneg _)]
-    exact h2.trans_eq (congrArg (fun q ↦ N * q ^ α) h3)
-  refine squeeze_zero (fun _ ↦ norm_nonneg _) h1 ?_
-  have h2 : Continuous fun r : ℝ ↦ N * √|r - t| ^ α :=
-    continuous_const.mul ((by fun_prop : Continuous fun r : ℝ ↦ √|r - t|).rpow_const
-      fun _ ↦ Or.inr hα.le)
-  simpa [Real.zero_rpow hα.ne'] using h2.tendsto t
+    (hα : 0 < α) {x : E} (hx : x ∈ S) : Continuous fun t ↦ f (t, x) :=
+  (HolderBound.continuousOn (X := ParabolicSpace E) hf hα).comp_continuous
+    (continuous_id.prodMk continuous_const) fun _ ↦ ⟨mem_univ _, hx⟩
 
 /-- The products with kernels are integrable. -/
 theorem integrable_mul_slice (hρ : Continuous ρ) (hρc : HasCompactSupport ρ)
@@ -72,9 +62,8 @@ theorem parabolicHolderBound_timeConv (hρ : Continuous ρ) (hρc : HasCompactSu
     (hf : ParabolicHolderBound α N f (univ ×ˢ S)) (hα : 0 < α) :
     ParabolicHolderBound α ((∫ s, |ρ s|) * N) (timeConv ρ f) (univ ×ˢ S) := by
   refine ⟨mul_nonneg (integral_nonneg fun _ ↦ abs_nonneg _)
-    (HolderBound.nonneg (X := ParabolicSpace E) hf), fun z hz ↦ ?_, fun y hy z hz ↦ ?_⟩
-  · exact abs_integral_mul_le hρ hρc fun s _ ↦
-      HolderBound.norm_le (X := ParabolicSpace E) hf (z.1 - s, z.2) ⟨mem_univ _, hz.2⟩
+    (hf.nonneg), fun z hz ↦ ?_, fun y hy z hz ↦ ?_⟩
+  · exact abs_integral_mul_le hρ hρc fun s _ ↦ hf.norm_le (z.1 - s, z.2) ⟨mem_univ _, hz.2⟩
   · change ‖timeConv ρ f y - timeConv ρ f z‖ ≤ (∫ s, |ρ s|) * N * parabolicDist y z ^ α
     have h1 : timeConv ρ f y - timeConv ρ f z =
         ∫ s, ρ s * (f (y.1 - s, y.2) - f (z.1 - s, z.2)) := by
@@ -84,8 +73,7 @@ theorem parabolicHolderBound_timeConv (hρ : Continuous ρ) (hρc : HasCompactSu
       exact integral_congr_ae (.of_forall fun s ↦ (mul_sub _ _ _).symm)
     rw [h1, mul_assoc]
     refine abs_integral_mul_le hρ hρc fun s _ ↦ ?_
-    have h2 := HolderBound.norm_sub_le (X := ParabolicSpace E) hf (y.1 - s, y.2)
-      ⟨mem_univ _, hy.2⟩ (z.1 - s, z.2) ⟨mem_univ _, hz.2⟩
+    have h2 := hf.norm_sub_le (y.1 - s, y.2) ⟨mem_univ _, hy.2⟩ (z.1 - s, z.2) ⟨mem_univ _, hz.2⟩
     have h3 : parabolicDist (y.1 - s, y.2) (z.1 - s, z.2) = parabolicDist y z := by
       simp only [parabolicDist, sub_sub_sub_cancel_right]
     exact h2.trans_eq (congrArg (fun q ↦ N * q ^ α) h3)
@@ -106,6 +94,11 @@ theorem timeConv_eq_zero (hρ : ∀ s < 0, ρ s = 0) {t : ℝ} (ht : t ≤ 0) {x
   · simp [hρ s hs]
   · simp [hf (t - s) (by linarith)]
 
+/-- The integral of the absolute value of a nonnegative kernel of mass one. -/
+private theorem integral_abs_eq_one (hρ0 : ∀ s, 0 ≤ ρ s) (hρ1 : ∫ s, ρ s = 1) :
+    ∫ s, |ρ s| = 1 := by
+  rw [funext fun s ↦ abs_of_nonneg (hρ0 s), hρ1]
+
 /-- **The averages with a kernel of mass one** differ from the function by at most `N ε^{α/2}`, if
 the kernel vanishes outside of `(0, ε)`. -/
 theorem abs_timeConv_sub_le (hρ : Continuous ρ) (hρc : HasCompactSupport ρ) (hρ0 : ∀ s, 0 ≤ ρ s)
@@ -118,22 +111,18 @@ theorem abs_timeConv_sub_le (hρ : Continuous ρ) (hρc : HasCompactSupport ρ) 
     rw [timeConv, ← integral_sub (integrable_mul_slice hρ hρc hf hα _ hz.2)
       ((hρ.integrable_of_hasCompactSupport hρc).mul_const _)]
     exact integral_congr_ae (.of_forall fun s ↦ (mul_sub _ _ _).symm)
-  have h3 : ∫ s, |ρ s| = 1 := by
-    rw [← hρ1]
-    exact integral_congr_ae (.of_forall fun s ↦ abs_of_nonneg (hρ0 s))
   have h4 := abs_integral_mul_le (r := N * √ε ^ α) hρ hρc (g := fun s ↦ f (z.1 - s, z.2) - f z)
     fun s hs ↦ by
       have h5 := hρε hs
-      have h6 := HolderBound.norm_sub_le (X := ParabolicSpace E) hf (z.1 - s, z.2)
-        ⟨mem_univ _, hz.2⟩ z hz
+      have h6 := hf.norm_sub_le (z.1 - s, z.2) ⟨mem_univ _, hz.2⟩ z hz
       have h7 : parabolicDist (z.1 - s, z.2) z ≤ √ε := by
         rw [parabolicDist, dist_self, max_eq_left (Real.sqrt_nonneg _), sub_sub_cancel_left,
           abs_neg, abs_of_pos h5.1]
         exact Real.sqrt_le_sqrt h5.2.le
-      have hN := HolderBound.nonneg (X := ParabolicSpace E) hf
-      refine h6.trans (mul_le_mul_of_nonneg_left ?_ hN)
-      exact Real.rpow_le_rpow (parabolicDist_nonneg _ _) h7 hα.le
-  rwa [h3, one_mul, ← h1] at h4
+      have hN := hf.nonneg
+      exact h6.trans (mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow (parabolicDist_nonneg _ _) h7 hα.le) hN)
+  rwa [integral_abs_eq_one hρ0 hρ1, one_mul, ← h1] at h4
 
 /-- Smooth kernels of mass one with a support in `(0, ε)`. -/
 theorem exists_kernel {ε : ℝ} (hε : 0 < ε) :
@@ -187,14 +176,11 @@ theorem exists_timeConv_approximation
         (univ ×ˢ (Ω : Set (EuclideanSpace ℝ (Fin d)))) ∧
       ∀ z ∈ univ ×ˢ (Ω : Set (EuclideanSpace ℝ (Fin d))), |F 0 z.1 z.2 - f z| ≤ N * √ε ^ α := by
   obtain ⟨ρ, h1, h2, h3, h4, h5⟩ := exists_kernel hε
-  have h6 : ∫ s, |ρ s| = 1 := by
-    rw [← h4]
-    exact integral_congr_ae (.of_forall fun s ↦ abs_of_nonneg (h3 s))
   refine ⟨_, isTimeSmooth_timeConv h1 h2 (fun s hs ↦ ?_) hf hα hf0, ?_, fun z hz ↦ ?_⟩
   · by_contra h
     exact (h5 h).1.not_gt hs
   · have h7 := parabolicHolderBound_timeConv h1.continuous h2 hf hα
-    rw [h6, one_mul] at h7
+    rw [integral_abs_eq_one h3 h4, one_mul] at h7
     simpa only [iteratedDeriv_zero] using h7
   · simpa only [iteratedDeriv_zero] using abs_timeConv_sub_le h1.continuous h2 h3 h4 h5 hf hα hz
 

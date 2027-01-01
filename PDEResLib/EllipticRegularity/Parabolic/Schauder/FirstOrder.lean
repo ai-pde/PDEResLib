@@ -14,6 +14,8 @@ Hölder continuous in time with the exponent `(1+α)/2`.
 
 * `exists_improvement_of_isWeakSolution`: the approximation of a weak solution by affine functions
   of the space variable improves from scale to scale.
+* `exists_representative_of_space_affine_approx`: the representative with Hölder continuous spatial
+  derivative from the approximation at every point.
 * `exists_firstOrder_estimate_of_isWeakSolution`: the **interior `C^{1+α,(1+α)/2}` estimate**.
 
 ## References
@@ -75,6 +77,18 @@ theorem parabolicHolderDataNorm_nonneg {α KF : ℝ} (hKF : 0 ≤ KF) (f : ℝ �
     (z : ℝ × 𝔼 d) {R : ℝ} (hR : 0 ≤ R) : 0 ≤ parabolicHolderDataNorm α KF f q z R := by
   unfold parabolicHolderDataNorm
   positivity
+
+/-- The size of the data on a smaller cylinder. -/
+theorem parabolicHolderDataNorm_mono {α KF : ℝ} (hα : 0 ≤ α) (hKF : 0 ≤ KF)
+    {f : ℝ × (𝔼 d) → ℝ} {q : ℝ≥0} (hq : ((d : ℝ) + 2) / q ≤ 2) {y z : ℝ × 𝔼 d} {r R : ℝ}
+    (hr : 0 ≤ r) (hrR : r ≤ R) (h : cylinder z r ⊆ cylinder y R)
+    (hf : MemLp f q (volume.restrict (cylinder y R))) :
+    parabolicHolderDataNorm α KF f q z r ≤ parabolicHolderDataNorm α KF f q y R := by
+  have h1 := ENNReal.toReal_mono hf.eLpNorm_ne_top
+    (eLpNorm_mono_measure f (Measure.restrict_mono h le_rfl))
+  have hR := hr.trans hrR
+  unfold parabolicHolderDataNorm
+  gcongr
 
 /-- The `L²` average over a cylinder in terms of the `L^q` norm. -/
 theorem ofReal_mul_eLpNorm_avgMeasure_le {q : ℝ≥0} (hq : 2 ≤ q) (f : ℝ × (𝔼 d) → ℝ) (z : ℝ × 𝔼 d)
@@ -138,92 +152,53 @@ private theorem exists_data_sub_spaceAffine {α : ℝ} (hα : 0 < α) {q : ℝ�
               (eLpNorm f q (volume.restrict (cylinder z R))).toReal) + r * 1 * (‖l‖ * B))) := by
   have hB0 := hA.bound_nonneg
   have hsub : cylinder z r ⊆ cylinder z R := cylinder_subset_cylinder z hr.le hrR
-  have hrr : z.1 - R ^ 2 ≤ z.1 - r ^ 2 := by gcongr
+  have ht : z.1 - R ^ 2 ≤ z.1 - r ^ 2 := by gcongr
   have hΩ : openBall z.2 r ≤ openBall z.2 R := ball_subset_ball hrR
-  have hA' := hA.mono (timeCylinder_mono hrr (le_refl z.1) hΩ)
-  have hu' := hu.mono hrr le_rfl hΩ
+  have hA' := hA.mono (timeCylinder_mono ht (le_refl z.1) hΩ)
   have hms := Measure.restrict_mono hsub (le_refl (volume : Measure (ℝ × 𝔼 d)))
-  have hzR : z ∈ cylinder z R := mem_cylinder_self z (hr.trans_le hrR)
-  have hrα0 : 0 ≤ r ^ α := by positivity
   have hFz : ∀ y ∈ cylinder z r, ‖F y - F z‖ ≤ KF * r ^ α := fun y hy ↦
-    (hFh y (hsub hy) z hzR).trans
+    (hFh y (hsub hy) z (mem_cylinder_self z (hr.trans_le hrR))).trans
       (mul_le_mul_of_nonneg_left (rpow_parabolicDist_le hr.le hα.le hy) hKF0)
   have hQm := measurableSet_cylinder z r
-  have hfin : IsFiniteMeasure (volume.restrict (cylinder z r)) := by
-    rw [restrict_cylinder]
-    exact isFiniteMeasure_restrict.2 (volume_cylinder_ne_top _ _ _ _)
+  have hres := restrict_cylinder z r
   have hf2 : MemLp f 2 (volume.restrict (cylinder z r)) :=
     (hf.mono_measure hms).mono_exponent (by exact_mod_cast hq)
-  have hF2 : MemLp F 2 (volume.restrict (cylinder z r)) := by
-    refine MemLp.of_bound (((continuousOn_of_le_parabolicDist hα hFh).mono
-      hsub).aestronglyMeasurable hQm) (‖F z‖ + KF * r ^ α) ?_
-    filter_upwards [ae_restrict_mem hQm] with y hy
-    calc ‖F y‖ = ‖F z + (F y - F z)‖ := by rw [add_sub_cancel]
-      _ ≤ _ := (norm_add_le _ _).trans (by gcongr; exact hFz y hy)
-  set ξ := gradOf l with hξ
-  have hξl : ‖ξ‖ = ‖l‖ := norm_gradOf l
-  have hres := restrict_cylinder z r
-  -- the equation of `u - ℓ`
-  have hw := hu'.sub_spaceAffine hA' (hres ▸ hf2) (hres ▸ hF2) c l (F z - A z ξ)
-  set Φ := KF * r ^ α + KA * r ^ α * ‖l‖ with hΦ
-  have hΦ0 : 0 ≤ Φ := by positivity
+  have hF2 : MemLp F 2 (volume.restrict (cylinder z r)) :=
+    .of_bound (((continuousOn_of_le_parabolicDist hα hFh).mono hsub).aestronglyMeasurable hQm)
+      (‖F z‖ + KF * r ^ α) (ae_restrict_of_forall_mem hQm fun y hy ↦
+        (norm_le_norm_add_norm_sub' _ _).trans (add_le_add le_rfl (hFz y hy)))
+  have hw := (hu.mono ht le_rfl hΩ).sub_spaceAffine hA' (hres ▸ hf2) (hres ▸ hF2) c l
+    (F z - A z (gradOf l))
   have hAm := hA'.aestronglyMeasurable
   have hbm := hA'.aestronglyMeasurable_drift
   have hbB := hA'.drift_le
   rw [← hres] at hAm hbm hbB
-  have hFb : ∀ᵐ y ∂volume.restrict (cylinder z r), ‖F y - A y ξ - (F z - A z ξ)‖ ≤ Φ := by
-    filter_upwards [ae_restrict_mem hQm] with y hy
-    have h1 : F y - A y ξ - (F z - A z ξ) = F y - F z - (A y - A z) ξ := by
-      rw [sub_apply]
-      abel
-    rw [h1, hΦ, ← hξl]
-    exact (norm_sub_le _ _).trans (add_le_add (hFz y hy) ((A y - A z).le_of_opNorm_le (hAz y hy) _))
-  have hFm : AEStronglyMeasurable (fun y ↦ F y - A y ξ - (F z - A z ξ))
-      (volume.restrict (cylinder z r)) :=
-    (hF2.aestronglyMeasurable.sub (hAm.apply_continuousLinearMap ξ)).sub aestronglyMeasurable_const
-  have hlb : ∀ᵐ y ∂volume.restrict (cylinder z r), ‖l (b y)‖ ≤ ‖l‖ * B := by
-    filter_upwards [hbB] with y hy
-    exact l.le_opNorm_of_le hy
-  have hlbm : AEStronglyMeasurable (fun y ↦ l (b y)) (volume.restrict (cylinder z r)) :=
-    l.continuous.comp_aestronglyMeasurable hbm
-  have hlb2 : MemLp (fun y ↦ l (b y)) 2 (volume.restrict (cylinder z r)) := .of_bound hlbm _ hlb
-  set e : ℝ := 1 - ((d : ℝ) + 2) / q with he
-  set v := volume.real (ball (0 : 𝔼 d) 1) ^ (-(1 / (q : ℝ))) with hv
-  have hv0 : 0 ≤ v := by positivity
-  set nf := (eLpNorm f q (volume.restrict (cylinder z R))).toReal with hnf
-  have hnf0 : 0 ≤ nf := ENNReal.toReal_nonneg
-  set δ := Φ + (r ^ e * (v * nf) + r * 1 * (‖l‖ * B)) with hδ
-  have hprob := CylinderGeometry.isProbabilityMeasure_avgMeasure (G := parabolic d) z hr
-  have hdata : eLpNorm (fun y ↦ F y - A y ξ - (F z - A z ξ)) 2 ((parabolic d).avgMeasure z r) +
-      ENNReal.ofReal r * eLpNorm (fun y ↦ f y - l (b y)) 2 ((parabolic d).avgMeasure z r) ≤
-        ENNReal.ofReal δ := by
-    have hsplit : ENNReal.ofReal δ = ENNReal.ofReal Φ +
-        (ENNReal.ofReal (r ^ e * (v * nf)) + ENNReal.ofReal (r * 1 * (‖l‖ * B))) := by
-      rw [hδ, ENNReal.ofReal_add hΦ0 (by positivity),
-        ENNReal.ofReal_add (p := r ^ e * (v * nf)) (by positivity) (by positivity)]
-    rw [hsplit]
-    refine add_le_add ?_ ?_
-    · have h1 : AEStronglyMeasurable (fun y ↦ F y - A y ξ - (F z - A z ξ))
-          ((parabolic d).avgMeasure z r) := hFm.smul_measure _
-      simpa using eLpNorm_le_of_ae_bound (p := 2) h1
-        ((CylinderGeometry.ae_avgMeasure_iff (G := parabolic d) z hr).2 hFb)
-    · have h1 : ENNReal.ofReal r * eLpNorm f 2 ((parabolic d).avgMeasure z r) ≤
-          ENNReal.ofReal (r ^ e * (v * nf)) := by
-        refine (ofReal_mul_eLpNorm_avgMeasure_le hq f z hr).trans ?_
-        rw [← mul_assoc, ENNReal.ofReal_mul (p := r ^ e * v) (by positivity), hnf,
-          ENNReal.ofReal_toReal hf.eLpNorm_ne_top]
-        exact mul_le_mul_right (eLpNorm_mono_measure f hms) _
-      have h2 : eLpNorm (fun y ↦ l (b y)) 2 ((parabolic d).avgMeasure z r) ≤
-          ENNReal.ofReal (‖l‖ * B) := by
-        have h3 : AEStronglyMeasurable (fun y ↦ l (b y)) ((parabolic d).avgMeasure z r) :=
-          hlbm.smul_measure _
-        simpa using eLpNorm_le_of_ae_bound (p := 2) h3
-          ((CylinderGeometry.ae_avgMeasure_iff (G := parabolic d) z hr).2 hlb)
-      refine (mul_le_mul_right (eLpNorm_sub_le one_le_two) _).trans ?_
-      rw [mul_add]
-      refine add_le_add h1 ((mul_le_mul_right h2 _).trans_eq ?_)
-      rw [mul_one, ENNReal.ofReal_mul hr.le]
-  exact ⟨_, _, _, hw, hf2.sub hlb2, .of_bound hFm _ hFb, hdata⟩
+  have hFb : ∀ᵐ y ∂volume.restrict (cylinder z r),
+      ‖F y - A y (gradOf l) - (F z - A z (gradOf l))‖ ≤ KF * r ^ α + KA * r ^ α * ‖l‖ :=
+    ae_restrict_of_forall_mem hQm fun y hy ↦
+      norm_gradOf l ▸ norm_flux_sub_le (hAz y hy) (hFz y hy) (gradOf l)
+  have hFm := (hF2.aestronglyMeasurable.sub (hAm.apply_continuousLinearMap (gradOf l))).sub
+    (aestronglyMeasurable_const (b := F z - A z (gradOf l)))
+  have hlb : ∀ᵐ y ∂volume.restrict (cylinder z r), ‖l (b y)‖ ≤ ‖l‖ * B :=
+    hbB.mono fun y hy ↦ l.le_opNorm_of_le hy
+  have hlbm := l.continuous.comp_aestronglyMeasurable hbm
+  refine ⟨_, _, _, hw, hf2.sub (.of_bound hlbm _ hlb), .of_bound hFm _ hFb, ?_⟩
+  have h1 : ENNReal.ofReal r * eLpNorm f 2 ((parabolic d).avgMeasure z r) ≤
+      ENNReal.ofReal (r ^ (1 - ((d : ℝ) + 2) / q) * (volume.real (ball (0 : 𝔼 d) 1) ^
+        (-(1 / (q : ℝ))) * (eLpNorm f q (volume.restrict (cylinder z R))).toReal)) := by
+    rw [← mul_assoc, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal hf.eLpNorm_ne_top]
+    exact (ofReal_mul_eLpNorm_avgMeasure_le hq f z hr).trans
+      (mul_le_mul_right (eLpNorm_mono_measure f hms) _)
+  have h2 := CylinderGeometry.eLpNorm_avgMeasure_le_of_ae_bound (G := parabolic d) (s := 2) hr hFm
+    hFb
+  have h3 := CylinderGeometry.eLpNorm_avgMeasure_le_of_ae_bound (G := parabolic d) (s := 2) hr hlbm
+    hlb
+  rw [ENNReal.ofReal_add (by positivity) (by positivity), mul_one,
+    ENNReal.ofReal_add (p := _ * (_ * _)) (by positivity) (by positivity),
+    ENNReal.ofReal_mul (p := r) hr.le]
+  refine add_le_add h2 ((mul_le_mul_right (eLpNorm_sub_le one_le_two) _).trans ?_)
+  rw [mul_add]
+  exact add_le_add h1 (mul_le_mul_right h3 _)
 
 /-- **The approximation by affine functions of the space variable improves.** Let `u` be a weak
 solution in `Q_R(z)` with Hölder continuous `A` and `F`. There are `θ ∈ (0, 1)` and `C` such that
@@ -248,58 +223,32 @@ theorem exists_improvement_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 < α
           ENNReal.ofReal (θ ^ (1 + α) / 2 * Y + (r / (σ * R)) ^ (1 + α) *
             (ε * (σ * R * ‖l‖) + C * parabolicHolderDataNorm α KF f q z R)) := by
   obtain ⟨C, θ₁, hC, hθ₁, hθ₁1, hdec⟩ := exists_parabolic_affine_decay d hlam Lam (2 * κ)
-  -- the factor `θ`
   obtain ⟨θ, hθ, hθθ₁, hCθ⟩ := exists_mul_sq_le (C := C) hα1 hθ₁
-  have hθ1 : θ < 1 := hθθ₁.trans_lt hθ₁1
-  set t := θ ^ (1 + α) with ht
-  have ht0 : 0 < t := by positivity
   set D := (1 / θ) ^ ((d : ℕ) + 2) with hD
   have hD0 : 0 < D := by positivity
   set v := volume.real (ball (0 : 𝔼 d) 1) ^ (-(1 / (q : ℝ))) with hv
   have hv0 : 0 ≤ v := by positivity
-  refine ⟨θ, C * D * (1 + v), hθ, hθ1, by positivity, fun ε hε ↦ ?_⟩
-  -- the factor `σ`
-  set G := C * D * (2 * κ) with hG
-  have hG0 : 0 ≤ G := by positivity
-  obtain ⟨σ, hσ, hσ1', hσG⟩ := exists_mul_rpow_le_of_pos hα G
-    (lt_min (by positivity : 0 < t / 4) hε) one_pos
-  have hσ1 : σ ≤ 1 := hσ1'.le
-  set m := σ ^ α with hm
-  have hm0 : 0 < m := by positivity
-  have hsm1 : m ≤ 1 := Real.rpow_le_one hσ.le hσ1 hα.le
+  refine ⟨θ, C * D * (1 + v), hθ, hθθ₁.trans_lt hθ₁1, by positivity, fun ε hε ↦ ?_⟩
+  obtain ⟨σ, hσ, hσ1, hscale⟩ := exists_scale_decay_le hα hα1 hαq hθ hκ hC.le hD0.le zero_le_one
+    hCθ hε
   refine ⟨σ, hσ, hσ1, fun z R A b F f u Du KA KF B hR hu hA hAh hKA0 hKA hBR hf hFh hKF0
     r Y c l hr hrσ hY hY' ↦ ?_⟩
   have hB0 := hA.bound_nonneg
-  set s := r / R with hs
-  have hs0 : 0 < s := by positivity
-  have hrs : r = s * R := by
-    rw [hs]
-    field_simp
-  have hsσ : s ≤ σ := (div_le_iff₀ hR).2 hrσ
-  have hs1 : s ≤ 1 := hsσ.trans hσ1
-  have hrR : r ≤ R := hrs.trans_le (mul_le_of_le_one_left hR.le hs1)
-  obtain ⟨o1, o2, o3, hsP⟩ := coeff_le_of_le_mul hα hα1 hσ hσ1 hR hr hrσ hκ hKA hBR
-  have hsub : cylinder z r ⊆ cylinder z R := cylinder_subset_cylinder z hr.le hrR
+  set nf := (eLpNorm f q (volume.restrict (cylinder z R))).toReal with hnf
+  have hnf0 : 0 ≤ nf := ENNReal.toReal_nonneg
+  obtain ⟨hrR, hκ', hfin⟩ := hscale hR hr hrσ hKF0 (mul_nonneg hv0 hnf0) (norm_nonneg l) hY hKA hBR
   have hrr : z.1 - R ^ 2 ≤ z.1 - r ^ 2 := by gcongr
-  have hΩ : openBall z.2 r ≤ openBall z.2 R := ball_subset_ball hrR
-  have hA' := hA.mono (timeCylinder_mono hrr (le_refl z.1) hΩ)
   have hzR : z ∈ cylinder z R := mem_cylinder_self z hR
   obtain ⟨hlow, hup⟩ := hA.of_continuousOn_cylinder (continuousOn_of_le_parabolicDist hα hAh) hzR
   have hAz : ∀ y ∈ cylinder z r, ‖A y - A z‖ ≤ KA * r ^ α := fun y hy ↦
-    (hAh y (hsub hy) z hzR).trans
+    (hAh y (cylinder_subset_cylinder z hr.le hrR hy) z hzR).trans
       (mul_le_mul_of_nonneg_left (rpow_parabolicDist_le hr.le hα.le hy) hKA0)
   obtain ⟨f', F', Dw, hw, hf', hF', hdata⟩ :=
     exists_data_sub_spaceAffine hα hq hr hrR hu hA hAz hKA0 hf hFh hKF0 c l
-  set e : ℝ := 1 - ((d : ℝ) + 2) / q with he
-  set nf := (eLpNorm f q (volume.restrict (cylinder z R))).toReal with hnf
-  have hnf0 : 0 ≤ nf := ENNReal.toReal_nonneg
-  have hrα0 : 0 ≤ r ^ α := by positivity
-  set δ := KF * r ^ α + KA * r ^ α * ‖l‖ + (r ^ e * (v * nf) + r * 1 * (‖l‖ * B)) with hδ
-  have hδ0 : 0 ≤ δ := by positivity
-  obtain ⟨c', l', hcl⟩ := hdec z r A (A z) b F' f' _ Dw B (KA * r ^ α) Y δ hr hw hA' hlow hup
-    (by filter_upwards [ae_restrict_mem (measurableSet_cylinder z r)] with y hy using hAz y hy)
-    (by positivity) (o3.trans (mul_le_of_le_one_right (by positivity) hsm1))
-    hf' hF' hY hδ0 hY' hdata
+  obtain ⟨c', l', hcl⟩ := hdec z r A (A z) b F' f' _ Dw B (KA * r ^ α) Y _ hr hw
+    (hA.mono (timeCylinder_mono hrr (le_refl z.1) (ball_subset_ball hrR))) hlow hup
+    (ae_restrict_of_forall_mem (measurableSet_cylinder z r) hAz) (by positivity) hκ' hf' hF' hY
+    (by positivity) hY' hdata
   refine ⟨c + c', l + l', ?_⟩
   have h1 : (fun y : ℝ × 𝔼 d ↦ u y - (c + c' + (l + l') (y.2 - z.2))) =
       fun y ↦ u y - (c + l (y.2 - z.2)) - (c' + l' (y.2 - z.2)) := by
@@ -307,28 +256,13 @@ theorem exists_improvement_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 < α
     rw [add_apply]
     ring
   rw [h1]
-  refine (hcl θ hθ hθθ₁).trans (ENNReal.ofReal_le_ofReal ?_)
-  -- the arithmetic
-  set H := parabolicHolderDataNorm α KF f q z R with hH
-  have hH0 : 0 ≤ H := parabolicHolderDataNorm_nonneg hKF0 f q z hR.le
-  set P := (r / (σ * R)) ^ (1 + α) with hP
-  have hP0 : 0 ≤ P := by positivity
-  have hrδ : r * δ ≤ s ^ (1 + α) * ((1 + v) * H + 2 * κ * (R * ‖l‖)) := by
-    refine (mul_data_le (KF := KF) hαq hs0 hs1 hR hrs zero_le_one (by positivity : 0 ≤ v * nf)
-      (norm_nonneg l) o1 o2).trans ?_
-    have h2 : 2 - ((d : ℝ) + 2) / q = 1 + e := by rw [he]; ring
-    have h3 : KF * R ^ (1 + α) + R ^ (1 + e) * (v * nf) ≤ (1 + v) * H := by
-      rw [hH, parabolicHolderDataNorm, h2, ← hnf]
-      have h4 : 0 ≤ KF * R ^ (1 + α) := by positivity
-      have h5 : 0 ≤ R ^ (1 + e) * nf := by positivity
-      nlinarith [mul_nonneg hv0 h4]
-    gcongr
-    linarith
-  rw [hsP] at hrδ
-  exact (decay_add_data_le hC.le hD0.le hY (by positivity : 0 ≤ (1 + v) * H) (norm_nonneg l) hP0
-    hR.le hσ.le ((mul_le_mul hσ1 hsm1 hm0.le zero_le_one).trans_eq (one_mul 1))
-    hCθ o3 (hσG.trans (min_le_left _ _))
-    (hσG.trans (min_le_right _ _)) hrδ).trans_eq (by ring)
+  refine (hcl θ hθ hθθ₁).trans (ENNReal.ofReal_le_ofReal (hfin.trans ?_))
+  have h2 : 2 - ((d : ℝ) + 2) / q = 1 + (1 - ((d : ℝ) + 2) / q) := by ring
+  rw [parabolicHolderDataNorm, h2, mul_assoc (C * D)]
+  gcongr
+  have h4 : 0 ≤ KF * R ^ (1 + α) := by positivity
+  have h5 : 0 ≤ R ^ (1 + (1 - ((d : ℝ) + 2) / q)) * nf := by positivity
+  linarith [mul_nonneg hv0 h4]
 
 /-- **Approximation at a point on all scales.** Let `u` be a weak solution in `Q_R(z)` with Hölder
 continuous `A` and `F`, whose average over `Q_{σR}(z)` is at most `X`. Then an affine function of
@@ -353,66 +287,28 @@ theorem exists_space_affine_approximation (d : ℕ+) {α : ℝ} (hα : 0 < α) (
   obtain ⟨θ, C₁, hθ, hθ1, hC₁, himp⟩ := exists_improvement_of_isWeakSolution d hα hα1 hq hαq hlam
     Lam hκ
   obtain ⟨K, hK, hcoef⟩ := exists_parabolic_affine_coeff_le (d : ℕ) one_le_two
-  have hβ : (1 : ℝ) < 1 + α := by linarith
-  obtain ⟨ε₀, C₂, hε₀, hC₂, hiter⟩ := exists_approximation_of_improvement_of_slope
-    (parabolic (d : ℕ)) one_le_two hβ hθ hθ1 hK
+  obtain ⟨ε₀, C₂, hε₀, hC₂, hiter⟩ := (parabolicAffineSpace (d : ℕ)
+    one_le_two).exists_approximation_of_improvement_of_slope (E := (𝔼 d) →L[ℝ] ℝ) one_le_two
+    (by linarith : (1 : ℝ) < 1 + α) hθ hθ1 hK
   obtain ⟨σ, hσ, hσ1, himp⟩ := himp ε₀ hε₀
-  obtain ⟨C₃, hC₃, hcamp⟩ := (parabolicAffineSpace (d : ℕ) one_le_two).existsUnique_approximation
-    one_le_two (by positivity : (0 : ℝ) ≤ 1 + α) hβ
-  refine ⟨σ, C₃ * (C₂ * (1 + C₁)), hσ, hσ1, by positivity,
+  refine ⟨σ, C₂ * (1 + C₁), hσ, hσ1, by positivity,
     fun z R A b F f u Du KA KF B X hR hu hA hAh hKA0 hKA hBR hf hFh hKF0 hX hXu ↦ ?_⟩
-  set H := parabolicHolderDataNorm α KF f q z R with hH
-  have hH0 : 0 ≤ H := parabolicHolderDataNorm_nonneg hKF0 f q z hR.le
-  set ρ := σ * R with hρ
-  have hρ0 : 0 < ρ := by positivity
-  set P : Set (ℝ × (𝔼 d) → ℝ) :=
-    {p | ∃ (c : ℝ) (l : (𝔼 d) →L[ℝ] ℝ), p = fun y ↦ c + l (y.2 - z.2)} with hP
-  have hslope : ∀ p ∈ P, ∀ p' ∈ P, ∀ r D, 0 < r → 0 ≤ D →
-      eLpNorm (p' - p) 2 ((parabolic d).avgMeasure z r) ≤ ENNReal.ofReal D →
-        r * ‖spaceFDeriv p' z‖ ≤ r * ‖spaceFDeriv p z‖ + K * D := by
-    rintro _ ⟨c, l, rfl⟩ _ ⟨c', l', rfl⟩ r D hr hD h
-    rw [spaceFDeriv_spaceAffine, spaceFDeriv_spaceAffine]
-    have h1 := hcoef z r (c' - c) (l' - l) hr
-    have h2 : (fun y : ℝ × 𝔼 d ↦ c' - c + (l' - l) (y.2 - z.2)) =
-        (fun y ↦ c' + l' (y.2 - z.2)) - fun y ↦ c + l (y.2 - z.2) := by
-      ext y
-      simp only [Pi.sub_apply, sub_apply]
-      ring
-    rw [h2] at h1
-    have h3 := h1.trans (mul_le_mul_right h _)
-    rw [← ENNReal.ofReal_mul hK.le, ENNReal.ofReal_le_ofReal_iff (by positivity)] at h3
-    calc r * ‖l'‖ ≤ r * (‖l‖ + ‖l' - l‖) := by
-          gcongr
-          exact norm_le_norm_add_norm_sub' l' l
-      _ ≤ _ := by
-          rw [mul_add]
-          exact add_le_add le_rfl ((le_max_right _ _).trans h3)
-  have happ := hiter P (fun p ↦ ‖spaceFDeriv p z‖) z ε₀ (C₁ * H) ρ X u
-    (fun y ↦ 0 + (0 : (𝔼 d) →L[ℝ] ℝ) (y.2 - z.2)) hε₀.le le_rfl (by positivity) hρ0 hX
-    ⟨0, 0, rfl⟩ (by rw [spaceFDeriv_spaceAffine]; exact norm_zero) hslope
-    (by
-      have h1 : (u - fun y : ℝ × 𝔼 d ↦ 0 + (0 : (𝔼 d) →L[ℝ] ℝ) (y.2 - z.2)) = u := by
-        ext y
-        simp
-      rwa [h1])
-    (by
-      rintro r Y _ hr hrρ hY ⟨c, l, rfl⟩ hY'
-      obtain ⟨c', l', h1⟩ := himp z R A b F f u Du KA KF B hR hu hA hAh hKA0 hKA hBR hf hFh hKF0
-        r Y c l hr hrρ hY hY'
-      refine ⟨_, ⟨c', l', rfl⟩, ?_⟩
-      rw [spaceFDeriv_spaceAffine]
-      exact h1)
-  obtain ⟨p, ⟨hp, hpu⟩, -⟩ := hcamp z ρ (C₂ * (X + C₁ * H)) u hρ0 (by positivity)
-    fun r hr hrρ ↦ by
-      obtain ⟨p, ⟨c, l, rfl⟩, h1⟩ := happ r hr hrρ
-      exact ⟨_, (mem_parabolicAffineSpace z).2 ⟨c, l, rfl⟩, h1⟩
-  obtain ⟨c, l, rfl⟩ := (mem_parabolicAffineSpace z).1 hp
-  refine ⟨c, l, fun r hr hrρ ↦ (hpu r hr hrρ).trans (ENNReal.ofReal_le_ofReal ?_)⟩
-  refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-  calc C₃ * (C₂ * (X + C₁ * H)) ≤ C₃ * (C₂ * (X + C₁ * H + (C₁ * X + H))) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-          (le_add_of_nonneg_right (by positivity)) hC₂.le) hC₃.le
-    _ = _ := by ring
+  have hH0 := parabolicHolderDataNorm_nonneg (α := α) hKF0 f q z hR.le
+  have hmem : ∀ p, p ∈ (parabolicAffineSpace (d : ℕ) one_le_two).carrier ↔
+      ∃ v : ℝ × ((𝔼 d) →L[ℝ] ℝ), (fun y : ℝ × 𝔼 d ↦ v.1 + v.2 (y.2 - z.2)) = p := fun p ↦
+    (mem_parabolicAffineSpace z).trans
+      ⟨fun ⟨c, l, h⟩ ↦ ⟨(c, l), h.symm⟩, fun ⟨v, h⟩ ↦ ⟨v.1, v.2, h.symm⟩⟩
+  obtain ⟨v, h⟩ := hiter (fun v y ↦ v.1 + v.2 (y.2 - z.2)) z ε₀
+    (C₁ * parabolicHolderDataNorm α KF f q z R) (σ * R) X u
+    (fun v w ↦ by ext y; simp; ring) hmem
+    (fun v r hr ↦ (ENNReal.ofReal_le_ofReal (le_max_right _ _)).trans (hcoef z r v.1 v.2 hr))
+    hε₀.le le_rfl (by positivity) (by positivity) hX hXu fun r Y v hr hrρ hY hv ↦
+      (himp z R A b F f u Du KA KF B hR hu hA hAh hKA0 hKA hBR hf hFh hKF0 r Y v.1 v.2 hr hrρ hY
+        hv).elim fun c ⟨l, h⟩ ↦ ⟨(c, l), h⟩
+  refine ⟨v.1, v.2, fun r hr hrρ ↦ (h r hr hrρ).trans (ENNReal.ofReal_le_ofReal ?_)⟩
+  rw [mul_assoc C₂ (1 + C₁)]
+  gcongr
+  linarith [mul_nonneg hC₁.le hX]
 
 /-- **The weak differential is the spatial derivative** of a representative which is of class `C^1`
 in the space variable. -/
@@ -443,15 +339,128 @@ theorem eLpNorm_two_avgMeasure_eq_sqrt {u : ℝ × (𝔼 d) → ℝ} {z : ℝ ×
     (hu : MemLp u 2 (volume.restrict (cylinder z R))) (hR : 0 < R) :
     eLpNorm u 2 ((parabolic d).avgMeasure z R) =
       ENNReal.ofReal √(⨍ y in cylinder z R, u y ^ 2) := by
-  have hc : (volume (cylinder z R))⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2
-    (CylinderGeometry.measure_cyl_ne_zero (G := parabolic d) z hR)
-  have h1 : MemLp u 2 ((parabolic d).avgMeasure z R) := hu.smul_measure hc
+  have h1 : MemLp u 2 ((parabolic d).avgMeasure z R) := hu.smul_measure (ENNReal.inv_ne_top.2
+    (CylinderGeometry.measure_cyl_ne_zero (G := parabolic d) z hR))
   rw [← ENNReal.ofReal_toReal h1.eLpNorm_ne_top,
-    L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq h1, setAverage_eq]
-  change ENNReal.ofReal √(∫ x, ‖u x‖ ^ 2 ∂((volume (cylinder z R))⁻¹ • volume.restrict _)) = _
-  rw [integral_smul_measure, ENNReal.toReal_inv]
-  simp only [Real.norm_eq_abs, sq_abs]
-  rfl
+    L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq h1]
+  exact congrArg _ (congrArg _ (CylinderGeometry.integral_norm_sq_avgMeasure (G := parabolic d) ..))
+
+/-- **The representative from affine approximation.** Let `u` be approximated at every point `z` of
+the cylinder `Q_R(z₀)` by an affine function of the space variable, with the error
+`M (r/ρ)^{1+α}` on `Q_r(z)`, `r ≤ ρ`, and let its averages over `Q_ρ(z)` be at most `X`. Then `u`
+has a representative `v` which is differentiable in space, `Du = ∇v`, and `ρ |∇v|`, the Hölder
+seminorm of `∇v` and the first-order remainder are bounded by `C (X + M)`. -/
+theorem exists_representative_of_space_affine_approx (d : ℕ+) {s : ℝ≥0∞} (hs : 1 ≤ s) {α : ℝ}
+    (hα : 0 < α) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (z₀ : ℝ × 𝔼 d) (R ρ M X : ℝ) (u : ℝ × (𝔼 d) → ℝ)
+      (Du : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] ℝ), 0 < ρ → 0 ≤ M → 0 ≤ X →
+      MemL2H1 (z₀.1 - R ^ 2) z₀.1 (openBall z₀.2 R) u Du →
+      (∀ z ∈ cylinder z₀ R, AEStronglyMeasurable u (volume.restrict (cylinder z ρ))) →
+      (∀ z ∈ cylinder z₀ R, ∃ (c : ℝ) (l : (𝔼 d) →L[ℝ] ℝ), ∀ r, 0 < r → r ≤ ρ →
+        eLpNorm (fun y ↦ u y - (c + l (y.2 - z.2))) s ((parabolic d).avgMeasure z r) ≤
+          ENNReal.ofReal (M * (r / ρ) ^ (1 + α))) →
+      (∀ z ∈ cylinder z₀ R, eLpNorm u s ((parabolic d).avgMeasure z ρ) ≤ ENNReal.ofReal X) →
+      ∃ v : ℝ × (𝔼 d) → ℝ, u =ᵐ[volume.restrict (cylinder z₀ R)] v ∧
+        Du =ᵐ[volume.restrict (cylinder z₀ R)] spaceFDeriv v ∧
+        (∀ y ∈ cylinder z₀ R, DifferentiableAt ℝ (fun x ↦ v (y.1, x)) y.2 ∧
+          ρ * ‖spaceFDeriv v y‖ ≤ C * (X + M)) ∧
+        ∀ y ∈ cylinder z₀ R, ∀ w ∈ cylinder z₀ R,
+          ρ * ‖spaceFDeriv v y - spaceFDeriv v w‖ ≤ C * (X + M) * (parabolicDist y w / ρ) ^ α ∧
+          |v w - v y - spaceFDeriv v y (w.2 - y.2)| ≤
+            C * (X + M) * (parabolicDist y w / ρ) ^ (1 + α) := by
+  obtain ⟨C, hC, hbds⟩ := exists_firstOrder_bounds_of_space_affine_approx d hs hα
+  refine ⟨C, hC, fun z₀ R ρ M X u Du hρ hM hX hu hum happ huX ↦ ?_⟩
+  choose! c l hcl using happ
+  set S := cylinder z₀ R with hS
+  obtain ⟨hb1, hb2, hb3⟩ := hbds S ρ M X u c l hρ hM hX hcl huX
+  set O := timeCylinder (z₀.1 - R ^ 2) z₀.1 (openBall z₀.2 R) with hO
+  have hOS : (O : Set (ℝ × 𝔼 d)) ⊆ S := prod_mono Ioo_subset_Ioc_self Subset.rfl
+  have hres : volume.restrict S = volume.restrict (O : Set (ℝ × 𝔼 d)) := restrict_cylinder _ _
+  have huc : u =ᵐ[volume.restrict (O : Set (ℝ × 𝔼 d))] c :=
+    ae_eq_of_space_affine_approx hs hα hρ (by positivity) O.isOpen hOS
+      (fun z hz ↦ hum z (hOS hz)) hu.memLp.aestronglyMeasurable hcl hb3
+  have hslice : ∀ y ∈ S, HasFDerivAt (fun x ↦ c (y.1, x)) (l y) y.2 := fun y hy ↦ by
+    refine hasFDerivAt_slice_of_compare hα hρ ?_ (hb3 y hy)
+    filter_upwards [isOpen_ball.mem_nhds hy.2] with x hx using ⟨hy.1, hx⟩
+  have hfd : ∀ y ∈ S, spaceFDeriv c y = l y := fun y hy ↦ (hslice y hy).fderiv
+  have hlc : ContinuousOn l S := by
+    refine continuousOn_of_le_parabolicDist (K := C * (X + M) * (1 / ρ) ^ α / ρ) hα
+      fun z hz w hw ↦ ?_
+    rw [div_mul_eq_mul_div, le_div_iff₀' hρ, mul_assoc _ _ (parabolicDist z w ^ α),
+      ← Real.mul_rpow (by positivity) (parabolicDist_nonneg z w), one_div_mul_eq_div]
+    exact hb2 z hz w hw
+  have hDu : Du =ᵐ[volume.restrict (O : Set (ℝ × 𝔼 d))] spaceFDeriv c := by
+    refine hu.ae_eq_spaceFDeriv huc (fun t ht ↦ ?_) (((hlc.mono hOS).congr fun y hy ↦
+      hfd y (hOS hy)).aestronglyMeasurable O.isOpen.measurableSet)
+    have ht' : ∀ x ∈ ball z₀.2 R, (t, x) ∈ S := fun x hx ↦ ⟨Ioo_subset_Ioc_self ht, hx⟩
+    exact (contDiffOn_succ_iff_fderiv_of_isOpen (n := 0) isOpen_ball).2
+      ⟨fun x hx ↦ (hslice (t, x) (ht' x hx)).differentiableAt.differentiableWithinAt, by simp,
+        contDiffOn_zero.2 ((hlc.comp (by fun_prop) ht').congr fun x hx ↦ hfd (t, x) (ht' x hx))⟩
+  refine ⟨c, hres ▸ huc, hres ▸ hDu, fun y hy ↦ ⟨(hslice y hy).differentiableAt, ?_⟩,
+    fun y hy w hw ↦ ?_⟩
+  · exact hfd y hy ▸ hb1 y hy
+  · rw [hfd y hy, hfd w hw]
+    exact ⟨hb2 y hy w hw, hb3 y hy w hw⟩
+
+/-- **Approximation at the points of the half cylinder.** Let `u` be a weak solution in `Q_R(z₀)`
+with Hölder continuous `A` and `F`, and let `N` be the sum of its square mean and of the size of the
+data. At every point of `Q_{R/2}(z₀)` an affine function of the space variable approximates `u` on
+the cylinders with the radius `r ≤ σ R/2` with the error `C N (r/(σR/2))^{1+α}`. -/
+private theorem exists_space_affine_approximation_half (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α < 1)
+    {q : ℝ≥0} (hq : 2 ≤ q) (hαq : α ≤ 1 - ((d : ℝ) + 2) / q) {lam : ℝ} (hlam : 0 < lam)
+    (Lam κ : ℝ) :
+    ∃ σ C : ℝ, 0 < σ ∧ σ ≤ 1 ∧ 0 < C ∧
+      ∀ (z₀ : ℝ × 𝔼 d) (R : ℝ) (A : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b F : ℝ × (𝔼 d) → 𝔼 d)
+      (f u : ℝ × (𝔼 d) → ℝ) (Du : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] ℝ) (KA KF B N : ℝ), 0 < R →
+      IsWeakSolution (z₀.1 - R ^ 2) z₀.1 (openBall z₀.2 R) A b f F u Du →
+      IsEllipticCoeff (timeCylinder (z₀.1 - R ^ 2) z₀.1 (openBall z₀.2 R)) lam Lam B A b →
+      (∀ y ∈ cylinder z₀ R, ∀ w ∈ cylinder z₀ R, ‖A y - A w‖ ≤ KA * parabolicDist y w ^ α) →
+      0 ≤ KA → KA * R ^ α ≤ κ → B * R ≤ κ → MemLp f q (volume.restrict (cylinder z₀ R)) →
+      (∀ y ∈ cylinder z₀ R, ∀ w ∈ cylinder z₀ R, ‖F y - F w‖ ≤ KF * parabolicDist y w ^ α) →
+      0 ≤ KF → √(⨍ y in cylinder z₀ R, u y ^ 2) + parabolicHolderDataNorm α KF f q z₀ R = N →
+      ∀ z ∈ cylinder z₀ (R / 2), cylinder z (σ * (R / 2)) ⊆ cylinder z₀ R ∧
+        eLpNorm u 2 ((parabolic d).avgMeasure z (σ * (R / 2))) ≤ ENNReal.ofReal (C * N) ∧
+        ∃ (c : ℝ) (l : (𝔼 d) →L[ℝ] ℝ), ∀ r, 0 < r → r ≤ σ * (R / 2) →
+          eLpNorm (fun y ↦ u y - (c + l (y.2 - z.2))) 2 ((parabolic d).avgMeasure z r) ≤
+            ENNReal.ofReal (C * N * (r / (σ * (R / 2))) ^ (1 + α)) := by
+  obtain ⟨σ, C₁, hσ, hσ1, hC₁, happ⟩ := exists_space_affine_approximation d hα hα1 hq hαq hlam Lam
+    (abs_nonneg κ)
+  set D : ℝ := (2 / σ) ^ (parabolic d).dim with hD
+  have hD0 : 0 < D := by positivity
+  refine ⟨σ, D + C₁ * (D + 1), hσ, hσ1, by positivity,
+    fun z₀ R A b F f u Du KA KF B N hR hu hA hAh hKA0 hKA hBR hf hFh hKF0 hN z hz ↦ ?_⟩
+  have hH0 := parabolicHolderDataNorm_nonneg (α := α) hKF0 f q z₀ hR.le
+  have ha0 := Real.sqrt_nonneg (⨍ y in cylinder z₀ R, u y ^ 2)
+  have hR2 : 0 < R / 2 := by positivity
+  have h0 : z₀.1 - R ^ 2 ≤ z.1 - (R / 2) ^ 2 := by nlinarith [hz.1.1]
+  have h2 : ball z.2 (R / 2) ⊆ ball z₀.2 R := ball_subset_ball' (by linarith [mem_ball.1 hz.2])
+  have hsub : cylinder z (R / 2) ⊆ cylinder z₀ R := prod_mono (Ioc_subset_Ioc h0 hz.1.2) h2
+  have hρR2 : σ * (R / 2) ≤ R / 2 := mul_le_of_le_one_left hR2.le hσ1
+  have hsubρ := (cylinder_subset_cylinder z (by positivity) hρR2).trans hsub
+  have hu2 : MemLp u 2 (volume.restrict (cylinder z₀ R)) := by
+    rw [restrict_cylinder]
+    exact hu.1.memLp
+  have hX : eLpNorm u 2 ((parabolic d).avgMeasure z (σ * (R / 2))) ≤
+      ENNReal.ofReal (D * √(⨍ y in cylinder z₀ R, u y ^ 2)) := by
+    have h1 := CylinderGeometry.eLpNorm_two_avgMeasure_le_sqrt (G := parabolic d)
+      (by positivity : 0 < σ * (R / 2)) (by linarith) hsubρ hu2
+    rwa [show R / (σ * (R / 2)) = 2 / σ by field_simp] at h1
+  obtain ⟨c, l, hcl⟩ := happ z (R / 2) A b F f u Du KA KF B _ hR2 (hu.mono h0 hz.1.2 h2)
+    (hA.mono (timeCylinder_mono h0 hz.1.2 h2)) (fun y hy w hw ↦ hAh y (hsub hy) w (hsub hw)) hKA0
+    (le_trans (by gcongr; linarith) (hKA.trans (le_abs_self κ)))
+    ((mul_le_mul_of_nonneg_left (by linarith) hA.bound_nonneg).trans (hBR.trans (le_abs_self κ)))
+    (hf.mono_measure (Measure.restrict_mono hsub le_rfl))
+    (fun y hy w hw ↦ hFh y (hsub hy) w (hsub hw)) hKF0 (by positivity) hX
+  have h3 := parabolicHolderDataNorm_mono hα.le hKF0 (by linarith) hR2.le (by linarith) hsub hf
+  subst hN
+  refine ⟨hsubρ, hX.trans (ENNReal.ofReal_le_ofReal ?_), c, l, fun r hr hrρ ↦
+    (hcl r hr hrρ).trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ (by positivity)))⟩
+  · refine mul_le_mul ?_ (le_add_of_nonneg_right hH0) ha0 (by positivity)
+    exact le_add_of_nonneg_right (by positivity)
+  · refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hD0.le) (by positivity))
+    rw [mul_assoc C₁]
+    gcongr
+    linarith [mul_nonneg hD0.le hH0]
 
 /-- **Interior `C^{1+α,(1+α)/2}` estimate.** Let `u` be a weak solution of
 `∂ₜu − ∇·(A ∇u) + b·∇u = f − ∇·F` in `Q_R(z₀)`, where `A` is elliptic, `A` and `F` are Hölder
@@ -483,132 +492,31 @@ theorem exists_firstOrder_estimate_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα 
             parabolicHolderDataNorm α KF f q z₀ R) * (parabolicDist y w / R) ^ α ∧
           |v w - v y - spaceFDeriv v y (w.2 - y.2)| ≤ C * (√(⨍ y in cylinder z₀ R, u y ^ 2) +
             parabolicHolderDataNorm α KF f q z₀ R) * (parabolicDist y w / R) ^ (1 + α) := by
-  obtain ⟨σ, C₁, hσ, hσ1, hC₁, happ⟩ := exists_space_affine_approximation d hα hα1 hq hαq hlam Lam
-    (abs_nonneg κ)
-  obtain ⟨C₂, hC₂, hbds⟩ := exists_firstOrder_bounds_of_space_affine_approx (d : ℕ) one_le_two hα
+  obtain ⟨σ, C₁, hσ, hσ1, hC₁, happ⟩ :=
+    exists_space_affine_approximation_half d hα hα1 hq hαq hlam Lam κ
+  obtain ⟨C₂, hC₂, hrep⟩ := exists_representative_of_space_affine_approx d one_le_two hα
   set T := 2 / σ with hT
-  have hT1 : 1 ≤ T := by
-    rw [hT, one_le_div hσ]
-    linarith
-  set D : ℝ := T ^ ((d : ℕ) + 2) with hD
-  have hD0 : 0 < D := by positivity
-  set C₃ := C₂ * (D + C₁ * (D + 1)) with hC₃
-  have hC₃0 : 0 < C₃ := by positivity
-  refine ⟨C₃ * T ^ (1 + α), by positivity,
+  have hT1 : 1 ≤ T := (one_le_div hσ).2 (by linarith)
+  have hT0 : 0 < T := by positivity
+  refine ⟨T ^ (1 + α) * (C₂ * (C₁ + C₁)), by positivity,
     fun z₀ R A b F f u Du KA KF B hR hu hA hAh hKA0 hKA hBR hf hFh hKF0 ↦ ?_⟩
-  set a := √(⨍ y in cylinder z₀ R, u y ^ 2) with ha
-  set H := parabolicHolderDataNorm α KF f q z₀ R with hH
-  have ha0 : 0 ≤ a := Real.sqrt_nonneg _
-  have hH0 : 0 ≤ H := parabolicHolderDataNorm_nonneg hKF0 f q z₀ hR.le
-  set N := a + H with hN
+  have hloc := happ z₀ R A b F f u Du KA KF B _ hR hu hA hAh hKA0 hKA hBR hf hFh hKF0 rfl
+  have hH0 := parabolicHolderDataNorm_nonneg (α := α) hKF0 f q z₀ hR.le
+  set N := √(⨍ y in cylinder z₀ R, u y ^ 2) + parabolicHolderDataNorm α KF f q z₀ R
   have hN0 : 0 ≤ N := by positivity
-  set S := cylinder z₀ (R / 2) with hS
-  have hR2 : 0 < R / 2 := by positivity
-  have hSR : S ⊆ cylinder z₀ R := cylinder_subset_cylinder z₀ hR2.le (by linarith)
   set ρ := σ * (R / 2) with hρ
   have hρ0 : 0 < ρ := by positivity
-  have hρR2 : ρ ≤ R / 2 := mul_le_of_le_one_left hR2.le hσ1
   have hRρ : R = T * ρ := by
     rw [hρ, hT]
     field_simp
-  have hgeo : ∀ z ∈ S, z₀.1 - R ^ 2 ≤ z.1 - (R / 2) ^ 2 ∧ z.1 ≤ z₀.1 ∧
-      ball z.2 (R / 2) ⊆ ball z₀.2 R := fun z hz ↦
-    ⟨by nlinarith [hz.1.1], hz.1.2, ball_subset_ball' (by linarith [mem_ball.1 hz.2])⟩
-  have hsub : ∀ z ∈ S, cylinder z (R / 2) ⊆ cylinder z₀ R := fun z hz ↦
-    prod_mono (Ioc_subset_Ioc (hgeo z hz).1 (hgeo z hz).2.1) (hgeo z hz).2.2
-  -- the average of `u`
-  have hu2 : MemLp u 2 (volume.restrict (cylinder z₀ R)) := by
-    rw [restrict_cylinder]
-    exact hu.1.memLp
-  have havg : eLpNorm u 2 ((parabolic d).avgMeasure z₀ R) = ENNReal.ofReal a :=
-    eLpNorm_two_avgMeasure_eq_sqrt hu2 hR
-  have hXz : ∀ z ∈ S, eLpNorm u 2 ((parabolic d).avgMeasure z ρ) ≤ ENNReal.ofReal (D * a) :=
-    fun z hz ↦ by
-      have h1 := CylinderGeometry.eLpNorm_avgMeasure_le_of_subset (G := parabolic d) one_le_two hρ0
-        (hρR2.trans (by linarith)) ((cylinder_subset_cylinder z hρ0.le hρR2).trans (hsub z hz)) u
-      refine h1.trans ?_
-      rw [havg, ENNReal.ofReal_mul hD0.le]
-      refine mul_le_mul_left (ENNReal.ofReal_le_ofReal (le_of_eq ?_)) _
-      have h2 : (parabolic d).dim = (((d : ℕ) + 2 : ℕ) : ℝ) := by
-        change ((d : ℕ) : ℝ) + 2 = _
-        push_cast
-        rfl
-      rw [h2, Real.rpow_natCast, hD]
-      congr 1
-      rw [div_eq_iff hρ0.ne', ← hRρ]
-  -- the size of the data on the smaller cylinders
-  have hHz : ∀ z ∈ S, parabolicHolderDataNorm α KF f q z (R / 2) ≤ H := fun z hz ↦ by
-    have h1 : (eLpNorm f q (volume.restrict (cylinder z (R / 2)))).toReal ≤
-        (eLpNorm f q (volume.restrict (cylinder z₀ R))).toReal :=
-      ENNReal.toReal_mono hf.eLpNorm_ne_top
-        (eLpNorm_mono_measure f (Measure.restrict_mono (hsub z hz) le_rfl))
-    rw [hH, parabolicHolderDataNorm, parabolicHolderDataNorm]
-    gcongr
-    · linarith
-    · linarith
-    · linarith
-  -- approximation by affine functions at every point
-  have hloc : ∀ z ∈ S, ∃ (c : ℝ) (l : (𝔼 d) →L[ℝ] ℝ), ∀ r, 0 < r → r ≤ ρ →
-      eLpNorm (fun y ↦ u y - (c + l (y.2 - z.2))) 2 ((parabolic d).avgMeasure z r) ≤
-        ENNReal.ofReal (C₁ * (D + 1) * N * (r / ρ) ^ (1 + α)) := fun z hz ↦ by
-    obtain ⟨h0, h1, h2⟩ := hgeo z hz
-    have hRα : (R / 2) ^ α ≤ R ^ α := Real.rpow_le_rpow hR2.le (by linarith) hα.le
-    obtain ⟨c, l, hcl⟩ := happ z (R / 2) A b F f u Du KA KF B (D * a) hR2 (hu.mono h0 h1 h2)
-      (hA.mono (timeCylinder_mono h0 h1 h2))
-      (fun y hy w hw ↦ hAh y (hsub z hz hy) w (hsub z hz hw)) hKA0
-      ((mul_le_mul_of_nonneg_left hRα hKA0).trans (hKA.trans (le_abs_self κ)))
-      ((mul_le_mul_of_nonneg_left (by linarith) hA.bound_nonneg).trans
-        (hBR.trans (le_abs_self κ)))
-      (hf.mono_measure (Measure.restrict_mono (hsub z hz) le_rfl))
-      (fun y hy w hw ↦ hFh y (hsub z hz hy) w (hsub z hz hw)) hKF0 (by positivity) (hXz z hz)
-    refine ⟨c, l, fun r hr hrρ ↦ (hcl r hr hrρ).trans (ENNReal.ofReal_le_ofReal ?_)⟩
-    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-    rw [mul_assoc C₁]
-    gcongr
-    have h3 : 0 ≤ D * H + a := by positivity
-    calc D * a + parabolicHolderDataNorm α KF f q z (R / 2) ≤ D * a + H + (D * H + a) := by
-          linarith [hHz z hz]
-      _ = _ := by rw [hN]; ring
-  choose! c l hcl using hloc
-  obtain ⟨hb1, hb2, hb3⟩ := hbds S ρ (C₁ * (D + 1) * N) (D * a) u c l hρ0 (by positivity)
-    (by positivity) hcl hXz
-  have hsum : C₂ * (D * a + C₁ * (D + 1) * N) ≤ C₃ * N := by
-    have h5 : a ≤ N := by linarith
-    calc C₂ * (D * a + C₁ * (D + 1) * N) ≤ C₂ * (D * N + C₁ * (D + 1) * N) := by gcongr
-      _ = _ := by rw [hC₃]; ring
-  -- the representative
-  set O := timeCylinder (z₀.1 - (R / 2) ^ 2) z₀.1 (openBall z₀.2 (R / 2)) with hO
-  have hOS : (O : Set (ℝ × 𝔼 d)) ⊆ S := prod_mono Ioo_subset_Ioc_self Subset.rfl
-  have hres : volume.restrict S = volume.restrict (O : Set (ℝ × 𝔼 d)) := restrict_cylinder _ _
-  have huc : u =ᵐ[volume.restrict (O : Set (ℝ × 𝔼 d))] c :=
-    ae_eq_of_space_affine_approx one_le_two hα hρ0 (by positivity) O.isOpen hOS
-      (fun z hz ↦ (hu2.mono_measure (Measure.restrict_mono ((cylinder_subset_cylinder z hρ0.le
-        hρR2).trans (hsub z (hOS hz))) le_rfl)).aestronglyMeasurable)
-      (hu2.mono_measure (Measure.restrict_mono (hOS.trans hSR) le_rfl)).aestronglyMeasurable hcl hb3
-  have hslice : ∀ y ∈ S, HasFDerivAt (fun x ↦ c (y.1, x)) (l y) y.2 := fun y hy ↦ by
-    refine hasFDerivAt_slice_of_compare hα hρ0 ?_ (hb3 y hy)
-    filter_upwards [isOpen_ball.mem_nhds hy.2] with x hx using ⟨hy.1, hx⟩
-  have hfd : ∀ y ∈ S, spaceFDeriv c y = l y := fun y hy ↦ (hslice y hy).fderiv
-  have hlc : ContinuousOn l S := by
-    refine continuousOn_of_le_parabolicDist (K := C₂ * (D * a + C₁ * (D + 1) * N) *
-      (1 / ρ) ^ α / ρ) hα fun z hz w hw ↦ ?_
-    have h1 := hb2 z hz w hw
-    rw [div_eq_mul_one_div (parabolicDist z w), Real.mul_rpow (parabolicDist_nonneg z w)
-      (by positivity)] at h1
-    rw [div_mul_eq_mul_div, le_div_iff₀ hρ0, mul_comm]
-    linarith
-  have hDu : Du =ᵐ[volume.restrict (O : Set (ℝ × 𝔼 d))] spaceFDeriv c := by
-    refine (hu.1.mono (by gcongr; linarith) le_rfl (ball_subset_ball (by linarith) :
-      openBall z₀.2 (R / 2) ≤ openBall z₀.2 R)).ae_eq_spaceFDeriv huc (fun t ht ↦ ?_) ?_
-    · refine (contDiffOn_succ_iff_fderiv_of_isOpen (n := 0) isOpen_ball).2
-        ⟨fun x hx ↦ (hslice (t, x) ⟨Ioo_subset_Ioc_self ht, hx⟩).differentiableAt
-          |>.differentiableWithinAt, by simp, contDiffOn_zero.2 ?_⟩
-      refine ContinuousOn.congr (f := fun x ↦ l (t, x)) (hlc.comp (by fun_prop) fun x hx ↦
-        ⟨Ioo_subset_Ioc_self ht, hx⟩) fun x hx ↦ hfd (t, x) ⟨Ioo_subset_Ioc_self ht, hx⟩
-    · exact ((hlc.mono hOS).congr fun y hy ↦ hfd y (hOS hy)).aestronglyMeasurable
-        O.isOpen.measurableSet
-  -- the constants
-  have hT0 : 0 < T := by positivity
+  have hu2 := hu.1.memLp.aestronglyMeasurable
+  rw [← restrict_cylinder] at hu2
+  obtain ⟨v, huv, hDu, hv1, hv2⟩ := hrep z₀ (R / 2) ρ _ _ u Du hρ0 (by positivity) (by positivity)
+    (hu.1.mono (by gcongr; linarith) le_rfl (ball_subset_ball (by linarith) :
+      openBall z₀.2 (R / 2) ≤ openBall z₀.2 R))
+    (fun z hz ↦ hu2.mono_measure (Measure.restrict_mono (hloc z hz).1 le_rfl))
+    (fun z hz ↦ (hloc z hz).2.2) fun z hz ↦ (hloc z hz).2.1
+  -- from the scale `ρ` to the scale `R`
   have hTα : T ≤ T ^ (1 + α) := by
     simpa using Real.rpow_le_rpow_of_exponent_le hT1 (by linarith : (1 : ℝ) ≤ 1 + α)
   have hdist : ∀ (y w : ℝ × 𝔼 d) (β : ℝ), (parabolicDist y w / ρ) ^ β =
@@ -617,27 +525,19 @@ theorem exists_firstOrder_estimate_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα 
     rw [← Real.mul_rpow (by positivity) (by positivity), hRρ]
     congr 1
     field_simp
-  refine ⟨c, hres ▸ huc, hres ▸ hDu, fun y hy ↦ ⟨(hslice y hy).differentiableAt, ?_⟩,
-    fun y hy w hw ↦ ⟨?_, ?_⟩⟩
-  · rw [hfd y hy]
-    calc R * ‖l y‖ = T * (ρ * ‖l y‖) := by rw [← mul_assoc, ← hRρ]
-      _ ≤ T ^ (1 + α) * (C₃ * N) :=
-          mul_le_mul hTα ((hb1 y hy).trans hsum) (by positivity) (by positivity)
+  refine ⟨v, huv, hDu, fun y hy ↦ ⟨(hv1 y hy).1, ?_⟩, fun y hy w hw ↦ ?_⟩
+  · calc R * ‖spaceFDeriv v y‖ = T * (ρ * ‖spaceFDeriv v y‖) := by rw [← mul_assoc, ← hRρ]
+      _ ≤ T ^ (1 + α) * (C₂ * (C₁ * N + C₁ * N)) :=
+          mul_le_mul hTα (hv1 y hy).2 (by positivity) (by positivity)
       _ = _ := by ring
-  · rw [hfd y hy, hfd w hw]
-    have h1 := parabolicDist_nonneg y w
-    calc R * ‖l y - l w‖ = T * (ρ * ‖l y - l w‖) := by rw [← mul_assoc, ← hRρ]
-      _ ≤ T * (C₃ * N * (T ^ α * (parabolicDist y w / R) ^ α)) := by
-          rw [← hdist]
-          exact mul_le_mul_of_nonneg_left ((hb2 y hy w hw).trans
-            (mul_le_mul_of_nonneg_right hsum (by positivity))) hT0.le
+  · obtain ⟨h2, h3⟩ := hv2 y hy w hw
+    rw [hdist] at h2 h3
+    refine ⟨?_, h3.trans_eq (by ring)⟩
+    calc R * ‖spaceFDeriv v y - spaceFDeriv v w‖ =
+          T * (ρ * ‖spaceFDeriv v y - spaceFDeriv v w‖) := by rw [← mul_assoc, ← hRρ]
+      _ ≤ T * (C₂ * (C₁ * N + C₁ * N) * (T ^ α * (parabolicDist y w / R) ^ α)) := by gcongr
       _ = _ := by
           rw [Real.rpow_add hT0, Real.rpow_one]
           ring
-  · rw [hfd y hy]
-    have h1 := parabolicDist_nonneg y w
-    refine (hb3 y hy w hw).trans ((mul_le_mul_of_nonneg_right hsum (by positivity)).trans_eq ?_)
-    rw [hdist]
-    ring
 
 end EllipticRegularity.Parabolic

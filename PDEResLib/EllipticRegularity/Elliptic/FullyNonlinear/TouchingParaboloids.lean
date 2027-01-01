@@ -13,6 +13,7 @@ an `L^ε` bound for second differences, with a small exponent `ε > 0`.
 
 ## Main results
 
+* `mem_paraboloidContact_of_ball`: from a contact in the unit ball to a contact over `Ω`.
 * `exists_measure_paraboloidContact_ge`: if the contact set for the opening `t` meets a ball, the
   contact set for the opening `N t` fills a fixed fraction of a smaller ball.
 * `exists_measure_sdiff_paraboloidContact_le`: the power decay in the opening.
@@ -65,12 +66,8 @@ theorem measurableSet_paraboloidContact (hΩ : IsOpen Ω) (hconv : Convex ℝ Ω
   set w : E → ℝ := fun x ↦ u x + t / 2 * ‖x‖ ^ 2 with hw
   have hwb : BddBelow (w '' Ω) := by
     obtain ⟨b, hb⟩ := hb
-    refine ⟨b, ?_⟩
-    rintro _ ⟨x, hx, rfl⟩
-    have h1 := hb ⟨x, hx, rfl⟩
-    have h2 : 0 ≤ t / 2 * ‖x‖ ^ 2 := by positivity
-    simp only [hw]
-    linarith
+    refine ⟨b, forall_mem_image.2 fun x hx ↦ (hb ⟨x, hx, rfl⟩).trans ?_⟩
+    exact le_add_of_nonneg_right (by positivity)
   have hΓ := convexOn_convexEnvelope hconv hwb
   have hnorm (y y' : E) : ‖y'‖ ^ 2 = ‖y‖ ^ 2 + 2 * ⟪y, y' - y⟫ + ‖y' - y‖ ^ 2 := by
     rw [← norm_add_sq_real, add_sub_cancel]
@@ -103,15 +100,9 @@ theorem measurableSet_paraboloidContact (hΩ : IsOpen Ω) (hconv : Convex ℝ Ω
       linarith
   have hc : ContinuousOn (fun y ↦ w y - convexEnvelope Ω w y) Ω :=
     (hu.add (by fun_prop)).sub (hΓ.continuousOn hΩ)
-  have h1 := hc.isOpen_inter_preimage hΩ (isOpen_Ioi (a := (0 : ℝ)))
-  have h2 : paraboloidContact Ω u t =
-      Ω \ (Ω ∩ (fun y ↦ w y - convexEnvelope Ω w y) ⁻¹' Ioi 0) := by
-    rw [heq]
-    ext y
-    refine ⟨fun h ↦ ⟨h.1, fun h' ↦ absurd (mem_ofPred_eq ▸ h.2) (not_le.2 h'.2)⟩, fun h ↦ ⟨h.1, ?_⟩⟩
-    exact not_lt.1 fun h' : 0 < w y - convexEnvelope Ω w y ↦ h.2 ⟨h.1, h'⟩
-  rw [h2]
-  exact hΩ.measurableSet.diff h1.measurableSet
+  obtain ⟨T, hT, h1⟩ := continuousOn_iff_isClosed.1 hc (Iic 0) isClosed_Iic
+  rw [heq, inter_comm]
+  exact h1 ▸ hT.measurableSet.inter hΩ.measurableSet
 
 /-- Adding a paraboloid of opening `−1` minus an affine function keeps the Pucci class. -/
 theorem IsPucciSuper.sub_paraboloid (hl : 0 < lam) (hlL : lam ≤ Lam)
@@ -131,6 +122,51 @@ theorem IsPucciSuper.sub_paraboloid (hl : 0 < lam) (hlL : lam ≤ Lam)
   rw [hJ, hJ, inner_neg_left, real_inner_self_eq_norm_sq]
   ring
 
+/-- From a contact in the unit ball to a contact over `Ω`: if `v ≥ 0` in `Ω` is touched from below
+in `B_1` at a point `y` with `‖y‖ ≤ 1 − δ`, and the value, the slope and the opening are at most
+`K`, then it is touched there over `Ω` by a paraboloid whose opening is a multiple of `K`. -/
+theorem mem_paraboloidContact_of_ball {v : E → ℝ} {δ K : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+    (hv : ∀ y ∈ Ω, 0 ≤ v y) {y q : E} (hyΩ : y ∈ Ω) (hyδ : ‖y‖ ≤ 1 - δ) (hyK : v y ≤ K)
+    (hq : ‖q‖ ≤ K)
+    (hy : ∀ y' ∈ ball (0 : E) 1, v y + ⟪q, y' - y⟫ - K / 2 * ‖y' - y‖ ^ 2 ≤ v y') :
+    y ∈ paraboloidContact Ω v (2 * K * (1 / δ ^ 2 + 1 / δ)) := by
+  have hK : 0 ≤ K := (norm_nonneg q).trans hq
+  refine ⟨hyΩ, q, fun y' hy' ↦ ?_⟩
+  set s := ‖y' - y‖ with hs
+  rcases lt_or_ge ‖y'‖ 1 with h1 | h1
+  · refine le_trans ?_ (hy y' (mem_ball_zero_iff.2 h1))
+    have h2 : 1 ≤ 1 / δ := (one_le_div hδ).2 hδ1
+    have h3 : 0 < 1 / δ ^ 2 := by positivity
+    gcongr
+    linarith [mul_le_mul_of_nonneg_left h2 hK, mul_nonneg hK h3.le]
+  · have h2 : 1 ≤ s / δ := (one_le_div hδ).2 (by linarith [norm_sub_norm_le y' y])
+    have h3 : ⟪q, y' - y⟫ ≤ K * s := (real_inner_le_norm _ _).trans (by gcongr)
+    have h4 : K * 1 ≤ K * (s / δ) ^ 2 := by
+      gcongr
+      exact one_le_pow₀ h2
+    have h5 : K * s * 1 ≤ K * s * (s / δ) := by gcongr
+    have h6 : 2 * K * (1 / δ ^ 2 + 1 / δ) / 2 * s ^ 2 = K * (s / δ) ^ 2 + K * s * (s / δ) := by
+      ring
+    linarith [hv y' hy']
+
+/-- Multiplication by `a > 0` and addition of a paraboloid of opening `1` change the opening `t`
+into `1 + a t`. -/
+theorem mem_paraboloidContact_of_sub_paraboloid {a b c : ℝ} (ha : 0 < a) {x₁ p y : E}
+    (hy : y ∈ paraboloidContact Ω
+      (fun y ↦ a⁻¹ * (u y - (c + ⟪p, y - x₁⟫ - 1 / 2 * ‖y - x₁‖ ^ 2)) + b) t) :
+    y ∈ paraboloidContact Ω u (1 + a * t) := by
+  obtain ⟨hyΩ, q, hq⟩ := hy
+  refine ⟨hyΩ, a • q + p - (y - x₁), fun y' hy' ↦ ?_⟩
+  have h1 := mul_le_mul_of_nonneg_left (hq y' hy') ha.le
+  have h2 : ‖y' - x₁‖ ^ 2 = ‖y - x₁‖ ^ 2 + 2 * ⟪y - x₁, y' - y⟫ + ‖y' - y‖ ^ 2 := by
+    rw [← norm_add_sq_real, add_comm, sub_add_sub_cancel]
+  have h3 : ⟪p, y' - x₁⟫ = ⟪p, y' - y⟫ + ⟪p, y - x₁⟫ := by
+    rw [← inner_add_right, sub_add_sub_cancel]
+  rw [mul_sub, mul_add, mul_add, mul_add, mul_inv_cancel_left₀ ha.ne',
+    mul_inv_cancel_left₀ ha.ne', h2, h3] at h1
+  rw [inner_sub_left, inner_add_left, real_inner_smul_left]
+  linarith
+
 /-- If a supersolution on `Ω ⊇ B̄_1` is touched from below over `Ω` by a paraboloid of opening `1`
 at a point of `B_θ`, then it is touched by paraboloids of opening `N` on a fixed part of `B_r`. -/
 theorem exists_measure_paraboloidContact_unit (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
@@ -141,100 +177,33 @@ theorem exists_measure_paraboloidContact_unit (hd : 0 < d) (hl : 0 < lam) (hlL :
       ENNReal.ofReal c ≤ volume (ball (0 : E) r ∩ paraboloidContact Ω u N) := by
   obtain ⟨M, ε₀, c, hM, hε₀, hc, hest⟩ := measure_contact_isPucciSuper_unit hd hl hlL hθ0 hθ hr
   have hL : 0 < Lam := hl.trans_le hlL
-  -- the volume factor in the norm of a constant
-  set V : ℝ := (volume (closedBall (0 : E) 1) ^ (1 / (d : ℝ))).toReal with hV
-  have hVtop : volume (closedBall (0 : E) 1) ^ (1 / (d : ℝ)) ≠ ⊤ :=
-    ENNReal.rpow_ne_top_of_nonneg (by positivity) measure_closedBall_lt_top.ne
-  set A : ℝ := (1 + Lam * d) * (V + 1) / ε₀ + 1 with hA
+  set μ : Measure E := volume.restrict (closedBall (0 : E) 1) with hμ
+  -- the solution is divided by `A`, so that the right-hand side becomes small
+  have : IsFiniteMeasure μ := ⟨by simpa [hμ] using measure_closedBall_lt_top⟩
+  have hfin : eLpNorm (fun _ : E ↦ 1 + Lam * d) d μ ≠ ⊤ := (memLp_const _).eLpNorm_ne_top
+  set A : ℝ := (eLpNorm (fun _ : E ↦ 1 + Lam * d) d μ).toReal / ε₀ + 1 with hA
   have hA0 : 0 < A := by positivity
-  set δ := 1 - r with hδ
-  have hδ0 : 0 < δ := by rw [hδ]; linarith
-  have hδ1 : δ ≤ 1 := by rw [hδ]; linarith
-  refine ⟨1 + 2 * (A * M) * (1 / δ ^ 2 + 1 / δ), c, by
-    have : 0 < 2 * (A * M) * (1 / δ ^ 2 + 1 / δ) := by positivity
-    linarith, hc, fun Ω u hu hΩ ⟨x₁, hx₁, hx₁Ω, p, hp⟩ ↦ ?_⟩
-  set ℓ : E → ℝ := fun y ↦ u x₁ + ⟪p, y - x₁⟫ - 1 / 2 * ‖y - x₁‖ ^ 2 with hℓ
-  have hℓu : ∀ y ∈ Ω, ℓ y ≤ u y := fun y hy ↦ by simpa only [hℓ] using hp y hy
-  have hv := ((hu.mono hΩ).sub_paraboloid hl hlL x₁ p).affine hl hlL (inv_nonneg.2 hA0.le) 0
-  have hnorm : eLpNorm (fun _ : E ↦ A⁻¹ * (1 + Lam * d)) d
-      (volume.restrict (closedBall (0 : E) 1)) ≤ ENNReal.ofReal ε₀ := by
-    rw [eLpNorm_const _ (by simpa using hd.ne') (by
-      rw [Ne, Measure.restrict_eq_zero]
-      exact (measure_closedBall_pos volume _ one_pos).ne'), Measure.restrict_apply_univ,
-      ENNReal.toReal_natCast, Real.eNorm_of_nonneg (by positivity), ← ENNReal.ofReal_toReal hVtop,
+  have hnorm : eLpNorm (fun _ : E ↦ A⁻¹ * (1 + Lam * d)) d μ ≤ ENNReal.ofReal ε₀ := by
+    change eLpNorm (A⁻¹ • fun _ : E ↦ 1 + Lam * d) d μ ≤ _
+    rw [eLpNorm_const_smul, Real.eNorm_of_nonneg (by positivity), ← ENNReal.ofReal_toReal hfin,
       ← ENNReal.ofReal_mul (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
-    rw [← hV, mul_assoc, inv_mul_le_iff₀ hA0, hA]
-    have hV0 : 0 ≤ V := ENNReal.toReal_nonneg
-    have : ((1 + Lam * d) * (V + 1) / ε₀ + 1) * ε₀ = (1 + Lam * d) * (V + 1) + ε₀ := by
-      field_simp
-    rw [this]
-    nlinarith [mul_nonneg hL.le (Nat.cast_nonneg (α := ℝ) d)]
-  refine (hest _ _ _ hv continuousOn_const (fun x hx ↦ ?_) subset_rfl ⟨x₁, hx₁, ?_⟩ hnorm).trans
-    (measure_mono ?_)
-  · have := hℓu x (hΩ hx)
-    simp only [hℓ] at this
-    have h2 : 0 ≤ u x - (u x₁ + ⟪p, x - x₁⟫ - 1 / 2 * ‖x - x₁‖ ^ 2) := by linarith
+    rw [inv_mul_le_iff₀ hA0, hA, add_mul, div_mul_cancel₀ _ hε₀.ne']
+    linarith
+  have hδ0 : 0 < 1 - r := by linarith
+  refine ⟨1 + A * (2 * M * (1 / (1 - r) ^ 2 + 1 / (1 - r))), c,
+    lt_add_of_pos_right _ (by positivity), hc, fun Ω u hu hΩ ⟨x₁, hx₁, hx₁Ω, p, hp⟩ ↦ ?_⟩
+  have hv := (hu.sub_paraboloid hl hlL x₁ p).affine hl hlL (inv_nonneg.2 hA0.le) 0
+  have hv0 (x : E) (hx : x ∈ Ω) :
+      0 ≤ A⁻¹ * (u x - (u x₁ + ⟪p, x - x₁⟫ - 1 / 2 * ‖x - x₁‖ ^ 2)) + 0 := by
+    have := sub_nonneg.2 (hp x hx)
     positivity
-  · simp
+  refine (hest _ _ _ (hv.mono hΩ) continuousOn_const (fun x hx ↦ hv0 x (hΩ hx)) subset_rfl
+    ⟨x₁, hx₁, by simp⟩ hnorm).trans (measure_mono ?_)
   rintro y ⟨hyr, hyM, q, hq, hy⟩
-  have hy1 : y ∈ closedBall (0 : E) 1 := closedBall_subset_closedBall hr1.le
-    (ball_subset_closedBall hyr)
-  refine ⟨hyr, hΩ hy1, A • q + p - (y - x₁), fun y' hy' ↦ ?_⟩
-  -- the paraboloid through `y`, in terms of `ℓ` and of the paraboloid for the rescaled function
-  have hsq : ‖y' - x₁‖ ^ 2 = ‖y - x₁‖ ^ 2 + 2 * ⟪y - x₁, y' - y⟫ + ‖y' - y‖ ^ 2 := by
-    rw [← norm_add_sq_real]
-    congr 2
-    abel
-  have hpy : ⟪p, y' - x₁⟫ = ⟪p, y - x₁⟫ + ⟪p, y' - y⟫ := by
-    rw [← inner_add_right]
-    congr 1
-    abel
-  have hin : ⟪A • q + p - (y - x₁), y' - y⟫ = A * ⟪q, y' - y⟫ + ⟪p, y' - y⟫ -
-      ⟪y - x₁, y' - y⟫ := by
-    rw [inner_sub_left, inner_add_left, real_inner_smul_left]
-  set s := ‖y' - y‖ with hs
-  have hs0 : 0 ≤ s := norm_nonneg _
-  have hK : A * M * (s ^ 2 / δ ^ 2 + s ^ 2 / δ) =
-      (1 + 2 * (A * M) * (1 / δ ^ 2 + 1 / δ)) / 2 * s ^ 2 - 1 / 2 * s ^ 2 := by
-    ring
-  have hAM : 0 < A * M := by positivity
-  rcases lt_or_ge ‖y'‖ 1 with hy'1 | hy'1
-  · have h1 := mul_le_mul_of_nonneg_left (hy y' (mem_ball_zero_iff.2 hy'1)) hA0.le
-    simp only [add_zero] at h1
-    rw [mul_sub, mul_add, mul_inv_cancel_left₀ hA0.ne', mul_inv_cancel_left₀ hA0.ne'] at h1
-    have h2 : s ^ 2 ≤ s ^ 2 / δ ^ 2 := by
-      rw [le_div_iff₀ (by positivity)]
-      exact mul_le_of_le_one_right (by positivity) (pow_le_one₀ hδ0.le hδ1)
-    have h3 : A * M * (s ^ 2 / 2) ≤ A * M * (s ^ 2 / δ ^ 2 + s ^ 2 / δ) := by
-      gcongr
-      have : 0 ≤ s ^ 2 / δ := by positivity
-      nlinarith
-    rw [hin]
-    rw [hsq, hpy] at h1
-    linarith
-  · have hsδ : δ ≤ s := by
-      have h1 := norm_sub_norm_le y' y
-      rw [mem_ball_zero_iff] at hyr
-      rw [hs, hδ]
-      linarith
-    have h1 := hℓu y' hy'
-    simp only [hℓ] at h1
-    rw [hsq, hpy] at h1
-    have h2 : A * (A⁻¹ * (u y - (u x₁ + ⟪p, y - x₁⟫ - 1 / 2 * ‖y - x₁‖ ^ 2)) + 0) ≤ A * M := by
-      gcongr
-    rw [add_zero, mul_inv_cancel_left₀ hA0.ne'] at h2
-    have h3 : A * ⟪q, y' - y⟫ ≤ A * (M * s) := by
-      gcongr
-      exact (real_inner_le_norm _ _).trans (by gcongr)
-    have h4 : A * M * (1 + s) ≤ A * M * (s ^ 2 / δ ^ 2 + s ^ 2 / δ) := by
-      gcongr
-      · rw [one_le_div₀ (by positivity)]
-        gcongr
-      · rw [le_div_iff₀ hδ0, sq]
-        gcongr
-    rw [hin]
-    linarith
+  have hyr' := mem_ball_zero_iff.1 hyr
+  exact ⟨hyr, mem_paraboloidContact_of_sub_paraboloid hA0 (mem_paraboloidContact_of_ball hδ0
+    (by linarith) hv0 (hΩ (mem_closedBall_zero_iff.2 (by linarith))) (by linarith) hyM hq hy)⟩
 
 /-- Contact sets under a change of variables `x ↦ z + ρ x` and a multiplication by `(t ρ²)⁻¹`. -/
 theorem mem_paraboloidContact_comp_affine (z : E) {ρ s : ℝ} (hρ : 0 < ρ) (ht : 0 < t) (x : E) :
@@ -335,6 +304,73 @@ theorem exists_mem_paraboloidContact (hu : ContinuousOn u (ball 0 1))
   rw [real_inner_smul_left]
   linarith
 
+/-- **The point estimate on a dyadic cube.** The unit cube is moved into a small ball by
+`T y = r (y − e)`, where `e` is its center and `r d = 1/16`. If a contact set for the opening `t`
+contains `T x` with `x` close to a dyadic cube, the contact set for the opening `N t` fills a fixed
+part of the image of the cube. -/
+private theorem ofReal_mul_volume_dyadicCube_le {N c r μ₀ : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1 / 2)
+    (hrd : r * d = 1 / 16) (hμ₀ : 0 < μ₀) (hμ₀c : μ₀ ≤ c)
+    (hge : ∀ (z : E) (ρ t : ℝ), 0 < ρ → ρ ≤ 1 → 1 ≤ t → closedBall z ρ ⊆ ball 0 1 →
+      (ball z (1 / 2 * ρ) ∩ paraboloidContact (ball 0 1) u t).Nonempty →
+      ENNReal.ofReal (c * ρ ^ d) ≤
+        volume (ball z (r * ρ) ∩ paraboloidContact (ball 0 1) u (N * t)))
+    {k : ℕ} {m : Fin d → ℤ} (hQ : dyadicCube k m ⊆ (euclideanUnitCube d).top) (ht : 1 ≤ t) {x : E}
+    (hx : ‖x - dyadicCenter k m‖ < 4 * d * ((2 : ℝ) ^ k)⁻¹)
+    (hxt : -(r • unitCenter d) + r • x ∈ paraboloidContact (ball 0 1) u t) :
+    ENNReal.ofReal μ₀ * volume (dyadicCube k m) ≤ volume (dyadicCube k m ∩
+      (fun y ↦ -(r • unitCenter d) + r • y) ⁻¹' paraboloidContact (ball 0 1) u (N * t)) := by
+  set T : E → E := fun y ↦ -(r • unitCenter d) + r • y with hT
+  have hTn (y y' : E) : ‖T y' - T y‖ = r * ‖y' - y‖ := norm_add_smul_sub_add_smul _ hr0.le y' y
+  set a : ℝ := ((2 : ℝ) ^ k)⁻¹ with ha
+  have ha0 : 0 < a := by positivity
+  have ha1 : a ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ one_le_two)
+  set z := T (dyadicCenter k m) with hz
+  have hzn : ‖z‖ ≤ 1 / 16 := by
+    rw [← sub_zero z, show (0 : E) = T (unitCenter d) by simp [hT], hTn, ← hrd]
+    gcongr
+    simpa using norm_sub_le_of_mem_dyadicCube (hQ (dyadicCenter_mem k m))
+      (dyadicCenter_mem (d := d) 0 0)
+  have h1 := hge z (a / 2) t (by positivity) (by linarith) ht
+    (closedBall_subset_ball' (by rw [dist_zero_right]; linarith)) ⟨T x, ?_, hxt⟩
+  · have hpre : T ⁻¹' ball z (r * (a / 2)) ⊆ dyadicCube k m := fun y hy ↦ by
+      rw [mem_preimage, mem_ball_iff_norm, hz, hTn] at hy
+      exact ball_dyadicCenter_subset k m
+        (mem_ball_iff_norm.2 (lt_of_mul_lt_mul_left hy hr0.le))
+    refine le_trans ?_ (measure_mono (inter_subset_inter_left _ hpre))
+    rw [← preimage_inter, volume_preimage_affine _ hr0, volume_dyadicCube]
+    refine le_trans ?_ (mul_le_mul_right h1 _)
+    rw [← ENNReal.ofReal_mul hμ₀.le, ← ENNReal.ofReal_mul (by positivity)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have hr2 : 2 ≤ r⁻¹ := by rwa [le_inv_comm₀ two_pos hr0, ← one_div]
+    calc μ₀ * a ^ d ≤ c * (r⁻¹ * (a / 2)) ^ d := by
+          gcongr
+          · exact hμ₀.le.trans hμ₀c
+          · linarith [mul_le_mul_of_nonneg_right hr2 (half_pos ha0).le]
+      _ = _ := by
+          rw [Real.rpow_neg hr0.le, Real.rpow_natCast, mul_pow, inv_pow]
+          ring
+  · rw [mem_ball_iff_norm, hz, hTn]
+    calc r * ‖x - dyadicCenter k m‖ < r * (4 * d * a) := by gcongr
+      _ = 1 / 2 * (a / 2) := by linear_combination 4 * a * hrd
+
+/-- The same change of variables `T y = r (y − e)` with `r ≤ 1` does not decrease the measure, and
+`T⁻¹ B_{r/2}` lies in the unit cube. -/
+private theorem volume_ball_sdiff_le {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) (S : Set E) :
+    volume (ball (0 : E) (r / 2) \ S) ≤
+      volume ((euclideanUnitCube d).top \ (fun y ↦ -(r • unitCenter d) + r • y) ⁻¹' S) := by
+  set T : E → E := fun y ↦ -(r • unitCenter d) + r • y with hT
+  have hsub : T ⁻¹' (ball 0 (r / 2) \ S) ⊆ (euclideanUnitCube d).top \ T ⁻¹' S := by
+    rintro y ⟨hy, hy'⟩
+    refine ⟨ball_dyadicCenter_subset 0 0 (mem_ball_iff_norm.2 ?_), hy'⟩
+    rw [mem_ball_zero_iff, ← sub_zero (T y), show (0 : E) = T (unitCenter d) by simp [hT],
+      norm_add_smul_sub_add_smul _ hr0.le] at hy
+    refine lt_of_mul_lt_mul_left (hy.trans_eq ?_) hr0.le
+    ring
+  have h1 := measure_mono (μ := volume) hsub
+  rw [volume_preimage_affine _ hr0] at h1
+  refine le_trans (le_mul_of_one_le_left' (ENNReal.one_le_ofReal.2 ?_)) h1
+  exact Real.one_le_rpow_of_pos_of_le_one_of_nonpos hr0 hr1 (by simp)
+
 /-- **Power decay of the contact sets.** For a supersolution with `|u| ≤ 1` in the unit ball, the
 part of a small ball where `u` is not touched from below by a paraboloid of opening `t` has measure
 at most `C t^{−ε}`. -/
@@ -344,14 +380,9 @@ theorem exists_measure_sdiff_paraboloidContact_le (hd : 0 < d) (hl : 0 < lam) (h
       ∀ t : ℝ, 0 < t → volume (ball (0 : E) δ \ paraboloidContact (ball 0 1) u t) ≤
         ENNReal.ofReal (C * t ^ (-ε)) := by
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (0 : ℝ) < d := by linarith
-  set r : ℝ := 1 / (16 * d) with hr
-  have hr0 : 0 < r := by positivity
-  have hr1 : r ≤ 1 / 16 := by
-    rw [hr]
-    gcongr
-    linarith
-  have hrd : r * d = 1 / 16 := by rw [hr]; field_simp
+  obtain ⟨r, hr0, hrd⟩ : ∃ r : ℝ, 0 < r ∧ r * d = 1 / 16 :=
+    ⟨1 / (16 * d), by positivity, by field_simp⟩
+  have hr1 : r ≤ 1 / 16 := hrd ▸ le_mul_of_one_le_right hr0.le hd1
   obtain ⟨N, c, hN, hc, hge⟩ := exists_measure_paraboloidContact_ge hd hl hlL (θ := 1 / 2)
     (by norm_num) (by norm_num) hr0 (by linarith)
   set μ₀ := min c (1 / 2) with hμ₀
@@ -362,9 +393,6 @@ theorem exists_measure_sdiff_paraboloidContact_le (hd : 0 < d) (hl : 0 < lam) (h
     fun u hu hu1 t ht ↦ ?_⟩
   -- the change of variables carrying the center of the unit cube to `0`
   set T : E → E := fun y ↦ -(r • unitCenter d) + r • y with hT
-  have hTn (y y' : E) : ‖T y' - T y‖ = r * ‖y' - y‖ := by
-    rw [hT, add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg hr0.le]
-  have hT0 : T (unitCenter d) = 0 := by simp [hT]
   set G : ℝ → Set E := fun s ↦ T ⁻¹' paraboloidContact (ball 0 1) u (100 * s) with hG
   have hGm : ∀ s, 1 ≤ s → MeasurableSet (G s) := fun s hs ↦
     (measurableSet_paraboloidContact isOpen_ball (convex_ball _ _) hu.1
@@ -372,99 +400,34 @@ theorem exists_measure_sdiff_paraboloidContact_le (hd : 0 < d) (hl : 0 < lam) (h
       (by fun_prop)
   have hGmono : Monotone G := fun a b hab ↦
     preimage_mono (monotone_paraboloidContact _ _ (by linarith))
-  -- the point estimate on a dyadic cube
-  have hcube : ∀ k (m : Fin d → ℤ), dyadicCube k m ⊆ (euclideanUnitCube d).top → ∀ s, 1 ≤ s →
-      (∃ x, ‖x - dyadicCenter k m‖ < 4 * d * ((2 : ℝ) ^ k)⁻¹ ∧ x ∈ G s) →
+  have hcube (k : ℕ) (m : Fin d → ℤ) (hQ : dyadicCube k m ⊆ (euclideanUnitCube d).top) (s : ℝ)
+      (hs : 1 ≤ s) (x : E) (hx : ‖x - dyadicCenter k m‖ < 4 * d * ((2 : ℝ) ^ k)⁻¹)
+      (hxs : x ∈ G s) :
       ENNReal.ofReal μ₀ * volume (dyadicCube k m) ≤ volume (dyadicCube k m ∩ G (N * s)) := by
-    rintro k m hQ s hs ⟨x, hx, hxs⟩
-    set a : ℝ := ((2 : ℝ) ^ k)⁻¹ with ha
-    have ha0 : 0 < a := by positivity
-    have ha1 : a ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ one_le_two)
-    set z := T (dyadicCenter k m) with hz
-    have hzn : ‖z‖ ≤ 1 / 16 := by
-      rw [← sub_zero z, ← hT0, hTn, ← hrd]
-      gcongr
-      simpa using norm_sub_le_of_mem_dyadicCube (hQ (dyadicCenter_mem k m))
-        (dyadicCenter_mem (d := d) 0 0)
-    have h1 := hge (ball 0 1) u z (a / 2) (100 * s) (by positivity) (by linarith) (by linarith) hu
-      (fun y hy ↦ ?_) ⟨T x, ?_, hxs⟩
-    · have hpre : T ⁻¹' (ball z (r * (a / 2)) ∩ paraboloidContact (ball 0 1) u (N * (100 * s))) ⊆
-          dyadicCube k m ∩ G (N * s) := by
-        rintro y ⟨hy, hy'⟩
-        refine ⟨ball_dyadicCenter_subset k m ?_, ?_⟩
-        · rw [mem_ball, dist_eq_norm, hz, hTn] at hy
-          rw [mem_ball, dist_eq_norm]
-          exact lt_of_mul_lt_mul_left hy hr0.le
-        · rw [hG, mem_preimage, show 100 * (N * s) = N * (100 * s) by ring]
-          exact hy'
-      refine le_trans ?_ (measure_mono hpre)
-      rw [volume_preimage_affine _ hr0, volume_dyadicCube]
-      calc ENNReal.ofReal μ₀ * ENNReal.ofReal (a ^ d)
-          ≤ ENNReal.ofReal (r ^ (-(d : ℝ))) * ENNReal.ofReal (c * (a / 2) ^ d) := by
-            rw [← ENNReal.ofReal_mul hμ₀0.le, ← ENNReal.ofReal_mul (by positivity)]
-            refine ENNReal.ofReal_le_ofReal ?_
-            rw [Real.rpow_neg hr0.le, Real.rpow_natCast]
-            calc μ₀ * a ^ d ≤ c * (r⁻¹ * (a / 2)) ^ d := by
-                  gcongr
-                  · exact min_le_left _ _
-                  · have : 2 ≤ r⁻¹ := by
-                      rw [le_inv_comm₀ two_pos hr0]
-                      linarith
-                    nlinarith
-              _ = _ := by rw [mul_pow, inv_pow]; ring
-        _ ≤ _ := by gcongr
-    · rw [mem_closedBall, dist_eq_norm] at hy
-      rw [mem_ball_zero_iff]
-      linarith [norm_le_norm_sub_add y z]
-    · rw [mem_ball, dist_eq_norm, hz, hTn]
-      calc r * ‖x - dyadicCenter k m‖ < r * (4 * d * a) := by gcongr
-        _ = 1 / 2 * (a / 2) := by linear_combination 4 * a * hrd
+    simp only [hG, mul_left_comm _ N]
+    exact ofReal_mul_volume_dyadicCube_le hr0 (by linarith) hrd hμ₀0 (min_le_left _ _)
+      (fun z ρ t hρ hρ1 ht hz ↦ hge _ u z ρ t hρ hρ1 ht hu hz) hQ (by linarith) hx hxs
   have htop : ENNReal.ofReal μ₀ * volume (euclideanUnitCube d).top ≤
       volume ((euclideanUnitCube d).top ∩ G N) := by
     obtain ⟨x₀, hx₀, hc₀⟩ := exists_mem_paraboloidContact hu.1 hu1
-    have h1 := hcube 0 0 subset_rfl 1 le_rfl ⟨unitCenter d + r⁻¹ • x₀, ?_, ?_⟩
-    · rwa [mul_one] at h1
+    rw [← mul_one N]
+    refine hcube 0 0 subset_rfl 1 le_rfl (unitCenter d + r⁻¹ • x₀) ?_ ?_
     · rw [add_sub_cancel_left, norm_smul, norm_inv, Real.norm_of_nonneg hr0.le,
-        inv_mul_lt_iff₀ hr0]
-      rw [mem_ball_zero_iff] at hx₀
-      refine hx₀.trans_eq ?_
-      simp only [pow_zero, inv_one, mul_one]
-      linear_combination -4 * hrd
-    · rw [hG, mem_preimage, mul_one]
-      convert hc₀ using 1
-      simp [hT, smul_add, smul_smul, hr0.ne']
+        inv_mul_lt_iff₀ hr0, pow_zero, inv_one]
+      linarith [mem_ball_zero_iff.1 hx₀]
+    · simpa [hG, hT, smul_smul, hr0.ne'] using hc₀
   have hmain := hdecay (euclideanUnitCube d) G hGm hGmono (fun k Q hQ s hs ⟨x, hxP, hxs⟩ ↦ ?_) htop
     (t / 100) (by positivity)
-  · have hsub : T ⁻¹' (ball 0 (r / 2) \ paraboloidContact (ball 0 1) u t) ⊆
-        (euclideanUnitCube d).top \ G (t / 100) := by
-      rintro y ⟨hy, hy'⟩
-      refine ⟨ball_dyadicCenter_subset 0 0 ?_, fun hyG ↦ hy' ?_⟩
-      · rw [mem_ball_zero_iff, ← sub_zero (T y), ← hT0, hTn] at hy
-        rw [mem_ball, dist_eq_norm, pow_zero, inv_one]
-        refine lt_of_mul_lt_mul_left (hy.trans_eq ?_) hr0.le
-        ring
-      · rw [hG, mem_preimage, mul_div_cancel₀ t (by norm_num : (100 : ℝ) ≠ 0)] at hyG
-        exact hyG
-    have h1 := (measure_mono hsub).trans hmain
-    rw [volume_preimage_affine _ hr0, show (euclideanUnitCube d).top = dyadicCube 0 0 from rfl,
-      volume_dyadicCube, pow_zero, inv_one, one_pow, ENNReal.ofReal_one, mul_one] at h1
-    have h2 : 1 ≤ r ^ (-(d : ℝ)) :=
-      Real.one_le_rpow_of_pos_of_le_one_of_nonpos hr0 (by linarith) (by linarith)
-    refine (le_mul_of_one_le_left' (ENNReal.one_le_ofReal.2 h2)).trans (h1.trans_eq ?_)
-    rw [Real.div_rpow ht.le (by norm_num), Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 100)]
-    congr 1
-    rw [div_inv_eq_mul]
-    ring
-  · have hQP := (euclideanUnitCube d).subset_parent k Q hQ
-    have hQtop := (euclideanUnitCube d).subset_top hQ
-    have hP := (euclideanUnitCube d).parent_mem k Q hQ
-    obtain ⟨m, -, rfl⟩ := hQ
-    obtain ⟨m', -, hP'⟩ := hP
-    refine hcube _ _ hQtop s hs ⟨x, ?_, hxs⟩
-    rw [hP'] at hxP hQP
-    refine (norm_sub_le_of_mem_dyadicCube hxP (hQP (dyadicCenter_mem _ _))).trans_lt ?_
-    rw [pow_succ, mul_inv]
-    have : (0 : ℝ) < d * ((2 : ℝ) ^ k)⁻¹ := by positivity
+  · have h1 := (volume_ball_sdiff_le hr0 (by linarith) _).trans hmain
+    rw [mul_div_cancel₀ t (by norm_num : (100 : ℝ) ≠ 0),
+      show (euclideanUnitCube d).top = dyadicCube 0 0 from rfl, volume_dyadicCube, pow_zero,
+      inv_one, one_pow, ENNReal.ofReal_one, mul_one, Real.div_rpow ht.le (by norm_num),
+      Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 100), div_inv_eq_mul, mul_comm (t ^ _),
+      ← mul_assoc] at h1
+    exact h1
+  · obtain ⟨m, rfl, hm⟩ := exists_eq_dyadicCube_of_mem_parent hQ hxP
+    refine hcube _ _ ((euclideanUnitCube d).subset_top hQ) s hs x (hm.trans_lt ?_) hxs
+    have : (0 : ℝ) < d * ((2 : ℝ) ^ (k + 1))⁻¹ := by positivity
     linarith
 
 end EllipticRegularity

@@ -72,29 +72,23 @@ theorem IsNonlocalWeakSuper.sub_of_forall_eq (hs : 0 < s) (hK : IsNonlocalKernel
     (he : ∀ φ, IsNonlocalTest s Ω φ → nonlocalForm K h φ = ∫ x, f x * φ x) :
     IsNonlocalWeakSuper s Ω K 0 (u - h) := by
   refine ⟨hu.1.sub hh, fun φ hφ hφ0 ↦ ?_⟩
-  have h1 := hu.1.nonlocalForm_add_left hs hK hh.neg hΩ hφ
-  rw [nonlocalForm_neg_left, he φ hφ] at h1
-  have h2 : nonlocalForm K (u - h) φ = nonlocalForm K u φ + -∫ x, f x * φ x := by
-    rw [← h1]
-    rfl
-  rw [h2]
-  simpa using hu.2 φ hφ hφ0
+  have h1 := (hu.1.sub hh).nonlocalForm_add_left hs hK hh hΩ hφ
+  rw [sub_add_cancel, he φ hφ] at h1
+  have h2 := hu.2 φ hφ hφ0
+  simp only [Pi.zero_apply, zero_mul, integral_zero]
+  linarith
+
+/-- Functions of local energy are stable under adding constants. -/
+theorem HasLocalEnergy.add_const (hs : 0 < s) (hu : HasLocalEnergy s Ω u) (c : ℝ) :
+    HasLocalEnergy s Ω fun x ↦ u x + c :=
+  hu.lipschitz_comp hs (IsometryEquiv.addRight c).isometry.lipschitzWith
 
 /-- Adding a constant to a supersolution. -/
 theorem IsNonlocalWeakSuper.add_const (hs : 0 < s) (hu : IsNonlocalWeakSuper s Ω K f u) (c : ℝ) :
-    IsNonlocalWeakSuper s Ω K f fun x ↦ u x + c := by
-  have hc : IntegrableWeighted (2 * s) fun _ : E ↦ c := integrableWeighted_const (by positivity) c
-  refine ⟨⟨hu.1.weighted.add hc, fun C hC hC' ↦ ?_, fun C hC hC' ↦ ?_⟩, fun φ hφ hφ0 ↦ ?_⟩
-  · have : IsFiniteMeasure (volume.restrict C) := isFiniteMeasure_restrict.2 hC'.measure_lt_top.ne
-    exact (hu.1.memLp C hC hC').add (memLp_const c)
-  · have e : fracDiffQuot 2 s (fun x ↦ u x + c) = fracDiffQuot 2 s u := by
-      funext z
-      simp only [fracDiffQuot, add_sub_add_right_eq_sub]
-    have h1 := hu.1.energy C hC hC'
-    unfold fracDiffENorm at h1 ⊢
-    rwa [e]
-  · rw [nonlocalForm_add_const_left]
-    exact hu.2 φ hφ hφ0
+    IsNonlocalWeakSuper s Ω K f fun x ↦ u x + c :=
+  ⟨hu.1.add_const hs c, fun φ hφ hφ0 ↦ by
+    rw [nonlocalForm_add_const_left]
+    exact hu.2 φ hφ hφ0⟩
 
 /-! ### The potential of the right side -/
 
@@ -151,55 +145,35 @@ private theorem exists_modification (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ) 1) (h
   have hhl := hhD.toHasGlobalEnergy.hasLocalEnergy hs.1 Ω
   have hBΩ : ball z R ⊆ Ω := ball_subset_closedBall.trans hRΩ
   set w₀ : E → ℝ := fun x ↦ (u - h) x + m
-  have hsup : IsNonlocalWeakSuper s (ball z R) K 0 w₀ :=
-    ((hu.mono hBΩ).sub_of_forall_eq hs.1 hK isOpen_ball (hhl.mono hBΩ)
-      fun φ hφ ↦ hhe φ hφ.isDirichletTest).add_const hs.1 m
-  -- local energy near the closed ball
-  have hloc : HasLocalEnergy s Ω w₀ := by
-    have hc : IsNonlocalWeakSuper s Ω (fun _ _ ↦ 0) 0 (u - h) :=
-      ⟨hu.1.sub hhl,
-        fun φ _ _ ↦ by simp [nonlocalForm, nonlocalIntegrand]⟩
-    exact (hc.add_const hs.1 m).1
+  have hloc : HasLocalEnergy s Ω w₀ := (hu.1.sub hhl).add_const hs.1 m
   have hm := hloc.weighted.aestronglyMeasurable
   have he := hm.ae_eq_mk
+  have hw := hloc.congr_ae he
+  have hform (φ : E → ℝ) (hφ : IsNonlocalTest s (ball z R) φ) :
+      nonlocalForm K (hm.mk w₀) φ = nonlocalForm K u φ - ∫ x, f x * φ x := by
+    have h1 := ((hu.1.sub hhl).mono hBΩ).nonlocalForm_add_left hs.1 hK (hhl.mono hBΩ) isOpen_ball hφ
+    rw [sub_add_cancel, hhe φ hφ.isDirichletTest] at h1
+    rw [← nonlocalForm_congr_ae_left he, nonlocalForm_add_const_left]
+    linarith
   have huw : ∀ᵐ y : E, u y ≤ hm.mk w₀ y ∧ hm.mk w₀ y ≤ u y + 2 * m := by
     filter_upwards [he, hhb] with y h1 h2
     rw [← h1]
     simp only [w₀, Pi.sub_apply]
     constructor <;> linarith [(abs_le.1 h2).1, (abs_le.1 h2).2]
   have hconst := caccioppoliConst_le_small (d := d) (Lam := Lam) hlam hA
-  refine ⟨hm.mk w₀, hm.stronglyMeasurable_mk.measurable,
-    (hloc.congr_ae he).setLIntegral_sq_lt_top hRΩ, ?_, fun hsol ↦ ?_, ?_,
-    fun z' ρ hρ ↦ (hloc.congr_ae he).fractionalTail_lt_top hs.1 z' hρ,
+  refine ⟨hm.mk w₀, hm.stronglyMeasurable_mk.measurable, hw.setLIntegral_sq_lt_top hRΩ, ?_,
+    fun hsol ↦ ?_, ?_, fun z' ρ hρ ↦ hw.fractionalTail_lt_top hs.1 z' hρ,
     fractionalTail_mono_ae (huw.mono fun y hy ↦ ?_) z R, huw⟩
-  · have h1 := hsup.neg
-    simp only [Pi.zero_apply, neg_zero] at h1
-    have h2 : IsNonlocalWeakSub s (ball z R) K 0 fun x ↦ -hm.mk w₀ x :=
-      ⟨h1.1.congr_ae he.neg, fun φ hφ hφ0 ↦
-        (nonlocalForm_congr_ae_left he.neg K φ).symm.trans_le (h1.2 φ hφ hφ0)⟩
-    exact MemFDGPlus.mono_const (h2.memFDGPlus hd hs.1 hs.2 hK le_rfl) hconst
-  · -- `−u` is a supersolution for `−f`, corrected by `−h`
-    have h1 : IsNonlocalWeakSuper s (ball z R) K 0 fun x ↦ ((fun x ↦ -u x) - fun x ↦ -h x) x + -m :=
-      ((hsol.neg.super.mono hBΩ).sub_of_forall_eq hs.1 hK isOpen_ball (hhl.mono hBΩ).neg
-        fun φ hφ ↦ by
-          rw [nonlocalForm_neg_left, hhe φ hφ.isDirichletTest, ← integral_neg]
-          simp only [neg_mul]).add_const hs.1 _
-    have h2 := h1.neg
-    simp only [Pi.zero_apply, neg_zero] at h2
-    have h3 : (fun x ↦ -(((fun x ↦ -u x) - fun x ↦ -h x) x + -m)) =ᵐ[volume] hm.mk w₀ :=
-      he.mono fun x hx ↦ by
-        rw [← hx]
-        simp only [w₀, Pi.sub_apply]
-        ring
-    have h4 : IsNonlocalWeakSub s (ball z R) K 0 (hm.mk w₀) :=
-      ⟨h2.1.congr_ae h3, fun φ hφ hφ0 ↦ by
-        rw [← nonlocalForm_congr_ae_left h3]
-        exact h2.2 φ hφ hφ0⟩
-    exact (h4.memFDGPlus hd hs.1 hs.2 hK le_rfl).mono_const hconst
-  · filter_upwards [ae_restrict_of_ae he, ae_restrict_of_ae hhb, hu0] with y h1 h2 h3
-    rw [← h1]
-    simp only [w₀, Pi.sub_apply]
-    linarith [(abs_le.1 h2).2]
+  · refine MemFDGPlus.mono_const (IsNonlocalWeakSub.memFDGPlus hd hs.1 hs.2 hK le_rfl
+      ⟨(hw.mono hBΩ).neg, fun φ hφ hφ0 ↦ ?_⟩) hconst
+    rw [nonlocalForm_neg_left, hform φ hφ]
+    simpa using hu.2 φ (hφ.mono hBΩ) hφ0
+  · refine MemFDGPlus.mono_const (IsNonlocalWeakSub.memFDGPlus hd hs.1 hs.2 hK le_rfl
+      ⟨hw.mono hBΩ, fun φ hφ _ ↦ ?_⟩) hconst
+    rw [hform φ hφ, hsol.2 φ (hφ.mono hBΩ)]
+    simp
+  · filter_upwards [ae_restrict_of_ae huw, hu0] with y h1 h2
+    exact h2.trans h1.1
   · rw [abs_of_nonneg (le_max_right _ _), abs_of_nonneg (le_max_right _ _)]
     exact max_le_max (by linarith [hy.1]) le_rfl
 

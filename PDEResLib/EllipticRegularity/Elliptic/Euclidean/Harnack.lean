@@ -1,3 +1,4 @@
+import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.Moser.ReverseHolder
 import PDEResLib.EllipticRegularity.Elliptic.Euclidean.LocalMaximum
 import PDEResLib.EllipticRegularity.Elliptic.Euclidean.WeakHarnack
 import PDEResLib.EllipticRegularity.Elliptic.Energy.Positivity
@@ -12,6 +13,8 @@ to the size `K R^β` of the source term.
 
 * `exists_weakHarnack_of_neg_mem_dgPlusClassSource`: the **weak Harnack inequality** for `v ≥ 0`
   with `−v` in the one-sided class.
+* `exists_harnack_of_weakHarnack`: the weak Harnack inequality and the local maximum principle imply
+  the Harnack inequality.
 * `exists_harnack_of_mem_dgClassSource`: the **Harnack inequality** for nonnegative functions in the
   two-sided class.
 
@@ -74,6 +77,55 @@ theorem exists_weakHarnack_of_neg_mem_dgPlusClassSource {p γ τ σ : ℝ} (hp :
   calc v y + K * R ^ β / h₀ = v y + 1 / h₀ * (K * R ^ β) := by ring
     _ ≤ _ := by linarith
 
+/-- **From the weak Harnack inequality to the Harnack inequality**: let `u ≥ 0` on `B_R(x)` satisfy
+the weak Harnack inequality on `B_{σ'R}(x)`, `σ' = (1 + σ)/2`, and the local maximum principle on
+all balls in `B_R(x)`, both with the exponent `ε` and the error `N`. Then `u(y') ≤ C (u(y) + N)` for
+almost all `y`, `y'` in `B_{σR}(x)`. -/
+theorem exists_harnack_of_weakHarnack (d : ℕ+) {ε σ C₁ C₂ : ℝ} (hε : 0 < ε) (hσ : 0 < σ)
+    (hσ1 : σ < 1) (hC₁ : 0 < C₁) (hC₂ : 0 < C₂) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (x : EuclideanSpace ℝ (Fin d)) (R N : ℝ), 0 < R → 0 ≤ N →
+      ∀ u : EuclideanSpace ℝ (Fin d) → ℝ, (∀ᵐ y ∂volume.restrict (ball x R), 0 ≤ u y) →
+      (∀ᵐ y ∂volume.restrict (ball x ((1 + σ) / 2 * R)),
+        (⨍⁻ y' in ball x ((1 + σ) / 2 * R), ENNReal.ofReal (u y' ^ ε) ∂volume) ^ (1 / ε) ≤
+          ENNReal.ofReal (C₁ * (u y + N))) →
+      (∀ z r, 0 < r → ball z r ⊆ ball x R → ∀ᵐ y ∂volume.restrict (ball z (r / 2)),
+        u y ≤ C₂ * (((⨍⁻ y' in ball z r, ENNReal.ofReal (max (u y') 0 ^ ε) ∂volume) ^
+          (1 / ε)).toReal + N)) →
+      ∀ᵐ y ∂volume.restrict (ball x (σ * R)), ∀ᵐ y' ∂volume.restrict (ball x (σ * R)),
+        u y' ≤ C * (u y + N) := by
+  set δ := (1 - σ) / 2 with hδ
+  have hδ0 : 0 < δ := by linarith
+  set c := (((1 + σ) / 2 / δ) ^ (d : ℕ)) ^ (1 / ε)
+  have hc : 0 < c := by positivity
+  refine ⟨C₂ * (c * C₁ + 1), by positivity, fun x R N hR hN u hu0 hweak hmax ↦ ?_⟩
+  have hsub' : ball x ((1 + σ) / 2 * R) ⊆ ball x R := ball_subset_ball (by nlinarith)
+  have hsub : ball x (σ * R) ⊆ ball x ((1 + σ) / 2 * R) := ball_subset_ball (by nlinarith)
+  filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hweak,
+    ae_restrict_of_ae_restrict_of_subset (hsub.trans hsub') hu0] with y hy hy0
+  have hδR : 0 < δ * R := by positivity
+  refine ae_restrict_of_forall_ball measurableSet_ball fun z hz ↦ ⟨δ * R / 2, by positivity, ?_⟩
+  have hδσ : (1 + σ) / 2 * R = δ * R + σ * R := by rw [hδ]; ring
+  have hzsub : ball z (δ * R) ⊆ ball x ((1 + σ) / 2 * R) :=
+    ball_subset_ball' (by linarith [mem_ball.1 hz])
+  have hav : (⨍⁻ y' in ball z (δ * R), ENNReal.ofReal (max (u y') 0 ^ ε) ∂volume) ^ (1 / ε) ≤
+      ENNReal.ofReal (c * (C₁ * (u y + N))) := by
+    have h0 := (ae_restrict_iff' measurableSet_ball).1
+      (ae_restrict_of_ae_restrict_of_subset (hzsub.trans hsub') hu0)
+    have h1 := setLAverage_ball_le_of_subset hδR (by positivity) hzsub
+      fun y' ↦ ENNReal.ofReal (u y' ^ ε)
+    rw [mul_div_mul_right _ _ hR.ne'] at h1
+    rw [setLAverage_congr_fun_ae measurableSet_ball
+      (h0.mono fun y' hy' hz' ↦ by rw [max_eq_left (hy' hz')])]
+    refine (ENNReal.rpow_le_rpow h1 (by positivity)).trans ?_
+    rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
+      ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity), ENNReal.ofReal_mul hc.le]
+    gcongr
+  refine (hmax z (δ * R) hδR (hzsub.trans hsub')).mono fun y' hy' ↦ hy'.trans ?_
+  have h2 := ENNReal.toReal_le_of_le_ofReal (by positivity) hav
+  rw [mul_assoc C₂]
+  gcongr
+  linarith [mul_nonneg (mul_nonneg hc.le hC₁.le) hN, mul_nonneg hc.le hN]
+
 /-- **The Harnack inequality in the De Giorgi classes**: a nonnegative function `u` in the De Giorgi
 class of `B_R(x)` satisfies `u(y') ≤ C (u(y) + K R^β)` for almost all `y`, `y'` in `B_{σR}(x)`. -/
 theorem exists_harnack_of_mem_dgClassSource {p γ τ σ : ℝ} (hp : 1 < p) (hγ : 0 ≤ γ) (hτ : 0 ≤ τ)
@@ -83,80 +135,16 @@ theorem exists_harnack_of_mem_dgClassSource {p γ τ σ : ℝ} (hp : 1 < p) (hγ
       (∀ᵐ y ∂volume.restrict (ball x R), 0 ≤ u y) →
       ∀ᵐ y ∂volume.restrict (ball x (σ * R)), ∀ᵐ y' ∂volume.restrict (ball x (σ * R)),
         u y' ≤ C * (u y + K * R ^ β) := by
-  set σ' := (1 + σ) / 2 with hσ'
-  have hσ'0 : 0 < σ' := by positivity
-  have hσ'1 : σ' < 1 := by linarith
-  obtain ⟨ε, C₁, hε, hε1, hC₁, hweak⟩ :=
-    exists_weakHarnack_of_neg_mem_dgPlusClassSource (d := d) hp hγ hτ hτ1 hτd hσ'0 hσ'1
+  obtain ⟨ε, C₁, hε, hε1, hC₁, hweak⟩ := exists_weakHarnack_of_neg_mem_dgPlusClassSource (d := d) hp
+    hγ hτ hτ1 hτd (by positivity : 0 < (1 + σ) / 2) (by linarith)
   obtain ⟨C₂, hC₂, hmax⟩ := exists_ae_le_rpow_of_mem_dgPlusClassSource (d := d) hp hγ hτ hτ1 hτd hε
     (hε1.trans_lt hp)
-  set δ := (1 - σ) / 2 with hδ
-  have hδ0 : 0 < δ := by linarith
-  set c := ((σ' / δ) ^ (d : ℕ)) ^ (1 / ε)
-  have hc : 0 < c := by positivity
-  refine ⟨C₂ * (c * C₁ + 1), by positivity, fun K β hK hβ x R hR u hu hu0 ↦ ?_⟩
-  have hKR : 0 ≤ K * R ^ β := by positivity
-  have hsub' : ball x (σ' * R) ⊆ ball x R := ball_subset_ball (by nlinarith)
-  have hsub : ball x (σ * R) ⊆ ball x (σ' * R) :=
-    ball_subset_ball (mul_le_mul_of_nonneg_right (by linarith) hR.le)
-  filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub
-      (hweak K β hK hβ x R hR u (neg_mem_dgPlusClassSource hu) hu0),
-    ae_restrict_of_ae_restrict_of_subset (hsub.trans hsub') hu0] with y hy hy0
-  set T := C₁ * (u y + K * R ^ β)
-  have hT : 0 ≤ T := by positivity
-  have hδR : 0 < δ * R := by positivity
-  refine ae_restrict_of_forall_ball measurableSet_ball fun z hz ↦
-    ⟨δ * R / 2, by positivity, ?_⟩
-  have hzsub : ball z (δ * R) ⊆ ball x (σ' * R) := by
-    refine ball_subset_ball' ?_
-    have h1 := mem_ball.1 hz
-    have h2 : σ' * R = δ * R + σ * R := by
-      rw [hσ', hδ]
-      ring
-    linarith
-  have hav : (⨍⁻ y' in ball z (δ * R), ENNReal.ofReal (max (u y') 0 ^ ε) ∂volume) ^ (1 / ε) ≤
-      ENNReal.ofReal (c * T) := by
-    have h1 : ∫⁻ y' in ball z (δ * R), ENNReal.ofReal (max (u y') 0 ^ ε) ≤
-        ∫⁻ y' in ball x (σ' * R), ENNReal.ofReal (u y' ^ ε) := by
-      refine (lintegral_mono_set hzsub).trans_eq (lintegral_congr_ae ?_)
-      filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub' hu0] with y' hy'
-      rw [max_eq_left hy']
-    have h2 : ⨍⁻ y' in ball z (δ * R), ENNReal.ofReal (max (u y') 0 ^ ε) ∂volume ≤
-        ENNReal.ofReal ((σ' / δ) ^ (d : ℕ)) *
-          ⨍⁻ y' in ball x (σ' * R), ENNReal.ofReal (u y' ^ ε) ∂volume := by
-      have hω := volume_real_ball_pos d
-      have h3 : volume (ball x (σ' * R)) =
-          ENNReal.ofReal ((σ' / δ) ^ (d : ℕ)) * volume (ball z (δ * R)) := by
-        rw [volume_ball_eq x (by positivity), volume_ball_eq z hδR,
-          ← ENNReal.ofReal_mul (by positivity)]
-        congr 1
-        rw [← mul_assoc, ← mul_pow]
-        congr 2
-        field_simp
-      have h4 : ENNReal.ofReal ((σ' / δ) ^ (d : ℕ)) ≠ 0 :=
-        (ENNReal.ofReal_pos.2 (by positivity)).ne'
-      rw [setLAverage_eq, setLAverage_eq, h3, ← mul_div_assoc,
-        ENNReal.mul_div_mul_left _ _ h4 ENNReal.ofReal_ne_top]
-      exact ENNReal.div_le_div_right h1 _
-    calc _ ≤ (ENNReal.ofReal ((σ' / δ) ^ (d : ℕ)) *
-          ⨍⁻ y' in ball x (σ' * R), ENNReal.ofReal (u y' ^ ε) ∂volume) ^ (1 / ε) := by gcongr
-      _ = ENNReal.ofReal c *
-          (⨍⁻ y' in ball x (σ' * R), ENNReal.ofReal (u y' ^ ε) ∂volume) ^ (1 / ε) := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
-          ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity)]
-      _ ≤ ENNReal.ofReal c * ENNReal.ofReal T := by gcongr
-      _ = _ := (ENNReal.ofReal_mul hc.le).symm
-  refine (hmax K β hK hβ z (δ * R) hδR u (dgPlusClassSource_restrict hδR (hzsub.trans hsub')
-    (dgClassSource_subset_dgPlusClassSource hu))).mono fun y' hy' ↦ hy'.trans ?_
-  rw [mul_assoc C₂]
-  refine mul_le_mul_of_nonneg_left ?_ hC₂.le
-  have h5 : K * (δ * R) ^ β ≤ K * R ^ β := by
-    gcongr
-    nlinarith
-  calc _ ≤ c * T + K * R ^ β :=
-        add_le_add (ENNReal.toReal_le_of_le_ofReal (by positivity) hav) h5
-    _ ≤ (c * C₁ + 1) * (u y + K * R ^ β) := by
-        rw [add_mul, one_mul, mul_assoc]
-        linarith
+  obtain ⟨C, hC, h⟩ := exists_harnack_of_weakHarnack d hε hσ hσ1 hC₁ hC₂
+  refine ⟨C, hC, fun K β hK hβ x R hR u hu hu0 ↦ h x R (K * R ^ β) hR (by positivity) u hu0
+    (hweak K β hK hβ x R hR u (neg_mem_dgPlusClassSource hu) hu0) fun z r hr hsub ↦ ?_⟩
+  filter_upwards [hmax K β hK hβ z r hr u
+    (dgPlusClassSource_restrict hr hsub (dgClassSource_subset_dgPlusClassSource hu))] with y hy
+  have := radius_le_of_ball_subset hR hsub
+  exact hy.trans (by gcongr)
 
 end EllipticRegularity

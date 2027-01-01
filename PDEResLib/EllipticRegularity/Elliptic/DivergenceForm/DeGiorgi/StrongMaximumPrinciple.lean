@@ -58,12 +58,8 @@ private theorem ae_eq_zero_of_frequently_lt (hu : IsWeakSupersolution Ω A b 0 0
   have hI0 : I = 0 := by
     refine le_antisymm (ENNReal.le_of_forall_pos_le_add fun η hη _ ↦ ?_) zero_le
     obtain ⟨y, hy, hyI⟩ := ((hx (η / C) (by positivity)).and_eventually hw).exists
-    rw [zero_add]
-    refine hyI.trans ?_
-    rw [← ENNReal.ofReal_coe_nnreal]
-    refine ENNReal.ofReal_le_ofReal ?_
-    calc C * u y ≤ C * (η / C) := by gcongr
-      _ = η := by field_simp
+    rw [zero_add, ← ENNReal.ofReal_coe_nnreal]
+    exact hyI.trans (ENNReal.ofReal_le_ofReal ((lt_div_iff₀' hC).1 hy).le)
   have hint : ∫⁻ y' in ball x (1 / 2 * R), ENNReal.ofReal (u y' ^ ε) = 0 := by
     rw [hI, ENNReal.rpow_eq_zero_iff, setLAverage_eq] at hI0
     rcases hI0 with ⟨h0, -⟩ | ⟨-, h0⟩
@@ -71,9 +67,8 @@ private theorem ae_eq_zero_of_frequently_lt (hu : IsWeakSupersolution Ω A b 0 0
     · exact absurd h0 (by have := one_div_pos.2 hε; linarith)
   rw [lintegral_eq_zero_iff' (hum.pow_const ε).ennreal_ofReal] at hint
   filter_upwards [hint, ae_restrict_of_ae_restrict_of_subset hsub hu0] with y hy hy0
-  by_contra hne
-  have h1 : 0 < u y ^ ε := Real.rpow_pos_of_pos (lt_of_le_of_ne hy0 (Ne.symm hne)) ε
-  exact (ENNReal.ofReal_pos.2 h1).ne' hy
+  exact (Real.rpow_eq_zero hy0 hε.ne').1
+    ((ENNReal.ofReal_eq_zero.1 hy).antisymm (Real.rpow_nonneg hy0 ε))
 
 /-- **The strong minimum principle**: a supersolution of `−∇·(A ∇u) + b·∇u ≥ 0` in a connected open
 set `Ω` with `u ≥ M`, such that `M` is the essential infimum of `u` near some point of `Ω`, is
@@ -116,19 +111,14 @@ theorem IsWeakSupersolution.ae_eq_of_ae_ge (hu : IsWeakSupersolution Ω A b 0 0 
     have hsub : ball z (r - dist z x) ⊆ ball x r := ball_subset_ball' (by linarith)
     exact hzT _ (sub_pos.2 hz) m hm (ae_restrict_of_ae_restrict_of_subset hsub hx)
   have hΩS : (Ω : Set (EuclideanSpace ℝ (Fin d))) ⊆ S := by
-    refine hΩ.subset_left_of_subset_union hSo hTo ?_ (fun x hx ↦ ?_) ⟨x₀, hx₀, hTS x₀ hx₀ h⟩
-    · refine Set.disjoint_left.2 fun x ⟨r, hr, hx⟩ hxT ↦ hxT fun ρ hρ m hm ↦ ?_
-      intro hall
-      have hmin : 0 < min r ρ := lt_min hr hρ
-      have h1 := ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (min_le_left r ρ)) hx
-      have h2 := ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (min_le_right r ρ)) hall
-      have : NeBot (ae (volume.restrict (ball x (min r ρ)))) :=
-        ae_restrict_neBot.2 (measure_ball_pos _ _ hmin).ne'
-      obtain ⟨y, hy1, hy2⟩ := (h1.and h2).exists
-      exact hy2 (hy1.trans_lt hm)
-    · by_cases hxT : x ∈ T
-      · exact .inl (hTS x hx hxT)
-      · exact .inr hxT
+    refine hΩ.subset_left_of_subset_union hSo hTo (Set.disjoint_left.2 fun x ⟨r, hr, hx⟩ hxT ↦
+      hxT fun ρ hρ m hm hall ↦ ?_) (fun x hx ↦ (em (x ∈ T)).imp (hTS x hx) id)
+      ⟨x₀, hx₀, hTS x₀ hx₀ h⟩
+    have h1 := ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (min_le_left r ρ)) hx
+    have h2 := ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (min_le_right r ρ)) hall
+    have := ae_restrict_neBot.2 (measure_ball_pos volume x (lt_min hr hρ)).ne'
+    obtain ⟨y, hy1, hy2⟩ := (h1.and h2).exists
+    exact hy2 (hy1.trans_lt hm)
   exact ae_restrict_of_forall_ball Ω.isOpen.measurableSet hΩS
 
 /-- **The strong maximum principle**: a subsolution of `−∇·(A ∇u) + b·∇u ≤ 0` in a connected open

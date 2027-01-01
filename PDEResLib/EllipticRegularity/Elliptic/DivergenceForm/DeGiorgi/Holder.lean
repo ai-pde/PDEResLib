@@ -1,4 +1,5 @@
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.Regularity
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.Gluing
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Embeddings.Holder
 
 /-!
@@ -9,6 +10,8 @@ A weak solution of `−∇·(A ∇u) + b·∇u = f − ∇·F` with bounded meas
 
 ## Main results
 
+* `exists_forall_abs_sub_le_of_oscillation_decay`: a modulus of continuity from the decay of the
+  oscillation, for balls and for parabolic cylinders.
 * `exists_holderOnWith_of_oscillation_decay`: a function whose oscillation on balls of radius `r`
   decays like `r^α` has a Hölder continuous representative.
 * `exists_holder_representative_of_isWeakSolution_of_data`: the **De Giorgi–Nash theorem** on a
@@ -44,6 +47,64 @@ open PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
 
+/-- **A modulus of continuity from oscillation decay**, for almost all points. Let `B w r` be sets
+in a measure space (balls or cylinders) and `δ` a distance function, such that two points `x`, `y`
+of `U` are, for every `q > 2 δ(x, y)`, in a common set `B (p n) q` with a center from the sequence
+`p`. If `|u| ≤ M` a.e. on `U` and, for every `w ∈ U` and `r ≤ s`, `u` is a.e. within `K r^α` of a
+constant on `B w r`, then `|u(x) − u(y)| ≤ 2 (K + M / s^α) 3^α δ(x, y)^α` for almost all `x` and
+`y`. -/
+theorem exists_forall_abs_sub_le_of_oscillation_decay {X : Type*} [MeasurableSpace X]
+    {ν : Measure X} {U : Set X} (hU : MeasurableSet U) {u : X → ℝ} {δ : X → X → ℝ}
+    (hδ : ∀ x y, 0 ≤ δ x y) (hδ0 : ∀ x y, δ x y = 0 → x = y) {B : X → ℝ → Set X}
+    (hB : ∀ w r, MeasurableSet (B w r)) {p : ℕ → X} (hp : ∀ x ∈ U, ∀ y ∈ U, 0 < δ x y →
+      ∀ q, 2 * δ x y < q → ∃ n, p n ∈ U ∧ x ∈ B (p n) q ∧ y ∈ B (p n) q)
+    {M K α s : ℝ} (hM0 : 0 ≤ M) (hK0 : 0 ≤ K) (hα : 0 < α) (hs : 0 < s)
+    (hM : ∀ᵐ y ∂ν.restrict U, |u y| ≤ M) (h : ∀ w ∈ U, ∀ r, 0 < r → r ≤ s →
+      ∃ c : ℝ, ∀ᵐ y ∂ν.restrict (B w r), |u y - c| ≤ K * r ^ α) :
+    ∃ S ⊆ U, (∀ᵐ y ∂ν.restrict U, y ∈ S) ∧
+      ∀ x ∈ S, ∀ y ∈ S, |u x - u y| ≤ 2 * (K + M / s ^ α) * 3 ^ α * δ x y ^ α := by
+  -- one constant for each set of a countable family
+  let I := {i : ℕ × ℚ // p i.1 ∈ U ∧ 0 < (i.2 : ℝ) ∧ (i.2 : ℝ) ≤ s}
+  choose c hc using fun i : I ↦ h _ i.2.1 i.1.2 i.2.2.1 i.2.2.2
+  have hall : ∀ᵐ y ∂ν, ∀ i : I, y ∈ B (p i.1.1) i.1.2 → |u y - c i| ≤ K * (i.1.2 : ℝ) ^ α :=
+    ae_all_iff.2 fun i ↦ (ae_restrict_iff' (hB _ _)).1 (hc i)
+  refine ⟨{y | y ∈ U ∧ |u y| ≤ M ∧ ∀ i : I, y ∈ B (p i.1.1) i.1.2 →
+    |u y - c i| ≤ K * (i.1.2 : ℝ) ^ α}, fun y hy ↦ hy.1,
+    (ae_restrict_mem hU).and (hM.and (ae_restrict_of_ae hall)), ?_⟩
+  rintro x ⟨hxU, hxM, hx⟩ y ⟨hyU, hyM, hy⟩
+  rcases (hδ x y).eq_or_lt with hd | hd
+  · rw [hδ0 x y hd.symm, sub_self, abs_zero]
+    have := hδ y y
+    positivity
+  rw [mul_assoc _ (3 ^ α), ← Real.mul_rpow (by norm_num) hd.le]
+  rcases le_or_gt (3 * δ x y) s with hds | hds
+  · obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (by linarith : 2 * δ x y < 3 * δ x y)
+    have hq0 : 0 < (q : ℝ) := by linarith
+    obtain ⟨n, hnU, hxn, hyn⟩ := hp x hxU y hyU hd q hq1
+    let i : I := ⟨(n, q), hnU, hq0, hq2.le.trans hds⟩
+    have h1 : |u x - c i| ≤ K * (q : ℝ) ^ α := hx i hxn
+    have h2 : |u y - c i| ≤ K * (q : ℝ) ^ α := hy i hyn
+    have h3 : K * (q : ℝ) ^ α ≤ K * (3 * δ x y) ^ α := by gcongr
+    have h4 : |u x - u y| ≤ |u x - c i| + |u y - c i| := by
+      simpa only [Real.dist_eq] using dist_triangle_right (u x) (u y) (c i)
+    have h5 : 0 ≤ M / s ^ α * (3 * δ x y) ^ α := by positivity
+    linarith
+  · have h1 : |u x - u y| ≤ 2 * M := (abs_sub _ _).trans (by linarith)
+    have h2 : M ≤ M / s ^ α * (3 * δ x y) ^ α := by
+      rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+      gcongr
+    have h3 : 0 ≤ K * (3 * δ x y) ^ α := by positivity
+    linarith
+
+/-- The bound `|w(x) − w(y)| ≤ C |x − y|^α` on `S` with real constants, as Hölder continuity. -/
+theorem holderOnWith_of_abs_sub_le {X : Type*} [PseudoMetricSpace X] {w : X → ℝ} {S : Set X}
+    {C α : ℝ} (hC : 0 ≤ C) (hα : 0 ≤ α)
+    (h : ∀ x ∈ S, ∀ y ∈ S, |w x - w y| ≤ C * dist x y ^ α) :
+    HolderOnWith C.toNNReal α.toNNReal w S := fun x hx y hy ↦ by
+  rw [edist_dist, edist_dist, Real.coe_toNNReal _ hα, ENNReal.ofReal_rpow_of_nonneg dist_nonneg hα,
+    ← ENNReal.ofReal.eq_1 C, ← ENNReal.ofReal_mul hC, Real.dist_eq]
+  exact ENNReal.ofReal_le_ofReal (h x hx y hy)
+
 /-- **Hölder representative from oscillation decay**: if `|u| ≤ M` a.e. on an open set `U` and, for
 every `z ∈ U` and `r ≤ s`, `u` is a.e. within `K r^α` of a constant on `B_r(z)`, then `u` is a.e.
 equal on `U` to a function which is Hölder continuous on `U`. -/
@@ -54,88 +115,24 @@ theorem exists_holderOnWith_of_oscillation_decay {U : Set E} (hU : IsOpen U) {u 
       ∃ c : ℝ, ∀ᵐ y ∂μ.restrict (ball z r), |u y - c| ≤ K * r ^ α) :
     ∃ v : E → ℝ, u =ᵐ[μ.restrict U] v ∧ ∀ x ∈ U, ∀ y ∈ U,
       |v x - v y| ≤ 2 * (K + M / s ^ α) * 3 ^ α * dist x y ^ α := by
-  -- one constant for each ball of a countable family
-  have hex (n : ℕ) (q : ℚ) : ∃ c : ℝ, denseSeq E n ∈ U → 0 < (q : ℝ) → (q : ℝ) ≤ s →
-      ∀ᵐ y ∂μ.restrict (ball (denseSeq E n) q), |u y - c| ≤ K * (q : ℝ) ^ α := by
-    by_cases hc : denseSeq E n ∈ U ∧ 0 < (q : ℝ) ∧ (q : ℝ) ≤ s
-    · obtain ⟨c, hc'⟩ := h _ hc.1 q hc.2.1 hc.2.2
-      exact ⟨c, fun _ _ _ ↦ hc'⟩
-    · exact ⟨0, fun h1 h2 h3 ↦ absurd ⟨h1, h2, h3⟩ hc⟩
-  choose c hc using hex
-  have hall : ∀ᵐ y ∂μ, ∀ (n : ℕ) (q : ℚ), denseSeq E n ∈ U → 0 < (q : ℝ) → (q : ℝ) ≤ s →
-      y ∈ ball (denseSeq E n) q → |u y - c n q| ≤ K * (q : ℝ) ^ α := by
-    refine ae_all_iff.2 fun n ↦ ae_all_iff.2 fun q ↦ ?_
-    by_cases hq : denseSeq E n ∈ U ∧ 0 < (q : ℝ) ∧ (q : ℝ) ≤ s
-    · filter_upwards [(ae_restrict_iff' measurableSet_ball).1 (hc n q hq.1 hq.2.1 hq.2.2)] with
-        y hy _ _ _ using hy
-    · exact ae_of_all _ fun y h1 h2 h3 ↦ absurd ⟨h1, h2, h3⟩ hq
-  -- the Hölder bound between two good points
-  set H : ℝ := 2 * (K + M / s ^ α) * 3 ^ α
-  have hH : 0 ≤ H := by positivity
-  have hsα : 0 < s ^ α := Real.rpow_pos_of_pos hs α
-  have hpair {x y : E} (hxU : x ∈ U) (hxM : |u x| ≤ M) (hyM : |u y| ≤ M)
-      (hx : ∀ (n : ℕ) (q : ℚ), denseSeq E n ∈ U → 0 < (q : ℝ) → (q : ℝ) ≤ s →
-        x ∈ ball (denseSeq E n) q → |u x - c n q| ≤ K * (q : ℝ) ^ α)
-      (hy : ∀ (n : ℕ) (q : ℚ), denseSeq E n ∈ U → 0 < (q : ℝ) → (q : ℝ) ≤ s →
-        y ∈ ball (denseSeq E n) q → |u y - c n q| ≤ K * (q : ℝ) ^ α) :
-      |u x - u y| ≤ H * dist x y ^ α := by
-    rcases eq_or_ne x y with rfl | hxy
-    · rw [sub_self, abs_zero]
-      positivity
-    have hδ : 0 < dist x y := dist_pos.2 hxy
-    have hH' : H * dist x y ^ α = 2 * (K + M / s ^ α) * (3 * dist x y) ^ α := by
-      rw [Real.mul_rpow (by norm_num) hδ.le, ← mul_assoc]
-    rw [hH']
-    rcases le_or_gt (3 * dist x y) s with hds | hds
-    · obtain ⟨n, hzU, hzx⟩ := (denseRange_denseSeq E).exists_mem_open
-        (hU.inter (isOpen_ball (x := x) (ε := dist x y))) ⟨x, hxU, mem_ball_self hδ⟩
-      obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (by linarith : 2 * dist x y < 3 * dist x y)
-      have hq0 : 0 < (q : ℝ) := by linarith
-      have hzx' : dist x (denseSeq E n) < dist x y := by
-        rw [dist_comm]
-        exact hzx
-      have h1 := hx n q hzU hq0 (hq2.le.trans hds) (mem_ball.2 (by linarith))
-      have h2 := hy n q hzU hq0 (hq2.le.trans hds)
-        (mem_ball.2 (by linarith [dist_triangle_left y (denseSeq E n) x]))
-      have h3 : (q : ℝ) ^ α ≤ (3 * dist x y) ^ α := Real.rpow_le_rpow hq0.le hq2.le hα.le
-      have h4 : |u x - u y| ≤ |u x - c n q| + |u y - c n q| := by
-        simpa only [Real.dist_eq] using dist_triangle_right (u x) (u y) (c n q)
-      have h5 := mul_le_mul_of_nonneg_left h3 hK0
-      have h6 : 0 ≤ M / s ^ α * (3 * dist x y) ^ α := by positivity
-      linarith
-    · have h1 : |u x - u y| ≤ 2 * M := (abs_sub _ _).trans (by linarith)
-      have h2 : s ^ α ≤ (3 * dist x y) ^ α := Real.rpow_le_rpow hs.le hds.le hα.le
-      have h3 : M ≤ M / s ^ α * (3 * dist x y) ^ α := by
-        rw [div_mul_eq_mul_div, le_div_iff₀ hsα]
-        exact mul_le_mul_of_nonneg_left h2 hM0
-      have h4 : 0 ≤ K * (3 * dist x y) ^ α := by positivity
-      linarith
-  -- pass to a representative
-  set ν := μ.restrict U
-  have hgood : ∀ᵐ x ∂ν, x ∈ U ∧ |u x| ≤ M ∧ ∀ (n : ℕ) (q : ℚ), denseSeq E n ∈ U → 0 < (q : ℝ) →
-      (q : ℝ) ≤ s → x ∈ ball (denseSeq E n) q → |u x - c n q| ≤ K * (q : ℝ) ^ α := by
-    filter_upwards [ae_restrict_mem hU.measurableSet, hM, ae_restrict_of_ae hall] with x h1 h2 h3
-    exact ⟨h1, h2, h3⟩
-  have hprod : ∀ᵐ z ∂ν.prod ν, edist (u z.1) (u z.2) ≤
-      (H.toNNReal : ℝ≥0∞) * edist z.1 z.2 ^ ((α.toNNReal : ℝ≥0) : ℝ) := by
-    filter_upwards [Measure.quasiMeasurePreserving_fst.ae hgood,
-      Measure.quasiMeasurePreserving_snd.ae hgood] with z h1 h2
-    rw [edist_dist, edist_dist, Real.coe_toNNReal _ hα.le,
-      ENNReal.ofReal_rpow_of_nonneg dist_nonneg hα.le, ← ENNReal.ofReal.eq_1 H,
-      ← ENNReal.ofReal_mul hH, Real.dist_eq]
-    exact ENNReal.ofReal_le_ofReal (hpair h1.1 h1.2.1 h2.2.1 h1.2.2 h2.2.2)
+  obtain ⟨S, -, hS, hSh⟩ := exists_forall_abs_sub_le_of_oscillation_decay hU.measurableSet
+    (fun x y : E ↦ dist_nonneg) (fun x y ↦ dist_eq_zero.1) (fun _ _ ↦ measurableSet_ball)
+    (p := denseSeq E) (fun x hx y hy hd q hq ↦ by
+      obtain ⟨n, hnU, hnx⟩ := (denseRange_denseSeq E).exists_mem_open
+        (hU.inter (isOpen_ball (x := x) (ε := dist x y))) ⟨x, hx, mem_ball_self hd⟩
+      rw [mem_ball'] at hnx
+      exact ⟨n, hnU, mem_ball.2 (by linarith),
+        mem_ball.2 (by linarith [dist_triangle_left y (denseSeq E n) x])⟩) hM0 hK0 hα hs hM h
   have hα' : 0 < α.toNNReal := Real.toNNReal_pos.2 hα
-  obtain ⟨S, -, hS, hSh⟩ := exists_holderOnWith_of_ae_prod hα' hprod
-  obtain ⟨v, hv, hvh⟩ := exists_holderOnWith_closure_eqOn hα' hSh
+  have hH : 0 ≤ 2 * (K + M / s ^ α) * 3 ^ α := by positivity
+  obtain ⟨v, hv, hvh⟩ := exists_holderOnWith_closure_eqOn hα'
+    (holderOnWith_of_abs_sub_le hH hα.le hSh)
   refine ⟨v, hS.mono fun x hx ↦ (hv hx).symm, fun x hx y hy ↦ ?_⟩
-  have hcl : U ⊆ closure S := by
-    intro x hx
-    refine mem_closure_iff.2 fun O hO hxO ↦ ?_
+  have hcl : U ⊆ closure S := fun x hx ↦ mem_closure_iff.2 fun O hO hxO ↦ by
     by_contra hne
-    have h0 : μ (O ∩ U) = 0 := by
-      have h1 : ν O = 0 := measure_mono_null
-        (show O ⊆ {y | ¬y ∈ S} from fun y hy hyS ↦ hne ⟨y, hy, hyS⟩) (ae_iff.1 hS)
-      rwa [Measure.restrict_apply hO.measurableSet] at h1
+    have h0 : μ.restrict U O = 0 := measure_mono_null
+      (show O ⊆ {y | ¬y ∈ S} from fun y hy hyS ↦ hne ⟨y, hy, hyS⟩) (ae_iff.1 hS)
+    rw [Measure.restrict_apply hO.measurableSet] at h0
     exact ((hO.inter hU).measure_pos μ ⟨x, hxO, hx⟩).ne' h0
   have := hvh.dist_le (hcl hx) (hcl hy)
   rwa [Real.coe_toNNReal _ hα.le, Real.coe_toNNReal _ hH, Real.dist_eq] at this
@@ -175,7 +172,7 @@ theorem exists_holder_representative_of_isWeakSolution_of_data (d : ℕ+) {q s :
   have hM := (hbd Ω A b F f u B h hA hb hB hB0 x₀ R hR hΩ hκ hf hF).mono fun y hy ↦
     hy.trans (mul_le_mul_of_nonneg_right (by linarith : C₁ ≤ C₁ + 1) hN)
   obtain ⟨v, hv, hvh⟩ := exists_holderOnWith_of_oscillation_decay (μ := volume) (u := u)
-    (M := (C₁ + 1) * N) (K := 2 * C₂ * (4 / R) ^ α * ((C₁ + 1) * N)) (s := R / 8)
+    (M := (C₁ + 1) * N) (K := 2 * C₂ * ((C₁ + 1) * N) / (R / 4) ^ α) (s := R / 8)
     (isOpen_ball (x := x₀) (ε := R / 4)) (by positivity) (by positivity) hα (by positivity)
     (ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (by linarith)) hM)
     fun z hz r hr hrs ↦ by
@@ -192,19 +189,14 @@ theorem exists_holder_representative_of_isWeakSolution_of_data (d : ℕ+) {q s :
       have h1 : dataNorm f F q s z (R / 4) ≤ (C₁ + 1) * N :=
         ((dataNorm_mono hdq hds (by positivity) (by linarith) hsub hf hF).trans hHN).trans
           (le_mul_of_one_le_left hN (by linarith))
-      have h2 : (r / (R / 4)) ^ α = (4 / R) ^ α * r ^ α := by
-        rw [← Real.mul_rpow (by positivity) hr.le]
-        congr 1
-        field_simp
       calc C₂ * (r / (R / 4)) ^ α * ((C₁ + 1) * N + dataNorm f F q s z (R / 4))
           ≤ C₂ * (r / (R / 4)) ^ α * ((C₁ + 1) * N + (C₁ + 1) * N) := by gcongr
         _ = _ := by
-            rw [h2]
+            rw [Real.div_rpow hr.le (by positivity)]
             ring
   refine ⟨v, hv, fun x hx y hy ↦ (hvh x hx y hy).trans_eq ?_⟩
-  rw [Real.div_rpow (by norm_num) hR.le, Real.div_rpow hR.le (by norm_num),
+  rw [Real.div_rpow hR.le (by norm_num), Real.div_rpow hR.le (by norm_num),
     Real.div_rpow dist_nonneg hR.le]
-  have hRα : R ^ α ≠ 0 := (Real.rpow_pos_of_pos hR α).ne'
   field_simp
 
 /-- **The De Giorgi–Nash theorem**: if `−∇·(A ∇u) + b·∇u = 0` in `Ω` and `B_R(x₀) ⊆ Ω`, then `u` is
@@ -252,12 +244,9 @@ theorem exists_locally_holder_representative_of_isWeakSolution_of_data (d : ℕ+
     exists_holder_representative_of_isWeakSolution_of_data d hq hdq hs hds hlam Lam 1
   refine ⟨α.toNNReal, Real.toNNReal_pos.2 hα, fun Ω A b F f u B h hA hb hB hf hF ↦ ?_⟩
   -- a representative near each point
-  have hloc (x : EuclideanSpace ℝ (Fin d)) : ∃ (r : ℝ) (K : ℝ≥0)
-      (w : EuclideanSpace ℝ (Fin d) → ℝ), x ∈ Ω → 0 < r ∧ ball x r ⊆ Ω ∧
-        u =ᵐ[volume.restrict (ball x r)] w ∧ HolderOnWith K α.toNNReal w (ball x r) := by
-    by_cases hx : x ∈ Ω
-    swap
-    · exact ⟨0, 0, 0, fun h ↦ absurd h hx⟩
+  have hloc (x : EuclideanSpace ℝ (Fin d)) (hx : x ∈ Ω) : ∃ r > 0, ball x r ⊆ Ω ∧ ∃ (K : ℝ≥0)
+      (w : EuclideanSpace ℝ (Fin d) → ℝ), HolderOnWith K α.toNNReal w (ball x r) ∧
+        u =ᵐ[volume.restrict (ball x r)] w := by
     obtain ⟨ε, hε, hεΩ⟩ := Metric.isOpen_iff.1 Ω.isOpen x hx
     have hB1 : 0 < max B 0 + 1 := by positivity
     set R := min ε (1 / (max B 0 + 1))
@@ -273,38 +262,19 @@ theorem exists_locally_holder_representative_of_isWeakSolution_of_data (d : ℕ+
     set N := ((⨍⁻ y' in ball x R,
       ENNReal.ofReal (|u y'| ^ (2 : ℝ)) ∂volume) ^ (1 / (2 : ℝ))).toReal + dataNorm f F q s x R
     have hN : 0 ≤ N := add_nonneg ENNReal.toReal_nonneg (dataNorm_nonneg hR.le)
-    refine ⟨R / 4, (C / R ^ α * N).toNNReal, w, fun _ ↦ ⟨by positivity,
-      (ball_subset_ball (by linarith [min_le_left ε (1 / (max B 0 + 1))])).trans hεΩ, hw,
-      fun y hy z hz ↦ ?_⟩⟩
-    have hK : 0 ≤ C / R ^ α * N := by positivity
-    rw [edist_dist, edist_dist, Real.coe_toNNReal _ hα.le,
-      ENNReal.ofReal_rpow_of_nonneg dist_nonneg hα.le, ← ENNReal.ofReal.eq_1 (C / R ^ α * N),
-      ← ENNReal.ofReal_mul hK, Real.dist_eq]
-    refine ENNReal.ofReal_le_ofReal ((hwh y hy z hz).trans_eq ?_)
+    refine ⟨R / 4, by positivity, (ball_subset_ball (by linarith)).trans hRΩ,
+      (C / R ^ α * N).toNNReal, w, holderOnWith_of_abs_sub_le (by positivity) hα.le
+        fun y hy z hz ↦ (hwh y hy z hz).trans_eq ?_, hw⟩
     rw [Real.div_rpow dist_nonneg hR.le]
     ring
-  choose r K w hw using hloc
   have hα' : 0 < α.toNNReal := Real.toNNReal_pos.2 hα
-  -- the local representatives agree
-  have hglue {x y : EuclideanSpace ℝ (Fin d)} (hx : x ∈ Ω) (hy : y ∈ ball x (r x)) :
-      w y y = w x y := by
-    obtain ⟨-, hxΩ, hxw, hxh⟩ := hw x hx
-    obtain ⟨hy0, -, hyw, hyh⟩ := hw y (hxΩ hy)
-    refine Measure.eqOn_open_of_ae_eq (μ := volume) (U := ball y (r y) ∩ ball x (r x)) ?_
-      (isOpen_ball.inter isOpen_ball) ((hyh.continuousOn hα').mono inter_subset_left)
-      ((hxh.continuousOn hα').mono inter_subset_right) ⟨mem_ball_self hy0, hy⟩
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset inter_subset_left hyw,
-      ae_restrict_of_ae_restrict_of_subset inter_subset_right hxw] with z h1 h2
-    exact h1.symm.trans h2
-  refine ⟨fun y ↦ w y y, ?_, fun x hx ↦ ⟨K x, r x, (hw x hx).1, fun y hy z hz ↦ ?_⟩⟩
-  · refine ae_restrict_of_forall_nhds Ω.isOpen.measurableSet fun x hx ↦ ?_
-    obtain ⟨hr, -, hxw, -⟩ := hw x hx
-    refine ⟨_, ball_mem_nhds x hr, ?_⟩
-    filter_upwards [hxw, ae_restrict_mem measurableSet_ball] with y h1 h2
-    exact h1.trans (hglue hx h2).symm
-  · change edist (w y y) (w z z) ≤ _
-    rw [hglue hx hy, hglue hx hz]
-    exact (hw x hx).2.2.2 y hy z hz
+  obtain ⟨v, huv, hv⟩ := exists_ae_eq_forall_eqOn (μ := volume) Ω.isOpen (u := u) fun x hx ↦ by
+    obtain ⟨r, hr, hrΩ, K, w, hw, huw⟩ := hloc x hx
+    exact ⟨ball x r, hrΩ, isOpen_ball, mem_ball_self hr, w, hw.continuousOn hα', huw⟩
+  refine ⟨v, huv, fun x hx ↦ ?_⟩
+  obtain ⟨r, hr, hrΩ, K, w, hw, huw⟩ := hloc x hx
+  have hvw := hv _ hrΩ isOpen_ball w (hw.continuousOn hα') huw
+  exact ⟨K, r, hr, fun y hy z hz ↦ by simpa only [hvw hy, hvw hz] using hw y hy z hz⟩
 
 /-- **Local Hölder continuity of weak solutions**: a weak solution of `−∇·(A ∇u) + b·∇u = 0` in `Ω`
 with bounded measurable coefficients is a.e. equal to a function which is Hölder continuous near

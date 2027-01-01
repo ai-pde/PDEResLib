@@ -46,11 +46,14 @@ theorem hasParabolicEnergy_time (hs : 0 < s) (I : Set ℝ) (Ω : Set E) {P : ℝ
     rw [sub_self, zero_pow two_ne_zero, mul_zero] at h1
     simpa only [setIntegral_const, smul_eq_mul] using h1.mono_left nhdsWithin_le_nhds
   energy C _ _ a b _ := by simp
-  weighted a b _ := by
-    have h1 : Integrable (fun y : E ↦ (1 + ‖y‖) ^ (-((d : ℝ) + 2 * s))) := by
-      simpa only [one_mul] using (integrableWeighted_const (d := d)
-        (show 0 < 2 * s by positivity) 1).integrable
-    exact Integrable.mul_prod (f := P) (hP.continuousOn.integrableOn_compact isCompact_Icc) h1
+  weighted a b _ := Integrable.mul_prod (f := P)
+    (hP.continuousOn.integrableOn_compact isCompact_Icc) (integrable_weight hs)
+
+/-- If a nonnegative weight `k` is bounded by `M w`, then `a₊ k ≤ M |a w|`. -/
+theorem norm_posPart_mul_le {a k w M : ℝ} (hk : 0 ≤ k) (hw : 0 ≤ w) (h : k ≤ M * w) :
+    ‖max a 0 * k‖ ≤ M * |a * w| := by
+  rw [Real.norm_of_nonneg (by positivity), abs_mul, abs_of_nonneg hw, mul_left_comm]
+  exact mul_le_mul (max_le (le_abs_self _) (abs_nonneg _)) h hk (abs_nonneg _)
 
 /-- Subtraction of a continuous function of time. -/
 theorem HasParabolicEnergy.sub_time (hs : 0 < s) (h : HasParabolicEnergy s I Ω u) {P : ℝ → ℝ}
@@ -68,17 +71,7 @@ theorem HasParabolicEnergy.integrable_mul (h : HasParabolicEnergy s I Ω u) {φ 
 theorem HasParabolicEnergy.indicator (h : HasParabolicEnergy s I Ω u) {D : Set E}
     (hD : MeasurableSet D) (hΩ : Ω ⊆ D) :
     HasParabolicEnergy s I Ω fun t ↦ D.indicator (u t) where
-  measurable := by
-    have e : Function.uncurry (fun t ↦ D.indicator (u t)) =
-        (Prod.snd ⁻¹' D).indicator (Function.uncurry u) := by
-      funext p
-      by_cases hp : p.2 ∈ D
-      · rw [indicator_of_mem (show p ∈ Prod.snd ⁻¹' D from hp), Function.uncurry,
-          indicator_of_mem hp, Function.uncurry]
-      · rw [indicator_of_notMem (show p ∉ Prod.snd ⁻¹' D from hp), Function.uncurry,
-          indicator_of_notMem hp]
-    rw [e]
-    exact h.measurable.indicator (measurable_snd hD)
+  measurable := h.measurable.indicator (measurable_snd hD)
   memLp C hC hC' t ht := (h.memLp C hC hC' t ht).ae_eq
     ((ae_restrict_mem hC'.measurableSet).mono fun x hx ↦
       (indicator_of_mem (hΩ (hC hx)) _).symm)
@@ -92,12 +85,8 @@ theorem HasParabolicEnergy.indicator (h : HasParabolicEnergy s I Ω u) {D : Set 
     filter_upwards [ae_restrict_mem (measurableSet_Icc.prod
       (hC'.measurableSet.prod hC'.measurableSet))] with p hp
     simp only [indicator_of_mem (hΩ (hC hp.2.1)), indicator_of_mem (hΩ (hC hp.2.2))]
-  weighted a b hab := by
-    refine ((h.weighted a b hab).indicator (measurable_snd hD)).congr (.of_forall fun p ↦ ?_)
-    dsimp only
-    by_cases hp : p.2 ∈ D
-    · rw [indicator_of_mem (show p ∈ Prod.snd ⁻¹' D from hp), indicator_of_mem hp]
-    · rw [indicator_of_notMem (show p ∉ Prod.snd ⁻¹' D from hp), indicator_of_notMem hp, zero_mul]
+  weighted a b hab := ((h.weighted a b hab).indicator (measurable_snd hD)).congr
+    (.of_forall fun _ ↦ indicator_mul_left _ _ _)
 
 /-- Functions of parabolic energy are integrable against `(1 + |y|)^{−d−2s}` at almost every
 time. -/
@@ -118,42 +107,55 @@ theorem HasParabolicEnergy.integrableOn_farMass (hs : 0 < s) (h : HasParabolicEn
       (Measure.prod_mono le_rfl Measure.restrict_le_self)) hm.aestronglyMeasurable ?_
     rw [Measure.prod_restrict]
     filter_upwards [ae_restrict_mem (measurableSet_Icc.prod measurableSet_ball.compl)] with p hp
-    have hy' : r ≤ ‖x₀ - p.2‖ := by
-      have := hp.2
-      simpa [dist_eq_norm, norm_sub_rev] using this
-    have h2 := hM x₀ rfl p.2 hy'
+    have h2 := hM x₀ rfl p.2 (by simpa [dist_eq_norm, norm_sub_rev] using hp.2)
     rw [norm_sub_rev] at h2
-    rw [Real.norm_of_nonneg (by positivity), abs_mul, abs_of_nonneg (by positivity :
-      0 ≤ (1 + ‖p.2‖) ^ (-((d : ℝ) + 2 * s)))]
-    calc max (u p.1 p.2) 0 * ‖p.2 - x₀‖ ^ (-((d : ℝ) + 2 * s))
-        ≤ |u p.1 p.2| * (M * (1 + ‖p.2‖) ^ (-((d : ℝ) + 2 * s))) := by
-          gcongr
-          exact max_le (le_abs_self _) (abs_nonneg _)
-      _ = _ := by ring
+    exact norm_posPart_mul_le (by positivity) (by positivity) h2
   exact h1.integral_prod_left
+
+/-- The far mass is interval integrable in time. -/
+theorem HasParabolicEnergy.intervalIntegrable_farMass (hs : 0 < s) (h : HasParabolicEnergy s I Ω u)
+    {a b : ℝ} (hab : a ≤ b) (hI : Icc a b ⊆ I) (x₀ : E) {r : ℝ} (hr : 0 < r) :
+    IntervalIntegrable (fun t ↦ farMass s x₀ r (u t)) volume a b :=
+  (intervalIntegrable_iff_integrableOn_Icc_of_le hab).2 (h.integrableOn_farMass hs hI x₀ hr)
+
+/-- A primitive of the extension by zero of a function on `[a, c]`. -/
+theorem intervalIntegral_indicator_Icc {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) (f : ℝ → ℝ) :
+    ∫ t in a..b, (Icc a c).indicator f t = ∫ t in a..b, f t :=
+  intervalIntegral.integral_congr fun t ht ↦ by
+    rw [uIcc_of_le hab] at ht
+    exact indicator_of_mem (Icc_subset_Icc_right hbc ht) f
+
+/-- If `w` is a supersolution for `0`, then `−w` is a subsolution for `0`. -/
+theorem IsParabolicNonlocalSuper.neg_of_zero (h : IsParabolicNonlocalSuper s I Ω K 0 u) :
+    IsParabolicNonlocalSub s I Ω K 0 fun t x ↦ -u t x := by
+  have e : (fun (t : ℝ) (x : E) ↦ -(0 : ℝ → E → ℝ) t x) = 0 := by
+    funext t x
+    simp
+  exact e ▸ h.neg
+
+/-- The integral of `g ≤ f` with `∫ g ≤ 0` is at most `∫ f`, also if `f` is not integrable. -/
+private theorem integral_le_integral_of_nonpos {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    {f g : α → ℝ} (hg : Integrable g μ) (hg0 : ∫ x, g x ∂μ ≤ 0) (hgf : ∀ᵐ x ∂μ, g x ≤ f x) :
+    ∫ x, g x ∂μ ≤ ∫ x, f x ∂μ := by
+  by_cases hf : Integrable f μ
+  · exact integral_mono_ae hg hf hgf
+  · rwa [integral_undef hf]
 
 /-- **Bounded right-hand sides**: a supersolution for `f ≥ −N` is a supersolution for `−N`. -/
 theorem IsParabolicNonlocalSuper.of_neg_le (h : IsParabolicNonlocalSuper s I Ω K f u) {N : ℝ}
     (hN : 0 ≤ N) (hf : ∀ t ∈ I, ∀ᵐ x : E, x ∈ Ω → -N ≤ f t x) :
     IsParabolicNonlocalSuper s I Ω K (fun _ _ ↦ -N) u := by
   refine ⟨h.1, fun a b hab hI φ hφ hφ0 ↦ le_trans ?_ (h.2 a b hab hI φ hφ hφ0)⟩
-  have hφi := hφ.integrable
-  have hJ : 0 ≤ ∫ x, φ x := integral_nonneg hφ0
-  have h1 : ∀ t ∈ I, ∫ x, -N * φ x ≤ ∫ x, f t x * φ x := fun t ht ↦ by
-    by_cases hi : Integrable fun x ↦ f t x * φ x
-    · refine integral_mono_ae (hφi.const_mul _) hi ?_
-      filter_upwards [hf t ht] with x hx
-      by_cases hxΩ : x ∈ Ω
-      · exact mul_le_mul_of_nonneg_right (hx hxΩ) (hφ0 x)
-      · simp only [image_eq_zero_of_notMem_tsupport fun hx' ↦ hxΩ (hφ.subset hx'), mul_zero,
-          le_refl]
-    · rw [integral_undef hi, integral_const_mul]
-      nlinarith
-  by_cases hi : IntervalIntegrable (fun t ↦ ∫ x, f t x * φ x) volume a b
-  · exact intervalIntegral.integral_mono_on hab intervalIntegrable_const hi fun t ht ↦ h1 t (hI ht)
-  · rw [intervalIntegral.integral_undef hi, intervalIntegral.integral_const, integral_const_mul,
-      smul_eq_mul]
-    nlinarith [mul_nonneg (sub_nonneg.2 hab) (mul_nonneg hN hJ)]
+  have hJ : ∫ x, -N * φ x ≤ 0 := integral_nonpos fun x ↦
+    mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 hN) (hφ0 x)
+  rw [intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le hab]
+  refine integral_le_integral_of_nonpos (integrable_const _) (integral_nonpos fun _ ↦ hJ) ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+  refine integral_le_integral_of_nonpos (hφ.integrable.const_mul _) hJ ?_
+  filter_upwards [hf t (hI (Ioc_subset_Icc_self ht))] with x hx
+  by_cases hxΩ : x ∈ Ω
+  · exact mul_le_mul_of_nonneg_right (hx hxΩ) (hφ0 x)
+  · simp only [image_eq_zero_of_notMem_tsupport fun hx' ↦ hxΩ (hφ.subset hx'), mul_zero, le_refl]
 
 /-- A subsolution for `f ≤ N` is a subsolution for `N`. -/
 theorem IsParabolicNonlocalSub.of_le (h : IsParabolicNonlocalSub s I Ω K f u) {N : ℝ}
@@ -176,8 +178,7 @@ theorem IsParabolicNonlocalSuper.sub_primitive (hs : 0 < s) {p P : ℝ → ℝ}
     have hi := h.1.integrable_mul hφ ht
     simp only [sub_mul]
     rw [integral_sub hi (hφ.integrable.const_mul _), integral_const_mul]
-  have h3 : ∀ t, nonlocalForm (K t) (fun x ↦ u t x - P t) φ = nonlocalForm (K t) (u t) φ := fun t ↦
-    by
+  have h3 (t : ℝ) : nonlocalForm (K t) (fun x ↦ u t x - P t) φ = nonlocalForm (K t) (u t) φ := by
     simpa only [sub_eq_add_neg] using nonlocalForm_add_const_left (K t) (u t) φ (-P t)
   simp only [integral_const_mul, intervalIntegral.integral_mul_const, hpP a b hab hI] at h1
   rw [h2 b (hI (right_mem_Icc.2 hab)), h2 a (hI (left_mem_Icc.2 hab))]
@@ -202,38 +203,28 @@ theorem IsParabolicNonlocalSuper.indicator_ball (hs : 0 < s)
   refine ⟨hw, fun a b hab hI φ hφ hφ0 ↦ ?_⟩
   have h1 := h.2 a b hab hI φ (hφ.mono (hsub.trans hΩ)) hφ0
   have h2 : ∀ t, ∫ x, (ball x₀ r).indicator (u t) x * φ x = ∫ x, u t x * φ x := fun t ↦ by
-    refine integral_congr_ae (.of_forall fun x ↦ ?_)
-    dsimp only
-    by_cases hx : x ∈ ball x₀ r
-    · rw [indicator_of_mem hx]
-    · rw [image_eq_zero_of_notMem_tsupport fun hx' ↦ hx (hsub (hφ.subset hx')), mul_zero, mul_zero]
-  have hi1 := hu'.integrableOn_nonlocalForm hs hK isOpen_ball hφ hI
-  have hi2 := hw.integrableOn_nonlocalForm hs hK isOpen_ball hφ hI
-  simp only [h2, integral_const_mul] at h1 ⊢
+    simp only [← indicator_mul_left, integral_indicator measurableSet_ball]
+    exact setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+      rw [image_eq_zero_of_notMem_tsupport fun hx' ↦ hx (hsub (hφ.subset hx')), mul_zero]
+  simp only [h2, integral_const_mul, intervalIntegral.integral_mul_const] at h1 ⊢
+  have hii {g : ℝ → ℝ} (hg : IntegrableOn g (Icc a b)) : IntervalIntegrable g volume a b :=
+    (intervalIntegrable_iff_integrableOn_Icc_of_le hab).2 hg
+  have e1 := hii (hu'.integrableOn_nonlocalForm hs hK isOpen_ball hφ hI)
+  have e2 := hii (hp a b hI)
+  have e3 := hii (hp₀ a b hI)
   have h3 : ∫ t in a..b, (nonlocalForm (K t) (u t) φ + (p t - p₀ t) * ∫ x, φ x) ≤
       ∫ t in a..b, nonlocalForm (K t) ((ball x₀ r).indicator (u t)) φ := by
-    rw [intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le hab,
-      ← integral_Icc_eq_integral_Ioc, ← integral_Icc_eq_integral_Ioc]
-    refine integral_mono_ae (hi1.add (((hp a b hI).sub (hp₀ a b hI)).mul_const _)) hi2 ?_
+    refine intervalIntegral.integral_mono_ae_restrict hab (e1.add ((e2.sub e3).mul_const _))
+      (hii (hw.integrableOn_nonlocalForm hs hK isOpen_ball hφ hI)) ?_
     filter_upwards [h.1.ae_hasLocalEnergy ((closedBall_subset_ball (by linarith)).trans hΩ)
       (isCompact_closedBall x₀ (r / 2)) hI, ae_restrict_of_ae hK.kernel,
       ae_restrict_of_ae_restrict_of_subset hI hle] with t t1 t2 t3
     refine le_trans ?_ (nonlocalForm_add_farGain_le hs hr t2 (t1.mono
-      ball_subset_interior_closedBall)
-      hφ hφ0)
-    have := mul_le_mul_of_nonneg_right (sub_le_iff_le_add'.2 t3)
-      (integral_nonneg hφ0 : 0 ≤ ∫ x, φ x)
-    linarith
-  have e1 : IntervalIntegrable (fun t ↦ nonlocalForm (K t) (u t) φ) volume a b :=
-    (intervalIntegrable_iff_integrableOn_Icc_of_le hab).2 hi1
-  have e2 : IntervalIntegrable p volume a b :=
-    (intervalIntegrable_iff_integrableOn_Icc_of_le hab).2 (hp a b hI)
-  have e3 : IntervalIntegrable p₀ volume a b :=
-    (intervalIntegrable_iff_integrableOn_Icc_of_le hab).2 (hp₀ a b hI)
+      ball_subset_interior_closedBall) hφ hφ0)
+    linarith [mul_le_mul_of_nonneg_right (sub_le_iff_le_add'.2 t3)
+      (integral_nonneg hφ0 : 0 ≤ ∫ x, φ x)]
   rw [intervalIntegral.integral_add e1 ((e2.sub e3).mul_const _),
-    intervalIntegral.integral_mul_const,
-    intervalIntegral.integral_sub e2 e3] at h3
-  rw [intervalIntegral.integral_mul_const] at h1 ⊢
+    intervalIntegral.integral_mul_const, intervalIntegral.integral_sub e2 e3] at h3
   linarith
 
 end EllipticRegularity

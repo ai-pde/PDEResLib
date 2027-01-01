@@ -1,6 +1,7 @@
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.Decay
+import PDEResLib.EllipticRegularity.Elliptic.Schauder.Iteration
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.Quadratic
-import PDEResLib.EllipticRegularity.Foundations.Mechanisms.DecayIteration
+import PDEResLib.EllipticRegularity.Elliptic.Schauder.WeakDivergence
 
 /-!
 # Decay towards polynomials of degree two
@@ -43,17 +44,13 @@ theorem exists_comparison_of_bounded (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (La
       ∃ h : (𝔼 d) → ℝ, IsWeakSolution ⟨ball z r, isOpen_ball⟩ (fun _ ↦ A₀) 0 0 0 h ∧
         eLpNorm (fun x ↦ w x - h x) 2 ((euclidean d).avgMeasure z r) ≤
           ENNReal.ofReal (C * (r ^ 2 * ε)) := by
-  set q : ℝ≥0 := d + 1 with hq
-  have hqR : (q : ℝ) = d + 1 := by rw [hq]; push_cast; rfl
-  have hq0 : (0 : ℝ) < q := by rw [hqR]; positivity
-  have hq1 : 1 < q := by
-    have : (0 : ℝ≥0) < d := by exact_mod_cast d.pos
-    rw [hq]
-    exact lt_add_of_pos_left 1 this
-  obtain ⟨C, hC, h⟩ := exists_frozen_comparison d hq1 (by rw [hqR]; linarith [hq0]) hlam Lam
-  set v := volume.real (ball (0 : 𝔼 d) 1) with hv
-  have hv0 : 0 < v :=
-    ENNReal.toReal_pos (measure_ball_pos volume _ one_pos).ne' measure_ball_lt_top.ne
+  have hd : (0 : ℝ) < d := by exact_mod_cast d.pos
+  set q : ℝ≥0 := d + 1
+  have hqR : (q : ℝ) = d + 1 := by simp [q]
+  obtain ⟨C, hC, h⟩ := exists_frozen_comparison d (q := q)
+    (by rw [← NNReal.coe_lt_coe, hqR, NNReal.coe_one]; linarith) (by rw [hqR]; linarith) hlam Lam
+  set v := volume.real (ball (0 : 𝔼 d) 1)
+  have hv0 : 0 < v := volume_real_ball_pos _
   refine ⟨C * v ^ (1 / (q : ℝ)), by positivity, fun z r ε A₀ f w hr hε hlow hup hw hfm hf ↦ ?_⟩
   have hfin : IsFiniteMeasure (volume.restrict (ball z r)) :=
     isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
@@ -63,16 +60,10 @@ theorem exists_comparison_of_bounded (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (La
     (ae_of_all _ fun x ↦ by simp) le_rfl aestronglyMeasurable_const (ae_of_all _ fun x ↦ by simp)
     le_rfl (MemLp.of_bound hfm ε hf) MemLp.zero
   refine ⟨g, hg, hwg.trans ?_⟩
-  have hfq : eLpNorm f q (volume.restrict (ball z r)) ≤
-      ENNReal.ofReal (r ^ ((d : ℝ) / q) * v ^ (1 / (q : ℝ)) * ε) := by
-    refine (eLpNorm_le_of_ae_bound hfm hf).trans_eq ?_
-    rw [Measure.restrict_apply_univ, volume_ball_eq z hr, ENNReal.coe_toReal,
-      ENNReal.ofReal_rpow_of_pos (by positivity), ← ENNReal.ofReal_mul (by positivity),
-      Real.mul_rpow (by positivity) hv0.le, ← Real.rpow_natCast, ← Real.rpow_mul hr.le, one_div]
-    rfl
   have h0 : eLpNorm (0 : (𝔼 d) → 𝔼 d) 2 ((euclidean d).avgMeasure z r) = 0 := eLpNorm_zero
   rw [h0, zero_mul, add_zero, ENNReal.ofReal_zero, zero_mul, add_zero, zero_add]
-  refine (mul_le_mul_right (mul_le_mul_right hfq _) _).trans_eq ?_
+  refine (mul_le_mul_right (mul_le_mul_right (CylinderGeometry.eLpNorm_cyl_le_of_ae_bound
+    (G := euclidean d) hr hfm hf) _) _).trans_eq ?_
   rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
   congr 1
   have h1 : r ^ (1 - (d : ℝ) / q) * r ^ ((d : ℝ) / q) = r := by
@@ -97,58 +88,34 @@ theorem exists_quadratic_decay (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam : �
           ENNReal.ofReal (C * (θ ^ 3 * X + (1 / θ) ^ (d : ℕ) * (r ^ 2 * ε))) := by
   obtain ⟨C₂, hC₂, hcomp⟩ := exists_comparison_of_bounded d hlam Lam
   obtain ⟨C₄, θ₀, hC₄, hθ₀, hθ₀1, happ⟩ := exists_quadratic_approx_of_const (d : ℕ) hlam Lam
-  refine ⟨C₂ * (1 + C₄) + C₄, θ₀, by positivity, hθ₀, hθ₀1,
+  refine ⟨C₄ * 1 + (1 + C₄) * C₂, θ₀, by positivity, hθ₀, hθ₀1,
     fun z r ε X A₀ f w hr hε hX hlow hup hw hfm hf hwX ↦ ?_⟩
   obtain ⟨h, hh, hwh⟩ := hcomp z r ε A₀ f w hr hε hlow hup hw hfm hf
-  set Y := C₂ * (r ^ 2 * ε) with hY
-  have hY0 : 0 ≤ Y := by positivity
-  have hhX : eLpNorm h 2 ((euclidean d).avgMeasure z r) ≤ ENNReal.ofReal (X + Y) := by
-    have h1 : h = w - fun x ↦ w x - h x := by
-      ext x
-      simp
-    rw [h1, ENNReal.ofReal_add hX hY0]
+  have hhX : eLpNorm h 2 ((euclidean d).avgMeasure z r) ≤
+      ENNReal.ofReal (1 * X + C₂ * (r ^ 2 * ε)) := by
+    rw [← sub_sub_cancel w h, one_mul, ENNReal.ofReal_add hX (by positivity)]
     exact (eLpNorm_sub_le one_le_two).trans (add_le_add hwX hwh)
-  obtain ⟨c, l, B, hB, htr, hhp⟩ := happ A₀ hlow hup z r (X + Y) h hr (by positivity) hh hhX
+  obtain ⟨c, l, B, hB, htr, hhp⟩ := happ A₀ hlow hup z r _ h hr (by positivity) hh hhX
   refine ⟨c, l, B, hB, htr, fun θ hθ hθ₁ ↦ ?_⟩
   have hθ1 : θ ≤ 1 := hθ₁.trans hθ₀1.le
   have hθr : 0 < θ * r := by positivity
   have hθrr : θ * r ≤ r := mul_le_of_le_one_left hr.le hθ1
-  have h1 : eLpNorm (fun x ↦ w x - h x) 2 ((euclidean d).avgMeasure z (θ * r)) ≤
-      ENNReal.ofReal ((1 / θ) ^ (d : ℕ) * Y) := by
-    refine (CylinderGeometry.eLpNorm_avgMeasure_le (G := euclidean d) one_le_two z hθr hθrr
-      _).trans ?_
-    rw [ENNReal.ofReal_mul (by positivity)]
-    refine mul_le_mul' (ENNReal.ofReal_le_ofReal (le_of_eq ?_)) hwh
-    change (r / (θ * r)) ^ ((d : ℕ) : ℝ) = _
-    rw [Real.rpow_natCast, div_mul_cancel_right₀ hr.ne', one_div]
-  have h2 : eLpNorm (fun x ↦ h x - quadPoly z c l B x) 2 ((euclidean d).avgMeasure z (θ * r)) ≤
-      ENNReal.ofReal (C₄ * (X + Y) * θ ^ 3) := by
-    have := CylinderGeometry.isProbabilityMeasure_avgMeasure (G := euclidean d) z hθr
-    have hsub : ball z (θ * r) ⊆ ball z r := ball_subset_ball hθrr
-    have hm : AEStronglyMeasurable (fun x ↦ h x - quadPoly z c l B x)
-        ((euclidean d).avgMeasure z (θ * r)) :=
-      ((hh.1.memLp.aestronglyMeasurable.mono_measure (Measure.restrict_mono hsub le_rfl)).sub
-        continuous_quadPoly.aestronglyMeasurable).smul_measure _
-    refine (eLpNorm_le_of_ae_bound (C := C₄ * (X + Y) * θ ^ 3) hm ?_).trans_eq (by simp)
-    rw [CylinderGeometry.ae_avgMeasure_iff (G := euclidean d) z hθr]
+  have h2 : ∀ᵐ x ∂volume.restrict (ball z (θ * r)),
+      ‖h x - quadPoly z c l B x‖ ≤ C₄ * (1 * X + C₂ * (r ^ 2 * ε)) * θ ^ 3 := by
     filter_upwards [ae_restrict_of_ae hhp, ae_restrict_mem measurableSet_ball] with x hx hxz
     refine (hx (ball_subset_ball (by gcongr) hxz)).trans ?_
     have h3 : ‖x - z‖ / r ≤ θ := (div_le_iff₀ hr).2 (mem_ball_iff_norm.1 hxz).le
     gcongr
-  have h3 : w - quadPoly z c l B = (fun x ↦ w x - h x) + fun x ↦ h x - quadPoly z c l B x := by
-    ext x
-    simp
-  rw [h3]
-  refine (eLpNorm_add_le one_le_two).trans ((add_le_add h1 h2).trans ?_)
-  rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
-  refine ENNReal.ofReal_le_ofReal ?_
-  have h4 : θ ^ 3 ≤ (1 / θ) ^ (d : ℕ) :=
-    (pow_le_one₀ hθ.le hθ1).trans (one_le_pow₀ ((one_le_div hθ).2 hθ1))
-  have h5 : C₄ * Y * θ ^ 3 ≤ C₄ * Y * (1 / θ) ^ (d : ℕ) := by gcongr
-  have h6 : 0 ≤ C₂ * (1 + C₄) * (θ ^ 3 * X) := by positivity
-  have h7 : 0 ≤ C₄ * ((1 / θ) ^ (d : ℕ) * (r ^ 2 * ε)) := by positivity
-  rw [hY] at h5 ⊢
-  linarith
+  have hm : AEStronglyMeasurable (h - quadPoly z c l B) (volume.restrict (ball z (θ * r))) :=
+    (hh.1.memLp.aestronglyMeasurable.mono_measure (Measure.restrict_mono (ball_subset_ball hθrr)
+      le_rfl)).sub continuous_quadPoly.aestronglyMeasurable
+  refine (CylinderGeometry.eLpNorm_sub_avgMeasure_le_of_ae_bound (G := euclidean d) one_le_two hθr
+    hθrr (by positivity) (by positivity) hm hwh h2).trans (ENNReal.ofReal_le_ofReal ?_)
+  rw [div_mul_cancel_right₀ hr.ne', ← one_div]
+  change (1 / θ) ^ ((d : ℕ) : ℝ) * _ + _ ≤ _
+  rw [Real.rpow_natCast]
+  exact decay_combination_le (by positivity) ((pow_le_one₀ hθ.le hθ1).trans
+    (one_le_pow₀ ((one_le_div hθ).2 hθ1))) hC₂.le hC₄.le zero_le_one hX (by positivity)
 
 /-- The polynomial `p = −f₀ |y − z|²/(2 tr A₀)` satisfies `tr(A₀ D²p) = −f₀`, and it is bounded by
 `|f₀| r²/lam` on `B_r(z)`. -/
@@ -179,6 +146,12 @@ theorem exists_quadPoly_hessianTrace_eq {lam : ℝ} (hlam : 0 < lam) {A₀ : (�
           norm_num
       _ = _ := by ring
 
+/-- The bound of the right side on `B_r`, multiplied by `r²`, in terms of the scale `ρ`. -/
+theorem sq_mul_rpow_div_eq {r ρ : ℝ} (hr : 0 < r) (hρ : 0 < ρ) (M α : ℝ) :
+    r ^ 2 * (M * (r / ρ) ^ α) = ρ ^ 2 * M * (r / ρ) ^ (2 + α) := by
+  rw [Real.rpow_add (by positivity), Real.rpow_two]
+  field_simp
+
 /-- For `α < 1` and small `θ`, the number `C θ³` is small with respect to `θ^{2+α}`. -/
 theorem exists_mul_cube_le {α C θ₁ : ℝ} (hα1 : α < 1) (hθ₁ : 0 < θ₁) :
     ∃ θ, 0 < θ ∧ θ ≤ θ₁ ∧ C * θ ^ 3 ≤ θ ^ (2 + α) / 2 := by
@@ -206,30 +179,22 @@ theorem exists_quadratic_approximation (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
           ENNReal.ofReal (C * (X + ρ ^ 2 * |f₀| + ρ ^ 2 * M) * (r / ρ) ^ (2 + α)) := by
   obtain ⟨C₁, θ₁, hC₁, hθ₁, hθ₁1, hdec⟩ := exists_quadratic_decay d hlam Lam
   obtain ⟨θ, hθ, hθθ₁, hCθ⟩ := exists_mul_cube_le (C := C₁) hα1 hθ₁
-  have hθ1 : θ < 1 := hθθ₁.trans_lt hθ₁1
-  have hβ : (0 : ℝ) ≤ 2 + α := by positivity
-  obtain ⟨C₂, hC₂, hiter⟩ := exists_approximation_of_improvement (euclidean (d : ℕ)) one_le_two hβ
-    hθ hθ1
-  obtain ⟨C₃, hC₃, hcamp⟩ := (quadraticSpace (d : ℕ) one_le_two).existsUnique_approximation
-    one_le_two hβ (by linarith : (2 : ℝ) < 2 + α)
+  obtain ⟨C₂, hC₂, hiter⟩ := (quadraticSpace (d : ℕ) one_le_two).exists_approximation_of_improvement
+    one_le_two (by positivity : 0 ≤ 2 + α) (by linarith) hθ (hθθ₁.trans_lt hθ₁1)
   set D := C₁ * (1 / θ) ^ (d : ℕ) with hD
-  have hD0 : 0 < D := by positivity
-  refine ⟨C₃ * (C₂ * (1 + 1 / lam + D)), by positivity,
+  refine ⟨C₂ * (1 + lam⁻¹ + D), by positivity,
     fun z ρ f₀ M X A₀ f u hρ hM hX hlow hup hu hfm hf huX ↦ ?_⟩
   set P : Set ((𝔼 d) → ℝ) := {p | ∃ c l B, (∀ v v', B v v' = B v' v) ∧ hessianTrace A₀ B = -f₀ ∧
-    p = quadPoly z c l B} with hP
+    p = quadPoly z c l B}
   obtain ⟨B₀, hB₀, htr₀, hsize⟩ := exists_quadPoly_hessianTrace_eq hlam hlow f₀ z
   -- the first polynomial
   have hstart : eLpNorm (u - quadPoly z 0 0 B₀) 2 ((euclidean d).avgMeasure z ρ) ≤
-      ENNReal.ofReal (X + ρ ^ 2 * |f₀| / lam) := by
-    have := CylinderGeometry.isProbabilityMeasure_avgMeasure (G := euclidean d) z hρ
-    rw [ENNReal.ofReal_add hX (by positivity)]
-    refine (eLpNorm_sub_le one_le_two).trans (add_le_add huX ?_)
-    refine (eLpNorm_le_of_ae_bound (C := ρ ^ 2 * |f₀| / lam)
-      continuous_quadPoly.aestronglyMeasurable ?_).trans_eq (by simp)
-    rw [CylinderGeometry.ae_avgMeasure_iff (G := euclidean d) z hρ]
-    filter_upwards [ae_restrict_mem measurableSet_ball] with y hy
-    exact hsize ρ y hy
+      ENNReal.ofReal (X + lam⁻¹ * (ρ ^ 2 * |f₀|)) := by
+    rw [ENNReal.ofReal_add hX (by positivity), ← div_eq_inv_mul]
+    exact (eLpNorm_sub_le one_le_two).trans (add_le_add huX
+      (CylinderGeometry.eLpNorm_avgMeasure_le_of_ae_bound (G := euclidean d) hρ
+        continuous_quadPoly.aestronglyMeasurable
+          (ae_restrict_of_forall_mem measurableSet_ball (hsize ρ))))
   -- the improvement from one scale to the next
   have hstep : ∀ (r Y : ℝ) (p : (𝔼 d) → ℝ), 0 < r → r ≤ ρ → 0 ≤ Y → p ∈ P →
       eLpNorm (u - p) 2 ((euclidean d).avgMeasure z r) ≤ ENNReal.ofReal Y →
@@ -237,30 +202,24 @@ theorem exists_quadratic_approximation (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
         ENNReal.ofReal (θ ^ (2 + α) / 2 * Y + D * (ρ ^ 2 * M) * (r / ρ) ^ (2 + α)) := by
     rintro r Y p hr hrρ hY ⟨c, l, B, hB, htr, rfl⟩ hpY
     have hsub : ball z r ⊆ ball z ρ := ball_subset_ball hrρ
-    have hΩ : (⟨ball z r, isOpen_ball⟩ : Opens (𝔼 d)) ≤ ⟨ball z ρ, isOpen_ball⟩ := hsub
     have hfin : IsFiniteMeasure (volume.restrict (ball z r)) :=
       isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
-    have hfm' : AEStronglyMeasurable f (volume.restrict (ball z r)) :=
-      hfm.mono_measure (Measure.restrict_mono hsub le_rfl)
+    have hfm' := hfm.mono_measure (Measure.restrict_mono hsub (le_refl volume))
     have hfε : ∀ᵐ x ∂volume.restrict (ball z r), |f x - f₀| ≤ M * (r / ρ) ^ α := by
       filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hf,
         ae_restrict_mem measurableSet_ball] with x hx hxz
-      refine hx.trans ?_
       have := (mem_ball_iff_norm.1 hxz).le
-      gcongr
-    have hp : IsWeakSolution ⟨ball z r, isOpen_ball⟩ (fun _ ↦ A₀) 0 (fun _ ↦ f₀) 0
-        (quadPoly z c l B) := by
-      have h1 := isWeakSolution_of_contDiffOn (Ω := ⟨ball z r, isOpen_ball⟩) A₀
-        (contDiff_quadPoly (z := z) (c := c) (l := l) (B := B)).contDiffOn
-        (memWkp_of_contDiffOn_of_isCompact (Ω := ⊤) contDiff_quadPoly.contDiffOn
-          (isCompact_closedBall z r) ball_subset_closedBall (subset_univ _))
-      simpa only [fderiv_fderiv_quadPoly hB, htr, neg_neg] using h1
-    have hfi : IntegrableOn f (ball z r) := by
-      have h1 : Integrable (fun x ↦ f x - f₀) (volume.restrict (ball z r)) :=
-        (MemLp.of_bound (p := 1) (hfm'.sub aestronglyMeasurable_const) _ hfε).integrable le_rfl
-      exact (h1.add (integrable_const f₀)).congr (ae_of_all _ fun x ↦ sub_add_cancel (f x) f₀)
-    have hsol := (hu.mono hΩ).sub_of_const hp hfi.locallyIntegrableOn
-      (IntegrableOn.locallyIntegrableOn (integrable_const f₀))
+      exact hx.trans (by gcongr)
+    have hp := isWeakSolution_of_contDiffOn (Ω := ⟨ball z r, isOpen_ball⟩) A₀
+      (contDiff_quadPoly (z := z) (c := c) (l := l) (B := B)).contDiffOn
+      (memWkp_of_contDiffOn_of_isCompact (Ω := ⊤) contDiff_quadPoly.contDiffOn
+        (isCompact_closedBall z r) ball_subset_closedBall (subset_univ _))
+    simp only [fderiv_fderiv_quadPoly hB, htr, neg_neg] at hp
+    have hfi : IntegrableOn f (ball z r) := Integrable.of_bound hfm' (M * (r / ρ) ^ α + |f₀|)
+      (hfε.mono fun x hx ↦ sub_le_iff_le_add.1 ((abs_sub_abs_le_abs_sub _ _).trans hx))
+    have hsol := (hu.mono (show (⟨ball z r, isOpen_ball⟩ : Opens (𝔼 d)) ≤ ⟨ball z ρ, isOpen_ball⟩
+      from hsub)).sub_of_const hp hfi.locallyIntegrableOn
+        (IntegrableOn.locallyIntegrableOn (integrable_const f₀))
     obtain ⟨c', l', B', hB', htr', hdecθ⟩ := hdec z r (M * (r / ρ) ^ α) Y A₀ _ _ hr
       (by positivity) hY hlow hup hsol (hfm'.sub aestronglyMeasurable_const) hfε hpY
     refine ⟨_, ⟨c + c', l + l', B + B', fun v v' ↦ ?_, ?_, rfl⟩, ?_⟩
@@ -268,37 +227,15 @@ theorem exists_quadratic_approximation (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
     · rw [hessianTrace_add, htr, htr', add_zero]
     · rw [← quadPoly_add, ← sub_sub]
       refine (hdecθ θ hθ hθθ₁).trans (ENNReal.ofReal_le_ofReal ?_)
-      have h1 : r ^ 2 * (M * (r / ρ) ^ α) = ρ ^ 2 * M * (r / ρ) ^ (2 + α) := by
-        rw [Real.rpow_add (by positivity), Real.rpow_two]
-        field_simp
-      rw [h1, mul_add]
-      refine add_le_add ?_ (le_of_eq ?_)
-      · rw [← mul_assoc]
-        gcongr
-      · rw [hD]
-        ring
-  have happ := hiter P z ρ (X + ρ ^ 2 * |f₀| / lam) (D * (ρ ^ 2 * M)) u _ hρ (by positivity)
-    (by positivity) ⟨0, 0, B₀, hB₀, htr₀, rfl⟩ hstart hstep
-  -- the limit
-  set N := X + ρ ^ 2 * |f₀| + ρ ^ 2 * M with hN
-  have hN0 : 0 ≤ N := by positivity
-  have hsum : X + ρ ^ 2 * |f₀| / lam + D * (ρ ^ 2 * M) ≤ (1 + 1 / lam + D) * N := by
-    have h1 : 0 ≤ (1 / lam + D) * X + (1 + D) * (ρ ^ 2 * |f₀|) + (1 + 1 / lam) * (ρ ^ 2 * M) := by
-      positivity
-    calc X + ρ ^ 2 * |f₀| / lam + D * (ρ ^ 2 * M) ≤ X + ρ ^ 2 * |f₀| / lam + D * (ρ ^ 2 * M) +
-          ((1 / lam + D) * X + (1 + D) * (ρ ^ 2 * |f₀|) + (1 + 1 / lam) * (ρ ^ 2 * M)) :=
-          le_add_of_nonneg_right h1
-      _ = _ := by rw [hN]; ring
-  obtain ⟨p, ⟨hp, hpu⟩, -⟩ := hcamp z ρ (C₂ * (1 + 1 / lam + D) * N) u hρ (by positivity)
-    fun r hr hrρ ↦ by
-      obtain ⟨p, ⟨c, l, B, hB, -, rfl⟩, hpr⟩ := happ r hr hrρ
-      refine ⟨_, (mem_quadraticSpace z).2 ⟨c, l, B, hB, rfl⟩,
-        hpr.trans (ENNReal.ofReal_le_ofReal ?_)⟩
-      rw [mul_assoc C₂ _ N]
+      rw [sq_mul_rpow_div_eq hr hρ, mul_add, ← mul_assoc, ← mul_assoc C₁, ← hD, ← mul_assoc D]
       gcongr
+  obtain ⟨p, hp, hpu⟩ := hiter P z ρ _ (D * (ρ ^ 2 * M)) u _
+    (fun _ ⟨c, l, B, hB, _, hp⟩ ↦ (mem_quadraticSpace z).2 ⟨c, l, B, hB, hp⟩) hρ (by positivity)
+    (by positivity) ⟨0, 0, B₀, hB₀, htr₀, rfl⟩ hstart hstep
   obtain ⟨c, l, B, hB, rfl⟩ := (mem_quadraticSpace z).1 hp
-  refine ⟨c, l, B, hB, fun r hr hrρ ↦ (hpu r hr hrρ).trans_eq ?_⟩
-  congr 1
-  ring
+  refine ⟨c, l, B, hB, fun r hr hrρ ↦ (hpu r hr hrρ).trans (ENNReal.ofReal_le_ofReal ?_)⟩
+  rw [mul_assoc C₂ (1 + lam⁻¹ + D)]
+  gcongr
+  exact weighted_add_three_le hX (by positivity) (by positivity) (by positivity) (by positivity)
 
 end EllipticRegularity

@@ -56,6 +56,49 @@ theorem memWkp_affine (hΩ : volume (Ω : Set E) ≠ ⊤) (hΩb : Bornology.IsBo
   gcongr
   exact mem_closedBall_iff_norm.1 (hR hx)
 
+/-- The differential of a test function is square integrable. -/
+theorem memLp_two_fderiv_testFunction (φ : 𝓓(Ω, ℝ)) :
+    MemLp (fderiv ℝ φ) 2 (volume.restrict (Ω : Set E)) :=
+  ((φ.contDiff.continuous_fderiv (by simp)).memLp_of_hasCompactSupport
+    (φ.hasCompactSupport.fderiv ℝ)).restrict _
+
+/-- **The difference of two weak solutions** of `−∇·(A ∇u) + b·∇u = f − ∇·F` solves the equation
+with the difference of the data, if the fluxes and the drift terms are square integrable. -/
+theorem IsWeakSolution.sub_of_memLp {g v : E → ℝ} {G : E → E} (hu : IsWeakSolution Ω A b f F u)
+    (hv : IsWeakSolution Ω A b g G v)
+    (hAu : MemLp (fun x ↦ A x (weakGrad Ω u x)) 2 (volume.restrict Ω))
+    (hAv : MemLp (fun x ↦ A x (weakGrad Ω v x)) 2 (volume.restrict Ω))
+    (hbu : MemLp (fun x ↦ weakFDeriv volume Ω u x (b x)) 2 (volume.restrict Ω))
+    (hbv : MemLp (fun x ↦ weakFDeriv volume Ω v x (b x)) 2 (volume.restrict Ω))
+    (hf : LocallyIntegrableOn f Ω) (hg : LocallyIntegrableOn g Ω)
+    (hF : MemLp F 2 (volume.restrict Ω)) (hG : MemLp G 2 (volume.restrict Ω)) :
+    IsWeakSolution Ω A b (fun x ↦ f x - g x) (fun x ↦ F x - G x) fun x ↦ u x - v x := by
+  refine ⟨hu.1.sub hv.1, fun φ ↦ ?_⟩
+  have hφ : MemLp φ 2 (volume.restrict (Ω : Set E)) :=
+    (φ.contDiff.continuous.memLp_of_hasCompactSupport φ.hasCompactSupport).restrict _
+  have hpair {G : E → E} (hG : MemLp G 2 (volume.restrict (Ω : Set E))) :=
+    integrable_clm_apply (memLp_two_fderiv_testFunction φ) hG
+  have hmul {k : E → ℝ} (hk : LocallyIntegrableOn k Ω) :
+      Integrable (fun x ↦ k x * φ x) (volume.restrict (Ω : Set E)) :=
+    ((TestFunction.integrable_smul (μ := volume) φ hk).restrict (s := (Ω : Set E))).congr
+      (ae_of_all _ fun x ↦ mul_comm (φ x) (k x))
+  have h1 := hu.2 φ
+  have h2 := hv.2 φ
+  rw [weakForm, dataForm] at h1 h2 ⊢
+  have h3 := integral_sub ((hpair hAu).add (hbu.integrable_mul hφ))
+    ((hpair hAv).add (hbv.integrable_mul hφ))
+  have h4 := integral_sub ((hmul hf).add (hpair hF)) ((hmul hg).add (hpair hG))
+  refine Eq.trans (integral_congr_ae ?_) (h3.trans ((congrArg₂ (· - ·) h1 h2).trans
+    (h4.symm.trans (integral_congr_ae (ae_of_all _ fun x ↦ ?_)))))
+  · filter_upwards [((hu.1.hasWeakFDeriv_weakFDeriv le_rfl).sub
+      (hv.1.hasWeakFDeriv_weakFDeriv le_rfl)).weakFDeriv_ae_eq] with x hx
+    have hx' : weakFDeriv volume Ω (fun x ↦ u x - v x) x =
+        weakFDeriv volume Ω u x - weakFDeriv volume Ω v x := hx
+    simp only [weakGrad, hx', map_sub, sub_apply, Pi.add_apply, Pi.mul_apply]
+    ring
+  · simp only [Pi.add_apply, map_sub]
+    ring
+
 /-- **Subtracting an affine function.** If `u` solves `−∇·(A ∇u) + b·∇u = f − ∇·F`, then
 `u − c − ℓ(x − z)` solves the equation with the data `f − ℓ(b)` and `F − A ∇ℓ − F₀`, for every
 constant vector `F₀`. -/
@@ -71,57 +114,55 @@ theorem IsWeakSolution.sub_affine (hu : IsWeakSolution Ω A b f F u)
   have hfin : IsFiniteMeasure (volume.restrict (Ω : Set E)) := isFiniteMeasure_restrict.2 hΩ
   obtain ⟨ha, hDa⟩ := memWkp_affine hΩ hΩb c l z
   set ξ := (InnerProductSpace.toDual ℝ E).symm l with hξ
-  refine ⟨hu.1.sub ha, fun φ ↦ ?_⟩
-  have hφ : MemLp φ 2 (volume.restrict (Ω : Set E)) :=
-    (φ.contDiff.continuous.memLp_of_hasCompactSupport φ.hasCompactSupport).restrict _
-  have hDφ : MemLp (fderiv ℝ φ) 2 (volume.restrict (Ω : Set E)) :=
-    ((φ.contDiff.continuous_fderiv (by simp)).memLp_of_hasCompactSupport
-      (φ.hasCompactSupport.fderiv ℝ)).restrict _
-  have hpair {G : E → E} (hG : MemLp G 2 (volume.restrict (Ω : Set E))) :
-      Integrable (fun x ↦ fderiv ℝ φ x (G x)) (volume.restrict (Ω : Set E)) :=
-    memLp_one_iff_integrable.1 ((ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ)).memLp_of_bilin 1 hDφ hG)
   have hAξ : MemLp (fun x ↦ A x ξ) 2 (volume.restrict (Ω : Set E)) :=
-    MemLp.of_bound (hA.aestronglyMeasurable.apply_continuousLinearMap ξ) (Lam * ‖ξ‖) (by
-      filter_upwards [hA.upper] with x hx
-      exact ((A x).le_opNorm ξ).trans (by gcongr))
+    MemLp.of_bound (hA.aestronglyMeasurable.apply_continuousLinearMap ξ) (Lam * ‖ξ‖)
+      (hA.upper.mono fun x hx ↦ (A x).le_of_opNorm_le hx ξ)
   have hlb : MemLp (fun x ↦ l (b x)) 2 (volume.restrict (Ω : Set E)) :=
-    MemLp.of_bound (l.continuous.comp_aestronglyMeasurable hb) (‖l‖ * B) (by
-      filter_upwards [hB] with x hx
-      exact (l.le_opNorm _).trans (by gcongr))
-  have i1 : Integrable (fun x ↦ fderiv ℝ φ x (A x (weakGrad Ω u x)) +
-      weakFDeriv volume Ω u x (b x) * φ x) (volume.restrict (Ω : Set E)) :=
-    (hpair (hA.memLp_flux hu.1)).add ((memLp_drift hb hB hu.1).integrable_mul hφ)
-  have i2 : Integrable (fun x ↦ fderiv ℝ φ x (A x ξ) + l (b x) * φ x)
-      (volume.restrict (Ω : Set E)) := (hpair hAξ).add (hlb.integrable_mul hφ)
-  have i3 : Integrable (fun x ↦ f x * φ x + fderiv ℝ φ x (F x)) (volume.restrict (Ω : Set E)) := by
-    refine Integrable.add ?_ (hpair hF)
-    exact ((TestFunction.integrable_smul (μ := volume) φ hf).restrict (s := (Ω : Set E))).congr
-      (ae_of_all _ fun x ↦ mul_comm (φ x) (f x))
-  have h0 : ∫ x in Ω, fderiv ℝ φ x F₀ = 0 := by
-    have h1 := (hasWeakFDeriv_const (μ := volume) (Ω := Ω) (1 : ℝ)).2 F₀
-    simpa using h1.2.2 φ
-  have h1 : weakForm Ω A b (fun x ↦ u x - (c + l (x - z))) φ =
-      weakForm Ω A b u φ - ∫ x in Ω, (fderiv ℝ φ x (A x ξ) + l (b x) * φ x) := by
-    rw [weakForm, weakForm, ← integral_sub i1 i2]
-    refine integral_congr_ae ?_
-    filter_upwards [((hu.1.hasWeakFDeriv_weakFDeriv le_rfl).sub
-      (ha.hasWeakFDeriv_weakFDeriv le_rfl)).weakFDeriv_ae_eq, hDa] with x hx hx2
-    have hx' : weakFDeriv volume Ω (fun x ↦ u x - (c + l (x - z))) x =
-        weakFDeriv volume Ω u x - l :=
-      hx.trans (congrArg (weakFDeriv volume Ω u x - ·) hx2)
-    simp only [weakGrad]
-    rw [hx']
-    simp only [map_sub, sub_apply, ← hξ]
-    ring
-  have h2 : dataForm Ω (fun x ↦ f x - l (b x)) (fun x ↦ F x - A x ξ - F₀) φ =
-      dataForm Ω f F φ - ∫ x in Ω, (fderiv ℝ φ x (A x ξ) + l (b x) * φ x) := by
-    have h3 := integral_sub (i3.sub i2) (hpair (memLp_const F₀))
-    rw [h0, sub_zero] at h3
-    rw [dataForm, dataForm, ← integral_sub i3 i2]
-    refine Eq.trans (integral_congr_ae (ae_of_all _ fun x ↦ ?_)) h3
-    simp only [Pi.sub_apply, map_sub]
-    ring
-  rw [h1, h2, hu.2 φ]
+    MemLp.of_bound (l.continuous.comp_aestronglyMeasurable hb) (‖l‖ * B)
+      (hB.mono fun x hx ↦ l.le_opNorm_of_le hx)
+  have hl : IsWeakSolution Ω A b (fun x ↦ l (b x)) (fun x ↦ A x ξ + F₀) fun x ↦
+      c + l (x - z) := by
+    refine ⟨ha, fun φ ↦ ?_⟩
+    have hφ : MemLp φ 2 (volume.restrict (Ω : Set E)) :=
+      (φ.contDiff.continuous.memLp_of_hasCompactSupport φ.hasCompactSupport).restrict _
+    have hpair {G : E → E} (hG : MemLp G 2 (volume.restrict (Ω : Set E))) :=
+      integrable_clm_apply (memLp_two_fderiv_testFunction φ) hG
+    have h0 : ∫ x in Ω, fderiv ℝ φ x F₀ = 0 := by
+      simpa using ((hasWeakFDeriv_const (μ := volume) (Ω := Ω) (1 : ℝ)).2 F₀).2.2 φ
+    have h1 := integral_add ((hlb.integrable_mul hφ).add (hpair hAξ)) (hpair (memLp_const F₀))
+    rw [h0, add_zero] at h1
+    refine Eq.trans (integral_congr_ae ?_)
+      (h1.symm.trans (integral_congr_ae (ae_of_all _ fun x ↦ ?_)))
+    · filter_upwards [hDa] with x hx
+      simp only [weakGrad, hx, Pi.add_apply, Pi.mul_apply, ← hξ, add_comm]
+    · simp only [Pi.add_apply, Pi.mul_apply, map_add, add_assoc]
+  simpa only [sub_sub] using hu.sub_of_memLp hl (hA.memLp_flux hu.1) (hA.memLp_flux ha)
+    (memLp_drift hb hB hu.1) (memLp_drift hb hB ha) hf
+    (IntegrableOn.locallyIntegrableOn (μ := volume) (hlb.integrable one_le_two)) hF
+      (hAξ.add (memLp_const F₀))
+
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
+/-- The **Cauchy–Schwarz inequality** `|∫ L(x)(G(x)) dν| ≤ ‖L‖₂ ‖G‖₂` for a field `L` of linear
+forms and a vector field `G`. -/
+theorem abs_integral_apply_le [NormedSpace ℝ E] {ν : Measure E} {L : E → E →L[ℝ] ℝ} {G : E → E}
+    (hL : MemLp L 2 ν) (hG : MemLp G 2 ν) :
+    |∫ x, L x (G x) ∂ν| ≤ (eLpNorm L 2 ν).toReal * (eLpNorm G 2 ν).toReal := by
+  rw [← ENNReal.toReal_mul, ← eLpNorm_norm _ hL.aestronglyMeasurable,
+    ← eLpNorm_norm _ hG.aestronglyMeasurable]
+  exact (norm_integral_le_of_norm_le (hL.norm.integrable_mul hG.norm)
+    (ae_of_all _ fun x ↦ (L x).le_opNorm (G x))).trans
+      (integral_mul_le_toReal (r := 2) (q := 2) hL.norm hG.norm)
+
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
+/-- If `|f| ≤ c |g|` almost everywhere, then `‖f‖_p ≤ c ‖g‖_p`, in real numbers. -/
+theorem toReal_eLpNorm_le_of_ae_le_mul {G₁ G₂ : Type*} [NormedAddCommGroup G₁]
+    [NormedAddCommGroup G₂] {ν : Measure E} {p : ℝ≥0∞} {f : E → G₁} {g : E → G₂} {c : ℝ}
+    (hc : 0 ≤ c) (hf : AEStronglyMeasurable f ν) (hg : MemLp g p ν)
+    (h : ∀ᵐ x ∂ν, ‖f x‖ ≤ c * ‖g x‖) :
+    (eLpNorm f p ν).toReal ≤ c * (eLpNorm g p ν).toReal := by
+  have h1 := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hg.eLpNorm_ne_top)
+    (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hf h p)
+  rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hc] at h1
 
 /-- **Comparison with frozen coefficients.** Let `u` solve `−∇·(A ∇u) + b·∇u = f − ∇·F` and let `h`
 solve `∇·(A₀ ∇h) = 0` with the same boundary values. If `|A − A₀| ≤ ω`, then
@@ -143,7 +184,6 @@ theorem IsWeakSolution.toReal_eLpNorm_weakFDeriv_sub_le {r q : ℝ≥0∞} [ENNR
     lam * (eLpNorm (weakFDeriv volume Ω fun x ↦ u x - h x) 2 (volume.restrict Ω)).toReal ≤
       (eLpNorm F 2 (volume.restrict Ω)).toReal + S * (eLpNorm f q (volume.restrict Ω)).toReal +
         (ω + B * P) * (eLpNorm (weakFDeriv volume Ω u) 2 (volume.restrict Ω)).toReal := by
-  have hlam := hA.lam_pos
   set ν := volume.restrict (Ω : Set E) with hν
   set g : E → ℝ := fun x ↦ u x - h x with hg
   set Dg := weakFDeriv volume Ω g with hDg
@@ -157,116 +197,63 @@ theorem IsWeakSolution.toReal_eLpNorm_weakFDeriv_sub_le {r q : ℝ≥0∞} [ENNR
   have mgr : MemLp g r ν := (memLp_iff_eLpNorm_of_ne_zero hr0).2
     ((hS _ hz).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top mDg.eLpNorm_lt_top))
   set a := (eLpNorm Dg 2 ν).toReal with ha
+  set U := (eLpNorm Du 2 ν).toReal with hU
   have ha0 : 0 ≤ a := ENNReal.toReal_nonneg
+  have hU0 : 0 ≤ U := ENNReal.toReal_nonneg
   -- the two equations tested with `u - h`
-  have hS' : ∀ v : E → ℝ, MemWkpZero volume Ω 2 1 v → eLpNorm v r ν ≤
-      S * (eLpNorm v 2 ν + eLpNorm (weakFDeriv volume Ω v) 2 ν) := fun v hv ↦
-    (hS v hv).trans (by gcongr; exact le_add_self)
-  have e1 := hu.integral_eq_of_memWkpZero hS' hA hb hB hf hF hz
+  have e1 := hu.integral_eq_of_memWkpZero (r := r) (S := S)
+    (fun v hv ↦ (hS v hv).trans (by gcongr; exact le_add_self)) hA hb hB hf hF hz
   have e2 := hh.integral_eq_of_memWkpZero (r := 2) (q := 2) (S := 1) (B := 0)
     (fun v _ ↦ by simp) hA₀ aestronglyMeasurable_zero (ae_of_all _ fun _ ↦ by simp)
     MemLp.zero MemLp.zero hz
   simp only [Pi.zero_apply, map_zero, mul_zero, add_zero, integral_zero] at e2
-  have hpair {G : E → E} (hG : MemLp G 2 ν) : Integrable (fun x ↦ Dg x (G x)) ν :=
-    memLp_one_iff_integrable.1 ((ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ)).memLp_of_bilin 1 mDg hG)
+  have hpair {G : E → E} (hG : MemLp G 2 ν) := integrable_clm_apply mDg hG
   have mfl := hA.memLp_flux hu.1
-  have mfl₀ := hA₀.memLp_flux hu.1
-  have mfh := hA₀.memLp_flux hh.1
   have mdr := memLp_drift hb hB hu.1
+  have mω : MemLp (fun x ↦ (A x - A₀) (weakGrad Ω u x)) 2 ν := mfl.sub (hA₀.memLp_flux hu.1)
   have igf : Integrable (fun x ↦ g x * f x) ν := mgr.integrable_mul hf
   have igb : Integrable (fun x ↦ g x * Du x (b x)) ν := mg.integrable_mul mdr
-  have hgrad : ∀ᵐ x ∂ν, weakGrad Ω g x = weakGrad Ω u x - weakGrad Ω h x := by
-    filter_upwards [((hu.1.hasWeakFDeriv_weakFDeriv le_rfl).sub
-      (hh.1.hasWeakFDeriv_weakFDeriv le_rfl)).weakFDeriv_ae_eq] with x hx
-    have hx' : weakFDeriv volume Ω g x = weakFDeriv volume Ω u x - weakFDeriv volume Ω h x := hx
-    simp only [weakGrad, hx', map_sub]
+  rw [integral_add (hpair mfl) igb, integral_add (hpair hF) igf] at e1
   -- the energy of `u - h`
-  have h1 : lam * a ^ 2 ≤ ∫ x, Dg x (A₀ (weakGrad Ω g x)) ∂ν := by
+  have h1 : lam * a ^ 2 ≤ ∫ x, (Dg x (A x (weakGrad Ω u x)) -
+      Dg x ((A x - A₀) (weakGrad Ω u x)) - Dg x (A₀ (weakGrad Ω h x))) ∂ν := by
     rw [ha, ← L2Convergence.integral_norm_sq_eq_sq_toReal_eLpNorm_two mDg, ← integral_const_mul]
     refine integral_mono_ae (mDg.integrable_norm_pow two_ne_zero |>.const_mul lam)
-      (hpair (hA₀.memLp_flux hz.memWkp)) ?_
-    filter_upwards [hA₀.lower] with x hx
+      (((hpair mfl).sub (hpair mω)).sub (hpair (hA₀.memLp_flux hh.1))) ?_
+    filter_upwards [hA₀.lower, ((hu.1.hasWeakFDeriv_weakFDeriv le_rfl).sub
+      (hh.1.hasWeakFDeriv_weakFDeriv le_rfl)).weakFDeriv_ae_eq] with x hx hx2
+    have hx3 : weakGrad Ω g x = weakGrad Ω u x - weakGrad Ω h x :=
+      (congrArg (InnerProductSpace.toDual ℝ E).symm hx2).trans (map_sub _ _ _)
     have h2 := hx (weakGrad Ω g x)
-    rwa [real_inner_comm, inner_weakGrad, norm_weakGrad] at h2
-  have h2 : ∫ x, Dg x (A₀ (weakGrad Ω g x)) ∂ν = (∫ x, Dg x (F x) ∂ν) + (∫ x, g x * f x ∂ν) -
-      (∫ x, g x * Du x (b x) ∂ν) - ∫ x, Dg x ((A x - A₀) (weakGrad Ω u x)) ∂ν := by
-    have h3 : ∫ x, Dg x (A₀ (weakGrad Ω g x)) ∂ν =
-        (∫ x, Dg x (A₀ (weakGrad Ω u x)) ∂ν) - ∫ x, Dg x (A₀ (weakGrad Ω h x)) ∂ν := by
-      rw [← integral_sub (hpair mfl₀) (hpair mfh)]
-      refine integral_congr_ae ?_
-      filter_upwards [hgrad] with x hx
-      rw [hx, map_sub, map_sub]
-    have h4 : ∫ x, Dg x ((A x - A₀) (weakGrad Ω u x)) ∂ν =
-        (∫ x, Dg x (A x (weakGrad Ω u x)) ∂ν) - ∫ x, Dg x (A₀ (weakGrad Ω u x)) ∂ν := by
-      rw [← integral_sub (hpair mfl) (hpair mfl₀)]
-      refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-      simp only [sub_apply, map_sub]
-    rw [integral_add (hpair mfl) igb, integral_add (hpair hF) igf] at e1
-    rw [h3, h4, e2]
-    linarith
+    rw [real_inner_comm, inner_weakGrad, norm_weakGrad, hx3, map_sub, map_sub] at h2
+    simpa only [sub_apply, map_sub, sub_sub_cancel] using h2
+  have h2 := h1.trans_eq (integral_sub ((hpair mfl).sub (hpair mω)) (hpair (hA₀.memLp_flux hh.1)))
+  rw [e2, sub_zero, integral_sub (hpair mfl) (hpair mω)] at h2
   -- the four terms
-  have t1 : ∫ x, Dg x (F x) ∂ν ≤ a * (eLpNorm F 2 ν).toReal := by
-    rw [ha, ← ENNReal.toReal_mul]
-    refine le_trans (integral_mono (hpair hF) (mDg.norm.integrable_mul hF.norm) fun x ↦ ?_)
-      ((integral_mul_le_toReal (r := 2) (q := 2) mDg.norm hF.norm).trans_eq ?_)
-    · exact (le_abs_self _).trans ((Dg x).le_opNorm _)
-    · rw [eLpNorm_norm _ mDg.aestronglyMeasurable, eLpNorm_norm _ hF.aestronglyMeasurable]
-  have t2 : ∫ x, g x * f x ∂ν ≤ a * (S * (eLpNorm f q ν).toReal) := by
+  have hgS {s : ℝ≥0∞} {T : ℝ≥0} (h3 : eLpNorm g s ν ≤ T * eLpNorm Dg 2 ν) :
+      (eLpNorm g s ν).toReal ≤ T * a := by
+    have h4 := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top mDg.eLpNorm_ne_top) h3
+    rwa [ENNReal.toReal_mul, ENNReal.coe_toReal] at h4
+  have t1 := (le_abs_self _).trans (abs_integral_apply_le mDg hF)
+  have t2 : ∫ x, g x * f x ∂ν ≤ S * a * (eLpNorm f q ν).toReal := by
     refine (integral_mul_le_toReal mgr hf).trans ?_
-    rw [ENNReal.toReal_mul, ← mul_assoc]
-    refine mul_le_mul_of_nonneg_right ?_ ENNReal.toReal_nonneg
-    have h3 := ENNReal.toReal_mono
-      (ENNReal.mul_ne_top ENNReal.coe_ne_top mDg.eLpNorm_ne_top) (hS _ hz)
-    rwa [ENNReal.toReal_mul, ENNReal.coe_toReal, mul_comm] at h3
-  have hgP : (eLpNorm g 2 ν).toReal ≤ P * a := by
-    have h3 := ENNReal.toReal_mono
-      (ENNReal.mul_ne_top ENNReal.coe_ne_top mDg.eLpNorm_ne_top) (hP _ hz)
-    rwa [ENNReal.toReal_mul, ENNReal.coe_toReal] at h3
-  set U := (eLpNorm Du 2 ν).toReal with hU
-  have hU0 : 0 ≤ U := ENNReal.toReal_nonneg
-  have t3 : -∫ x, g x * Du x (b x) ∂ν ≤ a * (B * P * U) := by
-    have h3 : -∫ x, g x * Du x (b x) ∂ν ≤ B * ∫ x, ‖g x‖ * ‖Du x‖ ∂ν := by
-      rw [← integral_neg, ← integral_const_mul]
-      refine integral_mono_ae igb.neg ((mg.norm.integrable_mul mDu.norm).const_mul B) ?_
-      filter_upwards [hB] with x hx
-      calc -(g x * Du x (b x)) ≤ ‖g x‖ * ‖Du x (b x)‖ := by
-            rw [← norm_mul]
-            exact neg_le_abs _
-        _ ≤ ‖g x‖ * (‖Du x‖ * B) := by gcongr; exact (Du x).le_opNorm_of_le hx
-        _ = _ := by ring
-    have h4 : ∫ x, ‖g x‖ * ‖Du x‖ ∂ν ≤ P * a * U := by
-      refine (integral_mul_le_toReal (r := 2) (q := 2) mg.norm mDu.norm).trans ?_
-      rw [eLpNorm_norm _ mg.aestronglyMeasurable, eLpNorm_norm _ mDu.aestronglyMeasurable,
-        ENNReal.toReal_mul]
-      exact mul_le_mul_of_nonneg_right hgP hU0
-    calc _ ≤ B * (P * a * U) := h3.trans (by gcongr)
-      _ = _ := by ring
-  have t4 : -∫ x, Dg x ((A x - A₀) (weakGrad Ω u x)) ∂ν ≤ a * (ω * U) := by
-    have i4 : Integrable (fun x ↦ Dg x ((A x - A₀) (weakGrad Ω u x))) ν :=
-      hpair (mfl.sub mfl₀)
-    have h3 : -∫ x, Dg x ((A x - A₀) (weakGrad Ω u x)) ∂ν ≤ ω * ∫ x, ‖Dg x‖ * ‖Du x‖ ∂ν := by
-      rw [← integral_neg, ← integral_const_mul]
-      refine integral_mono_ae i4.neg ((mDg.norm.integrable_mul mDu.norm).const_mul ω) ?_
-      filter_upwards [hω] with x hx
-      calc -(Dg x ((A x - A₀) (weakGrad Ω u x))) ≤ ‖Dg x ((A x - A₀) (weakGrad Ω u x))‖ :=
-            neg_le_abs _
-        _ ≤ ‖Dg x‖ * (ω * ‖weakGrad Ω u x‖) :=
-            (Dg x).le_opNorm_of_le ((A x - A₀).le_of_opNorm_le hx _)
-        _ = _ := by rw [norm_weakGrad]; ring
-    have h4 : ∫ x, ‖Dg x‖ * ‖Du x‖ ∂ν ≤ a * U := by
-      refine (integral_mul_le_toReal (r := 2) (q := 2) mDg.norm mDu.norm).trans_eq ?_
-      rw [eLpNorm_norm _ mDg.aestronglyMeasurable, eLpNorm_norm _ mDu.aestronglyMeasurable,
-        ENNReal.toReal_mul]
-    calc _ ≤ ω * (a * U) := h3.trans (by gcongr)
-      _ = _ := by ring
+    rw [ENNReal.toReal_mul]
+    exact mul_le_mul_of_nonneg_right (hgS (hS _ hz)) ENNReal.toReal_nonneg
+  have t3 : ∫ x, g x * -Du x (b x) ∂ν ≤ P * a * (B * U) := by
+    refine (integral_mul_le_toReal (r := 2) (q := 2) mg mdr.neg).trans ?_
+    rw [ENNReal.toReal_mul]
+    exact mul_le_mul (hgS (hP _ hz)) (toReal_eLpNorm_le_of_ae_le_mul hB0
+      mdr.neg.aestronglyMeasurable mDu (hB.mono fun x hx ↦ by
+        rw [Pi.neg_apply, norm_neg, mul_comm]
+        exact (Du x).le_opNorm_of_le hx)) ENNReal.toReal_nonneg (by positivity)
+  simp only [mul_neg, integral_neg] at t3
+  have t4 := (neg_le_abs _).trans ((abs_integral_apply_le mDg mω).trans
+    (mul_le_mul_of_nonneg_left (toReal_eLpNorm_le_of_ae_le_mul hω0 mω.aestronglyMeasurable mDu
+      (hω.mono fun x hx ↦ ((A x - A₀).le_of_opNorm_le hx _).trans_eq (by rw [norm_weakGrad]))) ha0))
   rcases ha0.eq_or_lt with h0 | h0
   · rw [← h0, mul_zero]
     positivity
   · refine le_of_mul_le_mul_left ?_ h0
-    rw [h2] at h1
-    calc a * (lam * a) = lam * a ^ 2 := by ring
-      _ ≤ a * (eLpNorm F 2 ν).toReal + a * (S * (eLpNorm f q ν).toReal) + a * (B * P * U) +
-          a * (ω * U) := by linarith
-      _ = _ := by ring
+    linarith
 
 end EllipticRegularity

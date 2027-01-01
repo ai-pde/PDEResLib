@@ -48,66 +48,35 @@ private theorem exists_level_eq_zero {C₂ C₃ ε : ℝ} (hC₂ : 0 < C₂) (hC
       (∀ k h, 0 < k → k ≤ h → θ h ≤ θ k) → Z 0 ≤ C₃ * N ^ 2 →
       (∀ k h, 0 ≤ k → k < h → (h - k) ^ 2 * θ h ≤ Z k) →
       (∀ k, 0 < k → θ k ≤ 1 → Z k ≤ C₂ * N ^ 2 * θ k ^ (1 + ε)) → θ (2 * (L * N)) = 0 := by
-  set δ : ℝ := (4 * C₂) ^ (-1 / ε) * 4 ^ (-1 / ε ^ 2) with hδ
-  have hδ0 : 0 < δ := by positivity
-  set L : ℝ := 1 + C₃ + C₃ / δ with hL
-  have hL1 : 1 ≤ L := by
-    have : 0 ≤ C₃ / δ := by positivity
-    linarith
-  have hL2 : L ≤ L ^ 2 := by nlinarith
-  refine ⟨L, by linarith, fun N θ Z hN h0 hanti hZ0 hcheb hrec ↦ ?_⟩
-  have hLN : 0 < L * N := mul_pos (by linarith) hN
-  have hθ0 : θ (L * N) ≤ C₃ / L ^ 2 := by
-    have h1 := (hcheb 0 (L * N) le_rfl hLN).trans hZ0
-    rw [le_div_iff₀ (by positivity)]
-    rw [sub_zero, mul_pow] at h1
-    have h2 : 0 < N ^ 2 := by positivity
-    nlinarith
-  have hθ1 : θ (L * N) ≤ 1 := by
-    refine hθ0.trans ((div_le_one (by positivity)).2 (le_trans ?_ hL2))
-    have : 0 ≤ C₃ / δ := by positivity
-    linarith
-  have hθδ : θ (L * N) ≤ δ := by
-    refine hθ0.trans ((div_le_iff₀ (by positivity)).2 ?_)
-    have h1 : C₃ / δ ≤ L ^ 2 := le_trans (by linarith) hL2
-    rw [div_le_iff₀ hδ0] at h1
-    linarith
-  set ℓ : ℕ → ℝ := fun n ↦ L * N * (2 - (1 / 2) ^ n) with hℓ
-  have hp (n : ℕ) : ((1 : ℝ) / 2) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-  have hp0 (n : ℕ) : 0 < ((1 : ℝ) / 2) ^ n := by positivity
-  have hℓ1 (n : ℕ) : L * N ≤ ℓ n := le_mul_of_one_le_right hLN.le (by linarith [hp n])
-  have hℓ0 (n : ℕ) : 0 < ℓ n := hLN.trans_le (hℓ1 n)
-  have hstep (n : ℕ) : ℓ (n + 1) - ℓ n = L * N * (1 / 2) ^ (n + 1) := by
-    simp only [hℓ, pow_succ]
+  obtain ⟨C', hC', h⟩ := exists_eq_zero_of_level_radius_of_le hC₂ le_rfl two_pos hε
+  set L := 1 + C₃ + C'
+  have hL : 0 < L := by positivity
+  refine ⟨L, hL, fun N θ Z hN h0 hanti hZ0 hcheb hrec ↦ ?_⟩
+  have hpos (k : ℝ) : 0 < N * max k L := mul_pos hN (hL.trans_le (le_max_right _ _))
+  have hθ1 : θ (N * L) ≤ 1 := by
+    have h1 := (hcheb 0 (N * L) le_rfl (by positivity)).trans hZ0
+    have h2 : N ^ 2 * L ^ 2 * θ (N * L) ≤ N ^ 2 * L ^ 2 * 1 := by
+      have : C₃ ≤ L ^ 2 := by nlinarith
+      nlinarith [sq_nonneg N]
+    exact le_of_mul_le_mul_left h2 (by positivity)
+  have key := h (fun k _ ↦ θ (N * max k L)) L 1 L one_pos hL (fun k _ ↦ h0 _ (hpos k))
+    (fun _ k k' hk ↦ hanti _ _ (hpos k) (by gcongr)) (fun _ _ _ _ ↦ le_rfl)
+    (fun k k' _ _ hk hkk' _ _ _ _ ↦ ?_) ?_
+  · rw [max_eq_left (by linarith)] at key
+    convert key using 2
     ring
-  have hY : Tendsto (fun n ↦ θ (ℓ n)) atTop (𝓝 0) := by
-    refine tendsto_zero_of_recurrence (C := 4 * C₂) (b := 4) (by positivity) (by norm_num) hε
-      (fun n ↦ h0 _ (hℓ0 n)) (fun n ↦ ?_) ?_
-    · have h1 : ℓ n < ℓ (n + 1) := by
-        rw [← sub_pos, hstep]
-        positivity
-      have h2 := (hcheb _ _ (hℓ0 n).le h1).trans
-        (hrec _ (hℓ0 n) ((hanti _ _ hLN (hℓ1 n)).trans hθ1))
-      have h3 : 0 ≤ θ (ℓ n) ^ (1 + ε) := Real.rpow_nonneg (h0 _ (hℓ0 n)) _
-      have h4 : 0 ≤ θ (ℓ (n + 1)) := h0 _ (hℓ0 _)
-      have h5 : ((1 : ℝ) / 2) ^ (n + 1) * (1 / 2) ^ (n + 1) * (4 * 4 ^ n) = 1 := by
-        rw [← pow_succ', ← mul_pow, ← mul_pow]
-        norm_num
-      rw [hstep] at h2
-      have h6 : N ^ 2 * (L ^ 2 * θ (ℓ (n + 1))) ≤
-          N ^ 2 * (4 * C₂ * 4 ^ n * θ (ℓ n) ^ (1 + ε)) := by
-        calc N ^ 2 * (L ^ 2 * θ (ℓ (n + 1))) = (L * N * (1 / 2) ^ (n + 1)) ^ 2 *
-              θ (ℓ (n + 1)) * (4 * 4 ^ n) := by
-              linear_combination (-(N ^ 2 * L ^ 2 * θ (ℓ (n + 1)))) * h5
-          _ ≤ C₂ * N ^ 2 * θ (ℓ n) ^ (1 + ε) * (4 * 4 ^ n) :=
-              mul_le_mul_of_nonneg_right h2 (by positivity)
-          _ = _ := by ring
-      have h7 := le_of_mul_le_mul_left h6 (by positivity)
-      exact (le_mul_of_one_le_left h4 (hL1.trans hL2)).trans h7
-    · simpa [hℓ, show (2 : ℝ) - 1 = 1 by norm_num] using hθδ
-  refine le_antisymm (ge_of_tendsto' hY fun n ↦ hanti _ _ (hℓ0 n) ?_) (h0 _ (by linarith))
-  simp only [hℓ]
-  nlinarith [hp0 n]
+  · have hk0 : 0 < N * k := mul_pos hN (hL.trans_le hk)
+    have h1 := (hcheb _ _ hk0.le (mul_lt_mul_of_pos_left hkk' hN)).trans
+      (hrec _ hk0 ((hanti _ _ (by positivity) (by gcongr)).trans hθ1))
+    have h2 : 0 < (k' - k) ^ 2 := pow_pos (sub_pos.2 hkk') 2
+    simp only [max_eq_left hk, max_eq_left (hk.trans hkk'.le), neg_zero, Real.rpow_zero, mul_one]
+    rw [Real.rpow_neg (sub_pos.2 hkk').le, Real.rpow_two, mul_right_comm, ← div_eq_mul_inv,
+      le_div_iff₀ h2]
+    refine le_of_mul_le_mul_left ?_ (pow_pos hN 2)
+    linear_combination h1
+  · have := Real.rpow_le_one (h0 _ (hpos L)) (by simpa using hθ1) (by positivity : 0 ≤ ε / 2)
+    simp only [Real.one_rpow, mul_one]
+    nlinarith
 
 /-- The scaling of the norm of the field. -/
 private theorem scale_field {x N R θ D s : ℝ} (hx : 0 ≤ x) (hR : 0 < R) (hθ : 0 ≤ θ)
@@ -137,118 +106,18 @@ private theorem scale_source {x N R θ D q : ℝ} (hR : 0 < R) (hθ : 0 ≤ θ)
   calc _ = R ^ (2 - D / q) * x * (√(R ^ D) * R ^ (-2 : ℝ)) * θ ^ (1 / 2 - 1 / q) := by ring
     _ ≤ _ := by gcongr
 
-/-- The normalized estimate of one level, with the choice of the radius in Nash's inequality. -/
-private theorem level_step {D δ s q lam K₀ K₁ β R N x y a Y G : ℝ} (hD : D = δ + 2) (hδ : 0 < δ)
-    (hlam : 0 < lam) (hK₀ : 0 < K₀) (hK₁ : 0 < K₁) (hβ : 0 < β) (hR : 0 < R) (hN : 0 < N)
-    (ha : 0 ≤ a) (ha1 : a ≤ R ^ D) (hY0 : 0 ≤ Y) (hG0 : 0 ≤ G)
-    (hY : ∀ r, 0 < r → Y ≤ 2 * r ^ 2 * (K₁ * G / lam) + 2 * a / (β * r ^ δ) * (K₀ * G))
+/-- The normalized square integral from a bound of `Y` by `G` with a factor `τ` and the bound of
+the source `G` by the data: absorption of `√Y` in the scaled quantities, where `a` is the measure of
+the support. -/
+private theorem absorb_rescaled {D s q lam C τ R N x y a Y G : ℝ} (hlam : 0 < lam) (hC : 0 ≤ C)
+    (hτ : 0 ≤ τ) (hR : 0 < R) (ha : 0 ≤ a) (hY0 : 0 ≤ Y) (hY : Y ≤ C * (R ^ 2 * τ) * G)
     (hG : G ≤ 2 / lam * (x ^ 2 * a ^ (1 - 2 / s)) + 2 * (y * a ^ (1 / 2 - 1 / q)) * √Y)
     (hx0 : 0 ≤ x) (hx : R ^ (1 - D / s) * x ≤ N) (hy : R ^ (2 - D / q) * y ≤ N) :
-    Y / R ^ D ≤ (4 * (2 * K₁ / lam + 2 * K₀ / β) / lam + 4 * (2 * K₁ / lam + 2 * K₀ / β) ^ 2) *
-      N ^ 2 * (a / R ^ D) ^ (1 + min (2 / D - 2 / s) (4 / D - 2 / q)) := by
-  set C := 2 * K₁ / lam + 2 * K₀ / β with hC
-  have hC0 : 0 < C := by positivity
-  have hD0 : 0 < D := by linarith
-  have hρ : 0 < R ^ D := by positivity
-  rcases ha.eq_or_lt with rfl | ha0
-  · have h1 : Y ≤ 0 := by
-      by_contra! hlt
-      have hc : 0 ≤ K₁ * G / lam := by positivity
-      have h2 := hY (√(Y / (4 * (K₁ * G / lam + 1)))) (by positivity)
-      rw [Real.sq_sqrt (by positivity), mul_zero, zero_div, zero_mul, add_zero] at h2
-      have h3 : 2 * (Y / (4 * (K₁ * G / lam + 1))) * (K₁ * G / lam) ≤ Y / 2 := by
-        rw [show 2 * (Y / (4 * (K₁ * G / lam + 1))) * (K₁ * G / lam) =
-          Y / 2 * (K₁ * G / lam / (K₁ * G / lam + 1)) by
-            field_simp
-            norm_num]
-        exact mul_le_of_le_one_right (by positivity) ((div_le_one (by positivity)).2 (by linarith))
-      linarith
-    rw [le_antisymm h1 hY0, zero_div]
-    positivity
-  set θ := a / R ^ D with hθ
-  have hθ0 : 0 < θ := by positivity
-  have hθ1 : θ ≤ 1 := (div_le_one hρ).2 ha1
-  have haθ : a = R ^ D * θ := by rw [hθ, mul_div_cancel₀ _ hρ.ne']
-  have hR2 : R ^ 2 * R ^ (-2 : ℝ) = 1 := by
-    rw [← Real.rpow_natCast, ← Real.rpow_add hR]
-    norm_num
-  have h1 : Y ≤ C * (R ^ 2 * θ ^ (2 / D)) * G := by
-    refine (hY (R * θ ^ (1 / D)) (by positivity)).trans (le_of_eq ?_)
-    have e1 : (R * θ ^ (1 / D)) ^ 2 = R ^ 2 * θ ^ (2 / D) := by
-      rw [mul_pow, ← Real.rpow_natCast (θ ^ _), ← Real.rpow_mul hθ0.le]
-      congr 2
-      push_cast
-      ring
-    have e2 : a = R ^ 2 * θ ^ (2 / D) * (R * θ ^ (1 / D)) ^ δ := by
-      rw [haθ, Real.mul_rpow hR.le (by positivity), ← Real.rpow_mul hθ0.le,
-        ← Real.rpow_natCast R 2]
-      calc R ^ D * θ = R ^ (((2 : ℕ) : ℝ) + δ) * θ ^ (2 / D + 1 / D * δ) := by
-            rw [show 2 / D + 1 / D * δ = 1 by
-              field_simp
-              linarith, Real.rpow_one, hD, add_comm δ]
-            norm_num
-        _ = _ := by
-            rw [Real.rpow_add hR, Real.rpow_add hθ0]
-            ring
-    have h0 : 0 < (R * θ ^ (1 / D)) ^ δ := by positivity
-    rw [e1]
-    nth_rw 1 [e2]
-    rw [hC]
-    field_simp
-  have h2 := scale_field hx0 hR hθ0.le hx
-  have h3 := scale_source hR hθ0.le hy
-  rw [← haθ] at h2 h3
-  set Z := Y / R ^ D with hZ
-  have hYZ : √Y = √(R ^ D) * √Z := by
-    rw [← Real.sqrt_mul hρ.le, hZ, mul_div_cancel₀ _ hρ.ne']
-  have h4 : G ≤ R ^ D * R ^ (-2 : ℝ) * (2 / lam * N ^ 2 * θ ^ (1 - 2 / s) +
-      2 * (N * θ ^ (1 / 2 - 1 / q)) * √Z) := by
-    refine hG.trans ?_
-    have h5 : 2 * (y * a ^ (1 / 2 - 1 / q)) * √Y ≤
-        2 * (N * (√(R ^ D) * R ^ (-2 : ℝ)) * θ ^ (1 / 2 - 1 / q)) * √Y := by gcongr
-    have h6 : 2 / lam * (x ^ 2 * a ^ (1 - 2 / s)) ≤
-        2 / lam * (N ^ 2 * (R ^ D * R ^ (-2 : ℝ)) * θ ^ (1 - 2 / s)) := by gcongr
-    refine (add_le_add h6 h5).trans (le_of_eq ?_)
-    rw [hYZ]
-    linear_combination (2 * N * R ^ (-2 : ℝ) * θ ^ (1 / 2 - 1 / q) * √Z) * Real.mul_self_sqrt hρ.le
-  have h5 : Z ≤ 2 * C / lam * N ^ 2 * (θ ^ (2 / D) * θ ^ (1 - 2 / s)) +
-      2 * (C * N * (θ ^ (2 / D) * θ ^ (1 / 2 - 1 / q))) * √Z := by
-    rw [hZ, div_le_iff₀ hρ, ← hZ]
-    refine (h1.trans (mul_le_mul_of_nonneg_left h4 (by positivity))).trans (le_of_eq ?_)
-    linear_combination (C * θ ^ (2 / D) * R ^ D * (2 / lam * N ^ 2 * θ ^ (1 - 2 / s) +
-      2 * (N * θ ^ (1 / 2 - 1 / q)) * √Z)) * hR2
-  have h6 := le_of_le_add_mul_sqrt (by positivity) h5
-  set ε := min (2 / D - 2 / s) (4 / D - 2 / q)
-  have h7 : θ ^ (2 / D) * θ ^ (1 - 2 / s) ≤ θ ^ (1 + ε) := by
-    rw [← Real.rpow_add hθ0]
-    refine Real.rpow_le_rpow_of_exponent_ge hθ0 hθ1 ?_
-    linarith [min_le_left (2 / D - 2 / s) (4 / D - 2 / q)]
-  have h8 : (θ ^ (2 / D) * θ ^ (1 / 2 - 1 / q)) ^ 2 ≤ θ ^ (1 + ε) := by
-    rw [← Real.rpow_add hθ0, ← Real.rpow_natCast, ← Real.rpow_mul hθ0.le]
-    refine Real.rpow_le_rpow_of_exponent_ge hθ0 hθ1 ?_
-    have := min_le_right (2 / D - 2 / s) (4 / D - 2 / q)
-    calc 1 + ε ≤ 1 + (4 / D - 2 / q) := by linarith
-      _ = _ := by
-        push_cast
-        ring
-  calc Z ≤ _ := h6
-    _ = 4 * C / lam * N ^ 2 * (θ ^ (2 / D) * θ ^ (1 - 2 / s)) +
-        4 * C ^ 2 * N ^ 2 * (θ ^ (2 / D) * θ ^ (1 / 2 - 1 / q)) ^ 2 := by ring
-    _ ≤ 4 * C / lam * N ^ 2 * θ ^ (1 + ε) + 4 * C ^ 2 * N ^ 2 * θ ^ (1 + ε) := by gcongr
-    _ = _ := by ring
-
-/-- The normalized estimate at the level zero. -/
-private theorem level_zero {D s q lam K₀ R N x y a Y G m : ℝ} (hlam : 0 < lam) (hK₀ : 0 < K₀)
-    (hR : 0 < R) (hN : 0 < N) (ha : 0 ≤ a) (ham : a ≤ m * R ^ D) (hs : 0 ≤ 1 - 2 / s)
-    (hq : 0 ≤ 1 / 2 - 1 / q) (hY0 : 0 ≤ Y) (hY : Y ≤ R ^ 2 * (K₀ * G))
-    (hG : G ≤ 2 / lam * (x ^ 2 * a ^ (1 - 2 / s)) + 2 * (y * a ^ (1 / 2 - 1 / q)) * √Y)
-    (hx0 : 0 ≤ x) (hx : R ^ (1 - D / s) * x ≤ N) (hy : R ^ (2 - D / q) * y ≤ N) :
-    Y / R ^ D ≤ (4 * K₀ / lam * m ^ (1 - 2 / s) + 4 * (K₀ * m ^ (1 / 2 - 1 / q)) ^ 2) * N ^ 2 := by
+    Y / R ^ D ≤ 4 * C / lam * N ^ 2 * (τ * (a / R ^ D) ^ (1 - 2 / s)) +
+      4 * C ^ 2 * N ^ 2 * (τ * (a / R ^ D) ^ (1 / 2 - 1 / q)) ^ 2 := by
   have hρ : 0 < R ^ D := by positivity
   set θ := a / R ^ D with hθ
   have hθ0 : 0 ≤ θ := by positivity
-  have hθ1 : θ ≤ m := (div_le_iff₀ hρ).2 ham
-  have hm : 0 ≤ m := hθ0.trans hθ1
   have haθ : a = R ^ D * θ := by rw [hθ, mul_div_cancel₀ _ hρ.ne']
   have hR2 : R ^ 2 * R ^ (-2 : ℝ) = 1 := by
     rw [← Real.rpow_natCast, ← Real.rpow_add hR]
@@ -259,28 +128,86 @@ private theorem level_zero {D s q lam K₀ R N x y a Y G m : ℝ} (hlam : 0 < la
   set Z := Y / R ^ D with hZ
   have hYZ : √Y = √(R ^ D) * √Z := by
     rw [← Real.sqrt_mul hρ.le, hZ, mul_div_cancel₀ _ hρ.ne']
-  have h2' : x ^ 2 * a ^ (1 - 2 / s) ≤ N ^ 2 * (R ^ D * R ^ (-2 : ℝ)) * m ^ (1 - 2 / s) :=
-    h2.trans (by gcongr)
-  have h3' : y * a ^ (1 / 2 - 1 / q) ≤
-      N * (√(R ^ D) * R ^ (-2 : ℝ)) * m ^ (1 / 2 - 1 / q) := h3.trans (by gcongr)
-  have h4 : G ≤ R ^ D * R ^ (-2 : ℝ) * (2 / lam * N ^ 2 * m ^ (1 - 2 / s) +
-      2 * (N * m ^ (1 / 2 - 1 / q)) * √Z) := by
-    refine hG.trans ?_
-    have h5 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h3' zero_le_two)
-      (Real.sqrt_nonneg Y)
-    have h6 := mul_le_mul_of_nonneg_left h2' (by positivity : 0 ≤ 2 / lam)
-    refine (add_le_add h6 h5).trans (le_of_eq ?_)
+  have h4 : G ≤ R ^ D * R ^ (-2 : ℝ) * (2 / lam * N ^ 2 * θ ^ (1 - 2 / s) +
+      2 * (N * θ ^ (1 / 2 - 1 / q)) * √Z) := by
+    refine hG.trans ((add_le_add (mul_le_mul_of_nonneg_left h2 (by positivity))
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h3 zero_le_two)
+        (Real.sqrt_nonneg Y))).trans (le_of_eq ?_))
     rw [hYZ]
-    linear_combination (2 * N * R ^ (-2 : ℝ) * m ^ (1 / 2 - 1 / q) * √Z) * Real.mul_self_sqrt hρ.le
-  have h5 : Z ≤ 2 * K₀ / lam * N ^ 2 * m ^ (1 - 2 / s) +
-      2 * (K₀ * N * m ^ (1 / 2 - 1 / q)) * √Z := by
+    linear_combination (2 * N * R ^ (-2 : ℝ) * θ ^ (1 / 2 - 1 / q) * √Z) * Real.mul_self_sqrt hρ.le
+  have h5 : Z ≤ 2 * C / lam * N ^ 2 * (τ * θ ^ (1 - 2 / s)) +
+      2 * (C * N * (τ * θ ^ (1 / 2 - 1 / q))) * √Z := by
     rw [hZ, div_le_iff₀ hρ, ← hZ]
-    refine (hY.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h4 hK₀.le)
-      (by positivity))).trans (le_of_eq ?_)
-    linear_combination (K₀ * R ^ D * (2 / lam * N ^ 2 * m ^ (1 - 2 / s) +
-      2 * (N * m ^ (1 / 2 - 1 / q)) * √Z)) * hR2
-  refine (le_of_le_add_mul_sqrt (by positivity) h5).trans (le_of_eq ?_)
-  ring
+    refine (hY.trans (mul_le_mul_of_nonneg_left h4 (by positivity))).trans (le_of_eq ?_)
+    linear_combination (C * τ * R ^ D * (2 / lam * N ^ 2 * θ ^ (1 - 2 / s) +
+      2 * (N * θ ^ (1 / 2 - 1 / q)) * √Z)) * hR2
+  exact (le_of_le_add_mul_sqrt (by positivity) h5).trans_eq (by ring)
+
+/-- The normalized estimate of one level, with the choice of the radius in Nash's inequality. -/
+private theorem level_step {D δ s q lam K₀ K₁ β R N x y a Y G : ℝ} (hD : D = δ + 2) (hδ : 0 < δ)
+    (hlam : 0 < lam) (hK₀ : 0 < K₀) (hK₁ : 0 < K₁) (hβ : 0 < β) (hR : 0 < R) (hN : 0 < N)
+    (ha : 0 ≤ a) (ha1 : a ≤ R ^ D) (hY0 : 0 ≤ Y)
+    (hY : ∀ r, 0 < r → Y ≤ 2 * r ^ 2 * (K₁ * G / lam) + 2 * a / (β * r ^ δ) * (K₀ * G))
+    (hG : G ≤ 2 / lam * (x ^ 2 * a ^ (1 - 2 / s)) + 2 * (y * a ^ (1 / 2 - 1 / q)) * √Y)
+    (hx0 : 0 ≤ x) (hx : R ^ (1 - D / s) * x ≤ N) (hy : R ^ (2 - D / q) * y ≤ N) :
+    Y / R ^ D ≤ (4 * (2 * K₁ / lam + 2 * K₀ / β) / lam + 4 * (2 * K₁ / lam + 2 * K₀ / β) ^ 2) *
+      N ^ 2 * (a / R ^ D) ^ (1 + min (2 / D - 2 / s) (4 / D - 2 / q)) := by
+  set C := 2 * K₁ / lam + 2 * K₀ / β with hC
+  have hD0 : 0 < D := by linarith
+  have hρ : 0 < R ^ D := by positivity
+  rcases ha.eq_or_lt with rfl | ha0
+  · have hc : Continuous fun r : ℝ ↦ 2 * r ^ 2 * (K₁ * G / lam) := by fun_prop
+    have h1 : Y ≤ 2 * 0 ^ 2 * (K₁ * G / lam) :=
+      ge_of_tendsto ((hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0)))
+        (eventually_mem_nhdsWithin.mono fun r hr ↦ by simpa using hY r hr)
+    rw [le_antisymm (by simpa using h1) hY0, zero_div]
+    positivity
+  have hθ0 : 0 < a / R ^ D := by positivity
+  have hθ1 : a / R ^ D ≤ 1 := (div_le_one hρ).2 ha1
+  have h1 : Y ≤ C * (R ^ 2 * (a / R ^ D) ^ (2 / D)) * G := by
+    have haθ : a = R ^ D * (a / R ^ D) := by rw [mul_div_cancel₀ _ hρ.ne']
+    set θ := a / R ^ D
+    refine (hY (R * θ ^ (1 / D)) (by positivity)).trans (le_of_eq ?_)
+    have e1 : (R * θ ^ (1 / D)) ^ 2 = R ^ 2 * θ ^ (2 / D) := by
+      rw [mul_pow, ← Real.rpow_mul_natCast hθ0.le, Nat.cast_ofNat, one_div_mul_eq_div]
+    have e2 : a = R ^ 2 * θ ^ (2 / D) * (R * θ ^ (1 / D)) ^ δ := by
+      rw [← e1, ← Real.rpow_natCast, ← Real.rpow_add (by positivity), Nat.cast_ofNat, add_comm,
+        ← hD, Real.mul_rpow hR.le (by positivity), ← Real.rpow_mul hθ0.le,
+        one_div_mul_cancel hD0.ne', Real.rpow_one, ← haθ]
+    have h0 : 0 < (R * θ ^ (1 / D)) ^ δ := by positivity
+    rw [e1]
+    nth_rw 1 [e2]
+    rw [hC]
+    field_simp
+  refine (absorb_rescaled hlam (by positivity) (by positivity) hR ha hY0 h1 hG hx0 hx hy).trans ?_
+  set θ := a / R ^ D
+  set ε := min (2 / D - 2 / s) (4 / D - 2 / q)
+  have h7 : θ ^ (2 / D) * θ ^ (1 - 2 / s) ≤ θ ^ (1 + ε) := by
+    rw [← Real.rpow_add hθ0]
+    exact Real.rpow_le_rpow_of_exponent_ge hθ0 hθ1
+      (by linarith [min_le_left (2 / D - 2 / s) (4 / D - 2 / q)])
+  have h8 : (θ ^ (2 / D) * θ ^ (1 / 2 - 1 / q)) ^ 2 ≤ θ ^ (1 + ε) := by
+    rw [← Real.rpow_add hθ0, ← Real.rpow_mul_natCast hθ0.le, Nat.cast_ofNat]
+    refine Real.rpow_le_rpow_of_exponent_ge hθ0 hθ1 ?_
+    have := min_le_right (2 / D - 2 / s) (4 / D - 2 / q)
+    linear_combination this
+  calc _ ≤ 4 * C / lam * N ^ 2 * θ ^ (1 + ε) + 4 * C ^ 2 * N ^ 2 * θ ^ (1 + ε) := by gcongr
+    _ = _ := by ring
+
+/-- The normalized estimate at the level zero. -/
+private theorem level_zero {D s q lam K₀ R N x y a Y G m : ℝ} (hlam : 0 < lam) (hK₀ : 0 < K₀)
+    (hR : 0 < R) (hN : 0 < N) (ha : 0 ≤ a) (ham : a ≤ m * R ^ D) (hs : 0 ≤ 1 - 2 / s)
+    (hq : 0 ≤ 1 / 2 - 1 / q) (hY0 : 0 ≤ Y) (hY : Y ≤ R ^ 2 * (K₀ * G))
+    (hG : G ≤ 2 / lam * (x ^ 2 * a ^ (1 - 2 / s)) + 2 * (y * a ^ (1 / 2 - 1 / q)) * √Y)
+    (hx0 : 0 ≤ x) (hx : R ^ (1 - D / s) * x ≤ N) (hy : R ^ (2 - D / q) * y ≤ N) :
+    Y / R ^ D ≤ (4 * K₀ / lam * m ^ (1 - 2 / s) + 4 * (K₀ * m ^ (1 / 2 - 1 / q)) ^ 2) * N ^ 2 := by
+  have hρ : 0 < R ^ D := by positivity
+  have hθ1 : a / R ^ D ≤ m := (div_le_iff₀ hρ).2 ham
+  calc _ ≤ _ := absorb_rescaled (τ := 1) hlam hK₀.le zero_le_one hR ha hY0
+        (hY.trans_eq (by ring)) hG hx0 hx hy
+    _ ≤ 4 * K₀ / lam * N ^ 2 * (1 * m ^ (1 - 2 / s)) +
+        4 * K₀ ^ 2 * N ^ 2 * (1 * m ^ (1 / 2 - 1 / q)) ^ 2 := by gcongr
+    _ = _ := by ring
 
 variable {d : ℕ+} {T₀ T₁ lam Lam B k : ℝ}
   {A : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)}
@@ -302,54 +229,50 @@ private theorem integral_sq_le_of_support {g : EuclideanSpace ℝ (Fin d) → �
   have hD2 : MemLp (weakFDeriv volume ⊤ g) 2 volume := by simpa using hg.memLp_weakFDeriv le_rfl
   have hχs (x) : V.indicator (fun _ ↦ (1 : ℝ)) x ^ 2 = V.indicator (fun _ ↦ (1 : ℝ)) x := by
     by_cases hx : x ∈ V <;> simp [hx]
-  have hχ : MemLp (V.indicator fun _ ↦ (1 : ℝ)) 2 volume := by
-    refine (memLp_two_iff_integrable_sq hV.aestronglyMeasurable).2 ?_
-    simpa only [hχs] using hV
-  have hgχ (x) : g x = V.indicator (fun _ ↦ (1 : ℝ)) x * g x := by
+  have hχ : MemLp (V.indicator fun _ ↦ (1 : ℝ)) 2 volume :=
+    (memLp_two_iff_integrable_sq hV.aestronglyMeasurable).2 (by simpa only [hχs] using hV)
+  have hgχ (x) : V.indicator (fun _ ↦ (1 : ℝ)) x * g x = g x := by
     by_cases hx : x ∈ V <;> simp [hx, hgV]
-  have hg1 : Integrable g := (hχ.integrable_mul hg2).congr (.of_forall fun x ↦ (hgχ x).symm)
+  have hg1 : Integrable g := (hχ.integrable_mul hg2).congr (.of_forall hgχ)
+  have hI : 0 ≤ ∫ x, g x := integral_nonneg hg0
   have e1 : (eLpNorm g 1 volume).toReal = ∫ x, g x := by
     rw [eLpNorm_one_eq_lintegral_eNorm hg1.aestronglyMeasurable,
       ← integral_norm_eq_lintegral_eNorm hg1.aestronglyMeasurable]
     exact integral_congr_ae (.of_forall fun x ↦ Real.norm_of_nonneg (hg0 x))
   have hcs : (∫ x, g x) ^ 2 ≤ (∫ x, V.indicator (fun _ ↦ (1 : ℝ)) x) * ∫ x, g x ^ 2 := by
-    have h1 := integral_mul_le_Lp_mul_Lq_of_nonneg (Real.HolderConjugate.two_two)
-      (.of_forall fun x ↦ indicator_nonneg (fun _ _ ↦ zero_le_one) x) (.of_forall hg0)
-      (by simpa using hχ) (by simpa using hg2)
-    simp only [Real.rpow_two, ← hgχ, hχs, ← Real.sqrt_eq_rpow] at h1
-    have h2 := pow_le_pow_left₀ (integral_nonneg hg0) h1 2
-    rwa [mul_pow, Real.sq_sqrt (integral_nonneg fun x ↦ indicator_nonneg
-      (fun _ _ ↦ zero_le_one) x), Real.sq_sqrt (integral_nonneg fun x ↦ sq_nonneg _)] at h2
-  have hv : 0 < volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) r) :=
-    ENNReal.toReal_pos (measure_ball_pos volume _ hr).ne' measure_ball_lt_top.ne
+    have h1 := L2Convergence.abs_integral_mul_le hχ hg2
+    simp only [hgχ, abs_of_nonneg hI] at h1
+    rw [← integral_congr_ae (.of_forall hχs), L2Convergence.integral_sq_eq_sq_toReal_eLpNorm_two hχ,
+      L2Convergence.integral_sq_eq_sq_toReal_eLpNorm_two hg2, ← mul_pow]
+    exact pow_le_pow_left₀ hI h1 2
   set v := volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) r) with hvdef
-  have h := eLpNorm_two_le_mul_add hg hr
-  rw [← ofReal_measureReal measure_ball_lt_top.ne, ← hvdef, ENNReal.ofReal_rpow_of_pos hv,
-    ← ENNReal.ofReal_toReal hD2.eLpNorm_ne_top,
-    ← ENNReal.ofReal_toReal (memLp_one_iff_integrable.2 hg1).eLpNorm_ne_top, e1,
-    ← ENNReal.ofReal_mul hr.le, ← ENNReal.ofReal_mul (by positivity),
-    ← ENNReal.ofReal_add (by positivity) (mul_nonneg (by positivity) (integral_nonneg hg0))] at h
-  have h1 := ENNReal.toReal_le_of_le_ofReal
-    (add_nonneg (by positivity) (mul_nonneg (by positivity) (integral_nonneg hg0))) h
-  have e2 : ∫ x, g x ^ 2 = (eLpNorm g 2 volume).toReal ^ 2 := by
-    rw [toReal_eLpNorm_two_sq hg2]
-    simp
+  have hv : 0 < v := ENNReal.toReal_pos (measure_ball_pos volume _ hr).ne' measure_ball_lt_top.ne
+  have h1 : (eLpNorm g 2 volume).toReal ≤
+      r * (eLpNorm (weakFDeriv volume ⊤ g) 2 volume).toReal + v ^ (-(1 / 2) : ℝ) * ∫ x, g x := by
+    have h := eLpNorm_two_le_mul_add hg hr
+    rw [← ofReal_measureReal measure_ball_lt_top.ne, ← hvdef, ENNReal.ofReal_rpow_of_pos hv,
+      ← ENNReal.ofReal_toReal hD2.eLpNorm_ne_top,
+      ← ENNReal.ofReal_toReal (memLp_one_iff_integrable.2 hg1).eLpNorm_ne_top, e1,
+      ← ENNReal.ofReal_mul hr.le, ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_add (by positivity) (by positivity)] at h
+    exact ENNReal.toReal_le_of_le_ofReal (by positivity) h
   have e3 : ∫ x, ‖Dg x‖ ^ 2 = (eLpNorm (weakFDeriv volume ⊤ g) 2 volume).toReal ^ 2 := by
     rw [toReal_eLpNorm_two_sq hD2]
     exact integral_congr_ae (hDg.mono fun x hx ↦ by simp only [hx])
   have e4 : (v ^ (-(1 / 2) : ℝ)) ^ 2 = v⁻¹ := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hv.le, ← Real.rpow_neg_one]
+    rw [← Real.rpow_mul_natCast hv.le, ← Real.rpow_neg_one]
     norm_num
-  have h2 : (eLpNorm g 2 volume).toReal ^ 2 ≤
-      2 * (r * (eLpNorm (weakFDeriv volume ⊤ g) 2 volume).toReal) ^ 2 +
-        2 * (v ^ (-(1 / 2) : ℝ) * ∫ x, g x) ^ 2 := by
-    refine (pow_le_pow_left₀ ENNReal.toReal_nonneg h1 2).trans ?_
-    nlinarith [sq_nonneg (r * (eLpNorm (weakFDeriv volume ⊤ g) 2 volume).toReal -
-      v ^ (-(1 / 2) : ℝ) * ∫ x, g x)]
-  rw [mul_pow, mul_pow, e4, ← e2, ← e3] at h2
-  refine h2.trans (le_of_le_of_eq (add_le_add_right (mul_le_mul_of_nonneg_left
-    (mul_le_mul_of_nonneg_left hcs (by positivity)) zero_le_two) _) ?_)
-  ring
+  calc ∫ x, g x ^ 2 = (eLpNorm g 2 volume).toReal ^ 2 :=
+        L2Convergence.integral_sq_eq_sq_toReal_eLpNorm_two hg2
+    _ ≤ 2 * ((r * (eLpNorm (weakFDeriv volume ⊤ g) 2 volume).toReal) ^ 2 +
+        (v ^ (-(1 / 2) : ℝ) * ∫ x, g x) ^ 2) :=
+      (pow_le_pow_left₀ ENNReal.toReal_nonneg h1 2).trans add_sq_le
+    _ = 2 * r ^ 2 * (∫ x, ‖Dg x‖ ^ 2) + 2 * (v⁻¹ * (∫ x, g x) ^ 2) := by
+      rw [mul_pow, mul_pow, e4, e3]
+      ring
+    _ ≤ 2 * r ^ 2 * (∫ x, ‖Dg x‖ ^ 2) +
+        2 * (v⁻¹ * ((∫ x, V.indicator (fun _ ↦ (1 : ℝ)) x) * ∫ x, g x ^ 2)) := by gcongr
+    _ = _ := by ring
 
 /-- **The square integral over the space-time**: if `w ≥ 0` in `L²(H¹)` vanishes outside a set `V`
 of finite measure and `∫ w(t)² ≤ M₀` for almost every `t`, then
@@ -418,10 +341,10 @@ private theorem toReal_eLpNorm_two_restrict_le {X G : Type*} [MeasurableSpace X]
   have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 2) (q := p) (μ := μ.restrict V)
     (by exact_mod_cast hp) hg.aestronglyMeasurable.restrict
   rw [Measure.restrict_apply_univ, ENNReal.toReal_ofNat, ENNReal.coe_toReal] at h1
-  have h2 := h1.trans (mul_le_mul_left (eLpNorm_mono_measure g Measure.restrict_le_self) _)
-  have h3 := ENNReal.toReal_mono
-    (ENNReal.mul_ne_top hg.eLpNorm_ne_top (ENNReal.rpow_ne_top_of_nonneg he hV)) h2
-  rwa [ENNReal.toReal_mul, ← ENNReal.toReal_rpow] at h3
+  have h2 := ENNReal.toReal_mono
+    (ENNReal.mul_ne_top hg.eLpNorm_ne_top (ENNReal.rpow_ne_top_of_nonneg he hV))
+    (h1.trans (mul_le_mul_left (eLpNorm_mono_measure g Measure.restrict_le_self) _))
+  rwa [ENNReal.toReal_mul, ← ENNReal.toReal_rpow] at h2
 
 /-- **The source of the energy inequality** in terms of the norms of the data and the measure of a
 set outside of which it vanishes. -/
@@ -445,7 +368,13 @@ theorem integral_energySource_le {q s : ℝ≥0} (hq : 2 ≤ q) (hs : 2 ≤ s) (
   have hF2 : MemLp F 2 (μ.restrict V) := (hF.restrict V).mono_exponent (by exact_mod_cast hs)
   have hf2 : MemLp f 2 (μ.restrict V) := (hf.restrict V).mono_exponent (by exact_mod_cast hq)
   have hw2 := hwL.restrict V
-  have hfa : MemLp (fun z ↦ |f z|) 2 (μ.restrict V) := hf2.abs
+  have h2 : ∫ z in V, |f z| * max (u z - k) 0 ∂μ ≤
+      (eLpNorm f 2 (μ.restrict V)).toReal * √(∫ z, max (u z - k) 0 ^ 2 ∂μ) := by
+    have h3 := L2Convergence.integral_abs_mul_le hf2 hw2
+    simp only [abs_of_nonneg (le_max_right _ (0 : ℝ)),
+      L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hw2, Real.norm_eq_abs] at h3
+    exact h3.trans (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (setIntegral_le_integral
+      hwL.integrable_sq (.of_forall fun _ ↦ sq_nonneg _))) ENNReal.toReal_nonneg)
   have i1 : Integrable (fun z ↦ ‖F z‖ ^ 2) (μ.restrict V) := hF2.norm.integrable_sq
   have i2 : Integrable (fun z ↦ |f z| * max (u z - k) 0) (μ.restrict V) :=
     hf2.abs.integrable_mul hw2
@@ -459,18 +388,6 @@ theorem integral_energySource_le {q s : ℝ≥0} (hq : 2 ≤ q) (hs : 2 ≤ s) (
     exact indicator_le_self' (fun _ _ ↦ sq_nonneg _) z
   rw [integral_add (i1.const_mul _) (i2.const_mul _), integral_const_mul, integral_const_mul,
     ← toReal_eLpNorm_two_sq hF2] at h1
-  have h2 : ∫ z in V, |f z| * max (u z - k) 0 ∂μ ≤
-      (eLpNorm f 2 (μ.restrict V)).toReal * √(∫ z, max (u z - k) 0 ^ 2 ∂μ) := by
-    have h3 := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := μ.restrict V)
-      Real.HolderConjugate.two_two (.of_forall fun z ↦ abs_nonneg (f z))
-      (.of_forall fun z ↦ le_max_right (u z - k) 0) (by simpa using hfa) (by simpa using hw2)
-    simp only [Real.rpow_two, ← Real.sqrt_eq_rpow] at h3
-    refine h3.trans (mul_le_mul (le_of_eq ?_) (Real.sqrt_le_sqrt ?_) (Real.sqrt_nonneg _)
-      ENNReal.toReal_nonneg)
-    · rw [Real.sqrt_eq_iff_mul_self_eq (integral_nonneg fun _ ↦ sq_nonneg _)
-        ENNReal.toReal_nonneg, ← sq, toReal_eLpNorm_two_sq hf2]
-      simp
-    · exact setIntegral_le_integral hwL.integrable_sq (.of_forall fun _ ↦ sq_nonneg _)
   rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := V) fun z h ↦ hz z h]
   have h4 := toReal_eLpNorm_two_restrict_le hs hF hVf
   have h5 := toReal_eLpNorm_two_restrict_le hq hf hVf
@@ -495,14 +412,10 @@ private theorem measure_superlevel (hu : MemLp u 2 (volume.restrict (Ioo T₀ T�
       (h - k) ^ 2 * (volume.restrict (Ioo T₀ T₁ ×ˢ univ)).real {z | h < u z} ≤
         ∫ z in Ioo T₀ T₁ ×ˢ univ, max (u z - k) 0 ^ 2 := by
   have hi : IntegrableOn (fun z ↦ max (u z - k) 0 ^ 2) (Ioo T₀ T₁ ×ˢ univ) := by
-    refine hu.integrable_sq.mono ((((hu.aestronglyMeasurable.sub aestronglyMeasurable_const).sup
+    refine hu.integrable_sq.mono' ((((hu.aestronglyMeasurable.sub aestronglyMeasurable_const).sup
       aestronglyMeasurable_const)).pow 2) (.of_forall fun z ↦ ?_)
-    rw [Real.norm_of_nonneg (sq_nonneg _), Real.norm_of_nonneg (sq_nonneg _)]
-    rcases le_total (u z) k with h4 | h4
-    · rw [max_eq_right (sub_nonpos.2 h4), zero_pow two_ne_zero]
-      exact sq_nonneg _
-    · rw [max_eq_left (sub_nonneg.2 h4)]
-      exact pow_le_pow_left₀ (sub_nonneg.2 h4) (sub_le_self _ hk) 2
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    exact posPart_sub_sq_le hk _
   have hpos : 0 < (h - k) ^ 2 := pow_pos (sub_pos.2 hkh) 2
   have hsub : {z | h < u z} ⊆ {z | (h - k) ^ 2 ≤ max (u z - k) 0 ^ 2} := fun z (hz : h < u z) ↦
     pow_le_pow_left₀ (sub_pos.2 hkh).le (le_max_of_le_left (by linarith)) 2
@@ -587,10 +500,9 @@ private theorem IsWeakSubsolution.level_le {q s : ℝ≥0} (hq : 2 ≤ q) (hs : 
   have hz (z) (hz : z ∉ {z | k < u z}) : max (u z - k) 0 = 0 :=
     max_eq_right (sub_nonpos.2 (not_lt.1 hz))
   refine level_step rfl (by exact_mod_cast d.pos) hlam (hK₀ ▸ Real.exp_pos _)
-    (hK₁ ▸ by positivity) (hβ ▸ ENNReal.toReal_pos (measure_ball_pos volume _ one_pos).ne'
-      measure_ball_lt_top.ne) hR hN measureReal_nonneg ha
-    (integral_nonneg fun z ↦ sq_nonneg _) (integral_nonneg fun z ↦ energySource_nonneg hlam z)
-    (fun r hr ↦ ?_) (integral_energySource_le hq hs hlam h.1 hk.le hf hF hfin fun z h3 ↦ ?_)
+    (hK₁ ▸ by positivity) (hβ ▸ volume_real_ball_pos d) hR hN measureReal_nonneg ha
+    (integral_nonneg fun z ↦ sq_nonneg _) (fun r hr ↦ ?_)
+    (integral_energySource_le hq hs hlam h.1 hk.le hf hF hfin fun z h3 ↦ ?_)
     ENNReal.toReal_nonneg hNF hNf
   · have h3 := integral_sq_le_of_slices (h.1.posPart_sub_of_nonneg hk.le)
       (fun z ↦ le_max_right _ _) hz hV hfin h1 hr
@@ -598,6 +510,43 @@ private theorem IsWeakSubsolution.level_le {q s : ℝ≥0} (hq : 2 ≤ q) (hs : 
     exact h3.trans (add_le_add_left (mul_le_mul_of_nonneg_left h2 (by positivity)) _)
   · rw [energySource, indicator_of_notMem h3, hz z h3]
     simp
+
+/-- The normalized estimate at the level zero, for data that vanishes outside `Q`. -/
+private theorem IsWeakSubsolution.level_zero_le {q s : ℝ≥0} (hq : 2 ≤ q) (hs : 2 ≤ s)
+    {R κ N m : ℝ} (h : IsWeakSubsolution T₀ T₁ ⊤ A b f F u Du)
+    (hA : IsEllipticCoeff (timeCylinder T₀ T₁ ⊤) lam Lam B A b) (hR : 0 < R)
+    (hTR : T₁ - T₀ = R ^ 2) (hκ : B * R ≤ κ)
+    (hf2 : MemLp f 2 (volume.restrict (Ioo T₀ T₁ ×ˢ univ)))
+    (hF2 : MemLp F 2 (volume.restrict (Ioo T₀ T₁ ×ˢ univ)))
+    (hf : MemLp f q (volume.restrict (Ioo T₀ T₁ ×ˢ univ)))
+    (hF : MemLp F s (volume.restrict (Ioo T₀ T₁ ×ˢ univ))) (hi : HasInitialValue T₀ T₁ ⊤ u 0)
+    (hN : 0 < N) (hNF : R ^ (1 - ((d : ℝ) + 2) / s) *
+        (eLpNorm F s (volume.restrict (Ioo T₀ T₁ ×ˢ univ))).toReal ≤ N)
+    (hNf : R ^ (2 - ((d : ℝ) + 2) / q) *
+        (eLpNorm f q (volume.restrict (Ioo T₀ T₁ ×ˢ univ))).toReal ≤ N)
+    {Q : Set (ℝ × EuclideanSpace ℝ (Fin d))} (hQ : ∀ z ∉ Q, f z = 0 ∧ F z = 0)
+    (hQm : volume.restrict (Ioo T₀ T₁ ×ˢ univ) Q ≤ ENNReal.ofReal (m * R ^ ((d : ℝ) + 2))) :
+    (∫ z in Ioo T₀ T₁ ×ˢ univ, max (u z - 0) 0 ^ 2) / R ^ ((d : ℝ) + 2) ≤
+      (4 * Real.exp (2 * κ ^ 2 / lam) / lam * (max m 0) ^ (1 - 2 / (s : ℝ)) +
+        4 * (Real.exp (2 * κ ^ 2 / lam) * (max m 0) ^ (1 / 2 - 1 / (q : ℝ))) ^ 2) * N ^ 2 := by
+  have hlt : T₀ < T₁ := sub_pos.1 (hTR ▸ pow_pos hR 2)
+  have hi1 : IntegrableOn (fun z ↦ max (u z - 0) 0 ^ 2) (Ioo T₀ T₁ ×ˢ univ) :=
+    (h.1.posPart_sub_of_nonneg le_rfl).memLp.integrable_sq
+  have hs' : (2 : ℝ) ≤ s := by exact_mod_cast hs
+  refine level_zero hA.lam_pos (Real.exp_pos _) hR hN measureReal_nonneg
+    (ENNReal.toReal_le_of_le_ofReal (by positivity) (hQm.trans (ENNReal.ofReal_le_ofReal
+      (mul_le_mul_of_nonneg_right (le_max_left m 0) (by positivity)))))
+    (sub_nonneg.2 ((div_le_one (by linarith)).2 hs'))
+    (sub_nonneg.2 (one_div_le_one_div_of_le two_pos (by exact_mod_cast hq)))
+    (integral_nonneg fun z ↦ sq_nonneg _) ?_
+    (integral_energySource_le hq hs hA.lam_pos h.1 le_rfl hf hF
+      (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hQm) fun z hz ↦ ?_)
+    ENNReal.toReal_nonneg hNF hNf
+  · rw [(setIntegral_prod_univ hi1).2]
+    have h1 := integral_mono_ae (setIntegral_prod_univ hi1).1 (integrable_const _)
+      (h.truncation_bounds_of_le hA hR hTR hκ hf2 hF2 hi le_rfl).1
+    rwa [setIntegral_const, Real.volume_real_Ioo_of_le hlt.le, hTR, smul_eq_mul] at h1
+  · simp [energySource, hQ z hz, indicator_apply]
 
 /-- **The bound by the data**: let `u` be a weak subsolution of
 `∂ₜu − ∇·(A ∇u) + b·∇u = f − ∇·F` on `(T₀, T₁) × ℝᵈ`, `T₁ − T₀ = R²`, with initial value zero, and
@@ -624,21 +573,14 @@ theorem exists_ae_le_of_hasInitialValue_zero (d : ℕ+) {q s : ℝ≥0} (hq : 2 
         (eLpNorm f q (volume.restrict (Ioo T₀ T₁ ×ˢ univ))).toReal ≤ N →
       ∀ᵐ z ∂volume.restrict (Ioo T₀ T₁ ×ˢ univ), u z ≤ C * N := by
   have hd : (0 : ℝ) < d := by exact_mod_cast d.pos
-  have hs0 : (0 : ℝ) < s := by linarith
   have hq0 : (0 : ℝ) < q := by linarith
-  have hs2 : 2 ≤ s := by
-    rw [← NNReal.coe_le_coe]
-    push_cast
-    linarith
-  set c := 2 * κ ^ 2 / lam with hc
-  have hc0 : 0 ≤ c := by positivity
-  set K₀ := Real.exp c with hK₀
-  set K₁ := 1 + c * Real.exp c with hK₁
+  have hs2 : 2 ≤ s := by exact_mod_cast (by linarith : (2 : ℝ) ≤ s)
+  set K₀ := Real.exp (2 * κ ^ 2 / lam) with hK₀
+  set K₁ := 1 + 2 * κ ^ 2 / lam * K₀ with hK₁
   have hK₀0 : 0 < K₀ := Real.exp_pos _
   have hK₁0 : 0 < K₁ := by positivity
   set β := volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1) with hβ
-  have hβ0 : 0 < β := ENNReal.toReal_pos (measure_ball_pos volume _ one_pos).ne'
-    measure_ball_lt_top.ne
+  have hβ0 : 0 < β := volume_real_ball_pos d
   set D := (d : ℝ) + 2 with hD
   set ε := min (2 / D - 2 / (s : ℝ)) (4 / D - 2 / (q : ℝ)) with hε
   have hε0 : 0 < ε := by
@@ -653,52 +595,25 @@ theorem exists_ae_le_of_hasInitialValue_zero (d : ℕ+) {q s : ℝ≥0} (hq : 2 
     (by positivity) (by positivity) hε0
   refine ⟨2 * L, by positivity, fun T₀ T₁ A b F f u Du Lam B R N Q h hA hi hR hTR hκ hQ hQm hf2 hF2
     hf hF hN hNF hNf ↦ ?_⟩
-  have hlt : T₀ < T₁ := by
-    have := pow_pos hR 2
-    linarith
   have hρ : 0 < R ^ D := by positivity
   set μ := volume.restrict (Ioo T₀ T₁ ×ˢ (univ : Set (EuclideanSpace ℝ (Fin d))))
-  have hL2 : 0 < L * N := mul_pos hL hN
+  have hfin {k : ℝ} (hk : 0 < k) := (measure_superlevel h.1.memLp le_rfl hk).1
   have key := hlev N (fun k ↦ μ.real {z | k < u z} / R ^ D)
     (fun k ↦ (∫ z, max (u z - k) 0 ^ 2 ∂μ) / R ^ D) hN (fun k _ ↦ by positivity)
-    (fun k h' hk hkh ↦ ?_) ?_ (fun k h' hk hkh ↦ ?_) fun k hk hk1 ↦ ?_
-  · have h1 : μ {z | 2 * (L * N) < u z} = 0 := by
-      have h2 := (div_eq_zero_iff.1 key).resolve_right hρ.ne'
-      exact (measureReal_eq_zero_iff
-        (measure_superlevel h.1.memLp le_rfl (by positivity)).1).1 h2
+    (fun k h' hk hkh ↦ div_le_div_of_nonneg_right
+      (measureReal_mono (fun z (hz : h' < u z) ↦ hkh.trans_lt hz) (hfin hk)) hρ.le)
+    ((h.level_zero_le hq hs2 hA hR hTR hκ hf2 hF2 hf hF hi hN hNF hNf hQ hQm).trans
+      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) (sq_nonneg _)))
+    (fun k h' hk hkh ↦ ?_) fun k hk hk1 ↦ h.level_le hq hs2 hA hR hTR hκ hf2 hF2 hf hF hi hN hNF
+      hNf hk ((div_le_one hρ).1 hk1) hK₀ hK₁ hβ
+  · have h1 : μ {z | 2 * (L * N) < u z} = 0 := (measureReal_eq_zero_iff (hfin (by positivity))).1
+      ((div_eq_zero_iff.1 key).resolve_right hρ.ne')
     filter_upwards [measure_eq_zero_iff_ae_notMem.1 h1] with z hz
     rw [mul_assoc]
     exact not_lt.1 hz
-  · have hsub : {z | h' < u z} ⊆ {z | k < u z} := fun z (hz : h' < u z) ↦ hkh.trans_lt hz
-    beta_reduce
-    exact div_le_div_of_nonneg_right
-      (measureReal_mono hsub (measure_superlevel h.1.memLp le_rfl hk).1) hρ.le
-  · have hQf : μ Q ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hQm
-    have hQa : μ.real Q ≤ max m 0 * R ^ D :=
-      (ENNReal.toReal_le_of_le_ofReal (by positivity) (hQm.trans (ENNReal.ofReal_le_ofReal
-        (mul_le_mul_of_nonneg_right (le_max_left m 0) hρ.le))))
-    have hi1 : IntegrableOn (fun z ↦ max (u z - 0) 0 ^ 2) (Ioo T₀ T₁ ×ˢ univ) :=
-      (h.1.posPart_sub_of_nonneg le_rfl).memLp.integrable_sq
-    have hY : ∫ z, max (u z - 0) 0 ^ 2 ∂μ ≤ R ^ 2 * (K₀ * ∫ z, energySource lam 0 f u F z ∂μ) := by
-      rw [(setIntegral_prod_univ hi1).2]
-      have h1 := integral_mono_ae (setIntegral_prod_univ hi1).1 (integrable_const _)
-        (h.truncation_bounds_of_le hA hR hTR hκ hf2 hF2 hi le_rfl).1
-      rwa [setIntegral_const, Real.volume_real_Ioo_of_le hlt.le, hTR, smul_eq_mul] at h1
-    have h1 : (∫ z, max (u z - 0) 0 ^ 2 ∂μ) / R ^ D ≤ C₃ * N ^ 2 := by
-      refine level_zero hlam hK₀0 hR hN measureReal_nonneg hQa ?_ ?_
-        (integral_nonneg fun z ↦ sq_nonneg _) hY
-        (integral_energySource_le hq hs2 hlam h.1 le_rfl hf hF hQf fun z hz ↦ ?_)
-        ENNReal.toReal_nonneg hNF hNf
-      · rw [sub_nonneg, div_le_one hs0]
-        exact_mod_cast hs2
-      · exact sub_nonneg.2 (one_div_le_one_div_of_le two_pos (by exact_mod_cast hq))
-      · simp [energySource, hQ z hz, indicator_apply]
-    exact h1.trans (mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _))
   · beta_reduce
     rw [mul_div_assoc']
     gcongr
     exact (measure_superlevel h.1.memLp hk hkh).2
-  · exact h.level_le hq hs2 hA hR hTR hκ hf2 hF2 hf hF hi hN hNF hNf hk ((div_le_one hρ).1 hk1)
-      hK₀ hK₁ hβ
 
 end EllipticRegularity.Parabolic

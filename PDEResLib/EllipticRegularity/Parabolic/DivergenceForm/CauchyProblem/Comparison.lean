@@ -1,4 +1,5 @@
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.CauchyProblem.Existence
+import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Moser.DecayInTime
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Nash.GlobalEnergy
 
 /-!
@@ -33,19 +34,10 @@ open PDEResLib
 theorem neBot_nhds_inf_ae {T₀ T₁ : ℝ} (h : T₀ < T₁) :
     (𝓝 T₀ ⊓ ae (volume.restrict (Ioo T₀ T₁))).NeBot := by
   refine inf_neBot_iff.2 fun {s} hs {s'} hs' ↦ ?_
-  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 hs
-  have h1 : 0 < volume (Ioo T₀ (min T₁ (T₀ + ε))) := by
-    rw [Real.volume_Ioo, ENNReal.ofReal_pos, sub_pos]
-    exact lt_min h (by linarith)
-  have h2 : (ae (volume.restrict (Ioo T₀ (min T₁ (T₀ + ε))))).NeBot := by
-    rw [ae_neBot, Ne, Measure.restrict_eq_zero]
-    exact h1.ne'
-  obtain ⟨t, ht1, ht2⟩ := ((ae_restrict_of_ae_restrict_of_subset
-    (Ioo_subset_Ioo_right (min_le_left T₁ (T₀ + ε))) hs').and
-      (ae_restrict_mem measurableSet_Ioo)).exists
-  refine ⟨t, hball ?_, ht1⟩
-  rw [Metric.mem_ball, Real.dist_eq, abs_of_pos (sub_pos.2 ht2.1)]
-  linarith [ht2.2.trans_le (min_le_right T₁ (T₀ + ε))]
+  obtain ⟨b, hb, hbs⟩ := mem_nhdsGE_iff_exists_Ico_subset.1 (mem_nhdsWithin_of_mem_nhds hs)
+  obtain ⟨t, h1, h2, h3⟩ := exists_between_of_ae_Ioo (p := (· ∈ s')) hs' le_rfl
+    (lt_min h hb) (min_le_left _ _)
+  exact ⟨t, hbs ⟨h1.le, h2.trans_le (min_le_right _ _)⟩, h3⟩
 
 /-- Times in a set of full measure, before a given time, are eventually reached at `T₀`. -/
 theorem eventually_mem_and_le {T₀ T₁ t : ℝ} (ht : T₀ < t) {S : Set ℝ}
@@ -69,6 +61,24 @@ theorem ae_prod_of_ae_ae {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] {
     exact h6.1 h7 h5
   rw [measure_toMeasurable] at h2
   exact h2
+
+/-- **The spatial differential vanishes on the zero set** of a function in `L²(H¹)`. -/
+theorem MemL2H1.ae_deriv_eq_zero {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {T₀ T₁ : ℝ} {Ω : Opens E}
+    {u : ℝ × E → ℝ} {Du : ℝ × E → E →L[ℝ] ℝ} (h : MemL2H1 T₀ T₁ Ω u Du) :
+    ∀ᵐ z ∂volume.restrict (timeCylinder T₀ T₁ Ω : Set (ℝ × E)), u z = 0 → Du z = 0 := by
+  have hum := h.memLp.aestronglyMeasurable
+  have hDum := h.memLp_deriv.aestronglyMeasurable
+  rw [restrict_timeCylinder] at hum hDum ⊢
+  have h0 := nullMeasurableSet_eq_fun hum.aemeasurable (g := fun _ ↦ (0 : ℝ)) aemeasurable_const
+  have h0' := nullMeasurableSet_eq_fun hDum.norm.aemeasurable (g := fun _ ↦ (0 : ℝ))
+    aemeasurable_const
+  have h1 := h0.compl.union h0'
+  have e : {z | u z = 0}ᶜ ∪ {z | ‖Du z‖ = 0} = {z | u z = 0 → Du z = 0} := by
+    ext z
+    simp [imp_iff_not_or]
+  rw [e] at h1
+  exact ae_prod_of_ae_ae h1 (h.hasWeakFDeriv.mono fun t ht ↦ ht.ae_eq_zero_of_eq 0)
 
 variable {d : ℕ+} {T₀ T₁ lam Lam B : ℝ}
   {A : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)}
@@ -218,11 +228,7 @@ theorem eLpNorm_sq_eq_add_posPart {w : EuclideanSpace ℝ (Fin d) → ℝ} (hw :
     ← lintegral_add_left' (h1.eNorm.pow_const _)]
   refine lintegral_congr fun x ↦ ?_
   simp only [sub_zero]
-  rcases le_total 0 (w x) with h | h
-  · rw [max_eq_left h, max_eq_right (neg_nonpos.2 h)]
-    simp
-  · rw [max_eq_right h, max_eq_left (neg_nonneg.2 h)]
-    simp
+  rcases le_total 0 (w x) with h | h <;> simp [h]
 
 /-- **The square integral is nonincreasing**: `‖u(t)‖₂ ≤ ‖f‖₂` for almost every `t`. -/
 theorem IsWeakSolution.ae_eLpNorm_le (h : IsWeakSolution T₀ T₁ ⊤ A 0 0 0 u Du)
@@ -244,30 +250,22 @@ theorem IsWeakSolution.ae_eLpNorm_le (h : IsWeakSolution T₀ T₁ ⊤ A 0 0 0 u
 private theorem sqrt_posPart_le_add {δ : ℝ} (hδ : 0 < δ) (y y' : ℝ) :
     √(max y 0 ^ 2 + δ ^ 2) - δ ≤ √(max y' 0 ^ 2 + δ ^ 2) - δ +
       δ⁻¹ * ((|y - y'| + |y'|) * |y - y'|) := by
-  set p := max y 0
-  set q := max y' 0
-  have hp : 0 ≤ p := le_max_right _ _
-  have hq : 0 ≤ q := le_max_right _ _
-  have h1 : p ≤ q + |y - y'| := by
-    have := (abs_le.1 (abs_max_sub_max_le_abs y y' 0)).2
-    linarith
-  have h2 : q ≤ |y'| := max_le (le_abs_self _) (abs_nonneg _)
-  have h3 : 0 ≤ |y - y'| := abs_nonneg _
+  have hp : 0 ≤ max y 0 := le_max_right _ _
+  have h1 : max y 0 ≤ max y' 0 + |y - y'| := by
+    linarith [(abs_le.1 (abs_max_sub_max_le_abs y y' 0)).2]
+  have h2 : max y' 0 ≤ |y'| := max_le (le_abs_self _) (abs_nonneg _)
   set m := |y - y'|
+  have h3 : 0 ≤ m := abs_nonneg _
+  set q := max y' 0
   set s := √(q ^ 2 + δ ^ 2)
   have hs : δ ≤ s := Real.le_sqrt_of_sq_le (by nlinarith)
   have hs2 : s ^ 2 = q ^ 2 + δ ^ 2 := Real.sq_sqrt (by positivity)
-  set e := δ⁻¹ * ((m + |y'|) * m) with he
+  set e := δ⁻¹ * ((m + |y'|) * m)
   have he0 : 0 ≤ e := by positivity
-  have h4 : √(p ^ 2 + δ ^ 2) ≤ s + e := by
-    refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
-    have h5 : δ * e = (m + |y'|) * m := by
-      rw [he]
-      field_simp
-    have h6 : p ^ 2 ≤ (q + m) ^ 2 := pow_le_pow_left₀ hp h1 2
-    have h7 : δ * e ≤ s * e := mul_le_mul_of_nonneg_right hs he0
-    have h8 : q * m ≤ |y'| * m := mul_le_mul_of_nonneg_right h2 h3
-    nlinarith [sq_nonneg e, mul_nonneg h3 h3]
+  have h5 : δ * e = (m + |y'|) * m := mul_inv_cancel_left₀ hδ.ne' _
+  have h4 : √(max y 0 ^ 2 + δ ^ 2) ≤ s + e := Real.sqrt_le_iff.2 ⟨by positivity, by
+    nlinarith [pow_le_pow_left₀ hp h1 2, mul_le_mul_of_nonneg_right hs he0,
+      mul_le_mul_of_nonneg_right h2 h3]⟩
   linarith
 
 /-- The Cauchy–Schwarz inequality as a lower integral. -/
@@ -277,6 +275,36 @@ theorem lintegral_mul_le_eLpNorm_mul_eLpNorm_two {X : Type*} [MeasurableSpace X]
   have h1 := eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) hw hw'
   rw [eLpNorm_one_eq_lintegral_eNorm (hw.smul hw')] at h1
   simpa only [Pi.smul_apply', smul_eq_mul, eNorm_mul] using h1
+
+/-- The regularized positive part of `v` in terms of the positive part of `f`:
+`∫ (√(v₊² + δ²) − δ) ≤ ∫ f₊ + δ⁻¹ (‖v − f‖₂ + ‖f‖₂) ‖v − f‖₂`. -/
+private theorem lintegral_sqrt_posPart_le {X : Type*} [MeasurableSpace X] {μ : Measure X}
+    {v f : X → ℝ} {δ : ℝ} (hδ : 0 < δ) (hv : MemLp v 2 μ) (hf : MemLp f 2 μ) :
+    ∫⁻ x, ENNReal.ofReal (√(max (v x) 0 ^ 2 + δ ^ 2) - δ) ∂μ ≤
+      (∫⁻ x, ENNReal.ofReal (f x) ∂μ) + ENNReal.ofReal δ⁻¹ *
+        ((eLpNorm (fun x ↦ v x - f x) 2 μ + eLpNorm f 2 μ) * eLpNorm (fun x ↦ v x - f x) 2 μ) := by
+  have hd := (hv.sub hf).aestronglyMeasurable
+  have hsum := hd.norm.add hf.aestronglyMeasurable.norm
+  calc ∫⁻ x, ENNReal.ofReal (√(max (v x) 0 ^ 2 + δ ^ 2) - δ) ∂μ
+      ≤ ∫⁻ x, (ENNReal.ofReal (f x) +
+          ENNReal.ofReal δ⁻¹ * (‖‖v x - f x‖ + ‖f x‖‖ₑ * ‖v x - f x‖ₑ)) ∂μ := by
+        refine lintegral_mono fun x ↦ ?_
+        refine (ENNReal.ofReal_le_ofReal ((sqrt_posPart_le_add hδ (v x) (f x)).trans
+          (add_le_add (sqrt_posPart_facts hδ (f x) 0).2.2.1 le_rfl))).trans
+          (ENNReal.ofReal_add_le.trans (add_le_add ?_ ?_))
+        · rw [ENNReal.ofReal_max, ENNReal.ofReal_zero, max_eq_left zero_le]
+        · rw [ENNReal.ofReal_mul (inv_nonneg.2 hδ.le), ENNReal.ofReal_mul (by positivity),
+            Real.eNorm_of_nonneg (by positivity), ← ofReal_norm (v x - f x)]
+          exact le_rfl
+    _ = (∫⁻ x, ENNReal.ofReal (f x) ∂μ) + ENNReal.ofReal δ⁻¹ *
+          ∫⁻ x, ‖‖v x - f x‖ + ‖f x‖‖ₑ * ‖v x - f x‖ₑ ∂μ := by
+        rw [lintegral_add_left' hf.aestronglyMeasurable.aemeasurable.ennreal_ofReal,
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    _ ≤ _ := by
+        gcongr
+        refine (lintegral_mul_le_eLpNorm_mul_eLpNorm_two hsum hd).trans (mul_le_mul' ?_ le_rfl)
+        exact (eLpNorm_add_le one_le_two).trans_eq (congrArg₂ _ (eLpNorm_norm _ hd)
+          (eLpNorm_norm _ hf.aestronglyMeasurable))
 
 /-- **The mass of the positive part** of a subsolution is at most that of the initial value. -/
 theorem IsWeakSubsolution.ae_lintegral_le (h : IsWeakSubsolution T₀ T₁ ⊤ A 0 0 0 u Du)
@@ -309,43 +337,6 @@ theorem IsWeakSubsolution.ae_lintegral_le (h : IsWeakSubsolution T₀ T₁ ⊤ A
     (hS n).and hslice
   filter_upwards [eventually_mem_and_le hT.1 hS'] with t₁ h1
   refine (hle n t₁ h1.1.1 t₂ (h2 n) h1.2).trans ?_
-  have hd := h1.1.2.sub hf
-  have hdm : AEMeasurable (fun x ↦ ‖u (t₁, x) - f x‖ₑ) volume := hd.aestronglyMeasurable.eNorm
-  have hfm : AEMeasurable (fun x ↦ ‖f x‖ₑ) volume := hf.aestronglyMeasurable.eNorm
-  calc ∫⁻ x, ENNReal.ofReal (√(max (u (t₁, x)) 0 ^ 2 + δ ^ 2) - δ)
-      ≤ ∫⁻ x, (ENNReal.ofReal (f x) + ENNReal.ofReal δ⁻¹ *
-          ((‖u (t₁, x) - f x‖ₑ + ‖f x‖ₑ) * ‖u (t₁, x) - f x‖ₑ)) := by
-        refine lintegral_mono fun x ↦ ?_
-        have h3 := sqrt_posPart_le_add (hδ n) (u (t₁, x)) (f x)
-        have h4 := (sqrt_posPart_facts (hδ n) (f x) 0).2.2.1
-        refine (ENNReal.ofReal_le_ofReal (h3.trans (add_le_add h4 le_rfl))).trans ?_
-        refine ENNReal.ofReal_add_le.trans (add_le_add ?_ ?_)
-        · rw [ENNReal.ofReal_max, ENNReal.ofReal_zero, max_eq_left zero_le]
-        · rw [ENNReal.ofReal_mul (inv_nonneg.2 (hδ n).le), ENNReal.ofReal_mul (by positivity),
-            ENNReal.ofReal_add (abs_nonneg _) (abs_nonneg _)]
-          simp only [← Real.norm_eq_abs, ofReal_norm]
-          exact le_rfl
-    _ = (∫⁻ x, ENNReal.ofReal (f x)) + ENNReal.ofReal δ⁻¹ *
-          ∫⁻ x, (‖u (t₁, x) - f x‖ₑ + ‖f x‖ₑ) * ‖u (t₁, x) - f x‖ₑ := by
-        rw [lintegral_add_left' hf.aestronglyMeasurable.aemeasurable.ennreal_ofReal,
-          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    _ ≤ _ := by
-        refine add_le_add le_rfl (mul_le_mul' le_rfl ?_)
-        have h5 : AEStronglyMeasurable (fun x ↦ ‖u (t₁, x) - f x‖ + ‖f x‖) volume :=
-          hd.aestronglyMeasurable.norm.add hf.aestronglyMeasurable.norm
-        have h6 := lintegral_mul_le_eLpNorm_mul_eLpNorm_two h5 hd.aestronglyMeasurable
-        refine (lintegral_congr fun x ↦ ?_).trans_le (h6.trans (mul_le_mul' ?_ le_rfl))
-        · have h7 : ‖‖u (t₁, x) - f x‖ + ‖f x‖‖ₑ = ‖u (t₁, x) - f x‖ₑ + ‖f x‖ₑ := by
-            rw [Real.eNorm_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _)),
-              ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _), ofReal_norm, ofReal_norm]
-          rw [h7]
-          rfl
-        · have h8 : eLpNorm (fun x ↦ ‖u (t₁, x) - f x‖) 2 volume =
-              eLpNorm (fun x ↦ u (t₁, x) - f x) 2 volume :=
-            eLpNorm_norm _ hd.aestronglyMeasurable
-          have h9 : eLpNorm (fun x ↦ ‖f x‖) 2 volume = eLpNorm f 2 volume :=
-            eLpNorm_norm f hf.aestronglyMeasurable
-          rw [← h8, ← h9]
-          exact eLpNorm_add_le one_le_two
+  exact lintegral_sqrt_posPart_le (hδ n) h1.1.2 hf
 
 end EllipticRegularity.Parabolic

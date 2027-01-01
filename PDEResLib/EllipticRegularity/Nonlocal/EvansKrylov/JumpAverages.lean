@@ -53,13 +53,15 @@ structure IsJumpKernel (σ lam Lam : ℝ) (k : EuclideanSpace ℝ (Fin d) → �
   /-- The upper bound. -/
   upper : ∀ y, k y ≤ (2 - σ) * Lam * nlKernel d σ y
 
+/-- Jump kernels are nonnegative. -/
+theorem IsJumpKernel.nonneg {k : E → ℝ} (hk : IsJumpKernel σ lam Lam k) (hσ : σ ≤ 2)
+    (hl : 0 ≤ lam) (y : E) : 0 ≤ k y :=
+  (mul_nonneg (mul_nonneg (by linarith) hl) (nlKernel_nonneg σ y)).trans (hk.lower y)
+
 /-- Jump kernels are bounded by the model kernel. -/
 theorem IsJumpKernel.abs_le {k : E → ℝ} (hk : IsJumpKernel σ lam Lam k) (hσ : σ ≤ 2)
-    (hl : 0 ≤ lam) (y : E) : |k y| ≤ (2 - σ) * Lam * nlKernel d σ y := by
-  have h1 : 0 ≤ (2 - σ) * lam * nlKernel d σ y :=
-    mul_nonneg (mul_nonneg (by linarith) hl) (nlKernel_nonneg σ y)
-  rw [abs_of_nonneg (h1.trans (hk.lower y))]
-  exact hk.upper y
+    (hl : 0 ≤ lam) (y : E) : |k y| ≤ (2 - σ) * Lam * nlKernel d σ y :=
+  (abs_of_nonneg (hk.nonneg hσ hl y)).trans_le (hk.upper y)
 
 /-- **Pointwise solutions of the concave equation** `inf_a (∫ δ(u, x, y) k_a(y) dy + f_a(x)) = 0`
 in `Ω`: the integrals converge absolutely. -/
@@ -71,6 +73,13 @@ structure IsPointwiseConcaveSol (σ : ℝ) (k f : ι → EuclideanSpace ℝ (Fin
   nonneg : ∀ x ∈ Ω, ∀ a, 0 ≤ (∫ y, secondDiff u x y * k a y) + f a x
   /-- The infimum is zero. -/
   exists_le : ∀ x ∈ Ω, ∀ ε : ℝ, 0 < ε → ∃ a, (∫ y, secondDiff u x y * k a y) + f a x ≤ ε
+
+/-- Pointwise solutions in a set are pointwise solutions in every subset. -/
+theorem IsPointwiseConcaveSol.mono {σ : ℝ} {k f : ι → EuclideanSpace ℝ (Fin d) → ℝ}
+    {Ω Ω' : Set (EuclideanSpace ℝ (Fin d))} {u : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hu : IsPointwiseConcaveSol σ k f Ω u) (hΩ : Ω' ⊆ Ω) : IsPointwiseConcaveSol σ k f Ω' u :=
+  ⟨fun x hx ↦ hu.integrable x (hΩ hx), fun x hx ↦ hu.nonneg x (hΩ hx),
+    fun x hx ↦ hu.exists_le x (hΩ hx)⟩
 
 /-- **Weights of averages of second differences**: measurable, nonnegative, and at most
 `c |y|^{−d−σ}`. -/
@@ -86,9 +95,23 @@ structure IsJumpWeight (σ c : ℝ) (w : EuclideanSpace ℝ (Fin d) → ℝ) : P
 theorem IsJumpWeight.integrable_mul (hw : IsJumpWeight σ c w) {g : E → ℝ}
     (hg : Integrable fun y ↦ g y * nlKernel d σ y) (hgm : AEStronglyMeasurable g volume) :
     Integrable fun y ↦ g y * w y :=
-  integrable_mul_of_abs_le_kernel hg hgm hw.measurable fun y ↦ by
-    rw [abs_of_nonneg (hw.nonneg y)]
-    exact hw.le y
+  integrable_mul_of_abs_le_kernel hg hgm hw.measurable fun y ↦
+    (abs_of_nonneg (hw.nonneg y)).trans_le (hw.le y)
+
+/-- Products with the kernel keep the integrability under absolute values. -/
+theorem integrable_abs_mul_nlKernel {g : E → ℝ} (hg : Integrable fun y ↦ g y * nlKernel d σ y) :
+    Integrable fun y ↦ |g y| * nlKernel d σ y :=
+  hg.abs.congr (.of_forall fun y ↦ by simp only [abs_mul, abs_of_nonneg (nlKernel_nonneg σ y)])
+
+/-- The integral of `|g k|` is at most `c ∫ |g(y)| |y|^{−d−σ} dy`, if `|k(y)| ≤ c |y|^{−d−σ}`. -/
+theorem integral_abs_mul_le_of_abs_le_kernel {g k : E → ℝ}
+    (hg : Integrable fun y ↦ g y * nlKernel d σ y) (hkc : ∀ y, |k y| ≤ c * nlKernel d σ y) :
+    ∫ y, |g y * k y| ≤ c * ∫ y, |g y| * nlKernel d σ y := by
+  rw [← integral_const_mul]
+  refine integral_mono_of_nonneg (.of_forall fun _ ↦ abs_nonneg _)
+    ((integrable_abs_mul_nlKernel hg).const_mul c) (.of_forall fun y ↦ ?_)
+  simp only [abs_mul, mul_left_comm c]
+  exact mul_le_mul_of_nonneg_left (hkc y) (abs_nonneg _)
 
 /-- The average `∫_D δ(u, x, y) w(y) dy` of the second differences over a set `D` of
 displacements. -/
@@ -105,17 +128,31 @@ theorem integrableOn_nlKernel_of_subset_compl_ball (hd : 0 < d) (hσ : 0 < σ) (
 theorem IsJumpWeight.integrableOn (hw : IsJumpWeight σ c w) (hd : 0 < d) (hσ : 0 < σ) (hρ : 0 < ρ)
     (hD : D ⊆ (ball 0 ρ)ᶜ) : IntegrableOn w D :=
   ((integrableOn_nlKernel_of_subset_compl_ball hd hσ hρ hD).const_mul c).mono'
-    hw.measurable.aestronglyMeasurable (.of_forall fun y ↦ by
-      rw [Real.norm_of_nonneg (hw.nonneg y)]
-      exact hw.le y)
+    hw.measurable.aestronglyMeasurable (.of_forall fun y ↦
+      (Real.norm_of_nonneg (hw.nonneg y)).trans_le (hw.le y))
 
-/-- Second differences of a bounded function are bounded. -/
-theorem abs_secondDiff_le_four_mul (hu : ∀ x, |u x| ≤ A) (x y : E) :
-    |secondDiff u x y| ≤ 4 * A := by
-  have h1 := abs_le.1 (hu (x + y))
-  have h2 := abs_le.1 (hu (x - y))
-  have h3 := abs_le.1 (hu x)
-  rw [secondDiff, abs_le]
+/-- Powers of numbers `1/a`, `a ≥ 1`, are bounded uniformly for orders `σ ≤ 2`. -/
+theorem one_div_rpow_neg_le {a : ℝ} (ha : 1 ≤ a) (hσ : σ ≤ 2) : (1 / a) ^ (-σ) ≤ a ^ 2 := by
+  have ha0 : 0 ≤ a := zero_le_one.trans ha
+  rw [one_div, Real.inv_rpow ha0, ← Real.rpow_neg ha0, neg_neg, ← Real.rpow_two]
+  exact Real.rpow_le_rpow_of_exponent_le ha hσ
+
+/-- Second differences of a bounded function, multiplied by a weight, are bounded by the weight. -/
+private theorem IsJumpWeight.norm_secondDiff_mul_le (hw : IsJumpWeight σ c w)
+    (huA : ∀ x, |u x| ≤ A) (x y : E) : ‖secondDiff u x y * w y‖ ≤ 4 * A * w y := by
+  rw [norm_mul, Real.norm_of_nonneg (hw.nonneg y)]
+  exact mul_le_mul_of_nonneg_right (abs_secondDiff_le_four_mul huA x y) (hw.nonneg y)
+
+/-- The increments of the second differences of a Hölder continuous function. -/
+theorem abs_secondDiff_sub_secondDiff_le {α : ℝ} (huA : ∀ x y, |u x - u y| ≤ A * ‖x - y‖ ^ α)
+    (x x' y : E) : |secondDiff u x y - secondDiff u x' y| ≤ 4 * A * ‖x - x'‖ ^ α := by
+  have h1 := huA (x + y) (x' + y)
+  have h2 := huA (x - y) (x' - y)
+  have h3 := huA x x'
+  rw [add_sub_add_right_eq_sub] at h1
+  rw [sub_sub_sub_cancel_right] at h2
+  rw [abs_le] at h1 h2 h3 ⊢
+  simp only [secondDiff]
   constructor <;> linarith
 
 /-- Second differences of continuous functions are jointly continuous. -/
@@ -127,34 +164,28 @@ theorem continuous_secondDiff (hu : Continuous u) :
 /-- The integrals defining the averages converge. -/
 theorem integrableOn_secondDiff_mul (hw : IsJumpWeight σ c w) (hd : 0 < d) (hσ : 0 < σ) (hρ : 0 < ρ)
     (hD : D ⊆ (ball 0 ρ)ᶜ) (hu : Continuous u) (huA : ∀ x, |u x| ≤ A) (x : E) :
-    IntegrableOn (fun y ↦ secondDiff u x y * w y) D := by
-  refine ((hw.integrableOn hd hσ hρ hD).const_mul (4 * A)).mono'
+    IntegrableOn (fun y ↦ secondDiff u x y * w y) D :=
+  ((hw.integrableOn hd hσ hρ hD).const_mul (4 * A)).mono'
     (((continuous_secondDiff hu).comp (Continuous.prodMk_right x)).measurable.mul
-      hw.measurable).aestronglyMeasurable (.of_forall fun y ↦ ?_)
-  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw.nonneg y)]
-  exact mul_le_mul_of_nonneg_right (abs_secondDiff_le_four_mul huA x y) (hw.nonneg y)
+      hw.measurable).aestronglyMeasurable (.of_forall (hw.norm_secondDiff_mul_le huA x))
 
 /-- The averages of a bounded function are bounded. -/
 theorem abs_jumpAverage_le (hw : IsJumpWeight σ c w) (hd : 0 < d) (hσ : 0 < σ) (hρ : 0 < ρ)
     (hD : D ⊆ (ball 0 ρ)ᶜ) (huA : ∀ x, |u x| ≤ A) (x : E) :
     |jumpAverage w D u x| ≤ 4 * A * ∫ y in D, w y := by
   rw [jumpAverage, ← Real.norm_eq_abs, ← integral_const_mul]
-  refine norm_integral_le_of_norm_le ((hw.integrableOn hd hσ hρ hD).const_mul _)
-    (.of_forall fun y ↦ ?_)
-  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw.nonneg y)]
-  exact mul_le_mul_of_nonneg_right (abs_secondDiff_le_four_mul huA x y) (hw.nonneg y)
+  exact norm_integral_le_of_norm_le ((hw.integrableOn hd hσ hρ hD).const_mul _)
+    (.of_forall (hw.norm_secondDiff_mul_le huA x))
 
 /-- The averages of a bounded continuous function are continuous. -/
 theorem continuous_jumpAverage (hw : IsJumpWeight σ c w) (hd : 0 < d) (hσ : 0 < σ) (hρ : 0 < ρ)
     (hD : D ⊆ (ball 0 ρ)ᶜ) (hu : Continuous u) (huA : ∀ x, |u x| ≤ A) :
-    Continuous (jumpAverage w D u) := by
-  refine continuous_of_dominated (bound := fun y ↦ 4 * A * w y)
+    Continuous (jumpAverage w D u) :=
+  continuous_of_dominated (bound := fun y ↦ 4 * A * w y)
     (fun x ↦ (integrableOn_secondDiff_mul hw hd hσ hρ hD hu huA x).aestronglyMeasurable)
-    (fun x ↦ .of_forall fun y ↦ ?_) ((hw.integrableOn hd hσ hρ hD).const_mul _)
-    (.of_forall fun y ↦ ?_)
-  · rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw.nonneg y)]
-    exact mul_le_mul_of_nonneg_right (abs_secondDiff_le_four_mul huA x y) (hw.nonneg y)
-  · exact ((continuous_secondDiff hu).comp (Continuous.prodMk_left y)).mul continuous_const
+    (fun x ↦ .of_forall (hw.norm_secondDiff_mul_le huA x))
+    ((hw.integrableOn hd hσ hρ hD).const_mul _) (.of_forall fun y ↦
+      ((continuous_secondDiff hu).comp (Continuous.prodMk_left y)).mul continuous_const)
 
 /-- **The second differences of the averages** are averages of second differences. -/
 theorem secondDiff_jumpAverage (hw : IsJumpWeight σ c w) (hd : 0 < d) (hσ : 0 < σ) (hρ : 0 < ρ)
@@ -188,29 +219,44 @@ private theorem integral_setIntegral_mul_swap (hw : IsJumpWeight σ c w) {g : E 
       (hw.measurable.comp measurable_snd)).aestronglyMeasurable
   have hΦ : Integrable (fun p : E × E ↦ g p.2 p.1 * k p.1 * w p.2)
       (volume.prod (volume.restrict D)) := by
-    refine (integrable_prod_iff' hΦm).2 ⟨?_, ?_⟩
-    · filter_upwards [ae_restrict_mem hDm] with y hy
-      exact (hgi y hy).mul_const _
-    · have hm : AEStronglyMeasurable (fun y ↦ ∫ z, ‖g y z * k z * w y‖)
-          (volume.restrict D) := hΦm.prod_swap.norm.integral_prod_right'
-      refine Integrable.mono' (g := fun y ↦ B * w y) (hK.const_mul B) hm ?_
-      filter_upwards [ae_restrict_mem hDm] with y hy
-      have h1 : ∀ z, ‖g y z * k z * w y‖ = |g y z * k z| * w y := fun z ↦ by
-        rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (hw.nonneg y)]
-      have h2 : ∫ z, ‖g y z * k z * w y‖ = (∫ z, |g y z * k z|) * w y := by
-        simp only [h1]; exact integral_mul_const _ _
-      rw [h2, Real.norm_of_nonneg (mul_nonneg (integral_nonneg fun _ ↦ abs_nonneg _)
-        (hw.nonneg y))]
+    refine (integrable_prod_iff' hΦm).2 ⟨?_, (hK.const_mul B).mono'
+      hΦm.prod_swap.norm.integral_prod_right' ?_⟩ <;>
+    filter_upwards [ae_restrict_mem hDm] with y hy
+    · exact (hgi y hy).mul_const _
+    · simp only [norm_mul _ (w _), Real.norm_of_nonneg (hw.nonneg _)]
+      rw [integral_mul_const, Real.norm_of_nonneg (mul_nonneg (integral_nonneg fun _ ↦
+        norm_nonneg _) (hw.nonneg y))]
       exact mul_le_mul_of_nonneg_right (hB y hy) (hw.nonneg y)
-  have hpt : ∀ z, (∫ y in D, g y z * w y) * k z =
-      ∫ y in D, g y z * k z * w y := fun z ↦ by
-    rw [← integral_mul_const]
-    exact integral_congr_ae (.of_forall fun y ↦ by ring)
-  simp only [hpt]
-  refine ⟨hΦ.integral_prod_left, ?_, hΦ.integral_prod_right.congr
-    (.of_forall fun y ↦ integral_mul_const (w y) fun z ↦ g y z * k z)⟩
-  rw [integral_integral_swap (f := fun z y ↦ g y z * k z * w y) hΦ]
-  exact integral_congr_ae (.of_forall fun y ↦ integral_mul_const _ _)
+  have hpt (z : E) : (∫ y in D, g y z * w y) * k z = ∫ y in D, g y z * k z * w y := by
+    simp only [← integral_mul_const, mul_right_comm]
+  simp only [hpt, ← integral_mul_const]
+  exact ⟨hΦ.integral_prod_left, integral_integral_swap (f := fun z y ↦ g y z * k z * w y) hΦ,
+    hΦ.integral_prod_right⟩
+
+/-- Integrability, the integral and the integral of the absolute value of `(f + g − 2 h) k`. -/
+private theorem integrable_and_integral_add_sub_two_mul {f g h k : E → ℝ}
+    (hf : Integrable fun z ↦ f z * k z) (hg : Integrable fun z ↦ g z * k z)
+    (hh : Integrable fun z ↦ h z * k z) :
+    Integrable (fun z ↦ (f z + g z - 2 * h z) * k z) ∧
+      ∫ z, (f z + g z - 2 * h z) * k z =
+        (∫ z, f z * k z) + (∫ z, g z * k z) - 2 * ∫ z, h z * k z ∧
+      ∫ z, |(f z + g z - 2 * h z) * k z| ≤
+        (∫ z, |f z * k z|) + (∫ z, |g z * k z|) + 2 * ∫ z, |h z * k z| := by
+  have e : (fun z ↦ (f z + g z - 2 * h z) * k z) =
+      fun z ↦ f z * k z + g z * k z - 2 * (h z * k z) := by
+    funext z
+    ring
+  refine ⟨e ▸ (hf.add hg).sub (hh.const_mul 2), ?_, ?_⟩
+  · rw [e]
+    exact (integral_sub (hf.add hg) (hh.const_mul 2)).trans
+      (congrArg₂ _ (integral_add hf hg) (integral_const_mul _ _))
+  · refine (integral_mono_of_nonneg (.of_forall fun _ ↦ abs_nonneg _)
+      ((hf.abs.add hg.abs).add (hh.abs.const_mul 2)) (.of_forall fun z ↦ ?_)).trans_eq
+        ((integral_add (hf.abs.add hg.abs) (hh.abs.const_mul 2)).trans
+          (congrArg₂ _ (integral_add hf.abs hg.abs) (integral_const_mul _ _)))
+    refine (congrArg abs (congrFun e z)).trans_le
+      ((abs_sub _ _).trans (add_le_add (abs_add_le _ _) ?_))
+    rw [abs_mul 2, abs_two]
 
 /-- **Nonlocal operators commute with averages.** Let the integrals `∫ |δ(u, ·, z)| |z|^{−d−σ} dz`
 be at most `S` at `x` and at `x ± y` for `y ∈ D`. Then the second differences of the average at `x`
@@ -230,65 +276,25 @@ theorem integral_secondDiff_jumpAverage (hw : IsJumpWeight σ c w) (hd : 0 < d) 
       IntegrableOn (fun y ↦ ((∫ z, secondDiff u (x + y) z * k z) +
         (∫ z, secondDiff u (x - y) z * k z) - 2 * ∫ z, secondDiff u x z * k z) *
           w y) D := by
-  have hK := hw.integrableOn hd hσ hρ hD
-  have hik : ∀ x ∈ Ω, Integrable fun z ↦ secondDiff u x z * k z := fun x hx ↦
+  have hik (x : E) (hx : x ∈ Ω) : Integrable fun z ↦ secondDiff u x z * k z :=
     integrable_mul_of_abs_le_kernel (hi x hx)
       (aestronglyMeasurable_secondDiff hu.aestronglyMeasurable x) hk hkc
-  have hSk : ∀ x ∈ Ω, ∫ z, |secondDiff u x z * k z| ≤ C * S := fun x hx ↦ by
-    calc ∫ z, |secondDiff u x z * k z| ≤ ∫ z, C * (|secondDiff u x z| * nlKernel d σ z) := by
-          refine integral_mono (hik x hx).abs ((((hi x hx).abs).congr (.of_forall fun z ↦ by
-            simp only [abs_mul, abs_of_nonneg (nlKernel_nonneg σ z)])).const_mul C) fun z ↦ ?_
-          simp only [abs_mul]
-          calc _ ≤ |secondDiff u x z| * (C * nlKernel d σ z) := by gcongr; exact hkc z
-            _ = _ := by ring
-      _ ≤ C * S := by rw [integral_const_mul]; gcongr; exact hS x hx
-  have hsplit : ∀ y z, (secondDiff u (x + y) z + secondDiff u (x - y) z - 2 * secondDiff u x z) *
-      k z = secondDiff u (x + y) z * k z + secondDiff u (x - y) z * k z -
-        2 * (secondDiff u x z * k z) := fun y z ↦ by ring
-  have hint : ∀ y ∈ D, ∫ z, (secondDiff u (x + y) z + secondDiff u (x - y) z -
-      2 * secondDiff u x z) * k z = (∫ z, secondDiff u (x + y) z * k z) +
-        (∫ z, secondDiff u (x - y) z * k z) - 2 * ∫ z, secondDiff u x z * k z := fun y hy ↦ by
-    have h1 := hik _ (hxD y hy).1
-    have h2 := hik _ (hxD y hy).2
-    have h4 := integral_sub (h1.add h2) ((hik x hx).const_mul 2)
-    simp only [Pi.add_apply] at h4
-    simp only [hsplit]
-    rw [h4, integral_add h1 h2, integral_const_mul]
+  have hSk (x : E) (hx : x ∈ Ω) : ∫ z, |secondDiff u x z * k z| ≤ C * S :=
+    (integral_abs_mul_le_of_abs_le_kernel (hi x hx) hkc).trans
+      (mul_le_mul_of_nonneg_left (hS x hx) hC)
+  have h (y : E) (hy : y ∈ D) := integrable_and_integral_add_sub_two_mul (hik _ (hxD y hy).1)
+    (hik _ (hxD y hy).2) (hik x hx)
   have hgm : Measurable fun p : E × E ↦ secondDiff u (x + p.2) p.1 + secondDiff u (x - p.2) p.1 -
       2 * secondDiff u x p.1 := by
-    have hc2 := continuous_secondDiff hu
-    exact ((hc2.comp ((continuous_const.add continuous_snd).prodMk continuous_fst)).add
-      (hc2.comp ((continuous_const.sub continuous_snd).prodMk continuous_fst))).sub
-        (continuous_const.mul (hc2.comp (continuous_const.prodMk continuous_fst))) |>.measurable
+    simp only [secondDiff]
+    fun_prop
   obtain ⟨h1, h2, h3⟩ := integral_setIntegral_mul_swap hw (B := 4 * (C * S))
     (g := fun y z ↦ secondDiff u (x + y) z + secondDiff u (x - y) z - 2 * secondDiff u x z)
-    hgm hk hDm hK (fun y hy ↦ by
-      simp only [hsplit]
-      exact ((hik _ (hxD y hy).1).add (hik _ (hxD y hy).2)).sub ((hik x hx).const_mul 2))
-    (fun y hy ↦ by
-      have h1 := (hik _ (hxD y hy).1).abs
-      have h2 := (hik _ (hxD y hy).2).abs
-      have h3 := (hik x hx).abs.const_mul 2
-      have h4 := integral_add (h1.add h2) h3
-      simp only [Pi.add_apply] at h4
-      calc _ ≤ ∫ z, |secondDiff u (x + y) z * k z| + |secondDiff u (x - y) z * k z| +
-            2 * |secondDiff u x z * k z| := by
-            refine integral_mono_of_nonneg (.of_forall fun _ ↦ abs_nonneg _)
-              ((h1.add h2).add h3) (.of_forall fun z ↦ ?_)
-            simp only [hsplit]
-            refine (abs_sub _ _).trans (add_le_add (abs_add_le _ _) ?_)
-            rw [abs_mul 2, abs_two]
-        _ ≤ 4 * (C * S) := by
-            rw [h4, integral_add h1 h2, integral_const_mul]
-            linarith [hSk _ (hxD y hy).1, hSk _ (hxD y hy).2, hSk x hx])
-  have hpt : ∀ z, secondDiff (jumpAverage w D u) x z * k z = (∫ y in D,
-      (secondDiff u (x + y) z + secondDiff u (x - y) z - 2 * secondDiff u x z) *
-        w y) * k z := fun z ↦ by
-    rw [secondDiff_jumpAverage hw hd hσ hρ hD hu huA]
-  simp only [hpt]
-  refine ⟨h1, ?_, h3.congr_fun (fun y hy ↦ by simp only [hint y hy]) hDm⟩
-  rw [h2]
-  exact setIntegral_congr_fun hDm fun y hy ↦ by simp only [hint y hy]
+    hgm hk hDm (hw.integrableOn hd hσ hρ hD) (fun y hy ↦ (h y hy).1) fun y hy ↦
+      (h y hy).2.2.trans (by linarith [hSk _ (hxD y hy).1, hSk _ (hxD y hy).2, hSk x hx])
+  simp only [secondDiff_jumpAverage hw hd hσ hρ hD hu huA]
+  exact ⟨h1, h2.trans (setIntegral_congr_fun hDm fun y hy ↦ congrArg (· * w y) (h y hy).2.1),
+    h3.congr_fun (fun y hy ↦ congrArg (· * w y) (h y hy).2.1) hDm⟩
 
 /-- **The averages are subsolutions.** Let `δ(f_a, x, y) ≤ F |y|²`, and let the size of the second
 differences of the solution `u` be bounded in `Ω`. Then `𝓜⁺ u_D(x) ≥ −F ∫_D |y|² w(y) dy` at points
@@ -304,44 +310,31 @@ theorem IsPointwiseConcaveSol.le_nonlocalPucciPlus_jumpAverage (hw : IsJumpWeigh
     (hf : ∀ a, ∀ y ∈ D, secondDiff (f a) x y ≤ F * ‖y‖ ^ 2) :
     -(F * ∫ y in D, ‖y‖ ^ 2 * w y) ≤ nonlocalPucciPlus σ lam Lam (jumpAverage w D u) x := by
   have hK := hw.integrableOn hd hσ hρ hD
-  have h2 : 0 < 2 - σ := by linarith
   have hKi := (integral_secondDiff_jumpAverage hw hd hσ hρ hD hDm hu huA hsol.integrable hS hx hxD
     (measurable_nlKernel σ) zero_le_one fun y ↦ by
       rw [one_mul, abs_of_nonneg (nlKernel_nonneg σ y)]).1
-  have hm := aestronglyMeasurable_secondDiff
-    (continuous_jumpAverage hw hd hσ hρ hD hu huA).aestronglyMeasurable x
-  -- the inequality with an error `ε`
-  have key : ∀ ε : ℝ, 0 < ε → -(F * ∫ y in D, ‖y‖ ^ 2 * w y) - 2 * ε * ∫ y in D, w y ≤
-      nonlocalPucciPlus σ lam Lam (jumpAverage w D u) x := fun ε hε ↦ by
-    obtain ⟨a, ha⟩ := hsol.exists_le x hx ε hε
-    have hka := (hk a).abs_le hσ2.le hl
-    obtain ⟨hint, heq, hLi⟩ := integral_secondDiff_jumpAverage hw hd hσ hρ hD hDm hu huA
-      hsol.integrable hS hx hxD (hk a).measurable (mul_nonneg h2.le (hl.trans hlL)) hka
-    refine le_trans ?_ (integral_mul_le_pucciPlusFn hl hlL hKi hm hint (hk a).lower (hk a).upper)
-    rw [heq]
-    have hlow : ∀ y ∈ D, (-(F * ‖y‖ ^ 2) - 2 * ε) * w y ≤
-        ((∫ z, secondDiff u (x + y) z * k a z) + (∫ z, secondDiff u (x - y) z * k a z) -
-          2 * ∫ z, secondDiff u x z * k a z) * w y := fun y hy ↦ by
-      refine mul_le_mul_of_nonneg_right ?_ (hw.nonneg y)
+  refine le_of_forall_pos_le_add fun δ hδ ↦ ?_
+  obtain ⟨ε, hε, hεδ⟩ := exists_pos_mul_lt hδ (2 * ∫ y in D, w y)
+  obtain ⟨a, ha⟩ := hsol.exists_le x hx ε hε
+  obtain ⟨hint, heq, hLi⟩ := integral_secondDiff_jumpAverage hw hd hσ hρ hD hDm hu huA
+    hsol.integrable hS hx hxD (hk a).measurable (mul_nonneg (by linarith) (hl.trans hlL))
+    ((hk a).abs_le hσ2.le hl)
+  have h1 := integral_mul_le_pucciPlusFn hl hlL hKi (aestronglyMeasurable_secondDiff
+    (continuous_jumpAverage hw hd hσ hρ hD hu huA).aestronglyMeasurable x) hint (hk a).lower
+    (hk a).upper
+  have i1 := hD2.const_mul (-F)
+  have i2 := hK.const_mul (2 * ε)
+  have h2 := (integral_sub i1 i2).symm.trans_le
+    (setIntegral_mono_on (i1.sub i2) hLi hDm fun y hy ↦ by
       have h3 := hsol.nonneg _ (hxD y hy).1 a
       have h4 := hsol.nonneg _ (hxD y hy).2 a
       have h5 := hf a y hy
       rw [secondDiff] at h5
-      linarith
-    have h6 := setIntegral_mono_on (((hD2.const_mul F).neg.sub (hK.const_mul (2 * ε))).congr
-      (.of_forall fun y ↦ by simp only [Pi.sub_apply, Pi.neg_apply]; ring)) hLi hDm hlow
-    refine le_trans (le_of_eq ?_) h6
-    have h7 := integral_sub (hD2.const_mul F).neg (hK.const_mul (2 * ε))
-    simp only [Pi.neg_apply] at h7
-    rw [← integral_const_mul, ← integral_neg, ← integral_const_mul, ← h7]
-    exact integral_congr_ae (.of_forall fun y ↦ by ring)
-  refine le_of_forall_pos_le_add fun δ hδ ↦ ?_
-  have hKn : 0 ≤ ∫ y in D, w y := integral_nonneg fun y ↦ hw.nonneg y
-  have h8 := key (δ / (2 * (∫ y in D, w y) + 1)) (by positivity)
-  have h9 : 2 * (δ / (2 * (∫ y in D, w y) + 1)) * ∫ y in D, w y ≤ δ := by
-    rw [show 2 * (δ / (2 * (∫ y in D, w y) + 1)) * ∫ y in D, w y =
-      δ * ((2 * ∫ y in D, w y) / (2 * (∫ y in D, w y) + 1)) by ring]
-    refine mul_le_of_le_one_right hδ.le ((div_le_one (by positivity)).2 (by linarith))
+      exact le_trans (b := (-F * ‖y‖ ^ 2 - 2 * ε) * w y)
+        (le_of_eq (by ring))
+        (mul_le_mul_of_nonneg_right (by linarith) (hw.nonneg y)))
+  rw [← heq, integral_const_mul, integral_const_mul] at h2
+  rw [nonlocalPucciPlus_eq]
   linarith
 
 /-- **The averages are viscosity subsolutions** of `𝓜⁺ ≥ −F ∫_D |y|² w(y) dy` in open sets `Ω'` with

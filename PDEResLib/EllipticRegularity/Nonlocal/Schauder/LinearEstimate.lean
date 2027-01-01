@@ -59,23 +59,18 @@ theorem IsHolderKernel.comp_affine (hK : IsHolderKernel σ lam Lam H α Ω K) {a
   lower z hz y := by
     have h1 := mul_le_mul_of_nonneg_left (hK.lower _ (hΩ z hz) (r • y))
       (by positivity : 0 ≤ r ^ ((d : ℝ) + σ))
-    calc _ = r ^ ((d : ℝ) + σ) * ((2 - σ) * lam * nlKernel d σ (r • y)) := by
-          rw [← rpow_mul_nlKernel_smul σ hr y]; ring
-      _ ≤ _ := h1
+    rwa [mul_left_comm, rpow_mul_nlKernel_smul σ hr] at h1
   upper z hz y := by
     have h1 := mul_le_mul_of_nonneg_left (hK.upper _ (hΩ z hz) (r • y))
       (by positivity : 0 ≤ r ^ ((d : ℝ) + σ))
-    calc _ ≤ r ^ ((d : ℝ) + σ) * ((2 - σ) * Lam * nlKernel d σ (r • y)) := h1
-      _ = _ := by rw [← rpow_mul_nlKernel_smul σ hr y]; ring
+    rwa [mul_left_comm _ (_ * _), rpow_mul_nlKernel_smul σ hr] at h1
   holder z hz z' hz' y := by
     have h1 := mul_le_mul_of_nonneg_left (hK.holder _ (hΩ z hz) _ (hΩ z' hz') (r • y))
       (by positivity : 0 ≤ r ^ ((d : ℝ) + σ))
-    rw [add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg hr.le,
+    rw [mul_left_comm, rpow_mul_nlKernel_smul σ hr, norm_add_smul_sub_add_smul _ hr.le,
       Real.mul_rpow hr.le (norm_nonneg _)] at h1
     rw [scaledKernel, scaledKernel, ← mul_sub, abs_mul, abs_of_pos (by positivity)]
-    refine h1.trans (le_of_eq ?_)
-    rw [← rpow_mul_nlKernel_smul σ hr y]
-    ring
+    exact h1.trans_eq (by ring)
 
 /-- The class of kernels is monotone in the Hölder constant. -/
 theorem IsHolderKernel.mono (hσ : σ ≤ 2) (hK : IsHolderKernel σ lam Lam H α Ω K) {H' : ℝ}
@@ -94,21 +89,16 @@ theorem IsPointwiseNonlocalSol.comp_affine (hu : IsPointwiseNonlocalSol σ K f �
     IsPointwiseNonlocalSol σ (scaledKernel σ K a r) (fun z ↦ r ^ σ * f (a + r • z)) Ω'
       (fun z ↦ u (a + r • z)) where
   integrable z hz := by
-    have h1 := ((hu.integrable _ (hΩ z hz)).comp_smul hr.ne').const_mul (r ^ ((d : ℝ) + σ))
-    refine h1.congr (.of_forall fun y ↦ ?_)
+    refine (((hu.integrable _ (hΩ z hz)).comp_smul hr.ne').const_mul
+      (r ^ ((d : ℝ) + σ))).congr (.of_forall fun y ↦ ?_)
     simp only [secondDiff_comp_affine]
     rw [← rpow_mul_nlKernel_smul σ hr y]
     ring
   eq z hz := by
-    rw [← hu.eq _ (hΩ z hz), linearNonlocal, linearNonlocal]
     have h1 := Measure.integral_comp_smul_of_nonneg volume
       (fun y ↦ secondDiff u (a + r • z) y * K (a + r • z) y) r (hR := hr.le)
-    simp only [secondDiff_comp_affine, scaledKernel]
-    have e : ∀ y : E, secondDiff u (a + r • z) (r • y) *
-        (r ^ ((d : ℝ) + σ) * K (a + r • z) (r • y)) =
-          r ^ ((d : ℝ) + σ) * (secondDiff u (a + r • z) (r • y) * K (a + r • z) (r • y)) :=
-      fun y ↦ by ring
-    simp only [e]
+    rw [← hu.eq _ (hΩ z hz), linearNonlocal, linearNonlocal]
+    simp only [secondDiff_comp_affine, scaledKernel, mul_left_comm _ (r ^ ((d : ℝ) + σ))]
     rw [integral_const_mul, h1, finrank_euclideanSpace_fin, smul_eq_mul, ← mul_assoc,
       Real.rpow_add hr, Real.rpow_natCast]
     field_simp
@@ -121,60 +111,67 @@ theorem fwdDiff_iter_comp_affine (u : E → ℝ) (a h : E) (r : ℝ) (m : ℕ) (
   congr 2
   rw [smul_add, add_assoc, smul_comm]
 
-/-- **The estimate on small balls** `B(x, r)`, in terms of a bound `S` for the size of the second
-differences there: third differences, and the size of the second differences at the centre. -/
+/-- Functions with a Hölder bound on a set are continuous there. -/
+theorem continuousOn_of_abs_sub_le_rpow {A : ℝ} {S : Set E} (hα : 0 < α)
+    (hu : ∀ x ∈ S, ∀ y ∈ S, |u x - u y| ≤ A * ‖x - y‖ ^ α) : ContinuousOn u S := by
+  refine fun x hx ↦ tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero' (.of_forall fun _ ↦
+    norm_nonneg _) (Filter.eventually_of_mem self_mem_nhdsWithin fun y hy ↦ hu y hy x hx) ?_)
+  have h1 : Continuous fun y : E ↦ A * ‖y - x‖ ^ α :=
+    continuous_const.mul ((continuous_id.sub continuous_const).norm.rpow_const fun _ ↦ .inr hα.le)
+  simpa [Real.zero_rpow hα.ne'] using (h1.tendsto x).mono_left nhdsWithin_le_nhds
+
+/-- Functions with a Hölder bound are continuous. -/
+theorem continuous_of_abs_sub_le_rpow {A : ℝ} (hα : 0 < α)
+    (hu : ∀ x y, |u x - u y| ≤ A * ‖x - y‖ ^ α) : Continuous u :=
+  continuousOn_univ.1 (continuousOn_of_abs_sub_le_rpow hα fun x _ y _ ↦ hu x y)
+
+/-- **The estimate on small balls** `B(x, r) ⊆ B_1`, in terms of a bound `S` for the size of the
+second differences there. -/
 private theorem exists_local_estimate (hd : 0 < d) {σ₀ : ℝ} (hl : 0 < lam) (hlL : lam ≤ Lam)
     (hσ₀ : 0 < σ₀) (hα : 0 < α) (hα1 : α < 1) (hH : 0 ≤ H) :
     ∃ C : ℝ, 0 < C ∧ ∀ σ : ℝ, σ₀ ≤ σ → σ < 2 → ∀ (A F S r : ℝ) (K : E → E → ℝ) (f u : E → ℝ)
-      (x : E), 0 ≤ A → 0 ≤ F → 0 ≤ S → 0 < r → r ≤ 1 →
-      IsHolderKernel σ lam Lam H α (ball x r) K → AEStronglyMeasurable u volume →
-      ContinuousOn u (ball x r) → IsPointwiseNonlocalSol σ K f (ball x r) u →
+      (x : E), 0 ≤ A → 0 ≤ F → 0 ≤ S → 0 < r → ‖x‖ + r ≤ 1 →
+      IsHolderKernel σ lam Lam H α (ball 0 1) K → IsPointwiseNonlocalSol σ K f (ball 0 1) u →
       (∀ x y, |u x - u y| ≤ A * ‖x - y‖ ^ α) →
-      (∀ y ∈ ball x r, ∀ y' ∈ ball x r, |f y - f y'| ≤ F * ‖y - y'‖ ^ α) →
+      (∀ y ∈ ball (0 : E) 1, ∀ y' ∈ ball (0 : E) 1, |f y - f y'| ≤ F * ‖y - y'‖ ^ α) →
       (∀ y ∈ ball x r, r ^ σ * secondDiffSize σ u y ≤ S) →
       ∀ h : E, 3 * ‖h‖ < 1 / 4 → ∀ z ∈ ball (0 : E) (1 / 2),
         |Δ_[h]^[3] (fun z ↦ u (x + r • z)) z| ≤ C * (A + F + H * S) * ‖h‖ ^ (σ + α) := by
   obtain ⟨C, hC, key⟩ := exists_abs_fwdDiff_three_le_of_secondDiff_bound (d := d) hd hl hlL hσ₀ hα1
-  refine ⟨C, hC, fun σ hσ0 hσ A F S r K f u x hA hF hS hr hr1 hK hum huc hu huA hf hS' ↦ ?_⟩
-  have hσ' : 0 < σ := hσ₀.trans_le hσ0
-  have hmaps : ∀ z ∈ ball (0 : E) 1, x + r • z ∈ ball x r := fun z hz ↦ by
-    rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hr.le]
-    rw [mem_ball_zero_iff] at hz
-    nlinarith
+  refine ⟨C, hC, fun σ hσ0 hσ A F S r K f u x hA hF hS hr hxr hK hu huA hf hS' ↦ ?_⟩
+  have hr1 : r ≤ 1 := by linarith [norm_nonneg x]
+  have huc : Continuous u := continuous_of_abs_sub_le_rpow hα huA
+  have hmap (z : E) (hz : z ∈ ball (0 : E) 1) : x + r • z ∈ ball x r := by
+    simpa only [mul_one] using add_smul_mem_ball hr x hz
+  have hmaps (z : E) (hz : z ∈ ball (0 : E) 1) : x + r • z ∈ ball (0 : E) 1 :=
+    ball_subset_ball' (by rw [dist_zero_right]; linarith) (hmap z hz)
   have hrα : r ^ α ≤ 1 := Real.rpow_le_one hr.le hr1 hα.le
-  have hrσ : r ^ σ ≤ 1 := Real.rpow_le_one hr.le hr1 hσ'.le
-  have hnorm : ∀ z z' : E, ‖x + r • z - (x + r • z')‖ ^ α = r ^ α * ‖z - z'‖ ^ α := fun z z' ↦ by
-    rw [add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg hr.le,
-      Real.mul_rpow hr.le (norm_nonneg _)]
+  have hrσ : r ^ σ ≤ 1 := Real.rpow_le_one hr.le hr1 (hσ₀.le.trans hσ0)
+  have hnorm (z z' : E) : ‖x + r • z - (x + r • z')‖ ^ α ≤ ‖z - z'‖ ^ α := by
+    rw [norm_add_smul_sub_add_smul _ hr.le]
+    gcongr
+    exact mul_le_of_le_one_left (norm_nonneg _) hr1
   refine key σ hσ0 hσ α H A F S (scaledKernel σ K x r) (fun z ↦ r ^ σ * f (x + r • z))
     (fun z ↦ u (x + r • z)) hα.le le_rfl hH hA hF hS
-    ((hK.comp_affine hr hmaps).mono hσ.le (mul_le_of_le_one_left hH hrα) subset_rfl) ?_
-    (huc.comp (by fun_prop) hmaps) (hu.comp_affine hr hmaps) (fun z z' ↦ ?_)
+    ((hK.comp_affine hr hmaps).mono hσ.le (mul_le_of_le_one_left hH hrα) subset_rfl)
+    (huc.comp (by fun_prop)).aestronglyMeasurable (huc.comp (by fun_prop)).continuousOn
+    (hu.comp_affine hr hmaps)
+    (fun z z' ↦ (huA _ _).trans (mul_le_mul_of_nonneg_left (hnorm z z') hA))
     (fun z hz z' hz' ↦ ?_) fun _ z hz ↦ ?_
-  · have : QuasiMeasurePreserving (fun z : E ↦ x + r • z) volume volume :=
-      (measurePreserving_add_left volume x).quasiMeasurePreserving.comp
-        (Measure.quasiMeasurePreserving_smul volume hr.ne')
-    exact hum.comp_quasiMeasurePreserving this
-  · refine (huA _ _).trans ?_
-    rw [hnorm]
-    exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (by positivity) hrα) hA
   · rw [← mul_sub, abs_mul, abs_of_pos (by positivity : 0 < r ^ σ)]
-    refine (mul_le_of_le_one_left (abs_nonneg _) hrσ).trans
-      ((hf _ (hmaps z hz) _ (hmaps z' hz')).trans ?_)
-    rw [hnorm]
-    exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (by positivity) hrα) hF
+    exact (mul_le_of_le_one_left (abs_nonneg _) hrσ).trans
+      ((hf _ (hmaps z hz) _ (hmaps z' hz')).trans (mul_le_mul_of_nonneg_left (hnorm z z') hF))
   · rw [secondDiffSize_comp_affine σ u x hr z]
-    exact hS' _ (hmaps z hz)
+    exact hS' _ (hmap z hz)
 
 /-- Third differences of bounded functions for steps which are not small. -/
 theorem abs_fwdDiff_three_le_of_le {A t β : ℝ} (hA : ∀ y, |u y| ≤ A) (ht : 0 < t) (hβ : 0 ≤ β)
     (hβ3 : β ≤ 3) {h : E} (hh : t ≤ ‖h‖) (x : E) :
     |Δ_[h]^[3] u x| ≤ 8 * A * (1 + t⁻¹) ^ 3 * ‖h‖ ^ β := by
   have hA0 : 0 ≤ A := (abs_nonneg _).trans (hA x)
-  have h2 : 1 ≤ t⁻¹ * ‖h‖ := by
-    rw [inv_mul_eq_div, one_le_div ht]; exact hh
-  have h3 : 1 ≤ (t⁻¹ * ‖h‖) ^ β := Real.one_le_rpow h2 hβ
   have hti : 0 < t⁻¹ := by positivity
+  have h3 : 1 ≤ (t⁻¹ * ‖h‖) ^ β :=
+    Real.one_le_rpow (by rw [inv_mul_eq_div, one_le_div ht]; exact hh) hβ
   have h4 : t⁻¹ ^ β ≤ (1 + t⁻¹) ^ 3 := by
     calc t⁻¹ ^ β ≤ (1 + t⁻¹) ^ β := by gcongr; linarith
       _ ≤ (1 + t⁻¹) ^ (3 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) hβ3
@@ -185,14 +182,65 @@ theorem abs_fwdDiff_three_le_of_le {A t β : ℝ} (hA : ∀ y, |u y| ≤ A) (ht 
     _ ≤ 2 ^ 3 * A * ((1 + t⁻¹) ^ 3 * ‖h‖ ^ β) := by gcongr
     _ = _ := by ring
 
-/-- Functions with a Hölder bound are continuous. -/
-theorem continuous_of_abs_sub_le_rpow {A : ℝ} (hα : 0 < α)
-    (hu : ∀ x y, |u x - u y| ≤ A * ‖x - y‖ ^ α) : Continuous u := by
-  refine continuous_iff_continuousAt.2 fun x ↦ tendsto_iff_norm_sub_tendsto_zero.2
-    (squeeze_zero (fun _ ↦ norm_nonneg _) (fun y ↦ hu y x) ?_)
-  have h1 : Continuous fun y : E ↦ A * ‖y - x‖ ^ α :=
-    continuous_const.mul ((continuous_id.sub continuous_const).norm.rpow_const fun _ ↦ Or.inr hα.le)
-  simpa [Real.zero_rpow hα.ne'] using h1.tendsto x
+/-- The weighted bound of the size of the second differences on a ball away from the boundary. -/
+private theorem rpow_mul_secondDiffSize_le (hσ0 : 0 ≤ σ) (hσ : σ ≤ 2) {W r : ℝ}
+    (hW : ∀ y ∈ ball (0 : E) (3 / 4), (3 / 4 - ‖y‖) ^ σ * secondDiffSize σ u y ≤ W) {x y : E}
+    (hr : 0 ≤ r) (hx : ‖x‖ + 2 * r ≤ 3 / 4) (hy : y ∈ ball x r) :
+    r ^ σ * secondDiffSize σ u y ≤ W := by
+  have h3 : ‖y‖ < ‖x‖ + r := by linarith [norm_sub_norm_le y x, mem_ball_iff_norm.1 hy]
+  exact (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow hr (by linarith) hσ0)
+    (secondDiffSize_nonneg hσ u y)).trans (hW y (by rw [mem_ball_zero_iff]; linarith))
+
+/-- **Absorption of the size of the second differences**, with weights: a bound which is finite but
+unknown is replaced by `C (A + F)`. -/
+private theorem exists_weighted_secondDiffSize_le (hd : 0 < d) {σ₀ : ℝ} (hl : 0 < lam)
+    (hlL : lam ≤ Lam) (hσ₀ : 0 < σ₀) (hα : 0 < α) (hα1 : α < 1) (hH : 0 ≤ H) :
+    ∃ C : ℝ, 0 < C ∧ ∀ σ : ℝ, σ₀ ≤ σ → σ < 2 → ∀ (A F : ℝ) (K : E → E → ℝ) (f u : E → ℝ),
+      0 ≤ F → IsHolderKernel σ lam Lam H α (ball 0 1) K →
+      IsPointwiseNonlocalSol σ K f (ball 0 1) u → (∀ x, |u x| ≤ A) →
+      (∀ x y, |u x - u y| ≤ A * ‖x - y‖ ^ α) →
+      (∀ x ∈ ball (0 : E) 1, ∀ y ∈ ball (0 : E) 1, |f x - f y| ≤ F * ‖x - y‖ ^ α) →
+      (∃ S₀, ∀ x ∈ ball (0 : E) (3 / 4), secondDiffSize σ u x ≤ S₀) →
+      ∀ x ∈ ball (0 : E) (3 / 4), (3 / 4 - ‖x‖) ^ σ * secondDiffSize σ u x ≤ C * (A + F) := by
+  obtain ⟨C₁, hC₁, loc⟩ := exists_local_estimate (d := d) (H := H) hd hl hlL hσ₀ hα hα1 hH
+  set ε : ℝ := (8 * C₁ * (H + 1))⁻¹ with hε
+  have hε0 : 0 < ε := by positivity
+  obtain ⟨C₂, hC₂, int⟩ := exists_secondDiffSize_le (d := d) hd hσ₀ hα hα1 hε0
+    (by norm_num : (0 : ℝ) < 1 / 12)
+  refine ⟨8 * ε * C₁ + 8 * C₂, by positivity,
+    fun σ hσ0 hσ A F K f u hF hK hu huA huh hf ⟨S₀, hS₀⟩ ↦ ?_⟩
+  have hσ' : 0 < σ := hσ₀.trans_le hσ0
+  have hA : 0 ≤ A := (abs_nonneg _).trans (huA 0)
+  have hsz := secondDiffSize_nonneg (d := d) hσ.le u
+  have h1 := le_div_of_forall_le_mul_add (s := ball (0 : E) (3 / 4)) (θ := 1 / 2)
+    (a := fun x ↦ (3 / 4 - ‖x‖) ^ σ * secondDiffSize σ u x) (S₀ := |S₀|)
+    (b := 4 * (ε * C₁) * (A + F) + 4 * C₂ * (A + F)) (by norm_num) (fun x hx ↦ ?_)
+    fun W hW x hx ↦ ?_
+  · exact fun x hx ↦ (h1 x hx).trans_eq (by ring)
+  · have hx' : ‖x‖ < 3 / 4 := by simpa using hx
+    exact (mul_le_of_le_one_left (hsz x) (Real.rpow_le_one (by linarith)
+      (by linarith [norm_nonneg x]) hσ'.le)).trans ((hS₀ x hx).trans (le_abs_self _))
+  · have hx' : ‖x‖ < 3 / 4 := by simpa using hx
+    have hx0 := norm_nonneg x
+    obtain ⟨r, hr⟩ : ∃ r, 3 / 4 - ‖x‖ = 2 * r := ⟨(3 / 4 - ‖x‖) / 2, by ring⟩
+    have hr0 : 0 < r := by linarith
+    have hW0 : 0 ≤ W := (mul_nonneg (Real.rpow_nonneg (by linarith) _) (hsz x)).trans (hW x hx)
+    have h4 := (int σ hσ0 hσ (fun z ↦ u (x + r • z)) 0 A (C₁ * (A + F + H * W)) hA (by positivity)
+      ((continuous_of_abs_sub_le_rpow hα huh).comp (by fun_prop)).aestronglyMeasurable
+      (fun y ↦ huA _) fun y hy z hz ↦ loc σ hσ0 hσ A F W r K f u x hA hF hW0 hr0 (by linarith) hK
+        hu huh hf (fun y hy ↦ rpow_mul_secondDiffSize_le hσ'.le hσ.le hW hr0.le (by linarith) hy)
+        y (by linarith) z (ball_subset_ball (by norm_num) hz)).2
+    rw [secondDiffSize_comp_affine σ u x hr0, smul_zero, add_zero] at h4
+    have h5 : (3 / 4 - ‖x‖) ^ σ ≤ 4 * r ^ σ := by
+      rw [hr, Real.mul_rpow zero_le_two hr0.le]
+      gcongr
+      exact two_rpow_le_four hσ.le
+    have h7 : 4 * (ε * C₁ * H) ≤ 1 / 2 := by
+      have e : 4 * (ε * C₁ * H) = 1 / 2 * (H / (H + 1)) := by rw [hε]; field_simp; ring
+      rw [e]
+      linarith [(div_le_one (by positivity)).2 (by linarith : H ≤ H + 1)]
+    have h10 : 0 ≤ C₂ * F := by positivity
+    linarith [mul_le_mul_of_nonneg_right h5 (hsz x), mul_le_mul_of_nonneg_right h7 hW0]
 
 /-- **The interior Schauder estimate for linear nonlocal equations.** Let `|u| ≤ A` and `|u(x) −
 u(y)| ≤ A |x − y|^α` on `ℝᵈ`, `0 < α < 1`, let `u` be a pointwise solution in `B_1` for a kernel in
@@ -211,126 +259,53 @@ theorem exists_schauder_linear (hd : 0 < d) {σ₀ : ℝ} (hl : 0 < lam) (hlL : 
       ∀ x ∈ ball (0 : E) (1 / 2), secondDiffSize σ u x ≤ C * (A + F) ∧
         ∀ h : E, |Δ_[h]^[3] u x| ≤ C * (A + F) * ‖h‖ ^ (σ + α) := by
   obtain ⟨C₁, hC₁, loc⟩ := exists_local_estimate (d := d) (H := H) hd hl hlL hσ₀ hα hα1 hH
-  set ε : ℝ := (8 * C₁ * (H + 1))⁻¹ with hε
-  have hε0 : 0 < ε := by positivity
-  obtain ⟨C₂, hC₂, int⟩ := exists_secondDiffSize_le (d := d) hd hσ₀ hα hα1 hε0
-    (by norm_num : (0 : ℝ) < 1 / 12)
-  set C₃ : ℝ := 8 * ε * C₁ + 8 * C₂ with hC₃
-  have hC₃0 : 0 < C₃ := by positivity
+  obtain ⟨C₃, hC₃, hW⟩ := exists_weighted_secondDiffSize_le (d := d) hd hl hlL hσ₀ hα hα1 hH
   refine ⟨16 * C₃ + 512 * C₁ * (1 + H * C₃) + 8 * (1 + (1 / 96)⁻¹) ^ 3, by positivity,
-    fun σ hσ0 hσ A F K f u hF hK hu huA huh hf ⟨S₀, hS₀⟩ ↦ ?_⟩
+    fun σ hσ0 hσ A F K f u hF hK hu huA huh hf hS ↦ ?_⟩
   have hσ' : 0 < σ := hσ₀.trans_le hσ0
   have hA : 0 ≤ A := (abs_nonneg _).trans (huA 0)
-  have huc : Continuous u := continuous_of_abs_sub_le_rpow hα huh
-  have hsz := secondDiffSize_nonneg (d := d) hσ.le u
-  set M := A + F with hM
+  replace hW := hW σ hσ0 hσ A F K f u hF hK hu huA huh hf hS
+  set M := A + F
   have hM0 : 0 ≤ M := by positivity
-  have hAM : A ≤ M := le_add_of_nonneg_right hF
-  -- the estimate on a ball inside `B_1`
-  have hloc : ∀ (x : E) (r S : ℝ), 0 < r → r ≤ 1 → 0 ≤ S → ball x r ⊆ ball 0 1 →
-      (∀ y ∈ ball x r, r ^ σ * secondDiffSize σ u y ≤ S) → ∀ h : E, 3 * ‖h‖ < 1 / 4 →
-      ∀ z ∈ ball (0 : E) (1 / 2), |Δ_[h]^[3] (fun z ↦ u (x + r • z)) z| ≤
-        C₁ * (M + H * S) * ‖h‖ ^ (σ + α) := fun x r S hr hr1 hS hsub hS' ↦
-    loc σ hσ0 hσ A F S r K f u x hA hF hS hr hr1 (hK.mono hσ.le le_rfl hsub)
-      huc.aestronglyMeasurable huc.continuousOn ⟨fun y hy ↦ hu.integrable y (hsub hy),
-        fun y hy ↦ hu.eq y (hsub hy)⟩ huh (fun y hy y' hy' ↦ hf y (hsub hy) y' (hsub hy')) hS'
-  have hsub : ∀ (x : E) (r : ℝ), ‖x‖ + r ≤ 1 → ball x r ⊆ ball 0 1 := fun x r h y hy ↦ by
-    rw [mem_ball, dist_eq_norm] at hy
-    rw [mem_ball_zero_iff]
-    linarith [norm_sub_norm_le y x]
-  -- absorption of the size of the second differences, with weights
-  have hW : ∀ x ∈ ball (0 : E) (3 / 4), (3 / 4 - ‖x‖) ^ σ * secondDiffSize σ u x ≤ C₃ * M := by
-    have h1 := le_div_of_forall_le_mul_add (s := ball (0 : E) (3 / 4)) (θ := 1 / 2)
-      (a := fun x ↦ (3 / 4 - ‖x‖) ^ σ * secondDiffSize σ u x) (S₀ := |S₀|)
-      (b := 4 * (ε * C₁) * M + 4 * C₂ * M) (by norm_num) (fun x hx ↦ ?_) fun W hW x hx ↦ ?_
-    · intro x hx
-      refine (h1 x hx).trans (le_of_eq ?_)
-      rw [hC₃]; ring
-    · have hx' : ‖x‖ < 3 / 4 := by simpa using hx
-      have h2 : (3 / 4 - ‖x‖) ^ σ ≤ 1 :=
-        Real.rpow_le_one (by linarith) (by linarith [norm_nonneg x]) hσ'.le
-      calc _ ≤ 1 * secondDiffSize σ u x := mul_le_mul_of_nonneg_right h2 (hsz x)
-        _ ≤ _ := by rw [one_mul]; exact (hS₀ x hx).trans (le_abs_self _)
-    · have hx' : ‖x‖ < 3 / 4 := by simpa using hx
-      have hx0 := norm_nonneg x
-      set r := (3 / 4 - ‖x‖) / 2 with hr
-      have hr0 : 0 < r := by rw [hr]; linarith
-      have hW0 : 0 ≤ W := (mul_nonneg (Real.rpow_nonneg (by linarith) _) (hsz x)).trans (hW x hx)
-      have h2 : ∀ y ∈ ball x r, r ^ σ * secondDiffSize σ u y ≤ W := fun y hy ↦ by
-        have h3 : ‖y‖ < ‖x‖ + r := by
-          rw [mem_ball, dist_eq_norm] at hy
-          linarith [norm_sub_norm_le y x]
-        refine le_trans ?_ (hW y (by rw [mem_ball_zero_iff]; linarith))
-        exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow hr0.le (by linarith) hσ'.le) (hsz y)
-      have h3 := hloc x r W hr0 (by linarith) hW0 (hsub x r (by linarith)) h2
-      have h4 := (int σ hσ0 hσ (fun z ↦ u (x + r • z)) 0 A (C₁ * (M + H * W)) hA (by positivity)
-        (huc.comp (by fun_prop)).aestronglyMeasurable (fun y ↦ huA _) fun y hy z hz ↦
-          h3 y (by linarith) z (ball_subset_ball (by norm_num) hz)).2
-      rw [secondDiffSize_comp_affine σ u x hr0, smul_zero, add_zero] at h4
-      have h5 : (3 / 4 - ‖x‖) ^ σ ≤ 4 * r ^ σ := by
-        rw [show 3 / 4 - ‖x‖ = 2 * r by rw [hr]; ring, Real.mul_rpow zero_le_two hr0.le]
-        have h6 : (2 : ℝ) ^ σ ≤ 4 := by
-          have := Real.rpow_le_rpow_of_exponent_le one_le_two hσ.le
-          norm_num at this
-          exact this
-        gcongr
-      have h7 : 4 * (ε * C₁ * H) ≤ 1 / 2 := by
-        have e : 4 * (ε * C₁ * H) = 1 / 2 * (H / (H + 1)) := by rw [hε]; field_simp; ring
-        rw [e]
-        have : H / (H + 1) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)
-        linarith
-      have h8 := mul_le_mul_of_nonneg_right h5 (hsz x)
-      have h9 := mul_le_mul_of_nonneg_right h7 hW0
-      have h10 : C₂ * A ≤ C₂ * M := by gcongr
-      linarith
+  have hc : 0 < (1 + (1 / 96 : ℝ)⁻¹) ^ 3 := by positivity
   intro x hx
   have hx' : ‖x‖ < 1 / 2 := by simpa using hx
-  have hx0 := norm_nonneg x
-  constructor
-  · have h1 := hW x (ball_subset_ball (by norm_num) hx)
+  refine ⟨?_, fun h ↦ ?_⟩
+  · have h1 := rpow_mul_secondDiffSize_le hσ'.le hσ.le hW (x := x) (r := 1 / 8) (by norm_num)
+      (by linarith) (mem_ball_self (by norm_num))
     have h2 : 1 / 16 ≤ (3 / 4 - ‖x‖) ^ σ := by
       calc (1 / 16 : ℝ) = (1 / 4) ^ (2 : ℝ) := by norm_num
         _ ≤ (1 / 4) ^ σ := Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num) hσ.le
         _ ≤ _ := Real.rpow_le_rpow (by norm_num) (by linarith) hσ'.le
-    have h3 := mul_le_mul_of_nonneg_right h2 (hsz x)
+    have h3 := mul_le_mul_of_nonneg_right h2 (secondDiffSize_nonneg hσ.le u x)
     have h4 : 0 ≤ (512 * C₁ * (1 + H * C₃) + 8 * (1 + (1 / 96)⁻¹) ^ 3) * M := by positivity
-    linarith
-  · intro h
-    rcases lt_or_ge ‖h‖ (1 / 96) with hh | hh
-    · have h2 : ∀ y ∈ ball x (1 / 8), (1 / 8 : ℝ) ^ σ * secondDiffSize σ u y ≤ C₃ * M := by
-        intro y hy
-        have h3 : ‖y‖ < ‖x‖ + 1 / 8 := by
-          rw [mem_ball, dist_eq_norm] at hy
-          linarith [norm_sub_norm_le y x]
-        refine le_trans ?_ (hW y (by rw [mem_ball_zero_iff]; linarith))
-        exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (by norm_num) (by linarith) hσ'.le)
-          (hsz y)
-      have hn : ‖(8 : ℝ) • h‖ = 8 * ‖h‖ := by rw [norm_smul, Real.norm_ofNat]
-      have h3 := hloc x (1 / 8) (C₃ * M) (by norm_num) (by norm_num) (by positivity)
-        (hsub x (1 / 8) (by linarith)) h2 ((8 : ℝ) • h) (by rw [hn]; linarith) 0
-        (mem_ball_self (by norm_num))
-      rw [fwdDiff_iter_comp_affine, smul_zero, add_zero, smul_smul, hn,
-        show (1 / 8 : ℝ) * 8 = 1 by norm_num, one_smul] at h3
-      have h4 : (8 * ‖h‖) ^ (σ + α) ≤ 512 * ‖h‖ ^ (σ + α) := by
-        rw [Real.mul_rpow (by norm_num) (norm_nonneg h)]
-        have h5 : (8 : ℝ) ^ (σ + α) ≤ 512 := by
-          calc (8 : ℝ) ^ (σ + α) ≤ 8 ^ (3 : ℝ) :=
-                Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
-            _ = 512 := by norm_num
-        gcongr
-      have h6 : 0 ≤ (16 * C₃ + 8 * (1 + (1 / 96)⁻¹) ^ 3) * M * ‖h‖ ^ (σ + α) := by positivity
-      calc _ ≤ _ := h3
-        _ ≤ C₁ * (M + H * (C₃ * M)) * (512 * ‖h‖ ^ (σ + α)) := by gcongr
-        _ = 512 * C₁ * (1 + H * C₃) * M * ‖h‖ ^ (σ + α) := by ring
-        _ ≤ _ := by linarith
-    · refine (abs_fwdDiff_three_le_of_le (β := σ + α) huA (by norm_num) (by linarith)
-        (by linarith) hh x).trans ?_
-      have hc : 0 < (1 + (1 / 96 : ℝ)⁻¹) ^ 3 := by positivity
-      have h6 : 0 ≤ (16 * C₃ + 512 * C₁ * (1 + H * C₃)) * M * ‖h‖ ^ (σ + α) := by positivity
-      generalize (1 + (1 / 96 : ℝ)⁻¹) ^ 3 = c at *
-      calc 8 * A * c * ‖h‖ ^ (σ + α) ≤ 8 * M * c * ‖h‖ ^ (σ + α) := by gcongr
-        _ = 8 * c * M * ‖h‖ ^ (σ + α) := by ring
-        _ ≤ _ := by linarith
+    linarith [hW x (ball_subset_ball (by norm_num) hx)]
+  rcases lt_or_ge ‖h‖ (1 / 96) with hh | hh
+  · have hn : ‖(8 : ℝ) • h‖ = 8 * ‖h‖ := by rw [norm_smul, Real.norm_ofNat]
+    have h3 := loc σ hσ0 hσ A F (C₃ * M) (1 / 8) K f u x hA hF (by positivity) (by norm_num)
+      (by linarith) hK hu huh hf (fun y hy ↦ rpow_mul_secondDiffSize_le hσ'.le hσ.le hW
+        (by norm_num) (by linarith) hy) ((8 : ℝ) • h) (by rw [hn]; linarith) 0
+      (mem_ball_self (by norm_num))
+    rw [fwdDiff_iter_comp_affine, smul_zero, add_zero, smul_smul, hn,
+      show (1 / 8 : ℝ) * 8 = 1 by norm_num, one_smul] at h3
+    have h4 : (8 * ‖h‖) ^ (σ + α) ≤ 512 * ‖h‖ ^ (σ + α) := by
+      rw [Real.mul_rpow (by norm_num) (norm_nonneg h)]
+      gcongr
+      calc (8 : ℝ) ^ (σ + α) ≤ 8 ^ (3 : ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+        _ = 512 := by norm_num
+    have h6 : 0 ≤ (16 * C₃ + 8 * (1 + (1 / 96)⁻¹) ^ 3) * M * ‖h‖ ^ (σ + α) := by positivity
+    calc _ ≤ _ := h3
+      _ ≤ C₁ * (M + H * (C₃ * M)) * (512 * ‖h‖ ^ (σ + α)) := by gcongr
+      _ = 512 * C₁ * (1 + H * C₃) * M * ‖h‖ ^ (σ + α) := by ring
+      _ ≤ _ := by linarith
+  · refine (abs_fwdDiff_three_le_of_le (β := σ + α) huA (by norm_num) (by linarith)
+      (by linarith) hh x).trans ?_
+    have h6 : 0 ≤ (16 * C₃ + 512 * C₁ * (1 + H * C₃)) * M * ‖h‖ ^ (σ + α) := by positivity
+    generalize (1 + (1 / 96 : ℝ)⁻¹) ^ 3 = c at *
+    calc _ ≤ 8 * M * c * ‖h‖ ^ (σ + α) := by gcongr; exact le_add_of_nonneg_right hF
+      _ = 8 * c * M * ‖h‖ ^ (σ + α) := by ring
+      _ ≤ _ := by linarith
 
 /-- **The Schauder estimate for translation invariant linear equations**
 `∫ δ(u, x, y) k(y) dy = f(x)` in `B_1`, with `k` comparable to `(2 − σ) |y|^{−d−σ}` and without any

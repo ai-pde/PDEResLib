@@ -95,9 +95,7 @@ theorem ae_exists_density_gt_of_partition_of_lt_one (htop : Bornology.IsBounded 
       exact this ▸ (hmeas k Q hQ).compl
   have hB : μ B = 0 := by
     by_contra h0
-    have hBtop : B ⊆ top := by
-      intro x hx
-      exact hEtop hx.1
+    have hBtop : B ⊆ top := fun x hx ↦ hEtop hx.1
     obtain ⟨K, hKB, hK, hKpos⟩ := hBm.exists_lt_isCompact_of_ne_top
       (htop.subset hBtop).measure_lt_top.ne (pos_iff_ne_zero.2 h0)
     have hKE : K ⊆ E := fun x hx ↦ (hKB hx).1
@@ -177,43 +175,44 @@ theorem corner_mem_parabolicDyadicCube (k : ℕ) (j : ℤ) (m : Fin d → ℤ) :
   · rw [neg_div, neg_neg, div_mul_cancel₀ _ (by positivity), Int.floor_intCast]
   · rw [PiLp.toLp_apply, div_mul_cancel₀ _ (by positivity), Int.floor_intCast]
 
+/-- The points `(−j 4⁻ᵏ, y)` at the final time lie in the cylinder of index `(k, j, m)`. -/
+theorem mk_mem_parabolicDyadicCube {k : ℕ} (j : ℤ) {m : Fin d → ℤ} {y : EuclideanSpace ℝ (Fin d)}
+    (hy : y ∈ dyadicCube k m) :
+    ((-(j : ℝ) / 4 ^ k, y) : ℝ × EuclideanSpace ℝ (Fin d)) ∈ parabolicDyadicCube k j m :=
+  ⟨⟨div_lt_div_of_pos_right (by linarith) (by positivity), le_rfl⟩, hy⟩
+
 /-- The cylinder of index `(k + n, j, m)` lies in that of index `(k, j / 4ⁿ, m / 2ⁿ)`. -/
 theorem parabolicDyadicCube_subset (k n : ℕ) (j : ℤ) (m : Fin d → ℤ) :
     parabolicDyadicCube (k + n) j m ⊆
       parabolicDyadicCube k (j / 4 ^ n) (fun i ↦ m i / 2 ^ n) := by
   intro p hp
   rw [mem_parabolicDyadicCube_iff] at hp ⊢
-  have key : ∀ (a : ℝ) (b : ℕ), 0 < b →
-      a * (b : ℝ) ^ k = a * (b : ℝ) ^ (k + n) / ((b ^ n : ℕ) : ℝ) := by
-    intro a b hb
-    rw [Nat.cast_pow, pow_add, ← mul_assoc, mul_div_cancel_right₀ _ (by positivity)]
-  refine ⟨?_, fun i ↦ ?_⟩
-  · have := key (-p.1) 4 (by norm_num)
-    simp only [Nat.cast_ofNat] at this
-    rw [this, Int.floor_div_natCast, hp.1]
-    push_cast; rfl
-  · have := key (p.2 i) 2 (by norm_num)
-    simp only [Nat.cast_ofNat] at this
-    rw [this, Int.floor_div_natCast, hp.2 i]
-    push_cast; rfl
+  have key (a : ℝ) (b : ℕ) (hb : 0 < b) :
+      ⌊a * (b : ℝ) ^ k⌋ = ⌊a * (b : ℝ) ^ (k + n)⌋ / (b : ℤ) ^ n := by
+    have h1 := Int.floor_div_natCast (a * (b : ℝ) ^ (k + n)) (b ^ n)
+    rw [← Nat.cast_pow b n, ← h1, Nat.cast_pow, pow_add, ← mul_assoc,
+      mul_div_cancel_right₀ _ (by positivity)]
+  simp only [← hp.1, ← hp.2]
+  exact ⟨mod_cast key (-p.1) 4 (by norm_num), fun i ↦ mod_cast key (p.2 i) 2 (by norm_num)⟩
+
+/-- The measure of a parabolic dyadic cylinder. -/
+theorem Parabolic.volume_parabolicDyadicCube (k : ℕ) (j : ℤ) (n : Fin d → ℤ) :
+    volume (parabolicDyadicCube k j n) = ENNReal.ofReal ((2 ^ k)⁻¹ ^ (d + 2)) := by
+  rw [parabolicDyadicCube, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioc,
+    volume_dyadicCube, show -(j : ℝ) / 4 ^ k - -((j : ℝ) + 1) / 4 ^ k = ((2 ^ k)⁻¹) ^ 2 by
+      rw [inv_pow, ← pow_mul, mul_comm k, pow_mul]; ring, ← ENNReal.ofReal_mul (by positivity),
+    add_comm d, pow_add]
 
 /-- The generation and index of a parabolic cylinder are determined by the set. -/
 theorem parabolicDyadicCube_injective {k k' : ℕ} {j j' : ℤ} {m m' : Fin d → ℤ}
     (h : parabolicDyadicCube k j m = parabolicDyadicCube k' j' m') :
     k = k' ∧ j = j' ∧ m = m' := by
   have hk : k = k' := by
-    have hne := (⟨_, corner_mem_parabolicDyadicCube k j m⟩ : (parabolicDyadicCube k j m).Nonempty)
-    unfold parabolicDyadicCube at h hne
-    have hI := ((Set.prod_eq_prod_iff_of_nonempty hne).1 h).1
-    have hlt : ∀ (k : ℕ) (j : ℤ), -((j : ℝ) + 1) / 4 ^ k < -(j : ℝ) / 4 ^ k := fun k j ↦
-      div_lt_div_of_pos_right (by linarith) (by positivity)
-    have h1 := csSup_Ioc (hlt k j) ▸ csSup_Ioc (hlt k' j') ▸ congrArg sSup hI
-    have h2 := csInf_Ioc (hlt k j) ▸ csInf_Ioc (hlt k' j') ▸ congrArg sInf hI
-    have e : ∀ (k : ℕ) (j : ℤ), (1 : ℝ) / 4 ^ k = -(j : ℝ) / 4 ^ k - -((j : ℝ) + 1) / 4 ^ k :=
-      fun k j ↦ by ring
-    have h3 : (1 : ℝ) / 4 ^ k = 1 / 4 ^ k' := by rw [e k j, e k' j', h1, h2]
-    rw [one_div, one_div, inv_inj] at h3
-    exact pow_right_injective₀ (by norm_num : (0 : ℝ) < 4) (by norm_num) h3
+    have h1 := congrArg volume h
+    rw [Parabolic.volume_parabolicDyadicCube, Parabolic.volume_parabolicDyadicCube,
+      ENNReal.ofReal_eq_ofReal_iff (by positivity) (by positivity),
+      pow_left_inj₀ (by positivity) (by positivity) (by omega), inv_inj] at h1
+    exact pow_right_injective₀ two_pos (by norm_num) h1
   subst hk
   exact ⟨rfl, index_eq_of_mem (corner_mem_parabolicDyadicCube k j m)
     (h ▸ corner_mem_parabolicDyadicCube k j m)⟩
@@ -260,6 +259,16 @@ theorem parabolicDyadicCube_subset_top {k : ℕ} {j : ℤ} {m : Fin d → ℤ} (
   funext i
   exact (Int.ediv_eq_zero_of_lt (hm i).1 (hm i).2).symm
 
+/-- The index of the parent of a cylinder of generation `k + 1` is in the range of generation `k`.
+-/
+theorem parent_index_mem {k : ℕ} {j : ℤ} {m : Fin d → ℤ} (hj : 0 ≤ j ∧ j < 4 ^ (k + 1))
+    (hm : ∀ i, 0 ≤ m i ∧ m i < 2 ^ (k + 1)) :
+    (0 ≤ j / 4 ∧ j / 4 < 4 ^ k) ∧ ∀ i, 0 ≤ m i / 2 ∧ m i / 2 < 2 ^ k := by
+  simp only [pow_succ, ← Int.ediv_lt_iff_lt_mul (by norm_num : (0 : ℤ) < 4),
+    ← Int.ediv_lt_iff_lt_mul (by norm_num : (0 : ℤ) < 2)] at hj hm
+  exact ⟨⟨Int.ediv_nonneg hj.1 (by norm_num), hj.2⟩,
+    fun i ↦ ⟨Int.ediv_nonneg (hm i).1 (by norm_num), (hm i).2⟩⟩
+
 /-- The cylinders of generation `k` cover `(−1, 0] × [0, 1)ᵈ`. -/
 theorem sUnion_parabolicCubes (k : ℕ) : ⋃₀ parabolicCubes d k = parabolicDyadicCube 0 0 0 := by
   refine subset_antisymm (Set.sUnion_subset ?_) fun p hp ↦ ?_
@@ -293,21 +302,8 @@ theorem measurableSet_parabolicDyadicCube (k : ℕ) (j : ℤ) (m : Fin d → ℤ
 /-- A parabolic cylinder has positive Lebesgue measure. -/
 theorem measure_parabolicDyadicCube_pos (k : ℕ) (j : ℤ) (m : Fin d → ℤ) :
     0 < volume (parabolicDyadicCube k j m) := by
-  set c : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 fun i ↦ (m i : ℝ) / 2 ^ k + 1 / 2 ^ k / 2
-  have hsub : Set.Ioo (-((j : ℝ) + 1) / 4 ^ k) (-(j : ℝ) / 4 ^ k) ×ˢ
-      Metric.ball c (1 / 2 ^ k / 2) ⊆ parabolicDyadicCube k j m := by
-    refine Set.prod_mono Set.Ioo_subset_Ioc_self fun y hy i ↦ ?_
-    have h := (PiLp.norm_apply_le (y - c) i).trans_lt (mem_ball_iff_norm.1 hy)
-    have hci : c.ofLp i = (m i : ℝ) / 2 ^ k + 1 / 2 ^ k / 2 := rfl
-    rw [WithLp.ofLp_sub, Pi.sub_apply, hci, Real.norm_eq_abs, abs_lt] at h
-    rw [dyadicInterval, Set.mem_Ico, add_div]
-    constructor <;> linarith
-  refine lt_of_lt_of_le ((isOpen_Ioo.prod Metric.isOpen_ball).measure_pos _ ?_) (measure_mono hsub)
-  refine ⟨(-(j : ℝ) / 4 ^ k - 1 / 4 ^ k / 2, c), ?_, Metric.mem_ball_self (by positivity)⟩
-  have e : -((j : ℝ) + 1) / 4 ^ k = -(j : ℝ) / 4 ^ k - 1 / 4 ^ k := by ring
-  have : (0 : ℝ) < 1 / 4 ^ k := by positivity
-  rw [Set.mem_Ioo, e]
-  constructor <;> linarith
+  rw [Parabolic.volume_parabolicDyadicCube]
+  exact ENNReal.ofReal_pos.2 (by positivity)
 
 /-- Two points of a cylinder of generation `k` are at distance `≤ (1 + √d) 2⁻ᵏ`. -/
 theorem dist_le_of_mem_parabolicDyadicCube {k : ℕ} {j : ℤ} {m : Fin d → ℤ}
@@ -373,10 +369,7 @@ def parabolicUnitCube (d : ℕ) : DyadicSystem (ℝ × EuclideanSpace ℝ (Fin d
   parent_mem := by
     rintro k _ ⟨j, m, hj, hm, rfl⟩
     rw [parabolicParent_parabolicDyadicCube]
-    refine ⟨j / 4, fun i ↦ m i / 2, ⟨Int.ediv_nonneg hj.1 (by norm_num), ?_⟩,
-      fun i ↦ ⟨Int.ediv_nonneg (hm i).1 (by norm_num), ?_⟩, rfl⟩
-    · rw [Int.ediv_lt_iff_lt_mul (by norm_num), ← pow_succ]; exact hj.2
-    · rw [Int.ediv_lt_iff_lt_mul (by norm_num), ← pow_succ]; exact (hm i).2
+    exact ⟨j / 4, fun i ↦ m i / 2, (parent_index_mem hj hm).1, (parent_index_mem hj hm).2, rfl⟩
   subset_parent := by
     rintro k _ ⟨j, m, -, -, rfl⟩
     rw [parabolicParent_parabolicDyadicCube]

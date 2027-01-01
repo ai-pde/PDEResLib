@@ -99,4 +99,12 @@ theorem IsWeakSolution.isWeakSupersolution (h : IsWeakSolution Ω A b f F u) :
     IsWeakSupersolution Ω A b f F u :=
   ⟨h.1, fun φ _ ↦ (h.2 φ).ge⟩
 
+/-- Ellipticity for the weak differential: `lam |Du|² ≤ Du(A ∇u)`. -/
+theorem IsEllipticCoeff.ae_mul_sq_le_weakFDeriv_apply {lam Lam : ℝ}
+    (hA : IsEllipticCoeff Ω lam Lam A) (u : E → ℝ) :
+    ∀ᵐ x ∂volume.restrict (Ω : Set E),
+      lam * ‖weakFDeriv volume Ω u x‖ ^ 2 ≤ weakFDeriv volume Ω u x (A x (weakGrad Ω u x)) := by
+  filter_upwards [hA.lower] with x hx
+  simpa only [real_inner_comm, inner_weakGrad, norm_weakGrad] using hx (weakGrad Ω u x)
+
 end EllipticRegularity

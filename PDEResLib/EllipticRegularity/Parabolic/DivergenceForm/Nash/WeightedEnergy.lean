@@ -1,5 +1,5 @@
-import Mathlib.Analysis.ODE.Gronwall
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.CauchyProblem.Comparison
+import PDEResLib.Toolkit.ODE.GronwallIntegral
 
 /-!
 # Energy estimates with exponential weights
@@ -74,6 +74,78 @@ theorem IsBoundedWeight.memLp_exp_mul {α : ℝ} {φ : EuclideanSpace ℝ (Fin d
     Real.norm_of_nonneg (Real.exp_nonneg _)]
   exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (abs_le.1 (hN x)).2) (norm_nonneg _)
 
+/-- The function `e^{2φ}` is bounded by `e^{2N}` if `|φ| ≤ N`, and its gradient `2 e^{2φ} ∇φ` by
+`2 e^{2N} α`. -/
+theorem IsBoundedWeight.exp_two_mul_bounds {α N : ℝ} {φ : EuclideanSpace ℝ (Fin d) → ℝ}
+    (h : IsBoundedWeight α φ) (hN : ∀ x, |φ x| ≤ N) (x : EuclideanSpace ℝ (Fin d)) :
+    Real.exp (2 * φ x) ≤ Real.exp (2 * N) ∧
+      fderiv ℝ (fun x ↦ Real.exp (2 * φ x)) x = (2 * Real.exp (2 * φ x)) • fderiv ℝ φ x ∧
+      ‖fderiv ℝ (fun x ↦ Real.exp (2 * φ x)) x‖ ≤ 2 * Real.exp (2 * N) * α := by
+  have h1 : Real.exp (2 * φ x) ≤ Real.exp (2 * N) :=
+    Real.exp_le_exp.2 (by linarith [(abs_le.1 (hN x)).2])
+  have h2 : fderiv ℝ (fun x ↦ Real.exp (2 * φ x)) x =
+      (2 * Real.exp (2 * φ x)) • fderiv ℝ φ x := by
+    rw [((h.contDiff.differentiable (by simp) x).hasFDerivAt.const_mul 2).exp.fderiv, smul_smul,
+      mul_comm]
+  refine ⟨h1, h2, ?_⟩
+  rw [h2, norm_smul, Real.norm_of_nonneg (by positivity)]
+  gcongr
+  exact h.norm_fderiv_le x
+
+/-- Continuity of the weighted norm of the positive part: `‖e^φ v₊‖₂ ≤ ‖e^φ w₊‖₂ + e^N ‖v − w‖₂`
+if `|φ| ≤ N`. -/
+theorem IsBoundedWeight.eLpNorm_exp_mul_posPart_le {α N : ℝ} {φ : EuclideanSpace ℝ (Fin d) → ℝ}
+    (h : IsBoundedWeight α φ) (hN : ∀ x, |φ x| ≤ N) {v w : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hv : MemLp v 2 volume) (hw : MemLp w 2 volume) :
+    eLpNorm (fun x ↦ Real.exp (φ x) * max (v x) 0) 2 volume ≤
+      eLpNorm (fun x ↦ Real.exp (φ x) * max (w x) 0) 2 volume +
+        ENNReal.ofReal (Real.exp N) * eLpNorm (fun x ↦ v x - w x) 2 volume := by
+  have h1 : (fun x ↦ Real.exp (φ x) * max (v x) 0) = (fun x ↦ Real.exp (φ x) * max (w x) 0) +
+      fun x ↦ Real.exp (φ x) * max (v x) 0 - Real.exp (φ x) * max (w x) 0 := by
+    ext x
+    simp
+  rw [h1]
+  refine (eLpNorm_add_le one_le_two).trans (add_le_add le_rfl
+    (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (((h.memLp_exp_mul hv.pos_part).sub
+      (h.memLp_exp_mul hw.pos_part)).aestronglyMeasurable) (.of_forall fun x ↦ ?_) 2))
+  rw [Pi.sub_apply, ← mul_sub, norm_mul, Real.norm_of_nonneg (Real.exp_nonneg _)]
+  exact mul_le_mul (Real.exp_le_exp.2 (abs_le.1 (hN x)).2) (abs_max_sub_max_le_abs _ _ _)
+    (norm_nonneg _) (Real.exp_nonneg _)
+
+/-- **Grönwall's inequality with a source**, for an integral inequality that holds outside a null
+set of times. -/
+theorem le_mul_exp_of_forall_le_add_integral_add {T₀ T₁ K : ℝ} {S : Set ℝ} {y m : ℝ → ℝ}
+    (hK : 0 ≤ K) (hS : ∀ᵐ t ∂volume.restrict (Ioo T₀ T₁), t ∈ S) (hST : S ⊆ Ioo T₀ T₁)
+    (hyi : IntegrableOn y (Ioo T₀ T₁)) (hmi : IntegrableOn m (Ioo T₀ T₁))
+    (h : ∀ t₁ ∈ S, ∀ t₂ ∈ S, t₁ ≤ t₂ →
+      y t₂ ≤ y t₁ + (∫ t in Ioc t₁ t₂, m t) + K * ∫ t in Ioc t₁ t₂, y t)
+    (hy0 : ∀ t, 0 ≤ y t) (hm0 : ∀ t, 0 ≤ m t) :
+    ∀ t₁ ∈ S, ∀ t₂ ∈ S, t₁ ≤ t₂ →
+      y t₂ ≤ (y t₁ + ∫ t in Ioo T₀ T₁, m t) * Real.exp (K * (t₂ - t₁)) := by
+  intro t₁ h1 t₂ h2 h12
+  have hsub {t : ℝ} (ht : t ≤ t₂) : Ioc t₁ t ⊆ Ioo T₀ T₁ := fun s hs ↦
+    ⟨(hST h1).1.trans hs.1, (hs.2.trans ht).trans_lt (hST h2).2⟩
+  -- the function that is zero at the exceptional times satisfies the inequality at all times
+  set z := S.indicator y
+  have hz : z =ᵐ[volume.restrict (Ioo T₀ T₁)] y := hS.mono fun t ht ↦ indicator_of_mem ht y
+  have key := le_mul_exp_of_le_add_integral_mul_const (φ := z) (β := fun _ ↦ K)
+    (C := y t₁ + ∫ t in Ioo T₀ T₁, m t) intervalIntegrable_const (.of_forall fun _ ↦ hK)
+    ((intervalIntegrable_iff_integrableOn_Ioc_of_le h12).2
+      (IntegrableOn.mono_set ((hyi.congr hz.symm).const_mul K) (hsub le_rfl)))
+    (fun t ht ↦ ?_) (right_mem_Icc.2 h12)
+  · simpa [z, h2, mul_comm] using key
+  have e : ∫ s in t₁..t, K * z s = K * ∫ s in Ioc t₁ t, y s := by
+    rw [intervalIntegral.integral_of_le ht.1, integral_const_mul]
+    exact congrArg _ (integral_congr_ae (ae_restrict_of_ae_restrict_of_subset (hsub ht.2) hz))
+  have h3 : 0 ≤ K * ∫ s in Ioc t₁ t, y s := mul_nonneg hK (integral_nonneg hy0)
+  rw [e]
+  by_cases htS : t ∈ S
+  · rw [show z t = y t from indicator_of_mem htS y]
+    linarith [h t₁ h1 t htS ht.1, setIntegral_mono_set hmi (.of_forall hm0)
+      (.of_forall (hsub ht.2))]
+  · rw [show z t = 0 from indicator_of_notMem htS y]
+    linarith [hy0 t₁, integral_nonneg (μ := volume.restrict (Ioo T₀ T₁)) hm0]
+
 /-- **Grönwall's inequality** for an integral inequality that holds outside a null set of times. -/
 theorem le_mul_exp_of_forall_le_add_integral {T₀ T₁ K : ℝ} {S : Set ℝ} {y : ℝ → ℝ} (hK : 0 ≤ K)
     (hS : ∀ᵐ t ∂volume.restrict (Ioo T₀ T₁), t ∈ S) (hST : S ⊆ Ioo T₀ T₁)
@@ -81,68 +153,30 @@ theorem le_mul_exp_of_forall_le_add_integral {T₀ T₁ K : ℝ} {S : Set ℝ} {
     (h : ∀ t₁ ∈ S, ∀ t₂ ∈ S, t₁ ≤ t₂ → y t₂ ≤ y t₁ + K * ∫ t in Ioc t₁ t₂, y t)
     (hy0 : ∀ t, 0 ≤ y t) :
     ∀ t₁ ∈ S, ∀ t₂ ∈ S, t₁ ≤ t₂ → y t₂ ≤ y t₁ * Real.exp (K * (t₂ - t₁)) := by
-  intro t₁ h1 t₂ h2 h12
-  have hsub : Icc t₁ t₂ ⊆ Ioo T₀ T₁ := fun t ht ↦
-    ⟨(hST h1).1.trans_le ht.1, ht.2.trans_lt (hST h2).2⟩
-  have hi : IntegrableOn y (Icc t₁ t₂) := hyi.mono_set hsub
-  set L : ℝ → ℝ := fun t ↦ y t₁ + K * ∫ s in t₁..t, y s with hL
-  have hLt {t : ℝ} (ht : t₁ ≤ t) : L t = y t₁ + K * ∫ s in Ioc t₁ t, y s := by
-    rw [hL]
-    simp only [intervalIntegral.integral_of_le ht]
-  have hcont : ContinuousOn L (Icc t₁ t₂) := by
-    refine continuousOn_const.add (continuousOn_const.mul ?_)
-    have := intervalIntegral.continuousOn_primitive_interval (μ := volume) (f := y) (a := t₁)
-      (b := t₂) (by rwa [uIcc_of_le h12])
-    rwa [uIcc_of_le h12] at this
-  -- increments of the right side
-  have hinc {r t : ℝ} (hr : t₁ ≤ r) (hrt : r ≤ t) (ht : t ≤ t₂) :
-      L t - L r = K * ∫ s in Ioc r t, y s := by
-    have j1 : IntervalIntegrable y volume t₁ r := (intervalIntegrable_iff_integrableOn_Icc_of_le
-      hr).2 (hi.mono_set (Icc_subset_Icc_right (hrt.trans ht)))
-    have j2 : IntervalIntegrable y volume r t := (intervalIntegrable_iff_integrableOn_Icc_of_le
-      hrt).2 (hi.mono_set (Icc_subset_Icc hr ht))
-    rw [← intervalIntegral.integral_of_le hrt]
-    simp only [hL]
-    rw [← intervalIntegral.integral_add_adjacent_intervals j1 j2]
-    ring
-  have hmono {r t : ℝ} (hr : t₁ ≤ r) (hrt : r ≤ t) (ht : t ≤ t₂) : L r ≤ L t := by
-    rw [← sub_nonneg, hinc hr hrt ht]
-    exact mul_nonneg hK (integral_nonneg hy0)
-  have hyL {t : ℝ} (ht : t ∈ S) (h1t : t₁ ≤ t) : y t ≤ L t := by
-    rw [hLt h1t]
-    exact h t₁ h1 t ht h1t
-  have hslope {r t : ℝ} (hr : t₁ ≤ r) (hrt : r ≤ t) (ht : t ≤ t₂) :
-      L t - L r ≤ K * L t * (t - r) := by
-    rw [hinc hr hrt ht, mul_assoc]
-    refine mul_le_mul_of_nonneg_left ?_ hK
-    have hs : Ioc r t ⊆ Ioo T₀ T₁ := fun s hs ↦ hsub ⟨hr.trans hs.1.le, hs.2.trans ht⟩
-    calc ∫ s in Ioc r t, y s ≤ ∫ _ in Ioc r t, L t := by
-          refine setIntegral_mono_ae_restrict (hyi.mono_set hs)
-            (integrableOn_const measure_Ioc_lt_top.ne) ?_
-          filter_upwards [ae_restrict_of_ae_restrict_of_subset hs hS,
-            ae_restrict_mem measurableSet_Ioc] with s h3 h4
-          exact (hyL h3 (hr.trans h4.1.le)).trans (hmono (hr.trans h4.1.le) h4.2 ht)
-      _ = L t * (t - r) := by
-          rw [setIntegral_const, Real.volume_real_Ioc_of_le hrt, smul_eq_mul, mul_comm]
-  have key := le_gronwallBound_of_liminf_deriv_right_le (f := L) (f' := fun t ↦ K * L t)
-    (δ := y t₁) (K := K) (ε := 0) hcont (fun r hr ρ hρ ↦ ?_) (by simp [hL])
-    (fun t _ ↦ by simp) t₂ (right_mem_Icc.2 h12)
-  · rw [gronwallBound_ε0] at key
-    exact (hyL h2 h12).trans key
-  · refine Eventually.frequently ?_
-    have h3 : Tendsto (fun t ↦ K * L t) (𝓝[>] r) (𝓝 (K * L r)) :=
-      ((hcont r ⟨hr.1, hr.2.le⟩).tendsto.mono_left (nhdsWithin_le_iff.2 (mem_of_superset
-        (Ioo_mem_nhdsGT hr.2) fun t ht ↦ ⟨hr.1.trans ht.1.le, ht.2.le⟩))).const_mul K
-    filter_upwards [h3.eventually (gt_mem_nhds hρ), Ioo_mem_nhdsGT hr.2] with t h4 h5
-    refine lt_of_le_of_lt ?_ h4
-    rw [inv_mul_le_iff₀ (sub_pos.2 h5.1), mul_comm]
-    exact hslope hr.1 h5.1.le h5.2.le
+  simpa using le_mul_exp_of_forall_le_add_integral_add (m := 0) hK hS hST hyi integrableOn_zero
+    (by simpa using h) hy0 fun _ ↦ le_rfl
 
 variable {T₀ T₁ lam Lam B α : ℝ}
   {A : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)}
   {u : ℝ × EuclideanSpace ℝ (Fin d) → ℝ}
   {Du : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ}
   {f φ : EuclideanSpace ℝ (Fin d) → ℝ}
+
+/-- **Young's inequality for the weighted energy**: if `|ℓ| ≤ α`, `|V| ≤ Lam |D|` and
+`lam |D|² ≤ D(V)`, then `lam/2 |D|² − 2 (Lam²/lam) α² w² ≤ D(V) + 2 w ℓ(V)` for `w ≥ 0`. -/
+private theorem sub_le_apply_add_two_mul_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {D ℓ : E →L[ℝ] ℝ} {V : E} {lam Lam α w : ℝ} (hlam : 0 < lam) (hw : 0 ≤ w) (hℓ : ‖ℓ‖ ≤ α)
+    (hV : ‖V‖ ≤ Lam * ‖D‖) (hD : lam * ‖D‖ ^ 2 ≤ D V) :
+    lam / 2 * ‖D‖ ^ 2 - 2 * (Lam ^ 2 / lam) * α ^ 2 * w ^ 2 ≤ D V + 2 * (w * ℓ V) := by
+  have h1 : |ℓ V| ≤ α * (Lam * ‖D‖) := (ℓ.le_of_opNorm_le hℓ V).trans
+    (mul_le_mul_of_nonneg_left hV ((norm_nonneg _).trans hℓ))
+  have h2 := mul_le_mul_of_nonneg_left (abs_le.1 h1).1 hw
+  have e : lam / 2 * ‖D‖ ^ 2 - 2 * (w * (α * (Lam * ‖D‖))) + 2 * (Lam ^ 2 / lam) * α ^ 2 * w ^ 2 =
+      lam / 2 * (‖D‖ - 2 * Lam * α * w / lam) ^ 2 := by
+    field_simp
+    ring
+  have h3 : 0 ≤ lam / 2 * (‖D‖ - 2 * Lam * α * w / lam) ^ 2 := by positivity
+  linarith
 
 /-- **The weighted energy inequality** with the gradient term:
 `∫ e^{2φ} u₊(t₂)² + lam ∫∫ e^{2φ} |∇u₊|² ≤ ∫ e^{2φ} u₊(t₁)² + 4 (Lam² / lam) α² ∫∫ e^{2φ} u₊²`. -/
@@ -161,39 +195,25 @@ theorem IsWeakSubsolution.exists_forall_weighted_energy_le
   obtain ⟨N, hN⟩ := hφ.exists_bound
   have hlam := hA.lam_pos
   have hα : 0 ≤ α := (norm_nonneg _).trans (hφ.norm_fderiv_le 0)
-  set η : EuclideanSpace ℝ (Fin d) → ℝ := fun x ↦ Real.exp (2 * φ x) with hη
+  set η : EuclideanSpace ℝ (Fin d) → ℝ := fun x ↦ Real.exp (2 * φ x)
   have hηs : ContDiff ℝ ∞ η := (contDiff_const.mul hφ.contDiff).exp
   have hη0 (x) : 0 < η x := Real.exp_pos _
-  have hηN (x) : η x ≤ Real.exp (2 * N) :=
-    Real.exp_le_exp.2 (by linarith [(abs_le.1 (hN x)).2])
-  have hDη (x) : fderiv ℝ η x = (2 * η x) • fderiv ℝ φ x := by
-    have h1 := ((hφ.contDiff.differentiable (by simp) x).hasFDerivAt.const_mul 2).exp
-    rw [h1.fderiv, smul_smul, mul_comm]
-  have hηD (x) : ‖fderiv ℝ η x‖ ≤ 2 * Real.exp (2 * N) * α := by
-    rw [hDη, norm_smul, Real.norm_of_nonneg (by have := hη0 x; positivity)]
-    gcongr
-    · exact hηN x
-    · exact hφ.norm_fderiv_le x
+  have hηN (x) : η x ≤ Real.exp (2 * N) := (hφ.exp_two_mul_bounds hN x).1
+  have hDη (x) : fderiv ℝ η x = (2 * η x) • fderiv ℝ φ x := (hφ.exp_two_mul_bounds hN x).2.1
   have hw := h.1.posPart
   have hi : IntegrableOn (fun z ↦ max (u z) 0 ^ 2) (Ioo T₀ T₁ ×ˢ univ) := hw.memLp.integrable_sq
+  have hηb {g : ℝ × EuclideanSpace ℝ (Fin d) → ℝ} (hg : IntegrableOn g (Ioo T₀ T₁ ×ˢ univ) volume) :
+      IntegrableOn (fun z ↦ η z.2 * g z) (Ioo T₀ T₁ ×ˢ univ) :=
+    Integrable.bdd_mul hg (hηs.continuous.comp continuous_snd).aestronglyMeasurable
+      (.of_forall fun z ↦ (Real.norm_of_nonneg (hη0 z.2).le).trans_le (hηN z.2))
   have hηi : IntegrableOn (fun z ↦ η z.2 * max (u z) 0 ^ 2) (Ioo T₀ T₁ ×ˢ univ)
-      (volume.prod volume) :=
-    Integrable.bdd_mul hi (hηs.continuous.comp continuous_snd).aestronglyMeasurable
-      (.of_forall fun z ↦ by
-        rw [Real.norm_of_nonneg (hη0 z.2).le]
-        exact hηN z.2)
+      (volume.prod volume) := hηb hi
   obtain ⟨hK, S, hS, hST, -, hle⟩ := h.exists_forall_weighted_slice_le hA hw
     (H := fun y ↦ max y 0 ^ 2 / 2) (fun z ↦ le_max_right _ _)
     (fun z y ↦ by simpa using half_posPart_sq_add_le 0 (u z) y) (hi.div_const 2) hηs
-    (fun x ↦ (hη0 x).le) hηN hηD
-  have hDi : IntegrableOn (fun z ↦ ‖{z | 0 < u z}.indicator Du z‖ ^ 2) (Ioo T₀ T₁ ×ˢ univ) :=
-    hw.memLp_deriv.norm.integrable_sq
+    (fun x ↦ (hη0 x).le) hηN fun x ↦ (hφ.exp_two_mul_bounds hN x).2.2
   have hηDi : IntegrableOn (fun z ↦ η z.2 * ‖{z | 0 < u z}.indicator Du z‖ ^ 2)
-      (Ioo T₀ T₁ ×ˢ univ) :=
-    Integrable.bdd_mul hDi (hηs.continuous.comp continuous_snd).aestronglyMeasurable
-      (.of_forall fun z ↦ by
-        rw [Real.norm_of_nonneg (hη0 z.2).le]
-        exact hηN z.2)
+      (Ioo T₀ T₁ ×ˢ univ) := hηb hw.memLp_deriv.norm.integrable_sq
   refine ⟨?_, hηDi, S, hS, hST, fun t₁ h1 t₂ h2 h12 ↦ ?_⟩
   · have := hηi
     rw [IntegrableOn, ← Measure.prod_restrict, Measure.restrict_univ] at this
@@ -210,36 +230,17 @@ theorem IsWeakSubsolution.exists_forall_weighted_energy_le
     refine setIntegral_mono_ae_restrict (IntegrableOn.mono_set (Integrable.sub (hηDi.const_mul _)
       (Integrable.const_mul hηi _)) hsub)
       (hK.mono_set hsub) ?_
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hA.lower,
+    filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hA.ae_mul_sq_le_apply,
       ae_restrict_of_ae_restrict_of_subset hsub hA.upper] with z hz hz'
-    have h5 := hz (gradOf (Du z))
-    rw [real_inner_comm, inner_gradOf, norm_gradOf] at h5
     by_cases h6 : 0 < u z
     · rw [indicator_of_mem (show z ∈ {z | 0 < u z} from h6), max_eq_left h6.le]
       simp only [Pi.zero_apply, map_zero, zero_mul, add_zero, add_apply, smul_apply, smul_eq_mul,
         hDη]
-      set g := ‖Du z‖
-      set F := A z (gradOf (Du z))
-      have h7 : |fderiv ℝ φ z.2 F| ≤ α * (Lam * g) := by
-        rw [← Real.norm_eq_abs]
-        refine (ContinuousLinearMap.le_of_opNorm_le _ (hφ.norm_fderiv_le _) _).trans ?_
-        refine mul_le_mul_of_nonneg_left ?_ hα
-        simpa only [norm_gradOf] using ContinuousLinearMap.le_of_opNorm_le _ hz' (gradOf (Du z))
-      have h8 : -(u z * (α * (Lam * g))) ≤ u z * fderiv ℝ φ z.2 F := by
-        rw [← mul_neg]
-        exact mul_le_mul_of_nonneg_left (abs_le.1 h7).1 h6.le
-      have h9 : 0 ≤ lam / 2 * g ^ 2 - 2 * (u z * (α * (Lam * g))) +
-          2 * (Lam ^ 2 / lam) * α ^ 2 * u z ^ 2 := by
-        have e : lam / 2 * g ^ 2 - 2 * (u z * (α * (Lam * g))) +
-            2 * (Lam ^ 2 / lam) * α ^ 2 * u z ^ 2 =
-            lam / 2 * (g - 2 * Lam * α * u z / lam) ^ 2 := by
-          field_simp
-          ring
-        rw [e]
-        positivity
-      have h10 : 0 ≤ η z.2 * (Du z F + 2 * (u z * fderiv ℝ φ z.2 F) - lam / 2 * g ^ 2 +
-          2 * (Lam ^ 2 / lam) * α ^ 2 * u z ^ 2) := mul_nonneg (hη0 _).le (by linarith)
-      linarith
+      have h7 := (A z).le_of_opNorm_le hz' (gradOf (Du z))
+      have h8 := hz (Du z)
+      rw [norm_gradOf] at h7
+      linarith [mul_le_mul_of_nonneg_left (sub_le_apply_add_two_mul_apply hlam h6.le
+        (hφ.norm_fderiv_le z.2) h7 h8) (hη0 z.2).le]
     · rw [indicator_of_notMem (show z ∉ {z | 0 < u z} from h6), max_eq_right (not_lt.1 h6)]
       simp
   have h5 : ∫ z in Ioc t₁ t₂ ×ˢ univ, η z.2 * max (u z) 0 ^ 2 =
@@ -279,10 +280,8 @@ theorem eLpNorm_exp_mul_posPart_sq {w : EuclideanSpace ℝ (Fin d) → ℝ}
     rw [mul_pow, ← Real.exp_natCast_mul]
     norm_num
   simp only [e]
-  rw [eLpNorm_two_sq h1.aestronglyMeasurable,
-    ofReal_integral_eq_lintegral_ofReal h1.integrable_sq (.of_forall fun x ↦ sq_nonneg _)]
-  refine lintegral_congr fun x ↦ ?_
-  rw [Real.eNorm_of_nonneg (by positivity), ENNReal.ofReal_pow (by positivity)]
+  rw [L2Convergence.integral_sq_eq_sq_toReal_eLpNorm_two h1,
+    ENNReal.ofReal_pow ENNReal.toReal_nonneg, ENNReal.ofReal_toReal h1.eLpNorm_ne_top]
 
 /-- The weighted norm of the positive part of a subsolution at almost every time. -/
 theorem IsWeakSubsolution.ae_eLpNorm_exp_mul_posPart_le
@@ -328,22 +327,7 @@ theorem IsWeakSubsolution.ae_eLpNorm_exp_mul_posPart_le
     have h5 : 0 ≤ 2 * (Lam ^ 2 / lam) * α ^ 2 := by positivity
     push_cast
     nlinarith
-  refine h4.trans (mul_le_mul_right ?_ c)
-  have hd := h1.1.2.sub hf
-  have h6 : eLpNorm (fun x ↦ Real.exp (φ x) * max (u (t₁, x)) 0 - Real.exp (φ x) * max (f x) 0)
-      2 volume ≤ ENNReal.ofReal (Real.exp N) * eLpNorm (fun x ↦ u (t₁, x) - f x) 2 volume := by
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (((hφ.memLp_exp_mul h1.1.2.pos_part).sub
-      (hφ.memLp_exp_mul hf.pos_part)).aestronglyMeasurable) (.of_forall fun x ↦ ?_) 2
-    rw [Pi.sub_apply, ← mul_sub, norm_mul, Real.norm_of_nonneg (Real.exp_nonneg _)]
-    exact mul_le_mul (Real.exp_le_exp.2 (abs_le.1 (hN x)).2) (abs_max_sub_max_le_abs _ _ _)
-      (norm_nonneg _) (Real.exp_nonneg _)
-  have e2 : (fun x ↦ Real.exp (φ x) * max (u (t₁, x)) 0) =
-      (fun x ↦ Real.exp (φ x) * max (f x) 0) +
-        fun x ↦ Real.exp (φ x) * max (u (t₁, x)) 0 - Real.exp (φ x) * max (f x) 0 := by
-    ext x
-    simp
-  rw [e2]
-  exact (eLpNorm_add_le one_le_two).trans (add_le_add le_rfl h6)
+  exact h4.trans (mul_le_mul_right (hφ.eLpNorm_exp_mul_posPart_le hN h1.1.2 hf) c)
 
 /-- **The weighted energy estimate**: `‖e^φ u(t)‖₂ ≤ exp(2 (Lam² / lam) α² (t − T₀)) ‖e^φ f‖₂` for
 the solution with initial value `f`, at almost every time. -/

@@ -122,6 +122,7 @@ import PDEResLib.EllipticRegularity.Foundations.Mechanisms.ForwardDecay
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Harnack
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Holder
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Iteration
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.LocalMaximum
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.LpComparison
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.WeightedAbsorption
 import PDEResLib.EllipticRegularity.Foundations.Tail.Fractional

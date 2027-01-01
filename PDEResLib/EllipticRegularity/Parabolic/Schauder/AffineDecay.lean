@@ -40,32 +40,18 @@ local notation "𝔼" d => EuclideanSpace ℝ (Fin d)
 theorem eLpNorm_two_avgMeasure_cylinder {G : Type*} [NormedAddCommGroup G] (g : ℝ × (𝔼 d) → G)
     (z : ℝ × 𝔼 d) {r : ℝ} (hr : 0 < r) :
     eLpNorm g 2 ((parabolic d).avgMeasure z r) =
-      volume (cylinder z r) ^ (-(1 / 2 : ℝ)) * eLpNorm g 2 (volume.restrict (cylinder z r)) := by
-  change eLpNorm g 2 ((volume (cylinder z r))⁻¹ • volume.restrict (cylinder z r)) = _
-  have h : volume (cylinder z r) ≠ ⊤ := by
-    rw [volume_cylinder z hr]
-    exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne
-  rw [eLpNorm_smul_measure_of_ne_zero (ENNReal.inv_ne_zero.2 h), smul_eq_mul, ENNReal.inv_rpow,
-    ENNReal.rpow_neg]
-  simp
+      volume (cylinder z r) ^ (-(1 / 2 : ℝ)) * eLpNorm g 2 (volume.restrict (cylinder z r)) :=
+  CylinderGeometry.eLpNorm_two_avgMeasure_eq g z hr
 
 /-- The volume of the cylinder with half the radius, to the power `−1/2`. -/
 theorem volume_cylinder_half_rpow (z : ℝ × 𝔼 d) {r : ℝ} (hr : 0 < r) :
     volume (cylinder z (r / 2)) ^ (-(1 / 2 : ℝ)) =
       ENNReal.ofReal √(2 ^ ((d : ℕ) + 2)) * volume (cylinder z r) ^ (-(1 / 2 : ℝ)) := by
-  have h1 : volume (cylinder z r) =
-      ENNReal.ofReal (2 ^ ((d : ℕ) + 2)) * volume (cylinder z (r / 2)) := by
-    rw [volume_cylinder z hr, volume_cylinder z (half_pos hr), ← mul_assoc,
-      ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
-    congr 3
-    ring
-  have h2 : (0 : ℝ) < 2 ^ ((d : ℕ) + 2) := by positivity
-  have h3 : volume (cylinder z (r / 2)) ≠ ⊤ := by
-    rw [volume_cylinder z (half_pos hr)]
-    exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne
-  rw [h1, ENNReal.mul_rpow_of_ne_top ENNReal.ofReal_ne_top h3, ← mul_assoc,
-    ENNReal.ofReal_rpow_of_pos h2, ← ENNReal.ofReal_mul (by positivity), Real.sqrt_eq_rpow,
-    ← Real.rpow_add h2, add_neg_cancel, Real.rpow_zero, ENNReal.ofReal_one, one_mul]
+  have h := CylinderGeometry.measure_cyl_half_rpow (G := parabolic d) z hr
+  change _ = ENNReal.ofReal √(2 ^ (((d : ℕ) : ℝ) + 2)) * _ at h
+  have h1 : (2 : ℝ) ^ (((d : ℕ) : ℝ) + 2) = 2 ^ ((d : ℕ) + 2) := by
+    exact_mod_cast Real.rpow_natCast 2 ((d : ℕ) + 2)
+  rwa [h1] at h
 
 /-- **Local boundedness** of solutions with constant coefficients, in terms of the `L²` average. -/
 theorem exists_ae_abs_le_of_avgMeasure (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam : ℝ) :
@@ -76,11 +62,8 @@ theorem exists_ae_abs_le_of_avgMeasure (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (
       ∀ᵐ y ∂volume.restrict (cylinder z (ρ / 2)), |h y| ≤ C * N := by
   obtain ⟨C, hC, hbd⟩ := exists_ae_abs_le_of_isWeakSolution d hlam Lam 0
   refine ⟨C, hC, fun A₀ z ρ N h Dh hlow hup hρ0 hN hh hhN ↦ ?_⟩
-  have hA₀ : IsEllipticCoeff (timeCylinder (z.1 - ρ ^ 2) z.1 (openBall z.2 ρ)) lam Lam 0
-      (fun _ ↦ A₀) 0 :=
-    ⟨hlam, aestronglyMeasurable_const, ae_of_all _ fun _ ↦ hlow, ae_of_all _ fun _ ↦ hup,
-      aestronglyMeasurable_const, ae_of_all _ fun _ ↦ by simp, le_rfl⟩
-  have h1 := hbd _ _ _ _ _ h Dh 0 hh hA₀ z ρ hρ0 le_rfl le_rfl Subset.rfl (by simp)
+  have h1 := hbd _ _ _ _ _ h Dh 0 hh (isEllipticCoeff_const hlam hlow hup _) z ρ hρ0 le_rfl le_rfl
+    Subset.rfl (by simp)
   have h2 : ((⨍⁻ y' in cylinder z ρ, ENNReal.ofReal (h y' ^ 2)) ^ (1 / 2 : ℝ)).toReal ≤
       N := by
     refine ENNReal.toReal_le_of_le_ofReal hN (le_trans (le_of_eq ?_) hhN)
@@ -109,49 +92,35 @@ theorem exists_affine_approx_of_isWeakSolution (d : ℕ+) {lam : ℝ} (hlam : 0 
           |h y - (c + l (y.2 - z.2))| ≤ C * N * θ ^ 2 := by
   obtain ⟨C, hC, happ⟩ := exists_parabPoly_approx_of_isWeakSolution (E := 𝔼 d) hlam
     (le_max_right Lam 0)
-  obtain ⟨K, hK, hcoef⟩ := exists_parabolic_coeff_le (d : ℕ) (s := ⊤) le_top
+  obtain ⟨K, hK, hcoef⟩ := exists_parabPoly_coeff_le_of_ae_abs_le d
   refine ⟨C + 1536 * K * (1 + C), by positivity,
     fun A₀ z r N h Dh hlow hup hr hN hh hb ↦ ?_⟩
   obtain ⟨c, l, B, hB, hp⟩ := happ A₀ z r N h Dh hlow (hup.trans (le_max_left _ _)) hr hN hh hb
-  set a := hessianTrace A₀ B with ha
+  set a := hessianTrace A₀ B
   refine ⟨c, l, fun θ hθ hθ1 ↦ ?_⟩
-  set ρ := 1 / 32 * r with hρ
-  have hρ0 : 0 < ρ := by positivity
-  have hsub : cylinder z ρ ⊆ cylinder z r :=
-    cylinder_subset_cylinder z hρ0.le (by rw [hρ]; linarith)
   -- the coefficients of degree two
-  have h1 : ∀ᵐ y ∂volume.restrict (cylinder z ρ), |parabPoly z c l B a y| ≤ (1 + C) * N := by
-    filter_upwards [hp (1 / 32) (by norm_num) le_rfl,
-      ae_restrict_of_ae_restrict_of_subset hsub hb] with y h2 h3
-    have h4 := abs_sub (h y) (h y - parabPoly z c l B a y)
-    rw [sub_sub_cancel] at h4
-    have h5 : C * N * (1 / 32) ^ 3 ≤ C * N * 1 := by gcongr; norm_num
-    linarith
-  have h2 := (hcoef z ρ c a l B hρ0 hB).trans (mul_le_mul_right
-    ((eLpNorm_top_avgMeasure_le_iff hρ0 (by positivity)
-      continuous_parabPoly.aestronglyMeasurable).2 h1) _)
-  rw [← ENNReal.ofReal_mul hK.le, ENNReal.ofReal_le_ofReal_iff (by positivity)] at h2
-  have hB1 : ρ ^ 2 * ‖B‖ ≤ K * ((1 + C) * N) :=
-    ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_left _ _))).trans h2
-  have ha1 : ρ ^ 2 * |a| ≤ K * ((1 + C) * N) := (le_max_right _ _).trans h2
+  obtain ⟨-, -, hB1, ha1⟩ := hcoef z (1 / 32 * r) ((1 + C) * N) c a l B (by positivity)
+    (by positivity) hB (by
+      filter_upwards [hp (1 / 32) (by norm_num) le_rfl, ae_restrict_of_ae_restrict_of_subset
+        (cylinder_subset_cylinder z (by positivity) (by linarith)) hb] with y h2 h3
+      have h4 := abs_sub (h y) (h y - parabPoly z c l B a y)
+      rw [sub_sub_cancel] at h4
+      linarith [mul_nonneg hC.le hN])
   filter_upwards [hp θ hθ hθ1, ae_restrict_mem (measurableSet_cylinder z (θ * r))] with y h3 hy
   have h4 : ‖y.2 - z.2‖ ≤ θ * r := (mem_ball_iff_norm.1 hy.2).le
   have h5 : |y.1 - z.1| ≤ (θ * r) ^ 2 :=
     abs_le.2 ⟨by linarith [hy.1.1], by linarith [hy.1.2, sq_nonneg (θ * r)]⟩
-  have hθr : (θ * r) ^ 2 = 1024 * θ ^ 2 * ρ ^ 2 := by rw [hρ]; ring
   have h6 : |1 / 2 * B (y.2 - z.2) (y.2 - z.2)| ≤ 512 * θ ^ 2 * (K * ((1 + C) * N)) := by
-    have h7 : |B (y.2 - z.2) (y.2 - z.2)| ≤ ‖B‖ * (θ * r) ^ 2 := by
-      refine (B.le_opNorm₂ _ _).trans ?_
-      rw [mul_assoc, sq]
-      gcongr
     rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
-    calc 1 / 2 * |B (y.2 - z.2) (y.2 - z.2)| ≤ 1 / 2 * (‖B‖ * (θ * r) ^ 2) := by gcongr
-      _ = 512 * θ ^ 2 * (ρ ^ 2 * ‖B‖) := by rw [hθr]; ring
+    calc 1 / 2 * |B (y.2 - z.2) (y.2 - z.2)| ≤ 1 / 2 * (‖B‖ * (θ * r) * (θ * r)) := by
+          gcongr
+          exact (B.le_opNorm₂ _ _).trans (by gcongr)
+      _ = 512 * θ ^ 2 * ((1 / 32 * r) ^ 2 * ‖B‖) := by ring
       _ ≤ _ := by gcongr
   have h7 : |a * (y.1 - z.1)| ≤ 1024 * θ ^ 2 * (K * ((1 + C) * N)) := by
     rw [abs_mul]
     calc |a| * |y.1 - z.1| ≤ |a| * (θ * r) ^ 2 := by gcongr
-      _ = 1024 * θ ^ 2 * (ρ ^ 2 * |a|) := by rw [hθr]; ring
+      _ = 1024 * θ ^ 2 * ((1 / 32 * r) ^ 2 * |a|) := by ring
       _ ≤ _ := by gcongr
   have h8 : h y - (c + l (y.2 - z.2)) = (h y - parabPoly z c l B a y) +
       1 / 2 * B (y.2 - z.2) (y.2 - z.2) + a * (y.1 - z.1) := by
@@ -177,23 +146,8 @@ theorem IsWeakSolution.sub_of_memLp {E : Type*} [NormedAddCommGroup E] [InnerPro
     (hF : MemLp F 2 (volume.restrict (timeCylinder T₀ T₁ Ω)))
     (hf' : MemLp f' 2 (volume.restrict (timeCylinder T₀ T₁ Ω)))
     (hF' : MemLp F' 2 (volume.restrict (timeCylinder T₀ T₁ Ω))) :
-    IsWeakSolution T₀ T₁ Ω A b (f - f') (F - F') (u - v) (Du - Dv) := by
-  have e1 : u - v = fun z ↦ u z + -1 * v z := by
-    ext z
-    simp [sub_eq_add_neg]
-  have e2 : Du - Dv = fun z ↦ Du z + (-1 : ℝ) • Dv z := by
-    ext z : 1
-    rw [Pi.sub_apply]
-    module
-  rw [e1, e2]
-  refine ⟨hu.1.add_const_mul hv.1 (-1), fun φ ↦ ?_⟩
-  rw [weakForm_add_const_mul hu.1 hv.1 hA, hu.2 φ, hv.2 φ, neg_one_mul, ← sub_eq_add_neg,
-    dataForm, dataForm, dataForm, ← integral_sub (integrable_dataForm hf hF φ)
-      (integrable_dataForm hf' hF' φ)]
-  refine integral_congr_ae (.of_forall fun z ↦ ?_)
-  have e3 : ((0 : ℝ), F z - F' z) = (0, F z) - (0, F' z) := by simp
-  simp only [Pi.sub_apply, e3, map_sub]
-  ring
+    IsWeakSolution T₀ T₁ Ω A b (f - f') (F - F') (u - v) (Du - Dv) :=
+  hu.sub_of_integrable hv hA (integrable_dataForm hf hF) (integrable_dataForm hf' hF')
 
 /-- **A constant vector does not change the equation** when it is subtracted from `F`. -/
 theorem IsWeakSolution.sub_const_flux {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -239,8 +193,8 @@ theorem IsWeakSolution.sub_spaceAffine {z : ℝ × 𝔼 d} {r lam Lam B : ℝ}
     IsWeakSolution (z.1 - r ^ 2) z.1 (openBall z.2 r) A b (fun y ↦ f y - l (b y))
       (fun y ↦ F y - A y (gradOf l) - V) (fun y ↦ u y - (c + l (y.2 - z.2)))
       (fun y ↦ Du y - l) := by
-  set Q := timeCylinder (z.1 - r ^ 2) z.1 (openBall z.2 r) with hQ
-  have hfin : IsFiniteMeasure (volume.restrict (Q : Set (ℝ × 𝔼 d))) :=
+  have hfin : IsFiniteMeasure (volume.restrict
+      (timeCylinder (z.1 - r ^ 2) z.1 (openBall z.2 r) : Set (ℝ × 𝔼 d))) :=
     isFiniteMeasure_restrict.2 (volume_cylinder_ne_top _ _ _ _)
   have h1 : IsWeakSolution (z.1 - r ^ 2) z.1 (openBall z.2 r)
       (fun _ ↦ ContinuousLinearMap.id ℝ (𝔼 d)) 0 0 0 (fun y ↦ c + l (y.2 - z.2)) fun _ ↦ l := by
@@ -249,43 +203,91 @@ theorem IsWeakSolution.sub_spaceAffine {z : ℝ × 𝔼 d} {r lam Lam B : ℝ}
     have h3 : parabPoly z c l 0 0 = fun y ↦ c + l (y.2 - z.2) := by
       ext y
       simp [parabPoly, quadPoly]
-    have h4 : spaceFDeriv (fun y : ℝ × 𝔼 d ↦ c + l (y.2 - z.2)) = fun _ ↦ l :=
-      funext fun y ↦ spaceFDeriv_spaceAffine z y c l
-    have h5 : (fun _ : ℝ × 𝔼 d ↦ (0 : ℝ) - hessianTrace (ContinuousLinearMap.id ℝ (𝔼 d)) 0) =
-        0 := by
-      ext y
-      simp [hessianTrace]
-    rwa [h3, h4, h5] at h2
-  have hid : IsEllipticCoeff Q 1 1 0 (fun _ ↦ ContinuousLinearMap.id ℝ (𝔼 d)) 0 :=
-    ⟨one_pos, aestronglyMeasurable_const, ae_of_all _ fun _ ξ ↦ by simp,
-      ae_of_all _ fun _ ↦ ContinuousLinearMap.norm_id_le, aestronglyMeasurable_const,
-      ae_of_all _ fun _ ↦ by simp, le_rfl⟩
-  have h2 := h1.change_coeff hid hA MemLp.zero MemLp.zero
-  have mb : MemLp (fun y ↦ l (b y)) 2 (volume.restrict (Q : Set (ℝ × 𝔼 d))) := h1.1.memLp_drift hA
-  have mA : MemLp (fun y ↦ A y (gradOf l)) 2 (volume.restrict (Q : Set (ℝ × 𝔼 d))) :=
-    h1.1.memLp_flux hA
-  have mV : ∀ V : 𝔼 d, MemLp (fun _ ↦ V) 2 (volume.restrict (Q : Set (ℝ × 𝔼 d))) := fun V ↦
-    memLp_const V
-  have e1 : (fun y ↦ (0 : ℝ × (𝔼 d) → ℝ) y - l ((0 : ℝ × (𝔼 d) → 𝔼 d) y - b y)) =
-      fun y ↦ l (b y) := by
+    rw [h3, funext fun y ↦ spaceFDeriv_spaceAffine z y c l] at h2
+    convert h2 using 1
     ext y
-    simp
-  have e2 : (fun y ↦ (0 : ℝ × (𝔼 d) → 𝔼 d) y -
-      (ContinuousLinearMap.id ℝ (𝔼 d) - A y) (gradOf l)) = fun y ↦ A y (gradOf l) - gradOf l := by
-    ext y : 1
-    simp
-  rw [e1, e2] at h2
-  have h3 := (hu.sub_of_memLp h2 hA hf hF mb (mA.sub (mV _))).sub_const_flux (hf.sub mb)
-    (hF.sub (mA.sub (mV _))) (gradOf l + V)
-  have e3 : (fun y ↦ (F - fun y ↦ A y (gradOf l) - gradOf l) y - (gradOf l + V)) =
-      fun y ↦ F y - A y (gradOf l) - V := by
-    ext y : 1
-    rw [Pi.sub_apply]
-    abel
-  rw [e3] at h3
-  exact h3
+    simp [hessianTrace]
+  have h2 := h1.change_coeff (isEllipticCoeff_const one_pos (by simp)
+    ContinuousLinearMap.norm_id_le _) hA MemLp.zero MemLp.zero
+  have h3 : IsWeakSolution (z.1 - r ^ 2) z.1 (openBall z.2 r) A b (fun y ↦ l (b y))
+      (fun y ↦ A y (gradOf l) - gradOf l) (fun y ↦ c + l (y.2 - z.2)) fun _ ↦ l := by
+    simpa using h2
+  have mb := h1.1.memLp_drift hA
+  have mF := (h1.1.memLp_flux hA).sub (memLp_const (gradOf l))
+  convert (hu.sub_of_memLp h3 hA hf hF mb mF).sub_const_flux (hf.sub mb) (hF.sub mF)
+    (gradOf l + V) using 1
+  ext y : 1
+  simp only [Pi.sub_apply]
+  abel
 
 /-! ### One step -/
+
+/-- **Comparison on the half cylinder**: if `|A − A₀| ≤ ω` in `Q_r(z)`, then the average over
+`Q_{r/2}(z)` of the distance of a weak solution `w` to a solution of `∂ₜh = ∇·(A₀ ∇h)` is at most
+`C ((ω + B r) ‖w‖ + r (‖F‖ + r ‖f‖))`, with the averages over `Q_r(z)`. -/
+private theorem exists_comparison_half (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam κ : ℝ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (z : ℝ × 𝔼 d) (r : ℝ) (A : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d)
+      (A₀ : (𝔼 d) →L[ℝ] 𝔼 d) (b F : ℝ × (𝔼 d) → 𝔼 d) (f w : ℝ × (𝔼 d) → ℝ)
+      (Dw : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] ℝ) (B ω : ℝ), 0 < r →
+      IsWeakSolution (z.1 - r ^ 2) z.1 (openBall z.2 r) A b f F w Dw →
+      IsEllipticCoeff (timeCylinder (z.1 - r ^ 2) z.1 (openBall z.2 r)) lam Lam B A b →
+      (∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A₀ ξ) ξ) → ‖A₀‖ ≤ Lam →
+      (∀ᵐ y ∂volume.restrict (cylinder z r), ‖A y - A₀‖ ≤ ω) → 0 ≤ ω → ω + B * r ≤ κ →
+      MemLp f 2 (volume.restrict (cylinder z r)) → MemLp F 2 (volume.restrict (cylinder z r)) →
+      ∃ h Dh, IsWeakSolution (z.1 - (r / 2) ^ 2) z.1 (openBall z.2 (r / 2)) (fun _ ↦ A₀) 0 0 0 h
+          Dh ∧ eLpNorm (w - h) 2 ((parabolic d).avgMeasure z (r / 2)) ≤ ENNReal.ofReal C *
+        (ENNReal.ofReal (ω + B * r) * eLpNorm w 2 ((parabolic d).avgMeasure z r) +
+          ENNReal.ofReal r * (eLpNorm F 2 ((parabolic d).avgMeasure z r) +
+            ENNReal.ofReal r * eLpNorm f 2 ((parabolic d).avgMeasure z r))) := by
+  obtain ⟨C₁, hC₁, hcacc⟩ := exists_eLpNorm_deriv_le d hlam Lam κ
+  obtain ⟨C₂, hC₂, hcomp⟩ := exists_parabolic_comparison d hlam
+  set C := C₂ * (1 + C₁ + C₁ * |κ|)
+  have hC : 0 < C := by positivity
+  refine ⟨√(2 ^ ((d : ℕ) + 2)) * C, by positivity,
+    fun z r A A₀ b F f w Dw B ω hr hw hA hlow hup hω hω0 hκ hf hF ↦ ?_⟩
+  have hB0 := hA.bound_nonneg
+  have hρr : r / 2 ≤ r := half_le_self hr.le
+  have hsub := cylinder_subset_cylinder z (half_pos hr).le hρr
+  have hm := Measure.restrict_mono hsub (le_refl (volume : Measure (ℝ × 𝔼 d)))
+  have ht : z.1 - r ^ 2 ≤ z.1 - (r / 2) ^ 2 := by gcongr
+  have hΩ : openBall z.2 (r / 2) ≤ openBall z.2 r := ball_subset_ball hρr
+  obtain ⟨h, Dh, hh, hwh, -⟩ := hcomp z (r / 2) A A₀ b F f w Dw Lam B ω (half_pos hr)
+    (hw.mono ht le_rfl hΩ) (hA.mono (timeCylinder_mono ht le_rfl hΩ))
+    (isEllipticCoeff_const hlam hlow hup _) (ae_restrict_of_ae_restrict_of_subset hsub hω) hω0
+    (hf.mono_measure hm) (hF.mono_measure hm)
+  have hgrad := hcacc z r A b F f w Dw B hr hw hA (by linarith) hf hF
+  have n1 := eLpNorm_mono_measure (p := 2) F hm
+  have n2 := eLpNorm_mono_measure (p := 2) f hm
+  refine ⟨h, Dh, hh, ?_⟩
+  rw [ENNReal.ofReal_mul (p := √_) (by positivity)]
+  simp only [eLpNorm_two_avgMeasure_cylinder _ z hr, volume_cylinder_half_rpow z hr,
+    eLpNorm_two_avgMeasure_cylinder _ z (half_pos hr)]
+  set W := eLpNorm w 2 (volume.restrict (cylinder z r))
+  set N := eLpNorm F 2 (volume.restrict (cylinder z r)) +
+    ENNReal.ofReal r * eLpNorm f 2 (volume.restrict (cylinder z r)) with hN
+  set D := eLpNorm Dw 2 (volume.restrict (cylinder z (r / 2)))
+  set τ := ENNReal.ofReal (ω + B * r)
+  set T := τ * W + ENNReal.ofReal r * N with hT
+  have hτ : τ ≤ ENNReal.ofReal |κ| := ENNReal.ofReal_le_ofReal (hκ.trans (le_abs_self κ))
+  have key : eLpNorm (w - h) 2 (volume.restrict (cylinder z (r / 2))) ≤ ENNReal.ofReal C * T := by
+    calc _ ≤ ENNReal.ofReal (C₂ * r) * (N + τ * D) :=
+          hwh.trans (by rw [hN]; gcongr; exact ENNReal.ofReal_le_ofReal (by gcongr))
+      _ = ENNReal.ofReal C₂ * (ENNReal.ofReal r * N + τ * (ENNReal.ofReal r * D)) := by
+          rw [ENNReal.ofReal_mul hC₂.le]
+          ring
+      _ ≤ ENNReal.ofReal C₂ * (ENNReal.ofReal r * N +
+            τ * (ENNReal.ofReal C₁ * (W + ENNReal.ofReal r * N))) := by gcongr
+      _ = ENNReal.ofReal C₂ * (ENNReal.ofReal r * N + ENNReal.ofReal C₁ * (τ * W) +
+            ENNReal.ofReal C₁ * τ * (ENNReal.ofReal r * N)) := by ring
+      _ ≤ ENNReal.ofReal C₂ * (T + ENNReal.ofReal C₁ * T +
+            ENNReal.ofReal C₁ * ENNReal.ofReal |κ| * T) := by gcongr <;> simp [hT]
+      _ = _ := by
+          rw [ENNReal.ofReal_mul hC₂.le, ENNReal.ofReal_add (by positivity) (by positivity),
+            ENNReal.ofReal_add one_pos.le hC₁.le, ENNReal.ofReal_mul hC₁.le, ENNReal.ofReal_one]
+          ring
+  refine (mul_le_mul_right key _).trans_eq ?_
+  rw [hT, hN]
+  ring
 
 /-- **One step of the decay.** Let `w` be a weak solution in `Q_r(z)` with `L²` average at most `X`
 and data of size `δ`, and let `|A − A₀| ≤ ω`. Then there is an affine function `ℓ` of the space
@@ -308,177 +310,53 @@ theorem exists_parabolic_affine_decay (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (L
         eLpNorm (fun y ↦ w y - (c + l (y.2 - z.2))) 2 ((parabolic d).avgMeasure z (θ * r)) ≤
           ENNReal.ofReal
             (C * (θ ^ 2 * X + (1 / θ) ^ ((d : ℕ) + 2) * ((ω + B * r) * X + r * δ))) := by
-  obtain ⟨C₁, hC₁, hcacc⟩ := exists_eLpNorm_deriv_le d hlam Lam κ
-  obtain ⟨C₂, hC₂, hcomp⟩ := exists_parabolic_comparison d hlam
+  obtain ⟨C₃, hC₃, hcomp⟩ := exists_comparison_half d hlam Lam κ
   obtain ⟨C₄, hC₄, hbd⟩ := exists_ae_abs_le_of_avgMeasure d hlam Lam
   obtain ⟨C₅, hC₅, happ⟩ := exists_affine_approx_of_isWeakSolution d hlam Lam
-  set E := √(2 ^ ((d : ℕ) + 2)) with hE
-  have hE0 : 0 < E := by positivity
-  set C₃ := C₂ * (1 + C₁ + C₁ * |κ|) with hC₃
-  have hC₃0 : 0 < C₃ := by positivity
-  set M := 16 * C₅ * C₄ * E with hM
-  have hM0 : 0 < M := by positivity
-  refine ⟨M + (E + M) * C₃, 1 / 128, by positivity, by norm_num, by norm_num,
-    fun z r A A₀ b F f w Dw B ω X δ hr hw hA hlow hup hω hω0 hκ hf hF hX hδ hwX hdata ↦ ?_⟩
+  set m : ℝ := 2 ^ (((d : ℕ) : ℝ) + 2)
+  refine ⟨16 * C₅ * C₄ * m + (1 + 16 * C₅ * C₄) * C₃, 1 / 128, by positivity, by norm_num,
+    by norm_num, fun z r A A₀ b F f w Dw B ω X δ hr hw hA hlow hup hω hω0 hκ hf hF hX hδ hwX hdata ↦
+      ?_⟩
   have hB0 := hA.bound_nonneg
-  set τ := ω + B * r with hτ
-  have hBr : 0 ≤ B * r := by positivity
-  have hτ0 : 0 ≤ τ := by positivity
+  obtain ⟨h, Dh, hh, hwh⟩ := hcomp z r A A₀ b F f w Dw B ω hr hw hA hlow hup hω hω0 hκ hf hF
   set ρ := r / 2 with hρ
-  have hρ0 : 0 < ρ := by positivity
-  have hρr : ρ ≤ r := by rw [hρ]; linarith
-  have hsub : cylinder z ρ ⊆ cylinder z r := cylinder_subset_cylinder z hρ0.le hρr
-  have hm := Measure.restrict_mono hsub (le_refl (volume : Measure (ℝ × 𝔼 d)))
-  have ht : z.1 - r ^ 2 ≤ z.1 - ρ ^ 2 := by gcongr
-  have hΩ : openBall z.2 ρ ≤ openBall z.2 r := ball_subset_ball hρr
-  have hQ := timeCylinder_mono ht (le_refl z.1) hΩ
-  set k := volume (cylinder z r) ^ (-(1 / 2 : ℝ)) with hk
-  rw [eLpNorm_two_avgMeasure_cylinder _ z hr] at hwX hdata
-  rw [eLpNorm_two_avgMeasure_cylinder _ z hr] at hdata
-  -- the gradient
-  set nD := eLpNorm Dw 2 (volume.restrict (cylinder z ρ)) with hnD
-  have hgrad : ENNReal.ofReal r * (k * nD) ≤ ENNReal.ofReal (C₁ * (X + r * δ)) := by
-    have h1 := mul_le_mul_right (hcacc z r A b F f w Dw B hr hw hA (by linarith) hf hF) k
-    calc _ = k * (ENNReal.ofReal r * nD) := by ring
-      _ ≤ _ := h1
-      _ = ENNReal.ofReal C₁ * (k * eLpNorm w 2 (volume.restrict (cylinder z r)) +
-          ENNReal.ofReal r * (k * eLpNorm F 2 (volume.restrict (cylinder z r)) +
-            ENNReal.ofReal r * (k * eLpNorm f 2 (volume.restrict (cylinder z r))))) := by ring
-      _ ≤ ENNReal.ofReal C₁ * (ENNReal.ofReal X + ENNReal.ofReal r * ENNReal.ofReal δ) := by
-          gcongr
-      _ = _ := by
-          rw [← ENNReal.ofReal_mul hr.le, ← ENNReal.ofReal_add hX (by positivity),
-            ← ENNReal.ofReal_mul hC₁.le]
-  -- the comparison on the half cylinder
-  have hA₀ : IsEllipticCoeff (timeCylinder (z.1 - ρ ^ 2) z.1 (openBall z.2 ρ)) lam Lam 0
-      (fun _ ↦ A₀) 0 :=
-    ⟨hlam, aestronglyMeasurable_const, ae_of_all _ fun _ ↦ hlow, ae_of_all _ fun _ ↦ hup,
-      aestronglyMeasurable_const, ae_of_all _ fun _ ↦ by simp, le_rfl⟩
-  obtain ⟨h, Dh, hh, hwh, -⟩ := hcomp z ρ A A₀ b F f w Dw Lam B ω hρ0 (hw.mono ht le_rfl hΩ)
-    (hA.mono hQ) hA₀ (ae_restrict_of_ae_restrict_of_subset hsub hω) hω0 (hf.mono_measure hm)
-    (hF.mono_measure hm)
-  set Y := C₃ * (τ * X + r * δ) with hY
-  have hY0 : 0 ≤ Y := by positivity
-  have hg : k * eLpNorm (w - h) 2 (volume.restrict (cylinder z ρ)) ≤ ENNReal.ofReal Y := by
-    refine (mul_le_mul_right hwh k).trans ?_
-    have h1 : ω + B * ρ ≤ τ := by rw [hτ]; gcongr
-    calc _ ≤ k * (ENNReal.ofReal (C₂ * r) * (eLpNorm F 2 (volume.restrict (cylinder z r)) +
-          ENNReal.ofReal r * eLpNorm f 2 (volume.restrict (cylinder z r)) +
-            ENNReal.ofReal τ * nD)) := by
-          gcongr
-      _ = ENNReal.ofReal C₂ * (ENNReal.ofReal r *
-          (k * eLpNorm F 2 (volume.restrict (cylinder z r)) +
-            ENNReal.ofReal r * (k * eLpNorm f 2 (volume.restrict (cylinder z r)))) +
-              ENNReal.ofReal τ * (ENNReal.ofReal r * (k * nD))) := by
-          rw [ENNReal.ofReal_mul hC₂.le]
-          ring
-      _ ≤ ENNReal.ofReal C₂ * (ENNReal.ofReal r * ENNReal.ofReal δ +
-          ENNReal.ofReal τ * ENNReal.ofReal (C₁ * (X + r * δ))) := by gcongr
-      _ = ENNReal.ofReal (C₂ * (r * δ + τ * (C₁ * (X + r * δ)))) := by
-          rw [← ENNReal.ofReal_mul hr.le, ← ENNReal.ofReal_mul hτ0,
-            ← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_mul hC₂.le]
-      _ ≤ _ := by
-          refine ENNReal.ofReal_le_ofReal ?_
-          have h2 : 0 ≤ τ * X := by positivity
-          have h3 : 0 ≤ r * δ := by positivity
-          have h4 : τ * (r * δ) ≤ |κ| * (r * δ) := by
-            gcongr
-            exact hκ.trans (le_abs_self κ)
-          have h5 : 0 ≤ C₁ * |κ| * (τ * X) := by positivity
-          have h6 : 0 ≤ C₁ * (r * δ) := by positivity
-          rw [hY, hC₃, mul_assoc C₂]
-          gcongr C₂ * ?_
-          nlinarith [mul_le_mul_of_nonneg_left h4 hC₁.le]
-  -- averages on the half cylinder
-  have havg : ∀ (g : ℝ × (𝔼 d) → ℝ), eLpNorm g 2 ((parabolic d).avgMeasure z ρ) =
-      ENNReal.ofReal E * (k * eLpNorm g 2 (volume.restrict (cylinder z ρ))) := fun g ↦ by
-    rw [eLpNorm_two_avgMeasure_cylinder g z hρ0, volume_cylinder_half_rpow z hr, mul_assoc]
-  have hg' : eLpNorm (w - h) 2 ((parabolic d).avgMeasure z ρ) ≤ ENNReal.ofReal (E * Y) := by
-    rw [havg, ENNReal.ofReal_mul hE0.le]
-    gcongr
-  have hhN : eLpNorm h 2 ((parabolic d).avgMeasure z ρ) ≤ ENNReal.ofReal (E * (X + Y)) := by
-    have h1 : h = w - (w - h) := (sub_sub_cancel _ _).symm
-    have h2 : eLpNorm h 2 (volume.restrict (cylinder z ρ)) ≤
-        eLpNorm w 2 (volume.restrict (cylinder z r)) +
-          eLpNorm (w - h) 2 (volume.restrict (cylinder z ρ)) := by
-      conv_lhs => rw [h1]
-      exact (eLpNorm_sub_le one_le_two).trans (add_le_add (eLpNorm_mono_measure w hm) le_rfl)
-    rw [havg, ENNReal.ofReal_mul hE0.le, ENNReal.ofReal_add hX hY0]
-    gcongr
-    refine (mul_le_mul_right h2 k).trans ?_
-    rw [mul_add]
-    exact add_le_add hwX hg
+  have hρ0 : 0 < ρ := half_pos hr
+  set P := (ω + B * r) * X + r * δ with hP
+  have hP0 : 0 ≤ P := by positivity
+  have hg : eLpNorm (w - h) 2 ((parabolic d).avgMeasure z ρ) ≤ ENNReal.ofReal (C₃ * P) := by
+    rw [ENNReal.ofReal_mul hC₃.le, hP, ENNReal.ofReal_add (by positivity) (by positivity),
+      ENNReal.ofReal_mul (p := ω + B * r) (by positivity), ENNReal.ofReal_mul hr.le]
+    exact hwh.trans (by gcongr)
+  have hhN : eLpNorm h 2 ((parabolic d).avgMeasure z ρ) ≤ ENNReal.ofReal (m * X + C₃ * P) := by
+    rw [← sub_sub_cancel w h, ENNReal.ofReal_add (by positivity) (by positivity),
+      ENNReal.ofReal_mul (by positivity)]
+    exact (eLpNorm_sub_le one_le_two).trans (add_le_add
+      ((CylinderGeometry.eLpNorm_avgMeasure_half_le (G := parabolic d) one_le_two w z hr).trans
+        (mul_le_mul_right hwX _)) hg)
   -- the solution with constant coefficients
-  set N := C₄ * (E * (X + Y)) with hN
-  have hN0 : 0 ≤ N := by positivity
-  set ρ' := ρ / 2 with hρ'
-  have hρ'0 : 0 < ρ' := by positivity
-  have hhb : ∀ᵐ y ∂volume.restrict (cylinder z ρ'), |h y| ≤ N :=
-    hbd A₀ z ρ _ h Dh hlow hup hρ0 (by positivity) hh hhN
-  have ht' : z.1 - ρ ^ 2 ≤ z.1 - ρ' ^ 2 := by
-    have : ρ' ≤ ρ := by rw [hρ']; linarith
-    gcongr
-  obtain ⟨c, l, hcl⟩ := happ A₀ z ρ' N h Dh hlow hup hρ'0 hN0 (hh.mono ht' le_rfl
-    (ball_subset_ball (by rw [hρ']; linarith) : openBall z.2 ρ' ≤ openBall z.2 ρ)) hhb
+  have hρ' : ρ / 2 ≤ ρ := half_le_self hρ0.le
+  obtain ⟨c, l, hcl⟩ := happ A₀ z (ρ / 2) (C₄ * (m * X + C₃ * P)) h Dh hlow hup (half_pos hρ0)
+    (by positivity) (hh.mono (by gcongr) le_rfl
+      (ball_subset_ball hρ' : openBall z.2 (ρ / 2) ≤ openBall z.2 ρ))
+    (hbd A₀ z ρ _ h Dh hlow hup hρ0 (by positivity) hh hhN)
   refine ⟨c, l, fun θ hθ hθ1 ↦ ?_⟩
   have hθr : 0 < θ * r := by positivity
-  have hθρ : θ * r = 4 * θ * ρ' := by rw [hρ', hρ]; ring
   have hθ1' : θ ≤ 1 := by linarith
-  have hθρ1 : θ * r ≤ ρ := by rw [hρ]; nlinarith
-  have h1 : (fun y ↦ w y - (c + l (y.2 - z.2))) =
-      (w - h) + fun y ↦ h y - (c + l (y.2 - z.2)) := by
-    ext y
-    simp
-  have h2 : eLpNorm (w - h) 2 ((parabolic d).avgMeasure z (θ * r)) ≤
-      ENNReal.ofReal ((1 / θ) ^ ((d : ℕ) + 2) * (E * Y)) := by
-    refine (CylinderGeometry.eLpNorm_avgMeasure_le (G := parabolic d) one_le_two z hθr hθρ1
-      (w - h)).trans ?_
-    rw [ENNReal.ofReal_mul (by positivity)]
-    refine mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) hg'
-    have h3 : (parabolic d).dim = (((d : ℕ) + 2 : ℕ) : ℝ) := by
-      change ((d : ℕ) : ℝ) + 2 = _
-      push_cast
-      rfl
-    rw [h3, Real.rpow_natCast]
-    refine pow_le_pow_left₀ (by positivity) ?_ _
-    rw [div_le_div_iff₀ hθr hθ, hρ]
-    nlinarith
-  have h4 : eLpNorm (fun y ↦ h y - (c + l (y.2 - z.2))) 2 ((parabolic d).avgMeasure z (θ * r)) ≤
-      ENNReal.ofReal (C₅ * N * (4 * θ) ^ 2) := by
-    have := CylinderGeometry.isProbabilityMeasure_avgMeasure (G := parabolic d) z hθr
-    have h5 := hcl (4 * θ) (by positivity) (by linarith)
-    rw [← hθρ] at h5
-    have h6 : ∀ᵐ y ∂(parabolic d).avgMeasure z (θ * r),
-        ‖h y - (c + l (y.2 - z.2))‖ ≤ C₅ * N * (4 * θ) ^ 2 :=
-      (CylinderGeometry.ae_avgMeasure_iff (G := parabolic d) z hθr).2 h5
-    have hhm : AEStronglyMeasurable (fun y ↦ h y - (c + l (y.2 - z.2)))
-        ((parabolic d).avgMeasure z (θ * r)) := by
-      have h7 := hh.1.memLp.aestronglyMeasurable
-      rw [← restrict_cylinder] at h7
-      have h8 : AEStronglyMeasurable h (volume.restrict (cylinder z (θ * r))) :=
-        h7.mono_measure (Measure.restrict_mono (cylinder_subset_cylinder z hθr.le hθρ1) le_rfl)
-      exact (h8.smul_measure _).sub (Continuous.aestronglyMeasurable (by fun_prop))
-    simpa using eLpNorm_le_of_ae_bound (p := 2) hhm h6
-  rw [h1]
-  refine (eLpNorm_add_le one_le_two).trans ((add_le_add h2 h4).trans ?_)
-  rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
-  refine ENNReal.ofReal_le_ofReal ?_
-  set D := (1 / θ) ^ ((d : ℕ) + 2) with hD
-  have hD1 : 1 ≤ D := one_le_pow₀ ((one_le_div hθ).2 hθ1')
-  have h7 : θ ^ 2 ≤ D := (pow_le_one₀ hθ.le hθ1').trans hD1
-  set P := τ * X + r * δ with hP
-  have hP0 : 0 ≤ P := by positivity
-  have h8 : 0 ≤ D * P := by positivity
-  have h9 : 0 ≤ θ ^ 2 * X := by positivity
-  have h10 : θ ^ 2 * P ≤ D * P := by gcongr
-  calc D * (E * Y) + C₅ * N * (4 * θ) ^ 2 =
-        M * (θ ^ 2 * X) + E * C₃ * (D * P) + M * C₃ * (θ ^ 2 * P) := by rw [hN, hY, hM]; ring
-    _ ≤ M * (θ ^ 2 * X + D * P) + E * C₃ * (θ ^ 2 * X + D * P) +
-        M * C₃ * (θ ^ 2 * X + D * P) := by
-        gcongr
-        · linarith
-        · linarith
-        · linarith
-    _ = _ := by ring
+  have hθρ1 : θ * r ≤ ρ := by linarith [mul_le_mul_of_nonneg_right hθ1 hr.le]
+  have h5 := hcl (4 * θ) (by positivity) (by linarith)
+  rw [show 4 * θ * (ρ / 2) = θ * r by rw [hρ]; ring] at h5
+  have hhm : AEStronglyMeasurable (h - fun y ↦ c + l (y.2 - z.2))
+      (volume.restrict (cylinder z (θ * r))) :=
+    (hh.1.memLp.aestronglyMeasurable.mono_measure (restrict_cylinder_le (by gcongr) le_rfl
+      (ball_subset_ball hθρ1))).sub (Continuous.aestronglyMeasurable (by fun_prop))
+  refine (CylinderGeometry.eLpNorm_sub_avgMeasure_le_of_ae_bound (G := parabolic d) one_le_two hθr
+    hθρ1 (by positivity) (by positivity) hhm hg h5).trans (ENNReal.ofReal_le_ofReal ?_)
+  refine le_trans ?_ (decay_combination_le (c := m) (sq_nonneg θ) ((pow_le_one₀ hθ.le hθ1').trans
+    (one_le_pow₀ ((one_le_div hθ).2 hθ1'))) hC₃.le (by positivity) (by positivity) hX hP0)
+  refine add_le_add (mul_le_mul_of_nonneg_right ?_ (by positivity)) (le_of_eq (by ring))
+  rw [← Real.rpow_natCast, Nat.cast_add, Nat.cast_ofNat]
+  refine Real.rpow_le_rpow (by positivity) ?_ (add_nonneg (Nat.cast_nonneg _) zero_le_two)
+  rw [div_le_div_iff₀ hθr hθ, hρ]
+  linarith
 
 end EllipticRegularity.Parabolic

@@ -31,38 +31,23 @@ open PDEResLib
 
 variable {d : ℕ+}
 
-/-- The measure of a backward cylinder is positive and finite. -/
-theorem volume_cylinder_ne_zero_and_ne_top (z : ℝ × EuclideanSpace ℝ (Fin d)) {R : ℝ}
-    (hR : 0 < R) : volume (cylinder z R) ≠ 0 ∧ volume (cylinder z R) ≠ ⊤ := by
-  rw [volume_cylinder z hR]
-  exact ⟨mul_ne_zero (ENNReal.ofReal_pos.2 (by positivity)).ne'
-    (measure_ball_pos _ _ one_pos).ne',
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne⟩
-
 /-- The affine extension of a convex function is below the function. -/
 theorem IsConvexExtension.le {G g g' H : ℝ → ℝ} {a N : ℝ} (hH : IsConvexExtension G g a N H)
     (haN : a ≤ N) (hG : ∀ t, a ≤ t → HasDerivAt G (g t) t)
     (hg : ∀ t, a ≤ t → HasDerivAt g (g' t) t) (hg'0 : ∀ t, a ≤ t → 0 ≤ g' t) {t : ℝ} (ht : a ≤ t) :
     H t ≤ G t := by
-  have hmono : MonotoneOn g (Ici a) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici a)
-      (fun t ht ↦ (hg t ht).continuousAt.continuousWithinAt) (fun t ht ↦ ?_) fun t ht ↦ ?_
-    · exact (hg t (interior_subset ht)).differentiableAt.differentiableWithinAt
-    · rw [(hg t (interior_subset ht)).deriv]
-      exact hg'0 t (interior_subset ht)
+  have hmono : MonotoneOn g (Ici a) := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici a)
+    (fun t ht ↦ (hg t ht).continuousAt.continuousWithinAt)
+    (fun t ht ↦ (hg t (interior_subset ht)).hasDerivWithinAt)
+    fun t ht ↦ hg'0 t (interior_subset ht)
   have h1 : MonotoneOn (fun t ↦ G t - H t) (Ici a) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici a)
-      (fun t ht ↦ ((hG t ht).sub (hH.hasDerivAt t)).continuousAt.continuousWithinAt)
-      (fun t ht ↦ ?_) fun t ht ↦ ?_
-    · exact ((hG t (interior_subset ht)).sub
-        (hH.hasDerivAt t)).differentiableAt.differentiableWithinAt
-    · have h2 : a ≤ t := interior_subset ht
-      have h3 : deriv (fun t ↦ G t - H t) t = g t - g (clampTo a N t) :=
-        ((hG t h2).sub (hH.hasDerivAt t)).deriv
-      rw [h3, sub_nonneg]
-      refine hmono (clampTo_mem haN t).1 h2 ?_
-      rw [clampTo, max_eq_left h2]
-      exact min_le_left _ _
+    have hD (t) (ht : a ≤ t) := (hG t ht).sub (hH.hasDerivAt t)
+    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici a)
+      (fun t ht ↦ (hD t ht).continuousAt.continuousWithinAt)
+      (fun t ht ↦ (hD t (interior_subset ht)).hasDerivWithinAt) fun t ht ↦ ?_
+    have h2 : a ≤ t := interior_subset ht
+    exact sub_nonneg.2 (hmono (clampTo_mem haN t).1 h2
+      ((min_le_left _ _).trans_eq (max_eq_left h2)))
   have h4 := h1 self_mem_Ici ht ht
   simp only [hH.eq_of_mem a ⟨le_rfl, haN⟩, sub_self] at h4
   linarith
@@ -103,6 +88,22 @@ private theorem exists_truncated_rpow {T₀ T₁ lam Lam B a q N : ℝ}
   rw [clampTo_of_mem ⟨le_rfl, haN⟩, hH.eq_of_mem a ⟨le_rfl, haN⟩] at h1
   exact (add_nonneg (Real.rpow_nonneg ha.le _)
     (mul_nonneg (hg0 a le_rfl) (sub_nonneg.2 hy))).trans h1
+
+/-- Fatou's lemma for functions `v N` that equal `u^q` where `u ≤ a + N + 1`. -/
+private theorem lintegral_rpow_le_liminf {X : Type*} [MeasurableSpace X] {ν : Measure X}
+    {u : X → ℝ} {v : ℕ → X → ℝ} {a q t : ℝ} (ha : 0 < a) (hq : 0 ≤ q)
+    (hv : ∀ N, AEMeasurable (v N) ν) (hu : ∀ᵐ y ∂ν, a ≤ u y)
+    (h : ∀ (N : ℕ) (y : X), a ≤ u y → u y ≤ a + (N + 1 : ℝ) → v N y = u y ^ q) :
+    ∫⁻ y, ENNReal.ofReal (u y) ^ (q * t) ∂ν ≤
+      liminf (fun N ↦ ∫⁻ y, ENNReal.ofReal (v N y) ^ t ∂ν) atTop := by
+  refine le_trans (lintegral_mono_ae ?_)
+    (lintegral_liminf_le' fun N ↦ (hv N).ennreal_ofReal.pow_const _)
+  filter_upwards [hu] with y hy
+  refine (Tendsto.liminf_eq (tendsto_const_nhds.congr' ?_)).ge
+  filter_upwards [eventually_ge_atTop ⌈u y⌉₊] with N hN
+  have h1 : u y ≤ N := (Nat.le_ceil _).trans (by exact_mod_cast hN)
+  rw [h N y hy (by linarith), ← ENNReal.ofReal_rpow_of_nonneg (ha.le.trans hy) hq,
+    ← ENNReal.rpow_mul]
 
 /-- **The reverse Hölder inequality for powers**: if `u ≥ a > 0` is a subsolution on `Q_R(z)` and
 `s ≥ 2`, then `⨍_{Q_ρ} u^{sχ} ≤ (C (R/(R − ρ))² ⨍_{Q_R} u^s)^χ` for `R/2 ≤ ρ < R`, with
@@ -146,32 +147,14 @@ theorem exists_reverse_holder_rpow (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam 
       _ = _ := by
           rw [← ENNReal.ofReal_rpow_of_nonneg h4 hq0, ← ENNReal.rpow_mul, hq,
             div_mul_cancel₀ s two_ne_zero]
-  have hfatou : ∫⁻ y in cylinder z ρ, ENNReal.ofReal (u y) ^ (s * χ) ≤
-      liminf (fun N ↦ ∫⁻ y in cylinder z ρ, ENNReal.ofReal (v N y) ^ (2 * χ)) atTop := by
-    refine le_trans (lintegral_mono_ae ?_) (lintegral_liminf_le' fun N ↦ ?_)
-    · filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hua] with y h3
-      have h4 : 0 ≤ u y := ha.le.trans h3
-      refine le_of_eq (Tendsto.liminf_eq (tendsto_const_nhds.congr' ?_)).symm
-      filter_upwards [eventually_ge_atTop ⌈u y⌉₊] with N hN
-      have h5 : u y ≤ a + (N + 1 : ℝ) := by
-        have : u y ≤ N := (Nat.le_ceil _).trans (by exact_mod_cast hN)
-        linarith
-      rw [(hvu N y h3).2.2 h5, ← ENNReal.ofReal_rpow_of_nonneg h4 hq0, ← ENNReal.rpow_mul]
-      congr 1
-      rw [hq]
-      ring
-    · have h1 := (hv N).1.memLp.aestronglyMeasurable.aemeasurable
+  have hfatou := lintegral_rpow_le_liminf (t := 2 * χ) ha hq0 (fun N ↦ by
+      have h1 := (hv N).1.memLp.aestronglyMeasurable.aemeasurable
       rw [← restrict_cylinder] at h1
-      exact ((h1.mono_measure (Measure.restrict_mono hsub le_rfl)).ennreal_ofReal).pow_const _
-  obtain ⟨hV0, hVt⟩ := volume_cylinder_ne_zero_and_ne_top z (show 0 < ρ by linarith)
-  have h6 (N : ℕ) : ∫⁻ y in cylinder z ρ, ENNReal.ofReal (v N y) ^ (2 * χ) ≤
-      M * volume (cylinder z ρ) := by
-    have h7 := hbound N
-    rw [setLAverage_eq] at h7
-    exact (ENNReal.div_le_iff hV0 hVt).1 h7
-  rw [setLAverage_eq]
-  refine ENNReal.div_le_of_le_mul (hfatou.trans ?_)
-  exact (liminf_le_liminf (Eventually.of_forall h6)).trans_eq (liminf_const _)
+      exact (h1.mono_measure (Measure.restrict_mono hsub le_rfl)).smul_measure _)
+    (Measure.ae_smul_measure (ae_restrict_of_ae_restrict_of_subset hsub hua)
+      (volume.restrict (cylinder z ρ) univ)⁻¹) fun N y h3 h5 ↦ (hvu N y h3).2.2 h5
+  rw [show q * (2 * χ) = s * χ by rw [hq]; ring] at hfatou
+  exact hfatou.trans ((liminf_le_liminf (.of_forall hbound)).trans_eq (liminf_const _))
 
 /-- **Moser's iteration for positive subsolutions**: if `u ≥ a > 0` is a subsolution on `Q_R(z)`,
 then `u² ≤ C ⨍_{Q_R} u²` almost everywhere on `Q_{R/2}(z)`, with a constant that does not depend
@@ -255,17 +238,13 @@ private theorem exists_pos_subsolution {T₀ T₁ lam Lam B δ : ℝ}
   have h2 := htan δ t
   rw [clampTo_of_mem ⟨hδδ, le_rfl⟩, e1, ← two_mul, div_self (by positivity), one_mul] at h2
   refine ⟨h1, max_le (by linarith) (hδ.le.trans h1), ?_⟩
-  rcases le_total t δ with h3 | h3
-  · have h4 := htan t δ
-    rw [e1] at h4
-    have h5 : 0 ≤ (clampTo (-δ) δ t + δ) / (2 * δ) :=
-      div_nonneg (by linarith [(clampTo_mem hδδ t).1]) (by positivity)
-    linarith [mul_nonneg h5 (sub_nonneg.2 h3), le_max_right t 0]
-  · have h4 := htan t δ
-    have h5 : clampTo (-δ) δ t = δ := by
-      rw [clampTo, max_eq_left (by linarith), min_eq_right h3]
-    rw [e1, h5, ← two_mul, div_self (by positivity), one_mul] at h4
-    linarith [le_max_left t 0]
+  have h3 := htan t (-δ)
+  rw [e2] at h3
+  set s := (clampTo (-δ) δ t + δ) / (2 * δ)
+  have h4 : 0 ≤ s := div_nonneg (by linarith [(clampTo_mem hδδ t).1]) (by positivity)
+  have h5 : s ≤ 1 := (div_le_one (by positivity)).2 (by linarith [(clampTo_mem hδδ t).2])
+  linarith [mul_le_mul_of_nonneg_left (le_max_left t 0) h4,
+    mul_le_of_le_one_left (add_nonneg (le_max_right t 0) hδ.le) h5]
 
 /-- **Local boundedness, by Moser's iteration**: if `u` is a subsolution on `Q_R(z)`, then
 `u₊² ≤ C ⨍_{Q_R} u₊²` almost everywhere on `Q_{R/2}(z)`. The constant depends only on the dimension,
@@ -311,17 +290,14 @@ theorem exists_ae_rpow_two_le (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam κ : 
             lintegral_add_right _ measurable_const, setLIntegral_const, hI, setLAverage_eq,
             mul_div_assoc, ENNReal.add_div, ENNReal.mul_div_cancel_right hV0 hVt]
   filter_upwards [ae_all_iff.2 key] with y hy
-  have hlim : Tendsto (fun n : ℕ ↦ ENNReal.ofReal C *
-      (2 * (I + ENNReal.ofReal (2 * (1 / (n + 1 : ℝ))) ^ (2 : ℝ)))) atTop
-      (𝓝 (ENNReal.ofReal C * (2 * (I + 0)))) := by
-    refine ENNReal.Tendsto.const_mul (ENNReal.Tendsto.const_mul (tendsto_const_nhds.add ?_)
-      (Or.inr ENNReal.ofNat_ne_top)) (Or.inr ENNReal.ofReal_ne_top)
-    have h1 := ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat.const_mul (2 : ℝ))
-    rw [mul_zero, ENNReal.ofReal_zero] at h1
-    have h2 := ((ENNReal.continuous_rpow_const (y := 2)).tendsto 0).comp h1
-    rwa [ENNReal.zero_rpow_of_pos two_pos] at h2
-  refine (ge_of_tendsto' hlim hy).trans_eq ?_
-  rw [add_zero, ENNReal.ofReal_mul hC.le, ENNReal.ofReal_ofNat, mul_assoc]
+  have hlim : Tendsto (fun δ : ℝ ↦ ENNReal.ofReal C * (2 * (I + ENNReal.ofReal (2 * δ) ^ (2 : ℝ))))
+      (𝓝 0) (𝓝 (ENNReal.ofReal (C * 2) * I)) :=
+    ((ENNReal.continuous_const_mul ENNReal.ofReal_ne_top).comp
+      ((ENNReal.continuous_const_mul ENNReal.ofNat_ne_top).comp (continuous_const.add
+        (ENNReal.continuous_rpow_const.comp (ENNReal.continuous_ofReal.comp
+          (continuous_const_mul 2)))))).tendsto' _ _
+            (by simp [ENNReal.ofReal_mul hC.le, mul_assoc, I])
+  exact ge_of_tendsto' (hlim.comp tendsto_one_div_add_atTop_nhds_zero_nat) hy
 
 end Moser
 

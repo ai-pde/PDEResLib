@@ -54,27 +54,24 @@ theorem abs_jumpAverage_le_of_holder (hw : IsJumpWeight σ c w) (hd : 0 < d) (hc
     |jumpAverage w D u x| ≤
       c * (2 * A * (d * volume.real (ball (0 : E) 1) * ρ ^ (-(σ - α)) / (σ - α))) := by
   have hσα : 0 < σ - α := by linarith
-  rw [jumpAverage, ← integral_compl_ball_kernel hd hσα hρ]
   have hK := integrableOn_compl_ball_kernel (d := d) hd hσα hρ
-  calc |∫ y in D, secondDiff u x y * w y| ≤ ∫ y in D, c * (2 * A) * nlKernel d (σ - α) y := by
-        rw [← Real.norm_eq_abs]
+  rw [jumpAverage, ← integral_compl_ball_kernel hd hσα hρ, ← Real.norm_eq_abs]
+  calc ‖∫ y in D, secondDiff u x y * w y‖ ≤ ∫ y in D, c * (2 * A) * nlKernel d (σ - α) y := by
         refine norm_integral_le_of_norm_le ((hK.mono_set hD).const_mul _) ?_
         filter_upwards [ae_restrict_mem hDm] with y hy
         have hy0 : 0 < ‖y‖ := hρ.trans_le (by simpa using hD hy)
-        have h3 : ‖y‖ ^ α * nlKernel d σ y = nlKernel d (σ - α) y := by
-          rw [nlKernel, nlKernel, ← Real.rpow_add hy0]; congr 1; ring
+        have h3 : nlKernel d (σ - α) y = ‖y‖ ^ α * nlKernel d σ y := by
+          rw [nlKernel, nlKernel, ← Real.rpow_add hy0]
+          congr 1
+          ring
         have h4 : |secondDiff u x y| ≤ 2 * A * ‖y‖ ^ α := by
-          have h5 := huA (x + y) x
-          have h6 := huA (x - y) x
-          rw [add_sub_cancel_left] at h5
-          rw [sub_sub_cancel_left, norm_neg] at h6
-          rw [abs_le] at h5 h6 ⊢
-          simp only [secondDiff]
-          constructor <;> linarith
-        rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw.nonneg y), ← h3]
-        calc _ ≤ 2 * A * ‖y‖ ^ α * (c * nlKernel d σ y) :=
-              mul_le_mul h4 (hw.le y) (hw.nonneg y) (by positivity)
-          _ = _ := by ring
+          have h5 : |u (x + y) - u x| ≤ A * ‖y‖ ^ α := by simpa using huA (x + y) x
+          have h6 : |u (x - y) - u x| ≤ A * ‖y‖ ^ α := by simpa using huA (x - y) x
+          rw [secondDiff, show u (x + y) + u (x - y) - 2 * u x =
+            u (x + y) - u x + (u (x - y) - u x) by ring]
+          linarith [abs_add_le (u (x + y) - u x) (u (x - y) - u x)]
+        rw [norm_mul, Real.norm_of_nonneg (hw.nonneg y), h3]
+        exact (mul_le_mul h4 (hw.le y) (hw.nonneg y) (by positivity)).trans_eq (by ring)
     _ = c * (2 * A) * ∫ y in D, nlKernel d (σ - α) y := integral_const_mul _ _
     _ ≤ c * (2 * A) * ∫ y in (ball (0 : E) ρ)ᶜ, nlKernel d (σ - α) y :=
         mul_le_mul_of_nonneg_left (setIntegral_mono_set hK
@@ -88,14 +85,11 @@ theorem exists_integral_abs_secondDiff_le (hσ2 : σ < 2) (hα : 0 ≤ α) (hT :
       incrementSize σ u x x' ≤ T * ‖x - x'‖ ^ α) :
     ∃ S, ∀ x ∈ ball (0 : E) (1 / 2), ∫ y, |secondDiff u x y| * nlKernel d σ y ≤ S := by
   have h0 : (0 : E) ∈ ball (0 : E) (1 / 2) := mem_ball_self (by norm_num)
-  have h2 : 0 < 2 - σ := by linarith
-  have habs : ∀ x ∈ ball (0 : E) (1 / 2), Integrable fun y ↦ |secondDiff u x y| * nlKernel d σ y :=
-    fun x hx ↦ (hi x hx).abs.congr (.of_forall fun y ↦ by
-      simp only [abs_mul, abs_of_nonneg (nlKernel_nonneg σ y)])
+  have habs := fun x hx ↦ integrable_abs_mul_nlKernel (hi x hx)
   refine ⟨(∫ y, |secondDiff u 0 y| * nlKernel d σ y) + T / (2 - σ), fun x hx ↦ ?_⟩
   have h1 := integrable_abs_secondDiff_sub (hi x hx) (hi 0 h0)
   have h3 : ∫ y, |secondDiff u x y - secondDiff u 0 y| * nlKernel d σ y ≤ T / (2 - σ) := by
-    rw [le_div_iff₀ h2, mul_comm]
+    rw [le_div_iff₀ (by linarith), mul_comm]
     refine (hΘ x hx 0 h0).trans (mul_le_of_le_one_right hT ?_)
     rw [mem_ball_zero_iff] at hx
     exact Real.rpow_le_one (norm_nonneg _) (by rw [sub_zero]; linarith) hα
@@ -134,11 +128,11 @@ theorem IsPointwiseConcaveSol.isNonlocalPucciSub_centredAverage (hd : 0 < d) (h�
   obtain ⟨hsq, hsq'⟩ := setIntegral_sq_mul_annulusWeight_le (d := d) hd hσ₀ hσ hσ2 hρ hρ1
     (by norm_num : (0 : ℝ) < 1 / 4) (by norm_num) hD
   set G := 3 * (2 * A * (d * volume.real (ball (0 : E) 1) * ρ ^ (-(σ - α)) / (σ - α)))
-  have hG : 0 ≤ G := by positivity
+  have hG : 0 ≤ 2 * G := by positivity
   set W := annulusWeight d σ ρ
-  have hJ : ∀ z, |jumpAverage W D u z| ≤ G :=
-    abs_jumpAverage_le_of_holder hW hd (by norm_num) hασ hρ hD1 hDm hA huA
-  have h4 : ball (0 : E) (1 / 16) = ball 0 (1 / 8 / 2) := by norm_num
+  have hJ (z : E) : |jumpAverage W D u z - jumpAverage W D u 0| ≤ 2 * G := by
+    have h := abs_jumpAverage_le_of_holder hW hd (by norm_num) hασ hρ hD1 hDm hA huA
+    exact (abs_sub _ _).trans ((add_le_add (h z) (h 0)).trans_eq (two_mul G).symm)
   have hw := hsol.isNonlocalPucciSub_jumpAverage (F := F) hW hd hσ' hσ2 hl hlL hk hu hM hS hρ hD1
     hDm hsq (Ω' := ball 0 (1 / 16)) (ball_subset_ball (by norm_num))
     (fun x hx y hy ↦ by
@@ -148,32 +142,29 @@ theorem IsPointwiseConcaveSol.isNonlocalPucciSub_centredAverage (hd : 0 < d) (h�
       · linarith [norm_add_le x y]
       · linarith [norm_sub_le x y])
     fun a x hx y hy ↦ hf a x (ball_subset_ball (by norm_num) hx) y (hD2 hy)
-  have hw₁ := hw.mono (g := fun _ ↦ -(d * volume.real (ball (0 : E) 1) * (1 + 12 / σ₀) * F))
-    subset_rfl fun x _ ↦ by linarith [mul_le_mul_of_nonneg_right hsq' hF]
   have hw' : IsNonlocalPucciSub σ lam Lam
       (fun _ ↦ -(d * volume.real (ball (0 : E) 1) * (1 + 12 / σ₀) * F))
-      (ball 0 (1 / 16)) fun z ↦ jumpAverage W D u z - jumpAverage W D u 0 := by
-    have := (hw₁.neg.add_const hσ' (jumpAverage W D u 0)).neg
-    simp only [neg_neg] at this
-    convert this using 2
-    ring
-  rw [h4] at hw' ⊢
+      (ball 0 (1 / 8 / 2)) fun z ↦ jumpAverage W D u z - jumpAverage W D u 0 := by
+    have := ((hw.neg.add_const hσ' (jumpAverage W D u 0)).neg).mono
+      (g := fun _ ↦ -(d * volume.real (ball (0 : E) 1) * (1 + 12 / σ₀) * F))
+      (ball_subset_ball (by norm_num) : ball (0 : E) (1 / 8 / 2) ⊆ ball 0 (1 / 16)) fun x _ ↦ by
+        linarith [mul_le_mul_of_nonneg_right hsq' hF]
+    simpa only [neg_add_rev, neg_neg, neg_add_eq_sub, neg_sub] using this
   have hc := continuous_jumpAverage hW hd hσ' hρ hD1 hu hM
+  rw [show ball (0 : E) (1 / 16) = ball 0 (1 / 8 / 2) by norm_num]
   refine IsNonlocalPucciSub.congr_ball hd hσ₀ hσ hσ2 hl hlL (by norm_num : (0 : ℝ) < 1 / 8)
-    (by positivity : 0 ≤ 2 * G) hw' ?_ (fun z hz ↦ ?_) fun z ↦ ?_
-  · refine (integrableWeighted_const hσ' (2 * G)).mono
-      ((hc.sub continuous_const).aestronglyMeasurable.indicator measurableSet_ball) fun z ↦ ?_
-    rw [abs_of_nonneg (by positivity : 0 ≤ 2 * G), centredAverage]
+    hG hw' (integrableWeighted_of_bounded (B := 2 * G) hσ'
+      ((hc.sub continuous_const).aestronglyMeasurable.indicator measurableSet_ball) fun z ↦ ?_)
+    (fun z hz ↦ by rw [centredAverage, indicator_of_mem hz]) fun z ↦ ?_
+  all_goals
+    rw [centredAverage]
     by_cases hz : z ∈ ball (0 : E) (1 / 8)
-    · rw [indicator_of_mem hz]
-      linarith [abs_sub (jumpAverage W D u z) (jumpAverage W D u 0), hJ z, hJ 0]
-    · rw [indicator_of_notMem hz, abs_zero]; positivity
-  · rw [centredAverage, indicator_of_mem hz]
-  · rw [centredAverage]
-    by_cases hz : z ∈ ball (0 : E) (1 / 8)
-    · rw [indicator_of_mem hz, sub_self, abs_zero]; positivity
-    · rw [indicator_of_notMem hz, sub_zero]
-      linarith [abs_sub (jumpAverage W D u z) (jumpAverage W D u 0), hJ z, hJ 0]
+  · rw [indicator_of_mem hz]
+    exact hJ z
+  · rwa [indicator_of_notMem hz, abs_zero]
+  · rwa [indicator_of_mem hz, sub_self, abs_zero]
+  · rw [indicator_of_notMem hz, sub_zero]
+    exact hJ z
 
 /-- The right-hand side of the equation of the truncated averages at the scale `R`, if the average
 is over displacements `|y| ≥ τ R`. -/
@@ -183,18 +174,14 @@ private theorem rpow_mul_rhs_le {c₀ c₁ c₂ τ R : ℝ} (hσ₀ : 0 < σ₀)
     R ^ σ * (c₂ * F + c₁ * (2 * (3 * (2 * A * (c₀ * (τ * R) ^ (-(σ - α)) / (σ - α))))) *
       (1 / 8) ^ (-σ)) ≤ (c₂ * F + c₁ * (1536 * c₀ / σ₀ * τ ^ (-2 : ℝ)) * A) * R ^ α := by
   have hσα : 0 < σ - α := by linarith
-  have hασ : α < σ := by linarith
-  have hRα : 0 < R ^ α := Real.rpow_pos_of_pos hR _
-  have h1 : R ^ σ ≤ R ^ α := Real.rpow_le_rpow_of_exponent_ge hR hR1 hασ.le
+  have h1 : R ^ σ ≤ R ^ α := Real.rpow_le_rpow_of_exponent_ge hR hR1 (by linarith)
   have h2 : R ^ σ * (τ * R) ^ (-(σ - α)) ≤ τ ^ (-2 : ℝ) * R ^ α := by
     rw [Real.mul_rpow hτ.le hR.le, mul_left_comm, ← Real.rpow_add hR,
       show σ + -(σ - α) = α by ring]
-    refine mul_le_mul_of_nonneg_right ?_ hRα.le
-    exact Real.rpow_le_rpow_of_exponent_ge hτ hτ1 (by linarith)
-  have h3 : ((1 : ℝ) / 8) ^ (-σ) ≤ 64 := by
-    rw [one_div, Real.inv_rpow (by norm_num), ← Real.rpow_neg (by norm_num), neg_neg]
-    calc (8 : ℝ) ^ σ ≤ 8 ^ (2 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) hσ2.le
-      _ = 64 := by norm_num
+    exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_ge hτ hτ1 (by linarith))
+      (by positivity)
+  have h3 : ((1 : ℝ) / 8) ^ (-σ) ≤ 64 :=
+    (one_div_rpow_neg_le (by norm_num) hσ2.le).trans_eq (by norm_num)
   have h4 : 1 / (σ - α) ≤ 2 / σ₀ := by
     rw [div_le_div_iff₀ hσα hσ₀]; linarith
   calc _ = c₂ * F * R ^ σ + c₁ * (12 * A * c₀) *
@@ -225,24 +212,18 @@ private theorem exists_signedIncrement_annulus (hd : 0 < d) (hσ₀ : 0 < σ₀)
   obtain ⟨C, hC, hthird⟩ := exists_abs_fwdDiff_three_le_of_incrementSize_le (d := d) hd hσ₀ hα1
   set c₀ : ℝ := d * volume.real (ball (0 : E) 1)
   have hc₀ : 0 ≤ c₀ := by positivity
-  obtain ⟨τ₁, hτ₁, hτ₁'⟩ : ∃ τ₁ : ℝ, 0 < τ₁ ∧ 3 * (C * c₀ / α) * τ₁ ^ α ≤ ε := by
-    refine ⟨(ε / (3 * (C * c₀ / α) + 1)) ^ α⁻¹, by positivity, ?_⟩
-    rw [Real.rpow_inv_rpow (by positivity) hα.ne', mul_div_assoc', div_le_iff₀ (by positivity)]
-    nlinarith [show 0 ≤ 3 * (C * c₀ / α) by positivity]
-  refine ⟨min τ₁ (1 / 2), by positivity, (min_le_right _ _).trans (by norm_num),
+  obtain ⟨τ, hτ, hτ1, hτε⟩ := exists_mul_rpow_le_of_pos hα (3 * (C * c₀ / α)) hε one_half_pos
+  refine ⟨τ, hτ, hτ1.le.trans (by norm_num),
     fun σ hσ hσ2 A T u hA hT hu huA hi hΘ R hR hR16 z hz z' hz' ↦ ?_⟩
-  set τ := min τ₁ (1 / 2)
-  have hτ : 0 < τ := by positivity
   have hσ' : 0 < σ := hσ₀.trans_le hσ
-  have hρ32 : τ * R ≤ 1 / 32 := by
-    calc τ * R ≤ 1 / 2 * (1 / 16) := mul_le_mul (min_le_right _ _) hR16 hR.le (by norm_num)
-      _ = 1 / 32 := by norm_num
+  have hρ32 : τ * R ≤ 1 / 32 :=
+    (mul_le_mul hτ1.le hR16 hR.le (by norm_num)).trans_eq (by norm_num)
   have hiz := hi z (ball_subset_ball (by norm_num) hz)
   have hiz' := hi z' (ball_subset_ball (by norm_num) hz')
   have hw := isJumpWeight_modelWeight (d := d) hσ2.le
-  have hpt : ∀ w ∈ ball (0 : E) (1 / 8), ∀ y ∈ ball (0 : E) (τ * R),
+  have hpt (w : E) (hw : w ∈ ball (0 : E) (1 / 8)) (y : E) (hy : y ∈ ball (0 : E) (τ * R)) :
       |Δ_[y]^[3] u (w - y)| ≤ C * (A + T) * ‖y‖ ^ (σ + α) ∧
-      |Δ_[y]^[3] u (w - (2 : ℝ) • y)| ≤ C * (A + T) * ‖y‖ ^ (σ + α) := fun w hw y hy ↦ by
+      |Δ_[y]^[3] u (w - (2 : ℝ) • y)| ≤ C * (A + T) * ‖y‖ ^ (σ + α) := by
     rw [mem_ball_zero_iff] at hw hy
     have h1 := hthird σ hσ hσ2 α A T u hα.le le_rfl hA hT hu huA hi hΘ y (by linarith)
     refine ⟨h1 _ (mem_ball_zero_iff.2 ?_), h1 _ (mem_ball_zero_iff.2 ?_)⟩
@@ -252,13 +233,12 @@ private theorem exists_signedIncrement_annulus (hd : 0 < d) (hσ₀ : 0 < σ₀)
       linarith
   have h1 := abs_signedIncrement_sub_annulusWeight_le (r := 1 / 4) hd hσ'.le hσ2 hα
     (by positivity : 0 < τ * R) (by linarith) hu hiz hiz' fun y hy ↦
-      ⟨(hpt z hz y hy).1, (hpt z hz y hy).2, (hpt z' hz' y hy).1, (hpt z' hz' y hy).2⟩
+      ⟨(hpt z hz y hy).1, (hpt z hz y hy).2, hpt z' hz' y hy⟩
   have h2 : 3 * (C * (A + T) * (c₀ * (τ * R) ^ α / α)) ≤ ε * (A + T) * R ^ α := by
     rw [Real.mul_rpow hτ.le hR.le]
     calc _ = 3 * (C * c₀ / α) * τ ^ α * ((A + T) * R ^ α) := by ring
-      _ ≤ 3 * (C * c₀ / α) * τ₁ ^ α * ((A + T) * R ^ α) := by gcongr; exact min_le_left _ _
       _ ≤ ε * ((A + T) * R ^ α) := by gcongr
-      _ = _ := by ring
+      _ = _ := (mul_assoc _ _ _).symm
   obtain ⟨h3, h4⟩ := abs_le.1 (h1.trans h2)
   rw [signedIncrement_univ_eq hw hu hiz hiz' (1 / 4)]
   refine ⟨by linarith [signedIncrement_nonneg hw (ball 0 (1 / 4))ᶜ u z z'], fun hzz ↦ ?_⟩
@@ -267,17 +247,65 @@ private theorem exists_signedIncrement_annulus (hd : 0 < d) (hσ₀ : 0 < σ₀)
   rw [setIntegral_abs_eq_signedIncrement_add hσ2.le hu hiz hiz'] at h5
   have h6 : (2 - σ) * (4 * A * ‖z - z'‖ ^ α * (c₀ * (1 / 4) ^ (-σ) / σ)) ≤
       128 * c₀ / σ₀ * A * R ^ α := by
-    have h7 : ((1 : ℝ) / 4) ^ (-σ) ≤ 16 := by
-      rw [one_div, Real.inv_rpow (by norm_num), ← Real.rpow_neg (by norm_num), neg_neg]
-      calc (4 : ℝ) ^ σ ≤ 4 ^ (2 : ℝ) :=
-            Real.rpow_le_rpow_of_exponent_le (by norm_num) hσ2.le
-        _ = 16 := by norm_num
-    calc _ ≤ 2 * (4 * A * R ^ α * (c₀ * 16 / σ₀)) := by
-          have : 2 - σ ≤ 2 := by linarith
-          have : 0 ≤ 2 - σ := by linarith
-          gcongr
+    have h7 : ((1 : ℝ) / 4) ^ (-σ) ≤ 16 :=
+      (one_div_rpow_neg_le (by norm_num) hσ2.le).trans_eq (by norm_num)
+    have h8 : 2 - σ ≤ 2 := by linarith
+    have h9 : 0 ≤ 2 - σ := by linarith
+    calc _ ≤ 2 * (4 * A * R ^ α * (c₀ * 16 / σ₀)) := by gcongr
       _ = _ := by ring
   linarith [signedIncrement_nonneg hw (ball 0 (1 / 4))ᶜ u z' z]
+
+/-- **Decay of the integrals of the positive part** against a weight `w` over a set `s` of
+displacements. Let the truncated averages over subsets of `s` be subsolutions `𝓜⁺ ≥ −B` in `B_R`,
+and let the integrals for the pairs `(z, 0)` and `(0, z)` be comparable up to `Z`. If the integral
+for `(z, 0)` is at most `Q` in `B_R` and at most `Q (|z|/R)^γ` outside, then it is at most
+`Q μ^{γ K}` in the ball of radius `μ^K R`, if `R^σ B` and `Z` are small. -/
+private theorem exists_signedIncrement_decay (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
+    (hσ₀ : 0 < σ₀) {κ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1) :
+    ∃ μ γ e : ℝ, 0 < μ ∧ μ < 1 ∧ 0 < γ ∧ 0 < e ∧ ∀ σ : ℝ, σ₀ ≤ σ → σ < 2 →
+      ∀ (w u : E → ℝ) (c : ℝ) (s : Set E) (R Q B Z : ℝ) (K : ℕ), IsJumpWeight σ c w →
+      MeasurableSet s → Continuous u →
+      (∀ z ∈ ball (0 : E) (1 / 8), Integrable fun y ↦ secondDiff u z y * nlKernel d σ y) →
+      0 < R → R ≤ 1 / 16 → 0 < Q → 0 ≤ B →
+      (∀ D ⊆ s, MeasurableSet D →
+        IsNonlocalPucciSub σ lam Lam (fun _ ↦ -B) (ball 0 (1 / 16)) (centredAverage w D u)) →
+      (∀ z ∈ ball (0 : E) R, κ * signedIncrement w s u z 0 ≤ signedIncrement w s u 0 z + Z) →
+      (∀ z ∈ ball (0 : E) R, signedIncrement w s u z 0 ≤ Q) →
+      (∀ z ∈ ball (0 : E) (1 / 8), R ≤ ‖z‖ → signedIncrement w s u z 0 ≤ Q * (‖z‖ / R) ^ γ) →
+      R ^ σ * B ≤ e * (Q * (μ ^ γ) ^ K) → Z ≤ e * (Q * (μ ^ γ) ^ K) →
+      ∀ x ∈ ball (0 : E) (μ ^ K * R), signedIncrement w s u x 0 ≤ Q * (μ ^ γ) ^ K := by
+  obtain ⟨μ, γ, e, hμ, hμ1, hγ, he, hdecay⟩ := exists_family_decay.{0} (d := d) hd hl hlL hσ₀ hκ hκ1
+  refine ⟨μ, γ, e, hμ, hμ1, hγ, he, fun σ hσ hσ2 w u c s R Q B Z K hw hs hu hi hR hR16 hQ hB hsub
+    hcmp hPQ hPg hRB hZ x hx ↦ ?_⟩
+  have h0 : (0 : E) ∈ ball (0 : E) (1 / 8) := mem_ball_self (by norm_num)
+  have hR8 : ball (0 : E) R ⊆ ball 0 (1 / 8) := ball_subset_ball (by linarith)
+  let P : E → ℝ := (ball 0 (1 / 8)).indicator fun z ↦ signedIncrement w s u z 0
+  have hWin (D : Set E) {z : E} (hz : z ∈ ball (0 : E) (1 / 8)) :
+      centredAverage w D u z = jumpAverage w D u z - jumpAverage w D u 0 := indicator_of_mem hz _
+  have hPin {z : E} (hz : z ∈ ball (0 : E) (1 / 8)) : P z = signedIncrement w s u z 0 :=
+    indicator_of_mem hz _
+  have hxR : x ∈ ball (0 : E) R :=
+    ball_subset_ball (mul_le_of_le_one_left hR.le (pow_le_one₀ hμ.le hμ1.le)) hx
+  rw [← hPin (hR8 hxR)]
+  refine hdecay σ hσ hσ2 (fun D : {D : Set E // D ⊆ s ∧ MeasurableSet D} ↦ centredAverage w D.1 u)
+    (fun D ↦ ⟨s \ D.1, sdiff_subset, hs.diff D.2.2⟩) P 0 R Q B Z K hR hQ hB
+    (fun D ↦ (hsub D.1 D.2.1 D.2.2).mono (ball_subset_ball hR16) fun _ _ ↦ le_rfl)
+    (fun D ↦ by rw [hWin D.1 h0, sub_self])
+    (fun D z ↦ indicator_le_indicator' fun hz ↦
+      jumpAverage_sub_le_signedIncrement hw hu (hi z hz) (hi 0 h0) D.2.1)
+    (fun z hz ↦ ?_) (fun D z hz ↦ ?_)
+    (fun z hz ↦ (hPin (hR8 hz)).trans_le (hPQ z hz)) (fun z hz ↦ ?_) hRB hZ K le_rfl x hx
+  · obtain ⟨D, hDs, hDm, hD⟩ := exists_signedIncrement_le_jumpAverage_sub hw hu (hi z (hR8 hz))
+      (hi 0 h0) hs
+    exact ⟨⟨D, hDs, hDm⟩, by rwa [hWin _ (hR8 hz), hPin (hR8 hz)]⟩
+  · have h1 := jumpAverage_sub_add_compl hw hu (hi z (hR8 hz)) (hi 0 h0) D.2.1 D.2.2
+    rw [hWin _ (hR8 hz), hWin _ (hR8 hz), hPin (hR8 hz)]
+    linarith [hcmp z hz]
+  · rw [dist_zero_right] at hz ⊢
+    by_cases hz8 : z ∈ ball (0 : E) (1 / 8)
+    · exact (hPin hz8).trans_le (hPg z hz8 hz)
+    · rw [show P z = 0 from indicator_of_notMem hz8 _]
+      positivity
 
 /-- **Decay after `K` steps**: with `q = μ^γ`, the size of the increments in `B_{μ^K R}` is at most
 `C₀ (T q^K + ε (A + T) + C (A + F)) R^α`. The constants `μ`, `γ`, `C₀` do not depend on `ε`, and `C`
@@ -297,7 +325,7 @@ theorem exists_incrementSize_le_pow (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ L
           incrementSize σ u x 0 ≤
             C₀ * (T * (μ ^ γ) ^ K + ε * (A + T) + C * (A + F)) * R ^ α := by
   have hL : 0 < Lam := hl.trans_le hlL
-  obtain ⟨μ, γ, e, hμ, hμ1, hγ, he, hdecay⟩ := exists_family_decay.{0} (d := d) hd hl hlL hσ₀
+  obtain ⟨μ, γ, e, hμ, hμ1, hγ, he, hdecay⟩ := exists_signedIncrement_decay (d := d) hd hl hlL hσ₀
     (div_pos hl hL) ((div_le_one hL).2 hlL)
   refine ⟨μ, γ, 2 * ((1 + Lam / lam) * (1 / e + 3)), hμ, hμ1, hγ, by positivity,
     fun α hα hα1 hαγ hασ₀ ε hε ↦ ?_⟩
@@ -307,161 +335,110 @@ theorem exists_incrementSize_le_pow (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ L
   have hct := tailConst_nonneg d hL.le hσ₀.le
   set c₂ : ℝ := c₀ * (1 + 12 / σ₀)
   have hc₂ : 0 ≤ c₂ := by positivity
-  set C₁ : ℝ := c₂ + tailConst d Lam σ₀ * (1536 * c₀ / σ₀ * τ ^ (-2 : ℝ))
-  have hC₁ : 0 ≤ C₁ := by positivity
-  set C₂ : ℝ := C₁ + 128 * c₀ / σ₀ + 1 / lam
+  set c₁ : ℝ := tailConst d Lam σ₀ * (1536 * c₀ / σ₀ * τ ^ (-2 : ℝ))
+  have hc₁ : 0 ≤ c₁ := by positivity
+  set C₂ : ℝ := c₂ + c₁ + 128 * c₀ / σ₀ + 1 / lam
   have hC₂ : 0 ≤ C₂ := by positivity
   refine ⟨C₂, hC₂, fun σ hσ hσ2 k f u A F T hA hF hT hk hsol hu hub huA hΘ hf1 hf2 K R hR hR16 x
     hx ↦ ?_⟩
-  have hσ' : 0 < σ := hσ₀.trans_le hσ
-  have hασ : α < σ := by linarith
+  have hσα : 0 < σ - α := by linarith
   have hR1 : R ≤ 1 := by linarith
   have h0 : (0 : E) ∈ ball (0 : E) (1 / 8) := mem_ball_self (by norm_num)
   have h82 : ball (0 : E) (1 / 8) ⊆ ball 0 (1 / 2) := ball_subset_ball (by norm_num)
   have hR8 : ball (0 : E) R ⊆ ball 0 (1 / 8) := ball_subset_ball (by linarith)
-  have hi0 := hsol.integrable 0 (h82 h0)
+  have hi (z : E) (hz : z ∈ ball (0 : E) (1 / 8)) := hsol.integrable z (h82 hz)
   have hRα : 0 < R ^ α := Real.rpow_pos_of_pos hR _
-  have hRRα : R ≤ R ^ α := by simpa using
-    Real.rpow_le_rpow_of_exponent_ge hR hR1 hα1.le
   have hann := hann σ hσ hσ2 A T u hA hT.le hu huA hsol.integrable hΘ R hR hR16
-  set ρ : ℝ := τ * R
-  have hρ : 0 < ρ := by positivity
-  have hρ1 : ρ ≤ 1 := (mul_le_of_le_one_left hR.le hτ1).trans hR1
-  have hw := isJumpWeight_annulusWeight (d := d) hσ'.le hσ2 ρ
   have hw₀ := isJumpWeight_modelWeight (d := d) hσ2.le
-  set w := annulusWeight d σ ρ
-  set s := annulus d ρ (1 / 4)
-  have hs : MeasurableSet s := measurableSet_annulus _ _
   set X : ℝ := ε * (A + T) * R ^ α
   have hX : 0 ≤ X := by positivity
   set Y : ℝ := (ε * (A + T) + 128 * c₀ / σ₀ * A) * R ^ α
-  set Z : ℝ := (2 * (ε * (A + T)) + C₂ * (A + F)) * R ^ α
+  have hY : 0 ≤ Y := by positivity
+  set V : ℝ := (c₂ * F + c₁ * A) * R ^ α
+  have hV : 0 ≤ V := by positivity
+  have hFR : 0 ≤ F * R / lam := by positivity
+  set Z : ℝ := X + Y + F * R / lam + V with hZdef
   have hZ0 : 0 ≤ Z := by positivity
-  have hF1 : F * R / lam ≤ 1 / lam * F * R ^ α := by
-    rw [show F * R / lam = 1 / lam * F * R by ring]
-    gcongr
-  have hZerr : X + Y + F * R / lam ≤ Z := by
-    have h2 : 0 ≤ (C₁ * (A + F) + 128 * c₀ / σ₀ * F + 1 / lam * A) * R ^ α := by positivity
-    simp only [X, Y, Z, C₂]
-    linarith
-  -- the truncated averages
-  let I := {D : Set E // D ⊆ s ∧ MeasurableSet D}
-  let W : I → E → ℝ := fun D ↦ centredAverage w D.1 u
-  let c : I → I := fun D ↦ ⟨s \ D.1, sdiff_subset, hs.diff D.2.2⟩
-  let P : E → ℝ := (ball 0 (1 / 8)).indicator fun z ↦ signedIncrement w s u z 0
-  have hWin : ∀ (D : I) (z : E), z ∈ ball (0 : E) (1 / 8) →
-      W D z = jumpAverage w D.1 u z - jumpAverage w D.1 u 0 := fun D z hz ↦ indicator_of_mem hz _
-  have hPin : ∀ z ∈ ball (0 : E) (1 / 8), P z = signedIncrement w s u z 0 :=
-    fun z hz ↦ indicator_of_mem hz _
-  have hPT : ∀ z, P z ≤ T * ‖z‖ ^ α + X := fun z ↦ by
-    by_cases hz : z ∈ ball (0 : E) (1 / 8)
-    · rw [hPin z hz]
-      have h1 := hΘ z (h82 hz) 0 (h82 h0)
-      rw [incrementSize_eq_add hσ2.le hu (hsol.integrable z (h82 hz)) hi0, sub_zero] at h1
-      linarith [(hann z hz 0 h0).1, signedIncrement_nonneg hw₀ univ u 0 z]
-    · rw [show P z = 0 from indicator_of_notMem hz _]; positivity
   set q := (μ ^ γ) ^ K
-  have hq : 0 < q := pow_pos (Real.rpow_pos_of_pos hμ _) _
+  have hq : 0 < q := by positivity
   have hq1 : q ≤ 1 := pow_le_one₀ (Real.rpow_nonneg hμ.le _) (Real.rpow_le_one hμ.le hμ1.le hγ.le)
   set Q : ℝ := T * R ^ α + Z / (e * q) + Z
-  have hQT : T * R ^ α + X ≤ Q := by
-    have h2 : 0 ≤ Z / (e * q) := by positivity
-    linarith [show 0 ≤ Y by positivity, show 0 ≤ F * R / lam by positivity]
+  have hQT : T * R ^ α + X ≤ Q := by linarith [show 0 ≤ Z / (e * q) by positivity]
   have hQ : 0 < Q := by positivity
+  have hQq : Q * q = T * R ^ α * q + Z / e + Z * q := by simp only [Q]; field_simp
   have hQe : Z ≤ e * (Q * q) := by
-    have : e * (Q * q) = e * ((T * R ^ α + Z) * q) + Z := by simp only [Q]; field_simp; ring
-    rw [this]
-    linarith [show 0 ≤ e * ((T * R ^ α + Z) * q) by positivity]
-  set B : ℝ := c₂ * F + tailConst d Lam σ₀ * (2 * (3 * (2 * A * (c₀ *
-    ρ ^ (-(σ - α)) / (σ - α))))) * (1 / 8) ^ (-σ)
-  have hσα : 0 < σ - α := by linarith
-  have hB : 0 ≤ B := by positivity
-  have hRB : R ^ σ * B ≤ Z := by
-    refine (rpow_mul_rhs_le hσ₀ hct hc₀ hc₂ hA hF hτ hτ1 hR hR1 hσ2 hα hασ₀ hσ).trans
-      (mul_le_mul_of_nonneg_right ?_ hRα.le)
-    have h6 : 0 ≤ tailConst d Lam σ₀ * (1536 * c₀ / σ₀ * τ ^ (-2 : ℝ)) := by positivity
-    have h7 : 0 ≤ (128 * c₀ / σ₀ + 1 / lam) * (A + F) := by positivity
-    simp only [C₂, C₁]
-    linarith [mul_nonneg h6 hF, mul_nonneg hc₂ hA, show 0 ≤ ε * (A + T) by positivity]
+    rw [hQq, show e * (T * R ^ α * q + Z / e + Z * q) = e * (T * R ^ α * q + Z * q) + Z by
+      field_simp; ring]
+    exact le_add_of_nonneg_left (by positivity)
+  have hRB := rpow_mul_rhs_le hσ₀ hct hc₀ hc₂ hA hF hτ hτ1 hR hR1 hσ2 hα hασ₀ hσ
   -- comparison of the two parts
-  have hcmp : ∀ z ∈ ball (0 : E) R, ∀ z' ∈ ball (0 : E) R, (∀ a, |f a z - f a z'| ≤ F * R) →
-      signedIncrement (modelWeight d σ) univ u z z' ≤
-        Lam / lam * signedIncrement (modelWeight d σ) univ u z' z + F * R / lam :=
-    fun z hz z' hz' hfa ↦ by
-      rw [div_mul_eq_mul_div, ← add_div, le_div_iff₀ hl]
-      linarith [hsol.signedIncrement_le hσ2.le hl.le hlL hk hu (h82 (hR8 hz)) (h82 (hR8 hz')) hfa]
-  have hf0 : ∀ z ∈ ball (0 : E) R, ∀ a, |f a z - f a 0| ≤ F * R := fun z hz a ↦
+  have hcmp (z : E) (hz : z ∈ ball (0 : E) R) (z' : E) (hz' : z' ∈ ball (0 : E) R)
+      (hfa : ∀ a, |f a z - f a z'| ≤ F * R) : signedIncrement (modelWeight d σ) univ u z z' ≤
+        Lam / lam * signedIncrement (modelWeight d σ) univ u z' z + F * R / lam := by
+    rw [div_mul_eq_mul_div, ← add_div, le_div_iff₀ hl]
+    linarith [hsol.signedIncrement_le hσ2.le hl.le hlL hk hu (h82 (hR8 hz)) (h82 (hR8 hz')) hfa]
+  have hf0 (z : E) (hz : z ∈ ball (0 : E) R) (a : ι) : |f a z - f a 0| ≤ F * R :=
     (hf1 a z (hR8 hz)).trans (mul_le_mul_of_nonneg_left (mem_ball_zero_iff.1 hz).le hF)
   have h0R : (0 : E) ∈ ball (0 : E) R := mem_ball_self hR
-  have hP := hdecay σ hσ hσ2 W c P 0 R Q B Z K hR hQ hB
-    (fun D ↦ (hsol.isNonlocalPucciSub_centredAverage hd hσ₀ hσ hσ2 hα.le hασ hl.le hlL hk hu hub hA
-      hT.le hF huA hΘ hf2 hρ hρ1 D.2.1 D.2.2).mono (ball_subset_ball hR16) fun _ _ ↦ le_rfl)
-    (fun D ↦ by rw [hWin D 0 h0, sub_self])
-    (fun D z ↦ by
-      by_cases hz : z ∈ ball (0 : E) (1 / 8)
-      · rw [hWin D z hz, hPin z hz]
-        exact jumpAverage_sub_le_signedIncrement hw hu (hsol.integrable z (h82 hz)) hi0 D.2.1
-      · rw [show W D z = 0 from indicator_of_notMem hz _,
-          show P z = 0 from indicator_of_notMem hz _])
+  have hnR {z : E} (hz : z ∈ ball (0 : E) R) : ‖z‖ ≤ R := (mem_ball_zero_iff.1 hz).le
+  have hPT (z : E) (hz : z ∈ ball (0 : E) (1 / 8)) :
+      signedIncrement (annulusWeight d σ (τ * R)) (annulus d (τ * R) (1 / 4)) u z 0 ≤
+        T * ‖z‖ ^ α + X := by
+    have h1 := hΘ z (h82 hz) 0 (h82 h0)
+    rw [incrementSize_eq_add hσ2.le hu (hi z hz) (hi 0 h0), sub_zero] at h1
+    linarith [(hann z hz 0 h0).1, signedIncrement_nonneg hw₀ univ u 0 z]
+  have hP := hdecay σ hσ hσ2 (annulusWeight d σ (τ * R)) u 3 (annulus d (τ * R) (1 / 4)) R Q _ Z K
+    (isJumpWeight_annulusWeight (by linarith) hσ2 _) (measurableSet_annulus _ _) hu hi hR hR16 hQ
+    (by positivity) (fun D hDs hDm ↦ hsol.isNonlocalPucciSub_centredAverage hd hσ₀ hσ hσ2 hα.le
+      (by linarith) hl.le hlL hk hu hub hA hT.le hF huA hΘ hf2 (by positivity)
+      ((mul_le_of_le_one_left hR.le hτ1).trans hR1) hDs hDm)
     (fun z hz ↦ by
-      obtain ⟨D, hDs, hDm, hD⟩ := exists_signedIncrement_le_jumpAverage_sub hw hu
-        (hsol.integrable z (h82 (hR8 hz))) hi0 hs
-      exact ⟨⟨D, hDs, hDm⟩, by rwa [hWin _ z (hR8 hz), hPin z (hR8 hz)]⟩)
-    (fun D z hz ↦ by
-      have h1 := jumpAverage_sub_add_compl hw hu (hsol.integrable z (h82 (hR8 hz))) hi0 D.2.1 D.2.2
       have h2 := (hann z (hR8 hz) 0 h0).1.trans (add_le_add_left (hcmp z hz 0 h0R (hf0 z hz)) _)
-      have h3 := (hann 0 h0 z (hR8 hz)).2 (by simpa using (mem_ball_zero_iff.1 hz).le)
-      rw [hWin _ z (hR8 hz), hWin _ z (hR8 hz), hPin z (hR8 hz)]
-      have hκ1 : lam / Lam ≤ 1 := (div_le_one hL).2 hlL
+      have h3 := (hann 0 h0 z (hR8 hz)).2 (by simpa using hnR hz)
       have h4 := mul_le_mul_of_nonneg_left h2 (div_pos hl hL).le
       have h5 : lam / Lam * (Lam / lam * signedIncrement (modelWeight d σ) univ u 0 z +
           F * R / lam + X) = signedIncrement (modelWeight d σ) univ u 0 z +
             lam / Lam * (F * R / lam + X) := by field_simp; ring
-      have h6 := mul_le_of_le_one_left (by positivity : 0 ≤ F * R / lam + X) hκ1
+      have h6 := mul_le_of_le_one_left (add_nonneg hFR hX) ((div_le_one hL).2 hlL)
       linarith)
-    (fun z hz ↦ (hPT z).trans (le_trans (by
-      have h0 := (mem_ball_zero_iff.1 hz).le
+    (fun z hz ↦ (hPT z (hR8 hz)).trans (le_trans (by
+      have := hnR hz
       gcongr) hQT))
-    (fun z hz ↦ (hPT z).trans (by
-      rw [dist_zero_right] at hz ⊢
+    (fun z hz8 hz ↦ (hPT z hz8).trans (by
       have h1 : (1 : ℝ) ≤ ‖z‖ / R := (one_le_div hR).2 hz
       have h2 : T * ‖z‖ ^ α = T * R ^ α * (‖z‖ / R) ^ α := by
         rw [mul_assoc, ← Real.mul_rpow hR.le (by positivity), mul_div_cancel₀ _ hR.ne']
-      have h3 : (‖z‖ / R) ^ α ≤ (‖z‖ / R) ^ γ := Real.rpow_le_rpow_of_exponent_le h1 hαγ.le
       have h4 : X ≤ X * (‖z‖ / R) ^ γ := le_mul_of_one_le_right hX (Real.one_le_rpow h1 hγ.le)
       rw [h2]
       calc _ ≤ T * R ^ α * (‖z‖ / R) ^ γ + X * (‖z‖ / R) ^ γ := by gcongr
         _ = (T * R ^ α + X) * (‖z‖ / R) ^ γ := (add_mul _ _ _).symm
         _ ≤ _ := by gcongr))
-    (hRB.trans hQe) hQe K le_rfl x hx
+    (hRB.trans (le_trans (by linarith) hQe)) hQe x hx
   -- conclusion
   have hxR : x ∈ ball (0 : E) R := ball_subset_ball
     (mul_le_of_le_one_left hR.le (pow_le_one₀ hμ.le hμ1.le)) hx
-  have hPx : P x ≤ T * R ^ α * q + Z / e + Z := by
-    refine hP.trans ?_
-    have h1 : Q * q = T * R ^ α * q + Z / e + Z * q := by simp only [Q]; field_simp
-    rw [h1]
-    linarith [mul_le_of_le_one_right hZ0 hq1]
-  rw [hPin x (hR8 hxR)] at hPx
-  have h1 := (hann x (hR8 hxR) 0 h0).2 (by simpa using (mem_ball_zero_iff.1 hxR).le)
+  have h1 := (hann x (hR8 hxR) 0 h0).2 (by simpa using hnR hxR)
   have h3 := hcmp 0 h0R x hxR fun a ↦ by rw [abs_sub_comm]; exact hf0 x hxR a
   have h4 : signedIncrement (modelWeight d σ) univ u x 0 ≤ T * R ^ α * q + Z / e + 2 * Z := by
-    linarith [show 0 ≤ F * R / lam by positivity]
+    linarith [mul_le_of_le_one_right hZ0 hq1]
   have h5 := mul_le_mul_of_nonneg_left h4 (div_pos hL hl).le
-  have h6 : F * R / lam ≤ Z := by linarith [show 0 ≤ Y by positivity]
-  rw [incrementSize_eq_add hσ2.le hu (hsol.integrable x (h82 (hR8 hxR))) hi0]
+  rw [incrementSize_eq_add hσ2.le hu (hi x (hR8 hxR)) (hi 0 h0)]
   have h7 : 0 ≤ (1 + Lam / lam) * (1 / e + 2) * (T * R ^ α * q) + Lam / lam * Z := by positivity
-  calc _ ≤ (1 + Lam / lam) * (T * R ^ α * q + Z / e + 2 * Z) + Z := by linarith
-    _ ≤ (1 + Lam / lam) * (1 / e + 3) * (T * R ^ α * q + Z) := by
-        have h8 : (1 + Lam / lam) * (1 / e + 3) * (T * R ^ α * q + Z) =
-          (1 + Lam / lam) * (T * R ^ α * q + Z / e + 2 * Z) + Z +
-            ((1 + Lam / lam) * (1 / e + 2) * (T * R ^ α * q) + Lam / lam * Z) := by ring
-        linarith
+  have hZ : Z ≤ (2 * (ε * (A + T)) + C₂ * (A + F)) * R ^ α := by
+    have hF1 : F * R / lam ≤ 1 / lam * F * R ^ α := by
+      rw [show F * R / lam = 1 / lam * F * R by ring]
+      gcongr
+      exact Real.self_le_rpow_of_le_one hR.le hR1 hα1.le
+    have h2 : 0 ≤ (c₂ * A + c₁ * F + 128 * c₀ / σ₀ * F + 1 / lam * A) * R ^ α := by positivity
+    simp only [X, Y, Z, V, C₂]
+    linarith
+  have h9 : 0 ≤ (T * q + C₂ * (A + F)) * R ^ α := by positivity
+  calc _ ≤ (1 + Lam / lam) * (T * R ^ α * q + Z / e + 2 * Z) + Z +
+          ((1 + Lam / lam) * (1 / e + 2) * (T * R ^ α * q) + Lam / lam * Z) := by linarith
+    _ = (1 + Lam / lam) * (1 / e + 3) * (T * R ^ α * q + Z) := by ring
     _ ≤ (1 + Lam / lam) * (1 / e + 3) *
           (2 * ((T * q + ε * (A + T) + C₂ * (A + F)) * R ^ α)) := by
-        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-        have h9 : 0 ≤ (T * q + C₂ * (A + F)) * R ^ α := by positivity
-        simp only [Z]
+        gcongr
         linarith
     _ = _ := by ring
 
@@ -485,71 +462,55 @@ theorem exists_incrementSize_le_unit (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ 
     hσ₀
   refine ⟨γ, hγ, fun α hα hα1 hαγ hασ₀ ε hε ↦ ?_⟩
   obtain ⟨K, hK⟩ : ∃ K : ℕ, 2 * C₀ * (μ ^ (γ - α)) ^ K ≤ ε / 2 := by
-    obtain ⟨K, hK⟩ := exists_pow_lt_of_lt_one (show 0 < ε / 2 / (2 * C₀ + 1) by positivity)
-      (Real.rpow_lt_one hμ.le hμ1 (sub_pos.2 hαγ))
-    refine ⟨K, ?_⟩
-    rw [lt_div_iff₀ (by positivity)] at hK
-    have : 0 ≤ (μ ^ (γ - α)) ^ K := pow_nonneg (Real.rpow_nonneg hμ.le _) _
-    linarith
+    have h1 := (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity)
+      (Real.rpow_lt_one hμ.le hμ1 (sub_pos.2 hαγ))).const_mul (2 * C₀)
+    rw [mul_zero] at h1
+    exact (h1.eventually (ge_mem_nhds (half_pos hε))).exists
   have hμK : 0 < μ ^ K := pow_pos hμ K
   have hμK1 : μ ^ K ≤ 1 := pow_le_one₀ hμ.le hμ1.le
   set L : ℝ := 2 * C₀ / μ ^ K
   have hL : 0 ≤ L := by positivity
-  set ε₁ : ℝ := ε / 2 / (L + 1)
-  have hε₁ : 0 < ε₁ := by positivity
-  have hε₁L : L * ε₁ ≤ ε / 2 := by
-    simp only [ε₁]
-    rw [mul_div_assoc', div_le_iff₀ (by positivity)]
-    linarith
+  obtain ⟨ε₁, hε₁, hε₁L⟩ := exists_pos_mul_lt (half_pos hε) L
   obtain ⟨C, hC, h⟩ := h α hα hα1 hαγ hασ₀ ε₁ hε₁
   refine ⟨L * (ε₁ + C), μ ^ K / 32, by positivity, by positivity, by linarith,
     fun σ hσ hσ2 k f u A F T₀ hA hF hT₀ hk hsol hu hub huA hΘ₀ hf1 hf2 x hx ↦ ?_⟩
   rcases eq_or_ne x 0 with rfl | hx0
   · simp [incrementSize, Real.zero_rpow hα.ne']
   have hx0' : 0 < ‖x‖ := norm_pos_iff.2 hx0
-  have hxα : 0 < ‖x‖ ^ α := Real.rpow_pos_of_pos hx0' _
   refine le_of_forall_pos_le_add fun δ hδ ↦ ?_
-  set T : ℝ := T₀ + δ / ε with hTdef
-  have hT : 0 < T := by positivity
-  have hΘ : ∀ x ∈ ball (0 : E) (1 / 2), ∀ x' ∈ ball (0 : E) (1 / 2),
-      incrementSize σ u x x' ≤ T * ‖x - x'‖ ^ α := fun x hx x' hx' ↦
-    (hΘ₀ x hx x' hx').trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by positivity))
-      (Real.rpow_nonneg (norm_nonneg _) _))
-  have h1 := h σ hσ hσ2 k f u A F T hA hF hT hk hsol hu hub huA hΘ hf1 hf2 K (2 * ‖x‖ / μ ^ K)
-    (by positivity) (by rw [div_le_iff₀ hμK]; linarith) x
+  obtain ⟨T, hTdef⟩ : ∃ T, T = T₀ + δ / ε := ⟨_, rfl⟩
+  have hT : 0 < T := by rw [hTdef]; positivity
+  have h1 := h σ hσ hσ2 k f u A F T hA hF hT hk hsol hu hub huA (fun x hx x' hx' ↦
+      (hΘ₀ x hx x' hx').trans (mul_le_mul_of_nonneg_right
+        (hTdef.ge.trans' (le_add_of_nonneg_right (by positivity))) (by positivity)))
+    hf1 hf2 K (2 * ‖x‖ / μ ^ K) (by positivity) (by rw [div_le_iff₀ hμK]; linarith) x
     (by rw [mem_ball_zero_iff, mul_div_cancel₀ _ hμK.ne']; linarith)
-  have h2 : (2 : ℝ) ^ α ≤ 2 := by
-    simpa using Real.rpow_le_rpow_of_exponent_le one_le_two hα1.le
+  have h2 : (2 : ℝ) ^ α ≤ 2 := Real.rpow_le_self_of_one_le one_le_two hα1.le
   have h3 : (2 * ‖x‖ / μ ^ K) ^ α = 2 ^ α * ‖x‖ ^ α / (μ ^ K) ^ α := by
     rw [Real.div_rpow (by positivity) hμK.le, Real.mul_rpow two_pos.le hx0'.le]
-  have h4 : μ ^ K ≤ (μ ^ K) ^ α := by
-    simpa using Real.rpow_le_rpow_of_exponent_ge hμK hμK1 hα1.le
+  have h4 := Real.self_le_rpow_of_le_one hμK.le hμK1 hα1.le
   have h5 : (μ ^ γ) ^ K / (μ ^ K) ^ α = (μ ^ (γ - α)) ^ K := by
-    rw [Real.rpow_sub hμ, div_pow, ← Real.rpow_natCast (μ ^ α), ← Real.rpow_mul hμ.le,
-      ← Real.rpow_natCast μ, ← Real.rpow_mul hμ.le, mul_comm α]
+    rw [Real.rpow_sub hμ, div_pow, Real.rpow_pow_comm hμ.le α]
   have h6 : (2 * ‖x‖ / μ ^ K) ^ α ≤ 2 / μ ^ K * ‖x‖ ^ α := by
     rw [h3, div_mul_eq_mul_div]
     gcongr
-  have h7 : 0 ≤ ε₁ * (A + T) + C * (A + F) := by positivity
+  have h8 : 0 ≤ L * ε₁ * F * ‖x‖ ^ α := by positivity
   refine h1.trans ?_
   calc _ = C₀ * T * 2 ^ α * ((μ ^ γ) ^ K / (μ ^ K) ^ α) * ‖x‖ ^ α +
         C₀ * (ε₁ * (A + T) + C * (A + F)) * (2 * ‖x‖ / μ ^ K) ^ α := by rw [h3]; ring
     _ ≤ C₀ * T * 2 * (μ ^ (γ - α)) ^ K * ‖x‖ ^ α +
         C₀ * (ε₁ * (A + T) + C * (A + F)) * (2 / μ ^ K * ‖x‖ ^ α) := by
         rw [h5]
-        have : 0 ≤ (μ ^ (γ - α)) ^ K := pow_nonneg (Real.rpow_nonneg hμ.le _) _
         gcongr
-    _ = (2 * C₀ * (μ ^ (γ - α)) ^ K * T + L * ε₁ * T + L * ε₁ * A + L * C * (A + F)) *
-        ‖x‖ ^ α := by simp only [L]; ring
-    _ ≤ (ε / 2 * T + ε / 2 * T + L * ε₁ * (A + F) + L * C * (A + F)) * ‖x‖ ^ α := by
-        have h8 : L * ε₁ * A ≤ L * ε₁ * (A + F) :=
-          mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-        gcongr
-    _ = (ε * T₀ + L * (ε₁ + C) * (A + F)) * ‖x‖ ^ α + δ * ‖x‖ ^ α := by
-        have h9 : ε * T = ε * T₀ + δ := by rw [hTdef]; field_simp
-        linear_combination h9 * ‖x‖ ^ α
+    _ = (2 * C₀ * (μ ^ (γ - α)) ^ K + L * ε₁) * (T * ‖x‖ ^ α) +
+        (L * ε₁ * A + L * C * (A + F)) * ‖x‖ ^ α := by simp only [L]; ring
+    _ ≤ (ε / 2 + ε / 2) * (T * ‖x‖ ^ α) + (L * ε₁ * A + L * C * (A + F)) * ‖x‖ ^ α := by gcongr
+    _ = (ε * T₀ + L * (ε₁ + C) * (A + F)) * ‖x‖ ^ α - L * ε₁ * F * ‖x‖ ^ α + δ * ‖x‖ ^ α := by
+        rw [add_halves, hTdef]
+        field_simp
+        ring
     _ ≤ (ε * T₀ + L * (ε₁ + C) * (A + F)) * ‖x‖ ^ α + δ := by
-        have h10 : ‖x‖ ^ α ≤ 1 := Real.rpow_le_one hx0'.le (by linarith) hα.le
-        linarith [mul_le_of_le_one_right hδ.le h10]
+        linarith [mul_le_of_le_one_right hδ.le
+          (Real.rpow_le_one hx0'.le (by linarith) hα.le : ‖x‖ ^ α ≤ 1)]
 
 end EllipticRegularity

@@ -60,6 +60,28 @@ theorem setLIntegral_sq_eq_zero_of_volume_eq_zero {w : E → ℝ} {A : Set E} {x
   rw [hw x (ball_subset_ball hρ hx) hxA]
   simp
 
+/-- **Nonlocal Poincaré bound**: the energy controls `∫ w²` on `B_ρ'(x₀)` if `w = 0` on
+`B_ρ(x₀) ∖ A` and the balls of radius `R ≤ ρ − ρ'` have twice the measure of `A`. -/
+private theorem mul_setLIntegral_sq_le {s : ℝ} (hs : 0 ≤ s) {w : E → ℝ} {A : Set E}
+    (hA : MeasurableSet A) (hAt : volume A ≠ ⊤) {x₀ : E} {ρ' ρ R : ℝ} (hρ : ρ' ≤ ρ)
+    (hR : R ≤ ρ - ρ') (hw : ∀ y ∈ ball x₀ ρ, y ∉ A → w y = 0)
+    (hV : ∀ x : E, volume (ball x R) = 2 * volume A) :
+    ENNReal.ofReal (R ^ (-((d : ℝ) + 2 * s))) * volume A *
+        ∫⁻ x in ball x₀ ρ', ENNReal.ofReal (w x ^ 2) ≤
+      ∫⁻ x in ball x₀ ρ, ∫⁻ y in ball x₀ ρ, K s w x y := by
+  rw [← lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hAt)]
+  refine (setLIntegral_mono' measurableSet_ball fun x hx ↦ ?_).trans
+    (lintegral_mono_set (ball_subset_ball hρ))
+  by_cases hxA : x ∈ A
+  · have h : volume A ≤ volume (ball x R \ A) := by
+      refine le_trans ?_ le_measure_sdiff
+      rw [hV, two_mul, ENNReal.add_sub_cancel_right hAt]
+    refine le_trans ?_ (inner_lower_bound hs hA hw hxA
+      (ball_subset_ball' (by linarith [mem_ball.1 hx])))
+    rw [ENNReal.ofReal_mul (sq_nonneg _), mul_comm, ← mul_assoc]
+    gcongr
+  · simp [hw x (ball_subset_ball hρ hx) hxA]
+
 /-- **Local fractional Faber–Krahn inequality.** -/
 theorem exists_faberKrahn (hd : 0 < d) {s : ℝ} (hs : 0 < s) :
     ∃ C : ℝ, 0 < C ∧ ∀ (x₀ : E) {ρ' ρ : ℝ}, 0 < ρ' → ρ' < ρ → ∀ (w : E → ℝ) (A : Set E),
@@ -69,99 +91,66 @@ theorem exists_faberKrahn (hd : 0 < d) {s : ℝ} (hs : 0 < s) :
           ((∫⁻ x in ball x₀ ρ, ∫⁻ y in ball x₀ ρ, K s w x y) +
             ENNReal.ofReal ((ρ - ρ') ^ (-(2 * s))) * ∫⁻ x in ball x₀ ρ,
             ENNReal.ofReal (w x ^ 2)) := by
-  set V := (volume (ball (0 : E) 1)).toReal
+  set V := volume.real (ball (0 : E) 1)
   have hV : 0 < V := volume_real_ball_pos d
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   set γ := 2 * s / d with hγ
   have hγ0 : 0 < γ := by positivity
-  refine ⟨(2 / V) ^ (1 + γ) + (2 / V) ^ γ, by positivity, ?_⟩
-  intro x₀ ρ' ρ hρ' hρρ w A hA hAρ hw
-  set G := ∫⁻ x in ball x₀ ρ, ∫⁻ y in ball x₀ ρ, K s w x y
-  set I := ∫⁻ x in ball x₀ ρ, ENNReal.ofReal (w x ^ 2)
+  refine ⟨(2 / V) ^ (1 + γ) + (2 / V) ^ γ, by positivity, fun x₀ ρ' ρ hρ' hρρ w A hA hAρ hw ↦ ?_⟩
   have hAt : volume A ≠ ⊤ := ((measure_mono hAρ).trans_lt measure_ball_lt_top).ne
   rcases eq_or_ne (volume A) 0 with hA0 | hA0
   · rw [setLIntegral_sq_eq_zero_of_volume_eq_zero hρρ.le hw hA0]
-    simp
+    exact zero_le
   set a := (volume A).toReal
   have ha : 0 < a := ENNReal.toReal_pos hA0 hAt
   have haA : volume A = ENNReal.ofReal a := (ENNReal.ofReal_toReal hAt).symm
+  set I' := ∫⁻ x in ball x₀ ρ', ENNReal.ofReal (w x ^ 2)
+  rw [show volume A ^ γ = ENNReal.ofReal (a ^ γ) by
+    rw [haA, ENNReal.ofReal_rpow_of_nonneg ha.le hγ0.le], ← ENNReal.ofReal_mul (by positivity)]
   -- the radius `R` with `|B_R| = 2|A|`
-  set R := (2 * a / V) ^ (1 / (d : ℝ))
+  set R := (2 / V * a) ^ (1 / (d : ℝ))
   have hR : 0 < R := by positivity
-  have hRd : R ^ d = 2 * a / V := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity), one_div_mul_cancel hd'.ne',
-      Real.rpow_one]
-  have hR2s : R ^ (2 * s) = (2 * a / V) ^ γ := by
-    rw [← Real.rpow_mul (by positivity), hγ]; ring_nf
-  have hAγ : volume A ^ γ = ENNReal.ofReal (a ^ γ) := by
-    rw [haA, ENNReal.ofReal_rpow_of_nonneg ha.le hγ0.le]
-  have hmono : ∫⁻ x in ball x₀ ρ', ENNReal.ofReal (w x ^ 2) ≤ I :=
-    lintegral_mono_set (ball_subset_ball hρρ.le)
   rcases le_or_gt R (ρ - ρ') with hRρ | hRρ
   · -- small `A`: the nonlocal Poincaré bound
-    have hdiff : ∀ x, ENNReal.ofReal a ≤ volume (ball x R \ A) := fun x ↦ by
-      have h1 : volume (ball x R) = ENNReal.ofReal (2 * a) := by
-        rw [volume_ball_eq x hR, measureReal_def, hRd, div_mul_cancel₀ _ hV.ne']
-      have h2 := le_measure_sdiff (μ := volume) (s₁ := ball x R) (s₂ := A)
-      rw [h1, haA, ← ENNReal.ofReal_sub _ ha.le, show 2 * a - a = a by ring] at h2
-      exact h2
-    set c := a * R ^ (-((d : ℝ) + 2 * s))
-    have hc : 0 < c := by positivity
-    have hpt : ∀ x ∈ ball x₀ ρ', ENNReal.ofReal c * ENNReal.ofReal (w x ^ 2) ≤
-        ∫⁻ y in ball x₀ ρ, K s w x y := fun x hx ↦ by
-      by_cases hxA : x ∈ A
-      · have hball : ball x R ⊆ ball x₀ ρ := ball_subset_ball' (by
-          rw [mem_ball] at hx; linarith)
-        refine le_trans ?_ ((mul_le_mul' le_rfl (hdiff x)).trans
-          (inner_lower_bound hs.le hA hw hxA hball))
-        rw [← ENNReal.ofReal_mul hc.le, ← ENNReal.ofReal_mul (by positivity)]
-        exact ENNReal.ofReal_le_ofReal (le_of_eq (by ring))
-      · rw [hw x (ball_subset_ball hρρ.le hx) hxA]
-        simp
-    have hG : ENNReal.ofReal c * ∫⁻ x in ball x₀ ρ', ENNReal.ofReal (w x ^ 2) ≤ G := by
-      rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-      exact (setLIntegral_mono' measurableSet_ball hpt).trans
-        (lintegral_mono_set (ball_subset_ball hρρ.le))
-    have hcinv : c⁻¹ = (2 / V) ^ (1 + γ) * a ^ γ := by
-      have e1 : c⁻¹ = a⁻¹ * (R ^ d * R ^ (2 * s)) := by
-        simp only [c, mul_inv, Real.rpow_neg hR.le, inv_inv]
-        rw [Real.rpow_add hR, Real.rpow_natCast]
-      rw [e1, hRd, hR2s, show 2 * a / V = 2 / V * a by ring, Real.mul_rpow (by positivity) ha.le,
-        Real.rpow_add (by positivity), Real.rpow_one]
+    have hP := mul_setLIntegral_sq_le hs.le hA hAt hρρ.le hRρ hw fun x ↦ by
+      rw [volume_ball_eq x hR, haA, show 2 * ENNReal.ofReal a = ENNReal.ofReal (2 * a) by
+          rw [ENNReal.ofReal_mul two_pos.le, ENNReal.ofReal_ofNat],
+        ← Real.rpow_natCast, ← Real.rpow_mul (by positivity), one_div_mul_cancel hd'.ne',
+        Real.rpow_one]
+      congr 1
+      change 2 / V * a * V = 2 * a
       field_simp
-    calc ∫⁻ x in ball x₀ ρ', ENNReal.ofReal (w x ^ 2)
-        = ENNReal.ofReal c⁻¹ * (ENNReal.ofReal c * ∫⁻ x in ball x₀ ρ',
-        ENNReal.ofReal (w x ^ 2)) := by
-          rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ hc.ne',
-            ENNReal.ofReal_one, one_mul]
-      _ ≤ ENNReal.ofReal ((2 / V) ^ (1 + γ) * a ^ γ) * G := by rw [hcinv]; gcongr
-      _ ≤ ENNReal.ofReal (((2 / V) ^ (1 + γ) + (2 / V) ^ γ) * a ^ γ) *
-            (G + ENNReal.ofReal ((ρ - ρ') ^ (-(2 * s))) * I) := by
+    have h1 : (2 / V) ^ (1 + γ) * a ^ γ * (R ^ (-((d : ℝ) + 2 * s)) * a) = 1 := by
+      have e : R ^ (-((d : ℝ) + 2 * s)) = ((2 / V * a) ^ (1 + γ))⁻¹ := by
+        rw [← Real.rpow_mul (by positivity), ← Real.rpow_neg (by positivity), hγ]
+        congr 1
+        field_simp
+      rw [e, Real.mul_rpow (by positivity) ha.le, Real.rpow_add ha, Real.rpow_one]
+      field_simp
+    calc I' = ENNReal.ofReal ((2 / V) ^ (1 + γ) * a ^ γ * (R ^ (-((d : ℝ) + 2 * s)) * a)) * I' := by
+          rw [h1, ENNReal.ofReal_one, one_mul]
+      _ = ENNReal.ofReal ((2 / V) ^ (1 + γ) * a ^ γ) *
+            (ENNReal.ofReal (R ^ (-((d : ℝ) + 2 * s))) * volume A * I') := by
+          rw [haA, ← ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
+            mul_assoc]
+      _ ≤ _ := by
           gcongr
-          · exact le_add_of_nonneg_right (by positivity)
-          · exact le_self_add
-      _ = _ := by rw [hAγ, ENNReal.ofReal_mul (by positivity), mul_assoc]
+          exacts [le_add_of_nonneg_right (by positivity), hP.trans le_self_add]
   · -- large `A`: `1 ≤ (2/V)^γ a^γ (ρ − ρ')^{−2s}`
     have hρ0 : 0 < ρ - ρ' := by linarith
     have hone : 1 ≤ (2 / V) ^ γ * a ^ γ * (ρ - ρ') ^ (-(2 * s)) := by
-      have h1 : (ρ - ρ') ^ (2 * s) ≤ (2 / V) ^ γ * a ^ γ := by
-        rw [← Real.mul_rpow (by positivity) ha.le, show 2 / V * a = 2 * a / V by ring, ← hR2s]
-        exact Real.rpow_le_rpow hρ0.le hRρ.le (by positivity)
-      rw [Real.rpow_neg hρ0.le, ← div_eq_mul_inv, le_div_iff₀ (by positivity), one_mul]
-      exact h1
-    calc ∫⁻ x in ball x₀ ρ', ENNReal.ofReal (w x ^ 2) ≤ I := hmono
-      _ ≤ ENNReal.ofReal ((2 / V) ^ γ * a ^ γ * (ρ - ρ') ^ (-(2 * s))) * I :=
-          le_mul_of_one_le_left (by positivity) (by simpa using ENNReal.ofReal_le_ofReal hone)
-      _ ≤ ENNReal.ofReal (((2 / V) ^ (1 + γ) + (2 / V) ^ γ) * a ^ γ) *
-            (ENNReal.ofReal ((ρ - ρ') ^ (-(2 * s))) * I) := by
-          rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
+      rw [Real.rpow_neg hρ0.le, ← div_eq_mul_inv, one_le_div (by positivity),
+        ← Real.mul_rpow (by positivity) ha.le, show γ = 1 / (d : ℝ) * (2 * s) by rw [hγ]; ring,
+        Real.rpow_mul (x := 2 / V * a) (by positivity)]
+      change (ρ - ρ') ^ (2 * s) ≤ R ^ (2 * s)
+      gcongr
+    calc I' ≤ ENNReal.ofReal ((2 / V) ^ γ * a ^ γ * (ρ - ρ') ^ (-(2 * s))) *
+            ∫⁻ x in ball x₀ ρ, ENNReal.ofReal (w x ^ 2) :=
+          (lintegral_mono_set (ball_subset_ball hρρ.le)).trans
+            (le_mul_of_one_le_left zero_le (ENNReal.one_le_ofReal.2 hone))
+      _ ≤ _ := by
+          rw [ENNReal.ofReal_mul (by positivity), mul_assoc]
           gcongr
-          have : 0 ≤ (2 / V) ^ (1 + γ) := by positivity
-          nlinarith [Real.rpow_nonneg ha.le γ, Real.rpow_nonneg hρ0.le (-(2 * s)),
-            mul_nonneg (mul_nonneg this (Real.rpow_nonneg ha.le γ))
-              (Real.rpow_nonneg hρ0.le (-(2 * s)))]
-      _ ≤ ENNReal.ofReal (((2 / V) ^ (1 + γ) + (2 / V) ^ γ) * a ^ γ) *
-            (G + ENNReal.ofReal ((ρ - ρ') ^ (-(2 * s))) * I) := by gcongr; exact le_add_self
-      _ = _ := by rw [hAγ, ENNReal.ofReal_mul (by positivity), mul_assoc]
+          exacts [le_add_of_nonneg_left (by positivity), le_add_self]
 
 end EllipticRegularity

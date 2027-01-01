@@ -48,53 +48,32 @@ private theorem ae_log_tested_ge (hA : IsEllipticCoeff (timeCylinder T₀ T₁ �
         Du z (b z) * (η z.2 ^ 2 * g (clampTo a N (u z))) := by
   have hDψ (x : E) : fderiv ℝ (fun x ↦ η x ^ 2) x = (2 * η x) • fderiv ℝ η x := by
     simpa using fderiv_fun_pow 2 (hη.differentiable (by simp) x)
-  filter_upwards [hA.lower, hA.upper, hA.drift_le, huN] with z hl hU hBz hz
+  filter_upwards [hA.ae_mul_sq_le_apply, hA.upper, hA.drift_le, huN] with z hl hU hBz hz
   have hlam := hA.lam_pos
   rw [hDψ]
   by_cases hza : a < u z
   · have hmem : u z ∈ Icc a N := ⟨hza.le, hz⟩
-    have hDz : {z | a < u z ∧ u z ≤ N}.indicator Du z = Du z :=
-      indicator_of_mem (show z ∈ {z | a < u z ∧ u z ≤ N} from ⟨hza, hz⟩) _
-    rw [hDz, clampTo_of_mem hmem]
+    rw [indicator_of_mem (show z ∈ {z | a < u z ∧ u z ≤ N} from ⟨hza, hz⟩), clampTo_of_mem hmem]
     set γ := g (u z)
-    have hγ : 0 ≤ γ := hg0 _ hmem
-    set X := gradOf (Du z)
-    have hn : ‖γ • Du z‖ = γ * ‖X‖ := by rw [norm_smul, Real.norm_of_nonneg hγ, norm_gradOf]
-    have hP0 : lam * ‖X‖ ^ 2 ≤ Du z (A z X) := by
-      rw [← inner_gradOf, real_inner_comm]
-      exact hl X
-    have hP : lam * (γ * ‖X‖) ^ 2 ≤ g' (u z) * Du z (A z X) := by
-      calc lam * (γ * ‖X‖) ^ 2 = γ ^ 2 * (lam * ‖X‖ ^ 2) := by ring
-        _ ≤ g' (u z) * Du z (A z X) :=
-            mul_le_mul (hgg _ hmem) hP0 (by positivity) ((sq_nonneg _).trans (hgg _ hmem))
-    have hQ : -(‖fderiv ℝ η z.2‖ * (Lam * (γ * ‖X‖))) ≤ γ * fderiv ℝ η z.2 (A z X) := by
-      have h1 : -(‖fderiv ℝ η z.2‖ * (Lam * ‖X‖)) ≤ fderiv ℝ η z.2 (A z X) :=
-        (abs_le.1 (((fderiv ℝ η z.2).le_opNorm _).trans (mul_le_mul_of_nonneg_left
-          ((A z).le_of_opNorm_le hU X) (norm_nonneg _)))).1
-      calc -(‖fderiv ℝ η z.2‖ * (Lam * (γ * ‖X‖))) =
-            γ * -(‖fderiv ℝ η z.2‖ * (Lam * ‖X‖)) := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left h1 hγ
-    have hR : -(γ * ‖X‖ * B) ≤ γ * Du z (b z) := by
-      have h1 : -(‖X‖ * B) ≤ Du z (b z) := by
-        rw [norm_gradOf]
-        exact (abs_le.1 (((Du z).le_opNorm _).trans
-          (mul_le_mul_of_nonneg_left hBz (norm_nonneg _)))).1
-      calc -(γ * ‖X‖ * B) = γ * -(‖X‖ * B) := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left h1 hγ
-    have h2 := young_absorb hlam (hη0 z.2) zero_le_one hP hQ hR
-    rw [hn]
-    simp only [add_apply, smul_apply, smul_eq_mul, one_pow, mul_one, one_mul] at h2 ⊢
+    set V := A z (gradOf (Du z))
+    have hV : ‖γ • V‖ ≤ Lam * ‖γ • Du z‖ := by
+      rw [norm_smul, norm_smul, mul_left_comm, ← norm_gradOf]
+      exact mul_le_mul_of_nonneg_left ((A z).le_of_opNorm_le hU _) (norm_nonneg _)
+    have hP : lam * ‖γ • Du z‖ ^ 2 ≤ (γ • Du z) (γ • V) := by
+      rw [norm_smul, Real.norm_of_nonneg (hg0 _ hmem), smul_apply, map_smul, smul_eq_mul,
+        smul_eq_mul]
+      linarith [mul_le_mul_of_nonneg_left (hl (Du z)) (sq_nonneg γ)]
+    have h1 := young_absorb_apply (m := fderiv ℝ η z.2) hlam (hη0 z.2) zero_le_one hP hV hBz
+    have h2 : 0 ≤ η z.2 ^ 2 * ((g' (u z) - γ ^ 2) * Du z V) :=
+      mul_nonneg (sq_nonneg _) (mul_nonneg (sub_nonneg.2 (hgg _ hmem))
+        ((by positivity : 0 ≤ lam * ‖Du z‖ ^ 2).trans (hl _)))
+    simp only [add_apply, smul_apply, smul_eq_mul, map_smul, one_pow, mul_one, one_mul] at h1 ⊢
     linarith
   · have hc : clampTo a N (u z) = a := by
       rw [clampTo, max_eq_right (not_lt.1 hza), min_eq_left haN]
-    have hDz : {z | a < u z ∧ u z ≤ N}.indicator Du z = 0 :=
-      indicator_of_notMem (fun h : z ∈ {z | a < u z ∧ u z ≤ N} ↦ hza h.1) _
-    rw [hDz, hc, hga]
     have h1 : 0 ≤ 4 * Lam ^ 2 / lam * ‖fderiv ℝ η z.2‖ ^ 2 + B ^ 2 / lam * η z.2 ^ 2 := by
       positivity
-    simp only [smul_zero, zero_smul, add_zero, zero_apply, norm_zero, mul_zero, ne_eq,
-      OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_sub]
-    linarith
+    simpa [hza, hc, hga, neg_le_iff_add_nonneg, add_comm] using h1
 
 /-- The two integrands of the logarithmic estimate are integrable. -/
 private theorem log_energy_integrable {v : ℝ × E → ℝ} {Dv : ℝ × E → E →L[ℝ] ℝ}
@@ -106,14 +85,13 @@ private theorem log_energy_integrable {v : ℝ × E → ℝ} {Dv : ℝ × E → 
       (volume.restrict (timeCylinder T₀ T₁ Ω : Set (ℝ × E))) := by
   have hfin : IsFiniteMeasure (volume.restrict (timeCylinder T₀ T₁ Ω : Set (ℝ × E))) :=
     isFiniteMeasure_restrict.2 hQ
-  have hηD : Continuous fun x ↦ ‖fderiv ℝ η x‖ := (hη.continuous_fderiv (by simp)).norm
-  have hc : Continuous fun x ↦ c₁ * ‖fderiv ℝ η x‖ ^ 2 + c₂ * η x ^ 2 :=
-    ((hηD.pow 2).const_mul _).add ((hη.continuous.pow 2).const_mul _)
-  have hcc : HasCompactSupport fun x ↦ c₁ * ‖fderiv ℝ η x‖ ^ 2 + c₂ * η x ^ 2 := by
-    refine HasCompactSupport.intro hηc.isCompact fun x hx ↦ ?_
-    have h1 : fderiv ℝ η x = 0 := image_eq_zero_of_notMem_tsupport fun h ↦
-      hx (tsupport_fderiv_subset ℝ h)
-    simp [h1, image_eq_zero_of_notMem_tsupport hx]
+  have hc : Continuous fun x ↦ c₁ * ‖fderiv ℝ η x‖ ^ 2 + c₂ * η x ^ 2 := by
+    have := hη.continuous_fderiv (by simp)
+    have := hη.continuous
+    fun_prop
+  have hcc : HasCompactSupport fun x ↦ c₁ * ‖fderiv ℝ η x‖ ^ 2 + c₂ * η x ^ 2 :=
+    ((hηc.fderiv (𝕜 := ℝ)).comp_left (g := fun L ↦ c₁ * ‖L‖ ^ 2) (by simp)).add
+      (hηc.comp_left (g := fun y ↦ c₂ * y ^ 2) (by simp))
   have hη2 : Continuous fun x ↦ η x ^ 2 := hη.continuous.pow 2
   have hη2c : HasCompactSupport fun x ↦ η x ^ 2 := hηc.comp_left (g := fun y ↦ y ^ 2) (by simp)
   obtain ⟨M, hM⟩ := hη2c.exists_bound_of_continuous hη2

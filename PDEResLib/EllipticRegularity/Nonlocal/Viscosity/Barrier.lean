@@ -41,6 +41,16 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-! ### Elementary inequalities -/
 
+/-- `q(q − 1) ≥ 0` for natural numbers, in `ℝ`. -/
+private theorem natCast_mul_sub_one_nonneg (q : ℕ) : (0 : ℝ) ≤ q * (q - 1) := by
+  rcases q with _ | q
+  · simp
+  · rw [Nat.cast_succ, add_sub_cancel_right]; positivity
+
+/-- `1 − v ≤ (1 + v)⁻¹` for `v > −1`. -/
+private theorem one_sub_le_inv_one_add {v : ℝ} (hv : -1 < v) : 1 - v ≤ (1 + v)⁻¹ := by
+  rw [← one_div, le_div_iff₀ (by linarith)]; nlinarith [sq_nonneg v]
+
 /-- `(1 + u)^q + (1 − u)^q ≥ 2 + q(q − 1) u²` (and `u((1 + u)^q − (1 − u)^q) ≥ 2q u²`). -/
 theorem sum_pow_ge (q : ℕ) (u : ℝ) :
     2 + q * (q - 1) * u ^ 2 ≤ (1 + u) ^ q + (1 - u) ^ q ∧
@@ -56,14 +66,7 @@ theorem sum_pow_ge (q : ℕ) (u : ℝ) :
     have hq : (0 : ℝ) ≤ q := Nat.cast_nonneg q
     have hu2 : 0 ≤ u ^ 2 := sq_nonneg u
     have h3 : 2 ≤ (1 + u) ^ q + (1 - u) ^ q := by
-      have : 0 ≤ (q : ℝ) * (q - 1) * u ^ 2 ∨ q = 0 := by
-        rcases Nat.eq_zero_or_pos q with h | h
-        · exact Or.inr h
-        · left; have : (1 : ℝ) ≤ q := by exact_mod_cast h
-          positivity
-      rcases this with h | h
-      · linarith
-      · subst h; norm_num
+      linarith [mul_nonneg (natCast_mul_sub_one_nonneg q) hu2]
     push_cast
     constructor
     · rw [hS]; nlinarith
@@ -73,50 +76,28 @@ theorem sum_pow_ge (q : ℕ) (u : ℝ) :
 theorem inv_pow_add_inv_pow_ge (q : ℕ) {A b : ℝ} (hA : 0 < A) (hb : |b| < A) :
     ((A ^ q)⁻¹) * (2 + q * (q - 1) * (b / A) ^ 2) ≤ ((A + b) ^ q)⁻¹ + ((A - b) ^ q)⁻¹ := by
   set u := b / A with hu
-  have hu1 : |u| < 1 := by rw [hu, abs_div, abs_of_pos hA, div_lt_one hA]; exact hb
-  have h1 : 0 < 1 + u := by linarith [neg_abs_le u]
-  have h2 : 0 < 1 - u := by linarith [le_abs_self u]
-  have hAb : A + b = A * (1 + u) := by rw [hu]; field_simp
-  have hAb' : A - b = A * (1 - u) := by rw [hu]; field_simp
-  rw [hAb, hAb', mul_pow, mul_pow, mul_inv, mul_inv, ← mul_add]
-  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  have key := (sum_pow_ge q u).1
-  have hprod : ((1 + u) ^ q)⁻¹ + ((1 - u) ^ q)⁻¹ =
-      ((1 + u) ^ q + (1 - u) ^ q) / ((1 - u ^ 2) ^ q) := by
-    rw [show 1 - u ^ 2 = (1 + u) * (1 - u) by ring, mul_pow]
-    field_simp
-    ring
-  have hu2 : u ^ 2 < 1 := (sq_lt_one_iff_abs_lt_one u).2 hu1
-  have hpos2 : 0 < 1 - u ^ 2 := by linarith
-  rw [hprod, le_div_iff₀ (pow_pos hpos2 q)]
-  have hle : (1 - u ^ 2) ^ q ≤ 1 := pow_le_one₀ hpos2.le (by nlinarith)
-  have hpos : 0 ≤ (1 + u) ^ q + (1 - u) ^ q := by positivity
-  calc (2 + q * (q - 1) * u ^ 2) * (1 - u ^ 2) ^ q ≤ ((1 + u) ^ q + (1 - u) ^ q) * 1 := by
-        apply mul_le_mul key hle (by positivity) hpos
-    _ = _ := mul_one _
+  have hu1 : |u| < 1 := by rwa [hu, abs_div, abs_of_pos hA, div_lt_one hA]
+  obtain ⟨h1, h2⟩ := abs_lt.1 hu1
+  rw [show A + b = A * (1 + u) by rw [hu]; field_simp,
+    show A - b = A * (1 + -u) by rw [hu]; field_simp; ring, mul_pow, mul_pow, mul_inv, mul_inv,
+    ← mul_add, ← inv_pow (1 + u), ← inv_pow (1 + -u)]
+  refine mul_le_mul_of_nonneg_left ((sum_pow_ge q u).1.trans ?_) (by positivity)
+  rw [add_comm ((1 + u) ^ q)]
+  have h3 := one_sub_le_inv_one_add (v := -u) (by linarith)
+  rw [sub_neg_eq_add] at h3
+  exact add_le_add (pow_le_pow_left₀ (by linarith) (one_sub_le_inv_one_add h1) q)
+    (pow_le_pow_left₀ (by linarith) h3 q)
 
 /-- Bernoulli: `(A₀ + t)^{−q} ≥ A₀^{−q} (1 − q t/A₀)` for `t ≥ 0`. -/
 theorem inv_pow_add_ge (q : ℕ) {A₀ t : ℝ} (hA₀ : 0 < A₀) (ht : 0 ≤ t) :
     (A₀ ^ q)⁻¹ * (1 - q * (t / A₀)) ≤ ((A₀ + t) ^ q)⁻¹ := by
   set s := t / A₀ with hs
   have hs0 : 0 ≤ s := by positivity
-  have hA : A₀ + t = A₀ * (1 + s) := by rw [hs]; field_simp
-  rw [hA, mul_pow, mul_inv]
-  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  rcases le_or_gt 1 (q * s) with h | h
-  · have : 1 - q * s ≤ 0 := by linarith
-    exact this.trans (by positivity)
-  · have h1 : 1 - s ≤ (1 + s)⁻¹ := by
-      rw [inv_eq_one_div, le_div_iff₀ (by linarith)]; nlinarith
-    rcases Nat.eq_zero_or_pos q with hq | hq
-    · subst hq; simp
-    have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
-    have hs1 : s ≤ 1 := by nlinarith
-    rw [← inv_pow]
-    calc 1 - q * s = 1 + q * (-s) := by ring
-      _ ≤ (1 + -s) ^ q := one_add_mul_le_pow (by linarith) q
-      _ = (1 - s) ^ q := by ring
-      _ ≤ ((1 + s)⁻¹) ^ q := pow_le_pow_left₀ (by linarith) h1 q
+  rw [show A₀ + t = A₀ * (1 + s) by rw [hs]; field_simp, mul_pow, mul_inv, ← inv_pow (1 + s)]
+  refine mul_le_mul_of_nonneg_left (le_trans ?_
+    (one_add_mul_sub_le_pow (by linarith [inv_pos.2 (by positivity : 0 < 1 + s)]) q))
+    (by positivity)
+  nlinarith [one_sub_le_inv_one_add (by linarith : -1 < s), (Nat.cast_nonneg q : (0 : ℝ) ≤ q)]
 
 /-! ### The profile `f(z) = (|z|² + ε)^{−q}` -/
 
@@ -143,6 +124,12 @@ theorem barrierFn_anti {q : ℕ} {ε : ℝ} (hε : 0 < ε) {z w : E} (h : ‖z�
 theorem contDiff_barrierFn (q : ℕ) {ε : ℝ} (hε : 0 < ε) : ContDiff ℝ 2 (barrierFn (d := d) q ε) :=
   (((contDiff_norm_sq ℝ).add contDiff_const).pow q).inv fun z ↦ by positivity
 
+/-- `f` is weighted-integrable (`σ > 0`). -/
+theorem integrableWeighted_barrierFn (q : ℕ) {ε σ : ℝ} (hε : 0 < ε) (hσ : 0 < σ) :
+    IntegrableWeighted σ (barrierFn (d := d) q ε) :=
+  integrableWeighted_of_bounded hσ (contDiff_barrierFn q hε).continuous.aestronglyMeasurable
+    fun z ↦ (abs_of_nonneg (barrierFn_nonneg hε z)).trans_le (barrierFn_le hε z)
+
 /-- `f(x ± y) = (A ± b)^{−q}` with `A = |x|² + |y|² + ε`, `b = 2⟪x, y⟫`, and `|b| < A`. -/
 theorem barrierFn_add_sub (q : ℕ) {ε : ℝ} (hε : 0 < ε) (x y : E) :
     barrierFn q ε (x + y) = (((‖x‖ ^ 2 + ε + ‖y‖ ^ 2) + 2 * ⟪x, y⟫) ^ q)⁻¹ ∧
@@ -160,28 +147,18 @@ theorem secondDiff_barrierFn_ge (q : ℕ) {ε : ℝ} (hε : 0 < ε) (x y : E) :
     -(2 * q * ((ε ^ q)⁻¹ * ε⁻¹) * ‖y‖ ^ 2) ≤ secondDiff (barrierFn q ε) x y := by
   obtain ⟨h1, h2, hb⟩ := barrierFn_add_sub q hε x y
   set A₀ := ‖x‖ ^ 2 + ε
-  have hA₀ : ε ≤ A₀ := by simp only [A₀]; nlinarith [sq_nonneg ‖x‖]
+  have hA₀ : ε ≤ A₀ := le_add_of_nonneg_left (sq_nonneg _)
   have hA₀p : 0 < A₀ := hε.trans_le hA₀
   set A := A₀ + ‖y‖ ^ 2
   have hA : 0 < A := by positivity
   have hpair := inv_pow_add_inv_pow_ge q hA hb
-  have hq2 : (0 : ℝ) ≤ q * (q - 1) * (2 * ⟪x, y⟫ / A) ^ 2 := by
-    rcases Nat.eq_zero_or_pos q with h | h
-    · simp [h]
-    · have : (1 : ℝ) ≤ q := by exact_mod_cast h
-      positivity
-  have hA2 : 2 * (A ^ q)⁻¹ ≤ ((A + 2 * ⟪x, y⟫) ^ q)⁻¹ + ((A - 2 * ⟪x, y⟫) ^ q)⁻¹ := by
-    nlinarith [inv_pos.2 (pow_pos hA q)]
   have hbern := inv_pow_add_ge q hA₀p (sq_nonneg ‖y‖)
-  have hfx : barrierFn q ε x = (A₀ ^ q)⁻¹ := rfl
-  have hinvA₀ : (A₀ ^ q)⁻¹ ≤ (ε ^ q)⁻¹ := inv_anti₀ (by positivity) (pow_le_pow_left₀ hε.le hA₀ q)
-  have hdiv : ‖y‖ ^ 2 / A₀ ≤ ε⁻¹ * ‖y‖ ^ 2 := by
-    rw [div_eq_inv_mul]; gcongr
-  simp only [secondDiff, h1, h2, hfx]
-  have hq0 : (0 : ℝ) ≤ q := Nat.cast_nonneg q
-  have h3 : (A₀ ^ q)⁻¹ * (q * (‖y‖ ^ 2 / A₀)) ≤ (ε ^ q)⁻¹ * (q * (ε⁻¹ * ‖y‖ ^ 2)) := by
-    gcongr
-  nlinarith
+  have hq2 : 0 ≤ (A ^ q)⁻¹ * (q * (q - 1) * (2 * ⟪x, y⟫ / A) ^ 2) :=
+    mul_nonneg (by positivity) (mul_nonneg (natCast_mul_sub_one_nonneg q) (sq_nonneg _))
+  have h3 : (A₀ ^ q)⁻¹ * (q * (‖y‖ ^ 2 / A₀)) ≤ (ε ^ q)⁻¹ * (q * (‖y‖ ^ 2 / ε)) := by gcongr
+  rw [secondDiff, h1, h2, show barrierFn q ε x = (A₀ ^ q)⁻¹ from rfl]
+  rw [div_eq_mul_inv _ ε] at h3
+  linarith
 
 /-- **Lower bound at a unit vector**: for `ε ≤ 1` and `|y|² ≤ 1/(2(q+2))`,
 `δ(f, e, y) ≥ (1+ε)^{−q} q ((q − 1)⟪e, y⟫²/2 − 2|y|²)`. -/
@@ -193,58 +170,40 @@ theorem secondDiff_barrierFn_unit (q : ℕ) {ε : ℝ} (hε : 0 < ε) (hε1 : ε
   rw [he, one_pow] at h1 h2 hb
   set A₀ := 1 + ε with hA₀_def
   have hA₀1 : 1 ≤ A₀ := by linarith
-  have hA₀2 : A₀ ≤ 2 := by linarith
   have hA₀p : 0 < A₀ := by linarith
-  set t := ‖y‖ ^ 2 with ht_def
+  set t := ‖y‖ ^ 2
   have ht : 0 ≤ t := sq_nonneg _
   set A := A₀ + t
   have hA : 0 < A := by positivity
-  set b := 2 * ⟪e, y⟫
+  set b := 2 * ⟪e, y⟫ with hb_def
+  set a := (A₀ ^ q)⁻¹
+  have ha : 0 ≤ a := by positivity
   have hpair := inv_pow_add_inv_pow_ge q hA hb
-  have hfx : barrierFn q ε e = (A₀ ^ q)⁻¹ := by
-    simp only [barrierFn, he, one_pow, hA₀_def]
-  simp only [secondDiff, h1, h2, hfx]
+  have htA : t / A₀ ≤ t := div_le_self ht hA₀1
   -- `A^{−q} ≥ A₀^{−q}(1 − q t)`
-  have hq0 : (0 : ℝ) ≤ q := Nat.cast_nonneg q
-  have hb1 := inv_pow_add_ge q hA₀p ht
-  have hb1' : (A₀ ^ q)⁻¹ * (1 - q * t) ≤ (A ^ q)⁻¹ := by
-    refine le_trans ?_ hb1
-    gcongr
-    · exact div_le_self ht hA₀1
-  -- `A^{−q} (b/A)² ≥ A₀^{−q} b²/8`
-  have hb2 := inv_pow_add_ge (q + 2) hA₀p ht
-  have hqt : ((q + 2 : ℕ) : ℝ) * (t / A₀) ≤ 1 / 2 := by
-    have h1 : t / A₀ ≤ t := div_le_self ht hA₀1
-    have h2 : t * (2 * (q + 2)) ≤ 1 := by rwa [le_div_iff₀ (by positivity)] at hy
-    push_cast
-    nlinarith
-  have hAq2 : (A₀ ^ q)⁻¹ / 8 ≤ (A ^ (q + 2))⁻¹ := by
-    have : (A₀ ^ (q + 2))⁻¹ * (1 / 2) ≤ (A ^ (q + 2))⁻¹ :=
-      le_trans (by gcongr; linarith) hb2
-    refine le_trans ?_ this
-    rw [pow_add, mul_inv]
+  have hb1 : a * (1 - q * t) ≤ (A ^ q)⁻¹ :=
+    le_trans (by gcongr) (inv_pow_add_ge q hA₀p ht)
+  -- `A^{−q−2} ≥ A₀^{−q}/8`
+  have hb2 : a / 8 ≤ (A ^ (q + 2))⁻¹ := by
+    refine le_trans ?_ (inv_pow_add_ge (q + 2) hA₀p ht)
+    have hqt : ((q + 2 : ℕ) : ℝ) * (t / A₀) ≤ 1 / 2 := by
+      rw [le_div_iff₀ (by positivity)] at hy
+      push_cast
+      nlinarith [mul_le_mul_of_nonneg_left htA (by positivity : (0 : ℝ) ≤ q + 2)]
     have hsq : (1 : ℝ) / 4 ≤ (A₀ ^ 2)⁻¹ := by
       rw [one_div]; exact inv_anti₀ (by positivity) (by nlinarith)
-    have : 0 ≤ (A₀ ^ q)⁻¹ := by positivity
-    nlinarith
-  have hbA : (A ^ q)⁻¹ * (b / A) ^ 2 = b ^ 2 * (A ^ (q + 2))⁻¹ := by
+    rw [pow_add, mul_inv, mul_assoc]
+    calc a / 8 = a * (1 / 4 * (1 / 2)) := by ring
+      _ ≤ _ := by gcongr; linarith
+  have hsum : (A ^ q)⁻¹ * (2 + q * (q - 1) * (b / A) ^ 2) =
+      2 * (A ^ q)⁻¹ + q * (q - 1) * b ^ 2 * (A ^ (q + 2))⁻¹ := by
     rw [pow_add]; field_simp
-  have hqq : (0 : ℝ) ≤ q * (q - 1) := by
-    rcases Nat.eq_zero_or_pos q with h | h
-    · simp [h]
-    · have : (1 : ℝ) ≤ q := by exact_mod_cast h
-      positivity
-  have hmain : (A ^ q)⁻¹ * (2 + q * (q - 1) * (b / A) ^ 2) ≥
-      2 * ((A₀ ^ q)⁻¹ * (1 - q * t)) + q * (q - 1) * (b ^ 2 * ((A₀ ^ q)⁻¹ / 8)) := by
-    have e1 : (A ^ q)⁻¹ * (2 + q * (q - 1) * (b / A) ^ 2) =
-        2 * (A ^ q)⁻¹ + q * (q - 1) * ((A ^ q)⁻¹ * (b / A) ^ 2) := by ring
-    rw [e1, hbA]
-    have : b ^ 2 * ((A₀ ^ q)⁻¹ / 8) ≤ b ^ 2 * (A ^ (q + 2))⁻¹ :=
-      mul_le_mul_of_nonneg_left hAq2 (sq_nonneg b)
-    nlinarith [mul_le_mul_of_nonneg_left this hqq]
-  have hb2' : b ^ 2 = 4 * ⟪e, y⟫ ^ 2 := by simp only [b]; ring
-  rw [hb2'] at hmain
-  nlinarith
+  have h3 := mul_le_mul_of_nonneg_left hb2
+    (mul_nonneg (natCast_mul_sub_one_nonneg q) (sq_nonneg b))
+  rw [secondDiff, h1, h2, show barrierFn q ε e = a by simp only [barrierFn, he, one_pow, a, A₀]]
+  calc a * (q * ((q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * t)) =
+        2 * (a * (1 - q * t)) + q * (q - 1) * b ^ 2 * (a / 8) - 2 * a := by rw [hb_def]; ring
+    _ ≤ _ := by linarith
 
 /-! ### The symmetric second moment -/
 
@@ -252,16 +211,20 @@ theorem secondDiff_barrierFn_unit (q : ℕ) {ε : ℝ} (hε : 0 < ε) (hε1 : ε
 theorem integral_inner_sq_isometry (σ r : ℝ) (T : E ≃ₗᵢ[ℝ] E) (e : E) :
     ∫ y in ball (0 : E) r, ⟪T e, y⟫ ^ 2 * nlKernel d σ y =
       ∫ y in ball (0 : E) r, ⟪e, y⟫ ^ 2 * nlKernel d σ y := by
-  rw [← integral_indicator measurableSet_ball, ← integral_indicator measurableSet_ball]
-  rw [← T.measurePreserving.integral_comp T.toHomeomorph.measurableEmbedding]
-  congr 1
-  funext z
-  have hb : T z ∈ ball (0 : E) r ↔ z ∈ ball (0 : E) r := by
-    simp only [mem_ball_zero_iff, LinearIsometryEquiv.norm_map]
-  by_cases hz : z ∈ ball (0 : E) r
-  · rw [indicator_of_mem (hb.2 hz), indicator_of_mem hz, T.inner_map_map]
-    simp [nlKernel]
-  · rw [indicator_of_notMem (fun h ↦ hz (hb.1 h)), indicator_of_notMem hz]
+  rw [← (T.measurePreserving.setIntegral_preimage_emb T.toHomeomorph.measurableEmbedding _ _),
+    show T ⁻¹' ball 0 r = ball 0 r by ext; simp]
+  simp only [T.inner_map_map, nlKernel, T.norm_map]
+
+/-- `⟪e, y⟫² |y|^{−d−σ}` is integrable on balls for `σ < 2`. -/
+theorem integrableOn_inner_sq_kernel (hd : 0 < d) {σ r : ℝ} (hσ : σ < 2) (hr : 0 < r)
+    (e : E) :
+    IntegrableOn (fun y : E ↦ ⟪e, y⟫ ^ 2 * nlKernel d σ y) (ball 0 r) := by
+  refine ((integrableOn_ball_kernel_sq hd hσ hr).const_mul (‖e‖ ^ 2)).mono'
+    (((continuous_const.inner continuous_id).pow 2).aestronglyMeasurable.mul
+      (measurable_nlKernel σ).aestronglyMeasurable) (.of_forall fun y ↦ ?_)
+  rw [Real.norm_of_nonneg (mul_nonneg (sq_nonneg _) (nlKernel_nonneg σ y)), ← mul_assoc, ← mul_pow]
+  refine mul_le_mul_of_nonneg_right (sq_le_sq.2 ?_) (nlKernel_nonneg σ y)
+  simpa using abs_real_inner_le_norm e y
 
 /-- **Symmetry**: `∫_{B_r} ⟪e, y⟫² |y|^{−d−σ} dy = (1/d) ∫_{B_r} |y|² |y|^{−d−σ} dy` for
 `|e| = 1`. -/
@@ -269,35 +232,18 @@ theorem integral_inner_sq_kernel (hd : 0 < d) {σ r : ℝ} (hσ : σ < 2) (hr : 
     (he : ‖e‖ = 1) :
     ∫ y in ball (0 : E) r, ⟪e, y⟫ ^ 2 * nlKernel d σ y =
       (1 / d) * ∫ y in ball (0 : E) r, ‖y‖ ^ 2 * nlKernel d σ y := by
-  classical
-  have hJ : ∀ i : Fin d, ∫ y in ball (0 : E) r, ⟪e, y⟫ ^ 2 * nlKernel d σ y =
-      ∫ y in ball (0 : E) r, (y i) ^ 2 * nlKernel d σ y := fun i ↦ by
-    have hn : ‖EuclideanSpace.single i (1 : ℝ)‖ = ‖e‖ := by rw [he]; simp
-    have := integral_inner_sq_isometry σ r ((ℝ ∙ (EuclideanSpace.single i (1 : ℝ) - e))ᗮ.reflection)
-      (EuclideanSpace.single i (1 : ℝ))
-    rw [Submodule.reflection_sub hn] at this
-    rw [this]
-    congr 1; funext y
-    rw [EuclideanSpace.inner_single_left]; simp
-  have hint : ∀ i : Fin d, IntegrableOn (fun y : E ↦ (y i) ^ 2 * nlKernel d σ y) (ball 0 r) :=
-    fun i ↦ (integrableOn_ball_kernel_sq hd hσ hr).mono' (by
-      have : Continuous fun y : E ↦ (y i) ^ 2 := by fun_prop
-      exact (this.aestronglyMeasurable.mul (measurable_nlKernel σ).aestronglyMeasurable).restrict)
-      (.of_forall fun y ↦ by
-        rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (sq_nonneg _),
-          abs_of_nonneg (nlKernel_nonneg σ y)]
-        refine mul_le_mul_of_nonneg_right ?_ (nlKernel_nonneg σ y)
-        have := PiLp.norm_apply_le y i
-        rw [Real.norm_eq_abs] at this
-        nlinarith [abs_nonneg (y i), sq_abs (y i)])
+  set b := stdOrthonormalBasis ℝ E
+  have hJ (i) : ∫ y in ball (0 : E) r, ⟪b i, y⟫ ^ 2 * nlKernel d σ y =
+      ∫ y in ball (0 : E) r, ⟪e, y⟫ ^ 2 * nlKernel d σ y := by
+    have := integral_inner_sq_isometry σ r ((ℝ ∙ (e - b i))ᗮ.reflection) e
+    rwa [Submodule.reflection_sub (he.trans (b.norm_eq_one i).symm)] at this
   have hsum : ∫ y in ball (0 : E) r, ‖y‖ ^ 2 * nlKernel d σ y =
-      ∑ i : Fin d, ∫ y in ball (0 : E) r, (y i) ^ 2 * nlKernel d σ y := by
-    rw [← integral_finsetSum _ fun i _ ↦ hint i]
-    congr 1; funext y
-    rw [EuclideanSpace.real_norm_sq_eq, Finset.sum_mul]
-  rw [hsum, Finset.sum_congr rfl fun i _ ↦ (hJ i).symm, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul]
+      ∑ i, ∫ y in ball (0 : E) r, ⟪b i, y⟫ ^ 2 * nlKernel d σ y := by
+    rw [← integral_finsetSum _ fun i _ ↦ integrableOn_inner_sq_kernel hd hσ hr (b i)]
+    simp_rw [← Finset.sum_mul, b.sum_sq_inner_right]
   have : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
+  rw [hsum, Finset.sum_congr rfl fun i _ ↦ hJ i, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, finrank_euclideanSpace_fin, nsmul_eq_mul]
   field_simp
 
 /-! ### The singular part -/
@@ -312,62 +258,46 @@ theorem integral_barrierFn_ge (hd : 0 < d) {q : ℕ} (hq : d ≤ 2 * q) {ε : �
   set ω := volume.real (ball (0 : E) 1)
   have hω : 0 < ω := volume_real_ball_pos d
   have hint : IntegrableOn (barrierFn (d := d) q ε) (ball 0 (1 / 2)) :=
-    (integrableOn_const measure_ball_lt_top.ne (C := (ε ^ q)⁻¹)).mono'
-      ((contDiff_barrierFn q hε).continuous.aestronglyMeasurable.restrict)
-      (.of_forall fun z ↦ by
-        rw [Real.norm_of_nonneg (barrierFn_nonneg hε z)]; exact barrierFn_le hε z)
+    ((contDiff_barrierFn q hε).continuous.locallyIntegrable.integrableOn_isCompact
+      (isCompact_closedBall 0 (1 / 2))).mono_set ball_subset_closedBall
+  have hf0 : 0 ≤ᵐ[volume.restrict (ball (0 : E) (1 / 2))] barrierFn q ε :=
+    .of_forall fun z ↦ barrierFn_nonneg hε z
   refine ⟨hint, ?_⟩
-  rw [integral_eq_lintegral_of_nonneg_ae (.of_forall fun z ↦ barrierFn_nonneg hε z)
-    hint.aestronglyMeasurable]
-  have hring : ∀ j < K, ENNReal.ofReal (ω / 2 ^ (q + 1)) ≤
+  rw [integral_eq_lintegral_of_nonneg_ae hf0 hint.aestronglyMeasurable,
+    ← ENNReal.ofReal_le_iff_le_toReal ((hasFiniteIntegral_iff_ofReal hf0).1
+      hint.hasFiniteIntegral).ne]
+  have hring (j : ℕ) (hj : j < K) : ENNReal.ofReal (ω / 2 ^ (q + 1)) ≤
       ∫⁻ z in dyRing d (1 / 2) j, ENNReal.ofReal (barrierFn q ε z) := by
-    intro j hj
-    set rj : ℝ := 1 / 2 / 2 ^ j
-    have hrj : 0 < rj := by positivity
-    have hrj1 : rj ≤ 1 := by
-      simp only [rj]; rw [div_le_one (by positivity)]
-      linarith [one_le_pow₀ (n := j) (by norm_num : (1 : ℝ) ≤ 2)]
-    have hεr : ε ≤ rj ^ 2 := by
-      have e : rj ^ 2 = (1 / 4) ^ (j + 1) := by
-        simp only [rj]
-        rw [div_div, ← pow_succ', one_div, inv_pow, ← pow_mul,
-          show (1 : ℝ) / 4 = (2 ^ 2)⁻¹ by norm_num, inv_pow, ← pow_mul, mul_comm]
-      rw [e]
-      exact hεK.trans (pow_le_pow_of_le_one (by norm_num) (by norm_num) hj)
-    set m : ℝ := ((2 * rj ^ 2) ^ q)⁻¹
-    have hm : ∀ z ∈ dyRing d (1 / 2) j, m ≤ barrierFn q ε z := fun z hz ↦ by
-      have hz1 : ‖z‖ < rj := hz.2
+    set ρ : ℝ := 1 / 2 / 2 ^ j
+    have hρ : 0 < ρ := by positivity
+    have e : ρ = (1 / 2) ^ (j + 1) := by simp only [ρ, one_div, inv_pow, pow_succ]; field_simp
+    have hρ1 : ρ ≤ 1 := e ▸ pow_le_one₀ (by norm_num) (by norm_num)
+    have hερ : ε ≤ ρ ^ 2 := by
+      refine hεK.trans ((pow_le_pow_of_le_one (by norm_num) (by norm_num) hj).trans_eq ?_)
+      rw [e, ← pow_mul, mul_comm, pow_mul]; norm_num
+    have hm (z : E) (hz : z ∈ dyRing d (1 / 2) j) : ((2 * ρ ^ 2) ^ q)⁻¹ ≤ barrierFn q ε z := by
+      have hz1 : ‖z‖ < ρ := hz.2
       refine inv_anti₀ (by positivity) (pow_le_pow_left₀ (by positivity) ?_ q)
       nlinarith [norm_nonneg z]
-    have hvol := volume_dyRing_ge hd (by norm_num : (0 : ℝ) < 1 / 2) j (d := d)
-    calc ENNReal.ofReal (ω / 2 ^ (q + 1)) ≤ ENNReal.ofReal m * ENNReal.ofReal (ω * rj ^ d / 2) := by
+    have h1 : 1 ≤ (ρ ^ (2 * q))⁻¹ * ρ ^ d := by
+      rw [inv_mul_eq_div, one_le_div (by positivity)]; exact pow_le_pow_of_le_one hρ.le hρ1 hq
+    calc ENNReal.ofReal (ω / 2 ^ (q + 1))
+        ≤ ENNReal.ofReal ((2 * ρ ^ 2) ^ q)⁻¹ * ENNReal.ofReal (ω * ρ ^ d / 2) := by
           rw [← ENNReal.ofReal_mul (by positivity)]
-          refine ENNReal.ofReal_le_ofReal ?_
-          have h1 : rj ^ (2 * q) ≤ rj ^ d := pow_le_pow_of_le_one hrj.le hrj1 hq
-          simp only [m]
-          rw [mul_pow, ← pow_mul, pow_succ]
-          rw [show (2 : ℝ) ^ q * rj ^ (2 * q) = rj ^ (2 * q) * 2 ^ q by ring]
-          have : 0 < rj ^ (2 * q) := by positivity
-          rw [div_le_iff₀ (by positivity)]
-          field_simp
-          nlinarith [pow_pos (by norm_num : (0 : ℝ) < 2) q]
-      _ ≤ ENNReal.ofReal m * volume (dyRing d (1 / 2) j) := by gcongr
-      _ = ∫⁻ z in dyRing d (1 / 2) j, ENNReal.ofReal m := (setLIntegral_const _ _).symm
-      _ ≤ _ := lintegral_mono_ae ((ae_restrict_iff' (measurableSet_dyRing _ _)).2
-          (.of_forall fun z hz ↦ ENNReal.ofReal_le_ofReal (hm z hz)))
+          refine ENNReal.ofReal_le_ofReal ((le_mul_of_one_le_right (by positivity) h1).trans_eq ?_)
+          rw [mul_pow, ← pow_mul, pow_succ]; field_simp
+      _ ≤ ENNReal.ofReal ((2 * ρ ^ 2) ^ q)⁻¹ * volume (dyRing d (1 / 2) j) := by
+          gcongr; exact volume_dyRing_ge hd (by norm_num) j
+      _ = ∫⁻ z in dyRing d (1 / 2) j, ENNReal.ofReal ((2 * ρ ^ 2) ^ q)⁻¹ :=
+          (setLIntegral_const _ _).symm
+      _ ≤ _ := setLIntegral_mono' (measurableSet_dyRing _ _) fun z hz ↦
+          ENNReal.ofReal_le_ofReal (hm z hz)
   have hsub : dyAnnulus d (1 / 2) K ⊆ ball (0 : E) (1 / 2) := fun z hz ↦ mem_ball_zero_iff.2 hz.2
-  have hlow : ENNReal.ofReal (K * (ω / 2 ^ (q + 1))) ≤
-      ∫⁻ z in ball (0 : E) (1 / 2), ENNReal.ofReal (barrierFn q ε z) := by
-    refine le_trans ?_ (lintegral_mono_set hsub)
-    rw [lintegral_dyAnnulus (by norm_num), ENNReal.ofReal_mul (by positivity),
-      ENNReal.ofReal_natCast]
-    calc (K : ℝ≥0∞) * ENNReal.ofReal (ω / 2 ^ (q + 1)) =
-          ∑ j ∈ Finset.range K, ENNReal.ofReal (ω / 2 ^ (q + 1)) := by simp
-      _ ≤ _ := Finset.sum_le_sum fun j hj ↦ hring j (Finset.mem_range.1 hj)
-  have hfin : ∫⁻ z in ball (0 : E) (1 / 2), ENNReal.ofReal (barrierFn q ε z) ≠ ⊤ :=
-    (hasFiniteIntegral_iff_ofReal (.of_forall fun z ↦ barrierFn_nonneg hε z)).1
-      hint.hasFiniteIntegral |>.ne
-  exact (ENNReal.ofReal_le_iff_le_toReal hfin).1 hlow
+  refine le_trans ?_ (lintegral_mono_set hsub)
+  rw [lintegral_dyAnnulus (by norm_num), ENNReal.ofReal_mul (by positivity),
+    ENNReal.ofReal_natCast]
+  simpa using Finset.card_nsmul_le_sum (Finset.range K) _ _ fun j hj ↦
+    hring j (Finset.mem_range.1 hj)
 
 /-! ### Positivity of `𝓜⁻ f` away from the origin (CS Lemma 8.1, Corollary 8.2) -/
 
@@ -405,202 +335,54 @@ theorem barrier_case_far {A Lam D r σ σ₀ τ Rσ Y : ℝ} (hA1 : A ≤ 1) (hL
     _ ≤ τ * Y := hY
     _ ≤ (2 - σ) * Y := mul_le_mul_of_nonneg_right hlarge hY0
 
-/-- Pointwise lower bound of `F` by the near part `P1`, the part `P2` around `-e` and the far part
-`P3` (step in the proof of `barrier_key`). -/
-private theorem barrier_key_step (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hlL : lam ≤ Lam)
-    (hL : 0 < Lam) {q : ℕ} (hq_def : q = ⌈6 * d * Lam / lam⌉₊ + d + 1) (hq0 : (1 : ℝ) ≤ q) {r : ℝ}
-    (hr : 0 < r) (hr4 : r ≤ 1 / 4) (hr2 : r ^ 2 ≤ 1 / (2 * (q + 2))) (σ : ℝ) {ε : ℝ} (hε : 0 < ε)
-    {e : E} (he : ‖e‖ = 1) {f : E → ℝ} {A : ℝ} (hA_def : A = ((1 + ε) ^ q)⁻¹)
-    (hunit : ∀ y : E, ‖y‖ ^ 2 ≤ 1 / (2 * (q + 2)) → A * (q * ((q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * ‖y‖ ^
-    2)) ≤ secondDiff f e y) {F : E → ℝ}
-    (hF_def : F = fun y ↦ pucciMinusFn lam Lam (secondDiff f e y) * nlKernel d σ y) {P1 : E → ℝ}
-    (hP1_def : P1 = fun y ↦ A * q * (lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2) * nlKernel
-    d σ y) {P2 : E → ℝ} (hP2_def : P2 = fun y ↦ lam * f (e + y) * nlKernel d σ y) {P3 : E → ℝ}
-    (hP3_def : P3 = fun y ↦ 2 * Lam * A * nlKernel d σ y) {y : E} (hy : y ∈ ball 0 r) :
-    (ball 0 r).indicator P1 y + (ball (-e) (1 / 2)).indicator P2 y - (ball 0 r)ᶜ.indicator P3 y ≤ F
-    y := by
-  subst hP3_def hP2_def hP1_def hF_def hA_def hq_def
-  set q : ℕ := ⌈6 * d * Lam / lam⌉₊ + d + 1 with hq_def
-  set A : ℝ := ((1 + ε) ^ q)⁻¹ with hA_def
-  set F : E → ℝ := fun y ↦ pucciMinusFn lam Lam (secondDiff f e y) * nlKernel d σ y with hF_def
-  set P1 : E → ℝ := fun y ↦
-    A * q * (lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2) * nlKernel d
-      σ y with hP1_def
-  set P2 : E → ℝ := fun y ↦ lam * f (e + y) * nlKernel d σ y with hP2_def
-  set P3 : E → ℝ := fun y ↦ 2 * Lam * A * nlKernel d σ y with hP3_def
-  have hy2 : y ∉ ball (-e) (1 / 2) := by
-    rw [mem_ball, dist_eq_norm, sub_neg_eq_add, not_lt]
-    rw [mem_ball_zero_iff] at hy
-    have := norm_sub_norm_le e (-y)
-    rw [sub_neg_eq_add, norm_neg, he, add_comm] at this
-    linarith
-  rw [indicator_of_mem hy, indicator_of_notMem hy2,
-    indicator_of_notMem (show y ∉ (ball (0 : E) r)ᶜ from not_not.2 hy), add_zero, sub_zero]
-  have hy' : ‖y‖ ^ 2 ≤ 1 / (2 * (q + 2)) := by
-    rw [mem_ball_zero_iff] at hy
-    exact (pow_le_pow_left₀ (norm_nonneg y) hy.le 2).trans hr2
-  have h1 := hunit y hy'
-  have hAq : 0 ≤ A * q := by positivity
-  have h2 := pucciMinusFn_mono hl.le hL.le h1
-  rw [show A * (q * ((q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * ‖y‖ ^ 2)) =
-    (A * q) * ((q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * ‖y‖ ^ 2) by ring,
-    pucciMinusFn_mul hAq] at h2
-  have h3 := le_pucciMinusFn_sub hlL (a := (q - 1) * ⟪e, y⟫ ^ 2 / 2) (b := 2 * ‖y‖ ^ 2)
-    (by have : (0 : ℝ) ≤ q - 1 := by linarith
-        positivity) (by positivity)
-  have h4 : A * q * (lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2) ≤
-      pucciMinusFn lam Lam (secondDiff f e y) := by
-    refine le_trans ?_ h2
-    rw [show lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2 =
-      lam * ((q - 1) * ⟪e, y⟫ ^ 2 / 2) - Lam * (2 * ‖y‖ ^ 2) by ring]
-    exact mul_le_mul_of_nonneg_left h3 hAq
-  exact mul_le_mul_of_nonneg_right h4 (nlKernel_nonneg σ y)
-
-/-- The integral of the lower bound splits into the integrals over the three regions (step in the
-proof of `barrier_key`). -/
-private theorem barrier_key_hLeq {r : ℝ} {e : E}
-    {P1 P2 P3 : E → ℝ} (hP1 : IntegrableOn P1 (ball (0 : E) r))
-    (hP2 : IntegrableOn P2 (ball (-e) (1 / 2))) (hP3 : IntegrableOn P3 (ball (0 : E) r)ᶜ) : ∫ y,
-    ((ball (0 : E) r).indicator P1 y + (ball (-e) (1 / 2)).indicator P2 y - (ball (0 : E)
-    r)ᶜ.indicator P3 y) = (∫ y in ball (0 : E) r, P1 y) + (∫ y in ball (-e) (1 / 2), P2 y) - ∫ y in
-    (ball (0 : E) r)ᶜ, P3 y := by
-  have e1 := integral_sub ((hP1.integrable_indicator measurableSet_ball).add
-    (hP2.integrable_indicator measurableSet_ball))
-    (hP3.integrable_indicator measurableSet_ball.compl)
-  have e2 := integral_add (hP1.integrable_indicator measurableSet_ball)
-    (hP2.integrable_indicator measurableSet_ball)
-  simp only [Pi.add_apply] at e1
-  rw [e1, e2, integral_indicator measurableSet_ball, integral_indicator measurableSet_ball,
-    integral_indicator measurableSet_ball.compl]
-
-/-- Lower bound of the near part, the integral of `P1` over the ball of radius `r` (step in the
-proof of `barrier_key`). -/
-private theorem barrier_key_hI1 (hd : 0 < d) {lam Lam ω : ℝ}
-    (hω_def : ω = volume.real (ball (0 : E) 1)) (hω : 0 < ω) {q : ℕ}
-    (hq_def : q = ⌈6 * d * Lam / lam⌉₊ + d + 1) (hkey : 3 * Lam ≤ lam * (q - 1) / (2 * d))
-    (hq1n : 1 ≤ q) {r : ℝ} (hr : 0 < r) {σ : ℝ} (hσ2 : σ < 2) (ε : ℝ) {e : E} (he : ‖e‖ = 1) {A : ℝ}
-    (hA_def : A = ((1 + ε) ^ q)⁻¹) (hA : 0 < A) {P1 : E → ℝ}
-    (hP1_def : P1 = fun y ↦ A * q * (lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2) * nlKernel
-    d σ y) (hJ2 : IntegrableOn (fun y ↦ ‖y‖ ^ 2 * nlKernel d σ y) (ball 0 r) volume)
-    (hJ1 : IntegrableOn (fun y : E ↦ ⟪e, y⟫ ^ 2 * nlKernel d σ y) (ball 0 r)) :
-    A * q * Lam * (d * ω * r ^ (2 - σ)) ≤ (2 - σ) * ∫ y in ball (0 : E) r, P1 y := by
-  subst hP1_def hA_def hq_def hω_def
-  set ω : ℝ := volume.real (ball (0 : E) 1) with hω_def
-  set q : ℕ := ⌈6 * d * Lam / lam⌉₊ + d + 1 with hq_def
-  set A : ℝ := ((1 + ε) ^ q)⁻¹ with hA_def
-  set P1 : E → ℝ := fun y ↦
-    A * q * (lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2) * nlKernel d
-      σ y with hP1_def
-  have e1 : ∫ y in ball (0 : E) r, P1 y = A * q * lam * (q - 1) / 2 *
-      (∫ y in ball (0 : E) r, ⟪e, y⟫ ^ 2 * nlKernel d σ y) -
-      2 * A * q * Lam * ∫ y in ball (0 : E) r, ‖y‖ ^ 2 * nlKernel d σ y := by
-    have h := integral_sub (hJ1.const_mul (A * q * lam * (q - 1) / 2))
-      (hJ2.const_mul (2 * A * q * Lam))
-    rw [integral_const_mul, integral_const_mul] at h
-    rw [← h]
-    congr 1; funext y; simp only [P1]; ring
-  rw [e1, integral_inner_sq_kernel hd hσ2 hr he]
-  have k1 := integral_ball_kernel_sq hd hσ2 hr (d := d)
-  rw [← hω_def] at k1
+/-- **The near part**: at a unit vector, if `λ c ≥ 6 d Λ`, the integral of
+`(λ c ⟪e, y⟫²/2 − 2Λ|y|²) |y|^{−d−σ}` over `B_r` is at least `Λ d |B_1| r^{2−σ} / (2 − σ)`. -/
+private theorem le_integral_ball_inner_sq_sub (hd : 0 < d) {lam Lam σ r c : ℝ} (hσ : σ < 2)
+    (hr : 0 < r) {e : E} (he : ‖e‖ = 1) (hc : 3 * Lam ≤ lam * c / (2 * d)) :
+    IntegrableOn (fun y : E ↦ (lam * (c * ⟪e, y⟫ ^ 2 / 2) - Lam * (2 * ‖y‖ ^ 2)) *
+      nlKernel d σ y) (ball 0 r) ∧
+    Lam * (d * volume.real (ball (0 : E) 1) * r ^ (2 - σ)) ≤
+      (2 - σ) * ∫ y in ball (0 : E) r,
+        (lam * (c * ⟪e, y⟫ ^ 2 / 2) - Lam * (2 * ‖y‖ ^ 2)) * nlKernel d σ y := by
+  have h1 := (integrableOn_inner_sq_kernel hd hσ hr e).const_mul (lam * c / 2)
+  have h2 := (integrableOn_ball_kernel_sq hd hσ hr).const_mul (2 * Lam)
+  have h (y : E) : (lam * (c * ⟪e, y⟫ ^ 2 / 2) - Lam * (2 * ‖y‖ ^ 2)) * nlKernel d σ y =
+      lam * c / 2 * (⟪e, y⟫ ^ 2 * nlKernel d σ y) - 2 * Lam * (‖y‖ ^ 2 * nlKernel d σ y) := by
+    ring
+  simp_rw [h]
+  refine ⟨h1.sub h2, ?_⟩
+  rw [integral_sub h1 h2, integral_const_mul, integral_const_mul,
+    integral_inner_sq_kernel hd hσ hr he, ← integral_ball_kernel_sq hd hσ hr]
   set J := ∫ y in ball (0 : E) r, ‖y‖ ^ 2 * nlKernel d σ y
-  have hJ : 0 ≤ (2 - σ) * J := by rw [k1]; positivity
-  have e2 : (2 - σ) * (A * q * lam * (q - 1) / 2 * (1 / d * J) - 2 * A * q * Lam * J) =
-      A * q * (lam * (q - 1) / (2 * d) - 2 * Lam) * ((2 - σ) * J) := by
-    field_simp
-  rw [e2, k1]
-  have hX : 0 ≤ A * q * (d * ω * r ^ (2 - σ)) :=
-    mul_nonneg (mul_nonneg hA.le (Nat.cast_nonneg q))
-      (mul_nonneg (mul_nonneg (Nat.cast_nonneg d) hω.le) (Real.rpow_nonneg hr.le _))
-  have h5 : Lam ≤ lam * (q - 1) / (2 * d) - 2 * Lam := by linarith only [hkey]
-  have h6 := mul_le_mul_of_nonneg_left h5 hX
-  calc A * q * Lam * (d * ω * r ^ (2 - σ)) = A * q * (d * ω * r ^ (2 - σ)) * Lam := by ring
-    _ ≤ A * q * (d * ω * r ^ (2 - σ)) * (lam * (q - 1) / (2 * d) - 2 * Lam) := h6
-    _ = _ := by ring
+  have hJ : 0 ≤ (2 - σ) * J := by rw [integral_ball_kernel_sq hd hσ hr]; positivity
+  calc Lam * ((2 - σ) * J) ≤ (lam * c / (2 * d) - 2 * Lam) * ((2 - σ) * J) :=
+        mul_le_mul_of_nonneg_right (by linarith) hJ
+    _ = _ := by field_simp
 
-/-- Lower bound of the integral of `P2` over the ball around `-e` (step in the proof of
-`barrier_key`). -/
-private theorem barrier_key_hI2 {lam : ℝ} (Lam : ℝ) {σ₀ : ℝ} (hl : 0 < lam) (hσ₀ : 0 < σ₀)
-    (hd1 : (1 : ℝ) ≤ d) {ω : ℝ} (hω_def : ω = volume.real (ball (0 : E) 1)) {q : ℕ}
-    (hq_def : q = ⌈6 * d * Lam / lam⌉₊ + d + 1) {r : ℝ} (hr : 0 < r) (hr4 : r ≤ 1 / 4) {c₃ : ℝ}
-    (hc₃_def : c₃ = (3 / 2) ^ (-((d : ℝ) + 2))) (hc₃ : 0 < c₃) {Istar : ℝ} {K : ℕ}
-    (hK : Istar ≤ K * (ω / 2 ^ (q + 1))) {σ : ℝ} (hσ : σ₀ ≤ σ) (hσ2 : σ < 2) {e : E} (he : ‖e‖ = 1)
-    {f : E → ℝ} (hf0 : ∀ z, 0 ≤ f z) (hfint : IntegrableOn f (ball 0 (1 / 2)) volume)
-    (hflow : (↑K : ℝ) * (ω / 2 ^ (q + 1)) ≤ ∫ z in ball 0 (1 / 2), f z) {P2 : E → ℝ}
-    (hP2_def : P2 = fun y ↦ lam * f (e + y) * nlKernel d σ y)
-    (hsub12 : ball (-e) (1 / 2) ⊆ (ball (0 : E) (1 / 2))ᶜ)
-    (hP2 : IntegrableOn P2 (ball (-e) (1 / 2))) : lam * c₃ * Istar ≤ ∫ y in ball (-e) (1 / 2), P2 y
-    := by
-  subst hP2_def hq_def hω_def
-  set ω : ℝ := volume.real (ball (0 : E) 1) with hω_def
-  set q : ℕ := ⌈6 * d * Lam / lam⌉₊ + d + 1 with hq_def
-  set P2 : E → ℝ := fun y ↦ lam * f (e + y) * nlKernel d σ y with hP2_def
-  have hb : ∀ y : E, e + y ∈ ball (0 : E) (1 / 2) ↔ y ∈ ball (-e) (1 / 2) := fun y ↦ by
-    simp only [mem_ball, dist_eq_norm, sub_neg_eq_add, sub_zero, add_comm]
-  have hind : ∀ y : E, (ball (-e) (1 / 2)).indicator (fun y ↦ f (e + y)) y =
-      (ball (0 : E) (1 / 2)).indicator f (e + y) := fun y ↦ by
-    by_cases hy : y ∈ ball (-e) (1 / 2)
-    · rw [indicator_of_mem hy, indicator_of_mem ((hb y).2 hy)]
-    · rw [indicator_of_notMem hy, indicator_of_notMem (fun h ↦ hy ((hb y).1 h))]
-  have htrans : ∫ y in ball (-e) (1 / 2), f (e + y) = ∫ z in ball (0 : E) (1 / 2), f z := by
-    rw [← integral_indicator measurableSet_ball, ← integral_indicator measurableSet_ball,
-      ← integral_add_left_eq_self ((ball (0 : E) (1 / 2)).indicator f) e]
-    exact congrArg _ (funext hind)
-  have hfint' : IntegrableOn (fun y ↦ f (e + y)) (ball (-e) (1 / 2)) := by
-    have := (hfint.integrable_indicator measurableSet_ball).comp_add_left e
-    rw [← integrable_indicator_iff measurableSet_ball]
-    exact this.congr (.of_forall fun y ↦ (hind y).symm)
-  calc lam * c₃ * Istar ≤ lam * c₃ * (K * (ω / 2 ^ (q + 1))) :=
-        mul_le_mul_of_nonneg_left hK (by positivity)
-    _ ≤ lam * c₃ * ∫ z in ball (0 : E) (1 / 2), f z :=
-        mul_le_mul_of_nonneg_left hflow (by positivity)
-    _ = ∫ y in ball (-e) (1 / 2), lam * c₃ * f (e + y) := by
-        rw [integral_const_mul, htrans]
-    _ ≤ ∫ y in ball (-e) (1 / 2), P2 y := by
-        refine setIntegral_mono_on (hfint'.const_mul _) hP2 measurableSet_ball fun y hy ↦ ?_
-        simp only [P2]
-        rw [mul_right_comm]
-        refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg hl.le (hf0 _))
-        have hy1 : 1 / 2 ≤ ‖y‖ := by simpa using hsub12 hy
-        have hy2 : ‖y‖ ≤ 3 / 2 := by
-          rw [mem_ball, dist_eq_norm, sub_neg_eq_add] at hy
-          have := norm_sub_le (y + e) e
-          rw [add_sub_cancel_right, he] at this
-          linarith
-        simp only [hc₃_def, nlKernel]
-        calc (3 / 2 : ℝ) ^ (-((d : ℝ) + 2)) ≤ (3 / 2) ^ (-((d : ℝ) + σ)) :=
-              Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
-          _ ≤ ‖y‖ ^ (-((d : ℝ) + σ)) :=
-              Real.rpow_le_rpow_of_nonpos (by linarith) hy2 (by linarith)
-
-/-- The far part `I3` is controlled by the near part `I1` or by `I2` (step in the proof of
-`barrier_key`). -/
-private theorem barrier_key_hcase {Lam σ₀ : ℝ} (hσ₀ : 0 < σ₀)
-    (hL : 0 ≤ Lam) {ω : ℝ} {q : ℕ} {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) {τ : ℝ}
-    (hτ_def : τ = (↑q : ℝ) * r ^ 4 * σ₀ / 2) {σ : ℝ} (hσ : σ₀ ≤ σ) (hσ2 : σ < 2)
-    (hσ0 : 0 < σ) {A : ℝ} (hA : 0 ≤ A) (hA1 : A ≤ 1) (hr2σ : r ^ (2 - σ) = r ^ 2 * r ^ (-σ))
-    (hrσ : r ^ (-σ) ≤ (r ^ 2)⁻¹) (hrσ0 : 0 ≤ r ^ (-σ)) {I1 : ℝ}
-    (hI1 : A * (↑q : ℝ) * Lam * ((↑d : ℝ) * ω * r ^ (2 - σ)) ≤ (2 - σ) * I1) {I2 : ℝ}
-    (hI2' : 0 ≤ I2) (hY : 4 * Lam * ((↑d : ℝ) * ω) / (σ₀ * r ^ 2) ≤ τ * I2) {I3 : ℝ}
-    (hI3 : (2 - σ) * I3 = 2 * Lam * A * (2 - σ) * ((↑d : ℝ) * ω * r ^ (-σ) / σ))
-    (hdω : 0 ≤ (↑d : ℝ) * ω) : (2 - σ) * I3 ≤ (2 - σ) * I1 ∨ (2 - σ) * I3 ≤ (2 - σ) * I2 := by
-  rw [hI3]
-  rcases le_or_gt (2 - σ) τ with hsmall | hlarge
-  · left
-    have := barrier_case_near hA hL hdω hσ0 hσ hσ₀.le hr hr1 (by positivity : (0 : ℝ) ≤ q)
-      hτ_def hsmall hrσ0
-    rw [hr2σ] at hI1
-    have e : 2 * Lam * A * (2 - σ) * (↑d * ω * r ^ (-σ) / σ) =
-        2 * Lam * A * (2 - σ) * (↑d * ω * r ^ (-σ) / σ) := rfl
-    calc 2 * Lam * A * (2 - σ) * (↑d * ω * r ^ (-σ) / σ)
-        = 2 * Lam * A * (2 - σ) * ((d * ω) * r ^ (-σ) / σ) := by ring
-      _ ≤ A * q * Lam * ((d * ω) * (r ^ 2 * r ^ (-σ))) := this
-      _ = A * q * Lam * (d * ω * (r ^ 2 * r ^ (-σ))) := by ring
-      _ ≤ (2 - σ) * I1 := hI1
-  · right
-    have := barrier_case_far hA1 hL hdω hσ0 hσ hσ₀ hσ2 hr hrσ hrσ0 hlarge.le hY hI2'
-    calc 2 * Lam * A * (2 - σ) * (↑d * ω * r ^ (-σ) / σ)
-        = 2 * Lam * A * (2 - σ) * ((d * ω) * r ^ (-σ) / σ) := by ring
-      _ ≤ (2 - σ) * I2 := this
+/-- **The singular part**: on `B_{1/2}(−e)`, `|e| = 1`, the kernel is at least `(3/2)^{−d−2}`, so
+the integral of `f(e + y) |y|^{−d−σ}` controls the one of `f` over `B_{1/2}`. -/
+private theorem le_integral_ball_neg_comp_add {σ : ℝ} (hσ0 : 0 ≤ σ) (hσ2 : σ ≤ 2) {e : E}
+    (he : ‖e‖ = 1) {f : E → ℝ} (hf0 : ∀ z, 0 ≤ f z) (hf : IntegrableOn f (ball 0 (1 / 2)))
+    (hfk : IntegrableOn (fun y ↦ f (e + y) * nlKernel d σ y) (ball (-e) (1 / 2))) :
+    (3 / 2) ^ (-((d : ℝ) + 2)) * ∫ z in ball (0 : E) (1 / 2), f z ≤
+      ∫ y in ball (-e) (1 / 2), f (e + y) * nlKernel d σ y := by
+  have hT := measurePreserving_add_left (volume : Measure E) e
+  have hT' := measurableEmbedding_addLeft e
+  have hpre : (e + ·) ⁻¹' ball (0 : E) (1 / 2) = ball (-e) (1 / 2) := by
+    rw [preimage_add_ball, zero_sub]
+  rw [← hT.integrableOn_comp_preimage hT', hpre] at hf
+  rw [← hT.setIntegral_preimage_emb hT', hpre, mul_comm, ← integral_mul_const]
+  refine setIntegral_mono_on (hf.mul_const _) hfk measurableSet_ball fun y hy ↦
+    mul_le_mul_of_nonneg_left ?_ (hf0 _)
+  rw [mem_ball_iff_norm, sub_neg_eq_add] at hy
+  have h1 := norm_sub_le (y + e) e
+  have h2 := norm_sub_le (y + e) y
+  rw [add_sub_cancel_right, he] at h1
+  rw [add_sub_cancel_left, he] at h2
+  calc (3 / 2 : ℝ) ^ (-((d : ℝ) + 2)) ≤ (3 / 2) ^ (-((d : ℝ) + σ)) :=
+        Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+    _ ≤ ‖y‖ ^ (-((d : ℝ) + σ)) := Real.rpow_le_rpow_of_nonpos (by linarith) (by linarith)
+        (neg_nonpos.2 (by positivity))
 
 variable (d) in
 /-- **The key estimate**: for `q` large and `ε` small, `𝓜⁻_σ f(e) ≥ 0` at every unit vector `e`,
@@ -613,183 +395,111 @@ theorem barrier_key (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam
     ∃ (q : ℕ) (ε₁ : ℝ), 1 ≤ q ∧ 0 < ε₁ ∧ ε₁ ≤ 1 ∧ ∀ σ, σ₀ ≤ σ → σ < 2 → ∀ ε, 0 < ε → ε ≤ ε₁ →
       ∀ e : E, ‖e‖ = 1 → 0 ≤ nonlocalPucciMinus σ lam Lam (barrierFn q ε) e := by
   have hL : 0 < Lam := hl.trans_le hlL
-  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  set ω := volume.real (ball (0 : E) 1) with hω_def
-  have hω : 0 < ω := volume_real_ball_pos d
-  set q : ℕ := ⌈6 * d * Lam / lam⌉₊ + d + 1 with hq_def
-  have hq1 : 6 * d * Lam / lam ≤ (q : ℝ) - 1 := by
-    rw [hq_def]; push_cast; linarith [Nat.le_ceil (6 * d * Lam / lam)]
-  have hdq : d ≤ q := Nat.le_succ_of_le (Nat.le_add_left d _)
-  have hqd : d ≤ 2 * q := hdq.trans (Nat.le_mul_of_pos_left q two_pos)
-  have hd0 : (0 : ℝ) < d := by linarith
-  have hkey : 3 * Lam ≤ lam * (q - 1) / (2 * d) := by
+  have hd0 : (0 : ℝ) < d := Nat.cast_pos.2 hd
+  have hω : 0 < volume.real (ball (0 : E) 1) := volume_real_ball_pos d
+  -- the parameters `q`, `r`, `K`
+  obtain ⟨q, hq1, hqd, hkey⟩ : ∃ q : ℕ, 1 ≤ q ∧ d ≤ 2 * q ∧
+      3 * Lam ≤ lam * ((q : ℝ) - 1) / (2 * d) := by
+    refine ⟨⌈6 * d * Lam / lam⌉₊ + d + 1, by omega, by omega, ?_⟩
+    have := Nat.le_ceil (6 * d * Lam / lam)
+    rw [div_le_iff₀ hl] at this
     rw [le_div_iff₀ (by positivity)]
-    have h := mul_le_mul_of_nonneg_left hq1 hl.le
-    have e : lam * (6 * d * Lam / lam) = 6 * d * Lam := by field_simp
-    linarith
-  have hq1n : 1 ≤ q := Nat.le_add_left 1 _
-  have hq0 : (1 : ℝ) ≤ q := by exact_mod_cast hq1n
-  set r : ℝ := 1 / (2 * (q + 2)) with hr_def
-  have hr : 0 < r := by positivity
-  have hr4 : r ≤ 1 / 4 := by
-    rw [hr_def, div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
-  have hr1 : r ≤ 1 := by linarith
-  have hr2 : r ^ 2 ≤ 1 / (2 * (q + 2)) := by
-    calc r ^ 2 ≤ r * 1 := by rw [sq]; gcongr
-      _ = 1 / (2 * (q + 2)) := by rw [mul_one]
+    push_cast
+    nlinarith
+  have hq0 : (1 : ℝ) ≤ q := by exact_mod_cast hq1
+  obtain ⟨r, hr, hr4, hr2⟩ : ∃ r : ℝ, 0 < r ∧ r ≤ 1 / 4 ∧ r ^ 2 ≤ 1 / (2 * (q + 2)) := by
+    have h : (1 : ℝ) / (2 * (q + 2)) ≤ 1 / 4 :=
+      one_div_le_one_div_of_le (by norm_num) (by linarith)
+    exact ⟨1 / (2 * (q + 2)), by positivity, h, pow_le_of_le_one (by positivity)
+      (by linarith) two_ne_zero⟩
+  set D := d * volume.real (ball (0 : E) 1)
+  have hD : 0 < D := mul_pos hd0 hω
   set τ : ℝ := q * r ^ 4 * σ₀ / 2 with hτ_def
-  have hτ : 0 < τ := by positivity
-  set c₃ : ℝ := (3 / 2) ^ (-((d : ℝ) + 2)) with hc₃_def
+  set c₃ : ℝ := (3 / 2) ^ (-((d : ℝ) + 2))
   have hc₃ : 0 < c₃ := by positivity
-  set Istar : ℝ := 4 * Lam * d * ω / (τ * lam * c₃ * σ₀ * r ^ 2) with hIstar_def
-  set K : ℕ := ⌈Istar / (ω / 2 ^ (q + 1))⌉₊ with hK_def
-  have hK : Istar ≤ K * (ω / 2 ^ (q + 1)) := by
-    have := Nat.le_ceil (Istar / (ω / 2 ^ (q + 1)))
-    rw [← hK_def, div_le_iff₀ (by positivity)] at this; exact this
-  have hIstar : 0 < Istar := by positivity
-  have hτIstar : τ * (lam * c₃ * Istar) = 4 * Lam * (d * ω) / (σ₀ * r ^ 2) := by
-    rw [hIstar_def]; field_simp
-  clear_value K Istar c₃ τ r
-  refine ⟨q, (1 / 4) ^ K, hq1n, by positivity, pow_le_one₀ (by norm_num) (by norm_num), ?_⟩
-  intro σ hσ hσ2 ε hε hεK e he
+  obtain ⟨K, hK⟩ := exists_nat_ge (4 * Lam * D / (σ₀ * r ^ 2) /
+    (τ * lam * c₃ * (volume.real (ball (0 : E) 1) / 2 ^ (q + 1))))
+  rw [div_le_iff₀ (by positivity)] at hK
+  refine ⟨q, (1 / 4) ^ K, hq1, by positivity, pow_le_one₀ (by norm_num) (by norm_num),
+    fun σ hσ hσ2 ε hε hεK e he ↦ ?_⟩
   have hσ0 : 0 < σ := hσ₀.trans_le hσ
   have h2σ : 0 < 2 - σ := by linarith
   have hε1 : ε ≤ 1 := hεK.trans (pow_le_one₀ (by norm_num) (by norm_num))
-  set f := barrierFn (d := d) q ε with hf_def
-  set A : ℝ := ((1 + ε) ^ q)⁻¹ with hA_def
+  have hunit (y : E) := secondDiff_barrierFn_unit q hε hε1 he (y := y)
+  obtain ⟨hfint, hflow⟩ := integral_barrierFn_ge hd hqd hε hεK (d := d)
+  have hfw := integrableWeighted_barrierFn (d := d) q hε hσ0
+  have hF := integrable_comp_secondDiff_of_contDiffAt hd hσ0 hσ2 hL.le
+    (abs_pucciMinusFn_le hl.le hlL) pucciMinusFn_continuous hfw
+    (contDiff_barrierFn q hε).contDiffAt (x := e)
+  have hf0 : ∀ z : E, 0 ≤ barrierFn q ε z := barrierFn_nonneg hε
+  have hfe : barrierFn q ε e = ((1 + ε) ^ q)⁻¹ := by simp only [barrierFn, he, one_pow]
+  set f := barrierFn (d := d) q ε
+  set A : ℝ := ((1 + ε) ^ q)⁻¹
   have hA : 0 < A := by positivity
   have hA1 : A ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ (by linarith))
-  have hfe : f e = A := by simp only [f, barrierFn, he, one_pow, hA_def]
-  have hf0 : ∀ z, 0 ≤ f z := barrierFn_nonneg hε
-  have hfB : ∀ z, f z ≤ (ε ^ q)⁻¹ := barrierFn_le hε
-  have hfcd : ContDiff ℝ 2 f := contDiff_barrierFn q hε
-  have hfc : Continuous f := hfcd.continuous
-  have hunit : ∀ y : E, ‖y‖ ^ 2 ≤ 1 / (2 * (q + 2)) →
-      A * (q * ((q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * ‖y‖ ^ 2)) ≤ secondDiff f e y :=
-    fun y hy ↦ secondDiff_barrierFn_unit q hε hε1 he hy
-  obtain ⟨hfint, hflow⟩ := integral_barrierFn_ge hd hqd hε hεK (d := d)
-  rw [← hf_def] at hfint hflow
-  rw [← hω_def] at hflow
-  clear_value f
-  -- the integrand is integrable
-  set F : E → ℝ := fun y ↦ pucciMinusFn lam Lam (secondDiff f e y) * nlKernel d σ y with hF_def
-  have hfw : IntegrableWeighted σ f :=
-    (integrableWeighted_const hσ0 (ε ^ q)⁻¹).mono hfc.aestronglyMeasurable fun z ↦ by
-      rw [abs_of_nonneg (hf0 z)]; exact (hfB z).trans (le_abs_self _)
-  have hFint : Integrable F := by
-    classical
-    have h1 := integrable_testFn hd hσ0 hσ2 hL.le (abs_pucciMinusFn_le hl.le hlL)
-      pucciMinusFn_continuous hfw (x := e) one_pos hfcd.contDiffOn
-      (M := (ε ^ q)⁻¹) (fun z _ ↦ by rw [abs_of_nonneg (hf0 z)]; exact hfB z)
-    rwa [Set.piecewise_same] at h1
-  -- the lower bound
-  set P1 : E → ℝ := fun y ↦ A * q * (lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2) *
-    nlKernel d σ y with hP1_def
-  set P2 : E → ℝ := fun y ↦ lam * f (e + y) * nlKernel d σ y with hP2_def
-  set P3 : E → ℝ := fun y ↦ 2 * Lam * A * nlKernel d σ y with hP3_def
-  have hδ : ∀ y, secondDiff f e y = (f (e + y) + f (e - y)) - 2 * A := fun y ↦ by
-    simp only [secondDiff, hfe]
-  have hm_far : ∀ y, (lam * f (e + y) - 2 * Lam * A) * nlKernel d σ y ≤ F y := fun y ↦ by
-    have h1 := le_pucciMinusFn_sub hlL (add_nonneg (hf0 (e + y)) (hf0 (e - y)))
-      (by positivity : (0 : ℝ) ≤ 2 * A)
-    rw [← hδ] at h1
-    refine mul_le_mul_of_nonneg_right ?_ (nlKernel_nonneg σ y)
-    linarith [mul_nonneg hl.le (hf0 (e - y))]
-  have hLF : ∀ y, (ball (0 : E) r).indicator P1 y + (ball (-e) (1 / 2)).indicator P2 y -
-      (ball (0 : E) r)ᶜ.indicator P3 y ≤ F y := fun y ↦ by
-    by_cases hy : y ∈ ball (0 : E) r
-    · exact barrier_key_step hd hl hlL hL rfl hq0 hr hr4 hr2 σ hε he rfl hunit rfl rfl rfl rfl hy (q
-        := q) (A := A) (F := F) (P1 := P1) (P2 := P2) (P3 := P3)
-    · rw [indicator_of_notMem hy, indicator_of_mem (show y ∈ (ball (0 : E) r)ᶜ from hy), zero_add]
-      by_cases hy2 : y ∈ ball (-e) (1 / 2)
-      · rw [indicator_of_mem hy2]
-        have := hm_far y
-        simp only [P2, P3] at this ⊢
-        linarith
-      · rw [indicator_of_notMem hy2]
-        have := hm_far y
-        have h0 : 0 ≤ lam * f (e + y) * nlKernel d σ y :=
-          mul_nonneg (mul_nonneg hl.le (hf0 _)) (nlKernel_nonneg σ y)
-        simp only [P3] at this ⊢
-        linarith
-  -- integrability of the three pieces
-  have hJ2 := integrableOn_ball_kernel_sq hd hσ2 hr (d := d)
-  have hJ1 : IntegrableOn (fun y : E ↦ ⟪e, y⟫ ^ 2 * nlKernel d σ y) (ball 0 r) :=
-    hJ2.mono' ((((continuous_const.inner continuous_id).pow 2).aestronglyMeasurable.mul
-      (measurable_nlKernel σ).aestronglyMeasurable).restrict) (.of_forall fun y ↦ by
-        rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (sq_nonneg _),
-          abs_of_nonneg (nlKernel_nonneg σ y)]
-        refine mul_le_mul_of_nonneg_right ?_ (nlKernel_nonneg σ y)
-        have := abs_real_inner_le_norm e y
-        rw [he, one_mul] at this
-        exact sq_le_sq.2 (by rwa [abs_norm]))
-  have hP1 : IntegrableOn P1 (ball (0 : E) r) := by
-    have := (hJ1.const_mul (A * q * lam * (q - 1) / 2)).sub (hJ2.const_mul (2 * A * q * Lam))
-    refine MeasureTheory.IntegrableOn.congr_fun this (fun y _ ↦ ?_) measurableSet_ball
-    simp only [P1, Pi.sub_apply]; ring
-  have hk12 := integrableOn_compl_ball_kernel hd hσ0 (by norm_num : (0 : ℝ) < 1 / 2) (d := d)
-  have hsub12 : ball (-e) (1 / 2) ⊆ (ball (0 : E) (1 / 2))ᶜ := fun y hy ↦ by
+  -- the near part
+  obtain ⟨hP, hPle⟩ := le_integral_ball_inner_sq_sub hd hσ2 hr he hkey
+  have h1 := setIntegral_mono_on (hP.const_mul (A * q)) hF.integrableOn measurableSet_ball
+    fun y hy ↦ by
+      rw [← mul_assoc]
+      refine mul_le_mul_of_nonneg_right ?_ (nlKernel_nonneg σ y)
+      refine (mul_le_mul_of_nonneg_left (le_pucciMinusFn_sub hlL (div_nonneg (mul_nonneg
+        (sub_nonneg.2 hq0) (sq_nonneg _)) zero_le_two) (by positivity)) (by positivity)).trans ?_
+      rw [← pucciMinusFn_mul (by positivity), mul_assoc A]
+      exact pucciMinusFn_mono hl.le hL.le (hunit y
+        ((pow_le_pow_left₀ (norm_nonneg y) (mem_ball_zero_iff.1 hy).le 2).trans hr2))
+  rw [integral_const_mul] at h1
+  -- the singular part and the far part
+  have hG : IntegrableOn (fun y ↦ f (e + y) * nlKernel d σ y) (ball 0 r)ᶜ := by
+    simpa only [one_smul] using hfw.integrableOn_compl_ball hσ0.le e hr 1 abs_one
+  have hk := integrableOn_compl_ball_kernel hd hσ0 hr
+  have h2 := setIntegral_mono (f := fun y ↦
+      lam * (f (e + y) * nlKernel d σ y) - 2 * Lam * A * nlKernel d σ y)
+    ((hG.const_mul lam).sub (hk.const_mul (2 * Lam * A)))
+    hF.integrableOn fun y ↦ by
+      have h := le_pucciMinusFn_sub hlL (add_nonneg (hf0 (e + y)) (hf0 (e - y)))
+        (by positivity : (0 : ℝ) ≤ 2 * A)
+      have h' : lam * f (e + y) - 2 * Lam * A ≤ pucciMinusFn lam Lam (secondDiff f e y) := by
+        rw [secondDiff, hfe]; linarith [mul_nonneg hl.le (hf0 (e - y))]
+      exact le_of_eq_of_le (by ring) (mul_le_mul_of_nonneg_right h' (nlKernel_nonneg σ y))
+  rw [integral_sub (hG.const_mul lam) (hk.const_mul (2 * Lam * A)), integral_const_mul,
+    integral_const_mul, integral_compl_ball_kernel hd hσ0 hr] at h2
+  have hsub : ball (-e) (1 / 2) ⊆ (ball (0 : E) r)ᶜ := fun y hy ↦ by
+    rw [mem_ball_iff_norm, sub_neg_eq_add] at hy
+    have := norm_sub_le (y + e) y
+    rw [add_sub_cancel_left, he] at this
     rw [mem_compl_iff, mem_ball_zero_iff, not_lt]
-    rw [mem_ball, dist_eq_norm, sub_neg_eq_add] at hy
-    have := norm_sub_norm_le e (-y)
-    rw [sub_neg_eq_add, norm_neg, he, add_comm] at this
     linarith
-  have hP2 : IntegrableOn P2 (ball (-e) (1 / 2)) :=
-    ((hk12.mono_set hsub12).const_mul (lam * (ε ^ q)⁻¹)).mono'
-      (((continuous_const.mul (hfc.comp
-          (continuous_const.add continuous_id))).aestronglyMeasurable.mul
-        (measurable_nlKernel σ).aestronglyMeasurable).restrict) (.of_forall fun y ↦ by
-        rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (mul_nonneg hl.le (hf0 _))
-          (nlKernel_nonneg σ y))]
-        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hfB _) hl.le)
-          (nlKernel_nonneg σ y))
-  have hP3 : IntegrableOn P3 (ball (0 : E) r)ᶜ :=
-    (integrableOn_compl_ball_kernel hd hσ0 hr).const_mul (2 * Lam * A)
-  have hLint : Integrable (fun y ↦ (ball (0 : E) r).indicator P1 y +
-      (ball (-e) (1 / 2)).indicator P2 y - (ball (0 : E) r)ᶜ.indicator P3 y) :=
-    ((hP1.integrable_indicator measurableSet_ball).add
-      (hP2.integrable_indicator measurableSet_ball)).sub
-      (hP3.integrable_indicator measurableSet_ball.compl)
-  have hLeq : ∫ y, ((ball (0 : E) r).indicator P1 y + (ball (-e) (1 / 2)).indicator P2 y - (ball (0
-      : E) r)ᶜ.indicator P3 y) = (∫ y in ball (0 : E) r, P1 y) + (∫ y in ball (-e) (1 / 2), P2 y) -
-      ∫ y in (ball (0 : E) r)ᶜ, P3 y := barrier_key_hLeq hP1 hP2 hP3
-  -- the three integrals
-  have hI1 : A * q * Lam * (d * ω * r ^ (2 - σ)) ≤ (2 - σ) * ∫ y in ball (0 : E) r, P1 y :=
-      barrier_key_hI1 hd hω_def hω rfl hkey hq1n hr hσ2 ε he rfl hA rfl hJ2 hJ1 (q := q) (A := A)
-      (P1 := P1)
-  have hI3 : (2 - σ) * ∫ y in (ball (0 : E) r)ᶜ, P3 y =
-      2 * Lam * A * (2 - σ) * (d * ω * r ^ (-σ) / σ) := by
-    simp only [P3]
-    rw [integral_const_mul, integral_compl_ball_kernel hd hσ0 hr, ← hω_def]; ring
-  have hI2 : lam * c₃ * Istar ≤ ∫ y in ball (-e) (1 / 2), P2 y := barrier_key_hI2 Lam hl hσ₀ hd1 rfl
-      rfl hr hr4 hc₃_def hc₃ hK hσ hσ2 he hf0 hfint hflow rfl hsub12 hP2 (ω := ω) (q := q) (P2 :=
-      P2)
-  -- conclusion
-  rw [nonlocalPucciMinus_eq]
-  have hmono := integral_mono hLint hFint hLF
-  rw [hLeq] at hmono
-  have hr2σ : r ^ (2 - σ) = r ^ 2 * r ^ (-σ) := by
-    rw [sub_eq_add_neg, Real.rpow_add hr, Real.rpow_two]
-  have hrσ : r ^ (-σ) ≤ (r ^ 2)⁻¹ := by
-    rw [← Real.rpow_two, ← Real.rpow_neg hr.le]
-    exact Real.rpow_le_rpow_of_exponent_ge hr hr1 (neg_le_neg hσ2.le)
-  have hrσ0 : 0 ≤ r ^ (-σ) := Real.rpow_nonneg hr.le _
-  have hI2' : 0 ≤ ∫ y in ball (-e) (1 / 2), P2 y := le_trans (by positivity) hI2
-  have hY : 4 * Lam * (d * ω) / (σ₀ * r ^ 2) ≤ τ * ∫ y in ball (-e) (1 / 2), P2 y := by
-    rw [← hτIstar]; exact mul_le_mul_of_nonneg_left hI2 hτ.le
-  set I1 := ∫ y in ball (0 : E) r, P1 y
-  set I2 := ∫ y in ball (-e) (1 / 2), P2 y
-  set I3 := ∫ y in (ball (0 : E) r)ᶜ, P3 y
-  set G := ∫ y, F y
-  clear_value I1 I2 I3 G
-  have hT1 : 0 ≤ (2 - σ) * I1 := le_trans (by positivity) hI1
-  have hdω : (0 : ℝ) ≤ d * ω := by positivity
-  have hcase : (2 - σ) * I3 ≤ (2 - σ) * I1 ∨ (2 - σ) * I3 ≤ (2 - σ) * I2 := barrier_key_hcase
-      hσ₀ hL.le hr hr1 hτ_def hσ hσ2 hσ0 hA.le hA1 hr2σ hrσ hrσ0 hI1 hI2' hY hI3 hdω
-  have hsum : (2 - σ) * (I1 + I2 - I3) ≤ (2 - σ) * G :=
-    mul_le_mul_of_nonneg_left hmono h2σ.le
-  have hT2 : 0 ≤ (2 - σ) * I2 := mul_nonneg h2σ.le hI2'
-  rcases hcase with h | h <;> linarith
+  have h3 := (le_integral_ball_neg_comp_add hσ0.le hσ2.le he hf0 hfint (hG.mono_set hsub)).trans
+    (setIntegral_mono_set hG (.of_forall fun y ↦ mul_nonneg (hf0 _) (nlKernel_nonneg σ y))
+      (Filter.Eventually.of_forall hsub))
+  rw [nonlocalPucciMinus_eq, ← integral_add_compl measurableSet_ball hF]
+  set I₁ := ∫ y in ball (0 : E) r,
+    (lam * ((q - 1) * ⟪e, y⟫ ^ 2 / 2) - Lam * (2 * ‖y‖ ^ 2)) * nlKernel d σ y
+  set I₂ := ∫ y in (ball (0 : E) r)ᶜ, f (e + y) * nlKernel d σ y
+  have hI₂ : 4 * Lam * D / (σ₀ * r ^ 2) ≤ τ * (lam * I₂) := by
+    calc _ ≤ τ * (lam * (c₃ * (K * (volume.real (ball (0 : E) 1) / 2 ^ (q + 1))))) :=
+          hK.trans_eq (by ring)
+      _ ≤ τ * (lam * (c₃ * ∫ z in ball (0 : E) (1 / 2), f z)) := by gcongr
+      _ ≤ _ := by gcongr
+  have hI₂0 : 0 ≤ lam * I₂ :=
+    mul_nonneg hl.le (integral_nonneg fun y ↦ mul_nonneg (hf0 _) (nlKernel_nonneg σ y))
+  have hI₁ : A * q * Lam * (D * r ^ (2 - σ)) ≤ (2 - σ) * (A * q * I₁) := by
+    linarith [mul_le_mul_of_nonneg_left hPle (by positivity : 0 ≤ A * q)]
+  -- the far part is controlled by the near part or by the singular part
+  have hcase : 2 * Lam * A * (2 - σ) * (D * r ^ (-σ) / σ) ≤
+      (2 - σ) * (A * q * I₁) + (2 - σ) * (lam * I₂) := by
+    rcases le_or_gt (2 - σ) τ with hτ | hτ
+    · have := barrier_case_near hA.le hL.le hD.le hσ0 hσ hσ₀.le hr (by linarith)
+        (by positivity : (0 : ℝ) ≤ q) hτ_def hτ (by positivity : 0 ≤ r ^ (-σ))
+      rw [← Real.rpow_two, ← Real.rpow_add hr, ← sub_eq_add_neg] at this
+      linarith [mul_nonneg h2σ.le hI₂0]
+    · refine (barrier_case_far hA1 hL.le hD.le hσ0 hσ hσ₀ hσ2 hr ?_ (by positivity) hτ.le hI₂
+        hI₂0).trans (le_add_of_nonneg_left (le_trans (by positivity) hI₁))
+      rw [← Real.rpow_two, ← Real.rpow_neg hr.le]
+      exact Real.rpow_le_rpow_of_exponent_ge hr (by linarith) (neg_le_neg hσ2.le)
+  have := mul_le_mul_of_nonneg_left (add_le_add h1 h2) h2σ.le
+  linarith
 
 /-! ### Scaling and the lower bound -/
 
@@ -807,25 +517,13 @@ theorem nonlocalPucciMinus_barrierFn_nonneg {σ lam Lam ε ε₁ : ℝ} {q : ℕ
     (hkey : ∀ ε', 0 < ε' → ε' ≤ ε₁ → ∀ e : E, ‖e‖ = 1 →
       0 ≤ nonlocalPucciMinus σ lam Lam (barrierFn q ε') e)
     {w : E} (hw : 1 ≤ ‖w‖) : 0 ≤ nonlocalPucciMinus σ lam Lam (barrierFn q ε) w := by
-  set s := ‖w‖ with hs_def
-  have hs : 0 < s := by linarith
-  set e : E := s⁻¹ • w
-  have he : ‖e‖ = 1 := by
-    simp only [e, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hs.le)]
-    rw [← hs_def, inv_mul_cancel₀ hs.ne']
-  have hse : (0 : E) + s • e = w := by simp only [e, zero_add, smul_inv_smul₀ hs.ne']
-  have h1 := nonlocalPucciMinus_comp_affine σ lam Lam (barrierFn q ε) 0 hs e
-  rw [hse] at h1
-  have h2 : (fun z : E ↦ barrierFn q ε (0 + s • z)) =
-      fun z ↦ ((s ^ 2) ^ q)⁻¹ * barrierFn q (ε / s ^ 2) z := by
-    funext z; rw [zero_add, barrierFn_smul q hs]
-  rw [h2, nonlocalPucciMinus_const_mul _ _ _ _ (by positivity)] at h1
-  have h3 := hkey (ε / s ^ 2) (by positivity)
-    ((div_le_self hε.le (one_le_pow₀ hw)).trans hεε₁) e he
-  have h4 : 0 ≤ s ^ σ * nonlocalPucciMinus σ lam Lam (barrierFn q ε) w := by
-    rw [← h1]; exact mul_nonneg (by positivity) h3
-  rw [mul_comm] at h4
-  exact nonneg_of_mul_nonneg_left h4 (Real.rpow_pos_of_pos hs σ)
+  have hs : 0 < ‖w‖ := by linarith
+  have h1 := nonlocalPucciMinus_comp_affine σ lam Lam (barrierFn q ε) 0 hs (‖w‖⁻¹ • w)
+  simp_rw [zero_add, barrierFn_smul q hs, smul_inv_smul₀ hs.ne'] at h1
+  rw [nonlocalPucciMinus_const_mul _ _ _ _ (by positivity)] at h1
+  refine (mul_nonneg_iff_of_pos_left (Real.rpow_pos_of_pos hs σ)).1 (h1 ▸ mul_nonneg
+    (by positivity) (hkey _ (by positivity) ((div_le_self hε.le (one_le_pow₀ hw)).trans hεε₁) _ ?_))
+  rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hs.ne']
 
 /-- **Uniform lower bound**: `𝓜⁻ f_ε ≥ −Λ κ d |B_1| (32 + 4/σ₀)` everywhere, with
 `κ = max (q ε^{−q−1}/16) ε^{−q}`. -/
@@ -835,69 +533,39 @@ theorem nonlocalPucciMinus_barrierFn_ge (hd : 0 < d) {σ₀ σ lam Lam ε : ℝ}
     -(Lam * max (2 * q * ((ε ^ q)⁻¹ * ε⁻¹) / 32) ((ε ^ q)⁻¹) *
       (d * volume.real (ball (0 : E) 1) * (32 + 4 / σ₀))) ≤
       nonlocalPucciMinus σ lam Lam (barrierFn q ε) w := by
-  classical
-  have hσ0 : 0 < σ := hσ₀.trans_le hσ
   have hL : 0 < Lam := hl.trans_le hlL
-  have h2σ : 0 < 2 - σ := by linarith
-  set f := barrierFn (d := d) q ε
+  have hF := integrable_comp_secondDiff_of_contDiffAt hd (hσ₀.trans_le hσ) hσ2 hL.le
+    (abs_pucciMinusFn_le hl.le hlL) pucciMinusFn_continuous
+    (integrableWeighted_barrierFn q hε (hσ₀.trans_le hσ)) (contDiff_barrierFn q hε).contDiffAt
+    (x := w)
   set κ := max (2 * q * ((ε ^ q)⁻¹ * ε⁻¹) / 32) ((ε ^ q)⁻¹)
   have hκ : 0 ≤ κ := le_max_of_le_right (by positivity)
-  have hf0 : ∀ z, 0 ≤ f z := barrierFn_nonneg hε
-  have hfB : ∀ z, f z ≤ (ε ^ q)⁻¹ := barrierFn_le hε
-  have hfc : Continuous f := (contDiff_barrierFn q hε).continuous
-  have hfw : IntegrableWeighted σ f :=
-    (integrableWeighted_const hσ0 (ε ^ q)⁻¹).mono hfc.aestronglyMeasurable fun z ↦ by
-      rw [abs_of_nonneg (hf0 z)]; exact (hfB z).trans (le_abs_self _)
-  have hFint : Integrable (fun y ↦ pucciMinusFn lam Lam (secondDiff f w y) * nlKernel d σ y) := by
-    have h1 := integrable_testFn hd hσ0 hσ2 hL.le (abs_pucciMinusFn_le hl.le hlL)
-      pucciMinusFn_continuous hfw (x := w) one_pos (contDiff_barrierFn q hε).contDiffOn
-      (M := (ε ^ q)⁻¹) (fun z _ ↦ by rw [abs_of_nonneg (hf0 z)]; exact hfB z)
-    rwa [Set.piecewise_same] at h1
   obtain ⟨hβint, hβ⟩ := integral_tailBound_le hd hσ₀ hσ hσ2 (d := d)
-  set β : E → ℝ := fun y ↦ (ball (0 : E) 1).indicator (fun y ↦ 32 * ‖y‖ ^ 2) y * nlKernel d σ y +
-    (ball (0 : E) 1)ᶜ.indicator (fun _ ↦ (2 : ℝ)) y * nlKernel d σ y
-  have hneg : ∀ t : ℝ, 0 ≤ t → pucciMinusFn lam Lam (-t) = -(Lam * t) := fun t ht ↦ by
-    rw [pucciMinusFn_neg, pucciPlusFn_of_nonneg ht]
-  have hpt : ∀ y, -(Lam * κ * β y) ≤ pucciMinusFn lam Lam (secondDiff f w y) * nlKernel d σ y := by
-    intro y
-    have hk := nlKernel_nonneg σ y
-    have hδ1 := secondDiff_barrierFn_ge q hε w y
-    have hδ2 : -(2 * (ε ^ q)⁻¹) ≤ secondDiff f w y := by
-      simp only [secondDiff]; linarith [hf0 (w + y), hf0 (w - y), hfB w]
-    by_cases hy : y ∈ ball (0 : E) 1
-    · have hb : β y = 32 * ‖y‖ ^ 2 * nlKernel d σ y := by
-        simp only [β, indicator_of_mem hy,
-          indicator_of_notMem (show y ∉ (ball (0 : E) 1)ᶜ from not_not.2 hy), zero_mul, add_zero]
-      have hδ : -(κ * (32 * ‖y‖ ^ 2)) ≤ secondDiff f w y := by
-        refine le_trans ?_ hδ1
-        have : 2 * q * ((ε ^ q)⁻¹ * ε⁻¹) ≤ 32 * κ := by
-          have := le_max_left (2 * q * ((ε ^ q)⁻¹ * ε⁻¹) / 32) ((ε ^ q)⁻¹); linarith
-        nlinarith [sq_nonneg ‖y‖]
-      have := pucciMinusFn_mono hl.le hL.le hδ
-      rw [hneg _ (by positivity)] at this
-      rw [hb]
-      nlinarith
-    · have hb : β y = 2 * nlKernel d σ y := by
-        simp only [β, indicator_of_notMem hy, indicator_of_mem (show y ∈ (ball (0 : E) 1)ᶜ from hy),
-          zero_mul, zero_add]
-      have hδ : -(κ * 2) ≤ secondDiff f w y := by
-        refine le_trans ?_ hδ2
-        have := le_max_right (2 * q * ((ε ^ q)⁻¹ * ε⁻¹) / 32) ((ε ^ q)⁻¹); linarith
-      have := pucciMinusFn_mono hl.le hL.le hδ
-      rw [hneg _ (by positivity)] at this
-      rw [hb]
-      nlinarith
-  have hmono := integral_mono (hβint.const_mul (Lam * κ)).neg hFint hpt
-  have e : ∫ x, (-fun x ↦ Lam * κ * β x) x = -(Lam * κ * ∫ y, β y) := by
-    rw [show (fun x ↦ (-fun x ↦ Lam * κ * β x) x) = fun x ↦ -(Lam * κ * β x) from rfl,
-      integral_neg, integral_const_mul]
-  rw [e] at hmono
+  have hmono := integral_mono (hβint.const_mul (-(Lam * κ))) hF fun y ↦ by
+    have hδ : max (-secondDiff (barrierFn q ε) w y) 0 ≤
+        κ * ((ball (0 : E) 1).indicator (fun y ↦ 32 * ‖y‖ ^ 2) y +
+          (ball (0 : E) 1)ᶜ.indicator (fun _ ↦ (2 : ℝ)) y) := by
+      by_cases hy : y ∈ ball (0 : E) 1
+      · simp only [hy, indicator_of_mem, mem_compl_iff, not_true_eq_false, not_false_eq_true,
+          indicator_of_notMem, add_zero]
+        refine max_le ?_ (by positivity)
+        nlinarith [secondDiff_barrierFn_ge q hε w y, mul_le_mul_of_nonneg_right
+          (le_max_left _ _ : 2 * q * ((ε ^ q)⁻¹ * ε⁻¹) / 32 ≤ κ) (sq_nonneg ‖y‖)]
+      · simp only [hy, indicator_of_mem, mem_compl_iff, not_false_eq_true, indicator_of_notMem,
+          zero_add]
+        refine max_le ?_ (by positivity)
+        rw [secondDiff]
+        linarith [barrierFn_nonneg (q := q) hε (w + y), barrierFn_nonneg (q := q) hε (w - y),
+          barrierFn_le (q := q) hε w, (le_max_right _ _ : (ε ^ q)⁻¹ ≤ κ)]
+    rw [← add_mul, ← mul_assoc]
+    refine mul_le_mul_of_nonneg_right ?_ (nlKernel_nonneg σ y)
+    have := mul_le_mul_of_nonneg_left hδ hL.le
+    rw [pucciMinusFn]
+    linarith [mul_nonneg hl.le (le_max_right (secondDiff (barrierFn q ε) w y) 0)]
+  rw [integral_const_mul] at hmono
   rw [nonlocalPucciMinus_eq]
-  have h1 := mul_le_mul_of_nonneg_left hmono h2σ.le
-  have h2 : (2 - σ) * (Lam * κ * ∫ y, β y) ≤ Lam * κ *
-      (d * volume.real (ball (0 : E) 1) * (32 + 4 / σ₀)) := by
-    rw [mul_left_comm]; exact mul_le_mul_of_nonneg_left hβ (by positivity)
-  nlinarith
+  linarith [mul_le_mul_of_nonneg_left hmono (by linarith : 0 ≤ 2 - σ),
+    mul_le_mul_of_nonneg_left hβ (by positivity : 0 ≤ Lam * κ)]
 
 /-- **Comparison at a touching point**: if `W ≤ V` with equality at `x` (and the integrands are
 integrable), then `𝓜⁻ W(x) ≤ 𝓜⁻ V(x)`. -/
@@ -922,139 +590,74 @@ theorem exists_barrier (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : 
       ∀ σ, σ₀ ≤ σ → σ < 2 → ∀ x ∈ ball (0 : E) 1,
         -CΦ ≤ nonlocalPucciMinus σ lam Lam Φ x ∧
             (ρ₁ ≤ ‖x‖ → 0 ≤ nonlocalPucciMinus σ lam Lam Φ x) := by
-  classical
-  obtain ⟨q, ε, hq1, hε, hε1, hkey⟩ := barrier_key d hd hl hlL hσ₀
+  obtain ⟨q, ε, hq1, hε, -, hkey⟩ := barrier_key d hd hl hlL hσ₀
   have hL : 0 < Lam := hl.trans_le hlL
-  set f := barrierFn (d := d) q ε with hf_def
+  set f := barrierFn (d := d) q ε
   have hf0 : ∀ z, 0 ≤ f z := barrierFn_nonneg hε
   have hfB : ∀ z, f z ≤ (ε ^ q)⁻¹ := barrierFn_le hε
+  have hfcd : ContDiff ℝ 2 f := contDiff_barrierFn q hε
   set R : ℝ := 1 / ρ₁ with hR_def
   have hR : 2 < R := by rw [hR_def, lt_div_iff₀ hρ₁]; linarith
-  have hfR : ∀ x : E, f (R • x) = ((R ^ 2 * ‖x‖ ^ 2 + ε) ^ q)⁻¹ := fun x ↦ by
-    simp only [f, barrierFn, norm_smul, Real.norm_of_nonneg (by linarith : (0 : ℝ) ≤ R)]; ring_nf
-  set F₁ : ℝ := ((R ^ 2 + ε) ^ q)⁻¹
-  set Fh : ℝ := ((R ^ 2 / 4 + ε) ^ q)⁻¹
-  have hq0 : q ≠ 0 := by omega
-  have hFh : F₁ < Fh := inv_strictAnti₀ (by positivity)
-    (pow_lt_pow_left₀ (by nlinarith) (by positivity) hq0)
-  have hF₁ : 0 ≤ F₁ := by positivity
-  set c : ℝ := 2 / (Fh - F₁) with hc_def
+  have hfR {x y : E} (h : ‖x‖ ≤ ‖y‖) : f (R • y) ≤ f (R • x) :=
+    barrierFn_anti hε (by rw [norm_smul, norm_smul]; gcongr)
+  have := nontrivial_euclidean hd
+  obtain ⟨e₁, he₁⟩ := exists_norm_eq E zero_le_one
+  obtain ⟨e₂, he₂⟩ := exists_norm_eq E one_half_pos.le
+  have hF : f (R • e₁) < f (R • e₂) := by
+    refine inv_strictAnti₀ (by positivity) (pow_lt_pow_left₀ ?_ (by positivity) (by omega))
+    rw [norm_smul, norm_smul, he₁, he₂, Real.norm_of_nonneg (by linarith)]
+    nlinarith
+  set c : ℝ := 2 / (f (R • e₂) - f (R • e₁)) with hc_def
   have hc : 0 < c := div_pos two_pos (by linarith)
-  set Ψ : E → ℝ := fun x ↦ c * (f (R • x) - F₁) with hΨ_def
-  set Φ : E → ℝ := fun x ↦ max (Ψ x) 0 with hΦ_def
-  set κ := max (2 * q * ((ε ^ q)⁻¹ * ε⁻¹) / 32) ((ε ^ q)⁻¹)
-  have hκ : 0 ≤ κ := le_max_of_le_right (by positivity)
-  set C' : ℝ := Lam * κ * (d * volume.real (ball (0 : E) 1) * (32 + 4 / σ₀))
-  have hC' : 0 ≤ C' := by have := volume_real_ball_pos d; positivity
-  have hfcd : ContDiff ℝ 2 f := contDiff_barrierFn q hε
+  set Ψ : E → ℝ := fun x ↦ c * (f (R • x) - f (R • e₁))
+  set C' : ℝ := Lam * max (2 * q * ((ε ^ q)⁻¹ * ε⁻¹) / 32) ((ε ^ q)⁻¹) *
+    (d * volume.real (ball (0 : E) 1) * (32 + 4 / σ₀))
+  have hC' : 0 ≤ C' := by positivity
   have hΨcd : ContDiff ℝ 2 Ψ :=
     contDiff_const.mul ((hfcd.comp (contDiff_id.const_smul R)).sub contDiff_const)
-  have hΨc : Continuous Ψ := hΨcd.continuous
-  have hΦc : Continuous Φ := hΨc.max continuous_const
-  have hΨle : ∀ x, Ψ x ≤ c * (ε ^ q)⁻¹ := fun x ↦ by
-    simp only [Ψ]; nlinarith [hfB (R • x)]
-  have hΨge : ∀ x, -(c * F₁) ≤ Ψ x := fun x ↦ by
-    simp only [Ψ]; nlinarith [hf0 (R • x)]
-  have hfar : ∀ x : E, 1 ≤ ‖x‖ → Ψ x ≤ 0 := fun x hx ↦ by
-    simp only [Ψ]
-    refine mul_nonpos_of_nonneg_of_nonpos hc.le (sub_nonpos.2 ?_)
-    rw [hfR]
-    have h1 : (1 : ℝ) ≤ ‖x‖ ^ 2 := one_le_pow₀ hx
-    have h2 : R ^ 2 * 1 ≤ R ^ 2 * ‖x‖ ^ 2 := mul_le_mul_of_nonneg_left h1 (sq_nonneg R)
-    exact inv_anti₀ (by positivity) (pow_le_pow_left₀ (by positivity) (by linarith) q)
-  have hin : ∀ x ∈ ball (0 : E) 1, 0 ≤ Ψ x := fun x hx ↦ by
-    rw [mem_ball_zero_iff] at hx
-    simp only [Ψ]
-    refine mul_nonneg hc.le (sub_nonneg.2 ?_)
-    rw [hfR]
-    have h1 : ‖x‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg x) hx.le
-    have h2 : R ^ 2 * ‖x‖ ^ 2 ≤ R ^ 2 * 1 := mul_le_mul_of_nonneg_left h1 (sq_nonneg R)
-    exact inv_anti₀ (by positivity) (pow_le_pow_left₀ (by positivity) (by linarith) q)
-  have hΦΨ : ∀ x ∈ ball (0 : E) 1, Φ x = Ψ x := fun x hx ↦ max_eq_left (hin x hx)
-  have hΦ0 : 0 ≤ (ε ^ q)⁻¹ := by positivity
-  refine ⟨Φ, Ψ, c * (R ^ 2 * C'), c * (ε ^ q)⁻¹, by positivity, hΦc, hΨcd,
-    fun x ↦ ⟨le_max_right _ _, max_le (hΨle x) (by positivity)⟩,
-    fun x hx ↦ max_eq_right (hfar x hx), hΦΨ, fun x hx ↦ ?_, ?_⟩
+  have hΨle (x : E) : |Ψ x| ≤ c * (ε ^ q)⁻¹ := by
+    rw [abs_mul, abs_of_pos hc]
+    exact mul_le_mul_of_nonneg_left
+      (abs_sub_le_of_nonneg_of_le (hf0 _) (hfB _) (hf0 _) (hfB _)) hc.le
+  have hΦΨ (x : E) (hx : x ∈ ball (0 : E) 1) : max (Ψ x) 0 = Ψ x :=
+    max_eq_left (mul_nonneg hc.le (sub_nonneg.2 (hfR (he₁ ▸ (mem_ball_zero_iff.1 hx).le))))
+  refine ⟨fun x ↦ max (Ψ x) 0, Ψ, c * (R ^ 2 * C'), c * (ε ^ q)⁻¹, by positivity,
+    hΨcd.continuous.max continuous_const, hΨcd,
+    fun x ↦ ⟨le_max_right _ _, max_le ((le_abs_self _).trans (hΨle x)) (by positivity)⟩,
+    fun x hx ↦ max_eq_right (mul_nonpos_of_nonneg_of_nonpos hc.le
+      (sub_nonpos.2 (hfR (he₁.trans_le hx)))), hΦΨ, fun x hx ↦ ?_, fun σ hσ hσ2 x hx ↦ ?_⟩
   · -- `Φ ≥ 2` on `B_{1/2}`
-    rw [hΦΨ x (ball_subset_ball (by norm_num) hx)]
-    rw [mem_ball_zero_iff] at hx
-    have h1 : Fh ≤ f (R • x) := by
-      rw [hfR]
-      have h3 : ‖x‖ ^ 2 ≤ 1 / 4 := by nlinarith [norm_nonneg x]
-      have h4 : R ^ 2 * ‖x‖ ^ 2 ≤ R ^ 2 * (1 / 4) := mul_le_mul_of_nonneg_left h3 (sq_nonneg R)
-      exact inv_anti₀ (by positivity) (pow_le_pow_left₀ (by positivity) (by linarith) q)
-    have hne : Fh - F₁ ≠ 0 := by linarith
-    simp only [Ψ]
-    calc (2 : ℝ) = c * (Fh - F₁) := by rw [hc_def, div_mul_cancel₀ _ hne]
-      _ ≤ c * (f (R • x) - F₁) := by gcongr
-  · intro σ hσ hσ2 x hx
-    have hσ0 : 0 < σ := hσ₀.trans_le hσ
-    -- integrability of the two integrands
-    have hΦw : IntegrableWeighted σ Φ :=
-      (integrableWeighted_const hσ0 (c * (ε ^ q)⁻¹)).mono hΦc.aestronglyMeasurable fun z ↦ by
-        rw [abs_of_nonneg (le_max_right _ _)]
-        exact (max_le (hΨle z) (by positivity)).trans (le_abs_self _)
+    refine le_trans ?_ (le_max_left _ _)
+    calc (2 : ℝ) = c * (f (R • e₂) - f (R • e₁)) := (div_mul_cancel₀ _ (by linarith)).symm
+      _ ≤ _ := mul_le_mul_of_nonneg_left
+          (sub_le_sub_right (hfR (he₂ ▸ (mem_ball_zero_iff.1 hx).le)) _) hc.le
+  · have hσ0 : 0 < σ := hσ₀.trans_le hσ
+    have hint {u : E → ℝ} (hu : IntegrableWeighted σ u) (hux : ContDiffAt ℝ 2 u x) :=
+      integrable_comp_secondDiff_of_contDiffAt hd hσ0 hσ2 hL.le (abs_pucciMinusFn_le hl.le hlL)
+        pucciMinusFn_continuous hu hux
     have hΨw : IntegrableWeighted σ Ψ :=
-      (integrableWeighted_const hσ0 (c * (ε ^ q)⁻¹ + c * F₁)).mono hΨc.aestronglyMeasurable
-        fun z ↦ by
-          refine le_trans ?_ (le_abs_self _)
-          rw [abs_le]; constructor <;> nlinarith [hΨle z, hΨge z]
-    rw [mem_ball_zero_iff] at hx
-    have hη : 0 < 1 - ‖x‖ := by linarith
-    have hball : ball x (1 - ‖x‖) ⊆ ball (0 : E) 1 := ball_subset_ball' (by
-      rw [dist_zero_right]; linarith)
-    obtain ⟨MΨ, hMΨ⟩ := (isCompact_closedBall x (1 - ‖x‖)).exists_bound_of_continuousOn
-      hΨc.continuousOn
-    have hIΦ : Integrable fun y ↦ pucciMinusFn lam Lam (secondDiff Φ x y) * nlKernel d σ y := by
-      have h1 := integrable_testFn hd hσ0 hσ2 hL.le (abs_pucciMinusFn_le hl.le hlL)
-        pucciMinusFn_continuous hΦw hη hΨcd.contDiffOn (M := MΨ) (fun z hz ↦ by
-          rw [← Real.norm_eq_abs]; exact hMΨ z (ball_subset_closedBall hz))
-      have h2 : (ball x (1 - ‖x‖)).piecewise Ψ Φ = Φ := by
-        funext z
-        by_cases hz : z ∈ ball x (1 - ‖x‖)
-        · rw [piecewise_eq_of_mem _ _ _ hz, hΦΨ z (hball hz)]
-        · rw [piecewise_eq_of_notMem _ _ _ hz]
-      rwa [h2] at h1
-    have hIΨ : Integrable fun y ↦ pucciMinusFn lam Lam (secondDiff Ψ x y) * nlKernel d σ y := by
-      have h1 := integrable_testFn hd hσ0 hσ2 hL.le (abs_pucciMinusFn_le hl.le hlL)
-        pucciMinusFn_continuous hΨw hη hΨcd.contDiffOn (M := MΨ) (fun z hz ↦ by
-          rw [← Real.norm_eq_abs]; exact hMΨ z (ball_subset_closedBall hz))
-      rwa [Set.piecewise_same] at h1
+      integrableWeighted_of_bounded hσ0 hΨcd.continuous.aestronglyMeasurable hΨle
     have hcmp := nonlocalPucciMinus_le_of_touch hσ2.le hl.le hL.le (fun z ↦ le_max_left (Ψ z) 0)
-      (hΦΨ x (mem_ball_zero_iff.2 (by linarith))) hIΦ hIΨ
+      (hΦΨ x hx) (hint (hΨw.mono (hΨcd.continuous.max continuous_const).aestronglyMeasurable
+        fun z ↦ abs_max_le_max_abs_abs.trans (by simp)) (hΨcd.contDiffAt.congr_of_eventuallyEq
+        (Filter.mem_of_superset (isOpen_ball.mem_nhds hx) hΦΨ))) (hint hΨw hΨcd.contDiffAt)
     -- `𝓜⁻ Ψ(x) = c R^σ 𝓜⁻ f(R x)`
     have hΨeq : nonlocalPucciMinus σ lam Lam Ψ x =
         c * (R ^ σ * nonlocalPucciMinus σ lam Lam f (R • x)) := by
-      have h1 : nonlocalPucciMinus σ lam Lam Ψ x =
-          c * nonlocalPucciMinus σ lam Lam (fun z ↦ f (0 + R • z)) x := by
-        rw [nonlocalPucciMinus_eq, nonlocalPucciMinus_eq]
-        have : ∀ y, secondDiff Ψ x y = c * secondDiff (fun z ↦ f (0 + R • z)) x y := fun y ↦ by
-          simp only [secondDiff, Ψ, zero_add]; ring
-        simp_rw [this, pucciMinusFn_mul hc.le, mul_assoc, integral_const_mul]
-        ring
-      rw [h1, nonlocalPucciMinus_comp_affine _ _ _ _ _ (by linarith : (0 : ℝ) < R), zero_add]
-    have hRσ : R ^ σ ≤ R ^ 2 := by
-      have := Real.rpow_le_rpow_of_exponent_le (by linarith : (1 : ℝ) ≤ R) hσ2.le
-      rwa [Real.rpow_two] at this
+      have h : Ψ = fun z ↦ c * f (0 + R • z) + -(c * f (R • e₁)) :=
+        funext fun z ↦ by simp only [Ψ, zero_add]; ring
+      rw [h, nonlocalPucciMinus_add_const, nonlocalPucciMinus_const_mul _ _ _ _ hc.le,
+        nonlocalPucciMinus_comp_affine _ _ _ _ _ (by linarith : 0 < R), zero_add]
+    rw [hΨeq] at hcmp
     have hRσ0 : 0 < R ^ σ := Real.rpow_pos_of_pos (by linarith) σ
-    constructor
-    · have hlow := nonlocalPucciMinus_barrierFn_ge hd hσ₀ hσ hσ2 hl hlL hε (R • x) (q := q)
-      have h1 : -(c * (R ^ 2 * C')) ≤ c * (R ^ σ * nonlocalPucciMinus σ lam Lam f (R • x)) := by
-        have h2 : -(R ^ 2 * C') ≤ R ^ σ * nonlocalPucciMinus σ lam Lam f (R • x) := by
-          have h3 : R ^ σ * -C' ≤ R ^ σ * nonlocalPucciMinus σ lam Lam f (R • x) :=
-            mul_le_mul_of_nonneg_left hlow hRσ0.le
-          nlinarith
-        nlinarith
-      rw [← hΨeq] at h1
-      linarith
-    · intro hxρ
-      have hRx : 1 ≤ ‖R • x‖ := by
-        rw [norm_smul, Real.norm_of_nonneg (by linarith), hR_def, one_div, inv_mul_eq_div,
-          le_div_iff₀ hρ₁]
-        linarith
-      have h0 := nonlocalPucciMinus_barrierFn_nonneg hε le_rfl
-        (fun ε' hε' hε'1 e he ↦ hkey σ hσ hσ2 ε' hε' hε'1 e he) hRx
-      have : 0 ≤ nonlocalPucciMinus σ lam Lam Ψ x := by rw [hΨeq]; positivity
-      linarith
+    refine ⟨le_trans ?_ hcmp, fun hxρ ↦ le_trans (mul_nonneg hc.le (mul_nonneg hRσ0.le
+      (nonlocalPucciMinus_barrierFn_nonneg hε le_rfl (hkey σ hσ hσ2) ?_))) hcmp⟩
+    · have hRσ : R ^ σ ≤ R ^ 2 := by
+        rw [← Real.rpow_two]; exact Real.rpow_le_rpow_of_exponent_le (by linarith) hσ2.le
+      have h1 := mul_le_mul_of_nonneg_left
+        (nonlocalPucciMinus_barrierFn_ge hd hσ₀ hσ hσ2 hl hlL hε (R • x) (q := q)) hRσ0.le
+      rw [← mul_neg]
+      exact mul_le_mul_of_nonneg_left (by linarith [mul_le_mul_of_nonneg_right hRσ hC']) hc.le
+    · rwa [norm_smul, Real.norm_of_nonneg (by linarith), hR_def, one_div_mul_eq_div, one_le_div hρ₁]
 
 end EllipticRegularity

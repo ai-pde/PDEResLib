@@ -21,7 +21,6 @@ nonlocal operator `I`, and collects the order properties of elliptic operators u
 * `IsNonlocalElliptic.sub_le_integral`: an upper bound of `I v − I w` from an upper bound of the
   second differences of `v − w`.
 * `isNonlocalViscSol_iff`: a viscosity solution is a function which is both.
-* `nonlocalPucciPlus_le_of_secondDiff_le`: a negative upper bound of `𝓜⁺ v(x)`.
 
 ## References
 
@@ -93,31 +92,39 @@ theorem isNonlocalViscSol_iff :
 
 /-- `−u` is a supersolution of the reflected operator `v ↦ −I(−v)` if `u` is a subsolution. -/
 theorem IsNonlocalUpperSub.neg (h : IsNonlocalUpperSub σ I f Ω u) :
-    IsNonlocalLowerSuper σ (fun v x ↦ -I (fun y ↦ -v y) x) (fun x ↦ -f x) Ω (fun x ↦ -u x) := by
-  classical
-  refine ⟨h.1.neg, fun x hx c hc ↦ (h.2.1 x hx (-c) (lt_neg_of_lt_neg hc)).mono fun y hy ↦
-    lt_neg_of_lt_neg hy, fun x hx N hN hxN hNΩ φ hφ hM hφx hφu ↦ ?_⟩
-  have h1 := h.2.2 x hx N hN hxN hNΩ (fun y ↦ -φ y) hφ.neg (by simpa only [abs_neg] using hM)
-    (by simp [hφx]) fun y hy ↦ by linarith [hφu y hy]
-  have e : (fun y ↦ -N.piecewise φ (fun x ↦ -u x) y) = N.piecewise (fun y ↦ -φ y) u := by
-    funext y
-    by_cases hy : y ∈ N <;> simp [hy]
-  convert neg_le_neg h1 using 2
-  convert congrArg (fun v ↦ I v x) e
+    IsNonlocalLowerSuper σ (fun v x ↦ -I (fun y ↦ -v y) x) (fun x ↦ -f x) Ω (fun x ↦ -u x) :=
+  ⟨h.1.neg, fun x hx c hc ↦ (h.2.1 x hx (-c) (lt_neg_of_lt_neg hc)).mono fun y hy ↦
+    lt_neg_of_lt_neg hy, fun x hx N hN hxN hNΩ φ hφ hM hφx hφu ↦ by
+    simpa only [neg_piecewise_neg] using neg_le_neg (h.2.2 x hx N hN hxN hNΩ (fun y ↦ -φ y) hφ.neg
+      (by simpa only [abs_neg] using hM) (by simp [hφx]) fun y hy ↦ le_neg_of_le_neg (hφu y hy))⟩
 
 /-- `−u` is a subsolution of the reflected operator `v ↦ −I(−v)` if `u` is a supersolution. -/
 theorem IsNonlocalLowerSuper.neg (h : IsNonlocalLowerSuper σ I f Ω u) :
-    IsNonlocalUpperSub σ (fun v x ↦ -I (fun y ↦ -v y) x) (fun x ↦ -f x) Ω (fun x ↦ -u x) := by
-  classical
-  refine ⟨h.1.neg, fun x hx c hc ↦ (h.2.1 x hx (-c) (neg_lt_of_neg_lt hc)).mono fun y hy ↦
-    neg_lt_of_neg_lt hy, fun x hx N hN hxN hNΩ φ hφ hM hφx hφu ↦ ?_⟩
-  have h1 := h.2.2 x hx N hN hxN hNΩ (fun y ↦ -φ y) hφ.neg (by simpa only [abs_neg] using hM)
-    (by simp [hφx]) fun y hy ↦ by linarith [hφu y hy]
-  have e : (fun y ↦ -N.piecewise φ (fun x ↦ -u x) y) = N.piecewise (fun y ↦ -φ y) u := by
-    funext y
-    by_cases hy : y ∈ N <;> simp [hy]
-  convert neg_le_neg h1 using 2
-  convert congrArg (fun v ↦ I v x) e
+    IsNonlocalUpperSub σ (fun v x ↦ -I (fun y ↦ -v y) x) (fun x ↦ -f x) Ω (fun x ↦ -u x) :=
+  ⟨h.1.neg, fun x hx c hc ↦ (h.2.1 x hx (-c) (neg_lt_of_neg_lt hc)).mono fun y hy ↦
+    neg_lt_of_neg_lt hy, fun x hx N hN hxN hNΩ φ hφ hM hφx hφu ↦ by
+    simpa only [neg_piecewise_neg] using neg_le_neg (h.2.2 x hx N hN hxN hNΩ (fun y ↦ -φ y) hφ.neg
+      (by simpa only [abs_neg] using hM) (by simp [hφx]) fun y hy ↦ neg_le_of_neg_le (hφu y hy))⟩
+
+/-- Subsolutions on smaller sets with smaller right-hand sides. -/
+theorem IsNonlocalUpperSub.mono {σ : ℝ} {f u : E → ℝ} {I : (E → ℝ) → E → ℝ}
+    {Ω : Set E} (h : IsNonlocalUpperSub σ I f Ω u) {Ω' : Set E} (hΩ : Ω' ⊆ Ω)
+    {g : E → ℝ} (hg : ∀ x ∈ Ω', g x ≤ f x) : IsNonlocalUpperSub σ I g Ω' u :=
+  ⟨h.1, h.2.1.mono hΩ, fun x hx N hN hxN hNΩ φ hφ hM hφx hle ↦
+    (hg x hx).trans (h.2.2 x (hΩ hx) N hN hxN (hNΩ.trans hΩ) φ hφ hM hφx hle)⟩
+
+/-- Supersolutions on smaller sets with larger right-hand sides. -/
+theorem IsNonlocalLowerSuper.mono {σ : ℝ} {f u : E → ℝ} {I : (E → ℝ) → E → ℝ}
+    {Ω : Set E} (h : IsNonlocalLowerSuper σ I f Ω u) {Ω' : Set E} (hΩ : Ω' ⊆ Ω)
+    {g : E → ℝ} (hg : ∀ x ∈ Ω', f x ≤ g x) : IsNonlocalLowerSuper σ I g Ω' u :=
+  ⟨h.1, h.2.1.mono hΩ, fun x hx N hN hxN hNΩ φ hφ hM hφx hle ↦
+    (h.2.2 x (hΩ hx) N hN hxN (hNΩ.trans hΩ) φ hφ hM hφx hle).trans (hg x hx)⟩
+
+/-- Viscosity solutions on smaller sets. -/
+theorem IsNonlocalViscSol.mono (h : IsNonlocalViscSol σ I f Ω u) {Ω' : Set E} (hΩ : Ω' ⊆ Ω) :
+    IsNonlocalViscSol σ I f Ω' u :=
+  ⟨⟨h.1.1, h.1.2.1.mono hΩ, fun x hx N hN hxN hNΩ ↦ h.1.2.2 x (hΩ hx) N hN hxN (hNΩ.trans hΩ)⟩,
+    h.2.1, h.2.2.1.mono hΩ, fun x hx N hN hxN hNΩ ↦ h.2.2.2 x (hΩ hx) N hN hxN (hNΩ.trans hΩ)⟩
 
 /-! ### Translation invariance -/
 
@@ -233,10 +240,7 @@ theorem isNonlocalElliptic_of_integrand (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ <
   rw [← mul_sub, ← integral_sub iv iw, nonlocalPucciPlus_eq]
   refine mul_le_mul_of_nonneg_left (integral_mono (iv.sub iw) ((hv.sub hw).integrable_comp hd hσ0 hσ
     pucciPlusFn_continuous (abs_pucciPlusFn_le hl hlL)) fun y ↦ ?_) (by linarith)
-  have e : secondDiff (fun y ↦ v y - w y) x y = secondDiff v x y - secondDiff w x y := by
-    simp only [secondDiff]
-    ring
-  simp only [e, ← sub_mul]
+  simp only [secondDiff_sub, ← sub_mul]
   exact mul_le_mul_of_nonneg_right (hsub _ _) (nlKernel_nonneg σ y)
 
 /-- **The extremal operator `𝓜⁺` is elliptic**. -/
@@ -269,6 +273,17 @@ theorem IsNonlocalElliptic.le_of_touch (h : IsNonlocalElliptic σ lam Lam Ω I) 
     (show (fun y ↦ w y - v y) x = 0 by simp [hxx]) fun y ↦ sub_nonneg.2 (hvw y)
   linarith
 
+/-- An upper bound of `𝓜⁺ v(x)` from a bound of its integrand. -/
+theorem nonlocalPucciPlus_le_integral (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2) (hl : 0 ≤ lam)
+    (hlL : lam ≤ Lam) {x : E} {v : E → ℝ} (hv : IsNonlocalAdmissible σ v x) {g : E → ℝ}
+    (hg : Integrable fun y ↦ g y * nlKernel d σ y)
+    (hle : ∀ y, pucciPlusFn lam Lam (secondDiff v x y) ≤ g y) :
+    nonlocalPucciPlus σ lam Lam v x ≤ (2 - σ) * ∫ y, g y * nlKernel d σ y := by
+  rw [nonlocalPucciPlus_eq]
+  exact mul_le_mul_of_nonneg_left (integral_mono (hv.integrable_comp hd hσ0 hσ
+    pucciPlusFn_continuous (abs_pucciPlusFn_le hl hlL)) hg fun y ↦
+      mul_le_mul_of_nonneg_right (hle y) (nlKernel_nonneg σ y)) (by linarith)
+
 /-- **Upper bound of `I v − I w`** from an upper bound `g` of the second differences of `v − w`,
 in terms of the integrand `m⁺`. -/
 theorem IsNonlocalElliptic.sub_le_integral_pucciPlusFn (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2)
@@ -276,16 +291,9 @@ theorem IsNonlocalElliptic.sub_le_integral_pucciPlusFn (hd : 0 < d) (hσ0 : 0 < 
     {v w : E → ℝ} (hv : IsNonlocalAdmissible σ v x) (hw : IsNonlocalAdmissible σ w x) {g : E → ℝ}
     (hg : Integrable fun y ↦ g y * nlKernel d σ y)
     (hle : ∀ y, pucciPlusFn lam Lam (secondDiff v x y - secondDiff w x y) ≤ g y) :
-    I v x - I w x ≤ (2 - σ) * ∫ y, g y * nlKernel d σ y := by
-  refine (h x hx v w hv hw).trans ?_
-  rw [nonlocalPucciPlus_eq]
-  refine mul_le_mul_of_nonneg_left (integral_mono ((hv.sub hw).integrable_comp hd hσ0 hσ
-    pucciPlusFn_continuous (abs_pucciPlusFn_le hl hlL)) hg fun y ↦ ?_) (by linarith)
-  have e : secondDiff (fun y ↦ v y - w y) x y = secondDiff v x y - secondDiff w x y := by
-    simp only [secondDiff]
-    ring
-  simp only [e]
-  exact mul_le_mul_of_nonneg_right (hle y) (nlKernel_nonneg σ y)
+    I v x - I w x ≤ (2 - σ) * ∫ y, g y * nlKernel d σ y :=
+  (h x hx v w hv hw).trans (nonlocalPucciPlus_le_integral hd hσ0 hσ hl hlL (hv.sub hw) hg
+    fun y ↦ by simpa only [secondDiff_sub] using hle y)
 
 /-- **Upper bound of `I v − I w`** from a nonnegative upper bound `g` of the second differences of
 `v − w`. -/
@@ -300,26 +308,47 @@ theorem IsNonlocalElliptic.sub_le_integral (hd : 0 < d) (hσ0 : 0 < σ) (hσ : �
       (pucciPlusFn_mono hl (hl.trans hlL) (hle y)).trans_eq (pucciPlusFn_of_nonneg (hg0 y))
   simpa only [mul_assoc, integral_const_mul] using h1
 
+/-- **Changes away from the point**: if `v − w` is constant on `B_r(x)` and elsewhere larger by at
+most `G`, then `I v(x)` exceeds `I w(x)` by at most a multiple of `G` and the tail of the kernel. -/
+theorem IsNonlocalElliptic.le_add_integral_compl_ball (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2)
+    (hl : 0 ≤ lam) (hlL : lam ≤ Lam) (h : IsNonlocalElliptic σ lam Lam Ω I) {x : E} (hx : x ∈ Ω)
+    {v w : E → ℝ} (hv : IsNonlocalAdmissible σ v x) (hw : IsNonlocalAdmissible σ w x) {r G : ℝ}
+    (hr : 0 < r) (hG : 0 ≤ G) (hnear : ∀ y ∈ ball x r, v y - w y = v x - w x)
+    (hfar : ∀ y, v y - w y ≤ v x - w x + G) :
+    I v x ≤ I w x + (2 - σ) * Lam * (2 * G * ∫ y in (ball (0 : E) r)ᶜ, nlKernel d σ y) := by
+  have hg : (fun y ↦ (ball (0 : E) r)ᶜ.indicator (fun _ ↦ 2 * G) y * nlKernel d σ y) =
+      (ball (0 : E) r)ᶜ.indicator fun y ↦ 2 * G * nlKernel d σ y := by
+    simp only [← indicator_mul_left]
+  have h1 := h.sub_le_integral hd hσ0 hσ hl hlL hx hv hw
+    (g := (ball (0 : E) r)ᶜ.indicator fun _ ↦ 2 * G) (by
+      rw [hg]
+      exact (integrable_indicator_iff measurableSet_ball.compl).2
+        ((integrableOn_compl_ball_kernel hd hσ0 hr).const_mul _))
+    (fun y ↦ indicator_nonneg (fun _ _ ↦ by positivity) y) fun y ↦ by
+      by_cases hy : y ∈ ball (0 : E) r
+      · rw [indicator_of_notMem (notMem_compl_iff.2 hy)]
+        simp only [secondDiff]
+        linarith [hnear (x + y) (by simpa using hy),
+          hnear (x - y) (by simpa [mem_ball_iff_norm] using hy)]
+      · rw [indicator_of_mem (mem_compl hy)]
+        simp only [secondDiff]
+        linarith [hfar (x + y), hfar (x - y)]
+  rw [hg, integral_indicator measurableSet_ball.compl, integral_const_mul] at h1
+  linarith
+
 /-! ### Upper bounds of `𝓜⁺` -/
 
 /-- The function `|y|² |y|^{−d−σ}` on a ball, extended by zero, is integrable. -/
 theorem integrable_indicator_ball_kernel_sq (hd : 0 < d) (hσ : σ < 2) {r : ℝ} (hr : 0 < r) :
     Integrable fun y : E ↦ (ball (0 : E) r).indicator (fun y ↦ ‖y‖ ^ 2) y * nlKernel d σ y := by
-  refine ((integrable_indicator_iff measurableSet_ball).2
-    (integrableOn_ball_kernel_sq hd hσ hr)).congr (.of_forall fun y ↦ ?_)
-  by_cases hy : y ∈ ball (0 : E) r
-  · simp only [indicator_of_mem hy]
-  · simp only [indicator_of_notMem hy, zero_mul]
+  simpa only [← indicator_mul_left] using
+    (integrableOn_ball_kernel_sq hd hσ hr).integrable_indicator measurableSet_ball
 
 /-- The integral of `|y|² |y|^{−d−σ}` on a ball, written with an indicator function. -/
 theorem integral_indicator_ball_kernel_sq (r : ℝ) :
     ∫ y : E, (ball (0 : E) r).indicator (fun y ↦ ‖y‖ ^ 2) y * nlKernel d σ y =
       ∫ y in ball (0 : E) r, ‖y‖ ^ 2 * nlKernel d σ y := by
-  rw [← integral_indicator measurableSet_ball]
-  refine integral_congr_ae (.of_forall fun y ↦ ?_)
-  by_cases hy : y ∈ ball (0 : E) r
-  · simp only [indicator_of_mem hy]
-  · simp only [indicator_of_notMem hy, zero_mul]
+  simp_rw [← integral_indicator measurableSet_ball, ← indicator_mul_left]
 
 /-- `𝓜⁺ (v(a + r ·))(x) = r^σ 𝓜⁺ v(a + r x)`. -/
 theorem nonlocalPucciPlus_comp_affine (σ lam Lam : ℝ) (v : E → ℝ) (a : E) {r : ℝ} (hr : 0 < r)
@@ -327,46 +356,6 @@ theorem nonlocalPucciPlus_comp_affine (σ lam Lam : ℝ) (v : E → ℝ) (a : E)
       r ^ σ * nonlocalPucciPlus σ lam Lam v (a + r • x) := by
   rw [nonlocalPucciPlus_eq, integral_secondDiff_comp_affine _ σ v a hr, nonlocalPucciPlus_eq]
   ring
-
-/-- An upper bound of `𝓜⁺ v(x)` from a bound of its integrand. -/
-theorem nonlocalPucciPlus_le_integral (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2) (hl : 0 ≤ lam)
-    (hlL : lam ≤ Lam) {x : E} {v : E → ℝ} (hv : IsNonlocalAdmissible σ v x) {g : E → ℝ}
-    (hg : Integrable fun y ↦ g y * nlKernel d σ y)
-    (hle : ∀ y, pucciPlusFn lam Lam (secondDiff v x y) ≤ g y) :
-    nonlocalPucciPlus σ lam Lam v x ≤ (2 - σ) * ∫ y, g y * nlKernel d σ y := by
-  rw [nonlocalPucciPlus_eq]
-  exact mul_le_mul_of_nonneg_left (integral_mono (hv.integrable_comp hd hσ0 hσ
-    pucciPlusFn_continuous (abs_pucciPlusFn_le hl hlL)) hg fun y ↦
-      mul_le_mul_of_nonneg_right (hle y) (nlKernel_nonneg σ y)) (by linarith)
-
-/-- **A negative upper bound of `𝓜⁺`**: if the second differences of `v` at `x` are nonpositive, and
-at most `−m` for the displacements in `S`, then `𝓜⁺ v(x) ≤ −(2 − σ) λ m ∫_S |y|^{−d−σ} dy`. -/
-theorem nonlocalPucciPlus_le_of_secondDiff_le (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2)
-    (hl : 0 ≤ lam) (hlL : lam ≤ Lam) {x : E} {v : E → ℝ} (hv : IsNonlocalAdmissible σ v x)
-    {S : Set E} (hS : MeasurableSet S) (hSi : IntegrableOn (nlKernel d σ) S) {m : ℝ}
-    (h0 : ∀ y, secondDiff v x y ≤ 0) (hm : ∀ y ∈ S, secondDiff v x y ≤ -m) :
-    nonlocalPucciPlus σ lam Lam v x ≤ -((2 - σ) * lam * m * ∫ y in S, nlKernel d σ y) := by
-  have hg : (fun y ↦ S.indicator (fun _ ↦ -(lam * m)) y * nlKernel d σ y) =
-      S.indicator fun y ↦ -(lam * m) * nlKernel d σ y := by
-    funext y
-    by_cases hy : y ∈ S
-    · simp only [indicator_of_mem hy]
-    · simp only [indicator_of_notMem hy, zero_mul]
-  have h1 := nonlocalPucciPlus_le_integral hd hσ0 hσ hl hlL hv
-    (g := S.indicator fun _ ↦ -(lam * m)) (by
-      rw [hg]
-      exact (integrable_indicator_iff hS).2 (hSi.const_mul _)) fun y ↦ by
-    have e : pucciPlusFn lam Lam (secondDiff v x y) = lam * secondDiff v x y := by
-      rw [pucciPlusFn, max_eq_right (h0 y), max_eq_left (by linarith [h0 y])]
-      ring
-    rw [e]
-    by_cases hy : y ∈ S
-    · rw [indicator_of_mem hy]
-      linarith [mul_le_mul_of_nonneg_left (hm y hy) hl]
-    · rw [indicator_of_notMem hy]
-      exact mul_nonpos_of_nonneg_of_nonpos hl (h0 y)
-  rw [hg, integral_indicator hS, integral_const_mul] at h1
-  linarith
 
 /-- The kernel is at least `D^{−d−σ}` on `B_D`, away from the origin. -/
 theorem le_nlKernel (hσ : 0 ≤ σ) {D : ℝ} {y : E} (hy : y ≠ 0) (hyD : ‖y‖ ≤ D) :
@@ -383,9 +372,7 @@ theorem integrableOn_nlKernel_of_subset (hd : 0 < d) (hσ : 0 < σ) {S : Set E} 
 theorem le_setIntegral_ball_nlKernel (hd : 0 < d) (hσ : 0 < σ) {p : E} {ρ r D : ℝ} (hr : 0 < r)
     (hpr : ∀ y ∈ ball p ρ, r ≤ ‖y‖) (hpD : ∀ y ∈ ball p ρ, ‖y‖ ≤ D) :
     D ^ (-((d : ℝ) + σ)) * volume.real (ball (0 : E) ρ) ≤ ∫ y in ball p ρ, nlKernel d σ y := by
-  have h1 : volume.real (ball (0 : E) ρ) = volume.real (ball p ρ) := by
-    rw [Measure.real, Measure.real, Measure.addHaar_ball_center volume p]
-  rw [h1]
+  rw [← Measure.addHaar_real_ball_center volume p]
   exact setIntegral_ge_of_const_le_real measurableSet_ball measure_ball_lt_top.ne
     (fun y hy ↦ le_nlKernel hσ.le (norm_pos_iff.1 (hr.trans_le (hpr y hy))) (hpD y hy))
     (integrableOn_nlKernel_of_subset hd hσ hr hpr)

@@ -37,8 +37,7 @@ theorem half_posPart_sq_add_le (k y y' : ℝ) :
     max (y - k) 0 ^ 2 / 2 + max (y - k) 0 * (y' - y) ≤ max (y' - k) 0 ^ 2 / 2 := by
   rcases le_total (y - k) 0 with h | h
   · rw [max_eq_right h]
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_div, zero_mul,
-      add_zero]
+    simp only [zero_pow two_ne_zero, zero_div, zero_mul, add_zero]
     positivity
   · rw [max_eq_left h]
     have h1 := le_max_left (y' - k) 0
@@ -62,24 +61,13 @@ private theorem ae_tested_ge (hA : IsEllipticCoeff (timeCylinder T₀ T₁ Ω) l
         Du z (b z) * (η z.2 ^ 2 * max (u z - k) 0) := by
   have hDψ (x : E) : fderiv ℝ (fun x ↦ η x ^ 2) x = (2 * η x) • fderiv ℝ η x := by
     simpa using fderiv_fun_pow 2 (hη.differentiable (by simp) x)
-  filter_upwards [hA.lower, hA.upper, hA.drift_le] with z hl hU hBz
+  filter_upwards [hA.ae_mul_sq_le_apply, hA.upper, hA.drift_le] with z hl hU hBz
   rw [hDψ]
   by_cases hz : k < u z
-  · have hDz : {z | k < u z}.indicator Du z = Du z := indicator_of_mem hz _
-    set G := gradOf (Du z)
-    have hn : ‖Du z‖ = ‖G‖ := (norm_gradOf _).symm
-    have hP : lam * ‖G‖ ^ 2 ≤ Du z (A z G) := by
-      rw [← inner_gradOf, real_inner_comm]
-      exact hl G
-    have hQ : -(‖fderiv ℝ η z.2‖ * (Lam * ‖G‖)) ≤ fderiv ℝ η z.2 (A z G) :=
-      (abs_le.1 (((fderiv ℝ η z.2).le_opNorm _).trans (mul_le_mul_of_nonneg_left
-        ((A z).le_of_opNorm_le hU G) (norm_nonneg _)))).1
-    have hR : -(‖G‖ * B) ≤ Du z (b z) := by
-      rw [← hn]
-      exact (abs_le.1 (((Du z).le_opNorm _).trans
-        (mul_le_mul_of_nonneg_left hBz (norm_nonneg _)))).1
-    have := young_absorb hA.lam_pos (hη0 z.2) (le_max_right (u z - k) 0) hP hQ hR
-    simpa [hDz, hn] using this
+  · have hV := (A z).le_of_opNorm_le hU (gradOf (Du z))
+    rw [norm_gradOf] at hV
+    rw [indicator_of_mem (show z ∈ {z | k < u z} from hz)]
+    exact young_absorb_apply hA.lam_pos (hη0 z.2) (le_max_right _ _) (hl _) hV hBz
   · have hDz : {z | k < u z}.indicator Du z = 0 := indicator_of_notMem hz _
     have hwz : max (u z - k) 0 = 0 := max_eq_right (by linarith [not_lt.1 hz])
     simp [hDz, hwz]
@@ -195,25 +183,14 @@ theorem IsWeakSubsolution.exists_forall_energy_le (h : IsWeakSubsolution T₀ T�
   have k2 := i2.mono_set hsub
   have hmain := hle t₁ h1 t₂ h2 h12
   have hlow := two_mul_integral_tested_ge hA hη hη0 k hsub k1 k2 (hK.mono_set hsub)
-  have e (t : ℝ) : ∫ x in Ω, η x ^ 2 * (max (u (t, x) - k) 0 ^ 2 / 2) =
-      (∫ x in Ω, η x ^ 2 * max (u (t, x) - k) 0 ^ 2) / 2 := by
-    rw [← integral_div]
-    refine integral_congr_ae (.of_forall fun x ↦ ?_)
-    ring
-  rw [e, e] at hmain
-  have hreal : (∫ x in Ω, η x ^ 2 * max (u (t₂, x) - k) 0 ^ 2) +
-      ∫ z in Ioc t₁ t₂ ×ˢ (Ω : Set E), lam * (η z.2 ^ 2 * ‖{z | k < u z}.indicator Du z‖ ^ 2) ≤
-      (∫ x in Ω, η x ^ 2 * max (u (t₁, x) - k) 0 ^ 2) + ∫ z in Ioc t₁ t₂ ×ˢ (Ω : Set E),
-        (8 * Lam ^ 2 / lam * ‖fderiv ℝ η z.2‖ ^ 2 + 2 * B ^ 2 / lam * η z.2 ^ 2) *
-        max (u z - k) 0 ^ 2 := by
-    linarith
+  simp only [← mul_div_assoc, integral_div] at hmain
   have p1 (t : ℝ) (x : E) : 0 ≤ η x ^ 2 * max (u (t, x) - k) 0 ^ 2 := by positivity
   have p2 (z : ℝ × E) : 0 ≤ lam * (η z.2 ^ 2 * ‖{z | k < u z}.indicator Du z‖ ^ 2) := by positivity
   have p3 (z : ℝ × E) : 0 ≤ (8 * Lam ^ 2 / lam * ‖fderiv ℝ η z.2‖ ^ 2 +
       2 * B ^ 2 / lam * η z.2 ^ 2) * max (u z - k) 0 ^ 2 := by positivity
-  have := ENNReal.ofReal_le_ofReal hreal
-  rwa [ENNReal.ofReal_add (integral_nonneg (p1 t₂)) (integral_nonneg p2),
-    ENNReal.ofReal_add (integral_nonneg (p1 t₁)) (integral_nonneg p3), ofReal_integral j2 (p1 t₂),
-    ofReal_integral j1 (p1 t₁), ofReal_integral k1 p2, ofReal_integral k2 p3] at this
+  rw [← ofReal_integral j2 (p1 t₂), ← ofReal_integral j1 (p1 t₁), ← ofReal_integral k1 p2,
+    ← ofReal_integral k2 p3, ← ENNReal.ofReal_add (integral_nonneg (p1 t₂)) (integral_nonneg p2),
+    ← ENNReal.ofReal_add (integral_nonneg (p1 t₁)) (integral_nonneg p3)]
+  exact ENNReal.ofReal_le_ofReal (by linarith)
 
 end EllipticRegularity.Parabolic

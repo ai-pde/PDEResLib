@@ -89,6 +89,13 @@ theorem spaceFDeriv_spaceFDeriv_apply (h : ContDiffAt ℝ 2 u z) (a b : E) :
   rw [spaceFDeriv_eq_fderiv h3.differentiableAt, h3.fderiv]
   rfl
 
+/-- The second spatial differential as an iterated directional derivative in space-time. -/
+theorem spaceFDeriv_spaceFDeriv_eq_fderiv (h : ContDiffAt ℝ 2 u z) (a b : E) :
+    spaceFDeriv (spaceFDeriv u) z a b = fderiv ℝ (fun w ↦ fderiv ℝ u w (0, b)) z (0, a) := by
+  rw [spaceFDeriv_spaceFDeriv_apply h, fderiv_clm_apply ((h.fderiv_right (m := 1)
+    (by norm_num)).differentiableAt one_ne_zero) (differentiableAt_const _)]
+  simp
+
 /-- The second spatial differential of a function of class `C²` in space-time is symmetric. -/
 theorem spaceFDeriv_spaceFDeriv_symm (h : ContDiffAt ℝ 2 u z) (a b : E) :
     spaceFDeriv (spaceFDeriv u) z a b = spaceFDeriv (spaceFDeriv u) z b a := by

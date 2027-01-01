@@ -86,6 +86,12 @@ theorem mem_parabolicBall {z w : ℝ × E} {r : ℝ} (hr : 0 < r) :
     mem_Ioo]
   refine and_congr_left fun _ ↦ ⟨fun h ↦ ⟨?_, ?_⟩, fun h ↦ ⟨?_, ?_⟩⟩ <;> linarith [h.1, h.2]
 
+/-- The distance of two points of a ball is less than the diameter. -/
+theorem parabolicDist_lt_of_mem_parabolicBall {z y w : ℝ × E} {r : ℝ} (hr : 0 < r)
+    (hy : y ∈ parabolicBall z r) (hw : w ∈ parabolicBall z r) : parabolicDist y w < 2 * r := by
+  linarith [parabolicDist_triangle y z w, parabolicDist_comm w z, (mem_parabolicBall hr).1 hy,
+    (mem_parabolicBall hr).1 hw]
+
 /-- The ball is the ball of the metric space. -/
 theorem parabolicBall_eq_ball (z : ℝ × E) {r : ℝ} (hr : 0 < r) :
     parabolicBall z r = ball (α := ParabolicSpace E) z r :=
@@ -160,14 +166,13 @@ theorem locParabolicHolderOn_of_bound (h : ∀ z ∈ U, ∃ V, IsOpen V ∧ z �
 /-- Locally Hölder functions are continuous. -/
 theorem LocParabolicHolderOn.continuousOn (h : LocParabolicHolderOn α f U) (hα : 0 < α) :
     ContinuousOn f U := fun _ hz ↦
-  ContinuousAt.continuousWithinAt (LocHolderOn.continuousAt (X := ParabolicSpace E) h hα hz)
+  ContinuousAt.continuousWithinAt (h.continuousAt hα hz)
 
 /-- Locally Hölder functions satisfy a Hölder bound on small balls. -/
 theorem LocParabolicHolderOn.eventually_bound (h : LocParabolicHolderOn α f U) (hα : 0 < α)
     {z : ℝ × E} (hz : z ∈ U) :
     ∀ᶠ r in 𝓝[>] (0 : ℝ), ∃ M, ParabolicHolderBound α M f (parabolicBall z r) := by
-  filter_upwards [LocHolderOn.eventually_holderBound (X := ParabolicSpace E) h hα hz,
-    self_mem_nhdsWithin] with r hr hr0
+  filter_upwards [h.eventually_holderBound hα hz, self_mem_nhdsWithin] with r hr hr0
   rwa [parabolicBall_eq_ball z hr0]
 
 /-- The Hölder bound on a time slice. -/
@@ -215,23 +220,20 @@ theorem ParabolicHolderBound.spaceDiffQuot (hh : h ≠ 0)
     exact norm_diffQuot_le_of_segment (k := fun x ↦ f (z.1, x)) (x := z.2) hh
       (fun t ht ↦ hd (z.1, z.2 + t • h • v) (hT z hz t ht)) h1
   · have h1 : Parabolic.spaceDiffQuot h v f y - Parabolic.spaceDiffQuot h v f z =
-        diffQuot h v (fun w ↦ f (y.1, w + y.2) - f (z.1, w + z.2)) 0 := by
-      simp only [Parabolic.spaceDiffQuot, diffQuot, ← smul_sub, zero_add, add_comm (h • v)]
-      congr 1
-      abel
-    have h2 : ∀ z ∈ T, ∀ t ∈ Icc (0 : ℝ) 1, HasFDerivAt (fun w ↦ f (z.1, w + z.2))
+        diffQuot h v (fun w ↦ f (y.1, y.2 + w) - f (z.1, z.2 + w)) 0 := by
+      simp only [Parabolic.spaceDiffQuot, diffQuot, ← smul_sub, zero_add, add_zero,
+        sub_sub_sub_comm]
+    have h2 : ∀ z ∈ T, ∀ t ∈ Icc (0 : ℝ) 1, HasFDerivAt (fun w ↦ f (z.1, z.2 + w))
         (spaceFDeriv f (z.1, z.2 + t • h • v)) (0 + t • h • v) := fun z hz t ht ↦ by
-      have h3 := (hd _ (hT z hz t ht)).hasFDerivAt
-      dsimp only at h3
-      refine (hasFDerivAt_comp_add_right (f := fun x ↦ f (z.1, x)) z.2).2 ?_
-      rw [show 0 + t • h • v + z.2 = z.2 + t • h • v by abel]
-      exact h3
+      rw [zero_add]
+      exact (hasFDerivAt_comp_add_left (f := fun x ↦ f (z.1, x)) z.2).2
+        (hd _ (hT z hz t ht)).hasFDerivAt
     have h5 := fun t ht ↦ (h2 y hy t ht).sub (h2 z hz t ht)
     rw [h1]
     refine norm_diffQuot_le_of_segment hh (fun t ht ↦ (h5 t ht).differentiableAt) fun t ht ↦ ?_
     have h6 := (h5 t ht).fderiv
-    refine (congrArg (fun L : E →L[ℝ] F ↦ ‖L v‖) h6).trans_le ?_
-    refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
+    refine (congrArg (fun L : E →L[ℝ] F ↦ ‖L v‖) h6).trans_le
+      ((ContinuousLinearMap.le_opNorm _ _).trans ?_)
     have h4 := hf.norm_sub_le _ (hT y hy t ht) _ (hT z hz t ht)
     have h7 : parabolicDist (y.1, y.2 + t • h • v) (z.1, z.2 + t • h • v) = parabolicDist y z := by
       simp [parabolicDist]
@@ -291,14 +293,9 @@ theorem parabolicHolderBound_of_lipschitz {z : ℝ × E} {r K N : ℝ} (hr : 0 <
     ParabolicHolderBound α (max K N) u (parabolicBall z r) := by
   refine ⟨hK.trans (le_max_left _ _), fun w hw ↦ (h0 w hw).trans (le_max_right _ _),
     fun y hy w hw ↦ (h1 y hy w hw).trans ?_⟩
-  have h2 : parabolicDist y w ≤ 1 := by
-    have h3 := (mem_parabolicBall hr).1 hy
-    have h4 := (mem_parabolicBall hr).1 hw
-    linarith [parabolicDist_triangle y z w, parabolicDist_comm w z]
-  have h5 : parabolicDist y w ≤ parabolicDist y w ^ α := by
-    calc parabolicDist y w = parabolicDist y w ^ (1 : ℝ) := (Real.rpow_one _).symm
-      _ ≤ _ := Real.rpow_le_rpow_of_exponent_ge_of_imp (parabolicDist_nonneg _ _) h2 hα1
-          fun _ h ↦ absurd h one_ne_zero
+  have h5 : parabolicDist y w ≤ parabolicDist y w ^ α :=
+    Real.self_le_rpow_of_le_one (parabolicDist_nonneg _ _)
+      (by linarith [parabolicDist_lt_of_mem_parabolicBall hr hy hw]) hα1
   exact mul_le_mul (le_max_left _ _) h5 (parabolicDist_nonneg _ _) (hK.trans (le_max_left _ _))
 
 /-- Functions of class `C^{2,1}` are locally Hölder continuous. -/
@@ -315,10 +312,7 @@ theorem IsC21On.locParabolicHolderOn (hu : IsC21On u U) (hU : IsOpen U) (hα1 : 
       (‖spaceFDeriv u z‖ + 1)) (by positivity) hα1 h0 fun y hy w hw ↦ ?_⟩
   refine (hu.norm_sub_le (convex_Ioo _ _) (convex_ball _ _) hrU h1 h3 hy hw).trans ?_
   have h4 : parabolicDist y w ≤ 1 := by
-    have h5 := (mem_parabolicBall hr).1 hy
-    have h6 := (mem_parabolicBall hr).1 hw
-    rw [parabolicDist_comm] at h6
-    linarith [parabolicDist_triangle y z w, hr1.2]
+    linarith [parabolicDist_lt_of_mem_parabolicBall hr hy hw, hr1.2]
   have h7 : |y.1 - w.1| ≤ parabolicDist y w :=
     (abs_sub_le_sq_parabolicDist y w).trans (by nlinarith [parabolicDist_nonneg y w])
   have h8 : dist y.2 w.2 ≤ parabolicDist y w := le_max_right _ _
@@ -343,7 +337,6 @@ theorem IsC21On.locParabolicHolderOn_spaceFDeriv (hu : IsC21On u U) (hU : IsOpen
     linarith
   have h4 : ∀ y ∈ parabolicBall z (R / 4), ∀ w ∈ parabolicBall z (R / 4), y.1 ≤ w.1 →
       ‖spaceFDeriv u y - spaceFDeriv u w‖ ≤ K * parabolicDist y w := fun y hy w hw hyw ↦ by
-    have h5 := (mem_parabolicBall hr).1 hy
     have h6 := (mem_parabolicBall hr).1 hw
     have h7 : closedCylinder w (R / 2) ⊆ parabolicBall z R := by
       refine fun q hq ↦ (mem_parabolicBall hR).2 ?_
@@ -351,8 +344,7 @@ theorem IsC21On.locParabolicHolderOn_spaceFDeriv (hu : IsC21On u U) (hU : IsOpen
       linarith [parabolicDist_triangle q w z]
     refine hu.norm_spaceFDeriv_sub_le (by positivity) (h7.trans hRU) (fun q hq ↦ h2 q (h7 hq))
       (fun q hq ↦ h3 q (h7 hq)) (mem_closedCylinder_of_parabolicDist_le hyw ?_)
-    rw [parabolicDist_comm] at h6
-    linarith [parabolicDist_triangle y z w]
+    linarith [parabolicDist_lt_of_mem_parabolicBall hr hy hw]
   refine ⟨_, isOpen_parabolicBall z (R / 4), mem_parabolicBall_self z hr, _,
     parabolicHolderBound_of_lipschitz hr (by linarith [hR1.2]) hK0 hα1
       (fun w hw ↦ h0 w (hsub hw)) fun y hy w hw ↦ ?_⟩

@@ -114,56 +114,31 @@ private theorem smooth_posPart {δ : ℝ} (hδ : 0 < δ) :
     ∃ G g g' : ℝ → ℝ, (∀ t, HasDerivAt G (g t) t) ∧ (∀ t, HasDerivAt g (g' t) t) ∧
       Continuous g' ∧ (∀ t, 0 ≤ g t) ∧ (∀ t, g t ≤ 1 + 1 / δ) ∧ (∀ t, 0 ≤ g' t) ∧
       (∀ t, g' t ≤ 1 + 1 / δ) ∧ ∀ t, δ ≤ G t ∧ max t 0 ≤ G t ∧ G t ≤ max t 0 + 2 * δ := by
-  have hp (t : ℝ) : 0 < t ^ 2 + δ ^ 2 := by positivity
-  have hs (t : ℝ) : 0 < √(t ^ 2 + δ ^ 2) := Real.sqrt_pos.2 (hp t)
-  have hsq (t : ℝ) : √(t ^ 2 + δ ^ 2) ^ 2 = t ^ 2 + δ ^ 2 := Real.sq_sqrt (hp t).le
-  have habs (t : ℝ) : |t| ≤ √(t ^ 2 + δ ^ 2) := Real.abs_le_sqrt (by linarith [sq_nonneg δ])
-  have hδs (t : ℝ) : δ ≤ √(t ^ 2 + δ ^ 2) := Real.le_sqrt_of_sq_le (by linarith [sq_nonneg t])
-  have hD (t : ℝ) : HasDerivAt (fun t ↦ √(t ^ 2 + δ ^ 2)) (t / √(t ^ 2 + δ ^ 2)) t := by
-    have h1 := (((hasDerivAt_id t).pow 2).add_const (δ ^ 2)).sqrt (hp t).ne'
-    refine h1.congr_deriv ?_
-    simp only [id]
-    field_simp
-    simp only [Nat.cast_ofNat, Pi.pow_apply, id, Nat.add_one_sub_one, pow_one]
-    rw [mul_div_assoc, div_self (hs t).ne', mul_one]
+  have h1 (t : ℝ) : |t / √(t ^ 2 + δ ^ 2)| ≤ 1 := by
+    have := abs_deriv_absApprox_le hδ.ne' t
+    rwa [(hasDerivAt_absApprox hδ.ne' t).deriv, absApprox] at this
+  have hc : Continuous fun t : ℝ ↦ √(t ^ 2 + δ ^ 2) ^ 3 := by fun_prop
+  obtain ⟨hψ, h2⟩ := hasDerivAt_div_sqrt hδ
+  have h3 : 0 < 1 / δ := by positivity
+  have h4 (t : ℝ) : δ ^ 2 / √(t ^ 2 + δ ^ 2) ^ 3 ≤ 1 / δ := by
+    simpa only [one_div] using (le_abs_self _).trans (h2 t).2.2
   refine ⟨fun t ↦ (t + √(t ^ 2 + δ ^ 2)) / 2 + δ, fun t ↦ (1 + t / √(t ^ 2 + δ ^ 2)) / 2,
     fun t ↦ δ ^ 2 / √(t ^ 2 + δ ^ 2) ^ 3 / 2,
-    fun t ↦ (((hasDerivAt_id t).add (hD t)).div_const 2).add_const δ, fun t ↦ ?_, ?_, fun t ↦ ?_,
-    fun t ↦ ?_, fun t ↦ by positivity, fun t ↦ ?_, fun t ↦ ⟨?_, ?_, ?_⟩⟩
-  · refine ((((hasDerivAt_id t).div (hD t) (hs t).ne').const_add 1).div_const 2).congr_deriv ?_
-    have h1 := (hs t).ne'
-    simp only [id]
-    field_simp
-    rw [hsq]
-    ring
-  · refine (continuous_const.div ?_ fun t ↦ (pow_pos (hs t) 3).ne').div_const 2
-    fun_prop
-  · have h1 : -1 ≤ t / √(t ^ 2 + δ ^ 2) := by
-      rw [le_div_iff₀ (hs t)]
-      linarith [neg_abs_le t, habs t]
-    linarith
-  · have h1 : t / √(t ^ 2 + δ ^ 2) ≤ 1 := (div_le_one (hs t)).2 ((le_abs_self t).trans (habs t))
-    have h2 : 0 < 1 / δ := by positivity
-    linarith
-  · have h1 : δ ^ 2 / √(t ^ 2 + δ ^ 2) ^ 3 ≤ δ ^ 2 / δ ^ 3 := by
-      gcongr
-      exact hδs t
-    have h2 : δ ^ 2 / δ ^ 3 = 1 / δ := by field_simp
-    have h3 : 0 < 1 / δ := by positivity
-    linarith
-  · linarith [neg_abs_le t, habs t]
-  · refine max_le ?_ ?_
-    · linarith [le_abs_self t, habs t]
-    · linarith [neg_abs_le t, habs t]
-  · have h1 : √(t ^ 2 + δ ^ 2) ≤ |t| + δ :=
-      Real.sqrt_le_iff.2 ⟨by positivity, by nlinarith [sq_abs t, abs_nonneg t]⟩
-    have h2 : max t 0 = (t + |t|) / 2 := by
-      rcases le_total t 0 with h | h
-      · rw [max_eq_right h, abs_of_nonpos h]
-        ring
-      · rw [max_eq_left h, abs_of_nonneg h]
-        ring
-    linarith
+    fun t ↦ (((hasDerivAt_id t).add (hasDerivAt_absApprox hδ.ne' t)).div_const 2).add_const δ,
+    fun t ↦ ((h2 t).1.const_add 1).div_const 2,
+    (continuous_const.div hc fun t ↦ by positivity).div_const 2,
+    fun t ↦ by linarith [abs_le.1 (h1 t)], fun t ↦ by linarith [abs_le.1 (h1 t)],
+    fun t ↦ by positivity, fun t ↦ by linarith [h4 t], fun t ↦ ?_⟩
+  have h5 : |t| ≤ √(t ^ 2 + δ ^ 2) := abs_le_absApprox δ t
+  have h6 : √(t ^ 2 + δ ^ 2) ≤ |t| + |δ| := absApprox_le δ t
+  rw [abs_of_pos hδ] at h6
+  rcases le_total 0 t with h | h
+  · rw [abs_of_nonneg h] at h5 h6
+    rw [max_eq_left h]
+    exact ⟨by linarith, by linarith, by linarith⟩
+  · rw [abs_of_nonpos h] at h5 h6
+    rw [max_eq_right h]
+    exact ⟨by linarith, by linarith, by linarith⟩
 
 /-- **Moser's iteration for the positive part**: if `u` is a subsolution in `B_R(x)`, then
 `u₊² ≤ C ⨍_{B_R} u₊²` almost everywhere on `B_{R/2}(x)`. -/
@@ -197,8 +172,7 @@ theorem exists_ae_rpow_two_le (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam κ : 
     calc ⨍⁻ y in ball x R, ENNReal.ofReal (G (u y)) ^ (2 : ℝ) ∂volume
         ≤ ⨍⁻ y in ball x R, 2 * (ENNReal.ofReal (u y) ^ (2 : ℝ) +
             ENNReal.ofReal (2 * δ) ^ (2 : ℝ)) ∂volume := by
-          rw [setLAverage_eq, setLAverage_eq]
-          refine ENNReal.div_le_div_right (lintegral_mono fun z ↦ ?_) _
+          refine laverage_mono_ae (.of_forall fun z ↦ ?_)
           have h2 : ENNReal.ofReal (G (u z)) ≤ ENNReal.ofReal (u z) + ENNReal.ofReal (2 * δ) := by
             refine (ENNReal.ofReal_le_ofReal (hGb (u z)).2.2).trans ?_
             rw [ENNReal.ofReal_add (le_max_right _ _) (by positivity), ENNReal.ofReal_max,
@@ -211,17 +185,14 @@ theorem exists_ae_rpow_two_le (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam κ : 
             lintegral_add_right _ measurable_const, setLIntegral_const, hI, setLAverage_eq,
             mul_div_assoc, ENNReal.add_div, ENNReal.mul_div_cancel_right hV0 hVt]
   filter_upwards [ae_all_iff.2 key] with y hy
-  have hlim : Tendsto (fun n : ℕ ↦ ENNReal.ofReal C *
-      (2 * (I + ENNReal.ofReal (2 * (1 / (n + 1 : ℝ))) ^ (2 : ℝ)))) atTop
-      (𝓝 (ENNReal.ofReal C * (2 * (I + 0)))) := by
-    refine ENNReal.Tendsto.const_mul (ENNReal.Tendsto.const_mul (tendsto_const_nhds.add ?_)
-      (Or.inr ENNReal.ofNat_ne_top)) (Or.inr ENNReal.ofReal_ne_top)
-    have h1 := ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat.const_mul (2 : ℝ))
-    rw [mul_zero, ENNReal.ofReal_zero] at h1
-    have h2 := ((ENNReal.continuous_rpow_const (y := 2)).tendsto 0).comp h1
-    rwa [ENNReal.zero_rpow_of_pos two_pos] at h2
-  refine (ge_of_tendsto' hlim hy).trans_eq ?_
-  rw [add_zero, ENNReal.ofReal_mul hC.le, ENNReal.ofReal_ofNat, mul_assoc]
+  have hlim : Tendsto (fun δ : ℝ ↦ ENNReal.ofReal C * (2 * (I + ENNReal.ofReal (2 * δ) ^ (2 : ℝ))))
+      (𝓝 0) (𝓝 (ENNReal.ofReal (C * 2) * I)) :=
+    ((ENNReal.continuous_const_mul ENNReal.ofReal_ne_top).comp
+      ((ENNReal.continuous_const_mul ENNReal.ofNat_ne_top).comp (continuous_const.add
+        (ENNReal.continuous_rpow_const.comp (ENNReal.continuous_ofReal.comp
+          (continuous_const_mul 2)))))).tendsto' _ _
+            (by simp [ENNReal.ofReal_mul hC.le, mul_assoc, I])
+  exact ge_of_tendsto' (hlim.comp tendsto_one_div_add_atTop_nhds_zero_nat) hy
 
 /-- **The local maximum principle, by Moser's iteration**: if `u` is a subsolution in `B_R(x)` and
 `0 < ε < 2`, then `u ≤ C (⨍_{B_R} u₊^ε)^{1/ε}` almost everywhere on `B_{R/2}(x)`. -/
@@ -240,20 +211,9 @@ theorem exists_ae_le_rpow_of_isWeakSubsolution (d : ℕ+) {lam : ℝ} (hlam : 0 
   obtain ⟨C, hC, hsmall⟩ := exists_ae_le_rpow_of_forall_lintegral_le d (p := 2) (C₀ := √C₁) hε hε2
     (Real.sqrt_pos.2 hC₁)
   refine ⟨C, hC, fun {A b u B R x} hu hA hκ hR ↦ ?_⟩
-  have hsq (y : EuclideanSpace ℝ (Fin d)) :
-      ENNReal.ofReal (max (u y) 0 ^ (2 : ℝ)) = ENNReal.ofReal (u y) ^ (2 : ℝ) := by
-    rw [← ENNReal.ofReal_rpow_of_nonneg (le_max_right _ _) zero_le_two, ENNReal.ofReal_max,
-      ENNReal.ofReal_zero, max_eq_left (by simp)]
   have hfin : ∫⁻ y in ball x R, ENNReal.ofReal (max (u y) 0 ^ (2 : ℝ)) ≠ ⊤ := by
-    have h1 := hu.1.memLp.eLpNorm_ne_top
-    refine ne_top_of_le_ne_top (ENNReal.rpow_ne_top_of_nonneg zero_le_two h1) ?_
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
-      hu.1.aestronglyMeasurable, ← ENNReal.rpow_mul]
-    simp only [hsq, ENNReal.toReal_ofNat]
-    rw [one_div_mul_cancel two_ne_zero, ENNReal.rpow_one]
-    refine lintegral_mono fun y ↦ ENNReal.rpow_le_rpow ?_ zero_le_two
-    rw [← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal (le_abs_self _)
+    simp only [Real.rpow_two]
+    exact hu.1.memLp.pos_part.integrable_sq.lintegral_lt_top.ne
   have h2 := hsmall 0 le_rfl x R hR u hfin fun s t a hst htR ha hI ↦ ?_
   · simpa only [add_zero] using h2
   have hδ : 0 < t - s := sub_pos.2 hst
@@ -263,23 +223,17 @@ theorem exists_ae_le_rpow_of_isWeakSubsolution (d : ℕ+) {lam : ℝ} (hlam : 0 
   have hsub : ball z (t - s) ⊆ ball x t := ball_subset_ball' (by linarith [mem_ball.1 hz])
   have hle : (⟨ball z (t - s), isOpen_ball⟩ : Opens (EuclideanSpace ℝ (Fin d))) ≤
     ⟨ball x R, isOpen_ball⟩ := hsub.trans (ball_subset_ball htR)
-  have h3 := h (hu.mono hle) (hA.mono hle) ((mul_le_mul_of_nonneg_left
-    (radius_le_of_ball_subset hR hle) hA.bound_nonneg).trans hκ) hδ
-  refine h3.mono fun y hy ↦ ?_
-  have h4 : ENNReal.ofReal (u y) ^ (2 : ℝ) ≤ ENNReal.ofReal (C₁ * (a / ((t - s) ^ (d : ℕ) *
-      volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1)))) := by
-    refine hy.trans ?_
-    rw [setLAverage_eq, volume_ball_eq z hδ, ENNReal.ofReal_mul hC₁.le,
-      ENNReal.ofReal_div_of_pos (by positivity)]
-    refine mul_le_mul' le_rfl (ENNReal.div_le_div_right ?_ _)
-    simp only [hsq] at hI
-    exact (lintegral_mono_set hsub).trans hI
-  rw [add_zero, ← Real.sqrt_eq_rpow, ← Real.sqrt_mul hC₁.le]
-  rcases le_total (u y) 0 with h0 | h0
-  · exact h0.trans (Real.sqrt_nonneg _)
-  · refine Real.le_sqrt_of_sq_le ?_
-    rw [ENNReal.ofReal_rpow_of_nonneg h0 zero_le_two, Real.rpow_two] at h4
-    exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h4
+  refine (h (hu.mono hle) (hA.mono hle) ((mul_le_mul_of_nonneg_left
+    (radius_le_of_ball_subset hR hle) hA.bound_nonneg).trans hκ) hδ).mono fun y hy ↦ ?_
+  have h4 : ⨍⁻ y in ball z (t - s), ENNReal.ofReal (u y) ^ (2 : ℝ) ≤ ENNReal.ofReal
+      (a / ((t - s) ^ (d : ℕ) * volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1))) := by
+    rw [setLAverage_eq, volume_ball_eq z hδ, ENNReal.ofReal_div_of_pos (by positivity)]
+    refine ENNReal.div_le_div_right ((lintegral_mono_set hsub).trans ?_) _
+    simpa only [← ENNReal.ofReal_rpow_of_nonneg (le_max_right _ _) zero_le_two, ENNReal.ofReal_max,
+      ENNReal.ofReal_zero, max_eq_left zero_le] using hI
+  have h5 := le_sqrt_mul_toReal_of_ofReal_rpow_two_le hC₁.le ENNReal.ofReal_ne_top
+    (hy.trans (mul_le_mul' le_rfl h4))
+  rwa [← ENNReal.toReal_rpow, ENNReal.toReal_ofReal (by positivity), ← add_zero (_ ^ _)] at h5
 
 end Moser
 

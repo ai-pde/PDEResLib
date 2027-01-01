@@ -60,9 +60,21 @@ theorem IsC21On.norm_spaceFDeriv_le_halfSpace (hu : IsC21On u U) (hℓ : ℓ ≠
     (fun x hx ↦ hu.differentiableAt_space (y.1, x) (hsub x hx))
     (fun x hx ↦ hu.differentiableAt_spaceFDeriv (y.1, x) (hsub x hx)) h0 h2
 
+/-- The interpolation of the gradient up to a flat boundary, normalized at the scale `δ`. -/
+theorem IsC21On.mul_norm_spaceFDeriv_le_halfSpace (hu : IsC21On u U) (hℓ : ℓ ≠ 0) {y : ℝ × E}
+    {τ δ S P : ℝ} (hτ : 0 < τ) (hδ : 0 < δ) (hy : c < ℓ y.2)
+    (hsub : ∀ x ∈ closedBall y.2 (τ * δ) ∩ halfSpace ℓ c, (y.1, x) ∈ U)
+    (h0 : ∀ x ∈ closedBall y.2 (τ * δ) ∩ halfSpace ℓ c, |u (y.1, x)| ≤ S)
+    (h2 : ∀ x ∈ closedBall y.2 (τ * δ) ∩ halfSpace ℓ c,
+      δ ^ 2 * ‖spaceFDeriv (spaceFDeriv u) (y.1, x)‖ ≤ P) :
+    δ * ‖spaceFDeriv u y‖ ≤ 8 * S / τ + 2 * τ * P :=
+  mul_norm_fderiv_le_halfSpace (u := fun x ↦ u (y.1, x)) hℓ hτ hδ hy
+    (fun x hx ↦ hu.differentiableAt_space (y.1, x) (hsub x hx))
+    (fun x hx ↦ hu.differentiableAt_spaceFDeriv (y.1, x) (hsub x hx)) h0 h2
+
 /-- **The variation of `Du` up to a flat boundary**: if `|D²u| ≤ M₂` and `|∂ₜu| ≤ M₃` on
 `Q̄_r(z) ∩ H`, then `|Du(y) − Du(z)| ≤ (5 M₂ + 8 M₃) d(y, z)` with the parabolic distance `d`. -/
-theorem IsC21On.norm_spaceFDeriv_sub_le_halfSpace (hu : IsC21On u U) (hU : IsOpen U) (hℓ : ℓ ≠ 0)
+theorem IsC21On.norm_spaceFDeriv_sub_le_halfSpace (hu : IsC21On u U) (_hU : IsOpen U) (hℓ : ℓ ≠ 0)
     {z y : ℝ × E} {r M₂ M₃ : ℝ} (hr : 0 ≤ r) (hzH : c < ℓ z.2)
     (hsub : closedCylinder z r ∩ halfSpace (spaceForm ℓ) c ⊆ U)
     (h2 : ∀ w ∈ closedCylinder z r ∩ halfSpace (spaceForm ℓ) c,
@@ -74,74 +86,27 @@ theorem IsC21On.norm_spaceFDeriv_sub_le_halfSpace (hu : IsC21On u U) (hU : IsOpe
     ⟨mem_closedCylinder_self z hr, hzH⟩
   have hM₂ : 0 ≤ M₂ := (norm_nonneg _).trans (h2 z hz)
   have hM₃ : 0 ≤ M₃ := (abs_nonneg _).trans (h3 z hz)
-  have hmem : ∀ t ∈ Icc (z.1 - r ^ 2) z.1, ∀ x ∈ closedBall z.2 r ∩ halfSpace ℓ c,
-      (t, x) ∈ closedCylinder z r ∩ halfSpace (spaceForm ℓ) c := fun t ht x hx ↦
-    ⟨⟨ht, hx.1⟩, hx.2⟩
-  -- the variation in space
-  have hsp : ‖spaceFDeriv u y - spaceFDeriv u (y.1, z.2)‖ ≤ M₂ * ‖y.2 - z.2‖ :=
-    (convex_closedBall_inter_halfSpace z.2 r ℓ c).norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ)
-      (f := fun x ↦ spaceFDeriv u (y.1, x))
-      (fun x hx ↦ hu.differentiableAt_spaceFDeriv (y.1, x) (hsub (hmem _ hy.1.1 x hx)))
-      (fun x hx ↦ h2 (y.1, x) (hmem _ hy.1.1 x hx)) ⟨hz.1.2, hzH⟩ ⟨hy.1.2, hy.2⟩
-  -- the variation in time
-  set h := √|y.1 - z.1| with hh
-  have hh0 : 0 ≤ h := Real.sqrt_nonneg _
-  have hh2 : |y.1 - z.1| = h ^ 2 := (Real.sq_sqrt (abs_nonneg _)).symm
-  have hhr : h ≤ r := (le_max_left _ _).trans (parabolicDist_le_of_mem_closedCylinder hr hy.1)
-  have htime : ‖spaceFDeriv u (y.1, z.2) - spaceFDeriv u z‖ ≤ (4 * M₂ + 8 * M₃) * h := by
-    rcases hh0.eq_or_lt with h0 | h0
-    · have h4 : y.1 = z.1 := by
-        rw [← h0, zero_pow two_ne_zero, abs_nonpos_iff.symm.trans (by rw [abs_abs])] at hh2
-        exact sub_eq_zero.1 (abs_nonpos_iff.1 hh2)
-      rw [h4, ← h0, mul_zero]
-      simp
-    have hbr : closedBall z.2 h ∩ halfSpace ℓ c ⊆ closedBall z.2 r ∩ (halfSpace ℓ c : Set E) :=
-      inter_subset_inter_left _ (closedBall_subset_closedBall hhr)
-    set f₁ : E → ℝ := fun x ↦ u (y.1, x) with hf₁
-    set f₂ : E → ℝ := fun x ↦ u (z.1, x) with hf₂
-    have hnear : ∀ t ∈ Icc (z.1 - r ^ 2) z.1, ∀ x ∈ closedBall z.2 h ∩ halfSpace ℓ c,
-        ∀ᶠ x' in 𝓝 x, (t, x') ∈ U := fun t ht x hx ↦
-      (hU.preimage (by fun_prop : Continuous fun x' : E ↦ (t, x'))).mem_nhds
-        (hsub (hmem t ht x (hbr hx)))
-    have hfd : ∀ x ∈ closedBall z.2 h ∩ halfSpace ℓ c,
-        fderiv ℝ (fun x ↦ f₁ x - f₂ x) =ᶠ[𝓝 x] fun x ↦ fderiv ℝ f₁ x - fderiv ℝ f₂ x :=
-      fun x hx ↦ by
-        filter_upwards [hnear y.1 hy.1.1 x hx, hnear z.1 hz.1.1 x hx] with x' h1 h2
-        exact fderiv_fun_sub (hu.differentiableAt_space (y.1, x') h1)
-          (hu.differentiableAt_space (z.1, x') h2)
-    have hzb : z.2 ∈ closedBall z.2 h ∩ (halfSpace ℓ c : Set E) :=
-      ⟨mem_closedBall_self hh0, hzH⟩
-    have d2 : ∀ x ∈ closedBall z.2 h ∩ halfSpace ℓ c,
-        DifferentiableAt ℝ (fderiv ℝ f₁) x ∧ DifferentiableAt ℝ (fderiv ℝ f₂) x := fun x hx ↦
-      ⟨hu.differentiableAt_spaceFDeriv (y.1, x) (hsub (hmem _ hy.1.1 x (hbr hx))),
-        hu.differentiableAt_spaceFDeriv (z.1, x) (hsub (hmem _ hz.1.1 x (hbr hx)))⟩
-    have h4 := norm_fderiv_le_halfSpace (u := fun x ↦ f₁ x - f₂ x) (S := M₃ * h ^ 2)
-      (K := 2 * M₂) hℓ h0 hzH
-      (fun x hx ↦ (hu.differentiableAt_space (y.1, x) (hsub (hmem _ hy.1.1 x (hbr hx)))).sub
-        (hu.differentiableAt_space (z.1, x) (hsub (hmem _ hz.1.1 x (hbr hx)))))
-      (fun x hx ↦ ((d2 x hx).1.sub (d2 x hx).2).congr_of_eventuallyEq (hfd x hx))
-      (fun x hx ↦ by
-        rw [← hh2]
-        exact (convex_Icc _ _).norm_image_sub_le_of_norm_hasDerivWithin_le (f := fun s ↦ u (s, x))
-          (f' := fun s ↦ timeDeriv u (s, x)) (fun s hs ↦ (hu.differentiableAt_time (s, x)
-            (hsub (hmem s hs x (hbr hx)))).hasDerivAt.hasDerivWithinAt)
-          (fun s hs ↦ h3 (s, x) (hmem s hs x (hbr hx))) hz.1.1 hy.1.1) fun x hx ↦ by
-        rw [(hfd x hx).fderiv_eq, fderiv_fun_sub (d2 x hx).1 (d2 x hx).2, two_mul]
-        exact (_root_.norm_sub_le _ _).trans (add_le_add (h2 (y.1, x) (hmem _ hy.1.1 x (hbr hx)))
-          (h2 (z.1, x) (hmem _ hz.1.1 x (hbr hx))))
-    rw [(hfd z.2 hzb).eq_of_nhds] at h4
-    refine h4.trans_eq ?_
-    field_simp
-    ring
-  have hd1 : ‖y.2 - z.2‖ ≤ parabolicDist y z :=
-    (dist_eq_norm y.2 z.2).symm.trans_le (le_max_right _ _)
-  have hd2 : h ≤ parabolicDist y z := le_max_left _ _
-  calc ‖spaceFDeriv u y - spaceFDeriv u z‖ = ‖(spaceFDeriv u y - spaceFDeriv u (y.1, z.2)) +
-        (spaceFDeriv u (y.1, z.2) - spaceFDeriv u z)‖ := by rw [sub_add_sub_cancel]
-    _ ≤ M₂ * ‖y.2 - z.2‖ + (4 * M₂ + 8 * M₃) * h :=
-        (norm_add_le _ _).trans (add_le_add hsp htime)
-    _ ≤ M₂ * parabolicDist y z + (4 * M₂ + 8 * M₃) * parabolicDist y z := by gcongr
-    _ = _ := by ring
+  set d := parabolicDist y z
+  have hdr : d ≤ r := parabolicDist_le_of_mem_closedCylinder hr hy.1
+  rcases (parabolicDist_nonneg y z).eq_or_lt with h0 | h0
+  · rw [eq_of_parabolicDist_eq_zero h0.symm, sub_self, norm_zero]
+    positivity
+  obtain ⟨m, hm⟩ := hasInteriorBalls_halfSpace hℓ c d (S := halfSpace ℓ c) Subset.rfl z.2 hzH d h0
+    le_rfl
+  rw [closedCylinder_inter_halfSpace] at hsub h2 h3 hy hz
+  refine (hu.norm_spaceFDeriv_sub_le_of_closedBall (convex_Icc _ _)
+    (convex_closedBall_inter_halfSpace z.2 r ℓ c) hsub h2 h3 hy hz (ρ := d / 4) (by positivity)
+    ((closedBall_subset_ball (by linarith)).trans (hm.trans (inter_subset_inter_left _
+      (ball_subset_closedBall.trans (closedBall_subset_closedBall hdr)))))).trans ?_
+  have h4 : 2 * (M₃ * |y.1 - z.1|) / (d / 4) ≤ 2 * (M₃ * d ^ 2) / (d / 4) := by
+    gcongr
+    exact abs_sub_le_sq_parabolicDist y z
+  have h5 : 2 * (M₃ * d ^ 2) / (d / 4) = 8 * M₃ * d := by field_simp; ring
+  have h6 : dist z.2 m ≤ d := (mem_ball'.1 (hm (mem_ball_self (by positivity))).1).le
+  have h7 : ‖y.2 - m‖ + ‖z.2 - m‖ ≤ 3 * d := by
+    rw [← dist_eq_norm, ← dist_eq_norm]
+    linarith [dist_triangle y.2 z.2 m, show dist y.2 z.2 ≤ d from le_max_right _ _]
+  linarith [mul_le_mul_of_nonneg_left h7 hM₂, mul_nonneg hM₂ h0.le]
 
 end Interpolation
 
@@ -190,12 +155,8 @@ theorem exists_quadratic_part_sub_le_of_approx_halfSpace (d : ℕ+) (α : ℝ) :
   obtain ⟨K, hK, hcoeff⟩ := exists_quadratic_part_le_halfSpace d
   refine ⟨K * (2 ^ (2 + α) + 1), by positivity,
     fun z w ρ M e e' a a' c l l' ℓ B B' u hρ hM hℓ hwH hB hB' hz hw hwz hr hrρ ↦ ?_⟩
-  set r := parabolicDist w z with hrd
-  have hsub : cylinder w r ⊆ cylinder z (2 * r) := by
-    have h1 := mem_closedCylinder_of_parabolicDist_le hwz hrd.symm.le
-    refine prod_mono (fun t ht ↦ ⟨?_, ht.2.trans hwz⟩) (ball_subset_ball' ?_)
-    · linarith [h1.1.1, ht.1, sq_nonneg r]
-    · linarith [mem_closedBall.1 h1.2]
+  set r := parabolicDist w z
+  have hsub : cylinder w r ⊆ cylinder z (2 * r) := cylinder_subset_cylinder_two_mul hwz
   have h5 := hcoeff w w r (M * (r / ρ) ^ (2 + α) + M * (2 * r / ρ) ^ (2 + α))
     (parabPoly z e l B a w - e') (a - a') c (l + B (w.2 - z.2) - l') ℓ (B - B') hr hℓ hwH
     (fun v v' ↦ by simp only [sub_apply, hB v v', hB' v v']) fun y hy ↦ by
@@ -203,14 +164,7 @@ theorem exists_quadratic_part_sub_le_of_approx_halfSpace (d : ℕ+) (α : ℝ) :
         ← sub_sub_sub_cancel_left _ _ (u y)]
       exact (abs_sub _ _).trans (add_le_add (hw r hr (by linarith) y hy)
         (hz (2 * r) (by positivity) (by linarith) y ⟨hsub hy.1, hy.2⟩))
-  have h6 : (2 * r / ρ) ^ (2 + α) = 2 ^ (2 + α) * (r / ρ) ^ (2 + α) := by
-    rw [mul_div_assoc, Real.mul_rpow zero_le_two (by positivity)]
-  have h7 : (r / ρ) ^ (2 + α) = r ^ 2 / ρ ^ 2 * (r / ρ) ^ α := by
-    rw [Real.rpow_add (by positivity), Real.rpow_two, div_pow]
-  rw [h6, h7] at h5
-  refine le_of_mul_le_mul_left (a := r ^ 2 / ρ ^ 2) ?_ (by positivity)
-  calc r ^ 2 / ρ ^ 2 * (ρ ^ 2 * ‖B - B'‖) = r ^ 2 * ‖B - B'‖ := by field_simp
-    _ ≤ _ := h5
-    _ = _ := by ring
+  rw [mul_div_assoc, Real.mul_rpow zero_le_two (by positivity)] at h5
+  exact sq_mul_le_rpow_of_sq_mul_le_rpow hr hρ (h5.trans_eq (by ring))
 
 end EllipticRegularity.Parabolic

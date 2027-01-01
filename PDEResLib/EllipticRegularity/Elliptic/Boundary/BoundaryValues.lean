@@ -1,5 +1,5 @@
 import PDEResLib.EllipticRegularity.Elliptic.Boundary.ReflectedEquation
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.DifferenceQuotients.Converse
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Lipschitz
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.LipschitzLocal
 
 /-!
@@ -13,6 +13,7 @@ is in `H¹(V)`.
 
 * `memWkp_two_of_norm_sub_le`: Lipschitz functions on sets of finite measure are in `H¹`.
 * `memWkp_indicator_of_tendsto_zero`: functions which tend to zero have an extension in `H¹`.
+* `hasWeakFDeriv_reflectGlue_of_tendsto_zero`: the weak differential of the odd extension.
 * `tendsto_zero_of_memWkp_indicator`: the converse.
 -/
 
@@ -33,35 +34,22 @@ theorem memWkp_two_of_norm_sub_le (hV : volume (V : Set E) ≠ ⊤) {f : E → �
     (hS : ∀ x ∈ V, |f x| ≤ S) (hK : ∀ x ∈ V, ∀ y ∈ V, |f x - f y| ≤ K * ‖x - y‖) :
     MemWkp volume V 2 1 f := by
   have hfin : IsFiniteMeasure (volume.restrict (V : Set E)) := isFiniteMeasure_restrict.2 hV
-  have hc : ContinuousOn f V := by
-    refine LipschitzOnWith.continuousOn (K := K.toNNReal) (LipschitzOnWith.of_dist_le_mul
-      fun x hx y hy ↦ ?_)
+  have hL : LipschitzOnWith K.toNNReal f V := LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ by
     rw [Real.dist_eq, dist_eq_norm]
     exact (hK x hx y hy).trans (by gcongr; exact Real.le_coe_toNNReal K)
-  have hf : MemLp f 2 (volume.restrict (V : Set E)) :=
-    MemLp.of_bound (hc.aestronglyMeasurable V.isOpen.measurableSet) S
-      ((ae_restrict_iff' V.isOpen.measurableSet).2 (ae_of_all _ hS))
-  set C : ℝ≥0∞ := ENNReal.ofReal K * volume (V : Set E) ^ (2 : ℝ≥0∞).toReal⁻¹ with hC
-  have hCt : C ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg (by simp) hV)
-  refine (memWkp_one_of_frequently_eLpNorm_sub_le ENNReal.one_lt_two hf (C := C.toNNReal) fun v ↦
-    Eventually.frequently (.of_forall fun t ↦ ?_)).1
-  set T := {x | x ∈ V ∧ x + t • v ∈ V} with hT
-  have hTm : MeasurableSet T := V.isOpen.measurableSet.inter
-    (V.isOpen.measurableSet.preimage (measurable_add_const _))
-  have hTV : T ⊆ V := fun x hx ↦ hx.1
-  have hmeas : AEStronglyMeasurable (fun x ↦ f (x + t • v) - f x) (volume.restrict T) := by
-    refine ContinuousOn.aestronglyMeasurable ?_ hTm
-    exact (hc.comp (by fun_prop) fun x (hx : x ∈ T) ↦ hx.2).sub (hc.mono hTV)
-  refine (eLpNorm_le_of_ae_bound (C := K * ‖t • v‖) hmeas
-    ((ae_restrict_iff' hTm).2 (ae_of_all _ fun x hx ↦ ?_))).trans ?_
-  · have h1 := hK _ hx.2 x hx.1
-    rwa [add_sub_cancel_left] at h1
-  · rw [ENNReal.coe_toNNReal hCt, hC, Measure.restrict_apply_univ, mul_comm K,
-      ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm]
-    calc volume T ^ (2 : ℝ≥0∞).toReal⁻¹ * (‖t • v‖ₑ * ENNReal.ofReal K) ≤
-          volume (V : Set E) ^ (2 : ℝ≥0∞).toReal⁻¹ * (‖t • v‖ₑ * ENNReal.ofReal K) := by gcongr
-      _ = _ := by ring
+  have hm := V.isOpen.measurableSet
+  exact memWkp_one_iff.2 ⟨.of_bound (hL.continuousOn.aestronglyMeasurable hm) S
+      (ae_restrict_of_forall_mem hm hS), _, hasWeakFDeriv_fderiv_of_lipschitzOnWith hL,
+    .of_bound (measurable_fderiv ℝ f).aestronglyMeasurable _ (ae_restrict_of_forall_mem hm
+      fun x hx ↦ norm_fderiv_le_of_lipschitzOn ℝ (V.isOpen.mem_nhds hx) hL)⟩
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The points of the hyperplane `{ℓ = c}` belong to the closure of `{c < ℓ}`. -/
+theorem mem_closure_halfSpace (hℓ : ℓ ≠ 0) {y : E} (hy : ℓ y = c) :
+    y ∈ closure (halfSpace ℓ c : Set E) := by
+  change y ∈ closure (ℓ ⁻¹' Ioi c)
+  rw [← (ℓ.isOpenMap_of_ne_zero hℓ).preimage_closure_eq_closure_preimage ℓ.continuous, closure_Ioi]
+  exact hy.ge
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- **The Lipschitz bound of the extension by zero** of a function which tends to zero at the points
@@ -74,58 +62,40 @@ theorem abs_indicator_sub_le (hV : Convex ℝ (V : Set E))
       K * ‖x - y‖ := by
   have hconv : Convex ℝ ((V : Set E) ∩ halfSpace ℓ c) :=
     hV.inter (convex_halfSpace_gt ℓ.isLinear c)
-  -- one point outside of the half-space
+  have hlip : ∀ {x y : E}, x ∈ V → y ∈ V → c < ℓ x → c < ℓ y → |u x - u y| ≤ K * ‖x - y‖ :=
+    fun hx hy hxc hyc ↦ hconv.norm_image_sub_le_of_norm_fderiv_le hd hK ⟨hy, hyc⟩ ⟨hx, hxc⟩
+  -- one point outside of the half-space: compare with the point of the segment in the hyperplane
   have hout : ∀ {x y : E}, x ∈ V → y ∈ V → c < ℓ x → ℓ y ≤ c → |u x| ≤ K * ‖x - y‖ := by
     intro x y hx hy hxc hyc
-    set s := (ℓ x - c) / (ℓ x - ℓ y) with hs
     have hxy : 0 < ℓ x - ℓ y := by linarith
-    have hs0 : 0 < s := div_pos (by linarith) hxy
+    set s := (ℓ x - c) / (ℓ x - ℓ y) with hs
+    have hs0 : 0 ≤ s := div_nonneg (by linarith) hxy.le
     have hs1 : s ≤ 1 := (div_le_one hxy).2 (by linarith)
-    set γ : ℝ → E := fun t ↦ x + t • (y - x) with hγ
-    have hγc : Continuous γ := by fun_prop
-    have hγℓ : ∀ t, ℓ (γ t) = ℓ x - t * (ℓ x - ℓ y) := fun t ↦ by
-      simp only [hγ, map_add, map_smul, map_sub, smul_eq_mul]
+    set p := x + s • (y - x) with hp
+    have hpV : p ∈ V := hV.add_smul_sub_mem hx hy ⟨hs0, hs1⟩
+    have hpc : ℓ p = c := by
+      simp only [hp, map_add, map_smul, map_sub, smul_eq_mul, hs]
+      field_simp
       ring
-    have hγV : ∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ V := fun t ht ↦ hV.add_smul_sub_mem hx hy ht
-    have hγs : ℓ (γ s) = c := by
-      rw [hγℓ, hs, div_mul_cancel₀ _ hxy.ne']
-      ring
-    have hγH : ∀ t < s, γ t ∈ (halfSpace ℓ c : Set E) := fun t ht ↦ by
-      change c < ℓ (γ t)
-      rw [← hγs, hγℓ, hγℓ]
-      have := mul_lt_mul_of_pos_right ht hxy
-      linarith
-    have h1 : Tendsto (fun t ↦ u (γ t)) (𝓝[<] s) (𝓝 0) := by
-      refine (h0 (γ s) (hγV s ⟨hs0.le, hs1⟩) hγs).comp ?_
-      exact tendsto_nhdsWithin_iff.2 ⟨(hγc.tendsto s).mono_left nhdsWithin_le_nhds,
-        eventually_mem_nhdsWithin.mono hγH⟩
-    have h2 : ∀ᶠ t in 𝓝[<] s, |u x - u (γ t)| ≤ K * ‖x - y‖ := by
-      filter_upwards [Ioo_mem_nhdsLT hs0] with t ht
-      have ht1 : t ≤ 1 := ht.2.le.trans hs1
-      have h3 := hconv.norm_image_sub_le_of_norm_fderiv_le hd hK
-        ⟨hγV t ⟨ht.1.le, ht1⟩, hγH t ht.2⟩ ⟨hx, hxc⟩
-      rw [Real.norm_eq_abs] at h3
-      refine h3.trans (mul_le_mul_of_nonneg_left ?_ hK0)
-      have h4 : x - γ t = t • (x - y) := by
-        simp only [hγ]
-        module
-      rw [h4, norm_smul, Real.norm_of_nonneg ht.1.le]
-      exact mul_le_of_le_one_left (norm_nonneg _) ht1
-    have h3 := le_of_tendsto ((h1.const_sub (u x)).abs) h2
-    rwa [sub_zero] at h3
-  by_cases hxc : c < ℓ x <;> by_cases hyc : c < ℓ y
-  · rw [indicator_of_mem (show x ∈ (halfSpace ℓ c : Set E) from hxc),
-      indicator_of_mem (show y ∈ (halfSpace ℓ c : Set E) from hyc)]
-    exact hconv.norm_image_sub_le_of_norm_fderiv_le hd hK ⟨hy, hyc⟩ ⟨hx, hxc⟩
-  · rw [indicator_of_mem (show x ∈ (halfSpace ℓ c : Set E) from hxc),
-      indicator_of_notMem (show y ∉ (halfSpace ℓ c : Set E) from hyc), sub_zero]
+    have hne : (𝓝[halfSpace ℓ c] p).NeBot := mem_closure_iff_nhdsWithin_neBot.1
+      (mem_closure_halfSpace (fun h ↦ by simp [h] at hxy) hpc)
+    have h1 : |u x - 0| ≤ K * ‖x - p‖ := by
+      refine le_of_tendsto_of_tendsto ((h0 p hpV hpc).const_sub (u x)).abs
+        ((by fun_prop : Continuous fun q ↦ K * ‖x - q‖).continuousWithinAt) ?_
+      filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (V.isOpen.mem_nhds hpV)]
+        with q hq hqV using hlip hx hqV hxc hq
+    rw [sub_zero] at h1
+    refine h1.trans (mul_le_mul_of_nonneg_left ?_ hK0)
+    rw [show x - p = s • (x - y) by rw [hp]; module, norm_smul, Real.norm_of_nonneg hs0]
+    exact mul_le_of_le_one_left (norm_nonneg _) hs1
+  by_cases hxc : x ∈ (halfSpace ℓ c : Set E) <;> by_cases hyc : y ∈ (halfSpace ℓ c : Set E)
+  · rw [indicator_of_mem hxc, indicator_of_mem hyc]
+    exact hlip hx hy hxc hyc
+  · rw [indicator_of_mem hxc, indicator_of_notMem hyc, sub_zero]
     exact hout hx hy hxc (not_lt.1 hyc)
-  · rw [indicator_of_notMem (show x ∉ (halfSpace ℓ c : Set E) from hxc),
-      indicator_of_mem (show y ∈ (halfSpace ℓ c : Set E) from hyc), zero_sub, abs_neg,
-      norm_sub_rev]
+  · rw [indicator_of_notMem hxc, indicator_of_mem hyc, zero_sub, abs_neg, norm_sub_rev]
     exact hout hy hx hyc (not_lt.1 hxc)
-  · rw [indicator_of_notMem (show x ∉ (halfSpace ℓ c : Set E) from hxc),
-      indicator_of_notMem (show y ∉ (halfSpace ℓ c : Set E) from hyc), sub_zero, abs_zero]
+  · rw [indicator_of_notMem hxc, indicator_of_notMem hyc, sub_zero, abs_zero]
     positivity
 
 /-- **The extension by zero.** If `u` and its differential are bounded in `V ∩ H`, for a convex set
@@ -145,6 +115,36 @@ theorem memWkp_indicator_of_tendsto_zero (hV : Convex ℝ (V : Set E))
     exact (hS x ⟨hx, hxc⟩).trans (le_max_left _ _)
   · rw [indicator_of_notMem hxc, abs_zero]
     exact le_max_right _ _
+
+/-- **The odd extension of functions with zero boundary values.** Let `V` be convex and `u` of class
+`C¹` in `V ∩ H`, bounded together with its differential. If `u` tends to zero at the points of
+`V ∩ ∂H`, then the gluing of `u` and `−u` has the gluing of `Du` and `−Du ∘ T` as weak differential
+on every set whose part outside of `H` is reflected into `V`. -/
+theorem hasWeakFDeriv_reflectGlue_of_tendsto_zero {v : E} (hv : ℓ v = 1) {V' : Opens E}
+    (hV : Convex ℝ (V : Set E)) (hVfin : volume (V : Set E) ≠ ⊤)
+    (hV' : ∀ x ∈ V', ℓ x ≤ c → hyperplaneReflection ℓ hv c x ∈ V) (hVV : V' ≤ V)
+    (hu : ContDiffOn ℝ 1 u (V ⊓ halfSpace ℓ c : Opens E))
+    (hS : ∀ x ∈ (V : Set E) ∩ halfSpace ℓ c, |u x| ≤ S)
+    (hK : ∀ x ∈ (V : Set E) ∩ halfSpace ℓ c, ‖fderiv ℝ u x‖ ≤ K)
+    (h0 : ∀ y ∈ V, ℓ y = c → Tendsto u (𝓝[halfSpace ℓ c] y) (𝓝 0)) :
+    HasWeakFDeriv volume V' (reflectGlue ℓ hv c u fun x ↦ -u x)
+      (reflectGlue ℓ hv c (fderiv ℝ u) fun x ↦ -(fderiv ℝ u x).comp (reflectionLinear ℓ v)) := by
+  have hW := (V ⊓ halfSpace ℓ c).isOpen
+  have hWm := hW.measurableSet
+  have hWfin : volume ((V ⊓ halfSpace ℓ c : Opens E) : Set E) ≠ ⊤ :=
+    measure_ne_top_of_subset inter_subset_left hVfin
+  have hw := hasWeakFDeriv_indicator_halfSpace hv (memWkp_indicator_of_tendsto_zero hV hVfin
+    (fun x hx ↦ (hu.contDiffAt (hW.mem_nhds hx)).differentiableAt one_ne_zero) hS hK h0)
+  refine hasWeakFDeriv_reflectGlue hv hV' hVV
+    (.of_bound hWfin.lt_top (hu.continuousOn.aestronglyMeasurable hWm) S
+      (ae_restrict_of_forall_mem hWm hS))
+    (.of_bound hWfin.lt_top ((hu.continuousOn_fderiv_of_isOpen hW le_rfl).aestronglyMeasurable hWm)
+      K (ae_restrict_of_forall_mem hWm hK))
+    (hw.congr_ae .rfl ?_)
+  have hm : MeasurableSet (halfSpace ℓ c : Set E) := (halfSpace ℓ c).isOpen.measurableSet
+  refine (ae_eq_restrict_iff_indicator_ae_eq hm).1 ?_
+  rw [Measure.restrict_restrict hm, inter_comm]
+  exact (hasWeakFDeriv_of_contDiffOn hu).weakFDeriv_ae_eq
 
 /-- The bound of the extension by zero. -/
 theorem ae_norm_indicator_le {G : Type*} [NormedAddCommGroup G] {g : E → G} {M : ℝ} {W : Opens E}
@@ -169,10 +169,9 @@ theorem tendsto_zero_of_memWkp_indicator (hℓ : ℓ ≠ 0)
       ‖weakFDeriv volume (V ⊓ halfSpace ℓ c) u x‖ ≤ K)
     (h0 : MemWkp volume V 2 1 ((halfSpace ℓ c : Set E).indicator u)) {y : E} (hy : y ∈ V)
     (hyc : ℓ y = c) : Tendsto u (𝓝[halfSpace ℓ c] y) (𝓝 0) := by
-  set H : Set E := ((halfSpace ℓ c : Opens E) : Set E) with hH
-  obtain ⟨v, hv⟩ : ∃ v, ℓ v = 1 := by
-    obtain ⟨x, hx⟩ := DFunLike.ne_iff.1 hℓ
-    exact ⟨(ℓ x)⁻¹ • x, by rw [map_smul, smul_eq_mul]; exact inv_mul_cancel₀ hx⟩
+  set H : Set E := ((halfSpace ℓ c : Opens E) : Set E)
+  obtain ⟨v, hv⟩ := LinearMap.surjective_iff_ne_zero.2
+    (fun h ↦ hℓ (ContinuousLinearMap.coe_injective h) : (ℓ : E →ₗ[ℝ] ℝ) ≠ 0) 1
   have hD := hasWeakFDeriv_indicator_halfSpace hv h0
   have hW : MemWkp volume V ⊤ 1 (H.indicator u) := memWkp_one_iff.2
     ⟨memLp_top_of_bound h0.memLp.aestronglyMeasurable _ (ae_norm_indicator_le (M := S) hS), _, hD,
@@ -180,35 +179,28 @@ theorem tendsto_zero_of_memWkp_indicator (hℓ : ℓ ≠ 0)
         (ae_norm_indicator_le (M := K) hK)⟩
   obtain ⟨g, hgc, hgu, -⟩ := hW.exists_segment_lipschitz_ae_eq
   -- the representative vanishes outside of the half-space and agrees with `u` inside
-  have hout : EqOn g 0 ((V : Set E) ∩ {x | ℓ x < c}) := by
-    have hopen : IsOpen ((V : Set E) ∩ {x | ℓ x < c}) :=
-      V.isOpen.inter (isOpen_lt (by fun_prop) (by fun_prop))
-    refine Measure.eqOn_open_of_ae_eq (μ := volume) ?_ hopen (hgc.mono inter_subset_left)
-      continuousOn_const
+  have heq : ∀ {W : Set E} {f : E → ℝ}, IsOpen W → ContinuousOn f ((V : Set E) ∩ W) →
+      EqOn (H.indicator u) f W → EqOn g f ((V : Set E) ∩ W) := fun {W f} hWo hf h ↦ by
+    have hopen := V.isOpen.inter hWo
+    refine Measure.eqOn_open_of_ae_eq (μ := volume) ?_ hopen (hgc.mono inter_subset_left) hf
     filter_upwards [ae_restrict_of_ae_restrict_of_subset inter_subset_left hgu,
-      ae_restrict_mem hopen.measurableSet] with x hx hxc
-    rw [hx, indicator_of_notMem fun h : c < ℓ x ↦ lt_asymm h hxc.2]
-    rfl
-  have hin : EqOn g u ((V : Set E) ∩ H) := by
-    have hopen : IsOpen ((V : Set E) ∩ H) := V.isOpen.inter (halfSpace ℓ c).isOpen
-    refine Measure.eqOn_open_of_ae_eq (μ := volume) ?_ hopen (hgc.mono inter_subset_left) hu
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset inter_subset_left hgu,
-      ae_restrict_mem hopen.measurableSet] with x hx hxc
-    rw [hx, indicator_of_mem hxc.2]
-  have hgy : ContinuousAt g y := hgc.continuousAt (V.isOpen.mem_nhds hy)
+      ae_restrict_mem hopen.measurableSet] with x hx hxW
+    rw [hx, h hxW.2]
+  have hin := heq (halfSpace ℓ c).isOpen hu fun x hx ↦ indicator_of_mem hx u
+  have hout := heq (f := 0) (halfSpace (-ℓ) (-c)).isOpen continuousOn_const
+    fun x (hx : -c < -ℓ x) ↦ indicator_of_notMem (fun h : c < ℓ x ↦ by linarith) u
+  have hV := V.isOpen.mem_nhds hy
+  have hgy : ContinuousAt g y := hgc.continuousAt hV
   have hg0 : g y = 0 := by
-    have h1 : Tendsto (fun t : ℝ ↦ y - t • v) (𝓝[>] 0) (𝓝 y) := by
-      have h2 : Continuous fun t : ℝ ↦ y - t • v := by fun_prop
-      simpa using (h2.tendsto 0).mono_left nhdsWithin_le_nhds
-    refine tendsto_nhds_unique (hgy.tendsto.comp h1) (tendsto_const_nhds.congr' ?_)
-    filter_upwards [h1.eventually (V.isOpen.mem_nhds hy), self_mem_nhdsWithin] with t ht ht0
-    refine (hout ⟨ht, ?_⟩).symm
-    change ℓ (y - t • v) < c
-    rw [map_sub, map_smul, hv, hyc, smul_eq_mul, mul_one]
-    exact sub_lt_self c ht0
+    have hne := mem_closure_iff_nhdsWithin_neBot.1
+      (mem_closure_halfSpace (neg_ne_zero.2 hℓ) (congrArg Neg.neg hyc))
+    refine tendsto_nhds_unique (hgy.tendsto.mono_left (nhdsWithin_le_nhds
+      (s := halfSpace (-ℓ) (-c)))) (tendsto_const_nhds.congr' ?_)
+    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds hV] with x hx hxV
+      using (hout ⟨hxV, hx⟩).symm
   rw [← hg0]
   refine (hgy.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_
-  filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (V.isOpen.mem_nhds hy)]
+  filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds hV]
     with x hx hxV using hin ⟨hxV, hx⟩
 
 end EllipticRegularity

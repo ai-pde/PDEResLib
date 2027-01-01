@@ -1,6 +1,7 @@
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.SecondOrder
 import PDEResLib.Toolkit.Calculus.Differentiation.HolderLimits
-import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderBound
+import PDEResLib.Toolkit.FunctionSpaces.Holder.DifferenceQuotientLimits
+import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderBoundPatching
 
 /-!
 # Differentiation of equations in non-divergence form
@@ -9,7 +10,7 @@ If the coefficients and the data of `tr(A D²u) + b·∇u + c u = f` are in `C^{
 directional derivative `∂_v u` of a `C²` solution is again `C^{2,α}_loc` and solves the
 differentiated equation. The difference quotients of `u` solve the equation with data bounded in
 `C^α`, the interior estimate bounds their second derivatives in `C^α`, and the bound passes to the
-limit.
+limit. Hence `D²u` is differentiable, and the equation can be differentiated.
 
 ## Main definitions
 
@@ -20,6 +21,8 @@ limit.
 
 * `IsClassicalSolution.diffQuot`: the equation for the difference quotients.
 * `IsClassicalSolution.contDiffHolderOn_two`: `u ∈ C^{2,α}_loc` for coefficients in `C^α_loc`.
+* `IsClassicalSolution.fderiv_apply_of_contDiffOn`: the differentiated equation for solutions with
+  a differentiable second differential.
 * `IsClassicalSolution.fderiv_apply`: regularity and equation for the directional derivatives.
 
 ## References
@@ -63,28 +66,12 @@ theorem HolderBound.hessianTrace {X : Type*} [PseudoMetricSpace X] {S : Set X} {
     {A : X → (𝔼 d) →L[ℝ] 𝔼 d} {B : X → (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ}
     (hA : HolderBound α M A S) (hB : HolderBound α N B S) :
     HolderBound α (2 * (d * (M * N))) (fun x ↦ hessianTrace (A x) (B x)) S := by
-  have hM := hA.nonneg
-  have hN := hB.nonneg
-  have h1 : ∀ {A₁ : (𝔼 d) →L[ℝ] 𝔼 d} {B₁ : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ} {m n : ℝ}, 0 ≤ m →
-      ‖A₁‖ ≤ m → ‖B₁‖ ≤ n → |EllipticRegularity.hessianTrace A₁ B₁| ≤ d * (m * n) :=
-    fun hm hA₁ hB₁ ↦ (abs_hessianTrace_le _ _).trans (by rw [finrank_euclideanSpace_fin]; gcongr)
-  refine ⟨by positivity, fun x hx ↦ ?_, fun x hx y hy ↦ ?_⟩
-  · refine (h1 hM (hA.norm_le x hx) (hB.norm_le x hx)).trans ?_
-    have : 0 ≤ d * (M * N) := by positivity
-    linarith
-  · have h2 : EllipticRegularity.hessianTrace (A x) (B x) -
-        EllipticRegularity.hessianTrace (A y) (B y) =
-        EllipticRegularity.hessianTrace (A x) (B x - B y) +
-          EllipticRegularity.hessianTrace (A x - A y) (B y) := by
-      rw [hessianTrace_sub_left]
-      simp only [EllipticRegularity.hessianTrace, sub_apply, Finset.sum_sub_distrib]
-      ring
-    have h3 : 0 ≤ M * dist x y ^ α := by positivity
-    rw [h2]
-    refine (norm_add_le _ _).trans ((add_le_add
-      (h1 hM (hA.norm_le x hx) (hB.norm_sub_le x hx y hy))
-      (h1 h3 (hA.norm_sub_le x hx y hy) (hB.norm_le y hy))).trans_eq ?_)
-    ring
+  have h1 : ∀ i, ‖stdOrthonormalBasis ℝ (𝔼 d) i‖ = 1 := (stdOrthonormalBasis ℝ (𝔼 d)).norm_eq_one
+  refine (HolderBound.sum Finset.univ fun i _ ↦ (hB.clm_apply_const
+    (stdOrthonormalBasis ℝ (𝔼 d) i)).clm_apply (hA.clm_apply_const _)).mono subset_rfl ?_
+  simp only [h1, mul_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    finrank_euclideanSpace_fin, nsmul_eq_mul]
+  exact le_of_eq (by ring)
 
 /-- The trace of two functions in `C^{k,α}_loc`. -/
 theorem _root_.PDEResLib.ContDiffHolderOn.hessianTrace {k : ℕ} (hU : IsOpen U) (hα : 0 < α)
@@ -123,6 +110,21 @@ theorem isSchauderCoeff_of_holderBound {lam M R : ℝ} (hα : 0 ≤ α) (hR : 0 
     fun x hx y hy ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
       ((hc.norm_sub_le x hx y hy).trans (h1 x y))⟩
 
+/-- If `‖k(x)‖ ≤ K` and `‖k(x) − k(y)‖ ≤ K (|x − y|/R)^α` on `S`, then the norm of `k` in
+`C^α(S)` is at most `K (1 + R^{-α})`. -/
+theorem holderBound_of_norm_sub_le_div_rpow {X F : Type*} [PseudoMetricSpace X]
+    [NormedAddCommGroup F] {S : Set X} {k : X → F} {K R : ℝ} (hK : 0 ≤ K) (hR : 0 < R)
+    (h0 : ∀ x ∈ S, ‖k x‖ ≤ K)
+    (h1 : ∀ x ∈ S, ∀ y ∈ S, ‖k x - k y‖ ≤ K * (dist x y / R) ^ α) :
+    HolderBound α (K * (1 + (1 / R) ^ α)) k S := by
+  have hq : 0 ≤ (1 / R) ^ α := by positivity
+  refine ⟨by positivity, fun x hx ↦ (h0 x hx).trans (le_mul_of_one_le_right hK (by linarith)),
+    fun x hx y hy ↦ (h1 x hx y hy).trans ?_⟩
+  rw [div_eq_mul_one_div, Real.mul_rpow dist_nonneg (by positivity), mul_comm (dist x y ^ α),
+    ← mul_assoc]
+  gcongr
+  linarith
+
 /-- **The interior estimate for families of solutions.** On a fixed ball and for fixed coefficients,
 the `C^α` norm of `D²u` on the ball of half the radius is bounded by the maximum of `|u|` and the
 `C^α` norm of the data. -/
@@ -147,29 +149,49 @@ theorem exists_hessian_holderBound (hα : 0 < α) (hα1 : α < 1) {lam M R : ℝ
     (fun x hx ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans (hf.norm_le x hx))
     (fun x hx y hy ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
       ((hf.norm_sub_le x hx y hy).trans (mul_dist_rpow_le hN hα.le hR hR1 x y))) huN
-  have hq : 0 ≤ (1 / R) ^ α := by positivity
-  refine ⟨by positivity, fun x hx ↦ ?_, fun x hx y hy ↦ ?_⟩
-  · have h4 := h2 x hx
-    rw [← le_div_iff₀' (by positivity)] at h4
-    refine h4.trans ?_
-    have h5 : 0 ≤ 2 * C / R ^ 2 * N * (1 / R) ^ α := by positivity
-    calc C * (N + N) / R ^ 2 = 2 * C / R ^ 2 * N := by ring
-      _ ≤ 2 * C / R ^ 2 * N + 2 * C / R ^ 2 * N * (1 / R) ^ α := le_add_of_nonneg_right h5
-      _ = _ := by ring
-  · have h4 := h3 x hx y hy
-    rw [← le_div_iff₀' (by positivity)] at h4
-    refine h4.trans ?_
-    have h5 : (‖x - y‖ / R) ^ α = (1 / R) ^ α * dist x y ^ α := by
-      rw [← Real.mul_rpow (by positivity) dist_nonneg, dist_eq_norm]
-      ring_nf
-    have h6 : 0 ≤ 2 * C / R ^ 2 * N * dist x y ^ α := by positivity
-    calc C * (N + N) * (‖x - y‖ / R) ^ α / R ^ 2 =
-          2 * C / R ^ 2 * N * dist x y ^ α * (1 / R) ^ α := by rw [h5]; ring
-      _ ≤ 2 * C / R ^ 2 * N * dist x y ^ α * (1 / R) ^ α + 2 * C / R ^ 2 * N * dist x y ^ α :=
-          le_add_of_nonneg_right h6
-      _ = _ := by ring
+  rw [show 2 * C / R ^ 2 * (1 + (1 / R) ^ α) * N = C * (N + N) / R ^ 2 * (1 + (1 / R) ^ α) by ring]
+  refine holderBound_of_norm_sub_le_div_rpow (by positivity) hR
+    (fun x hx ↦ (le_div_iff₀' (by positivity)).2 (h2 x hx)) fun x hx y hy ↦ ?_
+  rw [dist_eq_norm, div_mul_eq_mul_div]
+  exact (le_div_iff₀' (by positivity)).2 (h3 x hx y hy)
 
 /-! ### Difference quotients -/
+
+/-- For all small steps `t`, the segments from the points `x` of `B_{R/2}(x₀)` to `x + t v` lie in
+`B_R(x₀)`. -/
+theorem eventually_segment_subset_ball {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {R : ℝ}
+    (hR : 0 < R) (x₀ v : E) : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ x ∈ ball x₀ (R / 2), ∀ s ∈ Icc (0 : ℝ) 1,
+      x + s • t • v ∈ ball x₀ R := by
+  have h : Tendsto (fun t : ℝ ↦ ‖t • v‖) (𝓝 0) (𝓝 0) :=
+    (by fun_prop : Continuous fun t : ℝ ↦ ‖t • v‖).tendsto' 0 0 (by simp)
+  filter_upwards [h.eventually_lt_const (half_pos hR)] with t ht x hx s hs
+  have h1 : ‖s • t • v‖ ≤ ‖t • v‖ := by
+    rw [norm_smul, Real.norm_of_nonneg hs.1]
+    exact mul_le_of_le_one_left (norm_nonneg _) hs.2
+  refine ball_subset_ball' ?_ (add_mem_ball_iff_norm.2 (h1.trans_lt ht) : _ ∈ ball x (R / 2))
+  linarith [mem_ball.1 hx]
+
+/-- If the difference quotients of `k` in the direction `v` have the same Hölder bound on `T` for
+all small steps, then the directional derivative `∂_v k` has this bound. -/
+theorem holderBound_fderiv_apply_of_diffQuot {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {k : E → F} {T : Set E} {v : E} {K : ℝ}
+    (hd : ∀ x ∈ T, DifferentiableAt ℝ k x)
+    (h : ∀ᶠ t in 𝓝[≠] (0 : ℝ), HolderBound α K (diffQuot t v k) T) :
+    HolderBound α K (fun x ↦ fderiv ℝ k x v) T := by
+  obtain ⟨a, ha, hK⟩ := exists_seq_forall_of_frequently h.frequently
+  exact HolderBound.of_tendsto hK fun x hx ↦
+    ((hd x hx).hasFDerivAt.hasLineDerivAt v).tendsto_slope_zero.comp ha
+
+/-- Difference quotients commute with the differential, near every point `x` such that `x` and
+`x + t v` are in the domain. -/
+theorem fderiv_diffQuot_eventuallyEq (hu : ContDiffOn ℝ 1 u U) (hU : IsOpen U) {t : ℝ} {v x : 𝔼 d}
+    (hx : x ∈ U) (hxt : x + t • v ∈ U) :
+    fderiv ℝ (diffQuot t v u) =ᶠ[𝓝 x] diffQuot t v (fderiv ℝ u) := by
+  have hd : ∀ y ∈ U, DifferentiableAt ℝ u y := fun y hy ↦
+    (hu.contDiffAt (hU.mem_nhds hy)).differentiableAt one_ne_zero
+  have h1 : ContinuousAt (fun y : 𝔼 d ↦ y + t • v) x := by fun_prop
+  filter_upwards [hU.mem_nhds hx, h1.preimage_mem_nhds (hU.mem_nhds hxt)] with y hy hy'
+    using fderiv_diffQuot (hd _ hy') (hd _ hy)
 
 /-- **The equation for the difference quotients.** -/
 theorem IsClassicalSolution.diffQuot (h : IsClassicalSolution U A b c f u) (hU : IsOpen U)
@@ -179,25 +201,14 @@ theorem IsClassicalSolution.diffQuot (h : IsClassicalSolution U A b c f u) (hU :
         fderiv ℝ u (x + t • v) (diffQuot t v b x) + diffQuot t v c x * u (x + t • v)))
       (diffQuot t v u) := by
   refine ⟨contDiffOn_diffQuot h.contDiffOn hVU hV, fun x hx ↦ ?_⟩
-  have hd : ∀ y ∈ U, DifferentiableAt ℝ u y := fun y hy ↦
-    (h.contDiffOn.contDiffAt (hU.mem_nhds hy)).differentiableAt two_ne_zero
   have hd2 : ∀ y ∈ U, DifferentiableAt ℝ (fderiv ℝ u) y := fun y hy ↦
     ((h.contDiffOn.contDiffAt (hU.mem_nhds hy)).fderiv_right (m := 1)
       (by norm_num)).differentiableAt one_ne_zero
-  have h1 : fderiv ℝ (PDEResLib.diffQuot t v u) x = PDEResLib.diffQuot t v (fderiv ℝ u) x :=
-    fderiv_diffQuot (hd _ (hV x hx)) (hd _ (hVU hx))
-  have h2 : fderiv ℝ (fderiv ℝ (PDEResLib.diffQuot t v u)) x =
-      PDEResLib.diffQuot t v (fderiv ℝ (fderiv ℝ u)) x := by
-    have h3 : fderiv ℝ (PDEResLib.diffQuot t v u) =ᶠ[𝓝 x]
-        PDEResLib.diffQuot t v (fderiv ℝ u) := by
-      have h4 : ContinuousAt (fun y : 𝔼 d ↦ y + t • v) x := by fun_prop
-      filter_upwards [hU.mem_nhds (hVU hx), h4.preimage_mem_nhds (hU.mem_nhds (hV x hx))]
-        with y hy hy' using fderiv_diffQuot (hd _ hy') (hd _ hy)
-    rw [h3.fderiv_eq]
-    exact fderiv_diffQuot (F := (𝔼 d) →L[ℝ] ℝ) (hd2 _ (hV x hx)) (hd2 _ (hVU hx))
+  have h1 := fderiv_diffQuot_eventuallyEq (h.contDiffOn.of_le one_le_two) hU (hVU hx) (hV x hx)
   have e1 := h.equation x (hVU hx)
   have e2 := h.equation _ (hV x hx)
-  rw [h1, h2]
+  rw [h1.fderiv_eq, h1.eq_of_nhds,
+    fderiv_diffQuot (F := (𝔼 d) →L[ℝ] ℝ) (hd2 _ (hV x hx)) (hd2 _ (hVU hx))]
   simp only [PDEResLib.diffQuot, hessianTrace, smul_apply, sub_apply, map_smul, map_sub,
     smul_eq_mul, ← Finset.mul_sum, Finset.sum_sub_distrib] at e1 e2 ⊢
   rw [← e1, ← e2]
@@ -208,6 +219,28 @@ def derivData (A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b : (𝔼 d) → �
     ℝ :=
   fderiv ℝ f x v - (hessianTrace (fderiv ℝ A x v) (fderiv ℝ (fderiv ℝ u) x) +
     fderiv ℝ u x (fderiv ℝ b x v) + fderiv ℝ c x v * u x)
+
+/-- The data of the difference quotients are bounded in `C^α`, uniformly in the steps whose segments
+from `T` stay in `S`. -/
+theorem exists_holderBound_diffQuot_data_of_segment {S T : Set (𝔼 d)} {v : 𝔼 d}
+    (hdA : ∀ x ∈ S, DifferentiableAt ℝ A x) (hdb : ∀ x ∈ S, DifferentiableAt ℝ b x)
+    (hdc : ∀ x ∈ S, DifferentiableAt ℝ c x) (hdf : ∀ x ∈ S, DifferentiableAt ℝ f x)
+    {M₁ M₂ M₃ M₄ M₅ M₆ M₇ : ℝ} (hA : HolderBound α M₁ (fderiv ℝ A) S)
+    (hb : HolderBound α M₂ (fderiv ℝ b) S) (hc : HolderBound α M₃ (fderiv ℝ c) S)
+    (hf : HolderBound α M₄ (fderiv ℝ f) S) (hu : HolderBound α M₅ u S)
+    (hu1 : HolderBound α M₆ (fderiv ℝ u) S)
+    (hu2 : HolderBound α M₇ (fderiv ℝ (fderiv ℝ u)) S) :
+    ∃ N, ∀ t : ℝ, t ≠ 0 → (∀ x ∈ T, ∀ s ∈ Icc (0 : ℝ) 1, x + s • t • v ∈ S) →
+      HolderBound α N (fun x ↦ diffQuot t v f x -
+        (hessianTrace (diffQuot t v A x) (fderiv ℝ (fderiv ℝ u) (x + t • v)) +
+          fderiv ℝ u (x + t • v) (diffQuot t v b x) + diffQuot t v c x * u (x + t • v))) T := by
+  refine ⟨M₄ * ‖v‖ + (2 * (d * (M₁ * ‖v‖ * M₇)) + 2 * (M₆ * (M₂ * ‖v‖)) +
+    2 * (‖ContinuousLinearMap.mul ℝ ℝ‖ * (M₃ * ‖v‖) * M₅)), fun t ht h2 ↦ ?_⟩
+  have h1 : ∀ x ∈ T, x + t • v ∈ S := fun x hx ↦ by simpa using h2 x hx 1 (by simp)
+  have h3 := (hu1.comp_add (t • v) h1).clm_apply (hb.diffQuot ht hdb h2)
+  exact (hf.diffQuot ht hdf h2).sub (((HolderBound.hessianTrace (hA.diffQuot ht hdA h2)
+    (hu2.comp_add (t • v) h1)).add h3).add (HolderBound.bilin
+    (ContinuousLinearMap.mul ℝ ℝ) (hc.diffQuot ht hdc h2) (hu.comp_add (t • v) h1)))
 
 /-- The data of the difference quotients are bounded in `C^α`, uniformly in the step. -/
 theorem exists_holderBound_diffQuot_data {S T : Set (𝔼 d)} {δ : ℝ} {v : 𝔼 d}
@@ -222,22 +255,11 @@ theorem exists_holderBound_diffQuot_data {S T : Set (𝔼 d)} {δ : ℝ} {v : �
     ∃ N, ∀ t : ℝ, t ≠ 0 → |t| ≤ δ → HolderBound α N (fun x ↦ diffQuot t v f x -
       (hessianTrace (diffQuot t v A x) (fderiv ℝ (fderiv ℝ u) (x + t • v)) +
         fderiv ℝ u (x + t • v) (diffQuot t v b x) + diffQuot t v c x * u (x + t • v))) T := by
-  refine ⟨M₄ * ‖v‖ + (2 * (d * (M₁ * ‖v‖ * M₇)) +
-    2 * (‖ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] ℝ)‖ * M₆ * (M₂ * ‖v‖)) +
-    2 * (‖ContinuousLinearMap.mul ℝ ℝ‖ * (M₃ * ‖v‖) * M₅)), fun t ht htδ ↦ ?_⟩
-  have h1 : ∀ x ∈ T, x + t • v ∈ S := fun x hx ↦ hTS x hx _ (by
-    rw [norm_smul, Real.norm_eq_abs]
-    gcongr)
-  have h2 : ∀ x ∈ T, ∀ s ∈ Icc (0 : ℝ) 1, x + s • t • v ∈ S := fun x hx s hs ↦ hTS x hx _ (by
-    rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hs.1]
-    calc s * (|t| * ‖v‖) ≤ 1 * (δ * ‖v‖) := by
-          gcongr
-          exact hs.2
-      _ = _ := one_mul _)
-  exact (hf.diffQuot ht hdf h2).sub (((HolderBound.hessianTrace (hA.diffQuot ht hdA h2)
-    (hu2.comp_add _ h1)).add (HolderBound.bilin (ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] ℝ))
-      (hu1.comp_add _ h1) (hb.diffQuot ht hdb h2))).add
-    (HolderBound.bilin (ContinuousLinearMap.mul ℝ ℝ) (hc.diffQuot ht hdc h2) (hu.comp_add _ h1)))
+  obtain ⟨N, hN⟩ := exists_holderBound_diffQuot_data_of_segment (T := T) (v := v) hdA hdb hdc hdf
+    hA hb hc hf hu hu1 hu2
+  refine ⟨N, fun t ht htδ ↦ hN t ht fun x hx s hs ↦ hTS x hx _ ?_⟩
+  rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hs.1]
+  exact (mul_le_of_le_one_left (by positivity) hs.2).trans (by gcongr)
 
 /-! ### Regularity -/
 
@@ -250,13 +272,9 @@ theorem eventually_lower_bound {x₀ : 𝔼 d} (hA : ContinuousAt A x₀) {lam :
   have h2 : ‖A x - A x₀‖ ≤ lam / 2 := h1 x (by
     rw [← dist_eq_norm]
     exact (mem_ball.1 hx).trans hs.2)
-  have h3 : |inner ℝ ((A x - A x₀) ξ) ξ| ≤ lam / 2 * ‖ξ‖ ^ 2 := by
-    refine (abs_real_inner_le_norm _ _).trans ?_
-    calc ‖(A x - A x₀) ξ‖ * ‖ξ‖ ≤ ‖A x - A x₀‖ * ‖ξ‖ * ‖ξ‖ := by
-          gcongr
-          exact (A x - A x₀).le_opNorm ξ
-      _ ≤ lam / 2 * ‖ξ‖ * ‖ξ‖ := by gcongr
-      _ = _ := by ring
+  have h3 : |inner ℝ ((A x - A x₀) ξ) ξ| ≤ lam / 2 * ‖ξ‖ * ‖ξ‖ :=
+    (abs_real_inner_le_norm _ _).trans
+      (mul_le_mul_of_nonneg_right ((A x - A x₀).le_of_opNorm_le h2 ξ) (norm_nonneg _))
   rw [sub_apply, inner_sub_left] at h3
   linarith [h ξ, (abs_le.1 h3).1]
 
@@ -329,6 +347,44 @@ theorem tendsto_diffQuot_data {x v : 𝔼 d} {a : ℕ → ℝ} (ha0 : Tendsto a 
   exact hf.sub (((tendsto_hessianTrace hA (hu2.tendsto.comp h1)).add
     (tendsto_apply_apply h2 hb)).add (hc.mul (hu.tendsto.comp h1)))
 
+/-- **Differentiation of the equation**, for solutions with a differentiable second differential. If
+`D²u` and the coefficients are `C¹`, then `∂_v u` is a classical solution of the differentiated
+equation. -/
+theorem IsClassicalSolution.fderiv_apply_of_contDiffOn (h : IsClassicalSolution U A b c f u)
+    (hU : IsOpen U) (hu : ContDiffOn ℝ 2 (fderiv ℝ u) U) (hA : ContDiffOn ℝ 1 A U)
+    (hb : ContDiffOn ℝ 1 b U) (hc : ContDiffOn ℝ 1 c U) (hf : ContDiffOn ℝ 1 f U) (v : 𝔼 d) :
+    IsClassicalSolution U A b c (derivData A b c f u v) (fun x ↦ fderiv ℝ u x v) := by
+  refine ⟨hu.clm_apply contDiffOn_const, fun x hx ↦ ?_⟩
+  have hxU := hU.mem_nhds hx
+  have hd : ∀ {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {k : (𝔼 d) → F},
+      ContDiffOn ℝ 1 k U → HasFDerivAt k (fderiv ℝ k x) x := fun hk ↦
+    ((hk.contDiffAt hxU).differentiableAt one_ne_zero).hasFDerivAt
+  have d0 := hd (h.contDiffOn.of_le one_le_two)
+  have d1 := hd (hu.of_le one_le_two)
+  have d2 := hd (hu.fderiv_of_isOpen hU (m := 1) (by norm_num))
+  -- the differentials of `∂_v u`
+  have e1 : ∀ y ∈ U, fderiv ℝ (fun x ↦ fderiv ℝ u x v) y = fderiv ℝ (fderiv ℝ u) y v :=
+    fun y hy ↦ by
+      have h1 := (hu.contDiffAt (hU.mem_nhds hy)).differentiableAt two_ne_zero
+      refine ContinuousLinearMap.ext fun w ↦ ?_
+      rw [(h1.hasFDerivAt.clm_apply (hasFDerivAt_const v y)).fderiv]
+      simpa using (h.contDiffOn.contDiffAt (hU.mem_nhds hy)).isSymmSndFDerivAt (by simp) w v
+  have e2 : fderiv ℝ (fderiv ℝ fun x ↦ fderiv ℝ u x v) x =
+      fderiv ℝ (fderiv ℝ (fderiv ℝ u)) x v := by
+    rw [(Filter.eventuallyEq_of_mem hxU e1).fderiv_eq,
+      (d2.clm_apply (hasFDerivAt_const v x)).fderiv]
+    refine ContinuousLinearMap.ext fun w ↦ ?_
+    simpa using (hu.contDiffAt hxU).isSymmSndFDerivAt (by simp) w v
+  -- the equation is differentiated in the direction `v`
+  have h1 := ((HasFDerivAt.fun_sum (u := Finset.univ) fun i _ ↦ (d2.clm_apply (hasFDerivAt_const
+    (stdOrthonormalBasis ℝ (𝔼 d) i) x)).clm_apply ((hd hA).clm_apply (hasFDerivAt_const
+      (stdOrthonormalBasis ℝ (𝔼 d) i) x))).add (d1.clm_apply (hd hb))).add ((hd hc).mul d0)
+  have h2 := congrArg (fun L ↦ L v) ((h1.congr_of_eventuallyEq
+    (Filter.eventuallyEq_of_mem hxU fun y hy ↦ (h.equation y hy).symm)).unique (hd hf))
+  rw [e1 x hx, e2, derivData, ← h2]
+  simp [hessianTrace, Finset.sum_add_distrib]
+  ring
+
 /-- The local form of the regularity of the directional derivatives. -/
 theorem IsClassicalSolution.exists_fderiv_apply (h : IsClassicalSolution U A b c f u)
     (hU : IsOpen U) (hα : 0 < α) (hα1 : α < 1)
@@ -346,12 +402,10 @@ theorem IsClassicalSolution.exists_fderiv_apply (h : IsClassicalSolution U A b c
   have hA0 := hA'.1.locHolderOn hU hα1.le
   have hb0 := hb'.1.locHolderOn hU hα1.le
   have hc0 := hc'.1.locHolderOn hU hα1.le
-  have hf0 := hf'.1.locHolderOn hU hα1.le
   have hu2 := ((contDiffHolderOn_two_iff hU hα).1
-    (h.contDiffHolderOn_two hU hα hα1 hell hA0 hb0 hc0 hf0)).2
+    (h.contDiffHolderOn_two hU hα hα1 hell hA0 hb0 hc0 (hf'.1.locHolderOn hU hα1.le))).2
   have hu1c : ContDiffOn ℝ 1 (fderiv ℝ u) U := h.contDiffOn.fderiv_of_isOpen hU (by norm_num)
-  have hu1 : LocHolderOn α (fderiv ℝ u) U := hu1c.locHolderOn hU hα1.le
-  have hu0 : LocHolderOn α u U := (h.contDiffOn.of_le (by norm_num)).locHolderOn hU hα1.le
+  have hu1' : ContDiffOn ℝ 1 u U := h.contDiffOn.of_le (by norm_num)
   obtain ⟨R, ⟨hR, hR1, hRU⟩, hlow, ⟨M₁, hA0⟩, ⟨M₂, hb0⟩, ⟨M₃, hc0⟩, ⟨N₁, hA1⟩, ⟨N₂, hb1⟩, ⟨N₃, hc1⟩,
       ⟨N₄, hf1⟩, ⟨N₅, hu0⟩, ⟨N₆, hu1⟩, ⟨N₇, hu2⟩⟩ :=
     ((eventually_ball_subset hU hx₀).and
@@ -359,87 +413,44 @@ theorem IsClassicalSolution.exists_fderiv_apply (h : IsClassicalSolution U A b c
       ((hA0.eventually_holderBound hα hx₀).and ((hb0.eventually_holderBound hα hx₀).and
       ((hc0.eventually_holderBound hα hx₀).and ((hA'.2.eventually_holderBound hα hx₀).and
       ((hb'.2.eventually_holderBound hα hx₀).and ((hc'.2.eventually_holderBound hα hx₀).and
-      ((hf'.2.eventually_holderBound hα hx₀).and ((hu0.eventually_holderBound hα hx₀).and
-      ((hu1.eventually_holderBound hα hx₀).and
+      ((hf'.2.eventually_holderBound hα hx₀).and
+      (((hu1'.locHolderOn hU hα1.le).eventually_holderBound hα hx₀).and
+      (((hu1c.locHolderOn hU hα1.le).eventually_holderBound hα hx₀).and
         (hu2.eventually_holderBound hα hx₀)))))))))))).exists
   have hdiff : ∀ {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {k : (𝔼 d) → F},
       ContDiffOn ℝ 1 k U → ∀ x ∈ ball x₀ R, DifferentiableAt ℝ k x := fun hk x hx ↦
     (hk.contDiffAt (hU.mem_nhds (hRU hx))).differentiableAt one_ne_zero
   have hTR : ball x₀ (R / 2) ⊆ ball x₀ R := ball_subset_ball (half_le_self hR.le)
-  -- the steps of the difference quotients
-  set δ := R / (2 * (‖v‖ + 1)) with hδ
-  have hδ0 : 0 < δ := by positivity
-  have hδv : δ * ‖v‖ ≤ R / 2 := by
-    rw [hδ, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) two_pos]
-    nlinarith [norm_nonneg v]
-  have hTS : ∀ x ∈ ball x₀ (R / 2), ∀ w : 𝔼 d, ‖w‖ ≤ δ * ‖v‖ → x + w ∈ ball x₀ R := by
-    intro x hx w hw
-    rw [mem_ball, dist_eq_norm] at hx ⊢
-    calc ‖x + w - x₀‖ = ‖(x - x₀) + w‖ := by congr 1; abel
-      _ ≤ ‖x - x₀‖ + ‖w‖ := norm_add_le _ _
-      _ < R := by linarith
-  set a : ℕ → ℝ := fun n ↦ δ * (1 / ((n : ℝ) + 1)) with ha
-  have ha1 : ∀ n, a n ≠ 0 := fun n ↦ by positivity
-  have haδ : ∀ n, |a n| ≤ δ := fun n ↦ by
-    rw [abs_of_nonneg (by positivity)]
-    exact mul_le_of_le_one_right hδ0.le (div_le_one_of_le₀ (by simp) (by positivity))
-  have ha0 : Tendsto a atTop (𝓝 0) := by
-    simpa only [mul_zero] using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul δ
-  have hseg : ∀ n, ∀ x ∈ ball x₀ (R / 2), ∀ t ∈ Icc (0 : ℝ) 1, x + t • a n • v ∈ ball x₀ R :=
-    fun n x hx t ht ↦ hTS x hx _ (by
-      rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg ht.1]
-      calc t * (|a n| * ‖v‖) ≤ 1 * (δ * ‖v‖) := by
-            gcongr
-            exacts [ht.2, haδ n]
-        _ = _ := one_mul _)
-  -- the uniform estimate
-  obtain ⟨N, hN⟩ := exists_holderBound_diffQuot_data hTS (hdiff hA'.1) (hdiff hb'.1) (hdiff hc'.1)
-    (hdiff hf'.1) hA1 hb1 hc1 hf1 hu0 hu1 hu2
+  have hVU : ball x₀ (R / 8) ⊆ U := (ball_subset_ball (by linarith)).trans hRU
+  -- the uniform estimate for the difference quotients
   set M := max M₁ (max M₂ M₃)
   obtain ⟨C, hC0, hC⟩ := exists_hessian_holderBound hα hα1 (half_pos hlam) (half_pos hR)
     ((half_le_self hR.le).trans hR1) (fun x hx ↦ hlow x (hTR hx))
     (hA0.mono hTR (le_max_left _ _ : M₁ ≤ M))
     (hb0.mono hTR ((le_max_left _ _).trans (le_max_right _ _) : M₂ ≤ M))
     (hc0.mono hTR ((le_max_right _ _).trans (le_max_right _ _) : M₃ ≤ M))
-  have hu1' : ContDiffOn ℝ 1 u U := h.contDiffOn.of_le (by norm_num)
-  have hsol : ∀ n, IsClassicalSolution (ball x₀ (R / 2)) A b c _
-      (PDEResLib.diffQuot (a n) v u) := fun n ↦
-    (h.mono hRU).diffQuot isOpen_ball hTR fun x hx ↦ by simpa using hseg n x hx 1 (by simp)
-  have hest : ∀ n, HolderBound α (C * max N (N₆ * ‖v‖))
-      (fderiv ℝ (fderiv ℝ (PDEResLib.diffQuot (a n) v u))) (ball x₀ (R / 2 / 2)) := fun n ↦
-    hC _ _ _ (hsol n) ((hN (a n) (ha1 n) (haδ n)).mono subset_rfl (le_max_left _ _)) fun x hx ↦
-      ((hu1.diffQuot (ha1 n) (hdiff hu1') (hseg n)).norm_le x hx).trans (le_max_right _ _)
-  -- the limit
-  have hq : ball x₀ (R / 2 / 2) ⊆ ball x₀ (R / 2) := ball_subset_ball (by linarith)
-  have hs : ball x₀ (R / 8) ⊆ ball x₀ (R / 2) := ball_subset_ball (by linarith)
-  obtain ⟨h1, h2, h3, h4⟩ := contDiffOn_two_of_tendstoUniformlyOn hα (hest 0).nonneg
-    (by positivity : 0 < R / 8) isOpen_ball isOpen_ball
-    (fun x hx ↦ closedBall_subset_ball' (by linarith [mem_ball.1 hx]) :
-      ∀ x ∈ ball x₀ (R / 8), closedBall x (R / 8) ⊆ ball x₀ (R / 2 / 2))
-    (fun n ↦ (hsol n).contDiffOn.mono hq)
-    (fun n y hy z hz ↦ by
-      rw [← dist_eq_norm y z]
-      exact (hest n).norm_sub_le y hy z hz)
-    ((tendstoUniformlyOn_diffQuot hα (hdiff hu1') hu1 ha1 ha0 hseg).mono hq)
-  have hdq : ∀ {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {k : (𝔼 d) → F} {K : ℝ},
-      ContDiffOn ℝ 1 k U → HolderBound α K (fderiv ℝ k) (ball x₀ R) → ∀ x ∈ ball x₀ (R / 2),
-      Tendsto (fun n ↦ PDEResLib.diffQuot (a n) v k x) atTop (𝓝 (fderiv ℝ k x v)) :=
-    fun hk hK x hx ↦
-    (tendstoUniformlyOn_diffQuot hα (hdiff hk) hK ha1 ha0 hseg).tendsto_at hx
-  refine ⟨ball x₀ (R / 8), isOpen_ball, mem_ball_self (by positivity),
-    (contDiffHolderOn_two_iff isOpen_ball hα).2 ⟨h1, fun x hx ↦ ⟨_, (hest 0).nonneg, _,
-      isOpen_ball.mem_nhds hx, fun y hy z hz ↦ by
-        rw [dist_eq_norm]
-        exact h2 y hy z hz⟩⟩, h1, fun x hx ↦ ?_⟩
-  have hxU : U ∈ 𝓝 x := hU.mem_nhds (hRU (hTR (hs hx)))
-  refine tendsto_nhds_unique ?_ (tendsto_diffQuot_data ha0 (hdq hA'.1 hA1 x (hs hx))
-    (hdq hb'.1 hb1 x (hs hx)) (hdq hc'.1 hc1 x (hs hx)) (hdq hf'.1 hf1 x (hs hx))
-    (h.contDiffOn.contDiffAt hxU).continuousAt (hu1c.contDiffAt hxU).continuousAt
-    ((hu1c.continuousOn_fderiv_of_isOpen hU le_rfl).continuousAt hxU))
-  refine Tendsto.congr (fun n ↦ (hsol n).equation x (hs hx)) ?_
-  exact ((tendsto_hessianTrace tendsto_const_nhds (h4.tendsto_at hx)).add
-    (tendsto_apply_apply (h3.tendsto_at hx) tendsto_const_nhds)).add
-      (tendsto_const_nhds.mul (hdq hu1' hu1 x (hs hx)))
+  have key : ∀ v, ContDiffHolderOn 1 α (fun x ↦ fderiv ℝ (fderiv ℝ u) x v) (ball x₀ (R / 8)) := by
+    intro v
+    obtain ⟨N, hN⟩ := exists_holderBound_diffQuot_data_of_segment (T := ball x₀ (R / 2)) (v := v)
+      (hdiff hA'.1) (hdiff hb'.1) (hdiff hc'.1) (hdiff hf'.1) hA1 hb1 hc1 hf1 hu0 hu1 hu2
+    refine contDiffHolderOn_fderiv_apply_of_diffQuot (K := C * max N (N₆ * ‖v‖)) hR hα hα
+      (hu1c.mono hRU) hu2 fun t ht hseg ↦ ?_
+    have hend : ∀ x ∈ ball x₀ (R / 2), x + t • v ∈ ball x₀ R := fun x hx ↦ by
+      simpa only [one_smul] using hseg x hx 1 (by simp)
+    rw [show R / 4 = R / 2 / 2 by ring]
+    refine (hC _ _ _ ((h.mono hRU).diffQuot isOpen_ball hTR hend)
+      ((hN t ht hseg).mono subset_rfl (le_max_left _ _)) fun x hx ↦
+        ((hu1.diffQuot ht (hdiff hu1') hseg).norm_le x hx).trans (le_max_right _ _)).congr
+          fun x hx ↦ ?_
+    have hx' : x ∈ ball x₀ (R / 2) := ball_subset_ball (by linarith) hx
+    exact (fderiv_diffQuot_eventuallyEq hu1' hU (hRU (hTR hx')) (hRU (hend x hx'))).fderiv_eq.symm
+  have hDu : ContDiffHolderOn 2 α (fderiv ℝ u) (ball x₀ (R / 8)) :=
+    (contDiffHolderOn_succ_iff isOpen_ball).2 ⟨(hu1c.mono hVU).differentiableOn one_ne_zero,
+      ContDiffHolderOn.of_clm_apply isOpen_ball key⟩
+  exact ⟨ball x₀ (R / 8), isOpen_ball, mem_ball_self (by positivity),
+    hDu.clm_comp (ContinuousLinearMap.apply ℝ ℝ v) isOpen_ball,
+    (h.mono hVU).fderiv_apply_of_contDiffOn isOpen_ball hDu.1 (hA'.1.mono hVU) (hb'.1.mono hVU)
+      (hc'.1.mono hVU) (hf'.1.mono hVU) v⟩
 
 /-- **Differentiation of the equation.** For coefficients and data in `C^{1,α}_loc`, the directional
 derivatives of a classical solution are in `C^{2,α}_loc`, and they are classical solutions of the

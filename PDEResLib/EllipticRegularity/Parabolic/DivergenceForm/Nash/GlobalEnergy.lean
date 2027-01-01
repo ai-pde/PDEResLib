@@ -2,6 +2,8 @@ import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.DeGiorgi.Energy
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Moser.Composition
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Moser.WeightedPoincare
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Regularity.Cylinder
+import PDEResLib.Toolkit.MeasureTheory.Integrals.Fatou
+import PDEResLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
 /-!
 # Energy inequalities on the whole space
@@ -44,13 +46,8 @@ variable {d : ℕ+}
 /-- The square of the `L²` norm as an integral. -/
 theorem toReal_eLpNorm_two_sq {X G : Type*} [MeasurableSpace X] {μ : Measure X}
     [NormedAddCommGroup G] {f : X → G} (hf : MemLp f 2 μ) :
-    (eLpNorm f 2 μ).toReal ^ 2 = ∫ x, ‖f x‖ ^ 2 ∂μ := by
-  rw [← ENNReal.toReal_pow, eLpNorm_two_sq hf.aestronglyMeasurable,
-    integral_eq_lintegral_of_nonneg_ae (.of_forall fun x ↦ sq_nonneg _)
-      hf.norm.integrable_sq.aestronglyMeasurable]
-  congr 1
-  refine lintegral_congr fun x ↦ ?_
-  rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
+    (eLpNorm f 2 μ).toReal ^ 2 = ∫ x, ‖f x‖ ^ 2 ∂μ :=
+  (L2Convergence.integral_norm_sq_eq_sq_toReal_eLpNorm_two hf).symm
 
 /-- Cutoff functions on the whole space that tend to one with bounded and vanishing gradients. -/
 private theorem exists_cutoff_seq (d : ℕ+) :
@@ -71,44 +68,6 @@ variable {T₀ T₁ lam Lam B : ℝ}
   {b : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
   {u w : ℝ × EuclideanSpace ℝ (Fin d) → ℝ}
   {Du Dw : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ}
-
-/-- The tested field with a weight is integrable. -/
-private theorem integrable_weighted_field {P : ℝ × EuclideanSpace ℝ (Fin d) → ℝ}
-    {R : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} (hw : MemL2H1 T₀ T₁ ⊤ w Dw)
-    {η : EuclideanSpace ℝ (Fin d) → ℝ} (hη : ContDiff ℝ ∞ η) {N N' : ℝ}
-    (hηb : ∀ x, ‖η x‖ ≤ N) (hηD : ∀ x, ‖fderiv ℝ η x‖ ≤ N')
-    (hP : MemLp P 2 (volume.restrict (Ioo T₀ T₁ ×ˢ univ)))
-    (hR : MemLp R 2 (volume.restrict (Ioo T₀ T₁ ×ˢ univ))) :
-    IntegrableOn (fun z ↦ (η z.2 • Dw z + w z • fderiv ℝ η z.2) (R z) + P z * (η z.2 * w z))
-      (Ioo T₀ T₁ ×ˢ univ) := by
-  have hηm : AEStronglyMeasurable (fun z : ℝ × EuclideanSpace ℝ (Fin d) ↦ η z.2)
-      (volume.restrict (Ioo T₀ T₁ ×ˢ univ)) :=
-    (hη.continuous.comp continuous_snd).aestronglyMeasurable
-  have hDηc : Continuous (fderiv ℝ η) := hη.continuous_fderiv (by simp)
-  have i1 : IntegrableOn (fun z ↦ Dw z (R z)) (Ioo T₀ T₁ ×ˢ univ) :=
-    memLp_one_iff_integrable.1 ((ContinuousLinearMap.id ℝ
-      (EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ)).memLp_of_bilin 1 hw.memLp_deriv hR)
-  have i2 : IntegrableOn (fun z ↦ P z * w z) (Ioo T₀ T₁ ×ˢ univ) :=
-    memLp_one_iff_integrable.1 ((ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 1 hP hw.memLp)
-  have i3 : IntegrableOn (fun z ↦ ‖w z‖ * ‖R z‖) (Ioo T₀ T₁ ×ˢ univ) :=
-    memLp_one_iff_integrable.1 ((ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 1 hw.memLp.norm
-      hR.norm)
-  have j1 : IntegrableOn (fun z ↦ w z * fderiv ℝ η z.2 (R z))
-      (Ioo T₀ T₁ ×ˢ univ) := by
-    refine (i3.const_mul N').mono' (hw.memLp.aestronglyMeasurable.mul
-      (isBoundedBilinearMap_apply.continuous.comp_aestronglyMeasurable
-        ((hDηc.comp continuous_snd).aestronglyMeasurable.prodMk hR.aestronglyMeasurable)))
-      (.of_forall fun z ↦ ?_)
-    rw [norm_mul]
-    calc ‖w z‖ * ‖fderiv ℝ η z.2 (R z)‖
-        ≤ ‖w z‖ * (N' * ‖R z‖) := by
-          gcongr
-          exact ContinuousLinearMap.le_of_opNorm_le _ (hηD _) _
-      _ = _ := by ring
-  refine (((Integrable.bdd_mul i1 hηm (.of_forall fun z ↦ hηb z.2)).add j1).add
-    (Integrable.bdd_mul i2 hηm (.of_forall fun z ↦ hηb z.2))).congr (.of_forall fun z ↦ ?_)
-  simp only [Pi.add_apply, add_apply, smul_apply, smul_eq_mul]
-  ring
 
 /-- The limit of the energies as the cutoff functions tend to one. -/
 private theorem tendsto_integral_cutoff {G w : ℝ × EuclideanSpace ℝ (Fin d) → ℝ}
@@ -148,31 +107,6 @@ private theorem tendsto_integral_cutoff {G w : ℝ × EuclideanSpace ℝ (Fin d)
     beta_reduce
     rw [hn, one_mul]
 
-/-- The tested inequality with a cutoff function, on the whole space. -/
-private theorem exists_forall_cutoff_slice_le {P : ℝ × EuclideanSpace ℝ (Fin d) → ℝ}
-    {R : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
-    (hu : MemLp u 2 (volume.restrict (Ioo T₀ T₁ ×ˢ univ)))
-    (hP : MemLp P 2 (volume.restrict (Ioo T₀ T₁ ×ˢ univ)))
-    (hR : MemLp R 2 (volume.restrict (Ioo T₀ T₁ ×ˢ univ)))
-    (heq : ∀ φ : 𝓓(timeCylinder T₀ T₁ (⊤ : Opens (EuclideanSpace ℝ (Fin d))), ℝ), (∀ z, 0 ≤ φ z) →
-      ∫ z in Ioo T₀ T₁ ×ˢ univ,
-        (-(u z * fderiv ℝ φ z (1, 0)) + fderiv ℝ φ z (0, R z) + P z * φ z) ≤ 0)
-    (hw : MemL2H1 T₀ T₁ ⊤ w Dw) (hw0 : ∀ z, 0 ≤ w z) {H : ℝ → ℝ}
-    (hH : ∀ z y, H (u z) + w z * (y - u z) ≤ H y)
-    (hHi : IntegrableOn (fun z ↦ H (u z)) (Ioo T₀ T₁ ×ˢ univ))
-    {ζ : EuclideanSpace ℝ (Fin d) → ℝ} (hζ : ContDiff ℝ ∞ ζ) (hζc : HasCompactSupport ζ)
-    (hζ0 : ∀ x, 0 ≤ ζ x) :
-    IntegrableOn (fun z ↦ (ζ z.2 • Dw z + w z • fderiv ℝ ζ z.2) (R z) + P z * (ζ z.2 * w z))
-      (Ioo T₀ T₁ ×ˢ univ) ∧
-    ∃ S : Set ℝ, (∀ᵐ t ∂volume.restrict (Ioo T₀ T₁), t ∈ S) ∧ S ⊆ Ioo T₀ T₁ ∧
-      ∀ t₁ ∈ S, ∀ t₂ ∈ S, t₁ ≤ t₂ → (∫ x, ζ x * H (u (t₂, x))) +
-        ∫ z in Ioc t₁ t₂ ×ˢ univ, ((ζ z.2 • Dw z + w z • fderiv ℝ ζ z.2) (R z) +
-          P z * (ζ z.2 * w z)) ≤ ∫ x, ζ x * H (u (t₁, x)) := by
-  have h := exists_forall_slice_le (Ω := ⊤) (H := H) hu hP hR heq hw hw0 hH hHi hζ hζc
-    (subset_univ _) hζ0
-  rw [Opens.coe_top, Measure.restrict_univ] at h
-  exact h
-
 /-- **The tested inequality on the whole space for a field and a source**: let `∂ₜu + P − ∇·R ≤ 0`
 on `(T₀, T₁) × ℝᵈ` with square integrable `P` and `R`, let `w ≥ 0` in `L²(H¹)` be a subgradient of
 `H` at `u`, let `H(u)` be integrable, and let `η ≥ 0` be a bounded smooth weight with bounded
@@ -205,14 +139,15 @@ theorem exists_forall_weighted_slice_le_of_field {P : ℝ × EuclideanSpace ℝ 
     rw [Real.norm_of_nonneg (hη0 x)]
     exact hηN x
   have i3 : IntegrableOn (fun z ↦ ‖w z‖ * ‖R z‖) (Ioo T₀ T₁ ×ˢ univ) :=
-    memLp_one_iff_integrable.1 ((ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 1 hw.memLp.norm
-      hR.norm)
+    hw.memLp.norm.integrable_mul hR.norm
   have i4 := integrable_weighted_field hw hη hηb hηD hP hR
   have hsl : ∀ᵐ t ∂volume.restrict (Ioo T₀ T₁), Integrable fun x ↦ H (u (t, x)) := by
     rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict, Measure.restrict_univ] at hHi
     exact hHi.prod_right_ae
-  choose hK S hS hST hle using fun n ↦ exists_forall_cutoff_slice_le hu hP hR heq hw hw0 hH hHi
-    ((hζ n).mul hη) ((hζc n).mul_right) fun x ↦ mul_nonneg (hζI n x).1 (hη0 x)
+  choose hK S hS hST hle using fun n ↦ exists_forall_slice_le (Ω := ⊤) hu hP hR heq hw hw0
+    hH hHi ((hζ n).mul hη) ((hζc n).mul_right) (subset_univ _)
+    fun x ↦ mul_nonneg (hζI n x).1 (hη0 x)
+  rw [Opens.coe_top, Measure.restrict_univ] at hle
   refine ⟨i4, (⋂ n, S n) ∩ {t | Integrable fun x ↦ H (u (t, x))}, ?_,
     fun t ht ↦ hST 0 (mem_iInter.1 ht.1 0), fun t ht ↦ ht.2, fun t₁ h1 t₂ h2 h12 ↦ ?_⟩
   · filter_upwards [ae_all_iff.2 hS, hsl] with t h1 h2
@@ -322,14 +257,10 @@ theorem IsWeakSubsolution.exists_forall_global_sq_sub_le
           max (u z - k) 0) := by
     refine setIntegral_mono_ae_restrict (IntegrableOn.mono_set (hDi.const_mul lam) hsub)
       (hK.mono_set hsub) ?_
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hA.lower] with z hz
-    have h5 := hz (gradOf (Du z))
-    rw [real_inner_comm, inner_gradOf, norm_gradOf] at h5
+    filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hA.ae_mul_sq_le_apply] with z hz
     by_cases h6 : k < u z
-    · rw [indicator_of_mem (show z ∈ {z | k < u z} from h6)]
-      simpa using h5
-    · rw [indicator_of_notMem (show z ∉ {z | k < u z} from h6)]
-      simp
+    · simpa [h6] using hz (Du z)
+    · simp [h6]
   rw [integral_const_mul] at h4
   rw [integral_div, integral_div] at h3
   linarith
@@ -354,10 +285,9 @@ theorem sqrt_posPart_facts {δ : ℝ} (hδ : 0 < δ) (y y' : ℝ) :
   set p := max y 0
   set q := max y' 0
   have hp : 0 ≤ p := le_max_right _ _
-  have hq : 0 ≤ q := le_max_right _ _
   have hs : 0 < √(p ^ 2 + δ ^ 2) := by positivity
   have hs2 : √(p ^ 2 + δ ^ 2) ^ 2 = p ^ 2 + δ ^ 2 := Real.sq_sqrt (by positivity)
-  refine ⟨?_, ?_, ?_, ?_⟩
+  refine ⟨?_, sub_nonneg.2 (Real.le_sqrt_of_sq_le (by nlinarith)), ?_, ?_⟩
   · have h1 : p * q + δ ^ 2 ≤ √(q ^ 2 + δ ^ 2) * √(p ^ 2 + δ ^ 2) := by
       rw [← Real.sqrt_mul (by positivity)]
       refine Real.le_sqrt_of_sq_le ?_
@@ -365,56 +295,20 @@ theorem sqrt_posPart_facts {δ : ℝ} (hδ : 0 < δ) (y y' : ℝ) :
     have h2 : p * (y' - y) ≤ p * (q - p) := by
       rcases le_total y 0 with h3 | h3
       · simp [p, max_eq_right h3]
-      · have h4 : p = y := max_eq_left h3
-        have h5 : y' ≤ q := le_max_left _ _
-        exact mul_le_mul_of_nonneg_left (by linarith) hp
-    have h3 : √(p ^ 2 + δ ^ 2) + p / √(p ^ 2 + δ ^ 2) * (y' - y) ≤ √(q ^ 2 + δ ^ 2) := by
-      rw [div_mul_eq_mul_div, ← sub_nonneg]
-      have e : √(q ^ 2 + δ ^ 2) - (√(p ^ 2 + δ ^ 2) + p * (y' - y) / √(p ^ 2 + δ ^ 2)) =
-          (√(q ^ 2 + δ ^ 2) * √(p ^ 2 + δ ^ 2) - √(p ^ 2 + δ ^ 2) ^ 2 - p * (y' - y)) /
-            √(p ^ 2 + δ ^ 2) := by
-        field_simp
-        ring
-      rw [e, hs2]
-      refine div_nonneg ?_ hs.le
-      nlinarith
+      · rw [show p = y from max_eq_left h3]
+        gcongr
+        exact le_max_left _ _
+    have h3 : p / √(p ^ 2 + δ ^ 2) * (y' - y) ≤ √(q ^ 2 + δ ^ 2) - √(p ^ 2 + δ ^ 2) := by
+      rw [div_mul_eq_mul_div, div_le_iff₀ hs]
+      linarith
     linarith
-  · rw [sub_nonneg]
-    exact Real.le_sqrt_of_sq_le (by nlinarith)
-  · rw [sub_le_iff_le_add]
-    refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
+  · refine sub_le_iff_le_add.2 (Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩)
     nlinarith [mul_nonneg hp hδ.le]
-  · rw [sub_le_iff_le_add]
-    refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
+  · refine sub_le_iff_le_add.2 (Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩)
     have e : ((2 * δ)⁻¹ * p ^ 2 + δ) ^ 2 = ((2 * δ)⁻¹ * p ^ 2) ^ 2 + p ^ 2 + δ ^ 2 := by
       field_simp
       ring
-    rw [e]
     linarith [sq_nonneg ((2 * δ)⁻¹ * p ^ 2)]
-
-/-- The derivative of `s ↦ s / √(s² + δ²)`. -/
-private theorem hasDerivAt_div_sqrt {δ : ℝ} (hδ : 0 < δ) :
-    ContDiff ℝ 1 (fun s : ℝ ↦ s / √(s ^ 2 + δ ^ 2)) ∧
-    ∀ s : ℝ, HasDerivAt (fun s : ℝ ↦ s / √(s ^ 2 + δ ^ 2)) (δ ^ 2 / √(s ^ 2 + δ ^ 2) ^ 3) s ∧
-      0 ≤ δ ^ 2 / √(s ^ 2 + δ ^ 2) ^ 3 ∧ |δ ^ 2 / √(s ^ 2 + δ ^ 2) ^ 3| ≤ δ⁻¹ := by
-  have hpos (s : ℝ) : 0 < s ^ 2 + δ ^ 2 := by positivity
-  refine ⟨contDiff_id.div (((contDiff_id.pow 2).add contDiff_const).sqrt fun s ↦ (hpos s).ne')
-    fun s ↦ (Real.sqrt_pos.2 (hpos s)).ne', fun s ↦ ?_⟩
-  have hs : 0 < √(s ^ 2 + δ ^ 2) := Real.sqrt_pos.2 (hpos s)
-  have hs2 : √(s ^ 2 + δ ^ 2) ^ 2 = s ^ 2 + δ ^ 2 := Real.sq_sqrt (hpos s).le
-  have h0 : 0 ≤ δ ^ 2 / √(s ^ 2 + δ ^ 2) ^ 3 := by positivity
-  refine ⟨?_, h0, ?_⟩
-  · have h1 : HasDerivAt (fun s : ℝ ↦ s ^ 2 + δ ^ 2) (2 * s) s := by
-      simpa using (hasDerivAt_pow 2 s).add_const (δ ^ 2)
-    refine ((hasDerivAt_id s).div (h1.sqrt (hpos s).ne') hs.ne').congr_deriv ?_
-    simp only [id]
-    field_simp
-    rw [hs2]
-    ring
-  · rw [abs_of_nonneg h0]
-    have h1 : δ ≤ √(s ^ 2 + δ ^ 2) := Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg s])
-    calc δ ^ 2 / √(s ^ 2 + δ ^ 2) ^ 3 ≤ δ ^ 2 / δ ^ 3 := by gcongr
-      _ = δ⁻¹ := by field_simp
 
 /-- The integral of `√(u₊² + δ²) − δ` is nonincreasing in time. -/
 theorem IsWeakSubsolution.exists_forall_sqrt_posPart_le (h : IsWeakSubsolution T₀ T₁ ⊤ A 0 0 0 u Du)
@@ -447,40 +341,23 @@ theorem IsWeakSubsolution.exists_forall_sqrt_posPart_le (h : IsWeakSubsolution T
       (.of_forall fun x ↦ (sqrt_posPart_facts hδ _ 0).2.1)]
   refine ENNReal.ofReal_le_ofReal ((le_add_of_nonneg_right ?_).trans h3)
   refine integral_nonneg_of_ae ?_
-  filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hA.lower] with z hz
-  have h5 := hz (gradOf (Du z))
-  rw [real_inner_comm, inner_gradOf] at h5
-  have h6 := (mul_nonneg hA.lam_pos.le (sq_nonneg _)).trans h5
+  filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hA.ae_mul_sq_le_apply] with z hz
+  have h6 := (mul_nonneg hA.lam_pos.le (sq_nonneg _)).trans (hz (Du z))
   by_cases h7 : 0 < u z
-  · rw [indicator_of_mem (show z ∈ {z | 0 < u z} from h7)]
-    simpa using mul_nonneg (hψ' (max (u z) 0)).2.1 h6
-  · rw [indicator_of_notMem (show z ∉ {z | 0 < u z} from h7)]
-    simp
+  · simpa [h7] using mul_nonneg (hψ' (max (u z) 0)).2.1 h6
+  · simp [h7]
 
 /-- The integral of `g₊` as a limit of the integrals of `√(g₊² + δ²) − δ`. -/
 theorem lintegral_ofReal_le_of_forall_sqrt {g : EuclideanSpace ℝ (Fin d) → ℝ}
     (hum : AEMeasurable g volume) {K : ℝ≥0∞} (h : ∀ n : ℕ, ∫⁻ x, ENNReal.ofReal
       (√(max (g x) 0 ^ 2 + (1 / ((n : ℝ) + 1)) ^ 2) - 1 / ((n : ℝ) + 1)) ≤ K) :
     ∫⁻ x, ENNReal.ofReal (g x) ≤ K := by
-  have hlim (y : ℝ) : Tendsto (fun n : ℕ ↦ ENNReal.ofReal
-      (√(max y 0 ^ 2 + (1 / ((n : ℝ) + 1)) ^ 2) - 1 / ((n : ℝ) + 1))) atTop
-      (𝓝 (ENNReal.ofReal y)) := by
-    have h3 : Continuous fun δ : ℝ ↦ ENNReal.ofReal (√(max y 0 ^ 2 + δ ^ 2) - δ) :=
-      ENNReal.continuous_ofReal.comp (by fun_prop)
-    have h4 := (h3.tendsto 0).comp (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero, sub_zero,
-      Real.sqrt_sq (le_max_right y 0), ENNReal.ofReal_max, ENNReal.ofReal_zero,
-      max_eq_left zero_le] at h4
-    exact h4
-  calc ∫⁻ x, ENNReal.ofReal (g x)
-      = ∫⁻ x, liminf (fun n : ℕ ↦ ENNReal.ofReal
-          (√(max (g x) 0 ^ 2 + (1 / ((n : ℝ) + 1)) ^ 2) - 1 / ((n : ℝ) + 1))) atTop :=
-        lintegral_congr fun x ↦ (hlim _).liminf_eq.symm
-    _ ≤ liminf (fun n : ℕ ↦ ∫⁻ x, ENNReal.ofReal
-          (√(max (g x) 0 ^ 2 + (1 / ((n : ℝ) + 1)) ^ 2) - 1 / ((n : ℝ) + 1))) atTop :=
-        lintegral_liminf_le' fun n ↦ ((((hum.max aemeasurable_const).pow_const 2).add_const
-          _).sqrt.sub_const _).ennreal_ofReal
-    _ ≤ K := liminf_le_of_frequently_le' (Eventually.of_forall h).frequently
+  refine lintegral_le_of_tendsto (l := atTop) (fun n ↦ ((((hum.max aemeasurable_const).pow_const
+    2).add_const _).sqrt.sub_const _).ennreal_ofReal) (.of_forall fun x ↦ ?_) (.of_forall h)
+  have h3 : Continuous fun δ : ℝ ↦ ENNReal.ofReal (√(max (g x) 0 ^ 2 + δ ^ 2) - δ) :=
+    ENNReal.continuous_ofReal.comp (by fun_prop)
+  simpa [Function.comp_def, Real.sqrt_sq (le_max_right (g x) 0)] using
+    (h3.tendsto 0).comp (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
 
 /-- **The mass of the positive part is nonincreasing**: for a subsolution of
 `∂ₜu − ∇·(A ∇u) = 0` on `(T₀, T₁) × ℝᵈ`, `∫ u₊(t₂) ≤ ∫ u₊(t₁)` for all times `t₁ ≤ t₂` outside a

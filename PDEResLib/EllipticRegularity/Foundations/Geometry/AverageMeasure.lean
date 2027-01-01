@@ -56,6 +56,12 @@ theorem measure_cyl (z : X) {r : ℝ} (hr : 0 < r) :
     ← ENNReal.ofReal_mul (Real.rpow_nonneg hr.le _), ← Real.rpow_add hr, add_neg_cancel,
     Real.rpow_zero, ENNReal.ofReal_one, one_mul]
 
+/-- Two cylinders with radii `r` and `R`: `μ(Q_R(z)) = (R/r)^𝒬 μ(Q_r(z'))`. -/
+theorem measure_cyl_eq_mul (z z' : X) {r R : ℝ} (hr : 0 < r) (hR : 0 < R) :
+    μ (G.cyl z R) = ENNReal.ofReal ((R / r) ^ G.dim) * μ (G.cyl z' r) := by
+  rw [measure_cyl z hR, measure_cyl z' hr, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
+    ← Real.mul_rpow (by positivity) hr.le, div_mul_cancel₀ _ hr.ne']
+
 /-- Every cylinder of positive radius has positive measure. -/
 theorem measure_cyl_ne_zero (z : X) {r : ℝ} (hr : 0 < r) : μ (G.cyl z r) ≠ 0 := by
   rw [measure_cyl z hr]
@@ -100,20 +106,19 @@ theorem eLpNorm_comp_map {F : Type*} [NormedAddCommGroup F] (s : ℝ≥0∞) (z 
   rw [← (measurePreserving_map z hr hρ).map_eq,
     (G.measurableEmbedding_map z r hr).eLpNorm_map_measure]
 
+/-- Two cylinders with radii `r` and `R`: `μ(Q_r(z'))⁻¹ = (R/r)^𝒬 μ(Q_R(z))⁻¹`. -/
+theorem inv_measure_cyl_eq_mul (z z' : X) {r R : ℝ} (hr : 0 < r) (hR : 0 < R) :
+    (μ (G.cyl z' r))⁻¹ = ENNReal.ofReal ((R / r) ^ G.dim) * (μ (G.cyl z R))⁻¹ := by
+  have h : ENNReal.ofReal ((R / r) ^ G.dim) ≠ 0 := (ENNReal.ofReal_pos.2 (by positivity)).ne'
+  rw [measure_cyl_eq_mul z z' hr hR, ENNReal.mul_inv (Or.inl h) (Or.inl ENNReal.ofReal_ne_top),
+    ← mul_assoc, ENNReal.mul_inv_cancel h ENNReal.ofReal_ne_top, one_mul]
+
 /-- If `Q_ρ(z') ⊆ Q_r(z)`, then the normalized measure of `Q_ρ(z')` is at most `(r/ρ)^𝒬` times that
 of `Q_r(z)`. -/
 theorem avgMeasure_le_of_subset {z z' : X} {r ρ : ℝ} (hρ : 0 < ρ) (hr : 0 < r)
     (h : G.cyl z' ρ ⊆ G.cyl z r) :
     G.avgMeasure z' ρ ≤ ENNReal.ofReal ((r / ρ) ^ G.dim) • G.avgMeasure z r := by
-  have h1 : (μ (G.cyl z' ρ))⁻¹ = ENNReal.ofReal ((r / ρ) ^ G.dim) * (μ (G.cyl z r))⁻¹ := by
-    have hpos : ∀ {t : ℝ}, 0 < t → ENNReal.ofReal (t ^ G.dim) ≠ 0 := fun ht ↦
-      (ENNReal.ofReal_pos.2 (Real.rpow_pos_of_pos ht _)).ne'
-    rw [measure_cyl z' hρ, measure_cyl z hr, ENNReal.mul_inv (.inl (hpos hρ))
-      (.inl ENNReal.ofReal_ne_top), ENNReal.mul_inv (.inl (hpos hr)) (.inl ENNReal.ofReal_ne_top),
-      Real.div_rpow hr.le hρ.le, ENNReal.ofReal_div_of_pos (Real.rpow_pos_of_pos hρ _),
-      div_eq_mul_inv, mul_mul_mul_comm, ENNReal.mul_inv_cancel (hpos hr) ENNReal.ofReal_ne_top,
-      one_mul]
-  rw [avgMeasure, avgMeasure, smul_smul, h1]
+  rw [avgMeasure, avgMeasure, smul_smul, ← inv_measure_cyl_eq_mul z z' hρ hr]
   gcongr
 
 omit [MeasurableSpace X] in
@@ -129,18 +134,6 @@ theorem eLpNorm_smul_measure_le_mul {F : Type*} [NormedAddCommGroup F] {s : ℝ�
         exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using ENNReal.inv_le_one.2 hs)
     _ = _ := ENNReal.rpow_one _
 
-/-- If `Q_ρ(z') ⊆ Q_r(z)` and `ρ ≤ r`, then an average over `Q_ρ(z')` is at most `(r/ρ)^𝒬` times the
-average over `Q_r(z)`, for every exponent `s ≥ 1`. -/
-theorem eLpNorm_avgMeasure_le_of_subset {F : Type*} [NormedAddCommGroup F] {s : ℝ≥0∞} (hs : 1 ≤ s)
-    {z z' : X} {r ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ ≤ r) (h : G.cyl z' ρ ⊆ G.cyl z r) (f : X → F) :
-    eLpNorm f s (G.avgMeasure z' ρ) ≤
-      ENNReal.ofReal ((r / ρ) ^ G.dim) * eLpNorm f s (G.avgMeasure z r) := by
-  have h1 : 1 ≤ ENNReal.ofReal ((r / ρ) ^ G.dim) := by
-    rw [ENNReal.one_le_ofReal]
-    exact Real.one_le_rpow ((one_le_div hρ).2 hρr) G.dim_nonneg
-  exact (eLpNorm_mono_measure f (avgMeasure_le_of_subset hρ (hρ.trans_le hρr) h)).trans
-    (eLpNorm_smul_measure_le_mul hs h1 f _)
-
 /-- The version of `eLpNorm_avgMeasure_le_of_subset` for averages over the intersection with a
 set. -/
 theorem eLpNorm_restrict_avgMeasure_le_of_subset {F : Type*} [NormedAddCommGroup F] {s : ℝ≥0∞}
@@ -154,6 +147,14 @@ theorem eLpNorm_restrict_avgMeasure_le_of_subset {F : Type*} [NormedAddCommGroup
   refine (eLpNorm_mono_measure f ((Measure.restrict_mono Subset.rfl
     (avgMeasure_le_of_subset hρ (hρ.trans_le hρr) h)).trans_eq (Measure.restrict_smul _ _ _))).trans
     (eLpNorm_smul_measure_le_mul hs h1 f _)
+
+/-- If `Q_ρ(z') ⊆ Q_r(z)` and `ρ ≤ r`, then an average over `Q_ρ(z')` is at most `(r/ρ)^𝒬` times the
+average over `Q_r(z)`, for every exponent `s ≥ 1`. -/
+theorem eLpNorm_avgMeasure_le_of_subset {F : Type*} [NormedAddCommGroup F] {s : ℝ≥0∞} (hs : 1 ≤ s)
+    {z z' : X} {r ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ ≤ r) (h : G.cyl z' ρ ⊆ G.cyl z r) (f : X → F) :
+    eLpNorm f s (G.avgMeasure z' ρ) ≤
+      ENNReal.ofReal ((r / ρ) ^ G.dim) * eLpNorm f s (G.avgMeasure z r) := by
+  simpa using eLpNorm_restrict_avgMeasure_le_of_subset hs hρ hρr h univ f
 
 /-- An average over a smaller concentric cylinder is at most `(r/ρ)^𝒬` times the average over the
 larger one, for every exponent `s ≥ 1`. -/

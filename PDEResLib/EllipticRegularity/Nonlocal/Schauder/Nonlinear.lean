@@ -75,18 +75,12 @@ theorem IsNonlocalUpperSub.comp_add_of_abs_sub_le (hσ : 0 < σ) {a : E} {b : �
   refine ⟨h1.1, h1.2.1, fun x hx N hN hxN hNΩ φ hφ hM hφx hφu ↦ ?_⟩
   have h2 := h1.2.2 x hx N hN hxN hNΩ φ hφ hM hφx hφu
   have h3 := isNonlocalAdmissible_piecewise hσ h1.1 hN hxN hφ hM
-  have h5 : IsNonlocalAdmissible σ
-      (fun y ↦ N.piecewise φ (fun x ↦ u (x + a)) (y - a)) (x + a) := by
-    have := IsNonlocalAdmissible.comp_add (a := -a) (x := x + a) hσ.le
-      (by rwa [add_neg_cancel_right])
-    convert this using 2 with y
-    exact congrArg (N.piecewise φ fun x ↦ u (x + a) : E → ℝ) (sub_eq_add_neg y a)
+  set V := N.piecewise φ fun x ↦ u (x + a)
+  have h5 := IsNonlocalAdmissible.comp_add (a := -a) (x := x + a) hσ.le
+    (by rwa [add_neg_cancel_right])
+  simp only [← sub_eq_add_neg] at h5
   have h4 := hT x hx _ h5
-  have e1 : (fun y ↦ N.piecewise φ (fun x ↦ u (x + a)) (y + a - a)) =
-      N.piecewise φ fun x ↦ u (x + a) := by
-    funext y
-    rw [add_sub_cancel_right]
-  rw [e1] at h4
+  simp only [add_sub_cancel_right] at h4
   linarith [(abs_le.1 h4).1]
 
 /-- **Translations of supersolutions**, for operators whose values at `v` and at its translate by
@@ -121,6 +115,23 @@ theorem IsNonlocalLowerSuper.comp_add (hσ : 0 ≤ σ) (hT : IsTranslationInvari
   have h1 := (hu.neg.comp_add hσ hT.neg a hΩ).neg
   simpa using h1
 
+/-- **The equation for the increments** of a solution and for their negatives. -/
+theorem IsNonlocalViscSol.isNonlocalUpperSub_fwdDiff (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2)
+    (hl : 0 ≤ lam) (hlL : lam ≤ Lam) (hI : IsNonlocalElliptic σ lam Lam Ω I)
+    (hT : IsTranslationInvariant I) (hf : ContinuousOn f Ω) (hu : IsNonlocalViscSol σ I f Ω u)
+    {h : E} {Ω' : Set E} (hΩ' : IsOpen Ω') (hsub : Ω' ⊆ Ω) (hΩ : ∀ x ∈ Ω', x + h ∈ Ω) :
+    IsNonlocalUpperSub σ (nonlocalPucciPlus σ lam Lam) (Δ_[h] f) Ω' (Δ_[h] u) ∧
+      IsNonlocalUpperSub σ (nonlocalPucciPlus σ lam Lam) (fun x ↦ -Δ_[h] f x) Ω'
+        fun x ↦ -Δ_[h] u x := by
+  obtain ⟨h1, h2⟩ := isNonlocalViscSol_iff.1 hu
+  have c1 : ContinuousOn (fun x ↦ f (x + h)) Ω' := hf.comp (by fun_prop) hΩ
+  have c2 : ContinuousOn f Ω' := hf.mono hsub
+  have s2 := (h1.mono hsub fun _ _ ↦ le_rfl).sub_isNonlocalLowerSuper hd hσ0 hσ hl hlL
+    (hI.mono hsub) hT hΩ' c2 c1 (h2.comp_add hσ0.le hT h hΩ)
+  refine ⟨(h1.comp_add hσ0.le hT h hΩ).sub_isNonlocalLowerSuper hd hσ0 hσ hl hlL (hI.mono hsub) hT
+    hΩ' c1 c2 (h2.mono hsub fun _ _ ↦ le_rfl), ?_⟩
+  simpa only [fwdDiff, neg_sub] using s2
+
 /-- **The increments of solutions satisfy the extremal inequalities** in every open set `Ω'` with
 `Ω', Ω' + h ⊆ Ω`. -/
 theorem IsNonlocalViscSol.isNonlocalPucci_fwdDiff (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2)
@@ -130,31 +141,14 @@ theorem IsNonlocalViscSol.isNonlocalPucci_fwdDiff (hd : 0 < d) (hσ0 : 0 < σ) (
     (hB : ∀ x ∈ Ω', |f (x + h) - f x| ≤ B) :
     IsNonlocalPucciSub σ lam Lam (fun _ ↦ -B) Ω' (Δ_[h] u) ∧
       IsNonlocalPucciSuper σ lam Lam (fun _ ↦ B) Ω' (Δ_[h] u) := by
-  classical
-  obtain ⟨h1, h2⟩ := isNonlocalViscSol_iff.1 hu
-  have t1 := h1.comp_add hσ0.le hT h hΩ
-  have t2 := h2.comp_add hσ0.le hT h hΩ
-  have r1 := h1.comp_add hσ0.le hT 0 (Ω' := Ω') (fun x hx ↦ by simpa using hsub hx)
-  have r2 := h2.comp_add hσ0.le hT 0 (Ω' := Ω') (fun x hx ↦ by simpa using hsub hx)
-  simp only [add_zero] at r1 r2
-  have c1 : ContinuousOn (fun x ↦ f (x + h)) Ω' := hf.comp (by fun_prop) hΩ
-  have c2 : ContinuousOn f Ω' := hf.mono hsub
+  obtain ⟨s1, s2⟩ := hu.isNonlocalUpperSub_fwdDiff hd hσ0 hσ hl hlL hI hT hf hΩ' hsub hΩ
   have huc : ContinuousOn (Δ_[h] u) Ω' :=
     (hu.1.2.1.comp (by fun_prop) hΩ).sub (hu.1.2.1.mono hsub)
-  have s1 := t1.sub_isNonlocalLowerSuper hd hσ0 hσ hl hlL (hI.mono hsub) hT hΩ' c1 c2 r2
-  have s2 := r1.sub_isNonlocalLowerSuper hd hσ0 hσ hl hlL (hI.mono hsub) hT hΩ' c2 c1 t2
-  have p1 : IsNonlocalPucciSub σ lam Lam (fun x ↦ f (x + h) - f x) Ω' (Δ_[h] u) :=
-    ⟨s1.1, huc, s1.2.2⟩
-  have p2 : IsNonlocalPucciSub σ lam Lam (fun x ↦ f x - f (x + h)) Ω' (fun x ↦ -Δ_[h] u x) := by
-    have e : (fun x ↦ -Δ_[h] u x) = fun x ↦ u x - u (x + h) := by
-      funext x
-      simp only [fwdDiff, neg_sub]
-    rw [e]
-    exact ⟨s2.1, by rw [← e]; exact huc.neg, s2.2.2⟩
-  refine ⟨p1.mono subset_rfl fun x hx ↦ (abs_le.1 (hB x hx)).1, ?_⟩
-  have p3 := p2.neg
-  simp only [neg_neg, neg_sub] at p3
-  exact p3.mono subset_rfl fun x hx ↦ (abs_le.1 (hB x hx)).2
+  have p1 : IsNonlocalPucciSub σ lam Lam (Δ_[h] f) Ω' (Δ_[h] u) := ⟨s1.1, huc, s1.2.2⟩
+  have p2 := IsNonlocalPucciSub.neg (σ := σ) (lam := lam) (Lam := Lam) ⟨s2.1, huc.neg, s2.2.2⟩
+  simp only [neg_neg] at p2
+  exact ⟨p1.mono subset_rfl fun x hx ↦ (abs_le.1 (hB x hx)).1,
+    p2.mono subset_rfl fun x hx ↦ (abs_le.1 (hB x hx)).2⟩
 
 /-- **Hölder regularity of every order below one** for fully nonlinear translation invariant
 equations: if `|u(x) − u(y)| ≤ A |x − y|^α` on `ℝᵈ` and `f` has the Hölder constant `F` in `B_1`,
@@ -184,6 +178,37 @@ theorem exists_abs_sub_le_rpow_of_isNonlocalViscSol (hd : 0 < d) {σ₀ τ₀ : 
     exact hu.isNonlocalPucci_fwdDiff hd (hσ₀.trans_le hσ0) hσ hl.le hlL hI hT hfc isOpen_ball hs hm
       fun x hx ↦ by simpa using hf _ (hm x hx) _ (hs hx)
 
+/-- Second differences of Hölder continuous functions for steps which are not small. -/
+private theorem abs_fwdDiff_two_le_of_le {A t δ : ℝ} (hA : 0 ≤ A) (hα : 0 ≤ α) (hδ : δ ≤ 1)
+    (huA : ∀ x y, |u x - u y| ≤ A * ‖x - y‖ ^ α) (ht : 0 < t) {h : E} (hh : t ≤ ‖h‖)
+    (hh1 : ‖h‖ ≤ 1) (x : E) : |Δ_[h]^[2] u x| ≤ 2 * t⁻¹ ^ 2 * A * ‖h‖ ^ (1 + δ) := by
+  have hh0 : 0 < ‖h‖ := ht.trans_le hh
+  have h1 : 1 ≤ t⁻¹ * ‖h‖ := by rwa [inv_mul_eq_div, one_le_div ht]
+  have h2 : ‖h‖ ^ (2 + α) ≤ ‖h‖ ^ (1 + δ) :=
+    Real.rpow_le_rpow_of_exponent_ge hh0 hh1 (by linarith)
+  calc _ ≤ 2 ^ 1 * (A * ‖h‖ ^ α) := abs_fwdDiff_iter_succ_le_of_holder huA h 1 x
+    _ ≤ 2 ^ 1 * (A * ((t⁻¹ * ‖h‖) ^ 2 * ‖h‖ ^ α)) := by
+        gcongr
+        exact le_mul_of_one_le_left (by positivity) (one_le_pow₀ h1)
+    _ = 2 * t⁻¹ ^ 2 * A * ‖h‖ ^ (2 + α) := by rw [Real.rpow_add hh0, Real.rpow_two]; ring
+    _ ≤ _ := by gcongr
+
+/-- The gain of the Hölder estimate on the ball of radius `t^θ / 16` for the step `t`. -/
+private theorem div_radius_rpow_le {t θ β : ℝ} (ht : 0 < t) (ht1 : 16 * t ^ (1 - θ) ≤ 1) :
+    (t / (t ^ θ / 16)) ^ β ≤ 16 * t ^ ((1 - θ) * min β 1) := by
+  have hq : t / (t ^ θ / 16) = 16 * t ^ (1 - θ) := by
+    rw [Real.rpow_sub ht, Real.rpow_one]
+    field_simp
+  rw [hq]
+  calc _ ≤ (16 * t ^ (1 - θ)) ^ min β 1 :=
+        Real.rpow_le_rpow_of_exponent_ge (by positivity) ht1 (min_le_left _ _)
+    _ = 16 ^ min β 1 * t ^ ((1 - θ) * min β 1) := by
+        rw [Real.mul_rpow (by norm_num) (by positivity), ← Real.rpow_mul ht.le]
+    _ ≤ _ := by
+        gcongr
+        simpa using Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 16)
+          (min_le_right β 1)
+
 /-- **Second differences of order `1 + β`** for fully nonlinear translation invariant equations, if
 `σ₀ + α > 1`. The exponent `β` and the constant are uniform for `σ ∈ [σ₀, 2)`. -/
 theorem exists_abs_fwdDiff_two_le_of_isNonlocalViscSol (hd : 0 < d) {σ₀ : ℝ} (hl : 0 < lam)
@@ -197,17 +222,16 @@ theorem exists_abs_fwdDiff_two_le_of_isNonlocalViscSol (hd : 0 < d) {σ₀ : ℝ
       ∀ h : E, ‖h‖ < 1 / 4 → ∀ x ∈ ball (0 : E) (1 / 4),
         |Δ_[h]^[2] u x| ≤ C * (A + F) * ‖h‖ ^ (1 + β) := by
   obtain ⟨β₀, C₀, hβ₀, hC₀, hol⟩ := exists_holder_isNonlocalPucci_near_far (d := d) hd hl hlL hσ₀
-  set b := min β₀ 1 with hb
-  have hb0 : 0 < b := by positivity
-  have hb1 : b ≤ 1 := min_le_right _ _
+  have hb0 : 0 < min β₀ 1 := by positivity
   -- the exponent of the radius
   set θ := (1 - α) / σ₀ with hθ
   have hθ0 : 0 < θ := div_pos (by linarith) hσ₀
-  have hθ1 : θ < 1 := (div_lt_one hσ₀).2 (by linarith)
-  set δ := (1 - θ) * b / 2 with hδ
-  have hθ2 : 0 < 1 - θ := by linarith
-  have hδ0 : 0 < δ := by positivity
-  have hδ1 : δ ≤ 1 / 2 := by rw [hδ]; nlinarith
+  have hθ1 : 0 < 1 - θ := sub_pos.2 ((div_lt_one hσ₀).2 (by linarith))
+  obtain ⟨δ, hδ⟩ : ∃ δ, (1 - θ) * min β₀ 1 = 2 * δ := ⟨(1 - θ) * min β₀ 1 / 2, by ring⟩
+  have hδ0 : 0 < δ := by linarith [mul_pos hθ1 hb0]
+  have hδ1 : 2 * δ ≤ 1 := by
+    rw [← hδ]
+    exact (mul_le_of_le_one_right hθ1.le (min_le_right _ _)).trans (by linarith)
   obtain ⟨C₁, hC₁, lip⟩ := exists_abs_sub_le_rpow_of_isNonlocalViscSol (d := d) (τ₀ := 1 - δ) hd hl
     hlL hσ₀ (by linarith)
   set t₁ : ℝ := (1 / 32) ^ (1 - θ)⁻¹ with ht₁
@@ -215,119 +239,73 @@ theorem exists_abs_fwdDiff_two_le_of_isNonlocalViscSol (hd : 0 < d) {σ₀ : ℝ
   refine ⟨δ, 2 * t₁⁻¹ ^ 2 + 16 * C₀ * (C₁ + 64), hδ0, by linarith, by positivity,
     fun σ hσ0 hσ A F I f u hA hF hI hT hfc hu huA hf h hh x hx ↦ ?_⟩
   have hσ' : 0 < σ := hσ₀.trans_le hσ0
-  set M := A + F with hM
-  have hM0 : 0 ≤ M := by positivity
-  have hAM : A ≤ M := le_add_of_nonneg_right hF
-  have hFM : F ≤ M := le_add_of_nonneg_left hA
   rcases eq_or_ne h 0 with rfl | h0
-  · have : Δ_[(0 : E)]^[2] u x = 0 := by
-      rw [fwdDiff_iter_succ_apply, add_zero, sub_self]
-    rw [this, abs_zero]
+  · rw [fwdDiff_iter_succ_apply, add_zero, sub_self, abs_zero]
     positivity
   have hh0 := norm_pos_iff.2 h0
   have hh1 : ‖h‖ ≤ 1 := by linarith
-  have hG : ∀ y, |Δ_[h] u y| ≤ A * ‖h‖ ^ α := fun y ↦ by simpa [fwdDiff] using huA (y + h) y
   rcases le_or_gt t₁ ‖h‖ with hlarge | hsmall
-  · -- large steps
-    have h1 : 1 ≤ t₁⁻¹ * ‖h‖ := by rw [inv_mul_eq_div, one_le_div ht₁0]; exact hlarge
-    have h2 : ‖h‖ ^ α ≤ t₁⁻¹ ^ 2 * ‖h‖ ^ (1 + δ) := by
-      calc ‖h‖ ^ α ≤ (t₁⁻¹ * ‖h‖) ^ 2 * ‖h‖ ^ α :=
-            le_mul_of_one_le_left (by positivity) (one_le_pow₀ h1)
-        _ = t₁⁻¹ ^ 2 * ‖h‖ ^ (2 + α) := by
-            rw [mul_pow, Real.rpow_add hh0, Real.rpow_two]; ring
-        _ ≤ _ := by
-            refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-            exact Real.rpow_le_rpow_of_exponent_ge hh0 hh1 (by linarith)
-    have h3 : 0 ≤ 16 * C₀ * (C₁ + 64) * M * ‖h‖ ^ (1 + δ) := by positivity
-    calc _ ≤ 2 ^ 1 * (A * ‖h‖ ^ α) := abs_fwdDiff_iter_succ_le_of_holder huA h 1 x
-      _ ≤ 2 ^ 1 * (M * (t₁⁻¹ ^ 2 * ‖h‖ ^ (1 + δ))) := by gcongr
-      _ = 2 * t₁⁻¹ ^ 2 * M * ‖h‖ ^ (1 + δ) := by ring
-      _ ≤ _ := by linarith
-  · -- small steps
-    have hx' : ‖x‖ < 1 / 4 := by simpa using hx
-    set ρ := ‖h‖ ^ θ / 16 with hρ
-    have hρ0 : 0 < ρ := by positivity
-    have hhθ : ‖h‖ ^ θ ≤ 1 := Real.rpow_le_one hh0.le hh1 hθ0.le
-    have hsplit : ‖h‖ = ‖h‖ ^ (1 - θ) * ‖h‖ ^ θ := by
-      rw [← Real.rpow_add hh0, sub_add_cancel, Real.rpow_one]
-    have h32 : ‖h‖ ^ (1 - θ) < 1 / 32 := by
-      have h1 := Real.rpow_lt_rpow hh0.le hsmall (by linarith : 0 < 1 - θ)
-      rwa [ht₁, ← Real.rpow_mul (by norm_num), inv_mul_cancel₀ (by linarith), Real.rpow_one] at h1
-    have hhρ : ‖h‖ < ρ / 2 := by
-      have hθp : 0 < ‖h‖ ^ θ := by positivity
-      rw [hρ]
-      nlinarith
-    have hsub : ∀ s : ℝ, s ≤ 1 / 4 → ball x s ⊆ ball 0 (1 / 2) := fun s hs y hy ↦ by
-      rw [mem_ball, dist_eq_norm] at hy
-      rw [mem_ball_zero_iff]
-      linarith [norm_sub_norm_le y x]
-    have hs1 : ball (0 : E) (1 / 2) ⊆ ball 0 1 := ball_subset_ball (by norm_num)
-    have hm : ∀ y ∈ ball x (1 / 8 / 2), y + h ∈ ball (0 : E) 1 := fun y hy ↦ by
-      have := hsub _ (by norm_num) hy
-      rw [mem_ball_zero_iff] at this ⊢
-      linarith [norm_add_le y h]
-    obtain ⟨p1, p2⟩ := hu.isNonlocalPucci_fwdDiff hd hσ' hσ hl.le hlL hI hT hfc
-      (Ω' := ball x (1 / 8 / 2)) isOpen_ball ((hsub _ (by norm_num)).trans hs1) hm
-      (B := F * ‖h‖ ^ α) fun y hy ↦ by
-        simpa using hf _ (hm y hy) _ (hs1 (hsub _ (by norm_num) hy))
-    have h1 := hol σ hσ0 hσ (F * ‖h‖ ^ α) (C₁ * M * ‖h‖ ^ (1 - δ)) (A * ‖h‖ ^ α) (1 / 8) ρ (Δ_[h]
-      u) x
-      (by positivity) (by positivity) hρ0 (by rw [hρ]; linarith) p1 p2
-      (fun y hy ↦ lip σ hσ0 hσ α (1 - δ) A F I f u (by linarith) le_rfl (by linarith) hA hF hI hT
-        hfc
-        hu huA hf h hh y (hsub _ (by norm_num) hy)) hG (x + h)
-      (by rwa [mem_ball, dist_eq_norm, add_sub_cancel_left]) x (mem_ball_self (by positivity))
-    rw [dist_eq_norm, add_sub_cancel_left] at h1
-    have hq : ‖h‖ / ρ = 16 * ‖h‖ ^ (1 - θ) := by
-      have hθp : 0 < ‖h‖ ^ θ := by positivity
-      rw [hρ, div_eq_iff (by positivity)]
-      calc ‖h‖ = ‖h‖ ^ (1 - θ) * ‖h‖ ^ θ := hsplit
-        _ = _ := by ring
-    have h2 : (‖h‖ / ρ) ^ β₀ ≤ 16 * ‖h‖ ^ (2 * δ) := by
-      have hq0 : 0 < ‖h‖ / ρ := by positivity
-      calc (‖h‖ / ρ) ^ β₀ ≤ (‖h‖ / ρ) ^ b :=
-            Real.rpow_le_rpow_of_exponent_ge hq0 (by rw [hq]; linarith) (min_le_left _ _)
-        _ = 16 ^ b * ‖h‖ ^ (2 * δ) := by
-            rw [hq, Real.mul_rpow (by norm_num) (by positivity), ← Real.rpow_mul hh0.le]
-            congr 2
-            rw [hδ]; ring
-        _ ≤ 16 * ‖h‖ ^ (2 * δ) := by
-            gcongr
-            simpa using Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 16) hb1
-    have h3 : ρ ^ σ * ‖h‖ ^ α ≤ ‖h‖ ^ (1 - δ) := by
-      calc ρ ^ σ * ‖h‖ ^ α ≤ (‖h‖ ^ θ) ^ σ * ‖h‖ ^ α := by
-            gcongr
-            rw [hρ]
-            linarith [(by positivity : 0 < ‖h‖ ^ θ)]
-        _ = ‖h‖ ^ (θ * σ + α) := by rw [← Real.rpow_mul hh0.le, ← Real.rpow_add hh0]
-        _ ≤ _ := by
-            refine Real.rpow_le_rpow_of_exponent_ge hh0 hh1 ?_
-            have : θ * σ₀ = 1 - α := div_mul_cancel₀ _ hσ₀.ne'
-            nlinarith
+  · refine (abs_fwdDiff_two_le_of_le (δ := δ) hA hα (by linarith) huA ht₁0 hlarge hh1 x).trans ?_
+    have h1 : 2 * t₁⁻¹ ^ 2 * A ≤ (2 * t₁⁻¹ ^ 2 + 16 * C₀ * (C₁ + 64)) * (A + F) :=
+      mul_le_mul (le_add_of_nonneg_right (by positivity)) (le_add_of_nonneg_right hF) hA
+        (by positivity)
+    exact mul_le_mul_of_nonneg_right h1 (by positivity)
+  have hx' : ‖x‖ < 1 / 4 := by simpa using hx
+  have hθp : 0 < ‖h‖ ^ θ := by positivity
+  have hhθ : ‖h‖ ^ θ ≤ 1 := Real.rpow_le_one hh0.le hh1 hθ0.le
+  have h32 : ‖h‖ ^ (1 - θ) < 1 / 32 := by
+    have h1 := Real.rpow_lt_rpow hh0.le hsmall hθ1
+    rwa [ht₁, ← Real.rpow_mul (by norm_num), inv_mul_cancel₀ hθ1.ne', Real.rpow_one] at h1
+  have hhρ : ‖h‖ < ‖h‖ ^ θ / 16 / 2 := by
+    calc ‖h‖ = ‖h‖ ^ (1 - θ) * ‖h‖ ^ θ := by
+          rw [← Real.rpow_add hh0, sub_add_cancel, Real.rpow_one]
+      _ < 1 / 32 * ‖h‖ ^ θ := by gcongr
+      _ = _ := by ring
+  have hsub (s : ℝ) (hs : s ≤ 1 / 4) : ball x s ⊆ ball 0 (1 / 2) :=
+    ball_subset_ball' (by rw [dist_zero_right]; linarith)
+  have hs1 : ball (0 : E) (1 / 2) ⊆ ball 0 1 := ball_subset_ball (by norm_num)
+  have hm (y : E) (hy : y ∈ ball x (1 / 8 / 2)) : y + h ∈ ball (0 : E) 1 := by
+    have := hsub _ (by norm_num) hy
+    rw [mem_ball_zero_iff] at this ⊢
+    linarith [norm_add_le y h]
+  obtain ⟨p1, p2⟩ := hu.isNonlocalPucci_fwdDiff hd hσ' hσ hl.le hlL hI hT hfc
+    (Ω' := ball x (1 / 8 / 2)) isOpen_ball ((hsub _ (by norm_num)).trans hs1) hm
+    (B := F * ‖h‖ ^ α) fun y hy ↦ by
+      simpa using hf _ (hm y hy) _ (hs1 (hsub _ (by norm_num) hy))
+  have h1 := hol σ hσ0 hσ _ (C₁ * (A + F) * ‖h‖ ^ (1 - δ)) (A * ‖h‖ ^ α) (1 / 8) (‖h‖ ^ θ / 16) _ x
+    (by positivity) (by positivity) (by positivity) (by linarith) p1 p2
+    (fun y hy ↦ lip σ hσ0 hσ α (1 - δ) A F I f u (by linarith) le_rfl (by linarith) hA hF hI hT
+      hfc hu huA hf h hh y (hsub _ (by norm_num) hy))
+    (fun y ↦ by simpa [fwdDiff] using huA (y + h) y) (x + h)
+    (by rwa [mem_ball, dist_eq_norm, add_sub_cancel_left]) x
+    (mem_ball_self (by positivity))
+  have h2 := div_radius_rpow_le (θ := θ) (β := β₀) hh0 (by linarith)
+  rw [dist_eq_norm, add_sub_cancel_left] at h1
+  rw [hδ] at h2
+  have h3 : (‖h‖ ^ θ / 16) ^ σ * ‖h‖ ^ α ≤ ‖h‖ ^ (1 - δ) := by
+    have h4 : 1 ≤ θ * σ + α := by
+      linarith [mul_le_mul_of_nonneg_left hσ0 hθ0.le, div_mul_cancel₀ (1 - α) hσ₀.ne']
+    calc _ ≤ (‖h‖ ^ θ) ^ σ * ‖h‖ ^ α := by gcongr; linarith
+      _ = ‖h‖ ^ (θ * σ + α) := by rw [← Real.rpow_mul hh0.le, ← Real.rpow_add hh0]
+      _ ≤ _ := Real.rpow_le_rpow_of_exponent_ge hh0 hh1 (by linarith)
+  have h6 : F + A * (1 / 8) ^ (-σ) ≤ 64 * (A + F) := by
     have h4 : (1 / 8 : ℝ) ^ (-σ) ≤ 64 := by
       calc (1 / 8 : ℝ) ^ (-σ) ≤ (1 / 8) ^ (-2 : ℝ) :=
             Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num) (by linarith)
         _ = 64 := by rw [Real.rpow_neg (by norm_num), Real.rpow_two]; norm_num
-    have h5 : C₁ * M * ‖h‖ ^ (1 - δ) + ρ ^ σ * (F * ‖h‖ ^ α + A * ‖h‖ ^ α * (1 / 8) ^ (-σ)) ≤
-        (C₁ + 64) * M * ‖h‖ ^ (1 - δ) := by
-      have h6 : F + A * (1 / 8) ^ (-σ) ≤ 64 * M := by
-        have := mul_le_mul_of_nonneg_left h4 hA
-        rw [hM]
-        linarith
-      calc _ = C₁ * M * ‖h‖ ^ (1 - δ) + (F + A * (1 / 8) ^ (-σ)) * (ρ ^ σ * ‖h‖ ^ α) := by ring
-        _ ≤ C₁ * M * ‖h‖ ^ (1 - δ) + 64 * M * ‖h‖ ^ (1 - δ) := by gcongr
-        _ = _ := by ring
-    have h7 : 0 ≤ 2 * t₁⁻¹ ^ 2 * M * ‖h‖ ^ (1 + δ) := by positivity
-    calc |Δ_[h]^[2] u x| = |Δ_[h] u (x + h) - Δ_[h] u x| := by
-          rw [fwdDiff_iter_succ_apply, Function.iterate_one]
-      _ ≤ _ := h1
-      _ ≤ C₀ * (16 * ‖h‖ ^ (2 * δ)) * ((C₁ + 64) * M * ‖h‖ ^ (1 - δ)) := by gcongr
-      _ = 16 * C₀ * (C₁ + 64) * M * (‖h‖ ^ (2 * δ) * ‖h‖ ^ (1 - δ)) := by ring
-      _ = 16 * C₀ * (C₁ + 64) * M * ‖h‖ ^ (1 + δ) := by
-          rw [← Real.rpow_add hh0]
-          congr 2
-          ring
-      _ ≤ _ := by linarith
+    linarith [mul_le_mul_of_nonneg_left h4 hA]
+  rw [fwdDiff_iter_succ_apply, Function.iterate_one]
+  calc _ ≤ _ := h1
+    _ = C₀ * (‖h‖ / (‖h‖ ^ θ / 16)) ^ β₀ * (C₁ * (A + F) * ‖h‖ ^ (1 - δ) +
+          (F + A * (1 / 8) ^ (-σ)) * ((‖h‖ ^ θ / 16) ^ σ * ‖h‖ ^ α)) := by ring
+    _ ≤ C₀ * (16 * ‖h‖ ^ (2 * δ)) *
+          (C₁ * (A + F) * ‖h‖ ^ (1 - δ) + 64 * (A + F) * ‖h‖ ^ (1 - δ)) := by gcongr
+    _ = 16 * C₀ * (C₁ + 64) * (A + F) * ‖h‖ ^ (1 + δ) := by
+        rw [show 1 + δ = 2 * δ + (1 - δ) by ring, Real.rpow_add hh0]
+        ring
+    _ ≤ _ := by
+        gcongr
+        exact le_add_of_nonneg_left (by positivity)
 
 /-- **`C^{1,β}` regularity for fully nonlinear translation invariant equations**, if
 `σ₀ + α > 1`: a viscosity solution which is bounded by `A` and Hölder continuous on `ℝᵈ` is
@@ -353,14 +331,13 @@ theorem exists_fderiv_holder_of_isNonlocalViscSol (hd : 0 < d) {σ₀ : ℝ} (hl
   have hA : 0 ≤ A := (abs_nonneg _).trans (huA 0)
   obtain ⟨e1, e2⟩ := h2 u 0 A (C₁ * (A + F)) hA (by positivity) (fun y _ ↦ huA y)
     (h1 σ hσ0 hσ A F I f u hA hF hI hT hfc hu huh hf)
+  have hle : C₂ * (A + C₁ * (A + F)) ≤ C₂ * (1 + C₁) * (A + F) := by
+    linarith [mul_nonneg hC₂.le hF]
   rw [div_div, show (4 : ℝ) * 8 = 32 by norm_num] at e1 e2
-  refine ⟨fun x hx ↦ ⟨(e1 x hx).1, (e1 x hx).2.trans ?_⟩, fun x hx y hy ↦
+  refine ⟨fun x hx ↦ ⟨(e1 x hx).1, (e1 x hx).2.trans hle⟩, fun x hx y hy ↦
     (e2 x hx y hy).trans ?_⟩
-  · have : 0 ≤ C₂ * F := by positivity
-    linarith
-  · rw [add_sub_cancel_left]
-    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-    have : 0 ≤ C₂ * (A + F) := by positivity
-    linarith
+  rw [add_sub_cancel_left]
+  refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+  linarith [mul_nonneg hC₂.le hA, mul_nonneg hC₂.le hF]
 
 end EllipticRegularity

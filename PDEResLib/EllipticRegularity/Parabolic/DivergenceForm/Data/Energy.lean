@@ -11,8 +11,6 @@ the square integrals of `(u − k)₊` and of its gradient.
 
 ## Main results
 
-* `le_mul_exp_of_forall_le_add_integral_add`: **Grönwall's inequality** with a source, for integral
-  inequalities that hold outside a null set of times.
 * `IsWeakSubsolution.exists_forall_truncation_le`: the energy inequality with data.
 * `IsWeakSubsolution.truncation_bounds`: the bounds for zero initial value.
 
@@ -30,55 +28,6 @@ noncomputable section
 namespace EllipticRegularity.Parabolic
 
 open PDEResLib
-
-/-- **Grönwall's inequality with a source**, for an integral inequality that holds outside a null
-set of times. -/
-theorem le_mul_exp_of_forall_le_add_integral_add {T₀ T₁ K : ℝ} {S : Set ℝ} {y m : ℝ → ℝ}
-    (hK : 0 ≤ K) (hS : ∀ᵐ t ∂volume.restrict (Ioo T₀ T₁), t ∈ S) (hST : S ⊆ Ioo T₀ T₁)
-    (hyi : IntegrableOn y (Ioo T₀ T₁)) (hmi : IntegrableOn m (Ioo T₀ T₁))
-    (h : ∀ t₁ ∈ S, ∀ t₂ ∈ S, t₁ ≤ t₂ →
-      y t₂ ≤ y t₁ + (∫ t in Ioc t₁ t₂, m t) + K * ∫ t in Ioc t₁ t₂, y t)
-    (hy0 : ∀ t, 0 ≤ y t) (hm0 : ∀ t, 0 ≤ m t) :
-    ∀ t₁ ∈ S, ∀ t₂ ∈ S, t₁ ≤ t₂ →
-      y t₂ ≤ (y t₁ + ∫ t in Ioo T₀ T₁, m t) * Real.exp (K * (t₂ - t₁)) := by
-  -- the remaining source is added to the function
-  set M : ℝ → ℝ := fun t ↦ ∫ s in Ioo t T₁, m s with hM
-  have hM0 (t) : 0 ≤ M t := integral_nonneg hm0
-  have hMle {t : ℝ} (ht : T₀ ≤ t) : M t ≤ ∫ t in Ioo T₀ T₁, m t :=
-    setIntegral_mono_set hmi (.of_forall hm0) (.of_forall (Ioo_subset_Ioo_left ht))
-  have hManti : AntitoneOn M (Ioo T₀ T₁) := fun s hs t _ hst ↦
-    setIntegral_mono_set (hmi.mono_set (Ioo_subset_Ioo_left hs.1.le)) (.of_forall hm0)
-      (.of_forall (Ioo_subset_Ioo_left hst))
-  have hMi : IntegrableOn M (Ioo T₀ T₁) := by
-    refine Integrable.of_bound (aemeasurable_restrict_of_antitoneOn measurableSet_Ioo
-      hManti).aestronglyMeasurable (∫ t in Ioo T₀ T₁, m t) ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
-    rw [Real.norm_of_nonneg (hM0 t)]
-    exact hMle ht.1.le
-  have hMadd {t₁ t₂ : ℝ} (h1 : t₁ ∈ S) (h2 : t₂ ∈ S) (h12 : t₁ ≤ t₂) :
-      M t₁ = (∫ t in Ioc t₁ t₂, m t) + M t₂ := by
-    rw [hM]
-    beta_reduce
-    rw [← Ioc_union_Ioo_eq_Ioo h12 (hST h2).2, setIntegral_union
-      (disjoint_left.2 fun t (ht : t ∈ Ioc t₁ t₂) (ht' : t ∈ Ioo t₂ T₁) ↦
-        absurd ht'.1 (not_lt.2 ht.2)) measurableSet_Ioo]
-    · exact hmi.mono_set fun t ht ↦ ⟨(hST h1).1.trans ht.1, ht.2.trans_lt (hST h2).2⟩
-    · exact hmi.mono_set (Ioo_subset_Ioo_left (hST h2).1.le)
-  intro t₁ h1 t₂ h2 h12
-  have key := le_mul_exp_of_forall_le_add_integral (y := fun t ↦ y t + M t) hK hS hST
-    (hyi.add hMi) (fun t₁ h1 t₂ h2 h12 ↦ ?_) (fun t ↦ add_nonneg (hy0 t) (hM0 t)) t₁ h1 t₂ h2 h12
-  · refine ((le_add_of_nonneg_right (hM0 t₂)).trans key).trans ?_
-    gcongr
-    exact hMle (hST h1).1.le
-  · have hsub : Ioc t₁ t₂ ⊆ Ioo T₀ T₁ := fun t ht ↦
-      ⟨(hST h1).1.trans ht.1, ht.2.trans_lt (hST h2).2⟩
-    have h3 : ∫ t in Ioc t₁ t₂, y t ≤ ∫ t in Ioc t₁ t₂, (y t + M t) :=
-      setIntegral_mono (hyi.mono_set hsub) ((hyi.add hMi).mono_set hsub)
-        fun t ↦ le_add_of_nonneg_right (hM0 t)
-    have h4 := h t₁ h1 t₂ h2 h12
-    have h5 := mul_le_mul_of_nonneg_left h3 hK
-    have h6 := hMadd h1 h2 h12
-    linarith
 
 variable {d : ℕ+} {T₀ T₁ lam Lam B k : ℝ}
   {A : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)}
@@ -122,30 +71,19 @@ private theorem tested_field_ge {E : Type*} [NormedAddCommGroup E] [InnerProduct
     (hV : lam * ‖ℓ‖ ^ 2 ≤ ℓ V) (hβ : ‖β‖ ≤ B) (hw : 0 ≤ w) :
     lam * ‖ℓ‖ ^ 2 - (2 / lam * ‖Φ‖ ^ 2 + 2 * (|f| * w)) - 2 * B ^ 2 / lam * w ^ 2 ≤
       2 * (ℓ (V - Φ) + (ℓ β - f) * w) := by
-  have h1 : ℓ Φ ≤ lam / 4 * ‖ℓ‖ ^ 2 + ‖Φ‖ ^ 2 / lam := by
-    refine ((le_abs_self _).trans (ℓ.le_opNorm Φ)).trans ?_
-    have e : lam / 4 * ‖ℓ‖ ^ 2 + ‖Φ‖ ^ 2 / lam - ‖ℓ‖ * ‖Φ‖ =
-        (lam * ‖ℓ‖ - 2 * ‖Φ‖) ^ 2 / (4 * lam) := by
+  -- Young's inequality
+  have hY (y : ℝ) : ‖ℓ‖ * y ≤ lam / 4 * ‖ℓ‖ ^ 2 + y ^ 2 / lam := by
+    have e : lam / 4 * ‖ℓ‖ ^ 2 + y ^ 2 / lam - ‖ℓ‖ * y = (lam * ‖ℓ‖ - 2 * y) ^ 2 / (4 * lam) := by
       field_simp
       ring
-    have : 0 ≤ (lam * ‖ℓ‖ - 2 * ‖Φ‖) ^ 2 / (4 * lam) := by positivity
-    linarith
-  have h2 : -(lam / 4 * ‖ℓ‖ ^ 2 + B ^ 2 * w ^ 2 / lam) ≤ ℓ β * w := by
-    have h3 : |ℓ β * w| ≤ ‖ℓ‖ * B * w := by
-      rw [abs_mul, abs_of_nonneg hw]
-      gcongr
-      exact (ℓ.le_opNorm β).trans (by gcongr)
-    have e : lam / 4 * ‖ℓ‖ ^ 2 + B ^ 2 * w ^ 2 / lam - ‖ℓ‖ * B * w =
-        (lam * ‖ℓ‖ - 2 * (B * w)) ^ 2 / (4 * lam) := by
-      field_simp
-      ring
-    have : 0 ≤ (lam * ‖ℓ‖ - 2 * (B * w)) ^ 2 / (4 * lam) := by positivity
-    linarith [(abs_le.1 h3).1]
-  have h4 : f * w ≤ |f| * w := mul_le_mul_of_nonneg_right (le_abs_self f) hw
-  have e1 : 2 / lam * ‖Φ‖ ^ 2 = 2 * (‖Φ‖ ^ 2 / lam) := by ring
-  have e2 : 2 * B ^ 2 / lam * w ^ 2 = 2 * (B ^ 2 * w ^ 2 / lam) := by ring
-  rw [map_sub, e1, e2]
-  linarith
+    rw [← sub_nonneg, e]
+    positivity
+  have h1 : ℓ Φ ≤ ‖ℓ‖ * ‖Φ‖ := (le_abs_self _).trans (ℓ.le_opNorm Φ)
+  have h2 : -ℓ β * w ≤ ‖ℓ‖ * B * w :=
+    mul_le_mul_of_nonneg_right ((neg_le_abs _).trans ((ℓ.le_opNorm β).trans (by gcongr))) hw
+  have h3 : f * w ≤ |f| * w := mul_le_mul_of_nonneg_right (le_abs_self f) hw
+  rw [map_sub]
+  linear_combination 2 * hV + 2 * h1 + 2 * hY ‖Φ‖ + 2 * h2 + 2 * hY (B * w) + 2 * h3
 
 /-- The weak formulation of a subsolution on the whole space, in terms of the field
 `A ∇u − F` and the source `b·∇u − f`. -/
@@ -200,14 +138,12 @@ theorem IsWeakSubsolution.exists_forall_truncation_le (h : IsWeakSubsolution T�
         (Du z (b z) - f z) * max (u z - k) 0) := by
     refine setIntegral_mono_ae_restrict (IntegrableOn.mono_set (((hDi.const_mul lam).sub hsi).sub
       (hi.const_mul _)) hsub) (IntegrableOn.mono_set (hK.const_mul 2) hsub) ?_
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hA.lower,
+    filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hA.ae_mul_sq_le_apply,
       ae_restrict_of_ae_restrict_of_subset hsub hA.drift_le] with z hz hz'
     by_cases h6 : k < u z
-    · have h5 := hz (gradOf (Du z))
-      rw [real_inner_comm, inner_gradOf, norm_gradOf] at h5
-      rw [energySource, indicator_of_mem (show z ∈ {z | k < u z} from h6),
+    · rw [energySource, indicator_of_mem (show z ∈ {z | k < u z} from h6),
         indicator_of_mem (show z ∈ {z | k < u z} from h6)]
-      exact tested_field_ge hlam h5 hz' (le_max_right _ _)
+      exact tested_field_ge hlam (hz (Du z)) hz' (le_max_right _ _)
     · rw [energySource, indicator_of_notMem (show z ∉ {z | k < u z} from h6),
         indicator_of_notMem (show z ∉ {z | k < u z} from h6),
         max_eq_right (by linarith [not_lt.1 h6])]
@@ -223,26 +159,13 @@ theorem IsWeakSubsolution.exists_forall_truncation_le (h : IsWeakSubsolution T�
   rw [integral_div, integral_div] at h3
   linarith
 
-/-- The end of an interval is a limit of points of a subset of full measure. -/
-private theorem right_mem_closure {T₀ T₁ : ℝ} (hT : T₀ < T₁) {S : Set ℝ}
-    (hS : ∀ᵐ t ∂volume.restrict (Ioo T₀ T₁), t ∈ S) : T₁ ∈ closure S := by
-  refine Metric.mem_closure_iff.2 fun ε hε ↦ ?_
-  have h2 : (ae (volume.restrict (Ioo (max T₀ (T₁ - ε)) T₁))).NeBot := by
-    rw [ae_neBot, Ne, Measure.restrict_eq_zero, Real.volume_Ioo, ENNReal.ofReal_eq_zero, not_le,
-      sub_pos]
-    exact max_lt hT (by linarith)
-  obtain ⟨t, ht1, ht2⟩ := ((ae_restrict_of_ae_restrict_of_subset
-    (Ioo_subset_Ioo_left (le_max_left T₀ (T₁ - ε))) hS).and
-      (ae_restrict_mem measurableSet_Ioo)).exists
-  refine ⟨t, ht1, ?_⟩
-  rw [Real.dist_eq, abs_of_pos (sub_pos.2 ht2.2)]
-  linarith [(le_max_right T₀ (T₁ - ε)).trans_lt ht2.1]
-
-/-- The start of an interval is a limit of points of a subset of full measure. -/
-private theorem left_mem_closure {T₀ T₁ : ℝ} (hT : T₀ < T₁) {S : Set ℝ}
-    (hS : ∀ᵐ t ∂volume.restrict (Ioo T₀ T₁), t ∈ S) : T₀ ∈ closure S :=
-  mem_closure_iff_clusterPt.2 ((neBot_nhds_inf_ae hT).mono
-    (inf_le_inf_left _ (le_principal_iff.2 hS)))
+/-- A subset of full measure of an interval is dense in the closed interval. -/
+private theorem Icc_subset_closure {T₀ T₁ : ℝ} (hT : T₀ < T₁) {S : Set ℝ}
+    (hS : ∀ᵐ t ∂volume.restrict (Ioo T₀ T₁), t ∈ S) : Icc T₀ T₁ ⊆ closure S := by
+  have h := Measure.dense_of_ae ((ae_restrict_iff' measurableSet_Ioo).1 hS)
+  rw [← closure_Ioo hT.ne]
+  exact closure_minimal ((h.open_subset_closure_inter isOpen_Ioo).trans
+    (closure_mono fun t ht ↦ ht.2 ht.1)) isClosed_closure
 
 /-- The bounds that follow from an energy inequality with a source, when the initial energy
 vanishes. -/
@@ -300,8 +223,10 @@ private theorem bounds_of_energy {T₀ T₁ lam K : ℝ} {S : Set ℝ} {y m g : 
     have h9 := mul_le_mul_of_nonneg_left h5 hlam.le
     have h10 := hy0 t
     linarith
-  obtain ⟨a, ha, ha'⟩ := mem_closure_iff_seq_limit.1 (left_mem_closure hT hS)
-  obtain ⟨c, hc, hc'⟩ := mem_closure_iff_seq_limit.1 (right_mem_closure hT hS)
+  obtain ⟨a, ha, ha'⟩ := mem_closure_iff_seq_limit.1
+    (Icc_subset_closure hT hS (left_mem_Icc.2 hT.le))
+  obtain ⟨c, hc, hc'⟩ := mem_closure_iff_seq_limit.1
+    (Icc_subset_closure hT hS (right_mem_Icc.2 hT.le))
   have h1 := ((aecover_Ioo_of_Ioc (μ := volume) ha' hc').integral_tendsto_of_countably_generated
     hgi).const_mul lam
   refine le_of_tendsto' h1 fun n ↦ ?_
@@ -317,6 +242,12 @@ theorem setIntegral_prod_univ {s : Set ℝ} {g : ℝ × EuclideanSpace ℝ (Fin 
   refine ⟨hg.integral_prod_left, ?_⟩
   rw [Measure.volume_eq_prod, ← Measure.prod_restrict, Measure.restrict_univ, integral_prod _ hg]
 
+/-- `(y − k)₊² ≤ y²` for `k ≥ 0`. -/
+theorem posPart_sub_sq_le (hk : 0 ≤ k) (y : ℝ) : max (y - k) 0 ^ 2 ≤ y ^ 2 := by
+  refine sq_le_sq.2 ?_
+  rw [abs_of_nonneg (le_max_right _ _)]
+  exact max_le ((sub_le_self _ hk).trans (le_abs_self _)) (abs_nonneg _)
+
 /-- The energy of the truncations tends to zero at the initial time for zero initial value. -/
 theorem HasInitialValue.tendsto_integral_posPart (h : HasInitialValue T₀ T₁ ⊤ u 0)
     (hu : MemLp u 2 (volume.restrict (Ioo T₀ T₁ ×ˢ univ))) (hk : 0 ≤ k) :
@@ -327,27 +258,13 @@ theorem HasInitialValue.tendsto_integral_posPart (h : HasInitialValue T₀ T₁ 
   have h1 : Tendsto (fun t ↦ eLpNorm (fun x ↦ u (t, x)) 2 volume)
       (𝓝 T₀ ⊓ ae (volume.restrict (Ioo T₀ T₁))) (𝓝 0) := by
     simpa [HasInitialValue] using h
-  have h2 := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h1
-  have h3 := h2.pow 2
-  rw [ENNReal.toReal_zero, zero_pow two_ne_zero] at h3
-  refine squeeze_zero' (.of_forall fun t ↦ integral_nonneg fun x ↦ sq_nonneg _) ?_ h3
+  have h2 := ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h1).pow 2
+  rw [ENNReal.toReal_zero, zero_pow two_ne_zero] at h2
+  refine squeeze_zero' (.of_forall fun t ↦ integral_nonneg fun x ↦ sq_nonneg _) ?_ h2
   filter_upwards [hslice.filter_mono inf_le_right] with t ht
-  have e : (eLpNorm (fun x ↦ u (t, x)) 2 volume).toReal ^ 2 = ∫ x, u (t, x) ^ 2 := by
-    rw [← ENNReal.toReal_pow, eLpNorm_two_sq ht.aestronglyMeasurable,
-      integral_eq_lintegral_of_nonneg_ae (.of_forall fun x ↦ sq_nonneg _)
-        (ht.aestronglyMeasurable.pow 2)]
-    congr 1
-    refine lintegral_congr fun x ↦ ?_
-    rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs, sq_abs]
-  rw [Function.comp_apply, e]
-  refine integral_mono_of_nonneg (.of_forall fun x ↦ sq_nonneg _) ht.integrable_sq
-    (.of_forall fun x ↦ ?_)
-  beta_reduce
-  rcases le_total (u (t, x)) k with h4 | h4
-  · rw [max_eq_right (sub_nonpos.2 h4), zero_pow two_ne_zero]
-    exact sq_nonneg _
-  · rw [max_eq_left (sub_nonneg.2 h4)]
-    exact pow_le_pow_left₀ (sub_nonneg.2 h4) (sub_le_self _ hk) 2
+  rw [Function.comp_apply, ← L2Convergence.integral_sq_eq_sq_toReal_eLpNorm_two ht]
+  exact integral_mono_of_nonneg (.of_forall fun x ↦ sq_nonneg _) ht.integrable_sq
+    (.of_forall fun x ↦ posPart_sub_sq_le hk _)
 
 /-- **The energy estimate with data** for the truncations `(u − k)₊`, `k ≥ 0`, of a subsolution on
 the whole space with initial value zero. -/

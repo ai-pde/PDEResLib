@@ -52,71 +52,41 @@ theorem abs_sub_parabPoly_le_of_holder {α K T R : ℝ} (hα : 0 < α)
   have hK := hH.nonneg
   set δ := parabolicDist y (t, 0) with hδ
   have hδ0 : 0 ≤ δ := parabolicDist_nonneg _ _
-  have hxδ : ‖y.2‖ ≤ δ := by
-    rw [← dist_zero_right]
-    exact le_max_right _ _
-  have htδ : |y.1 - t| ≤ δ ^ 2 := abs_sub_le_sq_parabolicDist y (t, 0)
-  have hxR : ‖y.2‖ < R := mem_ball_zero_iff.1 hy.2
-  have h0R : (0 : 𝔼 d) ∈ ball (0 : 𝔼 d) R := mem_ball_self ((norm_nonneg _).trans_lt hxR)
-  have hpow : δ ^ (2 + α) = δ ^ α * δ ^ 2 := by
-    rw [add_comm, Real.rpow_add_of_nonneg hδ0 hα.le zero_le_two, Real.rpow_two]
-  have htT : t ∈ Ioo T 0 := ⟨hy.1.1.trans_le hyt, ht0⟩
+  have h0R : (0 : 𝔼 d) ∈ ball (0 : 𝔼 d) R := mem_ball_self (dist_nonneg.trans_lt (mem_ball.1 hy.2))
+  have hI : Icc y.1 t ⊆ Ioo T 0 := Icc_subset_Ioo hy.1.1 ht0
+  have htT : t ∈ Ioo T 0 := hI (right_mem_Icc.2 hyt)
   -- the expansion in space at the time `t`
   have h1 : |u (t, y.2) - quadPoly 0 (u (t, 0)) (spaceFDeriv u (t, 0))
       (spaceFDeriv (spaceFDeriv u) (t, 0)) y.2| ≤ K * δ ^ (2 + α) := by
-    have hC : ContDiffOn ℝ 2 (fun x ↦ u (t, x)) (ball 0 R) := fun x hx ↦
-      (hs (t, x) ⟨htT, hx⟩).contDiffWithinAt
-    have h2 := norm_sub_taylor_two_le (z := 0) (r := ‖y.2‖) (ω := K * δ ^ α) isOpen_ball hC
-      (closedBall_subset_ball hxR) (fun x hx ↦ by
-        have h3 := hH.norm_sub_le (t, x) ⟨htT, closedBall_subset_ball hxR hx⟩ (t, 0) ⟨htT, h0R⟩
-        refine h3.trans ?_
-        change K * parabolicDist (t, x) (t, 0) ^ α ≤ _
-        have h4 : parabolicDist (t, x) (t, (0 : 𝔼 d)) = ‖x‖ := by simp [parabolicDist]
-        rw [h4]
-        rw [mem_closedBall_zero_iff] at hx
-        gcongr
-        exact hx.trans hxδ) (y := y.2) (by simp)
-    rw [Real.norm_eq_abs, smul_eq_mul] at h2
-    refine h2.trans ?_
-    rw [hpow, mul_assoc]
+    refine (abs_sub_taylor_two_le_of_holderBound (v := fun x ↦ u (t, x)) hα.le
+      (fun x hx ↦ (hs (t, x) ⟨htT, hx⟩).contDiffWithinAt)
+      ((hH.slice t).mono (fun x hx ↦ ⟨htT, hx⟩) le_rfl) hy.2).trans ?_
     gcongr
+    exact (dist_eq_norm y.2 0).symm.trans_le (le_max_right _ _)
   -- the expansion in time
   have h2 : |u y - u (t, y.2) - timeDeriv u (t, 0) * (y.1 - t)| ≤ K * δ ^ (2 + α) := by
-    have h3 : ∀ s ∈ Icc y.1 t, HasDerivWithinAt (fun s ↦ u (s, y.2) - timeDeriv u (t, 0) * s)
-        (timeDeriv u (s, y.2) - timeDeriv u (t, 0)) (Icc y.1 t) s := fun s hs' ↦ by
-      have h4 := (ht (s, y.2) ⟨⟨hy.1.1.trans_le hs'.1, hs'.2.trans_lt ht0⟩, hy.2⟩).hasDerivAt
-      have h5 := h4.sub ((hasDerivAt_id s).const_mul (timeDeriv u (t, 0)))
-      rw [mul_one] at h5
-      exact h5.hasDerivWithinAt
-    have h4 := (convex_Icc y.1 t).norm_image_sub_le_of_norm_hasDerivWithin_le (C := K * δ ^ α) h3
-      (fun s hs' ↦ by
-        have h5 := hτ.norm_sub_le (s, y.2) ⟨⟨hy.1.1.trans_le hs'.1, hs'.2.trans_lt ht0⟩, hy.2⟩
-          (t, 0) ⟨htT, h0R⟩
-        refine h5.trans ?_
+    have h4 := (convex_Icc y.1 t).norm_image_sub_le_of_norm_hasDerivWithin_le (C := K * δ ^ α)
+      (f := fun s ↦ u (s, y.2) - s * timeDeriv u (t, 0))
+      (fun s hs' ↦ ((ht (s, y.2) ⟨hI hs', hy.2⟩).hasDerivAt.sub
+        ((hasDerivAt_id s).mul_const (timeDeriv u (t, 0)))).hasDerivWithinAt) (fun s hs' ↦ by
+        rw [one_mul]
+        refine (hτ.norm_sub_le (s, y.2) ⟨hI hs', hy.2⟩ (t, 0) ⟨htT, h0R⟩).trans ?_
         change K * parabolicDist (s, y.2) (t, 0) ^ α ≤ _
-        have h6 : parabolicDist (s, y.2) (t, 0) ≤ δ := by
-          refine max_le_max (Real.sqrt_le_sqrt ?_) le_rfl
-          rw [abs_of_nonpos (by linarith [hs'.2]), abs_of_nonpos (by linarith)]
-          linarith [hs'.1]
+        have h6 : parabolicDist (s, y.2) (t, 0) ≤ δ :=
+          max_le_max (Real.sqrt_le_sqrt (Real.dist_right_le_of_mem_uIcc (Icc_subset_uIcc hs')))
+            le_rfl
         have h7 := parabolicDist_nonneg (s, y.2) (t, 0)
         gcongr) (right_mem_Icc.2 hyt) (left_mem_Icc.2 hyt)
     rw [Real.norm_eq_abs, Real.norm_eq_abs] at h4
-    have h5 : u y - u (t, y.2) - timeDeriv u (t, 0) * (y.1 - t) =
-        u (y.1, y.2) - timeDeriv u (t, 0) * y.1 - (u (t, y.2) - timeDeriv u (t, 0) * t) := by ring
-    rw [h5]
+    rw [show u y - u (t, y.2) - timeDeriv u (t, 0) * (y.1 - t) =
+      u (y.1, y.2) - y.1 * timeDeriv u (t, 0) - (u (t, y.2) - t * timeDeriv u (t, 0)) by ring]
     refine h4.trans ?_
-    rw [hpow, ← mul_assoc]
+    rw [add_comm 2 α, Real.rpow_add_of_nonneg hδ0 hα.le zero_le_two, Real.rpow_two, ← mul_assoc]
     gcongr
-  have h3 : u y - parabPoly (t, 0) (u (t, 0)) (spaceFDeriv u (t, 0))
-      (spaceFDeriv (spaceFDeriv u) (t, 0)) (timeDeriv u (t, 0)) y =
-      (u y - u (t, y.2) - timeDeriv u (t, 0) * (y.1 - t)) +
-        (u (t, y.2) - quadPoly 0 (u (t, 0)) (spaceFDeriv u (t, 0))
-          (spaceFDeriv (spaceFDeriv u) (t, 0)) y.2) := by
-    simp only [parabPoly]
-    ring
-  rw [h3]
-  refine (abs_add_le _ _).trans ?_
-  linarith
+    exact abs_sub_le_sq_parabolicDist y (t, 0)
+  rw [parabPoly]
+  rw [abs_le] at h1 h2 ⊢
+  constructor <;> linarith
 
 /-- The parabolic distances of convergent sequences converge. -/
 theorem tendsto_parabolicDist {f g : ℕ → ℝ × 𝔼 d} {y z : ℝ × 𝔼 d} (hf : Tendsto f atTop (𝓝 y))
@@ -137,45 +107,51 @@ theorem abs_sub_parabPoly_le_of_tendsto {α K' : ℝ} (hα : 0 < α) (hu : Conti
         K' * parabolicDist y (t k, 0) ^ (2 + α))
     {y : ℝ × 𝔼 d} (hy : y ∈ Ioc (-(1 / 2)) 0 ×ˢ ball (0 : 𝔼 d) (1 / 4)) :
     |u y - parabPoly 0 (u 0) l₀ B₀ a₀ y| ≤ K' * parabolicDist y 0 ^ (2 + α) := by
-  have hcyl : ∀ y : ℝ × 𝔼 d, y ∈ Ioc (-(1 / 2)) 0 ×ˢ ball (0 : 𝔼 d) (1 / 4) →
-      y ∈ cylinder (0 : ℝ × 𝔼 d) 1 := fun y hy ↦ by
-    refine ⟨⟨?_, hy.1.2⟩, ball_subset_ball (by norm_num) hy.2⟩
-    have := hy.1.1
-    simp only [Prod.fst_zero, one_pow]
-    linarith
+  have hcyl : Ioc (-(1 / 2)) 0 ×ˢ ball (0 : 𝔼 d) (1 / 4) ⊆ cylinder (0 : ℝ × 𝔼 d) 1 :=
+    prod_mono (Ioc_subset_Ioc_left (by norm_num)) (ball_subset_ball (by norm_num))
   let q : ℕ → ℝ × 𝔼 d := fun k ↦ (min y.1 (t k), y.2)
   have hqlim : Tendsto q atTop (𝓝 y) := by
-    have h1 : Tendsto (fun k ↦ min y.1 (t k)) atTop (𝓝 (min y.1 0)) :=
-      tendsto_const_nhds.min htn
+    have h1 := (tendsto_const_nhds (x := y.1)).min htn
     rw [min_eq_left hy.1.2] at h1
     exact h1.prodMk_nhds tendsto_const_nhds
   have hqD : ∀ k, q k ∈ Ioo (-(1 / 2)) 0 ×ˢ ball (0 : 𝔼 d) (1 / 4) := fun k ↦
     ⟨⟨lt_min hy.1.1 (ht k).1, (min_le_right _ _).trans_lt (ht k).2⟩, hy.2⟩
   have hzlim : Tendsto (fun k ↦ (t k, (0 : 𝔼 d))) atTop (𝓝 0) :=
     htn.prodMk_nhds tendsto_const_nhds
-  have hin : ∀ z ∈ Ioo (-(1 / 2)) 0 ×ˢ ball (0 : 𝔼 d) (1 / 4),
-      z ∈ cylinder (0 : ℝ × 𝔼 d) 1 := fun z hz ↦ hcyl z ⟨Ioo_subset_Ioc_self hz.1, hz.2⟩
-  have h1 : Tendsto (fun k ↦ u (q k)) atTop (𝓝 (u y)) :=
-    (hu y (hcyl y hy)).tendsto.comp
-      (tendsto_nhdsWithin_iff.2 ⟨hqlim, Eventually.of_forall fun k ↦ hin _ (hqD k)⟩)
+  have hulim : ∀ {p : ℕ → ℝ × 𝔼 d} {z}, z ∈ Ioc (-(1 / 2)) 0 ×ˢ ball (0 : 𝔼 d) (1 / 4) →
+      (∀ k, p k ∈ Ioo (-(1 / 2)) 0 ×ˢ ball (0 : 𝔼 d) (1 / 4)) → Tendsto p atTop (𝓝 z) →
+      Tendsto (fun k ↦ u (p k)) atTop (𝓝 (u z)) := fun hz hp h ↦
+    (hu _ (hcyl hz)).tendsto.comp (tendsto_nhdsWithin_iff.2
+      ⟨h, Eventually.of_forall fun k ↦ hcyl (prod_mono_left Ioo_subset_Ioc_self (hp k))⟩)
+  have h0 : (0 : 𝔼 d) ∈ ball (0 : 𝔼 d) (1 / 4) := mem_ball_self (by norm_num)
   have h2 : Tendsto (fun k ↦ u (t k, 0)) atTop (𝓝 (u 0)) :=
-    (hu 0 (hcyl 0 ⟨⟨by norm_num, le_rfl⟩, mem_ball_self (by norm_num)⟩)).tendsto.comp
-      (tendsto_nhdsWithin_iff.2 ⟨hzlim, Eventually.of_forall fun k ↦
-        hin _ ⟨ht k, mem_ball_self (by norm_num)⟩⟩)
+    hulim ⟨⟨by norm_num, le_rfl⟩, h0⟩ (fun k ↦ ⟨ht k, h0⟩) hzlim
   have hly : Tendsto (fun k ↦ l k y.2) atTop (𝓝 (l₀ y.2)) :=
     ((ContinuousLinearMap.apply ℝ ℝ y.2).continuous.tendsto _).comp hl
   have h3 : Tendsto (fun k ↦ parabPoly (t k, 0) (u (t k, 0)) (l k) (B k)
       (a k) (q k)) atTop (𝓝 (parabPoly 0 (u 0) l₀ B₀ a₀ y)) := by
-    have h4 := (((h2.add hly).add ((hB y.2 y.2).const_mul (1 / 2))).add
-      (ha.mul (((continuous_fst.tendsto _).comp hqlim).sub htn)))
-    refine (h4.congr fun k ↦ ?_).trans_eq ?_
-    · simp only [parabPoly, quadPoly, sub_zero, q, Function.comp_apply]
-    · simp only [parabPoly, quadPoly, sub_zero, Prod.fst_zero, Prod.snd_zero]
-  have h4 : Tendsto (fun k ↦ K' * parabolicDist (q k) (t k, 0) ^ (2 + α)) atTop
-      (𝓝 (K' * parabolicDist y 0 ^ (2 + α))) := by
-    exact ((tendsto_parabolicDist hqlim hzlim).rpow_const (Or.inr (by linarith))).const_mul K'
-  exact le_of_tendsto_of_tendsto' (h1.sub h3).abs h4 fun k ↦
-    hexp k (q k) (hqD k) (min_le_right _ _)
+    simp only [parabPoly, quadPoly, sub_zero, q, Prod.fst_zero, Prod.snd_zero]
+    have h4 := ha.mul (hqlim.fst_nhds.sub htn)
+    rw [sub_zero] at h4
+    exact ((h2.add hly).add ((hB y.2 y.2).const_mul (1 / 2))).add h4
+  exact le_of_tendsto_of_tendsto' ((hulim hy hqD hqlim).sub h3).abs
+    (((tendsto_parabolicDist hqlim hzlim).rpow_const (Or.inr (by linarith))).const_mul K')
+    fun k ↦ hexp k (q k) (hqD k) (min_le_right _ _)
+
+/-- Three bounded sequences in proper spaces have a common convergent subsequence. -/
+private theorem exists_subseq_tendsto_of_norm_le {V W Z : Type*} [NormedAddCommGroup V]
+    [ProperSpace V] [NormedAddCommGroup W] [ProperSpace W] [NormedAddCommGroup Z] [ProperSpace Z]
+    {x : ℕ → V} {y : ℕ → W} {z : ℕ → Z} {K : ℝ} (h : ∀ n, ‖x n‖ ≤ K ∧ ‖y n‖ ≤ K ∧ ‖z n‖ ≤ K) :
+    ∃ x' y' z', ∃ n : ℕ → ℕ, StrictMono n ∧ ‖x'‖ ≤ K ∧ ‖y'‖ ≤ K ∧ ‖z'‖ ≤ K ∧
+      Tendsto (fun k ↦ x (n k)) atTop (𝓝 x') ∧ Tendsto (fun k ↦ y (n k)) atTop (𝓝 y') ∧
+      Tendsto (fun k ↦ z (n k)) atTop (𝓝 z') := by
+  have hmem : ∀ p : V × W × Z, p ∈ closedBall 0 K ↔ ‖p.1‖ ≤ K ∧ ‖p.2.1‖ ≤ K ∧ ‖p.2.2‖ ≤ K := by
+    simp [Prod.norm_def]
+  obtain ⟨⟨x', y', z'⟩, hp, n, hn, hlim⟩ := (isCompact_closedBall (0 : V × W × Z) K).tendsto_subseq
+    (x := fun n ↦ (x n, y n, z n)) fun n ↦ (hmem _).2 (h n)
+  obtain ⟨h1, h2, h3⟩ := (hmem _).1 hp
+  exact ⟨x', y', z', n, hn, h1, h2, h3, hlim.fst_nhds, hlim.snd_nhds.fst_nhds,
+    hlim.snd_nhds.snd_nhds⟩
 
 /-- **Limits of expansions at the final time.** If `u` has expansions of parabolic degree two at the
 points `(t, 0)`, `t < 0`, with bounded coefficients and uniform errors, then it has an expansion at
@@ -194,53 +170,19 @@ theorem exists_parabPoly_limit {α K K' : ℝ} (hα : 0 < α) {F : Matrix (Fin d
       |a'| ≤ K ∧ ∀ y ∈ Ioc (-(1 / 2)) 0 ×ˢ ball (0 : 𝔼 d) (1 / 4),
         |u y - parabPoly 0 (u 0) l' B' a' y| ≤ K' * parabolicDist y 0 ^ (2 + α) := by
   -- the polynomials at the points `(tₙ, 0)`
-  let t : ℕ → ℝ := fun n ↦ -(1 / 4 * (1 / ((n : ℝ) + 1)))
-  have ht0 : ∀ n, t n < 0 := fun n ↦ neg_neg_iff_pos.2 (by positivity)
-  have ht1 : ∀ n, -(1 / 2) < t n := fun n ↦ by
-    have h1 : 1 / ((n : ℝ) + 1) ≤ 1 := by
-      rw [div_le_one (by positivity)]
-      linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
-    simp only [t]
-    linarith
-  have htlim : Tendsto t atTop (𝓝 0) := by
-    have h1 := ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (1 / 4)).neg
-    rwa [mul_zero, neg_zero] at h1
-  have htI : ∀ n, t n ∈ Ioo (-(1 / 2) : ℝ) 0 := fun n ↦ ⟨ht1 n, ht0 n⟩
-  let X := ((𝔼 d) →L[ℝ] ℝ) × ((𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ) × ℝ
-  let p : ℕ → X := fun n ↦ (l (t n), B (t n), a (t n))
+  obtain ⟨t, -, htI, htlim⟩ := exists_seq_strictMono_tendsto' (by norm_num : -(1 / 2) < (0 : ℝ))
   have : ProperSpace ((𝔼 d) →L[ℝ] ℝ) := FiniteDimensional.proper_real ((𝔼 d) →L[ℝ] ℝ)
   have : ProperSpace ((𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ) :=
     FiniteDimensional.proper_real ((𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ)
-  have hpb : ∀ n, p n ∈ closedBall (0 : X) K := fun n ↦ by
-    obtain ⟨h1, h2, h3⟩ := hbd (t n) (htI n)
-    rw [mem_closedBall, Prod.dist_eq, Prod.dist_eq]
-    refine max_le ?_ (max_le ?_ ?_)
-    · exact (dist_zero_right _).trans_le h1
-    · exact (dist_zero_right (B (t n))).trans_le h2
-    · exact (dist_zero_right _).trans_le h3
-  obtain ⟨⟨l', B', a'⟩, hpK, n, hn, hlim⟩ := (isCompact_closedBall (0 : X) K).tendsto_subseq hpb
-  have hl' : Tendsto (fun k ↦ l (t (n k))) atTop (𝓝 l') :=
-    (continuous_fst.tendsto _).comp hlim
-  have hB' : Tendsto (fun k ↦ B (t (n k))) atTop (𝓝 B') :=
-    ((continuous_fst.comp continuous_snd).tendsto _).comp hlim
-  have ha' : Tendsto (fun k ↦ a (t (n k))) atTop (𝓝 a') :=
-    ((continuous_snd.comp continuous_snd).tendsto _).comp hlim
-  have htn : Tendsto (fun k ↦ t (n k)) atTop (𝓝 0) := htlim.comp hn.tendsto_atTop
-  rw [mem_closedBall, Prod.dist_eq, Prod.dist_eq] at hpK
+  obtain ⟨l', B', a', n, hn, hl1, hB1, ha1, hl', hB', ha'⟩ := exists_subseq_tendsto_of_norm_le
+    (x := fun n ↦ l (t n)) (y := fun n ↦ B (t n)) (z := fun n ↦ a (t n)) fun n ↦ hbd (t n) (htI n)
   have hBapp : ∀ v w, Tendsto (fun k ↦ B (t (n k)) v w) atTop (𝓝 (B' v w)) := fun v w ↦
     ((ContinuousLinearMap.apply ℝ ℝ w).continuous.tendsto _).comp
       (((ContinuousLinearMap.apply ℝ ((𝔼 d) →L[ℝ] ℝ) v).continuous.tendsto _).comp hB')
-  refine ⟨l', B', a', fun v w ↦ ?_, ?_, ?_, ?_, ?_, fun y hy ↦ ?_⟩
-  · exact tendsto_nhds_unique (hBapp v w) ((hBapp w v).congr fun k ↦ hB _ (htI (n k)) w v)
-  · exact tendsto_nhds_unique ((hF.tendsto _).comp hB')
-      (ha'.congr fun k ↦ (hFB _ (htI (n k))).symm)
-  · exact (dist_zero_right l').symm.trans_le ((le_max_left _ _).trans hpK)
-  · exact (dist_zero_right B').symm.trans_le
-      (((le_max_left _ _).trans (le_max_right _ _)).trans hpK)
-  · exact (dist_zero_right a').symm.trans_le
-      (((le_max_right _ _).trans (le_max_right _ _)).trans hpK)
-  · exact abs_sub_parabPoly_le_of_tendsto hα hu (fun k ↦ htI (n k)) htn hl' hBapp ha'
-      (fun k ↦ hexp _ (htI (n k))) hy
+  exact ⟨l', B', a', apply_comm_of_tendsto (fun k ↦ hB _ (htI (n k))) hB',
+    tendsto_nhds_unique ((hF.tendsto _).comp hB') (ha'.congr fun k ↦ (hFB _ (htI (n k))).symm),
+    hl1, hB1, ha1, fun y hy ↦ abs_sub_parabPoly_le_of_tendsto hα hu (fun k ↦ htI (n k))
+      (htlim.comp hn.tendsto_atTop) hl' hBapp ha' (fun k ↦ hexp _ (htI (n k))) hy⟩
 
 /-- **The expansion at the final time.** The solutions of `F(D²u) − ∂ₜu = 0` in the unit cylinder
 are approximated at the origin, which is a point at the final time, by a polynomial of parabolic
@@ -289,16 +231,10 @@ theorem exists_parabPoly_at_final_time (hd : 0 < d) (hl : 0 < lam) (hlL : lam �
   have hle : K ≤ 2 * K := by linarith [hH'.nonneg]
   have hzD : ∀ t ∈ Ioo (-(1 / 2) : ℝ) 0, (t, (0 : 𝔼 d)) ∈ D := fun t ht ↦
     ⟨ht, mem_ball_self (by norm_num)⟩
-  have hFc : Continuous fun Q : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ ↦ F (symmMatrix Q) :=
-    continuous_iff_continuousAt.2 fun Q ↦ by
-      rw [ContinuousAt, tendsto_iff_dist_tendsto_zero]
-      have h1 : Continuous fun Q' : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ ↦ Lam * d * dist Q' Q := by fun_prop
-      refine squeeze_zero (fun _ ↦ dist_nonneg) (fun Q' ↦ ?_) (h1.tendsto' Q 0 (by simp))
-      exact (hF.abs_sub_le hl.le hlL Q' Q).trans_eq
-        (congrArg (Lam * d * ·) (dist_eq_norm Q' Q).symm)
   exact exists_parabPoly_limit (l := fun t ↦ spaceFDeriv u (t, 0))
-    (B := fun t ↦ spaceFDeriv (spaceFDeriv u) (t, 0)) (a := fun t ↦ timeDeriv u (t, 0)) hα hFc
-    hu.sub.1 (fun t ht ↦ ⟨(hD.norm_le _ (hDsub (hzD t ht))).trans (by linarith),
+    (B := fun t ↦ spaceFDeriv (spaceFDeriv u) (t, 0)) (a := fun t ↦ timeDeriv u (t, 0)) hα
+    (hF.continuous_comp_symmMatrix hl.le hlL) hu.sub.1
+    (fun t ht ↦ ⟨(hD.norm_le _ (hDsub (hzD t ht))).trans (by linarith),
       (hH'.norm_le _ (hzD t ht)).trans hle, (hτ'.norm_le _ (hzD t ht)).trans hle⟩)
     (fun t ht v w ↦ ((hreg _ (hzD t ht)).1.isSymmSndFDerivAt (by simp)) v w)
     (fun t ht ↦ by
@@ -329,100 +265,47 @@ theorem exists_parabolic_improvement (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ 
   obtain ⟨θ, hθ, hθ2, hθK⟩ : ∃ θ : ℝ, 0 < θ ∧ θ < 1 / 4 ∧
       K * θ ^ (2 + α₀) ≤ 1 / 3 * θ ^ (2 + α) :=
     exists_mul_rpow_le_mul_rpow (by linarith) K (by norm_num) (by norm_num)
-  rw [one_div_mul_eq_div] at hθK
-  by_contra hcon
-  have h0 : (0 : ℝ × 𝔼 d) ∈ cylinder (0 : ℝ × 𝔼 d) 1 := mem_cylinder_self 0 one_pos
-  have hbad : ∀ k : ℕ, ∃ (G : Matrix (Fin d) (Fin d) ℝ → ℝ × (𝔼 d) → ℝ) (u : ℝ × (𝔼 d) → ℝ),
-      IsConcaveOperator lam Lam G (cylinder 0 1) ∧ G 0 0 = 0 ∧
-      IsParabolicOperatorSolution G (cylinder 0 1) u ∧
-      (∀ z ∈ cylinder (0 : ℝ × 𝔼 d) 1, |u z| ≤ 1) ∧
-      (∀ z ∈ cylinder (0 : ℝ × 𝔼 d) 1, ∀ Q,
-        |G (symmMatrix Q) z - G (symmMatrix Q) 0| ≤ 1 / ((k : ℝ) + 1) * (1 + ‖Q‖)) ∧
-      ¬∃ c l B a, (∀ v w, B v w = B w v) ∧ G (symmMatrix B) 0 = a ∧ |c| ≤ K + 1 ∧ ‖l‖ ≤ K + 1 ∧
-        ‖B‖ ≤ K + 1 ∧ |a| ≤ K + 1 ∧ ∀ y ∈ closedCylinder (0 : ℝ × 𝔼 d) θ,
-          |u y - parabPoly 0 c l B a y| ≤ θ ^ (2 + α) := fun k ↦ by
-    by_contra h
-    push Not at h
-    exact hcon ⟨θ, 1 / ((k : ℝ) + 1), hθ, hθ2, by positivity,
-      fun G u h1 h2 h3 h4 h5 ↦ h G u h1 h2 h3 h4 h5⟩
-  choose Gs us hGs hG0 hus hu1 hosc hno using hbad
-  -- the limits
-  obtain ⟨n, hn, F, hF, hF00, hFc, hFlim⟩ := exists_subseq_tendsto_operator hl.le hlL
-    (fun k ↦ (hGs k).elliptic 0 h0) hG0 (fun k ↦ (hGs k).concave 0 h0)
-  obtain ⟨m, hm, u, hulim⟩ := exists_subseq_tendsto_parabolicSolution hd hl hlL
-    (fun k ↦ (hGs (n k)).elliptic) (fun k ↦ hus (n k))
-    (fun k ↦ (hGs (n k)).continuousOn 0 Matrix.isSymm_zero) (fun k z hz ↦ by
-      have h1 := hosc (n k) z hz 0
-      rw [symmMatrix_zero, hG0, sub_zero, ContinuousLinearMap.opNorm_zero, add_zero, mul_one] at h1
-      refine h1.trans ?_
-      rw [div_le_one (by positivity)]
-      linarith [(Nat.cast_nonneg (n k) : (0 : ℝ) ≤ n k)]) (fun k ↦ hu1 (n k))
-  have hnm : StrictMono (n ∘ m) := hn.comp hm
-  have hFlim' : ∀ M : Matrix (Fin d) (Fin d) ℝ, M.IsSymm →
-      Tendsto (fun k ↦ Gs (n (m k)) M 0) atTop (𝓝 (F M)) := fun M hM ↦
-    (hFlim M hM).comp hm.tendsto_atTop
-  have hGlim : ∀ M : Matrix (Fin d) (Fin d) ℝ, M.IsSymm → TendstoLocallyUniformlyOn
-      (fun k ↦ Gs (n (m k)) M) (fun _ ↦ F M) atTop (cylinder 0 1) := fun M hM ↦ by
-    obtain ⟨Q, rfl⟩ := exists_symmMatrix_eq hM
-    refine TendstoUniformlyOn.tendstoLocallyUniformlyOn ?_
-    rw [Metric.tendstoUniformlyOn_iff]
-    intro ε hε
-    have h1 : Tendsto (fun k ↦ 1 / (((n ∘ m) k : ℕ) + 1 : ℝ) * (1 + ‖Q‖)) atTop (𝓝 0) := by
-      simpa using (tendsto_one_div_add_atTop_nhds_zero_nat.comp hnm.tendsto_atTop).mul_const
-        (1 + ‖Q‖)
-    filter_upwards [h1.eventually (gt_mem_nhds (half_pos hε)),
-      (hFlim' _ hM).eventually (ball_mem_nhds _ (half_pos hε))] with k hk1 hk2 z hz
-    rw [Real.dist_eq] at hk2
-    rw [dist_comm, Real.dist_eq]
-    refine (abs_sub_le _ (Gs (n (m k)) (symmMatrix Q) 0) _).trans_lt ?_
-    linarith [(hosc (n (m k)) z hz Q).trans_lt hk1]
-  have hu : IsParabolicOperatorSolution (fun M _ ↦ F M) (cylinder 0 1) u :=
-    IsParabolicOperatorSolution.of_tendsto hlL (isPastOpen_cylinder 0 1)
-      (fun k ↦ (hGs (n (m k))).elliptic) hGlim (fun _ _ ↦ continuousOn_const)
-      (fun k ↦ hus (n (m k))) hulim
-  have hub : ∀ z ∈ cylinder (0 : ℝ × 𝔼 d) 1, |u z| ≤ 1 := fun z hz ↦
-    le_of_tendsto' (hulim.tendsto_at hz).abs fun k ↦ hu1 (n (m k)) z hz
-  obtain ⟨l, B, a, hB, hFB, hl1, hB1, ha1, hrem⟩ := hT F u hF hFc hF00 hu hub
+  by_contra! hcon
+  choose Gs us hGs hG0 hus hu1 hosc hno using fun k : ℕ ↦
+    hcon θ (1 / ((k : ℝ) + 1)) hθ hθ2 (by positivity)
+  obtain ⟨n, F, u, hF, hF0, hFc, hu, hub, hFlim, hulim⟩ :=
+    exists_limit_isParabolicOperatorSolution hd hl hlL hGs hG0 hus hu1 hosc
+  obtain ⟨l, B, a, hB, hFB, hl1, hB1, ha1, hrem⟩ := hT F u hF hFc hF0 hu hub
   -- the comparison with the limit
-  set η := θ ^ (2 + α) / 3 with hη
+  set η := 1 / 3 * θ ^ (2 + α) with hη
   have hη0 : 0 < η := by positivity
-  have hsub : closedCylinder (0 : ℝ × 𝔼 d) θ ⊆ cylinder 0 1 :=
-    closedCylinder_subset_cylinder 0 hθ.le (by linarith)
   have hunif := Metric.tendstoUniformlyOn_iff.1
     ((tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact
-      (isCompact_closedCylinder 0 θ)).1 (hulim.mono hsub)) η hη0
-  have hsmall := (hFB ▸ hFlim' _ (isSymm_symmMatrix B)).eventually
+      (isCompact_closedCylinder 0 θ)).1
+        (hulim.mono (closedCylinder_subset_cylinder 0 hθ.le (by linarith)))) η hη0
+  have hsmall := (hFB ▸ hFlim _ (isSymm_symmMatrix B)).eventually
     (Metric.ball_mem_nhds a (by positivity : 0 < min 1 η))
   obtain ⟨k, hk1, hk2⟩ := (hunif.and hsmall).exists
-  set k' := n (m k)
   rw [Real.dist_eq, lt_min_iff] at hk2
-  refine hno k' ⟨u 0, l, B, _, hB, rfl, by linarith [hub 0 h0], by linarith, by linarith, ?_,
-    fun y hy ↦ ?_⟩
-  · have h1 := abs_sub_abs_le_abs_sub (Gs k' (symmMatrix B) 0) a
-    linarith [hk2.1]
-  · have hθsq : θ ^ 2 ≤ 1 := pow_le_one₀ hθ.le (by linarith)
-    have hθ4 : θ ^ 2 < 1 / 2 := by nlinarith
-    have hy1 := hy.1.1
-    have hy2 := hy.1.2
-    simp only [Prod.fst_zero] at hy1 hy2
-    have h1 := hk1 y hy
-    have h2 := hrem y ⟨⟨by linarith, hy2⟩, closedBall_subset_ball hθ2 hy.2⟩
-    have h3 : K * parabolicDist y 0 ^ (2 + α₀) ≤ K * θ ^ (2 + α₀) := by
-      have h4 := parabolicDist_le_of_mem_closedCylinder hθ.le hy
-      have h5 := parabolicDist_nonneg y 0
-      gcongr
-    have h4 : parabPoly 0 (u 0) l B (Gs k' (symmMatrix B) 0) y =
-        parabPoly 0 (u 0) l B a y + (Gs k' (symmMatrix B) 0 - a) * y.1 := by
-      simp only [parabPoly, Prod.fst_zero, sub_zero]
-      ring
-    have h5 : |(Gs k' (symmMatrix B) 0 - a) * y.1| ≤ η := by
-      have h6 : |y.1| ≤ 1 := abs_le.2 ⟨by linarith, by linarith⟩
-      rw [abs_mul]
-      exact (mul_le_of_le_one_right (abs_nonneg _) h6).trans hk2.2.le
-    rw [Real.dist_eq] at h1
-    rw [h4]
-    rw [abs_le] at h2 h5 ⊢
-    rw [abs_lt] at h1
-    constructor <;> linarith
+  obtain ⟨y, hy, hyu⟩ := hno (n k) (u 0) l B _ hB rfl
+    (by linarith [hub 0 (mem_cylinder_self 0 one_pos)]) (by linarith) (by linarith)
+    (by linarith [hk2.1, abs_sub_abs_le_abs_sub (Gs (n k) (symmMatrix B) 0) a])
+  refine hyu.not_ge ?_
+  have hθsq : θ ^ 2 < 1 / 2 := by nlinarith
+  have hy1 : 0 - θ ^ 2 ≤ y.1 := hy.1.1
+  have hy2 : y.1 ≤ 0 := hy.1.2
+  have h1 := hk1 y hy
+  have h2 := hrem y ⟨⟨by linarith, hy2⟩, closedBall_subset_ball hθ2 hy.2⟩
+  have h3 : K * parabolicDist y 0 ^ (2 + α₀) ≤ K * θ ^ (2 + α₀) := by
+    have h5 := parabolicDist_nonneg y 0
+    gcongr
+    exact parabolicDist_le_of_mem_closedCylinder hθ.le hy
+  have h4 : parabPoly 0 (u 0) l B (Gs (n k) (symmMatrix B) 0) y =
+      parabPoly 0 (u 0) l B a y + (Gs (n k) (symmMatrix B) 0 - a) * y.1 := by
+    simp only [parabPoly, Prod.fst_zero, sub_zero]
+    ring
+  have h5 : |(Gs (n k) (symmMatrix B) 0 - a) * y.1| ≤ η := by
+    rw [abs_mul]
+    exact (mul_le_of_le_one_right (abs_nonneg _) (abs_le.2 ⟨by linarith, by linarith⟩)).trans
+      hk2.2.le
+  rw [Real.dist_eq, abs_lt] at h1
+  rw [h4]
+  rw [abs_le] at h2 h5 ⊢
+  constructor <;> linarith
 
 end EllipticRegularity.Parabolic

@@ -36,48 +36,6 @@ variable {d : ℕ} {s lam Lam A : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
 /-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
-/-- The relative antisymmetric part is symmetric. -/
-theorem kernelDrift_swap (s : ℝ) (K : E → E → ℝ) (z : E × E) :
-    kernelDrift s K z.swap = kernelDrift s K z := by
-  simp only [kernelDrift, Prod.fst_swap, Prod.snd_swap]
-  rw [norm_sub_rev, ← neg_sub (K z.1 z.2), neg_sq]
-
-/-- `∬ (g(x)² + g(y)²) (K(x, y) − K(y, x))² |x − y|^{d+2s}` converges and is at most
-`2 A ∫ g²`. -/
-theorem integrable_add_sq_mul_kernelDrift (hK : IsNonlocalKernel s lam Lam A K) {g : E → ℝ}
-    (hg : MemLp g 2 volume) :
-    Integrable (fun z : E × E ↦ (g z.1 ^ 2 + g z.2 ^ 2) * kernelDrift s K z)
-        (volume.prod volume) ∧
-      ∫ z : E × E, (g z.1 ^ 2 + g z.2 ^ 2) * kernelDrift s K z ∂(volume.prod volume) ≤
-        2 * A * ∫ x, g x ^ 2 := by
-  have h1 := integrable_sq_mul_kernelDrift hK hg
-  have e : (fun z : E × E ↦ g z.2 ^ 2 * kernelDrift s K z) =
-      (fun z : E × E ↦ g z.1 ^ 2 * kernelDrift s K z) ∘ Prod.swap := by
-    funext z
-    simp only [Function.comp_apply, kernelDrift_swap, Prod.fst_swap]
-  have h2 : Integrable (fun z : E × E ↦ g z.2 ^ 2 * kernelDrift s K z) (volume.prod volume) := by
-    rw [e]
-    exact h1.swap
-  have h3 : ∫ z : E × E, g z.2 ^ 2 * kernelDrift s K z ∂(volume.prod volume) =
-      ∫ z : E × E, g z.1 ^ 2 * kernelDrift s K z ∂(volume.prod volume) := by
-    rw [e]
-    exact integral_prod_swap (μ := (volume : Measure E)) (ν := (volume : Measure E))
-      fun z : E × E ↦ g z.1 ^ 2 * kernelDrift s K z
-  simp only [add_mul]
-  refine ⟨h1.add h2, ?_⟩
-  rw [integral_add h1 h2, h3]
-  linarith [integral_sq_mul_kernelDrift_le hK hg]
-
-/-- The pointwise bounds of the kernel at `(x, y)` and `(y, x)`. -/
-theorem IsNonlocalKernel.ae_bounds (hK : IsNonlocalKernel s lam Lam A K) :
-    ∀ᵐ z : E × E ∂volume.prod volume,
-      lam * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) ≤ K z.1 z.2 ∧
-      lam * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) ≤ K z.2 z.1 ∧
-      K z.1 z.2 ≤ Lam * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) ∧
-      K z.2 z.1 ≤ Lam * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) := by
-  filter_upwards [hK.lower, hK.transpose.lower, hK.upper, hK.transpose.upper] with z h1 h2 h3 h4
-  exact ⟨h1, h2, h3, h4⟩
-
 /-- The majorant of the form on `H^s(ℝᵈ)`. -/
 theorem abs_nonlocalIntegrand_le_ae (hK : IsNonlocalKernel s lam Lam A K) (u φ : E → ℝ) :
     ∀ᵐ z : E × E ∂volume.prod volume, |nonlocalIntegrand K u φ z| ≤
@@ -119,48 +77,54 @@ theorem abs_nonlocalForm_le_add (hK : IsNonlocalKernel s lam Lam A K)
 theorem mul_sq_sub_le_nonlocalIntegrand {k T a b K₁ K₂ : ℝ} (hlam : 0 < lam) (hk : 0 ≤ k)
     (h1 : lam * k ≤ K₁) (h2 : lam * k ≤ K₂) (hT : 0 ≤ T) (hD : (K₁ - K₂) ^ 2 ≤ T * k) :
     lam / 2 * ((a - b) ^ 2 * k) ≤ (a - b) * (a * K₁ - b * K₂) + (a ^ 2 + b ^ 2) * T / lam := by
-  have e : (a - b) * (a * K₁ - b * K₂) =
-      (K₁ + K₂) / 2 * (a - b) ^ 2 + (K₁ - K₂) / 2 * ((a - b) * (a + b)) := by ring
   have h3 : lam * k * (a - b) ^ 2 ≤ (K₁ + K₂) / 2 * (a - b) ^ 2 :=
     mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
-  have h4 : -((K₁ - K₂) / 2 * ((a - b) * (a + b))) ≤
-      lam / 2 * ((a - b) ^ 2 * k) + (a ^ 2 + b ^ 2) * T / lam := by
-    have h5 : ((K₁ - K₂) / 2 * ((a - b) * (a + b))) ^ 2 ≤
-        (lam / 2 * ((a - b) ^ 2 * k)) * ((a ^ 2 + b ^ 2) * T / lam) := by
-      have h6 : (a + b) ^ 2 ≤ 2 * (a ^ 2 + b ^ 2) := add_sq_le
-      calc ((K₁ - K₂) / 2 * ((a - b) * (a + b))) ^ 2 =
-          (K₁ - K₂) ^ 2 * ((a - b) ^ 2 * (a + b) ^ 2) / 4 := by ring
-        _ ≤ (T * k) * ((a - b) ^ 2 * (2 * (a ^ 2 + b ^ 2))) / 4 := by gcongr
-        _ = _ := by field_simp; ring
-    have hP : 0 ≤ lam / 2 * ((a - b) ^ 2 * k) := by positivity
-    have hQ : 0 ≤ (a ^ 2 + b ^ 2) * T / lam := by positivity
-    refine (neg_le_abs _).trans (abs_le_of_sq_le_sq ?_ (add_nonneg hP hQ))
-    nlinarith [mul_nonneg hP hQ, sq_nonneg (lam / 2 * ((a - b) ^ 2 * k)),
-      sq_nonneg ((a ^ 2 + b ^ 2) * T / lam)]
-  rw [e]
+  have h4 := (abs_le.1 (abs_half_mul_mul_le hlam hk hT hD (a - b) (a + b))).1
+  have h5 : T * (a + b) ^ 2 / (8 * lam) ≤ (a ^ 2 + b ^ 2) * T / lam := by
+    have h6 : T * (a + b) ^ 2 ≤ T * (2 * (a ^ 2 + b ^ 2)) := by
+      gcongr
+      exact add_sq_le
+    rw [div_le_div_iff₀ (by positivity) hlam]
+    nlinarith [mul_nonneg hT (by positivity : 0 ≤ a ^ 2 + b ^ 2)]
+  linarith
+
+/-- Integrated form of a pointwise lower bound of the integrand of the form, with a symmetric error
+term `D`. -/
+theorem mul_gagliardoSq_le_of_ae_le (hu : Integrable (nonlocalIntegrand K u v) (volume.prod volume))
+    (hv : Integrable (fun z : E × E ↦ (v z.1 - v z.2) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)))
+      (volume.prod volume)) {D : E × E → ℝ} (hsymm : ∀ z, D z.swap = D z)
+    (hD : Integrable (fun z : E × E ↦ v z.1 ^ 2 * D z) (volume.prod volume))
+    (h : ∀ᵐ z ∂(volume.prod volume : Measure (E × E)),
+      lam / 2 * ((v z.1 - v z.2) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s))) ≤
+        nonlocalIntegrand K u v z + lam⁻¹ * ((v z.1 ^ 2 + v z.2 ^ 2) * D z)) :
+    lam / 4 * gagliardoSq s v ≤
+      nonlocalForm K u v + lam⁻¹ * ∫ z : E × E, v z.1 ^ 2 * D z ∂(volume.prod volume) := by
+  have e : (fun z : E × E ↦ (v z.1 ^ 2 + v z.2 ^ 2) * D z) = fun z ↦
+      v z.1 ^ 2 * D z + v z.swap.1 ^ 2 * D z.swap := by
+    simp only [hsymm, Prod.fst_swap, add_mul]
+  have hD' : Integrable (fun z : E × E ↦ (v z.1 ^ 2 + v z.2 ^ 2) * D z) (volume.prod volume) := by
+    rw [e]
+    exact hD.add hD.swap
+  have h1 := integral_mono_ae (hv.const_mul _) (hu.add (hD'.const_mul _)) h
+  rw [integral_const_mul, integral_add' hu (hD'.const_mul _), integral_const_mul, e,
+    integral_add_swap hD] at h1
+  rw [nonlocalForm, gagliardoSq]
   linarith
 
 /-- **Gårding's inequality**: `(lam/4) [v]² ≤ E(v, v) + (A/lam) ∫ v²` for `v ∈ H^s(ℝᵈ)`. -/
 theorem gagliardoSq_le_nonlocalForm (hK : IsNonlocalKernel s lam Lam A K)
     (hv : HasGlobalEnergy s v) :
     lam / 4 * gagliardoSq s v ≤ nonlocalForm K v v + A / lam * ∫ x, v x ^ 2 := by
-  obtain ⟨h1, h2⟩ := integrable_add_sq_mul_kernelDrift hK hv.memLp
-  have hi := integrable_nonlocalIntegrand_of_hasGlobalEnergy hK hv hv
-  have h3 : ∫ z : E × E, lam / 2 * ((v z.1 - v z.2) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)))
-      ∂(volume.prod volume) ≤ ∫ z : E × E, (nonlocalIntegrand K v v z +
-        lam⁻¹ * ((v z.1 ^ 2 + v z.2 ^ 2) * kernelDrift s K z)) ∂(volume.prod volume) := by
-    refine integral_mono_ae (hv.integrable_sq_sub.const_mul _) (hi.add (h1.const_mul _)) ?_
-    filter_upwards [hK.ae_bounds] with z hz
-    have := mul_sq_sub_le_nonlocalIntegrand (a := v z.1) (b := v z.2) hK.lam_pos
-      (by positivity) hz.1 hz.2.1 (kernelDrift_nonneg s K z) (sq_sub_eq_kernelDrift_mul s K z).le
-    rw [nonlocalIntegrand, inv_mul_eq_div]
-    exact this
-  rw [integral_const_mul, integral_add hi (h1.const_mul _), integral_const_mul] at h3
-  have h4 := mul_le_mul_of_nonneg_left h2 (inv_nonneg.2 hK.lam_pos.le)
-  have h5 : lam⁻¹ * (2 * A * ∫ x, v x ^ 2) = 2 * (A / lam * ∫ x, v x ^ 2) := by ring
-  rw [h5] at h4
-  rw [nonlocalForm, gagliardoSq]
-  linarith
+  refine (mul_gagliardoSq_le_of_ae_le (integrable_nonlocalIntegrand_of_hasGlobalEnergy hK hv hv)
+    hv.integrable_sq_sub (kernelDrift_swap s K) (integrable_sq_mul_kernelDrift hK hv.memLp)
+    (hK.ae_bounds.mono fun z hz ↦ ?_)).trans ?_
+  · rw [nonlocalIntegrand, inv_mul_eq_div]
+    exact mul_sq_sub_le_nonlocalIntegrand hK.lam_pos (by positivity) hz.1 hz.2.1
+      (kernelDrift_nonneg s K z) (sq_sub_eq_kernelDrift_mul s K z).le
+  · rw [div_eq_inv_mul, mul_assoc]
+    have := inv_nonneg.2 hK.lam_pos.le
+    gcongr
+    exact integral_sq_mul_kernelDrift_le hK hv.memLp
 
 /-- For symmetric kernels the form is nonnegative and controls the energy:
 `(lam/2) [v]² ≤ E(v, v)`. -/
@@ -177,50 +141,19 @@ theorem gagliardoSq_le_nonlocalForm_of_symm (hK : IsNonlocalKernel s lam Lam A K
 
 /-! ### The bounded bilinear form -/
 
-/-- The form depends only on the a.e. class of the second argument. -/
-theorem nonlocalForm_congr_ae_right (h : φ =ᵐ[volume] ψ) (K : E → E → ℝ) (u : E → ℝ) :
-    nonlocalForm K u φ = nonlocalForm K u ψ := by
-  unfold nonlocalForm nonlocalIntegrand
-  congr 1
-  refine integral_congr_ae ?_
-  filter_upwards [Measure.quasiMeasurePreserving_fst.ae h,
-    Measure.quasiMeasurePreserving_snd.ae h] with z h1 h2
-  rw [h1, h2]
-
 /-- The form is additive in the first argument, on `H^s(ℝᵈ)`. -/
 theorem nonlocalForm_add_left (hK : IsNonlocalKernel s lam Lam A K) (hu : HasGlobalEnergy s u)
     (hv : HasGlobalEnergy s v) (hφ : HasGlobalEnergy s φ) :
-    nonlocalForm K (u + v) φ = nonlocalForm K u φ + nonlocalForm K v φ := by
-  unfold nonlocalForm
-  rw [← mul_add, ← integral_add (integrable_nonlocalIntegrand_of_hasGlobalEnergy hK hu hφ)
-    (integrable_nonlocalIntegrand_of_hasGlobalEnergy hK hv hφ)]
-  congr 2
-  funext z
-  simp only [nonlocalIntegrand, Pi.add_apply]
-  ring
+    nonlocalForm K (u + v) φ = nonlocalForm K u φ + nonlocalForm K v φ :=
+  nonlocalForm_add_left_of_integrable (integrable_nonlocalIntegrand_of_hasGlobalEnergy hK hu hφ)
+    (integrable_nonlocalIntegrand_of_hasGlobalEnergy hK hv hφ)
 
 /-- The form is additive in the second argument, on `H^s(ℝᵈ)`. -/
 theorem nonlocalForm_add_right (hK : IsNonlocalKernel s lam Lam A K) (hu : HasGlobalEnergy s u)
     (hφ : HasGlobalEnergy s φ) (hψ : HasGlobalEnergy s ψ) :
-    nonlocalForm K u (φ + ψ) = nonlocalForm K u φ + nonlocalForm K u ψ := by
-  unfold nonlocalForm
-  rw [← mul_add, ← integral_add (integrable_nonlocalIntegrand_of_hasGlobalEnergy hK hu hφ)
-    (integrable_nonlocalIntegrand_of_hasGlobalEnergy hK hu hψ)]
-  congr 2
-  funext z
-  simp only [nonlocalIntegrand, Pi.add_apply]
-  ring
-
-/-- The form is homogeneous in the first argument. -/
-theorem nonlocalForm_const_mul_left (K : E → E → ℝ) (u φ : E → ℝ) (c : ℝ) :
-    nonlocalForm K (fun x ↦ c * u x) φ = c * nonlocalForm K u φ := by
-  have e : nonlocalIntegrand K (fun x ↦ c * u x) φ = fun z ↦ c * nonlocalIntegrand K u φ z := by
-    funext z
-    simp only [nonlocalIntegrand]
-    ring
-  unfold nonlocalForm
-  rw [e, integral_const_mul]
-  ring
+    nonlocalForm K u (φ + ψ) = nonlocalForm K u φ + nonlocalForm K u ψ :=
+  nonlocalForm_add_right_of_integrable (integrable_nonlocalIntegrand_of_hasGlobalEnergy hK hu hφ)
+    (integrable_nonlocalIntegrand_of_hasGlobalEnergy hK hu hψ)
 
 /-- A bilinear map bounded by `C (‖u‖² + ‖v‖²)` is bounded by `2 C ‖u‖ ‖v‖`. -/
 theorem _root_.LinearMap.abs_le_two_mul_of_abs_le_add_sq {V : Type*} [NormedAddCommGroup V]

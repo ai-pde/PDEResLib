@@ -49,32 +49,27 @@ theorem exists_apply_le_mul_apply_add_of_isPucci_step (hd : 0 < d) (hl : 0 < lam
   have h4 : 4 * ρ / 4 = ρ := by ring
   have h1 := hlm u f z ρ hρ (hsub.mono hB) (hfc.mono hB) x hx
   have h2 := hwh u f z (4 * ρ) (by positivity) hsup hfc hu0 y (by rwa [h4])
-  rw [h4] at h2
   have havg : ⨍⁻ y in ball z ρ, ENNReal.ofReal (max (u y) 0 ^ ε) ∂volume =
       ⨍⁻ y in ball z ρ, ENNReal.ofReal (u y ^ ε) ∂volume := by
     rw [setLAverage_eq, setLAverage_eq, setLIntegral_congr_fun measurableSet_ball
       fun y hy ↦ by rw [max_eq_left (hu0 y (hB hy))]]
+  rw [h4, ← havg] at h2
   set F := eLpNorm f d (volume.restrict (ball z (4 * ρ)))
-  have hfmono : eLpNorm f d (volume.restrict (ball z ρ)) ≤ F :=
+  have hF : eLpNorm f d (volume.restrict (ball z ρ)) ≤ F :=
     eLpNorm_mono_measure _ (Measure.restrict_mono_set _ hB)
-  set X := ENNReal.ofReal ρ * F
   calc ENNReal.ofReal (u x)
       ≤ ENNReal.ofReal C₁ * (ENNReal.ofReal C₂ * (ENNReal.ofReal (u y) +
-          ENNReal.ofReal (4 * ρ) * F) + X) := by
-        refine h1.trans ?_
-        rw [havg]
-        gcongr
-        exact mul_le_mul_of_nonneg_left hfmono zero_le
+          ENNReal.ofReal (4 * ρ) * F) + ENNReal.ofReal ρ * F) := h1.trans (by gcongr)
     _ = ENNReal.ofReal C₁ * (ENNReal.ofReal C₂ * ENNReal.ofReal (u y) +
-          ENNReal.ofReal (4 * C₂ + 1) * X) := by
+          ENNReal.ofReal (4 * C₂ + 1) * (ENNReal.ofReal ρ * F)) := by
         rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_add (by positivity) zero_le_one,
           ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_one]
         ring
     _ ≤ ENNReal.ofReal C₁ * (ENNReal.ofReal (4 * C₂ + 1) * ENNReal.ofReal (u y) +
-          ENNReal.ofReal (4 * C₂ + 1) * X) := by
+          ENNReal.ofReal (4 * C₂ + 1) * (ENNReal.ofReal ρ * F)) := by
         gcongr
         linarith
-    _ = ENNReal.ofReal (C₁ * (4 * C₂ + 1)) * (ENNReal.ofReal (u y) + X) := by
+    _ = ENNReal.ofReal (C₁ * (4 * C₂ + 1)) * (ENNReal.ofReal (u y) + ENNReal.ofReal ρ * F) := by
         rw [ENNReal.ofReal_mul hC₁.le]
         ring
     _ ≤ _ := by gcongr; exact le_max_right _ _
@@ -82,22 +77,16 @@ theorem exists_apply_le_mul_apply_add_of_isPucci_step (hd : 0 < d) (hl : 0 < lam
 /-- Iterating `aᵢ ≤ C (aᵢ₊₁ + F)` (`C ≥ 1`, `F ≥ 0`) for `i < n` gives `a₀ ≤ Cⁿ (aₙ + n F)`. -/
 theorem le_pow_mul_of_chain {a : ℕ → ℝ} {C F : ℝ} {n : ℕ} (hC : 1 ≤ C) (hF : 0 ≤ F)
     (h : ∀ i < n, a i ≤ C * (a (i + 1) + F)) : a 0 ≤ C ^ n * (a n + n * F) := by
-  have key : ∀ m ≤ n, a 0 ≤ C ^ m * (a m + m * F) := by
-    intro m
-    induction m with
-    | zero => intro; simp
-    | succ m ih =>
-      intro hm
-      have h1 := ih (by omega)
-      have h2 := h m (by omega)
-      have hCm : C ^ m ≤ C ^ (m + 1) := pow_le_pow_right₀ hC (by omega)
-      have hCm0 : 0 ≤ C ^ m := by positivity
-      calc a 0 ≤ C ^ m * (a m + m * F) := h1
-        _ ≤ C ^ m * (C * (a (m + 1) + F) + m * F) := by gcongr
-        _ = C ^ (m + 1) * (a (m + 1) + F) + C ^ m * (m * F) := by ring
-        _ ≤ C ^ (m + 1) * (a (m + 1) + F) + C ^ (m + 1) * (m * F) := by gcongr
-        _ = C ^ (m + 1) * (a (m + 1) + ((m + 1 : ℕ) : ℝ) * F) := by push_cast; ring
-  exact key n le_rfl
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have h1 : 1 ≤ C ^ n := one_le_pow₀ hC
+    calc a 0 ≤ C ^ n * (a n + n * F) := ih fun i hi ↦ h i (by omega)
+      _ ≤ C ^ n * (C * (a (n + 1) + F) + C * (n * F)) := by
+          gcongr ?_ * (?_ + ?_)
+          · exact h n (by omega)
+          · exact le_mul_of_one_le_left (by positivity) hC
+      _ = _ := by push_cast; ring
 
 /-- **Harnack inequality** in `B_1`. -/
 theorem exists_apply_le_mul_apply_add_of_isPucci_unit (hd : 0 < d) (hl : 0 < lam)
@@ -110,68 +99,43 @@ theorem exists_apply_le_mul_apply_add_of_isPucci_unit (hd : 0 < d) (hl : 0 < lam
   obtain ⟨C, hC, hstep⟩ := exists_apply_le_mul_apply_add_of_isPucci_step hd hl hlL
   refine ⟨16 * C ^ 16, by positivity, fun u f hsub hsup hfc hu0 x hx y hy ↦ ?_⟩
   set F := eLpNorm f d (volume.restrict (ball (0 : E) 1))
-  rcases eq_top_or_lt_top F with hF | hF
-  · rw [hF, add_top, ENNReal.mul_top (ENNReal.ofReal_pos.2 (by positivity)).ne']; exact le_top
-  have hFr : F = ENNReal.ofReal F.toReal := (ENNReal.ofReal_toReal hF.ne).symm
+  rcases eq_or_ne F ⊤ with hF | hF
+  · rw [hF, add_top, ENNReal.mul_top (ENNReal.ofReal_pos.2 (by positivity)).ne']
+    exact le_top
+  have hF0 : 0 ≤ F.toReal := ENNReal.toReal_nonneg
+  have hhalf : ball (0 : E) (1 / 2) ⊆ ball 0 1 := ball_subset_ball (by norm_num)
   -- the chain `pᵢ = x + (i/16)(y − x)`
-  set p : ℕ → E := fun i ↦ x + ((i : ℝ) / 16) • (y - x) with hp
-  have hpB : ∀ i ≤ 16, p i ∈ ball (0 : E) (1 / 2) := by
-    intro i hi
-    have ht0 : (0 : ℝ) ≤ (i : ℝ) / 16 := by positivity
-    have ht1 : (i : ℝ) / 16 ≤ 1 := by
-      rw [div_le_one (by norm_num)]; exact_mod_cast hi
-    have := (convex_ball (0 : E) (1 / 2)) hx hy (by linarith : 0 ≤ 1 - (i : ℝ) / 16) ht0
-      (by ring)
-    convert this using 1
-    simp only [hp, smul_sub, sub_smul, one_smul]
-    abel
-  have hxy : ‖y - x‖ < 1 := by
-    calc ‖y - x‖ ≤ ‖y‖ + ‖x‖ := norm_sub_le _ _
-      _ < 1 / 2 + 1 / 2 := add_lt_add (mem_ball_zero_iff.1 hy) (mem_ball_zero_iff.1 hx)
-      _ = 1 := by norm_num
-  have hlink : ∀ i < 16, u (p i) ≤ C * (u (p (i + 1)) + F.toReal) := by
-    intro i hi
-    have hpi := hpB i hi.le
-    have hsub' : ball (p i) (4 * (1 / 8)) ⊆ ball (0 : E) 1 := by
-      intro z hz
-      rw [mem_ball, dist_eq_norm] at hz
-      rw [mem_ball_zero_iff]
-      linarith [norm_le_norm_sub_add z (p i), mem_ball_zero_iff.1 hpi]
+  set p : ℕ → E := fun i ↦ AffineMap.lineMap x y ((i : ℝ) / 16) with hp
+  have hpB : ∀ i ≤ 16, p i ∈ ball (0 : E) (1 / 2) := fun i hi ↦
+    (convex_ball _ _).lineMap_mem hx hy ⟨by positivity, by
+      rw [div_le_one (by norm_num)]
+      exact_mod_cast hi⟩
+  have hdist : ∀ i, dist (p (i + 1)) (p i) < 1 / 8 := fun i ↦ by
+    rw [hp, dist_lineMap_lineMap, Real.dist_eq, ← sub_div, Nat.cast_succ, add_sub_cancel_left,
+      abs_of_pos (by norm_num)]
+    linarith [dist_triangle_right x y 0, mem_ball.1 hx, mem_ball.1 hy]
+  have hlink : ∀ i < 16, u (p i) ≤ C * (u (p (i + 1)) + F.toReal) := fun i hi ↦ by
+    have hsub' : ball (p i) (4 * (1 / 8)) ⊆ ball (0 : E) 1 :=
+      ball_subset_ball' (by linarith [mem_ball.1 (hpB i hi.le)])
+    have hu1 := hu0 _ (hhalf (hpB (i + 1) hi))
     have key := hstep u f (p i) (1 / 8) (by norm_num) (hsub.mono hsub') (hsup.mono hsub')
       (hfc.mono hsub') (fun z hz ↦ hu0 z (hsub' hz)) (p i) (mem_ball_self (by norm_num))
-      (p (i + 1)) (by
-        rw [mem_ball, dist_eq_norm, hp]
-        simp only
-        rw [add_sub_add_left_eq_sub, ← sub_smul, norm_smul, Real.norm_eq_abs]
-        push_cast
-        rw [show ((i : ℝ) + 1) / 16 - (i : ℝ) / 16 = 1 / 16 by ring, abs_of_pos (by norm_num)]
-        linarith)
-    have hfB : ENNReal.ofReal (1 / 8) * eLpNorm f d (volume.restrict (ball (p i) (4 * (1 / 8)))) ≤
-        ENNReal.ofReal F.toReal := by
-      rw [← hFr]
-      calc _ ≤ 1 * F := by
-            gcongr
-            · rw [ENNReal.ofReal_le_one]; norm_num
-            · exact eLpNorm_mono_measure _ (Measure.restrict_mono_set _ hsub')
-        _ = F := one_mul _
-    have hu1 : 0 ≤ u (p (i + 1)) := hu0 _ (ball_subset_ball (by norm_num) (hpB (i + 1) hi))
-    have key' : ENNReal.ofReal (u (p i)) ≤ ENNReal.ofReal (C * (u (p (i + 1)) + F.toReal)) := by
-      refine key.trans ?_
-      rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_add hu1 ENNReal.toReal_nonneg]
-      gcongr
-    have hpos : 0 ≤ C * (u (p (i + 1)) + F.toReal) :=
-      mul_nonneg (by linarith) (add_nonneg hu1 ENNReal.toReal_nonneg)
-    exact (ENNReal.ofReal_le_ofReal_iff hpos).1 key'
-  have hchain := le_pow_mul_of_chain hC ENNReal.toReal_nonneg hlink
-  have hp0 : p 0 = x := by simp [hp]
-  have hp16 : p 16 = y := by simp [hp]
-  rw [hp0, hp16] at hchain
-  have huy := hu0 y (ball_subset_ball (by norm_num) hy)
-  rw [hFr, ← ENNReal.ofReal_add huy ENNReal.toReal_nonneg, ← ENNReal.ofReal_mul (by positivity)]
+      (p (i + 1)) (hdist i)
+    rw [← ENNReal.ofReal_le_ofReal_iff (by positivity), ENNReal.ofReal_mul (by positivity),
+      ENNReal.ofReal_add hu1 hF0, ENNReal.ofReal_toReal hF]
+    refine key.trans ?_
+    gcongr
+    exact (mul_le_of_le_one_left zero_le (ENNReal.ofReal_le_one.2 (by norm_num))).trans
+      (eLpNorm_mono_measure _ (Measure.restrict_mono_set _ hsub'))
+  have hchain := le_pow_mul_of_chain hC hF0 hlink
+  simp only [hp, Nat.cast_zero, zero_div, AffineMap.lineMap_apply_zero, Nat.cast_ofNat,
+    div_self (by norm_num : (16 : ℝ) ≠ 0), AffineMap.lineMap_apply_one] at hchain
+  have huy := hu0 y (hhalf hy)
+  rw [← ENNReal.ofReal_toReal hF, ← ENNReal.ofReal_add huy hF0,
+    ← ENNReal.ofReal_mul (by positivity)]
   refine ENNReal.ofReal_le_ofReal (hchain.trans ?_)
-  push_cast
   have : 0 ≤ C ^ 16 := by positivity
-  nlinarith [ENNReal.toReal_nonneg (a := F)]
+  nlinarith
 
 /-- **Harnack inequality** in a ball `B_R(z)`. -/
 theorem exists_apply_le_mul_apply_add_of_isPucci_ball (hd : 0 < d) (hl : 0 < lam)
@@ -183,25 +147,13 @@ theorem exists_apply_le_mul_apply_add_of_isPucci_ball (hd : 0 < d) (hl : 0 < lam
           (ENNReal.ofReal (u y) + ENNReal.ofReal R * eLpNorm f d (volume.restrict (ball z R))) := by
   obtain ⟨C, hC, hH⟩ := exists_apply_le_mul_apply_add_of_isPucci_unit hd hl hlL
   refine ⟨C, hC, fun u f z R hR hsub hsup hfc hu0 x hx y hy ↦ ?_⟩
-  have hpre : ∀ ρ, (fun y ↦ z + R • y) ⁻¹' ball z (R * ρ) = ball 0 ρ := fun ρ ↦ by
-    simpa only [smul_zero, add_zero] using preimage_affine_ball z 0 hR ρ
-  have h1 : (fun y ↦ z + R • y) ⁻¹' ball z R = ball 0 1 := by simpa using hpre 1
-  have hsub' := hsub.comp_affine z hR
-  have hsup' := hsup.comp_affine z hR
-  rw [h1] at hsub' hsup'
-  have hback : ∀ w, z + R • (R⁻¹ • (w - z)) = w := fun w ↦ by simp [smul_smul, hR.ne']
-  have hmem : ∀ w ∈ ball z (R / 2), R⁻¹ • (w - z) ∈ ball (0 : E) (1 / 2) := fun w hw ↦ by
-    rw [← hpre, Set.mem_preimage, hback, mul_one_div]; exact hw
-  have key := hH _ _ hsub' hsup'
-    (continuousOn_const.mul (hfc.comp (by fun_prop : Continuous fun y ↦ z + R • y).continuousOn
-      fun y hy ↦ by rw [← h1] at hy; exact hy))
-    (fun y hy ↦ hu0 _ (by rw [← h1] at hy; exact hy)) _ (hmem x hx) _ (hmem y hy)
-  rw [hback, hback, ← h1,
-    show (fun y ↦ R ^ 2 * f (z + R • y)) = R ^ 2 • fun y ↦ f (z + R • y) from rfl,
-    eLpNorm_const_smul, eLpNorm_comp_affine hd z hR _
-      (hfc.aestronglyMeasurable measurableSet_ball), Real.eNorm_of_nonneg (by positivity),
-    ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)] at key
-  convert key using 4
-  field_simp
+  rw [div_eq_mul_one_div] at hx hy
+  obtain ⟨x', hx', rfl⟩ := exists_mem_ball_affine_eq hR hx
+  obtain ⟨y', hy', rfl⟩ := exists_mem_ball_affine_eq hR hy
+  have hmaps := mapsTo_affine_ball z hR
+  rw [← eLpNorm_sq_mul_comp_affine_ball hd z hR (hfc.aestronglyMeasurable measurableSet_ball)]
+  exact hH _ _ (hsub.rescale hR) (hsup.rescale hR)
+    (continuousOn_const.mul (hfc.comp (by fun_prop) hmaps)) (fun w hw ↦ hu0 _ (hmaps hw))
+    x' hx' y' hy'
 
 end EllipticRegularity

@@ -8,6 +8,7 @@ import Mathlib.Analysis.InnerProductSpace.Spectrum
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.HessianTrace
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.Quadratic
 import PDEResLib.Toolkit.Calculus.Differentiation.DerivativeInterpolation
+import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.MaximumPrinciples.ComparisonLaplacian
 
 /-!
 # Constant coefficients: reduction to harmonic functions
@@ -51,25 +52,22 @@ theorem exists_diagonal_basis {lam Lam : ℝ} {A₀ : E →L[ℝ] E}
     change inner ℝ (A₀ x + ContinuousLinearMap.adjoint A₀ x) y = _
     rw [inner_add_left, ContinuousLinearMap.adjoint_inner_left, real_inner_comm (A₀ y) x]
   have hs : T.IsSymmetric := fun x y ↦ by
-    calc inner ℝ (T x) y = inner ℝ (T y) x := by rw [hTi, hTi, add_comm]
-      _ = inner ℝ x (T y) := real_inner_comm _ _
+    rw [hTi, real_inner_comm (T y) x, hTi, add_comm]
   set b := hs.eigenvectorBasis rfl with hb
   have h1 : ∀ i j, inner ℝ (A₀ (b j)) (b i) + inner ℝ (A₀ (b i)) (b j) =
       if i = j then hs.eigenvalues rfl i else 0 := fun i j ↦ by
     rw [← hTi, hb, hs.apply_eigenvectorBasis rfl j]
     simp only [inner_smul_left, RCLike.ofReal_real_eq_id, id, conj_trivial]
     rw [(hs.eigenvectorBasis rfl).inner_eq_ite]
-    by_cases h : i = j
-    · simp [h]
-    · simp [h, Ne.symm h]
+    rcases eq_or_ne i j with rfl | h
+    · simp
+    · simp [h, h.symm]
   refine ⟨b, fun i ↦ hs.eigenvalues rfl i / 2, fun i ↦ ?_, fun i j ↦ ?_⟩
   · have h2 := h1 i i
     rw [ite_eq_left rfl] at h2
     have h3 := hlow (b i)
-    have h4 : inner ℝ (A₀ (b i)) (b i) ≤ Lam :=
-      calc inner ℝ (A₀ (b i)) (b i) ≤ ‖A₀ (b i)‖ * ‖b i‖ := real_inner_le_norm _ _
-        _ ≤ ‖A₀‖ * ‖b i‖ * ‖b i‖ := by gcongr; exact A₀.le_opNorm _
-        _ ≤ Lam := by simpa using hup
+    have h4 : inner ℝ (A₀ (b i)) (b i) ≤ Lam := (real_inner_le_norm _ _).trans
+      (by simpa using A₀.le_of_opNorm_le hup (b i))
     rw [b.norm_eq_one, one_pow, mul_one] at h3
     constructor <;> linarith
   · rw [h1]
@@ -86,36 +84,29 @@ theorem exists_diagonal_equiv {ι : Type*} [Fintype ι] {lam Lam : ℝ} (hlam : 
   let L₀ : E ≃ₗ[ℝ] E := b.toBasis.equiv (b.toBasis.unitsSMul w) (Equiv.refl ι)
   have hL₀ : ∀ i, L₀ (b i) = √(m i) • b i := fun i ↦ by
     have h := b.toBasis.equiv_apply i (b.toBasis.unitsSMul w) (Equiv.refl ι)
-    rw [b.coe_toBasis] at h
-    change L₀ (b i) = _ at h
-    rw [h, Equiv.refl_apply, Basis.unitsSMul_apply, b.coe_toBasis]
-    rfl
-  have hL₁ : ∀ x i, inner ℝ (b i) (L₀ x) = √(m i) * inner ℝ (b i) x := fun x i ↦ by
-    conv_lhs => rw [← b.sum_repr x]
-    simp only [map_sum, map_smul, hL₀, inner_sum, inner_smul_right, b.inner_eq_ite]
-    simp [b.repr_apply_apply, mul_comm]
-  have hsq : ∀ x, ‖L₀ x‖ ^ 2 = ∑ i, m i * inner ℝ (b i) x ^ 2 := fun x ↦ by
-    rw [← b.sum_sq_norm_inner_right (L₀ x)]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [hL₁, Real.norm_eq_abs, sq_abs, mul_pow, Real.sq_sqrt (hlam.le.trans (hm i).1)]
+    rwa [Equiv.refl_apply, Basis.unitsSMul_apply, b.coe_toBasis] at h
   have hsq' : ∀ x, ‖x‖ ^ 2 = ∑ i, inner ℝ (b i) x ^ 2 := fun x ↦ by
-    rw [← b.sum_sq_norm_inner_right x]
-    simp only [Real.norm_eq_abs, sq_abs]
+    simp only [← b.sum_sq_norm_inner_right x, Real.norm_eq_abs, sq_abs]
+  have hsq : ∀ x, ‖L₀ x‖ ^ 2 = ∑ i, m i * inner ℝ (b i) x ^ 2 := fun x ↦ by
+    rw [hsq']
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have h1 : inner ℝ (b i) (L₀ x) = √(m i) * inner ℝ (b i) x := by
+      conv_lhs => rw [← b.sum_repr x]
+      simp only [map_sum, map_smul, hL₀, inner_sum, inner_smul_right, b.inner_eq_ite]
+      simp [b.repr_apply_apply, mul_comm]
+    rw [h1, mul_pow, Real.sq_sqrt (hlam.le.trans (hm i).1)]
+  have hLam : Lam ≤ √Lam ^ 2 := by
+    rcases le_total 0 Lam with h | h
+    · rw [Real.sq_sqrt h]
+    · exact h.trans (sq_nonneg _)
   refine ⟨L₀.toContinuousLinearEquiv, hL₀, fun x ↦ ⟨?_, ?_⟩⟩
-  · refine le_of_sq_le_sq ?_ (norm_nonneg _)
-    change _ ≤ ‖L₀ x‖ ^ 2
+  · refine le_of_sq_le_sq ((?_ : _ ≤ ‖L₀ x‖ ^ 2)) (norm_nonneg _)
     rw [mul_pow, Real.sq_sqrt hlam.le, hsq, hsq', Finset.mul_sum]
     exact Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right (hm i).1 (sq_nonneg _)
-  · rcases isEmpty_or_nonempty ι with h | ⟨⟨i₀⟩⟩
-    · have h0 : ‖L₀ x‖ ^ 2 = 0 := by rw [hsq, Finset.univ_eq_empty, Finset.sum_empty]
-      change ‖L₀ x‖ ≤ _
-      rw [pow_eq_zero_iff two_ne_zero |>.1 h0]
-      positivity
-    have hLam : 0 ≤ Lam := hlam.le.trans ((hm i₀).1.trans (hm i₀).2)
-    refine le_of_sq_le_sq ?_ (by positivity)
-    change ‖L₀ x‖ ^ 2 ≤ _
-    rw [mul_pow, Real.sq_sqrt hLam, hsq, hsq', Finset.mul_sum]
-    exact Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right (hm i).2 (sq_nonneg _)
+  · refine le_of_sq_le_sq ((?_ : ‖L₀ x‖ ^ 2 ≤ _)) (by positivity)
+    rw [mul_pow, hsq, hsq', Finset.mul_sum]
+    exact Finset.sum_le_sum fun i _ ↦
+      mul_le_mul_of_nonneg_right ((hm i).2.trans hLam) (sq_nonneg _)
 
 /-! ### The change of variables -/
 
@@ -129,14 +120,20 @@ theorem exists_map_affineEquiv_eq (L : E ≃L[ℝ] E) (z : E) :
   have hL : MeasurableEmbedding L := L.toHomeomorph.measurableEmbedding
   have hz : MeasurableEmbedding fun x : E ↦ x + z := measurableEmbedding_addRight z
   refine ⟨|(LinearMap.det (L : E →ₗ[ℝ] E))⁻¹|, by positivity, hz.comp hL, ?_⟩
-  have h1 := Measure.map_linearMap_addHaar_eq_smul_addHaar (volume : Measure E) hdet
-  have h2 : Measure.map (fun x ↦ L x + z) volume =
-      Measure.map (fun x : E ↦ x + z) (Measure.map L volume) :=
-    (Measure.map_map hz.measurable hL.measurable).symm
-  rw [h2]
-  change Measure.map _ (Measure.map (L : E →ₗ[ℝ] E) volume) = _
-  rw [h1]
-  exact (Measure.map_smul _ hz.measurable.aemeasurable).trans (by rw [map_add_right_eq_self])
+  have h1 : Measure.map L volume = _ :=
+    Measure.map_linearMap_addHaar_eq_smul_addHaar (volume : Measure E) hdet
+  refine (Measure.map_map hz.measurable hL.measurable).symm.trans ?_
+  rw [h1, Measure.map_smul _ hz.measurable.aemeasurable, map_add_right_eq_self]
+
+/-- **Change of variables** for the affine map `x ↦ L x + z`:
+`∫ f(L x + z) dx = k ∫ f(y) dy` over the preimage of `S` and over `S`. -/
+theorem exists_setIntegral_comp_affineEquiv_eq (L : E ≃L[ℝ] E) (z : E) :
+    ∃ k : ℝ, 0 < k ∧ ∀ (f : E → ℝ) (S : Set E),
+      ∫ x in (fun x ↦ L x + z) ⁻¹' S, f (L x + z) = k * ∫ y in S, f y := by
+  obtain ⟨k, hk, hemb, hmap⟩ := exists_map_affineEquiv_eq L z
+  refine ⟨k, hk, fun f S ↦ ?_⟩
+  rw [← hemb.setIntegral_map (μ := volume) f S, hmap, Measure.restrict_smul, integral_smul_measure,
+    ENNReal.toReal_ofReal hk.le, smul_eq_mul]
 
 /-- **The symmetric form.** A weak solution of `∇·(A₀ ∇w) = 0` satisfies
 `∑ m_i ∫ ∂_i w ∂_i ψ = 0` in the basis which diagonalizes the symmetric part of `A₀`. -/
@@ -147,46 +144,28 @@ theorem IsWeakSolution.sum_integral_eq_zero {Ω : Opens E} {A₀ : E →L[ℝ] E
       if i = j then 2 * m i else 0) (ψ : 𝓓(Ω, ℝ)) :
     ∑ i, m i * ∫ x in Ω, fderiv ℝ ψ x (b i) * weakFDeriv volume Ω w x (b i) = 0 := by
   have hD := hw.1.hasWeakFDeriv_weakFDeriv le_rfl
-  set I : ι → ι → ℝ := fun i j ↦ ∫ x in Ω, fderiv ℝ ψ x (b i) * weakFDeriv volume Ω w x (b j)
-  have hI : ∀ i j, I i j = I j i := fun i j ↦ hD.integral_apply_mul_fderiv_comm ψ (b j) (b i)
-  have hint : ∀ i j, Integrable (fun x ↦ fderiv ℝ ψ x (b i) * weakFDeriv volume Ω w x (b j))
-      (volume.restrict Ω) := fun i j ↦
-    (integrable_fderiv_testFunction_smul ψ (b i) (hD.2 (b j)).2.1).restrict
-  have h0 : ∑ i, ∑ j, inner ℝ (A₀ (b j)) (b i) * I i j = 0 := by
-    have h1 := hw.2 ψ
-    simp only [weakForm, dataForm, Pi.zero_apply, map_zero, zero_mul, add_zero,
-      integral_zero] at h1
-    rw [← h1]
-    simp only [I, ← integral_const_mul]
-    rw [Finset.sum_congr rfl fun i _ ↦ (integral_finsetSum Finset.univ fun j _ ↦
-      (hint i j).const_mul (inner ℝ (A₀ (b j)) (b i))).symm,
-      ← integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ (hint i j).const_mul _]
+  have hint : ∀ v j, Integrable (fun x ↦ fderiv ℝ ψ x v * weakFDeriv volume Ω w x (b j))
+      (volume.restrict Ω) := fun v j ↦
+    (integrable_fderiv_testFunction_smul ψ v (hD.2 (b j)).2.1).restrict
+  rw [← sum_sum_mul_eq_of_add_eq_diagonal (a := fun i j ↦ inner ℝ (A₀ (b i)) (b j))
+    (I := fun i j ↦ ∫ x in Ω, fderiv ℝ ψ x (b j) * weakFDeriv volume Ω w x (b i)) hb
+      fun i j ↦ hD.integral_apply_mul_fderiv_comm ψ (b i) (b j)]
+  have h1 : ∀ i, ∑ j, inner ℝ (A₀ (b i)) (b j) *
+      ∫ x in Ω, fderiv ℝ ψ x (b j) * weakFDeriv volume Ω w x (b i) =
+        ∫ x in Ω, fderiv ℝ ψ x (A₀ (b i)) * weakFDeriv volume Ω w x (b i) := fun i ↦ by
+    simp only [← integral_const_mul]
+    rw [← integral_finsetSum _ fun j _ ↦ (hint _ i).const_mul _]
     refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-    have h2 : weakGrad Ω w x = ∑ j, weakFDeriv volume Ω w x (b j) • b j := by
-      conv_lhs => rw [← b.sum_repr (weakGrad Ω w x)]
-      simp only [b.repr_apply_apply, real_inner_comm, inner_weakGrad]
-    have h3 : ∀ j, fderiv ℝ ψ x (A₀ (b j)) = ∑ i, inner ℝ (A₀ (b j)) (b i) * fderiv ℝ ψ x (b i) :=
-      fun j ↦ by
-        conv_lhs => rw [← b.sum_repr (A₀ (b j))]
-        simp only [b.repr_apply_apply, map_sum, map_smul, smul_eq_mul, real_inner_comm]
-    dsimp only
-    rw [h2, map_sum, map_sum, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [map_smul, map_smul, h3, smul_eq_mul, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun i _ ↦ by ring
-  have h1 : ∑ i, ∑ j, inner ℝ (A₀ (b i)) (b j) * I i j = 0 := by
-    rw [Finset.sum_comm, ← h0]
-    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by rw [hI]
-  have h2 : ∑ i, 2 * (m i * I i i) = 0 := by
-    rw [← add_zero (0 : ℝ)]
-    nth_rewrite 1 [← h0]
-    rw [← h1, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [← Finset.sum_add_distrib]
-    simp only [← add_mul, hb, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-    ring
-  rw [← Finset.mul_sum] at h2
-  exact (mul_eq_zero.1 h2).resolve_left two_ne_zero
+    conv_rhs => rw [← b.sum_repr' (A₀ (b i))]
+    simp only [map_sum, map_smul, smul_eq_mul, Finset.sum_mul, real_inner_comm, mul_assoc]
+  have h2 := hw.2 ψ
+  simp only [weakForm, dataForm, Pi.zero_apply, map_zero, zero_mul, add_zero, integral_zero] at h2
+  simp only [h1]
+  rw [← integral_finsetSum _ fun i _ ↦ hint _ i]
+  refine Eq.trans (integral_congr_ae (ae_of_all _ fun x ↦ ?_)) h2
+  conv_rhs => rw [← b.sum_repr (weakGrad Ω w x)]
+  simp only [b.repr_apply_apply, real_inner_comm, inner_weakGrad, map_sum, map_smul, smul_eq_mul,
+    mul_comm]
 
 /-- A function with weak differential `Du` is weakly harmonic if `∑ ∫ ∂_i φ ∂_i u = 0` for every
 test function `φ`, in some orthonormal basis. -/
@@ -235,43 +214,32 @@ theorem isWeaklyHarmonicOn_comp {Ω Ω' : Opens E} {A₀ : E →L[ℝ] E} {w : E
     have h2 : Opens.comap ⟨L, L.continuous⟩ (Opens.comap ⟨(· + z), continuous_add_const z⟩ Ω) =
         Ω' := Opens.ext hΩ.symm
     rwa [h2] at h1
-  obtain ⟨k, hk, hemb, hmap⟩ := exists_map_affineEquiv_eq L z
+  obtain ⟨k, -, hk⟩ := exists_setIntegral_comp_affineEquiv_eq L z
   refine isWeaklyHarmonicOn_of_sum_integral_eq_zero hD b fun φ ↦ ?_
-  have hinv : ∀ x, L.symm (L x + z - z) = x := fun x ↦ by simp
-  have hψ1 : ContDiff ℝ ∞ fun y ↦ φ (L.symm (y - z)) :=
-    φ.contDiff.comp (L.symm.contDiff.comp (contDiff_id.sub contDiff_const))
   let e : E ≃ₜ E := (Homeomorph.subRight z).trans L.symm.toHomeomorph
-  let ψ : 𝓓(Ω, ℝ) := ⟨fun y ↦ φ (L.symm (y - z)), hψ1, φ.hasCompactSupport.comp_homeomorph e, by
-    intro y hy
-    have h1 : y ∈ e ⁻¹' tsupport φ := by
-      rw [tsupport, e.preimage_closure]
-      exact hy
-    have h2 : e y ∈ (Ω' : Set E) := φ.tsupport_subset h1
-    rw [hΩ] at h2
-    simpa [e] using h2⟩
+  let ψ : 𝓓(Ω, ℝ) := ⟨fun y ↦ φ (L.symm (y - z)),
+    φ.contDiff.comp (L.symm.contDiff.comp (contDiff_id.sub contDiff_const)),
+    φ.hasCompactSupport.comp_homeomorph e, fun y hy ↦ by
+      have h1 : y ∈ e ⁻¹' tsupport φ := by
+        rw [tsupport, e.preimage_closure]
+        exact hy
+      have h2 : e y ∈ (Ω' : Set E) := φ.tsupport_subset h1
+      rw [hΩ] at h2
+      simpa [e] using h2⟩
   have hdψ : ∀ x i, fderiv ℝ φ x (b i) = √(m i) * fderiv ℝ ψ (L x + z) (b i) := fun x i ↦ by
-    have h1 : (φ : E → ℝ) = fun x ↦ ψ (L x + z) := funext fun x ↦ (congrArg φ (hinv x)).symm
-    have h2 : HasFDerivAt (fun x ↦ L x + z) (L : E →L[ℝ] E) x := L.hasFDerivAt.add_const z
-    have h3 : HasFDerivAt (ψ : E → ℝ) (fderiv ℝ ψ (L x + z)) (L x + z) :=
-      ((ψ.contDiff.differentiable (by simp)) _).hasFDerivAt
-    have h4 := (h3.comp x h2).fderiv
-    rw [h1]
-    change fderiv ℝ ((ψ : E → ℝ) ∘ fun x ↦ L x + z) x (b i) = _
-    rw [h4]
+    have h1 : (φ : E → ℝ) = (ψ : E → ℝ) ∘ fun x ↦ L x + z := funext fun x ↦
+      (congrArg φ (by simp : L.symm (L x + z - z) = x)).symm
+    have h3 := ((ψ.contDiff.differentiable (by simp)) (L x + z)).hasFDerivAt
+    rw [h1, (h3.comp x (L.hasFDerivAt.add_const z)).fderiv]
     change fderiv ℝ ψ (L x + z) (L (b i)) = _
     rw [hL, map_smul, smul_eq_mul]
   have h1 : ∀ i, ∫ x in Ω', fderiv ℝ φ x (b i) *
       ((weakFDeriv volume Ω w (L x + z)).comp (L : E →L[ℝ] E)) (b i) =
         k * (m i * ∫ y in Ω, fderiv ℝ ψ y (b i) * weakFDeriv volume Ω w y (b i)) := fun i ↦ by
-    have h2 := hemb.setIntegral_map (μ := volume)
-      (fun y ↦ fderiv ℝ ψ y (b i) * weakFDeriv volume Ω w y (b i)) (Ω : Set E)
-    rw [hmap, Measure.restrict_smul, integral_smul_measure, ENNReal.toReal_ofReal hk.le,
-      smul_eq_mul] at h2
-    rw [mul_left_comm, h2, hΩ, ← integral_const_mul]
+    rw [mul_left_comm, ← hk, hΩ, ← integral_const_mul]
     refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-    dsimp only
-    rw [hdψ]
     change _ * weakFDeriv volume Ω w (L x + z) (L (b i)) = _
+    simp only [hdψ]
     rw [hL, map_smul, smul_eq_mul]
     nth_rewrite 3 [← Real.mul_self_sqrt (hm i)]
     ring
@@ -279,6 +247,16 @@ theorem isWeaklyHarmonicOn_comp {Ω Ω' : Opens E} {A₀ : E →L[ℝ] E} {w : E
   rw [hw.sum_integral_eq_zero b hb ψ, mul_zero]
 
 /-! ### Affine approximation -/
+
+omit [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- The derivatives of `y ↦ H(L⁻¹(y − z))` are the derivatives of `H` composed with `L⁻¹`. -/
+private theorem iteratedFDeriv_comp_symm_sub [NormedSpace ℝ E] (L : E ≃L[ℝ] E) (H : E → ℝ)
+    (z y : E) (n : ℕ) :
+    iteratedFDeriv ℝ n (fun y ↦ H (L.symm (y - z))) y =
+      (iteratedFDeriv ℝ n H (L.symm (y - z))).compContinuousLinearMap
+        fun _ ↦ (L.symm : E →L[ℝ] E) := by
+  rw [← L.symm.iteratedFDeriv_comp_right' H (y - z) n]
+  exact iteratedFDeriv_comp_sub (f := H ∘ L.symm) n z y
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- If `H` is harmonic at `L⁻¹(y − z)`, where `L b_i = √m_i b_i` and the basis `b` diagonalizes the
@@ -296,18 +274,14 @@ theorem hessianTrace_comp_eq_zero {ι : Type*} [Fintype ι] [DecidableEq ι] {A�
   have hLb : ∀ i, L.symm (b i) = (√(m i))⁻¹ • b i := fun i ↦ by
     rw [L.symm_apply_eq, map_smul, hL, smul_smul,
       inv_mul_cancel₀ (Real.sqrt_pos.2 (hm i)).ne', one_smul]
-  have h1 : iteratedFDeriv ℝ 2 W y = iteratedFDeriv ℝ 2 (H ∘ L.symm) (y - z) :=
-    iteratedFDeriv_comp_sub (f := H ∘ L.symm) 2 z y
-  have h2 := L.symm.iteratedFDerivWithin_comp_right H uniqueDiffOn_univ (x := y - z)
-    (mem_univ _) 2
-  rw [preimage_univ, iteratedFDerivWithin_univ, iteratedFDerivWithin_univ] at h2
   have h3 : ∀ i, m i * fderiv ℝ (fderiv ℝ W) y (b i) (b i) =
       iteratedFDeriv ℝ 2 H (L.symm (y - z)) ![b i, b i] := fun i ↦ by
     have h4 : fderiv ℝ (fderiv ℝ W) y (b i) (b i) = iteratedFDeriv ℝ 2 W y ![b i, b i] := by
       rw [iteratedFDeriv_two_apply]
       rfl
-    rw [h4, h1, h2, ContinuousMultilinearMap.compContinuousLinearMap_apply,
-      iteratedFDeriv_two_apply, iteratedFDeriv_two_apply]
+    rw [h4, hW, iteratedFDeriv_comp_symm_sub,
+      ContinuousMultilinearMap.compContinuousLinearMap_apply, iteratedFDeriv_two_apply,
+      iteratedFDeriv_two_apply]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, ContinuousLinearEquiv.coe_coe, hLb,
       map_smul, smul_apply, smul_eq_mul]
     rw [← mul_assoc, ← mul_assoc, mul_assoc (m i), ← mul_inv, Real.mul_self_sqrt (hm i).le,
@@ -330,10 +304,7 @@ theorem norm_iteratedFDeriv_harmonicRep_le {Ω : Opens E} {h : E → ℝ}
   set H := harmonicRep h with hH
   have hv : 0 < volume.real (ball (0 : E) (ρ / 2)) :=
     ENNReal.toReal_pos (measure_ball_pos volume _ (by positivity)).ne' measure_ball_lt_top.ne
-  have hM0 : 0 ≤ M := by
-    have h1 : 0 ≤ M * volume.real (ball (0 : E) (ρ / 2)) :=
-      (integral_nonneg fun _ ↦ abs_nonneg _).trans hM
-    exact nonneg_of_mul_nonneg_left h1 hv
+
   have hb : ∀ x ∈ closedBall (0 : E) (ρ / 2), |H x| ≤ M := fun x hx ↦ by
     have h1 : closedBall x (ρ / 2) ⊆ Ω := (closedBall_subset_closedBall' (by
       rw [mem_closedBall] at hx
@@ -342,9 +313,7 @@ theorem norm_iteratedFDeriv_harmonicRep_le {Ω : Opens E} {h : E → ℝ}
     have h3 : ∫ y in ball x (ρ / 2), |h y| ≤ ∫ y in Ω, |h y| :=
       setIntegral_mono_set hint.abs (ae_of_all _ fun _ ↦ abs_nonneg _)
         (Filter.Eventually.of_forall fun y hy ↦ h1 (ball_subset_closedBall hy))
-    have h4 : volume.real (ball x (ρ / 2)) = volume.real (ball (0 : E) (ρ / 2)) := by
-      rw [measureReal_def, measureReal_def, Measure.addHaar_ball_center]
-    rw [h4] at h2
+    rw [Measure.addHaar_real_ball_center] at h2
     exact le_of_mul_le_mul_right (h2.trans (h3.trans hM)) hv
   have hC2 : ContDiffOn ℝ 2 H Ω := hs.of_le (WithTop.coe_le_coe.2 le_top)
   have h1 : closedBall x (ρ / 4) ⊆ closedBall (0 : E) (ρ / 2) :=
@@ -368,6 +337,24 @@ private theorem scaled_bound_eq {x a A ρ r M T N : ℝ} {n : ℕ} (ha : a ≠ 0
     field_simp
   rw [h1, mul_pow, mul_pow, eq_div_iff (pow_ne_zero n hr)]
   ring
+
+/-- If the `L^p` average of `w` over a cylinder is at most `N`, `p ≥ 1`, then the integral of `|w|`
+over the cylinder is at most `N` times its measure. -/
+theorem CylinderGeometry.setIntegral_abs_le_of_eLpNorm_avgMeasure_le {X : Type*}
+    [MeasurableSpace X] {μ : Measure X} {G : CylinderGeometry X μ} {w : X → ℝ} {p : ℝ≥0∞}
+    {z : X} {r N : ℝ} (hp : 1 ≤ p) (hr : 0 < r) (hN : 0 ≤ N)
+    (hw : MemLp w p (μ.restrict (G.cyl z r)))
+    (h : eLpNorm w p (G.avgMeasure z r) ≤ ENNReal.ofReal N) :
+    ∫ y in G.cyl z r, |w y| ∂μ ≤ N * μ.real (G.cyl z r) := by
+  have := isProbabilityMeasure_avgMeasure (G := G) z hr
+  have h1 := ENNReal.toReal_mono ENNReal.ofReal_ne_top
+    ((eLpNorm_le_eLpNorm_of_exponent_le hp).trans h)
+  have hw1 : AEStronglyMeasurable w (G.avgMeasure z r) := hw.aestronglyMeasurable.smul_measure _
+  rw [ENNReal.toReal_ofReal hN, eLpNorm_one_eq_lintegral_eNorm hw1,
+    ← integral_norm_eq_lintegral_eNorm hw1, avgMeasure, integral_smul_measure, ENNReal.toReal_inv,
+    smul_eq_mul, inv_mul_le_iff₀ (ENNReal.toReal_pos (measure_cyl_ne_zero z hr)
+      (measure_cyl_ne_top z hr)), mul_comm] at h1
+  exact h1
 
 /-- **Interior regularity for constant coefficients.** A weak solution of `∇·(A₀ ∇w) = 0` in
 `B_r(z)` has a smooth representative `W` near `z`, which solves `tr(A₀ D²W) = 0`, and the
@@ -396,6 +383,8 @@ theorem exists_smooth_representative_of_const (d : ℕ) {lam : ℝ} (hlam : 0 < 
     (div_lt_one (by positivity)).2 (by linarith), fun A₀ hlow hup z r N w hr hN hw hwN ↦ ?_⟩
   obtain ⟨b, m, hm, hb⟩ := exists_diagonal_basis hlow (hup.trans (le_max_right lam Lam))
   obtain ⟨L, hL, hLn⟩ := exists_diagonal_equiv hlam b hm
+  have hLs : ∀ y, √lam * ‖L.symm y‖ ≤ ‖y‖ := fun y ↦ by
+    simpa only [L.apply_symm_apply] using (hLn (L.symm y)).1
   obtain ⟨k, hk, hemb, hmap⟩ := exists_map_affineEquiv_eq L z
   set Φ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) := fun x ↦ L x + z with hΦ
   let U : Opens (EuclideanSpace ℝ (Fin d)) := ⟨Φ ⁻¹' ball z r,
@@ -405,65 +394,28 @@ theorem exists_smooth_representative_of_const (d : ℕ) {lam : ℝ} (hlam : 0 < 
     rw [mem_ball_iff_norm, add_sub_cancel_right]
   have hharm : IsWeaklyHarmonicOn (fun x ↦ w (L x + z)) U :=
     isWeaklyHarmonicOn_comp hw b (fun i ↦ hlam.le.trans (hm i).1) hb L hL z rfl
-  -- the averages before and after the change of variables
-  have hvB : 0 < volume.real (ball z r) :=
-    ENNReal.toReal_pos (measure_ball_pos volume _ hr).ne' measure_ball_lt_top.ne
   have hw2 : MemLp w 2 (volume.restrict (ball z r)) := hw.1.memLp
   have : IsFiniteMeasure (volume.restrict (ball z r)) :=
     isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
-  have hw1 : IntegrableOn w (ball z r) := hw2.integrable one_le_two
-  have hI : ∫ y in ball z r, |w y| ≤ N * volume.real (ball z r) := by
-    have := CylinderGeometry.isProbabilityMeasure_avgMeasure (G := euclidean d) z hr
-    have h1 : eLpNorm w 1 ((euclidean d).avgMeasure z r) ≤ ENNReal.ofReal N :=
-      (eLpNorm_le_eLpNorm_of_exponent_le one_le_two).trans hwN
-    have h2 : eLpNorm w 1 ((euclidean d).avgMeasure z r) =
-        (volume (ball z r))⁻¹ * ENNReal.ofReal (∫ y in ball z r, |w y|) := by
-      change eLpNorm w 1 ((volume (ball z r))⁻¹ • volume.restrict (ball z r)) = _
-      rw [eLpNorm_one_eq_lintegral_eNorm (hw1.aestronglyMeasurable.smul_measure _),
-        lintegral_smul_measure, smul_eq_mul, ← ofReal_integral_norm_eq_lintegral_eNorm hw1]
-      rfl
-    have hv0 := (measure_ball_pos volume z hr).ne'
-    have hv1 := (measure_ball_lt_top (μ := volume) (x := z) (r := r)).ne
-    rw [h2, ENNReal.inv_mul_le_iff hv0 hv1, mul_comm, ← ENNReal.ofReal_toReal hv1,
-      ← ENNReal.ofReal_mul hN] at h1
-    exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h1
-  have hIU : ∫ x in U, |w (L x + z)| = k * ∫ y in ball z r, |w y| := by
-    have h1 := hemb.setIntegral_map (μ := volume) (fun y ↦ |w y|) (ball z r)
-    rw [hmap, Measure.restrict_smul, integral_smul_measure, ENNReal.toReal_ofReal hk.le,
-      smul_eq_mul] at h1
-    exact h1.symm
-  have hvU : volume.real (U : Set (EuclideanSpace ℝ (Fin d))) = k * volume.real (ball z r) := by
-    have h1 : Measure.map Φ volume (ball z r) = volume (Φ ⁻¹' ball z r) :=
-      hemb.map_apply _ _
-    rw [hmap, smul_apply, smul_eq_mul] at h1
-    change (volume (Φ ⁻¹' ball z r)).toReal = _
-    rw [← h1, ENNReal.toReal_mul, ENNReal.toReal_ofReal hk.le]
-    rfl
   have hintU : IntegrableOn (fun x ↦ w (L x + z)) U := by
-    have h1 : IntegrableOn w (ball z r) (Measure.map Φ volume) := by
-      rw [hmap, IntegrableOn, Measure.restrict_smul]
-      exact hw1.smul_measure ENNReal.ofReal_ne_top
-    exact (hemb.integrableOn_map_iff).1 h1
+    refine hemb.integrableOn_map_iff.1 ?_
+    rw [hmap, IntegrableOn, Measure.restrict_smul]
+    exact (hw2.integrable one_le_two).smul_measure ENNReal.ofReal_ne_top
   -- the balls in the new variables
   set ρ := r / (2 * √Λ) with hρ
   have hρ0 : 0 < ρ := by positivity
   have hρU : closedBall (0 : EuclideanSpace ℝ (Fin d)) ρ ⊆ U := fun x hx ↦ by
     rw [hmem]
-    calc ‖L x‖ ≤ √Λ * ‖x‖ := (hLn x).2
-      _ ≤ √Λ * ρ := by gcongr; exact mem_closedBall_zero_iff.1 hx
-      _ < r := by
-          rw [hρ]
-          field_simp
-          norm_num
+    calc ‖L x‖ ≤ √Λ * ρ := (hLn x).2.trans (by gcongr; exact mem_closedBall_zero_iff.1 hx)
+      _ = r / 2 := by rw [hρ]; field_simp
+      _ < r := half_lt_self hr
   have hUb : (U : Set (EuclideanSpace ℝ (Fin d))) ⊆ ball 0 (t * (ρ / 2)) := fun x hx ↦ by
-    rw [hmem] at hx
-    rw [mem_ball_zero_iff]
     have h1 : t * (ρ / 2) = r / √lam := by
       rw [ht, hρ]
       field_simp
       norm_num
-    rw [h1, lt_div_iff₀ ha, mul_comm]
-    exact (hLn x).1.trans_lt hx
+    rw [mem_ball_zero_iff, h1, lt_div_iff₀ ha, mul_comm]
+    exact (hLn x).1.trans_lt ((hmem x).1 hx)
   have hvol : volume.real (U : Set (EuclideanSpace ℝ (Fin d))) ≤
       t ^ d * volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) (ρ / 2)) := by
     refine (measureReal_mono hUb measure_ball_lt_top.ne).trans_eq ?_
@@ -471,21 +423,22 @@ theorem exists_smooth_representative_of_const (d : ℕ) {lam : ℝ} (hlam : 0 < 
       finrank_euclideanSpace_fin, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity)]
   have hM : ∫ x in U, |w (L x + z)| ≤
       N * t ^ d * volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) (ρ / 2)) := by
-    rw [hIU]
-    calc k * ∫ y in ball z r, |w y| ≤ k * (N * volume.real (ball z r)) := by gcongr
-      _ = N * volume.real (U : Set (EuclideanSpace ℝ (Fin d))) := by rw [hvU]; ring
-      _ ≤ N * (t ^ d * volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) (ρ / 2))) := by gcongr
-      _ = _ := by ring
+    obtain ⟨k', hk', hcv⟩ := exists_setIntegral_comp_affineEquiv_eq L z
+    have h1 : volume.real (U : Set (EuclideanSpace ℝ (Fin d))) = k' * volume.real (ball z r) := by
+      simpa using! hcv (fun _ ↦ 1) (ball z r)
+    calc ∫ x in U, |w (L x + z)| = k' * ∫ y in ball z r, |w y| := hcv (fun y ↦ |w y|) _
+      _ ≤ k' * (N * volume.real (ball z r)) := mul_le_mul_of_nonneg_left
+          (CylinderGeometry.setIntegral_abs_le_of_eLpNorm_avgMeasure_le (G := euclidean d)
+            one_le_two hr hN hw2 hwN) hk'.le
+      _ = N * volume.real (U : Set (EuclideanSpace ℝ (Fin d))) := by rw [h1]; ring
+      _ ≤ _ := (mul_le_mul_of_nonneg_left hvol hN).trans_eq (by ring)
   obtain ⟨hsm, hlap, hae⟩ := hharm.smooth_harmonic_harmonicRep_and_ae_eq
   have hbd := fun x hx n ↦ norm_iteratedFDeriv_harmonicRep_le hharm hintU hρ0 hρU hM (x := x) hx n
   set H := harmonicRep fun x ↦ w (L x + z) with hH
   -- the inverse change of variables
   have hinv : ∀ y ∈ ball z (√lam / (8 * √Λ) * r), L.symm (y - z) ∈ ball 0 (ρ / 4) := fun y hy ↦ by
-    rw [mem_ball_iff_norm] at hy
     rw [mem_ball_zero_iff]
-    have h1 := (hLn (L.symm (y - z))).1
-    rw [L.apply_symm_apply] at h1
-    refine lt_of_mul_lt_mul_left (h1.trans_lt (hy.trans_eq ?_)) ha.le
+    refine lt_of_mul_lt_mul_left ((hLs _).trans_lt ((mem_ball_iff_norm.1 hy).trans_eq ?_)) ha.le
     rw [hρ]
     field_simp
     norm_num
@@ -497,28 +450,19 @@ theorem exists_smooth_representative_of_const (d : ℕ) {lam : ℝ} (hlam : 0 < 
         w y = H (L.symm (y - z)) := by
       rw [hemb.ae_map_iff]
       filter_upwards [hae] with x hx hxz
-      have h2 : Φ x - z = L x := add_sub_cancel_right _ _
       have h3 := hinvU _ hxz
-      rw [h2, L.symm_apply_apply] at h3 ⊢
+      rw [add_sub_cancel_right, L.symm_apply_apply] at h3 ⊢
       exact hx h3
     rw [hmap] at h1
     exact (Measure.ae_ennreal_smul_measure_iff (ENNReal.ofReal_pos.2 hk).ne').1 h1
   · exact hessianTrace_comp_eq_zero b (fun i ↦ hlam.trans_le (hm i).1) hb L hL z
       ((hsm.of_le (WithTop.coe_le_coe.2 le_top)).contDiffAt (U.isOpen.mem_nhds (hinvU y hy)))
       (hlap _ (hinvU y hy))
-  · have h1 : iteratedFDeriv ℝ n (fun y ↦ H (L.symm (y - z))) y =
-        iteratedFDeriv ℝ n (H ∘ L.symm) (y - z) :=
-      iteratedFDeriv_comp_sub (f := H ∘ L.symm) n z y
-    have h2 := L.symm.iteratedFDerivWithin_comp_right H uniqueDiffOn_univ (x := y - z)
-      (mem_univ _) n
-    rw [preimage_univ, iteratedFDerivWithin_univ, iteratedFDerivWithin_univ] at h2
-    have h3 : ‖(L.symm : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))‖ ≤ 1 / √lam :=
+  · have h3 : ‖(L.symm : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))‖ ≤ 1 / √lam :=
       ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ by
-        have h4 := (hLn (L.symm v)).1
-        rw [L.apply_symm_apply] at h4
-        rw [one_div_mul_eq_div, le_div_iff₀ ha, mul_comm]
-        exact h4
-    rw [h1, h2]
+        rw [one_div_mul_eq_div, le_div_iff₀' ha]
+        exact hLs v
+    rw [iteratedFDeriv_comp_symm_sub]
     refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
     rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     refine (mul_le_mul (hbd _ (ball_subset_closedBall (hinv y hy)) n)
@@ -526,6 +470,15 @@ theorem exists_smooth_representative_of_const (d : ℕ) {lam : ℝ} (hlam : 0 < 
     rw [scaled_bound_eq ha.ne' hA.ne' hr.ne' hρ]
     gcongr
     exact le_add_of_nonneg_right zero_le_one
+
+/-- A `C²` function and its differential are differentiable. -/
+theorem differentiableAt_and_fderiv_of_contDiffOn {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {U : Set E}
+    (hf : ContDiffOn ℝ 2 f U) (hU : IsOpen U) {y : E} (hy : y ∈ U) :
+    DifferentiableAt ℝ f y ∧ DifferentiableAt ℝ (fderiv ℝ f) y :=
+  have h := hf.contDiffAt (hU.mem_nhds hy)
+  ⟨h.differentiableAt two_ne_zero,
+    (h.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero⟩
 
 /-- **Affine approximation for constant coefficients.** A weak solution of `∇·(A₀ ∇w) = 0` in
 `B_r(z)` differs near `z` from an affine function by at most `C (|y − z|/r)²` times the
@@ -547,25 +500,22 @@ theorem exists_affine_approx_of_const (d : ℕ) {lam : ℝ} (hlam : 0 < lam) (La
   filter_upwards [hae] with y hy hyz
   have hsub : closedBall z ‖y - z‖ ⊆ ball z (θ₀ * r) :=
     closedBall_subset_ball (mem_ball_iff_norm.1 hyz)
-  have hd : ∀ x ∈ closedBall z ‖y - z‖, DifferentiableAt ℝ W x := fun x hx ↦
-    (hW.contDiffAt (isOpen_ball.mem_nhds (hsub hx))).differentiableAt (by simp)
-  have hd2 : ∀ x ∈ closedBall z ‖y - z‖, DifferentiableAt ℝ (fderiv ℝ W) x := fun x hx ↦
-    (((hW.contDiffAt (isOpen_ball.mem_nhds (hsub hx))).of_le
-      (WithTop.coe_le_coe.2 le_top)).fderiv_right (n := 2) (m := 1)
-        (by norm_num)).differentiableAt one_ne_zero
+  have hd := fun x (hx : x ∈ closedBall z ‖y - z‖) ↦ differentiableAt_and_fderiv_of_contDiffOn
+    (hW.of_le (WithTop.coe_le_coe.2 le_top)) isOpen_ball (hsub hx)
   have h1 : ∀ x ∈ closedBall z ‖y - z‖,
       ‖fderiv ℝ W x - fderiv ℝ W z‖ ≤ C 2 * N / r ^ 2 * ‖y - z‖ := fun x hx ↦ by
-    refine ((convex_closedBall z ‖y - z‖).norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ) hd2
-      (C := C 2 * N / r ^ 2) (fun x hx ↦ ?_) (mem_closedBall_self (norm_nonneg _)) hx).trans ?_
-    · have h2 : ‖fderiv ℝ (fderiv ℝ W) x‖ = ‖iteratedFDeriv ℝ 2 W x‖ := by
-        rw [← norm_iteratedFDeriv_fderiv, ← norm_iteratedFDeriv_fderiv, norm_iteratedFDeriv_zero]
-      rw [h2]
+    refine ((convex_closedBall z ‖y - z‖).norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ)
+      (fun x hx ↦ (hd x hx).2) (C := C 2 * N / r ^ 2) (fun x hx ↦ ?_)
+        (mem_closedBall_self (norm_nonneg _)) hx).trans ?_
+    · rw [← norm_iteratedFDeriv_zero (𝕜 := ℝ), norm_iteratedFDeriv_fderiv,
+        norm_iteratedFDeriv_fderiv]
       exact hbd 2 x (hsub hx)
     · have := (hC 2).le
       gcongr
       exact mem_closedBall_iff_norm.1 hx
-  have h2 := (convex_closedBall z ‖y - z‖).norm_image_sub_le_of_norm_fderiv_le' hd h1
-    (mem_closedBall_self (norm_nonneg _)) (mem_closedBall_iff_norm.2 le_rfl)
+  have h2 := (convex_closedBall z ‖y - z‖).norm_image_sub_le_of_norm_fderiv_le'
+    (fun x hx ↦ (hd x hx).1) h1 (mem_closedBall_self (norm_nonneg _))
+    (mem_closedBall_iff_norm.2 le_rfl)
   rw [hy hyz, ← sub_sub, ← Real.norm_eq_abs]
   refine h2.trans_eq ?_
   rw [div_pow]

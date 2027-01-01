@@ -1,6 +1,8 @@
 import PDEResLib.EllipticRegularity.Elliptic.FullyNonlinear.HessianOscillation
 import PDEResLib.EllipticRegularity.Elliptic.FullyNonlinear.Stability
+import PDEResLib.Toolkit.Calculus.Differentiation.HolderLimits
 import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderBoundPatching
+import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderExtension
 
 /-!
 # Interior `C^{2,α}` regularity for concave equations
@@ -83,8 +85,8 @@ theorem exists_isHessianData (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < la
     ball_subset_ball hδ1.le
   have hLip : LipschitzOnWith (12 * K).toNNReal (fderiv ℝ u)
       (ball (0 : EuclideanSpace ℝ (Fin d)) (δ / 8)) := by
-    refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
-    rw [Real.coe_toNNReal _ (by positivity), dist_eq_norm, dist_eq_norm]
+    refine LipschitzOnWith.of_dist_le' fun x hx y hy ↦ ?_
+    rw [dist_eq_norm, dist_eq_norm]
     exact norm_sub_le_of_secondDifference hK.le (fun x hx ↦ (hdiff x (hsub1 hx)).hasFDerivAt) hb
       hx hy
   set T : Set (EuclideanSpace ℝ (Fin d)) :=
@@ -146,10 +148,116 @@ theorem norm_sub_le_add_of_common {G : Type*} [SeminormedAddCommGroup G] (a b c 
   rw [norm_sub_rev c a]
   exact norm_sub_le_norm_sub_add_norm_sub a c b
 
+/-- The difference of a bilinear form and itself has the norm zero. -/
+theorem norm_bilin_sub_self {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (B : X →L[ℝ] X →L[ℝ] ℝ) : ‖B - B‖ = 0 :=
+  (congrArg _ (sub_self B)).trans ContinuousLinearMap.opNorm_zero
+
 /-- The triangle inequality for a norm, with a third point. -/
 theorem norm_le_norm_sub_add_norm {G : Type*} [SeminormedAddCommGroup G] (a c : G) :
     ‖a‖ ≤ ‖c - a‖ + ‖c‖ := by
   simpa using norm_sub_le_add_of_common a 0 c
+
+/-- If `f → 0`, then `C f^α → 0` for every exponent `α > 0`. -/
+theorem tendsto_const_mul_rpow_zero {ι : Type*} {l : Filter ι} {f : ι → ℝ} {α : ℝ} (C : ℝ)
+    (hα : 0 < α) (hf : Tendsto f l (𝓝 0)) : Tendsto (fun x ↦ C * f x ^ α) l (𝓝 0) := by
+  simpa only [Real.zero_rpow hα.ne', mul_zero] using (hf.rpow_const (Or.inr hα.le)).const_mul C
+
+/-- **Second derivatives from second differences.** If the second differences of a differentiable
+function near `x` differ from `Q(e, e)` by at most `ε|e|²`, where `ε → 0` for small balls around
+`x`, then the derivative of the function is differentiable at `x`, with the derivative `Q`. -/
+theorem hasFDerivAt_of_secondDifference_sub_le {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {w : X → ℝ} {p : X → X →L[ℝ] ℝ} {Q : X →L[ℝ] X →L[ℝ] ℝ} {x : X} (hQ : ∀ a b, Q a b = Q b a)
+    (h : ∀ ε, 0 < ε → ∃ r, 0 < r ∧ (∀ y ∈ ball x r, HasFDerivAt w (p y) y) ∧
+      ∀ y e, y + e ∈ ball x r → y - e ∈ ball x r → |secondDifference w e y - Q e e| ≤ ε * ‖e‖ ^ 2) :
+    HasFDerivAt p Q x := by
+  refine .of_isLittleO (Asymptotics.isLittleO_iff.2 fun c hc ↦ ?_)
+  obtain ⟨r, hr, hw, hr2⟩ := h (c / 12) (by positivity)
+  have hr8 : 0 < r / 8 := by positivity
+  -- the function minus the quadratic form
+  have hd : ∀ y ∈ ball x r, HasFDerivAt
+      (fun y ↦ w y - (0 + (0 : X →L[ℝ] ℝ) (y - x) + 1 / 2 * Q (y - x) (y - x)))
+      (p y - Q (y - x)) y := fun y hy ↦ by
+    have h1 : HasFDerivAt (fun y ↦ y - x) (ContinuousLinearMap.id ℝ _) y :=
+      (hasFDerivAt_id y).sub_const x
+    have h2 := ((Q.hasFDerivAt.comp y h1).clm_apply h1).const_mul (1 / 2)
+    refine ((hw y hy).sub h2).congr_fderiv ?_ |>.congr_of_eventuallyEq (.of_forall fun y ↦ ?_)
+    · ext v
+      simp only [ContinuousLinearMap.comp_id, _root_.sub_apply, _root_.add_apply,
+        _root_.smul_apply, smul_eq_mul, ContinuousLinearMap.flip_apply, Function.comp_apply,
+        hQ v (y - x)]
+      ring
+    · simp
+  filter_upwards [ball_mem_nhds x hr8] with y hy
+  have h1 := norm_sub_le_of_secondDifference (K := c / 12) (by positivity) hd (fun y e he he' ↦ by
+    rw [secondDifference_sub, secondDifference_quadratic]
+    exact hr2 y e he he') hy (mem_ball_self hr8)
+  rw [sub_self, map_zero, sub_zero, sub_right_comm] at h1
+  exact h1.trans_eq (by ring)
+
+/-- **Extension of a Hölder function to the closure**, with separate constants for the bound and for
+the increments. -/
+theorem exists_extension_of_norm_sub_le {X G : Type*} [PseudoMetricSpace X] [NormedAddCommGroup G]
+    [CompleteSpace G] {q : X → G} {S : Set X} {α K M : ℝ} (hα : 0 < α) (hK : 0 ≤ K) (hM : 0 ≤ M)
+    (h0 : ∀ x ∈ S, ‖q x‖ ≤ K) (h1 : ∀ x ∈ S, ∀ y ∈ S, ‖q x - q y‖ ≤ M * dist x y ^ α) :
+    ∃ H : X → G, EqOn H q S ∧ (∀ x ∈ closure S, ‖H x‖ ≤ K) ∧
+      (∀ x ∈ closure S, ∀ y ∈ closure S, ‖H x - H y‖ ≤ M * dist x y ^ α) ∧
+      ∀ x ∈ closure S, Tendsto q (𝓝[S] x) (𝓝 (H x)) := by
+  obtain ⟨H, hHq, hHb, hH⟩ := HolderBound.exists_extension_closure (f := q) (M := K + M)
+    ⟨by positivity, fun x hx ↦ (h0 x hx).trans (le_add_of_nonneg_right hM), fun x hx y hy ↦
+      (h1 x hx y hy).trans (by gcongr; exact le_add_of_nonneg_left hK)⟩ hα
+  refine ⟨H, hHq, fun x hx ↦ ?_, fun x hx y hy ↦ ?_, hH⟩
+  · have := mem_closure_iff_nhdsWithin_neBot.1 hx
+    exact le_of_tendsto (hH x hx).norm (eventually_mem_nhdsWithin.mono h0)
+  · have := mem_closure_iff_nhdsWithin_neBot.1 hx
+    have := mem_closure_iff_nhdsWithin_neBot.1 hy
+    have hid : ∀ x, Tendsto id (𝓝[S] x) (𝓝 x) := fun x ↦ tendsto_id'.2 nhdsWithin_le_nhds
+    exact le_of_tendsto_of_tendsto
+      (((hH x hx).comp tendsto_fst).sub ((hH y hy).comp tendsto_snd)).norm
+      ((((hid x).comp tendsto_fst).dist ((hid y).comp tendsto_snd)).rpow_const
+        (Or.inr hα.le) |>.const_mul M)
+      ((eventually_mem_nhdsWithin.prod_mk eventually_mem_nhdsWithin).mono fun p hp ↦
+        h1 _ hp.1 _ hp.2)
+
+/-- **The Hölder estimate for the second derivatives at the points of `T`**, in the half ball. -/
+theorem IsHessianData.exists_norm_sub_le (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam)
+    (hlL : lam ≤ Lam) :
+    ∃ α C : ℝ, 0 < α ∧ α < 1 ∧ 0 < C ∧ ∀ (F : Matrix (Fin d) (Fin d) ℝ → ℝ)
+      (u : EuclideanSpace ℝ (Fin d) → ℝ) (q : EuclideanSpace ℝ (Fin d) →
+        EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ)
+      (T : Set (EuclideanSpace ℝ (Fin d))) (K : ℝ) (z : EuclideanSpace ℝ (Fin d)) (R : ℝ), 0 < R →
+      0 ≤ K → IsHessianData lam Lam F u q T K z R →
+      (∀ x ∈ T ∩ ball z (R / 2), ‖q x‖ ≤ K) ∧
+      ∀ x ∈ T ∩ ball z (R / 2), ∀ y ∈ T ∩ ball z (R / 2),
+        ‖q x - q y‖ ≤ C * K * (‖x - y‖ / R) ^ α := by
+  obtain ⟨α, C, hα, hα1, hC, hosc⟩ := IsHessianData.exists_abs_sub_le d hd hl hlL
+  refine ⟨α, (C + 2) * 4 ^ α, hα, hα1, by positivity, fun F u q T K z R hR hK h ↦ ?_⟩
+  have hR2 : 0 < R / 2 := by positivity
+  have hnorm : ∀ x ∈ T ∩ ball z (R / 2), ‖q x‖ ≤ K := fun x hx ↦
+    ContinuousLinearMap.opNorm_le_bound₂ _ hK (abs_apply_le_of_abs_apply_self_le (h.symm x hx.1)
+      (h.abs_apply_self_le hx.1 (ball_subset_ball (by linarith) hx.2)))
+  refine ⟨hnorm, fun a ha b hb ↦ ?_⟩
+  have h1 : (C + 2) * 4 ^ α * K * (‖a - b‖ / R) ^ α =
+      (C + 2) * K * (2 * ‖a - b‖ / (R / 2)) ^ α := by
+    rw [show 2 * ‖a - b‖ / (R / 2) = 4 * (‖a - b‖ / R) by ring,
+      Real.mul_rpow (by norm_num) (by positivity)]
+    ring
+  rw [h1]
+  rcases eq_or_ne a b with rfl | hab
+  · exact (norm_bilin_sub_self _).trans_le (by positivity)
+  have hs := norm_pos_iff.2 (sub_ne_zero.2 hab)
+  rcases le_or_gt (2 * ‖a - b‖) (R / 2) with hsm | hsm
+  · have h2 := hosc F u q T K a (R / 2) hR2 hK (h.mono (ball_subset_ball' (by
+      linarith [mem_ball.1 ha.2]))) _ (by positivity) hsm a ⟨ha.1, mem_ball_self (by positivity)⟩
+      b ⟨hb.1, by rw [mem_ball', dist_eq_norm]; linarith⟩
+    refine (ContinuousLinearMap.opNorm_le_bound₂ _ (by positivity)
+      (abs_apply_le_of_abs_apply_self_le (fun v w ↦ ?_) h2)).trans ?_
+    · simp only [_root_.sub_apply, h.symm a ha.1 v w, h.symm b hb.1 v w]
+    · gcongr
+      exact le_add_of_nonneg_right zero_le_two
+  · have h2 := le_mul_of_one_le_right (by positivity : 0 ≤ (C + 2) * K)
+      (Real.one_le_rpow ((one_le_div hR2).2 hsm.le) hα.le)
+    linarith [norm_sub_le (q a) (q b), hnorm a ha, hnorm b hb, mul_nonneg hC.le hK]
 
 /-- **Second derivatives at every point.** Under the assumptions of the oscillation estimate, the
 derivative of the solution is differentiable in the half ball, and the second derivative is Hölder
@@ -166,159 +274,49 @@ theorem IsHessianData.exists_hasFDerivAt_fderiv (d : ℕ) (hd : 0 < d) {lam Lam 
       (∀ x ∈ ball z (R / 2), HasFDerivAt (fderiv ℝ u) (H x) x) ∧
       (∀ x ∈ ball z (R / 2), ‖H x‖ ≤ K) ∧
       ∀ x ∈ ball z (R / 2), ∀ y ∈ ball z (R / 2), ‖H x - H y‖ ≤ C * K * (‖x - y‖ / R) ^ α := by
-  obtain ⟨α, C, hα, hα1, hC, hosc⟩ := IsHessianData.exists_abs_sub_le d hd hl hlL
-  set C' := 2 * (C * 2 ^ α * 2 ^ α) + 2 * 4 ^ α with hC'
-  refine ⟨α, C', hα, hα1, by positivity, fun F u q T K z R hR hK h hdiff ↦ ?_⟩
-  have hR2 : 0 < R / 2 := by positivity
-  have hball : ∀ x ∈ ball z (R / 2), ∀ r, r ≤ R / 2 → ball x r ⊆ ball z R := fun x hx r hr ↦
-    ball_subset_ball' (by rw [mem_ball] at hx; linarith)
-  have hnorm : ∀ x ∈ T ∩ ball z R, ‖q x‖ ≤ K := fun x hx ↦
-    ContinuousLinearMap.opNorm_le_bound₂ _ hK fun a b ↦
-      abs_apply_le_of_abs_apply_self_le (h.symm x hx.1) (h.abs_apply_self_le hx.1 hx.2) a b
-  -- the modulus of continuity on `T`
-  set ω : ℝ → ℝ := fun r ↦ C * K * (r / (R / 2)) ^ α with hω
-  have hω0 : ∀ r, 0 < r → 0 ≤ ω r := fun r hr ↦ by positivity
-  have hq : ∀ x ∈ ball z (R / 2), ∀ r, 0 < r → r ≤ R / 2 → ∀ a ∈ T ∩ ball x r, ∀ b ∈ T ∩ ball x r,
-      ‖q a - q b‖ ≤ ω r := by
-    intro x hx r hr hrR a ha b hb
-    have h1 := hosc F u q T K x (R / 2) hR2 hK (h.mono (hball x hx _ le_rfl)) r hr hrR a ha b hb
-    refine ContinuousLinearMap.opNorm_le_bound₂ _ (hω0 r hr) fun v w ↦ ?_
-    refine abs_apply_le_of_abs_apply_self_le (fun v w ↦ ?_) h1 v w
-    rw [_root_.sub_apply, _root_.sub_apply, _root_.sub_apply, _root_.sub_apply, h.symm a ha.1 v w,
-      h.symm b hb.1 v w]
-  have hωlim : Tendsto ω (𝓝[>] 0) (𝓝 0) := by
-    have h1 : Continuous ω :=
-      continuous_const.mul ((continuous_id.div_const _).rpow_const fun _ ↦ Or.inr hα.le)
-    exact tendsto_nhdsWithin_of_tendsto_nhds
-      (h1.tendsto' _ _ (by simp [hω, Real.zero_rpow hα.ne']))
-  have hex : ∀ x ∈ ball z (R / 2), ∀ r, 0 < r → r ≤ R / 2 → ∃ a, a ∈ T ∩ ball x r := by
-    intro x hx r hr hrR
-    obtain ⟨a, ha, hax⟩ := h.exists_mem isOpen_ball (nonempty_ball.2 hr) (hball x hx r hrR)
-    exact ⟨a, ha, hax⟩
-  -- the limits of the second derivatives
-  have hexH : ∀ x ∈ ball z (R / 2),
-      ∃ H : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ,
-      ∀ r, 0 < r → r ≤ R / 2 → ∀ a ∈ T ∩ ball x r, ‖q a - H‖ ≤ ω r := fun x hx ↦
-    exists_forall_norm_sub_le_of_modulus
-      (G := EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ)
-      hR2 hωlim (hex x hx) (hq x hx)
-  choose! H hH using hexH
-  have hHK : ∀ x ∈ ball z (R / 2), ‖H x‖ ≤ K := by
-    intro x hx
-    have h1 : Tendsto (fun r ↦ K + ω r) (𝓝[>] 0) (𝓝 K) := by simpa using hωlim.const_add K
-    refine ge_of_tendsto h1 ?_
-    filter_upwards [Ioc_mem_nhdsGT hR2] with r hr
-    obtain ⟨a, ha⟩ := hex x hx r hr.1 hr.2
-    have h2 := norm_le_norm_sub_add_norm
-      (G := EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ)
-      (H x) (q a)
-    linarith [hH x hx r hr.1 hr.2 a ha, hnorm a ⟨ha.1, hball x hx r hr.2 ha.2⟩]
-  have hHs : ∀ x ∈ ball z (R / 2), ∀ a b, H x a b = H x b a := by
-    intro x hx a b
-    rw [← sub_eq_zero, ← abs_nonpos_iff]
-    have h1 : Tendsto (fun r ↦ 2 * (ω r * ‖a‖ * ‖b‖)) (𝓝[>] 0) (𝓝 0) := by
-      simpa using ((hωlim.mul_const ‖a‖).mul_const ‖b‖).const_mul 2
-    refine ge_of_tendsto h1 ?_
-    filter_upwards [Ioc_mem_nhdsGT hR2] with r hr
-    obtain ⟨y, hy⟩ := hex x hx r hr.1 hr.2
-    have h2 := ((q y - H x).le_opNorm₂ a b).trans
-      (by gcongr; exact hH x hx r hr.1 hr.2 y hy : _ ≤ ω r * ‖a‖ * ‖b‖)
-    have h3 := ((q y - H x).le_opNorm₂ b a).trans
-      (by gcongr; exact hH x hx r hr.1 hr.2 y hy : _ ≤ ω r * ‖b‖ * ‖a‖)
-    rw [Real.norm_eq_abs, _root_.sub_apply, _root_.sub_apply, abs_le] at h2 h3
-    have h4 := h.symm y hy.1 a b
-    rw [abs_le]
-    constructor <;> linarith
-  refine ⟨H, fun x hx ↦ ?_, hHK, fun x hx y hy ↦ ?_⟩
-  · -- the second differences of `u` minus the quadratic form are small near `x`
-    set w : EuclideanSpace ℝ (Fin d) → ℝ := fun y ↦
-      u y - (0 + (0 : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) (y - x) +
-        1 / 2 * H x (y - x) (y - x)) with hw
-    have hwd : ∀ r, 0 < r → r ≤ R / 2 → ∀ y e, y + e ∈ ball x r → y - e ∈ ball x r →
-        |secondDifference w e y| ≤ ω r * ‖e‖ ^ 2 := by
-      intro r hr hrR y e he he'
-      have hs := h.mono (hball x hx r hrR)
-      have hqe : ∀ a ∈ T ∩ ball x r, |q a e e - H x e e| ≤ ω r * ‖e‖ ^ 2 := fun a ha ↦ by
-        have h1 := ((q a - H x).le_opNorm₂ e e).trans
-          (by gcongr; exact hH x hx r hr hrR a ha : _ ≤ ω r * ‖e‖ * ‖e‖)
-        rw [Real.norm_eq_abs, _root_.sub_apply, _root_.sub_apply] at h1
-        linarith
-      have h1 := hs.secondDifference_le (e := e) (m := H x e e + ω r * ‖e‖ ^ 2)
-        (fun a ha ↦ by linarith [(abs_le.1 (hqe a ha)).2]) he he'
-      have h2 := le_secondDifference_of_ae_tendsto volume (w := u) (M := K) (e := e)
-        (c := H x e e - ω r * ‖e‖ ^ 2) isOpen_ball (convex_ball x r) hs.solution.sub.1
-        (fun y k hy hy' ↦ (abs_le.1 (hs.bound y k hy hy')).1) (hs.ae_mem.mono fun a ha har ↦ by
-          obtain ⟨L, hL⟩ := hs.taylor a (ha har)
-          exact ⟨q a e e, by linarith [(abs_le.1 (hqe a ⟨ha har, har⟩)).1],
-            hL.tendsto_secondDifference e⟩) he he'
-      rw [hw, secondDifference_sub, secondDifference_quadratic, abs_le]
-      constructor <;> linarith
-    have hwf : ∀ y ∈ ball z R, HasFDerivAt w (fderiv ℝ u y - H x (y - x)) y := by
-      intro y hy
-      have h1 : HasFDerivAt (fun y ↦ y - x) (ContinuousLinearMap.id ℝ _) y :=
-        (hasFDerivAt_id y).sub_const x
-      have h2 := ((H x).hasFDerivAt.comp y h1).clm_apply h1
-      have h3 := (hdiff y hy).hasFDerivAt.sub (h2.const_mul (1 / 2))
-      refine (h3.congr_fderiv ?_).congr_of_eventuallyEq (Eventually.of_forall fun y ↦ ?_)
-      · ext v
-        simp only [ContinuousLinearMap.comp_id, _root_.sub_apply, _root_.add_apply,
-          FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, ContinuousLinearMap.flip_apply,
-          Function.comp_apply, hHs x hx v (y - x)]
-        ring
-      · simp [hw]
-    refine HasFDerivAt.of_isLittleO (Asymptotics.isLittleO_iff.2 fun c hc ↦ ?_)
-    obtain ⟨r, hr1, hr2⟩ := ((hωlim.eventually_lt_const (show 0 < c / 12 by positivity)).and
-      (Ioc_mem_nhdsGT hR2)).exists
-    have hr8 : 0 < r / 8 := by linarith [hr2.1]
-    filter_upwards [ball_mem_nhds x hr8] with y hy
-    have h1 := norm_sub_le_of_secondDifference (hω0 r hr2.1)
-      (fun y hy ↦ hwf y (hball x hx r hr2.2 hy)) (hwd r hr2.1 hr2.2) hy (mem_ball_self hr8)
-    rw [sub_self, map_zero, sub_zero, sub_right_comm] at h1
-    refine h1.trans ?_
-    gcongr
-    linarith
-  · rcases eq_or_ne x y with rfl | hxy
-    · have h2 : ‖H x - H x‖ = 0 := by
-        rw [show H x - H x = 0 by ext a b; simp]
-        exact ContinuousLinearMap.opNorm_zero
-      rw [h2]
-      positivity
-    set s := ‖x - y‖ with hs
-    have hs0 : 0 < s := norm_pos_iff.2 (sub_ne_zero.2 hxy)
-    have hsR : 0 ≤ K * (s / R) ^ α := by positivity
-    have hC4 : 0 ≤ 2 * (C * 2 ^ α * 2 ^ α) := by positivity
-    have hC5 : (0 : ℝ) ≤ 2 * 4 ^ α := by positivity
-    rcases le_or_gt (2 * s) (R / 2) with hsm | hsm
-    · obtain ⟨a, ha⟩ := hex x hx s hs0 (by linarith)
-      have h1 := hH x hx (2 * s) (by positivity) hsm a
-        ⟨ha.1, ball_subset_ball (by linarith) ha.2⟩
-      have h2 := hH y hy (2 * s) (by positivity) hsm a ⟨ha.1, by
-        have h3 := ha.2
-        rw [mem_ball, dist_eq_norm] at h3 ⊢
-        linarith [norm_sub_le_norm_sub_add_norm_sub a x y]⟩
-      have h3 : ω (2 * s) = C * 2 ^ α * 2 ^ α * (K * (s / R) ^ α) := by
-        rw [hω]
-        dsimp only
-        rw [show 2 * s / (R / 2) = 2 * (2 * (s / R)) by field_simp,
-          Real.mul_rpow (by positivity) (by positivity),
-          Real.mul_rpow (by positivity) (by positivity)]
-        ring
-      have h4 := norm_sub_le_add_of_common
-        (G := EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ)
-        (H x) (H y) (q a)
-      calc ‖H x - H y‖ ≤ 2 * (C * 2 ^ α * 2 ^ α) * (K * (s / R) ^ α) := by linarith
-        _ ≤ C' * (K * (s / R) ^ α) := by gcongr; linarith
-        _ = _ := by ring
-    · have h1 : 1 ≤ 4 ^ α * (s / R) ^ α := by
-        rw [← Real.mul_rpow (by norm_num) (by positivity)]
-        refine Real.one_le_rpow ?_ hα.le
-        rw [mul_div_assoc', one_le_div hR]
-        linarith
-      calc ‖H x - H y‖ ≤ 2 * K * 1 := by linarith [norm_sub_le (H x) (H y), hHK x hx, hHK y hy]
-        _ ≤ 2 * K * (4 ^ α * (s / R) ^ α) := by gcongr
-        _ = 2 * 4 ^ α * (K * (s / R) ^ α) := by ring
-        _ ≤ C' * (K * (s / R) ^ α) := by gcongr; linarith
-        _ = _ := by ring
+  obtain ⟨α, C, hα, hα1, hC, hq⟩ := IsHessianData.exists_norm_sub_le d hd hl hlL
+  refine ⟨α, C, hα, hα1, by positivity, fun F u q T K z R hR hK h hdiff ↦ ?_⟩
+  obtain ⟨hnorm, hq⟩ := hq F u q T K z R hR hK h
+  have hsub : ball z (R / 2) ⊆ ball z R := ball_subset_ball (by linarith)
+  have hcl : ball z (R / 2) ⊆ closure (T ∩ ball z (R / 2)) := fun x hx ↦
+    mem_closure_iff.2 fun o ho hxo ↦ by
+      obtain ⟨a, ha, hao, haz⟩ := h.exists_mem (ho.inter isOpen_ball) ⟨x, hxo, hx⟩
+        (inter_subset_right.trans hsub)
+      exact ⟨a, hao, ha, haz⟩
+  have hM : ∀ x y : EuclideanSpace ℝ (Fin d),
+      C * K / R ^ α * dist x y ^ α = C * K * (‖x - y‖ / R) ^ α := fun x y ↦ by
+    rw [Real.div_rpow (norm_nonneg _) hR.le, dist_eq_norm]
+    ring
+  obtain ⟨H, hHq, hHK, hHα, hH⟩ := exists_extension_of_norm_sub_le
+    (G := EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) (M := C * K / R ^ α)
+    hα hK (by positivity) hnorm fun x hx y hy ↦ (hq x hx y hy).trans_eq (hM x y).symm
+  refine ⟨H, fun x hx ↦ ?_, fun x hx ↦ hHK x (hcl hx),
+    fun x hx y hy ↦ (hHα x (hcl hx) y (hcl hy)).trans_eq (hM x y)⟩
+  have := mem_closure_iff_nhdsWithin_neBot.1 (hcl hx)
+  have happ : ∀ a b, Tendsto (fun y ↦ q y a b) (𝓝[T ∩ ball z (R / 2)] x) (𝓝 (H x a b)) :=
+    fun a b ↦ (((ContinuousLinearMap.apply ℝ ℝ b).comp (ContinuousLinearMap.apply ℝ
+      (EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) a)).continuous.tendsto _).comp (hH x (hcl hx))
+  refine hasFDerivAt_of_secondDifference_sub_le (w := u) (fun a b ↦
+    tendsto_nhds_unique_of_eventuallyEq (happ a b) (happ b a)
+      (eventually_mem_nhdsWithin.mono fun y hy ↦ h.symm y hy.1 a b))
+    fun ε hε ↦ ?_
+  have hlim := tendsto_const_mul_rpow_zero (f := id) (l := 𝓝[>] 0) (C * K / R ^ α) hα
+    (tendsto_id'.2 nhdsWithin_le_nhds)
+  obtain ⟨r, hr1, hr, hrR⟩ := ((hlim.eventually_le_const hε).and
+    (Ioc_mem_nhdsGT (sub_pos.2 (mem_ball.1 hx)))).exists
+  have hxr : ball x r ⊆ ball z (R / 2) := ball_subset_ball' (by linarith)
+  have hs := h.mono (hxr.trans hsub)
+  refine ⟨r, hr, fun y hy ↦ (hdiff y (hsub (hxr hy))).hasFDerivAt, fun y e he he' ↦ ?_⟩
+  have hqe : ∀ a ∈ T ∩ ball x r, |q a e e - H x e e| ≤ ε * ‖e‖ ^ 2 := fun a ha ↦ by
+    have h1 : ‖H a - H x‖ ≤ ε := by
+      refine (hHα a (hcl (hxr ha.2)) x (hcl hx)).trans (le_trans ?_ hr1)
+      gcongr
+      exact (mem_ball.1 ha.2).le
+    rw [← hHq ⟨ha.1, hxr ha.2⟩]
+    exact ((H a - H x).le_of_opNorm₂_le_of_le h1 le_rfl le_rfl).trans_eq (by ring)
+  rw [abs_sub_le_iff, sub_le_iff_le_add, sub_le_comm]
+  exact ⟨hs.secondDifference_le (fun a ha ↦ by linarith [(abs_le.1 (hqe a ha)).2]) he he',
+    hs.le_secondDifference (fun a ha ↦ by linarith [(abs_le.1 (hqe a ha)).1]) he he'⟩
 
 /-- A bound and a Hölder estimate in `B_{δ/2}(0)` after a dilation by the factor `2` and a
 multiplication by `4N`. -/
@@ -333,9 +331,8 @@ theorem norm_bounds_comp_dilation {X G : Type*} [NormedAddCommGroup X] [NormedSp
       ‖(4 * N) • H ((2 : ℝ) • (x - z)) - (4 * N) • H ((2 : ℝ) • (y - z))‖ ≤
         (4 * K + 4 * (B * (2 / δ) ^ α)) * N * ‖x - y‖ ^ α := by
   have hin : ∀ x ∈ ball z (δ / 4), (2 : ℝ) • (x - z) ∈ ball (0 : X) (δ / 2) := fun x hx ↦ by
-    rw [mem_ball, dist_eq_norm] at hx
     rw [mem_ball_zero_iff, norm_smul, Real.norm_ofNat]
-    linarith
+    linarith [mem_ball_iff_norm.1 hx]
   constructor
   · intro x hx
     rw [norm_smul, Real.norm_of_nonneg (by positivity)]
@@ -387,10 +384,7 @@ theorem IsViscositySolution.exists_normalized (hF : IsUniformlyElliptic lam Lam 
       ∀ y ∈ ball (0 : E) 1, |N⁻¹ * u (z + r • y)| ≤ 1 := by
   obtain ⟨c, hc⟩ : ∃ c, c = N⁻¹ * r ^ 2 := ⟨_, rfl⟩
   have hc0 : 0 < c := by rw [hc]; positivity
-  have hin : ∀ y ∈ ball (0 : E) 1, z + r • y ∈ ball z r := fun y hy ↦ by
-    rw [mem_ball_zero_iff] at hy
-    rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hr.le]
-    exact mul_lt_of_lt_one_right hr hy
+  have hin := mapsTo_affine_ball z hr
   refine ⟨fun M ↦ c * F (c⁻¹ • M), hF.mul_comp_smul hc0, concaveOn_mul_comp_smul hconc hc0, ?_, ?_,
     fun y hy ↦ ?_⟩
   · beta_reduce
@@ -402,7 +396,7 @@ theorem IsViscositySolution.exists_normalized (hF : IsUniformlyElliptic lam Lam 
   · have h1 := (hu.affine_comp z (inv_pos.2 hN) hr).mono (Ω' := ball 0 1) hin
     simpa only [mul_zero, ← hc] using h1
   · rw [abs_mul, abs_of_pos (inv_pos.2 hN), inv_mul_le_iff₀ hN, mul_one]
-    exact huN _ (hin y hy)
+    exact huN _ (hin hy)
 
 /-- **The second derivatives near a point**, for a solution in the unit ball. -/
 theorem exists_hasFDerivAt_fderiv_near (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam)
@@ -423,10 +417,7 @@ theorem exists_hasFDerivAt_fderiv_near (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (h
     fun F u N hF hconc hN hF0 hu huN z hz ↦ ?_⟩
   rw [mem_ball_zero_iff] at hz
   set v : EuclideanSpace ℝ (Fin d) → ℝ := fun y ↦ N⁻¹ * u (z + (1 / 2 : ℝ) • y) with hv
-  have hzB : ball z (1 / 2) ⊆ ball 0 1 := fun x hx ↦ by
-    rw [mem_ball, dist_eq_norm] at hx
-    rw [mem_ball_zero_iff]
-    linarith [norm_le_norm_sub_add x z]
+  have hzB : ball z (1 / 2) ⊆ ball 0 1 := ball_subset_ball' (by rw [dist_zero_right]; linarith)
   obtain ⟨G, hG, hGc, hG0, hvsol, hv1⟩ := (hu.mono hzB).exists_normalized hF hconc
     (by norm_num) (by norm_num) hN hF0 fun x hx ↦ huN x (hzB hx)
   obtain ⟨hvd, q, T, hqT⟩ := hdata G v hG hGc hG0 hvsol hv1
@@ -439,9 +430,8 @@ theorem exists_hasFDerivAt_fderiv_near (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (h
       mul_inv_cancel_left₀ hN.ne']
   have hin2 : ∀ x ∈ ball z (δ / 4), (2 : ℝ) • (x - z) ∈
       ball (0 : EuclideanSpace ℝ (Fin d)) (δ / 2) := fun x hx ↦ by
-    rw [mem_ball, dist_eq_norm] at hx
     rw [mem_ball_zero_iff, norm_smul, Real.norm_ofNat]
-    linarith
+    linarith [mem_ball_iff_norm.1 hx]
   obtain ⟨hb1, hb2⟩ := norm_bounds_comp_dilation
     (G := EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ)
     hK.le (by positivity) hδ hN.le hHK hHα z
@@ -469,30 +459,18 @@ theorem exists_holderBound_fderiv_fderiv_of_isViscositySolution (d : ℕ) (hd : 
   refine ⟨α, (1 + 2 * (ρ ^ α)⁻¹) * C, hα, hα1, by positivity,
     fun F u N hF hconc hN hF0 hu huN ↦ ?_⟩
   have hd1 := (hfirst F (fun _ ↦ 0) u N 0 ⟨hF, hu, huN, le_rfl, fun x _ y _ ↦ by simp⟩).1
-  have hloc : ∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2),
-      DifferentiableAt ℝ (fderiv ℝ u) x ∧ ‖fderiv ℝ (fderiv ℝ u) x‖ ≤ C * N ∧
-      ∀ y, dist x y < ρ →
-        ‖fderiv ℝ (fderiv ℝ u) x - fderiv ℝ (fderiv ℝ u) y‖ ≤ C * N * dist x y ^ α := by
-    intro x hx
-    obtain ⟨H, hH, hHb, hHα⟩ := hnear F u N hF hconc hN hF0 hu huN x hx
-    have hxx := mem_ball_self (x := x) hρ
-    refine ⟨(hH x hxx).differentiableAt, ?_, fun y hy ↦ ?_⟩
-    · rw [(hH x hxx).fderiv]
-      exact hHb x hxx
-    · have hy' : y ∈ ball x ρ := by rwa [mem_ball, dist_comm]
-      rw [(hH x hxx).fderiv, (hH y hy').fderiv, dist_eq_norm]
-      exact hHα x hxx y hy'
+  choose! H hH hHb hHα using hnear F u N hF hconc hN hF0 hu huN
   have hbound : HolderBound α ((1 + 2 * (ρ ^ α)⁻¹) * C * N) (fderiv ℝ (fderiv ℝ u))
       (ball 0 (1 / 2)) := by
     rw [mul_assoc]
-    exact holderBound_of_local hρ hα (by positivity) (fun x hx ↦ (hloc x hx).2.1)
-      fun x hx y _ hxy ↦ (hloc x hx).2.2 y hxy
-  refine ⟨?_, hbound⟩
-  have hcont : ContinuousOn (fderiv ℝ (fderiv ℝ u)) (ball 0 (1 / 2)) :=
-    hbound.continuousOn hα
-  rw [show (2 : WithTop ℕ∞) = 1 + 1 by norm_num, contDiffOn_succ_iff_fderiv_of_isOpen isOpen_ball]
-  refine ⟨hd1, by simp, ?_⟩
-  rw [show (1 : WithTop ℕ∞) = 0 + 1 by norm_num, contDiffOn_succ_iff_fderiv_of_isOpen isOpen_ball]
-  exact ⟨fun x hx ↦ (hloc x hx).1.differentiableWithinAt, by simp, contDiffOn_zero.2 hcont⟩
+    refine holderBound_of_local hρ hα (by positivity) (fun x hx ↦ ?_) fun x hx y _ hxy ↦ ?_
+    · rw [(hH x hx x (mem_ball_self hρ)).fderiv]
+      exact hHb x hx x (mem_ball_self hρ)
+    · rw [(hH x hx x (mem_ball_self hρ)).fderiv, (hH x hx y (mem_ball'.2 hxy)).fderiv, dist_eq_norm]
+      exact hHα x hx x (mem_ball_self hρ) y (mem_ball'.2 hxy)
+  exact ⟨(contDiffOn_two_of_hasFDerivAt isOpen_ball
+    (fun x hx ↦ (hd1.differentiableAt (isOpen_ball.mem_nhds hx)).hasFDerivAt)
+    (fun x hx ↦ (hH x hx x (mem_ball_self hρ)).differentiableAt.hasFDerivAt)
+    (hbound.continuousOn hα)).1, hbound⟩
 
 end EllipticRegularity

@@ -17,6 +17,7 @@ zero. The proof connects the operator with the heat operator by the method of co
 
 ## Main results
 
+* `exists_cauchyDirichlet_estimate_interpolate`: the estimate along the method of continuity.
 * `exists_isClassicalSolution_of_nonpos`: existence for `c ≤ 0`.
 
 ## References
@@ -91,13 +92,13 @@ theorem parabolicHolderBound_parabolicOperator (hA : ParabolicHolderBound α M A
     (hb : ParabolicHolderBound α M b U) (hc : ParabolicHolderBound α M c U)
     (hu : ParabolicHolderTwoBound α K u U) :
     ParabolicHolderBound α (K + (2 * d + 4) * M * K) (parabolicOperator A b c u) U := by
-  have hM : 0 ≤ M := HolderBound.nonneg (X := ParabolicSpace (𝔼 d)) hA
-  have hK : 0 ≤ K := HolderBound.nonneg (X := ParabolicSpace (𝔼 d)) hu.zero
+  have hM : 0 ≤ M := hA.nonneg
+  have hK : 0 ≤ K := hu.zero.nonneg
   have h0 := HolderBound.hessianTrace (X := ParabolicSpace (𝔼 d)) hA hu.two
-  have h1 := HolderBound.clm_apply (X := ParabolicSpace (𝔼 d)) hu.one hb
+  have h1 := hu.one.clm_apply hb
   have h2 := HolderBound.bilin (X := ParabolicSpace (𝔼 d)) (ContinuousLinearMap.mul ℝ ℝ) hc hu.zero
-  have h3 := HolderBound.sub (X := ParabolicSpace (𝔼 d)) hu.time ((h0.add h1).add h2)
-  refine HolderBound.mono (X := ParabolicSpace (𝔼 d)) h3 Subset.rfl ?_
+  have h3 := hu.time.sub ((h0.add h1).add h2)
+  refine h3.mono Subset.rfl ?_
   have h4 : ‖ContinuousLinearMap.mul ℝ ℝ‖ ≤ 1 := ContinuousLinearMap.opNorm_mul_le ℝ ℝ
   have h5 : 0 ≤ M * K := mul_nonneg hM hK
   nlinarith
@@ -245,27 +246,46 @@ theorem surjective_causalOperator_heat (hΩb : IsBounded (Ω : Set (𝔼 d))) (h
   refine ⟨⟨u, hu.isC21On, hK, fun t _ ↦ hu0 t, hu1⟩, Subtype.ext <| HolderFunctions.ext fun z ↦ ?_⟩
   exact ((isClassicalSolution_iff.1 hu).2 z.1 z.2).trans (h1 z.1 z.2)
 
-/-- Interpolation of an elliptic symmetric matrix with the identity. -/
-private theorem interpolate_id {A₀ : (𝔼 d) →L[ℝ] 𝔼 d} {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1)
-    (hlow : ∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A₀ ξ) ξ)
-    (hsym : ∀ ξ η, inner ℝ (A₀ ξ) η = inner ℝ ξ (A₀ η)) :
-    (∀ ξ, min 1 lam * ‖ξ‖ ^ 2 ≤
-      inner ℝ (((1 - t) • ContinuousLinearMap.id ℝ (𝔼 d) + t • A₀) ξ) ξ) ∧
-    ∀ ξ η, inner ℝ (((1 - t) • ContinuousLinearMap.id ℝ (𝔼 d) + t • A₀) ξ) η =
-      inner ℝ ξ (((1 - t) • ContinuousLinearMap.id ℝ (𝔼 d) + t • A₀) η) := by
-  refine ⟨fun ξ ↦ ?_, fun ξ η ↦ ?_⟩
-  · have h1 : inner ℝ (((1 - t) • ContinuousLinearMap.id ℝ (𝔼 d) + t • A₀) ξ) ξ =
-        (1 - t) * ‖ξ‖ ^ 2 + t * inner ℝ (A₀ ξ) ξ := by
-      rw [← real_inner_self_eq_norm_sq]
-      simp [inner_add_left, inner_smul_left]
-    have h2 : min 1 lam * ‖ξ‖ ^ 2 ≤ ‖ξ‖ ^ 2 :=
-      mul_le_of_le_one_left (by positivity) (min_le_left _ _)
-    have h3 : min 1 lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A₀ ξ) ξ :=
-      (mul_le_mul_of_nonneg_right (min_le_right _ _) (by positivity)).trans (hlow ξ)
-    rw [h1]
-    nlinarith [mul_le_mul_of_nonneg_left h2 (sub_nonneg.2 ht.2),
-      mul_le_mul_of_nonneg_left h3 ht.1]
-  · simp [inner_add_left, inner_smul_left, inner_add_right, inner_smul_right, hsym ξ η]
+/-- **The estimate for the interpolation with the heat operator.** If `L_t = (1 - t) (∂ₜ − Δ + 1) +
+t L`, then the functions in `C^{2+α,1+α/2}(ℝ × Ω)` with zero boundary values which vanish up to the
+time zero satisfy `‖u‖ ≤ C ‖L_t u‖`, uniformly in `t ∈ [0, 1]`. -/
+theorem exists_cauchyDirichlet_estimate_interpolate (hΩb : IsBounded (Ω : Set (𝔼 d)))
+    (hα : 0 < α) (hα1 : α < 1) (hbd : HasHolderBoundary 2 α (Ω : Set (𝔼 d))) (hlam : 0 < lam)
+    (hlow : ∀ z ∈ univ ×ˢ (Ω : Set (𝔼 d)), ∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A z ξ) ξ)
+    (hsym : ∀ z ∈ univ ×ˢ (Ω : Set (𝔼 d)), ∀ ξ η, inner ℝ (A z ξ) η = inner ℝ ξ (A z η))
+    (hA : ParabolicHolderBound α M A (univ ×ˢ (Ω : Set (𝔼 d))))
+    (hb : ParabolicHolderBound α M b (univ ×ˢ (Ω : Set (𝔼 d))))
+    (hc : ParabolicHolderBound α M c (univ ×ˢ (Ω : Set (𝔼 d))))
+    (hc0 : ∀ z ∈ univ ×ˢ (Ω : Set (𝔼 d)), c z ≤ 0) :
+    ∃ C, 0 ≤ C ∧ ∀ t ∈ Icc (0 : ℝ) 1, ∀ u, IsCausal α univ (Ω : Set (𝔼 d)) u → ∀ N,
+      ParabolicHolderBound α N (fun z ↦
+        parabolicOperator (fun _ ↦ ContinuousLinearMap.id ℝ (𝔼 d)) 0 (fun _ ↦ -1) u z +
+          t * (parabolicOperator A b c u z -
+            parabolicOperator (fun _ ↦ ContinuousLinearMap.id ℝ (𝔼 d)) 0 (fun _ ↦ -1) u z))
+        (univ ×ˢ (Ω : Set (𝔼 d))) →
+      ParabolicHolderTwoBound α (C * N) u (univ ×ˢ (Ω : Set (𝔼 d))) := by
+  obtain ⟨C, hC, hest⟩ := exists_cauchyDirichlet_estimate hΩb hα hα1 hbd (lt_min one_pos hlam)
+    (1 + M)
+  refine ⟨C, hC, fun t ht u hu N hN ↦ ?_⟩
+  obtain ⟨K, hK⟩ := hu.exists_bound
+  have hI1 : ParabolicHolderBound α 1 (fun _ ↦ ContinuousLinearMap.id ℝ (𝔼 d))
+      (univ ×ˢ (Ω : Set (𝔼 d))) := parabolicHolderBound_const ContinuousLinearMap.norm_id_le _
+  have h01 : ParabolicHolderBound α 1 (0 : ℝ × (𝔼 d) → 𝔼 d) (univ ×ˢ (Ω : Set (𝔼 d))) :=
+    parabolicHolderBound_const (v := (0 : 𝔼 d)) (norm_zero.trans_le zero_le_one) _
+  have h02 : ParabolicHolderBound α 1 (fun _ ↦ (-1 : ℝ)) (univ ×ˢ (Ω : Set (𝔼 d))) :=
+    parabolicHolderBound_const (by simp) _
+  refine hest univ _ _ _ _ u N K isOpen_univ isLowerSet_univ
+    (fun z hz ↦ (interpolate_id_elliptic ht (hlow z hz) (hsym z hz)).1)
+    (fun z hz ↦ (interpolate_id_elliptic ht (hlow z hz) (hsym z hz)).2)
+    (HolderBound.interpolate (X := ParabolicSpace (𝔼 d)) hI1 hA ht)
+    (HolderBound.interpolate (X := ParabolicSpace (𝔼 d)) h01 hb ht)
+    (HolderBound.interpolate (X := ParabolicSpace (𝔼 d)) h02 hc ht) (fun z hz ↦ ?_)
+    (isClassicalSolution_iff.2 ⟨hu.isC21On, fun z _ ↦ parabolicOperator_interpolate
+      (A := fun _ ↦ ContinuousLinearMap.id ℝ (𝔼 d)) (A' := A) (b := 0) (b' := b)
+      (c := fun _ ↦ -1) (c' := c) t u z⟩) hK hu.tendsto_zero hu.eq_zero hN
+  have h1 := mul_nonpos_of_nonneg_of_nonpos ht.1 (hc0 z hz)
+  simp only [smul_eq_mul]
+  linarith [ht.2]
 
 /-- **Existence for the Cauchy–Dirichlet problem** with `c ≤ 0`, by the method of continuity. -/
 theorem exists_isClassicalSolution_of_nonpos (hΩb : IsBounded (Ω : Set (𝔼 d))) (hα : 0 < α)
@@ -279,69 +299,32 @@ theorem exists_isClassicalSolution_of_nonpos (hΩb : IsBounded (Ω : Set (𝔼 d
     (hf : ParabolicHolderBound α N f (univ ×ˢ (Ω : Set (𝔼 d))))
     (hf0 : ∀ z ∈ univ ×ˢ (Ω : Set (𝔼 d)), z.1 ≤ 0 → f z = 0) :
     ∃ u, IsClassicalSolution (univ ×ˢ (Ω : Set (𝔼 d))) A b c f u ∧ IsCausal α univ Ω u := by
-  have hM : 0 ≤ M := HolderBound.nonneg (X := ParabolicSpace (𝔼 d)) hA
+  have hM : 0 ≤ M := hA.nonneg
   have hM1 : 1 ≤ 1 + M := le_add_of_nonneg_right hM
   have hM2 : M ≤ 1 + M := le_add_of_nonneg_left zero_le_one
-  have hopen : IsOpen (univ ×ˢ (Ω : Set (𝔼 d)) : Set (ℝ × 𝔼 d)) := isOpen_univ.prod Ω.isOpen
-  set I : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d := fun _ ↦ ContinuousLinearMap.id ℝ (𝔼 d) with hI
-  have hI1 : ParabolicHolderBound α 1 I (univ ×ˢ (Ω : Set (𝔼 d))) :=
-    parabolicHolderBound_const ContinuousLinearMap.norm_id_le _
-  have h01 : ParabolicHolderBound α 1 (0 : ℝ × (𝔼 d) → 𝔼 d) (univ ×ˢ (Ω : Set (𝔼 d))) :=
-    parabolicHolderBound_const (v := (0 : 𝔼 d)) (by rw [norm_zero]; exact zero_le_one) _
-  have h02 : ParabolicHolderBound α 1 (fun _ ↦ (-1 : ℝ)) (univ ×ˢ (Ω : Set (𝔼 d))) :=
-    parabolicHolderBound_const (by simp) _
+  have hI1 : ParabolicHolderBound α (1 + M) (fun _ ↦ ContinuousLinearMap.id ℝ (𝔼 d))
+      (univ ×ˢ (Ω : Set (𝔼 d))) :=
+    parabolicHolderBound_const (ContinuousLinearMap.norm_id_le.trans hM1) _
+  have h01 : ParabolicHolderBound α (1 + M) (0 : ℝ × (𝔼 d) → 𝔼 d) (univ ×ˢ (Ω : Set (𝔼 d))) :=
+    parabolicHolderBound_const (v := (0 : 𝔼 d)) (norm_zero.trans_le (zero_le_one.trans hM1)) _
+  have h02 : ParabolicHolderBound α (1 + M) (fun _ ↦ (-1 : ℝ)) (univ ×ˢ (Ω : Set (𝔼 d))) :=
+    parabolicHolderBound_const (by simpa using hM) _
   set L₀ := causalOperator hI1 h01 h02 with hL₀
   set L₁ := causalOperator hA hb hc with hL₁
-  obtain ⟨C, hC, hest⟩ := exists_cauchyDirichlet_estimate hΩb hα hα1 hbd (lt_min one_pos hlam)
-    (1 + M)
+  obtain ⟨C, hC, hest⟩ := exists_cauchyDirichlet_estimate_interpolate hΩb hα hα1 hbd hlam hlow hsym
+    hA hb hc hc0
   have hsurj : Function.Surjective (L₀ + (L₁ - L₀)) := by
     refine surjective_of_continuity_method (K := 2 * ((1 + (2 * d + 4) * (1 + M)) * C))
       (fun t ht u ↦ ?_) (surjective_causalOperator_heat hΩb hα hα1 hbd hI1 h01 h02)
-    set g := (L₀ + t • (L₁ - L₀)) u with hg
-    -- the interpolated operator
-    set A' : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d := fun z ↦ (1 - t) • I z + t • A z with hA'
-    set b' : ℝ × (𝔼 d) → 𝔼 d := fun z ↦ (1 - t) • (0 : ℝ × (𝔼 d) → 𝔼 d) z + t • b z with hb'
-    set c' : ℝ × (𝔼 d) → ℝ := fun z ↦ (1 - t) • (-1 : ℝ) + t • c z with hc'
-    have ht0 : 0 ≤ 1 - t := sub_nonneg.2 ht.2
-    have hbound : ‖1 - t‖ * 1 + ‖t‖ * M ≤ 1 + M := by
-      rw [Real.norm_of_nonneg ht0, Real.norm_of_nonneg ht.1]
-      nlinarith [ht.1, ht.2]
-    have hgz : ∀ z : timeCylinderSet (Ω : Set (𝔼 d)),
-        parabolicOperator A' b' c' u.1 z.1 = g.1 z := fun z ↦
-      parabolicOperator_interpolate t u.1 z.1
-    have hgb : ParabolicHolderBound α ‖g‖ (parabolicOperator A' b' c' u.1)
-        (univ ×ˢ (Ω : Set (𝔼 d))) :=
-      holderBound_restrict_iff.1 (g.1.holderBound.congr fun z _ ↦ hgz z)
-    obtain ⟨K, hK⟩ := u.2.exists_bound
-    have hA'b : ParabolicHolderBound α (1 + M) A' (univ ×ˢ (Ω : Set (𝔼 d))) :=
-      HolderBound.mono (X := ParabolicSpace (𝔼 d)) (HolderBound.add (X := ParabolicSpace (𝔼 d))
-        (hI1.const_smul (1 - t)) (hA.const_smul t)) Subset.rfl hbound
-    have hb'b : ParabolicHolderBound α (1 + M) b' (univ ×ˢ (Ω : Set (𝔼 d))) :=
-      HolderBound.mono (X := ParabolicSpace (𝔼 d)) (HolderBound.add (X := ParabolicSpace (𝔼 d))
-        (h01.const_smul (1 - t)) (hb.const_smul t)) Subset.rfl hbound
-    have hc'b : ParabolicHolderBound α (1 + M) c' (univ ×ˢ (Ω : Set (𝔼 d))) :=
-      HolderBound.mono (X := ParabolicSpace (𝔼 d)) (HolderBound.add (X := ParabolicSpace (𝔼 d))
-        (h02.const_smul (1 - t)) (hc.const_smul t)) Subset.rfl hbound
-    have hu2 : ParabolicHolderTwoBound α (C * ‖g‖) u.1 (univ ×ˢ (Ω : Set (𝔼 d))) :=
-      hest univ A' b' c' _ u.1 ‖g‖ K isOpen_univ isLowerSet_univ
-        (fun z hz ↦ (interpolate_id ht (hlow z hz) (hsym z hz)).1)
-        (fun z hz ↦ (interpolate_id ht (hlow z hz) (hsym z hz)).2) hA'b hb'b hc'b
-        (fun z hz ↦ by
-          have h1 := mul_nonpos_of_nonneg_of_nonpos ht.1 (hc0 z hz)
-          simp only [hc', smul_eq_mul]
-          linarith)
-        (isClassicalSolution_iff.2 ⟨u.2.isC21On, fun _ _ ↦ rfl⟩) hK u.2.tendsto_zero u.2.eq_zero hgb
+    have hu2 := hest t ht u.1 u.2 ‖(L₀ + t • (L₁ - L₀)) u‖ (holderBound_restrict_iff.1
+      (((L₀ + t • (L₁ - L₀)) u).1.holderBound.congr fun z _ ↦ rfl))
     -- the difference of the operators
-    have h1 := parabolicHolderBound_parabolicOperator
-      (HolderBound.mono (X := ParabolicSpace (𝔼 d)) hI1 Subset.rfl hM1)
-      (HolderBound.mono (X := ParabolicSpace (𝔼 d)) h01 Subset.rfl hM1)
-      (HolderBound.mono (X := ParabolicSpace (𝔼 d)) h02 Subset.rfl hM1) hu2
-    have h2 := parabolicHolderBound_parabolicOperator
-      (HolderBound.mono (X := ParabolicSpace (𝔼 d)) hA Subset.rfl hM2)
-      (HolderBound.mono (X := ParabolicSpace (𝔼 d)) hb Subset.rfl hM2)
-      (HolderBound.mono (X := ParabolicSpace (𝔼 d)) hc Subset.rfl hM2) hu2
+    have h1 := parabolicHolderBound_parabolicOperator hI1 h01 h02 hu2
+    have h2 := parabolicHolderBound_parabolicOperator (hA.mono Subset.rfl hM2)
+      (hb.mono Subset.rfl hM2)
+      (hc.mono Subset.rfl hM2) hu2
     have h3 := HolderFunctions.norm_le (f := ((L₁ - L₀) u).1)
-      (holderBound_restrict_iff.2 (HolderBound.sub (X := ParabolicSpace (𝔼 d)) h2 h1))
+      (holderBound_restrict_iff.2 (h2.sub h1))
     exact h3.trans (le_of_eq (by ring))
   rw [add_sub_cancel] at hsurj
   obtain ⟨u, hu⟩ := hsurj ⟨HolderFunctions.mk (fun z ↦ f z.1) (holderBound_restrict_iff.2 hf),

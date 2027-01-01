@@ -85,16 +85,10 @@ theorem surjective_affine (a : E) {c : ℝ} (hc : c ≠ 0) :
 /-- For `c > 0`, the affine map `y ↦ a + c y` sends `B_ρ(0)` onto `B_{cρ}(a)`. -/
 theorem image_affine_ball (a : E) {c : ℝ} (hc : 0 < c) (ρ : ℝ) :
     (fun y : E ↦ a + c • y) '' ball 0 ρ = ball a (c * ρ) := by
-  ext q
-  simp only [Set.mem_image, mem_ball, dist_eq_norm, sub_zero]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hc.le]
-    exact mul_lt_mul_of_pos_left hy hc
-  · intro hq
-    refine ⟨c⁻¹ • (q - a), ?_, by rw [smul_inv_smul₀ hc.ne', add_sub_cancel]⟩
-    rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hc.le), inv_mul_lt_iff₀ hc]
-    exact hq
+  rw [← Set.image_preimage_eq (ball a (c * ρ)) (surjective_affine a hc.ne')]
+  congr 1
+  ext y
+  simp [dist_eq_norm, norm_smul, abs_of_pos hc, hc]
 
 /-- For `c > 0`, the affine map `y ↦ a + c y` pushes an additive Haar measure `μ` forward to
 `c^{−dim E} μ`. -/
@@ -110,14 +104,7 @@ theorem map_affine_addHaar [MeasurableSpace E] [BorelSpace E] [FiniteDimensional
 /-- For `c > 0`, the map `s ↦ t + c s` sends `(−a, 0]` onto `(t − c a, t]`. -/
 theorem image_affine_Ioc (t : ℝ) {c : ℝ} (hc : 0 < c) (a : ℝ) :
     (fun s ↦ t + c * s) '' Set.Ioc (-a) 0 = Set.Ioc (t - c * a) t := by
-  ext q
-  constructor
-  · rintro ⟨s, ⟨h1, h2⟩, rfl⟩
-    constructor <;> nlinarith
-  · rintro ⟨h1, h2⟩
-    refine ⟨(q - t) / c, ⟨?_, ?_⟩, by field_simp; ring⟩
-    · rw [lt_div_iff₀ hc]; linarith
-    · rw [div_le_iff₀ hc]; linarith
+  simpa [add_comm t, neg_add_eq_sub] using Set.image_affine_Ioc hc t (-a) 0
 
 /-- `r^{−a} r^{−b} = r^{−(a+b)}` for `r > 0`, inside `ENNReal.ofReal`. -/
 theorem ofReal_rpow_neg_mul {r : ℝ} (hr : 0 < r) (a b : ℝ) :
