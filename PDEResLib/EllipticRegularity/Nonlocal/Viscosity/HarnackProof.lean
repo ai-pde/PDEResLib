@@ -68,6 +68,39 @@ theorem lEps_isNonlocalPucciSuper_of_tail (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl
     (fun _ ↦ le_max_right _ _) (max_le hvx hη.le) hrhs t ht)
   exact fun y hy ↦ ⟨hy.1, lt_max_of_lt_left hy.2⟩
 
+/-- **The effect of the negative part of `c − u`**: if `u ≤ c` on `B_{2ρ}(x₀)`, `c ≥ 2`, then for
+`x ∈ B_ρ(x₀)` the tail of `(c − u)⁻` at `x` is bounded by the one of `(u − 2)⁺` at `x₁`. -/
+private theorem lintegral_neg_part_const_sub_le (hd : 0 < d) {Lam σ c ρ C : ℝ} (hL : 0 ≤ Lam)
+    (hσ0 : 0 ≤ σ) (hσ2 : σ ≤ 2) (hc : 2 ≤ c) (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) {u : E → ℝ} {x₀ x₁ x : E}
+    (hu : ∀ y, ‖y - x₀‖ < 2 * ρ → u y ≤ c) (hx : ‖x - x₀‖ < ρ) (hxx : ‖x - x₁‖ ≤ 1)
+    (hT : ENNReal.ofReal (2 - σ) * ∫⁻ y, ENNReal.ofReal (max (u (x₁ + y) - 2) 0 * nlKernel d σ y) ≤
+      ENNReal.ofReal C) :
+    ENNReal.ofReal (2 * (2 - σ) * Lam) *
+        ∫⁻ y, ENNReal.ofReal (max (-(-u (x + y) + c)) 0 * nlKernel d σ y) ≤
+      ENNReal.ofReal (2 * Lam * (2 / ρ) ^ (d + 2) * C) := by
+  have hs := lintegral_shift_le hd hσ0 hσ2 (g := fun z ↦ max (u z - c) 0)
+    (g₂ := fun z ↦ max (u z - 2) 0) (fun z ↦ max_le_max (by linarith) le_rfl) hρ hρ1 hxx
+    fun y hy ↦ max_le (by linarith [hu (x + y) (by
+      rw [add_sub_right_comm]; linarith [norm_add_le (x - x₀) y])]) le_rfl
+  simp_rw [neg_add, neg_neg, ← sub_eq_add_neg]
+  refine (mul_le_mul' le_rfl hs).trans ?_
+  rw [← mul_assoc, ← ENNReal.ofReal_mul (mul_nonneg (by linarith) hL),
+    show 2 * (2 - σ) * Lam * (2 / ρ) ^ (d + 2) = 2 * Lam * (2 / ρ) ^ (d + 2) * (2 - σ) by ring,
+    ENNReal.ofReal_mul' (sub_nonneg.2 hσ2), mul_assoc]
+  exact (mul_le_mul' le_rfl hT).trans_eq (ENNReal.ofReal_mul (by positivity)).symm
+
+/-- **Two sets which cover a ball**: if `B_r(x₀) ⊆ B_R` and `0 < U ≤ c`, then at each point of
+`B_r(x₀)` either `c − u > U/2` or `u > U/4`. -/
+private theorem rpow_mul_volume_ball_le_add {u : E → ℝ} {x₀ : E} {r R U c a b : ℝ} (hr : 0 < r)
+    (hU : 0 < U) (hUc : U ≤ c) (ha : 0 ≤ a) (hb : 0 ≤ b) (hsub : ball x₀ r ⊆ ball 0 R)
+    (h1 : volume {y | y ∈ ball x₀ r ∧ U / 2 < -u y + c} ≤ ENNReal.ofReal a)
+    (h2 : volume {y | y ∈ ball (0 : E) R ∧ U / 4 < u y} ≤ ENNReal.ofReal b) :
+    r ^ d * volume.real (ball (0 : E) 1) ≤ a + b := by
+  rw [← ENNReal.ofReal_le_ofReal_iff (by positivity), ← volume_ball_eq x₀ hr,
+    ENNReal.ofReal_add ha hb]
+  refine ((measure_mono fun y hy ↦ ?_).trans (measure_union_le _ _)).trans (add_le_add h1 h2)
+  exact (lt_or_ge (U / 2) (-u y + c)).imp (⟨hy, ·⟩) fun h ↦ ⟨hsub hy, by linarith⟩
+
 variable (d) in
 /-- **The core Harnack estimate** (CS Theorem 10.1). -/
 theorem exists_mul_rpow_le_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam)
@@ -153,31 +186,16 @@ theorem exists_mul_rpow_le_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ}
       linarith [(hcU y (by linarith)).1])) fun _ _ ↦ (neg_neg C₀).le)
     (fun y hy ↦ by
       rw [hKρ', mem_ball_iff_norm] at hy
-      linarith [(hcU y (by linarith)).2]) (fun x hx ↦ ?_)
+      linarith [(hcU y (by linarith)).2]) (fun x hx ↦ by
+      rw [hKρ', mem_ball_iff_norm] at hx
+      exact lintegral_neg_part_const_sub_le hd hL.le hσ0.le hσ2.le (by linarith) hρ (by linarith)
+        (fun y hy ↦ (hcU y hy).2) hx
+        (by linarith [norm_sub_le x x₁, (hcU x (by linarith)).1]) hTail)
     (by linarith [mul_le_mul_of_nonneg_right hsγ.le hU.le]) hCT (U / 2) (by positivity)
-  swap
-  · rw [hKρ', mem_ball_iff_norm] at hx
-    have hs := lintegral_shift_le hd hσ0.le hσ2.le (g := fun z ↦ max (u z - c) 0)
-      (g₂ := fun z ↦ max (u z - 2) 0) (fun z ↦ max_le_max (by linarith) le_rfl) hρ (by linarith)
-      (x := x) (x₁ := x₁) (by linarith [norm_sub_le x x₁, (hcU x (by linarith)).1]) fun y hy ↦
-        max_le (by linarith [(hcU (x + y) (by
-          rw [add_sub_right_comm]; linarith [norm_add_le (x - x₀) y])).2]) le_rfl
-    simp_rw [neg_add, neg_neg, ← sub_eq_add_neg]
-    refine (mul_le_mul' le_rfl hs).trans ?_
-    rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
-      show 2 * (2 - σ) * Lam * (2 / ρ) ^ (d + 2) = 2 * Lam * (2 / ρ) ^ (d + 2) * (2 - σ) by ring,
-      ENNReal.ofReal_mul' h2σ, mul_assoc]
-    exact (mul_le_mul' le_rfl hTail).trans_eq (ENNReal.ofReal_mul (by positivity)).symm
   rw [show δ / 2 * U / (U / 2) = δ by field_simp] at hC
   -- Step D: `B_{ρ'}(x₀)` is covered by the two small sets
-  have hvol : volume (ball x₀ ρ') ≤ ENNReal.ofReal (CL * ρ' ^ d * δ ^ ε +
-      CL * R₀ ^ d * (1 / (U / 4)) ^ ε) := by
-    rw [ENNReal.ofReal_add (by positivity) (by positivity)]
-    refine ((measure_mono fun y hy ↦ ?_).trans (measure_union_le _ _)).trans (add_le_add hC hA)
-    refine (lt_or_ge (U / 2) (-u y + c)).imp (⟨hy, ·⟩) fun h ↦ ?_
-    rw [mem_ball_iff_norm] at hy
-    exact ⟨mem_ball_zero_iff.2 (hcU y (by linarith)).1, by linarith⟩
-  rw [volume_ball_eq x₀ hρ', ENNReal.ofReal_le_ofReal_iff (by positivity)] at hvol
+  have hvol := rpow_mul_volume_ball_le_add hρ' hU hUc (by positivity) (by positivity)
+    (fun y hy ↦ mem_ball_zero_iff.2 (hcU y (by linarith [mem_ball_iff_norm.1 hy])).1) hC hA
   have hU4 : 1 / (U / 4) ≤ δ₂ * D ^ ((d : ℝ) / ε) := by
     rw [div_lt_iff₀ hδ₂] at htδ
     rw [one_div_div, div_le_iff₀ hU]

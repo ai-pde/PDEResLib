@@ -1,3 +1,4 @@
+import Mathlib.Analysis.MellinTransform
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import PDEResLib.Toolkit.MeasureTheory.Integrals.HomothetyLintegral
 import PDEResLib.Toolkit.MeasureTheory.Integrals.PolarCoordinates
@@ -20,6 +21,8 @@ integral fact: nothing here depends on the fractional Sobolev definitions.
   near/far integrals `A_σ`, `B_σ` of a Lipschitz profile
   (`PDEResLib.lintegral_ball_norm_rpow_near`, `PDEResLib.lintegral_compl_ball_norm_rpow_far`,
   combined in `PDEResLib.lintegral_near_far_profile`).
+* `PDEResLib.integrableOn_Ioi_min_rpow_mul_rpow`: `min(t^p, t^q) t^c` is integrable on `(0, ∞)` for
+  `q + c < -1 < p + c`.
 * `PDEResLib.lintegral_min_rpow_div_eq`: dilation of the truncated kernel,
   `∫ min(a‖h‖, b)^q / ‖h‖^{n+sq} = a^{sq} b^{q-sq} ∫ min(‖h‖, 1)^q / ‖h‖^{n+sq}`;
   `PDEResLib.lintegral_min_norm_rpow_div`, `PDEResLib.lintegral_min_rpow_div`: its exact value
@@ -48,6 +51,25 @@ open scoped ENNReal Topology
 noncomputable section
 
 namespace PDEResLib
+
+/-! ### Truncated powers on the half line -/
+
+/-- **Truncated powers on the half line**: `min(t^p, t^q) t^c` is integrable on `(0, ∞)` if
+`t^{p+c}` is integrable at `0` and `t^{q+c}` at `∞`. -/
+theorem integrableOn_Ioi_min_rpow_mul_rpow {p q c : ℝ} (hp : -1 < p + c) (hq : q + c < -1) :
+    IntegrableOn (fun t : ℝ ↦ min (t ^ p) (t ^ q) * t ^ c) (Ioi 0) := by
+  have hc (r : ℝ) : ContinuousOn (fun t : ℝ ↦ t ^ r) (Ioi 0) :=
+    continuousOn_id.rpow_const fun t ht ↦ .inl (ne_of_gt ht)
+  have hle (t : ℝ) (ht : 0 < t) : ‖min (t ^ p) (t ^ q)‖ ≤ 1 * ‖t ^ (- -p)‖ ∧
+      ‖min (t ^ p) (t ^ q)‖ ≤ 1 * ‖t ^ (- -q)‖ := by
+    rw [neg_neg, neg_neg, Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity),
+      Real.norm_of_nonneg (by positivity), one_mul, one_mul]
+    exact ⟨min_le_left _ _, min_le_right _ _⟩
+  have h := mellin_convergent_of_isBigO_scalar (s := c + 1) (a := -q) (b := -p)
+    ((ContinuousOn.inf (hc p) (hc q)).locallyIntegrableOn measurableSet_Ioi)
+    (.of_bound 1 ((eventually_gt_atTop 0).mono fun t ht ↦ (hle t ht).2)) (by linarith)
+    (.of_bound 1 (eventually_mem_nhdsWithin.mono fun t ht ↦ (hle t ht).1)) (by linarith)
+  simpa only [add_sub_cancel_right, mul_comm] using h
 
 /-! ### One-dimensional power integrals -/
 

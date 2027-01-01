@@ -1,4 +1,5 @@
 import PDEResLib.EllipticRegularity.Nonlocal.ViscosityDirichlet.Continuity
+import PDEResLib.Toolkit.FunctionalInequalities.Elementary
 
 /-!
 # The equation for the difference of a subsolution and a supersolution
@@ -51,12 +52,10 @@ variable {σ lam Lam : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
 theorem tendsto_integral_ball_kernel_sq (hd : 0 < d) (hσ : σ < 2) :
     Tendsto (fun r ↦ ∫ y in ball (0 : E) r, ‖y‖ ^ 2 * nlKernel d σ y) (𝓝[>] 0) (𝓝 0) := by
   have h2 : 0 < 2 - σ := by linarith
-  have h := (((Real.continuousAt_rpow_const 0 (2 - σ) (.inr h2.le)).tendsto.const_mul
-    (d * volume.real (ball (0 : E) 1))).const_mul (2 - σ)⁻¹).mono_left
-      (nhdsWithin_le_nhds (s := Ioi 0))
-  rw [Real.zero_rpow h2.ne', mul_zero, mul_zero] at h
-  refine h.congr' (eventually_of_mem self_mem_nhdsWithin fun r hr ↦ ?_)
-  rw [← integral_ball_kernel_sq hd hσ hr, ← mul_assoc, inv_mul_cancel₀ h2.ne', one_mul]
+  refine (PDEResLib.tendsto_const_mul_rpow_nhdsGT_zero h2
+    ((2 - σ)⁻¹ * (d * volume.real (ball (0 : E) 1)))).congr'
+    (eventually_of_mem self_mem_nhdsWithin fun r hr ↦ ?_)
+  rw [mul_assoc, ← integral_ball_kernel_sq hd hσ hr, ← mul_assoc, inv_mul_cancel₀ h2.ne', one_mul]
 
 /-- The function `y ↦ |y − x|²` is `C²`. -/
 theorem contDiff_norm_sub_sq (x : E) : ContDiff ℝ 2 fun y : E ↦ ‖y - x‖ ^ 2 :=

@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionalInequalities.Elementary
 import PDEResLib.EllipticRegularity.Nonlocal.Boundary.StableKernel
 
 /-!
@@ -39,10 +40,7 @@ theorem IsHalfSpaceLike.min_const {x : E} (h : IsHalfSpaceLike κ δ x) (hκ : 0
     IsHalfSpaceLike (κ + 8 / M) (fun z ↦ min (δ z) M) x := by
   obtain ⟨e, he, h⟩ := h
   refine ⟨e, he, fun y ↦ ?_⟩
-  have h1 : δ (x + y) ≤ δ x + ‖y‖ := by
-    have := (le_abs_self _).trans (hL.dist_le_mul (x + y) x)
-    rw [NNReal.coe_one, one_mul, dist_eq_norm, add_sub_cancel_left] at this
-    linarith
+  have h1 : δ (x + y) ≤ δ x + ‖y‖ := by simpa using hL.le_add_mul (x + y) x
   have h2 := (abs_real_inner_le_norm e y).trans_eq (by rw [he, one_mul])
   simp only
   rw [min_eq_left (by linarith : δ x ≤ M), add_mul]
@@ -64,17 +62,12 @@ private theorem rpow_sub_rpow_le_of_le (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (hκ 
     (hr : 0 < r) (ha : 0 ≤ a) (hrb : r ≤ b) (hab : a ≤ b + κ * r ^ 2) :
     a ^ β - b ^ β ≤ κ * r ^ (β + 1) := by
   have hb : 0 < b := hr.trans_le hrb
-  have h1 : a ^ β ≤ b ^ β * (1 + κ * r ^ 2 / b) ^ β := by
-    rw [← Real.mul_rpow hb.le (by positivity), mul_add, mul_one, mul_div_cancel₀ _ hb.ne']
-    exact Real.rpow_le_rpow ha hab hβ0
-  have h2 := rpow_one_add_le_one_add_mul_self (s := κ * r ^ 2 / b)
-    (by linarith [(by positivity : 0 ≤ κ * r ^ 2 / b)]) hβ0 hβ1
-  have h3 : b ^ (β - 1) ≤ r ^ (β - 1) := Real.rpow_le_rpow_of_nonpos hr hrb (by linarith)
-  calc a ^ β - b ^ β ≤ b ^ β * (1 + β * (κ * r ^ 2 / b)) - b ^ β :=
-        sub_le_sub_right (h1.trans (mul_le_mul_of_nonneg_left h2 (by positivity))) _
-    _ = β * (κ * r ^ 2 * b ^ (β - 1)) := by rw [Real.rpow_sub_one hb.ne']; ring
-    _ ≤ κ * r ^ 2 * b ^ (β - 1) := mul_le_of_le_one_left (by positivity) hβ1
-    _ ≤ κ * r ^ 2 * r ^ (β - 1) := by gcongr
+  have h := abs_rpow_sub_rpow_le_mul_of_le_one (a := b + κ * r ^ 2) (by positivity) hb hβ0 hβ1
+  rw [add_sub_cancel_left, abs_of_nonneg (by positivity : 0 ≤ κ * r ^ 2)] at h
+  calc a ^ β - b ^ β ≤ (b + κ * r ^ 2) ^ β - b ^ β := by gcongr
+    _ ≤ κ * r ^ 2 * b ^ (β - 1) := (le_abs_self _).trans h
+    _ ≤ κ * r ^ 2 * r ^ (β - 1) := mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow_of_nonpos hr hrb (by linarith)) (by positivity)
     _ = _ := by
         rw [mul_assoc, ← Real.rpow_two, ← Real.rpow_add hr]
         ring_nf
@@ -122,15 +115,11 @@ theorem rpow_sub_rpow_le_min (hs : 0 < s) (hsβ : s ≤ β) (hβ1 : β ≤ 1) (h
       have h2 : r ^ (2 * β) ≤ r ^ (2 * s) :=
         Real.rpow_le_rpow_of_exponent_ge hr0 hr1 (by linarith)
       have h3 : 1 ≤ 4 * (1 + κ) * ρ ^ (-ε) * r ^ ε := by
-        calc 1 ≤ ((4 + 4 * κ) * r / ρ) ^ ε := Real.one_le_rpow ((one_le_div hρ).2 h.le) hε
-          _ = (4 + 4 * κ) ^ ε * (ρ ^ (-ε) * r ^ ε) := by
-              rw [Real.div_rpow (by positivity) hρ.le, Real.mul_rpow (by positivity) hr,
-                Real.rpow_neg hρ.le]
-              ring
-          _ ≤ (4 + 4 * κ) * (ρ ^ (-ε) * r ^ ε) := by
-              gcongr
-              exact Real.rpow_le_self_of_one_le (by linarith) (by linarith)
-          _ = _ := by ring
+        calc 1 ≤ ((4 + 4 * κ) * (r / ρ)) ^ ε :=
+              Real.one_le_rpow (by rw [← mul_div_assoc]; exact (one_le_div hρ).2 h.le) hε
+          _ ≤ (4 + 4 * κ) * (r / ρ) ^ ε :=
+              mul_rpow_le_mul_rpow (by linarith) (by positivity) (by linarith)
+          _ = _ := by rw [Real.div_rpow hr hρ.le, Real.rpow_neg hρ.le]; ring
       have h4 : r ^ (2 * s) ≤ 4 * (1 + κ) * ρ ^ (-ε) * r ^ (2 * s + ε) := by
         rw [Real.rpow_add hr0]
         linarith [mul_le_mul_of_nonneg_left h3 (by positivity : 0 ≤ r ^ (2 * s))]
@@ -157,10 +146,8 @@ private theorem abs_rpow_sub_max_rpow_le (hs : 0 < s) (hsβ : s ≤ β) (hβ1 : 
     |δ (x + y) ^ β - max (δ x + inner ℝ e y) 0 ^ β| ≤
       (4 * (1 + κ) ^ 2 + 2) * δ x ^ (-ε) * min (‖y‖ ^ (2 * s + ε)) (‖y‖ ^ β) := by
   have a1 := abs_le.1 (h y)
-  have a2 := hL.dist_le_mul (x + y) x
-  rw [NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm, add_sub_cancel_left,
-    Real.norm_eq_abs] at a2
-  replace a2 := abs_le.1 a2
+  have a2 : -‖y‖ ≤ δ (x + y) - δ x ∧ δ (x + y) - δ x ≤ ‖y‖ := by
+    simpa [Real.dist_eq, abs_le] using hL.dist_le_mul (x + y) x
   have a3 := abs_le.1 ((abs_real_inner_le_norm e y).trans_eq (by rw [he, one_mul]))
   have a4 (h' : (4 + 4 * κ) * ‖y‖ ≤ δ x) : ‖y‖ ≤ δ x / 2 := by
     nlinarith [norm_nonneg y, mul_nonneg hκ (norm_nonneg y)]
@@ -256,10 +243,8 @@ theorem exists_linearNonlocal_rpow_bounds (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1
 theorem exists_forall_mul_rpow_le {γ c : ℝ} (hεγ : ε < γ) (hc : 0 < c) (K : ℝ) {ρ₁ : ℝ}
     (hρ₁ : 0 < ρ₁) : ∃ ρ₀ : ℝ, 0 < ρ₀ ∧ ρ₀ ≤ ρ₁ ∧ ∀ ρ : ℝ, 0 < ρ → ρ ≤ ρ₀ →
       K * ρ ^ (-ε) ≤ c * ρ ^ (-γ) := by
-  have h := ((Real.continuousAt_rpow_const 0 (γ - ε) (.inr (by linarith))).tendsto.const_mul
-    K).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
-  rw [Real.zero_rpow (by linarith), mul_zero] at h
-  obtain ⟨r, hr, hr'⟩ := mem_nhdsGT_iff_exists_Ioc_subset.1 (h.eventually (gt_mem_nhds hc))
+  obtain ⟨r, hr, hr'⟩ := mem_nhdsGT_iff_exists_Ioc_subset.1
+    ((tendsto_const_mul_rpow_nhdsGT_zero (sub_pos.2 hεγ) K).eventually (gt_mem_nhds hc))
   refine ⟨min r ρ₁, lt_min hr hρ₁, min_le_right _ _, fun ρ hρ hρr ↦ ?_⟩
   have h3 : K * ρ ^ (γ - ε) < c := hr' ⟨hρ, hρr.trans (min_le_left _ _)⟩
   have h4 := mul_le_mul_of_nonneg_right h3.le (by positivity : 0 ≤ ρ ^ (-γ))

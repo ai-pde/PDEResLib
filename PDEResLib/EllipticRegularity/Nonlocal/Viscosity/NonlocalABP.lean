@@ -492,6 +492,53 @@ theorem ofReal_pow_le_of_pinched_balls {Γ : E → ℝ} {S G : Set E} (hS : S �
           linarith [hρ1 i (hmem i), mem_ball_zero_iff.1 (hS (hmem i))]
         · exact Set.iUnion_subset fun i ↦ inter_subset_right
 
+/-- The choice of a small parameter: `t^d |B_2| / |B_1| ≤ 7^{−d} / 2` for `t ≤ 1/28`. -/
+private theorem pow_div_mul_two_pow_mul_le (hd : 0 < d) {t ω : ℝ} (hω : 0 < ω) (ht : 0 ≤ t)
+    (ht1 : t ≤ 1 / 28) : t ^ d / ω * (2 ^ d * ω) ≤ (1 / 7) ^ d / 2 := by
+  calc t ^ d / ω * (2 ^ d * ω) = (2 * t) ^ d := by rw [mul_pow]; field_simp
+    _ ≤ (1 / 7 * (1 / 2)) ^ d := pow_le_pow_left₀ (by positivity) (by linarith) d
+    _ = (1 / 7) ^ d * (1 / 2) ^ d := mul_pow _ _ _
+    _ ≤ (1 / 7) ^ d * (1 / 2) := by
+        gcongr; exact pow_le_of_le_one (by norm_num) (by norm_num) hd.ne'
+    _ = _ := by ring
+
+/-- Powers of `A r` in terms of the volume of a ball of radius `r`. -/
+private theorem ofReal_mul_pow_eq_mul_volume_ball (x : E) {A r : ℝ} (hA : 0 ≤ A)
+    (hr : 0 < r) : ENNReal.ofReal (A * r) ^ d =
+      ENNReal.ofReal (A ^ d / volume.real (ball (0 : E) 1)) * volume (ball x r) := by
+  have hω : 0 < volume.real (ball (0 : E) 1) := volume_real_ball_pos d
+  rw [volume_ball_eq x hr, ← ENNReal.ofReal_mul (by positivity),
+    ← ENNReal.ofReal_pow (by positivity), mul_pow]
+  congr 1
+  field_simp
+
+/-- **The estimate at one contact point**: if `{u − Φ ≤ γ + ⟪ξ, · − x⟫ + h}`, `γ ≤ 0`, `|ξ| ≤ s`,
+has density at least `3/8` in `B_ρ(x)`, `x ∈ B_{ρ₁}`, then `(A ρ)^d` is bounded by the measure of
+the part of `B_ρ(x)` where `|y| < 2 ρ₁` and `u ≤ B + s + h`. -/
+private theorem ofReal_mul_pow_le_mul_volume_inter {u Φ : E → ℝ} {x ξ : E}
+    {A T ρ ρ₁ γ s h B M : ℝ} (hA : 0 ≤ A) (hAT : A ≤ T) (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hρρ : ρ ≤ ρ₁)
+    (hx : ‖x‖ < ρ₁) (hγ : γ ≤ 0) (hξ : ‖ξ‖ ≤ s) (hΦ : ∀ z, Φ z ≤ B) (hM : B + s + h ≤ M)
+    (hdens : ENNReal.ofReal (3 / 8 * volume.real (ball (0 : E) 1) * ρ ^ d) ≤
+      volume {z | z ∈ ball x ρ ∧ u z - Φ z ≤ γ + ⟪ξ, z - x⟫ + h}) :
+    ENNReal.ofReal (A * ρ) ^ d ≤
+      ENNReal.ofReal (T ^ d / volume.real (ball (0 : E) 1) * (8 / 3)) *
+        volume (ball x ρ ∩ {y | y ∈ ball (0 : E) (2 * ρ₁) ∧ u y ≤ M}) := by
+  have hω : 0 < volume.real (ball (0 : E) 1) := volume_real_ball_pos d
+  have hT : 0 ≤ T := hA.trans hAT
+  refine le_trans ?_ (mul_le_mul' le_rfl (hdens.trans (measure_mono ?_)))
+  · rw [ofReal_mul_pow_eq_mul_volume_ball x hA hρ, volume_ball_eq x hρ,
+      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    calc _ ≤ T ^ d / volume.real (ball (0 : E) 1) * (ρ ^ d * volume.real (ball (0 : E) 1)) := by
+          gcongr
+      _ = _ := by ring
+  · rintro z ⟨hz1, hz2⟩
+    have hz := mem_ball_iff_norm.1 hz1
+    have hξz : ⟪ξ, z - x⟫ ≤ s * 1 := (real_inner_le_norm _ _).trans (mul_le_mul hξ
+      (hz.le.trans hρ1) (norm_nonneg _) ((norm_nonneg _).trans hξ))
+    exact ⟨hz1, mem_ball_zero_iff.2 (by linarith [norm_sub_norm_le z x]),
+      show u z ≤ M by linarith [hΦ z]⟩
+
 variable (d) in
 /-- **Basic measure estimate** (CS Lemma 9.1, in the coordinates of the ABP engine): a nonnegative
 supersolution of `𝓜⁻ u ≤ ε₀` in `B_2` with `u ≤ 1` somewhere in `B_{1/2}` satisfies `u ≤ M` on a set
@@ -555,61 +602,36 @@ theorem abp_measure_estimate (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (
       hc hi) hx.1 (hξ x hx).2 (hF0 x) (hFM x hx)
   set G := {y | y ∈ ball (0 : E) (2 * ρ₁) ∧ u y ≤ M}
   have hG : MeasurableSet G := by
-    convert measurableSet_ball.diff ((hu.2.1.mono (ball_subset_ball (by linarith :
-      2 * ρ₁ ≤ 2))).isOpen_inter_preimage isOpen_ball (isOpen_Ioi (a := M))).measurableSet using 1
-    ext y
-    exact ⟨fun h ↦ ⟨h.1, fun h' ↦ h.2.not_gt h'.2⟩,
-      fun h ↦ ⟨h.1, not_lt.1 fun h' ↦ h.2 ⟨h.1, h'⟩⟩⟩
+    convert measurableSet_ball.subtype_image ((hu.2.1.mono (ball_subset_ball (by linarith :
+      2 * ρ₁ ≤ 2))).domRestrict.measurable (measurableSet_Iic (a := M))) using 1
+    ext y; simp [G, and_comm]
   have hterm (x : E) (hx : x ∈ S) : ENNReal.ofReal (Cr * F x * (32 / 6) ^ 2 * (6 * ρ x)) ^ d ≤
       ENNReal.ofReal a' * volume (ball x (ρ x)) +
         ENNReal.ofReal b' * volume (ball x (ρ x) ∩ G) := by
     have h0 := hρ0 x hx
     have hF := hF0 x
     have hρx := hρ1 x hx
-    have hT : ENNReal.ofReal (Cr * F x * (32 / 6) ^ 2 * (6 * ρ x)) ^ d =
-        ENNReal.ofReal ((κ * F x) ^ d / ω * (ρ x ^ d * ω)) := by
-      rw [show Cr * F x * (32 / 6) ^ 2 * (6 * ρ x) = κ * F x * ρ x by rw [hκ_def]; ring,
-        ← ENNReal.ofReal_pow (by positivity), mul_pow]
-      congr 1; field_simp
-    rw [hT]
+    rw [show Cr * F x * (32 / 6) ^ 2 * (6 * ρ x) = κ * F x * ρ x by rw [hκ_def]; ring]
     by_cases hx1 : ‖x‖ < ρ₁
     · -- near the barrier's bad set: use the density of `G`
-      refine le_add_left (le_trans ?_ (mul_le_mul' le_rfl ((hdens x hx).trans (measure_mono ?_))))
-      · rw [← ENNReal.ofReal_mul hb'.le, hb'_def]
-        refine ENNReal.ofReal_le_ofReal ?_
-        calc _ ≤ (κ * ((1 + CΦ) / lam)) ^ d / ω * (ρ x ^ d * ω) := by gcongr; exact hFle x
-          _ = _ := by ring
-      · rintro z ⟨hz1, hz2⟩
-        refine ⟨hz1, mem_ball_zero_iff.2 ?_, ?_⟩
-        · linarith [norm_sub_norm_le z x, mem_ball_iff_norm.1 hz1]
-        · have hΓx : Γ x < 0 := hx.1.2.1.trans_lt hx.1.2.2
-          have hξz : ⟪ξ x, z - x⟫ ≤ s * 1 := (real_inner_le_norm _ _).trans (mul_le_mul (hξ x hx).1
-            ((mem_ball_iff_norm.1 hz1).le.trans (by linarith)) (norm_nonneg _) (by linarith))
-          have hCF : Cr * F x * ρ x ^ 2 ≤ Cr * ((1 + CΦ) / lam) :=
-            (mul_le_of_le_one_right (by positivity) (pow_le_one₀ h0.le (by linarith))).trans
-              (mul_le_mul_of_nonneg_left (hFle x) hCr0.le)
-          change u z - Φ z ≤ Γ x + _ + _ at hz2
-          change u z ≤ B + B / 7 + Cr * ((1 + CΦ) / lam)
-          linarith [(hΦB z).2]
+      have hCF : Cr * F x * ρ x ^ 2 ≤ Cr * ((1 + CΦ) / lam) :=
+        (mul_le_of_le_one_right (by positivity) (pow_le_one₀ h0.le (by linarith))).trans
+          (mul_le_mul_of_nonneg_left (hFle x) hCr0.le)
+      exact le_add_left (ofReal_mul_pow_le_mul_volume_inter (by positivity)
+        (mul_le_mul_of_nonneg_left (hFle x) hκ.le) h0 (by linarith) (by linarith) hx1
+        (hx.1.2.1.trans_lt hx.1.2.2).le (hξ x hx).1 (fun z ↦ (hΦB z).2)
+        (by simp only [M]; linarith) (hdens x hx))
     · -- away from it: `F = ε₀ / λ`
-      refine le_add_right (le_of_eq ?_)
-      rw [volume_ball_eq x h0, ← ENNReal.ofReal_mul (by positivity), ha'_def]
+      rw [ofReal_mul_pow_eq_mul_volume_ball x (by positivity) h0, ha'_def]
       simp only [F, hx1, ite_false, add_zero]
-      rfl
+      exact le_self_add
   have hmain := ofReal_pow_le_of_pinched_balls (S := S) (fun x hx ↦ hx.1.1) hG (by linarith)
     hslopes hρ0 (fun x hx ↦ (hρ1 x hx).trans (by linarith)) (fun x hx ↦ (hξ x hx).2) hpinch hterm
   -- the first term is small by the choice of `ε₀`
   have hsmall : a' * (2 ^ d * ω) ≤ (1 / 7) ^ d / 2 := by
-    have hε : 2 * (κ * (ε₀ / lam)) ≤ 1 / 7 * (1 / 2) := by
-      calc _ ≤ 2 * (κ * (lam / (28 * κ) / lam)) := by gcongr; exact min_le_right _ _
-        _ = _ := by field_simp; norm_num
-    calc a' * (2 ^ d * ω) = (2 * (κ * (ε₀ / lam))) ^ d := by
-          rw [ha'_def, mul_pow 2]; field_simp
-      _ ≤ (1 / 7 * (1 / 2)) ^ d := by gcongr
-      _ = (1 / 7) ^ d * (1 / 2) ^ d := mul_pow _ _ _
-      _ ≤ (1 / 7) ^ d * (1 / 2) := by
-          gcongr; exact pow_le_of_le_one (by norm_num) (by norm_num) hd.ne'
-      _ = _ := by ring
+    refine pow_div_mul_two_pow_mul_le hd hω (by positivity) ?_
+    calc _ ≤ κ * (lam / (28 * κ) / lam) := by gcongr; exact min_le_right _ _
+      _ = _ := by field_simp
   rw [volume_ball_eq _ two_pos, ← ENNReal.ofReal_mul (by positivity)] at hmain
   have h1 : ENNReal.ofReal ((1 / 7) ^ d / 2) + ENNReal.ofReal ((1 / 7) ^ d / 2) ≤
       ENNReal.ofReal ((1 / 7) ^ d / 2) + ENNReal.ofReal b' * volume G := by

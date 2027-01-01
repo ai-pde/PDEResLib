@@ -53,20 +53,6 @@ theorem convex_closedBall_inter_halfSpace {E : Type*} [NormedAddCommGroup E]
     (z : E) (r : ℝ) (ℓ : E →L[ℝ] ℝ) (c : ℝ) : Convex ℝ (closedBall z r ∩ (halfSpace ℓ c : Set E)) :=
   (convex_closedBall z r).inter (convex_coe_halfSpace ℓ c)
 
-/-- The interpolation of the gradient on `B_r(x) ∩ H`. -/
-theorem norm_fderiv_le_halfSpace {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] {ℓ : E →L[ℝ] ℝ} (hℓ : ℓ ≠ 0) {c : ℝ} {u : E → ℝ} {x : E} {t S K : ℝ}
-    (ht : 0 < t) (hx : c < ℓ x)
-    (hd : ∀ y ∈ closedBall x t ∩ halfSpace ℓ c, DifferentiableAt ℝ u y)
-    (hd2 : ∀ y ∈ closedBall x t ∩ halfSpace ℓ c, DifferentiableAt ℝ (fderiv ℝ u) y)
-    (hS : ∀ y ∈ closedBall x t ∩ halfSpace ℓ c, |u y| ≤ S)
-    (hK : ∀ y ∈ closedBall x t ∩ halfSpace ℓ c, ‖fderiv ℝ (fderiv ℝ u) y‖ ≤ K) :
-    ‖fderiv ℝ u x‖ ≤ 8 * S / t + 2 * K * t := by
-  have h := mul_norm_fderiv_le_within (convex_coe_halfSpace ℓ c)
-    (fun ρ ↦ hasInteriorBalls_halfSpace hℓ c ρ Subset.rfl) ht one_pos hx (by rwa [mul_one])
-    (by rwa [mul_one]) (by rwa [mul_one]) (by simpa only [mul_one, one_pow, one_mul] using hK)
-  linarith
-
 /-- The interpolation of the gradient on `B_{τδ}(x) ∩ H`, normalized at the scale `δ`. -/
 theorem mul_norm_fderiv_le_halfSpace {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] {ℓ : E →L[ℝ] ℝ} (hℓ : ℓ ≠ 0) {c : ℝ} {u : E → ℝ} {x : E}

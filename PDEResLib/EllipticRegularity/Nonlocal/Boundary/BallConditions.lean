@@ -33,10 +33,6 @@ of a ball of radius `r` contained in `Ω`. -/
 def HasUniformInteriorBalls (r : ℝ) (Ω : Set E) : Prop :=
   ∀ b ∈ frontier Ω, ∃ a : E, dist b a = r ∧ ball a r ⊆ Ω
 
-/-- The ball with the distance to the complement as radius is contained in the set. -/
-theorem ball_infDist_compl_subset (x : E) : ball x (infDist x Ωᶜ) ⊆ Ω :=
-  disjoint_compl_right_iff_subset.1 disjoint_ball_infDist
-
 /-- Vectors with maximal inner product are parallel. -/
 theorem eq_smul_of_norm_add_eq {v w : E} {ρ r : ℝ} (hr : 0 < r) (hv : ‖v‖ = ρ) (hw : ‖w‖ = r)
     (h : ρ + r ≤ ‖v + w‖) : v = (ρ / r) • w := by
@@ -48,9 +44,8 @@ theorem eq_smul_of_norm_add_eq {v w : E} {ρ r : ℝ} (hr : 0 < r) (hv : ‖v‖
 /-- The upper bound of the distance by the distance to an exterior ball. -/
 theorem infDist_compl_le (hr : 0 < r) {a : E} (h : Disjoint (ball a r) Ω) (hΩ : IsOpen Ω) (z : E) :
     infDist z Ωᶜ ≤ max (dist z a - r) 0 := by
-  have hsub : closedBall a r ⊆ Ωᶜ := by
-    rw [← closure_ball a hr.ne']
-    exact (h.closure_left hΩ).subset_compl_right
+  have hsub : closedBall a r ⊆ Ωᶜ := fun p hp hpΩ ↦
+    (lt_dist_of_disjoint_ball hΩ hr h hpΩ).not_ge hp
   obtain ⟨y, hzy, hya⟩ := exists_dist_le_le (le_max_right (dist z a - r) 0) hr.le
     (by linarith [le_max_left (dist z a - r) 0] : dist z a ≤ r + max (dist z a - r) 0)
   exact (infDist_le_dist_of_mem (hsub (mem_closedBall.2 hya))).trans hzy
@@ -64,17 +59,17 @@ theorem le_infDist_compl {a : E} (h : ball a r ⊆ Ω) (hne : (Ωᶜ : Set E).No
 
 /-- **The centres of the exterior and the interior ball** at the nearest boundary point `b` of `x`
 lie on the line through `x` and `b`. -/
-private theorem exists_centres_on_normal (hr : 0 < r) (hΩ : IsOpen Ω)
+private theorem exists_centres_on_normal (hr : 0 < r)
     (hint : HasUniformInteriorBalls r Ω) (hext : HasUniformExteriorBalls r Ω) {x : E} (hx : x ∈ Ω)
     (hρ : 0 < infDist x Ωᶜ) (hne : (Ωᶜ : Set E).Nonempty) :
     ∃ e a a' : E, ‖e‖ = 1 ∧ Disjoint (ball a r) Ω ∧ ball a' r ⊆ Ω ∧
       x - a = (infDist x Ωᶜ + r) • e ∧ x - a' = -((r - infDist x Ωᶜ) • e) := by
   set ρ := infDist x Ωᶜ
-  obtain ⟨b, hb, hxb⟩ := exists_mem_frontier_infDist_compl_eq hΩ hx hne
+  obtain ⟨b, hb, hxb⟩ := exists_mem_frontier_infDist_compl_eq_dist hx (nonempty_compl.1 hne)
   obtain ⟨a, hba, ha⟩ := hext b hb
   obtain ⟨a', hba', ha'⟩ := hint b hb
   have h1 : ρ + r ≤ dist x a := (disjoint_ball_ball_iff hρ hr).1
-    (ha.symm.mono_left (ball_infDist_compl_subset x))
+    (ha.symm.mono_left ball_infDist_compl_subset)
   have h2 : r + r ≤ dist a' a := (disjoint_ball_ball_iff hr hr).1 (ha.symm.mono_left ha')
   have hbn : ‖b - a‖ = r := by rw [← dist_eq_norm, hba]
   have e1 : x - b = (ρ / r) • (b - a) := eq_smul_of_norm_add_eq hr
@@ -97,7 +92,7 @@ theorem isHalfSpaceLike_infDist (hr : 0 < r) (hΩ : IsOpen Ω) (hint : HasUnifor
   set ρ := infDist x Ωᶜ with hρdef
   have hne : (Ωᶜ : Set E).Nonempty := ne_empty_iff_nonempty.1 fun h ↦ hρ.ne' (by simp [hρdef, h])
   have hx : x ∈ Ω := not_notMem.1 fun h ↦ hρ.ne' (infDist_zero_of_mem h)
-  obtain ⟨e, a, a', hen, ha, ha', hxa, hxa'⟩ := exists_centres_on_normal hr hΩ hint hext hx hρ hne
+  obtain ⟨e, a, a', hen, ha, ha', hxa, hxa'⟩ := exists_centres_on_normal hr hint hext hx hρ hne
   rw [← hρdef] at hxa hxa'
   have hdx : dist x a = ρ + r := by
     rw [dist_eq_norm, hxa, norm_smul, hen, mul_one, Real.norm_of_nonneg (by linarith)]

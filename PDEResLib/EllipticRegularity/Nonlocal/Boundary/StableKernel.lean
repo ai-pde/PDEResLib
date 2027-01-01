@@ -1,3 +1,4 @@
+import Mathlib.Analysis.MellinTransform
 import PDEResLib.EllipticRegularity.Nonlocal.Boundary.HalfLine
 import PDEResLib.EllipticRegularity.Nonlocal.ViscosityDirichlet.Semicontinuous
 import PDEResLib.Toolkit.MeasureTheory.Integrals.PolarCoordinates
@@ -71,24 +72,15 @@ theorem IsStableKernel.isNonlocalElliptic (hk : IsStableKernel σ lam Lam k) (hd
 /-- The function `min(|y|^p, |y|^q)` is integrable against `|y|^{−d−σ}` for `q < σ < p`. -/
 theorem integrable_min_rpow_mul_nlKernel (hd : 0 < d) {p q : ℝ} (hq : q < σ) (hp : σ < p) :
     Integrable fun y : E ↦ min (‖y‖ ^ p) (‖y‖ ^ q) * nlKernel d σ y := by
-  have hm : Measurable fun y : E ↦ min (‖y‖ ^ p) (‖y‖ ^ q) * nlKernel d σ y :=
-    ((measurable_norm.pow_const p).min (measurable_norm.pow_const q)).mul (measurable_nlKernel σ)
-  have hle (y : E) (hy : y ≠ 0) : ‖min (‖y‖ ^ p) (‖y‖ ^ q) * nlKernel d σ y‖ ≤
-      min (‖y‖ ^ (p - σ - d)) (‖y‖ ^ (-((d : ℝ) + (σ - q)))) := by
-    have hy0 := norm_pos_iff.2 hy
-    have hk := nlKernel_nonneg (d := d) σ y
-    rw [Real.norm_of_nonneg (mul_nonneg (by positivity) hk), min_mul_of_nonneg _ _ hk, nlKernel,
-      ← Real.rpow_add hy0, ← Real.rpow_add hy0]
-    ring_nf
-    rfl
-  rw [← integrableOn_univ, ← union_compl_self (ball (0 : E) 1)]
-  refine IntegrableOn.union ?_ ?_
-  · exact (integrableOn_ball_rpow (d := d) hd (b := p - σ) (r := 1) (by linarith) one_pos).mono'
-      hm.aestronglyMeasurable (ae_restrict_of_ae ((ae_ne_zero hd).mono fun y hy ↦
-        (hle y hy).trans (min_le_left _ _)))
-  · exact (integrableOn_compl_ball_rpow (d := d) hd (b := σ - q) (r := 1) (by linarith)
-      one_pos).mono' hm.aestronglyMeasurable (ae_restrict_of_ae ((ae_ne_zero hd).mono fun y hy ↦
-        (hle y hy).trans (min_le_right _ _)))
+  have := nontrivial_euclidean hd
+  refine (integrable_fun_norm_addHaar volume
+    (f := fun r : ℝ ↦ min (r ^ p) (r ^ q) * r ^ (-((d : ℝ) + σ)))).2
+      ((integrableOn_Ioi_min_rpow_mul_rpow (p := p) (q := q) (c := -1 - σ) (by linarith)
+        (by linarith)).congr_fun
+        (fun r hr ↦ ?_) measurableSet_Ioi)
+  simp only [finrank_euclideanSpace_fin, smul_eq_mul]
+  rw [show -1 - σ = ((d - 1 : ℕ) : ℝ) + -((d : ℝ) + σ) by rw [Nat.cast_sub hd]; push_cast; ring,
+    Real.rpow_add hr, Real.rpow_natCast, mul_left_comm]
 
 /-- Functions bounded by `C min(|y|^p, |y|^q)` are integrable against homogeneous kernels. -/
 theorem IsStableKernel.integrable_mul_of_le (hk : IsStableKernel σ lam Lam k) (hd : 0 < d)

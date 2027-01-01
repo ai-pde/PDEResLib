@@ -22,7 +22,7 @@ everywhere. No interior estimate is used.
 * `exists_abs_sub_le_of_dirichlet`: the global estimate.
 -/
 
-open MeasureTheory Metric Set
+open MeasureTheory Metric Set PDEResLib
 open scoped fwdDiff
 
 noncomputable section
@@ -55,23 +55,6 @@ theorem isNonlocalLowerSuper_of_isPucciMajorized (hd : 0 < d) (hσ0 : 0 < σ) (h
   have h2 := hI x hx _ 0 hT (isNonlocalAdmissible_zero hσ0 x)
   simp only [Pi.zero_apply, sub_zero] at h2
   linarith [hf x hx]
-
-/-- **Constants can be added to subsolutions** of equations `I u ≥ f`, if `I` does not change under
-the addition of constants. -/
-theorem IsNonlocalUpperSub.add_const (hσ : 0 < σ) (hI : ∀ (v : E → ℝ) (c : ℝ) (x : E),
-    I (fun y ↦ v y + c) x = I v x) (hv : IsNonlocalUpperSub σ I f Ω v) (c : ℝ) :
-    IsNonlocalUpperSub σ I f Ω fun x ↦ v x + c := by
-  classical
-  refine ⟨hv.1.add (integrableWeighted_const hσ c),
-    hv.2.1.add continuousOn_const.upperSemicontinuousOn,
-    fun x hx N hN hxN hNΩ φ hφ ⟨M, hM⟩ hφx hle ↦ ?_⟩
-  have h1 := hv.2.2 x hx N hN hxN hNΩ (fun y ↦ φ y - c) (hφ.sub contDiffOn_const)
-    ⟨M + |c|, fun y hy ↦ (abs_sub _ _).trans (by linarith [hM y hy])⟩ (by linarith)
-    fun y hy ↦ by linarith [hle y hy]
-  rw [← hI _ c] at h1
-  convert h1 using 2
-  funext y
-  by_cases hy : y ∈ N <;> simp [hy]
 
 /-- The constant of the upper bound of the multiscale barrier is nonnegative. -/
 private theorem multiscaleConst_nonneg {β : ℝ} (hα : 0 < α) (hαβ : α < β) :
@@ -180,14 +163,15 @@ private theorem sub_boundary_le (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2) (hl 
 /-- **From the boundary to the exterior points**: if `v` is Hölder continuous at the boundary points
 of `Ω` and has Hölder continuous exterior values, then it is Hölder continuous at the points
 outside `Ω`. -/
-private theorem abs_sub_le_of_frontier (hα : 0 < α) (hα1 : α ≤ 1) (hΩ : IsOpen Ω) {M : ℝ}
+private theorem abs_sub_le_of_frontier (hα : 0 < α) (hα1 : α ≤ 1) {M : ℝ}
     (hM : 0 ≤ M) (hA : 0 ≤ A) (hvg : ∀ x ∉ Ω, v x = g x)
     (hgh : ∀ x y, |g x - g y| ≤ A * ‖x - y‖ ^ α)
     (hfr : ∀ b ∈ frontier Ω, ∀ x, |v x - g b| ≤ M * ‖x - b‖ ^ α) {b : E} (hb : b ∉ Ω) (x : E) :
     |v x - v b| ≤ (M + 2 * A) * ‖x - b‖ ^ α := by
   rw [hvg b hb]
   by_cases hx : x ∈ Ω
-  · obtain ⟨b', hb', hxb'⟩ := exists_mem_frontier_infDist_compl_eq hΩ hx ⟨b, hb⟩
+  · obtain ⟨b', hb', hxb'⟩ :=
+      exists_mem_frontier_infDist_compl_eq_dist hx (nonempty_compl.1 ⟨b, hb⟩)
     have h1 : ‖x - b'‖ ≤ ‖x - b‖ := by
       rw [← dist_eq_norm, ← dist_eq_norm, ← hxb']
       exact infDist_le_dist_of_mem hb
@@ -255,7 +239,7 @@ theorem exists_abs_sub_boundary_le (hd : 0 < d) {σ₀ : ℝ} (hσ₀ : 0 < σ�
           simpa [Pi.zero_def] using (neg_le_abs _).trans (hB₀ x hx)) hB₀0 hv2' hvc.neg
         (fun x hx ↦ by rw [hvg x hx]) hA (fun x ↦ by rw [abs_neg]; exact hgA x)
         (fun x y ↦ by rw [neg_sub_neg, abs_sub_comm]; exact hgh x y) x
-  refine (abs_sub_le_of_frontier hα hα1 hΩ (by positivity) hA hvg hgh hfr hb x).trans
+  refine (abs_sub_le_of_frontier hα hα1 (by positivity) hA hvg hgh hfr hb x).trans
     (mul_le_mul_of_nonneg_right (by linarith) (by positivity))
 
 /-- **Global Hölder regularity for the Dirichlet problem.** Let `v` be the solution of `I v = 0` in

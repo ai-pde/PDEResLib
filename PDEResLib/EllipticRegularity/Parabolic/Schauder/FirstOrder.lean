@@ -1,6 +1,7 @@
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.FirstOrder
 import PDEResLib.EllipticRegularity.Parabolic.Schauder.AffineDecay
 import PDEResLib.EllipticRegularity.Parabolic.Schauder.AffineRepresentative
+import PDEResLib.EllipticRegularity.Parabolic.Schauder.FrozenCoefficients
 
 /-!
 # Interior `C^{1+α,(1+α)/2}` estimates in divergence form
@@ -521,10 +522,8 @@ theorem exists_firstOrder_estimate_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα 
     simpa using Real.rpow_le_rpow_of_exponent_le hT1 (by linarith : (1 : ℝ) ≤ 1 + α)
   have hdist : ∀ (y w : ℝ × 𝔼 d) (β : ℝ), (parabolicDist y w / ρ) ^ β =
       T ^ β * (parabolicDist y w / R) ^ β := fun y w β ↦ by
-    have h1 := parabolicDist_nonneg y w
-    rw [← Real.mul_rpow (by positivity) (by positivity), hRρ]
-    congr 1
-    field_simp
+    rw [hRρ, ← div_rpow_eq_mul_div_mul_rpow (by positivity) (by positivity)
+      (parabolicDist_nonneg y w)]
   refine ⟨v, huv, hDu, fun y hy ↦ ⟨(hv1 y hy).1, ?_⟩, fun y hy w hw ↦ ?_⟩
   · calc R * ‖spaceFDeriv v y‖ = T * (ρ * ‖spaceFDeriv v y‖) := by rw [← mul_assoc, ← hRρ]
       _ ≤ T ^ (1 + α) * (C₂ * (C₁ * N + C₁ * N)) :=

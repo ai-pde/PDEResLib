@@ -48,20 +48,9 @@ theorem IsNonlocalUpperSub.comp_add_shift (hσ : 0 ≤ σ) (hu : IsNonlocalUpper
     {Ω' : Set E} (hΩ : ∀ x ∈ Ω', x + a ∈ Ω) :
     IsNonlocalUpperSub σ (fun v x ↦ I (fun y ↦ v (y - a)) (x + a)) (fun x ↦ f (x + a)) Ω'
       fun x ↦ u (x + a) := by
-  refine ⟨hu.1.comp_add hσ a, fun x hx c hc ↦ ?_, fun x hx N hN hxN hNΩ φ hφ ⟨M, hM⟩ hφx hφu ↦ ?_⟩
-  · have h1 : Filter.Tendsto (fun y : E ↦ y + a) (nhdsWithin x Ω') (nhdsWithin (x + a) Ω) :=
-      tendsto_nhdsWithin_iff.2 ⟨((continuous_id.add continuous_const).tendsto x).mono_left
-        nhdsWithin_le_nhds, Filter.eventually_of_mem self_mem_nhdsWithin hΩ⟩
-    exact h1.eventually (hu.2.1 _ (hΩ x hx) c hc)
-  · set N' : Set E := (fun y ↦ y - a) ⁻¹' N with hN'
-    have hc : Continuous fun y : E ↦ y - a := by fun_prop
-    have h1 := hu.2.2 (x + a) (hΩ x hx) N' (hN.preimage hc) (by simpa [hN'] using hxN)
-      (fun y hy ↦ by simpa using hΩ _ (hNΩ hy)) (fun y ↦ φ (y - a))
-      (hφ.comp (by fun_prop : ContDiff ℝ 2 fun y : E ↦ y - a).contDiffOn fun y hy ↦ hy)
-      ⟨M, fun y hy ↦ hM _ hy⟩ (by simpa using hφx) fun y hy ↦ by simpa using hφu _ hy
-    convert h1 using 2
-    funext y
-    by_cases hy : y - a ∈ N <;> simp [N', hy]
+  simpa [add_comm a] using hu.comp_affine hσ a one_pos
+    (J := fun v x ↦ I (fun y ↦ v (y - a)) (x + a)) (fun v z ↦ by simp [add_comm a])
+    (Ω' := Ω') (by simpa [add_comm a] using hΩ)
 
 /-- **Translations of subsolutions**, for operators whose values at `v` and at its translate by `a`
 differ by at most `b`. -/

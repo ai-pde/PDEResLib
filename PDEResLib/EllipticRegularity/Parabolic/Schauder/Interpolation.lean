@@ -173,9 +173,7 @@ theorem IsC21On.norm_spaceFDeriv_sub_le (hu : IsC21On u U) {z y : ℝ × E} {r M
   set d := parabolicDist y z with hd
   have hdr : d ≤ r := parabolicDist_le_of_mem_closedCylinder hr hy
   rcases (parabolicDist_nonneg y z).eq_or_lt with h0 | h0
-  · have h4 := mem_closedCylinder_of_parabolicDist_le hy.1.2 h0.symm.le
-    have h5 : y = z := Prod.ext (by nlinarith [h4.1.1, h4.1.2]) (by simpa using h4.2)
-    rw [h5, sub_self, norm_zero]
+  · rw [eq_of_parabolicDist_eq_zero h0.symm, sub_self, norm_zero]
     positivity
   refine (hu.norm_spaceFDeriv_sub_le_of_closedBall (convex_Icc _ _) (convex_closedBall _ _) hsub h2
     h3 hy hz h0 (closedBall_subset_closedBall hdr)).trans ?_

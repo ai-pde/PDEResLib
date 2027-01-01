@@ -283,10 +283,9 @@ theorem exists_parabolic_approximation_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 
   · simp only [add_apply, squareForm_apply, hB v v']
     ring
   replace hrρ : r ≤ ρ / L := hrρ.trans_eq (by ring)
-  have hwm : AEStronglyMeasurable w' (volume.restrict (cylinder z r)) := by
-    have h1 := hs.1.memLp.aestronglyMeasurable
-    rw [← restrict_cylinder] at h1
-    exact h1.mono_measure (Measure.restrict_mono (cylinder_subset_cylinder z hr.le hrρ) le_rfl)
+  have hwm : AEStronglyMeasurable w' (volume.restrict (cylinder z r)) :=
+    hs.1.memLp.aestronglyMeasurable.mono_measure
+      (restrict_cylinder_le (by gcongr) le_rfl (ball_subset_ball hrρ))
   have hwc : ContinuousOn (w' - parabPoly z e l B b)
       (cylinder z r ∩ halfSpace (spaceForm ℓ) c) := by
     refine ContinuousOn.sub (ContinuousOn.congr (f := fun y ↦ u y - a * (ℓ y.2 - c) ^ 2)

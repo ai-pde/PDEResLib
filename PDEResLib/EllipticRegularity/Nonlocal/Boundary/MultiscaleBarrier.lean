@@ -19,7 +19,7 @@ exponent of the barrier of one ball.
 * `exists_multiscaleBarrier`: the properties of the barrier.
 -/
 
-open MeasureTheory Metric Set
+open MeasureTheory Metric Set PDEResLib
 
 noncomputable section
 
@@ -31,12 +31,6 @@ variable {d : ℕ}
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 variable {σ lam Lam ℓ α β : ℝ}
-
-/-- Finite geometric sums. -/
-private theorem sum_range_pow_le {p : ℝ} (hp : 0 ≤ p) (hp1 : p < 1) (n : ℕ) :
-    ∑ j ∈ Finset.range n, p ^ j ≤ (1 - p)⁻¹ :=
-  (summable_geometric_of_lt_one hp hp1).sum_le_tsum _ (fun j _ ↦ pow_nonneg hp j) |>.trans_eq
-    (tsum_geometric_of_lt_one hp hp1)
 
 /-- **Geometric sums over the scales** `r 2^{−j}`: `∑ min(r_j^α, s^β r_j^{α−β}) ≤ C s^α` for
 `0 < α < β`, uniformly in `r`, `s` and the number of scales. -/
@@ -83,8 +77,8 @@ theorem sum_min_rpow_le (hα : 0 < α) (hαβ : α < β) (n : ℕ) {r s : ℝ} (
     _ ≤ _ := by
         rw [← Finset.sum_mul, ← Finset.sum_mul, ← add_mul, add_comm]
         gcongr
-        · exact sum_range_pow_le hp.le hp1 n
-        · exact sum_range_pow_le hq.le hq1 m
+        · simpa using geom_sum_Ico_le_of_lt_one (m := 0) (n := n) hp.le hp1
+        · simpa using geom_sum_Ico_le_of_lt_one (m := 0) (n := m) hq.le hq1
 
 /-- **The multiscale barrier** at the point `b` of the sphere of radius `r₀` around `a`: the sum
 over `j ≤ n` of the barriers of the balls of radius `r_j = 2^{−j} r₀` which touch the sphere from

@@ -81,8 +81,7 @@ private theorem sum_rpow_mul_le {α s D M : ℝ} (hα : α ≤ s) (hs : 0 < s) (
   refine (Finset.sum_le_sum h1).trans ?_
   rw [← Finset.mul_sum]
   have h2 : ∑ j ∈ Finset.range k, ((2 : ℝ) ^ (-s)) ^ j ≤ (1 - 2 ^ (-s))⁻¹ := by
-    rw [← tsum_geometric_of_lt_one (by positivity) hq1]
-    exact (summable_geometric_of_lt_one (by positivity) hq1).sum_le_tsum _ fun j _ ↦ by positivity
+    simpa using geom_sum_Ico_le_of_lt_one (m := 0) (n := k) (by positivity) hq1
   calc _ ≤ D * 4 ^ α * p ^ α * M * (1 - 2 ^ (-s))⁻¹ := by gcongr
     _ = _ := by ring
 

@@ -36,22 +36,8 @@ variable {σ s β ε lam Lam : ℝ} {k f u : EuclideanSpace ℝ (Fin d) → ℝ}
 /-- Positive multiples of subsolutions of linear equations. -/
 theorem IsNonlocalUpperSub.const_mul_linear
     (h : IsNonlocalUpperSub σ (linearNonlocal fun _ ↦ k) f Ω u) {a : ℝ} (ha : 0 < a) :
-    IsNonlocalUpperSub σ (linearNonlocal fun _ ↦ k) (fun x ↦ a * f x) Ω fun x ↦ a * u x := by
-  classical
-  refine ⟨h.1.const_mul a, fun x hx c hc ↦ ?_, fun x hx N hN hxN hNΩ φ hφ ⟨M, hM⟩ hφx hle ↦ ?_⟩
-  · have h1 : u x < a⁻¹ * c := by rwa [lt_inv_mul_iff₀ ha]
-    exact (h.2.1 x hx _ h1).mono fun y hy ↦ (lt_inv_mul_iff₀ ha).1 hy
-  · have h1 := h.2.2 x hx N hN hxN hNΩ (fun y ↦ a⁻¹ * φ y) (contDiffOn_const.mul hφ)
-      ⟨a⁻¹ * M, fun y hy ↦ by
-        rw [abs_mul, abs_of_pos (inv_pos.2 ha)]
-        exact mul_le_mul_of_nonneg_left (hM y hy) (inv_pos.2 ha).le⟩
-      (by rw [hφx, inv_mul_cancel_left₀ ha.ne']) fun y hy ↦ (le_inv_mul_iff₀ ha).2 (hle y hy)
-    have e : N.piecewise φ (fun x ↦ a * u x) =
-        fun y ↦ a * N.piecewise (fun y ↦ a⁻¹ * φ y) u y := by
-      funext y
-      by_cases hy : y ∈ N <;> simp [hy, mul_inv_cancel_left₀ ha.ne']
-    refine (mul_le_mul_of_nonneg_left h1 ha.le).trans_eq ?_
-    rw [e]
+    IsNonlocalUpperSub σ (linearNonlocal fun _ ↦ k) (fun x ↦ a * f x) Ω fun x ↦ a * u x :=
+  h.const_mul ha fun v x ↦ by
     simp only [linearNonlocal, secondDiff_const_mul, mul_assoc, integral_const_mul]
 
 /-- The negative of a solution of a linear equation. -/
@@ -553,12 +539,10 @@ theorem exists_quotient_decay (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1) (hl : 0 < 
     have h1 := (hx₁ _ hR ((mul_le_of_le_one_right hR₀.le
       (pow_le_one₀ (by norm_num) (by norm_num))).trans hR₀r)).half_le
     rw [le_inv_mul_iff₀ hR] at h1
-    have h2 : (1 / 2 : ℝ) ≤ (1 / 2) ^ s :=
-      Real.self_le_rpow_of_le_one (by norm_num) (by norm_num) hs1.le
-    calc _ = (R₀ * (1 / 4) ^ n) ^ s * (1 / 2) := by ring
-      _ ≤ (R₀ * (1 / 4) ^ n) ^ s * (1 / 2) ^ s := by gcongr
-      _ = (R₀ * (1 / 4) ^ n * (1 / 2)) ^ s := (Real.mul_rpow hR.le (by norm_num)).symm
-      _ ≤ _ := Real.rpow_le_rpow (by positivity) h1 hs.le
+    linarith [Real.rpow_le_rpow hR.le
+      (by linarith : _ ≤ 2 * infDist (b + (R₀ * (1 / 4) ^ n) • x₁) Ωᶜ) hs.le,
+      mul_rpow_le_mul_rpow one_le_two (infDist_nonneg (x := b + (R₀ * (1 / 4) ^ n) • x₁) (s := Ωᶜ))
+        hs1.le]
   obtain ⟨m, M, -, -, -, -, h⟩ := exists_quotient_sequences (b := b)
     (φ := fun z ↦ infDist z Ωᶜ ^ s) (y := fun n ↦ b + (R₀ * (1 / 4) ^ n) • x₁)
     (ρ := fun n ↦ (R₀ * (1 / 4) ^ n) ^ s) hγ.le hγc hD hR₀.le

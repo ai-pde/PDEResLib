@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import PDEResLib.EllipticRegularity.Nonlocal.Boundary.Growth
 import PDEResLib.EllipticRegularity.Nonlocal.Schauder.Nonlinear
 
@@ -11,7 +12,6 @@ which are not bounded on the whole space, but satisfy `|u(z)| ≤ M (1 + |z|)^s`
 
 ## Main results
 
-* `IsNonlocalUpperSub.comp_affine`, `IsNonlocalLowerSuper.comp_affine`: dilations.
 * `IsNonlocalUpperSub.sub_of_eqOn_zero`: localization.
 * `exists_abs_sub_le_of_growth`: the interior estimate with growth.
 -/
@@ -32,47 +32,6 @@ variable {σ s lam Lam : ℝ} {k f u w : EuclideanSpace ℝ (Fin d) → ℝ}
   {Ω : Set (EuclideanSpace ℝ (Fin d))}
 
 /-! ### Restriction and dilations -/
-
-/-- **Dilations of subsolutions**: `J` is the operator `I` in the dilated variables. For `J = I` the
-operator is homogeneous of order `σ`. -/
-theorem IsNonlocalUpperSub.comp_affine (hσ : 0 ≤ σ) (hu : IsNonlocalUpperSub σ I f Ω u) (a : E)
-    {r : ℝ} (hr : 0 < r) {J : (E → ℝ) → E → ℝ}
-    (hI : ∀ (v : E → ℝ) (z : E), J (fun y ↦ v (a + r • y)) z = r ^ σ * I v (a + r • z))
-    {Ω' : Set E} (hΩ : ∀ z ∈ Ω', a + r • z ∈ Ω) :
-    IsNonlocalUpperSub σ J (fun z ↦ r ^ σ * f (a + r • z)) Ω' fun z ↦ u (a + r • z) := by
-  classical
-  refine ⟨hu.1.comp_affine hσ a hr, fun x hx c hc ↦ ?_,
-    fun x hx N hN hxN hNΩ φ hφ ⟨M, hM⟩ hφx hφu ↦ ?_⟩
-  · have h0 : Continuous fun y : E ↦ a + r • y := by fun_prop
-    have h1 : Tendsto (fun y : E ↦ a + r • y) (𝓝[Ω'] x) (𝓝[Ω] (a + r • x)) :=
-      tendsto_nhdsWithin_iff.2 ⟨(h0.tendsto x).mono_left nhdsWithin_le_nhds,
-        eventually_of_mem self_mem_nhdsWithin hΩ⟩
-    exact h1.eventually (hu.2.1 _ (hΩ x hx) c hc)
-  · set S : E → E := fun y ↦ r⁻¹ • (y - a)
-    have hSa (y : E) : S (a + r • y) = y := by simp [S, inv_smul_smul₀ hr.ne']
-    have haS (y : E) : a + r • S y = y := by simp [S, smul_inv_smul₀ hr.ne']
-    have hc : ContDiff ℝ 2 S := by fun_prop
-    have h1 := hu.2.2 (a + r • x) (hΩ x hx) (S ⁻¹' N) (hN.preimage hc.continuous)
-      (by rwa [mem_preimage, hSa]) (fun y hy ↦ by simpa only [haS] using hΩ _ (hNΩ hy))
-      (fun y ↦ φ (S y)) (hφ.comp hc.contDiffOn fun y hy ↦ hy) ⟨M, fun y hy ↦ hM _ hy⟩
-      (by simpa only [hSa] using hφx) fun y hy ↦ by simpa only [haS] using hφu _ hy
-    have h2 : N.piecewise φ (fun z ↦ u (a + r • z)) =
-        fun y ↦ (S ⁻¹' N).piecewise (fun y ↦ φ (S y)) u (a + r • y) := by
-      funext y
-      by_cases hy : y ∈ N <;> simp [hy, hSa]
-    rw [h2, hI]
-    exact mul_le_mul_of_nonneg_left h1 (by positivity)
-
-/-- **Dilations of supersolutions**: `J` is the operator `I` in the dilated variables. For `J = I`
-the operator is homogeneous of order `σ`. -/
-theorem IsNonlocalLowerSuper.comp_affine (hσ : 0 ≤ σ) (hu : IsNonlocalLowerSuper σ I f Ω u) (a : E)
-    {r : ℝ} (hr : 0 < r) {J : (E → ℝ) → E → ℝ}
-    (hI : ∀ (v : E → ℝ) (z : E), J (fun y ↦ v (a + r • y)) z = r ^ σ * I v (a + r • z))
-    {Ω' : Set E} (hΩ : ∀ z ∈ Ω', a + r • z ∈ Ω) :
-    IsNonlocalLowerSuper σ J (fun z ↦ r ^ σ * f (a + r • z)) Ω' fun z ↦ u (a + r • z) := by
-  have h1 := (hu.neg.comp_affine hσ a hr (J := fun v x ↦ -J (fun y ↦ -v y) x) (fun v z ↦ by
-    rw [hI (fun y ↦ -v y) z, mul_neg]) hΩ).neg
-  simpa using h1
 
 /-- **Dilations of viscosity solutions**, for operators which are homogeneous of order `σ` under the
 dilation. -/
@@ -147,26 +106,6 @@ theorem IsNonlocalLowerSuper.sub_of_eqOn_zero (hd : 0 < d) (hσ0 : 0 < σ) (hσ 
   simpa only [linearNonlocal_neg, neg_sub_neg, neg_sub] using h1
 
 /-! ### The interior estimate with growth -/
-
-/-- The cutoff function `min(1, 4 − 2|z|)₊`: `1` on `B_{3/2}` and `0` outside `B_2`. -/
-def growthCutoff (z : E) : ℝ := max (min 1 (4 - 2 * ‖z‖)) 0
-
-/-- The cutoff takes values in `[0, 1]`. -/
-theorem growthCutoff_mem (z : E) : 0 ≤ growthCutoff z ∧ growthCutoff z ≤ 1 :=
-  ⟨le_max_right _ _, max_le (min_le_left _ _) zero_le_one⟩
-
-/-- The cutoff is continuous. -/
-theorem continuous_growthCutoff : Continuous (growthCutoff (d := d)) := by
-  unfold growthCutoff
-  fun_prop
-
-/-- The cutoff is `1` on `B_{3/2}`. -/
-theorem growthCutoff_eq_one {z : E} (hz : ‖z‖ ≤ 3 / 2) : growthCutoff z = 1 := by
-  rw [growthCutoff, min_eq_left (by linarith), max_eq_left zero_le_one]
-
-/-- The cutoff vanishes outside `B_2`. -/
-theorem growthCutoff_eq_zero {z : E} (hz : 2 ≤ ‖z‖) : growthCutoff z = 0 :=
-  max_eq_right ((min_le_right _ _).trans (by linarith))
 
 /-- Functions which vanish on `B_{3/2}` and have growth `s`, at points of norm at most `1 + |y|`. -/
 private theorem abs_le_min_of_growth (hs : 0 < s) (hs1 : s < 1) {M : ℝ} (hM : 0 ≤ M)
@@ -248,14 +187,15 @@ private theorem exists_cutoff_of_growth (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1) 
     mul_nonneg (mul_nonneg (by norm_num) (mul_nonneg (by linarith) hL0.le))
       (integral_nonneg fun y ↦ mul_nonneg (by positivity) (nlKernel_nonneg (2 * s) y)),
     fun k f u M F hM hk huc huM hfc hfF hu ↦ ?_⟩
-  set w : E → ℝ := fun z ↦ (1 - growthCutoff z) * u z with hw
-  have hwc : Continuous w := (continuous_const.sub continuous_growthCutoff).mul huc
+  -- a cutoff function: `1` on `B_{3/2}` and `0` outside `B_2`
+  let χ : ContDiffBump (0 : E) := ⟨3 / 2, 2, by norm_num, by norm_num⟩
+  set w : E → ℝ := fun z ↦ (1 - χ z) * u z with hw
+  have hwc : Continuous w := (continuous_const.sub χ.continuous).mul huc
   have hw0 (z : E) (hz : ‖z‖ ≤ 3 / 2) : w z = 0 := by
-    simp only [hw, growthCutoff_eq_one hz, sub_self, zero_mul]
+    simp only [hw, χ.one_of_mem_closedBall (mem_closedBall_zero_iff.2 hz), sub_self, zero_mul]
   have hwM (z : E) : |w z| ≤ M * (1 + ‖z‖) ^ s := by
-    obtain ⟨h1, h2⟩ := growthCutoff_mem z
-    rw [abs_mul, abs_of_nonneg (by linarith)]
-    exact (mul_le_of_le_one_left (abs_nonneg _) (by linarith)).trans (huM z)
+    rw [abs_mul, abs_of_nonneg (by linarith [χ.le_one (x := z)])]
+    exact (mul_le_of_le_one_left (abs_nonneg _) (by linarith [χ.nonneg' z])).trans (huM z)
   obtain ⟨t1, t2, t3⟩ := linearNonlocal_of_growth hd hs hs1 hl.le hlL hk hM hwc hw0 hwM
   have hww := integrableWeighted_of_growth hs hwc hwM
   have hB12 : ball (0 : E) 1 ⊆ ball 0 2 := ball_subset_ball (by norm_num)
@@ -267,13 +207,12 @@ private theorem exists_cutoff_of_growth (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1) 
     fun x ↦ ?_, fun x hx ↦ by simp only [hzero x hx, sub_zero],
     isNonlocalViscSol_iff.2 ⟨u1.sub_of_eqOn_zero hd hσ0 hσ hl.le hk hww hzero t1,
       u2.sub_of_eqOn_zero hd hσ0 hσ hl.le hk hww hzero t1⟩⟩
-  obtain ⟨h1, h2⟩ := growthCutoff_mem x
   change |u x - w x| ≤ 3 * M
-  rw [show u x - w x = growthCutoff x * u x by simp only [hw]; ring, abs_mul, abs_of_nonneg h1]
+  rw [show u x - w x = χ x * u x by simp only [hw]; ring, abs_mul, abs_of_nonneg (χ.nonneg' x)]
   rcases le_or_gt 2 ‖x‖ with hx | hx
-  · rw [growthCutoff_eq_zero hx, zero_mul]
+  · rw [χ.zero_of_le_dist (by rwa [dist_zero_right]), zero_mul]
     positivity
-  refine (mul_le_of_le_one_left (abs_nonneg _) h2).trans ((huM x).trans ?_)
+  refine (mul_le_of_le_one_left (abs_nonneg _) χ.le_one).trans ((huM x).trans ?_)
   rw [mul_comm]
   gcongr
   calc (1 + ‖x‖) ^ s ≤ 3 ^ s := Real.rpow_le_rpow (by positivity) (by linarith) hs.le

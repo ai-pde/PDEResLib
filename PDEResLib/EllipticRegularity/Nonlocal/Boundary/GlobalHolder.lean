@@ -74,14 +74,12 @@ theorem exists_abs_sub_le_of_infDist (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1) (hl
     fun Ω k f u A F hA hF hΩ hne hk huc hfc hu hfF huA x hx h hh ↦ ?_⟩
   set ρ := infDist x Ωᶜ
   have hρ : 0 < ρ := (hΩ.isClosed_compl.notMem_iff_infDist_pos hne).1 (fun h ↦ h hx)
-  obtain ⟨q, hq⟩ : ∃ q, ρ = 2 * q := ⟨ρ / 2, by ring⟩
+  obtain ⟨q, hq⟩ : ∃ q, ρ = q * 2 := ⟨ρ / 2, by ring⟩
   have hq0 : 0 < q := by linarith
   have hn (z : E) : dist (x + q • z) x = q * ‖z‖ := by
     rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hq0.le]
   have hmaps (z : E) (hz : z ∈ ball (0 : E) 2) : x + q • z ∈ Ω :=
-    disjoint_compl_right_iff_subset.1 (disjoint_ball_infDist (x := x)) (by
-      rw [mem_ball, hn]
-      nlinarith [mem_ball_zero_iff.1 hz])
+    ball_infDist_compl_subset (hq ▸ add_smul_mem_ball hq0 x hz : _ ∈ ball x ρ)
   have hgrow (z : E) : |u (x + q • z)| ≤ A * ρ ^ s * (1 + ‖z‖) ^ s := by
     refine (huA _).trans ?_
     rw [mul_assoc, ← Real.mul_rpow hρ.le (by positivity)]
@@ -101,7 +99,7 @@ theorem exists_abs_sub_le_of_infDist (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1) (hl
   rw [smul_inv_smul₀ hq0.ne', smul_zero, add_zero, norm_smul, norm_inv, Real.norm_of_nonneg hq0.le,
     Real.mul_rpow (by positivity) (norm_nonneg h), Real.inv_rpow hq0.le] at h1
   have hqs : 0 < q ^ s := by positivity
-  have e1 : ρ ^ s ≤ 2 * q ^ s := hq ▸ mul_rpow_le_mul_rpow one_le_two hq0.le hs1.le
+  have e1 : ρ ^ s ≤ 2 * q ^ s := hq ▸ mul_comm q 2 ▸ mul_rpow_le_mul_rpow one_le_two hq0.le hs1.le
   have e3 : q ^ s ≤ ρ ^ s := Real.rpow_le_rpow hq0.le (by linarith) hs.le
   have key : (A * ρ ^ s + q ^ (2 * s) * F) * (q ^ s)⁻¹ ≤ 2 * (A + ρ ^ s * F) := by
     rw [← div_eq_mul_inv, div_le_iff₀ hqs, two_mul s, Real.rpow_add hq0]

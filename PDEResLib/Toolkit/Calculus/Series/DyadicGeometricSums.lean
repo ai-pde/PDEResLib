@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Order.Field.GeomSum
 import Mathlib.Data.Int.Log
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -212,8 +213,7 @@ theorem sum_range_pow_mul_sum_range_abs_mul_add_le
     _ = (∑ k ∈ Finset.range M, q ^ k) * (A * B) := (Finset.sum_mul ..).symm
     _ ≤ _ := by
       have hgeo : ∑ k ∈ Finset.range M, q ^ k ≤ (1 - q)⁻¹ := by
-        rw [← tsum_geometric_of_lt_one hq hq₁]
-        exact (summable_geometric_of_lt_one hq hq₁).sum_le_tsum _ (fun _ _ ↦ pow_nonneg hq _)
+        simpa using geom_sum_Ico_le_of_lt_one (m := 0) (n := M) hq hq₁
       exact mul_le_mul_of_nonneg_right hgeo (by positivity)
 
 end DyadicSums

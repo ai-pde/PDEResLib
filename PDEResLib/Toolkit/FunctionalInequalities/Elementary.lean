@@ -1,5 +1,6 @@
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.MeanInequalitiesPow
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
 # Elementary inequalities: finite sums of powers and scalar bounds
@@ -18,14 +19,16 @@ Scalar bounds:
 * `PDEResLib.add_rpow_le_two_rpow_mul`: `(x + y)ᵗ ≤ 2ᵗ (xᵗ + yᵗ)` for `x, y, t ≥ 0` (the
   `ℝ≥0∞` version is Mathlib's `ENNReal.add_rpow_le_two_rpow_mul_rpow_add_rpow`);
 * `PDEResLib.rpow_sub_rpow_le_mul`: `aˢ - bˢ ≤ s a^{s-1} (a - b)` for `0 < b ≤ a`, `s ≥ 1`;
+* `PDEResLib.mul_rpow_le_mul_rpow`: `(c t)ˢ ≤ c tˢ` for `c ≥ 1`, `t ≥ 0`, `s ≤ 1`;
+* `PDEResLib.tendsto_const_mul_rpow_nhdsGT_zero`: `c xᵃ → 0` as `x → 0⁺`, for `a > 0`;
 * `PDEResLib.rpow_mul_rpow_le_add`: `m^{1-θ} l^θ ≤ m + l` in `ℝ≥0∞` for `0 ≤ θ ≤ 1`.
 
 They are used for the Japanese bracket bounds of `Sobolev/Bessel/Bracket.lean` and
 `Sobolev/Torus/Bracket.lean`.
 -/
 
-open Finset
-open scoped ENNReal
+open Filter Finset
+open scoped ENNReal Topology
 
 namespace PDEResLib
 
@@ -165,6 +168,20 @@ theorem abs_norm_rpow_sub_norm_rpow_le_mul_add_of_one_le
   exact mul_le_mul_of_nonneg_left
     (add_le_add (mul_le_mul_of_nonneg_right h (Real.rpow_nonneg hy.le _))
       (Real.rpow_le_rpow (abs_nonneg _) h (by linarith))) (by linarith)
+
+/-- Powers with exponent at most one: `(c t)^s ≤ c t^s` for `c ≥ 1`. -/
+theorem mul_rpow_le_mul_rpow {c t s : ℝ} (hc : 1 ≤ c) (ht : 0 ≤ t) (hs1 : s ≤ 1) :
+    (c * t) ^ s ≤ c * t ^ s := by
+  rw [Real.mul_rpow (by linarith) ht]
+  gcongr
+  exact Real.rpow_le_self_of_one_le hc hs1
+
+/-- `c x^a → 0` as `x → 0`, `x > 0`, for `a > 0`. -/
+theorem tendsto_const_mul_rpow_nhdsGT_zero {a : ℝ} (ha : 0 < a) (c : ℝ) :
+    Tendsto (fun x : ℝ ↦ c * x ^ a) (𝓝[>] 0) (𝓝 0) := by
+  have h := ((Real.continuousAt_rpow_const 0 a (.inr ha.le)).tendsto.const_mul c).mono_left
+    (nhdsWithin_le_nhds (s := Set.Ioi 0))
+  rwa [Real.zero_rpow ha.ne', mul_zero] at h
 
 /-- `m^{1-θ} l^θ ≤ m + l` in `ℝ≥0∞` for `0 ≤ θ ≤ 1`. -/
 theorem rpow_mul_rpow_le_add (m l : ℝ≥0∞) {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :

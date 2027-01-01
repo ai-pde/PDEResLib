@@ -75,8 +75,7 @@ structure IsBoundaryChart (δ : E → ℝ) (x₁ : E) : Prop where
 /-- The function is at most the norm. -/
 theorem IsBoundaryChart.le_norm {δ : E → ℝ} {x₁ : E} (h : IsBoundaryChart δ x₁) (z : E) :
     δ z ≤ ‖z‖ := by
-  have := (le_abs_self _).trans (h.lipschitz.dist_le_mul z 0)
-  rwa [h.map_zero, sub_zero, NNReal.coe_one, one_mul, dist_zero_right] at this
+  simpa [h.map_zero] using h.lipschitz.le_add_mul z 0
 
 /-- The function is large near the interior point. -/
 theorem IsBoundaryChart.half_sub_le {δ : E → ℝ} {x₁ : E} (h : IsBoundaryChart δ x₁) (z : E) :
@@ -180,7 +179,7 @@ private theorem exists_le_linearNonlocal_powers (hd : 0 < d) (hs : 0 < s) (hs1 :
     hβs hε hεs (by norm_num : (0 : ℝ) ≤ 1 + 8 / 4) hl hlL
   obtain ⟨ρ₀, hρ₀, hρ₀1, hρ⟩ := exists_forall_mul_rpow_le hεβ hc₁ (2 * C₁ + 1) one_pos
   refine ⟨(2 * C₁ + 1) * ρ₀ ^ (-ε), by positivity, fun k δ x x₁ hk hδ hx hx1 ↦ ?_⟩
-  have hmL := lipschitzWith_min_const hδ.lipschitz 4
+  have hmL := hδ.lipschitz.min_const 4
   have hδ1 : δ x ≤ 1 := (hδ.le_norm x).trans hx1.le
   have hmx : min (δ x) 4 = δ x := min_eq_left (by linarith)
   obtain ⟨i1, i2, e1, e2⟩ := hpow k (fun z ↦ min (δ z) 4) x hk
@@ -227,7 +226,7 @@ theorem exists_boundary_subsolution (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1) (hs�
   have hnc : n * c = A + 8 * T := div_mul_cancel₀ _ hc.ne'
   have hn : 0 < (8 + n)⁻¹ := by positivity
   refine ⟨(8 + n)⁻¹, hn, fun k δ x₁ hk hδ ↦ ?_⟩
-  have hmL := lipschitzWith_min_const hδ.lipschitz 4
+  have hmL := hδ.lipschitz.min_const 4
   have hm (p : ℝ) (z : E) (hp : 0 < p) (hp1 : p ≤ 1) : 0 ≤ min (δ z) 4 ^ p ∧ min (δ z) 4 ^ p ≤ 4 :=
       by
     have h0 : 0 ≤ min (δ z) 4 := le_min (hδ.nonneg z) (by norm_num)

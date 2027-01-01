@@ -14,8 +14,10 @@ Basic facts about `𝓜^±_σ` and the viscosity inequalities of `Basic.lean`:
   `m⁻(s + t) ≤ m⁻(s) + m⁺(t)`;
 * the **junk lemma** `integral_le_of_le_add`: a bound `∫ F ≤ A + B` from `F ≤ G + H`, valid also
   when `F` is not integrable (the Bochner integral is then `0`);
-* invariances of the viscosity inequalities: negation (`Sub ↔ Super` of `−u`), positive multiples,
-  added constants, translation–dilation `u(a + r ·)` (the right-hand side scales by `r^σ`);
+* invariances of the viscosity inequalities, for general operators (`IsNonlocalUpperSub`,
+  `IsNonlocalLowerSuper`) and for the extremal ones: negation (`Sub ↔ Super` of `−u`), positive
+  multiples, added constants, translation–dilation `u(a + r ·)` (the right-hand side scales by
+  `r^σ`);
 * the **second-order Taylor bound** `|δ(φ, x, y)| ≤ C |y|²` for `C²` functions, and integrability of
   the kernel integrands at test functions;
 * the **truncation lemma** `IsNonlocalPucciSuper.max_zero`: `v⁺` is a supersolution where `v ≥ 0`,
@@ -285,6 +287,22 @@ theorem nonlocalPucciMinus_comp_affine (σ lam Lam : ℝ) (v : E → ℝ) (a : E
   rw [nonlocalPucciMinus_eq, integral_secondDiff_comp_affine _ σ v a hr, nonlocalPucciMinus_eq]
   ring
 
+/-- `𝓜⁺ (v(a + r ·))(x) = r^σ 𝓜⁺ v(a + r x)`. -/
+theorem nonlocalPucciPlus_comp_affine (σ lam Lam : ℝ) (v : E → ℝ) (a : E) {r : ℝ} (hr : 0 < r)
+    (x : E) : nonlocalPucciPlus σ lam Lam (fun z ↦ v (a + r • z)) x =
+      r ^ σ * nonlocalPucciPlus σ lam Lam v (a + r • x) := by
+  rw [nonlocalPucciPlus_eq, integral_secondDiff_comp_affine _ σ v a hr, nonlocalPucciPlus_eq]
+  ring
+
+/-- `𝓜⁺ (A v + c) = A 𝓜⁺ v` for `A ≥ 0`. -/
+theorem nonlocalPucciPlus_const_mul_add (σ lam Lam : ℝ) (v : E → ℝ) {A : ℝ} (hA : 0 ≤ A) (c : ℝ)
+    (x : E) : nonlocalPucciPlus σ lam Lam (fun y ↦ A * v y + c) x =
+      A * nonlocalPucciPlus σ lam Lam v x := by
+  rw [nonlocalPucciPlus_eq, nonlocalPucciPlus_eq]
+  simp only [secondDiff_add_const (fun y ↦ A * v y), secondDiff_const_mul, pucciPlusFn_mul hA,
+    mul_assoc, integral_const_mul]
+  ring
+
 /-! ### Weighted integrability -/
 
 /-- The nonlocal weight is strictly positive at every displacement. -/
@@ -414,6 +432,108 @@ theorem neg_piecewise_neg (N : Set E) [DecidablePred (· ∈ N)] (φ u : E → �
   funext y
   by_cases hy : y ∈ N <;> simp [hy]
 
+variable {σ lam Lam : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
+  {I : (EuclideanSpace ℝ (Fin d) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ}
+  {f u : EuclideanSpace ℝ (Fin d) → ℝ}
+
+/-- `−u` is a supersolution of the reflected operator `v ↦ −I(−v)` if `u` is a subsolution. -/
+theorem IsNonlocalUpperSub.neg (h : IsNonlocalUpperSub σ I f Ω u) :
+    IsNonlocalLowerSuper σ (fun v x ↦ -I (fun y ↦ -v y) x) (fun x ↦ -f x) Ω (fun x ↦ -u x) :=
+  ⟨h.1.neg, fun x hx c hc ↦ (h.2.1 x hx (-c) (lt_neg_of_lt_neg hc)).mono fun y hy ↦
+    lt_neg_of_lt_neg hy, fun x hx N hN hxN hNΩ φ hφ hM hφx hφu ↦ by
+    simpa only [neg_piecewise_neg] using neg_le_neg (h.2.2 x hx N hN hxN hNΩ (fun y ↦ -φ y) hφ.neg
+      (by simpa only [abs_neg] using hM) (by simp [hφx]) fun y hy ↦ le_neg_of_le_neg (hφu y hy))⟩
+
+/-- `−u` is a subsolution of the reflected operator `v ↦ −I(−v)` if `u` is a supersolution. -/
+theorem IsNonlocalLowerSuper.neg (h : IsNonlocalLowerSuper σ I f Ω u) :
+    IsNonlocalUpperSub σ (fun v x ↦ -I (fun y ↦ -v y) x) (fun x ↦ -f x) Ω (fun x ↦ -u x) :=
+  ⟨h.1.neg, fun x hx c hc ↦ (h.2.1 x hx (-c) (neg_lt_of_neg_lt hc)).mono fun y hy ↦
+    neg_lt_of_neg_lt hy, fun x hx N hN hxN hNΩ φ hφ hM hφx hφu ↦ by
+    simpa only [neg_piecewise_neg] using neg_le_neg (h.2.2 x hx N hN hxN hNΩ (fun y ↦ -φ y) hφ.neg
+      (by simpa only [abs_neg] using hM) (by simp [hφx]) fun y hy ↦ neg_le_of_neg_le (hφu y hy))⟩
+
+/-- **Constants can be added to subsolutions** of equations `I u ≥ f`, if `I` does not change under
+the addition of constants. -/
+theorem IsNonlocalUpperSub.add_const (hσ : 0 < σ) (hI : ∀ (v : E → ℝ) (c : ℝ) (x : E),
+    I (fun y ↦ v y + c) x = I v x) (hv : IsNonlocalUpperSub σ I f Ω u) (c : ℝ) :
+    IsNonlocalUpperSub σ I f Ω fun x ↦ u x + c := by
+  classical
+  refine ⟨hv.1.add (integrableWeighted_const hσ c),
+    hv.2.1.add continuousOn_const.upperSemicontinuousOn,
+    fun x hx N hN hxN hNΩ φ hφ ⟨M, hM⟩ hφx hle ↦ ?_⟩
+  have h1 := hv.2.2 x hx N hN hxN hNΩ (fun y ↦ φ y - c) (hφ.sub contDiffOn_const)
+    ⟨M + |c|, fun y hy ↦ (abs_sub _ _).trans (by linarith [hM y hy])⟩ (by linarith)
+    fun y hy ↦ by linarith [hle y hy]
+  rw [← hI _ c] at h1
+  convert h1 using 2
+  funext y
+  by_cases hy : y ∈ N <;> simp [hy]
+
+/-- **Positive multiples of subsolutions**: `J` is an operator with `J (a v) = a I v`. -/
+theorem IsNonlocalUpperSub.const_mul (h : IsNonlocalUpperSub σ I f Ω u) {a : ℝ} (ha : 0 < a)
+    {J : (E → ℝ) → E → ℝ} (hI : ∀ (v : E → ℝ) (x : E), J (fun y ↦ a * v y) x = a * I v x) :
+    IsNonlocalUpperSub σ J (fun x ↦ a * f x) Ω fun x ↦ a * u x := by
+  classical
+  refine ⟨h.1.const_mul a, fun x hx c hc ↦ ?_, fun x hx N hN hxN hNΩ φ hφ ⟨M, hM⟩ hφx hle ↦ ?_⟩
+  · have h1 : u x < a⁻¹ * c := by rwa [lt_inv_mul_iff₀ ha]
+    exact (h.2.1 x hx _ h1).mono fun y hy ↦ (lt_inv_mul_iff₀ ha).1 hy
+  · have h1 := h.2.2 x hx N hN hxN hNΩ (fun y ↦ a⁻¹ * φ y) (contDiffOn_const.mul hφ)
+      ⟨a⁻¹ * M, fun y hy ↦ by
+        rw [abs_mul, abs_of_pos (inv_pos.2 ha)]
+        exact mul_le_mul_of_nonneg_left (hM y hy) (inv_pos.2 ha).le⟩
+      (by rw [hφx, inv_mul_cancel_left₀ ha.ne']) fun y hy ↦ (le_inv_mul_iff₀ ha).2 (hle y hy)
+    have e : N.piecewise φ (fun x ↦ a * u x) =
+        fun y ↦ a * N.piecewise (fun y ↦ a⁻¹ * φ y) u y := by
+      funext y
+      by_cases hy : y ∈ N <;> simp [hy, mul_inv_cancel_left₀ ha.ne']
+    rw [e, hI]
+    exact mul_le_mul_of_nonneg_left h1 ha.le
+
+/-- **Dilations of subsolutions**: `J` is the operator `I` in the dilated variables. For `J = I` the
+operator is homogeneous of order `σ`. -/
+theorem IsNonlocalUpperSub.comp_affine {σ : ℝ} {f u : E → ℝ} {I : (E → ℝ) → E → ℝ}
+    {Ω : Set E} (hσ : 0 ≤ σ) (hu : IsNonlocalUpperSub σ I f Ω u) (a : E) {r : ℝ}
+    (hr : 0 < r) {J : (E → ℝ) → E → ℝ}
+    (hI : ∀ (v : E → ℝ) (z : E), J (fun y ↦ v (a + r • y)) z = r ^ σ * I v (a + r • z))
+    {Ω' : Set E} (hΩ : ∀ z ∈ Ω', a + r • z ∈ Ω) :
+    IsNonlocalUpperSub σ J (fun z ↦ r ^ σ * f (a + r • z)) Ω' fun z ↦ u (a + r • z) := by
+  classical
+  refine ⟨hu.1.comp_affine hσ a hr,
+    hu.2.1.comp (by fun_prop : ContinuousOn (fun y : E ↦ a + r • y) Ω') hΩ,
+    fun x hx N hN hxN hNΩ φ hφ ⟨M, hM⟩ hφx hφu ↦ ?_⟩
+  set S : E → E := fun y ↦ r⁻¹ • (y - a)
+  have hSa (y : E) : S (a + r • y) = y := by simp [S, inv_smul_smul₀ hr.ne']
+  have haS (y : E) : a + r • S y = y := by simp [S, smul_inv_smul₀ hr.ne']
+  have hc : ContDiff ℝ 2 S := by fun_prop
+  have h1 := hu.2.2 (a + r • x) (hΩ x hx) (S ⁻¹' N) (hN.preimage hc.continuous)
+    (by rwa [mem_preimage, hSa]) (fun y hy ↦ by simpa only [haS] using hΩ _ (hNΩ hy))
+    (fun y ↦ φ (S y)) (hφ.comp hc.contDiffOn fun y hy ↦ hy) ⟨M, fun y hy ↦ hM _ hy⟩
+    (by simpa only [hSa] using hφx) fun y hy ↦ by simpa only [haS] using hφu _ hy
+  have h2 : N.piecewise φ (fun z ↦ u (a + r • z)) =
+      fun y ↦ (S ⁻¹' N).piecewise (fun y ↦ φ (S y)) u (a + r • y) := by
+    funext y
+    by_cases hy : y ∈ N <;> simp [hy, hSa]
+  rw [h2, hI]
+  exact mul_le_mul_of_nonneg_left h1 (by positivity)
+
+/-- **Dilations of supersolutions**: `J` is the operator `I` in the dilated variables. For `J = I`
+the operator is homogeneous of order `σ`. -/
+theorem IsNonlocalLowerSuper.comp_affine {σ : ℝ} {f u : E → ℝ} {I : (E → ℝ) → E → ℝ}
+    {Ω : Set E} (hσ : 0 ≤ σ) (hu : IsNonlocalLowerSuper σ I f Ω u) (a : E) {r : ℝ}
+    (hr : 0 < r) {J : (E → ℝ) → E → ℝ}
+    (hI : ∀ (v : E → ℝ) (z : E), J (fun y ↦ v (a + r • y)) z = r ^ σ * I v (a + r • z))
+    {Ω' : Set E} (hΩ : ∀ z ∈ Ω', a + r • z ∈ Ω) :
+    IsNonlocalLowerSuper σ J (fun z ↦ r ^ σ * f (a + r • z)) Ω' fun z ↦ u (a + r • z) := by
+  have h1 := (hu.neg.comp_affine hσ a hr (J := fun v x ↦ -J (fun y ↦ -v y) x) (fun v z ↦ by
+    rw [hI (fun y ↦ -v y) z, mul_neg]) hΩ).neg
+  simpa using h1
+
+/-- Continuous subsolutions of the extremal inequality are the semicontinuous ones which are
+continuous. -/
+theorem isNonlocalPucciSub_iff : IsNonlocalPucciSub σ lam Lam f Ω u ↔
+    IsNonlocalUpperSub σ (nonlocalPucciPlus σ lam Lam) f Ω u ∧ ContinuousOn u Ω :=
+  ⟨fun h ↦ ⟨⟨h.1, h.2.1.upperSemicontinuousOn, h.2.2⟩, h.2.1⟩, fun h ↦ ⟨h.1.1, h.2, h.1.2.2⟩⟩
+
 /-- `𝓜⁺ u ≥ f` gives `𝓜⁻(−u) ≤ −f`. -/
 theorem IsNonlocalPucciSub.neg {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E} {u : E → ℝ}
     (hu : IsNonlocalPucciSub σ lam Lam f Ω u) :
@@ -458,36 +578,36 @@ theorem IsNonlocalPucciSub.mono {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E} 
 theorem IsNonlocalPucciSuper.add_const {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E} {u : E → ℝ}
     (hσ : 0 < σ) (hu : IsNonlocalPucciSuper σ lam Lam f Ω u)
     (c : ℝ) : IsNonlocalPucciSuper σ lam Lam f Ω (fun z ↦ u z + c) := by
-  classical
-  obtain ⟨hw, hc, h⟩ := hu
-  refine ⟨hw.add (integrableWeighted_const hσ c), hc.add continuousOn_const,
-    fun x hx N hN hxN hNΩ φ hφ ⟨M, hM⟩ hφx hφu ↦ ?_⟩
-  have h1 := h x hx N hN hxN hNΩ (fun y ↦ φ y - c) (hφ.sub contDiffOn_const)
-    ⟨M + |c|, fun y hy ↦ (abs_sub _ _).trans (add_le_add_left (hM y hy) _)⟩ (by simp [hφx])
-    (fun y hy ↦ by linarith [hφu y hy])
-  have h2 : N.piecewise φ (fun z ↦ u z + c) = fun z ↦ N.piecewise (fun y ↦ φ y - c) u z + c := by
-    funext z; by_cases hz : z ∈ N <;> simp [hz]
-  rwa [h2, nonlocalPucciMinus_add_const]
+  obtain ⟨h1, h2⟩ := isNonlocalPucciSub_iff.1 hu.neg
+  have h3 := (isNonlocalPucciSub_iff.2 ⟨h1.add_const hσ (fun v c x ↦ by
+    simp only [nonlocalPucciPlus, secondDiff_add_const]) (-c), h2.add continuousOn_const⟩).neg
+  simpa only [neg_add, neg_neg] using h3
+
+/-- Subsolutions are stable under positive multiples. -/
+theorem IsNonlocalPucciSub.const_mul {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E} {u : E → ℝ} {a : ℝ}
+    (ha : 0 < a) (hu : IsNonlocalPucciSub σ lam Lam f Ω u) :
+    IsNonlocalPucciSub σ lam Lam (fun x ↦ a * f x) Ω (fun z ↦ a * u z) := by
+  obtain ⟨h1, h2⟩ := isNonlocalPucciSub_iff.1 hu
+  exact isNonlocalPucciSub_iff.2 ⟨h1.const_mul ha fun v x ↦ by
+    simpa using nonlocalPucciPlus_const_mul_add σ lam Lam v ha.le 0 x, continuousOn_const.mul h2⟩
 
 /-- Supersolutions are stable under positive multiples. -/
 theorem IsNonlocalPucciSuper.const_mul {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E} {u : E → ℝ} {a : ℝ}
     (ha : 0 < a)
     (hu : IsNonlocalPucciSuper σ lam Lam f Ω u) :
     IsNonlocalPucciSuper σ lam Lam (fun x ↦ a * f x) Ω (fun z ↦ a * u z) := by
-  classical
-  obtain ⟨hw, hc, h⟩ := hu
-  refine ⟨hw.const_mul a, continuousOn_const.mul hc,
-    fun x hx N hN hxN hNΩ φ hφ ⟨M, hM⟩ hφx hφu ↦ ?_⟩
-  have h1 := h x hx N hN hxN hNΩ (fun y ↦ a⁻¹ * φ y) (contDiffOn_const.mul hφ)
-    ⟨|a⁻¹| * M, fun y hy ↦ by
-      rw [abs_mul]; exact mul_le_mul_of_nonneg_left (hM y hy) (abs_nonneg _)⟩
-    (by simp [hφx, ha.ne']) (fun y hy ↦ by
-      rw [inv_mul_le_iff₀ ha]; exact hφu y hy)
-  have h2 : N.piecewise φ (fun z ↦ a * u z) =
-      fun z ↦ a * N.piecewise (fun y ↦ a⁻¹ * φ y) u z := by
-    funext z; by_cases hz : z ∈ N <;> simp [hz, ha.ne']
-  rw [h2, nonlocalPucciMinus_const_mul _ _ _ _ ha.le]
-  exact mul_le_mul_of_nonneg_left h1 ha.le
+  simpa using (hu.neg.const_mul ha).neg
+
+/-- Translation–dilation of subsolutions. -/
+theorem IsNonlocalPucciSub.comp_affine {σ lam Lam : ℝ} {f : E → ℝ} {u : E → ℝ} (hσ : 0 ≤ σ)
+    {a : E} {r R : ℝ} (hr : 0 < r)
+    (hu : IsNonlocalPucciSub σ lam Lam f (ball a (r * R)) u) :
+    IsNonlocalPucciSub σ lam Lam (fun z ↦ r ^ σ * f (a + r • z)) (ball 0 R)
+      (fun z ↦ u (a + r • z)) := by
+  obtain ⟨h1, h2⟩ := isNonlocalPucciSub_iff.1 hu
+  have hm (z : E) (hz : z ∈ ball (0 : E) R) := add_smul_mem_ball hr a hz
+  exact isNonlocalPucciSub_iff.2 ⟨h1.comp_affine hσ a hr
+    (fun v z ↦ nonlocalPucciPlus_comp_affine σ lam Lam v a hr z) hm, h2.comp (by fun_prop) hm⟩
 
 /-- **Translation–dilation**: if `𝓜⁻ u ≤ f` in `B_{rR}(a)`, then `𝓜⁻ u(a + r ·) ≤ r^σ f(a + r ·)`
 in `B_R`. -/
@@ -496,34 +616,7 @@ theorem IsNonlocalPucciSuper.comp_affine {σ lam Lam : ℝ} {f : E → ℝ} {u :
     (hu : IsNonlocalPucciSuper σ lam Lam f (ball a (r * R)) u) :
     IsNonlocalPucciSuper σ lam Lam (fun z ↦ r ^ σ * f (a + r • z)) (ball 0 R)
       (fun z ↦ u (a + r • z)) := by
-  classical
-  obtain ⟨hw, hc, h⟩ := hu
-  have hmaps : MapsTo (fun z : E ↦ a + r • z) (ball 0 R) (ball a (r * R)) := fun z ↦
-    add_smul_mem_ball hr a
-  refine ⟨hw.comp_affine hσ a hr, hc.comp (by fun_prop) hmaps,
-    fun z hz Ñ hÑ hzÑ hÑΩ φ hφ ⟨M, hM⟩ hφz hφu ↦ ?_⟩
-  set S : E → E := fun y ↦ r⁻¹ • (y - a)
-  have hSa (w : E) : S (a + r • w) = w := by simp [S, smul_smul, inv_mul_cancel₀ hr.ne']
-  have haS (y : E) : a + r • S y = y := by simp [S, smul_smul, mul_inv_cancel₀ hr.ne']
-  have hS : ContDiff ℝ 2 S := by fun_prop
-  have hmem (w : E) : a + r • w ∈ S ⁻¹' Ñ ↔ w ∈ Ñ := by rw [mem_preimage, hSa]
-  have h1 := h (a + r • z) (hmaps hz) (S ⁻¹' Ñ) (hÑ.preimage hS.continuous) ((hmem z).2 hzÑ)
-    (fun y hy ↦ haS y ▸ hmaps (hÑΩ hy)) (fun y ↦ φ (S y)) (hφ.comp hS.contDiffOn fun y hy ↦ hy)
-    ⟨M, fun y hy ↦ hM _ hy⟩ (by simpa only [hSa] using hφz)
-    (fun y hy ↦ by simpa only [haS] using hφu (S y) hy)
-  have h2 : Ñ.piecewise φ (fun z ↦ u (a + r • z)) =
-      fun w ↦ (S ⁻¹' Ñ).piecewise (fun y ↦ φ (S y)) u (a + r • w) := by
-    funext w
-    simp only [Set.piecewise, hmem, hSa]
-  rw [h2, nonlocalPucciMinus_comp_affine _ _ _ _ _ hr]
-  exact mul_le_mul_of_nonneg_left h1 (Real.rpow_nonneg hr.le _)
-
-/-- Subsolutions are stable under positive multiples. -/
-theorem IsNonlocalPucciSub.const_mul {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E} {u : E → ℝ} {a : ℝ}
-    (ha : 0 < a) (hu : IsNonlocalPucciSub σ lam Lam f Ω u) :
-    IsNonlocalPucciSub σ lam Lam (fun x ↦ a * f x) Ω (fun z ↦ a * u z) := by
-  have := (hu.neg.const_mul ha).neg
-  simpa using this
+  simpa using (hu.neg.comp_affine hσ hr).neg
 
 /-- Supersolutions with constant right-hand side under `u ↦ b u(a + r ·)`. -/
 theorem IsNonlocalPucciSuper.const_mul_comp_affine {σ lam Lam C C' : ℝ} {Ω : Set E} {u : E → ℝ}
@@ -531,15 +624,6 @@ theorem IsNonlocalPucciSuper.const_mul_comp_affine {σ lam Lam C C' : ℝ} {Ω :
     (hr : 0 < r) (hb : 0 < b) (hΩ : ball a (r * R) ⊆ Ω) (hC : b * (r ^ σ * C) ≤ C') :
     IsNonlocalPucciSuper σ lam Lam (fun _ ↦ C') (ball 0 R) (fun z ↦ b * u (a + r • z)) :=
   (((hu.mono hΩ fun _ _ ↦ le_rfl).comp_affine hσ hr).const_mul hb).mono subset_rfl fun _ _ ↦ hC
-
-/-- Translation–dilation of subsolutions. -/
-theorem IsNonlocalPucciSub.comp_affine {σ lam Lam : ℝ} {f : E → ℝ} {u : E → ℝ} (hσ : 0 ≤ σ)
-    {a : E} {r R : ℝ} (hr : 0 < r)
-    (hu : IsNonlocalPucciSub σ lam Lam f (ball a (r * R)) u) :
-    IsNonlocalPucciSub σ lam Lam (fun z ↦ r ^ σ * f (a + r • z)) (ball 0 R)
-      (fun z ↦ u (a + r • z)) := by
-  have := (hu.neg.comp_affine hσ hr).neg
-  simpa using this
 
 /-- Subsolutions with constant right-hand side under `u ↦ b u(a + r ·)`. -/
 theorem IsNonlocalPucciSub.const_mul_comp_affine {σ lam Lam C C' : ℝ} {Ω : Set E} {u : E → ℝ}

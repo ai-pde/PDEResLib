@@ -2,14 +2,14 @@ import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.EllipticOperators
 
 /-!
 # Semicontinuous viscosity sub- and supersolutions of nonlocal equations
- Comparison and existence theorems need viscosity subsolutions which are only upper semicontinuous
-and supersolutions which are only lower semicontinuous. This file defines them for a general
-nonlocal operator `I`, and collects the order properties of elliptic operators used with them.
+
+Comparison and existence theorems need viscosity subsolutions which are only upper semicontinuous
+and supersolutions which are only lower semicontinuous (`IsNonlocalUpperSub` and
+`IsNonlocalLowerSuper` in `Viscosity/Basic.lean`). This file compares them with viscosity solutions
+and collects the order properties of elliptic operators used with them.
 
 ## Main definitions
 
-* `IsNonlocalUpperSub σ I f Ω u`: upper semicontinuous viscosity subsolutions of `I u ≥ f` in `Ω`.
-* `IsNonlocalLowerSuper σ I f Ω u`: lower semicontinuous viscosity supersolutions of `I u ≤ f`.
 * `IsTranslationInvariant I`: the operator commutes with translations.
 * `HasTranslationModulus σ I Ω ω`: the operator commutes with translations by `a` up to `ω(|a|)`.
 
@@ -55,21 +55,6 @@ def HasTranslationModulus (σ : ℝ) (I : (E → ℝ) → E → ℝ) (Ω : Set E
   Filter.Tendsto ω (nhds 0) (nhds 0) ∧ ∀ x ∈ Ω, ∀ a : E, x + a ∈ Ω → ∀ v : E → ℝ,
     IsNonlocalAdmissible σ v (x + a) → |I (fun y ↦ v (y + a)) x - I v (x + a)| ≤ ω ‖a‖
 
-open Classical in
-/-- **Upper semicontinuous viscosity subsolutions** `I u ≥ f` in `Ω`. -/
-def IsNonlocalUpperSub (σ : ℝ) (I : (E → ℝ) → E → ℝ) (f : E → ℝ) (Ω : Set E) (u : E → ℝ) : Prop :=
-  IntegrableWeighted σ u ∧ UpperSemicontinuousOn u Ω ∧
-    ∀ x ∈ Ω, ∀ N : Set E, IsOpen N → x ∈ N → N ⊆ Ω → ∀ φ : E → ℝ, ContDiffOn ℝ 2 φ N →
-      (∃ M, ∀ y ∈ N, |φ y| ≤ M) → φ x = u x → (∀ y ∈ N, u y ≤ φ y) → f x ≤ I (N.piecewise φ u) x
-
-open Classical in
-/-- **Lower semicontinuous viscosity supersolutions** `I u ≤ f` in `Ω`. -/
-def IsNonlocalLowerSuper (σ : ℝ) (I : (E → ℝ) → E → ℝ) (f : E → ℝ) (Ω : Set E) (u : E → ℝ) :
-    Prop :=
-  IntegrableWeighted σ u ∧ LowerSemicontinuousOn u Ω ∧
-    ∀ x ∈ Ω, ∀ N : Set E, IsOpen N → x ∈ N → N ⊆ Ω → ∀ φ : E → ℝ, ContDiffOn ℝ 2 φ N →
-      (∃ M, ∀ y ∈ N, |φ y| ≤ M) → φ x = u x → (∀ y ∈ N, φ y ≤ u y) → I (N.piecewise φ u) x ≤ f x
-
 /-- Continuous viscosity subsolutions are upper semicontinuous viscosity subsolutions. -/
 theorem IsNonlocalViscSub.isNonlocalUpperSub (h : IsNonlocalViscSub σ I f Ω u) :
     IsNonlocalUpperSub σ I f Ω u :=
@@ -89,22 +74,6 @@ theorem isNonlocalViscSol_iff :
   have hc : ContinuousOn u Ω :=
     continuousOn_iff_lower_upperSemicontinuousOn.2 ⟨h.2.2.1, h.1.2.1⟩
   exact ⟨⟨h.1.1, hc, h.1.2.2⟩, h.2.1, hc, h.2.2.2⟩
-
-/-- `−u` is a supersolution of the reflected operator `v ↦ −I(−v)` if `u` is a subsolution. -/
-theorem IsNonlocalUpperSub.neg (h : IsNonlocalUpperSub σ I f Ω u) :
-    IsNonlocalLowerSuper σ (fun v x ↦ -I (fun y ↦ -v y) x) (fun x ↦ -f x) Ω (fun x ↦ -u x) :=
-  ⟨h.1.neg, fun x hx c hc ↦ (h.2.1 x hx (-c) (lt_neg_of_lt_neg hc)).mono fun y hy ↦
-    lt_neg_of_lt_neg hy, fun x hx N hN hxN hNΩ φ hφ hM hφx hφu ↦ by
-    simpa only [neg_piecewise_neg] using neg_le_neg (h.2.2 x hx N hN hxN hNΩ (fun y ↦ -φ y) hφ.neg
-      (by simpa only [abs_neg] using hM) (by simp [hφx]) fun y hy ↦ le_neg_of_le_neg (hφu y hy))⟩
-
-/-- `−u` is a subsolution of the reflected operator `v ↦ −I(−v)` if `u` is a supersolution. -/
-theorem IsNonlocalLowerSuper.neg (h : IsNonlocalLowerSuper σ I f Ω u) :
-    IsNonlocalUpperSub σ (fun v x ↦ -I (fun y ↦ -v y) x) (fun x ↦ -f x) Ω (fun x ↦ -u x) :=
-  ⟨h.1.neg, fun x hx c hc ↦ (h.2.1 x hx (-c) (neg_lt_of_neg_lt hc)).mono fun y hy ↦
-    neg_lt_of_neg_lt hy, fun x hx N hN hxN hNΩ φ hφ hM hφx hφu ↦ by
-    simpa only [neg_piecewise_neg] using neg_le_neg (h.2.2 x hx N hN hxN hNΩ (fun y ↦ -φ y) hφ.neg
-      (by simpa only [abs_neg] using hM) (by simp [hφx]) fun y hy ↦ neg_le_of_neg_le (hφu y hy))⟩
 
 /-- Subsolutions on smaller sets with smaller right-hand sides. -/
 theorem IsNonlocalUpperSub.mono {σ : ℝ} {f u : E → ℝ} {I : (E → ℝ) → E → ℝ}
@@ -349,13 +318,6 @@ theorem integral_indicator_ball_kernel_sq (r : ℝ) :
     ∫ y : E, (ball (0 : E) r).indicator (fun y ↦ ‖y‖ ^ 2) y * nlKernel d σ y =
       ∫ y in ball (0 : E) r, ‖y‖ ^ 2 * nlKernel d σ y := by
   simp_rw [← integral_indicator measurableSet_ball, ← indicator_mul_left]
-
-/-- `𝓜⁺ (v(a + r ·))(x) = r^σ 𝓜⁺ v(a + r x)`. -/
-theorem nonlocalPucciPlus_comp_affine (σ lam Lam : ℝ) (v : E → ℝ) (a : E) {r : ℝ} (hr : 0 < r)
-    (x : E) : nonlocalPucciPlus σ lam Lam (fun z ↦ v (a + r • z)) x =
-      r ^ σ * nonlocalPucciPlus σ lam Lam v (a + r • x) := by
-  rw [nonlocalPucciPlus_eq, integral_secondDiff_comp_affine _ σ v a hr, nonlocalPucciPlus_eq]
-  ring
 
 /-- The kernel is at least `D^{−d−σ}` on `B_D`, away from the origin. -/
 theorem le_nlKernel (hσ : 0 ≤ σ) {D : ℝ} {y : E} (hy : y ≠ 0) (hyD : ‖y‖ ≤ D) :

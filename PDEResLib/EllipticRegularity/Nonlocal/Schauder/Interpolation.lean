@@ -1,4 +1,5 @@
 import PDEResLib.EllipticRegularity.Nonlocal.Schauder.Linear
+import PDEResLib.Toolkit.FunctionalInequalities.Elementary
 
 /-!
 # Interpolation of the size of the second differences
@@ -191,10 +192,8 @@ theorem exists_secondDiffSize_le (hd : 0 < d) {σ₀ : ℝ} (hσ₀ : 0 < σ₀)
   -- the choice of the radius
   obtain ⟨ρ, hρε, hρ, hρr⟩ : ∃ ρ : ℝ, 8 / α * c * κ * ρ ^ (α / 2) ≤ ε ∧
       ρ ∈ Ioo 0 (min 1 (r / 2)) := by
-    have h1 := ((Real.continuousAt_rpow_const 0 (α / 2) (.inr (by positivity))).tendsto.const_mul
-      (8 / α * c * κ)).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
-    rw [Real.zero_rpow (by positivity), mul_zero] at h1
-    exact ((h1.eventually (ge_mem_nhds hε)).and (Ioo_mem_nhdsGT (by positivity))).exists
+    exact (((tendsto_const_mul_rpow_nhdsGT_zero (half_pos hα) _).eventually (ge_mem_nhds hε)).and
+      (Ioo_mem_nhdsGT (by positivity))).exists
   obtain ⟨hρ1, hρr⟩ := lt_min_iff.1 hρr
   refine ⟨16 * (ρ ^ 2)⁻¹ * (8 / α * c) + 8 * c * (ρ ^ 2)⁻¹ / σ₀ + 1, by positivity,
     fun σ hσ0 hσ u x A N hA hN hum huA h3 ↦ ?_⟩

@@ -1,6 +1,7 @@
 import PDEResLib.Toolkit.Calculus.Cutoffs.ConcentricBallCutoff
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
+import PDEResLib.Toolkit.FunctionalInequalities.Elementary
 
 /-!
 # Removable points for weak differentials
@@ -121,9 +122,7 @@ theorem hasWeakFDeriv_of_contDiffOn_of_norm_le_rpow {f : E → F}
   have hA : A ≠ ⊤ := by finiteness [(measure_ball_lt_top (μ := μ) (x := (0 : E)) (r := 1)).ne]
   have hlim : Tendsto (fun r : ℝ ↦ A * ENNReal.ofReal (r ^ (finrank ℝ E + β - 1))) (𝓝[>] 0)
       (𝓝 0) := by
-    have h := ((Real.continuousAt_rpow_const 0 _ (.inr hβ'.le)).tendsto).mono_left
-      (nhdsWithin_le_nhds (s := Ioi 0))
-    rw [Real.zero_rpow hβ'.ne'] at h
+    have h := tendsto_const_mul_rpow_nhdsGT_zero hβ' 1
     simpa using ENNReal.Tendsto.const_mul (ENNReal.tendsto_ofReal h) (.inr hA)
   refine tendsto_nhds_bot_mono hlim ?_
   filter_upwards [Ioo_mem_nhdsGT hρ] with r hr

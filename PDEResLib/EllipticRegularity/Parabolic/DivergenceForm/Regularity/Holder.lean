@@ -122,12 +122,6 @@ theorem continuous_of_le_parabolicDist {v : ℝ × E → ℝ} {C α R N : ℝ} (
   rw [parabolicDist_self, zero_div, Real.zero_rpow hα.ne', mul_zero, zero_mul] at h0
   exact squeeze_zero (fun _ ↦ dist_nonneg) (fun x ↦ by simpa [Real.dist_eq] using h x y) h0
 
-/-- Subadditivity of the powers `x ↦ x^α`, `0 ≤ α ≤ 1`. -/
-theorem add_rpow_le_of_le_one {x y α : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hα : 0 ≤ α) (hα1 : α ≤ 1) :
-    (x + y) ^ α ≤ x ^ α + y ^ α := by
-  have := NNReal.rpow_add_le_add_rpow ⟨x, hx⟩ ⟨y, hy⟩ hα hα1
-  exact_mod_cast this
-
 variable {d : ℕ+}
 
 /-- Two points of an open set lie in a common backward cylinder whose center is one of the points of
@@ -194,8 +188,8 @@ theorem exists_holder_of_oscillation_decay {U : Set (ℝ × EuclideanSpace ℝ (
       rw [← mul_add]
       refine mul_le_mul_of_nonneg_left ?_ hH
       exact (Real.rpow_le_rpow (parabolicDist_nonneg _ _) (parabolicDist_triangle x y z)
-        hα.le).trans (add_rpow_le_of_le_one (parabolicDist_nonneg _ _) (parabolicDist_nonneg _ _)
-          hα.le hα1)) hSne hSh
+        hα.le).trans (Real.rpow_add_le_add_rpow (parabolicDist_nonneg _ _)
+          (parabolicDist_nonneg _ _) hα.le hα1)) hSne hSh
   exact ⟨v, hS.mono fun y hy ↦ (hv y hy).symm, hvH⟩
 
 /-- **Hölder continuity** with the exponent `α`: a weak solution `u` is a.e. equal on `Q_{R/4}(z)`

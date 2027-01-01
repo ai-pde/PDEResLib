@@ -60,12 +60,7 @@ def spaceReflectGlue {G : Type*} (ℓ : E →L[ℝ] ℝ) (hv : ℓ v = 1) (c : �
 theorem spaceReflectGlue_eq {G : Type*} (hv : ℓ v = 1) (c : ℝ) (g₁ g₂ : ℝ × E → G) :
     spaceReflectGlue ℓ hv c g₁ g₂ = reflectGlue (spaceForm ℓ) (spaceForm_dir hv) c g₁ g₂ := by
   funext y
-  rcases lt_or_ge c (ℓ y.2) with h | h
-  · rw [spaceReflectGlue, reflectGlue_of_lt hv h,
-      reflectGlue_of_lt _ (show c < spaceForm ℓ y from h)]
-  · rw [spaceReflectGlue, reflectGlue_of_le hv h,
-      reflectGlue_of_le _ (show spaceForm ℓ y ≤ c from h),
-      hyperplaneReflection_spaceForm]
+  simp only [spaceReflectGlue, reflectGlue, hyperplaneReflection_spaceForm hv, spaceForm_apply]
 
 /-- The glued function above the hyperplane. -/
 theorem spaceReflectGlue_of_lt {G : Type*} (hv : ℓ v = 1) {c : ℝ} {g₁ g₂ : ℝ × E → G} {y : ℝ × E}
@@ -151,9 +146,8 @@ private theorem weakForm_spaceReflectGlue (hv : ℓ v = 1) {A₀ : E →L[ℝ] E
       IsFiniteMeasure (volume.restrict (W : Set (ℝ × E))) → MemLp h 2 (volume.restrict W) →
       MemLp Dh 2 (volume.restrict W) →
       IntegrableOn (fun y ↦ (-h y, A₀ (gradOf (Dh y)))) W := fun _ mh mDh ↦
-    (mh.neg.integrable one_le_two).prodMk ((ContinuousLinearMap.comp_memLp' (A₀.comp
-      (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearEquiv.toContinuousLinearMap)
-        mDh).integrable one_le_two)
+    (mh.neg.integrable one_le_two).prodMk (((A₀.comp (dualVector E)).comp_memLp' mDh).integrable
+      one_le_two)
   have mw' : MemLp (spaceReflectGlue ℓ hv c w fun y ↦ -w y) 2 (volume.restrict Q') :=
     memLp_spaceReflectGlue hv hQ hQQ mw mw.neg
   have mD' : MemLp (spaceReflectGlue ℓ hv c Dw fun y ↦ -(Dw y).comp (reflectionLinear ℓ v)) 2

@@ -3,6 +3,7 @@ import PDEResLib.Toolkit.MeasureTheory.Lp.ENNRealEstimates
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Function.LpSpace.Complete
+import PDEResLib.Toolkit.FunctionalInequalities.Elementary
 
 /-!
 # Campanato's lemma
@@ -247,9 +248,8 @@ theorem eq_zero_of_decay (hs : 1 ≤ s) (hmβ : m < β) {q : X → ℝ} (hq : q 
   obtain ⟨C, hC, hgrow⟩ := P.exists_growth
   refine P.eq_zero_of_ae q hq ?_
   have hlim : Tendsto (fun r : ℝ ↦ ENNReal.ofReal (C * M * r ^ (β - m))) (𝓝[>] 0) (𝓝 0) := by
-    have h1 := (Real.continuousAt_rpow_const 0 (β - m) (.inr (by linarith))).tendsto
-    rw [Real.zero_rpow (by linarith)] at h1
-    simpa using ENNReal.tendsto_ofReal ((h1.mono_left nhdsWithin_le_nhds).const_mul (C * M))
+    simpa using ENNReal.tendsto_ofReal
+      (PDEResLib.tendsto_const_mul_rpow_nhdsGT_zero (sub_pos.2 hmβ) (C * M))
   refine (eLpNorm_eq_zero_iff (zero_lt_one.trans_le hs).ne').1
     (le_antisymm (ge_of_tendsto hlim ?_) bot_le)
   filter_upwards [Ioc_mem_nhdsGT (zero_lt_one' ℝ)] with r ⟨hr0, hr1⟩

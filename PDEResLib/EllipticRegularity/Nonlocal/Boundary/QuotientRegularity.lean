@@ -56,38 +56,25 @@ private theorem abs_div_sub_div_le {D a b p q t : ℝ} (hp : 0 < p) (hq : 0 < q)
 /-- **The oscillation of the quotient** in balls around a boundary point, from the decay at
 geometric scales. -/
 private theorem abs_div_sub_div_le_of_decay {u φ : E → ℝ} {Ω : Set E} {b : E} {D R₀ γ : ℝ}
-    (hD : 0 < D) (hR₀ : 0 < R₀) (hγ : 0 ≤ γ) (hφ : ∀ z ∈ Ω, 0 < φ z) (hu : ∀ z, |u z| ≤ D * φ z)
+    (hD : 0 < D) (hR₀ : 0 < R₀) (hγ : 0 < γ) (hφ : ∀ z ∈ Ω, 0 < φ z) (hu : ∀ z, |u z| ≤ D * φ z)
     (hdec : ∀ n : ℕ, ∃ a : ℝ, ∀ z ∈ ball b (R₀ * (1 / 4) ^ n),
       |u z - a * φ z| ≤ 2 * D * ((1 / 4 : ℝ) ^ n) ^ γ * φ z) {T : ℝ} (hT : 0 < T) {x y : E}
     (hx : x ∈ Ω) (hy : y ∈ Ω) (hxT : dist x b < T) (hyT : dist y b < T) :
-    |u x / φ x - u y / φ y| ≤ (4 * (4 / R₀) ^ γ + 2 * (1 / R₀) ^ γ) * D * T ^ γ := by
-  have hsplit : (4 * (4 / R₀) ^ γ + 2 * (1 / R₀) ^ γ) * D * T ^ γ =
-      4 * D * (4 * T / R₀) ^ γ + 2 * D * (T / R₀) ^ γ := by
-    rw [show 4 * T / R₀ = 4 / R₀ * T by ring, show T / R₀ = 1 / R₀ * T by ring,
-      Real.mul_rpow (by positivity) hT.le, Real.mul_rpow (by positivity) hT.le]
-    ring
-  rw [hsplit]
-  rcases lt_or_ge T R₀ with h | h
-  · obtain ⟨n, hn1, hn2⟩ := exists_nat_pow_near_of_lt_one (div_pos hT hR₀)
-      ((div_le_one hR₀).2 h.le) (by norm_num : (0 : ℝ) < 1 / 4) (by norm_num)
-    obtain ⟨a, ha⟩ := hdec n
-    have hpt (z : E) (hz : z ∈ Ω) (hzT : dist z b < T) :
-        |u z / φ z - a| ≤ 2 * D * ((1 / 4 : ℝ) ^ n) ^ γ :=
-      abs_div_sub_le (hφ z hz) (ha z (mem_ball.2 (hzT.trans_le ((div_le_iff₀' hR₀).1 hn2))))
-    have h2 : ((1 / 4 : ℝ) ^ n) ^ γ ≤ (4 * T / R₀) ^ γ := by
-      refine Real.rpow_le_rpow (by positivity) ?_ hγ
-      rw [pow_succ] at hn1
-      rw [mul_div_assoc]
-      linarith
-    have h3 := abs_sub_le (u x / φ x) a (u y / φ y)
-    rw [abs_sub_comm a] at h3
-    linarith [hpt x hx hxT, hpt y hy hyT, mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ 4 * D),
-      (by positivity : 0 ≤ 2 * D * (T / R₀) ^ γ)]
-  · have hW (z : E) (hz : z ∈ Ω) : |u z / φ z| ≤ D := by
-      simpa using abs_div_sub_le (a := 0) (hφ z hz) (by simpa using hu z)
-    linarith [abs_sub (u x / φ x) (u y / φ y), hW x hx, hW y hy,
-      mul_le_mul_of_nonneg_left (Real.one_le_rpow ((one_le_div hR₀).2 h) hγ)
-        (by positivity : 0 ≤ 2 * D), (by positivity : 0 ≤ 4 * D * (4 * T / R₀) ^ γ)]
+    |u x / φ x - u y / φ y| ≤
+      (4 * D * ((1 / 4) ^ γ)⁻¹ + 2 * D * (1 / 1) ^ γ) * (T / R₀) ^ γ := by
+  have hW (z : E) (hz : z ∈ Ω) : |u z / φ z| ≤ D := by
+    simpa using abs_div_sub_le (a := 0) (hφ z hz) (by simpa using hu z)
+  refine le_mul_rpow_of_near hγ.le hR₀ one_pos (by positivity) hD.le hT.le
+    (by linarith [abs_sub (u x / φ x) (u y / φ y), hW x hx, hW y hy]) fun h ↦
+    le_rpow_of_forall_pow (by norm_num) (by norm_num) hγ (by positivity) (by positivity)
+      ((div_le_one hR₀).2 (by linarith)) fun n hn ↦ ?_
+  obtain ⟨a, ha⟩ := hdec n
+  have hpt (z : E) (hz : z ∈ Ω) (hzT : dist z b < T) :
+      |u z / φ z - a| ≤ 2 * D * ((1 / 4 : ℝ) ^ n) ^ γ :=
+    abs_div_sub_le (hφ z hz) (ha z (mem_ball.2 (hzT.trans_le ((div_le_iff₀' hR₀).1 hn))))
+  have h3 := abs_sub_le (u x / φ x) a (u y / φ y)
+  rw [abs_sub_comm a] at h3
+  linarith [hpt x hx hxT, hpt y hy hyT]
 
 /-- Powers with exponent at most one are Hölder continuous. -/
 private theorem abs_rpow_sub_rpow_le_rpow {p q t : ℝ} (hs : 0 ≤ s) (hs1 : s ≤ 1) (hp : 0 ≤ p)
@@ -114,7 +101,7 @@ theorem exists_holder_quotient_of_growth (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1)
         |u x / infDist x Ωᶜ ^ s - u y / infDist y Ωᶜ ^ s| ≤ C * D * ‖x - y‖ ^ α := by
   obtain ⟨γ, hγ, hγs, hdecay⟩ := exists_quotient_decay (d := d) hd hs hs1 hl hlL
   obtain ⟨R₀, hR₀, hdec⟩ := hdecay r hr
-  set K := 4 * (4 / R₀) ^ γ + 2 * (1 / R₀) ^ γ
+  set K := (4 * ((1 / 4) ^ γ)⁻¹ + 2) * (1 / R₀) ^ γ
   have hK0 : 0 < K := by positivity
   refine ⟨γ / 2, 3 * K + 2, by positivity, by linarith, by positivity,
     fun k Ω f u D hk hΩ hne hint hext hD hu hfc hsol hfD huD huH x hx y hy ↦ ?_⟩
@@ -139,15 +126,17 @@ theorem exists_holder_quotient_of_growth (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1)
   have ht2 : t ≤ t ^ (1 / 2 : ℝ) := Real.self_le_rpow_of_le_one htpos.le h1.le (by norm_num)
   rcases le_or_gt (infDist x Ωᶜ) (t ^ (1 / 2 : ℝ)) with h2 | h2
   · -- points close to the boundary
-    obtain ⟨b, hb, hxb⟩ := exists_mem_frontier_infDist_compl_eq hΩ hx hne
+    obtain ⟨b, hb, hxb⟩ := exists_mem_frontier_infDist_compl_eq_dist hx (nonempty_compl.1 hne)
     have h3 := dist_triangle y x b
     rw [dist_comm y x, dist_eq_norm x y, ← hxb, ← ht] at h3
-    refine (abs_div_sub_div_le_of_decay hD hR₀ hγ.le hφ huD (hdec k Ω f u b D hk hΩ hint hext hb hD
-      hu hfc hsol hfD huD) (by positivity : 0 < 3 * t ^ (1 / 2 : ℝ)) hx hy
-      (by rw [← hxb]; linarith) (by linarith)).trans ((mul_le_mul_of_nonneg_left ?_
-        (by positivity)).trans (le_add_of_nonneg_right h2D))
-    refine (mul_rpow_le_mul_rpow (by norm_num) (by positivity) (by linarith)).trans_eq ?_
-    rw [← Real.rpow_mul ht0, one_div_mul_eq_div]
+    have hT : 0 < 3 * t ^ (1 / 2 : ℝ) := by positivity
+    refine (abs_div_sub_div_le_of_decay hD hR₀ hγ hφ huD (hdec k Ω f u b D hk hΩ hint hext hb hD
+      hu hfc hsol hfD huD) hT hx hy (by rw [← hxb]; linarith) (by linarith)).trans ?_
+    have h4 : (3 * t ^ (1 / 2 : ℝ)) ^ γ ≤ 3 * t ^ (γ / 2) :=
+      (mul_rpow_le_mul_rpow (by norm_num) (by positivity) (by linarith)).trans_eq (by
+        rw [← Real.rpow_mul ht0, one_div_mul_eq_div])
+    rw [div_one, Real.one_rpow, ← one_div_mul_eq_div R₀, Real.mul_rpow (by positivity) hT.le]
+    linarith [mul_le_mul_of_nonneg_left h4 (by positivity : 0 ≤ K * D)]
   · -- points away from the boundary, compared with their distance
     have hpq : |infDist x Ωᶜ ^ s - infDist y Ωᶜ ^ s| ≤ t ^ s := by
       refine abs_rpow_sub_rpow_le_rpow hs.le hs1.le infDist_nonneg infDist_nonneg ?_

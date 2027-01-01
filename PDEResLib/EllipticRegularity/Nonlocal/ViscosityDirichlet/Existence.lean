@@ -74,15 +74,6 @@ theorem HasExteriorBalls.exists_small (h : HasExteriorBalls Ω) (hΩ : IsOpen Ω
     by_contra! hle
     exact hball (mem_ball.2 (hle.trans_lt (hr'.trans_le (min_le_right _ _)))) (subset_closure hx)
 
-/-- `𝓜⁺ (A v + c) = A 𝓜⁺ v` for `A ≥ 0`. -/
-theorem nonlocalPucciPlus_const_mul_add (σ lam Lam : ℝ) (v : E → ℝ) {A : ℝ} (hA : 0 ≤ A) (c : ℝ)
-    (x : E) : nonlocalPucciPlus σ lam Lam (fun y ↦ A * v y + c) x =
-      A * nonlocalPucciPlus σ lam Lam v x := by
-  rw [nonlocalPucciPlus_eq, nonlocalPucciPlus_eq]
-  simp only [secondDiff_add_const (fun y ↦ A * v y), secondDiff_const_mul, pucciPlusFn_mul hA,
-    mul_assoc, integral_const_mul]
-  ring
-
 /-- **Supersolutions from barriers**: if `ζ` is bounded and continuous with `𝓜⁺ ζ ≤ −c` in `Ω`, in
 the sense of functions touching from below, then `A ζ + k` is a supersolution of `I w ≤ f` for
 `A c ≥ sup (I 0 − f)`. -/

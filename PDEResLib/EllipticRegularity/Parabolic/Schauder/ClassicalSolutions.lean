@@ -100,11 +100,8 @@ theorem memL2H1_of_bound {N N' : ℝ} (hΩ : Bornology.IsBounded (Ω : Set E))
     (h1 : ∀ z ∈ timeCylinder T₀ T₁ Ω, ‖spaceFDeriv u z‖ ≤ N') :
     MemL2H1 T₀ T₁ Ω u (spaceFDeriv u) := by
   have hm := (timeCylinder T₀ T₁ Ω).isOpen.measurableSet
-  have hK : IsCompact (Icc T₀ T₁ ×ˢ closure (Ω : Set E)) := isCompact_Icc.prod hΩ.isCompact_closure
-  have hQK : (timeCylinder T₀ T₁ Ω : Set (ℝ × E)) ⊆ Icc T₀ T₁ ×ˢ closure (Ω : Set E) :=
-    Set.prod_mono Ioo_subset_Icc_self subset_closure
   have : IsFiniteMeasure (volume.restrict (timeCylinder T₀ T₁ Ω : Set (ℝ × E))) :=
-    isFiniteMeasure_restrict.2 ((measure_mono hQK).trans_lt hK.measure_lt_top).ne
+    isFiniteMeasure_restrict.2 ((isBounded_Ioo T₀ T₁).prod hΩ).measure_lt_top.ne
   refine ⟨MemLp.of_bound (hu.aestronglyMeasurable hm) N ((ae_restrict_iff' hm).2 (ae_of_all _ h0)),
     MemLp.of_bound (hDu.aestronglyMeasurable hm) N' ((ae_restrict_iff' hm).2 (ae_of_all _ h1)), ?_⟩
   filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht

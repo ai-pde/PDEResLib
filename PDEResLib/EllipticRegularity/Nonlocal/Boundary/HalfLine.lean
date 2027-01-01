@@ -1,6 +1,8 @@
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 import PDEResLib.Toolkit.Calculus.Differentiation.SecondDifferenceRpow
+import PDEResLib.Toolkit.FunctionalInequalities.Elementary
+import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 
 /-!
 # The function `t₊^s` on the half line
@@ -24,7 +26,7 @@ w)^s) w^{−1−2s}` is the derivative of `−w^{−2s} (1 − w)^s / s`.
   boundary*, J. Math. Pures Appl. 101 (2014).
 -/
 
-open MeasureTheory Set Filter Topology
+open MeasureTheory Set Filter Topology PDEResLib
 
 noncomputable section
 
@@ -111,11 +113,8 @@ theorem abs_halfLineDiff_le_min {β : ℝ} (hβ : 0 ≤ β) (hβ1 : β ≤ 1) {t
   rcases le_or_gt t (1 / 2) with h | h
   · have h1 := abs_halfLineDiff_le hβ hβ1 (t := t) (by rwa [abs_of_nonneg ht])
     have h2 : t ^ 2 ≤ t ^ β := by
-      rcases ht.eq_or_lt with rfl | ht0
-      · rw [zero_pow two_ne_zero]
-        positivity
       rw [← Real.rpow_two]
-      exact Real.rpow_le_rpow_of_exponent_ge ht0 (by linarith) (by linarith)
+      exact Real.rpow_le_rpow_of_exponent_ge' ht (by linarith) hβ (by linarith)
     have := sq_nonneg t
     exact le_min (by linarith) (by linarith)
   have h1 := Real.rpow_add_le_add_rpow (p := β) zero_le_one ht hβ hβ1
@@ -135,25 +134,13 @@ theorem abs_halfLineDiff_le_min {β : ℝ} (hβ : 0 ≤ β) (hβ1 : β ≤ 1) {t
 /-- The second difference is integrable against `t^{−1−2s}`. -/
 theorem integrableOn_halfLineDiff (hs : 0 < s) (hs1 : s < 1) :
     IntegrableOn (fun t ↦ halfLineDiff s t * t ^ (-1 - 2 * s)) (Ioi 0) := by
-  have hm : Measurable fun t ↦ halfLineDiff s t * t ^ (-1 - 2 * s) := by
-    unfold halfLineDiff
-    fun_prop
-  have hle {t : ℝ} (ht : 0 < t) : ‖halfLineDiff s t * t ^ (-1 - 2 * s)‖ ≤
-      min (16 * t ^ (1 - 2 * s)) (16 * t ^ (-1 - s)) := by
-    have hw : 0 < t ^ (-1 - 2 * s) := by positivity
-    rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg hw.le, show 1 - 2 * s =
-      2 + (-1 - 2 * s) by ring, show -1 - s = s + (-1 - 2 * s) by ring, Real.rpow_add ht,
-      Real.rpow_add ht, ← mul_assoc, ← mul_assoc, ← min_mul_of_nonneg _ _ hw.le,
-      ← mul_min_of_nonneg _ _ (by norm_num)]
-    exact mul_le_mul_of_nonneg_right (abs_halfLineDiff_le_min hs.le hs1.le ht.le) hw.le
-  rw [← Ioc_union_Ioi_eq_Ioi (zero_le_one (α := ℝ))]
-  refine IntegrableOn.union ?_ ?_
-  · exact (((intervalIntegral.intervalIntegrable_rpow' (by linarith)).1).const_mul 16).mono'
-      hm.aestronglyMeasurable ((ae_restrict_mem measurableSet_Ioc).mono fun t ht ↦
-        (hle ht.1).trans (min_le_left _ _))
-  · exact ((integrableOn_Ioi_rpow_of_lt (by linarith) one_pos).const_mul 16).mono'
-      hm.aestronglyMeasurable ((ae_restrict_mem measurableSet_Ioi).mono fun t ht ↦
-        (hle (one_pos.trans ht)).trans (min_le_right _ _))
+  refine ((integrableOn_Ioi_min_rpow_mul_rpow (p := 2) (q := s) (c := -1 - 2 * s) (by linarith)
+    (by linarith)).const_mul 16).mono'
+    (by unfold halfLineDiff; fun_prop)
+    ((ae_restrict_mem measurableSet_Ioi).mono fun t (ht : 0 < t) ↦ ?_)
+  have hw : 0 ≤ t ^ (-1 - 2 * s) := by positivity
+  rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg hw, ← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (abs_halfLineDiff_le_min hs.le hs1.le ht.le) hw
 
 /-- The function `(1 − w)^{s−1} w^{−1−2s}` is integrable on `(δ, 1)`. -/
 private theorem intervalIntegrable_aux (hs : 0 < s) (r : ℝ) (hr : s - 1 ≤ r) {δ : ℝ} (hδ : 0 < δ)
@@ -327,10 +314,8 @@ theorem integral_halfLine_eq_zero (hs : 0 < s) (hs1 : s < 1) :
     have h : ContinuousAt (fun δ : ℝ ↦ δ / (1 - δ)) 0 :=
       continuousAt_id.div (continuousAt_const.sub continuousAt_id) (by norm_num : (1 : ℝ) - 0 ≠ 0)
     simpa using h.tendsto.mono_left nhdsWithin_le_nhds
-  have hbd : Tendsto (fun δ : ℝ ↦ (2 / s + 6) * δ ^ (2 - 2 * s)) (𝓝[>] 0) (𝓝 0) := by
-    have h := ((Real.continuousAt_rpow_const 0 (2 - 2 * s) (.inr (by linarith))).tendsto.const_mul
-      (2 / s + 6)).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
-    rwa [Real.zero_rpow (by linarith), mul_zero] at h
+  have hbd : Tendsto (fun δ : ℝ ↦ (2 / s + 6) * δ ^ (2 - 2 * s)) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_const_mul_rpow_nhdsGT_zero (by linarith) _
   have h1 := (aecover_Ioi_of_Ioi (μ := volume) (A := (0 : ℝ)) hlim)
     |>.integral_tendsto_of_countably_generated (integrableOn_halfLineDiff hs hs1)
   refine tendsto_nhds_unique h1 (squeeze_zero_norm' ?_ hbd)

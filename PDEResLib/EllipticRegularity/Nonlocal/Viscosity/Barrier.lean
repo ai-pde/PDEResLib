@@ -360,19 +360,29 @@ private theorem le_integral_ball_inner_sq_sub (hd : 0 < d) {lam Lam σ r c : ℝ
     _ = _ := by field_simp
 
 /-- **The singular part**: on `B_{1/2}(−e)`, `|e| = 1`, the kernel is at least `(3/2)^{−d−2}`, so
-the integral of `f(e + y) |y|^{−d−σ}` controls the one of `f` over `B_{1/2}`. -/
-private theorem le_integral_ball_neg_comp_add {σ : ℝ} (hσ0 : 0 ≤ σ) (hσ2 : σ ≤ 2) {e : E}
-    (he : ‖e‖ = 1) {f : E → ℝ} (hf0 : ∀ z, 0 ≤ f z) (hf : IntegrableOn f (ball 0 (1 / 2)))
-    (hfk : IntegrableOn (fun y ↦ f (e + y) * nlKernel d σ y) (ball (-e) (1 / 2))) :
+the integral of `f(e + y) |y|^{−d−σ}` over `|y| ≥ r`, `r ≤ 1/2`, controls the one of `f` over
+`B_{1/2}`. -/
+private theorem le_integral_compl_ball_comp_add {σ r : ℝ} (hσ0 : 0 ≤ σ) (hσ2 : σ ≤ 2)
+    (hr : r ≤ 1 / 2) {e : E} (he : ‖e‖ = 1) {f : E → ℝ} (hf0 : ∀ z, 0 ≤ f z)
+    (hf : IntegrableOn f (ball 0 (1 / 2)))
+    (hfk : IntegrableOn (fun y ↦ f (e + y) * nlKernel d σ y) (ball 0 r)ᶜ) :
     (3 / 2) ^ (-((d : ℝ) + 2)) * ∫ z in ball (0 : E) (1 / 2), f z ≤
-      ∫ y in ball (-e) (1 / 2), f (e + y) * nlKernel d σ y := by
+      ∫ y in (ball (0 : E) r)ᶜ, f (e + y) * nlKernel d σ y := by
+  have hsub : ball (-e) (1 / 2) ⊆ (ball (0 : E) r)ᶜ := fun y hy ↦ by
+    rw [mem_ball_iff_norm, sub_neg_eq_add] at hy
+    have := norm_sub_le (y + e) y
+    rw [add_sub_cancel_left, he] at this
+    rw [mem_compl_iff, mem_ball_zero_iff, not_lt]
+    linarith
+  refine le_trans ?_ (setIntegral_mono_set hfk (.of_forall fun y ↦ mul_nonneg (hf0 _)
+    (nlKernel_nonneg σ y)) (Filter.Eventually.of_forall hsub))
   have hT := measurePreserving_add_left (volume : Measure E) e
   have hT' := measurableEmbedding_addLeft e
   have hpre : (e + ·) ⁻¹' ball (0 : E) (1 / 2) = ball (-e) (1 / 2) := by
     rw [preimage_add_ball, zero_sub]
   rw [← hT.integrableOn_comp_preimage hT', hpre] at hf
   rw [← hT.setIntegral_preimage_emb hT', hpre, mul_comm, ← integral_mul_const]
-  refine setIntegral_mono_on (hf.mul_const _) hfk measurableSet_ball fun y hy ↦
+  refine setIntegral_mono_on (hf.mul_const _) (hfk.mono_set hsub) measurableSet_ball fun y hy ↦
     mul_le_mul_of_nonneg_left ?_ (hf0 _)
   rw [mem_ball_iff_norm, sub_neg_eq_add] at hy
   have h1 := norm_sub_le (y + e) e
@@ -383,6 +393,26 @@ private theorem le_integral_ball_neg_comp_add {σ : ℝ} (hσ0 : 0 ≤ σ) (hσ2
         Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
     _ ≤ ‖y‖ ^ (-((d : ℝ) + σ)) := Real.rpow_le_rpow_of_nonpos (by linarith) (by linarith)
         (neg_nonpos.2 (by positivity))
+
+/-- **The part away from the origin**: for `f ≥ 0` the integral of `m⁻(δ(f, x, y)) |y|^{−d−σ}` over
+`|y| ≥ r` is at least `λ ∫ f(x + y) |y|^{−d−σ} dy` up to a multiple of `f(x)`. -/
+private theorem le_integral_compl_ball_pucciMinusFn (hd : 0 < d) {lam Lam σ r : ℝ} (hσ : 0 < σ)
+    (hl : 0 ≤ lam) (hlL : lam ≤ Lam) (hr : 0 < r) {f : E → ℝ} (hf0 : ∀ z, 0 ≤ f z) {x : E}
+    (hG : IntegrableOn (fun y ↦ f (x + y) * nlKernel d σ y) (ball 0 r)ᶜ)
+    (hF : IntegrableOn (fun y ↦ pucciMinusFn lam Lam (secondDiff f x y) * nlKernel d σ y)
+      (ball 0 r)ᶜ) :
+    lam * (∫ y in (ball (0 : E) r)ᶜ, f (x + y) * nlKernel d σ y) -
+        2 * Lam * f x * (d * volume.real (ball (0 : E) 1) * r ^ (-σ) / σ) ≤
+      ∫ y in (ball (0 : E) r)ᶜ, pucciMinusFn lam Lam (secondDiff f x y) * nlKernel d σ y := by
+  have hk := integrableOn_compl_ball_kernel hd hσ hr
+  rw [← integral_compl_ball_kernel hd hσ hr, ← integral_const_mul, ← integral_const_mul,
+    ← integral_sub (hG.const_mul lam) (hk.const_mul _)]
+  refine setIntegral_mono ((hG.const_mul lam).sub (hk.const_mul _)) hF fun y ↦ ?_
+  have h : lam * f (x + y) - 2 * Lam * f x ≤ pucciMinusFn lam Lam (secondDiff f x y) := by
+    rw [secondDiff]
+    linarith [le_pucciMinusFn_sub hlL (add_nonneg (hf0 (x + y)) (hf0 (x - y)))
+      (mul_nonneg zero_le_two (hf0 x)), mul_nonneg hl (hf0 (x - y))]
+  exact le_of_eq_of_le (by ring) (mul_le_mul_of_nonneg_right h (nlKernel_nonneg σ y))
 
 variable (d) in
 /-- **The key estimate**: for `q` large and `ε` small, `𝓜⁻_σ f(e) ≥ 0` at every unit vector `e`,
@@ -452,27 +482,9 @@ theorem barrier_key (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam
   -- the singular part and the far part
   have hG : IntegrableOn (fun y ↦ f (e + y) * nlKernel d σ y) (ball 0 r)ᶜ := by
     simpa only [one_smul] using hfw.integrableOn_compl_ball hσ0.le e hr 1 abs_one
-  have hk := integrableOn_compl_ball_kernel hd hσ0 hr
-  have h2 := setIntegral_mono (f := fun y ↦
-      lam * (f (e + y) * nlKernel d σ y) - 2 * Lam * A * nlKernel d σ y)
-    ((hG.const_mul lam).sub (hk.const_mul (2 * Lam * A)))
-    hF.integrableOn fun y ↦ by
-      have h := le_pucciMinusFn_sub hlL (add_nonneg (hf0 (e + y)) (hf0 (e - y)))
-        (by positivity : (0 : ℝ) ≤ 2 * A)
-      have h' : lam * f (e + y) - 2 * Lam * A ≤ pucciMinusFn lam Lam (secondDiff f e y) := by
-        rw [secondDiff, hfe]; linarith [mul_nonneg hl.le (hf0 (e - y))]
-      exact le_of_eq_of_le (by ring) (mul_le_mul_of_nonneg_right h' (nlKernel_nonneg σ y))
-  rw [integral_sub (hG.const_mul lam) (hk.const_mul (2 * Lam * A)), integral_const_mul,
-    integral_const_mul, integral_compl_ball_kernel hd hσ0 hr] at h2
-  have hsub : ball (-e) (1 / 2) ⊆ (ball (0 : E) r)ᶜ := fun y hy ↦ by
-    rw [mem_ball_iff_norm, sub_neg_eq_add] at hy
-    have := norm_sub_le (y + e) y
-    rw [add_sub_cancel_left, he] at this
-    rw [mem_compl_iff, mem_ball_zero_iff, not_lt]
-    linarith
-  have h3 := (le_integral_ball_neg_comp_add hσ0.le hσ2.le he hf0 hfint (hG.mono_set hsub)).trans
-    (setIntegral_mono_set hG (.of_forall fun y ↦ mul_nonneg (hf0 _) (nlKernel_nonneg σ y))
-      (Filter.Eventually.of_forall hsub))
+  have h2 := le_integral_compl_ball_pucciMinusFn hd hσ0 hl.le hlL hr hf0 hG hF.integrableOn
+  rw [hfe] at h2
+  have h3 := le_integral_compl_ball_comp_add hσ0.le hσ2.le (by linarith) he hf0 hfint hG
   rw [nonlocalPucciMinus_eq, ← integral_add_compl measurableSet_ball hF]
   set I₁ := ∫ y in ball (0 : E) r,
     (lam * ((q - 1) * ⟪e, y⟫ ^ 2 / 2) - Lam * (2 * ‖y‖ ^ 2)) * nlKernel d σ y

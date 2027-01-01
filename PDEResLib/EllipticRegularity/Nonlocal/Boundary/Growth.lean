@@ -102,8 +102,8 @@ theorem isNonlocalLowerSuper_linearNonlocal (hd : 0 < d) (hσ0 : 0 < σ) (hσ : 
     (h : ∀ x ∈ Ω, linearNonlocal (fun _ ↦ k) G x ≤ f x) :
     IsNonlocalLowerSuper σ (linearNonlocal fun _ ↦ k) f Ω G := by
   have h1 := (isNonlocalUpperSub_linearNonlocal (G := fun z ↦ -G z) (f := fun z ↦ -f z) hd hσ0 hσ hl
-    hk hG.neg (fun x hx c hc' ↦ (hc x hx (-c) (neg_lt_of_neg_lt hc')).mono fun y hy ↦
-      neg_lt_of_neg_lt hy) (fun x hx ↦ by
+    hk hG.neg (continuous_neg.comp_lowerSemicontinuousOn_antitone hc fun _ _ ↦ neg_le_neg)
+      (fun x hx ↦ by
         simp only [secondDiff_neg, neg_mul]
         exact (hint x hx).neg) fun x hx ↦ by
         rw [linearNonlocal_neg]
@@ -112,11 +112,6 @@ theorem isNonlocalLowerSuper_linearNonlocal (hd : 0 < d) (hσ0 : 0 < σ) (hσ : 
   simpa only [neg_neg] using h1
 
 /-! ### The barrier -/
-
-/-- The truncated function `min(δ, 1)` keeps the assumptions. -/
-theorem lipschitzWith_min_const {δ : E → ℝ} (hL : LipschitzWith 1 δ) (M : ℝ) :
-    LipschitzWith 1 fun z ↦ min (δ z) M := by
-  simpa using hL.min_const M
 
 /-- **A supersolution near the boundary**: for `s < β < 2 s` and `ε < 2 s − β`, the function
 `W = 2 m^s − m^β`, `m = min(δ, 1)`, satisfies `L W ≤ −δ^{−ε}` where `0 < δ ≤ ρ₀` and `δ` is close to
@@ -135,7 +130,7 @@ theorem exists_boundary_supersolution (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1) (h
   obtain ⟨ρ₀, hρ₀, hρ₀1, hρ⟩ := exists_forall_mul_rpow_le hεβ hc (3 * C + 1) one_half_pos
   refine ⟨ρ₀, hρ₀, hρ₀1, fun k δ x hk hδ hL hx hxρ hH ↦ ?_⟩
   have hm : min (δ x) 1 = δ x := min_eq_left (by linarith)
-  have hLm := lipschitzWith_min_const hL 1
+  have hLm := hL.min_const 1
   obtain ⟨i1, i2, e1, e2⟩ := h k (fun z ↦ min (δ z) 1) x hk (fun z ↦ le_min (hδ z) zero_le_one) hLm
     (by simpa only [hm] using hx) (by simp only [hm]; linarith)
     (hH.min_const hκ hδ hL one_pos (by linarith))
@@ -157,10 +152,7 @@ theorem exists_boundary_supersolution (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1) (h
 theorem barrier_bounds (hs : 0 < s) (hsβ : s ≤ β) {m : ℝ} (hm : 0 ≤ m) (hm1 : m ≤ 1) :
     m ^ s ≤ 2 * m ^ s + (-1) * m ^ β ∧ 2 * m ^ s + (-1) * m ^ β ≤ 2 * m ^ s := by
   have h1 : 0 ≤ m ^ β := by positivity
-  have h2 : m ^ β ≤ m ^ s := by
-    rcases hm.eq_or_lt with rfl | h
-    · rw [Real.zero_rpow hs.ne', Real.zero_rpow (hs.trans_le hsβ).ne']
-    · exact Real.rpow_le_rpow_of_exponent_ge h hm1 hsβ
+  have h2 := Real.rpow_le_rpow_of_exponent_ge' hm hm1 hs.le hsβ
   constructor <;> linarith
 
 /-- Suitable exponents `β` and `ε` exist for every `s ∈ (0, 1)`. -/
@@ -230,29 +222,12 @@ theorem lipschitzWith_max_dist_sub (a : E) (r : ℝ) :
   simpa [sub_eq_add_neg] using
     ((LipschitzWith.dist_left a).add (LipschitzWith.const (-r))).max_const 0
 
-/-- A nearest point of the complement. -/
-theorem exists_mem_frontier_infDist_compl_eq {x : E} (hΩ : IsOpen Ω) (hx : x ∈ Ω)
-    (hne : (Ωᶜ : Set E).Nonempty) : ∃ b ∈ frontier Ω, infDist x Ωᶜ = dist x b := by
-  obtain ⟨b, hb, hxb⟩ := hΩ.isClosed_compl.exists_infDist_eq_dist hne x
-  refine ⟨b, ⟨?_, by rwa [hΩ.interior_eq]⟩, hxb⟩
-  have hpos : 0 < dist x b := dist_pos.2 fun h ↦ hb (h ▸ hx)
-  refine closure_mono (disjoint_compl_right_iff_subset.1 (hxb ▸ disjoint_ball_infDist)) ?_
-  rw [closure_ball x hpos.ne', mem_closedBall, dist_comm]
-
 /-- A set in the ball `B_R(a)` does not contain some point of the sphere of radius `R`. -/
 theorem exists_notMem_dist_eq (hd : 0 < d) {R : ℝ} (hR : 0 ≤ R) {a : E} {Ω : Set E}
     (hΩR : Ω ⊆ ball a R) : ∃ p ∉ Ω, dist p a = R := by
   have := nontrivial_euclidean hd
-  obtain ⟨e, he⟩ := exists_norm_eq E hR
-  have h1 : dist (a + e) a = R := by rw [dist_eq_norm, add_sub_cancel_left, he]
-  exact ⟨a + e, fun h ↦ (mem_ball.1 (hΩR h)).ne h1, h1⟩
-
-/-- Powers with exponent at most one: `(c t)^s ≤ c t^s` for `c ≥ 1`. -/
-theorem mul_rpow_le_mul_rpow {c t : ℝ} (hc : 1 ≤ c) (ht : 0 ≤ t) (hs1 : s ≤ 1) :
-    (c * t) ^ s ≤ c * t ^ s := by
-  rw [Real.mul_rpow (by linarith) ht]
-  gcongr
-  exact Real.rpow_le_self_of_one_le hc hs1
+  obtain ⟨p, hp⟩ := NormedSpace.sphere_nonempty (x := a).2 hR
+  exact ⟨p, fun h ↦ (mem_ball.1 (hΩR h)).ne hp, hp⟩
 
 /-- **The barrier at an exterior ball** `B_r(a)`: a supersolution in the annulus
 `r < |z − a| < r + ρ₀` which is comparable to the power `s` of the distance to the ball. -/
@@ -347,7 +322,8 @@ theorem exists_le_infDist_rpow (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1) (hl : 0 <
       (continuous_const.lowerSemicontinuous.lowerSemicontinuousOn _) hout z
   -- the exterior ball
   obtain ⟨p, hp, -⟩ := exists_notMem_dist_eq hd hR.le hΩR
-  obtain ⟨b, hb, hxb⟩ := exists_mem_frontier_infDist_compl_eq hΩ hx ⟨p, hp⟩
+  obtain ⟨b, hb, hxb⟩ := exists_mem_frontier_infDist_compl_eq_dist hx
+    (nonempty_compl.1 ⟨p, hp⟩)
   obtain ⟨a, hba, ha⟩ := hext b hb
   have hgt (z : E) (hz : z ∈ Ω) : r < dist z a := lt_dist_of_disjoint_ball hΩ hr ha hz
   obtain ⟨W, hWc, hW0, hWρ, hW2, hsuper⟩ := hW k a hk

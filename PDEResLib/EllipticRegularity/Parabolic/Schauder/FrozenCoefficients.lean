@@ -10,6 +10,10 @@ data that are Hölder continuous for the parabolic distance. The coefficients ar
 `z`, and `u` is approximated on backward cylinders with the top center `z` by a polynomial of
 parabolic degree two. The space part of the polynomial is the Taylor polynomial of `u`.
 
+The estimate at one point is proved on the sets `Q_r(z) ∩ (ℝ × W)`, for a convex open set `W` of the
+space which contains a ball of half the radius in every ball with the center in `W`. The whole space
+gives the interior estimate, and a half-space gives the estimate up to a flat lateral boundary.
+
 ## Main definitions
 
 * `IsSchauderCoeff`: elliptic coefficients with Hölder bounds for the parabolic distance, normalized
@@ -19,9 +23,11 @@ parabolic degree two. The space part of the polynomial is the Taylor polynomial 
 
 * `eq_taylor_of_parabPoly_approx`: an approximating polynomial has the coefficients `u(z)`, `Du(z)`
   and `D²u(z)`.
-* `exists_quadratic_part_sub_le_of_approx`: comparison of the quadratic parts at two points.
-* `abs_frozen_sub_le_of_gradient_variation`, `abs_frozen_sub_le`: the error made by freezing the
-  coefficients.
+* `exists_quadratic_part_sub_le_of_approx_within`: comparison of the quadratic parts at two points.
+* `abs_frozen_sub_le_of_gradient_variation`, `abs_frozen_sub_le_within`: the error made by freezing
+  the coefficients.
+* `exists_local_hessian_estimate_of_approx`: the estimate at one point relative to `W`, from the
+  approximation for constant coefficients.
 * `exists_local_hessian_estimate`: the estimate at one point, by the bounds of the derivatives.
 
 ## References
@@ -100,33 +106,78 @@ theorem cylinder_subset_cylinder_two_mul {E : Type*} [NormedAddCommGroup E] {w z
   · linarith [h1.1.1, ht.1, sq_nonneg (parabolicDist w z)]
   · linarith [mem_closedBall.1 h1.2]
 
-/-- **Comparison of the quadratic parts.** If polynomials of parabolic degree two approximate `u` on
-the cylinders with the centers `z` and `w` with the error `M (r/ρ)^{2+α}`, then their quadratic
-parts differ by at most `C M ρ^{-2} (d(w, z)/ρ)^α`, with the parabolic distance `d`. -/
-theorem exists_quadratic_part_sub_le_of_approx (d : ℕ+) (α : ℝ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (z w : ℝ × 𝔼 d) (ρ M c c' a a' : ℝ) (l l' : (𝔼 d) →L[ℝ] ℝ)
-      (B B' : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ) (u : ℝ × (𝔼 d) → ℝ), 0 < ρ → 0 ≤ M →
+/-- **Uniqueness of the approximating polynomial** relative to an open set `W` of the space: it is
+enough that the polynomial approximates `u` on `Q_r(z) ∩ (ℝ × W)` for `r ≤ σ`. -/
+theorem eq_taylor_of_parabPoly_approx_within {α : ℝ} (hα : 0 < α) {U : Set (ℝ × 𝔼 d)}
+    {W : Set (𝔼 d)} (hU : IsOpen U) (hW : IsOpen W) {u : ℝ × (𝔼 d) → ℝ} (hu : IsC21On u U)
+    {z : ℝ × 𝔼 d} {ρ σ M c a : ℝ} {l : (𝔼 d) →L[ℝ] ℝ} {B : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ} (hρ : 0 < ρ)
+    (hσ : 0 < σ) (hσρ : σ ≤ ρ) (hM : 0 ≤ M) (hz : z.2 ∈ W)
+    (hsub : closedCylinder z ρ ∩ Prod.snd ⁻¹' W ⊆ U) (hB : ∀ v v', B v v' = B v' v)
+    (h : ∀ r, 0 < r → r ≤ σ → ∀ y ∈ cylinder z r ∩ Prod.snd ⁻¹' W,
+      |u y - parabPoly z c l B a y| ≤ M * (r / ρ) ^ (2 + α)) :
+    c = u z ∧ l = spaceFDeriv u z ∧ B = spaceFDeriv (spaceFDeriv u) z := by
+  obtain ⟨ε, hε, hεW⟩ := Metric.isOpen_iff.1 hW z.2 hz
+  have hρ₁ : 0 < min ε σ := lt_min hε hσ
+  have h4 : ∀ {r}, r ≤ min ε σ → cylinder z r ⊆ cylinder z r ∩ Prod.snd ⁻¹' W :=
+    fun hr y hy ↦ ⟨hy, hεW (ball_subset_ball (hr.trans (min_le_left _ _)) hy.2)⟩
+  refine eq_taylor_of_parabPoly_approx (M := M * (min ε σ / ρ) ^ (2 + α)) hα hU hu hρ₁
+    (by positivity) ((h4 le_rfl).trans ((inter_subset_inter_left _
+      ((cylinder_subset_closedCylinder z _).trans (closedCylinder_subset_closedCylinder z hρ₁.le
+        ((min_le_right _ _).trans hσρ)))).trans hsub)) hB
+    fun r hr hrρ y hy ↦ (h r hr (hrρ.trans (min_le_right _ _)) y (h4 hrρ hy)).trans_eq ?_
+  rw [mul_assoc M, ← Real.mul_rpow (by positivity) (by positivity)]
+  congr 2
+  field_simp
+
+/-- **The quadratic part of a polynomial** of parabolic degree two is bounded by the size of the
+polynomial on `Q_r(w) ∩ (ℝ × W)`, if `W` contains a ball of half the radius in every ball with the
+center in `W`. -/
+theorem exists_quadratic_part_le_within (d : ℕ+) :
+    ∃ K : ℝ, 0 < K ∧ ∀ (W : Set (𝔼 d)) (z w : ℝ × 𝔼 d) (r X c a : ℝ) (l : (𝔼 d) →L[ℝ] ℝ)
+      (B : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ), (∀ ρ, HasInteriorBalls (1 / 2) ρ W W) → 0 < r → w.2 ∈ W →
+      (∀ v v', B v v' = B v' v) →
+      (∀ y ∈ cylinder w r ∩ Prod.snd ⁻¹' W, |parabPoly z c l B a y| ≤ X) →
+      r ^ 2 * ‖B‖ ≤ K * X := by
+  obtain ⟨K, hK, hcoeff⟩ := exists_parabPoly_coeff_le_of_ae_abs_le d
+  refine ⟨4 * K, by positivity, fun W z w r X c a l B hW hr hw hB hp ↦ ?_⟩
+  have hX : 0 ≤ X := (abs_nonneg _).trans (hp w ⟨mem_cylinder_self w hr, hw⟩)
+  obtain ⟨m, hm⟩ := hW r w.2 hw r hr le_rfl
+  have hsub : cylinder (w.1, m) (1 / 2 * r) ⊆ cylinder w r ∩ Prod.snd ⁻¹' W :=
+    fun y hy ↦ ⟨⟨⟨by nlinarith [hy.1.1, sq_nonneg r], hy.1.2⟩, (hm hy.2).1⟩, (hm hy.2).2⟩
+  have h1 := (hcoeff (w.1, m) (1 / 2 * r) X (parabPoly z c l B a (w.1, m)) a (l + B (m - z.2)) B
+    (by positivity) hX hB (ae_restrict_of_forall_mem (measurableSet_cylinder _ _) fun y hy ↦ by
+      rw [← parabPoly_eq_parabPoly hB (w.1, m)]
+      exact hp y (hsub hy))).2.2.1
+  linarith
+
+/-- **Comparison of the quadratic parts** relative to a set `W` of the space. If polynomials of
+parabolic degree two approximate `u` on `Q_r(z) ∩ (ℝ × W)` and `Q_r(w) ∩ (ℝ × W)` with the error
+`M (r/ρ)^{2+α}`, then their quadratic parts differ by at most `C M ρ^{-2} (d(w, z)/ρ)^α`. -/
+theorem exists_quadratic_part_sub_le_of_approx_within (d : ℕ+) (α : ℝ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (W : Set (𝔼 d)) (z w : ℝ × 𝔼 d) (ρ M c c' a a' : ℝ)
+      (l l' : (𝔼 d) →L[ℝ] ℝ) (B B' : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ) (u : ℝ × (𝔼 d) → ℝ),
+      (∀ ρ, HasInteriorBalls (1 / 2) ρ W W) → 0 < ρ → 0 ≤ M → w.2 ∈ W →
       (∀ v v', B v v' = B v' v) → (∀ v v', B' v v' = B' v' v) →
-      (∀ r, 0 < r → r ≤ ρ → ∀ y ∈ cylinder z r,
+      (∀ r, 0 < r → r ≤ ρ → ∀ y ∈ cylinder z r ∩ Prod.snd ⁻¹' W,
         |u y - parabPoly z c l B a y| ≤ M * (r / ρ) ^ (2 + α)) →
-      (∀ r, 0 < r → r ≤ ρ → ∀ y ∈ cylinder w r,
+      (∀ r, 0 < r → r ≤ ρ → ∀ y ∈ cylinder w r ∩ Prod.snd ⁻¹' W,
         |u y - parabPoly w c' l' B' a' y| ≤ M * (r / ρ) ^ (2 + α)) →
       w.1 ≤ z.1 → 0 < parabolicDist w z → parabolicDist w z ≤ ρ / 2 →
       ρ ^ 2 * ‖B - B'‖ ≤ C * M * (parabolicDist w z / ρ) ^ α := by
-  obtain ⟨K, hK, hcoeff⟩ := exists_parabPoly_coeff_le_of_ae_abs_le d
+  obtain ⟨K, hK, hcoeff⟩ := exists_quadratic_part_le_within d
   refine ⟨K * (2 ^ (2 + α) + 1), by positivity,
-    fun z w ρ M c c' a a' l l' B B' u hρ hM hB hB' hz hw hwz hr hrρ ↦ ?_⟩
+    fun W z w ρ M c c' a a' l l' B B' u hW hρ hM hw' hB hB' hz hw hwz hr hrρ ↦ ?_⟩
   set r := parabolicDist w z
   have hsub : cylinder w r ⊆ cylinder z (2 * r) := cylinder_subset_cylinder_two_mul hwz
-  have h1 := (hcoeff w r (M * (r / ρ) ^ (2 + α) + M * (2 * r / ρ) ^ (2 + α))
-    (parabPoly z c l B a w - c') (a - a') (l + B (w.2 - z.2) - l') (B - B') hr (by positivity)
-    (fun v v' ↦ by simp only [sub_apply, hB v v', hB' v v'])
-    (ae_restrict_of_forall_mem (measurableSet_cylinder w r) fun y hy ↦ by
-      rw [← parabPoly_sub, ← parabPoly_eq_parabPoly hB w, Pi.sub_apply, ← sub_sub_sub_cancel_left]
+  have h5 := hcoeff W w w r (M * (r / ρ) ^ (2 + α) + M * (2 * r / ρ) ^ (2 + α))
+    (parabPoly z c l B a w - c') (a - a') (l + B (w.2 - z.2) - l') (B - B') hW hr hw'
+    (fun v v' ↦ by simp only [sub_apply, hB v v', hB' v v']) fun y hy ↦ by
+      rw [← parabPoly_sub, ← parabPoly_eq_parabPoly hB w, Pi.sub_apply,
+        ← sub_sub_sub_cancel_left _ _ (u y)]
       exact (abs_sub _ _).trans (add_le_add (hw r hr (by linarith) y hy)
-        (hz (2 * r) (by positivity) (by linarith) y (hsub hy))))).2.2.1
-  rw [mul_div_assoc, Real.mul_rpow zero_le_two (by positivity)] at h1
-  exact sq_mul_le_rpow_of_sq_mul_le_rpow hr hρ (h1.trans_eq (by ring))
+        (hz (2 * r) (by positivity) (by linarith) y ⟨hsub hy.1, hy.2⟩))
+  rw [mul_div_assoc, Real.mul_rpow zero_le_two (by positivity)] at h5
+  exact sq_mul_le_rpow_of_sq_mul_le_rpow hr hρ (h5.trans_eq (by ring))
 
 /-! ### The coefficients -/
 
@@ -274,37 +325,86 @@ theorem abs_frozen_sub_le_of_gradient_variation (hα : 0 ≤ α) (hα1 : α ≤ 
     (heq z hzU) hf h0 h1 h2 hosc0' hosc1').trans_eq ?_
   ring
 
-/-- **The error of freezing the coefficients.** With `R |Du| ≤ P₁`, `R² |D²u| ≤ P₂`,
-`R² |∂ₜu| ≤ P₃` and `|u| ≤ S` on a closed cylinder with the center `z`, the function
-`∂ₜu − tr(A(z) D²u)` differs from its value at `z` by a Hölder term. -/
-theorem abs_frozen_sub_le (hα : 0 ≤ α) (hα1 : α ≤ 1) (hR : 0 < R) (hκ : 0 ≤ κ) (hρ : 0 ≤ ρ)
-    (hρR : ρ ≤ R) (hVU : closedCylinder z ρ ⊆ U)
-    (hco : IsSchauderCoeff (closedCylinder z ρ) α lam Lam κ R A b c) (hu : IsC21On u U)
-    (heq : ∀ y ∈ closedCylinder z ρ, timeDeriv u y =
+/-- The part of a closed backward cylinder over a set `W` of the space is a product. -/
+theorem closedCylinder_inter_preimage_snd {E : Type*} [NormedAddCommGroup E] (z : ℝ × E) (r : ℝ)
+    (W : Set E) : closedCylinder z r ∩ Prod.snd ⁻¹' W =
+      Icc (z.1 - r ^ 2) z.1 ×ˢ (closedBall z.2 r ∩ W) := by
+  ext y
+  exact and_assoc
+
+/-- **The variation of `Du`** relative to a convex set `W` of the space which contains a ball of
+half the radius in every ball with the center in `W`: if `|D²u| ≤ M₂` and `|∂ₜu| ≤ M₃` on
+`Q̄_r(z) ∩ (ℝ × W)`, then `|Du(y) − Du(z)| ≤ (5 M₂ + 8 M₃) d(y, z)` with the parabolic distance
+`d`. -/
+theorem IsC21On.norm_spaceFDeriv_sub_le_within {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {u : ℝ × E → ℝ} {U : Set (ℝ × E)} {W : Set E} (hu : IsC21On u U) (hW : Convex ℝ W)
+    (hW' : ∀ ρ, HasInteriorBalls (1 / 2) ρ W W) {z y : ℝ × E} {r M₂ M₃ : ℝ} (hr : 0 ≤ r)
+    (hzW : z.2 ∈ W) (hsub : closedCylinder z r ∩ Prod.snd ⁻¹' W ⊆ U)
+    (h2 : ∀ w ∈ closedCylinder z r ∩ Prod.snd ⁻¹' W, ‖spaceFDeriv (spaceFDeriv u) w‖ ≤ M₂)
+    (h3 : ∀ w ∈ closedCylinder z r ∩ Prod.snd ⁻¹' W, |timeDeriv u w| ≤ M₃)
+    (hy : y ∈ closedCylinder z r ∩ Prod.snd ⁻¹' W) :
+    ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤ (5 * M₂ + 8 * M₃) * parabolicDist y z := by
+  have hz : z ∈ closedCylinder z r ∩ Prod.snd ⁻¹' W := ⟨mem_closedCylinder_self z hr, hzW⟩
+  have hM₂ : 0 ≤ M₂ := (norm_nonneg _).trans (h2 z hz)
+  have hM₃ : 0 ≤ M₃ := (abs_nonneg _).trans (h3 z hz)
+  set d := parabolicDist y z
+  have hdr : d ≤ r := parabolicDist_le_of_mem_closedCylinder hr hy.1
+  rcases (parabolicDist_nonneg y z).eq_or_lt with h0 | h0
+  · rw [eq_of_parabolicDist_eq_zero h0.symm, sub_self, norm_zero]
+    positivity
+  obtain ⟨m, hm⟩ := hW' d z.2 hzW d h0 le_rfl
+  rw [closedCylinder_inter_preimage_snd] at hsub h2 h3 hy hz
+  refine (hu.norm_spaceFDeriv_sub_le_of_closedBall (convex_Icc _ _)
+    ((convex_closedBall z.2 r).inter hW) hsub h2 h3 hy hz (ρ := d / 4) (by positivity)
+    ((closedBall_subset_ball (by linarith)).trans (hm.trans (inter_subset_inter_left _
+      (ball_subset_closedBall.trans (closedBall_subset_closedBall hdr)))))).trans ?_
+  have h4 : 2 * (M₃ * |y.1 - z.1|) / (d / 4) ≤ 2 * (M₃ * d ^ 2) / (d / 4) := by
+    gcongr
+    exact abs_sub_le_sq_parabolicDist y z
+  have h5 : 2 * (M₃ * d ^ 2) / (d / 4) = 8 * M₃ * d := by field_simp; ring
+  have h6 : dist z.2 m ≤ d := (mem_ball'.1 (hm (mem_ball_self (by positivity))).1).le
+  have h7 : ‖y.2 - m‖ + ‖z.2 - m‖ ≤ 3 * d := by
+    rw [← dist_eq_norm, ← dist_eq_norm]
+    linarith [dist_triangle y.2 z.2 m, show dist y.2 z.2 ≤ d from le_max_right _ _]
+  linarith [mul_le_mul_of_nonneg_left h7 hM₂, mul_nonneg hM₂ h0.le]
+
+/-- **The error of freezing the coefficients** on `Q̄_ρ(z) ∩ (ℝ × W)`, for a convex set `W` of the
+space which contains a ball of half the radius in every ball with the center in `W`. -/
+theorem abs_frozen_sub_le_within {W : Set (𝔼 d)} (hW : Convex ℝ W)
+    (hW' : ∀ ρ, HasInteriorBalls (1 / 2) ρ W W) (hα : 0 ≤ α) (hα1 : α ≤ 1) (hR : 0 < R)
+    (hκ : 0 ≤ κ) (hρ : 0 ≤ ρ) (hρR : ρ ≤ R) (hzW : z.2 ∈ W)
+    (hVU : closedCylinder z ρ ∩ Prod.snd ⁻¹' W ⊆ U)
+    (hco : IsSchauderCoeff (closedCylinder z ρ ∩ Prod.snd ⁻¹' W) α lam Lam κ R A b c)
+    (hu : IsC21On u U)
+    (heq : ∀ y ∈ closedCylinder z ρ ∩ Prod.snd ⁻¹' W, timeDeriv u y =
       hessianTrace (A y) (spaceFDeriv (spaceFDeriv u) y) + spaceFDeriv u y (b y) + c y * u y + f y)
-    (hf : ∀ y ∈ closedCylinder z ρ, R ^ 2 * |f y - f z| ≤ Φ * (parabolicDist y z / R) ^ α)
-    (h0 : ∀ y ∈ closedCylinder z ρ, |u y| ≤ S)
-    (h1 : ∀ y ∈ closedCylinder z ρ, R * ‖spaceFDeriv u y‖ ≤ P₁)
-    (h2 : ∀ y ∈ closedCylinder z ρ, R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ P₂)
-    (h3 : ∀ y ∈ closedCylinder z ρ, R ^ 2 * |timeDeriv u y| ≤ P₃) {y : ℝ × 𝔼 d}
-    (hy : y ∈ closedCylinder z ρ) :
+    (hf : ∀ y ∈ closedCylinder z ρ ∩ Prod.snd ⁻¹' W,
+      R ^ 2 * |f y - f z| ≤ Φ * (parabolicDist y z / R) ^ α)
+    (h0 : ∀ y ∈ closedCylinder z ρ ∩ Prod.snd ⁻¹' W, |u y| ≤ S)
+    (h1 : ∀ y ∈ closedCylinder z ρ ∩ Prod.snd ⁻¹' W, R * ‖spaceFDeriv u y‖ ≤ P₁)
+    (h2 : ∀ y ∈ closedCylinder z ρ ∩ Prod.snd ⁻¹' W,
+      R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ P₂)
+    (h3 : ∀ y ∈ closedCylinder z ρ ∩ Prod.snd ⁻¹' W, R ^ 2 * |timeDeriv u y| ≤ P₃) {y : ℝ × 𝔼 d}
+    (hy : y ∈ closedCylinder z ρ ∩ Prod.snd ⁻¹' W) :
     R ^ 2 * |(timeDeriv u y - hessianTrace (A z) (spaceFDeriv (spaceFDeriv u) y)) -
       (timeDeriv u z - hessianTrace (A z) (spaceFDeriv (spaceFDeriv u) z))| ≤
-        (Φ + 2 * κ * P₁ + κ * S + (d + 3) * κ * P₂ + 3 * κ * P₃) *
+        (Φ + 2 * κ * P₁ + κ * S + (d + 5) * κ * P₂ + 9 * κ * P₃) *
           (parabolicDist y z / R) ^ α := by
-  have hz := mem_closedCylinder_self z hρ
+  set V := closedCylinder z ρ ∩ Prod.snd ⁻¹' W with hV
+  have hz : z ∈ V := ⟨mem_closedCylinder_self z hρ, hzW⟩
   have hP₃ : 0 ≤ P₃ := (by positivity : (0 : ℝ) ≤ R ^ 2 * |timeDeriv u z|).trans (h3 z hz)
-  have h1' : ∀ w ∈ closedCylinder z ρ, ‖spaceFDeriv u w‖ ≤ P₁ / R := fun w hw ↦
-    (le_div_iff₀' hR).2 (h1 w hw)
-  have h2' : ∀ w ∈ closedCylinder z ρ, ‖spaceFDeriv (spaceFDeriv u) w‖ ≤ P₂ / R ^ 2 := fun w hw ↦
+  have h1' : ∀ w ∈ V, ‖spaceFDeriv u w‖ ≤ P₁ / R := fun w hw ↦ (le_div_iff₀' hR).2 (h1 w hw)
+  have h2' : ∀ w ∈ V, ‖spaceFDeriv (spaceFDeriv u) w‖ ≤ P₂ / R ^ 2 := fun w hw ↦
     (le_div_iff₀' (by positivity)).2 (h2 w hw)
-  have h3' : ∀ w ∈ closedCylinder z ρ, ‖timeDeriv u w‖ ≤ P₃ / R ^ 2 := fun w hw ↦
+  have h3' : ∀ w ∈ V, |timeDeriv u w| ≤ P₃ / R ^ 2 := fun w hw ↦
     (le_div_iff₀' (by positivity)).2 (h3 w hw)
-  refine (abs_frozen_sub_le_of_gradient_variation hα hα1 hR hκ hP₃ (m := 3) (n := 2) (by norm_num)
+  have hosc0 : |u y - u z| ≤ P₃ / R ^ 2 * |y.1 - z.1| + P₁ / R * dist y.2 z.2 := by
+    rw [hV, closedCylinder_inter_preimage_snd] at hy hz h1' h3' hVU
+    exact hu.norm_sub_le (convex_Icc _ _) ((convex_closedBall z.2 ρ).inter hW) hVU h1' h3' hy hz
+  refine (abs_frozen_sub_le_of_gradient_variation hα hα1 hR hκ hP₃ (m := 5) (n := 8) (by norm_num)
     (by norm_num) hy hz hco heq (hf y hy) (h0 z hz) (h1 y hy) (h2 y hy)
-    ((parabolicDist_le_of_mem_closedCylinder hρ hy).trans hρR)
-    (hu.norm_sub_le (convex_Icc _ _) (convex_closedBall _ _) hVU h1' h3' hy hz)
-    (hu.norm_spaceFDeriv_sub_le hρ hVU h2' h3' hy)).trans_eq ?_
+    ((parabolicDist_le_of_mem_closedCylinder hρ hy.1).trans hρR) hosc0
+    (hu.norm_spaceFDeriv_sub_le_within hW hW' hρ hzW hVU h2' h3' hy)).trans_eq ?_
   ring
 
 /-- **The size of the frozen data.** With `Q = S + Φ + σ² P₁ + σ^{2+α} P₂`, the constants in the
@@ -420,20 +520,87 @@ theorem le_mul_rpow_of_sq_mul_le {σ M p r x : ℝ} (hσ : 0 < σ) (hR : 0 < R) 
     ← div_rpow_eq_mul_div_mul_rpow hσ hR (hp.trans hpr), mul_comm _ M]
   exact h.trans (by gcongr)
 
-/-- The quadratic part of an approximating polynomial is bounded by the sizes of the function and of
-the error. -/
-private theorem exists_quadratic_part_le_of_approx (d : ℕ+) :
-    ∃ K : ℝ, 0 < K ∧ ∀ (z : ℝ × 𝔼 d) (r S N c a : ℝ) (l : (𝔼 d) →L[ℝ] ℝ)
-      (B : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ) (u : ℝ × (𝔼 d) → ℝ), 0 < r → (∀ v v', B v v' = B v' v) →
-      (∀ y ∈ cylinder z r, |u y| ≤ S) → (∀ y ∈ cylinder z r, |u y - parabPoly z c l B a y| ≤ N) →
-      r ^ 2 * ‖B‖ ≤ K * (S + N) := by
-  obtain ⟨K, hK, h⟩ := exists_parabPoly_coeff_le_of_ae_abs_le d
-  refine ⟨K, hK, fun z r S N c a l B u hr hB h0 h1 ↦ ?_⟩
-  have h2 : ∀ y ∈ cylinder z r, |parabPoly z c l B a y| ≤ S + N := fun y hy ↦ by
-    rw [← sub_sub_cancel (u y) (parabPoly _ _ _ _ _ _)]
-    exact (abs_sub _ _).trans (add_le_add (h0 y hy) (h1 y hy))
-  exact (h z r _ c a l B hr ((abs_nonneg _).trans (h2 z (mem_cylinder_self z hr))) hB
-    (ae_restrict_of_forall_mem (measurableSet_cylinder z r) h2)).2.2.1
+/-- **The estimate at one point from the approximation for constant coefficients.** Let `W` be a
+convex open set of the space which contains a ball of half the radius in every ball with the center
+in `W`. If a polynomial of parabolic degree two approximates `u` on `Q_r(z) ∩ (ℝ × W)` as for a
+solution with the constant matrix `A(z)`, then the polynomial with the coefficients `u(z)`, `Du(z)`,
+`D²u(z)` has the same approximation property, with a size which contains the second derivatives only
+with the factor `σ^{2+α}`. -/
+theorem exists_local_hessian_estimate_of_approx (d : ℕ+) {α σ₀ C₁ Lam κ : ℝ} (hα : 0 < α)
+    (hα1 : α < 1) (hσ₀ : 0 < σ₀) (hσ₀1 : σ₀ ≤ 1) (hC₁ : 0 < C₁) (hκ : 0 ≤ κ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (W : Set (𝔼 d)) (U : Set (ℝ × 𝔼 d)) (z : ℝ × 𝔼 d)
+      (R σ Φ S P₁ P₂ lam : ℝ) (A : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b : ℝ × (𝔼 d) → 𝔼 d)
+      (c f u : ℝ × (𝔼 d) → ℝ), Convex ℝ W → (∀ ρ, HasInteriorBalls (1 / 2) ρ W W) → IsOpen W →
+      IsOpen U → closedCylinder z (σ * R) ∩ Prod.snd ⁻¹' W ⊆ U → z.2 ∈ W → 0 < R → 0 < σ → σ ≤ 1 →
+      IsSchauderCoeff (closedCylinder z (σ * R) ∩ Prod.snd ⁻¹' W) α lam Lam κ R A b c →
+      IsC21On u U →
+      (∀ y ∈ closedCylinder z (σ * R) ∩ Prod.snd ⁻¹' W, timeDeriv u y =
+        hessianTrace (A y) (spaceFDeriv (spaceFDeriv u) y) + spaceFDeriv u y (b y) + c y * u y +
+          f y) →
+      (∀ y ∈ closedCylinder z (σ * R) ∩ Prod.snd ⁻¹' W, R ^ 2 * |f y| ≤ Φ) →
+      (∀ y ∈ closedCylinder z (σ * R) ∩ Prod.snd ⁻¹' W,
+        R ^ 2 * |f y - f z| ≤ Φ * (parabolicDist y z / R) ^ α) →
+      (∀ y ∈ closedCylinder z (σ * R) ∩ Prod.snd ⁻¹' W, |u y| ≤ S) →
+      (∀ y ∈ closedCylinder z (σ * R) ∩ Prod.snd ⁻¹' W, R * ‖spaceFDeriv u y‖ ≤ P₁) →
+      (∀ y ∈ closedCylinder z (σ * R) ∩ Prod.snd ⁻¹' W,
+        R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ P₂) →
+      (∀ G : ℝ × (𝔼 d) → ℝ,
+        (G = fun y ↦ timeDeriv u y - hessianTrace (A z) (spaceFDeriv (spaceFDeriv u) y)) →
+        ∀ M : ℝ, 0 ≤ M → 0 ≤ S →
+        (∀ y ∈ closedCylinder z (σ * R) ∩ Prod.snd ⁻¹' W,
+          |G y - G z| ≤ M * (parabolicDist y z / (σ * R)) ^ α) →
+        ∃ c₀ l B a, (∀ v v', B v v' = B v' v) ∧ ∀ r, 0 < r → r ≤ σ₀ * (σ * R) →
+          ∀ y ∈ cylinder z r ∩ Prod.snd ⁻¹' W, |u y - parabPoly z c₀ l B a y| ≤
+            C₁ * (S + (σ * R) ^ 2 * |G z| + (σ * R) ^ 2 * M) * (r / (σ * R)) ^ (2 + α)) →
+      σ ^ 2 * (R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) z‖) ≤
+        C * (S + Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂) ∧
+      ∃ a, ∀ r, 0 < r → r ≤ σ₀ * (σ * R) → ∀ y ∈ cylinder z r ∩ Prod.snd ⁻¹' W,
+        |u y - parabPoly z (u z) (spaceFDeriv u z) (spaceFDeriv (spaceFDeriv u) z) a y| ≤
+          C * (S + Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂) * (r / (σ * R)) ^ (2 + α) := by
+  obtain ⟨K, hK, hcoeff⟩ := exists_quadratic_part_le_within d
+  set K₂ := 2 + κ + (1 + (d + 8) * κ + 9 * κ * (d * max Lam 0 + 2 * κ + 1)) with hK₂
+  have hK₂0 : 0 < K₂ := by positivity
+  refine ⟨C₁ * K₂ + K * (1 + C₁ * K₂) / σ₀ ^ 2, by positivity,
+    fun W U z R σ Φ S P₁ P₂ lam A b c f u hW hW' hWo hU hsub hzW hR hσ hσ1 hco hu heq hf0 hf h0 h1
+      h2 happ ↦ ?_⟩
+  have hρ0 : 0 < σ * R := by positivity
+  have hρR : σ * R ≤ R := mul_le_of_le_one_left hR.le hσ1
+  have hz : z ∈ closedCylinder z (σ * R) ∩ Prod.snd ⁻¹' W := ⟨mem_closedCylinder_self z hρ0.le, hzW⟩
+  obtain ⟨M', hM'⟩ : ∃ M', M' = Φ + 2 * κ * P₁ + κ * S + (d + 5) * κ * P₂ +
+    9 * κ * (d * max Lam 0 * P₂ + κ * P₁ + κ * S + Φ) := ⟨_, rfl⟩
+  obtain ⟨hS, hSQ, hM'0, h3, hN⟩ := frozen_data_bounds hα hκ hR hσ hσ1 (by norm_num) le_rfl
+    (by norm_num) le_rfl hz hco heq hf0 h0 h1 h2 rfl hM'
+  set Q := S + Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂ with hQ
+  have hQ0 : 0 ≤ Q := hS.trans hSQ
+  obtain ⟨c₀, l₀, B₀, a₀, hB₀, hp⟩ := happ _ rfl (σ ^ α * M' / R ^ 2) (by positivity) hS
+    fun y hy ↦ le_mul_rpow_of_sq_mul_le hσ hR hα.le hM'0 (parabolicDist_nonneg y z) le_rfl
+      (hM' ▸ abs_frozen_sub_le_within hW hW' hα.le hα1.le hR hκ hρ0.le hρR hzW hsub hco hu heq hf h0
+        h1 h2 h3 hy)
+  have hp' : ∀ r, 0 < r → r ≤ σ₀ * (σ * R) → ∀ y ∈ cylinder z r ∩ Prod.snd ⁻¹' W,
+      |u y - parabPoly z c₀ l₀ B₀ a₀ y| ≤ C₁ * K₂ * Q * (r / (σ * R)) ^ (2 + α) :=
+    fun r hr hrρ y hy ↦ by
+      refine (hp r hr hrρ y hy).trans ?_
+      rw [mul_assoc C₁ K₂]
+      gcongr
+  have hσρ : 0 < σ₀ * (σ * R) := by positivity
+  have hσρ1 : σ₀ * (σ * R) ≤ σ * R := mul_le_of_le_one_left hρ0.le hσ₀1
+  obtain ⟨rfl, rfl, rfl⟩ := eq_taylor_of_parabPoly_approx_within hα hU hWo hu hρ0 hσρ hσρ1
+    (by positivity) hzW hsub hB₀ hp'
+  refine ⟨?_, a₀, fun r hr hrρ y hy ↦ (hp' r hr hrρ y hy).trans ?_⟩
+  · have h7 := hcoeff W z z (σ₀ * (σ * R)) (S + C₁ * K₂ * Q) _ a₀ _ _ hW' hσρ hzW hB₀ fun y hy ↦ by
+      have h5 := (hp' _ hσρ le_rfl y hy).trans (mul_le_of_le_one_right (by positivity)
+        (Real.rpow_le_one (by positivity) ((div_le_one hρ0).2 hσρ1) (by positivity)))
+      exact (norm_le_norm_add_norm_sub (u y) _).trans (add_le_add (h0 y
+        ⟨closedCylinder_subset_closedCylinder z hσρ.le hσρ1
+          (cylinder_subset_closedCylinder z _ hy.1), hy.2⟩) h5)
+    calc _ = (σ₀ * (σ * R)) ^ 2 * ‖spaceFDeriv (spaceFDeriv u) z‖ / σ₀ ^ 2 := by field_simp
+      _ ≤ K * (Q + C₁ * K₂ * Q) / σ₀ ^ 2 := by
+          refine div_le_div_of_nonneg_right (h7.trans ?_) (sq_nonneg σ₀)
+          gcongr
+      _ ≤ K * (Q + C₁ * K₂ * Q) / σ₀ ^ 2 + C₁ * K₂ * Q := le_add_of_nonneg_right (by positivity)
+      _ = _ := by ring
+  · gcongr
+    exact le_add_of_nonneg_right (by positivity)
 
 /-- **The estimate at one point.** Let `|u| ≤ S`, `R |Du| ≤ P₁` and `R² |D²u| ≤ P₂` on the closed
 cylinder with the center `z` and the radius `σR`, `σ ≤ 1`. Then a polynomial of parabolic degree two
@@ -460,59 +627,37 @@ theorem exists_local_hessian_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1
         |u y - parabPoly z (u z) (spaceFDeriv u z) (spaceFDeriv (spaceFDeriv u) z) a y| ≤
           C * (S + Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂) * (r / (σ * R)) ^ (2 + α) := by
   obtain ⟨C₁, hC₁, happ⟩ := exists_parabolic_approximation d hα hα1 hlam Lam
-  obtain ⟨K, hK, hcoeff⟩ := exists_quadratic_part_le_of_approx d
-  set K₂ := 2 + κ + (1 + (d + 8) * κ + 9 * κ * (d * max Lam 0 + 2 * κ + 1)) with hK₂
-  have hK₂0 : 0 < K₂ := by positivity
-  refine ⟨C₁ * K₂ + K * (1 + C₁ * K₂), by positivity,
-    fun U z R σ Φ S P₁ P₂ A b c f u hU hsub hR hσ hσ1 hco hu heq hf0 hf h0 h1 h2 ↦ ?_⟩
+  obtain ⟨C, hC, h⟩ := exists_local_hessian_estimate_of_approx d (Lam := Lam) hα hα1 one_pos le_rfl
+    hC₁ hκ
+  refine ⟨C, hC, fun U z R σ Φ S P₁ P₂ A b c f u hU hsub hR hσ hσ1 hco hu heq hf0 hf h0 h1 h2 ↦ ?_⟩
+  have key := h univ U z R σ Φ S P₁ P₂ lam A b c f u
+  simp only [preimage_univ, inter_univ, one_mul] at key
+  refine key convex_univ hasInteriorBalls_half_univ isOpen_univ hU hsub (mem_univ _) hR hσ hσ1 hco
+    hu heq hf0 hf h0 h1 h2 fun G hG M hM hS hosc ↦ ?_
+  subst hG
   have hρ0 : 0 < σ * R := by positivity
-  have hρR : σ * R ≤ R := mul_le_of_le_one_left hR.le hσ1
-  have hz : z ∈ closedCylinder z (σ * R) := mem_closedCylinder_self z hρ0.le
+  have hz := mem_closedCylinder_self z hρ0.le
   have hcc := cylinder_subset_closedCylinder z (σ * R)
   have hcU := hcc.trans hsub
-  obtain ⟨M', hM'⟩ : ∃ M', M' = Φ + 2 * κ * P₁ + κ * S + (d + 3) * κ * P₂ +
-    3 * κ * (d * max Lam 0 * P₂ + κ * P₁ + κ * S + Φ) := ⟨_, rfl⟩
-  obtain ⟨hS, hSQ, hM'0, h3, hN⟩ := frozen_data_bounds hα hκ hR hσ hσ1 (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) hz hco heq hf0 h0 h1 h2 rfl hM'
-  set Q := S + Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂ with hQ
-  have hQ0 : 0 ≤ Q := hS.trans hSQ
-  set G := fun y ↦ timeDeriv u y - hessianTrace (A z) (spaceFDeriv (spaceFDeriv u) y) with hG
-  -- the frozen equation
-  have hosc : ∀ r, 0 < r → r ≤ σ * R → ∀ᵐ y ∂volume.restrict (cylinder z r),
-      |G y - G z| ≤ σ ^ α * M' / R ^ 2 * (r / (σ * R)) ^ α := fun r hr hrρ ↦
-    ae_restrict_of_forall_mem (measurableSet_cylinder z r) fun y hy ↦ by
-      have hy' := cylinder_subset_closedCylinder z r hy
-      exact le_mul_rpow_of_sq_mul_le hσ hR hα.le hM'0 (parabolicDist_nonneg y z)
-        (parabolicDist_le_of_mem_closedCylinder hr.le hy') (hM' ▸ abs_frozen_sub_le hα.le hα1.le hR
-          hκ hρ0.le hρR hsub hco hu heq hf h0 h1 h2 h3
-            (closedCylinder_subset_closedCylinder z hr.le hrρ hy'))
   have hsol := hu.isWeakSolution (T₀ := z.1 - (σ * R) ^ 2) (T₁ := z.1) (Ω := openBall z.2 (σ * R))
     hU (A z) isBounded_ball ((Set.prod_mono Subset.rfl closure_ball_subset_closedBall).trans hsub)
-  obtain ⟨c₀, l₀, B₀, a₀, hB₀, hp⟩ := happ z (σ * R) (G z) (σ ^ α * M' / R ^ 2) S (A z) G u _ hρ0
-    (by positivity) hS (hco.lower z hz) (hco.upper z hz) hsol
+  obtain ⟨c₀, l₀, B₀, a₀, hB₀, hp⟩ := happ z (σ * R) _ M S (A z) _ u _ hρ0 hM hS (hco.lower z hz)
+    (hco.upper z hz) hsol
     (((hu.continuousOn_timeDeriv_sub_hessianTrace (A z)).mono hcU).aestronglyMeasurable
-      (measurableSet_cylinder z _)) hosc
-    (ae_restrict_of_forall_mem (measurableSet_cylinder z _) fun y hy ↦ h0 y (hcc hy))
-  have hp' : ∀ r, 0 < r → r ≤ σ * R → ∀ y ∈ cylinder z r,
-      |u y - parabPoly z c₀ l₀ B₀ a₀ y| ≤ C₁ * K₂ * Q * (r / (σ * R)) ^ (2 + α) :=
-    fun r hr hrρ ↦ by
-      have hcr : ContinuousOn (u - parabPoly z c₀ l₀ B₀ a₀) (cylinder z r) :=
-        (hu.continuousOn.mono ((cylinder_subset_cylinder z hr.le hrρ).trans hcU)).sub
-          continuous_parabPoly.continuousOn
-      refine forall_abs_le_of_ae hr hcr ((eLpNorm_top_avgMeasure_le_iff hr (by positivity)
-        (hcr.aestronglyMeasurable (measurableSet_cylinder z r))).1
-          ((hp r hr hrρ).trans (ENNReal.ofReal_le_ofReal ?_)))
-      rw [mul_assoc C₁ K₂]
+      (measurableSet_cylinder z _))
+    (fun r hr hrρ ↦ ae_restrict_of_forall_mem (measurableSet_cylinder z r) fun y hy ↦ by
+      have hy' := cylinder_subset_closedCylinder z r hy
+      refine (hosc y (closedCylinder_subset_closedCylinder z hr.le hrρ hy')).trans ?_
+      have := parabolicDist_nonneg y z
       gcongr
-  obtain ⟨rfl, rfl, rfl⟩ := eq_taylor_of_parabPoly_approx hα hU hu hρ0 (by positivity) hcU hB₀ hp'
-  refine ⟨?_, a₀, fun r hr hrρ y hy ↦ (hp' r hr hrρ y hy).trans ?_⟩
-  · have h5 := hcoeff z (σ * R) S (C₁ * K₂ * Q) _ a₀ _ _ u hρ0 hB₀ (fun y hy ↦ h0 y (hcc hy))
-      (by simpa [div_self hρ0.ne'] using hp' _ hρ0 le_rfl)
-    have h6 : 0 ≤ C₁ * K₂ * Q := by positivity
-    rw [mul_pow, mul_assoc] at h5
-    linarith [mul_le_mul_of_nonneg_left hSQ hK.le]
-  · gcongr
-    exact le_add_of_nonneg_right (by positivity)
+      exact parabolicDist_le_of_mem_closedCylinder hr.le hy')
+    (ae_restrict_of_forall_mem (measurableSet_cylinder z _) fun y hy ↦ h0 y (hcc hy))
+  refine ⟨c₀, l₀, B₀, a₀, hB₀, fun r hr hrρ ↦ ?_⟩
+  have hcr : ContinuousOn (u - parabPoly z c₀ l₀ B₀ a₀) (cylinder z r) :=
+    (hu.continuousOn.mono ((cylinder_subset_cylinder z hr.le hrρ).trans hcU)).sub
+      continuous_parabPoly.continuousOn
+  exact forall_abs_le_of_ae hr hcr ((eLpNorm_top_avgMeasure_le_iff hr (by positivity)
+    (hcr.aestronglyMeasurable (measurableSet_cylinder z r))).1 (hp r hr hrρ))
 
 end Freezing
 

@@ -13,10 +13,19 @@ half the radius, up to the top, with a bound by the maximum of `|u|` and the Hö
 The error made by freezing the coefficients contains `|D²u|`, which is absorbed with a weight that
 vanishes at the bottom and the lateral boundary. No a priori Hölder bound of `D²u` is assumed.
 
+The steps after the estimate at one point are proved relative to a convex set `W` of the space, and
+are also used for half-spaces, where they give the estimates up to a flat lateral boundary.
+
+## Main definitions
+
+* `HasHessianEstimate`: the estimate at one point, relative to a set `W` of the space.
+
 ## Main results
 
 * `le_of_local_absorption_cylinder`: absorption with a weight on backward cylinders.
-
+* `HasHessianEstimate.exists_bound`, `exists_derivative_bounds_of_hessian_bound`,
+  `HasHessianEstimate.exists_holder_estimate`: the bounds of the derivatives and the Hölder estimate
+  from the estimate at every point.
 * `exists_hessian_bound`: the interior bound of the second derivatives.
 * `exists_derivative_bounds`: the interior bounds of all derivatives.
 * `hessian_timeDeriv_sub_le_of_near`, `exists_holder_estimate_of_near`: the Hölder bounds of `D²u`
@@ -101,17 +110,19 @@ theorem IsC21On.norm_spaceFDeriv_le {E F : Type*} [NormedAddCommGroup E] [Normed
     (fun x hx ↦ hu.differentiableAt_space (y.1, x) (hsub x hx))
     (fun x hx ↦ hu.differentiableAt_spaceFDeriv (y.1, x) (hsub x hx)) h0 h2
 
-/-- **Interpolation** for the spatial gradient at the scale `δ`: if `|u| ≤ S` and `δ² |D²u| ≤ P` on
-the ball with the radius `τ δ` in a time slice, then `δ |Du| ≤ 2S/τ + τ P` at the center. -/
-theorem IsC21On.mul_norm_spaceFDeriv_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {u : ℝ × E → ℝ} {U : Set (ℝ × E)} (hu : IsC21On u U) (hU : IsOpen U) {y : ℝ × E}
-    {τ δ S P : ℝ} (hτ : 0 < τ) (hδ : 0 < δ) (hsub : ∀ x ∈ closedBall y.2 (τ * δ), (y.1, x) ∈ U)
-    (h0 : ∀ x ∈ closedBall y.2 (τ * δ), |u (y.1, x)| ≤ S)
-    (h2 : ∀ x ∈ closedBall y.2 (τ * δ),
+/-- **Interpolation** for the spatial gradient at the scale `δ`, relative to a convex set `W` of the
+space which contains a ball of half the radius in every ball with the center in `W`. -/
+theorem IsC21On.mul_norm_spaceFDeriv_le_within {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {u : ℝ × E → ℝ} {U : Set (ℝ × E)} {W : Set E} (hu : IsC21On u U) (hW : Convex ℝ W)
+    (hW' : ∀ ρ, HasInteriorBalls (1 / 2) ρ W W) {y : ℝ × E} {τ δ S P : ℝ} (hτ : 0 < τ) (hδ : 0 < δ)
+    (hy : y.2 ∈ W) (hsub : ∀ x ∈ closedBall y.2 (τ * δ) ∩ W, (y.1, x) ∈ U)
+    (h0 : ∀ x ∈ closedBall y.2 (τ * δ) ∩ W, |u (y.1, x)| ≤ S)
+    (h2 : ∀ x ∈ closedBall y.2 (τ * δ) ∩ W,
       δ ^ 2 * ‖spaceFDeriv (spaceFDeriv u) (y.1, x)‖ ≤ P) :
-    δ * ‖spaceFDeriv u y‖ ≤ 2 * S / τ + τ * P :=
-  mul_norm_fderiv_le_of_closedBall (hu.contDiffOn_slice hU y.1) (hU.preimage (by fun_prop)) hτ hδ
-    hsub h0 h2
+    δ * ‖spaceFDeriv u y‖ ≤ 8 * S / τ + 2 * τ * P :=
+  mul_norm_fderiv_le_within (u := fun x ↦ u (y.1, x)) hW hW' hτ hδ hy
+    (fun x hx ↦ hu.differentiableAt_space (y.1, x) (hsub x hx))
+    (fun x hx ↦ hu.differentiableAt_spaceFDeriv (y.1, x) (hsub x hx)) h0 h2
 
 /-- A ball in the time slice of a point of a closed cylinder lies in a larger closed cylinder. -/
 theorem mk_mem_closedCylinder_of_mem_closedBall {E : Type*} [NormedAddCommGroup E] {z y : ℝ × E}
@@ -162,6 +173,102 @@ theorem le_of_local_absorption_cylinder {E : Type*} [NormedAddCommGroup E] {V : 
         ⟨parabolicDist_le_of_mem_closedCylinder hδ.le hy.1, hy.1.1.2.trans hzc.1.1.2, hy.2⟩
   exact fun z hz ↦ key z (hball V ▸ hz)
 
+/-- **The estimate at one point** `z`, relative to a set `W` of the space: for all `σ ≤ 1`, bounds
+`P₁` of `R |Du|` and `P₂` of `R² |D²u|` on `Q̄_{σR}(z) ∩ (ℝ × W)` give a bound of `D²u(z)` and the
+approximation of `u` by a polynomial of parabolic degree two with the coefficients `u(z)`, `Du(z)`,
+`D²u(z)`, with an error of the order `2 + α`. The size on the right side contains `P₂` only with the
+factor `σ^{2+α}`, so that this term can be absorbed. -/
+def HasHessianEstimate (W : Set (𝔼 d)) (α Φ S σ₀ C R : ℝ) (u : ℝ × (𝔼 d) → ℝ) (z : ℝ × 𝔼 d) :
+    Prop :=
+  ∀ σ P₁ P₂ : ℝ, 0 < σ → σ ≤ 1 →
+    (∀ y ∈ closedCylinder z (σ * R) ∩ Prod.snd ⁻¹' W, R * ‖spaceFDeriv u y‖ ≤ P₁) →
+    (∀ y ∈ closedCylinder z (σ * R) ∩ Prod.snd ⁻¹' W,
+      R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ P₂) →
+    σ ^ 2 * (R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) z‖) ≤
+      C * (S + Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂) ∧
+    ∃ a, ∀ r, 0 < r → r ≤ σ₀ * (σ * R) → ∀ y ∈ cylinder z r ∩ Prod.snd ⁻¹' W,
+      |u y - parabPoly z (u z) (spaceFDeriv u z) (spaceFDeriv (spaceFDeriv u) z) a y| ≤
+        C * (S + Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂) * (r / (σ * R)) ^ (2 + α)
+
+/-- **The absorption estimate.** For every `θ > 0` the estimate at one point gives
+`R² |D²u(z)| ≤ C (S + Φ) + θ R² sup |D²u|`, where the supremum is over `Q̄_R(z) ∩ (ℝ × W)` and
+`|u| ≤ S` on this set. -/
+theorem HasHessianEstimate.exists_absorption (d : ℕ+) {α θ σ₀ C₁ : ℝ} (hα : 0 < α) (hC₁ : 0 < C₁)
+    (hθ : 0 < θ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (W : Set (𝔼 d)) (U : Set (ℝ × 𝔼 d)) (z : ℝ × 𝔼 d) (R Φ S P : ℝ)
+      (u : ℝ × (𝔼 d) → ℝ), Convex ℝ W → (∀ ρ, HasInteriorBalls (1 / 2) ρ W W) →
+      closedCylinder z R ∩ Prod.snd ⁻¹' W ⊆ U → z.2 ∈ W → 0 < R → 0 ≤ Φ → IsC21On u U →
+      HasHessianEstimate W α Φ S σ₀ C₁ R u z →
+      (∀ y ∈ closedCylinder z R ∩ Prod.snd ⁻¹' W, |u y| ≤ S) →
+      (∀ y ∈ closedCylinder z R ∩ Prod.snd ⁻¹' W, ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ P) →
+      R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) z‖ ≤ C * (S + Φ) + θ * (R ^ 2 * P) := by
+  obtain ⟨τ, σ, C, hτ, hτ1, hσ, hσ1, hC, habs⟩ := exists_absorption_scale hα hC₁ hθ
+  refine ⟨C, hC, fun W U z R Φ S P u hW hW' hsub hz hR hΦ hu hloc h0 h2 ↦ ?_⟩
+  have hzV : z ∈ closedCylinder z R ∩ Prod.snd ⁻¹' W := ⟨mem_closedCylinder_self z hR.le, hz⟩
+  have hP : 0 ≤ P := (norm_nonneg (spaceFDeriv (spaceFDeriv u) z)).trans (h2 z hzV)
+  have hσR : σ * R ≤ R := mul_le_of_le_one_left hR.le (by linarith)
+  have h2' : ∀ y ∈ closedCylinder z R ∩ Prod.snd ⁻¹' W,
+      R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ R ^ 2 * P :=
+    fun y hy ↦ mul_le_mul_of_nonneg_left (h2 y hy) (sq_nonneg R)
+  refine habs ((abs_nonneg _).trans (h0 z hzV)) hΦ (by positivity)
+    (hloc σ (8 * S / τ + 2 * τ * (R ^ 2 * P)) (R ^ 2 * P) hσ (by linarith) (fun y hy ↦ ?_)
+      fun y hy ↦ h2' y ⟨closedCylinder_subset_closedCylinder z (by positivity) hσR hy.1, hy.2⟩).1
+  have h1 : ∀ x ∈ closedBall y.2 (τ * R) ∩ W, (y.1, x) ∈ closedCylinder z R ∩ Prod.snd ⁻¹' W :=
+    fun x hx ↦ ⟨mk_mem_closedCylinder_of_mem_closedBall hy.1 hx.1 (by
+      linarith [mul_le_mul_of_nonneg_right hτ1 hR.le, mul_le_mul_of_nonneg_right hσ1 hR.le])
+      (by positivity) hσR, hx.2⟩
+  exact hu.mul_norm_spaceFDeriv_le_within hW hW' hτ hR hy.2 (fun x hx ↦ hsub (h1 x hx))
+    (fun x hx ↦ h0 _ (h1 x hx)) fun x hx ↦ h2' _ (h1 x hx)
+
+/-- **The bound of the second derivatives from the estimate at every point** of
+`Q_R(z₀) ∩ (ℝ × W)`. The assumed bound `K` of `D²u` does not enter the estimate. -/
+theorem HasHessianEstimate.exists_bound (d : ℕ+) {α σ₀ C₁ : ℝ} (hα : 0 < α) (hC₁ : 0 < C₁) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (W : Set (𝔼 d)) (U : Set (ℝ × 𝔼 d)) (z₀ : ℝ × 𝔼 d) (R Φ S K : ℝ)
+      (u : ℝ × (𝔼 d) → ℝ), Convex ℝ W → (∀ ρ, HasInteriorBalls (1 / 2) ρ W W) →
+      cylinder z₀ R ∩ Prod.snd ⁻¹' W ⊆ U → 0 < R → 0 ≤ Φ → IsC21On u U →
+      (∀ z ∈ cylinder z₀ R ∩ Prod.snd ⁻¹' W, ∀ δ, 0 < δ → δ ≤ R →
+        closedCylinder z δ ⊆ cylinder z₀ R → HasHessianEstimate W α Φ S σ₀ C₁ δ u z) →
+      (∀ y ∈ cylinder z₀ R ∩ Prod.snd ⁻¹' W, |u y| ≤ S) →
+      (∀ y ∈ cylinder z₀ R ∩ Prod.snd ⁻¹' W, ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ K) →
+      ∀ y ∈ cylinder z₀ R ∩ Prod.snd ⁻¹' W,
+        (R - parabolicDist y z₀) ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C * (S + Φ) := by
+  obtain ⟨C, hC, habs⟩ := HasHessianEstimate.exists_absorption d (σ₀ := σ₀) hα hC₁
+    (by positivity : (0 : ℝ) < (1 / 2) ^ (2 + 1))
+  refine ⟨2 ^ (2 + 1) * C, by positivity,
+    fun W U z₀ R Φ S K u hW hW' hsubU hR hΦ hu hloc h0 hK ↦ ?_⟩
+  rw [mul_assoc]
+  refine le_of_local_absorption_cylinder (K := K) (g := fun x ↦ ‖spaceFDeriv (spaceFDeriv u) x‖) hR
+    (fun x _ ↦ ContinuousLinearMap.opNorm_nonneg (spaceFDeriv (spaceFDeriv u) x)) hK
+    fun z hz δ M hδ hδR hsub hM ↦ ?_
+  have hsub' := inter_subset_inter_left (Prod.snd ⁻¹' W) hsub
+  exact habs W U z δ Φ S M u hW hW' (hsub'.trans hsubU) hz.2 hδ hΦ hu (hloc z hz δ hδ hδR hsub)
+    (fun x hx ↦ h0 x (hsub' hx)) hM
+
+/-- The estimate at every point of `Q_R(z₀)` and at every scale, for solutions with Hölder
+continuous coefficients. -/
+theorem exists_hasHessianEstimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α < 1) {lam : ℝ}
+    (hlam : 0 < lam) (Lam : ℝ) {κ : ℝ} (hκ : 0 ≤ κ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (U : Set (ℝ × 𝔼 d)) (z₀ : ℝ × 𝔼 d) (R Φ S : ℝ)
+      (A : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b : ℝ × (𝔼 d) → 𝔼 d) (c f u : ℝ × (𝔼 d) → ℝ), IsOpen U →
+      cylinder z₀ R ⊆ U → IsSchauderCoeff (cylinder z₀ R) α lam Lam κ R A b c → IsC21On u U →
+      (∀ y ∈ cylinder z₀ R, timeDeriv u y = hessianTrace (A y) (spaceFDeriv (spaceFDeriv u) y) +
+        spaceFDeriv u y (b y) + c y * u y + f y) →
+      IsSchauderData (cylinder z₀ R) α Φ R f → (∀ y ∈ cylinder z₀ R, |u y| ≤ S) →
+      ∀ z, ∀ δ, 0 < δ → δ ≤ R → closedCylinder z δ ⊆ cylinder z₀ R →
+        HasHessianEstimate univ α Φ S 1 C δ u z := by
+  obtain ⟨C, hC, h⟩ := exists_local_hessian_estimate d hα hα1 hlam Lam hκ
+  refine ⟨C, hC, fun U z₀ R Φ S A b c f u hU hRU hco hu heq hf h0 z δ hδ hδR hsub σ P₁ P₂ hσ
+    hσ1 ↦ ?_⟩
+  have hσδ : closedCylinder z (σ * δ) ⊆ closedCylinder z δ :=
+    closedCylinder_subset_closedCylinder z (by positivity) (mul_le_of_le_one_left hδ.le hσ1)
+  have hV := hσδ.trans hsub
+  have hf' := hf.mono hα.le hsub hδ hδR
+  simp only [preimage_univ, inter_univ, one_mul]
+  exact h U z δ σ Φ S P₁ P₂ A b c f u hU (hV.trans hRU) hδ hσ hσ1 (hco.mono hα.le hκ hV hδ hδR) hu
+    (fun y hy ↦ heq y (hV hy)) (fun y hy ↦ hf'.abs_le y (hσδ hy))
+    (fun y hy ↦ hf'.abs_sub_le y (hσδ hy) z (mem_closedCylinder_self z hδ.le))
+    fun y hy ↦ h0 y (hV hy)
+
 /-- **Interior bound of the second derivatives.** With `N = sup |u| + Φ`, where `Φ` is the size of
 `f`, the second derivatives satisfy `R² |D²u| ≤ C N` on the closed cylinder with the radius
 `5R/8`. -/
@@ -177,51 +284,25 @@ theorem exists_hessian_bound (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α < 1
       (∀ y ∈ cylinder z₀ R, |u y| ≤ S) →
       ∀ y ∈ closedCylinder z₀ (5 / 8 * R),
         R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C * (S + Φ) := by
-  obtain ⟨C₁, hC₁, hloc⟩ := exists_local_hessian_estimate d hα hα1 hlam Lam hκ
-  obtain ⟨τ, σ, C₂, hτ, hτ1, hσ, hσ1, hC₂, habs⟩ := exists_absorption_scale (θ := (1 / 2) ^ (2 + 1))
-    hα hC₁ (by positivity)
-  refine ⟨512 * C₂, by positivity,
+  obtain ⟨C₁, hC₁, hloc⟩ := exists_hasHessianEstimate d hα hα1 hlam Lam hκ
+  obtain ⟨C₂, hC₂, hbd⟩ := HasHessianEstimate.exists_bound d (σ₀ := 1) hα hC₁
+  refine ⟨64 * C₂, by positivity,
     fun U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf h0 y hy ↦ ?_⟩
-  have hz₀ : z₀ ∈ cylinder z₀ R := mem_cylinder_self z₀ hR
-  have hS : 0 ≤ S := (abs_nonneg _).trans (h0 z₀ hz₀)
-  have hΦ := hf.nonneg hz₀
   have hKR : closedCylinder z₀ (3 / 4 * R) ⊆ cylinder z₀ R :=
     closedCylinder_subset_cylinder z₀ (by positivity) (by linarith)
   have hcK := cylinder_subset_closedCylinder z₀ (3 / 4 * R)
   obtain ⟨K, hK⟩ := (isCompact_closedCylinder z₀ (3 / 4 * R)).exists_bound_of_continuousOn
     (hu.continuousOn_spaceFDeriv_two.mono (hKR.trans hRU)).norm
   have hyd := parabolicDist_le_of_mem_closedCylinder (by positivity) hy
-  have key := le_of_local_absorption_cylinder (V := univ) (z₀ := z₀) (R := 3 / 4 * R) (K := K)
-    (a := C₂ * (S + Φ)) (g := fun y ↦ ‖spaceFDeriv (spaceFDeriv u) y‖) (by positivity)
-    (fun z _ ↦ ContinuousLinearMap.opNorm_nonneg (spaceFDeriv (spaceFDeriv u) z))
-    (fun z hz ↦ (le_abs_self _).trans (hK z (hcK hz.1)))
-    (fun z hz δ M hδ hδR hsub hM ↦ by
-      have hzR := (hsub.trans hcK).trans hKR
-      have hsσ : closedCylinder z (σ * δ) ⊆ closedCylinder z δ :=
-        closedCylinder_subset_closedCylinder z (by positivity)
-          (mul_le_of_le_one_left hδ.le (by linarith))
-      have hVR := hsσ.trans hzR
-      have hzz := mem_closedCylinder_self z hδ.le
-      have hf' := hf.mono hα.le hzR hδ (by linarith)
-      have hM' : ∀ y ∈ closedCylinder z δ, δ ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ δ ^ 2 * M :=
-        fun y hy ↦ mul_le_mul_of_nonneg_left (hM y ⟨hy, mem_univ y⟩) (sq_nonneg δ)
-      have hP : 0 ≤ δ ^ 2 * M :=
-        (by positivity : 0 ≤ δ ^ 2 * ‖spaceFDeriv (spaceFDeriv u) z‖).trans (hM' z hzz)
-      refine habs hS hΦ hP (hloc U z δ σ Φ S (8 * S / τ + 2 * τ * (δ ^ 2 * M)) (δ ^ 2 * M) A b c f u
-        hU (hVR.trans hRU) hδ hσ (by linarith) (hco.mono hα.le hκ hVR hδ (by linarith)) hu
-        (fun x hx ↦ heq x (hVR hx)) (fun x hx ↦ hf'.abs_le x (hsσ hx))
-        (fun x hx ↦ hf'.abs_sub_le x (hsσ hx) z hzz)
-        (fun x hx ↦ h0 x (hVR hx)) (fun x hx ↦ ?_) fun x hx ↦ hM' x (hsσ hx)).1
-      have h1 : ∀ w ∈ closedBall x.2 (τ * δ), (x.1, w) ∈ closedCylinder z δ := fun w hw ↦
-        mk_mem_closedCylinder_of_mem_closedBall hx hw (by
-          linarith [mul_le_mul_of_nonneg_right hτ1 hδ.le, mul_le_mul_of_nonneg_right hσ1 hδ.le])
-          (by positivity) (mul_le_of_le_one_left hδ.le (by linarith))
-      refine (hu.mul_norm_spaceFDeriv_le hU hτ hδ (fun w hw ↦ hRU (hzR (h1 w hw)))
-        (fun w hw ↦ h0 _ (hzR (h1 w hw))) fun w hw ↦ hM' _ (h1 w hw)).trans ?_
-      gcongr <;> linarith) y
-    ⟨closedCylinder_subset_cylinder z₀ (by positivity) (by linarith) hy, mem_univ y⟩
-  have h2 : (R / 8) ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ 2 ^ (2 + 1) * (C₂ * (S + Φ)) :=
-    le_trans (by gcongr; linarith) key
+  have key := hbd univ U z₀ (3 / 4 * R) Φ S K u
+  simp only [preimage_univ, inter_univ] at key
+  have h2 : (R / 8) ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C₂ * (S + Φ) :=
+    le_trans (by gcongr; linarith) (key convex_univ hasInteriorBalls_half_univ
+      ((hcK.trans hKR).trans hRU) (by positivity) (hf.nonneg (mem_cylinder_self z₀ hR)) hu
+      (fun z _ δ hδ hδR hsub ↦ hloc U z₀ R Φ S A b c f u hU hRU hco hu heq hf h0 z δ hδ
+        (by linarith) ((hsub.trans hcK).trans hKR)) (fun x hx ↦ h0 x (hKR (hcK hx)))
+      (fun x hx ↦ (le_abs_self _).trans (hK x (hcK hx))) y
+      (closedCylinder_subset_cylinder z₀ (by positivity) (by linarith) hy))
   linarith
 
 /-- If `R |Du|` and `R² |D²u|` are at most `C (S + Φ)` at a point, where `S` and `Φ` are the sizes
@@ -249,6 +330,51 @@ theorem derivative_bounds_of_gradient_hessian {U : Set (ℝ × 𝔼 d)} {α lam 
     exact le_max_left _ _
   linarith [mul_nonneg hκ hΦ]
 
+/-- **The bounds of all derivatives from the bound of the second derivatives**, relative to a convex
+set `W` of the space which contains a ball of half the radius in every ball with the center in `W`.
+If `R² |D²u| ≤ C₂ (S + Φ)` on `Q̄_{5R/8}(z₀) ∩ (ℝ × W)`, then `R |Du|`, `R² |D²u|` and `R² |∂ₜu|`
+have bounds of this form on `Q̄_{9R/16}(z₀) ∩ (ℝ × W)`. -/
+theorem exists_derivative_bounds_of_hessian_bound (d : ℕ+) {κ C₂ : ℝ} (hκ : 0 ≤ κ) (hC₂ : 0 < C₂)
+    (Lam : ℝ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (W : Set (𝔼 d)) (U : Set (ℝ × 𝔼 d)) (z₀ : ℝ × 𝔼 d) (R Φ S α lam : ℝ)
+      (A : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b : ℝ × (𝔼 d) → 𝔼 d) (c f u : ℝ × (𝔼 d) → ℝ),
+      Convex ℝ W → (∀ ρ, HasInteriorBalls (1 / 2) ρ W W) →
+      cylinder z₀ R ∩ Prod.snd ⁻¹' W ⊆ U → 0 < R →
+      IsSchauderCoeff (cylinder z₀ R ∩ Prod.snd ⁻¹' W) α lam Lam κ R A b c → IsC21On u U →
+      (∀ y ∈ cylinder z₀ R ∩ Prod.snd ⁻¹' W, timeDeriv u y =
+        hessianTrace (A y) (spaceFDeriv (spaceFDeriv u) y) + spaceFDeriv u y (b y) + c y * u y +
+          f y) →
+      IsSchauderData (cylinder z₀ R ∩ Prod.snd ⁻¹' W) α Φ R f →
+      (∀ y ∈ cylinder z₀ R ∩ Prod.snd ⁻¹' W, |u y| ≤ S) →
+      (∀ y ∈ closedCylinder z₀ (5 / 8 * R) ∩ Prod.snd ⁻¹' W,
+        R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C₂ * (S + Φ)) →
+      ∀ y ∈ closedCylinder z₀ (9 / 16 * R) ∩ Prod.snd ⁻¹' W,
+        R * ‖spaceFDeriv u y‖ ≤ C * (S + Φ) ∧
+          R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C * (S + Φ) ∧
+            R ^ 2 * |timeDeriv u y| ≤ C * (S + Φ) := by
+  have hΛ0 : 0 ≤ max Lam 0 := le_max_right _ _
+  set C₄ := 128 + C₂ with hC₄
+  have hC₄0 : 0 < C₄ := by positivity
+  refine ⟨C₄ + (d * max Lam 0 * C₄ + κ * C₄ + κ + 1), by positivity,
+    fun W U z₀ R Φ S α lam A b c f u hW hW' hRU hR hco hu heq hf h0 hH y hy ↦ ?_⟩
+  have hVR : closedCylinder z₀ (5 / 8 * R) ∩ Prod.snd ⁻¹' W ⊆ cylinder z₀ R ∩ Prod.snd ⁻¹' W :=
+    inter_subset_inter_left _ (closedCylinder_subset_cylinder z₀ (by positivity) (by linarith))
+  have h1 : ∀ x ∈ closedBall y.2 (1 / 16 * R) ∩ W,
+      (y.1, x) ∈ closedCylinder z₀ (5 / 8 * R) ∩ Prod.snd ⁻¹' W := fun x hx ↦
+    ⟨mk_mem_closedCylinder_of_mem_closedBall hy.1 hx.1 (by linarith) (by positivity) (by linarith),
+      hx.2⟩
+  have hy5 := h1 y.2 ⟨mem_closedBall_self (by positivity), hy.2⟩
+  have hyR := hVR hy5
+  have hS : 0 ≤ S := (abs_nonneg _).trans (h0 y hyR)
+  have hΦ := hf.nonneg hyR
+  have h4 : 0 ≤ C₂ * (S + Φ) := by positivity
+  refine derivative_bounds_of_gradient_hessian hR hκ hC₄0.le hS hΦ hco hyR (heq y hyR)
+    (hf.abs_le y hyR) (h0 y hyR) ?_ ((hH y hy5).trans (by gcongr; linarith))
+  have h3 := hu.mul_norm_spaceFDeriv_le_within hW hW' (by norm_num) hR hy.2
+    (fun x hx ↦ hRU (hVR (h1 x hx))) (fun x hx ↦ h0 _ (hVR (h1 x hx))) fun x hx ↦ hH _ (h1 x hx)
+  rw [hC₄, add_mul]
+  linarith
+
 /-- **Interior bounds of all derivatives.** With `N = sup |u| + Φ`, where `Φ` is the size of `f`,
 `R |Du|`, `R² |D²u|` and `R² |∂ₜu|` are at most `C N` on the closed cylinder with the radius
 `9R/16`. -/
@@ -266,31 +392,12 @@ theorem exists_derivative_bounds (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α
         R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C * (S + Φ) ∧
           R ^ 2 * |timeDeriv u y| ≤ C * (S + Φ) := by
   obtain ⟨C₂, hC₂, hbd⟩ := exists_hessian_bound d hα hα1 hlam Lam hκ
-  have hΛ0 : 0 ≤ max Lam 0 := le_max_right _ _
-  set C₄ := 32 + C₂ with hC₄
-  have hC₄0 : 0 < C₄ := by positivity
-  refine ⟨C₄ + (d * max Lam 0 * C₄ + κ * C₄ + κ + 1), by positivity,
-    fun U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf h0 y hy ↦ ?_⟩
-  have hz₀ : z₀ ∈ cylinder z₀ R := mem_cylinder_self z₀ hR
-  have hS : 0 ≤ S := (abs_nonneg _).trans (h0 z₀ hz₀)
-  have hΦ := hf.nonneg hz₀
-  have hyR : y ∈ cylinder z₀ R :=
-    closedCylinder_subset_cylinder z₀ (by positivity) (by linarith) hy
-  have hH := hbd U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf h0
-  have hy5 : y ∈ closedCylinder z₀ (5 / 8 * R) :=
-    closedCylinder_subset_closedCylinder z₀ (by positivity) (by linarith) hy
-  refine derivative_bounds_of_gradient_hessian hR hκ hC₄0.le hS hΦ hco hyR (heq y hyR)
-    (hf.abs_le y hyR) (h0 y hyR) ?_ ((hH y hy5).trans (by gcongr; linarith))
-  have h1 : ∀ x ∈ closedBall y.2 (1 / 16 * R), (y.1, x) ∈ closedCylinder z₀ (5 / 8 * R) :=
-    fun x hx ↦ mk_mem_closedCylinder_of_mem_closedBall hy hx (by linarith) (by positivity)
-      (by linarith)
-  have h2 : ∀ x ∈ closedBall y.2 (1 / 16 * R), (y.1, x) ∈ cylinder z₀ R := fun x hx ↦
-    closedCylinder_subset_cylinder z₀ (by positivity) (by linarith) (h1 x hx)
-  have h3 := hu.mul_norm_spaceFDeriv_le hU (by norm_num) hR (fun x hx ↦ hRU (h2 x hx))
-    (fun x hx ↦ h0 _ (h2 x hx)) fun x hx ↦ hH _ (h1 x hx)
-  have h4 : 0 ≤ C₂ * (S + Φ) := by positivity
-  rw [hC₄, add_mul]
-  linarith
+  obtain ⟨C, hC, h⟩ := exists_derivative_bounds_of_hessian_bound d hκ hC₂ Lam
+  refine ⟨C, hC, fun U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf h0 ↦ ?_⟩
+  have key := h univ U z₀ R Φ S α lam A b c f u
+  simp only [preimage_univ, inter_univ] at key
+  exact key convex_univ hasInteriorBalls_half_univ hRU hR hco hu heq hf h0
+    (hbd U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf h0)
 
 /-- Small closed cylinders with the center in the cylinder with half the radius. -/
 theorem closedCylinder_subset_of_mem {E : Type*} [NormedAddCommGroup E] {z z₀ : ℝ × E}
@@ -437,6 +544,90 @@ theorem local_size_le {S Φ K τ α : ℝ} (hS : 0 ≤ S) (hΦ : 0 ≤ Φ) (hK :
         exacts [pow_le_one₀ hτ hτ1, Real.rpow_le_one hτ hτ1 (by positivity)]
     _ = _ := by ring
 
+/-- **The `C^{2+α,1+α/2}` estimate from the estimate at every point** of `Q_R(z₀) ∩ (ℝ × W)`, for
+solutions whose second derivatives are bounded by `C₂ (S + Φ)` in `Q̄_{5R/8}(z₀) ∩ (ℝ × W)`. Here
+`W` is a convex set of the space which contains a ball of half the radius in every ball with the
+center in `W`. -/
+theorem HasHessianEstimate.exists_holder_estimate (d : ℕ+) {α κ σ₀ C₁ C₂ : ℝ} (hα : 0 < α)
+    (hα1 : α < 1) (hκ : 0 ≤ κ) (hσ₀ : 0 < σ₀) (hσ₀1 : σ₀ ≤ 1) (hC₁ : 0 < C₁) (hC₂ : 0 < C₂)
+    (Lam : ℝ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (W : Set (𝔼 d)) (U : Set (ℝ × 𝔼 d)) (z₀ : ℝ × 𝔼 d) (R Φ S lam : ℝ)
+      (A : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b : ℝ × (𝔼 d) → 𝔼 d) (c f u : ℝ × (𝔼 d) → ℝ),
+      Convex ℝ W → (∀ ρ, HasInteriorBalls (1 / 2) ρ W W) → IsOpen U →
+      cylinder z₀ R ∩ Prod.snd ⁻¹' W ⊆ U → 0 < R → 0 ≤ S → 0 ≤ Φ →
+      IsSchauderCoeff (cylinder z₀ R ∩ Prod.snd ⁻¹' W) α lam Lam κ R A b c → IsC21On u U →
+      (∀ y ∈ cylinder z₀ R ∩ Prod.snd ⁻¹' W, timeDeriv u y =
+        hessianTrace (A y) (spaceFDeriv (spaceFDeriv u) y) + spaceFDeriv u y (b y) + c y * u y +
+          f y) →
+      IsSchauderData (cylinder z₀ R ∩ Prod.snd ⁻¹' W) α Φ R f →
+      (∀ y ∈ cylinder z₀ R ∩ Prod.snd ⁻¹' W, |u y| ≤ S) →
+      (∀ z ∈ cylinder z₀ R ∩ Prod.snd ⁻¹' W, ∀ δ, 0 < δ → δ ≤ R →
+        closedCylinder z δ ⊆ cylinder z₀ R → HasHessianEstimate W α Φ S σ₀ C₁ δ u z) →
+      (∀ y ∈ closedCylinder z₀ (5 / 8 * R) ∩ Prod.snd ⁻¹' W,
+        R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C₂ * (S + Φ)) →
+      (∀ y ∈ cylinder z₀ (R / 2) ∩ Prod.snd ⁻¹' W, R * ‖spaceFDeriv u y‖ ≤ C * (S + Φ) ∧
+        R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C * (S + Φ) ∧
+          R ^ 2 * |timeDeriv u y| ≤ C * (S + Φ)) ∧
+      ∀ y ∈ cylinder z₀ (R / 2) ∩ Prod.snd ⁻¹' W, ∀ z ∈ cylinder z₀ (R / 2) ∩ Prod.snd ⁻¹' W,
+        R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y - spaceFDeriv (spaceFDeriv u) z‖ ≤
+          C * (S + Φ) * (parabolicDist y z / R) ^ α ∧
+        R ^ 2 * |timeDeriv u y - timeDeriv u z| ≤
+          C * (S + Φ) * (parabolicDist y z / R) ^ α := by
+  obtain ⟨C₄, hC₄, hbd⟩ := exists_derivative_bounds_of_hessian_bound d hκ hC₂ Lam
+  obtain ⟨C₃, hC₃, hcomp⟩ := exists_quadratic_part_sub_le_of_approx_within d α
+  obtain ⟨C, hC, hnear⟩ := exists_holder_estimate_of_near d (s := σ₀ / 16)
+    (C₈ := 1 + 2 * κ * C₄ + κ + (d + 5) * κ * C₄ + 9 * κ * C₄) (M := C₃ * (C₁ * (1 + 2 * C₄))) hα.le
+    (by positivity) hC₄ (by positivity) (by positivity) (le_max_right Lam 0)
+  refine ⟨C, hC, fun W U z₀ R Φ S lam A b c f u hW hW' hU hRU hR hS hΦ hco hu heq hf h0 hloc hH ↦
+    ?_⟩
+  set V : Set (ℝ × 𝔼 d) := Prod.snd ⁻¹' W with hV
+  have hbds := hbd W U z₀ R Φ S α lam A b c f u hW hW' hRU hR hco hu heq hf h0 hH
+  have hVR : closedCylinder z₀ (9 / 16 * R) ⊆ cylinder z₀ R :=
+    closedCylinder_subset_cylinder z₀ (by positivity) (by linarith)
+  have hhalf : cylinder z₀ (R / 2) ∩ V ⊆ closedCylinder z₀ (9 / 16 * R) ∩ V :=
+    inter_subset_inter_left _ ((cylinder_subset_closedCylinder z₀ _).trans
+      (closedCylinder_subset_closedCylinder z₀ (by positivity) (by linarith)))
+  have hhR := hhalf.trans (inter_subset_inter_left V hVR)
+  have hsmall : ∀ z ∈ cylinder z₀ (R / 2) ∩ V,
+      closedCylinder z (1 / 16 * R) ∩ V ⊆ closedCylinder z₀ (9 / 16 * R) ∩ V :=
+    fun z hz ↦ inter_subset_inter_left _ (closedCylinder_subset_of_mem hz.1)
+  have hσR : σ₀ / 16 * R ≤ 1 / 16 * R := by gcongr
+  -- the approximation by the Taylor polynomials
+  have happ : ∀ z ∈ cylinder z₀ (R / 2) ∩ V, ∃ a, ∀ r, 0 < r → r ≤ σ₀ / 16 * R →
+      ∀ y ∈ cylinder z r ∩ V,
+      |u y - parabPoly z (u z) (spaceFDeriv u z) (spaceFDeriv (spaceFDeriv u) z) a y| ≤
+        C₁ * (1 + 2 * C₄) * (S + Φ) * (r / (σ₀ / 16 * R)) ^ (2 + α) := fun z hz ↦ by
+    have hzV : closedCylinder z (1 * (1 / 16 * R)) ∩ V ⊆ closedCylinder z₀ (9 / 16 * R) ∩ V := by
+      rw [one_mul]
+      exact hsmall z hz
+    obtain ⟨-, a, ha⟩ := hloc z (hhR hz) (1 / 16 * R) (by positivity) (by linarith)
+      ((closedCylinder_subset_of_mem hz.1).trans hVR) 1 (C₄ * (S + Φ)) (C₄ * (S + Φ)) one_pos le_rfl
+      (fun x hx ↦ le_trans (by gcongr; linarith) (hbds x (hzV hx)).1)
+      fun x hx ↦ le_trans (by gcongr; linarith) (hbds x (hzV hx)).2.1
+    refine ⟨a, fun r hr hrρ y hy ↦ (ha r hr (hrρ.trans_eq (by ring)) y hy).trans ?_⟩
+    rw [mul_assoc C₁ (1 + 2 * C₄), one_mul (1 / 16 * R)]
+    gcongr
+    exact local_size_le hS hΦ hC₄.le zero_le_one le_rfl hα.le
+  refine hnear (cylinder z₀ (R / 2) ∩ V) R (S + Φ) A u hR (by positivity)
+    (fun z hz ↦ (hco.upper z (hhR hz)).trans (le_max_left Lam 0))
+    (fun y hy ↦ hbds y (hhalf hy)) fun y hy z hz hyz hd0 h ↦ ?_
+  obtain ⟨a, ha⟩ := happ z hz
+  obtain ⟨a', ha'⟩ := happ y hy
+  refine ⟨(hcomp W z y (σ₀ / 16 * R) (C₁ * (1 + 2 * C₄) * (S + Φ)) _ _ _ _ _ _ _ _ u hW'
+    (by positivity) (by positivity) hy.2 (hu.spaceFDeriv_symm hU (hRU (hhR hz)))
+    (hu.spaceFDeriv_symm hU (hRU (hhR hy))) ha ha' hyz hd0 h).trans_eq (by ring), ?_⟩
+  have hzV := hsmall z hz
+  have hzR := hzV.trans (inter_subset_inter_left V hVR)
+  refine (abs_frozen_sub_le_within hW hW' hα.le hα1.le hR hκ (by positivity) (by linarith) hz.2
+    (hzR.trans hRU) (hco.mono hα.le hκ hzR hR le_rfl) hu (fun x hx ↦ heq x (hzR hx))
+    (fun x hx ↦ hf.abs_sub_le x (hzR hx) z (hhR hz)) (fun x hx ↦ h0 x (hzR hx))
+    (fun x hx ↦ (hbds x (hzV hx)).1) (fun x hx ↦ (hbds x (hzV hx)).2.1)
+    (fun x hx ↦ (hbds x (hzV hx)).2.2)
+    ⟨mem_closedCylinder_of_parabolicDist_le hyz (by linarith : _ ≤ 1 / 16 * R), hy.2⟩).trans
+      (mul_le_mul_of_nonneg_right ?_
+        (Real.rpow_nonneg (div_nonneg (parabolicDist_nonneg y z) hR.le) _))
+  linarith [mul_nonneg hκ hΦ]
+
 /-- **Interior `C^{2+α,1+α/2}` estimate.** Let `u` be of class `C^{2,1}` and solve
 `∂ₜu = tr(A D²u) + b·∇u + c u + f` in the backward cylinder `Q_R(z₀)`, where the coefficients are
 elliptic and Hölder continuous for the parabolic distance `d` with the exponent `α ∈ (0, 1)`.
@@ -465,55 +656,17 @@ theorem exists_hessian_holder_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
           C * (S + Φ) * (parabolicDist y z / R) ^ α ∧
         R ^ 2 * |timeDeriv u y - timeDeriv u z| ≤
           C * (S + Φ) * (parabolicDist y z / R) ^ α := by
-  obtain ⟨C₁, hC₁, hloc⟩ := exists_local_hessian_estimate d hα hα1 hlam Lam hκ
-  obtain ⟨C₄, hC₄, hbd⟩ := exists_derivative_bounds d hα hα1 hlam Lam hκ
-  obtain ⟨C₃, hC₃, hcomp⟩ := exists_quadratic_part_sub_le_of_approx d α
-  obtain ⟨C, hC, hnear⟩ := exists_holder_estimate_of_near d (s := 1 / 16)
-    (C₈ := 1 + 2 * κ * C₄ + κ + (d + 3) * κ * C₄ + 3 * κ * C₄) (M := C₃ * (C₁ * (1 + 2 * C₄))) hα.le
-    (by norm_num) hC₄ (by positivity) (by positivity) (le_max_right Lam 0)
+  obtain ⟨C₁, hC₁, hloc⟩ := exists_hasHessianEstimate d hα hα1 hlam Lam hκ
+  obtain ⟨C₂, hC₂, hbd⟩ := exists_hessian_bound d hα hα1 hlam Lam hκ
+  obtain ⟨C, hC, h⟩ := HasHessianEstimate.exists_holder_estimate d hα hα1 hκ one_pos le_rfl hC₁ hC₂
+    Lam
   refine ⟨C, hC, fun U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf h0 ↦ ?_⟩
-  have hz₀ : z₀ ∈ cylinder z₀ R := mem_cylinder_self z₀ hR
-  have hS : 0 ≤ S := (abs_nonneg _).trans (h0 z₀ hz₀)
-  have hΦ := hf.nonneg hz₀
-  have hVR : closedCylinder z₀ (9 / 16 * R) ⊆ cylinder z₀ R :=
-    closedCylinder_subset_cylinder z₀ (by positivity) (by linarith)
-  have hbds := hbd U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf h0
-  have hhalf : cylinder z₀ (R / 2) ⊆ closedCylinder z₀ (9 / 16 * R) :=
-    (cylinder_subset_closedCylinder z₀ _).trans
-      (closedCylinder_subset_closedCylinder z₀ (by positivity) (by linarith))
-  -- the approximation by the Taylor polynomials
-  have happ : ∀ z ∈ cylinder z₀ (R / 2), ∃ a, ∀ r, 0 < r → r ≤ 1 / 16 * R → ∀ y ∈ cylinder z r,
-      |u y - parabPoly z (u z) (spaceFDeriv u z) (spaceFDeriv (spaceFDeriv u) z) a y| ≤
-        C₁ * (1 + 2 * C₄) * (S + Φ) * (r / (1 / 16 * R)) ^ (2 + α) := fun z hz ↦ by
-    have hzV := closedCylinder_subset_of_mem hz
-    have hzR := hzV.trans hVR
-    obtain ⟨-, a, ha⟩ := hloc U z R (1 / 16) Φ S (C₄ * (S + Φ)) (C₄ * (S + Φ)) A b c f u hU
-      (hzR.trans hRU) hR (by norm_num) (by norm_num) (hco.mono hα.le hκ hzR hR le_rfl) hu
-      (fun x hx ↦ heq x (hzR hx)) (fun x hx ↦ hf.abs_le x (hzR hx))
-      (fun x hx ↦ hf.abs_sub_le x (hzR hx) z (hVR (hhalf hz))) (fun x hx ↦ h0 x (hzR hx))
-      (fun x hx ↦ (hbds x (hzV hx)).1) fun x hx ↦ (hbds x (hzV hx)).2.1
-    refine ⟨a, fun r hr hrρ y hy ↦ (ha r hr hrρ y hy).trans ?_⟩
-    rw [mul_assoc C₁ (1 + 2 * C₄)]
-    gcongr
-    exact local_size_le hS hΦ hC₄.le (by norm_num) (by norm_num) hα.le
-  refine hnear (cylinder z₀ (R / 2)) R (S + Φ) A u hR (by positivity)
-    (fun z hz ↦ (hco.upper z (hVR (hhalf hz))).trans (le_max_left Lam 0))
-    (fun y hy ↦ hbds y (hhalf hy)) fun y hy z hz hyz hd0 h ↦ ?_
-  obtain ⟨a, ha⟩ := happ z hz
-  obtain ⟨a', ha'⟩ := happ y hy
-  refine ⟨(hcomp z y (1 / 16 * R) (C₁ * (1 + 2 * C₄) * (S + Φ)) _ _ _ _ _ _ _ _ u (by positivity)
-    (by positivity) (hu.spaceFDeriv_symm hU (hRU (hVR (hhalf hz))))
-    (hu.spaceFDeriv_symm hU (hRU (hVR (hhalf hy)))) ha ha' hyz hd0 h).trans_eq (by ring), ?_⟩
-  have hzV := closedCylinder_subset_of_mem hz
-  have hzR := hzV.trans hVR
-  refine (abs_frozen_sub_le hα.le hα1.le hR hκ (by positivity) (by linarith)
-    (hzR.trans hRU) (hco.mono hα.le hκ hzR hR le_rfl) hu (fun x hx ↦ heq x (hzR hx))
-    (fun x hx ↦ hf.abs_sub_le x (hzR hx) z (hVR (hhalf hz))) (fun x hx ↦ h0 x (hzR hx))
-    (fun x hx ↦ (hbds x (hzV hx)).1) (fun x hx ↦ (hbds x (hzV hx)).2.1)
-    (fun x hx ↦ (hbds x (hzV hx)).2.2)
-    (mem_closedCylinder_of_parabolicDist_le hyz (by linarith : _ ≤ 1 / 16 * R))).trans
-      (mul_le_mul_of_nonneg_right ?_
-        (Real.rpow_nonneg (div_nonneg (parabolicDist_nonneg y z) hR.le) _))
-  linarith [mul_nonneg hκ hΦ]
+  have hz₀ := mem_cylinder_self z₀ hR
+  have key := h univ U z₀ R Φ S lam A b c f u
+  simp only [preimage_univ, inter_univ] at key
+  exact key convex_univ hasInteriorBalls_half_univ hU hRU hR ((abs_nonneg _).trans (h0 z₀ hz₀))
+    (hf.nonneg hz₀) hco hu heq hf h0
+    (fun z _ ↦ hloc U z₀ R Φ S A b c f u hU hRU hco hu heq hf h0 z)
+    (hbd U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf h0)
 
 end EllipticRegularity.Parabolic
