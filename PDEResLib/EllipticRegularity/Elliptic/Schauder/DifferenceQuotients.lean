@@ -47,20 +47,6 @@ local notation "𝔼" d => EuclideanSpace ℝ (Fin d)
 variable {U V : Set (𝔼 d)} {α : ℝ} {A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d} {b : (𝔼 d) → 𝔼 d}
   {c f u : (𝔼 d) → ℝ}
 
-/-- **Classical solutions** of `tr(A D²u) + b·∇u + c u = f` on `U`. -/
-structure IsClassicalSolution (U : Set (𝔼 d)) (A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b : (𝔼 d) → 𝔼 d)
-    (c f u : (𝔼 d) → ℝ) : Prop where
-  /-- The solution is twice continuously differentiable. -/
-  contDiffOn : ContDiffOn ℝ 2 u U
-  /-- The equation holds at every point. -/
-  equation : ∀ x ∈ U, hessianTrace (A x) (fderiv ℝ (fderiv ℝ u) x) + fderiv ℝ u x (b x) +
-    c x * u x = f x
-
-/-- Restriction to a smaller set. -/
-theorem IsClassicalSolution.mono (h : IsClassicalSolution U A b c f u) (hVU : V ⊆ U) :
-    IsClassicalSolution V A b c f u :=
-  ⟨h.contDiffOn.mono hVU, fun x hx ↦ h.equation x (hVU hx)⟩
-
 /-- The Hölder bound of the trace. -/
 theorem HolderBound.hessianTrace {X : Type*} [PseudoMetricSpace X] {S : Set X} {M N : ℝ}
     {A : X → (𝔼 d) →L[ℝ] 𝔼 d} {B : X → (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ}
@@ -110,6 +96,14 @@ theorem isSchauderCoeff_of_holderBound {lam M R : ℝ} (hα : 0 ≤ α) (hR : 0 
     fun x hx y hy ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
       ((hc.norm_sub_le x hx y hy).trans (h1 x y))⟩
 
+/-- A Hölder bound of the right-hand side gives normalized bounds at the scales `R ≤ 1`. -/
+theorem isSchauderData_of_holderBound {N R : ℝ} (hα : 0 ≤ α) (hR : 0 < R) (hR1 : R ≤ 1)
+    (hf : HolderBound α N f U) : IsSchauderData U α N R f := by
+  have hR2 : R ^ 2 ≤ 1 := pow_le_one₀ hR.le hR1
+  exact ⟨fun x hx ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans (hf.norm_le x hx),
+    fun x hx y hy ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
+      ((hf.norm_sub_le x hx y hy).trans (mul_dist_rpow_le hf.nonneg hα hR hR1 x y))⟩
+
 /-- If `‖k(x)‖ ≤ K` and `‖k(x) − k(y)‖ ≤ K (|x − y|/R)^α` on `S`, then the norm of `k` in
 `C^α(S)` is at most `K (1 + R^{-α})`. -/
 theorem holderBound_of_norm_sub_le_div_rpow {X F : Type*} [PseudoMetricSpace X]
@@ -140,15 +134,12 @@ theorem exists_hessian_holderBound (hα : 0 < α) (hα1 : α < 1) {lam M R : ℝ
   · refine ⟨0, le_rfl, fun f u N _ _ _ ↦ ?_⟩
     have h1 : ∀ x, fderiv ℝ (fderiv ℝ u) x = 0 := fun x ↦ Subsingleton.elim _ _
     refine ⟨by simp, fun x _ ↦ by simp [h1], fun x _ y _ ↦ by simp [h1]⟩
-  have hR2 : R ^ 2 ≤ 1 := pow_le_one₀ hR.le hR1
   obtain ⟨C, hC, h⟩ := exists_hessian_holder_estimate ⟨d, hd⟩ hα hα1 hlam M hA.nonneg
   refine ⟨2 * C / R ^ 2 * (1 + (1 / R) ^ α), by positivity, fun f u N hu hf huN ↦ ?_⟩
   have hN := hf.nonneg
   obtain ⟨-, h2, h3⟩ := h x₀ R N N A b c f u hR
-    (isSchauderCoeff_of_holderBound hα.le hR hR1 hlow hA hb hc) hu.contDiffOn hu.equation
-    (fun x hx ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans (hf.norm_le x hx))
-    (fun x hx y hy ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
-      ((hf.norm_sub_le x hx y hy).trans (mul_dist_rpow_le hN hα.le hR hR1 x y))) huN
+    (isSchauderCoeff_of_holderBound hα.le hR hR1 hlow hA hb hc) hu
+    (isSchauderData_of_holderBound hα.le hR hR1 hf) huN
   rw [show 2 * C / R ^ 2 * (1 + (1 / R) ^ α) * N = C * (N + N) / R ^ 2 * (1 + (1 / R) ^ α) by ring]
   refine holderBound_of_norm_sub_le_div_rpow (by positivity) hR
     (fun x hx ↦ (le_div_iff₀' (by positivity)).2 (h2 x hx)) fun x hx y hy ↦ ?_

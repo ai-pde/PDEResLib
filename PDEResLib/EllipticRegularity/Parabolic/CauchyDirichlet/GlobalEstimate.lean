@@ -128,10 +128,7 @@ theorem exists_parabolicHolderTwoBound_halfSpace (d : ℕ+) (hα : 0 < α) (hα1
       (hc.mono hsub le_rfl))
     (fun z hz ↦ hsym z (hsub hz)) hu.isC21On (fun z hz ↦ hK z (hsub hz))
     (fun z hz ↦ hu.equation z (hsub hz))
-    (fun y hy ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans (hf.norm_le y (hsub hy)))
-    (fun y hy z hz ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
-      ((hf.norm_sub_le y (hsub hy) z (hsub hz)).trans
-        (mul_parabolicDist_rpow_le hN hα.le hR hR1 y z)))
+    (isSchauderData_of_holderBound hα.le hR hR1 (hf.mono hsub le_rfl))
     (fun y hy ↦ huN y (hsub hy)) hu0
   set H : Set (ℝ × 𝔼 d) := ((halfSpace (spaceForm ℓ) a : Opens (ℝ × 𝔼 d)) :
     Set (ℝ × 𝔼 d)) with hH

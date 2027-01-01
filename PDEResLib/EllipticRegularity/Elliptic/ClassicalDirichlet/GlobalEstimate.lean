@@ -139,17 +139,14 @@ theorem exists_holderTwoBound_ball (d : ℕ) (hα : 0 < α) (hα1 : α < 1) (hla
     exact ⟨holderBound_of_subsingleton hN fun x hx ↦ hu x (ball_subset_ball (by linarith) hx),
       holderBound_of_subsingleton hN fun x _ ↦ by rwa [h1, ContinuousLinearMap.opNorm_zero],
       holderBound_of_subsingleton hN fun x _ ↦ by rwa [h2, ContinuousLinearMap.opNorm_zero]⟩
-  have hR2 : R ^ 2 ≤ 1 := pow_le_one₀ hR.le hR1
   obtain ⟨C, hC, h⟩ := exists_hessian_holder_estimate ⟨d, hd⟩ hα hα1 hlam M (abs_nonneg M)
   refine ⟨2 * (1 + (1 / R) ^ α) / R ^ 2 * (1 + 2 * C), by positivity,
     fun x₀ A b c f u N hlow hA hb hc hu hf huN ↦ ?_⟩
   have hN := hf.nonneg
   have hM : |M| = M := abs_of_nonneg hA.nonneg
   obtain ⟨h1, h2, h3⟩ := h x₀ R N N A b c f u hR
-    (hM.symm ▸ isSchauderCoeff_of_holderBound hα.le hR hR1 hlow hA hb hc) hu.contDiffOn hu.equation
-    (fun x hx ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans (hf.norm_le x hx))
-    (fun x hx y hy ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
-      ((hf.norm_sub_le x hx y hy).trans (mul_dist_rpow_le hN hα.le hR hR1 x y))) huN
+    (hM.symm ▸ isSchauderCoeff_of_holderBound hα.le hR hR1 hlow hA hb hc) hu
+    (isSchauderData_of_holderBound hα.le hR hR1 hf) huN
   have hsub : ball x₀ (R / 2) ⊆ ball x₀ R := ball_subset_ball (by linarith)
   exact holderTwoBound_of_estimates hα hα1.le (convex_ball _ _) isOpen_ball Subset.rfl hR hR1 hC.le
     hN (hu.contDiffOn.mono hsub) (fun x hx ↦ huN x (hsub hx)) h1 h2 h3
@@ -173,7 +170,6 @@ theorem exists_holderTwoBound_halfSpace (d : ℕ) (hα : 0 < α) (hα1 : α < 1)
       HolderTwoBound α (C * N) u (ball x₀ (R / 2) ∩ halfSpace ℓ a) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · exact ⟨0, le_rfl, fun x₀ ℓ a A b c f u N K hℓ ↦ (hℓ (Subsingleton.elim _ _)).elim⟩
-  have hR2 : R ^ 2 ≤ 1 := pow_le_one₀ hR.le hR1
   obtain ⟨C, hC, h⟩ := exists_hessian_holder_estimate_halfSpace ⟨d, hd⟩ hα hα1 hlam M (abs_nonneg M)
   refine ⟨2 * (1 + (1 / R) ^ α) / R ^ 2 * (1 + 2 * C), by positivity,
     fun x₀ ℓ a A b c f u N K hℓ hlow hsym hA hb hc hu hK hu0 hf huN ↦ ?_⟩
@@ -188,11 +184,9 @@ theorem exists_holderTwoBound_halfSpace (d : ℕ) (hα : 0 < α) (hα1 : α < 1)
       (fun x hx ↦ (hu.contDiffOn.contDiffAt (hopen.mem_nhds hx)).differentiableAt two_ne_zero)
       huN (fun x hx ↦ hK.one.norm_le x hx) hu0
   obtain ⟨h1, h2, h3⟩ := h x₀ R N N K ℓ a A b c f u hR hℓ hN hN
-    (hM.symm ▸ isSchauderCoeff_of_holderBound hα.le hR hR1 hlow hA hb hc) hsym hu.contDiffOn
-    (fun x hx ↦ hK.two.norm_le x hx) hext hu.equation
-    (fun x hx ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans (hf.norm_le x hx))
-    (fun x hx y hy ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
-      ((hf.norm_sub_le x hx y hy).trans (mul_dist_rpow_le hN hα.le hR hR1 x y))) huN
+    (hM.symm ▸ isSchauderCoeff_of_holderBound hα.le hR hR1 hlow hA hb hc) hsym hu
+    (fun x hx ↦ hK.two.norm_le x hx) hext
+    (isSchauderData_of_holderBound hα.le hR hR1 hf) huN
   have hsub : ball x₀ (R / 2) ∩ (halfSpace ℓ a : Set (𝔼 d)) ⊆ ball x₀ R ∩ halfSpace ℓ a :=
     inter_subset_inter_left _ (ball_subset_ball (by linarith))
   exact holderTwoBound_of_estimates hα hα1.le

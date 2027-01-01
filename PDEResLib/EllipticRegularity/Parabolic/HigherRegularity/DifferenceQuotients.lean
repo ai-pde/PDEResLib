@@ -86,6 +86,14 @@ theorem isSchauderCoeff_of_holderBound {lam M R : ℝ} (hα : 0 ≤ α) (hR : 0 
     fun y hy z hz ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
       ((hc.norm_sub_le y hy z hz).trans (h1 y z))⟩
 
+/-- A Hölder bound of the right-hand side gives normalized bounds at the scales `R ≤ 1`. -/
+theorem isSchauderData_of_holderBound {N R : ℝ} (hα : 0 ≤ α) (hR : 0 < R) (hR1 : R ≤ 1)
+    (hf : ParabolicHolderBound α N f U) : IsSchauderData U α N R f := by
+  have hR2 : R ^ 2 ≤ 1 := pow_le_one₀ hR.le hR1
+  exact ⟨fun z hz ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans (hf.norm_le z hz),
+    fun y hy z hz ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
+      ((hf.norm_sub_le y hy z hz).trans (mul_parabolicDist_rpow_le hf.nonneg hα hR hR1 y z))⟩
+
 /-- Bounds of the interior estimate in terms of the class of Hölder bounds. -/
 theorem parabolicHolderBound_of_scaled {G : Type*} [NormedAddCommGroup G] {g : ℝ × (𝔼 d) → G}
     {S : Set (ℝ × 𝔼 d)} {C N R : ℝ} (hC : 0 ≤ C) (hN : 0 ≤ N) (hR : 0 < R)
@@ -121,7 +129,6 @@ theorem exists_holderBound_of_isClassicalSolution (hα : 0 < α) (hα1 : α < 1)
       ParabolicHolderBound α N f (parabolicBall z₀ R) → (∀ z ∈ parabolicBall z₀ R, |u z| ≤ N) →
       ParabolicHolderBound α (C * N) (spaceFDeriv (spaceFDeriv u)) (parabolicBall z₀ (R / 4)) ∧
         ParabolicHolderBound α (C * N) (timeDeriv u) (parabolicBall z₀ (R / 4)) := by
-  have hR2 : R ^ 2 ≤ 1 := pow_le_one₀ hR.le hR1
   obtain ⟨C, hC, h⟩ := exists_hessian_holder_estimate d hα hα1 hlam M hA.nonneg
   refine ⟨2 * C / R ^ 2 * (1 + (1 / R) ^ α), by positivity, fun f u N hu hf huN ↦ ?_⟩
   have hN := hf.nonneg
@@ -131,10 +138,7 @@ theorem exists_holderBound_of_isClassicalSolution (hα : 0 < α) (hα1 : α < 1)
     (isOpen_parabolicBall _ _) hsub hR (isSchauderCoeff_of_holderBound hα.le hR hR1
       (fun z hz ↦ hlow z (hsub hz)) (hA.mono hsub le_rfl) (hb.mono hsub le_rfl)
       (hc.mono hsub le_rfl)) hu.isC21On (fun z hz ↦ hu.equation z (hsub hz))
-    (fun z hz ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans (hf.norm_le z (hsub hz)))
-    (fun y hy z hz ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
-      ((hf.norm_sub_le y (hsub hy) z (hsub hz)).trans
-        (mul_parabolicDist_rpow_le hN hα.le hR hR1 y z))) fun z hz ↦ huN z (hsub hz)
+    (isSchauderData_of_holderBound hα.le hR hR1 (hf.mono hsub le_rfl)) fun z hz ↦ huN z (hsub hz)
   exact ⟨parabolicHolderBound_of_scaled hC.le hN hR (fun y hy ↦ (h2 y (hsub' hy)).2.1)
       fun y hy z hz ↦ (h3 y (hsub' hy) z (hsub' hz)).1,
     parabolicHolderBound_of_scaled hC.le hN hR (fun y hy ↦ (h2 y (hsub' hy)).2.2)

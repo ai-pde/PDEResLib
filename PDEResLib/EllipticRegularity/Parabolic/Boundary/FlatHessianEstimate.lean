@@ -51,10 +51,7 @@ theorem exists_derivative_bounds_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 < α) 
       (∀ y ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a, timeDeriv u y =
         hessianTrace (A y) (spaceFDeriv (spaceFDeriv u) y) + spaceFDeriv u y (b y) + c y * u y +
           f y) →
-      (∀ y ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a, R ^ 2 * |f y| ≤ Φ) →
-      (∀ y ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a,
-        ∀ z ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a,
-          R ^ 2 * |f y - f z| ≤ Φ * (parabolicDist y z / R) ^ α) →
+      IsSchauderData (cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a) α Φ R f →
       (∀ y ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a, |u y| ≤ S) →
       (∀ t ∈ Ioo (z₀.1 - R ^ 2) z₀.1, ∀ x ∈ ball z₀.2 R, ℓ x = a →
         Tendsto (fun x ↦ u (t, x)) (𝓝[halfSpace ℓ a] x) (𝓝 0)) →
@@ -67,7 +64,7 @@ theorem exists_derivative_bounds_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 < α) 
   set C₄ := 128 + 8 * C₁ with hC₄
   have hC₄0 : 0 < C₄ := by positivity
   refine ⟨C₄ + (d * max Lam 0 * C₄ + κ * C₄ + κ + 1), by positivity,
-    fun U z₀ R Φ S K a ℓ A b c f u hU hRU hR hℓ hS hΦ hco hsym hu hK heq hf0 hf h0 hbv y hy ↦ ?_⟩
+    fun U z₀ R Φ S K a ℓ A b c f u hU hRU hR hℓ hS hΦ hco hsym hu hK heq hf h0 hbv y hy ↦ ?_⟩
   have hVR : closedCylinder z₀ (5 / 8 * R) ∩ halfSpace (spaceForm ℓ) a ⊆
       cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a := inter_subset_inter_left _
     (closedCylinder_subset_cylinder z₀ (by positivity) (by linarith))
@@ -77,7 +74,7 @@ theorem exists_derivative_bounds_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 < α) 
     have h2 := parabolicDist_le_of_mem_closedCylinder (by positivity : 0 ≤ 5 / 8 * R) hy.1
     have h3 : (3 / 8 * R) ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C₁ * (S + Φ) :=
       le_trans (by gcongr; linarith)
-        (hbd U z₀ R Φ S K a ℓ A b c f u hU hRU hR hℓ hco hsym hu hK heq hf0 hf h0 hbv y (hVR hy))
+        (hbd U z₀ R Φ S K a ℓ A b c f u hU hRU hR hℓ hco hsym hu hK heq hf h0 hbv y (hVR hy))
     linarith
   have h1 : ∀ x ∈ closedBall y.2 (1 / 16 * R) ∩ halfSpace ℓ a,
       (y.1, x) ∈ closedCylinder z₀ (5 / 8 * R) ∩ halfSpace (spaceForm ℓ) a := fun x hx ↦
@@ -85,7 +82,7 @@ theorem exists_derivative_bounds_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 < α) 
       hx.2⟩
   have hy5 := h1 y.2 ⟨mem_closedBall_self (by positivity), hy.2⟩
   refine derivative_bounds_of_gradient_hessian hR hκ hC₄0.le hS hΦ hco (hVR hy5) (heq y (hVR hy5))
-    (hf0 y (hVR hy5)) (h0 y (hVR hy5)) ?_ ((hH y hy5).trans (by gcongr; linarith))
+    (hf.abs_le y (hVR hy5)) (h0 y (hVR hy5)) ?_ ((hH y hy5).trans (by gcongr; linarith))
   have h3 := hu.mul_norm_spaceFDeriv_le_halfSpace hℓ (by norm_num) hR hy.2
     (fun x hx ↦ hRU (hVR (h1 x hx))) (fun x hx ↦ h0 _ (hVR (h1 x hx))) fun x hx ↦ hH _ (h1 x hx)
   rw [hC₄, add_mul]
@@ -114,10 +111,7 @@ theorem exists_hessian_holder_estimate_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 
       (∀ y ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a, timeDeriv u y =
         hessianTrace (A y) (spaceFDeriv (spaceFDeriv u) y) + spaceFDeriv u y (b y) + c y * u y +
           f y) →
-      (∀ y ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a, R ^ 2 * |f y| ≤ Φ) →
-      (∀ y ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a,
-        ∀ z ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a,
-          R ^ 2 * |f y - f z| ≤ Φ * (parabolicDist y z / R) ^ α) →
+      IsSchauderData (cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a) α Φ R f →
       (∀ y ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a, |u y| ≤ S) →
       (∀ t ∈ Ioo (z₀.1 - R ^ 2) z₀.1, ∀ x ∈ ball z₀.2 R, ℓ x = a →
         Tendsto (fun x ↦ u (t, x)) (𝓝[halfSpace ℓ a] x) (𝓝 0)) →
@@ -138,12 +132,12 @@ theorem exists_hessian_holder_estimate_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 
     (C₈ := 1 + 2 * κ * C₄ + κ + (d + 5) * κ * C₄ + 9 * κ * C₄) (M := C₃ * (C₁ * (1 + 2 * C₄))) hα.le
     (by positivity) hC₄ (by positivity) (by positivity) (le_max_right Lam 0)
   refine ⟨C, hC,
-    fun U z₀ R Φ S K a ℓ A b c f u hU hRU hR hℓ hS hΦ hco hsym hu hK heq hf0 hf h0 hbv ↦ ?_⟩
+    fun U z₀ R Φ S K a ℓ A b c f u hU hRU hR hℓ hS hΦ hco hsym hu hK heq hf h0 hbv ↦ ?_⟩
   set H : Set (ℝ × 𝔼 d) := ((halfSpace (spaceForm ℓ) a : Opens (ℝ × 𝔼 d)) :
     Set (ℝ × 𝔼 d)) with hH
   have hVR : closedCylinder z₀ (9 / 16 * R) ∩ H ⊆ cylinder z₀ R ∩ H := inter_subset_inter_left _
     (closedCylinder_subset_cylinder z₀ (by positivity) (by linarith))
-  have hbds := hbd U z₀ R Φ S K a ℓ A b c f u hU hRU hR hℓ hS hΦ hco hsym hu hK heq hf0 hf h0 hbv
+  have hbds := hbd U z₀ R Φ S K a ℓ A b c f u hU hRU hR hℓ hS hΦ hco hsym hu hK heq hf h0 hbv
   have hhalf : cylinder z₀ (R / 2) ∩ H ⊆ closedCylinder z₀ (9 / 16 * R) ∩ H :=
     inter_subset_inter_left _ ((cylinder_subset_closedCylinder z₀ _).trans
       (closedCylinder_subset_closedCylinder z₀ (by positivity) (by linarith)))
@@ -163,8 +157,8 @@ theorem exists_hessian_holder_estimate_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 
     obtain ⟨-, a₀, ha⟩ := hloc U z R (1 / 16) Φ S (C₄ * (S + Φ)) (C₄ * (S + Φ)) a ℓ A b c f u hU
       (hzR.trans hRU) hℓ hz.2 hR (by norm_num) (by norm_num) (hco.mono hα.le hκ hzR hR le_rfl)
       (hsym z (hVR (hhalf hz))) hu
-      (fun x hx ↦ heq x (hzR hx)) (fun x hx ↦ hf0 x (hzR hx))
-      (fun x hx ↦ hf x (hzR hx) z (hVR (hhalf hz))) (fun x hx ↦ h0 x (hzR hx))
+      (fun x hx ↦ heq x (hzR hx)) (fun x hx ↦ hf.abs_le x (hzR hx))
+      (fun x hx ↦ hf.abs_sub_le x (hzR hx) z (hVR (hhalf hz))) (fun x hx ↦ h0 x (hzR hx))
       (fun x hx ↦ (hbds x (hzV hx)).1) (fun x hx ↦ (hbds x (hzV hx)).2.1) fun t ht x hx ↦ by
         have h1 : (t, x) ∈ cylinder z₀ R := closedCylinder_subset_cylinder z₀ (by positivity)
           (by linarith) (closedCylinder_subset_of_mem hz.1
@@ -186,7 +180,7 @@ theorem exists_hessian_holder_estimate_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 
   have hzR := hzV.trans hVR
   refine (abs_frozen_sub_le_halfSpace hα.le hα1.le hR hκ (by positivity) (by linarith) hU hℓ
     hz.2 (hzR.trans hRU) (hco.mono hα.le hκ hzR hR le_rfl) hu (fun x hx ↦ heq x (hzR hx))
-    (fun x hx ↦ hf x (hzR hx) z (hVR (hhalf hz))) (fun x hx ↦ h0 x (hzR hx))
+    (fun x hx ↦ hf.abs_sub_le x (hzR hx) z (hVR (hhalf hz))) (fun x hx ↦ h0 x (hzR hx))
     (fun x hx ↦ (hbds x (hzV hx)).1) (fun x hx ↦ (hbds x (hzV hx)).2.1)
     (fun x hx ↦ (hbds x (hzV hx)).2.2)
     ⟨mem_closedCylinder_of_parabolicDist_le hyz (by linarith : _ ≤ 1 / 16 * R), hy.2⟩).trans

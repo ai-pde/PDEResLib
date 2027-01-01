@@ -173,9 +173,7 @@ theorem exists_hessian_bound (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α < 1
       IsC21On u U →
       (∀ y ∈ cylinder z₀ R, timeDeriv u y = hessianTrace (A y) (spaceFDeriv (spaceFDeriv u) y) +
         spaceFDeriv u y (b y) + c y * u y + f y) →
-      (∀ y ∈ cylinder z₀ R, R ^ 2 * |f y| ≤ Φ) →
-      (∀ y ∈ cylinder z₀ R, ∀ z ∈ cylinder z₀ R,
-        R ^ 2 * |f y - f z| ≤ Φ * (parabolicDist y z / R) ^ α) →
+      IsSchauderData (cylinder z₀ R) α Φ R f →
       (∀ y ∈ cylinder z₀ R, |u y| ≤ S) →
       ∀ y ∈ closedCylinder z₀ (5 / 8 * R),
         R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C * (S + Φ) := by
@@ -183,10 +181,10 @@ theorem exists_hessian_bound (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α < 1
   obtain ⟨τ, σ, C₂, hτ, hτ1, hσ, hσ1, hC₂, habs⟩ := exists_absorption_scale (θ := (1 / 2) ^ (2 + 1))
     hα hC₁ (by positivity)
   refine ⟨512 * C₂, by positivity,
-    fun U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf0 hf h0 y hy ↦ ?_⟩
+    fun U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf h0 y hy ↦ ?_⟩
   have hz₀ : z₀ ∈ cylinder z₀ R := mem_cylinder_self z₀ hR
   have hS : 0 ≤ S := (abs_nonneg _).trans (h0 z₀ hz₀)
-  have hΦ : 0 ≤ Φ := (by positivity : (0 : ℝ) ≤ R ^ 2 * |f z₀|).trans (hf0 z₀ hz₀)
+  have hΦ := hf.nonneg hz₀
   have hKR : closedCylinder z₀ (3 / 4 * R) ⊆ cylinder z₀ R :=
     closedCylinder_subset_cylinder z₀ (by positivity) (by linarith)
   have hcK := cylinder_subset_closedCylinder z₀ (3 / 4 * R)
@@ -204,17 +202,15 @@ theorem exists_hessian_bound (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α < 1
           (mul_le_of_le_one_left hδ.le (by linarith))
       have hVR := hsσ.trans hzR
       have hzz := mem_closedCylinder_self z hδ.le
+      have hf' := hf.mono hα.le hzR hδ (by linarith)
       have hM' : ∀ y ∈ closedCylinder z δ, δ ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ δ ^ 2 * M :=
         fun y hy ↦ mul_le_mul_of_nonneg_left (hM y ⟨hy, mem_univ y⟩) (sq_nonneg δ)
       have hP : 0 ≤ δ ^ 2 * M :=
         (by positivity : 0 ≤ δ ^ 2 * ‖spaceFDeriv (spaceFDeriv u) z‖).trans (hM' z hzz)
       refine habs hS hΦ hP (hloc U z δ σ Φ S (8 * S / τ + 2 * τ * (δ ^ 2 * M)) (δ ^ 2 * M) A b c f u
         hU (hVR.trans hRU) hδ hσ (by linarith) (hco.mono hα.le hκ hVR hδ (by linarith)) hu
-        (fun x hx ↦ heq x (hVR hx)) (fun x hx ↦ le_trans (by gcongr; linarith) (hf0 x (hVR hx)))
-        (fun x hx ↦ by
-          have := parabolicDist_nonneg x z
-          exact le_trans (by gcongr; linarith)
-            ((hf x (hVR hx) z (hzR hzz)).trans (by gcongr; linarith)))
+        (fun x hx ↦ heq x (hVR hx)) (fun x hx ↦ hf'.abs_le x (hsσ hx))
+        (fun x hx ↦ hf'.abs_sub_le x (hsσ hx) z hzz)
         (fun x hx ↦ h0 x (hVR hx)) (fun x hx ↦ ?_) fun x hx ↦ hM' x (hsσ hx)).1
       have h1 : ∀ w ∈ closedBall x.2 (τ * δ), (x.1, w) ∈ closedCylinder z δ := fun w hw ↦
         mk_mem_closedCylinder_of_mem_closedBall hx hw (by
@@ -264,9 +260,7 @@ theorem exists_derivative_bounds (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α
       IsC21On u U →
       (∀ y ∈ cylinder z₀ R, timeDeriv u y = hessianTrace (A y) (spaceFDeriv (spaceFDeriv u) y) +
         spaceFDeriv u y (b y) + c y * u y + f y) →
-      (∀ y ∈ cylinder z₀ R, R ^ 2 * |f y| ≤ Φ) →
-      (∀ y ∈ cylinder z₀ R, ∀ z ∈ cylinder z₀ R,
-        R ^ 2 * |f y - f z| ≤ Φ * (parabolicDist y z / R) ^ α) →
+      IsSchauderData (cylinder z₀ R) α Φ R f →
       (∀ y ∈ cylinder z₀ R, |u y| ≤ S) →
       ∀ y ∈ closedCylinder z₀ (9 / 16 * R), R * ‖spaceFDeriv u y‖ ≤ C * (S + Φ) ∧
         R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C * (S + Φ) ∧
@@ -276,17 +270,17 @@ theorem exists_derivative_bounds (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α
   set C₄ := 32 + C₂ with hC₄
   have hC₄0 : 0 < C₄ := by positivity
   refine ⟨C₄ + (d * max Lam 0 * C₄ + κ * C₄ + κ + 1), by positivity,
-    fun U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf0 hf h0 y hy ↦ ?_⟩
+    fun U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf h0 y hy ↦ ?_⟩
   have hz₀ : z₀ ∈ cylinder z₀ R := mem_cylinder_self z₀ hR
   have hS : 0 ≤ S := (abs_nonneg _).trans (h0 z₀ hz₀)
-  have hΦ : 0 ≤ Φ := (by positivity : (0 : ℝ) ≤ R ^ 2 * |f z₀|).trans (hf0 z₀ hz₀)
+  have hΦ := hf.nonneg hz₀
   have hyR : y ∈ cylinder z₀ R :=
     closedCylinder_subset_cylinder z₀ (by positivity) (by linarith) hy
-  have hH := hbd U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf0 hf h0
+  have hH := hbd U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf h0
   have hy5 : y ∈ closedCylinder z₀ (5 / 8 * R) :=
     closedCylinder_subset_closedCylinder z₀ (by positivity) (by linarith) hy
   refine derivative_bounds_of_gradient_hessian hR hκ hC₄0.le hS hΦ hco hyR (heq y hyR)
-    (hf0 y hyR) (h0 y hyR) ?_ ((hH y hy5).trans (by gcongr; linarith))
+    (hf.abs_le y hyR) (h0 y hyR) ?_ ((hH y hy5).trans (by gcongr; linarith))
   have h1 : ∀ x ∈ closedBall y.2 (1 / 16 * R), (y.1, x) ∈ closedCylinder z₀ (5 / 8 * R) :=
     fun x hx ↦ mk_mem_closedCylinder_of_mem_closedBall hy hx (by linarith) (by positivity)
       (by linarith)
@@ -461,9 +455,7 @@ theorem exists_hessian_holder_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
       IsC21On u U →
       (∀ y ∈ cylinder z₀ R, timeDeriv u y = hessianTrace (A y) (spaceFDeriv (spaceFDeriv u) y) +
         spaceFDeriv u y (b y) + c y * u y + f y) →
-      (∀ y ∈ cylinder z₀ R, R ^ 2 * |f y| ≤ Φ) →
-      (∀ y ∈ cylinder z₀ R, ∀ z ∈ cylinder z₀ R,
-        R ^ 2 * |f y - f z| ≤ Φ * (parabolicDist y z / R) ^ α) →
+      IsSchauderData (cylinder z₀ R) α Φ R f →
       (∀ y ∈ cylinder z₀ R, |u y| ≤ S) →
       (∀ y ∈ cylinder z₀ (R / 2), R * ‖spaceFDeriv u y‖ ≤ C * (S + Φ) ∧
         R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ C * (S + Φ) ∧
@@ -479,13 +471,13 @@ theorem exists_hessian_holder_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
   obtain ⟨C, hC, hnear⟩ := exists_holder_estimate_of_near d (s := 1 / 16)
     (C₈ := 1 + 2 * κ * C₄ + κ + (d + 3) * κ * C₄ + 3 * κ * C₄) (M := C₃ * (C₁ * (1 + 2 * C₄))) hα.le
     (by norm_num) hC₄ (by positivity) (by positivity) (le_max_right Lam 0)
-  refine ⟨C, hC, fun U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf0 hf h0 ↦ ?_⟩
+  refine ⟨C, hC, fun U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf h0 ↦ ?_⟩
   have hz₀ : z₀ ∈ cylinder z₀ R := mem_cylinder_self z₀ hR
   have hS : 0 ≤ S := (abs_nonneg _).trans (h0 z₀ hz₀)
-  have hΦ : 0 ≤ Φ := (by positivity : (0 : ℝ) ≤ R ^ 2 * |f z₀|).trans (hf0 z₀ hz₀)
+  have hΦ := hf.nonneg hz₀
   have hVR : closedCylinder z₀ (9 / 16 * R) ⊆ cylinder z₀ R :=
     closedCylinder_subset_cylinder z₀ (by positivity) (by linarith)
-  have hbds := hbd U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf0 hf h0
+  have hbds := hbd U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf h0
   have hhalf : cylinder z₀ (R / 2) ⊆ closedCylinder z₀ (9 / 16 * R) :=
     (cylinder_subset_closedCylinder z₀ _).trans
       (closedCylinder_subset_closedCylinder z₀ (by positivity) (by linarith))
@@ -497,8 +489,8 @@ theorem exists_hessian_holder_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
     have hzR := hzV.trans hVR
     obtain ⟨-, a, ha⟩ := hloc U z R (1 / 16) Φ S (C₄ * (S + Φ)) (C₄ * (S + Φ)) A b c f u hU
       (hzR.trans hRU) hR (by norm_num) (by norm_num) (hco.mono hα.le hκ hzR hR le_rfl) hu
-      (fun x hx ↦ heq x (hzR hx)) (fun x hx ↦ hf0 x (hzR hx))
-      (fun x hx ↦ hf x (hzR hx) z (hVR (hhalf hz))) (fun x hx ↦ h0 x (hzR hx))
+      (fun x hx ↦ heq x (hzR hx)) (fun x hx ↦ hf.abs_le x (hzR hx))
+      (fun x hx ↦ hf.abs_sub_le x (hzR hx) z (hVR (hhalf hz))) (fun x hx ↦ h0 x (hzR hx))
       (fun x hx ↦ (hbds x (hzV hx)).1) fun x hx ↦ (hbds x (hzV hx)).2.1
     refine ⟨a, fun r hr hrρ y hy ↦ (ha r hr hrρ y hy).trans ?_⟩
     rw [mul_assoc C₁ (1 + 2 * C₄)]
@@ -516,7 +508,7 @@ theorem exists_hessian_holder_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
   have hzR := hzV.trans hVR
   refine (abs_frozen_sub_le hα.le hα1.le hR hκ (by positivity) (by linarith)
     (hzR.trans hRU) (hco.mono hα.le hκ hzR hR le_rfl) hu (fun x hx ↦ heq x (hzR hx))
-    (fun x hx ↦ hf x (hzR hx) z (hVR (hhalf hz))) (fun x hx ↦ h0 x (hzR hx))
+    (fun x hx ↦ hf.abs_sub_le x (hzR hx) z (hVR (hhalf hz))) (fun x hx ↦ h0 x (hzR hx))
     (fun x hx ↦ (hbds x (hzV hx)).1) (fun x hx ↦ (hbds x (hzV hx)).2.1)
     (fun x hx ↦ (hbds x (hzV hx)).2.2)
     (mem_closedCylinder_of_parabolicDist_le hyz (by linarith : _ ≤ 1 / 16 * R))).trans

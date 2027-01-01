@@ -240,6 +240,43 @@ theorem IsSchauderCoeff.mono {U V : Set (𝔼 d)} {α lam Lam κ R D : ℝ}
   · exact le_trans (by gcongr) ((h.drift_sub_le x (hVU hx) y (hVU hy)).trans (h1 x y))
   · exact le_trans (by gcongr) ((h.potential_sub_le x (hVU hx) y (hVU hy)).trans (h1 x y))
 
+/-- **The right-hand side in the Schauder theory** on a set `U`, normalized at the scale `R`:
+`R² |f| ≤ Φ` and `R² |f(x) − f(y)| ≤ Φ (|x − y|/R)^α`. -/
+structure IsSchauderData (U : Set (𝔼 d)) (α Φ R : ℝ) (f : (𝔼 d) → ℝ) : Prop where
+  /-- The bound of the function. -/
+  abs_le : ∀ x ∈ U, R ^ 2 * |f x| ≤ Φ
+  /-- The Hölder bound. -/
+  abs_sub_le : ∀ x ∈ U, ∀ y ∈ U, R ^ 2 * |f x - f y| ≤ Φ * (‖x - y‖ / R) ^ α
+
+/-- The constant in the bounds of the right-hand side is nonnegative. -/
+theorem IsSchauderData.nonneg {U : Set (𝔼 d)} {α Φ R : ℝ} {f : (𝔼 d) → ℝ} {x : 𝔼 d}
+    (h : IsSchauderData U α Φ R f) (hx : x ∈ U) : 0 ≤ Φ :=
+  (by positivity : 0 ≤ R ^ 2 * |f x|).trans (h.abs_le x hx)
+
+/-- The bounds of the right-hand side improve on smaller sets and at smaller scales. -/
+theorem IsSchauderData.mono {U V : Set (𝔼 d)} {α Φ R D : ℝ} {f : (𝔼 d) → ℝ}
+    (h : IsSchauderData U α Φ R f) (hα : 0 ≤ α) (hVU : V ⊆ U) (hD : 0 < D) (hDR : D ≤ R) :
+    IsSchauderData V α Φ D f := by
+  refine ⟨fun x hx ↦ le_trans (by gcongr) (h.abs_le x (hVU hx)), fun x hx y hy ↦ ?_⟩
+  have hΦ := h.nonneg (hVU hx)
+  have hR : 0 < R := hD.trans_le hDR
+  exact le_trans (by gcongr) ((h.abs_sub_le x (hVU hx) y (hVU hy)).trans (by gcongr))
+
+/-- **Classical solutions** of `tr(A D²u) + b·∇u + c u = f` on `U`. -/
+structure IsClassicalSolution (U : Set (𝔼 d)) (A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b : (𝔼 d) → 𝔼 d)
+    (c f u : (𝔼 d) → ℝ) : Prop where
+  /-- The solution is twice continuously differentiable. -/
+  contDiffOn : ContDiffOn ℝ 2 u U
+  /-- The equation holds at every point. -/
+  equation : ∀ x ∈ U, hessianTrace (A x) (fderiv ℝ (fderiv ℝ u) x) + fderiv ℝ u x (b x) +
+    c x * u x = f x
+
+/-- Restriction to a smaller set. -/
+theorem IsClassicalSolution.mono {U V : Set (𝔼 d)} {A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d}
+    {b : (𝔼 d) → 𝔼 d} {c f u : (𝔼 d) → ℝ} (h : IsClassicalSolution U A b c f u) (hVU : V ⊆ U) :
+    IsClassicalSolution V A b c f u :=
+  ⟨h.contDiffOn.mono hVU, fun x hx ↦ h.equation x (hVU hx)⟩
+
 /-- The drift term, normalized at the scale `R`. -/
 theorem sq_mul_abs_apply_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {R P κ : ℝ}
     {l : E →L[ℝ] ℝ} {v : E} (hR : 0 ≤ R) (hl : R * ‖l‖ ≤ P) (hv : R * ‖v‖ ≤ κ) :
@@ -413,8 +450,7 @@ theorem frozen_data_le {U V : Set (𝔼 d)} (hU : IsOpen U) (hV : Convex ℝ V) 
     {c f u : (𝔼 d) → ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1) (hR : 0 < R) (hκ : 0 ≤ κ) (hσ : 0 < σ)
     (hσ1 : σ ≤ 1) (hco : IsSchauderCoeff V α lam Lam κ R A b c) (hu : ContDiffOn ℝ 2 u U)
     (heq : ∀ x ∈ V, hessianTrace (A x) (fderiv ℝ (fderiv ℝ u) x) + fderiv ℝ u x (b x) +
-      c x * u x = f x) (hf0 : ∀ x ∈ V, R ^ 2 * |f x| ≤ Φ)
-    (hf : ∀ x ∈ V, ∀ y ∈ V, R ^ 2 * |f x - f y| ≤ Φ * (‖x - y‖ / R) ^ α)
+      c x * u x = f x) (hf : IsSchauderData V α Φ R f)
     (h0 : ∀ x ∈ V, |u x| ≤ S) (h1 : ∀ x ∈ V, R * ‖fderiv ℝ u x‖ ≤ P₁)
     (h2 : ∀ x ∈ V, R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x‖ ≤ P₂) {z : 𝔼 d} (hz : z ∈ V)
     (hVz : V ⊆ closedBall z (σ * R)) :
@@ -428,7 +464,7 @@ theorem frozen_data_le {U V : Set (𝔼 d)} (hU : IsOpen U) (hV : Convex ℝ V) 
   have hρ0 : 0 < ρ := by positivity
   have hρR : ρ ≤ R := mul_le_of_le_one_left hR.le hσ1
   have hS : 0 ≤ S := (abs_nonneg _).trans (h0 z hz)
-  have hΦ : 0 ≤ Φ := (by positivity : (0 : ℝ) ≤ R ^ 2 * |f z|).trans (hf0 z hz)
+  have hΦ := hf.nonneg hz
   have hP₁ : 0 ≤ P₁ := (by positivity : (0 : ℝ) ≤ R * ‖fderiv ℝ u z‖).trans (h1 z hz)
   set G := fun x ↦ hessianTrace (A z) (fderiv ℝ (fderiv ℝ u) x) with hG
   set M' := Φ + 2 * κ * P₁ + κ * S + (d + 1) * κ * P₂ with hM'
@@ -436,8 +472,8 @@ theorem frozen_data_le {U V : Set (𝔼 d)} (hU : IsOpen U) (hV : Convex ℝ V) 
   have hosc : ∀ x ∈ V, |-G x - -G z| ≤ σ ^ α * M' / R ^ 2 * (‖x - z‖ / ρ) ^ α := by
     intro x hx
     have hxz : ‖x - z‖ ≤ ρ := mem_closedBall_iff_norm.1 (hVz hx)
-    have h3 := abs_hessianTrace_frozen_sub_le hU hV hVU hα hα1 hR hκ hco hu heq hf h0 h1 h2
-      hx hz (hxz.trans hρR)
+    have h3 := abs_hessianTrace_frozen_sub_le hU hV hVU hα hα1 hR hκ hco hu heq hf.abs_sub_le
+      h0 h1 h2 hx hz (hxz.trans hρR)
     have h4 : ‖x - z‖ / R = σ * (‖x - z‖ / ρ) := by
       rw [hρ]
       field_simp
@@ -451,7 +487,7 @@ theorem frozen_data_le {U V : Set (𝔼 d)} (hU : IsOpen U) (hV : Convex ℝ V) 
       ring
     rw [h3]
     exact sq_mul_abs_lower_order_le hR.le hκ (h1 z hz) (hco.norm_drift_le z hz)
-      (hco.abs_potential_le z hz) (h0 z hz) ((abs_neg (f z)).symm ▸ hf0 z hz)
+      (hco.abs_potential_le z hz) (h0 z hz) ((abs_neg (f z)).symm ▸ hf.abs_le z hz)
   refine ⟨hosc, ?_⟩
   have h3 : ρ ^ 2 * |-G z| ≤ σ ^ 2 * (κ * P₁ + κ * S + Φ) := by
     calc ρ ^ 2 * |-G z| = σ ^ 2 * (R ^ 2 * |-G z|) := by rw [hρ]; ring
@@ -522,9 +558,7 @@ theorem exists_local_hessian_estimate_of_approx (d : ℕ+) {α σ₀ C₁ : ℝ}
       IsSchauderCoeff (closedBall z (σ * R) ∩ W) α lam Lam κ R A b c → ContDiffOn ℝ 2 u U →
       (∀ x ∈ closedBall z (σ * R) ∩ W, hessianTrace (A x) (fderiv ℝ (fderiv ℝ u) x) +
         fderiv ℝ u x (b x) + c x * u x = f x) →
-      (∀ x ∈ closedBall z (σ * R) ∩ W, R ^ 2 * |f x| ≤ Φ) →
-      (∀ x ∈ closedBall z (σ * R) ∩ W, ∀ y ∈ closedBall z (σ * R) ∩ W,
-        R ^ 2 * |f x - f y| ≤ Φ * (‖x - y‖ / R) ^ α) →
+      IsSchauderData (closedBall z (σ * R) ∩ W) α Φ R f →
       (∀ x ∈ closedBall z (σ * R) ∩ W, |u x| ≤ S) →
       (∀ x ∈ closedBall z (σ * R) ∩ W, R * ‖fderiv ℝ u x‖ ≤ P₁) →
       (∀ x ∈ closedBall z (σ * R) ∩ W, R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x‖ ≤ P₂) →
@@ -546,19 +580,19 @@ theorem exists_local_hessian_estimate_of_approx (d : ℕ+) {α σ₀ C₁ : ℝ}
   obtain ⟨K, hK, hcoeff⟩ := exists_quadratic_coeff_le_within (d : ℕ) one_le_two one_half_pos
     one_half_lt_one.le
   refine ⟨C₁ + 1 / σ₀ ^ 2 * (K * (1 + C₁)), by positivity, fun W U z R σ κ Φ S P₁ P₂ lam Lam A b c
-    f u hW hW' hU hsub hz hR hσ hσ1 hκ hco hu heq hf0 hf h0 h1 h2 happ ↦ ?_⟩
+    f u hW hW' hU hsub hz hR hσ hσ1 hκ hco hu heq hf h0 h1 h2 happ ↦ ?_⟩
   set ρ := σ * R with hρ
   have hρ0 : 0 < ρ := by positivity
   have hzV : z ∈ closedBall z ρ ∩ W := ⟨mem_closedBall_self hρ0.le, hz⟩
   have hbV : ∀ r ≤ ρ, ball z r ∩ W ⊆ closedBall z ρ ∩ W := fun r hr ↦
     inter_subset_inter_left _ ((ball_subset_ball hr).trans ball_subset_closedBall)
   have hS : 0 ≤ S := (abs_nonneg _).trans (h0 z hzV)
-  have hΦ : 0 ≤ Φ := (by positivity : (0 : ℝ) ≤ R ^ 2 * |f z|).trans (hf0 z hzV)
+  have hΦ := hf.nonneg hzV
   have hP₁ : 0 ≤ P₁ := (by positivity : (0 : ℝ) ≤ R * ‖fderiv ℝ u z‖).trans (h1 z hzV)
   have hP₂ : 0 ≤ P₂ :=
     (by positivity : (0 : ℝ) ≤ R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) z‖).trans (h2 z hzV)
   obtain ⟨hosc, hN⟩ := frozen_data_le hU ((convex_closedBall z ρ).inter hW) hsub hα.le hα1.le hR hκ
-    hσ hσ1 hco hu heq hf0 hf h0 h1 h2 hzV inter_subset_left
+    hσ hσ1 hco hu heq hf h0 h1 h2 hzV inter_subset_left
   set Q := S + σ ^ 2 * (2 * Φ + 3 * κ * P₁ + 2 * κ * S) + σ ^ (2 + α) * ((d + 1) * κ * P₂) with hQ
   have hSQ : S ≤ Q := by
     rw [hQ, add_assoc]
@@ -613,9 +647,7 @@ theorem exists_local_hessian_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1
       IsSchauderCoeff (closedBall z (σ * R)) α lam Lam κ R A b c → ContDiffOn ℝ 2 u U →
       (∀ x ∈ closedBall z (σ * R), hessianTrace (A x) (fderiv ℝ (fderiv ℝ u) x) +
         fderiv ℝ u x (b x) + c x * u x = f x) →
-      (∀ x ∈ closedBall z (σ * R), R ^ 2 * |f x| ≤ Φ) →
-      (∀ x ∈ closedBall z (σ * R), ∀ y ∈ closedBall z (σ * R),
-        R ^ 2 * |f x - f y| ≤ Φ * (‖x - y‖ / R) ^ α) →
+      IsSchauderData (closedBall z (σ * R)) α Φ R f →
       (∀ x ∈ closedBall z (σ * R), |u x| ≤ S) →
       (∀ x ∈ closedBall z (σ * R), R * ‖fderiv ℝ u x‖ ≤ P₁) →
       (∀ x ∈ closedBall z (σ * R), R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x‖ ≤ P₂) →
@@ -627,13 +659,13 @@ theorem exists_local_hessian_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1
             2 * κ * S) + σ ^ (2 + α) * ((d + 1) * κ * P₂)) * (r / (σ * R)) ^ (2 + α)) := by
   obtain ⟨C₁, hC₁, happ⟩ := exists_quadratic_approximation d hα hα1 hlam Lam
   obtain ⟨C, hC, h⟩ := exists_local_hessian_estimate_of_approx d hα hα1 one_pos le_rfl hC₁
-  refine ⟨C, hC, fun U z R σ κ Φ S P₁ P₂ A b c f u hU hsub hR hσ hσ1 hκ hco hu heq hf0 hf h0 h1 h2 ↦
+  refine ⟨C, hC, fun U z R σ κ Φ S P₁ P₂ A b c f u hU hsub hR hσ hσ1 hκ hco hu heq hf h0 h1 h2 ↦
     ?_⟩
   have key := h ⊤ U z R σ κ Φ S P₁ P₂ lam Lam A b c f u
   simp only [Opens.coe_top, inter_univ, Measure.restrict_univ, one_mul] at key
   have hbU : ball z (σ * R) ⊆ U := ball_subset_closedBall.trans hsub
   have hz : z ∈ closedBall z (σ * R) := mem_closedBall_self (by positivity)
-  refine key convex_univ hasInteriorBalls_half_univ hU hsub trivial hR hσ hσ1 hκ hco hu heq hf0 hf
+  refine key convex_univ hasInteriorBalls_half_univ hU hsub trivial hR hσ hσ1 hκ hco hu heq hf
     h0 h1 h2 fun g hg M hM hS hgM huS ↦ ?_
   subst hg
   exact happ z _ _ M S (A z) _ u (by positivity) hM hS (hco.lower z hz) (hco.upper z hz)
@@ -903,22 +935,17 @@ theorem exists_hasHessianEstimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : �
     (hlam : 0 < lam) (Lam : ℝ) {κ : ℝ} (hκ : 0 ≤ κ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (x₀ : 𝔼 d) (R Φ S : ℝ) (A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b : (𝔼 d) → 𝔼 d)
       (c f u : (𝔼 d) → ℝ), 0 ≤ Φ → IsSchauderCoeff (ball x₀ R) α lam Lam κ R A b c →
-      ContDiffOn ℝ 2 u (ball x₀ R) →
-      (∀ x ∈ ball x₀ R, hessianTrace (A x) (fderiv ℝ (fderiv ℝ u) x) + fderiv ℝ u x (b x) +
-        c x * u x = f x) →
-      (∀ x ∈ ball x₀ R, R ^ 2 * |f x| ≤ Φ) →
-      (∀ x ∈ ball x₀ R, ∀ y ∈ ball x₀ R, R ^ 2 * |f x - f y| ≤ Φ * (‖x - y‖ / R) ^ α) →
+      IsClassicalSolution (ball x₀ R) A b c f u → IsSchauderData (ball x₀ R) α Φ R f →
       (∀ x ∈ ball x₀ R, |u x| ≤ S) → ∀ z, ∀ δ, 0 < δ → δ ≤ R → closedBall z δ ⊆ ball x₀ R →
         HasHessianEstimate univ α κ Φ S 1 C δ u z := by
   obtain ⟨C, hC, h⟩ := exists_local_hessian_estimate d hα hα1 hlam Lam
-  refine ⟨C, hC, fun x₀ R Φ S A b c f u hΦ hco hu heq hf0 hf h0 z δ hδ hδR hsub σ P₁ P₂ hσ hσ1 ↦ ?_⟩
+  refine ⟨C, hC, fun x₀ R Φ S A b c f u hΦ hco hu hf h0 z δ hδ hδR hsub σ P₁ P₂ hσ hσ1 ↦ ?_⟩
   have hV : closedBall z (σ * δ) ⊆ ball x₀ R :=
     (closedBall_subset_closedBall (mul_le_of_le_one_left hδ.le hσ1)).trans hsub
   have hR : 0 < R := hδ.trans_le hδR
   simp only [inter_univ, Measure.restrict_univ, one_mul]
-  exact h _ z δ σ κ Φ S P₁ P₂ A b c f u isOpen_ball hV hδ hσ hσ1 hκ (hco.mono hα.le hκ hV hδ hδR) hu
-    (fun x hx ↦ heq x (hV hx)) (fun x hx ↦ le_trans (by gcongr) (hf0 x (hV hx)))
-    (fun x hx y hy ↦ le_trans (by gcongr) ((hf x (hV hx) y (hV hy)).trans (by gcongr)))
+  exact h _ z δ σ κ Φ S P₁ P₂ A b c f u isOpen_ball hV hδ hσ hσ1 hκ (hco.mono hα.le hκ hV hδ hδR)
+    hu.contDiffOn (fun x hx ↦ hu.equation x (hV hx)) (hf.mono hα.le hV hδ hδR)
     fun x hx ↦ h0 x (hV hx)
 
 /-- **Interior bound of the second derivatives.** With `N = sup |u| + Φ`, where `Φ` is the size of
@@ -928,25 +955,21 @@ theorem exists_hessian_bound (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α < 1
     (hlam : 0 < lam) (Lam : ℝ) {κ : ℝ} (hκ : 0 ≤ κ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (x₀ : 𝔼 d) (R Φ S : ℝ) (A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b : (𝔼 d) → 𝔼 d)
       (c f u : (𝔼 d) → ℝ), 0 < R → IsSchauderCoeff (ball x₀ R) α lam Lam κ R A b c →
-      ContDiffOn ℝ 2 u (ball x₀ R) →
-      (∀ x ∈ ball x₀ R, hessianTrace (A x) (fderiv ℝ (fderiv ℝ u) x) + fderiv ℝ u x (b x) +
-        c x * u x = f x) →
-      (∀ x ∈ ball x₀ R, R ^ 2 * |f x| ≤ Φ) →
-      (∀ x ∈ ball x₀ R, ∀ y ∈ ball x₀ R, R ^ 2 * |f x - f y| ≤ Φ * (‖x - y‖ / R) ^ α) →
+      IsClassicalSolution (ball x₀ R) A b c f u → IsSchauderData (ball x₀ R) α Φ R f →
       (∀ x ∈ ball x₀ R, |u x| ≤ S) →
       ∀ x ∈ closedBall x₀ (5 / 8 * R), R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x‖ ≤ C * (S + Φ) := by
   obtain ⟨C₁, hC₁, hloc⟩ := exists_hasHessianEstimate d hα hα1 hlam Lam hκ
   obtain ⟨C, hC, h⟩ := HasHessianEstimate.exists_bound (d : ℕ) (σ₀ := 1) hα hκ hC₁
-  refine ⟨64 * C, by positivity, fun x₀ R Φ S A b c f u hR hco hu heq hf0 hf h0 x hx ↦ ?_⟩
-  have hΦ : 0 ≤ Φ := (by positivity : 0 ≤ R ^ 2 * |f x₀|).trans (hf0 x₀ (mem_ball_self hR))
+  refine ⟨64 * C, by positivity, fun x₀ R Φ S A b c f u hR hco hu hf h0 x hx ↦ ?_⟩
+  have hΦ := hf.nonneg (mem_ball_self hR)
   have hs : closedBall x₀ (3 / 4 * R) ⊆ ball x₀ R := closedBall_subset_ball (by linarith)
   have hs' := ball_subset_closedBall.trans hs
   obtain ⟨K, hK⟩ := (isCompact_closedBall x₀ (3 / 4 * R)).exists_bound_of_continuousOn
-    ((continuousOn_norm_fderiv_fderiv isOpen_ball hu).mono hs)
+    ((continuousOn_norm_fderiv_fderiv isOpen_ball hu.contDiffOn).mono hs)
   have h1 := h univ x₀ (3 / 4 * R) Φ S K u
   simp only [inter_univ] at h1
-  have h2 := h1 convex_univ hasInteriorBalls_half_univ isOpen_univ hΦ (hu.mono hs')
-    (fun z _ δ hδ hδR hsub ↦ hloc x₀ R Φ S A b c f u hΦ hco hu heq hf0 hf h0 z δ hδ (by linarith)
+  have h2 := h1 convex_univ hasInteriorBalls_half_univ isOpen_univ hΦ (hu.contDiffOn.mono hs')
+    (fun z _ δ hδ hδR hsub ↦ hloc x₀ R Φ S A b c f u hΦ hco hu hf h0 z δ hδ (by linarith)
       (hsub.trans hs')) (fun x hx ↦ h0 x (hs' hx))
     (fun x hx ↦ (le_abs_self _).trans (hK x (ball_subset_closedBall hx))) x
     (closedBall_subset_ball (by linarith) hx)
@@ -966,11 +989,7 @@ theorem exists_hessian_holder_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
     (hlam : 0 < lam) (Lam : ℝ) {κ : ℝ} (hκ : 0 ≤ κ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (x₀ : 𝔼 d) (R Φ S : ℝ) (A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b : (𝔼 d) → 𝔼 d)
       (c f u : (𝔼 d) → ℝ), 0 < R → IsSchauderCoeff (ball x₀ R) α lam Lam κ R A b c →
-      ContDiffOn ℝ 2 u (ball x₀ R) →
-      (∀ x ∈ ball x₀ R, hessianTrace (A x) (fderiv ℝ (fderiv ℝ u) x) + fderiv ℝ u x (b x) +
-        c x * u x = f x) →
-      (∀ x ∈ ball x₀ R, R ^ 2 * |f x| ≤ Φ) →
-      (∀ x ∈ ball x₀ R, ∀ y ∈ ball x₀ R, R ^ 2 * |f x - f y| ≤ Φ * (‖x - y‖ / R) ^ α) →
+      IsClassicalSolution (ball x₀ R) A b c f u → IsSchauderData (ball x₀ R) α Φ R f →
       (∀ x ∈ ball x₀ R, |u x| ≤ S) →
       (∀ x ∈ ball x₀ (R / 2), R * ‖fderiv ℝ u x‖ ≤ C * (S + Φ)) ∧
       (∀ x ∈ ball x₀ (R / 2), R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x‖ ≤ C * (S + Φ)) ∧
@@ -981,13 +1000,13 @@ theorem exists_hessian_holder_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
   obtain ⟨C₂, hC₂, hbd⟩ := exists_hessian_bound d hα hα1 hlam Lam hκ
   obtain ⟨C, hC, h⟩ :=
     HasHessianEstimate.exists_holder_estimate (d : ℕ) hα hκ one_pos hC₁ hC₂
-  refine ⟨C, hC, fun x₀ R Φ S A b c f u hR hco hu heq hf0 hf h0 ↦ ?_⟩
+  refine ⟨C, hC, fun x₀ R Φ S A b c f u hR hco hu hf h0 ↦ ?_⟩
   have hx₀ : x₀ ∈ ball x₀ R := mem_ball_self hR
-  have hΦ : 0 ≤ Φ := (by positivity : 0 ≤ R ^ 2 * |f x₀|).trans (hf0 x₀ hx₀)
+  have hΦ := hf.nonneg hx₀
   have h1 := h univ x₀ R Φ S u
   simp only [inter_univ] at h1
   exact h1 convex_univ hasInteriorBalls_half_univ isOpen_univ hR ((abs_nonneg _).trans (h0 x₀ hx₀))
-    hΦ hu (fun z _ ↦ hloc x₀ R Φ S A b c f u hΦ hco hu heq hf0 hf h0 z) h0
-    (hbd x₀ R Φ S A b c f u hR hco hu heq hf0 hf h0)
+    hΦ hu.contDiffOn (fun z _ ↦ hloc x₀ R Φ S A b c f u hΦ hco hu hf h0 z) h0
+    (hbd x₀ R Φ S A b c f u hR hco hu hf h0)
 
 end EllipticRegularity

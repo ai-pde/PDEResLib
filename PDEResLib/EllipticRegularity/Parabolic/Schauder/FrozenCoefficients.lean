@@ -169,6 +169,29 @@ theorem IsSchauderCoeff.mono {U V : Set (ℝ × 𝔼 d)} {α lam Lam κ R D : �
   · exact le_trans (by gcongr) ((h.drift_sub_le x (hVU hx) y (hVU hy)).trans (h1 x y))
   · exact le_trans (by gcongr) ((h.potential_sub_le x (hVU hx) y (hVU hy)).trans (h1 x y))
 
+/-- **The right-hand side in the parabolic Schauder theory** on a set `U`, normalized at the scale
+`R`: `R² |f| ≤ Φ` and `R² |f(y) − f(z)| ≤ Φ (d(y, z)/R)^α` for the parabolic distance `d`. -/
+structure IsSchauderData (U : Set (ℝ × 𝔼 d)) (α Φ R : ℝ) (f : ℝ × (𝔼 d) → ℝ) : Prop where
+  /-- The bound of the function. -/
+  abs_le : ∀ y ∈ U, R ^ 2 * |f y| ≤ Φ
+  /-- The Hölder bound. -/
+  abs_sub_le : ∀ y ∈ U, ∀ z ∈ U, R ^ 2 * |f y - f z| ≤ Φ * (parabolicDist y z / R) ^ α
+
+/-- The constant in the bounds of the right-hand side is nonnegative. -/
+theorem IsSchauderData.nonneg {U : Set (ℝ × 𝔼 d)} {α Φ R : ℝ} {f : ℝ × (𝔼 d) → ℝ} {y : ℝ × 𝔼 d}
+    (h : IsSchauderData U α Φ R f) (hy : y ∈ U) : 0 ≤ Φ :=
+  (by positivity : 0 ≤ R ^ 2 * |f y|).trans (h.abs_le y hy)
+
+/-- The bounds of the right-hand side improve on smaller sets and at smaller scales. -/
+theorem IsSchauderData.mono {U V : Set (ℝ × 𝔼 d)} {α Φ R D : ℝ} {f : ℝ × (𝔼 d) → ℝ}
+    (h : IsSchauderData U α Φ R f) (hα : 0 ≤ α) (hVU : V ⊆ U) (hD : 0 < D) (hDR : D ≤ R) :
+    IsSchauderData V α Φ D f := by
+  refine ⟨fun y hy ↦ le_trans (by gcongr) (h.abs_le y (hVU hy)), fun y hy z hz ↦ ?_⟩
+  have hΦ := h.nonneg (hVU hy)
+  have hR : 0 < R := hD.trans_le hDR
+  have hd := parabolicDist_nonneg y z
+  exact le_trans (by gcongr) ((h.abs_sub_le y (hVU hy) z (hVU hz)).trans (by gcongr))
+
 section Freezing
 
 variable {U : Set (ℝ × 𝔼 d)} {α lam Lam κ R ρ Φ S P₁ P₂ P₃ : ℝ}

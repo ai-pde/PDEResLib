@@ -254,10 +254,7 @@ theorem exists_hessian_bound_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
       (∀ y ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a, timeDeriv u y =
         hessianTrace (A y) (spaceFDeriv (spaceFDeriv u) y) + spaceFDeriv u y (b y) + c y * u y +
           f y) →
-      (∀ y ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a, R ^ 2 * |f y| ≤ Φ) →
-      (∀ y ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a,
-        ∀ z ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a,
-          R ^ 2 * |f y - f z| ≤ Φ * (parabolicDist y z / R) ^ α) →
+      IsSchauderData (cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a) α Φ R f →
       (∀ y ∈ cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a, |u y| ≤ S) →
       (∀ t ∈ Ioo (z₀.1 - R ^ 2) z₀.1, ∀ x ∈ ball z₀.2 R, ℓ x = a →
         Tendsto (fun x ↦ u (t, x)) (𝓝[halfSpace ℓ a] x) (𝓝 0)) →
@@ -266,7 +263,7 @@ theorem exists_hessian_bound_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
   obtain ⟨C₁, hC₁, habs⟩ := exists_hessian_absorption_halfSpace d hα hα1 hlam Lam hκ
     (θ := (1 / 2) ^ (2 + 1)) (by positivity)
   refine ⟨2 ^ (2 + 1) * C₁, by positivity,
-    fun U z₀ R Φ S K a ℓ A b c f u hU hsubU hR hℓ hco hsym hu hK heq hf0 hf h0 hbd ↦ ?_⟩
+    fun U z₀ R Φ S K a ℓ A b c f u hU hsubU hR hℓ hco hsym hu hK heq hf h0 hbd ↦ ?_⟩
   rw [mul_assoc]
   refine le_of_local_absorption_cylinder (V := halfSpace (spaceForm ℓ) a) (K := K)
     (g := fun x ↦ ‖spaceFDeriv (spaceFDeriv u) x‖) hR
@@ -274,13 +271,11 @@ theorem exists_hessian_bound_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
     fun z hz δ M hδ hδR hsub' hM ↦ ?_
   have hsub : closedCylinder z δ ∩ halfSpace (spaceForm ℓ) a ⊆
     cylinder z₀ R ∩ halfSpace (spaceForm ℓ) a := inter_subset_inter_left _ hsub'
-  have hΦ : 0 ≤ Φ := (by positivity : (0 : ℝ) ≤ R ^ 2 * |f z|).trans (hf0 z hz)
+  have hf' := hf.mono hα.le hsub hδ hδR
   refine habs U z δ Φ S M a ℓ A b c f u hU (hsub.trans hsubU) hℓ hz.2 hδ
     (hco.mono hα.le hκ hsub hδ hδR) (hsym z hz) hu
-    (fun x hx ↦ heq x (hsub hx)) (fun x hx ↦ le_trans (by gcongr) (hf0 x (hsub hx)))
-    (fun x hx ↦ by
-      have := parabolicDist_nonneg x z
-      exact le_trans (by gcongr) ((hf x (hsub hx) z hz).trans (by gcongr)))
+    (fun x hx ↦ heq x (hsub hx)) hf'.abs_le
+    (fun x hx ↦ hf'.abs_sub_le x hx z ⟨mem_closedCylinder_self z hδ.le, hz.2⟩)
     (fun x hx ↦ h0 x (hsub hx)) hM fun t ht x hx ↦ ?_
   have h1 : (t, x) ∈ cylinder z₀ R :=
     hsub' (cylinder_subset_closedCylinder z δ ⟨Ioo_subset_Ioc_self ht, hx⟩)
