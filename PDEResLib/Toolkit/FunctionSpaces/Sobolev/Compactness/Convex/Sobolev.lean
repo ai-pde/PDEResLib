@@ -207,7 +207,7 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
     have h1 := (ae_restrict_iff' Ω.isOpen.measurableSet).1
       ((hf.mono_exponent (by exact_mod_cast hp.le) hΩt).ae_enorm_sub_setAverage_le hn hΩc hD'
         (fun x hx y hy ↦ (dist_eq_norm x y).symm.trans_le ((hΩD x hx y hy).trans (le_max_left _ _)))
-        Ω.isOpen.measurableSet subset_rfl hΩ0)
+        subset_rfl hΩ0)
     filter_upwards [h1] with x hx ⟨hxΩ, hlt⟩
     have h2 := (enorm_setAverage_le f (Ω : Set E)).trans
       (inv_mul_lintegral_le hΩ0 hΩt hf.aestronglyMeasurable hp1.le)

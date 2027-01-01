@@ -160,47 +160,23 @@ that `φ t` is `C¹` at `x` contains `0`, and is open and closed in `ℝ` by the
 with the local `C¹` dependence on initial data. -/
 theorem contDiffAt (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) (t : ℝ) (x : E) :
     ContDiffAt ℝ 1 (φ t) x := by
-  let A : Set ℝ := {s | ContDiffAt ℝ 1 (φ s) x}
-  have h0 : (0 : ℝ) ∈ A := by
-    change ContDiffAt ℝ 1 (φ 0) x
-    have : φ 0 = id := funext hφ.init
-    rw [this]; exact contDiffAt_id
-  have hopen : IsOpen A := by
-    refine isOpen_iff_mem_nhds.mpr fun s hs ↦ ?_
-    obtain ⟨C, M, ε, α, Y, S⟩ := ODEFlow.exists_flowSetup hF (φ s x)
-    have hε : ∀ᶠ s' in 𝓝 s, s' - s ∈ Ioo (-ε) ε := by
-      have : ∀ᶠ s' in 𝓝 s, s' ∈ Ioo (s - ε) (s + ε) :=
-        Ioo_mem_nhds (by linarith [S.ε_pos]) (by linarith [S.ε_pos])
-      filter_upwards [this] with s' hs'
-      exact ⟨by linarith [hs'.1], by linarith [hs'.2]⟩
-    change ∀ᶠ s' in 𝓝 s, s' ∈ A
-    filter_upwards [hε] with s' hs'
-    change ContDiffAt ℝ 1 (φ s') x
-    rw [hφ.eq_comp hF s s']
-    exact (hφ.contDiffAt_localFlow hF S (mem_ball_self one_pos) hs').comp x hs
-  have hclosed : IsClosed A := by
-    rw [← isOpen_compl_iff]
-    refine isOpen_iff_mem_nhds.mpr fun s hs ↦ ?_
-    obtain ⟨C, M, ε, α, Y, S⟩ := ODEFlow.exists_flowSetup hF (φ s x)
-    have hε : ∀ᶠ s' in 𝓝 s, s - s' ∈ Ioo (-ε) ε := by
-      have : ∀ᶠ s' in 𝓝 s, s' ∈ Ioo (s - ε) (s + ε) :=
-        Ioo_mem_nhds (by linarith [S.ε_pos]) (by linarith [S.ε_pos])
-      filter_upwards [this] with s' hs'
-      exact ⟨by linarith [hs'.2], by linarith [hs'.1]⟩
-    have hball : ∀ᶠ s' in 𝓝 s, φ s' x ∈ ball (φ s x) 1 :=
-      (hφ.hasDerivAt s x).continuousAt.preimage_mem_nhds
-        (isOpen_ball.mem_nhds (mem_ball_self one_pos))
-    change ∀ᶠ s' in 𝓝 s, s' ∈ Aᶜ
-    filter_upwards [hε, hball] with s' hs' hs'b
-    intro hs'A
-    apply hs
-    change ContDiffAt ℝ 1 (φ s) x
-    rw [hφ.eq_comp hF s' s]
-    exact (hφ.contDiffAt_localFlow hF S hs'b hs').comp x hs'A
-  have hA : A = univ :=
-    (isClopen_iff.mp ⟨hclosed, hopen⟩).resolve_left (ne_empty_iff_nonempty.mpr ⟨0, h0⟩)
-  have : t ∈ A := hA ▸ mem_univ t
-  exact this
+  have h0 : ContDiffAt ℝ 1 (φ 0) x := by
+    rw [show φ 0 = id from funext hφ.init]
+    exact contDiffAt_id
+  -- regularity at a time passes to all nearby times, in both directions
+  refine (isPreconnected_univ.induction₂
+    (fun s s' ↦ ContDiffAt ℝ 1 (φ s) x ↔ ContDiffAt ℝ 1 (φ s') x) (fun s _ ↦ ?_)
+    (fun _ _ _ _ _ _ ↦ Iff.trans) (fun _ _ _ _ ↦ Iff.symm) (mem_univ 0) (mem_univ t)).1 h0
+  obtain ⟨C, M, ε, α, Y, S⟩ := ODEFlow.exists_flowSetup hF (φ s x)
+  rw [nhdsWithin_univ]
+  filter_upwards [ball_mem_nhds s S.ε_pos, (hφ.hasDerivAt s x).continuousAt.preimage_mem_nhds
+    (ball_mem_nhds _ one_pos)] with s' hs' hx
+  rw [mem_ball, Real.dist_eq, abs_lt] at hs'
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · rw [hφ.eq_comp hF s s']
+    exact (hφ.contDiffAt_localFlow hF S (mem_ball_self one_pos) hs').comp x h
+  · rw [hφ.eq_comp hF s' s]
+    exact (hφ.contDiffAt_localFlow hF S hx ⟨by linarith, by linarith⟩).comp x h
 
 /-- Every flow map `φ t` is `C¹`. -/
 theorem contDiff (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) (t : ℝ) : ContDiff ℝ 1 (φ t) :=

@@ -130,53 +130,20 @@ theorem le_add_integral_mul_exp_of_hasDerivAt_le_add_Icc {E E' F : ℝ → ℝ} 
     (hineq : ∀ t ∈ Ioo 0 T, E' t ≤ C * E t + F t)
     {t : ℝ} (ht : t ∈ Icc 0 T) :
     E t ≤ (E 0 + ∫ s in (0 : ℝ)..t, F s) * Real.exp (C * t) := by
-  have hT : 0 ≤ T := ht.1.trans ht.2
-  have hFint : IntervalIntegrable F MeasureTheory.volume 0 T :=
-    (hFcont.mono (by rw [uIcc_of_le hT])).intervalIntegrable
-  set g : ℝ → ℝ := fun τ ↦ E τ * Real.exp (-C * τ) - ∫ s in (0 : ℝ)..τ, F s with hg
-  have hprim_cont : ContinuousOn (fun τ ↦ ∫ s in (0 : ℝ)..τ, F s) (Icc 0 T) := by
-    have := intervalIntegral.continuousOn_primitive_interval' hFint
-      (show (0 : ℝ) ∈ uIcc 0 T from by rw [uIcc_of_le hT]; exact ⟨le_rfl, hT⟩)
-    rwa [uIcc_of_le hT] at this
-  have hgc : ContinuousOn g (Icc 0 T) :=
-    (hcont.mul (Continuous.continuousOn (by fun_prop))).sub hprim_cont
-  have hprim_deriv : ∀ τ ∈ Ioo 0 T,
-      HasDerivAt (fun τ ↦ ∫ s in (0 : ℝ)..τ, F s) (F τ) τ := by
-    intro τ hτ
-    apply intervalIntegral.integral_hasDerivAt_right
-      (hFint.mono_set (by
-        rw [uIcc_of_le hτ.1.le, uIcc_of_le hT]
-        exact Icc_subset_Icc le_rfl hτ.2.le))
-      (ContinuousOn.stronglyMeasurableAtFilter isOpen_Ioo (hFcont.mono Ioo_subset_Icc_self) τ hτ)
-      (hFcont.continuousAt (Icc_mem_nhds hτ.1 hτ.2))
-  have hanti : AntitoneOn g (Icc 0 T) := by
-    refine antitoneOn_of_deriv_nonpos (convex_Icc 0 T) hgc ?_ ?_
-    · intro τ hτ
-      rw [interior_Icc] at hτ
-      have hgd : HasDerivAt g ((E' τ - C * E τ) * Real.exp (-C * τ) - F τ) τ :=
-        (hasDerivAt_mul_exp_neg (hderiv τ hτ)).sub (hprim_deriv τ hτ)
-      exact hgd.differentiableAt.differentiableWithinAt
-    · intro τ hτ
-      rw [interior_Icc] at hτ
-      have hgd : HasDerivAt g ((E' τ - C * E τ) * Real.exp (-C * τ) - F τ) τ :=
-        (hasDerivAt_mul_exp_neg (hderiv τ hτ)).sub (hprim_deriv τ hτ)
-      rw [hgd.deriv]
-      have h1 : E' τ - C * E τ ≤ F τ := by linarith [hineq τ hτ]
-      have h2 : Real.exp (-C * τ) ≤ 1 :=
-        Real.exp_le_one_iff.mpr (by nlinarith [hτ.1.le])
-      have h3 : 0 ≤ F τ := hF0 τ (Ioo_subset_Icc_self hτ)
-      have h4 : (E' τ - C * E τ) * Real.exp (-C * τ) ≤ F τ * Real.exp (-C * τ) :=
-        mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
-      nlinarith
-  have h0 : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, hT⟩
-  have hle : g t ≤ g 0 := hanti h0 ht ht.1
-  simp only [hg, mul_zero, Real.exp_zero, mul_one, intervalIntegral.integral_same, sub_zero]
-    at hle
-  have hprod : Real.exp (-C * t) * Real.exp (C * t) = 1 := by
-    rw [← Real.exp_add, show -C * t + C * t = 0 by ring, Real.exp_zero]
-  calc E t = E t * Real.exp (-C * t) * Real.exp (C * t) := by rw [mul_assoc, hprod, mul_one]
-    _ ≤ (E 0 + ∫ s in (0 : ℝ)..t, F s) * Real.exp (C * t) :=
-        mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
+  have hsub : Icc 0 t ⊆ Icc 0 T := Icc_subset_Icc_right ht.2
+  have hIoo {τ : ℝ} (hτ : τ ∈ Ioo 0 t) : τ ∈ Ioo 0 T := ⟨hτ.1, hτ.2.trans_le ht.2⟩
+  have h := intervalIntegral.sub_le_integral_of_hasDeriv_right_of_le (φ := F)
+    (g := fun τ ↦ E τ * Real.exp (-C * τ)) ht.1
+    ((hcont.mono hsub).mul (by fun_prop : ContinuousOn (fun τ ↦ Real.exp (-C * τ)) _))
+    (fun τ hτ ↦ (hasDerivAt_mul_exp_neg (hderiv τ (hIoo hτ))).hasDerivWithinAt)
+    (hFcont.mono hsub).integrableOn_Icc fun τ hτ ↦ by
+      have h3 := hF0 τ (Ioo_subset_Icc_self (hIoo hτ))
+      refine (mul_le_mul_of_nonneg_right (by linarith [hineq τ (hIoo hτ)] : _ ≤ F τ)
+        (Real.exp_pos _).le).trans (mul_le_of_le_one_right h3 ?_)
+      exact Real.exp_le_one_iff.2 (by nlinarith [hτ.1])
+  simp only [mul_zero, Real.exp_zero, mul_one] at h
+  rw [← div_le_iff₀ (Real.exp_pos _), div_eq_mul_inv, ← Real.exp_neg, ← neg_mul]
+  linarith
 
 end Gronwall
 

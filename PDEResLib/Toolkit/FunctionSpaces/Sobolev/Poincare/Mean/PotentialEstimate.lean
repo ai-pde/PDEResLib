@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Potential
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Cone.RieszPotential
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.StarShaped
 
@@ -5,7 +6,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.StarShape
 # The potential estimate on convex sets
 
 Let `E` be a real normed space of dimension `n ≥ 1` with an additive Haar measure `μ`, `U ⊆ E` an
-open convex set of diameter at most `D`, and `S ⊆ U` a measurable set of positive measure. The
+open convex set of diameter at most `D`, and `S ⊆ U` a set of positive finite measure. The
 **potential estimate** (Gilbarg–Trudinger, Lemma 7.16) bounds the oscillation of a function around
 its mean over `S` by the Riesz potential of its gradient:
 
@@ -14,17 +15,14 @@ its mean over `S` by the Riesz potential of its gradient:
 ## Main results
 
 * `PDEResLib.enorm_sub_setAverage_le_of_contDiffOn`: the estimate for every `x ∈ U` and
-  `u ∈ C¹(U)` integrable on `S`. Proof: `|u(x) - u(y)| ≤ |y - x| ∫₀¹ |Du(x + s(y - x))| ds`, and
-  for fixed `s` the substitution `z = x + s(y - x)` (a homothety of ratio `s`, which maps `S` into
-  `U ∩ B(x, sD)` by convexity) gives `s^{-n-1} ∫_{U ∩ B(x, sD)} |z - x| |Du(z)| dz`; finally
-  `∫_{|z - x|/D}^1 s^{-n-1} ds ≤ Dⁿ / (n |z - x|ⁿ)`.
+  `u ∈ C¹(U)` integrable on `S`; it follows from the bound of `∫_U |u(y) - u(x)| dy`
+  (`PDEResLib.lintegral_enorm_sub_le_of_convex`).
 * `PDEResLib.MemWkp.ae_enorm_sub_setAverage_le`: the estimate for a.e. `x ∈ U` and
   `u ∈ W^{1,1}(U; F)`, `U` bounded: approximate `u` by test functions in `W^{1,1}(U)`
   (`MemWkp.exists_testFunction_tendsto_of_convex`) and pass to the limit in `L¹(U)`, using the
   kernel bound `PDEResLib.exists_lintegral_rieszKernel_le` to control the potentials.
 
-Auxiliary: `PDEResLib.lintegral_rpow_indicator_Ici_le` (`∫_a^1 s^{-n-1} ds ≤ a^{-n}/n`) and
-`PDEResLib.measurable_lintegral_rieszKernel_mul` (measurability of the potential).
+Auxiliary: `PDEResLib.measurable_lintegral_rieszKernel_mul` (measurability of the potential).
 -/
 
 open MeasureTheory Set Metric Module Filter Topology TopologicalSpace
@@ -38,181 +36,32 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
 
-/-- `∫_{[0,1] ∩ [a, ∞)} s^{-n-1} ds ≤ a^{-n} / n` for `a > 0` and `n ≥ 1`. -/
-theorem lintegral_rpow_indicator_Ici_le {n : ℕ} (hn : 0 < n) {a : ℝ} (ha : 0 < a) :
-    ∫⁻ s in Icc (0 : ℝ) 1, ENNReal.ofReal (s ^ (-(n : ℝ) - 1)) * (Ici a).indicator 1 s ≤
-      ENNReal.ofReal (a ^ (-(n : ℝ)) / n) := by
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  have hset : Icc (0 : ℝ) 1 ∩ Ici a = Icc a 1 := by
-    ext s; simp only [mem_inter_iff, mem_Icc, mem_Ici]
-    constructor
-    · rintro ⟨⟨-, h1⟩, h2⟩; exact ⟨h2, h1⟩
-    · rintro ⟨h1, h2⟩; exact ⟨⟨ha.le.trans h1, h2⟩, h1⟩
-  have e : ∀ s, ENNReal.ofReal (s ^ (-(n : ℝ) - 1)) * (Ici a).indicator 1 s =
-      (Ici a).indicator (fun s ↦ ENNReal.ofReal (s ^ (-(n : ℝ) - 1))) s := fun s ↦ by
-    by_cases hs : s ∈ Ici a <;> simp [hs]
-  simp_rw [e]
-  rw [lintegral_indicator measurableSet_Ici, Measure.restrict_restrict measurableSet_Ici,
-    inter_comm, hset]
-  rcases le_or_gt a 1 with ha1 | ha1
-  · have hcont : ContinuousOn (fun s : ℝ ↦ s ^ (-(n : ℝ) - 1)) (Icc a 1) := fun s hs ↦
-      (Real.continuousAt_rpow_const _ _ (Or.inl (ha.trans_le hs.1).ne')).continuousWithinAt
-    rw [← ofReal_integral_eq_lintegral_ofReal (hcont.integrableOn_compact isCompact_Icc)
-      (ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦
-        Real.rpow_nonneg (ha.le.trans hs.1) _), integral_Icc_eq_integral_Ioc,
-      ← intervalIntegral.integral_of_le ha1, integral_rpow (Or.inr ⟨by
-        intro h; linarith, by
-        rw [uIcc_of_le ha1]; exact fun h ↦ (lt_irrefl _ (ha.trans_le h.1))⟩)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    rw [show -(n : ℝ) - 1 + 1 = -(n : ℝ) by ring, Real.one_rpow, div_neg, ← neg_div, neg_sub]
-    exact div_le_div_of_nonneg_right (by linarith [zero_lt_one (α := ℝ)]) hnR.le
-  · rw [Icc_eq_empty (not_le.2 ha1)]
-    simp
-
 /-- **The potential estimate for `C¹` functions** (Gilbarg–Trudinger, Lemma 7.16): for `U` open and
-convex of diameter at most `D`, `S ⊆ U` measurable with `0 < μ(S) < ∞`, `φ ∈ C¹(U)` integrable on
+convex of diameter at most `D`, `S ⊆ U` with `0 < μ(S) < ∞`, `φ ∈ C¹(U)` integrable on
 `S` and `x ∈ U`, `|φ(x) - ⨍_S φ| ≤ μ(S)⁻¹ (Dⁿ / n) ∫_U |x - z|^{1-n} |Dφ(z)| dz`. -/
 theorem enorm_sub_setAverage_le_of_contDiffOn (hn : 0 < finrank ℝ E) {U : Set E}
     (hU : IsOpen U) (hconv : Convex ℝ U) {D : ℝ} (hD : 0 < D)
-    (hdiam : ∀ x ∈ U, ∀ y ∈ U, ‖x - y‖ ≤ D) {S : Set E} (hS : MeasurableSet S) (hSU : S ⊆ U)
+    (hdiam : ∀ x ∈ U, ∀ y ∈ U, ‖x - y‖ ≤ D) {S : Set E} (hSU : S ⊆ U)
     (hS0 : μ S ≠ 0) (hSt : μ S ≠ ∞) {φ : E → F} (hφ : ContDiffOn ℝ 1 φ U)
     (hint : IntegrableOn φ S μ) {x : E} (hx : x ∈ U) :
     ‖φ x - ⨍ y in S, φ y ∂μ‖ₑ ≤ (μ S)⁻¹ * ENNReal.ofReal (D ^ finrank ℝ E / finrank ℝ E) *
       ∫⁻ z in U, rieszKernel (x - z) * ‖fderiv ℝ φ z‖ₑ ∂μ := by
-  set n := finrank ℝ E
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  set g : E → ℝ≥0∞ := fun z ↦ ‖fderiv ℝ φ z‖ₑ
-  have hg : Measurable g := (measurable_fderiv ℝ φ).eNorm
-  set T : ℝ → E → E := fun s y ↦ x + s • (y - x)
-  have hTm : Measurable fun p : E × ℝ ↦ T p.2 p.1 :=
-    measurable_const.add (measurable_snd.smul (measurable_fst.sub_const x))
-  -- Step 1: the mean value
-  have h1 : ‖φ x - ⨍ y in S, φ y ∂μ‖ₑ ≤ (μ S)⁻¹ * ∫⁻ y in S, ‖φ y - φ x‖ₑ ∂μ := by
-    have : IsFiniteMeasure (μ.restrict S) := isFiniteMeasure_restrict.2 hSt
-    have hμS : (μ S).toReal ≠ 0 := ENNReal.toReal_ne_zero.2 ⟨hS0, hSt⟩
-    have e : φ x - ⨍ y in S, φ y ∂μ = (μ S).toReal⁻¹ • ∫ y in S, (φ x - φ y) ∂μ := by
-      rw [setAverage_eq, integral_sub (integrable_const _) hint, setIntegral_const,
-        measureReal_def, smul_sub, smul_smul, inv_mul_cancel₀ hμS, one_smul]
-    rw [e, eNorm_smul, Real.eNorm_of_nonneg (inv_nonneg.2 ENNReal.toReal_nonneg),
-      ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos hS0 hSt), ENNReal.ofReal_toReal hSt]
-    refine mul_le_mul_right ((eNorm_integral_le_lintegral_eNorm _).trans
-      (le_of_eq (lintegral_congr fun y ↦ eNorm_sub_rev _ _))) _
-  -- Step 2: the fundamental theorem of calculus along segments
-  have h2 : ∀ y ∈ S, ‖φ y - φ x‖ₑ ≤ ∫⁻ s in Icc (0 : ℝ) 1, ‖y - x‖ₑ * g (T s y) := by
-    intro y hy
-    have e : ∀ s : ℝ, x - s • (x - y) = T s y := fun s ↦ by
-      simp only [T]; rw [← neg_sub y x, smul_neg, sub_neg_eq_add]
-    have h := enorm_sub_le_lintegral_enorm_fderiv hU hφ (x := x) (t := x - y) fun s hs ↦ by
-      rw [e]; exact hconv.add_smul_sub_mem hx (hSU hy) ⟨hs.1, hs.2⟩
-    rw [sub_sub_cancel] at h
-    simp only [e] at h
-    rw [lintegral_const_mul' _ _ eNorm_ne_top]
-    rw [eNorm_sub_rev y x]; exact h
-  -- Step 3: Tonelli
-  have hF3 : AEMeasurable (Function.uncurry fun y s ↦ ‖y - x‖ₑ * g (T s y))
-      ((μ.restrict S).prod (volume.restrict (Icc (0 : ℝ) 1))) :=
-    ((measurable_fst.sub_const x).eNorm.mul (hg.comp hTm)).aemeasurable
-  have h3 : ∫⁻ y in S, ∫⁻ s in Icc (0 : ℝ) 1, ‖y - x‖ₑ * g (T s y) ∂volume ∂μ =
-      ∫⁻ s in Icc (0 : ℝ) 1, ∫⁻ y in S, ‖y - x‖ₑ * g (T s y) ∂μ ∂volume :=
-    lintegral_lintegral_swap hF3
-  -- Step 4: the substitution `z = x + s (y - x)` for fixed `s ∈ (0, 1]`
-  set B : ℝ → E → ℝ≥0∞ := fun s z ↦ (closedBall x (s * D)).indicator (fun z ↦ ‖z - x‖ₑ * g z) z
-  have h4 : ∀ s ∈ Ioc (0 : ℝ) 1, ∫⁻ y in S, ‖y - x‖ₑ * g (T s y) ∂μ ≤
-      ENNReal.ofReal (s ^ (-(n : ℝ) - 1)) * ∫⁻ z in U, B s z ∂μ := by
-    intro s hs
-    set H : E → ℝ≥0∞ := U.indicator (B s)
-    have hHm : Measurable H := ((((measurable_id.sub_const x).eNorm.mul hg).indicator
-      measurableSet_closedBall)).indicator hU.measurableSet
-    have hpt : ∀ y ∈ S, ‖y - x‖ₑ * g (T s y) = ENNReal.ofReal s⁻¹ * H (T s y) := by
-      intro y hy
-      have hTU : T s y ∈ U := hconv.add_smul_sub_mem hx (hSU hy) ⟨hs.1.le, hs.2⟩
-      have hTx : T s y - x = s • (y - x) := by simp [T]
-      have hnorm : ‖T s y - x‖ₑ = ENNReal.ofReal s * ‖y - x‖ₑ := by
-        rw [hTx, eNorm_smul, Real.eNorm_of_nonneg hs.1.le]
-      have hTB : T s y ∈ closedBall x (s * D) := by
-        rw [mem_closedBall, dist_eq_norm, hTx, norm_smul, Real.norm_of_nonneg hs.1.le]
-        exact mul_le_mul_of_nonneg_left (hdiam y (hSU hy) x hx) hs.1.le
-      simp only [H, B, indicator_of_mem hTU, indicator_of_mem hTB, hnorm, ← mul_assoc,
-        ← ENNReal.ofReal_mul (inv_nonneg.2 hs.1.le), inv_mul_cancel₀ hs.1.ne',
-        ENNReal.ofReal_one, one_mul]
-    have hcomp := lintegral_comp_homothety (μ := μ) x hs.1.ne' H
-    calc ∫⁻ y in S, ‖y - x‖ₑ * g (T s y) ∂μ
-        = ∫⁻ y in S, ENNReal.ofReal s⁻¹ * H (T s y) ∂μ := setLIntegral_congr_fun hS hpt
-      _ ≤ ∫⁻ y, ENNReal.ofReal s⁻¹ * H (T s y) ∂μ := setLIntegral_le_lintegral _ _
-      _ = ENNReal.ofReal s⁻¹ * (ENNReal.ofReal |s ^ n|⁻¹ * ∫⁻ z, H z ∂μ) := by
-        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]; rw [← hcomp]
-      _ = ENNReal.ofReal (s ^ (-(n : ℝ) - 1)) * ∫⁻ z in U, B s z ∂μ := by
-        rw [lintegral_indicator hU.measurableSet, ← mul_assoc,
-          ← ENNReal.ofReal_mul (inv_nonneg.2 hs.1.le)]
-        congr 2
-        rw [abs_of_pos (pow_pos hs.1 n), show -(n : ℝ) - 1 = -((n : ℝ) + 1) by ring,
-          Real.rpow_neg hs.1.le, Real.rpow_add hs.1, Real.rpow_natCast, Real.rpow_one, mul_inv,
-          mul_comm]
-  -- Step 5: Tonelli again, integrating out `s`
-  have hIci : ∀ s z, B s z = (Ici (‖z - x‖ / D)).indicator 1 s * (‖z - x‖ₑ * g z) := by
-    intro s z
-    have hiff : z ∈ closedBall x (s * D) ↔ s ∈ Ici (‖z - x‖ / D) := by
-      rw [mem_closedBall, dist_eq_norm, mem_Ici, div_le_iff₀ hD]
-    simp only [B]
-    by_cases h : s ∈ Ici (‖z - x‖ / D)
-    · rw [indicator_of_mem h, indicator_of_mem (hiff.2 h)]; simp
-    · rw [indicator_of_notMem h, indicator_of_notMem (mt hiff.1 h)]; simp
-  set J : E → ℝ≥0∞ := fun z ↦ ∫⁻ s in Icc (0 : ℝ) 1,
-    ENNReal.ofReal (s ^ (-(n : ℝ) - 1)) * (Ici (‖z - x‖ / D)).indicator 1 s
-  have hind : Measurable fun p : ℝ × E ↦ (Ici (‖p.2 - x‖ / D)).indicator (1 : ℝ → ℝ≥0∞) p.1 := by
-    have e : (fun p : ℝ × E ↦ (Ici (‖p.2 - x‖ / D)).indicator (1 : ℝ → ℝ≥0∞) p.1) =
-        {p : ℝ × E | ‖p.2 - x‖ / D ≤ p.1}.indicator 1 := by
-      ext p; simp [indicator, mem_Ici]
-    rw [e]
-    exact measurable_one.indicator
-      (measurableSet_le ((measurable_snd.sub_const x).norm.div_const D) measurable_fst)
-  have hpow : Measurable fun p : ℝ × E ↦ ENNReal.ofReal (p.1 ^ (-(n : ℝ) - 1)) :=
-    ENNReal.measurable_ofReal.comp (measurable_fst.pow_const _)
-  have h5 : ∫⁻ s in Icc (0 : ℝ) 1, ENNReal.ofReal (s ^ (-(n : ℝ) - 1)) * ∫⁻ z in U, B s z ∂μ =
-      ∫⁻ z in U, J z * (‖z - x‖ₑ * g z) ∂μ := by
-    simp_rw [hIci, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    rw [lintegral_lintegral_swap ((hpow.mul (hind.mul
-      ((measurable_snd.sub_const x).eNorm.mul (hg.comp measurable_snd)))).aemeasurable)]
-    refine lintegral_congr fun z ↦ ?_
-    simp only [J]
-    rw [← lintegral_mul_const' _ _ (ENNReal.mul_ne_top eNorm_ne_top eNorm_ne_top)]
-    simp_rw [mul_assoc]
-    rfl
-  -- Step 6: `∫_{|z - x|/D}^1 s^{-n-1} ds ≤ Dⁿ / (n |z - x|ⁿ)`
-  have hJ : ∀ z, J z * (‖z - x‖ₑ * g z) ≤
-      ENNReal.ofReal (D ^ n / n) * (rieszKernel (x - z) * g z) := by
-    intro z
-    rcases eq_or_ne z x with rfl | hz
-    · simp
-    have hr : 0 < ‖z - x‖ := norm_pos_iff.2 (sub_ne_zero.2 hz)
-    calc J z * (‖z - x‖ₑ * g z)
-        ≤ ENNReal.ofReal ((‖z - x‖ / D) ^ (-(n : ℝ)) / n) * (‖z - x‖ₑ * g z) :=
-          mul_le_mul_left (lintegral_rpow_indicator_Ici_le hn (div_pos hr hD)) _
-      _ = ENNReal.ofReal (D ^ n / n) * (rieszKernel (x - z) * g z) := by
-        rw [← mul_assoc, ← mul_assoc, ← ofReal_norm, ← ENNReal.ofReal_mul (by positivity),
-          rieszKernel, ← ENNReal.ofReal_mul (by positivity), norm_sub_rev x z]
-        congr 2
-        rw [show (1 - (n : ℝ)) = 1 + -(n : ℝ) by ring, Real.rpow_add hr, Real.rpow_one,
-          Real.div_rpow hr.le hD.le, Real.rpow_neg hr.le, Real.rpow_neg hD.le]
-        simp only [Real.rpow_natCast]
-        field_simp
-  -- Step 7: assembling
-  have hne : ∀ᵐ s ∂(volume : Measure ℝ), s ≠ 0 := by simp [ae_iff]
-  calc ‖φ x - ⨍ y in S, φ y ∂μ‖ₑ
-      ≤ (μ S)⁻¹ * ∫⁻ y in S, ‖φ y - φ x‖ₑ ∂μ := h1
-    _ ≤ (μ S)⁻¹ * ∫⁻ y in S, ∫⁻ s in Icc (0 : ℝ) 1, ‖y - x‖ₑ * g (T s y) ∂volume ∂μ :=
-        mul_le_mul_right (setLIntegral_mono' hS h2) _
-    _ = (μ S)⁻¹ * ∫⁻ s in Icc (0 : ℝ) 1, ∫⁻ y in S, ‖y - x‖ₑ * g (T s y) ∂μ ∂volume := by
-        rw [h3]
-    _ ≤ (μ S)⁻¹ * ∫⁻ s in Icc (0 : ℝ) 1,
-          ENNReal.ofReal (s ^ (-(n : ℝ) - 1)) * ∫⁻ z in U, B s z ∂μ ∂volume := by
-        refine mul_le_mul_right (lintegral_mono_ae ?_) _
-        filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae hne] with s hs hs0
-        exact h4 s ⟨lt_of_le_of_ne hs.1 (Ne.symm hs0), hs.2⟩
-    _ = (μ S)⁻¹ * ∫⁻ z in U, J z * (‖z - x‖ₑ * g z) ∂μ := by rw [h5]
-    _ ≤ (μ S)⁻¹ * ∫⁻ z in U, ENNReal.ofReal (D ^ n / n) * (rieszKernel (x - z) * g z) ∂μ :=
-        mul_le_mul_right (lintegral_mono hJ) _
-    _ = _ := by rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, mul_assoc]
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
+  have : IsFiniteMeasure (μ.restrict S) := isFiniteMeasure_restrict.2 hSt
+  have hμS : μ.real S ≠ 0 := ENNReal.toReal_ne_zero.2 ⟨hS0, hSt⟩
+  have e : φ x - ⨍ y in S, φ y ∂μ = ⨍ y in S, (φ x - φ y) ∂μ := by
+    simp only [setAverage_eq, integral_sub (integrable_const _) hint, setIntegral_const, smul_sub,
+      smul_smul, inv_mul_cancel₀ hμS, one_smul]
+  rw [e, mul_assoc]
+  refine (enorm_setAverage_le _ _).trans (mul_le_mul_right ?_ _)
+  simp only [eNorm_sub_rev (φ x)]
+  refine (lintegral_mono_set hSU).trans ((lintegral_enorm_sub_le_of_convex hU hconv hφ hx hD
+    fun y hy ↦ by simpa [dist_eq_norm] using hdiam y hy x hx).trans_eq ?_)
+  congr 1
+  refine lintegral_congr_ae (ae_restrict_of_ae ?_)
+  filter_upwards [compl_mem_ae_iff.2 (measure_singleton (μ := μ) x)] with z hz
+  rw [mul_comm, rieszKernel_sub_comm, rieszKernel, ← ofReal_norm (z - x),
+    ENNReal.ofReal_rpow_of_pos (norm_pos_iff.2 (sub_ne_zero.2 hz))]
 
 omit [μ.IsAddHaarMeasure] in
 /-- The Riesz potential `x ↦ ∫_Ω |x - z|^{1-n} h(z) dz` of an a.e.-measurable `h` is measurable. -/
@@ -227,12 +76,12 @@ theorem measurable_lintegral_rieszKernel_mul [SigmaFinite μ] {Ω : Set E} {h : 
     (hh.measurable_mk.comp measurable_snd)).lintegral_prod_right'
 
 /-- **The potential estimate for `W^{1,1}` functions** on a convex set: for `Ω` open, convex, of
-diameter at most `D`, `S ⊆ Ω` measurable with `μ(S) > 0` and `u ∈ W^{1,1}(Ω; F)`,
+diameter at most `D`, `S ⊆ Ω` with `μ(S) > 0` and `u ∈ W^{1,1}(Ω; F)`,
 `|u(x) - ⨍_S u| ≤ μ(S)⁻¹ (Dⁿ / n) ∫_Ω |x - z|^{1-n} |Du(z)| dz` for a.e. `x ∈ Ω`. -/
 theorem MemWkp.ae_enorm_sub_setAverage_le (hn : 0 < finrank ℝ E) {Ω : Opens E}
     (hconv : Convex ℝ (Ω : Set E)) {D : ℝ} (hD : 0 < D)
     (hdiam : ∀ x ∈ (Ω : Set E), ∀ y ∈ (Ω : Set E), ‖x - y‖ ≤ D) {S : Set E}
-    (hS : MeasurableSet S) (hSΩ : S ⊆ Ω) (hS0 : μ S ≠ 0) {u : E → F} (hu : MemWkp μ Ω 1 1 u) :
+    (hSΩ : S ⊆ Ω) (hS0 : μ S ≠ 0) {u : E → F} (hu : MemWkp μ Ω 1 1 u) :
     ∀ᵐ x ∂μ.restrict Ω, ‖u x - ⨍ y in S, u y ∂μ‖ₑ ≤
       (μ S)⁻¹ * ENNReal.ofReal (D ^ finrank ℝ E / finrank ℝ E) *
         ∫⁻ z in Ω, rieszKernel (x - z) * ‖weakFDeriv μ Ω u z‖ₑ ∂μ := by
@@ -281,7 +130,7 @@ theorem MemWkp.ae_enorm_sub_setAverage_le (hn : 0 < finrank ℝ E) {Ω : Opens E
   -- the pointwise bound
   have hpt : ∀ m, ∀ x ∈ (Ω : Set E), L x ≤ e m x + a m + c * (R x + V m x) := by
     intro m x hx
-    have hA := enorm_sub_setAverage_le_of_contDiffOn (μ := μ) hn Ω.isOpen hconv hD hdiam hS hSΩ
+    have hA := enorm_sub_setAverage_le_of_contDiffOn (μ := μ) hn Ω.isOpen hconv hD hdiam hSΩ
       hS0 hSt ((φ m).contDiff.of_le (by exact_mod_cast le_top)).contDiffOn
       (hφi m).integrableOn hx
     have hfd : ∀ z, ‖fderiv ℝ (φ m) z‖ₑ ≤ Du z + δ m z := fun z ↦ by

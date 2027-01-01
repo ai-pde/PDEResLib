@@ -93,8 +93,7 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
   set G := eLpNorm (weakFDeriv μ Ω u) p ν
   have hGDu : eLpNorm Du p ν = G := eLpNorm_eNorm _ hDm
   -- the potential estimate for the mean over `Ω`
-  have hpt := hu1.ae_enorm_sub_setAverage_le (μ := μ) hn hconv hD hdiam Ω.isOpen.measurableSet
-    subset_rfl hΩ0
+  have hpt := hu1.ae_enorm_sub_setAverage_le (μ := μ) hn hconv hD hdiam subset_rfl hΩ0
   set c : ℝ≥0∞ := (μ Ω)⁻¹ * cD
   have hc : c ≠ ∞ := ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hΩ0) ENNReal.ofReal_ne_top
   -- term 1: `‖u - u_Ω‖_p ≤ c K μ(Ω)^{1/n} ‖Du‖_p`

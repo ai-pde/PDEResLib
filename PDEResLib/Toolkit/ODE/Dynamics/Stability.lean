@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.ODE.Inequalities.ContinuityBootstrap
 import PDEResLib.Toolkit.ODE.Inequalities.GronwallInequalities
 
 /-!
@@ -36,110 +37,65 @@ def IsAsymptoticallyStable (F : E → E) (p : E) : Prop :=
 equilibrium `0` of `x' = F(x)` is asymptotically stable (`V = x²` is a strict Lyapunov function). -/
 theorem isAsymptoticallyStable_of_sign {F : ℝ → ℝ} (hF : Continuous F) {δ₀ : ℝ} (hδ₀ : 0 < δ₀)
     (hsign : ∀ x : ℝ, x ≠ 0 → |x| < δ₀ → x * F x < 0) : IsAsymptoticallyStable F 0 := by
-  have hsign_le : ∀ x : ℝ, |x| < δ₀ → x * F x ≤ 0 := by
-    intro x hx
-    by_cases h : x = 0
-    · subst h; simp
+  have hle (x : ℝ) (hx : |x| < δ₀) : x * F x ≤ 0 := by
+    rcases eq_or_ne x 0 with rfl | h
+    · simp
     · exact (hsign x h hx).le
-  have hcont_sol : ∀ γ : ℝ → ℝ, IsSolutionOn F γ → ContinuousOn γ (Ici 0) :=
-    fun γ hγ s hs ↦ (hγ s hs).continuousAt.continuousWithinAt
-  have V_anti_Icc : ∀ γ : ℝ → ℝ, IsSolutionOn F γ → ∀ T : ℝ, 0 ≤ T →
-      (∀ u ∈ Ioo 0 T, |γ u| < δ₀) → AntitoneOn (γ * γ) (Icc 0 T) := by
-    intro γ hγ T hT hbd
-    exact antitoneOn_of_deriv_nonpos (convex_Icc 0 T)
-      ((hcont_sol γ hγ |>.mono Icc_subset_Ici_self).mul
-        (hcont_sol γ hγ |>.mono Icc_subset_Ici_self))
-      (fun u hu ↦ by rw [interior_Icc] at hu
-                     exact ((hγ u hu.1.le).mul
-                     (hγ u hu.1.le)).differentiableAt.differentiableWithinAt)
-      (fun u hu ↦ by rw [interior_Icc] at hu; rw [((hγ u hu.1.le).mul (hγ u hu.1.le)).deriv]
-                     nlinarith [hsign_le (γ u) (hbd u hu)])
-  have trap : ∀ γ : ℝ → ℝ, IsSolutionOn F γ → |γ 0| < δ₀ → ∀ t, 0 ≤ t → |γ t| < δ₀ := by
-    intro γ hγ hγ0 t ht; by_contra habs; push Not at habs
-    set S := Icc 0 t ∩ (fun s ↦ |γ s|) ⁻¹' (Ici δ₀)
-    obtain ⟨t₁, ht₁S, ht₁_min⟩ :=
-      (isCompact_Icc.of_isClosed_subset
-        (hcont_sol γ hγ |>.mono Icc_subset_Ici_self |>.abs.preimage_isClosed_of_isClosed
-          isClosed_Icc isClosed_Ici)
-        inter_subset_left).exists_isMinOn
-        ⟨t, ⟨ht, le_rfl⟩, habs⟩ continuousOn_id
-    have ht₁_pos : 0 < t₁ := by
-      rcases ht₁S.1.1.lt_or_eq with h | h
-      · exact h
-      · exact absurd hγ0 (not_lt.mpr (show δ₀ ≤ |γ 0| from h ▸ ht₁S.2))
-    have hV := (V_anti_Icc γ hγ t₁ ht₁_pos.le (fun u hu ↦ by
-        by_contra h; push Not at h
-        exact not_lt.mpr (ht₁_min ⟨⟨hu.1.le, hu.2.le.trans ht₁S.1.2⟩, h⟩) hu.2))
-      (left_mem_Icc.mpr ht₁_pos.le) (right_mem_Icc.mpr ht₁_pos.le) ht₁_pos.le
-    simp only [Pi.mul_apply] at hV
-    linarith [mul_self_le_mul_self hδ₀.le ht₁S.2, mul_self_lt_mul_self (abs_nonneg (γ 0)) hγ0,
-              abs_mul_abs_self (γ t₁), abs_mul_abs_self (γ 0)]
-  have abs_le_init : ∀ γ : ℝ → ℝ, IsSolutionOn F γ → |γ 0| < δ₀ →
-      ∀ t, 0 ≤ t → |γ t| ≤ |γ 0| := by
-    intro γ hγ hγ0 t ht
-    have hV := (V_anti_Icc γ hγ t ht (fun u hu ↦ trap γ hγ hγ0 u hu.1.le))
-      (left_mem_Icc.mpr ht) (right_mem_Icc.mpr ht) ht
-    simp only [Pi.mul_apply] at hV
-    nlinarith [abs_mul_abs_self (γ t), abs_mul_abs_self (γ 0),
-               abs_nonneg (γ t), abs_nonneg (γ 0)]
-  refine ⟨fun ε hε ↦ ⟨min ε (δ₀ / 2), by positivity, fun γ hγ hγ0 t ht ↦ ?_⟩, ?_⟩
-  · simp only [sub_zero, Real.norm_eq_abs] at hγ0 ⊢
-    exact lt_of_le_of_lt (abs_le_init γ hγ (by linarith [min_le_right ε (δ₀ / 2)]) t ht)
-      (lt_of_lt_of_le hγ0 (min_le_left _ _))
-  refine ⟨δ₀ / 2, by positivity, fun γ hγ hγ0 ↦ ?_⟩
-  simp only [sub_zero, Real.norm_eq_abs] at hγ0
-  have hγ0' : |γ 0| < δ₀ := by linarith
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  by_cases hγ0z : γ 0 = 0
-  · exact ⟨0, fun t ht ↦ by
-      rw [Real.dist_eq, sub_zero]
-      exact lt_of_le_of_lt (abs_le_init γ hγ hγ0' t ht) (by rw [hγ0z, abs_zero]; exact hε)⟩
-  by_contra h_neg; push Not at h_neg
-  have h_lb : ∀ t, 0 ≤ t → ε ≤ |γ t| := by
-    intro t ht
-    obtain ⟨n, hnt, hn⟩ := h_neg t
-    rw [Real.dist_eq, sub_zero] at hn
-    have hV := (V_anti_Icc γ hγ n (ht.trans hnt) (fun u hu ↦ trap γ hγ hγ0' u hu.1.le))
-      (⟨ht, hnt⟩ : t ∈ Icc 0 n) (right_mem_Icc.mpr (ht.trans hnt)) hnt
-    simp only [Pi.mul_apply] at hV
-    nlinarith [abs_mul_abs_self (γ t), abs_mul_abs_self (γ n), abs_nonneg (γ t)]
-  set K := {x : ℝ | ε ≤ |x| ∧ |x| ≤ |γ 0|}
-  have hK_compact : IsCompact K :=
-    isCompact_Icc (a := -|γ 0|) (b := |γ 0|) |>.of_isClosed_subset
+  have hd {γ : ℝ → ℝ} (hγ : IsSolutionOn F γ) (t : ℝ) (ht : 0 ≤ t) :
+      HasDerivAt (fun t ↦ γ t ^ 2) (2 * (γ t * F (γ t))) t := by
+    simpa [mul_assoc] using (hγ t ht).fun_pow 2
+  have hanti {γ : ℝ → ℝ} (hγ : IsSolutionOn F γ) {T : ℝ} (h : ∀ u ∈ Icc 0 T, |γ u| < δ₀) :
+      AntitoneOn (fun t ↦ γ t ^ 2) (Icc 0 T) :=
+    antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 T)
+      (fun u hu ↦ (hd hγ u hu.1).continuousAt.continuousWithinAt)
+      (fun u hu ↦ (hd hγ u (interior_subset hu).1).hasDerivWithinAt)
+      fun u hu ↦ by linarith [hle _ (h u (interior_subset hu))]
+  have hbd {γ : ℝ → ℝ} (hγ : IsSolutionOn F γ) (h0 : |γ 0| < δ₀) (t : ℝ) (ht : 0 ≤ t) :
+      |γ t| ≤ |γ 0| := by
+    obtain ⟨R, hR, hRδ⟩ := exists_between h0
+    have := Bootstrap.forall_abs_sub_le_of_continuousOn (q := γ) (a := 0) (b := t) (c := 0) hR
+      (fun s hs ↦ (hγ s hs.1).continuousAt.continuousWithinAt) (by simp) (fun s hs h ↦ by
+        simpa using sq_le_sq.1 (hanti hγ
+          (fun u hu ↦ (by simpa using h u hu : |γ u| ≤ R).trans_lt hRδ)
+          (left_mem_Icc.2 hs.1) (right_mem_Icc.2 hs.1) hs.1)) t (right_mem_Icc.2 ht)
+    simpa using this
+  refine ⟨fun ε hε ↦ ⟨min ε δ₀, lt_min hε hδ₀, fun γ hγ h0 t ht ↦ ?_⟩, δ₀, hδ₀, fun γ hγ h0 ↦ ?_⟩
+  · simp only [sub_zero, Real.norm_eq_abs, lt_min_iff] at h0 ⊢
+    exact (hbd hγ h0.2 t ht).trans_lt h0.1
+  simp only [sub_zero, Real.norm_eq_abs] at h0
+  have hδ (t : ℝ) (ht : 0 ≤ t) : |γ t| < δ₀ := (hbd hγ h0 t ht).trans_lt h0
+  by_contra hlim
+  -- otherwise `|γ|` stays above some `ε > 0`
+  obtain ⟨ε, hε, hlb⟩ : ∃ ε > 0, ∀ t, 0 ≤ t → ε ≤ |γ t| := by
+    simp only [Metric.tendsto_atTop, dist_zero_right, Real.norm_eq_abs] at hlim
+    push Not at hlim
+    obtain ⟨ε, hε, h⟩ := hlim
+    refine ⟨ε, hε, fun t ht ↦ ?_⟩
+    obtain ⟨n, hn, hγn⟩ := h t
+    exact hγn.trans (sq_le_sq.1 (hanti hγ (fun u hu ↦ hδ u hu.1) ⟨ht, hn⟩
+      (right_mem_Icc.2 (ht.trans hn)) hn))
+  -- and `(γ²)'` stays below some `-2c < 0`
+  have hK : IsCompact {x : ℝ | ε ≤ |x| ∧ |x| ≤ |γ 0|} :=
+    (isCompact_closedBall (0 : ℝ) |γ 0|).of_isClosed_subset
       ((isClosed_le continuous_const continuous_abs).inter
-        (isClosed_le continuous_abs continuous_const))
-      (fun x ⟨_, hM⟩ ↦ abs_le.mp hM)
-  obtain ⟨x₀, hx₀K, hx₀_max⟩ := hK_compact.exists_isMaxOn
-    ⟨γ 0, h_lb 0 le_rfl, le_refl _⟩ ((continuous_id.mul hF).continuousOn)
-  have hx₀_ne : x₀ ≠ 0 :=
-    fun h ↦ by linarith [hx₀K.1, show |x₀| = 0 from by rw [h, abs_zero]]
-  have hx₀_neg : x₀ * F x₀ < 0 :=
-    hsign x₀ hx₀_ne (lt_of_le_of_lt hx₀K.2 hγ0')
-  set c := -(x₀ * F x₀) with hc_def
-  have hc : 0 < c := by linarith
-  set T := (γ 0 * γ 0 + 1) / (2 * c) with hT_def
-  have hT : 0 < T := div_pos (by nlinarith [mul_self_nonneg (γ 0)]) (by positivity)
-  set lin : ℝ → ℝ := fun t ↦ 2 * c * t
-  have hd_lin : ∀ u : ℝ, HasDerivAt lin (2 * c) u := by
-    intro u; have := (hasDerivAt_id u).const_mul (2 * c); rwa [mul_one] at this
-  have hW_anti : AntitoneOn (γ * γ + lin) (Icc 0 T) := by
-    refine antitoneOn_of_deriv_nonpos (convex_Icc 0 T)
-      (((hcont_sol γ hγ |>.mono Icc_subset_Ici_self).mul
-        (hcont_sol γ hγ |>.mono Icc_subset_Ici_self)).add
-        ((continuous_const.mul continuous_id).continuousOn)) ?_ ?_
-    · intro u hu; rw [interior_Icc] at hu
-      exact ((hγ u hu.1.le).mul (hγ u hu.1.le) |>.add
-      (hd_lin u)).differentiableAt.differentiableWithinAt
-    · intro u hu; rw [interior_Icc] at hu
-      rw [((hγ u hu.1.le).mul (hγ u hu.1.le) |>.add (hd_lin u)).deriv]
-      have h_ub : γ u * F (γ u) ≤ x₀ * F x₀ :=
-        hx₀_max ⟨h_lb u hu.1.le, abs_le_init γ hγ hγ0' u hu.1.le⟩
-      nlinarith [mul_comm (F (γ u)) (γ u)]
-  have hW := hW_anti (left_mem_Icc.mpr hT.le) (right_mem_Icc.mpr hT.le) hT.le
-  simp only [Pi.mul_apply, Pi.add_apply, lin, mul_zero, add_zero] at hW
-  linarith [mul_self_nonneg (γ T), show 2 * c * T = γ 0 * γ 0 + 1 from
-    by rw [hT_def]; field_simp [ne_of_gt hc]]
+        (isClosed_le continuous_abs continuous_const)) fun x hx ↦ by simpa using hx.2
+  obtain ⟨x, hx, hmax⟩ := hK.exists_isMaxOn ⟨γ 0, hlb 0 le_rfl, le_rfl⟩
+    (continuous_id.mul hF).continuousOn
+  have hc : x * F x < 0 := hsign x (abs_pos.1 (hε.trans_le hx.1)) (hx.2.trans_lt h0)
+  have hlin (t : ℝ) (ht : 0 ≤ t) : γ t ^ 2 - γ 0 ^ 2 ≤ 2 * (x * F x) * (t - 0) :=
+    (convex_Ici 0).image_sub_le_mul_sub_of_deriv_le
+      (fun u hu ↦ (hd hγ u hu).continuousAt.continuousWithinAt)
+      (fun u hu ↦ (hd hγ u (interior_subset hu)).differentiableAt.differentiableWithinAt)
+      (fun u hu ↦ by
+        have hu := interior_subset hu
+        rw [(hd hγ u hu).deriv]
+        linarith [show γ u * F (γ u) ≤ x * F x from hmax ⟨hlb u hu, hbd hγ h0 u hu⟩])
+      0 self_mem_Ici t ht ht
+  generalize x * F x = c at hc hlin
+  have := hlin ((γ 0 ^ 2 + 1) / (-(2 * c))) (div_nonneg (by positivity) (by linarith))
+  rw [show 2 * c * ((γ 0 ^ 2 + 1) / (-(2 * c)) - 0) = -(γ 0 ^ 2 + 1) by field_simp [hc.ne]; ring]
+    at this
+  linarith [sq_nonneg (γ ((γ 0 ^ 2 + 1) / (-(2 * c))))]
 
 /-- A solution of the linear scalar equation `x' = a(t) x` (with `a` continuous on `[0,∞)`)
 which vanishes at `t = 0` vanishes on `[0, ∞)` (Grönwall for `x²`). -/

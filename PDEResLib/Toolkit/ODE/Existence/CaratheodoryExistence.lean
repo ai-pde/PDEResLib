@@ -25,8 +25,7 @@ delay `δ` reaches a genuine fixed point after finitely many iterations
 (shell-by-shell bootstrap), the approximations are uniformly bounded and
 equicontinuous, Arzelà–Ascoli extracts a uniform subsequential limit,
 dominated convergence passes the fixed-point identity to the limit, and the
-a.e. derivative comes from the Lebesgue differentiation theorem applied
-coordinatewise in a basis of `E`.
+a.e. derivative comes from the Lebesgue differentiation theorem.
 -/
 
 open Set Filter Metric MeasureTheory BoundedContinuousFunction
@@ -87,11 +86,8 @@ section Lemmas
 variable {t0 h δ t τ : ℝ}
 
 /-- `clampI t0 h` is Lipschitz with constant `1`. -/
-lemma lipschitzWith_clampI (t0 h : ℝ) : LipschitzWith 1 (clampI t0 h) := by
-  have : LipschitzWith 1 fun t : ℝ ↦ min (t0 + h) t := by
-    simpa using (LipschitzWith.const' (K := 1) (t0 + h)).min LipschitzWith.id
-  have h3 := (LipschitzWith.const' (K := 1) (t0 - h)).max this
-  rwa [max_self] at h3
+lemma lipschitzWith_clampI (t0 h : ℝ) : LipschitzWith 1 (clampI t0 h) :=
+  (LipschitzWith.id.const_min _).const_max _
 
 /-- `pull t0 δ` is Lipschitz with constant `1`. -/
 lemma lipschitzWith_pull (t0 δ : ℝ) : LipschitzWith 1 (pull t0 δ) := by
@@ -268,41 +264,19 @@ theorem aestronglyMeasurable_comp_of_continuous (μ : Measure ℝ) {x0 : E} {b :
     (hf_cont : ∀ᵐ t ∂μ, ContinuousOn (f t) (closedBall x0 b))
     {u : ℝ → E} (hu : Continuous u) (hub : ∀ s, u s ∈ closedBall x0 b) :
     AEStronglyMeasurable (fun s ↦ f s (u s)) μ := by
-  classical
-  -- the countably-valued approximations
-  set g : ℕ → ℝ → F := fun n s ↦ f s (u (snap n s)) with hg
-  have hgm : ∀ n, AEStronglyMeasurable (g n) μ := by
-    intro n
-    -- family of measurable-in-`t` slices, indexed by the countable type `ℤ`
-    set Ffam : ℤ → ℝ → F := fun j s ↦ f s (u ((j : ℝ) / ((n : ℝ) + 1))) with hFfam
-    have hFj : ∀ j : ℤ, AEStronglyMeasurable (Ffam j) μ := fun j ↦
-      hf_meas _ (hub _)
-    set mkF : ℤ → ℝ → F := fun j ↦ (hFj j).mk _ with hmkF
-    have hmk_sm : ∀ j, StronglyMeasurable (mkF j) := fun j ↦ (hFj j).stronglyMeasurable_mk
-    have h_uncurry : StronglyMeasurable (Function.uncurry mkF) :=
-      stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable
-        (fun s ↦ continuous_of_discreteTopology) hmk_sm
-    have hjm : Measurable fun s : ℝ ↦ (⌊s * ((n : ℝ) + 1)⌋ : ℤ) :=
-      (measurable_id.mul_const _).floor
-    have hG_sm : StronglyMeasurable fun s ↦ mkF (⌊s * ((n : ℝ) + 1)⌋ : ℤ) s := by
-      have : (fun s ↦ mkF (⌊s * ((n : ℝ) + 1)⌋ : ℤ) s) =
-          (Function.uncurry mkF) ∘ fun s : ℝ ↦ ((⌊s * ((n : ℝ) + 1)⌋ : ℤ), s) := rfl
-      rw [this]
-      exact h_uncurry.comp_measurable (hjm.prodMk measurable_id)
-    refine ⟨fun s ↦ mkF (⌊s * ((n : ℝ) + 1)⌋ : ℤ) s, hG_sm, ?_⟩
-    have hall : ∀ᵐ s ∂μ, ∀ j : ℤ, Ffam j s = mkF j s :=
-      ae_all_iff.mpr fun j ↦ (hFj j).ae_eq_mk
-    filter_upwards [hall] with s hs
-    exact hs _
-  have hlim : ∀ᵐ s ∂μ, Tendsto (fun n ↦ g n s) atTop (𝓝 (f s (u s))) := by
-    filter_upwards [hf_cont] with s hs
-    have h1 : Tendsto (fun n ↦ u (snap n s)) atTop (𝓝 (u s)) :=
-      (hu.tendsto s).comp (tendsto_snap s)
-    have h2 : Tendsto (fun n ↦ u (snap n s)) atTop (𝓝[closedBall x0 b] (u s)) := by
-      rw [tendsto_nhdsWithin_iff]
-      exact ⟨h1, Eventually.of_forall fun n ↦ hub _⟩
-    exact ((hs (u s) (hub s)).tendsto).comp h2
-  exact aestronglyMeasurable_of_tendsto_ae atTop hgm hlim
+  -- the countably-valued approximations `⌊(n + 1) s⌋ / (n + 1)` of `s`
+  let c (n : ℕ) (s : ℝ) : ℤ := ⌊s * ((n : ℝ) + 1)⌋
+  have hc (n : ℕ) : Measurable (c n) := (measurable_id.mul_const _).floor
+  refine aestronglyMeasurable_of_tendsto_ae atTop
+    (f := fun n s ↦ f s (u ((c n s : ℝ) / ((n : ℝ) + 1)))) (fun n ↦ ?_) ?_
+  · have hU : ⋃ j, c n ⁻¹' {j} = univ := by simp [← preimage_iUnion, iUnion_of_singleton]
+    rw [← Measure.restrict_univ (μ := μ), ← hU, aestronglyMeasurable_iUnion_iff]
+    exact fun j ↦ (hf_meas _ (hub (j / ((n : ℝ) + 1)))).restrict.congr
+      ((ae_restrict_mem (hc n (measurableSet_singleton j))).mono fun s hs ↦ by
+        simp only [mem_preimage, mem_singleton_iff] at hs; simp only [hs])
+  · filter_upwards [hf_cont] with s hs
+    exact (hs (u s) (hub s)).tendsto.comp (tendsto_nhdsWithin_iff.2
+      ⟨(hu.tendsto s).comp (tendsto_snap s), .of_forall fun n ↦ hub _⟩)
 
 end
 
@@ -714,162 +688,68 @@ subsequential limit of the Tonelli approximations solves
 theorem exists_solution (S : IsSetup t0 h b x0 f m) :
     ∃ x : ℝ → E, Continuous x ∧ (∀ t, x t ∈ closedBall x0 b) ∧
       ∀ t ∈ Icc (t0 - h) (t0 + h), x t = x0 + ∫ s in t0..t, f s (x s) := by
-  classical
+  let δ (k : ℕ) : ℝ := h / ((k : ℝ) + 1)
+  have hδ (k : ℕ) : 0 ≤ δ k := (S.delta_pos k).le
   -- restrict the approximations to the compact base interval
-  let F : ℕ → (Icc (t0 - h) (t0 + h) →ᵇ E) := fun k ↦
-    BoundedContinuousFunction.mkOfCompact
-      ⟨fun τ ↦ tonelli t0 h x0 f k ↑τ,
-        ((S.goodFun_tonelli k).1).comp continuous_subtypeVal⟩
-  have hFapp : ∀ (k : ℕ) (τ : Icc (t0 - h) (t0 + h)),
-      F k τ = tonelli t0 h x0 f k ↑τ := fun k τ ↦ rfl
-  -- equicontinuity of the family, from the uniform modulus `prim`
-  have hEqui : Equicontinuous fun k : ℕ ↦ (F k : Icc (t0 - h) (t0 + h) → E) := by
-    intro τ0
-    rw [Metric.equicontinuousAt_iff]
-    intro ε hε
-    have huc : UniformContinuousOn (prim t0 h m) (Icc (t0 - h) (t0 + h)) :=
-      isCompact_Icc.uniformContinuousOn_of_continuous S.continuous_prim.continuousOn
-    rw [Metric.uniformContinuousOn_iff] at huc
-    obtain ⟨d, hd, hduc⟩ := huc ε hε
-    refine ⟨d, hd, fun τ hτ k ↦ ?_⟩
-    have hδ : 0 ≤ h / ((k : ℝ) + 1) := (S.delta_pos k).le
-    have hmem1 : delayedProj t0 h (h / ((k : ℝ) + 1)) ↑τ ∈ Icc (t0 - h) (t0 + h) :=
-      S.delayedProj_mem_Icc hδ _
-    have hmem0 : delayedProj t0 h (h / ((k : ℝ) + 1)) ↑τ0 ∈ Icc (t0 - h) (t0 + h) :=
-      S.delayedProj_mem_Icc hδ _
-    have hclose : dist (delayedProj t0 h (h / ((k : ℝ) + 1)) ↑τ)
-        (delayedProj t0 h (h / ((k : ℝ) + 1)) ↑τ0) < d := by
-      rw [Real.dist_eq]
-      calc |delayedProj t0 h (h / ((k : ℝ) + 1)) ↑τ -
-            delayedProj t0 h (h / ((k : ℝ) + 1)) ↑τ0| ≤ |(↑τ : ℝ) - ↑τ0| :=
-            abs_delayedProj_sub_delayedProj t0 h _ ↑τ ↑τ0
-        _ = dist τ τ0 := by rw [Subtype.dist_eq, Real.dist_eq]
-        _ < d := hτ
-    calc dist (F k τ0) (F k τ)
-        = ‖tonelli t0 h x0 f k ↑τ0 - tonelli t0 h x0 f k ↑τ‖ := by
-          rw [hFapp, hFapp, dist_eq_norm]
-      _ ≤ |prim t0 h m (delayedProj t0 h (h / ((k : ℝ) + 1)) ↑τ0) -
-            prim t0 h m (delayedProj t0 h (h / ((k : ℝ) + 1)) ↑τ)| :=
-          S.norm_tonelli_sub_le k ↑τ ↑τ0
-      _ = dist (prim t0 h m (delayedProj t0 h (h / ((k : ℝ) + 1)) ↑τ0))
-            (prim t0 h m (delayedProj t0 h (h / ((k : ℝ) + 1)) ↑τ)) :=
-          (Real.dist_eq _ _).symm
-      _ < ε := hduc _ hmem0 _ hmem1 (by rwa [dist_comm])
-  -- Arzelà–Ascoli and subsequence extraction
-  have hin_s : ∀ (g : Icc (t0 - h) (t0 + h) →ᵇ E) (τ : Icc (t0 - h) (t0 + h)),
-      g ∈ Set.range F → g τ ∈ closedBall x0 b := by
-    rintro g τ ⟨k, rfl⟩
-    exact (S.goodFun_tonelli k).2 ↑τ
-  have hAe : Equicontinuous ((↑) : Set.range F → Icc (t0 - h) (t0 + h) → E) := by
-    intro τ0 U hU
-    filter_upwards [hEqui τ0 U hU] with τ hτ
-    rintro ⟨g, k, rfl⟩
-    exact hτ k
-  have hcomp : IsCompact (closure (Set.range F)) :=
-    arzela_ascoli (closedBall x0 b) (isCompact_closedBall x0 b) (Set.range F) hin_s hAe
-  obtain ⟨xhat, -, φ, hφ, htend⟩ :=
-    hcomp.tendsto_subseq fun k ↦ subset_closure (Set.mem_range_self k)
-  have htu : TendstoUniformly (fun k ↦ (F (φ k) : Icc (t0 - h) (t0 + h) → E))
-      (xhat : Icc (t0 - h) (t0 + h) → E) atTop :=
-    BoundedContinuousFunction.tendsto_iff_tendstoUniformly.mp htend
+  let F (k : ℕ) : Icc (t0 - h) (t0 + h) →ᵇ E := BoundedContinuousFunction.mkOfCompact
+    ⟨fun τ ↦ tonelli t0 h x0 f k τ, (S.goodFun_tonelli k).1.comp continuous_subtypeVal⟩
+  -- equicontinuity of the family, from the uniform modulus `prim`, and Arzelà–Ascoli
+  have hEqui : Equicontinuous fun k ↦ (F k : Icc (t0 - h) (t0 + h) → E) := fun τ0 ↦ by
+    refine Metric.equicontinuousAt_iff.2 fun ε hε ↦ ?_
+    obtain ⟨d, hd, hdε⟩ := Metric.uniformContinuousOn_iff.1
+      (isCompact_Icc.uniformContinuousOn_of_continuous S.continuous_prim.continuousOn) ε hε
+    refine ⟨d, hd, fun τ hτ k ↦ (dist_eq_norm _ _).trans_lt
+      ((S.norm_tonelli_sub_le k τ τ0).trans_lt (hdε _ (S.delayedProj_mem_Icc (hδ k) _) _
+        (S.delayedProj_mem_Icc (hδ k) _) ?_))⟩
+    exact (abs_delayedProj_sub_delayedProj t0 h _ _ _).trans_lt (by rwa [dist_comm] at hτ)
+  have hcomp : IsCompact (closure (Set.range F)) := by
+    refine arzela_ascoli (closedBall x0 b) (isCompact_closedBall x0 b) _ ?_ fun τ0 U hU ↦ ?_
+    · rintro _ τ ⟨k, rfl⟩
+      exact (S.goodFun_tonelli k).2 τ
+    · filter_upwards [hEqui τ0 U hU] with τ hτ
+      rintro ⟨_, k, rfl⟩
+      exact hτ k
+  obtain ⟨y, -, φ, hφ, hy⟩ := hcomp.tendsto_subseq fun k ↦ subset_closure (Set.mem_range_self k)
   -- the limit curve, extended to `ℝ` by clamping
-  set x : ℝ → E := fun t ↦ xhat ⟨clampI t0 h t, clampI_mem S.h_pos.le t⟩ with hxdef
-  have hxcont : Continuous x :=
-    xhat.continuous.comp (((lipschitzWith_clampI t0 h).continuous).subtype_mk _)
-  have hxhat_ball : ∀ τ : Icc (t0 - h) (t0 + h), xhat τ ∈ closedBall x0 b := fun τ ↦
-    isClosed_closedBall.mem_of_tendsto (htu.tendsto_at τ)
-      (Eventually.of_forall fun k ↦ (S.goodFun_tonelli (φ k)).2 ↑τ)
-  have hxball : ∀ t, x t ∈ closedBall x0 b := fun t ↦ hxhat_ball _
-  have hxeq : ∀ t (ht : t ∈ Icc (t0 - h) (t0 + h)), x t = xhat ⟨t, ht⟩ := by
-    intro t ht
-    rw [hxdef]
-    exact congrArg xhat (Subtype.ext (clampI_of_mem ht))
-  -- pointwise convergence on the base interval
-  have hptw : ∀ t (ht : t ∈ Icc (t0 - h) (t0 + h)),
+  let x (t : ℝ) : E := y ⟨clampI t0 h t, clampI_mem S.h_pos.le t⟩
+  have hx : Continuous x := y.continuous.comp ((lipschitzWith_clampI t0 h).continuous.subtype_mk _)
+  have hlim (τ : Icc (t0 - h) (t0 + h)) :
+      Tendsto (fun k ↦ tonelli t0 h x0 f (φ k) τ) atTop (𝓝 (y τ)) :=
+    (BoundedContinuousFunction.tendsto_iff_tendstoUniformly.1 hy).tendsto_at τ
+  have hxb (t : ℝ) : x t ∈ closedBall x0 b := isClosed_closedBall.mem_of_tendsto (hlim _)
+    (.of_forall fun k ↦ (S.goodFun_tonelli (φ k)).2 _)
+  have hxlim (t : ℝ) (ht : t ∈ Icc (t0 - h) (t0 + h)) :
       Tendsto (fun k ↦ tonelli t0 h x0 f (φ k) t) atTop (𝓝 (x t)) := by
-    intro t ht
-    rw [hxeq t ht]
-    have := htu.tendsto_at ⟨t, ht⟩
-    simpa [hFapp] using this
-  refine ⟨x, hxcont, hxball, fun t ht ↦ ?_⟩
-  -- pass to the limit in the fixed-point identity at the point `t`
+    simpa only [x, clampI_of_mem ht] using hlim ⟨t, ht⟩
+  refine ⟨x, hx, hxb, fun t ht ↦ tendsto_nhds_unique (hxlim t ht) ?_⟩
   have hsub : Ι t0 t ⊆ Icc (t0 - h) (t0 + h) :=
-    le_trans uIoc_subset_uIcc (Set.uIcc_subset_Icc S.t0_mem ht)
-  -- the delayed projections at `t` converge to `t`
-  have hδbase : Tendsto (fun n : ℕ ↦ h / ((n : ℝ) + 1)) atTop (𝓝 0) := by
-    have := tendsto_one_div_add_atTop_nhds_zero_nat.const_mul h
-    simpa only [one_div, one_mul, mul_zero, div_eq_mul_inv] using this
-  have hρtend : Tendsto (fun k ↦ delayedProj t0 h (h / ((φ k : ℝ) + 1)) t) atTop (𝓝 t) := by
-    have hzero : Tendsto (fun k ↦ delayedProj t0 h (h / ((φ k : ℝ) + 1)) t - t) atTop
-        (𝓝 0) := by
-      refine squeeze_zero_norm (fun k ↦ ?_) (hδbase.comp hφ.tendsto_atTop)
-      exact abs_delayedProj_sub_self (S.delta_pos (φ k)).le ht
-    simpa using hzero.add_const t
-  have hprim_tend : Tendsto
-      (fun k ↦ prim t0 h m (delayedProj t0 h (h / ((φ k : ℝ) + 1)) t)) atTop
-      (𝓝 (prim t0 h m t)) := (S.continuous_prim.tendsto t).comp hρtend
-  -- the tail integrals vanish
-  have htail_tend : Tendsto
-      (fun k ↦ ∫ s in (delayedProj t0 h (h / ((φ k : ℝ) + 1)) t)..t,
-        f s (tonelli t0 h x0 f (φ k) s)) atTop (𝓝 0) := by
-    refine squeeze_zero_norm
-      (a := fun k ↦ |prim t0 h m t -
-        prim t0 h m (delayedProj t0 h (h / ((φ k : ℝ) + 1)) t)|)
-      (fun k ↦ ?_) ?_
-    · exact S.norm_integral_comp_le (S.goodFun_tonelli (φ k))
-        (S.delayedProj_mem_Icc (S.delta_pos (φ k)).le t) ht
-    · have h1 : Tendsto (fun k ↦ prim t0 h m t -
-          prim t0 h m (delayedProj t0 h (h / ((φ k : ℝ) + 1)) t)) atTop
-          (𝓝 (prim t0 h m t - prim t0 h m t)) :=
-        tendsto_const_nhds.sub hprim_tend
-      rw [sub_self] at h1
-      simpa using h1.abs
-  -- dominated convergence for the main integrals
-  have hmain_tend : Tendsto
-      (fun k ↦ ∫ s in t0..t, f s (tonelli t0 h x0 f (φ k) s)) atTop
+    uIoc_subset_uIcc.trans (Set.uIcc_subset_Icc S.t0_mem ht)
+  -- dominated convergence for the integrals up to `t`
+  have hmain : Tendsto (fun k ↦ ∫ s in t0..t, f s (tonelli t0 h x0 f (φ k) s)) atTop
       (𝓝 (∫ s in t0..t, f s (x s))) := by
     refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence m
-      (Eventually.of_forall fun k ↦ ?_) (Eventually.of_forall fun k ↦ ?_) ?_ ?_
-    · exact (aestronglyMeasurable_comp_of_continuous _ S.meas S.cont
+      (.of_forall fun k ↦ (aestronglyMeasurable_comp_of_continuous _ S.meas S.cont
         (S.goodFun_tonelli (φ k)).1 (S.goodFun_tonelli (φ k)).2).mono_measure
-        (Measure.restrict_mono hsub le_rfl)
-    · have hb := (ae_restrict_iff' measurableSet_Icc).mp S.bound
-      filter_upwards [hb] with s hs hmem
-      exact hs (hsub hmem) _ ((S.goodFun_tonelli (φ k)).2 s)
-    · exact S.intervalIntegrable_m S.t0_mem ht
-    · have hc := (ae_restrict_iff' measurableSet_Icc).mp S.cont
-      filter_upwards [hc] with s hs hmem
-      have hsI : s ∈ Icc (t0 - h) (t0 + h) := hsub hmem
-      have h1 : Tendsto (fun k ↦ tonelli t0 h x0 f (φ k) s) atTop
-          (𝓝[closedBall x0 b] (x s)) := by
-        rw [tendsto_nhdsWithin_iff]
-        exact ⟨hptw s hsI, Eventually.of_forall fun k ↦ (S.goodFun_tonelli (φ k)).2 s⟩
-      exact ((hs hsI (x s) (hxball s)).tendsto).comp h1
-  -- split the fixed-point identity and pass to the limit
-  have hsplit : ∀ k, tonelli t0 h x0 f (φ k) t =
-      x0 + ((∫ s in t0..t, f s (tonelli t0 h x0 f (φ k) s)) -
-        ∫ s in (delayedProj t0 h (h / ((φ k : ℝ) + 1)) t)..t,
-          f s (tonelli t0 h x0 f (φ k) s)) := by
-    intro k
-    have hδ : 0 ≤ h / ((φ k : ℝ) + 1) := (S.delta_pos (φ k)).le
-    have hint1 : IntervalIntegrable (fun s ↦ f s (tonelli t0 h x0 f (φ k) s)) volume t0 t :=
-      S.intervalIntegrable_comp (S.goodFun_tonelli (φ k)) S.t0_mem ht
-    have hint2 : IntervalIntegrable (fun s ↦ f s (tonelli t0 h x0 f (φ k) s)) volume t0
-        (delayedProj t0 h (h / ((φ k : ℝ) + 1)) t) :=
-      S.intervalIntegrable_comp (S.goodFun_tonelli (φ k)) S.t0_mem
-        (S.delayedProj_mem_Icc hδ t)
-    have hsubst := intervalIntegral.integral_interval_sub_left hint1 hint2
-    rw [S.tonelli_eq (φ k) t]
-    congr 1
-    rw [← hsubst]
-    abel
-  have hLHS : Tendsto (fun k ↦ tonelli t0 h x0 f (φ k) t) atTop (𝓝 (x t)) := hptw t ht
-  have hRHS : Tendsto (fun k ↦ tonelli t0 h x0 f (φ k) t) atTop
-      (𝓝 (x0 + ((∫ s in t0..t, f s (x s)) - 0))) := by
-    rw [funext hsplit]
-    exact tendsto_const_nhds.add (hmain_tend.sub htail_tend)
-  have := tendsto_nhds_unique hLHS hRHS
-  simpa using this
+          (Measure.restrict_mono hsub le_rfl)) (.of_forall fun k ↦ ?_)
+      (S.intervalIntegrable_m S.t0_mem ht) ?_
+    · filter_upwards [(ae_restrict_iff' measurableSet_Icc).1 S.bound] with s hs hst
+      exact hs (hsub hst) _ ((S.goodFun_tonelli (φ k)).2 s)
+    · filter_upwards [(ae_restrict_iff' measurableSet_Icc).1 S.cont] with s hs hst
+      exact (hs (hsub hst) (x s) (hxb s)).tendsto.comp (tendsto_nhdsWithin_iff.2
+        ⟨hxlim s (hsub hst), .of_forall fun k ↦ (S.goodFun_tonelli (φ k)).2 s⟩)
+  -- the integrals from the delayed time to `t` vanish
+  have hρ : Tendsto (fun k ↦ delayedProj t0 h (δ (φ k)) t) atTop (𝓝 t) := by
+    refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ ↦ dist_nonneg)
+      (fun k ↦ abs_delayedProj_sub_self (hδ (φ k)) ht) ?_)
+    simpa [Function.comp_def, δ] using (tendsto_const_div_atTop_nhds_zero_nat h).comp
+      ((tendsto_add_atTop_nat 1).comp hφ.tendsto_atTop)
+  refine (hmain.const_add x0).congr_dist (squeeze_zero (fun _ ↦ dist_nonneg) (fun k ↦ ?_)
+    (by simpa using (((S.continuous_prim.tendsto t).comp hρ).const_sub (prim t0 h m t)).abs))
+  have hmem := S.delayedProj_mem_Icc (hδ (φ k)) t
+  rw [S.tonelli_eq, dist_add_left, dist_eq_norm, intervalIntegral.integral_interval_sub_left
+    (S.intervalIntegrable_comp (S.goodFun_tonelli _) S.t0_mem ht)
+    (S.intervalIntegrable_comp (S.goodFun_tonelli _) S.t0_mem hmem)]
+  exact S.norm_integral_comp_le (S.goodFun_tonelli _) hmem ht
 
 end IsSetup
 
@@ -902,143 +782,39 @@ section
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 variable {t0 h b : ℝ} {x0 : E} {f : ℝ → E → E} {m : ℝ → ℝ}
 
-/-- Almost every real number differs from a given constant. -/
-private lemma ae_ne_const (c : ℝ) : ∀ᵐ τ : ℝ, τ ≠ c := by
-  rw [ae_iff]
-  have hset : {τ : ℝ | ¬τ ≠ c} = {c} := by ext τ; simp
-  rw [hset]
-  exact measure_singleton c
-
 /-- Any solution of the integral equation is differentiable almost everywhere
-with derivative `f t (x t)`, by the Lebesgue differentiation theorem applied
-coordinatewise. -/
+with derivative `f t (x t)`, by the Lebesgue differentiation theorem. -/
 theorem IsSetup.ae_hasDerivAt (S : IsSetup t0 h b x0 f m) {x : ℝ → E}
     (hxcont : Continuous x) (hxball : ∀ t, x t ∈ closedBall x0 b)
     (hxeq : ∀ t ∈ Icc (t0 - h) (t0 + h), x t = x0 + ∫ s in t0..t, f s (x s)) :
     ∀ᵐ t ∂volume.restrict (Icc (t0 - h) (t0 + h)), HasDerivAt x (f t (x t)) t := by
-  classical
-  set g : ℝ → E := fun s ↦ f s (x s) with hg
-  have hgood : GoodFun x0 b x := ⟨hxcont, hxball⟩
-  have huIcc : uIcc (t0 - h) (t0 + h) = Icc (t0 - h) (t0 + h) :=
-    uIcc_of_le (by linarith [S.h_pos])
-  have hgInt : IntervalIntegrable g volume (t0 - h) (t0 + h) := by
-    rw [intervalIntegrable_iff]
-    refine (S.integrableOn_comp hgood).mono_set ?_
-    rw [← huIcc]
-    exact uIoc_subset_uIcc
-  -- coordinates with respect to a continuous linear identification with `ℝ^n`
-  set n : ℕ := Module.finrank ℝ E with hn
-  set e : E ≃L[ℝ] (Fin n → ℝ) :=
-    (Module.finBasis ℝ E).equivFun.toContinuousLinearEquiv with he
-  set L : Fin n → (E →L[ℝ] ℝ) := fun i ↦
-    (ContinuousLinearMap.proj i).comp (e : E →L[ℝ] (Fin n → ℝ)) with hL
-  have hLg : ∀ i, IntervalIntegrable (fun s ↦ L i (g s)) volume (t0 - h) (t0 + h) := by
-    intro i
-    rw [intervalIntegrable_iff] at hgInt ⊢
-    exact (L i).integrable_comp hgInt
-  have hFTC : ∀ᵐ τ ∂volume, ∀ i : Fin n, τ ∈ uIcc (t0 - h) (t0 + h) →
-      ∀ c ∈ uIcc (t0 - h) (t0 + h),
-        HasDerivAt (fun u ↦ ∫ s in c..u, L i (g s)) (L i (g τ)) τ :=
-    ae_all_iff.mpr fun i ↦ (hLg i).ae_hasDerivAt_integral
-  have hne1 : ∀ᵐ τ : ℝ, τ ≠ t0 - h := ae_ne_const _
-  have hne2 : ∀ᵐ τ : ℝ, τ ≠ t0 + h := ae_ne_const _
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  have hle : t0 - h ≤ t0 + h := by linarith [S.h_pos]
+  have hint := S.intervalIntegrable_comp ⟨hxcont, hxball⟩ (left_mem_Icc.2 hle) (right_mem_Icc.2 hle)
   rw [ae_restrict_iff' measurableSet_Icc]
-  filter_upwards [hFTC, hne1, hne2] with τ hτFTC hτ1 hτ2 hτI
-  have hlt1 : t0 - h < τ := lt_of_le_of_ne hτI.1 (Ne.symm hτ1)
-  have hlt2 : τ < t0 + h := lt_of_le_of_ne hτI.2 hτ2
-  -- coordinatewise derivatives
-  have hcoord : ∀ i : Fin n, HasDerivAt (fun u ↦ L i (x u)) (L i (g τ)) τ := by
-    intro i
-    have hi := hτFTC i (huIcc ▸ hτI) t0 (huIcc ▸ S.t0_mem)
-    have heq : (fun u ↦ L i (x u)) =ᶠ[𝓝 τ]
-        fun u ↦ L i x0 + ∫ s in t0..u, L i (g s) := by
-      filter_upwards [Ioo_mem_nhds hlt1 hlt2] with u hu
-      have hu' : u ∈ Icc (t0 - h) (t0 + h) := Ioo_subset_Icc_self hu
-      have hgu : IntervalIntegrable g volume t0 u :=
-        S.intervalIntegrable_comp hgood S.t0_mem hu'
-      rw [hxeq u hu', map_add, ← (L i).intervalIntegral_comp_comm hgu]
-    have hconst : HasDerivAt (fun u ↦ L i x0 + ∫ s in t0..u, L i (g s))
-        (L i (g τ)) τ := hi.const_add _
-    exact hconst.congr_of_eventuallyEq heq
-  -- assemble the coordinates and transfer back through the identification
-  have hPi : HasDerivAt (fun u ↦ e (x u)) (e (g τ)) τ := by
-    rw [hasDerivAt_pi]
-    intro i
-    exact hcoord i
-  have h2 : HasDerivAt (fun u ↦ e.symm (e (x u))) (e.symm (e (g τ))) τ :=
-    (e.symm.hasFDerivAt).comp_hasDerivAt τ hPi
-  simp only [ContinuousLinearEquiv.symm_apply_apply] at h2
-  exact h2
+  filter_upwards [hint.ae_hasDerivAt_integral, volume.ae_ne (t0 - h), volume.ae_ne (t0 + h)]
+    with τ hτ h1 h2 hτI
+  rw [uIcc_of_le hle] at hτ
+  refine ((hτ hτI t0 S.t0_mem).const_add x0).congr_of_eventuallyEq ?_
+  filter_upwards [Icc_mem_nhds (hτI.1.lt_of_ne' h1) (hτI.2.lt_of_ne h2)] with u hu using hxeq u hu
 
 /-- Shrinking the time interval makes the mass of `m` as small as desired. -/
 lemma exists_shrink (t0 : ℝ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {m : ℝ → ℝ}
     (hm : IntegrableOn m (Icc (t0 - a) (t0 + a))) :
     ∃ h : ℝ, 0 < h ∧ h ≤ a ∧ ∫ s in Icc (t0 - h) (t0 + h), |m s| ≤ b := by
-  classical
-  set ν := volume.restrict (Icc (t0 - a) (t0 + a)) with hν
-  have habs_int : Integrable (fun s ↦ |m s|) ν := hm.abs
-  have hsubn : ∀ n : ℕ,
-      Icc (t0 - a / ((n : ℝ) + 1)) (t0 + a / ((n : ℝ) + 1)) ⊆ Icc (t0 - a) (t0 + a) := by
-    intro n
-    have hle : a / ((n : ℝ) + 1) ≤ a := div_le_self ha.le (by linarith [Nat.cast_nonneg (α := ℝ) n])
-    exact Icc_subset_Icc (by linarith) (by linarith)
-  -- the integrals over the shrinking intervals tend to `0`
-  have hbound : ∀ k : ℕ, ∀ᵐ s ∂ν,
-      ‖(Icc (t0 - a / ((k : ℝ) + 1)) (t0 + a / ((k : ℝ) + 1))).indicator
-        (fun s' ↦ |m s'|) s‖ ≤ |m s| := by
-    intro k
-    refine Eventually.of_forall fun s ↦ ?_
-    rw [Real.norm_eq_abs,
-      abs_of_nonneg (indicator_nonneg (fun s' _ ↦ abs_nonneg (m s')) s)]
-    exact Set.indicator_le_self' (fun s' _ ↦ abs_nonneg (m s')) s
-  have hlim : ∀ᵐ s ∂ν, Tendsto (fun k : ℕ ↦
-      (Icc (t0 - a / ((k : ℝ) + 1)) (t0 + a / ((k : ℝ) + 1))).indicator
-        (fun s' ↦ |m s'|) s) atTop (𝓝 0) := by
-    have hne : ∀ᵐ s ∂ν, s ≠ t0 :=
-      ae_mono Measure.restrict_le_self (ae_ne_const t0)
-    filter_upwards [hne] with s hs
-    have hpos : 0 < |s - t0| := abs_pos.mpr (sub_ne_zero.mpr hs)
-    obtain ⟨N, hN⟩ := exists_nat_gt (a / |s - t0|)
-    have hev : ∀ᶠ k : ℕ in atTop,
-        (Icc (t0 - a / ((k : ℝ) + 1)) (t0 + a / ((k : ℝ) + 1))).indicator
-          (fun s' ↦ |m s'|) s = 0 := by
-      rw [eventually_atTop]
-      refine ⟨N, fun k hk ↦ indicator_of_notMem ?_ _⟩
-      intro hmem
-      have h1 : |s - t0| ≤ a / ((k : ℝ) + 1) :=
-        abs_le.mpr ⟨by linarith [hmem.1], by linarith [hmem.2]⟩
-      have hk' : (N : ℝ) ≤ (k : ℝ) := Nat.cast_le.mpr hk
-      have h2 : a / |s - t0| < (k : ℝ) + 1 := by linarith
-      have h3 : a < ((k : ℝ) + 1) * |s - t0| := by
-        rwa [div_lt_iff₀ hpos] at h2
-      have h4 : a / ((k : ℝ) + 1) < |s - t0| := by
-        rw [div_lt_iff₀ (by positivity : (0 : ℝ) < (k : ℝ) + 1), mul_comm]
-        exact h3
-      linarith
-    exact Tendsto.congr' (hev.mono fun k hk ↦ hk.symm) tendsto_const_nhds
-  have htend : Tendsto (fun k : ℕ ↦
-      ∫ s, (Icc (t0 - a / ((k : ℝ) + 1)) (t0 + a / ((k : ℝ) + 1))).indicator
-        (fun s' ↦ |m s'|) s ∂ν) atTop (𝓝 0) := by
-    have hmain := tendsto_integral_of_dominated_convergence (μ := ν)
-      (F := fun k s ↦ (Icc (t0 - a / ((k : ℝ) + 1))
-        (t0 + a / ((k : ℝ) + 1))).indicator (fun s' ↦ |m s'|) s)
-      (f := fun _ ↦ (0 : ℝ)) (fun s ↦ |m s|)
-      (fun k ↦ habs_int.aestronglyMeasurable.indicator measurableSet_Icc)
-      habs_int hbound hlim
-    simpa using hmain
-  -- rewrite as set integrals over the shrinking intervals
-  have hseq : ∀ k : ℕ,
-      (∫ s, (Icc (t0 - a / ((k : ℝ) + 1)) (t0 + a / ((k : ℝ) + 1))).indicator
-        (fun s' ↦ |m s'|) s ∂ν) =
-      ∫ s in Icc (t0 - a / ((k : ℝ) + 1)) (t0 + a / ((k : ℝ) + 1)), |m s| := by
-    intro k
-    rw [integral_indicator measurableSet_Icc, hν,
-      Measure.restrict_restrict measurableSet_Icc,
-      inter_eq_self_of_subset_left (hsubn k)]
-  rw [funext hseq] at htend
-  obtain ⟨k, hk⟩ := (htend.eventually_lt_const hb).exists
-  exact ⟨a / ((k : ℝ) + 1), by positivity,
-    div_le_self ha.le (by linarith [Nat.cast_nonneg (α := ℝ) k]), hk.le⟩
+  have hv : Tendsto (fun h : ℝ ↦ volume.restrict (Icc (t0 - a) (t0 + a)) (Icc (t0 - h) (t0 + h)))
+      (𝓝[>] 0) (𝓝 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+      (h := fun h ↦ ENNReal.ofReal (t0 + h - (t0 - h))) ?_ (fun _ ↦ zero_le)
+      fun h ↦ (Measure.restrict_apply_le _ _).trans_eq Real.volume_Icc
+    have : Continuous fun h : ℝ ↦ ENNReal.ofReal (t0 + h - (t0 - h)) :=
+      ENNReal.continuous_ofReal.comp (by fun_prop)
+    simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
+  obtain ⟨h, hh, h0, hha⟩ := (((hm.abs.tendsto_setIntegral_nhds_zero hv).eventually_lt_const hb).and
+    (Ioc_mem_nhdsGT ha)).exists
+  rw [Measure.restrict_restrict measurableSet_Icc, inter_eq_self_of_subset_left
+    (Icc_subset_Icc (by linarith) (by linarith))] at hh
+  exact ⟨h, h0, hha, hh.le⟩
 
 /-- **Carathéodory existence theorem.** Let `f` be defined on
 `[t0 - a, t0 + a] × closedBall x0 b` with values in a finite-dimensional real
@@ -1110,43 +886,21 @@ theorem secondOrder_to_firstOrder {F : ℝ → E → E → E}
       (secondOrderField F t (u t, v t)) t) ∧ (u 0, v 0) = (u₀, v₀) := by
   exact ⟨hu.prodMk hv, fun t ht ↦ (hu' t ht).prodMk (hv' t ht), by rw [hu₀, hv₀]⟩
 
-variable [CompleteSpace E]
-
-/-- A finite-dimensional integral curve is absolutely continuous. Apply the
-scalar FTC to each coordinate and reconstruct the vector by a finite basis sum. -/
-private theorem integral_eq_ac_finiteDimensional [FiniteDimensional ℝ E]
+/-- An integral curve `y t = y a + ∫ₐᵗ g` is absolutely continuous: its increments are bounded by
+those of `∫ₐᵗ ‖g‖`. -/
+private theorem absolutelyContinuousOnInterval_of_eq_integral
     {g y : ℝ → E} {a b : ℝ} (hg : IntervalIntegrable g volume a b)
     (hy : ∀ t ∈ uIcc a b, y t = y a + ∫ s in a..t, g s) :
     AbsolutelyContinuousOnInterval y a b := by
-  classical
-  let e := Module.finBasis ℝ E
-  let L := e.equivFun.toContinuousLinearEquiv
-  have hc : ∀ i, AbsolutelyContinuousOnInterval (fun t ↦ L (y t) i) a b := by
-    intro i
-    let l : E →L[ℝ] ℝ := (ContinuousLinearMap.proj i).comp L.toContinuousLinearMap
-    have hi : IntervalIntegrable (fun t ↦ l (g t)) volume a b := by
-      rw [intervalIntegrable_iff] at hg ⊢
-      exact l.integrable_comp hg
-    apply AbsolutelyContinuousOnInterval.of_integral_eq hi
-    intro t ht
-    have hgt := hg.mono_set (uIcc_subset_uIcc left_mem_uIcc ht)
-    simpa only [l, ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply,
-      ContinuousLinearEquiv.coe_coe] using
-      congrArg l (hy t ht) |>.trans (by rw [map_add, ← l.intervalIntegral_comp_comm hgt]; rfl)
-  have hs : ∀ (s : Finset (Fin (Module.finrank ℝ E))),
-      AbsolutelyContinuousOnInterval (fun t ↦ ∑ i ∈ s, (L (y t) i) • e i) a b := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty => simpa using AbsolutelyContinuousOnInterval.const (0 : E) a b
-    | @insert i s hi ih =>
-      have h := ((hc i).smul (AbsolutelyContinuousOnInterval.const (e i) a b)).add ih
-      convert h using 1
-      funext t
-      simp only [Finset.sum_insert hi]
-      rfl
-  convert hs Finset.univ using 1
-  funext t
-  exact (e.sum_repr (y t)).symm
+  refine (hg.norm.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc).of_dist_le_mul
+    zero_le_one fun s hs t ht ↦ ?_
+  have hi {u : ℝ} (hu : u ∈ uIcc a b) := hg.mono_set (uIcc_subset_uIcc left_mem_uIcc hu)
+  rw [hy s hs, hy t ht, dist_add_left, dist_eq_norm, dist_eq_norm, one_mul, Real.norm_eq_abs,
+    intervalIntegral.integral_interval_sub_left (hi hs) (hi ht),
+    intervalIntegral.integral_interval_sub_left (hi hs).norm (hi ht).norm]
+  exact intervalIntegral.norm_integral_le_abs_integral_norm
+
+variable [CompleteSpace E]
 
 /-- Problem 102, integral reduction lemma, for any finite-dimensional real
 normed space (in particular `Fin n → ℝ`). Continuity of position and velocity,
@@ -1203,7 +957,7 @@ theorem secondOrder_integral_to_firstOrder [FiniteDimensional ℝ E]
       change v t = v₀ + (∫ s in 0..t, g s).2
       rw [← hc]
       exact hv_eq t ht
-  refine ⟨heq, integral_eq_ac_finiteDimensional hg ?_, hinit, ?_⟩
+  refine ⟨heq, absolutelyContinuousOnInterval_of_eq_integral hg ?_, hinit, ?_⟩
   · intro t ht
     rw [hinit]
     exact heq t (by simpa [uIcc_of_le hT] using ht)

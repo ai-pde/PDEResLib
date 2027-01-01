@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.ODE.Existence.LipschitzGlobalExistence
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Transport.CharacteristicFlow2D
+import Mathlib.Analysis.Calculus.FDeriv.Partial
 
 /-!
 # `C¹` dependence of ODE solutions on the initial point
@@ -429,34 +430,16 @@ theorem exists_forall_norm_Y_sub_Y_le [FiniteDimensional ℝ E] (S : FlowSetup F
 /-- Joint continuity of `(x, t) ↦ Y x t`. -/
 theorem continuousOn_Y [FiniteDimensional ℝ E] (S : FlowSetup F x₀ C M ε α Y) :
     ContinuousOn (fun p : E × ℝ ↦ Y p.1 p.2) (closedBall x₀ 1 ×ˢ Icc (-ε) ε) := by
-  rw [Metric.continuousOn_iff]
-  rintro ⟨x, t⟩ ⟨hx, ht⟩ c hc
-  obtain ⟨δ₁, hδ₁, h₁⟩ := S.exists_forall_norm_Y_sub_Y_le hx (c := c / 3) (by positivity)
-  set N : ℝ := exp (C * ε) with hN
-  have hN0 : 0 < N := exp_pos _
-  have hC0 : 0 < C := S.C_pos
-  have hK : 0 < C * N + 1 := by positivity
-  refine ⟨min δ₁ (c / 3 / (C * N + 1)), lt_min hδ₁ (by positivity), ?_⟩
-  rintro ⟨y, s⟩ ⟨hy, hs⟩ hd
-  rw [Prod.dist_eq, max_lt_iff] at hd
-  obtain ⟨hd1, hd2⟩ := hd
-  have hyx : ‖y - x‖ < δ₁ := by
-    rw [← dist_eq_norm]
-    exact hd1.trans_le (min_le_left _ _)
-  have hst : ‖s - t‖ ≤ c / 3 / (C * N + 1) := by
-    rw [← dist_eq_norm]
-    exact (hd2.trans_le (min_le_right _ _)).le
-  have h1 : ‖Y y s - Y y t‖ ≤ c / 3 := by
-    calc ‖Y y s - Y y t‖ ≤ C * N * ‖s - t‖ := S.norm_Y_sub_Y_le_time hy ht hs
-      _ ≤ (C * N + 1) * ‖s - t‖ := mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
-      _ ≤ (C * N + 1) * (c / 3 / (C * N + 1)) := mul_le_mul_of_nonneg_left hst hK.le
-      _ = c / 3 := mul_div_cancel₀ _ hK.ne'
-  have h2 : ‖Y y t - Y x t‖ ≤ c / 3 := h₁ y hy hyx t ht
-  rw [dist_eq_norm]
-  calc ‖Y y s - Y x t‖ = ‖(Y y s - Y y t) + (Y y t - Y x t)‖ := by rw [sub_add_sub_cancel]
-    _ ≤ ‖Y y s - Y y t‖ + ‖Y y t - Y x t‖ := norm_add_le _ _
-    _ ≤ c / 3 + c / 3 := add_le_add h1 h2
-    _ < c := by linarith
+  have hK : 0 ≤ C * exp (C * ε) := mul_nonneg S.C_pos.le (exp_pos _).le
+  refine continuousOn_prod_of_continuousOn_lipschitzOnWith' _ ⟨C * exp (C * ε), hK⟩
+    (fun x hx ↦ LipschitzOnWith.of_dist_le_mul fun t ht s hs ↦ ?_)
+    fun t ht ↦ Metric.continuousOn_iff.2 fun x hx c hc ↦ ?_
+  · rw [dist_eq_norm, dist_eq_norm]
+    exact S.norm_Y_sub_Y_le_time hx hs ht
+  · obtain ⟨δ, hδ, h⟩ := S.exists_forall_norm_Y_sub_Y_le hx (half_pos hc)
+    refine ⟨δ, hδ, fun y hy hyx ↦ ?_⟩
+    rw [dist_eq_norm] at hyx ⊢
+    exact (h y hy hyx t ht).trans_lt (half_lt_self hc)
 
 /-- The joint derivative of the flow at `(x, t)`. -/
 noncomputable def jointDeriv (F : E → E) (α : E → ℝ → E) (Y : E → ℝ → E →L[ℝ] E)
@@ -474,127 +457,33 @@ theorem jointDeriv_apply (F : E → E) (α : E → ℝ → E) (Y : E → ℝ →
 theorem hasFDerivAt_flow [FiniteDimensional ℝ E] (S : FlowSetup F x₀ C M ε α Y) {x : E}
     (hx : x ∈ ball x₀ 1) {t : ℝ} (ht : t ∈ Ioo (-ε) ε) :
     HasFDerivAt (fun p : E × ℝ ↦ α p.1 p.2) (jointDeriv F α Y (x, t)) (x, t) := by
-  rw [hasFDerivAt_iff_isLittleO_nhds_zero, Asymptotics.isLittleO_iff]
-  intro c hc
-  set N : ℝ := exp (C * ε) with hN
-  have hN0 : 0 < N := exp_pos _
-  have hC0 : 0 < C := S.C_pos
-  have hM0 : 0 ≤ M := S.M_nonneg
-  have hx' : x ∈ closedBall x₀ 1 := ball_subset_closedBall hx
-  have ht' : t ∈ Icc (-ε) ε := Ioo_subset_Icc_self ht
-  set c₁ : ℝ := c / 3 with hc₁
-  have hc₁0 : 0 < c₁ := by positivity
-  obtain ⟨δ₁, hδ₁, h₁⟩ := S.exists_forall_norm_flow_sub_sub_le hx' hc₁0
-  have hxb : 0 < 1 - ‖x - x₀‖ := by
-    rw [mem_ball, dist_eq_norm] at hx
-    linarith
-  have htb1 : 0 < t + ε := by linarith [ht.1]
-  have htb2 : 0 < ε - t := by linarith [ht.2]
-  have hKM : 0 < C * M + 1 := by positivity
-  have hKN : 0 < C * N + 1 := by positivity
-  rw [Metric.eventually_nhds_iff]
-  refine ⟨min (min δ₁ (1 - ‖x - x₀‖)) (min (min (t + ε) (ε - t))
-    (min (c₁ / (C * M + 1)) (c₁ / (C * N + 1)))), ?_, ?_⟩
-  · exact lt_min (lt_min hδ₁ hxb)
-      (lt_min (lt_min htb1 htb2) (lt_min (by positivity) (by positivity)))
-  rintro ⟨h, τ⟩ hp
-  rw [dist_zero_right] at hp
-  simp only [lt_min_iff] at hp
-  obtain ⟨⟨hp1, hp2⟩, ⟨hp3, hp4⟩, hp5, hp6⟩ := hp
-  have hh : ‖h‖ ≤ ‖(h, τ)‖ := norm_fst_le (h, τ)
-  have hτ : ‖τ‖ ≤ ‖(h, τ)‖ := norm_snd_le (h, τ)
-  have hτabs : |τ| ≤ ‖(h, τ)‖ := by rw [← Real.norm_eq_abs]; exact hτ
-  set y : E := x + h with hy
-  have hyx : y - x = h := by rw [hy, add_sub_cancel_left]
-  have hy1 : y ∈ closedBall x₀ 1 := by
-    rw [mem_closedBall, dist_eq_norm]
-    calc ‖y - x₀‖ = ‖(x - x₀) + h‖ := by rw [hy]; congr 1; abel
-      _ ≤ ‖x - x₀‖ + ‖h‖ := norm_add_le _ _
-      _ ≤ 1 := by linarith
-  have hyxδ : ‖y - x‖ < δ₁ := by rw [hyx]; exact hh.trans_lt hp1
-  have hs1 : t + τ ∈ Icc (-ε) ε := by
-    constructor
-    · linarith [neg_le_abs τ]
-    · linarith [le_abs_self τ]
-  -- `T1`: the time increment
-  have hT1 : ‖α y (t + τ) - α y t - τ • F (α y t)‖ ≤ C * M * ‖τ‖ * ‖τ‖ := by
-    have hUc : Convex ℝ (Icc (-ε) ε ∩ closedBall t ‖τ‖) :=
-      (convex_Icc _ _).inter (convex_closedBall _ _)
-    have htU : t ∈ Icc (-ε) ε ∩ closedBall t ‖τ‖ := ⟨ht', mem_closedBall_self (norm_nonneg _)⟩
-    have hsU : t + τ ∈ Icc (-ε) ε ∩ closedBall t ‖τ‖ :=
-      ⟨hs1, by rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left]⟩
-    have hg : ∀ s ∈ Icc (-ε) ε ∩ closedBall t ‖τ‖, HasDerivWithinAt (fun s ↦ α y s - s • F (α y t))
-        (F (α y s) - F (α y t)) (Icc (-ε) ε ∩ closedBall t ‖τ‖) s := by
-      intro s hs
-      have h1 : HasDerivWithinAt (α y) (F (α y s)) (Icc (-ε) ε ∩ closedBall t ‖τ‖) s :=
-        (S.deriv y hy1 s hs.1).mono inter_subset_left
-      have h2 : HasDerivWithinAt (fun s : ℝ ↦ s • F (α y t)) ((1 : ℝ) • F (α y t))
-          (Icc (-ε) ε ∩ closedBall t ‖τ‖) s :=
-        (hasDerivWithinAt_id s _).smul_const (F (α y t))
-      rw [one_smul] at h2
-      exact h1.sub h2
-    have hb : ∀ s ∈ Icc (-ε) ε ∩ closedBall t ‖τ‖, ‖F (α y s) - F (α y t)‖ ≤ C * M * ‖τ‖ := by
-      intro s hs
-      have hst : ‖s - t‖ ≤ ‖τ‖ := by rw [← dist_eq_norm]; exact hs.2
-      calc ‖F (α y s) - F (α y t)‖ ≤ C * ‖α y s - α y t‖ :=
-            S.norm_F_sub_le (S.mem y hy1 s hs.1) (S.mem y hy1 t ht')
-        _ ≤ C * (M * ‖s - t‖) :=
-            mul_le_mul_of_nonneg_left (S.norm_flow_sub_flow_le_time hy1 ht' hs.1) hC0.le
-        _ ≤ C * (M * ‖τ‖) := by gcongr
-        _ = C * M * ‖τ‖ := by ring
-    have := hUc.norm_image_sub_le_of_norm_hasDerivWithin_le hg hb htU hsU
-    rw [add_sub_cancel_left] at this
-    calc ‖α y (t + τ) - α y t - τ • F (α y t)‖
-        = ‖(α y (t + τ) - (t + τ) • F (α y t)) - (α y t - t • F (α y t))‖ := by
-          congr 1
-          rw [add_smul]
-          abel
-      _ ≤ C * M * ‖τ‖ * ‖τ‖ := this
-  -- `T2`: the field at the two base points
-  have hT2 : ‖τ • (F (α y t) - F (α x t))‖ ≤ C * N * ‖h‖ * ‖τ‖ := by
-    rw [norm_smul]
-    have hF' : ‖F (α y t) - F (α x t)‖ ≤ C * (N * ‖h‖) := by
-      calc ‖F (α y t) - F (α x t)‖ ≤ C * ‖α y t - α x t‖ :=
-            S.norm_F_sub_le (S.mem y hy1 t ht') (S.mem x hx' t ht')
-        _ ≤ C * (‖y - x‖ * N) :=
-            mul_le_mul_of_nonneg_left (S.norm_flow_sub_flow_le hy1 hx' ht') hC0.le
-        _ = C * (N * ‖h‖) := by rw [hyx]; ring
-    calc ‖τ‖ * ‖F (α y t) - F (α x t)‖ ≤ ‖τ‖ * (C * (N * ‖h‖)) :=
-          mul_le_mul_of_nonneg_left hF' (norm_nonneg _)
-      _ = C * N * ‖h‖ * ‖τ‖ := by ring
-  -- `T3`: the `o(‖h‖)` estimate
-  have hT3 : ‖α y t - α x t - Y x t h‖ ≤ c₁ * ‖h‖ := by
-    have := h₁ y hy1 hyxδ t ht'
-    rwa [hyx] at this
-  -- the decomposition
-  have hdecomp : α (x + h) (t + τ) - α x t - jointDeriv F α Y (x, t) (h, τ) =
-      (α y (t + τ) - α y t - τ • F (α y t)) + τ • (F (α y t) - F (α x t)) +
-        (α y t - α x t - Y x t h) := by
-    rw [jointDeriv_apply, smul_sub, hy]
-    abel
-  have hb1 : C * M * ‖τ‖ ≤ c₁ := by
-    calc C * M * ‖τ‖ ≤ (C * M + 1) * ‖τ‖ := mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
-      _ ≤ (C * M + 1) * (c₁ / (C * M + 1)) :=
-          mul_le_mul_of_nonneg_left (hτ.trans hp5.le) hKM.le
-      _ = c₁ := mul_div_cancel₀ _ hKM.ne'
-  have hb2 : C * N * ‖h‖ ≤ c₁ := by
-    calc C * N * ‖h‖ ≤ (C * N + 1) * ‖h‖ := mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
-      _ ≤ (C * N + 1) * (c₁ / (C * N + 1)) :=
-          mul_le_mul_of_nonneg_left (hh.trans hp6.le) hKN.le
-      _ = c₁ := mul_div_cancel₀ _ hKN.ne'
-  change ‖α (x + h) (t + τ) - α x t - jointDeriv F α Y (x, t) (h, τ)‖ ≤ c * ‖(h, τ)‖
-  rw [hdecomp]
-  calc ‖(α y (t + τ) - α y t - τ • F (α y t)) + τ • (F (α y t) - F (α x t)) +
-        (α y t - α x t - Y x t h)‖
-      ≤ ‖α y (t + τ) - α y t - τ • F (α y t)‖ + ‖τ • (F (α y t) - F (α x t))‖ +
-        ‖α y t - α x t - Y x t h‖ := norm_add₃_le
-    _ ≤ C * M * ‖τ‖ * ‖τ‖ + C * N * ‖h‖ * ‖τ‖ + c₁ * ‖h‖ := add_le_add (add_le_add hT1 hT2) hT3
-    _ ≤ c₁ * ‖(h, τ)‖ + c₁ * ‖(h, τ)‖ + c₁ * ‖(h, τ)‖ := by
-        refine add_le_add (add_le_add ?_ ?_) ?_
-        · exact mul_le_mul hb1 hτ (norm_nonneg _) hc₁0.le
-        · exact mul_le_mul hb2 hτ (norm_nonneg _) hc₁0.le
-        · exact mul_le_mul_of_nonneg_left hh hc₁0.le
-    _ = c * ‖(h, τ)‖ := by rw [hc₁]; ring
+  have hU : ball x₀ 1 ×ˢ Ioo (-ε) ε ∈ 𝓝 (x, t) := (isOpen_ball.prod isOpen_Ioo).mem_nhds ⟨hx, ht⟩
+  have hU' : closedBall x₀ 1 ×ˢ Icc (-ε) ε ∈ 𝓝 (x, t) :=
+    mem_of_superset hU (prod_mono ball_subset_closedBall Ioo_subset_Icc_self)
+  have hα : ContinuousOn (fun p : E × ℝ ↦ α p.1 p.2) (closedBall x₀ 1 ×ˢ Icc (-ε) ε) :=
+    continuousOn_prod_of_continuousOn_lipschitzOnWith _ ⟨exp (C * ε), (exp_pos _).le⟩
+      (fun y hy s hs ↦ (S.deriv y hy s hs).continuousWithinAt)
+      fun s hs ↦ LipschitzOnWith.of_dist_le_mul fun y hy z hz ↦ by
+        rw [dist_eq_norm, dist_eq_norm]
+        exact (S.norm_flow_sub_flow_le hy hz hs).trans_eq (mul_comm _ _)
+  -- the partial derivatives exist near `(x, t)` and are continuous there
+  have h := hasStrictFDerivAt_uncurry_coprod (u := (x, t)) (f := α) (f₁ := Y)
+    (f₂ := fun y s ↦ ContinuousLinearMap.toSpanSingleton ℝ (F (α y s)))
+    (by
+      filter_upwards [hU] with v hv
+      refine hasFDerivAt_iff_isLittleO.2 (Asymptotics.isLittleO_iff.2 fun c hc ↦ ?_)
+      obtain ⟨δ, hδ, h⟩ := S.exists_forall_norm_flow_sub_sub_le (ball_subset_closedBall hv.1) hc
+      filter_upwards [isOpen_ball.mem_nhds hv.1, ball_mem_nhds v.1 hδ] with y hy hyv
+      exact h y (ball_subset_closedBall hy) (by rwa [← dist_eq_norm]) _ (Ioo_subset_Icc_self hv.2))
+    (by
+      filter_upwards [hU] with v hv
+      exact ((S.deriv v.1 (ball_subset_closedBall hv.1) v.2 (Ioo_subset_Icc_self hv.2)).hasDerivAt
+        (Icc_mem_nhds hv.2.1 hv.2.2)).hasFDerivAt)
+    (S.continuousOn_Y.continuousAt hU')
+    ((ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (E := E)).continuous.continuousAt.comp
+      (S.contDiff.continuous.continuousAt.comp (hα.continuousAt hU')))
+  refine h.hasFDerivAt.congr_fderiv ?_
+  ext <;> simp [jointDeriv, Function.HasUncurry.uncurry]
 
 /-- **Joint `C¹` regularity of the flow** on `ball x₀ 1 ×ˢ Ioo (-ε) ε`. -/
 theorem contDiffOn_flow [FiniteDimensional ℝ E] (S : FlowSetup F x₀ C M ε α Y) :
