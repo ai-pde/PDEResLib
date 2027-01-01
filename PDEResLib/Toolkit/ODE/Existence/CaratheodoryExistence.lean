@@ -902,8 +902,7 @@ private theorem absolutelyContinuousOnInterval_of_eq_integral
 
 variable [CompleteSpace E]
 
-/-- Problem 102, integral reduction lemma, for any finite-dimensional real
-normed space (in particular `Fin n → ℝ`). Continuity of position and velocity,
+/-- **Integral reduction lemma**, for any real Banach space. Continuity of position and velocity,
 together with `u' = v` in the interior, is the interval-local `C¹` hypothesis.
 `hF` is the integrability assumption on the acceleration; the endpoints do not
 affect it. No continuity of `F` is required.
@@ -911,7 +910,7 @@ affect it. No continuity of `F` is required.
 The conclusions include the phase-space integral equation at every time,
 absolute continuity on the closed interval, the initial data, and the
 first-order differential equation almost everywhere in the interior. -/
-theorem secondOrder_integral_to_firstOrder [FiniteDimensional ℝ E]
+theorem secondOrder_integral_to_firstOrder
     {F : ℝ → E → E → E} {u v : ℝ → E} {T : ℝ} {u₀ v₀ : E}
     (hT : 0 ≤ T) (hu : ContinuousOn u (Icc 0 T))
     (hv : ContinuousOn v (Icc 0 T))
