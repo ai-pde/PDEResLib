@@ -297,6 +297,12 @@ theorem IsWeaklyHarmonic.dirichletForm_eq_zero {u : WkpSpace volume Ω 2 1 ℝ}
     rw [WkpZero_eq_topologicalClosure, Submodule.topologicalClosure_coe]
   exact closure_minimal hbase hclosed (hcl ▸ hw)
 
+/-- `∫_Ω |D(cu)|² = c² ∫_Ω |Du|²`. -/
+theorem dirichletEnergy_smul (c : ℝ) (u : WkpSpace volume Ω 2 1 ℝ) :
+    dirichletEnergy (c • u) = c ^ 2 * dirichletEnergy u := by
+  rw [dirichletEnergy, dirichletEnergy, WkpSpace.derivLp_smul, norm_smul, mul_pow,
+    Real.norm_eq_abs, sq_abs]
+
 /-- **Dirichlet's principle**: weak harmonicity ⇔ minimality of the Dirichlet energy among all
 `H¹` functions with the same trace (`u − v ∈ H¹₀(Ω)`). -/
 theorem isWeaklyHarmonic_iff_isDirichletMinimizer (u : WkpSpace volume Ω 2 1 ℝ) :
@@ -315,47 +321,16 @@ theorem isWeaklyHarmonic_iff_isDirichletMinimizer (u : WkpSpace volume Ω 2 1 �
     linarith [dirichletEnergy_nonneg (v - u), hv ▸ hexp]
   · -- (⇐) Dirichlet minimality implies weak harmonicity
     intro hmin φ
-    -- Let w := φ ∈ H¹₀, and show a(u,w) = 0
-    set w := testFunctionToWkpSpace volume Ω 2 1 ℝ φ with hw_def
-    have hw_mem := testFunctionToWkpSpace_mem_WkpZero (μ := volume) (p := 2) (k := 1) φ
-    -- For every s : ℝ, v := u + s • w satisfies u - v = -(s • w) ∈ H¹₀
-    have hmem : ∀ s : ℝ, u - (u + s • w) ∈ WkpZero volume Ω 2 1 ℝ := by
-      intro s
-      have : u - (u + s • w) = (-s) • w := by simp [neg_smul]
-      rw [this]; exact (WkpZero volume Ω 2 1 ℝ).smul_mem _ hw_mem
-    -- So E(u) ≤ E(u + s•w) for all s
-    have hineq : ∀ s : ℝ, dirichletEnergy u ≤ dirichletEnergy (u + s • w) :=
-      fun s ↦ hmin _ (hmem s)
-    -- Expand: E(u + s•w) = E(u) + 2s·a(u,w) + s²·E(w)
-    have hexp : ∀ s : ℝ,
-        dirichletEnergy (u + s • w) =
-        dirichletEnergy u + 2 * (s * dirichletForm u w) + s ^ 2 * dirichletEnergy w := by
-      intro s
-      have hEsmul : dirichletEnergy (s • w) = s ^ 2 * dirichletEnergy w := by
-        rw [dirichletEnergy, dirichletEnergy, WkpSpace.derivLp_smul, norm_smul, mul_pow,
-          Real.norm_eq_abs, sq_abs]
-      rw [dirichletEnergy_add, dirichletForm_smul_right, hEsmul]
-    -- So ∀ s, 0 ≤ 2s·a + s²·E(w)
-    have hquad : ∀ s : ℝ, 0 ≤ 2 * (s * dirichletForm u w) + s ^ 2 * dirichletEnergy w := by
-      intro s; linarith [hineq s, hexp s]
-    -- Conclude a(u,w) = 0
-    set a := dirichletForm u w
-    set E := dirichletEnergy w
-    have hEnn : 0 ≤ E := dirichletEnergy_nonneg w
-    -- If a ≠ 0, take s = -a/(E+1) to get a contradiction
-    by_contra ha
-    have ha' : a ≠ 0 := by
-      intro heq; apply ha
-      rw [← dirichletForm_testFunctionToWkpSpace u φ]; exact heq
-    have hE1 : (0 : ℝ) < E + 1 := by linarith
-    have hkey := hquad (-a / (E + 1))
-    have : 2 * ((-a / (E + 1)) * a) + (-a / (E + 1)) ^ 2 * E =
-        -(a ^ 2 * (E + 2)) / (E + 1) ^ 2 := by field_simp; ring
-    rw [this] at hkey
-    have : a ^ 2 * (E + 2) > 0 := by positivity
-    have : (E + 1) ^ 2 > 0 := by positivity
-    rw [neg_div] at hkey
-    linarith [div_pos ‹a ^ 2 * (E + 2) > 0› ‹(E + 1) ^ 2 > 0›]
+    rw [← dirichletForm_testFunctionToWkpSpace]
+    set w := testFunctionToWkpSpace volume Ω 2 1 ℝ φ
+    have hw : w ∈ WkpZero volume Ω 2 1 ℝ :=
+      testFunctionToWkpSpace_mem_WkpZero (μ := volume) (p := 2) (k := 1) φ
+    refine linear_coeff_eq_zero (M := dirichletEnergy w) fun s ↦ ?_
+    have h := hmin (u + s • w) (by
+      rw [sub_add_cancel_left]
+      exact neg_mem (Submodule.smul_mem _ s hw))
+    rw [dirichletEnergy_add, dirichletForm_smul_right, dirichletEnergy_smul] at h
+    linarith
 
 end Euclidean
 

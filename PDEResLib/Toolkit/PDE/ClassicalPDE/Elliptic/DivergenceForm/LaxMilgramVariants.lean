@@ -222,6 +222,20 @@ theorem inner_toLp_eq_integral (u v : H1Zero volume Ω ℝ) :
 
 /-! ### Coercivity with a potential `c ≥ −lam` -/
 
+/-- The potential term is bounded below: if `c ≥ m` a.e. on `Ω`, then `m ‖u‖²_{L²} ≤ ∫_Ω c u²`. -/
+theorem mul_norm_toLp_sq_le_integral_potential (P : ParabolicCoeffs d) {M m : ℝ}
+    (hM : P.IsBounded M)
+    (hc : ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))), m ≤ P.c x)
+    (u : H1Zero volume Ω ℝ) :
+    m * ‖u.val.toLp‖ ^ 2 ≤ ∫ x in Ω, P.c x * u.val x * u.val x := by
+  have huf : MemLp (u.val : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
+    Lp.memLp u.val.toLp
+  rw [norm_sq_eq_integral_mul_self, ← integral_const_mul]
+  refine integral_mono_ae ((huf.integrable_mul huf).const_mul m)
+    (coeff_integrable P.c P.cMeasurable.aestronglyMeasurable hM.2.2 _ _ huf huf) ?_
+  filter_upwards [hc] with x hx
+  exact (mul_le_mul_of_nonneg_right hx (mul_self_nonneg _)).trans_eq (mul_assoc _ _ _).symm
+
 /-- **Coercivity with a bounded-below potential.** For drift-free coefficients with `|aᵢⱼ| ≤ M`,
 uniform ellipticity `θ`, Poincaré constant `C_P` of the domain, and potential `c ≥ −lam` a.e. with
 `0 ≤ lam`, `lam C_P < θ`, the form is coercive with constant `(θ − lam C_P)/(1 + C_P)`:
@@ -234,51 +248,14 @@ theorem bilinCLM_isCoercive_of_potential_ge (P : ParabolicCoeffs d) {M θ Cp lam
     (hlam : 0 ≤ lam) (hlamθ : lam * Cp < θ)
     (hc : ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))), -lam ≤ P.c x) :
     IsCoercive (bilinCLM (Ω := Ω) P hM) := by
-  have hMc := hM.2.2
-  have hθ : 0 < θ := hell.1
-  have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
-  have hpos : 0 < θ - lam * Cp := by linarith
-  refine ⟨(θ - lam * Cp) / (1 + Cp), div_pos hpos h1Cp, fun u ↦ ?_⟩
-  have huf : MemLp (u.val : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
-    Lp.memLp u.val.toLp
-  have hIC : Integrable (fun x ↦ P.c x * u.val x * u.val x) (volume.restrict Ω) :=
-    coeff_integrable P.c P.cMeasurable.aestronglyMeasurable hMc _ _ huf huf
-  have hbzero : (∫ x in Ω, (∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x)) = 0 := by
-    have : (fun x ↦ ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x) = fun _ ↦ 0 := by
-      funext x
-      have hb' : ∀ i, P.b i x = 0 := fun i ↦ hb i x
-      simp only [hb', zero_mul, Finset.sum_const_zero]
-    rw [this, integral_zero]
-  -- gradient part `T` and `L²` part `L` of the `H¹` norm
-  set T := ∑ i : Fin d, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 with hT
-  set L := ‖u.val.toLp‖ ^ 2 with hL
-  have hsplitN : ‖u‖ ^ 2 = L + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
-  have hPoin : L ≤ Cp * T := by
-    have h := hPoincare u
-    rwa [WkpSpace.norm_derivLp_one_sq_eq_sum] at h
-  -- principal part: θ T ≤ ∫ a-part
-  have hgrad := parabilinform_principal_lower_norm P hell hM.1 u
-  -- potential part: −lam L ≤ ∫ c u u
-  have hcpart : -lam * L ≤ ∫ x in Ω, P.c x * u.val x * u.val x := by
-    rw [hL, norm_sq_eq_integral_mul_self, ← integral_const_mul]
-    refine integral_mono_ae ((huf.integrable_mul huf).const_mul (-lam)) hIC ?_
-    filter_upwards [hc] with x hx
-    have hsq : 0 ≤ u.val x * u.val x := mul_self_nonneg _
-    calc -lam * (u.val x * u.val x) ≤ P.c x * (u.val x * u.val x) :=
-      mul_le_mul_of_nonneg_right hx hsq
-      _ = P.c x * u.val x * u.val x := by ring
-  have hT0 : 0 ≤ T := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
-  have hkey : ‖u‖ ^ 2 ≤ (1 + Cp) * T := by rw [hsplitN]; linarith
-  have hlamL : lam * L ≤ lam * (Cp * T) := mul_le_mul_of_nonneg_left hPoin hlam
-  calc (θ - lam * Cp) / (1 + Cp) * ‖u‖ * ‖u‖
-      = (θ - lam * Cp) / (1 + Cp) * ‖u‖ ^ 2 := by ring
-    _ ≤ (θ - lam * Cp) / (1 + Cp) * ((1 + Cp) * T) :=
-        mul_le_mul_of_nonneg_left hkey (div_nonneg hpos.le h1Cp.le)
-    _ = θ * T - lam * (Cp * T) := by field_simp
-    _ ≤ θ * T - lam * L := by linarith
-    _ ≤ bilinCLM (Ω := Ω) P hM u u := by
-        rw [bilinCLM_apply, parabilinform_eq_add P hM, hbzero, add_zero]
-        linarith
+  refine bilinCLM_isCoercive_of_mul_gradient_le P hM (sub_pos.2 hlamθ) hCp hPoincare fun u ↦ ?_
+  have hPoin := hPoincare u
+  rw [WkpSpace.norm_derivLp_one_sq_eq_sum] at hPoin
+  have hdrift : (∫ x in Ω, ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x) = 0 := by
+    simp only [show ∀ i x, P.b i x = 0 from hb, zero_mul, Finset.sum_const_zero, integral_zero]
+  rw [parabilinform_eq_add P hM, hdrift]
+  linarith [parabilinform_principal_lower_norm P hell hM.1 u,
+    mul_norm_toLp_sq_le_integral_potential P hM hc u, mul_le_mul_of_nonneg_left hPoin hlam]
 
 /-- **Existence and uniqueness with a bounded-below potential**: for drift-free, bounded,
 uniformly elliptic coefficients on a domain with Poincaré constant `C_P`, and `c ≥ −lam` a.e. with
@@ -375,78 +352,42 @@ theorem norm_le_of_isWeakSolutionDual (P : ParabolicCoeffs d) {M θ : ℝ} (hM :
     (hell : P.IsUniformlyParabolic Ω θ) {F : H1Neg volume Ω ℝ} {u : H1Zero volume Ω ℝ}
     (hu : IsWeakSolutionDual P F u) :
     ‖u‖ ≤ (1 + ((d : ℝ) + 1) * M + θ) / θ * (‖F‖ + ‖u.val.toLp‖) := by
-  have hsplit := parabilinform_eq_add P hM u u
-  obtain ⟨hMa, hMb, hMc⟩ := hM
   have hθ : 0 < θ := hell.1
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hMc 0)
-  have huf : MemLp (u.val : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
-    Lp.memLp u.val.toLp
-  set ℓ := ‖u.val.toLp‖ with hℓ
-  have hℓ0 : 0 ≤ ℓ := norm_nonneg _
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM.2.2 0)
+  set ℓ := ‖u.val.toLp‖
   have hℓu : ℓ ≤ ‖u‖ := HkZero.norm_toLpCLM_apply_le (𝕜 := ℝ) u
-  have hIb_term : ∀ i, Integrable
-      (fun x ↦ P.b i x * u.val.partialDerivLp i le_rfl x * u.val x) (volume.restrict Ω) :=
-    fun i ↦ coeff_integrable (P.b i) (P.bMeasurable i).aestronglyMeasurable (hMb i)
-      _ _ (Lp.memLp _) huf
-  -- gradient part
-  set T := ∑ i : Fin d, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 with hT
-  have hsplitN : ‖u‖ ^ 2 = ℓ ^ 2 + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
-  have hgrad := parabilinform_principal_lower_norm P hell hMa u
-  -- drift part: |∫ Σ bᵢ ∂ᵢu u| ≤ d M ‖u‖ ℓ
-  have hdrift : |∫ x in Ω, (∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x)|
-      ≤ (d : ℝ) * M * ‖u‖ * ℓ := by
-    rw [integral_finsetSum Finset.univ (fun i _ ↦ hIb_term i)]
-    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    have hstep : ∀ i : Fin d,
-        |∫ x in Ω, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x| ≤ M * ‖u‖ * ℓ := by
-      intro i
-      refine (coeff_integral_bound_Lp (P.b i) (P.bMeasurable i).aestronglyMeasurable (hMb i)
-        (u.val.partialDerivLp i le_rfl) u.val.toLp).trans ?_
-      have hi : ‖u.val.partialDerivLp i le_rfl‖ ≤ ‖u‖ := u.val.norm_partialDerivLp_le i le_rfl
-      calc M * (‖u.val.partialDerivLp i le_rfl‖ * ℓ) ≤ M * (‖u‖ * ℓ) := by gcongr
-        _ = M * ‖u‖ * ℓ := by ring
-    refine (Finset.sum_le_sum (fun i _ ↦ hstep i)).trans (le_of_eq ?_)
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    ring
-  -- potential part: |∫ c u u| ≤ M ℓ²
-  have hpot : |∫ x in Ω, P.c x * u.val x * u.val x| ≤ M * ℓ ^ 2 := by
-    have h := coeff_integral_bound_Lp P.c P.cMeasurable.aestronglyMeasurable hMc
-      u.val.toLp u.val.toLp
-    rwa [← pow_two] at h
-  -- the data functional
+  have hℓ2 : ℓ ^ 2 ≤ ℓ * ‖u‖ := by rw [sq]; gcongr
+  have hdrift : |∫ x in Ω, ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x|
+      ≤ d * (M * (‖u‖ * ℓ)) := by
+    rw [integral_finsetSum _ fun i _ ↦ coeff_integrable (P.b i)
+      (P.bMeasurable i).aestronglyMeasurable (hM.2.1 i) _ _ (Lp.memLp _) (Lp.memLp u.val.toLp)]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ (M * (‖u‖ * ℓ))
+      fun i _ ↦ ?_).trans_eq (by simp))
+    refine (coeff_integral_bound_Lp (P.b i) (P.bMeasurable i).aestronglyMeasurable (hM.2.1 i)
+      (u.val.partialDerivLp i le_rfl) u.val.toLp).trans ?_
+    gcongr
+    exact u.val.norm_partialDerivLp_le i le_rfl
+  have hpot := coeff_integral_bound_Lp P.c P.cMeasurable.aestronglyMeasurable hM.2.2
+    u.val.toLp u.val.toLp
   have hF : parabilinform P u u ≤ ‖F‖ * ‖u‖ := by
     rw [hu u]
-    exact (le_abs_self _).trans ((Real.norm_eq_abs _).symm.le.trans (F.le_opNorm u))
-  -- combine: θ ‖u‖² ≤ ‖u‖ (‖F‖ + (dM + M + θ) ℓ)
-  have hmain : θ * ‖u‖ ^ 2 ≤ ‖u‖ * (‖F‖ + ((d : ℝ) * M + M + θ) * ℓ) := by
-    have hb := neg_abs_le (∫ x in Ω, (∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x))
-    have hc := neg_abs_le (∫ x in Ω, P.c x * u.val x * u.val x)
-    have hℓ2 : θ * ℓ ^ 2 ≤ θ * (ℓ * ‖u‖) := by
-      apply mul_le_mul_of_nonneg_left _ hθ.le
-      rw [sq]; exact mul_le_mul_of_nonneg_left hℓu hℓ0
-    have hM2 : M * ℓ ^ 2 ≤ M * (ℓ * ‖u‖) := by
-      apply mul_le_mul_of_nonneg_left _ hM0
-      rw [sq]; exact mul_le_mul_of_nonneg_left hℓu hℓ0
-    rw [hsplitN]
-    nlinarith [hgrad, hdrift, hpot, hF, hsplit, hb, hc, hℓ2, hM2]
-  have hC1 : 1 ≤ 1 + ((d : ℝ) + 1) * M + θ := by
+    exact (le_abs_self _).trans (F.le_opNorm u)
+  -- `θ ‖u‖² ≤ (‖F‖ + (dM + M + θ) ℓ) ‖u‖`
+  have hmain : θ * ‖u‖ * ‖u‖ ≤ (‖F‖ + (d * M + M + θ) * ℓ) * ‖u‖ := by
+    have hsplit : ‖u‖ ^ 2 = ℓ ^ 2 + _ := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
+    rw [parabilinform_eq_add P hM] at hF
+    rw [mul_assoc, ← sq, hsplit]
+    linarith [parabilinform_principal_lower_norm P hell hM.1 u, neg_le_of_abs_le hdrift,
+      neg_le_of_abs_le hpot, mul_le_mul_of_nonneg_left hℓ2 hM0, mul_le_mul_of_nonneg_left hℓ2 hθ.le]
+  rw [div_mul_eq_mul_div, le_div_iff₀' hθ]
+  rcases (norm_nonneg u).eq_or_lt with h0 | h0
+  · rw [← h0, mul_zero]
+    positivity
+  · refine (le_of_mul_le_mul_right hmain h0).trans ?_
+    rw [mul_add]
     have : 0 ≤ ((d : ℝ) + 1) * M := by positivity
-    linarith
-  have hC2 : (d : ℝ) * M + M + θ ≤ 1 + ((d : ℝ) + 1) * M + θ := by linarith
-  have hF0 : 0 ≤ ‖F‖ := norm_nonneg _
-  by_cases hu0 : ‖u‖ = 0
-  · rw [hu0]
-    exact mul_nonneg (div_nonneg (by linarith) hθ.le) (add_nonneg hF0 hℓ0)
-  · have hupos : 0 < ‖u‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hu0)
-    have hstep : θ * ‖u‖ ≤ ‖F‖ + ((d : ℝ) * M + M + θ) * ℓ := by
-      have h := hmain
-      rw [sq, ← mul_assoc, mul_comm θ ‖u‖, mul_assoc] at h
-      exact le_of_mul_le_mul_left h hupos
-    rw [div_mul_eq_mul_div, le_div_iff₀ hθ, mul_comm]
-    calc θ * ‖u‖ ≤ ‖F‖ + ((d : ℝ) * M + M + θ) * ℓ := hstep
-      _ ≤ (1 + ((d : ℝ) + 1) * M + θ) * ‖F‖ + (1 + ((d : ℝ) + 1) * M + θ) * ℓ :=
-          add_le_add (le_mul_of_one_le_left hF0 hC1) (mul_le_mul_of_nonneg_right hC2 hℓ0)
-      _ = (1 + ((d : ℝ) + 1) * M + θ) * (‖F‖ + ℓ) := by ring
+    exact add_le_add (le_mul_of_one_le_left (norm_nonneg F) (by linarith))
+      (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _))
 
 end Elliptic
 

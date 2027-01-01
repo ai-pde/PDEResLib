@@ -331,6 +331,27 @@ theorem MemBV.abs_setIntegral_inner_gradDensity_le_of_norm_le (hu : MemBV μ Ω 
   rw [setIntegral_const, Real.norm_of_nonneg hM0, smul_eq_mul, mul_comm,
     Measure.addHaar_real_closedBall μ x (le_of_lt hs)]
 
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+  [μ.IsAddHaarMeasure] in
+/-- `∫ |Dχ| |u| ≤ (R - r)⁻¹ ∫_{B_R \ B_r} |u|` for the radial cut-off function `χ` of the radii
+`r < R`. -/
+private theorem setLIntegral_eNorm_fderiv_radialCutoff_mul_le {S : Set E} {R : ℝ} (hR : r < R)
+    (hu : IntegrableOn u (closedBall x R \ ball x r) μ) :
+    ∫⁻ y in S, ‖fderiv ℝ (radialCutoff x r R) y‖ₑ * ‖u y‖ₑ ∂μ ≤
+      ENNReal.ofReal ((R - r)⁻¹ * ∫ y in closedBall x R \ ball x r, ‖u y‖ ∂μ) := by
+  rw [ENNReal.ofReal_mul (inv_nonneg.2 (by linarith)), ofReal_integral_norm_eq_lintegral_eNorm hu,
+    ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+    ← lintegral_indicator (measurableSet_closedBall.diff measurableSet_ball)]
+  refine (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun y ↦ ?_)
+  have h3 := norm_fderiv_radialCutoff_le (x := x) hR y
+  by_cases hy : y ∈ closedBall x R \ ball x r
+  · rw [indicator_of_mem hy] at h3 ⊢
+    gcongr
+    exact (ofReal_norm _).symm.trans_le (ENNReal.ofReal_le_ofReal h3)
+  · rw [indicator_of_notMem hy, norm_le_zero_iff] at h3
+    rw [h3, ← ofReal_norm]
+    simp
+
 /-- **Cutting by a ball**: `|D(1_{B_r} u)|(Ω) ≤ |Du|(B_r) + L`, where `L` is the derivative at `r`
 of `s ↦ ∫_{B_s} |u|`. -/
 theorem MemBV.variation_indicator_closedBall_le (hu : MemBV μ Ω u) {ρ L : ℝ}
@@ -375,20 +396,8 @@ theorem MemBV.variation_indicator_closedBall_le (hu : MemBV μ Ω u) {ρ L : ℝ
   refine (hu.variation_smul_le (lipschitzWith_radialCutoff (hR n).1)).trans (add_le_add ?_ ?_)
   · rw [← ofReal_integral_norm_eq_lintegral_eNorm (.of_bound (hc n) 1 (.of_forall (h1 n)))]
     simp [abs_of_nonneg (radialCutoff_nonneg _)]
-  · have hA : MeasurableSet (closedBall x (R n) \ ball x r) :=
-      measurableSet_closedBall.diff measurableSet_ball
-    rw [Function.comp_apply, ENNReal.ofReal_mul (inv_nonneg.2 (by linarith [(hR n).1])),
-      ofReal_integral_norm_eq_lintegral_eNorm (hui.mono_measure (Measure.restrict_mono
-        (sdiff_subset.trans ((closedBall_subset_closedBall (hR n).2.le).trans hρ)) le_rfl)),
-      ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← lintegral_indicator hA]
-    refine (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun y ↦ ?_)
-    have h3 := norm_fderiv_radialCutoff_le (x := x) (hR n).1 y
-    by_cases hy : y ∈ closedBall x (R n) \ ball x r
-    · rw [indicator_of_mem hy] at h3 ⊢
-      gcongr
-      exact (ofReal_norm _).symm.trans_le (ENNReal.ofReal_le_ofReal h3)
-    · rw [indicator_of_notMem hy, norm_le_zero_iff] at h3
-      rw [h3, ← ofReal_norm]
-      simp
+  · exact setLIntegral_eNorm_fderiv_radialCutoff_mul_le (hR n).1 (hui.mono_measure
+      (Measure.restrict_mono (sdiff_subset.trans ((closedBall_subset_closedBall
+        (hR n).2.le).trans hρ)) le_rfl))
 
 end PDEResLib

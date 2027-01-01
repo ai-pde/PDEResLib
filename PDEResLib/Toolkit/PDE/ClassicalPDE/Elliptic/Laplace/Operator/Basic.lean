@@ -23,6 +23,7 @@ For Mathlib's Laplacian `Δ` on a finite-dimensional real inner product space `E
   `Δ(∂ᵥu)(x) = ∂ᵥ(Δu)(x)` for `u` `C³` at `x`;
 * `PDEResLib.Laplace.laplacian_inner_gradient`: the Euler (scaling) operator identity
   `Δ(x·∇u) = 2Δu + x·∇(Δu)` for `u` `C³` at `x`;
+* `PDEResLib.Laplace.contDiffOn_gradient`: `∇u` is `C¹` on an open set where `u` is `C²`;
 * **product rule**: `PDEResLib.Laplace.sum_fderiv_mul_eq_inner_gradient`, the basis expansion
   `Σᵢ Df(x)[bᵢ] Dg(x)[bᵢ] = ⟪∇f(x), ∇g(x)⟫` for any orthonormal basis `b`, and
   `PDEResLib.Laplace.laplacian_mul`: `Δ(fg)(x) = f(x) Δg(x) + 2 ⟪∇f(x), ∇g(x)⟫ + g(x) Δf(x)` for
@@ -260,6 +261,18 @@ end Commute
 
 end DerivativeCommute
 
+section GradientField
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+
+/-- The gradient of a function of class `C²` on an open set is of class `C¹` there. -/
+theorem contDiffOn_gradient {O : Set E} (hO : IsOpen O) {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O) :
+    ContDiffOn ℝ 1 (gradient u) O :=
+  ((InnerProductSpace.toDual ℝ E).symm.toContinuousLinearEquiv.contDiff.comp_contDiffOn
+    (hu.fderiv_of_isOpen (m := 1) hO (by norm_num)) :)
+
+end GradientField
+
 section ProductRule
 
 open Filter Topology InnerProductSpace
@@ -280,42 +293,19 @@ theorem sum_fderiv_mul_eq_inner_gradient {ι : Type*} [Fintype ι] (b : Orthonor
 theorem laplacian_mul {f g : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
     Δ (fun y ↦ f y * g y) x =
       f x * Δ g x + 2 * ⟪gradient f x, gradient g x⟫ + g x * Δ f x := by
-  have hfg : ContDiffAt ℝ 2 (fun y ↦ f y * g y) x := hf.mul hg
-  have hDfg : DifferentiableAt ℝ (fderiv ℝ (fun y ↦ f y * g y)) x :=
-    (hfg.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have hDf : DifferentiableAt ℝ (fderiv ℝ f) x :=
-    (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have hDg : DifferentiableAt ℝ (fderiv ℝ g) x :=
-    (hg.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have hf1 : DifferentiableAt ℝ f x := hf.differentiableAt (by norm_num)
-  have hg1 : DifferentiableAt ℝ g x := hg.differentiableAt (by norm_num)
-  -- termwise second derivative
-  have hterm : ∀ e : E, fderiv ℝ (fderiv ℝ (fun y ↦ f y * g y)) x e e =
-      f x * fderiv ℝ (fderiv ℝ g) x e e + 2 * (fderiv ℝ f x e * fderiv ℝ g x e) +
-        g x * fderiv ℝ (fderiv ℝ f) x e e := by
-    intro e
-    have hev : (fun y ↦ fderiv ℝ (fun y ↦ f y * g y) y e) =ᶠ[𝓝 x]
-        fun y ↦ f y * fderiv ℝ g y e + g y * fderiv ℝ f y e := by
-      filter_upwards [hf.eventually (by simp), hg.eventually (by simp)] with y hfy hgy
-      rw [fderiv_fun_mul (hfy.differentiableAt (by norm_num)) (hgy.differentiableAt (by norm_num))]
-      simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
-    have hd1 : DifferentiableAt ℝ (fun y ↦ f y * fderiv ℝ g y e) x :=
-      hf1.mul (hDg.clm_apply (differentiableAt_const e))
-    have hd2 : DifferentiableAt ℝ (fun y ↦ g y * fderiv ℝ f y e) x :=
-      hg1.mul (hDf.clm_apply (differentiableAt_const e))
-    rw [← fderiv_apply_const hDfg e e, hev.fderiv_eq, fderiv_fun_add hd1 hd2,
-      _root_.add_apply,
-      fderiv_fun_mul hf1 (hDg.clm_apply (differentiableAt_const e)),
-      fderiv_fun_mul hg1 (hDf.clm_apply (differentiableAt_const e))]
-    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
-    rw [fderiv_apply_const hDg e e, fderiv_apply_const hDf e e]
-    ring
+  have hDf := ((hf.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero).hasFDerivAt
+  have hDg := ((hg.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero).hasFDerivAt
+  have hev : fderiv ℝ (fun y ↦ f y * g y) =ᶠ[𝓝 x]
+      fun y ↦ f y • fderiv ℝ g y + g y • fderiv ℝ f y := by
+    filter_upwards [hf.eventually (by simp), hg.eventually (by simp)] with y hfy hgy
+    exact fderiv_fun_mul (hfy.differentiableAt two_ne_zero) (hgy.differentiableAt two_ne_zero)
+  have hD := ((hf.differentiableAt two_ne_zero).hasFDerivAt.fun_smul hDg).fun_add
+    ((hg.differentiableAt two_ne_zero).hasFDerivAt.fun_smul hDf)
   set b := stdOrthonormalBasis ℝ E
-  rw [laplacian_eq_sum_fderiv2 b, laplacian_eq_sum_fderiv2 b, laplacian_eq_sum_fderiv2 b,
-    ← sum_fderiv_mul_eq_inner_gradient b]
-  simp_rw [hterm]
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
-    ← Finset.mul_sum]
+  simp only [laplacian_eq_sum_fderiv2 b, ← sum_fderiv_mul_eq_inner_gradient b, hev.fderiv_eq,
+    hD.fderiv, Finset.mul_sum, ← Finset.sum_add_distrib, _root_.add_apply, _root_.smul_apply,
+    ContinuousLinearMap.smulRight_apply, smul_eq_mul]
+  exact Finset.sum_congr rfl fun i _ ↦ by ring
 
 end ProductRule
 
@@ -332,44 +322,25 @@ theorem laplacian_comp {φ : ℝ → ℝ} {u : E → ℝ} {x : E} (hφ : ContDif
     (hu : ContDiffAt ℝ 2 u x) :
     Δ (fun y ↦ φ (u y)) x =
       deriv (deriv φ) (u x) * ‖gradient u x‖ ^ 2 + deriv φ (u x) * Δ u x := by
-  have hu1 : DifferentiableAt ℝ u x := hu.differentiableAt (by norm_num)
-  have hDu : DifferentiableAt ℝ (fderiv ℝ u) x :=
-    (hu.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
+  have hu1 := (hu.differentiableAt two_ne_zero).hasFDerivAt
+  have hDu := ((hu.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero).hasFDerivAt
   have hφ' : DifferentiableAt ℝ (deriv φ) (u x) :=
-    ((hφ.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)).clm_apply
+    ((hφ.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero).clm_apply
       (differentiableAt_const 1)
-  have ha : DifferentiableAt ℝ (fun y ↦ deriv φ (u y)) x := hφ'.comp x hu1
-  have hφu : ContDiffAt ℝ 2 (fun y ↦ φ (u y)) x := hφ.comp x hu
-  have hDφu : DifferentiableAt ℝ (fderiv ℝ (fun y ↦ φ (u y))) x :=
-    (hφu.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  -- first derivatives near `x`: `D(φ ∘ u)(y)[e] = φ'(u y) Du(y)[e]`
-  have hev : ∀ e : E, (fun y ↦ fderiv ℝ (fun z ↦ φ (u z)) y e) =ᶠ[𝓝 x]
-      fun y ↦ deriv φ (u y) * fderiv ℝ u y e := by
-    intro e
-    filter_upwards [hu1.continuousAt.tendsto.eventually (hφ.eventually (by simp)),
+  have hev : fderiv ℝ (fun y ↦ φ (u y)) =ᶠ[𝓝 x] fun y ↦ deriv φ (u y) • fderiv ℝ u y := by
+    filter_upwards [hu1.continuousAt.eventually (hφ.eventually (by simp)),
       hu.eventually (by simp)] with y hφy huy
-    have h := ((hφy.differentiableAt (by norm_num)).hasDerivAt.comp_hasFDerivAt y
-      (huy.differentiableAt (by norm_num)).hasFDerivAt).fderiv
-    rw [show (fun z ↦ φ (u z)) = φ ∘ u from rfl, h]
-    simp
-  -- second derivatives at `x`
-  have hterm : ∀ e : E, fderiv ℝ (fderiv ℝ (fun y ↦ φ (u y))) x e e =
-      deriv (deriv φ) (u x) * (fderiv ℝ u x e * fderiv ℝ u x e) +
-        deriv φ (u x) * fderiv ℝ (fderiv ℝ u) x e e := by
-    intro e
-    have hchain : fderiv ℝ (fun y ↦ deriv φ (u y)) x = deriv (deriv φ) (u x) • fderiv ℝ u x :=
-      (hφ'.hasDerivAt.comp_hasFDerivAt x hu1.hasFDerivAt).fderiv
-    rw [← fderiv_apply_const hDφu e e, (hev e).fderiv_eq,
-      fderiv_fun_mul ha (hDu.clm_apply (differentiableAt_const e))]
-    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
-    rw [fderiv_apply_const hDu e e, hchain]
-    simp only [_root_.smul_apply, smul_eq_mul]
-    ring
+    exact ((hφy.differentiableAt two_ne_zero).hasDerivAt.comp_hasFDerivAt y
+      (huy.differentiableAt two_ne_zero).hasFDerivAt).fderiv
+  have hφu : HasFDerivAt (fun y ↦ deriv φ (u y)) (deriv (deriv φ) (u x) • fderiv ℝ u x) x :=
+    hφ'.hasDerivAt.comp_hasFDerivAt x hu1
+  have hD := hφu.fun_smul hDu
   set b := stdOrthonormalBasis ℝ E
-  rw [laplacian_eq_sum_fderiv2 b, laplacian_eq_sum_fderiv2 b]
-  simp_rw [hterm]
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
-    sum_fderiv_mul_eq_inner_gradient b, real_inner_self_eq_norm_sq]
+  simp only [laplacian_eq_sum_fderiv2 b, ← real_inner_self_eq_norm_sq,
+    ← sum_fderiv_mul_eq_inner_gradient b, hev.fderiv_eq, hD.fderiv, Finset.mul_sum,
+    ← Finset.sum_add_distrib, _root_.add_apply, _root_.smul_apply,
+    ContinuousLinearMap.smulRight_apply, smul_eq_mul]
+  exact Finset.sum_congr rfl fun i _ ↦ by ring
 
 /-- A differentiable convex function on `ℝ` has nonnegative second derivative. -/
 theorem deriv2_nonneg_of_convexOn {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ)

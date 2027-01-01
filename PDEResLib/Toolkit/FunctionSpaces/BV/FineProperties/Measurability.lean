@@ -209,19 +209,22 @@ private theorem measurableSet_wedgeDiff (ν n : E) : MeasurableSet (wedgeDiff ν
   rw [h]
   exact ((o ν).diff (o n)).union ((o n).diff (o ν))
 
+/-- Hyperplanes have measure zero. -/
+theorem measure_setOf_inner_sub_eq_zero (hν : ν ≠ 0) (x : E) : μ {y | ⟪y - x, ν⟫ = 0} = 0 := by
+  have h1 : {y | ⟪y - x, ν⟫ = 0} = (· + -x) ⁻¹' ((ℝ ∙ ν)ᗮ : Submodule ℝ E) := by
+    ext y
+    simp [Submodule.mem_orthogonal_singleton_iff_inner_left, sub_eq_add_neg]
+  rw [h1, measure_preimage_add_right]
+  exact Measure.addHaar_submodule μ _ fun htop ↦ hν
+    (by simpa [Submodule.mem_orthogonal_singleton_iff_inner_left] using
+      (htop ▸ Submodule.mem_top : ν ∈ (ℝ ∙ ν)ᗮ))
+
 /-- The proportion of the balls on which two half-spaces differ tends to `0` if the normals
 converge. -/
 private theorem tendsto_coneFraction_wedgeDiff (hν : ν ≠ 0) {m : ℕ → E}
     (hm : Tendsto m atTop (𝓝 ν)) :
     Tendsto (fun k ↦ coneFraction μ x (wedgeDiff ν (m k))) atTop (𝓝 0) := by
-  have hnull : μ {y | ⟪y - x, ν⟫ = 0} = 0 := by
-    have h1 : {y | ⟪y - x, ν⟫ = 0} = (· + -x) ⁻¹' ((ℝ ∙ ν)ᗮ : Submodule ℝ E) := by
-      ext y
-      simp [Submodule.mem_orthogonal_singleton_iff_inner_left, sub_eq_add_neg]
-    rw [h1, measure_preimage_add_right]
-    exact Measure.addHaar_submodule μ _ fun htop ↦ hν
-      (by simpa [Submodule.mem_orthogonal_singleton_iff_inner_left] using
-        (htop ▸ Submodule.mem_top : ν ∈ (ℝ ∙ ν)ᗮ))
+  have hnull := measure_setOf_inner_sub_eq_zero (μ := μ) hν x
   have h := tendsto_measure_of_ae_tendsto_indicator (μ := μ) (atTop : Filter ℕ)
     (A := (∅ : Set E)) (As := fun k ↦ closedBall x 1 ∩ {y | y - x ∈ wedgeDiff ν (m k)})
     (B := closedBall x 1) MeasurableSet.empty

@@ -241,13 +241,8 @@ private theorem hasProfile_of_measurableSet (hn : 2 ≤ finrank ℝ E) (hA : Mea
       hconv _ (hsub hs.2) (isCompact_closedBall _ _)
   -- the limit is the half-space
   have hplane : μ {z : E | ⟪z, ν⟫ = 0} = 0 := by
-    have h1 : {z : E | ⟪z, ν⟫ = 0} = ((ℝ ∙ ν)ᗮ : Submodule ℝ E) := by
-      ext z
-      simp [Submodule.mem_orthogonal_singleton_iff_inner_left]
-    rw [h1]
-    refine Measure.addHaar_submodule μ _ fun htop ↦ one_ne_zero (h.1.symm.trans ?_)
-    simpa [Submodule.mem_orthogonal_singleton_iff_inner_left] using
-      (htop ▸ Submodule.mem_top : ν ∈ (ℝ ∙ ν)ᗮ)
+    simpa using measure_setOf_inner_sub_eq_zero (μ := μ)
+      (norm_ne_zero_iff.1 (h.1.trans_ne one_ne_zero)) 0
   have hHQ : H =ᵐ[μ.restrict (closedBall 0 1)] {z | 0 < ⟪z, ν⟫} := by
     refine Filter.eventuallyEqSet_iff.2 ?_
     filter_upwards [ae_restrict_mem measurableSet_closedBall,

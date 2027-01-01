@@ -143,32 +143,35 @@ theorem mollify_sub_const (hf : LocallyIntegrable f) (δ : ℝ) (x : EuclideanSp
   simp only [smul_sub]
   rw [integral_sub (integrable_kernel_smul hf δ x) h3, h2, h1]
 
+omit [CompleteSpace F] in
+/-- `|∫ φ g| ≤ K ∫_s |g|` if `|φ| ≤ K` and `φ` vanishes outside `s`. -/
+theorem eNorm_integral_smul_le_of_forall_notMem {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    {φ : α → ℝ} {u : α → F} {s : Set α}
+    (hu : AEStronglyMeasurable u (μ.restrict s)) {K : ℝ≥0∞} (hK : ∀ t, ‖φ t‖ₑ ≤ K)
+    (h0 : ∀ t ∉ s, φ t = 0) : ‖∫ t, φ t • u t ∂μ‖ₑ ≤ K * ∫⁻ t in s, ‖u t‖ₑ ∂μ := by
+  rw [← lintegral_const_mul'' _ hu.eNorm,
+    ← setIntegral_eq_integral_of_forall_compl_eq_zero fun t ht ↦ by rw [h0 t ht, zero_smul]]
+  refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun t ↦ ?_)
+  rw [eNorm_smul]
+  gcongr
+  exact hK t
+
+/-- `k_δ(x - t) = 0` if `t` is outside a cube which contains the ball of radius `δ` around `x`. -/
+theorem kernel_sub_eq_zero {δ : ℝ} (hδ : 0 < δ) {x z t : EuclideanSpace ℝ (Fin n)} {r : ℝ}
+    (hx : x ∈ cube z r) (ht : t ∉ cube z (r + δ)) : kernel n δ (x - t) = 0 := by
+  refine kernel_eq_zero hδ (not_lt.1 fun hlt ↦ ht fun i ↦ ?_)
+  have h1 := ball_subset_cube x δ (mem_ball_iff_norm'.2 hlt) i
+  linarith [abs_sub_le (t i) (x i) (z i), hx i]
+
 /-- For `x` in the cube `Q(z, δ)`, `|f_δ(x) - a| ≤ sup k · ∫_{Q(z, 2δ)} |f - a|`. -/
 theorem eNorm_mollify_sub_le (hf : LocallyIntegrable f) {δ : ℝ} (hδ : 0 < δ)
     {x z : EuclideanSpace ℝ (Fin n)} (hx : x ∈ cube z δ) (a : F) {K : ℝ≥0∞}
     (hK : ∀ y, ‖kernel n δ y‖ₑ ≤ K) :
     ‖mollify f δ x - a‖ₑ ≤ K * ∫⁻ t in cube z (2 * δ), ‖f t - a‖ₑ := by
   rw [mollify_sub_const hf]
-  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
-  have hfm : AEMeasurable (fun t ↦ ‖f t - a‖ₑ) (volume.restrict (cube z (2 * δ))) :=
-    ((hf.aestronglyMeasurable.sub aestronglyMeasurable_const).eNorm).restrict
-  rw [← lintegral_const_mul'' _ hfm, ← lintegral_indicator (measurableSet_cube _ _)]
-  refine lintegral_mono fun t ↦ ?_
-  by_cases ht : t ∈ cube z (2 * δ)
-  · rw [indicator_of_mem ht, eNorm_smul]
-    gcongr
-    exact hK _
-  · have h0 : kernel n δ (x - t) = 0 := by
-      refine kernel_eq_zero hδ ?_
-      by_contra hlt
-      refine ht fun i ↦ ?_
-      have h1 := (PiLp.norm_apply_le (x - t) i).trans_lt (not_le.1 hlt)
-      rw [PiLp.sub_apply, Real.norm_eq_abs, abs_sub_comm] at h1
-      calc |t i - z i| ≤ |t i - x i| + |x i - z i| := abs_sub_le _ _ _
-        _ < δ + δ := add_lt_add h1 (hx i)
-        _ = 2 * δ := (two_mul δ).symm
-    rw [h0, zero_smul, eNorm_zero]
-    exact zero_le
+  exact eNorm_integral_smul_le_of_forall_notMem
+    (hf.aestronglyMeasurable.sub aestronglyMeasurable_const).restrict (fun t ↦ hK _)
+    fun t ht ↦ kernel_sub_eq_zero hδ hx (by rwa [← two_mul])
 
 variable (n F) in
 /-- On a cube of half-side `δ`, `f_δ` differs from the average of `f` over the double cube by at
@@ -248,11 +251,32 @@ theorem _root_.Continuous.integrableOn_cube (hg : Continuous g) (c : EuclideanSp
   exact dist_le_of_mem_cube (le_max_right _ _) (cube_mono c (le_max_left _ _) hx)
 
 variable (n F) in
+/-- On a cube `Q` of centre `z` and half-side `r ≤ δ`, and with `c = ⨍_{Q(z, 2δ)} f`,
+`∫_Q |f - f_δ - (a - c)| ≤ ∫_Q |f - a| + A oscModulus f (2δ) |Q|` for every constant `a`. -/
+theorem exists_lintegral_sub_mollify_sub_le : ∃ A : ℝ≥0∞, A ≠ ⊤ ∧
+    ∀ f : EuclideanSpace ℝ (Fin n) → F, MemBMO f → ∀ δ : ℝ, 0 < δ →
+      ∀ (z : EuclideanSpace ℝ (Fin n)) (r : ℝ), r ≤ δ → ∀ a : F,
+        ∫⁻ x in cube z r, ‖(f - mollify f δ) x - (a - ⨍ y in cube z (2 * δ), f y)‖ₑ ≤
+          (∫⁻ x in cube z r, ‖f x - a‖ₑ) + A * oscModulus f (2 * δ) * volume (cube z r) := by
+  obtain ⟨A, hA, hmoll⟩ := exists_eNorm_mollify_sub_average_le n F
+  refine ⟨A, hA, fun f hf δ hδ z r hr a ↦ ?_⟩
+  have hfl : LocallyIntegrable f := locallyIntegrable_of_cube hf.integrableOn_cube
+  have hm : AEMeasurable (fun x ↦ ‖f x - a‖ₑ) (volume.restrict (cube z r)) :=
+    (hfl.aestronglyMeasurable.sub aestronglyMeasurable_const).eNorm.restrict
+  rw [← setLIntegral_const, ← lintegral_add_left' hm]
+  refine setLIntegral_mono' (measurableSet_cube z r) fun x hx ↦ ?_
+  rw [Pi.sub_apply, sub_sub_sub_comm]
+  refine eNorm_sub_le.trans ?_
+  gcongr
+  exact (hmoll f hfl δ hδ z x (cube_mono z hr hx)).trans
+    (by gcongr; exact meanOsc_le_oscModulus z (by positivity) le_rfl)
+
+variable (n F) in
 /-- **The distance to the mollification**: `‖f - f_δ‖_BMO ≤ C oscModulus f (2δ)`. -/
 theorem exists_seminorm_sub_mollify_le : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧
     ∀ f : EuclideanSpace ℝ (Fin n) → F, MemBMO f → ∀ δ : ℝ, 0 < δ →
       seminorm (f - mollify f δ) ≤ C * oscModulus f (2 * δ) := by
-  obtain ⟨A, hA, hmoll⟩ := exists_eNorm_mollify_sub_average_le n F
+  obtain ⟨A, hA, hdiff⟩ := exists_lintegral_sub_mollify_sub_le n F
   set N : ℝ≥0∞ := 2 ^ n
   have hN : N ≠ ⊤ := by finiteness
   have hN1 : 1 ≤ N := one_le_pow₀ one_le_two
@@ -263,28 +287,13 @@ theorem exists_seminorm_sub_mollify_le : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧
   have h2δ : 0 < 2 * δ := by positivity
   have hdouble (z : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 0 < r) :
       volume (cube z (2 * r)) = N * volume (cube z r) := by
-    rw [volume_cube z (by positivity), volume_cube z hr.le, mul_pow 2 (2 * r),
-      ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow zero_le_two, ENNReal.ofReal_ofNat]
-  have hosc (z : EuclideanSpace ℝ (Fin n)) : meanOsc f (cube z (2 * δ)) ≤ w :=
-    meanOsc_le_oscModulus z h2δ le_rfl
+    rw [volume_cube_mul z z zero_le_two hr.le, ENNReal.ofReal_ofNat]
   have hHm : AEMeasurable (fun x ↦ ‖(f - mollify f δ) x‖ₑ) :=
     (hfl.aestronglyMeasurable.sub hgc.aestronglyMeasurable).eNorm
-  -- the distance of `f - f_δ` to a constant, on cubes of half-side at most `δ`
-  have hdiff (z : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : r ≤ δ) (a : F) :
-      ∫⁻ x in cube z r, ‖(f - mollify f δ) x - (a - ⨍ y in cube z (2 * δ), f y)‖ₑ ≤
-        (∫⁻ x in cube z r, ‖f x - a‖ₑ) + A * w * volume (cube z r) := by
-    have hm : AEMeasurable (fun x ↦ ‖f x - a‖ₑ) (volume.restrict (cube z r)) :=
-      (hfl.aestronglyMeasurable.sub aestronglyMeasurable_const).eNorm.restrict
-    rw [← setLIntegral_const, ← lintegral_add_left' hm]
-    refine setLIntegral_mono' (measurableSet_cube z r) fun x hx ↦ ?_
-    rw [Pi.sub_apply, sub_sub_sub_comm]
-    refine eNorm_sub_le.trans ?_
-    gcongr
-    exact (hmoll f hfl δ hδ z x (cube_mono z hr hx)).trans (by gcongr; exact hosc z)
   -- the average of `|f - f_δ|` over cubes of half-side `δ`
   have hsmall (z : EuclideanSpace ℝ (Fin n)) :
       ∫⁻ x in cube z δ, ‖(f - mollify f δ) x‖ₑ ≤ (A + N) * w * volume (cube z δ) := by
-    have h := hdiff z le_rfl (⨍ y in cube z (2 * δ), f y)
+    have h := hdiff f hf δ hδ z δ le_rfl (⨍ y in cube z (2 * δ), f y)
     simp only [sub_self, sub_zero] at h
     refine h.trans ?_
     calc _ ≤ N * volume (cube z δ) * w + A * w * volume (cube z δ) := by
@@ -293,41 +302,35 @@ theorem exists_seminorm_sub_mollify_le : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧
           rw [lintegral_eq_volume_mul_meanOsc (volume_cube_pos z h2δ).ne'
             (volume_cube_ne_top _ _), hdouble z hδ]
           gcongr
-          exact hosc z
+          exact meanOsc_le_oscModulus z h2δ le_rfl
       _ = (A + N) * w * volume (cube z δ) := by ring
   refine seminormOn_le_of_forall fun c r hr _ ↦ ?_
   have hint : IntegrableOn (f - mollify f δ) (cube c r) :=
     (hf.integrableOn_cube c r).sub (hgc.integrableOn_cube c r)
-  have hV0 := (volume_cube_pos c hr).ne'
-  have hVt := volume_cube_ne_top c r
   rcases le_total δ r with hδr | hrδ
   · -- large cubes
-    refine le_trans (b := 2 * ((A + N) * N) * w) ?_ (mul_le_mul_left (le_add_right le_rfl) w)
-    refine (meanOsc_le_two_mul hVt hint 0).trans ?_
-    rw [mul_assoc 2]
-    gcongr
-    rw [setLAverage_eq]
-    refine ENNReal.div_le_of_le_mul ?_
-    simp only [sub_zero]
-    calc ∫⁻ x in cube c r, ‖(f - mollify f δ) x‖ₑ
-        ≤ (A + N) * w * volume (cube c (r + δ)) :=
-          setLIntegral_cube_le_of_average hHm hδ hsmall c r
-      _ ≤ (A + N) * w * volume (cube c (2 * r)) := by
-          gcongr
-          exact cube_mono c (by linarith)
-      _ = (A + N) * N * w * volume (cube c r) := by rw [hdouble c hr]; ring
+    refine (meanOsc_cube_le_of_lintegral_le hr hint 0 (A := (A + N) * N * w) ?_).trans ?_
+    · simp only [sub_zero]
+      calc ∫⁻ x in cube c r, ‖(f - mollify f δ) x‖ₑ
+          ≤ (A + N) * w * volume (cube c (r + δ)) :=
+            setLIntegral_cube_le_of_average hHm hδ hsmall c r
+        _ ≤ (A + N) * w * volume (cube c (2 * r)) := by
+            gcongr
+            exact cube_mono c (by linarith)
+        _ = (A + N) * N * w * volume (cube c r) := by rw [hdouble c hr]; ring
+    · rw [← mul_assoc]
+      exact mul_le_mul_left le_self_add w
   · -- small cubes
-    refine le_trans (b := 2 * (1 + A) * w) ?_ (mul_le_mul_left (le_add_left le_rfl) w)
-    refine (meanOsc_le_two_mul hVt hint ((⨍ y in cube c r, f y) -
-      ⨍ y in cube c (2 * δ), f y)).trans ?_
-    rw [mul_assoc 2, setLAverage_eq]
-    gcongr
-    refine ENNReal.div_le_of_le_mul ((hdiff c hrδ _).trans ?_)
-    rw [lintegral_eq_volume_mul_meanOsc hV0 hVt]
-    calc _ ≤ volume (cube c r) * w + A * w * volume (cube c r) := by
-          gcongr
-          exact meanOsc_le_oscModulus c hr (by linarith)
-      _ = (1 + A) * w * volume (cube c r) := by ring
+    refine (meanOsc_cube_le_of_lintegral_le hr hint ((⨍ y in cube c r, f y) -
+      ⨍ y in cube c (2 * δ), f y) (A := (1 + A) * w) ?_).trans ?_
+    · refine (hdiff f hf δ hδ c r hrδ _).trans ?_
+      rw [lintegral_eq_volume_mul_meanOsc (volume_cube_pos c hr).ne' (volume_cube_ne_top c r)]
+      calc _ ≤ volume (cube c r) * w + A * w * volume (cube c r) := by
+            gcongr
+            exact meanOsc_le_oscModulus c hr (by linarith)
+        _ = (1 + A) * w * volume (cube c r) := by ring
+    · rw [← mul_assoc]
+      exact mul_le_mul_left le_add_self w
 
 /-- Mollifications of functions in `BMO` are in `BMO`. -/
 theorem memBMO_mollify (hf : MemBMO f) {δ : ℝ} (hδ : 0 < δ) : MemBMO (mollify f δ) := by
@@ -349,11 +352,11 @@ theorem uniformContinuous_mollify (hf : MemBMO f) {δ : ℝ} (hδ : 0 < δ) :
     : ContDiff ℝ 1 (kernel n δ)).lipschitzWith_of_hasCompactSupport (hasCompactSupport_kernel δ)
       one_ne_zero
   set V := volume (cube (0 : EuclideanSpace ℝ (Fin n)) (2 * δ))
-  set M : ℝ≥0∞ := V * seminorm f
-  have hM : M ≠ ⊤ := ENNReal.mul_ne_top (volume_cube_ne_top _ _) hf.seminorm_ne_top
+  have hM : L * (V * seminorm f) ≠ ⊤ := ENNReal.mul_ne_top ENNReal.coe_ne_top
+    (ENNReal.mul_ne_top (volume_cube_ne_top _ _) hf.seminorm_ne_top)
   -- the Lipschitz estimate for points at distance less than `δ`
-  have key (x y : EuclideanSpace ℝ (Fin n)) (hxy : dist x y < δ) :
-      edist (mollify f δ x) (mollify f δ y) ≤ L * M * edist x y := by
+  have key (x y : EuclideanSpace ℝ (Fin n)) (hxy : edist x y < ENNReal.ofReal δ) :
+      edist (mollify f δ x) (mollify f δ y) ≤ L * (V * seminorm f) * edist x y := by
     set a := ⨍ t in cube x (2 * δ), f t
     have hfa : LocallyIntegrable fun t ↦ f t - a := hfl.sub (locallyIntegrable_const a)
     have e : mollify f δ x - mollify f δ y =
@@ -361,48 +364,29 @@ theorem uniformContinuous_mollify (hf : MemBMO f) {δ : ℝ} (hδ : 0 < δ) :
       rw [← sub_sub_sub_cancel_right _ _ a, mollify_sub_const hfl, mollify_sub_const hfl,
         ← integral_sub (integrable_kernel_smul hfa δ x) (integrable_kernel_smul hfa δ y)]
       simp only [sub_smul]
-    have hm : AEMeasurable (fun t ↦ ‖f t - a‖ₑ) (volume.restrict (cube x (2 * δ))) :=
-      hfa.aestronglyMeasurable.eNorm.restrict
+    have hy : y ∈ cube x δ := ball_subset_cube x δ (by
+      rwa [Metric.mem_ball, dist_comm, ← edist_lt_ofReal])
     rw [eDist_eq_eNorm_sub, e]
     calc ‖∫ t, (kernel n δ (x - t) - kernel n δ (y - t)) • (f t - a)‖ₑ
-        ≤ ∫⁻ t, ‖(kernel n δ (x - t) - kernel n δ (y - t)) • (f t - a)‖ₑ :=
-          eNorm_integral_le_lintegral_eNorm _
-      _ ≤ ∫⁻ t, (cube x (2 * δ)).indicator (fun t ↦ L * edist x y * ‖f t - a‖ₑ) t := by
-          refine lintegral_mono fun t ↦ ?_
-          by_cases ht : t ∈ cube x (2 * δ)
-          · rw [indicator_of_mem ht, eNorm_smul]
-            gcongr
-            rw [← eDist_eq_eNorm_sub]
-            refine (hL (x - t) (y - t)).trans_eq ?_
-            rw [edist_sub_right]
-          · have hxt : 2 * δ ≤ ‖x - t‖ := by
-              by_contra hlt
-              refine ht fun i ↦ ?_
-              have h1 := (PiLp.norm_apply_le (x - t) i).trans_lt (not_le.1 hlt)
-              rwa [PiLp.sub_apply, Real.norm_eq_abs, abs_sub_comm] at h1
-            have hyt : δ ≤ ‖y - t‖ := by
-              rw [← dist_eq_norm] at hxt ⊢
-              have := dist_triangle x y t
-              linarith
-            rw [kernel_eq_zero hδ (by linarith), kernel_eq_zero hδ hyt, sub_zero, zero_smul,
-              eNorm_zero]
-            exact zero_le
+        ≤ L * edist x y * ∫⁻ t in cube x (2 * δ), ‖f t - a‖ₑ := by
+          refine eNorm_integral_smul_le_of_forall_notMem
+            hfa.aestronglyMeasurable.restrict (fun t ↦ ?_) fun t ht ↦ ?_
+          · rw [← eDist_eq_eNorm_sub]
+            exact (hL (x - t) (y - t)).trans_eq (by rw [edist_sub_right])
+          · rw [two_mul] at ht
+            rw [kernel_sub_eq_zero hδ hy ht,
+              kernel_sub_eq_zero hδ (fun i ↦ by simpa using hδ) ht, sub_zero]
       _ = L * edist x y * (V * meanOsc f (cube x (2 * δ))) := by
-          rw [lintegral_indicator (measurableSet_cube _ _), lintegral_const_mul'' _ hm,
-            lintegral_eq_volume_mul_meanOsc (volume_cube_pos x h2δ).ne' (volume_cube_ne_top _ _),
+          rw [lintegral_eq_volume_mul_meanOsc (volume_cube_pos x h2δ).ne' (volume_cube_ne_top _ _),
             volume_cube x h2δ.le, ← volume_cube 0 h2δ.le]
       _ ≤ L * edist x y * (V * seminorm f) := by
           gcongr
           exact meanOsc_le_seminormOn h2δ (subset_univ _)
-      _ = L * M * edist x y := by ring
-  have hLM : L * M ≠ ⊤ := ENNReal.mul_ne_top ENNReal.coe_ne_top hM
-  refine Metric.uniformContinuous_iff.2 fun ε hε ↦ ?_
-  refine ⟨min δ (ε / ((L * M).toReal + 1)), lt_min hδ (by positivity), fun {x y} hxy ↦ ?_⟩
-  have h1 := ENNReal.toReal_mono (ENNReal.mul_ne_top hLM (edist_ne_top _ _))
-    (key x y (hxy.trans_le (min_le_left _ _)))
-  rw [ENNReal.toReal_mul, ← dist_edist, ← dist_edist] at h1
-  have h2 := hxy.trans_le (min_le_right _ _)
-  rw [lt_div_iff₀ (by positivity)] at h2
-  nlinarith [dist_nonneg (x := x) (y := y)]
+      _ = _ := by ring
+  refine EMetric.uniformContinuous_iff.2 fun ε hε ↦ ⟨min (ENNReal.ofReal δ)
+    (ε / (L * (V * seminorm f))), lt_min (ENNReal.ofReal_pos.2 hδ) (ENNReal.div_pos hε.ne' hM),
+    fun {x y} hxy ↦ ?_⟩
+  exact (key x y (hxy.trans_le (min_le_left _ _))).trans_lt
+    (ENNReal.mul_lt_of_lt_div' (hxy.trans_le (min_le_right _ _)))
 
 end BMO

@@ -274,6 +274,34 @@ private theorem integrable_indicator_tensor {Ω : Opens E} (h : HasCkBoundary 1 
   rw [integrable_indicator_iff isClosed_frontier.measurableSet, IntegrableOn, hσ]
   exact (h.integrable_tensor_outwardNormal (L1.integrable_coeFn T)).neg
 
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] in
+/-- The boundaries of two disjoint open sets have no surface measure in the open sets. -/
+private theorem unionBoundaryMeasure_union_eq_zero (hd : Disjoint (Ω₁ : Set E) Ω₂) :
+    unionBoundaryMeasure Ω₁ Ω₂ ((Ω₁ : Set E) ∪ Ω₂) = 0 := by
+  have hfr {A B : Opens E} (h : Disjoint (A : Set E) B) : Disjoint (A : Set E)
+      (frontier (A : Set E) ∪ frontier (B : Set E)) :=
+    disjoint_union_right.2 ⟨(disjoint_frontier_iff_isOpen.2 A.isOpen).symm,
+      (h.closure_right A.isOpen).mono_right frontier_subset_closure⟩
+  rw [unionBoundaryMeasure, Measure.restrict_apply (Ω₁.isOpen.union Ω₂.isOpen).measurableSet,
+    (disjoint_union_left.2 ⟨hfr hd, union_comm _ _ ▸ hfr hd.symm⟩).inter_eq, measure_empty]
+
+omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ F] in
+/-- The norm of the boundary density of the gradient of a glued function is the norm of the jump. -/
+private theorem norm_indicator_tensor_add_indicator_tensor (h₁ : HasCkBoundary 1 (Ω₁ : Set E))
+    (h₂ : HasCkBoundary 1 (Ω₂ : Set E)) (hd : Disjoint (Ω₁ : Set E) Ω₂) (T₁ T₂ : E → F) (x : E) :
+    ‖(frontier (Ω₁ : Set E)).indicator
+        (fun x ↦ -HSHom.tensor (outwardNormal (Ω₁ : Set E) x) (T₁ x)) x +
+      (frontier (Ω₂ : Set E)).indicator
+        (fun x ↦ -HSHom.tensor (outwardNormal (Ω₂ : Set E) x) (T₂ x)) x‖ =
+      ‖glueJump Ω₁ Ω₂ T₁ T₂ x‖ := by
+  rw [glueJump]
+  by_cases hx₁ : x ∈ frontier (Ω₁ : Set E) <;> by_cases hx₂ : x ∈ frontier (Ω₂ : Set E)
+  · simp [hx₁, hx₂, outwardNormal_eq_neg_of_disjoint h₁ h₂ hd hx₁ hx₂,
+      norm_neg_tensor_add_neg_tensor, h₁.norm_outwardNormal le_rfl hx₁, -neg_add_rev]
+  · simp [hx₁, hx₂, HSHom.norm_tensor, h₁.norm_outwardNormal le_rfl hx₁]
+  · simp [hx₁, hx₂, HSHom.norm_tensor, h₂.norm_outwardNormal le_rfl hx₂]
+  · simp [hx₁, hx₂]
+
 /-- **The gradient of a glued function**: for `uᵢ ∈ BV(Ωᵢ; F)` with traces `Tᵢ` on two disjoint
 bounded `C¹` domains, `|D(1_{Ω₁} u₁ + 1_{Ω₂} u₂)|` is `|Du₁| + |Du₂|` plus the surface measure of
 `∂Ω₁ ∪ ∂Ω₂` with the density `|1_{∂Ω₁} T₁ - 1_{∂Ω₂} T₂|`. -/
@@ -308,13 +336,6 @@ theorem variationMeasure_glue (h₁ : HasCkBoundary 1 (Ω₁ : Set E)) (hb₁ : 
     rw [add_apply, add_eq_zero]
     exact ⟨measure_mono_null (compl_subset_compl.2 subset_union_left) variationMeasure_compl,
       measure_mono_null (compl_subset_compl.2 subset_union_right) variationMeasure_compl⟩
-  have hS2 : unionBoundaryMeasure Ω₁ Ω₂ ((Ω₁ : Set E) ∪ Ω₂) = 0 := by
-    have hfr {A B : Opens E} (h : Disjoint (A : Set E) B) : Disjoint (A : Set E)
-        (frontier (A : Set E) ∪ frontier (B : Set E)) :=
-      disjoint_union_right.2 ⟨(disjoint_frontier_iff_isOpen.2 A.isOpen).symm,
-        (h.closure_right A.isOpen).mono_right frontier_subset_closure⟩
-    rw [unionBoundaryMeasure, Measure.restrict_apply (Ω₁.isOpen.union Ω₂.isOpen).measurableSet,
-      (disjoint_union_left.2 ⟨hfr hd, union_comm _ _ ▸ hfr hd.symm⟩).inter_eq, measure_empty]
   have hB₁ := integrable_indicator_tensor h₁ hr₁ T₁
   have hB₂ := integrable_indicator_tensor h₂ hr₂ T₂
   have hBi {A : Set E} (B : E → HSHom E F) (Φ : 𝓓((⊤ : Opens E), HSHom E F)) :
@@ -327,20 +348,15 @@ theorem variationMeasure_glue (h₁ : HasCkBoundary 1 (Ω₁ : Set E)) (hb₁ : 
   have hI := integrable_piecewise_add (S := (Ω₁ : Set E)) variationMeasure_compl hΩ₂1
     hu₁.integrable_gradDensity hu₂.integrable_gradDensity
   have hg := (memBV_glue h₁ hb₁ h₂ hb₂ hu₁ hu₂).locallyIntegrableOn
-  rw [variationMeasure_eq_withDensity_add hg hS1 hS2 hI (hB₁.add hB₂) fun Φ ↦ ?_]
+  rw [variationMeasure_eq_withDensity_add hg hS1 (unionBoundaryMeasure_union_eq_zero hd) hI
+    (hB₁.add hB₂) fun Φ ↦ ?_]
   · congr 1
     · rw [withDensity_piecewise_add variationMeasure_compl hΩ₂1, hu₁.withDensity_eNorm_gradDensity,
         hu₂.withDensity_eNorm_gradDensity]
     · refine withDensity_congr_ae (.of_forall fun x ↦ ?_)
       dsimp only
-      rw [← ofReal_norm, ← ofReal_norm, Pi.add_apply, glueJump]
-      congr 1
-      by_cases hx₁ : x ∈ frontier (Ω₁ : Set E) <;> by_cases hx₂ : x ∈ frontier (Ω₂ : Set E)
-      · simp [hx₁, hx₂, outwardNormal_eq_neg_of_disjoint h₁ h₂ hd hx₁ hx₂,
-          norm_neg_tensor_add_neg_tensor, h₁.norm_outwardNormal le_rfl hx₁, -neg_add_rev]
-      · simp [hx₁, hx₂, HSHom.norm_tensor, h₁.norm_outwardNormal le_rfl hx₁]
-      · simp [hx₁, hx₂, HSHom.norm_tensor, h₂.norm_outwardNormal le_rfl hx₂]
-      · simp [hx₁, hx₂]
+      rw [← ofReal_norm, ← ofReal_norm, Pi.add_apply,
+        norm_indicator_tensor_add_indicator_tensor h₁ h₂ hd]
   · have hdivi {v : E → F} (hv : Integrable v) : Integrable fun x ↦ ⟪v x, fieldDiv Φ x⟫ := by
       simpa using integrable_inner_fieldDiv (hv.locallyIntegrable.locallyIntegrableOn _) Φ
     rw [integral_inner_piecewise_add variationMeasure_compl hΩ₂1

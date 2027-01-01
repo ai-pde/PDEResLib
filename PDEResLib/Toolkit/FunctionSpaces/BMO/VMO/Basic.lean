@@ -196,18 +196,6 @@ theorem memVMO_const (a : F) : MemVMO (fun _ : EuclideanSpace ℝ (Fin n) ↦ a)
   rw [seminorm, seminormOn_const]
   exact zero_le
 
-/-- Points of a cube of half-side `r` have distance at most `√n r` from its centre. -/
-theorem dist_le_of_mem_cube {c x : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hr : 0 ≤ r)
-    (hx : x ∈ cube c r) : dist x c ≤ √n * r := by
-  rw [EuclideanSpace.dist_eq]
-  calc √(∑ i, dist (x i) (c i) ^ 2) ≤ √(∑ _i : Fin n, r ^ 2) := by
-        refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun i _ ↦ ?_)
-        have h : dist (x i) (c i) ≤ r := by rw [Real.dist_eq]; exact (hx i).le
-        gcongr
-    _ = √n * r := by
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-          Real.sqrt_mul (Nat.cast_nonneg n), Real.sqrt_sq hr]
-
 /-- Uniformly continuous functions in `BMO` are in `VMO`. -/
 theorem memVMO_of_uniformContinuous (hf : MemBMO f) (hu : UniformContinuous f) : MemVMO f := by
   refine (memVMO_iff hf).2 fun ε hε ↦ ?_

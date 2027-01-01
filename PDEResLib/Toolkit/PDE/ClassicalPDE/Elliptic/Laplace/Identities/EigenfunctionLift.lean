@@ -514,58 +514,35 @@ theorem norm_iteratedFDeriv_le {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
   intro k hk x hx
   have hg2 : ContDiffOn ℝ 2 g (Metric.ball 0 1) := hg.of_le (WithTop.coe_le_coe.mpr le_top)
   have hφ2 : ContDiff ℝ 2 φ := hφ.of_le (WithTop.coe_le_coe.mpr le_top)
-  have hO : IsOpen (cylinder (Metric.ball (0 : E) 1)) := isOpen_cylinder Metric.isOpen_ball
-  have hu : ContDiffOn ℝ ∞ (lift g φ) (cylinder (Metric.ball (0 : E) 1)) :=
-    contDiffOn_lift Metric.isOpen_ball hg hφ
-  have hharm := laplacian_lift_eq_zero Metric.isOpen_ball hg2 hpde hφ2 hφ''
-  set δ : ℝ := 1 / (8 * ((ℓ : ℝ) + 1)) with hδ
-  have hℓ0 : (0 : ℝ) < 8 * ((ℓ : ℝ) + 1) := by positivity
-  have hδpos : 0 < δ := by positivity
-  have hkδ : (k : ℝ) * δ ≤ 1 / 8 := by
-    rw [hδ, div_eq_mul_inv, ← mul_assoc, ← div_eq_mul_inv, div_le_div_iff₀ hℓ0 (by norm_num)]
-    have : (k : ℝ) ≤ ℓ := by exact_mod_cast hk
-    nlinarith
-  have hxball : Metric.closedBall x (1 / 8) ⊆ Metric.ball (0 : E) 1 := by
-    intro z hz
-    rw [Metric.mem_closedBall, dist_zero_right] at hx
-    rw [Metric.mem_closedBall, dist_eq_norm] at hz
-    rw [Metric.mem_ball, dist_zero_right]
-    calc ‖z‖ = ‖(z - x) + x‖ := by rw [sub_add_cancel]
-      _ ≤ ‖z - x‖ + ‖x‖ := norm_add_le _ _
-      _ < 1 := by linarith
-  have hsub : Metric.closedBall (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ)) ((k : ℝ) * δ) ⊆
-      Metric.closedBall (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ)) (1 / 8) :=
-    Metric.closedBall_subset_closedBall hkδ
-  have hball : Metric.closedBall (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ)) ((k : ℝ) * δ) ⊆
-      cylinder (Metric.ball (0 : E) 1) :=
-    hsub.trans (closedBall_toLp_subset_cylinder hxball)
+  have hu : ContDiffOn ℝ 2 (lift g φ) (cylinder (Metric.ball (0 : E) 1)) :=
+    contDiffOn_lift Metric.isOpen_ball hg2 hφ2
   set M : ℝ := Mφ * Real.sqrt (quarterConst E φ * ∫ y in Metric.ball (0 : E) 1, g y ^ 2)
-    with hM
+  have hℓ0 : (0 : ℝ) < 8 * ((ℓ : ℝ) + 1) := by positivity
+  have hkℓ : (k : ℝ) ≤ ℓ := by exact_mod_cast hk
+  have hkδ : (k : ℝ) * (1 / (8 * ((ℓ : ℝ) + 1))) ≤ 1 / 8 := by
+    rw [mul_one_div, div_le_iff₀ hℓ0]
+    linarith
+  have hsub := Metric.closedBall_subset_closedBall
+    (x := (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ))) hkδ
+  have hball := hsub.trans (closedBall_toLp_subset_cylinder
+    (Metric.closedBall_subset_ball' (by linarith [Metric.mem_closedBall.1 hx]) :
+      Metric.closedBall x (1 / 8) ⊆ Metric.ball (0 : E) 1))
   have hMbound : ∀ p ∈ Metric.closedBall (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ))
-      ((k : ℝ) * δ), |lift g φ p| ≤ M := fun p hp ↦
+      ((k : ℝ) * (1 / (8 * ((ℓ : ℝ) + 1)))), |lift g φ p| ≤ M := fun p hp ↦
     abs_lift_le hg2 hpde hint hφ2 hφ'' hφ0 hMφ hx (hsub hp)
-  have hcauchy := norm_iteratedFDeriv_le_pow hO (hu.of_le (WithTop.coe_le_coe.mpr le_top))
-    hharm k (WithLp.toLp 2 (x, 0)) hδpos hball hMbound
+  have hM0 : 0 ≤ M :=
+    (abs_nonneg _).trans (hMbound _ (Metric.mem_closedBall_self (by positivity)))
+  have hcauchy := norm_iteratedFDeriv_le_pow (isOpen_cylinder Metric.isOpen_ball) hu
+    (laplacian_lift_eq_zero Metric.isOpen_ball hg2 hpde hφ2 hφ'') k (WithLp.toLp 2 (x, 0))
+    (by positivity) hball hMbound
   rw [(WithLp.linearEquiv 2 ℝ (E × ℝ)).finrank_eq, Module.finrank_prod, Module.finrank_self,
-    Nat.cast_add, Nat.cast_one] at hcauchy
-  have hM0 : 0 ≤ M := by
-    have := hMbound _ (Metric.mem_closedBall_self (by positivity))
-    exact (abs_nonneg _).trans this
+    Nat.cast_add, Nat.cast_one, div_div_eq_mul_div, div_one] at hcauchy
   have hslice := norm_iteratedFDeriv_le_lift Metric.isOpen_ball hg hφ hφ0 k
     (Metric.closedBall_subset_ball (by norm_num) hx)
   rw [sliceEmb_apply] at hslice
-  have hbase : ((finrank ℝ E : ℝ) + 1) / δ = ((finrank ℝ E : ℝ) + 1) * (8 * ((ℓ : ℝ) + 1)) := by
-    rw [hδ, div_div_eq_mul_div, div_one]
-  have hone : (1 : ℝ) ≤ ((finrank ℝ E : ℝ) + 1) * (8 * ((ℓ : ℝ) + 1)) := by
-    have h1 : (1 : ℝ) ≤ (finrank ℝ E : ℝ) + 1 := by
-      linarith [(Nat.cast_nonneg (finrank ℝ E) : (0 : ℝ) ≤ finrank ℝ E)]
-    have h2 : (1 : ℝ) ≤ 8 * ((ℓ : ℝ) + 1) := by linarith [(Nat.cast_nonneg ℓ : (0 : ℝ) ≤ ℓ)]
-    nlinarith
-  calc ‖iteratedFDeriv ℝ k g x‖
-      ≤ ‖iteratedFDeriv ℝ k (lift g φ) (WithLp.toLp 2 (x, 0))‖ := hslice
-    _ ≤ (((finrank ℝ E : ℝ) + 1) / δ) ^ k * M := hcauchy
-    _ = (((finrank ℝ E : ℝ) + 1) * (8 * ((ℓ : ℝ) + 1))) ^ k * M := by rw [hbase]
-    _ ≤ (((finrank ℝ E : ℝ) + 1) * (8 * ((ℓ : ℝ) + 1))) ^ ℓ * M :=
-        mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hone hk) hM0
+  have hone : (1 : ℝ) ≤ ((finrank ℝ E : ℝ) + 1) * (8 * ((ℓ : ℝ) + 1)) :=
+    one_le_mul_of_one_le_of_one_le (by simp) (by linarith [(Nat.cast_nonneg ℓ : (0 : ℝ) ≤ ℓ)])
+  exact hslice.trans (hcauchy.trans
+    (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hone hk) hM0))
 
 end PDEResLib.Laplace.EigenfunctionLift

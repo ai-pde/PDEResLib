@@ -68,6 +68,7 @@ private theorem contDiffOn_testFunction [NormedSpace ℝ E]
 namespace WkpZero
 
 variable (μ p) in
+omit [μ.IsAddHaarMeasure] in
 /-- `v ↦ χ v` as an operator from `W^{1,p}(Ω)` to `W^{1,p}(W)`. -/
 private def testMulAux (hW : W ≤ Ω) (χ : 𝓓(W, ℝ)) :
     WkpSpace μ Ω p 1 ℝ →L[ℝ] WkpSpace μ W p 1 ℝ :=

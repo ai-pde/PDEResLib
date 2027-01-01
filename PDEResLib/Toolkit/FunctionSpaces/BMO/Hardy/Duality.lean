@@ -185,7 +185,6 @@ theorem H1.eq_of_toL1_ae_eq {x y : H1 n} {f : EuclideanSpace ℝ (Fin n) → ℝ
     (hy : (H1.toL1 y : EuclideanSpace ℝ (Fin n) → ℝ) =ᵐ[volume] f) : x = y :=
   H1.toL1_injective (Lp.ext (hx.trans hy.symm))
 
-
 /-! ### The pairing with `BMO` -/
 
 section Pairing
@@ -863,12 +862,14 @@ private theorem ae_eq_zero_of_forall_isAtom_of_setIntegral_eq_zero {c c₀ : Euc
   rw [(mul_eq_zero.mp h1.symm).resolve_left (volume_real_cube_pos c₀ hr₀).ne'] at hconst
   exact (ae_restrict_iff' (measurableSet_cube c r)).mp hconst
 
-/-- **Surjectivity**: every bounded functional on `H¹` is a pairing with some `b ∈ BMO`.
+/-- **A representing function**: every bounded functional `ℓ` on `H¹` is given on all atoms by
+integration against one measurable, locally integrable function `b`.
 Represent `ℓ` on each `cube 0 (2^k)` by `β_k` (`exists_rep`), normalize by the average over
-`cube 0 1`; the `β_k` are then compatible (`ae_eq_average_of_forall_isAtom`) and glue to `b`, with
-`‖b‖_BMO ≤ 2 ‖ℓ‖` (`seminorm_le_of_forall_isAtom`), and `⟨b, ·⟩ = ℓ` on atoms. -/
-theorem range_pairing (hn : 0 < n) : (pairing (n := n)).range = ⊤ := by
-  refine LinearMap.range_eq_top.mpr fun ℓ ↦ ?_
+`cube 0 1`; the `β_k` are then compatible (`ae_eq_average_of_forall_isAtom`) and glue to `b`. -/
+theorem exists_rep_integrableOn_cube (hn : 0 < n) (ℓ : StrongDual ℝ (H1 n)) :
+    ∃ b : EuclideanSpace ℝ (Fin n) → ℝ, Measurable b ∧ (∀ c r, IntegrableOn b (cube c r)) ∧
+      ∀ a c r (ha : IsAtom a c r),
+        ℓ (Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1)) = ∫ y, a y * b y := by
   set Ω : ℕ → Set (EuclideanSpace ℝ (Fin n)) := fun k ↦ cube 0 ((2 : ℝ) ^ (k : ℤ))
   have hΩpos : ∀ k : ℕ, (0 : ℝ) < 2 ^ (k : ℤ) := fun k ↦ by positivity
   have hΩmono : ∀ {j k : ℕ}, j ≤ k → Ω j ⊆ Ω k := fun hjk ↦
@@ -909,13 +910,10 @@ theorem range_pairing (hn : 0 < n) : (pairing (n := n)).range = ⊤ := by
   have hbΩ : ∀ k, IntegrableOn b (Ω k) := fun k ↦
     (hβ'i k).congr_fun_ae (((ae_restrict_iff' (measurableSet_cube 0 _)).mpr (hbk k)).mono
       fun y hy ↦ hy.symm)
-  have hbi : ∀ c r, IntegrableOn b (cube c r) := fun c r ↦ by
-    obtain ⟨k, hk⟩ := exists_cube_subset_two_pow c r
+  refine ⟨b, hbm, fun c r ↦ ?_, fun a c r ha ↦ ?_⟩
+  · obtain ⟨k, hk⟩ := exists_cube_subset_two_pow c r
     exact (hbΩ k).mono_set hk
-  have hbrep : ∀ a c r (ha : IsAtom a c r),
-      ℓ (Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1)) = ∫ y, a y * b y := by
-    intro a c r ha
-    obtain ⟨k, hk⟩ := exists_cube_subset_two_pow c r
+  · obtain ⟨k, hk⟩ := exists_cube_subset_two_pow c r
     rw [hβ'rep k a c r ha hk]
     refine integral_congr_ae ((hbk k).mono fun y hy ↦ ?_)
     beta_reduce
@@ -923,6 +921,14 @@ theorem range_pairing (hn : 0 < n) : (pairing (n := n)).range = ⊤ := by
     · rw [hy hyk]
     · rw [Function.notMem_support.mp fun h' ↦ hyk (hk (ha.support_subset h')), zero_mul,
         zero_mul]
+
+/-- **Surjectivity**: every bounded functional on `H¹` is a pairing with some `b ∈ BMO`.
+Represent `ℓ` on each `cube 0 (2^k)` by `β_k` (`exists_rep`), normalize by the average over
+`cube 0 1`; the `β_k` are then compatible (`ae_eq_average_of_forall_isAtom`) and glue to `b`, with
+`‖b‖_BMO ≤ 2 ‖ℓ‖` (`seminorm_le_of_forall_isAtom`), and `⟨b, ·⟩ = ℓ` on atoms. -/
+theorem range_pairing (hn : 0 < n) : (pairing (n := n)).range = ⊤ := by
+  refine LinearMap.range_eq_top.mpr fun ℓ ↦ ?_
+  obtain ⟨b, hbm, hbi, hbrep⟩ := exists_rep_integrableOn_cube hn ℓ
   have hbBMO : MemBMO b :=
     ⟨fun c r _ _ ↦ hbi c r, (seminorm_le_of_forall_isAtom (fun c r _ ↦ hbi c r) ℓ hbrep).trans_lt
       ENNReal.ofReal_lt_top⟩

@@ -72,12 +72,6 @@ section Pointwise
 
 omit [MeasurableSpace E] [BorelSpace E]
 
-/-- The gradient field of a function `C²` on an open set is `C¹` there. -/
-private theorem contDiffOn_gradient {O : Set E} (hO : IsOpen O) {u : E → ℝ}
-    (hu : ContDiffOn ℝ 2 u O) : ContDiffOn ℝ 1 (gradient u) O :=
-  ((toDual ℝ E).symm.toContinuousLinearEquiv.contDiff.comp_contDiffOn
-    (hu.fderiv_of_isOpen (m := 1) hO (by norm_num)) :)
-
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `div (f G) = Df(G) + f div G`. -/
 private theorem trace_fderiv_smul [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -223,62 +217,43 @@ theorem dilation_identity_ball_split {U : Set E} (hU : IsOpen U) {u : E → ℝ}
     ((finrank ℝ E : ℝ) - 2) * ∫ x in ball (0 : E) r, ‖gradient u x‖ ^ 2 =
       r * (∫ x in sphere (0 : E) r, ‖gradient u x‖ ^ 2 ∂μHE[finrank ℝ E - 1]) -
         2 * r * ∫ x in sphere (0 : E) r, ⟪gradient u x, r⁻¹ • x⟫ ^ 2 ∂μHE[finrank ℝ E - 1] := by
-  set c : ℝ := (finrank ℝ E : ℝ) - 2 with hc_def
-  set σ : Measure E := μHE[finrank ℝ E - 1] with hσ
-  have hu1 : ContDiffOn ℝ 1 u U := hu.of_le (by norm_num)
-  have hG : ContDiffOn ℝ 1 (gradient u) U := contDiffOn_gradient hU hu
-  have hS : sphere (0 : E) r ⊆ U := sphere_subset_closedBall.trans hU'
+  set c : ℝ := (finrank ℝ E : ℝ) - 2
+  set σ : Measure E := μHE[finrank ℝ E - 1]
   have hcl : closure (ball (0 : E) r) ⊆ U := by rwa [closure_ball 0 hr.ne']
   have hB := hasCkBoundary_ball (0 : E) r 1
   -- continuity of the integrands on the sphere
-  have hGc : ContinuousOn (gradient u) (sphere (0 : E) r) := hG.continuousOn.mono hS
-  have huc : ContinuousOn u (sphere (0 : E) r) := hu1.continuousOn.mono hS
+  have hS : sphere (0 : E) r ⊆ U := sphere_subset_closedBall.trans hU'
+  have hGc : ContinuousOn (gradient u) (sphere (0 : E) r) :=
+    (contDiffOn_gradient hU hu).continuousOn.mono hS
   have hur : ContinuousOn (fun x ↦ ⟪gradient u x, r⁻¹ • x⟫) (sphere (0 : E) r) :=
     hGc.inner (continuous_const_smul _).continuousOn
-  have hi1 : IntegrableOn (fun x ↦ ⟪gradient u x, r⁻¹ • x⟫ ^ 2) (sphere (0 : E) r) σ :=
-    integrableOn_sphere_of_continuousOn 0 hr (hur.pow 2)
-  have hi2 : IntegrableOn (fun x ↦ u x * ⟪gradient u x, r⁻¹ • x⟫) (sphere (0 : E) r) σ :=
-    integrableOn_sphere_of_continuousOn 0 hr (huc.mul hur)
-  have hi3 : IntegrableOn (fun x ↦ ‖gradient u x‖ ^ 2) (sphere (0 : E) r) σ :=
-    integrableOn_sphere_of_continuousOn 0 hr (hGc.norm.pow 2)
+  have hi1 := (integrableOn_sphere_of_continuousOn 0 hr (hur.fun_pow 2)).const_mul (2 * r)
+  have hi2 := (integrableOn_sphere_of_continuousOn 0 hr
+    ((hu.continuousOn.mono hS).fun_mul hur)).const_mul c
+  have hi3 := (integrableOn_sphere_of_continuousOn 0 hr (hGc.norm.fun_pow 2)).const_mul r
   -- the divergence theorem for the dilation field
   have hdiv := hB.setIntegral_divergence_eq isBounded_ball hU hcl (contDiffOn_dilationField hU hu)
-  rw [boundaryMeasure_ball 0 hr.ne'] at hdiv
-  have hlhs : ∫ x in ball (0 : E) r,
-      LinearMap.trace ℝ E (fderiv ℝ (dilationField u) x : E →ₗ[ℝ] E) = 0 :=
-    setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦
-      trace_fderiv_dilationField_eq_zero hU hu hharm (hU' (ball_subset_closedBall hx))
-  have hrhs : ∫ x in sphere (0 : E) r, ⟪dilationField u x, outwardNormal (ball (0 : E) r) x⟫ ∂σ =
-      ∫ x in sphere (0 : E) r, (2 * r * ⟪gradient u x, r⁻¹ • x⟫ ^ 2 +
-        c * (u x * ⟪gradient u x, r⁻¹ • x⟫) - r * ‖gradient u x‖ ^ 2) ∂σ := by
-    refine setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_
-    simp only [outwardNormal_ball hr hx, sub_zero]
-    rw [inner_dilationField_normal hr.ne' hx]
-    ring
-  have h12 : IntegrableOn (fun x ↦ 2 * r * ⟪gradient u x, r⁻¹ • x⟫ ^ 2 +
-      c * (u x * ⟪gradient u x, r⁻¹ • x⟫)) (sphere (0 : E) r) σ :=
-    (hi1.const_mul _).add (hi2.const_mul _)
-  have hsplit : ∫ x in sphere (0 : E) r, (2 * r * ⟪gradient u x, r⁻¹ • x⟫ ^ 2 +
-        c * (u x * ⟪gradient u x, r⁻¹ • x⟫) - r * ‖gradient u x‖ ^ 2) ∂σ =
+  rw [boundaryMeasure_ball 0 hr.ne', setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦
+    trace_fderiv_dilationField_eq_zero hU hu hharm (hU' (ball_subset_closedBall hx))] at hdiv
+  have hflux : ∫ x in sphere (0 : E) r, ⟪dilationField u x, outwardNormal (ball (0 : E) r) x⟫ ∂σ =
       2 * r * (∫ x in sphere (0 : E) r, ⟪gradient u x, r⁻¹ • x⟫ ^ 2 ∂σ) +
         c * (∫ x in sphere (0 : E) r, u x * ⟪gradient u x, r⁻¹ • x⟫ ∂σ) -
           r * ∫ x in sphere (0 : E) r, ‖gradient u x‖ ^ 2 ∂σ := by
-    rw [integral_sub h12 (hi3.const_mul _), integral_add (hi1.const_mul _) (hi2.const_mul _),
-      integral_const_mul, integral_const_mul, integral_const_mul]
-  -- Green's first identity: `∫_B ‖∇u‖² = ∫_S u u_r`
-  have hgreen := hB.setIntegral_mul_laplacian_add_inner_gradient_eq isBounded_ball hU hcl hu1 hu
-  rw [boundaryMeasure_ball 0 hr.ne'] at hgreen
-  have hgreen' : ∫ x in ball (0 : E) r, ‖gradient u x‖ ^ 2 =
-      ∫ x in sphere (0 : E) r, u x * ⟪gradient u x, r⁻¹ • x⟫ ∂σ := by
-    have hl : ∫ x in ball (0 : E) r, (u x * Δ u x + ⟪gradient u x, gradient u x⟫) =
-        ∫ x in ball (0 : E) r, ‖gradient u x‖ ^ 2 := by
-      refine setIntegral_congr_fun isOpen_ball.measurableSet fun x hx ↦ ?_
-      rw [hharm x (hU' (ball_subset_closedBall hx)), mul_zero, zero_add,
-        real_inner_self_eq_norm_sq]
-    rw [← hl, hgreen]
+    rw [← integral_const_mul, ← integral_const_mul, ← integral_const_mul, ← integral_add hi1 hi2,
+      ← integral_sub (hi1.fun_add hi2) hi3]
     refine setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_
-    simp only [outwardNormal_ball hr hx, sub_zero]
-  rw [hlhs, hrhs, hsplit, ← hgreen'] at hdiv
+    simp only [outwardNormal_ball hr hx, sub_zero, inner_dilationField_normal hr.ne' hx, c]
+    ring
+  -- Green's first identity: `∫_B ‖∇u‖² = ∫_S u u_r`
+  have hgreen := hB.setIntegral_mul_laplacian_add_inner_gradient_eq isBounded_ball hU hcl
+    (hu.of_le one_le_two) hu
+  rw [boundaryMeasure_ball 0 hr.ne',
+    setIntegral_congr_fun (g := fun x ↦ ‖gradient u x‖ ^ 2) measurableSet_ball fun x hx ↦ by
+      simp [hharm x (hU' (ball_subset_closedBall hx))],
+    setIntegral_congr_fun (g := fun x ↦ u x * ⟪gradient u x, r⁻¹ • x⟫)
+      isClosed_sphere.measurableSet fun x hx ↦ by
+      simp only [outwardNormal_ball hr hx, sub_zero]] at hgreen
+  rw [hflux, ← hgreen] at hdiv
   linarith
 
 /-- **Rellich's identity on a ball**: for `u ∈ C²(U)` harmonic on the open set `U ⊇ B̄(0,r)`,

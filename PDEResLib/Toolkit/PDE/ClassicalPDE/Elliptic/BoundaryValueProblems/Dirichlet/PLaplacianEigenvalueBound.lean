@@ -280,92 +280,47 @@ theorem exists_eigenvalue_lower_bound (d : ℕ) [NeZero d] (p : ℝ≥0∞) [Fac
         C * (volume (Ω : Set (EuclideanSpace ℝ (Fin d)))).toReal ^ (-(p.toReal / (d : ℝ)))
           ≤ lam := by
   have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d := finrank_euclideanSpace_fin
-  obtain ⟨A₀, hP⟩ := exists_eLpNorm_le_measure_rpow_mul_of_memWkpZero
-    (μ := (volume : Measure (EuclideanSpace ℝ (Fin d)))) (F := ℝ)
-    (by rw [hfin]; exact Nat.pos_of_ne_zero (NeZero.ne d))
-  set A : ℝ := (A₀ : ℝ) + 1 with hAdef
-  have hA : 0 < A := by positivity
-  have hdpos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne d)
-  have hp0 : 0 < p.toReal := lt_trans one_pos hp1
+  have hd : 0 < d := Nat.pos_of_ne_zero (NeZero.ne d)
+  obtain ⟨A, hP⟩ := exists_eLpNorm_le_measure_rpow_mul_of_memWkpZero
+    (μ := (volume : Measure (EuclideanSpace ℝ (Fin d)))) (F := ℝ) (by rwa [hfin])
+  have hp0 : 0 < p.toReal := one_pos.trans hp1
   have hp0' : p ≠ 0 := (ENNReal.toReal_pos_iff.mp hp0).1.ne'
-  set C : ℝ := (A * (d : ℝ)) ^ (-p.toReal) with hCdef
-  have hAd : 0 < A * (d : ℝ) := by positivity
-  refine ⟨C, Real.rpow_pos_of_pos hAd _, fun Ω hΩb lam u hEig hne ↦ ?_⟩
-  -- notation
-  set N := eLpNorm (u.val : EuclideanSpace ℝ (Fin d) → ℝ) p
-    (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) with hN
-  set G := eLpNorm (gradNorm u.val) p (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))
-    with hG
-  set V := volume (Ω : Set (EuclideanSpace ℝ (Fin d))) with hV
-  have hN0 : N ≠ 0 := eLpNorm_ne_zero_of_ne_zero hp0' hne
-  have hNt : N ≠ ⊤ := (Lp.memLp u.val.toLp).eLpNorm_ne_top
-  have hGt : G ≠ ⊤ := (memLp_gradNorm u.val).eLpNorm_ne_top
+  set K : ℝ := ((A + 1) * d) ^ p.toReal
+  have hK : 0 < K := by positivity
+  refine ⟨K⁻¹, inv_pos.2 hK, fun Ω hΩb lam u hEig hne ↦ ?_⟩
+  set N := eLpNorm (u.val : EuclideanSpace ℝ (Fin d) → ℝ) p (volume.restrict Ω)
+  set G := eLpNorm (gradNorm u.val) p (volume.restrict Ω)
+  set V := volume (Ω : Set (EuclideanSpace ℝ (Fin d)))
   have hVt : V ≠ ⊤ := hΩb.measure_lt_top.ne
+  have hGt : G ≠ ⊤ := (memLp_gradNorm u.val).eLpNorm_ne_top
+  have hN : 0 < N.toReal ^ p.toReal := Real.rpow_pos_of_pos (ENNReal.toReal_pos
+    (eLpNorm_ne_zero_of_ne_zero hp0' hne) (Lp.memLp u.val.toLp).eLpNorm_ne_top) _
   -- Poincaré–Sobolev with the Euclidean gradient norm
-  have hsum : ∑ i, eLpNorm (weakPartialDerivSingle volume Ω i u.val) p
-      (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) ≤ (d : ℝ≥0∞) * G := by
-    calc ∑ i, eLpNorm (weakPartialDerivSingle volume Ω i u.val) p
-          (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))
-        ≤ ∑ _i : Fin d, G := Finset.sum_le_sum fun i _ ↦ eLpNorm_pd_le u.val i
-      _ = (d : ℝ≥0∞) * G := by simp [Finset.sum_const, Finset.card_univ]
-  have hA₀ : ((A₀ : ℝ≥0∞)) ≤ ENNReal.ofReal A := by
-    rw [hAdef, ← ENNReal.ofReal_coe_nnreal]
-    exact ENNReal.ofReal_le_ofReal (by linarith)
-  have hNle : N ≤ ENNReal.ofReal A * V ^ (1 / (d : ℝ)) * ((d : ℝ≥0∞) * G) := by
-    have h := hP Ω hVt (p := p) Fact.out u.val u.property
-    rw [hfin] at h
-    refine h.trans ?_
+  have hle : N.toReal ≤ (A + 1) * d * V.toReal ^ (1 / d : ℝ) * G.toReal := by
+    have h := (hP Ω hVt (p := p) Fact.out u.val u.property).trans (mul_le_mul' le_rfl
+      ((eLpNorm_weakIteratedFDeriv_one_le_sum u.val).trans
+        (Finset.sum_le_card_nsmul _ _ G fun i _ ↦ eLpNorm_pd_le u.val i)))
+    rw [hfin, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h
+    have hVd : V ^ (1 / d : ℝ) ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by positivity) hVt
+    have h' := ENNReal.toReal_mono (by finiteness) h
+    simp only [ENNReal.toReal_mul, ENNReal.coe_toReal, ← ENNReal.toReal_rpow,
+      ENNReal.toReal_natCast] at h'
+    refine h'.trans ?_
+    rw [show (A + 1) * d * V.toReal ^ (1 / d : ℝ) * G.toReal =
+      (A + 1) * V.toReal ^ (1 / d : ℝ) * (d * G.toReal) by ring]
     gcongr
-    exact (eLpNorm_weakIteratedFDeriv_one_le_sum u.val).trans hsum
-  have hRt : ENNReal.ofReal A * V ^ (1 / (d : ℝ)) * ((d : ℝ≥0∞) * G) ≠ ⊤ := by
-    refine ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ?_)
-      (ENNReal.mul_ne_top (ENNReal.natCast_ne_top _) hGt)
-    exact ENNReal.rpow_ne_top_of_nonneg (by positivity) hVt
-  -- pass to real numbers
-  set n := N.toReal with hn
-  set g := G.toReal with hg
-  set v := V.toReal with hv
-  have hnpos : 0 < n := ENNReal.toReal_pos hN0 hNt
-  have hg0 : 0 ≤ g := ENNReal.toReal_nonneg
-  have hv0 : 0 ≤ v := ENNReal.toReal_nonneg
-  have hle : n ≤ A * v ^ (1 / (d : ℝ)) * ((d : ℝ) * g) := by
-    have := ENNReal.toReal_mono hRt hNle
-    rwa [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal hA.le,
-      ← ENNReal.toReal_rpow, ENNReal.toReal_natCast] at this
-  -- energy identity: `g^p = λ n^p`
-  have hEnergy : g ^ p.toReal = lam * n ^ p.toReal := by
-    have h := energy_identity hp0.ne' hEig
-    rwa [integral_gradSq_rpow hp0.ne' hpt, integral_abs_rpow hp0.ne' hpt] at h
-  -- `|Ω| > 0`
-  have hvpos : 0 < v := by
-    rcases hv0.lt_or_eq with h | h
-    · exact h
-    · exfalso
-      rw [← h, Real.zero_rpow (by positivity), mul_zero, zero_mul] at hle
-      exact absurd hle (not_le.mpr hnpos)
-  -- conclude
-  have hX : n ^ p.toReal ≤ A ^ p.toReal * v ^ (p.toReal / (d : ℝ))
-      * ((d : ℝ) ^ p.toReal * g ^ p.toReal) := by
-    have h := Real.rpow_le_rpow hnpos.le hle hp0.le
-    rw [Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow hA.le (by positivity),
-      Real.mul_rpow (by positivity) hg0, ← Real.rpow_mul hvpos.le] at h
-    convert h using 4
-    ring
-  have hC' : C * (A ^ p.toReal * (d : ℝ) ^ p.toReal) = 1 := by
-    rw [hCdef, ← Real.mul_rpow hA.le hdpos.le, Real.rpow_neg hAd.le,
-      inv_mul_cancel₀ (Real.rpow_pos_of_pos hAd _).ne']
-  have hv' : v ^ (-(p.toReal / (d : ℝ))) * v ^ (p.toReal / (d : ℝ)) = 1 := by
-    rw [Real.rpow_neg hvpos.le, inv_mul_cancel₀ (Real.rpow_pos_of_pos hvpos _).ne']
-  have key : C * v ^ (-(p.toReal / (d : ℝ))) * n ^ p.toReal ≤ lam * n ^ p.toReal := by
-    rw [← hEnergy]
-    have hCv : 0 ≤ C * v ^ (-(p.toReal / (d : ℝ))) := by positivity
-    calc C * v ^ (-(p.toReal / (d : ℝ))) * n ^ p.toReal
-        ≤ C * v ^ (-(p.toReal / (d : ℝ))) * (A ^ p.toReal * v ^ (p.toReal / (d : ℝ))
-            * ((d : ℝ) ^ p.toReal * g ^ p.toReal)) := mul_le_mul_of_nonneg_left hX hCv
-      _ = (C * (A ^ p.toReal * (d : ℝ) ^ p.toReal))
-            * (v ^ (-(p.toReal / (d : ℝ))) * v ^ (p.toReal / (d : ℝ))) * g ^ p.toReal := by
-          ring
-      _ = g ^ p.toReal := by rw [hC', hv', one_mul, one_mul]
-  exact le_of_mul_le_mul_right key (Real.rpow_pos_of_pos hnpos _)
+    exact le_add_of_nonneg_right zero_le_one
+  -- the `p`-th power and the energy identity `‖∇u‖ᵖ = λ ‖u‖ᵖ`
+  have hE := energy_identity hp0.ne' hEig
+  rw [integral_gradSq_rpow hp0.ne' hpt, integral_abs_rpow hp0.ne' hpt] at hE
+  have h := Real.rpow_le_rpow ENNReal.toReal_nonneg hle hp0.le
+  rw [Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow (by positivity) (by positivity),
+    ← Real.rpow_mul (by positivity), one_div_mul_eq_div, hE, ← mul_assoc,
+    le_mul_iff_one_le_left hN] at h
+  have hV : 0 < V.toReal ^ (p.toReal / d) :=
+    (Real.rpow_nonneg ENNReal.toReal_nonneg _).lt_of_ne fun h0 ↦ by
+      rw [← h0, mul_zero, zero_mul] at h
+      exact absurd h (by norm_num)
+  rwa [Real.rpow_neg ENNReal.toReal_nonneg, ← mul_inv, inv_le_iff_one_le_mul₀' (by positivity)]
 
 end Elliptic.PLaplace

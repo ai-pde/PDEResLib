@@ -158,29 +158,47 @@ theorem tendsto_setLIntegral_of_tendsto_Lp {v : ℕ → Lp ℂ 2 (volume : Measu
     {w : Lp ℂ 2 (volume : Measure V)} (hv : Tendsto v atTop (𝓝 w)) {u : ℕ → V → ℂ}
     (hu : ∀ k, u k =ᵐ[volume] v k) {s : Set V} (hs : volume s ≠ ⊤) :
     Tendsto (fun k ↦ ∫⁻ x in s, ‖u k x - w x‖ₑ) atTop (𝓝 0) := by
-  have hle : ∀ k, ∫⁻ x in s, ‖u k x - w x‖ₑ ≤ ‖v k - w‖ₑ * volume s ^ (1 / 2 : ℝ) := fun k ↦ by
-    have hae : (fun x ↦ u k x - w x) =ᵐ[volume] (v k - w : Lp ℂ 2 (volume : Measure V)) := by
-      filter_upwards [hu k, Lp.coeFn_sub (v k) w] with x h1 h2
-      rw [h1, h2, Pi.sub_apply]
-    calc ∫⁻ x in s, ‖u k x - w x‖ₑ = eLpNorm (fun x ↦ u k x - w x) 1 (volume.restrict s) :=
-          (eLpNorm_one_eq_lintegral_eNorm
-            ((Lp.aestronglyMeasurable (v k - w)).congr hae.symm).restrict).symm
-      _ ≤ eLpNorm (fun x ↦ u k x - w x) 2 (volume.restrict s) *
-            volume.restrict s Set.univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / (2 : ℝ≥0∞).toReal) :=
-          eLpNorm_le_eLpNorm_mul_rpow_measure_univ (by norm_num)
-            ((Lp.aestronglyMeasurable (v k - w)).congr hae.symm).restrict
-      _ ≤ eLpNorm (fun x ↦ u k x - w x) 2 volume * volume s ^ (1 / 2 : ℝ) := by
-          rw [Measure.restrict_apply_univ]
-          norm_num
-          gcongr
-          exact Measure.restrict_le_self
-      _ = ‖v k - w‖ₑ * volume s ^ (1 / 2 : ℝ) := by rw [eLpNorm_congr_ae hae, Lp.eNorm_def]
+  have hle (g : Lp ℂ 2 (volume : Measure V)) :
+      ∫⁻ x in s, ‖g x‖ₑ ≤ ‖g‖ₑ * volume s ^ (1 / 2 : ℝ) := by
+    have hg := (Lp.aestronglyMeasurable g).restrict (s := s)
+    rw [← eLpNorm_one_eq_lintegral_eNorm hg, Lp.eNorm_def]
+    refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ (q := 2) (by norm_num) hg).trans ?_
+    rw [Measure.restrict_apply_univ]
+    norm_num
+    gcongr
+    exact Measure.restrict_le_self
   have h0 : Tendsto (fun k ↦ ‖v k - w‖ₑ * volume s ^ (1 / 2 : ℝ)) atTop (𝓝 0) := by
-    have hv' : Tendsto (fun k ↦ edist (v k) w) atTop (𝓝 0) := tendsto_iff_edist_tendsto_0.1 hv
-    have := ENNReal.Tendsto.mul_const hv'
+    simpa [eDist_eq_eNorm_sub] using ENNReal.Tendsto.mul_const (tendsto_iff_edist_tendsto_0.1 hv)
       (Or.inr (ENNReal.rpow_ne_top_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) hs))
-    simpa [eDist_eq_eNorm_sub] using this
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ bot_le) hle
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ bot_le) fun k ↦
+    (lintegral_congr_ae (ae_restrict_of_ae ?_)).trans_le (hle (v k - w))
+  filter_upwards [hu k, Lp.coeFn_sub (v k) w] with x h1 h2
+  rw [h1, h2, Pi.sub_apply]
+
+/-- A function `g ∈ Lᵖ`, `1 ≤ p < ∞`, with `|g| ≤ M` is the limit in `Lᵖ` of integrable functions
+with the same bound. -/
+theorem exists_seq_integrable_tendsto_Lp {α E : Type*} [MeasurableSpace α] {μ : Measure α}
+    [NormedAddCommGroup E] {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp' : p ≠ ⊤) (g : Lp E p μ) {M : ℝ}
+    (hM : ∀ᵐ x ∂μ, ‖g x‖ ≤ M) : ∃ u : ℕ → Lp E p μ, (∀ k, Integrable (u k) μ) ∧
+      (∀ k, ∀ᵐ x ∂μ, ‖u k x‖ ≤ M) ∧ Tendsto u atTop (𝓝 g) := by
+  choose S hSm hSfin hS using fun k : ℕ ↦ (Lp.memLp g).exists_eLpNorm_indicator_compl_lt hp'
+    (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (α := ℝ) (n := k))).ne'
+  have hmem (k : ℕ) := (Lp.memLp g).indicator (hSm k).nullMeasurableSet
+  refine ⟨fun k ↦ (hmem k).toLp _, fun k ↦ ?_, fun k ↦ ?_, ?_⟩
+  · have := isFiniteMeasure_restrict.2 (hSfin k).ne
+    exact (IntegrableOn.integrable_indicator (((Lp.memLp g).restrict (S k)).integrable hp.out)
+      (hSm k)).congr (hmem k).coeFn_toLp.symm
+  · filter_upwards [hM, (hmem k).coeFn_toLp] with x hx h1
+    rw [h1]
+    exact (norm_indicator_le_norm_self _ _).trans hx
+  · refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _) (fun k ↦ ?_)
+      tendsto_one_div_add_atTop_nhds_zero_nat)
+    have hae : ((hmem k).toLp _ - g : Lp E p μ) =ᵐ[μ] -((S k)ᶜ.indicator g) := by
+      filter_upwards [Lp.coeFn_sub ((hmem k).toLp _) g, (hmem k).coeFn_toLp] with x h1 h2
+      rw [h1, Pi.sub_apply, h2, Set.indicator_compl]
+      simp
+    rw [Lp.norm_def, eLpNorm_congr_ae hae, eLpNorm_neg]
+    exact (ENNReal.toReal_lt_of_lt_ofReal (hS k)).le
 
 end General
 
@@ -196,78 +214,41 @@ theorem seminorm_riesz_le (hn : 0 < n) (j : Fin n) :
   obtain ⟨B, hB1, hB⟩ := norm_truncRiesz_le hη j
   obtain ⟨C, hC, hCZ⟩ := seminorm_conv_le hn A B
   refine ⟨C, hC, fun g M hM ↦ ?_⟩
-  have hM0 : 0 ≤ M := by
-    obtain ⟨x, hx⟩ := hM.exists
-    exact (norm_nonneg _).trans hx
   -- the cutoff parameters `ε_k = 1/(k+1) → 0⁺`
-  set ε : ℕ → ℝ := fun k ↦ 1 / ((k : ℝ) + 1) with hεdef
+  set ε : ℕ → ℝ := fun k ↦ 1 / ((k : ℝ) + 1)
   have hε : ∀ k, 0 < ε k := fun k ↦ by positivity
   have hεlim : Tendsto ε atTop (𝓝[>] 0) :=
     tendsto_nhdsWithin_iff.2 ⟨tendsto_one_div_add_atTop_nhds_zero_nat, Eventually.of_forall hε⟩
-  -- truncations `g_k = 1_{S_k} g` with `‖g − g_k‖₂ < ε_k`
-  have htail : ∀ k : ℕ, ∃ S, MeasurableSet S ∧ volume S < ⊤ ∧
-      eLpNorm (Sᶜ.indicator (g : EuclideanSpace ℝ (Fin n) → ℂ)) 2 volume < ENNReal.ofReal (ε k) :=
-    fun k ↦ (Lp.memLp g).exists_eLpNorm_indicator_compl_lt (by norm_num)
-      (ENNReal.ofReal_pos.2 (hε k)).ne'
-  choose S hSm hSfin hStail using htail
-  set gk : ℕ → EuclideanSpace ℝ (Fin n) → ℂ := fun k ↦ (S k).indicator g with hgkdef
-  have hgk_int : ∀ k, Integrable (gk k) := fun k ↦ by
-    have := isFiniteMeasure_restrict.2 (hSfin k).ne
-    exact IntegrableOn.integrable_indicator
-      (((Lp.memLp g).restrict (S k)).integrable one_le_two) (hSm k)
-  have hgk_bd : ∀ k, ∀ᵐ x, ‖gk k x‖ ≤ M := fun k ↦ by
-    filter_upwards [hM] with x hx
-    by_cases hxS : x ∈ S k
-    · simpa [hgkdef, Set.indicator_of_mem hxS] using hx
-    · simpa [hgkdef, Set.indicator_of_notMem hxS] using hM0
-  have hgk_mem : ∀ k, MemLp (gk k) 2 volume :=
-    fun k ↦ (Lp.memLp g).indicator (hSm k).nullMeasurableSet
-  set gL : ℕ → Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
-    fun k ↦ (hgk_mem k).toLp (gk k)
-  have hgL_sub : ∀ k, ‖gL k - g‖ ≤ ε k := fun k ↦ by
-    have hae : ((gL k - g : Lp ℂ 2 volume) : EuclideanSpace ℝ (Fin n) → ℂ) =ᵐ[volume]
-        -((S k)ᶜ.indicator (g : EuclideanSpace ℝ (Fin n) → ℂ)) := by
-      filter_upwards [Lp.coeFn_sub (gL k) g, (hgk_mem k).coeFn_toLp] with x h1 h2
-      rw [h1, Pi.sub_apply, h2, Set.indicator_compl]
-      simp [hgkdef]
-    rw [Lp.norm_def, eLpNorm_congr_ae hae, eLpNorm_neg]
-    exact (ENNReal.toReal_lt_of_lt_ofReal (hStail k)).le
+  obtain ⟨gL, hgi, hgb, hgL⟩ := exists_seq_integrable_tendsto_Lp ENNReal.ofNat_ne_top g hM
   -- the approximating symbols and operators
   let s : ℕ → BoundedSymbol (EuclideanSpace ℝ (Fin n)) := fun k ↦
     ⟨truncRiesz η j (ε k), (contDiff_truncRiesz hη j (hε k)).continuous.measurable, B, hB (ε k)⟩
   have hsint : ∀ k, Integrable (s k).m := fun k ↦ integrable_truncRiesz hη j (hε k)
-  set u : ℕ → EuclideanSpace ℝ (Fin n) → ℂ := fun k ↦ conv (𝓕⁻ (s k).m) (gk k)
+  set u : ℕ → EuclideanSpace ℝ (Fin n) → ℂ := fun k ↦ conv (𝓕⁻ (s k).m) (gL k)
   have hu_bd : ∀ k, seminorm (u k) ≤ ENNReal.ofReal (C * M) := fun k ↦
-    (hCZ _ (hsint k) (hB _) (hA _ (hε k)).1 (hA _ (hε k)).2 (gk k) M (hgk_int k) (hgk_bd k)).2
-  have hu_ae : ∀ k, u k =ᵐ[volume] (multiplier (s k) (gL k) : EuclideanSpace ℝ (Fin n) → ℂ) :=
-    fun k ↦ by
-      have h := conv_ae_eq_multiplier (s k) (hsint k) (gL k)
-        ((hgk_int k).congr (hgk_mem k).coeFn_toLp.symm)
-      rwa [conv_congr_right (hgk_mem k).coeFn_toLp] at h
+    (hCZ _ (hsint k) (hB _) (hA _ (hε k)).1 (hA _ (hε k)).2 (gL k) M (hgi k) (hgb k)).2
+  have hu_ae (k : ℕ) := conv_ae_eq_multiplier (s k) (hsint k) (gL k) (hgi k)
   -- `L²` convergence of the approximants to `R_j g`
   have h1 : Tendsto (fun k ↦ multiplier (s k) g) atTop (𝓝 (riesz j g)) :=
     tendsto_multiplier s (rieszSymbol j) (fun k ξ ↦ hB _ ξ)
       (fun ξ ↦ (tendsto_truncRiesz hη j ξ).comp hεlim) g
   have h2 : Tendsto (fun k ↦ multiplier (s k) (gL k) - multiplier (s k) g) atTop (𝓝 0) := by
-    refine squeeze_zero_norm (a := fun k ↦ B * ε k) (fun k ↦ ?_) ?_
+    refine squeeze_zero_norm (a := fun k ↦ B * ‖gL k - g‖) (fun k ↦ ?_) ?_
     · rw [← multiplier_sub]
-      exact (norm_multiplier_le _ _).trans (mul_le_mul_of_nonneg_left (hgL_sub k) (by linarith))
-    · simpa [hεdef] using (tendsto_one_div_add_atTop_nhds_zero_nat.const_mul B)
+      exact norm_multiplier_le _ _
+    · simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hgL).const_mul B
   have hlim : Tendsto (fun k ↦ multiplier (s k) (gL k)) atTop (𝓝 (riesz j g)) := by
     simpa using h2.add h1
   -- lower semicontinuity of the BMO seminorm
-  have hcube := fun c r (hr : 0 < r) (_ : cube c r ⊆ Set.univ) ↦
-    tendsto_setLIntegral_of_tendsto_Lp hlim hu_ae
-      (s := cube c r) (by rw [volume_cube c hr.le]; exact ENNReal.ofReal_ne_top)
-  have hL2cube : ∀ (w : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))) (c) (r : ℝ), 0 < r →
-      IntegrableOn (w : EuclideanSpace ℝ (Fin n) → ℂ) (cube c r) := fun w c r hr ↦ by
-    have : IsFiniteMeasure (volume.restrict (cube c r)) :=
-      ⟨by rw [Measure.restrict_apply_univ, volume_cube c hr.le]; exact ENNReal.ofReal_lt_top⟩
+  have hL2cube (w : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))) (c) (r : ℝ) :
+      IntegrableOn (w : EuclideanSpace ℝ (Fin n) → ℂ) (cube c r) := by
+    have := isFiniteMeasure_restrict.2 (volume_cube_ne_top c r)
     exact ((Lp.memLp w).restrict _).integrable one_le_two
   calc seminorm (riesz j g : EuclideanSpace ℝ (Fin n) → ℂ)
       ≤ liminf (fun k ↦ seminorm (u k)) atTop :=
-        seminormOn_le_liminf (fun c r hr _ ↦ hL2cube _ c r hr)
-          (fun k c r hr _ ↦ (hL2cube _ c r hr).congr_fun_ae ((hu_ae k).symm.restrict)) hcube
+        seminormOn_le_liminf (fun c r _ _ ↦ hL2cube _ c r)
+          (fun k c r _ _ ↦ (hL2cube _ c r).congr_fun_ae ((hu_ae k).symm.restrict))
+          fun c r _ _ ↦ tendsto_setLIntegral_of_tendsto_Lp hlim hu_ae (volume_cube_ne_top c r)
     _ ≤ ENNReal.ofReal (C * M) := liminf_le_of_frequently_le' (Frequently.of_forall hu_bd)
 
 /-- **Riesz transforms map `L² ∩ L^∞` into BMO**: `‖R_j f‖_BMO ≤ C(n) ‖f‖_∞`. -/

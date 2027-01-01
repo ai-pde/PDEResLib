@@ -111,64 +111,33 @@ theorem bilinCLM_isCoercive_of_drift_potential (P : ParabolicCoeffs d) {M θ Mb 
     (hc : ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))), c₀ ≤ P.c x)
     (hkey : Mb ^ 2 < 4 * θ * c₀) :
     IsCoercive (bilinCLM (Ω := Ω) P hM) := by
-  have hMa := hM.1
-  have hMc := hM.2.2
   have hθ : 0 < θ := hell.1
   have hc₀ : 0 < c₀ := by
-    by_contra h
-    push Not at h
-    have : 4 * θ * c₀ ≤ 0 := by nlinarith
+    by_contra! h
     nlinarith [sq_nonneg Mb]
-  -- the weight `s ∈ (0,1)` with `Mb² ≤ 4 (θs)(c₀s)`
-  set r := Mb ^ 2 / (4 * θ * c₀) with hr
-  have h4 : (0 : ℝ) < 4 * θ * c₀ := by positivity
-  have hr0 : 0 ≤ r := div_nonneg (sq_nonneg _) h4.le
-  have hr1 : r < 1 := (div_lt_one h4).mpr hkey
-  set s := (r + 1) / 2 with hs
-  have hs0 : 0 < s := by positivity
-  have hs1 : s < 1 := by linarith
-  have hsr : r ≤ s ^ 2 := by nlinarith [sq_nonneg (r - 1)]
-  have hMb2 : Mb ^ 2 ≤ 4 * (θ * s) * (c₀ * s) := by
-    have hMb_eq : Mb ^ 2 = r * (4 * θ * c₀) := by
-      rw [hr]; field_simp
-    rw [hMb_eq]
-    have := mul_le_mul_of_nonneg_right hsr h4.le
-    nlinarith
+  -- the weight `s ∈ (0, 1)`, `s² = Mb² / (4 θ c₀)`, so that `Mb² = 4 (θ s) (c₀ s)`
+  set s := √(Mb ^ 2 / (4 * θ * c₀)) with hs
+  have hs2 : s ^ 2 = Mb ^ 2 / (4 * θ * c₀) := Real.sq_sqrt (by positivity)
+  have hs0 : 0 ≤ s := Real.sqrt_nonneg _
+  have hs1 : s < 1 := (Real.sqrt_lt' one_pos).2 (by rwa [one_pow, div_lt_one (by positivity)])
+  have hMb2 : Mb ^ 2 = 4 * (θ * s) * (c₀ * s) := by
+    rw [show 4 * (θ * s) * (c₀ * s) = 4 * θ * c₀ * s ^ 2 by ring, hs2]
+    field_simp
   refine ⟨(1 - s) * min θ c₀, mul_pos (by linarith) (lt_min hθ hc₀), fun u ↦ ?_⟩
-  have huf : MemLp (u.val : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
-    Lp.memLp u.val.toLp
-  have hIC : Integrable (fun x ↦ P.c x * u.val x * u.val x) (volume.restrict Ω) :=
-    coeff_integrable P.c P.cMeasurable.aestronglyMeasurable hMc _ _ huf huf
-  -- gradient part `T` and `L²` part `L` of the `H¹` norm
-  set T := ∑ i : Fin d, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 with hT
-  set L := ‖u.val.toLp‖ ^ 2 with hL
-  have hsplitN : ‖u‖ ^ 2 = L + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
-  have hgrad := parabilinform_principal_lower_norm P hell hMa u
-  -- drift part: `−(θs T + c₀s L) ≤ ∫ Σ bᵢ ∂ᵢu u`
-  have hdrift := neg_le_integral_drift P hM hb (by positivity : (0 : ℝ) ≤ θ * s)
-    (by positivity : (0 : ℝ) ≤ c₀ * s) hMb2 u
-  -- potential part: `c₀ L ≤ ∫ c u u`
-  have hpot : c₀ * L ≤ ∫ x in Ω, P.c x * u.val x * u.val x := by
-    rw [hL, norm_sq_eq_integral_mul_self, ← integral_const_mul]
-    refine integral_mono_ae ((huf.integrable_mul huf).const_mul c₀) hIC ?_
-    filter_upwards [hc] with x hx
-    have hsq : 0 ≤ u.val x * u.val x := mul_self_nonneg _
-    calc c₀ * (u.val x * u.val x) ≤ P.c x * (u.val x * u.val x) := mul_le_mul_of_nonneg_right hx hsq
-      _ = P.c x * u.val x * u.val x := by ring
-  -- combine
-  have hT0 : 0 ≤ T := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
-  have hL0 : 0 ≤ L := sq_nonneg _
-  have hmθ : min θ c₀ * T ≤ θ * T := mul_le_mul_of_nonneg_right (min_le_left _ _) hT0
-  have hmc : min θ c₀ * L ≤ c₀ * L := mul_le_mul_of_nonneg_right (min_le_right _ _) hL0
-  have h1s : 0 ≤ 1 - s := by linarith
-  calc (1 - s) * min θ c₀ * ‖u‖ * ‖u‖ = (1 - s) * (min θ c₀ * (L + T)) := by
-        rw [mul_assoc ((1 - s) * min θ c₀), ← sq, hsplitN]; ring
-    _ ≤ (1 - s) * (θ * T + c₀ * L) :=
-        mul_le_mul_of_nonneg_left (by linarith) h1s
-    _ = θ * T - θ * s * T + (c₀ * L - c₀ * s * L) := by ring
+  set T := ∑ i, ‖u.val.partialDerivLp i le_rfl‖ ^ 2
+  have hT : 0 ≤ T := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+  have hsplit : ‖u‖ ^ 2 = ‖u.val.toLp‖ ^ 2 + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
+  calc (1 - s) * min θ c₀ * ‖u‖ * ‖u‖
+      = (1 - s) * (min θ c₀ * ‖u.val.toLp‖ ^ 2 + min θ c₀ * T) := by
+        rw [mul_assoc, ← sq, hsplit]; ring
+    _ ≤ (1 - s) * (c₀ * ‖u.val.toLp‖ ^ 2 + θ * T) := by
+        gcongr
+        exacts [min_le_right _ _, min_le_left _ _]
     _ ≤ bilinCLM (Ω := Ω) P hM u u := by
         rw [bilinCLM_apply, parabilinform_eq_add P hM]
-        linarith [hgrad, hdrift, hpot]
+        linarith [parabilinform_principal_lower_norm P hell hM.1 u,
+          neg_le_integral_drift P hM hb (by positivity) (by positivity) hMb2.le u,
+          mul_norm_toLp_sq_le_integral_potential P hM hc u]
 
 /-- **Existence and uniqueness with drift and positive potential** (Poincaré-free): for bounded,
 uniformly elliptic `P` with `Σᵢ bᵢ² ≤ Mb²`, `c ≥ c₀` a.e. on `Ω` and `Mb² < 4θc₀`, the problem

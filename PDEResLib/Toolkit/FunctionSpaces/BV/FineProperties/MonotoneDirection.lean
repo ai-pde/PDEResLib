@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 import Mathlib.Analysis.Distribution.TestFunction
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Pointwise.Mollification
 
 /-!
 # Functions which are monotone in one direction in the sense of distributions
@@ -62,6 +63,26 @@ private theorem fderiv_convolution_eq [NormedSpace ℝ E] [FiniteDimensional ℝ
   · rw [indicator_of_notMem hy, indicator_of_notMem hy]
     simp
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- If `∫_Ω u ∂_w φ ≤ 0` for all nonnegative test functions `φ`, then the derivative of a
+mollification of `u` in the direction `w` is nonnegative at the points far from the boundary. -/
+private theorem fderiv_normed_convolution_nonneg [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {u : E → ℝ} (hu : IntegrableOn u Ω μ) {w : E}
+    (h : ∀ φ : 𝓓(Ω, ℝ), (∀ y, 0 ≤ φ y) → ∫ y in Ω, fderiv ℝ φ y w * u y ∂μ ≤ 0)
+    [HasContDiffBump E] (φ : ContDiffBump (0 : E)) {z : E} (hz : closedBall z φ.rOut ⊆ Ω) :
+    0 ≤ fderiv ℝ (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] (Ω : Set E).indicator u) z w := by
+  have hsupp : tsupport (fun y ↦ φ.normed μ (z - y)) ⊆ closedBall z φ.rOut := by
+    refine closure_minimal (fun y hy ↦ ?_) isClosed_closedBall
+    have h1 : z - y ∈ Function.support (φ.normed μ) := hy
+    rw [φ.support_normed_eq, mem_ball_zero_iff] at h1
+    rw [mem_closedBall, dist_comm, dist_eq_norm]
+    exact h1.le
+  let ψ : 𝓓(Ω, ℝ) := ⟨fun y ↦ φ.normed μ (z - y),
+    φ.contDiff_normed.comp (contDiff_const.sub contDiff_id),
+    (isCompact_closedBall z _).of_isClosed_subset (isClosed_tsupport _) hsupp, hsupp.trans hz⟩
+  rw [(fderiv_convolution_eq hu φ.contDiff_normed φ.hasCompactSupport_normed z w).2, neg_nonneg]
+  exact h ψ fun y ↦ φ.nonneg_normed _
+
 /-- **Monotonicity in one direction**: let `Ω` be convex and suppose that `∫_Ω u ∂_w φ ≤ 0` for all
 nonnegative test functions `φ` and all `w` with `⟪w, ν⟫ ≥ 0`. Then there is a set `N` of measure
 zero with `u z ≤ u z'` whenever `z, z' ∈ Ω \ N` and `⟪z, ν⟫ ≤ ⟪z', ν⟫`. -/
@@ -72,20 +93,11 @@ theorem exists_ae_monotone_inner (hΩ : Convex ℝ (Ω : Set E)) {u : E → ℝ}
       u z ≤ u z' := by
   have hU : Integrable ((Ω : Set E).indicator u) μ :=
     (integrable_indicator_iff Ω.isOpen.measurableSet).2 hu
-  let φ : ℕ → ContDiffBump (0 : E) := fun k ↦
-    ⟨1 / (2 * (k + 1)), 1 / (k + 1), by positivity, by
-      rw [div_lt_div_iff₀ (by positivity) (by positivity)]
-      linarith⟩
-  have hφ : Tendsto (fun k ↦ (φ k).rOut) atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
-  have hK : ∀ᶠ k in atTop, (φ k).rOut ≤ 2 * (φ k).rIn := .of_forall fun k ↦ by
-    change 1 / ((k : ℝ) + 1) ≤ 2 * (1 / (2 * (k + 1)))
-    refine le_of_eq ?_
-    field_simp
-  have hae := ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable (μ := μ) hφ hK
-    hU.locallyIntegrable
+  have hae := (ae_restrict_iff' Ω.isOpen.measurableSet).1
+    (ae_tendsto_bumpOfRadius_convolution (hU.locallyIntegrable.locallyIntegrableOn Ω))
   refine ⟨_, ae_iff.1 hae, fun z hz z' hz' hzz ↦ ?_⟩
-  have hz1 := not_not.1 hz.2
-  have hz1' := not_not.1 hz'.2
+  have hz1 := not_not.1 hz.2 hz.1
+  have hz1' := not_not.1 hz'.2 hz'.1
   rw [indicator_of_mem hz.1] at hz1
   rw [indicator_of_mem hz'.1] at hz1'
   refine le_of_tendsto_of_tendsto hz1 hz1' ?_
@@ -95,30 +107,19 @@ theorem exists_ae_monotone_inner (hΩ : Convex ℝ (Ω : Set E)) {u : E → ℝ}
     exact isCompact_Icc.image (by fun_prop)
   obtain ⟨δ, hδ, hsub⟩ := hseg.exists_cthickening_subset_open Ω.isOpen
     (hΩ.segment_subset hz.1 hz'.1)
-  filter_upwards [hφ.eventually_lt_const hδ] with k hk
-  set ρ := (φ k).normed μ
-  have hρ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ρ := (φ k).contDiff_normed
-  have hρc : HasCompactSupport ρ := (φ k).hasCompactSupport_normed
+  filter_upwards [(tendsto_bumpOfRadius_one_div_rOut E).eventually_lt_const hδ] with k hk
+  set φ := bumpOfRadius E (1 / ((k : ℝ) + 1))
+  set ρ := φ.normed μ
+  have hρ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ρ := φ.contDiff_normed
+  have hρc : HasCompactSupport ρ := φ.hasCompactSupport_normed
   set g := ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] (Ω : Set E).indicator u
   -- the derivative along the segment
   have hder (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
       0 ≤ fderiv ℝ g (z + t • (z' - z)) (z' - z) := by
-    set y₀ := z + t • (z' - z)
-    have hy₀ : y₀ ∈ segment ℝ z z' := by
-      rw [segment_eq_image']
-      exact ⟨t, ht, rfl⟩
-    have hsupp : tsupport (fun y ↦ ρ (y₀ - y)) ⊆ closedBall y₀ (φ k).rOut := by
-      refine closure_minimal (fun y hy ↦ ?_) isClosed_closedBall
-      have h1 : y₀ - y ∈ Function.support ρ := hy
-      rw [(φ k).support_normed_eq, mem_ball_zero_iff] at h1
-      rw [mem_closedBall, dist_comm, dist_eq_norm]
-      exact h1.le
-    let ψ : 𝓓(Ω, ℝ) := ⟨fun y ↦ ρ (y₀ - y), hρ.comp (contDiff_const.sub contDiff_id),
-      (isCompact_closedBall y₀ _).of_isClosed_subset (isClosed_tsupport _) hsupp,
-      hsupp.trans ((closedBall_subset_closedBall hk.le).trans
-        ((closedBall_subset_cthickening hy₀ δ).trans hsub))⟩
-    rw [(fderiv_convolution_eq hu hρ hρc y₀ (z' - z)).2, neg_nonneg]
-    exact h (z' - z) (by rw [inner_sub_left]; linarith) ψ fun y ↦ (φ k).nonneg_normed _
+    have hy₀ : z + t • (z' - z) ∈ segment ℝ z z' := segment_eq_image' ℝ z z' ▸ ⟨t, ht, rfl⟩
+    exact fderiv_normed_convolution_nonneg hu (h (z' - z) (by rw [inner_sub_left]; linarith)) φ
+      ((closedBall_subset_closedBall hk.le).trans
+        ((closedBall_subset_cthickening hy₀ δ).trans hsub))
   have hd (t : ℝ) : HasDerivAt (fun t : ℝ ↦ g (z + t • (z' - z)))
       (fderiv ℝ g (z + t • (z' - z)) (z' - z)) t := by
     have h1 : HasDerivAt (fun t : ℝ ↦ z + t • (z' - z)) (z' - z) t := by

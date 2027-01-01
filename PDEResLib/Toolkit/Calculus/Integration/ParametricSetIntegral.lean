@@ -10,6 +10,8 @@ compact set containing the integration set `K` (of finite `μ`-measure) and `I` 
   `f' x τ` on `(t − δ, t + δ)` for `x ∈ K` and `f'` is jointly continuous on
   `K' × [t − δ, t + δ]`, then `τ ↦ ∫_K f(x, τ) dμ` has derivative `∫_K f'(x, t) dμ` at `t`
   (differentiation under the integral sign, dominated by the sup of `|f'|` on the compact set);
+  `ParametricIntegral.hasDerivAt_setIntegral_of_continuousOn_of_isOpen` is the form for an open
+  time set;
 * `ParametricIntegral.continuousOn_setIntegral_of_continuousOn`: `τ ↦ ∫_K f(x, τ) dμ` is
   continuous on `I` (dominated convergence).
 
@@ -63,6 +65,22 @@ theorem hasDerivAt_setIntegral_of_continuousOn (hK' : IsCompact K') (hKK' : K �
       filter_upwards [ae_restrict_mem hKm] with x hx τ hτ
       exact hderiv x hx τ hτ)
   exact key.2
+
+/-- **Differentiation under the integral sign on an open time set**: if `f` and `f'` are jointly
+continuous on `K' × I` with `K'` compact, `K ⊆ K'` of finite measure and `I` open, and
+`∂_τ f(x, τ) = f'(x, τ)` for `x ∈ K` and `τ ∈ I`, then `d/dt ∫_K f(x, t) dμ = ∫_K f'(x, t) dμ` for
+every `t ∈ I`. -/
+theorem hasDerivAt_setIntegral_of_continuousOn_of_isOpen (hK' : IsCompact K') (hKK' : K ⊆ K')
+    (hKm : MeasurableSet K) (hμK : μ K ≠ ∞) {f f' : X → ℝ → ℝ} {I : Set ℝ} (hI : IsOpen I)
+    (hcont : ContinuousOn (fun p : X × ℝ ↦ f p.1 p.2) (K' ×ˢ I))
+    (hcont' : ContinuousOn (fun p : X × ℝ ↦ f' p.1 p.2) (K' ×ˢ I))
+    (hderiv : ∀ x ∈ K, ∀ τ ∈ I, HasDerivAt (f x) (f' x τ) τ) {t : ℝ} (ht : t ∈ I) :
+    HasDerivAt (fun τ ↦ ∫ x in K, f x τ ∂μ) (∫ x in K, f' x t ∂μ) t := by
+  obtain ⟨δ, hδ, hsub⟩ := Metric.nhds_basis_closedBall.mem_iff.1 (hI.mem_nhds ht)
+  rw [Real.closedBall_eq_Icc] at hsub
+  exact hasDerivAt_setIntegral_of_continuousOn hK' hKK' hKm hμK hδ
+    (hcont.mono (prod_mono_right hsub)) (hcont'.mono (prod_mono_right hsub))
+    fun x hx τ hτ ↦ hderiv x hx τ (hsub (Ioo_subset_Icc_self hτ))
 
 /-- **Continuity of a parameter integral** over a set of finite measure inside a compact set on
 which the integrand is jointly continuous. -/

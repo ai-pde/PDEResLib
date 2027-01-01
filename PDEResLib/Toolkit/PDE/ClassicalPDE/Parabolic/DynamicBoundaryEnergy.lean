@@ -28,8 +28,8 @@ dynamic-boundary problem are unique** (`IsDynamicBCHeatSolution.eq_zero`).
 ## Contents
 
 * Parameter integrals over compact sets (finite measure, jointly continuous integrands):
-  `ParametricIntegral.hasDerivAt_setIntegral_of_continuousOn` (differentiation under the
-  integral), `ParametricIntegral.continuousOn_setIntegral_of_continuousOn`
+  `ParametricIntegral.hasDerivAt_setIntegral_of_continuousOn_of_isOpen` (differentiation under
+  the integral), `ParametricIntegral.continuousOn_setIntegral_of_continuousOn`
   (`Calculus/Integration/ParametricSetIntegral.lean`).
 * Grönwall: `Gronwall.le_mul_exp_of_hasDerivAt_le` (`PDE.Methods.ODEMethods.GronwallInequalities`).
 * `setIntegral_mul_trace_fderiv_smul_gradient_eq` —
@@ -47,9 +47,10 @@ by an explicit function `wt` with `HasDerivAt (w x) (wt x t) t`, joint continuit
 
 open MeasureTheory Set Bornology Filter Topology
 open scoped RealInnerProductSpace ENNReal
-open ParametricIntegral (hasDerivAt_setIntegral_of_continuousOn
+open ParametricIntegral (hasDerivAt_setIntegral_of_continuousOn_of_isOpen
   continuousOn_setIntegral_of_continuousOn)
 open Elliptic (integrableOn_of_continuousOn_closure)
+open PDEResLib.Laplace (contDiffOn_gradient)
 
 namespace Parabolic
 
@@ -57,13 +58,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {Ω : Set E}
 
 /-! ### 3. Weighted Green identity and a closure lemma -/
-
-omit [MeasurableSpace E] [BorelSpace E] in
-/-- The gradient field of a `C²` function is `C¹`. -/
-private theorem contDiffOn_gradient {O : Set E} (hO : IsOpen O) {u : E → ℝ}
-    (hu : ContDiffOn ℝ 2 u O) : ContDiffOn ℝ 1 (fun y ↦ gradient u y) O :=
-  ((InnerProductSpace.toDual ℝ E).symm.toContinuousLinearEquiv.contDiff.comp_contDiffOn
-    (hu.fderiv_of_isOpen hO (m := 1) (by norm_num)) :)
 
 omit [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The divergence `tr (DF)` of a `C¹` field is continuous. -/
@@ -203,6 +197,31 @@ lemma energy_continuousOn (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
         ((hw.cont.mono (prod_mono_right hIcc)).pow 2))
   exact (h1.add h2) t ⟨mem_Ici.mp ht, by linarith⟩
 
+/-- The interior–boundary energy has derivative `∫_Ω 2 w w_t + ∫_{∂Ω} a (2 w w_t) dS`. -/
+private theorem hasDerivAt_energy_aux (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
+    (hC1 : PDEResLib.HasCkBoundary 1 Ω) (ha : ContinuousOn a (closure Ω))
+    (hw : IsDynamicBCHeatSolution Ω O a b w wt) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (energy a w Ω) ((∫ x in Ω, 2 * w x t * wt x t) +
+      ∫ x, a x * (2 * w x t * wt x t) ∂PDEResLib.boundaryMeasure Ω) t := by
+  have hwc : ContinuousOn (fun p : E × ℝ ↦ w p.1 p.2) (closure Ω ×ˢ Ioi 0) :=
+    hw.cont.mono (prod_mono_right Ioi_subset_Ici_self)
+  have hwwt : ContinuousOn (fun p : E × ℝ ↦ 2 * w p.1 p.2 * wt p.1 p.2) (closure Ω ×ˢ Ioi 0) :=
+    (continuousOn_const.fun_mul hwc).fun_mul hw.cont_t
+  have hac : ContinuousOn (fun p : E × ℝ ↦ a p.1) (closure Ω ×ˢ Ioi 0) :=
+    ha.comp continuousOn_fst fun p hp ↦ hp.1
+  have hd {x : E} (hx : x ∈ closure Ω) {τ : ℝ} (hτ : 0 < τ) :
+      HasDerivAt (fun τ ↦ w x τ ^ 2) (2 * w x τ * wt x τ) τ := by
+    simpa using (hw.deriv_t x hx τ hτ).fun_pow 2
+  exact (hasDerivAt_setIntegral_of_continuousOn_of_isOpen (f := fun x τ ↦ w x τ ^ 2)
+      (f' := fun x τ ↦ 2 * w x τ * wt x τ) hb.isCompact_closure subset_closure hΩ
+      hb.measure_lt_top.ne isOpen_Ioi (hwc.fun_pow 2) hwwt
+      (fun x hx τ hτ ↦ hd (subset_closure hx) hτ) ht).add
+    (hasDerivAt_setIntegral_of_continuousOn_of_isOpen (f := fun x τ ↦ a x * w x τ ^ 2)
+      (f' := fun x τ ↦ a x * (2 * w x τ * wt x τ)) hb.isCompact_closure frontier_subset_closure
+      isClosed_frontier.measurableSet (frontier_lt_top hC1 hb).ne isOpen_Ioi
+      (hac.fun_mul (hwc.fun_pow 2)) (hac.fun_mul hwwt)
+      (fun x hx τ hτ ↦ (hd (frontier_subset_closure hx) hτ).const_mul (a x)) ht)
+
 /-- **Energy identity.** For `t > 0`,
 `E'(t) = −2∫_Ω a‖∇w‖² − 2∫_Ω b w² − 2∫_{∂Ω} a w² dS`. -/
 theorem hasDerivAt_energy (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
@@ -214,68 +233,37 @@ theorem hasDerivAt_energy (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
       (-2 * (∫ x in Ω, a x * ‖gradient (fun y ↦ w y t) x‖ ^ 2)
         - 2 * (∫ x in Ω, b x * w x t ^ 2)
         - 2 * ∫ x, a x * w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω) t := by
-  have hcl : IsCompact (closure Ω) := hb.isCompact_closure
-  have hI : Icc (t - t / 2) (t + t / 2) ⊆ Ioi 0 := fun τ hτ ↦ by
-    simp only [mem_Ioi]; linarith [hτ.1]
-  have hwc : ContinuousOn (fun p : E × ℝ ↦ w p.1 p.2)
-      (closure Ω ×ˢ Icc (t - t / 2) (t + t / 2)) :=
-    hw.cont.mono (prod_mono_right (hI.trans Ioi_subset_Ici_self))
-  have hwwt : ContinuousOn (fun p : E × ℝ ↦ 2 * w p.1 p.2 * wt p.1 p.2)
-      (closure Ω ×ˢ Icc (t - t / 2) (t + t / 2)) :=
-    (continuousOn_const.mul hwc).mul (hw.cont_t.mono (prod_mono_right hI))
-  have hac : ContinuousOn (fun p : E × ℝ ↦ a p.1)
-      (closure Ω ×ˢ Icc (t - t / 2) (t + t / 2)) :=
-    (ha.continuousOn.mono hΩO).comp continuousOn_fst fun p hp ↦ hp.1
-  -- ## Step 1: differentiate under both integrals
-  have hd1 : HasDerivAt (fun τ ↦ ∫ x in Ω, w x τ ^ 2) (∫ x in Ω, 2 * w x t * wt x t) t :=
-    hasDerivAt_setIntegral_of_continuousOn (f := fun x τ ↦ w x τ ^ 2)
-      (f' := fun x τ ↦ 2 * w x τ * wt x τ) hcl subset_closure hΩ
-      hb.measure_lt_top.ne (half_pos ht) (hwc.pow 2) hwwt fun x hx τ hτ ↦ by
-        simpa using (hw.deriv_t x (subset_closure hx) τ (hI (Ioo_subset_Icc_self hτ))).fun_pow 2
-  have hd2 : HasDerivAt (fun τ ↦ ∫ x, a x * w x τ ^ 2 ∂PDEResLib.boundaryMeasure Ω)
-      (∫ x, a x * (2 * w x t * wt x t) ∂PDEResLib.boundaryMeasure Ω) t :=
-    hasDerivAt_setIntegral_of_continuousOn (f := fun x τ ↦ a x * w x τ ^ 2)
-      (f' := fun x τ ↦ a x * (2 * w x τ * wt x τ)) hcl frontier_subset_closure
-      isClosed_frontier.measurableSet (frontier_lt_top hC1 hb).ne (half_pos ht)
-      (hac.mul (hwc.pow 2)) (hac.mul hwwt) fun x hx τ hτ ↦ by
-        simpa using ((hw.deriv_t x (frontier_subset_closure hx) τ
-          (hI (Ioo_subset_Icc_self hτ))).fun_pow 2).const_mul (a x)
-  refine (hd1.add hd2).congr_deriv ?_
-  -- ## Step 2: identify the derivative via the equation and the boundary condition
-  set W : E → ℝ := fun y ↦ w y t with hW
-  have hWc2 : ContDiffOn ℝ 2 W O := hw.slice t ht
-  have hF : ContDiffOn ℝ 1 (fun y ↦ a y • gradient W y) O := ha.smul (contDiffOn_gradient hO hWc2)
+  refine (hasDerivAt_energy_aux hΩ hb hC1 (ha.continuousOn.mono hΩO) hw ht).congr_deriv ?_
+  have hWc2 := hw.slice t ht
   have hG := setIntegral_mul_trace_fderiv_smul_gradient_eq hΩ hb hC1 hO hΩO ha hWc2
-  have hWcl : ContinuousOn W (closure Ω) := hw.slice_continuousOn ht.le
-  have hWfr : ContinuousOn W (frontier Ω) := hWcl.mono frontier_subset_closure
-  have hafr : ContinuousOn a (frontier Ω) := (ha.continuousOn.mono hΩO).mono frontier_subset_closure
+  have hWcl := hw.slice_continuousOn ht.le
+  have hWfr := hWcl.mono frontier_subset_closure
+  have hafr := ha.continuousOn.mono (frontier_subset_closure.trans hΩO)
   -- interior: `∫ 2 w wt = 2 ∫ w div(a∇w) - 2 ∫ b w²`
   have hint1 : ∫ x in Ω, 2 * w x t * wt x t
-      = 2 * (∫ x in Ω, W x *
-          LinearMap.trace ℝ E (fderiv ℝ (fun y ↦ a y • gradient W y) x : E →ₗ[ℝ] E)) -
-        2 * ∫ x in Ω, b x * W x ^ 2 := by
-    rw [← integral_const_mul, ← integral_const_mul]
-    refine Eq.trans ?_ (integral_sub
-      ((integrableOn_of_continuousOn_closure hb hΩO
-        (hWc2.continuousOn.mul (continuousOn_trace_fderiv hO hF))).const_mul 2)
-      ((integrableOn_of_continuousOn_closure hb subset_rfl (hbc.mul (hWcl.pow 2))).const_mul 2))
+      = 2 * (∫ x in Ω, w x t * LinearMap.trace ℝ E
+          (fderiv ℝ (fun y ↦ a y • gradient (fun y ↦ w y t) y) x : E →ₗ[ℝ] E)) -
+        2 * ∫ x in Ω, b x * w x t ^ 2 := by
+    rw [← integral_const_mul, ← integral_const_mul, ← integral_sub
+      ((integrableOn_of_continuousOn_closure hb hΩO (hWc2.continuousOn.fun_mul
+        (continuousOn_trace_fderiv hO (ha.fun_smul (contDiffOn_gradient hO hWc2))))).const_mul 2)
+      ((integrableOn_of_continuousOn_closure hb subset_rfl
+        (hbc.fun_mul (hWcl.fun_pow 2))).const_mul 2)]
     exact setIntegral_congr_fun hΩ fun x hx ↦ by
-      simp only [hW]
       linear_combination (2 * w x t) * hw.pde x hx t ht
   -- boundary: `∫ a (2 w wt) = -2 ∫ a w ⟪∇w, ν⟫ - 2 ∫ a w²`
-  have hLip := hC1.hasLipschitzBoundary le_rfl
+  have hint {f : E → ℝ} (hf : ContinuousOn f (frontier Ω)) :
+      Integrable f (PDEResLib.boundaryMeasure Ω) :=
+    memLp_one_iff_integrable.1 ((hC1.hasLipschitzBoundary le_rfl).memLp_boundaryMeasure hb hf 1)
   have hint2 : ∫ x, a x * (2 * w x t * wt x t) ∂PDEResLib.boundaryMeasure Ω
-      = -2 * (∫ x, a x * W x * ⟪gradient W x, PDEResLib.outwardNormal Ω x⟫
-          ∂PDEResLib.boundaryMeasure Ω) - 2 * ∫ x, a x * W x ^ 2 ∂PDEResLib.boundaryMeasure Ω := by
-    have hintC : Integrable (fun x ↦ a x * (2 * w x t * wt x t)) (PDEResLib.boundaryMeasure Ω) :=
-      memLp_one_iff_integrable.1 (hLip.memLp_boundaryMeasure hb (hafr.mul ((continuousOn_const.mul
-        hWfr).mul ((hw.slice_t_continuousOn ht).mono frontier_subset_closure))) 1)
-    have hintD : Integrable (fun x ↦ 2 * (a x * W x ^ 2)) (PDEResLib.boundaryMeasure Ω) :=
-      (memLp_one_iff_integrable.1
-        (hLip.memLp_boundaryMeasure hb (hafr.mul (hWfr.pow 2)) 1)).const_mul 2
-    rw [eq_sub_iff_add_eq, ← integral_const_mul, ← integral_const_mul, ← integral_add hintC hintD]
+      = -2 * (∫ x, a x * w x t * ⟪gradient (fun y ↦ w y t) x, PDEResLib.outwardNormal Ω x⟫
+          ∂PDEResLib.boundaryMeasure Ω) -
+        2 * ∫ x, a x * w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω := by
+    rw [eq_sub_iff_add_eq, ← integral_const_mul, ← integral_const_mul, ← integral_add
+      (hint (hafr.fun_mul ((continuousOn_const.fun_mul hWfr).fun_mul
+        ((hw.slice_t_continuousOn ht).mono frontier_subset_closure))))
+      ((hint (hafr.fun_mul (hWfr.fun_pow 2))).const_mul 2)]
     exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ by
-      simp only [hW]
       linear_combination (2 * a x * w x t) * hw.bc x hx t ht
   linarith
 

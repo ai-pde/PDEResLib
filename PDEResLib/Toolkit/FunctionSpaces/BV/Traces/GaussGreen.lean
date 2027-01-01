@@ -113,10 +113,7 @@ theorem tendsto_integral_inner_gradDensity_of_tendsto_variation [CompleteSpace F
   wlog hM : 0 ≤ M generalizing M
   · exact this (fun x hx ↦ (hfM x hx).trans (le_max_left M 0)) (le_max_right M 0)
   -- the variations are bounded from some index on
-  obtain ⟨R, hR⟩ : ∃ R : ℝ, variation μ Ω u < ENNReal.ofReal R :=
-    ⟨(variation μ Ω u).toReal + 1, by
-      conv_lhs => rw [← ENNReal.ofReal_toReal hu.2.ne]
-      exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 (lt_add_one _)⟩
+  obtain ⟨R, -, hR, -⟩ := ENNReal.lt_iff_exists_real_btwn.1 hu.2
   obtain ⟨N, hN⟩ := eventually_atTop.1 (hv.eventually_lt_const hR)
   have htight : BoundaryTight μ Ω atTop w := boundaryTight_of_tendsto_variation hw hu h hv
   have htu : BoundaryTight μ Ω (atTop : Filter ℕ) fun _ ↦ u :=
@@ -179,6 +176,34 @@ private theorem exists_bound_of_continuous (hb : IsBounded (Ω : Set E)) {G : Ty
   · filter_upwards [ae_mem_frontier_boundaryMeasure] with x hx
     exact (hM x (frontier_subset_closure hx)).trans (le_max_left _ _)
 
+/-- The boundary integral `∫ ⟪T, Φ ν⟫` in terms of the components of the normal. -/
+private theorem HasCkBoundary.integral_inner_eval_outwardNormal_eq_sum
+    (hΩ : HasCkBoundary 1 (Ω : Set E)) (hb : IsBounded (Ω : Set E)) {ι : Type*} [Fintype ι]
+    (b : OrthonormalBasis ι ℝ E) {T : E → F} (hT : Integrable T (boundaryMeasure (Ω : Set E)))
+    {Φ : E → HSHom E F} (hΦ : Continuous Φ) :
+    ∫ x, ⟪T x, HSHom.eval (outwardNormal (Ω : Set E) x) (Φ x)⟫ ∂boundaryMeasure (Ω : Set E) =
+      ∑ i, ∫ x, ⟪b i, outwardNormal (Ω : Set E) x⟫ • ⟪T x, HSHom.eval (b i) (Φ x)⟫
+        ∂boundaryMeasure (Ω : Set E) := by
+  have hi (i) : Integrable (fun x ↦ ⟪b i, outwardNormal (Ω : Set E) x⟫ •
+      ⟪T x, HSHom.eval (b i) (Φ x)⟫) (boundaryMeasure (Ω : Set E)) := by
+    have hg : Continuous fun x ↦ HSHom.eval (b i) (Φ x) :=
+      (HSHom.eval (b i) : HSHom E F →L[ℝ] F).continuous.comp hΦ
+    obtain ⟨M, -, -, -, hM⟩ := exists_bound_of_continuous hb hg
+    have hνm : AEStronglyMeasurable (fun x ↦ ⟪b i, outwardNormal (Ω : Set E) x⟫)
+        (boundaryMeasure (Ω : Set E)) := aestronglyMeasurable_const.inner
+      (hΩ.measurable_outwardNormal le_rfl).aestronglyMeasurable
+    refine (integrable_inner_of_norm_le hT hg.aestronglyMeasurable hM).bdd_smul 1 hνm
+      (.of_forall fun x ↦ ?_)
+    refine (norm_inner_le_norm _ _).trans ?_
+    rw [b.norm_eq_one, one_mul]
+    exact norm_outwardNormal_le_one x
+  rw [← integral_finsetSum _ fun i _ ↦ hi i]
+  refine integral_congr_ae (.of_forall fun x ↦ ?_)
+  dsimp only
+  conv_lhs => rw [← b.sum_repr' (outwardNormal (Ω : Set E) x), HSHom.eval_sum, inner_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [HSHom.eval_smul, real_inner_smul_right, smul_eq_mul]
+
 /-- The Gauss–Green formula for `w ∈ W^{1,1}(Ω; F)` and a field `Φ` of class `C¹`. -/
 theorem HasCkBoundary.setIntegral_inner_fieldDiv_eq (hΩ : HasCkBoundary 1 (Ω : Set E))
     (hb : IsBounded (Ω : Set E)) (w : WkpSpace volume Ω 1 1 F) {Φ : E → HSHom E F}
@@ -197,24 +222,10 @@ theorem HasCkBoundary.setIntegral_inner_fieldDiv_eq (hΩ : HasCkBoundary 1 (Ω :
   have hDi : Integrable (weakFDeriv volume Ω w) (volume.restrict (Ω : Set E)) :=
     (L1.integrable_coeFn (WkpSpace.fderivLpCLM volume Ω 1 F le_rfl w)).congr
       (WkpSpace.coeFn_fderivLpCLM le_rfl w)
-  have hTi : Integrable (trace volume Ω 1 F w) (boundaryMeasure (Ω : Set E)) :=
-    L1.integrable_coeFn _
-  -- integrability of the three families of integrands
   have hi {f g : E → F} (hf : Integrable f (volume.restrict (Ω : Set E))) (hg : Continuous g) :
       Integrable (fun x ↦ ⟪f x, g x⟫) (volume.restrict (Ω : Set E)) := by
     obtain ⟨M, -, -, hM, -⟩ := exists_bound_of_continuous hb hg
     exact integrable_inner_of_norm_le hf hg.aestronglyMeasurable hM
-  have hi3 (i) : Integrable (fun x ↦ ⟪b i, outwardNormal (Ω : Set E) x⟫ •
-      ⟪trace volume Ω 1 F w x, HSHom.eval (b i) (Φ x)⟫) (boundaryMeasure (Ω : Set E)) := by
-    obtain ⟨M, -, -, -, hM⟩ := exists_bound_of_continuous hb (hg i).continuous
-    have hνm : AEStronglyMeasurable (fun x ↦ ⟪b i, outwardNormal (Ω : Set E) x⟫)
-        (boundaryMeasure (Ω : Set E)) := aestronglyMeasurable_const.inner
-      (hΩ.measurable_outwardNormal le_rfl).aestronglyMeasurable
-    refine (integrable_inner_of_norm_le hTi (hg i).continuous.aestronglyMeasurable hM).bdd_smul 1
-      hνm (.of_forall fun x ↦ ?_)
-    refine (norm_inner_le_norm _ _).trans ?_
-    rw [b.norm_eq_one, one_mul]
-    exact norm_outwardNormal_le_one x
   have key (i) := hΩ.setIntegral_bilinear_weakFDeriv_field_eq hb (p := 1) ENNReal.one_ne_top
     (innerSL ℝ : F →L[ℝ] F →L[ℝ] ℝ) isOpen_univ (subset_univ _) (hg i).contDiffOn
     (contDiffOn_const (c := b i)) w
@@ -235,16 +246,8 @@ theorem HasCkBoundary.setIntegral_inner_fieldDiv_eq (hΩ : HasCkBoundary 1 (Ω :
     dsimp only
     rw [HSHom.inner_eq_sum b]
     simp only [HSHom.eval_ofCLM]
-  have e3 : ∫ x, ⟪trace volume Ω 1 F w x, HSHom.eval (outwardNormal (Ω : Set E) x) (Φ x)⟫
-      ∂boundaryMeasure (Ω : Set E) = ∑ i, ∫ x, ⟪b i, outwardNormal (Ω : Set E) x⟫ •
-        ⟪trace volume Ω 1 F w x, HSHom.eval (b i) (Φ x)⟫ ∂boundaryMeasure (Ω : Set E) := by
-    rw [← integral_finsetSum _ fun i _ ↦ hi3 i]
-    refine integral_congr_ae (.of_forall fun x ↦ ?_)
-    dsimp only
-    conv_lhs => rw [← b.sum_repr' (outwardNormal (Ω : Set E) x), HSHom.eval_sum, inner_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [HSHom.eval_smul, real_inner_smul_right, smul_eq_mul]
-  rw [e1, e2, e3, ← Finset.sum_sub_distrib]
+  rw [e1, e2, hΩ.integral_inner_eval_outwardNormal_eq_sum hb b (L1.integrable_coeFn _)
+    hΦ.continuous, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   have key' : ∫ x in Ω, ⟪weakFDeriv volume Ω w x (b i), HSHom.eval (b i) (Φ x)⟫ =
       ∫ x, ⟪b i, outwardNormal (Ω : Set E) x⟫ •

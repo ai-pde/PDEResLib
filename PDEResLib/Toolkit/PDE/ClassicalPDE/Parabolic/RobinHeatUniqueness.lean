@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Neumann.NeumannEnergy
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.DynamicBoundaryEnergy
 
 /-!
@@ -28,7 +29,7 @@ initial–boundary value problem are unique**.
 
 open MeasureTheory Set Bornology Filter Topology
 open scoped RealInnerProductSpace ENNReal Laplacian
-open ParametricIntegral (hasDerivAt_setIntegral_of_continuousOn
+open ParametricIntegral (hasDerivAt_setIntegral_of_continuousOn_of_isOpen
   continuousOn_setIntegral_of_continuousOn)
 open Elliptic (integrableOn_of_continuousOn_closure)
 
@@ -45,26 +46,13 @@ theorem integral_mul_laplacian_of_robin (hΩ : MeasurableSet Ω) (hb : IsBounded
     (hRobin : ∀ x ∈ frontier Ω, ⟪gradient v x, PDEResLib.outwardNormal Ω x⟫ = -(β * v x)) :
     ∫ x in Ω, v x * Δ v x =
       -(∫ x in Ω, ‖gradient v x‖ ^ 2) - β * ∫ x, v x ^ 2 ∂PDEResLib.boundaryMeasure Ω := by
-  have hG := hC1.setIntegral_mul_laplacian_add_inner_gradient_eq hb hO hΩO (hv.of_le one_le_two) hv
-  have hgv : ContinuousOn (gradient v) O :=
-    (InnerProductSpace.toDual ℝ E).symm.continuous.comp_continuousOn
-      (hv.continuousOn_fderiv_of_isOpen hO (by norm_num))
   have hR : ∫ x, v x * ⟪gradient v x, PDEResLib.outwardNormal Ω x⟫ ∂PDEResLib.boundaryMeasure Ω
       = -(β * ∫ x, v x ^ 2 ∂PDEResLib.boundaryMeasure Ω) := by
     rw [← integral_const_mul, ← integral_neg]
     refine setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ ?_
     rw [hRobin x hx]
     ring
-  have hlapC : ContinuousOn (Δ v) O := hv.continuousOn_laplacian hO
-  have hint1 : IntegrableOn (fun x ↦ v x * Δ v x) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO (hv.continuousOn.mul hlapC)
-  have hint2 : IntegrableOn (fun x ↦ ⟪gradient v x, gradient v x⟫) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO
-      (hgv.inner hgv)
-  rw [integral_add hint1 hint2, hR] at hG
-  have hnorm : ∫ x in Ω, ⟪gradient v x, gradient v x⟫ = ∫ x in Ω, ‖gradient v x‖ ^ 2 :=
-    setIntegral_congr_fun hΩ fun x _ ↦ real_inner_self_eq_norm_sq _
-  linarith
+  linarith [Elliptic.Neumann.energy_identity hΩ hb hC1 hO hΩO hv]
 
 /-! ### Time-dependent potentials `q = q(x,t)` -/
 
@@ -90,57 +78,32 @@ theorem heat_energy_dissipation_robin_potential_t (hΩ : MeasurableSet Ω) (hb :
       (-2 * (∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
         2 * β * (∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω) -
           2 * ∫ x in Ω, q x t * w x t ^ 2) t := by
-  -- Step 0: compact neighbourhood window
-  set δ : ℝ := min (t / 2) ((T - t) / 2) with hδ
-  have hδpos : 0 < δ := lt_min (by linarith [ht.1]) (by linarith [ht.2])
-  have hwin : Icc (t - δ) (t + δ) ⊆ Ioo 0 T := fun τ hτ ↦
-    ⟨by linarith [hτ.1, min_le_left (t / 2) ((T - t) / 2)],
-     by linarith [hτ.2, min_le_right (t / 2) ((T - t) / 2)]⟩
-  have hK' : IsCompact (closure Ω) :=
-    Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure
-  -- Step 1: differentiation under the integral
-  have hqcont : ContinuousOn (fun p : E × ℝ ↦ q p.1 p.2 * w p.1 p.2)
-      (closure Ω ×ˢ Ioo 0 T) := hq.fun_mul hw_cont
-  have hd := hasDerivAt_setIntegral_of_continuousOn (μ := volume) (K := Ω) (K' := closure Ω)
-    hK' subset_closure hΩ hb.measure_lt_top.ne
+  have hd := hasDerivAt_setIntegral_of_continuousOn_of_isOpen (μ := volume)
     (f := fun x τ ↦ w x τ ^ 2)
-    (f' := fun x τ ↦ 2 * w x τ * (Δ (fun y ↦ w y τ) x - q x τ * w x τ))
-    hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
-    ((continuousOn_const.fun_mul (hw_cont.mono (prod_mono_right hwin))).fun_mul
-      ((hlap_cont.mono (prod_mono_right hwin)).fun_sub (hqcont.mono (prod_mono_right hwin))))
+    (f' := fun x τ ↦ 2 * w x τ * (Δ (fun y ↦ w y τ) x - q x τ * w x τ)) hb.isCompact_closure
+    subset_closure hΩ hb.measure_lt_top.ne isOpen_Ioo (hw_cont.fun_pow 2)
+    ((continuousOn_const.fun_mul hw_cont).fun_mul (hlap_cont.fun_sub (hq.fun_mul hw_cont)))
     (fun x hx τ hτ ↦ by
-      have h := (hheat x hx τ (hwin (Ioo_subset_Icc_self hτ))).fun_pow 2
-      simpa using h)
-  -- Step 2: split the derivative integral into the Green part and the potential part
-  have hval : ∫ x in Ω, 2 * w x t * (Δ (fun y ↦ w y t) x - q x t * w x t) =
-      -2 * (∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
-        2 * β * (∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω) -
-          2 * ∫ x in Ω, q x t * w x t ^ 2 := by
-    have hlapC : ContinuousOn (Δ (fun y ↦ w y t)) O :=
-      (hw_slice t ht).continuousOn_laplacian hO
-    have hint_a : IntegrableOn (fun x ↦ w x t * Δ (fun y ↦ w y t) x) Ω :=
-      integrableOn_of_continuousOn_closure hb hΩO ((hw_slice t ht).continuousOn.fun_mul hlapC)
-    have hWcl : ContinuousOn (fun y ↦ w y t) (closure Ω) :=
-      hw_cont.comp (continuousOn_id.prodMk continuousOn_const) (fun x hx ↦ ⟨hx, ht⟩)
-    have hQcl : ContinuousOn (fun y ↦ q y t) (closure Ω) :=
-      hq.comp (continuousOn_id.prodMk continuousOn_const) (fun x hx ↦ ⟨hx, ht⟩)
-    have hint_b : IntegrableOn (fun x ↦ q x t * w x t ^ 2) Ω :=
-      integrableOn_of_continuousOn_closure hb subset_rfl (hQcl.fun_mul (hWcl.fun_pow 2))
-    have hGreen : ∫ x in Ω, w x t * Δ (fun y ↦ w y t) x =
-        -(∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
-          β * ∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω :=
-      integral_mul_laplacian_of_robin hΩ hb hC1 hO hΩO (hw_slice t ht)
-        (fun x hx ↦ hbc x hx t ht)
-    have hsplit : ∀ x ∈ Ω,
-        2 * w x t * (Δ (fun y ↦ w y t) x - q x t * w x t) =
-          2 * (w x t * Δ (fun y ↦ w y t) x) - 2 * (q x t * w x t ^ 2) := by
-      intro x _; ring
-    rw [setIntegral_congr_fun hΩ hsplit,
-      integral_sub (hint_a.const_mul 2) (hint_b.const_mul 2),
-      integral_const_mul, integral_const_mul, hGreen]
-    ring
-  rw [hval] at hd
-  exact hd
+      have h := (hheat x hx τ hτ).fun_pow 2
+      simpa using h) ht
+  refine hd.congr_deriv ?_
+  have hslice : ContinuousOn (fun x : E ↦ (x, t)) (closure Ω) :=
+    continuousOn_id.prodMk continuousOn_const
+  have hint_a : IntegrableOn (fun x ↦ w x t * Δ (fun y ↦ w y t) x) Ω :=
+    integrableOn_of_continuousOn_closure hb hΩO
+      ((hw_slice t ht).continuousOn.fun_mul ((hw_slice t ht).continuousOn_laplacian hO))
+  have hint_b : IntegrableOn (fun x ↦ q x t * w x t ^ 2) Ω :=
+    integrableOn_of_continuousOn_closure hb subset_rfl
+      ((hq.fun_mul (hw_cont.fun_pow 2)).comp hslice fun x hx ↦ ⟨hx, ht⟩ :)
+  have hGreen := integral_mul_laplacian_of_robin hΩ hb hC1 hO hΩO (hw_slice t ht)
+    fun x hx ↦ hbc x hx t ht
+  calc ∫ x in Ω, 2 * w x t * (Δ (fun y ↦ w y t) x - q x t * w x t)
+      = ∫ x in Ω, (2 * (w x t * Δ (fun y ↦ w y t) x) - 2 * (q x t * w x t ^ 2)) :=
+        setIntegral_congr_fun hΩ fun x _ ↦ by ring
+    _ = _ := by
+        rw [integral_sub (hint_a.const_mul 2) (hint_b.const_mul 2), integral_const_mul,
+          integral_const_mul, hGreen]
+        ring
 
 /-- **Vanishing by the energy method**: let `w` be continuous on `closure Ω × [0,T]` with
 `w(·,0) = 0` in `Ω`. If the energy `E(t) = ∫_Ω w(·,t)²` has a derivative `E'(t) ≤ 0` at every

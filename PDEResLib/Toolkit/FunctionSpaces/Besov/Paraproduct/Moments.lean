@@ -295,67 +295,40 @@ theorem eLpNorm_commutator_le (φ : 𝓢(V, ℂ)) {a h : V → ℂ} {L : ℝ} (h
         (fun y ↦ a y * h y)) x - a x * ((φ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h) x)
         r volume ≤
       moment (φ : V → ℂ) * ENNReal.ofReal L * eLpNorm h r volume := by
-  have hL0 : 0 ≤ L := (norm_nonneg _).trans (hL 0)
-  set M : V → ℝ := fun t ↦ ‖t‖ * ‖φ t‖ with hM
-  set H : V → ℝ := fun y ↦ ‖h y‖ with hH
-  set MH := M ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] H with hMH
-  have hMm : MemLp M 1 volume :=
-    memLp_one_iff_integrable.mpr (by simpa using φ.integrable_pow_mul volume 1)
   have hah : MemLp (fun y ↦ a y * h y) r volume := ha'.fun_mul hh
   have hS : ∀ q : ℝ≥0∞, 1 ≤ q → MemLp (φ : V → ℂ) q volume :=
     fun q hq ↦ φ.memLp q (zero_lt_one.trans_le hq).ne' volume
-  have hae := YoungConvolution.ae_convolutionExistsAt_bilin volume
-    (ContinuousLinearMap.lsmul ℝ ℝ) (p := r) (r := 1) (q := r) Fact.out le_rfl
-    (by rw [inv_one, add_comm]) hMm hh.norm
-  have hlip : ∀ x t, ‖a (x - t) - a x‖ ≤ L * ‖t‖ := fun x t ↦ by
-    have := Convex.norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ) (s := Set.univ)
+  have hlip (x t : V) : ‖a (x - t) - a x‖ₑ ≤ ENNReal.ofReal L * ‖t‖ₑ := by
+    have h1 := Convex.norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ) (s := Set.univ)
       (fun z _ ↦ ha z) (fun z _ ↦ hL z) convex_univ (Set.mem_univ x) (Set.mem_univ (x - t))
-    simpa using this
-  have hpt : ∀ᵐ x ∂volume, ‖((φ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume]
-        (fun y ↦ a y * h y)) x - a x * ((φ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h) x‖
-        ≤ ‖(L • MH) x‖ := by
-    filter_upwards [hae] with x hx
-    have h1 := integrable_mul_comp_sub hS hah x
-    have h2 := integrable_mul_comp_sub hS hh x
-    have hrepr : ((φ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (fun y ↦ a y * h y)) x -
-        a x * ((φ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h) x =
-        ∫ t, (φ t * (a (x - t) * h (x - t)) - a x * (φ t * h (x - t))) := by
-      simp only [convolution_def, ContinuousLinearMap.mul_apply']
-      rw [integral_sub h1 (h2.const_mul _), integral_const_mul]
-    have hconv : MH x = ∫ t, M t * H (x - t) := by
-      rw [hMH, convolution_def]
-      simp
-    have hnn : 0 ≤ MH x := hconv ▸ integral_nonneg fun t ↦ by positivity
-    have hxi : Integrable (fun t ↦ M t * H (x - t)) volume := by
-      simpa [ConvolutionExistsAt] using hx
-    rw [hrepr, Pi.smul_apply, smul_eq_mul, norm_mul, Real.norm_of_nonneg hL0,
-      Real.norm_of_nonneg hnn, hconv, ← integral_const_mul]
-    refine (norm_integral_le_integral_norm _).trans (integral_mono_of_nonneg
-      (ae_of_all _ fun t ↦ norm_nonneg _) (hxi.const_mul L) (ae_of_all _ fun t ↦ ?_))
-    have he : φ t * (a (x - t) * h (x - t)) - a x * (φ t * h (x - t)) =
-        φ t * (a (x - t) - a x) * h (x - t) := by ring
-    dsimp only
-    rw [he, norm_mul, norm_mul]
-    calc ‖φ t‖ * ‖a (x - t) - a x‖ * ‖h (x - t)‖ ≤ ‖φ t‖ * (L * ‖t‖) * ‖h (x - t)‖ := by
-          gcongr; exact hlip x t
-      _ = L * (M t * H (x - t)) := by rw [hM, hH]; ring
+    rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul ((norm_nonneg _).trans (hL 0))]
+    exact ENNReal.ofReal_le_ofReal (by simpa using h1)
+  have hmt : AEStronglyMeasurable (fun t : V ↦ ‖t‖ * ‖φ t‖) volume :=
+    (continuous_norm.mul φ.continuous.norm).aestronglyMeasurable
+  set K : V → ℝ≥0∞ := fun t ↦ ENNReal.ofReal L * ‖‖t‖ * ‖φ t‖‖ₑ with hKdef
+  have hK : AEMeasurable K volume := hmt.eNorm.const_mul _
+  have hpt (x : V) : ‖((φ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume]
+      (fun y ↦ a y * h y)) x - a x * ((φ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h) x‖ₑ ≤
+        ∫⁻ t, K t * ‖h (x - t)‖ₑ := by
+    simp only [convolution_def, ContinuousLinearMap.mul_apply']
+    rw [← integral_const_mul, ← integral_sub (integrable_mul_comp_sub hS hah x)
+      ((integrable_mul_comp_sub hS hh x).const_mul _)]
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun t ↦ ?_)
+    rw [show φ t * (a (x - t) * h (x - t)) - a x * (φ t * h (x - t)) =
+      φ t * (a (x - t) - a x) * h (x - t) by ring, eNorm_mul, eNorm_mul]
+    refine mul_le_mul_left ((mul_le_mul_right (hlip x t) _).trans_eq ?_) _
+    simp only [hKdef, eNorm_mul, eNorm_norm]
+    ring
   have hφm := φ.continuous.aestronglyMeasurable (μ := (volume : Measure V))
-  have hconv₁ := hφm.convolution (ContinuousLinearMap.mul ℂ ℂ) hah.aestronglyMeasurable
-  have hconv₂ := hφm.convolution (ContinuousLinearMap.mul ℂ ℂ) hh.aestronglyMeasurable
-  have hm : AEStronglyMeasurable (fun x ↦
-      ((φ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (fun y ↦ a y * h y)) x -
-        a x * ((φ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h) x) volume :=
-    hconv₁.sub (ha'.aestronglyMeasurable.mul hconv₂)
-  calc _ ≤ eLpNorm (L • MH) r volume := eLpNorm_mono_ae hm hpt
-    _ = ENNReal.ofReal L * eLpNorm MH r volume := by
-        rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal hL0]
-    _ ≤ ENNReal.ofReal L * (eLpNorm M 1 volume * eLpNorm H r volume) := by
-        gcongr
-        simpa only [ContinuousLinearMap.opENorm_lsmul, one_mul] using
-          YoungConvolution.eLpNorm_convolution_le_bilin_one_left volume
-            (ContinuousLinearMap.lsmul ℝ ℝ) hMm.aestronglyMeasurable hh.norm.aestronglyMeasurable
-            Fact.out
-    _ = _ := by rw [hH, eLpNorm_norm _ hh.aestronglyMeasurable, moment]; ring
+  refine (eLpNorm_mono_eNorm ((hφm.convolution (ContinuousLinearMap.mul ℂ ℂ)
+    hah.aestronglyMeasurable).sub (ha'.aestronglyMeasurable.mul (hφm.convolution
+      (ContinuousLinearMap.mul ℂ ℂ) hh.aestronglyMeasurable))) hpt).trans
+    ((eLpNorm_lintegral_mul_sub_le_of_inv_add_inv hK hh.aestronglyMeasurable.eNorm
+      (p := r) (r := 1) Fact.out le_rfl (by rw [inv_one, add_comm])).trans_eq ?_)
+  rw [eLpNorm_eNorm _ hh.aestronglyMeasurable, moment,
+    eLpNorm_one_eq_lintegral_eNorm hK.aestronglyMeasurable, eLpNorm_one_eq_lintegral_eNorm hmt,
+    mul_comm (∫⁻ t, _) (ENNReal.ofReal L), ← lintegral_const_mul'' _ hmt.eNorm]
+  rfl
 
 end MomentsAux
 

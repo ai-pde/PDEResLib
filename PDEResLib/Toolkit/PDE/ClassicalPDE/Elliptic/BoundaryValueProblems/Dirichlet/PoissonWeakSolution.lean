@@ -44,12 +44,6 @@ theorem dirichletForm_smul_left (c : ℝ) (u w : WkpSpace volume Ω 2 1 ℝ) :
     dirichletForm (c • u) w = c * dirichletForm u w := by
   rw [dirichletForm_comm, dirichletForm_smul_right, dirichletForm_comm]
 
-/-- `E(c • u) = c² E(u)`. -/
-theorem dirichletEnergy_smul (c : ℝ) (u : WkpSpace volume Ω 2 1 ℝ) :
-    dirichletEnergy (c • u) = c ^ 2 * dirichletEnergy u := by
-  rw [← dirichletForm_self, dirichletForm_smul_left, dirichletForm_smul_right,
-    dirichletForm_self]; ring
-
 /-- **Cauchy–Schwarz for the Dirichlet form**: `a(u,v)² ≤ E(u) E(v)`. -/
 theorem sq_dirichletForm_le (u v : WkpSpace volume Ω 2 1 ℝ) :
     dirichletForm u v ^ 2 ≤ dirichletEnergy u * dirichletEnergy v := by

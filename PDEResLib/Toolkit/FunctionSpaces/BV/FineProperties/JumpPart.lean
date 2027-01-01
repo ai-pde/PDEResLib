@@ -176,6 +176,36 @@ theorem hasProfile_of_tendsto_nhdsNE {w : ℝ → F}
     _ = ε := setLAverage_const (measure_closedBall_pos volume x hr.1).ne'
         measure_closedBall_lt_top.ne ε
 
+omit [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] in
+/-- The one-sided limits `a` from the right and `b` from the left give the step profile. -/
+theorem hasProfile_stepProfile_of_tendsto {a b : F} (ha : Tendsto u (𝓝[>] x) (𝓝 a))
+    (hb : Tendsto u (𝓝[<] x) (𝓝 b)) : HasProfile volume u x (stepProfile 1 a b) := by
+  refine hasProfile_of_tendsto_nhdsNE ?_
+  rw [← nhdsLT_sup_nhdsGT, tendsto_sup]
+  refine ⟨(tendsto_iff_norm_sub_tendsto_zero.1 hb).congr' ?_,
+    (tendsto_iff_norm_sub_tendsto_zero.1 ha).congr' ?_⟩
+  · filter_upwards [self_mem_nhdsWithin] with y hy
+    rw [stepProfile, ite_eq_right (by simpa using le_of_lt hy)]
+  · filter_upwards [self_mem_nhdsWithin] with y hy
+    rw [stepProfile, ite_eq_left (by simpa using hy)]
+
+omit [FiniteDimensional ℝ F] in
+/-- If `v z - v y = ∫_{(y, z]} g dm`, then `v` has the left limit `v x - ∫_{x} g dm` at `x`. -/
+theorem tendsto_nhdsLT_of_sub_eq_setIntegral {m : Measure ℝ} {g : ℝ → F} (hg : Integrable g m)
+    (hv : ∀ y z, y ≤ z → v z - v y = ∫ t in Ioc y z, g t ∂m) (x : ℝ) :
+    Tendsto v (𝓝[<] x) (𝓝 (v x - ∫ t in {x}, g t ∂m)) := by
+  have h1 : Tendsto (fun y ↦ ∫ z in Ioc y x, g z ∂m) (𝓝[<] x) (𝓝 (∫ t in {x}, g t ∂m)) := by
+    refine tendsto_setIntegral_of_eventually_mem_iff hg (fun _ ↦ measurableSet_Ioc)
+      (measurableSet_singleton x) (.of_forall fun z ↦ ?_)
+    rcases lt_trichotomy z x with hz | rfl | hz
+    · filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds hz)] with y hy
+      exact iff_of_false (fun h ↦ (lt_asymm h.1 hy).elim) hz.ne
+    · filter_upwards [self_mem_nhdsWithin] with y hy using iff_of_true ⟨hy, le_rfl⟩ rfl
+    · exact .of_forall fun y ↦ iff_of_false (fun h ↦ not_le.2 hz h.2) hz.ne'
+  refine (h1.const_sub (v x)).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with y hy
+  rw [← hv y x (le_of_lt hy), sub_sub_cancel]
+
 omit [FiniteDimensional ℝ F] in
 /-- The norm of a linear map on `ℝ` is the norm of its value at `1`. -/
 theorem HSHom.norm_eval_one (A : HSHom ℝ F) : ‖HSHom.eval 1 A‖ = ‖A‖ := by
@@ -217,29 +247,9 @@ theorem MemBV.exists_hasProfile_stepProfile (hu : MemBV volume Ω u) (hx : x ∈
       rw [← ofReal_norm (g x), h1, ENNReal.ofReal_one, mul_one, measureReal_def,
         Real.eNorm_eq_ofReal ENNReal.toReal_nonneg, ENNReal.ofReal_toReal (measure_ne_top _ _)]
   refine ⟨v x, v x - D, by rw [sub_sub_cancel, hD, hat], ?_⟩
-  have hright : Tendsto v (𝓝[>] x) (𝓝 (v x)) := (hvc x).tendsto.mono_left
-    (nhdsWithin_mono x Ioi_subset_Ici_self)
-  have hleft : Tendsto v (𝓝[<] x) (𝓝 (v x - D)) := by
-    have h1 : Tendsto (fun y ↦ ∫ z in Ioc y x, g z ∂m) (𝓝[<] x) (𝓝 D) := by
-      refine tendsto_setIntegral_of_eventually_mem_iff hg (fun _ ↦ measurableSet_Ioc)
-        (measurableSet_singleton x) (.of_forall fun z ↦ ?_)
-      rcases lt_trichotomy z x with hz | rfl | hz
-      · filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds hz)] with y hy
-        exact iff_of_false (fun h ↦ (lt_asymm h.1 hy).elim) hz.ne
-      · filter_upwards [self_mem_nhdsWithin] with y hy using iff_of_true ⟨hy, le_rfl⟩ rfl
-      · exact .of_forall fun y ↦ iff_of_false (fun h ↦ not_le.2 hz h.2) hz.ne'
-    refine (h1.const_sub (v x)).congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with y hy
-    rw [← hv y x (le_of_lt hy), sub_sub_cancel]
-  have hprof : HasProfile volume v x (stepProfile 1 (v x) (v x - D)) := by
-    refine hasProfile_of_tendsto_nhdsNE ?_
-    rw [← nhdsLT_sup_nhdsGT, tendsto_sup]
-    refine ⟨(tendsto_iff_norm_sub_tendsto_zero.1 hleft).congr' ?_,
-      (tendsto_iff_norm_sub_tendsto_zero.1 hright).congr' ?_⟩
-    · filter_upwards [self_mem_nhdsWithin] with y hy
-      rw [stepProfile, ite_eq_right (by simpa using le_of_lt hy)]
-    · filter_upwards [self_mem_nhdsWithin] with y hy
-      rw [stepProfile, ite_eq_left (by simpa using hy)]
+  have hprof : HasProfile volume v x (stepProfile 1 (v x) (v x - D)) :=
+    hasProfile_stepProfile_of_tendsto ((hvc x).tendsto.mono_left
+      (nhdsWithin_mono x Ioi_subset_Ici_self)) (tendsto_nhdsLT_of_sub_eq_setIntegral hg hv x)
   -- back to `u`
   have h1 : (B : Set ℝ).indicator v =ᵐ[volume] (B : Set ℝ).indicator u :=
     (ae_eq_restrict_iff_indicator_ae_eq B.isOpen.measurableSet).1 huv.symm

@@ -400,16 +400,45 @@ theorem exists_lintegral_sub_rigidMotion_le (c : E) {δ : ℝ} (hδ : 0 < δ) (D
 
 variable {Ω : Opens E} {u : E → E}
 
+/-- **Moving a mollification onto the test field**, for a field on `Ω` and a test field on `Ω_ε`:
+`∫_{Ω_ε} ⟪ρ ⋆ u, div Φ⟫ = ∫_Ω ⟪u, div (ρ ⋆ Φ)⟫`. -/
+theorem setIntegral_inner_normed_convolution_fieldDiv (hu : IntegrableOn u Ω μ)
+    (φ : ContDiffBump (0 : E)) (Φ : 𝓓(shrinkOpens Ω φ.rOut, HSHom E E)) :
+    ∫ x in shrinkOpens Ω φ.rOut,
+        ⟪(φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u) x, fieldDiv Φ x⟫ ∂μ =
+      ∫ x in Ω, ⟪u x, fieldDiv (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] Φ) x⟫ ∂μ := by
+  have hsub : cthickening φ.rOut (tsupport Φ) ⊆ Ω := by
+    rw [Φ.hasCompactSupport.isCompact.cthickening_eq_biUnion_closedBall φ.rOut_pos.le]
+    exact iUnion₂_subset fun x hx ↦ Φ.tsupport_subset hx
+  let Φ' : 𝓓(Ω, HSHom E E) := ⟨Φ, Φ.contDiff, Φ.hasCompactSupport,
+    Φ.tsupport_subset.trans (shrinkOpens_le φ.rOut_pos.le)⟩
+  have hmΩ : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
+  have h := integral_inner_normed_convolution_fieldDiv (μ := μ) φ
+    ((integrable_indicator_iff hmΩ).2 hu) Φ' hsub
+  calc
+    _ = ∫ x in shrinkOpens Ω φ.rOut, ⟪(φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ]
+        (Ω : Set E).indicator u) x, fieldDiv Φ x⟫ ∂μ :=
+      setIntegral_congr_fun (shrinkOpens Ω φ.rOut).isOpen.measurableSet fun x hx ↦ by
+        rw [convolution_eq_of_eqOn (ContinuousLinearMap.lsmul ℝ ℝ)
+          (support_normed_subset_closedBall φ) fun y hy ↦ (indicator_of_mem (hx hy) u).symm]
+    _ = _ := setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+      rw [← divTest_apply, image_eq_zero_of_notMem_tsupport fun h ↦
+        hx ((divTest Φ).tsupport_subset h), inner_zero_right]
+    _ = _ := h
+    _ = _ := by
+      rw [← integral_indicator hmΩ]
+      refine integral_congr_ae (.of_forall fun x ↦ ?_)
+      by_cases hx : x ∈ (Ω : Set E)
+      · simp only [indicator_of_mem hx]
+        rfl
+      · simp only [indicator_of_notMem hx, inner_zero_left]
+
 /-- **Mollification does not increase the strain**: `|E(ρ ⋆ u)|(Ω_ε) ≤ |Eu|(Ω)`. -/
 theorem strainVariation_normed_convolution_le (hu : IntegrableOn u Ω μ)
     (φ : ContDiffBump (0 : E)) :
     strainVariation μ (shrinkOpens Ω φ.rOut)
       (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u) ≤ strainVariation μ Ω u := by
-  have hmΩ : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   have hloc : LocallyIntegrableOn u Ω μ := hu.locallyIntegrableOn
-  set f := (Ω : Set E).indicator u
-  have hf : Integrable f μ := (integrable_indicator_iff hmΩ).2 hu
-  have hks := support_normed_subset_closedBall (μ := μ) φ
   have hw : LocallyIntegrableOn (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u)
       (shrinkOpens Ω φ.rOut) μ :=
     (contDiffOn_normed_convolution φ hloc).continuousOn.locallyIntegrableOn
@@ -432,31 +461,8 @@ theorem strainVariation_normed_convolution_le (hu : IntegrableOn u Ω μ)
     rw [ContinuousLinearMap.lsmul_apply, map_smul, hΦs]
   have hΨ1 : ∀ x, ‖Ψ x‖ ≤ 1 :=
     norm_normed_convolution_le_of_ae_le (μ := μ) φ (.of_forall hΦ1)
-  have h1 := (strainVariation_le_iff hloc).1 le_rfl Ψ hΨs hΨ1
-  have h2 := integral_inner_normed_convolution_fieldDiv (μ := μ) φ hf Φ' hsub
-  have h3 : ∫ x in shrinkOpens Ω φ.rOut,
-      ⟪(φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u) x, fieldDiv Φ x⟫ ∂μ =
-        ∫ x in Ω, ⟪u x, fieldDiv Ψ x⟫ ∂μ := by
-    rw [← integral_indicator hmΩ]
-    refine Eq.trans ?_ (h2.trans (integral_congr_ae (.of_forall fun x ↦ ?_)))
-    · rw [← integral_indicator (shrinkOpens Ω φ.rOut).isOpen.measurableSet]
-      refine integral_congr_ae (.of_forall fun x ↦ ?_)
-      by_cases hx : x ∈ (shrinkOpens Ω φ.rOut : Set E)
-      · dsimp only
-        rw [indicator_of_mem hx, convolution_eq_of_eqOn (ContinuousLinearMap.lsmul ℝ ℝ) hks
-          (g := f) fun y hy ↦ (indicator_of_mem (hx hy) u).symm]
-        rfl
-      · have h0 : fieldDiv Φ x = 0 := by
-          rw [← divTest_apply]
-          exact image_eq_zero_of_notMem_tsupport fun h ↦ hx ((divTest Φ).tsupport_subset h)
-        dsimp only
-        rw [indicator_of_notMem hx, show (fieldDiv Φ' x : E) = 0 from h0, inner_zero_right]
-    · dsimp only [f]
-      by_cases hx : x ∈ (Ω : Set E)
-      · rw [indicator_of_mem hx, indicator_of_mem hx]
-      · rw [indicator_of_notMem hx, indicator_of_notMem hx, inner_zero_left]
-  rw [h3]
-  exact h1
+  rw [setIntegral_inner_normed_convolution_fieldDiv hu]
+  exact (strainVariation_le_iff hloc).1 le_rfl Ψ hΨs hΨ1
 
 /-! ### Bounded sequences of rigid motions -/
 

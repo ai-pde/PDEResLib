@@ -39,46 +39,23 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 theorem fourier_smulLeft_fourierInv_apply (σ g : 𝓢(V, ℂ)) (y : V) :
     𝓕 (SchwartzMap.smulLeftCLM ℂ (σ : V → ℂ) (𝓕⁻ g)) y =
       ∫ x, g x * (𝓕⁻ σ : 𝓢(V, ℂ)) (x - y) := by
-  set K : 𝓢(V, ℂ) := 𝓕⁻ σ with hK
-  -- the integrand on `V × V` and its integrability
-  set G : V × V → ℂ := fun z ↦ Complex.exp (↑(2 * π * ⟪z.1, z.2 - y⟫) * Complex.I) * σ z.1 * g z.2
-    with hG
-  have hGint : Integrable G (volume.prod volume) := by
-    refine (σ.integrable.mul_prod g.integrable).mono ?_ (Filter.Eventually.of_forall fun z ↦ ?_)
-    · fun_prop
-    · simp only [hG, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, le_refl]
-  -- unfold the Fourier transforms
-  rw [SchwartzMap.fourier_coe, Real.fourier_eq']
-  have hinner : ∀ ξ, (SchwartzMap.smulLeftCLM ℂ (σ : V → ℂ) (𝓕⁻ g)) ξ =
-      σ ξ * ∫ x, Complex.exp (↑(2 * π * ⟪x, ξ⟫) * Complex.I) * g x := by
-    intro ξ
+  have h := VectorFourier.integral_fourierIntegral_smul_eq_flip (μ := volume) (ν := volume)
+    (L := -innerₗ V) (f := (g : V → ℂ)) (g := fun ξ ↦ Real.fourierChar (-⟪ξ, y⟫) • σ ξ)
+    Real.continuous_fourierChar ((continuous_inner (𝕜 := ℝ)).neg) g.integrable
+    ((Real.fourierIntegral_convergent_iff y).2 σ.integrable)
+  rw [SchwartzMap.fourier_coe, Real.fourier_eq]
+  refine Eq.trans (integral_congr_ae (.of_forall fun ξ ↦ ?_))
+    (h.trans (integral_congr_ae (.of_forall fun x ↦ ?_)))
+  · dsimp only
     rw [SchwartzMap.smulLeftCLM_apply_apply σ.hasTemperateGrowth, SchwartzMap.fourierInv_coe,
-      Real.fourierInv_eq', smul_eq_mul]
-    simp only [smul_eq_mul]
-  simp_rw [hinner, smul_eq_mul]
-  have hstep : ∀ ξ, Complex.exp (↑(-2 * π * ⟪ξ, y⟫) * Complex.I) *
-      (σ ξ * ∫ x, Complex.exp (↑(2 * π * ⟪x, ξ⟫) * Complex.I) * g x) = ∫ x, G (ξ, x) := by
-    intro ξ
-    rw [← integral_const_mul, ← integral_const_mul]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
-    simp only [hG]
-    have : Complex.exp (↑(-2 * π * ⟪ξ, y⟫) * Complex.I) *
-        Complex.exp (↑(2 * π * ⟪x, ξ⟫) * Complex.I) =
-          Complex.exp (↑(2 * π * ⟪ξ, x - y⟫) * Complex.I) := by
-      rw [← Complex.exp_add, inner_sub_right, real_inner_comm x ξ]
-      congr 1
-      push_cast
-      ring
-    rw [← this]
-    ring
-  simp_rw [hstep]
-  rw [integral_integral_swap (f := fun ξ x ↦ G (ξ, x)) hGint]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
-  simp only [hG]
-  rw [hK, SchwartzMap.fourierInv_coe, Real.fourierInv_eq', ← integral_const_mul]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun ξ ↦ ?_)
-  simp only [smul_eq_mul]
-  ring
+      smul_comm _ (Real.fourierChar _), smul_eq_mul, smul_eq_mul, mul_comm]
+    rfl
+  · dsimp only
+    rw [smul_eq_mul, SchwartzMap.fourierInv_coe, Real.fourierInv_eq]
+    refine congrArg (g x * ·) (integral_congr_ae (.of_forall fun ξ ↦ ?_))
+    dsimp only
+    rw [smul_smul, ← AddChar.map_add_eq_mul]
+    simp [inner_add_right, real_inner_comm ξ x, sub_eq_add_neg]
 
 variable {p : ℝ≥0∞} [hp : Fact (1 ≤ p)]
 

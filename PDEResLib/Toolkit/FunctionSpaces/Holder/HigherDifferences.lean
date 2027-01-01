@@ -84,6 +84,17 @@ private theorem norm_sub_lt_of_mem_ball {x₀ y y' : E} {a r : ℝ} (hy : y ∈ 
   rw [← dist_eq_norm]
   linarith [dist_triangle_right y y' x₀]
 
+/-- **Mixed second differences as a difference of pure ones**: with `v = (h + k) / 2` and
+`w = (h - k) / 2`, `u (y + h + k) - u (y + h) - u (y + k) + u y = Δ_v² u (y) - Δ_w² u (y + k)`. -/
+private theorem mixed_difference_eq_sub (u : E → ℝ) (y h k : E) :
+    u (y + h + k) - u (y + h) - u (y + k) + u y = Δ_[(1 / 2 : ℝ) • (h + k)]^[2] u y -
+      Δ_[(1 / 2 : ℝ) • (h - k)]^[2] u (y + k) := by
+  rw [fwdDiff_iter_two_apply, fwdDiff_iter_two_apply,
+    show y + (2 : ℝ) • (1 / 2 : ℝ) • (h + k) = y + h + k by module,
+    show y + k + (2 : ℝ) • (1 / 2 : ℝ) • (h - k) = y + h by module,
+    show y + k + (1 / 2 : ℝ) • (h - k) = y + (1 / 2 : ℝ) • (h + k) by module]
+  ring
+
 /-- The bound for mixed second differences if `‖h‖ ≤ ‖k‖`. -/
 private theorem abs_mixed_difference_le_of_norm_le {s N r : ℝ} (hs1 : 1 < s) (hs2 : s < 2)
     (hN : 0 ≤ N) {u : E → ℝ} {x₀ : E}
@@ -100,20 +111,13 @@ private theorem abs_mixed_difference_le_of_norm_le {s N r : ℝ} (hs1 : 1 < s) (
   have hyr : y ∈ ball x₀ r := ball_subset_ball (by linarith) hy
   set D : E → ℝ := fun h ↦ u (y + h + k) - u (y + h) - u (y + k) + u y with hD
   have hDA : ∀ h, ‖h‖ < 2 * ‖k‖ → |D h| ≤ 2 * N * (2 * ‖k‖) ^ s := fun h hh ↦ by
-    have e : D h = Δ_[(1 / 2 : ℝ) • (h + k)]^[2] u y -
-        Δ_[(1 / 2 : ℝ) • (h - k)]^[2] u (y + k) := by
-      rw [fwdDiff_iter_two_apply, fwdDiff_iter_two_apply,
-        show y + (2 : ℝ) • (1 / 2 : ℝ) • (h + k) = y + h + k by module,
-        show y + k + (2 : ℝ) • (1 / 2 : ℝ) • (h - k) = y + h by module,
-        show y + k + (1 / 2 : ℝ) • (h - k) = y + (1 / 2 : ℝ) • (h + k) by module]
-      ring
     have hb : ∀ v : E, ‖v‖ ≤ ‖h‖ + ‖k‖ → ∀ z ∈ ball x₀ r,
         |Δ_[(1 / 2 : ℝ) • v]^[2] u z| ≤ N * (2 * ‖k‖) ^ s := fun v hv z hz ↦ by
       have hn : ‖(1 / 2 : ℝ) • v‖ ≤ 2 * ‖k‖ := by
         rw [norm_smul, Real.norm_of_nonneg (by norm_num)]
         linarith
       exact (h2 _ (by linarith) z hz).trans (by gcongr)
-    rw [e]
+    rw [show D h = _ from mixed_difference_eq_sub u y h k]
     exact (abs_sub _ _).trans
       (by linarith [hb _ (norm_add_le h k) y hyr, hb _ (norm_sub_le h k) _ hyk])
   have hDB : ∀ h, ‖h‖ < 2 * ‖k‖ / 2 →

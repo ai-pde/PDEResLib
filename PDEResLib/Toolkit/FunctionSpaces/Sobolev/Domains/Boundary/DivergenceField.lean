@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Divergence
+import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Radial
 
 /-!
 # The divergence theorem for products with a vector field
@@ -45,30 +46,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 `tr (D∇u(x))` of the gradient is the Laplacian. -/
 theorem trace_fderiv_gradient_eq_laplacian {u : E → ℝ} {x : E} (hu : ContDiffAt ℝ 2 u x) :
     LinearMap.trace ℝ E (fderiv ℝ (gradient u) x : E →ₗ[ℝ] E) = Δ u x := by
-  set b := stdOrthonormalBasis ℝ E
-  have hd : DifferentiableAt ℝ (fderiv ℝ u) x :=
-    (hu.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
-  have hgrad : gradient u = fun y ↦ ∑ i, fderiv ℝ u y (b i) • b i := funext fun y ↦ by
-    conv_lhs => rw [← b.sum_repr' (gradient u y)]
-    simp
-  have hg : HasFDerivAt (gradient u)
-      (∑ i, ((fderiv ℝ (fderiv ℝ u) x).flip (b i)).smulRight (b i)) x := by
-    rw [hgrad]
-    exact HasFDerivAt.fun_sum fun i _ ↦
-      ((hd.hasFDerivAt.clm_apply (hasFDerivAt_const (b i) x)).smul_const (b i)).congr_fderiv
-        (by ext; simp)
-  rw [LinearMap.trace_eq_sum_inner _ b,
-    InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis u b, hg.fderiv]
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  simp only [FunLike.coe_sum, ContinuousLinearMap.coe_coe, Finset.sum_apply,
-    ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.flip_apply, inner_sum,
-    inner_smul_right, iteratedFDeriv_two_apply]
-  rw [Finset.sum_eq_single j (fun i _ hij ↦ by
-    rw [orthonormal_iff_ite.1 b.orthonormal j i, ite_eq_right (Ne.symm hij), mul_zero])
-    (fun h ↦ absurd (Finset.mem_univ j) h), orthonormal_iff_ite.1 b.orthonormal j j,
-      ite_eq_left rfl,
-    mul_one]
-  simp
+  have _ := hu
+  exact (Laplace.laplacian_eq_trace_fderiv_gradient u x).symm
 
 variable [MeasurableSpace E] [BorelSpace E]
 

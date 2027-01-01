@@ -61,11 +61,8 @@ theorem integrable_kernel_smul_sub (hf : ∀ c r, IntegrableOn f (cube c r)) {δ
   rw [Pi.sub_apply, ← smul_sub]
   by_cases h0 : ‖p.2‖ < δ
   · have h3 : p.1 - p.2 ∈ cube c (r + δ) := fun i ↦ by
-      have h4 := (PiLp.norm_apply_le p.2 i).trans_lt h0
-      rw [Real.norm_eq_abs] at h4
-      have e : (p.1 - p.2) i - c i = (p.1 i - c i) - p.2 i := by rw [PiLp.sub_apply]; ring
-      rw [e]
-      exact (abs_sub _ _).trans_lt (add_lt_add (hp i) h4)
+      have h4 := ball_subset_cube p.1 δ (show p.1 - p.2 ∈ Metric.ball p.1 δ by simpa using h0) i
+      linarith [abs_sub_le ((p.1 - p.2) i) (p.1 i) (c i), hp i]
     rw [show b (p.1 - p.2) = f (p.1 - p.2) from indicator_of_mem h3 f]
   · rw [kernel_eq_zero hδ (not_lt.1 h0), zero_smul, zero_smul]
 
@@ -76,65 +73,23 @@ theorem seminorm_sub_mollify_le_of_translation (hf : MemBMO f) {δ : ℝ} (hδ :
     seminorm (f - mollify f δ) ≤ A := by
   have hfl : LocallyIntegrable f := locallyIntegrable_of_cube hf.integrableOn_cube
   refine seminormOn_le_of_forall fun c r hr _ ↦ ?_
-  have hV0 := (volume_cube_pos c hr).ne'
-  have hVt := volume_cube_ne_top c r
-  set Q := cube c r
-  have hint := integrable_kernel_smul_sub hf.integrableOn_cube hδ c r
-  set T : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → F := fun t x ↦ f x - f (x - t)
-  -- the average of `f - f_δ`
-  have hav : ⨍ y in Q, (f - mollify f δ) y = ∫ t, kernel n δ t • ⨍ y in Q, T t y := by
-    have e1 : ∫ y in Q, (f - mollify f δ) y = ∫ t, ∫ y in Q, kernel n δ t • T t y := by
-      rw [← integral_integral_swap hint]
-      exact integral_congr_ae (.of_forall fun y ↦ sub_mollify_eq hfl δ y)
-    rw [setAverage_eq, e1, ← integral_smul]
-    refine integral_congr_ae (.of_forall fun t ↦ ?_)
-    simp only [setAverage_eq, integral_smul]
-    rw [smul_comm]
-  have hint2 : Integrable fun t ↦ kernel n δ t • ⨍ y in Q, T t y := by
-    have h1 := (hint.swap.integral_prod_left).smul ((volume.real Q)⁻¹)
-    refine h1.congr (.of_forall fun t ↦ ?_)
-    simp only [Pi.smul_apply, setAverage_eq, Function.comp_apply, Prod.fst_swap, Prod.snd_swap,
-      integral_smul, T]
-    rw [smul_comm]
-  have hmeas : AEMeasurable (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) ↦
-      ‖kernel n δ p.2 • (T p.2 p.1 - ⨍ y in Q, T p.2 y)‖ₑ)
-      ((volume.restrict Q).prod volume) := by
-    have h1 : AEStronglyMeasurable (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) ↦
-        kernel n δ p.2 • ⨍ y in Q, T p.2 y) ((volume.restrict Q).prod volume) :=
-      hint2.aestronglyMeasurable.comp_snd
-    refine (hint.aestronglyMeasurable.sub h1).eNorm.congr (.of_forall fun p ↦ ?_)
-    simp only [Pi.sub_apply, smul_sub, T]
-  have hslice : ∀ᵐ x ∂(volume.restrict Q), Integrable fun t ↦ kernel n δ t • T t x :=
-    hint.prod_right_ae
-  rw [meanOsc, setLAverage_eq]
-  refine ENNReal.div_le_of_le_mul ?_
-  calc ∫⁻ x in Q, ‖(f - mollify f δ) x - ⨍ y in Q, (f - mollify f δ) y‖ₑ
-      ≤ ∫⁻ x in Q, ∫⁻ t, ‖kernel n δ t • (T t x - ⨍ y in Q, T t y)‖ₑ := by
-        refine lintegral_mono_ae ?_
-        filter_upwards [hslice] with x hx
-        have e : (f - mollify f δ) x - ⨍ y in Q, (f - mollify f δ) y =
-            ∫ t, kernel n δ t • (T t x - ⨍ y in Q, T t y) := by
-          simp only [smul_sub]
-          rw [hav, Pi.sub_apply, sub_mollify_eq hfl, ← integral_sub hx hint2]
-        rw [e]
-        exact eNorm_integral_le_lintegral_eNorm _
-    _ = ∫⁻ t, ∫⁻ x in Q, ‖kernel n δ t • (T t x - ⨍ y in Q, T t y)‖ₑ :=
-        lintegral_lintegral_swap hmeas
-    _ ≤ ∫⁻ t, ‖kernel n δ t‖ₑ * (A * volume Q) := by
+  have h1 : ∫⁻ t, ‖kernel n δ t‖ₑ = 1 := by
+    rw [← ofReal_integral_norm_eq_lintegral_eNorm (integrable_kernel δ)]
+    simp only [Real.norm_of_nonneg (kernel_nonneg δ _), integral_kernel, ENNReal.ofReal_one]
+  calc meanOsc (f - mollify f δ) (cube c r)
+      = meanOsc (fun x ↦ ∫ t, kernel n δ t • (f x - f (x - t))) (cube c r) :=
+        congrArg (meanOsc · (cube c r)) (funext (sub_mollify_eq hfl δ))
+    _ ≤ ∫⁻ t, meanOsc (kernel n δ t • fun x ↦ f x - f (x - t)) (cube c r) :=
+        meanOsc_integral_le (integrable_kernel_smul_sub hf.integrableOn_cube hδ c r)
+    _ ≤ ∫⁻ t, ‖kernel n δ t‖ₑ * A := by
         refine lintegral_mono fun t ↦ ?_
+        rw [meanOsc_smul]
         by_cases ht : ‖t‖ < δ
-        · simp only [eNorm_smul]
-          rw [lintegral_const_mul' _ _ eNorm_ne_top, lintegral_eq_volume_mul_meanOsc hV0 hVt,
-            mul_comm A]
-          gcongr
+        · gcongr
           exact (meanOsc_le_seminormOn hr (subset_univ _)).trans (hA t ht)
         · simp [kernel_eq_zero hδ (not_lt.1 ht)]
-    _ = A * volume Q := by
-        rw [lintegral_mul_const'' _ (integrable_kernel δ).aestronglyMeasurable.eNorm]
-        have h1 : ∫⁻ t, ‖kernel n δ t‖ₑ = 1 := by
-          rw [← ofReal_integral_norm_eq_lintegral_eNorm (integrable_kernel δ)]
-          simp only [Real.norm_of_nonneg (kernel_nonneg δ _), integral_kernel, ENNReal.ofReal_one]
-        rw [h1, one_mul]
+    _ = A := by
+        rw [lintegral_mul_const'' _ (integrable_kernel δ).aestronglyMeasurable.eNorm, h1, one_mul]
 
 omit [CompleteSpace F] in
 /-- For a uniformly continuous function `g`, `g(· - h) → g` in `BMO` as `h → 0`. -/
@@ -154,6 +109,34 @@ theorem tendsto_seminorm_translation_of_uniformContinuous (hg : UniformContinuou
   rw [dist_eq_norm, sub_sub_cancel]
   exact mem_ball_zero_iff.1 hh
 
+omit [CompleteSpace F] in
+/-- Translation by `h` preserves `BMO`. -/
+theorem MemBMO.comp_sub_right (hf : MemBMO f) (h : EuclideanSpace ℝ (Fin n)) :
+    MemBMO fun x ↦ f (x - h) := by
+  refine ⟨fun c r _ _ ↦ ?_, ?_⟩
+  · rw [show cube c r = (· - h) ⁻¹' cube (c - h) r by ext; simp [cube]]
+    exact ((measurePreserving_sub_right volume h).integrableOn_comp_preimage
+      (MeasurableEquiv.subRight h).measurableEmbedding).2 (hf.integrableOn_cube (c - h) r)
+  · have h1 := seminorm_comp_add (f := f) (-h)
+    simp only [← sub_eq_add_neg] at h1
+    exact h1.trans_lt hf.seminorm_ne_top.lt_top
+
+omit [CompleteSpace F] in
+/-- `‖f - f(· - h)‖_BMO ≤ 2 ‖f - g‖_BMO + ‖g - g(· - h)‖_BMO`. -/
+theorem seminorm_sub_translation_le (hf : MemBMO f) (hg : MemBMO g)
+    (h : EuclideanSpace ℝ (Fin n)) : seminorm (fun x ↦ f x - f (x - h)) ≤
+      2 * seminorm (f - g) + seminorm fun x ↦ g x - g (x - h) := by
+  have hfg : MemBMO (f - g) := MemBMO.sub hf hg
+  have hg' : MemBMO fun x ↦ g x - g (x - h) := MemBMO.sub hg (hg.comp_sub_right h)
+  have e : (fun x ↦ f x - f (x - h)) =
+      ((f - g) + fun x ↦ g x - g (x - h)) - fun x ↦ (f - g) (x - h) := by ext x; simp
+  have h1 : seminorm (fun x ↦ (f - g) (x - h)) = seminorm (f - g) := by
+    simpa only [← sub_eq_add_neg] using seminorm_comp_add (f := f - g) (-h)
+  rw [e, two_mul, add_right_comm]
+  refine (seminormOn_sub_le (MemBMOOn.integrableOn (MemBMO.add hfg hg'))
+    (MemBMOOn.integrableOn (hfg.comp_sub_right h))).trans (add_le_add ?_ h1.le)
+  exact seminormOn_add_le (MemBMOOn.integrableOn hfg) (MemBMOOn.integrableOn hg')
+
 /-- For `f ∈ VMO`, `f(· - h) → f` in `BMO` as `h → 0`. -/
 theorem MemVMO.tendsto_seminorm_translation (hf : MemVMO f) :
     Tendsto (fun h ↦ seminorm fun x ↦ f x - f (x - h)) (𝓝 0) (𝓝 0) := by
@@ -166,44 +149,12 @@ theorem MemVMO.tendsto_seminorm_translation (hf : MemVMO f) :
       simpa using ENNReal.Tendsto.const_mul (a := C) hf.tendsto_oscModulus (.inr hC)
     obtain ⟨s, h2, h3⟩ := (((ENNReal.tendsto_nhds_zero.1 h1) _ hε3).and self_mem_nhdsWithin).exists
     exact ⟨s / 2, half_pos h3, by rwa [mul_div_cancel₀ _ two_ne_zero]⟩
-  have hg := memBMO_mollify hf.memBMO hδ
-  have hfg : MemBMO (f - mollify f δ) := MemBMO.sub hf.memBMO hg
-  have hfgε := (hle f hf.memBMO δ hδ).trans hδε
   have h1 := tendsto_seminorm_translation_of_uniformContinuous
     (uniformContinuous_mollify hf.memBMO hδ)
   filter_upwards [(ENNReal.tendsto_nhds_zero.1 h1) _ hε3] with h hh
-  have htr {u : EuclideanSpace ℝ (Fin n) → F} (hu : MemBMO u) : MemBMO fun x ↦ u (x - h) := by
-    refine ⟨fun c r _ _ ↦ ?_, ?_⟩
-    · have h2 := (hu.integrableOn_cube (c - h) r)
-      have h3 : (fun x ↦ x - h) ⁻¹' cube (c - h) r = cube c r := by
-        ext x
-        simp [cube]
-      rw [← h3]
-      exact ((measurePreserving_sub_right volume h).integrableOn_comp_preimage
-        (MeasurableEquiv.subRight h).measurableEmbedding).2 h2
-    · have h2 := seminorm_comp_add (f := u) (-h)
-      simp only [← sub_eq_add_neg] at h2
-      exact h2.trans_lt hu.seminorm_ne_top.lt_top
-  have h4 : seminorm (fun x ↦ (f - mollify f δ) (x - h)) = seminorm (f - mollify f δ) := by
-    have h2 := seminorm_comp_add (f := f - mollify f δ) (-h)
-    simpa only [← sub_eq_add_neg] using h2
-  have e : (fun x ↦ f x - f (x - h)) = ((f - mollify f δ) +
-      fun x ↦ mollify f δ x - mollify f δ (x - h)) - fun x ↦ (f - mollify f δ) (x - h) := by
-    ext x
-    simp
-  have hg' : MemBMO fun x ↦ mollify f δ x - mollify f δ (x - h) := MemBMO.sub hg (htr hg)
-  rw [e]
-  calc seminorm _ ≤ seminorm ((f - mollify f δ) + fun x ↦ mollify f δ x - mollify f δ (x - h)) +
-        seminorm (fun x ↦ (f - mollify f δ) (x - h)) :=
-        seminormOn_sub_le (MemBMOOn.integrableOn (MemBMO.add hfg hg'))
-          (MemBMOOn.integrableOn (htr hfg))
-    _ ≤ (seminorm (f - mollify f δ) + seminorm fun x ↦ mollify f δ x - mollify f δ (x - h)) +
-        seminorm (f - mollify f δ) := by
-        rw [h4]
-        gcongr
-        exact seminormOn_add_le (MemBMOOn.integrableOn hfg) (MemBMOOn.integrableOn hg')
-    _ ≤ (ε / 3 + ε / 3) + ε / 3 := by gcongr
-    _ = ε := ENNReal.add_thirds ε
+  calc _ ≤ 2 * (ε / 3) + ε / 3 := (seminorm_sub_translation_le hf.memBMO
+        (memBMO_mollify hf.memBMO hδ) h).trans (by gcongr; exact (hle f hf.memBMO δ hδ).trans hδε)
+    _ = ε := by rw [two_mul, ENNReal.add_thirds]
 
 /-- **Sarason's characterisations of `VMO`.** -/
 theorem memVMO_tfae (hf : MemBMO f) : List.TFAE [

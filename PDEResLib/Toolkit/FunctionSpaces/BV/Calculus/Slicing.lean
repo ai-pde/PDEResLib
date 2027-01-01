@@ -255,6 +255,17 @@ private theorem ae_tendsto_lintegral_slice (hv : ℓ v = 1)
   filter_upwards [ae_lt_top' (AEMeasurable.tsum hm) h1] with y hy
   exact ENNReal.tendsto_atTop_zero_of_tsum_ne_top hy.ne
 
+omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
+/-- The variation of a smooth function on a line is the integral of its directional derivative. -/
+private theorem variation_comp_add_smul_eq {f : E → F} (hf : ContDiff ℝ 1 f) (y v : E) :
+    variation volume ⊤ (fun t : ℝ ↦ f (y + t • v)) = ∫⁻ t : ℝ, ‖fderiv ℝ f (y + t • v) v‖ₑ := by
+  have h1 : ContDiff ℝ 1 fun t : ℝ ↦ f (y + t • v) := hf.comp (by fun_prop)
+  rw [variation_eq_of_contDiffOn h1.contDiffOn, Opens.coe_top,
+    Measure.restrict_univ]
+  refine lintegral_congr fun t ↦ ?_
+  rw [← ofReal_norm, HSHom.norm_ofCLM_of_real, ofReal_norm,
+    fderiv_comp_add_smul (hf.differentiable one_ne_zero)]
+
 /-- The other half of the slicing formula: the variations of the slices have a measurable upper
 bound whose integral is at most the directional variation. -/
 private theorem exists_measurable_slices_le (hv : ℓ v = 1)
@@ -290,22 +301,11 @@ private theorem exists_measurable_slices_le (hv : ℓ v = 1)
       Integrable fun t : ℝ ↦ u ((y : E) + t • v) :=
     ((integrable_smul_measure hc' ENNReal.coe_ne_top).1
       (hT.integrable_comp_of_integrable hu)).prod_right_ae
-  -- the variation of a smooth function on a line
-  have hsm (k) (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) :
-      variation volume ⊤ (fun t : ℝ ↦ g (φ k) ((y : E) + t • v)) =
-        ∫⁻ t : ℝ, ‖fderiv ℝ (g (φ k)) ((y : E) + t • v) v‖ₑ := by
-    have h1 : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) fun t : ℝ ↦ g (φ k) ((y : E) + t • v) :=
-      (hgs (φ k)).comp (by fun_prop)
-    rw [variation_eq_of_contDiffOn (h1.of_le (by simp)).contDiffOn, Opens.coe_top,
-      Measure.restrict_univ]
-    refine lintegral_congr fun t ↦ ?_
-    rw [← ofReal_norm, HSHom.norm_ofCLM_of_real, ofReal_norm,
-      fderiv_comp_add_smul ((hgs (φ k)).differentiable (by simp))]
   have hlsc : ∀ᵐ y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) ∂ν,
       variation volume ⊤ (fun t : ℝ ↦ u ((y : E) + t • v)) ≤
       liminf (fun k ↦ ∫⁻ t : ℝ, ‖fderiv ℝ (g (φ k)) ((y : E) + t • v) v‖ₑ) atTop := by
     filter_upwards [hdt, hui] with y hy huy
-    simp only [← hsm]
+    simp only [← variation_comp_add_smul_eq ((hgs _).of_le (by simp))]
     have hgy (k) : Continuous fun t : ℝ ↦ g (φ k) ((y : E) + t • v) :=
       (hgs _).continuous.comp (by fun_prop)
     refine variation_le_liminf (fun k ↦ (hgy k).locallyIntegrable.locallyIntegrableOn _)

@@ -427,6 +427,47 @@ open scoped BoundedContinuousFunction
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedSpace ℝ X] [CompleteSpace X]
 
+omit [NormedSpace ℂ X] in
+/-- **Fixed points of contractions in a weighted supremum norm.** Let `w > 0` be continuous and let
+`Φ` map the set of continuous functions `u` with `‖u‖ ≤ R w` to itself. If `‖u - v‖ ≤ D w` implies
+`‖Φ u - Φ v‖ ≤ q D w` on this set, with `q < 1`, then `Φ` has a fixed point in it. -/
+theorem _root_.exists_fixedPoint_of_weighted_contraction {α : Type*} [TopologicalSpace α]
+    {w : α → ℝ} (hw : Continuous w) (hw0 : ∀ a, 0 < w a) {R q : ℝ} (hR : 0 ≤ R) (hq0 : 0 ≤ q)
+    (hq : q < 1) {Φ : (α → X) → α → X}
+    (hΦ : ∀ u, Continuous u → (∀ a, ‖u a‖ ≤ R * w a) →
+      Continuous (Φ u) ∧ ∀ a, ‖Φ u a‖ ≤ R * w a)
+    (hc : ∀ u v, Continuous u → Continuous v → (∀ a, ‖u a‖ ≤ R * w a) → (∀ a, ‖v a‖ ≤ R * w a) →
+      ∀ D, 0 ≤ D → (∀ a, ‖u a - v a‖ ≤ D * w a) → ∀ a, ‖Φ u a - Φ v a‖ ≤ q * D * w a) :
+    ∃ u, Continuous u ∧ (∀ a, ‖u a‖ ≤ R * w a) ∧ Φ u = u := by
+  let B := Metric.closedBall (0 : α →ᵇ X) R
+  have hW (v : B) : Continuous (fun a ↦ w a • v.val a) ∧ ∀ a, ‖w a • v.val a‖ ≤ R * w a :=
+    ⟨hw.smul v.val.continuous, fun a ↦ by
+      rw [norm_smul, Real.norm_of_nonneg (hw0 a).le, mul_comm]
+      exact mul_le_mul_of_nonneg_right
+        ((v.val.norm_coe_le_norm a).trans (mem_closedBall_zero_iff.1 v.property)) (hw0 a).le⟩
+  have hinv {x : X} {C : ℝ} {a : α} (h : ‖x‖ ≤ C * w a) : ‖(w a)⁻¹ • x‖ ≤ C := by
+    rwa [norm_smul, Real.norm_of_nonneg (inv_pos.2 (hw0 a)).le, inv_mul_le_iff₀ (hw0 a), mul_comm]
+  have hb (v : B) (a : α) : ‖(w a)⁻¹ • Φ (fun a ↦ w a • v.val a) a‖ ≤ R :=
+    hinv ((hΦ _ (hW v).1 (hW v).2).2 a)
+  let Ψ : B → B := fun v ↦ ⟨.ofNormedAddCommGroup (fun a ↦ (w a)⁻¹ • Φ (fun a ↦ w a • v.val a) a)
+    ((hw.inv₀ fun a ↦ (hw0 a).ne').smul (hΦ _ (hW v).1 (hW v).2).1) R (hb v),
+    mem_closedBall_zero_iff.2 ((BoundedContinuousFunction.norm_le hR).2 (hb v))⟩
+  have hΨ : ContractingWith ⟨q, hq0⟩ Ψ := by
+    refine ⟨hq, LipschitzWith.of_dist_le_mul fun u v ↦ ?_⟩
+    refine (BoundedContinuousFunction.dist_le (mul_nonneg hq0 dist_nonneg)).2 fun a ↦ ?_
+    change dist ((w a)⁻¹ • Φ (fun a ↦ w a • u.val a) a) ((w a)⁻¹ • Φ (fun a ↦ w a • v.val a) a) ≤
+      q * dist u.val v.val
+    rw [dist_eq_norm, ← smul_sub]
+    refine hinv (hc _ _ (hW u).1 (hW v).1 (hW u).2 (hW v).2 _ dist_nonneg (fun a ↦ ?_) a)
+    rw [← smul_sub, norm_smul, Real.norm_of_nonneg (hw0 a).le, mul_comm, ← dist_eq_norm]
+    exact mul_le_mul_of_nonneg_right (BoundedContinuousFunction.dist_coe_le_dist a) (hw0 a).le
+  have : CompleteSpace B := Metric.isClosed_closedBall.completeSpace_coe
+  have : Nonempty B := ⟨⟨0, Metric.mem_closedBall_self hR⟩⟩
+  refine ⟨_, (hW (hΨ.fixedPoint Ψ)).1, (hW _).2, funext fun a ↦ ?_⟩
+  have h : (w a)⁻¹ • Φ (fun a ↦ w a • (hΨ.fixedPoint Ψ).val a) a = (hΨ.fixedPoint Ψ).val a :=
+    congrArg (fun v : B ↦ v.val a) hΨ.fixedPoint_isFixedPt
+  exact (inv_smul_eq_iff₀ (hw0 a).ne').1 h
+
 /-- The core statement, with `1 ≤ M`, `0 ≤ ω₁` and a compatible real structure. -/
 private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X →L[ℂ] X)
     (hP : P * P = P) [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))]
@@ -442,146 +483,69 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
         ∀ t : ℝ, 0 ≤ t → ‖u t‖ ≤ K * Real.exp (-ω₁ * t) * ‖x₀‖ := by
   have hM0 : 0 ≤ M := zero_le_one.trans hM
   have hMpos : 0 < M := zero_lt_one.trans_le hM
-  set κ := lpκ P M ω ν ω₁ with hκ
-  have hκpos : 0 < κ := by
-    have h1 : 0 < M * (1 + ‖P‖) / (ω - ω₁) := div_pos (by positivity) (sub_pos.2 hω₁)
-    have h2 : 0 ≤ M * ‖P‖ / (ω₁ - ν) := div_nonneg (by positivity) (sub_pos.2 hν).le
-    simp only [hκ, lpκ]; linarith
+  have hων := sub_pos.2 hω₁
+  have hνω := sub_pos.2 hν
+  set κ := lpκ P M ω ν ω₁
+  have hκ : 0 < κ := add_pos_of_pos_of_nonneg (by positivity) (by positivity)
+  obtain ⟨r, hr, hFr⟩ := hFlip (1 / (2 * κ)) (by positivity)
   set ε := 1 / (2 * κ) with hε
-  have hεpos : 0 < ε := by positivity
-  have hκε : κ * ε = 1 / 2 := by rw [hε]; field_simp
-  obtain ⟨r, hr, hFr⟩ := hFlip ε hεpos
-  have hFb : ∀ x : X, ‖x‖ ≤ r → ‖F x‖ ≤ ε * ‖x‖ := fun x hx ↦ by
-    simpa [hF0] using hFr x 0 hx (by simp [hr.le])
-  have hFc : ContinuousOn F (Metric.closedBall 0 r) := by
-    have : LipschitzOnWith (Real.toNNReal ε) F (Metric.closedBall 0 r) := by
-      refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
-      rw [Real.coe_toNNReal _ hεpos.le, dist_eq_norm, dist_eq_norm]
-      exact hFr x y (by simpa using hx) (by simpa using hy)
-    exact this.continuousOn
+  have hε0 : 0 < ε := by positivity
+  have hκε (D : ℝ) : κ * (ε * D) = 1 / 2 * D := by rw [hε]; field_simp
   refine ⟨r / (2 * M), by positivity, 2 * M + 2 * M * M * ‖P‖ * ε / (ω₁ - ν),
-    by have := (sub_pos.2 hν).le; positivity, fun x₀ hx₀ hx₀δ ↦ ?_⟩
+    by positivity, fun x₀ hx₀ hx₀δ ↦ ?_⟩
   set R := 2 * M * ‖x₀‖ with hR
-  have hR0 : 0 ≤ R := by positivity
-  have hRr : R ≤ r := by
-    have := mul_le_mul_of_nonneg_left hx₀δ (by positivity : (0 : ℝ) ≤ 2 * M)
-    rwa [mul_div_cancel₀ _ (by positivity)] at this
-  -- weighted unknowns `u(s) = e^{-ω₁ s} v(s)` (frozen for `s ≤ 0`)
-  set uOf : (ℝ →ᵇ X) → ℝ → X := fun v s ↦ Real.exp (-ω₁ * max s 0) • v (max s 0) with huOf
+  have hRr : R ≤ r := by rwa [le_div_iff₀' (by positivity)] at hx₀δ
+  -- the functions `u` with `‖u t‖ ≤ R e^{-ω₁ t}`, frozen for `t ≤ 0`
   have hmax : Continuous fun s : ℝ ↦ max s 0 := continuous_id.max continuous_const
-  have hexp1 : ∀ s : ℝ, Real.exp (-ω₁ * max s 0) ≤ 1 := fun s ↦
-    Real.exp_le_one_iff.2 (by nlinarith [le_max_right s 0])
-  have huc : ∀ v, Continuous (uOf v) := fun v ↦
-    (Real.continuous_exp.comp (continuous_const.mul hmax)).smul (v.continuous.comp hmax)
-  have hun : ∀ v s, ‖uOf v s‖ ≤ Real.exp (-ω₁ * max s 0) * ‖v‖ := fun v s ↦ by
-    rw [huOf, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
-    exact mul_le_mul_of_nonneg_left (v.norm_coe_le_norm _) (Real.exp_pos _).le
-  have hud : ∀ v w s, ‖uOf v s - uOf w s‖ ≤ Real.exp (-ω₁ * max s 0) * dist v w := by
-    intro v w s
-    rw [huOf, ← smul_sub, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le, ← dist_eq_norm]
-    exact mul_le_mul_of_nonneg_left (v.dist_coe_le_dist _) (Real.exp_pos _).le
-  have hur : ∀ v ∈ Metric.closedBall (0 : ℝ →ᵇ X) R, ∀ s, ‖uOf v s‖ ≤ r := by
-    intro v hv s
-    have hv' : ‖v‖ ≤ R := mem_closedBall_zero_iff.1 hv
-    calc ‖uOf v s‖ ≤ Real.exp (-ω₁ * max s 0) * ‖v‖ := hun v s
-      _ ≤ 1 * R := mul_le_mul (hexp1 s) hv' (norm_nonneg _) zero_le_one
-      _ ≤ r := by linarith
-  -- the nonlinearity along `u`
-  set hOf : (ℝ →ᵇ X) → ℝ → X := fun v s ↦ F (uOf v s) with hhOf
-  have hhc : ∀ v ∈ Metric.closedBall (0 : ℝ →ᵇ X) R, Continuous (hOf v) := fun v hv ↦
-    hFc.comp_continuous (huc v) fun s ↦ mem_closedBall_zero_iff.2 (hur v hv s)
-  have hhb : ∀ v ∈ Metric.closedBall (0 : ℝ →ᵇ X) R, ∀ s : ℝ, 0 ≤ s →
-      ‖hOf v s‖ ≤ ε * R * Real.exp (-ω₁ * s) := by
-    intro v hv s hs0
-    have h1 := hun v s
-    rw [max_eq_left hs0] at h1
-    calc ‖hOf v s‖ ≤ ε * ‖uOf v s‖ := hFb _ (hur v hv s)
-      _ ≤ ε * (Real.exp (-ω₁ * s) * R) := by
-          gcongr; exact h1.trans (by gcongr; exact mem_closedBall_zero_iff.1 hv)
-      _ = _ := by ring
-  have hhd : ∀ v ∈ Metric.closedBall (0 : ℝ →ᵇ X) R, ∀ w ∈ Metric.closedBall (0 : ℝ →ᵇ X) R,
-      ∀ s : ℝ, 0 ≤ s → ‖hOf v s - hOf w s‖ ≤ ε * dist v w * Real.exp (-ω₁ * s) := by
-    intro v hv w hw s hs0
-    have h1 := hud v w s
-    rw [max_eq_left hs0] at h1
-    calc ‖hOf v s - hOf w s‖ ≤ ε * ‖uOf v s - uOf w s‖ := hFr _ _ (hur v hv s) (hur w hw s)
-      _ ≤ ε * (Real.exp (-ω₁ * s) * dist v w) := by gcongr
-      _ = _ := by ring
-  -- the Lyapunov–Perron map in weighted form
-  set ΦOf : (ℝ →ᵇ X) → ℝ → X := fun v t ↦ Real.exp (ω₁ * max t 0) •
-    T.mild (x₀ - lpC T P hcomm (hOf v)) (hOf v) (max t 0) with hΦOf
-  have hΦc : ∀ v ∈ Metric.closedBall (0 : ℝ →ᵇ X) R, Continuous (ΦOf v) := fun v hv ↦
-    (Real.continuous_exp.comp (continuous_const.mul hmax)).smul
-      ((lp_continuousOn_mild T (hhc v hv) _).comp_continuous hmax fun t ↦ le_max_right t 0)
-  have hcancel : ∀ t : ℝ, Real.exp (ω₁ * t) * Real.exp (-ω₁ * t) = 1 := fun t ↦ by
-    rw [← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero]
-  have hΦb : ∀ v ∈ Metric.closedBall (0 : ℝ →ᵇ X) R, ∀ t, ‖ΦOf v t‖ ≤ R := by
-    intro v hv t
-    have := lp_norm_mild_le T P hcomm hP hM0 hν hω₁ hs hu (hhc v hv)
-      (by positivity : 0 ≤ ε * R) (hhb v hv) hx₀ (le_max_right t 0)
-    rw [hΦOf, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
-    calc _ ≤ Real.exp (ω₁ * max t 0) *
-          ((M * ‖x₀‖ + κ * (ε * R)) * Real.exp (-ω₁ * max t 0)) :=
-          mul_le_mul_of_nonneg_left this (Real.exp_pos _).le
-      _ = M * ‖x₀‖ + κ * ε * R := by
-          rw [mul_comm, mul_assoc, mul_comm (Real.exp _), hcancel]; ring
-      _ = R := by rw [hκε, hR]; ring
-  let B := Metric.closedBall (0 : ℝ →ᵇ X) R
-  let Ψ : B → B := fun v ↦
-    ⟨BoundedContinuousFunction.ofNormedAddCommGroup (ΦOf v) (hΦc v v.property) R (hΦb v v.property),
-      mem_closedBall_zero_iff.2 ((BoundedContinuousFunction.norm_le hR0).2 (hΦb v v.property))⟩
-  have hΨ : ContractingWith (1 / 2) Ψ := by
-    refine ⟨by norm_num, ?_⟩
-    refine LipschitzWith.of_dist_le_mul fun v w ↦ ?_
-    rw [Subtype.dist_eq, Subtype.dist_eq]
-    have hd0 : 0 ≤ dist (v : ℝ →ᵇ X) w := dist_nonneg
-    refine (BoundedContinuousFunction.dist_le (by positivity)).2 fun t ↦ ?_
-    simp only [Ψ, BoundedContinuousFunction.coe_ofNormedAddCommGroup, hΦOf]
-    rw [dist_eq_norm, ← smul_sub,
-      lp_mild_sub T P hcomm hP hM0 hν hu (hhc v v.property) (hhc w w.property)
-      (hhb v v.property) (hhb w w.property) x₀ (le_max_right t 0), norm_smul,
-      Real.norm_of_nonneg (Real.exp_pos _).le]
-    have := lp_norm_mild_le T P hcomm hP hM0 hν hω₁ hs hu
-      ((hhc v v.property).sub (hhc w w.property)) (by positivity : 0 ≤ ε * dist (v : ℝ →ᵇ X) w)
-      (hhd v v.property w w.property) (_root_.map_zero P) (le_max_right t 0)
-    calc _ ≤ Real.exp (ω₁ * max t 0) * ((M * ‖(0 : X)‖ + κ * (ε * dist (v : ℝ →ᵇ X) w)) *
-          Real.exp (-ω₁ * max t 0)) := mul_le_mul_of_nonneg_left this (Real.exp_pos _).le
-      _ = κ * ε * dist (v : ℝ →ᵇ X) w := by
-          rw [mul_comm, mul_assoc, mul_comm (Real.exp _), hcancel, norm_zero]; ring
-      _ = _ := by rw [hκε]; norm_num
-  have : CompleteSpace B := Metric.isClosed_closedBall.completeSpace_coe
-  have : Nonempty B := ⟨⟨0, Metric.mem_closedBall_self hR0⟩⟩
-  set v := ContractingWith.fixedPoint Ψ hΨ
-  have hfix : Ψ v = v := ContractingWith.fixedPoint_isFixedPt hΨ
-  set h := hOf v
-  have hkey : ∀ t : ℝ, 0 ≤ t → uOf v t = T.mild (x₀ - lpC T P hcomm h) h t := by
-    intro t ht
-    have h1 := congrArg (fun z : B ↦ (z : ℝ →ᵇ X) t) hfix
-    simp only [Ψ, BoundedContinuousFunction.coe_ofNormedAddCommGroup, hΦOf,
-      max_eq_left ht] at h1
-    rw [huOf]
-    simp only [max_eq_left ht]
-    rw [← h1, smul_smul, mul_comm, hcancel, one_smul]
-  have hD := hhb v v.property
-  refine ⟨-lpC T P hcomm h, by
-    rw [map_neg, lp_P_lpC T P hcomm hP hM0 hν hu (hhc v v.property) hD], ?_,
-    uOf v, fun τ _ ↦ ⟨(huc v).continuousOn, fun t ht ↦ ?_⟩, fun t ht ↦ ?_⟩
+  set w : ℝ → ℝ := fun s ↦ Real.exp (-ω₁ * max s 0)
+  have hw {s : ℝ} (hs : 0 ≤ s) : w s = Real.exp (-ω₁ * s) := by simp only [w, max_eq_left hs]
+  have hur {u : ℝ → X} (hu : ∀ s, ‖u s‖ ≤ R * w s) (s : ℝ) : ‖u s‖ ≤ r :=
+    (hu s).trans ((mul_le_of_le_one_right (by positivity) (Real.exp_le_one_iff.2
+      (by nlinarith [le_max_right s 0]))).trans hRr)
+  have hFc {u : ℝ → X} (huc : Continuous u) (hu : ∀ s, ‖u s‖ ≤ R * w s) :
+      Continuous fun s ↦ F (u s) := by
+    have : LipschitzOnWith (Real.toNNReal ε) F (Metric.closedBall 0 r) :=
+      .of_dist_le_mul fun x hx y hy ↦ by
+        simpa [dist_eq_norm, hε0.le] using hFr x y (by simpa using hx) (by simpa using hy)
+    exact this.continuousOn.comp_continuous huc fun s ↦ mem_closedBall_zero_iff.2 (hur hu s)
+  have hFd {u v : ℝ → X} (hu : ∀ s, ‖u s‖ ≤ R * w s) (hv : ∀ s, ‖v s‖ ≤ R * w s) {D : ℝ}
+      (hD : ∀ s, ‖u s - v s‖ ≤ D * w s) (s : ℝ) (hs : 0 ≤ s) :
+      ‖F (u s) - F (v s)‖ ≤ ε * D * Real.exp (-ω₁ * s) := by
+    rw [mul_assoc, ← hw hs]
+    exact (hFr _ _ (hur hu s) (hur hv s)).trans (mul_le_mul_of_nonneg_left (hD s) hε0.le)
+  have hFb {u : ℝ → X} (hu : ∀ s, ‖u s‖ ≤ R * w s) (s : ℝ) (hs : 0 ≤ s) :
+      ‖F (u s)‖ ≤ ε * R * Real.exp (-ω₁ * s) := by
+    simpa [hF0] using hFd hu (v := fun _ ↦ 0) (fun s ↦ by simp; positivity) (by simpa using hu) s hs
+  -- the Lyapunov–Perron map
+  obtain ⟨u, huc, hub, hfix⟩ := exists_fixedPoint_of_weighted_contraction (w := w) (R := R)
+    (q := 1 / 2) (Φ := fun u t ↦ T.mild (x₀ - lpC T P hcomm fun s ↦ F (u s)) (fun s ↦ F (u s))
+      (max t 0))
+    (by fun_prop) (fun _ ↦ Real.exp_pos _) (by positivity) (by norm_num) (by norm_num)
+    (fun u huc hub ↦ ⟨(lp_continuousOn_mild T (hFc huc hub) _).comp_continuous hmax
+      fun t ↦ le_max_right t 0, fun t ↦ by
+        refine (lp_norm_mild_le T P hcomm hP hM0 hν hω₁ hs hu (hFc huc hub) (by positivity)
+          (hFb hub) hx₀ (le_max_right t 0)).trans_eq ?_
+        rw [hκε, hR]
+        ring⟩)
+    (fun u v huc hvc hub hvb D hD huv t ↦ by
+      rw [lp_mild_sub T P hcomm hP hM0 hν hu (hFc huc hub) (hFc hvc hvb) (hFb hub) (hFb hvb) x₀
+        (le_max_right t 0)]
+      refine (lp_norm_mild_le T P hcomm hP hM0 hν hω₁ hs hu ((hFc huc hub).sub (hFc hvc hvb))
+        (by positivity) (hFd hub hvb huv) (_root_.map_zero P) (le_max_right t 0)).trans_eq ?_
+      rw [hκε, norm_zero, mul_zero, zero_add])
+  refine ⟨-lpC T P hcomm fun s ↦ F (u s), by
+    rw [map_neg, lp_P_lpC T P hcomm hP hM0 hν hu (hFc huc hub) (hFb hub)], ?_, u, fun τ _ ↦
+    ⟨huc.continuousOn, fun t ht ↦ ?_⟩, fun t ht ↦ ?_⟩
   · rw [norm_neg]
-    refine (lp_norm_lpC_le T P hcomm hP hM0 hν hu hD).trans ?_
-    calc M * ‖P‖ * (ε * R) / (ω₁ - ν) = 2 * M * M * ‖P‖ * ε / (ω₁ - ν) * ‖x₀‖ := by
-          rw [hR]; ring
+    calc _ ≤ M * ‖P‖ * (ε * R) / (ω₁ - ν) := lp_norm_lpC_le T P hcomm hP hM0 hν hu (hFb hub)
+      _ = 2 * M * M * ‖P‖ * ε / (ω₁ - ν) * ‖x₀‖ := by rw [hR]; ring
       _ ≤ _ := by gcongr; linarith
-  · rw [hkey t ht.1, C0Semigroup.mild, sub_eq_add_neg]
-  · have h1 := hun v t
-    rw [max_eq_left ht] at h1
-    have hv' : ‖(v : ℝ →ᵇ X)‖ ≤ R := mem_closedBall_zero_iff.1 v.property
-    calc ‖uOf v t‖ ≤ Real.exp (-ω₁ * t) * R := h1.trans (by gcongr)
-      _ = 2 * M * Real.exp (-ω₁ * t) * ‖x₀‖ := by rw [hR]; ring
-      _ ≤ _ := by
-          gcongr
-          have := (sub_pos.2 hν).le
-          have : 0 ≤ 2 * M * M * ‖P‖ * ε / (ω₁ - ν) := by positivity
-          linarith
+  · have h := congrFun hfix t
+    simp only [max_eq_left ht.1] at h
+    rw [← h, C0Semigroup.mild, sub_eq_add_neg]
+  · calc ‖u t‖ ≤ 2 * M * Real.exp (-ω₁ * t) * ‖x₀‖ := by
+          rw [← hw ht]; exact (hub t).trans_eq (by rw [hR]; ring)
+      _ ≤ _ := by gcongr; exact le_add_of_nonneg_right (by positivity)
 
 end Main
 

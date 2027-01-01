@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Green.Representation
-import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.TestFunctionPairing
+import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Green.WholeSpace
 
 /-!
 # The Newtonian potential
@@ -132,53 +132,15 @@ theorem integral_inner_gradient_newtonianPotential (hn : 2 ≤ finrank ℝ E) {�
     {f : E → ℝ} (hf : ContDiff ℝ 2 f) (hfs : HasCompactSupport f) {ψ : E → ℝ}
     (hψ : ContDiff ℝ 2 ψ) (hψs : HasCompactSupport ψ) (hψΩ : tsupport ψ ⊆ Ω) :
     ∫ x in Ω, ⟪gradient (newtonianPotential f) x, gradient ψ x⟫ = ∫ x in Ω, f x * ψ x := by
-  set u := newtonianPotential f with hu_def
-  have hu : ContDiff ℝ 2 u := contDiff_newtonianPotential hf hfs
-  -- a ball containing the support of `ψ`
-  obtain ⟨R, hR0, hRsupp⟩ := hψs.isCompact.isBounded.subset_ball_lt 0 0
-  have hψ_zero : ∀ x, x ∉ ball (0 : E) R → ψ x = 0 := fun x hx ↦
-    image_eq_zero_of_notMem_tsupport fun h ↦ hx (hRsupp h)
-  have hgradψ_zero : ∀ x, x ∉ ball (0 : E) R → gradient ψ x = 0 := fun x hx ↦
-    gradient_eq_zero_of_notMem_tsupport fun h ↦ hx (hRsupp h)
-  -- Green's first identity on `B(0,R)` with `ψ` and `u`
-  have hgreen := (hasCkBoundary_ball (0 : E) R 1).setIntegral_mul_laplacian_add_inner_gradient_eq
-    isBounded_ball isOpen_univ (subset_univ _) (hψ.of_le (by norm_num)).contDiffOn hu.contDiffOn
-  have hbdry : ∫ x, ψ x * ⟪gradient u x, outwardNormal (ball (0 : E) R) x⟫
-      ∂boundaryMeasure (ball (0 : E) R) = 0 := by
-    refine integral_eq_zero_of_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ ?_)
-    rw [frontier_ball 0 hR0.ne', mem_sphere, dist_zero_right] at hx
-    dsimp only
-    rw [hψ_zero x (fun h ↦ by
-      rw [mem_ball, dist_zero_right] at h; linarith), zero_mul, Pi.zero_apply]
-  rw [hbdry] at hgreen
-  -- split the volume integral and use `Δu = −f`
-  have hcG : Continuous (gradient u) :=
-    (toDual ℝ E).symm.continuous.comp (hu.continuous_fderiv (by norm_num))
-  have hcGψ : Continuous (gradient ψ) :=
-    (toDual ℝ E).symm.continuous.comp (hψ.continuous_fderiv (by norm_num))
-  have hint1 : IntegrableOn (fun x ↦ ψ x * Δ u x) (ball (0 : E) R) :=
-    integrableOn_ball_of_continuousOn (hψ.continuous.mul hu.continuous_laplacian).continuousOn
-  have hint2 : IntegrableOn (fun x ↦ ⟪gradient ψ x, gradient u x⟫) (ball (0 : E) R) :=
-    integrableOn_ball_of_continuousOn (hcGψ.inner hcG).continuousOn
-  rw [integral_add hint1 hint2] at hgreen
-  have hΔ : ∫ x in ball (0 : E) R, ψ x * Δ u x = -∫ x in ball (0 : E) R, f x * ψ x := by
-    rw [← integral_neg]
-    refine setIntegral_congr_fun measurableSet_ball fun x _ ↦ ?_
-    rw [hu_def, laplacian_newtonianPotential hn hf hfs x]
-    ring
-  -- both integrals over `Ω` are integrals over `B(0,R)`
-  have hΩ1 : ∫ x in Ω, ⟪gradient u x, gradient ψ x⟫ =
-      ∫ x in ball (0 : E) R, ⟪gradient ψ x, gradient u x⟫ := by
-    rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx ↦ ?_),
-      setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx ↦ ?_)]
-    · exact integral_congr_ae (Eventually.of_forall fun x ↦ real_inner_comm _ _)
-    · rw [hgradψ_zero x hx, inner_zero_left]
-    · rw [gradient_eq_zero_of_notMem_tsupport (fun h ↦ hx (hψΩ h)), inner_zero_right]
-  have hΩ2 : ∫ x in Ω, f x * ψ x = ∫ x in ball (0 : E) R, f x * ψ x := by
-    rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx ↦ ?_),
-      setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx ↦ ?_)]
-    · rw [hψ_zero x hx, mul_zero]
-    · rw [image_eq_zero_of_notMem_tsupport (fun h ↦ hx (hψΩ h)), mul_zero]
-  linarith
+  have hu : ContDiff ℝ 2 (newtonianPotential f) := contDiff_newtonianPotential hf hfs
+  have h0 : ∀ x, x ∉ Ω → x ∉ tsupport ψ := fun x hx h ↦ hx (hψΩ h)
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+      rw [gradient_eq_zero_of_notMem_tsupport (h0 x hx), inner_zero_right],
+    setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+      rw [image_eq_zero_of_notMem_tsupport (h0 x hx), mul_zero],
+    ← neg_eq_iff_eq_neg.mpr
+      (integral_mul_laplacian_eq_neg_integral_inner_gradient (hu.of_le one_le_two) hψ hψs),
+    integral_mul_laplacian_eq_integral_laplacian_mul hu hψ hψs, ← integral_neg]
+  simp_rw [laplacian_newtonianPotential hn hf hfs, neg_mul, neg_neg]
 
 end PDEResLib.Laplace

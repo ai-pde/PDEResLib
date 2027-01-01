@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Basic
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Invariance
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.Gradient.Basic
@@ -84,36 +85,27 @@ lemma iteratedFDeriv_two_nonpos_of_isLocalMax [NormedSpace ℝ E]
     {u : E → ℝ} {x₀ : E} (hu : ContDiffAt ℝ 2 u x₀)
     (hmax : IsLocalMax u x₀) (ξ : E) :
     iteratedFDeriv ℝ 2 u x₀ ![ξ, ξ] ≤ 0 := by
-  set ℓ : ℝ → E := fun s ↦ x₀ + s • ξ with hℓdef
-  have hℓ0 : ℓ 0 = x₀ := by simp [hℓdef]
-  have hℓd : ∀ s : ℝ, HasDerivAt ℓ ξ s := fun s ↦ by
-    simpa [hℓdef] using ((hasDerivAt_id s).smul_const ξ).const_add x₀
-  have hℓc : Continuous ℓ := continuous_const.add (continuous_id.smul continuous_const)
-  have htends : Tendsto ℓ (𝓝 0) (𝓝 x₀) := by
-    rw [← hℓ0]; exact hℓc.continuousAt
-  set g : ℝ → ℝ := fun s ↦ u (ℓ s) with hgdef
-  have hg_max : IsLocalMax g 0 := by
-    have h1 := htends.eventually hmax
-    exact h1.mono fun s hs ↦ by simpa [hgdef, hℓ0] using hs
-  have hgc : ContinuousAt g 0 :=
-    (hℓ0 ▸ hu.continuousAt : ContinuousAt u (ℓ 0)).comp hℓc.continuousAt
-  have hev : ∀ᶠ y in 𝓝 x₀, ContDiffAt ℝ 2 u y := hu.eventually (by simp)
-  have hderiv_g : deriv g =ᶠ[𝓝 (0 : ℝ)] fun s ↦ fderiv ℝ u (ℓ s) ξ := by
-    filter_upwards [htends.eventually hev] with s hs
-    exact ((hs.differentiableAt two_ne_zero).hasFDerivAt.comp_hasDerivAt s (hℓd s)).deriv
-  have hcd1 : ContDiffAt ℝ 1 (fderiv ℝ u) x₀ := hu.fderiv_right (by norm_num)
-  have hF : HasDerivAt (fun s ↦ fderiv ℝ u (ℓ s)) (fderiv ℝ (fderiv ℝ u) x₀ ξ) 0 := by
-    have h2 := (hcd1.differentiableAt one_ne_zero).hasFDerivAt
-    rw [← hℓ0] at h2
-    have h3 := h2.comp_hasDerivAt 0 (hℓd 0)
-    exact hℓ0 ▸ h3
-  have hFξ : HasDerivAt (fun s ↦ fderiv ℝ u (ℓ s) ξ) (fderiv ℝ (fderiv ℝ u) x₀ ξ ξ) 0 := by
-    simpa using hF.clm_apply (hasDerivAt_const (0 : ℝ) ξ)
-  have hkey : deriv (deriv g) 0 = fderiv ℝ (fderiv ℝ u) x₀ ξ ξ := by
-    rw [hderiv_g.deriv_eq, hFξ.deriv]
-  have hle := deriv_deriv_nonpos_of_isLocalMax_zero hg_max hgc
-  rw [iteratedFDeriv_two_apply]
-  simpa [hkey] using hle
+  have hℓ (s : ℝ) : HasDerivAt (fun s : ℝ ↦ x₀ + s • ξ) ξ s := by
+    simpa using ((hasDerivAt_id s).smul_const ξ).const_add x₀
+  have hℓ0 : Tendsto (fun s : ℝ ↦ x₀ + s • ξ) (𝓝 0) (𝓝 x₀) := by
+    simpa using (hℓ 0).continuousAt.tendsto
+  have hg_max : IsLocalMax (fun s : ℝ ↦ u (x₀ + s • ξ)) 0 := by
+    filter_upwards [hℓ0.eventually hmax] with s hs
+    simpa using hs
+  have hderiv_g : deriv (fun s : ℝ ↦ u (x₀ + s • ξ)) =ᶠ[𝓝 0]
+      fun s ↦ fderiv ℝ u (x₀ + s • ξ) ξ := by
+    filter_upwards [hℓ0.eventually (hu.eventually (by simp))] with s hs
+    exact ((hs.differentiableAt two_ne_zero).hasFDerivAt.comp_hasDerivAt s (hℓ s)).deriv
+  have hF : HasDerivAt (fun s : ℝ ↦ fderiv ℝ u (x₀ + s • ξ) ξ)
+      (fderiv ℝ (fderiv ℝ u) x₀ ξ ξ) 0 := by
+    have h := ((hu.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero).hasFDerivAt
+    have h' : HasDerivAt (fun s : ℝ ↦ fderiv ℝ u (x₀ + s • ξ)) (fderiv ℝ (fderiv ℝ u) x₀ ξ) 0 :=
+      h.comp_hasDerivAt_of_eq 0 (hℓ 0) (by simp)
+    simpa using h'.clm_apply (hasDerivAt_const (0 : ℝ) ξ)
+  have hle := deriv_deriv_nonpos_of_isLocalMax_zero hg_max
+    (hu.continuousAt.comp_of_eq (hℓ 0).continuousAt (by simp) :)
+  rw [hderiv_g.deriv_eq, hF.deriv] at hle
+  simpa [iteratedFDeriv_two_apply] using hle
 
 /-- **The Laplacian is nonpositive at an interior local maximum** of a `C²` function. -/
 theorem laplacian_nonpos_of_isLocalMax {u : E → ℝ} {x₀ : E} (hu : ContDiffAt ℝ 2 u x₀)
@@ -196,41 +188,12 @@ theorem laplacian_inner_left (e x : E) : Δ (fun y : E ↦ ⟪y, e⟫) x = 0 := 
 
 /-- The Laplacian of the quadratic form `x ↦ ⟪x, e⟫²` is `2‖e‖²`. -/
 theorem laplacian_inner_left_sq (e x : E) : Δ (fun y : E ↦ ⟪y, e⟫ ^ 2) x = 2 * ‖e‖ ^ 2 := by
-  set L : E →L[ℝ] ℝ := innerSL ℝ e with hL
-  have hLapp : ∀ y : E, L y = ⟪y, e⟫ := fun y ↦ by rw [hL, innerSL_apply_apply, real_inner_comm]
-  -- first derivative: `D(⟪·,e⟫²)(y) = (2⟪y,e⟫) • L`
-  have hfd : ∀ y : E, HasFDerivAt (fun y : E ↦ ⟪y, e⟫ ^ 2) ((2 * L y) • L) y := by
-    intro y
-    have h1 : HasFDerivAt (fun y : E ↦ L y) L y := L.hasFDerivAt
-    have h2 := h1.mul h1
-    have h3 : HasFDerivAt (fun y : E ↦ ⟪y, e⟫ ^ 2) (L y • L + L y • L) y := by
-      refine (h2.congr_of_eventuallyEq (Filter.Eventually.of_forall fun z ↦ ?_))
-      simp only [hLapp, sq, Pi.mul_apply]
-    refine h3.congr_fderiv ?_
-    ext w; simp only [add_apply, smul_apply, smul_eq_mul]
-    ring
-  have hfderiv : fderiv ℝ (fun y : E ↦ ⟪y, e⟫ ^ 2) = fun y ↦ (2 * L y) • L :=
-    funext fun y ↦ (hfd y).fderiv
-  -- second derivative: the constant bilinear map `(v, w) ↦ 2 (L v) (L w)`
-  have hfd2 : fderiv ℝ (fderiv ℝ (fun y : E ↦ ⟪y, e⟫ ^ 2)) x = ((2 : ℝ) • L).smulRight L := by
-    rw [hfderiv]
-    have : (fun y : E ↦ (2 * L y) • L) = ⇑(((2 : ℝ) • L).smulRight L) := by
-      funext y
-      simp [ContinuousLinearMap.smulRight_apply]
-    rw [this]
-    exact ContinuousLinearMap.fderiv _
-  rw [laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
-  have hterm : ∀ i, iteratedFDeriv ℝ 2 (fun y : E ↦ ⟪y, e⟫ ^ 2) x
-      ![stdOrthonormalBasis ℝ E i, stdOrthonormalBasis ℝ E i]
-      = 2 * (⟪e, stdOrthonormalBasis ℝ E i⟫ * ⟪stdOrthonormalBasis ℝ E i, e⟫) := by
-    intro i
-    rw [iteratedFDeriv_two_apply, hfd2]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, ContinuousLinearMap.smulRight_apply,
-      smul_apply, smul_eq_mul, hLapp]
-    rw [real_inner_comm (stdOrthonormalBasis ℝ E i) e]
-    ring
-  simp only [hterm, ← Finset.mul_sum, (stdOrthonormalBasis ℝ E).sum_inner_mul_inner,
-    real_inner_self_eq_norm_sq]
+  have hL : ContDiffAt ℝ 2 (fun y : E ↦ ⟪y, e⟫) x := contDiffAt_id.inner ℝ contDiffAt_const
+  have hgrad : gradient (fun y : E ↦ ⟪y, e⟫) x = e := by
+    simpa only [real_inner_comm] using gradient_inner_left e x
+  simp_rw [sq]
+  rw [laplacian_mul hL hL, laplacian_inner_left, hgrad, real_inner_self_eq_norm_mul_norm]
+  ring
 
 end Barriers
 
@@ -265,59 +228,37 @@ theorem sSup_image_closure_eq_sSup_image_boundary [Nontrivial E] {Ω : Set E}
     (h_cont : ContinuousOn u (closure Ω)) (h_smooth : ∀ x ∈ Ω, ContDiffAt ℝ 2 u x)
     (h_sub : ∀ x ∈ Ω, 0 ≤ Δ u x) :
     sSup (u '' closure Ω) = sSup (u '' (closure Ω \ Ω)) := by
-  have h_comp : IsCompact (closure Ω) := hΩ_bdd.isCompact_closure
-  have h_cl_ne : (closure Ω).Nonempty := hΩ_ne.closure
   have h_Γ_ne : (closure Ω \ Ω).Nonempty := boundary_nonempty_of_isBounded hΩ_open hΩ_bdd hΩ_ne
-  have h_Γ_sub : closure Ω \ Ω ⊆ closure Ω := Set.sdiff_subset
-  have h_Γ_comp : IsCompact (closure Ω \ Ω) := isCompact_closure_diff hΩ_open hΩ_bdd
-  have h_Γbdd : BddAbove (u '' (closure Ω \ Ω)) :=
-    (h_Γ_comp.image_of_continuousOn (h_cont.mono h_Γ_sub)).bddAbove
-  refine le_antisymm ?_ (csSup_le (h_Γ_ne.image _) <| by
-    rintro y ⟨p, hp, rfl⟩
-    exact le_csSup (h_comp.image_of_continuousOn h_cont).bddAbove ⟨p, h_Γ_sub hp, rfl⟩)
-  apply le_of_forall_pos_le_add
-  intro δ hδ
-  set M := max (1 : ℝ) (sSup ((fun x : E ↦ ‖x‖ ^ 2) '' closure Ω)) with hM_def
-  have hM_pos : 0 < M := lt_max_iff.mpr (Or.inl zero_lt_one)
-  set ε := δ / M with hε_def
-  have hε : 0 < ε := div_pos hδ hM_pos
-  have h_norm_sq_le : ∀ x ∈ closure Ω, ‖x‖ ^ 2 ≤ M := fun x hx ↦
-    (le_csSup (h_comp.image_of_continuousOn (continuous_norm.pow 2).continuousOn).bddAbove
-      (Set.mem_image_of_mem _ hx)).trans (le_max_right 1 _)
-  have hq_smooth : ∀ x : E, ContDiffAt ℝ 2 (fun x' : E ↦ ε * ‖x'‖ ^ 2) x := fun _ ↦
-    contDiffAt_const.mul (ContDiffAt.norm_sq ℝ contDiffAt_id)
-  have hq_lap : ∀ x : E, Δ (fun x' : E ↦ ε * ‖x'‖ ^ 2) x = 2 * (finrank ℝ E : ℝ) * ε := by
-    intro x
-    simpa using laplacian_const_add_mul_norm_sub_sq 0 ε 0 x
-  set v := fun x : E ↦ u x + ε * ‖x‖ ^ 2 with hv_def
-  have h_v_cont : ContinuousOn v (closure Ω) :=
-    h_cont.add (continuous_const.mul (continuous_norm.pow 2)).continuousOn
-  have hv_smooth : ∀ x ∈ Ω, ContDiffAt ℝ 2 v x := fun x hx ↦ (h_smooth x hx).add (hq_smooth x)
-  have hv_pos : ∀ x ∈ Ω, 0 < Δ v x := by
-    intro x hx
-    have h_lap : Δ v x = Δ u x + 2 * (finrank ℝ E : ℝ) * ε := by
-      have : v = u + fun x' : E ↦ ε * ‖x'‖ ^ 2 := by funext x'; simp [hv_def]
-      rw [this, (h_smooth x hx).laplacian_add (hq_smooth x), hq_lap]
-    rw [h_lap]
+  have h_bdd : BddAbove (u '' closure Ω) :=
+    (hΩ_bdd.isCompact_closure.image_of_continuousOn h_cont).bddAbove
+  refine le_antisymm (csSup_le (hΩ_ne.closure.image _) ?_)
+    (csSup_le_csSup h_bdd (h_Γ_ne.image _) (image_mono sdiff_subset))
+  rintro _ ⟨q, hq, rfl⟩
+  obtain ⟨M, hM_pos, hM⟩ := hΩ_bdd.closure.exists_pos_norm_le
+  refine le_of_forall_pos_le_add fun δ hδ ↦ ?_
+  -- the maximum of `v = u + ε ‖x‖²` is not attained in `Ω`, as `Δv > 0` there
+  set ε := δ / M ^ 2 with hε_def
+  have hε : 0 < ε := by positivity
+  have hq_smooth : ContDiff ℝ 2 fun x : E ↦ 0 + ε * ‖x - 0‖ ^ 2 :=
+    contDiff_const.add (contDiff_const.mul ((contDiff_id.sub contDiff_const).norm_sq ℝ))
+  set v : E → ℝ := u + fun x ↦ 0 + ε * ‖x - 0‖ ^ 2 with hv_def
+  have hv_pos : ∀ x ∈ Ω, 0 < Δ v x := fun x hx ↦ by
     have hn_pos : (0 : ℝ) < finrank ℝ E := Nat.cast_pos.mpr finrank_pos
-    have := h_sub x hx
-    nlinarith
-  obtain ⟨p, hp_mem, hp_max⟩ := h_comp.exists_isMaxOn h_cl_ne h_v_cont
-  have hp_Γ : p ∈ closure Ω \ Ω := by
-    refine ⟨hp_mem, fun hp_int ↦ ?_⟩
-    have h_nhds : closure Ω ∈ 𝓝 p := mem_of_superset (hΩ_open.mem_nhds hp_int) subset_closure
-    exact not_isLocalMax_of_laplacian_pos hv_smooth hv_pos p hp_int (hp_max.isLocalMax h_nhds)
-  refine csSup_le (h_cl_ne.image _) <| by
-    rintro y ⟨q, hq, rfl⟩
-    calc u q
-        ≤ v q := le_add_of_nonneg_right (by positivity)
-      _ ≤ v p := hp_max hq
-      _ = u p + ε * ‖p‖ ^ 2 := rfl
-      _ ≤ sSup (u '' (closure Ω \ Ω)) + ε * M :=
-          add_le_add (le_csSup h_Γbdd ⟨p, hp_Γ, rfl⟩)
-            (mul_le_mul_of_nonneg_left (h_norm_sq_le p hp_mem) hε.le)
-      _ = sSup (u '' (closure Ω \ Ω)) + δ := by
-          rw [hε_def, div_mul_cancel₀ δ hM_pos.ne']
+    rw [hv_def, (h_smooth x hx).laplacian_add hq_smooth.contDiffAt,
+      laplacian_const_add_mul_norm_sub_sq]
+    exact add_pos_of_nonneg_of_pos (h_sub x hx) (by positivity)
+  obtain ⟨p, hp, hp_max⟩ := hΩ_bdd.isCompact_closure.exists_isMaxOn hΩ_ne.closure
+    (h_cont.add hq_smooth.continuous.continuousOn)
+  have hpΩ : p ∉ Ω := fun hpΩ ↦ not_isLocalMax_of_laplacian_pos
+    (fun x hx ↦ (h_smooth x hx).add hq_smooth.contDiffAt) hv_pos p hpΩ
+    (hp_max.isLocalMax (mem_of_superset (hΩ_open.mem_nhds hpΩ) subset_closure))
+  have h1 : u q + ε * ‖q‖ ^ 2 ≤ u p + ε * ‖p‖ ^ 2 := by simpa [hv_def] using hp_max hq
+  have h2 : u p ≤ sSup (u '' (closure Ω \ Ω)) :=
+    le_csSup (h_bdd.mono (image_mono sdiff_subset)) ⟨p, ⟨hp, hpΩ⟩, rfl⟩
+  have h3 : ε * ‖p‖ ^ 2 ≤ δ :=
+    calc ε * ‖p‖ ^ 2 ≤ ε * M ^ 2 := by gcongr; exact hM p hp
+      _ = δ := div_mul_cancel₀ δ (by positivity)
+  linarith [mul_nonneg hε.le (sq_nonneg ‖q‖)]
 
 /-- **Weak minimum principle for superharmonic functions**, infimum form:
 `inf_Ω̄ u = inf_∂Ω u` when `Δu ≤ 0` in `Ω`. -/
@@ -666,61 +607,45 @@ theorem poisson_abs_le_boundary_add_source_of_strip {Ω : Set E} (hΩ_open : IsO
     (hpde : ∀ x ∈ Ω, -Δ u x = f x) {G M : ℝ} (hG : ∀ y ∈ closure Ω \ Ω, |u y| ≤ G)
     (hM : ∀ x ∈ Ω, |f x| ≤ M) {x : E} (hx : x ∈ closure Ω) : |u x| ≤ G + δ ^ 2 / 8 * M := by
   have : Nontrivial E := nontrivial_of_ne e 0 (by rintro rfl; simp at he)
-  have hne : Ω.Nonempty := closure_nonempty_iff.mp ⟨x, hx⟩
-  obtain ⟨z, hz⟩ := hne
+  obtain ⟨z, hz⟩ : Ω.Nonempty := closure_nonempty_iff.mp ⟨x, hx⟩
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM z hz)
-  have hL : Continuous fun y : E ↦ ⟪y, e⟫ := continuous_id.inner continuous_const
-  have hlo : ∀ y ∈ closure Ω, 0 ≤ ⟪y, e⟫ :=
-    closure_minimal (fun z hz ↦ (hstrip z hz).1.le) (isClosed_le continuous_const hL)
-  have hhi : ∀ y ∈ closure Ω, ⟪y, e⟫ ≤ δ :=
-    closure_minimal (fun z hz ↦ (hstrip z hz).2.le) (isClosed_le hL continuous_const)
-  -- the barrier `φ = (M/2) ⟪·, e⟫ (δ − ⟪·, e⟫)`, with `Δφ = −M`
-  set φ : E → ℝ := fun y ↦ M / 2 * (⟪y, e⟫ * (δ - ⟪y, e⟫)) with hφ
-  have hL2 : ContDiff ℝ 2 fun y : E ↦ ⟪y, e⟫ := contDiff_id.inner ℝ contDiff_const
-  have hLsq : ContDiff ℝ 2 fun y : E ↦ ⟪y, e⟫ ^ 2 := hL2.pow 2
-  have hφ_smooth : ContDiff ℝ 2 φ := contDiff_const.mul (hL2.mul (contDiff_const.sub hL2))
-  have hφ_lap : ∀ y : E, Δ φ y = -M := fun y ↦ by
-    have hfun : φ = (M / 2 * δ) • (fun y : E ↦ ⟪y, e⟫) - (M / 2) • fun y : E ↦ ⟪y, e⟫ ^ 2 := by
-      funext y; simp only [hφ, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring
-    have h1 : ContDiffAt ℝ 2 ((M / 2 * δ) • fun y : E ↦ ⟪y, e⟫) y :=
-      hL2.contDiffAt.const_smul (M / 2 * δ)
-    have h2 : ContDiffAt ℝ 2 ((M / 2) • fun y : E ↦ ⟪y, e⟫ ^ 2) y :=
-      hLsq.contDiffAt.const_smul (M / 2)
-    rw [hfun, h1.laplacian_sub h2,
-      laplacian_smul _ hL2.contDiffAt, laplacian_smul _ hLsq.contDiffAt,
-      laplacian_inner_left, laplacian_inner_left_sq, he]
+  have hL : ContDiff ℝ 2 fun y : E ↦ ⟪y, e⟫ := contDiff_id.inner ℝ contDiff_const
+  have hmem : ∀ y ∈ closure Ω, ⟪y, e⟫ ∈ Icc 0 δ :=
+    closure_minimal (t := {y | ⟪y, e⟫ ∈ Icc 0 δ}) (fun z hz ↦ Ioo_subset_Icc_self (hstrip z hz))
+      (isClosed_Icc.preimage hL.continuous)
+  -- the barrier `φ = (M/2) ⟪·, e⟫ (δ − ⟪·, e⟫) + G`, with `Δφ = −M`
+  set φ : E → ℝ := (M / 2 * δ) • (fun y ↦ ⟪y, e⟫) - (M / 2) • (fun y ↦ ⟪y, e⟫ ^ 2) + fun _ ↦ G
+  have hφ (y : E) : φ y = M / 2 * (⟪y, e⟫ * (δ - ⟪y, e⟫)) + G := by
+    simp only [φ, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring
+  have h1 : ContDiff ℝ 2 ((M / 2 * δ) • fun y : E ↦ ⟪y, e⟫) := hL.const_smul (M / 2 * δ)
+  have h2 : ContDiff ℝ 2 ((M / 2) • fun y : E ↦ ⟪y, e⟫ ^ 2) := (hL.pow 2).const_smul (M / 2)
+  have h3 : ContDiff ℝ 2 (((M / 2 * δ) • fun y : E ↦ ⟪y, e⟫) -
+      (M / 2) • fun y : E ↦ ⟪y, e⟫ ^ 2) := h1.sub h2
+  have hφs : ContDiff ℝ 2 φ := h3.add contDiff_const
+  have hφΔ (y : E) : Δ φ y = -M := by
+    rw [h3.contDiffAt.laplacian_add contDiffAt_const,
+      h1.contDiffAt.laplacian_sub h2.contDiffAt, laplacian_const, laplacian_smul _ hL.contDiffAt,
+      laplacian_smul _ (hL.pow 2).contDiffAt, laplacian_inner_left, laplacian_inner_left_sq, he]
     simp
-  have hφ_nonneg : ∀ y ∈ closure Ω, 0 ≤ φ y := fun y hy ↦
-    mul_nonneg (by positivity) (mul_nonneg (hlo y hy) (by linarith [hhi y hy]))
-  have hφ_bound : ∀ y ∈ closure Ω, φ y ≤ δ ^ 2 / 8 * M := fun y hy ↦ by
-    have : ⟪y, e⟫ * (δ - ⟪y, e⟫) ≤ δ ^ 2 / 4 := by nlinarith [sq_nonneg (2 * ⟪y, e⟫ - δ)]
-    simp only [hφ]
-    nlinarith
-  -- `±u − φ` is subharmonic
-  have hsub : ∀ s : ℝ, s = 1 ∨ s = -1 → ∀ y ∈ closure Ω, s * u y ≤ G + δ ^ 2 / 8 * M := by
-    intro s hs y hy
-    have hs2 : |s| = 1 := by rcases hs with rfl | rfl <;> simp
-    set w : E → ℝ := s • u - φ with hw
-    have hw_smooth : ∀ y ∈ Ω, ContDiffAt ℝ 2 w y := fun y hy ↦
-      ((h_smooth y hy).const_smul s).sub hφ_smooth.contDiffAt
-    have hw_sub : ∀ y ∈ Ω, 0 ≤ Δ w y := fun y hy ↦ by
-      have h1 : ContDiffAt ℝ 2 (s • u) y := (h_smooth y hy).const_smul s
-      rw [hw, h1.laplacian_sub hφ_smooth.contDiffAt,
-        laplacian_smul _ (h_smooth y hy), hφ_lap, smul_eq_mul]
-      have h1 := hpde y hy
-      have h2 := abs_le.mp (hM y hy)
-      rcases hs with rfl | rfl <;> nlinarith
-    obtain ⟨y₀, hy₀, hmax⟩ := exists_boundary_max_of_laplacian_nonneg hΩ_open hΩ_bdd ⟨z, hz⟩
-      ((h_cont.const_smul s).sub hφ_smooth.continuous.continuousOn) hw_smooth hw_sub
-    have h1 : s * u y - φ y ≤ s * u y₀ - φ y₀ := by simpa [hw] using hmax y hy
-    have h2 : s * u y₀ ≤ G := by
-      have := abs_le.mp (hG y₀ hy₀)
-      rcases hs with rfl | rfl <;> linarith
-    linarith [hφ_nonneg y₀ hy₀.1, hφ_bound y hy]
-  rw [abs_le]
-  constructor
-  · linarith [hsub (-1) (Or.inr rfl) x hx]
-  · linarith [hsub 1 (Or.inl rfl) x hx]
+  have hφG : ∀ y ∈ closure Ω \ Ω, G ≤ φ y := fun y hy ↦ by
+    rw [hφ]
+    nlinarith [mul_nonneg hM0 (mul_nonneg (hmem y hy.1).1 (sub_nonneg.2 (hmem y hy.1).2))]
+  have hφx : φ x ≤ G + δ ^ 2 / 8 * M := by
+    rw [hφ]
+    nlinarith [mul_nonneg hM0 (sq_nonneg (2 * ⟪x, e⟫ - δ))]
+  -- comparison of `±u` with `φ`
+  refine (abs_le'.2 ⟨?_, ?_⟩).trans hφx
+  · exact le_of_laplacian_le_of_boundary_le hΩ_open hΩ_bdd hφs.continuous.continuousOn
+      (fun y _ ↦ hφs.contDiffAt) h_cont h_smooth
+      (fun y hy ↦ by linarith [hφΔ y, hpde y hy, (abs_le.1 (hM y hy)).2])
+      (fun y hy ↦ (le_abs_self _).trans ((hG y hy).trans (hφG y hy))) x hx
+  · exact le_of_laplacian_le_of_boundary_le (v := -u) hΩ_open hΩ_bdd
+      hφs.continuous.continuousOn (fun y _ ↦ hφs.contDiffAt) h_cont.neg
+      (fun y hy ↦ (h_smooth y hy).neg)
+      (fun y hy ↦ by
+        rw [laplacian_neg, Pi.neg_apply]
+        linarith [hφΔ y, hpde y hy, (abs_le.1 (hM y hy)).1])
+      (fun y hy ↦ (neg_le_abs _).trans ((hG y hy).trans (hφG y hy))) x hx
 
 end Poisson
 

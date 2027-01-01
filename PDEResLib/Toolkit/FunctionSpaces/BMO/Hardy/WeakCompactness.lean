@@ -535,52 +535,28 @@ theorem H1.exists_subseq_tendsto (hn : 0 < n) {x : ℕ → H1 n} {R : ℝ} (hx :
   obtain ⟨C, hC⟩ := hvc.exists_bound_of_continuous hv
   have hvL : MemLp v ∞ volume := memLp_top_of_bound hv.aestronglyMeasurable C (.of_forall hC)
   have hR : 0 ≤ R + 1 := (norm_nonneg _).trans (hξ 0)
-  refine Metric.tendsto_atTop'.2 fun ε hε ↦ ?_
-  set η := ε / (2 * (R + 1) + 2)
-  have hη : 0 < η := by positivity
-  obtain ⟨F, hF⟩ := exists_finset_abs_coeffs_le hn hv hvc hη
-  replace hF (a : Atom n) (ha : a.index ∉ F) : |functional b (lp.single 1 a 1)| ≤ η := by
-    rw [functional_eq_integral hvL hbv, atomSum_single]
-    exact hF a ha
-  -- the finitely many cubes in `F`
-  have hfin : Tendsto (fun k ↦ ∑ Q ∈ F, functional b (cubePart (ξ (φ k)) Q)) atTop
-      (𝓝 (∑ Q ∈ F, pairingSpace b (y Q))) := by
+  -- finitely many cubes
+  have hfin (F : Finset (ℤ × (Fin n → ℤ))) :
+      Tendsto (fun k ↦ ∑ Q ∈ F, functional b (cubePart (ξ (φ k)) Q)) atTop
+        (𝓝 (∑ Q ∈ F, pairingSpace b (y Q))) := by
     refine tendsto_finsetSum F fun Q _ ↦ ?_
     simp only [functional_eq_integral hvL hbv]
     rw [hyb, integral_congr_ae (hbv.mono fun x hx ↦ congrArg (f₀ Q x * ·) hx)]
     exact hwt Q hv.stronglyMeasurable hC
-  -- the remaining cubes, for the sequence
-  have htail (k : ℕ) : |pairingSpace b (x (φ k)) - ∑ Q ∈ F, functional b (cubePart (ξ (φ k)) Q)| ≤
-      η * (R + 1) := by
-    rw [← hξx, pairingSpace_mk]
-    exact (abs_apply_sub_sum_cubePart_le _ hη.le hF _).trans (by gcongr; exact hξ _)
-  -- the remaining cubes, for the limit
-  have hytail (Q : ℤ × (Fin n → ℤ)) (hQ : Q ∉ F) : |pairingSpace b (y Q)| ≤ η * m Q := by
-    rw [hyb, integral_congr_ae (hbv.mono fun x hx ↦ congrArg (f₀ Q x * ·) hx)]
-    refine le_of_tendsto_of_tendsto' (hwt Q hv.stronglyMeasurable hC).abs ((hm Q).const_mul η)
-      fun k ↦ ?_
-    rw [← functional_eq_integral hvL hbv]
-    refine abs_apply_restrictAtoms_le (functional b) (fun a ha ↦ hF a ?_) _
-    rwa [show a.index = Q from ha]
-  have hlimtail : |pairingSpace b (∑' Q, y Q) - ∑ Q ∈ F, pairingSpace b (y Q)| ≤
-      η * (R + 1) := by
-    have h1 : HasSum (fun Q ↦ pairingSpace b (y Q)) (pairingSpace b (∑' Q, y Q)) :=
-      hys.hasSum.map (pairingSpace b) (pairingSpace b).continuous
-    rw [← h1.tsum_eq, ← h1.summable.sum_add_tsum_subtype_compl F, add_sub_cancel_left,
-      ← Real.norm_eq_abs]
-    refine (tsum_of_norm_bounded ((hms.subtype _).mul_left η).hasSum
-      fun Q ↦ hytail Q Q.property).trans ?_
-    rw [tsum_mul_left]
+  -- the remaining cubes are uniformly small
+  refine TendstoUniformlyOnFilter.tendsto_of_eventually_tendsto (p := atTop)
+    ((Metric.tendstoUniformly_iff.2 fun ε hε ↦ ?_).tendstoUniformlyOnFilter.mono_right le_top)
+    (.of_forall hfin) (hys.hasSum.map (pairingSpace b) (pairingSpace b).continuous)
+  have hη : 0 < ε / (R + 1 + 1) := by positivity
+  obtain ⟨F, hF⟩ := exists_finset_abs_coeffs_le hn hv hvc hη
+  filter_upwards [eventually_ge_atTop F] with F' hF' k
+  rw [← hξx, pairingSpace_mk, Real.dist_eq]
+  refine (abs_apply_sub_sum_cubePart_le _ hη.le (fun a ha ↦ ?_) _).trans_lt
+    ((mul_le_mul_of_nonneg_left (hξ _) hη.le).trans_lt ?_)
+  · rw [functional_eq_integral hvL hbv, atomSum_single]
+    exact hF a fun h ↦ ha (hF' h)
+  · rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
     gcongr
-    exact (hms.tsum_subtype_le _ {Q | Q ∉ F} hm0).trans (hms.tsum_le_of_sum_le hmsum)
-  obtain ⟨N, hN⟩ := Metric.tendsto_atTop'.1 hfin η hη
-  refine ⟨N, fun k hk ↦ ?_⟩
-  have h1 := htail k
-  have h2 := hN k hk
-  have hεη : η * (2 * (R + 1) + 2) = ε := div_mul_cancel₀ _ (by positivity)
-  rw [Real.dist_eq] at h2 ⊢
-  rw [abs_le] at h1 hlimtail
-  rw [abs_lt] at h2 ⊢
-  constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, hlimtail.1, hlimtail.2]
+    exact lt_add_one _
 
 end BMO

@@ -145,6 +145,36 @@ theorem abs_inner_sub_add_inner_sub_le (w : E → E) (x₀ y z : E) :
   rw [h]
   refine ((abs_sub _ _).trans (add_le_add_left (abs_add_le _ _) _)).trans_eq (by ring)
 
+/-- **The coordinates of the distance to the fitted rigid motion** in terms of the symmetric
+expressions `P y z = ⟪w y - w x₀, z - x₀⟫ + ⟪w z - w x₀, y - x₀⟫`, with `p i = x₀ + δ bᵢ`. -/
+private theorem inner_sub_skewFit_eq (w : E → E) (x₀ x : E) {δ : ℝ} (hδ : δ ≠ 0)
+    (i : Fin (finrank ℝ E)) :
+    let b := stdOrthonormalBasis ℝ E
+    let p := fun i ↦ x₀ + δ • b i
+    let P := fun y z ↦ ⟪w y - w x₀, z - x₀⟫ + ⟪w z - w x₀, y - x₀⟫
+    ⟪w x - (w x₀ + skewFit w x₀ δ (x - x₀)), b i⟫ =
+      δ⁻¹ * P x (p i) - (2 * δ ^ 2)⁻¹ * ∑ j, ⟪b j, x - x₀⟫ * P (p i) (p j) := by
+  intro b p P
+  have hp (i) : p i - x₀ = δ • b i := add_sub_cancel_left _ _
+  set X := x - x₀
+  have h1 : ⟪skewFit w x₀ δ X, b i⟫ =
+      (2 * δ)⁻¹ * (∑ j, ⟪b j, X⟫ * ⟪w (p j) - w x₀, b i⟫ - ⟪w (p i) - w x₀, X⟫) := by
+    rw [skewFit_apply]
+    change ⟪(2 * δ)⁻¹ • ∑ j, (⟪b j, X⟫ • (w (p j) - w x₀) - ⟪w (p j) - w x₀, X⟫ • b j), b i⟫ = _
+    rw [real_inner_smul_left, sum_inner]
+    simp only [inner_sub_left, real_inner_smul_left, Finset.sum_sub_distrib, b.inner_eq_ite]
+    simp
+  have h2 : ∑ j, ⟪b j, X⟫ * P (p i) (p j) =
+      δ * (∑ j, ⟪b j, X⟫ * ⟪w (p j) - w x₀, b i⟫ + ⟪w (p i) - w x₀, X⟫) := by
+    rw [← b.sum_inner_mul_inner (w (p i) - w x₀) X, ← Finset.sum_add_distrib, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    simp only [P, hp, real_inner_smul_right]
+    ring
+  rw [← sub_sub, inner_sub_left, h1, h2]
+  simp only [P, hp, real_inner_smul_right]
+  field_simp
+  ring
+
 /-- **Distance to the fitted rigid motion**, in terms of the numbers `|⟪w y - w z, y - z⟫|` for
 `y, z` among `x`, `x₀` and the points `x₀ + δ bᵢ`. -/
 theorem norm_sub_sub_skewFit_le (w : E → E) (x₀ x : E) {δ : ℝ} (hδ : 0 < δ) :
@@ -155,71 +185,26 @@ theorem norm_sub_sub_skewFit_le (w : E → E) (x₀ x : E) {δ : ℝ} (hδ : 0 <
         (2 * δ ^ 2)⁻¹ * ‖x - x₀‖ * ∑ i, ∑ j, (I (p i) (p j) + I (p i) x₀ + I (p j) x₀) := by
   intro p I
   set b := stdOrthonormalBasis ℝ E
-  set X := x - x₀
-  set G : _ → E := fun i ↦ w (p i) - w x₀
-  have hp : ∀ i, p i - x₀ = δ • b i := fun i ↦ add_sub_cancel_left _ _
-  set e := w x - (w x₀ + skewFit w x₀ δ X)
-  have hδ0 : δ ≠ 0 := hδ.ne'
-  -- the coordinates of the error
-  have hcoord : ∀ i, ⟪e, b i⟫ = (⟪w x - w x₀, b i⟫ + δ⁻¹ * ⟪G i, X⟫) -
-      (2 * δ)⁻¹ * ∑ j, ⟪b j, X⟫ * (⟪G j, b i⟫ + ⟪G i, b j⟫) := fun i ↦ by
-    have h1 : ⟪skewFit w x₀ δ X, b i⟫ =
-        (2 * δ)⁻¹ * (∑ j, ⟪b j, X⟫ * ⟪G j, b i⟫ - ⟪G i, X⟫) := by
-      rw [skewFit_apply]
-      change ⟪(2 * δ)⁻¹ • ∑ j, (⟪b j, X⟫ • G j - ⟪G j, X⟫ • b j), b i⟫ = _
-      rw [real_inner_smul_left, sum_inner]
-      simp only [inner_sub_left, real_inner_smul_left, Finset.sum_sub_distrib, b.inner_eq_ite]
-      simp
-    have h2 : ⟪G i, X⟫ = ∑ j, ⟪b j, X⟫ * ⟪G i, b j⟫ := by
-      rw [← b.sum_inner_mul_inner (G i) X]
-      exact Finset.sum_congr rfl fun j _ ↦ mul_comm _ _
-    have h3 : ∑ j, ⟪b j, X⟫ * (⟪G j, b i⟫ + ⟪G i, b j⟫) =
-        ∑ j, ⟪b j, X⟫ * ⟪G j, b i⟫ + ⟪G i, X⟫ := by
-      rw [h2, ← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun j _ ↦ mul_add _ _ _
-    rw [h3, show e = (w x - w x₀) - skewFit w x₀ δ X from (sub_sub _ _ _).symm, inner_sub_left, h1]
-    field_simp
-    ring
-  have hδi := (inv_pos.2 hδ).le
-  -- the first part
-  have hfirst : ∀ i, |⟪w x - w x₀, b i⟫ + δ⁻¹ * ⟪G i, X⟫| ≤
-      δ⁻¹ * (I x (p i) + I x x₀ + I (p i) x₀) := fun i ↦ by
-    have h := abs_inner_sub_add_inner_sub_le w x₀ x (p i)
-    rw [hp i, real_inner_smul_right, ← hp i] at h
-    rw [show ⟪w x - w x₀, b i⟫ + δ⁻¹ * ⟪G i, X⟫ = δ⁻¹ * (δ * ⟪w x - w x₀, b i⟫ + ⟪G i, X⟫) by
-      field_simp, abs_mul, abs_of_nonneg hδi]
-    exact mul_le_mul_of_nonneg_left h hδi
-  -- the symmetric part of the coefficients
-  have hsym : ∀ i j, |⟪G j, b i⟫ + ⟪G i, b j⟫| ≤
-      δ⁻¹ * (I (p i) (p j) + I (p i) x₀ + I (p j) x₀) := fun i j ↦ by
-    have h := abs_inner_sub_add_inner_sub_le w x₀ (p i) (p j)
-    rw [show ⟪w (p i) - w x₀, p j - x₀⟫ + ⟪w (p j) - w x₀, p i - x₀⟫ =
-      δ * (⟪G j, b i⟫ + ⟪G i, b j⟫) by
-        rw [hp, hp, real_inner_smul_right, real_inner_smul_right]; ring,
-      abs_mul, abs_of_pos hδ] at h
-    exact (le_inv_mul_iff₀ hδ).2 h
-  have hX : ∀ j, |⟪b j, X⟫| ≤ ‖X‖ := fun j ↦
-    (abs_real_inner_le_norm _ _).trans_eq (by rw [b.norm_eq_one, one_mul])
+  set e := w x - (w x₀ + skewFit w x₀ δ (x - x₀))
   calc ‖e‖ ≤ ∑ i, |⟪e, b i⟫| := by
         conv_lhs => rw [← b.sum_repr e]
         refine (norm_sum_le _ _).trans_eq (Finset.sum_congr rfl fun i _ ↦ ?_)
         rw [norm_smul, b.norm_eq_one, mul_one, b.repr_apply_apply, real_inner_comm,
           Real.norm_eq_abs]
-    _ ≤ ∑ i, (δ⁻¹ * (I x (p i) + I x x₀ + I (p i) x₀) + (2 * δ ^ 2)⁻¹ * ‖X‖ *
+    _ ≤ ∑ i, (δ⁻¹ * (I x (p i) + I x x₀ + I (p i) x₀) + (2 * δ ^ 2)⁻¹ * ‖x - x₀‖ *
           ∑ j, (I (p i) (p j) + I (p i) x₀ + I (p j) x₀)) := by
         refine Finset.sum_le_sum fun i _ ↦ ?_
-        rw [hcoord i]
-        refine (abs_sub _ _).trans (add_le_add (hfirst i) ?_)
-        rw [abs_mul, abs_of_pos (by positivity : 0 < (2 * δ)⁻¹)]
-        calc (2 * δ)⁻¹ * |∑ j, ⟪b j, X⟫ * (⟪G j, b i⟫ + ⟪G i, b j⟫)|
-            ≤ (2 * δ)⁻¹ * ∑ j, ‖X‖ * (δ⁻¹ * (I (p i) (p j) + I (p i) x₀ + I (p j) x₀)) := by
-              refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-              refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
-              rw [abs_mul]
-              exact mul_le_mul (hX j) (hsym i j) (abs_nonneg _) (norm_nonneg _)
-          _ = _ := by
-              rw [← Finset.mul_sum, ← Finset.mul_sum]
-              field_simp
+        rw [inner_sub_skewFit_eq w x₀ x hδ.ne' i]
+        refine (abs_sub _ _).trans (add_le_add ?_ ?_)
+        · rw [abs_mul, abs_of_pos (inv_pos.2 hδ)]
+          exact mul_le_mul_of_nonneg_left (abs_inner_sub_add_inner_sub_le w x₀ x (p i))
+            (inv_pos.2 hδ).le
+        · rw [abs_mul, abs_of_pos (by positivity), mul_assoc, Finset.mul_sum]
+          refine mul_le_mul_of_nonneg_left ((Finset.abs_sum_le_sum_abs _ _).trans
+            (Finset.sum_le_sum fun j _ ↦ ?_)) (by positivity)
+          rw [abs_mul]
+          exact mul_le_mul ((abs_real_inner_le_norm _ _).trans_eq (by rw [b.norm_eq_one, one_mul]))
+            (abs_inner_sub_add_inner_sub_le w x₀ (p i) (p j)) (abs_nonneg _) (norm_nonneg _)
     _ = _ := by rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
 
 /-- A field with `⟪w y - w z, y - z⟫ = 0` on a neighbourhood `s` of `x₀` agrees on `s` with an

@@ -166,65 +166,37 @@ lemma norm_sq_mul_exp_neg_mul_norm_sq_le {b : ℝ} (hb : 0 < b) (x : ℝ) :
   convert Real.mul_exp_neg_le_exp_neg_one (b * x^2) using 1
   ring
 
+/-- `|(s - m) e^{-s}| ≤ e^{-1} + m` for `s, m ≥ 0`. -/
+lemma abs_sub_mul_exp_neg_le {s m : ℝ} (hs : 0 ≤ s) (hm : 0 ≤ m) :
+    |(s - m) * Real.exp (-s)| ≤ Real.exp (-1) + m := by
+  have h1 := Real.mul_exp_neg_le_exp_neg_one s
+  have h2 : m * Real.exp (-s) ≤ m := mul_le_of_le_one_right hm (Real.exp_le_one_iff.2 (by linarith))
+  have h3 : 0 ≤ s * Real.exp (-s) := by positivity
+  have h4 : 0 ≤ m * Real.exp (-s) := by positivity
+  rw [sub_mul, abs_le]
+  constructor <;> linarith [Real.exp_pos (-1)]
+
 /-- If `0 < t` and `0 < α`, then the absolute value of `HKtND α x t` is bounded above by `((n + 2)
 / (2 * t)) * cND n α t`. -/
 lemma pointwise_bound_HKtND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     |HKtND α x t| ≤ ((n + 2) / (2 * t)) * cND n α t := by
-  simp_rw [HKtND_eq_derivative hα ht]
-  have h_cND : cND n α t = 1 / (Real.sqrt (4 * Real.pi * α * t))^n := by
-    unfold cND heatKND
-    rfl
-  have bound_1 : |(-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
-      Real.exp (-‖x‖^2 / (4 * α * t))| ≤ ((n : ℝ) / (2 * t)) * cND n α t := by
-    rw [h_cND]
-    have h_pos : 0 ≤ ((n : ℝ) / (2 * t) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
-        Real.exp (-‖x‖^2 / (4 * α * t)) := by positivity
-    have h_abs : |(-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
-        Real.exp (-‖x‖^2 / (4 * α * t))| = ((n : ℝ) / (2 * t) *
-        (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) * Real.exp (-‖x‖^2 / (4 * α * t)) := by
-      calc |(-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
-            Real.exp (-‖x‖^2 / (4 * α * t))|
-        _ = |- (((n : ℝ) / (2 * t) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
-            Real.exp (-‖x‖^2 / (4 * α * t)))| := by congr 1; ring
-        _ = (((n : ℝ) / (2 * t) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
-            Real.exp (-‖x‖^2 / (4 * α * t))) := by rw [abs_neg, abs_of_nonneg h_pos]
-    rw [h_abs]
-    have hexp := exp_heatND_le_one x α t hα ht
-    calc ((n : ℝ) / (2 * t) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
-          Real.exp (-‖x‖^2 / (4 * α * t))
-      _ ≤ ((n : ℝ) / (2 * t) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) * 1 :=
-          mul_le_mul_of_nonneg_left hexp (by positivity)
-      _ = ((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by ring
-  have bound_2 : |(1 / (Real.sqrt (4 * Real.pi * α * t))^n) * ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) *
-      Real.exp (-‖x‖^2 / (4 * α * t))| ≤ (1 / t) * cND n α t := by
-    rw [h_cND]
-    have h_pos : 0 ≤ (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2)
-        * Real.exp (-‖x‖^2 / (4 * α * t)) := by positivity
-    rw [abs_of_nonneg h_pos]
-    have rearrange : (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2)
-        * Real.exp (-‖x‖^2 / (4 * α * t)) =
-      (1 / t) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
-          ((‖x‖^2 / (4 * α * t)) * Real.exp (-(‖x‖^2 / (4 * α * t)))) := by ring_nf
-    rw [rearrange]
-    have bound_exp : (‖x‖^2 / (4 * α * t)) * Real.exp (-(‖x‖^2 / (4 * α * t))) ≤ 1 := by
-      calc (‖x‖^2 / (4 * α * t)) * Real.exp (-(‖x‖^2 / (4 * α * t)))
-        _ ≤ Real.exp (-1) := Real.mul_exp_neg_le_exp_neg_one _
-        _ ≤ 1 := Real.exp_le_one_iff.mpr (by norm_num)
-    calc (1 / t) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
-          ((‖x‖^2 / (4 * α * t)) * Real.exp (-(‖x‖^2 / (4 * α * t))))
-      _ ≤ (1 / t) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * 1 := mul_le_mul_of_nonneg_left
-          bound_exp (by positivity)
-      _ = (1 / t) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := mul_one _
-  calc
-    |(-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
-        Real.exp (-‖x‖^2 / (4 * α * t)) + (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
-        ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2 / (4 * α * t))|
-      ≤ |(-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
-          Real.exp (-‖x‖^2 / (4 * α * t))| + |(1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
-          ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2 / (4 * α * t))| := abs_add_le _ _
-    _ ≤ ((n : ℝ) / (2 * t)) * cND n α t + (1 / t) * cND n α t := add_le_add bound_1 bound_2
-    _ = ((n + 2) / (2 * t)) * cND n α t := by
-      ring
+  have h := abs_sub_mul_exp_neg_le (s := ‖x‖ ^ 2 / (4 * α * t)) (m := n / 2) (by positivity)
+    (by positivity)
+  have h1 : Real.exp (-1) ≤ 1 := Real.exp_le_one_iff.2 (by norm_num)
+  calc |HKtND α x t| = |1 / t * cND n α t * ((‖x‖ ^ 2 / (4 * α * t) - n / 2) *
+        Real.exp (-(‖x‖ ^ 2 / (4 * α * t))))| := by
+        rw [HKtND_eq_derivative hα ht, cND, heatKND, neg_div]
+        congr 1
+        field_simp
+        ring
+    _ ≤ 1 / t * cND n α t * (Real.exp (-1) + n / 2) := by
+        have hc := cND_pos (n := n) hα ht
+        rw [abs_mul, abs_of_pos (by positivity)]
+        gcongr
+    _ ≤ 1 / t * cND n α t * (1 + n / 2) := by
+        have hc := cND_pos (n := n) hα ht
+        gcongr
+    _ = _ := by field_simp; ring
 
 /-- The time derivative of the heat kernel is bounded in `y`. -/
 lemma HKtND_Linfinity_bound {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
@@ -237,57 +209,22 @@ lemma HKtND_Linfinity_bound {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα :
 -/
 lemma pointwise_bound_HKgradND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     ‖HKgradND α x t‖ ≤ KgradND n α t := by
-  rw [HKgradND_eq_derivative ht hα]
-  have h_norm : ‖(-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t)) *
-      (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • x‖ =
-    (1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
-        (‖x‖ * Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)) := by
-    rw [norm_smul, Real.norm_eq_abs, abs_mul, abs_mul, abs_neg]
-    have h1 : 0 ≤ 1 / (2 * α * t) := by positivity
-    have h2 : 0 ≤ Real.exp (-‖x‖^2 / (4 * α * t)) := by positivity
-    have h3 : 0 ≤ 1 / (Real.sqrt (4 * Real.pi * α * t))^n := by positivity
-    rw [abs_of_nonneg h1, abs_of_nonneg h2, abs_of_nonneg h3]
-    have h_exp : Real.exp (-‖x‖^2 / (4 * α * t)) = Real.exp (-(1 / (4 * α * t)) *
-        ‖x‖^2) := by congr 1; ring
-    rw [h_exp]
+  have hq : 0 < √(α * t) := by positivity
+  have hq2 : √(α * t) ^ 2 = α * t := Real.sq_sqrt (by positivity)
+  have h2 : 2 * α * t = 2 * √(α * t) ^ 2 := by rw [hq2, mul_assoc]
+  set y := ‖x‖ / (2 * √(α * t)) with hy
+  have hs : -‖x‖ ^ 2 / (4 * α * t) = -y ^ 2 := by
+    rw [hy, div_pow, mul_pow, hq2]
     ring
-  have h_base : ‖x‖ * Real.exp (-(1 / (4 * α * t)) * ‖x‖^2) ≤ (Real.sqrt (1 / (4 * α * t)))⁻¹ := by
-    have hε : 0 < 1 / (4 * α * t) := by positivity
-    have h_bound := Real.abs_mulExpNegMulSq_le (hε := hε) (x := ‖x‖)
-    have h_pos : 0 ≤ ‖x‖ * Real.exp (-(1 / (4 * α * t)) * ‖x‖^2) := by positivity
-    calc ‖x‖ * Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)
-      _ = |‖x‖ * Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)| := (abs_of_nonneg h_pos).symm
-      _ ≤ (Real.sqrt (1 / (4 * α * t)))⁻¹ := by
-        simpa [Real.mulExpNegMulSq, mul_comm, mul_left_comm, mul_assoc, pow_two] using h_bound
-  have h_KgradND : KgradND n α t = (1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
-      (Real.sqrt (1 / (4 * α * t)))⁻¹ := by
-    have h1 : 0 < α * t := mul_pos hα ht
-    have h2 : Real.sqrt (1 / (4 * α * t)) = 1 / (2 * Real.sqrt (α * t)) := by
-      have hd : (0 : ℝ) ≤ 4 := by norm_num
-      rw [Real.sqrt_div (by positivity), Real.sqrt_one]
-      field_simp
-      ring_nf
-      simp only [hd, Real.sqrt_mul', mul_eq_mul_left_iff]
-      left
-      ring
-    have h3 : (Real.sqrt (α * t))^2 = α * t := Real.sq_sqrt (le_of_lt h1)
-    rw [h2, inv_div, div_one]
-    unfold KgradND
-    calc 1 / (Real.sqrt (α * t) * (Real.sqrt (4 * Real.pi * α * t)) ^ n)
-      _ = (1 / (2 * (Real.sqrt (α * t))^2)) * (1 / (Real.sqrt (4 * Real.pi * α * t)) ^ n) *
-          (2 * Real.sqrt (α * t)) := by
-        have h_ne : Real.sqrt (α * t) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr h1)
-        have hp_pos : 0 < Real.sqrt (4 * Real.pi * α * t) := Real.sqrt_pos.mpr (by positivity)
-        have hp_ne : (Real.sqrt (4 * Real.pi * α * t)) ^ n ≠ 0 := ne_of_gt (pow_pos hp_pos n)
+  have hexp : y * Real.exp (-y ^ 2) ≤ 1 := by
+    rw [Real.exp_neg, ← div_eq_mul_inv, div_le_one (Real.exp_pos _)]
+    nlinarith [Real.add_one_le_exp (y ^ 2), sq_nonneg (y - 1)]
+  calc ‖HKgradND α x t‖ = KgradND n α t * (y * Real.exp (-y ^ 2)) := by
+        rw [HKgradND_eq_derivative ht hα, norm_smul, hs, Real.norm_eq_abs, abs_mul, abs_mul,
+          abs_neg, abs_of_pos (by positivity), Real.abs_exp, abs_of_pos (by positivity), h2,
+          KgradND, hy]
         field_simp
-      _ = (1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t)) ^ n) *
-          (2 * Real.sqrt (α * t)) := by
-        rw[h3]
-        field_simp
-  rw [h_norm, h_KgradND]
-  have h_pos : 0 ≤ (1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by
-    positivity
-  exact mul_le_mul_of_nonneg_left h_base h_pos
+    _ ≤ KgradND n α t := mul_le_of_le_one_right (by unfold KgradND; positivity) hexp
 
 /-- The gradient of the heat kernel is bounded in `y`. -/
 lemma HKgradND_Linfinity_bound {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
@@ -300,70 +237,18 @@ lemma HKgradND_Linfinity_bound {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (h�
 lemma HKlaplacianND_uniform_bound {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     ∀ x : E n, |HKlaplacianND α x t| ≤ KlaplacianND n α t := by
   intro x
-  rw [HKlaplacianND_eq_derivative ht hα]
-  have expr_eq : ((-((n : ℝ) / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
-      Real.exp (-‖x‖^2 / (4 * α * t)) +
-    (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * ((1 / (4 * α^2)) * (1 / t^2) * ‖x‖^2) *
-        Real.exp (-‖x‖^2 / (4 * α * t))) =
-    (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * (-((n : ℝ) / (2 * α * t)) + (1 / (4 * α^2 * t^2)) *
-        ‖x‖^2) * Real.exp (-(1 / (4 * α * t)) * ‖x‖^2) := by
-    have h_exp : -‖x‖^2 / (4 * α * t) = -(1 / (4 * α * t)) * ‖x‖^2 := by ring
-    rw [h_exp]
-    ring
-  rw [expr_eq]
-  have hexp_le_one : Real.exp (-(1 / (4 * α * t)) * ‖x‖^2) ≤ 1 := by
-    rw [Real.exp_le_one_iff]
-    aesop
-  have core_bound : |-((n : ℝ) / (2 * α * t)) + (1 / (4 * α^2 * t^2)) * ‖x‖^2| *
-      Real.exp (-(1 / (4 * α * t)) * ‖x‖^2) ≤
-    ((n : ℝ) / (2 * α * t)) + (1 / (α * t)) * Real.exp (-1) := by
-    have h_abs1 : |-((n : ℝ) / (2 * α * t))| = (n : ℝ) / (2 * α * t) := by
-      rw [abs_neg, abs_of_nonneg (by positivity)]
-    have h_abs2 : |(1 / (4 * α^2 * t^2)) * ‖x‖^2| = (1 / (4 * α^2 * t^2)) * ‖x‖^2 :=
-        abs_of_nonneg (by positivity)
-    have h_bound_apply : ((1 / (4 * α * t)) * ‖x‖^2) * Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)
-        ≤ Real.exp (-1) := by
-      have h_eq : -(1 / (4 * α * t)) * ‖x‖^2 = -((1 / (4 * α * t)) * ‖x‖^2) := by ring
-      rw [h_eq]
-      exact Real.mul_exp_neg_le_exp_neg_one _
-    calc |-((n : ℝ) / (2 * α * t)) + (1 / (4 * α^2 * t^2)) * ‖x‖^2| *
-          Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)
-      _ ≤ (|-((n : ℝ) / (2 * α * t))| + |(1 / (4 * α^2 * t^2)) * ‖x‖^2|) *
-          Real.exp (-(1 / (4 * α * t)) * ‖x‖^2) := mul_le_mul_of_nonneg_right
-          (abs_add_le _ _) (by positivity)
-      _ = (((n : ℝ) / (2 * α * t)) + (1 / (4 * α^2 * t^2)) * ‖x‖^2) * Real.exp (-(1 / (4 * α * t)) *
-          ‖x‖^2) := by rw [h_abs1, h_abs2]
-      _ = ((n : ℝ) / (2 * α * t)) * Real.exp (-(1 / (4 * α * t)) * ‖x‖^2) +
-          ((1 / (4 * α^2 * t^2)) * ‖x‖^2) * Real.exp (-(1 / (4 * α * t)) * ‖x‖^2) := by ring
-      _ ≤ ((n : ℝ) / (2 * α * t)) * 1 + ((1 / (4 * α^2 * t^2)) * ‖x‖^2) *
-          Real.exp (-(1 / (4 * α * t)) * ‖x‖^2) := by
+  have h := abs_sub_mul_exp_neg_le (s := ‖x‖ ^ 2 / (4 * α * t)) (m := n / 2) (by positivity)
+    (by positivity)
+  calc |HKlaplacianND α x t| = |1 / (α * t * √(4 * Real.pi * α * t) ^ n) *
+        ((‖x‖ ^ 2 / (4 * α * t) - n / 2) * Real.exp (-(‖x‖ ^ 2 / (4 * α * t))))| := by
+        rw [HKlaplacianND_eq_derivative ht hα, neg_div]
+        congr 1
+        field_simp
+        ring
+    _ ≤ 1 / (α * t * √(4 * Real.pi * α * t) ^ n) * (Real.exp (-1) + n / 2) := by
+        rw [abs_mul, abs_of_pos (by positivity)]
         gcongr
-      _ = ((n : ℝ) / (2 * α * t)) + (1 / (α * t)) * (((1 / (4 * α * t)) * ‖x‖^2) *
-          Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)) := by ring
-      _ ≤ ((n : ℝ) / (2 * α * t)) + (1 / (α * t)) * Real.exp (-1) := by
-        gcongr
-  calc |(1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
-        (-((n : ℝ) / (2 * α * t)) + (1 / (4 * α^2 * t^2)) * ‖x‖^2) *
-        Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)|
-    _ = |1 / (Real.sqrt (4 * Real.pi * α * t))^n| *
-        (|-((n : ℝ) / (2 * α * t)) + (1 / (4 * α^2 * t^2)) *
-        ‖x‖^2| * |Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)|) := by
-      rw [abs_mul, abs_mul, mul_assoc]
-    _ = (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
-        (|-((n : ℝ) / (2 * α * t)) + (1 / (4 * α^2 * t^2)) * ‖x‖^2| *
-        Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)) := by
-      have h_coeff_pos : 0 ≤ 1 / (Real.sqrt (4 * Real.pi * α * t))^n := by positivity
-      have h_exp_pos : 0 ≤ Real.exp (-(1 / (4 * α * t)) * ‖x‖^2) := by positivity
-      rw [abs_of_nonneg h_coeff_pos, abs_of_nonneg h_exp_pos]
-    _ ≤ (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * (((n : ℝ) / (2 * α * t)) + (1 / (α * t)) *
-        Real.exp (-1)) := by
-      exact mul_le_mul_of_nonneg_left core_bound (by positivity)
-    _ = KlaplacianND n α t := by
-      unfold KlaplacianND
-      have h_eq : ((n : ℝ) / (2 * α * t)) + (1 / (α * t)) * Real.exp (-1) =
-          ((n : ℝ) + 2 * Real.exp (-1)) / (2 * α * t) := by ring
-      rw [h_eq]
-      ring
+    _ = KlaplacianND n α t := by rw [KlaplacianND]; field_simp; ring
 
 /-- The Laplacian of the heat kernel is in `L^∞` as a function of `y`. -/
 lemma HKlaplacianND_Linfinity_bound {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
@@ -740,61 +625,19 @@ t * ‖g y‖`. -/
 lemma bound_HKhessianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 < t) (hα : 0 < α) :
     ∀ᵐ y ∂volume, ∀ x' ∈ Metric.ball x 1, ‖g y • HKhessianND α (x' - y) t‖ ≤
         KHessianND n α t * ‖g y‖ := by
-  filter_upwards with y
-  intro x' _
-  have bound_term1 : ‖(-(1 / (2 * α * t)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
-      (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • ContinuousLinearMap.id ℝ (E n)‖ ≤
-      (1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by
-    calc ‖(-(1 / (2 * α * t)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
-          (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • ContinuousLinearMap.id ℝ (E n)‖
-      _ ≤ |-(1 / (2 * α * t)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
-          (1 / (Real.sqrt (4 * Real.pi * α * t))^n)| * 1 := by
-        rw [norm_smul, Real.norm_eq_abs]
-        exact mul_le_mul_of_nonneg_left ContinuousLinearMap.norm_id_le (abs_nonneg _)
-      _ = (1 / (2 * α * t)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
-          (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by
-        rw [mul_one, abs_mul, abs_mul, abs_neg, abs_of_nonneg (by positivity),
-            abs_of_nonneg (by positivity), abs_of_nonneg (by positivity)]
-      _ ≤ (1 / (2 * α * t)) * 1 * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by
-        gcongr
-        exact exp_heatND_le_one (x' - y) α t hα ht
-      _ = (1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by rw [mul_one]
-  have bound_term2 : ‖(((1 / (4 * α^2 * t^2)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
-      (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • innerSL ℝ (x' - y)).smulRight (x' - y)‖ ≤
-      (1 / (α * t)) * Real.exp (-1) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by
-    have h_coeff_pos : 0 ≤ (1 / (4 * α^2 * t^2)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
-        (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by positivity
-    have h_op : ‖(((1 / (4 * α^2 * t^2)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
-        (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • innerSL ℝ (x' - y)).smulRight (x' - y)‖ ≤
-        ((1 / (4 * α^2 * t^2)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
-            (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) * ‖x' - y‖^2 := by
-      refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) (fun v ↦ ?_)
-      simp only [ContinuousLinearMap.smulRight_apply, _root_.smul_apply, coe_innerSL_apply,
-          smul_eq_mul, norm_smul, Real.norm_eq_abs, abs_mul, abs_of_nonneg h_coeff_pos]
-      have h_alg : ∀ C V W : ℝ, C * (V * W) * V = C * V^2 * W := fun _ _ _ ↦ by ring
-      exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (abs_real_inner_le_norm (x' - y)
-          v) h_coeff_pos) (norm_nonneg _)).trans_eq (h_alg _ _ _)
-    calc ‖(((1 / (4 * α^2 * t^2)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
-          (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • innerSL ℝ (x' - y)).smulRight (x' - y)‖
-      _ ≤ ((1 / (4 * α^2 * t^2)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
-          (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) * ‖x' - y‖^2 := h_op
-      _ = (1 / (α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
-          ((‖x' - y‖^2 / (4 * α * t)) * Real.exp (-(‖x' - y‖^2 / (4 * α * t)))) := by
-        have h_alg2 : ∀ a t V E S : ℝ, ((1 / (4 * a^2 * t^2)) * E * S) * V^2 = (1 / (a * t)) * S *
-            ((V^2 / (4 * a * t)) * E) := fun _ _ _ _ _ ↦ by ring
-        have h_sign : ∀ V a t : ℝ, -V^2 / (4 * a * t) = -(V^2 / (4 * a * t)) := fun _ _ _ ↦ by ring
-        rw [h_sign ‖x' - y‖ α t]
-        exact h_alg2 α t ‖x' - y‖ (Real.exp (-(‖x' - y‖^2 / (4 * α * t))))
-            (1 / (Real.sqrt (4 * Real.pi * α * t))^n)
-      _ ≤ (1 / (α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * Real.exp (-1) := by
-        gcongr
-        exact Real.mul_exp_neg_le_exp_neg_one (‖x' - y‖^2 / (4 * α * t))
-      _ = (1 / (α * t)) * Real.exp (-1) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by linarith
-  have bound_D : ‖HKhessianND α (x' - y) t‖ ≤ KHessianND n α t := by
-    unfold HKhessianND KHessianND
-    exact (norm_add_le _ _).trans (add_le_add bound_term1 bound_term2)
+  refine .of_forall fun y x' _ ↦ ?_
   rw [norm_smul, mul_comm]
-  exact mul_le_mul_of_nonneg_right bound_D (norm_nonneg _)
+  refine mul_le_mul_of_nonneg_right ((norm_add_le _ _).trans
+    (add_le_add (norm_HKhessianND_term1 (x' - y) ht hα) ?_)) (norm_nonneg _)
+  set v := x' - y
+  calc _ = 1 / (α * t) * (‖v‖ ^ 2 / (4 * α * t) * Real.exp (-(‖v‖ ^ 2 / (4 * α * t)))) *
+        (1 / √(4 * Real.pi * α * t) ^ n) := by
+        rw [ContinuousLinearMap.norm_smulRight_apply, norm_smul, innerSL_apply_norm,
+          Real.norm_of_nonneg (by positivity), neg_div]
+        field_simp
+    _ ≤ _ := by
+        gcongr
+        exact Real.mul_exp_neg_le_exp_neg_one _
 
 /-- `LinearMap.trace ℝ (E n) ((c • innerSL ℝ x).smulRight x : E n →ₗ[ℝ] E n)` equals `c * ‖x‖^2`.
 -/

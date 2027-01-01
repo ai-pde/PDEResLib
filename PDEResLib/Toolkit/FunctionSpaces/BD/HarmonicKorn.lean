@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.Calculus.Series.ENNRealSquareSums
 import PDEResLib.Toolkit.FunctionSpaces.BD.GaugeHardy
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Harmonic.Estimates
 
@@ -371,6 +372,47 @@ theorem lintegral_weight_strainGrad_sq_le (hc : Convex ℝ Ω) (ho : IsOpen Ω) 
 
 end Smooth
 
+/-- The interior estimate at `x / 2`: `∫_Ω |∂ₐ f (x / 2)|² dx ≤ C |Ω| ∫_Ω f²` for `f` harmonic in
+`Ω ⊇ B(0, r)` and `|a| ≤ 1`. -/
+private theorem lintegral_fderiv_half_sq_le (hc : Convex ℝ Ω) (ho : IsOpen Ω) (hr : 0 < r)
+    (hB : ball 0 r ⊆ Ω) {f : E → ℝ} (hf : ContDiffOn ℝ 2 f Ω) (hΔ : ∀ x ∈ Ω, Δ f x = 0) {a : E}
+    (ha : ‖a‖ ≤ 1) :
+    ∫⁻ x in Ω, ‖fderiv ℝ f ((1 / 2 : ℝ) • x) a‖ₑ ^ 2 ≤
+      ENNReal.ofReal (gradL2Const E * ((r / 4) ^ (finrank ℝ E + 2))⁻¹) * volume Ω *
+        ∫⁻ x in Ω, ‖f x‖ₑ ^ 2 := by
+  rw [mul_right_comm, ← setLIntegral_const]
+  refine setLIntegral_mono' ho.measurableSet fun x hx ↦ ?_
+  have h1 : gauge Ω ((1 / 2 : ℝ) • x) ≤ 1 / 2 := by
+    rw [gauge_smul_of_nonneg (by norm_num), smul_eq_mul]
+    linarith [(mem_iff_gauge_lt_one hc ho (hB (mem_ball_self hr))).1 hx]
+  refine le_trans (pow_le_pow_left₀ zero_le ?_ 2) (enorm_fderiv_sq_le_of_gauge_le hc ho hr hB hf
+    hΔ h1)
+  refine (ContinuousLinearMap.le_opENorm _ a).trans (mul_le_of_le_one_right' ?_)
+  rw [← ofReal_norm a]
+  exact ENNReal.ofReal_le_one.2 ha
+
+/-- The square integral of the bound `enorm_fderiv_apply_le_ray` along rays, for `Ω ⊆ B(0, D)`. -/
+private theorem lintegral_fderiv_sq_le_ray (hc : Convex ℝ Ω) (ho : IsOpen Ω) (h0 : (0 : E) ∈ Ω)
+    {D : ℝ} (hD : ∀ x ∈ Ω, ‖x‖ ≤ D) {b : OrthonormalBasis ι ℝ E} {v : ι → E → ℝ}
+    (hv : ∀ i, ContDiffOn ℝ ∞ (v i) Ω) (i j : ι) :
+    ∫⁻ x in Ω, ‖fderiv ℝ (v j) x (b i)‖ₑ ^ 2 ≤
+      2 * (∫⁻ x in Ω, ‖fderiv ℝ (v j) ((1 / 2 : ℝ) • x) (b i)‖ₑ ^ 2) +
+        2 * (3 * Fintype.card ι * ENNReal.ofReal D) ^ 2 *
+          ∫⁻ x in Ω, (∫⁻ s in Ioo (1 / 2 : ℝ) 1, strainGrad b v (s • x)) ^ 2 := by
+  have hm1 : Measurable fun x ↦ ‖fderiv ℝ (v j) ((1 / 2 : ℝ) • x) (b i)‖ₑ ^ 2 :=
+    (((measurable_fderiv_apply_const ℝ (v j) (b i)).comp
+      (measurable_const_smul (1 / 2 : ℝ))).eNorm).pow_const 2
+  rw [← lintegral_const_mul _ hm1, ← lintegral_const_mul' _ _ (by finiteness),
+    ← lintegral_add_left (hm1.const_mul 2)]
+  refine setLIntegral_mono' ho.measurableSet fun x hx ↦ ?_
+  have h2 : ‖x‖ₑ ≤ ENNReal.ofReal D := by
+    rw [← ofReal_norm]
+    exact ENNReal.ofReal_le_ofReal (hD x hx)
+  refine (pow_le_pow_left₀ zero_le ((enorm_fderiv_apply_le_ray (b := b) hc ho h0 hv hx i j).trans
+    (add_le_add_right (mul_le_mul_left (mul_le_mul_right h2 _) _) _)) 2).trans
+      ((ENNReal.add_sq_le_two_mul _ _).trans_eq ?_)
+  ring
+
 /-- Korn's second inequality for harmonic fields on a bounded open convex set containing a ball
 around `0`. -/
 private theorem exists_lintegral_fderiv_sq_le_of_ball_subset (hc : Convex ℝ Ω) (ho : IsOpen Ω)
@@ -398,51 +440,16 @@ private theorem exists_lintegral_fderiv_sq_le_of_ball_subset (hc : Convex ℝ Ω
   rw [ENNReal.coe_toNNReal (by finiteness)]
   set V := ∫⁻ x in Ω, ‖v j x‖ₑ ^ 2
   set T := ∑ k, ∑ l, ∫⁻ x in Ω, ‖strainEntry b v k l x‖ₑ ^ 2
-  have hv2 (i : ι) : ContDiffOn ℝ 2 (v i) Ω := (hv i).of_le (WithTop.coe_le_coe.2 le_top)
-  -- the value at `x / 2`
-  have hhalf : ∫⁻ x in Ω, ‖fderiv ℝ (v j) ((1 / 2 : ℝ) • x) (b i)‖ₑ ^ 2 ≤ A * V := by
-    refine (setLIntegral_mono' ho.measurableSet fun x hx ↦ ?_).trans
-      (le_of_eq (setLIntegral_const Ω
-        (ENNReal.ofReal (gradL2Const E * ((r / 4) ^ (finrank ℝ E + 2))⁻¹) * V))) |>.trans
-      (le_of_eq (by simp only [A]; ring))
-    have h1 : gauge Ω ((1 / 2 : ℝ) • x) ≤ 1 / 2 := by
-      rw [gauge_smul_of_nonneg (by norm_num), smul_eq_mul]
-      linarith [(mem_iff_gauge_lt_one hc ho h0).1 hx]
-    refine le_trans (pow_le_pow_left₀ zero_le ?_ 2)
-      (enorm_fderiv_sq_le_of_gauge_le hc ho hr hB (hv2 j) (hharm j) h1)
-    refine (ContinuousLinearMap.le_opENorm _ (b i)).trans ?_
-    rw [← ofReal_norm (b i), b.norm_eq_one, ENNReal.ofReal_one, mul_one]
   have hhardy := (lintegral_sq_lintegral_ray_le (μ := volume) hc ho h0
     (measurable_strainGrad (b := b) (v := v))).trans
     (mul_le_mul_right (lintegral_weight_strainGrad_sq_le hc ho hr hB hv hharm) _)
-  have hm1 : Measurable fun x ↦ ‖fderiv ℝ (v j) ((1 / 2 : ℝ) • x) (b i)‖ₑ ^ 2 :=
-    (((measurable_fderiv_apply_const ℝ (v j) (b i)).comp
-      (measurable_const_smul (1 / 2 : ℝ))).eNorm).pow_const 2
   calc
-    _ ≤ ∫⁻ x in Ω, (2 * ‖fderiv ℝ (v j) ((1 / 2 : ℝ) • x) (b i)‖ₑ ^ 2 +
-        2 * (3 * N * ENNReal.ofReal D) ^ 2 *
-          (∫⁻ s in Ioo (1 / 2 : ℝ) 1, strainGrad b v (s • x)) ^ 2) := by
-      refine setLIntegral_mono' ho.measurableSet fun x hx ↦ ?_
-      have h1 := enorm_fderiv_apply_le_ray (b := b) hc ho h0 hv hx i j
-      have h2 : ‖x‖ₑ ≤ ENNReal.ofReal D := by
-        rw [← ofReal_norm]
-        exact ENNReal.ofReal_le_ofReal (hD x hx)
-      have h3 := h1.trans (add_le_add_right (mul_le_mul_left (mul_le_mul_right h2 _) _) _)
-      refine (pow_le_pow_left₀ zero_le h3 2).trans ?_
-      have hsq (p q : ℝ≥0∞) : (p + q) ^ 2 ≤ 2 * p ^ 2 + 2 * q ^ 2 := by
-        have h := ENNReal.rpow_add_le_mul_rpow_add_rpow p q (p := 2) (by norm_num)
-        norm_num at h
-        rwa [mul_add] at h
-      refine (hsq _ _).trans (le_of_eq ?_)
-      ring
-    _ = 2 * (∫⁻ x in Ω, ‖fderiv ℝ (v j) ((1 / 2 : ℝ) • x) (b i)‖ₑ ^ 2) +
-        2 * (3 * N * ENNReal.ofReal D) ^ 2 *
-          ∫⁻ x in Ω, (∫⁻ s in Ioo (1 / 2 : ℝ) 1, strainGrad b v (s • x)) ^ 2 := by
-      rw [lintegral_add_left (hm1.const_mul 2), lintegral_const_mul _ hm1,
-        lintegral_const_mul' _ _ (by finiteness)]
+    _ ≤ _ := lintegral_fderiv_sq_le_ray hc ho h0 hD hv i j
     _ ≤ 2 * (A * V) + 2 * (3 * N * ENNReal.ofReal D) ^ 2 *
         (ENNReal.ofReal (12 * 2 ^ finrank ℝ E) * (N ^ 2 * B * T)) :=
-      add_le_add (mul_le_mul_right hhalf _) (mul_le_mul_right hhardy _)
+      add_le_add (mul_le_mul_right (lintegral_fderiv_half_sq_le hc ho hr hB ((hv j).of_le
+        (WithTop.coe_le_coe.2 le_top)) (hharm j) (b.norm_eq_one i).le) _)
+        (mul_le_mul_right hhardy _)
     _ = 2 * A * V + 2 * K * T := by simp only [K]; ring
     _ ≤ (2 * A + 2 * K) * V + (2 * A + 2 * K) * T :=
       add_le_add (mul_le_mul_left le_self_add _) (mul_le_mul_left le_add_self _)

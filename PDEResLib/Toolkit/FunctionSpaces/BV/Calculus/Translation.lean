@@ -86,6 +86,25 @@ theorem tendsto_integral_inner_slope [NormedSpace ℝ E] [FiniteDimensional ℝ 
       _).hasFDerivAt.comp_hasDerivAt (0 : ℝ) h1).neg.tendsto_slope_zero
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- **Discrete integration by parts**: `∫ ⟪w, ψ - ψ(· - a)⟫ = ∫ ⟪w - w(· + a), ψ⟫` for `w ∈ L¹` and
+a bounded continuous function `ψ`. -/
+theorem integral_inner_sub_comp_sub {w ψ : E → F} (hw : Integrable w μ)
+    (hψ : Continuous ψ) {C : ℝ} (hC : ∀ x, ‖ψ x‖ ≤ C) (a : E) :
+    ∫ x, ⟪w x, ψ x - ψ (x - a)⟫ ∂μ = ∫ x, ⟪w x - w (x + a), ψ x⟫ ∂μ := by
+  have hi (b : E) : Integrable (fun x ↦ ⟪w x, ψ (x - b)⟫) μ :=
+    (hw.norm.mul_const C).mono' (hw.aestronglyMeasurable.inner
+      (by fun_prop : Continuous _).aestronglyMeasurable) (.of_forall fun x ↦
+        (norm_inner_le_norm (𝕜 := ℝ) _ _).trans (by gcongr; exact hC _))
+  have h2 := (hi a).comp_add_right a
+  have h3 := hi 0
+  simp only [add_sub_cancel_right] at h2
+  simp only [sub_zero] at h3
+  simp only [inner_sub_right, inner_sub_left]
+  rw [integral_sub h3 (hi _), integral_sub h3 h2,
+    ← integral_add_right_eq_self (fun x ↦ ⟪w x, ψ (x - a)⟫) a]
+  simp only [add_sub_cancel_right]
+
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Testing against a derivative: if the difference quotients of `u` in the direction `v` are
 bounded in `L¹` by `C`, then `|∫_Ω ⟪u, ∂_v ψ⟫| ≤ C` for test functions with `|ψ| ≤ 1`. -/
 theorem ofReal_abs_integral_inner_fderiv_le_of_frequently [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -105,11 +124,6 @@ theorem ofReal_abs_integral_inner_fderiv_le_of_frequently [NormedSpace ℝ E] [F
   have hwu {x a : E} (hx : x ∈ tsupport ψ) (ha : ‖a‖ ≤ δ) : w (x + a) = u (x + a) ∧ x + a ∈ Ω := by
     have h := Metric.mem_cthickening_of_dist_le (x + a) x δ _ hx (by simpa [dist_eq_norm] using ha)
     exact ⟨indicator_of_mem h _, hδΩ h⟩
-  have hψc := ψ.continuous
-  have hψi (a : E) : Integrable (fun x ↦ ⟪w x, ψ (x - a)⟫) μ :=
-    hw.norm.mono' (hw.aestronglyMeasurable.inner (by fun_prop : Continuous _).aestronglyMeasurable)
-      (.of_forall fun x ↦ (norm_inner_le_norm (𝕜 := ℝ) _ _).trans
-        (mul_le_of_le_one_right (norm_nonneg _) (hψ _)))
   have hlim : ∫ x, ⟪w x, fderiv ℝ ψ x v⟫ ∂μ = ∫ x in Ω, ⟪u x, fderiv ℝ ψ x v⟫ ∂μ := by
     have h0 (x : E) (hx : x ∉ tsupport ψ) : fderiv ℝ ψ x v = 0 := by
       simp [image_eq_zero_of_notMem_tsupport fun h ↦ hx (tsupport_fderiv_subset ℝ h)]
@@ -127,17 +141,6 @@ theorem ofReal_abs_integral_inner_fderiv_le_of_frequently [NormedSpace ℝ E] [F
       nhdsWithin_le_nhds |>.eventually_le_const hδ
   refine ((hC.and_eventually hsmall).and_eventually self_mem_nhdsWithin).mono ?_
   rintro t ⟨⟨htC, htδ⟩, ht0 : 0 < t⟩
-  -- discrete integration by parts
-  have hq' : ∫ x, ⟪w x, t⁻¹ • (ψ x - ψ (x - t • v))⟫ ∂μ =
-      t⁻¹ * ∫ x, ⟪w x - w (x + t • v), ψ x⟫ ∂μ := by
-    have h2 := (hψi (t • v)).comp_add_right (t • v)
-    have h3 := hψi 0
-    simp only [add_sub_cancel_right] at h2
-    simp only [sub_zero] at h3
-    simp only [real_inner_smul_right, inner_sub_right, inner_sub_left]
-    rw [integral_const_mul, integral_sub h3 (hψi _), integral_sub h3 h2,
-      ← integral_add_right_eq_self (fun x ↦ ⟪w x, ψ (x - t • v)⟫) (t • v)]
-    simp only [add_sub_cancel_right]
   have hS : MeasurableSet {x | x ∈ Ω ∧ x + t • v ∈ Ω} :=
     Ω.isOpen.measurableSet.inter (Ω.isOpen.measurableSet.preimage (measurable_add_const _))
   have hm : AEStronglyMeasurable (fun x ↦ u (x + t • v) - u x)
@@ -146,7 +149,9 @@ theorem ofReal_abs_integral_inner_fderiv_le_of_frequently [NormedSpace ℝ E] [F
       fun x (hx : x ∈ Ω ∧ x + t • v ∈ Ω) ↦ hx.2).sub (hu.aestronglyMeasurable.mono_measure
         (Measure.restrict_mono (sep_subset _ _) le_rfl))
   rw [eLpNorm_one_eq_lintegral_eNorm hm, ← lintegral_indicator hS] at htC
-  rw [hq', abs_mul, abs_of_pos (inv_pos.2 ht0), ENNReal.ofReal_mul (inv_pos.2 ht0).le,
+  simp only [real_inner_smul_right]
+  rw [integral_const_mul, integral_inner_sub_comp_sub hw ψ.continuous hψ, abs_mul,
+    abs_of_pos (inv_pos.2 ht0), ENNReal.ofReal_mul (inv_pos.2 ht0).le,
     ENNReal.ofReal_inv_of_pos ht0, ← Real.norm_eq_abs, ofReal_norm, mul_comm, ← div_eq_mul_inv]
   refine ENNReal.div_le_of_le_mul ((eNorm_integral_le_lintegral_eNorm _).trans
     ((lintegral_mono fun x ↦ ?_).trans htC))

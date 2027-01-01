@@ -443,58 +443,40 @@ private theorem eLpNorm_strainEntry_le {ι : Type*} [Fintype ι] (b : Orthonorma
   rw [eLpNorm_const_smul, ← one_mul (A + A)]
   exact mul_le_mul' h2 ((eLpNorm_add_le one_le_two).trans (add_le_add (hwD j i) (hwD i j)))
 
-/-- Korn's second inequality on a bounded open convex set, for the volume measure. -/
-private theorem exists_eLpNorm_fderiv_le_volume (hc : Convex ℝ (Ω : Set E))
-    (hb : Bornology.IsBounded (Ω : Set E)) :
-    ∃ C : ℝ≥0, ∀ (u : E → E) (Du : E → E →L[ℝ] E), HasWeakFDeriv volume Ω u Du →
-      eLpNorm (fun x ↦ HSHom.ofCLM E E (Du x)) 2 (volume.restrict Ω) ≤
-        C * (eLpNorm u 2 (volume.restrict Ω) +
-          eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 (volume.restrict Ω)) := by
-  rcases subsingleton_or_nontrivial E with hE | hE
-  · refine ⟨0, fun u Du _ ↦ ?_⟩
-    have h : (fun x ↦ HSHom.ofCLM E E (Du x)) = 0 := funext fun x ↦ by
-      rw [show Du x = 0 from ContinuousLinearMap.ext fun v ↦ Subsingleton.elim _ _, map_zero]
-      rfl
-    simp [h]
-  set b := stdOrthonormalBasis ℝ E
+/-- The bound of the entries of `Du` in Korn's second inequality, if the strain is in `L²`. -/
+private theorem exists_eLpNorm_entry_le [Nontrivial E] (hc : Convex ℝ (Ω : Set E))
+    (hb : Bornology.IsBounded (Ω : Set E)) {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E) :
+    ∃ c : ℝ≥0, ∀ (u : E → E) (Du : E → E →L[ℝ] E), HasWeakFDeriv volume Ω u Du →
+      eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 (volume.restrict Ω) ≠ ⊤ →
+        ∀ i j, eLpNorm (fun x ↦ ⟪b j, Du x (b i)⟫) 2 (volume.restrict Ω) ≤
+          c * (eLpNorm u 2 (volume.restrict Ω) +
+            eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 (volume.restrict Ω)) := by
   set ν : Measure E := volume.restrict (Ω : Set E)
   obtain ⟨C₁, hC₁⟩ := exists_weakSolution_divergence (Ω := Ω) hb
   obtain ⟨C₂, hC₂⟩ := exists_eLpNorm_fderiv_le_of_harmonic hc hb b
-  set n : ℝ≥0 := (Fintype.card (Fin (finrank ℝ E)) : ℝ≥0)
-  let m : ℝ≥0 := C₁ * (3 * n)
+  let m : ℝ≥0 := C₁ * (3 * Fintype.card ι)
   let c : ℝ≥0 := C₂ * (1 + 2 * m) + m
-  refine ⟨n * (n * (c + 1)), fun u Du hu ↦ ?_⟩
+  refine ⟨c, fun u Du hu hY ↦ ?_⟩
   set X := eLpNorm u 2 ν
   set Y := eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 ν
   have hDm : AEStronglyMeasurable Du ν := hu.1.aestronglyMeasurable
-  rcases eq_or_ne Y ⊤ with hY | hY
-  · have hn : 0 < n := by simpa [n] using finrank_pos (R := ℝ) (M := E)
-    rw [hY, add_top, ENNReal.mul_top (ENNReal.coe_ne_zero.2 (by positivity))]
-    exact le_top
-  -- it suffices to bound each entry
-  suffices hentry : ∀ i j, eLpNorm (fun x ↦ ⟪b j, Du x (b i)⟫) 2 ν ≤ c * (X + Y) by
-    refine (eLpNorm_ofCLM_le_of_entry b hDm hentry).trans ?_
-    calc
-      _ = (n : ℝ≥0∞) * (n * (c * (X + Y))) := by simp [n]
-      _ ≤ (n : ℝ≥0∞) * (n * ((c + 1) * (X + Y))) := by gcongr; exact le_self_add
-      _ = _ := by push_cast; ring
   -- the corrections `w` and the harmonic components `v`
   choose w hw0 hw1 hw2 using fun i ↦ exists_correction b i hDm hY hC₁
   choose v hv hΔ hvae hvD using fun i ↦ exists_harmonic_sub b i hu (w i) (hw2 i)
-  have hwD (i j : Fin (finrank ℝ E)) :
+  have hwD (i j : ι) :
       eLpNorm (fun x ↦ weakFDeriv volume Ω (w i) x (b j)) 2 ν ≤ m * Y := by
     refine (eLpNorm_mono_ae ((ContinuousLinearMap.apply ℝ ℝ (b j)).continuous
       |>.comp_aestronglyMeasurable ((w i).memWkp.memLp_weakFDeriv le_rfl).aestronglyMeasurable)
       (.of_forall fun x ↦ ?_)).trans (hw1 i)
     simpa [b.norm_eq_one] using (weakFDeriv volume Ω (w i) x).le_opNorm (b j)
-  have hvL (i : Fin (finrank ℝ E)) : eLpNorm (v i) 2 ν ≤ (1 + 2 * m) * (X + Y) := by
+  have hvL (i : ι) : eLpNorm (v i) 2 ν ≤ (1 + 2 * m) * (X + Y) := by
     rw [← eLpNorm_congr_ae (hvae i)]
     refine (eLpNorm_sub_le one_le_two).trans ((add_le_add
       (eLpNorm_inner_basis_le b i (hu.2 0).1.aestronglyMeasurable) (hw0 i)).trans ?_)
     calc
       _ ≤ (X + m * Y) + (Y + 2 * m * X + m * Y) := le_self_add
       _ = _ := by ring
-  have hsL (i j : Fin (finrank ℝ E)) :
+  have hsL (i j : ι) :
       eLpNorm (strainEntry b v i j) 2 ν ≤ (1 + 2 * m) * (X + Y) :=
     (eLpNorm_strainEntry_le b hDm hvD hwD i j).trans (calc
       _ ≤ (Y + (m * Y + m * Y)) + (X + 2 * m * X) := le_self_add
@@ -512,6 +494,37 @@ private theorem exists_eLpNorm_fderiv_le_volume (hc : Convex ℝ (Ω : Set E))
       gcongr
       exact le_add_self
     _ = _ := by simp only [c]; push_cast; ring
+
+/-- Korn's second inequality on a bounded open convex set, for the volume measure. -/
+private theorem exists_eLpNorm_fderiv_le_volume (hc : Convex ℝ (Ω : Set E))
+    (hb : Bornology.IsBounded (Ω : Set E)) :
+    ∃ C : ℝ≥0, ∀ (u : E → E) (Du : E → E →L[ℝ] E), HasWeakFDeriv volume Ω u Du →
+      eLpNorm (fun x ↦ HSHom.ofCLM E E (Du x)) 2 (volume.restrict Ω) ≤
+        C * (eLpNorm u 2 (volume.restrict Ω) +
+          eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 (volume.restrict Ω)) := by
+  rcases subsingleton_or_nontrivial E with hE | hE
+  · refine ⟨0, fun u Du _ ↦ ?_⟩
+    have h : (fun x ↦ HSHom.ofCLM E E (Du x)) = 0 := funext fun x ↦ by
+      rw [show Du x = 0 from ContinuousLinearMap.ext fun v ↦ Subsingleton.elim _ _, map_zero]
+      rfl
+    simp [h]
+  set b := stdOrthonormalBasis ℝ E
+  set ν : Measure E := volume.restrict (Ω : Set E)
+  obtain ⟨c, hentry⟩ := exists_eLpNorm_entry_le hc hb b
+  set n : ℝ≥0 := (Fintype.card (Fin (finrank ℝ E)) : ℝ≥0)
+  refine ⟨n * (n * (c + 1)), fun u Du hu ↦ ?_⟩
+  set X := eLpNorm u 2 ν
+  set Y := eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 ν
+  have hDm : AEStronglyMeasurable Du ν := hu.1.aestronglyMeasurable
+  rcases eq_or_ne Y ⊤ with hY | hY
+  · have hn : 0 < n := by simpa [n] using finrank_pos (R := ℝ) (M := E)
+    rw [hY, add_top, ENNReal.mul_top (ENNReal.coe_ne_zero.2 (by positivity))]
+    exact le_top
+  refine (eLpNorm_ofCLM_le_of_entry b hDm (B := c * (X + Y)) (hentry u Du hu hY)).trans ?_
+  calc
+    _ = (n : ℝ≥0∞) * (n * (c * (X + Y))) := by simp [n]
+    _ ≤ (n : ℝ≥0∞) * (n * ((c + 1) * (X + Y))) := by gcongr; exact le_self_add
+    _ = _ := by push_cast; ring
 
 variable {μ : Measure E} [μ.IsAddHaarMeasure]
 

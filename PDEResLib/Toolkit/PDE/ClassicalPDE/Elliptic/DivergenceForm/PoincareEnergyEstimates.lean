@@ -76,28 +76,10 @@ theorem isMinimizer_iff_forall_eq {V : Type*} [NormedAddCommGroup V] [NormedSpac
     rw [hsymm w u]; ring
   constructor
   · intro hmin w
-    -- `t (B(u,w) − F w) + ½ t² B(w,w) ≥ 0` for all `t`, hence the linear coefficient vanishes
-    set a := B u w - F w with ha
-    set b := (1 / 2 : ℝ) * B w w with hb
-    have hb0 : 0 ≤ b := by rw [hb]; have := hpos w; positivity
-    have hkey : ∀ t : ℝ, 0 ≤ t * a + t ^ 2 * b := by
-      intro t
-      have h := hmin (u + t • w)
-      rw [hexp (t • w)] at h
-      simp only [map_smul, smul_apply, smul_eq_mul] at h
-      have heq : t * a + t ^ 2 * b
-          = (t * B u w - t * F w) + (1 / 2 : ℝ) * (t * (t * B w w)) := by
-        rw [ha, hb]; ring
-      linarith
-    by_contra hne
-    have hane : a ≠ 0 := sub_ne_zero.mpr hne
-    have hapos : 0 < a ^ 2 := by positivity
-    have h := hkey (-a / (b + 1))
-    have hb1 : 0 < b + 1 := by linarith
-    have : (-a / (b + 1)) * a + (-a / (b + 1)) ^ 2 * b = -(a ^ 2) / (b + 1) ^ 2 := by
-      field_simp; ring
-    rw [this] at h
-    have : -(a ^ 2) / (b + 1) ^ 2 < 0 := div_neg_of_neg_of_pos (by linarith) (by positivity)
+    refine sub_eq_zero.1 (linear_coeff_eq_zero (M := B w w) fun t ↦ ?_)
+    have h := hmin (u + t • w)
+    rw [hexp (t • w)] at h
+    simp only [map_smul, smul_apply, smul_eq_mul] at h
     linarith
   · intro hsol v
     have h := hexp (v - u)
@@ -173,50 +155,19 @@ theorem bilinCLM_isCoercive_of_small_drift (P : ParabolicCoeffs d) {M θ Mb Cp :
       ‖u.val.toLp‖ ^ 2 ≤ Cp * ‖u.val.derivLp 1 le_rfl‖ ^ 2)
     (hkey : Mb ^ 2 * Cp < θ ^ 2) :
     IsCoercive (bilinCLM (Ω := Ω) P hM) := by
-  have hMa := hM.1
   have hθ : 0 < θ := hell.1
-  have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
-  have hnum : 0 < θ ^ 2 - Mb ^ 2 * Cp := by linarith
-  refine ⟨(θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ * (1 + Cp)), div_pos hnum (by positivity), fun u ↦ ?_⟩
-  -- gradient part `T` and `L²` part `L` of the `H¹` norm
-  set T := ∑ i : Fin d, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 with hT
-  set L := ‖u.val.toLp‖ ^ 2 with hL
-  have hsplitN : ‖u‖ ^ 2 = L + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
-  have hPoin : L ≤ Cp * T := by
-    have h := hPoincare u
-    rwa [WkpSpace.norm_derivLp_one_sq_eq_sum] at h
-  have hgrad := parabilinform_principal_lower_norm P hell hMa u
-  -- drift part: `−((θ/2) T + (Mb²/(2θ)) L) ≤ ∫ Σ bᵢ ∂ᵢu u` (Young)
-  set A := θ / 2 with hA
-  set C := Mb ^ 2 / (2 * θ) with hC
-  have hA0 : 0 ≤ A := by positivity
-  have hC0 : 0 ≤ C := by positivity
-  have hAC : Mb ^ 2 ≤ 4 * A * C := by
-    have : 4 * A * C = Mb ^ 2 := by rw [hA, hC]; field_simp; ring
-    exact this.symm.le
-  have hdrift := neg_le_integral_drift P hM hb hA0 hC0 hAC u
-  -- potential part: `0 ≤ ∫ c u u`
-  have hpot : 0 ≤ ∫ x in Ω, P.c x * u.val x * u.val x := by
-    refine integral_nonneg_of_ae ?_
-    filter_upwards [hc] with x hx
-    have hsq : 0 ≤ u.val x * u.val x := mul_self_nonneg _
-    calc (0 : ℝ) ≤ P.c x * (u.val x * u.val x) := mul_nonneg hx hsq
-      _ = P.c x * u.val x * u.val x := by ring
-  -- combine: `B(u,u) ≥ (θ − A) T − C L ≥ (θ/2 − C Cp) T = ((θ² − Mb² Cp)/(2θ)) T`
-  have hT0 : 0 ≤ T := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
-  have hkey' : ‖u‖ ^ 2 ≤ (1 + Cp) * T := by rw [hsplitN]; linarith
-  have hCL : C * L ≤ C * (Cp * T) := mul_le_mul_of_nonneg_left hPoin hC0
-  have hlow : (θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ) * T ≤ bilinCLM (Ω := Ω) P hM u u := by
-    rw [bilinCLM_apply, parabilinform_eq_add P hM]
-    have heq : (θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ) * T = (θ - A) * T - C * (Cp * T) := by
-      rw [hA, hC]; field_simp; ring
-    linarith
-  calc (θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ * (1 + Cp)) * ‖u‖ * ‖u‖
-      = (θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ * (1 + Cp)) * ‖u‖ ^ 2 := by ring
-    _ ≤ (θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ * (1 + Cp)) * ((1 + Cp) * T) :=
-        mul_le_mul_of_nonneg_left hkey' (div_nonneg hnum.le (by positivity))
-    _ = (θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ) * T := by field_simp
-    _ ≤ bilinCLM (Ω := Ω) P hM u u := hlow
+  refine bilinCLM_isCoercive_of_mul_gradient_le P hM (κ := θ / 2 - Mb ^ 2 / (2 * θ) * Cp) ?_ hCp
+    hPoincare fun u ↦ ?_
+  · rw [show θ / 2 - Mb ^ 2 / (2 * θ) * Cp = (θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ) by field_simp]
+    exact div_pos (sub_pos.2 hkey) (by positivity)
+  have hPoin := hPoincare u
+  rw [WkpSpace.norm_derivLp_one_sq_eq_sum] at hPoin
+  have hpot := mul_norm_toLp_sq_le_integral_potential P hM hc u
+  have hdrift := neg_le_integral_drift P hM hb (A := θ / 2) (C := Mb ^ 2 / (2 * θ))
+    (by positivity) (by positivity) (by field_simp; linarith) u
+  have hC : 0 ≤ Mb ^ 2 / (2 * θ) := by positivity
+  rw [parabilinform_eq_add P hM]
+  linarith [parabilinform_principal_lower_norm P hell hM.1 u, mul_le_mul_of_nonneg_left hPoin hC]
 
 /-- **Existence and uniqueness with a small drift** (`L²` data): under the hypotheses of
 `bilinCLM_isCoercive_of_small_drift`, `Lu = f in Ω`, `u = 0 on ∂Ω` has a unique weak solution in

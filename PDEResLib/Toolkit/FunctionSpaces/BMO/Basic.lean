@@ -1,4 +1,5 @@
 import Mathlib.MeasureTheory.Integral.Average
+import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
@@ -32,7 +33,6 @@ centre `c` and half-side `r`). `Ω = univ` gives `BMO(ℝⁿ)`. Balls give an eq
 
 open MeasureTheory Filter Topology
 open scoped ENNReal
-
 
 noncomputable section
 
@@ -86,6 +86,12 @@ theorem volume_cube_ne_top (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) : volume (
   ne_top_of_le_ne_top (by rw [volume_cube c (le_max_right r 0)]; exact ENNReal.ofReal_ne_top)
     (measure_mono (cube_mono c (le_max_left r 0)))
 
+/-- Dilation by `a ≥ 0` multiplies the volume of a cube by `aⁿ`; the centres are arbitrary. -/
+theorem volume_cube_mul (c c' : EuclideanSpace ℝ (Fin n)) {a r : ℝ} (ha : 0 ≤ a) (hr : 0 ≤ r) :
+    volume (cube c (a * r)) = ENNReal.ofReal a ^ n * volume (cube c' r) := by
+  rw [volume_cube c (by positivity), volume_cube c' hr, ← ENNReal.ofReal_pow ha,
+    ← ENNReal.ofReal_mul (by positivity), ← mul_pow, mul_left_comm]
+
 /-- A cube lies in a cube `cube 0 (R + 1)` centred at the origin, `R ∈ ℕ`. -/
 theorem exists_cube_subset (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
     ∃ R : ℕ, cube c r ⊆ cube 0 ((R : ℝ) + 1) := by
@@ -108,6 +114,25 @@ theorem ball_subset_cube (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) : Metric.bal
     have := PiLp.norm_apply_le (x - c) i
     rw [PiLp.sub_apply, Real.norm_eq_abs, ← dist_eq_norm] at this
     exact this.trans_lt hx
+
+/-- Points of a cube of half-side `r` have distance at most `√n r` from its centre. -/
+theorem dist_le_of_mem_cube {c x : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hr : 0 ≤ r)
+    (hx : x ∈ cube c r) : dist x c ≤ √n * r := by
+  rw [EuclideanSpace.dist_eq]
+  calc √(∑ i, dist (x i) (c i) ^ 2) ≤ √(∑ _i : Fin n, r ^ 2) := by
+        refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun i _ ↦ ?_)
+        have h : dist (x i) (c i) ≤ r := by rw [Real.dist_eq]; exact (hx i).le
+        gcongr
+    _ = √n * r := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+          Real.sqrt_mul (Nat.cast_nonneg n), Real.sqrt_sq hr]
+
+/-- Points of `cube c r` lie within distance `n r` of the centre. -/
+theorem norm_sub_le_of_mem_cube {c x : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hr : 0 ≤ r)
+    (hx : x ∈ cube c r) : ‖x - c‖ ≤ n * r := by
+  refine (dist_eq_norm x c ▸ dist_le_of_mem_cube hr hx).trans ?_
+  gcongr
+  exact Real.sqrt_le_iff.2 ⟨by positivity, by exact_mod_cast Nat.le_self_pow two_ne_zero n⟩
 
 /-! ### Oscillation with respect to a probability measure -/
 
@@ -216,6 +241,20 @@ private theorem ae_eq_of_osc_eq_zero {ν : Measure α} [IsFiniteMeasure ν] {f :
   exact this.mono fun x hx ↦ sub_eq_zero.mp (eNorm_eq_zero.mp hx)
 
 omit [CompleteSpace F] in
+/-- Minkowski's inequality: `osc (∫ G(·, t) dt) ≤ ∫ osc G(·, t) dt`. -/
+private theorem osc_integral_le {ν : Measure α} {κ : Measure β} [SFinite ν] [SFinite κ]
+    {G : α → β → F} (hG : Integrable (Function.uncurry G) (ν.prod κ)) :
+    osc ν (fun x ↦ ∫ t, G x t ∂κ) ≤ ∫⁻ t, osc ν (G · t) ∂κ := by
+  have hm : Integrable (fun t ↦ ∫ x, G x t ∂ν) κ := hG.swap.integral_prod_left
+  unfold osc
+  rw [integral_integral_swap hG, ← lintegral_lintegral_swap
+    (hG.aestronglyMeasurable.sub hm.aestronglyMeasurable.comp_snd).eNorm]
+  refine lintegral_mono_ae ?_
+  filter_upwards [hG.prod_right_ae] with x hx
+  rw [← integral_sub (f := G x) hx hm]
+  exact eNorm_integral_le_lintegral_eNorm _
+
+omit [CompleteSpace F] in
 /-- Change of variables along a measurable equivalence. -/
 private theorem osc_map (e : α ≃ᵐ β) (ν : Measure α) (f : β → F) :
     osc (ν.map e) f = osc ν (fun x ↦ f (e x)) := by
@@ -294,6 +333,50 @@ theorem meanOsc_le_two_mul {s : Set (EuclideanSpace ℝ (Fin n))} (hs : volume s
   · simp [meanOsc, Measure.restrict_eq_zero.mpr h0]
   have := isProbabilityMeasure_nrm h0 hs
   exact osc_le_two_mul hf.to_average a
+
+/-- If `∫_Q |f - a| ≤ A |Q|` for some constant `a`, then the mean oscillation of `f` over the cube
+`Q` is at most `2 A`. -/
+theorem meanOsc_cube_le_of_lintegral_le {c : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hr : 0 < r)
+    (hf : IntegrableOn f (cube c r)) (a : F) {A : ℝ≥0∞}
+    (h : ∫⁻ x in cube c r, ‖f x - a‖ₑ ≤ A * volume (cube c r)) : meanOsc f (cube c r) ≤ 2 * A := by
+  refine (meanOsc_le_two_mul (volume_cube_ne_top c r) hf a).trans ?_
+  rw [setLAverage_eq]
+  gcongr
+  exact (ENNReal.div_le_iff (volume_cube_pos c hr).ne' (volume_cube_ne_top c r)).2 h
+
+omit [CompleteSpace F] in
+/-- Homogeneity of the mean oscillation. -/
+theorem meanOsc_smul (a : ℝ) (f : EuclideanSpace ℝ (Fin n) → F)
+    (s : Set (EuclideanSpace ℝ (Fin n))) : meanOsc (a • f) s = ‖a‖ₑ * meanOsc f s :=
+  osc_smul _ a f
+
+omit [CompleteSpace F] in
+/-- **Minkowski's inequality for the mean oscillation**: the mean oscillation of `∫ G(·, t) dt` over
+`s` is at most the integral of the mean oscillations of the functions `G(·, t)`. -/
+theorem meanOsc_integral_le {β : Type*} [MeasurableSpace β] {κ : Measure β} [SFinite κ]
+    {s : Set (EuclideanSpace ℝ (Fin n))} {G : EuclideanSpace ℝ (Fin n) → β → F}
+    (hG : Integrable (Function.uncurry G) ((volume.restrict s).prod κ)) :
+    meanOsc (fun x ↦ ∫ t, G x t ∂κ) s ≤ ∫⁻ t, meanOsc (G · t) s ∂κ := by
+  rcases eq_or_ne (volume s) 0 with h0 | h0
+  · simp [meanOsc, Measure.restrict_eq_zero.mpr h0]
+  refine osc_integral_le (ν := nrm (volume.restrict s)) ?_
+  rw [nrm, Measure.prod_smul_left]
+  exact hG.smul_measure (ENNReal.inv_ne_top.2 (by simpa using h0))
+
+/-- If `|f - u - a| ≤ D` on the cube `Q` and `∫_Q |u| ≤ A |Q|`, then the mean oscillation of `f`
+over `Q` is at most `2 (A + D)`. -/
+theorem meanOsc_cube_le_of_forall_sub_le {c : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hr : 0 < r)
+    (hf : IntegrableOn f (cube c r)) {u : EuclideanSpace ℝ (Fin n) → F} (a : F) {A D : ℝ≥0∞}
+    (hu : ∫⁻ x in cube c r, ‖u x‖ₑ ≤ A * volume (cube c r))
+    (h : ∀ x ∈ cube c r, ‖f x - u x - a‖ₑ ≤ D) : meanOsc f (cube c r) ≤ 2 * (A + D) := by
+  refine meanOsc_cube_le_of_lintegral_le hr hf a ?_
+  calc ∫⁻ x in cube c r, ‖f x - a‖ₑ ≤ ∫⁻ x in cube c r, (‖u x‖ₑ + D) := by
+        refine setLIntegral_mono' (measurableSet_cube c r) fun x hx ↦ ?_
+        rw [← add_sub_cancel (u x) (f x), add_sub_assoc]
+        exact (eNorm_add_le _ _).trans (by gcongr; exact h x hx)
+    _ ≤ (A + D) * volume (cube c r) := by
+        rw [lintegral_add_right _ measurable_const, setLIntegral_const, add_mul]
+        gcongr
 
 omit [CompleteSpace F] in
 /-- If `Ω' ⊆ Ω`, then `seminormOn Ω' f` is bounded above by `seminormOn Ω f`. -/

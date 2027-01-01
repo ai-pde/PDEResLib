@@ -249,31 +249,20 @@ theorem value_eq_inv_card_of_cyclic_symmetry (hD : IsOpen D) (h0D : (0 : E) ∈ 
     rw [Function.comp_apply, hR0] at this
     exact this.symm
   -- Step 2: all values at `0` agree
-  have hall : ∀ k : ℕ, ∀ hk : k < n, u ⟨k, hk⟩ 0 = u 0 0 := by
-    intro k
-    induction k with
-    | zero => intro hk; rfl
-    | succ k ih =>
-      intro hk
-      have hk' : k < n := by omega
-      have hfin : (⟨k, hk'⟩ : Fin n) + 1 = ⟨k + 1, hk⟩ := by
-        ext
-        rw [Fin.val_add, Fin.val_one', Nat.mod_eq_of_lt (by omega : 1 < n)]
-        exact Nat.mod_eq_of_lt hk
-      rw [← hfin, hstep, ih hk']
-  have hall' : ∀ j : Fin n, u j 0 = u 0 0 := fun j ↦ hall j.val j.isLt
+  have hall' : ∀ j : Fin n, u j 0 = u 0 0 := by
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
+    intro j
+    induction j using Fin.induction with
+    | zero => rfl
+    | succ j ih => rw [← Fin.coeSucc_eq_succ, hstep, ih]
   -- Step 3: the sum is the constant `1`
   have hsum : IsBoundedHarmonic D B V (∑ j, u j) := IsBoundedHarmonic.sum hD hu
   have hbcsum : ∀ p ∈ B \ V, (∑ j, u j) p = (fun _ ↦ (1 : ℝ)) p := by
     intro p hp
     obtain ⟨j₀, hj₀, huniq'⟩ := hpart p hp
-    rw [Finset.sum_apply]
-    rw [Finset.sum_eq_single j₀]
-    · rw [hbc j₀ p hp, Set.indicator_of_mem hj₀]
-    · intro j _ hj
-      rw [hbc j p hp, Set.indicator_of_notMem]
-      exact fun hmem ↦ hj (huniq' j hmem)
-    · intro h; exact absurd (Finset.mem_univ j₀) h
+    rw [Finset.sum_apply, Finset.sum_eq_single_of_mem j₀ (Finset.mem_univ _) fun j _ hj ↦ by
+      rw [hbc j p hp, indicator_of_notMem fun hmem ↦ hj (huniq' j hmem)], hbc j₀ p hp,
+      indicator_of_mem hj₀]
   have h1 := huniq _ _ hsum (IsBoundedHarmonic.const D B V 1) hbcsum 0 h0D
   rw [Finset.sum_apply] at h1
   simp only [hall'] at h1

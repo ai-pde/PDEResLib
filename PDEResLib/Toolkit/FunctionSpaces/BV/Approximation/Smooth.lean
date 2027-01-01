@@ -99,6 +99,30 @@ private theorem norm_normed_convolution_smul_le [NormedSpace ℝ F] [IsFiniteMea
   rw [norm_smul, norm_smul, Real.norm_of_nonneg (φ.nonneg_normed _), Real.norm_of_nonneg (hψ0 _)]
   exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_right (hψ0 _) (hΦ _)) (φ.nonneg_normed _)
 
+omit [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
+/-- The divergence of a finite sum of test fields. -/
+private theorem fieldDiv_sum (I : Finset ℕ) (Y : ℕ → 𝓓(Ω, HSHom E F)) (x : E) :
+    fieldDiv (∑ i ∈ I, Y i : 𝓓(Ω, HSHom E F)) x = ∑ i ∈ I, fieldDiv (Y i) x := by
+  simpa using congrArg (· x) (show divTest (∑ i ∈ I, Y i) = ∑ i ∈ I, divTest (Y i) by
+    simp [divTest])
+
+omit [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
+/-- If `∑ i ∈ I, ψ i = 1` on the support of `Φ`, then `∑ i ∈ I, (div (ψ i Φ) - ψ i div Φ) = 0`. -/
+private theorem sum_fieldDiv_smulTest_sub_eq_zero (I : Finset ℕ) {ψ : ℕ → E → ℝ}
+    (hψ : ∀ i, ContDiff ℝ ∞ (ψ i)) (Φ : 𝓓(Ω, HSHom E F))
+    (hIΦ : ∀ x ∈ tsupport Φ, ∑ i ∈ I, ψ i x = 1) (x : E) :
+    ∑ i ∈ I, (fieldDiv (smulTest (ψ i) (hψ i) Φ) x - ψ i x • fieldDiv Φ x) = 0 := by
+  have hsum : ∑ i ∈ I, smulTest (ψ i) (hψ i) Φ = Φ := TestFunction.ext fun x ↦ by
+    rw [FunLike.coe_sum, Finset.sum_apply]
+    refine (Finset.sum_smul (f := fun i ↦ ψ i x) (x := Φ x)).symm.trans ?_
+    by_cases hx : x ∈ tsupport Φ
+    · rw [hIΦ x hx, one_smul]
+    · rw [image_eq_zero_of_notMem_tsupport hx, smul_zero]
+  rw [Finset.sum_sub_distrib, ← Finset.sum_smul, ← fieldDiv_sum, hsum]
+  by_cases hx : x ∈ tsupport Φ
+  · rw [hIΦ x hx, one_smul, sub_self]
+  · simp [fieldDiv, fderiv_of_notMem_tsupport ℝ hx]
+
 /-- The main estimate: the integral of `⟪∑ i ∈ I, ψ i (ρ i ⋆ U), div Φ⟫` for a test field `Φ` on
 whose support `∑ i ∈ I, ψ i = 1`. -/
 private theorem ofReal_integral_sum_le {U : E → F} (hU : Integrable U μ) (I : Finset ℕ)
@@ -119,10 +143,6 @@ private theorem ofReal_integral_sum_le {U : E → F} (hU : Integrable U μ) (I :
   have hΘs : ∀ i, cthickening (φ i).rOut (tsupport (Θ i)) ⊆ Ω := fun i ↦
     (cthickening_subset_of_subset _ (tsupport_smul_subset_left (ψ i) Φ)).trans (hφΩ i)
   let Ψ : 𝓓(Ω, HSHom E F) := ∑ i ∈ I, mollifyTest (μ := μ) (φ i) (Θ i) (hΘs i)
-  have hdivsum : ∀ (Y : ℕ → 𝓓(Ω, HSHom E F)) x, fieldDiv (∑ i ∈ I, Y i : 𝓓(Ω, HSHom E F)) x =
-      ∑ i ∈ I, fieldDiv (Y i) x := fun Y x ↦ by
-    simpa using congrArg (· x) (show divTest (∑ i ∈ I, Y i) = ∑ i ∈ I, divTest (Y i) by
-      simp [divTest])
   -- the error terms `Φ (∇ψ i)`
   set R : ℕ → 𝓓(Ω, F) := fun i ↦ divTest (Θ i) - smulTest (ψ i) (hψ i) (divTest Φ)
   have hR' : ∀ i x, R i x = fieldDiv (Θ i) x - ψ i x • fieldDiv Φ x := fun i x ↦ by
@@ -134,17 +154,7 @@ private theorem ofReal_integral_sum_le {U : E → F} (hU : Integrable U μ) (I :
       (Φ.contDiff.differentiable (by simp) x)).trans
         ((mul_le_of_le_one_right (norm_nonneg _) (hΦ x)).trans (hB i x))
   have hsumR : ∀ x, ∑ i ∈ I, R i x = 0 := fun x ↦ by
-    have hsumΘ : ∑ i ∈ I, Θ i = Φ := TestFunction.ext fun x ↦ by
-      rw [FunLike.coe_sum, Finset.sum_apply]
-      refine (Finset.sum_smul (f := fun i ↦ ψ i x) (x := Φ x)).symm.trans ?_
-      by_cases hx : x ∈ tsupport Φ
-      · rw [hIΦ x hx, one_smul]
-      · rw [image_eq_zero_of_notMem_tsupport hx, smul_zero]
-    simp only [hR', Finset.sum_sub_distrib, ← Finset.sum_smul]
-    rw [← hdivsum, hsumΘ]
-    by_cases hx : x ∈ tsupport Φ
-    · rw [hIΦ x hx, one_smul, sub_self]
-    · simp [fieldDiv, fderiv_of_notMem_tsupport ℝ hx]
+    simpa only [hR'] using sum_fieldDiv_smulTest_sub_eq_zero I hψ Φ hIΦ x
   -- the pointwise identity
   have hpt : ∀ x, ⟪∑ i ∈ I, ψ i x • v i x, fieldDiv Φ x⟫ =
       ∑ i ∈ I, ⟪v i x, fieldDiv (Θ i) x⟫ - ∑ i ∈ I, ⟪v i x - U x, R i x⟫ := fun x ↦ by
@@ -159,7 +169,7 @@ private theorem ofReal_integral_sum_le {U : E → F} (hU : Integrable U μ) (I :
     integrable_inner_testFunction ((hvU i).locallyIntegrable.locallyIntegrableOn _) (R i)
   have hint : ∫ x, ⟪∑ i ∈ I, ψ i x • v i x, fieldDiv Φ x⟫ ∂μ =
       (∫ x, ⟪U x, fieldDiv Ψ x⟫ ∂μ) + -∑ i ∈ I, ∫ x, ⟪v i x - U x, R i x⟫ ∂μ := by
-    simp only [hpt, Ψ, hdivsum, inner_sum]
+    simp only [hpt, Ψ, fieldDiv_sum, inner_sum]
     rw [integral_sub (integrable_finsetSum _ fun i _ ↦ hi1 i)
       (integrable_finsetSum _ fun i _ ↦ hi2 i), integral_finsetSum _ fun i _ ↦ hi1 i,
       integral_finsetSum _ fun i _ ↦ hi2 i, ← sub_eq_add_neg, integral_finsetSum _ fun i _ ↦
@@ -181,6 +191,19 @@ private theorem ofReal_integral_sum_le {U : E → F} (hU : Integrable U μ) (I :
     (ofReal_abs_integral_inner_fieldDiv_le Ψ hΨ)) (ENNReal.ofReal_le_ofReal herr))
 
 /-! ### The approximation theorem -/
+
+omit [CompleteSpace F] in
+/-- `|∑ ψ i v i - w| ≤ ∑ |v i - w|` for weights `ψ i ≥ 0` with `∑ ψ i = 1`. -/
+private theorem eNorm_sum_smul_sub_le (I : Finset ℕ) {ψ : ℕ → ℝ} (h0 : ∀ i, 0 ≤ ψ i)
+    (h1 : ∑ i ∈ I, ψ i = 1) (v : ℕ → F) (w : F) :
+    ‖∑ i ∈ I, ψ i • v i - w‖ₑ ≤ ∑ i ∈ I, ‖v i - w‖ₑ := by
+  have e : ∑ i ∈ I, ψ i • v i - w = ∑ i ∈ I, ψ i • (v i - w) := by
+    simp only [smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul, h1, one_smul]
+  rw [e]
+  refine (eNorm_sum_le _ _).trans (Finset.sum_le_sum fun i hi ↦ ?_)
+  rw [eNorm_smul, Real.eNorm_of_nonneg (h0 i)]
+  exact mul_le_of_le_one_left zero_le (ENNReal.ofReal_le_one.2
+    ((Finset.single_le_sum (fun j _ ↦ h0 j) hi).trans h1.le))
 
 /-- **Smooth approximation in variation**, quantitative form: for `u ∈ L¹(Ω; F)` and `ε > 0` there
 is `g ∈ C^∞(Ω; F)` with `‖g - u‖_{L¹(Ω)} ≤ ε` and `|Dg|(Ω) ≤ (1 + ε) |Du|(Ω) + ε`. -/
@@ -226,17 +249,9 @@ theorem exists_contDiffOn_variation_le (hu : MemLp u 1 (μ.restrict Ω)) {ε : �
           refine lintegral_mono_ae ?_
           filter_upwards [ae_restrict_mem hΩm, hUu] with x hx hux
           obtain ⟨m, hm⟩ := mem_iUnion.1 (hKU.symm ▸ hx : x ∈ ⋃ m, K m)
-          have e : (g - u) x = ∑ i ∈ Finset.range (m + 1), ψ i x • (v i x - U x) := by
-            simp only [Pi.sub_apply, hg m x hm, smul_sub, Finset.sum_sub_distrib,
-              ← Finset.sum_smul, hψ1 m x hm, one_smul, hux]
-          rw [e]
-          refine (eNorm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦ ?_).trans
-            (sum_le_tsum (Finset.range (m + 1))))
-          rw [eNorm_smul]
-          refine mul_le_of_le_one_left zero_le ?_
-          rw [Real.eNorm_of_nonneg (hψ0 i x), ENNReal.ofReal_le_one]
-          exact (Finset.single_le_sum (f := fun j ↦ ψ j x) (fun j _ ↦ hψ0 j x)
-            (Finset.self_mem_range_succ i)).trans (hψle (i + 1) x)
+          rw [Pi.sub_apply, hg m x hm, ← hux]
+          exact (eNorm_sum_smul_sub_le _ (fun i ↦ hψ0 i x) (hψ1 m x hm) _ _).trans
+            (sum_le_tsum (Finset.range (m + 1)))
       _ ≤ ∑' i, ∫⁻ x, ‖v i x - U x‖ₑ ∂μ := (setLIntegral_le_lintegral _ _).trans_eq
           (lintegral_tsum fun i ↦ (hvU i).aestronglyMeasurable.eNorm)
       _ ≤ ENNReal.ofReal ε := ENNReal.tsum_le_of_sum_range_le fun n ↦ by

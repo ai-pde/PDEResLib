@@ -63,6 +63,45 @@ private theorem eLpNorm_one_le_ofReal_integral {f : E → F} {g : E → ℝ}
     ofReal_integral_eq_lintegral_ofReal hg (.of_forall fun x ↦ (norm_nonneg _).trans (hfg x))]
   exact lintegral_mono fun x ↦ ofReal_norm (f x) ▸ ENNReal.ofReal_le_ofReal (hfg x)
 
+omit [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [μ.IsAddHaarMeasure] in
+/-- `‖(1 - χ) φ‖_{L¹} + ‖D((1 - χ) φ)‖_{L¹} ≤ (1 + M) ∫ ‖φ‖ + ∫ (1 - χ) ‖Dφ‖` for `0 ≤ χ ≤ 1` with
+`‖Dχ‖ ≤ M` and `φ` of class `C¹` with compact support. -/
+private theorem eLpNorm_cutoff_smul_add_eLpNorm_fderiv_le [NormedSpace ℝ F]
+    [IsFiniteMeasureOnCompacts μ] {χ : E → ℝ} (hχ1 : ContDiff ℝ 1 χ)
+    (hχ : ∀ x, χ x ∈ Icc (0 : ℝ) 1) {M : ℝ} (hM : ∀ x, ‖fderiv ℝ χ x‖ ≤ M) {φ : E → F}
+    (hφ : ContDiff ℝ 1 φ) (hφc : HasCompactSupport φ) :
+    eLpNorm (fun x ↦ (1 - χ x) • φ x) 1 μ + eLpNorm (fderiv ℝ fun x ↦ (1 - χ x) • φ x) 1 μ ≤
+      ENNReal.ofReal ((1 + M) * ∫ x, ‖φ x‖ ∂μ + ∫ x, (1 - χ x) * ‖fderiv ℝ φ x‖ ∂μ) := by
+  have hk0 (x : E) : 0 ≤ 1 - χ x := sub_nonneg.2 (hχ x).2
+  have hk1 (x : E) : ‖1 - χ x‖ ≤ 1 := by
+    rw [Real.norm_of_nonneg (hk0 x)]
+    linarith [(hχ x).1]
+  have hψ : ContDiff ℝ 1 fun x ↦ (1 - χ x) • φ x := (contDiff_const.sub hχ1).smul hφ
+  have hDψ (x : E) : ‖fderiv ℝ (fun x ↦ (1 - χ x) • φ x) x‖ ≤
+      M * ‖φ x‖ + (1 - χ x) * ‖fderiv ℝ φ x‖ := by
+    rw [fderiv_fun_smul ((contDiff_const.sub hχ1).differentiable one_ne_zero x)
+      (hφ.differentiable one_ne_zero x), fderiv_const_sub, add_comm (M * _)]
+    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+    · rw [norm_smul, Real.norm_of_nonneg (hk0 x)]
+    · rw [ContinuousLinearMap.norm_smulRight_apply, norm_neg]
+      exact mul_le_mul_of_nonneg_right (hM x) (norm_nonneg _)
+  have hiφ : Integrable (fun x ↦ ‖φ x‖) μ :=
+    (hφ.continuous.integrable_of_hasCompactSupport hφc).norm
+  have hik : Integrable (fun x ↦ (1 - χ x) * ‖fderiv ℝ φ x‖) μ :=
+    ((hφ.continuous_fderiv one_ne_zero).integrable_of_hasCompactSupport
+      (hφc.fderiv ℝ)).norm.bdd_mul (continuous_const.sub hχ1.continuous).aestronglyMeasurable
+        (.of_forall hk1)
+  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
+  have h0 : 0 ≤ ∫ x, ‖φ x‖ ∂μ := integral_nonneg fun _ ↦ norm_nonneg _
+  have h0' : 0 ≤ ∫ x, (1 - χ x) * ‖fderiv ℝ φ x‖ ∂μ :=
+    integral_nonneg fun x ↦ mul_nonneg (hk0 x) (norm_nonneg _)
+  rw [add_mul, one_mul, add_assoc, ENNReal.ofReal_add h0 (by positivity), ← integral_const_mul,
+    ← integral_add (hiφ.const_mul M) hik]
+  exact add_le_add (eLpNorm_one_le_ofReal_integral hψ.continuous.aestronglyMeasurable hiφ fun x ↦
+    (norm_smul _ _).trans_le (mul_le_of_le_one_left (norm_nonneg _) (hk1 x)))
+    (eLpNorm_one_le_ofReal_integral (hψ.continuous_fderiv one_ne_zero).aestronglyMeasurable
+      ((hiφ.const_mul M).add hik) hDψ)
+
 omit [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] in
 /-- The trace inequality with a cut-off function: `C` does not depend on the test function `χ`. -/
 theorem exists_norm_trace_le_cutoff [NormedSpace ℝ F] [FiniteDimensional ℝ F]
@@ -107,39 +146,18 @@ theorem exists_norm_trace_le_cutoff [NormedSpace ℝ F] [FiniteDimensional ℝ F
     have h0 : χ x = 0 := image_eq_zero_of_notMem_tsupport fun h ↦
       (disjoint_left.1 (disjoint_frontier_iff_isOpen.2 Ω.isOpen).symm (χ.tsupport_subset h)) hxf
     simp [hx, ψ, h0]
-  have hDψ (x : E) : ‖fderiv ℝ ψ x‖ ≤ M * ‖φ x‖ + (1 - χ x) * ‖fderiv ℝ φ x‖ := by
-    rw [fderiv_fun_smul ((contDiff_const.sub hχ1).differentiable one_ne_zero x)
-      (hφ1.differentiable one_ne_zero x), fderiv_const_sub, add_comm (M * _)]
-    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-    · rw [norm_smul, Real.norm_of_nonneg (hk0 x)]
-    · rw [ContinuousLinearMap.norm_smulRight_apply, norm_neg]
-      exact mul_le_mul_of_nonneg_right (hM x) (norm_nonneg _)
-  have hiφ : Integrable (fun x ↦ ‖φ x‖) (μ.restrict Ω) :=
-    (φ.continuous.integrable_of_hasCompactSupport φ.hasCompactSupport).restrict.norm
-  have hik : Integrable (fun x ↦ (1 - χ x) * ‖fderiv ℝ φ x‖) (μ.restrict Ω) :=
-    ((hφ1.continuous_fderiv one_ne_zero).integrable_of_hasCompactSupport
-      (φ.hasCompactSupport.fderiv ℝ)).restrict.norm.bdd_mul hkc.aestronglyMeasurable
-        (.of_forall hk1)
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
-  have hψ1 := eLpNorm_one_le_ofReal_integral hψ.continuous.aestronglyMeasurable hiφ fun x ↦
-    (norm_smul _ _).trans_le (mul_le_of_le_one_left (norm_nonneg _) (hk1 x))
-  have hψ2 := eLpNorm_one_le_ofReal_integral
-    (hψ.continuous_fderiv one_ne_zero).aestronglyMeasurable ((hiφ.const_mul M).add hik) hDψ
-  have h0 : 0 ≤ ∫ x in Ω, ‖φ x‖ ∂μ := integral_nonneg fun _ ↦ norm_nonneg _
-  have h0' : 0 ≤ ∫ x in Ω, (1 - χ x) * ‖fderiv ℝ φ x‖ ∂μ :=
-    integral_nonneg fun x ↦ mul_nonneg (hk0 x) (norm_nonneg _)
   have e1 : (fun x ↦ ‖w x‖) =ᵐ[μ.restrict Ω] fun x ↦ ‖φ x‖ := hφ.fun_comp _
   have e2 : (fun x ↦ (1 - χ x) * ‖weakFDeriv μ Ω w x‖) =ᵐ[μ.restrict Ω]
       fun x ↦ (1 - χ x) * ‖fderiv ℝ φ x‖ := hD.mono fun x hx ↦ by simp only [hx]
-  rw [integral_congr_ae e1, integral_congr_ae e2,
-    ← ENNReal.ofReal_le_ofReal_iff (by positivity), ofReal_norm, Lp.eNorm_def,
-    eLpNorm_congr_ae hψT]
-  refine (hC ψ hψ).trans ((mul_le_mul_right (add_le_add hψ1 hψ2) _).trans_eq ?_)
-  simp only [Pi.add_apply]
-  rw [integral_add (hiφ.const_mul M) hik, integral_const_mul, ← ENNReal.ofReal_add h0
-    (by positivity), ENNReal.ofReal_mul C.coe_nonneg, ENNReal.ofReal_coe_nnreal]
-  congr 2
-  ring
+  rw [integral_congr_ae e1, integral_congr_ae e2, ← ENNReal.ofReal_le_ofReal_iff (by
+      have := (norm_nonneg _).trans (hM 0)
+      have := integral_nonneg (μ := μ.restrict Ω) fun x ↦ mul_nonneg (hk0 x)
+        (norm_nonneg (fderiv ℝ φ x))
+      positivity),
+    ofReal_norm, Lp.eNorm_def, eLpNorm_congr_ae hψT, ENNReal.ofReal_mul C.coe_nonneg,
+    ENNReal.ofReal_coe_nnreal]
+  exact (hC ψ hψ).trans (mul_le_mul_right (eLpNorm_cutoff_smul_add_eLpNorm_fderiv_le hχ1 hχ hM
+    hφ1 φ.hasCompactSupport) _)
 
 /-- **The trace inequality near the boundary**: on a bounded Lipschitz domain there is `C` such
 that for every compact `K ⊆ Ω` there is `M` with

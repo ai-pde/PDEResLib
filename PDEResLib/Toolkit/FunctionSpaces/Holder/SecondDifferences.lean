@@ -220,6 +220,66 @@ theorem abs_sub_sub_le_of_second_difference {α ρ K : ℝ} (hα : 0 < α) (hK :
   rwa [tendsto_nhds_unique ha
     ((hp.lim_real h).comp (tendsto_pow_atTop_atTop_of_one_lt one_lt_two))] at hle
 
+/-- The vectors `2⁻ⁿ h` tend to `0`. -/
+private theorem tendsto_inv_two_pow_smul (h : E) :
+    Tendsto (fun n : ℕ ↦ ((2 : ℝ) ^ n)⁻¹ • h) atTop (𝓝 0) := by
+  simpa using (tendsto_inv_atTop_zero.comp
+    (tendsto_pow_atTop_atTop_of_one_lt (one_lt_two (α := ℝ)))).smul_const h
+
+/-- A bound which is linear in `‖2⁻ⁿ h‖` is scaled by the factor `2ⁿ`. -/
+private theorem abs_two_pow_mul_le (n : ℕ) (h : E) {X M c : ℝ}
+    (hX : |X| ≤ M * ‖((2 : ℝ) ^ n)⁻¹ • h‖ * c) : |2 ^ n * X| ≤ M * ‖h‖ * c := by
+  rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 ^ n)]
+  refine (mul_le_mul_of_nonneg_left hX (by positivity)).trans_eq ?_
+  rw [norm_smul, norm_inv, norm_pow, Real.norm_ofNat]
+  field_simp
+
+/-- If `u` is Lipschitz near `y`, and its mixed differences at `y` are bounded by `K ‖h‖ ‖k‖^α`,
+then the dyadic difference quotients `2ⁿ (u (y + 2⁻ⁿ h) - u y)` converge to a continuous linear
+function of `h`, and the remainder `u (y + h) - u y - p h` is at most `C K ‖h‖^{1+α}`. -/
+private theorem exists_clm_tendsto_of_mixed_difference {α ρ K : ℝ}
+    (hα : 0 < α) (hρ : 0 < ρ) (hK : 0 ≤ K) {L : ℝ≥0} {u : E → ℝ} {U : Set E} {y : E}
+    (hU : U ∈ 𝓝 y) (hL : LipschitzOnWith L u U) (h2 : ∀ h k, ‖h‖ < ρ → ‖k‖ < ρ →
+      |u (y + h + k) - u (y + h) - u (y + k) + u y| ≤ K * ‖h‖ * ‖k‖ ^ α) :
+    ∃ p : E →L[ℝ] ℝ,
+      (∀ h, Tendsto (fun n : ℕ ↦ (2 : ℝ) ^ n * (u (y + ((2 : ℝ) ^ n)⁻¹ • h) - u y)) atTop
+        (𝓝 (p h))) ∧
+      ∀ h, ‖h‖ < ρ → |u (y + h) - u y - p h| ≤ (1 - (2 : ℝ) ^ (-α))⁻¹ * K * ‖h‖ * ‖h‖ ^ α := by
+  have hsmall (h : E) : ∀ᶠ n : ℕ in atTop, ‖((2 : ℝ) ^ n)⁻¹ • h‖ < ρ :=
+    (tendsto_inv_two_pow_smul h).norm.eventually_lt_const (by simpa using hρ)
+  have hexp {h : E} (hh : ‖h‖ < ρ) :=
+    exists_tendsto_of_second_difference (ρ := ρ) hα hK (u := u) (y := y) (fun h hh ↦ by
+      have h3 := h2 h h (by linarith [norm_nonneg h]) (by linarith [norm_nonneg h])
+      rwa [add_assoc, ← two_smul ℝ h, sub_sub, ← two_mul] at h3) hh
+  have hlim (h : E) : ∃ a, Tendsto (fun n : ℕ ↦
+      (2 : ℝ) ^ n * (u (y + ((2 : ℝ) ^ n)⁻¹ • h) - u y)) atTop (𝓝 a) := by
+    obtain ⟨m, hm⟩ := (hsmall h).exists
+    obtain ⟨a, ha, -⟩ := hexp hm
+    refine ⟨2 ^ m * a, (tendsto_add_atTop_iff_nat m).1 ((ha.const_mul (2 ^ m)).congr fun n ↦ ?_)⟩
+    rw [smul_smul, ← mul_inv, ← pow_add, pow_add, mul_left_comm, mul_assoc]
+  choose q hq using hlim
+  have hadd (h k : E) : q (h + k) = q h + q k := by
+    have h3 : Tendsto (fun n : ℕ ↦ K * ‖h‖ * ‖((2 : ℝ) ^ n)⁻¹ • k‖ ^ α) atTop (𝓝 0) := by
+      simpa [Real.zero_rpow hα.ne'] using
+        ((tendsto_inv_two_pow_smul k).norm.rpow_const (Or.inr hα.le)).const_mul (K * ‖h‖)
+    refine eq_of_sub_eq_zero (tendsto_nhds_unique ((hq (h + k)).sub ((hq h).add (hq k)))
+      (squeeze_zero_norm' ?_ h3))
+    filter_upwards [hsmall h, hsmall k] with n hn hk
+    refine le_trans (le_of_eq ?_) (abs_two_pow_mul_le n h (h2 _ _ hn hk))
+    rw [Real.norm_eq_abs, smul_add, add_assoc y]
+    ring_nf
+  have hbd (h : E) : ‖q h‖ ≤ L * ‖h‖ := by
+    refine le_of_tendsto (hq h).norm ?_
+    have h3 : Tendsto (fun n : ℕ ↦ y + ((2 : ℝ) ^ n)⁻¹ • h) atTop (𝓝 y) := by
+      simpa using (tendsto_inv_two_pow_smul h).const_add y
+    filter_upwards [h3.eventually_mem hU] with n hn
+    simpa using abs_two_pow_mul_le n h (M := L) (c := 1) (by
+      simpa [Real.dist_eq, dist_eq_norm] using hL.dist_le_mul _ hn _ (mem_of_mem_nhds hU))
+  refine ⟨(AddMonoidHom.mk' q hadd).toRealLinearMap
+    (AddMonoidHomClass.continuous_of_bound (AddMonoidHom.mk' q hadd) L hbd), hq, fun h hh ↦ ?_⟩
+  obtain ⟨a, ha, hle⟩ := hexp hh
+  rwa [← tendsto_nhds_unique (hq h) ha] at hle
+
 /-- **`C^{1,α}` regularity from mixed differences.** Let `u` be Lipschitz on an open set `U`, and
 let `|u (y + h + k) - u (y + h) - u (y + k) + u y| ≤ K ‖h‖ ‖k‖^α` for `y ∈ U` and `h`, `k` of norm
 less than `ρ`. Then `u` is differentiable in `U`, and `‖Du y - Du y'‖ ≤ K ‖y - y'‖^α` for `‖y - y'‖
@@ -231,51 +291,8 @@ theorem exists_hasFDerivAt_of_mixed_difference [FiniteDimensional ℝ E] {α ρ 
       |u (y + h + k) - u (y + h) - u (y + k) + u y| ≤ K * ‖h‖ * ‖k‖ ^ α) :
     ∃ p : E → E →L[ℝ] ℝ, (∀ y ∈ U, HasFDerivAt u (p y) y ∧ ‖p y‖ ≤ L) ∧
       ∀ y ∈ U, ∀ y' ∈ U, ‖y - y'‖ < ρ → ‖p y - p y'‖ ≤ K * ‖y - y'‖ ^ α := by
-  have hpow (h : E) : Tendsto (fun n : ℕ ↦ ((2 : ℝ) ^ n)⁻¹ • h) atTop (𝓝 0) := by
-    simpa using (tendsto_inv_atTop_zero.comp
-      (tendsto_pow_atTop_atTop_of_one_lt (one_lt_two (α := ℝ)))).smul_const h
-  have hsmall (h : E) : ∀ᶠ n : ℕ in atTop, ‖((2 : ℝ) ^ n)⁻¹ • h‖ < ρ :=
-    (hpow h).norm.eventually_lt_const (by simpa using hρ)
-  have hscale (n : ℕ) (h : E) {X M c : ℝ} (hX : |X| ≤ M * ‖((2 : ℝ) ^ n)⁻¹ • h‖ * c) :
-      |2 ^ n * X| ≤ M * ‖h‖ * c := by
-    rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 ^ n)]
-    refine (mul_le_mul_of_nonneg_left hX (by positivity)).trans_eq ?_
-    rw [norm_smul, norm_inv, norm_pow, Real.norm_ofNat]
-    field_simp
-  -- the limits `q y h` of the dyadic difference quotients
-  have hexp {y : E} (hy : y ∈ U) {h : E} (hh : ‖h‖ < ρ) :=
-    exists_tendsto_of_second_difference (ρ := ρ) hα hK (u := u) (y := y) (fun h hh ↦ by
-      have h3 := h2 y hy h h (by linarith [norm_nonneg h]) (by linarith [norm_nonneg h])
-      rwa [add_assoc, ← two_smul ℝ h, sub_sub, ← two_mul] at h3) hh
-  have hlim (y : E) (hy : y ∈ U) (h : E) : ∃ a, Tendsto (fun n : ℕ ↦
-      (2 : ℝ) ^ n * (u (y + ((2 : ℝ) ^ n)⁻¹ • h) - u y)) atTop (𝓝 a) := by
-    obtain ⟨m, hm⟩ := (hsmall h).exists
-    obtain ⟨a, ha, -⟩ := hexp hy hm
-    refine ⟨2 ^ m * a, (tendsto_add_atTop_iff_nat m).1 ((ha.const_mul (2 ^ m)).congr fun n ↦ ?_)⟩
-    rw [smul_smul, ← mul_inv, ← pow_add, pow_add, mul_left_comm, mul_assoc]
-  choose! q hq using hlim
-  -- they are additive and bounded, hence continuous linear maps
-  have hadd (y : E) (hy : y ∈ U) (h k : E) : q y (h + k) = q y h + q y k := by
-    have h3 : Tendsto (fun n : ℕ ↦ K * ‖h‖ * ‖((2 : ℝ) ^ n)⁻¹ • k‖ ^ α) atTop (𝓝 0) := by
-      simpa [Real.zero_rpow hα.ne'] using
-        ((hpow k).norm.rpow_const (Or.inr hα.le)).const_mul (K * ‖h‖)
-    refine eq_of_sub_eq_zero (tendsto_nhds_unique ((hq y hy (h + k)).sub
-      ((hq y hy h).add (hq y hy k))) (squeeze_zero_norm' ?_ h3))
-    filter_upwards [hsmall h, hsmall k] with n hn hk
-    refine le_trans (le_of_eq ?_) (hscale n h (h2 y hy _ _ hn hk))
-    rw [Real.norm_eq_abs, smul_add, add_assoc y]
-    ring_nf
-  have hbd (y : E) (hy : y ∈ U) (h : E) : ‖q y h‖ ≤ L * ‖h‖ := by
-    refine le_of_tendsto (hq y hy h).norm ?_
-    have h3 : Tendsto (fun n : ℕ ↦ y + ((2 : ℝ) ^ n)⁻¹ • h) atTop (𝓝 y) := by
-      simpa using (hpow h).const_add y
-    filter_upwards [h3.eventually_mem (hU.mem_nhds hy)] with n hn
-    simpa using hscale n h (M := L) (c := 1) (by
-      simpa [Real.dist_eq, dist_eq_norm] using hL.dist_le_mul _ hn _ hy)
-  have hp (y : E) (hy : y ∈ U) : ∃ p : E →L[ℝ] ℝ, ∀ h, p h = q y h :=
-    let f : E →+ ℝ := AddMonoidHom.mk' (q y) (hadd y hy)
-    ⟨f.toRealLinearMap (AddMonoidHomClass.continuous_of_bound f L (hbd y hy)), fun _ ↦ rfl⟩
-  choose! p hp using hp
+  choose! p hq hexp using fun y (hy : y ∈ U) ↦
+    exists_clm_tendsto_of_mixed_difference hα hρ hK (hU.mem_nhds hy) hL (h2 y hy)
   have hd {y : E} (hy : y ∈ U) : HasFDerivAt u (p y) y := by
     set C := (1 - (2 : ℝ) ^ (-α))⁻¹ * K
     refine hasFDerivAt_iff_isLittleO_nhds_zero.2 (Asymptotics.isLittleO_iff.2 fun c hc ↦ ?_)
@@ -283,18 +300,17 @@ theorem exists_hasFDerivAt_of_mixed_difference [FiniteDimensional ℝ E] {α ρ 
       simpa [Real.zero_rpow hα.ne'] using
         ((tendsto_norm_zero (E := E)).rpow_const (Or.inr hα.le)).const_mul C
     filter_upwards [ball_mem_nhds 0 hρ, h3.eventually_lt_const hc] with h hh hhc
-    obtain ⟨a, ha, hle⟩ := hexp hy (mem_ball_zero_iff.1 hh)
-    rw [hp y hy, tendsto_nhds_unique (hq y hy h) ha]
-    calc _ ≤ C * ‖h‖ * ‖h‖ ^ α := hle
+    calc _ ≤ C * ‖h‖ * ‖h‖ ^ α := hexp y hy h (mem_ball_zero_iff.1 hh)
       _ = C * ‖h‖ ^ α * ‖h‖ := by ring
       _ ≤ _ := by gcongr
   refine ⟨p, fun y hy ↦ ⟨hd hy, (hd hy).fderiv ▸
     norm_fderiv_le_of_lipschitzOn ℝ (hU.mem_nhds hy) hL⟩, fun y hy y' hy' hyy ↦ ?_⟩
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
-  rw [sub_apply, hp y hy, hp y' hy']
   refine le_of_tendsto ((hq y hy v).sub (hq y' hy' v)).norm ?_
-  filter_upwards [hsmall v] with n hn
-  refine (le_of_eq ?_).trans ((hscale n v (h2 y' hy' _ (y - y') hn hyy)).trans_eq (by ring))
+  filter_upwards [(tendsto_inv_two_pow_smul v).norm.eventually_lt_const
+    (by simpa using hρ : ‖(0 : E)‖ < ρ)] with n hn
+  refine (le_of_eq ?_).trans
+    ((abs_two_pow_mul_le n v (h2 y' hy' _ (y - y') hn hyy)).trans_eq (by ring))
   rw [Real.norm_eq_abs, add_right_comm, add_sub_cancel]
   ring_nf
 

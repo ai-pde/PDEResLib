@@ -39,14 +39,6 @@ namespace PDEResLib.Laplace
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-omit [MeasurableSpace E] [BorelSpace E] in
-/-- The Laplacian in the standard orthonormal basis `b`: `Δu(x) = ∑ᵢ ⟪D(∇u)(x) bᵢ, bᵢ⟫`. -/
-private theorem laplacian_eq_sum_inner (u : E → ℝ) (x : E) :
-    Δ u x = ∑ i, ⟪fderiv ℝ (gradient u) x (stdOrthonormalBasis ℝ E i),
-      stdOrthonormalBasis ℝ E i⟫ := by
-  rw [laplacian_eq_trace_fderiv_gradient, LinearMap.trace_eq_sum_inner _ (stdOrthonormalBasis ℝ E)]
-  exact Finset.sum_congr rfl fun i _ ↦ real_inner_comm _ _
-
 /-! ### The Poisson integral of boundary data: regularity and harmonicity -/
 
 /-- The **Poisson integral** of boundary data `φ`: `u(x) = ∫_{∂B(0,R)} K(x,y) φ(y) dσ(y)`. -/
@@ -274,55 +266,31 @@ theorem laplacian_poissonIntegral {R : ℝ} (hR : 0 < R) {φ : E → ℝ}
     (hφ : ContinuousOn φ (sphere (0 : E) R)) {x₀ : E}
     (hx₀ : x₀ ∈ ball (0 : E) R) :
     Δ (poissonIntegral R φ) x₀ = 0 := by
-  have hev : gradient (poissonIntegral R φ)
-      =ᶠ[𝓝 x₀] fun x ↦
-        ∫ y in sphere (0 : E) R, φ y • kernelGrad R (x, y) ∂μHE[finrank ℝ E - 1] := by
+  have hev : gradient (poissonIntegral R φ) =ᶠ[𝓝 x₀] fun x ↦
+      ∫ y in sphere (0 : E) R, φ y • kernelGrad R (x, y) ∂μHE[finrank ℝ E - 1] := by
     filter_upwards [isOpen_ball.mem_nhds hx₀] with x hx
     exact (hasGradientAt_poissonIntegral hR hφ hx).gradient
-  have h2 := hasFDerivAt_sphere_integral hR hφ (G := kernelGrad R) (G' := kernelD2 R)
-    (contDiffOn_kernelGrad hR).continuousOn (continuousOn_kernelD2 hR)
-    (fun p hp ↦ hasFDerivAt_kernelGrad_fst hR hp) hx₀
-  have hx₀R : ‖x₀‖ < R := by rwa [mem_ball, dist_zero_right] at hx₀
-  have hc3 : ContinuousOn (fun y ↦ φ y • kernelD2 R (x₀, y)) (sphere (0 : E) R) :=
-    hφ.smul ((continuousOn_kernelD2 hR).comp (continuous_const.prodMk continuous_id).continuousOn
-      fun y hy ↦ mem_compl_diagonal_of_closedBall hx₀ (mem_closedBall_self (by linarith)) hy)
+  have h2 := hasFDerivAt_sphere_integral hR hφ (contDiffOn_kernelGrad hR).continuousOn
+    (continuousOn_kernelD2 hR) (fun p hp ↦ hasFDerivAt_kernelGrad_fst hR hp) hx₀
+  have hne : ∀ y ∈ sphere (0 : E) R, x₀ ≠ y := fun y hy ↦ (ne_of_mem_ball_of_mem_sphere hx₀ hy).symm
   have hint : IntegrableOn (fun y ↦ φ y • kernelD2 R (x₀, y)) (sphere (0 : E) R)
       μHE[finrank ℝ E - 1] :=
-    integrableOn_sphere_of_continuousOn 0 hR hc3
-  rw [laplacian_eq_sum_inner, hev.fderiv_eq, h2.fderiv]
-  set b := stdOrthonormalBasis ℝ E with hb
-  have h3 : ∀ i,
-      ⟪(∫ y in sphere (0 : E) R, φ y • kernelD2 R (x₀, y) ∂μHE[finrank ℝ E - 1]) (b i), b i⟫
-      = ∫ y in sphere (0 : E) R, φ y * ⟪kernelD2 R (x₀, y) (b i), b i⟫ ∂μHE[finrank ℝ E - 1] := by
-    intro i
-    rw [ContinuousLinearMap.integral_apply hint (b i), real_inner_comm (b i),
-      ← integral_inner (hint.apply_continuousLinearMap (b i)) (b i)]
-    refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
-    beta_reduce
-    rw [_root_.smul_apply, real_inner_smul_right,
-      real_inner_comm (kernelD2 R (x₀, y) (b i)) (b i)]
-  simp_rw [h3]
-  have hint_i : ∀ i, IntegrableOn (fun y ↦ φ y * ⟪kernelD2 R (x₀, y) (b i), b i⟫)
-      (sphere (0 : E) R) μHE[finrank ℝ E - 1] := by
-    intro i
-    have := (hint.apply_continuousLinearMap (b i)).inner_const (𝕜 := ℝ) (b i)
-    refine this.congr (Eventually.of_forall fun y ↦ ?_)
-    beta_reduce
-    rw [_root_.smul_apply, real_inner_smul_left]
-  rw [← integral_finsetSum _ fun i _ ↦ hint_i i]
-  have h4 : ∀ y ∈ sphere (0 : E) R,
-      ∑ i, φ y * ⟪kernelD2 R (x₀, y) (b i), b i⟫ = 0 := by
-    intro y hy
-    rw [← Finset.mul_sum]
-    have hxy : x₀ ≠ y := (ne_of_mem_ball_of_mem_sphere hx₀ hy).symm
-    have hgK : gradient (fun x' ↦ poissonKernel R x' y)
-        =ᶠ[𝓝 x₀] fun x ↦ kernelGrad R (x, y) := by
-      filter_upwards [isOpen_ne.mem_nhds hxy] with x hx
+    integrableOn_sphere_of_continuousOn 0 hR (hφ.smul ((continuousOn_kernelD2 hR).comp
+      (Continuous.prodMk_right x₀).continuousOn hne))
+  -- the trace is a continuous linear form, so it passes under the integral
+  let T : (E →L[ℝ] E) →L[ℝ] ℝ :=
+    (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ).toContinuousLinearMap
+  have hT : ∀ y ∈ sphere (0 : E) R, T (φ y • kernelD2 R (x₀, y)) = 0 := fun y hy ↦ by
+    have hgK : gradient (fun x' ↦ poissonKernel R x' y) =ᶠ[𝓝 x₀] fun x ↦ kernelGrad R (x, y) := by
+      filter_upwards [isOpen_ne.mem_nhds (hne y hy)] with x hx
       exact (hasGradientAt_kernel_fst hR hx).gradient
-    have hlap := laplacian_poissonKernel hy hxy
-    rw [laplacian_eq_sum_inner, hgK.fderiv_eq, (hasFDerivAt_kernelGrad_fst hR hxy).fderiv] at hlap
-    rw [hlap, mul_zero]
-  rw [setIntegral_congr_fun (isClosed_sphere.measurableSet) h4, integral_zero]
+    have hlap := laplacian_poissonKernel hy (hne y hy)
+    rw [laplacian_eq_trace_fderiv_gradient, hgK.fderiv_eq,
+      (hasFDerivAt_kernelGrad_fst hR (hne y hy)).fderiv] at hlap
+    rw [map_smul, show T (kernelD2 R (x₀, y)) = 0 from hlap, smul_zero]
+  rw [laplacian_eq_trace_fderiv_gradient, hev.fderiv_eq, h2.fderiv]
+  exact (T.integral_comp_comm hint).symm.trans
+    (setIntegral_eq_zero_of_forall_eq_zero hT)
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- `C²` regularity from a gradient with a continuous derivative. -/

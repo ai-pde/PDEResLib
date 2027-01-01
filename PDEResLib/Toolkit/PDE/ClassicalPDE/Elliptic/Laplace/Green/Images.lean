@@ -151,56 +151,31 @@ theorem IsDirichletGreenFunction.reflect {D P : Set E} (hD : IsOpen D) (hP : IsO
     (hRD : ∀ y ∈ D, R y ∈ D) (hsym : ∀ x y, G (R x) (R y) = G x y)
     (hRP : ∀ y ∈ D ∩ P, R y ∉ closure (D ∩ P)) (hfix : ∀ x ∈ frontier P, R x = x) :
     IsDirichletGreenFunction (D ∩ P) (fun x y ↦ G x y - G x (R y)) := by
+  have _ := hD
+  have _ := hP
   intro y hy
   obtain ⟨⟨H, hHc, hHs, hHl, hHeq⟩, hHb⟩ := hG y hy.1
   obtain ⟨⟨H₂, hH₂c, hH₂s, hH₂l, hH₂eq⟩, hH₂b⟩ := hG (R y) (hRD y hy.1)
-  have hRy : R y ∉ closure (D ∩ P) := hRP y hy
-  have hclS : closure (D ∩ P) ⊆ closure D := closure_mono inter_subset_left
-  have hS : IsOpen (D ∩ P) := hD.inter hP
+  have hcl : closure (D ∩ P) ⊆ closure D := closure_mono inter_subset_left
   -- on `closure (D ∩ P)` the second pole `R y` is never hit
-  have hne : ∀ x ∈ closure (D ∩ P), x ≠ R y := fun x hx h ↦ hRy (h ▸ hx)
+  have hne : ∀ x ∈ closure (D ∩ P), x ≠ R y := fun x hx h ↦ hRP y hy (h ▸ hx)
   have hΦ : ∀ x ∈ closure (D ∩ P),
       ContDiffAt ℝ 2 (fun x' ↦ fundamentalSolution (x' - R y)) x := fun x hx ↦
-    (((contDiffOn_fundamentalSolution_sub (R y)).contDiffAt
-      (isOpen_ne.mem_nhds (hne x hx))).of_le (WithTop.coe_le_coe.mpr le_top))
-  have hGRy : ∀ x ∈ closure (D ∩ P),
-      G x (R y) = fundamentalSolution (x - R y) + H₂ x :=
-    fun x hx ↦ hH₂eq x (hclS hx) (hne x hx)
-  have hev : ∀ x ∈ D ∩ P, (fun x' ↦ G x' (R y)) =ᶠ[𝓝 x]
-      fun x' ↦ fundamentalSolution (x' - R y) + H₂ x' := by
-    intro x hx
-    filter_upwards [hS.mem_nhds hx] with z hz
-    exact hGRy z (subset_closure hz)
-  refine ⟨⟨fun x ↦ H x - G x (R y), ?_, ?_, ?_, ?_⟩, ?_⟩
-  · -- continuity on the closure
-    refine (hHc.mono hclS).sub ?_
-    refine ContinuousOn.congr ?_ (fun x hx ↦ hGRy x hx)
-    exact ContinuousOn.add (fun x hx ↦ (hΦ x hx).continuousAt.continuousWithinAt)
-      (hH₂c.mono hclS)
-  · -- `C²` in the interior
-    intro x hx
-    exact (hHs x hx.1).sub (((hΦ x (subset_closure hx)).add (hH₂s x hx.1)).congr_of_eventuallyEq
-      (hev x hx))
-  · -- harmonic in the interior
-    intro x hx
-    have hx' : x ≠ R y := hne x (subset_closure hx)
-    have h2 : ContDiffAt ℝ 2 (fun x' ↦ G x' (R y)) x :=
-      ((hΦ x (subset_closure hx)).add (hH₂s x hx.1)).congr_of_eventuallyEq (hev x hx)
-    rw [show (fun x ↦ H x - G x (R y)) = H - fun x ↦ G x (R y) from rfl,
-      (hHs x hx.1).laplacian_sub h2, hHl x hx.1, (laplacian_congr_nhds (hev x hx)).eq_of_nhds,
-      show (fun x' ↦ fundamentalSolution (x' - R y) + H₂ x') =
-        (fun x' ↦ fundamentalSolution (x' - R y)) + H₂ from rfl,
-      (hΦ x (subset_closure hx)).laplacian_add (hH₂s x hx.1),
-      laplacian_fundamentalSolution_sub hx', hH₂l x hx.1]
+    ((contDiffOn_fundamentalSolution_sub (R y)).contDiffAt
+      (isOpen_ne.mem_nhds (hne x hx))).of_le (WithTop.coe_le_coe.mpr le_top)
+  refine ⟨⟨H - ((fun x ↦ fundamentalSolution (x - R y)) + H₂), (hHc.mono hcl).sub
+    (ContinuousOn.add (fun x hx ↦ (hΦ x hx).continuousAt.continuousWithinAt) (hH₂c.mono hcl)),
+    fun x hx ↦ (hHs x hx.1).sub ((hΦ x (subset_closure hx)).add (hH₂s x hx.1)),
+    fun x hx ↦ ?_, fun x hx hxy ↦ ?_⟩, fun x hx ↦ ?_⟩
+  · have h := hΦ x (subset_closure hx)
+    have h' : ContDiffAt ℝ 2 ((fun x ↦ fundamentalSolution (x - R y)) + H₂) x :=
+      h.add (hH₂s x hx.1)
+    rw [(hHs x hx.1).laplacian_sub h', h.laplacian_add (hH₂s x hx.1),
+      hHl x hx.1, hH₂l x hx.1, laplacian_fundamentalSolution_sub (hne x (subset_closure hx)),
+      add_zero, sub_zero]
+  · simp only [hHeq x (hcl hx) hxy, hH₂eq x (hcl hx) (hne x hx), Pi.sub_apply, Pi.add_apply]
     ring
-  · -- the singular decomposition
-    intro x hx hxy
-    change G x y - G x (R y) = fundamentalSolution (x - y) + (H x - G x (R y))
-    rw [hHeq x (hclS hx) hxy]
-    ring
-  · -- boundary values
-    intro x hx
-    change G x y - G x (R y) = 0
+  · change G x y - G x (R y) = 0
     rcases frontier_inter_subset D P hx with ⟨hxD, _⟩ | ⟨_, hxP⟩
     · rw [hHb x hxD, hH₂b x hxD, sub_zero]
     · rw [← hsym x y, hfix x hxP, sub_self]

@@ -18,7 +18,8 @@ Main results (all consequences of Green's first identity,
 * `gradient_eq_zero_of_integral_sq_eq_zero`, `exists_eq_const_closure_of_gradient_eq_zero` —
   `∫_Ω |∇u|² = 0 ⇒ ∇u = 0 on Ω ⇒ u ≡ K on closure Ω` (`Ω` connected);
 * `eq_zero_of_gradient_eq_zero_of_frontier_eq_zero` — `∇u = 0` on `Ω` and `u = 0` on `∂Ω` force
-  `u = 0` on `closure Ω` for *every* bounded open `Ω` (componentwise argument, no connectedness);
+  `u = 0` on `closure Ω` for *every* bounded open `Ω` (the level sets of `u` are clopen;
+  no connectedness);
 * `exists_eq_const_of_neumann_harmonic`, `neumann_unique_up_to_const` — a harmonic function with
   `∂_νu = 0` on a connected domain is constant; two solutions of `Δu = f`, `∂_νu = g` differ by a
   constant;
@@ -28,7 +29,8 @@ Main results (all consequences of Green's first identity,
   condition `Elliptic.neumann_compatibility`, `Δu = f`, `∂_νu = g ⇒ ∫_Ω f = ∫_{∂Ω} g dS`);
 * `robin_energy_identity_var`, `eq_zero_of_robin_var`, `robin_unique_var` — the Robin problem
   `∂_νu + a(x) u = h` with a variable coefficient `a > 0` on `∂Ω` (no connectedness needed);
-* `energy_identity_reaction`, `eq_zero_of_reaction_dirichlet`, `eq_zero_of_reaction_neumann`,
+* `energy_identity_reaction`, `gradient_eq_zero_and_mul_sq_eq_zero_of_reaction`,
+  `eq_zero_of_reaction_dirichlet`, `eq_zero_of_reaction_neumann`,
   `reaction_dirichlet_unique` — `−Δu + c u = f` with `c ≥ 0`.
 -/
 
@@ -74,6 +76,60 @@ theorem energy_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     rw [real_inner_self_eq_norm_sq]
   linarith [hG, hsplit]
 
+/-- **Energy identity for `−Δu + c u = f`**:
+`∫_Ω (|∇u|² + c u²) = ∫_{∂Ω} u ∂_νu dS + ∫_Ω f u`. -/
+theorem energy_identity_reaction (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
+    (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
+    {c f u : E → ℝ}
+    (hu : ContDiffOn ℝ 2 u O)
+    (hc : ContinuousOn c O) (heq : ∀ x ∈ Ω, -Δ u x + c x * u x = f x) :
+    ∫ x in Ω, (‖gradient u x‖ ^ 2 + c x * u x ^ 2) =
+      (∫ x, u x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
+          ∂PDEResLib.boundaryMeasure Ω) + ∫ x in Ω, f x * u x := by
+  have hu1 : ContDiffOn ℝ 1 u O := hu.of_le one_le_two
+  have hE := energy_identity hΩ hb hC1 hO hΩO hu
+  have h1 : IntegrableOn (fun x ↦ ‖gradient u x‖ ^ 2) Ω :=
+    integrableOn_of_continuousOn_closure hb hΩO ((continuousOn_gradient hO hu1).norm.pow 2)
+  have h2 : IntegrableOn (fun x ↦ c x * u x ^ 2) Ω :=
+    integrableOn_of_continuousOn_closure hb hΩO (hc.mul (hu1.continuousOn.pow 2))
+  have hsplit : ∫ x in Ω, (‖gradient u x‖ ^ 2 + c x * u x ^ 2) =
+      (∫ x in Ω, ‖gradient u x‖ ^ 2) + ∫ x in Ω, c x * u x ^ 2 := integral_add h1 h2
+  have hfu : ∫ x in Ω, f x * u x = (∫ x in Ω, c x * u x ^ 2) - ∫ x in Ω, u x * Δ u x := by
+    have h3 : IntegrableOn (fun x ↦ u x * Δ u x) Ω :=
+      integrableOn_of_continuousOn_closure hb hΩO
+      (hu1.continuousOn.mul (hu.continuousOn_laplacian hO))
+    rw [← integral_sub h2 h3]
+    refine setIntegral_congr_fun hΩ fun x hx ↦ ?_
+    have h := heq x hx
+    rw [← h]; ring
+  rw [hsplit, hfu]
+  linarith
+
+/-- **Vanishing of the energy.** If `−Δu + c u = 0` in `Ω` with `c ≥ 0`, and `u ∂_νu ≤ 0` on `∂Ω`
+(as for homogeneous Dirichlet, Neumann and Robin conditions), then `∇u = 0` and `c u² = 0` on
+`Ω`. -/
+theorem gradient_eq_zero_and_mul_sq_eq_zero_of_reaction (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+    (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
+    {c u : E → ℝ} (hu : ContDiffOn ℝ 2 u O) (hc : ContinuousOn c O) (hc0 : ∀ x ∈ Ω, 0 ≤ c x)
+    (heq : ∀ x ∈ Ω, -Δ u x + c x * u x = 0)
+    (hbc : ∀ x ∈ frontier Ω, u x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ ≤ 0) :
+    (∀ x ∈ Ω, gradient u x = 0) ∧ ∀ x ∈ Ω, c x * u x ^ 2 = 0 := by
+  have hE := energy_identity_reaction hΩ.measurableSet hb hC1 hO hΩO hu hc (f := fun _ ↦ 0) heq
+  have hcont : ContinuousOn (fun x ↦ ‖gradient u x‖ ^ 2 + c x * u x ^ 2) O :=
+    ((continuousOn_gradient hO (hu.of_le one_le_two)).norm.pow 2).add
+      (hc.mul (hu.continuousOn.pow 2))
+  have hnn : ∀ x ∈ Ω, 0 ≤ ‖gradient u x‖ ^ 2 + c x * u x ^ 2 := fun x hx ↦
+    add_nonneg (sq_nonneg _) (mul_nonneg (hc0 x hx) (sq_nonneg _))
+  simp only [zero_mul, integral_zero, add_zero] at hE
+  have h0 := PDEResLib.eq_zero_of_nonneg_of_setIntegral_eq_zero hΩ
+    (hcont.mono (subset_closure.trans hΩO)) hnn (integrableOn_of_continuousOn_closure hb hΩO hcont)
+    (le_antisymm (hE.trans_le (setIntegral_nonpos isClosed_frontier.measurableSet hbc))
+      (setIntegral_nonneg hΩ.measurableSet hnn))
+  have h (x : E) (hx : x ∈ Ω) := (add_eq_zero_iff_of_nonneg (sq_nonneg _)
+    (mul_nonneg (hc0 x hx) (sq_nonneg _))).1 (h0 x hx)
+  exact ⟨fun x hx ↦ norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (h x hx).1),
+    fun x hx ↦ (h x hx).2⟩
+
 /-! ### From vanishing Dirichlet energy to constancy -/
 
 /-- If `∫_Ω |∇u|² = 0` for a `C¹` function on a neighbourhood of `Ω̄`, then `∇u = 0` on `Ω`. -/
@@ -103,16 +159,11 @@ theorem exists_eq_const_closure_of_gradient_eq_zero (hΩ : IsOpen Ω) (hconn : I
     {O : Set E} (hΩO : closure Ω ⊆ O) {u : E → ℝ}
     (hu : ContDiffOn ℝ 1 u O) (hgrad : ∀ x ∈ Ω, gradient u x = 0) :
     ∃ K : ℝ, ∀ x ∈ closure Ω, u x = K := by
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have hdf0 : Set.EqOn (fderiv ℝ u) 0 Ω := fun x hx ↦
-    ContinuousLinearMap.ext fun v ↦ by
-      rw [← InnerProductSpace.toDual_symm_apply, ← gradient, hgrad x hx, inner_zero_left]
-      simp
-  have hdiff : DifferentiableOn ℝ u Ω := (hu.mono hΩsub).differentiableOn one_ne_zero
-  obtain ⟨K, hK⟩ := hΩ.exists_is_const_of_fderiv_eq_zero hconn hdiff hdf0
-  refine ⟨K, fun x hx ↦ ?_⟩
-  exact (Set.EqOn.of_subset_closure (f := u) (g := fun _ ↦ K) (fun y hy ↦ hK y hy)
-    (hu.continuousOn.mono hΩO) continuousOn_const subset_closure subset_rfl) hx
+  obtain ⟨K, hK⟩ := hΩ.exists_is_const_of_fderiv_eq_zero hconn
+    ((hu.mono (subset_closure.trans hΩO)).differentiableOn one_ne_zero)
+    fun x hx ↦ (InnerProductSpace.toDual ℝ E).symm.map_eq_zero_iff.1 (hgrad x hx)
+  exact ⟨K, Set.EqOn.of_subset_closure (f := u) (g := fun _ ↦ K) hK
+    (hu.continuousOn.mono hΩO) continuousOn_const subset_closure subset_rfl⟩
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- **Vanishing from the boundary, without connectedness**: if `∇u = 0` on the bounded open set
@@ -124,38 +175,22 @@ theorem eq_zero_of_gradient_eq_zero_of_frontier_eq_zero [Nontrivial E] (hΩ : Is
     {O : Set E} (hΩO : closure Ω ⊆ O) {u : E → ℝ}
     (hu : ContDiffOn ℝ 1 u O) (hgrad : ∀ x ∈ Ω, gradient u x = 0)
     (hbc : ∀ x ∈ frontier Ω, u x = 0) : ∀ x ∈ closure Ω, u x = 0 := by
-  suffices hΩ0 : ∀ x ∈ Ω, u x = 0 from
-    Set.EqOn.of_subset_closure (f := u) (g := fun _ ↦ 0) (fun y hy ↦ hΩ0 y hy)
-      (hu.continuousOn.mono hΩO) continuousOn_const subset_closure subset_rfl
+  have hcont := hu.continuousOn.mono hΩO
   intro x hx
-  set C := connectedComponentIn Ω x with hC
-  have hCopen : IsOpen C := hΩ.connectedComponentIn
-  have hCsub : C ⊆ Ω := connectedComponentIn_subset Ω x
-  have hxC : x ∈ C := mem_connectedComponentIn hx
-  have hCconn : IsPreconnected C := isPreconnected_connectedComponentIn
-  have hCb : IsBounded C := hb.subset hCsub
-  have hCO : closure C ⊆ O := (closure_mono hCsub).trans hΩO
-  obtain ⟨K, hK⟩ := exists_eq_const_closure_of_gradient_eq_zero hCopen hCconn hCO hu
-    (fun y hy ↦ hgrad y (hCsub hy))
-  obtain ⟨x₀, hx₀⟩ : (frontier C).Nonempty :=
-    nonempty_frontier_iff.2 ⟨⟨x, hxC⟩, fun h ↦ NormedSpace.unbounded_univ ℝ E (h ▸ hCb)⟩
-  have hx₀cl : x₀ ∈ closure Ω := closure_mono hCsub (frontier_subset_closure hx₀)
-  have hx₀nΩ : x₀ ∉ Ω := by
-    intro hx₀Ω
-    have hnhds : connectedComponentIn Ω x₀ ∈ nhds x₀ :=
-      hΩ.connectedComponentIn.mem_nhds (mem_connectedComponentIn hx₀Ω)
-    obtain ⟨y, hy₁, hy₂⟩ :=
-      mem_closure_iff_nhds.mp (frontier_subset_closure hx₀) _ hnhds
-    have heq : connectedComponentIn Ω x₀ = C :=
-      (connectedComponentIn_eq hy₁).trans (connectedComponentIn_eq hy₂).symm
-    have hx₀C : x₀ ∈ C := heq ▸ mem_connectedComponentIn hx₀Ω
-    rw [hCopen.frontier_eq] at hx₀
-    exact hx₀.2 hx₀C
-  have hx₀fr : x₀ ∈ frontier Ω := by
-    rw [frontier, hΩ.interior_eq]
-    exact ⟨hx₀cl, hx₀nΩ⟩
-  have hK0 : K = 0 := by rw [← hK x₀ (frontier_subset_closure hx₀), hbc x₀ hx₀fr]
-  rw [hK x (subset_closure hxC), hK0]
+  by_contra hne
+  -- the level set of `u x ≠ 0` is clopen and bounded
+  have hsub : closure Ω ∩ u ⁻¹' {u x} = Ω ∩ u ⁻¹' {u x} := by
+    refine subset_antisymm (fun y hy ↦ ⟨?_, hy.2⟩) (inter_subset_inter_left _ subset_closure)
+    by_contra hyΩ
+    exact hne (hy.2.symm.trans (hbc y ⟨hy.1, by rwa [hΩ.interior_eq]⟩))
+  have hclopen : IsClopen (closure Ω ∩ u ⁻¹' {u x}) := by
+    refine ⟨hcont.preimage_isClosed_of_isClosed isClosed_closure isClosed_singleton, ?_⟩
+    rw [hsub]
+    exact hΩ.isOpen_inter_preimage_of_fderiv_eq_zero
+      ((hu.mono (subset_closure.trans hΩO)).differentiableOn one_ne_zero)
+      (fun y hy ↦ (InnerProductSpace.toDual ℝ E).symm.map_eq_zero_iff.1 (hgrad y hy)) _
+  exact NormedSpace.unbounded_univ ℝ E
+    (hclopen.eq_univ ⟨x, hx, rfl⟩ ▸ hb.closure.subset inter_subset_left)
 
 /-! ### (ii) Neumann and Dirichlet uniqueness by the energy method -/
 
@@ -167,16 +202,11 @@ theorem exists_eq_const_of_neumann_harmonic (hΩ : IsOpen Ω) (hb : IsBounded Ω
     (hu : ContDiffOn ℝ 2 u O)
     (hlap : ∀ x ∈ Ω, Δ u x = 0)
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = 0) :
-    ∃ K : ℝ, ∀ x ∈ closure Ω, u x = K := by
-  have hE := energy_identity hΩ.measurableSet hb hC1 hO hΩO hu
-  have hbd : ∫ x, u x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
-      ∂PDEResLib.boundaryMeasure Ω = 0 :=
-    setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by rw [hbc x hx, mul_zero]
-  have hint : ∫ x in Ω, u x * Δ u x = 0 :=
-    setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by rw [hlap x hx, mul_zero]
-  rw [hbd, hint, sub_zero] at hE
-  exact exists_eq_const_closure_of_gradient_eq_zero hΩ hconn hΩO (hu.of_le one_le_two)
-    (gradient_eq_zero_of_integral_sq_eq_zero hΩ hb hO hΩO (hu.of_le one_le_two) hE)
+    ∃ K : ℝ, ∀ x ∈ closure Ω, u x = K :=
+  exists_eq_const_closure_of_gradient_eq_zero hΩ hconn hΩO (hu.of_le one_le_two)
+    (gradient_eq_zero_and_mul_sq_eq_zero_of_reaction hΩ hb hC1 hO hΩO hu (c := fun _ ↦ 0)
+      continuousOn_const (fun _ _ ↦ le_rfl) (fun x hx ↦ by simp [hlap x hx])
+      fun x hx ↦ by rw [hbc x hx, mul_zero]).1
 
 /-- **Neumann data determine the solution up to a constant**: two `C²` solutions of `Δu = f` in
 `Ω`, `∂_νu = g` on `∂Ω` (`Ω` bounded, connected, `C¹`) differ by a constant on `closure Ω`. -/
@@ -214,16 +244,11 @@ theorem eq_zero_of_dirichlet_harmonic [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsB
     (hΩO : closure Ω ⊆ O) {u : E → ℝ}
     (hu : ContDiffOn ℝ 2 u O)
     (hlap : ∀ x ∈ Ω, Δ u x = 0) (hbc : ∀ x ∈ frontier Ω, u x = 0) :
-    ∀ x ∈ closure Ω, u x = 0 := by
-  have hE := energy_identity hΩ.measurableSet hb hC1 hO hΩO hu
-  have hbd : ∫ x, u x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
-      ∂PDEResLib.boundaryMeasure Ω = 0 :=
-    setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by rw [hbc x hx, zero_mul]
-  have hint : ∫ x in Ω, u x * Δ u x = 0 :=
-    setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by rw [hlap x hx, mul_zero]
-  rw [hbd, hint, sub_zero] at hE
-  exact eq_zero_of_gradient_eq_zero_of_frontier_eq_zero hΩ hb hΩO (hu.of_le one_le_two)
-    (gradient_eq_zero_of_integral_sq_eq_zero hΩ hb hO hΩO (hu.of_le one_le_two) hE) hbc
+    ∀ x ∈ closure Ω, u x = 0 :=
+  eq_zero_of_gradient_eq_zero_of_frontier_eq_zero hΩ hb hΩO (hu.of_le one_le_two)
+    (gradient_eq_zero_and_mul_sq_eq_zero_of_reaction hΩ hb hC1 hO hΩO hu (c := fun _ ↦ 0)
+      continuousOn_const (fun _ _ ↦ le_rfl) (fun x hx ↦ by simp [hlap x hx])
+      fun x hx ↦ by rw [hbc x hx, zero_mul]).1 hbc
 
 /-- **Uniqueness for the Dirichlet problem** `Δu = f` in `Ω`, `u = g` on `∂Ω`. -/
 theorem dirichlet_unique [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω)
@@ -300,25 +325,17 @@ theorem eq_zero_of_robin_var [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient w x, PDEResLib.outwardNormal Ω x⟫ + a x * w x = 0) :
     ∀ x ∈ closure Ω, w x = 0 := by
   have hw1 : ContDiffOn ℝ 1 w O := hw.of_le one_le_two
-  have hE := robin_energy_identity_var hΩ.measurableSet hb hC1 hO hΩO hw hlap hbc
-  have h1 : 0 ≤ ∫ x in Ω, ‖gradient w x‖ ^ 2 :=
-    setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
-  have h2 : 0 ≤ ∫ x, a x * w x ^ 2 ∂PDEResLib.boundaryMeasure Ω :=
-    setIntegral_nonneg isClosed_frontier.measurableSet fun x hx ↦
-      mul_nonneg (ha x hx).le (sq_nonneg _)
-  have hE1 : ∫ x in Ω, ‖gradient w x‖ ^ 2 = 0 := by linarith
-  have hgrad0 := gradient_eq_zero_of_integral_sq_eq_zero hΩ hb hO hΩO hw1 hE1
-  have hgradcl : ∀ x ∈ closure Ω, gradient w x = 0 :=
-    eq_zero_closure_of_eq_zero hΩO (continuousOn_gradient hO hw1) hgrad0
+  have hgrad0 := (gradient_eq_zero_and_mul_sq_eq_zero_of_reaction hΩ hb hC1 hO hΩO hw
+    (c := fun _ ↦ 0) continuousOn_const (fun _ _ ↦ le_rfl) (fun x hx ↦ by simp [hlap x hx])
+    fun x hx ↦ by
+      rw [eq_neg_of_add_eq_zero_left (hbc x hx)]
+      linarith [mul_nonneg (ha x hx).le (mul_self_nonneg (w x))]).1
   -- on `∂Ω` the Robin condition reduces to `a w = 0`, so `w = 0` there
-  have hbc0 : ∀ x ∈ frontier Ω, w x = 0 := by
-    intro x hx
-    have h := hbc x hx
-    rw [hgradcl x (frontier_subset_closure hx), inner_zero_left, zero_add] at h
-    rcases mul_eq_zero.mp h with h0 | h0
-    · exact absurd h0 (ha x hx).ne'
-    · exact h0
-  exact eq_zero_of_gradient_eq_zero_of_frontier_eq_zero hΩ hb hΩO hw1 hgrad0 hbc0
+  refine eq_zero_of_gradient_eq_zero_of_frontier_eq_zero hΩ hb hΩO hw1 hgrad0 fun x hx ↦ ?_
+  have h := hbc x hx
+  rw [eq_zero_closure_of_eq_zero hΩO (continuousOn_gradient hO hw1) hgrad0 x
+    (frontier_subset_closure hx), inner_zero_left, zero_add] at h
+  exact (mul_eq_zero.1 h).resolve_left (ha x hx).ne'
 
 /-- **Uniqueness for the Poisson–Robin problem with variable coefficient**: two `C²` solutions of
 `Δu = F` in `Ω`, `∂_νu + a u = h` on `∂Ω` with `a > 0` on `∂Ω` coincide on `closure Ω`. -/
@@ -346,35 +363,6 @@ theorem robin_unique_var [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω)
 
 /-! ### (v) The reaction–diffusion operator `−Δu + c u` with `c ≥ 0` -/
 
-/-- **Energy identity for `−Δu + c u = f`**:
-`∫_Ω (|∇u|² + c u²) = ∫_{∂Ω} u ∂_νu dS + ∫_Ω f u`. -/
-theorem energy_identity_reaction (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
-    (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
-    {c f u : E → ℝ}
-    (hu : ContDiffOn ℝ 2 u O)
-    (hc : ContinuousOn c O) (heq : ∀ x ∈ Ω, -Δ u x + c x * u x = f x) :
-    ∫ x in Ω, (‖gradient u x‖ ^ 2 + c x * u x ^ 2) =
-      (∫ x, u x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
-          ∂PDEResLib.boundaryMeasure Ω) + ∫ x in Ω, f x * u x := by
-  have hu1 : ContDiffOn ℝ 1 u O := hu.of_le one_le_two
-  have hE := energy_identity hΩ hb hC1 hO hΩO hu
-  have h1 : IntegrableOn (fun x ↦ ‖gradient u x‖ ^ 2) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO ((continuousOn_gradient hO hu1).norm.pow 2)
-  have h2 : IntegrableOn (fun x ↦ c x * u x ^ 2) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO (hc.mul (hu1.continuousOn.pow 2))
-  have hsplit : ∫ x in Ω, (‖gradient u x‖ ^ 2 + c x * u x ^ 2) =
-      (∫ x in Ω, ‖gradient u x‖ ^ 2) + ∫ x in Ω, c x * u x ^ 2 := integral_add h1 h2
-  have hfu : ∫ x in Ω, f x * u x = (∫ x in Ω, c x * u x ^ 2) - ∫ x in Ω, u x * Δ u x := by
-    have h3 : IntegrableOn (fun x ↦ u x * Δ u x) Ω :=
-      integrableOn_of_continuousOn_closure hb hΩO
-      (hu1.continuousOn.mul (hu.continuousOn_laplacian hO))
-    rw [← integral_sub h2 h3]
-    refine setIntegral_congr_fun hΩ fun x hx ↦ ?_
-    have h := heq x hx
-    rw [← h]; ring
-  rw [hsplit, hfu]
-  linarith
-
 /-- **Dirichlet uniqueness for `−Δu + c u = f`, `c ≥ 0`**: a `C²` solution of `−Δu + c u = 0` in
 the bounded `C¹` domain `Ω` with `u = 0` on `∂Ω` vanishes on `closure Ω`. -/
 theorem eq_zero_of_reaction_dirichlet [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω)
@@ -383,25 +371,10 @@ theorem eq_zero_of_reaction_dirichlet [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsB
     (hu : ContDiffOn ℝ 2 u O)
     (hc : ContinuousOn c O) (hc0 : ∀ x ∈ Ω, 0 ≤ c x)
     (heq : ∀ x ∈ Ω, -Δ u x + c x * u x = 0) (hbc : ∀ x ∈ frontier Ω, u x = 0) :
-    ∀ x ∈ closure Ω, u x = 0 := by
-  have hu1 : ContDiffOn ℝ 1 u O := hu.of_le one_le_two
-  have hE := energy_identity_reaction hΩ.measurableSet hb hC1 hO hΩO hu hc (f := fun _ ↦ 0) heq
-  have hbd : ∫ x, u x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
-      ∂PDEResLib.boundaryMeasure Ω = 0 :=
-    setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by rw [hbc x hx, zero_mul]
-  simp only [zero_mul, integral_zero, hbd, add_zero] at hE
-  have h1 : IntegrableOn (fun x ↦ ‖gradient u x‖ ^ 2) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO ((continuousOn_gradient hO hu1).norm.pow 2)
-  have h2 : IntegrableOn (fun x ↦ c x * u x ^ 2) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO (hc.mul (hu1.continuousOn.pow 2))
-  rw [integral_add h1 h2] at hE
-  have hA : 0 ≤ ∫ x in Ω, ‖gradient u x‖ ^ 2 :=
-    setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
-  have hB : 0 ≤ ∫ x in Ω, c x * u x ^ 2 :=
-    setIntegral_nonneg hΩ.measurableSet fun x hx ↦ mul_nonneg (hc0 x hx) (sq_nonneg _)
-  have hE1 : ∫ x in Ω, ‖gradient u x‖ ^ 2 = 0 := by linarith
-  exact eq_zero_of_gradient_eq_zero_of_frontier_eq_zero hΩ hb hΩO hu1
-    (gradient_eq_zero_of_integral_sq_eq_zero hΩ hb hO hΩO hu1 hE1) hbc
+    ∀ x ∈ closure Ω, u x = 0 :=
+  eq_zero_of_gradient_eq_zero_of_frontier_eq_zero hΩ hb hΩO (hu.of_le one_le_two)
+    (gradient_eq_zero_and_mul_sq_eq_zero_of_reaction hΩ hb hC1 hO hΩO hu hc hc0 heq
+      fun x hx ↦ by rw [hbc x hx, zero_mul]).1 hbc
 
 /-- **Neumann uniqueness for `−Δu + c u = f`, `c ≥ 0`, `c ≢ 0`**: a `C²` solution of
 `−Δu + c u = 0` in the bounded connected `C¹` domain `Ω` with `∂_νu = 0` on `∂Ω`, where `c ≥ 0`
@@ -414,40 +387,14 @@ theorem eq_zero_of_reaction_neumann (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (heq : ∀ x ∈ Ω, -Δ u x + c x * u x = 0)
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = 0) :
     ∀ x ∈ closure Ω, u x = 0 := by
-  have hu1 : ContDiffOn ℝ 1 u O := hu.of_le one_le_two
-  have hE := energy_identity_reaction hΩ.measurableSet hb hC1 hO hΩO hu hc (f := fun _ ↦ 0) heq
-  have hbd : ∫ x, u x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
-      ∂PDEResLib.boundaryMeasure Ω = 0 :=
-    setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by rw [hbc x hx, mul_zero]
-  simp only [zero_mul, integral_zero, hbd, add_zero] at hE
-  have h1 : IntegrableOn (fun x ↦ ‖gradient u x‖ ^ 2) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO ((continuousOn_gradient hO hu1).norm.pow 2)
-  have h2 : IntegrableOn (fun x ↦ c x * u x ^ 2) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO (hc.mul (hu1.continuousOn.pow 2))
-  rw [integral_add h1 h2] at hE
-  have hA : 0 ≤ ∫ x in Ω, ‖gradient u x‖ ^ 2 :=
-    setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
-  have hB : 0 ≤ ∫ x in Ω, c x * u x ^ 2 :=
-    setIntegral_nonneg hΩ.measurableSet fun x hx ↦ mul_nonneg (hc0 x hx) (sq_nonneg _)
-  have hE1 : ∫ x in Ω, ‖gradient u x‖ ^ 2 = 0 := by linarith
-  have hE2 : ∫ x in Ω, c x * u x ^ 2 = 0 := by linarith
-  obtain ⟨K, hK⟩ := exists_eq_const_closure_of_gradient_eq_zero hΩ hconn hΩO hu1
-    (gradient_eq_zero_of_integral_sq_eq_zero hΩ hb hO hΩO hu1 hE1)
-  -- `c u² = 0` on `Ω`, so at `x₀` (where `c > 0`) `u = 0`, i.e. `K = 0`
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have hcu : ∀ x ∈ Ω, c x * u x ^ 2 = 0 :=
-    PDEResLib.eq_zero_of_nonneg_of_setIntegral_eq_zero hΩ
-      ((hc.mul (hu1.continuousOn.pow 2)).mono hΩsub)
-      (fun x hx ↦ mul_nonneg (hc0 x hx) (sq_nonneg _)) h2 hE2
+  obtain ⟨hgrad, hcu⟩ := gradient_eq_zero_and_mul_sq_eq_zero_of_reaction hΩ hb hC1 hO hΩO hu hc
+    hc0 heq fun x hx ↦ by rw [hbc x hx, mul_zero]
+  obtain ⟨K, hK⟩ := exists_eq_const_closure_of_gradient_eq_zero hΩ hconn hΩO
+    (hu.of_le one_le_two) hgrad
   obtain ⟨x₀, hx₀, hcx₀⟩ := hcpos
-  have hK0 : K = 0 := by
-    have h := hcu x₀ hx₀
-    rw [hK x₀ (subset_closure hx₀)] at h
-    rcases mul_eq_zero.mp h with h0 | h0
-    · exact absurd h0 hcx₀.ne'
-    · exact pow_eq_zero_iff two_ne_zero |>.mp h0
-  intro x hx
-  rw [hK x hx, hK0]
+  have hK0 := (mul_eq_zero.1 (hcu x₀ hx₀)).resolve_left hcx₀.ne'
+  rw [hK x₀ (subset_closure hx₀), pow_eq_zero_iff two_ne_zero] at hK0
+  exact fun x hx ↦ (hK x hx).trans hK0
 
 /-- **Uniqueness for the Dirichlet problem for `−Δu + c u = f`** with `c ≥ 0`. -/
 theorem reaction_dirichlet_unique [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω)
@@ -533,42 +480,22 @@ theorem integral_gradient_sq_le_of_neumann_of_integral_sub_setAverage_sq_le (hΩ
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = 0) {C : ℝ} (hC : 0 ≤ C)
     (hPW : ∫ x in Ω, (u x - ⨍ y in Ω, u y) ^ 2 ≤ C ^ 2 * ∫ x in Ω, ‖gradient u x‖ ^ 2) :
     ∫ x in Ω, ‖gradient u x‖ ^ 2 ≤ C ^ 2 * ∫ x in Ω, Δ u x ^ 2 := by
-  set E := ∫ x in Ω, ‖gradient u x‖ ^ 2 with hEdef
-  set D := ∫ x in Ω, Δ u x ^ 2 with hDdef
-  set mu := ⨍ y in Ω, u y with hmu
-  have hE0 : 0 ≤ E := setIntegral_nonneg hΩ.measurableSet fun x _ ↦ by positivity
-  have hD0 : 0 ≤ D := setIntegral_nonneg hΩ.measurableSet fun x _ ↦ by positivity
-  have hid := energy_identity_neumann_mean hΩ hb hC1 hO hΩO hu hbc
-  -- Cauchy–Schwarz with `f = −(u − mu)`, `g = Δu`
+  have _ := hC
+  have hE := energy_identity_neumann_mean hΩ hb hC1 hO hΩO hu hbc
   have hCS := setIntegral_mul_le_sqrt_mul_sqrt_of_continuousOn hb hΩO
-    (f := fun x ↦ -(u x - mu)) (g := Δ u)
-    ((hu.continuousOn.sub continuousOn_const).neg) (hu.continuousOn_laplacian hO)
-  have hneg : ∫ x in Ω, -(u x - mu) * Δ u x = -∫ x in Ω, (u x - mu) * Δ u x := by
-    rw [← integral_neg]
-    exact setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ by ring
-  have hsq : ∫ x in Ω, (-(u x - mu)) ^ 2 = ∫ x in Ω, (u x - mu) ^ 2 :=
-    setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ by ring
-  rw [hneg, hsq] at hCS
-  have hkey : E ≤ C * Real.sqrt E * Real.sqrt D := by
-    calc E = -∫ x in Ω, (u x - mu) * Δ u x := hid
-      _ ≤ Real.sqrt (∫ x in Ω, (u x - mu) ^ 2) * Real.sqrt D := hCS
-      _ ≤ Real.sqrt (C ^ 2 * E) * Real.sqrt D := by
-          gcongr
-      _ = C * Real.sqrt E * Real.sqrt D := by
-          rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hC]
-  by_cases hE : E = 0
-  · rw [hE]; positivity
-  · have hEpos : 0 < E := lt_of_le_of_ne hE0 (Ne.symm hE)
-    have hsE : 0 < Real.sqrt E := Real.sqrt_pos.mpr hEpos
-    have h1 : Real.sqrt E * Real.sqrt E ≤ (C * Real.sqrt D) * Real.sqrt E := by
-      rw [Real.mul_self_sqrt hE0]
-      calc E ≤ C * Real.sqrt E * Real.sqrt D := hkey
-        _ = C * Real.sqrt D * Real.sqrt E := by ring
-    have h2 : Real.sqrt E ≤ C * Real.sqrt D := le_of_mul_le_mul_right h1 hsE
-    have h3 : Real.sqrt E ^ 2 ≤ (C * Real.sqrt D) ^ 2 := by
-      gcongr
-    rw [Real.sq_sqrt hE0, mul_pow, Real.sq_sqrt hD0] at h3
-    exact h3
+    (f := fun x ↦ -(u x - ⨍ y in Ω, u y)) (g := Δ u)
+    (hu.continuousOn.sub continuousOn_const).neg (hu.continuousOn_laplacian hO)
+  simp only [neg_mul, integral_neg, neg_sq] at hCS
+  rw [← hE, ← Real.sqrt_mul (integral_nonneg fun x ↦ sq_nonneg _)] at hCS
+  set D := ∫ x in Ω, Δ u x ^ 2
+  have hD : 0 ≤ D := integral_nonneg fun x ↦ sq_nonneg _
+  rcases (integral_nonneg fun x ↦ sq_nonneg _ :
+    0 ≤ ∫ x in Ω, ‖gradient u x‖ ^ 2).eq_or_lt with h0 | h0
+  · rw [← h0]
+    positivity
+  · refine le_of_mul_le_mul_right ?_ h0
+    rw [← sq]
+    exact ((Real.le_sqrt' h0).1 hCS).trans ((mul_le_mul_of_nonneg_right hPW hD).trans_eq (by ring))
 
 /-! ### (viii) The Robin problem for `u − Δu` with a variable coefficient `a ≥ 0` -/
 
@@ -582,36 +509,13 @@ theorem eq_zero_of_reaction_robin_var (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (heq : ∀ x ∈ Ω, w x - Δ w x = 0)
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient w x, PDEResLib.outwardNormal Ω x⟫ + a x * w x = 0) :
     ∀ x ∈ closure Ω, w x = 0 := by
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have hw1 : ContDiffOn ℝ 1 w O := hw.of_le one_le_two
-  have hE := energy_identity hΩ.measurableSet hb hC1 hO hΩO hw
-  have hint : ∫ x in Ω, w x * Δ w x = ∫ x in Ω, w x ^ 2 :=
-    setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ by
-      have h := heq x hx
-      have h' : Δ w x = w x := by linarith
-      rw [h']; ring
-  have hbd : ∫ x, w x * ⟪gradient w x, PDEResLib.outwardNormal Ω x⟫ ∂PDEResLib.boundaryMeasure Ω =
-      ∫ x, -(a x * w x ^ 2) ∂PDEResLib.boundaryMeasure Ω := by
-    refine setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ ?_
-    have h := hbc x hx
-    have : ⟪gradient w x, PDEResLib.outwardNormal Ω x⟫ = -(a x * w x) := by linarith
-    rw [this]; ring
-  rw [hbd, integral_neg, hint] at hE
-  have h1 : 0 ≤ ∫ x in Ω, ‖gradient w x‖ ^ 2 :=
-    setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
-  have h2 : 0 ≤ ∫ x, a x * w x ^ 2 ∂PDEResLib.boundaryMeasure Ω :=
-    setIntegral_nonneg isClosed_frontier.measurableSet fun x hx ↦
-      mul_nonneg (ha x hx) (sq_nonneg _)
-  have h3 : 0 ≤ ∫ x in Ω, w x ^ 2 :=
-    setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
-  have hE1 : ∫ x in Ω, w x ^ 2 = 0 := by linarith
-  have hsq : ContinuousOn (fun y ↦ w y ^ 2) O := hw1.continuousOn.pow 2
-  have hzero : ∀ x ∈ Ω, w x = 0 := fun x hx ↦ by
-    have h := PDEResLib.eq_zero_of_nonneg_of_setIntegral_eq_zero hΩ (hsq.mono hΩsub)
-      (fun y _ ↦ sq_nonneg _) (integrableOn_of_continuousOn_closure hb hΩO hsq) hE1 x hx
-    exact pow_eq_zero_iff two_ne_zero |>.mp h
-  exact Set.EqOn.of_subset_closure (f := w) (g := fun _ ↦ 0) (fun y hy ↦ hzero y hy)
-    (hw1.continuousOn.mono hΩO) continuousOn_const subset_closure subset_rfl
+  have h := (gradient_eq_zero_and_mul_sq_eq_zero_of_reaction hΩ hb hC1 hO hΩO hw (c := fun _ ↦ 1)
+    continuousOn_const (fun _ _ ↦ zero_le_one) (fun x hx ↦ by linarith [heq x hx])
+    fun x hx ↦ by
+      rw [eq_neg_of_add_eq_zero_left (hbc x hx)]
+      linarith [mul_nonneg (ha x hx) (mul_self_nonneg (w x))]).2
+  exact Set.EqOn.of_subset_closure (f := w) (g := fun _ ↦ 0) (fun y hy ↦ by simpa using h y hy)
+    (hw.continuousOn.mono hΩO) continuousOn_const subset_closure subset_rfl
 
 /-- **Uniqueness for `u − Δu = f`, `∂_νu + a u = h` with `a ≥ 0` on `∂Ω`**: two `C²` solutions
 coincide on `closure Ω`. -/

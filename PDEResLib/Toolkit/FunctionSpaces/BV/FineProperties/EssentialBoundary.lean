@@ -74,6 +74,26 @@ theorem continuousOn_measureReal_inter_closedBall [NormedSpace ℝ E] [FiniteDim
   refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ ↦ dist_nonneg) (fun s ↦ ?_) h0)
   exact hle' r s
 
+/-- If a continuous function on `(0, ∞)` is eventually close to `0` or to `1`, then it has the limit
+`0` or the limit `1` at `0`. -/
+theorem tendsto_zero_or_tendsto_one_of_continuousOn {f : ℝ → ℝ} (hf : ContinuousOn f (Ioi 0))
+    (h : ∀ δ : ℝ, 0 < δ → ∀ᶠ r in 𝓝[>] (0 : ℝ), |f r| < δ ∨ |f r - 1| < δ) :
+    Tendsto f (𝓝[>] 0) (𝓝 0) ∨ Tendsto f (𝓝[>] 0) (𝓝 1) := by
+  obtain ⟨r₀, hr₀, h0⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 (h (1 / 4) (by norm_num))
+  have hr₀' := Ioo_mem_nhdsGT (show (0 : ℝ) < r₀ from hr₀)
+  refine ((isPreconnected_Ioo.image f (hf.mono fun r hr ↦ hr.1)).subset_or_subset
+    (isOpen_Iio (a := 1 / 4)) (isOpen_Ioi (a := 3 / 4))
+    (disjoint_left.2 fun t h1 h2 ↦ by rw [mem_Iio] at h1; rw [mem_Ioi] at h2; linarith)
+    (image_subset_iff.2 fun r hr ↦ (h0 hr).imp (fun h1 ↦ mem_Iio.2 (abs_lt.1 h1).2) fun h1 ↦
+      mem_Ioi.2 (by linarith [(abs_lt.1 h1).1]))).imp (fun hs ↦ ?_) fun hs ↦ ?_ <;>
+  · refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
+    filter_upwards [hr₀', h (min ε (1 / 4)) (by positivity)] with r hr h1
+    have h2 := image_subset_iff.1 hs hr
+    simp only [mem_preimage, mem_Iio, mem_Ioi] at h2
+    rw [Real.dist_eq]
+    simp only [lt_min_iff, abs_lt] at h1 ⊢
+    rcases h1 with h1 | h1 <;> constructor <;> linarith [h1.1.1, h1.1.2, h1.2.1, h1.2.2]
+
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- At a point of the essential boundary the volume fraction of `A` in the balls `B_r(x)` is in some
 interval `[δ, 1 - δ]`, `δ > 0`, for arbitrarily small `r`. -/
@@ -104,40 +124,23 @@ theorem exists_frequently_density_mem_Icc [NormedSpace ℝ E] [FiniteDimensional
     refine ContinuousOn.congr (f := fun r ↦ r ^ finrank ℝ E * μ.real (ball (0 : E) 1))
       (by fun_prop) fun r hr ↦ Measure.addHaar_real_closedBall μ x (le_of_lt hr))
     fun r hr ↦ (hV hr).ne'
-  have hf0 (r : ℝ) : 0 ≤ f r := div_nonneg measureReal_nonneg measureReal_nonneg
   by_contra! hcon
   -- the fraction is eventually near `0` or near `1`
-  have hdich : ∀ δ : ℝ, 0 < δ → ∀ᶠ r in 𝓝[>] (0 : ℝ), f r < δ ∨ 1 - f r < δ := by
-    intro δ hδ
+  have hdich (δ : ℝ) (hδ : 0 < δ) : ∀ᶠ r in 𝓝[>] (0 : ℝ), |f r| < δ ∨ |f r - 1| < δ := by
     filter_upwards [hcon δ hδ, Ioo_mem_nhdsGT hρ] with r hr hrρ
+    have h3 : 0 ≤ 1 - f r := hadd hrρ ▸ div_nonneg measureReal_nonneg measureReal_nonneg
+    rw [abs_of_nonneg (div_nonneg measureReal_nonneg measureReal_nonneg), abs_sub_comm,
+      abs_of_nonneg h3]
     by_contra! h1
     have h2 := hr ((le_div_iff₀ (hV hrρ.1)).1 h1.1)
     rw [← div_lt_iff₀ (hV hrρ.1), hadd hrρ] at h2
     linarith [h1.2]
-  have key {g : ℝ → ℝ} (hg0 : ∀ᶠ r in 𝓝[>] (0 : ℝ), 0 ≤ g r)
-      (hg : ∀ᶠ r in 𝓝[>] (0 : ℝ), g r < 1 / 4)
-      (hd : ∀ δ : ℝ, 0 < δ → ∀ᶠ r in 𝓝[>] (0 : ℝ), g r < δ ∨ 1 - g r < δ) :
-      Tendsto g (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
-    filter_upwards [hg0, hg, hd (min ε (1 / 4)) (by positivity)] with r h1 h2 h3
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg h1]
-    exact h3.elim (·.trans_le (min_le_left _ _)) fun h4 ↦ by linarith [min_le_right ε (1 / 4)]
-  obtain ⟨r₀, hr₀, h0⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 (hdich (1 / 4) (by norm_num))
-  have hr₀' := Ioo_mem_nhdsGT (show (0 : ℝ) < r₀ from hr₀)
-  rcases (isPreconnected_Ioo.image f (hfc.mono fun r hr ↦ hr.1)).subset_or_subset
-    (isOpen_Iio (a := 1 / 4)) (isOpen_Ioi (a := 3 / 4))
-    (disjoint_left.2 fun t h1 h2 ↦ by rw [mem_Iio] at h1; rw [mem_Ioi] at h2; linarith)
-    (image_subset_iff.2 fun r hr ↦ (h0 hr).imp id fun h1 ↦ mem_Ioi.2 (by linarith)) with hs | hs
-  · exact h.1 (key (.of_forall hf0) (mem_of_superset hr₀' (image_subset_iff.1 hs)) hdich)
-  · refine h.2 ((key (g := fun r ↦ 1 - f r) ?_ ?_ fun δ hδ ↦ ?_).congr' ?_)
-    · filter_upwards [Ioo_mem_nhdsGT hρ] with r hr
-      exact hadd hr ▸ div_nonneg measureReal_nonneg measureReal_nonneg
-    · filter_upwards [hr₀'] with r hr
-      have h1 : 3 / 4 < f r := image_subset_iff.1 hs hr
-      linarith
-    · filter_upwards [hdich δ hδ] with r hr
-      rwa [sub_sub_cancel, or_comm]
-    · filter_upwards [Ioo_mem_nhdsGT hρ] with r hr using (hadd hr).symm
+  rcases tendsto_zero_or_tendsto_one_of_continuousOn hfc hdich with h1 | h1
+  · exact h.1 h1
+  · have h2 := h1.const_sub 1
+    rw [sub_self] at h2
+    refine h.2 (h2.congr' ?_)
+    filter_upwards [Ioo_mem_nhdsGT hρ] with r hr using (hadd hr).symm
 
 /-- **The reduced boundary is contained in the essential boundary.** -/
 theorem reducedBoundary_subset_essentialBoundary (hn : 2 ≤ finrank ℝ E)

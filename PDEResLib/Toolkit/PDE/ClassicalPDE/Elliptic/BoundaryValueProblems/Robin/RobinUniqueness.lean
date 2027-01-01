@@ -114,59 +114,35 @@ theorem robin_eq_zero [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 
     (hw : ContDiffOn ℝ 2 w O) {β : ℝ} (hβ : 0 < β) (hlap : ∀ x ∈ Ω, Δ w x = 0)
     (hRobin : ∀ x ∈ frontier Ω, ⟪gradient w x, outwardNormal Ω x⟫ = -(β * w x)) :
     ∀ x ∈ closure Ω, w x = 0 := by
-  rcases Ω.eq_empty_or_nonempty with hemp | hne
-  · simp [hemp]
+  rcases Ω.eq_empty_or_nonempty with rfl | hne
+  · simp
   have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  -- Step 1: the energy identity, and nonnegativity of both terms.
+  -- both terms of the energy identity are nonnegative, so `∇w = 0` on `Ω`
   have hE := robin_energy_identity hΩ.measurableSet hb hC1 hO hΩO hw hlap hRobin
-  have h1 : 0 ≤ ∫ x in Ω, ‖gradient w x‖ ^ 2 :=
-    setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
-  have h2 : 0 ≤ ∫ x, w x ^ 2 ∂boundaryMeasure Ω := integral_nonneg fun x ↦ sq_nonneg _
-  have hβ2 : 0 ≤ β * ∫ x, w x ^ 2 ∂boundaryMeasure Ω := mul_nonneg hβ.le h2
-  have hE1 : ∫ x in Ω, ‖gradient w x‖ ^ 2 = 0 := by linarith
-  -- Step 2: the gradient vanishes on Ω.
+  have hE1 : ∫ x in Ω, ‖gradient w x‖ ^ 2 = 0 :=
+    ((add_eq_zero_iff_of_nonneg (integral_nonneg fun x ↦ sq_nonneg _)
+      (mul_nonneg hβ.le (integral_nonneg fun x ↦ sq_nonneg _))).1 hE).1
   have hgradC : ContinuousOn (gradient w) O := continuousOn_gradient hO hw
-  have hnormsqC : ContinuousOn (fun y ↦ ‖gradient w y‖ ^ 2) O := hgradC.norm.pow 2
-  have hgrad0 : ∀ x ∈ Ω, gradient w x = 0 := by
-    intro x hx
-    have h := eq_zero_of_nonneg_of_setIntegral_eq_zero hΩ (hnormsqC.mono hΩsub)
-      (fun y _ ↦ sq_nonneg _) (integrableOn_of_continuousOn_closure hb hΩO hnormsqC) hE1 x hx
-    exact norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h)
-  -- Step 3: w is a constant K on the connected Ω…
-  have hdf0 : Set.EqOn (fderiv ℝ w) 0 Ω := fun x hx ↦
-    ContinuousLinearMap.ext fun v ↦ by
-      have h := hgrad0 x hx
-      rw [gradient, LinearIsometryEquiv.map_eq_zero_iff] at h
-      simp [h]
-  have hdiff : DifferentiableOn ℝ w Ω :=
-    ((hw.of_le one_le_two).mono hΩsub).differentiableOn one_ne_zero
-  obtain ⟨K, hK⟩ := hΩ.exists_is_const_of_fderiv_eq_zero hconn hdiff hdf0
-  -- …and hence on closure Ω, by continuity.
-  have hwC : ContinuousOn w (closure Ω) := hw.continuousOn.mono hΩO
-  have hKcl : ∀ y ∈ closure Ω, w y = K := by
-    intro y hy
-    have : NeBot (𝓝[Ω] y) := mem_closure_iff_nhdsWithin_neBot.mp hy
-    exact tendsto_nhds_unique ((hwC y hy).mono subset_closure)
-      (Tendsto.congr' (eventuallyEq_of_mem self_mem_nhdsWithin hK).symm tendsto_const_nhds)
-  -- Step 4: the frontier is nonempty (else Ω is clopen in the connected space `E`, hence all of
-  -- `E`, contradicting boundedness).
+  have hgrad0 : EqOn (gradient w) 0 Ω := fun x hx ↦ by
+    have h := eq_zero_of_nonneg_of_setIntegral_eq_zero hΩ ((hgradC.norm.pow 2).mono hΩsub)
+      (fun y _ ↦ sq_nonneg _) (integrableOn_of_continuousOn_closure hb hΩO (hgradC.norm.pow 2))
+      hE1 x hx
+    exact norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h)
+  -- `w` is a constant `K` on `closure Ω`, where also `∇w = 0`
+  obtain ⟨K, hK⟩ := hΩ.exists_is_const_of_fderiv_eq_zero hconn
+    (((hw.of_le one_le_two).mono hΩsub).differentiableOn one_ne_zero)
+    fun x hx ↦ (InnerProductSpace.toDual ℝ E).symm.map_eq_zero_iff.1 (hgrad0 hx)
+  have hKcl : EqOn w (fun _ ↦ K) (closure Ω) := EqOn.of_subset_closure hK
+    (hw.continuousOn.mono hΩO) continuousOn_const subset_closure subset_rfl
+  have hgradcl : EqOn (gradient w) 0 (closure Ω) := hgrad0.of_subset_closure (hgradC.mono hΩO)
+    continuousOn_const subset_closure subset_rfl
+  -- the Robin condition at a boundary point forces `K = 0`
   obtain ⟨x₀, hx₀⟩ : (frontier Ω).Nonempty :=
     nonempty_frontier_iff.2 ⟨hne, fun h ↦ NormedSpace.unbounded_univ ℝ E (h ▸ hb)⟩
-  -- Step 5: ∇w = 0 at the frontier point, by continuity of ∇w on O.
-  have hx₀cl : x₀ ∈ closure Ω := frontier_subset_closure hx₀
-  have hgrad0x₀ : gradient w x₀ = 0 := by
-    have : NeBot (𝓝[Ω] x₀) := mem_closure_iff_nhdsWithin_neBot.mp hx₀cl
-    exact tendsto_nhds_unique
-      (((hgradC x₀ (hΩO hx₀cl)).mono hΩsub).mono_of_mem_nhdsWithin self_mem_nhdsWithin)
-      (Tendsto.congr' (eventuallyEq_of_mem self_mem_nhdsWithin hgrad0).symm tendsto_const_nhds)
-  -- Step 6: the Robin condition at x₀ forces K = 0.
-  have hβK : β * K = 0 := by
-    have h := hRobin x₀ hx₀
-    rw [hgrad0x₀, inner_zero_left, hKcl x₀ hx₀cl] at h
-    linarith
-  have hK0 : K = 0 := (mul_eq_zero.mp hβK).resolve_left hβ.ne'
-  intro x hx
-  rw [hKcl x hx, hK0]
+  have h := hRobin x₀ hx₀
+  rw [hgradcl (frontier_subset_closure hx₀), hKcl (frontier_subset_closure hx₀), Pi.zero_apply,
+    inner_zero_left, zero_eq_neg] at h
+  exact fun x hx ↦ (hKcl hx).trans ((mul_eq_zero.1 h).resolve_left hβ.ne')
 
 /-- **Classical solution of the Poisson–Robin problem** `Δu = f` in `Ω`, `a u + ∂_ν u = g` on
 `∂Ω`, with `u ∈ C²` on a neighbourhood `O` of `Ω̄`. -/

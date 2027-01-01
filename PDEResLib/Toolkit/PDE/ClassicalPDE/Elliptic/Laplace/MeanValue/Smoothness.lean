@@ -95,19 +95,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 `closedBall c R` is continuous on `[-R, R]`. -/
 theorem continuousOn_sphericalMean_of_continuousOn {u : E → ℝ} {c : E} {R : ℝ}
     (hu : ContinuousOn u (closedBall c R)) : ContinuousOn (sphericalMean u c) (Icc (-R) R) := by
-  have := isFiniteMeasure_restrict_sphere (0 : E) one_pos
-  have hS : MeasurableSet (sphere (0 : E) 1) := isClosed_sphere.measurableSet
-  obtain ⟨C, hC⟩ := (isCompact_closedBall c R).exists_bound_of_continuousOn hu
-  have hmem : ∀ t ∈ Icc (-R) R, ∀ w ∈ sphere (0 : E) 1, c + t • w ∈ closedBall c R :=
-    fun t ht w hw ↦ add_smul_mem_closedBall c hw (abs_le.mpr ht)
-  refine continuousOn_of_dominated (bound := fun _ ↦ C) (fun t ht ↦ ?_) (fun t ht ↦ ?_)
-    (integrable_const C) ?_
-  · exact (hu.comp (by fun_prop : Continuous fun w : E ↦ c + t • w).continuousOn
-      fun w hw ↦ hmem t ht w hw).aestronglyMeasurable hS
-  · exact ae_restrict_of_forall_mem hS fun w hw ↦ hC _ (hmem t ht w hw)
-  · exact ae_restrict_of_forall_mem hS fun w hw ↦
-      hu.comp (by fun_prop : Continuous fun t : ℝ ↦ c + t • w).continuousOn
-        fun t ht ↦ hmem t ht w hw
+  have hφ : Continuous fun p : E × ℝ ↦ c + p.2 • p.1 := by fun_prop
+  exact ParametricIntegral.continuousOn_setIntegral_of_continuousOn (f := fun w t ↦ u (c + t • w))
+    (isCompact_sphere 0 1) subset_rfl isClosed_sphere.measurableSet
+    (euclideanHausdorffMeasure_sphere_lt_top 0 one_pos).ne isCompact_Icc
+    (hu.comp hφ.continuousOn fun p hp ↦ add_smul_mem_closedBall c hp.1 (abs_le.mpr hp.2))
 
 /-! ### From the ball to the sphere mean value property -/
 

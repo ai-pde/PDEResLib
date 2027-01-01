@@ -100,6 +100,24 @@ private lemma le_parabilinform_self (P : ParabolicCoeffs d) {M θ : ℝ} (hM : P
   rw [parabilinform_of_secondOrderOnly P h2 u u]
   exact h
 
+/-- **Coercivity from a gradient lower bound and the Poincaré inequality.** If `κ > 0`,
+`κ Σᵢ ‖∂ᵢu‖² ≤ B(u,u)` and `‖u‖²_{L²} ≤ C_P ‖Du‖²_{L²}` on `H¹₀(Ω)`, then `B` is coercive on
+`H¹₀(Ω)` with constant `κ / (1 + C_P)`. -/
+theorem bilinCLM_isCoercive_of_mul_gradient_le (P : ParabolicCoeffs d) {M κ Cp : ℝ}
+    (hM : P.IsBounded M) (hκ : 0 < κ) (hCp : 0 ≤ Cp)
+    (hPoincare : ∀ u : H1Zero volume Ω ℝ,
+      ‖u.val.toLp‖ ^ 2 ≤ Cp * ‖u.val.derivLp 1 le_rfl‖ ^ 2)
+    (hlow : ∀ u : H1Zero volume Ω ℝ,
+      κ * ∑ i, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 ≤ parabilinform P u u) :
+    IsCoercive (bilinCLM (Ω := Ω) P hM) := by
+  have h1Cp : 0 < 1 + Cp := by linarith
+  refine ⟨κ / (1 + Cp), div_pos hκ h1Cp, fun u ↦ le_trans ?_ (hlow u)⟩
+  have hsplit : ‖u‖ ^ 2 = _ := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
+  have hPoin := hPoincare u
+  rw [WkpSpace.norm_derivLp_one_sq_eq_sum] at hPoin
+  rw [mul_assoc, ← sq, div_mul_eq_mul_div, div_le_iff₀ h1Cp, mul_assoc]
+  exact mul_le_mul_of_nonneg_left (by linarith) hκ.le
+
 /-- **Coercivity of the elliptic form under the Poincaré inequality** (the
 key hypothesis check for Lax–Milgram, part (b)). For a second-order-only,
 uniformly elliptic (`θ`), bounded (`M`) operator, and a domain satisfying the
@@ -110,27 +128,9 @@ theorem bilinCLM_isCoercive (P : ParabolicCoeffs d) {M θ Cp : ℝ}
     (hP_ell : P.IsUniformlyParabolic Ω θ) (hCp : 0 ≤ Cp)
     (hPoincare : ∀ u : H1Zero volume Ω ℝ,
       ‖u.val.toLp‖ ^ 2 ≤ Cp * ‖u.val.derivLp 1 le_rfl‖ ^ 2) :
-    IsCoercive (bilinCLM (Ω := Ω) P hM) := by
-  have hθ : 0 < θ := hP_ell.1
-  have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
-  refine ⟨θ / (1 + Cp), div_pos hθ h1Cp, fun u ↦ ?_⟩
-  -- the gradient part of the H¹ norm
-  set T := ∑ i : Fin d, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 with hT
-  -- principal lower bound: θ T ≤ B u u
-  have hgrad : θ * T ≤ bilinCLM (Ω := Ω) P hM u u := le_parabilinform_self P hM h2 hP_ell u
-  -- norm split and Poincaré
-  have hsplit : ‖u‖ ^ 2 = ‖u.val.toLp‖ ^ 2 + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
-  have hPoin : ‖u.val.toLp‖ ^ 2 ≤ Cp * T := by
-    have h := hPoincare u
-    rwa [WkpSpace.norm_derivLp_one_sq_eq_sum] at h
-  -- combine: ‖u‖² ≤ (1 + Cp) T, hence (θ/(1+Cp)) ‖u‖² ≤ θ T ≤ B u u
-  have hkey : ‖u‖ ^ 2 ≤ (1 + Cp) * T := by rw [hsplit]; linarith
-  calc θ / (1 + Cp) * ‖u‖ * ‖u‖
-      = θ / (1 + Cp) * ‖u‖ ^ 2 := by ring
-    _ ≤ θ / (1 + Cp) * ((1 + Cp) * T) :=
-        mul_le_mul_of_nonneg_left hkey (div_nonneg hθ.le h1Cp.le)
-    _ = θ * T := by field_simp
-    _ ≤ bilinCLM (Ω := Ω) P hM u u := hgrad
+    IsCoercive (bilinCLM (Ω := Ω) P hM) :=
+  bilinCLM_isCoercive_of_mul_gradient_le P hM hP_ell.1 hCp hPoincare
+    (le_parabilinform_self P hM h2 hP_ell)
 
 /-- **Existence and uniqueness of the weak solution** (part (b) of the source
 problem, via Lax–Milgram). Conditions on `L`: second-order-only, uniformly

@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Basic
 import PDEResLib.Toolkit.MeasureTheory.Dyadic.CalderonZygmundCubes
+import Mathlib.Probability.Moments.IntegrableExpMul
 
 /-!
 # The John–Nirenberg inequality
@@ -7,8 +8,9 @@ import PDEResLib.Toolkit.MeasureTheory.Dyadic.CalderonZygmundCubes
 For `f ∈ BMO(Q)` on a cube `Q` with `‖f‖_{BMO(Q)} ≤ M`, `M > 0`:
 
 * `volume_lt_le` — **John–Nirenberg**: `|{x ∈ Q : |f(x) − f_Q| > λ}| ≤ C₁ e^{−C₂ λ / M} |Q|`
-  (`C₁, C₂ > 0` depending only on `n`); proof by iterated Calderón–Zygmund decomposition of `Q`;
-* `laverage_exp_le` — exponential integrability `⨍_Q e^{c₀ |f − f_Q| / M} ≤ C`;
+  (`C₁, C₂ > 0` depending only on `n`);
+* `laverage_exp_le` — exponential integrability `⨍_Q e^{c₀ |f − f_Q| / M} ≤ C`; proof by iterated
+  Calderón–Zygmund decomposition of `Q`, and the first estimate follows by Chebyshev's inequality;
 * `laverage_rpow_le` — the `Lᵖ` characterization `(⨍_Q |f − f_Q|^p)^{1/p} ≤ C(n,p) ‖f‖_{BMO(Q)}`,
   `0 < p < ∞` (the converse for `p ≥ 1` is Jensen);
 * `laverage_exp_mul_laverage_exp_neg_le` — for real `f`: `(⨍_Q e^{c₀ f / M})(⨍_Q e^{−c₀ f / M}) ≤
@@ -339,49 +341,46 @@ theorem volume_le_inv_two_pow (f : EuclideanSpace ℝ (Fin n) → F) {M : ℝ} (
       _ ≤ 2⁻¹ ^ k * (2⁻¹ * volume (cube c r)) := by gcongr
       _ = 2⁻¹ ^ (k + 1) * volume (cube c r) := by rw [pow_succ, mul_assoc]
 
+/-- If `ν{s ≥ k} ≤ 2⁻ᵏ V` for all `k ∈ ℕ`, where `s ≥ 0`, then `∫ e^{log(3/2) s} dν ≤ 6 V`. -/
+theorem lintegral_exp_le_of_measure_le_inv_two_pow {α : Type*} [MeasurableSpace α] {ν : Measure α}
+    {s : α → ℝ} (hs : AEMeasurable s ν) (h0 : ∀ x, 0 ≤ s x) {V : ℝ≥0∞}
+    (h : ∀ k : ℕ, ν {x | (k : ℝ) ≤ s x} ≤ 2⁻¹ ^ k * V) :
+    ∫⁻ x, ENNReal.ofReal (Real.exp (Real.log (3 / 2) * s x)) ∂ν ≤ ENNReal.ofReal 6 * V := by
+  have hlog : 0 < Real.log (3 / 2) := Real.log_pos (by norm_num)
+  -- pointwise: `e^{log(3/2) s} ≤ ∑_k (3/2)^{k+1} 1_{s ≥ k}`
+  have hpt (x : α) : ENNReal.ofReal (Real.exp (Real.log (3 / 2) * s x)) ≤
+      ∑' k : ℕ, {x | (k : ℝ) ≤ s x}.indicator (fun _ ↦ ENNReal.ofReal ((3 / 2) ^ (k + 1))) x := by
+    refine le_trans ?_ (le_tsum _ ⌊s x⌋₊)
+    rw [indicator_of_mem (by exact Nat.floor_le (h0 x))]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [← Real.exp_log (show (0 : ℝ) < 3 / 2 by norm_num), ← Real.exp_natCast_mul, Real.log_exp,
+      mul_comm]
+    push_cast
+    gcongr
+    exact (Nat.lt_floor_add_one _).le
+  have hterm (k : ℕ) : ENNReal.ofReal ((3 / 2) ^ (k + 1)) * (2⁻¹ ^ k * V) =
+      ENNReal.ofReal (3 / 2 * (3 / 4) ^ k) * V := by
+    rw [← mul_assoc, ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_inv_of_pos two_pos,
+      ← ENNReal.ofReal_pow (by norm_num), ← ENNReal.ofReal_mul (by positivity)]
+    congr 2
+    rw [pow_succ', mul_assoc, ← mul_pow]
+    norm_num
+  calc ∫⁻ x, ENNReal.ofReal (Real.exp (Real.log (3 / 2) * s x)) ∂ν
+      ≤ ∑' k : ℕ, ∫⁻ x, {x | (k : ℝ) ≤ s x}.indicator
+          (fun _ ↦ ENNReal.ofReal ((3 / 2) ^ (k + 1))) x ∂ν :=
+        (lintegral_mono hpt).trans_eq (lintegral_tsum fun k ↦
+          aemeasurable_const.indicator₀ (hs.nullMeasurable measurableSet_Ici))
+    _ ≤ ∑' k : ℕ, ENNReal.ofReal (3 / 2 * (3 / 4) ^ k) * V := tsum_le_tsum fun k ↦
+        (lintegral_indicator_const_le _ _).trans (by rw [← hterm]; gcongr; exact h k)
+    _ = ENNReal.ofReal 6 * V := by
+        rw [ENNReal.tsum_mul_right, ← ENNReal.ofReal_tsum_of_nonneg (fun k ↦ by positivity)
+          ((summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _), tsum_mul_left,
+          tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
+        norm_num
+
 end JohnNirenberg
 
 open JohnNirenberg
-
-/-- **John–Nirenberg inequality.** -/
-theorem volume_lt_le (n : ℕ) :
-    ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧
-      ∀ (f : EuclideanSpace ℝ (Fin n) → F) (c : EuclideanSpace ℝ (Fin n)) (r M : ℝ), 0 < r → 0 < M →
-        MemBMOOn (cube c r) f → seminormOn (cube c r) f ≤ ENNReal.ofReal M → ∀ l : ℝ,
-          volume {x | x ∈ cube c r ∧ l < ‖f x - ⨍ y in cube c r, f y‖} ≤
-            ENNReal.ofReal (C₁ * Real.exp (-(C₂ * l / M))) * volume (cube c r) := by
-  refine ⟨2, Real.log 2 / (4 * 2 ^ n), two_pos, by positivity, fun f c r M hr hM hf hfM l ↦ ?_⟩
-  set A := 4 * 2 ^ n * M
-  have hA : 0 < A := by positivity
-  set k := ⌊l / A⌋₊
-  have hsub : {x | x ∈ cube c r ∧ l < ‖f x - ⨍ y in cube c r, f y‖} ⊆
-      {x | x ∈ cube c r ∧ k * A ≤ ‖f x - ⨍ y in cube c r, f y‖} := by
-    rintro x ⟨hx, hl⟩
-    refine ⟨hx, ?_⟩
-    rcases le_or_gt 0 l with h0 | h0
-    · calc (k : ℝ) * A ≤ l / A * A := by gcongr; exact Nat.floor_le (div_nonneg h0 hA.le)
-        _ = l := div_mul_cancel₀ _ hA.ne'
-        _ ≤ _ := hl.le
-    · rw [show k = 0 from Nat.floor_of_nonpos (div_nonpos_of_nonpos_of_nonneg h0.le hA.le)]
-      simp
-  refine (measure_mono hsub).trans ((volume_le_inv_two_pow f hM k c r hr
-    (hf.integrableOn c r hr subset_rfl) hfM).trans ?_)
-  gcongr
-  have hlog := Real.log_pos one_lt_two
-  have hlt : l / A < k + 1 := Nat.lt_floor_add_one _
-  have key : (2⁻¹ : ℝ) ^ k ≤ 2 * Real.exp (-(Real.log 2 / (4 * 2 ^ n) * l / M)) :=
-    calc (2⁻¹ : ℝ) ^ k = 2 * Real.exp (((k + 1 : ℕ) : ℝ) * -Real.log 2) := by
-          rw [Real.exp_natCast_mul, Real.exp_neg, Real.exp_log two_pos, pow_succ]; ring
-      _ ≤ 2 * Real.exp (-(Real.log 2 / (4 * 2 ^ n) * l / M)) := by
-          gcongr
-          rw [show Real.log 2 / (4 * 2 ^ n) * l / M = Real.log 2 * (l / A) by
-            simp only [A]; field_simp]
-          push_cast
-          nlinarith
-  rw [show (2⁻¹ : ℝ≥0∞) ^ k = ENNReal.ofReal ((2⁻¹ : ℝ) ^ k) by
-    rw [ENNReal.ofReal_pow (by norm_num), ENNReal.ofReal_inv_of_pos two_pos, ENNReal.ofReal_ofNat]]
-  exact ENNReal.ofReal_le_ofReal key
-
 
 /-- **Exponential integrability.** -/
 theorem laverage_exp_le (n : ℕ) :
@@ -394,83 +393,45 @@ theorem laverage_exp_le (n : ℕ) :
   have hlog : 0 < Real.log (3 / 2) := Real.log_pos (by norm_num)
   refine ⟨Real.log (3 / 2) / (4 * 2 ^ n), 6, by positivity, by norm_num,
     fun f c r M hr hM hf hfM ↦ ?_⟩
-  set Q := cube c r
-  set A := 4 * 2 ^ n * M
-  have hA : 0 < A := by positivity
-  set s : EuclideanSpace ℝ (Fin n) → ℝ := fun x ↦ ‖f x - ⨍ y in Q, f y‖
+  have hA : 0 < 4 * 2 ^ n * M := by positivity
   have hfQ := hf.integrableOn c r hr subset_rfl
-  have hQm : MeasurableSet Q := (isOpen_cube c r).measurableSet
-  have hvol0 : volume Q ≠ 0 := by
-    rw [volume_cube c hr.le]; exact (ENNReal.ofReal_pos.2 (by positivity)).ne'
-  have hvoltop : volume Q ≠ ∞ := by rw [volume_cube c hr.le]; exact ENNReal.ofReal_ne_top
-  have hs : AEMeasurable s (volume.restrict Q) :=
-    (hfQ.aestronglyMeasurable.sub aestronglyMeasurable_const).norm.aemeasurable
-  -- pointwise: `e^{c₀ s / M} ≤ ∑_k (3/2)^{k+1} 1_{s ≥ k A}`
-  have hpt : ∀ x, ENNReal.ofReal (Real.exp (Real.log (3 / 2) / (4 * 2 ^ n) * s x / M)) ≤
-      ∑' k : ℕ, (Ici ((k : ℝ) * A)).indicator
-      (fun _ ↦ ENNReal.ofReal ((3 / 2) ^ (k + 1))) (s x) := by
-    intro x
-    have ht : 0 ≤ s x / A := div_nonneg (norm_nonneg _) hA.le
-    refine le_trans ?_ (le_tsum _ ⌊s x / A⌋₊)
-    rw [indicator_of_mem (show s x ∈ Ici ((⌊s x / A⌋₊ : ℝ) * A) from
-      (le_div_iff₀ hA).1 (Nat.floor_le ht))]
-    refine ENNReal.ofReal_le_ofReal ?_
-    calc Real.exp (Real.log (3 / 2) / (4 * 2 ^ n) * s x / M) =
-        Real.exp (Real.log (3 / 2) * (s x / A)) := by
-          congr 1; simp only [A]; field_simp
-      _ ≤ Real.exp (((⌊s x / A⌋₊ + 1 : ℕ) : ℝ) * Real.log (3 / 2)) := by
-          refine Real.exp_le_exp.2 ?_
-          push_cast
-          nlinarith [Nat.lt_floor_add_one (s x / A)]
-      _ = (3 / 2) ^ (⌊s x / A⌋₊ + 1) := by rw [Real.exp_natCast_mul, Real.exp_log (by norm_num)]
-  have hterm : ∀ k : ℕ, ∫⁻ x in Q, (Ici ((k : ℝ) * A)).indicator
-      (fun _ ↦ ENNReal.ofReal ((3 / 2) ^ (k + 1))) (s x) ≤
-        ENNReal.ofReal (3 / 2 * (3 / 4) ^ k) * volume Q := by
-    intro k
-    calc ∫⁻ x in Q, (Ici ((k : ℝ) * A)).indicator (fun _ ↦ ENNReal.ofReal ((3 / 2) ^ (k + 1))) (s x)
-        = ∫⁻ x in Q, (s ⁻¹' Ici ((k : ℝ) * A)).indicator
-            (fun _ ↦ ENNReal.ofReal ((3 / 2) ^ (k + 1))) x := rfl
-      _ ≤ ENNReal.ofReal ((3 / 2) ^ (k + 1)) * volume.restrict Q (s ⁻¹' Ici ((k : ℝ) * A)) :=
-          lintegral_indicator_const_le _ _
-      _ = ENNReal.ofReal ((3 / 2) ^ (k + 1)) * volume {x | x ∈ Q ∧ k * A ≤ s x} := by
-          rw [Measure.restrict_apply' hQm, inter_comm]; rfl
-      _ ≤ ENNReal.ofReal ((3 / 2) ^ (k + 1)) * (2⁻¹ ^ k * volume Q) := by
-          gcongr; exact volume_le_inv_two_pow f hM k c r hr hfQ hfM
-      _ = ENNReal.ofReal (3 / 2 * (3 / 4) ^ k) * volume Q := by
-          rw [← mul_assoc, show (2⁻¹ : ℝ≥0∞) ^ k = ENNReal.ofReal ((2⁻¹ : ℝ) ^ k) by
-            rw [ENNReal.ofReal_pow (by norm_num), ENNReal.ofReal_inv_of_pos two_pos,
-              ENNReal.ofReal_ofNat], ← ENNReal.ofReal_mul (by positivity)]
-          congr 2
-          rw [pow_succ, show (3 / 4 : ℝ) = 3 / 2 * 2⁻¹ by norm_num, mul_pow]
-          ring
-  have hsum : ∑' k : ℕ, ENNReal.ofReal (3 / 2 * (3 / 4) ^ k) = ENNReal.ofReal 6 := by
-    rw [← ENNReal.ofReal_tsum_of_nonneg (fun k ↦ by positivity)
-      ((summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _), tsum_mul_left,
-      tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
-    norm_num
   rw [setLAverage_eq]
   refine ENNReal.div_le_of_le_mul ?_
-  calc ∫⁻ x in Q, ENNReal.ofReal (Real.exp (Real.log (3 / 2) / (4 * 2 ^ n) * s x / M))
-      ≤ ∫⁻ x in Q, ∑' k : ℕ, (Ici ((k : ℝ) * A)).indicator
-          (fun _ ↦ ENNReal.ofReal ((3 / 2) ^ (k + 1))) (s x) := lintegral_mono hpt
-    _ = ∑' k : ℕ, ∫⁻ x in Q, (Ici ((k : ℝ) * A)).indicator
-          (fun _ ↦ ENNReal.ofReal ((3 / 2) ^ (k + 1))) (s x) :=
-        lintegral_tsum fun k ↦ (measurable_const.indicator measurableSet_Ici).comp_aemeasurable hs
-    _ ≤ ∑' k : ℕ, ENNReal.ofReal (3 / 2 * (3 / 4) ^ k) * volume Q := tsum_le_tsum hterm
-    _ = ENNReal.ofReal 6 * volume Q := by rw [ENNReal.tsum_mul_right, hsum]
+  simp_rw [show ∀ t : ℝ, Real.log (3 / 2) / (4 * 2 ^ n) * t / M =
+    Real.log (3 / 2) * (t / (4 * 2 ^ n * M)) from fun t ↦ by field_simp]
+  refine lintegral_exp_le_of_measure_le_inv_two_pow
+    ((hfQ.aestronglyMeasurable.sub aestronglyMeasurable_const).norm.aemeasurable.div_const _)
+    (fun x ↦ by positivity) fun k ↦ ?_
+  simp_rw [le_div_iff₀ hA]
+  rw [Measure.restrict_apply' (isOpen_cube c r).measurableSet, inter_comm]
+  exact volume_le_inv_two_pow f hM k c r hr hfQ hfM
 
-/-- `x^p ≤ (1 + N!) eˣ` for `x ≥ 0`, `0 ≤ p ≤ N`. -/
-private theorem rpow_le_mul_exp {p : ℝ} (hp : 0 ≤ p) {x : ℝ} (hx : 0 ≤ x) :
-    x ^ p ≤ (1 + (⌈p⌉₊).factorial) * Real.exp x := by
-  have hN : (0 : ℝ) < (⌈p⌉₊).factorial := by exact_mod_cast Nat.factorial_pos _
-  have hexp := Real.add_one_le_exp x
-  rcases le_total x 1 with h1 | h1
-  · nlinarith [Real.rpow_le_one hx h1 hp]
-  · have := Real.pow_div_factorial_le_exp x hx ⌈p⌉₊
-    rw [div_le_iff₀ hN] at this
-    have : x ^ p ≤ x ^ (⌈p⌉₊ : ℝ) := Real.rpow_le_rpow_of_exponent_le h1 (Nat.le_ceil p)
-    rw [Real.rpow_natCast] at this
-    nlinarith
+/-- **John–Nirenberg inequality.** -/
+theorem volume_lt_le (n : ℕ) :
+    ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧
+      ∀ (f : EuclideanSpace ℝ (Fin n) → F) (c : EuclideanSpace ℝ (Fin n)) (r M : ℝ), 0 < r → 0 < M →
+        MemBMOOn (cube c r) f → seminormOn (cube c r) f ≤ ENNReal.ofReal M → ∀ l : ℝ,
+          volume {x | x ∈ cube c r ∧ l < ‖f x - ⨍ y in cube c r, f y‖} ≤
+            ENNReal.ofReal (C₁ * Real.exp (-(C₂ * l / M))) * volume (cube c r) := by
+  obtain ⟨c₀, C, hc₀, hC, hexp⟩ := laverage_exp_le (F := F) n
+  refine ⟨C, c₀, hC, hc₀, fun f c r M hr hM hf hfM l ↦ ?_⟩
+  set s : EuclideanSpace ℝ (Fin n) → ℝ := fun x ↦ ‖f x - ⨍ y in cube c r, f y‖
+  have hs : AEMeasurable s (volume.restrict (cube c r)) :=
+    ((hf.integrableOn c r hr subset_rfl).aestronglyMeasurable.sub
+      aestronglyMeasurable_const).norm.aemeasurable
+  have h1 := hexp f c r M hr hM hf hfM
+  rw [setLAverage_eq, ENNReal.div_le_iff (volume_cube_pos c hr).ne' (volume_cube_ne_top c r)] at h1
+  have h2 := (mul_meas_ge_le_lintegral₀ (((hs.const_mul c₀).div_const M).exp.ennreal_ofReal)
+    (ENNReal.ofReal (Real.exp (c₀ * l / M)))).trans h1
+  rw [mul_comm C, Real.exp_neg, ENNReal.ofReal_mul (by positivity),
+    ENNReal.ofReal_inv_of_pos (Real.exp_pos _), mul_assoc, ← ENNReal.mul_le_iff_le_inv
+      (ENNReal.ofReal_pos.2 (Real.exp_pos _)).ne' ENNReal.ofReal_ne_top]
+  refine le_trans ?_ h2
+  rw [Measure.restrict_apply' (isOpen_cube c r).measurableSet, inter_comm]
+  gcongr
+  rintro x ⟨hx, hl⟩
+  refine ⟨hx, ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_)⟩
+  gcongr
 
 /-- Pulling a constant out of a lower average. -/
 private theorem setLAverage_const_mul (a : ℝ≥0∞) (ha : a ≠ ∞) (s : Set (EuclideanSpace ℝ (Fin n)))
@@ -486,61 +447,40 @@ theorem laverage_rpow_le (n : ℕ) {p : ℝ} (hp : 0 < p) :
           (⨍⁻ x in cube c r, ‖f x - ⨍ y in cube c r, f y‖ₑ ^ p ∂volume) ^ (1 / p) ≤
             ENNReal.ofReal C * seminormOn (cube c r) f := by
   obtain ⟨c₀, C, hc₀, hC, hexp⟩ := laverage_exp_le (F := F) n
-  set K : ℝ := 1 + (⌈p⌉₊).factorial
-  have hK : 0 < K := by positivity
-  set Cp := (K * C) ^ (1 / p) / c₀
+  set Cp := p / c₀ * C ^ (1 / p)
   have hCp : 0 < Cp := by positivity
   refine ⟨Cp, hCp, fun f c r hr hf ↦ ?_⟩
   set fQ := ⨍ y in cube c r, f y
-  -- the bound for each admissible `M`
-  have hmain : ∀ M : ℝ, 0 < M → seminormOn (cube c r) f ≤ ENNReal.ofReal M →
-      (⨍⁻ x in cube c r, ‖f x - fQ‖ₑ ^ p ∂volume) ^ (1 / p) ≤ ENNReal.ofReal (Cp * M) := by
-    intro M hM hfM
-    have h1 : ∀ x, ‖f x - fQ‖ₑ ^ p ≤ ENNReal.ofReal (K * (M / c₀) ^ p) *
-        ENNReal.ofReal (Real.exp (c₀ * ‖f x - fQ‖ / M)) := by
-      intro x
-      rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hp.le,
-        ← ENNReal.ofReal_mul (by positivity)]
-      refine ENNReal.ofReal_le_ofReal ?_
-      have := rpow_le_mul_exp hp.le (x := c₀ * ‖f x - fQ‖ / M) (by positivity)
-      calc ‖f x - fQ‖ ^ p = (M / c₀) ^ p * (c₀ * ‖f x - fQ‖ / M) ^ p := by
-            rw [← Real.mul_rpow (by positivity) (by positivity)]
-            congr 1
-            field_simp
-        _ ≤ (M / c₀) ^ p * (K * Real.exp (c₀ * ‖f x - fQ‖ / M)) := by gcongr
-        _ = _ := by ring
-    have h2 : ⨍⁻ x in cube c r, ‖f x - fQ‖ₑ ^ p ∂volume ≤
-        ENNReal.ofReal (K * (M / c₀) ^ p * C) := by
-      calc ⨍⁻ x in cube c r, ‖f x - fQ‖ₑ ^ p ∂volume
-          ≤ ⨍⁻ x in cube c r, ENNReal.ofReal (K * (M / c₀) ^ p) *
-              ENNReal.ofReal (Real.exp (c₀ * ‖f x - fQ‖ / M)) ∂volume :=
-            setLAverage_mono_ae _ (Filter.Eventually.of_forall h1)
-        _ ≤ ENNReal.ofReal (K * (M / c₀) ^ p) * ENNReal.ofReal C := by
-            rw [setLAverage_const_mul _ ENNReal.ofReal_ne_top]
-            gcongr
-            exact hexp f c r M hr hM hf hfM
-        _ = _ := (ENNReal.ofReal_mul (by positivity)).symm
-    calc (⨍⁻ x in cube c r, ‖f x - fQ‖ₑ ^ p ∂volume) ^ (1 / p)
-        ≤ ENNReal.ofReal (K * (M / c₀) ^ p * C) ^ (1 / p) := by gcongr
-      _ = ENNReal.ofReal (Cp * M) := by
-        rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity)]
-        congr 1
-        rw [mul_right_comm, Real.mul_rpow (by positivity) (by positivity), one_div,
-          Real.rpow_rpow_inv (by positivity) hp.ne']
-        simp only [Cp, one_div]
-        ring
-  -- optimize over `M`
-  set S := seminormOn (cube c r) f
-  have hS : S ≠ ∞ := hf.seminormOn_lt_top.ne
-  refine ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ ?_
-  have hε' : (0 : ℝ) < ε := hε
-  refine (hmain (S.toReal + ε / Cp) (by positivity) ?_).trans (le_of_eq ?_)
-  · rw [← ENNReal.ofReal_toReal hS]
-    exact ENNReal.ofReal_le_ofReal (by
-      simp only [ENNReal.toReal_ofReal ENNReal.toReal_nonneg]
-      linarith [div_pos hε' hCp])
-  · rw [mul_add, mul_div_cancel₀ _ hCp.ne', ENNReal.ofReal_add (by positivity) hε'.le,
-      ENNReal.ofReal_mul hCp.le, ENNReal.ofReal_toReal hS, ENNReal.ofReal_coe_nnreal]
+  rw [mul_comm, ← ENNReal.div_le_iff (ENNReal.ofReal_pos.2 hCp).ne' ENNReal.ofReal_ne_top]
+  refine le_of_forall_gt_imp_ge_of_dense fun m hm ↦ ?_
+  rcases eq_or_ne m ⊤ with rfl | hmt
+  · exact le_top
+  obtain ⟨M, hM, rfl⟩ : ∃ M : ℝ, 0 < M ∧ ENNReal.ofReal M = m :=
+    ⟨m.toReal, ENNReal.toReal_pos (bot_le.trans_lt hm).ne' hmt, ENNReal.ofReal_toReal hmt⟩
+  rw [ENNReal.div_le_iff (ENNReal.ofReal_pos.2 hCp).ne' ENNReal.ofReal_ne_top,
+    ← ENNReal.ofReal_mul hM.le]
+  have h1 (x) : ‖f x - fQ‖ₑ ^ p ≤ ENNReal.ofReal ((p / (c₀ / M)) ^ p) *
+      ENNReal.ofReal (Real.exp (c₀ * ‖f x - fQ‖ / M)) := by
+    rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hp.le,
+      ← ENNReal.ofReal_mul (by positivity)]
+    have hcM : 0 < c₀ / M := by positivity
+    have := ProbabilityTheory.rpow_abs_le_mul_exp_abs ‖f x - fQ‖ hp.le hcM.ne'
+    rw [abs_norm, abs_of_pos hcM, ← mul_div_right_comm] at this
+    exact ENNReal.ofReal_le_ofReal this
+  calc (⨍⁻ x in cube c r, ‖f x - fQ‖ₑ ^ p ∂volume) ^ (1 / p)
+      ≤ (ENNReal.ofReal ((p / (c₀ / M)) ^ p) * ENNReal.ofReal C) ^ (1 / p) := by
+        gcongr
+        refine (setLAverage_mono_ae _ (Filter.Eventually.of_forall h1)).trans ?_
+        rw [setLAverage_const_mul _ ENNReal.ofReal_ne_top]
+        gcongr
+        exact hexp f c r M hr hM hf hm.le
+    _ = ENNReal.ofReal (M * Cp) := by
+      rw [← ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_rpow_of_nonneg (by positivity)
+        (by positivity), Real.mul_rpow (by positivity) hC.le, one_div,
+        Real.rpow_rpow_inv (by positivity) hp.ne']
+      congr 1
+      simp only [Cp, one_div]
+      field_simp
 
 /-- **Crossover**: for real `f ∈ BMO(Q)` with `‖f‖_{BMO(Q)} ≤ M`,
 `(⨍_Q e^{c₀ f / M}) (⨍_Q e^{−c₀ f / M}) ≤ C²`. -/
