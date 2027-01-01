@@ -238,13 +238,8 @@ theorem measure_finiteCone_mul_enorm_le [Nontrivial E] {ψ : E → F} {U : Set E
     (insert_subset hxU hK) hstar
     (fun y hy ↦ norm_sub_le_of_mem_insert_finiteCone hh hθ hy)
   rw [Measure.restrict_congr_set (insert_ae_eq_self x K)] at hriesz
-  have hm : AEMeasurable (fun y ↦ ‖ψ y‖ₑ) (μ.restrict K) :=
-    ((hψ.continuousOn.mono hK).aestronglyMeasurable hKm).eNorm
-  calc μ K * ‖ψ x‖ₑ = ∫⁻ _ in K, ‖ψ x‖ₑ ∂μ := by rw [setLIntegral_const, mul_comm]
-    _ ≤ ∫⁻ y in K, (‖ψ y‖ₑ + ‖ψ y - ψ x‖ₑ) ∂μ := lintegral_mono fun y ↦ by
-          simpa using eNorm_sub_le (a := ψ y) (b := ψ y - ψ x)
-    _ = ∫⁻ y in K, ‖ψ y‖ₑ ∂μ + ∫⁻ y in K, ‖ψ y - ψ x‖ₑ ∂μ := lintegral_add_left' hm _
-    _ ≤ _ := add_le_add le_rfl hriesz
+  simpa using (measure_mul_enorm_sub_le ((hψ.continuousOn.mono hK).aestronglyMeasurable hKm) 0
+    (ψ x)).trans (add_le_add le_rfl hriesz)
 
 end Sobolev
 

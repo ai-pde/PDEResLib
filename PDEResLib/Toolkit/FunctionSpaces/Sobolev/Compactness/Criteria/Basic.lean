@@ -97,16 +97,9 @@ theorem totallyBounded_setOf_memWkp_of_extension (hp : p ≠ ∞)
     TotallyBounded {u : Lp F p (μ.restrict Ω) | ∃ f : E → F, MemWkp μ Ω p 1 f ∧
       eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
       eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
-      u =ᵐ[μ.restrict Ω] f} := by
-  refine totallyBounded_of_forall_exists_cauchySeq fun u hu ↦ ?_
-  choose f hf hfM hDfM hu using hu
-  obtain ⟨g, φ, hφ, hg, hlim⟩ :=
+      u =ᵐ[μ.restrict Ω] f} :=
+  totallyBounded_setOf_memWkp_of_exists_subseq_tendsto fun _ hf hfM hDfM ↦
     MemWkp.exists_subseq_tendsto_eLpNorm_of_extension hp hΩb hC hext hf hfM hDfM
-  refine ⟨φ, hφ, (?_ : Tendsto (u ∘ φ) atTop (𝓝 (hg.toLp g))).cauchySeq⟩
-  rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
-  refine hlim.congr fun n ↦ eLpNorm_congr_ae ?_
-  filter_upwards [hu (φ n), hg.coeFn_toLp] with x h1 h2
-  simp [h1, h2]
 
 /-- **Rellich–Kondrachov for functions with bounded supports**: for `1 ≤ p < ∞` and `F`
 finite-dimensional, a sequence bounded in `W^{1,p}(E; F)` whose members vanish a.e. outside a

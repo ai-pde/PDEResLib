@@ -121,23 +121,9 @@ theorem kernelBounds_truncRiesz (hη : IsProfile η) (j : Fin n) :
         ‖𝓕⁻ (truncRiesz η j ε) x‖ ≤ C / ‖x‖ ^ n ∧
           ‖fderiv ℝ (𝓕⁻ (truncRiesz η j ε)) x‖ ≤ C / ‖x‖ ^ (n + 1) := by
   obtain ⟨A, hA⟩ := exists_isSymbolZero_truncRiesz hη j (n + 2)
-  obtain ⟨C₁, hC₁⟩ :=
-    SymbolZeroKernel.exists_norm_fourierInv_le (V := EuclideanSpace ℝ (Fin n)) hη A
-  obtain ⟨C₂, hC₂⟩ :=
-    SymbolZeroKernel.exists_norm_fderiv_fourierInv_le (V := EuclideanSpace ℝ (Fin n)) hη A
-  refine ⟨max C₁ C₂, fun ε hε ↦ ⟨?_, fun x hx ↦ ⟨?_, ?_⟩⟩⟩
-  · exact SymbolZeroKernel.differentiable_fourierInv_of_hasCompactSupport
-      (contDiff_truncRiesz hη j hε).continuous (hasCompactSupport_truncRiesz hη j hε)
-  · have h := hC₁ _ (contDiff_truncRiesz hη j hε) (hasCompactSupport_truncRiesz hη j hε)
-      ((hA ε hε).of_le (by rw [finrank_euclideanSpace_fin]; omega)) x hx
-    rw [finrank_euclideanSpace_fin] at h
-    rw [le_div_iff₀ (pow_pos (norm_pos_iff.mpr hx) n), mul_comm]
-    exact h.trans (le_max_left _ _)
-  · have h := hC₂ _ (contDiff_truncRiesz hη j hε) (hasCompactSupport_truncRiesz hη j hε)
-      ((hA ε hε).of_le (by rw [finrank_euclideanSpace_fin])) x hx
-    rw [finrank_euclideanSpace_fin] at h
-    rw [le_div_iff₀ (pow_pos (norm_pos_iff.mpr hx) (n + 1)), mul_comm]
-    exact h.trans (le_max_right _ _)
+  obtain ⟨C, hC⟩ := SymbolZeroKernel.exists_differentiable_and_norm_le_div hη A
+  exact ⟨C, fun ε hε ↦ hC _ (contDiff_truncRiesz hη j hε) (hasCompactSupport_truncRiesz hη j hε)
+    (hA ε hε)⟩
 
 /-! ### Convolution and `L²` multipliers -/
 

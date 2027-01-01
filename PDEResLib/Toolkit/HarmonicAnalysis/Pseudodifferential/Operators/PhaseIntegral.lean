@@ -19,7 +19,8 @@ its transpose, applied to Schwartz functions, have this form.
 
 ## Main results
 
-* `HasRapidDecaySnd.contDiff_phaseIntegral`: the integral is smooth.
+* `HasRapidDecaySnd.hasSymbolBounds_phaseIntegral`: the integral is smooth, and its derivatives are
+  bounded by the same power of `⟨x⟩`.
 * `HasRapidDecaySnd.exists_pow_mul_iteratedFDeriv_phaseIntegral_le`: rapid decay of the integral and
   of its derivatives, with uniform constants.
 
@@ -200,74 +201,56 @@ protected theorem phaseStep (hc : HasRapidDecaySnd M c) :
   intro N
   have h0 := rapidWeight_nonneg (E := E) M (-(N : ℝ))
   have hb (z : E × E) := one_le_bracket z.1
-  -- The derivative `x·∂_ξ c`.
-  have h1 := (hc N).fderiv_comp_clm h0 (ContinuousLinearMap.inr ℝ E E) (s := fun _ ↦ 1)
-    (fun _ ↦ zero_le_one) fun _ u ↦ by simp [Prod.norm_def]
-  have h2 : HasSymbolBounds (fun z : E × E ↦ bracket z.1) (fun _ ↦ normSeminorm ℝ (E × E))
-      fun (_ : ι) z ↦ ContinuousLinearMap.fst ℝ E E z :=
-    hasSymbolBounds_clm (fun _ ↦ ContinuousLinearMap.fst ℝ E E) zero_le_one
-      (fun z ↦ (bracket_pos _).le) (fun _ z ↦ by simpa using norm_le_bracket z.1) fun _ z v ↦ by
-        rw [one_mul]
-        exact (norm_fst_le v).trans (le_mul_of_one_le_left (norm_nonneg v) (hb z))
-  have h3 := h1.bilinear (ContinuousLinearMap.id ℝ (E →L[ℝ] G)) h2
-    (fun z ↦ by simpa using h0 z) fun z ↦ (bracket_pos _).le
+  have h3 := (hc N).fderiv_clm_apply h0 hb (.inr ℝ E E) (.fst ℝ E E) (by simp [Prod.norm_def])
+    (fun z ↦ norm_le_bracket z.1) fun _ v ↦ norm_fst_le v
   let A : G →L[ℝ] G := ((2 * π * Complex.I : ℂ)⁻¹ • ContinuousLinearMap.id ℂ G).restrictScalars ℝ
-  have h4 (z : E × E) : 0 ≤ bracket z.1 ^ M * bracket z.2 ^ (-(N : ℝ)) * 1 * bracket z.1 :=
-    mul_nonneg (by simpa using h0 z) (bracket_pos _).le
+  have h4 (z : E × E) := mul_nonneg (h0 z) (bracket_pos z.1).le
   have h5 := ((hc N).mono_weight h0 (A := 1) fun z ↦ by
-    rw [one_mul, mul_one]
+    rw [one_mul]
     exact le_mul_of_one_le_right (h0 z) (hb z)).sub (h3.clm_comp A h4) h4
-  have h6 : HasSymbolBounds (fun z : E × E ↦ bracket z.1 ^ (-2 : ℝ))
-      (fun _ ↦ normSeminorm ℝ (E × E)) fun (_ : ι) z ↦ bracket z.1 ^ (-2 : ℝ) :=
-    ((hasSymbolBounds_bracket_rpow (E := E) (-2)).reindex fun _ : ι ↦ ()).comp_clm
-      (fun ξ ↦ bracket_rpow_nonneg _ _) (fun _ ↦ ContinuousLinearMap.fst ℝ E E) (A := 1)
-      (by simp) zero_le_one fun _ z v ↦ by
-        rw [bracketSeminorm_apply, one_mul]
-        exact (mul_le_of_le_one_left (norm_nonneg _) (inv_le_one_of_one_le₀ (hb z))).trans
-          (norm_fst_le v)
+  have h6 := hasSymbolBounds_bracket_rpow_clm (ι := ι) (-2) (.fst ℝ E E)
   refine (h6.bilinear (ContinuousLinearMap.lsmul ℝ ℝ) h5 (fun z ↦ bracket_rpow_nonneg _ _)
     h4).mono_weight (fun z ↦ mul_nonneg (bracket_rpow_nonneg _ _) (h4 z)) (A := 1) fun z ↦ ?_
-  have h7 : bracket z.1 ^ (M - 1) = bracket z.1 ^ (-2 : ℝ) * (bracket z.1 ^ M * bracket z.1) := by
-    rw [← Real.rpow_add_one (bracket_pos _).ne', ← Real.rpow_add (bracket_pos _)]
-    ring_nf
-  rw [h7]
-  exact le_of_eq (by ring)
+  rw [show M - 1 = -2 + (M + 1) by ring, Real.rpow_add (bracket_pos _),
+    Real.rpow_add_one (bracket_pos _).ne']
+  exact le_of_eq (by simp only [ContinuousLinearMap.coe_fst']; ring)
+
+/-- The integrand is smooth in `x`. -/
+private theorem contDiff_phase_smul (hc : HasRapidDecaySnd M c) (i : ι) (ξ : E) :
+    ContDiff ℝ ∞ fun x ↦ (𝐞 ⟪x, ξ⟫ : ℂ) • c i (x, ξ) :=
+  (contDiff_fourierChar.comp (contDiff_id.inner ℝ contDiff_const)).smul
+    ((hc.contDiff i).comp (contDiff_id.prodMk contDiff_const))
+
+/-- The functions `x ↦ ⟨ξ⟩ᴺ e^{2πi⟪x, ξ⟫} cᵢ(x, ξ)` have the symbol bounds of weight `⟨x⟩ᴹ`
+uniformly in `i` and `ξ`. -/
+theorem hasSymbolBounds_bracket_smul_phase (hc : HasRapidDecaySnd M c) (N : ℕ) :
+    HasSymbolBounds (fun x : E ↦ bracket x ^ M) (fun _ ↦ normSeminorm ℝ E)
+      fun (q : ι × E) x ↦ bracket q.2 ^ (N : ℝ) • (𝐞 ⟪x, q.2⟫ : ℂ) • c q.1 (x, q.2) := by
+  simp only [smul_comm (bracket _ ^ (N : ℝ))]
+  refine HasSymbolBounds.fourierChar_inner_smul (fun x ↦ bracket_rpow_nonneg x M) (.id ℝ E)
+    (fun _ _ ↦ le_rfl) fun r ↦ ?_
+  simp only [smul_smul]
+  refine (hc (r + N)).smul_prodMk (fun x ↦ bracket_rpow_nonneg x M)
+    (fun ξ ↦ bracket_rpow_nonneg ξ _) (c := fun ξ : E ↦ bracket ξ ^ r * bracket ξ ^ (N : ℝ))
+    fun ξ ↦ le_of_eq ?_
+  have h0 := bracket_pos ξ
+  rw [Real.norm_of_nonneg (by positivity), ← Real.rpow_natCast, ← Real.rpow_add h0,
+    ← Real.rpow_add h0]
+  simp
 
 /-- Bounds for the `x`-derivatives of the integrand `e^{2πi x·ξ} c(x, ξ)`. -/
 theorem exists_norm_iteratedFDeriv_phase_smul_le (hc : HasRapidDecaySnd M c) (n N : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ i x ξ, ‖iteratedFDeriv ℝ n (fun x ↦ (𝐞 ⟪x, ξ⟫ : ℂ) • c i (x, ξ)) x‖
       ≤ C * bracket x ^ M * bracket ξ ^ (-(N : ℝ)) := by
-  obtain ⟨A, hA0, hA⟩ := exists_norm_iteratedFDeriv_fourierChar_inner_le (E := E) n
-  obtain ⟨B, hB1, hB⟩ := (hc (N + n)).exists_bound (rapidWeight_nonneg M _) n
-  let L : ℂ →L[ℝ] G →L[ℝ] G := ContinuousLinearMap.lsmul ℝ ℂ
-  refine ⟨‖L‖ * (2 * n) ^ n * A * B, by positivity, fun i x ξ ↦ ?_⟩
-  have hx := bracket_rpow_nonneg x M
-  have hξ := bracket_rpow_nonneg ξ (-(N : ℝ))
-  refine ContinuousMultilinearMap.opNorm_le_bound (by positivity) fun v ↦ ?_
-  have hp (u : E) : (‖bracket ξ‖₊ • normSeminorm ℝ E) u = bracket ξ * ‖u‖ := by
-    change ‖bracket ξ‖ * ‖u‖ = _
-    rw [Real.norm_of_nonneg (bracket_pos ξ).le]
-  have hsm : ContDiff ℝ ∞ fun x : E ↦ (𝐞 ⟪x, ξ⟫ : ℂ) :=
-    contDiff_fourierChar.comp (contDiff_id.inner ℝ contDiff_const)
-  have hw := rapidWeight_nonneg M (-((N + n : ℕ) : ℝ)) (x, ξ)
-  refine (norm_iteratedFDeriv_bilinear_apply_le L (f := fun x ↦ (𝐞 ⟪x, ξ⟫ : ℂ))
-    (g := fun x ↦ c i (x, ξ)) hsm ((hc.contDiff i).comp (contDiff_id.prodMk contDiff_const))
-    (p := ‖bracket ξ‖₊ • normSeminorm ℝ E) (D := B * (bracket x ^ M * bracket ξ
-      ^ (-((N + n : ℕ) : ℝ)))) hA0 (by positivity) (fun k hk ↦ hA k hk ξ x) (fun k hk v ↦ ?_)
-    v).trans_eq ?_
-  · rw [iteratedFDeriv_prodMk_left (hc.contDiff i)]
-    refine (hB k hk i (x, ξ) _).trans ?_
-    gcongr with j
-    rw [hp]
-    have := one_le_bracket ξ
-    calc normSeminorm ℝ (E × E) (ContinuousLinearMap.inl ℝ E E (v j)) = ‖v j‖ := by simp
-      _ ≤ bracket ξ * ‖v j‖ := le_mul_of_one_le_left (norm_nonneg _) this
-  · have h1 : bracket ξ ^ (-(N : ℝ)) = bracket ξ ^ (-((N + n : ℕ) : ℝ)) * bracket ξ ^ n := by
-      rw [← Real.rpow_natCast, ← Real.rpow_add (bracket_pos ξ)]
-      simp
-    simp only [hp, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-    rw [h1]
-    ring
+  obtain ⟨C, hC1, hC⟩ := (hc.hasSymbolBounds_bracket_smul_phase N).exists_bound
+    (fun x ↦ bracket_rpow_nonneg x M) n
+  refine ⟨C, by positivity, fun i x ξ ↦ ?_⟩
+  have hx := bracket_rpow_pos x M
+  have hξ := bracket_rpow_pos ξ N
+  have h := ContinuousMultilinearMap.opNorm_le_bound (by positivity) (hC n le_rfl (i, ξ) x)
+  rw [iteratedFDeriv_const_smul_apply' ((hc.contDiff_phase_smul i ξ).contDiffAt.of_le
+    (by exact_mod_cast le_top)), norm_smul, Real.norm_of_nonneg hξ.le] at h
+  rwa [Real.rpow_neg (bracket_pos ξ).le, ← div_eq_mul_inv, le_div_iff₀' hξ]
 
 variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
 
@@ -281,56 +264,26 @@ theorem integrable_phase_smul (hc : HasRapidDecaySnd M c) (i : ι) (x : E) :
   exact (contDiff_fourierChar.continuous.comp (continuous_const.inner continuous_id)).smul
     ((hc.contDiff i).continuous.comp (Continuous.prodMk_right x))
 
-/-- Domination of the `x`-derivatives of the integrand, locally uniformly in `x`. -/
-private theorem exists_dominated (hc : HasRapidDecaySnd M c) (i : ι) (n : ℕ) (x₀ : E) :
-    ∃ s ∈ 𝓝 x₀, ∃ b : E → ℝ, Integrable b ∧ ∀ ξ, ∀ x ∈ s,
-      ‖iteratedFDeriv ℝ n (fun x ↦ (𝐞 ⟪x, ξ⟫ : ℂ) • c i (x, ξ)) x‖ ≤ b ξ := by
-  obtain ⟨C, hC0, hC⟩ := hc.exists_norm_iteratedFDeriv_phase_smul_le n (Module.finrank ℝ E + 1)
-  refine ⟨{x | C * bracket x ^ M < C * bracket x₀ ^ M + 1},
-    (isOpen_lt (continuous_const.mul (continuous_bracket_rpow M)) continuous_const).mem_nhds
-      (by simp), _, (integrable_bracket_rpow (E := E) (r := -((Module.finrank ℝ E + 1 : ℕ) : ℝ))
-    (by push_cast; linarith)).const_mul (C * bracket x₀ ^ M + 1), fun ξ x hx ↦
-      (hC i x ξ).trans ?_⟩
-  exact mul_le_mul_of_nonneg_right (le_of_lt hx) (bracket_rpow_nonneg _ _)
-
-/-- The `x`-derivatives of the integrand are measurable in `ξ`. -/
-private theorem aestronglyMeasurable_iteratedFDeriv (hc : HasRapidDecaySnd M c) (i : ι) (n : ℕ)
-    (x : E) : AEStronglyMeasurable
-      (fun ξ ↦ iteratedFDeriv ℝ n (fun x ↦ (𝐞 ⟪x, ξ⟫ : ℂ) • c i (x, ξ)) x) volume := by
-  have h : ContDiff ℝ ∞ fun z : E × E ↦ (𝐞 ⟪z.1, z.2⟫ : ℂ) • c i z :=
-    (contDiff_fourierChar.comp (contDiff_fst.inner ℝ contDiff_snd)).smul (hc.contDiff i)
-  exact ((continuous_iteratedFDeriv_prodMk h n).comp
-    (Continuous.prodMk_right x)).aestronglyMeasurable
-
-omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
-/-- The integrand is smooth in `x`. -/
-private theorem contDiff_phase_smul (hc : HasRapidDecaySnd M c) (i : ι) (ξ : E) :
-    ContDiff ℝ ∞ fun x ↦ (𝐞 ⟪x, ξ⟫ : ℂ) • c i (x, ξ) :=
-  (contDiff_fourierChar.comp (contDiff_id.inner ℝ contDiff_const)).smul
-    ((hc.contDiff i).comp (contDiff_id.prodMk contDiff_const))
+/-- The integrals `∫ e^{2πi⟪x, ξ⟫} cᵢ(x, ξ) dξ` have the symbol bounds of weight `⟨x⟩ᴹ` uniformly in
+`i`. -/
+theorem hasSymbolBounds_phaseIntegral [CompleteSpace G] (hc : HasRapidDecaySnd M c) :
+    HasSymbolBounds (fun x : E ↦ bracket x ^ M) (fun _ ↦ normSeminorm ℝ E)
+      fun i ↦ phaseIntegral (c i) := by
+  let N := Module.finrank ℝ E + 1
+  have h := (hc.hasSymbolBounds_bracket_smul_phase N).integral (fun x ↦ bracket_rpow_nonneg x M)
+    (continuous_bracket_rpow M) (r := fun _ ↦ 1) continuous_const (by simp)
+    (integrable_bracket_rpow (r := -(N : ℝ)) (by simp [N])) fun i n x ↦
+      ((continuous_iteratedFDeriv_prodMk (((contDiff_bracket_rpow (N : ℝ)).comp contDiff_snd).smul
+        ((contDiff_fourierChar.comp (contDiff_fst.inner ℝ contDiff_snd)).smul
+          (hc.contDiff i))) n).comp (Continuous.prodMk_right x)).aestronglyMeasurable
+  simp only [smul_smul, ← Real.rpow_add (bracket_pos _), neg_add_cancel, Real.rpow_zero,
+    one_smul] at h
+  exact h
 
 /-- The function `x ↦ ∫ e^{2πi x·ξ} c(x, ξ) dξ` is smooth. -/
 theorem contDiff_phaseIntegral [CompleteSpace G] (hc : HasRapidDecaySnd M c) (i : ι) :
     ContDiff ℝ ∞ (phaseIntegral (c i)) :=
-  contDiff_integral_of_dominated (hc.contDiff_phase_smul i)
-    (hc.aestronglyMeasurable_iteratedFDeriv i) (hc.exists_dominated i)
-
-/-- The derivatives of the integral grow at most like `⟨x⟩^M`. -/
-private theorem exists_norm_iteratedFDeriv_phaseIntegral_le [CompleteSpace G]
-    (hc : HasRapidDecaySnd M c) (n : ℕ) :
-    ∃ C : ℝ, ∀ i x, ‖iteratedFDeriv ℝ n (phaseIntegral (c i)) x‖ ≤ C * bracket x ^ M := by
-  obtain ⟨C, hC0, hC⟩ := hc.exists_norm_iteratedFDeriv_phase_smul_le n (Module.finrank ℝ E + 1)
-  have hint := integrable_bracket_rpow (E := E) (r := -((Module.finrank ℝ E + 1 : ℕ) : ℝ))
-    (by push_cast; linarith)
-  refine ⟨C * ∫ ξ : E, bracket ξ ^ (-((Module.finrank ℝ E + 1 : ℕ) : ℝ)), fun i x ↦ ?_⟩
-  have h := iteratedFDeriv_integral_of_dominated (hc.contDiff_phase_smul i)
-    (hc.aestronglyMeasurable_iteratedFDeriv i) (hc.exists_dominated i) n x
-  change ‖iteratedFDeriv ℝ n (fun x ↦ ∫ ξ, (𝐞 ⟪x, ξ⟫ : ℂ) • c i (x, ξ)) x‖ ≤ _
-  rw [h]
-  refine (norm_integral_le_of_norm_le (hint.const_mul (C * bracket x ^ M))
-    (.of_forall fun ξ ↦ hC i x ξ)).trans_eq ?_
-  rw [integral_const_mul]
-  ring
+  hc.hasSymbolBounds_phaseIntegral.contDiff i
 
 /-- `phaseStep` does not change the integral. -/
 theorem phaseIntegral_phaseStep (hc : HasRapidDecaySnd M c) (i : ι) :
@@ -383,29 +336,23 @@ theorem exists_pow_mul_iteratedFDeriv_phaseIntegral_le [CompleteSpace G]
     induction K with
     | zero => simpa using hc
     | succ K ih =>
-      simp only [Function.iterate_succ_apply']
-      refine ⟨?_, fun i ↦ (ih.1.phaseIntegral_phaseStep i).trans (ih.2 i)⟩
-      have := ih.1.phaseStep
-      push_cast
-      rwa [← sub_sub]
-  obtain ⟨h1, h2⟩ := h (k + ⌈|M|⌉₊)
-  obtain ⟨C, hC⟩ := h1.exists_norm_iteratedFDeriv_phaseIntegral_le n
-  refine ⟨max C 0, fun i x ↦ ?_⟩
-  have h3 := hC i x
-  rw [h2] at h3
+      simp only [Function.iterate_succ_apply', Nat.cast_succ, ← sub_sub]
+      exact ⟨ih.1.phaseStep, fun i ↦ (ih.1.phaseIntegral_phaseStep i).trans (ih.2 i)⟩
+  obtain ⟨K, hK⟩ := exists_nat_ge (k + M)
+  obtain ⟨C, hC1, hC⟩ := (h K).1.hasSymbolBounds_phaseIntegral.exists_bound
+    (fun x ↦ bracket_rpow_nonneg x _) n
+  simp only [(h K).2] at hC
+  refine ⟨C, fun i x ↦ ?_⟩
   have hx := bracket_pos x
-  have h4 : bracket x ^ (M - (k + ⌈|M|⌉₊ : ℕ)) ≤ (bracket x ^ k)⁻¹ := by
-    rw [← Real.rpow_natCast, ← Real.rpow_neg hx.le]
-    refine bracket_rpow_mono ?_
-    push_cast
-    linarith [le_abs_self M, Nat.le_ceil |M|]
+  have hC0 : 0 ≤ C := by positivity
   calc ‖x‖ ^ k * ‖iteratedFDeriv ℝ n (phaseIntegral (c i)) x‖
-      ≤ bracket x ^ k * (max C 0 * (bracket x ^ k)⁻¹) := by
+      ≤ bracket x ^ k * (C * bracket x ^ (M - K)) := by
         gcongr
-        · exact norm_le_bracket x
-        · refine h3.trans (mul_le_mul (le_max_left _ _) h4 (bracket_rpow_nonneg _ _)
-            (le_max_right _ _))
-    _ = max C 0 := by field_simp
+        exacts [norm_le_bracket x,
+          ContinuousMultilinearMap.opNorm_le_bound (by positivity) (hC n le_rfl i x)]
+    _ = C * bracket x ^ (k + (M - K)) := by rw [Real.rpow_add hx, Real.rpow_natCast]; ring
+    _ ≤ C := mul_le_of_le_one_right hC0
+        (Real.rpow_le_one_of_one_le_of_nonpos (one_le_bracket x) (by linarith))
 
 end HasRapidDecaySnd
 

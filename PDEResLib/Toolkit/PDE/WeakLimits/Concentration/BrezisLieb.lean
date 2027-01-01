@@ -64,18 +64,14 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : ℕ → α →
 theorem ofReal_rpow_norm (hp : 0 ≤ p) (a : F) : ENNReal.ofReal (‖a‖ ^ p) = ‖a‖ₑ ^ p := by
   rw [← ENNReal.ofReal_rpow_of_nonneg (norm_nonneg a) hp, ofReal_norm]
 
-/-- Fatou's lemma for the `p`-th powers. -/
-private theorem lintegral_rpow_limit_le (hf : ∀ n, AEStronglyMeasurable (f n) μ)
-    (hlim : ∀ᵐ x ∂μ, Tendsto (fun n ↦ f n x) atTop (𝓝 (f₀ x))) {C : ℝ≥0∞}
-    (hC : ∀ n, ∫⁻ x, ‖f n x‖ₑ ^ p ∂μ ≤ C) : ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ ≤ C := by
-  calc ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ = ∫⁻ x, liminf (fun n ↦ ‖f n x‖ₑ ^ p) atTop ∂μ := by
-        refine lintegral_congr_ae ?_
-        filter_upwards [hlim] with x hx
-        exact (((ENNReal.continuous_rpow_const.comp continuous_eNorm).tendsto _).comp
-          hx).liminf_eq.symm
-    _ ≤ liminf (fun n ↦ ∫⁻ x, ‖f n x‖ₑ ^ p ∂μ) atTop :=
-        lintegral_liminf_le' fun n ↦ (hf n).eNorm.pow_const p
-    _ ≤ C := (liminf_le_liminf (.of_forall hC)).trans (by simp)
+/-- **Fatou's lemma for the `p`-th powers**: `∫ ‖f₀‖ᵖ ≤ lim inf ∫ ‖fₙ‖ᵖ` if `fₙ → f₀` almost
+everywhere. -/
+theorem lintegral_rpow_eNorm_le_liminf (hf : ∀ n, AEStronglyMeasurable (f n) μ)
+    (hlim : ∀ᵐ x ∂μ, Tendsto (fun n ↦ f n x) atTop (𝓝 (f₀ x))) :
+    ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ ≤ liminf (fun n ↦ ∫⁻ x, ‖f n x‖ₑ ^ p ∂μ) atTop := by
+  refine (lintegral_congr_ae (hlim.mono fun x hx ↦ ?_)).trans_le
+    (lintegral_liminf_le' fun n ↦ (hf n).eNorm.pow_const p)
+  exact (((ENNReal.continuous_rpow_const.comp continuous_eNorm).tendsto _).comp hx).liminf_eq.symm
 
 /-- The **Brezis–Lieb lemma**: if `fₙ → f₀` almost everywhere and `∫ ‖fₙ‖ᵖ ≤ C < ∞` with
 `0 < p < ∞`, then `∫ |‖fₙ‖ᵖ - ‖fₙ - f₀‖ᵖ - ‖f₀‖ᵖ| → 0`. -/
@@ -85,7 +81,8 @@ theorem tendsto_lintegral_abs_sub (hp : 0 < p) (hf : ∀ n, AEStronglyMeasurable
     Tendsto (fun n ↦ ∫⁻ x, ENNReal.ofReal |‖f n x‖ ^ p - ‖f n x - f₀ x‖ ^ p - ‖f₀ x‖ ^ p| ∂μ)
       atTop (𝓝 0) := by
   have hf₀ : AEStronglyMeasurable f₀ μ := aestronglyMeasurable_of_tendsto_ae atTop hf hlim
-  have hb₀ := lintegral_rpow_limit_le hf hlim hb
+  have hb₀ : ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ ≤ C :=
+    (lintegral_rpow_eNorm_le_liminf hf hlim).trans (liminf_le_of_frequently_le' (.of_forall hb))
   have hm {w : α → F} (hw : AEStronglyMeasurable w μ) : AEMeasurable (fun x ↦ ‖w x‖ₑ ^ p) μ :=
     hw.eNorm.pow_const p
   -- `fₙ - f₀` is bounded in `Lᵖ`
@@ -109,14 +106,13 @@ theorem tendsto_lintegral_abs_sub (hp : 0 < p) (hf : ∀ n, AEStronglyMeasurable
     have h2 := abs_sub (‖f n x‖ ^ p - ‖f n x - f₀ x‖ ^ p) (‖f₀ x‖ ^ p)
     rw [abs_of_nonneg (by positivity : 0 ≤ ‖f₀ x‖ ^ p)] at h2
     linarith
-  have hnp {w : α → F} (hw : AEStronglyMeasurable w μ) : AEMeasurable (fun x ↦ ‖w x‖ ^ p) μ :=
-    hw.norm.aemeasurable.pow_const p
   have hW : Tendsto (fun n ↦ ∫⁻ x, W n x ∂μ) atTop (𝓝 0) := by
     have h1 := tendsto_lintegral_of_dominated_convergence' (μ := μ) (F := W) (f := fun _ ↦ 0)
-      (fun x ↦ ENNReal.ofReal ((K + 1) * ‖f₀ x‖ ^ p))
-      (fun n ↦ ((continuous_abs.measurable.comp_aemeasurable (((hnp (hf n)).sub
-        (hnp ((hf n).sub hf₀))).sub (hnp hf₀))).sub
-          ((hnp ((hf n).sub hf₀)).const_mul _)).ennreal_ofReal)
+      (fun x ↦ ENNReal.ofReal ((K + 1) * ‖f₀ x‖ ^ p)) (fun n ↦ by
+        have h1 := (hf n).norm.aemeasurable
+        have h2 := ((hf n).sub hf₀).norm.aemeasurable
+        have h3 := hf₀.norm.aemeasurable
+        fun_prop)
       (fun n ↦ .of_forall fun x ↦ ENNReal.ofReal_le_ofReal (hTb n x)) ?_ ?_
     · simpa using h1
     · simp only [ENNReal.ofReal_mul (by positivity : 0 ≤ K + 1), ofReal_rpow_norm hp.le]
@@ -146,46 +142,36 @@ theorem tendsto_lintegral_sub_of_tendsto (hp : 0 < p) (hf : ∀ n, AEStronglyMea
     (h : Tendsto (fun n ↦ ∫⁻ x, ‖f n x‖ₑ ^ p ∂μ) atTop (𝓝 L)) :
     Tendsto (fun n ↦ ∫⁻ x, ‖f n x - f₀ x‖ₑ ^ p ∂μ) atTop (𝓝 (L - ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ)) := by
   have hf₀ : AEStronglyMeasurable f₀ μ := aestronglyMeasurable_of_tendsto_ae atTop hf hlim
-  obtain ⟨N, hN⟩ := eventually_atTop.1 ((tendsto_order.1 h).2 (L + 1)
-    (ENNReal.lt_add_right hL one_ne_zero))
-  rw [← tendsto_add_atTop_iff_nat N]
-  have h' := (tendsto_add_atTop_iff_nat N).2 h
-  have hlim' : ∀ᵐ x ∂μ, Tendsto (fun n ↦ f (n + N) x) atTop (𝓝 (f₀ x)) := by
-    filter_upwards [hlim] with x hx using (tendsto_add_atTop_iff_nat N).2 hx
-  have hb (n : ℕ) : ∫⁻ x, ‖f (n + N) x‖ₑ ^ p ∂μ ≤ L + 1 := (hN _ (Nat.le_add_left _ _)).le
-  have h1 := tendsto_lintegral_abs_sub hp (fun n ↦ hf (n + N)) hlim' (by finiteness) hb
   have hfin : ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ ≠ ⊤ :=
-    ne_top_of_le_ne_top (by finiteness) (lintegral_rpow_limit_le (fun n ↦ hf (n + N)) hlim' hb)
-  set I := ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ
-  set R : ℕ → ℝ≥0∞ := fun n ↦
-    ∫⁻ x, ENNReal.ofReal |‖f (n + N) x‖ ^ p - ‖f (n + N) x - f₀ x‖ ^ p - ‖f₀ x‖ ^ p| ∂μ
-  have hdm (n : ℕ) : AEMeasurable (fun x ↦ ‖f (n + N) x - f₀ x‖ₑ ^ p) μ :=
-    ((hf _).sub hf₀).eNorm.pow_const p
-  -- `∫ ‖fₙ - f₀‖ᵖ + ∫ ‖f₀‖ᵖ` and `∫ ‖fₙ‖ᵖ` differ by at most `R n`
-  have h2 (n : ℕ) : ∫⁻ x, ‖f (n + N) x - f₀ x‖ₑ ^ p ∂μ ≤
-      (∫⁻ x, ‖f (n + N) x‖ₑ ^ p ∂μ + R n) - I := by
-    refine ENNReal.le_sub_of_add_le_right hfin ?_
-    rw [← lintegral_add_right' _ (hf₀.eNorm.pow_const p),
-      ← lintegral_add_left' ((hf _).eNorm.pow_const p)]
-    refine lintegral_mono fun x ↦ ?_
-    simp only [← ofReal_rpow_norm hp.le]
-    rw [← ENNReal.ofReal_add (by positivity) (by positivity),
-      ← ENNReal.ofReal_add (by positivity) (by positivity)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    linarith [neg_abs_le (‖f (n + N) x‖ ^ p - ‖f (n + N) x - f₀ x‖ ^ p - ‖f₀ x‖ ^ p)]
-  have h3 (n : ℕ) : ∫⁻ x, ‖f (n + N) x‖ₑ ^ p ∂μ - (I + R n) ≤
-      ∫⁻ x, ‖f (n + N) x - f₀ x‖ₑ ^ p ∂μ := by
-    refine tsub_le_iff_right.2 ?_
-    rw [← lintegral_add_left' (hf₀.eNorm.pow_const p), ← lintegral_add_left' (hdm n)]
-    refine lintegral_mono fun x ↦ ?_
-    simp only [← ofReal_rpow_norm hp.le]
-    rw [← ENNReal.ofReal_add (by positivity) (by positivity),
-      ← ENNReal.ofReal_add (by positivity) (by positivity)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    linarith [le_abs_self (‖f (n + N) x‖ ^ p - ‖f (n + N) x - f₀ x‖ ^ p - ‖f₀ x‖ ^ p)]
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le ?_ ?_ h3 h2
-  · simpa using ENNReal.Tendsto.sub h' (tendsto_const_nhds.add h1) (.inl hL)
-  · simpa using ENNReal.Tendsto.sub (h'.add h1) (tendsto_const_nhds (x := I)) (.inr hfin)
+    ne_top_of_le_ne_top hL ((lintegral_rpow_eNorm_le_liminf hf hlim).trans_eq h.liminf_eq)
+  obtain ⟨N, hN⟩ := eventually_atTop.1
+    (h.eventually_le_const (ENNReal.lt_add_right hL one_ne_zero))
+  have h1 : Tendsto (fun n ↦ ∫⁻ x, ENNReal.ofReal
+      |‖f n x‖ ^ p - ‖f n x - f₀ x‖ ^ p - ‖f₀ x‖ ^ p| ∂μ) atTop (𝓝 0) :=
+    (tendsto_add_atTop_iff_nat N).1 (tendsto_lintegral_abs_sub hp (fun n ↦ hf (n + N))
+      (hlim.mono fun x hx ↦ (tendsto_add_atTop_iff_nat N).2 hx) (by finiteness)
+      fun n ↦ hN _ (Nat.le_add_left _ _))
+  -- `∫ ‖fₙ - f₀‖ᵖ + ∫ ‖f₀‖ᵖ` and `∫ ‖fₙ‖ᵖ` differ by at most the integral in `h1`
+  have key {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) : ENNReal.ofReal b +
+      ENNReal.ofReal c ≤ ENNReal.ofReal a + ENNReal.ofReal |a - b - c| ∧ ENNReal.ofReal a ≤
+        ENNReal.ofReal b + (ENNReal.ofReal c + ENNReal.ofReal |a - b - c|) := by
+    rw [← ENNReal.ofReal_add hb hc, ← ENNReal.ofReal_add ha (abs_nonneg _),
+      ← ENNReal.ofReal_add hc (abs_nonneg _), ← ENNReal.ofReal_add hb (by positivity)]
+    exact ⟨ENNReal.ofReal_le_ofReal (by linarith [neg_abs_le (a - b - c)]),
+      ENNReal.ofReal_le_ofReal (by linarith [le_abs_self (a - b - c)])⟩
+  have hpt (n : ℕ) (x : α) := key (a := ‖f n x‖ ^ p) (b := ‖f n x - f₀ x‖ ^ p) (c := ‖f₀ x‖ ^ p)
+    (by positivity) (by positivity) (by positivity)
+  simp only [ofReal_rpow_norm hp.le] at hpt
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le
+    (by simpa using ENNReal.Tendsto.sub h (tendsto_const_nhds.add h1) (.inl hL))
+    (by simpa using ENNReal.Tendsto.sub (h.add h1) tendsto_const_nhds (.inr hfin))
+    (fun n ↦ tsub_le_iff_right.2 ?_) fun n ↦ ENNReal.le_sub_of_add_le_right hfin ?_
+  · have hm : AEMeasurable (fun x ↦ ‖f n x - f₀ x‖ₑ ^ p) μ := ((hf n).sub hf₀).eNorm.pow_const p
+    rw [← lintegral_add_left' (hf₀.eNorm.pow_const p), ← lintegral_add_left' hm]
+    exact lintegral_mono fun x ↦ (hpt n x).2
+  · rw [← lintegral_add_right' _ (hf₀.eNorm.pow_const p),
+      ← lintegral_add_left' ((hf n).eNorm.pow_const p)]
+    exact lintegral_mono fun x ↦ (hpt n x).1
 
 /-- If `fₙ → f₀` almost everywhere and `∫ ‖fₙ‖ᵖ → ∫ ‖f₀‖ᵖ < ∞`, then `∫ ‖fₙ - f₀‖ᵖ → 0`. -/
 theorem tendsto_lintegral_sub_of_tendsto_lintegral (hp : 0 < p)

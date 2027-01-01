@@ -449,14 +449,13 @@ theorem integral_radial_mul_eq_integral_dimShiftTest {d : ℕ} (hd : 1 ≤ d) (u
   have h3 : (fun r : ℝ ↦ r ^ (d - 1) • (u r * ((c : ℂ) * ((r ^ 2 : ℝ) : ℂ) * φ₀ r)))
       = fun r : ℝ ↦ c • (r ^ (d + 2 - 1) • (u r * φ₀ r)) := by
     funext r
-    simp only [Complex.real_smul, Complex.ofReal_pow]
-    have hpow : (r : ℂ) ^ (d - 1) * (r : ℂ) ^ 2 = (r : ℂ) ^ (d + 2 - 1) := by
+    have hpow : r ^ (d + 2 - 1) = r ^ (d - 1) * r ^ 2 := by
       rw [← pow_add]
       congr 1
       omega
-    calc (r : ℂ) ^ (d - 1) * (u r * ((c : ℂ) * (r : ℂ) ^ 2 * φ₀ r))
-        = (c : ℂ) * (((r : ℂ) ^ (d - 1) * (r : ℂ) ^ 2) * (u r * φ₀ r)) := by ring
-      _ = _ := by rw [hpow]
+    simp only [Complex.real_smul, hpow]
+    push_cast
+    ring
   have hdpos : (0 : ℝ) < d := by exact_mod_cast hd
   have hvol := unitBall_volume_real_succ_succ hd
   calc ∫ y : EuclideanSpace ℝ (Fin (d + 2)), u ‖y‖ * φ y

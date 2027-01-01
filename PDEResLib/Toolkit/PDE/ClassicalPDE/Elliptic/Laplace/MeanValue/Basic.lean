@@ -1,6 +1,7 @@
 import PDEResLib.Toolkit.Calculus.Integration.ParametricSetIntegral
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Sphere
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Basic
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # The mean value property for harmonic and subharmonic functions
@@ -95,10 +96,8 @@ theorem hasDerivAt_sphericalMean {O : Set E} (hO : IsOpen O) {c : E} {R : ℝ}
     (hu.continuousOn.comp hφ.continuousOn hmem)
     (((hu.continuousOn_fderiv_of_isOpen hO le_rfl).comp hφ.continuousOn hmem).clm_apply
       continuousOn_fst) (fun ω hω t ht ↦ ?_) (abs_lt.mp hr)
-  have hlin : HasDerivAt (fun t : ℝ ↦ c + t • ω) ω t := by
-    simpa using ((hasDerivAt_id t).smul_const ω).const_add c
   exact ((hu.contDiffAt (hO.mem_nhds (hmem (x := (ω, t)) ⟨hω, ht⟩))).differentiableAt
-    one_ne_zero).hasFDerivAt.comp_hasDerivAt t hlin
+    one_ne_zero).hasFDerivAt.comp_add_smul
 
 /-- **The derivative of the spherical mean is the mean of the Laplacian** (Gauss's theorem on
 `ball c r`): `∫_{S(0,1)} Du(c + r ω) ω dσ(ω) = r^{1-n} ∫_{B(c,r)} Δu` for `0 < r`. -/

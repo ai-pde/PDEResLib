@@ -149,16 +149,11 @@ theorem hasDerivWithinAt_Ioi_apply {x y : X} (h : T.HasGenAt x y) {t : ℝ} (ht 
     HasDerivWithinAt (fun s ↦ T s x) (T t y) (Ioi t) t := by
   rw [hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi]
   have hsub : Tendsto (fun s : ℝ ↦ s - t) (𝓝[>] t) (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
-      (eventually_nhdsWithin_of_forall fun s hs ↦ mem_Ioi.2 (sub_pos.2 hs))
-    exact ((continuous_id.sub continuous_const).tendsto' t 0 (sub_self t)).mono_left
-      nhdsWithin_le_nhds
+    simpa using (by fun_prop : Continuous fun s ↦ s - t).continuousWithinAt.tendsto_nhdsWithin
+      (s := Ioi t) (t := Ioi 0) (x := t) fun s hs ↦ sub_pos.2 hs
   refine ((h.apply T ht).comp hsub).congr' (eventually_nhdsWithin_of_forall fun s hs ↦ ?_)
   simp only [Function.comp, slope_def_module]
-  congr 2
-  have h1 := T.map_add_apply (sub_nonneg.2 (le_of_lt hs)) ht x
-  rw [sub_add_cancel] at h1
-  exact h1.symm
+  rw [← T.map_add_apply (sub_nonneg.2 (le_of_lt hs)) ht, sub_add_cancel]
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
 /-- If `0 ≤ a` and `0 ≤ b`, then the map `fun s ↦ T s x` is integrable between `a` and `b` with
@@ -189,11 +184,8 @@ private theorem hasDerivWithinAt_Iio_apply {x y : X} (h : T.HasGenAt x y) {t : �
   refine hcont.congr' ?_
   filter_upwards [Ioo_mem_nhdsLT ht] with s hs
   simp only [Function.comp, slope_def_module]
-  have h1 := T.map_add_apply (le_of_lt hs.1) (sub_nonneg.2 hs.2.le) x
-  rw [add_sub_cancel] at h1
-  rw [ContinuousLinearMap.map_smul_of_tower, _root_.map_sub, ← h1,
-    show s - t = -(t - s) by ring, inv_neg, neg_smul, smul_sub, smul_sub]
-  abel
+  rw [ContinuousLinearMap.map_smul_of_tower, _root_.map_sub, ← T.map_add_apply (le_of_lt hs.1)
+    (sub_nonneg.2 hs.2.le), add_sub_cancel, ← neg_sub t s, inv_neg, neg_smul, ← smul_neg, neg_sub]
 
 /-- If `0 < t`, then the derivative of `fun s ↦ T s x` at `t` is `T t (T.generator x)`. -/
 theorem hasDerivAt_apply (x : T.generator.domain) {t : ℝ} (ht : 0 < t) :
@@ -286,12 +278,9 @@ theorem dense_domain : Dense (T.generator.domain : Set X) := by
 theorem isClosed_generator : T.generator.IsClosed := by
   have hint : ∀ t, 0 ≤ t → Continuous fun y : X ↦ ∫ s in (0 : ℝ)..t, T s y := by
     intro t ht
-    have hc : Continuous fun q : X × ℝ ↦ T (max q.2 0) q.1 :=
-      T.continuousOn_uncurry.comp_continuous
-        ((continuous_snd.max continuous_const).prodMk continuous_fst)
-        fun q ↦ ⟨mem_Ici.2 (le_max_right q.2 0), trivial⟩
     have := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-      (μ := volume) (f := fun y s ↦ T (max s 0) y) hc 0 t
+      (μ := volume) (f := fun y s ↦ T (max s 0) y) (T.continuous_uncurry_max.comp continuous_swap)
+      0 t
     refine this.congr fun y ↦ intervalIntegral.integral_congr fun s hs ↦ ?_
     rw [uIcc_of_le ht] at hs
     simp only [max_eq_left hs.1]

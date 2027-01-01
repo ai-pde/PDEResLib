@@ -59,51 +59,17 @@ of `⟨x⟩`. -/
 theorem hasSymbolBounds (hg : IsSchwartzFamily g) (r : ℝ) :
     HasSymbolBounds (fun x ↦ bracket x ^ r) (fun _ ↦ normSeminorm ℝ E) g := by
   refine ⟨hg.contDiff, fun n ↦ ?_⟩
-  let k := ⌈|r|⌉₊
-  obtain ⟨A, hA⟩ := hg.bound 0 n
-  obtain ⟨B, hB⟩ := hg.bound k n
-  refine ⟨2 ^ k * (A + B), fun i x v ↦ ((iteratedFDeriv ℝ n (g i) x).le_opNorm v).trans ?_⟩
-  have hx := bracket_pos x
-  have h1 : bracket x ^ k * ‖iteratedFDeriv ℝ n (g i) x‖ ≤ 2 ^ k * (A + B) := by
-    have h2 : bracket x ^ k ≤ 2 ^ k * (1 + ‖x‖ ^ k) := by
-      calc bracket x ^ k ≤ (1 + ‖x‖) ^ k := by gcongr; exact bracket_le_one_add x
-        _ ≤ 2 ^ (k - 1) * (1 ^ k + ‖x‖ ^ k) := add_pow_le zero_le_one (norm_nonneg x) k
-        _ ≤ 2 ^ k * (1 + ‖x‖ ^ k) := by
-            rw [one_pow]
-            gcongr
-            · exact one_le_two
-            · exact Nat.sub_le _ _
-    calc bracket x ^ k * ‖iteratedFDeriv ℝ n (g i) x‖
-        ≤ 2 ^ k * (1 + ‖x‖ ^ k) * ‖iteratedFDeriv ℝ n (g i) x‖ := by gcongr
-      _ = 2 ^ k * (‖x‖ ^ 0 * ‖iteratedFDeriv ℝ n (g i) x‖
-            + ‖x‖ ^ k * ‖iteratedFDeriv ℝ n (g i) x‖) := by ring
-      _ ≤ 2 ^ k * (A + B) := by
-          gcongr
-          · exact hA i x
-          · exact hB i x
-  have h3 : (bracket x ^ k)⁻¹ ≤ bracket x ^ r := by
-    rw [← Real.rpow_natCast, ← Real.rpow_neg hx.le]
-    exact bracket_rpow_mono (by linarith [neg_abs_le r, Nat.le_ceil |r|])
-  have h4 : 0 ≤ 2 ^ k * (A + B) := le_trans (by positivity) h1
-  simp only [coe_normSeminorm]
-  gcongr
-  calc ‖iteratedFDeriv ℝ n (g i) x‖
-      = (bracket x ^ k * ‖iteratedFDeriv ℝ n (g i) x‖) * (bracket x ^ k)⁻¹ := by field_simp
-    _ ≤ 2 ^ k * (A + B) * bracket x ^ r := by gcongr
+  obtain ⟨C, hC⟩ := exists_norm_le_bracket_rpow (fun k ↦ hg.bound k n) r
+  exact ⟨C, fun i x ↦ ContinuousMultilinearMap.le_of_opNorm_le (hC i x)⟩
 
 /-- The products `⟨x⟩^r g i` are bounded with all their derivatives. -/
 theorem hasSymbolBounds_bracket_smul {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {g : ι → E → G} (hg : IsSchwartzFamily g) (r : ℝ) :
     HasSymbolBounds (fun _ ↦ 1) (fun _ ↦ normSeminorm ℝ E) fun i x ↦ bracket x ^ r • g i x := by
-  have h1 : HasSymbolBounds (fun x : E ↦ bracket x ^ r) (fun _ ↦ normSeminorm ℝ E)
-      fun (_ : ι) x ↦ bracket x ^ r :=
-    ((hasSymbolBounds_bracket_rpow r).reindex fun _ : ι ↦ ()).mono_seminorm
-      (fun _ ↦ bracket_rpow_nonneg _ _) zero_le_one fun x v ↦ by
-        rw [bracketSeminorm_apply, one_mul]
-        exact mul_le_of_le_one_left (norm_nonneg _) (inv_le_one_of_one_le₀ (one_le_bracket _))
-  have h2 := h1.bilinear (ContinuousLinearMap.lsmul ℝ ℝ) (hg.hasSymbolBounds (-r))
+  have h := (hasSymbolBounds_bracket_rpow_clm r (.id ℝ E)).bilinear
+    (ContinuousLinearMap.lsmul ℝ ℝ) (hg.hasSymbolBounds (-r))
     (fun _ ↦ bracket_rpow_nonneg _ _) fun _ ↦ bracket_rpow_nonneg _ _
-  simpa [← Real.rpow_add (bracket_pos _)] using h2
+  simpa [← Real.rpow_add (bracket_pos _)] using h
 
 end IsSchwartzFamily
 

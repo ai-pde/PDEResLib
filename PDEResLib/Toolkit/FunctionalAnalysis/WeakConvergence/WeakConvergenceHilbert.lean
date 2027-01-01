@@ -82,38 +82,6 @@ theorem WeakTendsto.norm_le_liminf {u : ℕ → H} {u₀ : H} (h : WeakTendsto u
     frequently_lt_of_liminf_lt (isBoundedUnder_of ⟨M, hM⟩).isCoboundedUnder_ge hc1
   linarith [h.norm_le_of_frequently (hfreq.mono fun n hn ↦ hn.le)]
 
-omit [CompleteSpace H] in
-/-- **Weak convergence + convergence of squared norms ⇒ `‖uⱼ - u‖² → 0`.** -/
-theorem WeakTendsto.tendsto_norm_sub_sq {u : ℕ → H} {u₀ : H} (h : WeakTendsto u u₀)
-    (hn : Tendsto (fun n ↦ ‖u n‖ ^ 2) atTop (𝓝 (‖u₀‖ ^ 2))) :
-    Tendsto (fun n ↦ ‖u n - u₀‖ ^ 2) atTop (𝓝 0) := by
-  have hi : Tendsto (fun n ↦ ⟪u n, u₀⟫_ℝ) atTop (𝓝 (‖u₀‖ ^ 2)) := by simpa using h.tendsto_inner u₀
-  have key : Tendsto (fun n ↦ ‖u n‖ ^ 2 - 2 * ⟪u n, u₀⟫_ℝ + ‖u₀‖ ^ 2) atTop
-      (𝓝 (‖u₀‖ ^ 2 - 2 * ‖u₀‖ ^ 2 + ‖u₀‖ ^ 2)) :=
-    (hn.sub (hi.const_mul 2)).add tendsto_const_nhds
-  have h0 : ‖u₀‖ ^ 2 - 2 * ‖u₀‖ ^ 2 + ‖u₀‖ ^ 2 = 0 := by ring
-  rw [h0] at key
-  exact key.congr fun n ↦ by rw [norm_sub_sq_real]
-
-omit [CompleteSpace H] in
-/-- **Weak convergence + convergence of norms ⇒ strong convergence.** -/
-theorem WeakTendsto.tendsto_of_tendsto_norm {u : ℕ → H} {u₀ : H} (h : WeakTendsto u u₀)
-    (hn : Tendsto (fun n ↦ ‖u n‖) atTop (𝓝 ‖u₀‖)) : Tendsto u atTop (𝓝 u₀) := by
-  have hsq : Tendsto (fun n ↦ ‖u n - u₀‖ ^ 2) atTop (𝓝 0) :=
-    h.tendsto_norm_sub_sq (by simpa using hn.pow 2)
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  have hs : Tendsto (fun n ↦ Real.sqrt (‖u n - u₀‖ ^ 2)) atTop (𝓝 (Real.sqrt 0)) :=
-    hsq.sqrt
-  rw [Real.sqrt_zero] at hs
-  refine hs.congr fun n ↦ ?_
-  exact Real.sqrt_sq (norm_nonneg _)
-
-/-! ## Weak convergence over `𝕜 = ℝ` or `ℂ`, spelled out with functionals
-
-The statements below take weak convergence in the primitive form "`ℓ(uⱼ) → ℓ(u)` for every
-`ℓ ∈ H*`" over a general scalar field `𝕜` (`RCLike 𝕜`), so that they apply verbatim to real and
-complex Hilbert spaces. -/
-
 section RCLike
 
 variable {𝕜 : Type*} [RCLike 𝕜]
@@ -149,5 +117,19 @@ theorem tendsto_norm_sub_sq_of_forall_clm {H : Type*} [NormedAddCommGroup H]
     (norm_sub_sq _ _).symm
 
 end RCLike
+
+omit [CompleteSpace H] in
+/-- **Weak convergence + convergence of squared norms ⇒ `‖uⱼ - u‖² → 0`.** -/
+theorem WeakTendsto.tendsto_norm_sub_sq {u : ℕ → H} {u₀ : H} (h : WeakTendsto u u₀)
+    (hn : Tendsto (fun n ↦ ‖u n‖ ^ 2) atTop (𝓝 (‖u₀‖ ^ 2))) :
+    Tendsto (fun n ↦ ‖u n - u₀‖ ^ 2) atTop (𝓝 0) :=
+  tendsto_norm_sub_sq_of_forall_clm h hn
+
+omit [CompleteSpace H] in
+/-- **Weak convergence + convergence of norms ⇒ strong convergence.** -/
+theorem WeakTendsto.tendsto_of_tendsto_norm {u : ℕ → H} {u₀ : H} (h : WeakTendsto u u₀)
+    (hn : Tendsto (fun n ↦ ‖u n‖) atTop (𝓝 ‖u₀‖)) : Tendsto u atTop (𝓝 u₀) := by
+  have h2 := (h.tendsto_norm_sub_sq (by simpa using hn.pow 2)).sqrt
+  exact tendsto_iff_norm_sub_tendsto_zero.2 (by simpa using h2)
 
 end WeakConv

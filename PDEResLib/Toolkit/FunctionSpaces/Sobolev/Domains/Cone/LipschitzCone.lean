@@ -144,22 +144,14 @@ radius `ρ` and height `η` is the vertex of the cone `finiteCone x (v / ‖v‖
 theorem exists_finiteCone_subset {ρ η : ℝ} (hρ : ρ < c.r) (hη : η < c.h) :
     ∃ H θ : ℝ, 0 < H ∧ 0 < θ ∧ ∀ x ∈ closure Ω ∩ c.cylinder ρ η,
       finiteCone x c.axis H θ ⊆ interior Ω ∩ c.cylinder c.r c.h := by
-  set P := ‖kerProjAlong c.ℓ c.hv‖ with hP_def
-  set a := ‖c.v‖⁻¹ with ha_def
-  set K := ‖c.ℓ‖ + c.L * P with hK_def
-  have ha : 0 < a := inv_pos.2 (norm_pos_iff.2 (ne_zero_of_apply_eq_one c.hv))
-  set θ := a / (2 * (K + 1)) with hθ_def
-  have hθ : 0 < θ := by positivity
-  have hθK : θ * (2 * (K + 1)) = a := div_mul_cancel₀ _ (by positivity)
-  set H := min ((c.r - ρ) / (θ * P + 1)) ((c.h - η) / (2 * a)) with hH_def
-  have hθP : 0 < θ * P + 1 := by positivity
-  have hH : 0 < H := lt_min (div_pos (by linarith) hθP) (div_pos (by linarith) (by positivity))
-  have hH1 : H * (θ * P + 1) ≤ c.r - ρ := (le_div_iff₀ hθP).1 (min_le_left _ _)
-  have hH2 : H * (2 * a) ≤ c.h - η := (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
-  refine ⟨H, θ, hH, hθ, fun x hx ↦ c.finiteCone_subset ?_ ?_ ?_ hx.1 hx.2⟩
-  · nlinarith
-  · nlinarith
-  · nlinarith
+  have ha : 0 < ‖c.v‖⁻¹ := inv_pos.2 (norm_pos_iff.2 (ne_zero_of_apply_eq_one c.hv))
+  obtain ⟨θ, h1, hθ⟩ := ((eventually_nhdsGT_zero_mul_lt (‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖)
+    (half_pos ha)).and self_mem_nhdsWithin).exists
+  obtain ⟨H, ⟨h2, h3⟩, hH⟩ :=
+    (((eventually_nhdsGT_zero_mul_lt (θ * ‖kerProjAlong c.ℓ c.hv‖) (sub_pos.2 hρ)).and
+      (eventually_nhdsGT_zero_mul_lt (2 * ‖c.v‖⁻¹) (sub_pos.2 hη))).and self_mem_nhdsWithin).exists
+  exact ⟨H, θ, hH, hθ, fun x hx ↦
+    c.finiteCone_subset (by linarith) (by linarith) (by linarith) hx.1 hx.2⟩
 
 /-- **The local cone near a point of a chart.** Every point `x₀` of the chart's cylinder has a
 ball `ball x₀ τ` such that every `x ∈ closure Ω ∩ ball x₀ τ` is the vertex of the cone
@@ -167,15 +159,10 @@ ball `ball x₀ τ` such that every `x ∈ closure Ω ∩ ball x₀ τ` is the v
 theorem exists_local_cone {x₀ : E} (hx₀ : x₀ ∈ c.cylinder c.r c.h) :
     ∃ τ H θ : ℝ, 0 < τ ∧ 0 < H ∧ 0 < θ ∧
       ∀ x ∈ closure Ω ∩ ball x₀ τ, finiteCone x c.axis H θ ⊆ interior Ω := by
-  set ρ := (‖kerProjAlong c.ℓ c.hv (x₀ - c.center)‖ + c.r) / 2
-  set η := (|c.ℓ x₀ - c.g (kerProjAlong c.ℓ c.hv x₀)| + c.h) / 2
-  have h1 := hx₀.1
-  have h2 := hx₀.2
-  have hx₀' : x₀ ∈ c.cylinder ρ η := ⟨by simp only [ρ]; linarith, by simp only [η]; linarith⟩
-  obtain ⟨τ, hτ, hball⟩ := Metric.isOpen_iff.1 (c.isOpen_cylinder ρ η) x₀ hx₀'
-  obtain ⟨H, θ, hH, hθ, hcone⟩ :=
-    c.exists_finiteCone_subset (ρ := ρ) (η := η) (by simp only [ρ]; linarith)
-      (by simp only [η]; linarith)
+  obtain ⟨ρ, h1, hρ⟩ := exists_between hx₀.1
+  obtain ⟨η, h2, hη⟩ := exists_between hx₀.2
+  obtain ⟨τ, hτ, hball⟩ := Metric.isOpen_iff.1 (c.isOpen_cylinder ρ η) x₀ ⟨h1, h2⟩
+  obtain ⟨H, θ, hH, hθ, hcone⟩ := c.exists_finiteCone_subset hρ hη
   exact ⟨τ, H, θ, hτ, hH, hθ, fun x hx ↦
     (hcone x ⟨hx.1, hball hx.2⟩).trans inter_subset_left⟩
 
@@ -295,22 +282,13 @@ theorem add_smul_mem_of_finiteCone_subset {U : Set E} {x d : E} {H θ ρ t : ℝ
     (hk : k ∈ closedBall ((2 / θ * ρ) • d) ρ) (ht : t ∈ Icc (0 : ℝ) 1) : x + t • k ∈ U := by
   rcases ht.1.eq_or_lt with rfl | ht0
   · simpa using hx
-  set s := 2 / θ * ρ with hs_def
-  have hs : 0 < s := by have := hρ.1; positivity
-  have hsH : s < H := by
-    rw [hs_def, div_mul_eq_mul_div, div_lt_iff₀ hθ]
-    linarith [hρ.2]
-  refine hsub ⟨t * s, ⟨mul_pos ht0 hs, ?_⟩, s⁻¹ • k, ?_, ?_⟩
-  · calc t * s ≤ 1 * s := mul_le_mul_of_nonneg_right ht.2 hs.le
-      _ < H := by rwa [one_mul]
-  · rw [mem_closedBall, dist_eq_norm] at hk
-    rw [mem_ball, dist_eq_norm, show s⁻¹ • k - d = s⁻¹ • (k - s • d) by
-      rw [smul_sub, smul_smul, inv_mul_cancel₀ hs.ne', one_smul], norm_smul,
-      Real.norm_of_nonneg (inv_nonneg.2 hs.le)]
-    calc s⁻¹ * ‖k - s • d‖ ≤ s⁻¹ * ρ := mul_le_mul_of_nonneg_left hk (inv_nonneg.2 hs.le)
-      _ = θ / 2 := by rw [hs_def]; field_simp [hρ.1.ne']
-      _ < θ := half_lt_self hθ
-  · rw [smul_smul, mul_assoc, mul_inv_cancel₀ hs.ne', mul_one]
+  have hρ0 := hρ.1
+  have hs : 2 / θ * ρ * θ = 2 * ρ := by field_simp
+  have hsH : 2 / θ * ρ < H := lt_of_mul_lt_mul_right (by linarith [hρ.2]) hθ.le
+  refine hsub (mem_finiteCone_iff_dist_lt.2 ⟨t * (2 / θ * ρ), ⟨by positivity,
+    (mul_le_of_le_one_left (by positivity) ht.2).trans_lt hsH⟩, ?_⟩)
+  rw [dist_add_left, mul_smul, dist_smul₀, Real.norm_of_nonneg ht0.le, mul_assoc, hs]
+  exact mul_lt_mul_of_pos_left ((mem_closedBall.1 hk).trans_lt (by linarith)) ht0
 
 /-- **Cone cover of a bounded set with Lipschitz boundary, segment form** (the form of the old
 Sobolev layer, with `w i = - d i`). For bounded `Ω` with Lipschitz boundary in a nontrivial proper

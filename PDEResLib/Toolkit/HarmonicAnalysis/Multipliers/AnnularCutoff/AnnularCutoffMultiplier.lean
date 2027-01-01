@@ -243,7 +243,6 @@ theorem eLpNorm_fourierInv_mul_fourier_le {m : V → ℂ} (hm : m.HasTemperateGr
     (hC : 0 ≤ C) (hb : ∀ w, ‖m w‖ ≤ C) (f : 𝓢(V, ℂ)) :
     eLpNorm (𝓕⁻ (fun w ↦ m w * 𝓕 (f : V → ℂ) w)) 2 volume ≤
       ENNReal.ofReal C * eLpNorm (f : V → ℂ) 2 volume := by
-  have _ := hC
   rw [← coe_fourierMultiplierCLM hm f, ← eLpNorm_fourier_two_eq (fourierMultiplierCLM ℂ m f),
     fourierMultiplierCLM_apply, FourierTransform.fourier_fourierInv_eq,
     smulLeftCLM_apply hm, ← eLpNorm_fourier_two_eq f]
@@ -251,7 +250,7 @@ theorem eLpNorm_fourierInv_mul_fourier_le {m : V → ℂ} (hm : m.HasTemperateGr
     (hm.1.continuous.smul (𝓕 f : 𝓢(V, ℂ)).continuous).aestronglyMeasurable
     (.of_forall fun w ↦ ?_) 2
   rw [Pi.smul_apply', norm_smul]
-  exact mul_le_mul_of_nonneg_right (hb w) (norm_nonneg _)
+  exact mul_le_mul (hb w) le_rfl (norm_nonneg _) hC
 
 end FourierMultiplierL2ND
 

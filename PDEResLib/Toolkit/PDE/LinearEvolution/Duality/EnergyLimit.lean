@@ -32,12 +32,8 @@ variable {W H : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
 /-- `‖a x + b y‖² ≤ a ‖x‖² + b ‖y‖²` for `a, b ≥ 0`, `a + b = 1`. -/
 private theorem norm_smul_add_smul_sq_le {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) (x y : F) :
-    ‖a • x + b • y‖ ^ 2 ≤ a * ‖x‖ ^ 2 + b * ‖y‖ ^ 2 := by
-  have h1 : ‖a • x + b • y‖ ≤ a * ‖x‖ + b * ‖y‖ := by
-    refine (norm_add_le _ _).trans (le_of_eq ?_)
-    rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb]
-  have h2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
-  nlinarith [mul_nonneg (mul_nonneg ha hb) (sq_nonneg (‖x‖ - ‖y‖))]
+    ‖a • x + b • y‖ ^ 2 ≤ a * ‖x‖ ^ 2 + b * ‖y‖ ^ 2 :=
+  (convexOn_univ_norm.pow (fun _ _ ↦ norm_nonneg _) 2).2 (mem_univ x) (mem_univ y) ha hb hab
 
 /-- `‖w|_{(0, t]}‖²_{L²} = ∫₀ᵗ ‖w‖²` for `w ∈ L²(0, T; W)`, `t ∈ (0, T)`. -/
 private theorem norm_restrict_Ioc_sq {t : ℝ} (ht : t ∈ Ioo 0 T)
@@ -61,15 +57,12 @@ private def energySet (L : W →L[ℝ] H) (T c E : ℝ) : Set (Lp W 2 (volume.re
 private theorem convex_energySet (L : W →L[ℝ] H) (hc : 0 ≤ c) :
     Convex ℝ (energySet L T c E) := by
   intro w₁ hw₁ w₂ hw₂ a b ha hb hab
-  have h1 : (a • w₁ + b • w₂ : Lp W 2 (volume.restrict (Ioo 0 T))) =ᵐ[volume.restrict (Ioo 0 T)]
-      fun t ↦ a • w₁ t + b • w₂ t := by
-    filter_upwards [Lp.coeFn_add (a • w₁) (b • w₂), Lp.coeFn_smul a w₁, Lp.coeFn_smul b w₂]
-      with t h1 h2 h3
-    rw [h1, Pi.add_apply, h2, h3, Pi.smul_apply, Pi.smul_apply]
   change ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
-  filter_upwards [h1, hw₁, hw₂] with t ht ht₁ ht₂
+  filter_upwards [Lp.coeFn_add (a • w₁) (b • w₂), Lp.coeFn_smul a w₁, Lp.coeFn_smul b w₂, hw₁, hw₂]
+    with t h1 h2 h3 ht₁ ht₂
   set R := LpToLpRestrictCLM ℝ W ℝ (volume.restrict (Ioo 0 T)) 2 (Ioc 0 t)
-  rw [ht, map_add, map_smul, map_smul, map_add, map_smul, map_smul]
+  rw [h1, Pi.add_apply, h2, h3, Pi.smul_apply, Pi.smul_apply, map_add, map_smul, map_smul,
+    map_add, map_smul, map_smul]
   have k1 := norm_smul_add_smul_sq_le ha hb hab (L (w₁ t)) (L (w₂ t))
   have k2 := mul_le_mul_of_nonneg_left (norm_smul_add_smul_sq_le ha hb hab (R w₁) (R w₂)) hc
   have k3 := mul_le_mul_of_nonneg_left ht₁ ha

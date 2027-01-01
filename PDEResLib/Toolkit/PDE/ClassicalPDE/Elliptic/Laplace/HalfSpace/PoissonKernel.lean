@@ -33,7 +33,8 @@ The **Poisson kernel** of the half-space (Evans §2.2.4) is
 * `integrable_halfSpacePoissonKernel`, `memLp_halfSpacePoissonKernel`, and **unit mass**
   `integral_halfSpacePoissonKernel`: `∫ P_z = 1`.
 * `integral_subordination`, `halfSpacePoissonKernel_eq_integral` (Gamma subordination
-  `P_z(x) = ∫_0^∞ A_z(t) e^{−t‖x‖²} dt`) and `fourier_halfSpacePoissonKernel`:
+  `P_z(x) = ∫_0^∞ A_z(t) e^{−t‖x‖²} dt`), `fourier_eq_integral_of_gaussian_mixture` (the Fourier
+  transform of such an integral) and `fourier_halfSpacePoissonKernel`:
   `𝓕 P_z (ξ) = e^{−2π z ‖ξ‖}`.
 
 ## Implementation notes
@@ -376,57 +377,55 @@ theorem halfSpacePoissonKernel_eq_integral {z : ℝ} (hz : 0 < z) (x : E) :
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
+/-- **Fourier transform of a mixture of Gaussians**: if `P ∈ L¹(E)` is
+`P(x) = ∫_0^∞ W(t) e^{−t‖x‖²} dt` with a weight `W ≥ 0`, then
+`𝓕 P (ξ) = ∫_0^∞ W(t) (π/t)^{n/2} e^{−π²‖ξ‖²/t} dt`, `n = dim E`. -/
+theorem fourier_eq_integral_of_gaussian_mixture {W : ℝ → ℝ} {P : E → ℝ} (hW : Measurable W)
+    (hW0 : ∀ t ∈ Ioi 0, 0 ≤ W t)
+    (hWi : ∀ x : E, IntegrableOn (fun t ↦ W t * Real.exp (-(t * ‖x‖ ^ 2))) (Ioi 0))
+    (hP : Integrable P) (hPW : ∀ x, P x = ∫ t in Ioi 0, W t * Real.exp (-(t * ‖x‖ ^ 2))) (ξ : E) :
+    𝓕 (fun x ↦ (P x : ℂ)) ξ = (∫ t in Ioi 0, W t * (π / t) ^ ((finrank ℝ E : ℝ) / 2) *
+      Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2 / t)) : ℝ) := by
+  set e : E → ℂ := fun x ↦ Complex.exp (↑(-2 * π * ⟪x, ξ⟫) * Complex.I) with he
+  set G : ℝ → E → ℂ := fun t x ↦ e x * ((W t * Real.exp (-(t * ‖x‖ ^ 2)) : ℝ) : ℂ) with hG
+  have hGm : AEStronglyMeasurable (Function.uncurry G)
+      ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
+    simp only [hG, he, Function.uncurry_def]
+    fun_prop
+  have h1 (x : E) : IntegrableOn (fun t ↦ G t x) (Ioi 0) := (hWi x).ofReal.const_mul (e x)
+  have h2 : Integrable (fun x : E ↦ ∫ t in Ioi (0 : ℝ), ‖G t x‖) := by
+    refine hP.congr (.of_forall fun x ↦ ?_)
+    rw [hPW]
+    refine setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ ?_
+    simp only [hG]
+    rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, Complex.norm_real,
+      Real.norm_of_nonneg (mul_nonneg (hW0 t ht) (Real.exp_pos _).le)]
+  have hin : ∀ t ∈ Ioi (0 : ℝ), ∫ x, G t x = ((W t * (π / t) ^ ((finrank ℝ E : ℝ) / 2) *
+      Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2 / t)) : ℝ) : ℂ) := fun t ht ↦ by
+    have hg := fourier_gaussian_innerProductSpace (V := E) (b := (t : ℂ)) (by simpa using ht) ξ
+    rw [Real.fourier_eq'] at hg
+    calc ∫ x, G t x = W t * ∫ x : E, e x • Complex.exp (-(t : ℂ) * ‖x‖ ^ 2) := by
+          rw [← integral_const_mul]
+          refine integral_congr_ae (.of_forall fun x ↦ ?_)
+          simp only [hG, smul_eq_mul]
+          push_cast
+          ring_nf
+      _ = _ := by
+          rw [hg]
+          push_cast [Complex.ofReal_cpow (div_pos Real.pi_pos ht).le]
+          ring_nf
+  calc 𝓕 (fun x ↦ (P x : ℂ)) ξ = ∫ x, ∫ t in Ioi 0, G t x := by
+        rw [Real.fourier_eq']
+        refine integral_congr_ae (.of_forall fun x ↦ ?_)
+        simp only [hPW, hG, ← integral_complex_ofReal, smul_eq_mul, integral_const_mul, he]
+    _ = _ := by
+        rw [← integral_integral_swap ((integrable_prod_iff' hGm).2 ⟨.of_forall h1, h2⟩),
+          setIntegral_congr_fun measurableSet_Ioi hin, integral_complex_ofReal]
+
 /-- **Fourier transform of the Poisson kernel**: `𝓕 P_z (ξ) = e^{−2π z ‖ξ‖}` for `z > 0`. -/
 theorem fourier_halfSpacePoissonKernel {z : ℝ} (hz : 0 < z) (ξ : E) :
     𝓕 (fun x ↦ (halfSpacePoissonKernel E z x : ℂ)) ξ = Real.exp (-(2 * π * z * ‖ξ‖)) := by
   set n := finrank ℝ E with hn
-  set e : E → ℂ := fun x ↦ Complex.exp (↑(-2 * π * ⟪x, ξ⟫) * Complex.I)
-  set F : ℝ → E → ℂ := fun t x ↦
-    e x * ((poissonWeight n z t * Real.exp (-(t * ‖x‖ ^ 2)) : ℝ) : ℂ) with hF
-  have hnorm : ∀ t ∈ Ioi (0 : ℝ), ∀ x,
-      ‖F t x‖ = poissonWeight n z t * Real.exp (-(t * ‖x‖ ^ 2)) := by
-    intro t ht x
-    rw [hF, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, Complex.norm_real,
-      Real.norm_of_nonneg
-        (mul_nonneg (poissonWeight_nonneg hz.le (le_of_lt ht)) (Real.exp_pos _).le)]
-  have hmeas : AEStronglyMeasurable (Function.uncurry F)
-      ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
-    simp only [hF, e, poissonWeight, Function.uncurry_def]
-    fun_prop
-  have h1 : ∀ᵐ x : E, IntegrableOn (fun t ↦ F t x) (Ioi 0) :=
-    Filter.Eventually.of_forall fun x ↦
-      ((integrableOn_poissonWeight_mul_exp n hz x).ofReal.const_mul (e x))
-  have h2 : Integrable (fun x : E ↦ ∫ t in Ioi (0 : ℝ), ‖F t x‖) := by
-    refine (integrable_halfSpacePoissonKernel (E := E) hz).congr
-      (Filter.Eventually.of_forall fun x ↦ ?_)
-    rw [halfSpacePoissonKernel_eq_integral hz]
-    exact (setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ hnorm t ht x).symm
-  have hrepr : ∀ x, e x • (halfSpacePoissonKernel E z x : ℂ) = ∫ t in Ioi 0, F t x := by
-    intro x
-    rw [halfSpacePoissonKernel_eq_integral hz, ← integral_complex_ofReal, smul_eq_mul,
-      ← integral_const_mul]
-  have hin : ∀ t ∈ Ioi (0 : ℝ), ∫ x, F t x =
-      ((poissonWeight n z t * (π / t) ^ ((n : ℝ) / 2) * Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2 / t)) : ℝ) :
-        ℂ) := by
-    intro t ht
-    have hg := fourier_gaussian_innerProductSpace (V := E) (b := (t : ℂ)) (by simpa using ht) ξ
-    rw [Real.fourier_eq'] at hg
-    have e1 : (fun x ↦ F t x) = fun x ↦ (poissonWeight n z t : ℂ) *
-        (Complex.exp (↑(-2 * π * ⟪x, ξ⟫) * Complex.I) • Complex.exp (-(t : ℂ) * ‖x‖ ^ 2)) := by
-      funext x
-      simp only [hF, e, smul_eq_mul]
-      push_cast
-      ring_nf
-    have hexp : ((n : ℕ) : ℂ) / 2 = (((n : ℝ) / 2 : ℝ) : ℂ) := by push_cast; ring
-    rw [e1, integral_const_mul, hg, ← hn, ← Complex.ofReal_div, hexp,
-      ← Complex.ofReal_cpow (div_pos Real.pi_pos ht).le]
-    push_cast
-    ring_nf
-  have hF : 𝓕 (fun x ↦ (halfSpacePoissonKernel E z x : ℂ)) ξ = ∫ x, ∫ t in Ioi 0, F t x := by
-    rw [Real.fourier_eq']; exact integral_congr_ae (Filter.Eventually.of_forall hrepr)
-  have hswap : ∫ t in Ioi (0 : ℝ), ∫ x, F t x = ∫ x, ∫ t in Ioi (0 : ℝ), F t x :=
-    integral_integral_swap ((integrable_prod_iff' hmeas).2 ⟨h1, h2⟩)
-  rw [hF, ← hswap, setIntegral_congr_fun measurableSet_Ioi hin, integral_complex_ofReal]
   have hreal : ∀ t ∈ Ioi (0 : ℝ), poissonWeight n z t * (π / t) ^ ((n : ℝ) / 2) *
       Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2 / t)) = π ^ (-(1 / 2 : ℝ)) * z *
       (t ^ (-(1 / 2 : ℝ)) * Real.exp (-(z ^ 2 * t)) * Real.exp (-((π * ‖ξ‖) ^ 2 / t))) := by
@@ -439,8 +438,12 @@ theorem fourier_halfSpacePoissonKernel {z : ℝ} (hz : 0 < z) (ξ : E) :
     rw [← h1, ← h2]
     have : t ^ ((n : ℝ) / 2) ≠ 0 := (Real.rpow_pos_of_pos ht _).ne'
     field_simp
-  rw [setIntegral_congr_fun measurableSet_Ioi hreal, integral_const_mul,
-    integral_subordination hz (by positivity), Real.rpow_neg Real.pi_pos.le, ← Real.sqrt_eq_rpow]
+  rw [fourier_eq_integral_of_gaussian_mixture (by unfold poissonWeight; fun_prop)
+    (fun t ht ↦ poissonWeight_nonneg hz.le (le_of_lt ht))
+    (integrableOn_poissonWeight_mul_exp n hz) (integrable_halfSpacePoissonKernel hz)
+    (halfSpacePoissonKernel_eq_integral hz), setIntegral_congr_fun measurableSet_Ioi hreal,
+    integral_const_mul, integral_subordination hz (by positivity), Real.rpow_neg Real.pi_pos.le,
+    ← Real.sqrt_eq_rpow]
   field_simp
 
 end Fourier

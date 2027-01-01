@@ -149,10 +149,8 @@ theorem IsSmoothDecomposition.lintegral_squareFunction_sq_le {ψ : 𝓢(V, ℂ)}
   refine ⟨A, hA0, fun f hf ↦ ?_⟩
   have hmeas₂ : ∀ k : ℤ,
       AEMeasurable (fun ξ ↦ ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 * ‖𝓕 f ξ‖ₑ ^ 2) volume := fun k ↦ by
-    have h1 : Continuous fun ξ : V ↦ 𝓕 ψ ((2 : ℝ) ^ (-k) • ξ) :=
-      (𝓕 ψ).continuous.comp (continuous_const_smul _)
-    have h2 : Continuous (𝓕 f) := FourierL2.continuous_fourier_of_integrable hf
-    exact ((h1.measurable.eNorm.pow_const 2).mul (h2.measurable.eNorm.pow_const 2)).aemeasurable
+    have := (FourierL2.continuous_fourier_of_integrable hf).measurable
+    fun_prop
   calc ∫⁻ x, squareFunction ψ f x ^ 2
       = ∑' k : ℤ, ∫⁻ x, ‖proj ψ k f x‖ₑ ^ 2 := by
         simp_rw [squareFunction_sq]

@@ -164,21 +164,10 @@ theorem continuous_graphAlong (hg : Continuous g) : Continuous (graphAlong ℓ v
 /-- For an `L`-Lipschitz `g`, the graph map is `(1 + L ‖v‖)`-Lipschitz. -/
 theorem lipschitzWith_graphAlong {L : ℝ≥0} (hg : LipschitzWith L g) :
     LipschitzWith (1 + L * ‖v‖₊) (graphAlong ℓ v g) := by
-  refine LipschitzWith.of_dist_le_mul fun y y' ↦ ?_
-  have h1 : |g y - g y'| ≤ L * dist y y' := by
-    exact hg.dist_le_mul y y'
-  have h2 : dist (graphAlong ℓ v g y) (graphAlong ℓ v g y') =
-      ‖((y : E) - y') + (g y - g y') • v‖ := by
-    rw [dist_eq_norm]
-    congr 1
-    simp only [graphAlong, sub_smul]
-    abel
-  rw [h2]
-  calc ‖((y : E) - y') + (g y - g y') • v‖ ≤ dist y y' + |g y - g y'| * ‖v‖ := by
-        refine (norm_add_le _ _).trans_eq ?_
-        simp [norm_smul, Real.norm_eq_abs, dist_eq_norm]
-    _ ≤ dist y y' + L * dist y y' * ‖v‖ := by gcongr
-    _ = _ := by push_cast; ring
+  have h := (LipschitzWith.subtypeVal (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) : Set E)).add
+    ((ContinuousLinearMap.toSpanSingleton ℝ v).lipschitzWith.comp hg)
+  rw [ContinuousLinearMap.nnNorm_toSpanSingleton, mul_comm] at h
+  exact h
 
 /-- The graph map is `‖π‖`-antilipschitz, `π` the projection onto `ker ℓ` along `v`, since
 `π ∘ graphAlong = id`. -/
@@ -319,13 +308,7 @@ theorem GraphChart.boundaryMeasure_cylinder_eq (c : GraphChart R Ω) {ρ η : �
     (hη0 : 0 < η) (hη : η ≤ c.h) :
     boundaryMeasure Ω (c.cylinder ρ η) =
       boundaryMeasure Ω (graphAlong c.ℓ c.v c.g '' ball (kerProjAlong c.ℓ c.hv c.center) ρ) := by
-  have h := c.inter_frontier_inter_cylinder_eq_image univ hρ hη0 hη
-  rw [preimage_univ, univ_inter, univ_inter] at h
-  rw [← h, boundaryMeasure_apply, boundaryMeasure_apply]
-  congr 1
-  ext x
-  simp only [mem_inter_iff]
-  tauto
+  simpa using restrict_cylinder_apply c .univ hρ hη0 hη
 
 /-- **Chart comparison, upper bound**: on a subcylinder of a Lipschitz chart (constant `L`), the
 boundary measure is at most `(1 + L ‖v‖)^{n-1}` times the pushforward under the graph map of the
@@ -442,22 +425,10 @@ theorem HasLipschitzBoundary.isLocallyFiniteMeasure_boundaryMeasure
 /-- **The boundary measure of a bounded Lipschitz domain is finite.** -/
 theorem HasLipschitzBoundary.isFiniteMeasure_boundaryMeasure (h : HasLipschitzBoundary Ω)
     (hb : IsBounded Ω) : IsFiniteMeasure (boundaryMeasure Ω) := by
-  obtain ⟨A⟩ := h.nonempty_atlas hb
-  refine ⟨?_⟩
-  have hfr : boundaryMeasure Ω univ = boundaryMeasure Ω (frontier Ω) := by
-    rw [boundaryMeasure_apply, boundaryMeasure_apply, univ_inter, inter_self]
-  rw [hfr]
-  refine (measure_mono A.frontier_subset).trans_lt ((measure_iUnion_fintype_le _ _).trans_lt
-    (ENNReal.sum_lt_top.2 fun i _ ↦ ?_))
-  have hr : A.r / 2 ≤ (A.lipschitzChart i).r := by
-    change A.r / 2 ≤ (A.chart i).r
-    rw [A.chart_r]
-    linarith [A.r_pos]
-  have hh : A.h / 2 ≤ (A.lipschitzChart i).h := by
-    change A.h / 2 ≤ (A.chart i).h
-    rw [A.chart_h]
-    linarith [A.h_pos]
-  exact (A.lipschitzChart i).boundaryMeasure_cylinder_lt_top hr (half_pos A.h_pos) hh
+  have := h.isLocallyFiniteMeasure_boundaryMeasure
+  have hc : IsCompact (frontier Ω) :=
+    hb.isCompact_closure.of_isClosed_subset isClosed_frontier frontier_subset_closure
+  exact ⟨by rw [restrict_apply_univ, ← restrict_apply_self]; exact hc.measure_lt_top⟩
 
 /-- **Continuous functions are in `Lᵖ(∂Ω)`**: for a bounded Lipschitz domain `Ω`, a function
 continuous on `frontier Ω` lies in `Lᵖ(boundaryMeasure Ω)` for every `p`. -/

@@ -99,11 +99,9 @@ theorem two_mul_abs_inner_apply_le (a : H) (T : E →L[ℝ] H) {y : E} {R ε : �
     (hε : 0 < ε) : 2 * |⟪a, T y⟫| ≤ ε * ‖a‖ ^ 2 + R ^ 2 / ε * ‖T‖ ^ 2 := by
   have h1 : |⟪a, T y⟫| ≤ ‖a‖ * (‖T‖ * R) := (abs_real_inner_le_norm _ _).trans
     (mul_le_mul_of_nonneg_left (T.le_opNorm_of_le hy) (norm_nonneg _))
-  have h2 : ε * ‖a‖ ^ 2 + R ^ 2 / ε * ‖T‖ ^ 2 - 2 * (‖a‖ * (‖T‖ * R)) =
-      (ε * ‖a‖ - R * ‖T‖) ^ 2 / ε := by
-    field_simp
-    ring
-  linarith [(by positivity : 0 ≤ (ε * ‖a‖ - R * ‖T‖) ^ 2 / ε)]
+  have h2 := two_mul_le_add_mul_sq (a := ‖a‖) (b := ‖T‖ * R) hε
+  rw [show ε⁻¹ * (‖T‖ * R) ^ 2 = R ^ 2 / ε * ‖T‖ ^ 2 by ring] at h2
+  linarith
 
 /-- **The trace Poincaré identity**: on a bounded open set with `C¹` boundary, for
 `u ∈ W^{1,2}(Ω; H)` and `x₀ : E`, with `n = dim E`,
@@ -255,17 +253,13 @@ theorem HasCkBoundary.exists_setIntegral_norm_sq_le_of_contDiffOn [Nontrivial E]
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (u : E → H) (O : Set E), closure (Ω : Set E) ⊆ O →
       ContDiffOn ℝ 1 u O → ∫ x in Ω, ‖u x‖ ^ 2 ≤
         C * (∫ x, ‖u x‖ ^ 2 ∂boundaryMeasure (Ω : Set E) + ∫ x in Ω, ‖fderiv ℝ u x‖ ^ 2) := by
-  obtain ⟨R, hR⟩ := hb.closure.subset_closedBall (0 : E)
-  set R' := max R 0
-  have hR' : ∀ x ∈ closure (Ω : Set E), ‖x - 0‖ ≤ R' := fun x hx ↦
-    (mem_closedBall_iff_norm.1 (hR hx)).trans (le_max_left _ _)
-  refine ⟨max (2 * R' / finrank ℝ E) (4 * R' ^ 2 / (finrank ℝ E) ^ 2),
+  obtain ⟨R, hR0, hR⟩ := hb.closure.exists_pos_norm_le
+  refine ⟨max (2 * R / finrank ℝ E) (4 * R ^ 2 / (finrank ℝ E) ^ 2),
     le_max_of_le_right (by positivity), fun u O hΩO hu ↦ ?_⟩
-  refine (hΩ.setIntegral_norm_sq_le_of_contDiffOn hb hR' hΩO hu).trans ?_
+  refine (hΩ.setIntegral_norm_sq_le_of_contDiffOn hb (x₀ := 0) (by simpa using hR) hΩO hu).trans ?_
   rw [mul_add]
-  exact add_le_add (mul_le_mul_of_nonneg_right (le_max_left _ _)
-    (integral_nonneg fun x ↦ sq_nonneg _)) (mul_le_mul_of_nonneg_right (le_max_right _ _)
-    (integral_nonneg fun x ↦ sq_nonneg _))
+  gcongr
+  exacts [le_max_left _ _, le_max_right _ _]
 
 /-- **The Dirichlet Poincaré inequality with the explicit constant `4R²/n²`**, classical form:
 for `u` of class `C¹` on a set containing `closure Ω`, vanishing on `∂Ω`, and
@@ -288,13 +282,11 @@ theorem HasCkBoundary.exists_setIntegral_norm_sq_le_of_eqOn_zero [Nontrivial E]
     ∃ C : ℝ, 0 < C ∧ ∀ (u : E → H) (O : Set E), closure (Ω : Set E) ⊆ O →
       ContDiffOn ℝ 1 u O → (∀ x ∈ frontier (Ω : Set E), u x = 0) →
         ∫ x in Ω, ‖u x‖ ^ 2 ≤ C * ∫ x in Ω, ‖fderiv ℝ u x‖ ^ 2 := by
-  obtain ⟨R, hR⟩ := hb.closure.subset_closedBall (0 : E)
-  set R' := max R 1
-  have hR' : ∀ x ∈ closure (Ω : Set E), ‖x - 0‖ ≤ R' := fun x hx ↦
-    (mem_closedBall_iff_norm.1 (hR hx)).trans (le_max_left _ _)
+  obtain ⟨R, hR0, hR⟩ := hb.closure.exists_pos_norm_le
   have hn : (0 : ℝ) < finrank ℝ E := by exact_mod_cast finrank_pos
-  exact ⟨4 * R' ^ 2 / (finrank ℝ E) ^ 2, by positivity, fun u O hΩO hu hu0 ↦
-    hΩ.setIntegral_norm_sq_le_of_contDiffOn_of_eqOn_zero hb hR' hΩO hu hu0⟩
+  exact ⟨4 * R ^ 2 / (finrank ℝ E) ^ 2, by positivity, fun u O hΩO hu hu0 ↦
+    hΩ.setIntegral_norm_sq_le_of_contDiffOn_of_eqOn_zero hb (x₀ := 0) (by simpa using hR)
+      hΩO hu hu0⟩
 
 /-! ### The trace inequality from a transversal field -/
 
@@ -364,12 +356,8 @@ private theorem memWkp_abs_rpow (hb : IsBounded (Ω : Set E)) {O : Set E} (hO : 
     filter_upwards [weakFDeriv_ae_eq_fderiv (μ := volume) (Ω := Ω) (hw.mono hΩO'),
       ae_restrict_mem Ω.isOpen.measurableSet] with x h1 hx
     rw [h1]
-    have hux : HasFDerivAt u (fderiv ℝ u x) x :=
-      ((hu.contDiffAt (hO.mem_nhds (hΩO' hx))).differentiableAt one_ne_zero).hasFDerivAt
-    have hc : HasFDerivAt (fun x ↦ |u x| ^ p)
-        ((fderiv ℝ (fun t : ℝ ↦ ‖t‖ ^ p) (u x)).comp (fderiv ℝ u x)) x := by
-      have := ((hG.differentiable one_ne_zero) (u x)).hasFDerivAt.comp x hux
-      simpa [Function.comp_def, Real.norm_eq_abs] using this
+    have hc : HasFDerivAt (fun x ↦ |u x| ^ p) _ x := HasFDerivAt.comp x
+      (hG.differentiable one_ne_zero (u x)).hasFDerivAt (hasFDerivAt_of_contDiffOn hu hO (hΩO' hx))
     rw [hc.fderiv]
     refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
     rw [norm_fderiv_norm_id_rpow _ hp1, Real.norm_eq_abs]
@@ -395,8 +383,6 @@ theorem HasCkBoundary.integral_abs_rpow_le_of_transversal (hΩ : HasCkBoundary 1
   have hwc : ContinuousOn (fun x ↦ |u x| ^ p) O :=
     (hu.continuousOn.abs).rpow_const fun _ _ ↦ Or.inr hp0.le
   have hid := setIntegral_inner_mul_eq_of_memWkp hΩ hb hO hΩO hα hw (hwc.mono hΩO)
-  have htr : Continuous fun A : E →L[ℝ] E ↦ LinearMap.trace ℝ E (A : E →ₗ[ℝ] E) :=
-    (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ).continuous_of_finiteDimensional
   have hint : ∀ {k : E → ℝ}, ContinuousOn k O → IntegrableOn k (Ω : Set E) := fun hk ↦
     ((hk.mono hΩO).integrableOn_compact hb.isCompact_closure).mono_set subset_closure
   have hL := hΩ.hasLipschitzBoundary le_rfl
@@ -416,7 +402,7 @@ theorem HasCkBoundary.integral_abs_rpow_le_of_transversal (hΩ : HasCkBoundary 1
       (ae_restrict_of_forall_mem Ω.isOpen.measurableSet hA))
   have hi₂ : IntegrableOn (fun x ↦ LinearMap.trace ℝ E (fderiv ℝ α x : E →ₗ[ℝ] E) * |u x| ^ p)
       (Ω : Set E) :=
-    hint ((htr.comp_continuousOn (hα.continuousOn_fderiv_of_isOpen hO le_rfl)).mul hwc)
+    hint ((hα.continuousOn_trace_fderiv hO).mul hwc)
   have hi₃ : IntegrableOn (fun x ↦ ‖fderiv ℝ u x‖ ^ p + |u x| ^ p) (Ω : Set E) :=
     hint (((hu.continuousOn_fderiv_of_isOpen hO le_rfl).norm.rpow_const fun _ _ ↦
       Or.inr hp0.le).add hwc)

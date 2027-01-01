@@ -89,12 +89,7 @@ private theorem norm_iteratedFDeriv_diag_le (j : ℕ) (φ : E → ℝ) (x : E) :
 theorem norm_taylorTerm_mul_le {lam : ℝ} (hlam : lam ≠ 0) (j : ℕ) (φ : E → ℝ) (x : E) :
     ‖iteratedFDeriv ℝ j φ 0 (fun _ ↦ x) * ‖x‖ ^ (-lam)‖ ≤
       ‖iteratedFDeriv ℝ j φ 0‖ * ‖x‖ ^ ((j : ℝ) - lam) := by
-  rw [norm_mul, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg x) _)]
-  obtain rfl | hx := eq_or_ne x 0
-  · rw [norm_zero, Real.zero_rpow (neg_ne_zero.mpr hlam), mul_zero]
-    positivity
-  · rw [sub_eq_add_neg, Real.rpow_add (norm_pos_iff.mpr hx), Real.rpow_natCast, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right (norm_iteratedFDeriv_diag_le j φ x) (by positivity)
+  exact norm_mul_norm_rpow_neg_le hlam (norm_nonneg _) (norm_iteratedFDeriv_diag_le j φ x)
 
 /-- `(fun x : E ↦ iteratedFDeriv ℝ j φ 0 (fun _ ↦ x) * ‖x‖ ^ (-lam))` is measurable. -/
 theorem continuous_taylorTerm_mul {lam : ℝ} (j : ℕ) (φ : E → ℝ) :
@@ -117,31 +112,19 @@ theorem integrableOn_taylorTerm_mul_compl (hd : 1 ≤ d) {lam : ℝ} {j : ℕ}
 theorem integrableOn_taylorTerm_mul_closedBall (hd : 1 ≤ d) {lam : ℝ} (hlam : lam ≠ 0) {j : ℕ}
     (hj : lam - d < j) (φ : E → ℝ) (a : ℝ) :
     IntegrableOn (fun x : E ↦ iteratedFDeriv ℝ j φ 0 (fun _ ↦ x) * ‖x‖ ^ (-lam))
-      (Metric.closedBall (0 : E) a) := by
-  have hker : IntegrableOn (fun x : E ↦ ‖x‖ ^ ((j : ℝ) - lam)) (Metric.closedBall (0 : E) a) :=
-    (integrableOn_norm_rpow_ball hd (by linarith) (a + 1)).mono_set
-      (Metric.closedBall_subset_ball (lt_add_one a))
-  exact Integrable.mono' (hker.const_mul ‖iteratedFDeriv ℝ j φ 0‖)
-    (continuous_taylorTerm_mul j φ).aestronglyMeasurable
-    (ae_of_all _ fun x ↦ norm_taylorTerm_mul_le hlam j φ x)
+      (Metric.closedBall (0 : E) a) :=
+  ((integrableOn_norm_rpow_closedBall hd (by linarith : -(d : ℝ) < j - lam) a).const_mul
+    ‖iteratedFDeriv ℝ j φ 0‖).mono' (continuous_taylorTerm_mul j φ).aestronglyMeasurable
+      (ae_of_all _ fun x ↦ norm_taylorTerm_mul_le hlam j φ x)
 
 /-- `D^jφ(0)[x,…,x] ‖x‖^{-λ}` is integrable on the annulus `{a < ‖x‖ ≤ b}` (`a > 0`). -/
 theorem integrableOn_taylorTerm_mul_annulus {lam : ℝ} (hlam : 0 ≤ lam) (j : ℕ) (φ : E → ℝ)
     {a b : ℝ} (ha : 0 < a) :
     IntegrableOn (fun x : E ↦ iteratedFDeriv ℝ j φ 0 (fun _ ↦ x) * ‖x‖ ^ (-lam))
-      (Metric.closedBall (0 : E) b \ Metric.closedBall (0 : E) a) := by
-  apply Measure.integrableOn_of_bounded (M := ‖iteratedFDeriv ℝ j φ 0‖ * |b| ^ j * a ^ (-lam))
-  · exact (lt_of_le_of_lt (measure_mono sdiff_subset) measure_closedBall_lt_top).ne
-  · exact (continuous_taylorTerm_mul j φ).aestronglyMeasurable
-  · refine ae_restrict_of_forall_mem (measurableSet_closedBall.diff measurableSet_closedBall)
-      fun x hx ↦ ?_
-    have hxb : ‖x‖ ≤ b := by simpa using hx.1
-    have hxa : a < ‖x‖ := by simpa using hx.2
-    rw [norm_mul, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg x) _)]
-    refine mul_le_mul ((norm_iteratedFDeriv_diag_le j φ x).trans ?_)
-      (Real.rpow_le_rpow_of_nonpos ha hxa.le (by linarith)) (by positivity) (by positivity)
-    gcongr
-    exact hxb.trans (le_abs_self b)
+      (Metric.closedBall (0 : E) b \ Metric.closedBall (0 : E) a) :=
+  have _ := hlam -- not needed
+  integrableOn_mul_norm_rpow_inter_compl ((iteratedFDeriv ℝ j φ 0).coe_continuous.comp
+    (continuous_pi fun _ ↦ continuous_id)) (-lam) (isCompact_closedBall 0 b) ha
 
 /-- `P^k_φ ‖x‖^{-λ}` as a finite sum of Taylor terms. -/
 theorem taylorPoly_mul_eq_sum {lam : ℝ} (k : ℕ) (φ : E → ℝ) :
@@ -157,11 +140,8 @@ theorem integrableOn_taylorPoly_mul_compl (hd : 1 ≤ d) {lam : ℝ} {k : ℕ}
     (hk : (k : ℝ) < lam - d) (φ : E → ℝ) {a : ℝ} (ha : 0 < a) :
     IntegrableOn (fun x : E ↦ taylorPoly k φ x * ‖x‖ ^ (-lam)) (Metric.closedBall (0 : E) a)ᶜ := by
   rw [taylorPoly_mul_eq_sum]
-  refine integrable_finsetSum _ fun j hj ↦ ?_
-  have hj' : (j : ℝ) < lam - d := by
-    have : (j : ℝ) ≤ k := by exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-    linarith
-  exact (integrableOn_taylorTerm_mul_compl hd hj' φ ha).const_mul _
+  exact integrable_finsetSum _ fun j hj ↦ (integrableOn_taylorTerm_mul_compl hd (lt_of_le_of_lt
+    (by exact_mod_cast Finset.mem_range_succ_iff.1 hj) hk) φ ha).const_mul _
 
 /-! ## The global extension `F` -/
 
@@ -251,9 +231,8 @@ theorem abs_setIntegral_taylorPoly_mul_compl_le (hd : 1 ≤ d) {lam : ℝ} (hlam
       (∑ j ∈ Finset.range (k + 1), ((j.factorial : ℝ)⁻¹ *
         ∫ x in (Metric.closedBall (0 : E) a)ᶜ, ‖x‖ ^ ((j : ℝ) - lam))) * M₁ := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hjlt : ∀ j ∈ Finset.range (k + 1), (j : ℝ) < lam - d := fun j hj ↦ by
-    have : (j : ℝ) ≤ k := by exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-    linarith
+  have hjlt : ∀ j ∈ Finset.range (k + 1), (j : ℝ) < lam - d := fun j hj ↦
+    lt_of_le_of_lt (by exact_mod_cast Finset.mem_range_succ_iff.1 hj) hk2
   rw [taylorPoly_mul_eq_sum, integral_finsetSum _ fun j hj ↦
     ((integrableOn_taylorTerm_mul_compl hd (hjlt j hj) φ ha).const_mul _), Finset.sum_mul]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j hj ↦ ?_)
@@ -263,7 +242,7 @@ theorem abs_setIntegral_taylorPoly_mul_compl_le (hd : 1 ≤ d) {lam : ℝ} (hlam
     (by linarith [hjlt j hj]) ha).const_mul ‖iteratedFDeriv ℝ j φ 0‖) (ae_of_all _ fun x ↦
       norm_taylorTerm_mul_le (show (0 : ℝ) < lam by linarith).ne' j φ x)).trans ?_
   rw [integral_const_mul, mul_comm]
-  exact mul_le_mul_of_nonneg_left (hM₁ j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)))
+  exact mul_le_mul_of_nonneg_left (hM₁ j (Finset.mem_range_succ_iff.1 hj))
     (integral_nonneg fun x ↦ by positivity)
 
 /-- **Continuity estimate for `F`**: with `‖D^{k+1}φ‖ ≤ M`, `|φ| ≤ M₀` and `‖D^jφ(0)‖ ≤ M₁`

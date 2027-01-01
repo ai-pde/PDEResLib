@@ -267,10 +267,8 @@ lemma intervalIntegrable_forcing_integrand {t : ℝ} (ht : t ∈ Icc 0 T) :
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le ht.1]
   refine Integrable.mono'
     (hfi.mono_set (Ioc_subset_Icc_self.trans (Icc_subset_Icc le_rfl ht.2))).norm
-    (aestronglyMeasurable_forcing_integrand S hSc hfi ht) (ae_of_all _ fun s ↦ ?_)
-  calc ‖S (t - s) (f s)‖ ≤ ‖S (t - s)‖ * ‖f s‖ := ContinuousLinearMap.le_opNorm _ _
-    _ ≤ 1 * ‖f s‖ := mul_le_mul_of_nonneg_right (hS _) (norm_nonneg _)
-    _ = ‖f s‖ := one_mul _
+    (aestronglyMeasurable_forcing_integrand S hSc hfi ht) (ae_of_all _ fun s ↦
+      ((S (t - s)).le_of_opNorm_le (hS _) _).trans_eq (one_mul _))
 
 include hSc hS hfi in
 /-- **Continuity of the Duhamel forcing term**: for `f ∈ L¹(0,T; X)` and a strongly continuous

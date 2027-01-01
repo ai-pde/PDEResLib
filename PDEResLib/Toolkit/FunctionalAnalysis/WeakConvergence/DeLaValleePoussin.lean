@@ -72,12 +72,17 @@ def vpFunction (C : ℕ → ℝ) (t : ℝ) : ℝ := ∑' k, max (t - C k) 0
 
 variable {C : ℕ → ℝ}
 
+/-- For `t ≤ n` the terms from the `n`-th on vanish. -/
+private theorem max_sub_eq_zero (hC : ∀ k : ℕ, (k : ℝ) ≤ C k) {t : ℝ} {n : ℕ} (ht : t ≤ n) {k : ℕ}
+    (hk : k ∉ Finset.range n) : max (t - C k) 0 = 0 :=
+  max_eq_right <| by
+    have h1 : (n : ℝ) ≤ k := by exact_mod_cast not_lt.1 (Finset.mem_range.not.1 hk)
+    linarith [hC k]
+
 /-- For `t ≤ n` only the first `n` terms contribute. -/
 theorem vpFunction_eq_sum (hC : ∀ k : ℕ, (k : ℝ) ≤ C k) {t : ℝ} {n : ℕ} (ht : t ≤ n) :
     vpFunction C t = ∑ k ∈ Finset.range n, max (t - C k) 0 :=
-  tsum_eq_sum fun k hk ↦ max_eq_right <| by
-    have h1 : (n : ℝ) ≤ k := by exact_mod_cast not_lt.1 (Finset.mem_range.not.1 hk)
-    linarith [hC k]
+  tsum_eq_sum fun _ ↦ max_sub_eq_zero hC ht
 
 /-- The function `Φ` is nonnegative. -/
 theorem vpFunction_nonneg (t : ℝ) : 0 ≤ vpFunction C t := tsum_nonneg fun _ ↦ le_max_right _ _
@@ -93,40 +98,31 @@ theorem monotone_vpFunction (hC : ∀ k : ℕ, (k : ℝ) ≤ C k) : Monotone (vp
 theorem convexOn_vpFunction (hC : ∀ k : ℕ, (k : ℝ) ≤ C k) : ConvexOn ℝ univ (vpFunction C) := by
   refine ⟨convex_univ, fun s _ t _ a b ha hb hab ↦ ?_⟩
   obtain ⟨n, hn⟩ := exists_nat_ge (max (max s t) (a • s + b • t))
-  rw [vpFunction_eq_sum hC ((le_max_right _ _).trans hn),
-    vpFunction_eq_sum hC ((le_max_left s t).trans ((le_max_left _ _).trans hn)),
-    vpFunction_eq_sum hC ((le_max_right s t).trans ((le_max_left _ _).trans hn)),
-    Finset.smul_sum, Finset.smul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_le_sum fun k _ ↦ ?_
-  simp only [smul_eq_mul]
-  refine max_le ?_ (by positivity)
-  have h1 := mul_le_mul_of_nonneg_left (le_max_left (s - C k) 0) ha
-  have h2 := mul_le_mul_of_nonneg_left (le_max_left (t - C k) 0) hb
-  have h3 : a * s + b * t - C k = a * (s - C k) + b * (t - C k) := by
-    linear_combination (C k) * hab
-  linarith
+  obtain ⟨⟨hs, ht⟩, hst⟩ := by simpa only [max_le_iff] using hn
+  simp only [vpFunction_eq_sum hC hst, vpFunction_eq_sum hC hs, vpFunction_eq_sum hC ht,
+    Finset.smul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun k _ ↦ (((convexOn_id convex_univ).sub
+    (concaveOn_const (C k) convex_univ)).sup (convexOn_const 0 convex_univ)).2 (mem_univ s)
+      (mem_univ t) ha hb hab
 
 /-- The function `Φ` grows faster than every linear function. -/
 theorem tendsto_vpFunction_div (hC : ∀ k : ℕ, (k : ℝ) ≤ C k) :
     Tendsto (fun t ↦ vpFunction C t / t) atTop atTop := by
   refine tendsto_atTop.2 fun K ↦ ?_
   obtain ⟨n, hn⟩ := exists_nat_ge (2 * K)
-  filter_upwards [eventually_ge_atTop (2 * ∑ k ∈ Finset.range n, |C k| + 1)] with t ht
-  have hS : 0 ≤ ∑ k ∈ Finset.range n, |C k| := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
-  have ht0 : 0 < t := by linarith
+  filter_upwards [eventually_gt_atTop 0, (Filter.eventually_all_finset (Finset.range n)).2
+    fun k _ ↦ eventually_ge_atTop (2 * C k)] with t ht0 ht
   rw [le_div_iff₀ ht0]
   obtain ⟨m, hm⟩ := exists_nat_ge (max t n)
   have hnm : n ≤ m := by exact_mod_cast (le_max_right _ _).trans hm
   rw [vpFunction_eq_sum hC ((le_max_left _ _).trans hm)]
-  have h1 : ∑ k ∈ Finset.range n, (t / 2) ≤ ∑ k ∈ Finset.range n, max (t - C k) 0 := by
-    refine Finset.sum_le_sum fun k hk ↦ le_trans ?_ (le_max_left _ _)
-    have h2 : |C k| ≤ ∑ k ∈ Finset.range n, |C k| :=
-      Finset.single_le_sum (f := fun k ↦ |C k|) (fun _ _ ↦ abs_nonneg _) hk
-    linarith [le_abs_self (C k)]
-  have h3 : ∑ k ∈ Finset.range n, max (t - C k) 0 ≤ ∑ k ∈ Finset.range m, max (t - C k) 0 :=
-    Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hnm) fun _ _ _ ↦ le_max_right _ _
-  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at h1
-  nlinarith
+  calc K * t ≤ ∑ k ∈ Finset.range n, t / 2 := by
+        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+        nlinarith
+    _ ≤ ∑ k ∈ Finset.range n, max (t - C k) 0 :=
+        Finset.sum_le_sum fun k hk ↦ le_max_of_le_left (by linarith [ht k hk])
+    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hnm)
+        fun _ _ _ ↦ le_max_right _ _
 
 /-- **Uniformly integrable families have superlinear bounds**: there is a nonnegative convex
 increasing function `Φ` with `Φ(t) / t → ∞` and `∫ Φ(|fᵢ|) ≤ 2` for all `i`. -/
@@ -144,9 +140,7 @@ theorem exists_superlinear_of_unifIntegrable (hf : UniformIntegrable f 1 μ) :
   have h1 (t : ℝ) : ENNReal.ofReal (vpFunction C t) = ∑' k, ENNReal.ofReal (max (t - C k) 0) := by
     obtain ⟨n, hn⟩ := exists_nat_ge t
     rw [vpFunction_eq_sum hC hn, ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ le_max_right _ _]
-    refine (tsum_eq_sum fun k hk ↦ ?_).symm
-    have h2 : (n : ℝ) ≤ k := by exact_mod_cast not_lt.1 (Finset.mem_range.not.1 hk)
-    rw [max_eq_right (by linarith [hC k]), ENNReal.ofReal_zero]
+    exact (tsum_eq_sum fun k hk ↦ by rw [max_sub_eq_zero hC hn hk, ENNReal.ofReal_zero]).symm
   simp only [h1]
   rw [lintegral_tsum fun k ↦ ((((hfm i).norm.aemeasurable.sub_const _).max
     aemeasurable_const).ennreal_ofReal)]
@@ -156,15 +150,13 @@ theorem exists_superlinear_of_unifIntegrable (hf : UniformIntegrable f 1 μ) :
           nullMeasurableSet_le aemeasurable_const (hfm i).nnNorm.aemeasurable
         rw [eLpNorm_one_eq_lintegral_eNorm ((hfm i).indicator₀ hA)]
         refine lintegral_mono fun x ↦ ?_
+        rw [← ofReal_norm]
+        refine ENNReal.ofReal_le_ofReal (max_le ?_ (norm_nonneg _))
         by_cases hx : C₀ k ≤ ‖f i x‖₊
-        · rw [indicator_of_mem (by exact hx), ← ofReal_norm]
-          refine ENNReal.ofReal_le_ofReal (max_le ?_ (norm_nonneg _))
-          have h3 : (0 : ℝ) ≤ C k := (Nat.cast_nonneg k).trans (hC k)
-          linarith
-        · have h4 : ‖f i x‖ ≤ C₀ k := (not_le.1 hx).le
-          have h3 : ‖f i x‖ ≤ C k := h4.trans (le_max_left _ _)
-          rw [max_eq_right (by linarith), ENNReal.ofReal_zero]
-          exact zero_le
+        · rw [indicator_of_mem (by exact hx)]
+          linarith [hC k, Nat.cast_nonneg (α := ℝ) k]
+        · rw [indicator_of_notMem (by exact hx), norm_zero, sub_nonpos]
+          exact le_max_of_le_left (not_le.1 hx).le
     _ = 2 := by rw [ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv]
 
 /-- **The de la Vallée-Poussin criterion** on a finite measure space: a family of functions is

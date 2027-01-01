@@ -48,11 +48,10 @@ theorem WeakTendsto.tendsto_inner_of_tendsto {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] {x y : ℕ → H} {x₀ y₀ : H} (hx : WeakTendsto x x₀)
     (hy : Tendsto y atTop (𝓝 y₀)) : Tendsto (fun k ↦ ⟪x k, y k⟫) atTop (𝓝 ⟪x₀, y₀⟫) := by
   obtain ⟨M, hM⟩ := hx.exists_norm_le
-  have h0 : Tendsto (fun k ↦ ⟪x k, y k - y₀⟫) atTop (𝓝 0) := by
-    refine squeeze_zero_norm (a := fun k ↦ M * ‖y k - y₀‖) (fun k ↦ ?_) ?_
-    · exact (norm_inner_le_norm _ _).trans
-        (mul_le_mul_of_nonneg_right (hM k) (norm_nonneg _))
-    · simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hy).const_mul M
+  have h0 : Tendsto (fun k ↦ ⟪x k, y k - y₀⟫) atTop (𝓝 0) :=
+    squeeze_zero_norm (fun k ↦ (norm_inner_le_norm _ _).trans
+      (mul_le_mul_of_nonneg_right (hM k) (norm_nonneg _)))
+      (by simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hy).const_mul M)
   simpa [inner_sub_right] using h0.add (hx.tendsto_inner y₀)
 
 /-- A weakly convergent sequence in a relatively compact set converges in norm. -/

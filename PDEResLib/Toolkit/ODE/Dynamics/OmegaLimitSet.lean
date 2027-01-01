@@ -127,39 +127,22 @@ theorem omegaLimitSet_spiral {γ : ℝ → ℝ × ℝ} {lam : ℝ → ℝ} {ω x
   · -- uniform rotation: every point of the circle is a subsequential limit
     intro q hq
     simp only [mem_ofPred_eq] at hq
-    set r₀ := Real.sqrt (x₀ ^ 2 + y₀ ^ 2) with hr₀
+    set r₀ := Real.sqrt (x₀ ^ 2 + y₀ ^ 2)
     have hr₀pos : 0 < r₀ := Real.sqrt_pos.2 h0
     have hr₀sq : r₀ ^ 2 = x₀ ^ 2 + y₀ ^ 2 := Real.sq_sqrt h0.le
     obtain ⟨θ₀, hcθ, hsθ⟩ := Real.exists_cos_eq_and_sin_eq (a := x₀ / r₀) (b := y₀ / r₀)
       (by field_simp; linarith)
-    set R := L * r₀ with hR
-    have hRpos : 0 < R := mul_pos hL hr₀pos
-    have hRsq : R ^ 2 = L ^ 2 * (x₀ ^ 2 + y₀ ^ 2) := by rw [hR, mul_pow, hr₀sq]
-    obtain ⟨φ, hcφ, hsφ⟩ := Real.exists_cos_eq_and_sin_eq (a := q.1 / R) (b := q.2 / R)
-      (by field_simp; linarith)
+    obtain ⟨φ, hcφ, hsφ⟩ := Real.exists_cos_eq_and_sin_eq (a := q.1 / (L * r₀))
+      (b := q.2 / (L * r₀)) (by field_simp; rw [hr₀sq, hq])
     obtain ⟨τ, hτ, hτcs⟩ := exists_tendsto_atTop_cos_sin_eq hω θ₀ φ
     refine ⟨τ, hτ, ?_⟩
-    have hx₀ : x₀ = r₀ * Real.cos θ₀ := by rw [hcθ]; field_simp
-    have hy₀ : y₀ = r₀ * Real.sin θ₀ := by rw [hsθ]; field_simp
-    have hval : ∀ j, 0 ≤ τ j →
-        γ (τ j) = (lam (τ j) * (r₀ * Real.cos φ), lam (τ j) * (r₀ * Real.sin φ)) := by
-      intro j hj
-      rw [hγ _ hj]
-      obtain ⟨hc, hs⟩ := hτcs j
-      rw [Real.cos_sub] at hc
-      rw [Real.sin_sub] at hs
-      rw [← hc, ← hs, hx₀, hy₀]
-      ext <;> simp only <;> ring
-    have hlim : Tendsto (fun j ↦ (lam (τ j) * (r₀ * Real.cos φ), lam (τ j) * (r₀ * Real.sin φ)))
-        atTop (𝓝 (L * (r₀ * Real.cos φ), L * (r₀ * Real.sin φ))) :=
-      ((hlam.comp hτ).mul_const _).prodMk_nhds ((hlam.comp hτ).mul_const _)
-    have hqeq : q = (L * (r₀ * Real.cos φ), L * (r₀ * Real.sin φ)) := by
-      ext
-      · simp only; rw [hcφ, hR]; field_simp
-      · simp only; rw [hsφ, hR]; field_simp
-    rw [hqeq]
-    refine hlim.congr' ?_
+    have hq' : q = (L * (r₀ * Real.cos φ), L * (r₀ * Real.sin φ)) := by
+      ext <;> simp only [hcφ, hsφ] <;> field_simp
+    rw [hq']
+    refine (((hlam.comp hτ).mul_const _).prodMk_nhds ((hlam.comp hτ).mul_const _)).congr' ?_
     filter_upwards [hτ.eventually_ge_atTop 0] with j hj
-    exact (hval j hj).symm
+    rw [hγ _ hj, ← (hτcs j).1, ← (hτcs j).2, Real.cos_sub, Real.sin_sub, hcθ, hsθ]
+    ext <;> simp only [Function.comp_apply] <;> field_simp
+    ring
 
 end ODE

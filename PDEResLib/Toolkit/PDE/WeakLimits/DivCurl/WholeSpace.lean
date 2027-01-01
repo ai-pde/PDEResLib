@@ -169,6 +169,13 @@ end Schwartz
 
 namespace H1Neg
 
+/-- The `L²` inner product of real functions as an integral of a product, after a change of the
+first factor on a null set. -/
+private theorem integral_inner_eq_integral_mul {α : Type*} [MeasurableSpace α] {ν : Measure α}
+    {f g h : α → ℝ} (hf : f =ᵐ[ν] g) : ∫ x, ⟪f x, h x⟫ ∂ν = ∫ x, g x * h x ∂ν :=
+  integral_congr_ae (hf.mono fun x hx ↦ by
+    simp only [hx, RCLike.inner_apply, conj_trivial, mul_comm])
+
 variable {μ : Measure E} [μ.IsAddHaarMeasure]
 
 /-- The Riesz representative in `H¹(E)` of `s - Δs`, `s ∈ 𝓢(E)`, is `s`:
@@ -181,10 +188,8 @@ theorem inner_schwartzToH1 (s : 𝓢(E, ℝ)) (v : H1Zero μ (⊤ : Opens E) ℝ
   set Z : WkpSpace μ (⊤ : Opens E) 2 1 ℝ := (schwartzToH1 μ s).val
   have hint (r : 𝓢(E, ℝ)) : Integrable (fun x ↦ r x * V x) (μ.restrict (⊤ : Opens E)) :=
     (memLp_schwartz_top r).integrable_mul V.memWkp.memLp
-  have h0 : ⟪Z.toLp, V.toLp⟫ = ∫ x in (⊤ : Opens E), s x * V x ∂μ := by
-    refine integral_congr_ae ?_
-    filter_upwards [coeFn_schwartzToH1 (μ := μ) s] with x hx
-    rw [hx, RCLike.inner_apply, conj_trivial, mul_comm]
+  have h0 : ⟪Z.toLp, V.toLp⟫ = ∫ x in (⊤ : Opens E), s x * V x ∂μ :=
+    integral_inner_eq_integral_mul (coeFn_schwartzToH1 s)
   have h1 (i) : ⟪(FrobeniusMultilinear.applyCLM fun _ : Fin 1 ↦ b i).compLp (Z.derivLp 1 le_rfl),
       (FrobeniusMultilinear.applyCLM fun _ : Fin 1 ↦ b i).compLp (V.derivLp 1 le_rfl)⟫ =
         -∫ x in (⊤ : Opens E), (∂_{b i} (∂_{b i} s : 𝓢(E, ℝ)) : 𝓢(E, ℝ)) x * V x ∂μ := by
@@ -219,23 +224,17 @@ theorem riesz_schwartzToH1 (s : 𝓢(E, ℝ)) :
       HkNeg.ofLp μ (⊤ : Opens E) 1 ℝ (schwartzToL2 μ (s - Δ s)) := by
   ext v
   rw [HkZero.riesz_apply, inner_schwartzToH1, HkNeg.ofLp_apply_eq_integral]
-  refine integral_congr_ae ?_
-  filter_upwards [coeFn_schwartzToL2 (μ := μ) (s - Δ s)] with x hx
-  rw [hx, RCLike.inner_apply, conj_trivial, mul_comm]
+  exact (integral_inner_eq_integral_mul (coeFn_schwartzToL2 _)).symm
 
 /-- The distributional derivative of a Schwartz function is its classical derivative. -/
 theorem lineDeriv_schwartzToL2 (a : E) (g : 𝓢(E, ℝ)) :
     lineDeriv μ (⊤ : Opens E) ℝ a (schwartzToL2 μ g) =
       HkNeg.ofLp μ (⊤ : Opens E) 1 ℝ (schwartzToL2 μ (∂_{a} g)) := by
   ext v
-  rw [lineDeriv_apply, HkNeg.ofLp_apply_eq_integral, neg_eq_iff_eq_neg]
-  refine Eq.trans ?_ ((integral_schwartz_mul_weakFDeriv g a v).trans (congrArg _ ?_))
-  · refine integral_congr_ae ?_
-    filter_upwards [coeFn_schwartzToL2 (μ := μ) g] with x hx
-    rw [hx, RCLike.inner_apply, conj_trivial, mul_comm]
-  · refine integral_congr_ae ?_
-    filter_upwards [coeFn_schwartzToL2 (μ := μ) (∂_{a} g)] with x hx
-    rw [hx, RCLike.inner_apply, conj_trivial, mul_comm]
+  rw [lineDeriv_apply, HkNeg.ofLp_apply_eq_integral,
+    integral_inner_eq_integral_mul (coeFn_schwartzToL2 g),
+    integral_inner_eq_integral_mul (coeFn_schwartzToL2 _), integral_schwartz_mul_weakFDeriv,
+    neg_neg]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- Second derivatives of a Schwartz function commute. -/

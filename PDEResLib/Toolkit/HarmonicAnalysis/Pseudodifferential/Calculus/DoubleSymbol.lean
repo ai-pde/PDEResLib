@@ -196,12 +196,11 @@ theorem comp_smul_snd (hA : IsDoubleSymbol m A) : IsDoubleSymbol m
     (ContinuousLinearMap.id ℝ (E × E)).prodMap
       ((ContinuousLinearMap.id ℝ E).prodMap (t • ContinuousLinearMap.id ℝ E))
   have hL (t : ℝ) (z : (E × E) × (E × E)) : L t z = (z.1, (z.2.1, t • z.2.2)) := rfl
+  have h0 (t : Set.Icc (0 : ℝ) 1) (x : E) : ‖(t : ℝ) • x‖ ≤ ‖x‖ := by
+    rw [norm_smul, Real.norm_of_nonneg t.2.1]
+    exact mul_le_of_le_one_left (norm_nonneg _) t.2.2
   have hq (t : Set.Icc (0 : ℝ) 1) (q : E × E) :
-      pairBracket (q.1, (t : ℝ) • q.2) ≤ pairBracket q := by
-    refine abs_le_of_sq_le_sq' ?_ (pairBracket_pos _).le |>.2
-    rw [pairBracket_sq, pairBracket_sq, norm_smul, Real.norm_of_nonneg t.property.1, mul_pow]
-    have h1 : (t : ℝ) ^ 2 ≤ 1 := pow_le_one₀ t.property.1 t.property.2
-    nlinarith [sq_nonneg ‖q.2‖]
+      pairBracket (q.1, (t : ℝ) • q.2) ≤ pairBracket q := pairBracket_mono le_rfl (h0 t _)
   refine ⟨M, hM, (h.reindex Prod.fst).comp_clm (doubleWeight_nonneg m M)
     (fun k : ι × Set.Icc (0 : ℝ) 1 ↦ L k.2) (A := 1) (fun k z ↦ ?_) zero_le_one fun k z v ↦ ?_⟩
   · have := bracket_rpow_nonneg z.1.2 m
@@ -214,14 +213,11 @@ theorem comp_smul_snd (hA : IsDoubleSymbol m A) : IsDoubleSymbol m
       simp only [gainFactor, hL]
       gcongr
       exact hq _ _
-    have h2 : ‖(k.2 : ℝ) • v.2.2‖ ≤ ‖v.2.2‖ := by
-      rw [norm_smul, Real.norm_of_nonneg k.2.property.1]
-      exact mul_le_of_le_one_left (norm_nonneg _) k.2.property.2
     have h3 := gainFactor_nonneg z
-    have h4 := gainFactor_nonneg (L k.2 z)
     rw [one_mul, doubleSeminorm_apply, doubleSeminorm_apply]
-    simp only [hL] at h1 h4 ⊢
+    simp only [hL] at h1 ⊢
     gcongr
+    exact h0 _ _
 
 /-- A double symbol as amplitudes in `(y, η)` that depend on the parameter `(x, ξ)`. -/
 theorem isParamAmplitude {A : (E × E) × (E × E) → H} (hA : IsDoubleSymbol m fun _ : Unit ↦ A) :
@@ -273,11 +269,8 @@ private theorem exists_norm_iteratedFDeriv_iteratedFDeriv_apply_le
         * ∏ l, pairBracket q * symbolSeminorm 1 0 k.2.1 (k.2.2 l)) := by
         have h3 : 0 ≤ C * (bracket k.2.1.2 ^ m * pairBracket q ^ M) :=
           mul_nonneg (zero_le_one.trans hC1) hw0
-        refine mul_le_mul_of_nonneg_left (mul_le_mul ?_ ?_ ?_ ?_) h3
-        · exact Finset.prod_le_prod₀ (fun l _ ↦ apply_nonneg _ _) fun l _ ↦ hu l
-        · exact Finset.prod_le_prod₀ (fun l _ ↦ apply_nonneg _ _) fun l _ ↦ hv l
-        · exact Finset.prod_nonneg fun l _ ↦ apply_nonneg _ _
-        · exact Finset.prod_nonneg fun l _ ↦ by positivity
+        gcongr with l _ l _
+        exacts [hu l, hv l]
     _ = _ := by
         simp only [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
           Fintype.card_fin]
@@ -324,12 +317,11 @@ theorem isDoubleSymbol_comp {a : ι → E × E → F} (ha : IsSymbolFamily 1 0 m
     + ((α • ContinuousLinearMap.id ℝ E).prodMap (β • ContinuousLinearMap.id ℝ E)).comp
       (ContinuousLinearMap.snd ℝ (E × E) (E × E))
   have hL (z : (E × E) × (E × E)) : L z = (z.1.1 + α • z.2.1, z.1.2 + β • z.2.2) := rfl
-  have hη (z : (E × E) × (E × E)) : bracket (β • z.2.2) ≤ pairBracket z.2 := by
-    refine le_trans ?_ (bracket_snd_le_pairBracket z.2)
-    refine abs_le_of_sq_le_sq' ?_ (bracket_pos _).le |>.2
-    rw [bracket_sq, bracket_sq, norm_smul]
-    have h1 : ‖β‖ * ‖z.2.2‖ ≤ ‖z.2.2‖ := mul_le_of_le_one_left (norm_nonneg _) hβ
-    gcongr
+  have h0 (x : E) : ‖β • x‖ ≤ ‖x‖ := by
+    rw [norm_smul]
+    exact mul_le_of_le_one_left (norm_nonneg _) hβ
+  have hη (z : (E × E) × (E × E)) : bracket (β • z.2.2) ≤ pairBracket z.2 :=
+    (bracket_snd_le_pairBracket (z.2.1, β • z.2.2)).trans (pairBracket_mono le_rfl (h0 _))
   have hgain (z : (E × E) × (E × E)) : (bracket (L z).2)⁻¹ ≤ 2 * gainFactor z := by
     have h1 : (bracket (L z).2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_bracket _)
     have h2 := bracket_add_rpow_le z.1.2 (β • z.2.2) (-1)
@@ -357,11 +349,8 @@ theorem isDoubleSymbol_comp {a : ι → E × E → F} (ha : IsSymbolFamily 1 0 m
     simp only [hL v]
     have h1 : ‖v.1.1 + α • v.2.1‖ ≤ ‖v.1.1‖ + |α| * ‖v.2.1‖ :=
       (norm_add_le _ _).trans_eq (by rw [norm_smul, Real.norm_eq_abs])
-    have h2 : ‖v.1.2 + β • v.2.2‖ ≤ ‖v.1.2‖ + ‖v.2.2‖ := by
-      refine (norm_add_le _ _).trans ?_
-      rw [norm_smul]
-      gcongr
-      exact mul_le_of_le_one_left (norm_nonneg _) hβ
+    have h2 : ‖v.1.2 + β • v.2.2‖ ≤ ‖v.1.2‖ + ‖v.2.2‖ :=
+      (norm_add_le _ _).trans (by gcongr; exact h0 _)
     have h3 := gainFactor_nonneg z
     have h4 : (bracket (L z).2)⁻¹ * ‖v.1.2 + β • v.2.2‖
         ≤ 2 * gainFactor z * (‖v.1.2‖ + ‖v.2.2‖) := by

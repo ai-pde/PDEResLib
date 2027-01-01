@@ -61,10 +61,8 @@ theorem lt_vanishingExponent (hp : 0 < p) (hpn : p < n) (hq : q < sobolevConjuga
   have hpn' : (p : ℝ) < n := by exact_mod_cast hpn
   have hn : (0 : ℝ) < n := hp'.trans hpn'
   rw [coe_sobolevConjugate hpn.le, lt_div_iff₀ (sub_pos.2 hpn')] at hq
-  rw [vanishingExponent, ← sub_pos]
-  have e : (p : ℝ) + p * q / n - q = (n * p - q * (n - p)) / n := by field_simp; ring
-  rw [e]
-  exact div_pos (by linarith) hn
+  rw [vanishingExponent, ← sub_lt_iff_lt_add', lt_div_iff₀ hn]
+  linarith
 
 /-- `p₀ < p*` for `q < p*` (`0 < p < n`). -/
 theorem vanishingExponent_lt (hp : 0 < p) (hpn : p < n) (hq : q < sobolevConjugate n p) :

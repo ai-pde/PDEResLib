@@ -1,5 +1,5 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Integral
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 
 /-!
 # Marcinkiewicz interpolation between weak `(1,1)` and strong `(2,2)`
@@ -74,12 +74,9 @@ variable {T : (α → ℂ) → (α → ℂ)} {C₁ C₂ : ℝ} {f : α → ℂ}
 /-- If `a ≤ b + c` and `λ < a` then `λ/2 < b` or `λ/2 < c` (in `ℝ≥0∞`). -/
 theorem lt_half_or_lt_half {a b c : ℝ≥0∞} {l : ℝ} (hl : 0 < l) (hab : a ≤ b + c)
     (h : ENNReal.ofReal l < a) : ENNReal.ofReal (l / 2) < b ∨ ENNReal.ofReal (l / 2) < c := by
-  by_contra hcon
-  rw [not_or, not_lt, not_lt] at hcon
-  have : b + c ≤ ENNReal.ofReal l := by
-    calc b + c ≤ ENNReal.ofReal (l / 2) + ENNReal.ofReal (l / 2) := add_le_add hcon.1 hcon.2
-      _ = ENNReal.ofReal l := by rw [← ENNReal.ofReal_add (by positivity) (by positivity)]; ring_nf
-  exact absurd (h.trans_le hab) (not_lt.mpr this)
+  by_contra! hcon
+  refine (h.trans_le (hab.trans (add_le_add hcon.1 hcon.2))).ne ?_
+  rw [← ENNReal.ofReal_add (by positivity) (by positivity), add_halves]
 
 /-- **The splitting estimate**: for `λ > 0`,
 `μ{|Tf| > λ} ≤ 2C₁ λ⁻¹ ∫_{|f|>λ} |f| + 4C₂ λ⁻² ∫_{|f|≤λ} |f|²` (constants `C₁, C₂ ≥ 0`). -/
@@ -154,29 +151,15 @@ variable {p : ℝ}
 theorem lintegral_Ioo_rpow (hp : 1 < p) {u : ℝ} (hu : 0 ≤ u) :
     ∫⁻ t in Ioo (0 : ℝ) u, ENNReal.ofReal (t ^ (p - 2)) =
       ENNReal.ofReal (u ^ (p - 1) / (p - 1)) := by
-  have hp2 : -1 < p - 2 := by linarith
-  have hint : IntegrableOn (fun t : ℝ ↦ t ^ (p - 2)) (Ioo 0 u) :=
-    (intervalIntegrable_iff_integrableOn_Ioo_of_le hu).1
-      (intervalIntegral.intervalIntegrable_rpow' hp2)
-  rw [← ofReal_integral_eq_lintegral_ofReal hint
-      (ae_restrict_of_forall_mem measurableSet_Ioo fun t ht ↦ Real.rpow_nonneg ht.1.le _),
-    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hu,
-    integral_rpow (Or.inl hp2), Real.zero_rpow (by linarith), sub_zero,
-    show p - 2 + 1 = p - 1 by ring]
+  rcases hu.eq_or_lt with rfl | hu
+  · simp [Real.zero_rpow (show p - 1 ≠ 0 by linarith)]
+  · rw [PDEResLib.lintegral_Ioo_rpow (by linarith) hu, show p - 2 + 1 = p - 1 by ring]
 
 /-- `∫_u^∞ t^{p−3} dt = u^{p−2}/(2−p)` in `ℝ≥0∞` form (`p < 2`, `u > 0`). -/
 theorem lintegral_Ioi_rpow (hp : p < 2) {u : ℝ} (hu : 0 < u) :
     ∫⁻ t in Ioi u, ENNReal.ofReal (t ^ (p - 3)) = ENNReal.ofReal (u ^ (p - 2) / (2 - p)) := by
-  have hp3 : p - 3 < -1 := by linarith
-  rw [← ofReal_integral_eq_lintegral_ofReal (integrableOn_Ioi_rpow_of_lt hp3 hu)
-      (ae_restrict_of_forall_mem measurableSet_Ioi fun t ht ↦
-        Real.rpow_nonneg (hu.trans ht).le _),
-    integral_Ioi_rpow_of_lt hp3 hu, show p - 3 + 1 = p - 2 by ring]
-  congr 1
-  have : 2 - p ≠ 0 := by linarith
-  have : p - 2 ≠ 0 := by linarith
-  field_simp
-  ring
+  rw [PDEResLib.lintegral_Ioi_rpow (by linarith) hu, show p - 3 + 1 = p - 2 by ring, ← div_neg,
+    neg_sub]
 
 /-- The inner integral of the first (weak-type) term:
 `∫₀^∞ 𝟙_{t < u} u t^{p−2} dt = u^p/(p−1)` for `u ≥ 0`. -/

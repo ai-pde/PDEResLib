@@ -58,6 +58,21 @@ theorem hasSymbolBounds_clm {w : X → ℝ} {p : X → Seminorm ℝ X} (L : ι �
     have h3 : 0 ≤ ∏ j, p x (v j) := Finset.prod_nonneg fun j _ ↦ apply_nonneg _ _
     simpa using mul_nonneg (mul_nonneg hC (hw x)) h3
 
+/-- The derivatives `∂_{j J x} fᵢ(x)` along a linear vector field, where `J : X → Y` is bounded by
+`s ≥ 1` and `j : Y → X`, have the symbol bounds of `fᵢ` with the additional weight `s`. -/
+theorem HasSymbolBounds.fderiv_clm_apply {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    {w s : X → ℝ} {p : X → Seminorm ℝ X} {f : ι → X → F} (hf : HasSymbolBounds w p f)
+    (hw : ∀ x, 0 ≤ w x) (hs : ∀ x, 1 ≤ s x) (j : Y →L[ℝ] X) (J : X →L[ℝ] Y)
+    (hj : ∀ x u, p x (j u) ≤ ‖u‖) (hJ : ∀ x, ‖J x‖ ≤ s x) (hJp : ∀ x v, ‖J v‖ ≤ p x v) :
+    HasSymbolBounds (fun x ↦ w x * s x) p fun i x ↦ fderiv ℝ (f i) x (j (J x)) := by
+  have hs0 (x : X) : 0 ≤ s x := zero_le_one.trans (hs x)
+  have h1 := hf.fderiv_comp_clm hw j (s := fun _ ↦ 1) (fun _ ↦ zero_le_one) (by simpa using hj)
+  have h2 := hasSymbolBounds_clm (w := s) (p := p) (fun _ : ι ↦ J) zero_le_one hs0
+    (by simpa using fun _ ↦ hJ) fun _ x v ↦ by
+      rw [one_mul]
+      exact (hJp x v).trans (le_mul_of_one_le_left (apply_nonneg _ _) (hs x))
+  simpa using h1.bilinear (ContinuousLinearMap.id ℝ (Y →L[ℝ] F)) h2 (by simpa using hw) hs0
+
 /-- A smooth function with compact support satisfies symbol bounds with every continuous positive
 weight. -/
 theorem hasSymbolBounds_of_hasCompactSupport {A : X → F} (hA : ContDiff ℝ ∞ A)
@@ -111,6 +126,27 @@ private theorem hasSymbolBounds_one_add_norm_sq :
   simp only [← pow_two, h3] at h1
   exact h2.add h1
 
+/-- If `‖x‖ᵏ ‖Dᵢ(x)‖` is bounded uniformly in `i` and `x` for every `k`, then `‖Dᵢ(x)‖ ≤ C ⟨x⟩ʳ`
+for every real `r`. -/
+theorem exists_norm_le_bracket_rpow {E V : Type*} [NormedAddCommGroup E] [NormedAddCommGroup V]
+    {D : ι → E → V}
+    (h : ∀ k : ℕ, ∃ C : ℝ, ∀ i x, ‖x‖ ^ k * ‖D i x‖ ≤ C) (r : ℝ) :
+    ∃ C : ℝ, ∀ i x, ‖D i x‖ ≤ C * bracket x ^ r := by
+  obtain ⟨A, hA⟩ := h 0
+  obtain ⟨k, hk⟩ := exists_nat_ge (-r)
+  obtain ⟨B, hB⟩ := h k
+  refine ⟨2 ^ (k - 1) * (A + B), fun i x ↦ ?_⟩
+  have hx := bracket_pos x
+  have h1 : bracket x ^ (-r) ≤ 2 ^ (k - 1) * (1 + ‖x‖ ^ k) := by
+    refine (bracket_rpow_mono hk).trans ?_
+    rw [Real.rpow_natCast]
+    exact (pow_le_pow_left₀ hx.le (bracket_le_one_add x) k).trans
+      (by simpa using add_pow_le zero_le_one (norm_nonneg x) k)
+  rw [← div_le_iff₀ (bracket_rpow_pos x r), div_eq_inv_mul, ← Real.rpow_neg hx.le]
+  calc _ ≤ 2 ^ (k - 1) * (1 + ‖x‖ ^ k) * ‖D i x‖ := by gcongr
+    _ = 2 ^ (k - 1) * (‖x‖ ^ 0 * ‖D i x‖ + ‖x‖ ^ k * ‖D i x‖) := by ring
+    _ ≤ _ := by gcongr; exacts [hA i x, hB i x]
+
 /-- The function `⟨ξ⟩^m` has symbol bounds of weight `⟨ξ⟩^m` with respect to `⟨ξ⟩⁻¹ ‖v‖`: every
 derivative gains one power of `⟨ξ⟩`. -/
 theorem hasSymbolBounds_bracket_rpow (m : ℝ) :
@@ -129,17 +165,13 @@ theorem hasSymbolBounds_bracket_rpow (m : ℝ) :
   let f : E → ℝ := fun η ↦ (bracket ξ ^ 2)⁻¹ • (1 + ‖η‖ ^ 2)
   have hf0 : ContDiff ℝ ∞ fun η : E ↦ 1 + ‖η‖ ^ 2 := contDiff_const.add (contDiff_norm_sq ℝ)
   have hf : ContDiff ℝ ∞ f := hf0.const_smul _
-  have hfξ : f ξ = 1 := by
-    simp only [f, smul_eq_mul, ← bracket_sq]
-    exact inv_mul_cancel₀ (by positivity)
+  have hfξ : f ξ = 1 := by simp [f, ← bracket_sq, hξ.ne']
   have h1 : (fun η : E ↦ bracket η ^ m) = fun η ↦ bracket ξ ^ m • φ (f η) := by
     ext η
+    have h2 := (bracket_rpow_pos ξ m).ne'
     simp only [φ, f, smul_eq_mul]
     rw [Real.mul_rpow (by positivity) (by positivity), Real.inv_rpow (by positivity),
-      ← bracket_sq, ← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hξ.le,
-      ← Real.rpow_mul (bracket_pos η).le]
-    have h2 : ((2 : ℕ) : ℝ) * (m / 2) = m := by linarith
-    rw [h2, mul_inv_cancel_left₀ (bracket_rpow_pos ξ m).ne']
+      bracket_sq, ← bracket_rpow_eq, ← bracket_rpow_eq, mul_inv_cancel_left₀ h2]
   have hfpos (η : E) : f η ∈ Set.Ioi (0 : ℝ) := by
     simp only [f, smul_eq_mul, Set.mem_Ioi]
     positivity
@@ -162,6 +194,17 @@ theorem hasSymbolBounds_bracket_rpow (m : ℝ) :
 /-! ### Symbols -/
 
 variable {ρ δ m : ℝ}
+
+/-- For a continuous linear map `L`, the function `⟨Lx⟩ᵐ` belongs to the class with weight `⟨Lx⟩ᵐ`
+for the norm of `X`. -/
+theorem hasSymbolBounds_bracket_rpow_clm (m : ℝ) (L : X →L[ℝ] E) :
+    HasSymbolBounds (fun x ↦ bracket (L x) ^ m) (fun _ ↦ normSeminorm ℝ X)
+      fun (_ : ι) x ↦ bracket (L x) ^ m :=
+  ((hasSymbolBounds_bracket_rpow m).reindex fun _ : ι ↦ ()).comp_clm
+    (fun _ ↦ bracket_rpow_nonneg _ _) (fun _ ↦ L) (A := 1) (by simp) (norm_nonneg L) fun _ x v ↦ by
+      rw [bracketSeminorm_apply]
+      exact (mul_le_of_le_one_left (norm_nonneg _)
+        (inv_le_one_of_one_le₀ (one_le_bracket _))).trans (L.le_opNorm v)
 
 /-- Constants are symbols of order `0`. -/
 theorem isSymbol_const (c : F) : IsSymbol ρ δ 0 fun _ : E × E ↦ c :=
@@ -225,35 +268,21 @@ theorem isSymbol_prod_inner_smul {c : E → F} (hc : ContDiff ℝ ∞ c)
   simpa using h.bilinear (ContinuousLinearMap.lsmul ℝ ℝ)
     (isSymbol_of_bounded_iteratedFDeriv (ρ := 1) hc hb)
 
+/-- A Schwartz function belongs to the class with weight `⟨ξ⟩ᵐ` for the seminorms `⟨ξ⟩⁻¹ ‖v‖`, for
+every `m`. -/
+theorem _root_.SchwartzMap.hasSymbolBounds (f : 𝓢(E, F)) (m : ℝ) :
+    HasSymbolBounds (fun ξ : E ↦ bracket ξ ^ m) bracketSeminorm fun _ : Unit ↦ f := by
+  refine ⟨fun _ ↦ f.smooth _, fun n ↦ ?_⟩
+  obtain ⟨C, hC⟩ := exists_norm_le_bracket_rpow (D := fun _ : Unit ↦ iteratedFDeriv ℝ n f)
+    (fun k ↦ (f.decay k n).imp fun _ h _ ↦ h.2) (m - n)
+  refine ⟨C, fun _ ξ v ↦ (ContinuousMultilinearMap.le_of_opNorm_le (hC () ξ) v).trans_eq ?_⟩
+  simp only [bracketSeminorm_apply, Finset.prod_mul_distrib, bracket_rpow_sub_nat, mul_assoc,
+    Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+
 /-- **Schwartz functions of `ξ`** are symbols of every order. -/
 theorem _root_.SchwartzMap.isSymbol_snd (f : 𝓢(E, F)) (m : ℝ) :
-    IsSymbol 1 0 m fun z : E × E ↦ f z.2 := by
-  refine isSymbol_of_hasSymbolBounds_snd ⟨fun _ ↦ f.smooth _, fun n ↦ ?_⟩
-  let k := ⌈|m|⌉₊ + n
-  obtain ⟨C, hC⟩ : ∃ C, ∀ ξ, (1 + ‖ξ‖) ^ k * ‖iteratedFDeriv ℝ n f ξ‖ ≤ C :=
-    ⟨_, fun ξ ↦ SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (k, n)) le_rfl le_rfl f ξ⟩
-  refine ⟨C, fun _ ξ v ↦ ((iteratedFDeriv ℝ n f ξ).le_opNorm v).trans ?_⟩
-  have hξ := bracket_pos ξ
-  have h1 : bracket ξ ^ (-m) * bracket ξ ^ n ≤ (1 + ‖ξ‖) ^ k := by
-    calc bracket ξ ^ (-m) * bracket ξ ^ n ≤ bracket ξ ^ (⌈|m|⌉₊ : ℝ) * bracket ξ ^ n := by
-          exact mul_le_mul_of_nonneg_right (bracket_rpow_mono ((neg_le_abs m).trans
-            (Nat.le_ceil _))) (by positivity)
-      _ = bracket ξ ^ k := by rw [Real.rpow_natCast, ← pow_add]
-      _ ≤ (1 + ‖ξ‖) ^ k := by
-          gcongr
-          exact bracket_le_one_add ξ
-  have h2 : ‖iteratedFDeriv ℝ n f ξ‖ ≤ C * bracket ξ ^ m * ((bracket ξ)⁻¹) ^ n := by
-    have h3 : bracket ξ ^ (-m) * bracket ξ ^ n * ‖iteratedFDeriv ℝ n f ξ‖ ≤ C :=
-      (mul_le_mul_of_nonneg_right h1 (norm_nonneg _)).trans (hC ξ)
-    have h4 := bracket_rpow_pos ξ m
-    rw [Real.rpow_neg hξ.le] at h3
-    calc ‖iteratedFDeriv ℝ n f ξ‖ = ((bracket ξ ^ m)⁻¹ * bracket ξ ^ n
-          * ‖iteratedFDeriv ℝ n f ξ‖) * bracket ξ ^ m * ((bracket ξ)⁻¹) ^ n := by
-          rw [inv_pow]
-          field_simp
-      _ ≤ C * bracket ξ ^ m * ((bracket ξ)⁻¹) ^ n := by gcongr
-  calc _ ≤ C * bracket ξ ^ m * ((bracket ξ)⁻¹) ^ n * ∏ i, ‖v i‖ := by gcongr
-    _ = _ := by simp [bracketSeminorm_apply, Finset.prod_mul_distrib, mul_assoc]
+    IsSymbol 1 0 m fun z : E × E ↦ f z.2 :=
+  isSymbol_of_hasSymbolBounds_snd (f.hasSymbolBounds m)
 
 end Bracket
 

@@ -160,24 +160,17 @@ theorem norm_sq_compensator_add_norm_sq_eq (hS : S.IsClosed) (f : H) :
 /-- `‖A f‖ ≤ ½ ‖f‖`. -/
 theorem norm_compensator_apply_le (hS : S.IsClosed) (f : H) :
     ‖S.compensator f‖ ≤ 1 / 2 * ‖f‖ := by
-  have h := norm_sq_compensator_add_norm_sq_eq hS f
-  set y := S.compCompensator f
-  have hcs : RCLike.re ⟪f, y⟫_𝕜 ≤ ‖f‖ * ‖y‖ :=
-    (RCLike.re_le_norm _).trans (norm_inner_le_norm f y)
-  have : ‖S.compensator f‖ ^ 2 ≤ (1 / 2 * ‖f‖) ^ 2 := by
-    nlinarith [sq_nonneg (‖y‖ - ‖f‖ / 2)]
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 this
+  refine le_of_sq_le_sq ?_ (by positivity)
+  nlinarith [norm_sq_compensator_add_norm_sq_eq hS f, re_inner_le_norm (𝕜 := 𝕜) f
+    (S.compCompensator f), sq_nonneg (‖S.compCompensator f‖ - ‖f‖ / 2)]
 
 /-- `‖S A f‖ ≤ ‖f‖`. -/
 theorem norm_compCompensator_apply_le (hS : S.IsClosed) (f : H) :
     ‖S.compCompensator f‖ ≤ ‖f‖ := by
-  have h := norm_sq_compensator_add_norm_sq_eq hS f
-  set y := S.compCompensator f
-  have hcs : RCLike.re ⟪f, y⟫_𝕜 ≤ ‖f‖ * ‖y‖ :=
-    (RCLike.re_le_norm _).trans (norm_inner_le_norm f y)
-  by_cases hy : ‖y‖ = 0
-  · rw [hy]; exact norm_nonneg f
-  · nlinarith [norm_nonneg y, lt_of_le_of_ne (norm_nonneg y) (Ne.symm hy)]
+  by_contra! hy
+  nlinarith [norm_sq_compensator_add_norm_sq_eq hS f, sq_nonneg ‖S.compensator f‖,
+    re_inner_le_norm (𝕜 := 𝕜) f (S.compCompensator f),
+    mul_pos (sub_pos.2 hy) ((norm_nonneg f).trans_lt hy)]
 
 /-- `‖A‖ ≤ ½`. -/
 theorem norm_compensator_le (hS : S.IsClosed) : ‖S.compensator‖ ≤ 1 / 2 :=

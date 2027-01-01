@@ -58,17 +58,9 @@ namespace PDEResLib
 theorem isOpen_setOf_forall_add_smul_mem {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     {U : Set E} (hU : IsOpen U) (h : E) :
     IsOpen {x : E | ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ U} := by
-  rw [Metric.isOpen_iff]
-  intro x hx
-  have hK : IsCompact ((fun t : ℝ ↦ x + t • h) '' Icc 0 1) :=
-    isCompact_Icc.image (by fun_prop)
-  obtain ⟨ε, hε, hsub⟩ := hK.exists_thickening_subset_open hU (by
-    rintro _ ⟨t, ht, rfl⟩
-    exact hx t ht)
-  refine ⟨ε, hε, fun y hy t ht ↦ hsub ?_⟩
-  rw [mem_thickening_iff]
-  refine ⟨x + t • h, ⟨t, ht, rfl⟩, ?_⟩
-  rwa [dist_eq_norm, add_sub_add_right_eq_sub, ← dist_eq_norm]
+  have hc : Continuous fun z : E × ℝ ↦ z.1 + z.2 • h := by fun_prop
+  exact isOpen_iff_eventually.2 fun x hx ↦ isCompact_Icc.eventually_forall_of_forall_eventually
+    fun t ht ↦ (hc.tendsto (x, t)).eventually (hU.mem_nhds (hx t ht))
 
 section General
 
@@ -202,13 +194,8 @@ theorem MemWkp.lintegral_sub_comp_add_rpow_le (hf : MemWkp μ Ω p 1 f) (hp1 : 1
     (AEStronglyMeasurable.comp_add_right_restrict Ω.isOpen.measurableSet
       hf.aestronglyMeasurable h1).sub
       (hf.aestronglyMeasurable.mono_measure (Measure.restrict_mono h0 le_rfl))
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hm,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hf.memLp_weakFDeriv le_rfl).aestronglyMeasurable]
-    at h₁
-  have h₂ := ENNReal.rpow_le_rpow h₁ hq0.le
-  rwa [← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne', ENNReal.rpow_one,
-    ENNReal.mul_rpow_of_nonneg _ _ hq0.le, ← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne',
-    ENNReal.rpow_one] at h₂
+  rwa [eLpNorm_le_iff_lintegral_rpow_le hm hp0 hp, ENNReal.mul_rpow_of_nonneg _ _ hq0.le,
+    eLpNorm_rpow_toReal_eq_lintegral hp0 hp (hf.memLp_weakFDeriv le_rfl).aestronglyMeasurable] at h₁
 
 /-- **The translation estimate for `H¹ = W^{1,2}`**: under the assumptions of
 `MemWkp.eLpNorm_sub_comp_add_le`, `∫_A ‖f (x + h) - f x‖² ≤ ‖h‖² ∫_Ω ‖Df‖²`. -/

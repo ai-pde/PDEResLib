@@ -30,14 +30,7 @@ theorem hasWeakLineDeriv_of_hasLineDerivAt {E F : Type*} [NormedAddCommGroup E] 
   have hf' : LocallyIntegrableOn f Ω μ := hf.locallyIntegrableOn Ω.isOpen.measurableSet
   have hg' : LocallyIntegrableOn g Ω μ := hg.locallyIntegrableOn Ω.isOpen.measurableSet
   refine ⟨hf', hg', fun φ ↦ ?_⟩
-  have h0 : ∀ x ∉ (Ω : Set E), φ x = 0 := fun x hx ↦
-    image_eq_zero_of_notMem_tsupport fun hx' ↦ hx (φ.tsupport_subset hx')
-  have h0' : ∀ x ∉ (Ω : Set E), fderiv ℝ φ x v = 0 := fun x hx ↦ by
-    rw [image_eq_zero_of_notMem_tsupport fun hx' ↦
-      hx (φ.tsupport_subset (tsupport_fderiv_subset ℝ hx'))]
-    rfl
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by rw [h0' x hx, zero_smul],
-    setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by rw [h0 x hx, zero_smul]]
+  rw [setIntegral_fderiv_testFunction_smul_eq_integral, setIntegral_testFunction_smul_eq_integral]
   have h1 := integral_bilinear_hasLineDerivAt_right_eq_neg_left_of_integrable
     (B := ContinuousLinearMap.lsmul ℝ ℝ) (integrable_fderiv_testFunction_smul φ v hf')
     (TestFunction.integrable_smul φ hg') (TestFunction.integrable_smul φ hf')

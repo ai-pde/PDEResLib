@@ -270,12 +270,9 @@ theorem conv_eq_fourierInv_mul (f g : Lp ℂ 2 (volume : Measure V)) (x : V) :
     refine integral_congr_ae ?_
     filter_upwards [Lp.coeFn_compMeasurePreserving f hτ] with y hy
     exact congrArg (· * g y) hy.symm
-  have hcongr {H₁ H₂ : V → ℂ} (h : H₁ =ᵐ[volume] H₂) : 𝓕⁻ H₁ x = 𝓕⁻ H₂ x := by
-    rw [Real.fourierInv_eq, Real.fourierInv_eq]
-    exact integral_congr_ae (h.mono fun v hv ↦ by simp only [hv])
   have h2 (f g : Lp ℂ 2 (volume : Measure V)) : 𝓕⁻ (fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x =
       𝓕⁻ (B.holderL volume 2 2 1 (𝓕 f) (𝓕 g) : V → ℂ) x :=
-    hcongr (B.coeFn_holder (𝓕 f) (𝓕 g)).symm
+    Real.fourierInv_congr_ae (B.coeFn_holder (𝓕 f) (𝓕 g)).symm x
   have hF : Continuous fun f : Lp ℂ 2 (volume : Measure V) ↦ (𝓕 f : Lp ℂ 2 volume) :=
     (Lp.fourierTransformₗᵢ V ℂ).continuous
   have hc₁ : Continuous fun q : Lp ℂ 2 (volume : Measure V) × Lp ℂ 2 (volume : Measure V) ↦
@@ -295,7 +292,7 @@ theorem conv_eq_fourierInv_mul (f g : Lp ℂ 2 (volume : Measure V)) (x : V) :
   simp only [SchwartzMap.toLpCLM_apply]
   rw [conv_congr_left (φ.coeFn_toLp two_ne_zero volume),
     conv_congr_right (ψ.coeFn_toLp two_ne_zero volume), conv_schwartz_eq]
-  exact hcongr ((coeFn_fourier_toLp φ).mul (coeFn_fourier_toLp ψ)).symm
+  exact Real.fourierInv_congr_ae ((coeFn_fourier_toLp φ).mul (coeFn_fourier_toLp ψ)).symm x
 
 /-- The approximation estimate: for `0 < ε ≤ 1`,
 `|(f ⋆ g)(x) − 𝓕⁻(𝓕₂f 𝓕₂g)(x)| ≤ ε (2‖f‖ + 2‖g‖ + 2)`. -/
@@ -327,10 +324,7 @@ theorem eLpNorm_fourierInv_eq_of_integrable {H : V → ℂ} (hH : Integrable H) 
     eLpNorm (𝓕⁻ H) 2 volume = eLpNorm H 2 volume := by
   by_cases hH2 : MemLp H 2
   · have h1 := FourierL2.coeFn_fourierInv_ae_eq (hH2.toLp H) (hH.congr hH2.coeFn_toLp.symm)
-    have h2 : 𝓕⁻ (hH2.toLp H : V → ℂ) = 𝓕⁻ H := funext fun w ↦ by
-      simp only [Real.fourierInv_eq]
-      exact integral_congr_ae (hH2.coeFn_toLp.mono fun v hv ↦ by simp only [hv])
-    rw [h2] at h1
+    rw [funext (Real.fourierInv_congr_ae hH2.coeFn_toLp)] at h1
     rw [← eLpNorm_congr_ae h1, ← Lp.eNorm_def, enorm_fourierInv_Lp, Lp.eNorm_def,
       eLpNorm_congr_ae hH2.coeFn_toLp]
   · have htop {F : V → ℂ} (h : ¬MemLp F 2) : eLpNorm F 2 volume = ⊤ :=

@@ -279,18 +279,20 @@ bound. -/
 theorem exists_bound_iteratedFDeriv {S : Set E}
     (h : ∀ i ≤ k, ∃ C, ∀ x ∈ S, ‖iteratedFDeriv ℝ i ψ x‖ ≤ C) :
     ∃ M, ∀ i ≤ k, ∀ x ∈ S, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M := by
-  induction k with
-  | zero =>
-    obtain ⟨C, hC⟩ := h 0 le_rfl
-    exact ⟨C, fun i hi x hx ↦ by obtain rfl : i = 0 := (by omega); exact hC x hx⟩
-  | succ k ih =>
-    obtain ⟨M, hM⟩ := ih fun i hi ↦ h i (by omega)
-    obtain ⟨C, hC⟩ := h (k + 1) le_rfl
-    refine ⟨max M C, fun i hi x hx ↦ ?_⟩
-    rcases Nat.lt_or_ge i (k + 1) with hik | hik
-    · exact (hM i (by omega) x hx).trans (le_max_left _ _)
-    · obtain rfl : i = k + 1 := by omega
-      exact (hC x hx).trans (le_max_right _ _)
+  choose! C hC using h
+  exact ⟨(Finset.range (k + 1)).sup' Finset.nonempty_range_add_one C, fun i hi x hx ↦
+    (hC i hi x hx).trans (Finset.le_sup' C (Finset.mem_range_succ_iff.2 hi))⟩
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F]
+  in
+/-- **Derivatives of compactly supported functions are bounded**: for `ψ ∈ C^k(E)` with compact
+support there is `M` with `‖D^i ψ(x)‖ ≤ M` for all `i ≤ k` and all `x`. -/
+theorem exists_bound_iteratedFDeriv_of_hasCompactSupport {ψ : E → ℝ} (hψ : ContDiff ℝ k ψ)
+    (hψc : HasCompactSupport ψ) : ∃ M : ℝ, ∀ i ≤ k, ∀ x, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M := by
+  obtain ⟨M, hM⟩ := exists_bound_iteratedFDeriv (ψ := ψ) (k := k) (S := univ) fun i hi ↦
+    ((hψ.continuous_iteratedFDeriv (by exact_mod_cast hi)).bounded_above_of_compact_support
+      (hψc.iteratedFDeriv i)).imp fun C hC x _ ↦ hC x
+  exact ⟨M, fun i hi x ↦ hM i hi x (mem_univ x)⟩
 
 /-- **Smooth multipliers on bounded domains**: for `Ω` bounded, `ψ ∈ C^k(E)` and
 `f ∈ W^{k,p}(Ω; F)`, `ψ • f ∈ W^{k,p}(Ω; F)`. -/
@@ -306,10 +308,7 @@ theorem MemWkp.contDiff_smul_of_isBounded (hΩ : Bornology.IsBounded (Ω : Set E
 theorem MemWkp.contDiff_smul_of_hasCompactSupport (hψ : ContDiff ℝ k ψ)
     (hψc : HasCompactSupport ψ) (hf : MemWkp μ Ω p k f) :
     MemWkp μ Ω p k (fun x ↦ ψ x • f x) := by
-  obtain ⟨M, hM⟩ := exists_bound_iteratedFDeriv (ψ := ψ) (k := k) (S := Set.univ) fun i hi ↦ by
-    obtain ⟨C, hC⟩ := (hψ.continuous_iteratedFDeriv (by exact_mod_cast hi))
-      |>.bounded_above_of_compact_support (hψc.iteratedFDeriv i)
-    exact ⟨C, fun x _ ↦ hC x⟩
-  exact hf.contDiffOn_smul hψ.contDiffOn fun i hi x _ ↦ hM i hi x (Set.mem_univ x)
+  obtain ⟨M, hM⟩ := exists_bound_iteratedFDeriv_of_hasCompactSupport hψ hψc
+  exact hf.contDiffOn_smul hψ.contDiffOn fun i hi x _ ↦ hM i hi x
 
 end PDEResLib

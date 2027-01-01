@@ -101,10 +101,8 @@ theorem inner_sub_inf_zero_inf_zero (v : Lp ℝ 2 ν) : ⟪v - v ⊓ 0, v ⊓ 0�
 theorem norm_inf_zero_sq_add_two_mul_inner_le (x y : Lp ℝ 2 ν) :
     ‖x ⊓ 0‖ ^ 2 + 2 * ⟪x ⊓ 0, y - x⟫ ≤ ‖y ⊓ 0‖ ^ 2 := by
   -- `y − x = (y ⊓ 0 − x ⊓ 0) + (y ⊔ 0 − x ⊔ 0)`
-  have hy : y = y ⊔ 0 + y ⊓ 0 := by rw [add_comm, inf_add_sup, add_zero]
-  have hx : x = x ⊔ 0 + x ⊓ 0 := by rw [add_comm, inf_add_sup, add_zero]
   have e : y - x = (y ⊓ 0 - x ⊓ 0) + (y ⊔ 0 - x ⊔ 0) := by
-    conv_lhs => rw [hy, hx]
+    rw [← sub_inf_zero y, ← sub_inf_zero x]
     abel
   have h2 : ⟪x ⊓ 0, y ⊔ 0⟫ ≤ 0 := inner_nonpos_of_nonpos_of_nonneg inf_le_right le_sup_right
   have h3 : ‖y ⊓ 0‖ ^ 2 = ‖(y ⊓ 0 - x ⊓ 0) + x ⊓ 0‖ ^ 2 := by rw [sub_add_cancel]
@@ -186,20 +184,13 @@ theorem IsViscousWeakSolution.sub {u₀' : H} {F' : ℝ → StrongDual ℝ W} {u
     P.IsViscousWeakSolution κ r (u₀' - u₀) (F' - F) (u' - u) := by
   intro h hh
   have hc : Continuous h := (differentiable_of_mem_backwardTests hh).continuous
-  have e : (∫ t in Ioo 0 P.T, (-⟪P.ι (u' t), P.ι (deriv h t)⟫ - P.skewForm (h t) (P.ι (u' t)) +
-      P.gardingForm t (P.incVW (u' t)) (h t) + κ * r (u' t) (h t))) -
-      ∫ t in Ioo 0 P.T, (-⟪P.ι (u t), P.ι (deriv h t)⟫ - P.skewForm (h t) (P.ι (u t)) +
-        P.gardingForm t (P.incVW (u t)) (h t) + κ * r (u t) (h t)) =
-      P.dataFunctional u₀' F' h - P.dataFunctional u₀ F h := by
-    rw [hsol' h hh, hsol h hh]
-  rw [← integral_sub (P.integrableOn_viscous_integrand hu' hh)
-    (P.integrableOn_viscous_integrand hu hh)] at e
   have hd : P.dataFunctional (u₀' - u₀) (F' - F) h =
       P.dataFunctional u₀' F' h - P.dataFunctional u₀ F h := by
     simp only [dataFunctional, Pi.sub_apply, sub_apply, inner_sub_left]
     rw [integral_sub (P.integrable_source hF' hc) (P.integrable_source hF hc)]
     ring
-  rw [hd, ← e]
+  rw [hd, ← hsol' h hh, ← hsol h hh, ← integral_sub (P.integrableOn_viscous_integrand hu' hh)
+    (P.integrableOn_viscous_integrand hu hh)]
   refine integral_congr_ae (Eventually.of_forall fun t ↦ ?_)
   simp only [Pi.sub_apply, map_sub, inner_sub_left, sub_apply]
   ring

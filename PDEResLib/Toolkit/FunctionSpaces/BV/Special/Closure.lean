@@ -104,10 +104,9 @@ private theorem setIntegral_finset (σ : Measure ℝ) [IsFiniteMeasure σ] (S : 
 /-- A subfamily of a uniformly integrable family is uniformly integrable. -/
 private theorem uniformIntegrable_comp {α β : Type*} [MeasurableSpace α] [NormedAddCommGroup β]
     {ν : Measure α} {f : ℕ → α → β} (hf : UniformIntegrable f 1 ν) (ns : ℕ → ℕ) :
-    UniformIntegrable (fun n ↦ f (ns n)) 1 ν := by
-  obtain ⟨h2, h3⟩ := hf
-  exact ⟨tendsto_nhds_bot_mono' h2 fun ε ↦ iSup_comp_le (fun i ↦ ⨆ (s : Set α) (_ : ν s ≤ ε),
-    eLpNorm (f i) 1 (ν.restrict s)) ns, (iSup_comp_le _ ns).trans_lt h3⟩
+    UniformIntegrable (fun n ↦ f (ns n)) 1 ν :=
+  ⟨hf.unifIntegrable.comp ns, (iSup_comp_le (fun n ↦ eLpNorm (f n) 1 ν) ns).trans_lt
+    hf.iSup_eLpNorm_lt⟩
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   {Ω : Opens ℝ} {u : ℝ → F}

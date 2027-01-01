@@ -165,13 +165,10 @@ theorem enorm_le_of_contDiffOn_of_convex [Nontrivial E] {Ω : Set E} (hΩ : IsOp
     · simp [hz]
   rw [mul_assoc, ← mul_add, ← ENNReal.div_eq_inv_mul,
     ENNReal.le_div_iff_mul_le (.inl hΩ0) (.inl hΩt)]
-  calc ‖ψ x‖ₑ * μ Ω = ∫⁻ _ in Ω, ‖ψ x‖ₑ ∂μ := (setLIntegral_const _ _).symm
-    _ ≤ ∫⁻ y in Ω, (‖ψ y‖ₑ + ‖ψ y - ψ x‖ₑ) ∂μ := lintegral_mono fun y ↦ by
-        simpa using eNorm_sub_le (a := ψ y) (b := ψ y - ψ x)
-    _ = ∫⁻ y in Ω, ‖ψ y‖ₑ ∂μ + ∫⁻ y in Ω, ‖ψ y - ψ x‖ₑ ∂μ := lintegral_add_left' hψm.eNorm _
-    _ ≤ _ := by
-        gcongr
-        exact (lintegral_enorm_sub_le_of_convex hΩ hΩc hψ hx (hΩD x hx)).trans (by gcongr)
+  rw [mul_comm]
+  refine (show _ ≤ _ by simpa using measure_mul_enorm_sub_le hψm 0 (ψ x)).trans ?_
+  gcongr
+  exact (lintegral_enorm_sub_le_of_convex hΩ hΩc hψ hx (hΩD x hx)).trans (by gcongr)
 
 /-- **`L^q` bound for `C¹` functions on bounded convex sets**: let `Ω` be a convex open set of
 diameter at most `D` and of positive measure, `ψ` a `C¹` function on `Ω`, and `1 ≤ p ≤ q`,

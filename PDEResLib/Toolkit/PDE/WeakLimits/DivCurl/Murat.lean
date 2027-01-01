@@ -182,22 +182,23 @@ theorem enorm_ofTest_le (φ : 𝓓(Ω, ℝ)) : ‖ofTest μ φ‖ₑ ≤
 /-- Test functions are dense in `H¹₀(Ω)`. -/
 theorem exists_norm_sub_ofTest_lt (v : H1Zero μ Ω ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ φ : 𝓓(Ω, ℝ), ‖v - ofTest μ φ‖ < ε := by
-  have h1 : (v : WkpSpace μ Ω 2 1 ℝ) ∈
-      closure (range (testFunctionToWkpSpace μ Ω 2 1 ℝ)) := by
-    have h2 : (WkpZero μ Ω 2 1 ℝ : Set (WkpSpace μ Ω 2 1 ℝ)) =
-        closure (range (testFunctionToWkpSpace μ Ω 2 1 ℝ)) := by
-      rw [WkpZero_eq_topologicalClosure, Submodule.topologicalClosure_coe, LinearMap.coe_range]
-    exact h2 ▸ v.property
-  obtain ⟨_, ⟨φ, rfl⟩, h⟩ := Metric.mem_closure_iff.1 h1 ε hε
+  have h1 (w) (hw : w ∈ WkpZero μ Ω 2 1 ℝ) :
+      w ∈ closure (range (testFunctionToWkpSpace μ Ω 2 1 ℝ)) := by
+    rwa [WkpZero_eq_topologicalClosure, ← SetLike.mem_coe, Submodule.topologicalClosure_coe,
+      LinearMap.coe_range] at hw
+  obtain ⟨_, ⟨φ, rfl⟩, h⟩ := Metric.mem_closure_iff.1 (h1 _ v.property) ε hε
   exact ⟨φ, by rwa [dist_eq_norm] at h⟩
+
+/-- The classes of test functions are dense in `H¹₀(Ω)`. -/
+theorem denseRange_ofTest : DenseRange (ofTest (Ω := Ω) μ) := by
+  refine Metric.denseRange_iff.2 fun w ε hε ↦ ?_
+  obtain ⟨φ, hφ⟩ := exists_norm_sub_ofTest_lt w hε
+  exact ⟨φ, by rwa [dist_eq_norm]⟩
 
 /-- Two elements of `H⁻¹(Ω)` which agree on test functions are equal. -/
 theorem _root_.PDEResLib.H1Neg.ext_ofTest {ℓ ℓ' : H1Neg μ Ω ℝ}
     (h : ∀ φ : 𝓓(Ω, ℝ), ℓ (ofTest μ φ) = ℓ' (ofTest μ φ)) : ℓ = ℓ' := by
-  have hdense : DenseRange (ofTest (Ω := Ω) μ) := Metric.denseRange_iff.2 fun w ε hε ↦ by
-    obtain ⟨φ, hφ⟩ := exists_norm_sub_ofTest_lt w hε
-    exact ⟨φ, by rwa [dist_eq_norm]⟩
-  exact ContinuousLinearMap.ext fun v ↦ hdense.induction_on (p := fun v ↦ ℓ v = ℓ' v) v
+  exact ContinuousLinearMap.ext fun v ↦ denseRange_ofTest.induction_on (p := fun v ↦ ℓ v = ℓ' v) v
     (isClosed_eq ℓ.continuous ℓ'.continuous) h
 
 /-- The weak differential of a test function is its classical differential. -/
@@ -229,17 +230,15 @@ private theorem tendsto_eLpNorm_of_support {α G H : Type*} [MeasurableSpace α]
   have hqt : q ≠ ⊤ := (hq.trans ENNReal.ofNat_lt_top).ne
   have hq0 : 0 < q.toReal := ENNReal.toReal_pos (one_pos.trans_le hq1).ne' hqt
   have hα : 0 < 1 / q.toReal - 1 / 2 := by
-    have h2 : q.toReal < 2 := by
-      simpa using (ENNReal.toReal_lt_toReal hqt ENNReal.ofNat_ne_top).2 hq
+    have h2 : q.toReal < 2 := by simpa using ENNReal.toReal_strict_mono ENNReal.ofNat_ne_top hq
     exact sub_pos.2 (one_div_lt_one_div_of_lt hq0 h2)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (h := fun k ↦ (K * D : ℝ≥0∞) * ν (s k) ^ (1 / q.toReal - 1 / 2)) ?_ (fun k ↦ zero_le)
-    fun k ↦ (eLpNorm_le_mul_rpow_measure_of_support hq.le (hs k) (hg k) (hgh k) (h0 k)).trans ?_
-  · have h1 := ENNReal.Tendsto.const_mul (a := (K * D : ℝ≥0∞))
-      (hsν.ennrpow_const (1 / q.toReal - 1 / 2))
-      (Or.inr (ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.coe_ne_top))
-    rwa [ENNReal.zero_rpow_of_pos hα, mul_zero] at h1
-  · exact mul_le_mul_left (mul_le_mul_right (hD k) _) _
+  have h1 := ENNReal.Tendsto.const_mul (a := (K * D : ℝ≥0∞))
+    (hsν.ennrpow_const (1 / q.toReal - 1 / 2)) (.inr (by finiteness))
+  rw [ENNReal.zero_rpow_of_pos hα, mul_zero] at h1
+  refine tendsto_nhds_bot_mono' h1 fun k ↦
+    (eLpNorm_le_mul_rpow_measure_of_support hq.le (hs k) (hg k) (hgh k) (h0 k)).trans ?_
+  gcongr
+  exact hD k
 
 /-- `L²` convergence to zero implies convergence in measure: `ν {δ ≤ |ψₖ|} → 0`. -/
 private theorem tendsto_measure_superlevel {α : Type*} [MeasurableSpace α] {ν : Measure α}
@@ -382,9 +381,8 @@ theorem tendsto_zero (hΩ : Bornology.IsBounded (Ω : Set E)) {q : ℝ≥0∞} (
       have h2 := ENNReal.Tendsto.const_mul (a := (C : ℝ≥0∞))
         (tendsto_remainder hq1 hq hψA' hψ2 hδ hTle hTd hTeq) (Or.inr ENNReal.coe_ne_top)
       rw [mul_zero] at h2
-      have h3 := tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2
-        (fun k ↦ zero_le) fun k ↦ hC k (ψ k - T k)
-      exact ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h3).congr fun k ↦ toReal_eNorm _
+      exact ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (tendsto_nhds_bot_mono' h2
+        fun k ↦ hC k (ψ k - T k))).congr fun k ↦ toReal_eNorm _
     refine ⟨fun k ↦ A * ‖(HkZero.riesz μ Ω 1 ℝ).symm (f k) - ofTest μ (ψ k)‖ +
       ‖f k (ofTest μ (ψ k - T k))‖ + ‖g k‖ * ((1 + c) * A), ?_, fun k ↦ ?_⟩
     · simpa using ((hψ0.const_mul (A : ℝ)).add h1).add (hg.norm.mul_const ((1 + c) * A : ℝ))
@@ -417,12 +415,10 @@ private theorem exists_norm_le_of_dual_bound (hΩ : Bornology.IsBounded (Ω : Se
     (hq1 : 1 ≤ q) (hq : q ≤ 2) (C : ℝ≥0) : ∃ A : ℝ, ∀ f : H1Neg μ Ω ℝ,
       (∀ φ : 𝓓(Ω, ℝ), ‖f (ofTest μ φ)‖ₑ ≤
         C * (eLpNorm φ q (μ.restrict Ω) + eLpNorm (fderiv ℝ φ) q (μ.restrict Ω))) → ‖f‖ ≤ A := by
-  have hqt : q ≠ ⊤ := (hq.trans_lt ENNReal.ofNat_lt_top).ne
-  have hα : 0 ≤ 1 / q.toReal - 1 / 2 := by
-    have h2 : q.toReal ≤ 2 := by
-      simpa using (ENNReal.toReal_le_toReal hqt ENNReal.ofNat_ne_top).2 hq
-    exact sub_nonneg.2 (one_div_le_one_div_of_le
-      (ENNReal.toReal_pos (one_pos.trans_le hq1).ne' hqt) h2)
+  have hqt : q ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofNat_ne_top hq
+  have hα : 0 ≤ 1 / q.toReal - 1 / 2 := sub_nonneg.2 (one_div_le_one_div_of_le
+    (ENNReal.toReal_pos (one_pos.trans_le hq1).ne' hqt)
+    (by simpa using ENNReal.toReal_mono ENNReal.ofNat_ne_top hq))
   obtain ⟨V, hV⟩ : ∃ V : ℝ≥0, (V : ℝ≥0∞) = (μ.restrict Ω) univ ^ (1 / q.toReal - 1 / 2) := by
     refine ⟨_, ENNReal.coe_toNNReal (ENNReal.rpow_ne_top_of_nonneg hα ?_)⟩
     simpa using hΩ.measure_lt_top.ne
@@ -440,10 +436,7 @@ private theorem exists_norm_le_of_dual_bound (hΩ : Bornology.IsBounded (Ω : Se
           (mul_le_mul_left (eLpNorm_fderiv_le_enorm_ofTest φ) _))
     simp only [eNorm_eq_nnNorm] at h1
     exact_mod_cast h1
-  have hdense : DenseRange (ofTest (Ω := Ω) μ) := Metric.denseRange_iff.2 fun w ε hε ↦ by
-    obtain ⟨φ, hφ⟩ := exists_norm_sub_ofTest_lt w hε
-    exact ⟨φ, by rwa [dist_eq_norm]⟩
-  exact hdense.induction_on (p := fun v ↦ ‖f v‖ ≤ C * (2 * V) * ‖v‖) v
+  exact denseRange_ofTest.induction_on (p := fun v ↦ ‖f v‖ ≤ C * (2 * V) * ‖v‖) v
     (isClosed_le f.continuous.norm (continuous_const.mul continuous_norm)) htest
 
 /-- **Murat's lemma, for convergent sequences.** Let `Ω` be bounded, `fₖ ⇀ f` in `H⁻¹(Ω)`, bounded
@@ -511,21 +504,15 @@ private theorem enorm_integral_apply_le [NormedSpace ℝ E]
 /-- `⟨div w, φ⟩ = -∫_Ω Dφ(w)` for a test function `φ`. -/
 theorem divergence_ofTest (w : Lp E 2 (μ.restrict Ω)) (φ : 𝓓(Ω, ℝ)) :
     divergence μ Ω w (ofTest μ φ) = -∫ x in Ω, fderiv ℝ φ x (w x) ∂μ := by
-  rw [divergence_apply]
-  congr 1
-  refine integral_congr_ae ?_
-  filter_upwards [weakFDeriv_ofTest_ae_eq (μ := μ) φ] with x hx
-  rw [hx]
+  rw [divergence_apply, integral_congr_ae ((weakFDeriv_ofTest_ae_eq φ).mono fun x hx ↦
+    congrArg (· (w x)) hx)]
 
 /-- `⟨∂_a g, φ⟩ = -∫_Ω g ∂_a φ` for a test function `φ`. -/
 theorem lineDeriv_ofTest (a : E) (g : Lp ℝ 2 (μ.restrict Ω)) (φ : 𝓓(Ω, ℝ)) :
     lineDeriv μ Ω ℝ a g (ofTest μ φ) = -∫ x in Ω, fderiv ℝ φ x a * g x ∂μ := by
   rw [lineDeriv_apply]
-  congr 1
-  refine integral_congr_ae ?_
-  filter_upwards [weakFDeriv_ofTest_ae_eq (μ := μ) φ] with x hx
-  rw [hx]
-  rfl
+  exact congrArg Neg.neg (integral_congr_ae ((weakFDeriv_ofTest_ae_eq φ).mono fun x hx ↦
+    congrArg (fun L : E →L[ℝ] ℝ ↦ L a * g x) hx))
 
 /-- `|⟨div w, φ⟩| ≤ ‖w‖_p ‖Dφ‖_q` for a test function `φ` and conjugate exponents `p`, `q`. -/
 theorem enorm_divergence_ofTest_le {p q : ℝ≥0∞} [ENNReal.HolderConjugate p q]

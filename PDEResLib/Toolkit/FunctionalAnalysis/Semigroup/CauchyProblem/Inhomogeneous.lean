@@ -3,7 +3,7 @@ import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.FDeriv.Partial
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.DuhamelMildSolutionTimeDependent
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generator
+import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Resolvent
 
 /-!
 # The inhomogeneous Cauchy problem `u' = A u + f`, `u(0) = x`
@@ -100,36 +100,7 @@ omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
 /-- `∫₀ᵗ T (t − s) f(s) ds = ∫₀ᵗ T σ f(t − σ) dσ`. -/
 private theorem inh_forcing_flip (t : ℝ) (f : ℝ → X) :
     ∫ s in (0 : ℝ)..t, T (t - s) (f s) = ∫ σ in (0 : ℝ)..t, T σ (f (t - σ)) := by
-  have h := intervalIntegral.integral_comp_sub_left (fun σ ↦ T σ (f (t - σ))) t (a := 0) (b := t)
-  simp only [sub_sub_cancel, sub_self, sub_zero] at h
-  exact h
-
-/-- Derivative of `r ↦ T (t − r) (u r)` at an interior point. -/
-private theorem inh_hasDerivAt_comp {t s : ℝ} (hs : s < t) {u : ℝ → X} {u' : X}
-    (hu : HasDerivAt u u' s) (hus : u s ∈ T.generator.domain) :
-    HasDerivAt (fun r ↦ T (t - r) (u r))
-      (T (t - s) u' - T (t - s) (T.generator ⟨u s, hus⟩)) s := by
-  have hT' : HasDerivAt (fun r ↦ T (t - r) (u s)) ((-1 : ℝ) • T (t - s)
-      (T.generator ⟨u s, hus⟩)) s :=
-    HasDerivAt.scomp s (T.hasDerivAt_apply ⟨u s, hus⟩ (sub_pos.2 hs))
-      ((hasDerivAt_id s).const_sub t)
-  rw [hasDerivAt_iff_tendsto_slope] at hu hT' ⊢
-  have hc : ContinuousWithinAt (fun p : ℝ × X ↦ T p.1 p.2) (Ici 0 ×ˢ univ) (t - s, u') :=
-    T.continuousOn_uncurry _ ⟨(sub_pos.2 hs).le, mem_univ _⟩
-  have hpair : Tendsto (fun r ↦ (t - r, slope u s r)) (𝓝[≠] s) (𝓝[Ici 0 ×ˢ univ] (t - s, u')) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-    · exact (((continuous_const.sub continuous_id).tendsto s).mono_left
-        nhdsWithin_le_nhds).prodMk_nhds hu
-    · filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds hs)] with r hr
-      exact ⟨show (0 : ℝ) ≤ t - r from sub_nonneg.2 (le_of_lt hr), mem_univ _⟩
-  have h2 := (hc.tendsto.comp hpair).add hT'
-  rw [neg_one_smul, ← sub_eq_add_neg] at h2
-  refine h2.congr fun r ↦ ?_
-  simp only [Function.comp, slope_def_module]
-  rw [ContinuousLinearMap.map_smul_of_tower, ← smul_add, map_sub]
-  simp
-
-/-! ### Main statements -/
+  simpa using intervalIntegral.integral_comp_sub_left (fun σ ↦ T σ (f (t - σ))) t (a := 0) (b := t)
 
 /-- If `f` is continuous on `Icc 0 τ`, then `T.mild x f` is continuous on `Icc 0 τ`. -/
 theorem continuousOn_mild {f : ℝ → X} {τ : ℝ} (hf : ContinuousOn f (Icc 0 τ)) (x : X) :
@@ -219,7 +190,7 @@ theorem eq_mild_of_classical {u f : ℝ → X} {τ : ℝ} (hf : ContinuousOn f (
     have hsτ : s ∈ Icc 0 τ := hsub (Ioo_subset_Icc_self hs)
     have hus : HasDerivAt u (T.generator ⟨u s, hD s hsτ⟩ + f s) s :=
       (hder s hsτ).hasDerivAt (Icc_mem_nhds hs.1 (lt_of_lt_of_le hs.2 ht.2))
-    simpa using (T.inh_hasDerivAt_comp hs.2 hus (hD s hsτ)).hasDerivWithinAt
+    simpa using T.hasDerivWithinAt_sub_apply hs.2 hus.hasDerivWithinAt (hD s hsτ)
   have hftc := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le ht.1
     (T.continuousOn_sub_apply (hu.mono hsub)) hderiv hint
   simp [sub_self, sub_zero, mild, hftc]

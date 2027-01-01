@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Hypocoercivity.Semigroup
+import PDEResLib.Toolkit.FunctionalAnalysis.Hypocoercivity.WholeSpaceDecay
 import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
@@ -297,26 +298,23 @@ open MeasureTheory
 variable {V E F : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V] [NormedAddCommGroup E] [NormedAddCommGroup F]
 
-/-- The decay factor `e^{-s r²/(1 + r²)}` is at most `e^{-s r²/2}` for `r ≤ 1` and at most
-`e^{-s/2}` for `r ≥ 1`. -/
-private theorem sq_exp_mul_le_gaussian_add {s r a M : ℝ} (hs : 0 ≤ s) (ha : 0 ≤ a)
-    (haM : r ≤ 1 → a ≤ M) (hr : 0 ≤ r) :
-    (Real.exp (-(s * (r ^ 2 / (1 + r ^ 2)))) * a) ^ 2 ≤
-      M ^ 2 * Real.exp (-s * r ^ 2) + Real.exp (-s) * a ^ 2 := by
-  have h1r : 0 < 1 + r ^ 2 := by positivity
-  rw [mul_pow, ← Real.exp_natCast_mul, Nat.cast_ofNat]
-  rcases le_or_gt r 1 with h | h
-  · have hr2 : r ^ 2 ≤ 1 := pow_le_one₀ hr h
-    have hρ : r ^ 2 / 2 ≤ r ^ 2 / (1 + r ^ 2) := by gcongr; linarith
-    have he : Real.exp (2 * -(s * (r ^ 2 / (1 + r ^ 2)))) ≤ Real.exp (-s * r ^ 2) :=
-      Real.exp_le_exp.2 (by linear_combination 2 * s * hρ)
-    have := mul_le_mul he (pow_le_pow_left₀ ha (haM h) 2) (sq_nonneg a) (Real.exp_pos _).le
-    linarith [mul_nonneg (Real.exp_pos (-s)).le (sq_nonneg a)]
-  · have hρ : 1 / 2 ≤ r ^ 2 / (1 + r ^ 2) := by
-      rw [div_le_div_iff₀ two_pos h1r]; nlinarith
-    have he : Real.exp (2 * -(s * (r ^ 2 / (1 + r ^ 2)))) ≤ Real.exp (-s) :=
-      Real.exp_le_exp.2 (by linear_combination 2 * s * hρ)
-    exact le_add_of_nonneg_of_le (by positivity) (mul_le_mul_of_nonneg_right he (sq_nonneg a))
+omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The square of `e^{-s |ξ|²/(1 + |ξ|²)} a`, `s = c t`, is at most `e^{-s |ξ|²} M² + e^{-s} a²` if
+`a ≤ M` for `|ξ| ≤ 1`. -/
+private theorem sq_exp_mul_le_gaussian_add {c t a M : ℝ} (hc : 0 ≤ c) (ht : 0 ≤ t) (ha : 0 ≤ a)
+    {ξ : V} (haM : ‖ξ‖ ≤ 1 → a ≤ M) :
+    (Real.exp (-(c * t * (‖ξ‖ ^ 2 / (1 + ‖ξ‖ ^ 2)))) * a) ^ 2 ≤
+      Real.exp (-(c * t) * ‖ξ‖ ^ 2) * M ^ 2 + Real.exp (-(c * t)) * a ^ 2 := by
+  rw [mul_pow, ← Real.exp_natCast_mul, Nat.cast_ofNat, mul_neg]
+  refine (mul_le_mul_of_nonneg_right (Hypocoercivity.exp_lowRate_le hc ht ξ) (sq_nonneg a)).trans ?_
+  rw [add_mul]
+  refine add_le_add ?_ le_rfl
+  by_cases hξ : ‖ξ‖ ≤ 1
+  · rw [indicator_of_mem (mem_closedBall_zero_iff.2 hξ)]
+    gcongr
+    exact haM hξ
+  · rw [indicator_of_notMem (mt mem_closedBall_zero_iff.1 hξ), zero_mul]
+    positivity
 
 /-- **Algebraic decay from mode-wise decay on `ℝ^d`.** If `‖g ξ‖ ≤ C e^{-c t |ξ|²/(1 + |ξ|²)} ‖f ξ‖`
 for every frequency `ξ` (the per-mode hypocoercive estimate with `λM(ξ) ≍ |ξ|²/(1 + |ξ|²)`, `g`
@@ -339,8 +337,7 @@ theorem lintegral_enorm_sq_le_of_le_exp {f : V → E} {g : V → F} {C c M t : �
       ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul (by positivity),
       ← ENNReal.ofReal_add (by positivity) (by positivity)]
     refine ENNReal.ofReal_le_ofReal ((pow_le_pow_left₀ (norm_nonneg _) (hg ξ) 2).trans ?_)
-    linear_combination C ^ 2 * sq_exp_mul_le_gaussian_add hct.le (norm_nonneg _) (hM ξ)
-      (norm_nonneg ξ)
+    linear_combination C ^ 2 * sq_exp_mul_le_gaussian_add hc.le ht.le (norm_nonneg _) (hM ξ)
   have hint : Integrable fun ξ : V ↦ Real.exp (-(c * t) * ‖ξ‖ ^ 2) := .of_integral_ne_zero (by
     rw [GaussianFourier.integral_rexp_neg_mul_sq_norm hct]; positivity)
   refine (lintegral_mono hpt).trans_eq ?_

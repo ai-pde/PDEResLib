@@ -66,6 +66,21 @@ theorem isSymbolZero_of_dilation [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 
 /-! ### Two bound lemmas -/
 
+/-- The Leibniz sum `∑ᵢ (n choose i) aᵢ b₍ₙ₋ᵢ₎` is at most `2ⁿ A B` if `aᵢ ≤ A` and `bᵢ ≤ B` for
+all `i ≤ n`. -/
+theorem sum_choose_mul_mul_le {a b : ℕ → ℝ} {A B : ℝ} {n : ℕ} (ha0 : ∀ i, 0 ≤ a i)
+    (hb0 : ∀ i, 0 ≤ b i) (ha : ∀ i ≤ n, a i ≤ A) (hb : ∀ i ≤ n, b i ≤ B) :
+    ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) * a i * b (n - i) ≤ 2 ^ n * (A * B) := by
+  have hA : 0 ≤ A := (ha0 0).trans (ha 0 (Nat.zero_le n))
+  calc _ ≤ ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) * (A * B) :=
+        Finset.sum_le_sum fun i hi ↦ by
+          rw [mul_assoc]
+          gcongr
+          exacts [hb0 _, ha i (Finset.mem_range_succ_iff.1 hi), hb _ (Nat.sub_le n i)]
+    _ = _ := by
+        rw [← Finset.sum_mul]
+        exact_mod_cast congrArg (· * (A * B)) (congrArg Nat.cast (Nat.sum_range_choose n))
+
 omit [FiniteDimensional ℝ V] [InnerProductSpace ℝ V] in
 /-- Leibniz bound for a product with uniformly bounded derivatives. -/
 theorem norm_iteratedFDeriv_mul_le_of_bounds [NormedSpace ℝ V] {f g : V → ℂ} (hf : ContDiff ℝ ∞ f)
@@ -73,21 +88,9 @@ theorem norm_iteratedFDeriv_mul_le_of_bounds [NormedSpace ℝ V] {f g : V → �
     (hCf : ∀ i ≤ j, ‖iteratedFDeriv ℝ i f η‖ ≤ Cf)
     (hCg : ∀ i ≤ j, ‖iteratedFDeriv ℝ i g η‖ ≤ Cg) :
     ‖iteratedFDeriv ℝ j (fun x ↦ f x * g x) η‖ ≤ 2 ^ j * Cf * Cg := by
-  have hCf0 : 0 ≤ Cf := (norm_nonneg _).trans (hCf 0 (Nat.zero_le _))
-  have hCg0 : 0 ≤ Cg := (norm_nonneg _).trans (hCg 0 (Nat.zero_le _))
-  refine (norm_iteratedFDeriv_mul_le hf hg η (by exact_mod_cast le_top)).trans ?_
-  calc ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * ‖iteratedFDeriv ℝ i f η‖ *
-        ‖iteratedFDeriv ℝ (j - i) g η‖
-      ≤ ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * Cf * Cg := by
-        refine Finset.sum_le_sum fun i hi ↦ ?_
-        have hi' : i ≤ j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-        gcongr
-        · exact hCf i hi'
-        · exact hCg (j - i) (Nat.sub_le _ _)
-    _ = 2 ^ j * Cf * Cg := by
-        rw [← Finset.sum_mul, ← Finset.sum_mul]
-        congr 2
-        exact_mod_cast Nat.sum_range_choose j
+  rw [mul_assoc]
+  exact (norm_iteratedFDeriv_mul_le hf hg η (by exact_mod_cast le_top)).trans
+    (sum_choose_mul_mul_le (fun _ ↦ norm_nonneg _) (fun _ ↦ norm_nonneg _) hCf hCg)
 
 /-- The family `(ε + ‖η‖²)^{σ/2}`, `0 < ε ≤ 1`, has derivatives up to order `n` bounded on the
 unit sphere uniformly in `ε` (pde_ai's `Besov.Cutoff.exists_bound_iteratedFDeriv_rpowSymbol`). -/
@@ -117,7 +120,6 @@ theorem hasTemperateGrowth_bessel_neg (t : ℝ) :
     (fun ξ : V ↦ (((1 + ‖ξ‖ ^ 2) ^ (-t / 2) : ℝ) : ℂ)).HasTemperateGrowth :=
   Function.HasTemperateGrowth.comp Complex.ofRealCLM.hasTemperateGrowth
     (Function.hasTemperateGrowth_one_add_norm_sq_rpow V (-t / 2))
-
 
 /-- `(1 + ‖ξ‖²)^{−t/2}`, `t ≥ 0`, is a symbol of order `0`. -/
 theorem isSymbolZero_bessel_neg {t : ℝ} (ht : 0 ≤ t) (N : ℕ) :
@@ -150,7 +152,6 @@ omit [FiniteDimensional ℝ V] in
 theorem hasTemperateGrowth_inner_mul_bessel (v : V) :
     (fun ξ : V ↦ ((⟪ξ, v⟫ * (1 + ‖ξ‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)).HasTemperateGrowth := by
   fun_prop
-
 
 /-- `⟪ξ, v⟫ (1 + ‖ξ‖²)^{−1/2}` is a symbol of order `0`. -/
 theorem isSymbolZero_inner_mul_bessel (v : V) (N : ℕ) :

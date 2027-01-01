@@ -376,6 +376,28 @@ theorem fderiv_comp_clm (hf : HasSymbolBounds w p f) (hw : ∀ x, 0 ≤ w x) (j 
         exact hj x u
     _ = C * (w x * s x) * (∏ k, p x (v k)) * ‖u‖ := by ring
 
+/-- **Freezing one variable**: if the `fᵢ(x, y)` have the symbol bounds of weight `w(x) b(y)` and
+`|c(y)| b(y) ≤ 1`, then the functions `x ↦ c(y) fᵢ(x, y)` have the symbol bounds of weight `w`,
+uniformly in `i` and `y`. -/
+theorem smul_prodMk {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMulCommClass ℝ 𝕜 F]
+    {b : Y → ℝ} {f : ι → X × Y → F}
+    (hf : HasSymbolBounds (fun z ↦ w z.1 * b z.2) (fun _ ↦ normSeminorm ℝ (X × Y)) f)
+    (hw : ∀ x, 0 ≤ w x) (hb : ∀ y, 0 ≤ b y) {c : Y → 𝕜} (hc : ∀ y, ‖c y‖ * b y ≤ 1) :
+    HasSymbolBounds w (fun _ ↦ normSeminorm ℝ X) fun (q : ι × Y) x ↦ c q.2 • f q.1 (x, q.2) := by
+  have hs (q : ι × Y) : ContDiff ℝ ∞ fun x ↦ f q.1 (x, q.2) :=
+    (hf.contDiff q.1).comp (contDiff_id.prodMk contDiff_const)
+  refine ⟨fun q ↦ (hs q).const_smul _, fun n ↦ ?_⟩
+  obtain ⟨C, hC1, hC⟩ := hf.exists_bound (fun z ↦ mul_nonneg (hw _) (hb _)) n
+  refine ⟨C, fun q x v ↦ ?_⟩
+  have hx := hw x
+  rw [iteratedFDeriv_const_smul_apply' ((hs q).contDiffAt.of_le (by exact_mod_cast le_top)),
+    smul_apply, iteratedFDeriv_prodMk_left (hf.contDiff q.1), norm_smul]
+  calc _ ≤ ‖c q.2‖ * (C * (w x * b q.2) * ∏ i, ‖v i‖) := by
+        gcongr
+        simpa using hC n le_rfl q.1 (x, q.2) fun i ↦ ContinuousLinearMap.inl ℝ X Y (v i)
+    _ = ‖c q.2‖ * b q.2 * (C * w x * ∏ i, ‖v i‖) := by ring
+    _ ≤ _ := mul_le_of_le_one_left (by positivity) (hc q.2)
+
 /-- **Chain rule.** Let `φ` be smooth on an open set `U`, and let the functions `f i` have symbol
 bounds of weight `1` and values in a compact subset of `U`. Then the functions `φ ∘ f i` have symbol
 bounds of weight `1`. -/
@@ -415,33 +437,32 @@ theorem integral {T : Type*} [MeasurableSpace T] {μ : Measure T} [CompleteSpace
       AEStronglyMeasurable (fun t ↦ iteratedFDeriv ℝ n (fun x ↦ h t • f (i, t) x) x) μ := by
     simp only [hd]
     exact hh.aestronglyMeasurable.smul (hmeas i n x)
-  have h3 (i : ι) (n : ℕ) (x₀ : X) : ∃ s ∈ 𝓝 x₀, ∃ b : T → ℝ, Integrable b μ ∧
-      ∀ t, ∀ x ∈ s, ‖iteratedFDeriv ℝ n (fun x ↦ h t • f (i, t) x) x‖ ≤ b t := by
+  -- A bound which is continuous in `x`.
+  have hW (n : ℕ) : ∃ W : X → ℝ, Continuous W ∧
+      ∀ i t x, ‖iteratedFDeriv ℝ n (fun x ↦ h t • f (i, t) x) x‖ ≤ ‖h t‖ * W x := by
     obtain ⟨C, hC1, hC⟩ := hf.exists_bound hw n
-    let W := fun x ↦ C * w x * (max (r x) 0) ^ n
-    have hW : Continuous W := by fun_prop
-    refine ⟨{x | W x < W x₀ + 1}, (isOpen_lt hW continuous_const).mem_nhds (by simp),
-      fun t ↦ ‖h t‖ * (W x₀ + 1), hh.norm.mul_const _, fun t x hx ↦ ?_⟩
-    rw [hd, norm_smul]
+    refine ⟨fun x ↦ C * w x * (max (r x) 0) ^ n, by fun_prop, fun i t x ↦ ?_⟩
     have h0 := hw x
-    refine mul_le_mul_of_nonneg_left (le_trans ?_ (le_of_lt hx)) (norm_nonneg _)
-    have hW0 : 0 ≤ W x := mul_nonneg (by positivity) (pow_nonneg (le_max_right _ _) n)
-    refine ContinuousMultilinearMap.opNorm_le_bound hW0 fun v ↦ ?_
+    rw [hd, norm_smul]
+    gcongr
+    refine ContinuousMultilinearMap.opNorm_le_bound (by positivity) fun v ↦ ?_
     refine (hC n le_rfl (i, t) x v).trans ?_
     calc C * w x * ∏ j, p x (v j) ≤ C * w x * ∏ j, max (r x) 0 * ‖v j‖ := by
           gcongr with j
           exact (hpr x _).trans (by gcongr; exact le_max_left _ _)
-      _ = W x * ∏ j, ‖v j‖ := by simp [W, Finset.prod_mul_distrib, mul_assoc]
+      _ = _ := by simp [Finset.prod_mul_distrib, mul_assoc]
+  have h3 (i : ι) (n : ℕ) (x₀ : X) : ∃ s ∈ 𝓝 x₀, ∃ b : T → ℝ, Integrable b μ ∧
+      ∀ t, ∀ x ∈ s, ‖iteratedFDeriv ℝ n (fun x ↦ h t • f (i, t) x) x‖ ≤ b t := by
+    obtain ⟨W, hWc, hW⟩ := hW n
+    exact ⟨_, hWc.continuousAt.eventually (gt_mem_nhds (lt_add_one _)), _,
+      hh.norm.mul_const (W x₀ + 1), fun t x hx ↦ (hW i t x).trans (by gcongr; exact le_of_lt hx)⟩
   refine ⟨fun i ↦ contDiff_integral_of_dominated (h1 i) (h2 i) (h3 i), fun n ↦ ?_⟩
   obtain ⟨C, hC1, hC⟩ := hf.exists_bound hw n
   refine ⟨C * ∫ t, ‖h t‖ ∂μ, fun i x v ↦ ?_⟩
-  rw [iteratedFDeriv_integral_of_dominated (h1 i) (h2 i) (h3 i)]
-  have hi : Integrable (fun t ↦ iteratedFDeriv ℝ n (fun x ↦ h t • f (i, t) x) x) μ := by
-    obtain ⟨s, hs, b, hb, hsb⟩ := h3 i n x
-    exact hb.mono' (h2 i n x) (.of_forall fun t ↦ hsb t x (mem_of_mem_nhds hs))
-  have h4 := (ContinuousMultilinearMap.apply ℝ (fun _ : Fin n ↦ X) F v).integral_comp_comm hi
-  simp only [ContinuousMultilinearMap.apply_apply] at h4
-  rw [← h4]
+  obtain ⟨W, -, hW⟩ := hW n
+  rw [iteratedFDeriv_integral_of_dominated (h1 i) (h2 i) (h3 i),
+    ContinuousMultilinearMap.integral_apply ((hh.norm.mul_const (W x)).mono'
+      (h2 i n x) (.of_forall fun t ↦ hW i t x))]
   refine (norm_integral_le_of_norm_le (hh.norm.mul_const (C * w x * ∏ j, p x (v j)))
     (.of_forall fun t ↦ ?_)).trans_eq (by rw [integral_mul_const]; ring)
   rw [hd, smul_apply, norm_smul]

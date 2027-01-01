@@ -167,17 +167,13 @@ theorem coe_shearAlongHomeomorph_symm (hg : Continuous g) :
 /-- The shear is Lipschitz with constant `1 + ‖v‖ L ‖π‖` for an `L`-Lipschitz `g`. -/
 theorem lipschitzWith_shearAlong {L : ℝ≥0} (hg : LipschitzWith L g) :
     LipschitzWith (1 + ‖v‖₊ * L * ‖kerProjAlong ℓ hv‖₊) (shearAlong ℓ hv g c) := by
-  refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
-  have hxy : shearAlong ℓ hv g c x - shearAlong ℓ hv g c y =
-      (x - y) - (g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)) • v := by
-    simp only [shearAlong_apply]; module
-  rw [dist_eq_norm, dist_eq_norm, hxy]
-  have h := abs_sub_comp_kerProjAlong_le hv hg x y
-  calc _ ≤ ‖x - y‖ + |g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)| * ‖v‖ := by
-        refine (norm_sub_le _ _).trans_eq ?_
-        rw [norm_smul, Real.norm_eq_abs]
-    _ ≤ ‖x - y‖ + L * ‖kerProjAlong ℓ hv‖ * ‖x - y‖ * ‖v‖ := by gcongr
-    _ = _ := by push_cast; ring
+  have h := (LipschitzWith.id.sub ((ContinuousLinearMap.toSpanSingleton ℝ v).lipschitzWith.comp
+    (hg.comp (kerProjAlong ℓ hv).lipschitzWith))).add (LipschitzWith.const (c • v))
+  convert h using 1
+  · simp [mul_assoc]
+  · ext x
+    simp [sub_smul]
+    abel
 
 /-- The inverse shear is Lipschitz with constant `1 + ‖v‖ L ‖π‖` for an `L`-Lipschitz `g`. -/
 theorem lipschitzWith_shearAlong_symm {L : ℝ≥0} (hg : LipschitzWith L g) :
@@ -350,23 +346,18 @@ private theorem norm_coe_kerProjAlong_add_smul_le (x : E) (t : ℝ) :
 theorem lipschitzWith_reflectAlong {L : ℝ≥0} (hg : LipschitzWith L g) :
     LipschitzWith (‖kerProjAlong ℓ hv‖₊ + ‖v‖₊ * (‖ℓ‖₊ + 2 * L * ‖kerProjAlong ℓ hv‖₊))
       (reflectAlong ℓ hv g) := by
-  refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
-  set d := g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)
-  have hxy : reflectAlong ℓ hv g x - reflectAlong ℓ hv g y =
-      (kerProjAlong ℓ hv (x - y) : E) + (2 * d - ℓ (x - y)) • v := by
-    rw [coe_kerProjAlong]; simp only [reflectAlong_apply, map_sub, d]; module
-  rw [dist_eq_norm, dist_eq_norm, hxy]
-  have h : |d| ≤ L * ‖kerProjAlong ℓ hv‖ * ‖x - y‖ := abs_sub_comp_kerProjAlong_le hv hg x y
-  have hℓ : |ℓ (x - y)| ≤ ‖ℓ‖ * ‖x - y‖ := by simpa using ℓ.le_opNorm (x - y)
-  have habs : |2 * d - ℓ (x - y)| ≤ (‖ℓ‖ + 2 * L * ‖kerProjAlong ℓ hv‖) * ‖x - y‖ := by
-    refine (abs_sub _ _).trans ?_
-    rw [abs_mul, abs_two]
-    linarith
-  calc _ ≤ ‖kerProjAlong ℓ hv‖ * ‖x - y‖ + |2 * d - ℓ (x - y)| * ‖v‖ :=
-        norm_coe_kerProjAlong_add_smul_le ℓ hv _ _
-    _ ≤ ‖kerProjAlong ℓ hv‖ * ‖x - y‖ +
-        (‖ℓ‖ + 2 * L * ‖kerProjAlong ℓ hv‖) * ‖x - y‖ * ‖v‖ := by gcongr
-    _ = _ := by push_cast; ring
+  have hπ := (LipschitzWith.subtypeVal (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) : Set E)).comp
+    (kerProjAlong ℓ hv).lipschitzWith
+  have h := hπ.add ((ContinuousLinearMap.toSpanSingleton ℝ v).lipschitzWith.comp
+    (((lipschitzWith_smul (2 : ℝ)).comp (hg.comp (kerProjAlong ℓ hv).lipschitzWith)).sub
+      ℓ.lipschitzWith))
+  convert h using 1
+  · rw [ContinuousLinearMap.nnNorm_toSpanSingleton, Real.nnNorm_ofNat]
+    ring
+  · ext x
+    change _ = (kerProjAlong ℓ hv x : E) + (2 * g (kerProjAlong ℓ hv x) - ℓ x) • v
+    rw [reflectAlong_apply, coe_kerProjAlong]
+    module
 
 /-- **Distance to the reflected point**, general form: if `x` and `y` lie on opposite closed sides
 of the graph, i.e. `(ℓ x - g (π x)) (ℓ y - g (π y)) ≤ 0`, then

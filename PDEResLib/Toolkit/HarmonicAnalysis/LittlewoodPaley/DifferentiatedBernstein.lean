@@ -33,12 +33,10 @@ theorem eLpNorm_lineDerivOp_le_of_fourier_support_ball
     SchwartzMap.fourier_coe, Pi.smul_apply, norm_smul, norm_smul, Real.norm_of_nonneg hA]
   by_cases hzero : 𝓕 (f : V → ℂ) ξ = 0
   · simp [hzero]
-  apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
   simp only [norm_mul, Complex.norm_ofNat, Complex.norm_real, Complex.norm_I, mul_one,
-    Real.norm_of_nonneg Real.pi_pos.le, Real.norm_eq_abs]
-  exact mul_le_mul_of_nonneg_left
-    ((abs_real_inner_le_norm ξ m).trans
-      (mul_le_mul_of_nonneg_right (hf ξ hzero) (norm_nonneg _))) (by positivity)
+    Real.norm_of_nonneg Real.pi_pos.le, A]
+  gcongr
+  exact (norm_inner_le_norm ξ m).trans (by gcongr; exact hf ξ hzero)
 
 /-- If `𝓕(∂_m f)(ξ) ≠ 0`, then `𝓕 f(ξ) ≠ 0`. -/
 private theorem fourier_ne_zero_of_fourier_lineDerivOp_ne_zero {f : 𝓢(V, ℂ)} {m ξ : V}
@@ -66,14 +64,12 @@ private theorem norm_clm_le_sum_norm_orthonormalBasis {F : Type*}
     ‖D‖ ≤ ∑ i, ‖D (stdOrthonormalBasis ℝ V i)‖ := by
   let b := stdOrthonormalBasis ℝ V
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x ↦ ?_
-  have he := congrArg D (b.sum_repr' x)
-  simp only [map_sum, map_smul] at he
-  rw [← he, Finset.sum_mul]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
-  rw [norm_smul, Real.norm_eq_abs, mul_comm]
-  refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
-  simpa only [b.orthonormal.norm_eq_one, one_mul] using abs_real_inner_le_norm (b i) x
-
+  conv_lhs => rw [← b.sum_repr' x, map_sum]
+  rw [Finset.sum_mul]
+  refine norm_sum_le_of_le _ fun i _ ↦ ?_
+  rw [map_smul, norm_smul, mul_comm]
+  gcongr
+  simpa only [b.orthonormal.norm_eq_one, one_mul] using norm_inner_le_norm (b i) x
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- The Hessian evaluated on two vectors agrees with the corresponding
@@ -134,10 +130,8 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductS
 private theorem norm_fderiv_fderiv_re_le [NormedSpace ℝ V] (f : 𝓢(V, ℂ)) (x : V) :
     ‖fderiv ℝ (fderiv ℝ (fun y ↦ (f y).re)) x‖ ≤ ‖fderiv ℝ (fderiv ℝ f) x‖ := by
   let L := ContinuousLinearMap.compL ℝ V ℂ ℝ Complex.reCLM
-  have hL (m : V →L[ℝ] ℂ) : ‖L m‖ ≤ ‖m‖ := by
-    change ‖Complex.reCLM.comp m‖ ≤ ‖m‖
-    simpa only [Complex.reCLM_norm, one_mul] using
-      ContinuousLinearMap.opNorm_comp_le Complex.reCLM m
+  have hL (m : V →L[ℝ] ℂ) : ‖L m‖ ≤ ‖m‖ :=
+    (Complex.reCLM.opNorm_comp_le m).trans_eq (by rw [Complex.reCLM_norm, one_mul])
   have hD : fderiv ℝ (fun y ↦ (f y).re) = L ∘ fderiv ℝ f := by
     funext y
     exact (Complex.reCLM.hasFDerivAt.comp y (f.differentiable y).hasFDerivAt).fderiv
@@ -227,9 +221,8 @@ theorem eLpNorm_fderiv_re_top_le_of_fourier_support_ball
   have hl := eLpNorm_lineDerivOp_le_of_fourier_support_ball f (stdOrthonormalBasis ℝ V i) hR.le
     (fun ξ hξ ↦ (hf ξ hξ).le)
   rw [(stdOrthonormalBasis ℝ V).orthonormal.norm_eq_one, mul_one] at hl
-  rw [eLpNorm_exponent_top (SchwartzMap.continuous _).aestronglyMeasurable]
-  refine (eLpNormEssSup_le_of_ae_eNorm_bound (ae_enorm_schwartz_le_of_fourier_support_ball _ hR
-    fun ξ hξ ↦ hf ξ (fourier_ne_zero_of_fourier_lineDerivOp_ne_zero hξ))).trans
+  refine (eLpNorm_top_schwartz_le_of_fourier_support_ball _ hR fun ξ hξ ↦
+    hf ξ (fourier_ne_zero_of_fourier_lineDerivOp_ne_zero hξ)).trans
     ((mul_le_mul' le_rfl hl).trans_eq ?_)
   rw [ENNReal.ofReal_mul (show 0 ≤ 2 * Real.pi * R by positivity)]
   ac_rfl

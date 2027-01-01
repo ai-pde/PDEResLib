@@ -61,16 +61,22 @@ theorem measure_compl_atoms_eq_zero {c : ℝ≥0∞} (hc : c ≠ ⊤) {s : ℝ} 
       have h5 := (ENNReal.continuous_rpow_const (y := s - 1)).tendsto 0 |>.comp h1
       rw [ENNReal.zero_rpow_of_pos (by linarith)] at h5
       simpa using ENNReal.Tendsto.const_mul h5 (.inr hc)
-    refine tendsto_nhds_unique hx (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      h4 (fun _ ↦ zero_le) fun r ↦ ?_)
-    refine ENNReal.div_le_of_le_mul ((h _ (isCompact_closedBall x r)).trans (le_of_eq ?_))
-    rw [mul_assoc]
-    rcases eq_or_ne (μ (closedBall x r)) 0 with h0 | h0
-    · rw [h0, mul_zero, ENNReal.zero_rpow_of_pos hs0]
-    · nth_rewrite 3 [← ENNReal.rpow_one (μ (closedBall x r))]
-      rw [← ENNReal.rpow_add _ _ h0 ((isCompact_closedBall x r).measure_lt_top.ne), sub_add_cancel]
+    refine tendsto_nhds_unique hx (tendsto_nhds_bot_mono' h4 fun r ↦
+      ENNReal.div_le_of_le_mul ((h _ (isCompact_closedBall x r)).trans_eq ?_))
+    nth_rewrite 3 [← ENNReal.rpow_one (μ (closedBall x r))]
+    rw [mul_assoc, ← ENNReal.rpow_add_of_nonneg _ _ (by linarith) zero_le_one, sub_add_cancel]
   rw [← Measure.setLIntegral_rnDeriv hac, lintegral_eq_zero_iff (Measure.measurable_rnDeriv _ _)]
   exact (ae_restrict_iff' hD).2 hd
+
+/-- The sum of the point masses of a measure at the points of a countable set is its restriction to
+this set. -/
+theorem sum_smul_dirac_eq_restrict {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X]
+    (m : Measure X) {D : Set X} (hD : D.Countable) :
+    Measure.sum (fun x : D ↦ m {(x : X)} • Measure.dirac (x : X)) = m.restrict D := by
+  have := hD.to_subtype
+  simp only [← Measure.restrict_singleton]
+  rw [← Measure.restrict_iUnion (fun x y h ↦ by simpa [Subtype.ext_iff] using h)
+    fun _ ↦ measurableSet_singleton _, iUnion_of_singleton_coe]
 
 /-- **Atomic structure**: if `ν(K) ≤ c μ(K)^s` for all compact `K` with some `s > 1`, then `ν` is
 the sum of its point masses at the countably many atoms of `μ`. -/
@@ -78,21 +84,10 @@ theorem eq_sum_dirac_of_measure_le_rpow {c : ℝ≥0∞} (hc : c ≠ ⊤) {s : �
     (h : ∀ K, IsCompact K → ν K ≤ c * μ K ^ s) :
     {x | μ {x} ≠ 0}.Countable ∧
       ν = Measure.sum fun x : {x | μ {x} ≠ 0} ↦ ν {(x : E)} • Measure.dirac (x : E) := by
-  have hcount : {x | μ {x} ≠ 0}.Countable := countable_atoms
-  refine ⟨hcount, ?_⟩
-  have h1 : ν.restrict {x | μ {x} ≠ 0} = ν := by
-    refine Measure.restrict_eq_self_of_ae_mem ?_
-    simpa [ae_iff] using (measure_compl_atoms_eq_zero hc hs h)
-  have := hcount.to_subtype
-  ext A hA
-  have e : A ∩ {x | μ {x} ≠ 0} = ⋃ x : {x | μ {x} ≠ 0}, A ∩ {(x : E)} := by
-    rw [← inter_iUnion, iUnion_of_singleton_coe]
-  rw [Measure.sum_apply _ hA, ← congr($h1 A), Measure.restrict_apply hA, e,
-    measure_iUnion (fun x y hxy ↦ ?_) fun x ↦ hA.inter (measurableSet_singleton _)]
-  · refine tsum_congr fun x ↦ ?_
-    by_cases hx : (x : E) ∈ A <;> simp [hx]
-  · refine Disjoint.mono inter_subset_right inter_subset_right ?_
-    simpa [Subtype.ext_iff] using hxy
+  refine ⟨countable_atoms, ?_⟩
+  rw [sum_smul_dirac_eq_restrict ν countable_atoms]
+  exact (Measure.restrict_eq_self_of_ae_mem
+    (by simpa [ae_iff] using measure_compl_atoms_eq_zero hc hs h)).symm
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Integrals of powers of a cutoff function of `K` are bounded by the measure of a neighbourhood.
@@ -100,18 +95,12 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
 private theorem lintegral_rpow_le_measure {m : Measure E} {φ : E → ℝ} {p δ : ℝ} (hp : 0 < p)
     {K : Set E} (hφs : tsupport φ ⊆ thickening δ K) (hφr : ∀ x, φ x ∈ Icc (0 : ℝ) 1) :
     ∫⁻ x, ENNReal.ofReal (φ x) ^ p ∂m ≤ m (cthickening δ K) := by
-  calc ∫⁻ x, ENNReal.ofReal (φ x) ^ p ∂m
-      ≤ ∫⁻ x, (cthickening δ K).indicator 1 x ∂m := by
-        refine lintegral_mono fun x ↦ ?_
-        by_cases hx : x ∈ cthickening δ K
-        · rw [indicator_of_mem hx]
-          exact ENNReal.rpow_le_one (ENNReal.ofReal_le_one.2 (hφr x).2) hp.le
-        · have h0 : φ x = 0 := by
-            by_contra h0
-            exact hx (thickening_subset_cthickening _ _ (hφs (subset_tsupport φ h0)))
-          rw [h0, ENNReal.ofReal_zero, ENNReal.zero_rpow_of_pos hp]
-          exact zero_le
-    _ = m (cthickening δ K) := lintegral_indicator_one isClosed_cthickening.measurableSet
+  refine (lintegral_mono fun x ↦ ?_).trans_eq
+    (lintegral_indicator_one isClosed_cthickening.measurableSet)
+  by_cases hx : φ x = 0
+  · simp [hx, hp]
+  · rw [indicator_of_mem (thickening_subset_cthickening _ _ (hφs (subset_tsupport φ hx)))]
+    exact ENNReal.rpow_le_one (ENNReal.ofReal_le_one.2 (hφr x).2) hp.le
 
 omit [IsLocallyFiniteMeasure ν] in
 /-- A reverse Hölder inequality for test functions `0 ≤ φ ≤ 1`, with two measures on the right,
@@ -134,10 +123,8 @@ theorem rpow_measure_le_of_testFunction {m : Measure E} [IsLocallyFiniteMeasure 
     (isOpen_thickening (δ := δ) (E := K)) (self_subset_thickening hδ K)
   refine le_trans ?_ ((h φ hφd hφc (fun x ↦ (hφr x).1) fun x ↦ (hφr x).2).trans ?_)
   · refine ENNReal.rpow_le_rpow ?_ (by positivity)
-    calc ν K = ∫⁻ _ in K, 1 ∂ν := (setLIntegral_one K).symm
-      _ = ∫⁻ x in K, ENNReal.ofReal (φ x) ^ q ∂ν :=
-          setLIntegral_congr_fun hK.measurableSet fun x hx ↦ by simp [hφ1 hx]
-      _ ≤ _ := setLIntegral_le_lintegral _ _
+    rw [← lintegral_indicator_one hK.measurableSet]
+    exact lintegral_mono (indicator_le fun x hx ↦ by simp [hφ1 hx])
   · gcongr
     · exact lintegral_rpow_le_measure hp hφs hφr
     · exact lintegral_rpow_le_measure hp hφs hφr

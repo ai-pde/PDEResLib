@@ -61,9 +61,7 @@ theorem not_tendsto_of_orthonormal {e : ℕ → H} (he : Orthonormal ℝ e) (y :
 private theorem integral_cos_int_mul {k : ℤ} (hk : k ≠ 0) :
     ∫ x in (0 : ℝ)..(2 * π), Real.cos ((k : ℝ) * x) = 0 := by
   rw [intervalIntegral.integral_comp_mul_left _ (Int.cast_ne_zero.mpr hk)]
-  have hsin : Real.sin ((k : ℝ) * (2 * π)) = 0 := by
-    have : (k : ℝ) * (2 * π) = ↑(2 * k) * π := by push_cast; ring
-    rw [this, Real.sin_int_mul_pi]
+  have hsin : Real.sin ((k : ℝ) * (2 * π)) = 0 := by simpa using Real.sin_add_int_mul_two_pi 0 k
   simp [hsin]
 
 /-- The function `cos (c x)` is integrable on a period. -/
@@ -74,33 +72,19 @@ private theorem cos_mul_intervalIntegrable (c : ℝ) :
 /-- `∫₀^{2π} sin(nx) sin(mx) dx = π δₙₘ` for `n, m ≥ 1`. -/
 theorem integral_sin_mul_sin_two_pi {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
     ∫ x in (0 : ℝ)..(2 * π), Real.sin (n * x) * Real.sin (m * x) = if n = m then π else 0 := by
-  -- Product-to-sum: 2 sin(a) sin(b) = cos(a-b) - cos(a+b)
-  have key : ∀ x : ℝ, Real.sin ((n : ℝ) * x) * Real.sin ((m : ℝ) * x) =
-      (Real.cos (((n : ℝ) - m) * x) - Real.cos (((n : ℝ) + m) * x)) / 2 := by
-    intro x
-    have h := Real.two_mul_sin_mul_sin ((n : ℝ) * x) ((m : ℝ) * x)
-    have h1 : (↑n * x - ↑m * x) = ((↑n - ↑m) * x) := by ring
-    have h2 : (↑n * x + ↑m * x) = ((↑n + ↑m) * x) := by ring
-    rw [h1, h2] at h; linarith
+  -- `2 sin a sin b = cos (a - b) - cos (a + b)`
+  have key (x : ℝ) : Real.sin (n * x) * Real.sin (m * x) =
+      (Real.cos (((n - m : ℤ) : ℝ) * x) - Real.cos (((n + m : ℤ) : ℝ) * x)) / 2 := by
+    push_cast
+    rw [sub_mul, add_mul]
+    linarith [Real.two_mul_sin_mul_sin (n * x) (m * x)]
   simp_rw [key]
-  rw [intervalIntegral.integral_div]
+  rw [intervalIntegral.integral_div, intervalIntegral.integral_sub
+    (cos_mul_intervalIntegrable _) (cos_mul_intervalIntegrable _),
+    integral_cos_int_mul (k := n + m) (by omega)]
   split_ifs with h
-  · -- Case n = m: ∫ (1 - cos(2nx))/2 = π
-    subst h
-    simp only [sub_self, zero_mul, Real.cos_zero]
-    rw [intervalIntegral.integral_sub intervalIntegrable_const (cos_mul_intervalIntegrable _)]
-    simp only [intervalIntegral.integral_const, smul_eq_mul, mul_one]
-    conv_lhs => rw [show ((n : ℝ) + n) = ((↑((n : ℤ) + n) : ℝ)) from by push_cast; ring]
-    rw [integral_cos_int_mul (by omega : (n : ℤ) + n ≠ 0)]
-    ring
-  · -- Case n ≠ m: both integrals vanish
-    rw [intervalIntegral.integral_sub (cos_mul_intervalIntegrable _) (cos_mul_intervalIntegrable _)]
-    conv_lhs =>
-      rw [show ((n : ℝ) - m) = ((↑((n : ℤ) - m) : ℝ)) from by push_cast; ring]
-      rw [show ((n : ℝ) + m) = ((↑((n : ℤ) + m) : ℝ)) from by push_cast; ring]
-    rw [integral_cos_int_mul (by omega : (n : ℤ) - m ≠ 0)]
-    rw [integral_cos_int_mul (by omega : (n : ℤ) + m ≠ 0)]
-    simp
+  · simp [h]
+  · rw [integral_cos_int_mul (by omega), sub_zero, zero_div]
 
 /-- `sin(nx)` as an element of `L²(0,2π)` (the measure `volume.restrict (Ioc 0 (2π))`). -/
 noncomputable def sinL2 (n : ℕ) : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (2 * π))) :=
@@ -144,30 +128,15 @@ theorem weakTendsto_sinL2 : WeakTendsto (fun n : ℕ ↦ sinL2 (n + 1)) 0 := by
 /-- **`sin(nx)` does not converge strongly in `L²(0,2π)`.** -/
 theorem not_tendsto_sinL2 (y : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (2 * π)))) :
     ¬ Tendsto (fun n : ℕ ↦ sinL2 (n + 1)) atTop (𝓝 y) := by
-  set e := fun n : ℕ ↦ (Real.sqrt π)⁻¹ • sinL2 (n + 1)
-  intro h
-  have : Tendsto e atTop (𝓝 ((Real.sqrt π)⁻¹ • y)) := by
-    exact h.const_smul (Real.sqrt π)⁻¹
-  exact not_tendsto_of_orthonormal orthonormal_sinL2 _ this
-
-/-! ### Another example: the standard basis of `ℓ²` -/
+  exact fun h ↦ not_tendsto_of_orthonormal orthonormal_sinL2 _ (h.const_smul (√π)⁻¹)
 
 /-- The standard basis `eₙ = lp.single 2 n 1` of `ℓ²(ℕ)`. -/
 noncomputable def stdBasis (n : ℕ) : lp (fun _ : ℕ ↦ ℝ) 2 := lp.single 2 n (1 : ℝ)
 
 /-- The standard basis of `ℓ²` is orthonormal. -/
 theorem orthonormal_stdBasis : Orthonormal ℝ stdBasis := by
-  constructor
-  · intro i
-    simp only [stdBasis]
-    simp
-  · intro i j hij
-    change ⟪stdBasis i, stdBasis j⟫_ℝ = 0
-    unfold stdBasis
-    rw [lp.inner_single_left (𝕜 := ℝ)]
-    rw [show (lp.single (E := fun _ : ℕ ↦ ℝ) 2 j 1 : lp _ 2) i = (0 : ℝ) from
-      lp.single_apply_ne 2 j 1 hij]
-    simp
+  refine ⟨fun i ↦ by simp [stdBasis], fun i j hij ↦ ?_⟩
+  simp [stdBasis, lp.inner_single_left, hij]
 
 /-- The standard basis of `ℓ²` converges weakly to `0`. -/
 theorem weakTendsto_stdBasis : WeakTendsto stdBasis 0 :=

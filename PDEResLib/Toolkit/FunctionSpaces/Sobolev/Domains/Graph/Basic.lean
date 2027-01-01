@@ -106,6 +106,12 @@ private theorem tendsto_add_smul_nhdsGT (x w : E) :
     (continuous_const.add (continuous_id.smul continuous_const)).tendsto 0
   simpa using this.mono_left nhdsWithin_le_nhds
 
+/-- `a t < ε` for all small `t > 0`, if `ε > 0`. -/
+theorem eventually_nhdsGT_zero_mul_lt (a : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ t : ℝ in 𝓝[>] 0, a * t < ε :=
+  (((continuous_const_mul a).tendsto' 0 0 (mul_zero a)).mono_left nhdsWithin_le_nhds
+    ).eventually_lt_const hε
+
 /-- A neighbourhood of `x` contains `x + t • w` for some `t > 0`. -/
 private theorem exists_pos_add_smul_mem {W : Set E} {x : E} (hW : W ∈ 𝓝 x) (w : E) :
     ∃ t : ℝ, 0 < t ∧ x + t • w ∈ W := by
@@ -155,17 +161,12 @@ theorem frontier_inter_eq (hg : Continuous g) (hU : IsOpen U)
     (hsub : {x ∈ U | g (kerProjAlong ℓ hv x) < ℓ x} ⊆ Ω)
     (hsup : Ω ∩ U ⊆ {x | g (kerProjAlong ℓ hv x) ≤ ℓ x}) :
     frontier Ω ∩ U = {x ∈ U | g (kerProjAlong ℓ hv x) = ℓ x} := by
-  have hi := interior_inter_eq_setOf_lt hg hU hsub hsup
-  have hc := closure_inter_eq_setOf_le hg hU hsub hsup
   ext x
-  constructor
-  · rintro ⟨⟨hxc, hxi⟩, hxU⟩
-    have h1 : g (kerProjAlong ℓ hv x) ≤ ℓ x := (hc.subset ⟨hxc, hxU⟩).2
-    have h2 : ¬ g (kerProjAlong ℓ hv x) < ℓ x := fun h ↦ hxi (hi.superset ⟨hxU, h⟩).1
-    exact ⟨hxU, le_antisymm h1 (not_lt.1 h2)⟩
-  · rintro ⟨hxU, hx⟩
-    refine ⟨⟨(hc.superset ⟨hxU, hx.le⟩).1, fun hxi ↦ ?_⟩, hxU⟩
-    exact (hi.subset ⟨hxi, hxU⟩).2.ne hx
+  have hi := Set.ext_iff.1 (interior_inter_eq_setOf_lt hg hU hsub hsup) x
+  have hc := Set.ext_iff.1 (closure_inter_eq_setOf_le hg hU hsub hsup) x
+  simp only [frontier, mem_inter_iff, Set.mem_sdiff, mem_ofPred_eq, lt_iff_le_and_ne] at hi hc ⊢
+  have := @le_of_eq ℝ _ (g (kerProjAlong ℓ hv x)) (ℓ x)
+  tauto
 
 /-- For open `Ω`, a sandwich on `U` is the equation `Ω ∩ U = {x ∈ U | g (π x) < ℓ x}`. -/
 theorem inter_eq_setOf_lt_of_isOpen (hΩ : IsOpen Ω) (hg : Continuous g) (hU : IsOpen U)

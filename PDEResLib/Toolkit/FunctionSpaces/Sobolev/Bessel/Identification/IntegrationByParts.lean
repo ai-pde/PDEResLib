@@ -41,10 +41,8 @@ omit [CompleteSpace F] in
 /-- **Weak derivatives on the whole space have integral zero**: if `g` is a weak derivative of `f`
 along `w` on `E` and `f`, `g` are integrable, then `∫ g = 0`. -/
 theorem HasWeakLineDeriv.integral_eq_zero {f g : E → F} {w : E} (h : HasWeakLineDeriv μ ⊤ f w g)
-    (hf : Integrable f μ) (hg : Integrable g μ) : ∫ x, g x ∂μ = 0 := by
-  have h1 := h.integral_fderiv_smul_eq_neg_of_integrable (φ := fun _ : E ↦ (1 : ℝ))
-    contDiff_const (by simpa using hf) (by simpa using hg) (by simp)
-  simpa using h1.symm
+    (hf : Integrable f μ) (hg : Integrable g μ) : ∫ x, g x ∂μ = 0 :=
+  h.integral_eq_zero_of_integrable hf hg
 
 variable [μ.IsAddHaarMeasure] {u : E → ℝ} {v : E → F} {p q : ℝ≥0∞}
 

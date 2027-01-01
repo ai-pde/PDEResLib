@@ -75,6 +75,21 @@ theorem HasWeakLineDeriv.exists_continuousOn_Icc (hab : a < b) {u w : ℝ → X}
     fun s hs t ht ↦ ?_⟩
   rw [add_sub_add_left_eq_sub, intervalIntegral.integral_interval_sub_left (hii t ht) (hii s hs)]
 
+/-- If `U(t) - U(c) = ∫_c^t w` on `(a, b)` for some `c ∈ (a, b)` and an integrable `w`, and `u = U`
+almost everywhere on `(a, b)`, then `w` is the weak derivative of `u`. -/
+theorem hasWeakLineDeriv_of_sub_eq_integral {c : ℝ} (hc : c ∈ Ioo a b) {u U w : ℝ → X}
+    (hw : IntegrableOn w (Ioo a b)) (hU : U =ᵐ[volume.restrict (Ioo a b)] u)
+    (hFTC : ∀ t ∈ Ioo a b, U t - U c = ∫ τ in c..t, w τ) :
+    HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u 1 w := by
+  have hP := hasWeakLineDeriv_intervalIntegral (Ω := ⟨Ioo a b, isOpen_Ioo⟩) isPreconnected_Ioo hc
+    hw.locallyIntegrableOn
+  have hC : HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun _ ↦ U c) 1 0 :=
+    (hasWeakLineDeriv_of_contDiffOn contDiffOn_const 1).congr_ae EventuallyEq.rfl
+      (Eventually.of_forall fun t ↦ by simp)
+  refine (hC.add hP).congr_ae ?_ (Eventually.of_forall fun t ↦ by simp)
+  filter_upwards [hU, ae_restrict_mem measurableSet_Ioo] with t ht htI
+  rw [Pi.add_apply, ← hFTC t htI, add_sub_cancel, ht]
+
 namespace TimeDependent
 
 omit [NormedSpace ℝ X] [CompleteSpace X] in
@@ -95,21 +110,15 @@ theorem norm_le_of_ae_eq_of_integral (hab : a < b) {u w ũ : ℝ → X}
     (hFTC : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, ũ t - ũ s = ∫ τ in s..t, w τ) {t : ℝ}
     (ht : t ∈ Icc a b) :
     ‖ũ t‖ ≤ (b - a)⁻¹ * (∫ s in Ioo a b, ‖u s‖) + ∫ s in Ioo a b, ‖w s‖ := by
-  set K := ∫ s in Ioo a b, ‖w s‖ with hK
+  set K := ∫ s in Ioo a b, ‖w s‖
   have hpos : 0 < b - a := sub_pos.2 hab
   -- `‖ũ t‖ ≤ ‖u s‖ + K` for a.e. `s ∈ (a, b)`
   have hpt : ∀ᵐ s ∂volume.restrict (Ioo a b), ‖ũ t‖ ≤ ‖u s‖ + K := by
     filter_upwards [hũ, ae_restrict_mem measurableSet_Ioo] with s hs hsI
-    have hsI' : s ∈ Icc a b := Ioo_subset_Icc_self hsI
-    have hint : ‖∫ τ in s..t, w τ‖ ≤ K := by
-      refine intervalIntegral.norm_integral_le_integral_norm_uIoc.trans ?_
-      rw [hK, ← integral_Ioc_eq_integral_Ioo]
-      refine setIntegral_mono_set ((integrableOn_Ioc_iff_integrableOn_Ioo).2 hw.norm)
-        (Eventually.of_forall fun _ ↦ norm_nonneg _) (Eventually.of_forall fun x hx ↦ ?_)
-      exact ⟨lt_of_le_of_lt (le_inf hsI'.1 ht.1) hx.1, hx.2.trans (sup_le hsI'.2 ht.2)⟩
-    calc ‖ũ t‖ = ‖ũ s + (ũ t - ũ s)‖ := by rw [add_sub_cancel]
-      _ ≤ ‖ũ s‖ + ‖ũ t - ũ s‖ := norm_add_le _ _
-      _ ≤ ‖u s‖ + K := by rw [hFTC s hsI' t ht, hs]; gcongr
+    have hint := norm_intervalIntegral_le_setIntegral_Ioo hw.norm (.of_forall fun _ ↦ le_rfl)
+      (Ioo_subset_Icc_self hsI) ht
+    rw [← hFTC s (Ioo_subset_Icc_self hsI) t ht, hs] at hint
+    exact (norm_le_norm_add_norm_sub' _ (u s)).trans (by gcongr)
   -- average over `s ∈ (a, b)`
   have hmono := integral_mono_ae (integrable_const ‖ũ t‖)
     (hu.norm.add (integrable_const K)) hpt
@@ -134,7 +143,8 @@ theorem norm_le_of_ae_eq_of_memLp (hab : a < b) {p : ℝ≥0∞} (hp : 1 ≤ p) 
   have hU := setIntegral_norm_le_eLpNorm hab.le hp hu
   have hW := setIntegral_norm_le_eLpNorm hab.le hp hw
   have e : (b - a)⁻¹ * (b - a) ^ (1 - p.toReal⁻¹) = (b - a) ^ (-p.toReal⁻¹) := by
-    rw [← Real.rpow_neg_one, ← Real.rpow_add (sub_pos.2 hab)]; ring_nf
+    rw [sub_eq_add_neg 1, Real.rpow_add (sub_pos.2 hab), Real.rpow_one,
+      inv_mul_cancel_left₀ (sub_pos.2 hab).ne']
   calc ‖ũ t‖ ≤ (b - a)⁻¹ * (∫ s in Ioo a b, ‖u s‖) + ∫ s in Ioo a b, ‖w s‖ := h1
     _ ≤ (b - a)⁻¹ * ((b - a) ^ (1 - p.toReal⁻¹) *
           (eLpNorm u p (volume.restrict (Ioo a b))).toReal) +

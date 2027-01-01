@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Fourier.Kernel
+import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.ScaledSchwartzKernel
 
 /-!
 # The fractional Laplacian
@@ -62,27 +63,34 @@ theorem fracLaplacianConst_mul {n : ℕ} (hn : n ≠ 0) {s : ℝ} (hs0 : 0 < s) 
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- The extended-real form of the integrand `‖y‖^{−p} |e^{2πi⟪y, ξ⟫} − 1|²`. -/
-theorem ofReal_norm_translationDiffSymbol_sq (p : ℝ) (y ξ : E) :
-    ENNReal.ofReal (‖y‖ ^ (-p) * ‖translationDiffSymbol y ξ‖ ^ 2) =
-      ‖translationDiffSymbol y ξ‖ₑ ^ 2 * (‖y‖ₑ ^ p)⁻¹ := by
-  rcases eq_or_ne y 0 with rfl | hy
-  · simp
+omit [InnerProductSpace ℝ E] in
+/-- `‖y‖^{-p} ‖v‖²`, written in `ℝ≥0∞`, is `‖v‖ₑ² (‖y‖ₑ^p)⁻¹`, if `v = 0` whenever `y = 0`. -/
+theorem ofReal_norm_rpow_neg_mul_sq {G : Type*} [NormedAddCommGroup G] (p : ℝ) {y : E} {v : G}
+    (h : y = 0 → v = 0) :
+    ENNReal.ofReal (‖y‖ ^ (-p) * ‖v‖ ^ 2) = ‖v‖ₑ ^ 2 * (‖y‖ₑ ^ p)⁻¹ := by
+  rcases eq_or_ne y 0 with hy | hy
+  · simp [h hy]
   · have hy' := norm_pos_iff.2 hy
     rw [mul_comm, ENNReal.ofReal_mul (by positivity), Real.rpow_neg hy'.le,
       ENNReal.ofReal_inv_of_pos (by positivity), ← ENNReal.ofReal_rpow_of_pos hy',
       ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm, ofReal_norm]
 
+/-- The extended-real form of the integrand `‖y‖^{−p} |e^{2πi⟪y, ξ⟫} − 1|²`. -/
+theorem ofReal_norm_translationDiffSymbol_sq (p : ℝ) (y ξ : E) :
+    ENNReal.ofReal (‖y‖ ^ (-p) * ‖translationDiffSymbol y ξ‖ ^ 2) =
+      ‖translationDiffSymbol y ξ‖ₑ ^ 2 * (‖y‖ₑ ^ p)⁻¹ :=
+  ofReal_norm_rpow_neg_mul_sq p (by rintro rfl; simp)
+
 /-- `|e^{2πi⟪y, ξ⟫} − 1|² = 2 − e^{2πi⟪y, ξ⟫} − e^{−2πi⟪y, ξ⟫}`. -/
 theorem norm_translationDiffSymbol_sq (y ξ : E) :
     ((‖translationDiffSymbol y ξ‖ ^ 2 : ℝ) : ℂ) =
       2 - (𝐞 ⟪y, ξ⟫ : ℂ) - (𝐞 (-⟪y, ξ⟫) : ℂ) := by
-  have h1 : (𝐞 (-⟪y, ξ⟫) : ℂ) = starRingEnd ℂ (𝐞 ⟪y, ξ⟫ : ℂ) := by
-    rw [AddChar.map_neg_eq_inv, Circle.coe_inv_eq_conj]
-  have h2 : (𝐞 ⟪y, ξ⟫ : ℂ) * starRingEnd ℂ (𝐞 ⟪y, ξ⟫ : ℂ) = 1 := by
-    rw [Complex.mul_conj, Circle.normSq_coe, Complex.ofReal_one]
-  rw [h1, Complex.ofReal_pow, ← Complex.mul_conj', translationDiffSymbol_apply, map_sub, map_one]
-  linear_combination h2
+  have h : (𝐞 ⟪y, ξ⟫ : ℂ) * 𝐞 (-⟪y, ξ⟫) = 1 := by
+    rw [← Circle.coe_mul, ← AddChar.map_add_eq_mul, add_neg_cancel, AddChar.map_zero_eq_one,
+      Circle.coe_one]
+  rw [Complex.ofReal_pow, ← Complex.mul_conj', translationDiffSymbol_apply, map_sub, map_one,
+    ← Circle.coe_inv_eq_conj, ← AddChar.map_neg_eq_inv]
+  linear_combination h
 
 /-- Measurability of the integrand `‖y‖^{−p} |e^{2πi⟪y, ξ⟫} − 1|²` in `y`. -/
 theorem measurable_norm_translationDiffSymbol_sq_left [MeasurableSpace E] [BorelSpace E]
@@ -109,28 +117,15 @@ theorem fracLaplacian_const (s : ℝ) (c : F) : fracLaplacian s (fun _ : E ↦ c
   funext x
   simp [fracLaplacian, two_smul]
 
-/-- `(−Δ)ˢ(−f) = −(−Δ)ˢ f`. -/
-theorem fracLaplacian_neg (s : ℝ) (f : E → F) (x : E) :
-    fracLaplacian s (fun y ↦ -f y) x = -fracLaplacian s f x := by
-  have h : ∀ y : E, ‖y‖ ^ (-((Module.finrank ℝ E : ℝ) + 2 * s)) •
-      (-f (x + y) + -f (x - y) - (2 : ℝ) • -f x) =
-      -(‖y‖ ^ (-((Module.finrank ℝ E : ℝ) + 2 * s)) •
-        (f (x + y) + f (x - y) - (2 : ℝ) • f x)) := fun y ↦ by
-    rw [← smul_neg, smul_neg (2 : ℝ) (f x)]
-    congr 1
-    abel
-  rw [fracLaplacian, fracLaplacian, integral_congr_ae (.of_forall h), integral_neg, smul_neg]
-
 /-- `(−Δ)ˢ(c f) = c (−Δ)ˢ f`. -/
 theorem fracLaplacian_const_smul (s c : ℝ) (f : E → F) (x : E) :
     fracLaplacian s (fun y ↦ c • f y) x = c • fracLaplacian s f x := by
-  have h : ∀ y : E, ‖y‖ ^ (-((Module.finrank ℝ E : ℝ) + 2 * s)) •
-      (c • f (x + y) + c • f (x - y) - (2 : ℝ) • c • f x) =
-      c • (‖y‖ ^ (-((Module.finrank ℝ E : ℝ) + 2 * s)) •
-        (f (x + y) + f (x - y) - (2 : ℝ) • f x)) := fun y ↦ by
-    rw [smul_comm c, smul_sub c, smul_add c, smul_comm c (2 : ℝ)]
-  simp only [fracLaplacian, h, integral_smul, smul_neg]
-  rw [smul_comm]
+  simp only [fracLaplacian, smul_comm _ c, ← smul_add, ← smul_sub, integral_smul, smul_neg]
+
+/-- `(−Δ)ˢ(−f) = −(−Δ)ˢ f`. -/
+theorem fracLaplacian_neg (s : ℝ) (f : E → F) (x : E) :
+    fracLaplacian s (fun y ↦ -f y) x = -fracLaplacian s f x := by
+  simpa using fracLaplacian_const_smul s (-1) f x
 
 /-- The fractional Laplacian commutes with translations. -/
 theorem fracLaplacian_comp_add_right (s : ℝ) (f : E → F) (a x : E) :
@@ -207,13 +202,18 @@ section Multiplier
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] {g : E → F}
 
+/-- If `g ∈ L¹`, then so is the integrand `ξ ↦ e^{2πi⟨ξ,x⟩} g(ξ)` of its inverse Fourier
+transform at `x`. -/
+theorem integrable_fourierChar_inner_smul (hg : Integrable g) (x : E) :
+    Integrable fun ξ ↦ 𝐞 ⟪ξ, x⟫ • g ξ := by
+  simpa using (Real.fourierIntegral_convergent_iff (-x)).2 hg
+
 /-- **Second differences on the Fourier side**: `f(x + y) + f(x − y) − 2 f(x) =
 −∫ |e^{2πi⟪y, ξ⟫} − 1|² e^{2πi⟪ξ, x⟫} g(ξ) dξ` for `f = 𝓕⁻g`, `g` integrable. -/
 theorem secondDiff_fourierInv (hg : Integrable g) (x y : E) :
     𝓕⁻ g (x + y) + 𝓕⁻ g (x - y) - (2 : ℝ) • 𝓕⁻ g x =
       -∫ ξ, ‖translationDiffSymbol y ξ‖ ^ 2 • (𝐞 ⟪ξ, x⟫ • g ξ) := by
-  have hi : ∀ z : E, Integrable fun ξ ↦ 𝐞 ⟪ξ, z⟫ • g ξ := fun z ↦ by
-    simpa using (Real.fourierIntegral_convergent_iff (-z)).2 hg
+  have hi := integrable_fourierChar_inner_smul hg
   simp only [Real.fourierInv_eq]
   have hi2 : Integrable fun ξ ↦ (2 : ℝ) • (𝐞 ⟪ξ, x⟫ • g ξ) := (hi x).smul (2 : ℝ)
   have hi3 : Integrable fun ξ ↦ 𝐞 ⟪ξ, x + y⟫ • g ξ + 𝐞 ⟪ξ, x - y⟫ • g ξ := (hi _).add (hi _)
@@ -247,15 +247,11 @@ theorem integrable_prod_translationDiffSymbol_sq {H : E → F} (hs0 : 0 < s) (hs
     (integrable_norm_translationDiffSymbol_sq hs0 hs1 ξ).smul_const (H ξ), ?_⟩
   refine (hH'.norm.const_mul (fracFourierConst (Module.finrank ℝ E) s).toReal).congr
     (.of_forall fun ξ ↦ ?_)
-  have h : ∀ y : E, ‖(‖y‖ ^ (-((Module.finrank ℝ E : ℝ) + 2 * s)) *
-      ‖translationDiffSymbol y ξ‖ ^ 2) • H ξ‖ =
-      ‖y‖ ^ (-((Module.finrank ℝ E : ℝ) + 2 * s)) * ‖translationDiffSymbol y ξ‖ ^ 2 * ‖H ξ‖ :=
-    fun y ↦ by rw [norm_smul, Real.norm_of_nonneg (by positivity)]
-  have h3 := integral_congr_ae (μ := volume) (Filter.Eventually.of_forall h)
-  rw [integral_mul_const, integral_norm_translationDiffSymbol_sq hs0] at h3
-  refine Eq.trans ?_ h3.symm
-  dsimp only
-  rw [norm_smul, Real.norm_of_nonneg (by positivity), mul_assoc]
+  have h (y : E) : ‖‖y‖ ^ (-((Module.finrank ℝ E : ℝ) + 2 * s)) *
+      ‖translationDiffSymbol y ξ‖ ^ 2‖ = _ := Real.norm_of_nonneg (by positivity)
+  simp only [Pi.smul_apply', norm_smul, h, integral_mul_const,
+    integral_norm_translationDiffSymbol_sq hs0]
+  rw [Real.norm_of_nonneg (by positivity), mul_assoc]
 
 /-- Joint integrability of `‖y‖^{−n−2s} |e^{2πi⟪y, ξ⟫} − 1|² e^{2πi⟪ξ, x⟫} g(ξ)`, for `g` and
 `‖ξ‖^{2s} g` integrable. -/
@@ -263,11 +259,9 @@ theorem integrable_prod_translationDiffSymbol_sq_fourierChar (hs0 : 0 < s) (hs1 
     (hg : Integrable g) (hg' : Integrable fun ξ ↦ ‖ξ‖ ^ (2 * s) • g ξ) (x : E) :
     Integrable (fun z : E × E ↦ (‖z.1‖ ^ (-((Module.finrank ℝ E : ℝ) + 2 * s)) *
       ‖translationDiffSymbol z.1 z.2‖ ^ 2) • (𝐞 ⟪z.2, x⟫ • g z.2)) (volume.prod volume) := by
-  have hi : ∀ {G : E → F}, Integrable G → Integrable fun ξ ↦ 𝐞 ⟪ξ, x⟫ • G ξ := fun {G} hG ↦ by
-    simpa using (Real.fourierIntegral_convergent_iff (-x)).2 hG
   refine integrable_prod_translationDiffSymbol_sq (H := fun ξ ↦ 𝐞 ⟪ξ, x⟫ • g ξ) hs0 hs1
-    (hi hg).aestronglyMeasurable ((hi hg').congr (.of_forall fun ξ ↦ ?_))
-  exact smul_comm _ _ _
+    (integrable_fourierChar_inner_smul hg x).aestronglyMeasurable
+    ((integrable_fourierChar_inner_smul hg' x).congr (.of_forall fun ξ ↦ smul_comm _ _ _))
 
 /-- **Absolute convergence** of the singular integral `(−Δ)ˢ 𝓕⁻g(x)`. -/
 theorem integrable_secondDiff_fourierInv (hs0 : 0 < s) (hs1 : s < 1) (hg : Integrable g)
@@ -305,23 +299,6 @@ theorem fracLaplacian_fourierInv (hs0 : 0 < s) (hs1 : s < 1) (hg : Integrable g)
   · rw [fracLaplacianConst_mul Module.finrank_pos.ne' hs0 hs1]
 
 end Multiplier
-
-/-- `‖ξ‖^r φ(ξ)` is in `Lᵖ` for a Schwartz function `φ`, `r ≥ 0` and `p ≠ 0`. -/
-theorem memLp_norm_rpow_smul_schwartz {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {r : ℝ} (hr : 0 ≤ r) (φ : 𝓢(E, F)) {p : ℝ≥0∞} (hp : p ≠ 0) :
-    MemLp (fun ξ ↦ ‖ξ‖ ^ r • φ ξ) p volume := by
-  have h := (SchwartzMap.smulLeftCLM F (fun ξ : E ↦ (1 + ‖ξ‖ ^ 2) ^ (r / 2)) φ).memLp p hp volume
-  refine h.mono ((measurable_norm.pow_const _).aestronglyMeasurable.smul
-    φ.continuous.aestronglyMeasurable) (.of_forall fun ξ ↦ ?_)
-  rw [SchwartzMap.smulLeftCLM_apply_apply (Function.hasTemperateGrowth_one_add_norm_sq_rpow E _),
-    norm_smul, norm_smul, Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
-  gcongr
-  calc ‖ξ‖ ^ r = (‖ξ‖ ^ 2) ^ (r / 2) := by
-        rw [← Real.rpow_natCast_mul (norm_nonneg ξ)]
-        congr 1
-        push_cast
-        ring
-    _ ≤ (1 + ‖ξ‖ ^ 2) ^ (r / 2) := by gcongr; linarith
 
 /-- `‖ξ‖^{2s} φ(ξ)` is integrable for a Schwartz function `φ` and `s ≥ 0`. -/
 theorem integrable_norm_rpow_smul_schwartz {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]

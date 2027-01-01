@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
+import PDEResLib.Toolkit.MeasureTheory.Integrals.Fatou
 
 /-!
 # Bounded `L²` functions with nonnegative Fourier transform have integrable Fourier transform
@@ -14,7 +15,7 @@ The proof pairs `𝓕f` with the Gaussians `G_b(ξ) = e^{−b‖ξ‖²}`, `b > 
 `∫ 𝓕f · G_b = ∫ f · 𝓕⁻G_b` (`integral_fourier_mul_gaussianFn`), `𝓕⁻G_b` is a positive Gaussian
 with `∫ 𝓕⁻G_b = G_b(0) = 1` (`integral_norm_fourierInv_gaussianFn`), so
 `∫ 𝓕f · G_b ≤ M` for every `b > 0` (`lintegral_enorm_fourier_mul_gaussian_le`); letting `b ↓ 0`
-and using monotone convergence gives the claim.
+and using Fatou's lemma gives the claim.
 
 This is the tool used to show that Sobolev embeddings `Hˢ ⊂ L^∞ ∩ C₀` fail for `s ≤ d/2`: it
 suffices to produce `f ∈ Hˢ` with `𝓕f ≥ 0` and `𝓕f ∉ L¹`.
@@ -142,54 +143,30 @@ theorem lintegral_enorm_fourier_mul_gaussian_le {f : Lp ℂ 2 (volume : Measure 
     (hb : 0 < b) :
     ∫⁻ ξ, ‖((𝓕 f : Lp ℂ 2 (volume : Measure V)) : V → ℂ) ξ‖ₑ *
       ENNReal.ofReal (Real.exp (-b * ‖ξ‖ ^ 2)) ≤ ENNReal.ofReal M := by
-  set F : V → ℂ := ((𝓕 f : Lp ℂ 2 (volume : Measure V)) : V → ℂ) with hF
-  set ψ : V → ℝ := fun ξ ↦ φ ξ * Real.exp (-b * ‖ξ‖ ^ 2) with hψ
-  have hψ0 : ∀ ξ, 0 ≤ ψ ξ := fun ξ ↦ mul_nonneg (hφ ξ) (Real.exp_pos _).le
-  -- the complex integrand `conj(F) G_b` equals `ψ` a.e.
-  have hae : (fun ξ ↦ (starRingEnd ℂ) (F ξ) * gaussianFn V b ξ) =ᵐ[volume]
-      fun ξ ↦ ((ψ ξ : ℝ) : ℂ) := by
+  have hFm := Lp.memLp (𝓕 f)
+  have hpair := integral_fourier_mul_gaussianFn f hb
+  generalize ((𝓕 f : Lp ℂ 2 (volume : Measure V)) : V → ℂ) = F at hf hFm hpair ⊢
+  have hint : Integrable fun ξ ↦ F ξ * gaussianFn V b ξ :=
+    hFm.integrable_mul (memLp_two_gaussianFn hb)
+  -- `∫ |F G_b| = ∫ conj(f) 𝓕⁻G_b`, since `F ≥ 0`
+  have h1 : ((∫ ξ, ‖F ξ * gaussianFn V b ξ‖ : ℝ) : ℂ) =
+      ∫ x, (starRingEnd ℂ) ((f : V → ℂ) x) * 𝓕⁻ (gaussianFn V b) x := by
+    rw [← hpair, ← integral_complex_ofReal]
+    refine integral_congr_ae ?_
     filter_upwards [hf] with ξ hξ
-    rw [hξ, gaussianFn_eq_ofReal, Complex.conj_ofReal]
-    simp only [hψ]
-    push_cast
-    ring
-  -- integrability of `ψ`
-  have hint : Integrable ψ := by
-    have h := L2.integrable_inner (𝕜 := ℂ) (𝓕 f) (gaussianLp hb)
-    have h' : Integrable fun ξ ↦ ((ψ ξ : ℝ) : ℂ) := by
-      refine h.congr ?_
-      filter_upwards [hae, coeFn_gaussianLp hb] with ξ h1 h2
-      rw [← h1, h2]
-      simp only [hF, RCLike.inner_apply]
-      ring
-    exact h'.re.congr (Eventually.of_forall fun ξ ↦ by simp)
-  -- LHS as `ofReal (∫ ψ)`
-  have hL : ∫⁻ ξ, ‖F ξ‖ₑ * ENNReal.ofReal (Real.exp (-b * ‖ξ‖ ^ 2)) =
-      ENNReal.ofReal (∫ ξ, ψ ξ) := by
-    rw [ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall hψ0)]
-    refine lintegral_congr_ae ?_
-    filter_upwards [hf] with ξ hξ
-    rw [hξ, hψ]
-    simp only
-    rw [ENNReal.ofReal_mul (hφ ξ), ← Real.eNorm_eq_ofReal (hφ ξ), ← ofReal_norm, ← ofReal_norm,
-      Complex.norm_real]
-  -- `∫ ψ = Re ∫ conj(f) 𝓕⁻G_b ≤ M`
-  have hR : ∫ ξ, ψ ξ ≤ M := by
-    have h1 : ((∫ ξ, ψ ξ : ℝ) : ℂ) =
-        ∫ x, (starRingEnd ℂ) ((f : V → ℂ) x) * 𝓕⁻ (gaussianFn V b) x := by
-      rw [← integral_fourier_mul_gaussianFn f hb, ← integral_complex_ofReal]
-      exact (integral_congr_ae hae).symm
-    have h2 : ‖∫ x, (starRingEnd ℂ) ((f : V → ℂ) x) * 𝓕⁻ (gaussianFn V b) x‖ ≤
-        ∫ x, M * ‖𝓕⁻ (gaussianFn V b) x‖ := by
-      refine norm_integral_le_of_norm_le ((integrable_fourierInv_gaussianFn hb).norm.const_mul M) ?_
-      filter_upwards [hg] with x hx
-      rw [norm_mul, RCLike.norm_conj, hx]
-      exact mul_le_mul_of_nonneg_right (hM x) (norm_nonneg _)
-    rw [integral_const_mul, integral_norm_fourierInv_gaussianFn hb, mul_one] at h2
-    rw [← h1, Complex.norm_real] at h2
-    exact (le_abs_self _).trans h2
-  rw [hL]
-  exact ENNReal.ofReal_le_ofReal hR
+    rw [hξ, norm_mul, norm_gaussianFn, gaussianFn_eq_ofReal, Complex.conj_ofReal,
+      Complex.norm_of_nonneg (hφ ξ), Complex.ofReal_mul]
+  have h2 : ‖∫ x, (starRingEnd ℂ) ((f : V → ℂ) x) * 𝓕⁻ (gaussianFn V b) x‖ ≤
+      ∫ x, M * ‖𝓕⁻ (gaussianFn V b) x‖ := by
+    refine norm_integral_le_of_norm_le ((integrable_fourierInv_gaussianFn hb).norm.const_mul M) ?_
+    filter_upwards [hg] with x hx
+    rw [norm_mul, RCLike.norm_conj, hx]
+    exact mul_le_mul_of_nonneg_right (hM x) (norm_nonneg _)
+  rw [integral_const_mul, integral_norm_fourierInv_gaussianFn hb, mul_one, ← h1,
+    Complex.norm_real] at h2
+  simp_rw [← norm_gaussianFn, ofReal_norm, ← eNorm_mul]
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm hint]
+  exact ENNReal.ofReal_le_ofReal ((le_abs_self _).trans h2)
 
 /-- **Bounded functions of positive type have integrable Fourier transform**: if `f ∈ L²(V)`,
 `𝓕f = φ ≥ 0` a.e., and `f` has a representative `g` with `‖g‖ ≤ M` everywhere, then
@@ -199,31 +176,17 @@ theorem lintegral_enorm_fourier_le_of_bounded {f : Lp ℂ 2 (volume : Measure V)
     (hf : ((𝓕 f : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume] fun ξ ↦ (φ ξ : ℂ))
     {g : V → ℂ} (hg : (f : V → ℂ) =ᵐ[volume] g) {M : ℝ} (hM : ∀ x, ‖g x‖ ≤ M) :
     ∫⁻ ξ, ‖((𝓕 f : Lp ℂ 2 (volume : Measure V)) : V → ℂ) ξ‖ₑ ≤ ENNReal.ofReal M := by
-  set F : V → ℂ := ((𝓕 f : Lp ℂ 2 (volume : Measure V)) : V → ℂ) with hF
-  set G : ℕ → V → ℝ≥0∞ := fun n ξ ↦
-    ‖F ξ‖ₑ * ENNReal.ofReal (Real.exp (-(1 / ((n : ℝ) + 1)) * ‖ξ‖ ^ 2)) with hG
-  have hmeas : ∀ n, AEMeasurable (G n) volume := fun n ↦
-    (Lp.aestronglyMeasurable _).eNorm.mul
-      (ENNReal.measurable_ofReal.comp (by fun_prop)).aemeasurable
-  have hmono : ∀ ξ, Monotone fun n ↦ G n ξ := by
-    intro ξ n m hnm
-    simp only [hG]
-    refine mul_le_mul_of_nonneg_left (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr ?_)) zero_le
-    have h1 : (1 : ℝ) / ((m : ℝ) + 1) ≤ 1 / ((n : ℝ) + 1) :=
-      one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.succ_le_succ hnm)
-    nlinarith [sq_nonneg ‖ξ‖]
-  have htend : ∀ ξ, Tendsto (fun n ↦ G n ξ) atTop (𝓝 (‖F ξ‖ₑ)) := by
-    intro ξ
-    have h1 : Tendsto (fun n : ℕ ↦ -(1 / ((n : ℝ) + 1)) * ‖ξ‖ ^ 2) atTop (𝓝 0) := by
-      simpa using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).neg.mul_const (‖ξ‖ ^ 2)
-    have h2 : Tendsto (fun n : ℕ ↦ ENNReal.ofReal (Real.exp (-(1 / ((n : ℝ) + 1)) * ‖ξ‖ ^ 2)))
-        atTop (𝓝 1) := by
-      simpa using ENNReal.tendsto_ofReal ((Real.continuous_exp.tendsto 0).comp h1)
-    simpa only [mul_one] using ENNReal.Tendsto.const_mul (a := ‖F ξ‖ₑ) h2 (Or.inl one_ne_zero)
-  have hlim := lintegral_tendsto_of_tendsto_of_monotone hmeas (Eventually.of_forall hmono)
-    (Eventually.of_forall htend)
-  refine le_of_tendsto' hlim fun n ↦ ?_
-  exact lintegral_enorm_fourier_mul_gaussian_le hφ hf hg hM (by positivity)
+  refine PDEResLib.lintegral_le_of_tendsto (l := atTop) (f := fun (n : ℕ) ξ ↦
+      ‖((𝓕 f : Lp ℂ 2 (volume : Measure V)) : V → ℂ) ξ‖ₑ *
+        ENNReal.ofReal (Real.exp (-(1 / ((n : ℝ) + 1)) * ‖ξ‖ ^ 2)))
+    (fun n ↦ (Lp.aestronglyMeasurable _).eNorm.mul (by fun_prop)) (.of_forall fun ξ ↦ ?_)
+    (.of_forall fun n ↦ lintegral_enorm_fourier_mul_gaussian_le hφ hf hg hM (by positivity))
+  have h1 : Tendsto (fun n : ℕ ↦ -(1 / ((n : ℝ) + 1)) * ‖ξ‖ ^ 2) atTop (𝓝 0) := by
+    simpa using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).neg.mul_const (‖ξ‖ ^ 2)
+  have h2 : Tendsto (fun n : ℕ ↦ ENNReal.ofReal (Real.exp (-(1 / ((n : ℝ) + 1)) * ‖ξ‖ ^ 2)))
+      atTop (𝓝 1) := by
+    simpa using ENNReal.tendsto_ofReal ((Real.continuous_exp.tendsto 0).comp h1)
+  simpa only [mul_one] using ENNReal.Tendsto.const_mul h2 (.inl one_ne_zero)
 
 end FourierPositiveBounded
 

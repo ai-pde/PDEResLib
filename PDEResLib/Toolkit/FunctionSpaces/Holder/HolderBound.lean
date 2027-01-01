@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Topology.MetricSpace.Holder
 import PDEResLib.Toolkit.FunctionSpaces.Holder.LocalHolder
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # Uniform Hölder bounds and difference quotients
@@ -240,10 +241,8 @@ theorem norm_diffQuot_le_of_segment {k : E → F} {x : E} {C : ℝ} (hh : h ≠ 
     (hk : ∀ t ∈ Icc (0 : ℝ) 1, DifferentiableAt ℝ k (x + t • h • v))
     (hC : ∀ t ∈ Icc (0 : ℝ) 1, ‖fderiv ℝ k (x + t • h • v) v‖ ≤ C) : ‖diffQuot h v k x‖ ≤ C := by
   have h1 : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt (fun t : ℝ ↦ k (x + t • h • v))
-      (fderiv ℝ k (x + t • h • v) (h • v)) (Icc 0 1) t := fun t ht ↦ by
-    have h2 : HasDerivAt (fun t : ℝ ↦ x + t • h • v) (h • v) t := by
-      simpa using ((hasDerivAt_id t).smul_const (h • v)).const_add x
-    exact ((hk t ht).hasFDerivAt.comp_hasDerivAt t h2).hasDerivWithinAt
+      (fderiv ℝ k (x + t • h • v) (h • v)) (Icc 0 1) t := fun t ht ↦
+    (hk t ht).hasFDerivAt.comp_add_smul.hasDerivWithinAt
   have h3 := norm_image_sub_le_of_norm_deriv_le_segment_01' h1 (C := |h| * C) fun t ht ↦ by
     rw [map_smul, norm_smul, Real.norm_eq_abs]
     gcongr

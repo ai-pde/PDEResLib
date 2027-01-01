@@ -1,5 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # The Gagliardo–Nirenberg–Sobolev inequality in the plane with explicit constants
@@ -53,10 +54,8 @@ theorem enorm_le_lintegral_fderiv_line {E F : Type*} [NormedAddCommGroup E] [Nor
   have hemb : IsClosedEmbedding fun t : ℝ ↦ x + t • v :=
     (Homeomorph.addLeft x).isClosedEmbedding.comp (isClosedEmbedding_smul_left hv)
   have hgc : HasCompactSupport g := huc.comp_isClosedEmbedding hemb
-  have hderiv : ∀ t, deriv g t = fderiv ℝ u (x + t • v) v := fun t ↦ by
-    have h1 : HasDerivAt (fun t : ℝ ↦ x + t • v) v t := by
-      simpa using ((hasDerivAt_id t).smul_const v).const_add x
-    exact ((hu.differentiable one_ne_zero (x + t • v)).hasFDerivAt.comp_hasDerivAt t h1).deriv
+  have hderiv : ∀ t, deriv g t = fderiv ℝ u (x + t • v) v := fun t ↦
+    (hu.differentiable one_ne_zero _).hasFDerivAt.comp_add_smul.deriv
   calc ‖u x‖ₑ = ‖g 0‖ₑ := by simp [g]
     _ ≤ ∫⁻ t in Iic 0, ‖deriv g t‖ₑ := HasCompactSupport.eNorm_le_lintegral_Ici_deriv hg hgc 0
     _ ≤ ∫⁻ t, ‖deriv g t‖ₑ := lintegral_mono' Measure.restrict_le_self le_rfl

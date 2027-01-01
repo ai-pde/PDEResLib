@@ -58,12 +58,9 @@ theorem trunc_nonneg (g : α → ℝ) {N : ℝ} (hN : 0 ≤ N) (x : α) : 0 ≤ 
 /-- The dual test function is bounded by a power of the truncated modulus. -/
 theorem abs_dualTest_le_trunc_rpow (g : α → ℝ) (t : ℝ) {N : ℝ} (hN : 0 ≤ N) (x : α) :
     |dualTest g t N x| ≤ (min |g x| N) ^ t := by
-  unfold dualTest
-  rw [abs_mul]
-  calc abs (g x / abs (g x)) * |(min |g x| N) ^ t| ≤ 1 * |(min |g x| N) ^ t| :=
-        mul_le_mul_of_nonneg_right (abs_div_abs_le_one _) (abs_nonneg _)
-    _ = (min |g x| N) ^ t := by
-        rw [one_mul, abs_of_nonneg (Real.rpow_nonneg (trunc_nonneg g hN x) _)]
+  have h := Real.rpow_nonneg (trunc_nonneg g hN x) t
+  rw [dualTest, abs_mul, abs_of_nonneg h]
+  exact mul_le_of_le_one_left h (abs_div_abs_le_one _)
 
 /-- The dual test function is bounded by `N^t`. -/
 theorem abs_dualTest_le (g : α → ℝ) {t N : ℝ} (ht : 0 ≤ t) (hN : 0 ≤ N) (x : α) :
@@ -74,25 +71,15 @@ theorem abs_dualTest_le (g : α → ℝ) {t N : ℝ} (ht : 0 ≤ t) (hN : 0 ≤ 
 /-- `dualTest g t N · g = |g| · (min |g| N)^t`. -/
 theorem dualTest_mul (g : α → ℝ) (t N : ℝ) (x : α) :
     dualTest g t N x * g x = |g x| * (min |g x| N) ^ t := by
-  unfold dualTest
-  rcases eq_or_ne (g x) 0 with h | h
-  · simp [h]
-  · have : g x / |g x| * g x = |g x| := by
-      rw [div_mul_eq_mul_div, div_eq_iff (abs_ne_zero.mpr h), abs_mul_abs_self]
-    rw [mul_right_comm, this]
+  rw [dualTest, mul_right_comm, div_mul_eq_mul_div, ← abs_mul_abs_self (g x), mul_self_div_self]
 
 /-- `(min |g| N)^q ≤ |g| · (min |g| N)^(q-1)` for `q ≥ 1`. -/
 theorem trunc_rpow_le (g : α → ℝ) {q : ℝ} (hq : 1 ≤ q) {N : ℝ} (hN : 0 ≤ N) (x : α) :
     (min |g x| N) ^ q ≤ |g x| * (min |g x| N) ^ (q - 1) := by
   have hm := trunc_nonneg g hN x
-  rcases eq_or_lt_of_le hm with h0 | hpos
-  · rw [← h0, Real.zero_rpow (by linarith)]
-    exact mul_nonneg (abs_nonneg _) (Real.rpow_nonneg le_rfl _)
-  · calc (min |g x| N) ^ q = (min |g x| N) * (min |g x| N) ^ (q - 1) := by
-          conv_lhs => rw [show q = (q - 1) + 1 by ring]
-          rw [Real.rpow_add_one hpos.ne', mul_comm]
-      _ ≤ |g x| * (min |g x| N) ^ (q - 1) :=
-          mul_le_mul_of_nonneg_right (min_le_left _ _) (Real.rpow_nonneg hm _)
+  have h := Real.rpow_one_add' hm (y := q - 1) (by linarith)
+  rw [add_sub_cancel] at h
+  exact h.trans_le (mul_le_mul_of_nonneg_right (min_le_left _ _) (Real.rpow_nonneg hm _))
 
 /-- `|dualTest g t N|^p ≤ (min |g| N)^(t p)`. -/
 theorem abs_dualTest_rpow_le (g : α → ℝ) {t p : ℝ} (hp : 0 ≤ p) {N : ℝ}
@@ -100,7 +87,6 @@ theorem abs_dualTest_rpow_le (g : α → ℝ) {t p : ℝ} (hp : 0 ≤ p) {N : �
     |dualTest g t N x| ^ p ≤ (min |g x| N) ^ (t * p) := by
   rw [Real.rpow_mul (trunc_nonneg g hN x)]
   exact Real.rpow_le_rpow (abs_nonneg _) (abs_dualTest_le_trunc_rpow g t hN x) hp
-
 
 section DualityNorm
 
@@ -230,14 +216,7 @@ omit [Fact (1 ≤ p)] in
 /-- The indicator of a null set is zero in `L^p`. -/
 theorem indLp_of_measure_eq_zero {s : Set α} (hs : MeasurableSet s) (h0 : μ s = 0) :
     indLp μ p hs = 0 := by
-  apply Lp.ext
-  refine (indLp_coeFn hs).trans ?_
-  have : (s.indicator fun _ ↦ (1 : ℝ)) =ᵐ[μ] (0 : α → ℝ) := by
-    have hs0 : ∀ᵐ x ∂μ, x ∉ s := by
-      rw [ae_iff]; simpa using h0
-    filter_upwards [hs0] with x hx
-    simp [Set.indicator_of_notMem hx]
-  exact this.trans (Lp.coeFn_zero (E := ℝ) (p := p) (μ := μ)).symm
+  exact (Lp.eq_zero_iff_ae_eq_zero).2 ((indLp_coeFn hs).trans (indicator_meas_zero h0))
 
 omit [Fact (1 ≤ p)] in
 /-- The indicator of a finite disjoint union is the sum of the indicators (in `L^p`). -/
@@ -247,8 +226,7 @@ theorem indLp_biUnion (f : ℕ → Set α) (hf : ∀ i, MeasurableSet (f i))
   classical
   induction t using Finset.induction_on with
   | empty =>
-    rw [Finset.sum_empty]
-    rw [indLp_congr (by simp) _ MeasurableSet.empty, indLp_empty]
+    rw [Finset.sum_empty, indLp_congr (by simp) _ MeasurableSet.empty, indLp_empty]
   | insert a t hat ih =>
     rw [Finset.sum_insert hat, ← ih]
     have hdisj : Disjoint (f a) (⋃ i ∈ t, f i) := by
@@ -373,28 +351,21 @@ theorem apply_eq_integral_simpleFunc (s : Lp.simpleFunc ℝ p μ) :
       filter_upwards [indLp_coeFn (μ := μ) (p := p) ht] with x hx
       rw [Pi.smul_apply, hx, smul_eq_mul]
       by_cases hxt : x ∈ t <;> simp [hxt]
-    have hae : (fun x ↦ (c • indLp μ p ht : Lp ℝ p μ) x * repFun hpt Λ x)
-        =ᵐ[μ] fun x ↦ t.indicator (fun x ↦ c * repFun hpt Λ x) x := by
-      filter_upwards [Lp.coeFn_smul c (indLp μ p ht), indLp_coeFn (μ := μ) (p := p) ht]
-        with x h1 h2
-      rw [h1, Pi.smul_apply, h2, smul_eq_mul]
+    have hae : (fun x ↦ indicatorConstLp p ht hμt.ne c x * repFun hpt Λ x)
+        =ᵐ[μ] t.indicator fun x ↦ c * repFun hpt Λ x := by
+      filter_upwards [indicatorConstLp_coeFn (p := p) (hs := ht) (hμs := hμt.ne) (c := c)] with x h
+      rw [h]
       by_cases hxt : x ∈ t <;> simp [hxt]
-    rw [hc, map_smul, smul_eq_mul, ← setIntegral_repFun hpt Λ ht, integral_congr_ae hae,
+    rw [integral_congr_ae hae, hc, map_smul, smul_eq_mul, ← setIntegral_repFun hpt Λ ht,
       integral_indicator ht, integral_const_mul]
   · intro f g hf hg _ hPf hPg
-    have hfb := SimpleFunc.exists_forall_norm_le f
-    have hgb := SimpleFunc.exists_forall_norm_le g
-    obtain ⟨Cf, hCf⟩ := hfb
-    obtain ⟨Cg, hCg⟩ := hgb
-    have hfi : Integrable (fun x ↦ (SimpleFunc.toLp f hf : Lp ℝ p μ) x * repFun hpt Λ x) μ := by
-      refine (integrable_repFun hpt Λ).bdd_mul (Lp.aestronglyMeasurable _) (c := Cf) ?_
+    have hi (f : SimpleFunc α ℝ) (hf : MemLp f p μ) :
+        Integrable (fun x ↦ (SimpleFunc.toLp f hf : Lp ℝ p μ) x * repFun hpt Λ x) μ := by
+      obtain ⟨C, hC⟩ := SimpleFunc.exists_forall_norm_le f
+      refine (integrable_repFun hpt Λ).bdd_mul (Lp.aestronglyMeasurable _) (c := C) ?_
       filter_upwards [Lp.simpleFunc.toLp_eq_toLp f hf ▸ MemLp.coeFn_toLp hf] with x hx
-      rw [hx]; exact hCf x
-    have hgi : Integrable (fun x ↦ (SimpleFunc.toLp g hg : Lp ℝ p μ) x * repFun hpt Λ x) μ := by
-      refine (integrable_repFun hpt Λ).bdd_mul (Lp.aestronglyMeasurable _) (c := Cg) ?_
-      filter_upwards [Lp.simpleFunc.toLp_eq_toLp g hg ▸ MemLp.coeFn_toLp hg] with x hx
-      rw [hx]; exact hCg x
-    rw [AddSubgroup.coe_add, map_add, hPf, hPg, ← integral_add hfi hgi]
+      rw [hx]; exact hC x
+    rw [AddSubgroup.coe_add, map_add, hPf, hPg, ← integral_add (hi f hf) (hi g hg)]
     apply integral_congr_ae
     filter_upwards [Lp.coeFn_add (SimpleFunc.toLp f hf : Lp ℝ p μ) (SimpleFunc.toLp g hg)]
       with x hx
@@ -415,16 +386,10 @@ theorem apply_eq_integral_of_bounded {f : α → ℝ} (hf : Measurable f) {B : �
   have h1 : Tendsto (fun n ↦ Λ ((hmem n).toLp (sf n))) atTop (𝓝 (Λ (hfp.toLp f))) := by
     refine (Λ.continuous.tendsto _).comp
       ((Lp.tendsto_Lp_iff_tendsto_eLpNorm'' (fun n ↦ ⇑(sf n)) hmem f hfp).2 ?_)
-    refine tendsto_Lp_finite_of_tendsto_ae Fact.out hpt
-      (fun n ↦ (hmem n).aestronglyMeasurable) hfp ?_ (.of_forall htend)
-    refine unifIntegrable_of Fact.out hpt (fun n ↦ (hmem n).aestronglyMeasurable) fun ε _ ↦
-      ⟨B.toNNReal + 1, fun n ↦ ?_⟩
-    have : {x | B.toNNReal + 1 ≤ ‖sf n x‖₊} = ∅ := by
-      refine eq_empty_of_forall_notMem fun x hx ↦ ?_
-      have h : (B.toNNReal + 1 : ℝ) ≤ ‖sf n x‖ := by exact_mod_cast hx
-      rw [Real.coe_toNNReal _ hB0] at h
-      linarith [hbound n x]
-    simp [this]
+    exact PDEResLib.tendsto_eLpNorm_zero_of_dominated hpt
+      (fun n ↦ (hmem n).aestronglyMeasurable.sub hfp.aestronglyMeasurable) (memLp_const (B + B))
+      (fun n ↦ .of_forall fun x ↦ (norm_sub_le _ _).trans (add_le_add (hbound n x) (hB x)))
+      (.of_forall fun x ↦ by simpa using (htend x).sub_const (f x))
   have h2 : Tendsto (fun n ↦ ∫ x, sf n x * repFun hpt Λ x ∂μ) atTop
       (𝓝 (∫ x, f x * repFun hpt Λ x ∂μ)) := by
     refine tendsto_integral_of_dominated_convergence (fun x ↦ B * |repFun hpt Λ x|)
@@ -450,11 +415,8 @@ theorem memLp_repFun {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p
   rintro f hf ⟨B, hB⟩
   have hB' : ∀ x, |f x| ≤ max B 0 := fun x ↦ (hB x).trans (le_max_left _ _)
   rw [← apply_eq_integral_of_bounded hpt Λ hf (le_max_right _ _) hB']
-  calc |Λ ((memLp_of_bounded_measurable hf.aestronglyMeasurable hB' p).toLp f)|
-      = ‖Λ ((memLp_of_bounded_measurable hf.aestronglyMeasurable hB' p).toLp f)‖ :=
-      (Real.norm_eq_abs _).symm
-    _ ≤ ‖Λ‖ * ‖(memLp_of_bounded_measurable hf.aestronglyMeasurable hB' p).toLp f‖ := Λ.le_opNorm _
-    _ = ‖Λ‖ * (eLpNorm f p μ).toReal := by rw [Lp.norm_toLp]
+  simpa only [Real.norm_eq_abs, Lp.norm_toLp] using
+    Λ.le_opNorm ((memLp_of_bounded_measurable hf.aestronglyMeasurable hB' p).toLp f)
 
 /-- The representing element `g ∈ L^q` of `Λ`. -/
 def rep {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p) : Lp ℝ q μ :=
@@ -481,9 +443,7 @@ theorem apply_eq_integral {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 
       (pairingCLM _).continuous (funext fun s ↦ ?_)
     simp only [Function.comp_apply]
     rw [pairingCLM_apply, apply_eq_integral_simpleFunc hpt Λ s]
-    apply integral_congr_ae
-    filter_upwards [rep_coeFn (q := q) hpt Λ hp1] with x hx
-    rw [hx]
+    exact integral_congr_ae ((rep_coeFn (q := q) hpt Λ hp1).mono fun x hx ↦ by simp only [hx])
   exact congrFun hΛ f
 
 /-- **Duality `(L^p)* = L^q`**: every bounded linear functional on `L^p(μ)` (`μ` finite,

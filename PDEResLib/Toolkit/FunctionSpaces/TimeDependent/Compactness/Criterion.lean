@@ -102,10 +102,7 @@ private theorem continuous_cellStepLp [Fact (1 ≤ p)] (N : ℕ) :
     ((memLp_cellStep (p := p) N y).aestronglyMeasurable.sub
       (memLp_cellStep (p := p) N y').aestronglyMeasurable) (p := p) (μ := μ)
     (Eventually.of_forall fun t ↦ norm_cellStep_sub_le (a := a) (b := b) N y y' t)
-  have hfin : μ univ ^ p.toReal⁻¹ * ENNReal.ofReal (dist y y') ≠ ∞ :=
-    ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (inv_nonneg.2 ENNReal.toReal_nonneg)
-      (measure_ne_top μ univ)) ENNReal.ofReal_ne_top
-  refine (ENNReal.toReal_mono hfin hb).trans_eq ?_
+  refine (ENNReal.toReal_mono (by finiteness) hb).trans_eq ?_
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal dist_nonneg]
 
 variable [NormedSpace ℝ B]
@@ -146,7 +143,7 @@ theorem totallyBounded_of_integral_of_cellAverage [CompleteSpace B] [Fact (1 ≤
       simpa [cellPoint_self hN] using cellPoint_mono (N := N) hab.le (Nat.succ_le_of_lt n.isLt)
     have h01 : cellPoint a b N n < cellPoint a b N (n + 1) := by
       rw [← sub_pos, cellPoint_succ_sub]
-      exact div_pos (sub_pos.2 hab) (by exact_mod_cast Nat.pos_of_ne_zero hN)
+      exact div_pos (sub_pos.2 hab) (by positivity)
     exact isCompact_iff_totallyBounded_isComplete.2
       ⟨(hint _ _ h0 h01 h1).closure, isClosed_closure.isComplete⟩
   refine ⟨cellStepLp a b N '' Set.pi univ Q,
@@ -185,8 +182,8 @@ theorem totallyBounded_of_bounded_of_cellAverage [Fact (1 ≤ p)] (hab : a < b) 
   have hp1 : 1 ≤ p := Fact.out
   set μ := volume.restrict (Ioo a b)
   have hfi : ∀ k, IntegrableOn (f k) (Ioo a b) := fun k ↦ (hf k).integrable hp1
-  have hfi' : ∀ k, IntegrableOn (f k) (Ioc a b) := fun k ↦ by
-    rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Ioc]; exact hfi k
+  have hfi' : ∀ k, IntegrableOn (f k) (Ioc a b) := fun k ↦
+    (integrableOn_Ioc_iff_integrableOn_Ioo).2 (hfi k)
   refine totallyBounded_of_integral_of_cellAverage hab
     (fun c d hac hcd hdb ↦ ?_) (fun ε hε ↦ ?_)
   · -- the integrals `∫_c^d i ∘ f k = i (∫_c^d f k)` range in the image of a ball

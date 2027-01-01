@@ -83,11 +83,10 @@ theorem testFunction_lineDerivOp_apply (φ : 𝓓(Ω, F)) (v x : E) :
 theorem contDiff_testFunction_mul {n : ℕ∞} (φ : 𝓓^{n}(Ω, ℝ)) {ψ : E → ℝ}
     (hψ : ContDiffOn ℝ n ψ Ω) : ContDiff ℝ n (fun x ↦ φ x * ψ x) := by
   refine contDiff_iff_contDiffAt.2 fun x ↦ ?_
-  by_cases hx : x ∈ (Ω : Set E)
-  · exact φ.contDiff.contDiffAt.mul (hψ.contDiffAt (Ω.isOpen.mem_nhds hx))
-  · have hφ : (φ : E → ℝ) =ᶠ[𝓝 x] 0 :=
-      notMem_tsupport_iff_eventuallyEq.1 fun h ↦ hx (φ.tsupport_subset h)
-    exact (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq (hφ.mono fun y hy ↦ by simp [hy])
+  by_cases hx : x ∈ tsupport φ
+  · exact φ.contDiff.contDiffAt.mul (hψ.contDiffAt (Ω.isOpen.mem_nhds (φ.tsupport_subset hx)))
+  · exact (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq
+      ((notMem_tsupport_iff_eventuallyEq.1 hx).mono fun y hy ↦ by simp [hy])
 
 /-- The product of a test function on `Ω` with a function smooth on `Ω`, as a test function. -/
 noncomputable def testFunctionMul (φ : 𝓓(Ω, ℝ)) {ψ : E → ℝ} (hψ : ContDiffOn ℝ ∞ ψ Ω) :
@@ -109,15 +108,11 @@ theorem fderiv_testFunctionMul_apply (φ : 𝓓(Ω, ℝ)) {ψ : E → ℝ} (hψ 
   · have h1 : DifferentiableAt ℝ φ x := (φ.contDiff.differentiable (by simp)).differentiableAt
     have h2 : DifferentiableAt ℝ ψ x :=
       (hψ.differentiableOn (by simp)).differentiableAt (Ω.isOpen.mem_nhds hx)
-    have : (testFunctionMul φ hψ : E → ℝ) = (φ : E → ℝ) * ψ := rfl
-    rw [this, fderiv_mul h1 h2]
-    simp only [add_apply, smul_apply, smul_eq_mul]
-    ring
+    rw [show (testFunctionMul φ hψ : E → ℝ) = (φ : E → ℝ) * ψ from rfl, fderiv_mul h1 h2]
+    simp [mul_comm, add_comm]
   · have hφ : x ∉ tsupport φ := fun h ↦ hx (φ.tsupport_subset h)
-    have hφψ : x ∉ tsupport (testFunctionMul φ hψ) := fun h ↦
-      hx ((testFunctionMul φ hψ).tsupport_subset h)
-    rw [fderiv_of_notMem_tsupport ℝ hφψ, fderiv_of_notMem_tsupport ℝ hφ,
-      image_eq_zero_of_notMem_tsupport hφ]
+    rw [fderiv_of_notMem_tsupport ℝ fun h ↦ hx ((testFunctionMul φ hψ).tsupport_subset h),
+      fderiv_of_notMem_tsupport ℝ hφ, image_eq_zero_of_notMem_tsupport hφ]
     simp
 
 /-- Derivatives of test functions commute: `∂_w ∂_v φ = ∂_v ∂_w φ`. -/
@@ -256,20 +251,16 @@ theorem ae_eq_of_integral_testFunction_smul_eq (hf : LocallyIntegrableOn f Ω μ
     (hg : LocallyIntegrableOn g Ω μ)
     (h : ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, φ x • f x ∂μ = ∫ x in Ω, φ x • g x ∂μ) :
     f =ᵐ[μ.restrict Ω] g := by
-  have key : ∀ᵐ x ∂μ, x ∈ (Ω : Set E) → (f - g) x = 0 := by
-    refine Ω.isOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero (hf.sub hg)
-      fun ψ hψ hc hs ↦ ?_
-    let φ : 𝓓(Ω, ℝ) := ⟨ψ, hψ, hc, hs⟩
-    have hφ := h φ
-    rw [setIntegral_testFunction_smul_eq_integral, setIntegral_testFunction_smul_eq_integral]
-      at hφ
-    change ∫ x, φ x • (f - g) x ∂μ = 0
-    simp only [Pi.sub_apply, smul_sub]
-    rw [integral_sub (TestFunction.integrable_smul φ hf) (TestFunction.integrable_smul φ hg)]
-    exact sub_eq_zero.2 hφ
-  rw [EventuallyEq, ae_restrict_iff' Ω.isOpen.measurableSet]
-  filter_upwards [key] with x hx hxΩ
-  exact sub_eq_zero.1 (hx hxΩ)
+  refine (ae_restrict_iff' Ω.isOpen.measurableSet).2
+    ((Ω.isOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero (hf.sub hg) fun ψ hψ hc hs ↦ ?_).mono
+      fun x hx hxΩ ↦ sub_eq_zero.1 (hx hxΩ))
+  let φ : 𝓓(Ω, ℝ) := ⟨ψ, hψ, hc, hs⟩
+  have hφ := h φ
+  rw [setIntegral_testFunction_smul_eq_integral, setIntegral_testFunction_smul_eq_integral] at hφ
+  change ∫ x, φ x • (f - g) x ∂μ = 0
+  simp only [Pi.sub_apply, smul_sub]
+  rw [integral_sub (TestFunction.integrable_smul φ hf) (TestFunction.integrable_smul φ hg), hφ,
+    sub_self]
 
 /-- **Uniqueness of weak derivatives**: two weak derivatives of `f` along `v` on `Ω` agree a.e. on
 `Ω`. -/
@@ -508,11 +499,8 @@ theorem HasWeakLineDeriv.congr_ae (h : HasWeakLineDeriv μ Ω f v g)
     (hf : f =ᵐ[μ.restrict Ω] f') (hg : g =ᵐ[μ.restrict Ω] g') :
     HasWeakLineDeriv μ Ω f' v g' := by
   refine ⟨h.1.congr hf, h.2.1.congr hg, fun φ ↦ ?_⟩
-  have e1 : ∫ x in Ω, fderiv ℝ φ x v • f' x ∂μ = ∫ x in Ω, fderiv ℝ φ x v • f x ∂μ :=
-    integral_congr_ae (hf.mono fun x hx ↦ by simp only [hx])
-  have e2 : ∫ x in Ω, φ x • g' x ∂μ = ∫ x in Ω, φ x • g x ∂μ :=
-    integral_congr_ae (hg.mono fun x hx ↦ by simp only [hx])
-  rw [e1, e2, h.2.2 φ]
+  rw [← integral_congr_ae (hf.mono fun x hx ↦ congrArg (fderiv ℝ φ x v • ·) hx),
+    ← integral_congr_ae (hg.mono fun x hx ↦ congrArg (φ x • ·) hx), h.2.2 φ]
 
 omit [CompleteSpace F] in
 /-- Being a weak derivative only depends on the a.e. classes on `Ω`. -/

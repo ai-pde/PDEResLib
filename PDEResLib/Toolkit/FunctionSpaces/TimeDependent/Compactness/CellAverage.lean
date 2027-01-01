@@ -100,8 +100,7 @@ theorem volume_cell : volume (cell a b N k) = ENNReal.ofReal ((b - a) / N) := by
 /-- The cell index of a point of the `k`-th cell is `k`. -/
 theorem cellIndex_eq_of_mem (hab : a < b) (hN : N ≠ 0) {t : ℝ} (ht : t ∈ cell a b N k) :
     cellIndex a b N t = k := by
-  have hδ : 0 < (b - a) / N :=
-    div_pos (sub_pos.2 hab) (by exact_mod_cast Nat.pos_of_ne_zero hN)
+  have hδ : 0 < (b - a) / N := div_pos (sub_pos.2 hab) (by positivity)
   obtain ⟨h1, h2⟩ := ht
   simp only [cellPoint] at h1 h2
   have hc : ⌈(t - a) / ((b - a) / N)⌉₊ = k + 1 := by
@@ -172,16 +171,11 @@ theorem eLpNorm_rpow_eq_sum_cell (hab : a ≤ b) (hN : N ≠ 0) {p : ℝ≥0∞}
     (hp : p ≠ ∞) {h : ℝ → E} (hh : AEStronglyMeasurable h (volume.restrict (Ioo a b))) :
     eLpNorm h p (volume.restrict (Ioo a b)) ^ p.toReal =
       ∑ k ∈ Finset.range N, eLpNorm h p (volume.restrict (cell a b N k)) ^ p.toReal := by
-  have hq : p.toReal ≠ 0 := (ENNReal.toReal_pos hp0 hp).ne'
-  have hh' : AEStronglyMeasurable h (volume.restrict (Ioc a b)) := by
-    rwa [← restrict_Ioo_eq_restrict_Ioc]
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hh, ← ENNReal.rpow_mul, one_div,
-    inv_mul_cancel₀ hq, ENNReal.rpow_one, restrict_Ioo_eq_restrict_Ioc,
+  rw [eLpNorm_rpow_toReal_eq_lintegral hp0 hp hh, restrict_Ioo_eq_restrict_Ioc,
     lintegral_Ioc_eq_sum_cell hab hN _]
-  refine Finset.sum_congr rfl fun k hk ↦ ?_
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hh'.mono_measure (Measure.restrict_mono
-      (cell_subset_Ioc hab hN (Finset.mem_range.1 hk)) le_rfl)), ← ENNReal.rpow_mul, one_div,
-    inv_mul_cancel₀ hq, ENNReal.rpow_one]
+  rw [restrict_Ioo_eq_restrict_Ioc] at hh
+  exact Finset.sum_congr rfl fun k hk ↦ (eLpNorm_rpow_toReal_eq_lintegral hp0 hp (hh.mono_measure
+    (Measure.restrict_mono (cell_subset_Ioc hab hN (Finset.mem_range.1 hk)) le_rfl))).symm
 
 /-! ### Cell means -/
 
@@ -242,7 +236,7 @@ theorem eLpNorm_cellMean_le (hab : a < b) (hN : N ≠ 0) {p : ℝ≥0∞} (hp1 :
     eLpNorm (fun _ : ℝ ↦ cellMean a b N f k) p (volume.restrict (cell a b N k)) ≤
       eLpNorm f p (volume.restrict (cell a b N k)) := by
   set δ := (b - a) / N with hδdef
-  have hδ : 0 < δ := div_pos (sub_pos.2 hab) (by exact_mod_cast Nat.pos_of_ne_zero hN)
+  have hδ : 0 < δ := div_pos (sub_pos.2 hab) (by positivity)
   have hν : volume.restrict (cell a b N k) univ = ENNReal.ofReal δ := by
     rw [Measure.restrict_apply_univ, volume_cell]
   have hδ0 : ENNReal.ofReal δ ≠ 0 := ENNReal.ofReal_ne_zero_iff.2 hδ
@@ -257,18 +251,10 @@ theorem eLpNorm_cellMean_le (hab : a < b) (hN : N ≠ 0) {p : ℝ≥0∞} (hp1 :
   have h2 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1 hf
   rw [hν] at h2
   rw [eLpNorm_const' _ ((zero_lt_one.trans_le hp1).ne') hp, hν]
-  calc ‖cellMean a b N f k‖ₑ * ENNReal.ofReal δ ^ (1 / p.toReal)
-      ≤ ENNReal.ofReal δ⁻¹ * (eLpNorm f p ν *
-          ENNReal.ofReal δ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal)) *
-          ENNReal.ofReal δ ^ (1 / p.toReal) := by
-        gcongr; exact h1.trans (by gcongr)
-    _ = eLpNorm f p ν * (ENNReal.ofReal δ⁻¹ *
-          (ENNReal.ofReal δ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal) *
-            ENNReal.ofReal δ ^ (1 / p.toReal))) := by ring
-    _ = eLpNorm f p ν := by
-        rw [← ENNReal.rpow_add _ _ hδ0 hδt, ENNReal.toReal_one, sub_add_cancel, div_one,
-          ENNReal.rpow_one, ← ENNReal.ofReal_mul (inv_nonneg.2 hδ.le), inv_mul_cancel₀ hδ.ne',
-          ENNReal.ofReal_one, mul_one]
+  refine (mul_le_mul_left (h1.trans (mul_le_mul_right h2 _)) _).trans_eq ?_
+  rw [mul_assoc, mul_assoc, ← ENNReal.rpow_add _ _ hδ0 hδt, ENNReal.toReal_one, sub_add_cancel,
+    div_one, ENNReal.rpow_one, mul_left_comm, ← ENNReal.ofReal_mul (inv_nonneg.2 hδ.le),
+    inv_mul_cancel₀ hδ.ne', ENNReal.ofReal_one, mul_one]
 
 /-- **The cell average is a contraction of `Lᵖ(a, b; E)`**, `1 ≤ p < ∞`. -/
 theorem eLpNorm_cellAverage_le (hab : a < b) (hN : N ≠ 0) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
@@ -296,8 +282,7 @@ theorem ae_eNorm_sub_cellMean_le [CompleteSpace E] (hab : a < b) (hN : N ≠ 0) 
     ∀ᵐ t ∂volume.restrict (cell a b N k),
       ‖u t - cellMean a b N u k‖ₑ ≤ ∫⁻ s in cell a b N k, ‖g s‖ₑ := by
   obtain ⟨ũ, hcont, hae, hFTC⟩ := hu.exists_continuousOn_Icc hab hg
-  have hδ : 0 < (b - a) / N :=
-    div_pos (sub_pos.2 hab) (by exact_mod_cast Nat.pos_of_ne_zero hN)
+  have hδ : 0 < (b - a) / N := div_pos (sub_pos.2 hab) (by positivity)
   have hsub := cell_subset_Ioc hab.le hN hk
   have hxy : cellPoint a b N k ≤ cellPoint a b N (k + 1) := cellPoint_mono hab.le (Nat.le_succ _)
   rw [restrict_Ioo_eq_restrict_Ioc] at hae
@@ -325,16 +310,6 @@ theorem ae_eNorm_sub_cellMean_le [CompleteSpace E] (hab : a < b) (hN : N ≠ 0) 
   refine ENNReal.ofReal_le_ofReal ((inv_mul_le_iff₀ hδ).2 ?_)
   refine (intervalIntegral.norm_integral_le_of_norm_le_const_ae hbound).trans_eq ?_
   rw [cellPoint_succ_sub, abs_of_pos hδ, mul_comm]
-
-/-- `∑ xₖ ^ r ≤ (∑ xₖ) ^ r` in `[0, ∞]` for `1 ≤ r`. -/
-private theorem sum_rpow_le_rpow_sum {ι : Type*} (s : Finset ι) (x : ι → ℝ≥0∞) {r : ℝ}
-    (hr : 1 ≤ r) : ∑ k ∈ s, x k ^ r ≤ (∑ k ∈ s, x k) ^ r := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert k s hk ih =>
-    rw [Finset.sum_insert hk, Finset.sum_insert hk]
-    exact (by gcongr : _ ≤ _).trans (ENNReal.add_rpow_le_rpow_add _ _ hr)
 
 /-- **Poincaré inequality on the cells**: if `g ∈ L¹(a, b; E)` is a weak derivative of `u` on
 `(a, b)`, then for `1 ≤ p < ∞`,
@@ -371,7 +346,7 @@ theorem eLpNorm_sub_cellAverage_le [CompleteSpace E] (hab : a < b) (hN : N ≠ 0
     _ ≤ ENNReal.ofReal ((b - a) / N) * (∫⁻ t in Ioo a b, ‖g t‖ₑ) ^ p.toReal := by
         rw [← Finset.mul_sum, restrict_Ioo_eq_restrict_Ioc, lintegral_Ioc_eq_sum_cell hab.le hN]
         gcongr
-        exact sum_rpow_le_rpow_sum _ _ (by simpa using ENNReal.toReal_mono hp hp1)
+        exact ENNReal.sum_rpow_le_rpow_sum _ _ (by simpa using ENNReal.toReal_mono hp hp1)
 
 end TimeDependent
 

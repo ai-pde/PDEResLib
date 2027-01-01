@@ -130,13 +130,6 @@ theorem tendsto_eLpNorm_comp_homothety_sub {Ω : Set E} (hΩ : IsOpen Ω) (c : E
     ((tendsto_eLpNorm_comp_smul_sub hp hp' hG').mono_left nhdsWithin_le_nhds)
     (Eventually.of_forall fun _ ↦ bot_le) ?_
   filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with t ht
-  have hm : AEStronglyMeasurable
-      (fun x ↦ Ω.indicator G (c + t • (x - c)) - Ω.indicator G x) μ := by
-    have h := (hG'.aestronglyMeasurable.comp_quasiMeasurePreserving
-      (Measure.quasiMeasurePreserving_smul μ ht.1.ne')).sub hG'.aestronglyMeasurable
-    refine (h.comp_measurePreserving (measurePreserving_sub_right μ c)).congr
-      (Eventually.of_forall fun x ↦ ?_)
-    simp [add_comm]
   calc eLpNorm (fun x ↦ G (c + t • (x - c)) - G x) p (μ.restrict Ω)
       = eLpNorm (fun x ↦ Ω.indicator G (c + t • (x - c)) - Ω.indicator G x) p (μ.restrict Ω) :=
         eLpNorm_congr_ae (ae_restrict_of_forall_mem hΩ.measurableSet fun x hx ↦ by
@@ -144,8 +137,8 @@ theorem tendsto_eLpNorm_comp_homothety_sub {Ω : Set E} (hΩ : IsOpen Ω) (c : E
     _ ≤ eLpNorm (fun x ↦ Ω.indicator G (c + t • (x - c)) - Ω.indicator G x) p μ :=
         eLpNorm_mono_measure _ Measure.restrict_le_self
     _ = eLpNorm (fun y ↦ Ω.indicator G (t • y + c) - Ω.indicator G (y + c)) p μ := by
-        rw [← eLpNorm_comp_measurePreserving hm hT]
-        simp [Function.comp_def, add_comm]
+        simpa [add_comm] using (eLpNorm_comp_add_right (μ := μ) c
+          (fun x ↦ Ω.indicator G (c + t • (x - c)) - Ω.indicator G x) p univ).symm
 
 end Continuity
 
@@ -245,13 +238,9 @@ theorem MemWkp.exists_testFunction_tendsto_of_convex (hf : MemWkp μ Ω p k f) (
   rcases (Ω : Set E).eq_empty_or_nonempty with hΩ | ⟨c, hc⟩
   · simp [hΩ]
   refine hf.exists_testFunction_tendsto_of_starShaped hp hp' hb c fun x hx t ht ↦ ?_
-  have hc' : c ∈ interior (Ω : Set E) := by rwa [Ω.isOpen.interior_eq]
-  have := hΩc.add_smul_sub_mem_interior' hx hc' (t := 1 - t) ⟨by linarith [ht.2], by
-    linarith [ht.1]⟩
-  rw [Ω.isOpen.interior_eq] at this
-  have e : c + t • (x - c) = x + (1 - t) • (c - x) := by module
-  rw [e]
-  exact this
+  have h := hΩc.add_smul_sub_mem_interior' hx (Ω.isOpen.interior_eq.symm ▸ hc) (t := 1 - t)
+    ⟨by linarith [ht.2], by linarith [ht.1]⟩
+  rwa [Ω.isOpen.interior_eq, show x + (1 - t) • (c - x) = c + t • (x - c) by module] at h
 
 /-! ### The bundled form -/
 
@@ -271,11 +260,7 @@ theorem WkpSpace.dense_setOf_testFunction_of_starShaped (hp : p ≠ ⊤)
       (u : E → F) =ᵐ[μ.restrict Ω] φ} := by
   intro u
   obtain ⟨φ, hlim⟩ := u.memWkp.exists_testFunction_tendsto_of_starShaped Fact.out hp hb c hstar
-  have hφ : ∀ n, ContDiffOn ℝ k (φ n) Ω := fun n ↦
-    (φ n).contDiff.contDiffOn.of_le (by exact_mod_cast le_top)
-  exact mem_closure_of_tendsto_iteratedFDeriv hφ (fun n ↦ memWkp_of_contDiffOn (hφ n) fun j _ ↦
-    (memLp_iteratedFDeriv_testFunction (μ := μ) (φ n) j).restrict _)
-    (fun n ↦ ⟨φ n, coeFn_ofMemWkp _⟩) hlim
+  exact mem_closure_of_tendsto_testFunction hlim
 
 end Bundled
 

@@ -87,7 +87,6 @@ theorem _root_.Distribution.isReal_toDistribution_iff [MeasurableSpace E] [Borel
     rw [← mapCLM_toDistribution C hf, DFunLike.ext_iff]
     rfl
   rw [e, toDistribution_inj hf hc]
-  exact ⟨fun h ↦ h.mono fun x hx ↦ Complex.conj_eq_iff_im.1 hx.symm,
-    fun h ↦ h.mono fun x hx ↦ (Complex.conj_eq_iff_im.2 hx).symm⟩
+  exact Filter.eventually_congr (.of_forall fun x ↦ eq_comm.trans Complex.conj_eq_iff_im)
 
 end PDEResLib

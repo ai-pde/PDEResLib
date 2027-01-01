@@ -104,25 +104,6 @@ theorem measurable_reflectSign (a b : ℝ) : Measurable (reflectSign a b) :=
 theorem Icc_subset_Ioo_reflect (hab : a < b) : Icc a b ⊆ Ioo (2 * a - b) (2 * b - a) :=
   Icc_subset_Ioo (by linarith) (by linarith)
 
-/-- **A.e. statements transfer through the reflection**: if `P` holds a.e. on `(a, b)`, then
-`P (reflect a b t)` holds for a.e. `t ∈ (2a - b, 2b - a)`. -/
-theorem ae_reflect {P : ℝ → Prop} (h : ∀ᵐ s ∂volume.restrict (Ioo a b), P s) :
-    ∀ᵐ t ∂volume.restrict (Ioo (2 * a - b) (2 * b - a)), P (reflect a b t) := by
-  have h' : ∀ᵐ s, s ∈ Ioo a b → P s := (ae_restrict_iff' measurableSet_Ioo).1 h
-  have ha : ∀ᵐ t, 2 * a - t ∈ Ioo a b → P (2 * a - t) :=
-    (volume.measurePreserving_sub_left (2 * a)).quasiMeasurePreserving.ae h'
-  have hb : ∀ᵐ t, 2 * b - t ∈ Ioo a b → P (2 * b - t) :=
-    (volume.measurePreserving_sub_left (2 * b)).quasiMeasurePreserving.ae h'
-  have h0 : ∀ᵐ t : ℝ, t ≠ a := by rw [ae_iff]; simp
-  have h1 : ∀ᵐ t : ℝ, t ≠ b := by rw [ae_iff]; simp
-  refine (ae_restrict_iff' measurableSet_Ioo).2 ?_
-  filter_upwards [h', ha, hb, h0, h1] with t ht hta htb hta' htb' hI
-  unfold reflect
-  split_ifs with c1 c2
-  · exact hta ⟨by linarith, by linarith [hI.1]⟩
-  · exact ht ⟨lt_of_le_of_ne (not_lt.1 c1) (Ne.symm hta'), lt_of_le_of_ne c2 htb'⟩
-  · exact htb ⟨by linarith [hI.2], by linarith⟩
-
 /-- The push-forward of Lebesgue measure on `(2a - b, 2b - a)` under `reflect a b` is at most three
 times Lebesgue measure on `(a, b)`. -/
 theorem map_reflect_le (a b : ℝ) :
@@ -156,6 +137,13 @@ theorem map_reflect_le (a b : ℝ) :
     _ = 3 * volume A := by rw [hpre, hpre]; ring
 
 variable {X : Type*} [NormedAddCommGroup X] {p : ℝ≥0∞}
+
+/-- **A.e. statements transfer through the reflection**: if `P` holds a.e. on `(a, b)`, then
+`P (reflect a b t)` holds for a.e. `t ∈ (2a - b, 2b - a)`. -/
+theorem ae_reflect {P : ℝ → Prop} (h : ∀ᵐ s ∂volume.restrict (Ioo a b), P s) :
+    ∀ᵐ t ∂volume.restrict (Ioo (2 * a - b) (2 * b - a)), P (reflect a b t) :=
+  ae_of_ae_map (measurable_reflect a b).aemeasurable
+    ((Measure.absolutelyContinuous_of_le_smul (map_reflect_le a b)).ae_le h)
 
 /-- The **even extension** `f ∘ reflect a b` of `f ∈ Lᵖ(a, b)` is in `Lᵖ(2a - b, 2b - a)`. -/
 theorem memLp_comp_reflect {f : ℝ → X}
@@ -196,8 +184,6 @@ theorem reflect_sub_reflect_eq_integral [NormedSpace ℝ X] (hab : a < b) {U w :
   have hbI : b ∈ Icc (2 * a - b) (2 * b - a) := ⟨by linarith, by linarith⟩
   have haab : a ∈ Icc a b := ⟨le_rfl, hab.le⟩
   have hbab : b ∈ Icc a b := ⟨hab.le, le_rfl⟩
-  have h0 : ∀ᵐ τ : ℝ, τ ≠ a := by rw [ae_iff]; simp
-  have h1 : ∀ᵐ τ : ℝ, τ ≠ b := by rw [ae_iff]; simp
   -- the three pieces
   have hmid : ∀ x ∈ Icc a b, ∫ τ in a..x, W τ = ∫ τ in a..x, w τ := fun x hx ↦
     intervalIntegral.integral_congr fun τ hτ ↦ by
@@ -206,22 +192,18 @@ theorem reflect_sub_reflect_eq_integral [NormedSpace ℝ X] (hab : a < b) {U w :
       simp [hW, reflectSign_of_mem_Icc hτ', reflect_of_mem_Icc hτ']
   have hleft : ∀ x ∈ Icc (2 * a - b) a, ∫ τ in x..a, W τ = -∫ τ in a..2 * a - x, w τ := by
     intro x hx
-    have : ∫ τ in x..a, W τ = ∫ τ in x..a, -w (2 * a - τ) := by
-      refine intervalIntegral.integral_congr_ae ?_
-      filter_upwards [h0] with τ hτa hτ
-      rw [uIoc_of_le hx.2] at hτ
-      have hlt : τ < a := lt_of_le_of_ne hτ.2 hτa
-      simp [hW, reflectSign_of_lt hlt, reflect_of_lt hlt]
+    have : ∫ τ in x..a, W τ = ∫ τ in x..a, -w (2 * a - τ) :=
+      intervalIntegral.integral_congr_uIoo fun τ hτ ↦ by
+        rw [uIoo_of_le hx.2] at hτ
+        simp [hW, reflectSign_of_lt hτ.2, reflect_of_lt hτ.2]
     rw [this, intervalIntegral.integral_neg, intervalIntegral.integral_comp_sub_left,
       show 2 * a - a = a by ring]
   have hright : ∀ x ∈ Icc b (2 * b - a), ∫ τ in b..x, W τ = -∫ τ in 2 * b - x..b, w τ := by
     intro x hx
-    have : ∫ τ in b..x, W τ = ∫ τ in b..x, -w (2 * b - τ) := by
-      refine intervalIntegral.integral_congr_ae ?_
-      filter_upwards [h1] with τ hτb hτ
-      rw [uIoc_of_le hx.1] at hτ
-      have hgt : b < τ := hτ.1
-      simp [hW, reflectSign_of_gt hab.le hgt, reflect_of_gt hab.le hgt]
+    have : ∫ τ in b..x, W τ = ∫ τ in b..x, -w (2 * b - τ) :=
+      intervalIntegral.integral_congr_uIoo fun τ hτ ↦ by
+        rw [uIoo_of_le hx.1] at hτ
+        simp [hW, reflectSign_of_gt hab.le hτ.1, reflect_of_gt hab.le hτ.1]
     rw [this, intervalIntegral.integral_neg, intervalIntegral.integral_comp_sub_left,
       show 2 * b - b = b by ring]
   -- the primitive from `a`
@@ -254,27 +236,15 @@ theorem HasWeakLineDeriv.comp_reflect (hab : a < b) {f w : ℝ → X}
     (h : HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ f 1 w) (hw : IntegrableOn w (Ioo a b)) :
     HasWeakLineDeriv volume ⟨Ioo (2 * a - b) (2 * b - a), isOpen_Ioo⟩
       (fun t ↦ f (reflect a b t)) 1 (fun t ↦ reflectSign a b t • w (reflect a b t)) := by
-  set W : ℝ → X := fun τ ↦ reflectSign a b τ • w (reflect a b τ) with hW
   obtain ⟨U, -, hUf, hFTC⟩ := h.exists_continuousOn_Icc hab hw
-  have hWI : IntegrableOn W (Ioo (2 * a - b) (2 * b - a)) := by
+  have hWI : IntegrableOn (fun τ ↦ reflectSign a b τ • w (reflect a b τ))
+      (Ioo (2 * a - b) (2 * b - a)) := by
     rw [IntegrableOn, ← memLp_one_iff_integrable]
     exact memLp_reflectSign_smul_comp_reflect (memLp_one_iff_integrable.2 hw)
   have haI : a ∈ Ioo (2 * a - b) (2 * b - a) := ⟨by linarith, by linarith⟩
-  have hP := hasWeakLineDeriv_intervalIntegral (Ω := ⟨Ioo (2 * a - b) (2 * b - a), isOpen_Ioo⟩)
-    isPreconnected_Ioo haI hWI.locallyIntegrableOn
-  have hC : HasWeakLineDeriv volume ⟨Ioo (2 * a - b) (2 * b - a), isOpen_Ioo⟩
-      (fun _ ↦ U a) 1 0 :=
-    (hasWeakLineDeriv_of_contDiffOn contDiffOn_const 1).congr_ae EventuallyEq.rfl
-      (Eventually.of_forall fun t ↦ by simp)
-  refine (hC.add hP).congr_ae ?_ (Eventually.of_forall fun t ↦ by simp)
-  have hR := reflect_sub_reflect_eq_integral hab hw hFTC
-  filter_upwards [ae_reflect hUf, ae_restrict_mem measurableSet_Ioo] with t ht htI
-  have haI' : a ∈ Icc (2 * a - b) (2 * b - a) := Ioo_subset_Icc_self haI
-  have e := hR a haI' t (Ioo_subset_Icc_self htI)
-  rw [reflect_of_mem_Icc ⟨le_rfl, hab.le⟩] at e
-  simp only [Pi.add_apply]
-  rw [← ht, ← e]
-  abel
+  exact hasWeakLineDeriv_of_sub_eq_integral haI hWI (ae_reflect hUf) fun t ht ↦
+    reflect_sub_reflect_eq_integral hab hw hFTC a (Ioo_subset_Icc_self haI) t
+      (Ioo_subset_Icc_self ht)
 
 namespace GelfandTriple
 

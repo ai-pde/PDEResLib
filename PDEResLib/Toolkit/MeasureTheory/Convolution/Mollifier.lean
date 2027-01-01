@@ -179,6 +179,14 @@ end Shrink
 
 section Locality
 
+omit [FiniteDimensional ℝ E] in
+/-- The derivative of a reflected and translated function `y ↦ f (x - y)`, as it occurs in
+convolution integrals. -/
+theorem _root_.HasFDerivAt.comp_const_sub {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {f : E → F} {f' : E →L[ℝ] F} {x y : E} (hf : HasFDerivAt f f' (x - y)) :
+    HasFDerivAt (fun y ↦ f (x - y)) (-f') y := by
+  simpa [Function.comp_def] using hf.comp y ((hasFDerivAt_id y).const_sub x)
+
 variable [MeasurableSpace E] {K G H : Type*} [NormedAddCommGroup K] [NormedSpace ℝ K]
   [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup H] [NormedSpace ℝ H]
   (L : K →L[ℝ] G →L[ℝ] H) {μ : Measure E} {k : E → K} {f g : E → G} {r : ℝ} {x : E}

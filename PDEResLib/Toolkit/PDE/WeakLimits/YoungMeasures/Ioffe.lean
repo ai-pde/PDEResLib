@@ -59,15 +59,13 @@ theorem exists_isCompact_measure_inter_preimage_compl_le [NormedAddCommGroup U] 
     [MeasurableSpace U] [OpensMeasurableSpace U] {w : α → U} (hw : Measurable w) {s : Set α}
     (hs : MeasurableSet s) (hμs : μ s < ⊤) {ε : ℝ≥0∞} (hε : 0 < ε) :
     ∃ K : Set U, IsCompact K ∧ μ (s ∩ w ⁻¹' Kᶜ) ≤ ε := by
-  have h1 := tendsto_measure_iInter_atTop (μ := μ)
-    (s := fun R : ℕ ↦ s ∩ w ⁻¹' (Metric.closedBall 0 R)ᶜ)
-    (fun R ↦ (hs.inter (hw Metric.isClosed_closedBall.measurableSet.compl)).nullMeasurableSet)
-    (fun i j hij ↦ inter_subset_inter_right _ (preimage_mono (compl_subset_compl.2
-      (Metric.closedBall_subset_closedBall (Nat.cast_le.2 hij)))))
-    ⟨0, ((measure_mono inter_subset_left).trans_lt hμs).ne⟩
-  rw [← inter_iInter, ← preimage_iInter, ← compl_iUnion, Metric.iUnion_closedBall_nat,
-    compl_univ, preimage_empty, inter_empty, measure_empty] at h1
-  obtain ⟨R, hR⟩ := ((tendsto_order.1 h1).2 ε hε).exists
+  have : IsFiniteMeasure (μ.restrict s) := isFiniteMeasure_restrict.2 hμs.ne
+  obtain ⟨R, hR⟩ := ((tendsto_measure_compl_of_monotone (μ.restrict s)
+    (fun R : ℕ ↦ hw (Metric.isClosed_closedBall (x := 0) (ε := R)).measurableSet)
+    (fun i j hij ↦ preimage_mono (Metric.closedBall_subset_closedBall (Nat.cast_le.2 hij)))
+    (by rw [← preimage_iUnion, Metric.iUnion_closedBall_nat, preimage_univ])).eventually
+      (gt_mem_nhds hε)).exists
+  rw [Measure.restrict_apply' hs, inter_comm] at hR
   exact ⟨_, isCompact_closedBall _ _, hR.le⟩
 
 /-- A sequence with values in a finite dimensional space which converges in measure is tight. -/

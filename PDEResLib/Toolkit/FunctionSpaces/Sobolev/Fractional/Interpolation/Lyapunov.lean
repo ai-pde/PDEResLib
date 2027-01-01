@@ -51,17 +51,8 @@ theorem exists_setLIntegral_enorm_sub_rpow_le (hΩ : Bornology.IsBounded Ω) {c 
   refine ⟨∫⁻ h in ball (0 : E) (2 * R), ‖h‖ₑ ^ (-c) ∂μ,
     (lintegral_ball_norm_rpow_lt_top μ (by linarith)).ne, ?_⟩
   filter_upwards [ae_restrict_mem_closure] with x hx
-  have hxR : ‖x‖ ≤ R := mem_closedBall_zero_iff.1 (closure_ball_subset_closedBall
-    (closure_mono hΩR hx))
-  have hsub : Ω ⊆ ball x (2 * R) := fun y hy ↦ by
-    have h2 := mem_ball_zero_iff.1 (hΩR hy)
-    rw [mem_ball, dist_eq_norm]
-    calc ‖y - x‖ ≤ ‖y‖ + ‖x‖ := norm_sub_le _ _
-      _ < 2 * R := by linarith
-  calc ∫⁻ y in Ω, ‖x - y‖ₑ ^ (-c) ∂μ ≤ ∫⁻ y in ball x (2 * R), ‖y - x‖ₑ ^ (-c) ∂μ := by
-        simp_rw [eNorm_sub_rev x]
-        exact lintegral_mono_set hsub
-    _ = _ := setLIntegral_ball_norm_sub μ (fun h ↦ ‖h‖ₑ ^ (-c)) x _
+  exact setLIntegral_enorm_sub_rpow_le μ hΩR (mem_closedBall_zero_iff.1
+    (closure_ball_subset_closedBall (closure_mono hΩR hx))) _
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- **Log-convexity of Gagliardo seminorms**: on every set `Ω`, if `1/r = a/p + (1 - a)/q` and

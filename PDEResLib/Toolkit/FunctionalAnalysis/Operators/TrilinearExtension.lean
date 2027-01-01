@@ -26,18 +26,10 @@ private theorem exists_extend_bilinear_right
   have hG (x : X) (y : Y) : G x (j y) = f x y := LinearMap.extendOfNorm_eq hj (h x) y
   let F : X →ₗ[ℝ] B →L[ℝ] T :=
     { toFun := G
-      map_add' := fun x x' ↦ by
-        apply ContinuousLinearMap.ext
-        intro b
-        exact congrFun (hj.equalizer (G (x + x')).continuous (G x + G x').continuous
-          (funext fun y ↦ by simp only [Function.comp_apply, add_apply,
-            hG, map_add, LinearMap.add_apply])) b
-      map_smul' := fun r x ↦ by
-        apply ContinuousLinearMap.ext
-        intro b
-        exact congrFun (hj.equalizer (G (r • x)).continuous (r • G x).continuous
-          (funext fun y ↦ by simp only [Function.comp_apply, smul_apply,
-            hG, map_smul, LinearMap.smul_apply])) b }
+      map_add' := fun x x' ↦ DFunLike.coe_injective <| hj.equalizer (map_continuous _)
+        (map_continuous _) <| funext fun y ↦ by simp [hG]
+      map_smul' := fun r x ↦ DFunLike.coe_injective <| hj.equalizer (map_continuous _)
+        (map_continuous _) <| funext fun y ↦ by simp [hG] }
   exact ⟨F, hG, fun x b hb hbound ↦ LinearMap.opNorm_extendOfNorm_le hj hb hbound⟩
 
 set_option maxSynthPendingDepth 4 in
@@ -78,11 +70,7 @@ theorem exists_extend_trilinear_of_bound
   refine ⟨F, ?_, fun x y z ↦ ?_⟩
   · intro a b c
     have hF : ‖F a‖ ≤ D * ‖a‖ := LinearMap.norm_extendOfNorm_apply_le (f := g) hi D hg a
-    calc
-      _ ≤ ‖F a b‖ * ‖c‖ := ContinuousLinearMap.le_opNorm _ _
-      _ ≤ (‖F a‖ * ‖b‖) * ‖c‖ :=
-        mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
-      _ ≤ _ := by gcongr
+    exact ((F a).le_opNorm₂ b c).trans (by gcongr)
   · rw [LinearMap.extendOfNorm_eq (f := g) hi ⟨D, hg⟩]
     exact hGeq x y z
 
@@ -94,14 +82,9 @@ theorem trilinear_eq_of_dense
     (hi : DenseRange i) (hj : DenseRange j) (hk : DenseRange k)
     {F G : A →L[ℝ] B →L[ℝ] C →L[ℝ] T}
     (h : ∀ x y z, F (i x) (j y) (k z) = G (i x) (j y) (k z)) : F = G := by
-  have hₖ (x : X) (y : Y) : F (i x) (j y) = G (i x) (j y) :=
-    ContinuousLinearMap.ext fun c ↦ congrFun
-      (hk.equalizer (F (i x) (j y)).continuous (G (i x) (j y)).continuous
-        (funext (h x y))) c
-  have hⱼ (x : X) : F (i x) = G (i x) :=
-    ContinuousLinearMap.ext fun b ↦ congrFun
-      (hj.equalizer (F (i x)).continuous (G (i x)).continuous (funext (hₖ x))) b
-  exact ContinuousLinearMap.ext fun a ↦ congrFun
-    (hi.equalizer F.continuous G.continuous (funext hⱼ)) a
+  exact DFunLike.coe_injective <| hi.equalizer F.continuous G.continuous <| funext fun x ↦
+    DFunLike.coe_injective <| hj.equalizer (F (i x)).continuous (G (i x)).continuous <|
+      funext fun y ↦ DFunLike.coe_injective <|
+        hk.equalizer (F (i x) (j y)).continuous (G (i x) (j y)).continuous <| funext (h x y)
 
 end PDEResLib

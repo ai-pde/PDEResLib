@@ -29,31 +29,21 @@ theorem exists_mul_norm_sq_le_of_compact_error_of_homogeneous
       x ∈ dom ∧ ‖x‖ = 1 ∧ Q x < 1 / ((n : ℝ) + 1) := by
     let r : ℝ := 1 / ((n : ℝ) + 1)
     obtain ⟨u, hu, hud, hlt⟩ := h r (by positivity)
-    have hu₀ : u ≠ 0 := by
-      intro hu₀
-      have hz := hQ_nonneg u hud
-      subst u
-      simp only [norm_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero] at hlt
-      nlinarith
-    have hp := norm_pos_iff.mpr hu₀
+    have hp : 0 < ‖u‖ := norm_pos_iff.2 (by
+      rintro rfl
+      simpa using (hQ_nonneg _ hud).trans_lt hlt)
     obtain ⟨hsd, hsQ⟩ := hscale ‖u‖⁻¹ (inv_pos.mpr hp) u hud
-    refine ⟨‖u‖⁻¹ • u, ?_, hsd, ?_, ?_⟩
-    · intro y hy
-      rw [real_inner_smul_left, hu y hy, mul_zero]
-    · rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hp.le), inv_mul_cancel₀ hp.ne']
-    · rw [hsQ, inv_pow, inv_mul_eq_div, div_lt_iff₀ (sq_pos_of_pos hp)]
-      exact hlt
+    refine ⟨‖u‖⁻¹ • u, fun y hy ↦ by rw [real_inner_smul_left, hu y hy, mul_zero], hsd,
+      by simp [norm_smul, hp.ne'], ?_⟩
+    rwa [hsQ, inv_pow, inv_mul_eq_div, div_lt_iff₀ (sq_pos_of_pos hp)]
   choose x hx using hseq
   obtain ⟨s, u, hs, hweak⟩ := bounded_seq_weak_subseq (x := x) (C := 1)
     (fun n ↦ (hx n).2.2.1.le)
-  have hzero (y : H) (hy : y ∈ S) : ⟪u, y⟫_ℝ = 0 := by
-    apply tendsto_nhds_unique (hweak y)
-    simpa only [funext fun n ↦ (hx (s n)).1 y hy] using
-      (tendsto_const_nhds : Tendsto (fun _ : ℕ ↦ (0 : ℝ)) atTop (𝓝 0))
+  have hzero (y : H) (hy : y ∈ S) : ⟪u, y⟫_ℝ = 0 :=
+    tendsto_nhds_unique (hweak y) (by simp [(hx _).1 y hy])
   have hQs : Tendsto (fun n ↦ Q (x (s n))) atTop (𝓝 0) :=
-    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+    squeeze_zero (fun n ↦ hQ_nonneg _ (hx (s n)).2.1) (fun n ↦ (hx (s n)).2.2.2.le)
       (tendsto_one_div_add_atTop_nhds_zero_nat.comp hs.tendsto_atTop)
-      (fun n ↦ hQ_nonneg _ (hx (s n)).2.1) (fun n ↦ (hx (s n)).2.2.2.le)
   have hDu : D u = 0 := by
     have hDs : Tendsto (fun n ↦ D (x (s n))) atTop (𝓝 0) := by
       refine tendsto_zero_iff_norm_tendsto_zero.2 ?_

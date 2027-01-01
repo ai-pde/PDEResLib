@@ -121,17 +121,12 @@ orthonormal basis `b`: `⟪f, g⟫ = Σᵢ ⟪f (bᵢ), g (bᵢ)⟫_{L²}`. -/
 theorem inner_lp_eq_sum_applyCLM {α : Type*} [MeasurableSpace α] {ν : Measure α}
     (b : OrthonormalBasis ι ℝ E) (f g : Lp (FrobeniusMultilinear E F 1) 2 ν) :
     ⟪f, g⟫ = ∑ i, ⟪(applyCLM (fun _ ↦ b i)).compLp f, (applyCLM (fun _ ↦ b i)).compLp g⟫ := by
-  let U (i : ι) : Lp F 2 ν := (applyCLM (fun _ : Fin 1 ↦ b i)).compLp f
-  let V (i : ι) : Lp F 2 ν := (applyCLM (fun _ : Fin 1 ↦ b i)).compLp g
-  change (∫ x, ⟪f x, g x⟫ ∂ν) = ∑ i, ∫ x, ⟪U i x, V i x⟫ ∂ν
-  rw [← integral_finsetSum Finset.univ (f := fun i x ↦ ⟪U i x, V i x⟫)
-    fun i _ ↦ L2.integrable_inner (U i) (V i)]
-  refine integral_congr_ae ?_
-  have hf := fun i ↦ (applyCLM (F := F) (fun _ : Fin 1 ↦ b i)).coeFn_compLp (p := 2) f
-  have hg := fun i ↦ (applyCLM (F := F) (fun _ : Fin 1 ↦ b i)).coeFn_compLp (p := 2) g
-  filter_upwards [ae_all_iff.2 hf, ae_all_iff.2 hg] with x hfx hgx
-  rw [inner_eq_sum_applyCLM b]
-  exact Finset.sum_congr rfl fun i _ ↦ by rw [hfx i, hgx i]
+  have hi (i : ι) := L2.integrable_inner (𝕜 := ℝ) ((applyCLM fun _ : Fin 1 ↦ b i).compLp f)
+    ((applyCLM fun _ : Fin 1 ↦ b i).compLp g)
+  refine Eq.trans (integral_congr_ae ?_) (integral_finsetSum Finset.univ fun i _ ↦ hi i)
+  filter_upwards [ae_all_iff.2 fun i ↦ (applyCLM (F := F) fun _ ↦ b i).coeFn_compLp f,
+    ae_all_iff.2 fun i ↦ (applyCLM (F := F) fun _ ↦ b i).coeFn_compLp g] with x hf hg
+  simp only [inner_eq_sum_applyCLM b, hf, hg]
 
 end Inner
 

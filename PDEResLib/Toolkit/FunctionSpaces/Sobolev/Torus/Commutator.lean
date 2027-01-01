@@ -161,8 +161,7 @@ theorem norm_besselCommutator_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (f : 
   rw [← norm_eq_wnorm, ← norm_eq_wnorm, ← wiener_eq_l1norm] at hmain
   have hwf : (∑' k, bracket k * ‖coeff f k‖) ≤ sobolevConst d (s - 1) * ‖f‖ := by
     rw [tsum_bracket_mul_norm_coeff]
-    calc wiener (bessel 1 f) ≤ sobolevConst d (s - 1) * ‖bessel 1 f‖ := wiener_le hs1 _
-      _ = sobolevConst d (s - 1) * ‖f‖ := by rw [norm_bessel]
+    exact (wiener_le hs1 _).trans_eq (by rw [norm_bessel])
   have hwg := wiener_le hs1 g
   have hC : 0 ≤ s * 2 ^ s := by
     have := one_le_of_half_card_add_one_lt hs

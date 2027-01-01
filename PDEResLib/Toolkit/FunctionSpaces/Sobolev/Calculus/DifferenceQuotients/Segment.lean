@@ -72,20 +72,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
 the point `x + t • h` lies outside `N` for a.e. `t ∈ ℝ`. -/
 theorem ae_ae_add_smul_notMem {N : Set E} (hN : μ N = 0) (h : E) :
     ∀ᵐ x ∂μ, ∀ᵐ t : ℝ, x + t • h ∉ N := by
-  set N' := toMeasurable μ N
-  have hN' : MeasurableSet N' := measurableSet_toMeasurable μ N
-  have hm : Measurable fun z : E × ℝ ↦ z.1 + z.2 • h :=
-    measurable_fst.add (measurable_snd.smul measurable_const)
-  have hS : MeasurableSet {z : E × ℝ | z.1 + z.2 • h ∈ N'} := hm hN'
-  have h0 : (μ.prod volume) {z : E × ℝ | z.1 + z.2 • h ∈ N'} = 0 := by
-    rw [Measure.prod_apply_symm hS]
-    refine lintegral_eq_zero_of_ae_eq_zero (Eventually.of_forall fun t ↦ ?_)
-    change μ ((fun x ↦ x + t • h) ⁻¹' N') = 0
-    rw [measure_preimage_add_right, measure_toMeasurable, hN]
-  have := Measure.ae_ae_of_ae_prod ((measure_eq_zero_iff_ae_notMem).1 h0)
-  filter_upwards [this] with x hx
-  filter_upwards [hx] with t ht hmem
-  exact ht (subset_toMeasurable μ N hmem)
+  have hm : MeasurableSet {z : E × ℝ | z.1 + z.2 • h ∉ toMeasurable μ N} :=
+    (measurable_fst.add (measurable_snd.smul measurable_const)
+      (measurableSet_toMeasurable μ N)).compl
+  refine ((Measure.ae_ae_comm (p := fun x (t : ℝ) ↦ x + t • h ∉ toMeasurable μ N) hm).2
+    (ae_of_all _ fun t ↦ (measure_eq_zero_iff_ae_notMem
+      (s := (· + t • h) ⁻¹' toMeasurable μ N)).1 ?_)).mono
+        fun x hx ↦ hx.mono fun t ht hmem ↦ ht (subset_toMeasurable μ N hmem)
+  exact (measure_preimage_add_right μ (t • h) _).trans ((measure_toMeasurable N).trans hN)
 
 omit [NormedAddCommGroup F] [NormedSpace ℝ F] in
 /-- Functions which agree a.e. on a measurable set `S` agree a.e. along almost every segment in
@@ -113,11 +107,8 @@ theorem ae_intervalIntegral_comp_add_smul_congr {g₁ g₂ : E → F} {S : Set E
   have h₁ : ∀ᵐ t : ℝ, t ∈ uIoc (0 : ℝ) 1 → g₁ (x + t • h) = g₂ (x + t • h) := by
     filter_upwards [hx hseg] with t ht htI
     exact ht (Ioc_subset_Icc_self htI)
-  have h₂ : (fun t ↦ g₁ (x + t • h)) =ᵐ[volume.restrict (uIoc (0 : ℝ) 1)]
-      fun t ↦ g₂ (x + t • h) := (ae_restrict_iff' measurableSet_uIoc).2 h₁
-  refine ⟨?_, intervalIntegral.integral_congr_ae h₁⟩
-  simp only [intervalIntegrable_iff]
-  exact ⟨fun hi ↦ hi.congr_fun_ae h₂, fun hi ↦ hi.congr_fun_ae h₂.symm⟩
+  exact ⟨intervalIntegrable_congr_ae ((ae_restrict_iff' measurableSet_uIoc).2 h₁),
+    intervalIntegral.integral_congr_ae h₁⟩
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [BorelSpace E] [SecondCountableTopology E]
   [μ.IsAddRightInvariant] in
@@ -210,16 +201,8 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- **Fundamental theorem of calculus along a segment** for a `C¹` function:
 `φ (x + h) - φ x = ∫₀¹ Dφ (x + t • h) h dt`. -/
 theorem sub_eq_intervalIntegral_fderiv {φ : E → F} (hφ : ContDiff ℝ 1 φ) (x h : E) :
-    φ (x + h) - φ x = ∫ t in (0 : ℝ)..1, fderiv ℝ φ (x + t • h) h := by
-  have hderiv : ∀ t ∈ uIcc (0 : ℝ) 1,
-      HasDerivAt (fun t : ℝ ↦ φ (x + t • h)) (fderiv ℝ φ (x + t • h) h) t := by
-    intro t _
-    have h₁ : HasDerivAt (fun t : ℝ ↦ x + t • h) h t := by
-      simpa using ((hasDerivAt_id t).smul_const h).const_add x
-    exact (hφ.differentiable one_ne_zero (x + t • h)).hasFDerivAt.comp_hasDerivAt t h₁
-  have hcont : Continuous fun t : ℝ ↦ fderiv ℝ φ (x + t • h) h :=
-    ((hφ.continuous_fderiv one_ne_zero).comp (by fun_prop)).clm_apply continuous_const
-  simp [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv (hcont.intervalIntegrable 0 1)]
+    φ (x + h) - φ x = ∫ t in (0 : ℝ)..1, fderiv ℝ φ (x + t • h) h :=
+  (SegmentFTC.integral_fderiv_add_smul_eq_sub isOpen_univ hφ.contDiffOn fun _ _ ↦ mem_univ _).symm
 
 /-- The integral identity for mollifications: if `g` is a weak derivative of `f` along `h` on `V`
 and the segment `[x, x + h]` has distance more than the radius of `ρ` from the complement of `V`,
@@ -439,12 +422,9 @@ theorem HasWeakLineDeriv.eLpNorm_slope_le {Ω : Opens E} {f g : E → F} {v : E}
   rcases eq_or_ne t 0 with rfl | ht
   · simp
   have h₁ := (hfg.smul_direction t).eLpNorm_sub_comp_add_le hA hp1
-  rw [show (fun x ↦ t⁻¹ • (f (x + t • v) - f x)) = t⁻¹ • fun x ↦ f (x + t • v) - f x from rfl,
-    eLpNorm_const_smul]
-  calc ‖t⁻¹‖ₑ * eLpNorm (fun x ↦ f (x + t • v) - f x) p (μ.restrict A)
-      ≤ ‖t⁻¹‖ₑ * eLpNorm (t • g) p (μ.restrict Ω) := by gcongr
-    _ = eLpNorm g p (μ.restrict Ω) := by
-      rw [eLpNorm_const_smul, ← mul_assoc, ← eNorm_mul, inv_mul_cancel₀ ht, eNorm_one, one_mul]
+  rw [eLpNorm_const_smul] at h₁
+  rwa [show (fun x ↦ t⁻¹ • (f (x + t • v) - f x)) = t⁻¹ • fun x ↦ f (x + t • v) - f x from rfl,
+    eLpNorm_const_smul, eNorm_inv ht, ENNReal.inv_mul_le_iff (eNorm_ne_zero.2 ht) eNorm_ne_top]
 
 /-- **The difference-quotient estimate for `W^{1,p}`** (Evans §5.8.2, Theorem 3 (i), with
 constant `1`): for `f ∈ W^{k,p}(Ω; F)`, `k ≥ 1`, `1 ≤ p ≤ ∞`, and a set `A` of points whose

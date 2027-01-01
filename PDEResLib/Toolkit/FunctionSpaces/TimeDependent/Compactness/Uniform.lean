@@ -89,24 +89,17 @@ private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Functi
       (f := fun t ↦ infDist (ũ t) (j '' K)) (g := 0) ((continuous_infDist_pt _).comp_continuousOn
         hcont) continuousOn_const (hgood.mono fun t ht ↦ ?_) ht)
     exact infDist_zero_of_mem ⟨_, ht.2, ht.1.symm⟩
-  set w : ℝ → B := fun t ↦ Function.invFunOn j K (ũ t) with hwdef
-  have hw : ∀ t ∈ Icc a b, w t ∈ K ∧ j (w t) = ũ t := fun t ht ↦
-    ⟨Function.invFunOn_mem (hmem t ht), Function.invFunOn_eq (hmem t ht)⟩
-  have hwc : ContinuousOn w (Icc a b) := by
-    rw [Metric.continuousOn_iff]
-    intro t ht ε hε
-    obtain ⟨ρ, hρ, hρε⟩ := exists_forall_norm_sub_lt hK hj hε
-    obtain ⟨δ, hδ, hδu⟩ := Metric.continuousOn_iff.1 hcont t ht ρ hρ
-    refine ⟨δ, hδ, fun s hs hst ↦ ?_⟩
-    rw [dist_eq_norm]
-    refine hρε _ (hw s hs).1 _ (hw t ht).1 ?_
-    rw [(hw s hs).2, (hw t ht).2, ← dist_eq_norm]
-    exact hδu s hs hst
-  refine ⟨⟨(Icc a b).domRestrict w, hwc.domRestrict⟩, ?_, fun t ↦ (hw t t.property).1, fun s t ↦ ?_⟩
+  choose w hwK hw using hmem
+  have : CompactSpace K := isCompact_iff_compactSpace.1 hK
+  have he : IsClosedEmbedding fun x : K ↦ j x :=
+    (j.continuous.comp continuous_subtypeVal).isClosedEmbedding (hj.comp Subtype.val_injective)
+  have hwc : Continuous fun t : Icc a b ↦ (⟨w t t.2, hwK t t.2⟩ : K) :=
+    he.isInducing.continuous_iff.2 (hcont.domRestrict.congr fun t ↦ (hw t t.2).symm)
+  refine ⟨⟨_, continuous_subtypeVal.comp hwc⟩, ?_, fun t ↦ hwK t t.2, fun s t ↦ ?_⟩
   · filter_upwards [hgood, ae_restrict_mem measurableSet_Ioo] with t ht htI
     have htI' : t ∈ Icc a b := Ioo_subset_Icc_self htI
-    simpa [IccExtend_of_mem hab.le _ htI'] using hj ((ht.1.symm.trans (hw t htI').2.symm))
-  · simpa [(hw t t.property).2, (hw s s.property).2] using hFTC s s.property t t.property
+    simpa [IccExtend_of_mem hab.le _ htI'] using hj (ht.1.symm.trans (hw t htI').symm)
+  · simpa [hw] using hFTC s s.2 t t.2
 
 /-- From `‖f‖_{L^∞} ≤ C` to the pointwise bound a.e. -/
 private theorem ae_norm_le_of_eLpNorm_top_le {E : Type*} [NormedAddCommGroup E] {μ : Measure ℝ}
@@ -114,9 +107,7 @@ private theorem ae_norm_le_of_eLpNorm_top_le {E : Type*} [NormedAddCommGroup E] 
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with t ht
   rw [eLpNorm_exponent_top
     (aestronglyMeasurable_of_eLpNorm_ne_top (h.trans_lt ENNReal.coe_lt_top).ne)] at h
-  have := ht.trans h
-  rw [← ofReal_norm, ← ENNReal.ofReal_coe_nnreal] at this
-  exact (ENNReal.ofReal_le_ofReal_iff C.coe_nonneg).1 this
+  exact eNorm_le_coe.1 (ht.trans h)
 
 /-- **Continuity in `B`**: let `i : X → B` be a compact operator and `j : B → Y` a continuous
 injective linear map between Banach spaces. If `f ∈ L^∞(a, b; X)` and `g ∈ L¹(a, b; Y)` is a weak
@@ -157,13 +148,9 @@ theorem exists_isCompact_closure_of_bounded_of_bounded_deriv (hab : a < b) (hr :
   set K := closure (i '' closedBall (0 : X) C)
   have hK : IsCompact K := hi.isCompact_closure_image_of_bounded isBounded_closedBall
   -- the Hölder exponent `θ = 1 - 1/r > 0`
-  set θ := 1 - r.toReal⁻¹ with hθdef
-  have hθ : 0 < θ := by
-    rcases eq_or_ne r ∞ with rfl | hrt
-    · simp [hθdef]
-    · have : 1 < r.toReal := by
-        simpa using (ENNReal.toReal_lt_toReal ENNReal.one_ne_top hrt).2 hr
-      exact sub_pos.2 (inv_lt_one_of_one_lt₀ this)
+  set θ := 1 - r.toReal⁻¹
+  have hθ : 0 < θ := sub_pos.2 (by simpa using (ENNReal.toReal_lt_toReal
+    (ENNReal.inv_lt_one.2 hr).ne_top ENNReal.one_ne_top).2 (ENNReal.inv_lt_one.2 hr))
   -- uniform equicontinuity
   have hmod : ∀ ε > 0, ∃ δ > 0, ∀ s t : Icc a b, dist s t < δ → ∀ k, dist (v k s) (v k t) < ε := by
     intro ε hε

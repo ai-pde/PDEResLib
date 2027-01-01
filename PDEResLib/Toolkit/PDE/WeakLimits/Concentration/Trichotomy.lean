@@ -85,11 +85,9 @@ theorem isTightUpToTranslation_of_tendsto [Nonempty X] {σ : ℕ → Measure X} 
     obtain ⟨k, hk⟩ := lt_iSup_iff.1 (hQM.symm ▸ ha)
     exact ⟨k, ((hQ k).eventually_const_lt hk).mono fun n hn ↦ lt_iSup_iff.1 hn⟩
   obtain ⟨k₀, hk₀⟩ := hball _ (ENNReal.half_lt_self hM0 hM)
-  have hy (n : ℕ) : ∃ y, (∃ z, M / 2 < σ n (ball z k₀)) → M / 2 < σ n (ball y k₀) := by
-    by_cases h : ∃ z, M / 2 < σ n (ball z k₀)
-    · exact h.imp fun z hz _ ↦ hz
-    · exact ⟨Classical.arbitrary X, fun h' ↦ absurd h' h⟩
-  choose y hy using hy
+  set y : ℕ → X := fun n ↦ Classical.epsilon fun z ↦ M / 2 < σ n (ball z k₀)
+  have hy (n : ℕ) (h : ∃ z, M / 2 < σ n (ball z k₀)) : M / 2 < σ n (ball (y n) k₀) :=
+    Classical.epsilon_spec h
   refine ⟨y, fun ε hε ↦ ?_⟩
   obtain ⟨k, hk⟩ := hball _ (max_lt (ENNReal.sub_lt_self hM hM0 hε) (ENNReal.half_lt_self hM0 hM))
   refine ⟨k₀ + 2 * k, ?_⟩
@@ -168,10 +166,8 @@ theorem concentration_compactness_trichotomy {ρ : ℕ → Measure X} {M : ℝ�
     (fun n (k : ℕ) ↦ concentrationFun (ρ n) k)
   rw [tendsto_pi_nhds] at hQ
   refine ⟨φ, hφ, ?_⟩
-  have hne : Nonempty X := by
-    by_contra h
-    rw [not_nonempty_iff] at h
-    exact hM0 (by rw [← hρ 0, univ_eq_empty_iff.2 h, measure_empty])
+  have hne : Nonempty X := (isEmpty_or_nonempty X).resolve_left fun _ ↦ hM0 (by
+    simp [← hρ 0, Measure.eq_zero_of_isEmpty])
   have hQmono : Monotone Q := fun i j hij ↦ le_of_tendsto_of_tendsto' (hQ i) (hQ j) fun n ↦
     concentrationFun_mono _ (by exact_mod_cast hij)
   have hQM : ⨆ k, Q k ≤ M := iSup_le fun k ↦ le_of_tendsto' (hQ k) fun n ↦
@@ -181,8 +177,8 @@ theorem concentration_compactness_trichotomy {ρ : ℕ → Measure X} {M : ℝ�
   rcases eq_or_ne (⨆ k, Q k) 0 with h0 | h0
   · refine .inr (.inl fun r ↦ ?_)
     obtain ⟨k, hk⟩ := exists_nat_ge r
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      (ENNReal.iSup_eq_zero.1 h0 k ▸ hQ k) (fun _ ↦ zero_le) fun n ↦ concentrationFun_mono _ hk
+    exact tendsto_nhds_bot_mono' (by simpa [ENNReal.iSup_eq_zero.1 h0 k] using hQ k) fun n ↦
+      concentrationFun_mono _ hk
   · exact .inr (.inr (isDichotomous_of_tendsto hM (fun _ ↦ hρ _) hQmono hQ h0 h))
 
 end PDEResLib

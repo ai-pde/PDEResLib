@@ -352,13 +352,8 @@ theorem isDivFree_iff_divergence_eq_zero (u : VectorField d s) :
       2 * Real.pi * Complex.I * ∑ j, (k j : ℂ) * coeff u j k := by
     intro k
     simpa [coeff_divergence, Finset.mul_sum] using Finset.sum_congr rfl fun j _ ↦ by ring
-  constructor
-  · intro h
-    exact TorusSobolev.ext fun k ↦ by rw [key, h k, mul_zero, TorusSobolev.coeff_zero]
-  · intro h k
-    have := key k
-    rw [h, TorusSobolev.coeff_zero] at this
-    exact (mul_eq_zero.1 this.symm).resolve_left Complex.two_pi_I_ne_zero
+  exact ⟨fun h ↦ TorusSobolev.ext fun k ↦ by rw [key, h k, mul_zero, TorusSobolev.coeff_zero],
+    fun h k ↦ by simpa [h, Complex.two_pi_I_ne_zero] using (key k).symm⟩
 
 /-- A coefficientwise multiplier by `c(k)` preserves `IsDivFree`. -/
 private theorem isDivFree_of_coeff_eq {u : VectorField d s} {v : VectorField d t}

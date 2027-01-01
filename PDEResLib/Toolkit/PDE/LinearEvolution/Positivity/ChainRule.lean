@@ -58,12 +58,9 @@ theorem abs_intervalIntegral_sub_mul_le {f : ℝ → ℝ} {y z c ε : ℝ} (hyz 
   have e : (∫ s in y..z, f s) - (z - y) * c = ∫ s in y..z, (f s - c) := by
     rw [intervalIntegral.integral_sub hf intervalIntegrable_const, intervalIntegral.integral_const,
       smul_eq_mul]
-  rw [e, ← Real.norm_eq_abs]
-  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := y) (b := z) (C := ε)
-    (f := fun s ↦ f s - c) fun s hs ↦ by
-      rw [uIoc_of_le hyz] at hs
-      exact (Real.norm_eq_abs _).trans_le (hb s (Ioc_subset_Icc_self hs))
-  rwa [abs_of_nonneg (sub_nonneg.2 hyz)] at this
+  rw [e, ← Real.norm_eq_abs, ← abs_of_nonneg (sub_nonneg.2 hyz)]
+  exact intervalIntegral.norm_integral_le_of_norm_le_const fun s hs ↦
+    hb s (Ioc_subset_Icc_self (uIoc_of_le hyz ▸ hs))
 
 /-- **Left averages converge**: for `f` continuous on `[a, b]` and `a < x ≤ b`,
 `h⁻¹ ∫_{x−h}^x f → f(x)` as `h → 0⁺`. -/
@@ -128,16 +125,13 @@ private theorem tendsto_eLpNorm_steklov_sub {G : Type*} [NormedAddCommGroup G] [
     [CompleteSpace G] {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : ℝ → G} (hg : MemLp g p volume) :
     Tendsto (fun h ↦ eLpNorm (steklovKernel h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] g - g) p
       volume) (𝓝[>] 0) (𝓝 0) := by
-  refine tendsto_eLpNorm_convolution_sub_of_support_subset (r := id)
+  exact tendsto_eLpNorm_convolution_sub_of_support_subset (r := id)
     (Eventually.of_forall integrable_steklovKernel)
-    (Eventually.of_forall fun h ↦ Eventually.of_forall fun s ↦ ?_)
+    (Eventually.of_forall fun h ↦ Eventually.of_forall <|
+      indicator_nonneg fun s hs ↦ inv_nonneg.2 (hs.1.trans hs.2.le))
     (eventually_mem_nhdsWithin.mono fun h hh ↦ integral_steklovKernel hh)
     (Eventually.of_forall support_steklovKernel_subset)
     (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id) hp hp' hg
-  simp only [steklovKernel, Pi.zero_apply]
-  by_cases hs : s ∈ Ico 0 h
-  · simpa [indicator_of_mem hs] using inv_nonneg.2 (hs.1.trans hs.2.le)
-  · rw [indicator_of_notMem hs]
 
 /-- For `h ≥ 0`, `a ≤ x < b` and `g` extended by `0` from `(a, b)`,
 `Kₕ ⋆ g (x) = h⁻¹ ∫_{max(x−h, a)}^x g`. -/
@@ -248,9 +242,9 @@ theorem le_add_two_mul_integral_of_subgradient (hab : a < b) (h : G.MemW a b 2 2
   obtain ⟨ε, hε⟩ := exists_seq_tendsto (𝓝[>] (0 : ℝ))
   have hlim := tendsto_integral_bilin_of_tendsto_eLpNorm (p := 2) (q := 2)
     (ContinuousLinearMap.id ℝ (StrongDual ℝ V)) (fun n ↦ hS (ε n)) (hg.restrict (Ioo a t))
-    (fun _ ↦ hzt) hzt (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+    (fun _ ↦ hzt) hzt (tendsto_nhds_bot_mono'
       ((tendsto_eLpNorm_steklov_sub one_le_two ENNReal.ofNat_ne_top hg).comp hε)
-      (fun _ ↦ zero_le) fun _ ↦ eLpNorm_mono_measure _ Measure.restrict_le_self) (by simp)
+      fun _ ↦ eLpNorm_mono_measure _ Measure.restrict_le_self) (by simp)
   have hav (x : ℝ) := (TimeDependent.tendsto_average_sub_left (a := x - 1) (b := x)
     hf.continuousOn ⟨by linarith, le_rfl⟩).comp hε
   have hfin := le_of_tendsto_of_tendsto ((hav t).sub (hav a)) (hlim.const_mul 2)

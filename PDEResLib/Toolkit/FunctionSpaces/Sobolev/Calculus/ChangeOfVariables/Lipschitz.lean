@@ -120,8 +120,7 @@ theorem hasWeakFDeriv_of_locallyLipschitzOn {W : Opens E} {f : E → F} {Df : E 
     have : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
     refine memLp_one_iff_integrable.1 (MemLp.of_bound (hDfm.mono_measure
       (Measure.restrict_mono hKW le_rfl)) C ?_)
-    filter_upwards [(ae_restrict_iff' hK.measurableSet).2 (Eventually.of_forall fun x hx ↦ hx),
-      ae_restrict_of_ae hDf] with x hxK hx
+    filter_upwards [ae_restrict_mem hK.measurableSet, ae_restrict_of_ae hDf] with x hxK hx
     rw [← (hx (hKW hxK)).fderiv]
     exact norm_fderiv_le_of_lipschitzOn ℝ (mem_interior_iff_mem_nhds.1 (hKK' hxK)) hC
   refine ⟨hDfi, fun v ↦ ?_⟩
@@ -153,23 +152,20 @@ theorem memWkp_one_of_lipschitzOnWith [FiniteDimensional ℝ F] {W : Opens E}
     (hW : Bornology.IsBounded (W : Set E)) {f : E → F} {L : ℝ≥0} (hf : LipschitzOnWith L f W)
     (p : ℝ≥0∞) : MemWkp μ W p 1 f := by
   have : IsFiniteMeasure (μ.restrict W) := isFiniteMeasure_restrict.2 hW.measure_lt_top.ne
-  refine memWkp_one_iff.2 ⟨?_, _, hasWeakFDeriv_fderiv_of_lipschitzOnWith hf,
+  have hb : ∃ C, ∀ x ∈ W, ‖f x‖ ≤ C := by
+    rcases (W : Set E).eq_empty_or_nonempty with he | ⟨x₀, hx₀⟩
+    · exact ⟨0, fun x hx ↦ absurd (he ▸ hx : x ∈ (∅ : Set E)) (notMem_empty x)⟩
+    obtain ⟨R, hR⟩ := hW.subset_closedBall x₀
+    refine ⟨‖f x₀‖ + L * R, fun x hx ↦ (norm_le_norm_add_norm_sub' _ (f x₀)).trans ?_⟩
+    gcongr
+    exact (hf.norm_sub_le hx hx₀).trans (by gcongr; exact mem_closedBall_iff_norm.1 (hR hx))
+  obtain ⟨C, hC⟩ := hb
+  exact memWkp_one_iff.2 ⟨MemLp.of_bound (hf.continuousOn.aestronglyMeasurable
+    W.isOpen.measurableSet) C (ae_restrict_of_forall_mem W.isOpen.measurableSet hC), _,
+    hasWeakFDeriv_fderiv_of_lipschitzOnWith hf,
     MemLp.of_bound (measurable_fderiv ℝ f).aestronglyMeasurable L
-      ((ae_restrict_iff' W.isOpen.measurableSet).2 (Eventually.of_forall fun x hx ↦
-        norm_fderiv_le_of_lipschitzOn ℝ (W.isOpen.mem_nhds hx) hf))⟩
-  rcases (W : Set E).eq_empty_or_nonempty with he | ⟨x₀, hx₀⟩
-  · rw [he, Measure.restrict_empty]
-    exact memLp_measure_zero
-  obtain ⟨R, hR⟩ := hW.subset_closedBall x₀
-  refine MemLp.of_bound (hf.continuousOn.aestronglyMeasurable W.isOpen.measurableSet)
-    (‖f x₀‖ + L * R) ((ae_restrict_iff' W.isOpen.measurableSet).2
-      (Eventually.of_forall fun x hx ↦ ?_))
-  have h1 := hf.dist_le_mul x hx x₀ hx₀
-  have h2 : dist x x₀ ≤ R := hR hx
-  calc ‖f x‖ ≤ ‖f x₀‖ + dist (f x) (f x₀) := by
-        rw [dist_eq_norm]
-        linarith [norm_le_norm_add_norm_sub' (f x) (f x₀)]
-    _ ≤ ‖f x₀‖ + L * R := by gcongr; exact h1.trans (mul_le_mul_of_nonneg_left h2 L.coe_nonneg)
+      (ae_restrict_of_forall_mem W.isOpen.measurableSet fun x hx ↦
+        norm_fderiv_le_of_lipschitzOn ℝ (W.isOpen.mem_nhds hx) hf)⟩
 
 end Lipschitz
 
@@ -304,16 +300,9 @@ theorem MemWkp.eLpNorm_weakFDeriv_comp_lipschitzOnWith_of_leftInvOn_le (h : MemW
     (hleft : LeftInvOn S T U) :
     eLpNorm (weakFDeriv μ U (u ∘ T)) p (μ.restrict U) ≤
       L * (ENNReal.ofReal ((L' : ℝ) ^ finrank ℝ E) ^ (1 / p).toReal *
-        eLpNorm (weakFDeriv μ V u) p (μ.restrict V)) := by
-  rw [eLpNorm_congr_ae (h.weakFDeriv_comp_lipschitzOnWith_ae_eq hT hmaps ENNReal.ofReal_ne_top
-    (map_restrict_le_of_leftInvOn' hT hS hmaps hleft))]
-  refine (eLpNorm_comp_fderiv_le (h.memLp_weakFDeriv le_rfl).aestronglyMeasurable hT.continuousOn
-    (measurable_fderiv ℝ _).aestronglyMeasurable hmaps
-    (map_restrict_le_of_leftInvOn_of_lipschitzOnWith U.isOpen.measurableSet V.isOpen
-      hT.continuousOn hS hmaps
-      hleft |>.trans (by gcongr; exact Measure.restrict_le_self))
-    (M := L) (fun x hx ↦ norm_fderiv_le_of_lipschitzOn ℝ (U.isOpen.mem_nhds hx) hT) p).trans ?_
-  rw [ENNReal.ofReal_coe_nnreal]
+        eLpNorm (weakFDeriv μ V u) p (μ.restrict V)) :=
+  h.eLpNorm_weakFDeriv_comp_lipschitzOnWith_le hT hmaps ENNReal.ofReal_ne_top
+    (map_restrict_le_of_leftInvOn' hT hS hmaps hleft)
 
 end BiLipschitz
 

@@ -173,9 +173,10 @@ theorem integral_radialKernel_mul_eq [Nontrivial E] {ε : ℝ} (hε : 0 < ε) {u
     ← hmv ρ hρ.1 hρ.2, smul_eq_mul]
   ring
 
-/-- The mass `∫_{B(x,ε)} η_ε(x − t) dt` of the radial kernel is positive. -/
-theorem integral_radialKernel_pos {ε : ℝ} (hε : 0 < ε) (x : E) :
-    0 < ∫ t in ball x ε, radialKernel ε hε (x - t) := by
+/-- The mass `∫_{B(x,ε)} η_ε(x − t) dt` of the radial kernel is at least `|B(x, ε/2)|`, because
+`η_ε = 1` on the half ball. -/
+theorem measureReal_ball_half_le_setIntegral_radialKernel {ε : ℝ} (hε : 0 < ε) (x : E) :
+    (volume : Measure E).real (ball x (ε / 2)) ≤ ∫ t in ball x ε, radialKernel ε hε (x - t) := by
   have hηc : Continuous (fun t : E ↦ radialKernel ε hε (x - t)) :=
     (contDiff_radialKernel ε hε).continuous.comp (continuous_const.sub continuous_id)
   have h1 : ∫ t in ball x (ε / 2), radialKernel ε hε (x - t) =
@@ -183,14 +184,16 @@ theorem integral_radialKernel_pos {ε : ℝ} (hε : 0 < ε) (x : E) :
     rw [setIntegral_congr_fun isOpen_ball.measurableSet fun t ht ↦
       radialKernel_eq_one ε hε (mem_ball_iff_norm'.1 ht).le, setIntegral_const, smul_eq_mul,
       mul_one]
-  have h2 : ∫ t in ball x (ε / 2), radialKernel ε hε (x - t) ≤
-      ∫ t in ball x ε, radialKernel ε hε (x - t) :=
-    setIntegral_mono_set ((hηc.continuousOn.integrableOn_compact (isCompact_closedBall x ε)
-      ).mono_set ball_subset_closedBall) (ae_of_all _ fun t ↦ radialKernel_nonneg ε hε _)
-      (Filter.Eventually.of_forall (ball_subset_ball (by linarith)))
-  rw [h1] at h2
-  exact lt_of_lt_of_le (ENNReal.toReal_pos (measure_ball_pos volume x (by positivity)).ne'
-    measure_ball_lt_top.ne) h2
+  rw [← h1]
+  exact setIntegral_mono_set ((hηc.continuousOn.integrableOn_compact (isCompact_closedBall x ε)
+    ).mono_set ball_subset_closedBall) (ae_of_all _ fun t ↦ radialKernel_nonneg ε hε _)
+    (Filter.Eventually.of_forall (ball_subset_ball (by linarith)))
+
+/-- The mass `∫_{B(x,ε)} η_ε(x − t) dt` of the radial kernel is positive. -/
+theorem integral_radialKernel_pos {ε : ℝ} (hε : 0 < ε) (x : E) :
+    0 < ∫ t in ball x ε, radialKernel ε hε (x - t) :=
+  (ENNReal.toReal_pos (measure_ball_pos volume x (by positivity)).ne'
+    measure_ball_lt_top.ne).trans_le (measureReal_ball_half_le_setIntegral_radialKernel hε x)
 
 /-! ### Smoothness and harmonicity -/
 

@@ -49,23 +49,13 @@ theorem wnorm_congr_ae {F G : α → E} {p : ℝ} {μ : Measure α} (h : F =ᵐ[
 theorem wnorm_le_eLpNorm {F : α → E} {p : ℝ} {μ : Measure α} (hp : 0 < p) :
     wnorm F p μ ≤ eLpNorm F (ENNReal.ofReal p) μ := by
   refine wnorm_le_iff.mpr fun l hl ↦ ?_
-  have hp0 : ENNReal.ofReal p ≠ 0 := by simpa using hp
-  have hpt : (ENNReal.ofReal p).toReal = p := ENNReal.toReal_ofReal hp.le
-  have hcheb := mul_meas_ge_le_pow_eLpNorm' μ (f := F) hp0 ENNReal.ofReal_ne_top (ENNReal.ofReal l)
-  rw [hpt] at hcheb
-  have hsub : μ {x | l < ‖F x‖} ≤ μ {x | ENNReal.ofReal l ≤ ‖F x‖ₑ} := by
-    refine measure_mono fun x hx ↦ ?_
-    have hx' : l < ‖F x‖ := hx
-    change ENNReal.ofReal l ≤ ‖F x‖ₑ
-    rw [← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal hx'.le
-  calc ENNReal.ofReal l * μ {x | l < ‖F x‖} ^ (1 / p)
-      = (ENNReal.ofReal l ^ p * μ {x | l < ‖F x‖}) ^ (1 / p) := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
-          mul_one_div_cancel hp.ne', ENNReal.rpow_one]
-    _ ≤ (ENNReal.ofReal l ^ p * μ {x | ENNReal.ofReal l ≤ ‖F x‖ₑ}) ^ (1 / p) := by gcongr
-    _ ≤ (eLpNorm F (ENNReal.ofReal p) μ ^ p) ^ (1 / p) := by gcongr
-    _ = eLpNorm F (ENNReal.ofReal p) μ := by
-        rw [← ENNReal.rpow_mul, mul_one_div_cancel hp.ne', ENNReal.rpow_one]
+  have h := mul_meas_ge_le_pow_eLpNorm' μ (f := F) (by simpa using hp : ENNReal.ofReal p ≠ 0)
+    ENNReal.ofReal_ne_top (ENNReal.ofReal l)
+  rw [ENNReal.toReal_ofReal hp.le] at h
+  rw [← ENNReal.rpow_le_rpow_iff hp, ENNReal.mul_rpow_of_nonneg _ _ hp.le, ← ENNReal.rpow_mul,
+    one_div_mul_cancel hp.ne', ENNReal.rpow_one]
+  refine le_trans ?_ h
+  gcongr _ * μ ?_
+  exact fun x (hx : l < ‖F x‖) ↦ (ENNReal.ofReal_le_ofReal hx.le).trans_eq (ofReal_norm _)
 
 end WeakLp

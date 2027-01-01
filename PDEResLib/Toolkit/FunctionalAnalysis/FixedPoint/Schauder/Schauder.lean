@@ -97,17 +97,12 @@ theorem exists_fixedPoint_of_isClosed_of_image_subset_isCompact {K : Set X} (hco
   choose x hxK hxA using happrox
   obtain ⟨y, -, φ, hφ, hlim⟩ := hC.tendsto_subseq fun k ↦ hAC (mem_image_of_mem A (hxK k))
   -- `x (φ k)` converges to `y` as well
-  have hsmall : Tendsto (fun k ↦ A (x (φ k)) - x (φ k)) atTop (𝓝 0) := by
-    rw [tendsto_zero_iff_norm_tendsto_zero]
-    refine squeeze_zero (fun k ↦ norm_nonneg _) (fun k ↦ hxA (φ k)) ?_
-    exact (tendsto_one_div_add_atTop_nhds_zero_nat).comp hφ.tendsto_atTop
+  have hsmall : Tendsto (fun k ↦ A (x (φ k)) - x (φ k)) atTop (𝓝 0) :=
+    (squeeze_zero_norm hxA tendsto_one_div_add_atTop_nhds_zero_nat).comp hφ.tendsto_atTop
   have hxlim : Tendsto (fun k ↦ x (φ k)) atTop (𝓝 y) := by simpa using hlim.sub hsmall
   have hyK : y ∈ K := hclosed.mem_of_tendsto hxlim (Eventually.of_forall fun k ↦ hxK (φ k))
-  refine ⟨y, hyK, ?_⟩
-  have hAlim : Tendsto (fun k ↦ A (x (φ k))) atTop (𝓝 (A y)) :=
-    (hA y hyK).tendsto.comp (tendsto_nhdsWithin_iff.mpr
-      ⟨hxlim, Eventually.of_forall fun k ↦ hxK (φ k)⟩)
-  exact tendsto_nhds_unique hAlim hlim
+  exact ⟨y, hyK, tendsto_nhds_unique ((hA y hyK).tendsto.comp (tendsto_nhdsWithin_iff.mpr
+    ⟨hxlim, Eventually.of_forall fun k ↦ hxK (φ k)⟩)) hlim⟩
 
 /-- **Schauder's fixed point theorem** (Evans §9.2.2). A continuous self-map of a nonempty
 compact convex subset of a real normed space has a fixed point. -/

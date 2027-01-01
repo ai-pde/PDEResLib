@@ -1,6 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Linear
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # Oscillation estimates for `C¹` functions on star-shaped sets
@@ -62,19 +63,7 @@ containing the segment `[x, y]`, then `‖ψ y - ψ x‖ ≤ ∫₀¹ ‖Dψ (x 
 theorem enorm_sub_le_lintegral_fderiv_segment {ψ : E → F} {U : Set E} (hU : IsOpen U)
     (hψ : ContDiffOn ℝ 1 ψ U) {x y : E} (hseg : ∀ t ∈ Icc (0 : ℝ) 1, x + t • (y - x) ∈ U) :
     ‖ψ y - ψ x‖ₑ ≤ ∫⁻ t in Ioc (0 : ℝ) 1, ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ := by
-  have hd : ∀ t ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun t : ℝ ↦ ψ (x + t • (y - x)))
-      (fderiv ℝ ψ (x + t • (y - x)) (y - x)) t := fun t ht ↦
-    ((hψ.differentiableOn one_ne_zero).differentiableAt
-      (hU.mem_nhds (hseg t (by simpa using ht)))).hasFDerivAt.comp_hasDerivAt t
-        (by simpa using ((hasDerivAt_id t).smul_const (y - x)).const_add x)
-  have hc : ContinuousOn (fun t : ℝ ↦ fderiv ℝ ψ (x + t • (y - x)) (y - x)) (uIcc 0 1) :=
-    ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).comp (by fun_prop)
-      fun t ht ↦ hseg t (by simpa using ht)).clm_apply continuousOn_const
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
-  simp only [one_smul, zero_smul, add_zero, add_sub_cancel] at hftc
-  rw [← hftc, intervalIntegral.integral_of_le zero_le_one]
-  exact (eNorm_integral_le_lintegral_eNorm _).trans
-    (lintegral_mono fun t ↦ ContinuousLinearMap.le_opENorm _ _)
+  simpa using SegmentFTC.enorm_add_sub_le_lintegral_fderiv hU hψ hseg
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
 

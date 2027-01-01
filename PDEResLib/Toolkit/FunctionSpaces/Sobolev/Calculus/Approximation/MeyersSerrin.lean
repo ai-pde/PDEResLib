@@ -73,10 +73,8 @@ theorem norm_iteratedFDeriv_smul_le_indicator {ψ : E → ℝ} (hψ : ContDiff �
           have hi' : i ≤ j := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
           rw [iteratedFDerivWithin_of_isOpen i hU hxU,
             iteratedFDerivWithin_of_isOpen (j - i) hU hxU]
-          have hc : (j.choose i : ℝ) ≤ 2 ^ k := by
-            have : j.choose i ≤ 2 ^ k :=
-              (Nat.choose_le_two_pow j i).trans (Nat.pow_le_pow_right two_pos hj)
-            exact_mod_cast this
+          have hc : (j.choose i : ℝ) ≤ 2 ^ k := mod_cast
+            (Nat.choose_le_two_pow j i).trans (Nat.pow_le_pow_right two_pos hj)
           exact mul_le_mul_of_nonneg_right
             (mul_le_mul hc (hB i (hi'.trans hj) x) (norm_nonneg _) (by positivity)) (norm_nonneg _)
       _ = 2 ^ k * B * ∑ i ∈ Finset.range (j + 1), ‖iteratedFDeriv ℝ i h x‖ := by
@@ -168,28 +166,20 @@ private theorem exists_partition_of_exhaustion (Ω : Opens E) :
   choose χ hχs hχc hχΩ hχ1 using fun m ↦
     exists_contDiff_eqOn_one_tsupport_subset (hKc m) Ω.isOpen (hKΩ m)
   set ψ := telescope χ
-  have hψs : ∀ i, ContDiff ℝ ∞ (ψ i) := fun i ↦ by
+  have hψ (i : ℕ) : ContDiff ℝ ∞ (ψ i) ∧ HasCompactSupport (ψ i) ∧ tsupport (ψ i) ⊆ Ω := by
     cases i with
-    | zero => exact hχs 0
-    | succ i => exact (hχs _).sub (hχs _)
-  have hψc : ∀ i, HasCompactSupport (ψ i) := fun i ↦ by
-    cases i with
-    | zero => exact hχc 0
-    | succ i => exact (hχc _).sub (hχc _)
-  have hψΩ : ∀ i, tsupport (ψ i) ⊆ Ω := fun i ↦ by
-    cases i with
-    | zero => exact hχΩ 0
+    | zero => exact ⟨hχs 0, hχc 0, hχΩ 0⟩
     | succ i =>
-      exact (tsupport_binop_subset (fun a b : ℝ ↦ a - b) (sub_zero 0) (χ (i + 1)) (χ i)).trans
-        (union_subset (hχΩ _) (hχΩ _))
+      exact ⟨(hχs _).sub (hχs _), (hχc _).sub (hχc _), (tsupport_binop_subset
+        (fun a b : ℝ ↦ a - b) (sub_zero 0) (χ (i + 1)) (χ i)).trans (union_subset (hχΩ _) (hχΩ _))⟩
   have hψsum : ∀ m, ∀ x ∈ K m, ∑ i ∈ Finset.range (m + 1), ψ i x = 1 := fun m x hx ↦ by
     rw [← Finset.sum_apply, sum_range_telescope]
     exact hχ1 m hx
   -- the piece `ψ i` vanishes near `K m` for `m + 2 ≤ i`
   let U (i : ℕ) : Opens E := Ω ⊓ ⟨(⋃ m ∈ Finset.range (i - 1), K m)ᶜ,
     ((Finset.range (i - 1)).isCompact_biUnion fun m _ ↦ hKc m).isClosed.isOpen_compl⟩
-  refine ⟨K, ψ, U, hKi, hKU, fun i ↦ ⟨hψs i, hψc i, fun x hx ↦ ⟨hψΩ i hx, fun h ↦ ?_⟩, inf_le_left⟩,
-    hψsum, fun m i hi x hx h ↦ h.2 (mem_biUnion (Finset.mem_range.2 (by omega)) hx)⟩
+  refine ⟨K, ψ, U, hKi, hKU, fun i ↦ ⟨(hψ i).1, (hψ i).2.1, fun x hx ↦ ⟨(hψ i).2.2 hx, fun h ↦ ?_⟩,
+    inf_le_left⟩, hψsum, fun m i hi x hx h ↦ h.2 (mem_biUnion (Finset.mem_range.2 (by omega)) hx)⟩
   obtain ⟨m, hm, hxm⟩ := mem_iUnion₂.1 h
   obtain ⟨i, rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by have := Finset.mem_range.1 hm; omega⟩
   have hmi : m + 1 ≤ i := by have := Finset.mem_range.1 hm; omega

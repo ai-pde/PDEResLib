@@ -47,15 +47,12 @@ omit [IsFiniteMeasure μ] [Fact (1 ≤ p)] [Fact (1 ≤ q)] in
 /-- Hölder: `|∫ f g| ≤ ‖f‖_{L^p} ‖g‖_{L^q}` for `f ∈ L^p`, `g ∈ L^q` (as `Lp` elements). -/
 theorem abs_integral_mul_le_norm_mul_norm (f : Lp ℝ p μ) (g : Lp ℝ q μ) :
     |∫ x, f x * g x ∂μ| ≤ ‖f‖ * ‖g‖ := by
-  have h1 : ‖∫ x, f x * g x ∂μ‖ ≤ (∫⁻ x, ENNReal.ofReal ‖f x * g x‖ ∂μ).toReal :=
-    norm_integral_le_lintegral_norm _
-  simp_rw [ofReal_norm] at h1
-  refine h1.trans ?_
-  have hm : AEStronglyMeasurable (fun x ↦ f x * g x) μ :=
-    (Lp.aestronglyMeasurable f).mul (Lp.aestronglyMeasurable g)
-  rw [Lp.norm_def, Lp.norm_def, ← eLpNorm_one_eq_lintegral_eNorm hm, ← ENNReal.toReal_mul]
-  refine ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.eLpNorm_ne_top f) (Lp.eLpNorm_ne_top g)) ?_
-  exact eLpNorm_smul_le_mul_eLpNorm (Lp.aestronglyMeasurable f) (Lp.aestronglyMeasurable g)
+  rw [← Real.norm_eq_abs, ← toReal_eNorm, Lp.norm_def, Lp.norm_def, ← ENNReal.toReal_mul]
+  refine ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.eLpNorm_ne_top f) (Lp.eLpNorm_ne_top g))
+    ((eNorm_integral_le_lintegral_eNorm _).trans ?_)
+  have hf := Lp.aestronglyMeasurable f
+  have hg := Lp.aestronglyMeasurable g
+  exact (eLpNorm_one_eq_lintegral_eNorm (hf.mul hg)).ge.trans (eLpNorm_smul_le_mul_eLpNorm hf hg)
 
 omit [IsFiniteMeasure μ] in
 /-- The pairing functional `f ↦ ∫ f g` has norm at most `‖g‖_{L^q}`. -/
@@ -85,30 +82,15 @@ theorem exists_subseq_weakTendsto [MeasurableSpace.CountablyGenerated α] (hp1 :
       WeakConv.WeakTendsto (fun j ↦ u (φ j)) ulim := by
   have : Fact (q ≠ ⊤) := ⟨hqt⟩
   -- the pairings `h ↦ ∫ h u_k` in the weak dual of `L^q`
-  let T : Lp ℝ p μ → WeakDual ℝ (Lp ℝ q μ) := fun v ↦
-    StrongDual.toWeakDual (pairingCLM (p := q) (q := p) v)
-  have hmem : ∀ k, T (u k) ∈
-      WeakDual.toStrongDual ⁻¹' Metric.closedBall (0 : StrongDual ℝ (Lp ℝ q μ)) M := by
-    intro k
-    simp only [Set.mem_preimage, Metric.mem_closedBall, dist_zero_right, T,
-      StrongDual.toStrongDual_toWeakDual]
-    exact (norm_pairingCLM_le (u k)).trans (hM k)
-  obtain ⟨Λw, -, φ, hφ, hlim⟩ :=
-    (WeakDual.isSeqCompact_closedBall (𝕜 := ℝ) (E := Lp ℝ q μ) 0 M) hmem
+  obtain ⟨Λw, -, φ, hφ, hlim⟩ := WeakDual.isSeqCompact_closedBall ℝ (Lp ℝ q μ) 0 M
+    (x := fun k ↦ StrongDual.toWeakDual (pairingCLM (p := q) (q := p) (u k))) fun k ↦ by
+      simpa using (norm_pairingCLM_le (u k)).trans (hM k)
   -- represent the limit functional by an element of `L^p`
   obtain ⟨ulim, hulim⟩ := exists_Lq_rep (p := q) (q := p) hqt (WeakDual.toStrongDual Λw) hq1
-  refine ⟨φ, ulim, hφ, ?_⟩
-  rw [weakTendsto_iff_forall_integral (q := q) hp1 hpt]
-  intro h
-  have h1 : Tendsto (fun j ↦ (T (u (φ j))) h) atTop (𝓝 (Λw h)) :=
+  refine ⟨φ, ulim, hφ, (weakTendsto_iff_forall_integral (q := q) hp1 hpt _ _).2 fun h ↦ ?_⟩
+  simp_rw [mul_comm _ (h _), ← hulim h]
+  simpa [Function.comp_def, pairingCLM_apply] using
     ((WeakDual.continuous_eval continuous_id h).tendsto Λw).comp hlim
-  have h2 : ∀ j, (T (u (φ j))) h = ∫ x, u (φ j) x * h x ∂μ := fun j ↦ by
-    simp only [T, StrongDual.toWeakDual_apply, pairingCLM_apply]
-    exact integral_congr_ae (Eventually.of_forall fun x ↦ mul_comm _ _)
-  have h3 : Λw h = ∫ x, ulim x * h x ∂μ := by
-    rw [← WeakDual.toStrongDual_apply, hulim h]
-    exact integral_congr_ae (Eventually.of_forall fun x ↦ mul_comm _ _)
-  simpa only [h2, h3] using h1
 
 /-- Weak sequential compactness for finitely many bounded sequences simultaneously: one common
 subsequence along which all of them converge weakly. -/

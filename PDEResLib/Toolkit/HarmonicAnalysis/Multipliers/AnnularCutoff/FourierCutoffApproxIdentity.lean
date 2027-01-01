@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.CutoffMultiplierPointwiseLimit
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.SymbolZeroKernelBounds
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.FourierL1KernelBound
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
@@ -256,13 +257,10 @@ theorem tendsto_eLpNorm_fourierInv_cutoff_sub [Nontrivial V] {η : ℝ → ℝ} 
         (fun ε hε ↦ ((hint ε hε).sub G.integrable).aestronglyMeasurable) (fun ε _ ↦ hbound ε) ?_)
     · rw [hdiff ε hε]
       exact FourierL2.norm_fourierInv_le _ x
-    · filter_upwards [compl_mem_ae_iff.mpr (measure_singleton (0 : V))] with w hw
-      have hw0 : 0 < ‖w‖ := norm_pos_iff.mpr hw
+    · filter_upwards [Measure.ae_ne volume (0 : V)] with w hw
       refine tendsto_const_nhds.congr' ?_
-      filter_upwards [Ioo_mem_nhdsGT (lt_min hw0 (inv_pos.mpr hw0))] with ε hε
-      have h1 : cutoff η ε w = 1 := cutoff_eq_one hη hε.1 (hε.2.trans_le (min_le_left _ _))
-        ((le_inv_comm₀ hw0 hε.1).mpr (hε.2.le.trans (min_le_right _ _)))
-      simp [u, h1]
+      filter_upwards [eventually_cutoff_eq_one hη hw] with ε hε
+      simp [u, hε]
 
 end FourierCutoffApproxIdentity
 

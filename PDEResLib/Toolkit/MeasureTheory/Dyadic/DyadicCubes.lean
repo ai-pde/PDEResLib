@@ -160,12 +160,10 @@ theorem cubeAt_subset_cubeAt {j j' : ℤ} (h : j ≤ j') (x : EuclideanSpace ℝ
 /-- Two dyadic cubes are nested or disjoint. -/
 theorem subset_or_disjoint {Q Q' : DyadicCube n} (h : Q.j ≤ Q'.j) :
     Q.set ⊆ Q'.set ∨ Disjoint Q.set Q'.set := by
-  by_cases hd : Disjoint Q.set Q'.set
-  · exact Or.inr hd
-  · left
-    obtain ⟨x, hx, hx'⟩ := Set.not_disjoint_iff.mp hd
-    rw [← cubeAt_eq_of_mem hx, ← cubeAt_eq_of_mem hx']
-    exact cubeAt_subset_cubeAt h x
+  refine or_iff_not_imp_right.2 fun hd ↦ ?_
+  obtain ⟨x, hx, hx'⟩ := Set.not_disjoint_iff.mp hd
+  rw [← cubeAt_eq_of_mem hx, ← cubeAt_eq_of_mem hx']
+  exact cubeAt_subset_cubeAt h x
 
 /-- A strict inclusion of dyadic cubes increases the generation. -/
 theorem j_lt_of_ssubset {Q Q' : DyadicCube n} (h : Q.set ⊂ Q'.set) : Q.j < Q'.j := by

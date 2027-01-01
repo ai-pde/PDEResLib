@@ -122,14 +122,6 @@ private theorem curryRight_zero (A : E [×1]→L[ℝ] F) :
       (continuousMultilinearCurryFin0 ℝ E (E →L[ℝ] F)).symm
         (continuousMultilinearCurryFin1 ℝ E F A) := rfl
 
-/-- Order `0`: the curried first variable of a `1`-multilinear map. -/
-private theorem curryFin0_comp_curryLeft (A : E [×1]→L[ℝ] F) :
-    (continuousMultilinearCurryFin0 ℝ E F : (E [×0]→L[ℝ] F) →L[ℝ] F).comp
-      (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin 1 ↦ E) F A) =
-    continuousMultilinearCurryFin1 ℝ E F A := by
-  ext v
-  simp
-
 /-- Order `0`: the inverse form of `curryRight_zero` composed with currying the first variable. -/
 private theorem curryFin0_symm_comp (L : E →L[ℝ] F) :
     ((continuousMultilinearCurryFin0 ℝ E F).symm : F →L[ℝ] E [×0]→L[ℝ] F).comp L =
@@ -144,18 +136,6 @@ end Curry
 section Shift
 
 variable [OpensMeasurableSpace E]
-
-/-- The order-`1` term of a family of weak differentials, as a linear map, is a weak differential
-of `f`. -/
-theorem HasWeakFTaylorSeriesUpTo.hasWeakFDeriv_one (h : HasWeakFTaylorSeriesUpTo μ Ω k f D)
-    (hk : 0 < k) :
-    HasWeakFDeriv μ Ω f (fun x ↦ continuousMultilinearCurryFin1 ℝ E F (D 1 x)) := by
-  convert (h.2 0 hk).continuousLinearMap_comp
-    (continuousMultilinearCurryFin0 ℝ E F : (E [×0]→L[ℝ] F) →L[ℝ] F) using 1
-  · funext x
-    simp [h.1 x]
-  · funext x
-    exact (curryFin0_comp_curryLeft (D 1 x)).symm
 
 /-- **The weak differentials of the weak differential**: if `D` is a family of weak differentials
 of `f` up to order `k + 1`, then separating the last variable of `D (j + 1)` gives a family of
@@ -216,20 +196,19 @@ theorem memWkp_succ_iff :
   refine ⟨fun h ↦ ⟨h.memLp, ?_⟩, fun ⟨hf, Df, hDf, h⟩ ↦ ?_⟩
   · obtain ⟨D, hD, hp⟩ := h.exists_hasWeakFTaylorSeriesUpTo
     refine ⟨_, hD.hasWeakFDeriv_one k.succ_pos, memWkp_iff.2 ⟨_, hD.shift_of_succ, fun j hj ↦ ?_⟩⟩
-    exact ((hp (j + 1) (by omega)).congr_norm
+    exact (hp (j + 1) (by omega)).congr_norm
       ((continuousMultilinearCurryRightEquiv' ℝ j E F).continuous.comp_aestronglyMeasurable
         (hp (j + 1) (by omega)).aestronglyMeasurable)
-      (Eventually.of_forall fun x ↦ (LinearIsometryEquiv.norm_map _ _).symm))
+      (.of_forall fun x ↦ (LinearIsometryEquiv.norm_map _ _).symm)
   · obtain ⟨D', hD', hp⟩ := h.exists_hasWeakFTaylorSeriesUpTo
     refine memWkp_iff.2 ⟨_, hDf.hasWeakFTaylorSeriesUpTo_succFamily hD', fun i hi ↦ ?_⟩
     cases i with
-    | zero => exact ((continuousMultilinearCurryFin0 ℝ E F).symm :
-        F →L[ℝ] E [×0]→L[ℝ] F).comp_memLp' hf
+    | zero => exact MemLp.linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm hf
     | succ i =>
-      exact ((hp i (by omega)).congr_norm
-        ((continuousMultilinearCurryRightEquiv' ℝ i E F).symm.continuous.comp_aestronglyMeasurable
-          (hp i (by omega)).aestronglyMeasurable)
-        (Eventually.of_forall fun x ↦ (LinearIsometryEquiv.norm_map _ _).symm))
+      have hi := hp i (by omega)
+      exact hi.congr_norm ((continuousMultilinearCurryRightEquiv' ℝ i E
+        F).symm.continuous.comp_aestronglyMeasurable hi.aestronglyMeasurable)
+        (.of_forall fun x ↦ (LinearIsometryEquiv.norm_map _ _).symm)
 
 end Shift
 
@@ -245,10 +224,9 @@ theorem MemWkp.weakFDeriv_memWkp (h : MemWkp μ Ω p (k + 1) f) :
     MemWkp μ Ω p k (weakFDeriv μ Ω f) :=
   memWkp_iff.2 ⟨_, h.hasWeakFTaylorSeriesUpTo.shift_of_succ, fun j hj ↦ by
     have hD := h.memLp_weakIteratedFDeriv (j := j + 1) (by omega)
-    exact ((hD).congr_norm
+    exact hD.congr_norm
       ((continuousMultilinearCurryRightEquiv' ℝ j E F).continuous.comp_aestronglyMeasurable
-        (hD).aestronglyMeasurable)
-      (Eventually.of_forall fun x ↦ (LinearIsometryEquiv.norm_map _ _).symm))⟩
+        hD.aestronglyMeasurable) (.of_forall fun x ↦ (LinearIsometryEquiv.norm_map _ _).symm)⟩
 
 /-- **The weak differentials of the weak differential**: for `f ∈ W^{k+1,p}(Ω)` and `j ≤ k`,
 `D^j (Df) x (m) (v) = D^{j+1} f x (m, v)` for a.e. `x ∈ Ω`. -/
@@ -277,11 +255,7 @@ theorem MemWkp.weakIteratedFDeriv_memWkp (h : MemWkp μ Ω p n f) (hjk : j + k �
     have h₁ := (ih (k := k + 1) (by omega)).weakFDeriv_memWkp.continuousLinearMap_comp
       ((continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F).symm :
         (E →L[ℝ] E [×j]→L[ℝ] F) →L[ℝ] E [×(j + 1)]→L[ℝ] F)
-    refine h₁.congr_ae ?_
-    filter_upwards [(h.hasWeakFDeriv_weakIteratedFDeriv (j := j) (by omega)).weakFDeriv_ae_eq]
-      with x hx
-    rw [hx]
-    exact LinearIsometryEquiv.symm_apply_apply _ _
+    exact h₁.congr_ae (h.weakIteratedFDeriv_succ_ae_eq (by omega)).symm
 
 /-- **Directional weak derivatives of a Sobolev function are Sobolev functions**: for
 `f ∈ W^{n,p}(Ω; F)`, `j + k ≤ n` and vectors `m : Fin j → E`, `x ↦ D^j f x (m) ∈ W^{k,p}(Ω; F)`
@@ -297,19 +271,12 @@ theorem MemWkp.eLpNorm_weakIteratedFDeriv_one_weakIteratedFDeriv (h : MemWkp μ 
     (hj : j < k) :
     eLpNorm (weakIteratedFDeriv μ Ω 1 (weakIteratedFDeriv μ Ω j f)) p (μ.restrict Ω) =
       eLpNorm (weakIteratedFDeriv μ Ω (j + 1) f) p (μ.restrict Ω) := by
-  have hw := h.weakIteratedFDeriv_memWkp (k := 1) (Nat.succ_le_of_lt hj)
-  have h₁ := (hw.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-  have h₂ := (hw.memLp_weakFDeriv le_rfl).aestronglyMeasurable
+  rw [← eLpNorm_weakFDeriv,
+    eLpNorm_congr_ae (h.hasWeakFDeriv_weakIteratedFDeriv hj).weakFDeriv_ae_eq]
   have hR := (h.memLp_weakIteratedFDeriv (Nat.succ_le_of_lt hj)).aestronglyMeasurable
-  calc
-    _ = eLpNorm (weakFDeriv μ Ω (weakIteratedFDeriv μ Ω j f)) p (μ.restrict Ω) :=
-      (eLpNorm_congr_norm_ae h₂ h₁
-        (Eventually.of_forall fun x ↦ norm_weakFDeriv _ x)).symm
-    _ = _ := by
-      have hae := (h.hasWeakFDeriv_weakIteratedFDeriv hj).weakFDeriv_ae_eq
-      rw [eLpNorm_congr_ae hae]
-      exact eLpNorm_congr_norm_ae (h₂.congr hae) hR
-        (Eventually.of_forall fun x ↦ LinearIsometryEquiv.norm_map _ _)
+  exact eLpNorm_congr_norm_ae ((continuousMultilinearCurryLeftEquiv ℝ
+    (fun _ : Fin (j + 1) ↦ E) F).continuous.comp_aestronglyMeasurable hR) hR
+    (.of_forall fun x ↦ LinearIsometryEquiv.norm_map _ _)
 
 end Chosen
 
@@ -411,14 +378,7 @@ theorem MemWkp.homogeneousWkpENorm_weakIteratedFDeriv_le (h : MemWkp μ Ω p n f
       (mul_le_of_le_one_left zero_le (enorm_le_one_of_norm_apply_le fun x ↦ by simp))
   | succ j ih =>
     have hDj := h.weakIteratedFDeriv_memWkp (j := j) (k := k + 1) (by omega)
-    have hcongr : weakIteratedFDeriv μ Ω (j + 1) f =ᵐ[μ.restrict Ω] fun x ↦
-        (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F).symm
-          (weakFDeriv μ Ω (weakIteratedFDeriv μ Ω j f) x) := by
-      filter_upwards [(h.hasWeakFDeriv_weakIteratedFDeriv (j := j) (by omega)).weakFDeriv_ae_eq]
-        with x hx
-      rw [hx]
-      exact (LinearIsometryEquiv.symm_apply_apply _ _).symm
-    rw [homogeneousWkpENorm_congr_ae hcongr]
+    rw [homogeneousWkpENorm_congr_ae (h.weakIteratedFDeriv_succ_ae_eq (by omega))]
     refine (((hDj.weakFDeriv_memWkp.of_le (j := i) hi).hasWeakFTaylorSeriesUpTo
       ).homogeneousWkpENorm_continuousLinearMap_comp_le
       ((continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F).symm :
@@ -453,33 +413,15 @@ private theorem WkpSpace.norm_le_of_homogeneousWkpENorm_le {G : Type*} [NormedAd
     (hjk : j + k ≤ n)
     (h : ∀ i ≤ k, homogeneousWkpENorm μ Ω p i v ≤ homogeneousWkpENorm μ Ω p (i + j) u) :
     ‖v‖ ≤ ‖u‖ := by
-  have hd : ∀ i (hi : i ≤ k), ‖WkpSpace.derivLp i hi v‖ ≤
-      ‖WkpSpace.derivLp (j + i) (by omega) u‖ := fun i hi ↦ by
-    rw [← eNorm_le_iff_norm_le, ← WkpSpace.homogeneousWkpENorm_eq_enorm_derivLp,
-      ← WkpSpace.homogeneousWkpENorm_eq_enorm_derivLp, Nat.add_comm j i]
-    exact h i hi
-  rcases eq_or_ne p ∞ with rfl | hp
-  · rw [WkpSpace.norm_eq_iSup]
-    exact ciSup_le fun i ↦ (hd i _).trans (WkpSpace.norm_derivLp_le _ _ u)
-  · rw [WkpSpace.norm_eq_sum hp, WkpSpace.norm_eq_sum hp]
-    refine Real.rpow_le_rpow (by positivity) ?_ (by positivity)
-    let a : ℕ → ℝ := fun m ↦ if hm : m ≤ n then ‖WkpSpace.derivLp m hm u‖ ^ p.toReal else 0
-    have ha : ∀ m, 0 ≤ a m := fun m ↦ by simp only [a]; split_ifs <;> positivity
-    calc ∑ i : Fin (k + 1), ‖WkpSpace.derivLp i (Nat.lt_succ_iff.1 i.isLt) v‖ ^ p.toReal
-        ≤ ∑ i : Fin (k + 1), a (j + i) := Finset.sum_le_sum fun i _ ↦ by
-          simp only [a, dite_eq_left (show j + (i : ℕ) ≤ n by omega)]
-          exact Real.rpow_le_rpow (norm_nonneg _) (hd i _) (by positivity)
-      _ = ∑ m ∈ Finset.Ico j (j + k + 1), a m := by
-          rw [Finset.sum_Ico_eq_sum_range, show j + k + 1 - j = k + 1 by omega]
-          exact Fin.sum_univ_eq_sum_range (fun i ↦ a (j + i)) (k + 1)
-      _ ≤ ∑ m ∈ Finset.range (n + 1), a m :=
-          Finset.sum_le_sum_of_subset_of_nonneg
-            (fun m hm ↦ Finset.mem_range.2 (by have := Finset.mem_Ico.1 hm; omega))
-            fun m _ _ ↦ ha m
-      _ = ∑ m : Fin (n + 1), ‖WkpSpace.derivLp m (Nat.lt_succ_iff.1 m.isLt) u‖ ^ p.toReal := by
-          rw [← Fin.sum_univ_eq_sum_range a (n + 1)]
-          exact Finset.sum_congr rfl fun m _ ↦ by
-            simp only [a, dite_eq_left (Nat.lt_succ_iff.1 m.isLt)]
+  let e : Fin (k + 1) → Fin (n + 1) := fun i ↦ ⟨j + i, by omega⟩
+  have he : Function.Injective e := fun a b hab ↦ Fin.ext (by simpa [e] using hab)
+  refine (PiLp.norm_le_norm_of_forall_norm_le fun i ↦ ?_).trans
+    (norm_toLp_comp_le_of_injective he (WkpSpace.toPiLp μ Ω p n F u))
+  have hi := Nat.lt_succ_iff.1 i.isLt
+  change ‖WkpSpace.derivLp i hi v‖ ≤ ‖WkpSpace.derivLp (j + i) (by omega) u‖
+  rw [← eNorm_le_iff_norm_le, ← WkpSpace.homogeneousWkpENorm_eq_enorm_derivLp,
+    ← WkpSpace.homogeneousWkpENorm_eq_enorm_derivLp, Nat.add_comm j i]
+  exact h i hi
 
 /-- **The weak differential in the bundled spaces**: for `u ∈ W^{k+1,p}(Ω; F)`, the weak
 differential `Du ∈ W^{k,p}(Ω; E →L[ℝ] F)` satisfies `‖Du‖_{W^{k,p}} ≤ ‖u‖_{W^{k+1,p}}`. -/
@@ -502,28 +444,11 @@ theorem WkpSpace.norm_ofMemWkp_weakIteratedFDeriv_le (u : WkpSpace μ Ω p n F)
 /-- A bound on all the differentials bounds the Sobolev norm: if `‖D^i v‖_{Lᵖ} ≤ C` for
 `i ≤ k`, then `‖v‖_{W^{k,p}} ≤ (k + 1) C`. -/
 private theorem WkpSpace.norm_le_of_norm_derivLp_le {G : Type*} [NormedAddCommGroup G]
-    [NormedSpace ℝ G] [CompleteSpace G] (v : WkpSpace μ Ω p k G) {C : ℝ} (hC : 0 ≤ C)
+    [NormedSpace ℝ G] [CompleteSpace G] (v : WkpSpace μ Ω p k G) {C : ℝ}
     (h : ∀ i (hi : i ≤ k), ‖WkpSpace.derivLp i hi v‖ ≤ C) : ‖v‖ ≤ (k + 1) * C := by
-  have hk : (1 : ℝ) ≤ k + 1 := by linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-  rcases eq_or_ne p ∞ with rfl | hp
-  · rw [WkpSpace.norm_eq_iSup]
-    exact ciSup_le fun i ↦ (h i _).trans (le_mul_of_one_le_left hC hk)
-  · have hq : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp (Fact.out : 1 ≤ p)
-    have hq0 : 0 < p.toReal := zero_lt_one.trans_le hq
-    rw [WkpSpace.norm_eq_sum hp]
-    calc (∑ i : Fin (k + 1), ‖WkpSpace.derivLp i (Nat.lt_succ_iff.1 i.isLt) v‖ ^ p.toReal) ^
-          (1 / p.toReal)
-        ≤ (∑ _i : Fin (k + 1), C ^ p.toReal) ^ (1 / p.toReal) :=
-          Real.rpow_le_rpow (by positivity) (Finset.sum_le_sum fun i _ ↦
-            Real.rpow_le_rpow (norm_nonneg _) (h i _) hq0.le) (by positivity)
-      _ = ((k : ℝ) + 1) ^ (1 / p.toReal) * C := by
-          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-            Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hC,
-            mul_one_div_cancel hq0.ne', Real.rpow_one]
-          simp
-      _ ≤ (k + 1) * C := by
-          gcongr
-          exact Real.rpow_le_self_of_one_le hk (by rw [div_le_one hq0]; exact hq)
+  refine (PiLp.norm_le_sum_norm (WkpSpace.toPiLp μ Ω p k G v)).trans ?_
+  simpa using Finset.sum_le_card_nsmul Finset.univ (fun i : Fin (k + 1) ↦
+    ‖WkpSpace.toPiLp μ Ω p k G v i‖) C fun i _ ↦ h i (Nat.lt_succ_iff.1 i.isLt)
 
 variable [Fact (1 ≤ q)]
 
@@ -553,7 +478,7 @@ theorem WkpSpace.norm_exponentInclusionₗ_le (hqp : q ≤ p) (hΩ : μ Ω ≠ �
     ENNReal.rpow_ne_top_of_nonneg (sub_nonneg.2 (one_div_toReal_le_one_div_toReal
       (one_pos.trans_le Fact.out).ne' hqp)) hΩ
   rw [mul_assoc]
-  refine WkpSpace.norm_le_of_norm_derivLp_le _ (by positivity) fun i hi ↦ ?_
+  refine WkpSpace.norm_le_of_norm_derivLp_le _ fun i hi ↦ ?_
   rw [← toReal_eNorm (WkpSpace.derivLp i hi (WkpSpace.exponentInclusionₗ μ Ω k hqp hΩ u)),
     ← WkpSpace.homogeneousWkpENorm_eq_enorm_derivLp,
     homogeneousWkpENorm_congr_ae (WkpSpace.coeFn_exponentInclusionₗ hqp hΩ u)]

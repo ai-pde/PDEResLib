@@ -188,14 +188,9 @@ theorem comp_contDiff_of_measure_ne_top {p : ℝ≥0∞} (hΩ : μ Ω ≠ ⊤) (
   have hL := lipschitzWith_of_norm_fderiv_le (hG.differentiable one_ne_zero) hC
   have : IsFiniteMeasure (μ.restrict Ω) :=
     ⟨by rwa [Measure.restrict_apply_univ, lt_top_iff_ne_top]⟩
-  refine hu.comp_contDiff hG hC (((memLp_const ‖G 0‖).add (hu.memLp.norm.const_mul
-    (C.toNNReal : ℝ))).of_le (hL.continuous.comp_aestronglyMeasurable hu.aestronglyMeasurable)
-    (ae_of_all _ fun x ↦ ?_))
-  have h := hL.norm_sub_le (u x) 0
-  rw [sub_zero] at h
-  simp only [Pi.add_apply, Real.norm_eq_abs]
-  refine (norm_le_norm_add_norm_sub' (G (u x)) (G 0)).trans (le_trans ?_ (le_abs_self _))
-  linarith
+  refine hu.comp_contDiff hG hC ?_
+  have h := (hL.sub (LipschitzWith.const (G 0))).comp_memLp (sub_self _) hu.memLp
+  simpa [Function.comp_def, Pi.add_def] using h.add (memLp_const (G 0))
 
 /-- **`Lᵖ` bound for the weak differential of `G ∘ u`**: `‖D(G ∘ u)‖_{Lᵖ(Ω)} ≤ C ‖Du‖_{Lᵖ(Ω)}` for
 `u ∈ W^{1,p}(Ω; F)` and `‖DG‖ ≤ C`. -/
@@ -223,20 +218,14 @@ omit [NormedSpace ℝ F] [NormedSpace ℝ H] [CompleteSpace F] [CompleteSpace H]
 /-- `‖G ∘ f‖_{Lᵖ} ≤ L ‖f‖_{Lᵖ}` for an `L`-Lipschitz map `G` with `G 0 = 0` (any `p`). -/
 theorem eLpNorm_comp_le_of_lipschitzWith_of_map_zero (hL : LipschitzWith L G) (hG0 : G 0 = 0) :
     eLpNorm (fun x ↦ G (f x)) p ν ≤ L * eLpNorm f p ν := by
+  have hGf (x : α) : ‖G (f x)‖ ≤ L * ‖f x‖ := by simpa [hG0] using hL.norm_sub_le (f x) 0
+  rcases eq_or_ne L 0 with rfl | hL'
+  · simp [show (fun x ↦ G (f x)) = 0 from funext fun x ↦ by simpa using hGf x]
   by_cases hf : AEStronglyMeasurable f ν
-  swap
-  · -- the right side is `∞`, unless `L = 0` and `G` is constant
-    rcases eq_or_ne L 0 with rfl | hL'
-    · have h0 : (fun x ↦ G (f x)) = 0 := funext fun x ↦ by
-        simpa [hG0] using hL.norm_sub_le (f x) 0
-      rw [h0, eLpNorm_zero]
-      exact zero_le
-    · rw [eLpNorm_of_not_aestronglyMeasurable hf, ENNReal.mul_top (by simpa using hL')]
-      exact le_top
-  have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (μ := ν) (f := fun x ↦ G (f x)) (g := f)
-    (hL.continuous.comp_aestronglyMeasurable hf) (c := L)
-    (ae_of_all _ fun x ↦ by simpa [hG0] using hL.norm_sub_le (f x) 0) p
-  rwa [ENNReal.ofReal_coe_nnreal] at h
+  · simpa using eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hL.continuous.comp_aestronglyMeasurable hf)
+      (ae_of_all _ hGf) p
+  · rw [eLpNorm_of_not_aestronglyMeasurable hf, ENNReal.mul_top (by simpa using hL')]
+    exact le_top
 
 omit [NormedSpace ℝ F] [NormedSpace ℝ H] [CompleteSpace F] [CompleteSpace H] in
 /-- `‖G ∘ f‖_{Lᵖ} ≤ ‖G 0‖_{Lᵖ} + L ‖f‖_{Lᵖ}` for an `L`-Lipschitz map `G`, `1 ≤ p`; for a finite
@@ -244,21 +233,13 @@ measure `ν ≠ 0` and `p ≠ 0` the first term is `‖G 0‖ ν(α)^{1/p}` (`eL
 theorem eLpNorm_comp_le_of_lipschitzWith (hL : LipschitzWith L G) (hp : 1 ≤ p)
     (hf : AEStronglyMeasurable f ν) :
     eLpNorm (fun x ↦ G (f x)) p ν ≤ eLpNorm (fun _ ↦ G 0) p ν + L * eLpNorm f p ν := by
-  calc eLpNorm (fun x ↦ G (f x)) p ν
-      ≤ eLpNorm ((fun _ ↦ ‖G 0‖) + fun x ↦ (L : ℝ) * ‖f x‖) p ν := by
-        refine eLpNorm_mono_real (hL.continuous.comp_aestronglyMeasurable hf) fun x ↦ ?_
-        have h := hL.norm_sub_le (f x) 0
-        rw [sub_zero] at h
-        simp only [Pi.add_apply]
-        linarith [norm_le_norm_add_norm_sub' (G (f x)) (G 0)]
-    _ ≤ eLpNorm (fun _ ↦ ‖G 0‖) p ν + eLpNorm (fun x ↦ (L : ℝ) * ‖f x‖) p ν :=
-        eLpNorm_add_le hp
-    _ = eLpNorm (fun _ ↦ G 0) p ν + L * eLpNorm f p ν := by
-        congr 1
-        · exact eLpNorm_norm (fun _ : α ↦ G 0) aestronglyMeasurable_const
-        · rw [show (fun x ↦ (L : ℝ) * ‖f x‖) = (L : ℝ) • fun x ↦ ‖f x‖ from rfl,
-            eLpNorm_const_smul, eLpNorm_norm _ hf]
-          simp
+  have h : eLpNorm (fun x ↦ G (f x) - G 0) p ν ≤ L * eLpNorm f p ν := by
+    rw [← ENNReal.ofReal_coe_nnreal]
+    exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      ((hL.continuous.comp_aestronglyMeasurable hf).sub aestronglyMeasurable_const)
+      (ae_of_all _ fun x ↦ by simpa using hL.norm_sub_le (f x) 0) p
+  simpa [Pi.add_def] using (eLpNorm_add_le (f := fun _ ↦ G 0) (g := fun x ↦ G (f x) - G 0) hp).trans
+    (add_le_add_right h _)
 
 end Lipschitz
 

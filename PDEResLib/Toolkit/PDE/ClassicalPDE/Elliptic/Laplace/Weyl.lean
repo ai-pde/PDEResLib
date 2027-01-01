@@ -120,19 +120,9 @@ theorem integral_radialKernel_pos' : 0 < ∫ t, radialKernel (E := E) ε hε t :
 
 /-- `|B(x, ε/2)| ≤ ∫ η_ε` (the kernel equals `1` on `B(x, ε/2)`). -/
 theorem volume_ball_half_le_integral_radialKernel (x : E) :
-    volume.real (ball x (ε / 2)) ≤ ∫ t, radialKernel (E := E) ε hε t := by
-  have hηc : Continuous (fun t : E ↦ radialKernel ε hε (x - t)) :=
-    (contDiff_radialKernel ε hε).continuous.comp (continuous_const.sub continuous_id)
-  have h1 : ∫ t in ball x (ε / 2), radialKernel ε hε (x - t) = volume.real (ball x (ε / 2)) := by
-    rw [setIntegral_congr_fun isOpen_ball.measurableSet fun t ht ↦
-      radialKernel_eq_one ε hε (mem_ball_iff_norm'.1 ht).le, setIntegral_const, smul_eq_mul,
-      mul_one]
-  have h2 : ∫ t in ball x (ε / 2), radialKernel ε hε (x - t)
-      ≤ ∫ t in ball x ε, radialKernel ε hε (x - t) :=
-    setIntegral_mono_set (integrableOn_ball_of_continuousOn hηc.continuousOn)
-      (ae_of_all _ fun t ↦ radialKernel_nonneg ε hε _)
-      (Filter.Eventually.of_forall (ball_subset_ball (by linarith)))
-  rwa [h1, setIntegral_radialKernel_sub hε] at h2
+    volume.real (ball x (ε / 2)) ≤ ∫ t, radialKernel (E := E) ε hε t :=
+  (measureReal_ball_half_le_setIntegral_radialKernel hε x).trans_eq
+    (setIntegral_radialKernel_sub hε x)
 
 include hε in
 /-- `|B̄(x, ε)| = 2ⁿ |B(x, ε/2)|`, `n = dim E`. -/

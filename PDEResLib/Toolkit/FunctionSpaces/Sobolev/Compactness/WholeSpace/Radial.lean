@@ -41,11 +41,10 @@ theorem lintegral_tail_le_of_decay {α : Type*} [MeasurableSpace α] {μ : Measu
   have hpt : ∀ x, R ≤ ρ x →
       ‖u x‖ₑ ^ q ≤ ENNReal.ofReal ((K * R ^ (-β)) ^ (q - 2)) * ‖u x‖ₑ ^ (2 : ℝ) := by
     intro x hx
-    have h1 : ρ x ^ (-β) ≤ R ^ (-β) := Real.rpow_le_rpow_of_nonpos hR hx (by linarith)
-    have h2 : |u x| ≤ K * R ^ (-β) :=
-      (hdecay x hx).trans (mul_le_mul_of_nonneg_left h1 hK)
     have h3 : ‖u x‖ₑ ≤ ENNReal.ofReal (K * R ^ (-β)) := by
-      simpa [Real.eNorm_eq_ofReal_abs] using ENNReal.ofReal_le_ofReal h2
+      rw [Real.eNorm_eq_ofReal_abs]
+      exact ENNReal.ofReal_le_ofReal ((hdecay x hx).trans (mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow_of_nonpos hR hx (neg_nonpos.2 hβ)) hK))
     calc ‖u x‖ₑ ^ q = ‖u x‖ₑ ^ ((q - 2) + 2) := by ring_nf
       _ = ‖u x‖ₑ ^ (q - 2) * ‖u x‖ₑ ^ (2 : ℝ) :=
           ENNReal.rpow_add_of_nonneg (x := ‖u x‖ₑ) (q - 2) 2 (by linarith) (by norm_num)
@@ -87,11 +86,7 @@ theorem sq_le_two_mul_inv_pow_mul_integral {U : ℝ → ℝ} (hU : ContDiff ℝ 
   have hrp : 0 < r ^ (d - 1) := pow_pos hr _
   have hcont0 : Continuous fun s ↦ |U s| * |deriv U s| :=
     (hU.continuous.abs).mul (hU.continuous_deriv le_rfl).abs
-  have hcs0 : HasCompactSupport fun s ↦ |U s| * |deriv U s| := by
-    have : (fun s ↦ |U s| * |deriv U s|) = fun s ↦ |U s * deriv U s| := by
-      funext s; rw [abs_mul]
-    rw [this]
-    exact (hUc.mul_right).abs
+  have hcs0 : HasCompactSupport fun s ↦ |U s| * |deriv U s| := hUc.abs.mul_right
   have hint0 : Integrable fun s ↦ |U s| * |deriv U s| :=
     hcont0.integrable_of_hasCompactSupport hcs0
   have hint : Integrable fun s ↦ |U s| * |deriv U s| * s ^ (d - 1) :=
@@ -101,11 +96,9 @@ theorem sq_le_two_mul_inv_pow_mul_integral {U : ℝ → ℝ} (hU : ContDiff ℝ 
     rw [← integral_const_mul]
     refine setIntegral_mono_on hint0.integrableOn (hint.const_mul _).integrableOn
       measurableSet_Ioi fun s hs ↦ ?_
-    have hpow : r ^ (d - 1) ≤ s ^ (d - 1) := pow_le_pow_left₀ hr.le (le_of_lt hs) _
-    calc |U s| * |deriv U s| = |U s| * |deriv U s| * (r ^ (d - 1) * (r ^ (d - 1))⁻¹) := by
-          rw [mul_inv_cancel₀ hrp.ne', mul_one]
-      _ ≤ |U s| * |deriv U s| * (s ^ (d - 1) * (r ^ (d - 1))⁻¹) := by gcongr
-      _ = (r ^ (d - 1))⁻¹ * (|U s| * |deriv U s| * s ^ (d - 1)) := by ring
+    rw [← div_eq_inv_mul, le_div_iff₀ hrp]
+    have := (mem_Ioi.1 hs).le
+    gcongr
   linarith
 
 end PDEResLib

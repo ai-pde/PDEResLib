@@ -45,26 +45,17 @@ noncomputable section
 
 namespace PDEResLib
 
+/-- **Room between exponents**: if `Q > 0` and `c < 1/Q`, there is `S > Q` with `c < 1/S`. -/
+theorem exists_gt_lt_inv {c Q : ℝ} (hQ : 0 < Q) (h : c < Q⁻¹) : ∃ S : ℝ, Q < S ∧ c < S⁻¹ := by
+  obtain ⟨t, ht, htQ⟩ := exists_between (max_lt h (inv_pos.2 hQ))
+  obtain ⟨hct, ht0⟩ := max_lt_iff.1 ht
+  exact ⟨t⁻¹, (lt_inv_comm₀ hQ ht0).2 htQ, by rwa [inv_inv]⟩
+
 /-- Exponent bookkeeping: for `1 ≤ P` and `1 ≤ n` there is `Q > P` with `1/P - 1/n < 1/Q`. -/
 theorem exists_exponent_gt_of_one_le {P n : ℝ} (hP : 1 ≤ P) (hn : 1 ≤ n) :
     ∃ Q : ℝ, P < Q ∧ 1 / P - 1 / n < 1 / Q := by
-  have hP0 : 0 < P := by linarith
-  have hn0 : 0 < n := by linarith
-  have hn2 : 1 / (2 * n) ≤ 1 / 2 := one_div_le_one_div_of_le two_pos (by linarith)
-  have hn2' : 0 < 1 / (2 * n) := by positivity
-  set t : ℝ := 1 / P * (1 - 1 / (2 * n))
-  have hP1 : 0 < 1 / P := by positivity
-  have ht : 0 < t := mul_pos hP1 (by linarith)
-  refine ⟨1 / t, ?_, ?_⟩
-  · rw [lt_one_div hP0 ht]
-    nlinarith
-  · have h1 : 1 / P ≤ 1 := by rw [div_le_one hP0]; exact hP
-    have h2 : 1 / P * (1 / (2 * n)) < 1 / n := by
-      calc 1 / P * (1 / (2 * n)) ≤ 1 * (1 / (2 * n)) :=
-            mul_le_mul_of_nonneg_right h1 hn2'.le
-        _ < 1 / n := by
-            rw [one_mul, div_lt_div_iff₀ (by positivity) hn0]; linarith
-    linarith
+  simp only [one_div]
+  exact exists_gt_lt_inv (by linarith) (sub_lt_self _ (inv_pos.2 (by linarith)))
 
 section Unbundled
 

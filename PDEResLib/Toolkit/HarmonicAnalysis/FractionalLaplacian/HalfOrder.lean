@@ -31,23 +31,12 @@ theorem homogeneousSobolevENorm_trace_lt_top {φ : WithLp 2 (E × ℝ) → ℝ} 
     (hφc : HasCompactSupport φ) (hφ0 : MemLp (fun x ↦ φ (WithLp.toLp 2 (x, 0))) 2 volume) :
     homogeneousSobolevENorm (1 / 2)
       (hφ0.ofReal.toLp (fun x ↦ (φ (WithLp.toLp 2 (x, 0)) : ℂ)) : 𝓢'(E, ℂ)) < ⊤ := by
-  have h1 := homogeneousSobolevENorm_trace_sq_le hφ hφc hφ0
-  have h2 : ∫⁻ p in upperHalfSpace E, ‖fderiv ℝ φ p‖ₑ ^ 2 < ⊤ := by
-    refine (setLIntegral_le_lintegral _ _).trans_lt ?_
-    have hc : Continuous fun p ↦ ‖fderiv ℝ φ p‖ ^ 2 :=
-      (hφ.continuous_fderiv one_ne_zero).norm.pow 2
-    have hs : HasCompactSupport fun p ↦ ‖fderiv ℝ φ p‖ ^ 2 :=
-      (hφc.fderiv ℝ).comp_left (g := fun L ↦ ‖L‖ ^ 2)
-        (by rw [ContinuousLinearMap.opNorm_zero]; norm_num)
-    have h3 : Integrable fun p ↦ ‖fderiv ℝ φ p‖ ^ 2 := hc.integrable_of_hasCompactSupport hs
-    refine lt_of_eq_of_lt (lintegral_congr fun p ↦ ?_)
-      ((hasFiniteIntegral_iff_ofReal (.of_forall fun p ↦ sq_nonneg _)).1 h3.2)
-    exact ((ENNReal.ofReal_pow (norm_nonneg _) 2).trans
-      (congrArg (· ^ 2) (ofReal_norm (fderiv ℝ φ p)))).symm
-  by_contra htop
-  rw [not_lt, top_le_iff] at htop
-  rw [htop, ENNReal.top_pow two_ne_zero, ENNReal.mul_top (by simp [Real.pi_pos])] at h1
-  exact absurd h2 (not_lt.2 h1)
+  have h := lintegral_enorm_sq_lt_top_of_memLp ((hφ.continuous_fderiv one_ne_zero)
+    |>.memLp_of_hasCompactSupport (μ := volume) (p := 2) (hφc.fderiv ℝ))
+  refine (ENNReal.pow_lt_top_iff.1 (ENNReal.lt_top_of_mul_ne_top_right
+    ((homogeneousSobolevENorm_trace_sq_le hφ hφc hφ0).trans_lt
+      ((setLIntegral_le_lintegral _ _).trans_lt h)).ne ?_)).resolve_right two_ne_zero
+  simp [Real.pi_pos]
 
 /-- The `L²` Fourier transform of `f ∈ L¹ ∩ L²` is the Fourier integral. -/
 theorem coeFn_fourier_toLp_of_integrable {f : E → ℂ} (hf : MemLp f 2 volume)

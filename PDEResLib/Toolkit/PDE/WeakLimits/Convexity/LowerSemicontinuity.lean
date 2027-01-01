@@ -78,12 +78,8 @@ theorem TendstoWeakL1.tendstoSetIntegral {H : Type*} [NormedAddCommGroup H] [Inn
 theorem tendstoSetIntegral_of_weakTendsto_Lp {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {f : ℕ → Lp F p μ} {f₀ : Lp F p μ} (h : WeakConv.WeakTendsto f f₀) :
     TendstoSetIntegral (fun n ↦ f n) f₀ μ where
-  integrableOn n s _ hμs := by
-    have : IsFiniteMeasure (μ.restrict s) := ⟨by rwa [Measure.restrict_apply_univ]⟩
-    exact ((Lp.memLp (f n)).restrict s).integrable Fact.out
-  integrableOn_limit s _ hμs := by
-    have : IsFiniteMeasure (μ.restrict s) := ⟨by rwa [Measure.restrict_apply_univ]⟩
-    exact ((Lp.memLp f₀).restrict s).integrable Fact.out
+  integrableOn n s _ hμs := integrableOn_Lp_of_measure_ne_top (f n) Fact.out hμs.ne
+  integrableOn_limit s _ hμs := integrableOn_Lp_of_measure_ne_top f₀ Fact.out hμs.ne
   tendsto s hs hμs ℓ := by
     have hq : ENNReal.HolderConjugate p (ENNReal.conjExponent p) := .conjExponent Fact.out
     have hq1 : Fact (1 ≤ ENNReal.conjExponent p) := ⟨hq.symm.one_le⟩

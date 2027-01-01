@@ -364,40 +364,29 @@ theorem coeFn_derivLp (j : ℕ) (hj : j ≤ k) (u : WeightedWkpSpace μ w p k F)
 theorem norm_derivLp_zero (u : WeightedWkpSpace μ w p k F) :
     ‖derivLp 0 (Nat.zero_le k) u‖ = ‖u.toLp‖ := by
   rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae (coeFn_derivLp 0 _ u)]
-  congr 1
-  refine eLpNorm_congr_norm_ae
-    (u.memLp_toFrobenius_weakIteratedFDeriv (Nat.zero_le k)).aestronglyMeasurable
-    (Lp.aestronglyMeasurable u.toLp) (Eventually.of_forall fun x ↦ ?_)
-  rw [weakIteratedFDeriv_zero_apply,
-    FrobeniusMultilinear.norm_toFrobenius_continuousMultilinearCurryFin0_symm]
+  exact congrArg ENNReal.toReal (eLpNorm_toFrobenius_weakIteratedFDeriv_zero _)
 
 /-- `D^j (u + v) = D^j u + D^j v` in `Lᵖ(w μ)`. -/
 theorem derivLp_add (j : ℕ) (hj : j ≤ k) (u v : WeightedWkpSpace μ w p k F) :
     derivLp j hj (u + v) = derivLp j hj u + derivLp j hj v := by
-  refine Lp.ext ?_
-  filter_upwards [coeFn_derivLp j hj (u + v), coeFn_derivLp j hj u, coeFn_derivLp j hj v,
-    Lp.coeFn_add (derivLp j hj u) (derivLp j hj v),
-    (w.ae_measure_iff μ).2 (weakIteratedFDeriv_congr_ae (j := j)
-      ((w.ae_measure_iff μ).1 (Lp.coeFn_add u.toLp v.toLp))),
-    (w.ae_measure_iff μ).2 (u.memWeightedWkp.weakIteratedFDeriv_add v.memWeightedWkp hj)]
-    with x h1 h2 h3 h4 h5 h6
-  rw [h4, Pi.add_apply, h1, h2, h3, coeFn_def, toLp_add, h5, h6]
-  rfl
+  refine (MemLp.toLp_congr _ ((u.memLp_toFrobenius_weakIteratedFDeriv hj).add
+    (v.memLp_toFrobenius_weakIteratedFDeriv hj)) ?_).trans (MemLp.toLp_add _ _)
+  filter_upwards [(w.ae_measure_iff μ).2 ((weakIteratedFDeriv_congr_ae (j := j)
+    ((w.ae_measure_iff μ).1 (Lp.coeFn_add u.toLp v.toLp))).trans
+      (u.memWeightedWkp.weakIteratedFDeriv_add v.memWeightedWkp hj))] with x hx
+  exact congrArg FrobeniusMultilinear.toFrobenius hx
 
 /-- `D^j (c • u) = c • D^j u` in `Lᵖ(w μ)`, for scalars of any normed field `𝕜` acting on `F`
 (commuting with the real scalars). -/
 theorem derivLp_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMulCommClass ℝ 𝕜 F]
     (j : ℕ) (hj : j ≤ k) (c : 𝕜) (u : WeightedWkpSpace μ w p k F) :
     derivLp j hj (c • u) = c • derivLp j hj u := by
-  refine Lp.ext ?_
-  filter_upwards [coeFn_derivLp j hj (c • u), coeFn_derivLp j hj u,
-    Lp.coeFn_smul c (derivLp j hj u),
-    (w.ae_measure_iff μ).2 (weakIteratedFDeriv_congr_ae (j := j)
-      ((w.ae_measure_iff μ).1 (Lp.coeFn_smul c u.toLp))),
-    (w.ae_measure_iff μ).2 (u.memWeightedWkp.weakIteratedFDeriv_const_smul c hj)]
-    with x h1 h2 h3 h4 h5
-  rw [h3, Pi.smul_apply, h1, h2, coeFn_def, toLp_smul, h4, h5]
-  rfl
+  refine (MemLp.toLp_congr _ ((u.memLp_toFrobenius_weakIteratedFDeriv hj).const_smul c)
+    ?_).trans (MemLp.toLp_const_smul c _)
+  filter_upwards [(w.ae_measure_iff μ).2 ((weakIteratedFDeriv_congr_ae (j := j)
+    ((w.ae_measure_iff μ).1 (Lp.coeFn_smul c u.toLp))).trans
+      (u.memWeightedWkp.weakIteratedFDeriv_const_smul c hj))] with x hx
+  exact congrArg FrobeniusMultilinear.toFrobenius hx
 
 variable (μ w p k F) in
 /-- `WeightedWkpSpace.derivLp` as a linear map. -/
@@ -667,14 +656,7 @@ inner product of `j`-multilinear maps. -/
 theorem inner_def (u v : WeightedWkpSpace μ w 2 k F) :
     ⟪u, v⟫ = ∑ j : Fin (k + 1), ∫ x in Ω, w x * frobeniusInner j (weakIteratedFDeriv μ Ω j u x)
       (weakIteratedFDeriv μ Ω j v x) ∂μ := by
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [toPiLp_apply, toPiLp_apply, L2.inner_def, w.integral_measure]
-  refine integral_congr_ae ((w.ae_measure_iff μ).1 ?_)
-  filter_upwards [(w.ae_measure_iff μ).2 (ae_restrict_mem Ω.isOpen.measurableSet),
-    coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) u, coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) v]
-    with x _ h1 h2
-  rw [h1, h2, smul_eq_mul]
-  rfl
+  simpa using inner_eq_sum_integral_mul_inner (𝕜 := ℝ) u v
 
 /-- **The norm in coordinates on `ℝⁿ`**: for `E = EuclideanSpace ℝ (Fin n)`,
 `‖u‖² = Σ_{j ≤ k} Σ_{i : Fin j → Fin n} ∫_Ω w ‖∂_{i 0} ⋯ ∂_{i (j-1)} u‖²`, the iterated weak partial
@@ -684,28 +666,17 @@ theorem norm_sq_eq_sum_euclidean {n : ℕ} {μ : Measure (EuclideanSpace ℝ (Fi
     (u : WeightedWkpSpace μ w 2 k F) :
     ‖u‖ ^ 2 = ∑ j : Fin (k + 1), ∑ i : Fin j → Fin n, ∫ x in Ω, w x *
       ‖weakIteratedFDeriv μ Ω j u x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2 ∂μ := by
-  rw [← real_inner_self_eq_norm_sq, inner_def]
+  rw [← real_inner_self_eq_norm_sq, inner_eq_sum_integral_mul_inner]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.isLt
-  set b := EuclideanSpace.basisFun (Fin n) ℝ
-  have hpt : ∀ x, frobeniusInner j (weakIteratedFDeriv μ Ω j u x) (weakIteratedFDeriv μ Ω j u x)
-      = ∑ i : Fin j → Fin n,
-        ‖weakIteratedFDeriv μ Ω j u x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2 := by
-    intro x
-    have h := FrobeniusMultilinear.norm_sq_eq_sum b
-      (FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j u x))
-    rw [← real_inner_self_eq_norm_sq, FrobeniusMultilinear.inner_eq_frobeniusInnerWith b] at h
-    simp only [b, EuclideanSpace.basisFun_apply] at h
-    simpa [frobeniusInner, frobeniusInnerWith_eq (stdOrthonormalBasis ℝ _) b] using h
-  -- integrability of each term
   have hint : ∀ i : Fin j → Fin n, Integrable (fun x ↦ w x *
       ‖weakIteratedFDeriv μ Ω j u x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2)
-      (μ.restrict Ω) := by
-    intro i
-    have hm := memLp_apply_const (u.memWeightedWkp.memLp_weakIteratedFDeriv hj)
-      (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))
-    exact (w.integrable_measure_iff μ).1 hm.norm.integrable_sq
-  simpa [hpt, Finset.mul_sum] using integral_finsetSum _ fun i _ ↦ hint i
+      (μ.restrict Ω) := fun i ↦ (w.integrable_measure_iff μ).1 (memLp_apply_const
+    (u.memWeightedWkp.memLp_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.isLt))
+      (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))).norm.integrable_sq
+  rw [← integral_finsetSum _ fun i _ ↦ hint i]
+  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+  simp [Finset.mul_sum,
+    FrobeniusMultilinear.norm_sq_eq_sum (EuclideanSpace.basisFun (Fin n) ℝ)]
 
 end InnerProduct
 

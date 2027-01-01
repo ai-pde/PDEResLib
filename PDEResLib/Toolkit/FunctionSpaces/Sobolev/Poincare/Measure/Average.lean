@@ -32,19 +32,14 @@ variable {α : Type*} {m : MeasurableSpace α} {ν : Measure α} [IsFiniteMeasur
 theorem integral_sq_eq_integral_sq_sub_average_add (hu : MemLp u 2 ν) :
     ∫ x, u x ^ 2 ∂ν = ∫ x, (u x - ⨍ y, u y ∂ν) ^ 2 ∂ν + ν.real univ * (⨍ y, u y ∂ν) ^ 2 := by
   set c : ℝ := ⨍ y, u y ∂ν
-  have hu1 : Integrable u ν := hu.integrable one_le_two
-  have hu2 : Integrable (fun x ↦ u x ^ 2) ν := hu.integrable_sq
-  have hmean : ∫ x, u x ∂ν = ν.real univ * c := by
-    rw [← measure_smul_average ν u, smul_eq_mul]
-  have hexp : ∀ x, (u x - c) ^ 2 = u x ^ 2 - 2 * c * u x + c ^ 2 := fun x ↦ by ring
-  have h1 : ∫ x, (u x - c) ^ 2 ∂ν =
-      ∫ x, u x ^ 2 ∂ν - 2 * c * ∫ x, u x ∂ν + ν.real univ * c ^ 2 := by
-    simp only [hexp]
-    have h2 : Integrable (fun x ↦ u x ^ 2 - 2 * c * u x) ν := hu2.sub (hu1.const_mul _)
-    rw [integral_add h2 (integrable_const _), integral_sub hu2 (hu1.const_mul _),
-      integral_const_mul, integral_const, smul_eq_mul]
-  rw [h1, hmean]
-  ring
+  have hc : MemLp (fun x ↦ u x - c) 2 ν := hu.sub (memLp_const c)
+  have h1 : Integrable (fun x ↦ 2 * c * (u x - c)) ν := (hc.integrable one_le_two).const_mul _
+  calc ∫ x, u x ^ 2 ∂ν = ∫ x, (u x - c) ^ 2 + (2 * c * (u x - c) + c ^ 2) ∂ν := by
+        congr 1 with x; ring
+    _ = _ := by
+        rw [integral_add hc.integrable_sq (by fun_prop),
+          integral_add h1 (integrable_const _), integral_const_mul, integral_sub_average,
+          integral_const, smul_eq_mul, mul_zero, zero_add]
 
 /-- **Functions vanishing on a set**: if `u ∈ L²(ν)`, `ν` finite, vanishes on a measurable set
 `Z`, then `ν(Z) (⨍ u)² ≤ ∫ (u - ⨍ u)²`. -/

@@ -83,14 +83,8 @@ theorem exists_finset_partition [FiniteDimensional ℝ E] {ι : Type*} {K : Set 
     · exact (f ⟨i, h⟩).contMDiff.contDiff
     · exact contDiff_const
   · simpa only [hi, dite_true] using hf ⟨i, hi⟩
-  · dsimp only
-    split_ifs with h
-    · exact f.nonneg _ _
-    · exact le_rfl
-  · dsimp only
-    split_ifs with h
-    · exact f.le_one _ _
-    · exact zero_le_one
+  · by_cases h : i ∈ t <;> simp [h, f.nonneg]
+  · by_cases h : i ∈ t <;> simp [h, f.le_one]
   · have h1 := f.sum_eq_one hx
     rw [finsum_eq_sum_of_fintype] at h1
     rw [← h1, ← Finset.sum_coe_sort t]

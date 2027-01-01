@@ -39,21 +39,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- Integration over the centre: `∫_E ∫_{B(y,R)} f dx dy = |B(0,R)| ∫_E f`. -/
 theorem lintegral_setLIntegral_ball {f : E → ℝ≥0∞} (hf : AEMeasurable f μ) (R : ℝ) :
     ∫⁻ y, ∫⁻ x in ball y R, f x ∂μ ∂μ = μ (ball 0 R) * ∫⁻ x, f x ∂μ := by
-  have hk : Measurable ((ball (0 : E) R).indicator (1 : E → ℝ≥0∞)) :=
-    measurable_one.indicator measurableSet_ball
-  have e (y : E) : ∫⁻ x in ball y R, f x ∂μ =
-      ∫⁻ x, (ball (0 : E) R).indicator 1 (x - y) * f x ∂μ := by
+  have e (y : E) : ∫⁻ x in ball y R, f x ∂μ = ∫⁻ x, (ball x R).indicator (fun _ ↦ f x) y ∂μ := by
     rw [← lintegral_indicator measurableSet_ball]
-    exact lintegral_congr fun x ↦ by simp [indicator, dist_eq_norm]
+    exact lintegral_congr fun x ↦ by simp [indicator, dist_comm]
   simp only [e]
-  rw [lintegral_lintegral_swap ((hk.comp (measurable_snd.sub measurable_fst)).aemeasurable.mul
-    (hf.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd)),
+  rw [lintegral_lintegral_swap (f := fun y x ↦ (ball x R).indicator (fun _ ↦ f x) y)
+    ((hf.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd).indicator
+      (measurableSet_lt (measurable_fst.dist measurable_snd) measurable_const)),
     ← lintegral_const_mul'' _ hf]
   refine lintegral_congr fun x ↦ ?_
-  have h1 : Measurable fun y ↦ (ball (0 : E) R).indicator (1 : E → ℝ≥0∞) (x - y) :=
-    hk.comp (measurable_const.sub measurable_id)
-  rw [lintegral_mul_const _ h1, lintegral_sub_left_eq_self, lintegral_indicator_one
-    measurableSet_ball]
+  rw [lintegral_indicator_const measurableSet_ball, Measure.addHaar_ball_center, mul_comm]
 
 /-- An estimate on all balls of a fixed radius gives the estimate on the whole space. -/
 theorem lintegral_le_of_forall_ball {f g : E → ℝ≥0∞} (hf : AEMeasurable f μ)
@@ -172,13 +167,15 @@ theorem exists_lintegral_rpow_le_of_ball_le (hp : 1 ≤ p) {s t : ℝ≥0} (hpt 
   have ha0 : 0 ≤ 1 - (p : ℝ) / s := by rw [sub_nonneg, div_le_one hs0']; exact hps.le
   have hrel : ((s : ℝ≥0) : ℝ≥0∞)⁻¹ = ENNReal.ofReal (1 - (p : ℝ) / s) * (p : ℝ≥0∞)⁻¹ +
       ENNReal.ofReal (1 - (1 - (p : ℝ) / s)) * (t : ℝ≥0∞)⁻¹ := by
-    rw [← ENNReal.ofReal_coe_nnreal (p := s), ← ENNReal.ofReal_coe_nnreal (p := p),
-      ← ENNReal.ofReal_coe_nnreal (p := t), ← ENNReal.ofReal_inv_of_pos hs0',
-      ← ENNReal.ofReal_inv_of_pos hp0', ← ENNReal.ofReal_inv_of_pos ht0',
-      ← ENNReal.ofReal_mul ha0, ← ENNReal.ofReal_mul (by rw [sub_sub_cancel]; positivity),
-      ← ENNReal.ofReal_add (by positivity) (by rw [sub_sub_cancel]; positivity)]
-    congr 1
     have hs' : (s : ℝ) * t = p * (2 * t - p) := by rw [hs]; field_simp
+    have hfin {x : ℝ≥0} (hx : (0 : ℝ) < x) : (x : ℝ≥0∞)⁻¹ ≠ ⊤ :=
+      ENNReal.inv_ne_top.2 (by exact_mod_cast hx.ne')
+    have h1 := hfin hp0'
+    have h2 := hfin ht0'
+    rw [← ENNReal.toReal_eq_toReal_iff' (hfin hs0') (by finiteness),
+      ENNReal.toReal_add (by finiteness) (by finiteness), ENNReal.toReal_mul, ENNReal.toReal_mul,
+      ENNReal.toReal_ofReal ha0, ENNReal.toReal_ofReal (by rw [sub_sub_cancel]; positivity)]
+    simp only [ENNReal.toReal_inv, ENNReal.coe_toReal]
     field_simp
     linear_combination -hs'
   have hball (y : E) : ∫⁻ x in ball y R, ‖u x‖ₑ ^ (s : ℝ) ∂μ ≤
@@ -247,8 +244,7 @@ theorem tendsto_eLpNorm_zero_of_ball (hp : 1 ≤ p) {r : ℝ≥0} (hpr : p < r)
       (b := C * (M ^ (p : ℝ) + M ^ (p : ℝ))) (.inr (by finiteness))).ennrpow_const (1 / (s : ℝ))
     rw [ENNReal.zero_rpow_of_pos (by linarith), zero_mul,
       ENNReal.zero_rpow_of_pos (by positivity)] at h4
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h4 (fun _ ↦ zero_le)
-      fun n ↦ ?_
+    refine tendsto_nhds_bot_mono' h4 fun n ↦ ?_
     rw [eLpNorm_nnreal_eq_lintegral (NNReal.coe_pos.1 hs0').ne'
       (hu n).aestronglyMeasurable_top.1]
     refine ENNReal.rpow_le_rpow ((hCu (u n) _ (hu n) fun y ↦
@@ -258,24 +254,12 @@ theorem tendsto_eLpNorm_zero_of_ball (hp : 1 ≤ p) {r : ℝ≥0} (hpr : p < r)
   -- interpolation between `s` and `t`
   obtain ⟨C', hC', hCt⟩ := exists_eLpNorm_le_of_subcritical (μ := μ) (F := F) hp (hpr.trans hrt).le
     ht (M := M ^ (p : ℝ) + M ^ (p : ℝ)) (by finiteness)
-  have h1 : (t : ℝ)⁻¹ < (r : ℝ)⁻¹ := (inv_lt_inv₀ (hr0'.trans hrtR) hr0').2 hrtR
-  have h2 : (r : ℝ)⁻¹ < (s : ℝ)⁻¹ := (inv_lt_inv₀ hr0' hs0').2 hsr
-  set a := ((r : ℝ)⁻¹ - (t : ℝ)⁻¹) / ((s : ℝ)⁻¹ - (t : ℝ)⁻¹) with ha
-  have ha0 : 0 < a := div_pos (by linarith) (by linarith)
-  have ha1 : a ≤ 1 := (div_le_one (by linarith)).2 (by linarith)
-  refine tendsto_eLpNorm_zero_of_interpolate (fun n ↦ (hu n).aestronglyMeasurable_top.1)
-    (by exact_mod_cast (NNReal.coe_pos.1 hs0').ne')
-    (by exact_mod_cast ((hp0.trans hpr).trans hrt).ne') ha0 ha1 ?_ hC'
-    (fun n ↦ hCt (u n) (hu n) (hbd n)) hlims
-  have hcoe {x : ℝ≥0} (hx : (0 : ℝ) < x) : (x : ℝ≥0∞)⁻¹ = ENNReal.ofReal (x : ℝ)⁻¹ := by
-    rw [ENNReal.ofReal_inv_of_pos hx, ENNReal.ofReal_coe_nnreal]
-  rw [hcoe hs0', hcoe hr0', hcoe (hr0'.trans hrtR), ← ENNReal.ofReal_mul ha0.le,
-    ← ENNReal.ofReal_mul (by linarith), ← ENNReal.ofReal_add (by positivity)
-      (mul_nonneg (by linarith) (by positivity))]
-  congr 1
-  have h3 : a * ((s : ℝ)⁻¹ - (t : ℝ)⁻¹) = (r : ℝ)⁻¹ - (t : ℝ)⁻¹ :=
-    div_mul_cancel₀ _ (by linarith)
-  linarith
+  obtain ⟨a, -, ha1, ha0, ha⟩ := Inequalities.exists_inv_eq_ofReal_mul_inv_add
+    (ENNReal.coe_ne_zero.2 (NNReal.coe_pos.1 hs0').ne') (ENNReal.coe_le_coe.2 (hsr.le : s ≤ r))
+    (ENNReal.coe_le_coe.2 hrt.le)
+  exact tendsto_eLpNorm_zero_of_interpolate (fun n ↦ (hu n).aestronglyMeasurable_top.1)
+    (ENNReal.coe_ne_zero.2 (NNReal.coe_pos.1 hs0').ne') (by exact_mod_cast (hr0'.trans hrtR).ne')
+    (ha0 (ENNReal.coe_lt_coe.2 hrt)) ha1 ha hC' (fun n ↦ hCt (u n) (hu n) (hbd n)) hlims
 
 /-- **Lions's vanishing lemma**, in the terms of the concentration–compactness trichotomy: if
 `(uₙ)` is bounded in `W^{1,p}(E; F)` and the measures `|uₙ|ᵖ dx` vanish, then `uₙ → 0` in
@@ -290,8 +274,7 @@ theorem tendsto_eLpNorm_zero_of_isVanishing (hp : 1 ≤ p) {r : ℝ≥0} (hpr : 
   refine tendsto_eLpNorm_zero_of_ball hp hpr hr hu hM huM hDM one_pos ?_
   have h1 := (h 1).ennrpow_const (1 / (p : ℝ))
   rw [ENNReal.zero_rpow_of_pos (by positivity)] at h1
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ zero_le)
-    fun n ↦ iSup_le fun y ↦ ?_
+  refine tendsto_nhds_bot_mono' h1 fun n ↦ iSup_le fun y ↦ ?_
   rw [eLpNorm_nnreal_eq_lintegral hp0.ne' (hu n).aestronglyMeasurable_top.1.restrict]
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
   rw [← withDensity_apply _ measurableSet_ball]

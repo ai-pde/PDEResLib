@@ -3,6 +3,7 @@ import Mathlib.Analysis.InnerProductSpace.Trace
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # Elementary facts for minimum principles
@@ -38,27 +39,24 @@ theorem HasDerivAt.nonpos_of_pos_left {f : ℝ → ℝ} {d s : ℝ} (hf : HasDer
 theorem IsLocalMin.fderiv_fderiv_nonneg {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {g : E → ℝ} {x₀ : E} (hg : ContDiffAt ℝ 2 g x₀) (hmin : IsLocalMin g x₀) (e : E) :
     0 ≤ fderiv ℝ (fun x ↦ fderiv ℝ g x e) x₀ e := by
-  have hl (t : ℝ) : HasDerivAt (fun t : ℝ ↦ x₀ + t • e) e t := by
-    simpa using ((hasDerivAt_id t).smul_const e).const_add x₀
-  have hl0 : Tendsto (fun t : ℝ ↦ x₀ + t • e) (𝓝 0) (𝓝 x₀) := by
-    simpa using (hl 0).continuousAt.tendsto
+  have hl : Continuous fun t : ℝ ↦ x₀ + t • e := by fun_prop
+  have hl0 : Tendsto (fun t : ℝ ↦ x₀ + t • e) (𝓝 0) (𝓝 x₀) := by simpa using hl.tendsto 0
   set φ : ℝ → ℝ := fun t ↦ g (x₀ + t • e)
   have hφmin : IsLocalMin φ 0 := by simpa [φ, IsLocalMin, IsMinFilter] using hl0.eventually hmin
   have hφ' : deriv φ =ᶠ[𝓝 0] fun t ↦ fderiv ℝ g (x₀ + t • e) e :=
     (hl0.eventually (hg.eventually (by simp))).mono fun t ht ↦
-      ((ht.differentiableAt two_ne_zero).hasFDerivAt.comp_hasDerivAt t (hl t)).deriv
+      (ht.differentiableAt two_ne_zero).hasFDerivAt.comp_add_smul.deriv
   have hD : HasFDerivAt (fun x ↦ fderiv ℝ g x e) (fderiv ℝ (fun x ↦ fderiv ℝ g x e) x₀)
       (x₀ + (0 : ℝ) • e) := by
     simpa using (((hg.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero).clm_apply
       (differentiableAt_const e)).hasFDerivAt
   have hψ : HasDerivAt (fun t : ℝ ↦ fderiv ℝ g (x₀ + t • e) e)
-    (fderiv ℝ (fun x ↦ fderiv ℝ g x e) x₀ e) 0 :=
-    HasFDerivAt.comp_hasDerivAt (l := fun x ↦ fderiv ℝ g x e) (0 : ℝ) hD (hl 0)
+    (fderiv ℝ (fun x ↦ fderiv ℝ g x e) x₀ e) 0 := hD.comp_add_smul
   rw [← hψ.deriv, ← hφ'.deriv_eq]
   by_contra! hneg
   -- otherwise `0` is also a local maximum of `φ`, so that `φ` is constant near `0`
   have hφmax := isLocalMax_of_deriv_deriv_neg hneg hφmin.deriv_eq_zero
-    (ContinuousAt.comp (by simpa using hg.continuousAt) (hl 0).continuousAt)
+    (ContinuousAt.comp (by simpa using hg.continuousAt) hl.continuousAt)
   have hc : φ =ᶠ[𝓝 0] fun _ ↦ φ 0 := (hφmin.and hφmax).mono fun t ht ↦ le_antisymm ht.2 ht.1
   exact hneg.ne (by simpa using hc.deriv.deriv_eq)
 

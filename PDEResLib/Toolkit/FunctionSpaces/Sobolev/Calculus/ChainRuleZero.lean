@@ -85,25 +85,6 @@ private theorem memWkpZero_of_contDiff (hp' : p ≠ ⊤) {g : E → F}
 
 variable {G : F → H} {C : ℝ} {u : E → F}
 
-omit [FiniteDimensional ℝ E] [BorelSpace E] [CompleteSpace F] [CompleteSpace H] in
-/-- If bounded operators `A n` tend to zero almost everywhere and `D` is in `L^p`, then `A n ∘ D`
-tends to zero in `L^p`. -/
-private theorem tendsto_eLpNorm_comp_of_tendsto_zero
-    {A : ℕ → E → F →L[ℝ] H} {D : E → E →L[ℝ] F} {ν : Measure E}
-    (hp : p ≠ ⊤) (hD : MemLp D p ν) {C : ℝ}
-    (hA : ∀ n, AEStronglyMeasurable (A n) ν)
-    (hbound : ∀ n x, ‖A n x‖ ≤ C)
-    (hlim : ∀ᵐ x ∂ν, Tendsto (fun n ↦ A n x) atTop (𝓝 0)) :
-    Tendsto (fun n ↦ eLpNorm (fun x ↦ (A n x).comp (D x)) p ν) atTop (𝓝 0) := by
-  refine tendsto_eLpNorm_zero_of_dominated hp
-    (fun n ↦ (ContinuousLinearMap.compL ℝ E F H).aestronglyMeasurable_comp₂
-      (hA n) hD.aestronglyMeasurable) (hD.norm.const_mul C) (fun n ↦ ae_of_all _ fun x ↦ ?_) ?_
-  · exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
-      (mul_le_mul_of_nonneg_right (hbound n x) (norm_nonneg _))
-  · filter_upwards [hlim] with x hx
-    have h := (((ContinuousLinearMap.compL ℝ E F H).flip (D x)).continuous.tendsto 0).comp hx
-    rwa [map_zero] at h
-
 /-- **Continuity of `u ↦ G ∘ u` along a.e. convergent sequences**: if `g n → u` a.e. on `Ω` with
 `D (g n) → D u` in `Lᵖ(Ω)`, `1 ≤ p < ∞`, then `D (G ∘ g n) → D (G ∘ u)` in `Lᵖ(Ω)`. -/
 private theorem tendsto_eLpNorm_weakFDeriv_comp_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤)
@@ -115,46 +96,15 @@ private theorem tendsto_eLpNorm_weakFDeriv_comp_sub (hp : 1 ≤ p) (hp' : p ≠ 
     Tendsto (fun n ↦ eLpNorm (fun x ↦ weakFDeriv μ Ω (fun y ↦ G (g n y)) x -
       weakFDeriv μ Ω (fun y ↦ G (u y)) x) p (μ.restrict Ω)) atTop (𝓝 0) := by
   have hDG : Continuous (fderiv ℝ G) := hG.continuous_fderiv one_ne_zero
-  have hDu := hW.memLp_weakFDeriv le_rfl
-  -- `D(G ∘ g n) - D(G ∘ u) = DG(g n) ∘ (D g n - Du) + (DG(g n) - DG(u)) ∘ Du`
-  have hA : ∀ n, AEStronglyMeasurable (fun x ↦
-      (fderiv ℝ G (g n x)).comp (weakFDeriv μ Ω (g n) x - weakFDeriv μ Ω u x)) (μ.restrict Ω) :=
-    fun n ↦ (ContinuousLinearMap.compL ℝ E F H).aestronglyMeasurable_comp₂
-      (hDG.comp_aestronglyMeasurable (hgW n).aestronglyMeasurable)
-      (((hgW n).memLp_weakFDeriv le_rfl).aestronglyMeasurable.sub hDu.aestronglyMeasurable)
-  have hAlim : Tendsto (fun n ↦ eLpNorm (fun x ↦
-      (fderiv ℝ G (g n x)).comp (weakFDeriv μ Ω (g n) x - weakFDeriv μ Ω u x)) p
-        (μ.restrict Ω)) atTop (𝓝 0) :=
-    tendsto_eLpNorm_zero_of_ae_le_mul C hA (fun n ↦ ae_of_all _ fun x ↦
-      (ContinuousLinearMap.opNorm_comp_le _ _).trans
-        (mul_le_mul_of_nonneg_right (hC _) (norm_nonneg _))) hconv1
-  have hBlim : Tendsto (fun n ↦ eLpNorm (fun x ↦
-      (fderiv ℝ G (g n x) - fderiv ℝ G (u x)).comp (weakFDeriv μ Ω u x)) p
-        (μ.restrict Ω)) atTop (𝓝 0) := by
-    refine tendsto_eLpNorm_comp_of_tendsto_zero hp' hDu (C := 2 * C) ?_ ?_ ?_
-    · intro n
-      exact (hDG.comp_aestronglyMeasurable (hgW n).aestronglyMeasurable).sub
-        (hDG.comp_aestronglyMeasurable hW.aestronglyMeasurable)
-    · intro n x
-      linarith [norm_sub_le (fderiv ℝ G (g n x)) (fderiv ℝ G (u x)), hC (g n x), hC (u x)]
-    · filter_upwards [hae] with x hx
-      simpa only [Function.comp_def, sub_self] using
-        ((hDG.tendsto (u x)).comp hx).sub_const (fderiv ℝ G (u x))
-  have hlim := hAlim.add hBlim
-  rw [add_zero] at hlim
-  refine tendsto_nhds_bot_mono' hlim fun n ↦ ?_
-  have he : (fun x ↦ weakFDeriv μ Ω (fun y ↦ G (g n y)) x -
-      weakFDeriv μ Ω (fun y ↦ G (u y)) x) =ᵐ[μ.restrict Ω]
-      (fun x ↦ (fderiv ℝ G (g n x)).comp (weakFDeriv μ Ω (g n) x - weakFDeriv μ Ω u x)) +
-        (fun x ↦ (fderiv ℝ G (g n x) - fderiv ℝ G (u x)).comp (weakFDeriv μ Ω u x)) := by
-    filter_upwards [hW.weakFDeriv_comp_contDiff hG hC, (hgW n).weakFDeriv_comp_contDiff hG hC]
-      with x h₁ h₂
-    simp [h₁, h₂, Pi.add_apply, ContinuousLinearMap.comp_sub, ContinuousLinearMap.sub_comp]
-  rw [eLpNorm_congr_ae he]
-  exact eLpNorm_add_le
-    (f := fun x ↦ (fderiv ℝ G (g n x)).comp (weakFDeriv μ Ω (g n) x - weakFDeriv μ Ω u x))
-    (g := fun x ↦ (fderiv ℝ G (g n x) - fderiv ℝ G (u x)).comp (weakFDeriv μ Ω u x))
-    (μ := μ.restrict Ω) hp
+  refine ((ContinuousLinearMap.compL ℝ E F H).tendsto_eLpNorm_bilin_sub_of_ae_tendsto hp hp'
+    (fun n ↦ hDG.comp_aestronglyMeasurable (hgW n).aestronglyMeasurable)
+    (fun n ↦ ((hgW n).memLp_weakFDeriv le_rfl).aestronglyMeasurable) (hW.memLp_weakFDeriv le_rfl)
+    (fun n x ↦ hC _) (hae.mono fun x hx ↦ (hDG.tendsto _).comp hx) hconv1).congr fun n ↦
+      eLpNorm_congr_ae ?_
+  filter_upwards [hW.weakFDeriv_comp_contDiff hG hC, (hgW n).weakFDeriv_comp_contDiff hG hC]
+    with x h₁ h₂
+  rw [h₁, h₂]
+  rfl
 
 /-- **Chain rule in `W₀^{1,p}`**: for `u ∈ W₀^{1,p}(Ω; F)`, `1 ≤ p < ∞`, and `G : F → H` of class
 `C¹` with bounded derivative and `G 0 = 0`, `G ∘ u ∈ W₀^{1,p}(Ω; H)`. -/

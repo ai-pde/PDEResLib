@@ -109,19 +109,10 @@ theorem iteratedLineDerivOp_toDistribution_eq_iff (hf : LocallyIntegrableOn f Ω
     ∂^{s} (toDistribution μ Ω f : 𝓓'(Ω, F)) = toDistribution μ Ω g ↔
       ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, iteratedFDeriv ℝ n φ x s • f x ∂μ =
         (-1 : ℝ) ^ n • ∫ x in Ω, φ x • g x ∂μ := by
-  have key : ∀ φ : 𝓓(Ω, ℝ), (∂^{s} (toDistribution μ Ω f : 𝓓'(Ω, F)) : 𝓓'(Ω, F)) φ =
-      (-1 : ℝ) ^ n • ∫ x in Ω, iteratedFDeriv ℝ n φ x s • f x ∂μ := fun φ ↦ by
-    rw [iteratedLineDerivOp_apply_testFunction, toDistribution_apply hf]
-    simp only [testFunction_iteratedLineDerivOp_apply]
-  have hsq : ((-1 : ℝ) ^ n) * (-1) ^ n = 1 := by rw [← mul_pow]; norm_num
-  constructor
-  · intro h φ
-    have := DFunLike.congr_fun h φ
-    rw [key, toDistribution_apply hg] at this
-    rw [← this, smul_smul, hsq, one_smul]
-  · intro h
-    ext φ
-    rw [key, toDistribution_apply hg, h, smul_smul, hsq, one_smul]
+  refine DFunLike.ext_iff.trans (forall_congr' fun φ ↦ ?_)
+  rw [iteratedLineDerivOp_apply_testFunction, toDistribution_apply hf, toDistribution_apply hg,
+    ← inv_smul_eq_iff₀ (pow_ne_zero n (neg_ne_zero.2 one_ne_zero)), ← inv_pow, inv_neg_one]
+  simp only [testFunction_iteratedLineDerivOp_apply]
 
 /-- **Uniqueness of iterated weak derivatives**: if `g₁` and `g₂` are locally integrable on `Ω`
 and both satisfy `∫_Ω D^n φ (s) • f = (-1)ⁿ ∫_Ω φ • gᵢ` for every test function `φ`, then

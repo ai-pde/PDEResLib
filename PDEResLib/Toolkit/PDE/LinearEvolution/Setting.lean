@@ -43,6 +43,11 @@ solution `u : (0, T) → V`.
   the pointwise images of a test under the adjoint operator.
 * `PDEResLib.TimeDependent.l2Rep μ g ∈ L²(μ; E)`: the Riesz representative of `g ∈ L²(μ; E')`,
   with `⟪u, l2Rep μ g⟫ = ∫ g t (u t) dμ` (`TimeDependent.inner_l2Rep`).
+
+## Main results
+
+* `PDEResLib.TimeDependent.memLp_clm_apply`, `PDEResLib.TimeDependent.memLp_flip_apply`: Hölder's
+  inequality for `t ↦ B(t) u(t)` and `t ↦ B(t)(·, u(t))`.
 -/
 
 open MeasureTheory Set Filter
@@ -55,6 +60,30 @@ namespace PDEResLib
 namespace TimeDependent
 
 /-! ### The Riesz representative of an `L²` family of functionals -/
+
+section Apply
+
+variable {α E F G : Type*} [MeasurableSpace α] {μ : Measure α} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G]
+  [NormedSpace ℝ G] {p q r : ℝ≥0∞} [ENNReal.HolderTriple p q r]
+
+/-- `t ↦ B(t) u(t)` is in `Lʳ(μ; F)` for `B ∈ Lᵖ(μ; E →L[ℝ] F)` and `u ∈ L^q(μ; E)`, if
+`1/r = 1/p + 1/q`. -/
+theorem memLp_clm_apply {B : α → E →L[ℝ] F} {u : α → E} (hB : MemLp B p μ) (hu : MemLp u q μ) :
+    MemLp (fun t ↦ B t (u t)) r μ :=
+  (ContinuousLinearMap.id ℝ (E →L[ℝ] F)).memLp_of_bilin r hB hu
+
+/-- `t ↦ B(t)(·, u(t))` is in `Lʳ(μ; E →L[ℝ] G)` for `B ∈ Lᵖ(μ; E →L[ℝ] F →L[ℝ] G)` and
+`u ∈ L^q(μ; F)`, if `1/r = 1/p + 1/q`. -/
+theorem memLp_flip_apply {B : α → E →L[ℝ] F →L[ℝ] G} {u : α → F} (hB : MemLp B p μ)
+    (hu : MemLp u q μ) : MemLp (fun t ↦ (B t).flip (u t)) r μ := by
+  have h : MemLp (fun t ↦ (B t).flip) p μ :=
+    MemLp.of_le (E := F →L[ℝ] E →L[ℝ] G) (F := E →L[ℝ] F →L[ℝ] G) hB
+      ((ContinuousLinearMap.flipₗᵢ ℝ E F G).continuous.comp_aestronglyMeasurable
+        hB.aestronglyMeasurable) (Eventually.of_forall fun t ↦ (B t).opNorm_flip.le)
+  exact memLp_clm_apply h hu
+
+end Apply
 
 section L2Rep
 

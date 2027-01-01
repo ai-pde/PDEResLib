@@ -109,12 +109,8 @@ theorem hasWeakLineDeriv_of_forall_setIntegral_eq {g : (Fin n → ℕ) → Eucli
   simp only [iteratedFDeriv_testFunction_lineDerivOp_single, hB,
     testFunction_lineDerivOp_apply] at hA
   -- `hA : -(-1)^a • ∫ φ • g (α + eᵢ) = (-1)^a • ∫ ∂ᵢφ • g α`
-  have h1 : ((-1 : ℝ) ^ a) * (-1) ^ a = 1 := by rw [← pow_add, ← two_mul, pow_mul]; simp
-  calc ∫ x in Ω, fderiv ℝ φ x (EuclideanSpace.single i 1) • g α x ∂μ
-      = ((-1 : ℝ) ^ a * (-1) ^ a) • ∫ x in Ω, fderiv ℝ φ x (EuclideanSpace.single i 1) • g α x ∂μ
-        := by rw [h1, one_smul]
-    _ = -∫ x in Ω, φ x • g (α + Pi.single i 1) x ∂μ := by
-        rw [mul_smul, ← hA, neg_smul, smul_neg, smul_smul, h1, one_smul]
+  exact smul_right_injective F (pow_ne_zero a (neg_ne_zero.2 one_ne_zero))
+    (by simpa only [neg_smul, smul_neg] using hA.symm)
 
 /-- **The converse of Evans' characterization of `W^{k,p}(Ω)`** (`n ≥ 1`): let `g α`
 (`α : Fin n → ℕ`, `|α| ≤ k`) be locally integrable on `Ω` and in `Lᵖ(Ω)`, with `g 0 = u`, such that

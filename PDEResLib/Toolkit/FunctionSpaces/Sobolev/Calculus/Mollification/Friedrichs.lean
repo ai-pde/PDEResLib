@@ -158,17 +158,10 @@ theorem _root_.ContDiffBump.norm_fderiv_normed_eq_of_div_eq (f g : ContDiffBump 
       ‖fderiv ℝ (g.normed μ) ((g.rOut / f.rOut) • x)‖ := by
   set s := g.rOut / f.rOut
   have hs : 0 < s := div_pos g.rOut_pos f.rOut_pos
-  have hfun : f.normed μ = fun y ↦ s ^ Module.finrank ℝ E * g.normed μ (s • y) :=
-    funext (ContDiffBump.normed_eq_of_div_eq f g h)
-  have hd : HasFDerivAt (fun y ↦ s ^ Module.finrank ℝ E * g.normed μ (s • y))
-      ((s ^ Module.finrank ℝ E) • ((fderiv ℝ (g.normed μ) (s • x)).comp
-        (s • ContinuousLinearMap.id ℝ E))) x :=
-    (((g.contDiff_normed (n := 1)).differentiable one_ne_zero _).hasFDerivAt.comp x
-      ((hasFDerivAt_id x).const_smul s)).const_mul _
-  rw [hfun, hd.fderiv, norm_smul, ContinuousLinearMap.comp_smul, norm_smul,
-    ContinuousLinearMap.comp_id, Real.norm_of_nonneg (pow_pos hs _).le,
-    Real.norm_of_nonneg hs.le, pow_succ]
-  ring
+  rw [show f.normed μ = s ^ Module.finrank ℝ E • fun y ↦ g.normed μ (s • y) from
+      funext (ContDiffBump.normed_eq_of_div_eq f g h), fderiv_const_smul_field, Pi.smul_apply,
+    fderiv_comp_smul, norm_smul, norm_smul, Real.norm_of_nonneg (pow_pos hs _).le,
+    Real.norm_of_nonneg hs.le, pow_succ, mul_assoc]
 
 /-- **Explicit bound for a normed bump function**: `f.normed μ x ≤ K ^ d / μ(B₁) · rOut^{-d}` if
 `rOut ≤ K rIn`, `d = finrank ℝ E`, `B₁ = closedBall 0 1`. -/

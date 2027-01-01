@@ -47,22 +47,11 @@ def IsL2Bounded (T : 𝓢(E, F) →L[ℂ] 𝓢(E, G)) : Prop :=
 /-- Sums of bounded operators. -/
 theorem IsL2Bounded.sum {κ : Type*} {s : Finset κ} {T : κ → 𝓢(E, F) →L[ℂ] 𝓢(E, G)}
     (hT : ∀ k ∈ s, IsL2Bounded (T k)) : IsL2Bounded (∑ k ∈ s, T k) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    refine ⟨0, le_rfl, fun f ↦ ?_⟩
-    have h : (0 : 𝓢(E, G)).toLp 2 volume = 0 := map_zero (SchwartzMap.toLpCLM ℂ G 2 volume)
-    simp [h]
-  | insert k s hk ih =>
-    obtain ⟨C, hC0, hC⟩ := hT k (by simp)
-    obtain ⟨D, hD0, hD⟩ := ih fun j hj ↦ hT j (by simp [hj])
-    refine ⟨C + D, add_nonneg hC0 hD0, fun f ↦ ?_⟩
-    rw [Finset.sum_insert hk, add_apply, add_mul]
-    have h : ((T k f + (∑ j ∈ s, T j) f : 𝓢(E, G))).toLp 2 volume
-        = (T k f).toLp 2 volume + ((∑ j ∈ s, T j) f).toLp 2 volume :=
-      map_add (SchwartzMap.toLpCLM ℂ G 2 volume) _ _
-    rw [h]
-    exact (norm_add_le _ _).trans (add_le_add (hC f) (hD f))
+  choose! C hC0 hC using hT
+  refine ⟨∑ k ∈ s, C k, Finset.sum_nonneg hC0, fun f ↦ ?_⟩
+  rw [sum_apply, Finset.sum_mul]
+  exact (congrArg norm (map_sum (SchwartzMap.toLpCLM ℂ G 2 volume) (fun k ↦ T k f) s)).trans_le
+    (norm_sum_le_of_le _ fun k hk ↦ hC k hk f)
 
 /-- The square of the `L²` norm of a Schwartz function. -/
 theorem norm_toLp_two_sq (f : 𝓢(E, F)) : ‖f.toLp 2‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 := by
@@ -100,36 +89,22 @@ private theorem IsSymbol.exists_norm_iteratedFDeriv_snd_le (ha : IsSymbol 1 0 m 
 /-- The Fourier transform in `ξ` of a symbol of order `m < −dim` decays rapidly. -/
 private theorem IsSymbol.exists_norm_fourier_snd_le (ha : IsSymbol 1 0 m a)
     (hm : m < -Module.finrank ℝ E) (n : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ x w, ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖ ≤ C * bracket w ^ (-(n : ℝ)) := by
-  choose C hC0 hC using ha.exists_norm_iteratedFDeriv_snd_le
-  let I := ∫ ξ : E, bracket ξ ^ m
+    ∃ C : ℝ, ∀ x w, ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖ ≤ C * bracket w ^ (-(n : ℝ)) := by
+  refine exists_norm_le_bracket_rpow (fun l ↦ ?_) _
   have hsm (x : E) : ContDiff ℝ ∞ fun ξ ↦ a (x, ξ) := ha.contDiff.comp
     (contDiff_const.prodMk contDiff_id)
+  choose C hC0 hC using ha.exists_norm_iteratedFDeriv_snd_le
   have hint (x : E) (j : ℕ) : Integrable (iteratedFDeriv ℝ j fun ξ ↦ a (x, ξ)) :=
     ((integrable_bracket_rpow hm).const_mul (C j)).mono'
       ((hsm x).continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable
       (.of_forall (hC j x))
-  have h1 (l : ℕ) (x w : E) : ‖w‖ ^ l * ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖ ≤ C l * I := by
-    have h2 := FourierDecayTopOrder.pow_mul_norm_fourier_le (N := l)
-      ((hsm x).of_le (by exact_mod_cast le_top)) (fun j _ ↦ hint x j) w
-    have h3 : 1 ≤ (2 * π) ^ l := one_le_pow₀ (by linarith [Real.two_le_pi])
-    rw [mul_assoc] at h2
-    refine (le_mul_of_one_le_left (by positivity) h3).trans (h2.trans ?_)
-    rw [← integral_const_mul]
-    exact integral_mono (hint x l).norm ((integrable_bracket_rpow hm).const_mul _) (hC l x)
-  have hI : 0 ≤ I := integral_nonneg fun ξ ↦ bracket_rpow_nonneg _ _
-  refine ⟨2 ^ n * (C 0 * I + C n * I), by have := hC0 0; have := hC0 n; positivity, fun x w ↦ ?_⟩
-  have hw := bracket_pos w
-  rw [Real.rpow_neg hw.le, Real.rpow_natCast, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
-  calc ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖ * bracket w ^ n
-      ≤ ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖ * (2 ^ n * (1 + ‖w‖ ^ n)) := by
-        gcongr
-        exact (pow_le_pow_left₀ hw.le (bracket_le_one_add w) n).trans
-          (FourierL1Kernel.one_add_pow_le_two_pow_mul (norm_nonneg w) n)
-    _ = 2 ^ n * (‖w‖ ^ 0 * ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖
-          + ‖w‖ ^ n * ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖) := by ring
-    _ ≤ 2 ^ n * (C 0 * I + C n * I) :=
-        mul_le_mul_of_nonneg_left (add_le_add (h1 0 x w) (h1 n x w)) (by positivity)
+  refine ⟨∫ ξ : E, C l * bracket ξ ^ m, fun x w ↦ ?_⟩
+  have h2 := FourierDecayTopOrder.pow_mul_norm_fourier_le (N := l)
+    ((hsm x).of_le (by exact_mod_cast le_top)) (fun j _ ↦ hint x j) w
+  have h3 : 1 ≤ (2 * π) ^ l := one_le_pow₀ (by linarith [Real.two_le_pi])
+  rw [mul_assoc] at h2
+  exact (le_mul_of_one_le_left (by positivity) h3).trans (h2.trans
+    (integral_mono (hint x l).norm ((integrable_bracket_rpow hm).const_mul _) (hC l x)))
 
 variable [CompleteSpace F] [CompleteSpace G]
 
@@ -159,7 +134,7 @@ theorem IsSymbol.pseudodiffOp_eq_integral_kernel (ha : IsSymbol 1 0 m a)
 theorem IsSymbol.isL2Bounded_of_lt (ha : IsSymbol 1 0 m a) (hm : m < -Module.finrank ℝ E) :
     IsL2Bounded (pseudodiffOp a) := by
   let n : ℕ := Module.finrank ℝ E + 1
-  obtain ⟨C, hC0, hC⟩ := ha.exists_norm_fourier_snd_le hm n
+  obtain ⟨C, hC⟩ := ha.exists_norm_fourier_snd_le hm n
   let k : E → ℝ := fun z ↦ C * bracket z ^ (-(n : ℝ))
   have hk : Integrable k := (integrable_bracket_rpow (by simp [n])).const_mul C
   have hkc : Continuous k := continuous_const.mul (contDiff_bracket_rpow _).continuous

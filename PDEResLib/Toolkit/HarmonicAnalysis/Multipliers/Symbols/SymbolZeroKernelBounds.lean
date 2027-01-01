@@ -397,6 +397,23 @@ theorem exists_norm_fderiv_fourierInv_le {η : ℝ → ℝ} (hη : IsProfile η)
   gcongr
   exact hdir y hy
 
+/-- **Calderón–Zygmund bounds in quotient form.** The inverse Fourier transforms of the smooth
+compactly supported symbols `a` of order `0` with constants `A` on `ℝⁿ` are differentiable and
+satisfy `‖𝓕⁻ a (x)‖ ≤ C / ‖x‖ⁿ` and `‖∇(𝓕⁻ a)(x)‖ ≤ C / ‖x‖ⁿ⁺¹` with one constant `C`. -/
+theorem exists_differentiable_and_norm_le_div {n : ℕ} {η : ℝ → ℝ} (hη : IsProfile η)
+    (A : ℕ → ℝ) : ∃ C : ℝ, ∀ a : EuclideanSpace ℝ (Fin n) → ℂ, ContDiff ℝ ∞ a →
+      HasCompactSupport a → IsSymbolZero (n + 2) A a → Differentiable ℝ (𝓕⁻ a) ∧
+        ∀ x, x ≠ 0 → ‖𝓕⁻ a x‖ ≤ C / ‖x‖ ^ n ∧ ‖fderiv ℝ (𝓕⁻ a) x‖ ≤ C / ‖x‖ ^ (n + 1) := by
+  obtain ⟨C₁, hC₁⟩ := exists_norm_fourierInv_le (V := EuclideanSpace ℝ (Fin n)) hη A
+  obtain ⟨C₂, hC₂⟩ := exists_norm_fderiv_fourierInv_le (V := EuclideanSpace ℝ (Fin n)) hη A
+  simp only [finrank_euclideanSpace_fin] at hC₁ hC₂
+  refine ⟨max C₁ C₂, fun a ha hs hA ↦
+    ⟨differentiable_fourierInv_of_hasCompactSupport ha.continuous hs, fun x hx ↦ ?_⟩⟩
+  have hx0 : 0 < ‖x‖ := norm_pos_iff.mpr hx
+  rw [le_div_iff₀' (by positivity), le_div_iff₀' (by positivity)]
+  exact ⟨(hC₁ a ha hs (hA.of_le (by omega)) x hx).trans (le_max_left _ _),
+    (hC₂ a ha hs hA x hx).trans (le_max_right _ _)⟩
+
 end SymbolZeroKernel
 
 end

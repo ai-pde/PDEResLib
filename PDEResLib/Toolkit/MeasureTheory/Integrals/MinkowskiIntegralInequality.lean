@@ -56,26 +56,19 @@ theorem measurable_trunc {H : α → ℝ≥0∞} (hH : Measurable H) (N : ℕ) :
 /-- The truncations increase with the level. -/
 theorem trunc_mono (H : α → ℝ≥0∞) {N M : ℕ} (hNM : N ≤ M) (x : α) :
     trunc μ H N x ≤ trunc μ H M x := by
-  unfold trunc
-  by_cases hx : x ∈ spanningSets μ N
-  · have hxM : x ∈ spanningSets μ M := monotone_spanningSets μ hNM hx
-    rw [Set.indicator_of_mem hx, Set.indicator_of_mem hxM]
-    exact min_le_min le_rfl (by exact_mod_cast hNM)
-  · rw [Set.indicator_of_notMem hx]; exact zero_le
+  refine (Set.indicator_le_indicator_of_subset (monotone_spanningSets μ hNM)
+    (fun _ ↦ zero_le) x).trans (Set.indicator_le_indicator ?_)
+  gcongr
 
 /-- `∫ H_N^p ≤ N^p μ(S_N) < ∞`. -/
 theorem lintegral_trunc_rpow_lt_top (H : α → ℝ≥0∞) (N : ℕ) {p : ℝ} (hp : 0 < p) :
     ∫⁻ x, trunc μ H N x ^ p ∂μ < ∞ := by
-  have hle : ∀ x, trunc μ H N x ^ p ≤ (spanningSets μ N).indicator (fun _ ↦ (N : ℝ≥0∞) ^ p) x := by
-    intro x
-    by_cases hx : x ∈ spanningSets μ N
-    · simpa [Set.indicator_of_mem hx] using ENNReal.rpow_le_rpow (trunc_le_nat H N x) hp.le
-    · rw [Set.indicator_of_notMem hx]
-      have : trunc μ H N x = 0 := by
-        unfold trunc; rw [Set.indicator_of_notMem hx]
-      rw [this, ENNReal.zero_rpow_of_pos hp]
   calc ∫⁻ x, trunc μ H N x ^ p ∂μ
-      ≤ ∫⁻ x, (spanningSets μ N).indicator (fun _ ↦ (N : ℝ≥0∞) ^ p) x ∂μ := lintegral_mono hle
+      ≤ ∫⁻ x, (spanningSets μ N).indicator (fun _ ↦ (N : ℝ≥0∞) ^ p) x ∂μ :=
+        lintegral_mono fun x ↦ by
+          by_cases hx : x ∈ spanningSets μ N
+          · simpa [hx] using ENNReal.rpow_le_rpow (trunc_le_nat H N x) hp.le
+          · simp [trunc, hx, hp]
     _ = (N : ℝ≥0∞) ^ p * μ (spanningSets μ N) := by
         rw [lintegral_indicator (measurableSet_spanningSets μ N), setLIntegral_const]
     _ < ∞ := ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg hp.le (by simp))
@@ -198,37 +191,25 @@ open Classical in
 /-- `y ↦ ess sup_x F(x, y)` is measurable for measurable `F` (σ-finite `μ`). -/
 theorem measurable_essSup_section {F : α × β → ℝ≥0∞} (hF : Measurable F) :
     Measurable fun y ↦ essSup (fun x ↦ F (x, y)) μ := by
-  have hrepr : ∀ y, essSup (fun x ↦ F (x, y)) μ =
+  have hrepr (y) : essSup (fun x ↦ F (x, y)) μ =
       ⨅ q : ℚ, (if μ {x | ratVal q < F (x, y)} = 0 then ratVal q else ⊤) := by
-    intro y
     rw [essSup_eq_sInf]
-    have hup : ∀ a ∈ {a : ℝ≥0∞ | μ {x | a < F (x, y)} = 0}, ∀ b, a ≤ b →
-        b ∈ {a : ℝ≥0∞ | μ {x | a < F (x, y)} = 0} := by
-      intro a ha b hab
-      have hsub : {x | b < F (x, y)} ⊆ {x | a < F (x, y)} := fun x hx ↦ lt_of_le_of_lt hab hx
-      exact measure_mono_null hsub ha
-    convert sInf_eq_iInf_ratVal hup using 4
+    convert sInf_eq_iInf_ratVal (S := {a | μ {x | a < F (x, y)} = 0}) fun a ha b hab ↦
+      measure_mono_null (fun x hx ↦ hab.trans_lt hx) ha using 4
   simp_rw [hrepr]
-  refine Measurable.iInf fun q ↦ ?_
-  refine Measurable.ite ?_ measurable_const measurable_const
-  have hs : MeasurableSet {z : α × β | ratVal q < F z} := measurableSet_lt measurable_const hF
-  exact measurable_measure_prodMk_right hs (measurableSet_singleton 0)
+  refine .iInf fun q ↦ .ite ?_ measurable_const measurable_const
+  exact measurable_measure_prodMk_right (measurableSet_lt measurable_const hF)
+    (measurableSet_singleton 0)
 
 /-- **Minkowski's integral inequality for `p = ∞`**: `ess sup_x ∫ F(x,y) dν ≤ ∫ ess sup_x F(x,y)
 dν`. -/
 theorem essSup_lintegral_le {F : α × β → ℝ≥0∞} (hF : Measurable F) :
     essSup (fun x ↦ ∫⁻ y, F (x, y) ∂ν) μ ≤ ∫⁻ y, essSup (fun x ↦ F (x, y)) μ ∂ν := by
-  set M : β → ℝ≥0∞ := fun y ↦ essSup (fun x ↦ F (x, y)) μ with hM
-  have hMm : Measurable M := measurable_essSup_section hF
-  have h1 : ∀ᵐ y ∂ν, ∀ᵐ x ∂μ, F (x, y) ≤ M y :=
-    Filter.Eventually.of_forall fun y ↦ ENNReal.ae_le_essSup _
-  have hset : MeasurableSet {z : α × β | F (z.1, z.2) ≤ M z.2} :=
-    measurableSet_le hF (hMm.comp measurable_snd)
-  have h2 : ∀ᵐ x ∂μ, ∀ᵐ y ∂ν, F (x, y) ≤ M y :=
-    (Measure.ae_ae_comm (p := fun x y ↦ F (x, y) ≤ M y) hset).mpr h1
-  refine essSup_le_of_ae_le _ ?_
-  filter_upwards [h2] with x hx
-  exact lintegral_mono_ae hx
+  have h : ∀ᵐ x ∂μ, ∀ᵐ y ∂ν, F (x, y) ≤ essSup (fun x ↦ F (x, y)) μ :=
+    (Measure.ae_ae_comm (p := fun x y ↦ F (x, y) ≤ essSup (fun x ↦ F (x, y)) μ)
+      (measurableSet_le hF ((measurable_essSup_section hF).comp measurable_snd))).2
+        (.of_forall fun y ↦ ENNReal.ae_le_essSup _)
+  exact essSup_le_of_ae_le _ (h.mono fun x hx ↦ lintegral_mono_ae hx)
 
 end Top
 

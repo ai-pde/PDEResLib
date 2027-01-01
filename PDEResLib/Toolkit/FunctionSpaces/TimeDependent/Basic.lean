@@ -144,13 +144,11 @@ theorem setIntegral_norm_le_eLpNorm (hab : a ≤ b) (hp : 1 ≤ p)
     (hf : MemLp f p (volume.restrict (Ioo a b))) :
     ∫ t in Ioo a b, ‖f t‖ ≤
       (b - a) ^ (1 - p.toReal⁻¹) * (eLpNorm f p (volume.restrict (Ioo a b))).toReal := by
-  have hr : 0 ≤ 1 - p.toReal⁻¹ := by
-    rw [sub_nonneg, ← ENNReal.toReal_inv]
-    exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using ENNReal.inv_le_one.2 hp)
+  have hr : 0 ≤ 1 - p.toReal⁻¹ := sub_nonneg.2
+    (by simpa using ENNReal.toReal_mono ENNReal.one_ne_top (ENNReal.inv_le_one.2 hp))
   rw [integral_norm_eq_lintegral_eNorm hf.aestronglyMeasurable, mul_comm]
-  refine (ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg hr ENNReal.ofReal_ne_top))
-      (lintegral_enorm_le_eLpNorm hp hf.aestronglyMeasurable)).trans_eq ?_
+  refine (ENNReal.toReal_mono (by finiteness [hf.eLpNorm_ne_top])
+    (lintegral_enorm_le_eLpNorm hp hf.aestronglyMeasurable)).trans_eq ?_
   rw [ENNReal.toReal_mul, ← ENNReal.toReal_rpow, ENNReal.toReal_ofReal (sub_nonneg.2 hab)]
 
 /-- **Hölder's inequality on a subinterval**: for `1 ≤ p`, `f ∈ Lᵖ(a, b; X)` and `s, t ∈ [a, b]`,
@@ -187,8 +185,7 @@ theorem integral_norm_mul_norm_le {Y : Type*} [NormedAddCommGroup Y] {q : ℝ≥
     (fun x y ↦ ‖x‖ * ‖y‖) 1 (fun _ _ ↦ hm) hf.aestronglyMeasurable hg.aestronglyMeasurable
     (Eventually.of_forall fun t ↦ by simp)
   rw [one_mul, eLpNorm_one_eq_lintegral_eNorm hm] at h
-  calc ∫ t, ‖f t‖ * ‖g t‖ ∂μ = ∫ t, ‖‖f t‖ * ‖g t‖‖ ∂μ :=
-        integral_congr_ae (Eventually.of_forall fun t ↦ (Real.norm_of_nonneg (by positivity)).symm)
+  calc ∫ t, ‖f t‖ * ‖g t‖ ∂μ = ∫ t, ‖‖f t‖ * ‖g t‖‖ ∂μ := by simp only [norm_mul, norm_norm]
     _ = (∫⁻ t, ‖‖f t‖ * ‖g t‖‖ₑ ∂μ).toReal := integral_norm_eq_lintegral_eNorm hm
     _ ≤ _ := by
       simpa using ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top) h
@@ -229,27 +226,26 @@ theorem memLp_of_continuousOn_Icc (hf : ContinuousOn f (Icc a b)) :
   exact MemLp.of_bound (hf.aestronglyMeasurable measurableSet_Icc) C
     (ae_restrict_of_forall_mem measurableSet_Icc hC)
 
+/-- If `‖f‖ ≤ G` almost everywhere on `(a, b)` and `G` is integrable there, then
+`‖∫_s^t f‖ ≤ ∫_{(a,b)} G` for all `s, t ∈ [a, b]`. -/
+theorem norm_intervalIntegral_le_setIntegral_Ioo [NormedSpace ℝ X] {f : ℝ → X} {G : ℝ → ℝ}
+    (hG : IntegrableOn G (Ioo a b)) (hfG : ∀ᵐ τ ∂volume.restrict (Ioo a b), ‖f τ‖ ≤ G τ) {s t : ℝ}
+    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) : ‖∫ τ in s..t, f τ‖ ≤ ∫ τ in Ioo a b, G τ := by
+  have hsub : Ι s t ⊆ Ioc a b := Ioc_subset_Ioc (le_inf hs.1 ht.1) (sup_le hs.2 ht.2)
+  rw [← integrableOn_Ioc_iff_integrableOn_Ioo] at hG
+  rw [restrict_Ioo_eq_restrict_Ioc] at hfG
+  rw [intervalIntegral.norm_intervalIntegral_eq, ← integral_Ioc_eq_integral_Ioo]
+  exact (norm_integral_le_of_norm_le (hG.mono_set hsub)
+    (ae_restrict_of_ae_restrict_of_subset hsub hfG)).trans (setIntegral_mono_set hG
+      (hfG.mono fun τ h ↦ (norm_nonneg _).trans h) (.of_forall hsub))
+
 /-- For `s, t ∈ [a, b]` and `|g| ≤ G` a.e. on `(a, b)` with `G ∈ L¹(a, b)`,
 `|∫_s^t g| ≤ ∫_a^b G`. -/
 theorem abs_intervalIntegral_le_setIntegral {g G : ℝ → ℝ} (hG : IntegrableOn G (Ioo a b))
     (hgG : ∀ᵐ τ ∂volume.restrict (Ioo a b), |g τ| ≤ G τ) {s t : ℝ} (hs : s ∈ Icc a b)
     (ht : t ∈ Icc a b) : |∫ τ in s..t, g τ| ≤ ∫ τ in Ioo a b, G τ := by
-  have hG' : IntegrableOn G (Ioc a b) := by
-    rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Ioc]; exact hG
-  have hgG' : ∀ᵐ τ ∂volume.restrict (Ioc a b), |g τ| ≤ G τ := by
-    rwa [← restrict_Ioo_eq_restrict_Ioc]
-  have hsub : Ι s t ⊆ Ioc a b := fun x hx ↦
-    ⟨lt_of_le_of_lt (le_inf hs.1 ht.1) hx.1, hx.2.trans (sup_le hs.2 ht.2)⟩
-  rw [← integral_Ioc_eq_integral_Ioo]
-  calc |∫ τ in s..t, g τ| = ‖∫ τ in s..t, g τ‖ := (Real.norm_eq_abs _).symm
-    _ ≤ ∫ τ in Ι s t, ‖g τ‖ := intervalIntegral.norm_integral_le_integral_norm_uIoc
-    _ ≤ ∫ τ in Ι s t, G τ :=
-        integral_mono_of_nonneg (Eventually.of_forall fun _ ↦ norm_nonneg _) (hG'.mono_set hsub)
-          ((ae_restrict_of_ae_restrict_of_subset hsub hgG').mono fun τ h ↦ by
-            simpa only [Real.norm_eq_abs] using h)
-    _ ≤ ∫ τ in Ioc a b, G τ :=
-        setIntegral_mono_set hG' (hgG'.mono fun τ h ↦ (abs_nonneg _).trans h)
-          (Filter.Eventually.of_forall hsub)
+  simpa only [Real.norm_eq_abs] using norm_intervalIntegral_le_setIntegral_Ioo (f := g) hG
+    (by simpa only [Real.norm_eq_abs] using hgG) hs ht
 
 end Interval
 

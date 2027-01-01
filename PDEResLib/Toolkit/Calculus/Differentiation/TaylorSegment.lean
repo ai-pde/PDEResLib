@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Calculus.Taylor
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # Second-order Taylor formula along a segment
@@ -16,15 +17,13 @@ theorem sub_sub_fderiv_eq_integral_fderiv_fderiv {f : E → F} (hf : ContDiff �
     (x u : E) :
     f (x + u) - f x - fderiv ℝ f x u =
       ∫ t in (0 : ℝ)..1, (1 - t) • fderiv ℝ (fderiv ℝ f) (x + t • u) u u := by
-  have hz (t : ℝ) : HasDerivAt (fun t : ℝ ↦ x + t • u) u t := by
-    simpa using ((hasDerivAt_id t).smul_const u).const_add x
   have hf' : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
   have h1 (t : ℝ) : HasDerivAt (fun t : ℝ ↦ f (x + t • u)) (fderiv ℝ f (x + t • u) u) t :=
-    (hf.differentiable two_ne_zero _).hasFDerivAt.comp_hasDerivAt t (hz t)
+    (hf.differentiable two_ne_zero _).hasFDerivAt.comp_add_smul
   have h2 (t : ℝ) : HasDerivAt (fun t : ℝ ↦ fderiv ℝ f (x + t • u) u)
       (fderiv ℝ (fderiv ℝ f) (x + t • u) u u) t := by
-    simpa using ((hf'.differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt t
-      (hz t)).clm_apply (hasDerivAt_const t u)
+    simpa using (hf'.differentiable one_ne_zero _).hasFDerivAt.comp_add_smul.clm_apply
+      (hasDerivAt_const t u)
   -- `(1 - t) D²f(x + tu)(u, u)` is the derivative of `(1 - t) Df(x + tu) u + f(x + tu)`
   have h3 (t : ℝ) : HasDerivAt (fun t : ℝ ↦ (1 - t) • fderiv ℝ f (x + t • u) u + f (x + t • u))
       ((1 - t) • fderiv ℝ (fderiv ℝ f) (x + t • u) u u) t := by

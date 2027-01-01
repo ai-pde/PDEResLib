@@ -237,48 +237,41 @@ theorem eq_integral_boundaryMeasure_sub_integral_fundamentalSolution (hn : 2 ≤
   have hUu {y : E} (hy : dist y x < 3 * δ / 4) : U =ᶠ[𝓝 y] u := by
     filter_upwards [isOpen_ball.mem_nhds (mem_ball.2 hy)] with z hz
     simp [U, θ.one_of_mem_closedBall (ball_subset_closedBall hz)]
-  -- Green's second identity for `(u, w)` on `Ω` and for `(U, w)` on `E`
-  have hG := hC1.setIntegral_mul_laplacian_sub_eq hb hO hΩO hu hw.contDiffOn
-  have hGE := integral_mul_laplacian_eq_integral_laplacian_mul (μ := volume) hw hU hUc
-  have hfr {y : E} (hy : y ∈ frontier Ω) : δ / 2 < dist y x := by
-    by_contra! h
-    exact (hΩ.frontier_eq ▸ hy).2 (hδΩ (mem_closedBall.2 (by linarith)))
-  have h1 : ∫ y, u y * ⟪gradient w y, outwardNormal Ω y⟫ ∂boundaryMeasure Ω =
+  -- Green's second identity for `(u - U, w)` on `Ω`; near `∂Ω` one has `u - U = u`, `w = Φ`
+  have hG := hC1.setIntegral_mul_laplacian_sub_eq hb hO hΩO (u := u - U)
+    (hu.sub hU.contDiffOn) hw.contDiffOn
+  have hfr {y : E} (hy : y ∈ frontier Ω) :
+      w =ᶠ[𝓝 y] (fun z ↦ fundamentalSolution (z - x)) ∧ u - U =ᶠ[𝓝 y] u := by
+    have hyΩ : y ∉ Ω := (hΩ.frontier_eq ▸ hy).2
+    refine ⟨hwΦ ?_, ?_⟩
+    · by_contra! h
+      exact hyΩ (hδΩ (mem_closedBall.2 (by linarith)))
+    · filter_upwards [(notMem_tsupport_iff_eventuallyEq.1 fun h ↦ hyΩ (hθs (hUs h)))] with z hz
+      simp [hz]
+  have h1 : ∫ y, (u - U) y * ⟪gradient w y, outwardNormal Ω y⟫ ∂boundaryMeasure Ω =
       ∫ y, u y * ⟪gradient (fun z : E ↦ fundamentalSolution (z - x)) y, outwardNormal Ω y⟫
         ∂boundaryMeasure Ω :=
     integral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun y hy ↦ by
-      simp only [gradient, (hwΦ (hfr hy)).fderiv_eq])
-  have h2 : ∫ y, w y * ⟪gradient u y, outwardNormal Ω y⟫ ∂boundaryMeasure Ω =
+      simp only [gradient, (hfr hy).1.fderiv_eq, (hfr hy).2.eq_of_nhds])
+  have h2 : ∫ y, w y * ⟪gradient (u - U) y, outwardNormal Ω y⟫ ∂boundaryMeasure Ω =
       ∫ y, fundamentalSolution (y - x) * ⟪gradient u y, outwardNormal Ω y⟫ ∂boundaryMeasure Ω :=
     integral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun y hy ↦ by
-      simp only [(hwΦ (hfr hy)).eq_of_nhds])
-  have hres {f : E → ℝ} (hf : ∀ y ∉ tsupport U, f y = 0) : ∫ y in Ω, f y = ∫ y, f y :=
-    setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ hf y fun h ↦ hy (hθs (hUs h))
+      simp only [gradient, (hfr hy).1.eq_of_nhds, (hfr hy).2.fderiv_eq])
   have h3 := representation_of_hasCompactSupport hn hU hUc x
-  rw [(hUu (by simp; positivity)).eq_of_nhds, ← hres fun y hy ↦ by
-    rw [laplacian_eq_zero_of_notMem_tsupport hy, mul_zero]] at h3
-  rw [← hres (f := fun y ↦ w y * Δ U y) fun y hy ↦ by
-      rw [laplacian_eq_zero_of_notMem_tsupport hy, mul_zero],
-    ← hres (f := fun y ↦ Δ w y * U y) fun y hy ↦ by
-      rw [image_eq_zero_of_notMem_tsupport hy, mul_zero]] at hGE
-  -- integrability on `Ω`
-  have hc {f : E → ℝ} (hf : ContinuousOn f (closure Ω)) : IntegrableOn f Ω :=
-    (hf.integrableOn_compact hb.isCompact_closure).mono_set subset_closure
+  rw [(hUu (by simp; positivity)).eq_of_nhds, ← setIntegral_eq_integral_of_forall_compl_eq_zero
+    (s := Ω) fun y hy ↦ by
+      rw [laplacian_eq_zero_of_notMem_tsupport fun h ↦ hy (hθs (hUs h)), mul_zero]] at h3
   obtain ⟨R, -, hR⟩ := hb.closure.subset_ball_lt 0 x
   have hΦ {f : E → ℝ} (hf : ContinuousOn f (closure Ω)) :
       IntegrableOn (fun y ↦ fundamentalSolution (y - x) * f y) Ω :=
     (((integrableOn_fundamentalSolution_sub_ball x R).mono_set hR).mul_continuousOn
       hf hb.isCompact_closure).mono_set subset_closure
-  have hΔu := (hu.continuousOn_laplacian hO).mono hΩO
-  have hi1 : IntegrableOn (fun y ↦ w y * Δ U y) Ω :=
-    hc (hw.continuous.mul hU.continuous_laplacian).continuousOn
-  have hi2 : IntegrableOn (fun y ↦ Δ w y * U y) Ω :=
-    hc (hw.continuous_laplacian.mul hU.continuous).continuousOn
-  have hi3 := hΦ hU.continuous_laplacian.continuousOn
-  have hkey : ∫ y in Ω, (u y * Δ w y - w y * Δ u y) =
-      ∫ y in Ω, ((Δ w y * U y - w y * Δ U y) +
-        (fundamentalSolution (y - x) * Δ U y - fundamentalSolution (y - x) * Δ u y)) := by
-    refine setIntegral_congr_fun hΩ.measurableSet fun y _ ↦ ?_
+  have hkey : ∫ y in Ω, ((u - U) y * Δ w y - w y * Δ (u - U) y) = ∫ y in Ω,
+      (fundamentalSolution (y - x) * Δ U y - fundamentalSolution (y - x) * Δ u y) := by
+    refine setIntegral_congr_fun hΩ.measurableSet fun y hy ↦ ?_
+    have hΔ : Δ (u - U) y = Δ u y - Δ U y :=
+      (hu.contDiffAt (hO.mem_nhds (hΩO (subset_closure hy)))).laplacian_sub hU.contDiffAt
+    simp only [hΔ, Pi.sub_apply]
     rcases lt_or_ge (dist y x) (3 * δ / 4) with hy | hy
     · simp only [(hUu hy).eq_of_nhds, (laplacian_congr_nhds (hUu hy)).eq_of_nhds]
       ring
@@ -286,8 +279,8 @@ theorem eq_integral_boundaryMeasure_sub_integral_fundamentalSolution (hn : 2 ≤
       simp only [(hwΦ hy').eq_of_nhds, (laplacian_congr_nhds (hwΦ hy')).eq_of_nhds,
         laplacian_fundamentalSolution_sub (dist_pos.1 (by linarith))]
       ring
-  rw [hkey, integral_add (hi2.fun_sub hi1) (hi3.fun_sub (hΦ hΔu)), integral_sub hi2 hi1,
-    integral_sub hi3 (hΦ hΔu), h1, h2] at hG
+  rw [hkey, integral_sub (hΦ hU.continuous_laplacian.continuousOn)
+    (hΦ ((hu.continuousOn_laplacian hO).mono hΩO)), h1, h2] at hG
   linarith
 
 /-- `g ⟪∇f, ν⟫` is integrable on the sphere `∂B(x₀,R)`, `ν(x) = (x − x₀)/R`, for `g` continuous on

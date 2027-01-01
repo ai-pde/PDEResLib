@@ -72,27 +72,20 @@ open set `Ω`. -/
 theorem denseRange_testFunction_toLp_two [CompleteSpace H] (ν : Measure E) [IsFiniteMeasure ν]
     (hν : ν (Ω : Set E)ᶜ = 0) : DenseRange (testToL2 ν Ω H) := by
   have hres : ν.restrict Ω = ν := Measure.restrict_eq_self_of_ae_mem (mem_ae_iff.2 hν)
-  have h : (LinearMap.range (testToL2 ν Ω H)).topologicalClosure = ⊤ := by
-    rw [Submodule.topologicalClosure_eq_top_iff, Submodule.eq_bot_iff]
-    intro g hg
-    have hgi : Integrable g ν := (Lp.memLp g).integrable one_le_two
-    have h0 : ∫⁻ x in Ω, ‖g x‖ₑ ∂ν ≤ 0 := by
-      refine lintegral_eNorm_le_of_forall_testFunction (hgi.locallyIntegrable.locallyIntegrableOn _)
-        fun Φ _ ↦ ?_
-      have h1 := (Submodule.mem_orthogonal' _ _).1 hg _ (LinearMap.mem_range_self _ Φ)
-      have h2 : ∫ x in Ω, ⟪g x, Φ x⟫ ∂ν = 0 := by
-        rw [hres, ← h1]
-        refine integral_congr_ae ?_
-        filter_upwards [coeFn_testToL2 ν Φ] with x hx
-        rw [hx]
-      rw [h2, ENNReal.ofReal_zero]
-    rw [hres, nonpos_iff_eq_zero, lintegral_eq_zero_iff' hgi.aestronglyMeasurable.eNorm] at h0
-    refine (Lp.eq_zero_iff_ae_eq_zero).2 ?_
-    filter_upwards [h0] with x hx
-    simpa using hx
-  have h' := congrArg (fun S : Submodule ℝ (Lp H 2 ν) ↦ (S : Set (Lp H 2 ν))) h
-  rw [DenseRange, dense_iff_closure_eq]
-  simpa only [Submodule.topologicalClosure_coe, LinearMap.coe_range, Submodule.top_coe] using h'
+  rw [DenseRange, ← LinearMap.coe_range, Submodule.dense_iff_topologicalClosure_eq_top,
+    Submodule.topologicalClosure_eq_top_iff, Submodule.eq_bot_iff]
+  intro g hg
+  have hgi : Integrable g ν := (Lp.memLp g).integrable one_le_two
+  have h0 : ∫⁻ x in Ω, ‖g x‖ₑ ∂ν ≤ 0 := by
+    refine lintegral_eNorm_le_of_forall_testFunction (hgi.locallyIntegrable.locallyIntegrableOn _)
+      fun Φ _ ↦ ?_
+    have h1 := (Submodule.mem_orthogonal' _ _).1 hg _ (LinearMap.mem_range_self _ Φ)
+    have h2 : ∫ x in Ω, ⟪g x, Φ x⟫ ∂ν = 0 := by
+      rw [hres, ← h1]
+      exact integral_congr_ae ((coeFn_testToL2 ν Φ).mono fun x hx ↦ by simp only [hx])
+    rw [h2, ENNReal.ofReal_zero]
+  rw [hres, nonpos_iff_eq_zero, lintegral_eq_zero_iff' hgi.aestronglyMeasurable.eNorm] at h0
+  exact (Lp.eq_zero_iff_ae_eq_zero).2 (h0.mono fun x hx ↦ by simpa using hx)
 
 /-! ### Functionals given by a density -/
 

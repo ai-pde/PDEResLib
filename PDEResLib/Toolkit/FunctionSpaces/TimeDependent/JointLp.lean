@@ -153,39 +153,31 @@ variable [PseudoMetricSpace T] [PseudoMetricSpace Y] [OpensMeasurableSpace Y]
 on compact sets, `t ↦ [f (t, ·)]` is continuous with values in `Lᵖ(ν)`, `1 ≤ p ≤ ∞`. -/
 theorem continuous_sectionLp_of_hasCompactSupport [Fact (1 ≤ p)] (hf : Continuous f)
     (hfc : HasCompactSupport f) : Continuous (sectionLp p ν f) := by
-  refine Metric.continuous_iff.2 fun t ε hε ↦ ?_
+  refine EMetric.continuous_iff.2 fun t ε hε ↦ ?_
   set K := Prod.snd '' tsupport f
   have hK : ν K ≠ ∞ := (hfc.image continuous_snd).measure_lt_top.ne
-  set M : ℝ := (ν K).toReal ^ p.toReal⁻¹ + 1
-  have hM : 0 < M := by positivity
+  obtain ⟨η, hη, hηε⟩ := ENNReal.exists_nnreal_pos_mul_lt
+    (ENNReal.rpow_ne_top_of_nonneg (by positivity : 0 ≤ p.toReal⁻¹) hK) hε.ne'
   obtain ⟨δ, hδ, hδf⟩ := Metric.uniformContinuous_iff.1
-    (hfc.uniformContinuous_of_continuous hf) (ε / M) (div_pos hε hM)
-  refine ⟨δ, hδ, fun t' ht' ↦ ?_⟩
+    (hfc.uniformContinuous_of_continuous hf) η hη
+  refine ⟨ENNReal.ofReal δ, ENNReal.ofReal_pos.2 hδ, fun t' ht' ↦ ?_⟩
   have h0 : ∀ s y, y ∉ K → f (s, y) = 0 := fun s y hy ↦ by
     by_contra h
     exact hy ⟨(s, y), subset_tsupport _ h, rfl⟩
-  rw [sectionLp_of_memLp (memLp_prodMk_left_of_hasCompactSupport hf hfc t'),
-    sectionLp_of_memLp (memLp_prodMk_left_of_hasCompactSupport hf hfc t), dist_eq_norm,
-    ← MemLp.toLp_sub, Lp.norm_toLp]
-  have hsupp : (Function.support fun y ↦ f (t', y) - f (t, y)) ⊆ K := fun y hy ↦ by
+  have hm := ((memLp_prodMk_left_of_hasCompactSupport (p := p) (ν := ν) hf hfc t').sub
+    (memLp_prodMk_left_of_hasCompactSupport (p := p) hf hfc t)).aestronglyMeasurable
+  have hsupp : (Function.support ((fun y ↦ f (t', y)) - fun y ↦ f (t, y))) ⊆ K := fun y hy ↦ by
     by_contra h
-    exact hy (by simp only [h0 t' y h, h0 t y h, sub_zero])
-  have hb : ∀ᵐ y ∂(ν.restrict K), ‖f (t', y) - f (t, y)‖ ≤ ε / M := ae_of_all _ fun y ↦ by
+    exact hy (by simp [h0 t' y h, h0 t y h])
+  have hb : ∀ y, ‖f (t', y) - f (t, y)‖ ≤ η := fun y ↦ by
     have hd : dist (t', y) (t, y) < δ := by
-      rw [Prod.dist_eq, dist_self]
-      exact max_lt ht' hδ
+      simpa [Prod.dist_eq, hδ] using (edist_lt_ofReal.1 ht')
     exact (dist_eq_norm (f (t', y)) _ ▸ hδf hd).le
-  have hm : AEStronglyMeasurable (fun y ↦ f (t', y) - f (t, y)) ν :=
-    ((memLp_prodMk_left_of_hasCompactSupport (p := p) hf hfc t').sub
-      (memLp_prodMk_left_of_hasCompactSupport (p := p) hf hfc t)).aestronglyMeasurable
-  have h1 := eLpNorm_le_of_ae_bound (p := p) hm.restrict hb
-  rw [eLpNorm_restrict_eq_of_support_subset hm hsupp, Measure.restrict_apply_univ] at h1
-  have hlt : (ν K) ^ p.toReal⁻¹ * ENNReal.ofReal (ε / M) ≠ ∞ :=
-    ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by positivity) hK) ENNReal.ofReal_ne_top
-  refine (ENNReal.toReal_mono hlt h1).trans_lt ?_
-  rw [ENNReal.toReal_mul, ← ENNReal.toReal_rpow, ENNReal.toReal_ofReal (div_pos hε hM).le,
-    mul_div_assoc', div_lt_iff₀ hM]
-  linarith
+  rw [sectionLp_of_memLp (memLp_prodMk_left_of_hasCompactSupport hf hfc t'),
+    sectionLp_of_memLp (memLp_prodMk_left_of_hasCompactSupport hf hfc t), Lp.edist_toLp_toLp,
+    ← eLpNorm_restrict_eq_of_support_subset hm hsupp]
+  refine (eLpNorm_le_of_ae_bound hm.restrict (ae_of_all _ hb)).trans_lt ?_
+  rwa [Measure.restrict_apply_univ, mul_comm, ENNReal.ofReal_coe_nnreal]
 
 end Continuity
 
@@ -216,8 +208,7 @@ theorem ae_memLp_prodMk_left (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p
   filter_upwards [hf.aestronglyMeasurable.prodMk_left,
     ae_lt_top' (hf.aestronglyMeasurable.eNorm.pow_const _).lintegral_prod_right' hint.ne] with t ht
     hlt
-  exact (memLp_iff_eLpNorm_of_ne_zero hp0).2
-    ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp ht).2 hlt)
+  exact (memLp_iff_lintegral_rpow_eNorm_lt_top hp0 hp ht).2 hlt
 
 /-- If `p ≠ ∞` and `f` belongs to $L^{p}$ with respect to `μ.prod ν`, then for almost every `t`
 with respect to `μ`, `sectionLp p ν f t` agrees with the map `fun y ↦ f (t, y)` almost everywhere
@@ -253,9 +244,7 @@ theorem stronglyMeasurable_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : S
     have hm₀ : AEStronglyMeasurable (fun y ↦ f (t, y)) ν :=
       (hf.comp_measurable measurable_prodMk_left).aestronglyMeasurable
     by_cases ht : t ∈ S
-    · have hmem : MemLp (fun y ↦ f (t, y)) p ν :=
-        (memLp_iff_eLpNorm_of_ne_zero hp0).2
-          ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp hm₀).2 ht)
+    · have hmem := (memLp_iff_lintegral_rpow_eNorm_lt_top hp0 hp hm₀).2 ht
       have hm' : AEStronglyMeasurable (fun y ↦ f (t, y) - hx.mk x y) ν :=
         hm₀.sub hx.stronglyMeasurable_mk.aestronglyMeasurable
       rw [piecewise_eq_of_mem _ _ _ ht, sectionLp_of_memLp hmem, Lp.dist_def,
@@ -263,9 +252,8 @@ theorem stronglyMeasurable_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : S
       refine congrArg ENNReal.toReal (eLpNorm_congr_ae ?_)
       filter_upwards [hmem.coeFn_toLp, hx.ae_eq_mk] with y h1 h2
       simp [h1, h2]
-    · have hmem : ¬MemLp (fun y ↦ f (t, y)) p ν := fun h ↦
-        ht ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp hm₀).1 h.eLpNorm_lt_top)
-      rw [piecewise_eq_of_notMem _ _ _ ht, sectionLp_of_not_memLp hmem, dist_zero_left]
+    · rw [piecewise_eq_of_notMem _ _ _ ht, sectionLp_of_not_memLp
+        (mt (memLp_iff_lintegral_rpow_eNorm_lt_top hp0 hp hm₀).1 ht), dist_zero_left]
   rw [heq]
   exact Measurable.piecewise (measurableSet_lt hm measurable_const)
     (hd.pow_const _).ennreal_toReal measurable_const
@@ -387,8 +375,8 @@ private theorem lpCurry_surjective (hp : p ≠ ∞) :
           s.indicator fun _ ↦ ∫⁻ y, ‖(c : Y → E) y‖ₑ ^ p.toReal ∂ν := by
         ext t; by_cases ht : t ∈ s <;> simp [f, ht, ENNReal.zero_rpow_of_pos hpr]
       rw [this, lintegral_indicator_const hs]
-      exact ENNReal.mul_lt_top (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp
-        (Lp.memLp c).eLpNorm_lt_top) hμs
+      exact ENNReal.mul_lt_top ((memLp_iff_lintegral_rpow_eNorm_lt_top hp0 hp
+        (Lp.aestronglyMeasurable c)).1 (Lp.memLp c)) hμs
     refine ⟨hf.toLp f, ?_⟩
     rw [Lp.simpleFunc.coe_indicatorConst]
     refine eq_of_ae_ae_eq ?_
@@ -506,50 +494,39 @@ theorem exists_stronglyMeasurable_forall_ae_eq {T Y E : Type*} [MeasurableSpace 
   borelize E
   rcases isEmpty_or_nonempty T with hT | hT
   · exact ⟨0, stronglyMeasurable_zero, fun t ↦ (hT.false t).elim⟩
-  obtain ⟨c, hc, hd⟩ := hF.isSeparable_range
-  have hcne : c.Nonempty := by
-    obtain ⟨t⟩ := hT
-    exact closure_nonempty_iff.1 ⟨_, hd (mem_range_self t)⟩
-  obtain ⟨e, rfl⟩ := hc.exists_eq_range hcne
-  have hex (k : ℕ) (t : T) : ∃ i, dist (F t) (e i) < (1 / 2 : ℝ) ^ k := by
-    obtain ⟨_, ⟨i, rfl⟩, hi⟩ := Metric.mem_closure_iff.1 (hd (mem_range_self t))
-      ((1 / 2 : ℝ) ^ k) (by positivity)
-    exact ⟨i, hi⟩
+  have := hF.isSeparable_range.separableSpace
+  obtain ⟨e, he⟩ := TopologicalSpace.exists_dense_seq (range F)
+  have hex (k : ℕ) (t : T) : ∃ i, dist (F t) (e i) < (1 / 2 : ℝ) ^ k :=
+    he.exists_dist_lt ⟨F t, mem_range_self t⟩ (by positivity)
   classical
   set idx : ℕ → T → ℕ := fun k t ↦ Nat.find (hex k t)
   have hidx (k : ℕ) : Measurable (idx k) := measurable_find (hex k) fun i ↦
     measurableSet_lt (hF.dist stronglyMeasurable_const).measurable measurable_const
   have hdist (k : ℕ) (t : T) : dist (F t) (e (idx k t)) < (1 / 2 : ℝ) ^ k := Nat.find_spec (hex k t)
-  set g : ℕ → T × Y → E := fun k z ↦ e (idx k z.1) z.2
+  set g : ℕ → T × Y → E := fun k z ↦ (e (idx k z.1) : Lp E p ν) z.2
   have hg (k : ℕ) : StronglyMeasurable (g k) := by
-    have h1 : Measurable fun q : ℕ × Y ↦ (e q.1 : Y → E) q.2 :=
-      measurable_from_prod_countable_right fun i ↦ (Lp.stronglyMeasurable (e i)).measurable
+    have h1 : Measurable fun q : ℕ × Y ↦ (e q.1 : Lp E p ν) q.2 :=
+      measurable_from_prod_countable_right fun i ↦ (Lp.stronglyMeasurable (e i).val).measurable
     exact (h1.comp (((hidx k).comp measurable_fst).prodMk measurable_snd)).stronglyMeasurable
-  have hnorm (k : ℕ) (t : T) :
-      eLpNorm ((fun y ↦ g k (t, y)) - (F t : Y → E)) p ν = ENNReal.ofReal (dist (F t) (e (idx k
-      t))) := by
-    rw [dist_comm, ← edist_dist, Lp.edist_def]
+
   refine ⟨fun z ↦ limUnder atTop fun k ↦ g k z, .limUnder hg, fun t ↦ ?_⟩
   have hm (k : ℕ) : AEStronglyMeasurable (fun y ↦ g k (t, y)) ν :=
     ((hg k).comp_measurable measurable_prodMk_left).aestronglyMeasurable
-  have h0 : Tendsto (fun k ↦ eLpNorm ((fun y ↦ g k (t, y)) - (F t : Y → E)) p ν) atTop (𝓝 0) := by
-    simp only [hnorm]
-    refine ENNReal.tendsto_ofReal (squeeze_zero (fun _ ↦ dist_nonneg) (fun k ↦ (hdist k t).le) ?_)
-    exact tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+  have h0 := (Lp.tendsto_Lp_iff_tendsto_eLpNorm' (fun k ↦ (e (idx k t) : Lp E p ν)) (F t)).1
+    (tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ ↦ dist_nonneg)
+      (fun k ↦ (dist_comm _ _).trans_le (hdist k t).le)
+        (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num))))
   have h1 : ∀ᵐ y ∂ν, ∃ l : E, Tendsto (fun k ↦ g k (t, y)) atTop (𝓝 l) := by
     refine Lp.ae_tendsto_of_cauchy_eLpNorm (p := p) hm Fact.out
       (B := fun k ↦ ENNReal.ofReal (2 * (1 / 2 : ℝ) ^ k)) ?_ fun N n m hn hm' ↦ ?_
     · rw [← ENNReal.ofReal_tsum_of_nonneg (fun k ↦ by positivity)
         ((summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left 2)]
       exact ENNReal.ofReal_ne_top
-    · have h2 : eLpNorm ((fun y ↦ g n (t, y)) - fun y ↦ g m (t, y)) p ν =
-          ENNReal.ofReal (dist (e (idx n t)) (e (idx m t))) := by
-        rw [← edist_dist, Lp.edist_def]
-      rw [h2]
-      refine (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 ?_
+    · refine ((Lp.edist_def (e (idx n t)).val (e (idx m t)).val).symm.trans
+        (edist_dist _ _)).trans_lt ((ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 ?_)
       have h3 (j : ℕ) (hj : N ≤ j) : (1 / 2 : ℝ) ^ j ≤ (1 / 2) ^ N :=
         pow_le_pow_of_le_one (by norm_num) (by norm_num) hj
-      linarith [dist_triangle_left (e (idx n t)) (e (idx m t)) (F t), hdist n t, hdist m t,
+      linarith [dist_triangle_left (e (idx n t)).val (e (idx m t)).val (F t), hdist n t, hdist m t,
         h3 n hn, h3 m hm']
   exact LpCauchyLimit.ae_eq_of_tendsto_eLpNorm_of_tendsto_ae (zero_lt_one.trans_le Fact.out).ne' h0
     (h1.mono fun y hy ↦ tendsto_nhds_limUnder hy)

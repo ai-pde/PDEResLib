@@ -217,20 +217,18 @@ theorem GraphChart.memWkp_babichPiece {k n : ℕ} (hg : ContDiff ℝ k c.g) (hn 
     {p : ℝ≥0∞} (hp : 1 ≤ p) {f : E → F} (hf : MemWkp μ (Ω ⊓ c.openCylinder) p n f) :
     MemWkp μ c.openCylinder p n (c.babichPiece k f) := by
   have hgn : ContDiff ℝ n c.g := hg.of_le (by exact_mod_cast hn)
-  have hSm := measurePreserving_shearAlong c.ℓ c.hv μ (g := c.g) (c := 0)
-    c.continuous_g.measurable
-  have hS'm := measurePreserving_shearAlong_symm c.ℓ c.hv μ (g := c.g) (c := 0)
-    c.continuous_g.measurable
+  have hgm := c.continuous_g.measurable
   have h₁ : MemWkp μ (c.flatCylinder ⊓ openHalfSpace c.ℓ) p n
       (f ∘ (shearAlong c.ℓ c.hv c.g 0).symm) :=
     hf.comp_contDiff_of_isBounded (contDiff_shearAlong_symm c.hv hgn 0)
       ((isBounded_graphCylinder_zero c.hv _ _ _).subset inter_subset_left)
-      c.mapsTo_shearAlong_symm ENNReal.one_ne_top (map_restrict_le_one_smul hS'm)
+      c.mapsTo_shearAlong_symm ENNReal.one_ne_top
+      (map_restrict_le_one_smul (measurePreserving_shearAlong_symm c.ℓ c.hv μ hgm))
   have h₂ := h₁.babichExtension c.hv hn
     (fun j ↦ c.mapsTo_flatScale (babichScale_pos j) (babichScale_le_one j)) hp
-  exact h₂.comp_contDiff_of_isBounded (contDiff_shearAlong c.hv hgn 0)
-    (c.isBounded_cylinder _ _) c.mapsTo_shearAlong ENNReal.one_ne_top
-    (map_restrict_le_one_smul hSm)
+  exact h₂.comp_contDiff_of_isBounded
+    (contDiff_shearAlong c.hv hgn 0) (c.isBounded_cylinder _ _) c.mapsTo_shearAlong
+    ENNReal.one_ne_top (map_restrict_le_one_smul (measurePreserving_shearAlong c.ℓ c.hv μ hgm))
 
 omit [CompleteSpace F] in
 /-- **`Lᵖ` bound for the chart piece** (`1 ≤ p`):
@@ -363,16 +361,12 @@ theorem GraphAtlas.eLpNorm_babichExtension_le (A : GraphAtlas R (Ω : Set E)) (k
 /-- **The higher-order extension respects equality a.e. on `Ω`**. -/
 theorem GraphAtlas.babichExtension_ae_eq (A : GraphAtlas R (Ω : Set E)) (k : ℕ) {f g : E → F}
     (h : f =ᵐ[μ.restrict Ω] g) : A.babichExtension F k f =ᵐ[μ] A.babichExtension F k g := by
-  have h0 : f - g =ᵐ[μ.restrict Ω] 0 := by
-    filter_upwards [h] with x hx
-    rw [Pi.sub_apply, hx, sub_self, Pi.zero_apply]
-  have hm : AEStronglyMeasurable (f - g) (μ.restrict Ω) :=
-    aestronglyMeasurable_zero.congr h0.symm
-  obtain ⟨h₁, h₂⟩ := A.eLpNorm_babichExtension_le k le_rfl hm
+  have h0 : f - g =ᵐ[μ.restrict Ω] 0 := eventuallyEq_iff_sub.1 h
+  obtain ⟨h₁, h₂⟩ := A.eLpNorm_babichExtension_le k le_rfl
+    (aestronglyMeasurable_zero.congr h0.symm)
   rw [eLpNorm_congr_ae h0, eLpNorm_zero, mul_zero, nonpos_iff_eq_zero,
     eLpNorm_eq_zero_iff one_ne_zero, map_sub] at h₂
-  filter_upwards [h₂] with x hx
-  simpa [Pi.sub_apply, Pi.zero_apply, sub_eq_zero] using hx
+  exact eventuallyEq_iff_sub.2 h₂
 
 variable [CompleteSpace F]
 

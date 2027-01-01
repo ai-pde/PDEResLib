@@ -133,20 +133,6 @@ theorem sum_multiIndexOf (s : Fin j → Fin n) : ∑ i, multiIndexOf s i = j := 
   simpa [multiIndexOf] using (card_eq_sum_card_fiberwise (s := univ) (t := univ) (f := s)
     fun m _ ↦ mem_univ (s m)).symm
 
-/-- Lowering and raising the `i`-th entry of a multi-index gives it back when `α i ≠ 0`. -/
-private theorem sub_single_add_single {α : Fin n → ℕ} {i : Fin n} (hi : α i ≠ 0) :
-    α - Pi.single i 1 + Pi.single i 1 = α := by
-  funext i'
-  by_cases h : i' = i
-  · subst h; simp; omega
-  · simp [h]
-
-/-- Lowering a nonzero entry of a multi-index lowers its order by one. -/
-private theorem sum_sub_single_add_one {α : Fin n → ℕ} {i : Fin n} (hi : α i ≠ 0) :
-    ∑ m, (α - Pi.single i 1 : Fin n → ℕ) m + 1 = ∑ m, α m := by
-  conv_rhs => rw [← sub_single_add_single hi]
-  simp [sum_add_distrib]
-
 omit [CompleteSpace F] in
 /-- The multi-index of `l.get` (up to a reindexing of `Fin`) counts the occurrences in `l`. -/
 private theorem multiIndexOf_get_cast (l : List (Fin n)) (h : j = l.length) (i : Fin n) :
@@ -182,67 +168,26 @@ theorem exists_perm_of_multiIndexOf_eq {s t : Fin j → Fin n}
       exact (congrFun h c).symm)
   exact ⟨Equiv.ofFiberEquiv e, funext fun a ↦ (Equiv.ofFiberEquiv_map e a).symm⟩
 
-/-- Pascal's rule for multinomial coefficients:
-`|α|!/α! = Σ_{i, αᵢ ≠ 0} (|α| - 1)!/(α - eᵢ)!`. -/
-private theorem multinomial_eq_sum (α : Fin n → ℕ) (hα : ∑ i, α i = j + 1) :
-    Nat.multinomial univ α =
-      ∑ i, if α i = 0 then 0 else Nat.multinomial univ (α - Pi.single i 1) := by
-  classical
-  set P : (Fin n → ℕ) → ℕ := fun β ↦ ∏ i, (β i).factorial
-  have hspec : ∀ β, P β * Nat.multinomial univ β = (∑ i, β i).factorial := fun β ↦
-    Nat.multinomial_spec _ _
-  have hPi : ∀ i, α i ≠ 0 → P α = α i * P (α - Pi.single i 1) := by
-    intro i hi
-    simp only [P]
-    rw [Fintype.prod_eq_mul_prod_compl i, Fintype.prod_eq_mul_prod_compl i, ← mul_assoc]
-    congr 1
-    · simp [Nat.mul_factorial_pred hi]
-    · refine prod_congr rfl fun m hm ↦ ?_
-      rw [mem_compl, mem_singleton] at hm
-      simp [hm]
-  have hP : 0 < P α := prod_pos fun i _ ↦ Nat.factorial_pos (α i)
-  refine Nat.eq_of_mul_eq_mul_left hP ?_
-  rw [hspec, hα, mul_sum]
-  calc (j + 1).factorial = ∑ i, α i * j.factorial := by
-        rw [← sum_mul, hα, Nat.factorial_succ]
-    _ = _ := by
-        refine sum_congr rfl fun i _ ↦ ?_
-        split_ifs with hi
-        · simp [hi]
-        · have := sum_sub_single_add_one hi
-          rw [hPi i hi, mul_assoc, hspec,
-            show ∑ m, (α - Pi.single i 1 : Fin n → ℕ) m = j by omega]
-
 /-- The number of tuples `s : Fin j → Fin n` with multi-index `α` (`|α| = j`) is the multinomial
 coefficient `j!/α!`. -/
 theorem card_multiIndexOf_eq (α : Fin n → ℕ) (hα : ∑ i, α i = j) :
     #{s : Fin j → Fin n | multiIndexOf s = α} = Nat.multinomial univ α := by
-  classical
-  induction j generalizing α with
-  | zero =>
-    obtain rfl : α = 0 := funext fun i ↦ sum_eq_zero_iff.1 hα i (mem_univ i)
-    have h1 := Nat.multinomial_spec (univ : Finset (Fin n)) (0 : Fin n → ℕ)
-    simp only [Pi.zero_apply, Nat.factorial_zero, prod_const_one, one_mul, sum_const_zero] at h1
-    rw [h1, filter_true_of_mem fun s _ ↦ multiIndexOf_of_fin_zero s]
-    simp
-  | succ j ih =>
-    rw [multinomial_eq_sum α hα, card_filter,
-      ← (Fin.consEquiv fun _ : Fin (j + 1) ↦ Fin n).sum_comp, Fintype.sum_prod_type]
-    refine sum_congr rfl fun i _ ↦ ?_
-    simp only [show ∀ y : Fin j → Fin n, (Fin.consEquiv fun _ : Fin (j + 1) ↦ Fin n) (i, y) =
-      Fin.cons i y from fun y ↦ rfl, multiIndexOf_cons]
-    split_ifs with hi
-    · refine sum_eq_zero fun t _ ↦ ite_eq_right fun h ↦ ?_
-      have := congrFun h i
-      simp [hi] at this
-    · have := sum_sub_single_add_one hi
-      rw [← ih _ (by omega), card_filter]
-      refine sum_congr rfl fun t _ ↦ ?_
-      congr 1
-      refine propext ⟨fun h ↦ ?_, fun h ↦ by rw [h, sub_single_add_single hi]⟩
-      rw [← h]
-      funext m
-      simp
+  let f : Fin n → AddMonoidAlgebra ℕ (Fin n → ℕ) := fun i ↦ .single (Pi.single i 1) 1
+  have h1 (s : Fin j → Fin n) : ∏ m, f (s m) = .single (multiIndexOf s) 1 := by
+    simp only [f, AddMonoidAlgebra.prod_single, prod_const_one]
+    congr 1
+    ext i
+    simp [multiIndexOf_apply, Finset.sum_apply, Pi.single_apply, eq_comm]
+  have h2 (β : Fin n → ℕ) : ∏ i, f i ^ β i = .single β 1 := by
+    simp only [f, AddMonoidAlgebra.single_pow, AddMonoidAlgebra.prod_single, prod_const_one,
+      one_pow]
+    congr 1
+    ext i
+    simp [Finset.sum_apply, Pi.single_apply]
+  have h := congrArg (fun x ↦ x.coeff α) ((Fintype.sum_pow f j).symm.trans
+    (sum_pow_eq_sum_piAntidiag univ f j))
+  simpa [h1, h2, AddMonoidAlgebra.coeff_sum, Finsupp.single_apply, ← nsmul_eq_mul, hα,
+    @eq_comm _ α] using h
 
 /-- Sums over `j`-tuples of a function of the multi-index: `Σ_s f (α(s)) = Σ_{|α| = j} (j!/α!) f α`.
 -/
@@ -269,17 +214,13 @@ variable {n : ℕ}
 theorem _root_.ContinuousLinearMap.norm_le_sum_norm_single
     (A : EuclideanSpace ℝ (Fin n) →L[ℝ] F) : ‖A‖ ≤ ∑ i, ‖A (EuclideanSpace.single i 1)‖ := by
   refine A.opNorm_le_bound (sum_nonneg fun _ _ ↦ norm_nonneg _) fun v ↦ ?_
-  have hv : v = ∑ i, v i • EuclideanSpace.single i (1 : ℝ) := by
-    simpa using ((EuclideanSpace.basisFun (Fin n) ℝ).sum_repr v).symm
-  calc ‖A v‖ = ‖∑ i, v i • A (EuclideanSpace.single i 1)‖ := by
-        conv_lhs => rw [hv]
-        simp only [map_sum, map_smul]
-    _ ≤ ∑ i, ‖v i • A (EuclideanSpace.single i 1)‖ := norm_sum_le _ _
-    _ ≤ ∑ i, ‖A (EuclideanSpace.single i 1)‖ * ‖v‖ := sum_le_sum fun i _ ↦ by
-        rw [norm_smul, mul_comm]
-        gcongr
-        exact PiLp.norm_apply_le v i
-    _ = (∑ i, ‖A (EuclideanSpace.single i 1)‖) * ‖v‖ := (sum_mul _ _ _).symm
+  have hv := congrArg A ((EuclideanSpace.basisFun (Fin n) ℝ).sum_repr v)
+  simp only [map_sum, map_smul, EuclideanSpace.basisFun_repr, EuclideanSpace.basisFun_apply] at hv
+  rw [← hv, sum_mul]
+  refine norm_sum_le_of_le _ fun i _ ↦ ?_
+  rw [norm_smul, mul_comm]
+  gcongr
+  exact PiLp.norm_apply_le v i
 
 /-- `‖A‖ ≤ Σᵢ ‖A eᵢ‖` for a `1`-multilinear map `A` on `ℝⁿ`. -/
 theorem norm_le_sum_norm_apply_single_fin_one (A : EuclideanSpace ℝ (Fin n) [×1]→L[ℝ] F) :

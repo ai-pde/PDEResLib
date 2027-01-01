@@ -2,6 +2,7 @@ import Mathlib.Topology.MetricSpace.Snowflaking
 import Mathlib.MeasureTheory.Measure.Support
 import Mathlib.Topology.MetricSpace.Snowflaking
 import Mathlib.Topology.MetricSpace.HolderNorm
+import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderExtension
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Seminorm
 
 /-!
@@ -231,37 +232,9 @@ values in a complete space, agrees on `S` with a function which is `HolderOnWith
 `closure S`. -/
 theorem exists_holderOnWith_closure_eqOn [CompleteSpace Y] {f : X → Y} {S : Set X} (hr : 0 < r)
     (hf : HolderOnWith C r f S) :
-    ∃ f' : X → Y, EqOn f' f S ∧ HolderOnWith C r f' (closure S) := by
-  classical
-  have hT : ∀ x ∈ closure S, ∃ y, Tendsto f (𝓝[S] x) (𝓝 y) := by
-    intro x hx
-    have := mem_closure_iff_nhdsWithin_neBot.1 hx
-    refine CompleteSpace.complete (f := map f (𝓝[S] x)) ⟨inferInstance, ?_⟩
-    rw [prod_map_map_eq]
-    exact (hf.uniformContinuousOn hr).mono_left (le_inf (cauchy_nhds.mono nhdsWithin_le_nhds).2
-      (le_principal_iff.2 (prod_mem_prod self_mem_nhdsWithin self_mem_nhdsWithin)))
-  set f' : X → Y := fun x ↦ if x ∈ S then f x else extendFrom S f x
-  have hf'S : EqOn f' f S := fun x hx ↦ ite_eq_left hx
-  have hlim : ∀ x ∈ closure S, Tendsto f (𝓝[S] x) (𝓝 (f' x)) := by
-    intro x hx
-    by_cases hxS : x ∈ S
-    · rw [hf'S hxS]
-      exact hf.continuousOn hr x hxS
-    · simpa [f', hxS] using tendsto_extendFrom (hT x hx)
-  refine ⟨f', hf'S, holderOnWith_iff_dist_le.2 fun x hx y hy ↦ ?_⟩
-  have := mem_closure_iff_nhdsWithin_neBot.1 hx
-  have := mem_closure_iff_nhdsWithin_neBot.1 hy
-  have h₁ : Tendsto (fun q : X × X ↦ dist (f q.1) (f q.2)) (𝓝[S] x ×ˢ 𝓝[S] y)
-      (𝓝 (dist (f' x) (f' y))) :=
-    ((hlim x hx).comp tendsto_fst).dist ((hlim y hy).comp tendsto_snd)
-  have h₂ : Tendsto (fun q : X × X ↦ (C : ℝ) * dist q.1 q.2 ^ (r : ℝ)) (𝓝[S] x ×ˢ 𝓝[S] y)
-      (𝓝 (C * dist x y ^ (r : ℝ))) := by
-    refine Tendsto.const_mul _ (Tendsto.rpow_const ?_ (Or.inr r.val_nonneg))
-    exact (tendsto_fst.mono_right nhdsWithin_le_nhds).dist
-      (tendsto_snd.mono_right nhdsWithin_le_nhds)
-  exact le_of_tendsto_of_tendsto h₁ h₂ (Filter.mem_of_superset
-    (prod_mem_prod self_mem_nhdsWithin self_mem_nhdsWithin)
-    fun q hq ↦ (holderOnWith_iff_dist_le.1 hf) q.1 hq.1 q.2 hq.2)
+    ∃ f' : X → Y, EqOn f' f S ∧ HolderOnWith C r f' (closure S) :=
+  let ⟨g, hgf, hg, _⟩ := hf.exists_extension_closure hr
+  ⟨g, hgf, hg⟩
 
 omit [MeasurableSpace X] [HereditarilyLindelofSpace X] in
 /-- **Hölder extension** (real values, `0 < r ≤ 1`): a function which is `HolderOnWith C r` on a

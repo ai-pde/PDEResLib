@@ -330,32 +330,19 @@ theorem smul_resolvent_sub {lam : ℝ} (hlam : lam ≠ 0) (z : D) :
     lam • resolvent hA hR lam hlam z - z = resolvent hA hR lam hlam (A z) := by
   have h := resolvent_shift hA hR hlam z
   rw [map_sub, map_smul] at h
-  calc lam • resolvent hA hR lam hlam z - z
-      = lam • resolvent hA hR lam hlam z - (lam • resolvent hA hR lam hlam z
-          - resolvent hA hR lam hlam (A z)) := by rw [h]
-    _ = resolvent hA hR lam hlam (A z) := by abel
+  exact sub_eq_of_eq_add' (sub_eq_iff_eq_add.1 h)
 
 omit [CompleteSpace E] in
 /-- Resolvent identity: `(μ - λ) R λ R μ y = R λ y - R μ y`. -/
 theorem resolvent_identity {lam mu : ℝ} (hlam : lam ≠ 0) (hmu : mu ≠ 0) (y : E) :
     (mu - lam) • resolvent hA hR lam hlam (resolvent hA hR mu hmu y)
       = resolvent hA hR lam hlam y - resolvent hA hR mu hmu y := by
-  set u := resolventD hA hR mu hmu y with hu
-  set v := resolventD hA hR lam hlam y with hv
-  have hu' : mu • (u : E) - A u = y := shift_resolventD hA hR hmu y
-  have hv' : lam • (v : E) - A v = y := shift_resolventD hA hR hlam y
-  have key : lam • ((v - u : D) : E) - A (v - u) = (mu - lam) • (u : E) := by
-    rw [map_sub, Submodule.coe_sub, smul_sub, sub_smul]
-    have : lam • (v : E) - A v = mu • (u : E) - A u := hv'.trans hu'.symm
-    rw [sub_eq_iff_eq_add] at this
-    rw [this]; abel
-  have h2 := resolventD_eq hA hR hlam key
-  have h3 : resolvent hA hR lam hlam ((mu - lam) • (u : E)) = (v : E) - (u : E) := by
-    rw [resolvent_apply, h2, Submodule.coe_sub]
-  calc (mu - lam) • resolvent hA hR lam hlam (resolvent hA hR mu hmu y)
-      = resolvent hA hR lam hlam ((mu - lam) • (u : E)) := by rw [← map_smul]; rfl
-    _ = (v : E) - (u : E) := h3
-    _ = resolvent hA hR lam hlam y - resolvent hA hR mu hmu y := rfl
+  have h := resolvent_shift hA hR hlam (resolventD hA hR mu hmu y)
+  have h' : lam • (resolventD hA hR mu hmu y : E) - A (resolventD hA hR mu hmu y) =
+      y - (mu - lam) • resolvent hA hR mu hmu y := by
+    linear_combination (norm := (rw [resolvent_apply]; module)) shift_resolventD hA hR hmu y
+  rw [h', map_sub, map_smul, ← resolvent_apply] at h
+  exact sub_eq_iff_eq_add'.1 h ▸ (add_sub_cancel_right _ _).symm
 
 omit [CompleteSpace E] in
 /-- Resolvents commute. -/
@@ -364,10 +351,10 @@ theorem commute_resolvent {lam mu : ℝ} (hlam : lam ≠ 0) (hmu : mu ≠ 0) :
   rcases eq_or_ne lam mu with h | h
   · subst h; exact Commute.refl _
   · ext y
-    have hne : mu - lam ≠ 0 := sub_ne_zero.mpr (Ne.symm h)
-    refine smul_right_injective E hne ((resolvent_identity hA hR hlam hmu y).trans ?_)
-    change _ = (mu - lam) • resolvent hA hR mu hmu (resolvent hA hR lam hlam y)
-    rw [← neg_sub lam mu, neg_smul, resolvent_identity hA hR hmu hlam y, neg_sub]
+    refine smul_right_injective E (sub_ne_zero.mpr (Ne.symm h)) ?_
+    simp only [mul_apply_eq_comp]
+    linear_combination (norm := module)
+      resolvent_identity hA hR hlam hmu y + resolvent_identity hA hR hmu hlam y
 
 omit [CompleteSpace E] in
 /-- `(R λ)* = -R (-λ)`: `⟪R λ y, w⟫ = -⟪y, R μ w⟫` when `μ = -λ`. -/

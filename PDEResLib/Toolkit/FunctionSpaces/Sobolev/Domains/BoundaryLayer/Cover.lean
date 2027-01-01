@@ -44,7 +44,7 @@ bands of depth `K δ`, with explicit `K` and range of `δ`.
   replace by the Meyers–Serrin theorem on `Ω`.
 -/
 
-open Set Metric Bornology
+open Set Filter Metric Bornology
 open scoped NNReal
 
 namespace PDEResLib
@@ -104,18 +104,12 @@ theorem norm_pos_of_apply_eq_one (hv : ℓ v = 1) : 0 < ‖ℓ‖ :=
 theorem abs_graphHeight_sub_le {L : ℝ≥0} (hg : LipschitzWith L g) (x y : E) :
     |(ℓ x - g (kerProjAlong ℓ hv x)) - (ℓ y - g (kerProjAlong ℓ hv y))| ≤
       (‖ℓ‖ + L * ‖kerProjAlong ℓ hv‖) * ‖x - y‖ := by
-  have h1 : |ℓ x - ℓ y| ≤ ‖ℓ‖ * ‖x - y‖ := by
-    rw [← map_sub, ← Real.norm_eq_abs]
-    exact ℓ.le_opNorm _
-  have h2 : |g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)| ≤
-      L * (‖kerProjAlong ℓ hv‖ * ‖x - y‖) := by
-    refine (hg.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ L.val_nonneg)
-    rw [dist_eq_norm, ← map_sub]
-    exact (kerProjAlong ℓ hv).le_opNorm _
-  calc |(ℓ x - g (kerProjAlong ℓ hv x)) - (ℓ y - g (kerProjAlong ℓ hv y))|
-      = |(ℓ x - ℓ y) - (g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y))| := by ring_nf
-    _ ≤ |ℓ x - ℓ y| + |g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)| := abs_sub _ _
-    _ ≤ _ := by nlinarith
+  have h1 : |ℓ x - ℓ y| ≤ ‖ℓ‖ * ‖x - y‖ := map_sub ℓ x y ▸ ℓ.le_opNorm _
+  have h2 := (hg.norm_sub_le (kerProjAlong ℓ hv x) (kerProjAlong ℓ hv y)).trans
+    (mul_le_mul_of_nonneg_left
+      (map_sub (kerProjAlong ℓ hv) x y ▸ (kerProjAlong ℓ hv).le_opNorm _) L.2)
+  rw [sub_sub_sub_comm, add_mul, mul_assoc]
+  exact (abs_sub _ _).trans (add_le_add h1 h2)
 
 /-- `‖π (x - z)‖ ≤ ‖π (y - z)‖ + ‖π‖ ‖x - y‖`. -/
 theorem norm_kerProjAlong_sub_le (x y z : E) :
@@ -260,33 +254,16 @@ theorem exists_local_band (hΩ : IsOpen Ω) {x₀ : E} (hx₀ : x₀ ∈ frontie
     (hx₀c : x₀ ∈ c.cylinder c.r c.h) :
     ∃ τ : ℝ, 0 < τ ∧ c.depthFactor * τ ≤ c.h ∧ ∀ δ ≤ τ, ∀ q ∈ frontier Ω, dist q x₀ < τ →
       ∀ x ∈ Ω, dist x q < δ → x ∈ c.band c.r 0 (c.depthFactor * δ) := by
-  set P := ‖kerProjAlong c.ℓ c.hv‖
-  set K : ℝ := (c.depthFactor : ℝ)
-  set a := ‖kerProjAlong c.ℓ c.hv (x₀ - c.center)‖
-  have hP : 0 ≤ P := (kerProjAlong c.ℓ c.hv).opNorm_nonneg
-  have hK : 0 < K := c.depthFactor_pos
-  have ha : a < c.r := hx₀c.1
-  have hgx₀ : c.g (kerProjAlong c.ℓ c.hv x₀) = c.ℓ x₀ := c.apply_eq_of_mem_frontier hx₀ hx₀c
-  set τ := min ((c.r - a) / (4 * (P + 1))) (c.h / (2 * K))
-  have hτ : 0 < τ := lt_min (div_pos (by linarith) (by positivity)) (by have := c.h_pos; positivity)
-  have hPτ : P * τ ≤ (c.r - a) / 4 := by
-    calc P * τ ≤ (P + 1) * ((c.r - a) / (4 * (P + 1))) :=
-          mul_le_mul (by linarith) (min_le_left _ _) hτ.le (by linarith)
-      _ = (c.r - a) / 4 := by field_simp
-  have hKτ : K * τ ≤ c.h / 2 := by
-    calc K * τ ≤ K * (c.h / (2 * K)) := mul_le_mul_of_nonneg_left (min_le_right _ _) hK.le
-      _ = c.h / 2 := by field_simp
-  refine ⟨τ, hτ, by linarith [c.h_pos], fun δ hδ q hq hqx₀ x hx hxq ↦ ?_⟩
-  -- `q` lies in the cylinder of radius `(a + r) / 2`
-  obtain ⟨h1, h2⟩ := norm_kerProjAlong_lt_and_abs_lt_of_dist_lt c.lipschitzWith_g hgx₀
-    (show ‖kerProjAlong c.ℓ c.hv (x₀ - c.center)‖ < a + (c.r - a) / 4 by linarith) hqx₀
-  rw [← coe_depthFactor] at h2
-  have hqc : q ∈ c.cylinder ((a + c.r) / 2) c.h := ⟨by linarith, by linarith [c.h_pos]⟩
-  refine c.mem_band_of_mem_frontier hΩ hq hqc ?_ le_rfl ?_ hx hxq
-  · have := mul_le_mul_of_nonneg_left hδ hP
-    linarith
-  · have := mul_le_mul_of_nonneg_left hδ hK.le
-    linarith [c.h_pos]
+  obtain ⟨ρ, hρ, hρr⟩ := exists_between hx₀c.1
+  obtain ⟨τ, ⟨h1, h2⟩, hτ⟩ :=
+    ((eventually_nhdsGT_zero_mul_lt ‖kerProjAlong c.ℓ c.hv‖ (half_pos (sub_pos.2 hρr))).and
+      (eventually_nhdsGT_zero_mul_lt c.depthFactor c.h_pos)).and self_mem_nhdsWithin |>.exists
+  refine ⟨τ, hτ, h2.le, fun δ hδ q hq hqx₀ x hx hxq ↦ ?_⟩
+  obtain ⟨hq1, hq2⟩ := norm_kerProjAlong_lt_and_abs_lt_of_dist_lt c.lipschitzWith_g
+    (c.apply_eq_of_mem_frontier hx₀ hx₀c) hρ hqx₀
+  refine c.mem_band_of_mem_frontier hΩ hq ⟨hq1, hq2.trans h2⟩ ?_ le_rfl ?_ hx hxq
+  · linarith [mul_le_mul_of_nonneg_left hδ (norm_nonneg (kerProjAlong c.ℓ c.hv))]
+  · exact (mul_le_mul_of_nonneg_left hδ c.depthFactor.2).trans h2.le
 
 end LipschitzChart
 

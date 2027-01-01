@@ -41,17 +41,12 @@ theorem proj_add (ψ : 𝓢(V, ℂ)) (k : ℤ) {f g : V → ℂ} (hf : Integrabl
 /-- `Sf ≤ ∑_k |P_k f|`: the `ℓ²` norm is at most the `ℓ¹` norm. -/
 theorem squareFunction_le_tsum_enorm (ψ : 𝓢(V, ℂ)) (f : V → ℂ) (x : V) :
     squareFunction ψ f x ≤ ∑' k : ℤ, ‖proj ψ k f x‖ₑ := by
-  rw [squareFunction]
-  have h : ∑' k : ℤ, ‖proj ψ k f x‖ₑ ^ 2 ≤ (∑' k : ℤ, ‖proj ψ k f x‖ₑ) ^ 2 := by
-    rw [pow_two, ← ENNReal.tsum_mul_right]
-    refine tsum_le_tsum fun k ↦ ?_
-    rw [pow_two]
-    gcongr
-    exact le_tsum (f := fun k : ℤ ↦ ‖proj ψ k f x‖ₑ) k
-  calc (∑' k : ℤ, ‖proj ψ k f x‖ₑ ^ 2) ^ (1 / 2 : ℝ)
-      ≤ ((∑' k : ℤ, ‖proj ψ k f x‖ₑ) ^ 2) ^ (1 / 2 : ℝ) := ENNReal.rpow_le_rpow h (by norm_num)
-    _ = ∑' k : ℤ, ‖proj ψ k f x‖ₑ := by
-        rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]; norm_num
+  rw [squareFunction, one_div, ENNReal.rpow_inv_le_iff two_pos, ENNReal.rpow_two, sq,
+    ← ENNReal.tsum_mul_right]
+  refine tsum_le_tsum fun k ↦ ?_
+  rw [sq]
+  gcongr
+  exact le_tsum (f := fun k : ℤ ↦ ‖proj ψ k f x‖ₑ) k
 
 /-- **Minkowski**: `S(g + b) ≤ Sg + Sb` pointwise, for integrable `g, b`. -/
 theorem squareFunction_le_add (ψ : 𝓢(V, ℂ)) {f g b : V → ℂ} (hfgb : ∀ x, f x = g x + b x)
@@ -83,19 +78,13 @@ theorem IsSmoothDecomposition.volume_lt_squareFunction_le {ψ : 𝓢(V, ℂ)}
         ENNReal.ofReal A * (∫⁻ x, ‖f x‖ₑ ^ 2) / ENNReal.ofReal l ^ 2 := by
   obtain ⟨A, hA0, hA⟩ := h.lintegral_squareFunction_sq_le
   refine ⟨A, hA0, fun f hf l hl ↦ ?_⟩
-  have hmeas : AEMeasurable (fun x ↦ squareFunction ψ f x ^ 2) volume :=
-    ((measurable_squareFunction ψ hf).pow_const 2).aemeasurable
   have hsub : {x | ENNReal.ofReal l < squareFunction ψ f x} ⊆
       {x | ENNReal.ofReal l ^ 2 ≤ squareFunction ψ f x ^ 2} := fun x hx ↦
     pow_le_pow_left₀ (a := ENNReal.ofReal l) zero_le (le_of_lt hx) 2
-  have hl0 : ENNReal.ofReal l ^ 2 ≠ 0 := pow_ne_zero 2 (ENNReal.ofReal_pos.mpr hl).ne'
-  have hlt : ENNReal.ofReal l ^ 2 ≠ ∞ := ENNReal.pow_ne_top ENNReal.ofReal_ne_top
-  calc volume {x | ENNReal.ofReal l < squareFunction ψ f x}
-      ≤ volume {x | ENNReal.ofReal l ^ 2 ≤ squareFunction ψ f x ^ 2} := measure_mono hsub
-    _ ≤ (∫⁻ x, squareFunction ψ f x ^ 2) / ENNReal.ofReal l ^ 2 :=
-        meas_ge_le_lintegral_div hmeas hl0 hlt
-    _ ≤ ENNReal.ofReal A * (∫⁻ x, ‖f x‖ₑ ^ 2) / ENNReal.ofReal l ^ 2 :=
-        ENNReal.div_le_div_right (hA f hf) _
+  exact (measure_mono hsub).trans ((meas_ge_le_lintegral_div
+    ((measurable_squareFunction ψ hf).pow_const 2).aemeasurable
+    (pow_ne_zero 2 (ENNReal.ofReal_pos.mpr hl).ne') (by finiteness)).trans
+      (ENNReal.div_le_div_right (hA f hf) _))
 
 end LittlewoodPaleySquare
 

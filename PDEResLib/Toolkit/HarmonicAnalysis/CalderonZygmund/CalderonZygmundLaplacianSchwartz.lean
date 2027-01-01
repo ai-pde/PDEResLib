@@ -155,20 +155,9 @@ theorem kernelBounds {η : ℝ → ℝ} (hη : IsProfile η) (i j : Fin n) :
         ‖𝓕⁻ (truncSymbol η i j ε) x‖ ≤ C / ‖x‖ ^ n ∧
           ‖fderiv ℝ (𝓕⁻ (truncSymbol η i j ε)) x‖ ≤ C / ‖x‖ ^ (n + 1) := by
   obtain ⟨A, hA⟩ := exists_isSymbolZero_truncSymbol hη i j (n + 2)
-  obtain ⟨C₁, hC₁⟩ :=
-    SymbolZeroKernel.exists_norm_fourierInv_le (V := EuclideanSpace ℝ (Fin n)) hη A
-  obtain ⟨C₂, hC₂⟩ :=
-    SymbolZeroKernel.exists_norm_fderiv_fourierInv_le (V := EuclideanSpace ℝ (Fin n)) hη A
-  simp only [finrank_euclideanSpace_fin] at hC₁ hC₂
-  refine ⟨max C₁ C₂, fun ε hε ↦ ?_⟩
-  have hd := contDiff_truncSymbol hη i j hε
-  have hs := hasCompactSupport_truncSymbol hη i j hε
-  refine ⟨SymbolZeroKernel.differentiable_fourierInv_of_hasCompactSupport hd.continuous hs,
-    fun x hx ↦ ?_⟩
-  have hx0 : 0 < ‖x‖ := norm_pos_iff.mpr hx
-  rw [le_div_iff₀' (by positivity), le_div_iff₀' (by positivity)]
-  exact ⟨(hC₁ _ hd hs ((hA ε hε).of_le (by omega)) x hx).trans (le_max_left _ _),
-    (hC₂ _ hd hs (hA ε hε) x hx).trans (le_max_right _ _)⟩
+  obtain ⟨C, hC⟩ := SymbolZeroKernel.exists_differentiable_and_norm_le_div hη A
+  exact ⟨C, fun ε hε ↦ hC _ (contDiff_truncSymbol hη i j hε)
+    (hasCompactSupport_truncSymbol hη i j hε) (hA ε hε)⟩
 
 /-! ### Hessian and Laplacian of Schwartz functions; multiplier identities -/
 

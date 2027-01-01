@@ -40,31 +40,9 @@ theorem ofIsometryGroup_generator {D : Submodule ℝ E} {A : D →ₗ[ℝ] E}
     {S : ℝ → E →L[ℝ] E} (hS : StoneTheorem.IsIsometryGroup S)
     (hgen : StoneTheorem.IsGeneratedBy S A) :
     (ofIsometryGroup hS).generator = ⟨D, A⟩ := by
-  set T := ofIsometryGroup hS
-  have hgenAt : ∀ z : D, T.HasGenAt z (A z) := fun z ↦ by
-    have hd := hgen.hasDerivAt 0 z
-    rw [hS.map_zero, hasDerivAt_iff_tendsto_slope] at hd
-    exact (hd.mono_left (nhdsWithin_mono _ (show Ioi (0 : ℝ) ⊆ {0}ᶜ from fun _ hh ↦ hh.ne'))).congr
-      fun h ↦ by simp [slope, T, ofIsometryGroup, hS.map_zero]
-  have hDsub : ∀ z : D, (z : E) ∈ T.generator.domain := fun z ↦
-    T.mem_domain_of_hasGenAt (hgenAt z)
-  have hGA : ∀ z : D, T.generator ⟨z, hDsub z⟩ = A z := fun z ↦
-    T.generator_eq_of_hasGenAt _ (hgenAt z)
-  have hdom : T.generator.domain = D := by
-    refine le_antisymm (fun x hx ↦ ?_) fun z hz ↦ hDsub ⟨z, hz⟩
-    obtain ⟨z, hz⟩ := hR 1 one_ne_zero ((1 : ℝ) • x - T.generator ⟨x, hx⟩)
-    set w : T.generator.domain := ⟨x, hx⟩ - ⟨z, hDsub z⟩
-    have hw0 : (1 : ℝ) • (w : E) - T.generator w = 0 := by
-      rw [LinearPMap.map_sub, hGA, Submodule.coe_sub, smul_sub,
-        show (1 : ℝ) • x - (1 : ℝ) • (z : E) - (T.generator ⟨x, hx⟩ - A z)
-          = ((1 : ℝ) • x - T.generator ⟨x, hx⟩) - ((1 : ℝ) • (z : E) - A z) by abel, hz,
-        sub_self]
-    have hw : (w : E) = 0 := by
-      have := T.resolvent_smul_sub_generator (ofIsometryGroup_isBound hS) zero_lt_one w
-      rw [hw0] at this
-      rw [← this]; simp [resolvent]
-    have hxz : x = z := sub_eq_zero.1 hw
-    rw [hxz]; exact z.property
-  exact LinearPMap.ext hdom fun ⦃x⦄ ⦃hf⦄ ⦃hg⦄ ↦ hGA ⟨x, hg⟩
+  refine generator_eq_of_forall_hasGenAt (ofIsometryGroup_isBound hS) zero_lt_one (fun z ↦ ?_)
+    (hR 1 one_ne_zero)
+  simpa [HasGenAt, ofIsometryGroup, hS.map_zero] using
+    (hgen.hasDerivAt 0 z).tendsto_slope_zero_right
 
 end C0Semigroup

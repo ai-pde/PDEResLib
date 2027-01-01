@@ -129,16 +129,13 @@ theorem tendsto_deriv_absApprox (t : ℝ) :
     Tendsto (fun n : ℕ ↦ deriv (absApprox (1 / ((n : ℝ) + 1))) t) atTop
       (𝓝 (Real.sign t)) := by
   simp only [fun n : ℕ ↦ (hasDerivAt_absApprox (Nat.one_div_pos_of_nat (n := n)).ne' t).deriv]
-  rcases lt_trichotomy t 0 with ht | rfl | ht
-  · have h := (tendsto_const_nhds (x := t)).div (tendsto_absApprox t) (abs_ne_zero.2 ht.ne)
-    rw [abs_of_neg ht, div_neg, div_self ht.ne] at h
-    rw [Real.sign_of_neg ht]
-    exact h
+  rcases eq_or_ne t 0 with rfl | ht
   · simp [Real.sign_zero]
-  · have h := (tendsto_const_nhds (x := t)).div (tendsto_absApprox t) (abs_ne_zero.2 ht.ne')
-    rw [abs_of_pos ht, div_self ht.ne'] at h
-    rw [Real.sign_of_pos ht]
-    exact h
+  have h : Tendsto (fun n : ℕ ↦ t / absApprox (1 / ((n : ℝ) + 1)) t) atTop (𝓝 (t / |t|)) :=
+    tendsto_const_nhds.div (tendsto_absApprox t) (abs_ne_zero.2 ht)
+  rcases ht.lt_or_gt with ht | ht
+  · simpa [Real.sign_of_neg ht, abs_of_neg ht, div_neg, div_self ht.ne] using h
+  · simpa [Real.sign_of_pos ht, abs_of_pos ht, div_self ht.ne'] using h
 
 /-- The derivative `t⁺ / √(t² + ε²)` of `PDEResLib.posApprox ε`. -/
 def posApproxDeriv (ε t : ℝ) : ℝ := max t 0 / absApprox ε t
@@ -621,15 +618,11 @@ theorem tsum_eLpNorm_weakFDeriv_dyadic_truncation_le (hu : MemWkp μ Ω 1 1 u)
     (tsum_indicator_dyadic_le hτ.le |u x| ‖weakFDeriv μ Ω u x‖ₑ)
   have hs : ‖(u x).sign‖ₑ ≤ 1 := by
     rcases lt_trichotomy (u x) 0 with h | h | h <;> simp [h, Real.sign_of_neg, Real.sign_of_pos]
-  rw [h1 k]
-  by_cases hk : τ * 2 ^ k < |u x| ∧ |u x| < 2 * (τ * 2 ^ k)
-  · rw [indicator_of_mem (show x ∈ {x | τ * 2 ^ k < |u x| ∧ |u x| < 2 * (τ * 2 ^ k)} from hk),
-      indicator_of_mem (show |u x| ∈ {s | τ * 2 ^ k < s ∧ s < 2 * (τ * 2 ^ k)} from hk), h2,
-      eNorm_smul]
+  simp only [h1 k, h2, indicator, mem_ofPred_eq]
+  split_ifs
+  · rw [eNorm_smul]
     exact mul_le_of_le_one_left zero_le hs
-  · rw [indicator_of_notMem (show x ∉ {x | τ * 2 ^ k < |u x| ∧ |u x| < 2 * (τ * 2 ^ k)} from hk),
-      ← ofReal_norm, norm_zero, ENNReal.ofReal_zero]
-    exact zero_le
+  · exact (eNorm_zero (E := E →L[ℝ] ℝ)).trans_le zero_le
 
 /-- **The weak differential of `max u v`**: `D max u v = Du` on `{v ≤ u}` and `Dv` on `{u < v}`,
 a.e. on `Ω`. -/

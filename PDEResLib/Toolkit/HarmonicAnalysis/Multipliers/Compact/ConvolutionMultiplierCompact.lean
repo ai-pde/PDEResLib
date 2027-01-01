@@ -525,16 +525,10 @@ variable {a K : EuclideanSpace ℝ (Fin n) → ℝ} {M : ℝ}
 /-- `a(x) → 0` as `|x| → ∞`: for every `ε > 0` there is `r` with `|a x| < ε` for `‖x‖ > r`. -/
 theorem exists_radius_of_tendsto_cocompact (ha0 : Tendsto a (cocompact G) (𝓝 0)) {ε : ℝ}
     (hε : 0 < ε) : ∃ r : ℝ, ∀ x : G, r < ‖x‖ → |a x| < ε := by
-  have hmem : a ⁻¹' Metric.ball 0 ε ∈ cocompact G := ha0 (Metric.ball_mem_nhds 0 hε)
-  obtain ⟨t, htc, hts⟩ := Filter.mem_cocompact.mp hmem
-  obtain ⟨r, hr⟩ := htc.isBounded.subset_closedBall (0 : G)
-  refine ⟨r, fun x hx ↦ ?_⟩
-  have hxt : x ∉ t := fun hxt ↦ by
-    have := hr hxt
-    rw [Metric.mem_closedBall, dist_zero_right] at this
-    linarith
-  have := hts hxt
-  simpa [Real.dist_eq] using this
+  have h := ha0.eventually (Metric.ball_mem_nhds 0 hε)
+  rw [← Metric.cobounded_eq_cocompact] at h
+  obtain ⟨r, -, hr⟩ := hasBasis_cobounded_norm.eventually_iff.1 h
+  exact ⟨r, fun x hx ↦ by simpa [Real.dist_eq] using hr hx.le⟩
 
 /-- The smooth cutoff `χ_m`, equal to `1` on `B(0, m+1)` and supported in `B(0, m+2)`. -/
 noncomputable def bumpR (n m : ℕ) : ContDiffBump (0 : EuclideanSpace ℝ (Fin n)) :=

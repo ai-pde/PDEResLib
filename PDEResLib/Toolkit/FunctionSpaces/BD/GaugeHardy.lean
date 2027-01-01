@@ -214,9 +214,8 @@ theorem lintegral_ball_average_le (hc : Convex ℝ Ω) (ho : IsOpen Ω) (hr : 0 
 
 /-- The change of variables `y = s x`, `s > 0`, for nonnegative functions. -/
 theorem lintegral_comp_smul_eq {s : ℝ} (hs : 0 < s) (φ : E → ℝ≥0∞) (hφ : Measurable φ) :
-    ∫⁻ x, φ (s • x) ∂μ = ENNReal.ofReal (s ^ finrank ℝ E)⁻¹ * ∫⁻ y, φ y ∂μ := by
-  rw [← lintegral_map hφ (measurable_const_smul s), Measure.map_addHaar_smul μ hs.ne',
-    lintegral_smul_measure, smul_eq_mul, abs_of_nonneg (by positivity)]
+    ∫⁻ x, φ (s • x) ∂μ = ENNReal.ofReal (s ^ finrank ℝ E)⁻¹ * ∫⁻ y, φ y ∂μ :=
+  DyadicShellBound.lintegral_comp_smul μ hφ.aemeasurable hs
 
 /-- **Integration along rays, by polar dilations**: for `S ⊆ (0, ∞)` and nonnegative `g`, `Φ`,
 `∫ g(x) ∫_S Φ(s x) ds dx = ∫ (∫_S s⁻ⁿ g(s⁻¹ y) ds) Φ(y) dy`. -/

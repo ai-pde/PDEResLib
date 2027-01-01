@@ -74,9 +74,7 @@ private theorem tendsto_integral_strong_mul_weak {s r : ℝ≥0∞} [hsr : ENNRe
   obtain ⟨C, hC⟩ : ∃ C : ℝ≥0, ∀ x, ‖ψ x‖ ≤ C :=
     ⟨C'.toNNReal, fun x ↦ (hC' x).trans (Real.le_coe_toNNReal C')⟩
   obtain ⟨D, hBD, hD⟩ : ∃ D : ℝ≥0, B ≤ D ∧ eLpNorm M₀ r (μ.restrict Ω) ≤ D :=
-    ⟨B + (eLpNorm M₀ r (μ.restrict Ω)).toNNReal, le_self_add, by
-      rw [ENNReal.coe_add, ENNReal.coe_toNNReal hM₀.eLpNorm_ne_top]
-      exact le_add_self⟩
+    ⟨B + (eLpNorm M₀ r (μ.restrict Ω)).toNNReal, le_self_add, by simp [hM₀.eLpNorm_ne_top]⟩
   have hMD (k : ℕ) := (hMB k).trans (ENNReal.coe_le_coe.2 hBD)
   have hint {f M : E → ℝ} (hf : MemLp f s (μ.restrict Ω)) (hM : MemLp M r (μ.restrict Ω)) :
       Integrable (fun x ↦ ψ x * (f x * M x)) (μ.restrict Ω) :=
@@ -107,8 +105,8 @@ private theorem tendsto_integral_strong_mul_weak {s r : ℝ≥0∞} [hsr : ENNRe
     simpa only [testFunctionMul_apply, mul_assoc] using hMc (testFunctionMul ψ (hh n))
   refine h1.congr_dist ?_
   simp only [dist_edist, edist_comm (∫ x in Ω, ψ x * (g₀ x * M _ x) ∂μ)]
-  exact (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (tendsto_of_tendsto_of_tendsto_of_le_of_le
-    tendsto_const_nhds (hz hgc) (fun _ ↦ zero_le) fun k ↦ hdiff (hg k) hg₀ (hM k) (hMD k))
+  exact (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp
+    (tendsto_nhds_bot_mono' (hz hgc) fun k ↦ hdiff (hg k) hg₀ (hM k) (hMD k))
 
 /-! ### The integration by parts for minors of weak gradients -/
 
@@ -168,8 +166,7 @@ private theorem tendsto_eLpNorm_apply {ν : Measure E} {p : ℝ≥0∞} {L : ℕ
     Tendsto (fun k ↦ eLpNorm (fun x ↦ L k x a - L₀ x a) p ν) atTop (𝓝 0) := by
   have h1 := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal ‖a‖) h (Or.inr ENNReal.ofReal_ne_top)
   rw [mul_zero] at h1
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ zero_le)
-    fun k ↦ eLpNorm_apply_le ((hL k).sub hL₀).aestronglyMeasurable p a
+  exact tendsto_nhds_bot_mono' h1 fun k ↦ eLpNorm_apply_le ((hL k).sub hL₀).aestronglyMeasurable p a
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- `x ↦ L x a` is in `Lᵖ` if `L` is. -/
@@ -343,10 +340,8 @@ theorem tendsto_integral_mul_minor [IsFiniteMeasure (μ.restrict Ω)] {p : ℝ�
     have hDus₀ (i) := (hDu₀ i).mono_exponent hmp
     have hc0 : Tendsto (fun k ↦ eLpNorm (fun x ↦ u k 0 x - u₀ 0 x) (n + 1 : ℕ) (μ.restrict Ω))
         atTop (𝓝 0) := by
-      have h1 := ENNReal.Tendsto.mul_const (b := (D : ℝ≥0∞)) (hc 0) (Or.inr ENNReal.coe_ne_top)
-      rw [zero_mul] at h1
-      exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ zero_le)
-        fun k ↦ hD _
+      refine tendsto_nhds_bot_mono' ?_ fun k ↦ hD _
+      simpa using ENNReal.Tendsto.mul_const (b := (D : ℝ≥0∞)) (hc 0) (.inr ENNReal.coe_ne_top)
     have hK' (k) (i : Fin n) :
         eLpNorm (Du k i.succ) (n + 1 : ℕ) (μ.restrict Ω) ≤ (K * D' : ℝ≥0) := by
       exact (hD' _).trans (mul_le_mul_left (hK k i.succ) _)
@@ -389,8 +384,7 @@ theorem tendsto_integral_mul_minor_local {p : ℝ≥0∞} {m : ℕ} (hmp : (m : 
   have hWΩ : W ≤ Ω := subset_closure.trans hVΩ
   have hle : μ.restrict W ≤ μ.restrict (closure V) := Measure.restrict_mono subset_closure le_rfl
   have : IsFiniteMeasure (μ.restrict W) :=
-    ⟨by rw [Measure.restrict_apply_univ]; exact (measure_mono subset_closure).trans_lt
-          hVc.measure_lt_top⟩
+    isFiniteMeasure_restrict.2 ((measure_mono subset_closure).trans_lt hVc.measure_lt_top).ne
   have e (M : E → ℝ) : ∫ x in Ω, φ x * M x ∂μ = ∫ x in W, ψ x * M x ∂μ :=
     (setIntegral_eq_of_subset_of_forall_sdiff_eq_zero Ω.isOpen.measurableSet hWΩ fun x hx ↦ by
       rw [image_eq_zero_of_notMem_tsupport fun h ↦ hx.2 (hφV h), zero_mul])
@@ -403,7 +397,6 @@ theorem tendsto_integral_mul_minor_local {p : ℝ≥0∞} {m : ℕ} (hmp : (m : 
   · exact memLp_iff_eLpNorm_of_isFiniteMeasure.2
       (((eLpNorm_mono_measure _ hle).trans (hK k i)).trans_lt ENNReal.coe_lt_top)
   · exact (eLpNorm_mono_measure _ hle).trans (hK k i)
-  · exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hc _ hVΩ hVc i)
-      (fun _ ↦ zero_le) fun k ↦ eLpNorm_mono_measure _ hle
+  · exact tendsto_nhds_bot_mono' (hc _ hVΩ hVc i) fun k ↦ eLpNorm_mono_measure _ hle
 
 end PDEResLib

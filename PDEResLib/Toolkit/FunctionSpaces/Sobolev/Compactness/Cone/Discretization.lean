@@ -89,16 +89,11 @@ omit [FiniteDimensional ℝ E] [CompleteSpace F] [μ.IsAddHaarMeasure] in
 `∫_{B_ρ} g (x + y) dy = ∫_{B(x + ρ c, ρ r)} g`. -/
 theorem setIntegral_coneBall_comp_add [μ.IsAddLeftInvariant] (g : E → F) (c : E) (r ρ : ℝ) (x : E) :
     ∫ y in coneBall c r ρ, g (x + y) ∂μ = ∫ z in ball (x + ρ • c) (ρ * r), g z ∂μ := by
-  rw [← integral_indicator (isOpen_coneBall c r ρ).measurableSet,
-    ← integral_indicator measurableSet_ball,
-    ← integral_add_left_eq_self (μ := μ) ((ball (x + ρ • c) (ρ * r)).indicator g) x]
-  congr 1
-  funext y
-  have hiff : y ∈ coneBall c r ρ ↔ x + y ∈ ball (x + ρ • c) (ρ * r) := by
-    rw [coneBall, mem_ball, mem_ball, dist_add_left]
-  by_cases hy : y ∈ coneBall c r ρ
-  · rw [indicator_of_mem hy, indicator_of_mem (hiff.1 hy)]
-  · rw [indicator_of_notMem hy, indicator_of_notMem (mt hiff.2 hy)]
+  rw [← (measurePreserving_add_left μ x).setIntegral_preimage_emb
+    (measurableEmbedding_addLeft x) g]
+  congr 2
+  ext y
+  simp [coneBall, dist_eq_norm]
 
 omit [CompleteSpace F] in
 /-- **Modulus of continuity of cone averages**: let `g` be strongly measurable with

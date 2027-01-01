@@ -342,9 +342,7 @@ theorem exists_eLpNorm_sobolevConjugate_le_ball {p : ℝ≥0} (hp : 1 < p) (hpn 
     (measure_ball_pos μ (0 : E) hr).ne'
   refine ⟨C, hC, fun y f hf ↦ h ⟨ball y r, isOpen_ball⟩ (convex_ball y r) (fun x hx z hz ↦ ?_)
     (Measure.addHaar_ball_center μ y r).ge f hf⟩
-  have hx' : dist x y < r := hx
-  have hz' : dist z y < r := hz
-  linarith [dist_triangle_right x z y]
+  linarith [dist_triangle_right x z y, mem_ball.1 hx, mem_ball.1 hz]
 
 end Strong
 

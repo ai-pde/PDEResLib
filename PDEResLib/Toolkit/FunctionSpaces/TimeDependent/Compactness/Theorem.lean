@@ -66,13 +66,10 @@ theorem exists_eLpNorm_sub_cellAverage_le {E : Type*} [NormedAddCommGroup E] [No
       eLpNorm (u k - cellAverage a b N (u k)) p (volume.restrict (Ioo a b)) ≤
         ENNReal.ofReal ε := by
   intro ε hε
-  have hr' : 0 ≤ 1 - r.toReal⁻¹ := by
-    rcases eq_or_ne r ∞ with rfl | hrt
-    · simp
-    · exact sub_nonneg.2 (inv_le_one_of_one_le₀ (by simpa using ENNReal.toReal_mono hrt hr))
+  have hr' : 0 ≤ 1 - r.toReal⁻¹ := sub_nonneg.2
+    (by simpa using ENNReal.toReal_mono ENNReal.one_ne_top (ENNReal.inv_le_one.2 hr))
   set K : ℝ≥0∞ := C * ENNReal.ofReal (b - a) ^ (1 - r.toReal⁻¹)
-  have hK : K ≠ ∞ := ENNReal.mul_ne_top ENNReal.coe_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg hr' ENNReal.ofReal_ne_top)
+  have hK : K ≠ ∞ := by finiteness
   obtain ⟨N, hN, hNε⟩ := exists_ne_zero_rpow_mul_le (a := a) (b := b)
     (ENNReal.toReal_pos ((zero_lt_one.trans_le hp1).ne') hp) hK hε
   refine ⟨N, hN, fun k ↦ ?_⟩

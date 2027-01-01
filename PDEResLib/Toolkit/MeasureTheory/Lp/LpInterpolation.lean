@@ -33,16 +33,7 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 theorem lintegral_rpow_mul_rpow_le {F G : α → ℝ≥0∞} (hF : AEMeasurable F μ)
     (hG : AEMeasurable G μ) {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) :
     ∫⁻ x, F x ^ θ * G x ^ (1 - θ) ∂μ ≤ (∫⁻ x, F x ∂μ) ^ θ * (∫⁻ x, G x ∂μ) ^ (1 - θ) := by
-  have h1θ : 0 < 1 - θ := by linarith
-  have hconj : (1 / θ).HolderConjugate (1 / (1 - θ)) := by
-    rw [Real.holderConjugate_iff]
-    constructor
-    · rw [lt_div_iff₀ hθ0]; linarith
-    · simp only [one_div, inv_inv]; ring
-  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq μ hconj (hF.pow_const θ) (hG.pow_const (1 - θ))
-  simp only [Pi.mul_apply, ← ENNReal.rpow_mul, mul_one_div_cancel hθ0.ne',
-    mul_one_div_cancel h1θ.ne', ENNReal.rpow_one, one_div_one_div] at h
-  exact h
+  exact ENNReal.lintegral_mul_norm_pow_le hF hG hθ0.le (by linarith) (by ring)
 
 /-- Cauchy–Schwarz for two functions against a common nonnegative weight. -/
 theorem lintegral_mul_mul_le {w F G : α → ℝ≥0∞} (hw : AEMeasurable w μ)

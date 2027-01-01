@@ -70,18 +70,17 @@ theorem GraphChart.memWkp_babichPiece_one_of_lipschitzWith (c : GraphChart R (Ω
     {L : ℝ≥0} (hg : LipschitzWith L c.g) {p : ℝ≥0∞} (hp : 1 ≤ p) {f : E → F}
     (hf : MemWkp μ (Ω ⊓ c.openCylinder) p 1 f) :
     MemWkp μ c.openCylinder p 1 (c.babichPiece 1 f) := by
-  have hSm := measurePreserving_shearAlong c.ℓ c.hv μ (g := c.g) (c := 0)
-    c.continuous_g.measurable
-  have hS'm := measurePreserving_shearAlong_symm c.ℓ c.hv μ (g := c.g) (c := 0)
-    c.continuous_g.measurable
+  have hgm := c.continuous_g.measurable
   have h₁ : MemWkp μ (c.flatCylinder ⊓ openHalfSpace c.ℓ) p 1
       (f ∘ (shearAlong c.ℓ c.hv c.g 0).symm) :=
     hf.comp_lipschitzOnWith (lipschitzWith_shearAlong_symm c.ℓ c.hv hg).lipschitzOnWith
-      c.mapsTo_shearAlong_symm ENNReal.one_ne_top (map_restrict_le_one_smul hS'm)
+      c.mapsTo_shearAlong_symm ENNReal.one_ne_top
+      (map_restrict_le_one_smul (measurePreserving_shearAlong_symm c.ℓ c.hv μ hgm))
   have h₂ := h₁.babichExtension c.hv (k := 1) le_rfl
     (fun j ↦ c.mapsTo_flatScale (babichScale_pos j) (babichScale_le_one j)) hp
   exact h₂.comp_lipschitzOnWith (lipschitzWith_shearAlong c.ℓ c.hv hg).lipschitzOnWith
-    c.mapsTo_shearAlong ENNReal.one_ne_top (map_restrict_le_one_smul hSm)
+    c.mapsTo_shearAlong ENNReal.one_ne_top
+    (map_restrict_le_one_smul (measurePreserving_shearAlong c.ℓ c.hv μ hgm))
 
 /-- **Folding `W^{1,p}` functions in a Lipschitz chart.** For a chart of the open set `Ω` with an
 `L`-Lipschitz graph and `f ∈ W^{1,p}(Ω ∩ cylinder)` (`1 ≤ p ≤ ∞`), the composition with the fold

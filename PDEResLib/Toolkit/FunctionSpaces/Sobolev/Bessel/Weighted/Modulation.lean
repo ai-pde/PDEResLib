@@ -99,18 +99,9 @@ theorem norm_iteratedFDeriv_smul_le_of_bounds [NormedSpace ℝ E] {G : Type*}
     [NormedAddCommGroup G] [NormedSpace ℝ G] {f : E → ℝ} {g : E → G} {j : ℕ}
     (hf : ContDiff ℝ j f) (hg : ContDiff ℝ j g) (x : E) {A B : ℝ}
     (hA : ∀ i ≤ j, ‖iteratedFDeriv ℝ i f x‖ ≤ A) (hB : ∀ i ≤ j, ‖iteratedFDeriv ℝ i g x‖ ≤ B) :
-    ‖iteratedFDeriv ℝ j (fun y ↦ f y • g y) x‖ ≤ 2 ^ j * (A * B) := by
-  have hA0 : 0 ≤ A := (norm_nonneg _).trans (hA 0 (Nat.zero_le _))
-  calc _ ≤ ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * ‖iteratedFDeriv ℝ i f x‖ *
-        ‖iteratedFDeriv ℝ (j - i) g x‖ := norm_iteratedFDeriv_smul_le hf hg x le_rfl
-    _ ≤ ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * A * B := by
-        refine Finset.sum_le_sum fun i hi ↦ ?_
-        gcongr
-        · exact hA i (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))
-        · exact hB _ (Nat.sub_le _ _)
-    _ = 2 ^ j * (A * B) := by
-        rw [← Finset.sum_mul, ← Finset.sum_mul, mul_assoc]
-        exact_mod_cast congrArg (· * (A * B)) (congrArg Nat.cast (Nat.sum_range_choose j))
+    ‖iteratedFDeriv ℝ j (fun y ↦ f y • g y) x‖ ≤ 2 ^ j * (A * B) :=
+  (norm_iteratedFDeriv_smul_le hf hg x le_rfl).trans
+    (Mikhlin.sum_choose_mul_mul_le (fun _ ↦ norm_nonneg _) (fun _ ↦ norm_nonneg _) hA hB)
 
 /-- **`⟨y⟩^ℓ` is a symbol of order `ℓ`**: `‖D^i ⟨y⟩^ℓ‖ ≤ C ⟨y⟩^ℓ` for `i ≤ k`. -/
 theorem exists_norm_iteratedFDeriv_bracket_rpow_le (k : ℕ) (ℓ : ℝ) :

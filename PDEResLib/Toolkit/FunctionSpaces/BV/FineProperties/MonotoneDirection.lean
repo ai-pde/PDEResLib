@@ -2,6 +2,7 @@ import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 import Mathlib.Analysis.Distribution.TestFunction
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Pointwise.Mollification
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # Functions which are monotone in one direction in the sense of distributions
@@ -35,33 +36,14 @@ private theorem fderiv_convolution_eq [NormedSpace ℝ E] [FiniteDimensional ℝ
         (fderiv ℝ (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] (Ω : Set E).indicator u) z) z ∧
       fderiv ℝ (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] (Ω : Set E).indicator u) z w =
         -∫ y in Ω, fderiv ℝ (fun y ↦ ρ (z - y)) y w * u y ∂μ := by
-  have hU : Integrable ((Ω : Set E).indicator u) μ :=
-    (integrable_indicator_iff Ω.isOpen.measurableSet).2 hu
-  have h := hρc.hasFDerivAt_convolution_left (ContinuousLinearMap.lsmul ℝ ℝ)
-    (hρ.of_le (by exact_mod_cast le_top)) hU.locallyIntegrable z
-  refine ⟨h.differentiableAt.hasFDerivAt, ?_⟩
-  have hex : ConvolutionExistsAt (fderiv ℝ ρ) ((Ω : Set E).indicator u) z
-      ((ContinuousLinearMap.lsmul ℝ ℝ).precompL E) μ :=
-    (hρc.fderiv ℝ).convolutionExists_left _
-      (hρ.continuous_fderiv (by simp)) hU.locallyIntegrable z
-  rw [h.fderiv, convolution_def, ContinuousLinearMap.integral_apply hex,
-    ← integral_sub_left_eq_self _ μ z, ← integral_neg,
-    ← integral_indicator Ω.isOpen.measurableSet]
+  have hU := ((integrable_indicator_iff Ω.isOpen.measurableSet).2 hu).locallyIntegrable
+  have hρ1 : ContDiff ℝ 1 ρ := hρ.of_le (by exact_mod_cast le_top)
+  refine ⟨(hρc.hasFDerivAt_convolution_left _ hρ1 hU z).differentiableAt.hasFDerivAt, ?_⟩
+  rw [fderiv_convolution_lsmul_apply_of_hasCompactSupport hρ1 hρc hU, convolution_eq_swap,
+    ← integral_neg, ← integral_indicator Ω.isOpen.measurableSet]
   refine integral_congr_ae (.of_forall fun y ↦ ?_)
-  have hd : fderiv ℝ (fun y ↦ ρ (z - y)) y w = -fderiv ℝ ρ (z - y) w := by
-    have h1 : HasFDerivAt (fun y ↦ ρ (z - y))
-        ((fderiv ℝ ρ (z - y)) ∘L (-ContinuousLinearMap.id ℝ E)) y :=
-      ((hρ.differentiable (by simp) (z - y)).hasFDerivAt).comp y
-        ((hasFDerivAt_id y).const_sub z)
-    rw [h1.fderiv]
-    simp
-  dsimp only
-  rw [ContinuousLinearMap.precompL_apply, sub_sub_cancel]
-  by_cases hy : y ∈ (Ω : Set E)
-  · rw [indicator_of_mem hy, indicator_of_mem hy, hd]
-    simp
-  · rw [indicator_of_notMem hy, indicator_of_notMem hy]
-    simp
+  have hd := (hρ1.differentiable one_ne_zero (z - y)).hasFDerivAt.comp_const_sub.fderiv
+  by_cases hy : y ∈ (Ω : Set E) <;> simp [hy, hd]
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- If `∫_Ω u ∂_w φ ≤ 0` for all nonnegative test functions `φ`, then the derivative of a
@@ -121,10 +103,8 @@ theorem exists_ae_monotone_inner (hΩ : Convex ℝ (Ω : Set E)) {u : E → ℝ}
       ((closedBall_subset_closedBall hk.le).trans
         ((closedBall_subset_cthickening hy₀ δ).trans hsub))
   have hd (t : ℝ) : HasDerivAt (fun t : ℝ ↦ g (z + t • (z' - z)))
-      (fderiv ℝ g (z + t • (z' - z)) (z' - z)) t := by
-    have h1 : HasDerivAt (fun t : ℝ ↦ z + t • (z' - z)) (z' - z) t := by
-      simpa using ((hasDerivAt_id t).smul_const (z' - z)).const_add z
-    exact (fderiv_convolution_eq hu hρ hρc _ (z' - z)).1.comp_hasDerivAt t h1
+      (fderiv ℝ g (z + t • (z' - z)) (z' - z)) t :=
+    (fderiv_convolution_eq hu hρ hρc _ (z' - z)).1.comp_add_smul
   have hmono : MonotoneOn (fun t : ℝ ↦ g (z + t • (z' - z))) (Icc 0 1) := by
     refine monotoneOn_of_deriv_nonneg (convex_Icc 0 1)
       (fun t _ ↦ (hd t).continuousAt.continuousWithinAt)

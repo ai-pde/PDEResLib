@@ -203,31 +203,23 @@ theorem IsElliptic.exists_parametrix (h : IsElliptic m a) (ha : IsSymbol 1 0 m a
   have hab' : IsSmoothingSymbol fun z ↦ symbolComp a b' z - ContinuousLinearMap.id ℂ G := by
     rw [← symbolComp_assoc ha hb₀ hs]
     exact hs1
-  -- The left and the right parametrix differ by a smoothing symbol.
-  have hdiff : IsSmoothingSymbol fun z ↦ b z - b' z := by
-    have h1 := (hba.symbolComp_right hb')
-    have h2 := IsSmoothingSymbol.symbolComp_left hb hab'
-    suffices h : (fun z ↦ b z - b' z) = fun z ↦
-        symbolComp (fun z ↦ symbolComp b a z - ContinuousLinearMap.id ℂ F) b' z
-          - symbolComp b (fun z ↦ symbolComp a b' z - ContinuousLinearMap.id ℂ G) z from
-      h ▸ fun t ↦ (h1 t).sub (h2 t)
-    refine (hb.sub hb').eq_of_pseudodiffOp_eq ((h1 0).sub (h2 0)) ?_
-    rw [pseudodiffOp_sub hb hb', pseudodiffOp_sub (h1 0) (h2 0), ← pseudodiffOp_comp (hba 0) hb',
-      ← pseudodiffOp_comp hb (hab' 0), pseudodiffOp_symbolComp_sub_id hb ha (neg_add_cancel m),
-      pseudodiffOp_symbolComp_sub_id ha hb' (add_neg_cancel m), ContinuousLinearMap.sub_comp,
-      ContinuousLinearMap.comp_sub, ContinuousLinearMap.id_comp, ContinuousLinearMap.comp_id,
-      ContinuousLinearMap.comp_assoc]
-    abel
-  refine ⟨b, hb, hba, ?_⟩
-  have h1 := IsSmoothingSymbol.symbolComp_left ha hdiff
-  suffices h : (fun z ↦ symbolComp a b z - ContinuousLinearMap.id ℂ G) = fun z ↦
-      symbolComp a b' z - ContinuousLinearMap.id ℂ G + symbolComp a (fun z ↦ b z - b' z) z from
-    h ▸ fun t ↦ (hab' t).add (h1 t)
+  -- The left and the right parametrix differ by the smoothing symbol
+  -- `b - b' = (b # a - 1) # b' - b # (a # b' - 1)`, and `a # b - 1 = a # b' - 1 + a # (b - b')`.
+  have h1 := hba.symbolComp_right hb'
+  have h2 := IsSmoothingSymbol.symbolComp_left hb hab'
+  have h3 : IsSmoothingSymbol _ := fun t ↦ (h1 t).sub (h2 t)
+  have h4 := IsSmoothingSymbol.symbolComp_left ha h3
   have h0 : IsSymbol 1 0 0 (symbolComp a b) := by simpa using ha.symbolComp hb
-  refine (h0.sub (isSymbol_const _)).eq_of_pseudodiffOp_eq ((hab' 0).add (h1 0)) ?_
-  rw [pseudodiffOp_add (hab' 0) (h1 0), ← pseudodiffOp_comp ha (hdiff 0), pseudodiffOp_sub hb hb',
-    pseudodiffOp_symbolComp_sub_id ha hb (add_neg_cancel m),
-    pseudodiffOp_symbolComp_sub_id ha hb' (add_neg_cancel m), ContinuousLinearMap.comp_sub]
+  refine ⟨b, hb, hba, fun t ↦ ?_⟩
+  convert (hab' t).add (h4 t) using 1
+  refine (h0.sub (isSymbol_const _)).eq_of_pseudodiffOp_eq ((hab' 0).add (h4 0)) ?_
+  rw [pseudodiffOp_add (hab' 0) (h4 0), ← pseudodiffOp_comp ha (h3 0),
+    pseudodiffOp_sub (h1 0) (h2 0), ← pseudodiffOp_comp (hba 0) hb',
+    ← pseudodiffOp_comp hb (hab' 0), pseudodiffOp_symbolComp_sub_id ha hb (add_neg_cancel m),
+    pseudodiffOp_symbolComp_sub_id ha hb' (add_neg_cancel m),
+    pseudodiffOp_symbolComp_sub_id hb ha (neg_add_cancel m)]
+  simp only [ContinuousLinearMap.sub_comp, ContinuousLinearMap.comp_sub,
+    ContinuousLinearMap.id_comp, ContinuousLinearMap.comp_id, ContinuousLinearMap.comp_assoc]
   abel
 
 end Parametrix

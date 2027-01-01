@@ -170,13 +170,11 @@ theorem pseudodiffOp_diffOpSymbol [CompleteSpace F] [CompleteSpace G] {s : Finse
     (hb : ∀ j ∈ s, ∀ n : ℕ, ∃ C : ℝ, ∀ x, ‖iteratedFDeriv ℝ n (c j) x‖ ≤ C) (f : 𝓢(E, F))
     (x : E) : pseudodiffOp (diffOpSymbol s v c) f x = ∑ j ∈ s, c j x ((∂^{v j} f : 𝓢(E, F)) x) := by
   have h (j) (hj : j ∈ s) := isSymbol_prod_inner_smul_complex (hc j hj) (hb j hj) (v j)
-  let N : ℕ := s.sup k
-  have h1 := pseudodiffOp_sum (s := s) (m := (N : ℝ)) (ρ := 1) (δ := 0)
+  have h1 := pseudodiffOp_sum (s := s) (m := ((s.sup k : ℕ) : ℝ)) (ρ := 1) (δ := 0)
     (a := fun j (z : E × E) ↦ (∏ i, (2 * π * Complex.I * (⟪v j i, z.2⟫ : ℂ))) • c j z.1)
     fun j hj ↦ (h j hj).mono (by exact_mod_cast Finset.le_sup hj)
-  have h2 := congrArg (fun T ↦ T f x) h1
-  refine h2.trans ?_
-  simp only [sum_apply]
+  refine (congrArg (fun T ↦ T f x) h1).trans ?_
+  rw [sum_apply, sum_apply]
   refine Finset.sum_congr rfl fun j hj ↦ ?_
   rw [pseudodiffOp_smul_apply (hasTemperateGrowth_prod_inner (v j)) (h j hj),
     iteratedLineDerivOp_eq_fourierMultiplierCLM]
@@ -217,13 +215,10 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 theorem exists_norm_iteratedFDeriv_smul_id_le {c : E → ℂ} (hc : ContDiff ℝ ∞ c)
     (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ x, ‖iteratedFDeriv ℝ n c x‖ ≤ C) (n : ℕ) :
     ∃ C : ℝ, ∀ x, ‖iteratedFDeriv ℝ n (fun x ↦ c x • ContinuousLinearMap.id ℂ F) x‖ ≤ C := by
-  let L : ℂ →L[ℝ] F →L[ℂ] F :=
-    (ContinuousLinearMap.lsmul ℝ ℂ (E := F →L[ℂ] F)).flip (ContinuousLinearMap.id ℂ F)
   obtain ⟨C, hC⟩ := hb n
-  refine ⟨‖L‖ * C, fun x ↦ ?_⟩
-  have h1 := L.iteratedFDeriv_comp_left hc.contDiffAt (x := x) (i := n) (by exact_mod_cast le_top)
-  refine (congrArg norm h1).trans_le ((L.norm_compContinuousMultilinearMap_le _).trans ?_)
-  exact mul_le_mul_of_nonneg_left (hC x) (norm_nonneg L)
+  refine ⟨_, fun x ↦ (((ContinuousLinearMap.lsmul ℝ ℂ (E := F →L[ℂ] F)).flip
+    (ContinuousLinearMap.id ℂ F)).norm_iteratedFDeriv_comp_left hc.contDiffAt (N := ∞)
+      (by exact_mod_cast le_top)).trans (mul_le_mul_of_nonneg_left (hC x) (norm_nonneg _))⟩
 
 /-- **Differential operators with scalar coefficients on tempered distributions**:
 `Op(a) u = ∑ⱼ cⱼ ∂^{vⱼ} u`. -/

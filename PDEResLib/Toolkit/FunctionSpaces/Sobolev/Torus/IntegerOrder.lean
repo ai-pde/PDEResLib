@@ -178,9 +178,7 @@ private theorem hstep_of_memHs {u : L²(𝕋)} {k : ℕ} (hu : MemHs (k : ℝ) u
       sym (α + Pi.single i 1) m * mFourierCoeff (u : UnitAddTorus (Fin n) → ℂ) m) ∧
       h =ᵐ[volume.restrict Ω] (G' : UnitAddTorus (Fin n) → ℂ) ∘ toTorus := by
   have hα' : ∑ i', (α + Pi.single i 1 : Fin n → ℕ) i' ≤ k := by
-    have : ∑ i', (α + Pi.single i 1 : Fin n → ℕ) i' = ∑ i', α i' + 1 := by
-      simp [Finset.sum_add_distrib]
-    omega
+    simpa [Finset.sum_add_distrib] using hα
   obtain ⟨G', hG'⟩ := exists_mFourierCoeff_eq (summable_sym hu hα')
   refine ⟨G', hG', hh.ae_eq (hasWeakLineDeriv_comp_toTorus (fun m ↦ ?_) Ω)⟩
   rw [hG', hG, sym_add_single]
@@ -208,9 +206,7 @@ theorem memWkp_comp_toTorus_of_memHs [NeZero n] {u : L²(𝕋)} {k : ℕ} (hu : 
     by simp [G], fun α hα i ↦ hasWeakLineDeriv_comp_toTorus (fun m ↦ ?_) Ω,
     fun α _ ↦ memLp_comp_toTorus (Lp.memLp _) hΩ⟩
   have hα' : ∑ i', (α + Pi.single i 1 : Fin n → ℕ) i' ≤ k := by
-    have : ∑ i', (α + Pi.single i 1 : Fin n → ℕ) i' = ∑ i', α i' + 1 := by
-      simp [Finset.sum_add_distrib]
-    omega
+    simpa [Finset.sum_add_distrib] using hα
   rw [hG _ hα', hG _ hα.le, sym_add_single]
   ring
 

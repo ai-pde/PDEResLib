@@ -263,15 +263,10 @@ theorem setIntegral_ball_eq_integral_Ioo_integral_sphere [Nontrivial E] (c : E) 
     integral_eq_integral_Ioi_integral_sphere c (hf.integrable_indicator measurableSet_ball),
     ← Iio_inter_Ioi, ← Measure.restrict_restrict measurableSet_Iio,
     ← integral_indicator measurableSet_Iio]
-  refine setIntegral_congr_fun measurableSet_Ioi fun r (hr : 0 < r) ↦ ?_
-  by_cases hrR : r < R
-  · rw [indicator_of_mem (show r ∈ Iio R from hrR)]
-    refine setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_
-    exact indicator_of_mem (mem_ball.2 (by rw [mem_sphere.1 hx]; exact hrR)) f
-  · rw [indicator_of_notMem (show r ∉ Iio R from hrR)]
-    refine (setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_).trans
-      (integral_zero _ _)
-    exact indicator_of_notMem (fun h ↦ hrR (by rw [← mem_sphere.1 hx]; exact mem_ball.1 h)) f
+  congr 1 with r
+  rw [setIntegral_congr_fun isClosed_sphere.measurableSet (g := fun x ↦ if r < R then f x else 0)
+    fun x hx ↦ by simp [indicator, mem_sphere.1 hx]]
+  by_cases hrR : r < R <;> simp [hrR]
 
 omit [NormedAddCommGroup F] [NormedSpace ℝ F] in
 /-- **Polar coordinates on a ball for lower integrals**: for measurable `f`,
@@ -284,14 +279,9 @@ theorem setLIntegral_ball_eq_lintegral_Ioo_lintegral_sphere [Nontrivial E] (c : 
     lintegral_eq_lintegral_Ioi_lintegral_sphere c (hf.indicator measurableSet_ball),
     ← Iio_inter_Ioi, ← Measure.restrict_restrict measurableSet_Iio,
     ← lintegral_indicator measurableSet_Iio]
-  refine setLIntegral_congr_fun measurableSet_Ioi fun r (hr : 0 < r) ↦ ?_
-  by_cases hrR : r < R
-  · rw [indicator_of_mem (show r ∈ Iio R from hrR)]
-    refine setLIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_
-    exact indicator_of_mem (mem_ball.2 (by rw [mem_sphere.1 hx]; exact hrR)) f
-  · rw [indicator_of_notMem (show r ∉ Iio R from hrR)]
-    refine (setLIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_).trans
-      (lintegral_zero)
-    exact indicator_of_notMem (fun h ↦ hrR (by rw [← mem_sphere.1 hx]; exact mem_ball.1 h)) f
+  congr 1 with r
+  rw [setLIntegral_congr_fun isClosed_sphere.measurableSet (g := fun x ↦ if r < R then f x else 0)
+    fun x hx ↦ by simp [indicator, mem_sphere.1 hx]]
+  by_cases hrR : r < R <;> simp [hrR]
 
 end PDEResLib

@@ -1,6 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Traces.Kernel
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Lipschitz.Poincare
 import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.CompactOperatorEstimate
+import PDEResLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
 /-!
 # Poincaré inequalities with traces
@@ -139,7 +140,7 @@ private theorem HasLipschitzBoundary.setIntegral_norm_sq_le_aux [Nontrivial E]
   have hD2 : Continuous fun x ↦ ‖fderiv ℝ u x‖ ^ 2 := (hD.pow 2 :)
   -- `-2 ⟪u, Du (x - x₀)⟫ ≤ (n/2) ‖u‖² + (2R²/n) ‖Du‖²` on `closure Ω`
   have hpt : ∀ᵐ x ∂μ.restrict Ω, -(2 * ⟪u x, fderiv ℝ u x (x - x₀)⟫) ≤
-      n / 2 * ‖u x‖ ^ 2 + 2 * R ^ 2 / n * ‖fderiv ℝ u x‖ ^ 2 := by
+      n / 2 * ‖u x‖ ^ 2 + (n / 2)⁻¹ * R ^ 2 * ‖fderiv ℝ u x‖ ^ 2 := by
     refine ae_restrict_of_forall_mem_closure μ fun x hx ↦ ?_
     by_cases hux : u x = 0
     · simp only [hux, inner_zero_left, mul_zero, neg_zero, norm_zero]
@@ -148,13 +149,8 @@ private theorem HasLipschitzBoundary.setIntegral_norm_sq_le_aux [Nontrivial E]
       (abs_real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left
         (((fderiv ℝ u x).le_opNorm _).trans (mul_le_mul_of_nonneg_left (hR x hx hux)
           (norm_nonneg _))) (norm_nonneg _))
-    have h2 : 0 ≤ (n * ‖u x‖ - 2 * R * ‖fderiv ℝ u x‖) ^ 2 / (2 * n) := by positivity
-    have h3 : n / 2 * ‖u x‖ ^ 2 + 2 * R ^ 2 / n * ‖fderiv ℝ u x‖ ^ 2 -
-        2 * (‖u x‖ * (‖fderiv ℝ u x‖ * R)) =
-        (n * ‖u x‖ - 2 * R * ‖fderiv ℝ u x‖) ^ 2 / (2 * n) := by
-      field_simp
-      ring
-    linarith [neg_abs_le ⟪u x, fderiv ℝ u x (x - x₀)⟫]
+    linarith [neg_abs_le ⟪u x, fderiv ℝ u x (x - x₀)⟫,
+      two_mul_le_add_mul_sq (a := ‖u x‖) (b := ‖fderiv ℝ u x‖ * R) (half_pos hn)]
   have hint := integral_mono_ae ((integrable_of_continuous μ hb hDu).const_mul 2).neg
     (((integrable_of_continuous μ hb (hU)).const_mul _).add
       ((integrable_of_continuous μ hb hD2).const_mul _)) hpt
@@ -165,12 +161,10 @@ private theorem HasLipschitzBoundary.setIntegral_norm_sq_le_aux [Nontrivial E]
     integral_const_mul, ← hid] at hint
   set A := ∫ x in Ω, ‖u x‖ ^ 2 ∂μ
   set B := ∫ x in Ω, ‖fderiv ℝ u x‖ ^ 2 ∂μ
-  have hle : n / 2 * A ≤ 2 * R ^ 2 / n * B := by linarith
-  rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-  have e1 : A * n ^ 2 = n / 2 * A * (2 * n) := by field_simp
-  have e2 : 2 * R ^ 2 / n * B * (2 * n) = 4 * R ^ 2 * B := by field_simp; ring
-  rw [e1, ← e2]
-  exact mul_le_mul_of_nonneg_right hle (by positivity)
+  have hle : n / 2 * A ≤ (n / 2)⁻¹ * R ^ 2 * B := by linarith
+  calc A = 2 / n * (n / 2 * A) := by field_simp
+    _ ≤ 2 / n * ((n / 2)⁻¹ * R ^ 2 * B) := mul_le_mul_of_nonneg_left hle (by positivity)
+    _ = _ := by field_simp; ring
 
 /-- **Dirichlet Poincaré inequality with the constant `4R²/n²`**: on a bounded Lipschitz domain
 `Ω ⊆ closedBall x₀ R` in `E`, `n = dim E ≥ 1`, `∫_Ω ‖u‖² ≤ (4R²/n²) ∫_Ω ‖Du‖²` for every `C¹`
@@ -267,15 +261,8 @@ private theorem eLpNorm_testFunction_le [Nontrivial E] {Ω : Opens E} {x₀ : E}
   have hm2 : MemLp (fderiv ℝ φ) 2 (μ.restrict Ω) :=
     ((hφ.continuous_fderiv one_ne_zero).memLp_of_hasCompactSupport
       (φ.hasCompactSupport.fderiv ℝ)).restrict _
-  rw [hm1.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top,
-    hm2.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top,
-    ← ENNReal.ofReal_mul (by positivity)]
-  refine ENNReal.ofReal_le_ofReal ?_
-  simp only [ENNReal.toReal_ofNat, Real.rpow_two]
-  rw [← one_div, ← Real.sqrt_eq_rpow, ← Real.sqrt_eq_rpow,
-    ← Real.sqrt_sq (by positivity : 0 ≤ 2 * R / (finrank ℝ E : ℝ)), ← Real.sqrt_mul (sq_nonneg _)]
-  refine Real.sqrt_le_sqrt (hmain.trans_eq ?_)
-  ring
+  exact L2Convergence.eLpNorm_two_le_of_integral_norm_sq_le hm1 hm2 (by positivity)
+    (hmain.trans_eq (by ring))
 
 /-- **Dirichlet Poincaré inequality on `W₀^{1,2}` with the constant `2R/n`**: if
 `Ω ⊆ closedBall x₀ R` is open in `E`, `n = dim E ≥ 1`, then `‖f‖_{L²(Ω)} ≤ (2R/n) ‖Df‖_{L²(Ω)}`
@@ -329,12 +316,10 @@ theorem WkpSpace.toLp_eq_zero_of_trace_eq_zero_of_derivLp_eq_zero [Nontrivial E]
   rw [Opens.coe_top, Measure.restrict_univ] at hc
   -- the constant is `0`, since `Ωᶜ` has positive measure
   have hc0 : c = 0 := by
-    have hpos : μ (Ω : Set E)ᶜ ≠ 0 := fun h0 ↦ by
-      have h1 := measure_univ_of_isAddLeftInvariant μ
-      have h2 : μ univ ≤ μ (Ω : Set E) + μ (Ω : Set E)ᶜ := by
-        rw [← measure_union disjoint_compl_right hmΩ.compl, union_compl_self]
-      rw [h0, add_zero, h1] at h2
-      exact (hb.measure_lt_top (μ := μ)).ne (top_le_iff.1 h2)
+    have hpos : μ (Ω : Set E)ᶜ ≠ 0 := by
+      rw [measure_compl hmΩ hb.measure_lt_top.ne, measure_univ_of_isAddLeftInvariant,
+        ENNReal.top_sub hb.measure_lt_top.ne]
+      exact ENNReal.top_ne_zero
     have : (ae (μ.restrict (Ω : Set E)ᶜ)).NeBot := ae_neBot.2 (by simpa using hpos)
     obtain ⟨x, hx1, hx2⟩ := ((ae_restrict_mem hmΩ.compl).and (ae_restrict_of_ae hc)).exists
     rw [indicator_of_notMem hx1] at hx2

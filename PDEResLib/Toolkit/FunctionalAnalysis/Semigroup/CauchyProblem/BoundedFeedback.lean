@@ -39,10 +39,7 @@ theorem exists_feedbackVolterra (S : C0Semigroup ℂ X) (hS : S.IsBound 1 0)
         IntervalIntegrable (fun r ↦ S (t - r) (F r - B (u r))) volume 0 t ∧
         u t = ∫ r in (0 : ℝ)..t, S (t - r) (F r - B (u r)) := by
   let S₀ (t : ℝ) := (S (max t 0)).restrictScalars ℝ
-  have hSc : Continuous fun p : ℝ × X ↦ S₀ p.1 p.2 := by
-    refine S.continuousOn_uncurry.comp_continuous
-      ((continuous_fst.max continuous_const).prodMk continuous_snd) ?_
-    exact fun p ↦ ⟨le_max_right p.1 0, mem_univ p.2⟩
+  have hSc : Continuous fun p : ℝ × X ↦ S₀ p.1 p.2 := S.continuous_uncurry_max
   have hS₀ (t) : ‖S₀ t‖ ≤ 1 := by
     simpa only [S₀, ContinuousLinearMap.norm_restrictScalars, zero_mul, Real.exp_zero, mul_one]
       using hS (max t 0) (le_max_right t 0)
@@ -189,9 +186,7 @@ theorem exp_mul_norm_projected_duhamel_le
           rw [← Real.exp_add, ← Real.exp_add]
           congr 1
           linarith
-        calc
-          _ = 2 * ‖A‖ * (Real.exp (lam * t) * Real.exp (-rate * (t - r))) * ‖f r‖ := by ring
-          _ = _ := by rw [hex]; ring
+        linear_combination (2 * ‖A‖ * ‖f r‖) * hex
       _ ≤ _ := mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left (hBr.trans (le_max_right _ _)) (by positivity))
         (Real.exp_pos _).le

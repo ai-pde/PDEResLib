@@ -58,7 +58,6 @@ theorem abs_iteratedDeriv_borelTerm_le (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t
       (∑ i ∈ Finset.range (k + 1), (k.choose i : ℝ) * M i) * (ε ^ (j - k) / ((j - k)! : ℝ)) := by
   have hf : ContDiff ℝ ∞ fun t ↦ ψ (ε⁻¹ * t) := hψ.comp (contDiff_const.mul contDiff_id)
   have hg : ContDiff ℝ ∞ fun t : ℝ ↦ (j ! : ℝ)⁻¹ * t ^ j := contDiff_const.mul (contDiff_id.pow j)
-  have hM0 : ∀ i, 0 ≤ M i := fun i ↦ (norm_nonneg _).trans (hM i 0)
   have hmul := iteratedDeriv_fun_mul (n := k) (x := t)
     (hf.contDiffAt.of_le (by exact_mod_cast le_top))
     (hg.contDiffAt.of_le (by exact_mod_cast le_top))
@@ -77,38 +76,29 @@ theorem abs_iteratedDeriv_borelTerm_le (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t
     field_simp
     rw [← e']
     ring
-  by_cases ht : |t| ≤ ε
-  · refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    rw [Finset.sum_mul]
-    refine Finset.sum_le_sum fun i hi ↦ ?_
-    have hik : i ≤ k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
-    rw [hdf, hdg (k - i) (by omega)]
-    have h1 : |iteratedDeriv i ψ (ε⁻¹ * t)| ≤ M i := by
-      exact hM i _
-    have h3 : ((j - (k - i))! : ℝ)⁻¹ ≤ ((j - k)! : ℝ)⁻¹ := by
-      have : (j - k)! ≤ (j - (k - i))! := Nat.factorial_le (by omega)
-      gcongr
-    have e4 : ε⁻¹ ^ i * ε ^ (j - (k - i)) = ε ^ (j - k) := by
-      rw [show j - (k - i) = (j - k) + i by omega, pow_add, inv_pow]
-      field_simp
-    rw [abs_mul, abs_mul, abs_mul, abs_mul, abs_pow, abs_of_pos (inv_pos.2 hε),
-      abs_of_nonneg (by positivity : (0 : ℝ) ≤ (k.choose i : ℝ)),
-      abs_of_nonneg (by positivity : (0 : ℝ) ≤ ((j - (k - i))! : ℝ)⁻¹), abs_pow]
-    have := hM0 i
-    calc (k.choose i : ℝ) * (ε⁻¹ ^ i * |iteratedDeriv i ψ (ε⁻¹ * t)|) *
-          (((j - (k - i))! : ℝ)⁻¹ * |t| ^ (j - (k - i)))
-        ≤ (k.choose i : ℝ) * (ε⁻¹ ^ i * M i) * (((j - k)! : ℝ)⁻¹ * ε ^ (j - (k - i))) := by
-          gcongr
-      _ = (k.choose i : ℝ) * M i * (ε ^ (j - k) / ((j - k)! : ℝ)) := by
-          rw [← e4]; ring
-  · have hzero : ∀ i, iteratedDeriv i (fun t ↦ ψ (ε⁻¹ * t)) t = 0 := fun i ↦ by
-      rw [hdf, iteratedDeriv_eq_zero_of_far hψ0 i, mul_zero]
-      push Not at ht
-      rw [abs_mul, abs_of_pos (inv_pos.2 hε), ← div_eq_inv_mul, lt_div_iff₀ hε, one_mul]
-      exact ht
-    simp only [hzero, mul_zero, zero_mul, Finset.sum_const_zero, abs_zero]
-    refine mul_nonneg (Finset.sum_nonneg fun i _ ↦ mul_nonneg (by positivity) (hM0 i)) ?_
-    positivity
+  -- `|ψ⁽ⁱ⁾(s)| |s|ᵐ ≤ M i`, since `ψ⁽ⁱ⁾(s) = 0` for `|s| > 1`
+  have hs (i m : ℕ) : |iteratedDeriv i ψ (ε⁻¹ * t)| * |ε⁻¹ * t| ^ m ≤ M i := by
+    rcases le_or_gt |ε⁻¹ * t| 1 with h | h
+    · exact (mul_le_of_le_one_right (abs_nonneg _) (pow_le_one₀ (abs_nonneg _) h)).trans (hM i _)
+    · simpa [iteratedDeriv_eq_zero_of_far hψ0 i h] using (abs_nonneg _).trans (hM i 0)
+  rw [Finset.sum_mul, ← Real.norm_eq_abs]
+  refine norm_sum_le_of_le _ fun i hi ↦ ?_
+  have hik : i ≤ k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
+  have e : ε⁻¹ ^ i * t ^ (j - (k - i)) = ε ^ (j - k) * (ε⁻¹ * t) ^ (j - (k - i)) := by
+    rw [mul_pow, show j - (k - i) = j - k + i by omega, pow_add, inv_pow, inv_pow, pow_add]
+    field_simp
+  calc _ = ‖k.choose i * (iteratedDeriv i ψ (ε⁻¹ * t) * (ε⁻¹ * t) ^ (j - (k - i))) *
+        (ε ^ (j - k) / (j - (k - i))!)‖ := by
+        rw [hdf, hdg (k - i) (by omega)]
+        congr 1
+        linear_combination (k.choose i * iteratedDeriv i ψ (ε⁻¹ * t) * ((j - (k - i))! : ℝ)⁻¹) * e
+    _ = k.choose i * (|iteratedDeriv i ψ (ε⁻¹ * t)| * |ε⁻¹ * t| ^ (j - (k - i))) *
+        (ε ^ (j - k) / (j - (k - i))!) := by
+        simp [abs_of_pos hε]
+    _ ≤ _ := by
+        have := (norm_nonneg _).trans (hM i 0)
+        gcongr
+        exacts [hs i _, by omega]
 
 /-! ### The Borel series -/
 

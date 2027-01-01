@@ -88,20 +88,12 @@ private theorem tendsto_eLpNorm_weakFDeriv_sub_left {u : E → ℝ} {a : ℕ →
       (μ.restrict Ω)) atTop (𝓝 0)) :
     Tendsto (fun n ↦ eLpNorm (fun x ↦ weakFDeriv μ Ω (fun y ↦ u y - a n y) x -
       weakFDeriv μ Ω (fun y ↦ u y - a₀ y) x) p (μ.restrict Ω)) atTop (𝓝 0) := by
-  have hDu := hu.hasWeakFDeriv_weakFDeriv le_rfl
-  have hm : ∀ n, AEStronglyMeasurable (fun x ↦ weakFDeriv μ Ω (fun y ↦ u y - a n y) x -
-      weakFDeriv μ Ω (fun y ↦ u y - a₀ y) x) (μ.restrict Ω) :=
-    fun n ↦ ((hu.sub (ha n)).memLp_weakFDeriv le_rfl).aestronglyMeasurable.sub
-      ((hu.sub ha₀).memLp_weakFDeriv le_rfl).aestronglyMeasurable
-  refine tendsto_eLpNorm_zero_of_ae_le_mul 1 hm (fun n ↦ ?_) h
-  have e1 : weakFDeriv μ Ω (fun y ↦ u y - a n y) =ᵐ[μ.restrict Ω]
-      weakFDeriv μ Ω u - weakFDeriv μ Ω (a n) :=
-    (hDu.sub ((ha n).hasWeakFDeriv_weakFDeriv le_rfl)).weakFDeriv_ae_eq
-  have e2 : weakFDeriv μ Ω (fun y ↦ u y - a₀ y) =ᵐ[μ.restrict Ω]
-      weakFDeriv μ Ω u - weakFDeriv μ Ω a₀ :=
-    (hDu.sub (ha₀.hasWeakFDeriv_weakFDeriv le_rfl)).weakFDeriv_ae_eq
-  filter_upwards [e1, e2] with x h1 h2
-  rw [one_mul, h1, h2, Pi.sub_apply, Pi.sub_apply, sub_sub_sub_cancel_left, norm_sub_rev]
+  have hD {w : E → ℝ} (hw : MemWkp μ Ω p 1 w) : weakFDeriv μ Ω (fun y ↦ u y - w y)
+      =ᵐ[μ.restrict Ω] weakFDeriv μ Ω u - weakFDeriv μ Ω w :=
+    ((hu.hasWeakFDeriv_weakFDeriv le_rfl).sub (hw.hasWeakFDeriv_weakFDeriv le_rfl)).weakFDeriv_ae_eq
+  refine h.congr fun n ↦ (eLpNorm_neg _ _ _).symm.trans (eLpNorm_congr_ae ?_)
+  filter_upwards [hD (ha n), hD ha₀] with x h1 h2
+  simp [h1, h2]
 
 end Convergence
 

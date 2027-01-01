@@ -32,12 +32,8 @@ theorem exists_memLp_tendsto_eLpNorm_sub [Fact (1 ≤ p)] [CompleteSpace E] {f :
   have hdist : ∀ m m', edist (F m) (F m') = eLpNorm (f m - f m') p μ := fun m m' ↦ by
     rw [Lp.edist_def]
     exact eLpNorm_congr_ae ((hf m).coeFn_toLp.sub (hf m').coeFn_toLp)
-  have hC : CauchySeq F := by
-    rw [EMetric.cauchySeq_iff]
-    intro ε hε
-    obtain ⟨N, hN⟩ := hcauchy ε hε
-    exact ⟨N, fun m hm m' hm' ↦ by rw [hdist]; exact hN m m' hm hm'⟩
-  obtain ⟨H, hH⟩ := cauchySeq_tendsto_of_complete hC
+  obtain ⟨H, hH⟩ := cauchySeq_tendsto_of_complete (EMetric.cauchySeq_iff.2 fun ε hε ↦
+    (hcauchy ε hε).imp fun N hN m hm m' hm' ↦ (hdist m m').trans_lt (hN m m' hm hm'))
   refine ⟨H, Lp.memLp H, ?_⟩
   have := (Lp.tendsto_Lp_iff_tendsto_eLpNorm' F H).mp hH
   refine this.congr fun n ↦ eLpNorm_congr_ae ?_
@@ -52,10 +48,8 @@ theorem cauchy_eLpNorm_sub_of_tendsto (hp : 1 ≤ p) {f : ℕ → α → E} {h :
   have hε2 : (0 : ℝ≥0∞) < ε / 2 := ENNReal.half_pos hε.ne'
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (hL.eventually (gt_mem_nhds hε2))
   refine ⟨N, fun m m' hm hm' ↦ ?_⟩
-  have h1 : eLpNorm (f m - f m') p μ ≤ eLpNorm (f m - h) p μ + eLpNorm (f m' - h) p μ := by
-    have := eLpNorm_sub_le (f := f m - h) (g := f m' - h) (μ := μ) hp
-    rwa [show (f m - h) - (f m' - h) = f m - f m' by abel] at this
-  calc eLpNorm (f m - f m') p μ ≤ eLpNorm (f m - h) p μ + eLpNorm (f m' - h) p μ := h1
+  calc eLpNorm (f m - f m') p μ ≤ eLpNorm (f m - h) p μ + eLpNorm (f m' - h) p μ := by
+        simpa only [sub_sub_sub_cancel_right] using eLpNorm_sub_le (f := f m - h) (g := f m' - h) hp
     _ < ε / 2 + ε / 2 := ENNReal.add_lt_add (hN m hm) (hN m' hm')
     _ = ε := ENNReal.add_halves ε
 

@@ -209,9 +209,7 @@ theorem _root_.TemperedDistribution.isReal_iff_of_apply_eq_integral {f : E → �
     simp
   have key := forall_integral_eq_iff hf hcf SchwartzMap.conjCLM_surjective
   simp only [← e, ← hu] at key
-  refine key.trans ⟨fun h ↦ h.mono fun x hx ↦ ?_, fun h ↦ h.mono fun x hx ↦ ?_⟩
-  · exact Complex.conj_eq_iff_im.1 hx.symm
-  · exact (Complex.conj_eq_iff_im.2 hx).symm
+  exact key.trans (eventually_congr (.of_forall fun x ↦ eq_comm.trans Complex.conj_eq_iff_im))
 
 /-- **Realness, function side, `Lᵖ`**: `f ∈ Lᵖ` is real as a tempered distribution iff it is
 real-valued almost everywhere. -/
@@ -259,12 +257,6 @@ theorem _root_.TemperedDistribution.isReal_iff_of_fourier_apply_eq_integral {g :
     ⟨𝓕⁻ (SchwartzMap.conjCLM ψ), by simp⟩
   have key := forall_integral_eq_iff hg hG hT
   simp only [← e1, ← e2] at key
-  refine key.trans ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · have h' := (Measure.measurePreserving_neg (volume : Measure E)).quasiMeasurePreserving.ae h
-    filter_upwards [h'] with ξ hξ
-    simp [G, hξ]
-  · have h' := (Measure.measurePreserving_neg (volume : Measure E)).quasiMeasurePreserving.ae h
-    filter_upwards [h'] with ξ hξ
-    simp [G, ← hξ]
+  exact key.trans (eventually_congr (.of_forall fun ξ ↦ eq_star_iff_eq_star))
 
 end PDEResLib

@@ -66,37 +66,31 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
     TemperedDistribution.fourierMultiplierCLM ℂ (σ : V → ℂ) (f : 𝓢'(V, ℂ)) g =
       ∫ x, g x • (((𝓕⁻ σ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume]
         (f : V → ℂ)) x := by
-  set K : 𝓢(V, ℂ) := 𝓕⁻ σ with hK
-  have hpq : ENNReal.HolderConjugate p (1 - p⁻¹)⁻¹ :=
-    ENNReal.HolderConjugate.inv_one_sub_inv' hp.out
-  set p' : ℝ≥0∞ := (1 - p⁻¹)⁻¹ with hp'
+  set K : 𝓢(V, ℂ) := 𝓕⁻ σ
+  have : ENNReal.HolderConjugate p (1 - p⁻¹)⁻¹ := ENNReal.HolderConjugate.inv_one_sub_inv' hp.out
+  set p' : ℝ≥0∞ := (1 - p⁻¹)⁻¹
+  have : ENNReal.HolderTriple p' p 1 := ENNReal.HolderTriple.symm
   -- the integrand on `V × V`
-  set F : V × V → ℂ := fun z ↦ g z.2 * K (z.2 - z.1) * f z.1 with hF
+  set F : V × V → ℂ := fun z ↦ g z.2 * (K (z.2 - z.1) * f z.1) with hF
   have hfm : AEStronglyMeasurable (f : V → ℂ) volume := (Lp.memLp f).aestronglyMeasurable
-  have hFm : AEStronglyMeasurable F (volume.prod volume) := by
-    have h1 : AEStronglyMeasurable (fun z : V × V ↦ g z.2 * K (z.2 - z.1))
-        (volume.prod volume) := by fun_prop
-    exact h1.mul hfm.comp_fst
+  have hFm : AEStronglyMeasurable F (volume.prod volume) :=
+    (by fun_prop : AEStronglyMeasurable (fun z : V × V ↦ g z.2) _).mul
+      ((by fun_prop : AEStronglyMeasurable (fun z : V × V ↦ K (z.2 - z.1)) _).mul hfm.comp_fst)
   -- Hölder bound for the inner integral
-  set C : ℝ≥0∞ := eLpNorm (K : V → ℂ) p' volume * eLpNorm (f : V → ℂ) p volume with hC
+  set C : ℝ≥0∞ := eLpNorm (K : V → ℂ) p' volume * eLpNorm (f : V → ℂ) p volume
   have hCfin : C < ∞ :=
     ENNReal.mul_lt_top (K.eLpNorm_lt_top p' volume) (Lp.memLp f).eLpNorm_lt_top
-  have hinner : ∀ x, ∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ ≤ C := by
-    intro x
-    have htrans : eLpNorm (fun y ↦ K (x - y)) p' volume = eLpNorm (K : V → ℂ) p' volume :=
-      eLpNorm_comp_measurePreserving (g := (K : V → ℂ)) (f := fun y ↦ x - y)
-        K.continuous.aestronglyMeasurable (volume.measurePreserving_sub_left x)
-    have : ENNReal.HolderTriple p' p 1 := ENNReal.HolderTriple.symm
-    have hKm : AEStronglyMeasurable (fun y ↦ K (x - y)) volume :=
-      (K.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
-    have hHolder := eLpNorm_smul_le_mul_eLpNorm (μ := volume) (p := p') (q := p) (r := 1) hKm hfm
-    rw [eLpNorm_one_eq_lintegral_eNorm (hKm.smul hfm), htrans] at hHolder
-    simpa [eNorm_mul] using hHolder
+  have hinner (x : V) : ∫⁻ y, ‖K (x - y) * f y‖ₑ ≤ C := by
+    have hKm : AEStronglyMeasurable (fun y ↦ K (x - y)) volume := by fun_prop
+    refine (eLpNorm_one_eq_lintegral_eNorm (hKm.mul hfm)).symm.trans_le
+      ((eLpNorm_smul_le_mul_eLpNorm (p := p') hKm hfm).trans_eq (congrArg (· * _) ?_))
+    exact eLpNorm_comp_measurePreserving K.continuous.aestronglyMeasurable
+      (volume.measurePreserving_sub_left x)
   have hFint : Integrable F (volume.prod volume) := by
     refine ⟨hFm, ?_⟩
     rw [HasFiniteIntegral, lintegral_prod_symm _ hFm.eNorm]
     refine (lintegral_mono fun x ↦ ?_ : _ ≤ ∫⁻ x, ‖g x‖ₑ * C).trans_lt ?_
-    · simp only [hF, eNorm_mul, mul_assoc]
+    · simp only [hF, eNorm_mul (g x)]
       rw [lintegral_const_mul' _ _ eNorm_ne_top]
       exact mul_le_mul_right (hinner x) _
     · rw [lintegral_mul_const' _ _ hCfin.ne]
@@ -104,14 +98,11 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
   -- the computation
   rw [TemperedDistribution.fourierMultiplierCLM_apply_apply,
     MeasureTheory.Lp.toTemperedDistribution_apply]
-  simp_rw [fourier_smulLeft_fourierInv_apply σ g, smul_eq_mul, ← integral_mul_const]
+  simp_rw [fourier_smulLeft_fourierInv_apply σ g, smul_eq_mul, ← integral_mul_const, mul_assoc]
   rw [integral_integral_swap (f := fun y x ↦ F (y, x)) hFint]
   refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
   dsimp only
   rw [YoungConvolution.convolution_mulC_apply, ← integral_const_mul]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun y ↦ ?_)
-  simp only [hF]
-  ring
 
 /-- If `K ⋆ f ∈ L^q`, the multiplier `T_σ f` is that `L^q` function. -/
 theorem fourierMultiplierCLM_coe_Lp (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (volume : Measure V))

@@ -127,8 +127,7 @@ theorem tsum_enorm_dilatedKernel_sub_le (ψ : 𝓢(V, ℂ)) :
       ≤ ENNReal.ofReal (4 / (‖x‖ / 2) ^ (d + 1)) := by
     have := DyadicSums.tsum_zpow_mul_div_one_add_pow_le (m := d + 1) (N := d + 2)
       (Nat.succ_pos d) (Nat.lt_succ_self _) hρ
-    push_cast at this
-    exact this
+    exact_mod_cast this
   calc ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k x‖ₑ
       ≤ ∑' k : ℤ, ENNReal.ofReal (C * ‖y‖) *
           ENNReal.ofReal ((2 : ℝ) ^ (k * (d + 1)) / (1 + 2 ^ k * (‖x‖ / 2)) ^ (d + 2)) := by

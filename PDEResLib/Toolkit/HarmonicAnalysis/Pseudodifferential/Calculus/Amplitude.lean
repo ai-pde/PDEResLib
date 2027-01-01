@@ -65,6 +65,13 @@ theorem norm_le_pairBracket (q : E × E) : ‖q‖ ≤ pairBracket q := by
   rcases max_choice ‖q.1‖ ‖q.2‖ with h | h <;> rw [h] <;>
     nlinarith [sq_nonneg ‖q.1‖, sq_nonneg ‖q.2‖]
 
+/-- `⟨(y, η)⟩` is increasing in `‖y‖` and `‖η‖`. -/
+theorem pairBracket_mono {p q : E × E} (h1 : ‖p.1‖ ≤ ‖q.1‖) (h2 : ‖p.2‖ ≤ ‖q.2‖) :
+    pairBracket p ≤ pairBracket q := by
+  refine abs_le_of_sq_le_sq' ?_ (pairBracket_pos q).le |>.2
+  rw [pairBracket_sq, pairBracket_sq]
+  gcongr
+
 /-- `⟨η⟩ ≤ ⟨(y, η)⟩`. -/
 theorem bracket_snd_le_pairBracket (q : E × E) : bracket q.2 ≤ pairBracket q := by
   refine abs_le_of_sq_le_sq' ?_ (pairBracket_pos q).le |>.2
@@ -100,21 +107,9 @@ theorem isAddHaarMeasure_volume_prod [FiniteDimensional ℝ E] [MeasurableSpace 
 /-- Powers of `⟨q⟩` below minus the dimension of `E × E` are integrable. -/
 theorem integrable_pairBracket_rpow [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {r : ℝ} (hr : r < -Module.finrank ℝ (E × E)) :
-    Integrable fun q : E × E ↦ pairBracket q ^ r := by
-  have := isAddHaarMeasure_volume_prod (E := E)
-  have h := (integrable_one_add_norm (E := E × E) (μ := volume) (r := -r) (by linarith)).const_mul
-    ((2 : ℝ) ^ (-r))
-  refine h.mono' (continuous_pairBracket_rpow r).aestronglyMeasurable (.of_forall fun q ↦ ?_)
-  have h1 : 1 + ‖q‖ ≤ 2 * pairBracket q := by
-    linarith [norm_le_pairBracket q, one_le_pairBracket q]
-  have h2 : r ≤ 0 := by linarith
-  rw [Real.norm_of_nonneg (pairBracket_rpow_nonneg q r), neg_neg]
-  have h3 := Real.rpow_le_rpow_of_nonpos (by positivity) h1 h2
-  rw [Real.mul_rpow zero_le_two (pairBracket_pos q).le] at h3
-  calc pairBracket q ^ r = 2 ^ (-r) * (2 ^ r * pairBracket q ^ r) := by
-        rw [← mul_assoc, ← Real.rpow_add zero_lt_two]
-        simp
-    _ ≤ 2 ^ (-r) * (1 + ‖q‖) ^ r := by gcongr
+    Integrable fun q : E × E ↦ pairBracket q ^ r :=
+  (WithLp.volume_preserving_toLp E E).integrable_comp_of_integrable (integrable_bracket_rpow
+    (by rwa [(WithLp.linearEquiv 2 ℝ (E × E)).finrank_eq]))
 
 /-! ### Amplitudes -/
 
@@ -126,14 +121,9 @@ abbrev IsAmplitude (M : ℝ) (B : ι → E × E → H) : Prop :=
 /-- `⟨q⟩^r` is an amplitude of growth `r`. -/
 theorem hasSymbolBounds_pairBracket_rpow (r : ℝ) :
     HasSymbolBounds (fun q : E × E ↦ pairBracket q ^ r) (fun _ ↦ normSeminorm ℝ (E × E))
-      fun (_ : ι) q ↦ pairBracket q ^ r := by
-  let L : E × E →L[ℝ] WithLp 2 (E × E) := (WithLp.prodContinuousLinearEquiv 2 ℝ E E).symm
-  refine ((hasSymbolBounds_bracket_rpow (E := WithLp 2 (E × E)) r).reindex
-    fun _ : ι ↦ ()).comp_clm (fun ξ ↦ bracket_rpow_nonneg _ _) (fun _ ↦ L) (A := 1)
-    (fun _ q ↦ by rw [one_mul]; rfl) (norm_nonneg L) fun _ q v ↦ ?_
-  rw [bracketSeminorm_apply]
-  exact (mul_le_of_le_one_left (norm_nonneg _) (inv_le_one_of_one_le₀ (one_le_bracket _))).trans
-    (L.le_opNorm v)
+      fun (_ : ι) q ↦ pairBracket q ^ r :=
+  hasSymbolBounds_bracket_rpow_clm r
+    ((WithLp.prodContinuousLinearEquiv 2 ℝ E E).symm : E × E →L[ℝ] WithLp 2 (E × E))
 
 /-- The phase `e^{−2πi y·η}` for `q = (y, η)`. -/
 def oscPhase (q : E × E) : ℂ :=
@@ -174,35 +164,24 @@ theorem HasSymbolBounds.oscStep_prodMk {w : P → ℝ} {r : P × (E × E) → Se
   have hC0 (z : P × (E × E)) : 0 ≤ pairBracket z.2 ^ (-2 : ℝ) * (w z.1 * pairBracket z.2 ^ M) :=
     mul_nonneg (h0' z) (h0 z)
   -- The derivative in the direction `(η, y)`.
-  have h2 := hC.fderiv_comp_clm hC0 (ContinuousLinearMap.inr ℝ P (E × E)) (s := fun _ ↦ 1)
-    (fun _ ↦ zero_le_one) fun z u ↦ by simpa using hr1 z u
   let J : P × (E × E) →L[ℝ] E × E :=
     (ContinuousLinearEquiv.prodComm ℝ E E : E × E →L[ℝ] E × E).comp
       (ContinuousLinearMap.snd ℝ P (E × E))
   have hJn (v : P × (E × E)) : ‖J v‖ = ‖v.2‖ := by
     change ‖(v.2.2, v.2.1)‖ = _
     rw [Prod.norm_def, Prod.norm_def, max_comm]
-  have h3 : HasSymbolBounds (fun z : P × (E × E) ↦ pairBracket z.2) r fun (_ : ι) z ↦ J z :=
-    hasSymbolBounds_clm (fun _ ↦ J) zero_le_one (fun z ↦ (pairBracket_pos _).le)
-      (fun _ z ↦ by simpa only [hJn, one_mul] using norm_le_pairBracket z.2) fun _ z v ↦ by
-        rw [hJn, one_mul]
-        exact (hr2 z v).trans (le_mul_of_one_le_left (apply_nonneg _ _) (one_le_pairBracket _))
-  have h4 := h2.bilinear (ContinuousLinearMap.id ℝ (E × E →L[ℝ] H)) h3
-    (fun z ↦ by simpa using hC0 z) fun z ↦ (pairBracket_pos _).le
+  have h4 := hC.fderiv_clm_apply hC0 (fun z ↦ one_le_pairBracket z.2) (.inr ℝ P (E × E)) J
+    hr1 (fun z ↦ (hJn z).trans_le (norm_le_pairBracket z.2)) fun z v ↦ (hJn v).trans_le (hr2 z v)
   let c : H →L[ℝ] H := ((2 * π * Complex.I : ℂ)⁻¹ • ContinuousLinearMap.id ℂ H).restrictScalars ℝ
-  have h5 (z : P × (E × E)) : 0 ≤ pairBracket z.2 ^ (-2 : ℝ) * (w z.1 * pairBracket z.2 ^ M) * 1
-      * pairBracket z.2 := mul_nonneg (by simpa using hC0 z) (pairBracket_pos _).le
   have h6 := (hC.mono_weight hC0 (A := 1) fun z ↦ by
-    rw [one_mul, mul_one]
-    exact le_mul_of_one_le_right (hC0 z) (one_le_pairBracket _)).add (h4.clm_comp c h5)
+    rw [one_mul]
+    exact le_mul_of_one_le_right (hC0 z) (one_le_pairBracket z.2)).add
+      (h4.clm_comp c fun z ↦ mul_nonneg (hC0 z) (pairBracket_pos z.2).le)
   have h7 : (fun z : P × (E × E) ↦ w z.1 * pairBracket z.2 ^ (M - 1)) = fun z ↦
-      pairBracket z.2 ^ (-2 : ℝ) * (w z.1 * pairBracket z.2 ^ M) * 1 * pairBracket z.2 := by
+      pairBracket z.2 ^ (-2 : ℝ) * (w z.1 * pairBracket z.2 ^ M) * pairBracket z.2 := by
     ext z
-    have h8 : pairBracket z.2 ^ (M - 1)
-        = pairBracket z.2 ^ (-2 : ℝ) * (pairBracket z.2 ^ M * pairBracket z.2) := by
-      rw [← Real.rpow_add_one (pairBracket_pos _).ne', ← Real.rpow_add (pairBracket_pos _)]
-      ring_nf
-    rw [h8]
+    rw [show M - 1 = -2 + (M + 1) by ring, Real.rpow_add (pairBracket_pos _),
+      Real.rpow_add_one (pairBracket_pos _).ne']
     ring
   rw [h7]
   convert h6 using 3 with i z

@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Torus.Lift
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.ProductRule
 
 /-!
 # First-order weak derivatives of periodic lifts
@@ -158,15 +158,10 @@ omit [Fintype d] in
 /-- Closed boxes are compact. -/
 private theorem isCompact_box (a b : ℝ) :
     IsCompact {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Icc a b} := by
-  have h := (isCompact_univ_pi fun _ : d ↦ isCompact_Icc (a := a) (b := b)).image
-    (PiLp.continuous_toLp 2 fun _ : d ↦ ℝ)
-  convert h using 1
+  convert (PiLp.homeomorph 2 fun _ : d ↦ ℝ).isCompact_preimage.2
+    (isCompact_univ_pi fun _ : d ↦ isCompact_Icc (a := a) (b := b)) using 1
   ext x
-  constructor
-  · intro hx
-    exact ⟨x.ofLp, fun i _ ↦ hx i, rfl⟩
-  · rintro ⟨y, hy, rfl⟩ i
-    exact hy i (mem_univ i)
+  exact ⟨fun hx i _ ↦ hx i, fun hx i ↦ hx i (mem_univ i)⟩
 
 omit [Fintype d] in
 /-- `{x : EuclideanSpace ℝ d | ∀ i, x i ∈ Icc a b}` is closed. -/
@@ -282,6 +277,12 @@ end Cutoff
 
 /-- `L²(𝕋ᵈ)` for the normalised Haar measure. -/
 local notation "L²(𝕋)" => Lp ℂ 2 (volume : Measure (UnitAddTorus d))
+
+/-- A character times an integrable function is integrable. -/
+private theorem integrable_mFourier_mul {G : UnitAddTorus d → ℂ} (hG : Integrable G) (m : d → ℤ) :
+    Integrable fun θ ↦ mFourier m θ * G θ :=
+  hG.bdd_mul (mFourier m).continuous.aestronglyMeasurable
+    (Eventually.of_forall fun θ ↦ ((mFourier m).norm_coe_le_norm θ).trans_eq mFourier_norm)
 
 /-- `fun θ ↦ mFourier m θ` is integrable with respect to `volume`. -/
 private theorem integrable_mFourier (m : d → ℤ) : Integrable (fun θ ↦ mFourier m θ) volume :=
@@ -413,27 +414,9 @@ omit [DecidableEq d] in
 private theorem hasWeakLineDeriv_mul {Ω : Opens (EuclideanSpace ℝ d)} {μ : Measure _}
     {f h e : EuclideanSpace ℝ d → ℂ} {v : EuclideanSpace ℝ d} (he : ContDiff ℝ ∞ e)
     (hf : HasWeakLineDeriv μ Ω f v h) :
-    HasWeakLineDeriv μ Ω (fun x ↦ e x * f x) v (fun x ↦ e x * h x + fderiv ℝ e x v * f x) := by
-  have hre : ContDiff ℝ ∞ fun x ↦ (e x).re := Complex.reCLM.contDiff.comp he
-  have him : ContDiff ℝ ∞ fun x ↦ (e x).im := Complex.imCLM.contDiff.comp he
-  have h3 := (hf.contDiff_smul hre).add ((hf.contDiff_smul him).const_smul Complex.I)
-  have hd : ∀ (L : ℂ →L[ℝ] ℝ) x, fderiv ℝ (fun y ↦ L (e y)) x v = L (fderiv ℝ e x v) := by
-    intro L x
-    have := (L.hasFDerivAt.comp x ((he.differentiable (by simp)) x).hasFDerivAt).fderiv
-    simp [show (fun y ↦ L (e y)) = ⇑L ∘ e from rfl, this]
-  have key : ∀ z w : ℂ, (z.re : ℂ) * w + Complex.I * ((z.im : ℂ) * w) = z * w := fun z w ↦ by
-    conv_rhs => rw [← Complex.re_add_im z]
-    ring
-  convert h3 using 1
-  · funext x
-    simp only [Pi.add_apply, Pi.smul_apply, Complex.real_smul, smul_eq_mul, key]
-  · funext x
-    have h1 := hd Complex.reCLM x
-    have h2 := hd Complex.imCLM x
-    simp only [Complex.reCLM_apply, Complex.imCLM_apply] at h1 h2
-    simp only [Pi.add_apply, Pi.smul_apply, Complex.real_smul, smul_eq_mul, h1, h2]
-    rw [← key (e x) (h x), ← key (fderiv ℝ e x v) (f x)]
-    ring
+    HasWeakLineDeriv μ Ω (fun x ↦ e x * f x) v (fun x ↦ e x * h x + fderiv ℝ e x v * f x) :=
+  hf.bilin_of_contDiffOn (ContinuousLinearMap.mul ℝ ℂ)
+    (he.of_le (by exact_mod_cast le_top)).contDiffOn
 
 omit [DecidableEq d] in
 /-- The cutoff reproduces Fourier coefficients of lifts. -/
@@ -442,8 +425,7 @@ private theorem mFourierCoeff_aux {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 2
     (m : d → ℤ) : ∫ x, cutoff ε x • (mFourier (-m) (toTorus x) * G (toTorus x)) =
       mFourierCoeff G m := by
   set H : UnitAddTorus d → ℂ := fun θ ↦ mFourier (-m) θ * G θ
-  have hH : Integrable H := hG.bdd_mul (mFourier (-m)).continuous.aestronglyMeasurable
-    (Eventually.of_forall fun θ ↦ ((mFourier (-m)).norm_coe_le_norm θ).trans_eq mFourier_norm)
+  have hH : Integrable H := integrable_mFourier_mul hG (-m)
   have hint : Integrable fun x ↦ cutoff ε x • H (toTorus x) :=
     TestFunction.integrable_smul (cutoffTest (Ω := ⊤) hε (subset_univ _))
       (locallyIntegrableOn_comp_toTorus hH _)
@@ -468,8 +450,7 @@ private theorem mul_mFourierCoeff_eq_integral {F : UnitAddTorus d → ℂ} (hF :
   rw [setIntegral_fderiv_testFunction_smul_eq_integral,
     setIntegral_testFunction_smul_eq_integral] at hp
   set H : UnitAddTorus d → ℂ := fun θ ↦ mFourier (-m) θ * F θ
-  have hH : Integrable H := hF.bdd_mul (mFourier (-m)).continuous.aestronglyMeasurable
-    (Eventually.of_forall fun θ ↦ ((mFourier (-m)).norm_coe_le_norm θ).trans_eq mFourier_norm)
+  have hH : Integrable H := integrable_mFourier_mul hF (-m)
   -- the left side vanishes
   have hL : ∫ x, fderiv ℝ χ x v • (mFourier (-m) (toTorus x) * (F ∘ toTorus) x) = 0 := by
     have := integral_smul_comp_toTorus (H := H) (hint_fderiv_testFunction χ v H hH)

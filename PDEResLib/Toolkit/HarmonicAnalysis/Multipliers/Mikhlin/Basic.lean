@@ -32,8 +32,8 @@ assembly existed only for `ξᵢξⱼ/|ξ|²` (`BoundedMultiplierLp.exists_eLpNo
    compactly supported, and a symbol of order `0` with constants independent of `ε`
    (`SymbolClassZero.exists_isSymbolZero_cutoff`, `IsSymbolZero.mul`).
 2. **Kernel bounds.** Hence `K_ε = 𝓕⁻(Ψ_ε m)` satisfies `|K_ε(x)| ≤ C|x|^{−n}` and
-   `|∇K_ε(x)| ≤ C|x|^{−n−1}` uniformly in `ε` (`SymbolZeroKernel.exists_norm_fourierInv_le`,
-   `exists_norm_fderiv_fourierInv_le`).
+   `|∇K_ε(x)| ≤ C|x|^{−n−1}` uniformly in `ε`
+   (`SymbolZeroKernel.exists_differentiable_and_norm_le_div`).
 3. **Calderón–Zygmund.** The `L^p` bound for `Ψ_ε m` with a constant independent of `ε`
    (`CZKernel.exists_eLpNorm_fourierInv_mul_fourier_le`).
 4. **Removing the truncation.** Fatou's lemma as `ε → 0`
@@ -116,17 +116,13 @@ theorem exists_eLpNorm_fourierInv_mul_fourier_le (hn : 0 < n) {p : ℝ≥0∞} (
           ENNReal.ofReal C * eLpNorm (F : (EuclideanSpace ℝ (Fin n)) → ℂ) p volume := by
   have : Nontrivial (EuclideanSpace ℝ (Fin n)) :=
     nontrivial_of_ne (EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ)) 0 (by simp)
-  have hfr : Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) = n := finrank_euclideanSpace_fin
   obtain ⟨η, hη⟩ := CZLaplacianSchwartz.exists_isProfile
   -- uniform symbol constants for the truncations `Ψ_ε m`
   obtain ⟨A₁, hA₁⟩ := exists_isSymbolZero_cutoff (V := EuclideanSpace ℝ (Fin n)) hη (n + 2)
-  obtain ⟨C₁, hC₁⟩ := SymbolZeroKernel.exists_norm_fourierInv_le
-    (V := EuclideanSpace ℝ (Fin n)) hη (mulConst A₁ A)
-  obtain ⟨C₂, hC₂⟩ := SymbolZeroKernel.exists_norm_fderiv_fourierInv_le
-    (V := EuclideanSpace ℝ (Fin n)) hη (mulConst A₁ A)
-  rw [hfr] at hC₁ hC₂
+  obtain ⟨C₁, hC₁⟩ := SymbolZeroKernel.exists_differentiable_and_norm_le_div (n := n) hη
+    (mulConst A₁ A)
   obtain ⟨B', hB'1, hB'⟩ := abs_cutoff_le (V := EuclideanSpace ℝ (Fin n)) hη
-  obtain ⟨C, hC⟩ := CZKernel.exists_eLpNorm_fourierInv_mul_fourier_le n hp1 hp2 (max C₁ C₂)
+  obtain ⟨C, hC⟩ := CZKernel.exists_eLpNorm_fourierInv_mul_fourier_le n hp1 hp2 C₁
     (B' * A 0)
   refine ⟨C, fun m hsm hsym F ↦ ?_⟩
   refine BoundedMultiplierLp.eLpNorm_fourierInv_mul_fourier_le_of_cutoff_complex hη
@@ -148,20 +144,14 @@ theorem exists_eLpNorm_fourierInv_mul_fourier_le (hn : 0 < n) {p : ℝ≥0∞} (
     · exact (Complex.ofRealCLM.contDiff.comp (contDiff_cutoff hη hε)).contDiffAt.mul (hsm w hw)
   have htcs : HasCompactSupport fun w ↦ ((cutoff η ε w : ℝ) : ℂ) * m w :=
     ((hasCompactSupport_cutoff hη hε).comp_left Complex.ofReal_zero).mul_right
-  have htsym := (hA₁ ε hε).ofReal.mul hsym
-  refine hC _ (htsm.continuous.integrable_of_hasCompactSupport htcs) (fun w ↦ ?_)
-    (SymbolZeroKernel.differentiable_fourierInv_of_hasCompactSupport htsm.continuous htcs)
-    (fun x hx ↦ ?_) F
-  · rcases eq_or_ne w 0 with rfl | hw
-    · obtain ⟨w₀, hw₀⟩ := exists_ne (0 : EuclideanSpace ℝ (Fin n))
-      rw [hz 0 (by rw [norm_zero]; positivity), norm_zero]
-      exact mul_nonneg (by linarith) (hsym.nonneg (Nat.zero_le _) hw₀)
-    · rw [norm_mul, Complex.norm_real]
-      exact mul_le_mul (hB' ε w) (hsym.norm_le hw) (norm_nonneg _) (by linarith)
-  · have hx0 : 0 < ‖x‖ := norm_pos_iff.mpr hx
-    rw [le_div_iff₀' (by positivity), le_div_iff₀' (by positivity)]
-    exact ⟨(hC₁ _ htsm htcs (htsym.of_le (by omega)) x hx).trans (le_max_left _ _),
-      (hC₂ _ htsm htcs htsym x hx).trans (le_max_right _ _)⟩
+  obtain ⟨hd, hk⟩ := hC₁ _ htsm htcs ((hA₁ ε hε).ofReal.mul hsym)
+  refine hC _ (htsm.continuous.integrable_of_hasCompactSupport htcs) (fun w ↦ ?_) hd hk F
+  rcases eq_or_ne w 0 with rfl | hw
+  · obtain ⟨w₀, hw₀⟩ := exists_ne (0 : EuclideanSpace ℝ (Fin n))
+    rw [hz 0 (by rw [norm_zero]; positivity), norm_zero]
+    exact mul_nonneg (by linarith) (hsym.nonneg (Nat.zero_le _) hw₀)
+  · rw [norm_mul, Complex.norm_real]
+    exact mul_le_mul (hB' ε w) (hsym.norm_le hw) (norm_nonneg _) (by linarith)
 
 /-- **Mikhlin's theorem for real symbols.** -/
 theorem exists_eLpNorm_fourierInv_mul_fourier_le_real (hn : 0 < n) {p : ℝ≥0∞} (hp1 : 1 < p)

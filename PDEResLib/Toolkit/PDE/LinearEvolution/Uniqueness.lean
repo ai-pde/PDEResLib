@@ -107,13 +107,7 @@ theorem gelfand_ι : R.gelfand.ι = R.inc :=
 /-- The Gårding form is essentially bounded in time. -/
 theorem exists_norm_gardingForm_le :
     ∃ M, ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖R.gardingForm t‖ ≤ M := by
-  have h := R.memLp_gardingForm.eLpNorm_lt_top
-  rw [eLpNorm_exponent_top R.memLp_gardingForm.aestronglyMeasurable] at h
-  refine ⟨(eLpNormEssSup R.gardingForm (volume.restrict (Ioo 0 T))).toReal, ?_⟩
-  filter_upwards [ae_le_eLpNormEssSup (f := R.gardingForm) (μ := volume.restrict (Ioo 0 T))]
-    with t ht
-  calc ‖R.gardingForm t‖ = (‖R.gardingForm t‖ₑ).toReal := by simp
-    _ ≤ _ := ENNReal.toReal_mono h.ne ht
+  exact ⟨_, ae_le_lpNorm_exponent_top (E := W →L[ℝ] Vm →L[ℝ] ℝ) R.memLp_gardingForm⟩
 
 /-- The **time derivative** of a solution with zero data, in `V₋'`:
 `φ ↦ σ₋(φ, u(t)) − b₋(t; u(t), φ)`. -/
@@ -128,14 +122,8 @@ theorem timeDeriv_apply (u : ℝ → W) (t : ℝ) (φ : Vm) :
 /-- The time derivative of `u ∈ L²(0, T; W)` is in `L²(0, T; V₋')`. -/
 theorem memLp_timeDeriv {u : ℝ → W} (hu : MemLp u 2 (volume.restrict (Ioo 0 T))) :
     MemLp (R.timeDeriv u) 2 (volume.restrict (Ioo 0 T)) := by
-  obtain ⟨M, hM⟩ := R.exists_norm_gardingForm_le
-  have h3 : MemLp (fun t ↦ R.gardingForm t (u t)) 2 (volume.restrict (Ioo 0 T)) := by
-    refine MemLp.of_le_mul (F := W) hu (c := M)
-      (Continuous.comp_aestronglyMeasurable₂ (g := fun (B : W →L[ℝ] Vm →L[ℝ] ℝ) (w : W) ↦ B w)
-        (continuous_fst.clm_apply continuous_snd) R.memLp_gardingForm.aestronglyMeasurable
-        hu.aestronglyMeasurable) ?_
-    filter_upwards [hM] with t ht
-    exact ((R.gardingForm t).le_opNorm _).trans (mul_le_mul_of_nonneg_right ht (norm_nonneg _))
+  have h3 : MemLp (fun t ↦ R.gardingForm t (u t)) 2 (volume.restrict (Ioo 0 T)) :=
+    memLp_clm_apply R.memLp_gardingForm hu
   exact MemLp.sub (E := StrongDual ℝ Vm) (R.skewForm.flip.comp_memLp' hu) h3
 
 /-- The weak form with zero data, tested with `η(t) φ`, in the form

@@ -164,35 +164,23 @@ theorem HasWeakLineDeriv.bilin_of_contDiffOn (Φ : G →L[ℝ] F →L[ℝ] H) {c
     (hc : ContDiffOn ℝ 1 c Ω) (h : HasWeakLineDeriv μ Ω f v g) :
     HasWeakLineDeriv μ Ω (fun x ↦ Φ (c x) (f x)) v
       (fun x ↦ Φ (c x) (g x) + Φ (fderiv ℝ c x v) (f x)) := by
-  classical
   set b := Module.finBasis ℝ G
-  set L : G ≃L[ℝ] (Fin (Module.finrank ℝ G) → ℝ) := b.equivFunL
   set ℓ : Fin (Module.finrank ℝ G) → G →L[ℝ] ℝ := fun i ↦
-    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (Module.finrank ℝ G) ↦ ℝ) i).comp
-      (L : G →L[ℝ] (Fin (Module.finrank ℝ G) → ℝ))
-  set a : Fin (Module.finrank ℝ G) → E → ℝ := fun i x ↦ ℓ i (c x)
-  have hℓ : ∀ i y, ℓ i y = L y i := fun i y ↦ rfl
-  have ha : ∀ i, ContDiffOn ℝ 1 (a i) Ω := fun i ↦ (ℓ i).contDiff.comp_contDiffOn hc
-  have hi : ∀ i ∈ (Finset.univ : Finset (Fin (Module.finrank ℝ G))),
-      HasWeakLineDeriv μ Ω (fun x ↦ a i x • Φ (b i) (f x)) v
-        (fun x ↦ a i x • Φ (b i) (g x) + fderiv ℝ (a i) x v • Φ (b i) (f x)) := fun i _ ↦
-    (h.continuousLinearMap_comp (Φ (b i))).smul_of_contDiffOn (ha i)
-  have hsum := hasWeakLineDeriv_finset_sum Finset.univ hi
-  have hrepr : ∀ y : G, ∑ i, L y i • b i = y := fun y ↦ b.sum_equivFun y
+    LinearMap.toContinuousLinearMap (b.coord i)
+  have hrepr (y : G) : ∑ i, ℓ i y • b i = y := b.sum_repr y
+  have hsum := hasWeakLineDeriv_finset_sum Finset.univ fun i _ ↦
+    (h.continuousLinearMap_comp (Φ (b i))).smul_of_contDiffOn ((ℓ i).contDiff.comp_contDiffOn hc)
   refine hsum.congr_ae (ae_of_all _ fun x ↦ ?_)
     (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx ↦ ?_)
-  · simp only [a, hℓ]
+  · change _ = Φ (c x) (f x)
     conv_rhs => rw [← hrepr (c x)]
     simp
-  · have hcd : DifferentiableAt ℝ c x :=
-      (hc.differentiableOn one_ne_zero).differentiableAt (Ω.isOpen.mem_nhds hx)
-    have hda : ∀ i, fderiv ℝ (a i) x v = L (fderiv ℝ c x v) i := fun i ↦ by
-      have : a i = ℓ i ∘ c := rfl
-      rw [this, fderiv_comp x (ContinuousLinearMap.differentiableAt _) hcd,
-        ContinuousLinearMap.fderiv]
+  · have hcd := ((hc.differentiableOn one_ne_zero).differentiableAt
+      (Ω.isOpen.mem_nhds hx)).hasFDerivAt
+    have hda (i) : fderiv ℝ (ℓ i ∘ c) x v = ℓ i (fderiv ℝ c x v) := by
+      rw [((ℓ i).hasFDerivAt.comp x hcd).fderiv]
       rfl
-    simp only [hda]
-    simp only [Finset.sum_add_distrib, a, hℓ]
+    simp only [hda, Finset.sum_add_distrib]
     conv_rhs => rw [← hrepr (c x), ← hrepr (fderiv ℝ c x v)]
     simp
 

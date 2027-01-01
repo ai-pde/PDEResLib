@@ -83,11 +83,8 @@ private theorem exists_interpolation_exponent {ν : ℝ} (hp1 : 1 ≤ p) (hp : p
   have hev : ∀ᶠ x in 𝓝 (p.toReal⁻¹ - θ / ν),
       x < q.toReal⁻¹ ∧ σ * (p.toReal⁻¹ - x) < θ * (q.toReal⁻¹ - x) :=
     (eventually_lt_nhds hιq).and (ContinuousAt.eventually_lt (by fun_prop) (by fun_prop) hισ)
-  obtain ⟨x, ⟨hxq, hkey⟩, hxι⟩ :=
-    ((hev.filter_mono nhdsWithin_le_nhds).and
-      (self_mem_nhdsWithin (s := Ioi (p.toReal⁻¹ - θ / ν)))).exists
-  have hxι' : p.toReal⁻¹ - θ / ν < x := hxι
-  have hx0 : 0 < x := hι0.trans_lt hxι'
+  obtain ⟨x, hxι, hxq, hkey⟩ := hev.exists_gt
+  have hx0 : 0 < x := hι0.trans_lt hxι
   have hxp : x ≤ p.toReal⁻¹ := (hxq.trans hQP).le
   set q₂ := (ENNReal.ofReal x)⁻¹
   have hq₂x : q₂.toReal⁻¹ = x := ENNReal.toReal_inv_inv_ofReal hx0.le
@@ -97,18 +94,13 @@ private theorem exists_interpolation_exponent {ν : ℝ} (hp1 : 1 ≤ p) (hp : p
   have hpq₂ : p ≤ q₂ := (ENNReal.le_iff_toReal_inv_le hp1 hq₂1).2 (hq₂x ▸ hxp)
   set ϑ := (q.toReal⁻¹ - x) / (p.toReal⁻¹ - x)
   have hden : 0 < p.toReal⁻¹ - x := sub_pos.2 (hxq.trans hQP)
-  have hϑ0 : 0 < ϑ := div_pos (by linarith) hden
-  have hϑ1 : ϑ < 1 := by
-    rw [div_lt_one hden]
-    exact sub_lt_sub_right hQP _
   have hϑmul : ϑ * (p.toReal⁻¹ - x) = q.toReal⁻¹ - x := div_mul_cancel₀ _ hden.ne'
-  have hrel : q.toReal⁻¹ = ϑ * p.toReal⁻¹ + (1 - ϑ) * q₂.toReal⁻¹ := by
-    rw [hq₂x]
+  refine ⟨q₂, ϑ, hq₂1, hq₂t, hpq₂, by rwa [hq₂x], div_pos (by linarith) hden,
+    (div_lt_one hden).2 (sub_lt_sub_right hQP _), ?_, ?_⟩
+  · rw [hq₂x]
     linear_combination -hϑmul
-  have hσϑ : σ < ϑ * θ := by
-    rw [div_mul_eq_mul_div, lt_div_iff₀ hden]
+  · rw [div_mul_eq_mul_div, lt_div_iff₀ hden]
     linarith
-  exact ⟨q₂, ϑ, hq₂1, hq₂t, hpq₂, by rwa [hq₂x], hϑ0, hϑ1, hrel, hσϑ⟩
 
 omit [μ.IsAddHaarMeasure] [CompleteSpace G] in
 /-- **Interpolation with a Hölder seminorm**, qualitative form: if `‖x - y‖ ≤ R` on `Ω`,

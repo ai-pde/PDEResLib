@@ -225,17 +225,14 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarM
 /-- `∫ a • 1_Ω g = ∫ b • g` if `g` vanishes a.e. on `Ω` off `K ⊆ Ω`, `a = b` on `K` and `b = 0` off
 `Ω`. -/
 private theorem integral_smul_indicator_eq [OpensMeasurableSpace E] {G : Type*}
-    [NormedAddCommGroup G] [NormedSpace ℝ G] {g : E → G} {K : Set E} (hKΩ : K ⊆ Ω)
-    (hg : ∀ᵐ x ∂μ.restrict Ω, x ∉ K → g x = 0) {a b : E → ℝ} (hab : ∀ x ∈ K, a x = b x)
-    (hb : ∀ x ∉ (Ω : Set E), b x = 0) :
-    ∫ x, a x • (Ω : Set E).indicator g x ∂μ = ∫ x, b x • g x ∂μ := by
-  refine integral_congr_ae ?_
-  filter_upwards [(ae_restrict_iff' Ω.isOpen.measurableSet).1 hg] with x hx
+    [NormedAddCommGroup G] [NormedSpace ℝ G] {g : E → G} {K : Set E}
+    (hg : ∀ᵐ x ∂μ.restrict Ω, x ∉ K → g x = 0) {a b : E → ℝ} (hab : ∀ x ∈ K, a x = b x) :
+    ∫ x, a x • (Ω : Set E).indicator g x ∂μ = ∫ x in Ω, b x • g x ∂μ := by
+  simp_rw [← indicator_smul_apply, integral_indicator Ω.isOpen.measurableSet]
+  refine integral_congr_ae (hg.mono fun x hx ↦ ?_)
   by_cases hxK : x ∈ K
-  · rw [indicator_of_mem (hKΩ hxK), hab x hxK]
-  · by_cases hxΩ : x ∈ (Ω : Set E)
-    · rw [indicator_of_mem hxΩ, hx hxΩ hxK, smul_zero, smul_zero]
-    · rw [indicator_of_notMem hxΩ, hb x hxΩ, smul_zero, zero_smul]
+  · simp only [hab x hxK]
+  · simp only [hx hxK, smul_zero]
 
 omit [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- **Extension by zero of a weak derivative**: if `g'` is a weak derivative of `g` along `v` on
@@ -262,14 +259,11 @@ theorem HasWeakLineDeriv.indicator_of_ae_eq_zero {G : Type*} [NormedAddCommGroup
     filter_upwards [isOpen_thickening.mem_nhds (self_subset_thickening hδ K hx)] with y hy
     change χ y * φ y = φ y
     rw [hχ1 (thickening_subset_cthickening δ K hy), Pi.one_apply, one_mul]
-  have hψΩ : ∀ x ∉ (Ω : Set E), x ∉ tsupport ψ := fun x hx h ↦ hx (ψ.tsupport_subset h)
-  have h1 := integral_smul_indicator_eq hKΩ hg (a := fun x ↦ fderiv ℝ φ x v)
-    (b := fun x ↦ fderiv ℝ ψ x v) (fun x hx ↦ by rw [(hψK x hx).fderiv_eq]) fun x hx ↦ by
-      rw [fderiv_of_notMem_tsupport ℝ (hψΩ x hx), zero_apply]
-  have h2 := integral_smul_indicator_eq hKΩ hg' (a := φ) (b := ψ)
-    (fun x hx ↦ (hψK x hx).eq_of_nhds.symm) fun x hx ↦ image_eq_zero_of_notMem_tsupport (hψΩ x hx)
   rw [setIntegral_fderiv_testFunction_smul_eq_integral, setIntegral_testFunction_smul_eq_integral,
-    h1, h.integral_fderiv_smul_eq ψ, h2]
+    integral_smul_indicator_eq hg (b := fun x ↦ fderiv ℝ ψ x v)
+      fun x hx ↦ by rw [(hψK x hx).fderiv_eq],
+    integral_smul_indicator_eq hg' fun x hx ↦ (hψK x hx).eq_of_nhds.symm]
+  exact h.2.2 ψ
 
 omit [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- **Extension by zero of a weak differential**: if `Dg` is a weak differential of `g` on `Ω` and
@@ -356,12 +350,10 @@ theorem MemWkp.memWkpZero_of_ae_eq_zero (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hf : M
   obtain ⟨φ, hφ, -⟩ := hg.exists_testFunction_tendsto_of_ae_eq_zero hp hp' hK hKΩ <| by
     filter_upwards [(ae_restrict_iff' Ω.isOpen.measurableSet).1 hfK] with x hx hxK
     exact indicator_apply_eq_zero.2 fun hxΩ ↦ hx hxΩ hxK
-  refine ⟨hf, φ, fun j hj ↦ (tendsto_eLpNorm_mono_measure Measure.restrict_le_self
-    (hφ j hj)).congr fun n ↦ eLpNorm_congr_ae ?_⟩
-  filter_upwards [hg.weakIteratedFDeriv_mono_set_ae_eq le_top hj, weakIteratedFDeriv_congr_ae
-    (j := j) (indicator_ae_eq_restrict (f := f) (μ := μ)
-      Ω.isOpen.measurableSet.nullMeasurableSet)] with x h1 h2
-  rw [← h1, h2]
+  exact ⟨hf, φ, fun j hj ↦ tendsto_nhds_bot_mono' (hφ j hj) fun n ↦ by
+    simpa using hg.eLpNorm_sub_weakIteratedFDeriv_mono_set_le le_top hj
+      (indicator_ae_eq_restrict Ω.isOpen.measurableSet.nullMeasurableSet)
+      (iteratedFDeriv ℝ j (φ n))⟩
 
 end CompactSupport
 

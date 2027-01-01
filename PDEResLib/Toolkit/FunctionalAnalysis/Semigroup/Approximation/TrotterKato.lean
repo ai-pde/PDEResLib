@@ -73,35 +73,20 @@ omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
 /-- `s ↦ S (t − s) (u s)` is continuous on `[0, t]` for `u` continuous on `[0, t]`. -/
 theorem continuousOn_apply_sub_apply {u : ℝ → X} {t : ℝ} (hu : ContinuousOn u (Icc 0 t)) :
     ContinuousOn (fun s ↦ S (t - s) (u s)) (Icc 0 t) :=
-  S.continuousOn_uncurry.comp (f := fun s ↦ (t - s, u s))
-    ((continuousOn_const.sub continuousOn_id).prodMk hu)
-    fun _ hs ↦ ⟨sub_nonneg.2 hs.2, mem_univ _⟩
+  S.continuousOn_sub_apply hu
 
 /-- The derivative of `s ↦ S (t − s) R_S T s R_T x` on `(0, t)`. -/
 private theorem hasDerivAt_variation (hS : S.IsBound M ω) (hT : T.IsBound M' ω')
     (hlamS : ω < lam) (hlamT : ω' < lam) (x : X) {t s : ℝ} (hs : s ∈ Ioo 0 t) :
     HasDerivAt (fun r ↦ S (t - r) (S.resolvent lam (T r (T.resolvent lam x))))
       (S (t - s) (T.resolvent lam (T s x) - S.resolvent lam (T s x))) s := by
-  have hts : 0 < t - s := sub_pos.2 hs.2
   set y := T.resolvent lam x
   have hy : y ∈ T.generator.domain := resolvent_mem_domain hT hlamT x
   set RS := S.resolventCLM hS hlamS
   have hz : RS (T s y) ∈ S.generator.domain := resolvent_mem_domain hS hlamS _
-  have hB := ((S.hasDerivAt_apply ⟨_, hz⟩ hts).comp_const_sub t s).hasDerivWithinAt
-    (s := univ)
   have hu := (RS.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt s (T.hasDerivAt_apply ⟨y, hy⟩ hs.1)
-  have hbd : ∀ᶠ r in 𝓝[univ] s, ‖S (t - r)‖ ≤ M * Real.exp (|ω| * t) := by
-    rw [nhdsWithin_univ]
-    filter_upwards [Ioo_mem_nhds hs.1 hs.2] with r hr
-    exact hS.norm_apply_sub_le (Ioo_subset_Icc_self hr)
-  have hc : Tendsto (fun r ↦ S (t - r) (RS (T s (T.generator ⟨y, hy⟩)))) (𝓝[univ] s)
-      (𝓝 (S (t - s) (RS (T s (T.generator ⟨y, hy⟩))))) := by
-    rw [nhdsWithin_univ]
-    exact ((S.continuousOn_apply _).continuousAt (Ici_mem_nhds hts)).tendsto.comp
-      ((continuous_const.sub continuous_id).tendsto s)
-  have hprod := (hB.clm_apply_of_bounded hu.hasDerivWithinAt hbd hc).hasDerivAt univ_mem
-  convert hprod using 1
-  · rfl
+  refine ((S.hasDerivWithinAt_sub_apply (u := fun r ↦ RS (T r y)) hs.2 (hu.hasDerivWithinAt
+    (s := univ)) hz).hasDerivAt univ_mem).congr_deriv (congrArg _ ?_)
   have hAS : S.generator ⟨_, hz⟩ = lam • RS (T s y) - T s y :=
     (sub_sub_cancel _ _).symm.trans
       (congrArg (lam • RS (T s y) - ·) (smul_sub_generator_resolvent hS hlamS (T s y)))

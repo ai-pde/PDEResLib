@@ -95,16 +95,9 @@ theorem coeFn_fourierInv_ae_eq (F : Lp ℂ 2 (volume : Measure V)) (hF : Integra
     ((𝓕⁻ F : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume] 𝓕⁻ (F : V → ℂ) := by
   refine PDEResLib.ae_eq_of_integral_schwartz_smul_eq ((Lp.memLp _).locallyIntegrable one_le_two)
     (continuous_fourierInv_of_integrable hF).locallyIntegrable fun φ ↦ ?_
-  have h1 : ((𝓕⁻ F : Lp ℂ 2 (volume : Measure V)) : 𝓢'(V, ℂ)) φ =
-      ∫ x, φ x • ((𝓕⁻ F : Lp ℂ 2 (volume : Measure V)) : V → ℂ) x :=
-    Lp.toTemperedDistribution_apply _ φ
-  have h2 : ((𝓕⁻ F : Lp ℂ 2 (volume : Measure V)) : 𝓢'(V, ℂ)) = 𝓕⁻ (F : 𝓢'(V, ℂ)) :=
-    (Lp.fourierInv_toTemperedDistribution_eq F).symm
-  have h3 : (𝓕⁻ (F : 𝓢'(V, ℂ))) φ = (F : 𝓢'(V, ℂ)) (𝓕⁻ φ) := rfl
-  have h4 : (F : 𝓢'(V, ℂ)) (𝓕⁻ φ) = ∫ x, (𝓕⁻ φ : 𝓢(V, ℂ)) x • (F : V → ℂ) x :=
-    Lp.toTemperedDistribution_apply _ _
-  simp only [smul_eq_mul] at h4
-  rw [← h1, h2, h3, h4, fourierInv_coe]
+  rw [← Lp.toTemperedDistribution_apply, ← Lp.fourierInv_toTemperedDistribution_eq]
+  change (F : 𝓢'(V, ℂ)) (𝓕⁻ φ) = _
+  rw [Lp.toTemperedDistribution_apply, fourierInv_coe]
   exact integral_fourierInv_mul_eq φ.integrable hF
 
 /-- **The `L²` Fourier transform of an integrable `L²` function is the Fourier integral**,
@@ -113,16 +106,9 @@ theorem coeFn_fourier_ae_eq (F : Lp ℂ 2 (volume : Measure V)) (hF : Integrable
     ((𝓕 F : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume] 𝓕 (F : V → ℂ) := by
   refine PDEResLib.ae_eq_of_integral_schwartz_smul_eq ((Lp.memLp _).locallyIntegrable one_le_two)
     (continuous_fourier_of_integrable hF).locallyIntegrable fun φ ↦ ?_
-  have h1 : ((𝓕 F : Lp ℂ 2 (volume : Measure V)) : 𝓢'(V, ℂ)) φ =
-      ∫ x, φ x • ((𝓕 F : Lp ℂ 2 (volume : Measure V)) : V → ℂ) x :=
-    Lp.toTemperedDistribution_apply _ φ
-  have h2 : ((𝓕 F : Lp ℂ 2 (volume : Measure V)) : 𝓢'(V, ℂ)) = 𝓕 (F : 𝓢'(V, ℂ)) :=
-    (Lp.fourier_toTemperedDistribution_eq F).symm
-  have h3 : (𝓕 (F : 𝓢'(V, ℂ))) φ = (F : 𝓢'(V, ℂ)) (𝓕 φ) := rfl
-  have h4 : (F : 𝓢'(V, ℂ)) (𝓕 φ) = ∫ x, (𝓕 φ : 𝓢(V, ℂ)) x • (F : V → ℂ) x :=
-    Lp.toTemperedDistribution_apply _ _
-  simp only [smul_eq_mul] at h4
-  rw [← h1, h2, h3, h4, fourier_coe]
+  rw [← Lp.toTemperedDistribution_apply, ← Lp.fourier_toTemperedDistribution_eq]
+  change (F : 𝓢'(V, ℂ)) (𝓕 φ) = _
+  rw [Lp.toTemperedDistribution_apply, fourier_coe]
   exact integral_fourier_mul_eq φ.integrable hF
 
 /-- An `L²` function whose `L²` Fourier transform is integrable agrees a.e. with the continuous

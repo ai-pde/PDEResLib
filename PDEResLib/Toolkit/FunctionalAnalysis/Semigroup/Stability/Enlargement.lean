@@ -20,15 +20,6 @@ namespace C0Semigroup
 variable {E X : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
   [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X]
 
-omit [CompleteSpace X] in
-/-- `addBounded (addBounded B K) (-K)` equals `B`. -/
-private theorem addBounded_neg_cancel (B : X →ₗ.[ℂ] X) (K : X →L[ℂ] X) :
-    addBounded (addBounded B K) (-K) = B := by
-  refine LinearPMap.ext (show (addBounded (addBounded B K) (-K)).domain = B.domain from rfl)
-    fun y hy hy' ↦ ?_
-  change B ⟨y, hy'⟩ + K y + (-K) y = B ⟨y, hy'⟩
-  simp
-
 /-- The generator's Riesz projection commutes with the semigroup. -/
 theorem commute_rieszProjClosed (L : C0Semigroup ℂ X) {c : ℂ} {r : ℝ}
     (hr : 0 < r) (hL : Metric.sphere c r ⊆ Spectral.resolventSet L.generator)
@@ -51,16 +42,13 @@ theorem spectrum_inter_halfPlane_generator_addBounded
           (Spectral.enlargementResolvent B.generator l i A z) := by
   refine Spectral.spectrum_inter_halfPlane_addBounded B.generator l i A h hi hs hLoc hEig
     (fun z hz ↦ B.mem_resolventSet_generator hB (hω.trans_lt hz)) ?_
-  have hinv : Tendsto (fun t : ℝ ↦ (t - ω)⁻¹) atTop (𝓝 0) :=
-    tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_right _ (-ω) tendsto_id)
-  have hu : Tendsto (fun t : ℝ ↦ (‖i.comp A‖ * MB) * (t - ω)⁻¹) atTop (𝓝 0) := by
-    simpa using hinv.const_mul (‖i.comp A‖ * MB)
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu
-  · exact Eventually.of_forall fun _ ↦ norm_nonneg _
-  · filter_upwards [eventually_gt_atTop ω] with t ht
-    refine (opNorm_comp_le _ _).trans ((mul_le_mul_of_nonneg_left
-      (B.norm_resolvent_generator_le hB (by simpa using ht)) (norm_nonneg _)).trans_eq ?_)
-    rw [Complex.ofReal_re, div_eq_mul_inv, mul_assoc]
+  have hu : Tendsto (fun t : ℝ ↦ ‖i.comp A‖ * (MB / (t - ω))) atTop (𝓝 0) := by
+    simpa [sub_eq_add_neg] using (tendsto_const_nhds.div_atTop
+      (tendsto_atTop_add_const_right _ (-ω) tendsto_id)).const_mul ‖i.comp A‖
+  refine squeeze_zero' (.of_forall fun _ ↦ norm_nonneg _) ?_ hu
+  filter_upwards [eventually_gt_atTop ω] with t ht
+  exact (opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_left
+    (B.norm_resolvent_generator_le hB (by simpa using ht)) (norm_nonneg _))
 
 /-- Variation of constants with the full semigroup on the left inside
 the integral. -/
@@ -229,17 +217,7 @@ theorem exists_generators_of_dense_reference_resolvent
     nlinarith [hdiss x]
   have hlow (x : (addBounded B K).domain) :
       (lam - (ω + ‖K‖)) * ‖(x : H)‖ ≤ ‖(lam : ℂ) • (x : H) - addBounded B K x‖ := by
-    have he : RCLike.re ⟪(lam : ℂ) • (x : H) - addBounded B K x, (x : H)⟫_ℂ =
-        lam * ‖(x : H)‖ ^ 2 - RCLike.re ⟪addBounded B K x, (x : H)⟫_ℂ := by
-      rw [inner_sub_left, map_sub, inner_smul_left, Complex.conj_ofReal]
-      exact congrArg (· - _) ((RCLike.re_ofReal_mul (K := ℂ) _ _).trans
-        (by rw [inner_self_eq_norm_sq]))
-    have hn := re_inner_le_norm (𝕜 := ℂ) ((lam : ℂ) • (x : H) - addBounded B K x) (x : H)
-    rw [he] at hn
-    rcases (norm_nonneg (x : H)).eq_or_lt with hzero | hpos
-    · rw [← hzero, mul_zero]
-      exact norm_nonneg _
-    · nlinarith [hd x]
+    simpa using le_norm_smul_sub_of_re_inner_le hd lam x
   have hdense : Dense (range fun x : (addBounded B K).domain ↦
       (lam : ℂ) • (x : H) - addBounded B K x) := hi.mono <| by
     rintro _ ⟨y, rfl⟩

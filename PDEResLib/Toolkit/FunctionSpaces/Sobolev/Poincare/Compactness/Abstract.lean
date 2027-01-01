@@ -201,7 +201,6 @@ theorem exists_eLpNorm_sub_setAverage_le_of_compact (hΩ : IsPreconnected (Ω : 
   have : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hμΩ
   rcases eq_or_ne (μ (Ω : Set E)) 0 with hΩ0 | hΩ0
   · exact ⟨0, le_rfl, fun f _ ↦ by simp [eLpNorm_restrict_eq_zero_of_measure_eq_zero hΩ0]⟩
-  have hreal : μ.real Ω ≠ 0 := ENNReal.toReal_ne_zero.2 ⟨hΩ0, hμΩ⟩
   have hconst : ∀ c : F, MemWkp μ Ω p 1 (fun _ ↦ c) := fun c ↦ memWkp_one_const (memLp_const c)
   -- the class of functions with mean zero
   set S : Set (E → F) := {f | MemWkp μ Ω p 1 f ∧ ∫ x in Ω, f x ∂μ = 0}
@@ -225,11 +224,7 @@ theorem exists_eLpNorm_sub_setAverage_le_of_compact (hΩ : IsPreconnected (Ω : 
   refine ⟨C, hC0, fun f hf ↦ ?_⟩
   set m : F := ⨍ y in Ω, f y ∂μ
   have hg : MemWkp μ Ω p 1 (fun x ↦ f x - m) := hf.sub (hconst m)
-  have hgS : (fun x ↦ f x - m) ∈ S := by
-    refine ⟨hg, ?_⟩
-    rw [integral_sub (hf.memLp.integrable hp1) (integrable_const m), setIntegral_const,
-      show m = (μ.real Ω)⁻¹ • ∫ y in Ω, f y ∂μ from setAverage_eq μ f Ω, smul_smul,
-      mul_inv_cancel₀ hreal, one_smul, sub_self]
+  have hgS : (fun x ↦ f x - m) ∈ S := ⟨hg, integral_sub_average (μ.restrict Ω) f⟩
   refine (hC _ hgS).trans_eq ?_
   congr 1
   refine eLpNorm_congr_ae ?_
@@ -326,47 +321,31 @@ theorem WkpSpace.exists_eLpNorm_le_of_isClosed_of_compact (hΩ : IsPreconnected 
       ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω) := by
   rcases eq_or_ne (μ (Ω : Set E)) 0 with hΩ0 | hΩ0
   · exact ⟨0, le_rfl, fun u _ ↦ by simp [eLpNorm_restrict_eq_zero_of_measure_eq_zero hΩ0]⟩
-  have hof : ∀ u : WkpSpace μ Ω p 1 F, WkpSpace.ofMemWkp u.memWkp = u := fun u ↦
-    WkpSpace.ext (Lp.ext (WkpSpace.coeFn_ofMemWkp u.memWkp))
-  set S : Set (E → F) := {f | ∃ h : MemWkp μ Ω p 1 f, WkpSpace.ofMemWkp h ∈ V}
-  obtain ⟨C, hC0, hC⟩ := PDEResLib.exists_eLpNorm_le_of_isClosed_of_compact hΩ hcpt (S := S)
-    (fun f hf ↦ hf.1) (fun f ⟨h, hV'⟩ c ↦ ⟨h.const_smul c, by
-      have : WkpSpace.ofMemWkp (h.const_smul c) = c • WkpSpace.ofMemWkp h :=
-        WkpSpace.ext (Lp.ext ((WkpSpace.coeFn_ofMemWkp _).trans (by
-          filter_upwards [WkpSpace.coeFn_ofMemWkp h, Lp.coeFn_smul c (WkpSpace.ofMemWkp h).toLp]
-            with x h1 h2
-          rw [WkpSpace.toLp_smul, h2, Pi.smul_apply, Pi.smul_apply, ← WkpSpace.coeFn_def, h1])))
-      simpa [this] using V.smul_mem c hV'⟩)
-    (fun f g hfS hg h0 h1 ↦ ⟨hg, by
-      choose hf hfV using hfS
-      refine hV.mem_of_tendsto ((WkpSpace.tendsto_iff_eLpNorm (l := atTop)
-        (u := fun n ↦ WkpSpace.ofMemWkp (hf n))).2 fun j hj ↦ ?_) (Eventually.of_forall hfV)
-      have e : ∀ n, weakIteratedFDeriv μ Ω j (WkpSpace.ofMemWkp (hf n)) -
-          weakIteratedFDeriv μ Ω j (WkpSpace.ofMemWkp hg) =ᵐ[μ.restrict Ω]
-          weakIteratedFDeriv μ Ω j (f n) - weakIteratedFDeriv μ Ω j g := fun n ↦
-        (weakIteratedFDeriv_congr_ae (WkpSpace.coeFn_ofMemWkp (hf n))).sub
-          (weakIteratedFDeriv_congr_ae (WkpSpace.coeFn_ofMemWkp hg))
+  obtain ⟨C, hC0, hC⟩ := PDEResLib.exists_eLpNorm_le_of_isClosed_of_compact hΩ hcpt
+    (S := {f | ∃ u ∈ V, (u : E → F) =ᵐ[μ.restrict Ω] f})
+    (fun f ⟨u, _, huf⟩ ↦ u.memWkp.congr_ae huf)
+    (fun f ⟨u, hu, huf⟩ c ↦ ⟨c • u, V.smul_mem c hu, (Lp.coeFn_smul c u.toLp).trans
+      (huf.const_smul c)⟩)
+    (fun f g hfS hg h0 h1 ↦ by
+      choose u hu huf using hfS
+      refine ⟨WkpSpace.ofMemWkp hg, hV.mem_of_tendsto ((WkpSpace.tendsto_iff_eLpNorm (l := atTop)
+        (u := u)).2 fun j hj ↦ ?_) (Eventually.of_forall hu), WkpSpace.coeFn_ofMemWkp hg⟩
+      have e : ∀ n, weakIteratedFDeriv μ Ω j (f n) - weakIteratedFDeriv μ Ω j g
+          =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j (u n) -
+            weakIteratedFDeriv μ Ω j (WkpSpace.ofMemWkp hg) := fun n ↦
+        (weakIteratedFDeriv_congr_ae (huf n).symm).sub
+          (weakIteratedFDeriv_congr_ae (WkpSpace.coeFn_ofMemWkp hg).symm)
       rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hj with rfl | rfl
-      · refine h0.congr fun n ↦ ?_
-        have hm := (hf n).aestronglyMeasurable.sub hg.aestronglyMeasurable
-        have hDm := ((hf n).memLp_weakIteratedFDeriv zero_le_one).aestronglyMeasurable.sub
-          (hg.memLp_weakIteratedFDeriv zero_le_one).aestronglyMeasurable
-        refine (eLpNorm_congr_norm_ae hm hDm ?_).trans (eLpNorm_congr_ae (e n)).symm
-        refine ae_of_all _ fun x ↦ ?_
-        rw [Pi.sub_apply, Pi.sub_apply, weakIteratedFDeriv_zero_apply,
-          weakIteratedFDeriv_zero_apply, ← map_sub, LinearIsometryEquiv.norm_map]
-      · exact h1.congr fun n ↦ (eLpNorm_congr_ae (e n)).symm⟩)
-    (fun c ⟨h, hcV⟩ ↦ by
-      have h0 := hconst _ hcV c (WkpSpace.coeFn_ofMemWkp h)
-      have hc : (fun _ : E ↦ c) =ᵐ[μ.restrict Ω] 0 := by
-        refine (WkpSpace.coeFn_ofMemWkp h).symm.trans ?_
-        rw [h0]
-        exact Lp.coeFn_zero _ _ _
+      · exact h0.congr fun n ↦ (eLpNorm_weakIteratedFDeriv_zero _ _ _).symm.trans
+          (eLpNorm_congr_ae ((((u n).memWkp.congr_ae (huf n)).weakIteratedFDeriv_sub hg
+            zero_le_one).trans (e n)))
+      · exact h1.congr fun n ↦ eLpNorm_congr_ae (e n))
+    (fun c ⟨u, hu, huc⟩ ↦ by
+      rw [hconst u hu c huc] at huc
+      have hc : (fun _ : E ↦ c) =ᵐ[μ.restrict Ω] 0 := huc.symm.trans (Lp.coeFn_zero _ _ _)
       by_contra hc0
-      have hnull : μ.restrict Ω univ = 0 := by
-        simpa [hc0] using ae_iff.1 hc
-      exact hΩ0 (by rwa [Measure.restrict_apply_univ] at hnull))
-  exact ⟨C, hC0, fun u hu ↦ hC u ⟨u.memWkp, by rw [hof]; exact hu⟩⟩
+      exact hΩ0 (by simpa [hc0] using ae_iff.1 hc))
+  exact ⟨C, hC0, fun u hu ↦ hC u ⟨u, hu, EventuallyEq.rfl⟩⟩
 
 /-- **Poincaré inequality on a closed subspace of `W^{1,p}(Ω; F)`, operator form**: the statement
 of `PDEResLib.WkpSpace.exists_eLpNorm_le_of_isClosed_of_compact` with the compactness of the
@@ -389,11 +368,7 @@ theorem WkpSpace.exists_eLpNorm_le_of_isClosed_of_isCompactOperator
     have hle : eLpNorm (weakIteratedFDeriv μ Ω j (u n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M := by
       rw [eLpNorm_congr_ae (weakIteratedFDeriv_congr_ae (WkpSpace.coeFn_ofMemWkp (hf n)))]
       fin_cases j
-      · have hm := ((hf n).memLp_weakIteratedFDeriv zero_le_one).aestronglyMeasurable
-        refine (eLpNorm_congr_norm_ae hm (hf n).aestronglyMeasurable
-        (ae_of_all _ fun x ↦ ?_)).trans_le
-          (h0 n)
-        simp only [weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.norm_map]
+      · exact (eLpNorm_weakIteratedFDeriv_zero _ _ _).trans_le (h0 n)
       · exact h1 n
     exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hle).trans_eq ENNReal.toReal_ofReal'
   -- a subsequence of the classes converges in `Lᵖ(Ω; F)`

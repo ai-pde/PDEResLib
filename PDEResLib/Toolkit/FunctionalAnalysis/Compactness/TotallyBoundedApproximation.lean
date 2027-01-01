@@ -28,13 +28,8 @@ theorem totallyBounded_of_approx {F : Set E}
   obtain ⟨t, htfin, hKt⟩ := Metric.totallyBounded_iff.mp hK (ε / 2) (by positivity)
   refine ⟨t, htfin, fun u hu ↦ ?_⟩
   obtain ⟨v, hvK, huv⟩ := hFK u hu
-  have hv := hKt hvK
-  rw [Set.mem_iUnion₂] at hv ⊢
-  obtain ⟨y, hyt, hvy⟩ := hv
-  refine ⟨y, hyt, ?_⟩
-  calc dist u y ≤ dist u v + dist v y := dist_triangle _ _ _
-    _ < ε / 2 + ε / 2 := add_lt_add_of_le_of_lt huv hvy
-    _ = ε := by ring
+  obtain ⟨y, hyt, hvy⟩ := mem_iUnion₂.1 (hKt hvK)
+  exact mem_iUnion₂.2 ⟨y, hyt, (dist_triangle u v y).trans_lt (by linarith [mem_ball.1 hvy])⟩
 
 /-- **Uniform approximation by relatively compact sets gives relative compactness** (complete
 metric space). Here `Φ ε : E → E` is the approximation map (e.g. mollification), with

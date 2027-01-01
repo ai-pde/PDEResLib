@@ -1,6 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Measure
 import PDEResLib.Toolkit.MeasureTheory.Convolution.KernelYoung
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # The trace inequality in a Lipschitz chart
@@ -101,10 +102,8 @@ theorem ofReal_mul_enorm_rpow_le_lintegral_segment {p : ℝ} (hp : 1 ≤ p) {η 
   have hline : Continuous fun t : ℝ ↦ x₀ + t • w :=
     continuous_const.add (continuous_id.smul continuous_const)
   have hderiv : ∀ t : ℝ, HasDerivAt (fun t : ℝ ↦ u (x₀ + t • w))
-      (fderiv ℝ u (x₀ + t • w) w) t := fun t ↦ by
-    have h1 : HasDerivAt (fun t : ℝ ↦ x₀ + t • w) w t := by
-      simpa using ((hasDerivAt_id t).smul_const w).const_add x₀
-    exact (hu.differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt t h1
+      (fderiv ℝ u (x₀ + t • w) w) t := fun t ↦
+    (hu.differentiable one_ne_zero _).hasFDerivAt.comp_add_smul
   have hcont : Continuous fun t : ℝ ↦ u (x₀ + t • w) := hu.continuous.comp hline
   have hDcont : Continuous fun t : ℝ ↦ fderiv ℝ u (x₀ + t • w) :=
     (hu.continuous_fderiv one_ne_zero).comp hline
@@ -161,17 +160,13 @@ theorem LipschitzChart.lintegral_boundaryMeasure_le (c : LipschitzChart Ω) {μ 
   have hup : Measurable fun x ↦ ‖u x‖ₑ ^ p := hu.continuous.eNorm.measurable.pow_const p
   have hG : Measurable G :=
     hup.add ((hu.continuous_fderiv one_ne_zero).eNorm.measurable.pow_const p)
-  have hMt : M ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by linarith)
-    ENNReal.ofNat_ne_top) (max_lt ENNReal.one_lt_top (ENNReal.rpow_lt_top_of_nonneg hp0
-      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top))).ne
+  have hMt : M ≠ ⊤ := by finiteness [sub_nonneg.2 hp]
   -- the boundary integral is bounded by an integral over the ball of `ker ℓ`
   have hA : ∫⁻ x in c.cylinder ρ η, ‖u x‖ₑ ^ p ∂boundaryMeasure Ω ≤
       K * ∫⁻ y in B, ‖u (Φ y)‖ₑ ^ p ∂ν := by
-    calc _ ≤ ∫⁻ x, ‖u x‖ₑ ^ p ∂(K • (ν.restrict B).map Φ) :=
-          lintegral_mono' (c.boundaryMeasure_restrict_cylinder_le hρ hη0 hη) le_rfl
-      _ = _ := by
-          rw [lintegral_smul_measure, lintegral_map hup
-            (continuous_graphAlong c.continuous_g).measurable, smul_eq_mul]
+    refine (lintegral_mono' (c.boundaryMeasure_restrict_cylinder_le hρ hη0 hη) le_rfl).trans_eq ?_
+    rw [lintegral_smul_measure, lintegral_map hup
+      (continuous_graphAlong c.continuous_g).measurable, smul_eq_mul]
   -- the one-dimensional inequality along `v` from each graph point
   have hB : ∀ y, ENNReal.ofReal η * ‖u (Φ y)‖ₑ ^ p ≤
       M * ∫⁻ t in Ioo 0 η, G ((y : E) + (c.g y + t) • c.v) := fun y ↦ by
@@ -183,12 +178,8 @@ theorem LipschitzChart.lintegral_boundaryMeasure_le (c : LipschitzChart Ω) {μ 
   -- the region swept by the segments lies in `Ω ∩ cylinder`
   have hR : {x | π x ∈ B ∧ c.ℓ x - c.g (π x) ∈ Ioo 0 η} ⊆ Ω ∩ c.cylinder ρ η := by
     rintro x ⟨hxB, hx0, hxη⟩
-    have hxc : x ∈ c.cylinder ρ η := by
-      refine ⟨?_, ?_⟩
-      · rw [map_sub, ← mem_ball_iff_norm]
-        exact hxB
-      · rw [abs_lt]
-        constructor <;> linarith
+    have hxc : x ∈ c.cylinder ρ η :=
+      ⟨by rwa [map_sub, ← mem_ball_iff_norm], abs_lt.2 ⟨by linarith, hxη⟩⟩
     exact ⟨c.supergraph_subset_of_le hρ hη ⟨hxc, by linarith⟩, hxc⟩
   have hF := setLIntegral_graphRegion_eq c.hv c.continuous_g.measurable hμ
     (measurableSet_ball (x := π c.center) (ε := ρ)) (measurableSet_Ioo (a := (0 : ℝ)) (b := η)) hG
@@ -225,16 +216,10 @@ theorem LipschitzChart.exists_lintegral_boundaryMeasure_le (c : LipschitzChart �
   have hD0 : D ≠ 0 :=
     mul_ne_zero (ENNReal.coe_ne_zero.2 hc₀.ne') (ENNReal.ofReal_pos.2 hη0).ne'
   have hDt : D ≠ ⊤ := ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.ofReal_ne_top
-  have hBt : B ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.mul_ne_top
-    (ENNReal.pow_ne_top ENNReal.coe_ne_top) (ENNReal.rpow_ne_top_of_nonneg (by linarith)
-      ENNReal.ofNat_ne_top)) (max_lt ENNReal.one_lt_top (ENNReal.rpow_lt_top_of_nonneg hp0
-        (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top))).ne
+  have hBt : B ≠ ⊤ := by finiteness [sub_nonneg.2 hp]
   refine ⟨(D⁻¹ * B).toNNReal, fun u hu ↦ ?_⟩
-  rw [ENNReal.coe_toNNReal (ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hD0) hBt), mul_assoc]
-  calc ∫⁻ x in c.cylinder ρ η, ‖u x‖ₑ ^ p ∂boundaryMeasure Ω
-      = D⁻¹ * (D * ∫⁻ x in c.cylinder ρ η, ‖u x‖ₑ ^ p ∂boundaryMeasure Ω) := by
-        rw [← mul_assoc, ENNReal.inv_mul_cancel hD0 hDt, one_mul]
-    _ ≤ _ := mul_le_mul_right (c.lintegral_boundaryMeasure_le hp hρ hη0 hη hμ hu) _
+  rw [ENNReal.coe_toNNReal (by finiteness), mul_assoc]
+  exact (ENNReal.mul_le_iff_le_inv hD0 hDt).1 (c.lintegral_boundaryMeasure_le hp hρ hη0 hη hμ hu)
 
 end Chart
 

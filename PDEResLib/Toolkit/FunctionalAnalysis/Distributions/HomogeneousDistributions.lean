@@ -223,11 +223,10 @@ theorem dirDeriv_heaviside :
 private lemma indicator_log_mul {r : ℝ} (hr : 0 < r) (y : ℝ) :
     (if 0 < r * y then Real.log (r * y) else 0) =
     (if 0 < y then Real.log y else 0) + Real.log r * (if 0 < y then (1 : ℝ) else 0) := by
-  by_cases hy : 0 < y
-  · simp only [hy, mul_pos hr hy, ite_true, mul_one, Real.log_mul hr.ne' hy.ne', add_comm]
-  · have hny : ¬(0 < y) := hy
-    have hry : ¬(0 < r * y) := not_lt.mpr (mul_nonpos_of_nonneg_of_nonpos hr.le (not_lt.mp hy))
-    simp only [hny, hry, ite_false, mul_zero, add_zero]
+  simp only [mul_pos_iff_of_pos_left hr]
+  split_ifs with hy
+  · rw [Real.log_mul hr.ne' hy.ne', mul_one, add_comm]
+  · simp
 
 /-- Under dilation by `r`, the distribution of the cut-off logarithm changes by `log r` times the
 Heaviside function. -/

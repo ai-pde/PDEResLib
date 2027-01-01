@@ -128,14 +128,12 @@ theorem exists_testFunction_neg_slope_mul_slope_halfSpace {n k : Fin d} (hk : k 
       (x + s • EuclideanSpace.single k (1 : ℝ) : EuclideanSpace ℝ (Fin d)) n = x n :=
     fun s x ↦ by simp [hk.symm]
   refine exists_testFunction_neg_slope_mul_slope φ hζ t (fun x hx ↦ ?_) fun x hx ↦ ?_
-  · have := φ.tsupport_subset hx
-    change 0 < (x - t • EuclideanSpace.single k 1 : EuclideanSpace ℝ (Fin d)) n
+  · change 0 < (x - t • EuclideanSpace.single k 1 : EuclideanSpace ℝ (Fin d)) n
     rw [sub_eq_add_neg, ← neg_smul, hn]
-    exact this
-  · have := φ.tsupport_subset hx
-    change 0 < (x + t • EuclideanSpace.single k 1 : EuclideanSpace ℝ (Fin d)) n
+    exact φ.tsupport_subset hx
+  · change 0 < (x + t • EuclideanSpace.single k 1 : EuclideanSpace ℝ (Fin d)) n
     rw [hn]
-    exact this
+    exact φ.tsupport_subset hx
 
 end HalfSpace
 
@@ -158,12 +156,9 @@ theorem WkpZero.mem_of_continuousOn {T : WkpSpace μ Ω p k F → WkpSpace μ Ω
   have hcl : (WkpZero μ Ω p k F : Set (WkpSpace μ Ω p k F)) =
       closure (range (testFunctionToWkpSpace μ Ω p k F)) := by
     rw [WkpZero_eq_topologicalClosure, Submodule.topologicalClosure_coe, LinearMap.coe_range]
-  have hu' : u ∈ (WkpZero μ Ω p k F : Set (WkpSpace μ Ω p k F)) := hu
-  rw [hcl] at hT hu'
-  have h₁ := hT.image_closure (mem_image_of_mem T hu')
-  refine closure_minimal ?_ isClosed_WkpZero h₁
-  rintro _ ⟨_, ⟨φ, rfl⟩, rfl⟩
-  exact hbase φ
+  have h : MapsTo T (range (testFunctionToWkpSpace μ Ω p k F)) (WkpZero μ Ω p k F) :=
+    forall_mem_range.2 hbase
+  exact isClosed_WkpZero.closure_subset (h.closure_of_continuousOn (hcl ▸ hT) (hcl ▸ hu))
 
 end Closure
 

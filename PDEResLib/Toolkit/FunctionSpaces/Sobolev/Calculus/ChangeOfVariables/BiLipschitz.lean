@@ -66,11 +66,8 @@ theorem addHaar_image_eq_zero_of_lipschitzOnWith {T : E → E} {s : Set E} {L : 
     (hT : LipschitzOnWith L T s) (hs : μ s = 0) : μ (T '' s) = 0 := by
   have h1 : μH[finrank ℝ E] s = 0 :=
     Measure.absolutelyContinuous_isAddHaarMeasure μH[finrank ℝ E] μ hs
-  have h2 : μH[finrank ℝ E] (T '' s) = 0 := by
-    refine le_antisymm ?_ zero_le
-    calc μH[finrank ℝ E] (T '' s) ≤ (L : ℝ≥0∞) ^ (finrank ℝ E : ℝ) * μH[finrank ℝ E] s :=
-          hT.hausdorffMeasure_image_le (Nat.cast_nonneg _)
-      _ = 0 := by rw [h1, mul_zero]
+  have h2 : μH[finrank ℝ E] (T '' s) = 0 := nonpos_iff_eq_zero.1
+    ((hT.hausdorffMeasure_image_le (Nat.cast_nonneg _)).trans_eq (by rw [h1, mul_zero]))
   exact Measure.absolutelyContinuous_isAddHaarMeasure μ μH[finrank ℝ E] h2
 
 /-- **Rademacher's theorem on an open set**: a map into a finite-dimensional space that is

@@ -118,17 +118,10 @@ theorem isUnit_and_inverse {M Minv : X →L[ℂ] X} (h1 : M * Minv = 1) (h2 : Mi
     change (M - frk c e) (ginv Minv A⁻¹ x) = x
     rw [ginv_apply, _root_.sub_apply, map_add, map_add, apply_sum_smul h1, hM, frk_sum_smul,
       frk_apply_eq_lin]
-    have : A *ᵥ (A⁻¹ *ᵥ fun j ↦ c j (Minv x)) = fun j ↦ c j (Minv x) := by
-      rw [mulVec_mulVec, mul_nonsing_inv _ hAu, one_mulVec]
-    have h3 := lin_sub e (A⁻¹ *ᵥ fun j ↦ c j (Minv x))
-      (cmat c e Minv *ᵥ (A⁻¹ *ᵥ fun j ↦ c j (Minv x)))
-    rw [hAv, this] at h3
-    rw [show x + lin e (A⁻¹ *ᵥ fun j ↦ c j (Minv x)) -
-        (lin e (fun j ↦ c j (Minv x)) + lin e (cmat c e Minv *ᵥ (A⁻¹ *ᵥ fun j ↦ c j (Minv x))))
-        = x + (lin e (A⁻¹ *ᵥ fun j ↦ c j (Minv x)) -
-          lin e (cmat c e Minv *ᵥ (A⁻¹ *ᵥ fun j ↦ c j (Minv x)))) -
-          lin e (fun j ↦ c j (Minv x)) by abel, ← h3]
-    abel
+    set w := A⁻¹ *ᵥ fun j ↦ c j (Minv x) with hw
+    have h3 := lin_sub e w (cmat c e Minv *ᵥ w)
+    rw [hAv, hw, mulVec_mulVec, mul_nonsing_inv _ hAu, one_mulVec, ← hw] at h3
+    linear_combination (norm := module) -h3
   have hl : ginv (c := c) (e := e) Minv A⁻¹ * (M - frk c e) = 1 := by
     ext y
     change ginv Minv A⁻¹ ((M - frk c e) y) = y

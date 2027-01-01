@@ -174,13 +174,9 @@ multiple of `ν`. -/
 theorem memLp_comp_homeomorph_of_map_eq {c : ℝ≥0} (hμ : μ.map T = c • ν) {h : Y → F}
     {p : ℝ≥0∞} {s : Set Y} (hh : MemLp h p (ν.restrict s)) :
     MemLp (h ∘ T) p (μ.restrict (T ⁻¹' s)) := by
-  have := (T.toMeasurableEquiv.memLp_map_measure_iff (g := h) (p := p)
-    (μ := μ.restrict (T ⁻¹' s))).1
-  simp only [Homeomorph.toMeasurableEquiv_coe] at this
-  refine this ?_
-  have e := T.toMeasurableEquiv.restrict_map μ s
-  simp only [Homeomorph.toMeasurableEquiv_coe] at e
-  rw [← e, hμ, Measure.restrict_smul]
+  refine MemLp.comp_measurePreserving ?_ ((show MeasurePreserving T μ (c • ν) from
+    ⟨T.continuous.measurable, hμ⟩).restrict_preimage_emb T.measurableEmbedding s)
+  rw [Measure.restrict_smul]
   exact hh.smul_measure ENNReal.coe_ne_top
 
 /-- `Lᵖ` seminorms are preserved by `h ↦ h ∘ T` for a homeomorphism `T` pushing `μ` forward to
@@ -235,10 +231,8 @@ theorem HasWeakLineDeriv.comp_homeomorph_of_map_eq (h : HasWeakLineDeriv μ' Ω'
   let φ : 𝓓(Ω', ℝ) := testFunctionComp ψ T.symm hT fun y hy ↦ by simpa using hy
   have hψ : ∀ x, ψ x = φ (T x) := fun x ↦ (congrArg ψ (T.symm_apply_apply x)).symm
   have hd : ∀ x, fderiv ℝ ψ x w = fderiv ℝ φ (T x) (A w) := fun x ↦ by
-    have hφ : DifferentiableAt ℝ φ (T x) :=
-      (φ.contDiff.differentiable (by simp)).differentiableAt
-    rw [show (ψ : E → ℝ) = φ ∘ T from funext hψ, fderiv_comp x hφ (hA x).differentiableAt,
-      (hA x).fderiv]
+    rw [show (ψ : E → ℝ) = φ ∘ T from funext hψ, (((φ.contDiff.differentiable
+      (by simp) (T x)).hasFDerivAt).comp x (hA x)).fderiv]
     rfl
   simp only [Function.comp_apply, hd, hψ]
   rw [integral_comp_homeomorph_of_map_eq T hμ (fun y ↦ fderiv ℝ φ y (A w) • f y), h.2.2 φ,
@@ -273,9 +267,7 @@ theorem HasWeakFTaylorSeriesUpTo.comp_homeomorph_of_map_eq {k : ℕ}
       simp only [continuousMultilinearCurryLeftEquiv_apply,
         ContinuousMultilinearMap.compContinuousLinearMap_apply, ContinuousLinearMap.comp_apply,
         ContinuousMultilinearMap.compContinuousLinearMapL_apply]
-      congr 1
-      ext i
-      refine Fin.cases ?_ (fun i ↦ ?_) i <;> simp
+      exact congrArg _ (funext fun i ↦ by cases i using Fin.cases <;> simp)
 
 /-- **Sobolev functions under an affine change of variables** `T` with linear part `A`: if
 `f ∈ W^{k,p}(Ω')`, then `f ∘ T ∈ W^{k,p}(T⁻¹(Ω'))`, with `j`-th derivative
@@ -509,14 +501,9 @@ theorem HasWeakLineDeriv.comp_smul (h : HasWeakLineDeriv μ Ω f v g) :
 /-- **Weak differentials under dilations**: `D (f (t • ·)) = t • (Df) (t • ·)`. -/
 theorem HasWeakFDeriv.comp_smul {Df : E → E →L[ℝ] F} (h : HasWeakFDeriv μ Ω f Df) :
     HasWeakFDeriv μ (Opens.comap ⟨(t • ·), continuous_const_smul t⟩ Ω) (fun x ↦ f (t • x))
-      (fun x ↦ t • Df (t • x)) := by
-  have e : (fun x ↦ t • Df (t • x)) =
-      fun x ↦ (Df (dilation ht x)).comp ((dilation (E := E) ht : E ≃L[ℝ] E) : E →L[ℝ] E) := by
-    ext x v
-    change t • Df (t • x) v = Df (t • x) (t • v)
-    simp
-  rw [e]
-  exact h.comp_continuousLinearEquiv (μ := μ) (μ' := μ) (dilation ht)
+      (fun x ↦ t • Df (t • x)) :=
+  (h.comp_continuousLinearEquiv (μ := μ) (μ' := μ) (dilation ht)).congr_ae .rfl
+    (ae_of_all _ fun x ↦ ContinuousLinearMap.ext fun v ↦ (Df (t • x)).map_smul t v)
 
 /-- **Sobolev functions under dilations**: if `f ∈ W^{k,p}(Ω)`, then
 `f (t • ·) ∈ W^{k,p}(t⁻¹ • Ω)`. -/
@@ -580,13 +567,10 @@ theorem AEStronglyMeasurable.comp_homothety {F : Type*} [TopologicalSpace F] {g 
     ⟨hT.aemeasurable, Measure.AbsolutelyContinuous.mk fun N hN hN0 ↦ ?_⟩
   rw [Measure.restrict_apply hN] at hN0
   rw [Measure.map_apply hT hN, Measure.restrict_apply (hT hN)]
-  refine le_antisymm ?_ bot_le
-  calc μ ((fun x ↦ c + a • (x - c)) ⁻¹' N ∩ A)
-      ≤ μ ((fun x ↦ c + a • (x - c)) ⁻¹' (N ∩ B)) :=
-        measure_mono fun x hx ↦ ⟨hx.1, hAB x hx.2⟩
-    _ = ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ * μ (N ∩ B) :=
-        measure_preimage_homothety c ha (hN.inter hB)
-    _ = 0 := by rw [hN0, mul_zero]
+  have h : (fun x ↦ c + a • (x - c)) ⁻¹' N ∩ A ⊆ (fun x ↦ c + a • (x - c)) ⁻¹' (N ∩ B) :=
+    fun x hx ↦ ⟨hx.1, hAB x hx.2⟩
+  exact measure_mono_null h
+    ((measure_preimage_homothety c ha (hN.inter hB)).trans (by rw [hN0, mul_zero]))
 
 /-- An affine dilation carries a.e. strong measurability back along its restricted domain. -/
 theorem AEStronglyMeasurable.comp_add_smul {F : Type*} [TopologicalSpace F] {g : E → F}

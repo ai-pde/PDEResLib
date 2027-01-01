@@ -36,17 +36,7 @@ theorem exists_norm_le_of_tendsto_cocompact {X E : Type*} [TopologicalSpace X]
     [NormedAddCommGroup E] {φ : X → E} (hc : Continuous φ)
     (h0 : Tendsto φ (cocompact X) (𝓝 0)) : ∃ B : ℝ, ∀ x, ‖φ x‖ ≤ B := by
   let f : ZeroAtInftyContinuousMap X E := ⟨⟨φ, hc⟩, h0⟩
-  obtain ⟨C, hC⟩ := ZeroAtInftyContinuousMap.bounded f
-  by_cases hX : Nonempty X
-  · obtain ⟨x₀⟩ := hX
-    refine ⟨C + ‖φ x₀‖, fun x ↦ ?_⟩
-    calc ‖φ x‖ = dist (φ x) 0 := (dist_zero_right _).symm
-      _ ≤ dist (φ x) (φ x₀) + dist (φ x₀) 0 := dist_triangle _ _ _
-      _ ≤ C + ‖φ x₀‖ := by
-        rw [dist_zero_right]
-        have h1 : dist (φ x) (φ x₀) ≤ C := hC x x₀
-        linarith
-  · exact ⟨0, fun x ↦ (hX ⟨x⟩).elim⟩
+  exact ⟨‖f.toBCF‖, f.toBCF.norm_coe_le_norm⟩
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V]

@@ -249,36 +249,30 @@ theorem range_rieszProjClosed_eq_image_of_enlargement
   have hF := hFc.circleIntegrable hr.le
   have hBzero := (((analyticOnNhd_resolvent B).differentiableOn).diffContOnCl_ball
     hB).circleIntegral_eq_zero hr.le
-  have hfactor : ∃ J : X →L[ℂ] E, P = i.comp J := by
-    let d : ℂ := (2 * Real.pi * Complex.I)⁻¹
-    let J := d • circleIntegral F c r
+  let J : X →L[ℂ] E := (2 * Real.pi * Complex.I)⁻¹ • circleIntegral F c r
+  have hJ : P = i.comp J := by
     have he : (∮ z in C(c, r), resolvent L z) =
-        (∮ z in C(c, r), resolvent B z + (compL ℂ X E X i) (F z)) := by
-      apply circleIntegral.integral_congr hr.le
-      exact fun z hz ↦ (hR z hz).resolvent_eq
-    refine ⟨J, ?_⟩
-    change d • circleIntegral (resolvent L) c r = _
-    have hI : CircleIntegrable (fun z ↦ compL ℂ X E X i (F z)) c r :=
-      ((compL ℂ X E X i).continuous.comp_continuousOn hFc).circleIntegrable hr.le
-    have hadd := circleIntegral.integral_add (hBc.circleIntegrable hr.le) hI
-    change (∮ z in C(c, r), resolvent B z + compL ℂ X E X i (F z)) = _ at hadd
-    rw [he, hadd, hBzero, zero_add, AnalyticFredholmAux.circleIntegral_clm _ hF]
-    exact ((compL ℂ X E X i).map_smul d _).symm
-  have hcomp : P.comp i = i.comp p := by
-    exact h.rieszProjClosed_comp hr.le hL hl
-  obtain ⟨J, hJ⟩ := hfactor
-  have hp (y : E) : P (i y) = i (p y) := DFunLike.congr_fun hcomp y
+        ∮ z in C(c, r), (resolvent B z + compL ℂ X E X i (F z)) :=
+      circleIntegral.integral_congr hr.le fun z hz ↦ (hR z hz).resolvent_eq
+    have hadd := circleIntegral.integral_add (hBc.circleIntegrable hr.le)
+      (((compL ℂ X E X i).continuous.comp_continuousOn hFc).circleIntegrable hr.le)
+    change _ • circleIntegral (resolvent L) c r = _
+    rw [he]
+    refine (congrArg _ hadd).trans ?_
+    rw [hBzero, zero_add]
+    exact (congrArg _ (AnalyticFredholmAux.circleIntegral_clm _ hF)).trans
+      ((compL ℂ X E X i).map_smul _ _).symm
+  have hp (y : E) : P (i y) = i (p y) :=
+    DFunLike.congr_fun (h.rieszProjClosed_comp hr.le hL hl) y
   have hid : P * P = P := rieszProjClosed_mul_self hr hL
-  change Set.range P = i '' Set.range p
-  ext x
-  constructor
-  · rintro ⟨v, rfl⟩
+  apply Set.Subset.antisymm
+  · rintro _ ⟨v, rfl⟩
     have hv : P v = i (J v) := DFunLike.congr_fun hJ v
-    have he : p (J v) = J v := hi (by
-      rw [← hp, ← hv]
-      exact DFunLike.congr_fun hid v)
-    exact ⟨J v, ⟨J v, he⟩, hv.symm⟩
-  · rintro ⟨y, ⟨v, rfl⟩, rfl⟩
+    refine ⟨J v, ⟨J v, hi ?_⟩, hv.symm⟩
+    change i (p (J v)) = i (J v)
+    rw [← hp, ← hv]
+    exact DFunLike.congr_fun hid v
+  · rintro _ ⟨_, ⟨v, rfl⟩, rfl⟩
     exact ⟨i v, hp v⟩
 
 /-- Finite-dimensional reference Riesz subspaces stay finite-dimensional

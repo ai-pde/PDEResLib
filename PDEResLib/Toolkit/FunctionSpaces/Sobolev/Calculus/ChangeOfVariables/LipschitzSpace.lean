@@ -40,14 +40,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {p : ℝ≥0∞} [Fact (1 ≤ p)] {U : Opens E} {V : Opens E'} {Φ : E → E'} {C : ℝ≥0∞} {L : ℝ≥0}
 
-omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] [Fact (1 ≤ p)] in
-omit [InnerProductSpace ℝ E] in
-/-- The weak differential of order `0` has the `Lᵖ` norm of the function. -/
-private theorem eLpNorm_weakIteratedFDeriv_zero [NormedSpace ℝ E]
-    {Ω : Opens E} (f : E → F) (ν : Measure E) :
-    eLpNorm (weakIteratedFDeriv μ Ω 0 f) p ν = eLpNorm f p ν := by
-  simpa using eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm f
-
 namespace WkpSpace
 
 variable (μ μ' F p) in

@@ -53,6 +53,12 @@ omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
 theorem addBounded_apply (A : X →ₗ.[𝕜] X) (B : X →L[𝕜] X) (x : (addBounded A B).domain) :
     addBounded A B x = A x + B x := rfl
 
+omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
+/-- Adding and subtracting a bounded operator: `(A + B) − B = A`. -/
+theorem addBounded_neg_cancel (A : X →ₗ.[𝕜] X) (B : X →L[𝕜] X) :
+    addBounded (addBounded A B) (-B) = A :=
+  LinearPMap.ext rfl fun y _ hy ↦ show A ⟨y, hy⟩ + B y + (-B) y = A ⟨y, hy⟩ by simp
+
 /-! ### Solutions of the variation-of-constants equation -/
 
 variable (T : C0Semigroup 𝕜 X)

@@ -60,12 +60,7 @@ theorem enorm_convolution_eq_lintegral_of_nonneg {k f : G → ℝ} (x : G)
   change ‖∫ t, k t * f (x - t) ∂μ‖ₑ = _
   rw [Real.eNorm_eq_ofReal (integral_nonneg hn),
     ofReal_integral_eq_lintegral_ofReal h (ae_of_all _ hn)]
-  let F := fun y ↦ ENNReal.ofReal (k (x - y) * f y)
-  have hs : (fun t ↦ ENNReal.ofReal (k t * f (x - t))) = fun t ↦ F (x - t) := by
-    simp [F]
-  rw [hs]
-  exact (μ.measurePreserving_sub_left x).lintegral_comp_emb
-    (MeasurableEquiv.subLeft x).measurableEmbedding F
+  simpa using lintegral_sub_left_eq_self (μ := μ) (fun y ↦ ENNReal.ofReal (k (x - y) * f y)) x
 
 /-! ### Young's inequality, finite exponents -/
 

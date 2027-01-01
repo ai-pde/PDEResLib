@@ -39,6 +39,19 @@ namespace PDEResLib
 
 section ExtMul
 
+/-- If `‖g‖ ≤ C ‖f‖`, then the class in `Lᵖ(ν)` of `g`, extended by zero outside `O`, has norm at
+most `C ‖f‖_{Lᵖ(O)}`, for `ν ≤ μ`. -/
+theorem norm_toLp_indicator_le {α F G : Type*} [MeasurableSpace α] {μ ν : Measure α} (hν : ν ≤ μ)
+    [NormedAddCommGroup F] [NormedAddCommGroup G] {O : Set α} (hO : MeasurableSet O) {p : ℝ≥0∞}
+    {f : Lp F p (μ.restrict O)} {g : α → G} (hg : AEStronglyMeasurable g (μ.restrict O)) {C : ℝ}
+    (hC0 : 0 ≤ C) (hC : ∀ x, ‖g x‖ ≤ C * ‖f x‖) (h : MemLp (O.indicator g) p ν) :
+    ‖h.toLp‖ ≤ C * ‖f‖ := by
+  rw [Lp.norm_toLp, Lp.norm_def, ← ENNReal.toReal_ofReal hC0, ← ENNReal.toReal_mul]
+  refine ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.eLpNorm_ne_top f))
+    ((eLpNorm_mono_measure _ hν).trans ?_)
+  rw [eLpNorm_indicator_eq_eLpNorm_restrict hO.nullMeasurableSet]
+  exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul hg (ae_of_all _ hC) p
+
 variable {E : Type*} [TopologicalSpace E] [MeasurableSpace E] [BorelSpace E]
   {μ : Measure E} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
@@ -76,19 +89,10 @@ private def lpExtMulₗ (Ω Ω' : Opens E) (ψ : E →ᵇ ℝ) :
 /-- `‖ψ f‖_{L²(Ω')} ≤ ‖ψ‖_∞ ‖f‖_{L²(Ω)}`. -/
 private theorem norm_lpExtMulₗ_le (Ω Ω' : Opens E) (ψ : E →ᵇ ℝ) (f : Lp F 2 (μ.restrict Ω)) :
     ‖lpExtMulₗ μ F Ω Ω' ψ f‖ ≤ ‖ψ‖ * ‖f‖ := by
-  have h : eLpNorm ((Ω : Set E).indicator fun x ↦ ψ x • f x) 2 (μ.restrict Ω') ≤
-      ENNReal.ofReal ‖ψ‖ * eLpNorm f 2 (μ.restrict Ω) := by
-    refine (eLpNorm_mono_measure _ Measure.restrict_le_self).trans ?_
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict Ω.isOpen.measurableSet.nullMeasurableSet]
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-      (ψ.continuous.aestronglyMeasurable.smul (Lp.aestronglyMeasurable f))
-      (ae_of_all _ fun x ↦ ?_) 2
-    rw [Pi.smul_apply', norm_smul]
-    exact mul_le_mul_of_nonneg_right (ψ.norm_coe_le_norm x) (norm_nonneg _)
-  refine (Lp.norm_toLp _ (memLp_indicator_boundedContinuous_smul Ω Ω' ψ f)).trans_le ?_
-  refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (Lp.eLpNorm_ne_top f)) h).trans_eq ?_
-  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (norm_nonneg _), Lp.norm_def]
+  refine norm_toLp_indicator_le Measure.restrict_le_self Ω.isOpen.measurableSet
+    (ψ.continuous.aestronglyMeasurable.smul (Lp.aestronglyMeasurable f)) (norm_nonneg ψ)
+    (fun x ↦ ?_) (memLp_indicator_boundedContinuous_smul Ω Ω' ψ f)
+  simpa [norm_smul] using mul_le_mul_of_nonneg_right (ψ.norm_coe_le_norm x) (norm_nonneg (f x))
 
 variable (μ F) in
 /-- The continuous linear map `L²(Ω; F) → L²(Ω'; F)`, `f ↦ ψ f` extended by zero outside `Ω`, for a
@@ -108,20 +112,13 @@ theorem setIntegral_lpExtMul {Ω Ω' : Opens E} {ψ : E →ᵇ ℝ}
     (hψ : ∀ x ∈ Ω, x ∉ Ω' → ψ x = 0) (f : Lp F 2 (μ.restrict Ω)) (B : E → F → ℝ)
     (hB : ∀ x, B x 0 = 0) :
     ∫ x in Ω', B x (lpExtMul μ F Ω Ω' ψ f x) ∂μ = ∫ x in Ω, B x (ψ x • f x) ∂μ := by
-  have h1 : ∫ x in Ω', B x (lpExtMul μ F Ω Ω' ψ f x) ∂μ =
-      ∫ x in Ω', (Ω : Set E).indicator (fun x ↦ B x (ψ x • f x)) x ∂μ := by
-    refine integral_congr_ae ?_
-    filter_upwards [coeFn_lpExtMul Ω Ω' ψ f] with x hx
-    rw [hx]
-    by_cases h : x ∈ (Ω : Set E)
-    · simp [Set.indicator_of_mem h]
-    · simp [Set.indicator_of_notMem h, hB]
-  rw [h1, ← integral_indicator Ω'.isOpen.measurableSet, ← integral_indicator Ω.isOpen.measurableSet]
-  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+  rw [← integral_indicator Ω'.isOpen.measurableSet, ← integral_indicator Ω.isOpen.measurableSet]
+  refine integral_congr_ae ?_
+  filter_upwards [(ae_restrict_iff' Ω'.isOpen.measurableSet).1 (coeFn_lpExtMul Ω Ω' ψ f)] with x hx
   by_cases h : x ∈ (Ω : Set E) <;> by_cases h' : x ∈ (Ω' : Set E)
-  · simp [h, h']
+  · simp [h, h', hx h']
   · simp [h, h', hψ x h h', hB]
-  · simp [h, h']
+  · simp [h, h', hx h', hB]
   · simp [h, h']
 
 end ExtMul

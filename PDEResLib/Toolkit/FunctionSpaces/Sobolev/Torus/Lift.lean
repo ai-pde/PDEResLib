@@ -84,15 +84,9 @@ omit [Fintype d] in
 omit [Fintype d] in
 /-- `π x = π y` iff `y - x ∈ ℤᵈ`. -/
 theorem toTorus_eq_toTorus_iff (x y : EuclideanSpace ℝ d) :
-    toTorus x = toTorus y ↔ ∃ z : d → ℤ, y = x + PoissonSummation.latticePt z := by
-  have h := PoissonSummation.proj_eq_iff x.ofLp y.ofLp
-  change PoissonSummation.proj x.ofLp = PoissonSummation.proj y.ofLp ↔ _
-  rw [h]
-  constructor
-  · rintro ⟨z, hz⟩
-    exact ⟨z, by ext i; simpa using congrFun hz i⟩
-  · rintro ⟨z, rfl⟩
-    exact ⟨z, by ext i; simp⟩
+    toTorus x = toTorus y ↔ ∃ z : d → ℤ, y = x + PoissonSummation.latticePt z :=
+  (PoissonSummation.proj_eq_iff x.ofLp y.ofLp).trans <| exists_congr fun z ↦
+    ⟨fun hz ↦ by ext i; simpa using congrFun hz i, by rintro rfl; ext i; simp⟩
 
 /-! ### The unit cell -/
 
@@ -304,18 +298,11 @@ private theorem cellIndex_mem_cellBox {R : ℝ} {x : EuclideanSpace ℝ d} (hx :
   classical
   rw [cellBox, Fintype.mem_piFinset]
   intro i
-  have h1 : |x i| ≤ R := by
-    have := PiLp.norm_apply_le x i
-    exact this.trans hx
-  have h2 := abs_le.1 h1
+  have h := abs_le.1 ((PiLp.norm_apply_le x i).trans hx)
+  have h1 : -⌈R⌉ ≤ ⌈x i⌉ := Int.le_ceil_iff.2 (by push_cast; linarith [Int.le_ceil R])
+  have h2 : ⌈x i⌉ ≤ ⌈R⌉ := Int.ceil_mono h.2
   simp only [cellIndex, Finset.mem_Icc]
-  constructor
-  · have : -⌈R⌉ ≤ ⌈x i⌉ := by
-      rw [neg_le, ← Int.floor_neg]
-      exact (Int.floor_le_floor (by linarith)).trans (Int.floor_le_ceil _)
-    omega
-  · have : ⌈x i⌉ ≤ ⌈R⌉ := Int.ceil_mono h2.2
-    omega
+  omega
 
 /-- The image of Lebesgue measure on a bounded set under `π` is dominated by a multiple of the
 measure of the torus. -/

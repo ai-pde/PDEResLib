@@ -179,16 +179,11 @@ theorem eLpNorm_coordHessian_le_of_schwartz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp
     exact tendsto_eLpNorm_mollify_sub (hmem k l) hp1 hpt
   have hconvL : Tendsto (fun m ↦
       eLpNorm (laplacianCoord (mollify m v) - laplacianCoord v) p volume) atTop (𝓝 0) := by
-    have hb := tendsto_finsetSum (Finset.univ : Finset (Fin n)) fun k _ ↦ hconv k k
-    rw [Finset.sum_const_zero] at hb
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hb (fun _ ↦ zero_le)
-      fun m ↦ ?_
-    have heq : laplacianCoord (mollify m v) - laplacianCoord v =
-        ∑ k, (coordHessian (mollify m v) k k - coordHessian v k k) := by
-      funext x
-      simp only [Pi.sub_apply, laplacianCoord, Finset.sum_apply, Finset.sum_sub_distrib]
-    rw [heq]
-    exact eLpNorm_sum_le hp1
+    refine tendsto_nhds_bot_mono' (by simpa using tendsto_finsetSum Finset.univ fun k _ ↦ hconv k k)
+      fun m ↦ (Eq.le ?_).trans (eLpNorm_sum_le hp1)
+    congr 1
+    funext x
+    simp [laplacianCoord]
   have hmemL : MemLp (laplacianCoord v) p volume := memLp_finsetSum _ fun k _ ↦ hmem k k
   have : Fact (1 ≤ p) := ⟨hp1⟩
   exact le_of_tendsto_of_tendsto'

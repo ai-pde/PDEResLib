@@ -76,12 +76,8 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- `‖g‖² = ∫ ‖g x‖²` for `g ∈ L²(V, ℂ)`. -/
 theorem norm_sq_eq_integral (g : Lp ℂ 2 (volume : Measure V)) :
     ‖g‖ ^ 2 = ∫ x, ‖g x‖ ^ 2 := by
-  have h := (Lp.memLp g).eLpNorm_eq_integral_rpow_norm (by norm_num) (by norm_num)
-  rw [Lp.norm_def, h, ENNReal.toReal_ofReal (by positivity)]
-  simp only [ENNReal.toReal_ofNat]
-  have := Real.rpow_inv_natCast_pow (x := ∫ x, ‖g x‖ ^ 2) (n := 2)
-    (integral_nonneg fun x ↦ by positivity) two_ne_zero
-  simpa using this
+  rw [← inner_self_eq_norm_sq (𝕜 := ℂ), L2.inner_def, ← integral_re (L2.integrable_inner g g)]
+  simp only [inner_self_eq_norm_sq]
 
 /-- `s.m` belongs to $L^\infty$ with respect to `(volume : Measure V)`. -/
 theorem BoundedSymbol.memLp_top (s : BoundedSymbol V) : MemLp s.m ∞ (volume : Measure V) :=

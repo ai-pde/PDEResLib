@@ -3,6 +3,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Zero
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
 import PDEResLib.Toolkit.MeasureTheory.Convolution.ApproximateIdentity
 import PDEResLib.Toolkit.MeasureTheory.Integrals.MinkowskiIntegralInequality
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # Smoothing estimates for compactness
@@ -28,8 +29,6 @@ compactness theorems of `Sobolev/Compactness/` rest:
   `C¹` functions passes to `W^{1,p}`.
 * `PDEResLib.eLpNorm_le_eLpNorm_sub_add`: `‖A‖_p ≤ ‖A - D‖_p + ‖D‖_p`.
 * `PDEResLib.lintegral_enorm_normed_eq_one`: `φ.normed μ` is a probability weight.
-* `PDEResLib.eLpNorm_convolution_sub_le_lintegral_of_absolutelyContinuous`: Minkowski's bound
-  `‖k ⋆ g - g‖_{Lᵖ(ν)} ≤ ∫ ‖k t‖ ‖g(· - t) - g‖_{Lᵖ(ν)} dμ(t)` for `∫ k = 1` and `ν ≪ μ`.
 * `PDEResLib.eLpNorm_normed_convolution_indicator_sub_le`: **local smoothing estimate**. If `ψ` is
   `C¹` on an open set `U` containing a compact set `K ⊇ cthickening r Ω`, and `ρ` is a normalized
   bump function of radius `r`, then `‖ρ ⋆ (1_K ψ) - ψ‖_{Lᵖ(Ω)} ≤ r ‖Dψ‖_{Lᵖ(K)}` for
@@ -71,29 +70,12 @@ containing the segment `{x - s t | s ∈ [0, 1]}`, then
 theorem enorm_sub_le_lintegral_enorm_fderiv {ψ : E → F} {U : Set E} (hU : IsOpen U)
     (hψ : ContDiffOn ℝ 1 ψ U) {x t : E} (hseg : ∀ s ∈ Icc (0 : ℝ) 1, x - s • t ∈ U) :
     ‖ψ (x - t) - ψ x‖ₑ ≤ ‖t‖ₑ * ∫⁻ s in Icc (0 : ℝ) 1, ‖fderiv ℝ ψ (x - s • t)‖ₑ := by
-  have hd : ∀ s ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun s : ℝ ↦ ψ (x - s • t))
-      (fderiv ℝ ψ (x - s • t) (-t)) s := by
-    intro s hs
-    have h1 : DifferentiableAt ℝ ψ (x - s • t) :=
-      (hψ.differentiableOn one_ne_zero).differentiableAt (hU.mem_nhds (hseg s hs))
-    have h2 : HasDerivAt (fun u : ℝ ↦ x - u • t) (-t) s := by
-      simpa using ((hasDerivAt_id s).smul_const t).const_sub x
-    exact h1.hasFDerivAt.comp_hasDerivAt s h2
-  have hc : ContinuousOn (fun s : ℝ ↦ fderiv ℝ ψ (x - s • t) (-t)) (uIcc 0 1) := by
-    exact ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).comp
-      (continuous_const.sub (continuous_id.smul continuous_const)).continuousOn
-      fun s hs ↦ hseg s hs).clm_apply continuousOn_const
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
-  simp only [one_smul, zero_smul, sub_zero] at hftc
-  rw [← hftc, intervalIntegral.integral_of_le zero_le_one]
-  calc ‖∫ s in Ioc (0 : ℝ) 1, fderiv ℝ ψ (x - s • t) (-t)‖ₑ
-      ≤ ∫⁻ s in Ioc (0 : ℝ) 1, ‖fderiv ℝ ψ (x - s • t) (-t)‖ₑ :=
-        eNorm_integral_le_lintegral_eNorm _
-    _ ≤ ∫⁻ s in Icc (0 : ℝ) 1, ‖fderiv ℝ ψ (x - s • t)‖ₑ * ‖t‖ₑ :=
-        (lintegral_mono fun s ↦ by
-          simpa using ContinuousLinearMap.le_opENorm (fderiv ℝ ψ (x - s • t)) (-t)).trans
-          (lintegral_mono_set Ioc_subset_Icc_self)
-    _ = _ := by rw [lintegral_mul_const' _ _ eNorm_ne_top, mul_comm]
+  have h := SegmentFTC.enorm_add_sub_le_lintegral_fderiv (x := x) (v := -t) hU hψ
+    (by simpa [← sub_eq_add_neg] using hseg)
+  simp only [smul_neg, ← sub_eq_add_neg, eNorm_neg] at h
+  rw [← lintegral_const_mul' _ _ eNorm_ne_top]
+  simp only [mul_comm ‖t‖ₑ]
+  exact h.trans (lintegral_mono_set Ioc_subset_Icc_self)
 
 end FTC
 
@@ -200,27 +182,6 @@ theorem lintegral_enorm_normed_eq_one [IsFiniteMeasureOnCompacts μ] [μ.IsOpenP
     ∫⁻ t, ‖φ.normed μ t‖ₑ ∂μ = 1 := by
   rw [← ofReal_integral_norm_eq_lintegral_eNorm φ.integrable_normed]
   simp_rw [Real.norm_of_nonneg (φ.nonneg_normed _), φ.integral_normed, ENNReal.ofReal_one]
-
-/-- **Minkowski's bound for the approximation error**, in `Lᵖ(ν)` for a measure `ν ≪ μ`: for
-`k ∈ L¹(μ)` with `∫ k = 1` and `g ∈ Lʳ(μ)`, `1 ≤ p, r ≤ ∞`,
-`‖k ⋆ g - g‖_{Lᵖ(ν)} ≤ ∫ ‖k t‖ ‖g(· - t) - g‖_{Lᵖ(ν)} dμ(t)`. -/
-theorem eLpNorm_convolution_sub_le_lintegral_of_absolutelyContinuous {ν : Measure E} [SigmaFinite ν]
-    (hν : ν ≪ μ) {k : E → ℝ} (hk : Integrable k μ) (hk1 : ∫ t, k t ∂μ = 1) {g : E → F}
-    {p r : ℝ≥0∞} (hr : 1 ≤ r) (hg : MemLp g r μ) (hp : 1 ≤ p) :
-    eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g - g) p ν ≤
-      ∫⁻ t, ‖k t‖ₑ * eLpNorm (fun x ↦ g (x - t) - g x) p ν ∂μ := by
-  have hrepr : k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g - g =ᵐ[ν]
-      fun x ↦ ∫ t, k t • (g (x - t) - g x) ∂μ :=
-    hν.ae_le ((ae_convolutionExistsAt_lsmul hk hg hr).mono fun x hx ↦
-      convolution_lsmul_sub_eq_integral hk hk1 hx)
-  have hm : AEStronglyMeasurable (fun z : E × E ↦ k z.2 • (g (z.1 - z.2) - g z.1)) (μ.prod μ) := by
-    simp only [smul_sub]
-    exact (hk.1.convolution_integrand (ContinuousLinearMap.lsmul ℝ ℝ) hg.aestronglyMeasurable).sub
-      (hk.1.comp_snd.smul hg.aestronglyMeasurable.comp_fst)
-  rw [eLpNorm_congr_ae hrepr]
-  exact (MinkowskiIntegral.eLpNorm_integral_le_of_aestronglyMeasurable
-    (hm.mono_ac (hν.prod .rfl)) hp).trans_eq (lintegral_congr fun t ↦
-      eLpNorm_const_smul (k t) (fun x ↦ g (x - t) - g x) p ν)
 
 /-- **Local smoothing estimate**: let `ψ` be `C¹` on an open set `U` containing a compact set
 `K ⊇ cthickening r Ω`, `r = φ.rOut`. Then the mollification of `1_K ψ` by the normalized bump

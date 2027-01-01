@@ -65,11 +65,7 @@ private theorem isClosed_aeMemSet (L : W →L[ℝ] H) {K : Set H} (hK : IsClosed
     IsClosed (aeMemSet L T K) := by
   rw [← isSeqClosed_iff_isClosed]
   intro w wlim hw hlim
-  have hsn : Tendsto (fun n ↦ eLpNorm (⇑(w n) - ⇑wlim) 2 (volume.restrict (Ioo 0 T))) atTop
-      (𝓝 0) := (Lp.tendsto_Lp_iff_tendsto_eLpNorm' w wlim).mp hlim
-  have hmeas : TendstoInMeasure (volume.restrict (Ioo 0 T)) (fun n ↦ ⇑(w n)) atTop ⇑wlim :=
-    tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero hsn
-  obtain ⟨ns, hns, hae⟩ := hmeas.exists_seq_tendsto_ae
+  obtain ⟨ns, -, hae⟩ := (tendstoInMeasure_of_tendsto_Lp hlim).exists_seq_tendsto_ae
   filter_upwards [hae, ae_all_iff.mpr fun i ↦ hw (ns i)] with t ht hmem
   exact hK.mem_of_tendsto ((L.continuous.tendsto _).comp ht) (Eventually.of_forall hmem)
 

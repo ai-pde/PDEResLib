@@ -60,12 +60,12 @@ theorem cauchySeq_of_norm_sub_sq_le_mul_dist {X Y : Type*} [NormedAddCommGroup X
   exact lt_of_pow_lt_pow_left₀ 2 hε.le ((hxy p q).trans_lt
     ((mul_le_mul_of_nonneg_left (hN p hp q hq).le hK).trans_lt hKδ))
 
-/-- **Sequential criterion for compact operators.** Let `T : E → F` be a map from a normed group
-to a pseudo-metric space. If every bounded sequence `(xₙ)` in `E` admits a strictly increasing
-`m` and a limit `y ∈ F` with `T (x (m j)) → y`, then `T` is a compact operator. -/
-theorem isCompactOperator_of_exists_subseq_tendsto {E F : Type*} [NormedAddCommGroup E]
+/-- **Sequential criterion on the unit ball.** A map `T : E → F` from a normed group to a
+pseudo-metric space is a compact operator if every sequence `(xₙ)` in the closed unit ball has a
+subsequence along which `T xₙ` converges. -/
+theorem isCompactOperator_of_forall_norm_le_one {E F : Type*} [NormedAddCommGroup E]
     [PseudoMetricSpace F] (T : E → F)
-    (h : ∀ (x : ℕ → E) (M : ℝ), (∀ n, ‖x n‖ ≤ M) →
+    (h : ∀ x : ℕ → E, (∀ n, ‖x n‖ ≤ 1) →
       ∃ (m : ℕ → ℕ) (y : F), StrictMono m ∧ Tendsto (fun j ↦ T (x (m j))) atTop (𝓝 y)) :
     IsCompactOperator T := by
   refine ⟨closure (T '' closedBall 0 1), IsSeqCompact.isCompact fun z hz ↦ ?_,
@@ -76,11 +76,21 @@ theorem isCompactOperator_of_exists_subseq_tendsto {E F : Type*} [NormedAddCommG
     obtain ⟨_, ⟨x, hx, rfl⟩, h⟩ := Metric.mem_closure_iff.1 (hz n) (1 / (n + 1 : ℝ)) (by positivity)
     exact ⟨x, hx, dist_comm (z n) _ ▸ h⟩
   choose x hx hxz using happrox
-  obtain ⟨m, y, hm, hconv⟩ := h x 1 fun n ↦ mem_closedBall_zero_iff.1 (hx n)
+  obtain ⟨m, y, hm, hconv⟩ := h x fun n ↦ mem_closedBall_zero_iff.1 (hx n)
   refine ⟨y, mem_closure_of_tendsto hconv (.of_forall fun j ↦ Set.mem_image_of_mem T (hx (m j))),
     m, hm, hconv.congr_dist ?_⟩
   exact (squeeze_zero (fun _ ↦ dist_nonneg) (fun n ↦ (hxz n).le)
     tendsto_one_div_add_atTop_nhds_zero_nat).comp hm.tendsto_atTop
+
+/-- **Sequential criterion for compact operators.** Let `T : E → F` be a map from a normed group
+to a pseudo-metric space. If every bounded sequence `(xₙ)` in `E` admits a strictly increasing
+`m` and a limit `y ∈ F` with `T (x (m j)) → y`, then `T` is a compact operator. -/
+theorem isCompactOperator_of_exists_subseq_tendsto {E F : Type*} [NormedAddCommGroup E]
+    [PseudoMetricSpace F] (T : E → F)
+    (h : ∀ (x : ℕ → E) (M : ℝ), (∀ n, ‖x n‖ ≤ M) →
+      ∃ (m : ℕ → ℕ) (y : F), StrictMono m ∧ Tendsto (fun j ↦ T (x (m j))) atTop (𝓝 y)) :
+    IsCompactOperator T :=
+  isCompactOperator_of_forall_norm_le_one T fun x ↦ h x 1
 
 /-! ### The sequential definition of a compact operator -/
 
@@ -153,8 +163,7 @@ theorem IsSeqCompactOperator.comp_of_bddSeq [NormedAddCommGroup E] [NormedAddCom
     IsSeqCompactOperator (g ∘ f) := by
   intro x M hx
   obtain ⟨M', hM'⟩ := hf x M hx
-  obtain ⟨m, z, hm, hconv⟩ := hg (fun n ↦ f (x n)) M' hM'
-  exact ⟨m, z, hm, hconv⟩
+  exact hg _ M' hM'
 
 /-- **Bounded linear first, then compact.** If `f : E →L[𝕜] F` is a bounded linear operator and
 `g : F → G` is sequentially compact, then `g ∘ f` is sequentially compact. -/

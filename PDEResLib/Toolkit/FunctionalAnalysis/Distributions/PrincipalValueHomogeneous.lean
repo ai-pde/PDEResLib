@@ -53,24 +53,8 @@ theorem integrable_of_toSphere_mul (G : E → ℝ) (g : sphere (0 : E) 1 → ℝ
     refine hh.congr (Eventually.of_forall fun r ↦ ?_)
     simp only [Function.comp_apply, smul_eq_mul]
     rw [ENNReal.toReal_ofReal (pow_nonneg r.property.out.le _)]
-  have hprod : Integrable (fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ g p.1 * h p.2.val)
-      ((volume : Measure E).toSphere.prod (Measure.volumeIoiPow (dim E - 1))) :=
-    hg.mul_prod hh'
-  rw [← (volume : Measure E).measurePreserving_homeomorphUnitSphereProd.integrable_comp_emb
-    (Homeomorph.measurableEmbedding _)] at hprod
-  rw [← restrict_compl_singleton (μ := (volume : Measure E)) 0, ← IntegrableOn,
-    integrableOn_iff_comap_subtypeVal (measurableSet_singleton _).compl]
-  refine hprod.congr (Eventually.of_forall fun x ↦ ?_)
-  simp only [Function.comp_apply]
-  set p := homeomorphUnitSphereProd E x with hp
-  have h1 : (p.2.val • (p.1 : E)) = (x : E) := by
-    have := congrArg Subtype.val ((homeomorphUnitSphereProd E).symm_apply_apply x)
-    rwa [homeomorphUnitSphereProd_symm_apply_coe] at this
-  have := hG p.1 p.2.val p.2.property
-  rw [h1] at this
-  exact this.symm
-
-/-! ### Homogeneous functions of degree `−d` -/
+  exact (PDEResLib.integrable_toSphere_prod_iff volume).1
+    ((hg.mul_prod hh').congr (.of_forall fun p ↦ (hG p.1 p.2 p.2.property).symm))
 
 /-- The set `{x | ε < ‖x‖ ≤ a}` (an annulus). -/
 def annulus (ε a : ℝ) : Set E := {x : E | ε < ‖x‖ ∧ ‖x‖ ≤ a}
@@ -207,29 +191,25 @@ theorem integrableOn_abs_mul_norm_closedBall {f : E → ℝ} (hfc : ContinuousOn
     (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x)
     (a : ℝ) :
     IntegrableOn (fun x : E ↦ |f x| * ‖x‖) (closedBall 0 a) := by
+  classical
   rw [← integrable_indicator_iff measurableSet_closedBall]
   refine integrable_of_toSphere_mul _ (fun u ↦ |f u|)
     ((Ioc 0 a).indicator fun r ↦ r ^ (-(dim E : ℝ)) * r) ?_ (integrable_abs_sphereRestrict hfc) ?_
   · intro u r hr
-    have hn : ‖r • (u : E)‖ = r := norm_smul_sphere u hr.le
-    by_cases hmem : r ∈ Ioc 0 a
-    · have hx : r • (u : E) ∈ closedBall (0 : E) a := by
-        rw [mem_closedBall_zero_iff, hn]; exact hmem.2
-      rw [indicator_of_mem hx, indicator_of_mem hmem, hn,
-        abs_hom hhom r hr u (ne_zero_of_mem_unit_sphere u)]
+    simp only [indicator_apply, mem_closedBall_zero_iff, norm_smul_sphere u hr.le, mem_Ioc, hr,
+      true_and]
+    split_ifs
+    · rw [hom_smul_sphere (F := fun x ↦ |f x|) (abs_hom hhom) u hr]
       ring
-    · have hx : r • (u : E) ∉ closedBall (0 : E) a := by
-        rw [mem_closedBall_zero_iff, hn]; exact fun h ↦ hmem ⟨hr, h⟩
-      rw [indicator_of_notMem hx, indicator_of_notMem hmem, mul_zero]
+    · exact (mul_zero _).symm
   · have : IntegrableOn ((Ioc (0 : ℝ) a).indicator fun _ ↦ (1 : ℝ)) (Ioi (0 : ℝ)) :=
       ((integrable_indicator_iff measurableSet_Ioc).mpr
         (integrableOn_const measure_Ioc_lt_top.ne)).integrableOn
     refine this.congr_fun (fun r hr ↦ ?_) measurableSet_Ioi
-    have hr' : 0 < r := hr
-    by_cases hmem : r ∈ Ioc 0 a
-    · simp only [indicator_of_mem hmem, ← mul_assoc, pow_mul_rpow_neg_dim hr']
-      rw [inv_mul_cancel₀ hr'.ne']
-    · simp [indicator_of_notMem hmem]
+    simp only [indicator_apply]
+    split_ifs
+    · rw [← mul_assoc, pow_mul_rpow_neg_dim hr, inv_mul_cancel₀ (ne_of_gt hr)]
+    · exact (mul_zero _).symm
 
 /-- If `∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x` and `0 ≤ a`, then
 `∫ x in closedBall (0 : E) a, |f x| * ‖x‖` equals `(∫ u : sphere (0 : E) 1, |f u| ∂(volume :
@@ -697,15 +677,10 @@ theorem exists_abs_pvDist_le_of_isCompact {f : E → ℝ} (hfc : ContinuousOn f 
     have hM0 : 0 ≤ M₀ := (abs_nonneg _).trans (h0 x₀ hx₀)
     have hM1 : 0 ≤ M₁ := (norm_nonneg _).trans (h1 x₀ hx₀)
     refine abs_pvDist_le hfc hhom hmean φ hK1 (hsupp.trans hKsub) (fun x _ ↦ ?_) (fun x _ ↦ ?_)
-    · by_cases hxK : x ∈ K
-      · exact h0 x hxK
-      · have hx : x ∉ tsupport (φ : E → ℝ) := fun h ↦ hxK (hsupp h)
-        rw [image_eq_zero_of_notMem_tsupport hx, abs_zero]
-        exact hM0
-    · by_cases hxK : x ∈ K
-      · exact h1 x hxK
-      · have hx : x ∉ tsupport (φ : E → ℝ) := fun h ↦ hxK (hsupp h)
-        rw [(HasFDerivAt.of_notMem_tsupport ℝ hx).fderiv, norm_zero]
-        exact hM1
+      <;> by_cases hxK : x ∈ K
+    · exact h0 x hxK
+    · rwa [image_eq_zero_of_notMem_tsupport (mt (@hsupp x) hxK), abs_zero]
+    · exact h1 x hxK
+    · rwa [(HasFDerivAt.of_notMem_tsupport ℝ (mt (@hsupp x) hxK)).fderiv, norm_zero]
 
 end Distrib.PVHomogeneous

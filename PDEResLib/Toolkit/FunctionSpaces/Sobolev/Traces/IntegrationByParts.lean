@@ -188,18 +188,14 @@ theorem memLp_inner_outwardNormal_smul {H : Type*} [NormedAddCommGroup H]
     {k : E → H} (hV : ContinuousOn V O) (hk : ContinuousOn k O) :
     MemLp (fun x ↦ ⟪V x, outwardNormal (Ω : Set E) x⟫ • k x)
       q (boundaryMeasure (Ω : Set E)) := by
-  have := (hΩ.hasLipschitzBoundary le_rfl).isFiniteMeasure_boundaryMeasure hb
   have hfr : frontier (Ω : Set E) ⊆ O := frontier_subset_closure.trans hΩO
-  have hc : IsCompact (frontier (Ω : Set E)) :=
-    hb.isCompact_closure.of_isClosed_subset isClosed_frontier frontier_subset_closure
-  obtain ⟨M, hM⟩ := hc.exists_bound_of_continuousOn (f := fun x ↦ ‖V x‖ * ‖k x‖)
-    ((hV.mono hfr).norm.mul (hk.mono hfr).norm)
-  refine MemLp.of_bound ?_ M (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ ?_)
-  · exact ((hV.mono hfr).aestronglyMeasurable isClosed_frontier.measurableSet).inner
-      ((hΩ.measurable_outwardNormal le_rfl).aestronglyMeasurable) |>.smul
-      ((hk.mono hfr).aestronglyMeasurable isClosed_frontier.measurableSet)
-  · rw [norm_smul]
-    refine le_trans ?_ ((le_abs_self _).trans ((Real.norm_eq_abs _).symm.le.trans (hM x hx)))
+  have hm := isClosed_frontier (s := (Ω : Set E)) |>.measurableSet
+  refine ((hΩ.hasLipschitzBoundary le_rfl).memLp_boundaryMeasure hb
+    ((hV.mono hfr).norm.smul (hk.mono hfr)) q).mono ?_ (ae_of_all _ fun x ↦ ?_)
+  · exact ((hV.mono hfr).aestronglyMeasurable hm).inner
+      (hΩ.measurable_outwardNormal le_rfl).aestronglyMeasurable |>.smul
+        ((hk.mono hfr).aestronglyMeasurable hm)
+  · simp only [Pi.smul_apply', norm_smul, norm_norm]
     gcongr
     exact (norm_inner_le_norm _ _).trans
       (mul_le_of_le_one_right (norm_nonneg _) (norm_outwardNormal_le_one x))
@@ -228,11 +224,9 @@ theorem HasCkBoundary.setIntegral_bilinear_weakFDeriv_field_eq
         ∫ x in Ω, (B (u x) (fderiv ℝ g x (V x)) +
           LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (u x) (g x)) := by
   have hL := hΩ.hasLipschitzBoundary le_rfl
-  have htr : Continuous fun A : E →L[ℝ] E ↦ LinearMap.trace ℝ E (A : E →ₗ[ℝ] E) :=
-    (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ).continuous_of_finiteDimensional
   have hgc := hg.continuousOn
   have hDg := hg.continuousOn_fderiv_of_isOpen hO le_rfl
-  have hDV := hV.continuousOn_fderiv_of_isOpen hO le_rfl
+
   -- the kernels
   set K₁ : E → (E →L[ℝ] F) →L[ℝ] W :=
     fun x ↦ (B.flip (g x)).comp (ContinuousLinearMap.apply ℝ F (V x))
@@ -243,7 +237,7 @@ theorem HasCkBoundary.setIntegral_bilinear_weakFDeriv_field_eq
       ((ContinuousLinearMap.apply ℝ F).continuous.comp_continuousOn hV.continuousOn))
   have hK₂ : MemLp K₂ p.conjExponent (volume.restrict (Ω : Set E)) :=
     memLp_of_continuousOn (k := K₂) hb hΩO ((B.flip.continuous.comp_continuousOn
-      (hDg.clm_apply hV.continuousOn)).add ((htr.comp_continuousOn hDV).smul
+      (hDg.clm_apply hV.continuousOn)).add ((hV.continuousOn_trace_fderiv hO).smul
         (B.flip.continuous.comp_continuousOn hgc)))
   have hK₃ := memLp_inner_outwardNormal_smul (q := p.conjExponent) hΩ hb hΩO hV.continuousOn
     (B.flip.continuous.comp_continuousOn hgc)
@@ -296,13 +290,10 @@ theorem HasCkBoundary.setIntegral_bilinear_weakFDeriv_field_eq_trace [CompleteSp
         ∫ x in Ω, (B (u x) (weakFDeriv volume Ω v x (V x)) +
           LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (u x) (v x)) := by
   have hL := hΩ.hasLipschitzBoundary le_rfl
-  have htr : Continuous fun A : E →L[ℝ] E ↦ LinearMap.trace ℝ E (A : E →ₗ[ℝ] E) :=
-    (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ).continuous_of_finiteDimensional
   have hVb : MemLp V ⊤ (volume.restrict (Ω : Set E)) := memLp_of_continuousOn hb hΩO hV.continuousOn
   have hdb : MemLp (fun x ↦ LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E)) ⊤
       (volume.restrict (Ω : Set E)) :=
-    memLp_of_continuousOn hb hΩO
-      (htr.comp_continuousOn (hV.continuousOn_fderiv_of_isOpen hO le_rfl))
+    memLp_of_continuousOn hb hΩO (hV.continuousOn_trace_fderiv hO)
   have hnb : MemLp (fun x ↦ ⟪V x, outwardNormal (Ω : Set E) x⟫) ⊤
       (boundaryMeasure (Ω : Set E)) := by
     simpa using memLp_inner_outwardNormal_smul (q := ⊤) hΩ hb hΩO hV.continuousOn

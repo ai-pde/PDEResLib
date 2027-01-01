@@ -26,26 +26,25 @@ namespace PDEResLib
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F] [CompleteSpace F]
 
+omit [NormedSpace ℝ F] [NormedAddCommGroup F] [CompleteSpace F] in
+/-- Short segments starting at `x` stay in a given neighbourhood `W` of `x`. -/
+theorem eventually_forall_add_smul_mem {x : E} (v : E) {W : Set E} (hW : W ∈ 𝓝 x) :
+    ∀ᶠ t : ℝ in 𝓝 0, ∀ s ∈ Icc (0 : ℝ) 1, x + s • t • v ∈ W :=
+  isCompact_Icc.eventually_forall_of_forall_eventually fun s _ ↦
+    (Continuous.tendsto' (by fun_prop : Continuous fun z : ℝ × ℝ ↦ x + z.2 • z.1 • v) (0, s) x
+      (by simp)).eventually hW
+
 /-- The averages over short segments converge to the value at the end point. -/
 theorem tendsto_segmentAverage {g : E → F} {x : E} (v : E) {U : Set E} (hU : IsOpen U)
     (hx : x ∈ U) (hg : ContinuousOn g U) :
     Tendsto (fun t : ℝ ↦ segmentAverage (t • v) g x) (𝓝 0) (𝓝 (g x)) := by
   rw [Metric.tendsto_nhds]
   intro ε hε
-  obtain ⟨δ, hδ, hδU⟩ := Metric.mem_nhds_iff.1 (inter_mem (hU.mem_nhds hx)
-    ((hg.continuousAt (hU.mem_nhds hx)).preimage_mem_nhds (ball_mem_nhds (g x) (half_pos hε))))
-  have h1 : ∀ᶠ t : ℝ in 𝓝 0, ‖t • v‖ < δ := by
-    have h2 : Tendsto (fun t : ℝ ↦ ‖t • v‖) (𝓝 0) (𝓝 ‖(0 : ℝ) • v‖) :=
-      (by fun_prop : Continuous fun t : ℝ ↦ ‖t • v‖).tendsto 0
-    rw [zero_smul, norm_zero] at h2
-    exact h2.eventually_lt_const hδ
-  filter_upwards [h1] with t ht
-  have hmem : ∀ s ∈ Icc (0 : ℝ) 1, x + s • t • v ∈ ball x δ := fun s hs ↦ by
-    rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
-      abs_of_nonneg hs.1]
-    exact (mul_le_of_le_one_left (norm_nonneg _) hs.2).trans_lt ht
-  have hcont : ContinuousOn (fun s : ℝ ↦ g (x + s • t • v)) (uIcc 0 1) := by
-    exact hg.comp (by fun_prop) fun s hs ↦ (hδU (hmem s hs)).1
+  filter_upwards [eventually_forall_add_smul_mem v (inter_mem (hU.mem_nhds hx)
+    ((hg.continuousAt (hU.mem_nhds hx)).preimage_mem_nhds
+      (ball_mem_nhds (g x) (half_pos hε))))] with t ht
+  have hcont : ContinuousOn (fun s : ℝ ↦ g (x + s • t • v)) (uIcc 0 1) :=
+    hg.comp (by fun_prop) fun s hs ↦ (ht s (by simpa using hs)).1
   have h3 : segmentAverage (t • v) g x - g x =
       ∫ s in (0 : ℝ)..1, (g (x + s • t • v) - g x) := by
     rw [intervalIntegral.integral_sub hcont.intervalIntegrable (by simp)]
@@ -53,9 +52,7 @@ theorem tendsto_segmentAverage {g : E → F} {x : E} (v : E) {U : Set E} (hU : I
   rw [dist_eq_norm, h3]
   refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := ε / 2) fun s hs ↦ ?_).trans_lt
     (by simp [hε])
-  have h4 := (hδU (hmem s ⟨hs.1.le, hs.2⟩)).2
-  rw [mem_preimage, mem_ball, dist_eq_norm] at h4
-  exact h4.le
+  exact (mem_ball_iff_norm.1 (ht s ⟨hs.1.le, hs.2⟩).2).le
 
 omit [CompleteSpace F] in
 /-- Averages over segments of a continuous function are continuous. -/
@@ -77,14 +74,7 @@ theorem HasWeakLineDeriv.hasLineDerivAt {Ω : Opens E} {f g : E → F} {v : E}
     (h : HasWeakLineDeriv μ Ω f v g) (hf : ContinuousOn f Ω) (hg : ContinuousOn g Ω) {x : E}
     (hx : x ∈ Ω) : HasLineDerivAt ℝ f (g x) x v := by
   -- `x` lies in the open set `T t` of the points whose segment along `t • v` lies in `Ω`
-  have hev : ∀ᶠ t : ℝ in 𝓝 0, ∀ s ∈ Icc (0 : ℝ) 1, x + s • t • v ∈ (Ω : Set E) := by
-    obtain ⟨r, hr, hrΩ⟩ := Metric.isOpen_iff.1 Ω.isOpen x hx
-    have h2 : Tendsto (fun t : ℝ ↦ ‖t • v‖) (𝓝 0) (𝓝 0) := by
-      simpa using (by fun_prop : Continuous fun t : ℝ ↦ ‖t • v‖).tendsto 0
-    filter_upwards [h2.eventually_lt_const hr] with t ht s hs
-    refine hrΩ (mem_ball_iff_norm.2 ?_)
-    rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hs.1]
-    exact (mul_le_of_le_one_left (norm_nonneg _) hs.2).trans_lt ht
+  have hev := eventually_forall_add_smul_mem v (Ω.isOpen.mem_nhds hx)
   have key : ∀ᶠ t : ℝ in 𝓝[≠] 0, segmentAverage (t • v) g x = t⁻¹ • (f (x + t • v) - f x) := by
     filter_upwards [nhdsWithin_le_nhds hev, self_mem_nhdsWithin] with t ht ht0
     set T : Set E := {y | ∀ s ∈ Icc (0 : ℝ) 1, y + s • t • v ∈ (Ω : Set E)}

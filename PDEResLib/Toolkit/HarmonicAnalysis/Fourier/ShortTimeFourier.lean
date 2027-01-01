@@ -174,11 +174,7 @@ theorem integral_fourierInv_smul_eq_integral_smul_fourierInv {Ψ : E → ℂ} {g
   have h := VectorFourier.integral_fourierIntegral_smul_eq_flip (e := Real.fourierChar)
     (μ := volume) (ν := volume) (L := -(innerₗ E)) Real.continuous_fourierChar
     (by simp only [LinearMap.neg_apply, innerₗ_apply_apply]; fun_prop) hΨ hg
-  have hflip : (-(innerₗ E)).flip = -(innerₗ E) := by
-    ext v w
-    simp [real_inner_comm]
-  rw [hflip] at h
-  exact h
+  rwa [show (-(innerₗ E)).flip = -(innerₗ E) by ext v w; simp [real_inner_comm]] at h
 
 /-- `‖w‖₂² f(y) = ∫ conj(w(y - x')) w(y - x') f(y) dx'`. -/
 theorem integral_conj_smul_windowMul (w : 𝓢(E, ℂ)) (f : 𝓢(E, F)) (y : E) :
@@ -220,22 +216,16 @@ theorem smul_shortTimeFourier_smulLeftCLM (w : 𝓢(E, ℂ)) {φ : E → ℂ}
   have hint : Integrable (Function.uncurry fun y x' ↦ Ψ x' y • windowMul w x' f y)
       (volume.prod volume) := by
     set P : 𝓢(E, F) := windowMul w x (SchwartzMap.smulLeftCLM F φ f)
-    refine Integrable.mono' (g := fun p : E × E ↦ ‖w (p.1 - p.2)‖ ^ 2 * ‖P p.1‖) ?_ ?_ ?_
-    · refine (integrable_prod_iff ?_).2 ⟨Filter.Eventually.of_forall fun y ↦ ?_, ?_⟩
-      · exact (Continuous.aestronglyMeasurable (by fun_prop))
-      · simpa using (((w.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero).comp_sub_left
-          y).mul_const ‖P y‖
-      · have : ∀ y, ∫ x', ‖‖w (y - x')‖ ^ 2 * ‖P y‖‖ = (∫ u, ‖w u‖ ^ 2) * ‖P y‖ := fun y ↦ by
-          simp_rw [norm_mul, norm_pow, norm_norm]
-          rw [integral_mul_const, integral_sub_left_eq_self (fun u ↦ ‖w u‖ ^ 2) volume y]
-        simp_rw [this]
-        exact P.integrable.norm.const_mul _
+    have hw2 := ((w.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero).comp_neg
+    refine Integrable.mono' (g := fun p : E × E ↦ ‖P p.1‖ * ‖w (-(p.2 - p.1))‖ ^ 2)
+      ((measurePreserving_prod_sub volume volume).integrable_comp_of_integrable
+        (P.integrable.norm.mul_prod hw2)) ?_ ?_
     · exact Continuous.aestronglyMeasurable
         (by simp only [Function.uncurry_def, hΨ, stftKernel, windowMul_apply]; fun_prop)
     · filter_upwards with p
       simp only [Function.uncurry, hΨ, stftKernel, P, windowMul_apply,
         SchwartzMap.smulLeftCLM_apply_apply hφ, norm_smul, norm_mul, Complex.norm_conj,
-        Circle.norm_coe]
+        Circle.norm_coe, neg_sub]
       linarith
   rw [e1, integral_integral_swap hint]
   congr 1 with x'

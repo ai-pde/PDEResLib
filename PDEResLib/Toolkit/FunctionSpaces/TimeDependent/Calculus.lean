@@ -222,18 +222,11 @@ theorem hasWeakLineDeriv_norm_sq (hab : a < b) (h : G.MemW a b p q u w) :
     HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ ‖G.ι (u t)‖ ^ 2) 1
       (fun t ↦ 2 * w t (u t)) := by
   have hc : (a + b) / 2 ∈ Ioo a b := ⟨by linarith, by linarith⟩
-  have hP := hasWeakLineDeriv_intervalIntegral (Ω := ⟨Ioo a b, isOpen_Ioo⟩) isPreconnected_Ioo hc
-    (IntegrableOn.locallyIntegrableOn (h.integrableOn_apply.const_mul 2))
-  have hC : HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩
-      (fun _ ↦ ‖G.continuousRep a b u ((a + b) / 2)‖ ^ 2) 1 0 :=
-    (hasWeakLineDeriv_of_contDiffOn contDiffOn_const 1).congr_ae EventuallyEq.rfl
-      (Eventually.of_forall fun t ↦ by simp)
-  refine (hC.add hP).congr_ae ?_ (Eventually.of_forall fun t ↦ by simp)
-  filter_upwards [h.continuousRep_ae_eq hab, ae_restrict_mem measurableSet_Ioo] with t ht htI
-  simp only [Pi.add_apply]
-  rw [← ht, ← h.norm_continuousRep_sq_sub_eq hab (Ioo_subset_Icc_self hc)
-    (Ioo_subset_Icc_self htI)]
-  ring
+  refine hasWeakLineDeriv_of_sub_eq_integral hc (h.integrableOn_apply.const_mul 2)
+    (U := fun t ↦ ‖G.continuousRep a b u t‖ ^ 2) ?_ fun t ht ↦
+      h.norm_continuousRep_sq_sub_eq hab (Ioo_subset_Icc_self hc) (Ioo_subset_Icc_self ht)
+  filter_upwards [h.continuousRep_ae_eq hab] with t ht
+  rw [ht]
 
 /-- **Integration by parts on a Gelfand triple** (the polarised energy identity): for
 `G.MemW a b p q u₁ w₁`, `G.MemW a b p q u₂ w₂`, `p, q` conjugate, and `s, t ∈ [a, b]`,

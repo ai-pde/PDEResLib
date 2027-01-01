@@ -379,15 +379,9 @@ theorem memLp_compTaylorFamily (hjk : j ≤ k) (hD : ∀ i ≤ j, MemLp (D i) p 
     V.isOpen.measurableSet hΦm hmaps hdom
   obtain ⟨hmeas, hle⟩ :=
     compTaylorFamily_aux hjk (fun i hi ↦ (hD i hi).aestronglyMeasurable) hΦ hmaps hdom hM
-  have hg : MemLp (fun x ↦ max M 1 ^ j * ∑ c : OrderedFinpartition j, ‖D c.length (Φ x)‖) p
-      (μ.restrict U) := by
-    refine MemLp.const_mul (memLp_finsetSum (Finset.univ : Finset (OrderedFinpartition j))
-      (f := fun c x ↦ ‖D c.length (Φ x)‖) fun c _ ↦ ?_) _
-    exact ((hD c.length c.length_le).comp_of_map_le hΦm hdV hC).norm
-  refine MemLp.of_le hg hmeas (hle.mono fun x hx ↦ hx.trans_eq ?_)
-  rw [Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _),
-    Real.norm_of_nonneg (mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦
-    norm_nonneg _))]
+  have hg := memLp_finsetSum (Finset.univ : Finset (OrderedFinpartition j)) fun c _ ↦
+    ((hD c.length c.length_le).comp_of_map_le hΦm hdV hC).norm
+  exact hg.of_le_mul hmeas hle
 
 omit [FiniteDimensional ℝ E'] [CompleteSpace F] in
 /-- **`Lᵖ` bound for the Taylor composition family** (`1 ≤ p`): under a global domination
@@ -549,10 +543,10 @@ theorem MemWkp.comp_of_leftInvOn (h : MemWkp μ V p k u) (hk : 1 ≤ k)
             ∑ c : OrderedFinpartition j, eLpNorm (weakIteratedFDeriv μ V c.length u) p
               (μ.restrict V))) := by
   have hdom : (μ.restrict U).map Φ ≤ ENNReal.ofReal (max M' 1 ^ Module.finrank ℝ E) • μ :=
-    (map_restrict_le_of_leftInvOn (μ := μ) U.isOpen (fun x hx ↦
+    map_restrict_le_smul_of_leftInvOn U.isOpen (fun x hx ↦
       (hΦ.differentiableOn (by exact_mod_cast (by omega : k ≠ 0))).differentiableAt
         (U.isOpen.mem_nhds hx)) hmaps (fun y hy ↦ hΨ.differentiableAt (V.isOpen.mem_nhds hy))
-      hleft hM').trans (by gcongr; exact Measure.restrict_le_self)
+      hleft hM'
   exact ⟨h.comp_contDiffOn hΦ hmaps ENNReal.ofReal_ne_top hdom hM, fun hp j hj ↦
     h.eLpNorm_weakIteratedFDeriv_comp_le hΦ hmaps ENNReal.ofReal_ne_top hdom hM hp hj⟩
 

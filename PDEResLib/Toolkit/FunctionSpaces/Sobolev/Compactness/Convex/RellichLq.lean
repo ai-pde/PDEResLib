@@ -209,9 +209,7 @@ theorem exists_eLpNorm_le_ball (hp : 1 ≤ p) (hpq : p ≤ q) (hq : q ≠ ∞)
     (measure_ball_pos μ (0 : E) hr).ne'
   refine ⟨C, hC, fun y f hf ↦ h ⟨ball y r, isOpen_ball⟩ (convex_ball y r) (fun x hx z hz ↦ ?_)
     (Measure.addHaar_ball_center μ y r).ge f hf⟩
-  have hx' : dist x y < r := hx
-  have hz' : dist z y < r := hz
-  linarith [dist_triangle_right x z y]
+  linarith [dist_triangle_right x z y, mem_ball.1 hx, mem_ball.1 hz]
 
 /-! ### Interpolation and total boundedness -/
 
@@ -244,19 +242,6 @@ theorem totallyBounded_of_forall_exists_cauchySeq {X : Type*} [UniformSpace X] {
     hN (N + 1) N N.le_succ le_rfl⟩
 
 /-! ### Compactness in `L^q` -/
-
-/-- Exponent bookkeeping: for `1 ≤ P ≤ Q` with `1/P - 1/n < 1/Q` there is `S > Q` with
-`1/P - 1/n < 1/S`. -/
-private theorem exists_exponent_gt {P Q : ℝ} {n : ℕ} (hP : 1 ≤ P) (hPQ : P ≤ Q)
-    (hPQn : P⁻¹ - (n : ℝ)⁻¹ < Q⁻¹) : ∃ S : ℝ, Q < S ∧ P⁻¹ - (n : ℝ)⁻¹ < S⁻¹ := by
-  have hQ0 : 0 < Q := by linarith
-  set t := (Q⁻¹ + max (P⁻¹ - (n : ℝ)⁻¹) 0) / 2 with ht
-  have hQpos : 0 < Q⁻¹ := inv_pos.2 hQ0
-  have hmax : max (P⁻¹ - (n : ℝ)⁻¹) 0 < Q⁻¹ := max_lt hPQn hQpos
-  have ht0 : 0 < t := by have := le_max_right (P⁻¹ - (n : ℝ)⁻¹) 0; linarith
-  refine ⟨t⁻¹, ?_, ?_⟩
-  · rw [lt_inv_comm₀ hQ0 ht0, ht]; linarith
-  · rw [inv_inv, ht]; have := le_max_left (P⁻¹ - (n : ℝ)⁻¹) 0; linarith
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- **Rellich–Kondrachov into `L^q` from the `Lᵖ` theorem and the `L^s` bounds**: let `Ω` have
@@ -294,7 +279,7 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_compact_of_lt [Fact (1 ≤ p)] (
   · exact ⟨g, φ, hφ, hg.mono_exponent hqp, tendsto_eLpNorm_zero_of_exponent_le hsub hqp hlim⟩
   -- `p ≤ q`: interpolation with a bound in `L^s`, `q < s`
   have hPQ : p.toReal ≤ q.toReal := ENNReal.toReal_mono hq hpq
-  obtain ⟨S, hQS, hSn⟩ := exists_exponent_gt (by simpa using ENNReal.toReal_mono hp hp1) hPQ hpqn
+  obtain ⟨S, hQS, hSn⟩ := exists_gt_lt_inv ((ENNReal.toReal_pos hp0 hp).trans_le hPQ) hpqn
   have hS0 : 0 < S := ENNReal.toReal_nonneg.trans_lt hQS
   set s := ENNReal.ofReal S with hs
   have hqs : q < s := (ENNReal.lt_ofReal_iff_toReal_lt hq).2 hQS

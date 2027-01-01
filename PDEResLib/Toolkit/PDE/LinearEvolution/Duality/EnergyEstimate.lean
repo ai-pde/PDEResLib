@@ -66,13 +66,8 @@ theorem memLp_viscousDeriv (hF : MemLp F 2 P.μ) (hu : MemLp u 2 P.μ) {M₀ : �
   have h2 : MemLp (fun t ↦ P.skewForm.flip (P.ι (u t))) 2 P.μ :=
     (P.skewForm.flip.comp P.ι).comp_memLp' hu
   have hw : MemLp (fun t ↦ P.incVW (u t)) 2 P.μ := P.incVW.comp_memLp' hu
-  have h3 : MemLp (fun t ↦ P.gardingForm t (P.incVW (u t))) 2 P.μ := by
-    refine MemLp.of_le_mul (F := W) hw (c := M₀)
-      (Continuous.comp_aestronglyMeasurable₂ (g := fun (B : W →L[ℝ] V →L[ℝ] ℝ) (w : W) ↦ B w)
-        (continuous_fst.clm_apply continuous_snd) P.memLp_gardingForm.aestronglyMeasurable
-        hw.aestronglyMeasurable) ?_
-    filter_upwards [hM] with t ht
-    exact ((P.gardingForm t).le_opNorm _).trans (mul_le_mul_of_nonneg_right ht (norm_nonneg _))
+  have h3 : MemLp (fun t ↦ P.gardingForm t (P.incVW (u t))) 2 P.μ :=
+    memLp_clm_apply (memLp_top_of_bound P.memLp_gardingForm.aestronglyMeasurable M₀ hM) hw
   have h4 : MemLp (fun t ↦ κ • r (u t)) 2 P.μ :=
     MemLp.const_smul (F := StrongDual ℝ V) (r.comp_memLp' hu) κ
   exact MemLp.sub (E := StrongDual ℝ V) (MemLp.sub (E := StrongDual ℝ V)

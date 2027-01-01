@@ -120,11 +120,10 @@ theorem tsupport_normed_convolution_subset [IsFiniteMeasureOnCompacts μ] [μ.Is
     (w : E → H) :
     tsupport (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] w) ⊆
       cthickening φ.rOut (tsupport w) := by
-  refine closure_minimal (fun x hx ↦ ?_) isClosed_cthickening
-  obtain ⟨a, ha, b, hb, rfl⟩ := support_convolution_subset _ hx
+  refine closure_minimal ((support_convolution_subset _).trans ?_) isClosed_cthickening
+  rintro _ ⟨a, ha, b, hb, rfl⟩
   refine mem_cthickening_of_dist_le _ b _ _ (subset_tsupport _ hb) ?_
-  rw [dist_eq_norm, add_sub_cancel_right, ← dist_zero_right]
-  exact mem_closedBall.1 (support_normed_subset_closedBall φ ha)
+  simpa using support_normed_subset_closedBall φ ha
 
 /-- The mollification of a test function on `Ω`, as a test function on `Ω`. -/
 def mollifyTest (w : 𝓓(Ω, H)) (h : cthickening φ.rOut (tsupport w) ⊆ Ω) : 𝓓(Ω, H) :=

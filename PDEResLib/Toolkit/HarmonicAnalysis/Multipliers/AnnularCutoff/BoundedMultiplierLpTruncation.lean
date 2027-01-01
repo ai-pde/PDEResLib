@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.CutoffMultiplierPointwiseLimit
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.L2.BoundedMeasurableMultiplierL2
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLaplacianSchwartz
 import PDEResLib.Toolkit.HarmonicAnalysis.Riesz.RieszPotentialFourierTransform
@@ -70,14 +71,10 @@ theorem eLpNorm_fourierInv_mul_fourier_le_of_cutoff_complex [Nontrivial V] {η :
       hm).aestronglyMeasurable.mul hFi.aestronglyMeasurable
   have hlim : ∀ᵐ w : V, Tendsto (fun k ↦ Gk k w) atTop (𝓝 (m w * 𝓕 (F : V → ℂ) w)) := by
     filter_upwards [Measure.ae_ne (volume : Measure V) 0] with w hw
-    have hw0 : 0 < ‖w‖ := norm_pos_iff.mpr hw
     refine tendsto_const_nhds.congr' ?_
-    filter_upwards [tendsto_one_div_add_atTop_nhds_zero_nat.eventually (gt_mem_nhds hw0),
-      tendsto_one_div_add_atTop_nhds_zero_nat.eventually (gt_mem_nhds (inv_pos.mpr hw0))]
-      with k hk₁ hk₂
-    simp only [Gk]
-    rw [cutoff_eq_one hη (hε k) hk₁ ((lt_inv_comm₀ hw0 (hε k)).mpr hk₂).le, Complex.ofReal_one,
-      one_mul]
+    filter_upwards [(tendsto_nhdsWithin_iff.2 ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
+      .of_forall hε⟩).eventually (eventually_cutoff_eq_one hη hw)] with k hk
+    simp only [Gk, hk, Complex.ofReal_one, one_mul]
   have hpt (x : V) :
       Tendsto (fun k ↦ 𝓕⁻ (Gk k) x) atTop (𝓝 (𝓕⁻ (fun w ↦ m w * 𝓕 (F : V → ℂ) w) x)) := by
     simp only [Real.fourierInv_eq]

@@ -95,30 +95,22 @@ theorem isClosed_offDiagonal (hT : T.IsClosed) (N : H →L[𝕜] H)
   have hc : Continuous fun p : H × H ↦ (p.1, p.2 + N p.1) :=
     continuous_fst.prodMk (continuous_snd.add (N.continuous.comp continuous_fst))
   have hgraph : (B.graph : Set (H × H)) =
-      (fun p : H × H ↦ (p.1, p.2 + N p.1)) ⁻¹' ((T.compStarProjection U).graph : Set (H × H)) ∩
-        {p | U.starProjection p.2 = 0} := by
+      (fun p : H × H ↦ (p.1, p.2 + N p.1)) ⁻¹' ((T.compStarProjection U).graph : Set (H × H)) := by
     ext ⟨f, h⟩
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq, SetLike.mem_coe,
-      mem_graph_iff]
+    simp only [Set.mem_preimage, SetLike.mem_coe, mem_graph_iff]
     constructor
     · rintro ⟨y, rfl, rfl⟩
-      refine ⟨⟨⟨y, y.property⟩, rfl, ?_⟩,
-      starProjection_starProjectionComp_orthogonal ⟨_, y.property⟩⟩
+      refine ⟨⟨y, y.property⟩, rfl, ?_⟩
       rw [hN ⟨y, y.property⟩]
       change _ = Uᗮ.starProjection (T.compStarProjection U ⟨y, y.property⟩) + _
       rw [Submodule.starProjection_orthogonal_val, sub_add_cancel]
-    · rintro ⟨⟨y, hy, hTy⟩, hPh⟩
+    · rintro ⟨y, hy, hTy⟩
       refine ⟨⟨y, y.property⟩, hy, ?_⟩
-      have hNy : N f ∈ U := by rw [← hy, hN y]; exact U.starProjection_apply_mem _
       change Uᗮ.starProjection (T.compStarProjection U y) = h
-      rw [Submodule.starProjection_orthogonal_val, hTy, _root_.map_add, hPh, zero_add,
-        Submodule.starProjection_eq_self_iff.2 hNy, add_sub_cancel_right]
+      rw [Submodule.starProjection_orthogonal_val, ← hN y, hy, hTy, add_sub_cancel_right]
   change _root_.IsClosed (B.graph : Set (H × H))
   rw [hgraph]
-  exact ((isClosed_compStarProjection (U := U) hT).preimage hc).inter
-    (isClosed_eq (U.starProjection.continuous.comp continuous_snd) continuous_const)
-
-/-! ### The compensator of `(1 - P) T P` -/
+  exact (isClosed_compStarProjection (U := U) hT).preimage hc
 
 variable [CompleteSpace H]
 
@@ -312,11 +304,9 @@ theorem isHypocoerciveCompensator_macroscopicCompensator {K : H →L[𝕜] H}
       (hν _ (macroscopicCompensator_mem hB f)).trans (mul_le_mul_of_nonneg_left
         (norm_macroscopicCompensator_le hB f) hν0)
     rw [inner_eq_inner_sub_add_inner_starProjection (U := U), AddMonoidHom.map_add]
-    have hre : ∀ w z : H, RCLike.re ⟪w, z⟫_𝕜 ≤ ‖w‖ * ‖z‖ := fun w z ↦
-      (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
-    have f1 := (hre (v - U.starProjection v) (f - U.starProjection f)).trans
+    have f1 := (re_inner_le_norm (𝕜 := 𝕜) (v - U.starProjection v) (f - U.starProjection f)).trans
       (mul_le_mul_of_nonneg_right hv1 (norm_nonneg _))
-    have f2 := (hre (U.starProjection v) (U.starProjection f)).trans
+    have f2 := (re_inner_le_norm (𝕜 := 𝕜) (U.starProjection v) (U.starProjection f)).trans
       (mul_le_mul_of_nonneg_right hv2 (norm_nonneg _))
     nlinarith
   macro_apply_starProjection := hKP

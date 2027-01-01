@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundConvolutionBridge
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleyWeakType
 
 /-!
@@ -71,13 +72,8 @@ theorem conv_eq_conv_add_conv_sub {K f g : EuclideanSpace ℝ (Fin n) → ℂ} {
     (hKc : Continuous K) (hK : ∀ x, ‖K x‖ ≤ M) (hf : Integrable f) (hg : Integrable g)
     (x : EuclideanSpace ℝ (Fin n)) :
     conv K f x = conv K g x + conv K (f - g) x := by
-  unfold conv
-  rw [← integral_add (integrable_conv_integrand_of_continuous hKc hK hg x)
-    (integrable_conv_integrand_of_continuous hKc hK (hf.sub hg) x)]
-  congr 1
-  funext y
-  simp only [Pi.sub_apply]
-  ring
+  rw [← Pi.add_apply (conv K g), ← conv_add hKc.aestronglyMeasurable hK hg (hf.sub hg),
+    add_sub_cancel]
 
 /-! ### The pieces of a bad part: the mean-zero representation -/
 
@@ -86,19 +82,9 @@ theorem conv_badPart_eq {K : EuclideanSpace ℝ (Fin n) → ℂ} {M : ℝ} (hKc 
     (hK : ∀ x, ‖K x‖ ≤ M) {f : EuclideanSpace ℝ (Fin n) → ℂ} (hf : Integrable f) (l : ℝ)
     (Q : DyadicCube n) (x : EuclideanSpace ℝ (Fin n)) :
     conv K (badPart f l Q) x =
-      ∫ y in Q.set, (K (x - y) - K (x - Q.corner)) * badPart f l Q y := by
-  have hb : Integrable (badPart f l Q) := integrable_badPart hf Q
-  have h1 : Integrable (fun y ↦ K (x - y) * badPart f l Q y) :=
-    integrable_conv_integrand_of_continuous hKc hK hb x
-  have h2 : Integrable (fun y ↦ K (x - Q.corner) * badPart f l Q y) := hb.const_mul _
-  have h3 : ∫ y in Q.set, K (x - Q.corner) * badPart f l Q y = 0 := by
-    rw [integral_const_mul,
-      setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ badPart_of_notMem hy,
-      integral_badPart, mul_zero]
-  simp_rw [sub_mul]
-  rw [integral_sub h1.integrableOn h2.integrableOn, h3, sub_zero, conv,
-    setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ by
-      rw [badPart_of_notMem hy, mul_zero]]
+      ∫ y in Q.set, (K (x - y) - K (x - Q.corner)) * badPart f l Q y :=
+  integral_mul_badPart _ Q hf
+    (integrable_conv_integrand_of_continuous hKc hK (integrable_badPart hf Q) x)
 
 /-- `‖K ∗ b_Q (x)‖ ≤ ∫_Q ‖K(x − y) − K(x − c_Q)‖ ‖b_Q(y)‖ dy`. -/
 theorem enorm_conv_badPart_le {K : EuclideanSpace ℝ (Fin n) → ℂ} {M : ℝ} (hKc : Continuous K)
@@ -128,19 +114,9 @@ theorem conv_sub_goodPart_eq_tsum {K : EuclideanSpace ℝ (Fin n) → ℂ} {M : 
     (hK : ∀ x, ‖K x‖ ≤ M) {f : EuclideanSpace ℝ (Fin n) → ℂ} (hf : Integrable f) (l : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     conv K (f - goodPart f l) x =
-      ∑' Q : czCubes f l, conv K (badPart f l (Q : DyadicCube n)) x := by
-  have hb : Integrable (f - goodPart f l) := integrable_sub_goodPart hf
-  have hint := integrable_conv_integrand_of_continuous hKc hK hb x
-  rw [conv, ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := czSet f l)
-      (fun y hy ↦ by rw [sub_goodPart_eq_zero_of_notMem hy, mul_zero]),
-    ← iUnion_czCubes_subtype,
-    integral_iUnion (fun Q ↦ Q.val.measurableSet_set) pairwise_disjoint_czCubes_subtype
-      hint.integrableOn]
-  refine tsum_congr fun Q ↦ ?_
-  rw [← integral_indicator Q.val.measurableSet_set, conv]
-  congr 1
-  funext y
-  rw [Set.indicator_mul_right, indicator_sub_goodPart Q.property]
+      ∑' Q : czCubes f l, conv K (badPart f l (Q : DyadicCube n)) x :=
+  integral_mul_sub_goodPart
+    (integrable_conv_integrand_of_continuous hKc hK (integrable_sub_goodPart hf) x)
 
 /-! ### The bad part outside `Ω*` -/
 

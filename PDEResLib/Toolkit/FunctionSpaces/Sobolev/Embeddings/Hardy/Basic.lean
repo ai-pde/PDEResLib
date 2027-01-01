@@ -256,10 +256,7 @@ theorem setIntegral_identity_ball {r : ℝ} (hr : 0 < r) {u : E → ℝ} (hu : C
 /-- `2ab ≤ t a² + b² / t` for `t > 0`. -/
 private theorem two_mul_le_mul_sq_add_div {a b t : ℝ} (ht : 0 < t) :
     2 * a * b ≤ t * a ^ 2 + b ^ 2 / t := by
-  have h : t * a ^ 2 + b ^ 2 / t - 2 * a * b = (t * a - b) ^ 2 / t := by
-    field_simp; ring
-  have : 0 ≤ (t * a - b) ^ 2 / t := by positivity
-  linarith
+  simpa [div_eq_inv_mul] using two_mul_le_add_mul_sq (a := a) (b := b) ht
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
 

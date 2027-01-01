@@ -55,19 +55,11 @@ theorem exists_primitive_of_tsupport_subset {a b : ℝ} {φ : ℝ → ℝ} (hφ 
 theorem exists_testFunction_integral_one {a b : ℝ} (hab : a < b) :
     ∃ ψ : ℝ → ℝ, ContDiff ℝ ∞ ψ ∧ HasCompactSupport ψ ∧ tsupport ψ ⊆ Ioo a b ∧
       (∀ x, 0 ≤ ψ x) ∧ ∫ x, ψ x = 1 := by
-  set c : ℝ := (a + b) / 2 with hc
-  set r : ℝ := (b - a) / 4 with hr
-  have hr0 : 0 < r := by rw [hr]; linarith
-  let φ : ContDiffBump c := ⟨r / 2, r, by positivity, by linarith⟩
+  let φ : ContDiffBump ((a + b) / 2) := ⟨(b - a) / 8, (b - a) / 4, by linarith, by linarith⟩
   refine ⟨φ.normed volume, φ.contDiff_normed (n := ⊤), φ.hasCompactSupport_normed, ?_,
     φ.nonneg_normed, φ.integral_normed⟩
-  rw [φ.tsupport_normed_eq]
-  intro x hx
-  rw [Metric.mem_closedBall, Real.dist_eq] at hx
-  have hx' := abs_le.mp hx
-  have hrOut : φ.rOut = r := rfl
-  rw [hrOut] at hx'
-  constructor <;> linarith [hx'.1, hx'.2]
+  rw [φ.tsupport_normed_eq, Real.closedBall_eq_Icc]
+  exact Icc_subset_Ioo (by dsimp [φ]; linarith) (by dsimp [φ]; linarith)
 
 /-- A continuous function with finitely many values on a preconnected set is constant there. -/
 theorem eqOn_const_of_finite_image {s : Set ℝ} (hs : IsPreconnected s) {f : ℝ → ℝ}

@@ -59,15 +59,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-! ### 3. Weighted Green identity and a closure lemma -/
 
-omit [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
-/-- The divergence `tr (DF)` of a `C¹` field is continuous. -/
-private theorem continuousOn_trace_fderiv [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    {O : Set E} (hO : IsOpen O) {F : E → E}
-    (hF : ContDiffOn ℝ 1 F O) :
-    ContinuousOn (fun x ↦ LinearMap.trace ℝ E (fderiv ℝ F x : E →ₗ[ℝ] E)) O :=
-  (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ).continuous_of_finiteDimensional
-    |>.comp_continuousOn (hF.continuousOn_fderiv_of_isOpen hO le_rfl)
-
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- A bounded `C¹` domain has boundary of finite surface measure. -/
 private theorem frontier_lt_top [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -236,7 +227,7 @@ theorem hasDerivAt_energy (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
         2 * ∫ x in Ω, b x * w x t ^ 2 := by
     rw [← integral_const_mul, ← integral_const_mul, ← integral_sub
       ((integrableOn_of_continuousOn_closure hb hΩO (hWc2.continuousOn.fun_mul
-        (continuousOn_trace_fderiv hO (ha.fun_smul (contDiffOn_gradient hO hWc2))))).const_mul 2)
+        ((ha.fun_smul (contDiffOn_gradient hO hWc2)).continuousOn_trace_fderiv hO))).const_mul 2)
       ((integrableOn_of_continuousOn_closure hb subset_rfl
         (hbc.fun_mul (hWcl.fun_pow 2))).const_mul 2)]
     exact setIntegral_congr_fun hΩ fun x hx ↦ by

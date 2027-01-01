@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Calculus.Taylor
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # Real analyticity from factorial bounds on the derivatives
@@ -48,15 +49,13 @@ theorem hasDerivAt_lineDerivIter_of_le {f : E → F} {Ω : Set E} (hΩ : IsOpen 
     (hf : ContDiffOn ℝ n f Ω) {x₀ h : E} {t : ℝ} (ht : x₀ + t • h ∈ Ω) (k : ℕ)
     (hk : (k : WithTop ℕ∞) + 1 ≤ n) :
     HasDerivAt (lineDerivIter f x₀ h k) (lineDerivIter f x₀ h (k + 1) t) t := by
-  have hA : HasDerivAt (fun s : ℝ ↦ x₀ + s • h) h t := by
-    simpa using ((hasDerivAt_id t).smul_const h).const_add x₀
   have hc : DifferentiableAt ℝ (iteratedFDeriv ℝ k f) (x₀ + t • h) := by
     have h1 : ContDiffAt ℝ 1 (iteratedFDeriv ℝ k f) (x₀ + t • h) :=
       (hf.contDiffAt (hΩ.mem_nhds ht)).iteratedFDeriv_right (by rwa [add_comm])
     exact h1.differentiableAt one_ne_zero
   have hg : HasDerivAt (fun s : ℝ ↦ iteratedFDeriv ℝ k f (x₀ + s • h))
       (fderiv ℝ (iteratedFDeriv ℝ k f) (x₀ + t • h) h) t :=
-    hc.hasFDerivAt.comp_hasDerivAt t hA
+    hc.hasFDerivAt.comp_add_smul
   have key := (ContinuousMultilinearMap.apply ℝ (fun _ : Fin k ↦ E) F
     (fun _ ↦ h)).hasFDerivAt.comp_hasDerivAt t hg
   assumption

@@ -205,13 +205,8 @@ theorem commute_resolvent (hz : z ∈ resolventSet A) (hw : w ∈ resolventSet A
   by_cases hzw : z = w
   · subst hzw
     exact Commute.refl _
-  · have hne : w - z ≠ 0 := sub_ne_zero.2 (Ne.symm hzw)
-    have e : (w - z) • (resolvent A z * resolvent A w) =
-        (w - z) • (resolvent A w * resolvent A z) := by
-      rw [← h1, show w - z = -(z - w) by ring, neg_smul, ← h2, neg_sub]
-    have := congrArg (fun T : X →L[ℂ] X ↦ (w - z)⁻¹ • T) e
-    change resolvent A z * resolvent A w = resolvent A w * resolvent A z
-    simpa only [smul_smul, inv_mul_cancel₀ hne, one_smul] using this
+  · refine smul_right_injective _ (sub_ne_zero.2 (Ne.symm hzw)) ?_
+    linear_combination (norm := module) -h1 - h2
 
 /-- `‖R(z)‖ ≥ 1 / dist(z, σ(A))`. -/
 theorem one_le_norm_mul_norm_resolvent (hz : z ∈ resolventSet A) (hw : w ∈ spectrum A) :

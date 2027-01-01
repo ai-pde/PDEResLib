@@ -46,20 +46,8 @@ theorem proj_badPart_eq (ψ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) (k : ℤ)
     (x : EuclideanSpace ℝ (Fin n)) :
     proj ψ k (badPart f l Q) x =
       ∫ y in Q.set, (dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - Q.corner)) *
-        badPart f l Q y := by
-  have hb : Integrable (badPart f l Q) := integrable_badPart hf Q
-  have h1 : Integrable (fun y ↦ dilatedKernel ψ k (x - y) * badPart f l Q y) :=
-    integrable_proj_integrand ψ k hb x
-  have h2 : Integrable (fun y ↦ dilatedKernel ψ k (x - Q.corner) * badPart f l Q y) :=
-    hb.const_mul _
-  have h3 : ∫ y in Q.set, dilatedKernel ψ k (x - Q.corner) * badPart f l Q y = 0 := by
-    rw [integral_const_mul,
-      setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ badPart_of_notMem hy,
-      integral_badPart, mul_zero]
-  simp_rw [sub_mul]
-  rw [integral_sub h1.integrableOn h2.integrableOn, h3, sub_zero, proj,
-    setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ by
-      rw [badPart_of_notMem hy, mul_zero]]
+        badPart f l Q y :=
+  integral_mul_badPart _ Q hf (integrable_proj_integrand ψ k (integrable_badPart hf Q) x)
 
 /-- `∑_k |P_k b_Q (x)| ≤ ∫_Q (∑_k |ψ_k(x − y) − ψ_k(x − c_Q)|) |b_Q(y)| dy`. -/
 theorem tsum_enorm_proj_badPart_le (ψ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
@@ -75,8 +63,7 @@ theorem tsum_enorm_proj_badPart_le (ψ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     rw [proj_badPart_eq ψ k hf l Q x]
     exact (eNorm_integral_le_lintegral_eNorm _).trans_eq (by simp_rw [eNorm_mul])
   · have hc : Continuous fun y ↦ dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - Q.corner) :=
-      ((dilatedKernel ψ k).continuous.comp (continuous_const.sub continuous_id)).sub
-        continuous_const
+      ((dilatedKernel ψ k).continuous.comp (by fun_prop)).sub continuous_const
     exact hc.measurable.eNorm.aemeasurable.mul
       (integrable_badPart hf Q).aestronglyMeasurable.eNorm.restrict
 
@@ -152,19 +139,8 @@ theorem lintegral_compl_enlargedCube_le (hn : 0 < n) (ψ : 𝓢(EuclideanSpace �
 theorem proj_sub_goodPart_eq_tsum (ψ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) (k : ℤ)
     {f : EuclideanSpace ℝ (Fin n) → ℂ} (hf : Integrable f) (l : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     proj ψ k (f - goodPart f l) x =
-      ∑' Q : czCubes f l, proj ψ k (badPart f l (Q : DyadicCube n)) x := by
-  have hb : Integrable (f - goodPart f l) := integrable_sub_goodPart hf
-  have hint := integrable_proj_integrand ψ k hb x
-  rw [proj, ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := czSet f l)
-      (fun y hy ↦ by rw [sub_goodPart_eq_zero_of_notMem hy, mul_zero]),
-    ← iUnion_czCubes_subtype,
-    integral_iUnion (fun Q ↦ Q.val.measurableSet_set) pairwise_disjoint_czCubes_subtype
-      hint.integrableOn]
-  refine tsum_congr fun Q ↦ ?_
-  rw [← integral_indicator Q.val.measurableSet_set, proj]
-  congr 1
-  funext y
-  rw [Set.indicator_mul_right, indicator_sub_goodPart Q.property]
+      ∑' Q : czCubes f l, proj ψ k (badPart f l (Q : DyadicCube n)) x :=
+  integral_mul_sub_goodPart (integrable_proj_integrand ψ k (integrable_sub_goodPart hf) x)
 
 /-- The union `Ω* = ⋃_Q Q*` of the enlarged Calderón–Zygmund cubes. -/
 def enlargedSet (f : EuclideanSpace ℝ (Fin n) → ℂ) (l : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=

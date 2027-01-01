@@ -51,13 +51,8 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductS
 /-- A test function is `C¹` with bounded derivatives. -/
 private theorem exists_bound_testFunction [NormedSpace ℝ E] (χ : 𝓓(W, ℝ)) :
     ∃ M, ∀ i ≤ 1, ∀ x ∈ W, ‖iteratedFDeriv ℝ i χ x‖ ≤ M := by
-  have h1 (i : ℕ) := (χ.hasCompactSupport.iteratedFDeriv (𝕜 := ℝ) i).exists_bound_of_continuous
-    (χ.contDiff.continuous_iteratedFDeriv (m := i) (by exact_mod_cast le_top))
-  choose N hN using h1
-  refine ⟨max (N 0) (N 1), fun i hi x _ ↦ ?_⟩
-  interval_cases i
-  · exact (hN 0 x).trans (le_max_left _ _)
-  · exact (hN 1 x).trans (le_max_right _ _)
+  obtain ⟨M, -, hM⟩ := χ.hasCompactSupport.exists_bound_iteratedFDeriv χ.contDiff 1
+  exact ⟨M, fun i hi x _ ↦ hM i hi x⟩
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- A test function is `C¹` on its open set. -/
@@ -124,14 +119,11 @@ theorem WkpSpace.tendsto_eLpNorm_restrict_of_weakTendsto (hp : p ≠ ⊤)
     (hA : IsCompact A) (hAΩ : A ⊆ Ω) :
     Tendsto (fun k ↦ eLpNorm (fun x ↦ u k x - u₀ x) p (μ.restrict A)) atTop (𝓝 0) := by
   obtain ⟨V, hVo, hAV, hVΩ, hVc⟩ := exists_open_between_and_isCompact_closure hA Ω.isOpen hAΩ
-  obtain ⟨V', hV'o, hAV', hV'V, hV'c⟩ := exists_open_between_and_isCompact_closure hA hVo hAV
+  obtain ⟨χ', hχ, hχc, hχV, hχ1, -⟩ := exists_contDiff_eqOn_one_tsupport_subset_mem_Icc hA hVo hAV
   let W : Opens E := ⟨V, hVo⟩
   have hWΩ : W ≤ Ω := subset_closure.trans hVΩ
   have hWb : Bornology.IsBounded (W : Set E) := hVc.isBounded.subset subset_closure
-  obtain ⟨χ', hχ, -, hχs, hχ1⟩ :=
-    exists_contDiff_support_eq_eq_one_iff (n := ⊤) hV'o hA.isClosed hAV'
-  have hs : tsupport χ' = closure V' := by rw [tsupport, hχs]
-  let χ : 𝓓(W, ℝ) := ⟨χ', hχ, by rwa [HasCompactSupport, hs], by rwa [hs]⟩
+  let χ : 𝓓(W, ℝ) := ⟨χ', hχ, hχc, hχV⟩
   let S := WkpZero.testMul μ hp hWΩ χ
   obtain ⟨C, hC⟩ := exists_norm_le_of_weakTendsto h
   have h1 := WkpZero.tendsto_toLp_of_forall_dual hp hWb (fun k ↦ S (u k)) (C := ‖S‖ * C)
@@ -145,7 +137,7 @@ theorem WkpSpace.tendsto_eLpNorm_restrict_of_weakTendsto (hp : p ≠ ⊤)
   have hle := ae_mono hAW
   filter_upwards [hle (WkpZero.coeFn_testMul hp hWΩ χ (u k)),
     hle (WkpZero.coeFn_testMul hp hWΩ χ u₀), ae_restrict_mem hA.measurableSet] with x h2 h3 hx
-  have h4 : χ x = 1 := (hχ1 x).1 hx
+  have h4 : χ x = 1 := hχ1 hx
   change _ = ((S (u k) : WkpSpace μ W p 1 ℝ) : E → ℝ) x - ((S u₀ : WkpSpace μ W p 1 ℝ) : E → ℝ) x
   rw [h2, h3, h4, one_mul, one_mul]
 

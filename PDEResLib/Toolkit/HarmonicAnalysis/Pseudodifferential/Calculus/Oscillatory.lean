@@ -48,14 +48,19 @@ theorem contDiff_oscStep {B : E × E → H} (hB : ContDiff ℝ ∞ B) : ContDiff
   exact h.add (((h.fderiv_right (m := ∞) (by simp)).clm_apply
     (contDiff_snd.prodMk contDiff_fst)).const_smul (2 * π * Complex.I)⁻¹)
 
+/-- If `P` is invariant under `T` and `S (f x) = f (T x)` for all `x` with `P x`, then
+`Sᵏ (f x) = f (Tᵏ x)` for all `x` with `P x`. -/
+theorem iterate_apply_eq_of_invariant {X Y : Type*} {T : X → X} {S : Y → Y} {f : X → Y}
+    {P : X → Prop} (hP : ∀ x, P x → P (T x)) (h : ∀ x, P x → S (f x) = f (T x)) {x : X}
+    (hx : P x) (k : ℕ) : S^[k] (f x) = f (T^[k] x) := by
+  induction k generalizing x with
+  | zero => rfl
+  | succ k ih => rw [Function.iterate_succ_apply, h x hx, ih (hP x hx), Function.iterate_succ_apply]
+
 /-- The iterates of `oscStep` preserve smoothness. -/
 theorem contDiff_oscStep_iterate {B : E × E → H} (hB : ContDiff ℝ ∞ B) (K : ℕ) :
-    ContDiff ℝ ∞ (oscStep^[K] B) := by
-  induction K with
-  | zero => exact hB
-  | succ K ih =>
-    rw [Function.iterate_succ_apply']
-    exact contDiff_oscStep ih
+    ContDiff ℝ ∞ (oscStep^[K] B) :=
+  Function.Iterate.rec (ContDiff ℝ ∞) hB (fun _ ↦ contDiff_oscStep) K
 
 /-- `oscStep` commutes with continuous linear maps of the values. -/
 theorem oscStep_clm_comp (L : H →L[ℂ] H') {B : E × E → H} (hB : ContDiff ℝ ∞ B) :
@@ -82,12 +87,9 @@ theorem oscStep_add {B B' : E × E → H} (hB : ContDiff ℝ ∞ B) (hB' : ContD
 
 /-- The iterates of `oscStep` commute with continuous linear maps of the values. -/
 theorem oscStep_iterate_clm_comp (L : H →L[ℂ] H') {B : E × E → H} (hB : ContDiff ℝ ∞ B) (K : ℕ) :
-    oscStep^[K] (fun q ↦ L (B q)) = fun q ↦ L (oscStep^[K] B q) := by
-  induction K with
-  | zero => rfl
-  | succ K ih =>
-    rw [Function.iterate_succ_apply', ih, oscStep_clm_comp L (contDiff_oscStep_iterate hB K)]
-    simp only [Function.iterate_succ_apply']
+    oscStep^[K] (fun q ↦ L (B q)) = fun q ↦ L (oscStep^[K] B q) :=
+  iterate_apply_eq_of_invariant (f := fun (B : E × E → H) q ↦ L (B q)) (fun _ ↦ contDiff_oscStep)
+    (fun _ ↦ oscStep_clm_comp L) hB K
 
 /-- The iterates of `oscStep` are additive on smooth functions. -/
 theorem oscStep_iterate_add {B B' : E × E → H} (hB : ContDiff ℝ ∞ B) (hB' : ContDiff ℝ ∞ B')
@@ -131,10 +133,7 @@ theorem oscStep_iterate (hB : IsAmplitude M B) (K : ℕ) :
   induction K with
   | zero => simpa using hB
   | succ K ih =>
-    simp only [Function.iterate_succ_apply']
-    have h := ih.oscStep
-    push_cast
-    rwa [← sub_sub]
+    simpa only [Function.iterate_succ_apply', Nat.cast_succ, ← sub_sub] using ih.oscStep
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
@@ -266,18 +265,11 @@ theorem norm_oscCutoff_le (n : ℕ) (q : E × E) : ‖oscCutoff n q‖ ≤ 1 := 
 /-- Near every point the cutoffs are eventually equal to `1`. -/
 theorem eventually_oscCutoff_eq_one (q : E × E) :
     ∀ᶠ n : ℕ in atTop, ∀ᶠ r in 𝓝 q, oscCutoff n r = 1 := by
-  obtain ⟨N, hN⟩ := exists_nat_gt (‖q‖ + 1)
-  filter_upwards [eventually_ge_atTop N] with n hn
-  filter_upwards [Metric.ball_mem_nhds q zero_lt_one] with r hr
-  refine ContDiffBump.one_of_mem_closedBall _ ?_
-  rw [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (by positivity),
-    inv_mul_le_iff₀ (by positivity), mul_one]
-  have h1 : ‖r‖ ≤ ‖q‖ + 1 := by
-    have h2 := norm_sub_norm_le r q
-    rw [← dist_eq_norm] at h2
-    linarith [Metric.mem_ball.1 hr]
-  have h2 : (N : ℝ) ≤ n := by exact_mod_cast hn
-  linarith
+  have h : Tendsto (fun x : ℕ × (E × E) ↦ ((x.1 : ℝ) + 1)⁻¹ • x.2) (atTop ×ˢ 𝓝 q) (𝓝 0) := by
+    simpa using ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp tendsto_fst).smul
+      (tendsto_snd (f := atTop) (g := 𝓝 q))
+  filter_upwards [(h.eventually (Metric.closedBall_mem_nhds 0 one_pos)).curry] with n hn
+  filter_upwards [hn] with r hr using ContDiffBump.one_of_mem_closedBall _ hr
 
 /-- Near every point the products of `B` with the cutoffs are eventually equal to `B`. -/
 theorem eventually_oscCutoff_smul_eventuallyEq (B : E × E → H) (q : E × E) :
@@ -290,17 +282,9 @@ theorem eventually_oscCutoff_smul_eventuallyEq (B : E × E → H) (q : E × E) :
 theorem hasSymbolBounds_oscCutoff : HasSymbolBounds (fun q : E × E ↦ pairBracket q ^ (0 : ℝ))
     (fun _ ↦ normSeminorm ℝ (E × E)) (oscCutoff : ℕ → E × E → ℝ) := by
   let ψ : ContDiffBump (0 : E × E) := ⟨1, 2, zero_lt_one, one_lt_two⟩
-  have h1 : HasSymbolBounds (fun q : E × E ↦ pairBracket q ^ (0 : ℝ))
-      (fun _ ↦ normSeminorm ℝ (E × E)) fun (_ : ℕ) ↦ (ψ : E × E → ℝ) := by
-    refine ⟨fun _ ↦ ψ.contDiff, fun n ↦ ?_⟩
-    obtain ⟨C, hC⟩ := (ψ.contDiff.continuous_iteratedFDeriv (m := n)
-      (n := ∞) (by exact_mod_cast le_top)).bounded_above_of_compact_support
-      (ψ.hasCompactSupport.iteratedFDeriv n)
-    refine ⟨C, fun _ q v ↦ ((iteratedFDeriv ℝ n ψ q).le_opNorm v).trans ?_⟩
-    simp only [Real.rpow_zero, mul_one, coe_normSeminorm]
-    gcongr
-    exact hC q
-  refine h1.comp_clm (fun q ↦ pairBracket_rpow_nonneg _ _)
+  simp only [Real.rpow_zero]
+  refine (hasSymbolBounds_of_hasCompactSupport (ι := ℕ) ψ.contDiff ψ.hasCompactSupport
+    continuous_const fun _ ↦ one_pos).comp_clm (fun _ ↦ zero_le_one)
     (fun n ↦ ((n : ℝ) + 1)⁻¹ • ContinuousLinearMap.id ℝ (E × E)) (A := 1) (by simp) zero_le_one
     fun n _ v ↦ ?_
   simp only [coe_normSeminorm, smul_apply, ContinuousLinearMap.id_apply, norm_smul, norm_inv]

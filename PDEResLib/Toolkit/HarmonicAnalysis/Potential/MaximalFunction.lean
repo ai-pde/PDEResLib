@@ -109,16 +109,9 @@ variable {μ}
 omit [BorelSpace E] in
 /-- `∫_{B(x,r)} f ≤ μ(B(x,r)) M f (x)` for `r > 0`. -/
 theorem lintegral_ball_le_measure_mul_maximalFunction (f : E → ℝ≥0∞) (x : E) {r : ℝ}
-    (hr : 0 < r) : ∫⁻ y in ball x r, f y ∂μ ≤ μ (ball x r) * maximalFunction μ f x := by
-  have h0 : μ (ball x r) ≠ 0 := (measure_ball_pos μ x hr).ne'
-  have ht : μ (ball x r) ≠ ⊤ := measure_ball_lt_top.ne
-  calc ∫⁻ y in ball x r, f y ∂μ
-      = μ (ball x r) * ((μ (ball x r))⁻¹ * ∫⁻ y in ball x r, f y ∂μ) := by
-        rw [← mul_assoc, ENNReal.mul_inv_cancel h0 ht, one_mul]
-    _ ≤ _ := by
-        gcongr
-        exact le_iSup₂ (f := fun r (_ : 0 < r) ↦ (μ (ball x r))⁻¹ * ∫⁻ y in ball x r, f y ∂μ)
-          r hr
+    (hr : 0 < r) : ∫⁻ y in ball x r, f y ∂μ ≤ μ (ball x r) * maximalFunction μ f x :=
+  (ENNReal.inv_mul_le_iff (measure_ball_pos μ x hr).ne' measure_ball_lt_top.ne).1
+    (le_iSup₂ (f := fun r (_ : 0 < r) ↦ (μ (ball x r))⁻¹ * ∫⁻ y in ball x r, f y ∂μ) r hr)
 
 omit [BorelSpace E] in
 /-- `M f (x) > t` if and only if `t μ(B(x,r)) < ∫_{B(x,r)} f` for some `r > 0`. -/
@@ -133,13 +126,9 @@ omit [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- If `∫_{B(x,r)} f ≤ c μ(B(x,r))` for every `r > 0`, then `M f (x) ≤ c`. -/
 theorem maximalFunction_le_of_forall [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ]
     {f : E → ℝ≥0∞} {x : E} {c : ℝ≥0∞}
-    (h : ∀ r > 0, ∫⁻ y in ball x r, f y ∂μ ≤ c * μ (ball x r)) : maximalFunction μ f x ≤ c := by
-  refine iSup₂_le fun r hr ↦ ?_
-  have h0 : μ (ball x r) ≠ 0 := (measure_ball_pos μ x hr).ne'
-  have ht : μ (ball x r) ≠ ⊤ := measure_ball_lt_top.ne
-  calc (μ (ball x r))⁻¹ * ∫⁻ y in ball x r, f y ∂μ ≤ (μ (ball x r))⁻¹ * (c * μ (ball x r)) := by
-        gcongr; exact h r hr
-    _ = c := by rw [mul_comm c, ← mul_assoc, ENNReal.inv_mul_cancel h0 ht, one_mul]
+    (h : ∀ r > 0, ∫⁻ y in ball x r, f y ∂μ ≤ c * μ (ball x r)) : maximalFunction μ f x ≤ c :=
+  iSup₂_le fun r hr ↦ (ENNReal.inv_mul_le_iff (measure_ball_pos μ x hr).ne'
+    measure_ball_lt_top.ne).2 ((h r hr).trans_eq (mul_comm _ _))
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- The maximal function only depends on the a.e. class of `f`. -/

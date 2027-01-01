@@ -97,10 +97,36 @@ theorem integrableOn_norm_rpow_ball (hd : 1 ≤ d) {μ : ℝ} (hμ : -(d : ℝ) 
   rw [finrank_euclideanSpace_fin, smul_eq_mul, Real.rpow_add hy.1, ← Real.rpow_natCast,
     Nat.cast_pred hd]
 
+/-- `‖x‖^μ` is integrable on closed balls of `ℝᵈ` when `μ > −d`. -/
+theorem integrableOn_norm_rpow_closedBall (hd : 1 ≤ d) {μ : ℝ} (hμ : -(d : ℝ) < μ) (a : ℝ) :
+    IntegrableOn (fun x : E ↦ ‖x‖ ^ μ) (Metric.closedBall (0 : E) a) :=
+  (integrableOn_norm_rpow_ball hd hμ (a + 1)).mono_set
+    (Metric.closedBall_subset_ball (lt_add_one a))
+
+/-- For continuous `g`, the function `g ‖x‖^μ` is integrable on the part of a compact set where
+`‖x‖ > a > 0`. -/
+theorem integrableOn_mul_norm_rpow_inter_compl {g : E → ℝ} (hg : Continuous g) (μ : ℝ) {K : Set E}
+    (hK : IsCompact K) {a : ℝ} (ha : 0 < a) :
+    IntegrableOn (fun x : E ↦ g x * ‖x‖ ^ μ) (K ∩ (Metric.closedBall (0 : E) a)ᶜ) :=
+  ((hg.continuousOn.mul (continuous_norm.continuousOn.rpow_const
+    fun x (hx : x ∈ K ∩ {x | a ≤ ‖x‖}) ↦ .inl (ha.trans_le hx.2).ne')).integrableOn_compact
+      (hK.inter_right (isClosed_le continuous_const continuous_norm))).mono_set
+        (inter_subset_inter_right K fun _ hx ↦ (not_le.1 (mt mem_closedBall_zero_iff.2 hx)).le)
+
 /-- `taylorPoly k φ` is continuous. -/
 theorem continuous_taylorPoly (k : ℕ) (φ : E → ℝ) : Continuous (taylorPoly k φ) := by
   unfold taylorPoly
   fun_prop
+
+/-- If `|u| ≤ C ‖x‖ⁿ`, then `|u ‖x‖^{-λ}| ≤ C ‖x‖^{n−λ}` (also at `x = 0`, for `λ ≠ 0`). -/
+theorem norm_mul_norm_rpow_neg_le {lam : ℝ} (hlam : lam ≠ 0) {C u : ℝ} (hC : 0 ≤ C) {n : ℕ} {x : E}
+    (hu : |u| ≤ C * ‖x‖ ^ n) : ‖u * ‖x‖ ^ (-lam)‖ ≤ C * ‖x‖ ^ ((n : ℝ) - lam) := by
+  rw [norm_mul, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg x) _)]
+  obtain rfl | hx := eq_or_ne x 0
+  · rw [norm_zero, Real.zero_rpow (neg_ne_zero.mpr hlam), mul_zero]
+    positivity
+  · rw [sub_eq_add_neg, Real.rpow_add (norm_pos_iff.mpr hx), Real.rpow_natCast, ← mul_assoc]
+    exact mul_le_mul_of_nonneg_right hu (by positivity)
 
 /-- Pointwise bound for the inner integrand: `|φ − P^k_φ| ‖x‖^{-λ} ≤ (M/(k+1)!) ‖x‖^{k+1−λ}`. -/
 theorem norm_taylorSub_mul_le {lam : ℝ} (hlam : lam ≠ 0) {k : ℕ} {φ : E → ℝ}
@@ -108,15 +134,8 @@ theorem norm_taylorSub_mul_le {lam : ℝ} (hlam : lam ≠ 0) {k : ℕ} {φ : E �
     ‖(φ x - taylorPoly k φ x) * ‖x‖ ^ (-lam)‖ ≤
       M / (k + 1).factorial * ‖x‖ ^ ((k + 1 : ℝ) - lam) := by
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
-  rw [norm_mul, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg x) _)]
-  obtain rfl | hx := eq_or_ne x 0
-  · rw [norm_zero, Real.zero_rpow (neg_ne_zero.mpr hlam), mul_zero]
-    positivity
-  · refine (mul_le_mul_of_nonneg_right (norm_sub_taylorPoly_le hφ k hM x)
-      (by positivity)).trans_eq ?_
-    rw [sub_eq_add_neg, Real.rpow_add (norm_pos_iff.mpr hx), ← Real.rpow_natCast]
-    push_cast
-    ring
+  simpa using norm_mul_norm_rpow_neg_le hlam (n := k + 1) (by positivity)
+    ((norm_sub_taylorPoly_le hφ k hM x).trans_eq (mul_div_right_comm _ _ _))
 
 /-- **Integrability of the Taylor-subtracted integrand** on `‖x‖ ≤ a`, for `k + 1 > λ − d`. -/
 theorem integrableOn_taylorSub (hd : 1 ≤ d) {lam : ℝ} (hlam : (d : ℝ) < lam) {k : ℕ}
@@ -128,34 +147,20 @@ theorem integrableOn_taylorSub (hd : 1 ≤ d) {lam : ℝ} (hlam : (d : ℝ) < la
   obtain ⟨M, hM⟩ : ∃ M, ∀ y, ‖iteratedFDeriv ℝ (k + 1) φ y‖ ≤ M :=
     (hsupp.iteratedFDeriv (k + 1)).exists_bound_of_continuous
       (hφ.continuous_iteratedFDeriv (WithTop.coe_le_coe.mpr le_top))
-  have hker : IntegrableOn (fun x : E ↦ M / (k + 1).factorial * ‖x‖ ^ ((k + 1 : ℝ) - lam))
-      (Metric.closedBall (0 : E) a) :=
-    ((integrableOn_norm_rpow_ball hd (by linarith) (a + 1)).mono_set
-      (Metric.closedBall_subset_ball (lt_add_one a))).const_mul _
-  refine Integrable.mono' hker ?_ (ae_of_all _ fun x ↦ norm_taylorSub_mul_le (by linarith) hφ hM x)
+  refine Integrable.mono' ((integrableOn_norm_rpow_closedBall hd
+    (by linarith : -(d : ℝ) < k + 1 - lam) a).const_mul _) ?_
+    (ae_of_all _ fun x ↦ norm_taylorSub_mul_le (by linarith) hφ hM x)
   exact ((hφ.continuous.sub (continuous_taylorPoly k φ)).measurable.mul
     (measurable_norm.pow_const _)).aestronglyMeasurable
 
 /-- **Integrability of the outer integrand** `φ ‖x‖^{-λ}` on `‖x‖ > a`, `a > 0`. -/
 theorem integrableOn_outer {lam : ℝ} (hlam : 0 ≤ lam) {φ : E → ℝ} (hφc : Continuous φ)
     (hsupp : HasCompactSupport φ) {a : ℝ} (ha : 0 < a) :
-    IntegrableOn (fun x : E ↦ φ x * ‖x‖ ^ (-lam)) (Metric.closedBall (0 : E) a)ᶜ := by
-  obtain ⟨M, hM⟩ := hsupp.exists_bound_of_continuous hφc
-  have hsub : IntegrableOn (fun x : E ↦ φ x * ‖x‖ ^ (-lam))
-      (tsupport φ ∩ (Metric.closedBall (0 : E) a)ᶜ) := by
-    refine Measure.integrableOn_of_bounded (M := M * a ^ (-lam))
-      ((measure_mono inter_subset_left).trans_lt hsupp.isCompact.measure_lt_top).ne
-      (hφc.measurable.mul (measurable_norm.pow_const _)).aestronglyMeasurable
-      (ae_restrict_of_forall_mem ((isClosed_tsupport φ).measurableSet.inter
-        measurableSet_closedBall.compl) fun x hx ↦ ?_)
-    have hxa : a < ‖x‖ := by simpa using hx.2
-    rw [norm_mul, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg x) _)]
-    exact mul_le_mul (hM x) (Real.rpow_le_rpow_of_nonpos ha hxa.le (by linarith))
-      (by positivity) ((norm_nonneg _).trans (hM 0))
-  exact hsub.of_forall_sdiff_eq_zero measurableSet_closedBall.compl fun x hx ↦ by
-    simp [image_eq_zero_of_notMem_tsupport fun h ↦ hx.2 ⟨h, hx.1⟩]
-
-/-! ## Linearity -/
+    IntegrableOn (fun x : E ↦ φ x * ‖x‖ ^ (-lam)) (Metric.closedBall (0 : E) a)ᶜ :=
+  have _ := hlam -- not needed
+  (integrableOn_mul_norm_rpow_inter_compl hφc (-lam) hsupp ha).of_forall_sdiff_eq_zero
+    measurableSet_closedBall.compl fun x hx ↦ by
+      simp [image_eq_zero_of_notMem_tsupport fun h ↦ hx.2 ⟨h, hx.1⟩]
 
 /-- If `φ` is smooth and `ψ` is smooth, then `taylorPoly k (φ + ψ) x` equals `taylorPoly k φ x +
 taylorPoly k ψ x`. -/
@@ -209,20 +214,10 @@ theorem abs_taylorExt_le (hd : 1 ≤ d) {lam : ℝ} (hlam : (d : ℝ) < lam) {k 
       (∫ x in Metric.closedBall (0 : E) a, ‖x‖ ^ ((k + 1 : ℝ) - lam)) / (k + 1).factorial * M +
         (∫ x in tsupport φ ∩ (Metric.closedBall (0 : E) a)ᶜ, ‖x‖ ^ (-lam)) * M₀ := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hker : IntegrableOn (fun x : E ↦ ‖x‖ ^ ((k + 1 : ℝ) - lam)) (Metric.closedBall (0 : E) a) :=
-    (integrableOn_norm_rpow_ball hd (by linarith) (a + 1)).mono_set
-      (Metric.closedBall_subset_ball (lt_add_one a))
-  have hK : MeasurableSet (tsupport φ ∩ (Metric.closedBall (0 : E) a)ᶜ) :=
-    (isClosed_tsupport φ).measurableSet.inter measurableSet_closedBall.compl
+  have hker := integrableOn_norm_rpow_closedBall hd (by linarith : -(d : ℝ) < k + 1 - lam) a
   have hkerK : IntegrableOn (fun x : E ↦ ‖x‖ ^ (-lam))
       (tsupport φ ∩ (Metric.closedBall (0 : E) a)ᶜ) := by
-    refine Measure.integrableOn_of_bounded (M := a ^ (-lam))
-      ((measure_mono inter_subset_left).trans_lt hsupp.isCompact.measure_lt_top).ne
-      (measurable_norm.pow_const _).aestronglyMeasurable
-      ((ae_restrict_iff' hK).2 (ae_of_all _ fun x hx ↦ ?_))
-    have hxa : a < ‖x‖ := by simpa using hx.2
-    rw [Real.norm_of_nonneg (by positivity)]
-    exact Real.rpow_le_rpow_of_nonpos ha hxa.le (by linarith)
+    simpa using integrableOn_mul_norm_rpow_inter_compl continuous_one (-lam) hsupp.isCompact ha
   -- the outer integrand vanishes off the support
   have houter : ∫ x in (Metric.closedBall (0 : E) a)ᶜ, φ x * ‖x‖ ^ (-lam) =
       ∫ x in tsupport φ ∩ (Metric.closedBall (0 : E) a)ᶜ, φ x * ‖x‖ ^ (-lam) :=

@@ -2,6 +2,7 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.Formula
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Measure
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Graph.GraphCoordinates
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.Lipschitz
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # Slicing of `BV` functions by lines
@@ -202,9 +203,7 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 private theorem fderiv_comp_add_smul [NormedSpace ℝ E] [NormedSpace ℝ F] {f : E → F}
     (hf : Differentiable ℝ f) (y v : E) (t : ℝ) :
     fderiv ℝ (fun t : ℝ ↦ f (y + t • v)) t 1 = fderiv ℝ f (y + t • v) v := by
-  have h := (hf (y + t • v)).hasFDerivAt.comp_hasDerivAt t
-    (((hasDerivAt_id t).smul_const v).const_add y)
-  simpa [Function.comp_def] using h.deriv
+  simpa using (hf (y + t • v)).hasFDerivAt.comp_add_smul.deriv
 
 omit [μ.IsAddHaarMeasure] [FiniteDimensional ℝ F] in
 /-- One half of the slicing formula. -/

@@ -89,23 +89,13 @@ variable [Nontrivial V]
 theorem setIntegral_rpow_norm_ball {α : ℝ} (hα : 0 < α) {R : ℝ} (hR : 0 ≤ R) :
     ∫ y in ball (0 : V) R, ‖y‖ ^ (α - Module.finrank ℝ V) =
       (volume : Measure V).toSphere.real univ * (R ^ α / α) := by
-  have h1 : (ball (0 : V) R).indicator (fun y : V ↦ ‖y‖ ^ (α - Module.finrank ℝ V)) =
-      fun y : V ↦ (Iio R).indicator (fun r : ℝ ↦ r ^ (α - Module.finrank ℝ V)) ‖y‖ := by
-    ext y; simp [indicator]
-  rw [← integral_indicator measurableSet_ball, h1, integral_fun_norm_addHaar (volume : Measure V)
-    (fun r : ℝ ↦ (Iio R).indicator (fun r : ℝ ↦ r ^ (α - Module.finrank ℝ V)) r),
-    Measure.toSphere_real_apply_univ, nsmul_eq_mul, smul_eq_mul, mul_assoc]
-  congr 1
-  rw [← setIntegral_congr_fun measurableSet_Ioi fun y _ ↦ indicator_smul_apply (Iio R)
-    (fun y ↦ y ^ (Module.finrank ℝ V - 1)) (fun y ↦ y ^ (α - Module.finrank ℝ V)) y,
-    setIntegral_indicator measurableSet_Iio, Ioi_inter_Iio]
-  have h2 : ∀ y ∈ Ioo 0 R, y ^ (Module.finrank ℝ V - 1) • y ^ (α - Module.finrank ℝ V) =
-      y ^ (α - 1) := fun y hy ↦ by
-    rw [smul_eq_mul, ← Real.rpow_natCast, ← Real.rpow_add hy.1, Nat.cast_sub Module.finrank_pos]
-    congr 1; push_cast; ring
-  rw [setIntegral_congr_fun measurableSet_Ioo h2, ← integral_Ioc_eq_integral_Ioo,
-    ← intervalIntegral.integral_of_le hR, integral_rpow (Or.inl (by linarith)), sub_add_cancel,
-    Real.zero_rpow hα.ne', sub_zero]
+  have h := HomogeneousKernelAnnulus.setIntegral_rpow_norm_mem (E := V)
+    (α - Module.finrank ℝ V) (measurableSet_Iio (a := R))
+  rw [show {y : V | ‖y‖ ∈ Iio R} = ball 0 R by ext; simp, Ioi_inter_Iio,
+    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hR,
+    show (Module.finrank ℝ V : ℝ) - 1 + (α - Module.finrank ℝ V) = α - 1 by ring,
+    integral_rpow (Or.inl (by linarith)), sub_add_cancel, Real.zero_rpow hα.ne', sub_zero] at h
+  exact h
 
 /-- `‖y‖^{α−d}` is integrable on `B(c, R)` as a function of `‖y − c‖` (`α > 0`). -/
 theorem integrableOn_rpow_norm_sub_ball {α : ℝ} (hα : 0 < α) (c : V) {R : ℝ} (hR : 0 < R) :

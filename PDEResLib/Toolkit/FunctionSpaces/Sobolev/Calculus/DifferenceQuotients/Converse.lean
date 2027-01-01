@@ -83,26 +83,16 @@ theorem tendsto_integral_mul_slope {f : E → ℝ} (hf : Integrable f μ) {ψ : 
       (ψ (y - t n • v) - ψ y)).aestronglyMeasurable)
     (hf.norm.mul_const _) (fun n ↦ Eventually.of_forall fun y ↦ ?_)
     (Eventually.of_forall fun y ↦ ?_)
-  · rw [norm_mul]
-    gcongr
-    rcases eq_or_ne (t n) 0 with h0 | h0
-    · simp only [h0, inv_zero, zero_mul, norm_zero]
-      positivity
-    rw [norm_mul, norm_inv]
+  · rw [norm_mul, norm_mul, norm_inv]
+    gcongr ‖f y‖ * ?_
     calc ‖t n‖⁻¹ * ‖ψ (y - t n • v) - ψ y‖ ≤ ‖t n‖⁻¹ * (L * ‖t n • v‖) := by
           gcongr
           simpa [dist_eq_norm] using hL.dist_le_mul (y - t n • v) y
-      _ = L * ‖v‖ := by
-          rw [norm_smul]
-          field_simp
-  · have hd : HasDerivAt (ψ ∘ fun s : ℝ ↦ y + s • (-v)) (fderiv ℝ ψ y (-v)) 0 := by
-      have h₁ : HasDerivAt (fun s : ℝ ↦ y + s • (-v)) (-v) 0 := by
-        simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (-v)).const_add y
-      have h₂ := (hψ.differentiable one_ne_zero (y + (0 : ℝ) • (-v))).hasFDerivAt
-      have := h₂.comp_hasDerivAt (0 : ℝ) h₁
-      rwa [zero_smul, add_zero] at this
-    have := (hd.tendsto_slope_zero.comp ht).const_mul (f y)
-    simpa [Function.comp_def, sub_eq_add_neg, smul_neg, mul_neg] using this
+      _ = (‖t n‖⁻¹ * ‖t n‖) * (L * ‖v‖) := by rw [norm_smul]; ring
+      _ ≤ L * ‖v‖ := mul_le_of_le_one_left (by positivity) inv_mul_le_one
+  · have hd := (hψ.differentiable one_ne_zero y).hasFDerivAt.hasLineDerivAt (-v)
+    simpa [Function.comp_def, sub_eq_add_neg] using
+      (hd.tendsto_slope_zero.comp ht).const_mul (f y)
 
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- Discrete integration by parts against a test function: if `x + t • v ∈ Ω` for every `x` with
@@ -188,12 +178,8 @@ theorem eLpNorm_indicator_slope_le {Ω : Opens E} {f : E → ℝ} {t : ℝ} (ht 
       (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ C * ‖t‖ₑ) :
     eLpNorm ({x | x ∈ Ω ∧ x + t • v ∈ Ω}.indicator fun x ↦ t⁻¹ • (f (x + t • v) - f x)) q
       (μ.restrict Ω) ≤ C := by
-  rw [eLpNorm_indicator_slope f ht v q]
-  calc ‖t‖ₑ⁻¹ * eLpNorm (fun x ↦ f (x + t • v) - f x) q
-        (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ ‖t‖ₑ⁻¹ * (C * ‖t‖ₑ) := by gcongr
-    _ = C := by
-      rw [mul_comm C, ← mul_assoc, ENNReal.inv_mul_cancel (eNorm_ne_zero.2 ht) eNorm_ne_top,
-        one_mul]
+  rwa [eLpNorm_indicator_slope f ht v q, ENNReal.inv_mul_le_iff (eNorm_ne_zero.2 ht) eNorm_ne_top,
+    mul_comm]
 
 /-- A sequence `tₙ → 0⁺` along which a property holds, from `∃ᶠ t in 𝓝[>] 0`. -/
 theorem exists_seq_tendsto_of_frequently_nhdsGT {P : ℝ → Prop}

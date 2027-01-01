@@ -124,10 +124,8 @@ theorem IsBound.conj_isometry (Φ : E ≃ₗᵢ[𝕜] F) {T : C0Semigroup 𝕜 F
   intro t ht
   refine ContinuousLinearMap.opNorm_le_bound _ (le_trans (norm_nonneg _) (hT t ht)) fun x ↦ ?_
   change ‖Φ.symm (T t (Φ x))‖ ≤ _
-  rw [LinearIsometryEquiv.norm_map]
-  calc ‖T t (Φ x)‖ ≤ ‖T t‖ * ‖Φ x‖ := (T t).le_opNorm _
-    _ ≤ M * Real.exp (ω * t) * ‖x‖ := by
-      rw [LinearIsometryEquiv.norm_map]; gcongr; exact hT t ht
+  rw [LinearIsometryEquiv.norm_map, ← Φ.norm_map x]
+  exact hT.norm_apply_le ht _
 
 variable [NormedSpace ℝ E] [IsScalarTower ℝ 𝕜 E] [NormedSpace ℝ F] [IsScalarTower ℝ 𝕜 F]
 

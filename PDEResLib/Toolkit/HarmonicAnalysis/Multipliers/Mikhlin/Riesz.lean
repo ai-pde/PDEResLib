@@ -53,19 +53,24 @@ theorem IsLpMultiplier.mono {V : Type*} [NormedAddCommGroup V] [InnerProductSpac
 old names in `Mikhlin` are kept as aliases. -/
 export RieszTransform (contDiffAt_rieszSymbol exists_isSymbolZero_rieszSymbol)
 
+/-- A finite family of `Lᵖ` multipliers has a common constant. -/
+theorem IsLpMultiplier.exists_forall_of_finite {ι V : Type*} [Finite ι] [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
+    {p : ℝ≥0∞} {m : ι → V → ℂ} (h : ∀ i, ∃ C : ℝ, 0 ≤ C ∧ IsLpMultiplier p (m i) C) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ i, IsLpMultiplier p (m i) C := by
+  choose C hC0 hC using h
+  obtain ⟨B, hB⟩ := (Set.finite_range C).bddAbove
+  exact ⟨max B 0, le_max_right _ _, fun i ↦ (hC i).mono ((hB ⟨i, rfl⟩).trans (le_max_left _ _))⟩
+
 open RieszTransform (rieszSymbol rieszCLM rieszCLM_apply)
 
 /-- The Riesz symbols are `L^p` multipliers with a common constant. -/
 theorem isLpMultiplier_riesz (hn : 0 < n) {p : ℝ≥0∞} (hp1 : 1 < p) (hp2 : p ≠ ⊤) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ j : Fin n, IsLpMultiplier p (rieszSymbol j).m C := by
-  have hj : ∀ j : Fin n, ∃ C : ℝ, 0 ≤ C ∧ IsLpMultiplier p (rieszSymbol j).m C := by
-    intro j
-    obtain ⟨A, hA⟩ := exists_isSymbolZero_rieszSymbol j (n + 2)
-    obtain ⟨C, hC0, hC⟩ := exists_isLpMultiplier hn hp1 hp2 A
-    exact ⟨C, hC0, hC _ (fun ξ hξ ↦ contDiffAt_rieszSymbol j hξ) hA⟩
-  choose C hC0 hC using hj
-  refine ⟨∑ j, C j, Finset.sum_nonneg fun j _ ↦ hC0 j, fun j ↦ (hC j).mono ?_⟩
-  exact Finset.single_le_sum (fun i _ ↦ hC0 i) (Finset.mem_univ j)
+  refine IsLpMultiplier.exists_forall_of_finite fun j ↦ ?_
+  obtain ⟨A, hA⟩ := exists_isSymbolZero_rieszSymbol j (n + 2)
+  obtain ⟨C, hC0, hC⟩ := exists_isLpMultiplier hn hp1 hp2 A
+  exact ⟨C, hC0, hC _ (fun ξ hξ ↦ contDiffAt_rieszSymbol j hξ) hA⟩
 
 variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
@@ -133,22 +138,17 @@ theorem fourierInv_fourier_coe (F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
 /-- The Leray symbols are `L^p` multipliers with a common constant. -/
 theorem isLpMultiplier_leray (hn : 0 < n) {p : ℝ≥0∞} (hp1 : 1 < p) (hp2 : p ≠ ⊤) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ j k : Fin n, IsLpMultiplier p (leraySymbol j k) C := by
-  have hjk : ∀ j k : Fin n, ∃ C : ℝ, 0 ≤ C ∧ IsLpMultiplier p (leraySymbol j k) C := by
-    intro j k
-    have hsm {ξ : EuclideanSpace ℝ (Fin n)} (hξ : ξ ≠ 0) : ContDiffAt ℝ ∞ (leraySymbol j k) ξ :=
-      Complex.ofRealCLM.contDiff.contDiffAt.comp ξ
-        (contDiffAt_const.sub (CZLaplacianSchwartz.contDiffAt_symbol j k hξ))
-    obtain ⟨A, hA⟩ := isSymbolZero_of_homogeneous (a := leraySymbol j k) (n + 2)
-      (fun ξ hξ ↦ ((hsm hξ).of_le (WithTop.coe_le_coe.2 le_top)).contDiffWithinAt)
-      fun t ht ξ ↦ by rw [leraySymbol, leraySymbol, CZLaplacianSchwartz.symbol_smul j k ht.ne']
-    obtain ⟨C, hC0, hC⟩ := exists_isLpMultiplier hn hp1 hp2 A
-    exact ⟨C, hC0, hC _ (fun ξ hξ ↦ hsm hξ) hA⟩
-  choose C hC0 hC using hjk
-  refine ⟨∑ j, ∑ k, C j k, Finset.sum_nonneg fun j _ ↦ Finset.sum_nonneg fun k _ ↦ hC0 j k,
-    fun j k ↦ (hC j k).mono ?_⟩
-  calc C j k ≤ ∑ k', C j k' := Finset.single_le_sum (fun i _ ↦ hC0 j i) (Finset.mem_univ k)
-    _ ≤ ∑ j', ∑ k', C j' k' := Finset.single_le_sum (f := fun j' ↦ ∑ k', C j' k')
-        (fun i _ ↦ Finset.sum_nonneg fun k' _ ↦ hC0 i k') (Finset.mem_univ j)
+  obtain ⟨C, hC0, hC⟩ := IsLpMultiplier.exists_forall_of_finite (p := p)
+    (m := fun q : Fin n × Fin n ↦ leraySymbol q.1 q.2) fun ⟨j, k⟩ ↦ by
+      have hsm {ξ : EuclideanSpace ℝ (Fin n)} (hξ : ξ ≠ 0) : ContDiffAt ℝ ∞ (leraySymbol j k) ξ :=
+        Complex.ofRealCLM.contDiff.contDiffAt.comp ξ
+          (contDiffAt_const.sub (CZLaplacianSchwartz.contDiffAt_symbol j k hξ))
+      obtain ⟨A, hA⟩ := isSymbolZero_of_homogeneous (a := leraySymbol j k) (n + 2)
+        (fun ξ hξ ↦ ((hsm hξ).of_le (WithTop.coe_le_coe.2 le_top)).contDiffWithinAt)
+        fun t ht ξ ↦ by rw [leraySymbol, leraySymbol, CZLaplacianSchwartz.symbol_smul j k ht.ne']
+      obtain ⟨C, hC0, hC⟩ := exists_isLpMultiplier hn hp1 hp2 A
+      exact ⟨C, hC0, hC _ (fun ξ hξ ↦ hsm hξ) hA⟩
+  exact ⟨C, hC0, fun j k ↦ hC (j, k)⟩
 
 /-- The component `P_{jk}` of the Leray projection on `L^p`, `1 < p < ∞`. -/
 def leray (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤) (j k : Fin n) :

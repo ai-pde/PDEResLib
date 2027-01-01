@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Measure
 import Mathlib.LinearAlgebra.Trace
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # The Gauss–Green inequality on bounded Lipschitz domains
@@ -353,10 +354,7 @@ private theorem exists_enorm_setIntegral_fderiv_apply_le_aux
     · simpa using (hψ.continuous.integrable_of_hasCompactSupport (μ := μ) hψc).mono_measure
         Measure.restrict_le_self
     · simpa [Function.comp_def] using hlip.comp (hl x)
-    · have h1 : HasDerivAt (fun s : ℝ ↦ x + s • w) w 0 := by
-        simpa using ((hasDerivAt_id (0 : ℝ)).smul_const w).const_add x
-      simpa [Function.comp_def] using
-        (hψ.differentiable one_ne_zero (x + (0 : ℝ) • w)).hasFDerivAt.comp_hasDerivAt (0 : ℝ) h1
+    · simpa using (hψ.differentiable one_ne_zero (x + (0 : ℝ) • w)).hasFDerivAt.comp_add_smul
   have hlim := (continuous_eNorm.tendsto _).comp hd.tendsto_slope_zero_right
   exact hlim.limsup_eq.symm.le.trans (by simpa [Function.comp_def] using hC ψ K hlip hψc w)
 

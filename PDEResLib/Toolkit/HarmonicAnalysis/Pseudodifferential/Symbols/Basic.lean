@@ -125,29 +125,24 @@ theorem isSymbol_iff_mixed : IsSymbol ρ δ m a ↔ ContDiff ℝ ∞ a ∧
     ∀ (n : ℕ) (s : Finset (Fin n)), ∃ C : ℝ, ∀ z : E × E, ∀ v : Fin n → E,
       ‖iteratedFDeriv ℝ n a z (s.piecewise (fun i ↦ (v i, 0)) fun i ↦ (0, v i))‖
         ≤ C * bracket z.2 ^ (m + δ * s.card - ρ * sᶜ.card) * ∏ i, ‖v i‖ := by
-  have hw {n : ℕ} (s : Finset (Fin n)) (z : E × E) (v : Fin n → E) :
-      bracket z.2 ^ (m + δ * s.card - ρ * sᶜ.card) * ∏ i, ‖v i‖ = bracket z.2 ^ m *
-        ∏ i, (bracket z.2 ^ δ * ‖(s.piecewise (fun i ↦ (v i, (0 : E))) (fun i ↦ (0, v i)) i).1‖ +
-          bracket z.2 ^ (-ρ) *
-            ‖(s.piecewise (fun i ↦ (v i, (0 : E))) (fun i ↦ (0, v i)) i).2‖) := by
+  have hp {n : ℕ} (s : Finset (Fin n)) (z : E × E) (v : Fin n → E) (i : Fin n) :
+      bracket z.2 ^ δ * ‖(s.piecewise (fun i ↦ (v i, (0 : E))) (fun i ↦ (0, v i)) i).1‖ +
+        bracket z.2 ^ (-ρ) * ‖(s.piecewise (fun i ↦ (v i, (0 : E))) (fun i ↦ (0, v i)) i).2‖
+      = s.piecewise (fun _ ↦ bracket z.2 ^ δ) (fun _ ↦ bracket z.2 ^ (-ρ)) i * ‖v i‖ := by
+    by_cases hi : i ∈ s <;> simp [hi]
+  have hw {n : ℕ} (s : Finset (Fin n)) (z : E × E) :
+      bracket z.2 ^ (m + δ * s.card - ρ * sᶜ.card) = bracket z.2 ^ m *
+        ∏ i, s.piecewise (fun _ ↦ bracket z.2 ^ δ) (fun _ ↦ bracket z.2 ^ (-ρ)) i := by
     have h0 := bracket_pos z.2
-    have h1 (i : Fin n) : bracket z.2 ^ δ * ‖(s.piecewise (fun i ↦ (v i, (0 : E)))
-        (fun i ↦ (0, v i)) i).1‖ + bracket z.2 ^ (-ρ) * ‖(s.piecewise (fun i ↦ (v i, (0 : E)))
-        (fun i ↦ (0, v i)) i).2‖
-        = s.piecewise (fun _ ↦ bracket z.2 ^ δ) (fun _ ↦ bracket z.2 ^ (-ρ)) i * ‖v i‖ := by
-      by_cases hi : i ∈ s <;> simp [hi]
-    simp only [h1, Finset.prod_mul_distrib, Finset.prod_piecewise, Finset.prod_const,
-      Finset.univ_inter, ← Finset.compl_eq_univ_sdiff]
-    rw [← Real.rpow_mul_natCast h0.le, ← Real.rpow_mul_natCast h0.le, ← Real.rpow_add h0,
-      ← mul_assoc, ← Real.rpow_add h0]
+    rw [Finset.prod_piecewise, Finset.prod_const, Finset.prod_const, Finset.univ_inter,
+      ← Finset.compl_eq_univ_sdiff, ← Real.rpow_mul_natCast h0.le, ← Real.rpow_mul_natCast h0.le,
+      ← Real.rpow_add h0, ← Real.rpow_add h0]
     ring_nf
-  constructor
-  · refine fun h ↦ ⟨h.contDiff, fun n s ↦ ?_⟩
-    obtain ⟨C, hC⟩ := h.bound n
-    exact ⟨C, fun z v ↦ (hC z _).trans_eq (by rw [mul_assoc, mul_assoc, hw])⟩
-  · rintro ⟨hs, h⟩
-    refine ⟨hs, fun n ↦ ?_⟩
-    choose C hC using h n
+  refine ⟨fun h ↦ ⟨h.contDiff, fun n s ↦ ?_⟩, fun ⟨hs, h⟩ ↦ ⟨hs, fun n ↦ ?_⟩⟩
+  · obtain ⟨C, hC⟩ := h.bound n
+    refine ⟨C, fun z v ↦ (hC z _).trans_eq ?_⟩
+    simp only [hp, hw, Finset.prod_mul_distrib, mul_assoc]
+  · choose C hC using h n
     refine ⟨∑ s, |C s|, fun z v ↦ ?_⟩
     have hv : v = (fun i ↦ ((v i).1, (0 : E))) + fun i ↦ ((0 : E), (v i).2) := by
       ext i <;> simp
@@ -158,16 +153,19 @@ theorem isSymbol_iff_mixed : IsSymbol ρ δ m a ↔ ContDiff ℝ ∞ a ∧
         = s.piecewise (fun i ↦ (s.piecewise (fun i ↦ (v i).1) (fun i ↦ (v i).2) i, 0))
           fun i ↦ (0, s.piecewise (fun i ↦ (v i).1) (fun i ↦ (v i).2) i) := by
       ext i <;> by_cases hi : i ∈ s <;> simp [hi]
-    have h3 (r : ℝ) := bracket_rpow_nonneg z.2 r
-    have h4 (i : Fin n) (r : ℝ) (x : E) := mul_nonneg (h3 r) (norm_nonneg x)
+    have h0 := bracket_pos z.2
     rw [h2]
     refine (hC s z _).trans ?_
-    rw [mul_assoc, hw, ← h2, mul_assoc]
-    refine mul_le_mul (le_abs_self _) (mul_le_mul_of_nonneg_left (Finset.prod_le_prod₀
-      (fun i _ ↦ add_nonneg (h4 i _ _) (h4 i _ _)) fun i _ ↦ ?_) (h3 m))
-      (mul_nonneg (h3 m) (Finset.prod_nonneg fun i _ ↦ add_nonneg (h4 i _ _) (h4 i _ _)))
-      (abs_nonneg _)
-    by_cases hi : i ∈ s <;> simp [hi, h4 i]
+    rw [hw, mul_assoc, mul_assoc, mul_assoc, ← Finset.prod_mul_distrib]
+    have h3 (i : Fin n) : s.piecewise (fun _ ↦ bracket z.2 ^ δ) (fun _ ↦ bracket z.2 ^ (-ρ)) i *
+        ‖s.piecewise (fun i ↦ (v i).1) (fun i ↦ (v i).2) i‖
+          ≤ bracket z.2 ^ δ * ‖(v i).1‖ + bracket z.2 ^ (-ρ) * ‖(v i).2‖ := by
+      by_cases hi : i ∈ s <;> simp only [hi, Finset.piecewise_eq_of_mem,
+        Finset.piecewise_eq_of_notMem, not_false_eq_true, le_add_iff_nonneg_right,
+        le_add_iff_nonneg_left] <;> positivity
+    gcongr with i
+    exacts [mul_nonneg (by positivity) (Finset.prod_nonneg fun i _ ↦ by rw [← hp]; positivity),
+      le_abs_self _, fun i _ ↦ by rw [← hp]; positivity, h3 i]
 
 namespace IsSymbol
 
@@ -268,35 +266,26 @@ theorem comp_contDiffOn {φ : F → G} {U K : Set F} (hU : IsOpen U) (hK : IsCom
 theorem hasTemperateGrowth (ha : IsSymbol ρ δ m a) : a.HasTemperateGrowth := by
   refine ⟨ha.contDiff, fun n ↦ ?_⟩
   obtain ⟨C, hC1, hC⟩ := (isSymbol_iff_family.1 ha).exists_bound (weight_nonneg m) n
-  let k := ⌈|m|⌉₊
-  let l := ⌈|δ|⌉₊ + ⌈|ρ|⌉₊
-  have hp (z : E × E) {r : ℝ} {j : ℕ} (h : r ≤ j) : bracket z.2 ^ r ≤ (1 + ‖z‖) ^ j := by
-    calc bracket z.2 ^ r ≤ bracket z.2 ^ (j : ℝ) := bracket_rpow_mono h
-      _ = bracket z.2 ^ j := Real.rpow_natCast _ _
-      _ ≤ (1 + ‖z‖) ^ j := by
-          have := bracket_pos z.2
-          gcongr
-          exact (bracket_le_one_add _).trans (by gcongr; exact norm_snd_le z)
-  refine ⟨k + l * n, C * 2 ^ n, fun z ↦ ContinuousMultilinearMap.opNorm_le_bound (by positivity)
+  obtain ⟨N, hN⟩ := exists_nat_ge (max |m| (max |δ| |ρ|))
+  simp only [max_le_iff] at hN
+  have hp (z : E × E) {r : ℝ} (h : r ≤ N) : bracket z.2 ^ r ≤ (1 + ‖z‖) ^ N := by
+    refine (bracket_rpow_mono h).trans ?_
+    rw [Real.rpow_natCast]
+    exact pow_le_pow_left₀ (bracket_pos _).le
+      ((bracket_le_one_add _).trans (by gcongr; exact norm_snd_le z)) N
+  refine ⟨N + N * n, C * 2 ^ n, fun z ↦ ContinuousMultilinearMap.opNorm_le_bound (by positivity)
     fun v ↦ (hC n le_rfl () z v).trans ?_⟩
-  have h1 : bracket z.2 ^ m ≤ (1 + ‖z‖) ^ k := hp z ((le_abs_self m).trans (Nat.le_ceil _))
-  have h2 (i : Fin n) : symbolSeminorm ρ δ z (v i) ≤ 2 * (1 + ‖z‖) ^ l * ‖v i‖ := by
-    rw [symbolSeminorm_apply]
-    have h3 : bracket z.2 ^ δ ≤ (1 + ‖z‖) ^ l := by
-      refine hp z ((le_abs_self δ).trans ((Nat.le_ceil _).trans ?_))
-      simp [l]
-    have h4 : bracket z.2 ^ (-ρ) ≤ (1 + ‖z‖) ^ l := by
-      refine hp z ((neg_le_abs ρ).trans ((Nat.le_ceil _).trans ?_))
-      simp [l]
-    have h5 := norm_fst_le (v i)
-    have h6 := norm_snd_le (v i)
-    calc _ ≤ (1 + ‖z‖) ^ l * ‖v i‖ + (1 + ‖z‖) ^ l * ‖v i‖ := by gcongr
-      _ = _ := by ring
+  have h2 (i : Fin n) : symbolSeminorm ρ δ z (v i) ≤ 2 * (1 + ‖z‖) ^ N * ‖v i‖ := by
+    have h3 := hp z ((le_abs_self δ).trans hN.2.1)
+    have h4 := hp z ((neg_le_abs ρ).trans hN.2.2)
+    rw [symbolSeminorm_apply, mul_assoc, two_mul]
+    gcongr
+    exacts [norm_fst_le _, norm_snd_le _]
   calc C * bracket z.2 ^ m * ∏ i, symbolSeminorm ρ δ z (v i)
-      ≤ C * (1 + ‖z‖) ^ k * ∏ i, (2 * (1 + ‖z‖) ^ l * ‖v i‖) := by
+      ≤ C * (1 + ‖z‖) ^ N * ∏ i, (2 * (1 + ‖z‖) ^ N * ‖v i‖) := by
         gcongr with i
-        exact h2 i
-    _ = C * 2 ^ n * (1 + ‖z‖) ^ (k + l * n) * ∏ i, ‖v i‖ := by
+        exacts [hp z ((le_abs_self m).trans hN.1), h2 i]
+    _ = C * 2 ^ n * (1 + ‖z‖) ^ (N + N * n) * ∏ i, ‖v i‖ := by
         simp only [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
         ring
 

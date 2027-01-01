@@ -4,6 +4,7 @@ import Mathlib.MeasureTheory.Measure.Prokhorov
 import Mathlib.MeasureTheory.Measure.WithDensityFinite
 import Mathlib.Probability.Kernel.CompProdEqIff
 import Mathlib.Probability.Kernel.Disintegration.Integral
+import PDEResLib.Toolkit.MeasureTheory.Integrals.AECompactExhaustion
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.IntegralLimits
 
 /-!
@@ -235,11 +236,8 @@ theorem IsTightSequence.isTightMeasureSet_range_map [SigmaFinite μ] {f : ℕ �
   refine isTightMeasureSet_iff_exists_isCompact_measure_compl_le.2 fun ε hε ↦ ?_
   have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
   -- up to `ε / 2` the measure `P` lives on a set of finite `μ`-measure
-  have h1 : Tendsto (fun j ↦ P (spanningSets μ j)ᶜ) atTop (𝓝 0) := by
-    have := tendsto_measure_iInter_atTop (μ := P) (s := fun j ↦ (spanningSets μ j)ᶜ)
-      (fun j ↦ (measurableSet_spanningSets μ j).compl.nullMeasurableSet)
-      (fun i j hij ↦ compl_subset_compl.2 (monotone_spanningSets μ hij)) ⟨0, measure_ne_top _ _⟩
-    rwa [← compl_iUnion, iUnion_spanningSets, compl_univ, measure_empty] at this
+  have h1 := tendsto_measure_compl_of_monotone P (measurableSet_spanningSets μ)
+    (monotone_spanningSets μ) (iUnion_spanningSets μ)
   obtain ⟨j, hj⟩ := ((tendsto_order.1 h1).2 _ hε2).exists
   obtain ⟨δ, hδ, h2⟩ := exists_pos_setLIntegral_lt_of_measure_lt
     (Measure.lintegral_rnDeriv_lt_top P μ).ne hε2.ne'

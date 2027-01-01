@@ -60,10 +60,8 @@ theorem tendsto_eLpNorm_two_of_tendsto_integral_norm_sq {ι : Type*} {l : Filter
     {F : ι → α → E} (hF : ∀ᶠ i in l, MemLp (F i) 2 μ)
     (h : Tendsto (fun i ↦ ∫ x, ‖F i x‖ ^ 2 ∂μ) l (𝓝 0)) :
     Tendsto (fun i ↦ eLpNorm (F i) 2 μ) l (𝓝 0) := by
-  have h1 : Tendsto (fun i ↦ ENNReal.ofReal (Real.sqrt (∫ x, ‖F i x‖ ^ 2 ∂μ))) l (𝓝 0) := by
-    have hs : Tendsto (fun i ↦ Real.sqrt (∫ x, ‖F i x‖ ^ 2 ∂μ)) l (𝓝 0) := by
-      simpa using h.sqrt
-    simpa using ENNReal.tendsto_ofReal hs
+  have h1 := ENNReal.tendsto_ofReal h.sqrt
+  rw [Real.sqrt_zero, ENNReal.ofReal_zero] at h1
   refine h1.congr' ?_
   filter_upwards [hF] with i hi
   rw [← toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hi, ENNReal.ofReal_toReal hi.eLpNorm_ne_top]
@@ -106,14 +104,11 @@ theorem integral_abs_mul_le {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b
     ∫ x, |a x| * |b x| ∂μ ≤ (eLpNorm a 2 μ).toReal * (eLpNorm b 2 μ).toReal := by
   have hab : AEStronglyMeasurable (fun x ↦ a x * b x) μ :=
     ha.aestronglyMeasurable.mul hb.aestronglyMeasurable
-  have h1 : ∫ x, |a x| * |b x| ∂μ = ∫ x, ‖a x * b x‖ ∂μ := by
-    congr 1; funext x; rw [Real.norm_eq_abs, abs_mul]
-  rw [h1, integral_norm_eq_lintegral_eNorm hab, ← eLpNorm_one_eq_lintegral_eNorm (by fun_prop)]
-  have h2 : eLpNorm (fun x ↦ a x * b x) 1 μ ≤ eLpNorm a 2 μ * eLpNorm b 2 μ := by
-    have := eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) ha.aestronglyMeasurable
-      hb.aestronglyMeasurable
-    exact this
-  simpa using ENNReal.toReal_mono (ENNReal.mul_ne_top ha.eLpNorm_ne_top hb.eLpNorm_ne_top) h2
+  simp_rw [← abs_mul, ← Real.norm_eq_abs]
+  rw [integral_norm_eq_lintegral_eNorm hab, ← eLpNorm_one_eq_lintegral_eNorm hab,
+    ← ENNReal.toReal_mul]
+  exact ENNReal.toReal_mono (ENNReal.mul_ne_top ha.eLpNorm_ne_top hb.eLpNorm_ne_top)
+    (eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) ha.aestronglyMeasurable hb.aestronglyMeasurable)
 
 /-- `|∫ a b| ≤ ‖a‖_{L²} ‖b‖_{L²}` for real `a, b ∈ L²(μ)`. -/
 theorem abs_integral_mul_le {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b 2 μ) :

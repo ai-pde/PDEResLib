@@ -28,18 +28,10 @@ space. -/
 private theorem hasCompactSupport_separated_mul {f g : E → ℂ}
     (hf : HasCompactSupport f) (hg : HasCompactSupport g) :
     HasCompactSupport (fun z : P ↦ f (fstL z) * g (sndL z)) := by
-  let e := WithLp.prodContinuousLinearEquiv 2 ℝ E E
-  apply HasCompactSupport.of_support_subset_isCompact
-    ((hf.prod hg).image e.symm.continuous)
-  intro z hz
-  have h := Function.mem_support.mp hz
-  refine ⟨e z, ⟨subset_tsupport _ ?_, subset_tsupport _ ?_⟩, e.symm_apply_apply z⟩
-  · exact Function.mem_support.mpr fun hz ↦ h (by
-      change f (fstL z) = 0 at hz
-      rw [hz, zero_mul])
-  · exact Function.mem_support.mpr fun hz ↦ h (by
-      change g (sndL z) = 0 at hz
-      rw [hz, mul_zero])
+  refine .intro ((WithLp.prodContinuousLinearEquiv 2 ℝ E E).toHomeomorph.isCompact_preimage.2
+    (hf.prod hg)) fun z hz ↦ ?_
+  by_contra h
+  exact hz ⟨subset_tsupport f (left_ne_zero_of_mul h), subset_tsupport g (right_ne_zero_of_mul h)⟩
 
 /-- The fixed two-variable cutoff with the bilinear Fourier phase. -/
 def symbolWindow (w : 𝓢(E, ℂ)) (z : P) : ℂ :=
@@ -62,10 +54,9 @@ theorem contDiff_symbolWindow (w : 𝓢(E, ℂ)) : ContDiff ℝ ∞ (symbolWindo
     (RCLike.conjCLE (K := ℂ)).contDiff.comp (hs.comp (fstL (E := E)).contDiff)
   have h2 : ContDiff ℝ ∞ (fun z : P ↦ conj (w (sndL z))) :=
     (RCLike.conjCLE (K := ℂ)).contDiff.comp (hs.comp (sndL (E := E)).contDiff)
-  have hm : ContDiff ℝ ∞ (fun z : P ↦ ⟪fstL z, sndL z⟫) :=
-    ContDiff.inner ℝ (fstL (E := E)).contDiff (sndL (E := E)).contDiff
   have hp : ContDiff ℝ ∞ (fun z : P ↦ (↑(2 * π * ⟪fstL z, sndL z⟫) : ℂ)) :=
-    Complex.ofRealCLM.contDiff.comp (contDiff_const.mul hm)
+    Complex.ofRealCLM.contDiff.comp (contDiff_const.mul
+      (.inner ℝ (fstL (E := E)).contDiff (sndL (E := E)).contDiff))
   exact (h1.mul h2).mul (by fun_prop)
 
 /-- Windowed symbol at a position and frequency center. -/
@@ -217,33 +208,21 @@ private theorem enorm_integral_localizedSymbol_mul_le
   intro k
   change ‖𝓕 A (WithLp.toLp 2 (k.1 - q, k.2 - p)) *
     𝓕⁻ B (WithLp.toLp 2 (k.1 - q, k.2 - p))‖ₑ = _
-  have hfac (u : E) :
-      (inverseHelmholtzWeightSq u) ^ (1 / 2 : ℝ) = (ENNReal.ofReal (helmholtzWeight u))⁻¹ := by
-    unfold inverseHelmholtzWeightSq
-    rw [← ENNReal.rpow_two, ← ENNReal.rpow_mul]
-    norm_num
   have hc (u : E) :
-      ENNReal.ofReal (helmholtzWeight u) * (ENNReal.ofReal (helmholtzWeight u))⁻¹ = 1 :=
-    ENNReal.mul_inv_cancel (ENNReal.ofReal_ne_zero_iff.mpr (helmholtzWeight_pos u))
-      ENNReal.ofReal_ne_top
+      ENNReal.ofReal (helmholtzWeight u) * inverseHelmholtzWeightSq u ^ (1 / 2 : ℝ) = 1 := by
+    rw [inverseHelmholtzWeightSq, ← ENNReal.rpow_two, ← ENNReal.rpow_mul]
+    norm_num [ENNReal.mul_inv_cancel, helmholtzWeight_pos]
   have hsep : 𝓕⁻ B (WithLp.toLp 2 (k.1 - q, k.2 - p)) =
       𝓕⁻ f₁ (k.1 - q) * 𝓕⁻ g₁ (k.2 - p) := by
     simpa only [SchwartzMap.fourierInv_coe, B] using
       fourierInv_separated_mul f₁ g₁ (k.1 - q) (k.2 - p)
   simp only [hsep, f₁, g₁, eNorm_mul, enorm_fourierInv_localizedInput,
-    sub_add_cancel, weightedSymbolKernel, hfac]
-  symm
-  calc
-    _ = (ENNReal.ofReal (helmholtzWeight (k.1 - q)) *
-        (ENNReal.ofReal (helmholtzWeight (k.1 - q)))⁻¹) *
-        (ENNReal.ofReal (helmholtzWeight (k.2 - p)) *
-        (ENNReal.ofReal (helmholtzWeight (k.2 - p)))⁻¹) *
-        (‖𝓕 A (WithLp.toLp 2 (k.1 - q, k.2 - p))‖ₑ *
-          (‖inverseWindowTransform w f (p, k.1)‖ₑ *
-            ‖inverseWindowTransform w g (q, k.2)‖ₑ)) := by
-      dsimp only [A]
-      ac_rfl
-    _ = _ := by rw [hc, hc, one_mul, one_mul]
+    sub_add_cancel, weightedSymbolKernel, A]
+  have h1 {a a' b b' X F G : ℝ≥0∞} (ha : a * a' = 1) (hb : b * b' = 1) :
+      X * (F * G) = a * b * X * ((a' * F) * (b' * G)) := calc
+    _ = a * a' * (b * b') * (X * (F * G)) := by rw [ha, hb, one_mul, one_mul]
+    _ = _ := by ac_rfl
+  exact h1 (hc _) (hc _)
 
 /-- The left-quantization pairing with an input already in Fourier variables. -/
 def leftSymbolPairing (a : P → ℂ) (f g : 𝓢(E, ℂ)) : ℂ :=
@@ -381,9 +360,7 @@ private theorem continuous_integral_fourierChar_smul {X V : Type*} [TopologicalS
     {G : X → V → ℂ} (hG : Continuous fun q : X × V ↦ G q.1 q.2)
     {k : X → V} (hk : Continuous k) {b : V → ℝ} (hb : Integrable b) (h : ∀ x y, ‖G x y‖ ≤ b y) :
     Continuous fun x ↦ ∫ y, 𝐞 (-⟪y, k x⟫) • G x y := by
-  have hF : Continuous (fun q : X × V ↦ 𝐞 (-⟪q.2, k q.1⟫) • G q.1 q.2) :=
-    (Real.continuous_fourierChar.comp
-      (continuous_snd.inner (hk.comp continuous_fst)).neg).smul hG
+  have hF : Continuous (fun q : X × V ↦ 𝐞 (-⟪q.2, k q.1⟫) • G q.1 q.2) := by fun_prop
   have h₁ (x : X) : Continuous fun y ↦ 𝐞 (-⟪y, k x⟫) • G x y :=
     hF.comp (f := fun y ↦ (x, y)) (Continuous.prodMk_right x)
   have h₂ (y : V) : Continuous fun x ↦ 𝐞 (-⟪y, k x⟫) • G x y :=
@@ -419,18 +396,11 @@ private theorem measurable_weightedSymbolKernel (w : 𝓢(E, ℂ)) (hw : HasComp
       rw [norm_mul]
       exact mul_le_mul_of_nonneg_right (hM _) (norm_nonneg _)
     exact continuous_integral_fourierChar_smul hG hkc hb hGb
-  change Measurable (fun z : (E × E) × (E × E) ↦
-    ENNReal.ofReal (helmholtzWeight (z.2.1 - z.1.2)) *
-      ENNReal.ofReal (helmholtzWeight (z.2.2 - z.1.1)) * ‖𝓕 (A z) (k z)‖ₑ)
-  have h1 : Measurable (fun z : (E × E) × (E × E) ↦
-      ENNReal.ofReal (helmholtzWeight (z.2.1 - z.1.2))) := by
+  have h1 : Measurable (fun z : (E × E) × (E × E) ↦ ENNReal.ofReal
+      (helmholtzWeight (z.2.1 - z.1.2)) * ENNReal.ofReal (helmholtzWeight (z.2.2 - z.1.1))) := by
     unfold helmholtzWeight
     fun_prop
-  have h2 : Measurable (fun z : (E × E) × (E × E) ↦
-      ENNReal.ofReal (helmholtzWeight (z.2.2 - z.1.1))) := by
-    unfold helmholtzWeight
-    fun_prop
-  exact (h1.mul h2).mul hC.eNorm.measurable
+  exact h1.mul hC.eNorm.measurable
 
 /-- The localized Sobolev estimate implies the full bilinear pairing bound.
 The overlap of the windows is accounted for explicitly by their squared mass. -/
@@ -448,11 +418,6 @@ theorem enorm_leftSymbolPairing_mul_window_le (w f g : 𝓢(E, ℂ))
   let W := ∫⁻ x, ‖w x‖ₑ ^ 2
   let c : ℝ := ∫ x, ‖w x‖ ^ 2
   have hc : 0 ≤ c := integral_nonneg fun _ ↦ sq_nonneg _
-  have hW : ENNReal.ofReal c = W := by
-    rw [ofReal_integral_eq_lintegral_ofReal (integrable_sq_schwartz w)
-      (Eventually.of_forall fun _ ↦ sq_nonneg _)]
-    apply lintegral_congr
-    simp
   have hr :
       (∫ y : P, ∫ z : E × E, localizedPairIntegrand w a f g y z ∂volume.prod volume) =
       (c : ℂ) ^ 2 * leftSymbolPairing a f g := by
@@ -462,7 +427,10 @@ theorem enorm_leftSymbolPairing_mul_window_le (w f g : 𝓢(E, ℂ))
   have hnorm := congrArg (fun z : ℂ ↦ ‖z‖ₑ) hr
   beta_reduce at hnorm
   have hco : ‖(c : ℂ)‖ₑ = W := by
-    rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg hc, hW]
+    rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg hc,
+      ofReal_integral_eq_lintegral_ofReal (integrable_sq_schwartz w)
+        (Eventually.of_forall fun _ ↦ sq_nonneg _)]
+    exact lintegral_congr fun x ↦ by simp
   rw [eNorm_mul, eNorm_pow, hco] at hnorm
   change W ^ 2 * ‖leftSymbolPairing a f g‖ₑ ≤ _
   rw [← hnorm]

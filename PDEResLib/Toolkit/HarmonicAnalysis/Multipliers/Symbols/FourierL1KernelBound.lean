@@ -75,13 +75,10 @@ theorem pow_mul_norm_fourier_le (m : 𝓢(V, ℂ)) (x : V) :
 /-- `(1 + r)^m ≤ 2^m (1 + r^m)` for `r ≥ 0`. -/
 theorem one_add_pow_le_two_pow_mul {r : ℝ} (hr : 0 ≤ r) (m : ℕ) :
     (1 + r) ^ m ≤ 2 ^ m * (1 + r ^ m) := by
-  rcases le_or_gt r 1 with h | h
-  · calc (1 + r) ^ m ≤ 2 ^ m := pow_le_pow_left₀ (by linarith) (by linarith) m
-      _ ≤ 2 ^ m * (1 + r ^ m) :=
-        le_mul_of_one_le_right (by positivity) (by linarith [pow_nonneg hr m])
-  · calc (1 + r) ^ m ≤ (2 * r) ^ m := pow_le_pow_left₀ (by linarith) (by linarith) m
-      _ = 2 ^ m * r ^ m := mul_pow 2 r m
-      _ ≤ 2 ^ m * (1 + r ^ m) := by gcongr; linarith
+  refine (add_pow_le zero_le_one hr m).trans ?_
+  rw [one_pow]
+  gcongr
+  exacts [one_le_two, Nat.sub_le m 1]
 
 /-- The dimensional factor `2^{d+1}(1 + 2^{d+1})`. -/
 def weightConst (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] :

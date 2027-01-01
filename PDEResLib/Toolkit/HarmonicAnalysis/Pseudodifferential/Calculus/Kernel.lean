@@ -98,13 +98,9 @@ private theorem IsSmoothingSymbol.hasSymbolBounds_symbolKernel_zero (hr : IsSmoo
   have h1 := (hr.hasSymbolBounds_phase t).reindex fun q : Unit × E ↦ q.2
   have hsm : ContDiff ℝ ∞ fun q : (E × E) × E ↦
       (𝐞 ⟪q.1.2, q.2⟫ : ℂ) • bracket q.2 ^ t • r (q.1.1, q.2) := by
-    have h3 : ContDiff ℝ ∞ fun q : (E × E) × E ↦ ⟪q.1.2, q.2⟫ :=
-      ContDiff.inner ℝ (by fun_prop) (by fun_prop)
-    have h4 : ContDiff ℝ ∞ fun q : (E × E) × E ↦ bracket q.2 ^ t :=
-      ContDiff.comp (g := fun ξ : E ↦ bracket ξ ^ t) (contDiff_bracket_rpow t) contDiff_snd
     have h6 : ContDiff ℝ ∞ fun q : (E × E) × E ↦ (q.1.1, q.2) := by fun_prop
-    have h5 : ContDiff ℝ ∞ fun q : (E × E) × E ↦ r (q.1.1, q.2) := (hr 0).contDiff.comp h6
-    exact (contDiff_fourierChar.comp h3).smul (h4.smul h5)
+    exact (contDiff_fourierChar.comp ((contDiff_snd.comp contDiff_fst).inner ℝ contDiff_snd)).smul
+      (((contDiff_bracket_rpow t).comp contDiff_snd).smul ((hr 0).contDiff.comp h6))
   have h2 := HasSymbolBounds.integral (ι := Unit) (μ := volume) h1 (fun _ ↦ zero_le_one)
     continuous_const (r := fun _ ↦ 1) continuous_const (fun _ v ↦ by simp)
     (h := fun ξ : E ↦ bracket ξ ^ (-t)) (integrable_bracket_rpow (by simp [t]))
@@ -211,22 +207,14 @@ theorem IsSmoothingSymbol.hasSymbolBounds_symbolKernel (hr : IsSmoothingSymbol r
     induction N generalizing r with
     | zero => simpa using hr.hasSymbolBounds_symbolKernel_zero
     | succ N ih =>
-      have h1 : HasSymbolBounds (fun p : E × E ↦ bracket p.2 ^ (-2 : ℝ))
-          (fun _ ↦ normSeminorm ℝ (E × E))
-          fun (_ : Unit) (p : E × E) ↦ bracket p.2 ^ (-2 : ℝ) :=
-        (hasSymbolBounds_bracket_rpow (-2)).comp_clm (fun ξ ↦ bracket_rpow_nonneg _ _)
-          (fun _ ↦ ContinuousLinearMap.snd ℝ E E) (A := 1) (fun _ p ↦ by simp) zero_le_one
-          fun _ p v ↦ by
-            rw [bracketSeminorm_apply, one_mul]
-            exact (mul_le_of_le_one_left (norm_nonneg _) (inv_le_one_of_one_le₀
-              (one_le_bracket _))).trans (norm_snd_le v)
       have h3 (p : E × E) : bracket p.2 ^ (-2 : ℝ) * bracket p.2 ^ (-2 * N : ℝ)
           = bracket p.2 ^ (-2 * (N + 1 : ℕ) : ℝ) := by
         rw [← Real.rpow_add (bracket_pos _)]
         push_cast
         ring_nf
-      have h2 := h1.bilinear (ContinuousLinearMap.lsmul ℝ ℝ) (ih hr.kernelStep) (hw _) (hw _)
-      simp only [h3] at h2
+      have h2 := (hasSymbolBounds_bracket_rpow_clm (-2) (.snd ℝ E E)).bilinear
+        (ContinuousLinearMap.lsmul ℝ ℝ) (ih hr.kernelStep) (hw _) (hw _)
+      simp only [ContinuousLinearMap.coe_snd', h3] at h2
       convert h2 using 1
       ext _ p
       exact hr.symbolKernel_eq_smul p

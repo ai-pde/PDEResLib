@@ -154,16 +154,10 @@ theorem tendsto_integral_truncate_sub {h : ℝ → V} (hc : Continuous h) :
         ((hflip _ _).trans (by gcongr)))
   have hg : MemLp (fun t ↦ ‖P.gardingForm t‖) 2 P.μ :=
     MemLp.norm (f := P.gardingForm) P.memLp_gardingForm
-  have hap {A : ℝ → W →L[ℝ] V →L[ℝ] ℝ} (hA : AEStronglyMeasurable A P.μ) :
-      AEStronglyMeasurable (fun t ↦ (A t).flip (h t)) P.μ :=
-    Continuous.comp_aestronglyMeasurable₂ (g := fun (L : V →L[ℝ] W →L[ℝ] ℝ) (v : V) ↦ L v)
-      (continuous_fst.clm_apply continuous_snd)
-      ((ContinuousLinearMap.flipₗᵢ ℝ W V ℝ).continuous.comp_aestronglyMeasurable hA)
-      hc.aestronglyMeasurable
   have hmeas (n : ℕ) : AEStronglyMeasurable
       (fun t ↦ ‖(P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)‖ ^ 2) P.μ :=
-    (((hap (P.aestronglyMeasurable_truncatedForm n)).sub (hap
-      P.memLp_gardingForm.aestronglyMeasurable)).norm).pow 2
+    ((((P.truncate n).memLp_gardingForm_flip hc).aestronglyMeasurable.sub
+      (P.memLp_gardingForm_flip hc).aestronglyMeasurable).norm).pow 2
   have hlim := tendsto_integral_of_dominated_convergence (f := fun _ ↦ (0 : ℝ)) (μ := P.μ)
     (fun t ↦ ((‖P.gardingForm t‖ + ‖P.coerciveForm‖) * S) ^ 2)
     hmeas (((hg.add (memLp_const _)).mul_const S).integrable_sq)

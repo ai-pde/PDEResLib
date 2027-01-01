@@ -329,15 +329,7 @@ theorem memLp_adjointDual_of_continuous {h : ℝ → V} (hh : h ∈ backwardTest
     {g : ℝ → StrongDual ℝ H} (hg : Continuous g) :
     MemLp (fun t ↦ -((innerSL ℝ (Q.ι (deriv h t))).comp Q.incWH) - (g t).comp Q.incWH +
       (Q.gardingForm t).flip (h t)) 2 Q.μ := by
-  have hc : Continuous h := (differentiable_of_mem_backwardTests hh).continuous
-  have hdc := continuous_deriv_of_mem_backwardTests hh
-  have h1 : MemLp (fun t ↦ (innerSL ℝ (Q.ι (deriv h t))).comp Q.incWH) 2 Q.μ :=
-    memLp_of_continuousOn_Icc (((innerSL ℝ).continuous.comp (Q.ι.continuous.comp hdc)).clm_comp
-      continuous_const).continuousOn
-  have h2 : MemLp (fun t ↦ (g t).comp Q.incWH) 2 Q.μ :=
-    memLp_of_continuousOn_Icc (hg.clm_comp continuous_const).continuousOn
-  exact MemLp.add (ε := StrongDual ℝ W) (MemLp.sub (E := StrongDual ℝ W)
-    (MemLp.neg (E := StrongDual ℝ W) h1) h2) ((Q.projected 0).memLp_gardingForm_flip hc)
+  exact (Q.projected 0).memLp_adjoint_of_continuous hh hg
 
 /-- The truncation error `σ(h, (1 − P N) ·)` tends to zero in `L²(0, T; W')`. -/
 private theorem tendsto_integral_norm_sq_error {g : ℝ → StrongDual ℝ H} (hg : Continuous g) :

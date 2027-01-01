@@ -208,20 +208,16 @@ private theorem exists_subseq_of_bounded_two {G : ℕ → α → F} {s : Set α}
   have hg' : g' =ᵐ[μ] s.indicator g := hgs.coeFn_toLp
   have h1 := hy.tendsto_inner g'
   simp only [L2.inner_def] at h1
-  have e1 : ∫ x, ⟪y x, g' x⟫ ∂μ = ∫ x, ⟪s.indicator y x, g x⟫ ∂μ := by
+  have e {a b : α → F} (hab : s.indicator a =ᵐ[μ] b) :
+      ∫ x, ⟪a x, g' x⟫ ∂μ = ∫ x, ⟪b x, g x⟫ ∂μ := by
     refine integral_congr_ae ?_
-    filter_upwards [hg'] with x hx
-    rw [hx]
+    filter_upwards [hg', hab] with x hx hx'
+    rw [hx, ← hx']
     by_cases hxs : x ∈ s <;> simp [hxs]
-  have e2 (n : ℕ) : ∫ x, ⟪(hG (φ n)).toLp (G (φ n)) x, g' x⟫ ∂μ = ∫ x, ⟪G (φ n) x, g x⟫ ∂μ := by
-    refine integral_congr_ae ?_
-    filter_upwards [hg', (hG (φ n)).coeFn_toLp] with x hx hx'
-    rw [hx, hx']
-    by_cases hxs : x ∈ s
-    · simp [hxs]
-    · simp [hxs, hGs (φ n) x hxs]
-  simp only [e1, e2] at h1
-  exact h1
+  rw [e .rfl] at h1
+  refine h1.congr fun n ↦ e ?_
+  filter_upwards [(hG (φ n)).coeFn_toLp] with x hx
+  by_cases hxs : x ∈ s <;> simp [hxs, hx, hGs]
 
 omit [InnerProductSpace ℝ F] [CompleteSpace F] in
 /-- The truncation step: a uniformly integrable and tight sequence is uniformly close in `L¹` to a

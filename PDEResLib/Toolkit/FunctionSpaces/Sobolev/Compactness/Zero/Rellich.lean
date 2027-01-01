@@ -167,9 +167,7 @@ theorem totallyBounded_of_memWkp_of_tight (hp : p ≠ ∞) (hΩ : Bornology.IsBo
   obtain ⟨χ, hχ, hχc, hχΩ, hχK, hχI⟩ :=
     exists_contDiff_eqOn_one_tsupport_subset_mem_Icc hK Ω.isOpen hKΩ
   have hχ1 : ContDiffOn ℝ (1 : ℕ) χ Ω := (hχ.of_le (by simp)).contDiffOn
-  obtain ⟨A, hA⟩ := exists_bound_iteratedFDeriv (ψ := χ) (k := 1) (S := Ω) fun i _ ↦
-    ((hχ.continuous_iteratedFDeriv (by simp)).bounded_above_of_compact_support
-      (hχc.iteratedFDeriv i)).imp fun _ h x _ ↦ h x
+  obtain ⟨A, -, hA⟩ := hχc.exists_bound_iteratedFDeriv hχ 1
   set M' := ENNReal.ofReal M + ENNReal.ofReal A * ∑ _s : Finset (Fin 1), ENNReal.ofReal M
   have hM' : ENNReal.ofReal M'.toReal = M' := ENNReal.ofReal_toReal <| ENNReal.add_ne_top.2
     ⟨ENNReal.ofReal_ne_top, ENNReal.mul_ne_top ENNReal.ofReal_ne_top
@@ -182,14 +180,13 @@ theorem totallyBounded_of_memWkp_of_tight (hp : p ≠ ∞) (hΩ : Bornology.IsBo
       (hfM.trans (le_self_add.trans hM'.ge))
     rw [norm_smul, Real.norm_of_nonneg (hχI x).1]
     exact mul_le_of_le_one_left (norm_nonneg _) (hχI x).2
-  · refine (hf.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le hp1 hχ1 hA le_rfl).trans
+  · refine (hf.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le hp1 hχ1
+      (fun i hi x _ ↦ hA i hi x) le_rfl).trans
       (le_trans ?_ (le_add_self.trans hM'.ge))
     gcongr with s
     have hj := card_finset_fin_le sᶜ
     interval_cases (sᶜ).card
-    · rw [weakIteratedFDeriv_zero]
-      exact (eLpNorm_linearIsometryEquiv_comp
-        (continuousMultilinearCurryFin0 ℝ E F).symm _).trans_le hfM
+    · rwa [eLpNorm_weakIteratedFDeriv_zero]
     · exact hDfM
   · calc eLpNorm (⇑u - fun x ↦ χ x • f x) p (μ.restrict Ω)
         ≤ eLpNorm (((Ω : Set E) \ K).indicator u) p (μ.restrict Ω) := by
@@ -298,10 +295,9 @@ theorem WkpZero.toLp_mem_setOf_memWkpZero {R : ℝ} {u : WkpZero μ Ω p 1 F} (h
       v =ᵐ[μ.restrict Ω] f} := by
   set w : WkpSpace μ Ω p 1 F := u.val
   have hw : ‖w‖ ≤ R := hu
-  refine ⟨w, mem_WkpZero_iff.1 u.property, ?_,
+  exact ⟨w, mem_WkpZero_iff.1 u.property, w.eLpNorm_le_enorm.trans
+    ((ofReal_norm w).symm.trans_le (ENNReal.ofReal_le_ofReal hw)),
     WkpSpace.eLpNorm_weakIteratedFDeriv_le_ofReal hw le_rfl, .rfl⟩
-  rw [WkpSpace.coeFn_def, ← Lp.eNorm_def, ← ofReal_norm]
-  exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_toLp_le w).trans hw)
 
 /-- **Rellich–Kondrachov on `W₀^{1,p}`, operator form**: for `Ω` bounded open, `1 ≤ p < ∞` and `F`
 finite-dimensional, the inclusion `W₀^{1,p}(Ω; F) → Lᵖ(Ω; F)` is a compact operator. -/

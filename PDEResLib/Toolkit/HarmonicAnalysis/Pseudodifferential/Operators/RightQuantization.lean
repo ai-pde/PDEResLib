@@ -55,11 +55,9 @@ theorem IsSymbol.hasRapidDecaySnd_swap (hc : IsSymbol 1 0 m c) {f : ι → E →
     linarith [norm_fst_le v, norm_snd_le v]
   have h2 : HasSymbolBounds (fun z : E × E ↦ bracket z.2 ^ (-(N : ℝ)))
       (fun _ ↦ normSeminorm ℝ (E × E)) fun i z ↦ f i (-z.2) := by
-    refine (hf.hasSymbolBounds (-(N : ℝ))).comp_clm (fun x ↦ bracket_rpow_nonneg _ _)
-      (fun _ ↦ -ContinuousLinearMap.snd ℝ E E) (A := 1) (fun _ z ↦ ?_) zero_le_one fun _ z v ↦ ?_
-    · change bracket (-z.2) ^ (-(N : ℝ)) ≤ 1 * bracket z.2 ^ (-(N : ℝ))
-      rw [one_mul, bracket_rpow_eq, norm_neg, bracket_rpow_eq]
-    · simpa using norm_snd_le v
+    exact (hf.hasSymbolBounds (-(N : ℝ))).comp_clm (fun x ↦ bracket_rpow_nonneg _ _)
+      (fun _ ↦ -ContinuousLinearMap.snd ℝ E E) (A := 1) (by simp [bracket_neg]) zero_le_one
+      fun _ z v ↦ by simpa using norm_snd_le v
   exact h1.bilinear (ContinuousLinearMap.restrictScalarsL ℂ F G ℝ ℝ) h2
     (fun z ↦ bracket_rpow_nonneg _ _) fun z ↦ bracket_rpow_nonneg _ _
 

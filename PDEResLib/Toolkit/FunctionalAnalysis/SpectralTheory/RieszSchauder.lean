@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Normed.Operator.Compact.FredholmAlternative
 import Mathlib.Analysis.Normed.Group.Quotient
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 
 /-!
 # Riesz–Schauder theory for compact operators
@@ -293,28 +294,25 @@ if `m` is bounded above by `n`, then the kernel of `powSub T μ n` equals the ke
 m`. -/
 theorem exists_ascent (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
     ∃ m : ℕ, ∀ n, m ≤ n → LinearMap.ker (powSub T μ n) = LinearMap.ker (powSub T μ m) := by
-  set S : X →L[𝕜] X := T - μ • 1 with hS
   set V : ℕ → Submodule 𝕜 X := fun n ↦ LinearMap.ker (powSub T μ n) with hV
-  have hmem : ∀ n x, x ∈ V n ↔ (S ^ n) x = 0 := fun n x ↦ rs_mem_ker_powSub
-  have hstab (m : ℕ) (hm : V m = V (m + 1)) (n : ℕ) (hn : m ≤ n) : V n = V m := by
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hn
-    simp only [hV, powSub, ContinuousLinearMap.toLinearMap_pow] at hm ⊢
-    exact (Module.End.ker_pow_constant hm j).symm
-  by_contra hne
-  have hmono : ∀ n, V n ≤ V (n + 1) := fun n x hx ↦ by
+  have hmem : ∀ n x, x ∈ V n ↔ ((T - μ • 1) ^ n) x = 0 := fun n x ↦ rs_mem_ker_powSub
+  have hmono (n : ℕ) : V n ≤ V (n + 1) := fun x hx ↦ by
     rw [hmem] at hx ⊢
     rw [pow_succ', mul_apply_eq_comp, hx, map_zero]
-  have hstrict (n : ℕ) : ∃ x ∈ V (n + 1), x ∉ V n := by
-    by_contra! hn
-    exact hne ⟨n, hstab n (le_antisymm (hmono n) hn)⟩
-  have hcomm : ∀ n, T * S ^ n = S ^ n * T := fun n ↦ ((rs_commute T μ).pow_right n).eq
+  by_contra! hne
   refine rs_false_of_increasing hT (norm_pos_iff.2 hμ) V
-    (fun n ↦ ContinuousLinearMap.isClosed_ker (S ^ n)) hmono hstrict ?_ (fun _ ↦ μ)
-    (fun _ ↦ le_rfl) ?_
-  · intro n y hy
-    rw [hmem] at hy ⊢
-    rw [← mul_apply_eq_comp, ← hcomm, mul_apply_eq_comp, hy, map_zero]
-  finiteness
+    (fun n ↦ ContinuousLinearMap.isClosed_ker _) hmono (fun n ↦ ?_) (fun n y hy ↦ ?_) (fun _ ↦ μ)
+    (fun _ ↦ le_rfl) fun n y hy ↦ ?_
+  · by_contra! hn
+    obtain ⟨k, hk, hk'⟩ := hne n
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hk
+    have hm := le_antisymm (hmono n) hn
+    simp only [hV, powSub, ContinuousLinearMap.toLinearMap_pow] at hm hk'
+    exact hk' (Module.End.ker_pow_constant hm j).symm
+  · rw [hmem] at hy ⊢
+    rw [← mul_apply_eq_comp, ← ((rs_commute T μ).pow_right n).eq, mul_apply_eq_comp, hy, map_zero]
+  · rw [hmem, pow_succ, mul_apply_eq_comp] at hy
+    simpa [hmem] using hy
 
 omit [CompleteSpace X] in
 /-- If `T` is a compact operator and `μ ≠ 0`, then there exists `m : ℕ` such that for every `n`,
@@ -322,34 +320,26 @@ if `m` is bounded above by `n`, then the range of `powSub T μ n` equals the ran
 m`. -/
 theorem exists_descent (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
     ∃ m : ℕ, ∀ n, m ≤ n → LinearMap.range (powSub T μ n) = LinearMap.range (powSub T μ m) := by
-  set S : X →L[𝕜] X := T - μ • 1 with hS
   set W : ℕ → Submodule 𝕜 X := fun n ↦ LinearMap.range (powSub T μ n) with hW
-  have hmem : ∀ n y, y ∈ W n ↔ ∃ x, (S ^ n) x = y := fun n y ↦ rs_mem_range_powSub
-  have hstab (m : ℕ) (hm : W m = W (m + 1)) (n : ℕ) (hn : m ≤ n) : W n = W m := by
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hn
-    simp only [hW, powSub, ContinuousLinearMap.toLinearMap_pow] at hm ⊢
-    exact (rs_range_pow_constant hm j).symm
-  by_contra hne
-  have hanti : ∀ n, W (n + 1) ≤ W n := fun n y hy ↦ by
+  have hmem : ∀ n y, y ∈ W n ↔ ∃ x, ((T - μ • 1) ^ n) x = y := fun n y ↦ rs_mem_range_powSub
+  have hanti (n : ℕ) : W (n + 1) ≤ W n := fun y hy ↦ by
     obtain ⟨x, rfl⟩ := (hmem _ _).1 hy
-    exact (hmem _ _).2 ⟨S x, by rw [pow_succ, mul_apply_eq_comp]⟩
-  have hstrict : ∀ n, ∃ x ∈ W n, x ∉ W (n + 1) := by
-    intro n
-    by_contra hn
-    push Not at hn
-    exact hne ⟨n, hstab n (le_antisymm (fun y hy ↦ hn y hy) (hanti n))⟩
-  have hcomm : ∀ n, T * S ^ n = S ^ n * T := fun n ↦ ((rs_commute T μ).pow_right n).eq
+    exact (hmem _ _).2 ⟨(T - μ • 1) x, by rw [pow_succ, mul_apply_eq_comp]⟩
+  by_contra! hne
   refine rs_false_of_decreasing hT (norm_pos_iff.2 hμ) W
-    (fun n ↦ isClosed_range_pow hT hμ n) hanti hstrict ?_ (fun _ ↦ μ) (fun _ ↦ le_rfl) ?_
-  · intro n y hy
-    obtain ⟨x, rfl⟩ := (hmem _ _).1 hy
+    (fun n ↦ isClosed_range_pow hT hμ n) hanti (fun n ↦ ?_) (fun n y hy ↦ ?_) (fun _ ↦ μ)
+    (fun _ ↦ le_rfl) fun n y hy ↦ ?_
+  · by_contra! hn
+    obtain ⟨k, hk, hk'⟩ := hne n
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hk
+    have hm := le_antisymm hn (hanti n)
+    simp only [hW, powSub, ContinuousLinearMap.toLinearMap_pow] at hm hk'
+    exact hk' (rs_range_pow_constant hm j).symm
+  · obtain ⟨x, rfl⟩ := (hmem _ _).1 hy
     refine (hmem _ _).2 ⟨T x, ?_⟩
-    rw [← mul_apply_eq_comp, ← hcomm, mul_apply_eq_comp]
-  · intro n y hy
-    obtain ⟨x, rfl⟩ := (hmem _ _).1 hy
-    refine (hmem _ _).2 ⟨x, ?_⟩
-    have : T ((S ^ n) x) - μ • (S ^ n) x = S ((S ^ n) x) := by simp [hS]
-    rw [this, ← mul_apply_eq_comp, ← pow_succ']
+    rw [← mul_apply_eq_comp, ← ((rs_commute T μ).pow_right n).eq, mul_apply_eq_comp]
+  · obtain ⟨x, rfl⟩ := (hmem _ _).1 hy
+    exact (hmem _ _).2 ⟨x, by simp [pow_succ', mul_apply_eq_comp]⟩
 
 omit [CompleteSpace X] in
 /-- **Riesz decomposition** `X = ker (T − μ)ⁿ ⊕ ran (T − μ)ⁿ` for every `n` beyond the common
@@ -374,82 +364,44 @@ theorem exists_isCompl (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
     exact Submodule.mem_sup.2 ⟨x - (S ^ m) y, by rw [rs_mem_ker_powSub, map_sub, hy, sub_self],
       (S ^ m) y, rs_mem_range_powSub.2 ⟨y, rfl⟩, sub_add_cancel _ _⟩
 
-/-- The product `∏_{i < n} (T − μᵢ)` (in the order `(T − μₙ₋₁) ⋯ (T − μ₀)`). -/
-private def rsProdSub (T : X →L[𝕜] X) (μs : ℕ → 𝕜) : ℕ → X →L[𝕜] X
-  | 0 => 1
-  | n + 1 => (T - μs n • 1) * rsProdSub T μs n
-
-omit [CompleteSpace X] in
-/-- The operator commutes with the products of its shifts. -/
-private theorem rs_commute_prodSub (T : X →L[𝕜] X) (μs : ℕ → 𝕜) (n : ℕ) :
-    Commute T (rsProdSub T μs n) := by
-  induction n with
-  | zero => exact Commute.one_right T
-  | succ n ih => exact (rs_commute T (μs n)).mul_right ih
-
 /-- The spectrum of a compact operator has no accumulation point other than `0`. -/
 theorem finite_spectrum_inter (hT : IsCompactOperator T) {ε : ℝ} (hε : 0 < ε) :
     {z ∈ spectrum 𝕜 T | ε ≤ ‖z‖}.Finite := by
   by_contra hinf
   set s := {z ∈ spectrum 𝕜 T | ε ≤ ‖z‖}
   let e := Set.Infinite.natEmbedding s hinf
-  set μs : ℕ → 𝕜 := fun i ↦ (e i : 𝕜) with hμs
+  set μs : ℕ → 𝕜 := fun i ↦ (e i : 𝕜)
   have hinj : Function.Injective μs := fun i j h ↦ e.injective (Subtype.ext h)
-  have hspec : ∀ i, μs i ∈ spectrum 𝕜 T := fun i ↦ (e i).property.1
   have hge : ∀ i, ε ≤ ‖μs i‖ := fun i ↦ (e i).property.2
-  have hne : ∀ i, μs i ≠ 0 := fun i h ↦ by
-    have := hge i; rw [h, norm_zero] at this; linarith
-  have hev : ∀ i, ∃ v : X, T v = μs i • v ∧ v ≠ 0 := by
-    intro i
-    obtain ⟨v, hv⟩ := ((IsCompactOperator.hasEigenvalue_iff_mem_spectrum hT (hne i)).2
-      (hspec i)).exists_hasEigenvector
-    exact ⟨v, hv.apply_eq_smul, (Module.End.hasEigenvector_iff.1 hv).2⟩
-  choose v hv hv0 using hev
-  set P := rsProdSub T μs with hP
-  have hcomm : ∀ n, Commute T (P n) := rs_commute_prodSub T μs
-  have hcomm' : ∀ n (c : 𝕜) (y' : X),
-      (P n) ((T - c • 1 : X →L[𝕜] X) y') = (T - c • 1 : X →L[𝕜] X) ((P n) y') := by
-    intro n c y'
-    have : Commute (P n) (T - c • 1) :=
-      ((hcomm n).symm).sub_right ((Commute.one_right (P n)).smul_right c)
-    rw [← mul_apply_eq_comp, this.eq, mul_apply_eq_comp]
-  set V : ℕ → Submodule 𝕜 X := fun n ↦ LinearMap.ker ((P n : X →L[𝕜] X) : X →ₗ[𝕜] X) with hV
-  have hmem : ∀ n x, x ∈ V n ↔ (P n) x = 0 := fun n x ↦ by simp [hV]
-  have hPs : ∀ n x, (P (n + 1)) x = (T - μs n • 1) ((P n) x) := fun n x ↦ rfl
-  have hmono : ∀ n, V n ≤ V (n + 1) := fun n x hx ↦ by
-    rw [hmem] at hx ⊢; rw [hPs, hx, map_zero]
-  have hinv : ∀ n, ∀ y ∈ V n, T y ∈ V n := fun n y hy ↦ by
-    rw [hmem] at hy ⊢
-    rw [← mul_apply_eq_comp, ← (hcomm n).eq, mul_apply_eq_comp, hy,
-      map_zero]
-  have hstep : ∀ n, ∀ y ∈ V (n + 1), T y - μs n • y ∈ V n := fun n y hy ↦ by
-    rw [hmem] at hy ⊢
-    have : T y - μs n • y = (T - μs n • 1) y := by simp
-    rw [this, hcomm', ← hPs, hy]
-  -- eigenvectors give strictness
-  have hPv : ∀ n j, (P j) (v n) = (∏ i ∈ Finset.range j, (μs n - μs i)) • v n := by
-    intro n j
-    induction j with
-    | zero => simp [hP, rsProdSub]
-    | succ j ih =>
-      rw [hPs, ih, map_smul, Finset.prod_range_succ, mul_smul]
-      congr 1
-      simp [hv n, sub_smul]
-  have hstrict : ∀ n, ∃ x ∈ V (n + 1), x ∉ V n := by
-    intro n
-    refine ⟨v n, ?_, ?_⟩
-    · rw [hmem, hPs, ← hcomm']
-      have : (T - μs n • 1) (v n) = 0 := by simp [hv n]
-      rw [this, map_zero]
-    · rw [hmem, hPv]
-      refine smul_ne_zero ?_ (hv0 n)
-      rw [Finset.prod_ne_zero_iff]
-      intro i hi
-      rw [sub_ne_zero]
-      intro h
-      exact (Nat.ne_of_lt (Finset.mem_range.1 hi)).symm (hinj h)
-  exact rs_false_of_increasing hT hε V (fun n ↦ ContinuousLinearMap.isClosed_ker (P n)) hmono
-    hstrict hinv μs hge hstep
+  choose v hv using fun i ↦ ((IsCompactOperator.hasEigenvalue_iff_mem_spectrum hT
+    (norm_pos_iff.1 (hε.trans_le (hge i)))).2 (e i).property.1).exists_hasEigenvector
+  -- the kernels of `∏_{i < n} (T − μᵢ)` form the chain
+  set p : ℕ → Polynomial 𝕜 := fun n ↦ ∏ i ∈ Finset.range n, (.X - .C (μs i))
+  have hp (n : ℕ) : p (n + 1) = p n * (.X - .C (μs n)) := Finset.prod_range_succ _ n
+  have hmul (q r : Polynomial 𝕜) (x : X) :
+      Polynomial.aeval T (q * r) x = Polynomial.aeval T q (Polynomial.aeval T r x) := by
+    rw [map_mul, mul_apply_eq_comp]
+  have hPv (q : Polynomial 𝕜) (n : ℕ) : Polynomial.aeval T q (v n) = q.eval (μs n) • v n := by
+    induction q using Polynomial.induction_on with
+    | C a => simp [Algebra.algebraMap_eq_smul_one]
+    | add q r hq hr => simp [hq, hr, add_smul]
+    | monomial k a ih =>
+      rw [pow_succ, ← mul_assoc, hmul, Polynomial.aeval_X,
+        show T (v n) = _ from (hv n).apply_eq_smul, map_smul, ih, smul_smul]
+      simp [mul_comm (μs n)]
+  refine rs_false_of_increasing hT hε
+    (fun n ↦ LinearMap.ker ((Polynomial.aeval T (p n) : X →L[𝕜] X) : X →ₗ[𝕜] X))
+    (fun n ↦ ContinuousLinearMap.isClosed_ker _) (fun n x hx ↦ ?_) (fun n ↦ ⟨v n, ?_, ?_⟩)
+    (fun n y hy ↦ ?_) μs hge fun n y hy ↦ ?_
+  all_goals simp only [LinearMap.mem_ker, ContinuousLinearMap.coe_coe] at *
+  · rw [hp, mul_comm, hmul, hx, map_zero]
+  · rw [hPv, hp]; simp
+  · rw [hPv, Polynomial.eval_prod]
+    refine smul_ne_zero (Finset.prod_ne_zero_iff.2 fun i hi ↦ ?_) (hv n).2
+    simpa [sub_eq_zero] using hinj.ne (Finset.mem_range.1 hi).ne'
+  · have h := hmul (p n) .X y
+    rwa [mul_comm, hmul, hy, map_zero, Polynomial.aeval_X, eq_comm] at h
+  · simpa [hp, hmul] using hy
 
 /-- The spectrum of a compact operator is countable. -/
 theorem countable_spectrum (hT : IsCompactOperator T) : (spectrum 𝕜 T).Countable := by

@@ -72,16 +72,12 @@ theorem babichScale_injective : Function.Injective babichScale := fun i j h ↦ 
 `i < k`. -/
 theorem exists_babichCoeff (k : ℕ) :
     ∃ c : Fin k → ℝ, ∀ i < k, ∑ j, c j * (-babichScale j) ^ i = 1 := by
-  set x : Fin k → ℝ := fun j ↦ -babichScale j
-  have hx : Function.Injective x := fun i j h ↦
+  have hx : Function.Injective fun j : Fin k ↦ -babichScale j := fun i j h ↦
     Fin.ext (babichScale_injective (neg_injective h))
-  set V := Matrix.vandermonde x
-  have hV : IsUnit V.det := isUnit_iff_ne_zero.2 (Matrix.det_vandermonde_ne_zero_iff.2 hx)
-  refine ⟨Matrix.vecMul (fun _ ↦ 1) V⁻¹, fun i hi ↦ ?_⟩
-  have h : Matrix.vecMul (Matrix.vecMul (fun _ ↦ (1 : ℝ)) V⁻¹) V = fun _ ↦ 1 := by
-    rw [Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul _ hV, Matrix.vecMul_one]
-  have := congrFun h ⟨i, hi⟩
-  simpa [Matrix.vecMul, dotProduct, V, Matrix.vandermonde_apply, x] using this
+  obtain ⟨c, hc⟩ := Matrix.vecMul_surjective_iff_isUnit.2 ((Matrix.isUnit_iff_isUnit_det _).2
+    (isUnit_iff_ne_zero.2 (Matrix.det_vandermonde_ne_zero_iff.2 hx))) fun _ ↦ 1
+  exact ⟨c, fun i hi ↦ by
+    simpa [Matrix.vecMul, dotProduct, Matrix.vandermonde_apply] using congrFun hc ⟨i, hi⟩⟩
 
 /-- The coefficients of the higher-order reflection of order `k` (a fixed solution of the
 Vandermonde system `Σⱼ cⱼ (-aⱼ)ⁱ = 1`, `i < k`). -/
@@ -177,15 +173,8 @@ theorem HasWeakFDeriv.sum_scaledExtension (hv : ℓ v = 1) {ι : Type*} [Fintype
     exact ((hg.scaledExtension hv (ha j) (hU j) (locallyIntegrableOn_of_memLp_restrict hL hp)
       (locallyIntegrableOn_of_memLp_restrict hDL hp)).continuousLinearMap_comp (A j)).const_smul
         (c j)
-  convert HasWeakFDeriv.finset_sum Finset.univ fun j _ ↦ hj j using 1
-  · funext x
-    by_cases hx : 0 < ℓ x
-    · simp only [ite_eq_left hx, scaledExtension_of_pos _ g hx, hAy]
-    · simp only [ite_eq_right hx, scaledExtension_of_nonpos _ g (not_lt.1 hx)]
-  · funext x
-    by_cases hx : 0 < ℓ x
-    · simp only [ite_eq_left hx, scaledExtensionDeriv_of_pos _ Dg hx, hAT]
-    · simp only [ite_eq_right hx, scaledExtensionDeriv_of_nonpos _ Dg (not_lt.1 hx)]
+  convert HasWeakFDeriv.finset_sum Finset.univ fun j _ ↦ hj j using 1 <;> funext x <;>
+    by_cases hx : 0 < ℓ x <;> simp [PDEResLib.scaledExtension, scaledExtensionDeriv, hx, hAy, hAT]
 
 end FirstOrder
 
@@ -248,11 +237,8 @@ theorem HasWeakFTaylorSeriesUpTo.babichExtension (hv : ℓ v = 1) {k n : ℕ} (h
     (hDL : ∀ m ≤ n, MemLp (D m) p (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E))) :
     HasWeakFTaylorSeriesUpTo μ U n (PDEResLib.babichExtension ℓ v k f) (babichFamily ℓ v k D) := by
   refine ⟨fun x ↦ ?_, fun m hm ↦ ?_⟩
-  · by_cases hx : 0 < ℓ x
-    · simp only [babichFamily, PDEResLib.babichExtension, ite_eq_left hx, hD.1 x]
-    · simp only [babichFamily, PDEResLib.babichExtension, ite_eq_right hx, hD.1]
-      ext w
-      simp
+  · by_cases hx : 0 < ℓ x <;> ext w <;>
+      simp [babichFamily, PDEResLib.babichExtension, hx, hD.1]
   · set A : Fin k → (E [×m]→L[ℝ] F) →L[ℝ] (E [×m]→L[ℝ] F) := fun j ↦
       ContinuousMultilinearMap.compContinuousLinearMapL (fun _ ↦ flatScale ℓ v (babichScale j))
     have hA : ∑ j, babichCoeff k j • A j = ContinuousLinearMap.id ℝ _ := by
@@ -260,10 +246,10 @@ theorem HasWeakFTaylorSeriesUpTo.babichExtension (hv : ℓ v = 1) {k n : ℕ} (h
       simpa [A] using sum_babichCoeff_smul_compContinuousLinearMap (hm.trans_le hn) B
     set C := continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (m + 1) ↦ E) F
     have hDm1 : MemLp (fun x ↦ C (D (m + 1) x)) p
-        (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E)) := by
-      refine MemLp.congr_norm (g := fun x ↦ C (D (m + 1) x)) (hDL (m + 1) hm) ?_ ?_
-      · exact C.continuous.comp_aestronglyMeasurable (hDL (m + 1) hm).aestronglyMeasurable
-      · exact ae_of_all _ fun x ↦ (C.norm_map _).symm
+        (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E)) :=
+      MemLp.congr_norm (g := fun x ↦ C (D (m + 1) x)) (hDL (m + 1) hm)
+        (C.continuous.comp_aestronglyMeasurable (hDL (m + 1) hm).aestronglyMeasurable)
+        (ae_of_all _ fun x ↦ (C.norm_map _).symm)
     have h := HasWeakFDeriv.sum_scaledExtension hv (a := fun j : Fin k ↦ babichScale j)
       (fun j ↦ babichScale_pos j) hU (babichCoeff k) A hA hp (hD.2 m hm)
       (hDL m hm.le) hDm1

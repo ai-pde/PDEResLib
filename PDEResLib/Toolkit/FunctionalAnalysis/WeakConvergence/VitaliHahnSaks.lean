@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.DunfordPettis
+import PDEResLib.Toolkit.MeasureTheory.Integrals.AECompactExhaustion
 import PDEResLib.Toolkit.MeasureTheory.Lp.UniformIntegrability
 
 /-!
@@ -238,15 +239,18 @@ section Transfer
 variable {f : ℕ → α → F}
 
 omit [InnerProductSpace ℝ F] [CompleteSpace F] in
-/-- A finite measure `h μ` which controls countably many integrable functions. -/
+/-- A finite measure `h μ` which controls countably many integrable functions; they vanish where
+`h` does. -/
 private theorem exists_control (hfm : ∀ n, StronglyMeasurable (f n))
     (hf : ∀ n, Integrable (f n) μ) :
     ∃ (h : α → ℝ≥0∞) (c : ℕ → ℝ≥0), Measurable h ∧ ∫⁻ x, h x ∂μ ≠ ⊤ ∧ (∀ n, 0 < c n) ∧
-      ∀ n x, c n * ‖f n x‖ₑ ≤ h x := by
+      (∀ n x, c n * ‖f n x‖ₑ ≤ h x) ∧ ∀ n x, h x = 0 → f n x = 0 := by
   obtain ⟨c, hc, hlt⟩ := ENNReal.exists_pos_tsum_mul_lt_of_countable one_ne_zero
     (fun n ↦ ∫⁻ x, ‖f n x‖ₑ ∂μ) fun n ↦ (hf n).2.ne
   refine ⟨fun x ↦ ∑' n, c n * ‖f n x‖ₑ, c, Measurable.tsum fun n ↦ (hfm n).eNorm.const_mul _, ?_,
-    hc, fun n x ↦ le_tsum (fun n ↦ (c n : ℝ≥0∞) * ‖f n x‖ₑ) n⟩
+    hc, fun n x ↦ le_tsum (fun n ↦ (c n : ℝ≥0∞) * ‖f n x‖ₑ) n, fun n x hx ↦ ?_⟩
+  swap
+  · simpa [(hc n).ne'] using tsum_eq_zero_iff.1 hx n
   rw [lintegral_tsum fun n ↦ ((hfm n).eNorm.const_mul _).aemeasurable]
   refine ne_of_lt (lt_of_eq_of_lt (tsum_congr fun n ↦ ?_) (hlt.trans ENNReal.one_lt_top))
   rw [lintegral_const_mul _ (hfm n).eNorm, mul_comm]
@@ -292,12 +296,8 @@ private theorem exists_control_bounds (hfm : ∀ n, StronglyMeasurable (f n))
     (∃ C : ℝ≥0, ∀ n, eLpNorm (f n) 1 μ ≤ C) ∧
       ∃ h : α → ℝ≥0∞, Measurable h ∧ ∫⁻ x, h x ∂μ ≠ ⊤ ∧ ∀ ε : ℝ≥0∞, 0 < ε → ∃ δ : ℝ≥0∞, 0 < δ ∧
         ∀ A, MeasurableSet A → ∫⁻ x in A, h x ∂μ ≤ δ → ∀ n, eLpNorm (f n) 1 (μ.restrict A) ≤ ε := by
-  obtain ⟨h, c, hh, hhi, hc, hle⟩ := exists_control hfm hf
+  obtain ⟨h, c, hh, hhi, hc, hle, h0⟩ := exists_control hfm hf
   have hht : ∀ᵐ x ∂μ, h x < ⊤ := ae_lt_top hh hhi
-  have h0 (n : ℕ) (x : α) (hx : h x = 0) : f n x = 0 := by
-    have h1 := hle n x
-    rw [hx, nonpos_iff_eq_zero, mul_eq_zero] at h1
-    exact eNorm_eq_zero.1 (h1.resolve_left (ENNReal.coe_ne_zero.2 (hc n).ne'))
   set ν := μ.withDensity h with hν
   have hνA {A : Set α} (hA : MeasurableSet A) : ν A = ∫⁻ x in A, h x ∂μ := withDensity_apply _ hA
   have : IsFiniteMeasure ν := isFiniteMeasure_withDensity hhi
@@ -324,20 +324,13 @@ private theorem exists_control_bounds (hfm : ∀ n, StronglyMeasurable (f n))
     let g' : α → F := {x | ‖g x‖ ≤ 1}.indicator g
     have hg' : StronglyMeasurable g' :=
       hgm.indicator (measurableSet_le hgm.norm.measurable measurable_const)
-    have e1 (x : α) (hx : ‖g x‖ ≤ 1) : g' x = g x := indicator_of_mem (s := {x | ‖g x‖ ≤ 1}) hx _
-    have e2 (x : α) (hx : ¬‖g x‖ ≤ 1) : g' x = 0 :=
-      indicator_of_notMem (s := {x | ‖g x‖ ≤ 1}) hx _
     have h1 := hw g' hg' fun x ↦ by
-      by_cases hx : ‖g x‖ ≤ 1
-      · rw [e1 x hx]
-        exact hx
-      · rw [e2 x hx, norm_zero]
-        exact zero_le_one
+      by_cases hx : ‖g x‖ ≤ 1 <;> simp [g', hx]
     refine (congrArg CauchySeq (funext fun n ↦ ?_)).mp h1
     rw [← (withDensity_identities hh hht (hfm n) (h0 n)).2 g', L2.inner_def]
     refine integral_congr_ae ?_
     filter_upwards [hψ n, hg] with x hx hx'
-    rw [hx, e1 x hx']
+    rw [hx, show g' x = g x from indicator_of_mem (by exact hx') _]
   have hU := uniformIntegrable_of_cauchySeq_inner hcau
   have e (n : ℕ) {A : Set α} (hA : MeasurableSet A) :
       eLpNorm (f n) 1 (μ.restrict A) = eLpNorm (ψ n) 1 (ν.restrict A) := by
@@ -406,55 +399,41 @@ theorem uniformIntegrable_of_subseq (hf : ∀ n, Integrable (f n) μ)
     UniformIntegrable f 1 μ := by
   have hfin (n : ℕ) : eLpNorm (f n) 1 μ ≠ ⊤ := (memLp_one_iff_integrable.2 (hf n)).eLpNorm_ne_top
   -- the bound in `L¹`
-  have hb : ∃ C : ℕ, ∀ᶠ n in atTop, eLpNorm (f n) 1 μ ≤ C := by
-    by_contra! H
-    obtain ⟨φ, hφ, hP⟩ := extraction_forall_of_frequently
-      (P := fun k n ↦ (k : ℝ≥0∞) < eLpNorm (f n) 1 μ) H
-    obtain ⟨ψ, hψ, hU⟩ := h φ hφ
-    obtain ⟨k, hk⟩ := ENNReal.exists_nat_gt hU.iSup_eLpNorm_lt.ne
-    have h1 : (k : ℝ≥0∞) ≤ ψ k := by exact_mod_cast hψ.le_apply
-    exact absurd ((hk.trans_le h1).trans (hP (ψ k)))
-      (not_lt.2 (le_iSup (fun n ↦ eLpNorm (f (φ (ψ n))) 1 μ) k))
+  obtain ⟨C, hC⟩ := exists_eventually_of_forall_subseq (P := fun k n ↦ eLpNorm (f n) 1 μ ≤ k)
+    (fun k l hkl n hn ↦ hn.trans (by exact_mod_cast hkl)) fun φ hφ ↦ by
+      obtain ⟨ψ, hψ, hU⟩ := h φ hφ
+      obtain ⟨k, hk⟩ := ENNReal.exists_nat_gt hU.iSup_eLpNorm_lt.ne
+      exact ⟨ψ, hψ, k, fun j ↦ (le_iSup (fun n ↦ eLpNorm (f (φ (ψ n))) 1 μ) j).trans hk.le⟩
   -- uniform integrability
-  have hu : ∀ ε : ℝ≥0∞, 0 < ε → ∃ k : ℕ, ∀ᶠ n in atTop, ∀ A, MeasurableSet A →
+  have hu (ε : ℝ≥0∞) (hε : 0 < ε) : ∃ k : ℕ, ∀ᶠ n in atTop, ∀ A, MeasurableSet A →
       μ A ≤ (k + 1 : ℝ≥0∞)⁻¹ → eLpNorm (f n) 1 (μ.restrict A) ≤ ε := by
-    intro ε hε
-    by_contra! H
-    obtain ⟨φ, hφ, hP⟩ := extraction_forall_of_frequently
-      (P := fun k n ↦ ∃ A, MeasurableSet A ∧ μ A ≤ (k + 1 : ℝ≥0∞)⁻¹ ∧
-        ε < eLpNorm (f n) 1 (μ.restrict A)) H
+    refine exists_eventually_of_forall_subseq (fun k l hkl n hn A hA hAμ ↦ hn A hA (hAμ.trans
+      (ENNReal.inv_le_inv.2 (by gcongr)))) fun φ hφ ↦ ?_
     obtain ⟨ψ, hψ, hU⟩ := h φ hφ
     obtain ⟨δ, hδ, h1⟩ := unifIntegrable_iff'.1 hU.unifIntegrable ε hε
     obtain ⟨k, hk⟩ := ENNReal.exists_inv_nat_lt hδ.ne'
-    obtain ⟨A, hA, hAμ, hlt⟩ := hP (ψ k)
-    refine absurd (h1 k A hA (hAμ.trans (le_trans ?_ hk.le))) (not_le.2 hlt)
-    have h2 : (k : ℝ≥0∞) ≤ ψ k := by exact_mod_cast hψ.le_apply
-    exact ENNReal.inv_le_inv.2 (h2.trans le_self_add)
+    exact ⟨ψ, hψ, k, fun j A hA hAμ ↦ h1 j A hA (hAμ.trans
+      ((ENNReal.inv_le_inv.2 le_self_add).trans hk.le))⟩
   have hL (n : ℕ) : MemLp (f n) 1 μ := memLp_one_iff_integrable.2 (hf n)
   refine ⟨unifIntegrable_of_eventually le_rfl ENNReal.one_ne_top hL fun ε hε ↦ ?_, ?_⟩
   · obtain ⟨k, hk⟩ := hu ε hε
     exact ⟨_, ENNReal.inv_pos.2 (by finiteness), hk⟩
-  · obtain ⟨C, hC⟩ := hb
-    exact ENNReal.iSup_lt_top_of_eventually_le hfin (ENNReal.natCast_ne_top C) hC
+  · exact ENNReal.iSup_lt_top_of_eventually_le hfin (ENNReal.natCast_ne_top C) hC
 
-/-- In a set of finite measure, the part where `w > 0` is exhausted by the sets
-`{x | (k + 1)⁻¹ ≤ w x}`. -/
-private theorem tendsto_measure_inter_pos_diff_superlevel {w : α → ℝ≥0∞} (hw : Measurable w)
+/-- On a set of finite measure, the part where `0 < w < (k + 1)⁻¹` has small measure for large
+`k`. -/
+private theorem tendsto_measure_compl_superlevel_inter {w : α → ℝ≥0∞} (hw : Measurable w)
     {s : Set α} (hs : MeasurableSet s) (hμs : μ s < ⊤) :
-    Tendsto (fun k : ℕ ↦ μ ((s ∩ {x | 0 < w x}) \ {x | (k + 1 : ℝ≥0∞)⁻¹ ≤ w x})) atTop (𝓝 0) := by
-  have h2 : ⋂ k : ℕ, (s ∩ {x | 0 < w x}) \ {x | (k + 1 : ℝ≥0∞)⁻¹ ≤ w x} = ∅ := by
-    refine eq_empty_of_forall_notMem fun x hx ↦ ?_
-    rw [mem_iInter] at hx
-    obtain ⟨k, hk⟩ := ENNReal.exists_inv_nat_lt (hx 0).1.2.ne'
-    exact (hx k).2 (le_trans (ENNReal.inv_le_inv.2 le_self_add) hk.le)
-  have h3 := tendsto_measure_iInter_atTop (μ := μ)
-    (s := fun k : ℕ ↦ (s ∩ {x | 0 < w x}) \ {x | (k + 1 : ℝ≥0∞)⁻¹ ≤ w x})
-    (fun k ↦ ((hs.inter (measurableSet_lt measurable_const hw)).diff
-      (measurableSet_le measurable_const hw)).nullMeasurableSet)
-    (fun i j hij ↦ sdiff_subset_sdiff_right fun x (hx : _ ≤ w x) ↦
-      le_trans (ENNReal.inv_le_inv.2 (by gcongr)) hx)
-    ⟨0, ((measure_mono (sdiff_subset.trans inter_subset_left)).trans_lt hμs).ne⟩
-  rwa [h2, measure_empty] at h3
+    Tendsto (fun k : ℕ ↦ μ ({x | w x = 0 ∨ (k + 1 : ℝ≥0∞)⁻¹ ≤ w x}ᶜ ∩ s)) atTop (𝓝 0) := by
+  have : IsFiniteMeasure (μ.restrict s) := isFiniteMeasure_restrict.2 hμs.ne
+  simp only [← Measure.restrict_apply' hs]
+  refine tendsto_measure_compl_of_monotone _ (fun k ↦ (measurableSet_eq_fun hw
+    measurable_const).union (measurableSet_le measurable_const hw)) (fun i j hij x hx ↦
+    hx.imp_right (ENNReal.inv_le_inv.2 (by gcongr)).trans) (eq_univ_of_forall fun x ↦ ?_)
+  rcases eq_or_ne (w x) 0 with hx | hx
+  · exact mem_iUnion.2 ⟨0, .inl hx⟩
+  · obtain ⟨k, hk⟩ := ENNReal.exists_inv_nat_lt hx
+    exact mem_iUnion.2 ⟨k, .inr ((ENNReal.inv_le_inv.2 le_self_add).trans hk.le)⟩
 
 omit [InnerProductSpace ℝ F] [CompleteSpace F] in
 /-- A sequence in `L¹` is uniformly tight if every subsequence has a uniformly integrable and tight
@@ -467,7 +446,7 @@ theorem unifTight_of_subseq (hf : ∀ n, Integrable (f n) μ)
   -- tightness: exhaust the carrier of the sequence by sets of finite measure
   let f' : ℕ → α → F := fun n ↦ (hf n).1.mk (f n)
   have ef (n : ℕ) : f n =ᵐ[μ] f' n := (hf n).1.ae_eq_mk
-  obtain ⟨w, c, hw, hwi, hc, hle⟩ := exists_control (f := f')
+  obtain ⟨w, -, hw, hwi, -, -, hw0⟩ := exists_control (f := f')
     (fun n ↦ (hf n).1.stronglyMeasurable_mk) (fun n ↦ (hf n).congr (ef n))
   let T : ℕ → Set α := fun k ↦ {x | (k + 1 : ℝ≥0∞)⁻¹ ≤ w x}
   have hT (k : ℕ) : MeasurableSet (T k) := measurableSet_le measurable_const hw
@@ -477,44 +456,32 @@ theorem unifTight_of_subseq (hf : ∀ n, Integrable (f n) μ)
         (ENNReal.div_lt_top hwi (ENNReal.inv_ne_zero.2 (by finiteness)))
   have hTm : Monotone T := fun i j hij x (hx : _ ≤ w x) ↦
     le_trans (ENNReal.inv_le_inv.2 (by gcongr)) hx
-  have ht : ∀ ε : ℝ≥0∞, 0 < ε →
+  have ht (ε : ℝ≥0∞) (hε : 0 < ε) :
       ∃ k : ℕ, ∀ᶠ n in atTop, eLpNorm (f n) 1 (μ.restrict (T k)ᶜ) ≤ ε := by
-    intro ε hε
-    by_contra! H
-    obtain ⟨φ, hφ, hP⟩ := extraction_forall_of_frequently
-      (P := fun k n ↦ ε < eLpNorm (f n) 1 (μ.restrict (T k)ᶜ)) H
+    refine exists_eventually_of_forall_subseq (fun k l hkl n hn ↦ (eLpNorm_mono_measure _
+      (μ.restrict_mono_set (compl_subset_compl.2 (hTm hkl)))).trans hn) fun φ hφ ↦ ?_
     obtain ⟨ψ, hψ, hU, hUT⟩ := h φ hφ
     have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
     obtain ⟨δ, hδ, h1⟩ := unifIntegrable_iff'.1 hU.unifIntegrable (ε / 2) hε2
     obtain ⟨s, hs, hμs, hsε⟩ := hUT.exists_measurableSet_indicator hε2.ne'
-    obtain ⟨k, hk⟩ := ((tendsto_measure_inter_pos_diff_superlevel hw hs hμs).eventually
+    obtain ⟨k, hk⟩ := ((tendsto_measure_compl_superlevel_inter hw hs hμs).eventually
       (ge_mem_nhds hδ)).exists
-    refine absurd ?_ (not_le.2 (hP (ψ k)))
-    have hsub : (T (ψ k))ᶜ ⊆ (T k)ᶜ := compl_subset_compl.2 (hTm hψ.le_apply)
-    have h3 := h1 k _ ((hs.inter (measurableSet_lt measurable_const hw)).diff (hT k)) hk
-    have h4 := hsε k
+    refine ⟨ψ, hψ, k, fun j ↦ ?_⟩
+    have hw0m : MeasurableSet {x | w x = 0} := measurableSet_eq_fun hw measurable_const
+    have h3 := h1 j _ ((hw0m.union (hT k)).compl.inter hs) hk
+    have h4 := hsε j
     rw [eLpNorm_indicator_eq_eLpNorm_restrict hs.compl.nullMeasurableSet] at h4
-    set g := f (φ (ψ k))
     rw [eLpNorm_one_eq_lintegral_eNorm ((hf _).1).restrict] at h3 h4 ⊢
-    -- outside the carrier the functions vanish
-    have h5 : ∀ᵐ x ∂μ, w x = 0 → g x = 0 := by
-      filter_upwards [ef (φ (ψ k))] with x hx hx0
-      have h6 := hle (φ (ψ k)) x
-      rw [hx0, nonpos_iff_eq_zero, mul_eq_zero] at h6
-      change f (φ (ψ k)) x = 0
-      simpa [hx] using eNorm_eq_zero.1 (h6.resolve_left (ENNReal.coe_ne_zero.2 (hc _).ne'))
-    have h6 : ∫⁻ x in {x | 0 < w x}ᶜ, ‖g x‖ₑ ∂μ = 0 := by
-      refine (setLIntegral_congr_fun_ae (measurableSet_lt measurable_const hw).compl ?_).trans
-        lintegral_zero
-      filter_upwards [h5] with x hx hxw
-      simp [hx (by simpa using hxw)]
-    have hcov : (T (ψ k))ᶜ ⊆ ((s ∩ {x | 0 < w x}) \ T k ∪ sᶜ) ∪ {x | 0 < w x}ᶜ := fun x hx ↦ by
-      have := hsub hx
-      simp only [mem_union, Set.mem_sdiff, mem_inter_iff, mem_compl_iff] at this ⊢
+    -- where `w = 0` the functions vanish
+    have h5 : ∫⁻ x in {x | w x = 0}, ‖f (φ (ψ j)) x‖ₑ ∂μ = 0 :=
+      (setLIntegral_congr_fun_ae hw0m ((ef (φ (ψ j))).mono fun x hx hx0 ↦ by
+        simp [hx, hw0 _ x hx0])).trans lintegral_zero
+    have hcov : (T k)ᶜ ⊆ (({x | w x = 0} ∪ T k)ᶜ ∩ s ∪ sᶜ) ∪ {x | w x = 0} := fun x hx ↦ by
+      simp only [mem_union, mem_inter_iff, mem_compl_iff] at hx ⊢
       tauto
-    calc ∫⁻ x in (T (ψ k))ᶜ, ‖g x‖ₑ ∂μ ≤ ε / 2 + ε / 2 + 0 :=
+    calc ∫⁻ x in (T k)ᶜ, ‖f (φ (ψ j)) x‖ₑ ∂μ ≤ ε / 2 + ε / 2 + 0 :=
           (lintegral_mono_set hcov).trans ((lintegral_union_le _ _ _).trans
-            (add_le_add ((lintegral_union_le _ _ _).trans (add_le_add h3 h4)) h6.le))
+            (add_le_add ((lintegral_union_le _ _ _).trans (add_le_add h3 h4)) h5.le))
       _ = ε := by rw [add_zero, ENNReal.add_halves]
   refine unifTight_of_eventually ENNReal.one_ne_top hL fun ε hε ↦ ?_
   obtain ⟨k, hk⟩ := ht ε hε

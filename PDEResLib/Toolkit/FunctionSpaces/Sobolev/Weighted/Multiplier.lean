@@ -149,16 +149,6 @@ theorem HasWeakFTaylorSeriesUpTo.ae_weakIteratedFDeriv_eq_zero_of_isClosed
   rw [ae_restrict_iff' Ω.isOpen.measurableSet]
   filter_upwards [hU] with x hx hxΩ hxK using hx ⟨hxΩ, hxK⟩
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- **Derivatives of compactly supported functions are bounded**: for `ψ ∈ C^k(E)` with compact
-support there is `M` with `‖D^i ψ(x)‖ ≤ M` for all `i ≤ k` and all `x`. -/
-theorem exists_bound_iteratedFDeriv_of_hasCompactSupport {ψ : E → ℝ} (hψ : ContDiff ℝ k ψ)
-    (hψc : HasCompactSupport ψ) : ∃ M : ℝ, ∀ i ≤ k, ∀ x, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M := by
-  obtain ⟨M, hM⟩ := exists_bound_iteratedFDeriv (ψ := ψ) (k := k) (S := univ) fun i hi ↦
-    ((hψ.continuous_iteratedFDeriv (by exact_mod_cast hi)).bounded_above_of_compact_support
-      (hψc.iteratedFDeriv i)).imp fun C hC x _ ↦ hC x
-  exact ⟨M, fun i hi x ↦ hM i hi x (mem_univ x)⟩
-
 /-- **Compactly supported multipliers on `W^{k,p}(Ω, w)`**: for `ψ ∈ C^k(E)` with compact support
 and `f ∈ W^{k,p}(Ω, w; F)`, `ψ • f ∈ W^{k,p}(Ω, w; F)`. -/
 theorem MemWeightedWkp.contDiff_smul_of_hasCompactSupport {ψ : E → ℝ} (hψ : ContDiff ℝ k ψ)

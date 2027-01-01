@@ -43,38 +43,24 @@ set `K` containing the open set `U`, then `iteratedFDeriv ℝ k u` is bounded on
 theorem exists_norm_iteratedFDeriv_le_of_contDiffOn_of_isCompact {U K : Set E} (hU : IsOpen U)
     (hK : IsCompact K) (hUK : U ⊆ K) {u : E → F} {n : ℕ} (hu : ContDiffOn ℝ n u K) {k : ℕ}
     (hk : k ≤ n) : ∃ M : ℝ, ∀ x ∈ U, ‖iteratedFDeriv ℝ k u x‖ ≤ M := by
-  have key : ∀ x ∈ K, ∃ t ∈ 𝓝[K] x, ∃ M : ℝ, ∀ y ∈ t ∩ U, ‖iteratedFDeriv ℝ k u y‖ ≤ M := by
-    intro x hx
-    obtain ⟨w, hw, p, hp⟩ := contDiffWithinAt_nat.mp (hu x hx)
-    rw [insert_eq_of_mem hx] at hw
-    have hxw : x ∈ w := mem_of_mem_nhdsWithin hx hw
-    have hcont : ContinuousWithinAt (fun y ↦ p y k) w x :=
-      hp.cont k (by exact_mod_cast hk) x hxw
-    have hev : ∀ᶠ y in 𝓝[w] x, ‖p y k‖ < ‖p x k‖ + 1 :=
-      hcont.norm.eventually (gt_mem_nhds (lt_add_one _))
-    rw [eventually_nhdsWithin_iff] at hev
-    obtain ⟨V, hVsub, hVo, hxV⟩ := mem_nhds_iff.mp hev
-    obtain ⟨W, hWo, hxW, hWw⟩ := mem_nhdsWithin.mp hw
-    refine ⟨V ∩ W, mem_nhdsWithin_of_mem_nhds ((hVo.inter hWo).mem_nhds ⟨hxV, hxW⟩),
-      ‖p x k‖ + 1, fun y hy ↦ ?_⟩
-    have hyw : y ∈ w := hWw ⟨hy.1.2, hUK hy.2⟩
-    have hO : IsOpen (V ∩ W ∩ U) := (hVo.inter hWo).inter hU
-    have hOw : V ∩ W ∩ U ⊆ w := fun z hz ↦ hWw ⟨hz.1.2, hUK hz.2⟩
-    have heq : p y k = iteratedFDeriv ℝ k u y := by
-      rw [(hp.mono hOw).eq_iteratedFDerivWithin_of_uniqueDiffOn (by exact_mod_cast hk)
-        hO.uniqueDiffOn hy, iteratedFDerivWithin_of_isOpen k hO hy]
-    rw [← heq]
-    exact (hVsub hy.1.1 hyw).le
   obtain ⟨M, hM⟩ := hK.induction_on
-    (p := fun t ↦ ∃ M : ℝ, ∀ y ∈ t ∩ U, ‖iteratedFDeriv ℝ k u y‖ ≤ M)
-    ⟨0, fun y hy ↦ absurd hy.1 (notMem_empty y)⟩
-    (fun s t hst ⟨M, hM⟩ ↦ ⟨M, fun y hy ↦ hM y ⟨hst hy.1, hy.2⟩⟩)
-    (fun s t ⟨M₁, h₁⟩ ⟨M₂, h₂⟩ ↦ ⟨max M₁ M₂, fun y hy ↦ by
-      rcases hy.1 with h | h
-      · exact (h₁ y ⟨h, hy.2⟩).trans (le_max_left _ _)
-      · exact (h₂ y ⟨h, hy.2⟩).trans (le_max_right _ _)⟩)
-    key
-  exact ⟨M, fun x hx ↦ hM x ⟨hUK hx, hx⟩⟩
+    (p := fun t ↦ BddAbove ((fun y ↦ ‖iteratedFDeriv ℝ k u y‖) '' (t ∩ U))) (by simp)
+    (fun s t hst h ↦ h.mono (image_mono (inter_subset_inter_left U hst)))
+    (fun s t hs ht ↦ by rw [union_inter_distrib_right, image_union]; exact hs.union ht)
+    fun x hx ↦ by
+      obtain ⟨w, hw, p, hp⟩ := contDiffWithinAt_nat.mp (hu x hx)
+      rw [insert_eq_of_mem hx] at hw
+      have hev := (hp.cont k (by exact_mod_cast hk) x
+        (mem_of_mem_nhdsWithin hx hw)).norm.eventually_lt_const (lt_add_one _)
+      refine ⟨_, (eventually_eventually_nhdsWithin.2 hw).and (nhdsWithin_le_of_mem hw hev),
+        ‖p x k‖ + 1, forall_mem_image.2 fun y ⟨⟨hyw, hy⟩, hyU⟩ ↦ ?_⟩
+      have hyw : y ∈ interior w := mem_interior_iff_mem_nhds.2 <| by
+        rwa [nhdsWithin_eq_nhds.2 (mem_of_superset (hU.mem_nhds hyU) hUK)] at hyw
+      rw [← iteratedFDerivWithin_of_isOpen k isOpen_interior hyw,
+        ← (hp.mono interior_subset).eq_iteratedFDerivWithin_of_uniqueDiffOn (by exact_mod_cast hk)
+          isOpen_interior.uniqueDiffOn hyw]
+      exact hy.le
+  exact ⟨M, fun x hx ↦ hM (mem_image_of_mem _ ⟨hUK hx, hx⟩)⟩
 
 /-- **Derivatives of `u ∈ Cⁿ(Ū)` are bounded on `U`**: if `U` is open, `Ū` is compact and `u` is
 `Cⁿ` on `Ū`, then `iteratedFDeriv ℝ k u` is bounded on `U` for every `k ≤ n`. -/

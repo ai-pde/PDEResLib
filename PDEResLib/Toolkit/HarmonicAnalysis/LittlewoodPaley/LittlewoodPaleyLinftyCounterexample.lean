@@ -39,24 +39,10 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductS
 /-- A nonzero Schwartz function on a nontrivial space is nonzero at some nonzero point. -/
 theorem exists_ne_zero_apply_ne_zero [NormedSpace ℝ V] [Nontrivial V] (ψ : 𝓢(V, ℂ)) (hψ : ψ ≠ 0) :
     ∃ x : V, x ≠ 0 ∧ ψ x ≠ 0 := by
-  obtain ⟨x, hx⟩ : ∃ x, ψ x ≠ 0 := by
-    by_contra h
-    exact hψ (SchwartzMap.ext fun x ↦ by simpa using not_exists.mp h x)
-  by_cases hx0 : x = 0
-  · subst hx0
-    have hcont : ContinuousAt ψ 0 := ψ.continuous.continuousAt
-    obtain ⟨ε, hε, hball⟩ := Metric.continuousAt_iff.mp hcont ‖ψ 0‖ (norm_pos_iff.mpr hx)
-    obtain ⟨v, hv⟩ := exists_ne (0 : V)
-    have hvn : 0 < ‖v‖ := norm_pos_iff.mpr hv
-    refine ⟨(ε / 2 / ‖v‖) • v, smul_ne_zero (by positivity) hv, fun h0 ↦ ?_⟩
-    have hdist : dist ((ε / 2 / ‖v‖) • v) 0 < ε := by
-      rw [dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity),
-        div_mul_cancel₀ _ hvn.ne']
-      linarith
-    have := hball hdist
-    rw [h0, dist_zero_left] at this
-    exact lt_irrefl _ this
-  · exact ⟨x, hx0, hx⟩
+  by_contra! h
+  have := Module.punctured_nhds_neBot ℝ V 0
+  exact hψ (DFunLike.coe_injective (ψ.continuous.ext_on (dense_compl_singleton 0)
+    continuous_const fun x hx ↦ h x hx))
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- `‖w‖ − δ < ‖q‖` on `B(w, δ)`. -/
@@ -249,13 +235,9 @@ theorem proj_counterexample_zero {Q : Set V} (hQ : MeasurableSet Q) {L : ℕ}
       ∑' i : ℕ, ∫ y in dyadicCopy Q L i, dilatedKernel ψ k (-y) := by
   have hmeas : ∀ i, MeasurableSet (dyadicCopy Q L i) := measurableSet_dyadicCopy hQ L
   have hint : Integrable fun y ↦ dilatedKernel ψ k (-y) := (dilatedKernel ψ k).integrable.comp_neg
-  unfold proj counterexample
-  simp_rw [zero_sub]
-  have h : ∀ y, dilatedKernel ψ k (-y) * (⋃ j, dyadicCopy Q L j).indicator (fun _ ↦ (1 : ℂ)) y =
-      (⋃ j, dyadicCopy Q L j).indicator (fun y ↦ dilatedKernel ψ k (-y)) y := by
-    intro y
-    by_cases hy : y ∈ ⋃ j, dyadicCopy Q L j <;> simp [hy]
-  simp_rw [h]
+  have h (y) := (Set.indicator_mul_right (⋃ j, dyadicCopy Q L j)
+    (fun y ↦ dilatedKernel ψ k (-y)) (fun _ ↦ (1 : ℂ)) (i := y)).symm
+  simp only [proj, counterexample, zero_sub, h, mul_one]
   rw [integral_indicator (MeasurableSet.iUnion hmeas),
     integral_iUnion hmeas hdisj hint.integrableOn]
 
@@ -267,13 +249,11 @@ theorem setIntegral_dilatedKernel_dyadicCopy (ψ : 𝓢(V, ℂ)) (Q : Set V) (L 
   have hk0 : ((2 : ℝ) ^ k) ≠ 0 := two_zpow_ne_zero k
   simp_rw [dilatedKernel_apply, smul_neg]
   rw [integral_const_mul]
-  have hcv := Measure.setIntegral_comp_smul volume (fun z ↦ ψ (-z)) (dyadicCopy Q L i) hk0
-  rw [hcv, Complex.real_smul, ← mul_assoc, ← Complex.ofReal_mul, two_zpow_mul_abs_inv_pow,
-    Complex.ofReal_one, one_mul]
+  rw [Measure.setIntegral_comp_smul volume (fun z ↦ ψ (-z)) _ hk0, Complex.real_smul, ← mul_assoc,
+    ← Complex.ofReal_mul, two_zpow_mul_abs_inv_pow, Complex.ofReal_one, one_mul]
   unfold chunkIntegral dyadicCopy
   rw [smul_smul, ← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0)]
-  have hexp : k + -((L : ℤ) * i) = (L : ℤ) * ((j : ℤ) - i) := by rw [hk]; ring
-  rw [hexp]
+  rw [hk, ← sub_eq_add_neg, ← mul_sub]
 
 /-- `(1/2)^{Ln} ≤ 2 (1/2)^L (1/2)^n` for `L, n ≥ 1`. -/
 theorem half_pow_mul_le {L n : ℕ} (hL : 1 ≤ L) (hn : 1 ≤ n) :

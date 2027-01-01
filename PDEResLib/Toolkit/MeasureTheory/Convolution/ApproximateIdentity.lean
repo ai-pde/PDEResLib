@@ -20,7 +20,8 @@ possible. The `Lᵖ` theory of mollifiers (normed `ContDiffBump` kernels) in
   `‖(K ⋆ g)(· + h) - K ⋆ g‖_p ≤ ‖K(· + h) - K‖₁ ‖g‖_p`.
 * `PDEResLib.tendsto_eLpNorm_comp_sub_sub`: continuity of translations in `Lᵖ`, `p < ∞`.
 * `PDEResLib.eLpNorm_convolution_sub_le_lintegral`: for `∫ K = 1`,
-  `‖K ⋆ g - g‖_p ≤ ∫ ‖K t‖ ‖g(· - t) - g‖_p dμ(t)` (Minkowski's integral inequality).
+  `‖K ⋆ g - g‖_p ≤ ∫ ‖K t‖ ‖g(· - t) - g‖_p dμ(t)` (Minkowski's integral inequality); in `Lᵖ(ν)`
+  for a measure `ν ≪ μ`: `PDEResLib.eLpNorm_convolution_sub_le_lintegral_of_absolutelyContinuous`.
 * **Approximate identities**, `1 ≤ p < ∞`, `g ∈ Lᵖ`: `‖K i ⋆ g - g‖_p → 0`
   * `PDEResLib.tendsto_eLpNorm_convolution_sub`: integrable kernels of integral `1`, with
     uniformly bounded `L¹` norms and vanishing `L¹` mass outside every ball;
@@ -75,8 +76,7 @@ theorem eLpNorm_convolution_lsmul_le [SigmaFinite μ] [μ.IsAddLeftInvariant]
     rw [← ofReal_norm, ← ENNReal.ofReal_one]
     exact ENNReal.ofReal_le_ofReal ContinuousLinearMap.opNorm_lsmul_le
   rw [eLpNorm_one_eq_lintegral_eNorm hK]
-  calc _ ≤ 1 * ((∫⁻ t, ‖K t‖ₑ ∂μ) * eLpNorm g p μ) := by gcongr
-    _ = _ := one_mul _
+  exact mul_le_of_le_one_left' this
 
 /-- For `K ∈ L¹` and `g ∈ Lᵖ`, `1 ≤ p ≤ ∞`, the convolution integral `∫ K t • g (x - t) dμ(t)`
 exists for a.e. `x` (the case `r = 1`, `L = lsmul ℝ ℝ` of
@@ -213,35 +213,40 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarM
 theorem convolution_lsmul_sub_eq_integral (hK : Integrable K μ) (hK1 : ∫ t, K t ∂μ = 1) {x : E}
     (hx : ConvolutionExistsAt K g x lsm μ) :
     (K ⋆[lsm, μ] g) x - g x = ∫ t, K t • (g (x - t) - g x) ∂μ := by
-  have h3 : ∫ t, K t • g x ∂μ = g x := by rw [integral_smul_const, hK1, one_smul]
-  calc (K ⋆[lsm, μ] g) x - g x = (∫ t, K t • g (x - t) ∂μ) - ∫ t, K t • g x ∂μ := by
-        rw [h3]; rfl
-    _ = _ := by
-        have hx' : Integrable (fun t ↦ K t • g (x - t)) μ := hx
-        rw [← integral_sub hx' (hK.smul_const (g x))]
-        simp only [smul_sub]
+  have hx' : Integrable (fun t ↦ K t • g (x - t)) μ := hx
+  simp_rw [smul_sub]
+  rw [integral_sub hx' (hK.smul_const _), integral_smul_const, hK1, one_smul]
+  rfl
+
+/-- **Minkowski's bound for the approximation error**, in `Lᵖ(ν)` for a measure `ν ≪ μ`: for
+`k ∈ L¹(μ)` with `∫ k = 1` and `g ∈ Lʳ(μ)`, `1 ≤ p, r ≤ ∞`,
+`‖k ⋆ g - g‖_{Lᵖ(ν)} ≤ ∫ ‖k t‖ ‖g(· - t) - g‖_{Lᵖ(ν)} dμ(t)`. -/
+theorem eLpNorm_convolution_sub_le_lintegral_of_absolutelyContinuous {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {ν : Measure E} [SigmaFinite ν]
+    (hν : ν ≪ μ) {k : E → ℝ} (hk : Integrable k μ) (hk1 : ∫ t, k t ∂μ = 1) {g : E → F}
+    {p r : ℝ≥0∞} (hr : 1 ≤ r) (hg : MemLp g r μ) (hp : 1 ≤ p) :
+    eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g - g) p ν ≤
+      ∫⁻ t, ‖k t‖ₑ * eLpNorm (fun x ↦ g (x - t) - g x) p ν ∂μ := by
+  have hrepr : k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g - g =ᵐ[ν]
+      fun x ↦ ∫ t, k t • (g (x - t) - g x) ∂μ :=
+    hν.ae_le ((ae_convolutionExistsAt_lsmul hk hg hr).mono fun x hx ↦
+      convolution_lsmul_sub_eq_integral hk hk1 hx)
+  have hm : AEStronglyMeasurable (fun z : E × E ↦ k z.2 • (g (z.1 - z.2) - g z.1)) (μ.prod μ) := by
+    simp only [smul_sub]
+    exact (hk.1.convolution_integrand (ContinuousLinearMap.lsmul ℝ ℝ) hg.aestronglyMeasurable).sub
+      (hk.1.comp_snd.smul hg.aestronglyMeasurable.comp_fst)
+  rw [eLpNorm_congr_ae hrepr]
+  exact (MinkowskiIntegral.eLpNorm_integral_le_of_aestronglyMeasurable
+    (hm.mono_ac (hν.prod .rfl)) hp).trans_eq (lintegral_congr fun t ↦
+      eLpNorm_const_smul (k t) (fun x ↦ g (x - t) - g x) p ν)
 
 /-- **Minkowski's bound for the approximation error**: for `K ∈ L¹` with `∫ K = 1`, `g ∈ Lᵖ`,
 `1 ≤ p ≤ ∞`: `‖K ⋆ g - g‖_p ≤ ∫ ‖K t‖ ‖g(· - t) - g‖_p dμ(t)`. -/
 theorem eLpNorm_convolution_sub_le_lintegral (hK : Integrable K μ) (hK1 : ∫ t, K t ∂μ = 1)
     (hg : MemLp g p μ) (hp : 1 ≤ p) :
     eLpNorm (K ⋆[lsm, μ] g - g) p μ ≤
-      ∫⁻ t, ‖K t‖ₑ * eLpNorm (fun x ↦ g (x - t) - g x) p μ ∂μ := by
-  have hrepr : K ⋆[lsm, μ] g - g =ᵐ[μ] fun x ↦ ∫ t, K t • (g (x - t) - g x) ∂μ := by
-    filter_upwards [ae_convolutionExistsAt_lsmul hK hg hp] with x hx
-    exact convolution_lsmul_sub_eq_integral hK hK1 hx
-  have hFm : AEStronglyMeasurable (fun z : E × E ↦ K z.2 • (g (z.1 - z.2) - g z.1))
-      (μ.prod μ) := by
-    have h1 := hK.1.convolution_integrand lsm hg.aestronglyMeasurable
-    have h2 : AEStronglyMeasurable (fun z : E × E ↦ K z.2 • g z.1) (μ.prod μ) :=
-      hK.1.comp_snd.smul hg.aestronglyMeasurable.comp_fst
-    refine (h1.sub h2).congr (Eventually.of_forall fun z ↦ ?_)
-    simp [smul_sub]
-  rw [eLpNorm_congr_ae hrepr]
-  refine (MinkowskiIntegral.eLpNorm_integral_le_of_aestronglyMeasurable hFm hp).trans_eq ?_
-  refine lintegral_congr fun t ↦ ?_
-  rw [show (fun x ↦ K t • (g (x - t) - g x)) = K t • fun x ↦ g (x - t) - g x from rfl,
-    eLpNorm_const_smul]
+      ∫⁻ t, ‖K t‖ₑ * eLpNorm (fun x ↦ g (x - t) - g x) p μ ∂μ :=
+  eLpNorm_convolution_sub_le_lintegral_of_absolutelyContinuous .rfl hK hK1 hp hg hp
 
 /-- **Approximate identities in `Lᵖ`**, `1 ≤ p < ∞`: let `K i` be (eventually) integrable kernels
 with `∫ K i = 1`, uniformly bounded `L¹` norms `∫ ‖K i‖ ≤ C < ∞`, and vanishing mass outside every
@@ -335,14 +340,9 @@ omit [CompleteSpace G] in
 `∫ F(ε⁻¹ t) dμ(t) = εⁿ ∫ F dμ`, `n = dim E`. -/
 theorem lintegral_comp_inv_smul_of_pos (F : E → ℝ≥0∞) {ε : ℝ} (hε : 0 < ε) :
     ∫⁻ t, F (ε⁻¹ • t) ∂μ = ENNReal.ofReal (ε ^ Module.finrank ℝ E) * ∫⁻ u, F u ∂μ := by
-  have hε' : ε⁻¹ ≠ 0 := inv_ne_zero hε.ne'
-  have h := lintegral_map_equiv F (MeasurableEquiv.smul₀ ε⁻¹ hε' : E ≃ᵐ E) (μ := μ)
-  have hmap : Measure.map (MeasurableEquiv.smul₀ ε⁻¹ hε' : E ≃ᵐ E) μ =
-      ENNReal.ofReal |((ε⁻¹) ^ Module.finrank ℝ E)⁻¹| • μ := Measure.map_addHaar_smul μ hε'
-  rw [hmap, lintegral_smul_measure, inv_pow, inv_inv, abs_of_pos (by positivity)] at h
-  rw [smul_eq_mul] at h
-  rw [h]
-  rfl
+  refine (lintegral_map_equiv F (MeasurableEquiv.smul₀ ε⁻¹ (inv_ne_zero hε.ne'))).symm.trans ?_
+  rw [MeasurableEquiv.coe_smul₀, Measure.map_addHaar_smul μ (inv_ne_zero hε.ne'),
+    lintegral_smul_measure, inv_pow, inv_inv, abs_of_pos (by positivity), smul_eq_mul]
 
 omit [CompleteSpace G] in
 /-- The `L¹` mass of the dilation `K_ε = ε^{-n} K(ε⁻¹ ·)` outside the ball of radius `δ` equals the

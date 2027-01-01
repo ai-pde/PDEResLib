@@ -102,6 +102,15 @@ theorem eLpNorm_rpow_toReal_eq_lintegral {α ε : Type*} [MeasurableSpace α] [N
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hf, ← ENNReal.rpow_mul,
     one_div_mul_cancel (ENNReal.toReal_pos hp0 hp).ne', ENNReal.rpow_one]
 
+/-- `∫ ‖f‖^q dν` as the real part of the lower Lebesgue integral, for an a.e. strongly measurable
+`f` and `q ≥ 0`. -/
+theorem integral_norm_rpow_eq_toReal_lintegral_enorm {α G : Type*} [MeasurableSpace α]
+    [NormedAddCommGroup G] {ν : Measure α} {f : α → G} (hf : AEStronglyMeasurable f ν) {q : ℝ}
+    (hq : 0 ≤ q) : ∫ x, ‖f x‖ ^ q ∂ν = (∫⁻ x, ‖f x‖ₑ ^ q ∂ν).toReal := by
+  rw [← integral_toReal (hf.eNorm.pow_const q)
+    (ae_of_all _ fun x ↦ ENNReal.rpow_lt_top_of_nonneg hq eNorm_ne_top)]
+  simp only [← ENNReal.toReal_rpow, toReal_eNorm]
+
 /-- `‖f‖_{Lᵖ} ≤ K` iff `∫ ‖f‖ᵖ ≤ Kᵖ`, for `0 < p < ∞`. -/
 theorem eLpNorm_le_iff_lintegral_rpow_le {α F : Type*} [MeasurableSpace α]
     [NormedAddCommGroup F] {ν : Measure α} {f : α → F} (hf : AEStronglyMeasurable f ν)
@@ -158,31 +167,15 @@ theorem eLpNorm_restrict_iUnion_le {α G : Type*} [MeasurableSpace α] [NormedAd
     (hA : ∀ k, MeasurableSet (A k)) (hmono : Monotone A) {g : α → G} {C : ℝ≥0∞}
     (h : ∀ k, eLpNorm g p (ν.restrict (A k)) ≤ C) :
     eLpNorm g p (ν.restrict (⋃ k, A k)) ≤ C := by
-  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  set w : α → ℝ≥0∞ := fun x ↦ ‖g x‖ₑ ^ p.toReal
-  -- `C = ∞` is trivial; otherwise `g` is measurable on each piece, hence on the union
   rcases eq_or_ne C ∞ with rfl | hC
   · exact le_top
-  have hgm : AEStronglyMeasurable g (ν.restrict (⋃ k, A k)) :=
-    aestronglyMeasurable_iUnion_iff.2 fun k ↦ by
-      by_contra hk
-      have := h k
-      rw [eLpNorm_of_not_aestronglyMeasurable hk] at this
-      exact hC (top_le_iff.1 this)
-  have hS : ∀ S, MeasurableSet S → S ⊆ ⋃ k, A k →
-      eLpNorm g p (ν.restrict S) = (ν.withDensity w S) ^ (1 / p.toReal) := by
-    intro S hS hSA
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hgm.mono_set hSA), withDensity_apply _ hS]
-  rw [hS _ (MeasurableSet.iUnion hA) subset_rfl, hmono.measure_iUnion]
-  have hk : ∀ k, ν.withDensity w (A k) ≤ C ^ p.toReal := fun k ↦ by
-    have := h k
-    rw [hS _ (hA k) (subset_iUnion A k)] at this
-    calc ν.withDensity w (A k) = ((ν.withDensity w (A k)) ^ (1 / p.toReal)) ^ p.toReal := by
-          rw [← ENNReal.rpow_mul, one_div_mul_cancel hq.ne', ENNReal.rpow_one]
-      _ ≤ C ^ p.toReal := ENNReal.rpow_le_rpow this hq.le
-  calc (⨆ k, ν.withDensity w (A k)) ^ (1 / p.toReal) ≤ (C ^ p.toReal) ^ (1 / p.toReal) :=
-        ENNReal.rpow_le_rpow (iSup_le hk) (by positivity)
-    _ = C := by rw [← ENNReal.rpow_mul, mul_one_div_cancel hq.ne', ENNReal.rpow_one]
+  have hg (k : ℕ) : AEStronglyMeasurable g (ν.restrict (A k)) := by
+    by_contra hk
+    exact hC (top_le_iff.1 ((eLpNorm_of_not_aestronglyMeasurable hk).ge.trans (h k)))
+  rw [eLpNorm_le_iff_lintegral_rpow_le (aestronglyMeasurable_iUnion_iff.2 hg) hp0 hp,
+    ← withDensity_apply _ (.iUnion hA), hmono.measure_iUnion]
+  exact iSup_le fun k ↦ (withDensity_apply _ (hA k)).trans_le
+    ((eLpNorm_le_iff_lintegral_rpow_le (hg k) hp0 hp).1 (h k))
 
 /-- Convergence in the Lᵖ norm implies convergence of the extended norms. -/
 theorem tendsto_eLpNorm_of_tendsto_eLpNorm_sub
@@ -198,12 +191,9 @@ theorem tendsto_eLpNorm_of_tendsto_eLpNorm_sub
       (𝓝 (eLpNorm g p ν)) := by
     simpa using ENNReal.Tendsto.sub (tendsto_const_nhds (x := eLpNorm g p ν)) hlim
       (Or.inl hg.eLpNorm_ne_top)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hl hu (fun i ↦ ?_) fun i ↦ ?_
-  · rw [tsub_le_iff_right, ← eLpNorm_congr_ae (ae_of_all ν (fun x ↦
-      show (F i - (F i - g)) x = g x by simp))]
-    exact eLpNorm_sub_le Fact.out
-  · rw [← eLpNorm_congr_ae (ae_of_all ν (fun x ↦ show (F i - g + g) x = F i x by simp))]
-    exact eLpNorm_add_le Fact.out
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hl hu (fun i ↦ tsub_le_iff_right.2 ?_) fun i ↦ ?_
+  · simpa using eLpNorm_sub_le (f := F i) (g := F i - g) (μ := ν) (p := p) Fact.out
+  · simpa using eLpNorm_add_le (f := F i - g) (g := g) (μ := ν) (p := p) Fact.out
 
 /-- **Bounds pass to limits in `Lᵖ`**: let `fₙ → g` in `Lᵖ(ν)`, `p ≠ 0`, and let `ν' ≪ ν`. If
 `‖fₙ‖_{L^q(ν')} ≤ Bₙ` and `Bₙ → b`, then `‖g‖_{L^q(ν')} ≤ b` (Fatou along an a.e. convergent
@@ -230,32 +220,22 @@ theorem eLpNorm_restrict_union_le (S T : Set α) (f : α → F) {q : ℝ≥0∞}
     eLpNorm f q (ν.restrict (S ∪ T)) ≤
       eLpNorm f q (ν.restrict S) +
         eLpNorm f q (ν.restrict T) := by
-  by_cases hS : AEStronglyMeasurable f (ν.restrict S)
-  swap
-  · rw [eLpNorm_of_not_aestronglyMeasurable hS, top_add]
-    exact le_top
-  by_cases hT : AEStronglyMeasurable f (ν.restrict T)
-  swap
-  · rw [eLpNorm_of_not_aestronglyMeasurable hT, add_top]
-    exact le_top
-  have hST := aestronglyMeasurable_union_iff.2 ⟨hS, hT⟩
+  refine (eLpNorm_mono_measure f (Measure.restrict_union_le S T)).trans ?_
+  by_cases hS : AEStronglyMeasurable f (ν.restrict S); swap
+  · simp [eLpNorm_of_not_aestronglyMeasurable hS]
+  by_cases hT : AEStronglyMeasurable f (ν.restrict T); swap
+  · simp [eLpNorm_of_not_aestronglyMeasurable hT]
+  have hST := hS.add_measure hT
   rcases eq_or_ne q ⊤ with rfl | hqt
-  · rw [eLpNorm_exponent_top hST, eLpNorm_exponent_top hS, eLpNorm_exponent_top hT]
-    refine eLpNormEssSup_le_of_ae_eNorm_bound ((ae_restrict_union_iff _ _ _).2 ⟨?_, ?_⟩)
-    · filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := ν.restrict S)] with x hx
-      exact hx.trans le_self_add
-    · filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := ν.restrict T)] with x hx
-      exact hx.trans le_add_self
+  · rw [eLpNorm_exponent_top hST, eLpNorm_exponent_top hS, eLpNorm_exponent_top hT,
+      eLpNormEssSup_add_measure]
+    exact max_le le_self_add le_add_self
   have hq0 : q ≠ 0 := (zero_lt_one.trans_le hq).ne'
   have hQ : 1 ≤ q.toReal := by simpa using ENNReal.toReal_mono hqt hq
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt hST,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt hST, lintegral_add_measure,
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt hS,
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt hT]
-  calc (∫⁻ x in S ∪ T, ‖f x‖ₑ ^ q.toReal ∂ν) ^ (1 / q.toReal)
-      ≤ (∫⁻ x in S, ‖f x‖ₑ ^ q.toReal ∂ν + ∫⁻ x in T, ‖f x‖ₑ ^ q.toReal ∂ν) ^ (1 / q.toReal) :=
-        ENNReal.rpow_le_rpow (lintegral_union_le _ _ _) (by positivity)
-    _ ≤ _ := ENNReal.rpow_add_le_add_rpow _ _ (by positivity)
-        ((div_le_one (by linarith)).2 hQ)
+  exact ENNReal.rpow_add_le_add_rpow _ _ (by positivity) ((div_le_one (by linarith)).2 hQ)
 
 /-- `‖f‖_{L^q(A)} ≤ ∑ᵢ ‖f‖_{L^q(Bᵢ)}` if `A ⊆ ⋃ᵢ Bᵢ` (a finite union), `1 ≤ q`. -/
 theorem eLpNorm_restrict_le_sum {ι : Type*} (s : Finset ι) {A : Set α} (B : ι → Set α)
@@ -284,6 +264,13 @@ section Dominated
 variable {α : Type*} [MeasurableSpace α] {ν : Measure α} {G : Type*} [NormedAddCommGroup G]
   {p : ℝ≥0∞}
 
+/-- `a i ^ q → 0` implies `a i → 0` in `[0, ∞]`, for `q > 0`. -/
+theorem _root_.ENNReal.tendsto_zero_of_tendsto_rpow {ι : Type*} {l : Filter ι} {a : ι → ℝ≥0∞}
+    {q : ℝ} (hq : 0 < q) (h : Tendsto (fun i ↦ a i ^ q) l (𝓝 0)) : Tendsto a l (𝓝 0) := by
+  have := (ENNReal.continuous_rpow_const (y := q⁻¹)).tendsto 0 |>.comp h
+  simpa [Function.comp_def, ENNReal.rpow_rpow_inv hq.ne',
+    ENNReal.zero_rpow_of_pos (inv_pos.2 hq)] using this
+
 /-- **Dominated convergence in `Lᵖ`**, `p < ∞`: if `f i → 0` a.e. along a countably generated
 filter and `‖f i‖ ≤ g` a.e. with `g ∈ Lᵖ`, then `‖f i‖_{Lᵖ} → 0`. -/
 theorem tendsto_eLpNorm_zero_of_dominated {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
@@ -294,21 +281,15 @@ theorem tendsto_eLpNorm_zero_of_dominated {ι : Type*} {l : Filter ι} [l.IsCoun
   rcases eq_or_ne p 0 with rfl | hp0
   · exact tendsto_const_nhds.congr fun i ↦ (eLpNorm_exponent_zero (hf i)).symm
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  have key : Tendsto (fun i ↦ ∫⁻ x, ‖f i x‖ₑ ^ p.toReal ∂ν) l (𝓝 (∫⁻ _, 0 ∂ν)) := by
-    refine tendsto_lintegral_filter_of_dominated_convergence' (fun x ↦ ‖g x‖ₑ ^ p.toReal)
-      (Eventually.of_forall fun i ↦ (hf i).eNorm.pow_const _)
-      (Eventually.of_forall fun i ↦ (hfg i).mono fun x hx ↦ ?_)
-      (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp hg.eLpNorm_lt_top).ne
-      (hlim.mono fun x hx ↦ ?_)
-    · refine ENNReal.rpow_le_rpow ?_ hq.le
-      exact eNorm_le_iff_norm_le.2 (hx.trans (le_abs_self _))
-    · have := (hx.eNorm.ennrpow_const p.toReal)
-      rwa [eNorm_zero, ENNReal.zero_rpow_of_pos hq] at this
-  rw [lintegral_zero] at key
-  have := (ENNReal.continuous_rpow_const (y := 1 / p.toReal)).tendsto 0 |>.comp key
-  rw [ENNReal.zero_rpow_of_pos (by positivity)] at this
-  refine this.congr fun i ↦ ?_
-  simp [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hf i)]
+  refine ENNReal.tendsto_zero_of_tendsto_rpow hq ?_
+  simp_rw [eLpNorm_rpow_toReal_eq_lintegral hp0 hp (hf _)]
+  rw [← lintegral_zero (μ := ν)]
+  refine tendsto_lintegral_filter_of_dominated_convergence' (fun x ↦ ‖g x‖ₑ ^ p.toReal)
+    (.of_forall fun i ↦ (hf i).eNorm.pow_const _) (.of_forall fun i ↦ (hfg i).mono fun x hx ↦ ?_)
+    (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp hg.eLpNorm_lt_top).ne
+    (hlim.mono fun x hx ↦ ?_)
+  · exact ENNReal.rpow_le_rpow (eNorm_le_iff_norm_le.2 (hx.trans (le_abs_self _))) hq.le
+  · simpa [ENNReal.zero_rpow_of_pos hq] using hx.eNorm.ennrpow_const p.toReal
 
 /-- **Tails in `Lᵖ` vanish**, `p < ∞`: if `g ∈ Lᵖ` and almost every point eventually leaves the
 measurable sets `A i`, along a countably generated filter, then `‖1_{A i} g‖_{Lᵖ} → 0`. -/
@@ -321,12 +302,17 @@ theorem tendsto_eLpNorm_indicator_zero {ι : Type*} {l : Filter ι} [l.IsCountab
     (h.mono fun _ hx ↦ tendsto_const_nhds.congr'
       (hx.mono fun _ hi ↦ (indicator_of_notMem hi g).symm))
 
-/-- `a i ^ q → 0` implies `a i → 0` in `[0, ∞]`, for `q > 0`. -/
-theorem _root_.ENNReal.tendsto_zero_of_tendsto_rpow {ι : Type*} {l : Filter ι} {a : ι → ℝ≥0∞}
-    {q : ℝ} (hq : 0 < q) (h : Tendsto (fun i ↦ a i ^ q) l (𝓝 0)) : Tendsto a l (𝓝 0) := by
-  have := (ENNReal.continuous_rpow_const (y := q⁻¹)).tendsto 0 |>.comp h
-  simpa [Function.comp_def, ENNReal.rpow_rpow_inv hq.ne',
-    ENNReal.zero_rpow_of_pos (inv_pos.2 hq)] using this
+/-- If `‖fᵢ‖ ≤ δ` a.e. eventually for every `δ > 0`, and `ν` is finite, then `‖fᵢ‖_{Lᵖ(ν)} → 0`. -/
+theorem tendsto_eLpNorm_zero_of_forall_eventually_norm_le [IsFiniteMeasure ν] {ι : Type*}
+    {l : Filter ι} {f : ι → α → G} (hf : ∀ i, AEStronglyMeasurable (f i) ν)
+    (h : ∀ δ : ℝ, 0 < δ → ∀ᶠ i in l, ∀ᵐ x ∂ν, ‖f i x‖ ≤ δ) :
+    Tendsto (fun i ↦ eLpNorm (f i) p ν) l (𝓝 0) := by
+  refine ENNReal.tendsto_nhds_zero.2 fun ε hε ↦ ?_
+  have hν : ν univ ^ p.toReal⁻¹ ≠ ⊤ := by finiteness
+  obtain ⟨δ, hδ, hδε⟩ := ENNReal.exists_nnreal_pos_mul_lt hν hε.ne'
+  filter_upwards [h δ hδ] with i hi
+  rw [mul_comm, ← ENNReal.ofReal_coe_nnreal] at hδε
+  exact (eLpNorm_le_of_ae_bound (hf i) hi).trans hδε.le
 
 /-- Uniform convergence of functions vanishing off a common compact set implies convergence in
 `Lᵖ`, `p < ∞`. -/
@@ -365,25 +351,8 @@ theorem eLpNorm_le_of_norm_le_of_support_subset {ν : Measure α} {f : α → ε
     (hf : AEStronglyMeasurable f ν) {K : Set α}
     (hK : support f ⊆ K) {C : ℝ} (hC : ∀ᵐ x ∂ν, ‖f x‖ ≤ C) (p : ℝ≥0∞) :
     eLpNorm f p ν ≤ ν K ^ p.toReal⁻¹ * ENNReal.ofReal C := by
-  rcases eq_or_ne p 0 with rfl | hp0
-  · simp [eLpNorm_exponent_zero hf]
-  rcases eq_or_ne p ∞ with rfl | hp
-  · simpa [eLpNorm_exponent_top hf] using eLpNormEssSup_le_of_ae_bound hC
-  have hq := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hf, one_div]
-  have hsupp : support (fun x ↦ ‖f x‖ₑ ^ p.toReal) ⊆ K := by
-    intro x hx
-    apply hK
-    contrapose hx
-    simp [notMem_support.mp hx, ENNReal.zero_rpow_of_pos hq]
-  rw [← setLIntegral_eq_of_support_subset hsupp]
-  calc
-    _ ≤ (∫⁻ _ in K, ENNReal.ofReal C ^ p.toReal ∂ν) ^ p.toReal⁻¹ :=
-      ENNReal.rpow_le_rpow (lintegral_mono_ae ((ae_restrict_of_ae hC).mono fun x hx ↦ by
-        simpa using ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hx) hq.le)) (by positivity)
-    _ = _ := by
-      rw [lintegral_const, Measure.restrict_apply_univ, ENNReal.mul_rpow_of_nonneg _ _
-        (by positivity), ← ENNReal.rpow_mul, mul_inv_cancel₀ hq.ne', ENNReal.rpow_one, mul_comm]
+  rw [← eLpNorm_restrict_eq_of_support_subset hf hK]
+  simpa using eLpNorm_le_of_ae_bound (p := p) (hf.restrict (s := K)) (ae_restrict_of_ae hC)
 
 /-- **Superadditivity of `‖f‖ᵖ` over pieces**: for finitely many a.e.-disjoint null-measurable
 `S i ⊆ T` and `0 < p < ∞`, `∑ᵢ ‖f‖_{Lᵖ(S i)}ᵖ ≤ ‖f‖_{Lᵖ(T)}ᵖ`. -/
@@ -556,25 +525,18 @@ theorem eLpNorm_le_ofReal_mul_sum_of_ae_norm_le {α ι : Type*} [MeasurableSpace
 `∑ₖ 1_{(τ2ᵏ, τ2ᵏ⁺¹)}(t) c ≤ c`. -/
 theorem tsum_indicator_dyadic_le {τ : ℝ} (hτ : 0 ≤ τ) (t : ℝ) (c : ℝ≥0∞) :
     ∑' k : ℕ, {s : ℝ | τ * 2 ^ k < s ∧ s < 2 * (τ * 2 ^ k)}.indicator (fun _ ↦ c) t ≤ c := by
+  have key {i j : ℕ} (hij : i < j) (h : t < 2 * (τ * 2 ^ i)) : ¬τ * 2 ^ j < t := by
+    have := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (one_le_two (α := ℝ)) hij) hτ
+    rw [pow_succ] at this
+    linarith
   by_cases h : ∃ k : ℕ, τ * 2 ^ k < t ∧ t < 2 * (τ * 2 ^ k)
   · obtain ⟨k, hk⟩ := h
-    rw [tsum_eq_single k fun j hj ↦ ?_]
+    rw [tsum_eq_single k fun j hj ↦ indicator_of_notMem (fun hjt ↦ ?_) _]
     · simp [indicator, hk]
-    simp only [indicator_apply_eq_zero, mem_ofPred_eq]
-    rintro ⟨h1, h2⟩
-    rcases lt_or_gt_of_ne hj with hjk | hjk
-    · have : τ * 2 ^ (j + 1) ≤ τ * 2 ^ k :=
-        mul_le_mul_of_nonneg_left (pow_le_pow_right₀ one_le_two hjk) hτ
-      rw [pow_succ] at this
-      linarith
-    · have : τ * 2 ^ (k + 1) ≤ τ * 2 ^ j :=
-        mul_le_mul_of_nonneg_left (pow_le_pow_right₀ one_le_two hjk) hτ
-      rw [pow_succ] at this
-      linarith
-  · push Not at h
-    refine (tsum_eq_zero_iff.2 fun k ↦ ?_).trans_le bot_le
-    simp only [indicator_apply_eq_zero, mem_ofPred_eq]
-    exact fun h' ↦ absurd h'.2 (not_lt.2 (h k h'.1))
+    · rcases lt_or_gt_of_ne hj with hjk | hjk
+      exacts [key hjk hjt.2 hk.1, key hjk hk.2 hjt.1]
+  · exact (tsum_eq_zero_iff.2 fun k ↦ indicator_of_notMem (fun hk ↦ h ⟨k, hk⟩) _).trans_le
+      bot_le
 
 /-! ### Pairings against a fixed function -/
 

@@ -82,13 +82,8 @@ theorem HasWeakLineDeriv.convolution_fderiv_apply_eq {f g : E → F} {v : E}
     HasCompactSupport.intro (isCompact_closedBall x r) fun y hy ↦
       notMem_support.1 fun h ↦ hy (hψs h),
     (closure_minimal hψs isClosed_closedBall).trans hx⟩
-  have hd : ∀ y, fderiv ℝ ψ y v = -fderiv ℝ k (x - y) v := fun y ↦ by
-    have : HasFDerivAt (fun y ↦ k (x - y))
-        ((fderiv ℝ k (x - y)).comp (-ContinuousLinearMap.id ℝ E)) y :=
-      ((hk.differentiable (by simp)).differentiableAt.hasFDerivAt).comp y
-        ((hasFDerivAt_id y).const_sub x)
-    change fderiv ℝ (fun y ↦ k (x - y)) y v = _
-    simp [this.fderiv]
+  have hd : ∀ y, fderiv ℝ ψ y v = -fderiv ℝ k (x - y) v := fun y ↦
+    congr($((hk.differentiable (by simp) (x - y)).hasFDerivAt.comp_const_sub.fderiv) v)
   have h1 := h.integral_fderiv_smul_eq ψ
   simp only [hd, neg_smul, integral_neg, neg_inj] at h1
   rw [convolution_eq_swap, convolution_eq_swap]

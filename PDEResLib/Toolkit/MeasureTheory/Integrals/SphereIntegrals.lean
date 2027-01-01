@@ -193,12 +193,7 @@ theorem integral_toSphere_smul_sub_inner_smul_eq_zero {e : E} (he : ‖e‖ = 1)
       rw [hRe, hR]
       module
   simp only [hneg, integral_neg] at h
-  set I := ∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ • ((σ : E) - ⟪e, σ⟫ • e) ∂(volume : Measure E).toSphere
-  have h2 : (2 : ℝ) • I = 0 := by
-    rw [two_smul]
-    nth_rw 1 [← h]
-    exact neg_add_cancel I
-  exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
+  linear_combination (norm := module) (-(1 / 2 : ℝ)) • h
 
 /-- **Azimuthal symmetry**: for a unit vector `e` and `F(⟪e, ·⟫)` integrable on the sphere,
 `∫ F(⟪e, σ⟫) σ dσ = (∫ F(⟪e, σ⟫) ⟪e, σ⟫ dσ) e`. -/
@@ -234,20 +229,13 @@ theorem integral_toSphere_smul_sub_eq {e : E} (he : ‖e‖ = 1) {F : ℝ → �
       (volume : Measure E).toSphere := by
     simp only [← hin]
     exact (hF.inner_const e).smul_const e
-  have hsplit : ∀ σ : E, F ⟪e, σ⟫ • (e - σ) =
-      (F ⟪e, σ⟫ * (1 - ⟪e, σ⟫)) • e - F ⟪e, σ⟫ • (σ - ⟪e, σ⟫ • e) := fun σ ↦ by
+  have h := integral_toSphere_smul_sub_inner_smul_eq_zero he F
+  have hsplit : ∀ σ : E, F ⟪e, σ⟫ • (σ - ⟪e, σ⟫ • e) =
+      (F ⟪e, σ⟫ * (1 - ⟪e, σ⟫)) • e - F ⟪e, σ⟫ • (e - σ) := fun σ ↦ by
     module
-  have h2 : Integrable (fun σ : sphere (0 : E) 1 ↦ F ⟪e, σ⟫ • ((σ : E) - ⟪e, σ⟫ • e))
-      (volume : Measure E).toSphere := by
-    have h : (fun σ : sphere (0 : E) 1 ↦ F ⟪e, σ⟫ • ((σ : E) - ⟪e, σ⟫ • e)) =
-        fun σ : sphere (0 : E) 1 ↦ (F ⟪e, (σ : E)⟫ * (1 - ⟪e, (σ : E)⟫)) • e -
-          F ⟪e, (σ : E)⟫ • (e - σ) := funext fun σ ↦ by
-      module
-    rw [h]
-    exact h1.sub hF
-  simp only [hsplit]
-  rw [integral_sub h1 h2, integral_toSphere_smul_sub_inner_smul_eq_zero he, sub_zero,
-    integral_smul_const]
+  simp only [hsplit] at h
+  rw [integral_sub h1 hF, integral_smul_const, sub_eq_zero] at h
+  exact h.symm
 
 /-! ### Exchanging the direction of `u` and the sphere variable -/
 

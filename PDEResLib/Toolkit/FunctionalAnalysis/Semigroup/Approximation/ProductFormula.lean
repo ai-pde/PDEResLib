@@ -14,7 +14,6 @@ for `x ∈ D`. Then `F (t/n) ^ n → T t` strongly, uniformly for `t` in compact
 
 * `C0Semigroup.norm_exp_smul_sub_one_apply_sub_pow_apply_le`: **Chernoff's lemma**: if `‖Lᵏ‖ ≤ M`
   for all `k`, then `‖exp (n (L − 1)) x − Lⁿ x‖ ≤ √n M ‖L x − x‖`;
-* `C0Semigroup.norm_exp_smul_sub_one_le`: under the same bound, `‖exp (s (L − 1))‖ ≤ M` for `s ≥ 0`;
 * `C0Semigroup.tendstoUniformlyOn_pow_of_hasCore`: **Chernoff's product formula**;
 * `C0Semigroup.tendstoUniformlyOn_mul_pow_of_hasCore`: **Trotter's product formula**, under the
   stability condition `‖(S h U h) ^ n‖ ≤ M e^{ωnh}`;
@@ -116,40 +115,18 @@ section ChernoffLemma
 variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X] [NormedSpace ℝ X]
   [IsScalarTower ℝ 𝕜 X] [CompleteSpace X]
 
-omit [NormedAddCommGroup X] [NormedSpace 𝕜 X] [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X]
-  [CompleteSpace X] in
-/-- `exp (r : 𝕜) = e^r` for real `r`. -/
-private theorem exp_ofReal (r : ℝ) : NormedSpace.exp ((r : ℝ) : 𝕜) = ((Real.exp r : ℝ) : 𝕜) := by
-  have h := NormedSpace.algebraMap_exp_comm (𝕂 := ℝ) (𝔸 := 𝕜) r
-  simpa [RCLike.algebraMap_eq_ofReal, Real.exp_eq_exp_ℝ] using h.symm
-
 /-- `exp (a (L − 1)) x = ∑ₖ p_k(a) Lᵏ x`, with the Poisson weights `p_k(a) = e^{-a} aᵏ / k!`. -/
 theorem hasSum_poissonWeight_smul_pow_apply (L : X →L[𝕜] X) (a : ℝ) (x : X) :
     HasSum (fun k : ℕ ↦ poissonWeight a k • (L ^ k) x)
       (NormedSpace.exp ((a : 𝕜) • (L - 1)) x) := by
-  have hsplit : (a : 𝕜) • (L - 1) = (a : 𝕜) • L + algebraMap 𝕜 (X →L[𝕜] X) (-(a : 𝕜)) := by
-    rw [Algebra.algebraMap_eq_smul_one, smul_sub, neg_smul, sub_eq_add_neg]
-  have hexp : NormedSpace.exp ((a : 𝕜) • (L - 1)) =
-      NormedSpace.exp ((a : 𝕜) • L) * algebraMap 𝕜 (X →L[𝕜] X) ((Real.exp (-a) : ℝ) : 𝕜) := by
-    have hb : ∀ y : X →L[𝕜] X, y ∈ Metric.eball (0 : X →L[𝕜] X)
-        (NormedSpace.expSeries 𝕜 (X →L[𝕜] X)).radius := fun y ↦ by
-      rw [NormedSpace.expSeries_radius_eq_top]; exact Metric.mem_eball.2 (edist_lt_top _ _)
-    rw [hsplit, NormedSpace.exp_add_of_commute_of_mem_ball
-      (Algebra.commute_algebraMap_right _ _) (hb _) (hb _),
-      ← NormedSpace.algebraMap_exp_comm, ← RCLike.ofReal_neg, exp_ofReal]
-  have hs := (NormedSpace.exp_series_hasSum_exp' (𝕂 := 𝕜) ((a : 𝕜) • L)).mapL
-    (ContinuousLinearMap.apply 𝕜 X (((Real.exp (-a) : ℝ) : 𝕜) • x))
-  rw [hexp]
-  convert hs using 1
-  all_goals try rfl
-  · funext k
-    rw [RCLike.real_smul_eq_coe_smul (K := 𝕜)]
-    simp only [ContinuousLinearMap.apply_apply, smul_pow, smul_apply,
-      map_smul, smul_smul]
-    congr 1
-    simp only [poissonWeight]
-    push_cast
-    ring
+  have hs := ((NormedSpace.exp_series_hasSum_exp' (𝕂 := 𝕜) ((a : 𝕜) • L)).const_smul
+    ((Real.exp (-a) : ℝ) : 𝕜)).mapL (ContinuousLinearMap.apply 𝕜 X x)
+  rw [← exp_smul_sub_one] at hs
+  refine hs.congr_fun fun k ↦ ?_
+  rw [RCLike.real_smul_eq_coe_smul (K := 𝕜), ContinuousLinearMap.apply_apply, smul_pow,
+    smul_apply, smul_apply, smul_apply, smul_smul, smul_smul, poissonWeight]
+  push_cast
+  ring_nf
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
 /-- Telescoping: `‖Lᵏ x − Lⁿ x‖ ≤ M |k − n| ‖L x − x‖` when all powers of `L` are bounded by `M`. -/
@@ -203,15 +180,6 @@ theorem norm_exp_smul_sub_one_apply_sub_pow_apply_le {L : X →L[𝕜] X} {M : �
     simp only [c]
     field_simp
 
-/-- If `‖Lᵏ‖ ≤ M` for all `k`, then `‖exp (s (L − 1))‖ ≤ M` for `s ≥ 0`. -/
-theorem norm_exp_smul_sub_one_le {L : X →L[𝕜] X} {M : ℝ} (hL : ∀ k, ‖L ^ k‖ ≤ M) {s : ℝ}
-    (hs : 0 ≤ s) : ‖NormedSpace.exp ((s : 𝕜) • (L - 1))‖ ≤ M := by
-  refine ContinuousLinearMap.opNorm_le_bound _ ((norm_nonneg _).trans (hL 0)) fun x ↦ ?_
-  refine ((hasSum_poissonWeight_smul_pow_apply L s x).norm_le_of_bounded
-    ((hasSum_poissonWeight s).mul_right (M * ‖x‖)) fun k ↦ ?_).trans (by rw [one_mul])
-  rw [norm_smul, Real.norm_of_nonneg (poissonWeight_nonneg hs k)]
-  exact mul_le_mul_of_nonneg_left ((L ^ k).le_of_opNorm_le (hL k) x) (poissonWeight_nonneg hs k)
-
 end ChernoffLemma
 
 /-! ### Chernoff's product formula -/
@@ -233,6 +201,7 @@ private theorem ofBounded_chernoffGenerator_apply (G : ℝ → X →L[𝕜] X) (
       NormedSpace.exp (((t * (max h 0)⁻¹ : ℝ) : 𝕜) • (G (max h 0) - 1)) := by
   rw [ofBounded_apply, chernoffGenerator, smul_smul, RCLike.ofReal_mul]
 
+omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
 /-- The semigroups `exp (t C_h)` are bounded by `M`, uniformly in `h`. -/
 private theorem isBound_ofBounded_chernoffGenerator {G : ℝ → X →L[𝕜] X} {M : ℝ}
     (hG : ∀ h, 0 ≤ h → ∀ n : ℕ, ‖G h ^ n‖ ≤ M) (h : ℝ) :

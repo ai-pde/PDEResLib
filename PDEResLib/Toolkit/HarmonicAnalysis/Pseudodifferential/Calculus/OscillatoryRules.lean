@@ -79,14 +79,7 @@ omit [MeasurableSpace E] [BorelSpace E] in
 private theorem isAmplitude_cutoffSnd_smul (hB : ∀ k : ℕ, IsAmplitude M fun _ : Unit ↦
       fun q ↦ bracket q.1 ^ (k : ℝ) • B q) (n k : ℕ) :
     IsAmplitude (-k + M) fun _ : Unit ↦ fun q ↦ cutoffSnd n q.2 • B q := by
-  have h1 : HasSymbolBounds (fun q : E × E ↦ bracket q.1 ^ (-(k : ℝ)))
-      (fun _ ↦ normSeminorm ℝ (E × E)) fun (_ : Unit) q ↦ bracket q.1 ^ (-(k : ℝ)) := by
-    refine (hasSymbolBounds_bracket_rpow (E := E) (-(k : ℝ))).comp_clm
-      (fun ξ ↦ bracket_rpow_nonneg _ _) (fun _ ↦ ContinuousLinearMap.fst ℝ E E) (A := 1) (by simp)
-      zero_le_one fun _ q v ↦ ?_
-    rw [bracketSeminorm_apply, one_mul]
-    exact (mul_le_of_le_one_left (norm_nonneg _) (inv_le_one_of_one_le₀ (one_le_bracket _))).trans
-      (norm_fst_le v)
+  have h1 := hasSymbolBounds_bracket_rpow_clm (ι := Unit) (-(k : ℝ)) (.fst ℝ E E)
   have h2 : HasSymbolBounds (fun q : E × E ↦ bracket q.2 ^ (-(k : ℝ)))
       (fun _ ↦ normSeminorm ℝ (E × E)) fun (_ : Unit) q ↦ cutoffSnd n q.2 :=
     (hasSymbolBounds_of_hasCompactSupport (ι := Unit) (contDiff_cutoffSnd (E := E) n)
@@ -103,7 +96,7 @@ private theorem isAmplitude_cutoffSnd_smul (hB : ∀ k : ℕ, IsAmplitude M fun 
       exact Real.rpow_le_rpow_of_nonpos (pairBracket_pos q) (pairBracket_le_mul q) (by simp)
   have h5 := IsAmplitude.bilinear (ContinuousLinearMap.lsmul ℝ ℝ) h4 (hB k)
   convert h5 using 3 with i q
-  simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul]
+  simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul, ContinuousLinearMap.coe_fst']
   rw [mul_comm, mul_smul, smul_smul (bracket q.1 ^ (-(k : ℝ))), ← Real.rpow_add (bracket_pos _)]
   simp
 

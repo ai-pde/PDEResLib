@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Linear
+import PDEResLib.Toolkit.MeasureTheory.Integrals.AECompactExhaustion
 import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.CriticalSpace
 
 /-!
@@ -50,11 +51,8 @@ theorem exists_closedBall_le_measure {ρ : Measure E} [IsFiniteMeasure ρ]
     choose hs0 y hy using hsA
     -- the centres are bounded
     obtain ⟨k, hk⟩ : ∃ k : ℕ, ρ (ball (0 : E) k)ᶜ < c := by
-      have h1 := tendsto_measure_iInter_atTop (μ := ρ) (s := fun k : ℕ ↦ (ball (0 : E) k)ᶜ)
-        (fun k ↦ measurableSet_ball.compl.nullMeasurableSet)
-        (fun i j hij ↦ compl_subset_compl.2 (hmono hij)) ⟨0, measure_ne_top _ _⟩
-      rw [← compl_iUnion, iUnion_ball_nat, compl_univ, measure_empty] at h1
-      exact (h1.eventually (gt_mem_nhds hc0)).exists
+      exact ((tendsto_measure_compl_of_monotone ρ (fun _ ↦ measurableSet_ball) hmono
+        (iUnion_ball_nat 0)).eventually (gt_mem_nhds hc0)).exists
     obtain ⟨R, hR⟩ := hs.bddAbove_range
     have hyb (n : ℕ) : y n ∈ closedBall (0 : E) (k + R) := by
       obtain ⟨x, hx, hx'⟩ := not_subset.1 (fun h ↦ ((hy n).trans_le (measure_mono h)).not_gt hk)
@@ -89,13 +87,7 @@ variable {μ : Measure E} [μ.IsAddHaarMeasure] {F : Type*} [NormedAddCommGroup 
 /-- Integrals under `x ↦ r x + y`, for arbitrary functions with values in `[0, ∞]`. -/
 theorem lintegral_comp_smul_add (h : E → ℝ≥0∞) {r : ℝ} (hr : 0 < r) (y : E) :
     ∫⁻ x, h (r • x + y) ∂μ = ENNReal.ofReal ((r ^ finrank ℝ E)⁻¹) * ∫⁻ x, h x ∂μ := by
-  have h1 := lintegral_map_equiv (μ := μ) (fun x ↦ h (x + y))
-    (Homeomorph.smulOfNeZero r hr.ne').toMeasurableEquiv
-  have h2 : Measure.map (Homeomorph.smulOfNeZero r hr.ne').toMeasurableEquiv μ =
-      ENNReal.ofReal ((r ^ finrank ℝ E)⁻¹) • μ := by
-    simpa [abs_of_pos hr] using Measure.map_addHaar_smul μ hr.ne'
-  rw [h2, lintegral_smul_measure, lintegral_add_right_eq_self] at h1
-  exact h1.symm
+  simpa [abs_of_pos hr, add_comm] using lintegral_comp_add_smul (μ := μ) y hr.ne' h
 
 omit [CompleteSpace F] in
 /-- For `s > 0` and `r > 0` the measures `|r^{n/s} w(r x + y)|ˢ dx` and `|w|ˢ dx` correspond under
@@ -111,15 +103,11 @@ theorem setLIntegral_rpow_eNorm_rescale (w : E → F) {s : ℝ} (hs : 0 < s) (y 
       ← Real.rpow_mul hr.le, div_mul_cancel₀ _ hs.ne', Real.rpow_natCast,
       mul_inv_cancel₀ (by positivity), ENNReal.ofReal_one]
   have hT : Measurable fun x : E ↦ r • x + y := (measurable_const_smul r).add_const y
-  have e (x : E) : ((fun x ↦ r • x + y) ⁻¹' A).indicator (fun x ↦ ‖a • w (r • x + y)‖ₑ ^ s) x =
-      ENNReal.ofReal a ^ s * A.indicator (fun x ↦ ‖w x‖ₑ ^ s) (r • x + y) := by
-    by_cases hx : r • x + y ∈ A
-    · rw [indicator_of_mem (by exact hx), indicator_of_mem hx, eNorm_smul,
-        Real.eNorm_eq_ofReal ha0.le, ENNReal.mul_rpow_of_nonneg _ _ hs.le]
-    · rw [indicator_of_notMem (by exact hx), indicator_of_notMem hx, mul_zero]
-  rw [← lintegral_indicator (hT hA), ← lintegral_indicator hA, lintegral_congr e,
-    lintegral_const_mul' _ _ (by finiteness), lintegral_comp_smul_add _ hr y, ← mul_assoc, hc,
-    one_mul]
+  have h := lintegral_comp_smul_add (μ := μ) (A.indicator fun x ↦ ‖w x‖ₑ ^ s) hr y
+  rw [lintegral_indicator hA] at h
+  simp only [eNorm_smul, Real.eNorm_eq_ofReal ha0.le, ENNReal.mul_rpow_of_nonneg _ _ hs.le]
+  rw [lintegral_const_mul' _ _ (by finiteness), ← lintegral_indicator (hT hA)]
+  exact (congrArg _ h).trans (by rw [← mul_assoc, hc, one_mul])
 
 omit [CompleteSpace F] in
 /-- The function `r^{n/s} w(r x + y)` has the same norm in `Lˢ` as `w`. -/
@@ -175,10 +163,8 @@ theorem MemD1.exists_normalized (hp : 1 ≤ p) (hq0 : 0 < q) (hn : 0 < finrank �
       ∀ z, ∫⁻ x in ball z 1, ‖v x‖ₑ ^ (q : ℝ) ∂μ ≤ c := by
   have : Nontrivial E := Module.finrank_pos_iff.1 hn
   set ρ := μ.withDensity fun x ↦ ‖u x‖ₑ ^ (q : ℝ)
-  have hfin : ∫⁻ x, ‖u x‖ₑ ^ (q : ℝ) ∂μ ≠ ⊤ :=
-    (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by exact_mod_cast hq0.ne') ENNReal.coe_ne_top
-      hu.memLp.eLpNorm_lt_top).ne
-  have hρ : IsFiniteMeasure ρ := isFiniteMeasure_withDensity hfin
+  have hρ : IsFiniteMeasure ρ :=
+    isFiniteMeasure_withDensity (MemLp.lintegral_rpow_eNorm_ne_top hq0.ne' hu.memLp)
   obtain ⟨y, r, hr, hy, hz⟩ := exists_closedBall_le_measure (ρ := ρ)
     (fun x ↦ withDensity_absolutelyContinuous μ _ (measure_singleton x)) hc0
     (by rwa [withDensity_apply _ .univ, Measure.restrict_univ])

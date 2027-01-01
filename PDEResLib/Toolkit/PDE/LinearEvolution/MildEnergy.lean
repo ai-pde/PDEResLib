@@ -92,6 +92,29 @@ private theorem norm_extend_le (hD : HasDissipation S D) (v : S.generator.graph)
 
 /-! ### Smooth forcing -/
 
+omit [CompleteSpace H] [CompleteSpace K] in
+/-- If `(u, v)` is a.e. strongly measurable with values in the graph of the generator, then `D u` is
+a.e. strongly measurable, since `D` is continuous on the graph. -/
+private theorem aestronglyMeasurable_extend (hD : HasDissipation S D) {μ : Measure ℝ}
+    {u v : ℝ → H} (hu : AEStronglyMeasurable u μ) (hv : AEStronglyMeasurable v μ)
+    (h : ∀ᵐ t ∂μ, (u t, v t) ∈ S.generator.graph) :
+    AEStronglyMeasurable (fun t ↦ extend D (u t)) μ := by
+  classical
+  let z (t : ℝ) : S.generator.graph :=
+    if ht : (u t, v t) ∈ S.generator.graph then ⟨_, ht⟩ else 0
+  have hze : ∀ᵐ t ∂μ, (z t : H × H) = (u t, v t) :=
+    h.mono fun t ht ↦ congrArg Subtype.val (dite_eq_left ht)
+  have hz : AEStronglyMeasurable z μ :=
+    Topology.IsEmbedding.subtypeVal.aestronglyMeasurable_comp_iff.1
+      ((hu.prodMk hv).congr (hze.mono fun _ ht ↦ ht.symm))
+  have hL : Continuous fun v : S.generator.graph ↦ extend D v.1.1 := by
+    refine (LipschitzWith.of_dist_le_mul (K := 1) fun v w ↦ ?_).continuous
+    have hmem (v : S.generator.graph) : v.1.1 ∈ D.domain :=
+      hD.domain_le (LinearPMap.mem_domain_of_mem_graph v.2)
+    rw [NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm, ← extend_sub (hmem v) (hmem w)]
+    exact hD.norm_extend_le (v - w)
+  exact (hL.comp_aestronglyMeasurable hz).congr (hze.mono fun t ht ↦ by simp [ht])
+
 omit [CompleteSpace K] in
 /-- For smooth forcing and zero datum, `D u` is square integrable in time and the energy identity
 holds. -/
@@ -100,7 +123,6 @@ private theorem memLp_extend_mild (hD : HasDissipation S D) {F : ℝ → H} (hF 
     MemLp (fun t ↦ extend D (S.mild 0 F t)) 2 (volume.restrict (Ioo 0 T)) ∧
       ‖S.mild 0 F T‖ ^ 2 / 2 + ∫ t in Ioo 0 T, ‖extend D (S.mild 0 F t)‖ ^ 2 =
         ∫ t in Ioo 0 T, RCLike.re ⟪F t, S.mild 0 F t⟫_ℂ := by
-  classical
   set u := S.mild 0 F
   have hcl (t : ℝ) (ht : 0 < t) : ∃ h : u t ∈ S.generator.domain,
       HasDerivAt u (S.generator ⟨_, h⟩ + F t) t := by
@@ -109,26 +131,12 @@ private theorem memLp_extend_mild (hD : HasDissipation S D) {F : ℝ → H} (hF 
   have hu : ContinuousOn u (Icc 0 T) := S.continuousOn_mild hF.continuous.continuousOn 0
   -- measurability, by continuity of `D` on the graph of the generator
   have hm : AEStronglyMeasurable (fun t ↦ extend D (u t)) (volume.restrict (Ioo 0 T)) := by
-    have hy (t : ℝ) (ht : t ∈ Ioo 0 T) : (u t, deriv u t - F t) ∈ S.generator.graph := by
-      obtain ⟨h, hd⟩ := hcl t ht.1
-      simpa [hd.deriv, add_sub_cancel_right] using S.generator.mem_graph ⟨_, h⟩
-    let z (t : ℝ) : S.generator.graph := if h : t ∈ Ioo 0 T then ⟨_, hy t h⟩ else 0
-    have hze (t : ℝ) (ht : t ∈ Ioo 0 T) : (z t : H × H) = (u t, deriv u t - F t) :=
-      congrArg Subtype.val (dite_eq_left ht)
-    have hz : AEStronglyMeasurable z (volume.restrict (Ioo 0 T)) := by
-      refine Topology.IsEmbedding.subtypeVal.aestronglyMeasurable_comp_iff.1 ?_
-      refine AEStronglyMeasurable.congr (((hu.mono Ioo_subset_Icc_self).aestronglyMeasurable
-        measurableSet_Ioo).prodMk ((aestronglyMeasurable_deriv u _).sub
-          hF.continuous.aestronglyMeasurable)) ?_
-      exact (ae_restrict_mem measurableSet_Ioo).mono fun t ht ↦ (hze t ht).symm
-    have hL : Continuous fun v : S.generator.graph ↦ extend D v.1.1 := by
-      refine (LipschitzWith.of_dist_le_mul (K := 1) fun v w ↦ ?_).continuous
-      have hmem (v : S.generator.graph) : v.1.1 ∈ D.domain :=
-        hD.domain_le (LinearPMap.mem_domain_of_mem_graph v.2)
-      rw [NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm, ← extend_sub (hmem v) (hmem w)]
-      exact hD.norm_extend_le (v - w)
-    exact (hL.comp_aestronglyMeasurable hz).congr
-      ((ae_restrict_mem measurableSet_Ioo).mono fun t ht ↦ by simp [hze t ht])
+    refine hD.aestronglyMeasurable_extend (v := fun t ↦ deriv u t - F t)
+      ((hu.mono Ioo_subset_Icc_self).aestronglyMeasurable measurableSet_Ioo)
+      ((aestronglyMeasurable_deriv u _).sub hF.continuous.aestronglyMeasurable) ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+    obtain ⟨h, hd⟩ := hcl t ht.1
+    simpa [hd.deriv, add_sub_cancel_right] using S.generator.mem_graph ⟨_, h⟩
   -- the function `E t = ∫₀ᵗ re ⟪F, u⟫ - ‖u t‖² / 2` has the derivative `‖D u‖²`
   have hP : ContinuousOn (fun t ↦ RCLike.re ⟪F t, u t⟫_ℂ) (Icc 0 T) :=
     RCLike.continuous_re.comp_continuousOn (hF.continuous.continuousOn.inner hu)
@@ -176,10 +184,7 @@ private theorem forcing_spec (hS : S.IsBound 1 0) (hF : IntegrableOn F (Ioo 0 T)
     (∀ t ∈ Icc 0 T, IntervalIntegrable (fun r ↦ S (t - r) (F r)) volume 0 t) ∧
       ContinuousOn (S.mild 0 F) (Icc 0 T) := by
   let S₀ (q : ℝ) := (S (max q 0)).restrictScalars ℝ
-  have hSc : Continuous fun p : ℝ × H ↦ S₀ p.1 p.2 :=
-    S.continuousOn_uncurry.comp_continuous
-      ((continuous_fst.max continuous_const).prodMk continuous_snd)
-      fun p ↦ ⟨le_max_right p.1 0, mem_univ p.2⟩
+  have hSc : Continuous fun p : ℝ × H ↦ S₀ p.1 p.2 := S.continuous_uncurry_max
   have hS₀ (q : ℝ) : ‖S₀ q‖ ≤ 1 := by
     simpa only [S₀, ContinuousLinearMap.norm_restrictScalars, zero_mul, Real.exp_zero, mul_one]
       using hS (max q 0) (le_max_right q 0)
@@ -248,7 +253,7 @@ theorem tendsto_integral_of_tendsto_eLpNorm_sub {α V : Type*} [MeasurableSpace 
     (Or.inr (ENNReal.rpow_ne_top_of_nonneg he (measure_ne_top μ univ)))
   rw [zero_mul] at h0
   exact tendsto_integral_of_L1' _ (Eventually.of_forall fun n ↦ (hf n).integrable hp)
-    (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ bot_le) fun n ↦
+    (tendsto_nhds_bot_mono' h0 fun n ↦
       eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp ((hf n).sub hf₀).aestronglyMeasurable)
 
 omit [CompleteSpace H] in
@@ -389,8 +394,7 @@ theorem exists_mild_dissipation (hD : HasDissipation S D) (hS : S.IsBound 1 0) {
       measurableSet_Ioo) _ ((ae_restrict_mem measurableSet_Ioo).mono fun t ht ↦
         norm_mild_zero_le hS hv (Ioo_subset_Icc_self ht))
   have hutop : Tendsto (fun j ↦ eLpNorm (S.mild 0 (Fm j) - S.mild 0 F) ∞ μ) atTop (𝓝 0) := by
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      (ENNReal.ofReal_zero ▸ ENNReal.tendsto_ofReal hb) (fun _ ↦ bot_le) fun j ↦ ?_
+    refine tendsto_nhds_bot_mono' (ENNReal.ofReal_zero ▸ ENNReal.tendsto_ofReal hb) fun j ↦ ?_
     simpa using eLpNorm_le_of_ae_bound (p := ∞) (μ := μ)
       ((hutp (hm j)).sub (hutp hF)).aestronglyMeasurable ((ae_restrict_mem
       measurableSet_Ioo).mono fun t ht ↦ hud j t (Ioo_subset_Icc_self ht))
@@ -502,9 +506,8 @@ theorem HasDissipation.exists_weighted_dissipation {S : C0Semigroup ℂ H} {D : 
   let μ := volume.restrict (Ioo 0 T)
   let G (t : ℝ) := Real.exp (lam * t) • (F t + lam • S.mild 0 F t)
   have hG (t : ℝ) : G t = y t + lam • x t := by
-    change Real.exp (lam * t) • (F t + lam • S.mild 0 F t) =
-      Real.exp (lam * t) • F t + lam • (Real.exp (lam * t) • S.mild 0 F t)
-    rw [smul_add, smul_comm (Real.exp (lam * t)) lam]
+    simp only [G, x, y]
+    module
   have hx : MemLp x 2 μ := hu₂
   have hy : MemLp y 2 μ := hF₂
   have hG₂ : MemLp G 2 μ := (hy.add (hx.const_smul lam)).ae_eq (ae_of_all _ fun t ↦ (hG t).symm)
@@ -528,15 +531,10 @@ theorem HasDissipation.exists_weighted_dissipation {S : C0Semigroup ℂ H} {D : 
     refine (le_add_of_nonneg_left (by positivity : 0 ≤ ‖S.mild 0 G T‖ ^ 2 / 2)).trans
       (hE.le.trans (integral_mono_ae hI ((hYY.div_const 2).add
         (hXX.const_mul (lam + 1 / 2))) (ae_of_all _ fun t ↦ ?_)))
-    calc
-      RCLike.re ⟪G t, x t⟫_ℂ ≤ ‖G t‖ * ‖x t‖ :=
-        (le_abs_self _).trans ((RCLike.abs_re_le_norm _).trans (norm_inner_le_norm _ _))
-      _ ≤ (‖y t‖ + lam * ‖x t‖) * ‖x t‖ := by
-        apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
-        rw [hG]
-        exact (norm_add_le _ _).trans_eq
-          (congrArg (‖y t‖ + ·) ((norm_smul lam (x t)).trans (by
-            rw [Real.norm_of_nonneg hlam])))
-      _ ≤ _ := by nlinarith [sq_nonneg (‖y t‖ - ‖x t‖)]
+    have h1 : RCLike.re ⟪G t, x t⟫_ℂ ≤ ‖G t‖ * ‖x t‖ := re_inner_le_norm _ _
+    have h2 : ‖G t‖ ≤ ‖y t‖ + lam * ‖x t‖ := by
+      simpa [hG, norm_smul, abs_of_nonneg hlam] using norm_add_le (y t) (lam • x t)
+    change _ ≤ ‖y t‖ ^ 2 / 2 + (lam + 1 / 2) * ‖x t‖ ^ 2
+    linarith [sq_nonneg (‖y t‖ - ‖x t‖), mul_le_mul_of_nonneg_right h2 (norm_nonneg (x t))]
 
 end C0Semigroup

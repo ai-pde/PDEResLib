@@ -52,7 +52,7 @@ Two routes are given.
   the graph and the shifts point into `Ω`: `x + Λ ρ d`, with `d = -w`.
 -/
 
-open Set Metric Bornology
+open Set Filter Metric Bornology
 open scoped NNReal
 
 namespace PDEResLib
@@ -70,22 +70,15 @@ theorem shiftPath_subset_of_finiteCone_subset {U : Set E} {x y d : E} {H θ s : 
     segment ℝ x (x + s • d) ⊆ U ∧ segment ℝ (x + s • d) (y + s • d) ⊆ U ∧
       segment ℝ y (y + s • d) ⊆ U := by
   have hθ : 0 < θ := pos_of_mul_pos_right ((norm_nonneg _).trans_lt hxy) hs.1.le
-  have hd : ∀ z : E, z + s • d ∈ finiteCone z d H θ := fun z ↦
-    add_smul_mem_finiteCone hs (mem_ball_self hθ)
-  have hyx : y + s • d ∈ finiteCone x d H θ := by
-    refine ⟨s, hs, d + s⁻¹ • (y - x), ?_, ?_⟩
-    · rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul,
-        Real.norm_of_nonneg (inv_nonneg.2 hs.1.le), norm_sub_rev, inv_mul_lt_iff₀ hs.1]
-      exact hxy
-    · rw [smul_add, smul_smul, mul_inv_cancel₀ hs.1.ne', one_smul]
-      abel
-  refine ⟨?_, ?_, ?_⟩
-  · exact ((convex_insert_finiteCone x d H θ).segment_subset (mem_insert _ _)
-      (mem_insert_of_mem _ (hd x))).trans (insert_subset hx hxU)
-  · exact ((convex_insert_finiteCone x d H θ).segment_subset (mem_insert_of_mem _ (hd x))
-      (mem_insert_of_mem _ hyx)).trans (insert_subset hx hxU)
-  · exact ((convex_insert_finiteCone y d H θ).segment_subset (mem_insert _ _)
-      (mem_insert_of_mem _ (hd y))).trans (insert_subset hy hyU)
+  have hd (z : E) : z + s • d ∈ finiteCone z d H θ := add_smul_mem_finiteCone hs (mem_ball_self hθ)
+  have hyx : y + s • d ∈ finiteCone x d H θ := mem_finiteCone_iff_dist_lt.2
+    ⟨s, hs, by rwa [dist_add_right, dist_comm, dist_eq_norm]⟩
+  have hcx := convex_insert_finiteCone x d H θ
+  have hxU' := insert_subset hx hxU
+  exact ⟨(hcx.segment_subset (mem_insert _ _) (mem_insert_of_mem _ (hd x))).trans hxU',
+    (hcx.segment_subset (mem_insert_of_mem _ (hd x)) (mem_insert_of_mem _ hyx)).trans hxU',
+    ((convex_insert_finiteCone y d H θ).segment_subset (mem_insert _ _)
+      (mem_insert_of_mem _ (hd y))).trans (insert_subset hy hyU)⟩
 
 /-! ### Shift paths in a Lipschitz chart -/
 
@@ -196,30 +189,20 @@ theorem exists_local_shiftPath {x₀ : E} (hx₀ : x₀ ∈ c.cylinder c.r c.h) 
       (‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖) * ‖x - y‖ ≤ s →
       segment ℝ x (x + s • c.v) ⊆ Ω ∧ segment ℝ (x + s • c.v) (y + s • c.v) ⊆ Ω ∧
         segment ℝ y (y + s • c.v) ⊆ Ω := by
-  set K := ‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖ with hK_def
   have hℓ : c.ℓ ≠ 0 := fun h ↦ by simpa [h] using c.hv
-  have hK : 0 < K := by positivity
-  set η := (|c.ℓ x₀ - c.g (kerProjAlong c.ℓ c.hv x₀)| + c.h) / 2 with hη_def
-  have h2 := hx₀.2
-  have hx₀' : x₀ ∈ c.cylinder c.r η := ⟨hx₀.1, by linarith⟩
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 (c.isOpen_cylinder c.r η) x₀ hx₀'
-  set τ := min (ε / 2) (min (K * ε / 2) ((c.h - η) / 2)) with hτ_def
-  have hτ1 : τ ≤ ε / 2 := min_le_left _ _
-  have hτ2 : τ ≤ K * ε / 2 := (min_le_right _ _).trans (min_le_left _ _)
-  have hτ3 : τ ≤ (c.h - η) / 2 := (min_le_right _ _).trans (min_le_right _ _)
-  refine ⟨τ, lt_min (by positivity) (lt_min (by positivity) (by linarith)),
-    fun s hs x hx y hy hxy ↦ ?_⟩
-  have hxy' : ‖x - y‖ < ε / 2 := by
-    refine lt_of_mul_lt_mul_left ?_ hK.le
-    linarith
-  have hxx₀ : dist x x₀ < ε / 2 := (mem_ball.1 hx.2).trans_le hτ1
-  have hxc : x ∈ c.cylinder c.r η := hball (mem_ball.2 (by linarith))
-  have hyc : y ∈ c.cylinder c.r η := by
-    refine hball (mem_ball.2 ?_)
-    calc dist y x₀ ≤ dist y x + dist x x₀ := dist_triangle _ _ _
-      _ < ε / 2 + ε / 2 := by rw [dist_eq_norm, norm_sub_rev]; gcongr
-      _ = ε := add_halves ε
-  exact c.shiftPath_subset (by linarith) hx.1 hy hxc hyc hxy
+  have hK : 0 < ‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖ := by positivity
+  obtain ⟨η, hη, hηh⟩ := exists_between hx₀.2
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 (c.isOpen_cylinder c.r η) x₀ ⟨hx₀.1, hη⟩
+  obtain ⟨τ, ⟨⟨h1, h2⟩, h3⟩, hτ⟩ := (((eventually_nhdsGT_zero_mul_lt 1 (half_pos hε)).and
+    (eventually_nhdsGT_zero_mul_lt 1 (mul_pos hK (half_pos hε)))).and
+      (eventually_nhdsGT_zero_mul_lt 2 (sub_pos.2 hηh))).and self_mem_nhdsWithin |>.exists
+  refine ⟨τ, hτ, fun s hs x hx y hy hxy ↦ ?_⟩
+  have hxy' : ‖x - y‖ < ε / 2 := lt_of_mul_lt_mul_left (by linarith) hK.le
+  have hxx₀ := mem_ball.1 hx.2
+  refine c.shiftPath_subset (by linarith) hx.1 hy (hball (mem_ball.2 (by linarith)))
+    (hball (mem_ball.2 ?_)) hxy
+  rw [← dist_eq_norm, dist_comm] at hxy'
+  linarith [dist_triangle y x x₀]
 
 /-- **Local short paths.** Every point `x₀` of a chart's cylinder has a ball `ball x₀ τ` such that
 any `x ∈ Ω ∩ ball x₀ τ` and `y ∈ Ω` with `dist x y < τ` are joined by a polygonal path

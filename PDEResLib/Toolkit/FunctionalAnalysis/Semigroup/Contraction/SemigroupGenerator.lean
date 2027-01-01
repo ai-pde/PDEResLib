@@ -153,10 +153,8 @@ theorem hasDerivWithinAt_Ioi (hS : IsContractionSemigroup S) {u v : X} (h : HasG
     {t : ℝ} (ht : 0 ≤ t) : HasDerivWithinAt (fun s ↦ S s u) (S t v) (Ioi t) t := by
   rw [hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi]
   have hsub : Tendsto (fun s : ℝ ↦ s - t) (𝓝[>] t) (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
-      (eventually_nhdsWithin_of_forall fun s hs ↦ mem_Ioi.2 (sub_pos.2 hs))
-    exact ((continuous_id.sub continuous_const).tendsto' t 0 (sub_self t)).mono_left
-      nhdsWithin_le_nhds
+    simpa using (by fun_prop : Continuous fun s ↦ s - t).continuousWithinAt.tendsto_nhdsWithin
+      (s := Ioi t) (t := Ioi 0) (x := t) fun s hs ↦ sub_pos.2 hs
   have := (hS.hasGeneratorAt_apply h ht).comp hsub
   refine this.congr' (eventually_nhdsWithin_of_forall fun s hs ↦ ?_)
   simp only [Function.comp, slope_def_module]

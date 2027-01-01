@@ -507,11 +507,7 @@ theorem WkpSpace.dense_setOf_testFunction_of_segmentCondition (hp : p ≠ ⊤)
   intro u
   obtain ⟨φ, hlim⟩ :=
     u.memWkp.exists_testFunction_tendsto_of_segmentCondition Fact.out hp hΩ
-  have hφ : ∀ n, ContDiffOn ℝ k (φ n) Ω := fun n ↦
-    (φ n).contDiff.contDiffOn.of_le (by exact_mod_cast le_top)
-  exact mem_closure_of_tendsto_iteratedFDeriv hφ (fun n ↦ memWkp_of_contDiffOn (hφ n) fun j _ ↦
-    (memLp_iteratedFDeriv_testFunction (μ := μ) (φ n) j).restrict _)
-    (fun n ↦ ⟨φ n, coeFn_ofMemWkp _⟩) hlim
+  exact mem_closure_of_tendsto_testFunction hlim
 
 /-- **Approximation up to the boundary on Lipschitz domains**, bundled form. -/
 theorem WkpSpace.dense_setOf_testFunction_of_hasLipschitzBoundary (hp : p ≠ ⊤)

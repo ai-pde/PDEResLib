@@ -84,19 +84,11 @@ private theorem exists_norm_extCompₗ_le (ψ : 𝓓(O, ℝ)) (c : E) :
   obtain ⟨C, hC⟩ := ψ.hasCompactSupport.exists_bound_of_continuous ψ.continuous
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
   refine ⟨C * ‖c‖, fun u ↦ ?_⟩
-  have hm : AEStronglyMeasurable (fun x ↦ ψ x * ⟪c, u x⟫) (μ.restrict O) :=
-    ψ.continuous.aestronglyMeasurable.mul
-      ((innerSL ℝ c).continuous.comp_aestronglyMeasurable (Lp.aestronglyMeasurable u))
-  have h : eLpNorm ((O : Set E).indicator fun x ↦ ψ x * ⟪c, u x⟫) p μ ≤
-      ENNReal.ofReal (C * ‖c‖) * eLpNorm u p (μ.restrict O) := by
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict O.isOpen.measurableSet.nullMeasurableSet]
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (ae_of_all _ fun x ↦ ?_) p
-    rw [norm_mul, mul_assoc]
-    exact mul_le_mul (hC x) (norm_inner_le_norm _ _) (norm_nonneg _) hC0
-  refine (Lp.norm_toLp _ (memLp_extComp ψ c u)).trans_le ?_
-  refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (Lp.eLpNorm_ne_top u)) h).trans_eq ?_
-  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), Lp.norm_def]
+  refine norm_toLp_indicator_le le_rfl O.isOpen.measurableSet
+    (ψ.continuous.aestronglyMeasurable.mul ((innerSL ℝ c).continuous.comp_aestronglyMeasurable
+      (Lp.aestronglyMeasurable u))) (by positivity) (fun x ↦ ?_) (memLp_extComp ψ c u)
+  rw [Pi.mul_apply, norm_mul, mul_assoc]
+  exact mul_le_mul (hC x) (norm_inner_le_norm _ _) (norm_nonneg _) hC0
 
 variable (p μ) in
 /-- `u ↦ ψ ⟪c, u⟫`, extended by zero, from `Lᵖ(Ω; E)` to `Lᵖ(E)`. -/
@@ -116,10 +108,7 @@ private theorem integral_extComp_mul (ψ : 𝓓(O, ℝ)) (c : E) (u : Lp E p (μ
   rw [← integral_indicator O.isOpen.measurableSet]
   refine integral_congr_ae ?_
   filter_upwards [coeFn_extComp ψ c u] with x hx
-  rw [hx]
-  by_cases h' : x ∈ (O : Set E)
-  · simp only [Set.indicator_of_mem h']
-  · simp [Set.indicator_of_notMem h']
+  exact (congrArg (· * h x) hx).trans (Set.indicator_mul_left _ _ _).symm
 
 /-- `∫ (χ ⟪c, u⟫) V`, written with a covector field on `Ω`. -/
 private theorem integral_extComp_mul_eq (χ : 𝓓(O, ℝ)) (c : E) (u : Lp E p (μ.restrict O))
@@ -192,16 +181,8 @@ private theorem integral_mul_pd_sub (f : Lp ℝ p μ) (V V' : WkpSpace μ (⊤ :
   have h1 := ((V.memWkp.hasWeakFDeriv_weakFDeriv le_rfl).sub
     (V'.memWkp.hasWeakFDeriv_weakFDeriv le_rfl)).weakFDeriv_ae_eq
   have h3 := (weakFDeriv_congr_ae (Lp.coeFn_sub V.toLp V'.toLp)).trans h1
-  have h4 : ∀ᵐ x ∂μ, weakFDeriv μ ⊤ (V - V' : WkpSpace μ (⊤ : Opens E) q 1 ℝ) x =
-      weakFDeriv μ ⊤ V x - weakFDeriv μ ⊤ V' x := by
-    have h5 : ∀ᵐ x ∂μ.restrict ((⊤ : Opens E) : Set E), weakFDeriv μ ⊤
-      (V - V' : WkpSpace μ (⊤ : Opens E) q 1 ℝ) x = weakFDeriv μ ⊤ V x - weakFDeriv μ ⊤ V' x := h3
-    generalize weakFDeriv μ ⊤ ((V - V' : WkpSpace μ (⊤ : Opens E) q 1 ℝ) : E → ℝ) = f₁,
-      weakFDeriv μ ⊤ (V : E → ℝ) = f₂, weakFDeriv μ ⊤ (V' : E → ℝ) = f₃ at h5 ⊢
-    rwa [Opens.coe_top, Measure.restrict_univ] at h5
-  refine integral_congr_ae ?_
-  filter_upwards [h4] with x hx
-  simp only [pd, hx, sub_apply, mul_sub]
+  refine integral_congr_ae ((ae_of_ae_top h3).mono fun x hx ↦ ?_)
+  exact (congrArg (fun L : E →L[ℝ] ℝ ↦ f x * L a) hx).trans (mul_sub _ _ _)
 
 omit [Fact (1 ≤ p)] [Fact (1 ≤ q)] [μ.IsAddHaarMeasure] in
 /-- Pairing of `f` with `g = V - Σⱼ ∂ⱼ Wⱼ`. -/
@@ -209,12 +190,8 @@ private theorem integral_mul_eq_sub_sum {ι : Type*} [Fintype ι] (b : ι → E)
     {g : E → ℝ} (V : WkpSpace μ (⊤ : Opens E) q 1 ℝ) (W : ι → WkpSpace μ (⊤ : Opens E) q 1 ℝ)
     (h : ∀ᵐ x ∂μ, g x = V x - ∑ j, weakFDeriv μ ⊤ (W j) x (b j)) :
     ∫ x, f x * g x ∂μ = ∫ x, f x * V x ∂μ - ∑ j, ∫ x, f x * pd (W j) (b j) x ∂μ := by
-  have hV : Integrable (fun x ↦ f x * V x) μ := by
-    have h1 := V.memWkp.memLp
-    have h2 : MemLp (V : E → ℝ) q μ := by
-      generalize (V : E → ℝ) = v at h1 ⊢
-      rwa [Opens.coe_top, Measure.restrict_univ] at h1
-    exact memLp_one_iff_integrable.1 ((Lp.memLp f).smul h2)
+  have hV : Integrable (fun x ↦ f x * V x) μ :=
+    memLp_one_iff_integrable.1 ((Lp.memLp f).smul (memLp_of_top V.memWkp.memLp))
   rw [← integral_finsetSum _ fun j _ ↦ integrable_mul_pd f (W j) (b j),
     ← integral_sub hV (integrable_finsetSum _ fun j _ ↦ integrable_mul_pd f (W j) (b j))]
   refine integral_congr_ae ?_

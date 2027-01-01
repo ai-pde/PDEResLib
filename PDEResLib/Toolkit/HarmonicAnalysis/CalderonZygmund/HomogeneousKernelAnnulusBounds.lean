@@ -75,20 +75,26 @@ theorem pow_mul_rpow_eq {β r : ℝ} (hr : 0 < r) :
     r ^ (dim E - 1) * r ^ β = r ^ ((dim E : ℝ) - 1 + β) := by
   rw [Real.rpow_add hr, ← Real.rpow_natCast, natCast_finrank_sub_one (E := E)]
 
+/-- **Polar coordinates for a power of the norm** on `{‖y‖ ∈ I}`:
+`∫_{|y| ∈ I} |y|^β = σ ∫_{I ∩ (0,∞)} r^{d−1+β} dr`. -/
+theorem setIntegral_rpow_norm_mem (β : ℝ) {I : Set ℝ} (hI : MeasurableSet I) :
+    ∫ y in {y : E | ‖y‖ ∈ I}, ‖y‖ ^ β =
+      (volume : Measure E).toSphere.real univ * ∫ r in Ioi 0 ∩ I, r ^ ((dim E : ℝ) - 1 + β) := by
+  rw [← integral_indicator (show MeasurableSet {y : E | ‖y‖ ∈ I} from measurable_norm hI)]
+  refine (integral_fun_norm_addHaar volume (I.indicator fun r ↦ r ^ β)).trans ?_
+  rw [nsmul_eq_mul, smul_eq_mul, ← mul_assoc, ← Measure.toSphere_real_apply_univ,
+    ← setIntegral_indicator hI]
+  congr 1
+  refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
+  by_cases h : r ∈ I <;> simp [h, pow_mul_rpow_eq (E := E) hr]
+
 /-- **Polar coordinates on an annulus**: `∫_{s<|y|<t} |y|^β = σ ∫_s^t r^{d−1+β} dr`. -/
 theorem setIntegral_rpow_norm_annulus (β : ℝ) {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
     ∫ y in {y : E | s < ‖y‖ ∧ ‖y‖ < t}, ‖y‖ ^ β =
       (volume : Measure E).toSphere.real univ * ∫ r in s..t, r ^ ((dim E : ℝ) - 1 + β) := by
-  rw [← integral_indicator (measurableSet_openAnnulus s t)]
-  refine (integral_fun_norm_addHaar volume ((Ioo s t).indicator fun r ↦ r ^ β)).trans ?_
-  rw [nsmul_eq_mul, smul_eq_mul, ← mul_assoc, ← Measure.toSphere_real_apply_univ,
-    intervalIntegral.integral_of_le hst, integral_Ioc_eq_integral_Ioo,
-    ← inter_eq_right.2 (Ioo_subset_Ioi_self.trans (Ioi_subset_Ioi hs.le)),
-    ← setIntegral_indicator measurableSet_Ioo]
-  congr 1
-  refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
-  simp only [smul_eq_mul, indicator_apply, mul_ite, mul_zero, pow_mul_rpow_eq (E := E) hr,
-    mem_inter_iff, hr, true_and]
+  rw [intervalIntegral.integral_of_le hst, integral_Ioc_eq_integral_Ioo,
+    ← inter_eq_right.2 (Ioo_subset_Ioi_self.trans (Ioi_subset_Ioi hs.le))]
+  exact setIntegral_rpow_norm_mem β measurableSet_Ioo
 
 /-- `∫_{s<|y|<t} |y|^{α−d} = σ (t^α − s^α)/α` for `α > 0`. -/
 theorem setIntegral_rpow_norm_annulus_eq {α : ℝ} (hα : 0 < α) {s t : ℝ} (hs : 0 < s)
@@ -125,16 +131,9 @@ theorem integrableOn_rpow_norm_gtNorm {β : ℝ} (hβ : β < -(dim E : ℝ)) {s 
 theorem setIntegral_rpow_norm_gtNorm {β : ℝ} (hβ : β < -(dim E : ℝ)) {s : ℝ} (hs : 0 < s) :
     ∫ y in {y : E | s < ‖y‖}, ‖y‖ ^ β =
       (volume : Measure E).toSphere.real univ * (-s ^ ((dim E : ℝ) + β) / ((dim E : ℝ) + β)) := by
-  rw [← integral_indicator (Distrib.PVHomogeneous.measurableSet_gtNorm s)]
-  refine (integral_fun_norm_addHaar volume ((Ioi s).indicator fun r ↦ r ^ β)).trans ?_
-  rw [nsmul_eq_mul, smul_eq_mul, ← mul_assoc, ← Measure.toSphere_real_apply_univ,
-    show (dim E : ℝ) + β = (dim E : ℝ) - 1 + β + 1 by ring,
-    ← integral_Ioi_rpow_of_lt (by linarith) hs,
-    ← inter_eq_right.2 (Ioi_subset_Ioi hs.le), ← setIntegral_indicator measurableSet_Ioi]
-  congr 1
-  refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
-  simp only [smul_eq_mul, indicator_apply, mul_ite, mul_zero, pow_mul_rpow_eq (E := E) hr,
-    mem_inter_iff, hr, true_and]
+  rw [show (dim E : ℝ) + β = (dim E : ℝ) - 1 + β + 1 by ring,
+    ← integral_Ioi_rpow_of_lt (by linarith) hs, ← inter_eq_right.2 (Ioi_subset_Ioi hs.le)]
+  exact setIntegral_rpow_norm_mem β measurableSet_Ioi
 
 /-- `∫_{|y|>s} |y|^{α−d−1} = σ s^{α−1}/(1 − α)` for `α < 1`. -/
 theorem setIntegral_rpow_norm_gtNorm_eq {α : ℝ} (hα1 : α < 1) {s : ℝ} (hs : 0 < s) :

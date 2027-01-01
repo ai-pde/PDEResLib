@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Paraproduct.Function
+import PDEResLib.Toolkit.MeasureTheory.Convolution.Mollifier
 
 /-!
 # Kernel moments: commutators with Lipschitz functions and derivatives of blocks
@@ -179,11 +180,8 @@ theorem conv_fderiv_eq (φ : 𝓢(V, ℂ)) {g : V → ℂ} (e : V) (hg : Differe
     (hgr : MemLp g r volume) (hdg : MemLp (fun y ↦ fderiv ℝ g y e) r volume) (x : V) :
     ((φ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (fun y ↦ fderiv ℝ g y e)) x =
       (((∂_{e} φ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] g) x := by
-  have hd : ∀ y, HasFDerivAt (fun y ↦ φ (x - y)) (-(fderiv ℝ φ (x - y))) y := fun y ↦ by
-    have h1 : HasFDerivAt (fun y ↦ φ (x - y))
-        ((fderiv ℝ φ (x - y)).comp (-ContinuousLinearMap.id ℝ V)) y :=
-      (φ.hasFDerivAt (x - y)).comp y ((hasFDerivAt_id y).const_sub x)
-    rwa [ContinuousLinearMap.comp_neg, ContinuousLinearMap.comp_id] at h1
+  have hd (y : V) : HasFDerivAt (fun y ↦ φ (x - y)) (-(fderiv ℝ φ (x - y))) y :=
+    (φ.hasFDerivAt (x - y)).comp_const_sub
   have hfd : ∀ y, fderiv ℝ (fun y ↦ φ (x - y)) y e = -fderiv ℝ φ (x - y) e := fun y ↦ by
     rw [(hd y).fderiv]
     rfl

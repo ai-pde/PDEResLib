@@ -138,6 +138,12 @@ theorem of_bounded {m : (d → ℤ) → ℂ} {C : ℝ} (hC : 0 ≤ C) (hm : ∀ 
     IsMultiplier m s s C :=
   ⟨hC, fun k ↦ mul_le_mul_of_nonneg_right (hm k) (rpow_bracket_pos k s).le⟩
 
+/-- A symbol of order `r`, i.e. `|m(k)| ≤ C ⟨k⟩ʳ`, is a multiplier `Hˢ → H^{s−r}` with bound `C`. -/
+theorem of_norm_le_rpow {m : (d → ℤ) → ℂ} {r C : ℝ} (hC : 0 ≤ C)
+    (hm : ∀ k, ‖m k‖ ≤ C * bracket k ^ r) (s : ℝ) : IsMultiplier m s (s - r) C := by
+  refine ⟨hC, fun k ↦ (mul_le_mul_of_nonneg_right (hm k) (rpow_bracket_pos k _).le).trans_eq ?_⟩
+  rw [mul_assoc, ← Real.rpow_add (bracket_pos k), add_sub_cancel]
+
 end IsMultiplier
 
 variable {s t r C : ℝ}
@@ -224,11 +230,9 @@ theorem inclusion_injective (h : t ≤ s) : Function.Injective (inclusion (d := 
 
 /-- The symbol `⟨k⟩ʳ` maps `Hˢ` to `H^{s−r}`, with bound `1`. -/
 theorem isMultiplier_bessel (r : ℝ) :
-    IsMultiplier (d := d) (fun k ↦ ((bracket k ^ r : ℝ) : ℂ)) s (s - r) 1 := by
-  refine ⟨zero_le_one, fun k ↦ le_of_eq ?_⟩
-  rw [Complex.norm_real, Real.norm_of_nonneg (rpow_bracket_pos k r).le, one_mul,
-    ← Real.rpow_add (bracket_pos k)]
-  ring_nf
+    IsMultiplier (d := d) (fun k ↦ ((bracket k ^ r : ℝ) : ℂ)) s (s - r) 1 :=
+  .of_norm_le_rpow zero_le_one (fun k ↦ by
+    rw [Complex.norm_real, Real.norm_of_nonneg (rpow_bracket_pos k r).le, one_mul]) s
 
 /-- `Λʳ : Hˢ → H^{s−r}`, symbol `⟨k⟩ʳ`. -/
 def bessel (r : ℝ) : TorusSobolev d s →L[ℂ] TorusSobolev d (s - r) := mult _ (isMultiplier_bessel r)
@@ -286,14 +290,8 @@ def besselₗᵢ (r : ℝ) : TorusSobolev d s ≃ₗᵢ[ℂ] TorusSobolev d (s -
 /-- The symbol `2πi kⱼ` maps `Hˢ` to `H^{s−1}`, with bound `2π`. -/
 theorem isMultiplier_partialDeriv (j : d) :
     IsMultiplier (d := d) (fun k ↦ 2 * Real.pi * Complex.I * (k j : ℂ)) s (s - 1)
-      (2 * Real.pi) := by
-  refine ⟨by positivity, fun k ↦ ?_⟩
-  have hn : ‖2 * (Real.pi : ℂ) * Complex.I * (k j : ℂ)‖ = 2 * Real.pi * |(k j : ℝ)| := by simp
-  conv_rhs => rw [show s = 1 + (s - 1) by ring, Real.rpow_add (bracket_pos k), Real.rpow_one]
-  have h1 := abs_le_bracket k j
-  have h2 := (rpow_bracket_pos k (s - 1)).le
-  have h3 : 0 ≤ 2 * Real.pi := by positivity
-  simpa [mul_assoc] using mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h1 h2) h3
+      (2 * Real.pi) := .of_norm_le_rpow (by positivity) (fun k ↦ by
+    simpa using mul_le_mul_of_nonneg_left (abs_le_bracket k j) (by positivity : 0 ≤ 2 * Real.pi)) s
 
 /-- `∂ⱼ : Hˢ → H^{s−1}`, symbol `2πi kⱼ`. -/
 def partialDeriv (j : d) : TorusSobolev d s →L[ℂ] TorusSobolev d (s - 1) :=
@@ -313,16 +311,11 @@ theorem norm_partialDeriv_le (j : d) (u : TorusSobolev d s) :
 theorem isMultiplier_laplacian :
     IsMultiplier (d := d) (fun k ↦ -(4 * Real.pi ^ 2 * normSq k : ℝ)) s (s - 2)
       (4 * Real.pi ^ 2) := by
-  refine ⟨by positivity, fun k ↦ ?_⟩
-  have hn : ‖-((4 * Real.pi ^ 2 * normSq k : ℝ) : ℂ)‖ = 4 * Real.pi ^ 2 * normSq k := by
-    rw [norm_neg, Complex.norm_real, Real.norm_of_nonneg (by have := normSq_nonneg k; positivity)]
-  rw [hn]
-  conv_rhs => rw [show s = 2 + (s - 2) by ring, Real.rpow_add (bracket_pos k)]
-  have h1 : normSq k ≤ bracket k ^ (2 : ℝ) := by
-    rw [Real.rpow_two, bracket_sq]; linarith
-  have h2 := (rpow_bracket_pos k (s - 2)).le
-  have h3 : 0 ≤ 4 * Real.pi ^ 2 := by positivity
-  simpa [mul_assoc] using mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h1 h2) h3
+  refine .of_norm_le_rpow (by positivity) (fun k ↦ ?_) s
+  have := normSq_nonneg k
+  rw [norm_neg, Complex.norm_real, Real.norm_of_nonneg (by positivity), Real.rpow_two, bracket_sq]
+  gcongr
+  linarith
 
 /-- `Δ : Hˢ → H^{s−2}`, symbol `−4π²|k|²`. -/
 def laplacian : TorusSobolev d s →L[ℂ] TorusSobolev d (s - 2) := mult _ isMultiplier_laplacian

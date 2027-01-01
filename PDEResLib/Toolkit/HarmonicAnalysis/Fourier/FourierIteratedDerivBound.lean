@@ -37,13 +37,9 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 theorem norm_fourierPowSMulRight_innerSL_le (F : V → E) (v : V) (n : ℕ) :
     ‖VectorFourier.fourierPowSMulRight (innerSL ℝ) F v n‖ ≤ (2 * π) ^ n * (‖v‖ ^ n * ‖F v‖) := by
   refine (VectorFourier.norm_fourierPowSMulRight_le (innerSL ℝ) F v n).trans ?_
-  have h1 : 2 * π * ‖innerSL ℝ (E := V)‖ ≤ 2 * π := by
-    have := norm_innerSL_le (𝕜 := ℝ) (E := V)
-    nlinarith [Real.pi_pos]
-  have h2 : (2 * π * ‖innerSL ℝ (E := V)‖) ^ n ≤ (2 * π) ^ n :=
-    pow_le_pow_left₀ (by positivity) h1 n
   rw [mul_assoc]
-  exact mul_le_mul_of_nonneg_right h2 (by positivity)
+  gcongr ?_ ^ n * _
+  exact mul_le_of_le_one_right (by positivity) (norm_innerSL_le (E := V) ℝ)
 
 /-- **Bounded derivatives of a Fourier transform.** If `‖v‖ᵏ ‖F v‖ ∈ L¹` for all `k ≤ n`, then
 `‖Dⁿ(𝓕F)(x)‖ ≤ (2π)ⁿ ∫ ‖v‖ⁿ ‖F v‖ dv` for every `x`. -/
@@ -75,13 +71,9 @@ theorem norm_iteratedFDeriv_fourierInv_le {F : V → E} (hF : AEStronglyMeasurab
   rw [Real.fourierInv_eq_fourier_comp_neg]
   have hF' : AEStronglyMeasurable (fun v ↦ F (-v)) :=
     hF.comp_measurePreserving (Measure.measurePreserving_neg _)
-  have h := norm_iteratedFDeriv_fourier_le hF'
+  rw [← integral_neg_eq_self (fun v ↦ ‖v‖ ^ n * ‖F v‖)]
+  simpa only [norm_neg] using norm_iteratedFDeriv_fourier_le hF'
     (fun k hk ↦ integrable_pow_mul_norm_comp_neg (hmom k hk)) x
-  refine h.trans (le_of_eq ?_)
-  congr 1
-  have : ∫ v, ‖v‖ ^ n * ‖F (-v)‖ = ∫ v, ‖-v‖ ^ n * ‖F (-v)‖ := by
-    simp only [norm_neg]
-  rw [this, integral_neg_eq_self (fun v ↦ ‖v‖ ^ n * ‖F v‖)]
 
 /-- If all moments of `F` are integrable, `𝓕⁻ F` is `C^∞` with all derivatives bounded:
 `‖Dⁿ(𝓕⁻F)(x)‖ ≤ (2π)ⁿ ∫ ‖v‖ⁿ ‖F v‖ dv`. -/

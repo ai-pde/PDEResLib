@@ -10,13 +10,24 @@ cover `U`.
 
 ## Main results
 
+* `PDEResLib.tendsto_measure_compl_of_monotone`: the measure of the complements of an exhaustion
+  tends to zero for a finite measure.
 * `PDEResLib.ae_restrict_of_forall_isCompact`: a property holding a.e. on every compact subset of
   an open set of a proper space holds a.e. on the open set.
 -/
 
-open MeasureTheory Set Filter Metric
+open MeasureTheory Set Filter Metric Topology
 
 namespace PDEResLib
+
+/-- If `ν` is a finite measure and the measurable sets `sₙ` increase to the whole space, then
+`ν(sₙᶜ) → 0`. -/
+theorem tendsto_measure_compl_of_monotone {α : Type*} [MeasurableSpace α] (ν : Measure α)
+    [IsFiniteMeasure ν] {s : ℕ → Set α} (hs : ∀ n, MeasurableSet (s n)) (hm : Monotone s)
+    (hU : ⋃ n, s n = univ) : Tendsto (fun n ↦ ν (s n)ᶜ) atTop (𝓝 0) := by
+  simpa [← compl_iUnion, hU, Function.comp_def] using tendsto_measure_iInter_atTop (μ := ν)
+    (fun n ↦ (hs n).compl.nullMeasurableSet) (fun i j hij ↦ compl_subset_compl.2 (hm hij))
+    ⟨0, measure_ne_top _ _⟩
 
 /-- A property which holds a.e. on every compact subset of an open set `U` of a proper metric
 space holds a.e. on `U`. -/

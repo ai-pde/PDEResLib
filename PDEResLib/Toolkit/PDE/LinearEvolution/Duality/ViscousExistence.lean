@@ -65,13 +65,7 @@ private theorem norm_toLp_incVW_sq {h : ℝ → V} (hc : Continuous h) :
 /-- The source term `t ↦ ⟨F(t), h(t)⟩` is integrable for `F ∈ L²(0, T; W')`, `h` continuous. -/
 theorem integrable_source {F : ℝ → StrongDual ℝ W} (hF : MemLp F 2 P.μ) {h : ℝ → V}
     (hc : Continuous h) : Integrable (fun t ↦ F t (P.incVW (h t))) P.μ := by
-  have hc' := P.incVW.continuous.comp hc
-  obtain ⟨S, hS⟩ := isCompact_Icc.exists_bound_of_continuousOn (hc'.continuousOn (s := Icc 0 P.T))
-  refine ((hF.integrable one_le_two).norm.mul_const S).mono'
-    (Continuous.comp_aestronglyMeasurable₂ (g := fun (L : StrongDual ℝ W) (w : W) ↦ L w)
-      (continuous_fst.clm_apply continuous_snd) hF.aestronglyMeasurable hc'.aestronglyMeasurable) ?_
-  exact ae_restrict_of_forall_mem measurableSet_Ioo fun t ht ↦ ((F t).le_opNorm _).trans
-    (mul_le_mul_of_nonneg_left (hS t (Ioo_subset_Icc_self ht)) (norm_nonneg _))
+  exact memLp_one_iff_integrable.1 (memLp_clm_apply hF (P.memLp_incVW_comp hc))
 
 /-- The data functional as a linear map on the tests. -/
 private def dataLinear (u₀ : H) {F : ℝ → StrongDual ℝ W} (hF : MemLp F 2 P.μ) :

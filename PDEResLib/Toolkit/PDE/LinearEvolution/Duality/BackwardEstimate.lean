@@ -46,15 +46,20 @@ namespace TimeDependent
 /-- `|e^x − e^y| ≤ e^M |x − y|` for `x, y ≤ M`. -/
 theorem abs_exp_sub_exp_le {x y M : ℝ} (hx : x ≤ M) (hy : y ≤ M) :
     |Real.exp x - Real.exp y| ≤ Real.exp M * |x - y| := by
-  wlog hxy : y ≤ x generalizing x y
-  · rw [abs_sub_comm, abs_sub_comm x]; exact this hy hx (le_of_not_ge hxy)
-  have h1 := Real.add_one_le_exp (y - x)
-  have h2 : Real.exp y = Real.exp x * Real.exp (y - x) := by rw [← Real.exp_add]; ring_nf
-  rw [abs_of_nonneg (sub_nonneg.2 (Real.exp_le_exp.2 hxy)), abs_of_nonneg (sub_nonneg.2 hxy), h2]
-  calc Real.exp x - Real.exp x * Real.exp (y - x) = Real.exp x * (1 - Real.exp (y - x)) := by
-        ring
-    _ ≤ Real.exp x * (x - y) := mul_le_mul_of_nonneg_left (by linarith) (Real.exp_pos x).le
-    _ ≤ Real.exp M * (x - y) := mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 hx) (by linarith)
+  simpa using (convex_Iic M).norm_image_sub_le_of_norm_deriv_le (f := Real.exp)
+    (fun _ _ ↦ Real.differentiableAt_exp) (fun z hz ↦ by simpa using hz) hy hx
+
+/-- **Young's inequality with a weight**: `A + D + κ N² ≤ q N`, `D ≥ 0`, `1 ≤ w` and `w² ≤ E` give
+`w A + D + κ N² / 2 ≤ E q² / (2 κ)`. -/
+private theorem mul_add_le_of_add_le_mul {w E κ A D q N : ℝ} (hκ : 0 < κ) (hw : 1 ≤ w)
+    (hwE : w ^ 2 ≤ E) (hD : 0 ≤ D) (h : A + (D + κ * N ^ 2) ≤ q * N) :
+    w * A + (D + κ / 2 * N ^ 2) ≤ E / (2 * κ) * q ^ 2 := by
+  have h1 : w * (q * N) ≤ κ / 2 * N ^ 2 + w ^ 2 / (2 * κ) * q ^ 2 := by
+    field_simp
+    linarith [sq_nonneg (w * q - κ * N)]
+  have h2 : w ^ 2 / (2 * κ) * q ^ 2 ≤ E / (2 * κ) * q ^ 2 := by gcongr
+  linarith [mul_le_mul_of_nonneg_left h (zero_le_one.trans hw),
+    mul_nonneg (sub_nonneg.2 hw) (by positivity : 0 ≤ D + κ * N ^ 2)]
 
 /-- The exponential weight `w(t) = exp (2 ∫₀ᵗ β)`. -/
 def expWeight (β : ℝ → ℝ) (t : ℝ) : ℝ :=
@@ -110,34 +115,28 @@ variable {V W H : Type*}
 /-- The family `t ↦ b(t; ·, h(t)) ∈ W'` is square integrable for `h` continuous. -/
 theorem memLp_gardingForm_flip {h : ℝ → V} (hc : Continuous h) :
     MemLp (fun t ↦ (P.gardingForm t).flip (h t)) 2 P.μ := by
-  obtain ⟨S, hS⟩ := isCompact_Icc.exists_bound_of_continuousOn (hc.continuousOn (s := Icc 0 P.T))
-  have hflip : AEStronglyMeasurable (fun t ↦ (P.gardingForm t).flip) P.μ :=
-    (ContinuousLinearMap.flipₗᵢ ℝ W V ℝ).continuous.comp_aestronglyMeasurable
-      P.memLp_gardingForm.aestronglyMeasurable
-  refine MemLp.of_le_mul (F := W →L[ℝ] V →L[ℝ] ℝ) P.memLp_gardingForm (c := S)
-    (Continuous.comp_aestronglyMeasurable₂ (g := fun (L : V →L[ℝ] W →L[ℝ] ℝ) (v : V) ↦ L v)
-      (continuous_fst.clm_apply continuous_snd) hflip hc.aestronglyMeasurable) ?_
-  refine ae_restrict_of_forall_mem measurableSet_Ioo fun t ht ↦ ?_
-  calc ‖(P.gardingForm t).flip (h t)‖ ≤ ‖(P.gardingForm t).flip‖ * ‖h t‖ :=
-        ((P.gardingForm t).flip).le_opNorm (h t)
-    _ ≤ S * ‖P.gardingForm t‖ := by
-        rw [ContinuousLinearMap.opNorm_flip, mul_comm]
-        exact mul_le_mul_of_nonneg_right (hS t (Ioo_subset_Icc_self ht))
-          (norm_nonneg (P.gardingForm t))
+  exact memLp_flip_apply P.memLp_gardingForm (memLp_of_continuousOn_Icc (p := ∞) hc.continuousOn)
+
+/-- The image `−⟪·, ∂ₜ h(t)⟫_H − g(t) + b(t; ·, h(t))` of a backward test `h`, for a continuous
+`g : ℝ → H'`, is in `L²(0, T; W')`. -/
+theorem memLp_adjoint_of_continuous {h : ℝ → V} (hh : h ∈ backwardTests V P.T)
+    {g : ℝ → StrongDual ℝ H} (hg : Continuous g) :
+    MemLp (fun t ↦ -((innerSL ℝ (P.ι (deriv h t))).comp P.incWH) - (g t).comp P.incWH +
+      (P.gardingForm t).flip (h t)) 2 P.μ := by
+  have h1 : MemLp (fun t ↦ (innerSL ℝ (P.ι (deriv h t))).comp P.incWH) 2 P.μ :=
+    memLp_of_continuousOn_Icc (((innerSL ℝ).continuous.comp (P.ι.continuous.comp
+      (continuous_deriv_of_mem_backwardTests hh))).clm_comp continuous_const).continuousOn
+  have h2 : MemLp (fun t ↦ (g t).comp P.incWH) 2 P.μ :=
+    memLp_of_continuousOn_Icc (hg.clm_comp continuous_const).continuousOn
+  exact MemLp.add (ε := StrongDual ℝ W) (MemLp.sub (E := StrongDual ℝ W)
+    (MemLp.neg (E := StrongDual ℝ W) h1) h2)
+    (P.memLp_gardingForm_flip (differentiable_of_mem_backwardTests hh).continuous)
 
 /-- The adjoint image of a test is in `L²(0, T; W')`. -/
 theorem memLp_adjointDual {h : ℝ → V} (hh : h ∈ backwardTests V P.T) :
-    MemLp (P.adjointDual h) 2 P.μ := by
-  have hc : Continuous h := (differentiable_of_mem_backwardTests hh).continuous
-  have hd := continuous_deriv_of_mem_backwardTests hh
-  have h1 : MemLp (fun t ↦ (innerSL ℝ (P.ι (deriv h t))).comp P.incWH) 2 P.μ :=
-    memLp_of_continuousOn_Icc (((innerSL ℝ).continuous.comp (P.ι.continuous.comp hd)).clm_comp
-      continuous_const).continuousOn
-  have h2 : MemLp (fun t ↦ (P.skewForm (h t)).comp P.incWH) 2 P.μ :=
-    memLp_of_continuousOn_Icc ((P.skewForm.continuous.comp hc).clm_comp
-      continuous_const).continuousOn
-  exact MemLp.add (ε := StrongDual ℝ W) (MemLp.sub (E := StrongDual ℝ W)
-    (MemLp.neg (E := StrongDual ℝ W) h1) h2) (P.memLp_gardingForm_flip hc)
+    MemLp (P.adjointDual h) 2 P.μ :=
+  P.memLp_adjoint_of_continuous hh
+    (P.skewForm.continuous.comp (differentiable_of_mem_backwardTests hh).continuous)
 
 /-- The adjoint image of a test for the regularized problem is in `L²(0, T; V')`. -/
 theorem memLp_viscousAdjointDual (κ : ℝ) (r : V →L[ℝ] V →L[ℝ] ℝ) {h : ℝ → V}
@@ -281,17 +280,8 @@ theorem backward_energy_le {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ Cr) (r : V 
       refine le_trans ?_ ((le_abs_self _).trans ((q t).le_opNorm (h t)))
       rw [P.viscousAdjointDual_apply κ r h t (h t)]
       linarith [mul_le_mul_of_nonneg_left (hr (h t)) hκ.le]
-    have hw := hwb t (Ioo_subset_Icc_self ht)
-    have hD : 0 ≤ P.gardingConst * ‖P.incVW (h t)‖ ^ 2 + κ * ‖h t‖ ^ 2 := by positivity
-    have h1 := mul_le_mul_of_nonneg_left hlb (zero_le_one.trans hw.1)
-    have h2 := mul_le_mul_of_nonneg_right hw.1 hD
-    have h3 := mul_le_mul_of_nonneg_right (hwE t (Ioo_subset_Icc_self ht)) (sq_nonneg ‖q t‖)
-    have h4 := sq_nonneg (w t * ‖q t‖ - κ * ‖h t‖)
-    have h5 : w t * (‖q t‖ * ‖h t‖) ≤ κ / 2 * ‖h t‖ ^ 2 + E / (2 * κ) * ‖q t‖ ^ 2 := by
-      rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_add_div _ _ two_ne_zero (by positivity),
-        le_div_iff₀ (by positivity)]
-      nlinarith
-    linarith
+    exact mul_add_le_of_add_le_mul hκ (hwb t (Ioo_subset_Icc_self ht)).1
+      (hwE t (Ioo_subset_Icc_self ht)) (by positivity) hlb
   have hX : IntervalIntegrable (fun t ↦ ‖P.incVW (h t)‖ ^ 2) volume 0 P.T :=
     ((P.incVW.continuous.comp hc).norm.pow 2).intervalIntegrable 0 P.T
   have hN : IntervalIntegrable (fun t ↦ ‖h t‖ ^ 2) volume 0 P.T :=

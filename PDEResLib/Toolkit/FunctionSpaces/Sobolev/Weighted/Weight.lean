@@ -163,19 +163,16 @@ theorem exists_le {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
 theorem restrict_le_smul_measure_restrict {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
     ∃ c : ℝ≥0∞, c ≠ ∞ ∧ μ.restrict K ≤ c • (w.measure μ).restrict K := by
   obtain ⟨m, hm, hmK⟩ := w.exists_pos_le hK hKΩ
-  refine ⟨(ENNReal.ofReal m)⁻¹, ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hm).ne', ?_⟩
+  have hm0 := (ENNReal.ofReal_pos.2 hm).ne'
+  refine ⟨(ENNReal.ofReal m)⁻¹, ENNReal.inv_ne_top.2 hm0, ?_⟩
   rw [w.measure_restrict_of_subset μ hK.measurableSet hKΩ]
-  refine Measure.le_iff.2 fun s hs ↦ ?_
-  rw [smul_apply, withDensity_apply _ hs, smul_eq_mul]
-  have h1 : ENNReal.ofReal m * (μ.restrict K) s ≤
-      ∫⁻ x in s, ENNReal.ofReal (w x) ∂μ.restrict K := by
-    rw [← setLIntegral_const]
-    refine lintegral_mono_ae ?_
-    filter_upwards [ae_restrict_of_ae (s := s) (ae_restrict_mem hK.measurableSet)] with x hx
-    exact ENNReal.ofReal_le_ofReal (hmK x hx)
-  calc (μ.restrict K) s = (ENNReal.ofReal m)⁻¹ * (ENNReal.ofReal m * (μ.restrict K) s) := by
-        rw [← mul_assoc, ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.2 hm).ne' ENNReal.ofReal_ne_top,
-          one_mul]
+  have h : ENNReal.ofReal m • μ.restrict K ≤
+      (μ.restrict K).withDensity fun x ↦ ENNReal.ofReal (w x) := by
+    rw [← withDensity_const]
+    exact withDensity_mono ((ae_restrict_mem hK.measurableSet).mono fun x hx ↦
+      ENNReal.ofReal_le_ofReal (hmK x hx))
+  calc μ.restrict K = (ENNReal.ofReal m)⁻¹ • ENNReal.ofReal m • μ.restrict K := by
+        rw [smul_smul, ENNReal.inv_mul_cancel hm0 ENNReal.ofReal_ne_top, one_smul]
     _ ≤ _ := by gcongr
 
 /-- On a compact `K ⊆ Ω`, `w μ ≤ c μ` for some finite `c`. -/
@@ -183,12 +180,9 @@ theorem measure_restrict_le_smul_restrict {K : Set E} (hK : IsCompact K) (hKΩ :
     ∃ c : ℝ≥0∞, c ≠ ∞ ∧ (w.measure μ).restrict K ≤ c • μ.restrict K := by
   obtain ⟨M, -, hMK⟩ := w.exists_le hK hKΩ
   refine ⟨ENNReal.ofReal M, ENNReal.ofReal_ne_top, ?_⟩
-  rw [w.measure_restrict_of_subset μ hK.measurableSet hKΩ]
-  refine Measure.le_iff.2 fun s hs ↦ ?_
-  rw [smul_apply, withDensity_apply _ hs, smul_eq_mul, ← setLIntegral_const]
-  refine lintegral_mono_ae ?_
-  filter_upwards [ae_restrict_of_ae (s := s) (ae_restrict_mem hK.measurableSet)] with x hx
-  exact ENNReal.ofReal_le_ofReal (hMK x hx)
+  rw [w.measure_restrict_of_subset μ hK.measurableSet hKΩ, ← withDensity_const]
+  exact withDensity_mono ((ae_restrict_mem hK.measurableSet).mono fun x hx ↦
+    ENNReal.ofReal_le_ofReal (hMK x hx))
 
 /-- A function in `Lᵖ(w μ)` with `1 ≤ p` is locally integrable on `Ω` with respect to `μ`, for a
 measure `μ` finite on compact sets in a locally compact space. -/

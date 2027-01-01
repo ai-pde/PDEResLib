@@ -118,8 +118,7 @@ theorem hasDerivAt_fourierInv_extensionProfile (hs : 0 < s) (hs1 : s < 1) {h : E
         extensionProfile (1 - s) (2 * π * ‖ξ‖ * z)) • h ξ) x) z := by
   have hc := extensionConst_pos hs hs1
   have hp := extensionProfile_nonneg (sub_pos.2 hs1)
-  have hchar : ∀ {k : E → F}, Integrable k → Integrable fun ξ ↦ 𝐞 ⟪ξ, x⟫ • k ξ := fun hk ↦ by
-    simpa using (Real.fourierIntegral_convergent_iff (-x)).2 hk
+  have hchar {k : E → F} (hk : Integrable k) := integrable_fourierChar_inner_smul hk x
   -- a bound of the power of `z` near `z`
   obtain ⟨B, hB⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (s := Icc (z / 2) (2 * z)) (f := fun t : ℝ ↦ t ^ (2 * s - 1)) fun t ht ↦
@@ -203,17 +202,14 @@ theorem tendsto_rpow_mul_deriv_fracExtension (hs : 0 < s) (hs1 : s < 1) (hg : In
       (fun ξ ↦ ‖(2 * π * ‖ξ‖) ^ (2 * s) • g ξ‖)
       (eventually_of_mem self_mem_nhdsWithin fun z hz ↦ ?_)
       (.of_forall fun z ↦ .of_forall fun ξ ↦ ?_) hg''.norm (.of_forall fun ξ ↦ ?_)
-    · have h1 := integrable_rpow_mul_extensionProfile_smul hs.le hs1.le hs1' hz hg
-      exact (show Integrable fun ξ ↦ 𝐞 ⟪ξ, x⟫ • _ by
-        simpa using (Real.fourierIntegral_convergent_iff (-x)).2 h1).aestronglyMeasurable
+    · exact (integrable_fourierChar_inner_smul (integrable_rpow_mul_extensionProfile_smul
+        hs.le hs1.le hs1' hz hg) x).aestronglyMeasurable
     · rw [Circle.norm_smul, mul_comm, mul_smul, norm_smul,
         Real.norm_of_nonneg (extensionProfile_nonneg hs1' _)]
       exact mul_le_of_le_one_left (norm_nonneg _) (extensionProfile_le_one hs1' _)
-    · have h1 : Tendsto (fun z ↦ extensionProfile (1 - s) (2 * π * ‖ξ‖ * z)) (𝓝[>] 0) (𝓝 1) := by
-        have := ((continuous_extensionProfile hs1').comp
-          (by fun_prop : Continuous fun z : ℝ ↦ 2 * π * ‖ξ‖ * z)).tendsto 0
-        simp only [Function.comp_def, mul_zero, extensionProfile_zero hs1'] at this
-        exact this.mono_left nhdsWithin_le_nhds
+    · have h1 : Tendsto (fun z ↦ extensionProfile (1 - s) (2 * π * ‖ξ‖ * z)) (𝓝[>] 0) (𝓝 1) :=
+        ((continuous_extensionProfile hs1').comp (continuous_const_mul (2 * π * ‖ξ‖))).tendsto'
+          0 1 (by simp [extensionProfile_zero hs1']) |>.mono_left nhdsWithin_le_nhds
       simpa using ((h1.const_mul ((2 * π * ‖ξ‖) ^ (2 * s))).smul_const (g ξ)).const_smul (𝐞 ⟪ξ, x⟫)
   exact (hlim.const_smul (extensionConst s)).neg.congr' (eventually_of_mem self_mem_nhdsWithin
     fun z hz ↦ (rpow_mul_deriv_fracExtension hs hs1 hg hz x).symm)

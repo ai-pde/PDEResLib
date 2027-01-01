@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Embeddings.CrossExponent
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Convergence
+import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.SequentialCompactOperator
 
 /-!
 # Compactness of `W^{t,p}(Ω) → W^{s,q}(Ω)` across exponents
@@ -46,20 +47,8 @@ theorem _root_.IsCompactOperator.of_forall_exists_subseq_tendsto {X Y : Type*}
     {T : X →L[ℝ] Y}
     (h : ∀ u : ℕ → X, (∀ n, ‖u n‖ ≤ 1) →
       ∃ (φ : ℕ → ℕ) (y : Y), StrictMono φ ∧ Tendsto (fun n ↦ T (u (φ n))) atTop (𝓝 y)) :
-    IsCompactOperator T := by
-  refine (isCompactOperator_iff_isCompact_closure_image_closedBall T.toLinearMap one_pos).2 ?_
-  rw [isCompact_iff_isSeqCompact]
-  intro x hx
-  have hb : ∀ n, ∃ b ∈ closedBall (0 : X) 1, dist (x n) (T b) < 1 / ((n : ℝ) + 1) := fun n ↦ by
-    obtain ⟨_, ⟨b, hb, rfl⟩, hd⟩ := Metric.mem_closure_iff.1 (hx n) _ Nat.one_div_pos_of_nat
-    exact ⟨b, hb, hd⟩
-  choose b hbB hbd using hb
-  obtain ⟨φ, y, hφ, hy⟩ := h b fun n ↦ mem_closedBall_zero_iff.1 (hbB n)
-  refine ⟨y, isClosed_closure.mem_of_tendsto hy (Eventually.of_forall fun k ↦
-    subset_closure (mem_image_of_mem _ (hbB (φ k)))), φ, hφ, ?_⟩
-  exact tendsto_of_tendsto_of_dist hy (squeeze_zero (fun _ ↦ dist_nonneg)
-    (fun n ↦ (dist_comm _ _).trans_le (hbd (φ n)).le)
-    (tendsto_one_div_add_atTop_nhds_zero_nat.comp hφ.tendsto_atTop))
+    IsCompactOperator T :=
+  CompactOperator.isCompactOperator_of_forall_norm_le_one T h
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} {Ω : Opens E} {p q : ℝ≥0∞} {s t : ℝ}

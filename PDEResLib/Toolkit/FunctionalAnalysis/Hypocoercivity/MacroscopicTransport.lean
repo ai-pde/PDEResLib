@@ -109,26 +109,14 @@ variable [CompleteSpace H]
 /-- The compensator takes values in `U`: `A = P A`. -/
 theorem compensator_compStarProjection_mem (hTP : (T.compStarProjection U).IsClosed) (f : H) :
     (T.compStarProjection U).compensator f ∈ U := by
-  set S := T.compStarProjection U
-  set g := S.compensator f
-  have hg := compensator_mem_domain hTP f
-  have h0 : U.starProjection (g - U.starProjection g) = 0 :=
-    (Submodule.starProjection_apply_eq_zero_iff U).2 (U.sub_starProjection_mem_orthogonal g)
-  have hφ : g - U.starProjection g ∈ S.domain := by
-    change U.starProjection (g - U.starProjection g) ∈ T.domain
-    rw [h0]
+  have _ := hTP -- not needed
+  refine U.orthogonal_orthogonal.le ((Submodule.mem_orthogonal' _ _).2 fun φ hφ ↦ ?_)
+  have h0 := (Submodule.starProjection_apply_eq_zero_iff U).2 hφ
+  have hd : φ ∈ (T.compStarProjection U).domain := by
+    rw [mem_domain_compStarProjection, h0]
     exact T.domain.zero_mem
-  have hSφ : S ⟨g - U.starProjection g, hφ⟩ = 0 :=
-    compStarProjection_eq_zero _ h0
-  have h := inner_compensator_add_inner_eq (S := S) f ⟨g - U.starProjection g, hφ⟩
-  rw [compStarProjection_eq_zero _ h0, inner_zero_right, inner_zero_right, add_zero] at h
-  have h1 : ⟪U.starProjection g, g - U.starProjection g⟫_𝕜 = 0 :=
-    Submodule.inner_right_of_mem_orthogonal (U.starProjection_apply_mem g)
-      (U.sub_starProjection_mem_orthogonal g)
-  have hn : ⟪g - U.starProjection g, g - U.starProjection g⟫_𝕜 = 0 := by
-    rw [inner_sub_left, h, h1, sub_zero]
-  rw [sub_eq_zero.1 (inner_self_eq_zero.1 hn)]
-  exact U.starProjection_apply_mem g
+  simpa [compStarProjection_eq_zero ⟨φ, hd⟩ h0] using
+    inner_compensator_add_inner_eq (S := T.compStarProjection U) f ⟨φ, hd⟩
 
 omit [CompleteSpace H] in
 /-- Under the parity condition `P T P = 0`, `P (T P g) = 0` for every `g`. -/
@@ -156,6 +144,14 @@ theorem compensator_compStarProjection_eq (hTP : (T.compStarProjection U).IsClos
   rw [ContinuousLinearMap.map_sub, compensator_compStarProjection_starProjection hTP hpar,
     sub_zero]
 
+/-- Under the parity condition, `T P A f = T P A ((1 - P) f)`. -/
+theorem compCompensator_compStarProjection_eq (hTP : (T.compStarProjection U).IsClosed)
+    (hpar : ∀ u : T.domain, (u : H) ∈ U → U.starProjection (T u) = 0) (f : H) :
+    (T.compStarProjection U).compCompensator f =
+      (T.compStarProjection U).compCompensator (f - U.starProjection f) := by
+  rw [← apply_compensator_eq_compCompensator hTP, ← apply_compensator_eq_compCompensator hTP]
+  exact congrArg _ (Subtype.ext (compensator_compStarProjection_eq hTP hpar f))
+
 /-- **[DMS15] Lemma 1, first bound**: `‖A f‖ ≤ ½ ‖(1 - P) f‖`. -/
 theorem norm_compensator_compStarProjection_le (hTP : (T.compStarProjection U).IsClosed)
     (hpar : ∀ u : T.domain, (u : H) ∈ U → U.starProjection (T u) = 0) (f : H) :
@@ -167,14 +163,7 @@ theorem norm_compensator_compStarProjection_le (hTP : (T.compStarProjection U).I
 theorem norm_compCompensator_compStarProjection_le (hTP : (T.compStarProjection U).IsClosed)
     (hpar : ∀ u : T.domain, (u : H) ∈ U → U.starProjection (T u) = 0) (f : H) :
     ‖(T.compStarProjection U).compCompensator f‖ ≤ ‖f - U.starProjection f‖ := by
-  have he : (T.compStarProjection U).compCompensator f =
-      (T.compStarProjection U).compCompensator (f - U.starProjection f) := by
-    rw [ContinuousLinearMap.map_sub,
-      ← apply_compensator_eq_compCompensator hTP (U.starProjection f)]
-    have : (⟨_, compensator_mem_domain hTP (U.starProjection f)⟩ : (T.compStarProjection U).domain)
-      = 0 := Subtype.ext (compensator_compStarProjection_starProjection hTP hpar f)
-    rw [this, map_zero, sub_zero]
-  rw [he]
+  rw [compCompensator_compStarProjection_eq hTP hpar]
   exact norm_compCompensator_apply_le hTP _
 
 /-- **The [DMS09] inequality** `2 ‖A f‖² + ‖T P A f‖² ≤ ‖(1 - P) f‖²`. -/
@@ -182,18 +171,11 @@ theorem two_mul_norm_sq_compensator_add_le (hTP : (T.compStarProjection U).IsClo
     (hpar : ∀ u : T.domain, (u : H) ∈ U → U.starProjection (T u) = 0) (f : H) :
     2 * ‖(T.compStarProjection U).compensator f‖ ^ 2 +
       ‖(T.compStarProjection U).compCompensator f‖ ^ 2 ≤ ‖f - U.starProjection f‖ ^ 2 := by
-  set S := T.compStarProjection U
+  rw [compensator_compStarProjection_eq hTP hpar, compCompensator_compStarProjection_eq hTP hpar]
   set f' := f - U.starProjection f
-  have he : S.compensator f = S.compensator f' := compensator_compStarProjection_eq hTP hpar f
-  have he' : S.compCompensator f = S.compCompensator f' := by
-    rw [← apply_compensator_eq_compCompensator hTP, ← apply_compensator_eq_compCompensator hTP]
-    exact congrArg S (Subtype.ext he)
-  have h := norm_sq_compensator_add_norm_sq_eq hTP f'
-  rw [he, he']
-  set y := S.compCompensator f'
-  have hcs : RCLike.re ⟪f', y⟫_𝕜 ≤ ‖f'‖ * ‖y‖ :=
-    (RCLike.re_le_norm _).trans (norm_inner_le_norm f' y)
-  nlinarith [sq_nonneg (‖f'‖ - ‖y‖)]
+  set y := (T.compStarProjection U).compCompensator f'
+  nlinarith [norm_sq_compensator_add_norm_sq_eq hTP f', re_inner_le_norm (𝕜 := 𝕜) f' y,
+    sq_nonneg (‖f'‖ - ‖y‖)]
 
 /-- The compensator takes values in the domain of the transport. -/
 theorem compensator_compStarProjection_mem_domain (hTP : (T.compStarProjection U).IsClosed)

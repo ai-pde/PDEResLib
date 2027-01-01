@@ -153,16 +153,10 @@ include G in
 hence closed, dense subspace, i.e. all of `H`. -/
 theorem not_finiteDimensional (hH : ¬FiniteDimensional ℝ H) : ¬FiniteDimensional ℝ V := by
   intro hV
-  apply hH
-  have hcl : IsClosed (LinearMap.range (G.ι : V →ₗ[ℝ] H) : Set H) :=
-    Submodule.isClosed_of_finiteDimensional _
-  rw [LinearMap.coe_range, ContinuousLinearMap.coe_coe] at hcl
-  have hrange : Set.range G.ι = Set.univ := by
-    rw [← hcl.closure_eq, G.denseRange.closure_range]
-  exact Module.Finite.of_surjective (G.ι : V →ₗ[ℝ] H) fun h ↦
-    (Set.ext_iff.1 hrange h).2 (Set.mem_univ h)
-
-/-! ### Hilbert spaces `V` -/
+  have hcl : IsClosed (Set.range G.ι) :=
+    Submodule.isClosed_of_finiteDimensional (LinearMap.range (G.ι : V →ₗ[ℝ] H))
+  exact hH (Module.Finite.of_surjective (G.ι : V →ₗ[ℝ] H)
+    (Set.range_eq_univ.1 (hcl.closure_eq.symm.trans G.denseRange.closure_range)))
 
 section Hilbert
 
@@ -171,13 +165,11 @@ variable {V₁ : Type*} [NormedAddCommGroup V₁] [InnerProductSpace ℝ V₁] [
 
 /-- For a Hilbert space `V`, the adjoint `ι† : H → V` has dense range, because `ι` is injective. -/
 theorem denseRange_adjoint : DenseRange (ContinuousLinearMap.adjoint G₁.ι) := by
-  have h := ContinuousLinearMap.orthogonal_range (ContinuousLinearMap.adjoint G₁.ι)
-  rw [ContinuousLinearMap.adjoint_adjoint, LinearMap.ker_eq_bot.2 G₁.injective] at h
-  have hcl : ((ContinuousLinearMap.adjoint G₁.ι).range).topologicalClosure = ⊤ := by
-    rw [← Submodule.orthogonal_orthogonal_eq_closure, h, Submodule.bot_orthogonal_eq_top]
-  intro x
-  have hx : x ∈ ((ContinuousLinearMap.adjoint G₁.ι).range).topologicalClosure := hcl ▸ trivial
-  assumption
+  refine Submodule.dense_iff_topologicalClosure_eq_top
+    (s := (ContinuousLinearMap.adjoint G₁.ι).range).2 ?_
+  rw [← Submodule.orthogonal_orthogonal_eq_closure, ContinuousLinearMap.orthogonal_range,
+    ContinuousLinearMap.adjoint_adjoint, LinearMap.ker_eq_bot.2 G₁.injective,
+    Submodule.bot_orthogonal_eq_top]
 
 include G₁ in
 /-- For a Hilbert space `V`: if `H` is separable, so is `V` (the adjoint `ι† : H → V` has dense

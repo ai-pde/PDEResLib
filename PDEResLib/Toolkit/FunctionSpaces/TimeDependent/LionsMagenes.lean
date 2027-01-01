@@ -514,10 +514,9 @@ theorem norm_continuousRep_sq_le (hab : a < b) (h : G.MemW a b p q u w) {t : ℝ
   have hsq := sq_le_sq_average_add hab hũI (fun _ _ ↦ norm_nonneg _) (x := ‖ũ t‖)
     (K := 2 * ∫ τ in Ioo a b, ‖w τ‖ * ‖u τ‖) fun s hs ↦ by
       have h1 := h.norm_continuousRep_sq_eq hab (Ioo_subset_Icc_self hs) ht
-      have h2 := abs_intervalIntegral_le_setIntegral (g := fun τ ↦ w τ (u τ)) hI
-        (Eventually.of_forall fun τ ↦ by
-          rw [← Real.norm_eq_abs]; exact (w τ).le_opNorm (u τ)) (Ioo_subset_Icc_self hs) ht
-      have h3 := le_abs_self (∫ τ in s..t, w τ (u τ))
+      have h2 := (le_abs_self _).trans (abs_intervalIntegral_le_setIntegral
+        (g := fun τ ↦ w τ (u τ)) hI (.of_forall fun τ ↦ (w τ).le_opNorm (u τ))
+        (Ioo_subset_Icc_self hs) ht)
       linarith
   have hint : ∫ τ in Ioo a b, ‖ũ τ‖ ≤
       ‖G.ι‖ * ((b - a) ^ (1 - p.toReal⁻¹) * (eLpNorm u p (volume.restrict (Ioo a b))).toReal) := by
@@ -529,7 +528,7 @@ theorem norm_continuousRep_sq_le (hab : a < b) (h : G.MemW a b p q u w) {t : ℝ
   have hav : (b - a)⁻¹ * ∫ τ in Ioo a b, ‖ũ τ‖ ≤
       ‖G.ι‖ * (b - a) ^ (-p.toReal⁻¹) * (eLpNorm u p (volume.restrict (Ioo a b))).toReal := by
     have e : (b - a)⁻¹ * (b - a) ^ (1 - p.toReal⁻¹) = (b - a) ^ (-p.toReal⁻¹) := by
-      rw [← Real.rpow_neg_one, ← Real.rpow_add hpos]; ring_nf
+      rw [sub_eq_add_neg 1, Real.rpow_add hpos, Real.rpow_one, inv_mul_cancel_left₀ hpos.ne']
     exact (mul_le_mul_of_nonneg_left hint (inv_nonneg.2 hpos.le)).trans_eq (by rw [← e]; ring)
   have hH := integral_norm_mul_norm_le h.memLp_deriv h.memLp
   calc ‖ũ t‖ ^ 2 ≤ ((b - a)⁻¹ * ∫ τ in Ioo a b, ‖ũ τ‖) ^ 2 +

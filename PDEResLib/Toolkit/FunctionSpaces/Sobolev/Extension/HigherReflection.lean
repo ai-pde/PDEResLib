@@ -85,23 +85,17 @@ section Cutoff
 theorem deriv_smoothTransition_eq_zero {t : ℝ} (ht : t < 0 ∨ 1 < t) :
     deriv Real.smoothTransition t = 0 := by
   rcases ht with ht | ht
-  · have h : Real.smoothTransition =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) :=
-      (eventually_lt_nhds ht).mono fun s hs ↦ Real.smoothTransition.zero_of_nonpos hs.le
-    rw [h.deriv_eq, deriv_const]
-  · have h : Real.smoothTransition =ᶠ[𝓝 t] fun _ ↦ (1 : ℝ) :=
-      (eventually_gt_nhds ht).mono fun s hs ↦ Real.smoothTransition.one_of_one_le hs.le
-    rw [h.deriv_eq, deriv_const]
+  · exact (EventuallyEq.deriv_eq (f := fun _ ↦ 0) ((eventually_lt_nhds ht).mono fun s hs ↦
+      Real.smoothTransition.zero_of_nonpos hs.le)).trans (deriv_const _ _)
+  · exact (EventuallyEq.deriv_eq (f := fun _ ↦ 1) ((eventually_gt_nhds ht).mono fun s hs ↦
+      Real.smoothTransition.one_of_one_le hs.le)).trans (deriv_const _ _)
 
 /-- The derivative of the smooth transition is bounded. -/
 theorem exists_abs_deriv_smoothTransition_le : ∃ C, ∀ t, |deriv Real.smoothTransition t| ≤ C := by
   have hc : Continuous (deriv Real.smoothTransition) :=
     (Real.smoothTransition.contDiff (n := ⊤)).continuous_deriv (by simp)
-  have hs : HasCompactSupport (deriv Real.smoothTransition) :=
-    HasCompactSupport.intro isCompact_Icc fun t ht ↦ deriv_smoothTransition_eq_zero (by
-      rw [mem_Icc, not_and_or, not_le, not_le] at ht
-      exact ht)
-  obtain ⟨C, hC⟩ := hc.bounded_above_of_compact_support hs
-  exact ⟨C, fun t ↦ by simpa [Real.norm_eq_abs] using hC t⟩
+  exact hc.bounded_above_of_compact_support (HasCompactSupport.intro isCompact_Icc fun t ht ↦
+    deriv_smoothTransition_eq_zero (by rwa [mem_Icc, not_and_or, not_le, not_le] at ht))
 
 variable (ℓ) in
 /-- The cut-off `χₖ = η (k ℓ - 1)`, `η` the smooth transition: `0` on `{k ℓ ≤ 1}` and `1` on
@@ -280,31 +274,21 @@ theorem integral_eq_setIntegral_add_flatScale {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {a : ℝ} (ha : 0 < a) {f : E → F} (hf : Integrable f μ) :
     ∫ x, f x ∂μ = ∫ x in {x | 0 < ℓ x}, (f x + a⁻¹ • f (flatScale ℓ v a⁻¹ x)) ∂μ := by
   have hs : MeasurableSet {x : E | 0 < ℓ x} := measurableSet_lt measurable_const ℓ.measurable
-  have hs' : MeasurableSet {x : E | 0 ≤ ℓ x} := measurableSet_le measurable_const ℓ.measurable
   have hf' : Integrable (fun x ↦ f (flatScale ℓ v a⁻¹ x)) μ :=
     Integrable.comp_flatScale hv μ (inv_pos.2 ha) hf
-  have hcompl : ∫ x in {x | 0 < ℓ x}ᶜ, f x ∂μ =
+  have hcompl : {x : E | 0 < ℓ x}ᶜ =ᵐ[μ] {x | ℓ x < 0} := by
+    filter_upwards [measure_eq_zero_iff_ae_notMem.1 (addHaar_setOf_apply_eq_zero hv μ)] with x hx
+    exact ⟨fun h ↦ lt_of_le_of_ne (not_lt.1 h) hx, fun h ↦ not_lt.2 (le_of_lt h)⟩
+  have hind : {x : E | 0 < ℓ x}.indicator (fun x ↦ f (flatScale ℓ v a⁻¹ x)) =
+      fun x ↦ {x : E | ℓ x < 0}.indicator f (flatScale ℓ v a⁻¹ x) := by
+    funext x
+    simp [indicator, apply_flatScale hv, ha]
+  have hneg : ∫ x in {x | 0 < ℓ x}ᶜ, f x ∂μ =
       a⁻¹ • ∫ x in {x | 0 < ℓ x}, f (flatScale ℓ v a⁻¹ x) ∂μ := by
-    have e : {x : E | 0 < ℓ x}ᶜ.indicator f = fun x ↦
-        {x : E | 0 ≤ ℓ x}.indicator (fun y ↦ f (flatScale ℓ v a⁻¹ y)) (flatScale ℓ v a x) := by
-      funext x
-      by_cases hx : 0 < ℓ x
-      · rw [indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x}ᶜ from fun h ↦ h hx),
-          indicator_of_notMem]
-        simpa [mem_ofPred_eq, apply_flatScale hv, not_le, neg_neg_iff_pos] using mul_pos ha hx
-      · rw [indicator_of_mem (show x ∈ {x : E | 0 < ℓ x}ᶜ from hx), indicator_of_mem,
-          flatScale_inv_flatScale hv ha.ne']
-        simp only [mem_ofPred_eq, apply_flatScale hv, neg_nonneg]
-        exact mul_nonpos_of_nonneg_of_nonpos ha.le (not_lt.1 hx)
-    have hpre : {x : E | 0 ≤ ℓ x} =ᵐ[μ] {x : E | 0 < ℓ x} := by
-      refine (ae_eq_set.2 ⟨?_, ?_⟩)
-      · refine measure_mono_null (fun x hx ↦ ?_) (addHaar_setOf_apply_eq_zero hv μ)
-        exact le_antisymm (not_lt.1 hx.2) hx.1
-      · exact measure_mono_null (fun x hx ↦ (hx.2 (show 0 ≤ ℓ x from le_of_lt hx.1)).elim)
-          measure_empty
-    rw [← integral_indicator hs.compl, e, integral_comp_flatScale hv μ ha, integral_indicator hs',
-      setIntegral_congr_set hpre]
-  rw [← integral_add_compl hs hf, hcompl, ← integral_smul]
+    rw [setIntegral_congr_set hcompl, ← integral_indicator hs, hind,
+      integral_comp_flatScale hv μ (inv_pos.2 ha), inv_inv, inv_smul_smul₀ ha.ne',
+      integral_indicator (measurableSet_lt ℓ.measurable measurable_const)]
+  rw [← integral_add_compl hs hf, hneg, ← integral_smul]
   exact (integral_add hf.integrableOn (hf'.smul a⁻¹).integrableOn).symm
 
 end Scale
@@ -621,6 +605,20 @@ theorem aestronglyMeasurable_scaledExtensionDeriv (hv : ℓ v = 1) (ha : 0 < a)
   exact (h₁.indicator hH).add ((ContinuousLinearMap.continuous _).comp_aestronglyMeasurable
     h₁ |>.indicator hH.compl)
 
+omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
+/-- `‖scaledExtensionDeriv ℓ v a Df x‖ ≤ max 1 ‖flatScale ℓ v a‖ * ‖scaledExtension ℓ v a Df x‖`:
+below the hyperplane the differential is composed with `flatScale ℓ v a`. -/
+theorem norm_scaledExtensionDeriv_le {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (a : ℝ)
+    (Df : E → E →L[ℝ] F) (x : E) : ‖scaledExtensionDeriv ℓ v a Df x‖ ≤
+      max 1 ‖flatScale ℓ v a‖ * ‖scaledExtension ℓ v a Df x‖ := by
+  by_cases hx : 0 < ℓ x
+  · rw [scaledExtensionDeriv_of_pos a Df hx, scaledExtension_of_pos a Df hx]
+    exact le_mul_of_one_le_left (norm_nonneg _) (le_max_left _ _)
+  · rw [scaledExtensionDeriv_of_nonpos a Df (not_lt.1 hx),
+      scaledExtension_of_nonpos a Df (not_lt.1 hx), mul_comm]
+    exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
+      (mul_le_mul_of_nonneg_left (le_max_right _ _) (norm_nonneg _))
+
 /-- **`Lᵖ` bound for the differential of the scaled extension**:
 `‖scaledExtensionDeriv ℓ v a Df‖_{Lᵖ(U)} ≤ max 1 ‖Rₐ‖ (1 + a⁻¹)^{1/p} ‖Df‖_{Lᵖ(U₊)}`. -/
 theorem eLpNorm_scaledExtensionDeriv_le (hv : ℓ v = 1) (ha : 0 < a)
@@ -630,17 +628,10 @@ theorem eLpNorm_scaledExtensionDeriv_le (hv : ℓ v = 1) (ha : 0 < a)
     eLpNorm (scaledExtensionDeriv ℓ v a Df) p (μ.restrict U) ≤
       ENNReal.ofReal (max 1 ‖flatScale ℓ v a‖) * (ENNReal.ofReal (1 + a⁻¹) ^ (1 / p).toReal *
         eLpNorm Df p (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E))) := by
-  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+  exact (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
     (aestronglyMeasurable_scaledExtensionDeriv hv ha hU hDf) (g := scaledExtension ℓ v a Df)
-    (ae_of_all _ fun x ↦ ?_) p).trans
+    (ae_of_all _ (norm_scaledExtensionDeriv_le a Df)) p).trans
     (by gcongr; exact eLpNorm_scaledExtension_le hv ha hU hDf p)
-  by_cases hx : 0 < ℓ x
-  · rw [scaledExtensionDeriv_of_pos a Df hx, scaledExtension_of_pos a Df hx]
-    exact le_mul_of_one_le_left (norm_nonneg _) (le_max_left _ _)
-  · rw [scaledExtensionDeriv_of_nonpos a Df (not_lt.1 hx),
-      scaledExtension_of_nonpos a Df (not_lt.1 hx), mul_comm]
-    exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
-      (mul_le_mul_of_nonneg_left (le_max_right _ _) (norm_nonneg _))
 
 /-- The differential of a scaled extension of an `Lᵖ` differential is in `Lᵖ`. -/
 theorem _root_.MeasureTheory.MemLp.scaledExtensionDeriv (hv : ℓ v = 1) (ha : 0 < a)
@@ -648,16 +639,9 @@ theorem _root_.MeasureTheory.MemLp.scaledExtensionDeriv (hv : ℓ v = 1) (ha : 0
     {Df : E → E →L[ℝ] F} {p : ℝ≥0∞}
     (hDf : MemLp Df p (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E))) :
     MemLp (PDEResLib.scaledExtensionDeriv ℓ v a Df) p (μ.restrict U) := by
-  have h₁ := hDf.scaledExtension hv ha hU
-  set P : (E →L[ℝ] F) →L[ℝ] E →L[ℝ] F :=
-    (ContinuousLinearMap.compL ℝ E E F).flip (flatScale ℓ v a)
-  have h₂ : MemLp (fun x ↦ P (PDEResLib.scaledExtension ℓ v a Df x)) p (μ.restrict U) :=
-    P.comp_memLp' h₁
-  have hH : MeasurableSet {x : E | 0 < ℓ x} := measurableSet_lt measurable_const ℓ.measurable
-  rw [scaledExtensionDeriv_eq_indicator_add]
-  exact MemLp.add (ε := E →L[ℝ] F) (MemLp.indicator (ε := E →L[ℝ] F)
-    hH.nullMeasurableSet h₁)
-    (MemLp.indicator (ε := E →L[ℝ] F) hH.compl.nullMeasurableSet h₂)
+  exact (hDf.scaledExtension hv ha hU).of_le_mul
+    (aestronglyMeasurable_scaledExtensionDeriv hv ha hU hDf.aestronglyMeasurable)
+    (ae_of_all _ (norm_scaledExtensionDeriv_le a Df))
 
 /-- **Scaled extensions map `W^{1,p}(U₊)` to `W^{1,p}(U)`** (`1 ≤ p ≤ ∞`, `a > 0`,
 `Rₐ U ⊆ U`). -/
@@ -665,12 +649,9 @@ theorem MemWkp.scaledExtension (hv : ℓ v = 1) (ha : 0 < a) (hU : MapsTo (flatS
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {f : E → F}
     {p : ℝ≥0∞} (hp : 1 ≤ p) (hf : MemWkp μ (U ⊓ openHalfSpace ℓ) p 1 f) :
     MemWkp μ U p 1 (PDEResLib.scaledExtension ℓ v a f) := by
-  obtain ⟨Df, hDf, hDfL⟩ : ∃ Df, HasWeakFDeriv μ (U ⊓ openHalfSpace ℓ) f Df ∧
-      MemLp Df p (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E)) :=
-    ⟨_, hf.hasWeakFDeriv, hf.memLp_weakFDeriv le_rfl⟩
   have hL := hf.memLp.scaledExtension hv ha hU
-  have hDE := hDfL.scaledExtensionDeriv hv ha hU
-  exact memWkp_one_iff.2 ⟨hL, _, hDf.scaledExtension hv ha hU
+  have hDE := (hf.memLp_weakFDeriv le_rfl).scaledExtensionDeriv hv ha hU
+  exact memWkp_one_iff.2 ⟨hL, _, hf.hasWeakFDeriv.scaledExtension hv ha hU
     (locallyIntegrableOn_of_memLp_restrict hL hp)
     (locallyIntegrableOn_of_memLp_restrict hDE hp), hDE⟩
 

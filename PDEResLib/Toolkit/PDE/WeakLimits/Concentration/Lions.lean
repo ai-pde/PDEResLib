@@ -44,52 +44,46 @@ def TendstoVague (g : ℕ → E → ℝ≥0∞) (m μ : Measure E) : Prop :=
     Tendsto (fun n ↦ ∫⁻ x, ENNReal.ofReal (φ x) * g n x ∂μ) atTop
       (𝓝 (∫⁻ x, ENNReal.ofReal (φ x) ∂m))
 
-/-- If `θ ≥ 1` on `s`, then `∫_s g ≤ ∫ θ g`. -/
-private theorem setLIntegral_le_lintegral_mul {X : Type*} [MeasurableSpace X] {μ : Measure X}
-    {s : Set X} (hs : MeasurableSet s) {θ : X → ℝ≥0∞} (hθ : ∀ x ∈ s, 1 ≤ θ x) (g : X → ℝ≥0∞) :
-    ∫⁻ x in s, g x ∂μ ≤ ∫⁻ x, θ x * g x ∂μ :=
-  (setLIntegral_mono' hs fun x hx ↦ le_mul_of_one_le_left zero_le (hθ x hx)).trans
-    (setLIntegral_le_lintegral _ _)
-
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- If `0 ≤ φ ≤ 1` is supported in `s`, then `∫ φ g ≤ ∫_s g`. -/
 private theorem lintegral_mul_le_setLIntegral {μ : Measure E} {s : Set E} (hs : MeasurableSet s)
     {φ : E → ℝ} (hφ : ∀ x, φ x ∈ Icc (0 : ℝ) 1) (hφs : tsupport φ ⊆ s) (g : E → ℝ≥0∞) :
     ∫⁻ x, ENNReal.ofReal (φ x) * g x ∂μ ≤ ∫⁻ x in s, g x ∂μ := by
   rw [← lintegral_indicator hs]
-  refine lintegral_mono fun x ↦ ?_
-  by_cases hx : x ∈ s
-  · rw [indicator_of_mem hx]
-    exact mul_le_of_le_one_left zero_le (ENNReal.ofReal_le_one.2 (hφ x).2)
-  · simp [image_eq_zero_of_notMem_tsupport fun h ↦ hx (hφs h)]
+  refine lintegral_mono fun x ↦ le_indicator (s := s)
+    (fun x _ ↦ mul_le_of_le_one_left zero_le (ENNReal.ofReal_le_one.2 (hφ x).2)) (fun x hx ↦ ?_) x
+  simp [image_eq_zero_of_notMem_tsupport fun h ↦ hx (hφs h)]
+
+/-- **Cutoff functions as test functions**: for compact `K` and open `V ⊇ K` there is a continuous
+`φ ≥ 0` of compact support with `∫_K g ≤ ∫ φ g ≤ ∫_V g` for all measures and all `g ≥ 0`. -/
+private theorem exists_setLIntegral_le_lintegral_mul_le {K V : Set E} (hK : IsCompact K)
+    (hV : IsOpen V) (hKV : K ⊆ V) : ∃ φ : E → ℝ, Continuous φ ∧ HasCompactSupport φ ∧
+      (∀ x, 0 ≤ φ x) ∧ ∀ (ρ : Measure E) (g : E → ℝ≥0∞),
+        ∫⁻ x in K, g x ∂ρ ≤ ∫⁻ x, ENNReal.ofReal (φ x) * g x ∂ρ ∧
+          ∫⁻ x, ENNReal.ofReal (φ x) * g x ∂ρ ≤ ∫⁻ x in V, g x ∂ρ := by
+  obtain ⟨φ, hφd, hφc, hφs, hφ1, hφr⟩ := exists_smooth_cutoff hK hV hKV
+  refine ⟨φ, hφd.continuous, hφc, fun x ↦ (hφr x).1, fun ρ g ↦ ⟨?_,
+    lintegral_mul_le_setLIntegral hV.measurableSet hφr hφs g⟩⟩
+  rw [← lintegral_indicator hK.measurableSet]
+  exact lintegral_mono (indicator_le fun x hx ↦ by simp [hφ1 hx])
 
 /-- **Upper bound on compact sets**: if `gₙ dμ → m` vaguely, then `limsup ∫_K gₙ dμ ≤ m(V)` for
 compact `K` and open `V ⊇ K`. -/
 theorem TendstoVague.limsup_setLIntegral_le_of_subset {g : ℕ → E → ℝ≥0∞} {m μ : Measure E}
     (h : TendstoVague g m μ) {K V : Set E} (hK : IsCompact K) (hV : IsOpen V) (hKV : K ⊆ V) :
     limsup (fun n ↦ ∫⁻ x in K, g n x ∂μ) atTop ≤ m V := by
-  obtain ⟨φ, hφd, hφc, hφs, hφ1, hφr⟩ := exists_smooth_cutoff hK hV hKV
-  calc limsup (fun n ↦ ∫⁻ x in K, g n x ∂μ) atTop
-      ≤ limsup (fun n ↦ ∫⁻ x, ENNReal.ofReal (φ x) * g n x ∂μ) atTop :=
-        limsup_le_limsup (.of_forall fun n ↦ setLIntegral_le_lintegral_mul hK.measurableSet
-          (fun x hx ↦ by simp [hφ1 hx]) _)
-    _ = ∫⁻ x, ENNReal.ofReal (φ x) * 1 ∂m := by
-        simpa using (h φ hφd.continuous hφc fun x ↦ (hφr x).1).limsup_eq
-    _ ≤ m V := (lintegral_mul_le_setLIntegral hV.measurableSet hφr hφs _).trans (by simp)
+  obtain ⟨φ, hφ, hφc, h0, hle⟩ := exists_setLIntegral_le_lintegral_mul_le hK hV hKV
+  refine (limsup_le_limsup (.of_forall fun n ↦ (hle μ (g n)).1)).trans ?_
+  simpa [(h φ hφ hφc h0).limsup_eq] using (hle m 1).2
 
 /-- **Lower bound on open sets**: if `gₙ dμ → m` vaguely, then `m(K) ≤ liminf ∫_V gₙ dμ` for
 open `V` and compact `K ⊆ V`. -/
 theorem TendstoVague.le_liminf_setLIntegral_of_subset {g : ℕ → E → ℝ≥0∞} {m μ : Measure E}
     (h : TendstoVague g m μ) {K V : Set E} (hK : IsCompact K) (hV : IsOpen V) (hKV : K ⊆ V) :
     m K ≤ liminf (fun n ↦ ∫⁻ x in V, g n x ∂μ) atTop := by
-  obtain ⟨φ, hφd, hφc, hφs, hφ1, hφr⟩ := exists_smooth_cutoff hK hV hKV
-  calc m K = ∫⁻ x in K, 1 ∂m := (setLIntegral_one K).symm
-    _ ≤ ∫⁻ x, ENNReal.ofReal (φ x) * 1 ∂m :=
-        setLIntegral_le_lintegral_mul hK.measurableSet (fun x hx ↦ by simp [hφ1 hx]) _
-    _ = liminf (fun n ↦ ∫⁻ x, ENNReal.ofReal (φ x) * g n x ∂μ) atTop := by
-        simpa using (h φ hφd.continuous hφc fun x ↦ (hφr x).1).liminf_eq.symm
-    _ ≤ _ := liminf_le_liminf (.of_forall fun n ↦
-        lintegral_mul_le_setLIntegral hV.measurableSet hφr hφs _)
+  obtain ⟨φ, hφ, hφc, h0, hle⟩ := exists_setLIntegral_le_lintegral_mul_le hK hV hKV
+  refine le_trans ?_ (liminf_le_liminf (.of_forall fun n ↦ (hle μ (g n)).2))
+  simpa [(h φ hφ hφc h0).liminf_eq] using (hle m 1).1
 
 /-- If `gₙ dμ → m` and `∫_K g ≤ liminf ∫_K gₙ` for compact `K`, then `g dμ ≤ m`. -/
 theorem TendstoVague.withDensity_le {g : ℕ → E → ℝ≥0∞} {m μ : Measure E} [IsFiniteMeasure m]
@@ -120,12 +114,8 @@ theorem TendstoVague.sub_withDensity {F : Type*} [NormedAddCommGroup F] {q : ℝ
         (ν - μ.withDensity fun x ↦ ‖u₀ x‖ₑ ^ q) μ := by
   have hu₀ : AEStronglyMeasurable u₀ μ := aestronglyMeasurable_of_tendsto_ae atTop hu hae
   have hρ : IsFiniteMeasure (μ.withDensity fun x ↦ ‖u₀ x‖ₑ ^ q) := isFiniteMeasure_withDensity hfin
-  have hle : μ.withDensity (fun x ↦ ‖u₀ x‖ₑ ^ q) ≤ ν := hν.withDensity_le hfin fun K _ ↦ by
-    refine (lintegral_congr_ae (ae_restrict_of_ae ?_)).trans_le
-      (lintegral_liminf_le' fun n ↦ ((hu n).eNorm.pow_const _).restrict)
-    filter_upwards [hae] with x hx
-    exact (((ENNReal.continuous_rpow_const.comp continuous_eNorm).tendsto _).comp
-      hx).liminf_eq.symm
+  have hle : μ.withDensity (fun x ↦ ‖u₀ x‖ₑ ^ q) ≤ ν := hν.withDensity_le hfin fun K _ ↦
+    lintegral_rpow_eNorm_le_liminf (fun n ↦ (hu n).restrict) (ae_restrict_of_ae hae)
   refine ⟨hle, fun φ hφ hφc h0 ↦ ?_⟩
   set θ : E → ℝ≥0∞ := fun x ↦ ENNReal.ofReal (φ x)
   have hθ : AEMeasurable θ μ := hφ.measurable.ennreal_ofReal.aemeasurable
@@ -194,14 +184,10 @@ private theorem add_sum_dirac_le {X : Type*} [MeasurableSpace X] [MeasurableSing
     {m ρ : Measure X}
     (hD : {x | m {x} ≠ 0}.Countable) (hρ : ρ ≤ m) (h0 : ρ {x | m {x} ≠ 0} = 0) :
     ρ + Measure.sum (fun x : {x | m {x} ≠ 0} ↦ m {(x : X)} • Measure.dirac (x : X)) ≤ m := by
-  have := hD.to_subtype
-  set D := {x | m {x} ≠ 0}
-  have h1 : ρ.restrict Dᶜ = ρ :=
+  have h1 : ρ.restrict {x | m {x} ≠ 0}ᶜ = ρ :=
     Measure.restrict_eq_self_of_ae_mem (measure_eq_zero_iff_ae_notMem.1 h0)
-  simp only [← Measure.restrict_singleton]
-  rw [← Measure.restrict_iUnion (fun x y h ↦ by simpa [Subtype.ext_iff] using h)
-    fun _ ↦ measurableSet_singleton _, iUnion_of_singleton_coe, ← h1]
-  exact (by gcongr : _ ≤ m.restrict Dᶜ + m.restrict D).trans_eq
+  rw [sum_smul_dirac_eq_restrict m hD, ← h1]
+  exact (by gcongr : _ ≤ m.restrict _ + m.restrict _).trans_eq
     (Measure.restrict_compl_add_restrict hD.measurableSet)
 
 omit [FiniteDimensional ℝ F] in
@@ -259,12 +245,8 @@ theorem MemD1.concentration_compactness (hp : 1 ≤ p) (hpq' : p < q)
   have hu₀m : AEStronglyMeasurable u₀ μ := hu₀.memLp.aestronglyMeasurable
   have hDm (n : ℕ) := (hu n).memLp_weakFDeriv.aestronglyMeasurable
   have hD₀m := hu₀.memLp_weakFDeriv.aestronglyMeasurable
-  have hfinD : ∫⁻ x, ‖weakFDeriv μ ⊤ u₀ x‖ₑ ^ (p : ℝ) ∂μ ≠ ⊤ :=
-    (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by exact_mod_cast hp0.ne') ENNReal.coe_ne_top
-      hu₀.memLp_weakFDeriv.eLpNorm_lt_top).ne
-  have hfinu : ∫⁻ x, ‖u₀ x‖ₑ ^ (q : ℝ) ∂μ ≠ ⊤ :=
-    (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by exact_mod_cast hq0.ne') ENNReal.coe_ne_top
-      hu₀.memLp.eLpNorm_lt_top).ne
+  have hfinD := MemLp.lintegral_rpow_eNorm_ne_top hp0.ne' hu₀.memLp_weakFDeriv
+  have hfinu := MemLp.lintegral_rpow_eNorm_ne_top hq0.ne' hu₀.memLp
   obtain ⟨hleu, hBL⟩ := hν.sub_withDensity hq0' hum hae hfinu
   have hleD := hm.withDensity_rpow_le_of_tendstoSetIntegral hp hD₀m hfinD hD
   set ρu := μ.withDensity fun x ↦ ‖u₀ x‖ₑ ^ (q : ℝ) with hρu
@@ -284,8 +266,7 @@ theorem MemD1.concentration_compactness (hp : 1 ≤ p) (hpq' : p < q)
     obtain ⟨C, hC, hCφ⟩ := exists_eLpNorm_fderiv_smulRight_le (F := F) (μ := μ) hφ hφc p
     have hr3 : Tendsto (fun n ↦ eLpNorm (fun x ↦ (fderiv ℝ φ x).smulRight (u n x - u₀ x)) p μ)
         atTop (𝓝 0) :=
-      tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-        (by simpa using ENNReal.Tendsto.const_mul (hloc _ hφc) (.inr hC)) (fun _ ↦ zero_le)
+      tendsto_nhds_bot_mono' (by simpa using ENNReal.Tendsto.const_mul (hloc _ hφc) (.inr hC))
         fun n ↦ hCφ _ ((hum n).sub hu₀m)
     refine le_of_tendsto_of_tendsto' (hBL.tendsto_eLpNorm_smul hq0 (fun n ↦ (hum n).sub hu₀m)
       hφ.continuous hφc h0) ?_ fun n ↦ (hu n).eLpNorm_smul_sub_le hp hpq'.le hS hu₀ hφ hφc

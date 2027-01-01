@@ -56,32 +56,24 @@ theorem exists_seq_forall_lowerSemicontinuous_eq_iSup (F : Type*) [TopologicalSp
   set Q : ℝ≥0 := Real.toNNReal q
   obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.1 (hh y₀ Q hqh)
   obtain ⟨m, hm⟩ := exists_nat_gt (2 / r)
-  have hO : IsOpen {z : F | t < ((Q * (1 - m * nnDist y₀ z) : ℝ≥0) : ℝ≥0∞)} :=
-    isOpen_lt continuous_const (ENNReal.continuous_coe.comp (by fun_prop))
-  obtain ⟨j, hj⟩ := (TopologicalSpace.denseRange_denseSeq F).exists_mem_open hO
-    ⟨y₀, by simpa using htq⟩
+  have hO : IsOpen (Metric.ball y₀ (r / 2) ∩
+      {z : F | t < ((Q * (1 - m * nnDist y₀ z) : ℝ≥0) : ℝ≥0∞)}) :=
+    Metric.isOpen_ball.inter <|
+      isOpen_lt continuous_const (ENNReal.continuous_coe.comp (by fun_prop))
+  obtain ⟨j, hjr, hj⟩ := (TopologicalSpace.denseRange_denseSeq F).exists_mem_open hO
+    ⟨y₀, Metric.mem_ball_self (half_pos hr), by simpa using htq⟩
   obtain ⟨i, hi⟩ := he (q, m, j)
-  have hle : ∀ z, ((b (e i) z : ℝ≥0) : ℝ≥0∞) ≤ h z := by
-    intro z
+  have hle (z : F) : ((b (e i) z : ℝ≥0) : ℝ≥0∞) ≤ h z := by
     rw [hi]
-    by_cases hz : (m : ℝ≥0) * nnDist z (TopologicalSpace.denseSeq F j) < 1
-    · have hz' : (m : ℝ) * dist z (TopologicalSpace.denseSeq F j) < 1 := by exact_mod_cast hz
-      have hj' : (m : ℝ) * dist y₀ (TopologicalSpace.denseSeq F j) < 1 := by
-        by_contra hcon
-        have h1 : (1 : ℝ≥0) ≤ m * nnDist y₀ (TopologicalSpace.denseSeq F j) := by
-          exact_mod_cast not_lt.1 hcon
-        have h2 : t < ((Q * (1 - m * nnDist y₀ (TopologicalSpace.denseSeq F j)) : ℝ≥0) : ℝ≥0∞) := hj
-        rw [tsub_eq_zero_of_le h1, mul_zero, ENNReal.coe_zero] at h2
-        exact not_lt_bot h2
-      have hzb : z ∈ Metric.ball y₀ r := by
-        have h3 := dist_triangle_right z y₀ (TopologicalSpace.denseSeq F j)
-        have h4 : (m : ℝ) * dist z y₀ < 2 := by nlinarith
-        have h5 : 2 < m * r := by rwa [div_lt_iff₀ hr] at hm
-        exact lt_of_mul_lt_mul_left (h4.trans h5) ((by positivity : (0 : ℝ) < 2 / r).trans hm).le
-      exact le_trans (ENNReal.coe_le_coe.2 (mul_le_of_le_one_right' tsub_le_self)) (hball z hzb).le
-    · simp only [hb]
-      rw [tsub_eq_zero_of_le (not_lt.1 hz), mul_zero, ENNReal.coe_zero]
-      exact zero_le
+    by_cases hz : dist z (TopologicalSpace.denseSeq F j) < r / 2
+    · refine le_trans (ENNReal.coe_le_coe.2 (mul_le_of_le_one_right' tsub_le_self)) (hball z ?_).le
+      have h1 := dist_triangle_right z y₀ (TopologicalSpace.denseSeq F j)
+      rw [Metric.mem_ball]
+      linarith [Metric.mem_ball'.1 hjr]
+    · have h1 : (1 : ℝ) ≤ m * dist z (TopologicalSpace.denseSeq F j) := by
+        nlinarith [(div_lt_iff₀ hr).1 hm]
+      have h2 : (1 : ℝ≥0) ≤ m * nnDist z (TopologicalSpace.denseSeq F j) := by exact_mod_cast h1
+      simp [hb, tsub_eq_zero_of_le h2]
   refine lt_of_lt_of_le ?_ (le_iSup₂_of_le i hle le_rfl)
   change t < ((b (e i) y₀ : ℝ≥0) : ℝ≥0∞)
   rw [hi]
@@ -89,42 +81,37 @@ theorem exists_seq_forall_lowerSemicontinuous_eq_iSup (F : Type*) [TopologicalSp
 
 section Examples
 
+/-- `Ψ` is a normal integrand if it is lower semicontinuous in `y` and if, for continuous `ψ`, the
+set of all `x` with `ψ ≤ Ψ(x, ·)` is measurable. -/
+private theorem isNormalIntegrand_of_measurableSet_le [TopologicalSpace.MetrizableSpace F]
+    [TopologicalSpace.SeparableSpace F] [Nonempty F] {Ψ : α → F → ℝ≥0∞}
+    (hl : ∀ x, LowerSemicontinuous (Ψ x))
+    (hm : ∀ ψ : F → ℝ≥0, Continuous ψ → MeasurableSet {x | ∀ z, (ψ z : ℝ≥0∞) ≤ Ψ x z}) :
+    IsNormalIntegrand Ψ := by
+  obtain ⟨ψ, hψc, hψb, hψ⟩ := exists_seq_forall_lowerSemicontinuous_eq_iSup F
+  refine ⟨_, ψ, fun i ↦ hm _ (hψc i), hψc, hψb, fun x y ↦ ?_⟩
+  rw [hψ (Ψ x) (hl x) y]
+  refine iSup_congr fun i ↦ ?_
+  by_cases h : ∀ z, (ψ i z : ℝ≥0∞) ≤ Ψ x z <;> simp [h]
+
 variable [TopologicalSpace.MetrizableSpace F] [TopologicalSpace.SeparableSpace F] [Nonempty F]
 
 omit [Nonempty F] in
 /-- Functions which are measurable in `x` and continuous in `y` are normal integrands. -/
 theorem isNormalIntegrand_of_continuous [Nonempty F] {Ψ : α → F → ℝ≥0∞}
     (hm : ∀ y, Measurable fun x ↦ Ψ x y) (hc : ∀ x, Continuous (Ψ x)) : IsNormalIntegrand Ψ := by
-  obtain ⟨ψ, hψc, hψb, hψ⟩ := exists_seq_forall_lowerSemicontinuous_eq_iSup F
-  refine ⟨fun i ↦ {x | ∀ z, (ψ i z : ℝ≥0∞) ≤ Ψ x z}, ψ, fun i ↦ ?_, hψc, hψb, fun x y ↦ ?_⟩
-  · have e : {x | ∀ z, (ψ i z : ℝ≥0∞) ≤ Ψ x z} =
-        ⋂ j : ℕ, {x | (ψ i (TopologicalSpace.denseSeq F j) : ℝ≥0∞) ≤
-          Ψ x (TopologicalSpace.denseSeq F j)} := by
-      ext x
-      simp only [mem_ofPred_eq, mem_iInter]
-      refine ⟨fun h j ↦ h _, fun h z ↦ ?_⟩
-      exact (TopologicalSpace.denseRange_denseSeq F).induction_on z
-        (isClosed_le (ENNReal.continuous_coe.comp (hψc i)) (hc x)) h
-    simpa [e] using MeasurableSet.iInter fun j ↦ measurableSet_le measurable_const (hm _)
-  · rw [hψ (Ψ x) (hc x).lowerSemicontinuous y]
-    refine iSup_congr fun i ↦ ?_
-    by_cases h : ∀ z, (ψ i z : ℝ≥0∞) ≤ Ψ x z
-    · rw [iSup_pos h, indicator_of_mem (show x ∈ {x | ∀ z, (ψ i z : ℝ≥0∞) ≤ Ψ x z} from h)]
-    · rw [iSup_neg h, indicator_of_notMem (show x ∉ {x | ∀ z, (ψ i z : ℝ≥0∞) ≤ Ψ x z} from h)]
-      rfl
+  refine isNormalIntegrand_of_measurableSet_le (fun x ↦ (hc x).lowerSemicontinuous) fun ψ hψ ↦ ?_
+  convert MeasurableSet.iInter fun j ↦ measurableSet_le measurable_const
+    (hm (TopologicalSpace.denseSeq F j)) using 1
+  ext x
+  rw [mem_iInter]
+  exact ⟨fun h j ↦ h _, fun h z ↦ (TopologicalSpace.denseRange_denseSeq F).induction_on z
+    (isClosed_le (ENNReal.continuous_coe.comp hψ) (hc x)) h⟩
 
 /-- Lower semicontinuous functions of `y` alone are normal integrands. -/
 theorem isNormalIntegrand_of_lowerSemicontinuous {h : F → ℝ≥0∞} (hh : LowerSemicontinuous h) :
-    IsNormalIntegrand fun (_ : α) y ↦ h y := by
-  classical
-  obtain ⟨ψ, hψc, hψb, hψ⟩ := exists_seq_forall_lowerSemicontinuous_eq_iSup F
-  refine ⟨fun i ↦ {_x | ∀ z, (ψ i z : ℝ≥0∞) ≤ h z}, ψ, fun i ↦ .const _, hψc, hψb, fun x y ↦ ?_⟩
-  beta_reduce
-  rw [hψ h hh y]
-  refine iSup_congr fun i ↦ ?_
-  by_cases h' : ∀ z, (ψ i z : ℝ≥0∞) ≤ h z
-  · rw [iSup_pos h', indicator_of_mem (show x ∈ {_x | ∀ z, (ψ i z : ℝ≥0∞) ≤ h z} from h')]
-  · simp [iSup_neg h', indicator_of_notMem (show x ∉ {_x | ∀ z, (ψ i z : ℝ≥0∞) ≤ h z} from h')]
+    IsNormalIntegrand fun (_ : α) y ↦ h y :=
+  isNormalIntegrand_of_measurableSet_le (fun _ ↦ hh) fun _ _ ↦ .const _
 
 end Examples
 

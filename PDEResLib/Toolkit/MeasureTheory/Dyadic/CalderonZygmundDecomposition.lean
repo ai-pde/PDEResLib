@@ -115,11 +115,10 @@ theorem sub_goodPart_eq_zero_of_notMem {x : EuclideanSpace ℝ (Fin n)} (hx : x 
 /-- `‖⨍_Q f‖ ≤ (∫_Q ‖f‖) / |Q|` (in `ℝ≥0∞`). -/
 theorem enorm_setAverage_le_div (Q : DyadicCube n) :
     ‖⨍ y in Q.set, f y‖ₑ ≤ (∫⁻ y in Q.set, ‖f y‖ₑ) / volume Q.set := by
-  rw [setAverage_eq, eNorm_eq_nnNorm, nnNorm_smul, ENNReal.coe_mul, ← eNorm_eq_nnNorm,
-    ← eNorm_eq_nnNorm, Real.eNorm_eq_ofReal_abs, measureReal_def,
-    abs_of_pos (inv_pos.mpr (ENNReal.toReal_pos Q.volume_set_pos.ne' Q.volume_set_ne_top)),
-    ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos Q.volume_set_pos.ne' Q.volume_set_ne_top),
-    ENNReal.ofReal_toReal Q.volume_set_ne_top, div_eq_mul_inv, mul_comm]
+  have h := ENNReal.toReal_pos Q.volume_set_pos.ne' Q.volume_set_ne_top
+  rw [setAverage_eq, eNorm_smul, Real.eNorm_eq_ofReal (by positivity), measureReal_def,
+    ENNReal.ofReal_inv_of_pos h, ENNReal.ofReal_toReal Q.volume_set_ne_top, mul_comm,
+    ← div_eq_mul_inv]
   gcongr
   exact eNorm_integral_le_lintegral_eNorm _
 
@@ -189,32 +188,24 @@ theorem goodPart_eq_indicator_add : goodPart f l = (czSet f l)ᶜ.indicator f + 
 /-- `goodPartOn` is measurable: it is constant on each Calderón–Zygmund cube and vanishes off `Ω`.
 -/
 theorem measurable_goodPartOn : Measurable (goodPartOn f l) := by
-  intro s _
-  have : goodPartOn f l ⁻¹' s =
-      (⋃ Q ∈ {Q ∈ czCubes f l | (⨍ y in Q.set, f y) ∈ s}, Q.set) ∪
-        ((czSet f l)ᶜ ∩ {_x | (0 : ℂ) ∈ s}) := by
-    ext x
-    simp only [Set.mem_preimage, Set.mem_union, Set.mem_iUnion, Set.mem_inter_iff,
-      Set.mem_compl_iff,
-      Set.mem_ofPred_eq, exists_prop]
+  let t : Option (czCubes f l) → Set (EuclideanSpace ℝ (Fin n)) :=
+    fun i ↦ i.elim (czSet f l)ᶜ fun Q ↦ Q.val.set
+  let g : Option (czCubes f l) → ℂ := fun i ↦ i.elim 0 fun Q ↦ ⨍ y in Q.val.set, f y
+  have key : ∀ i, ∀ x ∈ t i, goodPartOn f l x = g i := by
+    rintro (_ | Q) x hx
+    · exact dite_eq_right hx
+    · rw [goodPartOn, dite_eq_left (set_subset_czSet Q.property hx), czCubeOf_eq _ Q.property hx]
+      rfl
+  obtain ⟨G, hG, h⟩ := exists_measurable_piecewise t
+    (by rintro (_ | Q); exacts [measurableSet_czSet.compl, Q.val.measurableSet_set])
+    (fun i _ ↦ g i) (fun _ ↦ measurable_const)
+    fun i j _ x hx ↦ (key i x hx.1).symm.trans (key j x hx.2)
+  convert hG
+  funext x
+  obtain ⟨i, hi⟩ : ∃ i, x ∈ t i := by
     by_cases hx : x ∈ czSet f l
-    · rw [goodPartOn, dite_eq_left hx]
-      constructor
-      · intro h
-        exact Or.inl ⟨czCubeOf hx, ⟨czCubeOf_mem hx, h⟩, mem_czCubeOf hx⟩
-      · rintro (⟨Q, ⟨hQ, hs⟩, hxQ⟩ | ⟨hx', -⟩)
-        · rwa [czCubeOf_eq hx hQ hxQ]
-        · exact absurd hx hx'
-    · rw [goodPartOn, dite_eq_right hx]
-      constructor
-      · intro h; exact Or.inr ⟨hx, h⟩
-      · rintro (⟨Q, ⟨hQ, -⟩, hxQ⟩ | ⟨-, h⟩)
-        · exact absurd (set_subset_czSet hQ hxQ) hx
-        · exact h
-  rw [this]
-  refine (MeasurableSet.biUnion (Set.to_countable _) fun Q _ ↦ Q.measurableSet_set).union
-    (measurableSet_czSet.compl.inter ?_)
-  simp
+    exacts [⟨some ⟨_, czCubeOf_mem hx⟩, mem_czCubeOf hx⟩, ⟨none, hx⟩]
+  exact (key i x hi).trans (h i hi).symm
 
 /-- The good part of an almost everywhere strongly measurable function is almost everywhere strongly
 measurable. -/
@@ -288,6 +279,32 @@ theorem tsum_lintegral_enorm_badPart_le :
         tsum_le_tsum fun Q ↦ lintegral_enorm_badPart_le _
     _ = 2 * ∫⁻ x in czSet f l, ‖f x‖ₑ := by rw [ENNReal.tsum_mul_left, lintegral_czSet]
     _ ≤ 2 * ∫⁻ x, ‖f x‖ₑ := mul_le_mul_right (setLIntegral_le_lintegral _ _) _
+
+/-- **Cancellation of a bad part**: `∫ k b_Q = ∫_Q (k − c) b_Q` for every constant `c`, since
+`∫ b_Q = 0` and `b_Q` vanishes outside `Q`. -/
+theorem integral_mul_badPart {k : EuclideanSpace ℝ (Fin n) → ℂ} (c : ℂ) (Q : DyadicCube n)
+    (hf : Integrable f) (hk : Integrable fun y ↦ k y * badPart f l Q y) :
+    ∫ y, k y * badPart f l Q y = ∫ y in Q.set, (k y - c) * badPart f l Q y := by
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ by
+    rw [badPart_of_notMem hy, mul_zero]]
+  simp_rw [sub_mul]
+  rw [integral_sub hk ((integrable_badPart hf Q).const_mul c), integral_const_mul,
+    integral_badPart, mul_zero, sub_zero]
+
+/-- The integral of `k` against `f − g`, `g` the good part, is the sum of its integrals against
+the bad parts: `∫ k (f − g) = ∑_Q ∫ k b_Q`. -/
+theorem integral_mul_sub_goodPart {k : EuclideanSpace ℝ (Fin n) → ℂ}
+    (hk : Integrable fun y ↦ k y * (f - goodPart f l) y) :
+    ∫ y, k y * (f - goodPart f l) y =
+      ∑' Q : czCubes f l, ∫ y, k y * badPart f l (Q : DyadicCube n) y := by
+  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := czSet f l)
+      (fun y hy ↦ by rw [sub_goodPart_eq_zero_of_notMem hy, mul_zero]),
+    ← iUnion_czCubes_subtype,
+    integral_iUnion (fun Q ↦ Q.val.measurableSet_set) pairwise_disjoint_czCubes_subtype
+      hk.integrableOn]
+  refine tsum_congr fun Q ↦ ?_
+  simp_rw [← integral_indicator Q.val.measurableSet_set, Set.indicator_mul_right,
+    indicator_sub_goodPart Q.property]
 
 end CalderonZygmund
 

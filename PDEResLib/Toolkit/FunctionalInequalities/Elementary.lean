@@ -99,31 +99,21 @@ theorem rpow_sub_rpow_le_mul {a b s : ℝ} (hb : 0 < b) (hab : b ≤ a) (hs : 1 
 theorem abs_rpow_sub_rpow_le_mul_of_le_one {a b p : ℝ}
     (ha : 0 ≤ a) (hb : 0 < b) (hp : 0 ≤ p) (hp1 : p ≤ 1) :
     |a ^ p - b ^ p| ≤ |a - b| * b ^ (p - 1) := by
-  have ht : 0 ≤ a / b := div_nonneg ha hb.le
-  have h : |(a / b) ^ p - 1| ≤ |a / b - 1| := by
-    rcases le_total (a / b) 1 with hle | hge
-    · have h₁ : (a / b) ^ p ≤ 1 := by simpa using Real.rpow_le_rpow ht hle hp
-      have h₂ : a / b ≤ (a / b) ^ p := by
-        simpa using Real.rpow_le_rpow_of_exponent_ge' ht hle hp hp1
-      rwa [abs_of_nonpos (sub_nonpos.mpr h₁), abs_of_nonpos (sub_nonpos.mpr hle),
-        neg_sub, neg_sub, sub_le_sub_iff_left]
-    · have h₁ : 1 ≤ (a / b) ^ p := by
-        simpa using Real.rpow_le_rpow zero_le_one hge hp
-      have h₂ : (a / b) ^ p ≤ a / b := by
-        simpa using Real.rpow_le_rpow_of_exponent_le hge hp1
-      rwa [abs_of_nonneg (sub_nonneg.mpr h₁), abs_of_nonneg (sub_nonneg.mpr hge),
-        sub_le_sub_iff_right]
-  have sub_one_eq (x y : ℝ) (hy : y ≠ 0) : x / y - 1 = (x - y) / y := by
-    rw [sub_div, div_self hy]
-  rw [Real.div_rpow ha hb.le, sub_one_eq _ _ ((Real.rpow_pos_of_pos hb p).ne'),
-    sub_one_eq _ _ hb.ne'] at h
-  rw [abs_div, abs_div, abs_of_pos hb, abs_of_pos (Real.rpow_pos_of_pos hb _)] at h
-  have hbpow : b ^ p / b = b ^ (p - 1) := by
-    rw [Real.rpow_sub hb, Real.rpow_one]
-  calc
-    |a ^ p - b ^ p| ≤ (|a - b| / b) * b ^ p :=
-      (div_le_iff₀ (Real.rpow_pos_of_pos hb _)).mp h
-    _ = |a - b| * b ^ (p - 1) := by rw [← hbpow]; ring
+  have hpow {t : ℝ} (ht : 0 < t) : t * t ^ (p - 1) = t ^ p := by
+    rw [mul_comm, ← Real.rpow_add_one ht.ne', sub_add_cancel]
+  have hanti {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) : y ^ (p - 1) ≤ x ^ (p - 1) :=
+    Real.rpow_le_rpow_of_nonpos hx hxy (by linarith)
+  rcases le_total a b with h | h
+  · have h1 : a * b ^ (p - 1) ≤ a ^ p := by
+      rcases ha.eq_or_lt with rfl | ha'
+      · simpa using Real.rpow_nonneg le_rfl p
+      · exact (mul_le_mul_of_nonneg_left (hanti ha' h) ha).trans_eq (hpow ha')
+    rw [abs_of_nonpos (sub_nonpos.2 (Real.rpow_le_rpow ha h hp)), abs_of_nonpos (sub_nonpos.2 h)]
+    linarith [hpow hb]
+  · have h1 : a ^ p ≤ a * b ^ (p - 1) :=
+      (hpow (hb.trans_le h)).symm.trans_le (mul_le_mul_of_nonneg_left (hanti hb h) ha)
+    rw [abs_of_nonneg (sub_nonneg.2 (Real.rpow_le_rpow hb.le h hp)), abs_of_nonneg (sub_nonneg.2 h)]
+    linarith [hpow hb]
 
 /-- Power differences at a positive base for exponents in `[1, 2]`
 (He, *Sharp bounds for Boltzmann and Landau collision operators*, Proposition 2.1). -/

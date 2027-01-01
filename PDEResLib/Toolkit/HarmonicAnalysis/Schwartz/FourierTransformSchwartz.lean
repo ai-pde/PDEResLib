@@ -127,11 +127,8 @@ def unitaryFT (f : V → E) (ξ : V) : E :=
 /-- Conversion to Mathlib's convention: `∫ e^{-i⟪x,ξ⟫} f = 𝓕 f (ξ/(2π))`. -/
 theorem unnormalizedFT_eq (f : V → E) (ξ : V) :
     unnormalizedFT f ξ = 𝓕 f ((2 * π)⁻¹ • ξ) := by
-  rw [Real.fourier_eq']
-  unfold unnormalizedFT
-  refine congrArg (fun g : V → E ↦ ∫ x, g x) ?_
-  funext x
-  congr 2
+  rw [Real.fourier_eq', unnormalizedFT]
+  congr! 4 with x
   rw [real_inner_smul_right]
   push_cast
   field_simp
@@ -148,12 +145,8 @@ def unitaryFTInv (g : V → E) (x : V) : E :=
 /-- Conversion to Mathlib's convention: `unitaryFTInv g x = (2π)^{-d/2} 𝓕⁻ g (x/(2π))`. -/
 theorem unitaryFTInv_eq (g : V → E) (x : V) :
     unitaryFTInv g x = unitaryConst V • 𝓕⁻ g ((2 * π)⁻¹ • x) := by
-  rw [Real.fourierInv_eq']
-  unfold unitaryFTInv
-  refine congrArg (unitaryConst V • ·) ?_
-  refine congrArg (fun h : V → E ↦ ∫ ξ, h ξ) ?_
-  funext ξ
-  congr 2
+  rw [Real.fourierInv_eq', unitaryFTInv]
+  congr! 5 with ξ
   rw [real_inner_smul_right]
   push_cast
   field_simp
@@ -443,12 +436,7 @@ theorem integral_exp_neg_mul_sq_add_mul_I {t : ℝ} (ht : 0 < t) (x : ℝ) :
     ∫ ξ : ℝ, Complex.exp (-(t : ℂ) * (ξ : ℂ) ^ 2 + Complex.I * x * ξ) =
       ((Real.sqrt (π / t) * Real.exp (-x ^ 2 / (4 * t)) : ℝ) : ℂ) := by
   have h := fourierIntegral_gaussian (b := (t : ℂ)) (by simpa using ht) (x : ℂ)
-  have hint : ∀ ξ : ℝ, Complex.exp (Complex.I * (x : ℂ) * (ξ : ℂ)) *
-      Complex.exp (-(t : ℂ) * (ξ : ℂ) ^ 2) =
-      Complex.exp (-(t : ℂ) * (ξ : ℂ) ^ 2 + Complex.I * x * ξ) := by
-    intro ξ
-    rw [← Complex.exp_add, add_comm]
-  simp_rw [hint] at h
+  simp_rw [← Complex.exp_add, add_comm (Complex.I * _ * _)] at h
   rw [h, Complex.ofReal_mul, Complex.ofReal_exp, Real.sqrt_eq_rpow,
     Complex.ofReal_cpow (div_pos pi_pos ht).le]
   push_cast
@@ -530,11 +518,8 @@ theorem fourier_comp_add_apply (f : V → E) (a ξ : V) :
 /-- Modulation: `𝓕 (e^{2πi⟪x,b⟫} f) (ξ) = 𝓕f(ξ - b)`. -/
 theorem fourier_modulation_apply (f : V → E) (b ξ : V) :
     𝓕 (fun x ↦ 𝐞 ⟪x, b⟫ • f x) ξ = 𝓕 f (ξ - b) := by
-  simp only [Real.fourier_eq]
-  refine congrArg (fun g : V → E ↦ ∫ x, g x) ?_
-  funext x
-  rw [smul_smul, ← AddChar.map_add_eq_mul, inner_sub_right]
-  congr 2
+  simp only [Real.fourier_eq, smul_smul, ← AddChar.map_add_eq_mul, inner_sub_right]
+  congr! 4
   ring
 
 /-- Scaling: `𝓕 (f(c ·)) (ξ) = |c|^{-d} 𝓕f(ξ/c)` for `c ≠ 0`. -/

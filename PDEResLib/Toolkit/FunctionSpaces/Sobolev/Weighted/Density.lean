@@ -296,11 +296,7 @@ theorem tendsto_eLpNorm_normed_convolution_sub_of_isCompact {K : Set E} (hK : Is
       (w.measure μ)) l (𝓝 0) := by
   -- `f` agrees a.e. with `g = 1_K f`, which is in `Lᵖ(μ)`
   set g := K.indicator f
-  have hfg : f =ᵐ[μ] g := by
-    filter_upwards [hfK] with x hx
-    by_cases hxK : x ∈ K
-    · exact (indicator_of_mem hxK f).symm
-    · rw [show g x = 0 from indicator_of_notMem hxK f, hx hxK]
+  have hfg : f =ᵐ[μ] g := hfK.mono fun x hx ↦ by by_cases hxK : x ∈ K <;> simp [g, hxK, hx]
   obtain ⟨c, hc, hle⟩ := w.restrict_le_smul_measure_restrict μ hK (subset_univ _)
   have hg : MemLp g p μ :=
     (memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet).2
@@ -421,12 +417,12 @@ theorem MemWeightedWkp.memLp_iteratedFDeriv_normed_convolution
     (hp' : p ≠ ⊤) (φ : ContDiffBump (0 : E)) (hφ : φ.rOut ≤ 1) (hj : j ≤ k) :
     MemLp (iteratedFDeriv ℝ j (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f)) p
       (w.measure μ) := by
+  refine (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 ?_
   have hD := hf.memLp_weakIteratedFDeriv hj
-  refine ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 ?_)
   rw [funext (hf.iteratedFDeriv_normed_convolution φ hj)]
-  refine (ContinuousWeight.eLpNorm_normed_convolution_le hw φ hφ hp hp'
-    (hD.aestronglyMeasurable.mono_ac (w.absolutelyContinuous_measure_of_top μ))).trans_lt ?_
-  finiteness
+  exact (ContinuousWeight.eLpNorm_normed_convolution_le hw φ hφ hp hp'
+    (hD.aestronglyMeasurable.mono_ac (w.absolutelyContinuous_measure_of_top μ))).trans_lt
+      (by finiteness)
 
 /-- **Convergence of mollified weighted Sobolev functions**: for `f ∈ W^{k,p}(E, w)`,
 `1 ≤ p < ∞`, a weight with `w (x + y) ≤ C w x` (`‖y‖ ≤ 1`) and `j ≤ k`,

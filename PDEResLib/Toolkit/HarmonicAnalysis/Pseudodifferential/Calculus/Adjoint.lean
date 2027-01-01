@@ -65,8 +65,7 @@ private theorem paramCrossDeriv_add (hc : ContDiff ℝ ∞ c) :
       hasFDerivAt_fst.add hasFDerivAt_snd
     have h2 : HasFDerivAt f (fderiv ℝ f (z.1 + z.2)) (z.1 + z.2) :=
       (hf.differentiable (by simp) _).hasFDerivAt
-    have h3 := congrArg (fun T ↦ T (0, u)) (h2.comp z h1).fderiv
-    refine h3.trans ?_
+    refine (congrArg (fun T ↦ T (0, u)) (h2.comp z h1).fderiv).trans ?_
     simp
   ext z : 1
   simp only [paramCrossDeriv, crossDeriv, h hc, h (contDiff_fderiv_apply_const hc _)]
@@ -74,12 +73,10 @@ private theorem paramCrossDeriv_add (hc : ContDiff ℝ ∞ c) :
 /-- The iterates of `T` applied to `c(x + y, ξ + η)`. -/
 private theorem paramCrossDeriv_iterate_add (hc : ContDiff ℝ ∞ c) (k : ℕ) :
     paramCrossDeriv^[k] (fun z : (E × E) × (E × E) ↦ c (z.1 + z.2))
-      = fun z ↦ crossDeriv^[k] c (z.1 + z.2) := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [Function.iterate_succ_apply', ih, paramCrossDeriv_add (contDiff_crossDeriv_iterate hc k)]
-    simp only [Function.iterate_succ_apply']
+      = fun z ↦ crossDeriv^[k] c (z.1 + z.2) :=
+  iterate_apply_eq_of_invariant
+    (f := fun (c : E × E → F →L[ℂ] G) (z : (E × E) × (E × E)) ↦ c (z.1 + z.2))
+    (P := ContDiff ℝ ∞) (fun _ ↦ contDiff_crossDeriv) (fun _ ↦ paramCrossDeriv_add) hc k
 
 variable [MeasurableSpace E] [BorelSpace E]
 

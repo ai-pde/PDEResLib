@@ -348,10 +348,7 @@ theorem HasCkBoundary.measurable_outwardNormal [MeasurableSpace E] [BorelSpace E
   classical
   have he : outwardNormal Ω = (frontier Ω).piecewise (outwardNormal Ω) 0 := by
     ext1 x
-    by_cases hx : x ∈ frontier Ω
-    · rw [piecewise_eq_of_mem _ _ _ hx]
-    · rw [piecewise_eq_of_notMem _ _ _ hx, outwardNormal_eq_zero_of_notMem_frontier hx,
-        Pi.zero_apply]
+    by_cases hx : x ∈ frontier Ω <;> simp [hx, outwardNormal_eq_zero_of_notMem_frontier]
   rw [he]
   exact (h.continuousOn_outwardNormal hk).measurable_piecewise continuousOn_const
     isClosed_frontier.measurableSet

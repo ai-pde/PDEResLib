@@ -74,13 +74,9 @@ theorem MemWkp.tendsto_eLpNorm_iteratedFDeriv_normed_convolution_sub_of_subset
       ((φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x - weakIteratedFDeriv μ Ω' j f x) p
         (μ.restrict Ω')) l (𝓝 0) := by
   have hle : Ω' ≤ Ω := fun x hx ↦ hKΩ (hΩ'K hx)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (h.tendsto_eLpNorm_restrict_iteratedFDeriv_normed_convolution_sub hp hp' hK hKΩ hφ hj)
-    (fun _ ↦ bot_le) fun i ↦ ?_
-  refine le_of_eq_of_le (eLpNorm_congr_ae ?_)
-    (eLpNorm_mono_measure _ (Measure.restrict_mono hΩ'K le_rfl))
-  filter_upwards [h.weakIteratedFDeriv_mono_set_ae_eq hle hj] with x hx
-  rw [hx]
+  exact tendsto_nhds_bot_mono' (h.tendsto_eLpNorm_restrict_iteratedFDeriv_normed_convolution_sub hp
+    hp' hK hKΩ hφ hj) fun i ↦ (eLpNorm_congr_ae ((h.weakIteratedFDeriv_mono_set_ae_eq hle hj).mono
+      fun x hx ↦ by rw [hx])).trans_le (eLpNorm_mono_measure _ (Measure.restrict_mono hΩ'K le_rfl))
 
 /-- **Interior approximation by test functions**: for `f ∈ W^{k,p}(Ω)`, `1 ≤ p < ∞`, and an open
 `Ω'` contained in a compact subset `K` of `Ω`, there are test functions `φ n ∈ 𝓓(E, F)` with
@@ -94,15 +90,13 @@ theorem MemWkp.exists_testFunction_tendsto_of_subset (h : MemWkp μ Ω p k f) (h
   obtain ⟨χ, hχ, hχc, hχΩ, hχ1⟩ := exists_contDiff_eqOn_one_tsupport_subset hK Ω.isOpen hKΩ
   have hg := h.memWkp_indicator_contDiffOn_smul (hχ.of_le (by exact_mod_cast le_top)).contDiffOn
     hχc hχΩ ⊤
-  have hfg : f =ᵐ[μ.restrict Ω'] (Ω : Set E).indicator fun x ↦ χ x • f x :=
+  have hfg : (Ω : Set E).indicator (fun x ↦ χ x • f x) =ᵐ[μ.restrict Ω'] f :=
     ae_restrict_of_forall_mem Ω'.isOpen.measurableSet fun x hx ↦ by
       rw [indicator_of_mem (hKΩ (hΩ'K hx)), hχ1 (hΩ'K hx), Pi.one_apply, one_smul]
   obtain ⟨φ, hφ, -⟩ := hg.exists_testFunction_tendsto_of_ae_eq_zero (Ω := ⊤) hp hp' hχc.isCompact
     (subset_univ _) (ae_of_all _ fun x hx ↦ by simp [image_eq_zero_of_notMem_tsupport hx])
-  refine ⟨φ, fun j hj ↦ (tendsto_eLpNorm_mono_measure Measure.restrict_le_self
-    (hφ j hj)).congr fun n ↦ eLpNorm_congr_ae ?_⟩
-  filter_upwards [weakIteratedFDeriv_congr_ae (j := j) hfg,
-    hg.weakIteratedFDeriv_mono_set_ae_eq (le_top : Ω' ≤ ⊤) hj] with x h1 h2
-  rw [h1, h2]
+  exact ⟨φ, fun j hj ↦ tendsto_nhds_bot_mono' (hφ j hj) fun n ↦ by
+    simpa using hg.eLpNorm_sub_weakIteratedFDeriv_mono_set_le le_top hj hfg
+      (iteratedFDeriv ℝ j (φ n))⟩
 
 end PDEResLib

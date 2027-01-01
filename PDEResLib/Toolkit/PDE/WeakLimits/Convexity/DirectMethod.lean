@@ -60,27 +60,21 @@ theorem exists_forall_le_of_weakLsc {X : Type*} [NormedAddCommGroup X] [NormedSp
       J a ≤ liminf (fun n ↦ J (x n)) atTop)
     (hc : ∀ M : ℝ≥0∞, M ≠ ⊤ → ∃ R : ℝ, ∀ x ∈ K, J x ≤ M → ‖x‖ ≤ R) :
     ∃ a ∈ K, ∀ x ∈ K, J a ≤ J x := by
-  rcases eq_or_ne (⨅ x ∈ K, J x) ⊤ with ht | ht
+  obtain ⟨u, -, hu, huK⟩ := exists_seq_tendsto_sInf (hne.image J) (OrderBot.bddBelow _)
+  choose x hxK hx using huK
+  rcases eq_or_ne (sInf (J '' K)) ⊤ with ht | ht
   · obtain ⟨a, ha⟩ := hne
-    exact ⟨a, ha, fun x hx ↦ le_top.trans (ht.ge.trans (iInf₂_le x hx))⟩
-  set m := ⨅ x ∈ K, J x with hm
-  have hex (n : ℕ) : ∃ x ∈ K, J x < m + ((n : ℝ≥0∞) + 1)⁻¹ := by
-    have : m < m + ((n : ℝ≥0∞) + 1)⁻¹ :=
-      ENNReal.lt_add_right ht (ENNReal.inv_ne_zero.2 (by finiteness))
-    simpa only [hm, iInf_lt_iff, exists_prop] using this
-  choose x hxK hx using hex
-  have hb (n : ℕ) : J (x n) ≤ m + 1 :=
-    (hx n).le.trans (by gcongr; exact ENNReal.inv_le_one.2 le_add_self)
-  obtain ⟨R, hR⟩ := hc (m + 1) (by finiteness)
-  obtain ⟨φ, a, hφ, ha⟩ := hX x R fun n ↦ hR _ (hxK n) (hb n)
-  refine ⟨a, hK _ a (fun n ↦ hxK _) ha, fun y hy ↦ ?_⟩
-  refine ((hJ _ a (fun n ↦ hxK _) ha).trans ?_).trans (show m ≤ J y from iInf₂_le y hy)
-  have hlim : Tendsto (fun n : ℕ ↦ m + ((φ n : ℝ≥0∞) + 1)⁻¹) atTop (𝓝 m) := by
-    have h1 : Tendsto (fun n : ℕ ↦ ((n : ℝ≥0∞) + 1)⁻¹) atTop (𝓝 0) := by
-      simpa using (tendsto_add_atTop_iff_nat 1).2 ENNReal.tendsto_inv_nat_nhds_zero
-    simpa using (h1.comp hφ.tendsto_atTop).const_add m
-  rw [← hlim.liminf_eq]
-  exact liminf_le_liminf (.of_forall fun n ↦ (hx (φ n)).le)
+    exact ⟨a, ha, fun x hx ↦ le_top.trans (ht.ge.trans (sInf_le ⟨x, hx, rfl⟩))⟩
+  -- `J` is bounded on the tail of the minimising sequence `x`
+  obtain ⟨M, hmM, hM⟩ := exists_between (lt_top_iff_ne_top.2 ht)
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hu.eventually_le_const hmM)
+  obtain ⟨R, hR⟩ := hc M hM.ne
+  obtain ⟨φ, a, hφ, ha⟩ := hX (fun n ↦ x (n + N)) R fun n ↦
+    hR _ (hxK _) ((hx _).trans_le (hN _ (Nat.le_add_left N n)))
+  refine ⟨a, hK _ a (fun n ↦ hxK _) ha, fun y hy ↦ (hJ _ a (fun n ↦ hxK _) ha).trans ?_⟩
+  simp only [hx]
+  exact ((hu.comp (tendsto_add_atTop_nat N)).comp hφ.tendsto_atTop).liminf_eq.trans_le
+    (sInf_le ⟨y, hy, rfl⟩)
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}

@@ -142,14 +142,7 @@ theorem finiteCone_subset_ball (x d : E) (h θ : ℝ) :
     finiteCone x d h θ ⊆ ball x (h * (‖d‖ + θ)) := by
   rintro _ ⟨t, ht, w, hw, rfl⟩
   rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht.1.le]
-  rw [mem_ball, dist_eq_norm] at hw
-  have hw' : ‖w‖ < ‖d‖ + θ := by
-    calc ‖w‖ = ‖(w - d) + d‖ := by rw [sub_add_cancel]
-      _ ≤ ‖w - d‖ + ‖d‖ := norm_add_le _ _
-      _ < ‖d‖ + θ := by linarith
-  have hpos : 0 < ‖d‖ + θ := (norm_nonneg w).trans_lt hw'
-  calc t * ‖w‖ ≤ t * (‖d‖ + θ) := mul_le_mul_of_nonneg_left hw'.le ht.1.le
-    _ < h * (‖d‖ + θ) := mul_lt_mul_of_pos_right ht.2 hpos
+  exact mul_lt_mul'' ht.2 (norm_lt_of_mem_ball hw) ht.1.le (norm_nonneg w)
 
 /-- Points of the closed cone `{x} ∪ finiteCone x c h r` lie within `h (‖c‖ + r)` of `x`. -/
 theorem norm_sub_le_of_mem_insert_finiteCone {x c y : E} {h r : ℝ} (hh : 0 ≤ h) (hr : 0 ≤ r)
@@ -307,11 +300,10 @@ theorem image_linearIsometryEquiv {E' : Type*} [NormedAddCommGroup E'] [NormedSp
     (hc : ConeConditionOn U A h θ) (L : E ≃ₗᵢ[ℝ] E') : ConeConditionOn (L '' U) (L '' A) h θ := by
   rintro _ ⟨x, hx, rfl⟩
   obtain ⟨d, hd, hsub⟩ := hc x hx
-  refine ⟨L d, by rw [L.norm_map, hd], ?_⟩
-  rintro _ ⟨t, ht, w', hw', rfl⟩
-  refine ⟨x + t • L.symm w', hsub ⟨t, ht, L.symm w', ?_, rfl⟩, by simp⟩
-  rw [mem_ball, dist_eq_norm] at hw' ⊢
-  rwa [← L.symm.norm_map, map_sub, L.symm_apply_apply] at hw'
+  refine ⟨L d, by rw [L.norm_map, hd], fun y hy ↦ ⟨L.symm y, hsub ?_, by simp⟩⟩
+  obtain ⟨t, ht, hy⟩ := mem_finiteCone_iff_dist_lt.1 hy
+  refine mem_finiteCone_iff_dist_lt.2 ⟨t, ht, ?_⟩
+  rwa [← L.dist_map, L.apply_symm_apply, map_add, map_smul]
 
 /-- The cone condition under a continuous linear equivalence `L`: the height becomes
 `h / ‖L⁻¹‖` and the aperture `θ / (‖L‖ ‖L⁻¹‖)`. -/
@@ -379,21 +371,9 @@ theorem image_continuousLinearEquiv {E' : Type*} [NormedAddCommGroup E'] [Normed
   rcases Ω.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
   · exact ⟨1, 1, one_pos, one_pos, by simp [ConeConditionOn]⟩
   obtain ⟨d, hd, -⟩ := hc x hx
-  have h1 : 1 ≤ ‖(L.symm : E' →L[ℝ] E)‖ * ‖(L : E →L[ℝ] E')‖ := by
-    calc (1 : ℝ) = ‖L.symm (L d)‖ := by rw [L.symm_apply_apply, hd]
-      _ ≤ ‖(L.symm : E' →L[ℝ] E)‖ * ‖L d‖ := (L.symm : E' →L[ℝ] E).le_opNorm _
-      _ ≤ ‖(L.symm : E' →L[ℝ] E)‖ * (‖(L : E →L[ℝ] E')‖ * ‖d‖) :=
-          mul_le_mul_of_nonneg_left ((L : E →L[ℝ] E').le_opNorm d) (norm_nonneg _)
-      _ = _ := by rw [hd, mul_one]
-  have hN' : 0 < ‖(L.symm : E' →L[ℝ] E)‖ := by
-    rcases (norm_nonneg (L.symm : E' →L[ℝ] E)).eq_or_lt with h0 | h0
-    · rw [← h0, zero_mul] at h1; linarith
-    · exact h0
-  have hN : 0 < ‖(L : E →L[ℝ] E')‖ := by
-    rcases (norm_nonneg (L : E →L[ℝ] E')).eq_or_lt with h0 | h0
-    · rw [← h0, mul_zero] at h1; linarith
-    · exact h0
-  exact ⟨_, _, div_pos hh hN', div_pos hθ (mul_pos hN hN'), hc.image_continuousLinearEquiv L⟩
+  have : Nontrivial E := ⟨d, 0, norm_ne_zero_iff.1 (hd ▸ one_ne_zero)⟩
+  exact ⟨_, _, div_pos hh L.norm_symm_pos, div_pos hθ (mul_pos L.norm_pos L.norm_symm_pos),
+    hc.image_continuousLinearEquiv L⟩
 
 end HasConeCondition
 
@@ -500,12 +480,9 @@ of `finiteCone x (-v) r₀ 1 ⊆ U`. -/
 theorem finiteCone_subset_of_closedBall_subset {U A : Set E} {v : E} {r₀ : ℝ}
     (hball : ∀ ρ ∈ Ioo 0 r₀, ∀ x ∈ A, closedBall (x - ρ • v) ρ ⊆ U) :
     ∀ x ∈ A, finiteCone x (-v) r₀ 1 ⊆ U := by
-  rintro x hx _ ⟨t, ht, b, hb, rfl⟩
-  refine hball t ht x hx ?_
-  rw [mem_ball, dist_eq_norm, sub_neg_eq_add] at hb
-  rw [mem_closedBall, dist_eq_norm, show x + t • b - (x - t • v) = t • (b + v) by
-    rw [smul_add]; abel, norm_smul, Real.norm_of_nonneg ht.1.le]
-  exact mul_le_of_le_one_right ht.1.le hb.le
+  intro x hx y hy
+  obtain ⟨t, ht, hy⟩ := mem_finiteCone_iff_dist_lt.1 hy
+  exact hball t ht x hx (mem_closedBall.2 (by simpa [sub_eq_add_neg] using hy.le))
 
 /-- **Old cone conditions imply the new one.** If `‖v‖ ≤ M` and
 `closedBall (x - ρ • v) ρ ⊆ U` for all `0 < ρ < r₀` and `x ∈ A`, then
