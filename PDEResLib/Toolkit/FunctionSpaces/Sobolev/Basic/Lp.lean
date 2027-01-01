@@ -1,3 +1,5 @@
+import PDEResLib.Toolkit.MeasureTheory.Convolution.KernelYoung
+import PDEResLib.Toolkit.MeasureTheory.Lp.ENNRealEstimates
 import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 import Mathlib.Analysis.Normed.Lp.PiLp
 import Mathlib.Analysis.Normed.Operator.Banach
@@ -290,11 +292,7 @@ theorem tendsto_eLpNorm_zero_of_dominated {ι : Type*} {l : Filter ι} [l.IsCoun
     (hlim : ∀ᵐ x ∂ν, Tendsto (fun i ↦ f i x) l (𝓝 0)) :
     Tendsto (fun i ↦ eLpNorm (f i) p ν) l (𝓝 0) := by
   rcases eq_or_ne p 0 with rfl | hp0
-  · have hzero : (fun i ↦ eLpNorm (f i) 0 ν) = fun _ ↦ 0 := by
-      funext i
-      exact eLpNorm_exponent_zero (hf i)
-    rw [hzero]
-    exact tendsto_const_nhds
+  · exact tendsto_const_nhds.congr fun i ↦ (eLpNorm_exponent_zero (hf i)).symm
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
   have key : Tendsto (fun i ↦ ∫⁻ x, ‖f i x‖ₑ ^ p.toReal ∂ν) l (𝓝 (∫⁻ _, 0 ∂ν)) := by
     refine tendsto_lintegral_filter_of_dominated_convergence' (fun x ↦ ‖g x‖ₑ ^ p.toReal)
@@ -303,16 +301,14 @@ theorem tendsto_eLpNorm_zero_of_dominated {ι : Type*} {l : Filter ι} [l.IsCoun
       (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp hg.eLpNorm_lt_top).ne
       (hlim.mono fun x hx ↦ ?_)
     · refine ENNReal.rpow_le_rpow ?_ hq.le
-      rw [← ofReal_norm, ← ofReal_norm]
-      exact ENNReal.ofReal_le_ofReal (hx.trans (le_abs_self _))
+      exact eNorm_le_iff_norm_le.2 (hx.trans (le_abs_self _))
     · have := (hx.eNorm.ennrpow_const p.toReal)
       rwa [eNorm_zero, ENNReal.zero_rpow_of_pos hq] at this
   rw [lintegral_zero] at key
   have := (ENNReal.continuous_rpow_const (y := 1 / p.toReal)).tendsto 0 |>.comp key
   rw [ENNReal.zero_rpow_of_pos (by positivity)] at this
   refine this.congr fun i ↦ ?_
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hf i)]
-  rfl
+  simp [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hf i)]
 
 /-- **Tails in `Lᵖ` vanish**, `p < ∞`: if `g ∈ Lᵖ` and almost every point eventually leaves the
 measurable sets `A i`, along a countably generated filter, then `‖1_{A i} g‖_{Lᵖ} → 0`. -/
@@ -384,8 +380,7 @@ theorem eLpNorm_le_of_norm_le_of_support_subset {ν : Measure α} {f : α → ε
   calc
     _ ≤ (∫⁻ _ in K, ENNReal.ofReal C ^ p.toReal ∂ν) ^ p.toReal⁻¹ :=
       ENNReal.rpow_le_rpow (lintegral_mono_ae ((ae_restrict_of_ae hC).mono fun x hx ↦ by
-        rw [← ofReal_norm]
-        exact ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hx) hq.le)) (by positivity)
+        simpa using ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hx) hq.le)) (by positivity)
     _ = _ := by
       rw [lintegral_const, Measure.restrict_apply_univ, ENNReal.mul_rpow_of_nonneg _ _
         (by positivity), ← ENNReal.rpow_mul, mul_inv_cancel₀ hq.ne', ENNReal.rpow_one, mul_comm]
@@ -416,6 +411,13 @@ theorem _root_.MeasureTheory.MemLp.integrableOn_of_subset {E : Type*} [Measurabl
 
 /-! ### Averages -/
 
+/-- Hölder's inequality `∫_A ‖g‖ ≤ ‖g‖_{Lᵖ(A)} μ(A)^{1 - 1/p}`, in lower-integral form. -/
+theorem setLIntegral_enorm_le_eLpNorm_mul {E : Type*} [MeasurableSpace E] {μ : Measure E}
+    {G : Type*} [NormedAddCommGroup G] {g : E → G} {A : Set E}
+    (hg : AEStronglyMeasurable g (μ.restrict A)) {p : ℝ≥0∞} (hp1 : 1 ≤ p) :
+    ∫⁻ z in A, ‖g z‖ₑ ∂μ ≤ eLpNorm g p (μ.restrict A) * μ A ^ (1 - 1 / p.toReal) := by
+  simpa [eLpNorm_one_eq_lintegral_eNorm hg] using eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1 hg
+
 /-- The average over `B` is bounded by the average of the norm: `‖⨍_B g‖ₑ ≤ μ(B)⁻¹ ∫_B ‖g‖ₑ`. -/
 theorem enorm_setAverage_le {E : Type*} [MeasurableSpace E] {μ : Measure E} {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] (g : E → F) (B : Set E) :
@@ -431,47 +433,17 @@ theorem enorm_setAverage_sub_rpow_le {α : Type*} [MeasurableSpace α] {ν : Mea
     (hS0 : ν S ≠ 0) (hSt : ν S ≠ ⊤) {φ : α → F} (hφ : IntegrableOn φ S ν) (v : F) {P : ℝ}
     (hP : 1 ≤ P) :
     ‖(⨍ y in S, φ y ∂ν) - v‖ₑ ^ P ≤ (ν S)⁻¹ * ∫⁻ y in S, ‖φ y - v‖ₑ ^ P ∂ν := by
-  have hP0 : 0 < P := by linarith
-  have : IsFiniteMeasure (ν.restrict S) := isFiniteMeasure_restrict.2 hSt
-  have hreal : ν.real S ≠ 0 := ENNReal.toReal_ne_zero.2 ⟨hS0, hSt⟩
-  have h1 : (⨍ y in S, φ y ∂ν) - v = (ν.real S)⁻¹ • ∫ y in S, (φ y - v) ∂ν := by
-    rw [setAverage_eq, integral_sub hφ (integrable_const v), setIntegral_const, smul_sub,
-      smul_smul, inv_mul_cancel₀ hreal, one_smul]
-  have hinv : ‖(ν.real S)⁻¹‖ₑ = (ν S)⁻¹ := by
-    rw [Real.eNorm_of_nonneg (inv_nonneg.2 measureReal_nonneg),
-      ENNReal.ofReal_inv_of_pos (lt_of_le_of_ne measureReal_nonneg (Ne.symm hreal)),
-      ofReal_measureReal hSt]
-  have hm : AEMeasurable (fun y ↦ ‖φ y - v‖ₑ) (ν.restrict S) :=
-    (hφ.aestronglyMeasurable.sub aestronglyMeasurable_const).eNorm
-  -- Hölder: `(∫_S f)^P ≤ ν(S)^(P - 1) ∫_S f^P`
-  have hHolder : (∫⁻ y in S, ‖φ y - v‖ₑ ∂ν) ^ P ≤
-      ν S ^ (P - 1) * ∫⁻ y in S, ‖φ y - v‖ₑ ^ P ∂ν := by
-    rcases hP.eq_or_lt with rfl | hP1
-    · simp
-    have hconj := Real.HolderConjugate.conjExponent hP1
-    have h := ENNReal.lintegral_mul_le_Lp_mul_Lq (ν.restrict S) hconj hm
-      (aemeasurable_const (b := (1 : ℝ≥0∞)))
-    simp only [Pi.mul_apply, mul_one, ENNReal.one_rpow, lintegral_const,
-      Measure.restrict_apply_univ, one_mul] at h
-    have e : 1 / Real.conjExponent P * P = P - 1 := by
-      rw [one_div, ← hconj.one_sub_inv, sub_mul, one_mul, inv_mul_cancel₀ hP0.ne']
-    calc (∫⁻ y in S, ‖φ y - v‖ₑ ∂ν) ^ P
-        ≤ ((∫⁻ y in S, ‖φ y - v‖ₑ ^ P ∂ν) ^ (1 / P) *
-            ν S ^ (1 / Real.conjExponent P)) ^ P := ENNReal.rpow_le_rpow h hP0.le
-      _ = ν S ^ (P - 1) * ∫⁻ y in S, ‖φ y - v‖ₑ ^ P ∂ν := by
-          rw [ENNReal.mul_rpow_of_nonneg _ _ hP0.le, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
-            one_div_mul_cancel hP0.ne', ENNReal.rpow_one, e, mul_comm]
-  calc ‖(⨍ y in S, φ y ∂ν) - v‖ₑ ^ P
-      ≤ ((ν S)⁻¹ * ∫⁻ y in S, ‖φ y - v‖ₑ ∂ν) ^ P := by
-        rw [h1, eNorm_smul, hinv]
-        gcongr
-        exact eNorm_integral_le_lintegral_eNorm _
-    _ ≤ (ν S)⁻¹ ^ P * (ν S ^ (P - 1) * ∫⁻ y in S, ‖φ y - v‖ₑ ^ P ∂ν) := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ hP0.le]
-        gcongr
-    _ = (ν S)⁻¹ * ∫⁻ y in S, ‖φ y - v‖ₑ ^ P ∂ν := by
-        rw [← mul_assoc, ENNReal.inv_rpow, ← ENNReal.rpow_neg, ← ENNReal.rpow_add _ _ hS0 hSt,
-          show -P + (P - 1) = -1 by ring, ENNReal.rpow_neg_one]
+  have : IsProbabilityMeasure ((ν S)⁻¹ • ν.restrict S) :=
+    ⟨by simpa using ENNReal.inv_mul_cancel hS0 hSt⟩
+  have hφ' : Integrable φ ((ν S)⁻¹ • ν.restrict S) := hφ.smul_measure (ENNReal.inv_ne_top.2 hS0)
+  have hle : ‖(⨍ y in S, φ y ∂ν) - v‖ₑ ≤ ∫⁻ y, ‖φ y - v‖ₑ ∂(ν S)⁻¹ • ν.restrict S := by
+    rw [average_eq', Measure.restrict_apply_univ]
+    simpa [integral_sub hφ' (integrable_const v)] using
+      eNorm_integral_le_lintegral_eNorm (μ := (ν S)⁻¹ • ν.restrict S) fun y ↦ φ y - v
+  have h := lintegral_rpow_le_measure_univ_rpow_mul
+    (hφ'.sub (integrable_const v)).aestronglyMeasurable.eNorm hP
+  rw [measure_univ, ENNReal.one_rpow, one_mul] at h
+  exact (ENNReal.rpow_le_rpow hle (by linarith)).trans (h.trans_eq (lintegral_smul_measure ..))
 
 /-- **Jensen's inequality for averages, constant form**: for `0 < μ(B) < ∞`, `g` integrable on
 `B`, `1 ≤ p < ∞` and a constant `c`, `‖c - ⨍_B g‖ₑᵖ ≤ μ(B)⁻¹ ∫_B ‖c - g z‖ₑᵖ dz`. -/
@@ -616,11 +588,8 @@ theorem tendsto_integral_smul_of_tendsto_Lp {α : Type*} [MeasurableSpace α] {�
   have hint : ∀ g : Lp G p ν, Integrable (fun x ↦ ψ x • g x) ν :=
     fun g ↦ memLp_one_iff_integrable.1 (hψq.smul (Lp.memLp g))
   refine tendsto_integral_of_L1 _ (hint h₀).1 (Eventually.of_forall fun i ↦ hint (h i)) ?_
-  have hlim := ENNReal.Tendsto.const_mul ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hh)
-    (Or.inr hψq.eLpNorm_ne_top)
-  rw [mul_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
-    fun i ↦ ?_
+  refine tendsto_zero_of_le_const_mul hψq.eLpNorm_ne_top
+    ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hh) (.of_forall fun i ↦ ?_)
   calc ∫⁻ x, ‖ψ x • h i x - ψ x • h₀ x‖ₑ ∂ν
       = eLpNorm (ψ • (⇑(h i) - ⇑h₀)) 1 ν := by
         rw [eLpNorm_one_eq_lintegral_eNorm
@@ -705,8 +674,7 @@ theorem norm_toLp_comp_le_of_injective {ι κ : Type*} [Fintype ι] [Fintype κ]
     (he : Function.Injective e) (x : PiLp p β) :
     ‖(WithLp.toLp p fun i ↦ x (e i) : PiLp p fun i ↦ β (e i))‖ ≤ ‖x‖ := by
   rcases eq_or_ne p ∞ with rfl | hp
-  · rw [PiLp.norm_eq_ciSup, PiLp.norm_eq_ciSup]
-    exact Real.iSup_le (fun i ↦ le_ciSup_of_le (Set.finite_range _).bddAbove (e i) le_rfl)
+  · exact Real.iSup_le (fun i ↦ le_ciSup_of_le (Set.finite_range _).bddAbove (e i) le_rfl)
       (Real.iSup_nonneg fun _ ↦ norm_nonneg _)
   · have h0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp
     rw [PiLp.norm_eq_sum h0, PiLp.norm_eq_sum h0]

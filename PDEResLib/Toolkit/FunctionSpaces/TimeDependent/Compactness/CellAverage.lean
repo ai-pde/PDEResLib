@@ -83,14 +83,12 @@ theorem cellPoint_succ_sub (k : ℕ) :
 theorem cellPoint_mono (hab : a ≤ b) : Monotone (cellPoint a b N) := fun k l hkl ↦ by
   have := mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hkl)
     (div_nonneg (sub_nonneg.2 hab) (Nat.cast_nonneg N))
-  simp only [cellPoint]
-  linarith
+  simpa [cellPoint] using this
 
 /-- Each cell is contained in `(a, b]`. -/
 theorem cell_subset_Ioc (hab : a ≤ b) (hN : N ≠ 0) (hk : k < N) : cell a b N k ⊆ Ioc a b := by
-  refine Ioc_subset_Ioc ?_ ?_
-  · simpa [cellPoint_zero] using cellPoint_mono (N := N) hab (Nat.zero_le k)
-  · simpa [cellPoint_self hN] using cellPoint_mono (N := N) hab (Nat.succ_le_of_lt hk)
+  exact Ioc_subset_Ioc (by simpa [cellPoint_zero] using cellPoint_mono (N := N) hab (Nat.zero_le k))
+    (by simpa [cellPoint_self hN] using cellPoint_mono (N := N) hab (Nat.succ_le_of_lt hk))
 
 /-- The cells are measurable. -/
 theorem measurableSet_cell : MeasurableSet (cell a b N k) := measurableSet_Ioc
@@ -109,7 +107,6 @@ theorem cellIndex_eq_of_mem (hab : a < b) (hN : N ≠ 0) {t : ℝ} (ht : t ∈ c
   have hc : ⌈(t - a) / ((b - a) / N)⌉₊ = k + 1 := by
     rw [Nat.ceil_eq_iff (Nat.succ_ne_zero k), Nat.succ_sub_one, lt_div_iff₀ hδ,
       div_le_iff₀ hδ]
-    push_cast at h2 ⊢
     constructor <;> linarith
   simp [cellIndex, hc]
 
@@ -246,7 +243,6 @@ theorem eLpNorm_cellMean_le (hab : a < b) (hN : N ≠ 0) {p : ℝ≥0∞} (hp1 :
       eLpNorm f p (volume.restrict (cell a b N k)) := by
   set δ := (b - a) / N with hδdef
   have hδ : 0 < δ := div_pos (sub_pos.2 hab) (by exact_mod_cast Nat.pos_of_ne_zero hN)
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
   have hν : volume.restrict (cell a b N k) univ = ENNReal.ofReal δ := by
     rw [Measure.restrict_apply_univ, volume_cell]
   have hδ0 : ENNReal.ofReal δ ≠ 0 := ENNReal.ofReal_ne_zero_iff.2 hδ
@@ -260,7 +256,7 @@ theorem eLpNorm_cellMean_le (hab : a < b) (hN : N ≠ 0) {p : ℝ≥0∞} (hp1 :
     exact eNorm_integral_le_lintegral_eNorm _
   have h2 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1 hf
   rw [hν] at h2
-  rw [eLpNorm_const' _ hp0 hp, hν]
+  rw [eLpNorm_const' _ ((zero_lt_one.trans_le hp1).ne') hp, hν]
   calc ‖cellMean a b N f k‖ₑ * ENNReal.ofReal δ ^ (1 / p.toReal)
       ≤ ENNReal.ofReal δ⁻¹ * (eLpNorm f p ν *
           ENNReal.ofReal δ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal)) *

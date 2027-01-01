@@ -34,9 +34,8 @@ private theorem tendsto_setLIntegral_indicator_ball (x₀ : E) {K : Set E} {g : 
     (hg : IntegrableOn g K μ) {r : ℕ → ℝ} (hr : Tendsto r atTop (𝓝[>] 0)) :
     Tendsto (fun k ↦ ∫⁻ x in K, (ball x₀ (r k)).indicator (‖g ·‖ₑ) x ∂μ) atTop (𝓝 0) := by
   simpa only [lintegral_indicator measurableSet_ball] using tendsto_setLIntegral_zero hg.2.ne
-    (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      ((tendsto_measure_ball_nhdsGT_zero μ x₀).comp hr) (fun _ ↦ zero_le)
-        fun _ ↦ Measure.restrict_le_self _)
+    (tendsto_nhds_bot_mono' ((tendsto_measure_ball_nhdsGT_zero μ x₀).comp hr)
+      fun _ ↦ Measure.restrict_le_self _)
 
 /-- **Removable points**: if `f` is `C¹` on `Ω \ {x₀}`, `f` and its classical differential are
 locally integrable on `Ω`, and `r⁻¹ ∫_{B(x₀, r)} |f| → 0` as `r → 0⁺`, then the classical
@@ -78,8 +77,7 @@ theorem hasWeakFDeriv_of_contDiffOn_diff_singleton {f : E → F} {x₀ : E}
     (ENNReal.Tendsto.const_mul (a := ENNReal.ofReal M) (hlim.comp hr0)
     (.inr ENNReal.ofReal_ne_top))
   rw [mul_zero, add_zero] at hB
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hB (fun _ ↦ zero_le)
-    fun k ↦ ?_
+  refine tendsto_nhds_bot_mono' hB fun k ↦ ?_
   have hne : ∀ᵐ x ∂μ.restrict K, x ≠ x₀ :=
     ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 (measure_singleton x₀))
   calc _ ≤ ∫⁻ x in K, (ball x₀ (1 / ((k : ℝ) + 1))).indicator (‖fderiv ℝ f ·‖ₑ) x +
@@ -127,8 +125,7 @@ theorem hasWeakFDeriv_of_contDiffOn_of_norm_le_rpow {f : E → F}
       (nhdsWithin_le_nhds (s := Ioi 0))
     rw [Real.zero_rpow hβ'.ne'] at h
     simpa using ENNReal.Tendsto.const_mul (ENNReal.tendsto_ofReal h) (.inr hA)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (.of_forall fun _ ↦ zero_le) ?_
+  refine tendsto_nhds_bot_mono hlim ?_
   filter_upwards [Ioo_mem_nhdsGT hρ] with r hr
   have h1 : ∫⁻ x in ball 0 r, ‖f x‖ₑ ∂μ ≤ ∫⁻ x in ball 0 r, ENNReal.ofReal C * ‖x‖ₑ ^ β ∂μ := by
     refine lintegral_mono_ae ?_

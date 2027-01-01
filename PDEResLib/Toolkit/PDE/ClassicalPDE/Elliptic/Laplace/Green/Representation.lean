@@ -54,9 +54,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The gradient vanishes off the (closed) support. -/
 theorem gradient_eq_zero_of_notMem_tsupport {u : E → ℝ} {x : E} (hx : x ∉ tsupport u) :
-    gradient u x = 0 := by
-  rw [gradient, (notMem_tsupport_iff_eventuallyEq.mp hx).fderiv_eq]
-  simp
+    gradient u x = 0 := by simp [gradient, (notMem_tsupport_iff_eventuallyEq.mp hx).fderiv_eq]
 
 /-! ### Gauss's theorem and Green's second identity on a ball -/
 
@@ -285,9 +283,8 @@ theorem eq_integral_boundaryMeasure_sub_integral_fundamentalSolution (hn : 2 ≤
     · simp only [(hUu hy).eq_of_nhds, (laplacian_congr_nhds (hUu hy)).eq_of_nhds]
       ring
     · have hy' : δ / 2 < dist y x := by linarith
-      have hyx : y ≠ x := dist_pos.1 (by linarith)
       simp only [(hwΦ hy').eq_of_nhds, (laplacian_congr_nhds (hwΦ hy')).eq_of_nhds,
-        laplacian_fundamentalSolution_sub hyx]
+        laplacian_fundamentalSolution_sub (dist_pos.1 (by linarith))]
       ring
   rw [hkey, integral_add (hi2.fun_sub hi1) (hi3.fun_sub (hΦ hΔu)), integral_sub hi2 hi1,
     integral_sub hi3 (hΦ hΔu), h1, h2] at hG

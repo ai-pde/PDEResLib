@@ -61,8 +61,7 @@ theorem hasDerivAt_intervalIntegral_of_hasDerivAt {φ φ' : ℝ → ℝ → X}
     (f₁ := fun r a ↦ .toSpanSingleton ℝ (∫ σ in (0 : ℝ)..a, φ' r σ))
     (f₂ := fun r a ↦ .toSpanSingleton ℝ (φ r a))
     (.of_forall fun p ↦ ?_) (.of_forall fun p ↦ ?_) ?_ (hS.comp hφ).continuousAt
-  · have hp : HasDerivAt (fun r ↦ (r, b r)) (1, b') t := (hasDerivAt_id t).prodMk hb
-    refine (h.hasFDerivAt.comp_hasDerivAt t hp).congr_deriv ?_
+  · refine (h.hasFDerivAt.comp_hasDerivAt t ((hasDerivAt_id t).prodMk hb)).congr_deriv ?_
     simp [Function.HasUncurry.uncurry]
   · obtain ⟨C, hC⟩ := ((isCompact_closedBall p.1 1).prod
       (isCompact_uIcc (a := (0 : ℝ)) (b := p.2))).exists_bound_of_continuousOn hφ'.continuousOn
@@ -123,8 +122,7 @@ private theorem inh_hasDerivAt_comp {t s : ℝ} (hs : s < t) {u : ℝ → X} {u'
         nhdsWithin_le_nhds).prodMk_nhds hu
     · filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds hs)] with r hr
       exact ⟨show (0 : ℝ) ≤ t - r from sub_nonneg.2 (le_of_lt hr), mem_univ _⟩
-  have h1 := hc.tendsto.comp hpair
-  have h2 := h1.add hT'
+  have h2 := (hc.tendsto.comp hpair).add hT'
   rw [neg_one_smul, ← sub_eq_add_neg] at h2
   refine h2.congr fun r ↦ ?_
   simp only [Function.comp, slope_def_module]
@@ -154,7 +152,6 @@ theorem mild_classical (x : T.generator.domain) {f : ℝ → X} (hf : ContDiff �
       T (max p.2 0) (k (t + p.1 - p.2)) := fun k hk ↦
     T.continuous_uncurry_max.comp (f := fun p : ℝ × ℝ ↦ (p.2, k (t + p.1 - p.2))) (by fun_prop)
   have hfc : Continuous f := hf.continuous
-  have hf'c : Continuous (deriv f) := hf.continuous_deriv le_rfl
   have hfd : ∀ y, HasDerivAt f (deriv f y) y := fun y ↦
     (hf.differentiable one_ne_zero y).hasDerivAt
   have hφd : ∀ h σ, HasDerivAt (fun h ↦ φ h σ) (T (max σ 0) (deriv f (t + h - σ))) h :=
@@ -162,7 +159,7 @@ theorem mild_classical (x : T.generator.domain) {f : ℝ → X} (hf : ContDiff �
       (((hfd (t + h - σ)).comp_sub_const (t + h) σ).comp_const_add t h)
   have hD := fun {b : ℝ → ℝ} {b' : ℝ} ↦
     hasDerivAt_intervalIntegral_of_hasDerivAt (b := b) (b' := b') (t := 0) (hφc f hfc)
-      (hφc _ hf'c) hφd
+      (hφc _ (hf.continuous_deriv le_rfl)) hφd
   have hk₁ : HasDerivAt (fun h ↦ ∫ σ in (0 : ℝ)..t + h, φ h σ) g 0 := by
     refine (hD ((hasDerivAt_id 0).const_add t)).congr_deriv ?_
     simp [g, φ, max_eq_left ht, add_comm]
@@ -193,10 +190,8 @@ theorem mild_classical (x : T.generator.domain) {f : ℝ → X} (hf : ContDiff �
     rw [hT, h0, ← intervalIntegral.integral_interval_sub_left (hi h 0 (t + h)) (hi h 0 h)]
     simp
   have hvD : HasDerivWithinAt v g (Ici 0) t := by
-    have h := HasDerivAt.comp_sub_const t t ((sub_self t).symm ▸ hk₁)
-    refine h.hasDerivWithinAt.congr (fun τ hτ ↦ ?_) ?_
-    · simpa using hvφ (τ - t) (by simpa using hτ)
-    · simpa using h0
+    exact (HasDerivAt.comp_sub_const t t ((sub_self t).symm ▸ hk₁)).hasDerivWithinAt.congr
+      (fun τ hτ ↦ by simpa using hvφ (τ - t) (by simpa using hτ)) (by simpa using h0)
   have h1 : T t x ∈ T.generator.domain := T.apply_mem_domain x.property ht
   have h2 : v t ∈ T.generator.domain := T.mem_domain_of_hasGenAt hG
   refine ⟨T.generator.domain.add_mem h1 h2, ?_⟩
@@ -216,8 +211,6 @@ theorem eq_mild_of_classical {u f : ℝ → X} {τ : ℝ} (hf : ContinuousOn f (
   intro t ht
   have hu : ContinuousOn u (Icc 0 τ) := fun s hs ↦ (hder s hs).continuousWithinAt
   have hsub : Icc 0 t ⊆ Icc 0 τ := Icc_subset_Icc le_rfl ht.2
-  have hg : ContinuousOn (fun s ↦ T (t - s) (u s)) (Icc 0 t) :=
-    T.continuousOn_sub_apply (hu.mono hsub)
   have hint : IntervalIntegrable (fun s ↦ T (t - s) (f s)) volume 0 t :=
     (T.continuousOn_sub_apply (hf.mono hsub)).intervalIntegrable_of_Icc ht.1
   have hderiv : ∀ s ∈ Ioo 0 t,
@@ -226,12 +219,9 @@ theorem eq_mild_of_classical {u f : ℝ → X} {τ : ℝ} (hf : ContinuousOn f (
     have hsτ : s ∈ Icc 0 τ := hsub (Ioo_subset_Icc_self hs)
     have hus : HasDerivAt u (T.generator ⟨u s, hD s hsτ⟩ + f s) s :=
       (hder s hsτ).hasDerivAt (Icc_mem_nhds hs.1 (lt_of_lt_of_le hs.2 ht.2))
-    have h := T.inh_hasDerivAt_comp hs.2 hus (hD s hsτ)
-    rw [_root_.map_add, add_sub_cancel_left] at h
-    exact h.hasDerivWithinAt
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le ht.1 hg hderiv hint
-  simp only [sub_self, sub_zero, T.map_zero_apply] at hftc
-  rw [mild, hftc]
-  abel
+    simpa using (T.inh_hasDerivAt_comp hs.2 hus (hD s hsτ)).hasDerivWithinAt
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le ht.1
+    (T.continuousOn_sub_apply (hu.mono hsub)) hderiv hint
+  simp [sub_self, sub_zero, mild, hftc]
 
 end C0Semigroup

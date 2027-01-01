@@ -66,17 +66,11 @@ private def setIntegralSmulCLM {G : Type*} [NormedAddCommGroup G] [NormedSpace �
   have hint (g : Lp G p (μ.restrict Ω)) : Integrable (fun x ↦ ψ x • g x) (μ.restrict Ω) :=
     memLp_one_iff_integrable.1 (hψp.smul (Lp.memLp g))
   { toFun := fun g ↦ ∫ x in Ω, ψ x • g x ∂μ
-    map_add' := fun f g ↦ by
-      rw [← integral_add (hint f) (hint g)]
-      refine integral_congr_ae ?_
-      filter_upwards [Lp.coeFn_add f g] with x hx
-      rw [hx, Pi.add_apply, smul_add]
-    map_smul' := fun c f ↦ by
-      rw [RingHom.id_apply, ← integral_smul]
-      refine integral_congr_ae ?_
-      filter_upwards [Lp.coeFn_smul c f] with x hx
-      rw [hx, Pi.smul_apply, smul_comm]
-    cont := continuous_iff_continuousAt.2 fun g₀ ↦
+    map_add' := fun f g ↦ (integral_congr_ae ((Lp.coeFn_add f g).mono fun x hx ↦
+      (congrArg (ψ x • ·) hx).trans (smul_add _ _ _))).trans (integral_add (hint f) (hint g))
+    map_smul' := fun c f ↦ (integral_congr_ae ((Lp.coeFn_smul c f).mono fun x hx ↦
+      (congrArg (ψ x • ·) hx).trans (smul_comm _ _ _))).trans (integral_smul c _)
+    cont := continuous_iff_continuousAt.2 fun _ ↦
       tendsto_setIntegral_smul_of_tendsto_Lp hψ hψc (h := fun g ↦ g) tendsto_id }
 
 /-- If `ψ` is continuous and `ψ` has compact support, then `setIntegralSmulCLM (μ := μ) hψ hψc g`
@@ -168,7 +162,6 @@ theorem weakTendsto_iff_derivLp {u : ℕ → WkpSpace μ Ω p k F} {v : WkpSpace
       ∀ j (hj : j ≤ k), WeakTendsto (fun n ↦ (u n).derivLp j hj) (v.derivLp j hj) := by
   refine ⟨fun h j hj ↦ h.map (derivLpCLM ℝ μ Ω p k F j hj), fun h ↦ ?_⟩
   refine weakTendsto_of_isometry_piLp (toPiLp μ Ω p k F) norm_def fun j ↦ ?_
-  simp only [toPiLp_apply]
   exact h j (Nat.lt_succ_iff.1 j.isLt)
 
 omit [Fact (1 ≤ p)] in
@@ -206,8 +199,7 @@ theorem exists_derivLp_eq_of_weakTendsto {u : ℕ → WkpSpace μ Ω p k F}
       (LinearMap.range (toPiLp μ Ω p k F)).convex (fun n ↦ Set.mem_range_self _) hconv
   obtain ⟨v, hv⟩ := hmem
   have hvG : ∀ j (hj : j ≤ k), v.derivLp j hj = G j := fun j hj ↦ by
-    have := congrArg (fun H ↦ H ⟨j, Nat.lt_succ_of_le hj⟩) hv
-    simpa [G'] using this
+    simpa using congrArg (fun H ↦ H ⟨j, Nat.lt_succ_of_le hj⟩) hv
   refine ⟨v, hvG, weakTendsto_iff_derivLp.2 fun j hj ↦ ?_⟩
   rw [hvG j hj]
   exact hG j hj

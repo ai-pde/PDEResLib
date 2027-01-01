@@ -98,8 +98,7 @@ theorem MemWkp.eLpNorm_sub_coneAverage_le {U : Opens E} {A : Set E} {f : E → F
     add_smul_mem_of_mem_insert_finiteCone (hAU hx) (hcone x hx) (mem_insert x _)
       (mem_insert_of_mem _ (add_mem_finiteCone_of_mem_coneBall hρ hρh hy)) ht).trans ?_
   gcongr
-  rw [← ofReal_norm]
-  exact ENNReal.ofReal_le_ofReal (norm_lt_of_mem_coneBall hρ.le hy).le
+  simpa using ENNReal.ofReal_le_ofReal (norm_lt_of_mem_coneBall hρ.le hy).le
 
 /-- **Cone averages of Sobolev functions in `L^q`**, `p ≤ q ≤ ∞`: under the hypotheses of
 `MemWkp.eLpNorm_sub_coneAverage_le`,
@@ -210,10 +209,9 @@ theorem HasConeCondition.exists_eLpNorm_top_le {Ω : Opens E} (hΩ : HasConeCond
   have hnt : Nontrivial E := ⟨⟨d, 0, fun h0 ↦ by simp [h0] at hd⟩⟩
   have hn : (0 : ℝ) < finrank ℝ E := Nat.cast_pos.2 finrank_pos
   have hnP : (finrank ℝ E : ℝ) < p.toReal := by
-    rw [← ENNReal.toReal_natCast]; exact ENNReal.toReal_strict_mono hp hnp
+    exact ENNReal.toReal_strict_mono hp hnp
   refine hΩ.exists_eLpNorm_le μ F hp1 hp le_top ?_
-  rw [ENNReal.toReal_top, div_zero, sub_neg]
-  exact one_div_lt_one_div_of_lt hn hnP
+  simpa using one_div_lt_one_div_of_lt hn hnP
 
 /-! ### The integral representation on a cone -/
 

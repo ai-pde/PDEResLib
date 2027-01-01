@@ -133,8 +133,7 @@ theorem exists_smooth_rep_ball (hE : 2 ≤ Module.finrank ℝ E) {Ω : Opens E} 
       congr 1 with x
       by_cases hx : x ∈ B
       · rw [hΔw, hχ1 x hx, one_mul, neg_mul, neg_neg]
-      · rw [image_eq_zero_of_notMem_tsupport fun h ↦ hx (ψ.tsupport_subset h)]
-        simp
+      · simp [image_eq_zero_of_notMem_tsupport fun h ↦ hx (ψ.tsupport_subset h)]
     rw [setIntegral_mul_laplacian_eq_of_subset hBΩ _ _ ψ.tsupport_subset]
     simp_rw [add_mul]
     rw [integral_add (integrableOn_mul_laplacian hU hψ2 ψ.hasCompactSupport hψΩ)

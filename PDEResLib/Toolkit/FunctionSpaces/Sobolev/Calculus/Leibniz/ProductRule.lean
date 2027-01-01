@@ -183,8 +183,7 @@ theorem HasWeakLineDeriv.bilin_of_contDiffOn (Φ : G →L[ℝ] F →L[ℝ] H) {c
     (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx ↦ ?_)
   · simp only [a, hℓ]
     conv_rhs => rw [← hrepr (c x)]
-    simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply,
-      FunLike.coe_smul, Pi.smul_apply]
+    simp
   · have hcd : DifferentiableAt ℝ c x :=
       (hc.differentiableOn one_ne_zero).differentiableAt (Ω.isOpen.mem_nhds hx)
     have hda : ∀ i, fderiv ℝ (a i) x v = L (fderiv ℝ c x v) i := fun i ↦ by
@@ -195,8 +194,7 @@ theorem HasWeakLineDeriv.bilin_of_contDiffOn (Φ : G →L[ℝ] F →L[ℝ] H) {c
     simp only [hda]
     simp only [Finset.sum_add_distrib, a, hℓ]
     conv_rhs => rw [← hrepr (c x), ← hrepr (fderiv ℝ c x v)]
-    simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply,
-      FunLike.coe_smul, Pi.smul_apply]
+    simp
 
 /-- **Product rule for a bilinear map** for weak differentials:
 `D Φ(c, f) = Φ(c, Df) + Φ(Dc, f)` weakly on `Ω`, for `c ∈ C¹(Ω; G)` with `G` finite-dimensional. -/

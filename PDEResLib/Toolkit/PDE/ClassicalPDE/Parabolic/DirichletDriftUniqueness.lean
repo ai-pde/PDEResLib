@@ -49,8 +49,8 @@ theorem integral_mul_fderiv_eq_zero_of_dirichlet (hΩ : MeasurableSet Ω) (hb : 
     {v : E → ℝ} (hv : ContDiffOn ℝ 1 v O)
     (hbc : ∀ x ∈ frontier Ω, v x = 0) (e : E) :
     ∫ x in Ω, v x * fderiv ℝ v x e = 0 := by
+  have _ := hΩ
   have hIBP := hC1.setIntegral_fderiv_apply_mul_eq hb hO hΩO hv hv e
-  -- boundary integral vanishes because v = 0 on ∂Ω
   have hbdry : ∫ x, v x * v x * ⟪PDEResLib.outwardNormal Ω x, e⟫
       ∂PDEResLib.boundaryMeasure Ω = 0 := by
     refine setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ ?_
@@ -82,9 +82,7 @@ theorem heat_energy_dissipation_dirichlet_drift (b : E) (hΩ : MeasurableSet Ω)
     (f' := fun x τ ↦ 2 * w x τ * (Δ (fun y ↦ w y τ) x - fderiv ℝ (fun y ↦ w y τ) x b))
     hb.isCompact_closure subset_closure hΩ hb.measure_lt_top.ne isOpen_Ioo (hw_cont.fun_pow 2)
     ((continuousOn_const.fun_mul hw_cont).fun_mul (hlap_cont.fun_sub hdrift_cont))
-    (fun x hx τ hτ ↦ by
-      have h := (hheat x hx τ hτ).fun_pow 2
-      simpa using h) ht
+    (fun x hx τ hτ ↦ by simpa using (hheat x hx τ hτ).fun_pow 2) ht
   refine hd.congr_deriv ?_
   have hw1 := (hw_slice t ht).of_le one_le_two
   have hint_lap : IntegrableOn (fun x ↦ w x t * Δ (fun y ↦ w y t) x) Ω :=

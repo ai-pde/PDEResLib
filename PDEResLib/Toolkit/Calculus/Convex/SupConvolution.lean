@@ -71,7 +71,6 @@ theorem exists_supConvolution_close (hK : IsCompact K) (hu : ContinuousOn u K) {
   obtain ⟨B₁, hB₁⟩ := hK.exists_bound_of_continuousOn hu
   obtain ⟨B₂, hB₂⟩ := hK.exists_bound_of_continuousOn hv
   set B := max (max B₁ B₂) 0 with hB
-  have hB0 : 0 ≤ B := le_max_right _ _
   set ε := σ ^ 2 / (4 * (B + 1)) with hε
   have hε0 : 0 < ε := by positivity
   have hεB : 2 * ε * (2 * B) < σ ^ 2 := by

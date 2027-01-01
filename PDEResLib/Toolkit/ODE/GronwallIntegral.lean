@@ -109,8 +109,7 @@ theorem le_add_integral_mul_exp_of_le_add_integral_mul (hβ : IntervalIntegrable
     (hφ : ∀ t ∈ Icc a b, φ t ≤ α t + ∫ s in a..t, β s * φ s) {t : ℝ} (ht : t ∈ Icc a b) :
     φ t ≤ α t + ∫ s in a..t, α s * β s * Real.exp (∫ r in s..t, β r) := by
   have hsub : uIcc a t ⊆ uIcc a b := uIcc_subset_uIcc left_mem_uIcc (Icc_subset_uIcc ht)
-  have hβt : IntervalIntegrable β volume a t := hβ.mono_set hsub
-  obtain ⟨h1, -⟩ := integral_mul_exp_neg_le_aux ht.1 hβt
+  obtain ⟨h1, -⟩ := integral_mul_exp_neg_le_aux ht.1 (hβ.mono_set hsub)
     (ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc le_rfl ht.2) hβ0)
     (hβφ.mono_set hsub) (hαβ.mono_set hsub)
     (fun s hs ↦ hφ s ⟨hs.1, hs.2.trans ht.2⟩)
@@ -127,9 +126,7 @@ theorem le_add_integral_mul_exp_of_le_add_integral_mul (hβ : IntervalIntegrable
           (hβ.mono_set (uIcc_subset_uIcc left_mem_uIcc hs'))).symm
       rw [e, sub_eq_add_neg, Real.exp_add]
       ring
-    rw [hexp]
-    have h2 := mul_le_mul_of_nonneg_left h1 (Real.exp_pos (B t)).le
-    rwa [mul_left_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one] at h2
+    rwa [hexp, ← div_le_iff₀' (Real.exp_pos _), div_eq_mul_inv, ← Real.exp_neg]
   linarith [hφ t ht]
 
 /-- **Grönwall's inequality (integral form), monotone `α`.** Let `β ≥ 0` a.e. on `[a, b]` be
@@ -152,13 +149,9 @@ theorem le_mul_exp_of_le_add_integral_mul (hβ : IntervalIntegrable β volume a 
       α t * (1 - Real.exp (-B)) := by
     rw [← h2, ← intervalIntegral.integral_const_mul]
     exact intervalIntegral.integral_congr fun s _ ↦ by ring
-  rw [h3] at h1
-  have h4 := mul_le_mul_of_nonneg_left h1 (Real.exp_pos B).le
-  rw [mul_left_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one] at h4
-  have e : Real.exp B * Real.exp (-B) = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
-  have h5 : Real.exp B * (α t * (1 - Real.exp (-B))) = α t * Real.exp B - α t := by
-    linear_combination (-(α t)) * e
-  linarith [hφ t ht]
+  refine (hφ t ht).trans ((div_le_iff₀ (Real.exp_pos B)).1 ?_)
+  rw [div_eq_mul_inv, ← Real.exp_neg]
+  linarith
 
 /-- **Grönwall's inequality (integral form), constant `α`**: if `φ t ≤ C + ∫_a^t β s φ s ds` on
 `[a, b]`, with `β ≥ 0` a.e. integrable and `β φ` integrable, then `φ t ≤ C exp (∫_a^t β)`. -/

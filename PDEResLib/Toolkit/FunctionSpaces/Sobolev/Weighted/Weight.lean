@@ -206,9 +206,7 @@ theorem measure_lt_top_of_isCompact [IsFiniteMeasureOnCompacts μ] {K : Set E} (
     (hKΩ : K ⊆ Ω) : w.measure μ K < ∞ := by
   obtain ⟨c, hc, hle⟩ := w.measure_restrict_le_smul_restrict μ hK hKΩ
   have h := hle K
-  rw [Measure.restrict_apply_self, smul_apply, Measure.restrict_apply_self,
-    smul_eq_mul] at h
-  exact h.trans_lt (ENNReal.mul_lt_top hc.lt_top hK.measure_lt_top)
+  simpa using h.trans_lt (ENNReal.mul_lt_top hc.lt_top hK.measure_lt_top)
 
 end Compact
 
@@ -284,9 +282,8 @@ theorem memLp_div_of_hasCompactSupport {ψ : E → ℝ} (hψ : Continuous ψ) (h
       rw [image_eq_zero_of_notMem_tsupport hx, zero_div]) (C := C / m)
     (fun x hx ↦ ?_) p
   have hwx : 0 < w x := w.pos x (hψΩ hx)
-  change ‖ψ x / w x‖ ≤ C / m
-  rw [norm_div, Real.norm_of_nonneg hwx.le]
-  exact div_le_div₀ ((norm_nonneg _).trans (hC x)) (hC x) hm (hmK x hx)
+  simpa [norm_div, Real.norm_of_nonneg hwx.le] using
+    div_le_div₀ ((norm_nonneg _).trans (hC x)) (hC x) hm (hmK x hx)
 
 end Integral
 

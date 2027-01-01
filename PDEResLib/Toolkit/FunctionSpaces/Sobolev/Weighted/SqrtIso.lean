@@ -49,10 +49,7 @@ theorem eLpNorm_sqrt_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     eLpNorm (fun x ↦ √(w x) • g x) 2 μ =
       eLpNorm g 2 (μ.withDensity fun x ↦ ENNReal.ofReal (w x)) := by
   rw [← eLpNorm_rpow_smul hw hnn two_ne_zero ENNReal.ofNat_ne_top hg]
-  congr 1
-  funext x
-  rw [Real.sqrt_eq_rpow]
-  norm_num
+  simp [Real.sqrt_eq_rpow]
 
 variable [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedSpace ℝ E]
   [IsScalarTower ℝ 𝕜 E]
@@ -62,9 +59,6 @@ omit [NormedSpace 𝕜 E] [IsScalarTower ℝ 𝕜 E] in
 theorem memLp_sqrt_smul (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 < w x) {g : α → E}
     (hg : MemLp g 2 (μ.withDensity fun x ↦ ENNReal.ofReal (w x))) :
     MemLp (fun x ↦ √(w x) • g x) 2 μ := by
-  have hm : AEStronglyMeasurable (fun x ↦ √(w x) • g x) μ :=
-    hw.sqrt.aestronglyMeasurable.smul
-      (hg.aestronglyMeasurable.mono_ac (absolutelyContinuous_withDensity_ofReal hw hpos))
   rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
     eLpNorm_sqrt_smul hw (hpos.mono fun x hx ↦ hx.le)
       (hg.aestronglyMeasurable.mono_ac (absolutelyContinuous_withDensity_ofReal hw hpos))]
@@ -79,8 +73,6 @@ theorem memLp_inv_sqrt_smul (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 <
     hw.sqrt.inv.aestronglyMeasurable.smul hg.aestronglyMeasurable
   rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
     ← eLpNorm_sqrt_smul hw (hpos.mono fun x hx ↦ hx.le) hm]
-  have hm' : AEStronglyMeasurable (fun x ↦ √(w x) • ((√(w x))⁻¹ • g x)) μ :=
-    hw.sqrt.aestronglyMeasurable.smul hm
   refine (eLpNorm_congr_ae (hpos.mono fun x hx ↦ ?_)).trans_lt hg.eLpNorm_lt_top
   rw [smul_smul, mul_inv_cancel₀ (Real.sqrt_pos.2 hx).ne', one_smul]
 
@@ -92,23 +84,15 @@ def sqrtWeightIso (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 < w x) :
   toFun f := (memLp_sqrt_smul hw hpos (Lp.memLp f)).toLp _
   invFun g := (memLp_inv_sqrt_smul hw hpos (Lp.memLp g)).toLp _
   map_add' f g := by
-    have hac := absolutelyContinuous_withDensity_ofReal hw hpos
-    refine Lp.ext ?_
-    filter_upwards [MemLp.coeFn_toLp (memLp_sqrt_smul hw hpos (Lp.memLp (f + g))),
-      MemLp.coeFn_toLp (memLp_sqrt_smul hw hpos (Lp.memLp f)),
-      MemLp.coeFn_toLp (memLp_sqrt_smul hw hpos (Lp.memLp g)),
-      Lp.coeFn_add (MemLp.toLp _ (memLp_sqrt_smul hw hpos (Lp.memLp f)))
-        (MemLp.toLp _ (memLp_sqrt_smul hw hpos (Lp.memLp g))),
-      hac.ae_le (Lp.coeFn_add f g)] with x h1 h2 h3 h4 h5
-    rw [h1, h4, Pi.add_apply, h2, h3, h5, Pi.add_apply, smul_add]
+    rw [← MemLp.toLp_add, MemLp.toLp_eq_toLp_iff]
+    filter_upwards [(absolutelyContinuous_withDensity_ofReal hw hpos).ae_le
+      (Lp.coeFn_add f g)] with x h
+    simp only [h, Pi.add_apply, smul_add]
   map_smul' c f := by
-    have hac := absolutelyContinuous_withDensity_ofReal hw hpos
-    refine Lp.ext ?_
-    filter_upwards [MemLp.coeFn_toLp (memLp_sqrt_smul hw hpos (Lp.memLp (c • f))),
-      MemLp.coeFn_toLp (memLp_sqrt_smul hw hpos (Lp.memLp f)),
-      Lp.coeFn_smul c (MemLp.toLp _ (memLp_sqrt_smul hw hpos (Lp.memLp f))),
-      hac.ae_le (Lp.coeFn_smul c f)] with x h1 h2 h3 h4
-    rw [h1, RingHom.id_apply, h3, Pi.smul_apply, h2, h4, Pi.smul_apply, smul_comm]
+    rw [RingHom.id_apply, ← MemLp.toLp_const_smul, MemLp.toLp_eq_toLp_iff]
+    filter_upwards [(absolutelyContinuous_withDensity_ofReal hw hpos).ae_le
+      (Lp.coeFn_smul c f)] with x h
+    rw [h, Pi.smul_apply, Pi.smul_apply, smul_comm]
   left_inv f := by
     refine Lp.ext ?_
     filter_upwards [MemLp.coeFn_toLp (memLp_inv_sqrt_smul hw hpos (Lp.memLp
@@ -126,7 +110,6 @@ def sqrtWeightIso (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 < w x) :
     rw [h1, h2, smul_smul, mul_inv_cancel₀ (Real.sqrt_pos.2 h3).ne', one_smul]
   norm_map' f := by
     simp only [LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk]
-    have hm := (memLp_sqrt_smul hw hpos (Lp.memLp f)).aestronglyMeasurable
     rw [Lp.norm_toLp,
       eLpNorm_sqrt_smul hw (hpos.mono fun x hx ↦ hx.le)
         ((Lp.aestronglyMeasurable _).mono_ac (absolutelyContinuous_withDensity_ofReal hw hpos)),

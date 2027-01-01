@@ -69,9 +69,6 @@ theorem cutoff_eq_one {x₀ : E} {R : ℝ} (hR : 0 < R) {x : E} (hx : x ∈ Metr
 theorem cutoff_eq_zero {x₀ : E} {R : ℝ} (hR : 0 < R) {x : E} (hx : 3 * R / 2 ≤ ‖x - x₀‖) :
     cutoff x₀ R x = 0 := by
   apply Real.smoothTransition.zero_of_nonpos
-  have h1 : (3 * R / 2) ^ 2 ≤ ‖x - x₀‖ ^ 2 := by
-    have : 0 ≤ 3 * R / 2 := by positivity
-    nlinarith
   have hR2 : 0 < R ^ 2 := by positivity
   unfold arg
   rw [div_nonpos_iff]
@@ -85,7 +82,6 @@ theorem cutoff_eq_zero {x₀ : E} {R : ℝ} (hR : 0 < R) {x : E} (hx : 3 * R / 2
 theorem support_cutoff_subset {x₀ : E} {R : ℝ} (hR : 0 < R) :
     support (cutoff x₀ R) ⊆ Metric.closedBall x₀ (3 * R / 2) := by
   intro x hx
-  rw [Metric.mem_closedBall, dist_eq_norm]
   by_contra h
   exact hx (cutoff_eq_zero hR (le_of_lt (not_le.mp h)))
 
@@ -113,7 +109,7 @@ theorem hasFDerivAt_arg (x₀ : E) {R : ℝ} (hR : R ≠ 0) (x : E) :
   have h1 := ((hasFDerivAt_id x).sub_const x₀).norm_sq
   have h2 := (h1.const_mul (4 / (5 * R ^ 2) : ℝ)).const_sub (9 / 5 : ℝ)
   have heq : arg x₀ R = fun y ↦ 9 / 5 - 4 / (5 * R ^ 2) * ‖y - x₀‖ ^ 2 := by
-    funext y; unfold arg; field_simp
+    unfold arg; field_simp
   rw [heq]
   refine HasFDerivAt.congr_fderiv h2 ?_
   ext v
@@ -140,7 +136,6 @@ theorem abs_fderiv_cutoff_le {M : ℝ} (hM : ∀ t, |deriv H t| ≤ M) (x₀ : E
   · have hin : |inner ℝ (x - x₀) (EuclideanSpace.single i (1 : ℝ))| ≤ ‖x - x₀‖ := by
       refine (abs_real_inner_le_norm _ _).trans ?_
       simp
-    have hR2 : 0 < R ^ 2 := by positivity
     have h4 : |(-(4 / R ^ 2) / 5 : ℝ)| = 4 / R ^ 2 / 5 := by
       rw [abs_of_neg (div_neg_of_neg_of_pos (neg_neg_of_pos (by positivity)) (by norm_num))]
       ring
@@ -153,12 +148,8 @@ theorem abs_fderiv_cutoff_le {M : ℝ} (hM : ∀ t, |deriv H t| ≤ M) (x₀ : E
           rw [← mul_assoc, ← mul_assoc]
           exact mul_le_mul_of_nonneg_left (hin.trans hx) hc
       _ = (12 * M / 5) / R := by field_simp; ring
-  · rw [not_le] at hx
-    have h0 : deriv H (arg x₀ R x) = 0 := by
+  · have h0 : deriv H (arg x₀ R x) = 0 := by
       apply SmoothStep.deriv_eq_zero_of_neg
-      have h1 : (3 * R / 2) ^ 2 < ‖x - x₀‖ ^ 2 := by
-        have : 0 ≤ 3 * R / 2 := by positivity
-        nlinarith
       have hR2 : 0 < R ^ 2 := by positivity
       unfold arg
       rw [div_neg_iff]
@@ -166,8 +157,7 @@ theorem abs_fderiv_cutoff_le {M : ℝ} (hM : ∀ t, |deriv H t| ≤ M) (x₀ : E
       refine ⟨?_, by norm_num⟩
       rw [sub_neg, lt_div_iff₀ hR2]
       nlinarith
-    rw [h0, abs_zero, zero_mul]
-    exact div_nonneg (by linarith) hR.le
+    simpa [h0, abs_zero, zero_mul] using div_nonneg (by linarith) hR.le
 
 /-- **Existence of a universal gradient constant**: there is `C ≥ 0` (depending only on the smooth
 step `H`) such that `|∂ᵢ (cutoff x₀ R) x| ≤ C / R` for all `x₀`, `R > 0`, `x`, `i`. -/

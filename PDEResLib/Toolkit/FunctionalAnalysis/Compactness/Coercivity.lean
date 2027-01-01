@@ -28,7 +28,7 @@ theorem exists_mul_norm_sq_le_of_compact_error_of_homogeneous
   have hseq (n : ℕ) : ∃ x : H, (∀ y ∈ S, ⟪x, y⟫_ℝ = 0) ∧
       x ∈ dom ∧ ‖x‖ = 1 ∧ Q x < 1 / ((n : ℝ) + 1) := by
     let r : ℝ := 1 / ((n : ℝ) + 1)
-    obtain ⟨u, hu, hud, hlt⟩ := h r (by dsimp [r]; positivity)
+    obtain ⟨u, hu, hud, hlt⟩ := h r (by positivity)
     have hu₀ : u ≠ 0 := by
       intro hu₀
       have hz := hQ_nonneg u hud
@@ -62,9 +62,8 @@ theorem exists_mul_norm_sq_le_of_compact_error_of_homogeneous
     refine (inner_self_eq_zero (𝕜 := ℝ)).1 (tendsto_nhds_unique (?_ : Tendsto
       (fun n ↦ ⟪D (x (s n)), D u⟫_ℝ) atTop _) (by simpa using hDs.inner tendsto_const_nhds))
     simpa only [D.adjoint_inner_right] using hweak (D.adjoint (D u))
-  have hu := hker u hzero hDu
   have hKs := IsCompactOperator.tendsto_of_tendsto_inner hK hweak
-  rw [hu, map_zero] at hKs
+  rw [hker u hzero hDu, map_zero] at hKs
   have hsum : Tendsto (fun n ↦ Q (x (s n)) + ‖K (x (s n))‖) atTop (𝓝 0) := by
     simpa only [norm_zero, add_zero] using hQs.add hKs.norm
   refine hc.not_ge (le_of_tendsto_of_tendsto' tendsto_const_nhds hsum fun n ↦ ?_)

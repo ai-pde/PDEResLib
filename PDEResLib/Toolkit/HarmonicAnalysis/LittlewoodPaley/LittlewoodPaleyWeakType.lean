@@ -69,29 +69,16 @@ theorem tsum_enorm_proj_badPart_le (ψ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
       ∫⁻ y in Q.set,
         (∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - Q.corner)‖ₑ) *
           ‖badPart f l Q y‖ₑ := by
-  have hb : Integrable (badPart f l Q) := integrable_badPart hf Q
-  have hmeas : ∀ k : ℤ, AEMeasurable (fun y ↦
-      ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - Q.corner)‖ₑ * ‖badPart f l Q y‖ₑ)
-      (volume.restrict Q.set) := fun k ↦ by
-    have hc : Continuous fun y : EuclideanSpace ℝ (Fin n) ↦
-        dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - Q.corner) :=
+  simp_rw [← ENNReal.tsum_mul_right]
+  rw [lintegral_tsum fun k ↦ ?_]
+  · refine tsum_le_tsum fun k ↦ ?_
+    rw [proj_badPart_eq ψ k hf l Q x]
+    exact (eNorm_integral_le_lintegral_eNorm _).trans_eq (by simp_rw [eNorm_mul])
+  · have hc : Continuous fun y ↦ dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - Q.corner) :=
       ((dilatedKernel ψ k).continuous.comp (continuous_const.sub continuous_id)).sub
         continuous_const
-    exact hc.measurable.eNorm.aemeasurable.mul hb.aestronglyMeasurable.eNorm.restrict
-  calc ∑' k : ℤ, ‖proj ψ k (badPart f l Q) x‖ₑ
-      ≤ ∑' k : ℤ, ∫⁻ y in Q.set,
-          ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - Q.corner)‖ₑ * ‖badPart f l Q y‖ₑ := by
-        refine tsum_le_tsum fun k ↦ ?_
-        rw [proj_badPart_eq ψ k hf l Q x]
-        refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
-        simp_rw [eNorm_mul]
-    _ = ∫⁻ y in Q.set, ∑' k : ℤ,
-          ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - Q.corner)‖ₑ * ‖badPart f l Q y‖ₑ :=
-        (lintegral_tsum hmeas).symm
-    _ = ∫⁻ y in Q.set,
-          (∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - Q.corner)‖ₑ) *
-            ‖badPart f l Q y‖ₑ := by
-        simp_rw [ENNReal.tsum_mul_right]
+    exact hc.measurable.eNorm.aemeasurable.mul
+      (integrable_badPart hf Q).aestronglyMeasurable.eNorm.restrict
 
 /-! ### Enlarged cubes -/
 
@@ -124,12 +111,27 @@ theorem volume_enlargedCube (Q : DyadicCube n) :
 
 /-- `∫_Q ‖b_Q‖ = ∫ ‖b_Q‖`. -/
 theorem setLIntegral_enorm_badPart {f : EuclideanSpace ℝ (Fin n) → ℂ} (l : ℝ) (Q : DyadicCube n) :
-    ∫⁻ y in Q.set, ‖badPart f l Q y‖ₑ = ∫⁻ y, ‖badPart f l Q y‖ₑ := by
-  rw [← lintegral_indicator Q.measurableSet_set]
-  refine lintegral_congr fun y ↦ ?_
-  by_cases hy : y ∈ Q.set
-  · rw [Set.indicator_of_mem hy]
-  · rw [Set.indicator_of_notMem hy, badPart_of_notMem hy, eNorm_zero]
+    ∫⁻ y in Q.set, ‖badPart f l Q y‖ₑ = ∫⁻ y, ‖badPart f l Q y‖ₑ :=
+  setLIntegral_eq_of_support_subset fun y hy ↦ by_contra fun h ↦ hy (by
+    simp [badPart_of_notMem h])
+
+/-- **The bad part against a kernel**: if `F ≥ 0` is measurable and `∫_{(Q*)ᶜ} F(x, y) dx ≤ C < ∞`
+for all `y ∈ Q`, then `∫_{(Q*)ᶜ} ∫_Q F(x, y) ‖b_Q(y)‖ dy dx ≤ C ‖b_Q‖₁`. -/
+theorem lintegral_compl_enlargedCube_mul_badPart_le
+    {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ≥0∞}
+    (hF : Measurable (Function.uncurry F)) {C : ℝ≥0∞} (hC : C ≠ ∞)
+    {f : EuclideanSpace ℝ (Fin n) → ℂ} (hf : Integrable f) (l : ℝ) (Q : DyadicCube n)
+    (h : ∀ y ∈ Q.set, ∫⁻ x in (enlargedCube Q)ᶜ, F x y ≤ C) :
+    ∫⁻ x in (enlargedCube Q)ᶜ, ∫⁻ y in Q.set, F x y * ‖badPart f l Q y‖ₑ ≤
+      C * ∫⁻ x, ‖badPart f l Q x‖ₑ := by
+  have hprod : AEMeasurable (Function.uncurry fun x y ↦ F x y * ‖badPart f l Q y‖ₑ)
+      ((volume.restrict (enlargedCube Q)ᶜ).prod (volume.restrict Q.set)) :=
+    hF.aemeasurable.mul (integrable_badPart hf Q).aestronglyMeasurable.eNorm.restrict.comp_snd
+  rw [lintegral_lintegral_swap hprod, ← setLIntegral_enorm_badPart, ← lintegral_const_mul' _ _ hC]
+  refine setLIntegral_mono' Q.measurableSet_set fun y hy ↦ ?_
+  rw [lintegral_mul_const' _ _ eNorm_ne_top]
+  gcongr
+  exact h y hy
 
 /-- **The bad part away from its cube**: `∫_{(Q*)ᶜ} ∑_k |P_k b_Q| ≤ C_H ‖b_Q‖₁`, with the Hörmander
 constant `C_H` of `ψ` (independent of `f`, `λ`, `Q`). -/
@@ -139,30 +141,12 @@ theorem lintegral_compl_enlargedCube_le (hn : 0 < n) (ψ : 𝓢(EuclideanSpace �
         ∫⁻ x in (enlargedCube Q)ᶜ, ∑' k : ℤ, ‖proj ψ k (badPart f l Q) x‖ₑ ≤
           C * ∫⁻ x, ‖badPart f l Q x‖ₑ := by
   obtain ⟨C, hC, hH⟩ := exists_hormander_bound ψ
-  refine ⟨C, hC, fun f hf l Q ↦ ?_⟩
-  have hb : Integrable (badPart f l Q) := integrable_badPart hf Q
-  have hr : (0 : ℝ) < n * 2 ^ Q.j := by positivity
-  set K : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ≥0∞ := fun x y ↦
-    ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - Q.corner)‖ₑ with hK
-  have hKmeas : Measurable (Function.uncurry K) := by fun_prop
-  have hprod : AEMeasurable (Function.uncurry fun x y ↦ K x y * ‖badPart f l Q y‖ₑ)
-      ((volume.restrict (enlargedCube Q)ᶜ).prod (volume.restrict Q.set)) :=
-    hKmeas.aemeasurable.mul hb.aestronglyMeasurable.eNorm.restrict.comp_snd
-  calc ∫⁻ x in (enlargedCube Q)ᶜ, ∑' k : ℤ, ‖proj ψ k (badPart f l Q) x‖ₑ
-      ≤ ∫⁻ x in (enlargedCube Q)ᶜ, ∫⁻ y in Q.set, K x y * ‖badPart f l Q y‖ₑ :=
-        lintegral_mono fun x ↦ tsum_enorm_proj_badPart_le ψ hf l Q x
-    _ = ∫⁻ y in Q.set, ∫⁻ x in (enlargedCube Q)ᶜ, K x y * ‖badPart f l Q y‖ₑ :=
-        lintegral_lintegral_swap hprod
-    _ = ∫⁻ y in Q.set, (∫⁻ x in (enlargedCube Q)ᶜ, K x y) * ‖badPart f l Q y‖ₑ := by
-        refine lintegral_congr fun y ↦ ?_
-        exact lintegral_mul_const' _ _ eNorm_ne_top
-    _ ≤ ∫⁻ y in Q.set, C * ‖badPart f l Q y‖ₑ := by
-        refine setLIntegral_mono' Q.measurableSet_set fun y hy ↦ ?_
-        gcongr
-        rw [compl_enlargedCube]
-        exact hH Q.corner y _ hr (DyadicCube.norm_sub_le_of_mem hy Q.corner_mem_set)
-    _ = C * ∫⁻ y in Q.set, ‖badPart f l Q y‖ₑ := lintegral_const_mul' _ _ hC
-    _ = C * ∫⁻ y, ‖badPart f l Q y‖ₑ := by rw [setLIntegral_enorm_badPart]
+  refine ⟨C, hC, fun f hf l Q ↦ (lintegral_mono fun x ↦ tsum_enorm_proj_badPart_le ψ hf l Q x).trans
+    (lintegral_compl_enlargedCube_mul_badPart_le (F := fun x y ↦ ∑' k : ℤ,
+      ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - Q.corner)‖ₑ) (by fun_prop) hC hf l Q
+      fun y hy ↦ ?_)⟩
+  rw [compl_enlargedCube]
+  exact hH Q.corner y _ (by positivity) (DyadicCube.norm_sub_le_of_mem hy Q.corner_mem_set)
 
 /-- `P_k (f − g) = ∑_Q P_k b_Q` pointwise. -/
 theorem proj_sub_goodPart_eq_tsum (ψ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) (k : ℤ)
@@ -223,28 +207,16 @@ theorem lintegral_compl_enlargedSet_squareFunction_le (hn : 0 < n)
       (volume.restrict (enlargedSet f l)ᶜ) := fun Q ↦
     (Measurable.tsum fun k ↦
       (continuous_proj_of_integrable ψ k (integrable_badPart hf _)).measurable.eNorm).aemeasurable
-  calc ∫⁻ x in (enlargedSet f l)ᶜ, squareFunction ψ (f - goodPart f l) x
-      ≤ ∫⁻ x in (enlargedSet f l)ᶜ, ∑' k : ℤ, ‖proj ψ k (f - goodPart f l) x‖ₑ :=
-        lintegral_mono fun x ↦ squareFunction_le_tsum_enorm ψ _ x
-    _ ≤ ∫⁻ x in (enlargedSet f l)ᶜ,
-          ∑' k : ℤ, ∑' Q : czCubes f l, ‖proj ψ k (badPart f l (Q : DyadicCube n)) x‖ₑ := by
-        refine lintegral_mono fun x ↦ tsum_le_tsum fun k ↦ ?_
-        rw [proj_sub_goodPart_eq_tsum ψ k hf l x]
-        exact eNorm_tsum_le_tsum_eNorm
-    _ = ∫⁻ x in (enlargedSet f l)ᶜ,
-          ∑' Q : czCubes f l, ∑' k : ℤ, ‖proj ψ k (badPart f l (Q : DyadicCube n)) x‖ₑ := by
-        refine lintegral_congr fun x ↦ ?_
-        exact tsum_comm
-    _ = ∑' Q : czCubes f l, ∫⁻ x in (enlargedSet f l)ᶜ,
-          ∑' k : ℤ, ‖proj ψ k (badPart f l (Q : DyadicCube n)) x‖ₑ := lintegral_tsum hmeas
-    _ ≤ ∑' Q : czCubes f l, ∫⁻ x in (enlargedCube (Q : DyadicCube n))ᶜ,
-          ∑' k : ℤ, ‖proj ψ k (badPart f l (Q : DyadicCube n)) x‖ₑ :=
-        tsum_le_tsum fun Q ↦ lintegral_mono_set (compl_enlargedSet_subset Q.property)
-    _ ≤ ∑' Q : czCubes f l, C * ∫⁻ x, ‖badPart f l (Q : DyadicCube n) x‖ₑ :=
-        tsum_le_tsum fun Q ↦ hbad f hf l Q
-    _ = C * ∑' Q : czCubes f l, ∫⁻ x, ‖badPart f l (Q : DyadicCube n) x‖ₑ := ENNReal.tsum_mul_left
-    _ ≤ C * (2 * ∫⁻ x, ‖f x‖ₑ) := by gcongr; exact tsum_lintegral_enorm_badPart_le
-    _ = 2 * C * ∫⁻ x, ‖f x‖ₑ := by ring
+  refine (lintegral_mono fun x ↦ ?_).trans ((lintegral_tsum hmeas).trans_le ?_)
+  · refine (squareFunction_le_tsum_enorm ψ _ x).trans
+      ((tsum_le_tsum fun k ↦ ?_).trans_eq tsum_comm)
+    rw [proj_sub_goodPart_eq_tsum ψ k hf l x]
+    exact eNorm_tsum_le_tsum_eNorm
+  · refine (tsum_le_tsum fun Q : czCubes f l ↦
+      (lintegral_mono_set (compl_enlargedSet_subset Q.property)).trans (hbad f hf l Q)).trans ?_
+    rw [ENNReal.tsum_mul_left, mul_comm 2 C, mul_assoc]
+    gcongr
+    exact tsum_lintegral_enorm_badPart_le
 
 /-! ### Assembly -/
 
@@ -254,14 +226,10 @@ theorem volume_inter_compl_le {s : Set (EuclideanSpace ℝ (Fin n))}
     {S : EuclideanSpace ℝ (Fin n) → ℝ≥0∞} (hS : Measurable S) {l : ℝ} (hl : 0 < l) :
     volume ({x | ENNReal.ofReal (l / 2) < S x} ∩ sᶜ) ≤
       (∫⁻ x in sᶜ, S x) / ENNReal.ofReal (l / 2) := by
-  have h1 : volume ({x | ENNReal.ofReal (l / 2) < S x} ∩ sᶜ) ≤
-      (volume.restrict sᶜ) {x | ENNReal.ofReal (l / 2) ≤ S x} := by
-    rw [Measure.restrict_apply (measurableSet_le measurable_const hS)]
-    refine measure_mono (Set.inter_subset_inter_left _ fun x hx ↦ ?_)
-    simp only [Set.mem_ofPred_eq] at hx ⊢
-    exact hx.le
-  refine h1.trans (meas_ge_le_lintegral_div hS.aemeasurable ?_ ENNReal.ofReal_ne_top)
-  exact (ENNReal.ofReal_pos.mpr (by positivity)).ne'
+  rw [← Measure.restrict_apply (measurableSet_lt measurable_const hS)]
+  exact (measure_mono fun _ hx ↦ (Set.mem_ofPred.1 hx).le).trans
+    (meas_ge_le_lintegral_div hS.aemeasurable
+      (ENNReal.ofReal_pos.mpr (half_pos hl)).ne' ENNReal.ofReal_ne_top)
 
 /-- **The Calderón–Zygmund argument for weak type `(1,1)`**. Let `f` be integrable, `λ > 0`, and let
 `f = g + b` be the Calderón–Zygmund decomposition at height `λ` (`g = goodPart f λ`), with the
@@ -291,35 +259,24 @@ theorem volume_lt_le_of_goodPart_of_badPart (hn : 0 < n) {f : EuclideanSpace ℝ
   have hsplit : {x | ENNReal.ofReal l < Sf x} ⊆
       {x | ENNReal.ofReal (l / 2) < Sg x} ∪
         (enlargedSet f l ∪ ({x | ENNReal.ofReal (l / 2) < Sb x} ∩
-          (enlargedSet f l)ᶜ)) := by
-    intro x hx
-    rcases MarcinkiewiczWeak11.lt_half_or_lt_half hl (hS x) hx with h1 | h2
-    · exact Or.inl h1
-    · by_cases hΩ : x ∈ enlargedSet f l
-      · exact Or.inr (Or.inl hΩ)
-      · exact Or.inr (Or.inr ⟨h2, hΩ⟩)
+          (enlargedSet f l)ᶜ)) := fun x hx ↦
+    (MarcinkiewiczWeak11.lt_half_or_lt_half hl (hS x) hx).imp_right fun h2 ↦
+      (em (x ∈ enlargedSet f l)).imp_right fun hΩ ↦ ⟨h2, hΩ⟩
   -- the three pieces
   have hgood₁ : volume {x | ENNReal.ofReal (l / 2) < Sg x} ≤
       ENNReal.ofReal (c₁ / l) * I := by
-    refine hgood.trans ?_
+    have e : c₁ / l = A * (2 ^ n * l) / (l / 2) ^ 2 := by
+      rw [hc₁]
+      field_simp
+      ring
     have h2 := lintegral_enorm_goodPart_sq_le hn hf hl
-    calc ENNReal.ofReal A * (∫⁻ x, ‖goodPart f l x‖ₑ ^ 2) / ENNReal.ofReal (l / 2) ^ 2
-        ≤ ENNReal.ofReal A * (2 ^ n * ENNReal.ofReal l * I) / ENNReal.ofReal (l / 2) ^ 2 := by
-          gcongr
-      _ = ENNReal.ofReal (A * (2 ^ n * l) / (l / 2) ^ 2) * I := by
-          have e : ENNReal.ofReal (A * (2 ^ n * l) / (l / 2) ^ 2) =
-              ENNReal.ofReal A * (2 ^ n * ENNReal.ofReal l) / ENNReal.ofReal (l / 2) ^ 2 := by
-            conv_lhs => rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_mul hA,
-              ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by norm_num),
-              ENNReal.ofReal_ofNat, ENNReal.ofReal_pow hl2.le]
-          rw [e]
-          simp only [div_eq_mul_inv]
-          ring
-      _ = ENNReal.ofReal (c₁ / l) * I := by
-          congr 2
-          rw [hc₁]
-          field_simp
-          ring
+    refine (hgood.trans (by gcongr)).trans_eq (b := ENNReal.ofReal A *
+      (2 ^ n * ENNReal.ofReal l * I) / ENNReal.ofReal (l / 2) ^ 2) ?_
+    rw [e, ENNReal.ofReal_div_of_pos (x := A * (2 ^ n * l)) (by positivity), ENNReal.ofReal_mul hA,
+      ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow zero_le_two,
+      ENNReal.ofReal_ofNat, ENNReal.ofReal_pow hl2.le]
+    simp only [div_eq_mul_inv]
+    ring
   have hΩ : volume (enlargedSet f l) ≤ ENNReal.ofReal (c₂ / l) * I := by
     refine (volume_enlargedSet_le hl).trans (le_of_eq ?_)
     rw [← hB, hc₂, ENNReal.ofReal_div_of_pos hl, ENNReal.ofReal_mul (by positivity),
@@ -327,29 +284,14 @@ theorem volume_lt_le_of_goodPart_of_badPart (hn : 0 < n) {f : EuclideanSpace ℝ
     ring
   have hbadpart : volume ({x | ENNReal.ofReal (l / 2) < Sb x} ∩
       (enlargedSet f l)ᶜ) ≤ ENNReal.ofReal (c₃ / l) * I := by
-    refine (volume_inter_compl_le hSb hl).trans ?_
-    calc (∫⁻ x in (enlargedSet f l)ᶜ, Sb x) / ENNReal.ofReal (l / 2)
-        ≤ (CH * I) / ENNReal.ofReal (l / 2) := ENNReal.div_le_div_right hbad _
-      _ = ENNReal.ofReal (c₃ / l) * I := by
-          have e : c₃ / l = CH.toReal / (l / 2) := by rw [hc₃]; field_simp
-          rw [e, ENNReal.ofReal_div_of_pos hl2, ENNReal.ofReal_toReal hCH]
-          simp only [div_eq_mul_inv]
-          ring
+    refine (volume_inter_compl_le hSb hl).trans ((ENNReal.div_le_div_right hbad _).trans_eq ?_)
+    have e : c₃ / l = CH.toReal / (l / 2) := by rw [hc₃]; field_simp
+    rw [e, ENNReal.ofReal_div_of_pos hl2, ENNReal.ofReal_toReal hCH, ENNReal.mul_div_right_comm]
   -- sum
-  calc volume {x | ENNReal.ofReal l < Sf x}
-      ≤ volume ({x | ENNReal.ofReal (l / 2) < Sg x} ∪
-          (enlargedSet f l ∪ ({x | ENNReal.ofReal (l / 2) < Sb x} ∩
-            (enlargedSet f l)ᶜ))) := measure_mono hsplit
-    _ ≤ volume {x | ENNReal.ofReal (l / 2) < Sg x} +
-          (volume (enlargedSet f l) +
-            volume ({x | ENNReal.ofReal (l / 2) < Sb x} ∩ (enlargedSet f l)ᶜ)) :=
-        (measure_union_le _ _).trans (add_le_add le_rfl (measure_union_le _ _))
-    _ ≤ ENNReal.ofReal (c₁ / l) * I + (ENNReal.ofReal (c₂ / l) * I + ENNReal.ofReal (c₃ / l) * I) :=
-        add_le_add hgood₁ (add_le_add hΩ hbadpart)
-    _ = ENNReal.ofReal ((c₁ + c₂ + c₃) / l) * I := by
-        rw [add_div, add_div, ENNReal.ofReal_add (by positivity) (by positivity),
-          ENNReal.ofReal_add (by positivity) (by positivity)]
-        ring
+  refine (measure_mono hsplit).trans ((measure_union_le _ _).trans ((add_le_add hgood₁
+    ((measure_union_le _ _).trans (add_le_add hΩ hbadpart))).trans_eq ?_))
+  rw [add_div, add_div, ENNReal.ofReal_add (by positivity) (by positivity),
+    ENNReal.ofReal_add (by positivity) (by positivity), add_mul, add_mul, add_assoc]
 
 /-- **Weak type `(1,1)` for the Littlewood–Paley square function**: for `n ≥ 1` and a smooth
 Littlewood–Paley decomposition `ψ` on `ℝⁿ`, there is `C > 0` with

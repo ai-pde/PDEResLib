@@ -91,10 +91,9 @@ theorem exists_fixedPoint_of_isClosed_of_image_subset_isCompact {K : Set X} (hco
     (hclosed : IsClosed K)
     (hne : K.Nonempty) {A : X → X} (hA : ContinuousOn A K) (hmaps : MapsTo A K K) {C : Set X}
     (hC : IsCompact C) (hAC : A '' K ⊆ C) : ∃ x ∈ K, A x = x := by
-  have htb : TotallyBounded (A '' K) := hC.totallyBounded.subset hAC
   -- approximate fixed points along `ε = 1 / (k + 1)`
   have happrox : ∀ k : ℕ, ∃ x ∈ K, ‖A x - x‖ ≤ 1 / ((k : ℝ) + 1) := fun k ↦
-    exists_approx_fixedPoint hconv hne hA hmaps htb (by positivity)
+    exists_approx_fixedPoint hconv hne hA hmaps (hC.totallyBounded.subset hAC) (by positivity)
   choose x hxK hxA using happrox
   obtain ⟨y, -, φ, hφ, hlim⟩ := hC.tendsto_subseq fun k ↦ hAC (mem_image_of_mem A (hxK k))
   -- `x (φ k)` converges to `y` as well
@@ -102,9 +101,7 @@ theorem exists_fixedPoint_of_isClosed_of_image_subset_isCompact {K : Set X} (hco
     rw [tendsto_zero_iff_norm_tendsto_zero]
     refine squeeze_zero (fun k ↦ norm_nonneg _) (fun k ↦ hxA (φ k)) ?_
     exact (tendsto_one_div_add_atTop_nhds_zero_nat).comp hφ.tendsto_atTop
-  have hxlim : Tendsto (fun k ↦ x (φ k)) atTop (𝓝 y) := by
-    have := hlim.sub hsmall
-    simpa using this
+  have hxlim : Tendsto (fun k ↦ x (φ k)) atTop (𝓝 y) := by simpa using hlim.sub hsmall
   have hyK : y ∈ K := hclosed.mem_of_tendsto hxlim (Eventually.of_forall fun k ↦ hxK (φ k))
   refine ⟨y, hyK, ?_⟩
   have hAlim : Tendsto (fun k ↦ A (x (φ k))) atTop (𝓝 (A y)) :=

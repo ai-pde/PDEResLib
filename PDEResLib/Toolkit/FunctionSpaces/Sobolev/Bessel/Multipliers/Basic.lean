@@ -155,7 +155,6 @@ theorem one_add_norm_sq_rpow_mul_norm_sq_le (h : IsMultiplier m s t C) (ξ : E) 
   have e : ∀ a : ℝ, (bracket ξ ^ a) ^ 2 = (1 + ‖ξ‖ ^ 2) ^ a := fun a ↦ by
     rw [← Real.rpow_mul_natCast (bracket_pos ξ).le, ← rpow_bracket_two_mul]
     congr 1
-    push_cast
     ring
   rw [mul_pow, mul_pow, e, e] at hb
   linarith
@@ -186,8 +185,7 @@ theorem eLpNorm_smul_le [NormedSpace ℂ F] (h : IsMultiplier m s t C) {G : E �
       ≤ (∫⁻ ξ, ENNReal.ofReal C ^ 2 *
           (ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2)) ^ (1 / 2 : ℝ) := by
         refine ENNReal.rpow_le_rpow (lintegral_mono fun ξ ↦ ?_) (by norm_num)
-        rw [eNorm_smul]
-        exact h.ofReal_mul_enorm_sq_le ξ _
+        simpa [eNorm_smul] using h.ofReal_mul_enorm_sq_le ξ _
     _ = _ := by
         rw [lintegral_const_mul' _ _ (by simp), ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
           ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
@@ -198,9 +196,6 @@ omit [CompleteSpace F] [InnerProductSpace ℂ F] in
 `hsMeasure E t`. -/
 theorem memLp_smul [NormedSpace ℂ F] (h : IsMultiplier m s t C) (G : Lp F 2 (hsMeasure E s)) :
     MemLp (fun ξ ↦ m ξ • G ξ) 2 (hsMeasure E t) := by
-  have hm : AEStronglyMeasurable (fun ξ ↦ m ξ • G ξ) (hsMeasure E t) :=
-    (h.aestronglyMeasurable.smul ((Lp.aestronglyMeasurable G).mono_ac
-      (absolutelyContinuous_hsMeasure s))).mono_ac (hsMeasure_absolutelyContinuous t)
   rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
   refine (h.eLpNorm_smul_le
     ((Lp.aestronglyMeasurable G).mono_ac (absolutelyContinuous_hsMeasure s))).trans_lt ?_
@@ -618,7 +613,6 @@ theorem tendsto_proj (u : BesselPotentialSpace E F s 2) :
     rw [h1, Pi.sub_apply, h2, projSymbol_smul]
     by_cases hξ : ξ ∈ Metric.closedBall (0 : E) R <;> simp [hξ]
   simp_rw [key]
-  rw [← ENNReal.toReal_zero]
   exact (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp
     (tendsto_eLpNorm_indicator_zero (Lp.memLp G) ENNReal.ofNat_ne_top hm
       (ae_of_all _ fun ξ ↦ (eventually_ge_atTop ‖ξ‖).mono fun R hR ↦ by simpa using hR))
@@ -644,9 +638,7 @@ theorem isMultiplier_projSmooth (R : ℝ) (h : s ≤ t) :
       rw [← rpow_bracket_two_mul, ← Real.rpow_add (bracket_pos ξ)]
       ring_nf
     simp only [projSymbol, Set.indicator_of_mem hξ, Pi.one_apply, norm_one, one_mul, e1]
-    refine mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (by positivity) ?_ (by linarith)) hs
-    have := norm_nonneg ξ
-    nlinarith
+    gcongr
   · simp only [projSymbol, Set.indicator_of_notMem hξ, norm_zero, zero_mul]
     positivity
 

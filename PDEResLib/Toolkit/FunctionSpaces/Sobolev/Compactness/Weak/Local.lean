@@ -140,8 +140,7 @@ theorem WkpSpace.tendsto_eLpNorm_restrict_of_weakTendsto (hp : p ≠ ⊤)
     (((h.map S).map (WkpZero μ W p 1 ℝ).subtypeL).map (toLpCLM ℝ μ W p 1 ℝ))
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm'] at h1
   have hAW : μ.restrict A ≤ μ.restrict W := Measure.restrict_mono hAV le_rfl
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ zero_le)
-    fun k ↦ ?_
+  refine tendsto_nhds_bot_mono' h1 fun k ↦ ?_
   refine le_trans (le_of_eq (eLpNorm_congr_ae ?_)) (eLpNorm_mono_measure _ hAW)
   have hle := ae_mono hAW
   filter_upwards [hle (WkpZero.coeFn_testMul hp hWΩ χ (u k)),

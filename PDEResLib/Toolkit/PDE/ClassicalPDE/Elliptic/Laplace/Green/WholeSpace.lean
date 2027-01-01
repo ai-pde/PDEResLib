@@ -41,8 +41,7 @@ differentiable at `x`. -/
 theorem sum_fderiv_fderiv_eq_laplacian {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
     {f : E → ℝ} {x : E} (hf : DifferentiableAt ℝ (fderiv ℝ f) x) :
     ∑ i, fderiv ℝ (fun y ↦ fderiv ℝ f y (b i)) x (b i) = Δ f x := by
-  rw [laplacian_eq_sum_fderiv2 b]
-  exact Finset.sum_congr rfl fun i _ ↦ fderiv_apply_const hf _ _
+  simpa [laplacian_eq_sum_fderiv2 b] using Finset.sum_congr rfl fun i _ ↦ fderiv_apply_const hf _ _
 
 /-- `Σᵢ ∂ᵢ(∂ᵢ f)(x) = Δf(x)` in an orthonormal basis `b`, for `f ∈ C²`. -/
 theorem sum_fderiv_fderiv_eq_laplacian_of_contDiff {ι : Type*} [Fintype ι]

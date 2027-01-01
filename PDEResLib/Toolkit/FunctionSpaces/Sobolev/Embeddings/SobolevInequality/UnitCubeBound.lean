@@ -105,10 +105,9 @@ private theorem enorm_le_sum_lmarginal [Finite ι] [CompleteSpace F] (D : Finset
       ‖D R y‖ₑ ≤ ∑ T ∈ s.powerset,
         (∫⋯∫⁻_s, (fun z ↦ ‖D (R ∪ T) z‖ₑ)
           ∂(fun i ↦ (volume : Measure ℝ).restrict (Icc (x i) (x i + 1)))) y := by
-  have := Fintype.ofFinite ι
   have hm : ∀ T, Measurable fun z ↦ ‖D T z‖ₑ := fun T ↦ (hc T).eNorm.measurable
   induction s using Finset.induction_on with
-  | empty => intro R _ y _; simp
+  | empty => simp
   | @insert i s hi ih =>
     intro R hR y hy
     have hiR : i ∉ R := fun h ↦ Finset.disjoint_left.1 hR h (mem_insert_self i s)
@@ -212,9 +211,7 @@ theorem hasDerivAt_iteratedFDeriv_apply_single_update {u : (ι → ℝ) → F} (
           (fun k ↦ Pi.single ((Fin.cons i sT : Fin (#T + 1) → ι) k) 1) := by
     rw [← iteratedFDeriv_succ_apply_cons
       (hu.differentiable_iteratedFDeriv (mod_cast WithTop.coe_lt_top _) _)]
-    congr 1
-    funext k
-    refine Fin.cases ?_ (fun k ↦ ?_) k <;> simp
+    rfl
   rw [← iteratedFDeriv_apply_single_eq_of_range_eq hu hcons hrange', ← key]
   exact h
 
@@ -228,10 +225,7 @@ theorem enorm_le_sum_setLIntegral_Icc_iteratedFDeriv [CompleteSpace F] {u : (ι 
     (fun T y ↦ iteratedFDeriv ℝ #T u y (fun k ↦ Pi.single (T.equivFin.symm k : ι) (1 : ℝ)))
     (fun T ↦ (contDiff_iteratedFDeriv_apply hu _ _).continuous)
     (fun _ _ hi ↦ hasDerivAt_iteratedFDeriv_apply_single_update hu hi) x
-  have h0 : iteratedFDeriv ℝ #(∅ : Finset ι) u x
-      (fun k ↦ Pi.single ((∅ : Finset ι).equivFin.symm k : ι) (1 : ℝ)) = u x :=
-    iteratedFDeriv_zero_apply _
-  rwa [h0] at h
+  assumption
 
 /-- **The unit-cube bound on `EuclideanSpace ℝ ι`**: `‖u x‖ ≤ Σ_{T ⊆ ι} ∫_{x + [0,1]^ι} ‖∂_T u‖`
 for `u` of class `C^∞`, with `∂_T u = D^{|T|} u (e_T)`, `e_i = EuclideanSpace.single i 1`. -/

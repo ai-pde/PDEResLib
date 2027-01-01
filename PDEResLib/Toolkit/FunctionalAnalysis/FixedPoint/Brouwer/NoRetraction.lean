@@ -59,8 +59,7 @@ theorem exists_eval_one_eq_sum {v : Fin (n + 1) → ℝ} (hv : Function.Injectiv
   classical
   refine ⟨fun i ↦ (Lagrange.basis Finset.univ v i).eval 1, fun p hp ↦ ?_⟩
   have hdeg : p.degree < (Finset.univ : Finset (Fin (n + 1))).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    exact (degree_le_of_natDegree_le hp).trans_lt (by exact_mod_cast Nat.lt_succ_self n)
+    simpa using (degree_le_of_natDegree_le hp).trans_lt (by exact_mod_cast Nat.lt_succ_self n)
   conv_lhs => rw [Lagrange.eq_interpolate (hv.injOn) hdeg]
   rw [Lagrange.interpolate_apply, eval_finsetSum]
   simp [mul_comm]
@@ -86,18 +85,11 @@ theorem det_eq_zero_of_norm_eq_one {r : EuclideanSpace ℝ (Fin n) → Euclidean
   by_contra hdet
   have h0 : HasFDerivAt (‖r ·‖ ^ 2) (0 : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) x :=
     (hasFDerivAt_const (1 : ℝ) x).congr_of_eventuallyEq (hr.mono fun y hy ↦ by simp [hy])
-  have hzero := hD.norm_sq.unique h0
   have hunit : IsUnit (D : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)) := by
-    rw [LinearMap.isUnit_iff_isUnit_det]
-    exact isUnit_iff_ne_zero.mpr hdet
+    simpa [LinearMap.isUnit_iff_isUnit_det] using isUnit_iff_ne_zero.mpr hdet
   obtain ⟨h, hh⟩ := ((Module.End.isUnit_iff _).mp hunit).2 (r x)
-  have hx : ‖r x‖ = 1 := hr.self_of_nhds
-  have := congrArg (fun L : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ ↦ L h) hzero
-  simp only [smul_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
-    zero_apply] at this
-  change (2 : ℕ) • inner ℝ (r x) (D h) = 0 at this
-  rw [show D h = r x from hh, real_inner_self_eq_norm_sq, hx] at this
-  norm_num at this
+  simpa [show D h = r x from hh, real_inner_self_eq_norm_sq, hr.self_of_nhds] using
+    congrArg (fun L : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ ↦ L h) (hD.norm_sq.unique h0)
 
 /-- A map `x ↦ x + t • w x` that fixes the unit sphere, maps the open unit ball `B` into itself,
 and is a perturbation of the identity (`w` is `L`-Lipschitz on the closed ball, `t * L < 1`), is a
@@ -107,7 +99,6 @@ private theorem injOn_and_image_ball_eq {E : Type*} [NormedAddCommGroup E] [Norm
     (hw0 : ∀ x ∈ sphere 0 1, w x = 0) {t : ℝ} (htL : ‖t‖₊ * L < 1)
     (hmaps : MapsTo (fun x ↦ x + t • w x) (ball 0 1) (ball 0 1)) :
     InjOn (fun x ↦ x + t • w x) (ball 0 1) ∧ (fun x ↦ x + t • w x) '' ball 0 1 = ball 0 1 := by
-  have : ProperSpace E := FiniteDimensional.proper_real E
   set g : E → E := fun x ↦ x + t • w x
   have happ : ApproximatesLinearOn g
       (ContinuousLinearEquiv.refl ℝ E : E →L[ℝ] E) (ball 0 1) (‖t‖₊ * L) := by
@@ -123,17 +114,14 @@ private theorem injOn_and_image_ball_eq {E : Type*} [NormedAddCommGroup E] [Norm
   have hcompact : IsCompact (g '' closedBall 0 1) :=
     (isCompact_closedBall _ _).image_of_continuousOn
       (continuousOn_id.add (hw.continuousOn.const_smul t))
-  have h0 : g 0 ∈ g '' ball 0 1 := mem_image_of_mem g (mem_ball_self one_pos)
   refine ⟨happ.injOn hc, hmaps.image_subset.antisymm <|
     (convex_ball _ _).isPreconnected.subset_left_of_subset_union
       (happ.toOpenPartialHomeomorph g _ hc isOpen_ball).open_target hcompact.isClosed.isOpen_compl
       (disjoint_compl_right_iff_subset.2 (image_mono ball_subset_closedBall)) (fun y hy ↦ ?_)
-      ⟨g 0, hmaps (mem_ball_self one_pos), h0⟩⟩
+      ⟨g 0, hmaps (mem_ball_self one_pos), mem_image_of_mem g (mem_ball_self one_pos)⟩⟩
   refine or_iff_not_imp_right.2 fun hyc ↦ ?_
   obtain ⟨x, hx, rfl⟩ := not_not.1 hyc
-  refine ⟨x, ?_, rfl⟩
-  rw [← ball_union_sphere] at hx
-  refine hx.resolve_right fun hxs ↦ sphere_disjoint_ball.ne_of_mem hxs hy ?_
+  refine ⟨x, hx.resolve_right fun hxs ↦ sphere_disjoint_ball.ne_of_mem hxs hy ?_, rfl⟩
   simp [g, hw0 x hxs]
 
 /-- **No `C¹` retraction.** There is no `C¹` map on a neighbourhood of the closed unit ball of
@@ -172,7 +160,7 @@ theorem no_C1_retraction {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
           norm_add_le ((1 - t) • x) (t • r x)
       rw [mem_ball_zero_iff] at hx ⊢
       change ‖x + t • w x‖ < 1
-      rw [show x + t • w x = (1 - t) • x + t • r x by simp only [hwdef]; module]
+      rw [show x + t • w x = (1 - t) • x + t • r x by module]
       nlinarith [ht.2]
     obtain ⟨hinj, himage⟩ := injOn_and_image_ball_eq hlip
       (fun x hx ↦ by simp [hwdef, hfix x hx]) (by exact_mod_cast ht1) hmaps

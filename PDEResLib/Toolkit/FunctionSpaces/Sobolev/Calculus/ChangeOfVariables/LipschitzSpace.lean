@@ -46,8 +46,7 @@ omit [InnerProductSpace ℝ E] in
 private theorem eLpNorm_weakIteratedFDeriv_zero [NormedSpace ℝ E]
     {Ω : Opens E} (f : E → F) (ν : Measure E) :
     eLpNorm (weakIteratedFDeriv μ Ω 0 f) p ν = eLpNorm f p ν := by
-  rw [weakIteratedFDeriv_zero]
-  exact eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm f
+  simpa using eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm f
 
 namespace WkpSpace
 
@@ -57,29 +56,8 @@ map, for `Φ` Lipschitz on `U` with `Φ(U) ⊆ V` and `(μ.restrict U).map Φ �
 def compLipschitzOnₗ (hΦ : LipschitzOnWith L Φ U) (hmaps : MapsTo Φ U V) (hC : C ≠ ⊤)
     (hdom : (μ.restrict U).map Φ ≤ C • μ') : WkpSpace μ' V p 1 F →ₗ[ℝ] WkpSpace μ U p 1 F where
   toFun u := ofMemWkp (u.memWkp.comp_lipschitzOnWith hΦ hmaps hC hdom)
-  map_add' u v := by
-    have hΦm : AEMeasurable Φ (μ.restrict U) :=
-      hΦ.continuousOn.aemeasurable U.isOpen.measurableSet
-    have hdV := map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
-      V.isOpen.measurableSet hΦm hmaps hdom
-    refine ext (Lp.ext ((EventuallyEq.trans ?_ (Lp.coeFn_add _ _).symm)))
-    filter_upwards [coeFn_ofMemWkp ((u + v).memWkp.comp_lipschitzOnWith hΦ hmaps hC hdom),
-      coeFn_ofMemWkp (u.memWkp.comp_lipschitzOnWith hΦ hmaps hC hdom),
-      coeFn_ofMemWkp (v.memWkp.comp_lipschitzOnWith hΦ hmaps hC hdom),
-      ae_eq_comp_of_map_le hΦm hdV (Lp.coeFn_add u.toLp v.toLp)] with x h1 h3 h4 h5
-    refine h1.trans (h5.trans ?_)
-    exact congrArg₂ (· + ·) h3.symm h4.symm
-  map_smul' c u := by
-    have hΦm : AEMeasurable Φ (μ.restrict U) :=
-      hΦ.continuousOn.aemeasurable U.isOpen.measurableSet
-    have hdV := map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
-      V.isOpen.measurableSet hΦm hmaps hdom
-    refine ext (Lp.ext ((EventuallyEq.trans ?_ (Lp.coeFn_smul _ _).symm)))
-    filter_upwards [coeFn_ofMemWkp ((c • u).memWkp.comp_lipschitzOnWith hΦ hmaps hC hdom),
-      coeFn_ofMemWkp (u.memWkp.comp_lipschitzOnWith hΦ hmaps hC hdom),
-      ae_eq_comp_of_map_le hΦm hdV (Lp.coeFn_smul c u.toLp)] with x h1 h3 h4
-    refine h1.trans (h4.trans ?_)
-    exact congrArg (c • ·) h3.symm
+  map_add' := ofMemWkp_comp_add _ hΦ.continuousOn hmaps hdom
+  map_smul' := ofMemWkp_comp_smul _ hΦ.continuousOn hmaps hdom
 
 section Bound
 

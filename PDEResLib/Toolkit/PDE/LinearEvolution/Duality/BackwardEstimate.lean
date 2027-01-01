@@ -50,12 +50,11 @@ theorem abs_exp_sub_exp_le {x y M : ℝ} (hx : x ≤ M) (hy : y ≤ M) :
   · rw [abs_sub_comm, abs_sub_comm x]; exact this hy hx (le_of_not_ge hxy)
   have h1 := Real.add_one_le_exp (y - x)
   have h2 : Real.exp y = Real.exp x * Real.exp (y - x) := by rw [← Real.exp_add]; ring_nf
-  have h3 : Real.exp x ≤ Real.exp M := Real.exp_le_exp.2 hx
   rw [abs_of_nonneg (sub_nonneg.2 (Real.exp_le_exp.2 hxy)), abs_of_nonneg (sub_nonneg.2 hxy), h2]
   calc Real.exp x - Real.exp x * Real.exp (y - x) = Real.exp x * (1 - Real.exp (y - x)) := by
         ring
     _ ≤ Real.exp x * (x - y) := mul_le_mul_of_nonneg_left (by linarith) (Real.exp_pos x).le
-    _ ≤ Real.exp M * (x - y) := mul_le_mul_of_nonneg_right h3 (by linarith)
+    _ ≤ Real.exp M * (x - y) := mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 hx) (by linarith)
 
 /-- The exponential weight `w(t) = exp (2 ∫₀ᵗ β)`. -/
 def expWeight (β : ℝ → ℝ) (t : ℝ) : ℝ :=
@@ -90,7 +89,6 @@ theorem expWeight_spec {β : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T) (hβ : Interv
     fun t ht ↦ ⟨Real.one_le_exp (by linarith [(hmono t ht).1]),
       Real.exp_le_exp.2 (by linarith [(hmono t ht).2])⟩, ?_⟩
   · rw [uIcc_of_le hT] at hx hy
-    rw [Real.dist_eq, Real.dist_eq]
     exact abs_exp_sub_exp_le (by linarith [(hmono x hx).2]) (by linarith [(hmono y hy).2])
   · filter_upwards [hβ.ae_hasDerivAt_integral] with t ht htI
     exact (((ht htI 0 left_mem_uIcc).const_mul 2).exp).congr_deriv (by simp [expWeight]; ring)
@@ -146,11 +144,9 @@ theorem memLp_viscousAdjointDual (κ : ℝ) (r : V →L[ℝ] V →L[ℝ] ℝ) {h
     (hh : h ∈ backwardTests V P.T) : MemLp (P.viscousAdjointDual κ r h) 2 P.μ := by
   have hc : Continuous h := (differentiable_of_mem_backwardTests hh).continuous
   let L : StrongDual ℝ W →L[ℝ] StrongDual ℝ V := (ContinuousLinearMap.compL ℝ V W ℝ).flip P.incVW
-  have h1 : MemLp (fun t ↦ (P.adjointDual h t).comp P.incVW) 2 P.μ :=
-    L.comp_memLp' (P.memLp_adjointDual hh)
   have h2 : MemLp (fun t ↦ κ • r.flip (h t)) 2 P.μ :=
     memLp_of_continuousOn_Icc ((r.flip.continuous.comp hc).const_smul κ).continuousOn
-  exact MemLp.add (ε := StrongDual ℝ V) h1 h2
+  exact MemLp.add (ε := StrongDual ℝ V) (L.comp_memLp' (P.memLp_adjointDual hh)) h2
 
 /-! ### The adjoint operator of the regularized problem -/
 
@@ -159,7 +155,6 @@ theorem viscousAdjointDual_add (κ : ℝ) (r : V →L[ℝ] V →L[ℝ] ℝ) {h�
     (hh₁ : h₁ ∈ backwardTests V P.T) (hh₂ : h₂ ∈ backwardTests V P.T) :
     P.viscousAdjointDual κ r (h₁ + h₂) =
       P.viscousAdjointDual κ r h₁ + P.viscousAdjointDual κ r h₂ := by
-  funext t
   ext v
   simp only [viscousAdjointDual_apply, Pi.add_apply, add_apply,
     deriv_add_of_mem_backwardTests hh₁ hh₂, map_add, inner_add_right]
@@ -169,7 +164,6 @@ theorem viscousAdjointDual_add (κ : ℝ) (r : V →L[ℝ] V →L[ℝ] ℝ) {h�
 theorem viscousAdjointDual_smul (κ : ℝ) (r : V →L[ℝ] V →L[ℝ] ℝ) {h : ℝ → V}
     (hh : h ∈ backwardTests V P.T) (c : ℝ) :
     P.viscousAdjointDual κ r (c • h) = c • P.viscousAdjointDual κ r h := by
-  funext t
   ext v
   simp only [viscousAdjointDual_apply, Pi.smul_apply, smul_apply,
     deriv_smul_of_mem_backwardTests hh, map_smul, inner_smul_right, smul_eq_mul]
@@ -219,8 +213,7 @@ private theorem integral_expWeight_mul_eq {β : ℝ → ℝ} (hβ : IntervalInte
     (hβ0 : ∀ᵐ t ∂P.μ, 0 ≤ β t) {h : ℝ → V} (hh : h ∈ backwardTests V P.T) :
     ∫ t in 0..P.T, expWeight β t * (-⟪P.ι (h t), P.ι (deriv h t)⟫ - β t * ‖P.ι (h t)‖ ^ 2) =
       ‖P.ι (h 0)‖ ^ 2 / 2 := by
-  have hT := P.T_pos
-  obtain ⟨hwac, -, hwd⟩ := expWeight_spec hT.le hβ hβ0
+  obtain ⟨hwac, -, hwd⟩ := expWeight_spec P.T_pos.le hβ hβ0
   have hφac : AbsolutelyContinuousOnInterval (fun t ↦ ‖P.ι (h t)‖ ^ 2) 0 P.T :=
     ContDiff.absolutelyContinuousOnInterval
       ((contDiff_norm_sq ℝ).comp (P.ι.contDiff.comp hh.1)) 0 P.T
@@ -265,9 +258,8 @@ theorem backward_energy_le {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ Cr) (r : V 
   set E := Real.exp (4 * P.backwardRate κ Cr)
   have hwE : ∀ t ∈ Icc 0 P.T, w t ^ 2 ≤ E := fun t ht ↦
     (pow_le_pow_left₀ (expWeight_pos β t).le (hwb t ht).2 2).trans_eq (by
-      rw [P.intervalIntegral_backwardCoeff, ← Real.exp_natCast_mul]; congr 1; push_cast; ring)
+      rw [P.intervalIntegral_backwardCoeff, ← Real.exp_natCast_mul]; congr 1; ring)
   have hc : Continuous h := (differentiable_of_mem_backwardTests hh).continuous
-  have hwc : ContinuousOn w (Icc 0 P.T) := uIcc_of_le hT.le ▸ hwac.continuousOn
   set K : ℝ → ℝ := fun t ↦
     w t * (-⟪P.ι (h t), P.ι (deriv h t)⟫ - β t * ‖P.ι (h t)‖ ^ 2)
   have hKi : IntervalIntegrable K volume 0 P.T := by
@@ -288,7 +280,6 @@ theorem backward_energy_le {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ Cr) (r : V 
         (P.gardingConst * ‖P.incVW (h t)‖ ^ 2 + κ * ‖h t‖ ^ 2) ≤ ‖q t‖ * ‖h t‖ := by
       refine le_trans ?_ ((le_abs_self _).trans ((q t).le_opNorm (h t)))
       rw [P.viscousAdjointDual_apply κ r h t (h t)]
-      simp only [β]
       linarith [mul_le_mul_of_nonneg_left (hr (h t)) hκ.le]
     have hw := hwb t (Ioo_subset_Icc_self ht)
     have hD : 0 ≤ P.gardingConst * ‖P.incVW (h t)‖ ^ 2 + κ * ‖h t‖ ^ 2 := by positivity
@@ -300,7 +291,6 @@ theorem backward_energy_le {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ Cr) (r : V 
       rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_add_div _ _ two_ne_zero (by positivity),
         le_div_iff₀ (by positivity)]
       nlinarith
-    simp only [K]
     linarith
   have hX : IntervalIntegrable (fun t ↦ ‖P.incVW (h t)‖ ^ 2) volume 0 P.T :=
     ((P.incVW.continuous.comp hc).norm.pow 2).intervalIntegrable 0 P.T

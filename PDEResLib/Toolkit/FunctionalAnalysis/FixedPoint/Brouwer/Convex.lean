@@ -76,14 +76,13 @@ theorem exists_fixedPoint_of_isCompact_of_convex_euclidean {K : Set (EuclideanSp
   set R : ℝ := max R₀ 0 + 1 with hRdef
   have hR : 0 < R := by positivity
   have hKR : K ⊆ closedBall 0 R := hR₀.trans (closedBall_subset_closedBall (by
-    simp only [hRdef]; linarith [le_max_left R₀ 0]))
+    linarith [le_max_left R₀ 0]))
   set h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun z ↦ R⁻¹ • f (P (R • z))
     with hhdef
-  have hcomp : Continuous fun z : EuclideanSpace ℝ (Fin n) ↦ P (R • z) :=
-    hPlip.continuous.comp (continuous_const_smul R)
   have hhc : ContinuousOn h (closedBall 0 1) := by
     refine (continuous_const_smul R⁻¹).comp_continuousOn ?_
-    exact hf.comp_continuous hcomp (fun z ↦ hPK (mem_univ _)) |>.continuousOn
+    exact hf.comp_continuous (hPlip.continuous.comp (continuous_const_smul R))
+      (fun z ↦ hPK (mem_univ _)) |>.continuousOn
   have hhmaps : MapsTo h (closedBall 0 1) (closedBall 0 1) := by
     intro z _
     have hfz : f (P (R • z)) ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) R :=
@@ -94,8 +93,7 @@ theorem exists_fixedPoint_of_isCompact_of_convex_euclidean {K : Set (EuclideanSp
       _ = 1 := inv_mul_cancel₀ hR.ne'
   obtain ⟨z, -, hz⟩ := exists_mem_closedBall_fixedPoint_of_mapsTo hhc hhmaps
   have hRz : f (P (R • z)) = R • z := by
-    have := congrArg (fun v ↦ R • v) hz
-    simpa [hhdef, smul_smul, mul_inv_cancel₀ hR.ne'] using this
+    simpa [hhdef, smul_smul, mul_inv_cancel₀ hR.ne'] using (congrArg (fun v ↦ R • v) hz)
   have hmem : R • z ∈ K := hRz ▸ hmaps (hPK (mem_univ _))
   refine ⟨R • z, hmem, ?_⟩
   rw [← hPid _ hmem]
@@ -111,7 +109,6 @@ theorem exists_fixedPoint_of_isCompact_of_convex_of_finiteDimensional {V : Type*
     ContinuousLinearEquiv.ofFinrankEq (by simp)
   set K' := e '' K
   set f' := fun y ↦ e (f (e.symm y))
-  have hK' : IsCompact K' := hK.image e.continuous
   have hconv' : Convex ℝ K' := by
     rintro _ ⟨x, hx, rfl⟩ _ ⟨z, hz, rfl⟩ a b ha hb hab
     exact ⟨a • x + b • z, hconv hx hz ha hb hab, by simp⟩
@@ -122,9 +119,8 @@ theorem exists_fixedPoint_of_isCompact_of_convex_of_finiteDimensional {V : Type*
     refine e.continuous.comp_continuousOn (hf.comp e.symm.continuous.continuousOn ?_)
     rintro _ ⟨x, hx, rfl⟩
     simpa using hx
-  obtain ⟨y, ⟨x, hx, rfl⟩, hy⟩ := exists_fixedPoint_of_isCompact_of_convex_euclidean hK' hconv'
-      (hne.image e) hf' hmaps'
-  refine ⟨x, hx, e.injective ?_⟩
-  simpa [f'] using hy
+  obtain ⟨y, ⟨x, hx, rfl⟩, hy⟩ := exists_fixedPoint_of_isCompact_of_convex_euclidean
+    (hK.image e.continuous) hconv' (hne.image e) hf' hmaps'
+  exact ⟨x, hx, e.injective (by simpa [f'] using hy)⟩
 
 end FixedPoint.Brouwer

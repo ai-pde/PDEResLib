@@ -146,7 +146,6 @@ theorem norm_sq_eq_tsum (u : VectorField d s) :
 theorem inner_eq_tsum (u v : VectorField d s) :
     ⟪u, v⟫_ℂ = ∑ i, ∑' k,
       ((bracket k ^ (2 * s) : ℝ) : ℂ) * (conj (coeff u i k) * coeff v i k) := by
-  rw [inner_eq]
   exact Finset.sum_congr rfl fun i _ ↦ TorusSobolev.inner_eq _ _
 
 /-- The coefficient `u ↦ ûᵢ(k)` is continuous. -/
@@ -273,8 +272,7 @@ theorem tendsto_projSmooth_inclusion (h : t ≤ s) (y : VectorField d s) :
     Tendsto (fun N ↦ projSmooth N h (inclusion h y)) atTop (𝓝 y) := by
   have e : (fun N ↦ projSmooth N h (inclusion h y)) = fun N ↦ proj N y := funext fun N ↦
     ext_coeff fun i k ↦ by rw [coeff_projSmooth, coeff_inclusion, coeff_proj]
-  rw [e]
-  exact tendsto_proj y
+  simpa [e] using tendsto_proj y
 
 /-! ### Derivatives and the Laplacian -/
 
@@ -309,7 +307,7 @@ theorem sum_norm_partialDeriv_sq (u : VectorField d s) :
   refine h1.unique (h2.congr_fun fun k ↦ ?_)
   have hb : bracket k ^ (2 * s) = bracket k ^ (2 * (s - 1)) * (1 + normSq k) := by
     rw [← bracket_sq, ← Real.rpow_natCast, ← Real.rpow_add (bracket_pos k)]
-    push_cast; ring_nf
+    ring_nf
   have hn (j : d) (c : ℂ) : ‖2 * Real.pi * Complex.I * (k j : ℂ) * c‖ ^ 2 =
       4 * Real.pi ^ 2 * (k j : ℝ) ^ 2 * ‖c‖ ^ 2 := by
     simp only [norm_mul, mul_pow, Complex.norm_I, Complex.norm_real, Complex.norm_intCast,
@@ -350,20 +348,17 @@ def IsDivFree (u : VectorField d s) : Prop := ∀ k : d → ℤ, ∑ j, (k j : �
 /-- `u` is divergence-free iff `div u = 0`. -/
 theorem isDivFree_iff_divergence_eq_zero (u : VectorField d s) :
     IsDivFree u ↔ divergence u = 0 := by
-  have hc : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := by
-    simp [Real.pi_ne_zero, Complex.I_ne_zero]
   have key : ∀ k, TorusSobolev.coeff (divergence u) k =
       2 * Real.pi * Complex.I * ∑ j, (k j : ℂ) * coeff u j k := by
     intro k
-    rw [coeff_divergence, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ ↦ by ring
+    simpa [coeff_divergence, Finset.mul_sum] using Finset.sum_congr rfl fun j _ ↦ by ring
   constructor
   · intro h
     exact TorusSobolev.ext fun k ↦ by rw [key, h k, mul_zero, TorusSobolev.coeff_zero]
   · intro h k
     have := key k
     rw [h, TorusSobolev.coeff_zero] at this
-    exact (mul_eq_zero.1 this.symm).resolve_left hc
+    exact (mul_eq_zero.1 this.symm).resolve_left Complex.two_pi_I_ne_zero
 
 /-- A coefficientwise multiplier by `c(k)` preserves `IsDivFree`. -/
 private theorem isDivFree_of_coeff_eq {u : VectorField d s} {v : VectorField d t}

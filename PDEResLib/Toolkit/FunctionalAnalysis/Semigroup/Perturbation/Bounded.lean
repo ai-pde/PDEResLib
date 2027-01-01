@@ -63,13 +63,12 @@ omit [IsScalarTower ℝ 𝕜 X] in
 theorem IsMildSolution.norm_le {F : X → X} {L : ℝ} (hL : 0 ≤ L) (hF : ∀ y, ‖F y‖ ≤ L * ‖y‖)
     {M ω : ℝ} (hT : T.IsBound M ω) {x : X} {τ : ℝ} {u : ℝ → X} (hu : T.IsMildSolution F x τ u)
     {t : ℝ} (ht : t ∈ Icc 0 τ) : ‖u t‖ ≤ M * Real.exp ((ω + M * L) * t) * ‖x‖ := by
-  have hM := hT.nonneg
   have hcancel (s : ℝ) : Real.exp (ω * s) * Real.exp (-(ω * s)) = 1 := by
     rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
   have hφ : ContinuousOn (fun s ↦ Real.exp (-(ω * s)) * ‖u s‖) (Icc 0 τ) :=
     (by fun_prop : Continuous fun s : ℝ ↦ Real.exp (-(ω * s))).continuousOn.mul hu.1.norm
   have key := Duhamel.TimeDependent.le_mul_exp_of_le_add_const_mul_integral (a := M * ‖x‖)
-    (mul_nonneg hM hL) hφ (fun s hs ↦ ?_) ht
+    (mul_nonneg hT.nonneg hL) hφ (fun s hs ↦ ?_) ht
   · calc ‖u t‖ = Real.exp (ω * t) * (Real.exp (-(ω * t)) * ‖u t‖) := by
           rw [← mul_assoc, hcancel, one_mul]
       _ ≤ Real.exp (ω * t) * (M * ‖x‖ * Real.exp (M * L * t)) := by gcongr
@@ -148,8 +147,7 @@ private theorem exists_semigroup_isMildSolution :
           (T.intervalIntegrable_mild B (hu y t) hs)]
         abel
       · refine (huniq (v := c • u x) ⟨(hu x t).1.const_smul c, fun s hs ↦ ?_⟩ ht).symm
-        simp only [Pi.smul_apply, _root_.map_smul, (hu x t).2 s hs, smul_add]
-        rw [intervalIntegral.integral_smul]
+        simp [Pi.smul_apply, _root_.map_smul, (hu x t).2 s hs, smul_add]
     · exact ⟨0, fun h ↦ absurd h ht⟩
   choose S hS using hS
   refine ⟨⟨S, ?_, fun s t hs ht ↦ ?_, fun x ↦ ?_⟩, fun x τ ↦

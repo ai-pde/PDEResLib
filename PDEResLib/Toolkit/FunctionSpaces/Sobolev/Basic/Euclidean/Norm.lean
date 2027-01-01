@@ -331,9 +331,7 @@ theorem norm_sq_eq_sum_multinomial_mul_lpNorm_weakPartialDeriv {G : Type*} [Norm
       (Nat.multinomial univ α : ℝ) * lpNorm (weakPartialDeriv μ Ω α u) 2 (μ.restrict Ω) ^ 2 := by
   rw [norm_sq_eq_sum_lpNorm_apply_single]
   refine sum_congr rfl fun j _ ↦ ?_
-  have h := u.memWkp.sum_lpNorm_apply_single_rpow_eq (Nat.lt_succ_iff.1 j.isLt) 2
-  simp only [Real.rpow_two] at h
-  exact h
+  simpa using u.memWkp.sum_lpNorm_apply_single_rpow_eq (Nat.lt_succ_iff.1 j.isLt) 2
 
 /-- **Partial derivatives are bounded by the Sobolev norm** (multi-indices): for `1 ≤ p < ∞`,
 `Σ_{|α| ≤ k} ‖∂^α u‖ₚᵖ ≤ max(n, 1)ᵏ ‖u‖ᵖ`. -/

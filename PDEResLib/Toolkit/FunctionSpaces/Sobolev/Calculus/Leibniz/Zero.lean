@@ -74,16 +74,11 @@ theorem MemWkpZero.contDiffOn_smul (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hψ : ContD
       weakIteratedFDeriv_ae_eq_iteratedFDeriv (μ := μ) (Ω := Ω) (k := i)
         ((φ n).contDiff.of_le (by exact_mod_cast le_top)).contDiffOn le_rfl] with x h1 h2
     rw [h1, Pi.sub_apply, h2]
-  have hlim : Tendsto (fun n ↦ ENNReal.ofReal M * ∑ s : Finset (Fin j),
-      eLpNorm (weakIteratedFDeriv μ Ω #sᶜ (⇑(φ n) - f)) p (μ.restrict Ω)) atTop (𝓝 0) := by
-    have := ENNReal.Tendsto.const_mul (tendsto_finsetSum Finset.univ fun s _ ↦
-      hfac #sᶜ (((Finset.card_le_univ sᶜ).trans_eq (Fintype.card_fin j)).trans hj))
-      (Or.inr (ENNReal.ofReal_ne_top (r := M)))
-    simpa using this
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
-    fun n ↦ ?_
-  rw [heq n]
-  exact (hdiff n).eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le hp hψ hM hj
+  have hlim := tendsto_finsetSum Finset.univ fun (s : Finset (Fin j)) _ ↦
+    hfac #sᶜ (((Finset.card_le_univ sᶜ).trans_eq (Fintype.card_fin j)).trans hj)
+  rw [Finset.sum_const_zero] at hlim
+  refine tendsto_zero_of_le_const_mul (ENNReal.ofReal_ne_top (r := M)) hlim (.of_forall fun n ↦ ?_)
+  simpa [heq n] using (hdiff n).eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le hp hψ hM hj
 
 /-! ### Cutoff localization -/
 

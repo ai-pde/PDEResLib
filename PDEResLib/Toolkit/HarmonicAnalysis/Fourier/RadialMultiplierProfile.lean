@@ -55,9 +55,7 @@ theorem exists_real_profile_fourierInv_mul_fourier
       change 𝓕⁻ (fun ξ ↦ m ξ * 𝓕 F ξ) x = _
       rw [← CZKernel.conv_fourierInv_eq m.integrable hfF, ← SchwartzMap.fourierInv_coe]
       simp only [ConvolutionL2.conv, convolution_def]
-      refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
-      change T (x - y) * F y = F y * T (x - y)
-      exact mul_comm _ _
+      exact integral_congr_ae (ae_of_all _ fun y ↦ mul_comm (T (x - y)) (F y))
     rw [hW]
     exact hfF.integrable_convolution (ContinuousLinearMap.mul ℂ ℂ) T.integrable
   have hGr (A : V ≃ₗᵢ[ℝ] V) (ξ : V) : G (A ξ) = G ξ := by
@@ -72,9 +70,8 @@ theorem exists_real_profile_fourierInv_mul_fourier
     refine ae_of_all _ fun ξ ↦ ?_
     have hneg : m (-ξ) = m ξ := RadialFourier.apply_eq_of_norm_eq m hmr (norm_neg _)
     have hmstar : star (m ξ) = m ξ := Complex.conj_eq_iff_im.2 (hm ξ)
-    exact (show G (-ξ) = star (G ξ) by
-      dsimp only [G]
-      rw [hneg, fourier_ofReal_neg_eq_conj f ξ, star_mul', hmstar])
+    change G (-ξ) = star (G ξ)
+    simp only [G, hneg, F, fourier_ofReal_neg_eq_conj f ξ, star_mul', hmstar]
   let ψ (r : ℝ) : ℝ := (W (r • (u₀ : V))).re
   have hψ : Continuous ψ := by fun_prop
   have he (v : V) : (ψ ‖v‖ : ℂ) = W v := by

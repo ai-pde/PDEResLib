@@ -97,27 +97,15 @@ theorem IsSymbolZero.mul {a b : V → 𝔸} {B : ℕ → ℝ} (ha : IsSymbolZero
     intro n hn w hw
     have hL := norm_iteratedFDerivWithin_mul_le (𝕜 := ℝ) ha.contDiffOn hb.contDiffOn
       uniqueDiffOn_punctured (mem_punctured hw) (n := n) (by exact_mod_cast hn)
-    calc ‖w‖ ^ n * ‖iteratedFDerivWithin ℝ n (fun y ↦ a y * b y) {0}ᶜ w‖
-        ≤ ‖w‖ ^ n * ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) *
-            ‖iteratedFDerivWithin ℝ i a {0}ᶜ w‖ * ‖iteratedFDerivWithin ℝ (n - i) b {0}ᶜ w‖ := by
-          gcongr
-      _ = ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) *
-            ((‖w‖ ^ i * ‖iteratedFDerivWithin ℝ i a {0}ᶜ w‖) *
-              (‖w‖ ^ (n - i) * ‖iteratedFDerivWithin ℝ (n - i) b {0}ᶜ w‖)) := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun i hi ↦ ?_
-          have hi' : i ≤ n := Finset.mem_range_succ_iff.mp hi
-          have : ‖w‖ ^ n = ‖w‖ ^ i * ‖w‖ ^ (n - i) := by
-            rw [← pow_add, Nat.add_sub_cancel' hi']
-          rw [this]; ring
-      _ ≤ ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) * A i * B (n - i) := by
-          refine Finset.sum_le_sum fun i hi ↦ ?_
-          have hi' : i ≤ n := Finset.mem_range_succ_iff.mp hi
-          have h1 := ha.bound i (hi'.trans hn) w hw
-          have h2 := hb.bound (n - i) ((Nat.sub_le n i).trans hn) w hw
-          have h12 := mul_le_mul h1 h2 (by positivity) (ha.nonneg (hi'.trans hn) hw)
-          rw [mul_assoc ((n.choose i : ℝ)) (A i)]
-          exact mul_le_mul_of_nonneg_left h12 (by positivity)
+    refine (mul_le_mul_of_nonneg_left hL (by positivity)).trans ?_
+    rw [Finset.mul_sum, mulConst]
+    refine Finset.sum_le_sum fun i hi ↦ ?_
+    have hi' : i ≤ n := Finset.mem_range_succ_iff.mp hi
+    have h12 := mul_le_mul (ha.bound i (hi'.trans hn) w hw)
+      (hb.bound (n - i) ((Nat.sub_le n i).trans hn) w hw) (by positivity)
+      (ha.nonneg (hi'.trans hn) hw)
+    rw [← pow_mul_pow_sub ‖w‖ hi', mul_assoc (n.choose i : ℝ) (A i)]
+    exact (mul_le_mul_of_nonneg_left h12 (Nat.cast_nonneg (n.choose i))).trans_eq' (by ring)
 
 /-! ### Real symbols as complex symbols, constants -/
 
@@ -133,29 +121,6 @@ theorem IsSymbolZero.ofReal {a : V → ℝ} (ha : IsSymbolZero N A a) :
       (mem_punctured hw) (by exact_mod_cast hj)]
     exact ha.bound j hj w hw
 
-/-- Subtracting a constant. -/
-theorem IsSymbolZero.sub_const {a : V → F} (ha : IsSymbolZero N A a) (c : F) :
-    IsSymbolZero N (fun j ↦ A j + ‖c‖) (fun w ↦ a w - c) where
-  contDiffOn := ha.contDiffOn.sub contDiffOn_const
-  bound := by
-    intro j hj w hw
-    have hfun : (fun w ↦ a w - c) = a - fun _ ↦ c := rfl
-    rw [hfun, iteratedFDerivWithin_sub_apply
-      ((ha.contDiffOn.contDiffWithinAt (mem_punctured hw)).of_le (by exact_mod_cast hj))
-      contDiffWithinAt_const uniqueDiffOn_punctured (mem_punctured hw)]
-    rcases Nat.eq_zero_or_pos j with rfl | hj0
-    · simp only [pow_zero, one_mul]
-      have h0 := ha.bound 0 (Nat.zero_le _) w hw
-      simp only [pow_zero, one_mul, norm_iteratedFDerivWithin_zero] at h0
-      calc ‖iteratedFDerivWithin ℝ 0 a {0}ᶜ w - iteratedFDerivWithin ℝ 0 (fun _ ↦ c) {0}ᶜ w‖
-          ≤ ‖iteratedFDerivWithin ℝ 0 a {0}ᶜ w‖ +
-              ‖iteratedFDerivWithin ℝ 0 (fun _ ↦ c) {0}ᶜ w‖ := norm_sub_le _ _
-        _ ≤ A 0 + ‖c‖ := by
-            rw [norm_iteratedFDerivWithin_zero, norm_iteratedFDerivWithin_zero]
-            exact add_le_add h0 le_rfl
-    · rw [iteratedFDerivWithin_const_of_ne hj0.ne' c, Pi.zero_apply, sub_zero]
-      exact le_add_of_le_of_nonneg (ha.bound j hj w hw) (norm_nonneg c)
-
 /-- Differences of symbols of order `0`. -/
 theorem IsSymbolZero.sub {a b : V → F} {B : ℕ → ℝ} (ha : IsSymbolZero N A a)
     (hb : IsSymbolZero N B b) : IsSymbolZero N (fun j ↦ A j + B j) (fun w ↦ a w - b w) where
@@ -167,13 +132,17 @@ theorem IsSymbolZero.sub {a b : V → F} {B : ℕ → ℝ} (ha : IsSymbolZero N 
       ((ha.contDiffOn.contDiffWithinAt (mem_punctured hw)).of_le (by exact_mod_cast hj))
       ((hb.contDiffOn.contDiffWithinAt (mem_punctured hw)).of_le (by exact_mod_cast hj))
       uniqueDiffOn_punctured (mem_punctured hw)]
-    calc ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j a {0}ᶜ w - iteratedFDerivWithin ℝ j b {0}ᶜ w‖
-        ≤ ‖w‖ ^ j * (‖iteratedFDerivWithin ℝ j a {0}ᶜ w‖ +
-            ‖iteratedFDerivWithin ℝ j b {0}ᶜ w‖) :=
-          mul_le_mul_of_nonneg_left (norm_sub_le _ _) (by positivity)
-      _ = ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j a {0}ᶜ w‖ +
-          ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j b {0}ᶜ w‖ := mul_add _ _ _
-      _ ≤ A j + B j := add_le_add (ha.bound j hj w hw) (hb.bound j hj w hw)
+    refine (mul_le_mul_of_nonneg_left (norm_sub_le _ _) (by positivity)).trans ?_
+    rw [mul_add]
+    exact add_le_add (ha.bound j hj w hw) (hb.bound j hj w hw)
+
+/-- Subtracting a constant. -/
+theorem IsSymbolZero.sub_const {a : V → F} (ha : IsSymbolZero N A a) (c : F) :
+    IsSymbolZero N (fun j ↦ A j + ‖c‖) (fun w ↦ a w - c) :=
+  ha.sub (b := fun _ ↦ c) (B := fun _ ↦ ‖c‖) ⟨contDiffOn_const, fun j _ w _ ↦ by
+    rcases eq_or_ne j 0 with rfl | hj0
+    · simp
+    · simp [iteratedFDerivWithin_const_of_ne hj0 c]⟩
 
 /-! ### Dilations -/
 
@@ -268,12 +237,10 @@ theorem exists_isSymbolZero_dilation {f : V → F} (N : ℕ) (hf : ContDiffOn �
   -- outside the annulus `f` is locally constant
   have hev : ∃ c, f =ᶠ[𝓝 w] fun _ ↦ c := by
     rcases lt_or_ge ‖w‖ r₁ with h | h
-    · refine ⟨c₁, ?_⟩
-      filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds h,
-        isOpen_compl_singleton.mem_nhds hw] with v hv hv0 using hlow v hv0 hv
-    · refine ⟨c₂, ?_⟩
-      filter_upwards [(isOpen_lt continuous_const continuous_norm).mem_nhds
-        (not_le.mp fun h' ↦ hwK ⟨h, h'⟩)] with v hv using hhigh v hv
+    · exact ⟨c₁, ((continuous_norm.continuousAt.eventually_lt_const h).and
+        (isOpen_compl_singleton.mem_nhds hw)).mono fun v hv ↦ hlow v hv.2 hv.1⟩
+    · exact ⟨c₂, (continuous_norm.continuousAt.eventually_const_lt
+        (not_le.mp fun h' ↦ hwK ⟨h, h'⟩)).mono hhigh⟩
   obtain ⟨c, hc⟩ := hev
   rw [iteratedFDerivWithin_of_isOpen j isOpen_compl_singleton (mem_punctured hw),
     (hc.iteratedFDeriv ℝ j).eq_of_nhds, iteratedFDeriv_const_of_ne hj0]
@@ -336,11 +303,8 @@ theorem exists_isSymbolZero_profileHigh {η : ℝ → ℝ} (hη : IsProfile η) 
     ((contDiffOn_profile_inv_norm hη).of_le (by exact_mod_cast (le_top : (N : ℕ∞) ≤ ⊤))) (M := B)
     (fun w ↦ by rw [Real.norm_eq_abs]; exact hB _) (r₁ := 1) (r₂ := 2) (by norm_num) (by norm_num)
     (c₁ := 1) (c₂ := 0)
-    (fun w hw0 hw ↦ hη.eq_one _ (by
-      rw [le_div_iff₀ (norm_pos_iff.mpr hw0), one_mul]; exact hw.le))
-    (fun w hw ↦ hη.eq_zero _ (by
-      have : 0 < ‖w‖ := by linarith
-      rw [div_le_iff₀ this]; linarith))
+    (fun w hw0 hw ↦ hη.eq_one _ ((one_le_div (norm_pos_iff.mpr hw0)).2 hw.le))
+    (fun w hw ↦ hη.eq_zero _ (one_div_le_one_div_of_le two_pos hw.le))
   refine ⟨A, fun t ht ↦ (hA t ht).congr fun w ↦ ?_⟩
   simp only [norm_smul, Real.norm_eq_abs, abs_of_pos ht]
 
@@ -366,13 +330,9 @@ variable {n : ℕ}
 /-- Homogeneity of degree `0`: `m_I(tw) = m_I(w)` for `t ≠ 0`, `|I| = 4`. -/
 theorem quarticSymbol_smul {I : Fin n → ℕ} (hI : ∑ i, I i = 4) {t : ℝ} (ht : t ≠ 0)
     (w : EuclideanSpace ℝ (Fin n)) : symbol I (t • w) = symbol I w := by
-  unfold symbol
-  have h1 : ∏ i, (t • w) i ^ I i = t ^ 4 * ∏ i, w i ^ I i := by
-    simp only [PiLp.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,
-      Finset.prod_pow_eq_pow_sum, hI]
-  have h2 : ∑ i, (t • w) i ^ 4 = t ^ 4 * ∑ i, w i ^ 4 := by
-    simp only [PiLp.smul_apply, smul_eq_mul, mul_pow, Finset.mul_sum]
-  rw [h1, h2, mul_div_mul_left _ _ (pow_ne_zero 4 ht)]
+  simp only [symbol, PiLp.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,
+    Finset.prod_pow_eq_pow_sum, hI, ← Finset.mul_sum]
+  exact mul_div_mul_left _ _ (pow_ne_zero 4 ht)
 
 /-- `m_I` is `C^∞` away from the origin. -/
 theorem contDiffOn_quarticSymbol (I : Fin n → ℕ) :

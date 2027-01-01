@@ -51,8 +51,7 @@ theorem MeasureTheory.MemLp.smul_const {α E : Type*} [MeasurableSpace α] [Norm
     (hf : MemLp f p μ) (c : E) : MemLp (fun x ↦ f x • c) p μ := by
   refine MemLp.of_le_mul (c := ‖c‖) hf (hf.aestronglyMeasurable.smul_const c) ?_
   filter_upwards with x
-  rw [norm_smul]
-  exact le_of_eq (mul_comm _ _)
+  simpa [norm_smul] using le_of_eq (mul_comm _ _)
 
 namespace AbsolutelyContinuousOnInterval
 
@@ -60,9 +59,7 @@ variable {X : Type*} [PseudoMetricSpace X]
 
 /-- A constant function is absolutely continuous. -/
 theorem const (c : X) (a b : ℝ) : AbsolutelyContinuousOnInterval (fun _ : ℝ ↦ c) a b := by
-  have h : LipschitzOnWith 0 (fun _ : ℝ ↦ c) (Set.uIcc a b) :=
-    (LipschitzWith.const c).lipschitzOnWith
-  exact h.absolutelyContinuousOnInterval
+  exact ((LipschitzWith.const c).lipschitzOnWith).absolutelyContinuousOnInterval
 
 /-- Absolute continuity on `uIcc a b` only depends on the values of the function on `uIcc a b`:
 the `ε`-`δ` condition quantifies over interval endpoints drawn from `uIcc a b`. -/
@@ -87,7 +84,7 @@ theorem sum {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ} {a b : ℝ}
   classical
   revert h
   induction s using Finset.induction_on with
-  | empty => intro _; simpa using AbsolutelyContinuousOnInterval.const (0 : ℝ) a b
+  | empty => simpa using AbsolutelyContinuousOnInterval.const (0 : ℝ) a b
   | @insert i s hi ih =>
       intro h
       have h1 : AbsolutelyContinuousOnInterval (f i) a b := h i (Finset.mem_insert_self i s)

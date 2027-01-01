@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.MeasureTheory.Lp.ENNRealEstimates
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Defs
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
@@ -76,9 +77,7 @@ section SmoothTestFunction
 omit [CompleteSpace F] in
 /-- The derivative `∂_{v} φ` of a test function is its Fréchet derivative applied to `v`. -/
 theorem testFunction_lineDerivOp_apply (φ : 𝓓(Ω, F)) (v x : E) :
-    (∂_{v} φ : 𝓓(Ω, F)) x = fderiv ℝ φ x v := by
-  rw [TestFunction.lineDerivOp_eq_lineDerivCLM ℝ, TestFunction.lineDerivCLM_eq_fderivCLM,
-    TestFunction.fderivCLM_apply_of_le _ le_top]
+    (∂_{v} φ : 𝓓(Ω, F)) x = fderiv ℝ φ x v := rfl
 
 /-- The product of a test function with a function smooth on `Ω` is smooth on the whole space. -/
 theorem contDiff_testFunction_mul {n : ℕ∞} (φ : 𝓓^{n}(Ω, ℝ)) {ψ : E → ℝ}
@@ -376,9 +375,6 @@ theorem HasWeakLineDeriv.add (h₁ : HasWeakLineDeriv μ Ω f₁ v g₁)
 theorem HasWeakFDeriv.add (h₁ : HasWeakFDeriv μ Ω f₁ Df₁) (h₂ : HasWeakFDeriv μ Ω f₂ Df₂) :
     HasWeakFDeriv μ Ω (f₁ + f₂) (Df₁ + Df₂) :=
   ⟨LocallyIntegrableOn.add (ε'' := E →L[ℝ] F) h₁.1 h₂.1, fun v ↦ by
-    have e : (fun x ↦ (Df₁ + Df₂) x v) = (fun x ↦ Df₁ x v) + fun x ↦ Df₂ x v := by
-      ext x; simp
-    rw [e]
     exact (h₁.2 v).add (h₂.2 v)⟩
 
 omit [CompleteSpace F] in
@@ -422,14 +418,9 @@ omit [NormedSpace ℝ E] [OpensMeasurableSpace E] [CompleteSpace F] in
 theorem locallyIntegrableOn_finset_sum {H : Type*} [NormedAddCommGroup H] {ι : Type*}
     (S : Finset ι) {s : Set E} {f : ι → E → H} (h : ∀ i ∈ S, LocallyIntegrableOn (f i) s μ) :
     LocallyIntegrableOn (fun x ↦ ∑ i ∈ S, f i x) s μ := by
-  classical
-  induction S using Finset.induction_on with
-  | empty =>
-    simp only [Finset.sum_empty]
-    exact locallyIntegrableOn_zero
-  | insert i S hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (h i (Finset.mem_insert_self i S)).add (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
+  rw [← Finset.sum_fn]
+  exact Finset.sum_induction f (LocallyIntegrableOn · s μ) (fun _ _ ↦ .add)
+    locallyIntegrableOn_zero h
 
 omit [CompleteSpace F] in
 /-- Weak derivatives are additive, for finite sums of functions: `∂_v (Σ fᵢ) = Σ ∂_v fᵢ`. -/
@@ -439,7 +430,6 @@ theorem hasWeakLineDeriv_finset_sum {ι : Type*} (S : Finset ι) {f g : ι → E
   classical
   induction S using Finset.induction_on with
   | empty =>
-    simp only [Finset.sum_empty]
     exact hasWeakLineDeriv_zero
   | insert i S hi ih =>
     simp only [Finset.sum_insert hi]
@@ -630,7 +620,6 @@ theorem HasWeakLineDeriv.contDiffOn_smul (hψ : ContDiffOn ℝ ∞ ψ Ω)
     simp
   have e2 : (fun x ↦ φ x • (ψ x • g x + fderiv ℝ ψ x v • f x)) =
       fun x ↦ χ x • g x + ρ x • f x := by
-    ext x
     simp only [testFunctionMul_apply, smul_add, smul_smul, χ, ρ]
   rw [e1, e2, integral_sub (integrable_fderiv_testFunction_smul χ v h.1).integrableOn
       (TestFunction.integrable_smul ρ h.1).integrableOn,
@@ -713,10 +702,7 @@ theorem tendsto_integral_smul_of_tendsto_lintegral {α : Type*} {m : MeasurableS
     (h : Tendsto (fun i ↦ ∫⁻ x in K, ‖f i x - f₀ x‖ₑ ∂ν) l (𝓝 0)) :
     Tendsto (fun i ↦ ∫ x, ψ x • f i x ∂ν) l (𝓝 (∫ x, ψ x • f₀ x ∂ν)) := by
   refine tendsto_integral_of_L1 _ hf₀ hf ?_
-  have hlim := ENNReal.Tendsto.const_mul h (Or.inr (ENNReal.ofReal_ne_top (r := B)))
-  rw [mul_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
-    fun i ↦ ?_
+  refine tendsto_zero_of_le_const_mul (ENNReal.ofReal_ne_top (r := B)) h (.of_forall fun i ↦ ?_)
   have hsupp : (Function.support fun x ↦ ‖ψ x • f i x - ψ x • f₀ x‖ₑ) ⊆ K := fun x hx ↦ by
     by_contra hxK
     exact hx (by simp [hψK x hxK])
@@ -760,10 +746,7 @@ theorem hasWeakFDeriv_of_tendsto_lintegral [OpensMeasurableSpace E] {Ω : Opens 
       (integrable_fderiv_testFunction_smul ψ v hf).1
       (hg.mono fun n hn ↦ integrable_fderiv_testFunction_smul ψW v hn.locallyIntegrableOn) hgf
   have hDgv : Tendsto (fun n ↦ ∫⁻ x in K, ‖Dg n x v - Df x v‖ₑ ∂μ) atTop (𝓝 0) := by
-    have hlim := ENNReal.Tendsto.const_mul hDg (Or.inr (eNorm_ne_top (x := v)))
-    rw [mul_zero] at hlim
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
-      (fun _ ↦ zero_le) fun n ↦ ?_
+    refine tendsto_zero_of_le_const_mul (eNorm_ne_top (x := v)) hDg (.of_forall fun n ↦ ?_)
     rw [← lintegral_const_mul' _ _ eNorm_ne_top]
     refine lintegral_mono fun x ↦ ?_
     rw [← sub_apply, mul_comm]
@@ -787,10 +770,8 @@ theorem hasWeakFDeriv_of_tendsto_eLpNorm_one [OpensMeasurableSpace E] {Ω : Open
     HasWeakFDeriv μ Ω f Df := by
   refine hasWeakFDeriv_of_tendsto_lintegral hf hDf fun K hK hKΩ ↦ ?_
   obtain ⟨W, g, Dg, h1, h2, h3, h4⟩ := happrox K hK hKΩ
-  exact ⟨W, g, Dg, h1, h2, tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h3
-    (fun _ ↦ zero_le) fun _ ↦ lintegral_eNorm_le_eLpNorm_one,
-    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h4 (fun _ ↦ zero_le)
-      fun _ ↦ lintegral_eNorm_le_eLpNorm_one⟩
+  exact ⟨W, g, Dg, h1, h2, tendsto_nhds_bot_mono' h3 fun _ ↦ lintegral_eNorm_le_eLpNorm_one,
+    tendsto_nhds_bot_mono' h4 fun _ ↦ lintegral_eNorm_le_eLpNorm_one⟩
 
 end Closure
 

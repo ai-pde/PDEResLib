@@ -182,7 +182,6 @@ theorem integral_toSphere_smul_sub_inner_smul_eq_zero {e : E} (he : ‖e‖ = 1)
   set R := (ℝ ∙ e).reflection
   have hR : ∀ x : E, R x = (2 * ⟪e, x⟫) • e - x := fun x ↦ by
     rw [Submodule.reflection_singleton_apply, he]
-    simp only [RCLike.ofReal_real_eq_id, id, one_pow, div_one]
     module
   have hRe : ∀ x : E, ⟪e, R x⟫ = ⟪e, x⟫ := fun x ↦ by
     rw [hR, inner_sub_right, real_inner_smul_right, real_inner_self_eq_norm_sq, he]
@@ -463,9 +462,7 @@ private theorem lintegral_toSphere_comp_inner_basis {m : ℕ} (hm : 1 ≤ m)
   have hc : ∫⁻ r in Ioi (0 : ℝ), ENNReal.ofReal (r ^ m) * (Iio (1 : ℝ)).indicator 1 r =
       ENNReal.ofReal (1 / (m + 1)) := by
     have hind : (fun r : Ioi (0 : ℝ) ↦ (Iio (1 : ℝ)).indicator (1 : ℝ → ℝ≥0∞) r) =
-        (Iio (⟨1, mem_Ioi.2 one_pos⟩ : Ioi (0 : ℝ))).indicator 1 := by
-      ext r
-      simp only [indicator_apply, mem_Iio, ← Subtype.coe_lt_coe, Pi.one_apply]
+        (Iio (⟨1, mem_Ioi.2 one_pos⟩ : Ioi (0 : ℝ))).indicator 1 := rfl
     rw [← lintegral_volumeIoiPow m (measurable_one.indicator measurableSet_Iio), hind,
       lintegral_indicator_one measurableSet_Iio, volumeIoiPow_apply_Iio, one_pow]
   rw [h1, mul_left_comm, hc] at h2
@@ -502,8 +499,7 @@ theorem map_toSphere_inner (hn : 2 ≤ finrank ℝ E) {e : E} (he : ‖e‖ = 1)
     ← lintegral_indicator (measurable_cos hs)]
   convert lintegral_toSphere_comp_inner hn he
     ((measurable_one.indicator hs : Measurable (s.indicator (1 : ℝ → ℝ≥0∞)))) using 2
-  · ext σ
-    by_cases h : ⟪e, (σ : E)⟫ ∈ s <;> simp [h]
+  · rfl
   · refine lintegral_congr fun θ ↦ ?_
     by_cases h : cos θ ∈ s <;> simp [h]
 

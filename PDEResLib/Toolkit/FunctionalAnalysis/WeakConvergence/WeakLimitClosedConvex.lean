@@ -26,15 +26,13 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 /-- **Closed convex sets are weakly sequentially closed** (real Hilbert space). -/
 theorem mem_of_weakTendsto_of_isClosed_convex {K : Set H} (hK : IsClosed K) (hKc : Convex ℝ K)
     {u : ℕ → H} {u₀ : H} (hu : ∀ n, u n ∈ K) (h : WeakTendsto u u₀) : u₀ ∈ K := by
-  have hne : K.Nonempty := ⟨u 0, hu 0⟩
-  obtain ⟨p, hpK, hp⟩ := exists_norm_eq_iInf_of_complete_convex hne hK.isComplete hKc u₀
+  obtain ⟨p, hpK, hp⟩ := exists_norm_eq_iInf_of_complete_convex ⟨u 0, hu 0⟩ hK.isComplete hKc u₀
   have hproj : ∀ w ∈ K, ⟪u₀ - p, w - p⟫_ℝ ≤ 0 :=
     (norm_eq_iInf_iff_real_inner_le_zero hKc hpK).mp hp
   -- `⟪u₀ - p, uₙ - p⟫ → ⟪u₀ - p, u₀ - p⟫`
   have ht : Tendsto (fun n ↦ ⟪u n - p, u₀ - p⟫_ℝ) atTop (𝓝 ⟪u₀ - p, u₀ - p⟫_ℝ) := by
-    have h1 := h.tendsto_inner (u₀ - p)
     have h2 : Tendsto (fun n ↦ ⟪u n, u₀ - p⟫_ℝ - ⟪p, u₀ - p⟫_ℝ) atTop
-        (𝓝 (⟪u₀, u₀ - p⟫_ℝ - ⟪p, u₀ - p⟫_ℝ)) := h1.sub tendsto_const_nhds
+        (𝓝 (⟪u₀, u₀ - p⟫_ℝ - ⟪p, u₀ - p⟫_ℝ)) := (h.tendsto_inner (u₀ - p)).sub tendsto_const_nhds
     simp_rw [← inner_sub_left] at h2
     exact h2
   have hle : ⟪u₀ - p, u₀ - p⟫_ℝ ≤ 0 :=
@@ -95,15 +93,12 @@ theorem isClosed_aeBoundedSet [Fact (1 ≤ p)] (C : ℝ) :
     IsClosed (aeBoundedSet μ p E C) := by
   rw [← isSeqClosed_iff_isClosed]
   intro w wlim hw hlim
-  have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one (Fact.out : 1 ≤ p)).ne'
   have hsn : Tendsto (fun n ↦ eLpNorm (⇑(w n) - ⇑wlim) p μ) atTop (𝓝 0) :=
     (Lp.tendsto_Lp_iff_tendsto_eLpNorm' w wlim).mp hlim
   have hmeas : TendstoInMeasure μ (fun n ↦ ⇑(w n)) atTop ⇑wlim :=
-    tendstoInMeasure_of_tendsto_eLpNorm hp0 hsn
+    tendstoInMeasure_of_tendsto_eLpNorm ((lt_of_lt_of_le zero_lt_one (Fact.out : 1 ≤ p)).ne') hsn
   obtain ⟨ns, -, hae⟩ := hmeas.exists_seq_tendsto_ae
-  have hall : ∀ᵐ t ∂μ, ∀ i, ‖w (ns i) t‖ ≤ C := ae_all_iff.mpr fun i ↦ hw (ns i)
-  change ∀ᵐ t ∂μ, ‖wlim t‖ ≤ C
-  filter_upwards [hae, hall] with t ht hbd
+  filter_upwards [hae, ae_all_iff.mpr fun i ↦ hw (ns i)] with t ht hbd
   exact le_of_tendsto' ht.norm hbd
 
 end Lp

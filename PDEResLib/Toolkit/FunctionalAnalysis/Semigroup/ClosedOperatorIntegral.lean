@@ -43,7 +43,6 @@ variable [CompleteSpace X] {α : Type*} [MeasurableSpace α] {μ : Measure α}
 theorem integral_mem_of_isClosed {G : Submodule ℝ X} (hG : IsClosed (G : Set X))
     {Φ : α → X} (hΦ : Integrable Φ μ) (hmem : ∀ᵐ t ∂μ, Φ t ∈ G) :
     (∫ t, Φ t ∂μ) ∈ G := by
-  have : IsClosed (G : Set X) := hG
   let π : X →L[ℝ] (X ⧸ G) := ⟨G.mkQ, Submodule.continuous_mkQ G⟩
   have hπ : ∀ p, π p = G.mkQ p := fun p ↦ rfl
   have h1 : ∫ t, π (Φ t) ∂μ = π (∫ t, Φ t ∂μ) := π.integral_comp_comm hΦ
@@ -65,7 +64,6 @@ theorem integral_mem_and_map_eq {D : Submodule ℝ X} {A : D →ₗ[ℝ] X} (hA 
     filter_upwards [hfg] with t ht
     exact mem_graph_iff.mpr ht
   have h := integral_mem_of_isClosed hA (hf.prodMk hg) hmem
-  rw [integral_pair hf hg] at h
-  exact mem_graph_iff.mp h
+  simpa [integral_pair hf hg] using mem_graph_iff.mp h
 
 end ClosedOperator

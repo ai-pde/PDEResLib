@@ -85,12 +85,9 @@ theorem HasCkBoundary.setIntegral_fderiv_apply_add_smul_eq (h : HasCkBoundary 1 
       simp [add_comm]
     simp only [hi, Finset.sum_add_distrib, ← Finset.sum_smul]
     rw [LinearMap.trace_eq_sum_inner _ b, add_comm]
-    simp only [ContinuousLinearMap.coe_coe]
-    congr 1
     conv_lhs => rw [← b.sum_repr' (V x)]
     simp [_root_.map_sum, map_smul]
   · refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-    dsimp only
     simp only [smul_smul, ← Finset.sum_smul]
     congr 1
     rw [← b.sum_inner_mul_inner (V x) (outwardNormal Ω x)]
@@ -131,7 +128,6 @@ theorem HasCkBoundary.setIntegral_bilinear_fderiv_field_eq (h : HasCkBoundary 1 
   have hx' : O ∈ 𝓝 x := hO.mem_nhds (hΩO (subset_closure (interior_subset hx)))
   rw [(B.hasFDerivAt_of_bilinear ((hf.contDiffAt hx').differentiableAt one_ne_zero).hasFDerivAt
     ((hg.contDiffAt hx').differentiableAt one_ne_zero).hasFDerivAt).fderiv]
-  simp only [_root_.add_apply]
   simp
   abel
 

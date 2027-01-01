@@ -125,9 +125,7 @@ theorem IsCompactOperator.tendsto_of_tendsto_inner {H : Type*} [NormedAddCommGro
   have h : ∀ y : H, ⟪y, (InnerProductSpace.toDual ℝ H).symm (ℓ.comp T)⟫ = ℓ (T y) := fun y ↦ by
     rw [real_inner_comm, InnerProductSpace.toDual_symm_apply]
     rfl
-  have h' := hx ((InnerProductSpace.toDual ℝ H).symm (ℓ.comp T))
-  simp only [h] at h'
-  exact h'
+  simpa [h] using hx ((InnerProductSpace.toDual ℝ H).symm (ℓ.comp T))
 
 end Transpose
 
@@ -146,14 +144,9 @@ theorem HkZero.isCompactOperator_toLpCLM_of_one_le (hΩ : Bornology.IsBounded (�
     (hk : 1 ≤ k) : IsCompactOperator (HkZero.toLpCLM ℝ μ Ω k F) := by
   let I : HkZero μ Ω k F →L[ℝ] HkZero μ Ω 1 F :=
     ((WkpSpace.inclusion ℝ μ Ω 2 F hk).comp (WkpZero μ Ω 2 k F).subtypeL).codRestrict _
-      fun v ↦ by
-        rw [mem_WkpZero_iff]
-        exact (mem_WkpZero_iff.1 v.property).of_le hk
-  have h : ⇑(HkZero.toLpCLM ℝ μ Ω k F) = HkZero.toLpCLM ℝ μ Ω 1 F ∘ I := by
-    funext v
-    exact (WkpSpace.toLp_inclusion (𝕜 := ℝ) hk (v : WkpSpace μ Ω 2 k F)).symm
-  rw [h]
-  exact (HkZero.isCompactOperator_toLpCLM hΩ).comp_clm I
+      fun v ↦ by simpa [mem_WkpZero_iff] using (mem_WkpZero_iff.1 v.property).of_le hk
+  have h : ⇑(HkZero.toLpCLM ℝ μ Ω k F) = HkZero.toLpCLM ℝ μ Ω 1 F ∘ I := rfl
+  simpa [h] using (HkZero.isCompactOperator_toLpCLM hΩ).comp_clm I
 
 /-- **Rellich–Kondrachov, `ε`-net form**: for `Ω` bounded open and `k ≥ 1`, the image in
 `L²(Ω; F)` of a closed ball of `H^k₀(Ω; F)` is totally bounded: it has a finite `L²` `ε`-net for
@@ -202,12 +195,7 @@ theorem isCompactOperator_ofLp (hΩ : Bornology.IsBounded (Ω : Set E)) (hk : 1 
   have hc := (IsCompactOperator.strongDual_comp
     (HkZero.isCompactOperator_toLpCLM_of_one_le (μ := μ) (F := F) hΩ hk)).comp_clm
       (innerSL ℝ (E := Lp F 2 (μ.restrict Ω)))
-  have h : (fun ℓ : StrongDual ℝ (Lp F 2 (μ.restrict Ω)) ↦ ℓ.comp (HkZero.toLpCLM ℝ μ Ω k F)) ∘
-      ⇑(innerSL ℝ (E := Lp F 2 (μ.restrict Ω))) = ⇑(ofLp μ Ω k F) := by
-    funext f
-    ext v
-    rfl
-  rwa [h] at hc
+  assumption
 
 /-- **Weak convergence in `L²` gives norm convergence in `H^{-k}`**: for `Ω` bounded open and
 `k ≥ 1`, if `⟪fₙ, w⟫ → ⟪g, w⟫` for every `w ∈ L²(Ω; F)`, then `J fₙ → J g` in `H^{-k}(Ω; F)`. -/

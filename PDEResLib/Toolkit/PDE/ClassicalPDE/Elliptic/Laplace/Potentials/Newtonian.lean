@@ -121,7 +121,6 @@ theorem laplacian_newtonianPotential (hn : 2 ≤ finrank ℝ E) {f : E → ℝ} 
   have hsym : ∫ t, fundamentalSolution t * Δ f (x - t) =
       ∫ y, fundamentalSolution (y - x) * Δ f y := by
     rw [← integral_sub_left_eq_self _ volume x]
-    refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
     simp only [sub_sub_cancel, fundamentalSolution, norm_sub_rev]
   rw [newtonianPotential_eq_convolution, hΔ, hsum, hsym,
     representation_of_hasCompactSupport hn hf hfs x, neg_neg]

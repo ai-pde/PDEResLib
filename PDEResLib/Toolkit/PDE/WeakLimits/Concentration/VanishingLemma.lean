@@ -39,26 +39,21 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- Integration over the centre: `∫_E ∫_{B(y,R)} f dx dy = |B(0,R)| ∫_E f`. -/
 theorem lintegral_setLIntegral_ball {f : E → ℝ≥0∞} (hf : AEMeasurable f μ) (R : ℝ) :
     ∫⁻ y, ∫⁻ x in ball y R, f x ∂μ ∂μ = μ (ball 0 R) * ∫⁻ x, f x ∂μ := by
-  have hm : MeasurableSet {z : E × E | dist z.2 z.1 < R} :=
-    (isOpen_lt (continuous_snd.dist continuous_fst) continuous_const).measurableSet
-  have e1 (y : E) : ∫⁻ x in ball y R, f x ∂μ =
-      ∫⁻ x, {z : E × E | dist z.2 z.1 < R}.indicator (fun z ↦ f z.2) (y, x) ∂μ := by
+  have hk : Measurable ((ball (0 : E) R).indicator (1 : E → ℝ≥0∞)) :=
+    measurable_one.indicator measurableSet_ball
+  have e (y : E) : ∫⁻ x in ball y R, f x ∂μ =
+      ∫⁻ x, (ball (0 : E) R).indicator 1 (x - y) * f x ∂μ := by
     rw [← lintegral_indicator measurableSet_ball]
-    rfl
-  simp only [e1]
-  have hF : AEMeasurable (Function.uncurry fun y x ↦
-      {z : E × E | dist z.2 z.1 < R}.indicator (fun z ↦ f z.2) (y, x)) (μ.prod μ) :=
-    (hf.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd).indicator hm
-  rw [lintegral_lintegral_swap hF]
-  have e2 (x : E) : ∫⁻ y, {z : E × E | dist z.2 z.1 < R}.indicator (fun z ↦ f z.2) (y, x) ∂μ =
-      f x * μ (ball 0 R) := by
-    have : (fun y ↦ {z : E × E | dist z.2 z.1 < R}.indicator (fun z ↦ f z.2) (y, x)) =
-        (ball x R).indicator fun _ ↦ f x := by
-      ext y
-      simp only [indicator, mem_ofPred_eq, mem_ball, dist_comm x y]
-    rw [this, lintegral_indicator_const measurableSet_ball, Measure.addHaar_ball_center]
-  simp only [e2]
-  rw [lintegral_mul_const'' _ hf, mul_comm]
+    exact lintegral_congr fun x ↦ by simp [indicator, dist_eq_norm]
+  simp only [e]
+  rw [lintegral_lintegral_swap ((hk.comp (measurable_snd.sub measurable_fst)).aemeasurable.mul
+    (hf.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd)),
+    ← lintegral_const_mul'' _ hf]
+  refine lintegral_congr fun x ↦ ?_
+  have h1 : Measurable fun y ↦ (ball (0 : E) R).indicator (1 : E → ℝ≥0∞) (x - y) :=
+    hk.comp (measurable_const.sub measurable_id)
+  rw [lintegral_mul_const _ h1, lintegral_sub_left_eq_self, lintegral_indicator_one
+    measurableSet_ball]
 
 /-- An estimate on all balls of a fixed radius gives the estimate on the whole space. -/
 theorem lintegral_le_of_forall_ball {f g : E → ℝ≥0∞} (hf : AEMeasurable f μ)
@@ -74,11 +69,9 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F
 omit [μ.IsAddHaarMeasure] in
 /-- A function in `W^{1,p}(E; F)` and its weak gradient are measurable on `E`. -/
 private theorem MemWkp.aestronglyMeasurable_top {u : E → F} (hu : MemWkp μ ⊤ p 1 u) :
-    AEStronglyMeasurable u μ ∧ AEStronglyMeasurable (weakFDeriv μ ⊤ u) μ := by
-  have h1 := hu.aestronglyMeasurable
-  have h2 := (hu.memLp_weakFDeriv le_rfl).aestronglyMeasurable
-  rw [Opens.coe_top, Measure.restrict_univ] at h1 h2
-  exact ⟨h1, h2⟩
+    AEStronglyMeasurable u μ ∧ AEStronglyMeasurable (weakFDeriv μ ⊤ u) μ :=
+  ⟨by simpa using hu.aestronglyMeasurable,
+    by simpa using (hu.memLp_weakFDeriv le_rfl).aestronglyMeasurable⟩
 
 /-- The local embedding, raised to the power `p`: `‖u‖ᵖ_{Lʳ(B)} ≤ C ∫_B |u|ᵖ + |Du|ᵖ`, with `C`
 independent of the centre of `B`. -/
@@ -126,10 +119,8 @@ theorem exists_eLpNorm_le_of_subcritical (hp : 1 ≤ p) {r : ℝ≥0} (hpr : p �
   have hp0 : 0 < p := one_pos.trans_le hp
   have hr0 : 0 < r := hp0.trans_le hpr
   have hp0' : (0 : ℝ) < p := hp0
-  have hr0' : (0 : ℝ) < r := hr0
-  have hprR : (p : ℝ) ≤ r := hpr
   obtain ⟨C, hC, h⟩ := exists_eLpNorm_ball_rpow_le (μ := μ) (F := F) hp hpr hr one_pos
-  have hs : 0 ≤ (r : ℝ) / p - 1 := by rw [sub_nonneg, one_le_div hp0']; exact hprR
+  have hs : 0 ≤ (r : ℝ) / p - 1 := by rw [sub_nonneg, one_le_div hp0']; exact hpr
   refine ⟨((C * M) ^ ((r : ℝ) / p - 1) * (C * M)) ^ (1 / (r : ℝ)), by finiteness,
     fun u hu huM ↦ ?_⟩
   obtain ⟨hum, hDm⟩ := hu.aestronglyMeasurable_top
@@ -169,9 +160,8 @@ theorem exists_lintegral_rpow_le_of_ball_le (hp : 1 ≤ p) {s t : ℝ≥0} (hpt 
   have hp0 : 0 < p := one_pos.trans_le hp
   have hp0' : (0 : ℝ) < p := hp0
   have ht0' : (0 : ℝ) < t := hp0.trans hpt
-  have hptR : (p : ℝ) < t := hpt
-  have hlt : (p : ℝ) / t < 1 := (div_lt_one ht0').2 hptR
-  have hps : (p : ℝ) < s := by rw [hs]; nlinarith
+  have hlt : (p : ℝ) / t < 1 := (div_lt_one ht0').2 hpt
+  have hps : (p : ℝ) < s := by nlinarith
   have hs0' : (0 : ℝ) < s := hp0'.trans hps
   have hs0 : s ≠ 0 := by rintro rfl; simp at hs0'
   obtain ⟨C, hC, h⟩ := exists_eLpNorm_ball_rpow_le (μ := μ) (F := F) hp hpt.le ht hR
@@ -237,20 +227,15 @@ theorem tendsto_eLpNorm_zero_of_ball (hp : 1 ≤ p) {r : ℝ≥0} (hpr : p < r)
     · exact hDM n
   -- an exponent `t > r` which is still subcritical
   obtain ⟨t, hrt, ht⟩ : ∃ t : ℝ≥0, r < t ∧ (p : ℝ)⁻¹ - (finrank ℝ E : ℝ)⁻¹ < (t : ℝ)⁻¹ := by
-    obtain ⟨a, ha1, ha2⟩ := exists_between (max_lt hr (inv_pos.2 hr0'))
-    have ha0 : 0 < a := (le_max_right _ _).trans_lt ha1
-    have hc : (a⁻¹.toNNReal : ℝ) = a⁻¹ := Real.coe_toNNReal _ (inv_pos.2 ha0).le
-    refine ⟨a⁻¹.toNNReal, ?_, ?_⟩
-    · rw [← NNReal.coe_lt_coe, hc]
-      exact (lt_inv_comm₀ ha0 hr0').1 ha2
-    · rw [hc, inv_inv]
-      exact (le_max_left _ _).trans_lt ha1
+    have h1 := (NNReal.continuous_coe.tendsto r).inv₀ hr0'.ne'
+    exact ((eventually_mem_nhdsWithin (s := Ioi r)).and
+      ((h1.eventually (lt_mem_nhds hr)).filter_mono nhdsWithin_le_nhds)).exists
   have hrtR : (r : ℝ) < t := hrt
   -- convergence in `Lˢ` for `s = p (2 - p/r) < r`
   have hlt : (p : ℝ) / r < 1 := (div_lt_one hr0').2 hprR
   set s : ℝ≥0 := ⟨p * (2 - p / r), mul_nonneg hp0'.le (by linarith)⟩
   have hs : (s : ℝ) = p * (2 - p / r) := rfl
-  have hps : (p : ℝ) < s := by rw [hs]; nlinarith
+  have hps : (p : ℝ) < s := by nlinarith
   have hs0' : (0 : ℝ) < s := hp0'.trans hps
   have hsr : (s : ℝ) < r := by
     have h1 : (r : ℝ) - s = (r - p) ^ 2 / r := by rw [hs]; field_simp; ring
@@ -258,20 +243,16 @@ theorem tendsto_eLpNorm_zero_of_ball (hp : 1 ≤ p) {r : ℝ≥0} (hpr : p < r)
     linarith
   obtain ⟨C, hC, hCu⟩ := exists_lintegral_rpow_le_of_ball_le (μ := μ) (F := F) hp hpr hr hs hR
   have hlims : Tendsto (fun n ↦ eLpNorm (u n) s μ) atTop (𝓝 0) := by
-    have h2 := (ENNReal.continuous_rpow_const (y := (s : ℝ) - p)).tendsto 0 |>.comp h
-    rw [ENNReal.zero_rpow_of_pos (by linarith)] at h2
-    have h3 := ENNReal.Tendsto.mul_const h2 (b := C * (M ^ (p : ℝ) + M ^ (p : ℝ)))
-      (.inr (by finiteness))
-    rw [zero_mul] at h3
-    have h4 := (ENNReal.continuous_rpow_const (y := 1 / (s : ℝ))).tendsto 0 |>.comp h3
-    rw [ENNReal.zero_rpow_of_pos (by positivity)] at h4
+    have h4 := (ENNReal.Tendsto.mul_const (h.ennrpow_const ((s : ℝ) - p))
+      (b := C * (M ^ (p : ℝ) + M ^ (p : ℝ))) (.inr (by finiteness))).ennrpow_const (1 / (s : ℝ))
+    rw [ENNReal.zero_rpow_of_pos (by linarith), zero_mul,
+      ENNReal.zero_rpow_of_pos (by positivity)] at h4
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h4 (fun _ ↦ zero_le)
       fun n ↦ ?_
     rw [eLpNorm_nnreal_eq_lintegral (NNReal.coe_pos.1 hs0').ne'
       (hu n).aestronglyMeasurable_top.1]
     refine ENNReal.rpow_le_rpow ((hCu (u n) _ (hu n) fun y ↦
       le_iSup (fun y ↦ eLpNorm (u n) p (μ.restrict (ball y R))) y).trans ?_) (by positivity)
-    dsimp only [Function.comp_apply]
     gcongr
     exact hbd n
   -- interpolation between `s` and `t`
@@ -306,9 +287,8 @@ theorem tendsto_eLpNorm_zero_of_isVanishing (hp : 1 ≤ p) {r : ℝ≥0} (hpr : 
     (h : IsVanishing fun n ↦ μ.withDensity fun x ↦ ‖u n x‖ₑ ^ (p : ℝ)) :
     Tendsto (fun n ↦ eLpNorm (u n) r μ) atTop (𝓝 0) := by
   have hp0 : 0 < p := one_pos.trans_le hp
-  have hp0' : (0 : ℝ) < p := hp0
   refine tendsto_eLpNorm_zero_of_ball hp hpr hr hu hM huM hDM one_pos ?_
-  have h1 := (ENNReal.continuous_rpow_const (y := 1 / (p : ℝ))).tendsto 0 |>.comp (h 1)
+  have h1 := (h 1).ennrpow_const (1 / (p : ℝ))
   rw [ENNReal.zero_rpow_of_pos (by positivity)] at h1
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ zero_le)
     fun n ↦ iSup_le fun y ↦ ?_

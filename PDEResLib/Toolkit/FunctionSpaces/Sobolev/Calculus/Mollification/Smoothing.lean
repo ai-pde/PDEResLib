@@ -74,14 +74,12 @@ theorem enorm_sub_le_lintegral_enorm_fderiv {ψ : E → F} {U : Set E} (hU : IsO
   have hd : ∀ s ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun s : ℝ ↦ ψ (x - s • t))
       (fderiv ℝ ψ (x - s • t) (-t)) s := by
     intro s hs
-    rw [uIcc_of_le zero_le_one] at hs
     have h1 : DifferentiableAt ℝ ψ (x - s • t) :=
       (hψ.differentiableOn one_ne_zero).differentiableAt (hU.mem_nhds (hseg s hs))
     have h2 : HasDerivAt (fun u : ℝ ↦ x - u • t) (-t) s := by
       simpa using ((hasDerivAt_id s).smul_const t).const_sub x
     exact h1.hasFDerivAt.comp_hasDerivAt s h2
   have hc : ContinuousOn (fun s : ℝ ↦ fderiv ℝ ψ (x - s • t) (-t)) (uIcc 0 1) := by
-    rw [uIcc_of_le zero_le_one]
     exact ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).comp
       (continuous_const.sub (continuous_id.smul continuous_const)).continuousOn
       fun s hs ↦ hseg s hs).clm_apply continuousOn_const

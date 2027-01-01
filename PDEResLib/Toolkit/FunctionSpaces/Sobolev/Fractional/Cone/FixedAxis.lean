@@ -126,7 +126,6 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate_of_closedBall_s
   obtain ⟨C, hC, hmain⟩ := exists_eLpNorm_restrict_le_of_translation μ (F := G) (-v) one_pos
     (half_pos hr₀) hp1 hp hpq hpqs
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
-  have hΛ : 0 ≤ Λ := (norm_nonneg v).trans hv
   set K : ℝ≥0∞ := ENNReal.ofReal (2 ^ s) with hK_def
   refine ⟨C * (1 + K), ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
     ⟨ENNReal.one_lt_top, ENNReal.ofReal_lt_top⟩), fun U A g M hA hAU hball hg hT ↦ ?_⟩
@@ -183,8 +182,7 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate_of_closedBall_s
       hroom hc hk).trans_eq ?_
     rw [hK_def, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
       ← Real.mul_rpow (by positivity) (by positivity), mul_comm ρ 2]
-  · rw [mul_assoc]
-    exact mul_le_mul' le_rfl (ENNReal.add_mul_le_one_add_mul_add _ _ _)
+  · simpa [mul_assoc] using mul_le_mul' le_rfl (ENNReal.add_mul_le_one_add_mul_add _ _ _)
 
 /-! ### Averages over the balls of the cone condition -/
 
@@ -211,8 +209,7 @@ theorem exists_enorm_setAverage_ball_sub_le_of_hasBallTranslationEstimate (hp : 
     (by linarith)
   refine ⟨C, hC, fun U A g M v r₀ hv hball hg hT x y ρ ρ₂ hx hy hρ hρ₂ hρ₂' hxy hρr ↦ ?_⟩
   have hvΛ : ∀ t : ℝ, 0 ≤ t → ‖t • v‖ ≤ t * Λ := fun t ht ↦ by
-    rw [norm_smul, Real.norm_of_nonneg ht]
-    exact mul_le_mul_of_nonneg_left hv ht
+    simpa [norm_smul, Real.norm_of_nonneg ht] using mul_le_mul_of_nonneg_left hv ht
   set A' := ball (x - (ρ / 2) • v) (ρ / 2)
   set B' := ball (y - ρ₂ • v) ρ₂
   have hvol (z : E) {r : ℝ} (hr : ρ / 2 ≤ r) :
@@ -223,7 +220,6 @@ theorem exists_enorm_setAverage_ball_sub_le_of_hasBallTranslationEstimate (hp : 
   have hD : ∀ a ∈ A', ∀ b ∈ B', ‖b - a‖ ≤ (5 + Λ) / 2 * ρ := fun a ha b hb ↦ by
     rw [mem_ball, dist_eq_norm] at ha hb
     have e₁ := hvΛ (ρ₂ - ρ / 2) (by linarith)
-    have e₂ : (ρ₂ - ρ / 2) * Λ ≤ ρ / 2 * Λ := mul_le_mul_of_nonneg_right (by linarith) hΛ
     calc ‖b - a‖ = ‖(b - (y - ρ₂ • v)) - (a - (x - (ρ / 2) • v)) + (y - x) -
           (ρ₂ - ρ / 2) • v‖ := by
           congr 1; rw [sub_smul]; abel
@@ -244,8 +240,7 @@ theorem exists_enorm_setAverage_ball_sub_le_of_hasBallTranslationEstimate (hp : 
         = ‖(z - (x - (ρ / 2) • v)) + (b - -((5 / 4 * ρ) • v))‖ := by
           congr 1; rw [add_smul]; abel
       _ ≤ ρ / 2 + 5 / 4 * ρ := (norm_add_le _ _).trans (add_le_add hz.le hb)
-  · rw [norm_neg]
-    exact (hvΛ _ (by positivity)).trans (by nlinarith)
+  · simpa using (hvΛ _ (by positivity)).trans (by nlinarith)
 
 /-- **Ball averages at almost every point, translation form**: for `1 ≤ p < ∞`, `τ p > n`,
 `α = τ - n/p` and `Λ` there is `C < ∞` such that for `‖v‖ ≤ Λ`, `A ⊆ U` with

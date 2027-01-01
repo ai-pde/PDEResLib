@@ -10,6 +10,8 @@ Small general facts that replace steps otherwise repeated in many approximation 
 
 * `PDEResLib.exists_seq_tendsto_zero_of_forall_exists_le`: if for every `ε ≠ 0` there is a point at
   which a family of errors is at most `ε`, then some sequence makes all errors tend to `0`.
+* `PDEResLib.tendsto_zero_of_le_const_mul`: `fᵢ ≤ C gᵢ` and `gᵢ → 0` imply `fᵢ → 0`.
+* `PDEResLib.one_div_toReal_le_one_div_toReal`: `1 / p ≤ 1 / q` for `0 < q ≤ p ≤ ∞`.
 * `PDEResLib.exists_add_le_of_tendsto_zero`: the `ε / 2` argument for two successive
   approximations, simultaneously for finitely many errors.
 * `PDEResLib.eLpNorm_sub_le_eLpNorm_sub_add_eLpNorm_sub`: `‖f - h‖_p ≤ ‖f - g‖_p + ‖g - h‖_p`.
@@ -28,8 +30,20 @@ theorem exists_seq_tendsto_zero_of_forall_exists_le {X J : Type*} {d : J → X �
     (h : ∀ ε : ℝ≥0∞, ε ≠ 0 → ∃ x, ∀ j ∈ s, d j x ≤ ε) :
     ∃ x : ℕ → X, ∀ j ∈ s, Tendsto (fun n ↦ d j (x n)) atTop (𝓝 0) := by
   choose x hx using fun n : ℕ ↦ h (n : ℝ≥0∞)⁻¹ (by simp)
-  exact ⟨x, fun j hj ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    ENNReal.tendsto_inv_nat_nhds_zero (fun _ ↦ zero_le) fun n ↦ hx n j hj⟩
+  exact ⟨x, fun j hj ↦ tendsto_nhds_bot_mono' ENNReal.tendsto_inv_nat_nhds_zero fun n ↦ hx n j hj⟩
+
+/-- If `gᵢ → 0` and `fᵢ ≤ C gᵢ` eventually, `C < ∞`, then `fᵢ → 0`. -/
+theorem tendsto_zero_of_le_const_mul {ι : Type*} {l : Filter ι} {f g : ι → ℝ≥0∞} {C : ℝ≥0∞}
+    (hC : C ≠ ⊤) (hg : Tendsto g l (𝓝 0)) (h : ∀ᶠ i in l, f i ≤ C * g i) : Tendsto f l (𝓝 0) :=
+  tendsto_nhds_bot_mono (by simpa using ENNReal.Tendsto.const_mul hg (.inr hC)) h
+
+/-- `1 / p ≤ 1 / q` for `0 < q ≤ p ≤ ∞`, with `1 / ∞ = 0`. -/
+theorem one_div_toReal_le_one_div_toReal {p q : ℝ≥0∞} (hq : q ≠ 0) (hqp : q ≤ p) :
+    1 / p.toReal ≤ 1 / q.toReal := by
+  rcases eq_or_ne p ⊤ with rfl | hp
+  · simp
+  · exact one_div_le_one_div_of_le (ENNReal.toReal_pos hq (ne_top_of_le_ne_top hp hqp))
+      (ENNReal.toReal_mono hp hqp)
 
 /-- **Two successive approximations**: if finitely many errors `b j i` tend to `0` and, for each
 `i`, the errors `c j i m` tend to `0` in `m`, then for every `ε ≠ 0` there are `i` and `m` with
@@ -59,8 +73,7 @@ theorem tendsto_eLpNorm_mono_measure {α G ι : Type*} [MeasurableSpace α] [Nor
     {ν ν' : Measure α} {p : ℝ≥0∞} {l : Filter ι} {u : ι → α → G} (hν : ν' ≤ ν)
     (h : Tendsto (fun i ↦ eLpNorm (u i) p ν) l (𝓝 0)) :
     Tendsto (fun i ↦ eLpNorm (u i) p ν') l (𝓝 0) :=
-  tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le)
-    fun i ↦ eLpNorm_mono_measure (u i) hν
+  tendsto_nhds_bot_mono' h fun i ↦ eLpNorm_mono_measure (u i) hν
 
 /-- `‖f - h‖_{Lᵖ(ν')} ≤ ‖f - g‖_{Lᵖ(ν)} + ‖h - g‖_{Lᵖ(ν)}` for `ν' ≤ ν` and `1 ≤ p`. -/
 theorem eLpNorm_sub_le_of_le_measure {α G : Type*} [MeasurableSpace α] [NormedAddCommGroup G]

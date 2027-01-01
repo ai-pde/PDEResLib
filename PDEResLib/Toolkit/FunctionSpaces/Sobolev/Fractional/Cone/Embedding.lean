@@ -62,12 +62,9 @@ theorem pos_of_one_div_sub_div_lt_one_div {p q : ℝ≥0∞} (hp1 : 1 ≤ p) (hp
   have hP : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
   have hqp : 1 / q.toReal ≤ 1 / p.toReal := by
     rcases eq_or_ne q ⊤ with rfl | hq
-    · rw [ENNReal.toReal_top, div_zero]; positivity
+    · simp
     · exact one_div_le_one_div_of_le hP (ENNReal.toReal_mono hq hpq)
-  have hsn : 0 < s / n := by linarith
-  rcases div_pos_iff.1 hsn with h' | h'
-  · exact h'
-  · exact absurd h'.2 (not_lt.2 hn)
+  exact (div_pos_iff.1 (by linarith : 0 < s / n)).resolve_right fun h' ↦ h'.2.not_ge hn
 
 section Cone
 
@@ -107,8 +104,7 @@ theorem add_mem_finiteCone_of_mem_insert_finiteCone {x c z v : E} {r ρ : ℝ} (
 /-- `a + K b ≤ (1 + K) (a + b)` in `[0, ∞]`. -/
 theorem _root_.ENNReal.add_mul_le_one_add_mul_add (a b K : ℝ≥0∞) :
     a + K * b ≤ (1 + K) * (a + b) := by
-  rw [one_add_mul, mul_add]
-  exact add_le_add le_self_add le_add_self
+  simpa [one_add_mul, mul_add] using add_le_add le_self_add le_add_self
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (μ : Measure E)
   [μ.IsAddHaarMeasure] (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
@@ -171,8 +167,7 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate (c : E) {r h s 
       hball hc hk).trans_eq ?_
     rw [hK_def, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
       ← Real.mul_rpow (by positivity) (by positivity), mul_div_assoc]
-  · rw [mul_assoc]
-    exact mul_le_mul' le_rfl (ENNReal.add_mul_le_one_add_mul_add _ _ _)
+  · simpa [mul_assoc] using mul_le_mul' le_rfl (ENNReal.add_mul_le_one_add_mul_add _ _ _)
 
 /-! ### Fractional Sobolev embeddings under the cone condition -/
 
@@ -202,10 +197,6 @@ theorem exists_eLpNorm_restrict_le_fracDiffENorm_of_coneConditionOn {h θ : ℝ}
   have hB : A ⊆ ⋃ d ∈ D, B d := fun x hx ↦ by
     obtain ⟨d, hd, hxd⟩ := mem_iUnion₂.1 (hD U A h hcone hx)
     exact mem_iUnion₂.2 ⟨d, hd, hx, hxd⟩
-  set X := eLpNorm g p (μ.restrict U)
-  set Y := fracDiffENorm μ U p s g
-  have hm : AEStronglyMeasurable g (μ.restrict A) :=
-    hg.aestronglyMeasurable.mono_measure (Measure.restrict_mono hAU le_rfl)
   refine (eLpNorm_restrict_le_sum D B hB g (hp1.trans hpq)).trans ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun d _ ↦ ?_
@@ -213,9 +204,7 @@ theorem exists_eLpNorm_restrict_le_fracDiffENorm_of_coneConditionOn {h θ : ℝ}
     (hA.inter (isClosed_setOf_finiteCone_subset U d h (θ / 2)).measurableSet)
     (inter_subset_left.trans hAU) (fun x hx ↦ hx.2) hg
     (hT d U g hg.aestronglyMeasurable)).trans ?_
-  change Cd d * (X + K d * Y) ≤ Cd d * (1 + K d) * (X + Y)
-  rw [mul_assoc]
-  exact mul_le_mul' le_rfl (ENNReal.add_mul_le_one_add_mul_add _ _ _)
+  simpa [mul_assoc] using mul_le_mul' le_rfl (ENNReal.add_mul_le_one_add_mul_add _ _ _)
 
 /-- **`W^{s,p}(Ω) ↪ L^q(Ω)` on measurable sets with the cone condition**, `1 ≤ p < ∞`,
 `p ≤ q ≤ ∞`, `1/p - s/n < 1/q` (`n = dim E`): there is `C < ∞` with

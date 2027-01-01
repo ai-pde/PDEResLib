@@ -124,26 +124,20 @@ theorem lipschitzOnWith_fold {L : ℝ≥0} (hg : LipschitzWith L c.g) :
     LipschitzOnWith (max 1 (‖kerProjAlong c.ℓ c.hv‖₊ +
       ‖c.v‖₊ * (‖c.ℓ‖₊ + 2 * L * ‖kerProjAlong c.ℓ c.hv‖₊))) c.fold (c.cylinder c.r c.h) := by
   set K : ℝ≥0 := ‖kerProjAlong c.ℓ c.hv‖₊ + ‖c.v‖₊ * (‖c.ℓ‖₊ + 2 * L * ‖kerProjAlong c.ℓ c.hv‖₊)
-  have hK : (K : ℝ) = ‖kerProjAlong c.ℓ c.hv‖ + ‖c.v‖ * (‖c.ℓ‖ + 2 * L *
-      ‖kerProjAlong c.ℓ c.hv‖) := by
-    simp only [K]; push_cast; rfl
   have hR := lipschitzWith_reflectAlong c.ℓ c.hv hg
   have h1 : (1 : ℝ) ≤ (max 1 K : ℝ≥0) := by exact_mod_cast le_max_left 1 K
   have hK' : (K : ℝ) ≤ (max 1 K : ℝ≥0) := by exact_mod_cast le_max_right 1 K
   refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
   rw [dist_eq_norm, dist_eq_norm]
   by_cases hxΩ : x ∈ Ω <;> by_cases hyΩ : y ∈ Ω
-  · rw [fold_of_mem hxΩ, fold_of_mem hyΩ]
-    exact le_mul_of_one_le_left (norm_nonneg _) h1
+  · simpa [fold_of_mem hxΩ, fold_of_mem hyΩ] using le_mul_of_one_le_left (norm_nonneg _) h1
   · rw [fold_of_mem hxΩ, fold_of_notMem hyΩ]
     refine (norm_sub_reflectAlong_le c.ℓ c.hv hg (apply_le_of_mem hxΩ hx)
       (le_apply_of_notMem hyΩ hy)).trans ?_
-    rw [← hK]
     exact mul_le_mul_of_nonneg_right hK' (norm_nonneg _)
   · rw [fold_of_notMem hxΩ, fold_of_mem hyΩ, norm_sub_rev, norm_sub_rev x y]
     refine (norm_sub_reflectAlong_le c.ℓ c.hv hg (apply_le_of_mem hyΩ hy)
       (le_apply_of_notMem hxΩ hx)).trans ?_
-    rw [← hK]
     exact mul_le_mul_of_nonneg_right hK' (norm_nonneg _)
   · rw [fold_of_notMem hxΩ, fold_of_notMem hyΩ, ← dist_eq_norm, ← dist_eq_norm]
     exact (hR.dist_le_mul x y).trans (mul_le_mul_of_nonneg_right hK' dist_nonneg)
@@ -172,12 +166,7 @@ theorem map_fold_le [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeas
     exact c.supergraph_subset ⟨reflectAlong_mem_cylinder hxc,
       (lt_apply_reflectAlong_iff c.ℓ c.hv).2 h⟩
   have h := map_ite_le_two_smul hΩ hR hnull
-  have e : c.fold = fun x ↦ if x ∈ Ω then x else reflectAlong c.ℓ c.hv c.g x := by
-    funext x
-    by_cases hx : x ∈ Ω
-    · rw [fold_of_mem hx, ite_eq_left hx]
-    · rw [fold_of_notMem hx, ite_eq_right hx]
-  rwa [e]
+  assumption
 
 end GraphChart
 
@@ -217,8 +206,7 @@ theorem partition_mem_Icc (o : Option A.ι) (x : E) : A.partition o x ∈ Icc (0
 
 /-- The functions of the partition are bounded by `1`. -/
 theorem norm_partition_le_one (o : Option A.ι) (x : E) : ‖A.partition o x‖ ≤ 1 := by
-  rw [Real.norm_of_nonneg (A.partition_mem_Icc o x).1]
-  exact (A.partition_mem_Icc o x).2
+  simpa [Real.norm_of_nonneg (A.partition_mem_Icc o x).1] using (A.partition_mem_Icc o x).2
 
 /-- The partition sums to `1` on `closure Ω`. -/
 theorem sum_partition {x : E} (hx : x ∈ closure Ω) : ∑ o, A.partition o x = 1 :=
@@ -335,7 +323,6 @@ theorem support_atlasOperator_subset (T : Option A.ι → (E → G) →ₗ[ℝ] 
   intro x hx
   by_contra h
   refine hx ?_
-  rw [atlasOperator_apply]
   refine Finset.sum_eq_zero fun o _ ↦ ?_
   rw [image_eq_zero_of_notMem_tsupport fun ho ↦ h (mem_iUnion.2 ⟨o, ho⟩), zero_smul]
 
@@ -375,8 +362,7 @@ theorem eLpNorm_partition_smul_le (o : Option A.ι) (g : E → G) (p : ℝ≥0�
     (A.isOpen_foldDomain o).measurableSet.nullMeasurableSet]
   refine eLpNorm_mono
     ((A.contDiff_partition o).continuous.aestronglyMeasurable.smul hg) fun x ↦ ?_
-  rw [norm_smul]
-  exact mul_le_of_le_one_left (norm_nonneg _) (A.norm_partition_le_one o x)
+  simpa [norm_smul] using mul_le_of_le_one_left (norm_nonneg _) (A.norm_partition_le_one o x)
 
 /-- An atlas operator applied to `f` is a.e. strongly measurable if each piece `T o f` is on its
 fold domain. -/
@@ -470,9 +456,7 @@ theorem map_foldMap_le (hΩ : MeasurableSet Ω) (o : Option A.ι) :
   cases o with
   | none =>
     refine (Measure.map_id.trans_le (Measure.restrict_mono interior_subset le_rfl)).trans ?_
-    exact Measure.le_iff.2 fun t _ ↦ by
-      rw [smul_apply, smul_eq_mul]
-      exact le_mul_of_one_le_left zero_le one_le_two
+    exact Measure.le_iff.2 fun t _ ↦ by simpa using le_mul_of_one_le_left zero_le one_le_two
   | some i =>
     change (μ.restrict ((A.chart i).cylinder A.r A.h)).map (A.chart i).fold ≤ _
     rw [← A.chart_r i, ← A.chart_h i]

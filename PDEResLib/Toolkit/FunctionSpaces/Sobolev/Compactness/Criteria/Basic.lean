@@ -80,8 +80,7 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_extension (hp : p ≠ ∞)
     (fun n ↦ (hB n).2.1.trans (le_self_add.trans (hbound n)))
     (fun n ↦ (hB n).2.2.trans (le_add_self.trans (hbound n)))
   refine ⟨h, φ, hφ, hh.mono_measure (Measure.restrict_mono hR le_rfl), ?_⟩
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
-    fun n ↦ ?_
+  refine tendsto_nhds_bot_mono' hlim fun n ↦ ?_
   rw [← eLpNorm_congr_ae ((hgf (φ n)).sub (EventuallyEq.refl _ h))]
   exact eLpNorm_mono_measure _ (Measure.restrict_mono hR le_rfl)
 

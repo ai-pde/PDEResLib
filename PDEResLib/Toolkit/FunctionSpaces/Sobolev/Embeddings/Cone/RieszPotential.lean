@@ -95,8 +95,7 @@ theorem lintegral_ball_rieszKernel_of_pos (μ : Measure E) [μ.IsAddHaarMeasure]
 theorem lintegral_ball_rieszKernel_lt_top (μ : Measure E) [μ.IsAddHaarMeasure]
     (hn : 0 < finrank ℝ E) : ∫⁻ y in ball (0 : E) 1, rieszKernel y ∂μ < ∞ := by
   rw [lintegral_ball_rieszKernel_of_pos μ hn one_pos]
-  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-    (ENNReal.mul_lt_top (ENNReal.natCast_lt_top _) measure_ball_lt_top)
+  finiteness
 
 /-- **The integral of the Riesz kernel over the unit ball** (polar coordinates):
 `∫_{B(0,1)} |y|^{1-n} dy = n μ(B(0,1))`. For Lebesgue measure on `ℝⁿ` this is the area

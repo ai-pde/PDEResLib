@@ -130,12 +130,8 @@ theorem tendsto_lintegral_normed_convolution_comp_sub {g : E' → G}
   have hconv := tendsto_eLpNorm_restrict_normed_convolution_sub (μ := μ') hK'
     (Metric.self_subset_thickening hδ K') hφ le_rfl
     ENNReal.one_ne_top hgV₁
-  have hlim := ENNReal.Tendsto.const_mul hconv (Or.inr hC)
-  rw [mul_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (Eventually.of_forall fun _ ↦ zero_le) ?_
-  filter_upwards [hφ.eventually
-    (hK'.eventually_subset_shrinkOpens hK'V)] with n hn
+  refine tendsto_zero_of_le_const_mul hC hconv ?_
+  filter_upwards [hφ.eventually (hK'.eventually_subset_shrinkOpens hK'V)] with n hn
   have hmeas : AEStronglyMeasurable (fun y ↦ ((φ n).normed μ'
       ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] g) y - g y) (μ'.restrict K') :=
     (((contDiffOn_normed_convolution (φ n) hg).continuousOn.mono
@@ -201,11 +197,8 @@ theorem HasWeakFDeriv.comp_of_forall_contDiffOn {u : E' → F} {Du : E' → E' �
   refine ⟨W, fun n ↦ _ ∘ Φ, _, hKW, hev.mono fun n hn ↦ hsmooth W _ _ hWU hWV
     ((contDiffOn_normed_convolution (bumpOfRadius E' (1 / ((n : ℝ) + 1))) hu).mono hn),
     tendsto_lintegral_normed_convolution_comp_sub hu hK (hc.mono hKU) hKV hC hdK', ?_⟩
-  have hlim := ENNReal.Tendsto.const_mul (tendsto_lintegral_normed_convolution_comp_sub hDu hK
-    (hc.mono hKU) hKV hC hdK') (Or.inr (ENNReal.coe_ne_top (r := B)))
-  rw [mul_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (Eventually.of_forall fun _ ↦ zero_le) ?_
+  refine tendsto_zero_of_le_const_mul (ENNReal.coe_ne_top (r := B))
+    (tendsto_lintegral_normed_convolution_comp_sub hDu hK (hc.mono hKU) hKV hC hdK') ?_
   filter_upwards [hev] with n hn
   rw [← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
   refine setLIntegral_mono' hK.measurableSet fun x hx ↦ ?_

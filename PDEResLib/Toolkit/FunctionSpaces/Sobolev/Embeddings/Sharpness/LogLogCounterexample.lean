@@ -71,11 +71,7 @@ theorem integrableOn_inv_mul_neg_log_rpow {n : ℝ} (hn : 1 < n) :
       have hlim : Tendsto F (𝓝[>] 0) (𝓝 0) := by
         have h1 : Tendsto (fun y : ℝ ↦ -Real.log y) (𝓝[>] 0) atTop :=
           tendsto_neg_atBot_atTop.comp Real.tendsto_log_nhdsGT_zero
-        have h3 := ((tendsto_rpow_neg_atTop hn1).comp h1).div_const (n - 1)
-        rw [zero_div] at h3
-        refine h3.congr fun y ↦ ?_
-        simp only [F, Function.comp_apply]
-        congr 2; ring
+        simpa using ((tendsto_rpow_neg_atTop hn1).comp h1).div_const (n - 1)
       have h4 : ContinuousWithinAt F (Ioi 0) 0 := by
         rw [ContinuousWithinAt, hF0]; exact hlim
       exact (continuousWithinAt_Ioi_iff_Ici.mp h4).mono Icc_subset_Ici_self
@@ -125,19 +121,16 @@ private theorem hasFDerivAt_log_neg_log_norm {x : E} (hx0 : x ≠ 0)
     HasFDerivAt (fun y : E ↦ Real.log (-Real.log ‖y‖))
       ((-Real.log ‖x‖)⁻¹ • -((‖x‖ ^ 2)⁻¹ • innerSL ℝ x)) x := by
   have hL := one_lt_neg_log_norm hx0 hx
-  have hpos : 0 < ‖x‖ := norm_pos_iff.2 hx0
   have e : (fun y : E ↦ Real.log (-Real.log ‖y‖)) =
       fun y ↦ Real.log (-(1 / 2 * Real.log (‖y‖ ^ 2))) := by
-    funext y; rw [Real.log_pow]; push_cast; ring_nf
-  rw [e]
+    funext y; rw [Real.log_pow]; ring_nf
   have h1 := (hasStrictFDerivAt_norm_sq x).hasFDerivAt.log (by positivity)
   have h2 := (h1.const_mul (1 / 2)).fun_neg.log
-    (show -(1 / 2 * Real.log (‖x‖ ^ 2)) ≠ 0 by rw [Real.log_pow]; push_cast; linarith)
+    (show -(1 / 2 * Real.log (‖x‖ ^ 2)) ≠ 0 by rw [Real.log_pow]; linarith)
   convert h2 using 1
   ext v
   rw [Real.log_pow]
   simp only [smul_apply, neg_apply, smul_eq_mul, innerSL_apply_apply]
-  push_cast
   ring
 
 variable [Nontrivial E]
@@ -166,7 +159,7 @@ theorem memLp_log_neg_log_norm :
     simp only [smul_eq_mul]
     rw [← Real.rpow_natCast, Nat.cast_sub hn0, Nat.cast_one]
     rw [mul_left_comm, ← Real.rpow_add hy.1]
-    congr 2; simp only [n]; ring
+    congr 2; ring
   refine hdom.integrable.mono' (hm.norm.aemeasurable.pow_const n).aestronglyMeasurable ?_
   filter_upwards [ae_restrict_mem measurableSet_ball, ae_restrict_of_ae hne] with x hx hx0
   rw [mem_ball_zero_iff] at hx
@@ -183,7 +176,6 @@ private theorem norm_fderiv_log_neg_log_norm {x : E} (hx0 : x ≠ 0)
     (hx : ‖x‖ < Real.exp (-1)) :
     ‖fderiv ℝ (fun y : E ↦ Real.log (-Real.log ‖y‖)) x‖ = (‖x‖ * (-Real.log ‖x‖))⁻¹ := by
   have hL := one_lt_neg_log_norm hx0 hx
-  have hpos : 0 < ‖x‖ := norm_pos_iff.2 hx0
   rw [(hasFDerivAt_log_neg_log_norm hx0 hx).fderiv, norm_smul, norm_neg, norm_smul,
     innerSL_apply_norm, Real.norm_of_nonneg (by positivity),
     Real.norm_of_nonneg (by positivity)]
@@ -213,7 +205,7 @@ theorem memLp_fderiv_log_neg_log_norm (hn : 2 ≤ finrank ℝ E) :
     rw [Real.inv_rpow (mul_pos hy.1 hL).le, Real.mul_rpow hy.1.le hL.le, mul_inv,
       ← Real.rpow_neg hy.1.le, ← Real.rpow_neg hL.le, ← mul_assoc, ← Real.rpow_natCast,
       Nat.cast_sub (by omega), Nat.cast_one, ← Real.rpow_add hy.1,
-      show (finrank ℝ E : ℝ) - 1 + -n = -1 by simp only [n]; ring, Real.rpow_neg_one]
+      show (finrank ℝ E : ℝ) - 1 + -n = -1 by ring, Real.rpow_neg_one]
   refine hrad.congr_fun_ae ?_
   filter_upwards [ae_restrict_mem measurableSet_ball, ae_restrict_of_ae hne] with x hx hx0
   rw [mem_ball_zero_iff] at hx
@@ -248,7 +240,6 @@ omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] [μ.IsAddHaarMeasure] i
 theorem eLpNorm_log_neg_log_norm_top [μ.IsOpenPosMeasure] [NormedSpace ℝ E] :
     eLpNorm (fun x : E ↦ Real.log (-Real.log ‖x‖)) ⊤ (μ.restrict (ball 0 (Real.exp (-1)))) =
       ⊤ := by
-  have := Module.punctured_nhds_neBot ℝ E 0
   exact eLpNorm_top_eq_top_of_tendsto_norm_atTop (ball_mem_nhds 0 (Real.exp_pos _))
     (tendsto_norm_atTop_atTop.comp (Real.tendsto_log_atTop.comp (tendsto_neg_atBot_atTop.comp
       (Real.tendsto_log_nhdsGT_zero.comp tendsto_norm_nhdsNE_zero))))

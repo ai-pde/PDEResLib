@@ -49,22 +49,20 @@ theorem exists_schwartz_sub_laplacian_eq_complex (g : 𝓢(E, ℂ)) : ∃ z : �
     exact h1.comp ((2 * π) • ContinuousLinearMap.id ℝ E).hasTemperateGrowth
   refine ⟨𝓕⁻ (SchwartzMap.smulLeftCLM ℂ m (𝓕 g)), ?_⟩
   set z : 𝓢(E, ℂ) := 𝓕⁻ (SchwartzMap.smulLeftCLM ℂ m (𝓕 g))
-  have hz : 𝓕 z = SchwartzMap.smulLeftCLM ℂ m (𝓕 g) := FourierTransform.fourier_fourierInv_eq _
   have key : 𝓕 (z - Δ z) = 𝓕 g := by
     ext ξ
     have h := FourierSchwartz.fourier_neg_laplacian_add_const_apply 1 z ξ
     have e : -Δ z + ((1 : ℝ) : ℂ) • z = z - Δ z := by
       rw [Complex.ofReal_one, one_smul]; abel
     rw [e] at h
-    rw [h, hz, SchwartzMap.smulLeftCLM_apply_apply hm, Complex.real_smul, ← mul_assoc,
-      ← Complex.ofReal_mul]
+    rw [h, FourierTransform.fourier_fourierInv_eq _, SchwartzMap.smulLeftCLM_apply_apply hm,
+      Complex.real_smul, ← mul_assoc, ← Complex.ofReal_mul]
     have hpos : (0 : ℝ) < 1 + 4 * π ^ 2 * ‖ξ‖ ^ 2 := by positivity
     have hmξ : m ξ = (1 + 4 * π ^ 2 * ‖ξ‖ ^ 2)⁻¹ := by
       simp only [m, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, Real.rpow_neg_one]
       linarith
     rw [hmξ, mul_inv_cancel₀ hpos.ne', Complex.ofReal_one, one_mul]
-  have := congrArg (𝓕⁻ : 𝓢(E, ℂ) → 𝓢(E, ℂ)) key
-  simpa only [FourierTransform.fourierInv_fourier_eq] using this
+  simpa using congrArg (𝓕⁻ : 𝓢(E, ℂ) → 𝓢(E, ℂ)) key
 
 /-- **Solvability of `z - Δz = g` in the Schwartz space**, for real-valued functions. -/
 theorem exists_schwartz_sub_laplacian_eq (g : 𝓢(E, ℝ)) : ∃ z : 𝓢(E, ℝ), z - Δ z = g := by
@@ -75,18 +73,15 @@ theorem exists_schwartz_sub_laplacian_eq (g : 𝓢(E, ℝ)) : ∃ z : 𝓢(E, �
     ext x
     rw [SchwartzMap.postcompCLM_apply, SchwartzMap.lineDerivOp_apply_eq_fderiv,
       SchwartzMap.lineDerivOp_apply_eq_fderiv]
-    have h := Complex.reCLM.hasFDerivAt.comp x (y.hasFDerivAt x)
     have e : (⇑(y.postcompCLM Complex.reCLM) : E → ℝ) = Complex.reCLM ∘ y := rfl
-    rw [e, h.fderiv, (y.hasFDerivAt x).fderiv]
-    rfl
+    simp [e, (Complex.reCLM.hasFDerivAt.comp x (y.hasFDerivAt x)).fderiv]
   refine ⟨z.postcompCLM Complex.reCLM, ?_⟩
   have hΔ : Δ (z.postcompCLM Complex.reCLM) = (Δ z).postcompCLM Complex.reCLM := by
     rw [SchwartzMap.laplacian_eq_sum (stdOrthonormalBasis ℝ E),
       SchwartzMap.laplacian_eq_sum (stdOrthonormalBasis ℝ E), map_sum]
     simp only [hd]
   rw [hΔ, ← map_sub, hz]
-  ext x
-  simp
+  rfl
 
 /-! ### Schwartz functions in `L²` and `H¹` of the whole space -/
 
@@ -97,9 +92,7 @@ variable {μ : Measure E} [μ.IsAddHaarMeasure]
 omit [InnerProductSpace ℝ E] [μ.IsAddHaarMeasure] in
 /-- A Schwartz function is in `L²(E)`, `E` as an open set. -/
 theorem memLp_schwartz_top [μ.HasTemperateGrowth] [NormedSpace ℝ E]
-    (z : 𝓢(E, ℝ)) : MemLp z 2 (μ.restrict (⊤ : Opens E)) := by
-  rw [restrict_top_eq]
-  exact z.memLp 2 two_ne_zero μ
+    (z : 𝓢(E, ℝ)) : MemLp z 2 (μ.restrict (⊤ : Opens E)) := by simpa using z.memLp 2 two_ne_zero μ
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- A Schwartz function has its classical differential as weak differential. -/
@@ -149,8 +142,6 @@ theorem weakFDeriv_schwartzToH1_ae_eq (z : 𝓢(E, ℝ)) (a : E) :
 theorem denseRange_schwartzToL2 : DenseRange (schwartzToL2 (E := E) μ) := by
   have h1 : (μ.restrict (⊤ : Opens E)).HasTemperateGrowth := by
     rw [restrict_top_eq]; infer_instance
-  have h2 : IsFiniteMeasureOnCompacts (μ.restrict (⊤ : Opens E)) := by
-    rw [restrict_top_eq]; infer_instance
   have h := SchwartzMap.denseRange_toLpCLM (E := E) (F := ℝ)
     (μ := μ.restrict (⊤ : Opens E)) (p := 2) ENNReal.ofNat_ne_top
   convert h using 1
@@ -171,7 +162,6 @@ theorem integral_schwartz_mul_weakFDeriv (s : 𝓢(E, ℝ)) (a : E)
   · rw [restrict_top_eq]
     have hp := SchwartzMap.integral_mul_lineDerivOp_right_eq_neg_left (μ := μ) s
       (φ.hasCompactSupport.toSchwartzMap φ.contDiff) a
-    simp only [SchwartzMap.lineDerivOp_apply_eq_fderiv] at hp
     simp only [map_smul, smul_eq_mul, mul_comm (φ _), SchwartzMap.lineDerivOp_apply_eq_fderiv]
     exact hp
 
@@ -189,14 +179,11 @@ theorem inner_schwartzToH1 (s : 𝓢(E, ℝ)) (v : H1Zero μ (⊤ : Opens E) ℝ
   set b := stdOrthonormalBasis ℝ E
   set V : WkpSpace μ (⊤ : Opens E) 2 1 ℝ := v.val
   set Z : WkpSpace μ (⊤ : Opens E) 2 1 ℝ := (schwartzToH1 μ s).val
-  have hV : MemLp V 2 (μ.restrict (⊤ : Opens E)) := V.memWkp.memLp
   have hint (r : 𝓢(E, ℝ)) : Integrable (fun x ↦ r x * V x) (μ.restrict (⊤ : Opens E)) :=
-    (memLp_schwartz_top r).integrable_mul hV
+    (memLp_schwartz_top r).integrable_mul V.memWkp.memLp
   have h0 : ⟪Z.toLp, V.toLp⟫ = ∫ x in (⊤ : Opens E), s x * V x ∂μ := by
-    rw [L2.inner_def]
     refine integral_congr_ae ?_
     filter_upwards [coeFn_schwartzToH1 (μ := μ) s] with x hx
-    change ⟪Z x, V x⟫ = _
     rw [hx, RCLike.inner_apply, conj_trivial, mul_comm]
   have h1 (i) : ⟪(FrobeniusMultilinear.applyCLM fun _ : Fin 1 ↦ b i).compLp (Z.derivLp 1 le_rfl),
       (FrobeniusMultilinear.applyCLM fun _ : Fin 1 ↦ b i).compLp (V.derivLp 1 le_rfl)⟫ =
@@ -216,8 +203,7 @@ theorem inner_schwartzToH1 (s : 𝓢(E, ℝ)) (v : H1Zero μ (⊤ : Opens E) ℝ
         (FrobeniusMultilinear.applyCLM fun _ : Fin 1 ↦ b i).compLp (V.derivLp 1 le_rfl)⟫ := by
     rw [← FrobeniusMultilinear.inner_lp_eq_sum_applyCLM, ← WkpSpace.inner_derivLp_zero]
     change ⟪Z, V⟫ = _
-    rw [WkpSpace.inner_eq_inner_toPiLp, PiLp.inner_apply, Fin.sum_univ_two]
-    rfl
+    simp [WkpSpace.inner_eq_inner_toPiLp, PiLp.inner_apply, Fin.sum_univ_two]
   rw [key, h0]
   simp_rw [h1]
   rw [Finset.sum_neg_distrib, ← integral_finsetSum _ fun i _ ↦ hint _, ← sub_eq_add_neg,
@@ -258,15 +244,12 @@ theorem _root_.SchwartzMap.lineDerivOp_comm_real [NormedSpace ℝ E] (a c : E) (
   have h (a c : E) (x : E) :
       (∂_{a} (∂_{c} s : 𝓢(E, ℝ)) : 𝓢(E, ℝ)) x = fderiv ℝ (fderiv ℝ s) x a c := by
     rw [SchwartzMap.lineDerivOp_apply_eq_fderiv]
-    have e : (⇑(∂_{c} s : 𝓢(E, ℝ)) : E → ℝ) = fun y ↦ fderiv ℝ s y c :=
-      funext fun y ↦ SchwartzMap.lineDerivOp_apply_eq_fderiv c s y
     have hd : DifferentiableAt ℝ (fderiv ℝ s) x :=
       ((s.smooth 2).fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num) x
-    rw [e, fderiv_clm_apply hd (differentiableAt_const c)]
-    simp
+    simp [funext fun y ↦ SchwartzMap.lineDerivOp_apply_eq_fderiv c s y,
+      fderiv_clm_apply hd (differentiableAt_const c)]
   ext x
-  rw [h, h]
-  exact ((s.smooth 2).contDiffAt.isSymmSndFDerivAt (by simp)).eq a c
+  simpa [h, h] using ((s.smooth 2).contDiffAt.isSymmSndFDerivAt (by simp)).eq a c
 
 /-- The Riesz representative of `∂_a (s - Δs)` is `∂_a s`, for `s ∈ 𝓢(E)`. -/
 theorem riesz_schwartzToH1_lineDeriv (a : E) (s : 𝓢(E, ℝ)) :
@@ -372,7 +355,6 @@ theorem inner_eq_divergence_add_curl {ι : Type*} [Fintype ι] (b : OrthonormalB
   have h5 : ∑ i, ∑ j, A j i i j = ∑ i, ∑ j, A i i j j :=
     Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ hA j i i j
   have h6 : ∑ i, ∑ j, A i j i j = ∑ j, ∑ i, A i j i j := Finset.sum_comm
-  rw [h1, h2]
   simp_rw [h3]
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
   linarith

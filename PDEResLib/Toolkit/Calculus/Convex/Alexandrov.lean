@@ -84,7 +84,7 @@ theorem HasTaylorTwoAt.apply_self_nonpos (h : HasTaylorTwoAt f L Q x) {ℓ : E �
   set c : ℝ := η / (2 * (‖v‖ ^ 2 + 1)) with hc
   have hc0 : 0 < c := by positivity
   have hcv : 2 * (c * ‖v‖ ^ 2) ≤ η := by
-    calc 2 * (c * ‖v‖ ^ 2) ≤ 2 * (c * (‖v‖ ^ 2 + 1)) := by gcongr; linarith
+    calc 2 * (c * ‖v‖ ^ 2) ≤ 2 * (c * (‖v‖ ^ 2 + 1)) := by linarith
       _ = η := by rw [hc]; field_simp
   have hev := (Asymptotics.isLittleO_iff.1 h hc0).and hle
   have h1 : Tendsto (fun t : ℝ ↦ x + t • v) (𝓝[>] 0) (𝓝 x) :=
@@ -93,7 +93,6 @@ theorem HasTaylorTwoAt.apply_self_nonpos (h : HasTaylorTwoAt f L Q x) {ℓ : E �
     tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
   obtain ⟨t, ⟨⟨a1, a2⟩, ⟨b1, b2⟩⟩, ht⟩ :=
     (((h1.eventually hev).and (h2.eventually hev)).and self_mem_nhdsWithin).exists
-  have ht0 : 0 < t := ht
   have ht2 : 0 < t ^ 2 := by positivity
   simp only [add_sub_cancel_left, map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
     norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, neg_sq,
@@ -208,7 +207,6 @@ theorem _root_.ConvexOn.exists_isSubgradientAt_sub (hf : ConvexOn ℝ univ f) (y
         inner_smul_right, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, ← neg_sub y x,
         inner_neg_left]
       ring
-    rw [h3] at h1
     have h4 : 0 ≤ t * (f z - (f x + ⟪y - x, z - x⟫ - t / 2 * ‖z - x‖ ^ 2)) := by nlinarith
     linarith [nonneg_of_mul_nonneg_right h4 ht.1]
   have hlim : Tendsto (fun t : ℝ ↦ f x + ⟪y - x, z - x⟫ - t / 2 * ‖z - x‖ ^ 2) (𝓝[>] 0)
@@ -339,8 +337,7 @@ theorem abs_sub_le_of_increments {G : ℝ → ℝ} {a c : ℝ}
     field_simp
   have hlim : Tendsto (fun n : ℕ ↦ a + c * (1 / ((n : ℝ) + 1))) atTop (𝓝 (a + c * 0)) :=
     (tendsto_one_div_add_atTop_nhds_zero_nat.const_mul c).const_add a
-  rw [mul_zero, add_zero] at hlim
-  exact ge_of_tendsto' hlim key
+  simpa using ge_of_tendsto' hlim key
 
 /-- **Integration of subgradients.** If the subgradients `q` at `x'` satisfy
 `q = p + B (x' - x) + o(‖x' - x‖)`, then `f` has a second-order expansion at `x`. -/
@@ -392,9 +389,7 @@ theorem hasTaylorTwoAt_of_isSubgradientAt (hs : ∀ z, ∃ q, IsSubgradientAt f 
   have h2 : G 1 - G 0 = f y - f x - ⟪p, v⟫ - 1 / 2 * b := by
     simp only [hG, one_smul, zero_smul, add_zero, hyv]
     ring
-  rw [h2] at h1
-  rw [norm_pow, norm_norm, Real.norm_eq_abs]
-  exact h1
+  simpa [h2, norm_pow, norm_norm, Real.norm_eq_abs] using h1
 
 section Measure
 

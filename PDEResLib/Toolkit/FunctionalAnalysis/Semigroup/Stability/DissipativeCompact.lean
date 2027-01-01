@@ -46,8 +46,7 @@ theorem isBound_of_re_inner_le (T : C0Semigroup ℂ H) {ω : ℝ}
       ⟨⟨_, C0Semigroup.resolvent_mem_domain hT hlt y⟩,
         C0Semigroup.smul_sub_generator_resolvent hT hlt y⟩
   intro t ht
-  rw [C0Semigroup.eq_of_generator_eq T T'' hgen.symm ht]
-  exact hb t ht
+  simpa [C0Semigroup.eq_of_generator_eq T T'' hgen.symm ht] using hb t ht
 
 /-- The energy `‖J x‖²` of a compact `J` is captured, up to `ε ‖x‖²`, by a compact operator on
 `H`: `K = J* P J`, with `P` the orthogonal projection onto the span of a finite `√ε`-net of
@@ -63,8 +62,7 @@ theorem exists_compact_energy_approx (J : H →L[ℂ] Y) (hJ : IsCompactOperator
   set P := F.starProjection
   have hunit : ∀ u : H, ‖u‖ ≤ 1 → ‖J u - P (J u)‖ ≤ Real.sqrt ε := by
     intro u hu
-    have hmem : J u ∈ J '' Metric.closedBall 0 1 := ⟨u, by simpa using hu, rfl⟩
-    obtain ⟨s, hs, hus⟩ := Set.mem_iUnion₂.1 (hS hmem)
+    obtain ⟨s, hs, hus⟩ := Set.mem_iUnion₂.1 (hS ⟨u, by simpa using hu, rfl⟩)
     rw [Submodule.starProjection_minimal]
     refine (ciInf_le ⟨0, ?_⟩ ⟨s, Submodule.subset_span hs⟩).trans (le_of_lt ?_)
     · rintro _ ⟨z, rfl⟩; exact norm_nonneg _

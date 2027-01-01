@@ -75,9 +75,6 @@ theorem integral_norm_slice_le (hφ : Continuous φ) (hφc : HasCompactSupport �
     (hC : ∀ p, |φ p| ≤ C) (t : ℝ) :
     ∫ x, ‖φ (t, x)‖ ≤ C * (volume (xSupport φ)).toReal := by
   have hK : volume (xSupport φ) < ⊤ := (isCompact_xSupport hφc).measure_lt_top
-  have hsupp : (Function.support fun x ↦ φ (t, x)) ⊆ xSupport φ := fun x hx ↦ by
-    by_contra h
-    exact hx (eq_zero_of_notMem_xSupport t h)
   have hzero : ∀ x, x ∉ xSupport φ → ‖φ (t, x)‖ = 0 := fun x hx ↦ by
     rw [norm_eq_zero]; exact eq_zero_of_notMem_xSupport t hx
   rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hzero]
@@ -85,7 +82,7 @@ theorem integral_norm_slice_le (hφ : Continuous φ) (hφc : HasCompactSupport �
         refine setIntegral_mono_on ?_ ?_ (isCompact_xSupport hφc).measurableSet fun x _ ↦ ?_
         · exact (integrable_slice hφ hφc t).norm.integrableOn
         · exact integrableOn_const hK.ne
-        · rw [Real.norm_eq_abs]; exact hC (t, x)
+        · exact hC (t, x)
     _ = C * (volume (xSupport φ)).toReal := by
         rw [setIntegral_const, smul_eq_mul, mul_comm]
         rfl
@@ -132,8 +129,7 @@ theorem continuous_deriv_slice_t :
     Continuous fun p : ℝ × EuclideanSpace ℝ (Fin n) ↦ deriv (fun τ ↦ φ (τ, p.2)) p.1 := by
   have : (fun p : ℝ × EuclideanSpace ℝ (Fin n) ↦ deriv (fun τ ↦ φ (τ, p.2)) p.1) =
       fun p ↦ fderiv ℝ φ p (1, 0) := funext fun p ↦ deriv_slice_t hφ p.1 p.2
-  rw [this]
-  exact (hφ.continuous_fderiv (by simp)).clm_apply continuous_const
+  simpa [this] using (hφ.continuous_fderiv (by simp)).clm_apply continuous_const
 
 /-- The time derivative of the slices vanishes outside `tsupport φ`. -/
 theorem deriv_slice_t_eq_zero {p : ℝ × EuclideanSpace ℝ (Fin n)} (hp : p ∉ tsupport φ) :
@@ -178,9 +174,7 @@ theorem laplacian_slice_eq (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
       (EuclideanSpace.single i 1) := by
   rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis _
     (EuclideanSpace.basisFun (Fin n) ℝ)]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [iteratedFDeriv_two_apply, fderiv_fderiv_slice_x hφ]
-  simp [EuclideanSpace.basisFun_apply]
+  simp [iteratedFDeriv_two_apply, fderiv_fderiv_slice_x hφ]
 
 /-- The Laplacian of the slices is jointly continuous in `(t,x)`. -/
 theorem continuous_laplacian_slice :

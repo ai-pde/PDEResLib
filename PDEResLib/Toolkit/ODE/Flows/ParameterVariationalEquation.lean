@@ -42,19 +42,14 @@ theorem eq_of_linear {A : ℝ → E →L[ℝ] E} (hA : Continuous A) {b : ℝ �
   set c := max t₀ t + 1 with hc_def
   have ha : a < t₀ := by linarith [min_le_left t₀ t]
   have hc : t₀ < c := by linarith [le_max_left t₀ t]
-  obtain ⟨K, hK⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (hA.norm.continuousOn (s := Icc a c))
-  have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK t₀ ⟨ha.le, hc.le⟩)
-  have hcz : ContinuousOn z (Icc a c) := fun s _ ↦ (hz s).continuousAt.continuousWithinAt
-  have hcw : ContinuousOn w (Icc a c) := fun s _ ↦ (hw s).continuousAt.continuousWithinAt
+  obtain ⟨K, hK⟩ := isCompact_Icc.exists_bound_of_continuousOn (hA.continuousOn (s := Icc a c))
   have h := ODE_solution_unique_of_mem_Icc (v := fun s y ↦ A s y + b s) (s := fun _ ↦ univ)
     (K := Real.toNNReal K) (a := a) (b := c) (t₀ := t₀)
-    (fun s hs ↦ lipschitzOnWith_affine (A s) (b s) (by
-      rw [Real.le_toNNReal_iff_coe_le hK0, coe_nnNorm]
-      have := hK s (Ioo_subset_Icc_self hs)
-      rwa [Real.norm_of_nonneg (norm_nonneg _)] at this))
-    ⟨ha, hc⟩ hcz (fun s _ ↦ hz s) (fun _ _ ↦ trivial) hcw (fun s _ ↦ hw s) (fun _ _ ↦ trivial)
-    h0
+    (fun s hs ↦ lipschitzOnWith_affine (A s) (b s)
+      (NNReal.le_toNNReal_of_coe_le (hK s (Ioo_subset_Icc_self hs))))
+    ⟨ha, hc⟩ (fun s _ ↦ (hz s).continuousAt.continuousWithinAt) (fun s _ ↦ hz s)
+    (fun _ _ ↦ trivial) (fun s _ ↦ (hw s).continuousAt.continuousWithinAt) (fun s _ ↦ hw s)
+    (fun _ _ ↦ trivial) h0
   exact h ⟨by linarith [min_le_right t₀ t], by linarith [le_max_right t₀ t]⟩
 
 section FiniteDimensional
@@ -65,18 +60,15 @@ variable [FiniteDimensional ℝ E]
 unit of `E →L[ℝ] E` for every `t`. -/
 theorem isUnit_fundamental {A : ℝ → E →L[ℝ] E} (hA : Continuous A) {M : ℝ → E →L[ℝ] E}
     (hM : ∀ t, HasDerivAt M ((A t).comp (M t)) t) (hM0 : M 0 = 1) (t : ℝ) : IsUnit (M t) := by
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   rw [ContinuousLinearMap.isUnit_iff_bijective]
   have hinj : Function.Injective (M t) := by
     rw [injective_iff_map_eq_zero]
     intro v hv
     have hy : ∀ s, HasDerivAt (fun s ↦ M s v) (A s (M s v) + 0) s := fun s ↦ by
-      have := (hM s).clm_apply (hasDerivAt_const s v)
-      simpa using this
+      simpa using (hM s).clm_apply (hasDerivAt_const s v)
     have h0 : ∀ s, HasDerivAt (fun _ : ℝ ↦ (0 : E)) (A s 0 + 0) s := fun s ↦ by
       simpa using hasDerivAt_const s (0 : E)
-    have := eq_of_linear hA hy h0 (t₀ := t) (by simpa using hv)
-    have h := congrFun this 0
+    have h := congrFun (eq_of_linear hA hy h0 (t₀ := t) (by simpa using hv)) 0
     simpa [hM0] using h
   exact ⟨hinj, LinearMap.injective_iff_surjective (f := (M t : E →ₗ[ℝ] E)) |>.mp hinj⟩
 
@@ -86,7 +78,6 @@ theorem eq_fundamental_integral {A : ℝ → E →L[ℝ] E} (hA : Continuous A) 
     (hb : Continuous b) {M : ℝ → E →L[ℝ] E} (hM : ∀ t, HasDerivAt M ((A t).comp (M t)) t)
     (hM0 : M 0 = 1) {z : ℝ → E} (hz : ∀ t, HasDerivAt z (A t (z t) + b t) t) (hz0 : z 0 = 0)
     (t : ℝ) : z t = M t (∫ s in (0:ℝ)..t, Ring.inverse (M s) (b s)) := by
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hMc : Continuous M := continuous_iff_continuousAt.mpr fun s ↦ (hM s).continuousAt
   have hN : Continuous fun s ↦ Ring.inverse (M s) := by
     refine continuous_iff_continuousAt.mpr fun s ↦ ?_
@@ -98,17 +89,9 @@ theorem eq_fundamental_integral {A : ℝ → E →L[ℝ] E} (hA : Continuous A) 
     integral_hasDerivAt_right (hint.intervalIntegrable _ _) (hint.stronglyMeasurableAtFilter _ _)
       hint.continuousAt
   have hw : ∀ t, HasDerivAt (fun t ↦ M t (g t)) (A t (M t (g t)) + b t) t := fun t ↦ by
-    have := (hM t).clm_apply (hg t)
-    refine this.congr_deriv ?_
-    have hMN : M t * Ring.inverse (M t) = 1 :=
-      Ring.mul_inverse_cancel _ (isUnit_fundamental hA hM hM0 t)
-    have : M t (Ring.inverse (M t) (b t)) = b t := by
-      rw [show M t (Ring.inverse (M t) (b t)) = (M t * Ring.inverse (M t)) (b t) from rfl, hMN]
-      rfl
-    rw [this]
-    rfl
-  have := eq_of_linear hA hz hw (t₀ := 0) (by simp [hz0, hg_def, hM0])
-  exact congrFun this t
+    refine ((hM t).clm_apply (hg t)).congr_deriv (congrArg (A t (M t (g t)) + ·) ?_)
+    exact congr($(Ring.mul_inverse_cancel _ (isUnit_fundamental hA hM hM0 t)) (b t))
+  exact congrFun (eq_of_linear hA hz hw (t₀ := 0) (by simp [hz0, hg_def, hM0])) t
 
 end FiniteDimensional
 
@@ -127,12 +110,7 @@ omit [CompleteSpace E] in
 derivative of the joint map. -/
 theorem hasDerivAt_param (hΦ : Differentiable ℝ fun p : ℝ × ℝ ↦ Φ p.1 p.2) (t ε : ℝ) :
     HasDerivAt (fun ε ↦ Φ t ε) (fderiv ℝ (fun p : ℝ × ℝ ↦ Φ p.1 p.2) (t, ε) (0, 1)) ε := by
-  have h1 : HasFDerivAt (fun p : ℝ × ℝ ↦ Φ p.1 p.2)
-      (fderiv ℝ (fun p : ℝ × ℝ ↦ Φ p.1 p.2) (t, ε)) (t, ε) :=
-    (hΦ _).hasFDerivAt
-  have h2 : HasDerivAt (fun ε : ℝ ↦ ((t, ε) : ℝ × ℝ)) ((0 : ℝ), (1 : ℝ)) ε :=
-    (hasDerivAt_const ε t).prodMk (hasDerivAt_id ε)
-  exact h1.comp_hasDerivAt ε h2
+  exact ((hΦ _).hasFDerivAt).comp_hasDerivAt ε ((hasDerivAt_const ε t).prodMk (hasDerivAt_id ε))
 
 omit [CompleteSpace E] in
 /-- The flow has the derivative `paramDeriv Φ t` in the parameter at `0`. -/
@@ -145,8 +123,7 @@ omit [CompleteSpace E] in
 theorem paramDeriv_zero (hΦ : ContDiff ℝ 1 fun p : ℝ × ℝ ↦ Φ p.1 p.2)
     (hinit : ∀ ε, Φ 0 ε = y₀) : paramDeriv Φ 0 = 0 := by
   have h := hasDerivAt_paramDeriv_param (hΦ.differentiable one_ne_zero) 0
-  have hc : (fun ε ↦ Φ 0 ε) = fun _ ↦ y₀ := funext hinit
-  rw [hc] at h
+  rw [funext hinit] at h
   exact h.unique (hasDerivAt_const _ _)
 
 /-- **The parameter derivative solves the forced variational equation.**  Let `f` be `C¹`, `u`

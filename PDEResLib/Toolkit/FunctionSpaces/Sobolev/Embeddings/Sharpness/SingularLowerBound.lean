@@ -56,8 +56,7 @@ theorem mul_lt_of_memLp_of_ae_le [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   obtain ⟨r, hr, hrΩ⟩ := Metric.isOpen_iff.1 (hΩ.preimage (continuous_add_const y)) 0 (by simpa)
   have h := (memLp_norm_rpow_iff μ hn hr (-a) (ENNReal.ofReal_pos.2 hq).ne'
     ENNReal.ofReal_ne_top).1 (hv.mono_measure (Measure.restrict_mono hrΩ le_rfl))
-  rw [ENNReal.toReal_ofReal hq.le] at h
-  linarith
+  simpa [ENNReal.toReal_ofReal hq.le] using h
 
 omit [InnerProductSpace ℝ E] [μ.IsAddHaarMeasure] in
 /-- **No representative continuous at the singularity**: if `w` dominates `c ‖x - y‖^{-a}`
@@ -111,8 +110,7 @@ theorem MemWkp.lt_of_ae_le (hn : 0 < finrank ℝ E) {Ω : Opens E} {y : E} (hy :
           p⁻¹ - (1 : ℕ) / finrank ℝ E := by
         rw [Real.coe_toNNReal _ (inv_pos.2 hpos).le, inv_inv, Nat.cast_one]
       rcases hp.eq_or_lt with rfl | hp1
-      · rw [ENNReal.ofReal_one] at hwB
-        exact (MemWkp.memWkp_of_hasConeCondition_critical_one (j := 0) hcone
+      · exact (MemWkp.memWkp_of_hasConeCondition_critical_one (j := 0) hcone
           (by exact_mod_cast hpn) le_rfl (by exact_mod_cast hpn) (by simpa using hq) hwB).memLp
       · exact (MemWkp.memWkp_of_hasConeCondition_critical (j := 0) (m := 1) (p := p.toNNReal) hcone
           (by simpa using hp1) (by simpa [hp0.le] using hpn)

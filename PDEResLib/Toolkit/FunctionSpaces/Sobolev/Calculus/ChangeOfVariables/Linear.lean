@@ -75,8 +75,7 @@ test function on any open set `Ω ⊇ T⁻¹(Ω')`. -/
 def testFunctionComp (φ : 𝓓^{n}(Ω', F)) (T : E ≃ₜ E') (hT : ContDiff ℝ n T)
     (hΩ : T ⁻¹' Ω' ⊆ Ω) : 𝓓^{n}(Ω, F) :=
   ⟨φ ∘ T, φ.contDiff.comp hT, φ.hasCompactSupport.comp_homeomorph T, by
-    rw [tsupport_comp_eq_preimage]
-    exact (preimage_mono φ.tsupport_subset).trans hΩ⟩
+    simpa [tsupport_comp_eq_preimage] using (preimage_mono φ.tsupport_subset).trans hΩ⟩
 
 /-- If `T` is of differentiability order `n` and `T ⁻¹' Ω' ⊆ Ω`, then `testFunctionComp φ T hT hΩ
 x` equals `φ (T x)`. -/
@@ -100,8 +99,7 @@ theorem fderiv_testFunctionComp_apply (φ : 𝓓^{n}(Ω', F)) (hn : n ≠ 0) (T 
   have hφ : DifferentiableAt ℝ φ (T x) :=
     (φ.contDiff.differentiable (by exact_mod_cast hn)).differentiableAt
   change fderiv ℝ (φ ∘ T) x w = _
-  rw [fderiv_comp x hφ hA.differentiableAt, hA.fderiv]
-  rfl
+  simp [fderiv_comp x hφ hA.differentiableAt, hA.fderiv]
 
 /-- **Chain rule** for the pullback of a test function by a continuous linear equivalence `L`:
 `∂_w (φ ∘ L) = (∂_{L w} φ) ∘ L`. -/
@@ -206,10 +204,8 @@ theorem locallyIntegrableOn_comp_homeomorph_of_map_eq [LocallyCompactSpace X]
   intro k hk hkc
   have hK := hh (T '' k) (image_subset_iff.2 hk) (hkc.image T.continuous)
   have hK' : IntegrableOn h (T '' k) (μ.map T) := by
-    rw [hμ, IntegrableOn, Measure.restrict_smul]
-    exact hK.smul_measure_nnreal
-  have := T.toMeasurableEquiv.measurableEmbedding.integrableOn_map_iff.1 hK'
-  simpa [Homeomorph.toMeasurableEquiv_coe, T.preimage_image] using this
+    simpa [hμ, IntegrableOn, Measure.restrict_smul] using hK.smul_measure_nnreal
+  simpa using T.toMeasurableEquiv.measurableEmbedding.integrableOn_map_iff.1 hK'
 
 end Pushforward
 
@@ -436,8 +432,7 @@ variable [μ.IsAddRightInvariant] (a : E)
 omit [NormedSpace ℝ E] [BorelSpace E] [FiniteDimensional ℝ E] in
 /-- `μ.map (Homeomorph.addRight a)` equals `(1 : ℝ≥0) • μ`. -/
 private theorem map_addRight_eq : μ.map (Homeomorph.addRight a) = (1 : ℝ≥0) • μ := by
-  rw [one_smul]
-  exact map_add_right_eq_self μ a
+  simpa using map_add_right_eq_self μ a
 
 omit [NormedSpace ℝ E] [NormedSpace ℝ F] [FiniteDimensional ℝ E] in
 /-- Translations preserve `Lᵖ` seminorms on corresponding sets. -/
@@ -603,28 +598,6 @@ theorem AEStronglyMeasurable.comp_add_smul {F : Type*} [TopologicalSpace F] {g :
       (Measure.quasiMeasurePreserving_smul μ ha)
   exact hg.comp_quasiMeasurePreserving (h.restrict hAB)
 
-/-- **`Lᵖ` norms under a homothety**: if the homothety `T x = c + a • (x - c)`, `a ≠ 0`, maps the
-measurable set `A` into the measurable set `B`, then
-`‖g ∘ T‖_{Lᵖ(A)} ≤ |aⁿ|^{-1/p} ‖g‖_{Lᵖ(B)}` for `0 < p < ∞`. -/
-theorem eLpNorm_comp_homothety_le {F : Type*} [NormedAddCommGroup F] (c : E) {a : ℝ}
-    (ha : a ≠ 0) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) {A B : Set E} (hA : MeasurableSet A)
-    (hB : MeasurableSet B) (hAB : ∀ x ∈ A, c + a • (x - c) ∈ B) {g : E → F}
-    (hg : AEStronglyMeasurable g (μ.restrict B)) :
-    eLpNorm (fun x ↦ g (c + a • (x - c))) p (μ.restrict A) ≤
-      ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNorm g p (μ.restrict B) := by
-  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp
-    (AEStronglyMeasurable.comp_homothety hB hg c ha hAB),
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hg,
-    ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
-  refine ENNReal.rpow_le_rpow ?_ (by positivity)
-  rw [← lintegral_indicator hA, ← lintegral_indicator hB,
-    ← lintegral_comp_homothety (μ := μ) c ha]
-  refine lintegral_mono fun x ↦ ?_
-  by_cases hx : x ∈ A
-  · simp [indicator_of_mem hx, indicator_of_mem (hAB x hx)]
-  · simp [indicator_of_notMem hx]
-
 /-- **`Lᵖ` norms under an affine map**: if `T x = b + a • x`, `a ≠ 0`, maps the measurable set `A`
 into the measurable set `B`, then `‖g ∘ T‖_{Lᵖ(A)} ≤ |aⁿ|^{-1/p} ‖g‖_{Lᵖ(B)}` for `0 < p < ∞`. -/
 theorem eLpNorm_comp_add_smul_le {F : Type*} [NormedAddCommGroup F] (b : E) {a : ℝ}
@@ -633,7 +606,6 @@ theorem eLpNorm_comp_add_smul_le {F : Type*} [NormedAddCommGroup F] (b : E) {a :
     (hg : AEStronglyMeasurable g (μ.restrict B)) :
     eLpNorm (fun x ↦ g (b + a • x)) p (μ.restrict A) ≤
       ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNorm g p (μ.restrict B) := by
-  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp
     (AEStronglyMeasurable.comp_add_smul hg b ha hAB),
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hg,
@@ -645,6 +617,19 @@ theorem eLpNorm_comp_add_smul_le {F : Type*} [NormedAddCommGroup F] (b : E) {a :
   by_cases hx : x ∈ A
   · simp [indicator_of_mem hx, indicator_of_mem (hAB x hx)]
   · simp [indicator_of_notMem hx]
+
+/-- **`Lᵖ` norms under a homothety**: if the homothety `T x = c + a • (x - c)`, `a ≠ 0`, maps the
+measurable set `A` into the measurable set `B`, then
+`‖g ∘ T‖_{Lᵖ(A)} ≤ |aⁿ|^{-1/p} ‖g‖_{Lᵖ(B)}` for `0 < p < ∞`. -/
+theorem eLpNorm_comp_homothety_le {F : Type*} [NormedAddCommGroup F] (c : E) {a : ℝ}
+    (ha : a ≠ 0) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) {A B : Set E} (hA : MeasurableSet A)
+    (hB : MeasurableSet B) (hAB : ∀ x ∈ A, c + a • (x - c) ∈ B) {g : E → F}
+    (hg : AEStronglyMeasurable g (μ.restrict B)) :
+    eLpNorm (fun x ↦ g (c + a • (x - c))) p (μ.restrict A) ≤
+      ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNorm g p (μ.restrict B) := by
+  have e (x : E) : c + a • (x - c) = (c - a • c) + a • x := by rw [smul_sub]; abel
+  simp_rw [e] at hAB ⊢
+  exact eLpNorm_comp_add_smul_le (c - a • c) ha hp0 hp hA hB hAB hg
 
 end Homothety
 

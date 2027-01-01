@@ -54,8 +54,7 @@ theorem lintegral_convolution_rpow_le {w F : E → ℝ≥0∞} (hw : Measurable 
   have hJ : ∀ x, (∫⁻ t, F t * w (x - t) ∂μ) ^ q ≤ ∫⁻ t, F t ^ q * w (x - t) ∂μ := fun x ↦ by
     have hwx : Measurable fun t ↦ w (x - t) := hw.comp (measurable_const.sub measurable_id)
     have h := lintegral_mul_rpow_le (μ := μ) hwx hF (hmass x) hq
-    simp only [mul_comm (w _)] at h
-    exact h
+    simpa [mul_comm (w _)] using h
   refine (lintegral_mono hJ).trans_eq ?_
   -- Tonelli and translation invariance
   rw [lintegral_lintegral_swap ((hFq.comp measurable_snd).mul
@@ -162,13 +161,11 @@ theorem eLpNorm_le_mul_sum_eLpNorm_apply_basis {X : Type*} [MeasurableSpace X] {
   obtain ⟨c, hcdef⟩ : ∃ c, c = ‖(b.equivFunL : E →L[ℝ] (ι → ℝ))‖ := ⟨_, rfl⟩
   have hn : ∀ i, eLpNorm (fun x ↦ ‖g x (b i)‖) p ν = eLpNorm (fun x ↦ g x (b i)) p ν :=
     fun i ↦ eLpNorm_norm _ (hg.apply_continuousLinearMap (b i))
-  have hc : (0 : ℝ) ≤ c := hcdef ▸ norm_nonneg _
   rw [← eLpNorm_norm g hg]
   calc eLpNorm (fun x ↦ ‖g x‖) p ν ≤ eLpNorm (fun x ↦ c * ∑ i, ‖g x (b i)‖) p ν := by
         refine eLpNorm_mono_real hg.norm fun x ↦ ?_
-        rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)]
-        rw [hcdef]
-        exact norm_le_mul_sum_norm_apply_basis b (g x)
+        simpa [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), hcdef] using
+          norm_le_mul_sum_norm_apply_basis b (g x)
     _ = ‖c‖ₑ * eLpNorm (fun x ↦ ∑ i, ‖g x (b i)‖) p ν := by
         rw [← eLpNorm_const_smul c (fun x ↦ ∑ i, ‖g x (b i)‖) p ν]
         rfl

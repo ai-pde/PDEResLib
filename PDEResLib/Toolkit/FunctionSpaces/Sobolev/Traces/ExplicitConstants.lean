@@ -145,7 +145,6 @@ theorem HasCkBoundary.setIntegral_norm_sq_le_trace [Nontrivial E]
   set n : ℝ := (finrank ℝ E : ℝ) with hn_def
   have hn : 0 < n := by rw [hn_def]; exact_mod_cast finrank_pos
   have hid := hΩ.finrank_mul_setIntegral_norm_sq_eq hb x₀ u
-  rw [← hn_def] at hid
   set T := trace volume Ω 2 H u
   have hT2 : Integrable (fun x ↦ ‖T x‖ ^ 2) (boundaryMeasure (Ω : Set E)) :=
     (memLp_two_iff_integrable_sq_norm (Lp.memLp T).aestronglyMeasurable).1 (Lp.memLp T)
@@ -178,7 +177,6 @@ theorem HasCkBoundary.setIntegral_norm_sq_le_trace [Nontrivial E]
       (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx ↦ ?_)
     have h := two_mul_abs_inner_apply_le (u x) (weakFDeriv volume Ω u x)
       (hR x (subset_closure hx)) (half_pos hn)
-    dsimp only
     linarith [neg_abs_le ⟪u x, weakFDeriv volume Ω u x (x - x₀)⟫]
   rw [← sub_nonneg]
   set U := ∫ x in Ω, ‖u x‖ ^ 2
@@ -188,8 +186,7 @@ theorem HasCkBoundary.setIntegral_norm_sq_le_trace [Nontrivial E]
       2 / n * (R * S + R ^ 2 / (n / 2) * G - n / 2 * U) := by
     field_simp
     ring
-  rw [e]
-  exact mul_nonneg (by positivity) (by linarith)
+  simpa [e] using mul_nonneg (by positivity) (by linarith)
 
 omit [InnerProductSpace ℝ H] in
 /-- The element of `W^{1,2}(Ω; H)` of a function of class `C¹` near `closure Ω`, with its weak
@@ -260,9 +257,8 @@ theorem HasCkBoundary.exists_setIntegral_norm_sq_le_of_contDiffOn [Nontrivial E]
         C * (∫ x, ‖u x‖ ^ 2 ∂boundaryMeasure (Ω : Set E) + ∫ x in Ω, ‖fderiv ℝ u x‖ ^ 2) := by
   obtain ⟨R, hR⟩ := hb.closure.subset_closedBall (0 : E)
   set R' := max R 0
-  have hR' : ∀ x ∈ closure (Ω : Set E), ‖x - 0‖ ≤ R' := fun x hx ↦ by
-    rw [sub_zero, ← dist_zero_right]
-    exact (hR hx).trans (le_max_left _ _)
+  have hR' : ∀ x ∈ closure (Ω : Set E), ‖x - 0‖ ≤ R' := fun x hx ↦
+    (mem_closedBall_iff_norm.1 (hR hx)).trans (le_max_left _ _)
   refine ⟨max (2 * R' / finrank ℝ E) (4 * R' ^ 2 / (finrank ℝ E) ^ 2),
     le_max_of_le_right (by positivity), fun u O hΩO hu ↦ ?_⟩
   refine (hΩ.setIntegral_norm_sq_le_of_contDiffOn hb hR' hΩO hu).trans ?_
@@ -294,10 +290,8 @@ theorem HasCkBoundary.exists_setIntegral_norm_sq_le_of_eqOn_zero [Nontrivial E]
         ∫ x in Ω, ‖u x‖ ^ 2 ≤ C * ∫ x in Ω, ‖fderiv ℝ u x‖ ^ 2 := by
   obtain ⟨R, hR⟩ := hb.closure.subset_closedBall (0 : E)
   set R' := max R 1
-  have hR' : ∀ x ∈ closure (Ω : Set E), ‖x - 0‖ ≤ R' := fun x hx ↦ by
-    rw [sub_zero, ← dist_zero_right]
-    exact (hR hx).trans (le_max_left _ _)
-  have hR0 : 0 < R' := lt_of_lt_of_le one_pos (le_max_right _ _)
+  have hR' : ∀ x ∈ closure (Ω : Set E), ‖x - 0‖ ≤ R' := fun x hx ↦
+    (mem_closedBall_iff_norm.1 (hR hx)).trans (le_max_left _ _)
   have hn : (0 : ℝ) < finrank ℝ E := by exact_mod_cast finrank_pos
   exact ⟨4 * R' ^ 2 / (finrank ℝ E) ^ 2, by positivity, fun u O hΩO hu hu0 ↦
     hΩ.setIntegral_norm_sq_le_of_contDiffOn_of_eqOn_zero hb hR' hΩO hu hu0⟩
@@ -362,8 +356,6 @@ private theorem memWkp_abs_rpow (hb : IsBounded (Ω : Set E)) {O : Set E} (hO : 
     refine ⟨hu1.abs, ?_⟩
     filter_upwards [hu1.weakFDeriv_abs, hDu] with x h1 h2
     rw [h1, h2, norm_smul]
-    refine mul_le_of_le_one_left (norm_nonneg _) ?_
-    rw [Real.norm_eq_abs]
     rcases Real.sign_apply_eq (u x) with h | h | h <;> simp [h]
   · have hG : ContDiff ℝ 1 (fun t : ℝ ↦ ‖t‖ ^ p) := contDiff_norm_rpow hp1
     have hw : ContDiffOn ℝ 1 (fun x ↦ |u x| ^ p) O := by
@@ -479,7 +471,6 @@ theorem setIntegral_sphere_norm_sq_eq {c : E} {r : ℝ} (hr : 0 < r) {O : Set E}
     simp only [outwardNormal_ball hr hx, inner_smul_right, real_inner_self_eq_norm_sq, hxc]
     field_simp
   simp only [Opens.coe_mk] at h
-  rw [hb] at h
   field_simp
   linarith
 
@@ -511,8 +502,7 @@ theorem setIntegral_sphere_norm_sq_le {c : E} {r : ℝ} (hr : 0 < r) {O : Set E}
   rw [mul_add, ← mul_assoc, inv_mul_eq_div]
   have hr' : r⁻¹ * (2 * ∫ x in ball c r, ⟪u x, fderiv ℝ u x (x - c)⟫) ≤
       (∫ x in ball c r, ‖u x‖ ^ 2) + ∫ x in ball c r, ‖fderiv ℝ u x‖ ^ 2 := by
-    rw [inv_mul_le_iff₀ hr]
-    exact hJ
+    simpa [inv_mul_le_iff₀ hr] using hJ
   linarith
 
 end PDEResLib

@@ -141,17 +141,13 @@ theorem eq_compensator_apply (hS : S.IsClosed) {f : H} (g : S.domain)
   have ha : S a = S.compCompensator f := apply_compensator_eq_compCompensator hS f
   have h : ∀ φ : S.domain, ⟪((g - a : S.domain) : H), (φ : H)⟫_𝕜 + ⟪S (g - a), S φ⟫_𝕜 = 0 := by
     intro φ
-    have h1 := inner_compensator_add_inner_eq f φ
-    have h2 := hg φ
     rw [map_sub, Submodule.coe_sub, inner_sub_left, inner_sub_left, ha]
-    linear_combination h2 - h1
-  set x : H := ((g - a : S.domain) : H)
+    linear_combination (hg φ) - (inner_compensator_add_inner_eq f φ)
   have h2 := h (g - a)
   rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K] at h2
-  have h3 : ‖x‖ ^ 2 + ‖S (g - a)‖ ^ 2 = 0 := by exact_mod_cast h2
-  have h4 : ‖x‖ ^ 2 = 0 := by nlinarith [sq_nonneg (‖S (g - a)‖), sq_nonneg (‖x‖)]
-  have h5 : (g : H) - S.compensator f = 0 := norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h4)
-  exact sub_eq_zero.1 h5
+  have h3 : ‖((g - a : S.domain) : H)‖ ^ 2 + ‖S (g - a)‖ ^ 2 = 0 := by exact_mod_cast h2
+  have h4 := ((add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _)).1 h3).1
+  exact sub_eq_zero.1 (norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h4))
 
 /-- The energy identity `‖A f‖² + ‖S A f‖² = re ⟪f, S A f⟫`. -/
 theorem norm_sq_compensator_add_norm_sq_eq (hS : S.IsClosed) (f : H) :
@@ -159,10 +155,7 @@ theorem norm_sq_compensator_add_norm_sq_eq (hS : S.IsClosed) (f : H) :
       RCLike.re ⟪f, S.compCompensator f⟫_𝕜 := by
   have h := congrArg RCLike.re
     (inner_compensator_add_inner_eq f ⟨S.compensator f, compensator_mem_domain hS f⟩)
-  rw [apply_compensator_eq_compCompensator hS] at h
-  rw [← inner_self_eq_norm_sq (𝕜 := 𝕜), ← inner_self_eq_norm_sq (𝕜 := 𝕜),
-    ← AddMonoidHom.map_add RCLike.re]
-  exact h
+  simpa [apply_compensator_eq_compCompensator hS] using h
 
 /-- `‖A f‖ ≤ ½ ‖f‖`. -/
 theorem norm_compensator_apply_le (hS : S.IsClosed) (f : H) :
@@ -182,7 +175,6 @@ theorem norm_compCompensator_apply_le (hS : S.IsClosed) (f : H) :
   set y := S.compCompensator f
   have hcs : RCLike.re ⟪f, y⟫_𝕜 ≤ ‖f‖ * ‖y‖ :=
     (RCLike.re_le_norm _).trans (norm_inner_le_norm f y)
-  have : ‖y‖ ^ 2 ≤ ‖f‖ * ‖y‖ := by nlinarith [sq_nonneg ‖S.compensator f‖]
   by_cases hy : ‖y‖ = 0
   · rw [hy]; exact norm_nonneg f
   · nlinarith [norm_nonneg y, lt_of_le_of_ne (norm_nonneg y) (Ne.symm hy)]

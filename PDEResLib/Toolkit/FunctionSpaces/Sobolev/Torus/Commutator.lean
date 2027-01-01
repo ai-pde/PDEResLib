@@ -154,8 +154,7 @@ theorem norm_besselCommutator_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (f : 
   have hs1 : (Fintype.card d : ℝ) / 2 < s - 1 := by linarith
   have hnorm :
       ‖besselCommutator hs f g‖ = Real.sqrt (∑' k, ‖commCoeff s (coeff f) (coeff g) k‖ ^ 2) := by
-    rw [norm_eq_wnorm, wnorm]
-    simp only [mul_zero, Real.rpow_zero, one_mul, coeff_besselCommutator]
+    simp [norm_eq_wnorm, wnorm]
   have hmain := sqrt_tsum_sq_commCoeff_le (one_le_of_half_card_add_one_lt hs)
     (summable_bracket_mul_norm_coeff hs1 f) (summable_norm_sq f) (summable_norm_coeff hs1 g)
     (summable_norm_sq g)
@@ -165,7 +164,6 @@ theorem norm_besselCommutator_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (f : 
     calc wiener (bessel 1 f) ≤ sobolevConst d (s - 1) * ‖bessel 1 f‖ := wiener_le hs1 _
       _ = sobolevConst d (s - 1) * ‖f‖ := by rw [norm_bessel]
   have hwg := wiener_le hs1 g
-  have hK := sobolevConst_nonneg (d := d) (s - 1)
   have hC : 0 ≤ s * 2 ^ s := by
     have := one_le_of_half_card_add_one_lt hs
     positivity
@@ -201,7 +199,6 @@ theorem coeff_besselCommutator_eq (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (f g
   simp only [Equiv.subLeft_apply, sub_sub_cancel, coeff_inclusion]
   rw [conv, conv, ← tsum_mul_left, ← (h1.mul_left _).tsum_sub h2]
   refine tsum_congr fun m ↦ ?_
-  simp only [hw]
   push_cast
   ring
 

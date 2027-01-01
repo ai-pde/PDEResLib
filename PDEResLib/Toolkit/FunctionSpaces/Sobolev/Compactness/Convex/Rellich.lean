@@ -64,13 +64,10 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
     exact hx.elim
   rcases subsingleton_or_nontrivial E with hE | hE
   · -- in dimension `0` the classes are constant, so `Lᵖ(Ω; F)` is finite-dimensional
-    have : IsFiniteMeasure (μ.restrict (Ω : Set E)) :=
-      isFiniteMeasure_restrict.2 hΩb.measure_lt_top.ne
     have : FiniteDimensional ℝ (Lp F p (μ.restrict Ω)) :=
       FiniteDimensional.of_surjective (Lp.constₗ p (μ.restrict Ω) ℝ : F →ₗ[ℝ] _) fun u ↦
         ⟨u 0, Lp.ext ((Lp.coeFn_const ..).trans (Eventually.of_forall fun x ↦ by
           simp [Subsingleton.elim x 0]))⟩
-    have : ProperSpace (Lp F p (μ.restrict Ω)) := FiniteDimensional.proper_real _
     refine (isCompact_closedBall (0 : Lp F p (μ.restrict Ω)) (max M 0)).totallyBounded.subset ?_
     rintro u ⟨f, -, hf, -, hu⟩
     rw [mem_closedBall_zero_iff, Lp.norm_def, eLpNorm_congr_ae hu]

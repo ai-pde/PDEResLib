@@ -12,6 +12,8 @@ Lebesgue norms (`pde_latex/PDE/Inequalities/ClassicalInequalities.tex`):
 * `Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow` —
   if `1/r = a/p + (1−a)/q` with `0 ≤ a ≤ 1` (exponents in `ℝ≥0∞`, `1/∞ = 0`), then
   `‖u‖_{L^r} ≤ ‖u‖_{L^p}^a ‖u‖_{L^q}^{1−a}`; the endpoints `p = ∞` or `q = ∞` are included;
+* `Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow_of_norm_le` — the same for
+  `‖u‖ ≤ ‖g‖^a ‖h‖^{1−a}`, with `‖g‖_{L^p}^a ‖h‖_{L^q}^{1−a}` on the right;
 * `Inequalities.exists_inv_eq_ofReal_mul_inv_add` — such an `a` exists whenever `p ≤ r ≤ q`, and
   `Inequalities.eLpNorm_le_add_of_le_of_le` — then `‖u‖_{L^r} ≤ ‖u‖_{L^p} + ‖u‖_{L^q}`;
 * `Inequalities.MemLp.interpolate` — `u ∈ Lᵖ ∩ Lᑫ ⇒ u ∈ Lʳ`, with the same bound.
@@ -64,6 +66,37 @@ theorem lintegral_mul_mul_le {w F G : α → ℝ≥0∞} (hw : AEMeasurable w μ
 
 variable {E : Type*} [NormedAddCommGroup E]
 
+/-- **Hölder's inequality for a geometric mean.** If `‖f‖ ≤ ‖g‖^a ‖h‖^{1−a}` a.e. and
+`1/r = a/p + (1−a)/q` with `0 ≤ a ≤ 1` (exponents in `ℝ≥0∞`, with the convention `1/∞ = 0`), then
+`‖f‖_{L^r} ≤ ‖g‖_{L^p}^a ‖h‖_{L^q}^{1−a}`. -/
+theorem eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow_of_norm_le {G H : Type*} [NormedAddCommGroup G]
+    [NormedAddCommGroup H] {f : α → E} {g : α → G} {h : α → H} (hf : AEStronglyMeasurable f μ)
+    (hg : AEStronglyMeasurable g μ) (hh : AEStronglyMeasurable h μ) {a : ℝ} (ha0 : 0 ≤ a)
+    (ha1 : a ≤ 1) (hle : ∀ᵐ x ∂μ, ‖f x‖ ≤ ‖g x‖ ^ a * ‖h x‖ ^ (1 - a)) {p q r : ℝ≥0∞}
+    (hr : r⁻¹ = ENNReal.ofReal a * p⁻¹ + ENNReal.ofReal (1 - a) * q⁻¹) :
+    eLpNorm f r μ ≤ eLpNorm g p μ ^ a * eLpNorm h q μ ^ (1 - a) := by
+  rcases ha0.eq_or_lt with rfl | ha0
+  · obtain rfl : r = q := inv_injective (by simpa using hr)
+    simpa using eLpNorm_mono_ae hf (hle.mono fun x hx ↦ by simpa using hx)
+  rcases ha1.eq_or_lt with rfl | ha1
+  · obtain rfl : r = p := inv_injective (by simpa using hr)
+    simpa using eLpNorm_mono_ae hf (hle.mono fun x hx ↦ by simpa using hx)
+  have h1a : 0 < 1 - a := sub_pos.2 ha1
+  have h0 : ENNReal.ofReal a ≠ 0 := by simpa using ha0
+  have h1 : ENNReal.ofReal (1 - a) ≠ 0 := by simpa using ha1
+  -- Hölder for `‖g‖^a ‖h‖^{1 - a}` with the exponents `p / a` and `q / (1 - a)`
+  have : (p / ENNReal.ofReal a).HolderTriple (q / ENNReal.ofReal (1 - a)) r := ⟨by
+    rw [ENNReal.inv_div (.inl ofReal_ne_top) (.inl h0),
+      ENNReal.inv_div (.inl ofReal_ne_top) (.inl h1), hr, div_eq_mul_inv, div_eq_mul_inv]⟩
+  have hH := eLpNorm_smul_le_mul_eLpNorm (p := p / ENNReal.ofReal a)
+    (q := q / ENNReal.ofReal (1 - a)) (r := r) (μ := μ)
+    ((Real.continuous_rpow_const ha0.le).comp_aestronglyMeasurable hg.norm)
+    ((Real.continuous_rpow_const h1a.le).comp_aestronglyMeasurable hh.norm)
+  rw [eLpNorm_norm_rpow g hg ha0, eLpNorm_norm_rpow h hh h1a,
+    ENNReal.div_mul_cancel h0 ofReal_ne_top, ENNReal.div_mul_cancel h1 ofReal_ne_top] at hH
+  refine (eLpNorm_mono_ae hf (hle.mono fun x hx ↦ hx.trans_eq ?_)).trans hH
+  exact (Real.norm_of_nonneg (by positivity)).symm
+
 /-- **Interpolation of `Lᵖ` norms.** If `1/r = a/p + (1−a)/q` with `0 ≤ a ≤ 1` (exponents in
 `ℝ≥0∞`, with the convention `1/∞ = 0`) and `p, q ≠ 0`, then
 `‖f‖_{L^r} ≤ ‖f‖_{L^p}^a ‖f‖_{L^q}^{1−a}`. -/
@@ -72,29 +105,10 @@ theorem eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow {f : α → E} (hf : AEStrongly
     (hr : r⁻¹ = ENNReal.ofReal a * p⁻¹ + ENNReal.ofReal (1 - a) * q⁻¹) :
     eLpNorm f r μ ≤ eLpNorm f p μ ^ a * eLpNorm f q μ ^ (1 - a) := by
   have _ := And.intro hp hq -- `p, q ≠ 0` is not needed
-  rcases ha0.eq_or_lt with rfl | ha0
-  · obtain rfl : r = q := inv_injective (by simpa using hr)
-    simp
-  rcases ha1.eq_or_lt with rfl | ha1
-  · obtain rfl : r = p := inv_injective (by simpa using hr)
-    simp
-  have h1a : 0 < 1 - a := sub_pos.2 ha1
-  have h0 : ENNReal.ofReal a ≠ 0 := by simpa using ha0
-  have h1 : ENNReal.ofReal (1 - a) ≠ 0 := by simpa using ha1
-  -- Hölder for `‖f‖ = ‖f‖^a ‖f‖^{1 - a}` with the exponents `p / a` and `q / (1 - a)`
-  have : (p / ENNReal.ofReal a).HolderTriple (q / ENNReal.ofReal (1 - a)) r := ⟨by
-    rw [ENNReal.inv_div (.inl ofReal_ne_top) (.inl h0),
-      ENNReal.inv_div (.inl ofReal_ne_top) (.inl h1), hr, div_eq_mul_inv, div_eq_mul_inv]⟩
-  have hH := eLpNorm_smul_le_mul_eLpNorm (p := p / ENNReal.ofReal a)
-    (q := q / ENNReal.ofReal (1 - a)) (r := r) (μ := μ)
-    ((Real.continuous_rpow_const ha0.le).comp_aestronglyMeasurable hf.norm)
-    ((Real.continuous_rpow_const h1a.le).comp_aestronglyMeasurable hf.norm)
-  rw [eLpNorm_norm_rpow f hf ha0, eLpNorm_norm_rpow f hf h1a,
-    ENNReal.div_mul_cancel h0 ofReal_ne_top, ENNReal.div_mul_cancel h1 ofReal_ne_top] at hH
-  refine le_of_eq_of_le ?_ hH
-  rw [← eLpNorm_norm _ hf]
-  congr 1 with x
-  simp [← Real.rpow_add_of_nonneg (norm_nonneg (f x)) ha0.le h1a.le]
+  refine eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow_of_norm_le hf hf hf ha0 ha1
+    (.of_forall fun x ↦ ?_) hr
+  rw [← Real.rpow_add_of_nonneg (norm_nonneg _) ha0 (sub_nonneg.2 ha1), add_sub_cancel,
+    Real.rpow_one]
 
 /-- **The interpolation parameter.** For `0 < p ≤ r ≤ q` there is `a ∈ [0, 1]` with
 `1/r = a/p + (1 - a)/q`, and `a > 0` if `r < q`. -/
@@ -142,8 +156,7 @@ theorem MemLp.interpolate {f : α → E} {p q r : ℝ≥0∞} (hp : p ≠ 0) (hq
     exact ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.inv_ne_top.2 hp),
       ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.inv_ne_top.2 hq)⟩ hr.symm
   refine ⟨(memLp_iff_eLpNorm_of_ne_zero hr0).2 (lt_of_le_of_lt h ?_), h⟩
-  exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ha0 hfp.eLpNorm_ne_top)
-    (ENNReal.rpow_lt_top_of_nonneg (by linarith) hfq.eLpNorm_ne_top)
+  finiteness
 
 /-- Real-valued form of the interpolation bound. -/
 theorem toReal_eLpNorm_le_of_interpolate {f : α → E} {p q r : ℝ≥0∞} (hp : p ≠ 0) (hq : q ≠ 0)

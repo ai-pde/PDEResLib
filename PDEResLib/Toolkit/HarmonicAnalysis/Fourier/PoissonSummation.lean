@@ -112,21 +112,13 @@ lemma finrank_Λ : finrank ℤ (Λ : Submodule ℤ (EuclideanSpace ℝ ι)) = Fi
 lemma summable_Λ_one_add_norm_pow_inv {N : ℕ} (hN : Fintype.card ι < N) :
     Summable fun z : (Λ : Submodule ℤ (EuclideanSpace ℝ ι)) ↦
       ((1 + ‖(z : EuclideanSpace ℝ ι)‖) ^ N)⁻¹ := by
-  have h := ZLattice.summable_norm_pow_inv (Λ : Submodule ℤ (EuclideanSpace ℝ ι)) N
-    (by rw [finrank_Λ]; exact hN)
-  refine Summable.of_norm_bounded_eventually
-    (g := fun z : (Λ : Submodule ℤ (EuclideanSpace ℝ ι)) ↦ ‖z‖⁻¹ ^ N) h ?_
-  have hfin : ({(0 : (Λ : Submodule ℤ (EuclideanSpace ℝ ι)))} : Set _).Finite :=
-    Set.finite_singleton _
-  filter_upwards [hfin.compl_mem_cofinite] with z hz
-  have hz0 : (z : EuclideanSpace ℝ ι) ≠ 0 := by
-    intro h0; apply hz; simp only [Set.mem_singleton_iff]; exact Subtype.ext h0
-  have hpos : 0 < ‖(z : EuclideanSpace ℝ ι)‖ := norm_pos_iff.2 hz0
-  rw [norm_inv, norm_pow, Real.norm_of_nonneg (by positivity), inv_pow]
-  have hz' : ‖z‖ = ‖(z : EuclideanSpace ℝ ι)‖ := rfl
-  rw [hz']
+  refine Summable.of_norm_bounded_eventually (ZLattice.summable_norm_pow_inv
+    (Λ : Submodule ℤ (EuclideanSpace ℝ ι)) N (by rwa [finrank_Λ])) ?_
+  filter_upwards [(Set.finite_singleton 0).compl_mem_cofinite] with z hz
+  have hpos : 0 < ‖(z : EuclideanSpace ℝ ι)‖ := norm_pos_iff.2 fun h ↦ hz (Subtype.ext h)
+  rw [Real.norm_of_nonneg (by positivity), inv_pow, ← Submodule.norm_coe]
   gcongr
-  linarith
+  exact le_add_of_nonneg_left zero_le_one
 
 /-- Summability of `(1 + ‖m‖)^{-N}` over `ℤ^ι` for `N > card ι`. -/
 lemma summable_one_add_norm_latticePt_pow_inv {N : ℕ} (hN : Fintype.card ι < N) :
@@ -176,21 +168,10 @@ lemma integral_eq_tsum_cube (g : EuclideanSpace ℝ ι → ℂ) (hg : Integrable
 lemma norm_le_card_of_mem_cube {x : EuclideanSpace ℝ ι} (hx : x ∈ cube) :
     ‖x‖ ≤ Fintype.card ι := by
   rw [EuclideanSpace.norm_eq, Real.sqrt_le_iff]
-  refine ⟨by positivity, ?_⟩
-  calc ∑ i, ‖x i‖ ^ 2 ≤ ∑ _i : ι, (1 : ℝ) := by
-        refine Finset.sum_le_sum fun i _ ↦ ?_
-        have h := hx i
-        rw [Real.norm_eq_abs, abs_of_nonneg h.1]
-        nlinarith [h.1, h.2]
-    _ = Fintype.card ι := by simp
-    _ ≤ (Fintype.card ι : ℝ) ^ 2 := by
-        have : (1 : ℝ) ≤ Fintype.card ι ∨ (Fintype.card ι : ℝ) = 0 := by
-          rcases Nat.eq_zero_or_pos (Fintype.card ι) with h | h
-          · right; exact_mod_cast h
-          · left; exact_mod_cast h
-        rcases this with h | h
-        · nlinarith
-        · rw [h]; norm_num
+  refine ⟨by positivity, (Finset.sum_le_card_nsmul _ _ 1 fun i _ ↦ ?_).trans ?_⟩
+  · exact pow_le_one₀ (norm_nonneg _) (by rw [Real.norm_of_nonneg (hx i).1]; exact (hx i).2.le)
+  · rw [nsmul_one, Finset.card_univ]
+    exact_mod_cast Nat.le_self_pow two_ne_zero _
 
 /-- `cube (ι := ι)` is contained in `Metric.closedBall 0 (Fintype.card ι)`. -/
 lemma cube_subset_closedBall :
@@ -244,19 +225,15 @@ lemma proj_eq_iff (x y : ι → ℝ) :
     proj x = proj y ↔ ∃ m : ι → ℤ, y = x + fun i ↦ (m i : ℝ) := by
   constructor
   · intro h
-    have h' : ∀ i, ∃ n : ℤ, (n : ℝ) = y i - x i := by
-      intro i
-      have := congrFun h i
-      simp only [proj] at this
-      rw [eq_comm, QuotientAddGroup.eq_iff_sub_mem, AddSubgroup.mem_zmultiples_iff] at this
-      obtain ⟨n, hn⟩ := this
-      exact ⟨n, by simpa using hn⟩
+    have h' (i) : ∃ n : ℤ, (n : ℝ) = y i - x i := by
+      have := (congrFun h i).symm
+      rw [proj, proj, QuotientAddGroup.eq_iff_sub_mem, AddSubgroup.mem_zmultiples_iff] at this
+      simpa using this
     choose m hm using h'
-    exact ⟨m, by ext i; simp only [Pi.add_apply]; linarith [hm i]⟩
+    exact ⟨m, by ext i; simp [hm]⟩
   · rintro ⟨m, rfl⟩
     funext i
-    simp only [proj, Pi.add_apply]
-    simp
+    simp [proj]
 
 omit [Fintype ι] in
 /-- `proj (0 : ι → ℝ)` vanishes. -/
@@ -289,12 +266,10 @@ lemma fourierChar_neg_inner_latticePt_add (m k : ι → ℤ) (y : EuclideanSpace
   rw [this]
   have h1 : 𝐞 (-((∑ i, m i * k i : ℤ) : ℝ)) = 1 := by
     ext
-    rw [Real.fourierChar_apply, Circle.coe_one]
-    have := Complex.exp_int_mul_two_pi_mul_I (-(∑ i, m i * k i : ℤ))
-    rw [← this]
-    congr 1
+    rw [Real.fourierChar_apply, Circle.coe_one,
+      ← Complex.exp_int_mul_two_pi_mul_I (-(∑ i, m i * k i : ℤ))]
     push_cast
-    ring
+    ring_nf
   rw [h1, one_mul]
 
 /-! ### Periodisation -/
@@ -310,23 +285,13 @@ variable {f} {C : ℝ} {N : ℕ}
 lemma norm_le_of_decay (hC : ∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹) {R : ℝ} (hR : 0 ≤ R)
     {x : EuclideanSpace ℝ ι} (hx : ‖x‖ ≤ R) (y : EuclideanSpace ℝ ι) :
     ‖f (y + x)‖ ≤ C * (1 + R) ^ N * ((1 + ‖y‖) ^ N)⁻¹ := by
-  have hC0 : 0 ≤ C := by
-    have := hC 0
-    simp only [norm_zero, add_zero, one_pow, inv_one, mul_one] at this
-    exact le_trans (norm_nonneg _) this
+  have hC0 : 0 ≤ C := by simpa using (norm_nonneg _).trans (hC 0)
   refine (hC _).trans ?_
   rw [mul_assoc]
   gcongr
-  have h1 : 1 + ‖y‖ ≤ (1 + ‖y + x‖) * (1 + R) := by
-    have : ‖y‖ ≤ ‖y + x‖ + ‖x‖ := by
-      calc ‖y‖ = ‖(y + x) - x‖ := by rw [add_sub_cancel_right]
-        _ ≤ ‖y + x‖ + ‖x‖ := norm_sub_le _ _
-    nlinarith [norm_nonneg (y + x), norm_nonneg x]
-  have h2 : (1 + ‖y‖) ^ N ≤ (1 + R) ^ N * (1 + ‖y + x‖) ^ N := by
-    rw [← mul_pow, mul_comm]
-    exact pow_le_pow_left₀ (by positivity) h1 N
-  rw [← div_eq_mul_inv, le_div_iff₀ (by positivity), inv_mul_le_iff₀ (by positivity)]
-  linarith
+  rw [← div_eq_mul_inv, le_div_iff₀ (by positivity), inv_mul_le_iff₀ (by positivity), ← mul_pow]
+  gcongr
+  nlinarith [norm_nonneg (y + x), norm_nonneg x, norm_le_add_norm_add y x]
 
 /-- If `∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹` and `Fintype.card ι < N`, then `fun m : ι → ℤ ↦ f
 (latticePt m + x)` is summable. -/
@@ -339,11 +304,8 @@ lemma summable_shift (hC : ∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹) (h
 `periodize f` is continuous. -/
 lemma continuous_periodize (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹)
     (hN : Fintype.card ι < N) : Continuous (periodize f) := by
-  rw [continuous_iff_continuousAt]
-  intro x₀
-  have hR : ‖x₀‖ < ‖x₀‖ + 1 := by linarith
-  refine ContinuousOn.continuousAt (s := Metric.ball 0 (‖x₀‖ + 1)) ?_
-    (Metric.isOpen_ball.mem_nhds (by simp [hR]))
+  refine continuous_iff_continuousAt.2 fun x₀ ↦ ContinuousOn.continuousAt
+    (s := Metric.ball 0 (‖x₀‖ + 1)) ?_ (Metric.isOpen_ball.mem_nhds (by simp))
   refine continuousOn_tsum (fun m ↦ (hf.comp (continuous_const.add continuous_id)).continuousOn)
     ((summable_one_add_norm_latticePt_pow_inv hN).mul_left (C * (1 + (‖x₀‖ + 1)) ^ N))
     fun _ x hx ↦ ?_
@@ -428,89 +390,59 @@ lemma continuous_char_mul (hf : Continuous f) (k : ι → ℤ) (m : ι → ℤ) 
 lemma iocCube_ae_eq_cube :
     ({x : EuclideanSpace ℝ ι | ∀ i, x i ∈ Ioc (0 : ℝ) 1} : Set (EuclideanSpace ℝ ι))
       =ᵐ[volume] (cube (ι := ι)) := by
-  have h1 : (Set.pi Set.univ fun _ : ι ↦ Ioc (0 : ℝ) 1)
-      =ᵐ[(volume : Measure (ι → ℝ))] Set.pi Set.univ fun _ : ι ↦ Ico (0 : ℝ) 1 :=
-    Measure.pi_Ioc_ae_eq_pi_Icc.trans Measure.pi_Ico_ae_eq_pi_Icc.symm
-  have h2 := (PiLp.volume_preserving_ofLp ι).quasiMeasurePreserving.preimage_ae_eq h1
-  have h3 : ({x : EuclideanSpace ℝ ι | ∀ i, x i ∈ Ioc (0 : ℝ) 1} : Set (EuclideanSpace ℝ ι))
-      = WithLp.ofLp ⁻¹' (Set.pi Set.univ fun _ : ι ↦ Ioc (0 : ℝ) 1) := by
-    ext x; simp
-  have h4 : (cube (ι := ι)) = WithLp.ofLp ⁻¹' (Set.pi Set.univ fun _ : ι ↦ Ico (0 : ℝ) 1) := by
-    ext x; simp [cube]
-  rw [h3, h4]
-  exact h2
+  have h := (PiLp.volume_preserving_ofLp ι).quasiMeasurePreserving.preimage_ae_eq
+    (Measure.pi_Ioc_ae_eq_pi_Icc.trans Measure.pi_Ico_ae_eq_pi_Icc.symm :
+      (Set.pi Set.univ fun _ : ι ↦ Ioc (0 : ℝ) 1) =ᵐ[(volume : Measure (ι → ℝ))]
+        Set.pi Set.univ fun _ : ι ↦ Ico (0 : ℝ) 1)
+  simpa only [cube, Set.preimage, Set.mem_univ_pi] using h
 
 /-- Change of variables `ℝ^ι → EuclideanSpace ℝ ι` for the torus integral. -/
 lemma setIntegral_toLp (G : EuclideanSpace ℝ ι → ℂ) :
     ∫ x in {x : ι → ℝ | ∀ i, x i ∈ Ioc (0 : ℝ) 1}, G (WithLp.toLp 2 x)
-      = ∫ y in {y : EuclideanSpace ℝ ι | ∀ i, y i ∈ Ioc (0 : ℝ) 1}, G y := by
-  have h := (PiLp.volume_preserving_toLp ι).setIntegral_preimage_emb
+      = ∫ y in {y : EuclideanSpace ℝ ι | ∀ i, y i ∈ Ioc (0 : ℝ) 1}, G y :=
+  (PiLp.volume_preserving_toLp ι).setIntegral_preimage_emb
     (MeasurableEquiv.toLp 2 (ι → ℝ)).measurableEmbedding G
     {y : EuclideanSpace ℝ ι | ∀ i, y i ∈ Ioc (0 : ℝ) 1}
-  exact h
 
 /-- The `k`-th Fourier coefficient of the periodisation of `f` is `𝓕 f (k)`. -/
 theorem mFourierCoeff_torusLift (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹)
     (hN : Fintype.card ι < N) (k : ι → ℤ) :
     UnitAddTorus.mFourierCoeff (torusLift f) k = 𝓕 f (latticePt k) := by
   classical
-  set G : EuclideanSpace ℝ ι → ℂ := fun y ↦ 𝐞 (-⟪y, latticePt k⟫) • periodize f y with hG
-  -- Step 1: the torus integral as an integral over the cube in `EuclideanSpace`
-  have step1 : UnitAddTorus.mFourierCoeff (torusLift f) k = ∫ y in cube, G y := by
+  set G : EuclideanSpace ℝ ι → ℂ := fun y ↦ 𝐞 (-⟪y, latticePt k⟫) • f y
+  have hG (m) (y) : 𝐞 (-⟪y, latticePt k⟫) • f (latticePt m + y) = G (latticePt m + y) := by
+    simp only [G, fourierChar_neg_inner_latticePt_add]
+  -- the torus integral as an integral over the cube in `EuclideanSpace`
+  have step1 : UnitAddTorus.mFourierCoeff (torusLift f) k =
+      ∫ y in cube, ∑' m, G (latticePt m + y) := by
+    have h (x : ι → ℝ) : UnitAddTorus.mFourier (-k) (fun i ↦ (x i : UnitAddCircle))
+        • torusLift f (fun i ↦ (x i : UnitAddCircle)) =
+          ∑' m, G (latticePt m + WithLp.toLp 2 x) := by
+      change UnitAddTorus.mFourier (-k) (proj x) • torusLift f (proj x) = _
+      simp_rw [mFourier_neg_proj, torusLift_proj, ← hG, periodize, Circle.smul_def, smul_eq_mul,
+        tsum_mul_left]
     rw [UnitAddTorus.mFourierCoeff_eq_integral (torusLift f) k (fun _ ↦ 0)]
-    have : (fun x : ι → ℝ ↦ UnitAddTorus.mFourier (-k) (fun i ↦ (x i : UnitAddCircle))
-        • torusLift f (fun i ↦ (x i : UnitAddCircle))) = fun x ↦ G (WithLp.toLp 2 x) := by
-      funext x
-      have h1 : (fun i ↦ (x i : UnitAddCircle)) = proj x := rfl
-      rw [h1, mFourier_neg_proj, torusLift_proj]
-      simp only [hG, Circle.smul_def, smul_eq_mul]
-    simp only [zero_add]
-    rw [this, setIntegral_toLp, setIntegral_congr_set iocCube_ae_eq_cube]
-  -- Step 2: expand the periodisation and swap sum and integral
-  set H : (ι → ℤ) → EuclideanSpace ℝ ι → ℂ :=
-    fun m y ↦ 𝐞 (-⟪y, latticePt k⟫) • f (latticePt m + y) with hH
-  have hGH : ∀ y, G y = ∑' m, H m y := by
-    intro y
-    simp only [hG, hH, periodize, Circle.smul_def, smul_eq_mul, tsum_mul_left]
-  have hd : (0 : ℝ) ≤ Fintype.card ι := by positivity
-  have hbound : ∀ m, ∀ y ∈ cube, ‖H m y‖ ≤
+    simp only [zero_add, h]
+    rw [setIntegral_toLp fun y ↦ ∑' m, G (latticePt m + y),
+      setIntegral_congr_set iocCube_ae_eq_cube]
+  have hbound (m) (y) (hy : y ∈ cube) : ‖G (latticePt m + y)‖ ≤
       C * (1 + Fintype.card ι) ^ N * ((1 + ‖latticePt m‖) ^ N)⁻¹ := by
-    intro m y hy
-    change ‖𝐞 (-⟪y, latticePt k⟫) • f (latticePt m + y)‖ ≤ _
-    rw [Circle.smul_def, smul_eq_mul, norm_mul, Circle.norm_coe, one_mul]
-    exact norm_le_of_decay hC hd (norm_le_card_of_mem_cube hy) _
-  have hint : ∀ m, Integrable (H m) (volume.restrict cube) := by
-    intro m
-    refine Measure.integrableOn_of_bounded volume_cube_lt_top.ne
+    rw [← hG, Circle.norm_smul]
+    exact norm_le_of_decay hC (by positivity) (norm_le_card_of_mem_cube hy) _
+  have hint (m) : IntegrableOn (fun y ↦ G (latticePt m + y)) cube := by
+    simp_rw [← hG]
+    exact Measure.integrableOn_of_bounded volume_cube_lt_top.ne
       (continuous_char_mul hf k m).aestronglyMeasurable
-      (ae_restrict_of_forall_mem measurableSet_cube (hbound m))
-  have hsum : Summable fun m ↦ ∫ y in cube, ‖H m y‖ := by
-    refine Summable.of_nonneg_of_le (fun m ↦ integral_nonneg fun y ↦ norm_nonneg _) (fun m ↦ ?_)
-      (((summable_one_add_norm_latticePt_pow_inv hN).mul_left
-        (C * (1 + Fintype.card ι) ^ N)).mul_right
-        ((volume : Measure (EuclideanSpace ℝ ι)).real cube))
-    have := norm_setIntegral_le_of_norm_le_const (μ := volume) (s := cube)
-      (f := fun y ↦ ‖H m y‖) volume_cube_lt_top
-      (fun y hy ↦ by rw [norm_norm]; exact hbound m y hy)
-    exact le_trans (Real.le_norm_self _) this
-  have step2 : ∫ y in cube, G y = ∑' m, ∫ y in cube, H m y := by
-    simp_rw [hGH]
-    exact (hasSum_integral_of_summable_integral_norm hint hsum).tsum_eq.symm
-  -- Step 3: periodicity of the character and reindexing by the lattice
-  set G₀ : EuclideanSpace ℝ ι → ℂ := fun y ↦ 𝐞 (-⟪y, latticePt k⟫) • f y with hG₀
-  have step3 : ∀ m, ∫ y in cube, H m y = ∫ y in cube, G₀ (latticePt m + y) := by
-    intro m
-    refine setIntegral_congr_fun measurableSet_cube fun y _ ↦ ?_
-    simp only [hH, hG₀, fourierChar_neg_inner_latticePt_add]
-  have step4 : ∑' m, ∫ y in cube, G₀ (latticePt m + y)
-      = ∑' z : (Λ : Submodule ℤ (EuclideanSpace ℝ ι)),
-        ∫ y in cube, G₀ ((z : EuclideanSpace ℝ ι) + y) := by
-    rw [← (latticeEquiv (ι := ι)).tsum_eq]
-    simp only [latticeEquiv_apply_coe]
-  rw [step1, step2]
-  simp_rw [step3]
-  rw [step4, ← integral_eq_tsum_cube G₀ (integrable_char_mul hf.aestronglyMeasurable hC hN k),
-    Real.fourier_eq]
+      (ae_restrict_of_forall_mem measurableSet_cube fun y hy ↦ by rw [hG]; exact hbound m y hy)
+  have hsum : Summable fun m ↦ ∫ y in cube, ‖G (latticePt m + y)‖ :=
+    Summable.of_nonneg_of_le (fun m ↦ integral_nonneg fun y ↦ norm_nonneg _)
+      (fun m ↦ (Real.le_norm_self _).trans (norm_setIntegral_le_of_norm_le_const volume_cube_lt_top
+        fun y hy ↦ by rw [norm_norm]; exact hbound m y hy))
+      (((summable_one_add_norm_latticePt_pow_inv hN).mul_left _).mul_right _)
+  rw [step1, ← (hasSum_integral_of_summable_integral_norm hint hsum).tsum_eq, Real.fourier_eq,
+    integral_eq_tsum_cube G (integrable_char_mul hf.aestronglyMeasurable hC hN k),
+    ← (latticeEquiv (ι := ι)).tsum_eq]
+  rfl
 
 /-! ### Poisson summation -/
 
@@ -539,9 +471,7 @@ lemma _root_.SchwartzMap.exists_norm_le_inv_one_add_pow {E F : Type*} [NormedAdd
   have h := SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (N, (0 : ℕ))) (k := N) (n := 0)
     le_rfl le_rfl g x
   rw [norm_iteratedFDeriv_zero] at h
-  have hpos : 0 < (1 + ‖x‖) ^ N := by positivity
-  rw [le_mul_inv_iff₀ hpos, mul_comm]
-  exact h
+  rwa [le_mul_inv_iff₀ (by positivity), mul_comm]
 
 /-- **Poisson summation on `ℝ^ι`** for Schwartz functions. -/
 theorem schwartz_tsum_eq_tsum_fourier (g : 𝓢(EuclideanSpace ℝ ι, ℂ)) :
@@ -551,9 +481,7 @@ theorem schwartz_tsum_eq_tsum_fourier (g : 𝓢(EuclideanSpace ℝ ι, ℂ)) :
   obtain ⟨C', hC'⟩ := (𝓕 g).exists_norm_le_inv_one_add_pow (Fintype.card ι + 1)
   have hN : Fintype.card ι < Fintype.card ι + 1 := Nat.lt_succ_self _
   refine tsum_eq_tsum_fourier g.continuous hC hN ?_
-  refine Summable.of_norm_bounded ((summable_one_add_norm_latticePt_pow_inv hN).mul_left C')
-    fun k ↦ ?_
-  have := hC' (latticePt k)
-  rwa [SchwartzMap.fourier_coe] at this
+  simpa only [SchwartzMap.fourier_coe] using Summable.of_norm_bounded
+    ((summable_one_add_norm_latticePt_pow_inv hN).mul_left C') fun k ↦ hC' (latticePt k)
 
 end PoissonSummation

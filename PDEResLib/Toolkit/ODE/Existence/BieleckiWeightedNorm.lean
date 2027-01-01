@@ -85,8 +85,7 @@ theorem norm_unweight_sub_le (w₁ w₂ : C(Icc 0 T, E)) {s : ℝ} (hs : s ∈ I
   rw [unweight_of_mem hT κ w₁ hs, unweight_of_mem hT κ w₂ hs, ← smul_sub, norm_smul,
     Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
   refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
-  have := (w₁ - w₂).norm_coe_le_norm ⟨s, hs⟩
-  simpa using this
+  simpa using (w₁ - w₂).norm_coe_le_norm ⟨s, hs⟩
 
 variable [CompleteSpace E] {f : E → E}
 
@@ -98,8 +97,7 @@ noncomputable def picardMap (hf : Continuous f) (x₀ : E) (w : C(Icc 0 T, E)) :
     have hc : Continuous fun τ : ℝ ↦
         Real.exp (-(κ * τ)) • (x₀ + ∫ s in (0 : ℝ)..τ, f (unweight hT κ w s)) := by
       refine (Real.continuous_exp.comp (continuous_const.mul continuous_id).neg).smul
-        (continuous_const.add ?_)
-      refine continuous_iff_continuousAt.mpr fun τ ↦ ?_
+        (continuous_const.add (continuous_iff_continuousAt.mpr fun τ ↦ ?_))
       exact ((hf.comp (continuous_unweight hT κ w)).integral_hasStrictDerivAt 0
         τ).hasDerivAt.continuousAt
     exact hc.comp continuous_subtypeVal⟩
@@ -156,18 +154,15 @@ theorem contractingWith_picardMap {K : ℝ≥0} (hf : LipschitzWith K f) (hκ : 
   · rw [dist_eq_norm, dist_eq_norm]
     change ‖_‖ ≤ (K / κ) * ‖w₁ - w₂‖
     rw [ContinuousMap.norm_le _ (mul_nonneg (div_nonneg K.coe_nonneg hκ0.le) (norm_nonneg _))]
-    intro t
-    rw [sub_apply]
-    exact norm_picardMap_sub_apply_le hT κ hf hκ0 x₀ w₁ w₂ t
+    exact fun t ↦ norm_picardMap_sub_apply_le hT κ hf hκ0 x₀ w₁ w₂ t
 
 /-- A fixed point of the weighted Picard map is a weighted solution of the integral equation. -/
 private theorem isFixedPt_picardMap_iff (hf : Continuous f) (x₀ : E) (w : C(Icc 0 T, E)) :
     IsFixedPt (picardMap hT κ hf x₀) w ↔
       ∀ t ∈ Icc 0 T, unweight hT κ w t = x₀ + ∫ s in (0 : ℝ)..t, f (unweight hT κ w s) := by
   rw [IsFixedPt, ContinuousMap.ext_iff, Subtype.forall]
-  refine forall₂_congr fun t ht ↦ ?_
-  rw [picardMap_apply, Real.exp_neg, inv_smul_eq_iff₀ (Real.exp_ne_zero _),
-    unweight_of_mem hT κ w ht, eq_comm]
+  exact forall₂_congr fun t ht ↦ by rw [picardMap_apply, Real.exp_neg,
+    inv_smul_eq_iff₀ (Real.exp_ne_zero _), unweight_of_mem hT κ w ht, eq_comm]
 
 /-- **Existence and uniqueness on `[0, T]` by the Bielecki weighted norm.**  For a globally
 `K`-Lipschitz field `f`, `T ≥ 0` and `x₀ ∈ E`, the problem `x' = f x`, `x 0 = x₀` has a
@@ -180,7 +175,6 @@ theorem exists_unique_solution_Icc {K : ℝ≥0} (hf : LipschitzWith K f) (x₀ 
         (∀ t ∈ Ioo 0 T, HasDerivWithinAt β (f (β t)) (Ioi t) t) → β 0 = x₀ →
         EqOn β α (Icc 0 T) := by
   set κ : ℝ := (K : ℝ) + 1
-  have : Nonempty C(Icc 0 T, E) := ⟨ContinuousMap.const _ 0⟩
   have hΨ := contractingWith_picardMap hT κ hf (lt_add_one _) x₀
   set w := ContractingWith.fixedPoint _ hΨ
   have hw := (isFixedPt_picardMap_iff hT κ hf.continuous x₀ w).1 hΨ.fixedPoint_isFixedPt

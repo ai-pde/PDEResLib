@@ -72,7 +72,6 @@ omit [Fintype d] in
 /-- `π` is measurable. -/
 theorem measurable_toTorus [Finite d] :
     Measurable (toTorus : EuclideanSpace ℝ d → UnitAddTorus d) := by
-  have := Fintype.ofFinite d
   exact continuous_toTorus.measurable
 
 omit [Fintype d] in
@@ -124,7 +123,6 @@ omit [Fintype d] in
 theorem cellRep_toTorus_of_mem {x : EuclideanSpace ℝ d} (hx : ∀ i, x i ∈ Ioc (0 : ℝ) 1) :
     cellRep (toTorus x) = x := by
   ext i
-  rw [cellRep_apply, toTorus_apply]
   exact AddCircle.equivIoc_coe_of_mem (by simpa using hx i)
 
 /-- The index `(⌈xᵢ⌉ - 1)ᵢ ∈ ℤᵈ` of the lattice cell `z + (0, 1]ᵈ` containing `x`. -/
@@ -177,7 +175,6 @@ private theorem mem_cell {z : d → ℤ} {x : EuclideanSpace ℝ d} :
 omit [Fintype d] in
 /-- `cell z` is measurable. -/
 private theorem measurableSet_cell [Finite d] (z : d → ℤ) : MeasurableSet (cell z) := by
-  have := Fintype.ofFinite d
   have : cell z = ⋂ i, (fun x : EuclideanSpace ℝ d ↦ x i) ⁻¹' Ioc (z i : ℝ) (z i + 1) := by
     ext x; simp [mem_cell]
   rw [this]
@@ -188,7 +185,6 @@ omit [Fintype d] in
 /-- `cellRep` is a measurable embedding. -/
 theorem measurableEmbedding_cellRep [Finite d] :
     MeasurableEmbedding (cellRep : UnitAddTorus d → _) := by
-  have := Fintype.ofFinite d
   have hs : MeasurableSet {x : d → ℝ | ∀ i, x i ∈ Ioc ((0 : d → ℝ) i) ((0 : d → ℝ) i + 1)} :=
     MeasurableSet.univ_pi' fun i ↦ measurableSet_Ioc
   exact (MeasurableEquiv.toLp 2 (d → ℝ)).measurableEmbedding.comp
@@ -209,7 +205,7 @@ theorem measurePreserving_cellRep :
     {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Ioc (0 : ℝ) 1}
   have e : (WithLp.toLp 2 ⁻¹' {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Ioc (0 : ℝ) 1}) =
       {x : d → ℝ | ∀ i, x i ∈ Ioc ((0 : d → ℝ) i) ((0 : d → ℝ) i + 1)} := by
-    ext x; simp
+    simp
   rw [e] at h3
   exact h3.comp (h2.comp (measurePreserving_equivPiIoc 0))
 
@@ -248,8 +244,7 @@ private theorem measurePreserving_cellRep_add' (z : d → ℤ) :
       (volume.restrict (cell z)) := by
   have e : cell z = {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Ioc (z i : ℝ) (z i + 1)} := by
     ext x; exact mem_cell
-  rw [e]
-  exact measurePreserving_cellRep_add z
+  simpa [e] using measurePreserving_cellRep_add z
 
 /-- `∫_{𝕋ᵈ} G(cellRep θ + z) dθ = ∫_{z + (0,1]ᵈ} G`. -/
 theorem integral_comp_cellRep_add {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -311,7 +306,6 @@ private theorem cellIndex_mem_cellBox {R : ℝ} {x : EuclideanSpace ℝ d} (hx :
   intro i
   have h1 : |x i| ≤ R := by
     have := PiLp.norm_apply_le x i
-    rw [Real.norm_eq_abs] at this
     exact this.trans hx
   have h2 := abs_le.1 h1
   simp only [cellIndex, Finset.mem_Icc]
@@ -373,8 +367,7 @@ theorem integral_eq_integral_sum_cellRep {F : Type*} [NormedAddCommGroup F] [Nor
   have hsplit : G = fun x ↦ ∑ z ∈ S, (cell z).indicator G x := by
     funext x
     by_cases hx : G x = 0
-    · rw [hx]
-      exact (Finset.sum_eq_zero fun z _ ↦ indicator_apply_eq_zero.2 fun _ ↦ hx).symm
+    · simpa [hx] using (Finset.sum_eq_zero fun z _ ↦ indicator_apply_eq_zero.2 fun _ ↦ hx).symm
     · rw [Finset.sum_eq_single (cellIndex x)]
       · simp [cell]
       · intro z _ hz
@@ -414,8 +407,7 @@ theorem exists_mFourierCoeff_eq_integral {K : EuclideanSpace ℝ d → ℂ} (hK 
     have hKR : K = (Metric.closedBall (0 : EuclideanSpace ℝ d) R).indicator K := by
       funext x
       by_cases hx : K x = 0
-      · rw [hx]
-        exact (indicator_apply_eq_zero.2 fun _ ↦ hx).symm
+      · simpa [hx] using (indicator_apply_eq_zero.2 fun _ ↦ hx).symm
       · simp [hR x hx]
     rw [hKR, integrable_indicator_iff measurableSet_closedBall]
     have : IsFiniteMeasure (volume.restrict (Metric.closedBall (0 : EuclideanSpace ℝ d) R)) :=
@@ -428,7 +420,6 @@ theorem exists_mFourierCoeff_eq_integral {K : EuclideanSpace ℝ d → ℂ} (hK 
         ∀ᵐ x ∂volume, ‖mFourier (-m) (toTorus x)‖ ≤ 1)
   rw [integral_eq_integral_sum_cellRep hGi (S := S) fun x hx ↦
       hS x (hR x (right_ne_zero_of_mul hx))]
-  unfold mFourierCoeff
   refine integral_congr_ae ((hP.coeFn_toLp).mono fun θ hθ ↦ ?_)
   simp only [smul_eq_mul, hθ, P, Finset.mul_sum, toTorus_add_latticePt, toTorus_cellRep]
 

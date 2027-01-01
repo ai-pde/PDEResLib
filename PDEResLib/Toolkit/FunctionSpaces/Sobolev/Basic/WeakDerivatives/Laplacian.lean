@@ -246,41 +246,12 @@ variable (μ Ω p k F) in
 def laplacian : WkpSpace μ Ω p (k + 2) F →L[ℝ] WkpSpace μ Ω p k F :=
   LinearMap.mkContinuous
     { toFun := fun u ↦ ofMemWkp u.memWkp.weakLaplacian_memWkp
-      map_add' := fun u v ↦ by
-        refine ext (Lp.ext ?_)
-        change (ofMemWkp _ : E → F) =ᵐ[μ.restrict Ω] ⇑(ofMemWkp _ + ofMemWkp _ :
-          WkpSpace μ Ω p k F)
-        filter_upwards [coeFn_ofMemWkp (u + v).memWkp.weakLaplacian_memWkp,
-          coeFn_ofMemWkp u.memWkp.weakLaplacian_memWkp,
-          coeFn_ofMemWkp v.memWkp.weakLaplacian_memWkp,
-          Lp.coeFn_add (ofMemWkp u.memWkp.weakLaplacian_memWkp).toLp
-            (ofMemWkp v.memWkp.weakLaplacian_memWkp).toLp,
-          weakLaplacian_congr_ae (μ := μ) (Ω := Ω) (Lp.coeFn_add u.toLp v.toLp),
-          (u.memWkp.of_le (by omega : 2 ≤ k + 2)).weakLaplacian_add
-            (v.memWkp.of_le (by omega : 2 ≤ k + 2))] with x h1 h2 h3 h4 h5 h6
-        rw [h1]
-        change _ = ⇑((ofMemWkp u.memWkp.weakLaplacian_memWkp).toLp +
-          (ofMemWkp v.memWkp.weakLaplacian_memWkp).toLp : Lp F p (μ.restrict Ω)) x
-        rw [h4, Pi.add_apply, h2, h3]
-        change weakLaplacian μ Ω (⇑(u.toLp + v.toLp)) x = _
-        rw [h5, h6]
-        rfl
-      map_smul' := fun c u ↦ by
-        refine ext (Lp.ext ?_)
-        change (ofMemWkp _ : E → F) =ᵐ[μ.restrict Ω] ⇑(c • ofMemWkp _ : WkpSpace μ Ω p k F)
-        filter_upwards [coeFn_ofMemWkp (c • u).memWkp.weakLaplacian_memWkp,
-          coeFn_ofMemWkp u.memWkp.weakLaplacian_memWkp,
-          Lp.coeFn_smul c (ofMemWkp u.memWkp.weakLaplacian_memWkp).toLp,
-          weakLaplacian_congr_ae (μ := μ) (Ω := Ω) (Lp.coeFn_smul c u.toLp),
-          (u.memWkp.of_le (by omega : 2 ≤ k + 2)).weakLaplacian_const_smul c]
-          with x h1 h2 h3 h4 h5
-        rw [h1]
-        change _ = ⇑(c • (ofMemWkp u.memWkp.weakLaplacian_memWkp).toLp :
-          Lp F p (μ.restrict Ω)) x
-        rw [h3, Pi.smul_apply, h2]
-        change weakLaplacian μ Ω (⇑(c • u.toLp)) x = _
-        rw [h4, h5]
-        rfl }
+      map_add' := fun u v ↦ ofMemWkp_eq_add _ _ _ ((weakLaplacian_congr_ae (μ := μ) (Ω := Ω)
+        (Lp.coeFn_add u.toLp v.toLp)).trans ((u.memWkp.of_le (by omega)).weakLaplacian_add
+          (v.memWkp.of_le (by omega))))
+      map_smul' := fun c u ↦ ofMemWkp_eq_smul _ _ ((weakLaplacian_congr_ae (μ := μ) (Ω := Ω)
+        (Lp.coeFn_smul c u.toLp)).trans
+          ((u.memWkp.of_le (by omega)).weakLaplacian_const_smul c)) }
     (Module.finrank ℝ E) norm_ofMemWkp_weakLaplacian_le
 
 /-- `Δu = Σᵢ ∂ᵢᵢu` a.e. on `Ω`. -/

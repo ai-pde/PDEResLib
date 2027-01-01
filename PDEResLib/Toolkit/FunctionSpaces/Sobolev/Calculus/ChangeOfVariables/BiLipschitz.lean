@@ -89,7 +89,6 @@ theorem addHaar_diff_setOf_differentiableAt_eq_zero {E' : Type*} [NormedAddCommG
     {L : ℝ≥0} (hT : LipschitzOnWith L T U) (hsU : s ⊆ U) :
     μ (s \ {x | DifferentiableAt ℝ T x}) = 0 := by
   have h := hT.ae_differentiableAt_of_isOpen (μ := μ) hU
-  rw [ae_iff] at h
   refine measure_mono_null (fun x hx ↦ ?_) h
   exact fun hx' ↦ hx.2 (hx' (hsU hx.1))
 

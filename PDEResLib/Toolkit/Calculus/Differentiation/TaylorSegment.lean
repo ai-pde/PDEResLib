@@ -29,9 +29,7 @@ theorem sub_sub_fderiv_eq_integral_fderiv_fderiv {f : E → F} (hf : ContDiff �
   have h3 (t : ℝ) : HasDerivAt (fun t : ℝ ↦ (1 - t) • fderiv ℝ f (x + t • u) u + f (x + t • u))
       ((1 - t) • fderiv ℝ (fderiv ℝ f) (x + t • u) u u) t := by
     simpa [Pi.add_def, Pi.smul_def'] using (((hasDerivAt_id t).const_sub 1).smul (h2 t)).add (h1 t)
-  have hc : Continuous fun t : ℝ ↦ (1 - t) • fderiv ℝ (fderiv ℝ f) (x + t • u) u u := by
-    have := hf'.continuous_fderiv one_ne_zero
-    fun_prop
+  have hc : Continuous fun t : ℝ ↦ (1 - t) • fderiv ℝ (fderiv ℝ f) (x + t • u) u u := by fun_prop
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ h3 t) (hc.intervalIntegrable _ _)]
   simp only [sub_self, zero_smul, one_smul, sub_zero, add_zero, zero_add]
   abel
@@ -47,8 +45,7 @@ theorem enorm_sub_sub_fderiv_le_lintegral_fderiv_fderiv {f : E → F} (hf : Cont
     (hf.fderiv_right (m := 1) (by norm_num)).continuous_fderiv (by norm_num)
   have hseg : Continuous (fun t : ℝ ↦ x + t • u) := by fun_prop
   have hm : Measurable (fun t : ℝ ↦ ‖fderiv ℝ (fderiv ℝ f) (x + t • u)‖ₑ) := by
-    simp only [← ofReal_norm]
-    exact (hC.comp hseg).norm.measurable.ennreal_ofReal
+    simpa using (hC.comp hseg).norm.measurable.ennreal_ofReal
   rw [sub_sub_fderiv_eq_integral_fderiv_fderiv hf x u,
     intervalIntegral.integral_of_le zero_le_one, ← lintegral_const_mul _ hm]
   refine (eNorm_integral_le_lintegral_eNorm _).trans

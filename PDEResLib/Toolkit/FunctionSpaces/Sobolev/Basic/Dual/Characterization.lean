@@ -121,14 +121,12 @@ orthonormal basis `b`: `⟪f, g⟫ = Σᵢ ⟪f (bᵢ), g (bᵢ)⟫_{L²}`. -/
 theorem inner_lp_eq_sum_applyCLM {α : Type*} [MeasurableSpace α] {ν : Measure α}
     (b : OrthonormalBasis ι ℝ E) (f g : Lp (FrobeniusMultilinear E F 1) 2 ν) :
     ⟪f, g⟫ = ∑ i, ⟪(applyCLM (fun _ ↦ b i)).compLp f, (applyCLM (fun _ ↦ b i)).compLp g⟫ := by
-  simp_rw [L2.inner_def]
   let U (i : ι) : Lp F 2 ν := (applyCLM (fun _ : Fin 1 ↦ b i)).compLp f
   let V (i : ι) : Lp F 2 ν := (applyCLM (fun _ : Fin 1 ↦ b i)).compLp g
   change (∫ x, ⟪f x, g x⟫ ∂ν) = ∑ i, ∫ x, ⟪U i x, V i x⟫ ∂ν
   rw [← integral_finsetSum Finset.univ (f := fun i x ↦ ⟪U i x, V i x⟫)
     fun i _ ↦ L2.integrable_inner (U i) (V i)]
   refine integral_congr_ae ?_
-  dsimp only [U, V]
   have hf := fun i ↦ (applyCLM (F := F) (fun _ : Fin 1 ↦ b i)).coeFn_compLp (p := 2) f
   have hg := fun i ↦ (applyCLM (F := F) (fun _ : Fin 1 ↦ b i)).coeFn_compLp (p := 2) g
   filter_upwards [ae_all_iff.2 hf, ae_all_iff.2 hg] with x hfx hgx
@@ -151,7 +149,6 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteS
 /-- The order-`0` term of the inner product of `H^k`: `⟪D⁰u, D⁰v⟫_{L²} = ⟪u, v⟫_{L²}`. -/
 theorem inner_derivLp_zero (u v : WkpSpace μ Ω 2 k F) :
     ⟪u.derivLp 0 (Nat.zero_le k), v.derivLp 0 (Nat.zero_le k)⟫ = ⟪u.toLp, v.toLp⟫ := by
-  rw [L2.inner_def, L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [coeFn_derivLp 0 (Nat.zero_le k) u, coeFn_derivLp 0 (Nat.zero_le k) v]
     with x hu hv
@@ -200,8 +197,8 @@ private def ofPiLpₗ :
     PiLp 2 (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)) →ₗ[ℝ]
       HkNeg μ Ω k F where
   toFun g := (innerSL ℝ g).comp (HkZero.toPiLpCLM μ Ω k F)
-  map_add' g g' := by ext v; simp
-  map_smul' c g := by ext v; simp
+  map_add' g g' := by simp
+  map_smul' c g := by simp
 
 /-- The norm of `ofPiLpₗ μ Ω k F g` is bounded above by the norm of `g`. -/
 private theorem norm_ofPiLpₗ_le
@@ -231,9 +228,7 @@ theorem ofPiLp_apply_eq_sum
     (g : PiLp 2 (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)))
     (v : HkZero μ Ω k F) :
     ofPiLp μ Ω k F g v = ∑ j : Fin (k + 1),
-      ⟪g j, (v : WkpSpace μ Ω 2 k F).derivLp j (Nat.lt_succ_iff.1 j.isLt)⟫ := by
-  rw [ofPiLp_apply, PiLp.inner_apply]
-  rfl
+      ⟪g j, (v : WkpSpace μ Ω 2 k F).derivLp j (Nat.lt_succ_iff.1 j.isLt)⟫ := rfl
 
 /-- Integral form of `ofPiLp`: `ofPiLp g v = Σ_j ∫_Ω ⟪f_j(x), D^j v(x)⟫ dμ`, with the Frobenius
 inner product of `j`-multilinear maps. -/
@@ -244,7 +239,6 @@ theorem ofPiLp_apply_eq_sum_integral
       (weakIteratedFDeriv μ Ω j (v : WkpSpace μ Ω 2 k F) x) ∂μ := by
   rw [ofPiLp_apply_eq_sum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [WkpSpace.coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) (v : WkpSpace μ Ω 2 k F)]
     with x hx
@@ -264,9 +258,7 @@ theorem norm_ofPiLp_apply_le
 /-- The family of weak differentials of `w ∈ H^k₀` represents `⟪w, ·⟫`:
 `ofPiLp ((D^j w)_j) v = ⟪w, v⟫_{H^k}`. -/
 theorem ofPiLp_toPiLp (w v : HkZero μ Ω k F) :
-    ofPiLp μ Ω k F (WkpSpace.toPiLp μ Ω 2 k F w) v = ⟪w, v⟫ := by
-  rw [ofPiLp_apply, ← WkpSpace.inner_eq_inner_toPiLp]
-  rfl
+    ofPiLp μ Ω k F (WkpSpace.toPiLp μ Ω 2 k F w) v = ⟪w, v⟫ := rfl
 
 variable [μ.IsAddHaarMeasure]
 
@@ -319,8 +311,8 @@ private def ofDerivLpₗ (j : ℕ) (hj : j ≤ k) :
     Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω) →ₗ[ℝ] HkNeg μ Ω k F where
   toFun f := (innerSL ℝ f).comp
     ((WkpSpace.derivLpCLM ℝ μ Ω 2 k F j hj).comp (WkpZero μ Ω 2 k F).subtypeL)
-  map_add' f f' := by ext v; simp
-  map_smul' c f := by ext v; simp
+  map_add' f f' := by simp
+  map_smul' c f := by simp
 
 /-- If `j ≤ k`, then the norm of `ofDerivLpₗ μ Ω k F j hj f` is bounded above by the norm of `f`.
 -/
@@ -396,7 +388,7 @@ private def lineDerivₗ (w : E) : Lp F 2 (μ.restrict Ω) →ₗ[ℝ] H1Neg μ 
     (((applyCLM fun _ : Fin 1 ↦ w).compLpL 2 (μ.restrict Ω)).comp
       ((WkpSpace.derivLpCLM ℝ μ Ω 2 1 F 1 le_rfl).comp (WkpZero μ Ω 2 1 F).subtypeL))
   map_add' f f' := by ext v; simp; ring
-  map_smul' c f := by ext v; simp
+  map_smul' c f := by simp
 
 /-- The norm of `lineDerivₗ μ Ω F w f` is bounded above by `‖w‖ * ‖f‖`. -/
 private theorem norm_lineDerivₗ_le (w : E) (f : Lp F 2 (μ.restrict Ω)) :

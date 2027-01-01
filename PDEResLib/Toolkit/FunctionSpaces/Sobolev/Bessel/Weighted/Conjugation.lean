@@ -41,14 +41,11 @@ theorem intertwine_of_map_fixed (J : V →ₛₗ[starRingEnd ℂ] V) (J' : W →
   have hb : J b = b := by
     simp only [b, map_smulₛₗ, map_sub, hJ, Complex.conj_I, neg_smul, ← smul_neg, neg_sub]
   have hv : (2 : ℂ) • v = a + Complex.I • b := by
-    simp only [a, b, smul_smul, Complex.I_mul_I, neg_one_smul, neg_sub, two_smul]
-    abel
+    simp [a, b, smul_smul, Complex.I_mul_I, neg_sub, two_smul]
   have hJv : (2 : ℂ) • J v = a - Complex.I • b := by
-    simp only [a, b, smul_smul, Complex.I_mul_I, neg_one_smul, neg_sub, two_smul]
-    abel
+    simp [a, b, smul_smul, Complex.I_mul_I, neg_sub, two_smul]
   apply smul_right_injective W (two_ne_zero : (2 : ℂ) ≠ 0)
   have h2 : (starRingEnd ℂ) 2 = 2 := map_ofNat _ 2
-  change (2 : ℂ) • J' (T v) = (2 : ℂ) • T (J v)
   calc (2 : ℂ) • J' (T v) = J' (T ((2 : ℂ) • v)) := by rw [map_smul, map_smulₛₗ, h2]
     _ = J' (T a) + J' (Complex.I • T b) := by rw [hv, map_add, map_smul, map_add]
     _ = T a - Complex.I • T b := by
@@ -290,12 +287,10 @@ def weightedConjugation :
     simp
   left_inv u := by
     ext1
-    simp only [WeightedBesselPotentialSpace.toDistribution_ofMemWeightedSobolev,
-      temperedConjugation_temperedConjugation]
+    simp
   right_inv u := by
     ext1
-    simp only [WeightedBesselPotentialSpace.toDistribution_ofMemWeightedSobolev,
-      temperedConjugation_temperedConjugation]
+    simp
   norm_map' u := by
     let v : WeightedBesselPotentialSpace E ℂ m ℓ p :=
       WeightedBesselPotentialSpace.ofMemWeightedSobolev

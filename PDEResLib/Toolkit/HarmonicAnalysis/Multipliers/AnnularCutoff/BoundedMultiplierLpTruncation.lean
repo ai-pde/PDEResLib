@@ -32,20 +32,8 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- `‖𝓕⁻G(x) − 𝓕⁻H(x)‖ ≤ ∫ ‖G − H‖` for integrable `G`, `H`. -/
 theorem norm_fourierInv_sub_le {G H : V → ℂ} (hG : Integrable G) (hH : Integrable H) (x : V) :
     ‖𝓕⁻ G x - 𝓕⁻ H x‖ ≤ ∫ v, ‖G v - H v‖ := by
-  have hL : Continuous fun p : V × V ↦ (innerₗ V) p.1 p.2 := continuous_inner (𝕜 := ℝ) (E := V)
-  rw [Real.fourierInv_eq_fourier_comp_neg, Real.fourierInv_eq_fourier_comp_neg]
-  set Gn : V → ℂ := fun v ↦ G (-v) with hGn
-  set Hn : V → ℂ := fun v ↦ H (-v) with hHn
-  have hadd := VectorFourier.fourierIntegral_add Real.continuous_fourierChar hL
-    (hG.comp_neg.sub hH.comp_neg) hH.comp_neg
-  rw [sub_add_cancel] at hadd
-  have h1 : 𝓕 Gn x = 𝓕 (Gn - Hn) x + 𝓕 Hn x := congrFun hadd x
-  have h2 : ‖𝓕 (Gn - Hn) x‖ ≤ ∫ v, ‖(Gn - Hn) v‖ :=
-    VectorFourier.norm_fourierIntegral_le_integral_norm _ _ _ _ _
-  rw [h1, add_sub_cancel_right]
-  refine h2.trans (le_of_eq ?_)
-  have := integral_neg_eq_self (μ := (volume : Measure V)) (fun v ↦ ‖G v - H v‖)
-  simpa [Gn, Hn] using this
+  rw [← ConvolutionL2.fourierInv_sub hG hH]
+  exact FourierL2.norm_fourierInv_le _ x
 
 /-- Pointwise convergence of inverse Fourier transforms from `L¹` convergence. -/
 theorem tendsto_fourierInv_of_tendsto_integral_norm_sub {G : ℕ → V → ℂ} {G₀ : V → ℂ}
@@ -121,9 +109,8 @@ theorem eLpNorm_fourierInv_mul_fourier_le_of_cutoff [Nontrivial V] {η : ℝ →
 
 /-- The symbol `ξᵢξⱼ/|ξ|²` is measurable. -/
 theorem measurable_symbol {n : ℕ} (i j : Fin n) : Measurable (CZLaplacianSchwartz.symbol i j) := by
-  have hcoord : ∀ k : Fin n, Measurable (fun w : EuclideanSpace ℝ (Fin n) ↦ w k) := fun k ↦
-    (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin n) k).continuous.measurable
-  exact ((hcoord i).mul (hcoord j)).div (Finset.measurable_sum _ fun k _ ↦ (hcoord k).pow_const 2)
+  unfold CZLaplacianSchwartz.symbol
+  fun_prop
 
 /-- **`L^p` boundedness of the second-order Riesz transform** `f ↦ 𝓕⁻(ξᵢξⱼ/|ξ|² 𝓕f)` on Schwartz
 functions, `n ≥ 1`, `1 < p < ∞`, with a constant `C = C(n, p)`. -/
@@ -133,9 +120,8 @@ theorem exists_eLpNorm_symbol_le {n : ℕ} (hn : 0 < n) (i j : Fin n) {p : ℝ�
       eLpNorm (𝓕⁻ (fun w ↦ ((CZLaplacianSchwartz.symbol i j w : ℝ) : ℂ) *
         𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w)) p volume ≤
         ENNReal.ofReal C * eLpNorm (F : EuclideanSpace ℝ (Fin n) → ℂ) p volume := by
-  have : Nontrivial (EuclideanSpace ℝ (Fin n)) := by
-    refine ⟨⟨EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ), 0, fun h ↦ ?_⟩⟩
-    simpa using congrArg (fun v : EuclideanSpace ℝ (Fin n) ↦ v ⟨0, hn⟩) h
+  have : Nontrivial (EuclideanSpace ℝ (Fin n)) :=
+    nontrivial_of_ne (EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ)) 0 (by simp)
   obtain ⟨η, hη⟩ := CZLaplacianSchwartz.exists_isProfile
   obtain ⟨A, hA⟩ := CZLaplacianSchwartz.kernelBounds hη i j
   obtain ⟨B, -, hB⟩ := CZLaplacianSchwartz.norm_truncSymbol_le hη i j

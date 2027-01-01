@@ -34,8 +34,7 @@ private theorem MemWkp.memLp_sobolevConjugate_two {G : Type*} [NormedAddCommGrou
     (hf : MemWkp μ ⊤ 2 1 f) : MemLp f (sobolevConjugate (finrank ℝ E) 2) μ := by
   have h2 : (2 : ℝ≥0) < finrank ℝ E := by exact_mod_cast (by omega : 2 < finrank ℝ E)
   have hf' : MemWkp μ ⊤ ((2 : ℝ≥0) : ℝ≥0∞) (0 + 1) f := by simpa using hf
-  have h := memWkp_zero_iff.1 (hf'.memWkp_sobolevConjugate one_le_two h2)
-  simpa using h
+  simpa using memWkp_zero_iff.1 (hf'.memWkp_sobolevConjugate one_le_two h2)
 
 /-- **`H¹ · H¹ ⊆ W^{1,n/(n-1)}`**: for `n = dim E ≥ 3`, `u ∈ H¹(E)` and `v ∈ H¹(E; F)`, the product
 `u • v` lies in `W^{1,n/(n-1)}(E; F)` (`n/(n-1) = sobolevConjugate n 1`), with weak differential

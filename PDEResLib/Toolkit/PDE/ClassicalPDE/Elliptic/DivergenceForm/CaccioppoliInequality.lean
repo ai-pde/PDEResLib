@@ -129,8 +129,7 @@ private theorem cross_term_add_nonneg {d : ℕ} {a : Fin d → Fin d → ℝ} (h
   convert h using 2
   · simp only [Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-  · field_simp
-    ring
+  ring
 
 /-- **Caccioppoli inequality, abstract form.** On an arbitrary measure space, for measurable
 `S ⊆ T`: if the coefficient field `a` is symmetric and uniformly elliptic on `T`, the cutoff `η`
@@ -192,7 +191,7 @@ theorem setIntegral_sum_sq_le_of_tested_identity {α : Type*} [MeasurableSpace �
   refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_right _ _) hv0)
   calc _ = 2 / lam * (lam / 2 * ∫ x in S, ∑ i, p x i ^ 2 ∂μ) := by field_simp
     _ ≤ 2 / lam * (2 * Lam ^ 2 * C₀ ^ 2 / lam * ∫ x in T, v x ^ 2 ∂μ) := by gcongr
-    _ = _ := by field_simp; ring
+    _ = _ := by ring
 
 /-! ### The Caccioppoli inequality -/
 
@@ -304,12 +303,9 @@ theorem tested_source_integrand_nonneg {d : ℕ} {a : Fin d → Fin d → ℝ}
     simp only [Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
   have hg : ∑ j, G j * (2 * η * Dη j * w) = 2 * η * w * ∑ j, G j * Dη j := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ ↦ by ring
+    simpa [Finset.mul_sum] using Finset.sum_congr rfl fun j _ ↦ by ring
   have hh : ∑ j, G j * (η ^ 2 * p j) = η ^ 2 * ∑ j, G j * p j := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ ↦ by ring
-  rw [hc, hg, hh]
+    simpa [Finset.mul_sum] using Finset.sum_congr rfl fun j _ ↦ by ring
   linarith
 
 /-- **Caccioppoli inequality with a source term.**  If `w` (with weak gradient `p`) satisfies

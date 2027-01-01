@@ -40,7 +40,7 @@ theorem continuousOn_prod_of_continuousWithinAt_of_lipschitz {E : Type*} [Pseudo
     have h := hLz s hs z hzδ
     have hz0 := dist_nonneg (x := z) (y := z₀)
     calc dist (f s z) (f s z₀) ≤ L * dist z z₀ := h
-      _ ≤ L' * dist z z₀ := mul_le_mul_of_nonneg_right (by rw [hL']; linarith [le_abs_self L])
+      _ ≤ L' * dist z z₀ := mul_le_mul_of_nonneg_right (by linarith [le_abs_self L])
           hz0
       _ < L' * (ε / (2 * L')) := mul_lt_mul_of_pos_left hzε hL'0
       _ = ε / 2 := by field_simp

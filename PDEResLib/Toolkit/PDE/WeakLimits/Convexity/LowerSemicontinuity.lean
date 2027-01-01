@@ -52,12 +52,9 @@ theorem TendstoSetIntegral.restrict {f : ℕ → α → F} {f₀ : α → F} (h 
   have hfin {s : Set α} (hs : MeasurableSet s) (hμs : μ.restrict t s < ⊤) : μ (s ∩ t) < ⊤ := by
     rwa [Measure.restrict_apply hs] at hμs
   refine ⟨fun n s hs hμs ↦ ?_, fun s hs hμs ↦ ?_, fun s hs hμs ℓ ↦ ?_⟩
-  · rw [IntegrableOn, e hs]
-    exact h.integrableOn n _ (hs.inter ht) (hfin hs hμs)
-  · rw [IntegrableOn, e hs]
-    exact h.integrableOn_limit _ (hs.inter ht) (hfin hs hμs)
-  · rw [e hs]
-    exact h.tendsto _ (hs.inter ht) (hfin hs hμs) ℓ
+  · simpa [IntegrableOn, e hs] using h.integrableOn n _ (hs.inter ht) (hfin hs hμs)
+  · simpa [IntegrableOn, e hs] using h.integrableOn_limit _ (hs.inter ht) (hfin hs hμs)
+  · simpa [e hs] using h.tendsto _ (hs.inter ht) (hfin hs hμs) ℓ
 
 /-- Weak convergence in `L¹` implies convergence of the integrals over sets. -/
 theorem TendstoWeakL1.tendstoSetIntegral {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]

@@ -49,8 +49,7 @@ theorem deriv_timeSlice (hG : DifferentiableAt ℝ G (x, t)) :
 /-- `∂ₜ G(x,t)` as the first iterated derivative of `G` evaluated at `(0,1)`. -/
 theorem deriv_timeSlice_eq_iteratedFDeriv_one (hG : DifferentiableAt ℝ G (x, t)) :
     deriv (fun s ↦ G (x, s)) t = iteratedFDeriv ℝ 1 G (x, t) ![(0, 1)] := by
-  rw [deriv_timeSlice hG, iteratedFDeriv_one_apply]
-  simp
+  simp [deriv_timeSlice hG, iteratedFDeriv_one_apply]
 
 /-- If `G` is `C²` at `(x, t)`, it is `C²` at `(x, s)` for all `s` near `t`. -/
 theorem eventually_contDiffAt_timeSlice (hG : ContDiffAt ℝ 2 G (x, t)) :
@@ -81,8 +80,7 @@ theorem deriv_deriv_timeSlice (hG : ContDiffAt ℝ 2 G (x, t)) :
   have h2 : HasDerivAt (fun s ↦ fderiv ℝ G (x, s) (0, 1))
       (fderiv ℝ (fderiv ℝ G) (x, t) (0, 1) (0, 1)) t :=
     (ContinuousLinearMap.apply ℝ F ((0 : E), (1 : ℝ))).hasFDerivAt.comp_hasDerivAt t h1
-  rw [hev.deriv_eq, h2.deriv, iteratedFDeriv_two_apply]
-  simp
+  simp [hev.deriv_eq, h2.deriv, iteratedFDeriv_two_apply]
 
 /-! ### Space slices -/
 
@@ -115,8 +113,7 @@ theorem iteratedFDeriv_two_spaceSlice (hG : ContDiffAt ℝ 2 G (x, t)) (v w : E)
         ((fderiv ℝ (fderiv ℝ G) (x, t)).comp (ContinuousLinearMap.inl ℝ E ℝ))) x :=
     ((ContinuousLinearMap.compL ℝ E (E × ℝ) F).flip
       (ContinuousLinearMap.inl ℝ E ℝ)).hasFDerivAt.comp x h1
-  rw [iteratedFDeriv_two_apply, iteratedFDeriv_two_apply, hev.fderiv_eq, h2.fderiv]
-  simp [ContinuousLinearMap.compL_apply]
+  simp [iteratedFDeriv_two_apply, iteratedFDeriv_two_apply, hev.fderiv_eq, h2.fderiv]
 
 /-! ### Curried functions `u : E → ℝ → F` -/
 

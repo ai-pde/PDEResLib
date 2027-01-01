@@ -153,8 +153,7 @@ theorem sphericalMean_mono_of_subharmonic {O : Set E} (hO : IsOpen O) {c : E} {R
     mul_nonneg (inv_nonneg.mpr (pow_nonneg (h₁.trans ht.1.le) _))
       (setIntegral_nonneg isOpen_ball.measurableSet fun x hx ↦ hsub x
         (hO' (ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith [ht.2])) hx)))
-  rw [hslope, le_div_iff₀ (sub_pos.mpr hlt), zero_mul] at hpos
-  linarith
+  simpa [hslope, le_div_iff₀ (sub_pos.mpr hlt), zero_mul] using hpos
 
 /-- The spherical mean of a harmonic function is constant: `ψ(r) = u(c) σ(S(0,1))`. -/
 theorem sphericalMean_eq_of_harmonic {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ}
@@ -195,8 +194,7 @@ theorem subharmonic_le_sphere_average [Nontrivial E] {O : Set E} (hO : IsOpen O)
   have hσ := measureReal_sphere_pos (0 : E) one_pos
   have hmono := sphericalMean_mono_of_subharmonic hO hB hu hsub le_rfl hr.le le_rfl
   rw [sphericalMean_zero] at hmono
-  rw [setAverage_sphere_eq_sphericalMean u c hr, le_inv_mul_iff₀ hσ, mul_comm]
-  exact hmono
+  simpa [setAverage_sphere_eq_sphericalMean u c hr, le_inv_mul_iff₀ hσ, mul_comm] using hmono
 
 /-- `∫_{B(c,r)} (u - u c) = ∫_{(0,r)} ∫_{S(c,ρ)} (u - u c) dσ dρ`, with each inner integral equal to
 `σ(S(c,ρ)) (⨍_{S(c,ρ)} u - u c)`. -/

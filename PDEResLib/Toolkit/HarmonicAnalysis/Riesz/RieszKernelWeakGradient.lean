@@ -100,12 +100,10 @@ omit [InnerProductSpace ℝ V] in
 /-- `0 ≤ K_ε ≤ K` off the origin. -/
 theorem regKernel_le {a : ℝ} (ha : 0 ≤ a) (ε : ℝ) {z : V} (hz : z ≠ 0) :
     regKernel a ε z ≤ ‖z‖ ^ (-a) := by
-  unfold regKernel
   have hz0 : 0 < ‖z‖ := norm_pos_iff.mpr hz
-  have hz2 : 0 < ‖z‖ ^ 2 := by positivity
-  calc (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2) ≤ (‖z‖ ^ 2) ^ (-a / 2) :=
-        Real.rpow_le_rpow_of_nonpos hz2 (by nlinarith [sq_nonneg ε]) (by linarith)
-    _ = ‖z‖ ^ (-a) := by rw [rpow_norm_sq_eq]; congr 1; ring
+  rw [← regKernel_zero a z, regKernel, regKernel, zero_pow two_ne_zero, add_zero]
+  exact Real.rpow_le_rpow_of_nonpos (by positivity) (le_add_of_nonneg_right (sq_nonneg ε))
+    (by linarith)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- `|∂_v K_ε(z)| ≤ a ‖z‖^{-a-1} ‖v‖` off the origin. -/
@@ -114,10 +112,9 @@ theorem abs_fderiv_regKernel_le {a : ℝ} (ha : 0 ≤ a) {ε : ℝ} (hε : ε �
   rw [fderiv_regKernel_apply hε]
   have hz0 : 0 < ‖z‖ := norm_pos_iff.mpr hz
   have hz2 : 0 < ‖z‖ ^ 2 := by positivity
-  have h1 : (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2 - 1) ≤ ‖z‖ ^ (-a - 2) := by
-    calc (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2 - 1) ≤ (‖z‖ ^ 2) ^ (-a / 2 - 1) :=
-          Real.rpow_le_rpow_of_nonpos hz2 (by nlinarith [sq_nonneg ε]) (by linarith)
-      _ = ‖z‖ ^ (-a - 2) := by rw [rpow_norm_sq_eq]; congr 1; ring
+  have h1 : (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2 - 1) ≤ ‖z‖ ^ (-a - 2) :=
+    (Real.rpow_le_rpow_of_nonpos hz2 (le_add_of_nonneg_right (sq_nonneg ε))
+      (by linarith)).trans_eq (by rw [rpow_norm_sq_eq]; ring_nf)
   have h2 : |⟪z, v⟫| ≤ ‖z‖ * ‖v‖ := abs_real_inner_le_norm z v
   have h3 : ‖z‖ ^ (-a - 2) * ‖z‖ = ‖z‖ ^ (-a - 1) := by
     rw [← Real.rpow_add_one hz0.ne']
@@ -134,15 +131,9 @@ omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [Bo
 theorem tendsto_regKernel {a : ℝ} {z : V} (hz : z ≠ 0) :
     Tendsto (fun ε : ℝ ↦ regKernel a ε z) (𝓝 0) (𝓝 (‖z‖ ^ (-a))) := by
   have hz0 : ‖z‖ ≠ 0 := norm_ne_zero_iff.mpr hz
-  have hc : ContinuousAt (fun ε : ℝ ↦ (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2)) 0 := by
-    refine ContinuousAt.rpow_const ?_ (Or.inl ?_)
-    · exact (continuous_const.add (continuous_pow 2)).continuousAt
-    · simp only [ne_eq, zero_pow two_ne_zero, add_zero]
-      positivity
-  have := hc.tendsto
-  have h0 : (‖z‖ ^ 2 + (0 : ℝ) ^ 2) ^ (-a / 2) = ‖z‖ ^ (-a) := regKernel_zero a z
-  rw [h0] at this
-  exact this
+  rw [← regKernel_zero a z]
+  exact ContinuousAt.tendsto (x := (0 : ℝ)) (f := fun ε : ℝ ↦ (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2))
+    (ContinuousAt.rpow_const (by fun_prop) (.inl (by positivity)))
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- `∂_v K_ε(z) → ∂_v K(z)` as `ε → 0` (`z ≠ 0`). -/
@@ -150,27 +141,20 @@ theorem tendsto_fderiv_regKernel {a : ℝ} {z : V} (hz : z ≠ 0) (v : V) :
     Tendsto (fun ε : ℝ ↦ -a * (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2 - 1) * ⟪z, v⟫) (𝓝 0)
       (𝓝 (kernelDirDeriv a v z)) := by
   have hz0 : ‖z‖ ≠ 0 := norm_ne_zero_iff.mpr hz
-  have hc : ContinuousAt (fun ε : ℝ ↦ -a * (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2 - 1) * ⟪z, v⟫) 0 := by
-    refine (continuousAt_const.mul (ContinuousAt.rpow_const ?_ (Or.inl ?_))).mul continuousAt_const
-    · exact (continuous_const.add (continuous_pow 2)).continuousAt
-    · simp only [ne_eq, zero_pow two_ne_zero, add_zero]
-      positivity
-  have := hc.tendsto
-  have h0 : -a * (‖z‖ ^ 2 + (0 : ℝ) ^ 2) ^ (-a / 2 - 1) * ⟪z, v⟫ = kernelDirDeriv a v z := by
-    unfold kernelDirDeriv
-    rw [zero_pow two_ne_zero, add_zero, rpow_norm_sq_eq, show 2 * (-a / 2 - 1) = -a - 2 by ring]
-  rw [h0] at this
-  exact this
+  have h0 : kernelDirDeriv a v z = -a * (‖z‖ ^ 2 + (0 : ℝ) ^ 2) ^ (-a / 2 - 1) * ⟪z, v⟫ := by
+    rw [kernelDirDeriv, zero_pow two_ne_zero, add_zero, rpow_norm_sq_eq,
+      show 2 * (-a / 2 - 1) = -a - 2 by ring]
+  rw [h0]
+  exact ((ContinuousAt.rpow_const (by fun_prop) (.inl (by positivity))).tendsto.const_mul
+    _).mul_const _
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- The derivative of the translated regularized kernel. -/
 theorem hasFDerivAt_regKernel_sub {a ε : ℝ} (hε : ε ≠ 0) (y x : V) :
     HasFDerivAt (fun x ↦ regKernel a ε (x - y)) (fderiv ℝ (regKernel a ε) (x - y)) x := by
-  have h' : HasFDerivAt (fun x : V ↦ x - y) (ContinuousLinearMap.id ℝ V) x :=
-    (hasFDerivAt_id x).sub_const y
-  have h := (hasFDerivAt_regKernel (a := a) hε (x - y)).comp x h'
+  have h := ((contDiff_regKernel (a := a) hε).differentiable one_ne_zero (x - y)).hasFDerivAt.comp x
+    ((hasFDerivAt_id x).sub_const y)
   rw [ContinuousLinearMap.comp_id] at h
-  rw [(hasFDerivAt_regKernel (a := a) hε (x - y)).fderiv]
   exact h
 
 /-- Integration by parts for the regularised kernel: `∫ K_ε(x − y) ∂_v η = −∫ ∂_v K_ε(x − y) η`. -/
@@ -189,18 +173,13 @@ theorem integral_regKernel_sub_mul_fderiv {a ε : ℝ} (hε : ε ≠ 0) {η : V 
   have hfd : ∀ x, fderiv ℝ (fun x ↦ regKernel a ε (x - y)) x v
       = fderiv ℝ (regKernel a ε) (x - y) v :=
     fun x ↦ by rw [(hasFDerivAt_regKernel_sub hε y x).fderiv]
-  have h := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (μ := volume)
-    (f := fun x ↦ regKernel a ε (x - y)) (g := η) (v := v) ?_ ?_ ?_ ?_ ?_
-  · simp_rw [hfd] at h
-    exact h
-  · simp_rw [hfd]
-    exact (hK'.mul hη.continuous).integrable_of_hasCompactSupport hηc.mul_left
-  · exact (hK.mul hη').integrable_of_hasCompactSupport hη'c.mul_left
-  · exact (hK.mul hη.continuous).integrable_of_hasCompactSupport hηc.mul_left
-  · intro x _
-    exact (hasFDerivAt_regKernel_sub hε y x).differentiableAt
-  · intro x _
-    exact (hη.differentiable one_ne_zero) x
+  simp_rw [← hfd] at hK' ⊢
+  exact integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
+    ((hK'.mul hη.continuous).integrable_of_hasCompactSupport hηc.mul_left)
+    ((hK.mul hη').integrable_of_hasCompactSupport hη'c.mul_left)
+    ((hK.mul hη.continuous).integrable_of_hasCompactSupport hηc.mul_left)
+    (fun x _ ↦ (hasFDerivAt_regKernel_sub hε y x).differentiableAt)
+    fun x _ ↦ hη.differentiable one_ne_zero x
 
 /-- `‖· − y‖^{-a}` is integrable on `B(y, R)` for `a < n`. -/
 theorem integrableOn_norm_sub_rpow_neg_ball [Nontrivial V] {a : ℝ} (ha : a < Module.finrank ℝ V)
@@ -219,12 +198,8 @@ theorem integrable_norm_sub_rpow_neg_mul [Nontrivial V] {a : ℝ} (ha : a < Modu
     (y : V) {g : V → ℝ} (hg : Continuous g) (hgc : HasCompactSupport g) :
     Integrable fun x : V ↦ ‖x - y‖ ^ (-a) * g x := by
   obtain ⟨R, hR, hRsupp⟩ := hgc.isCompact.isBounded.subset_ball_lt 0 y
-  have hsupp : Function.support (fun x : V ↦ ‖x - y‖ ^ (-a) * g x) ⊆ ball y R := by
-    intro x hx
-    by_contra hxR
-    refine hx ?_
-    change ‖x - y‖ ^ (-a) * g x = 0
-    rw [image_eq_zero_of_notMem_tsupport (fun h ↦ hxR (hRsupp h)), mul_zero]
+  have hsupp : Function.support (fun x : V ↦ ‖x - y‖ ^ (-a) * g x) ⊆ ball y R := fun x hx ↦
+    hRsupp (subset_tsupport g (right_ne_zero_of_mul hx))
   rw [← integrableOn_iff_integrable_of_support_subset hsupp]
   obtain ⟨M, hM⟩ := hgc.exists_bound_of_continuous hg
   refine Integrable.mono' ((integrableOn_norm_sub_rpow_neg_ball ha y hR).norm.mul_const M) ?_ ?_

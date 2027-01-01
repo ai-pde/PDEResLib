@@ -76,7 +76,6 @@ theorem map_restrict_le_smul_restrict_of_mapsTo (hK : MeasurableSet K) (hS : Mea
       Measure.restrict_apply' hK]
     congr 1
     ext x
-    simp only [mem_inter_iff, mem_preimage]
     exact ⟨fun h ↦ ⟨⟨h.1, hKS h.2⟩, h.2⟩, fun h ↦ ⟨h.1.1, h.2⟩⟩
   rw [e, smul_apply, Measure.restrict_apply ht]
   simpa using hdom _ (ht.inter hS)
@@ -155,7 +154,6 @@ theorem lintegral_comp_le_of_le_abs_det (hs : MeasurableSet s)
     (hdet : ∀ x ∈ s, c ≤ |(Φ' x).det|) (g : E → ℝ≥0∞) :
     ∫⁻ x in s, g (Φ x) ∂μ ≤ ENNReal.ofReal c⁻¹ * ∫⁻ y in Φ '' s, g y ∂μ := by
   rw [lintegral_image_eq_lintegral_abs_det_fderiv_mul μ hs hΦ' hinj]
-  have hc' : ENNReal.ofReal c ≠ 0 := by simpa using hc
   calc ∫⁻ x in s, g (Φ x) ∂μ
       = ENNReal.ofReal c⁻¹ * ∫⁻ x in s, ENNReal.ofReal c * g (Φ x) ∂μ := by
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← mul_assoc,
@@ -302,13 +300,11 @@ theorem inv_pow_le_abs_det_of_comp_eq_id (A B : E →L[ℝ] E)
     (h : B.comp A = ContinuousLinearMap.id ℝ E) {M : ℝ} (hB : ‖B‖ ≤ M) :
     (M ^ finrank ℝ E)⁻¹ ≤ |A.det| := by
   have hdet : B.det * A.det = 1 := by
-    have := congrArg (fun T : E →L[ℝ] E ↦ LinearMap.det (T : E →ₗ[ℝ] E)) h
-    simpa [ContinuousLinearMap.det, LinearMap.det_comp] using this
+    simpa using congrArg (fun T : E →L[ℝ] E ↦ LinearMap.det (T : E →ₗ[ℝ] E)) h
   have hB0 : 0 < |B.det| := abs_pos.2 (left_ne_zero_of_mul_eq_one hdet)
   have hA : |A.det| = |B.det|⁻¹ :=
     eq_inv_of_mul_eq_one_left (by rw [← abs_mul, mul_comm, hdet, abs_one])
-  rw [hA]
-  exact inv_anti₀ hB0 (abs_det_le_pow_of_norm_le B hB)
+  simpa [hA] using inv_anti₀ hB0 (abs_det_le_pow_of_norm_le B hB)
 
 omit [MeasurableSpace E] in
 /-- **Lower Jacobian bound from a left inverse with bounded derivative**: if `Ψ ∘ Φ = id` on an

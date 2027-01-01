@@ -63,9 +63,7 @@ theorem hasDerivAt_comp_curve (hu : DifferentiableAt ℝ u (X s, Y s))
 theorem hasDerivAt_comp_characteristic_zero {a b : ℝ} (hu : DifferentiableAt ℝ u (X s, Y s))
     (hX : HasDerivAt X a s) (hY : HasDerivAt Y b s)
     (hpde : a * fderiv ℝ u (X s, Y s) (1, 0) + b * fderiv ℝ u (X s, Y s) (0, 1) = 0) :
-    HasDerivAt (fun s ↦ u (X s, Y s)) 0 s := by
-  have h := hasDerivAt_comp_curve hu hX hY
-  rwa [hpde] at h
+    HasDerivAt (fun s ↦ u (X s, Y s)) 0 s := by simpa [hpde] using hasDerivAt_comp_curve hu hX hY
 
 
 /-- **Quasilinear characteristic principle (pointwise):** if `a u_x + b u_y = c` at `γ(s)` and
@@ -73,9 +71,7 @@ theorem hasDerivAt_comp_characteristic_zero {a b : ℝ} (hu : DifferentiableAt �
 theorem hasDerivAt_comp_characteristic {a b c : ℝ} (hu : DifferentiableAt ℝ u (X s, Y s))
     (hX : HasDerivAt X a s) (hY : HasDerivAt Y b s)
     (hpde : a * fderiv ℝ u (X s, Y s) (1, 0) + b * fderiv ℝ u (X s, Y s) (0, 1) = c) :
-    HasDerivAt (fun s ↦ u (X s, Y s)) c s := by
-  have h := hasDerivAt_comp_curve hu hX hY
-  rwa [hpde] at h
+    HasDerivAt (fun s ↦ u (X s, Y s)) c s := by simpa [hpde] using hasDerivAt_comp_curve hu hX hY
 
 
 /-- **Burgers' characteristics.**  If `u` solves `u_t + u u_x = 0` at `(X t, t)` (coordinates
@@ -96,16 +92,14 @@ theorem fderiv_apply_one_zero_eq_deriv {u : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
     fderiv ℝ u p (1, 0) = deriv (fun x ↦ u (x, p.2)) p.1 := by
   have h := hasDerivAt_comp_curve (X := fun x ↦ x) (Y := fun _ ↦ p.2) (X' := 1) (Y' := 0)
     (s := p.1) (by simpa using hu) (hasDerivAt_id p.1) (hasDerivAt_const p.1 p.2)
-  simp only [one_mul, zero_mul, add_zero] at h
-  exact h.deriv.symm
+  simpa using h.deriv.symm
 
 /-- The `y`-partial derivative of `u : ℝ × ℝ → ℝ` is the derivative of the vertical slice. -/
 theorem fderiv_apply_zero_one_eq_deriv {u : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (hu : DifferentiableAt ℝ u p) :
     fderiv ℝ u p (0, 1) = deriv (fun y ↦ u (p.1, y)) p.2 := by
   have h := hasDerivAt_comp_curve (X := fun _ ↦ p.1) (Y := fun y ↦ y) (X' := 0) (Y' := 1)
     (s := p.2) (by simpa using hu) (hasDerivAt_const p.2 p.1) (hasDerivAt_id p.2)
-  simp only [one_mul, zero_mul, zero_add] at h
-  exact h.deriv.symm
+  simpa using h.deriv.symm
 
 /-- **Exponential transport along a characteristic (pointwise):** if `a u_x + b u_y = c·u` at
 `γ(s)` and `γ' = (a, b)`, then `(d/ds) (e^{−c s} u(γ s)) = 0`. -/
@@ -119,10 +113,7 @@ theorem hasDerivAt_exp_mul_comp_characteristic {a b c : ℝ}
   have he : HasDerivAt (fun s : ℝ ↦ Real.exp (-c * s)) (Real.exp (-c * s) * -c) s :=
     (Real.hasDerivAt_exp (-c * s)).comp s
       (((hasDerivAt_id' s).const_mul (-c)).congr_deriv (mul_one _))
-  have hprod : HasDerivAt (fun s ↦ Real.exp (-c * s) * u (X s, Y s))
-      (Real.exp (-c * s) * -c * u (X s, Y s) + Real.exp (-c * s) * (c * u (X s, Y s))) s :=
-    he.mul h
-  exact hprod.congr_deriv (by ring)
+  exact (he.mul h).congr_deriv (by ring)
 
 /-- **Constancy along a characteristic arc:** on `[s₀, s₁]`, with `γ' = (a, b)` and
 `a u_x + b u_y = 0` along the open arc, `u(γ s₀) = u(γ s₁)`. -/
@@ -166,29 +157,18 @@ theorem eq_of_characteristic_convex {a b : ℝ × ℝ → ℝ} {I : Set ℝ} (hI
     (hpde : ∀ s ∈ I, a (X s, Y s) * fderiv ℝ u (X s, Y s) (1, 0)
       + b (X s, Y s) * fderiv ℝ u (X s, Y s) (0, 1) = 0) :
     ∀ s ∈ I, ∀ t ∈ I, u (X s, Y s) = u (X t, Y t) := by
-  -- By symmetry it suffices to treat `s ≤ t`.
-  have key : ∀ s ∈ I, ∀ t ∈ I, s ≤ t → u (X s, Y s) = u (X t, Y t) := by
-    intro s hs t ht hst
-    have hIcc : Icc s t ⊆ I := (convex_iff_ordConnected.mp hI).out hs ht
-    have hIoo : Ioo s t ⊆ I := Ioo_subset_Icc_self.trans hIcc
-    refine eq_of_characteristic (a := fun r ↦ a (X r, Y r)) (b := fun r ↦ b (X r, Y r)) hst ?_
-      (fun r hr ↦ hu r (hIoo hr)) (fun r hr ↦ ?_) (fun r hr ↦ ?_) (fun r hr ↦ hpde r (hIoo hr))
-    · -- `u ∘ γ` is continuous on `[s, t]` (the arc is `C⁰` within `I`, `u` differentiable).
-      intro r hr
-      have hrI : r ∈ I := hIcc hr
-      have hγ : ContinuousWithinAt (fun r ↦ (X r, Y r)) I r :=
-        (hX r hrI).continuousWithinAt.prodMk (hY r hrI).continuousWithinAt
-      have hc : ContinuousWithinAt (u ∘ fun r ↦ (X r, Y r)) I r :=
-        ContinuousAt.comp_continuousWithinAt (f := fun r ↦ (X r, Y r)) (x := r)
-          (hu r hrI).continuousAt hγ
-      exact hc.mono hIcc
-    · -- At interior points of the arc the one-sided derivative is a genuine derivative.
-      exact (hX r (hIoo hr)).hasDerivAt (Filter.mem_of_superset (Ioo_mem_nhds hr.1 hr.2) hIoo)
-    · exact (hY r (hIoo hr)).hasDerivAt (Filter.mem_of_superset (Ioo_mem_nhds hr.1 hr.2) hIoo)
   intro s hs t ht
-  rcases le_total s t with hst | hts
-  · exact key s hs t ht hst
-  · exact (key t ht s hs hts).symm
+  wlog hst : s ≤ t generalizing s t
+  · exact (this t ht s hs (le_of_not_ge hst)).symm
+  have hIcc : Icc s t ⊆ I := (convex_iff_ordConnected.mp hI).out hs ht
+  have hIoo : Ioo s t ⊆ I := Ioo_subset_Icc_self.trans hIcc
+  have hnhds (r) (hr : r ∈ Ioo s t) : I ∈ nhds r :=
+    Filter.mem_of_superset (Ioo_mem_nhds hr.1 hr.2) hIoo
+  exact eq_of_characteristic (a := fun r ↦ a (X r, Y r)) (b := fun r ↦ b (X r, Y r)) hst
+    (fun r hr ↦ ((hu r (hIcc hr)).continuousAt.comp_continuousWithinAt (f := fun r ↦ (X r, Y r))
+      ((hX r (hIcc hr)).continuousWithinAt.prodMk (hY r (hIcc hr)).continuousWithinAt)).mono hIcc)
+    (fun r hr ↦ hu r (hIoo hr)) (fun r hr ↦ (hX r (hIoo hr)).hasDerivAt (hnhds r hr))
+    (fun r hr ↦ (hY r (hIoo hr)).hasDerivAt (hnhds r hr)) (fun r hr ↦ hpde r (hIoo hr))
 
 /-- **Constancy along a global characteristic.**  If `γ = (X, Y)` solves `X' = a(X, Y)`,
 `Y' = b(X, Y)` on all of `ℝ` and `u` is differentiable along `γ` with `a u_x + b u_y = 0` there,

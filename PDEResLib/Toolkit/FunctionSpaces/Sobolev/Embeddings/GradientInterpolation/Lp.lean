@@ -217,7 +217,6 @@ omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] 
 /-- The algebraic step: `X ≤ C X^{(r-2)/r}` implies `X^{1/r} ≤ C^{1/2}` (`X, C ≥ 0`, `r ≥ 2`). -/
 theorem rpow_one_div_le_of_le_mul_rpow {X C r : ℝ} (hr : 2 ≤ r) (hX : 0 ≤ X)
     (hC : 0 ≤ C) (h : X ≤ C * X ^ ((r - 2) / r)) : X ^ (1 / r) ≤ C ^ (1 / 2 : ℝ) := by
-  have hr0 : 0 < r := by linarith
   rcases hX.eq_or_lt with rfl | hX
   · rw [Real.zero_rpow (by positivity)]; positivity
   have hsplit : X = X ^ ((r - 2) / r) * X ^ (2 / r) := by
@@ -228,7 +227,7 @@ theorem rpow_one_div_le_of_le_mul_rpow {X C r : ℝ} (hr : 2 ≤ r) (hX : 0 ≤ 
       rw [← hsplit, mul_comm]; exact h
     exact le_of_mul_le_mul_left h' hpos
   calc X ^ (1 / r) = (X ^ (2 / r)) ^ (1 / 2 : ℝ) := by
-        rw [← Real.rpow_mul hX.le]; congr 1; field_simp
+        rw [← Real.rpow_mul hX.le]; field_simp
     _ ≤ C ^ (1 / 2 : ℝ) := Real.rpow_le_rpow (by positivity) h2 (by norm_num)
 
 /-- **Gradient interpolation in `Lʳ`** (Evans, Chapter 5, Problem 10(a)): for `φ ∈ C²_c(E)`,
@@ -322,7 +321,6 @@ theorem eLpNorm_fderiv_le {φ : E → ℝ} (hφ : ContDiff ℝ 2 φ) (hφc : Has
   have m2 : MemLp (iteratedFDeriv ℝ 2 φ) p μ :=
     (hφ.continuous_iteratedFDeriv (by norm_num)).memLp_of_hasCompactSupport
       (hφc.iteratedFDeriv 2)
-  have hK : 0 ≤ (finrank ℝ E : ℝ) + p.toReal - 2 := by linarith
   rw [m0.eLpNorm_eq_integral_rpow_norm hp0 hpt, m1.eLpNorm_eq_integral_rpow_norm hp0 hpt,
     m2.eLpNorm_eq_integral_rpow_norm hp0 hpt,
     ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num),
@@ -330,9 +328,7 @@ theorem eLpNorm_fderiv_le {φ : E → ℝ} (hφ : ContDiff ℝ 2 φ) (hφc : Has
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
   have h := rpow_integral_norm_fderiv_rpow_le (μ := μ) hφ hφc hr
-  simp only [Real.norm_eq_abs, one_div] at h ⊢
-  rw [Real.sqrt_eq_rpow, mul_assoc]
-  simpa only [one_div] using h
+  simpa [Real.norm_eq_abs, one_div, Real.sqrt_eq_rpow, mul_assoc] using h
 
 /-! ### Gradient interpolation on `W₀^{2,p}(Ω)` -/
 

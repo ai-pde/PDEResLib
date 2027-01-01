@@ -60,15 +60,12 @@ theorem eventually_slice_t {P : V × ℝ → Prop} (h : ∀ᶠ p in 𝓝 (x, t),
 /-- Second spatial slice derivative: `D²ₓU(·,t)(x)[a][b] = D²U(x,t)[(a,0)][(b,0)]`. -/
 theorem fderiv2_slice_x_apply (hU : ContDiffAt ℝ 2 U (x, t)) (a b : V) :
     fderiv ℝ (fderiv ℝ (fun y ↦ U (y, t))) x a b = fderiv ℝ (fderiv ℝ U) (x, t) (a, 0) (b, 0) := by
-  have hs : ContDiffAt ℝ 2 (fun y ↦ U (y, t)) x := contDiffAt_slice_x hU
   have hDs : DifferentiableAt ℝ (fderiv ℝ (fun y ↦ U (y, t))) x :=
-    (hs.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
+    ((contDiffAt_slice_x hU).fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
   have hDU : DifferentiableAt ℝ (fderiv ℝ U) (x, t) :=
     (hU.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have hι : DifferentiableAt ℝ (fun y : V ↦ ((y, t) : V × ℝ)) x :=
-    (hasFDerivAt_prodMk_left x t).differentiableAt
   have hG : DifferentiableAt ℝ (fun y ↦ fderiv ℝ U (y, t)) x :=
-      DifferentiableAt.comp (g := fderiv ℝ U) x hDU hι
+      DifferentiableAt.comp (g := fderiv ℝ U) x hDU ((hasFDerivAt_prodMk_left x t).differentiableAt)
   have hev : (fun y ↦ fderiv ℝ (fun y ↦ U (y, t)) y b) =ᶠ[𝓝 x]
       fun y ↦ fderiv ℝ U (y, t) (b, 0) := by
     filter_upwards [eventually_slice_x (hU.eventually (by simp))] with y hy
@@ -103,15 +100,11 @@ theorem hasDerivAt_fderiv_slice (hU : ContDiffAt ℝ 2 U (x, t)) (v : V) :
         fun y ↦ fderiv ℝ U (y, t) (0, 1) := by
       filter_upwards [eventually_slice_x (hU.eventually (by simp))] with y hy
       exact ProductSlice.deriv_timeSlice (hy.differentiableAt (by norm_num))
-    have hι : DifferentiableAt ℝ (fun y : V ↦ ((y, t) : V × ℝ)) x :=
-      (hasFDerivAt_prodMk_left x t).differentiableAt
     have hG : DifferentiableAt ℝ (fun y ↦ fderiv ℝ U (y, t)) x :=
-      DifferentiableAt.comp (g := fderiv ℝ U) x hDU hι
+      DifferentiableAt.comp (g := fderiv ℝ U) x hDU ((hasFDerivAt_prodMk_left x t).differentiableAt)
     rw [hev'.fderiv_eq, fderiv_apply_const hG v (0, 1), ProductSlice.fderiv_spaceSlice hDU]
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply]
     exact (hU.isSymmSndFDerivAt (by simp)).eq (v, 0) (0, 1)
-  rw [hval]
-  exact h1.congr_of_eventuallyEq hev
+  simpa [hval] using h1.congr_of_eventuallyEq hev
 
 end Normed
 
@@ -166,10 +159,8 @@ theorem hasDerivAt_laplacian_slice (hU : ContDiffAt ℝ 3 U (x, t)) :
       (hU.fderiv_right (m := 2) (by norm_num)).clm_apply contDiffAt_const
     rw [(laplacian_congr_nhds hev').eq_of_nhds, laplacian_slice_eq_sum_fderiv2 b hV]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [fderiv2_fderiv_apply hU]
-    exact fderiv3_cycle hU _ _ _
-  rw [hval]
-  exact hsum.congr_of_eventuallyEq hev
+    simpa [fderiv2_fderiv_apply hU] using fderiv3_cycle hU _ _ _
+  simpa [hval] using hsum.congr_of_eventuallyEq hev
 
 end Laplacian
 

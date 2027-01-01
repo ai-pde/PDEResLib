@@ -39,9 +39,7 @@ theorem lintegral_iSup_le_liminf_of_forall_setLIntegral_le {α ι κ : Type*} [M
     (h : ∀ i s, MeasurableSet s → μ s < ⊤ →
       ∫⁻ x in s, g i x ∂μ ≤ liminf (fun n ↦ ∫⁻ x in s, F n x ∂μ) l) :
     ∫⁻ x, ⨆ i, g i x ∂μ ≤ liminf (fun n ↦ ∫⁻ x, F n x ∂μ) l := by
-  have hm (J : Finset ι) : Measurable fun x ↦ J.sup fun i ↦ g i x := by
-    simp only [Finset.sup_eq_iSup]
-    exact .biSup _ J.countable_toSet fun i _ ↦ hg i
+  have hm (J : Finset ι) : Measurable fun x ↦ J.sup fun i ↦ g i x := by fun_prop
   have key (J : Finset ι) : ∀ s, MeasurableSet s → μ s < ⊤ →
       ∫⁻ x in s, J.sup (fun i ↦ g i x) ∂μ ≤ liminf (fun n ↦ ∫⁻ x in s, F n x ∂μ) l := by
     induction J using Finset.cons_induction with

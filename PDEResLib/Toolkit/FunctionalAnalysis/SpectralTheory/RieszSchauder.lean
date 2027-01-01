@@ -68,16 +68,20 @@ omit [CompleteSpace X] in
 private theorem rs_riesz_step {F G : Submodule 𝕜 X} (hF : IsClosed (F : Set X)) (hFG : F ≤ G)
     (hne : ∃ x ∈ G, x ∉ F) {c : 𝕜} (hc : 1 < ‖c‖) :
     ∃ x ∈ G, ‖x‖ ≤ ‖c‖ + 1 ∧ ∀ y ∈ F, 1 ≤ ‖x - y‖ := by
-  have h₁ : IsClosed ((F.comap G.subtype : Submodule 𝕜 G) : Set G) := by
-    rw [Submodule.comap_coe]
-    exact hF.preimage continuous_subtypeVal
-  have h₂ : ∃ x : G, x ∉ F.comap G.subtype := by
-    obtain ⟨x, hxG, hxF⟩ := hne
-    exact ⟨⟨x, hxG⟩, by simpa using hxF⟩
-  obtain ⟨⟨x, hx⟩, hxn, hxy⟩ := riesz_lemma_of_norm_lt hc (R := ‖c‖ + 1) (by linarith) h₁ h₂
-  refine ⟨x, hx, by simpa using hxn, fun y hy ↦ ?_⟩
-  have := hxy ⟨y, hFG hy⟩ (by simpa using hy)
-  simpa using this
+  obtain ⟨x, hxG, hxF⟩ := hne
+  obtain ⟨⟨x, hx⟩, hxn, hxy⟩ := riesz_lemma_of_norm_lt (F := F.comap G.subtype) hc
+    (R := ‖c‖ + 1) (by linarith) (hF.preimage continuous_subtypeVal) ⟨⟨x, hxG⟩, hxF⟩
+  exact ⟨x, hx, hxn, fun y hy ↦ hxy ⟨y, hFG hy⟩ hy⟩
+
+omit [CompleteSpace X] in
+/-- If `u - λ x - v ∈ W` and `x` has distance at least `1` from `W`, then `|λ| ≤ ‖u - v‖`. -/
+private theorem rs_norm_le_norm_sub {W : Submodule 𝕜 X} {lam : 𝕜} (hlam : lam ≠ 0) {u v x : X}
+    (hw : u - lam • x - v ∈ W) (hx : ∀ y ∈ W, 1 ≤ ‖x - y‖) : ‖lam‖ ≤ ‖u - v‖ := by
+  have h : u - v = lam • (x - -(lam⁻¹ • (u - lam • x - v))) := by
+    rw [sub_neg_eq_add, smul_add, smul_inv_smul₀ hlam]
+    abel
+  rw [h, norm_smul]
+  exact le_mul_of_one_le_right (norm_nonneg _) (hx _ (W.neg_mem (W.smul_mem _ hw)))
 
 omit [CompleteSpace X] in
 /-- A strictly increasing chain of closed `T`-invariant subspaces on which `T − λₙ` steps down,
@@ -91,19 +95,10 @@ private theorem rs_false_of_increasing (hT : IsCompactOperator T) {ε : ℝ} (h�
   have hmono' : Monotone V := monotone_nat_of_le_succ hmono
   choose f hfV hfn hfar using fun n ↦ rs_riesz_step (hVc n) (hmono n) (hstrict n) hc
   refine rs_no_sep_seq hT hε f hfn fun m n hmn ↦ ?_
-  have hlam0 : lam n ≠ 0 := by
-    intro h; have := hlam n; rw [h, norm_zero] at this; linarith
-  set w := (T (f n) - lam n • f n) - T (f m) with hw
-  have hwV : w ∈ V n :=
-    Submodule.sub_mem _ (hstep n _ (hfV n)) (hinv n _ (hmono' (Nat.succ_le_of_lt hmn) (hfV m)))
-  have hz : -((lam n)⁻¹ • w) ∈ V n := Submodule.neg_mem _ (Submodule.smul_mem _ _ hwV)
-  have key : T (f m) - T (f n) = -(lam n • (f n - -((lam n)⁻¹ • w))) := by
-    rw [sub_neg_eq_add, smul_add, smul_smul, mul_inv_cancel₀ hlam0, one_smul, hw]
-    abel
-  calc ε ≤ ‖lam n‖ * 1 := by rw [mul_one]; exact hlam n
-    _ ≤ ‖lam n‖ * ‖f n - -((lam n)⁻¹ • w)‖ :=
-        mul_le_mul_of_nonneg_left (hfar n _ hz) (norm_nonneg _)
-    _ = ‖T (f m) - T (f n)‖ := by rw [key, norm_neg, norm_smul]
+  rw [norm_sub_rev]
+  exact (hlam n).trans (rs_norm_le_norm_sub (norm_pos_iff.1 (hε.trans_le (hlam n)))
+    (Submodule.sub_mem _ (hstep n _ (hfV n)) (hinv n _ (hmono' (Nat.succ_le_of_lt hmn) (hfV m))))
+    (hfar n))
 
 omit [CompleteSpace X] in
 /-- A strictly decreasing chain of closed `T`-invariant subspaces on which `T − λₙ` steps down,
@@ -117,20 +112,9 @@ private theorem rs_false_of_decreasing (hT : IsCompactOperator T) {ε : ℝ} (h�
   have hanti' : Antitone W := antitone_nat_of_succ_le hanti
   choose f hfW hfn hfar using fun n ↦ rs_riesz_step (hWc (n + 1)) (hanti n) (hstrict n) hc
   refine rs_no_sep_seq hT hε f hfn fun m n hmn ↦ ?_
-  have hlam0 : lam m ≠ 0 := by
-    intro h; have := hlam m; rw [h, norm_zero] at this; linarith
-  set w := (T (f m) - lam m • f m) - T (f n) with hw
-  have hwW : w ∈ W (m + 1) :=
-    Submodule.sub_mem _ (hstep m _ (hfW m))
-      (hanti' (Nat.succ_le_of_lt hmn) (hinv n _ (hfW n)))
-  have hz : -((lam m)⁻¹ • w) ∈ W (m + 1) := Submodule.neg_mem _ (Submodule.smul_mem _ _ hwW)
-  have key : T (f m) - T (f n) = lam m • (f m - -((lam m)⁻¹ • w)) := by
-    rw [sub_neg_eq_add, smul_add, smul_smul, mul_inv_cancel₀ hlam0, one_smul, hw]
-    abel
-  calc ε ≤ ‖lam m‖ * 1 := by rw [mul_one]; exact hlam m
-    _ ≤ ‖lam m‖ * ‖f m - -((lam m)⁻¹ • w)‖ :=
-        mul_le_mul_of_nonneg_left (hfar m _ hz) (norm_nonneg _)
-    _ = ‖T (f m) - T (f n)‖ := by rw [key, norm_smul]
+  exact (hlam m).trans (rs_norm_le_norm_sub (norm_pos_iff.1 (hε.trans_le (hlam m)))
+    (Submodule.sub_mem _ (hstep m _ (hfW m)) (hanti' (Nat.succ_le_of_lt hmn) (hinv n _ (hfW n))))
+    (hfar m))
 
 omit [CompleteSpace X] in
 /-- `(T − μ)ⁿ = K + (−μ)ⁿ` with `K` compact. -/
@@ -141,13 +125,10 @@ private theorem rs_exists_compact_pow (hT : IsCompactOperator T) (μ : 𝕜) (n 
   | zero => exact ⟨0, isCompactOperator_zero, by simp⟩
   | succ n ih =>
     obtain ⟨K, hK, hKe⟩ := ih
-    refine ⟨K * (T - μ • 1) + (-μ) ^ n • T, ?_, ?_⟩
-    · have h1 : IsCompactOperator (⇑K ∘ ⇑(T - μ • 1)) := hK.comp_clm _
-      have h2 : IsCompactOperator ((-μ) ^ n • ⇑T) := hT.smul _
-      exact h1.add h2
-    · rw [pow_succ, hKe, add_mul, smul_mul_assoc, one_mul, pow_succ, smul_sub, smul_smul,
-        mul_neg, neg_smul, sub_eq_add_neg]
-      abel
+    refine ⟨K * (T - μ • 1) + (-μ) ^ n • T, (hK.comp_clm (T - μ • 1)).add (hT.smul _), ?_⟩
+    rw [pow_succ, hKe, add_mul, smul_mul_assoc, one_mul, pow_succ, smul_sub, smul_smul,
+      mul_neg, neg_smul, sub_eq_add_neg]
+    abel
 
 omit [CompleteSpace X] in
 /-- `(T − μ)ⁿ = K − ν` with `K` compact and `ν ≠ 0`. -/
@@ -241,25 +222,13 @@ omit [CompleteSpace X] in
 private theorem rs_finiteDimensional_ker [CompleteSpace 𝕜] (hK : IsCompactOperator K)
     (hν : ν ≠ 0) :
     FiniteDimensional 𝕜 (LinearMap.ker ((K - ν • 1 : X →L[𝕜] X) : X →ₗ[𝕜] X)) := by
-  set S : X →L[𝕜] X := K - ν • 1 with hS
-  set E := LinearMap.ker (S : X →ₗ[𝕜] X)
   obtain ⟨Kc, hKc, hKc'⟩ := hK.image_closedBall_subset_compact 1
-  have hA : IsCompact (ν⁻¹ • Kc) := hKc.image (continuous_const_smul ν⁻¹)
-  have hclosed : IsClosed (E : Set X) := S.isClosed_ker
-  have hpre : IsCompact ((Subtype.val : E → X) ⁻¹' (ν⁻¹ • Kc)) :=
-    hclosed.isClosedEmbedding_subtypeVal.isCompact_preimage hA
   refine FiniteDimensional.of_isCompact_closedBall₀ 𝕜 one_pos
-    (hpre.of_isClosed_subset isClosed_closedBall fun x hx ↦ ?_)
-  have hx1 : ‖(x : X)‖ ≤ 1 := by simpa using hx
-  have hSx : S (x : X) = 0 := x.property
-  have hKx : K (x : X) = ν • (x : X) := by
-    have : K (x : X) - ν • (x : X) = 0 := by simpa [hS] using hSx
-    exact sub_eq_zero.1 this
-  have hmem : K (x : X) ∈ Kc := hKc' ⟨x, mem_closedBall_zero_iff.2 hx1, rfl⟩
-  change (x : X) ∈ ν⁻¹ • Kc
-  have : (x : X) = ν⁻¹ • K (x : X) := by rw [hKx, smul_smul, inv_mul_cancel₀ hν, one_smul]
-  rw [this]
-  exact Set.smul_mem_smul_set hmem
+    (((K - ν • 1).isClosed_ker.isClosedEmbedding_subtypeVal.isCompact_preimage
+      (hKc.smul ν⁻¹)).of_isClosed_subset isClosed_closedBall fun x hx ↦ ?_)
+  have hKx : K (x : X) = ν • (x : X) := sub_eq_zero.1 (by simpa using x.property)
+  exact ⟨K x, hKc' ⟨x, mem_closedBall_zero_iff.2 (mem_closedBall_zero_iff.1 hx), rfl⟩,
+    by simp [hKx, smul_smul, hν]⟩
 
 omit [CompleteSpace X] in
 /-- `x` belongs to the kernel of `powSub T μ n` if and only if `((T - μ • 1) ^ n) x` vanishes. -/
@@ -335,10 +304,8 @@ theorem exists_ascent (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
   have hmono : ∀ n, V n ≤ V (n + 1) := fun n x hx ↦ by
     rw [hmem] at hx ⊢
     rw [pow_succ', mul_apply_eq_comp, hx, map_zero]
-  have hstrict : ∀ n, ∃ x ∈ V (n + 1), x ∉ V n := by
-    intro n
-    by_contra hn
-    push Not at hn
+  have hstrict (n : ℕ) : ∃ x ∈ V (n + 1), x ∉ V n := by
+    by_contra! hn
     exact hne ⟨n, hstab n (le_antisymm (hmono n) hn)⟩
   have hcomm : ∀ n, T * S ^ n = S ^ n * T := fun n ↦ ((rs_commute T μ).pow_right n).eq
   refine rs_false_of_increasing hT (norm_pos_iff.2 hμ) V
@@ -347,10 +314,7 @@ theorem exists_ascent (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
   · intro n y hy
     rw [hmem] at hy ⊢
     rw [← mul_apply_eq_comp, ← hcomm, mul_apply_eq_comp, hy, map_zero]
-  · intro n y hy
-    rw [hmem] at hy ⊢
-    have : T y - μ • y = S y := by simp [hS]
-    rw [this, ← mul_apply_eq_comp, ← pow_succ, hy]
+  finiteness
 
 omit [CompleteSpace X] in
 /-- If `T` is a compact operator and `μ ≠ 0`, then there exists `m : ℕ` such that for every `n`,
@@ -398,31 +362,17 @@ theorem exists_isCompl (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
   obtain ⟨p, hp⟩ := exists_ascent hT hμ
   obtain ⟨q, hq⟩ := exists_descent hT hμ
   refine ⟨max p q, fun m hm ↦ ?_⟩
-  have hker : LinearMap.ker (powSub T μ (m + m)) = LinearMap.ker (powSub T μ m) := by
-    rw [hp (m + m) (le_trans ((le_max_left _ _).trans hm) (Nat.le_add_right _ _)),
-      hp m ((le_max_left _ _).trans hm)]
-  have hran : LinearMap.range (powSub T μ (m + m)) = LinearMap.range (powSub T μ m) := by
-    rw [hq (m + m) (le_trans ((le_max_right _ _).trans hm) (Nat.le_add_right _ _)),
-      hq m ((le_max_right _ _).trans hm)]
-  refine IsCompl.of_eq ?_ ?_
-  · rw [Submodule.eq_bot_iff]
-    intro x hx
-    obtain ⟨hxk, hxr⟩ := Submodule.mem_inf.1 hx
-    obtain ⟨y, rfl⟩ := rs_mem_range_powSub.1 hxr
+  have hran := (hq (m + m) (by omega)).trans (hq m (by omega)).symm
+  refine ⟨Submodule.disjoint_def.2 fun x hxk hxr ↦ ?_, codisjoint_iff_le_sup.2 fun x _ ↦ ?_⟩
+  · obtain ⟨y, rfl⟩ := rs_mem_range_powSub.1 hxr
     have h1 : y ∈ LinearMap.ker (powSub T μ (m + m)) := by
       rw [rs_mem_ker_powSub, rs_pow_add_apply]
       exact rs_mem_ker_powSub.1 hxk
-    rw [hker] at h1
-    exact rs_mem_ker_powSub.1 h1
-  · rw [Submodule.eq_top_iff']
-    intro x
-    have h1 : (S ^ m) x ∈ LinearMap.range (powSub T μ (m + m)) := by
-      rw [hran]; exact rs_mem_range_powSub.2 ⟨x, rfl⟩
-    obtain ⟨y, hy⟩ := rs_mem_range_powSub.1 h1
+    exact rs_mem_ker_powSub.1 (((hp (m + m) (by omega)).trans (hp m (by omega)).symm) ▸ h1)
+  · obtain ⟨y, hy⟩ := rs_mem_range_powSub.1 (hran.ge (rs_mem_range_powSub.2 ⟨x, rfl⟩))
     rw [rs_pow_add_apply] at hy
-    refine Submodule.mem_sup.2 ⟨x - (S ^ m) y, ?_, (S ^ m) y, rs_mem_range_powSub.2 ⟨y, rfl⟩,
-      sub_add_cancel _ _⟩
-    rw [rs_mem_ker_powSub, map_sub, hy, sub_self]
+    exact Submodule.mem_sup.2 ⟨x - (S ^ m) y, by rw [rs_mem_ker_powSub, map_sub, hy, sub_self],
+      (S ^ m) y, rs_mem_range_powSub.2 ⟨y, rfl⟩, sub_add_cancel _ _⟩
 
 /-- The product `∏_{i < n} (T − μᵢ)` (in the order `(T − μₙ₋₁) ⋯ (T − μ₀)`). -/
 private def rsProdSub (T : X →L[𝕜] X) (μs : ℕ → 𝕜) : ℕ → X →L[𝕜] X

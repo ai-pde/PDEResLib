@@ -76,10 +76,7 @@ theorem integral_sphere_fourierInv (g : V → ℂ) (hg : Integrable g) (r : ℝ)
   have h1 : ∀ θ : sphere (0 : V) 1, 𝓕⁻ g (r • (θ : V)) =
       ∫ ω, ((𝐞 ⟪(θ : V), r • ω⟫ : Circle) : ℂ) * g ω := by
     intro θ
-    rw [Real.fourierInv_eq]
-    congr 1
-    funext ω
-    rw [Circle.smul_def, smul_eq_mul, inner_smul_right, inner_smul_right, real_inner_comm]
+    simp only [Real.fourierInv_eq, Circle.smul_def, smul_eq_mul, inner_smul_right, real_inner_comm]
   simp_rw [h1]
   have hcont : Continuous fun p : sphere (0 : V) 1 × V ↦
       ((𝐞 ⟪(p.1 : V), r • p.2⟫ : Circle) : ℂ) := by fun_prop
@@ -87,15 +84,9 @@ theorem integral_sphere_fourierInv (g : V → ℂ) (hg : Integrable g) (r : ℝ)
       ((𝐞 ⟪(θ : V), r • ω⟫ : Circle) : ℂ) * g ω)
       ((volume : Measure V).toSphere.prod volume) := by
     refine Integrable.mono' (hg.norm.comp_snd (volume : Measure V).toSphere)
-      (hcont.aestronglyMeasurable.mul hg.aestronglyMeasurable.comp_snd) ?_
-    refine Filter.Eventually.of_forall fun p ↦ ?_
-    obtain ⟨θ, ω⟩ := p
-    rw [Function.uncurry_apply_pair, norm_mul, Circle.norm_coe, one_mul]
-  rw [integral_integral_swap hint]
-  unfold sphereChar
-  congr 1
-  funext ω
-  rw [← integral_mul_const]
+      (hcont.aestronglyMeasurable.mul hg.aestronglyMeasurable.comp_snd) (.of_forall fun p ↦ ?_)
+    rw [Function.uncurry_def, norm_mul, Circle.norm_coe, one_mul]
+  simp only [integral_integral_swap hint, sphereChar, integral_mul_const]
 
 variable [Nontrivial V]
 

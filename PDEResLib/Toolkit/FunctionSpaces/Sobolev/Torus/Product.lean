@@ -98,9 +98,7 @@ private theorem exists_hasSum_conv_norm_le (hp : 0 < p.toReal) {f : (d → ℤ) 
   · exact hn.of_norm.hasSum.map (lp.evalCLM ℝ (fun _ : d → ℤ ↦ ℝ) p k)
       (lp.evalCLM ℝ (fun _ : d → ℤ ↦ ℝ) p k).continuous
   · calc ‖∑' m, f m • shiftLp hp m g‖ ≤ ∑' m, ‖f m • shiftLp hp m g‖ := norm_tsum_le_tsum_norm hn
-      _ = (∑' m, ‖f m‖) * ‖g‖ := by
-        simp only [norm_smul, norm_shiftLp]
-        exact tsum_mul_right
+      _ = (∑' m, ‖f m‖) * ‖g‖ := by simpa [norm_smul, norm_shiftLp] using tsum_mul_right
 
 end Young
 
@@ -265,7 +263,6 @@ theorem l1norm_conv_le {a b : (d → ℤ) → ℂ} (ha : Summable fun k ↦ ‖a
 theorem conv_comm (a b : (d → ℤ) → ℂ) : conv a b = conv b a := by
   funext k
   rw [conv, conv, ← (Equiv.subLeft k).tsum_eq]
-  refine tsum_congr fun j ↦ ?_
   simp only [Equiv.subLeft_apply, sub_sub_cancel, mul_comm]
 
 /-- Assume the map `fun m ↦ ‖a m * b (k - m)‖` is summable and the map `fun m ↦ ‖a' m * b (k -
@@ -273,16 +270,14 @@ m)‖` is summable. Then `conv` preserves addition in the first argument. -/
 private theorem conv_add_left {a a' b : (d → ℤ) → ℂ} {k : d → ℤ}
     (h1 : Summable fun m ↦ ‖a m * b (k - m)‖) (h2 : Summable fun m ↦ ‖a' m * b (k - m)‖) :
     conv (a + a') b k = conv a b k + conv a' b k := by
-  simp only [conv, Pi.add_apply, add_mul]
-  exact h1.of_norm.tsum_add h2.of_norm
+  simpa [conv, Pi.add_apply, add_mul] using h1.of_norm.tsum_add h2.of_norm
 
 /-- Assume the map `fun m ↦ ‖a m * b (k - m)‖` is summable and the map `fun m ↦ ‖a m * b' (k -
 m)‖` is summable. Then `conv` preserves addition in the second argument. -/
 private theorem conv_add_right {a b b' : (d → ℤ) → ℂ} {k : d → ℤ}
     (h1 : Summable fun m ↦ ‖a m * b (k - m)‖) (h2 : Summable fun m ↦ ‖a m * b' (k - m)‖) :
     conv a (b + b') k = conv a b k + conv a b' k := by
-  simp only [conv, Pi.add_apply, mul_add]
-  exact h1.of_norm.tsum_add h2.of_norm
+  simpa [conv, Pi.add_apply, mul_add] using h1.of_norm.tsum_add h2.of_norm
 
 /-- `conv (c • a) b k` equals `c * conv a b k`. -/
 private theorem conv_smul_left (c : ℂ) (a b : (d → ℤ) → ℂ) (k : d → ℤ) :
@@ -444,10 +439,7 @@ def mulCLM (hs : (Fintype.card d : ℝ) / 2 < s) :
         exact conv_add_left (summable_shift_coeff hs u v k) (summable_shift_coeff hs u' v k)
       map_smul' := fun c u ↦ by
         ext v k
-        simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.smul_apply, coeff_smul, coeff_mul,
-          RingHom.id_apply]
-        rw [coeff_smul_fun]
-        exact conv_smul_left c _ _ k }
+        simpa [coeff_smul_fun] using conv_smul_left c _ _ k }
     (2 ^ s * 2 * sobolevConst d s) fun u v ↦ norm_mul_le_of_half_card_lt hs u v
 
 /-- The coefficients of `mulCLM hs u v` are the convolution `û ⋆ v̂`. -/
@@ -611,7 +603,6 @@ private theorem sum_pair_fiber_inv_power_le {r t : ℝ} (hr : 0 ≤ r) (ht : 0 �
     Prod.ext h (add_left_cancel ((hT hp).trans ((hT hq).symm.trans (by rw [h]))))
   have injectSecond : Set.InjOn Prod.snd (T : Set (Λ × Λ)) := fun p hp q hq h ↦
     Prod.ext (add_right_cancel ((hT hp).trans ((hT hq).symm.trans (by rw [h])))) h
-  change ∑ nm ∈ T, b nm.1 ^ (-2 * r) * b nm.2 ^ (-2 * t) ≤ _
   calc
     _ ≤ ∑ nm ∈ T, (u nm.1 + u nm.2) :=
       Finset.sum_le_sum fun nm _ ↦ inv_power_mul_le_add hr ht nm.1 nm.2
@@ -676,7 +667,6 @@ private theorem integral_mFourier_triple (n m k : Λ) [DecidableEq Λ] :
     (∫ x : UnitAddTorus d, UnitAddTorus.mFourier n x * UnitAddTorus.mFourier m x *
       UnitAddTorus.mFourier (-k) x) = if n + m = k then 1 else 0 := by
   have h := (orthonormal_iff_ite.mp (UnitAddTorus.orthonormal_mFourier (d := d))) k (n + m)
-  rw [L2.inner_def] at h
   refine (integral_congr_ae ?_).trans (h.trans (by simp only [eq_comm]))
   filter_upwards [UnitAddTorus.coeFn_mFourierLp 2 k,
     UnitAddTorus.coeFn_mFourierLp 2 (n + m)] with x hx hy
@@ -703,7 +693,6 @@ theorem integral_finset_sum_mFourier_triple (S T U : Finset Λ) (F : Λ → Λ �
     rw [integral_finsetSum _ fun k _ ↦ hi n m k]
     simp only [f, integral_mul_const, integral_mFourier_triple, ite_mul, one_mul, zero_mul]
     exact Finset.sum_ite_eq U (n + m) (F n m)
-  change (∫ x : UnitAddTorus d, ∑ n ∈ S, ∑ m ∈ T, ∑ k ∈ U, f n m k x) = _
   rw [integral_finsetSum _ fun n _ ↦ integrable_finsetSum _ fun m _ ↦
     integrable_finsetSum _ fun k _ ↦ hi n m k]
   refine Finset.sum_congr rfl fun n _ ↦ ?_

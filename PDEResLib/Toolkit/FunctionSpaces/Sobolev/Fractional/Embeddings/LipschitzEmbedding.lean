@@ -71,9 +71,8 @@ theorem MemWkp.memWsp_of_hasLipschitzBoundary {m : ℕ} {s : ℝ} (hf : MemWkp �
     (hL : HasLipschitzBoundary (Ω : Set E)) (hb : Bornology.IsBounded (Ω : Set E))
     (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 0 ≤ s) (hsm : s ≤ m) : MemWsp μ Ω p s f := by
   refine ⟨hf.of_le (Nat.floor_le_of_le hsm), fun hfr ↦ ?_⟩
-  have hlt : (⌊s⌋₊ : ℝ) < s := (Nat.floor_le hs0).lt_of_ne fun h ↦ hfr (by
-    rw [← h, Int.fract_natCast])
-  have hk : ⌊s⌋₊ + 1 ≤ m := by exact_mod_cast hlt.trans_le hsm
+  have hk : ⌊s⌋₊ + 1 ≤ m :=
+    (Nat.floor_lt hs0).2 (hsm.lt_of_ne fun h ↦ hfr (by simp [h]))
   exact (hf.weakIteratedFDeriv_memWkp hk).fracDiffENorm_lt_top_of_hasLipschitzBoundary hL hb hp1
     hp (Int.fract_nonneg s) (Int.fract_lt_one s)
 

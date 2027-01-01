@@ -59,8 +59,7 @@ theorem generator_hasCore_domain [NormedSpace 𝕜 H] (S : C0Semigroup 𝕜 H) :
   have h : S.generator.closure = S.generator := LinearPMap.eq_of_eq_graph (by
     rw [← hc.isClosable.graph_closure_eq_closure_graph]
     exact IsClosed.submodule_topologicalClosure_eq hc)
-  have h' := LinearPMap.closureHasCore S.generator
-  rwa [h] at h'
+  simpa [h] using LinearPMap.closureHasCore S.generator
 
 /-! ### Lyapunov functionals -/
 
@@ -71,11 +70,9 @@ private theorem hasDerivAt_re_inner_apply (S : C0Semigroup 𝕜 H) (Q : H →L[�
       (RCLike.re ⟪Q (S s x), S s (S.generator x)⟫_𝕜 +
         RCLike.re ⟪Q (S s (S.generator x)), S s x⟫_𝕜) s := by
   have hy := S.hasDerivAt_apply x hs
-  have hQ : HasDerivAt (fun r ↦ Q (S r x)) (Q (S s (S.generator x))) s :=
-    (Q.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt s hy
-  have hi := hQ.inner 𝕜 hy
+  have hi := ((Q.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt s hy).inner 𝕜 hy
   have hre := (RCLike.reCLM (K := 𝕜)).hasFDerivAt.comp_hasDerivAt s hi
-  exact hre.congr_deriv (by rw [RCLike.reCLM_apply]; exact AddMonoidHom.map_add _ _ _)
+  exact hre.congr_deriv (by exact AddMonoidHom.map_add _ _ _)
 
 /-- The dissipation inequality on a core extends to the generator domain. -/
 private theorem lyapunov_of_hasCore (S : C0Semigroup 𝕜 H) (Q : H →L[𝕜] H) {c : ℝ}
@@ -88,19 +85,11 @@ private theorem lyapunov_of_hasCore (S : C0Semigroup 𝕜 H) (Q : H →L[𝕜] H
       -c * RCLike.re ⟪Q x, (x : H)⟫_𝕜 := by
   set K : Set (H × H) := {p | RCLike.re ⟪Q p.2, p.1⟫_𝕜 + RCLike.re ⟪Q p.1, p.2⟫_𝕜 ≤
     -c * RCLike.re ⟪Q p.1, p.1⟫_𝕜}
-  have hK : IsClosed K := by
-    refine isClosed_le ?_ ?_
-    · fun_prop
-    · fun_prop
+  have hK : IsClosed K := isClosed_le (by fun_prop) (by fun_prop)
   have hsub : ((S.generator.domRestrict C).graph : Set (H × H)) ⊆ K := by
-    rintro p hp
-    obtain ⟨y, h1, h2⟩ := (LinearPMap.mem_graph_iff _).1 hp
-    have hy : (y : H) ∈ S.generator.domain := y.property.2
-    have hval : S.generator.domRestrict C y = S.generator ⟨y, hy⟩ :=
-      LinearPMap.domRestrict_apply rfl
-    have := h ⟨y, hy⟩ y.property.1
-    simp only [K, mem_ofPred_eq, ← h1, ← h2, hval]
-    exact this
+    rintro ⟨_, _⟩ hp
+    obtain ⟨y, rfl, rfl⟩ := (LinearPMap.mem_graph_iff _).1 hp
+    exact h ⟨y, y.property.2⟩ y.property.1
   exact closure_minimal hsub hK (mem_closure_graph_domRestrict_of_hasCore hC x)
 
 /-- **Lyapunov lemma.** If the quadratic form `q f = re ⟪Q f, f⟫` satisfies
@@ -141,21 +130,17 @@ theorem norm_apply_le_of_lyapunov_of_hasCore (S : C0Semigroup 𝕜 H) (Q : H →
     ‖S t f‖ ≤ √(M / m) * Real.exp (-(κ / (2 * M)) * t) * ‖f‖ := by
   have hM : 0 < M := hm.trans_le hmM
   set c := κ / M
-  have hc : 0 ≤ c := div_nonneg hκ hM.le
   have hcore : ∀ x : S.generator.domain, (x : H) ∈ C →
       RCLike.re ⟪Q (S.generator x), (x : H)⟫_𝕜 + RCLike.re ⟪Q x, S.generator x⟫_𝕜 ≤
         -c * RCLike.re ⟪Q x, (x : H)⟫_𝕜 := by
     intro x hx
-    have h1 : c * RCLike.re ⟪Q x, (x : H)⟫_𝕜 ≤ c * (M * ‖(x : H)‖ ^ 2) :=
-      mul_le_mul_of_nonneg_left (hhi x) hc
-    have h2 : c * (M * ‖(x : H)‖ ^ 2) = κ * ‖(x : H)‖ ^ 2 := by
-      simp only [c]; field_simp
+    have h1 := mul_le_mul_of_nonneg_left (hhi x) (div_nonneg hκ hM.le)
+    rw [← mul_assoc, div_mul_cancel₀ κ hM.ne'] at h1
     linarith [h x hx]
   have hly := S.re_inner_apply_le_of_lyapunov_of_hasCore Q hC hcore ht f
-  have he := Real.exp_pos (-c * t)
   have hsq : ‖S t f‖ ^ 2 ≤ M / m * Real.exp (-c * t) * ‖f‖ ^ 2 := by
     have h2 : m * ‖S t f‖ ^ 2 ≤ Real.exp (-c * t) * (M * ‖f‖ ^ 2) :=
-      (hlo _).trans (hly.trans (mul_le_mul_of_nonneg_left (hhi f) he.le))
+      (hlo _).trans (hly.trans (mul_le_mul_of_nonneg_left (hhi f) (Real.exp_pos (-c * t)).le))
     rw [div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀ hm]
     linarith
   have hR : 0 ≤ √(M / m) * Real.exp (-(κ / (2 * M)) * t) * ‖f‖ := by positivity
@@ -198,9 +183,7 @@ theorem norm_apply_le_of_modifiedEntropyOperator (S : C0Semigroup 𝕜 H) {C : S
   rw [Submodule.starProjection_orthogonal_val] at hpy
   have h1 := mul_le_mul hκ₁ (pow_le_pow_left₀ (norm_nonneg _) (hm x) 2) (sq_nonneg _)
     (hκ.trans hκ₁)
-  have h2 := mul_le_mul_of_nonneg_right hκ₂ (sq_nonneg ‖U.starProjection (x : H)‖)
-  rw [hpy]
-  linarith
+  nlinarith
 
 /-- **Hypocoercive decay** (parity-free [DMS15] Theorem 2 for an abstract compensator). Let the
 generator of `S` agree with `L - T` on a core `C ⊆ D(L) ∩ D(T)` with `P C ⊆ D(T)`, where `T` is
@@ -295,8 +278,6 @@ theorem norm_apply_le_of_hypocoercive_compensator_of_parity (S : C0Semigroup �
     linarith
   have hκ₁' : κ ≤ lm * (1 - ε * 0 / (2 * 1)) - ε * (1 + (CM + 0) / (2 * δ)) := by
     have : ε * (1 + CM / (2 * δ)) ≤ ε * (1 + CM) * (1 + 1 / (2 * δ)) := by
-      rw [mul_assoc]
-      refine mul_le_mul_of_nonneg_left ?_ hε
       rw [div_eq_mul_one_div CM]
       nlinarith [one_div_pos.2 hδ']
     simp only [mul_zero, zero_div, sub_zero, mul_one, add_zero]

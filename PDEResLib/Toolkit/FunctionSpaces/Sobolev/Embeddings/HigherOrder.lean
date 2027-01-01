@@ -159,8 +159,7 @@ theorem exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv {m : ℕ} {p q : ℝ≥0} (
   have := hC f (by simpa using hf)
   rw [zero_add] at this
   refine le_of_eq_of_le ?_ this
-  rw [weakIteratedFDeriv_zero]
-  exact (eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm f).symm
+  simpa using (eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm f).symm
 
 /-- **Hölder continuity of the derivatives of `W^{i+1+m,p}(E; F)` functions**, `F`
 finite-dimensional, `1 ≤ p`, `m p < n < (m + 1) p`: the weak differential `D^i f` has a
@@ -180,7 +179,6 @@ theorem MemWkp.exists_holderWith_weakIteratedFDeriv {i m : ℕ} {p : ℝ≥0}
   have hq : (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - m / n := inv_inv _
   have hnq : (n : ℝ) < q := by
     refine (lt_inv_comm₀ hn0 hpos).2 ?_
-    rw [sub_lt_iff_lt_add, inv_lt_iff_one_lt_mul₀ hp0]
     field_simp
     linarith
   have hnq' : (n : ℝ≥0∞) < q := by exact_mod_cast hnq

@@ -57,8 +57,7 @@ theorem norm_le_of_weakTendsto {X : Type*} [NormedAddCommGroup X] [NormedSpace �
     {x : ℕ → X} {a : X} (h : WeakConv.WeakTendsto x a) {M : ℝ} (hM : ∀ n, ‖x n‖ ≤ M) :
     ‖a‖ ≤ M := by
   rcases eq_or_ne ‖a‖ 0 with ha | ha
-  · rw [ha]
-    exact (norm_nonneg _).trans (hM 0)
+  · simpa [ha] using (norm_nonneg _).trans (hM 0)
   obtain ⟨ℓ, hℓ, hℓa⟩ := exists_dual_vector ℝ a ha
   have hle : ∀ n, ℓ (x n) ≤ M := fun n ↦ by
     have h₁ := ℓ.le_opNorm (x n)
@@ -222,7 +221,6 @@ theorem hasWeakLineDeriv_of_weakTendsto_slope [IsFiniteMeasureOnCompacts μ] [μ
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   have : IsFiniteMeasure (μ.restrict Ω) := ⟨by rw [Measure.restrict_apply_univ]; exact hΩ.lt_top⟩
   set q := ENNReal.conjExponent p
-  have : ENNReal.HolderConjugate p q := inferInstance
   have hq1 : 1 < q := (ENNReal.HolderConjugate.lt_top_iff_one_lt p q).mp hp.lt_top
   have : Fact (1 ≤ q) := ⟨hq1.le⟩
   refine ⟨locallyIntegrableOn_of_memLp_restrict hf hp1.le,
@@ -267,7 +265,6 @@ private theorem exists_weakTendsto_slope {Ω : Opens E} (hΩ : μ Ω ≠ ⊤) {p
         HasWeakLineDeriv μ Ω f v G := by
   have : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩ
   set q := ENNReal.conjExponent p
-  have : ENNReal.HolderConjugate p q := inferInstance
   have hq1 : 1 < q := (ENNReal.HolderConjugate.lt_top_iff_one_lt p q).mp hp.lt_top
   have hqt : q ≠ ⊤ := ((ENNReal.HolderConjugate.lt_top_iff_one_lt q p).mpr hp1).ne
   have : Fact (1 ≤ q) := ⟨hq1.le⟩

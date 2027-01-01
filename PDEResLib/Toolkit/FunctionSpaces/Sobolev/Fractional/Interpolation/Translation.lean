@@ -80,9 +80,6 @@ theorem eLpNorm_sub_comp_add_restrict_le (hp1 : 1 ≤ p) {Ω : Set E} {g : E →
     eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) ≤
       2 * eLpNorm g p (μ.restrict Ω) := by
   have hS : ∀ x ∈ Ω ∩ (· + h) ⁻¹' Ω, x + h ∈ Ω := fun x hx ↦ hx.2
-  have h₁ : AEStronglyMeasurable (fun x ↦ g (x + h)) (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) :=
-    ⟨fun x ↦ hg.mk g (x + h), hg.stronglyMeasurable_mk.comp_measurable (measurable_add_const h),
-      ae_eq_comp_add_right_restrict hg.ae_eq_mk hS⟩
   have h₂ : AEStronglyMeasurable g (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) :=
     hg.mono_measure (Measure.restrict_mono inter_subset_left le_rfl)
   calc eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω))
@@ -218,12 +215,9 @@ theorem MemWkp.fracDiffENorm_lt_top (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (
 theorem MemWkp.memWsp_of_le {m : ℕ} (hf : MemWkp μ ⊤ p m f) (hp1 : 1 ≤ p) (hp : p ≠ ⊤)
     (hs0 : 0 ≤ s) (hsm : s ≤ m) : MemWsp μ ⊤ p s f := by
   refine ⟨hf.of_le (Nat.floor_le_of_le hsm), fun hfr ↦ ?_⟩
-  have hlt : (⌊s⌋₊ : ℝ) < s := (Nat.floor_le hs0).lt_of_ne fun h ↦ hfr (by
-    rw [← h, Int.fract_natCast])
-  have hk : ⌊s⌋₊ + 1 ≤ m := by exact_mod_cast hlt.trans_le hsm
-  have hσ0 : 0 < Int.fract s := (Int.fract_nonneg s).lt_of_ne (Ne.symm hfr)
-  have h := (hf.weakIteratedFDeriv_memWkp hk).fracDiffENorm_lt_top hp1 hp hσ0
-    (Int.fract_lt_one s)
-  simpa only [Opens.coe_top] using h
+  have hk : ⌊s⌋₊ + 1 ≤ m :=
+    (Nat.floor_lt hs0).2 (hsm.lt_of_ne fun h ↦ hfr (by simp [h]))
+  exact (hf.weakIteratedFDeriv_memWkp hk).fracDiffENorm_lt_top hp1 hp
+    ((Int.fract_nonneg s).lt_of_ne' hfr) (Int.fract_lt_one s)
 
 end PDEResLib

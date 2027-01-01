@@ -33,43 +33,29 @@ theorem exists_abs_rpow_norm_add_sub_le {p : ℝ} (hp : 0 ≤ p) {ε : ℝ} (hε
   simp only [Real.one_rpow, Real.dist_eq] at hδ'
   set η := δ / 2
   have hη : 0 < η := by positivity
-  refine ⟨(1 / η + 1) ^ p + (1 / η) ^ p, by positivity, fun a b ↦ ?_⟩
-  have h1 : ‖a + b‖ ≤ ‖a‖ + ‖b‖ := norm_add_le a b
-  have h2 : ‖a‖ - ‖b‖ ≤ ‖a + b‖ := by
-    have := norm_sub_le (a + b) b
-    rw [add_sub_cancel_right] at this
-    linarith
+  refine ⟨(1 / η + 1) ^ p, by positivity, fun a b ↦ ?_⟩
   rcases le_or_gt (η * ‖a‖) ‖b‖ with h | h
   · -- `b` is not small compared with `a`
-    have ha : ‖a‖ ≤ 1 / η * ‖b‖ := by
-      rw [one_div, ← div_eq_inv_mul, le_div_iff₀' hη]
-      exact h
-    have h3 : ‖a‖ ^ p ≤ (1 / η) ^ p * ‖b‖ ^ p := by
+    have ha : ‖a‖ ≤ 1 / η * ‖b‖ := by rwa [one_div, ← div_eq_inv_mul, le_div_iff₀' hη]
+    have key {t : ℝ} (h0 : 0 ≤ t) (ht : t ≤ (1 / η + 1) * ‖b‖) :
+        t ^ p ≤ (1 / η + 1) ^ p * ‖b‖ ^ p := by
       rw [← Real.mul_rpow (by positivity) (norm_nonneg b)]
-      exact Real.rpow_le_rpow (norm_nonneg a) ha hp
-    have h4 : ‖a + b‖ ^ p ≤ (1 / η + 1) ^ p * ‖b‖ ^ p := by
-      rw [← Real.mul_rpow (by positivity) (norm_nonneg b)]
-      exact Real.rpow_le_rpow (norm_nonneg _) (by linarith) hp
-    have h5 : 0 ≤ ‖a + b‖ ^ p := by positivity
-    have h6 : 0 ≤ ‖a‖ ^ p := by positivity
-    have h7 : 0 ≤ ε * ‖a‖ ^ p := by positivity
-    rw [abs_le, add_mul]
-    constructor <;> nlinarith
+      exact Real.rpow_le_rpow h0 ht hp
+    exact (abs_sub_le_of_nonneg_of_le (by positivity) (key (norm_nonneg _)
+      (by linarith [norm_add_le a b])) (by positivity) (key (norm_nonneg _)
+        (by linarith [norm_nonneg b]))).trans (le_add_of_nonneg_left (by positivity))
   · -- `b` is small compared with `a`
-    have ha : 0 < ‖a‖ := by
-      by_contra hcon
-      have : ‖a‖ = 0 := le_antisymm (not_lt.1 hcon) (norm_nonneg a)
-      rw [this, mul_zero] at h
+    have ha : 0 < ‖a‖ := (norm_nonneg a).lt_of_ne' fun h0 ↦ by
+      rw [h0, mul_zero] at h
       exact (norm_nonneg b).not_gt h
     have h3 : |‖a + b‖ / ‖a‖ - 1| < δ := by
       rw [div_sub_one ha.ne', abs_div, abs_of_pos ha, div_lt_iff₀ ha]
-      have : |‖a + b‖ - ‖a‖| ≤ ‖b‖ := abs_le.2 ⟨by linarith, by linarith⟩
-      refine this.trans_lt (h.trans ?_)
-      exact mul_lt_mul_of_pos_right (half_lt_self hδ) ha
+      have : |‖a + b‖ - ‖a‖| ≤ ‖b‖ := by simpa using abs_norm_sub_norm_le (a + b) a
+      exact this.trans_lt (h.trans (mul_lt_mul_of_pos_right (half_lt_self hδ) ha))
     have h4 := (hδ' h3).le
-    rw [Real.div_rpow (norm_nonneg _) ha.le] at h4
     have hap : 0 < ‖a‖ ^ p := Real.rpow_pos_of_pos ha p
-    rw [div_sub_one hap.ne', abs_div, abs_of_pos hap, div_le_iff₀ hap] at h4
+    rw [Real.div_rpow (norm_nonneg _) ha.le, div_sub_one hap.ne', abs_div, abs_of_pos hap,
+      div_le_iff₀ hap] at h4
     exact h4.trans (le_add_of_nonneg_right (by positivity))
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : ℕ → α → F} {f₀ : α → F} {p : ℝ}
@@ -104,21 +90,12 @@ theorem tendsto_lintegral_abs_sub (hp : 0 < p) (hf : ∀ n, AEStronglyMeasurable
     hw.eNorm.pow_const p
   -- `fₙ - f₀` is bounded in `Lᵖ`
   obtain ⟨D, hD, hd⟩ : ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ n, ∫⁻ x, ‖f n x - f₀ x‖ₑ ^ p ∂μ ≤ D := by
-    obtain ⟨K, hK0, hK⟩ := exists_abs_rpow_norm_add_sub_le (F := F) hp.le one_pos
-    refine ⟨2 * C + ENNReal.ofReal K * C, by finiteness, fun n ↦ ?_⟩
-    calc ∫⁻ x, ‖f n x - f₀ x‖ₑ ^ p ∂μ
-        ≤ ∫⁻ x, (2 * ‖f n x‖ₑ ^ p + ENNReal.ofReal K * ‖f₀ x‖ₑ ^ p) ∂μ := by
-          refine lintegral_mono fun x ↦ ?_
-          have h1 := (abs_le.1 (hK (f n x) (-f₀ x))).2
-          rw [← sub_eq_add_neg, norm_neg] at h1
-          simp only [← ofReal_rpow_norm hp.le]
-          rw [← ENNReal.ofReal_ofNat, ← ENNReal.ofReal_mul (by positivity),
-            ← ENNReal.ofReal_mul hK0, ← ENNReal.ofReal_add (by positivity) (by positivity)]
-          exact ENNReal.ofReal_le_ofReal (by linarith)
-      _ = 2 * ∫⁻ x, ‖f n x‖ₑ ^ p ∂μ + ENNReal.ofReal K * ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ := by
-          rw [lintegral_add_left' ((hm (hf n)).const_mul _), lintegral_const_mul' _ _ (by simp),
-            lintegral_const_mul' _ _ (by simp)]
-      _ ≤ _ := by gcongr; exact hb n
+    refine ⟨2 ^ p * (C + C), by finiteness, fun n ↦ (lintegral_mono fun x ↦
+      (ENNReal.rpow_le_rpow eNorm_sub_le hp.le).trans
+        (ENNReal.add_rpow_le_two_rpow_mul_rpow_add_rpow _ _ hp.le)).trans ?_⟩
+    rw [lintegral_const_mul' _ _ (by finiteness), lintegral_add_left' (hm (hf n))]
+    gcongr
+    exact hb n
   rw [ENNReal.tendsto_nhds_zero]
   intro ε hε
   -- the small constant in the elementary inequality

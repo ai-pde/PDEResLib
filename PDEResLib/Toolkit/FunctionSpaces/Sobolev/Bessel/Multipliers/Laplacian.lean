@@ -94,7 +94,6 @@ theorem norm_laplacianSymbol_le (ξ : E) :
 /-- For `a ≤ -1`, `|(1 + ‖ξ‖²)^a · (-4π²‖ξ‖²)| ≤ 4π²`. -/
 theorem norm_rpow_mul_laplacianSymbol_le {a : ℝ} (ha : a ≤ -1) (ξ : E) :
     ‖((((1 + ‖ξ‖ ^ 2) ^ a : ℝ) : ℂ) * laplacianSymbol ξ)‖ ≤ 4 * π ^ 2 := by
-  have h1 : (0 : ℝ) < 1 + ‖ξ‖ ^ 2 := by positivity
   have h2 : (1 + ‖ξ‖ ^ 2) ^ a ≤ (1 + ‖ξ‖ ^ 2)⁻¹ := by
     rw [← Real.rpow_neg_one]
     exact Real.rpow_le_rpow_of_exponent_le (by nlinarith [sq_nonneg ‖ξ‖]) ha

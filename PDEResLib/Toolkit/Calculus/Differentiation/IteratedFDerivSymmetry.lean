@@ -55,17 +55,14 @@ theorem fderiv_fderiv_apply_comm {g : E → F} {x : E} (hg : ContDiffAt ℝ 2 g 
     (hg.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
   rw [fderiv_clm_apply h2 (differentiableAt_const _),
     fderiv_clm_apply h2 (differentiableAt_const _)]
-  simp only [fderiv_fun_const, ContinuousLinearMap.comp_zero, zero_add,
-    ContinuousLinearMap.flip_apply]
-  exact (hg.isSymmSndFDerivAt (by rw [minSmoothness_of_isRCLikeNormedField])).eq a b
+  simpa using (hg.isSymmSndFDerivAt (by rw [minSmoothness_of_isRCLikeNormedField])).eq a b
 
 /-- `D^{j+1} f x (a, w) = ∂_a [D^j f (·) w] x` when `D^j f` is differentiable at `x`. -/
 theorem iteratedFDeriv_succ_apply_cons {f : E → F} {j : ℕ} {x : E}
     (hf : DifferentiableAt ℝ (iteratedFDeriv ℝ j f) x) (a : E) (w : Fin j → E) :
     iteratedFDeriv ℝ (j + 1) f x (Fin.cons a w) =
       fderiv ℝ (fun y ↦ iteratedFDeriv ℝ j f y w) x a := by
-  rw [iteratedFDeriv_succ_apply_left, fderiv_continuousMultilinear_apply_const_apply hf]
-  simp
+  simp [iteratedFDeriv_succ_apply_left, fderiv_continuousMultilinear_apply_const_apply hf]
 
 /-- `D^j f x` is invariant under transpositions of adjacent directions if `f` is `C^j` at `x`. -/
 private theorem iteratedFDeriv_comp_swap {f : E → F} {j : ℕ} {x : E}
@@ -89,8 +86,7 @@ private theorem iteratedFDeriv_comp_swap {f : E → F} {j : ℕ} {x : E}
       have e₁ : v ∘ Equiv.swap (0 : Fin (j + 1)).castSucc (0 : Fin (j + 1)).succ =
           Fin.cons (v 1) (Fin.cons (v 0) u) := by
         refine funext (Fin.cases (by simp) (Fin.cases (by simp) fun m ↦ ?_))
-        simp only [Function.comp_apply, Fin.cons_succ]
-        rw [Equiv.swap_apply_of_ne_of_ne] <;> simp [Fin.ext_iff, u, Fin.tail]
+        rfl
       have e₂ : v = Fin.cons (v 0) (Fin.cons (v 1) u) :=
         funext (Fin.cases rfl (Fin.cases rfl fun _ ↦ rfl))
       have hg : ContDiffAt ℝ 2 (fun z ↦ iteratedFDeriv ℝ j f z u) x :=
@@ -106,8 +102,7 @@ private theorem iteratedFDeriv_comp_swap {f : E → F} {j : ℕ} {x : E}
       have e : v ∘ Equiv.swap i.succ.castSucc i.succ.succ =
           Fin.cons (v 0) (Fin.tail v ∘ Equiv.swap i.castSucc i.succ) := by
         refine (Fin.cons_self_tail _).symm.trans (congrArg₂ Fin.cons ?_ (funext fun m ↦ ?_))
-        · simp only [Function.comp_apply]
-          rw [Equiv.swap_apply_of_ne_of_ne] <;> simp [Fin.ext_iff]
+        · rfl
         · simp only [Fin.tail, Function.comp_apply, ← Fin.succ_castSucc,
             (Fin.succ_injective _).swap_apply]
       rw [e, iteratedFDeriv_succ_apply_cons hd, Filter.EventuallyEq.fderiv_eq hev,
@@ -119,7 +114,7 @@ theorem iteratedFDeriv_comp_perm_of_contDiff {f : E → F} {j : ℕ} {x : E}
     (hf : ContDiffAt ℝ j f x) (v : Fin j → E) (σ : Equiv.Perm (Fin j)) :
     iteratedFDeriv ℝ j f x (v ∘ σ) = iteratedFDeriv ℝ j f x v := by
   cases j with
-  | zero => rw [Subsingleton.elim σ 1]; rfl
+  | zero => rfl
   | succ j =>
     -- adjacent transpositions generate all permutations
     have hσ : σ ∈ Submonoid.closure (Set.range fun i : Fin j ↦ Equiv.swap i.castSucc i.succ) := by
@@ -150,8 +145,7 @@ theorem iteratedFDeriv_iteratedFDeriv_apply {f : E → F} {k n : ℕ} {x : E}
       iteratedFDeriv ℝ (n + k) f x (Fin.append u w) := by
   induction n generalizing x with
   | zero =>
-    rw [Fin.append_left_nil u w rfl, iteratedFDeriv_apply_cast]
-    simp
+    simp [Fin.append_left_nil u w rfl, iteratedFDeriv_apply_cast]
   | succ n ih =>
     have hg : ContDiffAt ℝ (n + 1 : ℕ) (fun y ↦ iteratedFDeriv ℝ k f y w) x :=
       (ContinuousMultilinearMap.apply ℝ (fun _ : Fin k ↦ E) F w).contDiff.contDiffAt.comp
@@ -202,7 +196,6 @@ theorem iteratedFDeriv_get_eq_of_perm {f : E → F} {l l' : List E} {x : E}
   induction h generalizing x with
   | nil => rfl
   | @cons a l₁ l₂ p ih =>
-    simp only [hcons]
     have h₁ : ContDiffAt ℝ (l₁.length + 1 : ℕ) f x := hf
     have h₂ : ContDiffAt ℝ (l₂.length + 1 : ℕ) f x := by rwa [← p.length_eq]
     refine ((iteratedFDeriv_succ_apply_cons
@@ -221,8 +214,7 @@ theorem iteratedFDeriv_get_eq_of_perm {f : E → F} {l l' : List E} {x : E}
       refine Fin.cases ?_ (fun k ↦ Fin.cases ?_ (fun k ↦ ?_) k) k
       · simp
       · simp
-      · simp only [Function.comp_apply]
-        rw [Equiv.swap_apply_of_ne_of_ne] <;> simp [Fin.ext_iff]
+      rfl
     exact (congrArg _ e).trans (iteratedFDeriv_comp_perm_of_contDiff hf _ _)
   | trans p₁ _ ih₁ ih₂ => exact (ih₁ hf).trans (ih₂ (by rwa [← p₁.length_eq]))
 

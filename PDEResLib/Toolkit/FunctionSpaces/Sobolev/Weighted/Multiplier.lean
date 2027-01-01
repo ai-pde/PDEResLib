@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Space
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Leibniz
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Space
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Density
 
 /-!
@@ -188,8 +188,7 @@ theorem MemWeightedWkp.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub
   have hHp : MemLp (fun x ↦ C * H x) p (w.measure μ) :=
     (memLp_finsetSum _ fun i hi ↦ (hf.memLp_weakIteratedFDeriv
       (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))).norm).const_mul C
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (tendsto_eLpNorm_indicator_le_norm hHp hp') (fun _ ↦ bot_le) fun m ↦ ?_
+  refine tendsto_nhds_bot_mono' (tendsto_eLpNorm_indicator_le_norm hHp hp') fun m ↦ ?_
   set R : ℝ := (m : ℝ) + 1
   have hR : 1 ≤ R := by simp [R]
   have hR0 : 0 < R := by linarith
@@ -201,23 +200,6 @@ theorem MemWeightedWkp.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub
     exact (mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ (by positivity)
       (inv_le_one_of_one_le₀ hR))).trans (hM i hi _)
   have hχRk : ContDiffOn ℝ k χR Ω := hχR.contDiffOn.of_le (by exact_mod_cast le_top)
-  have hfχ := hf.hasWeakFTaylorSeriesUpTo.contDiffOn_smul hχRk
-  -- on `Ω ∩ ball 0 R` the cutoff is `1`, so the weak differentials agree there
-  set V : Opens E := Ω ⊓ ⟨ball 0 R, isOpen_ball⟩
-  have hVΩ : V ≤ Ω := inf_le_left
-  have hloc : ∀ᵐ x ∂μ.restrict V,
-      weakIteratedFDeriv μ Ω j (fun y ↦ χR y • f y) x = weakIteratedFDeriv μ Ω j f x := by
-    have heq : (fun y ↦ χR y • f y) =ᵐ[μ.restrict V] f :=
-      ae_restrict_of_forall_mem V.isOpen.measurableSet fun x hx ↦ by
-        have h1 : χR x = 1 := hχ1 _ (by
-          rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hR0, inv_mul_le_one₀ hR0]
-          exact (mem_ball_zero_iff.1 hx.2).le)
-        simp only [h1, one_smul]
-    filter_upwards [hfχ.weakIteratedFDeriv_mono_set_ae_eq hVΩ hj,
-      weakIteratedFDeriv_congr_ae (j := j) heq,
-      hf.hasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_mono_set_ae_eq hVΩ hj] with x h1 h2 h3
-    rw [← h1, h2, h3]
-  have hloc' := (ae_restrict_iff' V.isOpen.measurableSet).1 hloc
   have hmem := hf.contDiffOn_smul hχRk (fun i hi x _ ↦ hD i hi x)
   have hm : AEStronglyMeasurable
       (fun x ↦ weakIteratedFDeriv μ Ω j (fun y ↦ χR y • f y) x - weakIteratedFDeriv μ Ω j f x)
@@ -225,9 +207,11 @@ theorem MemWeightedWkp.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub
     (hmem.memLp_weakIteratedFDeriv hj).aestronglyMeasurable.sub
       (hf.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
   refine eLpNorm_mono_ae_real hm ?_
-  filter_upwards [(w.ae_measure_iff μ).2 (ae_restrict_of_ae hloc'),
-    (w.ae_measure_iff μ).2 (hf.hasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_contDiffOn_smul hχRk hj),
-    (w.ae_measure_iff μ).2 (ae_restrict_mem Ω.isOpen.measurableSet)] with x hl hL hxΩ
+  have h1 := hf.hasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_contDiffOn_smul
+    (ψ := fun _ ↦ (1 : ℝ)) contDiffOn_const hj
+  simp only [one_smul] at h1
+  filter_upwards [(w.ae_measure_iff μ).2 h1, (w.ae_measure_iff μ).2
+    (hf.hasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_contDiffOn_smul hχRk hj)] with x hl hL
   by_cases hx : R ≤ ‖x‖
   · rw [indicator_of_mem (show x ∈ {x : E | R ≤ ‖x‖} from hx)]
     refine (norm_sub_le _ _).trans ?_
@@ -240,8 +224,14 @@ theorem MemWeightedWkp.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub
     calc _ ≤ M * (2 ^ j * H x) + H x :=
           add_le_add (h1.trans (mul_le_mul_of_nonneg_left h2 hM0)) (hHle j hj x)
       _ = C * H x := by ring
-  · rw [indicator_of_notMem (show x ∉ {x : E | R ≤ ‖x‖} from hx),
-      hl ⟨hxΩ, mem_ball_zero_iff.2 (not_le.1 hx)⟩, sub_self, norm_zero]
+  · -- near `x` the cutoff is `1`, so the Leibniz formulas for `χR` and for `1` agree
+    have he : χR =ᶠ[𝓝 x] fun _ ↦ 1 := by
+      filter_upwards [isOpen_ball.mem_nhds (mem_ball_zero_iff.2 (not_le.1 hx))] with y hy
+      refine hχ1 _ ?_
+      rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hR0, inv_mul_le_one₀ hR0]
+      exact (mem_ball_zero_iff.1 hy).le
+    rw [indicator_of_notMem (show x ∉ {x : E | R ≤ ‖x‖} from hx), hL, hl]
+    simp only [(he.iteratedFDeriv ℝ _).eq_of_nhds, sub_self, norm_zero, le_refl]
 
 end Cutoff
 
@@ -260,28 +250,18 @@ map. See `WeightedWkpSpace.smulCLM` for the continuous linear map. -/
 def smulₗ (hψ : ContDiffOn ℝ k ψ Ω) (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M) :
     WeightedWkpSpace μ w p k F →ₗ[ℝ] WeightedWkpSpace μ w p k F where
   toFun u := ofMemWeightedWkp (u.memWeightedWkp.contDiffOn_smul hψ hM)
-  map_add' u v := by
-    refine ext (Lp.ext ?_)
-    filter_upwards [coeFn_ofMemWeightedWkp ((u + v).memWeightedWkp.contDiffOn_smul hψ hM),
-      coeFn_ofMemWeightedWkp (u.memWeightedWkp.contDiffOn_smul hψ hM),
-      coeFn_ofMemWeightedWkp (v.memWeightedWkp.contDiffOn_smul hψ hM),
-      Lp.coeFn_add (ofMemWeightedWkp (u.memWeightedWkp.contDiffOn_smul hψ hM)).toLp
-        (ofMemWeightedWkp (v.memWeightedWkp.contDiffOn_smul hψ hM)).toLp,
-      Lp.coeFn_add u.toLp v.toLp] with x h1 h2 h3 h4 h5
-    rw [h1]
-    refine Eq.trans ?_ h4.symm
-    rw [Pi.add_apply, h2, h3, ← smul_add]
-    congr 1
-  map_smul' c u := by
-    refine ext (Lp.ext ?_)
-    filter_upwards [coeFn_ofMemWeightedWkp ((c • u).memWeightedWkp.contDiffOn_smul hψ hM),
-      coeFn_ofMemWeightedWkp (u.memWeightedWkp.contDiffOn_smul hψ hM),
-      Lp.coeFn_smul c (ofMemWeightedWkp (u.memWeightedWkp.contDiffOn_smul hψ hM)).toLp,
-      Lp.coeFn_smul c u.toLp] with x h1 h2 h3 h4
-    rw [h1]
-    refine Eq.trans ?_ h3.symm
-    rw [Pi.smul_apply, h2, smul_comm]
-    congr 1
+  map_add' u v := ext <| by
+    refine .trans ?_ (MemLp.toLp_add (u.memWeightedWkp.contDiffOn_smul hψ hM).memLp
+      (v.memWeightedWkp.contDiffOn_smul hψ hM).memLp)
+    exact MemLp.toLp_congr ((u + v).memWeightedWkp.contDiffOn_smul hψ hM).memLp _
+      ((Lp.coeFn_add u.toLp v.toLp).mono fun x hx ↦
+        (congrArg (ψ x • ·) hx).trans (smul_add _ _ _))
+  map_smul' c u := ext <| by
+    refine .trans ?_ (MemLp.toLp_const_smul c
+      (u.memWeightedWkp.contDiffOn_smul hψ hM).memLp)
+    exact MemLp.toLp_congr ((c • u).memWeightedWkp.contDiffOn_smul hψ hM).memLp _
+      ((Lp.coeFn_smul c u.toLp).mono fun x hx ↦
+        (congrArg (ψ x • ·) hx).trans (smul_comm _ _ _))
 
 /-- `smulₗ` is multiplication by `ψ`, `w μ`-a.e. -/
 theorem coeFn_smulₗ (hψ : ContDiffOn ℝ k ψ Ω)
@@ -297,8 +277,8 @@ theorem eLpNorm_weakIteratedFDeriv_le (u : WeightedWkpSpace μ w p k F) {j : ℕ
     eLpNorm (weakIteratedFDeriv μ Ω j u) p (w.measure μ) ≤ ‖u‖ₑ := by
   refine (eLpNorm_mono (u.memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
     fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius _).trans ?_
-  rw [← eLpNorm_congr_ae (coeFn_derivLp j hj u), ← Lp.eNorm_def, ← ofReal_norm, ← ofReal_norm]
-  exact ENNReal.ofReal_le_ofReal (norm_derivLp_le j hj u)
+  rw [← eLpNorm_congr_ae (coeFn_derivLp j hj u), ← Lp.eNorm_def]
+  exact eNorm_le_iff_norm_le.2 (norm_derivLp_le j hj u)
 
 /-- The Leibniz estimate for one weak differential, in the norm of the bundled space. -/
 private theorem norm_derivLp_smulₗ_le (hψ : ContDiffOn ℝ k ψ Ω)
@@ -306,42 +286,21 @@ private theorem norm_derivLp_smulₗ_le (hψ : ContDiffOn ℝ k ψ Ω)
     {j : ℕ} (hj : j ≤ k) :
     ‖derivLp j hj (smulₗ μ w p k F hψ hM u)‖ ≤
       2 ^ j * √((finrank ℝ E : ℝ) ^ j) * max M 0 * ‖u‖ := by
-  have hp : 1 ≤ p := Fact.out
-  set v := smulₗ μ w p k F hψ hM u
-  have hv : weakIteratedFDeriv μ Ω j v =ᵐ[w.measure μ]
-      weakIteratedFDeriv μ Ω j (fun x ↦ ψ x • u x) :=
-    (w.ae_measure_iff μ).2 (weakIteratedFDeriv_congr_ae
-      ((w.ae_measure_iff μ).1 (coeFn_smulₗ hψ hM u)))
-  have h1 : ‖derivLp j hj v‖ₑ ≤ ENNReal.ofReal (√((finrank ℝ E : ℝ) ^ j)) *
-      (ENNReal.ofReal M * ∑ _s : Finset (Fin j), ‖u‖ₑ) := by
-    rw [Lp.eNorm_def, eLpNorm_congr_ae (coeFn_derivLp j hj v)]
-    have hm := FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
-      (v.memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
-    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (Eventually.of_forall fun x ↦
-      FrobeniusMultilinear.norm_toFrobenius_le _) p).trans ?_
-    rw [eLpNorm_congr_ae hv]
-    gcongr
-    refine (u.memWeightedWkp.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le hp hψ hM hj).trans ?_
-    gcongr with s
-    exact eLpNorm_weakIteratedFDeriv_le u ((card_finset_fin_le sᶜ).trans hj)
-  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_finset, Fintype.card_fin,
-    nsmul_eq_mul] at h1
-  rw [← toReal_eNorm]
-  refine (ENNReal.toReal_mono (by finiteness) h1).trans_eq ?_
-  simp only [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.sqrt_nonneg _),
-    toReal_eNorm, ENNReal.toReal_ofReal', ENNReal.toReal_natCast]
-  push_cast
-  ring
+  refine WkpSpace.norm_le_mul_of_eLpNorm_le_sum ((smulₗ μ w p k F hψ
+    hM u).memWeightedWkp.memLp_weakIteratedFDeriv hj) (coeFn_derivLp j hj _) ?_
+  rw [eLpNorm_congr_ae ((w.ae_measure_iff μ).2 (weakIteratedFDeriv_congr_ae
+    ((w.ae_measure_iff μ).1 (coeFn_smulₗ hψ hM u))))]
+  refine (u.memWeightedWkp.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le Fact.out hψ hM hj).trans ?_
+  gcongr with s
+  exact eLpNorm_weakIteratedFDeriv_le u ((card_finset_fin_le sᶜ).trans hj)
 
 /-- The norm of a smooth multiplier on `W^{k,p}(Ω, w; F)`. -/
 private theorem norm_smulₗ_le (hψ : ContDiffOn ℝ k ψ Ω)
     (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M) (u : WeightedWkpSpace μ w p k F) :
     ‖smulₗ μ w p k F hψ hM u‖ ≤
       (∑ j ∈ Finset.range (k + 1), 2 ^ j * √((finrank ℝ E : ℝ) ^ j)) * max M 0 * ‖u‖ := by
-  rw [norm_def]
   refine (PiLp.norm_le_sum_norm _).trans ?_
   rw [Finset.sum_mul, Finset.sum_mul, ← Fin.sum_univ_eq_sum_range]
-  simp only [toPiLp_apply]
   exact Finset.sum_le_sum fun j _ ↦ norm_derivLp_smulₗ_le hψ hM u (Nat.lt_succ_iff.1 j.isLt)
 
 end WeightedWkpSpace
@@ -371,7 +330,6 @@ def smulCLM (hψ : ContDiffOn ℝ k ψ Ω) (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖i
           Lp.coeFn_smul c (smulₗ μ w p k F hψ hM u).toLp, Lp.coeFn_smul c u.toLp]
           with x h1 h2 h3 h4
         rw [RingHom.id_apply, toLp_smul, h3, Pi.smul_apply]
-        rw [coeFn_def] at h1 h2
         rw [h1, h2, coeFn_def, toLp_smul, h4, Pi.smul_apply, smul_comm] } _
     (norm_smulₗ_le hψ hM)
 

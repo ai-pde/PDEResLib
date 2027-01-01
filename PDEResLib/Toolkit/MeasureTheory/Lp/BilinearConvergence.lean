@@ -37,11 +37,9 @@ theorem ContinuousLinearMap.tendsto_eLpNorm_bilin_sub_left [p.HolderTriple q r]
     (hf : AEStronglyMeasurable f μ) (hu : ∀ i, AEStronglyMeasurable (u i) μ)
     (huf : Tendsto (fun i ↦ eLpNorm (fun x ↦ u i x - f x) p μ) l (𝓝 0)) :
     Tendsto (fun i ↦ eLpNorm (fun x ↦ B (u i x) (g x) - B (f x) (g x)) r μ) l (𝓝 0) := by
-  have h := ENNReal.Tendsto.mul_const (b := eLpNorm g q μ)
-    (ENNReal.Tendsto.const_mul (a := ‖B‖ₑ) huf (.inr eNorm_ne_top)) (.inr hg.eLpNorm_ne_top)
-  rw [mul_zero, zero_mul] at h
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le)
-    fun i ↦ ?_
+  refine tendsto_zero_of_le_const_mul (ENNReal.mul_ne_top (eNorm_ne_top (x := B))
+    hg.eLpNorm_ne_top) huf (.of_forall fun i ↦ ?_)
+  rw [mul_right_comm]
   simp only [← sub_apply, ← map_sub]
   exact B.eLpNorm_bilin_le ((hu i).sub hf) hg.aestronglyMeasurable
 
@@ -62,8 +60,7 @@ theorem ContinuousLinearMap.tendsto_eLpNorm_bilin_sub [p.HolderTriple q r] (hr :
     (.inr (ENNReal.mul_ne_top eNorm_ne_top hf.eLpNorm_ne_top))
   have h := (h1.add h2).add h3
   simp only [mul_zero, zero_mul, add_zero] at h
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
-    (.of_forall fun _ ↦ zero_le) ?_
+  refine tendsto_nhds_bot_mono h ?_
   filter_upwards [hu, hv] with i hu hv
   have hd := hu.sub hf.aestronglyMeasurable
   have he := hv.sub hg.aestronglyMeasurable
@@ -99,8 +96,7 @@ theorem ContinuousLinearMap.tendsto_eLpNorm_bilin_sub_of_ae_tendsto [l.IsCountab
   have hlim := (ENNReal.Tendsto.const_mul (a := ENNReal.ofReal (‖B‖ * C)) hvg
     (.inr ENNReal.ofReal_ne_top)).add hY
   rw [mul_zero, add_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
-    fun i ↦ ?_
+  refine tendsto_nhds_bot_mono' hlim fun i ↦ ?_
   have e : (fun x ↦ B (u i x) (v i x) - B (f x) (g x)) =
       (fun x ↦ B (u i x) (v i x - g x)) + fun x ↦ B (u i x) (g x) - B (f x) (g x) := by
     ext x; simp

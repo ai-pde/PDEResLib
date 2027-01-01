@@ -83,9 +83,7 @@ def leibnizTermCLM (s : Finset (Fin j)) :
 theorem leibnizTermCLM_apply_apply (s : Finset (Fin j)) (A : E [×#s]→L[ℝ] ℝ)
     (B : E [×#sᶜ]→L[ℝ] F) (m : Fin j → E) :
     leibnizTermCLM E F s A B m =
-      A (fun i ↦ m (s.orderEmbOfFin rfl i)) • B (fun i ↦ m (sᶜ.orderEmbOfFin rfl i)) := by
-  simp [leibnizTermCLM, ContinuousMultilinearMap.curryFinFinset_symm_apply,
-    finSumEquivOfFinset_inl, finSumEquivOfFinset_inr]
+      A (fun i ↦ m (s.orderEmbOfFin rfl i)) • B (fun i ↦ m (sᶜ.orderEmbOfFin rfl i)) := rfl
 
 /-- The Leibniz map as a sum of the bilinear terms `leibnizTermCLM`. -/
 theorem leibniz_eq_sum (P : (i : ℕ) → E [×i]→L[ℝ] ℝ) (Q : (i : ℕ) → E [×i]→L[ℝ] F) :
@@ -101,7 +99,6 @@ private theorem locallyIntegrableOn_leibniz {P : (i : ℕ) → E → E [×i]→L
     {Q : (i : ℕ) → E → E [×i]→L[ℝ] F} (hP : ∀ i ≤ j, ContinuousOn (P i) Ω)
     (hQ : ∀ i ≤ j, LocallyIntegrableOn (Q i) Ω μ) :
     LocallyIntegrableOn (fun x ↦ leibniz j (fun i ↦ P i x) (fun i ↦ Q i x)) Ω μ := by
-  simp only [leibniz_eq_sum]
   exact locallyIntegrableOn_finset_sum _ fun s _ ↦
     locallyIntegrableOn_bilin_of_continuousOn (leibnizTermCLM E F s) Ω.isOpen
       (hP _ (card_finset_fin_le s)) (hQ _ (card_finset_fin_le sᶜ))
@@ -113,7 +110,6 @@ private theorem aestronglyMeasurable_leibniz {P : (i : ℕ) → E → E [×i]→
     (hQ : ∀ i ≤ j, AEStronglyMeasurable (Q i) (μ.restrict Ω)) :
     AEStronglyMeasurable (fun x ↦ leibniz j (fun i ↦ P i x) (fun i ↦ Q i x))
       (μ.restrict Ω) := by
-  simp only [leibniz_eq_sum]
   refine Finset.aestronglyMeasurable_fun_sum _ fun s _ ↦ ?_
   exact (leibnizTermCLM E F s).aestronglyMeasurable_comp₂
     ((hP _ (card_finset_fin_le s)).aestronglyMeasurable Ω.isOpen.measurableSet)
@@ -160,8 +156,7 @@ theorem HasWeakFTaylorSeriesUpTo.contDiffOn_smul (hψ : ContDiffOn ℝ k ψ Ω)
       (fun j x ↦ leibniz j (fun i ↦ iteratedFDeriv ℝ i ψ x) (fun i ↦ D i x)) := by
   refine ⟨fun x ↦ ?_, fun j hj ↦ ?_⟩
   · ext m
-    rw [leibniz_zero_apply, h.1 x, iteratedFDeriv_zero_apply]
-    simp
+    simp [leibniz_zero_apply, h.1 x, iteratedFDeriv_zero_apply]
   have hk : 0 < k := by omega
   have hψc : ∀ i ≤ k, ContinuousOn (iteratedFDeriv ℝ i ψ) Ω := fun i hi ↦
     (contDiffOn_iteratedFDeriv_of_isOpen hψ Ω.isOpen (m := 0) (by omega)).continuousOn

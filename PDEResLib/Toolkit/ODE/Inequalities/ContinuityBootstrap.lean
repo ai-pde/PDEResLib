@@ -58,7 +58,6 @@ theorem forall_abs_sub_le_of_continuousOn {q : ℝ → ℝ} {a b c r R : ℝ} (h
     (hq : ContinuousOn q (Icc a b)) (ha : |q a - c| ≤ r)
     (hstep : ∀ t ∈ Icc a b, (∀ τ ∈ Icc a t, |q τ - c| ≤ R) → |q t - c| ≤ r) :
     ∀ t ∈ Icc a b, |q t - c| ≤ r := by
-  simp only [← Real.dist_eq] at ha hstep ⊢
   exact forall_dist_le_of_continuousOn hrR hq ha hstep
 
 end Bootstrap

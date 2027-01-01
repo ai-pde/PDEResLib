@@ -119,8 +119,7 @@ theorem exists_cutoff_family {r R : ℝ} (hr : 0 < r) (hrR : r < R) :
       (∀ x, η y x ∈ Icc (0 : ℝ) 1) ∧ (∀ x ∈ Metric.closedBall y r, η y x = 1) ∧
       ∀ x, ∑ i, pd i (η y) x ^ 2 ≤ C₀ ^ 2 := by
   let f : ContDiffBump (0 : E) := ⟨r, (r + R) / 2, hr, by linarith⟩
-  have hf1 : ContDiff ℝ 1 f := f.contDiff
-  obtain ⟨C, hC⟩ := (hf1.continuous_fderiv one_ne_zero).bounded_above_of_compact_support
+  obtain ⟨C, hC⟩ := (f.contDiff.continuous_fderiv one_ne_zero).bounded_above_of_compact_support
     (f.hasCompactSupport.fderiv ℝ)
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
   refine ⟨√d * C, fun y x ↦ f (x - y), by positivity, fun y ↦ ?_⟩
@@ -203,13 +202,11 @@ theorem weak_differentiated_equation {U : Set E} (hU : IsOpen U) {a : E → Fin 
   have h1 : ∫ x, ∑ j, pd j φ x * diffFlux a u k x j =
       ∑ j, ∫ x, pd k (fun z ↦ ∑ i, a z i j * pd i u z) x * pd j φ x := by
     rw [← integral_finsetSum]
-    · refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
+    · refine integral_congr_ae (Eventually.of_forall fun x ↦ Finset.sum_congr rfl fun j _ ↦ ?_)
       by_cases hx : x ∈ U
       · rw [pd_flux_eq hU ha hu k j hx, mul_comm]
       · rw [pd_eq_zero_of_notMem_tsupport (fun h ↦ hx (hφU h)), zero_mul, mul_zero]
-    · intro j _
-      exact integrable_mul_of_continuousOn_of_tsupport_subset hU
+    · exact fun j _ ↦ integrable_mul_of_continuousOn_of_tsupport_subset hU
         (continuousOn_pd_of_isOpen hU (hFl j) k) (hpdφ j).continuous (hpdφc j) (hpdφU j)
   -- Step 2: integrate by parts in direction `k`, use symmetry, integrate by parts in direction `j`
   have h2 : ∀ j, ∫ x, pd k (fun z ↦ ∑ i, a z i j * pd i u z) x * pd j φ x =
@@ -357,8 +354,7 @@ theorem interior_H2_estimate_of_dens {μ L : ℝ} (hμ : 0 < μ) :
       (hηc.of_isClosed_subset (isClosed_tsupport _) hφK) (hφK.trans hηsupp)
     simp only [pd_cutoff_mul hU (hη1'.differentiable one_ne_zero) hKU (hDu k)] at hweak
     rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := Metric.ball y 2) fun x hx ↦ by
-      have hx' : x ∉ tsupport (η y) := fun h ↦ hx (hηsupp h)
-      simp [image_eq_zero_of_notMem_tsupport hx']] at hweak
+      simp [image_eq_zero_of_notMem_tsupport (fun h ↦ hx (hηsupp h))]] at hweak
     have hw_le : ∫ x in Metric.ball y 2, pd k u x ^ 2 ≤
         ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2 :=
       setIntegral_mono (hint ((hcDu k).pow 2)) (hsq hcDu) fun x ↦ Finset.single_le_sum

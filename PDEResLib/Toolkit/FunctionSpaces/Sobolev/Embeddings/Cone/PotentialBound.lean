@@ -121,7 +121,6 @@ theorem tsum_rpow_indicator_finiteCone_le (hn : 2 ≤ finrank ℝ E)
         ‖z - x‖ₑ ^ (1 - (finrank ℝ E : ℝ)) := by
   set n : ℝ := (finrank ℝ E : ℝ)
   have hn2 : (2 : ℝ) ≤ n := by simp only [n]; exact_mod_cast hn
-  have hL : 0 < ‖c‖ + r := by positivity
   rcases eq_or_ne z x with rfl | hzx
   · rw [sub_self, eNorm_zero, ENNReal.zero_rpow_of_neg (by linarith), ENNReal.mul_top
       (ENNReal.ofReal_pos.2 (by positivity)).ne']
@@ -143,7 +142,6 @@ theorem tsum_rpow_indicator_finiteCone_le (hn : 2 ≤ finrank ℝ E)
           _ = 2 * (‖c‖ + r) * ρ₀ := by linear_combination 2 * (‖c‖ + r) * ρ₀ * e
       rw [indicator_of_mem hz, indicator_of_mem (show j ∈ {j : ℕ | (2 : ℝ) ^ j < Q} from hjQ),
         Pi.one_apply, mul_one, ← ENNReal.ofReal_mul (by positivity)]
-      refine le_of_eq (congrArg ENNReal.ofReal ?_)
       rw [Real.mul_rpow hρ₀.le (by positivity), one_div, inv_pow, Real.inv_rpow (by positivity),
         ← Real.rpow_neg (by positivity), neg_sub]
     · rw [indicator_of_notMem hz, mul_zero]; exact bot_le
@@ -158,11 +156,8 @@ theorem tsum_rpow_indicator_finiteCone_le (hn : 2 ≤ finrank ℝ E)
     _ = _ := by
         rw [← ENNReal.ofReal_mul (by positivity), ← ofReal_norm,
           ENNReal.ofReal_rpow_of_pos hs, ← ENNReal.ofReal_mul (by positivity)]
-        congr 1
         rw [Real.div_rpow (by positivity) hs.le, Real.mul_rpow (by positivity) hρ₀.le,
           show (1 : ℝ) - n = -(n - 1) by ring, Real.rpow_neg hρ₀.le, Real.rpow_neg hs.le]
-        have : 0 < ρ₀ ^ (n - 1) := by positivity
-        have : 0 < s ^ (n - 1) := by positivity
         field_simp
 
 /-! ### The dyadic increments -/
@@ -180,7 +175,6 @@ private theorem coneBall_inv_mul_eq (μ : Measure E) [μ.IsAddHaarMeasure] (c : 
       ENNReal.ofReal (2 ^ (2 * finrank ℝ E + 1) * (‖c‖ + r) ^ (finrank ℝ E + 1) /
         (μ.real (ball (0 : E) 1) * r ^ (2 * finrank ℝ E)) * ρ ^ (1 - (finrank ℝ E : ℝ))) * I := by
   have hω := measureReal_ball_one_pos μ
-  have hL : 0 < ‖c‖ + r := by positivity
   set ω := μ.real (ball (0 : E) 1)
   set L := ‖c‖ + r
   set n := finrank ℝ E
@@ -240,8 +234,7 @@ theorem MemWkp.enorm_coneAverage_half_sub_le {U : Opens E} {g : E → F} {p : �
     have := (convex_finiteCone x c (2 * ρ) r).add_smul_sub_mem h₁ h₂ ht
     rwa [add_sub_cancel_left] at this
   · gcongr
-    rw [← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal (norm_lt_of_add_mem_coneBall hr.le hρ hz₀.1 hz₀.2).le
+    simpa using ENNReal.ofReal_le_ofReal (norm_lt_of_add_mem_coneBall hr.le hρ hz₀.1 hz₀.2).le
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The constant of the pointwise bound:
@@ -301,7 +294,7 @@ theorem MemWkp.tsum_enorm_coneAverage_sub_le_rieszPotential {U : Opens E} {f : E
     have hA (i) : coneAverage μ f c r (ρ i) x = coneAverage μ g c r (ρ i) x :=
       coneAverage_congr_ae hfg fun y hy ↦
         hcone (add_mem_finiteCone_of_mem_coneBall (hρ i) (by linarith [hρh i]) hy)
-    rw [hA, hA, show ρ (j + 1) = ρ j / 2 by simp only [ρ, pow_succ]; ring]
+    rw [hA, hA, show ρ (j + 1) = ρ j / 2 by ring]
     refine ((hf.congr_ae hfg).enorm_coneAverage_half_sub_le
       hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk hp1 hr (hρ j) (hcj j)).trans_eq ?_
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← lintegral_indicator (hCm j)]
@@ -342,15 +335,12 @@ theorem MemWkp.ae_enorm_sub_coneAverage_le_rieszPotential {U : Opens E} {A : Set
     have h0 : Tendsto (fun j : ℕ ↦ h / 2 * (1 / 2) ^ j * (‖c‖ + r)) atTop (𝓝 0) := by
       simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num)
         (by norm_num)).const_mul (h / 2)).mul_const (‖c‖ + r)
-    have h1 := ENNReal.Tendsto.mul_const (ENNReal.tendsto_ofReal h0)
-      (Or.inr (hf.memLp_weakFDeriv le_rfl).eLpNorm_ne_top)
-    rw [ENNReal.ofReal_zero, zero_mul] at h1
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ bot_le)
-      fun j ↦ ?_
+    refine tendsto_zero_of_le_const_mul (hf.memLp_weakFDeriv le_rfl).eLpNorm_ne_top
+      (by simpa only [ENNReal.ofReal_zero] using ENNReal.tendsto_ofReal h0) (.of_forall fun j ↦ ?_)
     rw [eLpNorm_sub_comm]
-    exact hf.eLpNorm_sub_coneAverage_le μ F hp1 hp hr (by positivity) ((mul_le_of_le_one_right
+    exact (hf.eLpNorm_sub_coneAverage_le μ F hp1 hp hr (by positivity) ((mul_le_of_le_one_right
       (half_pos hh).le (pow_le_one₀ (by norm_num) (by norm_num))).trans_lt (half_lt_self hh))
-      hA hAU hcone
+      hA hAU hcone).trans_eq (mul_comm _ _)
   filter_upwards [ae_enorm_sub_le_tsum_of_tendsto_eLpNorm (zero_lt_one.trans_le hp1).ne' hlim,
     ae_restrict_mem hA] with x hx hxA
   simpa using hx.trans (hf.tsum_enorm_coneAverage_sub_le_rieszPotential hp1 hn hr hh (hcone x hxA))

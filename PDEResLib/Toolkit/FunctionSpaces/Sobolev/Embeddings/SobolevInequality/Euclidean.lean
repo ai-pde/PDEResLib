@@ -63,8 +63,7 @@ theorem eLpNorm_le_sum_eLpNorm_apply_single {A : α → EuclideanSpace ℝ (Fin 
   calc eLpNorm A p ν
       ≤ eLpNorm (∑ i, fun x ↦ ‖A x fun _ ↦ EuclideanSpace.single i (1 : ℝ)‖) p ν := by
         refine eLpNorm_mono_real hA fun x ↦ ?_
-        rw [Finset.sum_apply]
-        exact norm_le_sum_norm_apply_single_fin_one (A x)
+        simpa using norm_le_sum_norm_apply_single_fin_one (A x)
     _ ≤ ∑ i, eLpNorm (fun x ↦ ‖A x fun _ ↦ EuclideanSpace.single i (1 : ℝ)‖) p ν :=
         eLpNorm_sum_le hp
     _ = _ := Finset.sum_congr rfl fun i _ ↦ eLpNorm_norm _ (hm i)
@@ -96,25 +95,16 @@ theorem sum_eLpNorm_apply_single_le (A : α → EuclideanSpace ℝ (Fin n) [×1]
           eLpNorm_mono_eNorm_ae ((ContinuousMultilinearMap.apply ℝ
             (fun _ : Fin 1 ↦ EuclideanSpace ℝ (Fin n)) F _).continuous.comp_aestronglyMeasurable hA)
             (ae_of_all _ fun x ↦ ?_)
-        rw [← ofReal_norm, ← ofReal_norm]
-        exact ENNReal.ofReal_le_ofReal (by
+        exact eNorm_le_iff_norm_le.2 (by
           simpa using (A x).le_opNorm fun _ ↦ EuclideanSpace.single i (1 : ℝ))
     _ = n * eLpNorm A p ν := by simp
 
 /-- `Σᵢ ‖A eᵢ‖_{Lᵖ} ≤ n ‖A‖_{Lᵖ}` for a family `A` of continuous linear maps on `ℝⁿ`. -/
 theorem sum_eLpNorm_apply_single_le' (A : α → EuclideanSpace ℝ (Fin n) →L[ℝ] F) :
     ∑ i, eLpNorm (fun x ↦ A x (EuclideanSpace.single i 1)) p ν ≤ n * eLpNorm A p ν := by
-  by_cases hA : AEStronglyMeasurable A ν
-  swap
-  · rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp
-    · rw [eLpNorm_of_not_aestronglyMeasurable hA, ENNReal.mul_top (by exact_mod_cast hn.ne')]
-      exact le_top
-  calc ∑ i, eLpNorm (fun x ↦ A x (EuclideanSpace.single i 1)) p ν
-      ≤ ∑ _i : Fin n, eLpNorm A p ν := Finset.sum_le_sum fun i _ ↦
-        eLpNorm_mono (hA.apply_continuousLinearMap _) fun x ↦ by
-        simpa using (A x).le_opNorm (EuclideanSpace.single i (1 : ℝ))
-    _ = n * eLpNorm A p ν := by simp
+  set e := (continuousMultilinearCurryFin1 ℝ (EuclideanSpace ℝ (Fin n)) F).symm
+  rw [← eLpNorm_linearIsometryEquiv_comp e A]
+  simpa [e] using sum_eLpNorm_apply_single_le (p := p) (ν := ν) fun x ↦ e (A x)
 
 end Lp
 

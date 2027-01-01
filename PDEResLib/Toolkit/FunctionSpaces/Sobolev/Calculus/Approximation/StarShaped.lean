@@ -243,8 +243,7 @@ theorem MemWkp.exists_testFunction_tendsto_of_convex (hf : MemWkp μ Ω p k f) (
       Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x -
         weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0) := by
   rcases (Ω : Set E).eq_empty_or_nonempty with hΩ | ⟨c, hc⟩
-  · refine ⟨fun _ ↦ 0, fun j _ ↦ ?_⟩
-    simp [hΩ]
+  · simp [hΩ]
   refine hf.exists_testFunction_tendsto_of_starShaped hp hp' hb c fun x hx t ht ↦ ?_
   have hc' : c ∈ interior (Ω : Set E) := by rwa [Ω.isOpen.interior_eq]
   have := hΩc.add_smul_sub_mem_interior' hx hc' (t := 1 - t) ⟨by linarith [ht.2], by

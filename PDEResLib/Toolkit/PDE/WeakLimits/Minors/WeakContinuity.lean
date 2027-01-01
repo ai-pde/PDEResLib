@@ -120,8 +120,7 @@ private theorem eLpNorm_eq_of_ae_eq_isometry {ν : Measure E} {G H : Type*} [Nor
     {z : E → H} (hw : AEStronglyMeasurable w ν) (hz : ∀ᵐ x ∂ν, z x = A (w x)) {p : ℝ≥0∞} :
     eLpNorm z p ν = eLpNorm w p ν := by
   have h1 : AEStronglyMeasurable (fun x ↦ A (w x)) ν := A.continuous.comp_aestronglyMeasurable hw
-  rw [eLpNorm_congr_ae hz]
-  exact eLpNorm_congr_norm_ae h1 hw (ae_of_all _ fun x ↦ A.norm_map _)
+  simpa [eLpNorm_congr_ae hz] using eLpNorm_congr_norm_ae h1 hw (ae_of_all _ fun x ↦ A.norm_map _)
 
 /-- Smooth approximation of a function with weak gradient in `Lᵖ(Ω)`. -/
 private theorem exists_smooth_approx {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p ≠ ⊤) {u : E → ℝ}
@@ -132,8 +131,7 @@ private theorem exists_smooth_approx {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p �
       Tendsto (fun n ↦ eLpNorm (fun x ↦ g n x - u x) p (μ.restrict Ω)) atTop (𝓝 0) ∧
       Tendsto (fun n ↦ eLpNorm (fun x ↦ fderiv ℝ (g n) x - Du x) p (μ.restrict Ω)) atTop
         (𝓝 0) := by
-  have hm : MemWkp μ Ω p 1 u := memWkp_one_iff.2 ⟨hu, Du, h, hDu⟩
-  obtain ⟨g, hg, hc⟩ := hm.exists_contDiffOn_tendsto hp1 hpt
+  obtain ⟨g, hg, hc⟩ := (memWkp_one_iff.2 ⟨hu, Du, h, hDu⟩).exists_contDiffOn_tendsto hp1 hpt
   have e (n) : weakFDeriv μ Ω (g n) =ᵐ[μ.restrict Ω] fderiv ℝ (g n) :=
     weakFDeriv_ae_eq_fderiv ((hg n).1.of_le (by simp))
   refine ⟨g, fun n ↦ (hg n).1, fun n ↦ (hg n).2.memLp,
@@ -152,18 +150,15 @@ private theorem exists_smooth_approx {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p �
         (continuousMultilinearCurryFin1 ℝ E ℝ).symm (fderiv ℝ (g n) x) := by
       ext v
       simp
-    rw [weakIteratedFDeriv_one_eq, h1, ← map_sub, hx]
-    rfl
+    simp [weakIteratedFDeriv_one_eq, h1, hx]
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- `‖x ↦ L x a‖_p ≤ |a| ‖L‖_p`. -/
 private theorem eLpNorm_apply_le {ν : Measure E} {L : E → E →L[ℝ] ℝ}
     (hL : AEStronglyMeasurable L ν) (p : ℝ≥0∞) (a : E) :
     eLpNorm (fun x ↦ L x a) p ν ≤ ENNReal.ofReal ‖a‖ * eLpNorm L p ν := by
-  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hL.apply_continuousLinearMap a)
-    (ae_of_all _ fun x ↦ ?_) p
-  rw [mul_comm]
-  exact (L x).le_opNorm a
+  exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hL.apply_continuousLinearMap a)
+    (ae_of_all _ fun x ↦ by simpa [mul_comm] using (L x).le_opNorm a) p
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- Convergence of `Lₖ → L` in `Lᵖ` gives the convergence of `Lₖ(a) → L(a)`. -/
@@ -320,8 +315,7 @@ private theorem tendsto_integral_mul_mul_minor {n : ℕ} {v : ℕ → E → ℝ}
     fun _ _ ↦ le_top).1
   refine tendsto_integral_strong_mul_weak (s := (n + 1 : ℕ)) (r := ((n + 1 : ℕ) : ℝ≥0∞) / n)
     hv hv₀ hc hg hgm hgc (B := n.factorial * (A * K) ^ n) (fun k ↦ (hM k).1) (fun k ↦ ?_) hM₀ hw ψ
-  refine (hM k).2.trans_eq ?_
-  simp
+  exact (hM k).2.trans_eq (by simp)
 
 /-- **Weak continuity of the minors of a gradient** on a set of finite measure: let `m ≤ p < ∞`,
 `uₖⁱ → uⁱ` in `Lᵖ(Ω)` for `i < m`, with `(Duₖⁱ)` bounded in `Lᵖ(Ω)`. Then
@@ -355,7 +349,6 @@ theorem tendsto_integral_mul_minor [IsFiniteMeasure (μ.restrict Ω)] {p : ℝ�
         fun k ↦ hD _
     have hK' (k) (i : Fin n) :
         eLpNorm (Du k i.succ) (n + 1 : ℕ) (μ.restrict Ω) ≤ (K * D' : ℝ≥0) := by
-      rw [ENNReal.coe_mul]
       exact (hD' _).trans (mul_le_mul_left (hK k i.succ) _)
     have hterm (j : Fin (n + 1)) := tendsto_integral_mul_mul_minor (fun k ↦ hus k 0) (hus₀ 0)
       (hDus₀ 0) (h₀ 0) hc0 (fun k i ↦ hDus k i.succ) (fun i ↦ hDus₀ i.succ) hK'

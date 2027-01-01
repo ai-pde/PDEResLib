@@ -37,8 +37,6 @@ private theorem norm_smul_add_smul_sq_le {F : Type*} [NormedAddCommGroup F] [Nor
     refine (norm_add_le _ _).trans (le_of_eq ?_)
     rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb]
   have h2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
-  have hb' : b = 1 - a := by linarith
-  subst hb'
   nlinarith [mul_nonneg (mul_nonneg ha hb) (sq_nonneg (‖x‖ - ‖y‖))]
 
 /-- `‖w|_{(0, t]}‖²_{L²} = ∫₀ᵗ ‖w‖²` for `w ∈ L²(0, T; W)`, `t ∈ (0, T)`. -/
@@ -83,17 +81,8 @@ private theorem convex_energySet (L : W →L[ℝ] H) (hc : 0 ≤ c) :
 private theorem isClosed_energySet (L : W →L[ℝ] H) : IsClosed (energySet L T c E) := by
   rw [← isSeqClosed_iff_isClosed]
   intro w wlim hw hlim
-  have hsn : Tendsto (fun n ↦ eLpNorm (⇑(w n) - ⇑wlim) 2 (volume.restrict (Ioo 0 T))) atTop
-      (𝓝 0) := (Lp.tendsto_Lp_iff_tendsto_eLpNorm' w wlim).mp hlim
-  have hmeas : TendstoInMeasure (volume.restrict (Ioo 0 T)) (fun n ↦ ⇑(w n)) atTop ⇑wlim :=
-    tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero hsn
-  obtain ⟨ns, hns, hae⟩ := hmeas.exists_seq_tendsto_ae
-  have hall : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ i, ‖L (w (ns i) t)‖ ^ 2 +
-      c * ‖LpToLpRestrictCLM ℝ W ℝ (volume.restrict (Ioo 0 T)) 2 (Ioc 0 t) (w (ns i))‖ ^ 2 ≤
-        E :=
-    ae_all_iff.mpr fun i ↦ hw (ns i)
-  change ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
-  filter_upwards [hae, hall] with t ht hbd
+  obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_Lp hlim).exists_seq_tendsto_ae
+  filter_upwards [hae, ae_all_iff.2 fun i ↦ hw (ns i)] with t ht hbd
   set R := LpToLpRestrictCLM ℝ W ℝ (volume.restrict (Ioo 0 T)) 2 (Ioc 0 t)
   have h1 : Tendsto (fun i ↦ ‖L (w (ns i) t)‖ ^ 2 + c * ‖R (w (ns i))‖ ^ 2) atTop
       (𝓝 (‖L (wlim t)‖ ^ 2 + c * ‖R wlim‖ ^ 2)) :=
@@ -111,7 +100,6 @@ theorem ae_norm_sq_add_integral_le_of_weakTendsto [CompleteSpace W] (L : W →L[
       ‖L (u k t)‖ ^ 2 + c * ∫ s in 0..t, ‖u k s‖ ^ 2 ≤ E) :
     ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖L (ulim t)‖ ^ 2 + c * ∫ s in 0..t, ‖ulim s‖ ^ 2 ≤ E := by
   have hmem : ∀ k, u k ∈ energySet L T c E := fun k ↦ by
-    change ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
     filter_upwards [hu k, ae_restrict_mem measurableSet_Ioo] with t h ht
     rwa [norm_restrict_Ioc_sq ht]
   have hlim := mem_of_weakTendsto_of_isClosed_convex (isClosed_energySet L)

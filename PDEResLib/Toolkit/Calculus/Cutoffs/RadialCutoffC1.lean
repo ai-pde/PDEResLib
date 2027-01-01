@@ -51,14 +51,12 @@ theorem rho_le_one : rho r R δ t ≤ 1 := max_le zero_le_one (min_le_left _ _)
 
 /-- The ramp density `rho` vanishes on `(-∞, r]`. -/
 theorem rho_eq_zero_of_le (hpos : 0 ≤ δ * (R - r)) (ht : t ≤ r) : rho r R δ t = 0 := by
-  unfold rho
   apply max_eq_left
   have h : (t - r) / (δ * (R - r)) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) hpos
   exact (min_le_right _ _).trans ((min_le_left _ _).trans h)
 
 /-- The ramp density `rho` vanishes on `[R, ∞)`. -/
 theorem rho_eq_zero_of_ge (hpos : 0 ≤ δ * (R - r)) (ht : R ≤ t) : rho r R δ t = 0 := by
-  unfold rho
   apply max_eq_left
   have h : (R - t) / (δ * (R - r)) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) hpos
   exact (min_le_right _ _).trans ((min_le_right _ _).trans h)
@@ -85,16 +83,15 @@ theorem mass_ge (hδ : 0 < δ) (hδ' : δ < 1 / 2) (hrR : r < R) :
   have hpos : 0 < δ * (R - r) := mul_pos hδ (sub_pos.mpr hrR)
   set a := r + δ * (R - r) with ha
   set b := R - δ * (R - r) with hb
-  have hab : a ≤ b := by rw [ha, hb]; nlinarith
+  have hab : a ≤ b := by nlinarith
   have h1 : ∫ t in a..b, rho r R δ t = ∫ t in a..b, (1 : ℝ) := by
     refine intervalIntegral.integral_congr fun t ht ↦ ?_
     rw [uIcc_of_le hab] at ht
     exact rho_eq_one hpos ht.1 ht.2
   have h2 : ∫ t in a..b, (1 : ℝ) = b - a := by simp
   have h3 : ∫ t in a..b, rho r R δ t ≤ ∫ t in r..R, rho r R δ t :=
-    intervalIntegral.integral_mono_interval (by rw [ha]; nlinarith) hab (by rw [hb]; nlinarith)
+    intervalIntegral.integral_mono_interval (by nlinarith) hab (by nlinarith)
       (MeasureTheory.ae_of_all _ fun t ↦ rho_nonneg) (intervalIntegrable_rho r R)
-  have h4 : b - a = (1 - 2 * δ) * (R - r) := by rw [ha, hb]; ring
   unfold mass
   linarith
 
@@ -128,38 +125,22 @@ theorem contDiff_profile : ContDiff ℝ 1 (profile r R δ) := by
   refine ⟨fun t ↦ (hasDerivAt_profile t).differentiableAt, ?_⟩
   have h : deriv (profile r R δ) = fun t ↦ -(rho r R δ t / mass r R δ) :=
     funext fun t ↦ deriv_profile t
-  rw [h]
-  exact (continuous_rho.div_const _).neg
+  simpa [h] using (continuous_rho.div_const _).neg
 
 /-- The radial profile equals `1` on `(-∞, r]`. -/
 theorem profile_eq_one (hpos : 0 ≤ δ * (R - r)) (ht : t ≤ r) : profile r R δ t = 1 := by
-  unfold profile
-  have h : ∫ s in r..t, rho r R δ s = 0 := by
-    rw [intervalIntegral.integral_symm]
-    have h0 : ∫ s in t..r, rho r R δ s = ∫ s in t..r, (0 : ℝ) := by
-      refine intervalIntegral.integral_congr fun s hs ↦ ?_
-      rw [uIcc_of_le ht] at hs
-      exact rho_eq_zero_of_le hpos hs.2
-    rw [h0]; simp
-  rw [h]; simp
+  have h : ∫ s in r..t, rho r R δ s = ∫ s in r..t, (0 : ℝ) :=
+    intervalIntegral.integral_congr fun s hs ↦ rho_eq_zero_of_le hpos (uIcc_of_ge ht ▸ hs).2
+  simp [profile, h]
 
 /-- The radial profile vanishes on `[R, ∞)`. -/
 theorem profile_eq_zero (hpos : 0 ≤ δ * (R - r)) (hmass : mass r R δ ≠ 0) (ht : R ≤ t) :
     profile r R δ t = 0 := by
-  unfold profile
-  have hsplit : ∫ s in r..t, rho r R δ s =
-      (∫ s in r..R, rho r R δ s) + ∫ s in R..t, rho r R δ s :=
-    (intervalIntegral.integral_add_adjacent_intervals (intervalIntegrable_rho r R)
-      (intervalIntegrable_rho R t)).symm
-  have hzero : ∫ s in R..t, rho r R δ s = 0 := by
-    have h0 : ∫ s in R..t, rho r R δ s = ∫ s in R..t, (0 : ℝ) := by
-      refine intervalIntegral.integral_congr fun s hs ↦ ?_
-      rw [uIcc_of_le ht] at hs
-      exact rho_eq_zero_of_ge hpos hs.1
-    rw [h0]; simp
-  rw [hsplit, hzero, add_zero]
-  change 1 - mass r R δ / mass r R δ = 0
-  rw [div_self hmass]; ring
+  have h : ∫ s in R..t, rho r R δ s = ∫ s in R..t, (0 : ℝ) :=
+    intervalIntegral.integral_congr fun s hs ↦ rho_eq_zero_of_ge hpos (uIcc_of_le ht ▸ hs).1
+  rw [profile, ← intervalIntegral.integral_add_adjacent_intervals (intervalIntegrable_rho r R)
+    (intervalIntegrable_rho R t), h, intervalIntegral.integral_zero, add_zero, ← mass,
+    div_self hmass, sub_self]
 
 /-- The radial profile is at most `1`. -/
 theorem profile_le_one (hpos : 0 < δ * (R - r)) (hmass : 0 ≤ mass r R δ) (t : ℝ) :
@@ -170,8 +151,7 @@ theorem profile_le_one (hpos : 0 < δ * (R - r)) (hmass : 0 ≤ mass r R δ) (t 
     unfold profile
     have h : 0 ≤ ∫ s in r..t, rho r R δ s :=
       intervalIntegral.integral_nonneg ht.le fun s _ ↦ rho_nonneg
-    have : 0 ≤ (∫ s in r..t, rho r R δ s) / mass r R δ := div_nonneg h hmass
-    linarith
+    simpa using div_nonneg h hmass
 
 /-- The radial profile is nonnegative. -/
 theorem profile_nonneg (hpos : 0 < δ * (R - r)) (hmass : 0 < mass r R δ) (t : ℝ) :
@@ -268,7 +248,6 @@ theorem tsupport_cutoff_subset (hpos : 0 < δ * (R - r)) (hmass : mass r R δ �
     tsupport (cutoff x₀ r R δ) ⊆ Metric.closedBall x₀ R := by
   refine closure_minimal ?_ Metric.isClosed_closedBall
   intro x hx
-  rw [Function.mem_support] at hx
   rw [Metric.mem_closedBall, dist_eq_norm]
   by_contra h
   push Not at h
@@ -335,8 +314,7 @@ theorem norm_fderiv_cutoff_le (hr : 0 < r) (hpos : 0 < δ * (R - r)) (hmass : 0 
         (contDiffAt_id.sub contDiffAt_const)).differentiableAt
         one_ne_zero
     have hNle : ‖fderiv ℝ (fun y : E ↦ ‖y - x₀‖) x‖ ≤ 1 := by
-      have := hN.hasFDerivAt.le_of_lipschitz (lipschitzWith_norm_sub x₀)
-      simpa using this
+      simpa using hN.hasFDerivAt.le_of_lipschitz (lipschitzWith_norm_sub x₀)
     rw [(hasFDerivAt_cutoff hx0).fderiv, norm_smul, Real.norm_eq_abs]
     calc |deriv (profile r R δ) ‖x - x₀‖| * ‖fderiv ℝ (fun y : E ↦ ‖y - x₀‖) x‖
         ≤ (1 / mass r R δ) * 1 :=
@@ -358,8 +336,7 @@ theorem norm_gradient_cutoff_le [CompleteSpace E] (hr : 0 < r) (hδ : 0 < δ) (h
     (hrR : r < R) (x : E) :
     ‖gradient (cutoff x₀ r R δ) x‖ ≤ 1 / ((1 - 2 * δ) * (R - r)) := by
   change ‖(InnerProductSpace.toDual ℝ E).symm (fderiv ℝ (cutoff x₀ r R δ) x)‖ ≤ _
-  rw [LinearIsometryEquiv.norm_map]
-  exact norm_fderiv_cutoff_le' hr hδ hδ' hrR x
+  simpa using norm_fderiv_cutoff_le' hr hδ hδ' hrR x
 
 /-- The gradient of the radial cutoff vanishes inside the ball of radius `r`. -/
 theorem gradient_cutoff_eq_zero_of_lt [CompleteSpace E] (hpos : 0 < δ * (R - r))
@@ -389,15 +366,12 @@ theorem sum_sq_apply_single_eq_norm_sq (L : EuclideanSpace ℝ (Fin d) →L[ℝ]
 theorem sum_sq_fderiv_single_le {η : EuclideanSpace ℝ (Fin d) → ℝ} {x : EuclideanSpace ℝ (Fin d)}
     {K : ℝ} (hK : ‖fderiv ℝ η x‖ ≤ K) :
     ∑ i, fderiv ℝ η x (EuclideanSpace.single i 1) ^ 2 ≤ K ^ 2 := by
-  rw [sum_sq_apply_single_eq_norm_sq]
-  exact pow_le_pow_left₀ (norm_nonneg _) hK 2
+  simpa [sum_sq_apply_single_eq_norm_sq] using pow_le_pow_left₀ (norm_nonneg _) hK 2
 
 /-- `|∂ᵢη(x)| ≤ ‖Dη(x)‖`. -/
 theorem abs_fderiv_single_le (η : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d))
     (i : Fin d) : |fderiv ℝ η x (EuclideanSpace.single i 1)| ≤ ‖fderiv ℝ η x‖ := by
-  have h := (fderiv ℝ η x).le_opNorm (EuclideanSpace.single i 1)
-  rw [PiLp.norm_single, norm_one, mul_one, Real.norm_eq_abs] at h
-  exact h
+  simpa using (fderiv ℝ η x).le_opNorm (EuclideanSpace.single i 1)
 
 variable {x₀ x : EuclideanSpace ℝ (Fin d)}
 

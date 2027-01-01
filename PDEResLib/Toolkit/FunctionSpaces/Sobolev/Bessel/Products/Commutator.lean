@@ -86,8 +86,7 @@ theorem stronglyMeasurable_besselCommConv (s : ℝ) {G₁ : E → F₁} {G₂ : 
       ((continuous_bracket_rpow s).comp (continuous_fst.sub continuous_snd)))).stronglyMeasurable
   · have hpair : StronglyMeasurable (fun p : E × E ↦ (G₁ p.2, G₂ (p.1 - p.2))) :=
       (hG₁.comp_measurable measurable_snd).prodMk (hG₂.comp_measurable measurable_sub)
-    have h := B.continuous₂.comp_stronglyMeasurable hpair
-    simpa only [Function.comp_def, Function.uncurry] using h
+    simpa using B.continuous₂.comp_stronglyMeasurable hpair
 
 /-- Assume `G₁` is almost everywhere strongly measurable with respect to `volume` and `G₂` is
 almost everywhere strongly measurable with respect to `volume`. Then `besselCommConv B s G₁ G₂` is
@@ -189,24 +188,11 @@ theorem eLpNorm_besselCommConv_le (hs : 1 ≤ s) {G₁ : E → F₁} {G₂ : E �
   have n₁ : Measurable v₁ :=
     (ENNReal.measurable_ofReal.comp continuous_bracket.measurable).mul s₁.eNorm
   have m₂ : Measurable w₂ := (measurable_ofReal_bracket (s - 1)).mul s₂.eNorm
-  calc eLpNorm (besselCommConv B s g₁ g₂) 2 volume
-      ≤ ENNReal.ofReal (s * 2 ^ s) * ‖B‖ₑ * eLpNorm (fun ξ ↦ (∫⁻ η, ‖g₂ η‖ₑ * w₁ (ξ - η)) +
-          ∫⁻ η, v₁ η * w₂ (ξ - η)) 2 volume :=
-        eLpNorm_le_mul_eLpNorm_of_ae_le_mul'' _
-          (aestronglyMeasurable_besselCommConv B s s₁.aestronglyMeasurable s₂.aestronglyMeasurable)
-          (ae_of_all _ fun ξ ↦ by
-            simpa only [eNorm_eq_self] using enorm_besselCommConv_le B hs s₁ s₂ ξ)
-    _ ≤ ENNReal.ofReal (s * 2 ^ s) * ‖B‖ₑ *
-          (eLpNorm (fun ξ ↦ ∫⁻ η, ‖g₂ η‖ₑ * w₁ (ξ - η)) 2 volume +
-            eLpNorm (fun ξ ↦ ∫⁻ η, v₁ η * w₂ (ξ - η)) 2 volume) := by
-        gcongr
-        exact eLpNorm_add_le one_le_two
-    _ ≤ ENNReal.ofReal (s * 2 ^ s) * ‖B‖ₑ * ((∫⁻ η, ‖g₂ η‖ₑ) * eLpNorm w₁ 2 volume +
-          (∫⁻ η, v₁ η) * eLpNorm w₂ 2 volume) := by
-        gcongr
-        · exact eLpNorm_two_lintegral_mul_sub_le s₂.eNorm.aemeasurable m₁.aemeasurable
-        · exact eLpNorm_two_lintegral_mul_sub_le n₁.aemeasurable m₂.aemeasurable
-    _ = _ := by ring
+  rw [mul_comm (eLpNorm w₁ 2 volume)]
+  exact eLpNorm_two_le_of_enorm_le_lintegral_add_lintegral
+    (aestronglyMeasurable_besselCommConv B s s₁.aestronglyMeasurable s₂.aestronglyMeasurable)
+    s₂.eNorm.aemeasurable m₁.aemeasurable n₁.aemeasurable m₂.aemeasurable
+    (ae_of_all _ fun ξ ↦ enorm_besselCommConv_le B hs s₁ s₂ ξ)
 
 /-- For `v ∈ H^s`, **the commutator is `J^s B(f, g) − B(f, J^s g)`** on the Fourier side, at every
 point where both convolutions exist. -/
@@ -268,8 +254,7 @@ theorem besselCommConv_fourierRep_ae_eq (hs : (Module.finrank ℝ E : ℝ) < 2 *
     convolution_congr B (ae_eq_refl _) (fourierRep_bessel s v)
   filter_upwards [ae_convolutionExistsAt_of_memLp B hu hv,
     ae_convolutionExistsAt_of_memLp B hu hJv] with ξ h₁ h₂
-  rw [hc]
-  exact besselCommConv_eq_sub B h₁ h₂
+  simpa [hc] using besselCommConv_eq_sub B h₁ h₂
 
 omit [CompleteSpace F₃] in
 /-- `𝓕` of the commutator lies in `L²`. -/
@@ -341,8 +326,7 @@ theorem norm_besselCommutator_le (u : BesselPotentialSpace E F₁ s 2)
     ring
   rw [e] at key
   change ‖(fourierRepₗᵢ E F₃ 0).symm _‖ ≤ _
-  rw [LinearIsometryEquiv.norm_map, Lp.norm_toLp]
-  exact ENNReal.toReal_le_of_le_ofReal (by positivity) key
+  simpa using ENNReal.toReal_le_of_le_ofReal (by positivity) key
 
 /-- **The commutator identity** in `H⁰ = L²`: for `u, v ∈ H^s`, `s > 1 + d/2`,
 `[J^s, B(u, ·)] v = J^s B(u, v) − B(u, J^s v)`, with the product `bilinMulCLM` on `H^s` and the

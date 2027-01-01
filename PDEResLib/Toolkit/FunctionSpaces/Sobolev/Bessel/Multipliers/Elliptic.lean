@@ -76,7 +76,7 @@ theorem one_add_sq_rpow_add_mul_sq_le {s m c R r q : ℝ} (hm : 0 ≤ m) (hc : 0
     have hq' := hq hrR
     have h1 : t ≤ 2 * r ^ 2 := by
       have : 1 ≤ r ^ 2 := one_le_pow₀ hr1
-      rw [ht]; linarith
+      linarith
     have h2 : t ^ m ≤ 2 ^ m * (r ^ m) ^ 2 := by
       calc t ^ m ≤ (2 * r ^ 2) ^ m := Real.rpow_le_rpow htpos.le h1 hm
         _ = 2 ^ m * (r ^ m) ^ 2 := by
@@ -99,9 +99,7 @@ theorem one_add_sq_rpow_add_mul_sq_le {s m c R r q : ℝ} (hm : 0 ≤ m) (hc : 0
     linarith
   · -- low frequencies: `t^m ≤ (1 + R²)^m`
     rw [not_le] at hrR
-    have h1 : t ≤ 1 + R ^ 2 := by
-      have : r ^ 2 ≤ R ^ 2 := pow_le_pow_left₀ hr hrR.le 2
-      rw [ht]; linarith
+    have h1 : t ≤ 1 + R ^ 2 := by simpa [ht] using pow_le_pow_left₀ hr hrR.le 2
     have h2 : t ^ m ≤ (1 + R ^ 2) ^ m := Real.rpow_le_rpow htpos.le h1 hm
     have h3 : t ^ s * t ^ m * a ^ 2 ≤ (1 + R ^ 2) ^ m * (t ^ s * a ^ 2) := by
       calc t ^ s * t ^ m * a ^ 2 ≤ t ^ s * (1 + R ^ 2) ^ m * a ^ 2 :=
@@ -198,9 +196,7 @@ theorem memSobolev_add_of_fourierRep_ae_eq (hm : 0 ≤ m) (hc : 0 < c) (hR : 1 �
   refine memSobolev_two_iff_lintegral.2 ⟨fourierRep u, u.locallyIntegrable_fourierRep,
     u.fourier_apply_eq_integral, ?_⟩
   refine (lintegral_fourierRep_le_of_fourierRep_ae_eq hm hc hR hQ hw).trans_lt ?_
-  exact ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-    (ENNReal.pow_lt_top eNorm_lt_top), ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-    (ENNReal.pow_lt_top eNorm_lt_top)⟩
+  finiteness
 
 /-- `‖v‖²_{H^t} = ∫ (1 + ‖ξ‖²)^t ‖𝓕u(ξ)‖² dξ` when `v ∈ H^t` and `u ∈ H^s` are the same
 distribution. -/

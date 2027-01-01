@@ -50,23 +50,17 @@ theorem sobolevInf_mul_eLpNorm_le {p q : ℝ≥0∞} {u : E → F} (hu : MemD1 �
   set t := eLpNorm u q μ with ht
   have htt : t ≠ ⊤ := hu.memLp.eLpNorm_ne_top
   rcases eq_or_ne t 0 with h0 | h0
-  · rw [h0, mul_zero]
-    exact zero_le
-  have ht0 : 0 < t.toReal := ENNReal.toReal_pos h0 htt
+  · simp [h0]
   have hc : ‖t.toReal⁻¹‖ₑ = t⁻¹ := by
-    rw [Real.eNorm_eq_ofReal (by positivity), ENNReal.ofReal_inv_of_pos ht0,
+    rw [Real.eNorm_eq_ofReal (by positivity), ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos h0 htt),
       ENNReal.ofReal_toReal htt]
   have hgrad : weakFDeriv μ ⊤ (t.toReal⁻¹ • u) =ᵐ[μ] t.toReal⁻¹ • weakFDeriv μ ⊤ u := by
-    have := (hu.hasWeakFDeriv.const_smul t.toReal⁻¹).weakFDeriv_ae_eq
-    rwa [Opens.coe_top, Measure.restrict_univ] at this
-  have h1 : sobolevInf μ p q F ≤ t⁻¹ * eLpNorm (weakFDeriv μ ⊤ u) p μ := by
-    refine sInf_le ⟨t.toReal⁻¹ • u, hu.const_smul _, ?_, ?_⟩
-    · rw [eLpNorm_const_smul, hc, ← ht, ENNReal.inv_mul_cancel h0 htt]
-    · rw [eLpNorm_congr_ae hgrad]
-      exact (eLpNorm_const_smul _ _ _ _).trans (by rw [hc])
-  calc sobolevInf μ p q F * t ≤ t⁻¹ * eLpNorm (weakFDeriv μ ⊤ u) p μ * t := by gcongr
-    _ = eLpNorm (weakFDeriv μ ⊤ u) p μ := by
-        rw [mul_right_comm, ENNReal.inv_mul_cancel h0 htt, one_mul]
+    simpa using (hu.hasWeakFDeriv.const_smul t.toReal⁻¹).weakFDeriv_ae_eq
+  rw [mul_comm, ENNReal.mul_le_iff_le_inv h0 htt]
+  refine (show sobolevInf μ p q F ≤ _ from
+    sInf_le ⟨t.toReal⁻¹ • u, hu.const_smul _, ?_, rfl⟩).trans_eq ?_
+  · rw [eLpNorm_const_smul, hc, ← ht, ENNReal.inv_mul_cancel h0 htt]
+  · exact (eLpNorm_congr_ae hgrad).trans ((eLpNorm_const_smul _ _ _ _).trans (by rw [hc]))
 
 /-- **Strict concavity**: if `a + ∑ b_i + c = 1`, `a^s + ∑ b_i^s + c^s ≤ 1` for some `s < 1`,
 and `b_i < 1`, `c < 1`, then `a = 1`. -/
@@ -74,33 +68,22 @@ theorem eq_one_of_sum_rpow_le {ι : Type*} {a c : ℝ≥0∞} {b : ι → ℝ≥
     (h1 : a + ∑' i, b i + c = 1) (hs : a ^ s + ∑' i, b i ^ s + c ^ s ≤ 1)
     (hb : ∀ i, b i < 1) (hc : c < 1) : a = 1 := by
   have hle {t : ℝ≥0∞} (ht : t ≤ 1) : t ≤ t ^ s := by
-    have := ENNReal.rpow_le_rpow_of_exponent_ge ht hs1.le
-    rwa [ENNReal.rpow_one] at this
+    simpa using ENNReal.rpow_le_rpow_of_exponent_ge ht hs1.le
   have hlt {t : ℝ≥0∞} (ht0 : t ≠ 0) (ht : t < 1) : t < t ^ s := by
-    have := ENNReal.rpow_lt_rpow_of_exponent_gt (pos_iff_ne_zero.2 ht0) ht hs1
-    rwa [ENNReal.rpow_one] at this
+    simpa using ENNReal.rpow_lt_rpow_of_exponent_gt (pos_iff_ne_zero.2 ht0) ht hs1
   have ha1 : a ≤ 1 := h1 ▸ (le_self_add.trans le_self_add)
-  have hB1 : ∑' i, b i ≤ 1 := h1 ▸ (le_add_self.trans le_self_add)
   have hab : a + ∑' i, b i ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top (h1 ▸ le_self_add)
-  have hBt : ∑' i, b i ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top hB1
-  have hat : a ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top ha1
-  have hBs : ∑' i, b i ≤ ∑' i, b i ^ s := tsum_le_tsum fun i ↦ hle (hb i).le
   have hc0 : c = 0 := by
     by_contra h
-    have h2 : a + ∑' i, b i + c < a ^ s + ∑' i, b i ^ s + c ^ s :=
-      ENNReal.add_lt_add_of_le_of_lt hab (add_le_add (hle ha1) hBs) (hlt h hc)
-    rw [h1] at h2
-    exact h2.not_ge hs
+    exact (h1 ▸ ENNReal.add_lt_add_of_le_of_lt hab (add_le_add (hle ha1)
+      (tsum_le_tsum fun i ↦ hle (hb i).le)) (hlt h hc)).not_ge hs
+  rw [hc0, add_zero] at h1
   have hb0 (i : ι) : b i = 0 := by
     by_contra h
-    have h2 : ∑' i, b i < ∑' i, b i ^ s :=
-      ENNReal.tsum_lt_tsum hBt (fun i ↦ hle (hb i).le) (hlt h (hb i))
-    have h3 : a + ∑' i, b i < a ^ s + ∑' i, b i ^ s :=
-      ENNReal.add_lt_add_of_le_of_lt hat (hle ha1) h2
-    have h4 : a + ∑' i, b i = 1 := by rw [← h1, hc0, add_zero]
-    rw [h4] at h3
-    exact (h3.trans_le (le_self_add.trans hs)).false
-  simpa [hc0, hb0] using h1
+    exact ((h1 ▸ ENNReal.add_lt_add_of_le_of_lt (ENNReal.add_ne_top.1 hab).1 (hle ha1)
+      (ENNReal.tsum_lt_tsum (ENNReal.add_ne_top.1 hab).2 (fun i ↦ hle (hb i).le)
+        (hlt h (hb i)))).trans_le (le_self_add.trans hs)).false
+  simpa [hb0] using h1
 
 variable [μ.IsAddHaarMeasure] [FiniteDimensional ℝ F] {p q : ℝ≥0}
 
@@ -118,8 +101,7 @@ theorem sobolevInf_pos_and_ne_top [Nontrivial F] (hp : 1 ≤ p) (hq0 : 0 < q) (h
         fun w hw ↦ hw.eLpNorm_le_weakFDeriv hp hn hq
       rw [hu1] at h2
       rw [← one_div]
-      refine ENNReal.div_le_of_le_mul' ?_
-      exact h2.trans (by gcongr; exact le_self_add)
+      exact ENNReal.div_le_of_le_mul' (h2.trans (by gcongr; exact le_self_add))
     exact (ENNReal.inv_pos.2 (by finiteness)).trans_le h1
   · obtain ⟨e, he⟩ := exists_ne (0 : F)
     obtain ⟨φ, hφ, hφc, -, hφ1, -⟩ := exists_smooth_cutoff (isCompact_singleton (x := (0 : E)))
@@ -163,10 +145,9 @@ theorem exists_normalized_minimizing_seq (hp : 1 ≤ p) (hq0 : 0 < q) (hn : 0 < 
         ENNReal.one_rpow]
       exact ENNReal.inv_lt_one.2 (by norm_num))
   simp only [hus] at hvD
-  refine ⟨v, hv, fun n ↦ (hv1 n).trans (hu1 n), hs.congr fun n ↦ (hvD n).symm,
-    ⟨s 0, ?_, fun n ↦ ?_⟩, hvc, hvz⟩
-  · exact hvD 0 ▸ (hv 0).memLp_weakFDeriv.eLpNorm_ne_top
-  · exact (hvD n).trans_le (hsa (Nat.zero_le n))
+  exact ⟨v, hv, fun n ↦ (hv1 n).trans (hu1 n), hs.congr fun n ↦ (hvD n).symm,
+    ⟨s 0, hvD 0 ▸ (hv 0).memLp_weakFDeriv.eLpNorm_ne_top,
+      fun n ↦ (hvD n).trans_le (hsa (Nat.zero_le n))⟩, hvc, hvz⟩
 
 /-- **Existence of extremal functions for the Sobolev inequality** (P.-L. Lions): let `1 < p < n`,
 `1/q = 1/p - 1/n`, and `F ≠ 0` finite-dimensional. There is `u ∈ L^q(E; F)` with `‖u‖_{L^q} = 1` and
@@ -178,7 +159,6 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
       eLpNorm (weakFDeriv μ ⊤ u) p μ = sobolevInf μ p q F ∧
       ∀ w : E → F, MemD1 μ p q w →
         eLpNorm w q μ * eLpNorm (weakFDeriv μ ⊤ u) p μ ≤ eLpNorm (weakFDeriv μ ⊤ w) p μ := by
-  have hproper : ProperSpace E := FiniteDimensional.proper ℝ E
   have hp0 : 0 < p := one_pos.trans hp
   have hp0' : (0 : ℝ) < p := hp0
   have hq0' : (0 : ℝ) < q := hq0
@@ -190,9 +170,7 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
       eLpNorm (weakFDeriv μ ⊤ u) p μ ≤ I by
     obtain ⟨u, hu, hu1, huI⟩ := h
     have e : eLpNorm (weakFDeriv μ ⊤ u) p μ = I := le_antisymm huI (sInf_le ⟨u, hu, hu1, rfl⟩)
-    refine ⟨u, hu, hu1, e, fun w hw ↦ ?_⟩
-    rw [e, mul_comm]
-    exact sobolevInf_mul_eLpNorm_le hw
+    exact ⟨u, hu, hu1, e, fun w hw ↦ by simpa [e, mul_comm] using sobolevInf_mul_eLpNorm_le hw⟩
   -- the inequality with the best constant
   have hSt : I⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 hI0.ne'
   have hS (w : E → F) (hw : MemWkp μ ⊤ p 1 w) :
@@ -201,12 +179,8 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
     exact sobolevInf_mul_eLpNorm_le (hw.memD1 hp.le hn hq0.ne' hq)
   have hraise {t T : ℝ≥0∞} (h : t ^ (1 / (q : ℝ)) ≤ I⁻¹ * T ^ (1 / (p : ℝ))) :
       t ^ ((p : ℝ) / q) ≤ I⁻¹ ^ (p : ℝ) * T := by
-    calc t ^ ((p : ℝ) / q) = (t ^ (1 / (q : ℝ))) ^ (p : ℝ) := by
-          rw [← ENNReal.rpow_mul, one_div_mul_eq_div]
-      _ ≤ (I⁻¹ * T ^ (1 / (p : ℝ))) ^ (p : ℝ) := ENNReal.rpow_le_rpow h hp0'.le
-      _ = I⁻¹ ^ (p : ℝ) * T := by
-          rw [ENNReal.mul_rpow_of_nonneg _ _ hp0'.le, ← ENNReal.rpow_mul,
-            one_div_mul_cancel hp0'.ne', ENNReal.rpow_one]
+    simpa [ENNReal.mul_rpow_of_nonneg _ _ hp0'.le, ← ENNReal.rpow_mul, hp0.ne', div_eq_inv_mul]
+      using ENNReal.rpow_le_rpow h hp0'.le
   have hhalf : (2 : ℝ≥0∞)⁻¹ < 1 := ENNReal.inv_lt_one.2 (by norm_num)
   obtain ⟨v, hv, hv1, hvI, ⟨M, hM, hvM⟩, hvc, hvz⟩ :=
     exists_normalized_minimizing_seq hp.le hq0 hn hq hIt
@@ -230,18 +204,10 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
       (hvI.comp hφ.tendsto_atTop)).limsup_eq
   set α := ∫⁻ x, ‖u₀ x‖ₑ ^ (q : ℝ) ∂μ with hα
   set δ := ∫⁻ x, ‖weakFDeriv μ ⊤ u₀ x‖ₑ ^ (p : ℝ) ∂μ with hδ
-  have hsum (ρ : Measure E) : Measure.sum (fun x : {x | m {x} ≠ 0} ↦
-      ρ {(x : E)} • Measure.dirac (x : E)) univ = ∑' x : {x | m {x} ≠ 0}, ρ {(x : E)} := by
-    rw [Measure.sum_apply _ .univ]
-    refine tsum_congr fun x ↦ ?_
-    rw [smul_apply, measure_univ, smul_eq_mul, mul_one]
   have hνu : ν univ = α + ∑' x : {x | m {x} ≠ 0}, ν {(x : E)} := by
-    have h1 := congrArg (fun ρ : Measure E ↦ ρ univ) hνeq
-    simp only [add_apply] at h1
-    rwa [withDensity_apply _ .univ, Measure.restrict_univ, hsum] at h1
+    simpa [-mem_ofPred_eq] using congrArg (fun ρ : Measure E ↦ ρ univ) hνeq
   have hmu : δ + ∑' x : {x | m {x} ≠ 0}, m {(x : E)} ≤ m univ := by
-    have h1 := hmle univ
-    rwa [add_apply, withDensity_apply _ .univ, Measure.restrict_univ, hsum] at h1
+    simpa [-mem_ofPred_eq] using hmle univ
   -- the Sobolev inequality for the parts
   have hαδ : α ^ ((p : ℝ) / q) ≤ I⁻¹ ^ (p : ℝ) * δ := by
     refine hraise ?_
@@ -269,23 +235,20 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
       (liminf_le_of_frequently_le' (.of_forall fun n ↦ hvz (φ n) x))
   have hγ2 : γ ≤ 2⁻¹ := by
     refine (iInf_le _ 1).trans (limsup_le_of_le (by isBoundedDefault) (.of_forall fun n ↦ ?_))
-    have hsub : (ball (0 : E) (((1 : ℕ) : ℝ) + 1))ᶜ ⊆ (closedBall 0 1)ᶜ :=
-      compl_subset_compl.2 (closedBall_subset_ball (by norm_num))
-    refine (ENNReal.add_le_add_iff_left (a := 2⁻¹) (by simp)).1 ?_
+    refine (lintegral_mono_set (compl_subset_compl.2
+      (closedBall_subset_ball (ε₁ := 1) (by norm_num)))).trans
+      ((ENNReal.add_le_add_iff_left (a := 2⁻¹) (by simp)).1 ?_)
     rw [ENNReal.inv_two_add_inv_two, ← hone (φ n),
-      ← lintegral_add_compl (μ := μ) (fun x ↦ ‖v (φ n) x‖ₑ ^ (q : ℝ))
-        (measurableSet_closedBall (x := (0 : E)) (ε := 1))]
-    exact add_le_add (hvc (φ n)) (lintegral_mono_set hsub)
+      ← lintegral_add_compl (μ := μ) _ (measurableSet_closedBall (x := (0 : E)) (ε := 1))]
+    exact add_le_add_left (hvc (φ n)) _
   have hα1 : α = 1 := eq_one_of_sum_rpow_le (s := (p : ℝ) / q)
     ((div_lt_one hq0').2 hpqR) (by rw [← hνu]; exact hbal1) hle
     (fun x ↦ (hνx x).trans_lt hhalf) (hγ2.trans_lt hhalf)
   refine ⟨u₀, hu₀, ?_, ?_⟩
   · rw [eLpNorm_nnreal_eq_lintegral hq0.ne' hu₀.memLp.aestronglyMeasurable, ← hα, hα1,
       ENNReal.one_rpow]
-  · rw [eLpNorm_nnreal_eq_lintegral hp0.ne' hu₀.memLp_weakFDeriv.aestronglyMeasurable, ← hδ]
-    have h1 : δ ≤ I ^ (p : ℝ) := (le_self_add.trans hmu).trans (le_self_add.trans hbal2.le)
-    calc δ ^ (1 / (p : ℝ)) ≤ (I ^ (p : ℝ)) ^ (1 / (p : ℝ)) :=
-          ENNReal.rpow_le_rpow h1 (by positivity)
-      _ = I := by rw [← ENNReal.rpow_mul, mul_one_div_cancel hp0'.ne', ENNReal.rpow_one]
+  · rw [← ENNReal.rpow_le_rpow_iff hp0', eLpNorm_nnreal_pow_eq_lintegral hp0.ne'
+      hu₀.memLp_weakFDeriv.aestronglyMeasurable]
+    exact (le_self_add.trans hmu).trans (le_self_add.trans hbal2.le)
 
 end PDEResLib

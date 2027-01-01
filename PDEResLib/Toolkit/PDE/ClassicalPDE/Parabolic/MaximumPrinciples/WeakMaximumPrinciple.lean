@@ -34,8 +34,7 @@ theorem HasDerivWithinAt.nonneg_of_isLocalMaxOn_Iic {f : ℝ → ℝ} {f' t : �
     (hf.mono Iio_subset_Iic_self)) ?_
   filter_upwards [hmax.filter_mono (nhdsWithin_mono t Iio_subset_Iic_self), self_mem_nhdsWithin]
     with s hs hst
-  rw [slope_def_field]
-  exact div_nonneg_of_nonpos (sub_nonpos.2 hs) (sub_nonpos.2 (le_of_lt hst))
+  simpa [slope_def_field] using div_nonneg_of_nonpos (sub_nonpos.2 hs) (sub_nonpos.2 (le_of_lt hst))
 
 namespace Elliptic
 
@@ -113,8 +112,7 @@ theorem exists_forall_le_of_deriv_le_mul_laplacian {U : Set E}
     linarith [hsub x₀ hx₀ t₀ ht₀, mul_nonpos_of_nonneg_of_nonpos hα h1]
   have h1 : z q.1 q.2 - δ / T * q.2 ≤ z x₀ t₀ - δ / T * t₀ := hmax hq
   have h2 : δ / T * q.2 ≤ δ := by
-    rw [div_mul_eq_mul_div, div_le_iff₀ hT]
-    exact mul_le_mul_of_nonneg_left hq.2.2 hδ.le
+    simpa [div_mul_eq_mul_div, div_le_iff₀ hT] using mul_le_mul_of_nonneg_left hq.2.2 hδ.le
   have h3 : z x₀ t₀ ≤ z p.1 p.2 := hpmax hΓ
   linarith [mul_nonneg hε.le hp₀.2.1]
 

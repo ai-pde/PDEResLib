@@ -156,8 +156,7 @@ theorem _root_.PDEResLib.map_restrict_le_of_leftInvOn_of_contDiffOn {U V : Opens
     (hΦ.differentiableOn hk0).differentiableAt (U.isOpen.mem_nhds hx)) hmaps
     (fun y hy ↦ (hΨ.differentiableOn hk0).differentiableAt (V.isOpen.mem_nhds hy)) hleft
     fun y hy ↦ ?_).trans (by gcongr; exact Measure.restrict_le_self)
-  rw [← norm_iteratedFDeriv_one]
-  exact hMΨ 1 le_rfl hk y hy
+  simpa using hMΨ 1 le_rfl hk y hy
 
 variable (μ F p k) in
 /-- **The Sobolev isomorphism of a diffeomorphism with bounded derivatives**, on one space `E`:

@@ -43,26 +43,13 @@ lemma heatKernelND_mass_one_x_sub_y_even (x : E n) (hα : 0 < α) (ht : 0 < t) :
 lemma heatND_maximum_principle (x : E n) {α t B : ℝ} (hα : 0 < α) (ht : 0 < t)
     (hg_meas : AEMeasurable g) (hBound : ∀ y, |g y| ≤ B) :
     |heatConvolutionHKND α g x t| ≤ B := by
-  have h_int_base := integrable_heatKernelND_slice hα ht x
-  have h_int_B := h_int_base.mul_const B
-  have h_int_L : Integrable (fun y : E n ↦ heatKernelND α (x - y) t * |g y|) := by
-    refine h_int_B.mono' (h_int_base.aestronglyMeasurable.mul
-      (continuous_abs.comp_aestronglyMeasurable hg_meas.aestronglyMeasurable))
-          (Eventually.of_forall fun y ↦ ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by unfold heatKernelND; positivity)
-        (abs_nonneg (g y)))]
-    exact mul_le_mul_of_nonneg_left (hBound y) (by unfold heatKernelND; positivity)
-  have hB : B = ∫ y : E n, heatKernelND α (x - y) t * B := by
-    rw [show (fun y : E n ↦ heatKernelND α (x - y) t * B) = fun y : E n ↦ B *
-        heatKernelND α (x - y) t by ext y; ring, MeasureTheory.integral_const_mul,
-        heatKernelND_mass_one_x_sub_y_even x hα ht, mul_one]
-  unfold heatConvolutionHKND
-  refine le_trans abs_integral_le_integral_abs ?_
-  rw [show (fun y : E n ↦ |heatKernelND α (x - y) t * g y|) = fun y : E n ↦
-      heatKernelND α (x - y) t * |g y| by
-        ext y; rw [abs_mul, abs_of_nonneg (by unfold heatKernelND; positivity)], hB]
-  exact integral_mono h_int_L h_int_B fun y ↦ mul_le_mul_of_nonneg_left (hBound y)
-      (by unfold heatKernelND; positivity)
+  have _ := hg_meas
+  have h := norm_integral_le_of_norm_le ((integrable_heatKernelND_slice hα ht x).mul_const B)
+    (ae_of_all _ fun y ↦ (by
+      rw [norm_mul, Real.norm_of_nonneg (heatKernelND_pos _ _ hα ht).le]
+      exact mul_le_mul_of_nonneg_left (hBound y) (heatKernelND_pos _ _ hα ht).le :
+      ‖heatKernelND α (x - y) t * g y‖ ≤ heatKernelND α (x - y) t * B))
+  rwa [integral_mul_const, heatKernelND_mass_one_x_sub_y_even x hα ht, one_mul] at h
 
 /-- The one-dimensional radial integral of the Gaussian tail under rescaling. -/
 lemma integral_radial_1D_equiv {δ s : ℝ} {n : ℕ} (hs : 0 < s) (hn : n ≠ 0) :
@@ -76,7 +63,6 @@ lemma integral_radial_1D_equiv {δ s : ℝ} {n : ℕ} (hs : 0 < s) (hn : n ≠ 0
   have hpow : s ^ (n : ℝ) = s ^ (n - 1) * s := by
     rw [Real.rpow_natCast, ← pow_succ, Nat.sub_add_cancel (Nat.pos_of_ne_zero hn)]
   rw [hpow, mul_assoc, ← h, ← integral_const_mul]
-  refine integral_congr_ae (.of_forall fun y ↦ ?_)
   simp only [indicator_apply, mem_ofPred_eq, mul_pow, inv_pow]
   field_simp
 
@@ -123,72 +109,32 @@ lemma heatTail_changeOfVariablesND {α t δ : ℝ} {n : ℕ} (x : E n) (hα : 0 
 def IsBoundedAbsND (g : E n → ℝ) : Prop := ∃ B, ∀ y, |g y| ≤ B
 
 /-- The Gaussian `exp (-‖z‖²)` is integrable on `ℝⁿ`. -/
-lemma integrable_gaussianND : Integrable (fun z : E n ↦ Real.exp (-‖z‖^2)) := by
-  have h_int := GaussianFourier.integrable_cexp_neg_mul_sq_norm_add_of_euclideanSpace (b := (1 : ℂ))
-      (by norm_num : 0 < (1 : ℂ).re) (0 : ℂ) (0 : E n)
-  have h_eq : (fun z : E n ↦ Real.exp (-‖z‖^2)) = fun z ↦
-      (Complex.exp (-(1 : ℂ) * ↑‖z‖ ^ 2 + (0 : ℂ) * ↑(inner ℝ (0 : E n) z))).re := by
-    ext z
-    have h1 : (0 : ℂ) * ↑(inner ℝ (0 : E n) z) = 0 := by ring
-    have h2 : -(1 : ℂ) * (↑‖z‖ : ℂ) ^ 2 = ↑(-‖z‖^2 : ℝ) := by simp
-    rw [h1, add_zero, h2]
-    have h3 : Complex.exp ↑(-‖z‖^2 : ℝ) = ↑(Real.exp (-‖z‖^2)) := by exact_mod_cast rfl
-    rw [h3]
-    rfl
-  rw [h_eq]
-  exact h_int.re
+lemma integrable_gaussianND : Integrable (fun z : E n ↦ Real.exp (-‖z‖^2)) :=
+  .of_integral_ne_zero (by rw [integral_gaussian_norm_euclidean]; positivity)
 
 /-- Outside the ball of radius `R` the Gaussian is at most `R⁻² ‖z‖² exp (-‖z‖²)`. -/
 lemma gaussian_tail_boundND {R : ℝ} (hR : 0 < R) (z : E n) :
     Set.indicator {w : E n | R ≤ ‖w‖} (fun w ↦ Real.exp (-‖w‖^2)) z
       ≤ (1 / R ^ 2) * (‖z‖ ^ (2 : ℝ) * Real.exp (-‖z‖^2)) := by
   by_cases hz : R ≤ ‖z‖
-  · have h_mem : z ∈ {w : E n | R ≤ ‖w‖} := hz
-    rw [Set.indicator_of_mem h_mem]
-    have h2 : (2 : ℝ) = ((2 : ℕ) : ℝ) := by norm_num
-    rw [h2, Real.rpow_natCast]
-    have h_R_pos : 0 ≤ R := le_of_lt hR
-    have h_sq_le : R ^ 2 ≤ ‖z‖ ^ 2 := by nlinarith
-    have h_R_sq_pos : 0 < R ^ 2 := pow_pos hR 2
-    have h_exp_nonneg : 0 ≤ Real.exp (-‖z‖^2) := by positivity
-    have h_mul_le : R ^ 2 * Real.exp (-‖z‖^2) ≤ ‖z‖ ^ 2 * Real.exp (-‖z‖^2) :=
-      mul_le_mul_of_nonneg_right h_sq_le h_exp_nonneg
-    have h_inv_nonneg : 0 ≤ 1 / R ^ 2 := by positivity
-    have h_div : (1 / R ^ 2) * (R ^ 2 * Real.exp (-‖z‖^2)) ≤ (1 / R ^ 2) *
-        (‖z‖ ^ 2 * Real.exp (-‖z‖^2)) :=
-      mul_le_mul_of_nonneg_left h_mul_le h_inv_nonneg
-    have h_cancel : (1 / R ^ 2) * (R ^ 2 * Real.exp (-‖z‖^2)) = Real.exp (-‖z‖^2) := by
-      have h_R_sq_ne : R ^ 2 ≠ 0 := ne_of_gt h_R_sq_pos
-      calc (1 / R ^ 2) * (R ^ 2 * Real.exp (-‖z‖^2)) = (R ^ 2 / R ^ 2) *
-            Real.exp (-‖z‖^2) := by ring
-           _ = 1 * Real.exp (-‖z‖^2) := by rw [div_self h_R_sq_ne]
-           _ = Real.exp (-‖z‖^2) := by ring
-    rwa [h_cancel] at h_div
-  · have h_nmem : z ∉ {w : E n | R ≤ ‖w‖} := hz
-    rw [Set.indicator_of_notMem h_nmem]
+  · rw [Set.indicator_of_mem (show z ∈ _ from hz), Real.rpow_two, ← mul_assoc, one_div_mul_eq_div]
+    exact le_mul_of_one_le_left (Real.exp_pos _).le ((one_le_div (by positivity)).2 (by gcongr))
+  · rw [Set.indicator_of_notMem (show z ∉ _ from hz)]
     positivity
 
 /-- The function `‖z‖² exp (-‖z‖²)` is integrable. -/
 lemma integrable_norm_rpow_two_mul_gaussianND :
     Integrable (fun z : E n ↦ ‖z‖ ^ (2 : ℝ) * Real.exp (-‖z‖^2)) := by
-  by_cases hn : n = 0
-  · subst hn
-    simp
-  · have : Nonempty (Fin n) := ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩
-    apply (MeasureTheory.integrable_fun_norm_addHaar volume (f := fun y : ℝ ↦ y ^ (2 : ℝ) *
-        Real.exp (-y^2))).mpr
-    have h_dim : Module.finrank ℝ (E n) = n := finrank_euclideanSpace_fin
-    rw [h_dim]
-    have hs : (-1 : ℝ) < (((n - 1 : ℕ) : ℝ) + (2 : ℝ)) := by linarith
-    have h_int : Integrable (fun y : ℝ ↦ y ^ (((n - 1 : ℕ) : ℝ) + (2 : ℝ)) *
-        Real.exp (-(1 : ℝ) * y ^ 2)) :=
-      integrable_rpow_mul_exp_neg_mul_sq (by positivity) hs
-    refine MeasureTheory.IntegrableOn.congr_fun h_int.integrableOn (fun y hy ↦
-        ?_) measurableSet_Ioi
-    rw [neg_mul, one_mul, smul_eq_mul]
-    have h_pow : y ^ (((n - 1 : ℕ) : ℝ) + (2 : ℝ)) = y ^ (n - 1 : ℕ) * y ^ (2 : ℝ) := by
-      rw [Real.rpow_add hy, Real.rpow_natCast]
-    rw [h_pow, mul_assoc]
+  -- `‖z‖² exp (-‖z‖²) ≤ 2 exp (-‖z‖² / 2)`
+  have h : Integrable fun z : E n ↦ Real.exp (-(1 / 2) * ‖z‖ ^ 2) := .of_integral_ne_zero (by
+    rw [GaussianFourier.integral_rexp_neg_mul_sq_norm (by norm_num)]; positivity)
+  refine (h.const_mul 2).mono' (by fun_prop) (ae_of_all _ fun z ↦ ?_)
+  rw [Real.norm_of_nonneg (by positivity), Real.rpow_two,
+    show -‖z‖ ^ 2 = -(1 / 2) * ‖z‖ ^ 2 + -(1 / 2) * ‖z‖ ^ 2 by ring, Real.exp_add, ← mul_assoc]
+  refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+  have h1 := Real.mul_exp_neg_le_exp_neg_one (1 / 2 * ‖z‖ ^ 2)
+  rw [← neg_mul] at h1
+  linarith [Real.exp_le_one_iff.2 (neg_one_lt_zero (R := ℝ)).le]
 
 /-- The Gaussian tail tends to zero as the radius tends to infinity. -/
 lemma gaussian_tail_tendsto_zeroND :
@@ -207,12 +153,8 @@ lemma gaussian_tail_tendsto_zeroND :
     exact integral_mono (Integrable.indicator integrable_gaussianND
         (isClosed_le continuous_const continuous_norm).measurableSet) hIntR (fun z ↦
         gaussian_tail_boundND (by positivity) z)
-  refine squeeze_zero' (Eventually.of_forall fun R ↦ integral_nonneg fun z ↦ ?_) h_bound h_lim
-  by_cases hz : R ≤ ‖z‖
-  · rw [Set.indicator_of_mem (hz : z ∈ _)]
-    positivity
-  · rw [Set.indicator_of_notMem (hz : z ∉ _)]
-    exact le_rfl
+  exact squeeze_zero' (Eventually.of_forall fun R ↦ integral_nonneg fun z ↦
+    Set.indicator_nonneg (fun _ _ ↦ (Real.exp_pos _).le) z) h_bound h_lim
 
 /-- The mass of the heat kernel outside a fixed ball tends to zero as `t ↓ 0`. -/
 lemma heatKernelND_tail_tendsto_zero {α δ : ℝ} (x : E n) (hα : 0 < α) (hδ : 0 < δ) :

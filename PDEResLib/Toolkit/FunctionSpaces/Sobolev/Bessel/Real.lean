@@ -1,6 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.VectorField
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Embeddings.Representative
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Distribution.TemperedReal
+import PDEResLib.Toolkit.MeasureTheory.Lp.L2NormSqIntegral
 
 /-!
 # Real-valued elements of `H^s` and the real Hilbert space of real vector fields
@@ -106,19 +107,16 @@ private theorem IsReal.of_smul {u : BesselPotentialSpace E ℂ s 2} {v : BesselP
 
 /-- `(0 : BesselPotentialSpace E ℂ s 2)` is real. -/
 theorem isReal_zero : IsReal (0 : BesselPotentialSpace E ℂ s 2) := by
-  rw [isReal_iff_toDistribution, toDistribution_zero]
   exact TemperedDistribution.isReal_zero
 
 /-- If `u` is real and `v` is real, then `u + v` is real. -/
 theorem IsReal.add {u v : BesselPotentialSpace E ℂ s 2} (hu : IsReal u) (hv : IsReal v) :
     IsReal (u + v) := by
-  rw [isReal_iff_toDistribution, toDistribution_add]
   exact TemperedDistribution.IsReal.add hu hv
 
 /-- If `u` is real, then `(c : ℂ) • u` is real. -/
 theorem IsReal.real_smul (c : ℝ) {u : BesselPotentialSpace E ℂ s 2} (hu : IsReal u) :
     IsReal ((c : ℂ) • u) := by
-  rw [isReal_iff_toDistribution, toDistribution_smul]
   exact TemperedDistribution.IsReal.real_smul c hu
 
 /-- The negative of a real element of `H^s` is real. -/
@@ -132,14 +130,8 @@ theorem IsReal.sub {u v : BesselPotentialSpace E ℂ s 2} (hu : IsReal u) (hv : 
 
 /-- If `∀ i ∈ S, IsReal (u i)`, then `(∑ i ∈ S, u i)` is real. -/
 theorem isReal_sum {ι : Type*} (S : Finset ι) {u : ι → BesselPotentialSpace E ℂ s 2}
-    (hu : ∀ i ∈ S, IsReal (u i)) : IsReal (∑ i ∈ S, u i) := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simpa using isReal_zero
-  | insert a S ha ih =>
-    rw [Finset.sum_insert ha]
-    exact (hu a (Finset.mem_insert_self a S)).add
-      (ih fun i hi ↦ hu i (Finset.mem_insert_of_mem hi))
+    (hu : ∀ i ∈ S, IsReal (u i)) : IsReal (∑ i ∈ S, u i) :=
+  Finset.sum_induction u IsReal (fun _ _ ↦ .add) isReal_zero hu
 
 /-- Real elements form a closed set. -/
 theorem isClosed_setOf_isReal :
@@ -216,9 +208,7 @@ private theorem convolution_neg_eq_conj {G₁ G₂ : E → ℂ} (h₁ : ∀ᵐ �
   refine integral_congr_ae ?_
   have hsub : QuasiMeasurePreserving (fun η : E ↦ ξ - η) volume volume :=
     quasiMeasurePreserving_sub_left_of_right_invariant volume ξ
-  have h₂' : ∀ᵐ η ∂volume, G₂ (-(ξ - η)) = conj (G₂ (ξ - η)) := by
-    have h := hsub.ae h₂
-    simpa only [Function.comp_def] using h
+  have h₂' : ∀ᵐ η ∂volume, G₂ (-(ξ - η)) = conj (G₂ (ξ - η)) := by simpa using hsub.ae h₂
   filter_upwards [h₁, h₂'] with η e₁ e₂
   rw [show -ξ - -η = -(ξ - η) by abel, e₁, e₂, hB]
 
@@ -359,8 +349,7 @@ theorem isClosed_realSubmodule :
     ext u
     simp only [Set.mem_iInter, Set.mem_preimage, Set.mem_ofPred_eq]
     rfl
-  rw [e]
-  exact isClosed_iInter fun i ↦ isClosed_setOf_isReal.preimage (component i).continuous
+  simpa [e] using isClosed_iInter fun i ↦ isClosed_setOf_isReal.preimage (component i).continuous
 
 /-- `realSubmodule E s ι` is complete. -/
 instance instCompleteSpaceRealSubmodule : CompleteSpace (realSubmodule E s ι) :=
@@ -398,8 +387,7 @@ theorem denseRange_realInclusion (h : t ≤ s) :
       realSubmodule E s ι := fun R ↦ IsRealVector.projSmooth R h u.property
   have ht : Tendsto (fun R : ℝ ↦ realInclusion h ⟨_, hmem R⟩) atTop (𝓝 u) := by
     refine tendsto_subtype_rng.2 ?_
-    simp only [coe_realInclusion, inclusion_projSmooth]
-    exact tendsto_proj _
+    simpa [coe_realInclusion, inclusion_projSmooth] using tendsto_proj _
   exact mem_closure_of_tendsto ht (Eventually.of_forall fun R ↦ ⟨_, rfl⟩)
 
 /-- **Closed `H^s`-balls of real fields are closed in `H^t`**, `t ≤ s`. -/
@@ -422,24 +410,6 @@ theorem eq_zero_of_re_pair_of_isRealVector
       (pair z w).re = 0) : z = 0 :=
   eq_zero_of_re_pair (P := IsRealVector) (hz.bessel.inclusion _) h
 
-/-- Indicators of pairwise disjoint sets of positive finite measure, times a fixed vector `e ≠ 0`,
-are linearly independent in `L²(μ; G)`. -/
-theorem _root_.PDEResLib.linearIndependent_indicatorConstLp {α κ G : Type*} [MeasurableSpace α]
-    {μ : Measure α} [NormedAddCommGroup G] [InnerProductSpace ℝ G] {A : κ → Set α}
-    (hA : ∀ n, MeasurableSet (A n)) (hfin : ∀ n, μ (A n) ≠ ⊤) (hpos : ∀ n, μ (A n) ≠ 0)
-    (hd : Pairwise (Function.onFun Disjoint A)) {e : G} (he : e ≠ 0) :
-    LinearIndependent ℝ fun n ↦ indicatorConstLp 2 (hA n) (hfin n) e := by
-  refine linearIndependent_of_ne_zero_of_inner_eq_zero (fun n h ↦ ?_) fun m n hmn ↦ ?_
-  · have := congrArg norm h
-    simp [norm_indicatorConstLp, he, measureReal_def, ENNReal.toReal_eq_zero_iff, hpos n,
-      hfin n] at this
-  · beta_reduce
-    rw [L2.inner_indicatorConstLp_eq_setIntegral_inner]
-    refine setIntegral_eq_zero_of_ae_eq_zero ?_
-    filter_upwards [indicatorConstLp_coeFn (p := 2) (hs := hA n) (hμs := hfin n) (c := e)]
-      with y h hy
-    rw [h, Set.indicator_of_notMem (Set.disjoint_left.1 (hd hmn) hy), inner_zero_right]
-
 /-- The real subspace is infinite-dimensional (`E ≠ 0`, `ι ≠ ∅`). -/
 theorem not_finiteDimensional_realSubmodule [Nontrivial E] [Nonempty ι] :
     ¬ FiniteDimensional ℝ (realSubmodule E s ι) := by
@@ -452,7 +422,7 @@ theorem not_finiteDimensional_realSubmodule [Nontrivial E] [Nonempty ι] :
       mem_ball_zero_iff.2 hξ.2).measure_lt_top.ne
   have hpos : ∀ n, hsMeasure E s (A n) ≠ 0 := fun n ↦ by
     obtain ⟨ξ, hξ⟩ := exists_norm_eq E (by positivity : (0 : ℝ) ≤ n + 1 / 2)
-    exact (hAo n).measure_ne_zero _ ⟨ξ, by rw [hξ]; linarith, by rw [hξ]; linarith⟩
+    exact (hAo n).measure_ne_zero _ ⟨ξ, by linarith, by linarith⟩
   have hd : Pairwise (Function.onFun Disjoint A) := fun m n hmn ↦ Disjoint.preimage _ <| by
     simpa using Set.pairwise_disjoint_Ioo_intCast ℝ (Nat.cast_injective.ne hmn : (m : ℤ) ≠ n)
   -- real scalar elements `X n` with Fourier transform the indicators

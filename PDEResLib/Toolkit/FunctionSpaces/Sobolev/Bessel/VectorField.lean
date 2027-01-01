@@ -121,7 +121,6 @@ theorem toDistribution_postcomp_apply (u : BesselPotentialSpace E F s 2) (φ : �
   have hT : (postcomp L u).toDistribution = T := by
     rw [postcomp_apply]
     refine toDistribution_fourierRepₗᵢ_symm fun ψ ↦ ?_
-    rw [TemperedDistribution.fourier_apply]
     change L (u.toDistribution (𝓕 ψ)) = _
     rw [← TemperedDistribution.fourier_apply, fourier_apply_eq_integral,
       ← L.integral_comp_comm (integrable_smul_fourierRep u ψ)]
@@ -300,9 +299,8 @@ theorem enorm_sq_eq_sum (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2)
 /-- `‖u‖²_{H^s} = Σᵢ ‖uᵢ‖²_{H^s}`. -/
 theorem norm_sq_eq_sum (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :
     ‖u‖ ^ 2 = ∑ i, ‖component i u‖ ^ 2 := by
-  have h := congrArg ENNReal.toReal (enorm_sq_eq_sum u)
-  rw [ENNReal.toReal_sum fun i _ ↦ ENNReal.pow_ne_top eNorm_ne_top] at h
-  simpa only [ENNReal.toReal_pow, toReal_eNorm] using h
+  simpa [ENNReal.toReal_sum fun i _ ↦ ENNReal.pow_ne_top eNorm_ne_top] using
+    congrArg ENNReal.toReal (enorm_sq_eq_sum u)
 
 /-- The norm of `component i u` is bounded above by the norm of `u`. -/
 theorem norm_component_le (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) (i : ι) :
@@ -365,11 +363,10 @@ def componentsₗᵢ :
   map_smul' c u := by ext i; simp
   invFun f := ofComponents fun i ↦ f i
   left_inv u := ofComponents_component u
-  right_inv f := by ext i; simp
+  right_inv f := by simp
   norm_map' u := by
     refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-    rw [PiLp.norm_sq_eq_of_L2, norm_sq_eq_sum]
-    rfl
+    simp [PiLp.norm_sq_eq_of_L2, norm_sq_eq_sum]
 
 /-- `componentsₗᵢ E s ι u i` equals `component i u`. -/
 @[simp]
@@ -530,7 +527,6 @@ def pair (f : BesselPotentialSpace E F (s - 1) 2) (w : BesselPotentialSpace E F 
 /-- The norm of `pair f w` is bounded above by `‖f‖ * ‖w‖`. -/
 theorem norm_pair_le (f : BesselPotentialSpace E F (s - 1) 2)
     (w : BesselPotentialSpace E F (s + 1) 2) : ‖pair f w‖ ≤ ‖f‖ * ‖w‖ := by
-  rw [pair]
   refine (norm_inner_le_norm (𝕜 := ℂ) _ _).trans ?_
   exact mul_le_mul ((norm_inclusion_apply_le _ _).trans_eq (norm_bessel _ _))
     ((norm_inclusion_apply_le _ _).trans_eq (norm_bessel _ _)) (norm_nonneg _) (norm_nonneg _)
@@ -550,7 +546,6 @@ theorem pair_inclusion_left (f : BesselPotentialSpace E F s 2)
     (w : BesselPotentialSpace E F (s + 1) 2) :
     pair (inclusion F (by linarith) f) w = ⟪f, (inclusion F (by linarith) w :
       BesselPotentialSpace E F s 2)⟫_ℂ := by
-  rw [pair]
   refine inner_eq_of_scale (a := fun ξ ↦ ((bracket ξ ^ (-1 : ℝ) : ℝ) : ℂ))
     (b := fun ξ ↦ ((bracket ξ ^ (1 : ℝ) : ℝ) : ℂ)) ?_ ?_ fun ξ ↦ ?_
   · filter_upwards [fourierRep_inclusion (by linarith : s ≤ s - 1 - -1)

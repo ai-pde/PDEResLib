@@ -47,10 +47,7 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
     Tendsto (fun i ↦ eLpNorm (F i) p volume) l (𝓝 0) := by
   have hd1 : 1 ≤ Module.finrank ℝ V := Module.finrank_pos
   set q : ℝ := p.toReal with hq
-  have hq1 : 1 < q := by
-    have := (ENNReal.toReal_lt_toReal ENNReal.one_ne_top hp').mpr hp
-    simpa using this
-  have hq0 : 0 < q := by linarith
+  have hq1 : 1 < q := by simpa using (ENNReal.toReal_lt_toReal ENNReal.one_ne_top hp').mpr hp
   have hp0 : p ≠ 0 := (zero_lt_one.trans hp).ne'
   -- the real dominating function
   set M' : ℝ := 2 ^ (Module.finrank ℝ V - 1) * (|M| + |M|) with hM'
@@ -90,8 +87,6 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
     exacts [.of_forall hi.2, .of_forall fun x ↦ by simpa using by positivity]
   · exact (hlim x).congr' ((hmeas.and hdom).mono fun i hi ↦ by simp only [ite_eq_left hi])
 
-/-! ### Continuity of `𝓕⁻` of an integrable function -/
-
 /-! ### Leibniz majorants for products with Schwartz functions -/
 
 /-- If `‖D^i ψ‖ ≤ C i` everywhere (`i ≤ N`) and `G` is Schwartz, then `D^N(ψ G)` is integrable with
@@ -102,33 +97,23 @@ theorem integrable_and_integral_norm_iteratedFDeriv_mul_le {ψ : V → ℂ} (hψ
     ∫ w, ‖iteratedFDeriv ℝ N (fun w ↦ ψ w * G w) w‖ ≤
       ∑ i ∈ Finset.range (N + 1), (N.choose i : ℝ) * C i *
         ∫ w, ‖iteratedFDeriv ℝ (N - i) (G : V → ℂ) w‖ := by
-  set m : V → ℝ := fun w ↦ ∑ i ∈ Finset.range (N + 1),
-    (N.choose i : ℝ) * C i * ‖iteratedFDeriv ℝ (N - i) (G : V → ℂ) w‖ with hm
-  have hpt : ∀ w, ‖iteratedFDeriv ℝ N (fun w ↦ ψ w * G w) w‖ ≤ m w := by
-    intro w
+  have hi (i : ℕ) (_ : i ∈ Finset.range (N + 1)) : Integrable fun w ↦
+      (N.choose i : ℝ) * C i * ‖iteratedFDeriv ℝ (N - i) (G : V → ℂ) w‖ :=
+    (FourierL1Kernel.integrable_norm_iteratedFDeriv G (N - i)).const_mul _
+  have hpt (w : V) : ‖iteratedFDeriv ℝ N (fun w ↦ ψ w * G w) w‖ ≤
+      ∑ i ∈ Finset.range (N + 1),
+        (N.choose i : ℝ) * C i * ‖iteratedFDeriv ℝ (N - i) (G : V → ℂ) w‖ := by
     refine (norm_iteratedFDeriv_mul_le (𝕜 := ℝ) hψ (G.smooth ⊤) w
-      (natCast_le_infty N)).trans ?_
-    refine Finset.sum_le_sum fun i hi ↦ ?_
-    have hi' : i ≤ N := Finset.mem_range_succ_iff.mp hi
-    rw [mul_assoc, mul_assoc]
-    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    exact mul_le_mul_of_nonneg_right (hC i hi' w) (norm_nonneg _)
-  have hmint : Integrable m := by
-    rw [hm]
-    refine integrable_finsetSum _ fun i _ ↦ ?_
-    exact (FourierL1Kernel.integrable_norm_iteratedFDeriv G (N - i)).const_mul _
-  have hcont : Continuous (iteratedFDeriv ℝ N fun w ↦ ψ w * G w) :=
-    (hψ.mul (G.smooth ⊤)).continuous_iteratedFDeriv (natCast_le_infty N)
+      (natCast_le_infty N)).trans (Finset.sum_le_sum fun i hi ↦ ?_)
+    gcongr
+    exact hC i (Finset.mem_range_succ_iff.mp hi) w
   have hint : Integrable (iteratedFDeriv ℝ N fun w ↦ ψ w * G w) :=
-    Integrable.mono' hmint hcont.aestronglyMeasurable (ae_of_all _ hpt)
+    (integrable_finsetSum _ hi).mono' ((hψ.mul (G.smooth ⊤)).continuous_iteratedFDeriv
+      (natCast_le_infty N)).aestronglyMeasurable (ae_of_all _ hpt)
   refine ⟨hint, ?_⟩
-  calc ∫ w, ‖iteratedFDeriv ℝ N (fun w ↦ ψ w * G w) w‖ ≤ ∫ w, m w :=
-        integral_mono hint.norm hmint hpt
-    _ = _ := by
-        rw [hm, integral_finsetSum _ fun i _ ↦
-          (FourierL1Kernel.integrable_norm_iteratedFDeriv G (N - i)).const_mul _]
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [integral_const_mul]
+  simp_rw [← integral_const_mul]
+  rw [← integral_finsetSum _ hi]
+  exact integral_mono hint.norm (integrable_finsetSum _ hi) hpt
 
 omit [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- A symbol of order `0` vanishing on the unit ball has all its derivatives bounded by its
@@ -141,14 +126,10 @@ theorem norm_iteratedFDeriv_le_of_isSymbolZero_of_ball [NormedSpace ℝ V]
   · have : iteratedFDeriv ℝ i ψ w = 0 := by
       refine iteratedFDeriv_eq_zero_of_ball (r := 1 - ‖w‖) (by linarith) (fun v hv ↦ ?_) i
       rw [mem_ball, dist_eq_norm] at hv
-      refine hzero v ?_
-      calc ‖v‖ = ‖(v - w) + w‖ := by rw [sub_add_cancel]
-        _ ≤ ‖v - w‖ + ‖w‖ := norm_add_le _ _
-        _ < 1 := by linarith
+      exact hzero v (by linarith [norm_sub_norm_le v w])
     rw [this, norm_zero]
     exact le_max_right _ _
-  · have hw0 : w ≠ 0 := by
-      intro h; rw [h, norm_zero] at hw; linarith
+  · have hw0 : w ≠ 0 := norm_pos_iff.1 (one_pos.trans_le hw)
     calc ‖iteratedFDeriv ℝ i ψ w‖ ≤ ‖w‖ ^ i * ‖iteratedFDeriv ℝ i ψ w‖ :=
           le_mul_of_one_le_left (norm_nonneg _) (one_le_pow₀ hw)
       _ ≤ A i := hψ.norm_iteratedFDeriv_le hi hw0
@@ -172,10 +153,16 @@ omit [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] in
 /-- If `0 < ε`, then `(fun w : V ↦ η (‖w‖ / ε))` is smooth. -/
 theorem contDiff_profileDiv {ε : ℝ} (hε : 0 < ε) :
     ContDiff ℝ ∞ (fun w : V ↦ η (‖w‖ / ε)) := by
-  have hfun : (fun w : V ↦ η (‖w‖ / ε)) = fun w ↦ η (ε⁻¹ * ‖w‖) := by
-    funext w; rw [div_eq_inv_mul]
-  rw [hfun]
-  exact contDiff_profile_mul_norm hη (inv_pos.mpr hε)
+  simpa only [div_eq_inv_mul] using contDiff_profile_mul_norm hη (inv_pos.mpr hε)
+
+omit [InnerProductSpace ℝ V] [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] in
+/-- `Ψ_ε − η(‖·‖/ε)` vanishes at `w ≠ 0` once `ε ≤ ‖w‖⁻¹`. -/
+theorem cutoff_sub_profileDiv_eq_zero_of_le {ε : ℝ} (hε : 0 < ε) {w : V} (hw0 : w ≠ 0)
+    (hw : ε ≤ ‖w‖⁻¹) : cutoff η ε w - η (‖w‖ / ε) = 0 := by
+  have hw0' : 0 < ‖w‖ := norm_pos_iff.mpr hw0
+  rw [cutoff, hη.eq_one (1 / (ε * ‖w‖)) ((one_le_div (by positivity)).2
+    ((mul_le_mul_of_nonneg_right hw (norm_nonneg _)).trans_eq (inv_mul_cancel₀ hw0'.ne'))),
+    mul_one, sub_self]
 
 omit [InnerProductSpace ℝ V] [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] in
 /-- `Ψ_ε − η(‖·‖/ε)` vanishes on the unit ball when `ε ≤ 1`. -/
@@ -184,33 +171,14 @@ theorem cutoff_sub_profileDiv_eq_zero {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1
   rcases eq_or_ne w 0 with rfl | hw0
   · rw [cutoff_eq_zero_of_le hη hε (by rw [norm_zero]; positivity), norm_zero, zero_div,
       hη.eq_zero 0 (by norm_num), sub_zero]
-  · have hw0' : 0 < ‖w‖ := norm_pos_iff.mpr hw0
-    have h2 : η (1 / (ε * ‖w‖)) = 1 := by
-      refine hη.eq_one _ ?_
-      rw [le_div_iff₀ (by positivity), one_mul]
-      calc ε * ‖w‖ ≤ 1 * 1 := mul_le_mul hε1 hw.le (norm_nonneg _) zero_le_one
-        _ = 1 := mul_one 1
-    unfold cutoff
-    rw [h2, mul_one, sub_self]
-
-omit [InnerProductSpace ℝ V] [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] in
-/-- `Ψ_ε − η(‖·‖/ε)` vanishes at `w ≠ 0` once `ε ≤ ‖w‖⁻¹`. -/
-theorem cutoff_sub_profileDiv_eq_zero_of_le {ε : ℝ} (hε : 0 < ε) {w : V} (hw0 : w ≠ 0)
-    (hw : ε ≤ ‖w‖⁻¹) : cutoff η ε w - η (‖w‖ / ε) = 0 := by
-  have hw0' : 0 < ‖w‖ := norm_pos_iff.mpr hw0
-  have h2 : η (1 / (ε * ‖w‖)) = 1 := by
-    refine hη.eq_one _ ?_
-    rw [le_div_iff₀ (by positivity), one_mul]
-    calc ε * ‖w‖ ≤ ‖w‖⁻¹ * ‖w‖ := mul_le_mul_of_nonneg_right hw (norm_nonneg _)
-      _ = 1 := inv_mul_cancel₀ hw0'.ne'
-  unfold cutoff
-  rw [h2, mul_one, sub_self]
+  · exact cutoff_sub_profileDiv_eq_zero_of_le hη hε hw0
+      (hε1.trans ((one_le_inv₀ (norm_pos_iff.2 hw0)).2 hw.le))
 
 omit [InnerProductSpace ℝ V] [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] in
 /-- `η(‖w‖/ε) − 1 = 0` once `ε ≤ ‖w‖`. -/
 theorem profileDiv_sub_one_eq_zero {ε : ℝ} (hε : 0 < ε) {w : V} (hw : ε ≤ ‖w‖) :
     η (‖w‖ / ε) - 1 = 0 := by
-  rw [hη.eq_one _ (by rw [le_div_iff₀ hε, one_mul]; exact hw), sub_self]
+  rw [hη.eq_one _ ((one_le_div hε).2 hw), sub_self]
 
 end Pieces
 

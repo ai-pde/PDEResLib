@@ -115,7 +115,6 @@ theorem eLpNorm_convolution_le_bilin_one_left [SigmaFinite μ] [μ.IsAddLeftInva
     {k : G → E} {f : G → F}
     (hk : AEStronglyMeasurable k μ) (hf : AEStronglyMeasurable f μ) {q : ℝ≥0∞} (hq : 1 ≤ q) :
     eLpNorm (k ⋆[L, μ] f) q μ ≤ ‖L‖ₑ * (eLpNorm k 1 μ * eLpNorm f q μ) := by
-  rw [show (k ⋆[L, μ] f) = fun x ↦ ∫ y, L (k y) (f (x - y)) ∂μ from rfl]
   refine (MinkowskiIntegral.eLpNorm_integral_le_of_aestronglyMeasurable
     (hk.convolution_integrand L hf) hq).trans ?_
   have hslice (y) : eLpNorm (fun x ↦ L (k y) (f (x - y))) q μ ≤
@@ -164,14 +163,12 @@ theorem ae_convolutionExistsAt_mulC {f g : G → ℂ} {p q r : ℝ≥0∞} (hp :
     ∀ᵐ x ∂μ, ConvolutionExistsAt f g x (ContinuousLinearMap.mul ℂ ℂ) μ := by
   have h := ae_convolutionExistsAt_bilin μ (ContinuousLinearMap.mul ℝ ℂ) hq hp
     (by rw [add_comm q⁻¹, hpqr, add_comm]) hf hg
-  filter_upwards [h] with x hx
-  exact (convolutionExistsAt_mulC_iff μ f g x).mpr hx
+  assumption
 
 /-- `f ∗ g ∈ L^r` for complex-valued `f ∈ L^p`, `g ∈ L^q` with `1/p + 1/q = 1/r + 1`. -/
 theorem memLp_convolution_mulC {f g : G → ℂ} {p q r : ℝ≥0∞} (hp : 1 ≤ p) (hq : 1 ≤ q)
     (hpqr : p⁻¹ + q⁻¹ = r⁻¹ + 1) (hf : MemLp f p μ) (hg : MemLp g q μ) :
     MemLp (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) r μ := by
-  rw [convolution_mulC_eq]
   exact memLp_convolution_bilin μ (ContinuousLinearMap.mul ℝ ℂ) hq hp
     (by rw [add_comm q⁻¹, hpqr, add_comm]) hf hg
 

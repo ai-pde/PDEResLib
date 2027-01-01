@@ -74,7 +74,6 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimension
 theorem MemWkp.exists_continuousOn_ae_eq_of_lt {p : ℝ≥0∞} {k : ℕ} {u : E → F}
     (hu : MemWkp μ Ω p k u) (hp : 2 ≤ p) (hn : 0 < finrank ℝ E) (hk : finrank ℝ E < 2 * k) :
     ∃ g : E → F, ContinuousOn g Ω ∧ u =ᵐ[μ.restrict Ω] g := by
-  have := FiniteDimensional.completeSpace ℝ F
   have := Module.nontrivial_of_finrank_pos hn
   refine (exists_contDiffOn_ae_eq_of_local (μ := μ) (m := 0) fun x hx ↦ ?_).imp
     fun g hg ↦ ⟨hg.1.continuousOn, hg.2⟩

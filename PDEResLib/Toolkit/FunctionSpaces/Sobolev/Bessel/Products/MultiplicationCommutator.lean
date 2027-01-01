@@ -39,7 +39,6 @@ Peetre's inequality and Young's inequality `L¹ ⋆ L² → L²`.
 
 ## Main results
 
-* `PDEResLib.abs_rpow_sub_rpow_le`: `|xᵐ − yᵐ| ≤ |m| max(x^{m−1}, y^{m−1}) |x − y|` (`x, y > 0`).
 * `PDEResLib.abs_bracket_rpow_sub_le`: the mean value bound for `⟨·⟩^m`, all real `m`.
 * `PDEResLib.lintegral_mul_enorm_fourier_comp_smul`: dilation of weighted `L¹` norms of `𝓕φ`.
 * `PDEResLib.lintegral_enorm_besselCommConv_sq_le`: the kernel estimate, all real orders.
@@ -57,31 +56,6 @@ noncomputable section
 namespace PDEResLib
 
 /-! ### Mean value bounds -/
-
-/-- Mean value bound for real powers: `|xᵐ − yᵐ| ≤ |m| max(x^{m−1}, y^{m−1}) |x − y|` for
-`x, y > 0` and every real `m`. -/
-theorem abs_rpow_sub_rpow_le {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (m : ℝ) :
-    |x ^ m - y ^ m| ≤ |m| * max (x ^ (m - 1)) (y ^ (m - 1)) * |x - y| := by
-  wlog hyx : y ≤ x generalizing x y
-  · have h := this hy hx (le_of_not_ge hyx)
-    rwa [abs_sub_comm, max_comm, abs_sub_comm y] at h
-  rcases hyx.eq_or_lt with rfl | hlt
-  · simp
-  obtain ⟨c, hc, hd⟩ := exists_hasDerivAt_eq_slope (fun t ↦ t ^ m) (fun t ↦ m * t ^ (m - 1))
-    hlt (fun t ht ↦ (Real.continuousAt_rpow_const _ _
-      (Or.inl (hy.trans_le ht.1).ne')).continuousWithinAt)
-    (fun t ht ↦ Real.hasDerivAt_rpow_const (Or.inl (hy.trans ht.1).ne'))
-  have hc0 : 0 < c := hy.trans hc.1
-  have hcmax : c ^ (m - 1) ≤ max (x ^ (m - 1)) (y ^ (m - 1)) := by
-    rcases le_total 0 (m - 1) with h | h
-    · exact le_max_of_le_left (Real.rpow_le_rpow hc0.le hc.2.le h)
-    · exact le_max_of_le_right (Real.rpow_le_rpow_of_nonpos hy hc.1.le h)
-  have hxy : (x - y) ≠ 0 := (sub_pos.2 hlt).ne'
-  have e : x ^ m - y ^ m = m * c ^ (m - 1) * (x - y) := by
-    rw [hd]
-    field_simp
-  rw [e, abs_mul, abs_mul, abs_of_pos (Real.rpow_pos_of_pos hc0 _)]
-  gcongr
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
@@ -236,7 +210,6 @@ theorem lintegral_enorm_besselCommConv_sq_le (m s : ℝ) {G₁ : E → F₁} {G�
             (‖B‖ₑ * ‖g₁ η‖ₑ * ‖g₂ (ξ - η)‖ₑ) :=
           mul_le_mul' (ENNReal.ofReal_le_ofReal h) (B.le_opENorm₂ _ _)
       _ = _ := by
-          simp only [K, G]
           rw [ENNReal.ofReal_mul (mul_nonneg hC hz), ENNReal.ofReal_mul hC]
           ring
   have hG2 : ∫⁻ η, G η ^ 2 =
@@ -386,7 +359,6 @@ theorem lintegral_norm_mul_bracket_rpow_mul_enorm_fourier_lt_top [InnerProductSp
     ∫⁻ u, ENNReal.ofReal (‖u‖ * bracket u ^ a) * ‖𝓕 (ϕ : E → ℂ) u‖ₑ < ⊤ := by
   have hi := (integrable_one_add_norm_sq_rpow_mul_norm (a + 1) (𝓕 ϕ)).2
   refine lt_of_le_of_lt (lintegral_mono fun u ↦ ?_) hi
-  dsimp only
   rw [← SchwartzMap.fourier_coe, Real.eNorm_eq_ofReal (mul_nonneg (by positivity) (norm_nonneg _)),
     ← ofReal_norm, ← ENNReal.ofReal_mul (mul_nonneg (norm_nonneg _) (bracket_rpow_pos _ _).le),
     ← bracket_rpow_eq]

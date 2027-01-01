@@ -58,8 +58,7 @@ theorem exists_isoperimetric_of_measurable (μ : Measure E) [μ.IsAddHaarMeasure
   set Z := {y | y ∈ ball x₀ r ∧ u y ≤ k}
   have hZm : MeasurableSet Z := measurableSet_ball.inter (measurableSet_le hum measurable_const)
   have hw0 : ∀ᵐ x ∂μ.restrict Z, w x = 0 := ae_restrict_of_forall_mem hZm fun x hx ↦ by
-    simp only [w, max_eq_right (sub_nonpos.2 hx.2)]
-    exact min_eq_left (sub_nonneg.2 hkh.le)
+    simpa [w, max_eq_right (sub_nonpos.2 hx.2)] using min_eq_left (sub_nonneg.2 hkh.le)
   have hPw := hP B (convex_ball x₀ r) (2 * r) (fun x hx y hy ↦ by
     rw [← dist_eq_norm]
     linarith [dist_triangle_right x y x₀, mem_ball.1 hx, mem_ball.1 hy])

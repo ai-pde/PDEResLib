@@ -55,8 +55,7 @@ square-summable vectors by diagonal action. -/
 private theorem memℓp_diag (w : ι → ℂ) (C : ℝ) (hw : ∀ i, ‖w i‖ ≤ C)
     (a : lp (fun _ : ι ↦ ℂ) 2) : Memℓp (fun i ↦ w i * a i) 2 := by
   refine Memℓp.mono (g := fun i ↦ C * ‖a i‖) ((lp.memℓp a).norm.const_smul C) fun i ↦ ?_
-  rw [norm_mul]
-  exact mul_le_mul_of_nonneg_right (hw i) (norm_nonneg _)
+  simpa using mul_le_mul_of_nonneg_right (hw i) (norm_nonneg _)
 
 /-- If `0 ≤ C` and `∀ i, ‖w i‖ ≤ C`, then the norm of `(⟨fun i ↦ w i * a i, memℓp_diag w C hw a⟩
 : lp (fun _ : ι ↦ ℂ) 2)` is bounded above by `C * ‖a‖`. -/
@@ -80,13 +79,11 @@ private def diagLp (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i
       map_add' := by
         intro a b
         ext i
-        simp only [FunLike.coe_add, Pi.add_apply]
         exact mul_add _ _ _
       map_smul' := by
         intro c a
         ext i
-        simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
-        exact mul_left_comm _ _ _ }
+        simpa using mul_left_comm _ _ _ }
     C fun a ↦ norm_diag_le w C hC hw a
 
 /-- If `0 ≤ C` and `∀ i, ‖w i‖ ≤ C`, then `diagLp w C hC hw a i` equals `w i * a i`. -/
@@ -250,7 +247,6 @@ theorem norm_bessel (r : ℝ) (u : TorusSobolev d s) : ‖bessel r u‖ = ‖u�
       mul_pow, ← mul_assoc, ← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos k).le,
       ← Real.rpow_add (bracket_pos k)]
     congr 2
-    push_cast
     ring
   exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h
 
@@ -293,13 +289,11 @@ theorem isMultiplier_partialDeriv (j : d) :
       (2 * Real.pi) := by
   refine ⟨by positivity, fun k ↦ ?_⟩
   have hn : ‖2 * (Real.pi : ℂ) * Complex.I * (k j : ℂ)‖ = 2 * Real.pi * |(k j : ℝ)| := by simp
-  rw [hn]
   conv_rhs => rw [show s = 1 + (s - 1) by ring, Real.rpow_add (bracket_pos k), Real.rpow_one]
   have h1 := abs_le_bracket k j
   have h2 := (rpow_bracket_pos k (s - 1)).le
   have h3 : 0 ≤ 2 * Real.pi := by positivity
-  rw [mul_assoc]
-  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h1 h2) h3
+  simpa [mul_assoc] using mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h1 h2) h3
 
 /-- `∂ⱼ : Hˢ → H^{s−1}`, symbol `2πi kⱼ`. -/
 def partialDeriv (j : d) : TorusSobolev d s →L[ℂ] TorusSobolev d (s - 1) :=
@@ -328,8 +322,7 @@ theorem isMultiplier_laplacian :
     rw [Real.rpow_two, bracket_sq]; linarith
   have h2 := (rpow_bracket_pos k (s - 2)).le
   have h3 : 0 ≤ 4 * Real.pi ^ 2 := by positivity
-  rw [mul_assoc]
-  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h1 h2) h3
+  simpa [mul_assoc] using mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h1 h2) h3
 
 /-- `Δ : Hˢ → H^{s−2}`, symbol `−4π²|k|²`. -/
 def laplacian : TorusSobolev d s →L[ℂ] TorusSobolev d (s - 2) := mult _ isMultiplier_laplacian
@@ -409,15 +402,11 @@ theorem tendsto_proj (u : TorusSobolev d s) : Tendsto (fun N ↦ proj N u) atTop
     · refine Eventually.of_forall fun N k ↦ ?_
       have hb := (rpow_bracket_pos k (2 * s)).le
       rw [Real.norm_of_nonneg (by positivity)]
-      refine mul_le_mul_of_nonneg_left ?_ hb
       gcongr
-      rw [norm_mul]
-      refine mul_le_of_le_one_left (norm_nonneg _) ?_
       unfold projSymbol
       split_ifs <;> simp
   have h := (Real.continuous_sqrt.tendsto 0).comp hsq
-  rw [Real.sqrt_zero] at h
-  exact h.congr fun N ↦ Real.sqrt_sq (norm_nonneg _)
+  simpa using h.congr fun N ↦ Real.sqrt_sq (norm_nonneg _)
 
 /-- `P_N` commutes with every multiplier `Hˢ → Hᵗ`. -/
 theorem proj_mult_comm (m : (d → ℤ) → ℂ) (hm : IsMultiplier m s t C) (N : ℕ)
@@ -440,8 +429,7 @@ theorem isMultiplier_projSmooth (N : ℕ) (h : s ≤ t) :
     rw [norm_one, one_mul, e1, e2]
     refine mul_le_mul_of_nonneg_right ?_ (rpow_bracket_pos k s).le
     exact Real.rpow_le_rpow (by linarith [normSq_nonneg k]) (by linarith) (by linarith)
-  · rw [norm_zero, zero_mul]
-    exact mul_nonneg (by positivity) (rpow_bracket_pos k s).le
+  · simpa using mul_nonneg (by positivity) (rpow_bracket_pos k s).le
 
 /-- `P_N` as a smoothing map `Hˢ → Hᵗ` (`t ≥ s`), with `‖P_N u‖_{Hᵗ} ≤ ⟨N⟩^{t−s} ‖u‖_{Hˢ}`. -/
 def projSmooth (N : ℕ) (h : s ≤ t) : TorusSobolev d s →L[ℂ] TorusSobolev d t :=

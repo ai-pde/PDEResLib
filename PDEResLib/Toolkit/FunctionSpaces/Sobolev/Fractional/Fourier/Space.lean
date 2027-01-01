@@ -81,9 +81,7 @@ private theorem memSobolev_toL2ₗ (hs : 0 ≤ s) (u : WspSpace (volume : Measur
 /-- The `L²` function of an element of `H^s`, `s ≥ 0`, is in `W^{s,2}`. -/
 private theorem memWsp_toL2 (hs : 0 ≤ s) (w : BesselPotentialSpace E F s 2) :
     MemWsp (volume : Measure E) ⊤ 2 s (BesselPotentialSpace.toL2 F hs w) :=
-  (memWsp_two_iff_memSobolev hs (Lp.memLp _)).2 <| by
-    rw [Lp.toLp_coeFn, BesselPotentialSpace.coe_toL2]
-    exact w.memSobolev
+  (memWsp_two_iff_memSobolev hs (Lp.memLp _)).2 <| by simpa using w.memSobolev
 
 /-- `W^{s,2}(E; F) ≃ H^s(E; F)` as a linear equivalence. -/
 private def equivₗ (hs : 0 ≤ s) :
@@ -95,10 +93,7 @@ private def equivₗ (hs : 0 ≤ s) :
       BesselPotentialSpace.toDistribution_ofMemSobolev,
       BesselPotentialSpace.toDistribution_ofMemSobolev, map_add, coe_lp_add]
   map_smul' c u := BesselPotentialSpace.ext <| by
-    have h2 : (c • toL2ₗ u : Lp F 2 (volume : Measure E)) = (c : ℂ) • toL2ₗ u := by
-      refine Lp.ext ?_
-      filter_upwards [Lp.coeFn_smul c (toL2ₗ u), Lp.coeFn_smul (c : ℂ) (toL2ₗ u)] with x h1 h2
-      rw [h1, h2, Pi.smul_apply, Pi.smul_apply, Complex.coe_smul]
+    have h2 : (c • toL2ₗ u : Lp F 2 (volume : Measure E)) = (c : ℂ) • toL2ₗ u := rfl
     rw [RingHom.id_apply, ← Complex.coe_smul, BesselPotentialSpace.toDistribution_smul,
       BesselPotentialSpace.toDistribution_ofMemSobolev,
       BesselPotentialSpace.toDistribution_ofMemSobolev, map_smul, h2, coe_lp_smul]
@@ -138,10 +133,7 @@ private theorem norm_toWkpSpace_le_equivₗ (hs : 0 ≤ s) (u : WspSpace (volume
     ‖u.toWkpSpace‖ ≤ (2 * π) ^ ⌊s⌋₊ * ‖equivₗ hs u‖ := by
   have h : WkpSpace.equivBesselPotentialSpace F ⌊s⌋₊ u.toWkpSpace =
       BesselPotentialSpace.inclusion F (Nat.floor_le hs) (equivₗ hs u) :=
-    BesselPotentialSpace.ext <| by
-      rw [BesselPotentialSpace.toDistribution_inclusion, toDistribution_equivₗ,
-        WkpSpace.toDistribution_equivBesselPotentialSpace]
-      rfl
+    BesselPotentialSpace.ext <| rfl
   refine (WkpSpace.norm_le_norm_equivBesselPotentialSpace _).trans ?_
   rw [h]
   gcongr
@@ -222,10 +214,7 @@ private theorem norm_equivₗ_le (hs : 0 ≤ s) (u : WspSpace (volume : Measure 
   set M := max 1 (c * (2 * π) ^ (2 * ⌊s⌋₊))⁻¹ with hM
   have hM1 : 1 ≤ M := le_max_left _ _
   have h2s : 0 < (2 : ℝ) ^ s := by positivity
-  suffices key : ‖equivₗ hs u‖ ^ 2 ≤ 2 ^ s * M * ‖u‖ ^ 2 by
-    rw [← Real.sqrt_sq (norm_nonneg (equivₗ hs u)), ← Real.sqrt_sq (norm_nonneg u),
-      ← Real.sqrt_mul (by positivity)]
-    exact Real.sqrt_le_sqrt key
+  suffices key : ‖equivₗ hs u‖ ^ 2 ≤ 2 ^ s * M * ‖u‖ ^ 2 by simpa using Real.sqrt_le_sqrt key
   by_cases hσ : Int.fract s = 0
   · refine (norm_equivₗ_sq_le_of_fract_eq_zero hs hσ u).trans ?_
     gcongr
@@ -297,9 +286,7 @@ def equivBesselPotentialSpace (hs : 0 ≤ s) :
     (√(2 ^ s * max 1 ((fracFourierConst (Module.finrank ℝ E) (Int.fract s)).toReal *
       (2 * π) ^ (2 * ⌊s⌋₊))⁻¹))
     ((2 * π) ^ ⌊s⌋₊ * √(1 + (fracFourierConst (Module.finrank ℝ E) (Int.fract s)).toReal))
-    (norm_equivₗ_le hs) fun w ↦ by
-      have h := norm_le_norm_equivₗ hs ((equivₗ hs).symm w)
-      rwa [LinearEquiv.apply_symm_apply] at h
+    (norm_equivₗ_le hs) fun w ↦ by simpa using norm_le_norm_equivₗ hs ((equivₗ hs).symm w)
 
 /-- `u ∈ W^{s,2}(E; F)` and its image in `H^s(E; F)` are the same tempered distribution. -/
 theorem toDistribution_equivBesselPotentialSpace (hs : 0 ≤ s)

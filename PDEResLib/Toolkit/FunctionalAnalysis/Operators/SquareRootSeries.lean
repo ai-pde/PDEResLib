@@ -45,8 +45,7 @@ theorem summable_norm_choose_half_smul_pow {x : A} (hx : ‖x‖ < 1) :
   refine Summable.of_norm_bounded_eventually_nat h1 ?_
   filter_upwards [Filter.eventually_gt_atTop 0] with n hn
   rw [norm_norm, norm_smul, binomialSeries, FormalMultilinearSeries.ofScalars_norm]
-  refine mul_le_mul_of_nonneg_left ((norm_pow_le' _ hn).trans_eq ?_) (norm_nonneg _)
-  rw [norm_neg]
+  exact mul_le_mul_of_nonneg_left ((norm_pow_le' _ hn).trans_eq (by rw [norm_neg])) (norm_nonneg _)
 
 variable [CompleteSpace A]
 

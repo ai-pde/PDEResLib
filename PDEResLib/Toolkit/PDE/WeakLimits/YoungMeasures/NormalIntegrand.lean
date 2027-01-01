@@ -56,7 +56,6 @@ theorem exists_seq_forall_lowerSemicontinuous_eq_iSup (F : Type*) [TopologicalSp
   set Q : ℝ≥0 := Real.toNNReal q
   obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.1 (hh y₀ Q hqh)
   obtain ⟨m, hm⟩ := exists_nat_gt (2 / r)
-  have hm0 : (0 : ℝ) < m := (by positivity : (0 : ℝ) < 2 / r).trans hm
   have hO : IsOpen {z : F | t < ((Q * (1 - m * nnDist y₀ z) : ℝ≥0) : ℝ≥0∞)} :=
     isOpen_lt continuous_const (ENNReal.continuous_coe.comp (by fun_prop))
   obtain ⟨j, hj⟩ := (TopologicalSpace.denseRange_denseSeq F).exists_mem_open hO
@@ -75,13 +74,11 @@ theorem exists_seq_forall_lowerSemicontinuous_eq_iSup (F : Type*) [TopologicalSp
         rw [tsub_eq_zero_of_le h1, mul_zero, ENNReal.coe_zero] at h2
         exact not_lt_bot h2
       have hzb : z ∈ Metric.ball y₀ r := by
-        rw [Metric.mem_ball]
         have h3 := dist_triangle_right z y₀ (TopologicalSpace.denseSeq F j)
         have h4 : (m : ℝ) * dist z y₀ < 2 := by nlinarith
         have h5 : 2 < m * r := by rwa [div_lt_iff₀ hr] at hm
-        exact lt_of_mul_lt_mul_left (h4.trans h5) hm0.le
-      refine le_trans ?_ (hball z hzb).le
-      exact ENNReal.coe_le_coe.2 (mul_le_of_le_one_right' tsub_le_self)
+        exact lt_of_mul_lt_mul_left (h4.trans h5) ((by positivity : (0 : ℝ) < 2 / r).trans hm).le
+      exact le_trans (ENNReal.coe_le_coe.2 (mul_le_of_le_one_right' tsub_le_self)) (hball z hzb).le
     · simp only [hb]
       rw [tsub_eq_zero_of_le (not_lt.1 hz), mul_zero, ENNReal.coe_zero]
       exact zero_le
@@ -108,9 +105,7 @@ theorem isNormalIntegrand_of_continuous [Nonempty F] {Ψ : α → F → ℝ≥0�
       refine ⟨fun h j ↦ h _, fun h z ↦ ?_⟩
       exact (TopologicalSpace.denseRange_denseSeq F).induction_on z
         (isClosed_le (ENNReal.continuous_coe.comp (hψc i)) (hc x)) h
-    beta_reduce
-    rw [e]
-    exact MeasurableSet.iInter fun j ↦ measurableSet_le measurable_const (hm _)
+    simpa [e] using MeasurableSet.iInter fun j ↦ measurableSet_le measurable_const (hm _)
   · rw [hψ (Ψ x) (hc x).lowerSemicontinuous y]
     refine iSup_congr fun i ↦ ?_
     by_cases h : ∀ z, (ψ i z : ℝ≥0∞) ≤ Ψ x z
@@ -129,8 +124,7 @@ theorem isNormalIntegrand_of_lowerSemicontinuous {h : F → ℝ≥0∞} (hh : Lo
   refine iSup_congr fun i ↦ ?_
   by_cases h' : ∀ z, (ψ i z : ℝ≥0∞) ≤ h z
   · rw [iSup_pos h', indicator_of_mem (show x ∈ {_x | ∀ z, (ψ i z : ℝ≥0∞) ≤ h z} from h')]
-  · rw [iSup_neg h', indicator_of_notMem (show x ∉ {_x | ∀ z, (ψ i z : ℝ≥0∞) ≤ h z} from h')]
-    rfl
+  · simp [iSup_neg h', indicator_of_notMem (show x ∉ {_x | ∀ z, (ψ i z : ℝ≥0∞) ≤ h z} from h')]
 
 end Examples
 

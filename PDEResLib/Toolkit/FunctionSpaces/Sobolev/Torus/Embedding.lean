@@ -133,7 +133,6 @@ theorem toC_apply (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) (
     toC hs u x = ∑' k, coeff u k * mFourier k x := by
   have h := (ContinuousMap.evalCLM ℂ x).hasSum
     (summable_coeff_smul_mFourier hs u).hasSum
-  simp only [ContinuousMap.evalCLM_apply, smul_apply, smul_eq_mul] at h
   exact h.tsum_eq.symm
 
 /-- The Fourier series of `u` converges uniformly to `toC u`. -/
@@ -165,7 +164,6 @@ theorem toLp_toC (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
     (hasSum_toC hs u)
   have h2 := hasSum_mFourier_series_L2 (toL2 (nonneg_of_half_card_lt hs) u)
   simp only [mFourierCoeff_toL2] at h2
-  simp only [map_smul] at h1
   exact h1.unique h2
 
 /-- The Fourier coefficients of `toC u` are `û(k)`. -/
@@ -227,14 +225,7 @@ omit [CompleteSpace H] in
 /-- The continuous Fourier mode and the `L²` Fourier mode agree. -/
 private theorem toLp_continuousMode (n : d → ℤ) (u : H) :
     ContinuousMap.toLp 2 (volume : Measure (UnitAddTorus d)) ℂ (continuousMode n u) =
-      UnitAddTorus.mFourierModeLp n u := by
-  apply Lp.ext
-  rw [UnitAddTorus.mFourierModeLp_apply]
-  filter_upwards [ContinuousMap.coeFn_toLp volume (𝕜 := ℂ) (p := 2) (continuousMode n u),
-    (ContinuousLinearMap.toSpanSingleton ℂ u).coeFn_compLp (UnitAddTorus.mFourierLp 2 n),
-    UnitAddTorus.coeFn_mFourierLp 2 n] with x hx hx' hx''
-  rw [hx, hx', hx'', ContinuousLinearMap.toSpanSingleton_apply]
-  rfl
+      UnitAddTorus.mFourierModeLp n u := rfl
 
 /-- **Hilbert-valued Sobolev embedding** on the normalized torus: for `s > d/2`, an
 `f ∈ L²(𝕋ᵈ; H)` with `Σ ⟨n⟩^{2s} ‖f̂(n)‖² < ∞` has a continuous representative `u`, and the scalar
@@ -275,8 +266,7 @@ theorem exists_continuousMap_of_summable_spatialSobolev {s : ℝ}
     have he (n : d → ℤ) : U.symm (lp.single 2 n (U f n)) =
         ContinuousMap.toLp 2 (volume : Measure (UnitAddTorus d)) ℂ (M n) := by
       rw [V.linearIsometryEquiv_symm_apply_single, toLp_continuousMode]
-      congr 1
-      exact UnitAddTorus.isHilbertSum_mFourierModeLp_linearIsometryEquiv_apply f n
+      simpa using UnitAddTorus.isHilbertSum_mFourierModeLp_linearIsometryEquiv_apply f n
     simp_rw [he, U.symm_apply_apply] at h2
     rw [← h1.unique h2]
     exact ContinuousMap.coeFn_toLp volume (𝕜 := ℂ) (p := 2) u

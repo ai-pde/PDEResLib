@@ -31,7 +31,6 @@ theorem parabilinform_congr_on (P P' : ParabolicCoeffs d)
     (ha : ∀ i j, ∀ x ∈ Ω, P.a i j x = P'.a i j x) (hb : ∀ i, ∀ x ∈ Ω, P.b i x = P'.b i x)
     (hc : ∀ x ∈ Ω, P.c x = P'.c x) (u v : H1Zero volume Ω ℝ) :
     parabilinform P u v = parabilinform P' u v := by
-  unfold parabilinform
   refine integral_congr_ae ?_
   have hmem : ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))), x ∈ Ω :=
     ae_restrict_mem Ω.isOpen.measurableSet
@@ -45,24 +44,14 @@ theorem parabilinform_congr_on (P P' : ParabolicCoeffs d)
 theorem neg_le_drift_term {b p : Fin d → ℝ} {Mb A C w : ℝ} (hA : 0 ≤ A) (hC : 0 ≤ C)
     (hb : ∑ i, b i ^ 2 ≤ Mb ^ 2) (hMb : Mb ^ 2 ≤ 4 * A * C) :
     -(A * ∑ i, p i ^ 2 + C * (w * w)) ≤ (∑ i, b i * p i) * w := by
-  have hCS := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ b p
-  set Pp := ∑ i, p i ^ 2 with hPp_def
-  set Q := w * w with hQ_def
-  have hPp : 0 ≤ Pp := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
-  have hQ : 0 ≤ Q := mul_self_nonneg w
-  have h1 : ((∑ i, b i * p i) * w) ^ 2 ≤ 4 * A * C * Pp * Q := by
-    have hstep : (∑ i, b i * p i) ^ 2 ≤ Mb ^ 2 * Pp :=
-      hCS.trans (mul_le_mul_of_nonneg_right hb hPp)
-    have hstep2 : Mb ^ 2 * Pp ≤ 4 * A * C * Pp := mul_le_mul_of_nonneg_right hMb hPp
-    calc ((∑ i, b i * p i) * w) ^ 2 = (∑ i, b i * p i) ^ 2 * Q := by ring
-      _ ≤ (4 * A * C * Pp) * Q := mul_le_mul_of_nonneg_right (hstep.trans hstep2) hQ
-      _ = 4 * A * C * Pp * Q := by ring
-  have h2 : 4 * A * C * Pp * Q ≤ (A * Pp + C * Q) ^ 2 := by
-    nlinarith [sq_nonneg (A * Pp - C * Q)]
-  have h3 : |(∑ i, b i * p i) * w| ≤ |A * Pp + C * Q| := sq_le_sq.mp (h1.trans h2)
-  have hAC : 0 ≤ A * Pp + C * Q := by positivity
-  rw [abs_of_nonneg hAC] at h3
-  exact neg_le_of_abs_le h3
+  have hP : 0 ≤ ∑ i, p i ^ 2 := by positivity
+  refine neg_le_of_abs_le (abs_le_of_sq_le_sq ?_
+    (add_nonneg (mul_nonneg hA hP) (mul_nonneg hC (mul_self_nonneg w))))
+  calc ((∑ i, b i * p i) * w) ^ 2 = (∑ i, b i * p i) ^ 2 * (w * w) := by ring
+    _ ≤ (4 * A * C * ∑ i, p i ^ 2) * (w * w) := mul_le_mul_of_nonneg_right
+        ((Finset.sum_mul_sq_le_sq_mul_sq _ b p).trans
+          (mul_le_mul_of_nonneg_right (hb.trans hMb) hP)) (mul_self_nonneg w)
+    _ ≤ _ := by linarith [sq_nonneg (A * ∑ i, p i ^ 2 - C * (w * w))]
 
 /-- The drift term against Young's inequality, integrated: if `Σᵢ bᵢ² ≤ Mb²` a.e. on `Ω` and
 `Mb² ≤ 4AC` with `A, C ≥ 0`, then `−(A Σᵢ ‖∂ᵢu‖² + C ‖u‖²) ≤ ∫_Ω Σᵢ bᵢ ∂ᵢu u`. -/
@@ -98,8 +87,7 @@ theorem neg_le_integral_drift (P : ParabolicCoeffs d) {M Mb A C : ℝ} (hM : P.I
   filter_upwards [hb] with x hx
   have h := neg_le_drift_term (b := fun i ↦ P.b i x)
     (p := fun i ↦ u.val.partialDerivLp i le_rfl x) (w := u.val x) hA hC hx hAC
-  rw [Finset.sum_mul] at h
-  exact h
+  simpa [Finset.sum_mul] using h
 
 /-- **Coercivity with drift and positive potential** (Poincaré-free). If `P` is bounded, uniformly
 elliptic (`θ`), with `Σᵢ bᵢ(x)² ≤ Mb²` and `c(x) ≥ c₀` for a.e. `x ∈ Ω`, and `Mb² < 4θc₀`, then
@@ -113,19 +101,15 @@ theorem bilinCLM_isCoercive_of_drift_potential (P : ParabolicCoeffs d) {M θ Mb 
     IsCoercive (bilinCLM (Ω := Ω) P hM) := by
   have hθ : 0 < θ := hell.1
   have hc₀ : 0 < c₀ := by
-    by_contra! h
     nlinarith [sq_nonneg Mb]
   -- the weight `s ∈ (0, 1)`, `s² = Mb² / (4 θ c₀)`, so that `Mb² = 4 (θ s) (c₀ s)`
   set s := √(Mb ^ 2 / (4 * θ * c₀)) with hs
-  have hs2 : s ^ 2 = Mb ^ 2 / (4 * θ * c₀) := Real.sq_sqrt (by positivity)
-  have hs0 : 0 ≤ s := Real.sqrt_nonneg _
   have hs1 : s < 1 := (Real.sqrt_lt' one_pos).2 (by rwa [one_pow, div_lt_one (by positivity)])
   have hMb2 : Mb ^ 2 = 4 * (θ * s) * (c₀ * s) := by
-    rw [show 4 * (θ * s) * (c₀ * s) = 4 * θ * c₀ * s ^ 2 by ring, hs2]
+    rw [show 4 * (θ * s) * (c₀ * s) = 4 * θ * c₀ * s ^ 2 by ring, Real.sq_sqrt (by positivity)]
     field_simp
   refine ⟨(1 - s) * min θ c₀, mul_pos (by linarith) (lt_min hθ hc₀), fun u ↦ ?_⟩
   set T := ∑ i, ‖u.val.partialDerivLp i le_rfl‖ ^ 2
-  have hT : 0 ≤ T := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   have hsplit : ‖u‖ ^ 2 = ‖u.val.toLp‖ ^ 2 + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
   calc (1 - s) * min θ c₀ * ‖u‖ * ‖u‖
       = (1 - s) * (min θ c₀ * ‖u.val.toLp‖ ^ 2 + min θ c₀ * T) := by

@@ -104,26 +104,12 @@ private theorem sum_enorm_prod_fourierSymbol_sq (ξ : E) (k : ℕ) :
     ∑ t : Fin k → Fin (Module.finrank ℝ E),
       ‖∏ i, (2 * π * Complex.I * ⟪ξ, stdOrthonormalBasis ℝ E (t i)⟫ : ℂ)‖ₑ ^ 2 =
         ENNReal.ofReal ((2 * π) ^ k) ^ 2 * ‖ξ‖ₑ ^ (2 * (k : ℝ)) := by
-  have h1 : ∀ t : Fin k → Fin (Module.finrank ℝ E),
-      ‖∏ i, (2 * π * Complex.I * ⟪ξ, stdOrthonormalBasis ℝ E (t i)⟫ : ℂ)‖ₑ ^ 2 =
-        ENNReal.ofReal (∏ i, (2 * π * ⟪ξ, stdOrthonormalBasis ℝ E (t i)⟫) ^ 2) := fun t ↦ by
-    rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), norm_prod, ← Finset.prod_pow]
-    congr 1
-    refine Finset.prod_congr rfl fun i _ ↦ ?_
-    rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Complex.norm_real,
-      Complex.norm_two, Real.norm_of_nonneg Real.pi_pos.le, mul_one, Real.norm_eq_abs, mul_pow,
-      sq_abs]
-    ring
-  simp_rw [h1]
-  rw [← ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ by positivity,
-    ← Fintype.prod_sum (fun (_ : Fin k) (l : Fin (Module.finrank ℝ E)) ↦
-      (2 * π * ⟪ξ, stdOrthonormalBasis ℝ E l⟫) ^ 2), sum_inner_sq, Finset.prod_const,
-    Finset.card_univ, Fintype.card_fin, ← ofReal_norm,
+  simp_rw [enorm_prod_fourierSymbol_sq]
+  rw [← ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ by positivity, sum_prod_inner_sq, ← ofReal_norm,
     ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by positivity),
     ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul (by positivity)]
-  congr 1
   rw [show (2 * (k : ℝ)) = ((2 * k : ℕ) : ℝ) by push_cast; ring, Real.rpow_natCast, ← pow_mul,
-    mul_pow, mul_comm 2 k, pow_mul]
+    mul_pow, mul_comm 2 k]
 
 /-- `⌊s⌋₊ + Int.fract s = s` for `s ≥ 0`. -/
 private theorem natFloor_add_fract {s : ℝ} (hs : 0 ≤ s) : (⌊s⌋₊ : ℝ) + Int.fract s = s := by
@@ -160,7 +146,7 @@ private theorem fourierConst_mul_ne_zero [NormedSpace ℝ E] [FiniteDimensional 
       ENNReal.ofReal ((2 * π) ^ ⌊s⌋₊) ≠ 0 :=
   mul_ne_zero (ENNReal.rpow_pos (fracFourierConst_pos Module.finrank_pos.ne' _)
       (fracFourierConst_ne_top _ (fract_mem_Ioo hσ).1 (fract_mem_Ioo hσ).2)).ne'
-    (by rw [ENNReal.ofReal_ne_zero_iff]; positivity)
+    (by positivity)
 
 end Aux
 
@@ -249,7 +235,6 @@ theorem homogeneousWspENorm_normed_convolution_le {G : Type*} [NormedAddCommGrou
   set k := ⌊s⌋₊
   set T := ((FrobeniusMultilinear.continuousLinearEquiv E G k).symm :
     (E [×k]→L[ℝ] G) ≃L[ℝ] FrobeniusMultilinear E G k)
-  have hT : ∀ A, T A = toFrobenius A := fun A ↦ rfl
   have hsm : ContDiff ℝ ∞ (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) :=
     (φ.hasCompactSupport_normed (μ := μ)).contDiff_convolution_left _ φ.contDiff_normed hg
   have hloc : LocallyIntegrable (D k) μ := by
@@ -265,11 +250,8 @@ theorem homogeneousWspENorm_normed_convolution_le {G : Type*} [NormedAddCommGrou
     (μ := μ) (Ω := ⊤)).homogeneousWspENorm_eq hσ, hD.homogeneousWspENorm_eq hσ, Opens.coe_top]
   have heq : (fun x ↦ toFrobenius (iteratedFDeriv ℝ k
       (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) x)) =
-      φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] fun x ↦ toFrobenius (D k x) := by
-    funext x
-    rw [hD.iteratedFDeriv_normed_convolution φ le_rfl (by simp), convolution_def,
-      convolution_def, ← hT, ← T.integral_comp_comm]
-    congr 1
+      φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] fun x ↦ toFrobenius (D k x) :=
+    hD.comp_iteratedFDeriv_normed_convolution φ T
   rw [heq]
   refine fracDiffENorm_normed_convolution_le φ hp hp' (fun x ↦ ?_) _
   obtain ⟨t, ht, hi⟩ := hloc x

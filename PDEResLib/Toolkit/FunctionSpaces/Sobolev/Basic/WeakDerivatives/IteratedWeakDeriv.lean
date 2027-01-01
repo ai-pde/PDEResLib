@@ -75,8 +75,7 @@ theorem testFunction_iteratedLineDerivOp_tail_lineDerivOp {n : ℕ} (s : Fin (n 
     funext i
     refine Fin.lastCases ?_ (fun i ↦ ?_) i
     · simp
-    · simp only [Fin.snoc_castSucc, Function.comp_apply, Fin.tail]
-      rw [finRotate_apply, Fin.coeSucc_eq_succ]
+    · simp [Fin.snoc_castSucc, Function.comp_apply, Fin.tail]
   rw [e, iteratedFDeriv_comp_perm_of_contDiff (φ.contDiff.contDiffAt.of_le (mod_cast le_top))]
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]

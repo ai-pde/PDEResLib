@@ -126,8 +126,7 @@ end Linear
 theorem map_restrict_le_one_smul {X : Type*} [MeasurableSpace X] {μ : Measure X}
     {A : Set X} {Φ : X → X} (hΦ : MeasurePreserving Φ μ μ) :
     (μ.restrict A).map Φ ≤ (1 : ℝ≥0∞) • μ := by
-  rw [one_smul]
-  exact (Measure.map_mono Measure.restrict_le_self hΦ.measurable).trans_eq hΦ.map_eq
+  simpa using (Measure.map_mono Measure.restrict_le_self hΦ.measurable).trans_eq hΦ.map_eq
 
 section Chart
 
@@ -176,7 +175,6 @@ theorem GraphChart.mapsTo_shearAlong_symm :
       (Ω ⊓ c.openCylinder : Opens E) := fun z hz ↦ by
   obtain ⟨⟨h₁, h₂⟩, h₃⟩ := hz
   rw [Pi.zero_apply, sub_zero] at h₂
-  have h₃ : 0 < c.ℓ z := h₃
   have hℓ := apply_shearAlong_symm c.ℓ c.hv (g := c.g) (c := 0) z
   rw [sub_zero] at hℓ
   have hcyl : (shearAlong c.ℓ c.hv c.g 0).symm z ∈ c.cylinder c.r c.h := by
@@ -185,7 +183,7 @@ theorem GraphChart.mapsTo_shearAlong_symm :
     · rwa [hℓ, kerProjAlong_shearAlong_symm, add_sub_cancel_right]
   refine ⟨c.supergraph_subset ⟨hcyl, ?_⟩, hcyl⟩
   rw [hℓ, kerProjAlong_shearAlong_symm]
-  linarith
+  exact lt_add_of_pos_left _ h₃
 
 /-- A vertical scaling with factor at most `1` preserves the flat cylinder. -/
 theorem GraphChart.mapsTo_flatScale {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) :
@@ -337,7 +335,7 @@ private theorem eLpNorm_babichPieceMap_le (A : GraphAtlas R (Ω : Set E)) (k : �
     have e : A.foldDomain none = (Ω : Set E) := Ω.isOpen.interior_eq
     rw [e]
     exact ⟨hf, le_mul_of_one_le_left bot_le
-      (by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal (one_le_babichConst k))⟩
+      (ENNReal.ofReal_le_ofReal (one_le_babichConst k))⟩
   | some i =>
     have e : A.foldDomain (some i) = ((A.chart i).openCylinder : Set E) :=
       congrArg (fun U : Opens E ↦ (U : Set E)) (A.foldDomainOpens_some i)
@@ -374,8 +372,7 @@ theorem GraphAtlas.babichExtension_ae_eq (A : GraphAtlas R (Ω : Set E)) (k : �
   rw [eLpNorm_congr_ae h0, eLpNorm_zero, mul_zero, nonpos_iff_eq_zero,
     eLpNorm_eq_zero_iff one_ne_zero, map_sub] at h₂
   filter_upwards [h₂] with x hx
-  rw [Pi.sub_apply, Pi.zero_apply, sub_eq_zero] at hx
-  exact hx
+  simpa [Pi.sub_apply, Pi.zero_apply, sub_eq_zero] using hx
 
 variable [CompleteSpace F]
 
@@ -432,9 +429,8 @@ theorem exists_extension_eq_zero_of_notMem_compact (hb : IsBounded (Ω : Set E))
   · obtain ⟨hm, hle⟩ := hBb p hp f hf
     have hm' := hχ.continuous.aestronglyMeasurable.smul hm
     refine ⟨hm', (eLpNorm_mono hm' fun x ↦ ?_).trans hle⟩
-    change ‖χ x • B f x‖ ≤ _
-    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (hχI x).1]
-    exact mul_le_of_le_one_left (norm_nonneg _) (hχI x).2
+    simpa [norm_smul, Real.norm_eq_abs, abs_of_nonneg (hχI x).1] using
+      mul_le_of_le_one_left (norm_nonneg _) (hχI x).2
 
 /-- **Extension of `W^{k,p}` from bounded `C^k` domains**, function form. For `k : ℕ`, a bounded
 open `Ω` with `C^k` boundary and an open `V ⊇ closure Ω`, there are a linear operator

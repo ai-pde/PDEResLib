@@ -62,21 +62,12 @@ lemma parabolic_perturbation_ineq_of_slice_regularity
         - α * Δ (fun x' ↦ v x' t) x ≤ -2 * (n : ℝ) * α * ε := by
   intro x t hxt
   subst hv_def
-  have h_v_t : derivWithin (fun t' ↦ u x t' + ε * ‖x‖ ^ 2) (Set.Iic T) t
-      = derivWithin (fun t' ↦ u x t') (Set.Iic T) t :=
-    derivWithin_add_const (ε * ‖x‖ ^ 2)
-  have hc_norm : ContDiffAt ℝ 2 (fun x' ↦ ε * ‖x'‖ ^ 2) x :=
-    contDiffAt_const.mul (ContDiffAt.norm_sq ℝ contDiffAt_id)
   have h_v_lapl : Δ (fun x' ↦ u x' t + ε * ‖x'‖ ^ 2) x
-      = Δ (fun x' ↦ u x' t) x + 2 * (n : ℝ) * ε := by
-    exact ((h_space x t hxt).laplacian_add hc_norm).trans (by rw [laplacian_norm_sq_smul])
-  have h_sub := h_pde x t hxt
-  calc derivWithin (fun t' ↦ u x t' + ε * ‖x‖ ^ 2) (Set.Iic T) t
-        - α * Δ (fun x' ↦ u x' t + ε * ‖x'‖ ^ 2) x
-      = derivWithin (fun t' ↦ u x t') (Set.Iic T) t
-        - α * Δ (fun x' ↦ u x' t) x - 2 * (n : ℝ) * α * ε := by
-        rw [h_v_t, h_v_lapl]; ring
-    _ ≤ -2 * (n : ℝ) * α * ε := by linarith
+      = Δ (fun x' ↦ u x' t) x + 2 * (n : ℝ) * ε :=
+    ((h_space x t hxt).laplacian_add (contDiffAt_const.mul (contDiffAt_id.norm_sq ℝ))).trans
+      (by simp only [id_eq, laplacian_norm_sq_smul])
+  rw [derivWithin_add_const, h_v_lapl]
+  linarith [h_pde x t hxt]
 
 /-- No maximizer in the cylinder `Ω × (0, T]` for functions satisfying the strict differential
 inequality `∂ₜ v - α Δ v < 0`. -/
@@ -219,7 +210,6 @@ theorem heat_equation_min_principle_of_slice_regularity
       (fun p : E n × ℝ ↦ -u p.1 p.2) '' A = -((fun p : E n × ℝ ↦ u p.1 p.2) '' A) := by
     intro A
     ext y
-    simp only [Set.mem_image, Set.mem_neg]
     constructor
     · rintro ⟨p, hp, rfl⟩; exact ⟨p, hp, by ring⟩
     · rintro ⟨p, hp, hy⟩; exact ⟨p, hp, by linarith⟩
@@ -242,7 +232,6 @@ theorem slice_regularity_of_contDiffOn {n : ℕ} {Ω : Set (E n)} (hΩ_open : Is
   · have h1 : ContDiffOn ℝ 2 (fun t' ↦ u x t') (Set.Ioc 0 T) :=
       h_smooth.comp (contDiff_const.prodMk contDiff_id).contDiffOn fun s hs ↦ ⟨hxt.1, hs⟩
     refine ((h1.differentiableOn two_ne_zero) t hxt.2).mono_of_mem_nhdsWithin ?_
-    rw [← Set.Ioi_inter_Iic]
     exact inter_mem (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hxt.2.1)) self_mem_nhdsWithin
 
 /-- **Weak maximum principle for subsolutions of the heat equation** on an

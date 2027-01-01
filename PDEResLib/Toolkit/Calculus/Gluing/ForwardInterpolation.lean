@@ -183,8 +183,7 @@ theorem decay_iteratedFDeriv_apply_of_forward {g : ℕ → ℝ × E → V}
       deriv_line_iteratedFDeriv (hg n) k l p d
     have hD2 : deriv (deriv f) =
         fun t ↦ iteratedFDeriv ℝ (k + 2) (g n) (p + t • d) (Fin.cons d (Fin.cons d l)) := by
-      rw [hD1]
-      exact deriv_line_iteratedFDeriv (hg n) (k + 1) _ p d
+      simpa [hD1] using deriv_line_iteratedFDeriv (hg n) (k + 1) _ p d
     have hρn : 0 < ρ ^ n := pow_pos hρ n
     have hcn : 0 < c' * ρ ^ n := mul_pos hc' hρn
     have hcM : c' * ρ ^ n ≤ M' :=
@@ -229,7 +228,6 @@ theorem norm_le_sum_basis_jg {ι : Type*} [Fintype ι] [FiniteDimensional ℝ G]
   set K := basisConst b
   have hK : ∀ i x, ‖b.coord i x‖ ≤ K * ‖x‖ := fun i x ↦ by
     have h1 := (LinearMap.toContinuousLinearMap (b.coord i)).le_opNorm x
-    rw [LinearMap.coe_toContinuousLinearMap'] at h1
     refine h1.trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
     exact Finset.single_le_sum (f := fun i ↦ ‖LinearMap.toContinuousLinearMap (b.coord i)‖)
       (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ i)

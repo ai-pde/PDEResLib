@@ -102,8 +102,7 @@ theorem laplacian_fderiv_eq_zero {O : Set E} (hO : IsOpen O) {u : E → ℝ}
   have hev : Δ u =ᶠ[𝓝 x] fun _ ↦ (0 : ℝ) := by
     filter_upwards [hO.mem_nhds hx] with y hy
     exact hharm y hy
-  rw [hev.fderiv_eq, fderiv_const_apply]
-  rfl
+  simp [hev.fderiv_eq, fderiv_const_apply]
 
 /-- Unnormalised mean value property: `∫_{B(c,r)} u = |B(c,r)| u(c)`. -/
 theorem integral_ball_eq_of_harmonic {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ} (hr : 0 < r)
@@ -133,7 +132,6 @@ theorem fderiv_apply_bound_sup {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ} (hr
     (hB : closedBall c r ⊆ O) {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O)
     (hharm : ∀ x ∈ O, Δ u x = 0) {M : ℝ} (hM : ∀ x ∈ closedBall c r, |u x| ≤ M) (w : E) :
     |fderiv ℝ u c w| ≤ (finrank ℝ E / r) * M * ‖w‖ := by
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM c (mem_closedBall_self hr.le))
   have hvol := measureReal_ball_pos c hr
   have hVS := finrank_mul_measureReal_ball c hr
   set σ := (μHE[finrank ℝ E - 1] : Measure E).real (sphere c r) with hσ_def
@@ -149,8 +147,8 @@ theorem fderiv_apply_bound_sup {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ} (hr
       fun x hx ↦ ?_
     rw [Real.norm_eq_abs, abs_mul]
     refine mul_le_mul ?_ (hM x (sphere_subset_closedBall hx)) (abs_nonneg _) (norm_nonneg _)
-    calc |⟪w, r⁻¹ • (x - c)⟫| ≤ ‖w‖ * ‖r⁻¹ • (x - c)‖ := abs_real_inner_le_norm _ _
-      _ = ‖w‖ := by rw [← one_div, norm_normal_sphere hr hx, mul_one]
+    exact (abs_real_inner_le_norm _ _).trans_eq
+      (by rw [← one_div, norm_normal_sphere hr hx, mul_one])
   rw [fderiv_apply_mean_value_ball hO hr hB hu hharm w, setAverage_eq, smul_eq_mul, hdiv, abs_mul,
     abs_of_pos (inv_pos.2 hvol)]
   rw [Real.norm_eq_abs] at hbound
@@ -172,8 +170,7 @@ theorem norm_gradient_le_sup {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ} (hr :
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM c (mem_closedBall_self hr.le))
   rw [norm_gradient_eq_norm_fderiv]
   refine ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg (by positivity) hM0) fun w ↦ ?_
-  rw [Real.norm_eq_abs]
-  exact fderiv_apply_bound_sup hO hr hB hu hharm hM w
+  simpa using fderiv_apply_bound_sup hO hr hB hu hharm hM w
 
 /-- **Interior gradient estimate, `L¹` form** (Evans §2.2, Theorem 7, `k = 1`): for `u ∈ C²(O)`
 harmonic on `O ⊇ B̄(c, r)`, `‖∇u(c)‖ ≤ (2^{n+1} n / (α r^{n+1})) ∫_{B(c,r)} |u|`, where
@@ -202,11 +199,8 @@ theorem norm_gradient_le_integral {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ} 
     rw [measureReal_ball_eq_mul x hr2, ← hn, ← hα_def] at hmv
     rw [show u x = (1 / ((r / 2) ^ n * α)) * ∫ y in ball x (r / 2), u y by
       rw [hmv]; field_simp, abs_mul, abs_of_pos (by positivity)]
-    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    calc |∫ y in ball x (r / 2), u y| ≤ ∫ y in ball x (r / 2), |u y| :=
-          abs_integral_le_integral_abs
-      _ ≤ I := setIntegral_mono_set hint (ae_of_all _ fun y ↦ abs_nonneg _)
-        (Filter.Eventually.of_forall hsub)
+    exact mul_le_mul_of_nonneg_left (abs_integral_le_integral_abs.trans (setIntegral_mono_set hint
+      (ae_of_all _ fun y ↦ abs_nonneg _) (.of_forall hsub))) (by positivity)
   refine (norm_gradient_le_sup hO hr2 hB2 hu hharm hM).trans (le_of_eq ?_)
   rw [div_pow]
   field_simp
@@ -232,19 +226,14 @@ theorem le_of_mean_value_of_ball_subset {u : E → ℝ} {c x : E} {R ρ : ℝ} (
     (hint : IntegrableOn u (ball c R)) (hx : u x = ⨍ y in ball x ρ, u y)
     (hc : u c = ⨍ y in ball c R, u y) :
     u x ≤ (R / ρ) ^ finrank ℝ E * u c := by
-  set α := (volume : Measure E).real (ball 0 1)
-  have hα : 0 < α := measureReal_ball_pos 0 one_pos
   have hmono : ∫ y in ball x ρ, u y ≤ ∫ y in ball c R, u y :=
     setIntegral_mono_set hint (ae_restrict_of_forall_mem isOpen_ball.measurableSet hu0)
       (Filter.Eventually.of_forall hsub)
   rw [hx, hc, setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul, measureReal_ball_eq_mul x hρ,
     measureReal_ball_eq_mul c hR]
-  calc (ρ ^ finrank ℝ E * α)⁻¹ * ∫ y in ball x ρ, u y
-      ≤ (ρ ^ finrank ℝ E * α)⁻¹ * ∫ y in ball c R, u y :=
-        mul_le_mul_of_nonneg_left hmono (by positivity)
-    _ = (R / ρ) ^ finrank ℝ E * ((R ^ finrank ℝ E * α)⁻¹ * ∫ y in ball c R, u y) := by
-        rw [div_pow]
-        field_simp
+  refine (mul_le_mul_of_nonneg_left hmono (by positivity)).trans_eq ?_
+  rw [div_pow]
+  field_simp
 
 /-- **Harnack inequality on the half ball** for a nonnegative function `u` with the mean value
 property on all balls `B(y, ρ) ⊆ B(c, R)`: `u(x) ≤ 2ⁿ u(c)` for `x ∈ B(c, R/2)`. -/
@@ -306,13 +295,8 @@ theorem integral_mul_radial_eq_center [Nontrivial E] {R : ℝ} {u : E → ℝ}
     by_cases hxs : x ∈ tsupport (fun y : E ↦ f₀ ‖y‖)
     · exact ((hu.continuousOn.mul hf.continuousOn).continuousAt
         (isOpen_ball.mem_nhds (hsupp hxs))).continuousWithinAt
-    · have hnhds : ∀ᶠ y in 𝓝 x, (0 : ℝ) = u y * f₀ ‖y‖ := by
-        filter_upwards [(isClosed_tsupport _).isOpen_compl.mem_nhds hxs] with y hy
-        have h0 := image_eq_zero_of_notMem_tsupport (f := fun y : E ↦ f₀ ‖y‖) hy
-        beta_reduce at h0
-        rw [h0, mul_zero]
-      exact ((continuousAt_const : ContinuousAt (fun _ : E ↦ (0 : ℝ)) x).congr
-        hnhds).continuousWithinAt
+    · exact (continuousAt_const.congr ((notMem_tsupport_iff_eventuallyEq.1 hxs).mono
+        fun y hy ↦ (mul_eq_zero_of_right (u y) hy).symm)).continuousWithinAt
   rw [setIntegral_ball_eq_integral_Ioo_integral_sphere 0 (f := fun y ↦ u y * f₀ ‖y‖)
       (integrableOn_ball_of_continuousOn hg),
     setIntegral_ball_eq_integral_Ioo_integral_sphere 0 (f := fun y ↦ f₀ ‖y‖)
@@ -348,8 +332,7 @@ theorem integral_radialKernel_mul_of_harmonic {O : Set E} (hO : IsOpen O) {w : E
     mean_value_sphere hO ((closedBall_subset_closedBall hρδ.le).trans hxO) hw hharm hρ
   have h1 := hball (fun _ ↦ 1)
   simp only [mul_one] at h1
-  rw [hball w, h1, integral_sub_left_eq_self (radialKernel (E := E) δ hδ) volume x] at h
-  exact h
+  simpa [hball w, h1, integral_sub_left_eq_self (radialKernel (E := E) δ hδ) volume x] using h
 
 /-! ### Dimension one -/
 
@@ -377,11 +360,8 @@ theorem exists_affine_on_ball_of_finrank_eq_one (hE : finrank ℝ E = 1) {O : Se
   have hWS : ContDiffOn ℝ 2 W S := hw.comp A.symm.contDiff.contDiffOn hSO
   have hW1 : ContDiffOn ℝ 1 (deriv W) S := hWS.deriv_of_isOpen hSo (by norm_num)
   have hW2 : S.EqOn (deriv (deriv W)) 0 := fun s hs ↦ by
-    have h : Δ W s = 0 := by
-      rw [hW, laplacian_comp_linearIsometryEquiv]
-      exact hharm _ (hSO s hs)
-    rw [laplacian_eq_iteratedDeriv_real, iteratedDeriv_succ, iteratedDeriv_one] at h
-    exact h
+    have h : Δ W s = 0 := by simpa [hW, laplacian_comp_linearIsometryEquiv] using hharm _ (hSO s hs)
+    simpa [laplacian_eq_iteratedDeriv_real, iteratedDeriv_succ, iteratedDeriv_one] using h
   obtain ⟨b, hb⟩ := hSo.exists_is_const_of_deriv_eq_zero hSc (hW1.differentiableOn one_ne_zero)
     hW2
   obtain ⟨a, ha⟩ := hSo.exists_eq_add_of_deriv_eq hSc (hWS.differentiableOn two_ne_zero)

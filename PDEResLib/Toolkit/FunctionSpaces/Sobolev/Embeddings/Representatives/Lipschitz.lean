@@ -48,7 +48,6 @@ theorem norm_normed_convolution_le_of_ae_le {G : Type*} [NormedAddCommGroup G] [
     ‖(φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) x‖ ≤ L := by
   have hae : ∀ᵐ t ∂μ, ‖g (x - t)‖ ≤ L :=
     (Measure.measurePreserving_sub_left μ x).quasiMeasurePreserving.ae hg
-  rw [convolution_def]
   calc ‖∫ t, (ContinuousLinearMap.lsmul ℝ ℝ) (φ.normed μ t) (g (x - t)) ∂μ‖
       ≤ ∫ t, φ.normed μ t * L ∂μ := by
         refine norm_integral_le_of_norm_le (φ.integrable_normed.mul_const L) ?_

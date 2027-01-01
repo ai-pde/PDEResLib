@@ -48,8 +48,7 @@ theorem exists_subseq_tendstoUniformly {X : Type*} [MetricSpace X] [CompactSpace
       rintro ⟨_, n, rfl⟩
       exact hz n
   obtain ⟨g, -, φ, hφ, hlim⟩ := hA.tendsto_subseq fun n ↦ subset_closure (mem_range_self n)
-  refine ⟨φ, hφ, g, g.continuous, ?_⟩
-  exact BoundedContinuousFunction.tendsto_iff_tendstoUniformly.mp hlim
+  exact ⟨φ, hφ, g, g.continuous, BoundedContinuousFunction.tendsto_iff_tendstoUniformly.mp hlim⟩
 
 /-- **Arzelà–Ascoli, locally uniform version**: if the functions `uₙ` are continuous on the open
 set `Ω` of a locally compact metric space, pointwise bounded on `Ω` and equicontinuous at every
@@ -102,8 +101,7 @@ theorem exists_subseq_tendstoLocallyUniformlyOn {X : Type*} [MetricSpace X]
   have hloc : TendstoLocallyUniformlyOn (fun k ↦ u (φ k)) v atTop Ω := by
     rw [tendstoLocallyUniformlyOn_iff_tendstoLocallyUniformly_comp_coe, hv]
     exact ContinuousMap.tendsto_iff_tendstoLocallyUniformly.1 hlim
-  refine ⟨φ, hφ, v, hloc, ?_⟩
-  exact hloc.continuousOn (Eventually.of_forall fun k ↦ hcont (φ k)).frequently
+  exact ⟨φ, hφ, v, hloc, hloc.continuousOn (Eventually.of_forall fun k ↦ hcont (φ k)).frequently⟩
 
 /-- **Arzelà–Ascoli from local equi-Lipschitz bounds**: if the functions `uₙ` are continuous on
 the open set `Ω`, pointwise bounded on `Ω`, and around every `x ∈ Ω` satisfy a common Lipschitz
@@ -120,17 +118,12 @@ theorem exists_subseq_tendstoLocallyUniformlyOn_of_locally_lipschitz {X : Type*}
   rw [Metric.equicontinuousAt_iff_right]
   intro ε hε
   obtain ⟨ρ, hρ, L, hL, hLip⟩ := hlip x hx
-  have hδ : 0 < min ρ (ε / (L + 1)) := lt_min hρ (by positivity)
   rw [Metric.eventually_nhds_iff]
-  refine ⟨min ρ (ε / (L + 1)), hδ, fun z hz n ↦ ?_⟩
+  refine ⟨min ρ (ε / (L + 1)), lt_min hρ (by positivity), fun z hz n ↦ ?_⟩
   have h1 := hLip n z (hz.trans_le (min_le_left _ _))
   have h2 : dist z x < ε / (L + 1) := hz.trans_le (min_le_right _ _)
-  have h4 : L / (L + 1) < 1 := (div_lt_one (by positivity)).mpr (by linarith)
+  rw [lt_div_iff₀ (by positivity)] at h2
   rw [Real.dist_eq, abs_sub_comm]
-  calc |u n z - u n x| ≤ L * dist z x := h1
-    _ ≤ L * (ε / (L + 1)) := mul_le_mul_of_nonneg_left h2.le hL
-    _ = ε * (L / (L + 1)) := by ring
-    _ < ε * 1 := mul_lt_mul_of_pos_left h4 hε
-    _ = ε := mul_one ε
+  linarith [dist_nonneg (x := z) (y := x)]
 
 end ArzelaAscoliSeq

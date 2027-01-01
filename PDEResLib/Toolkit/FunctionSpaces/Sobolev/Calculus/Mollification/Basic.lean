@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.Calculus.Cutoffs.SmoothCutoffGlobalExtension
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkp
 import PDEResLib.Toolkit.MeasureTheory.Convolution.Mollifier
 
@@ -87,8 +88,7 @@ theorem HasWeakLineDeriv.convolution_fderiv_apply_eq {f g : E → F} {v : E}
       ((hk.differentiable (by simp)).differentiableAt.hasFDerivAt).comp y
         ((hasFDerivAt_id y).const_sub x)
     change fderiv ℝ (fun y ↦ k (x - y)) y v = _
-    rw [this.fderiv]
-    simp
+    simp [this.fderiv]
   have h1 := h.integral_fderiv_smul_eq ψ
   simp only [hd, neg_smul, integral_neg, neg_inj] at h1
   rw [convolution_eq_swap, convolution_eq_swap]
@@ -198,6 +198,19 @@ theorem HasWeakFTaylorSeriesUpTo.iteratedFDeriv_normed_convolution {n j : ℕ} {
       (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] D j) x :=
   h.iteratedFDeriv_convolution_eq φ.contDiff_normed (support_normed_subset_closedBall φ)
     φ.rOut_pos.le hj x hx
+
+/-- **Iterated weak differentials commute with mollification**, after composition with a linear
+equivalence `T` of the multilinear maps (e.g. to the Frobenius norm):
+`T (D^n (φ.normed μ ⋆ f)) = φ.normed μ ⋆ (T ∘ D n)` on `E`. -/
+theorem HasWeakFTaylorSeriesUpTo.comp_iteratedFDeriv_normed_convolution {n : ℕ} {f : E → F}
+    {D : (j : ℕ) → E → E [×j]→L[ℝ] F} (h : HasWeakFTaylorSeriesUpTo μ ⊤ n f D) {G : Type*}
+    [NormedAddCommGroup G] [NormedSpace ℝ G] (T : (E [×n]→L[ℝ] F) ≃L[ℝ] G) :
+    (fun x ↦ T (iteratedFDeriv ℝ n (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x)) =
+      φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] fun x ↦ T (D n x) := by
+  funext x
+  rw [h.iteratedFDeriv_normed_convolution φ le_rfl (by simp), convolution_def, convolution_def,
+    ← T.integral_comp_comm]
+  simp
 
 /-- **Derivatives of mollified Sobolev functions**: for `f ∈ W^{n,p}(Ω)` and `j ≤ n`,
 `D^j (φ.normed μ ⋆ f) = φ.normed μ ⋆ D^j f` on `Ω_ε` (`D^j f` the weak differential). -/
@@ -356,24 +369,13 @@ end Sobolev
 
 section Cutoff
 
-open scoped Manifold
-
 /-- **Smooth cutoff functions**: for a compact set `K` inside an open set `U` there is a smooth,
 compactly supported `χ` with values in `[0, 1]`, `tsupport χ ⊆ U` and `χ = 1` on `K`. -/
 theorem exists_contDiff_eqOn_one_tsupport_subset_mem_Icc {K U : Set E} (hK : IsCompact K)
     (hU : IsOpen U) (hKU : K ⊆ U) :
     ∃ χ : E → ℝ, ContDiff ℝ ∞ χ ∧ HasCompactSupport χ ∧ tsupport χ ⊆ U ∧ EqOn χ 1 K ∧
-      ∀ x, χ x ∈ Icc (0 : ℝ) 1 := by
-  obtain ⟨δ, hδ, hsub⟩ := hK.exists_cthickening_subset_open hU hKU
-  have hKi : K ⊆ interior (cthickening δ K) := (self_subset_thickening hδ K).trans
-    (isOpen_thickening.subset_interior_iff.2 (thickening_subset_cthickening δ K))
-  obtain ⟨χ, h1, h0, hI⟩ := exists_contMDiffMap_one_nhds_of_subset_interior 𝓘(ℝ, E)
-    hK.isClosed hKi (n := ⊤)
-  have hs : support χ ⊆ cthickening δ K := fun x hx ↦ by_contra fun h ↦ hx (h0 x h)
-  refine ⟨χ, contMDiff_iff_contDiff.1 χ.contMDiff, ?_, ?_, fun x hx ↦ h1.self_of_nhdsSet x hx,
-    hI⟩
-  · exact HasCompactSupport.intro hK.cthickening fun x hx ↦ h0 x hx
-  · exact (closure_minimal hs isClosed_cthickening).trans hsub
+      ∀ x, χ x ∈ Icc (0 : ℝ) 1 :=
+  exists_smooth_cutoff hK hU hKU
 
 /-- **Smooth Urysohn functions**: for a compact set `K` inside an open set `U` there is a smooth,
 compactly supported `χ` with `tsupport χ ⊆ U` and `χ = 1` on `K`. -/
@@ -427,8 +429,7 @@ theorem exists_seq_testFunction_tendstoUniformly {Ω : Opens E} {g : E → F} (h
     rintro _ ⟨a, ha, b, hb, rfl⟩
     rw [ContDiffBump.support_normed_eq, mem_ball, dist_zero_right] at ha
     refine mem_cthickening_of_dist_le _ b _ _ (subset_tsupport g hb) ?_
-    rw [dist_eq_norm, add_sub_cancel_right]
-    exact (ha.trans (hN _ (Nat.le_add_left N n))).le
+    simpa using (ha.trans (hN _ (Nat.le_add_left N n))).le
   have hD (n : ℕ) : fderiv ℝ ((ρ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) =
       (ρ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] fderiv ℝ g := funext fun x ↦
     (hgc.hasFDerivAt_convolution_right _ (ρ n).continuous_normed.locallyIntegrable hg x).fderiv

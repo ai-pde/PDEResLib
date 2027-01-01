@@ -69,9 +69,8 @@ theorem pow_mul_norm_fourier_le (m : 𝓢(V, ℂ)) (x : V) :
   have h := Real.pow_mul_norm_iteratedFDeriv_fourier_le (m.smooth ⊤)
     (fun k n _ _ ↦ integrable_pow_mul_iteratedFDeriv volume m k n) (k := 0)
     (n := Module.finrank ℝ V + 1) le_top le_top x
-  rw [Finset.sum_product, Finset.sum_range_one] at h
-  simp only [norm_iteratedFDeriv_zero, pow_zero, one_mul, Nat.cast_zero, mul_zero, zero_add] at h
-  exact h
+  simpa only [Finset.sum_product, Finset.sum_range_one, norm_iteratedFDeriv_zero, pow_zero,
+    one_mul, Nat.cast_zero, mul_zero, zero_add, derivSum] using h
 
 /-- `(1 + r)^m ≤ 2^m (1 + r^m)` for `r ≥ 0`. -/
 theorem one_add_pow_le_two_pow_mul {r : ℝ} (hr : 0 ≤ r) (m : ℕ) :
@@ -127,9 +126,7 @@ theorem norm_fourier_le_weight (m : 𝓢(V, ℂ)) (x : V) :
 theorem norm_fourierInv_le_weight (m : 𝓢(V, ℂ)) (x : V) :
     ‖𝓕⁻ (m : V → ℂ) x‖ ≤
       weightConst V * derivSum m * (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) + 1)) := by
-  rw [Real.fourierInv_eq_fourier_neg]
-  have h := norm_fourier_le_weight m (-x)
-  rwa [norm_neg] at h
+  simpa only [Real.fourierInv_eq_fourier_neg, norm_neg] using norm_fourier_le_weight m (-x)
 
 /-! ### Integration of the weight -/
 
@@ -166,27 +163,19 @@ theorem kernelConst_nonneg : 0 ≤ kernelConst V :=
 /-- **Compact multiplier kernel estimate**: `‖𝓕 m‖_{L¹} ≤ C_d Σ_{j ≤ d+1} ‖D^j m‖_{L¹}`. -/
 theorem eLpNorm_fourier_one_le (m : 𝓢(V, ℂ)) :
     eLpNorm (𝓕 (m : V → ℂ)) 1 volume ≤ ENNReal.ofReal (kernelConst V * derivSum m) := by
-  refine (eLpNorm_one_le_of_norm_le_weight
-    (𝓕 m : 𝓢(V, ℂ)).continuous.aestronglyMeasurable
-    (mul_nonneg (weightConst_pos (V := V)).le (derivSum_nonneg m))
-    (norm_fourier_le_weight m)).trans (le_of_eq ?_)
-  congr 1
-  unfold kernelConst
-  ring
+  rw [kernelConst, mul_right_comm]
+  exact eLpNorm_one_le_of_norm_le_weight (𝓕 m : 𝓢(V, ℂ)).continuous.aestronglyMeasurable
+    (mul_nonneg (weightConst_pos (V := V)).le (derivSum_nonneg m)) (norm_fourier_le_weight m)
 
 /-- **Compact multiplier kernel estimate, inverse transform**:
 `‖𝓕⁻ m‖_{L¹} ≤ C_d Σ_{j ≤ d+1} ‖D^j m‖_{L¹}`. -/
 theorem eLpNorm_fourierInv_one_le (m : 𝓢(V, ℂ)) :
     eLpNorm (𝓕⁻ (m : V → ℂ)) 1 volume ≤ ENNReal.ofReal (kernelConst V * derivSum m) := by
-  have hm : AEStronglyMeasurable (𝓕⁻ (m : V → ℂ)) volume := by
-    rw [← SchwartzMap.fourierInv_coe]
-    exact (𝓕⁻ m : 𝓢(V, ℂ)).continuous.aestronglyMeasurable
-  refine (eLpNorm_one_le_of_norm_le_weight hm
-    (mul_nonneg (weightConst_pos (V := V)).le (derivSum_nonneg m))
-    (norm_fourierInv_le_weight m)).trans (le_of_eq ?_)
-  congr 1
-  unfold kernelConst
-  ring
+  have hm := (𝓕⁻ m : 𝓢(V, ℂ)).continuous.aestronglyMeasurable (μ := volume)
+  rw [SchwartzMap.fourierInv_coe] at hm
+  rw [kernelConst, mul_right_comm]
+  exact eLpNorm_one_le_of_norm_le_weight hm
+    (mul_nonneg (weightConst_pos (V := V)).le (derivSum_nonneg m)) (norm_fourierInv_le_weight m)
 
 end FourierL1Kernel
 

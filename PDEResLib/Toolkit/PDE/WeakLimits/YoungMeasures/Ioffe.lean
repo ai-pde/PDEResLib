@@ -106,10 +106,6 @@ theorem lintegral_le_liminf_of_convex [NormedAddCommGroup U] [NormedSpace ℝ U]
     (hc : ∀ x, Continuous fun q : U × V ↦ G x q.1 q.2) (hG : ∀ x a, ConvexOn ℝ univ (G x a)) :
     ∫⁻ x, ENNReal.ofReal (G x (u₀ x) (v₀ x)) ∂μ ≤
       liminf (fun n ↦ ∫⁻ x, ENNReal.ofReal (G x (u n x) (v n x)) ∂μ) atTop := by
-  have : CompleteSpace U := FiniteDimensional.completeSpace ℝ U
-  have : ProperSpace U := FiniteDimensional.proper ℝ U
-  have : CompleteSpace V := FiniteDimensional.completeSpace ℝ V
-  have : ProperSpace V := FiniteDimensional.proper ℝ V
   -- a subsequence along which the integrals converge and the pairs generate a Young measure
   obtain ⟨ns, hL, hns⟩ := exists_seq_tendsto_liminf (f := atTop)
     (u := fun n ↦ ∫⁻ x, ENNReal.ofReal (G x (u n x) (v n x)) ∂μ)

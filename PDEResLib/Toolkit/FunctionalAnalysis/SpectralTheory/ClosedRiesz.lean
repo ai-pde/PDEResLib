@@ -273,8 +273,6 @@ theorem rieszProjClosed_mul_self (hr : 0 < r) (hS : sphere c r ⊆ resolventSet 
         (by rw [hP])] at h
     have h' := AnalyticFredholmAux.circleIntegral_clm ((ContinuousLinearMap.mul ℂ
       (X →L[ℂ] X)).flip (rieszProjClosed A c r - 1)) ((cr_cont hS).circleIntegrable hr.le)
-    conv_lhs => enter [1]; rw [rieszProjClosed]
-    rw [smul_mul_assoc]
     exact (congrArg (crK • ·) (h'.symm.trans h)).trans (smul_zero _)
   rwa [mul_sub, mul_one, sub_eq_zero] at h0
 
@@ -417,7 +415,6 @@ theorem finite_spectrum_inter_of_finiteDimensional_range {A : X →ₗ.[ℂ] X} 
     have e : (⟨P x, hPD x⟩ : A.domain) = ⟨P (P x), hPD (P x)⟩ :=
       Subtype.ext (congrArg (fun T : X →L[ℂ] X ↦ T x) hPP).symm
     exact ⟨A ⟨P x, hPD x⟩, (hPA ⟨P x, hPD x⟩).symm.trans (congrArg A e).symm⟩
-  have hB (v : V) : (B v : X) = A ⟨v, hVD v.property⟩ := rfl
   have key : ∀ z ∈ spectrum A ∩ Z, B.HasEigenvalue z := by
     rintro z ⟨hzA, hz⟩
     by_contra hne

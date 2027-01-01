@@ -39,7 +39,7 @@ theorem cauchySeq_of_sq_dist_le_contracting {Y : Type*} [PseudoMetricSpace Y] {f
     | succ n ih =>
       calc
         _ ≤ ρ * (C * ρ ^ n) := (hstep n).trans (mul_le_mul_of_nonneg_left ih hρ₀)
-        _ = _ := by rw [pow_succ]; ring
+        _ = _ := by ring
   apply cauchySeq_of_le_geometric (√ρ) (√C)
     ((Real.sqrt_lt_sqrt hρ₀ hρ).trans_eq Real.sqrt_one)
   intro n
@@ -73,11 +73,10 @@ theorem exists_iterates_tendsto_of_contraction {X Y : Type*} [MetricSpace Y] [Co
   let d (n : ℕ) := D (f n) (f (n + 1))
   have hd (n : ℕ) : dist (I (f n)) (I (f (n + 1))) ^ 2 ≤ d n :=
     hdist _ (hf n) _ (hf (n + 1))
-  have hd₀ : 0 ≤ d 0 := (sq_nonneg _).trans (hd 0)
   have hdstep (n : ℕ) : d (n + 1) ≤ ρ * d n :=
     hstep _ (hf n) _ (hf (n + 1)) _ (hf (n + 2)) (hstep' n) (hstep' (n + 1))
   obtain ⟨y, hy⟩ := cauchySeq_tendsto_of_complete
-    (cauchySeq_of_sq_dist_le_contracting hρ₀ hρ hd₀ d hd le_rfl hdstep)
+    (cauchySeq_of_sq_dist_le_contracting hρ₀ hρ ((sq_nonneg _).trans (hd 0)) d hd le_rfl hdstep)
   exact ⟨f, y, rfl, hf, hstep', hy⟩
 
 /-- **The limit keeps the strong bound and the constraint.** Iterates bounded by `M` in a Hilbert
@@ -104,10 +103,7 @@ theorem eq_of_sq_norm_sub_le_contracting {Y : Type*} [NormedAddCommGroup Y]
     {f g : Y} {ρ e : ℝ} (hρ : ρ < 1) (hD : ‖f - g‖ ^ 2 ≤ e) (h : e ≤ ρ * e) : f = g := by
   have he : e ≤ 0 := le_of_not_gt fun hp ↦
     (not_lt_of_ge h) (mul_lt_of_lt_one_left hp hρ)
-  have hz : ‖f - g‖ = 0 := by
-    have hs := hD.trans he
-    exact le_antisymm (le_of_sq_le_sq (by simpa only [zero_pow (by decide : 2 ≠ 0)] using hs)
-      le_rfl) (norm_nonneg _)
+  have hz : ‖f - g‖ = 0 := by nlinarith
   exact sub_eq_zero.mp (norm_eq_zero.mp hz)
 
 end FixedPoint

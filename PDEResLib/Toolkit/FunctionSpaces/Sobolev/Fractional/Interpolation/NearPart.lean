@@ -57,21 +57,13 @@ local notation "n" => (Module.finrank ℝ E : ℝ)
 private theorem dyadic_coeff_eq {δ σ α q : ℝ} (hδ : 0 < δ) (N k : ℕ) :
     (δ * 2⁻¹ ^ (k + 1)) ^ (-((N : ℝ) + σ * q)) * (δ * 2⁻¹ ^ k) ^ N * (δ * 2⁻¹ ^ k) ^ (α * q) =
       2 ^ ((N : ℝ) + σ * q) * δ ^ ((α - σ) * q) * ((2 : ℝ)⁻¹ ^ ((α - σ) * q)) ^ k := by
-  set ρ : ℝ := δ * 2⁻¹ ^ k with hρ
-  have hρ0 : 0 < ρ := by positivity
-  have e1 : δ * (2 : ℝ)⁻¹ ^ (k + 1) = ρ * 2⁻¹ := by rw [hρ, pow_succ, mul_assoc]
-  have h2 : ((2 : ℝ)⁻¹) ^ (-((N : ℝ) + σ * q)) = 2 ^ ((N : ℝ) + σ * q) := by
-    rw [Real.inv_rpow (by norm_num), Real.rpow_neg (by norm_num), inv_inv]
-  have e2 : ρ ^ (-((N : ℝ) + σ * q)) * ρ ^ (N : ℝ) * ρ ^ (α * q) = ρ ^ ((α - σ) * q) := by
-    rw [← Real.rpow_add hρ0, ← Real.rpow_add hρ0]; ring_nf
-  have e3 : ρ ^ ((α - σ) * q) = δ ^ ((α - σ) * q) * ((2 : ℝ)⁻¹ ^ ((α - σ) * q)) ^ k := by
-    rw [hρ, Real.mul_rpow hδ.le (by positivity), ← Real.rpow_natCast, ← Real.rpow_natCast,
-      ← Real.rpow_mul (by norm_num), ← Real.rpow_mul (by norm_num), mul_comm (k : ℝ)]
-  rw [e1, Real.mul_rpow hρ0.le (by norm_num), h2, ← Real.rpow_natCast ρ N]
-  calc ρ ^ (-((N : ℝ) + σ * q)) * 2 ^ ((N : ℝ) + σ * q) * ρ ^ (N : ℝ) * ρ ^ (α * q)
-      = 2 ^ ((N : ℝ) + σ * q) * (ρ ^ (-((N : ℝ) + σ * q)) * ρ ^ (N : ℝ) * ρ ^ (α * q)) := by
-        ring
-    _ = _ := by rw [e2, e3]; ring
+  have h2 : (0 : ℝ) < 2 := two_pos
+  simp only [← Real.rpow_natCast, Real.rpow_def_of_pos, hδ, h2, inv_pos, mul_pos, Real.exp_pos,
+    Real.log_mul, Real.log_exp, Real.log_inv, ne_eq, hδ.ne', (Real.exp_pos _).ne',
+    not_false_eq_true, ← Real.exp_add]
+  congr 1
+  push_cast
+  ring
 
 /-- **Gagliardo seminorm from a near-part estimate.** Let `μ(Ω) < ∞`, `r₀ > 0`, `0 ≤ σ < α`,
 `1 ≤ p < ∞` and `C < ∞`. There are finite `K₁, K₂` such that for every `g` a.e. strongly
@@ -100,11 +92,9 @@ theorem exists_fracDiffENorm_rpow_le_of_near_bound {Ω : Set E} (hΩ : μ Ω ≠
     (Real.rpow_lt_one (by norm_num) (by norm_num) (mul_pos (sub_pos.2 hσα) hq0))
   set c₀ : ℝ := 2 ^ e * δ ^ ((α - σ) * q)
   set B₁ := μ (ball (0 : E) 1)
-  have hΩ' : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩ
   refine ⟨ENNReal.ofReal (δ ^ (-e)) * (2 ^ q * μ Ω),
     (1 - ENNReal.ofReal θ)⁻¹ * (ENNReal.ofReal c₀ * (C * B₁)), by finiteness,
     ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 (tsub_pos_iff_lt.2 hθ1).ne') (by
-      have : B₁ ≠ ⊤ := measure_ball_lt_top.ne
       finiteness), fun g hg M hnear ↦ ?_⟩
   set ν := μ.restrict Ω
   set N : E × E → ℝ≥0∞ := fun z ↦ ‖g z.1 - g z.2‖ₑ ^ q
@@ -228,8 +218,7 @@ theorem lintegral_enorm_sub_rpow_le_of_segment {U : Set E} {g : E → G}
         · rw [indicator_of_mem (mem_closedBall_zero_iff.2 hh)]
           refine (hseg _ hDh h fun x hx t ht ↦ hDU _ hx (add_smul_mem_segment x h ht)).trans ?_
           gcongr
-          rw [← ofReal_norm]
-          exact ENNReal.ofReal_le_ofReal hh
+          simpa using ENNReal.ofReal_le_ofReal hh
         · have : {x | (x, x + h) ∈ D} = ∅ := eq_empty_of_forall_notMem fun x hx ↦
             hh (by simpa using hDρ _ hx)
           simp [this]

@@ -235,9 +235,7 @@ theorem lintegral_enorm_fourier_sq_of_integrable {H : E → ℂ} (hH : Integrabl
     Measure.measurePreserving_neg volume
   have hG : Integrable (fun x : E ↦ H (-x)) :=
     (hneg.integrable_comp_emb (MeasurableEquiv.neg E).measurableEmbedding).mpr hH
-  have e : 𝓕 H = 𝓕⁻ (fun x : E ↦ H (-x)) := by
-    rw [Real.fourierInv_eq_fourier_comp_neg]
-    simp only [neg_neg]
+  have e : 𝓕 H = 𝓕⁻ (fun x : E ↦ H (-x)) := by simp [Real.fourierInv_eq_fourier_comp_neg]
   rw [e, lintegral_enorm_fourierInv_sq_of_integrable hG]
   exact hneg.lintegral_comp_emb (MeasurableEquiv.neg E).measurableEmbedding
     (fun x ↦ ‖H x‖ₑ ^ 2)
@@ -248,7 +246,6 @@ theorem integral_fourierInv_mul_conj {H f : E → ℂ} (hH : Integrable H) (hf :
   have hconj : 𝓕⁻ (fun x ↦ starRingEnd ℂ (f x)) = fun ξ ↦ starRingEnd ℂ (𝓕 f ξ) := by
     funext ξ
     rw [Real.fourierInv_eq, Real.fourier_eq, ← integral_conj]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun v ↦ ?_)
     simp only [Circle.smul_def, smul_eq_mul, map_mul, ← Circle.coe_inv_eq_conj,
       AddChar.map_neg_eq_inv, inv_inv]
   have h := FourierL2.integral_fourierInv_mul_eq hH

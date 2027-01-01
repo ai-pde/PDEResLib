@@ -175,8 +175,7 @@ theorem exists_eLpNorm_le_of_convex_of_isBounded (hp : 1 ≤ p) (hpq : p ≤ q) 
         eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)) := by
   rcases eq_or_ne (μ Ω) 0 with hΩ0 | hΩ0
   · refine ⟨0, ENNReal.zero_ne_top, fun f _ ↦ ?_⟩
-    rw [Measure.restrict_eq_zero.2 hΩ0]
-    simp
+    simp [Measure.restrict_eq_zero.2 hΩ0]
   obtain ⟨D, hD⟩ := isBounded_iff.1 hΩb
   obtain ⟨C, hC, h⟩ := exists_eLpNorm_le_of_convex (μ := μ) (F := F) hp hpq hq hpqn D hΩ0
   exact ⟨C, hC, h Ω hΩc (fun x hx y hy ↦ hD hx hy) le_rfl⟩
@@ -223,18 +222,11 @@ theorem tendsto_eLpNorm_zero_of_interpolate {α G ι : Type*} [MeasurableSpace �
     {p q r : ℝ≥0∞} (hp : p ≠ 0) (hq : q ≠ 0) {a : ℝ} (ha0 : 0 < a) (ha1 : a ≤ 1)
     (hr : r⁻¹ = ENNReal.ofReal a * p⁻¹ + ENNReal.ofReal (1 - a) * q⁻¹) {B : ℝ≥0∞} (hB : B ≠ ∞)
     (hbound : ∀ i, eLpNorm (f i) q ν ≤ B) (hlim : Tendsto (fun i ↦ eLpNorm (f i) p ν) l (𝓝 0)) :
-    Tendsto (fun i ↦ eLpNorm (f i) r ν) l (𝓝 0) := by
-  have hbnd : ∀ i, eLpNorm (f i) r ν ≤ eLpNorm (f i) p ν ^ a * B ^ (1 - a) := fun i ↦
-    (Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow (hf i) hp hq ha0.le ha1 hr).trans
-      (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow (hbound i) (by linarith)))
-  have h1 : Tendsto (fun i ↦ eLpNorm (f i) p ν ^ a) l (𝓝 0) := by
-    have hc := (ENNReal.continuous_rpow_const (y := a)).tendsto 0
-    rw [ENNReal.zero_rpow_of_pos ha0] at hc
-    exact hc.comp hlim
-  have h2 : Tendsto (fun i ↦ eLpNorm (f i) p ν ^ a * B ^ (1 - a)) l (𝓝 (0 * B ^ (1 - a))) :=
-    ENNReal.Tendsto.mul_const h1 (Or.inr (ENNReal.rpow_ne_top_of_nonneg (by linarith) hB))
-  rw [zero_mul] at h2
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun _ ↦ zero_le) hbnd
+    Tendsto (fun i ↦ eLpNorm (f i) r ν) l (𝓝 0) :=
+  tendsto_zero_of_le_const_mul (ENNReal.rpow_ne_top_of_nonneg (sub_nonneg.2 ha1) hB)
+    (by simpa [ha0] using hlim.ennrpow_const a) (.of_forall fun i ↦
+      (Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow (hf i) hp hq ha0.le ha1 hr).trans
+        ((mul_comm _ _).trans_le (by gcongr; exact hbound i)))
 
 /-- A subset of a uniform space in which every sequence has a Cauchy subsequence is totally
 bounded. -/
@@ -261,7 +253,7 @@ private theorem exists_exponent_gt {P Q : ℝ} {n : ℕ} (hP : 1 ≤ P) (hPQ : P
   set t := (Q⁻¹ + max (P⁻¹ - (n : ℝ)⁻¹) 0) / 2 with ht
   have hQpos : 0 < Q⁻¹ := inv_pos.2 hQ0
   have hmax : max (P⁻¹ - (n : ℝ)⁻¹) 0 < Q⁻¹ := max_lt hPQn hQpos
-  have ht0 : 0 < t := by have := le_max_right (P⁻¹ - (n : ℝ)⁻¹) 0; rw [ht]; linarith
+  have ht0 : 0 < t := by have := le_max_right (P⁻¹ - (n : ℝ)⁻¹) 0; linarith
   refine ⟨t⁻¹, ?_, ?_⟩
   · rw [lt_inv_comm₀ hQ0 ht0, ht]; linarith
   · rw [inv_inv, ht]; have := le_max_left (P⁻¹ - (n : ℝ)⁻¹) 0; linarith
@@ -418,19 +410,13 @@ theorem WkpSpace.exists_eLpNorm_le_enorm_of_le {k : ℕ} (hμΩ : μ Ω ≠ ∞)
   · exact ⟨0, ENNReal.zero_lt_top, fun u ↦ by
       simp [eLpNorm_exponent_zero u.memWkp.memLp.aestronglyMeasurable]⟩
   set c : ℝ≥0∞ := μ.restrict Ω univ ^ (1 / q.toReal - 1 / p.toReal)
-  have hexp : 0 ≤ 1 / q.toReal - 1 / p.toReal := by
-    rcases eq_or_ne p ∞ with rfl | hp
-    · simp
-    rw [sub_nonneg]
-    exact one_div_le_one_div_of_le (ENNReal.toReal_pos hq0 (ne_top_of_le_ne_top hp hqp))
-      (ENNReal.toReal_mono hp hqp)
-  have hc : c ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg hexp (by rwa [Measure.restrict_apply_univ])
+  have hc : c ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg (sub_nonneg.2
+    (one_div_toReal_le_one_div_toReal hq0 hqp)) (by rwa [Measure.restrict_apply_univ])
   refine ⟨c, hc.lt_top, fun u ↦ ?_⟩
   refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp (Lp.aestronglyMeasurable u.toLp)).trans ?_
   rw [mul_comm]
   gcongr
-  rw [WkpSpace.coeFn_def, ← Lp.eNorm_def, ← ofReal_norm, ← ofReal_norm]
-  exact ENNReal.ofReal_le_ofReal (WkpSpace.norm_toLp_le u)
+  exact (Lp.eNorm_def _).symm.trans_le (eNorm_le_iff_norm_le.2 (WkpSpace.norm_toLp_le u))
 
 /-- **A compact embedding `W^{1,p}(Ω) → L^q(Ω)` from total boundedness**: assume
 `‖u‖_{L^q(Ω)} ≤ C ‖u‖_{W^{1,p}(Ω)}` (`hC`) and that, for every `R`, the `L^q(Ω)`-classes of the
@@ -454,17 +440,14 @@ theorem WkpSpace.exists_isCompactOperator_of_totallyBounded
       map_add' := fun u v ↦ by
         rw [← MemLp.toLp_add]
         exact MemLp.toLp_congr _ _ (by
-          rw [WkpSpace.coeFn_def, WkpSpace.coeFn_def, WkpSpace.coeFn_def, WkpSpace.toLp_add]
-          exact Lp.coeFn_add _ _)
+          simpa using Lp.coeFn_add _ _)
       map_smul' := fun c u ↦ by
         rw [RingHom.id_apply, ← MemLp.toLp_const_smul]
         exact MemLp.toLp_congr _ _ (by
-          rw [WkpSpace.coeFn_def, WkpSpace.coeFn_def, WkpSpace.toLp_smul]
           exact Lp.coeFn_smul _ _) }
   set T := L.mkContinuous C.toReal fun u ↦ by
     change ‖(hmem u).toLp u‖ ≤ C.toReal * ‖u‖
-    rw [Lp.norm_toLp, ← toReal_eNorm u, ← ENNReal.toReal_mul]
-    exact ENNReal.toReal_mono (ENNReal.mul_ne_top hC.ne eNorm_ne_top) (hCb u)
+    simpa using ENNReal.toReal_mono (ENNReal.mul_ne_top hC.ne eNorm_ne_top) (hCb u)
   have hT' : ∀ u, T u =ᵐ[μ.restrict Ω] u := fun u ↦ (hmem u).coeFn_toLp
   refine ⟨T, hT', ?_⟩
   refine (isCompactOperator_iff_isCompact_closure_image_closedBall T.toLinearMap one_pos).2 ?_

@@ -63,10 +63,9 @@ theorem GeneratesYoungMeasure.restrict {f : ℕ → α → F} {ν : Kernel α F}
     (h : GeneratesYoungMeasure f ν μ) {s : Set α} (hs : MeasurableSet s) :
     GeneratesYoungMeasure f ν (μ.restrict s) := by
   intro φ ψ hφ
-  have h1 := h (s.indicator φ) ψ ((integrable_indicator_iff hs).2 hφ)
   have e (χ : α → ℝ) : ∫ x, s.indicator φ x * χ x ∂μ = ∫ x in s, φ x * χ x ∂μ := by
     simpa only [indicator_mul_left] using integral_indicator (f := fun x ↦ φ x * χ x) hs
-  simpa only [e] using h1
+  simpa only [e] using (h (s.indicator φ) ψ ((integrable_indicator_iff hs).2 hφ))
 
 /-- A sequence which generates a Young measure with respect to `μ` generates the same one with
 respect to every absolutely continuous measure. -/
@@ -130,11 +129,10 @@ private theorem exists_integrable_comp_eq {Z : Type*} [MeasurableSpace Z] {P : M
   refine ⟨h, ?_, fun χ C hχ hC ↦ ?_⟩
   · rw [integrable_map_measure hhm.aestronglyMeasurable hT.aemeasurable, ← hh]
     exact integrable_condExp
-  · have hχT : StronglyMeasurable[MeasurableSpace.comap T inferInstance] (χ ∘ T) :=
-      hχ.comp_measurable (comap_measurable T)
-    have hi : Integrable (φ • (χ ∘ T)) P :=
+  · have hi : Integrable (φ • (χ ∘ T)) P :=
       hφ.mul_bdd (hχ.comp_measurable hT).aestronglyMeasurable (.of_forall fun x ↦ hC (T x))
-    have h1 := condExp_smul_of_aestronglyMeasurable_right hφ hi hχT.aestronglyMeasurable
+    have h1 := condExp_smul_of_aestronglyMeasurable_right hφ hi
+      (hχ.comp_measurable (comap_measurable T)).aestronglyMeasurable
     calc ∫ x, φ x * χ (T x) ∂P
         = ∫ x, (P[φ • (χ ∘ T) | MeasurableSpace.comap T inferInstance]) x ∂P :=
           (integral_condExp hT.comap_le).symm
@@ -263,10 +261,8 @@ theorem exists_subseq_generatesYoungMeasure [SigmaFinite μ] [Nonempty F] {f : �
     ∃ (k : ℕ → ℕ) (ν : Kernel α F), StrictMono k ∧ IsMarkovKernel ν ∧
       GeneratesYoungMeasure (fun n ↦ f (k n)) ν μ := by
   rcases eq_zero_or_neZero μ with rfl | hμ
-  · refine ⟨id, Kernel.const α (Measure.dirac (Classical.arbitrary F)), strictMono_id,
-      inferInstance, fun φ ψ _ ↦ ?_⟩
-    simp
-  set P := μ.toFinite
+  · exact ⟨id, Kernel.const α (Measure.dirac (Classical.arbitrary F)), strictMono_id, inferInstance,
+      fun φ ψ _ ↦ by simp⟩
   obtain ⟨k, ν, hk, hν, h⟩ := exists_subseq_of_isProbabilityMeasure hf
     (ht.isTightMeasureSet_range_map hf (toFinite_absolutelyContinuous μ))
   exact ⟨k, ν, hk, hν, h.of_absolutelyContinuous (absolutelyContinuous_toFinite μ)⟩

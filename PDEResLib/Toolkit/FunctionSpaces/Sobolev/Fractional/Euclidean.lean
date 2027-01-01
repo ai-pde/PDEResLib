@@ -68,8 +68,7 @@ theorem fracDiffENorm_apply_single_le (D : EuclideanSpace ℝ (Fin n) →
     have h := ((ContinuousMultilinearMap.apply ℝ (fun _ : Fin k ↦ EuclideanSpace ℝ (Fin n)) F
       fun m ↦ EuclideanSpace.single (s m) 1).continuous.comp
         FrobeniusMultilinear.continuous_ofFrobenius).comp_aestronglyMeasurable hD
-    refine h.congr (Eventually.of_forall fun z ↦ ?_)
-    simp [fracDiffQuot_apply]
+    assumption
   refine (fracDiffENorm_le_mul_of_norm_sub_le (C := 1) hDs fun x y ↦ ?_).trans_eq (one_mul _)
   rw [NNReal.coe_one, one_mul, ← toFrobenius_sub, ← sub_apply]
   exact norm_apply_single_le_norm_toFrobenius _ s
@@ -99,9 +98,7 @@ theorem fracDiffENorm_toFrobenius_le_sum (hp : 1 ≤ p)
     ((continuous_toFrobenius.comp_aestronglyMeasurable hD).fracDiffQuot _ _)
     (fun s _ ↦ (ContinuousMultilinearMap.apply ℝ (fun _ : Fin k ↦ EuclideanSpace ℝ (Fin n)) F
       _).continuous.comp_aestronglyMeasurable hD) fun x y ↦ ?_
-  rw [← toFrobenius_sub]
   refine (norm_toFrobenius_le_sum_norm_apply_single _).trans_eq ?_
-  simp only [sub_apply]
   rfl
 
 end Family
@@ -219,8 +216,7 @@ theorem memWsp_iff_weakPartialDeriv (hp : 1 ≤ p) :
       ((sum_fracDiffENorm_weakPartialDeriv_le hs).trans_lt
         (ENNReal.mul_lt_top (ENNReal.pow_lt_top (ENNReal.natCast_lt_top n)) hH))
   · by_cases hs : Int.fract s = 0
-    · rw [homogeneousWspENorm_of_fract_eq_zero hs]
-      exact h.homogeneousWkpENorm_lt_top le_rfl
+    · simpa [homogeneousWspENorm_of_fract_eq_zero hs] using h.homogeneousWkpENorm_lt_top le_rfl
     refine (homogeneousWspENorm_le_sum_fracDiffENorm_weakPartialDeriv hp hs h).trans_lt
       (ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
         (ENNReal.pow_lt_top (ENNReal.natCast_lt_top n))) ?_)
@@ -241,8 +237,7 @@ theorem memWsp_iff_apply_single (hp : 1 ≤ p) :
       ((sum_fracDiffENorm_weakIteratedFDeriv_apply_single_le hs).trans_lt
         (ENNReal.mul_lt_top (ENNReal.pow_lt_top (ENNReal.natCast_lt_top n)) hH))
   · by_cases hs : Int.fract s = 0
-    · rw [homogeneousWspENorm_of_fract_eq_zero hs]
-      exact h.homogeneousWkpENorm_lt_top le_rfl
+    · simpa [homogeneousWspENorm_of_fract_eq_zero hs] using h.homogeneousWkpENorm_lt_top le_rfl
     exact (homogeneousWspENorm_le_sum_fracDiffENorm_apply_single hp hs h).trans_lt
       (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.sum_lt_top.2 fun t _ ↦ ht hs t))
 

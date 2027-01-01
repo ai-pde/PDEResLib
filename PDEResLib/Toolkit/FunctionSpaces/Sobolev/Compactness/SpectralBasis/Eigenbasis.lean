@@ -74,8 +74,7 @@ theorem solutionOperatorL2_eigenvalue_pos {c : ℝ}
       (solutionOperatorL2 μ Ω k F : Lp F 2 (μ.restrict Ω) →ₗ[ℝ] Lp F 2 (μ.restrict Ω)) c) :
     0 < c := by
   have hnn : 0 ≤ c := eigenvalue_nonneg_of_nonneg hc fun g ↦ by
-    rw [RCLike.re_to_real, real_inner_comm]
-    exact inner_solutionOperatorL2_self_nonneg g
+    simpa [RCLike.re_to_real, real_inner_comm] using inner_solutionOperatorL2_self_nonneg g
   refine hnn.lt_of_ne fun h ↦ ?_
   obtain ⟨g, hg, hg0⟩ := hc.exists_hasEigenvector
   rw [Module.End.mem_genEigenspace_one, ← h, zero_smul] at hg
@@ -163,7 +162,6 @@ theorem norm_sum_inner_smul_eigenGalerkin_le (hc : ∀ n, 0 < c n)
   have hterm : ∀ n : ℕ, ⟪HkZero.toLpCLM ℝ μ Ω k F v,
       HkZero.toLpCLM ℝ μ Ω k F (eigenGalerkin (k := k) φ c n)⟫ • eigenGalerkin (k := k) φ c n =
       ⟪u n, v⟫ • u n := fun n ↦ by
-    have hs : Real.sqrt (c n) * Real.sqrt (c n) = c n := Real.mul_self_sqrt (hc n).le
     simp only [u, eigenGalerkinNormalized, real_inner_smul_left, inner_eigenGalerkin,
       toLpCLM_eigenGalerkin hc hφ, smul_smul]
     congr 1
@@ -190,7 +188,6 @@ theorem dense_eigenGalerkin (hc : ∀ n, 0 < c n)
     rw [inner_eigenGalerkin] at this
     exact (mul_eq_zero.1 this).resolve_left (inv_ne_zero (hc n).ne')
   have h2 : HkZero.toLpCLM ℝ μ Ω k F v ∈ (Submodule.span ℝ (Set.range φ))ᗮ := by
-    rw [Submodule.mem_orthogonal]
     intro g hg
     induction hg using Submodule.span_induction with
     | mem y hy => obtain ⟨n, rfl⟩ := hy; exact h1 n

@@ -172,9 +172,12 @@ One paragraph: the mathematics, in words and formulas.
    - `obtain … := @lemma args` with large instance terms: write `have h := @lemma args` first.
 5. **Use the specialized tactics** for their domains: `fun_prop`, `positivity`, `gcongr`, `module`,
    `abel`, `ring`, `field_simp`.
-6. "Motive is not type correct" means the rewritten term occurs in a dependent argument. Use
+6. **No new `grind` or `simp_all`.** Name the lemma that does the work, or use one of the tactics
+   above. These two hide the reason a step holds and break more easily when Mathlib changes. Uses
+   that are already in the library may stay.
+7. "Motive is not type correct" means the rewritten term occurs in a dependent argument. Use
    `congrArg` with `exact`, or restate the equation.
-7. Inside a namespace that defines `map_add` or `map_sub`, the general lemma is `_root_.map_add`.
+8. Inside a namespace that defines `map_add` or `map_sub`, the general lemma is `_root_.map_add`.
 
 ## 8. Reuse, placement and folders
 
@@ -243,6 +246,7 @@ depends on it, since other files may rely on an import indirectly.
 - [ ] No `sorry`, `maxHeartbeats` or `respectTransparency` in the changed files.
 - [ ] Docstrings and module docstrings are complete.
 - [ ] For every new or changed proof over 30 lines, a general theorem was searched for first.
+- [ ] No new `grind` or `simp_all`.
 - [ ] No existing statement changed without approval.
 - [ ] `All.lean`, `README.md` and design notes are updated where they exist.
 

@@ -56,8 +56,7 @@ omit [FiniteDimensional ℝ E] in
 /-- The tempered distribution defined by `f ∈ Lᵖ`, evaluated on a Schwartz function. -/
 theorem toTemperedDistribution_toLp_apply {f : E → F} (hf : MemLp f p μ) (φ : 𝓢(E, ℂ)) :
     (hf.toLp f : 𝓢'(E, F)) φ = ∫ x, φ x • f x ∂μ := by
-  rw [Lp.toTemperedDistribution_apply]
-  exact integral_congr_ae (hf.coeFn_toLp.mono fun x hx ↦ by simp only [hx])
+  simpa using integral_congr_ae (hf.coeFn_toLp.mono fun x hx ↦ by simp only [hx])
 
 omit [FiniteDimensional ℝ E] in
 /-- Two `Lᵖ` functions (possibly for different exponents) which agree almost everywhere define the
@@ -104,7 +103,6 @@ theorem ae_eq_smul_of_smulLeftCLM_toTemperedDistribution_eq [IsLocallyFiniteMeas
       hc.1.continuous.continuousOn hK
   refine ae_eq_of_lp_toTemperedDistribution_eq h hck fun φ ↦ ?_
   rw [← H, smulLeftCLM_apply_apply, Lp.toTemperedDistribution_apply]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
   simp only [SchwartzMap.smulLeftCLM_apply_apply hc, smul_smul, smul_eq_mul, mul_comm]
 
 end Representatives

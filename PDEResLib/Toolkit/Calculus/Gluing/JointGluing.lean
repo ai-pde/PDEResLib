@@ -177,7 +177,6 @@ theorem contDiff_indicator_of_flat_jg {f : ℝ × E → V} (hf : ContDiff ℝ �
     intro k
     induction k with
     | zero =>
-      funext p
       ext m
       simp only [iteratedFDeriv_zero_apply]
       split_ifs <;> simp
@@ -189,8 +188,7 @@ theorem contDiff_indicator_of_flat_jg {f : ℝ × E → V} (hf : ContDiff ℝ �
       · rfl
       · exact LinearIsometryEquiv.map_zero _
   refine ⟨contDiff_iff_continuous_differentiable.2 ⟨fun m _ ↦ ?_, fun m _ ↦ ?_⟩, hit⟩
-  · rw [hit m]
-    exact continuous_iff_continuousAt.2 fun p ↦ (hA m p).continuousAt
+  · simpa [hit m] using continuous_iff_continuousAt.2 fun p ↦ (hA m p).continuousAt
   · rw [hit m]
     exact fun p ↦ (hA m p).differentiableAt
 
@@ -223,8 +221,7 @@ theorem contDiff_piecewise_of_sJets {f F : ℝ × E → V} (hf : ContDiff ℝ �
       fun p ↦ F p + (if 0 ≤ p.1 then f p - F p else 0) := by
     funext p
     split_ifs <;> abel
-  rw [e]
-  exact hF.add hI
+  simpa [e] using hF.add hI
 
 /-! ### Derivatives of the glued function -/
 

@@ -130,8 +130,7 @@ theorem volume_mul_enorm_setAverage_le (Q : DyadicCube n) :
       ≤ volume Q.set * ((∫⁻ y in Q.set, ‖f y‖ₑ) / volume Q.set) := by
         gcongr; exact enorm_setAverage_le_div Q
     _ = ∫⁻ y in Q.set, ‖f y‖ₑ := by
-        rw [mul_comm]
-        exact ENNReal.div_mul_cancel Q.volume_set_pos.ne' Q.volume_set_ne_top
+        simpa [mul_comm] using ENNReal.div_mul_cancel Q.volume_set_pos.ne' Q.volume_set_ne_top
 
 /-- `‖⨍_Q f‖ ≤ 2^n l` for a Calderón–Zygmund cube. -/
 theorem enorm_setAverage_le_of_mem_czCubes {Q : DyadicCube n} (hQ : Q ∈ czCubes f l) :

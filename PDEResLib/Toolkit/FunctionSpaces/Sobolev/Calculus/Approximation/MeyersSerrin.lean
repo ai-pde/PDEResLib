@@ -280,8 +280,7 @@ theorem MemWkp.exists_contDiffOn_tendsto (hf : MemWkp μ Ω p k f) (hp : 1 ≤ p
         weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0) := by
   choose g hg hgm hgε using fun n : ℕ ↦ hf.exists_contDiffOn_eLpNorm_sub_le hp hp'
     (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ)))
-  refine ⟨g, fun n ↦ ⟨hg n, hgm n⟩, fun j hj ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le
-    tendsto_const_nhds ?_ (fun _ ↦ bot_le) fun n ↦ hgε n j hj⟩
+  refine ⟨g, fun n ↦ ⟨hg n, hgm n⟩, fun j hj ↦ tendsto_nhds_bot_mono' ?_ fun n ↦ hgε n j hj⟩
   simpa using ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
 
 /-! ### The bundled form -/

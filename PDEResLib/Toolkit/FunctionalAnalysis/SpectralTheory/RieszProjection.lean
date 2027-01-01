@@ -83,17 +83,15 @@ theorem rieszProj_eq_of_annulus {r₁ r₂ : ℝ} (h0 : 0 < r₁) (h1 : r₁ ≤
 rieszProj T c r` equals `rieszProj T c r`. -/
 theorem rieszProj_mul_self (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectrum ℂ T)) :
     rieszProj T c r * rieszProj T c r = rieszProj T c r := by
-  rw [rieszProj_eq_rieszProjClosed hr.le hS]
-  exact rieszProjClosed_mul_self hr (rp_subset hS)
+  simpa [rieszProj_eq_rieszProjClosed hr.le hS] using rieszProjClosed_mul_self hr (rp_subset hS)
 
 /-- An operator commuting with `T` commutes with every Riesz projection of `T`. -/
 theorem commute_rieszProj_of_commute {B : X →L[ℂ] X} (hB : Commute B T) (hr : 0 ≤ r)
     (hS : Disjoint (sphere c r) (_root_.spectrum ℂ T)) : Commute B (rieszProj T c r) := by
   refine (commute_circleIntegral hr (rp_continuousOn hS) fun z hz ↦ ?_).smul_right _
   obtain ⟨u, hu⟩ := spectrum.notMem_iff.1 (hS.notMem_of_mem_left hz)
-  have h : Commute B (u : X →L[ℂ] X) := hu ▸ (Algebra.commute_algebraMap_right z B).sub_right hB
   rw [_root_.resolvent, ← hu, Ring.inverse_unit]
-  exact h.units_inv_right
+  exact (hu ▸ (Algebra.commute_algebraMap_right z B).sub_right hB).units_inv_right
 
 /-- If `0 ≤ r` and `sphere c r` is disjoint from `_root_.spectrum ℂ T`, then `T` commutes with
 `rieszProj T c r`. -/
@@ -112,9 +110,7 @@ theorem rieszProj_eq_zero (hr : 0 ≤ r) (h : Disjoint (closedBall c r) (_root_.
 /-- If `0 < r` and `_root_.spectrum ℂ T ⊆ ball c r`, then `rieszProj T c r` equals one. -/
 theorem rieszProj_eq_one (hr : 0 < r) (h : _root_.spectrum ℂ T ⊆ ball c r) :
     rieszProj T c r = 1 := by
-  have hS : Disjoint (sphere c r) (_root_.spectrum ℂ T) :=
-    Set.disjoint_left.2 fun z hz hzσ ↦ (h hzσ).ne hz
-  rw [rieszProj_eq_rieszProjClosed hr.le hS]
+  rw [rieszProj_eq_rieszProjClosed hr.le (Set.disjoint_left.2 fun z hz hzσ ↦ (h hzσ).ne hz)]
   refine rieszProjClosed_eq_one hr (spectrum_toPMap T ▸ h)
     ((resolvent_tendsto_cobounded (𝕜 := ℂ) T).congr' ?_)
   filter_upwards [Bornology.isBounded_def.1 (spectrum.isBounded (𝕜 := ℂ) T)] with z hz

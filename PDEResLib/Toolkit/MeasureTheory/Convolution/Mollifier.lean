@@ -171,8 +171,7 @@ theorem convex_shrinkOpens (hΩ : Convex ℝ (Ω : Set E)) (ε : ℝ) :
   have h2 : y + w ∈ (Ω : Set E) := hy (by rwa [mem_closedBall, dist_eq_norm, add_sub_cancel_left])
   convert hΩ h1 h2 ha hb hab using 1
   rw [smul_add, smul_add, add_add_add_comm, ← add_smul, hab, one_smul]
-  simp only [w]
-  abel
+  simp [w]
 
 end Shrink
 
@@ -336,7 +335,7 @@ theorem iteratedFDeriv_convolution_lsmul {f : E → G} (hf : LocallyIntegrableOn
   | succ j ih =>
     intro x hx
     have hkj : ContDiff ℝ ∞ (iteratedFDeriv ℝ j k) := hk.iteratedFDeriv_right (by
-      rw [← WithTop.coe_natCast, ← WithTop.coe_add]; simp)
+      simp)
     have hkjs : support (iteratedFDeriv ℝ j k) ⊆ closedBall 0 r :=
       (support_iteratedFDeriv_subset j).trans (closure_minimal hks isClosed_closedBall)
     have heq : iteratedFDeriv ℝ j (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) =ᶠ[𝓝 x]
@@ -522,9 +521,7 @@ theorem tendsto_eLpNorm_restrict_normed_convolution_sub {Ω : Opens E} {K : Set 
   have hg : MemLp (L.indicator f) p μ :=
     (memLp_indicator_iff_restrict isClosed_cthickening.measurableSet.nullMeasurableSet).2
       (hf.mono_measure (Measure.restrict_mono hsub le_rfl))
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-    (tendsto_eLpNorm_normed_convolution_sub hφ hp hp' hg) (Eventually.of_forall fun _ ↦ bot_le)
-    ?_
+  refine tendsto_nhds_bot_mono (tendsto_eLpNorm_normed_convolution_sub hφ hp hp' hg) ?_
   filter_upwards [hφ.eventually (Iio_mem_nhds hδ)] with i hi
   refine le_of_eq_of_le (eLpNorm_congr_ae (ae_restrict_of_forall_mem hK.measurableSet
     fun x hx ↦ ?_)) (eLpNorm_mono_measure _ Measure.restrict_le_self)

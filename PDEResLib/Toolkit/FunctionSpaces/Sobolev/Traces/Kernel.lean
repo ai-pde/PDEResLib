@@ -118,7 +118,6 @@ theorem exists_enorm_setIntegral_fderiv_smul_add_le_trace
   rw [mul_assoc _ (eLpNorm _ _ _), Lp.eNorm_def,
     eLpNorm_congr_ae (trace_ae_eq_of_ae_eq_testFunction hΩ hb hp hφ),
     ← eLpNorm_one_eq_lintegral_eNorm (hψ.continuous.smul φ.continuous).aestronglyMeasurable]
-  have : ENNReal.HolderConjugate q p := .symm
   exact mul_le_mul' le_rfl (eLpNorm_smul_le_mul_eLpNorm hψ.continuous.aestronglyMeasurable
     φ.continuous.aestronglyMeasurable)
 
@@ -206,8 +205,7 @@ theorem IsTrace.apply_eq_zero_iff (hΩ : HasLipschitzBoundary (Ω : Set E))
     (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤)
     {T : WkpSpace μ Ω p 1 F →L[ℝ] Lp F p (boundaryMeasure (Ω : Set E))} (hT : IsTrace μ Ω p T)
     {u : WkpSpace μ Ω p 1 F} : T u = 0 ↔ u ∈ WkpZero μ Ω p 1 F := by
-  rw [hT.eq_trace hΩ hb hp]
-  exact trace_apply_eq_zero_iff hΩ hb hp
+  simpa [hT.eq_trace hΩ hb hp] using trace_apply_eq_zero_iff hΩ hb hp
 
 /-- **`W₀^{1,p} = ker T`**, submodule form, for every trace operator `T` on a bounded Lipschitz
 domain, `1 ≤ p < ∞`. -/

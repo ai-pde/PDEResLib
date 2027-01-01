@@ -92,9 +92,7 @@ private theorem inner_mul_gradSymbol (v w ξ : 𝔼) :
 
 /-- `hessSymbol v w` is even. -/
 private theorem hessSymbol_neg (v w ξ : 𝔼) : hessSymbol v w (-ξ) = hessSymbol v w ξ := by
-  simp only [hessSymbol, halfSymbol, inner_neg_left, norm_neg]
-  push_cast
-  ring
+  simp [hessSymbol, halfSymbol, inner_neg_left, norm_neg]
 
 /-- The symbols of the resolvent and of its second derivatives add up to `1`. -/
 private theorem resSymbol_add_sum (ξ : 𝔼) :
@@ -313,8 +311,7 @@ private theorem eq_lpCLM_add_sum {ι : Type*} [Fintype ι] {m₀ : 𝔼 → ℂ}
   have h2 := TemperedDistribution.fourierMultiplierCLM_sum (F := ℂ) (s := Finset.univ)
     (g := fun i : Option ι ↦ i.elim m₀ m) fun i _ ↦ by cases i <;> simp [hm₀, hm]
   rw [← h1, TemperedDistribution.fourierMultiplierCLM_const, one_smul] at h2
-  have h3 := congrArg (fun T ↦ T (f : 𝓢'(𝔼, ℂ))) h2
-  simpa [Fintype.sum_option] using h3
+  simpa [Fintype.sum_option] using (congrArg (fun T ↦ T (f : 𝓢'(𝔼, ℂ))) h2)
 
 end Complex
 
@@ -329,9 +326,8 @@ private theorem hasWeakLineDeriv_reOp
     {T T' : Lp ℂ p (volume : Measure 𝔼) →L[ℂ] Lp ℂ p (volume : Measure 𝔼)} {v : 𝔼}
     (h : ∀ f, HasWeakLineDeriv volume ⊤ (T f) v (T' f)) (f : Lp ℝ p (volume : Measure 𝔼)) :
     HasWeakLineDeriv volume ⊤ (reOp T f) v (reOp T' f) := by
-  refine ((h (cplx f)).continuousLinearMap_comp Complex.reCLM).congr_ae ?_ ?_
-  · exact ae_restrict_of_ae (coeFn_reOp T f).symm
-  · exact ae_restrict_of_ae (coeFn_reOp T' f).symm
+  exact ((h (cplx f)).continuousLinearMap_comp Complex.reCLM).congr_ae
+    (ae_restrict_of_ae (coeFn_reOp T f).symm) (ae_restrict_of_ae (coeFn_reOp T' f).symm)
 
 /-- The covector field with components `h i`. -/
 private def covec (h : Fin n → 𝔼 → ℝ) (x : 𝔼) : 𝔼 →L[ℝ] ℝ :=

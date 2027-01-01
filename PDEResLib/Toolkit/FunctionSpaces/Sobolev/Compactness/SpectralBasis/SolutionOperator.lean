@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Zero.Rellich
+import PDEResLib.Toolkit.MeasureTheory.Lp.L2NormSqIntegral
 import Mathlib.Topology.NatEmbedding
 
 /-!
@@ -70,20 +71,9 @@ theorem not_finiteDimensional_Lp_restrict [IsFiniteMeasureOnCompacts μ] [μ.IsO
     rw [Measure.restrict_apply (hAo n).measurableSet, Set.inter_eq_left.2 ((hAb n).trans hball)]
     exact (hAo n).measure_ne_zero μ ((hUi n).nonempty.image _)
   intro _
-  have hli : LinearIndependent ℝ fun n : ℕ ↦
-      indicatorConstLp 2 (hAo n).measurableSet (hfin n) e := by
-    refine linearIndependent_of_ne_zero_of_inner_eq_zero (fun n h ↦ ?_) fun m n hmn ↦ ?_
-    · have := congrArg norm h
-      simp [norm_indicatorConstLp, he, measureReal_def, ENNReal.toReal_eq_zero_iff, hpos n,
-        hfin n] at this
-    · beta_reduce
-      rw [L2.inner_indicatorConstLp_eq_setIntegral_inner]
-      refine setIntegral_eq_zero_of_ae_eq_zero ?_
-      filter_upwards [indicatorConstLp_coeFn (p := 2) (hs := (hAo n).measurableSet)
-        (hμs := hfin n) (c := e)] with y h hy
-      rw [h, Set.indicator_of_notMem (Set.disjoint_left.1
-        ((Set.disjoint_image_iff Subtype.val_injective).2 (hd hmn)) hy), inner_zero_right]
-  exact not_finite_iff_infinite.2 inferInstance hli.finite
+  exact not_finite_iff_infinite.2 inferInstance (linearIndependent_indicatorConstLp
+    (fun n ↦ (hAo n).measurableSet) hfin hpos
+    (fun _ _ h ↦ (Set.disjoint_image_iff Subtype.val_injective).2 (hd h)) he).finite
 
 end InfiniteDimensional
 
@@ -166,7 +156,6 @@ theorem eq_zero_of_forall_inner_toLpCLM_eq_zero (f : Lp F 2 (μ.restrict Ω))
     let v : HkZero μ Ω k F :=
       ⟨testFunctionToWkpSpace μ Ω 2 k F φ, testFunctionToWkpSpace_mem_WkpZero φ⟩
     have hv := h v
-    rw [HkZero.toLpCLM_apply, L2.inner_def] at hv
     rw [real_inner_comm, ← integral_inner (TestFunction.integrable_smul ψ hf).restrict e, ← hv]
     refine integral_congr_ae ?_
     filter_upwards [coeFn_testFunctionToWkpSpace (μ := μ) (p := 2) (k := k) φ] with x hx
@@ -176,8 +165,7 @@ theorem eq_zero_of_forall_inner_toLpCLM_eq_zero (f : Lp F 2 (μ.restrict Ω))
     rw [real_inner_smul_right, real_inner_smul_right, real_inner_comm]
   have hae : (f : E → F) =ᵐ[μ.restrict Ω] (0 : E → F) := by
     refine ae_eq_of_integral_testFunction_smul_eq hf h0 fun ψ ↦ ?_
-    simp only [Pi.zero_apply, smul_zero, integral_zero]
-    exact inner_self_eq_zero.1 (key ψ _)
+    simpa using inner_self_eq_zero.1 (key ψ _)
   exact Lp.ext (hae.trans (Lp.coeFn_zero F 2 _).symm)
 
 /-- **`S` is injective**: `S f = 0` forces `‖R f‖² = ⟪S f, f⟫ = 0`, so `f` is orthogonal to

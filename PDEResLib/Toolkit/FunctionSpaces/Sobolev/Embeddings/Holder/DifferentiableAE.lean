@@ -119,7 +119,6 @@ private theorem ofReal_rpow_mul_rpow_eq {n : ℕ} {q s : ℝ} (hq : 0 < q) (hs :
       ENNReal.ofReal (2 ^ ((n : ℝ) / q)) * ENNReal.ofReal s := by
   rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity), ← ENNReal.ofReal_mul
     (by positivity), ← ENNReal.ofReal_mul (by positivity)]
-  congr 1
   rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity), Real.mul_rpow (by norm_num) hs.le,
     ← div_eq_mul_one_div]
   rw [show s ^ (1 - n / q) * (2 ^ ((n : ℝ) / q) * s ^ ((n : ℝ) / q)) =

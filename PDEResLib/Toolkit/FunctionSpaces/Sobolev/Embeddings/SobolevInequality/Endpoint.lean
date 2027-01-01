@@ -47,8 +47,7 @@ theorem eLpNorm_fderiv_norm_rpow_le [SecondCountableTopology E] {u : E → F} (h
     {γ : ℝ} (hγ : 1 < γ) (q p r : ℝ≥0∞) [ENNReal.HolderTriple q p r] :
     eLpNorm (fderiv ℝ fun x ↦ ‖u x‖ ^ γ) r μ ≤ ENNReal.ofReal γ *
       (eLpNorm u (q * ENNReal.ofReal (γ - 1)) μ ^ (γ - 1) * eLpNorm (fderiv ℝ u) p μ) := by
-  have hg : Continuous fun x ↦ ‖u x‖ ^ (γ - 1) :=
-    hu.continuous.norm.rpow_const fun _ ↦ .inr (by linarith)
+  have hg : Continuous fun x ↦ ‖u x‖ ^ (γ - 1) := by fun_prop
   have hum := hu.continuous.aestronglyMeasurable (μ := μ)
   have hDu := (hu.continuous_fderiv one_ne_zero).aestronglyMeasurable (μ := μ)
   rw [← eLpNorm_norm_rpow u hum (by linarith)]
@@ -84,7 +83,6 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint [IsFiniteMeasureOnCompacts �
     rw [hp', NNReal.coe_inv, sub_pos] at h
     exact (inv_lt_inv₀ (by linarith) (by linarith)).1 h
   have hnp : (0 : ℝ) < n - p := by linarith
-  have hp1' : (0 : ℝ) < p - 1 := by linarith
   set γ : ℝ := p * (n - 1) / (n - p) with hγdef
   have hγ : 1 < γ := by rw [hγdef, one_lt_div hnp]; nlinarith
   have hp'R : (p' : ℝ) = n * p / (n - p) := by
@@ -97,8 +95,6 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint [IsFiniteMeasureOnCompacts �
   have h1 : (n' : ℝ≥0∞) * ENNReal.ofReal γ = p' := by
     rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_coe_nnreal (p := p'), ← ENNReal.ofReal_mul
       n'.coe_nonneg, hp'R, hn.coe.conjugate_eq, NNReal.coe_natCast, hγdef]
-    congr 1
-    have : (n : ℝ) - 1 ≠ 0 := by linarith
     field_simp
   have h2 : (q : ℝ≥0∞) * ENNReal.ofReal (γ - 1) = p' := by
     rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_coe_nnreal (p := p'), ← ENNReal.ofReal_mul
@@ -130,8 +126,8 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint [IsFiniteMeasureOnCompacts �
   refine (ENNReal.mul_le_mul_iff_right (ENNReal.rpow_pos (pos_iff_ne_zero.2 h0) ht).ne'
     (ENNReal.rpow_ne_top_of_nonneg (by linarith : 0 ≤ γ - 1) ht)).1 ?_
   calc eLpNorm u p' μ ^ (γ - 1) * eLpNorm u p' μ
-      = eLpNorm u p' μ ^ (γ - 1) * eLpNorm u p' μ ^ (1 : ℝ) := by rw [ENNReal.rpow_one]
-    _ = eLpNorm u p' μ ^ γ := by rw [← ENNReal.rpow_add _ _ h0 ht, sub_add_cancel]
+      = eLpNorm u p' μ ^ γ := by
+        simpa using (ENNReal.rpow_add (γ - 1) 1 h0 ht).symm
     _ ≤ _ := hv.trans (mul_le_mul' le_rfl hd)
     _ = _ := by rw [ENNReal.ofReal]; ring
 
@@ -150,7 +146,6 @@ theorem MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_endpoint
         eLpNorm (weakIteratedFDeriv μ ⊤ 1 u) p μ :=
   hu.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp.le) ENNReal.coe_ne_top _
     fun _ hφ hφc ↦ by
-      push_cast
       exact eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint hn
         (fun _ hv hvc ↦ eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp hend hv hvc) hφ hφc hp hp'
 
@@ -167,7 +162,6 @@ theorem MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_endpoint {Ω : Opens
       Cn * Real.toNNReal (p * ((finrank ℝ E : ℝ) - 1) / ((finrank ℝ E : ℝ) - p)) *
         eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω) :=
   hu.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp.le) _ fun _ hφ hφc ↦ by
-    push_cast
     exact eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint hn
       (fun _ hv hvc ↦ eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp hend hv hvc) hφ hφc hp hp'
 

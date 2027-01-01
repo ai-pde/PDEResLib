@@ -120,8 +120,7 @@ private theorem integral_steklovKernel {h : ℝ} (hh : 0 < h) : ∫ s, steklovKe
 private theorem support_steklovKernel_subset (h : ℝ) :
     Function.support (steklovKernel h) ⊆ Metric.closedBall 0 h := by
   refine Set.support_indicator_subset.trans fun s hs ↦ ?_
-  rw [Real.closedBall_eq_Icc]
-  exact ⟨by linarith [hs.1, hs.2], by linarith [hs.2]⟩
+  simpa [Real.closedBall_eq_Icc] using ⟨by linarith [hs.1, hs.2], by linarith [hs.2]⟩
 
 /-- **Steklov averages converge in `Lᵖ`**: `‖Kₕ ⋆ g − g‖_p → 0` as `h → 0⁺`,
 `Kₕ = h⁻¹ 𝟙_{[0, h)}`. -/
@@ -137,8 +136,7 @@ private theorem tendsto_eLpNorm_steklov_sub {G : Type*} [NormedAddCommGroup G] [
     (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id) hp hp' hg
   simp only [steklovKernel, Pi.zero_apply]
   by_cases hs : s ∈ Ico 0 h
-  · rw [indicator_of_mem hs]
-    exact inv_nonneg.2 (hs.1.trans hs.2.le)
+  · simpa [indicator_of_mem hs] using inv_nonneg.2 (hs.1.trans hs.2.le)
   · rw [indicator_of_notMem hs]
 
 /-- For `h ≥ 0`, `a ≤ x < b` and `g` extended by `0` from `(a, b)`,
@@ -149,10 +147,7 @@ private theorem steklovKernel_convolution_indicator {G : Type*} [NormedAddCommGr
       h⁻¹ • ∫ s in (max (x - h) a)..x, g s := by
   have e (s : ℝ) : steklovKernel h (x - s) • (Ioo a b).indicator g s =
       (Ioc (max (x - h) a) x).indicator (fun s ↦ h⁻¹ • g s) s := by
-    have hs : s ∈ Ioc (max (x - h) a) x ↔ x - s ∈ Ico 0 h ∧ s ∈ Ioo a b := by
-      simp only [mem_Ioc, mem_Ico, mem_Ioo, max_lt_iff]
-      have := hx.2
-      constructor <;> intro _ <;> refine ⟨⟨?_, ?_⟩, ?_⟩ <;> grind
+    have hs : s ∈ Ioc (max (x - h) a) x ↔ x - s ∈ Ico 0 h ∧ s ∈ Ioo a b := by grind
     by_cases h1 : x - s ∈ Ico 0 h <;> by_cases h2 : s ∈ Ioo a b <;>
       simp [steklovKernel, indicator, hs, h1, h2]
   rw [convolution_lsmul_swap, integral_congr_ae (ae_of_all _ e), integral_indicator
@@ -182,9 +177,7 @@ theorem inner_continuousRep_sub_eq [p.HolderConjugate q] (hab : a < b) (h : G.Me
   have hrep : ∀ τ ∈ Icc a b, G.continuousRep a b (fun _ ↦ v) τ = G.ι v := fun τ hτ ↦
     G.eqOn_continuousRep hab.ne continuousOn_const (Eventually.of_forall fun _ ↦ rfl) hτ
   rw [hrep t ht, hrep s hs] at e
-  simp only [Pi.zero_apply, zero_apply, add_zero] at e
-  rw [inner_sub_left, e]
-  ring
+  simp [zero_apply, add_zero, inner_sub_left, e]
 
 /-- **Chain rule inequality for a convex functional** on a Gelfand triple `V ⊂ H ⊂ V'`. Let
 `u ∈ L²(a, b; V)` with `u' = w ∈ L²(a, b; V')`, `ũ = G.continuousRep a b u`, `Φ : H → ℝ`

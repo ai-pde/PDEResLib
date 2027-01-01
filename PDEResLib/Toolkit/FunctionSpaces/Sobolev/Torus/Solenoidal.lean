@@ -59,7 +59,6 @@ theorem pair_eq_tsum (f : VectorField d (s - 1)) (w : VectorField d (s + 1)) :
 /-- `|⟨f, w⟩_{Hˢ}| ≤ ‖f‖_{H^{s−1}} ‖w‖_{H^{s+1}}`. -/
 theorem norm_pair_le (f : VectorField d (s - 1)) (w : VectorField d (s + 1)) :
     ‖pair f w‖ ≤ ‖f‖ * ‖w‖ := by
-  rw [pair]
   refine (norm_inner_le_norm (𝕜 := ℂ) _ _).trans ?_
   exact mul_le_mul ((norm_inclusion_le _ _).trans_eq (norm_bessel _ _))
     ((norm_inclusion_le _ _).trans_eq (norm_bessel _ _)) (norm_nonneg _) (norm_nonneg _)
@@ -67,8 +66,7 @@ theorem norm_pair_le (f : VectorField d (s - 1)) (w : VectorField d (s + 1)) :
 /-- For `f ∈ Hˢ`, the pairing is the `Hˢ` inner product. -/
 theorem pair_inclusion_left (f : VectorField d s) (w : VectorField d (s + 1)) :
     pair (inclusion (by linarith) f) w = ⟪f, (inclusion (by linarith) w : VectorField d s)⟫_ℂ := by
-  rw [pair_eq_tsum, inner_eq_tsum]
-  simp only [coeff_inclusion]
+  simp [pair_eq_tsum, inner_eq_tsum]
 
 /-- The real part of the pairing, as a real bilinear form. -/
 def rpair : VectorField d (s - 1) →L[ℝ] VectorField d (s + 1) →L[ℝ] ℝ :=

@@ -99,8 +99,7 @@ def truncate (n : ℕ) : LinearEvolutionData V W H where
     split_ifs
     · exact ht v
     · rw [coerciveForm_apply, real_inner_self_eq_norm_sq]
-      have : 0 ≤ P.gardingCoeff t * ‖P.incWH (P.incVW v)‖ ^ 2 := by positivity
-      linarith
+      nlinarith
 
 /-- Truncation does not change the horizon. -/
 @[simp] theorem truncate_T (n : ℕ) : (P.truncate n).T = P.T := rfl
@@ -165,14 +164,11 @@ theorem tendsto_integral_truncate_sub {h : ℝ → V} (hc : Continuous h) :
       (fun t ↦ ‖(P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)‖ ^ 2) P.μ :=
     (((hap (P.aestronglyMeasurable_truncatedForm n)).sub (hap
       P.memLp_gardingForm.aestronglyMeasurable)).norm).pow 2
-  have hint : Integrable (fun t ↦ ((‖P.gardingForm t‖ + ‖P.coerciveForm‖) * S) ^ 2) P.μ :=
-    ((hg.add (memLp_const _)).mul_const S).integrable_sq
   have hlim := tendsto_integral_of_dominated_convergence (f := fun _ ↦ (0 : ℝ)) (μ := P.μ)
     (fun t ↦ ((‖P.gardingForm t‖ + ‖P.coerciveForm‖) * S) ^ 2)
-    hmeas hint
+    hmeas (((hg.add (memLp_const _)).mul_const S).integrable_sq)
     (fun n ↦ ae_restrict_of_forall_mem measurableSet_Ioo fun t ht ↦ by
-      rw [Real.norm_of_nonneg (by positivity)]
-      exact pow_le_pow_left₀ (norm_nonneg _) (hbound n t ht) 2)
+      simpa using pow_le_pow_left₀ (norm_nonneg _) (hbound n t ht) 2)
     (Eventually.of_forall fun t ↦ (tendsto_const_nhds (x := (0 : ℝ))).congr' ?_)
   · simpa using hlim
   · filter_upwards [eventually_ge_atTop ⌈‖P.gardingForm t‖⌉₊] with n hn

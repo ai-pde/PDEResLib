@@ -122,14 +122,13 @@ theorem lintegral_annulus_norm_rpow [Nontrivial E] {b a R : ℝ} (ha : 0 < a) (h
     exact fun h ↦ ha.not_ge h.1
   rw [setLIntegral_norm_preimage_rpow μ measurableSet_Ioc, hset]
   let p : ℝ := finrank ℝ E - 1 + b
-  change _ * (∫⁻ r in Ioc a R, ENNReal.ofReal (r ^ p)) = _
   have hi : IntervalIntegrable (fun r : ℝ ↦ r ^ p) volume a R := by
     refine ContinuousOn.intervalIntegrable ?_
     exact continuousOn_id.rpow_const (fun x hx ↦ Or.inl (fun h ↦ hpos (h ▸ hx)))
   rw [← ofReal_integral_eq_lintegral_ofReal hi.1
     (ae_restrict_of_forall_mem measurableSet_Ioc fun r hr ↦ Real.rpow_nonneg (ha.trans hr.1).le _),
     ← intervalIntegral.integral_of_le haR]
-  have hp : p + 1 = finrank ℝ E + b := by dsimp [p]; ring
+  have hp : p + 1 = finrank ℝ E + b := by ring
   split_ifs with hb
   · have hp' : p = -1 := by linarith
     simp only [hp', Real.rpow_neg_one, integral_inv hpos]
@@ -202,9 +201,8 @@ theorem rpow_mul_sqrt_annulus_rpow_factor_le {a q R : ℝ} (hR : 1 ≤ R) :
     ring
   · refine ⟨Real.sqrt (R ^ q / q), Real.sqrt_nonneg _, fun N hN ↦ ?_⟩
     have h := annulus_rpow_factor_le (q := q) (zero_lt_one.trans_le hN) hR₀
-    simp only [hq, hq.ne', hq.not_gt, ite_true, ite_false] at h ⊢
-    rw [mul_comm]
-    exact mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt h) (by positivity)
+    simpa [hq, hq.ne', hq.not_gt, ite_true, ite_false, mul_comm] using
+      mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt h) (by positivity)
 
 /-- When the moment has order at least one, the three annular decay rates
 can be expressed in terms of the sum of the moment order and half the annular exponent. -/
@@ -238,8 +236,7 @@ theorem rpow_mul_sqrt_annulus_rpow_factor_le_of_one_le {a q R : ℝ}
   rcases lt_trichotomy q 0 with hq | rfl | hq
   · simp only [hq, ite_true]
     rcases lt_trichotomy (a + q / 2) 1 with hb | hb | hb
-    · simp only [hb, ite_true]
-      exact le_mul_of_one_le_left (by positivity) hD
+    · simpa [hb, ite_true] using le_mul_of_one_le_left (by positivity) hD
     · simp only [hb, lt_self_iff_false, ite_false, ite_true]
       refine (ht (by linarith)).trans ?_
       exact (le_mul_of_one_le_right (by positivity) hlog).trans
@@ -251,7 +248,7 @@ theorem rpow_mul_sqrt_annulus_rpow_factor_le_of_one_le {a q R : ℝ}
     · simp [Real.rpow_neg_one, D]
     · simp only [ha'.ne', ite_false, D, ha', ite_true]
       let ε : ℝ := 2 * (a - 1)
-      have hε : 0 < ε := by dsimp [ε]; linarith
+      have hε : 0 < ε := by linarith
       have hpow : 1 ≤ N ^ ε := Real.one_le_rpow hN hε.le
       have h := Real.log_le_rpow_div hN₀.le hε
       have hl : 1 + Real.log N ≤ N ^ ε * (1 + ε⁻¹) := by
@@ -263,7 +260,7 @@ theorem rpow_mul_sqrt_annulus_rpow_factor_le_of_one_le {a q R : ℝ}
       calc
         _ = Real.sqrt (1 + ε⁻¹) * (N ^ (-a) * N ^ (ε * (1 / 2))) := by ring
         _ = _ := by
-          rw [← Real.rpow_add hN₀, show -a + ε * (1 / 2) = -1 by dsimp [ε]; ring,
+          rw [← Real.rpow_add hN₀, show -a + ε * (1 / 2) = -1 by ring,
             Real.rpow_neg_one]
   · have hb : 1 < a + q / 2 := by linarith
     simp only [hq.not_gt, hq.ne', ite_false, hb.not_gt, hb.ne']
@@ -402,7 +399,6 @@ theorem lintegral_min_rpow_div_eq {s q a b : ℝ} (hq : 0 ≤ q) (hsq : 0 ≤ s 
     rw [← hdil, smul_eq_mul, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
       mul_inv_cancel₀ (by positivity), ENNReal.ofReal_one, one_mul]
   rw [hI, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-  congr 2
   rw [hc_def, Real.rpow_add (div_pos hb ha), ← Real.rpow_natCast,
     Real.div_rpow hb.le ha.le, Real.div_rpow hb.le ha.le, Real.rpow_sub hb]
   field_simp
@@ -436,7 +432,6 @@ theorem lintegral_min_norm_rpow_div [Nontrivial E] {s q : ℝ} (hs₀ : 0 < s) (
     show (finrank ℝ E : ℝ) + -(finrank ℝ E + s * q) = -(s * q) by ring, neg_neg, Real.one_rpow,
     Real.one_rpow, mul_one, ← add_mul, ← ENNReal.ofReal_add (by positivity) (by positivity)]
   congr 2
-  have h1s : 1 - s ≠ 0 := (sub_pos.2 hs₁).ne'
   field_simp
   ring
 
@@ -550,7 +545,6 @@ theorem eLpNorm_fracLipKernel [Nontrivial E] {p : ℝ≥0∞} (hp₀ : p ≠ 0) 
     eLpNorm (fracLipKernel p s L B) p μ = ENNReal.ofReal (L ^ s * B ^ (1 - s)) *
       (ENNReal.ofReal (finrank ℝ E / (p.toReal * s * (1 - s))) * μ (ball 0 1)) ^ p.toReal⁻¹ := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
-  have h1s : 0 < 1 - s := sub_pos.2 hs₁
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp
     (measurable_fracLipKernel p s L B).aestronglyMeasurable]
   simp_rw [enorm_fracLipKernel_rpow hp₀ hp hL hB]

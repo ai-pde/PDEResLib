@@ -45,10 +45,8 @@ theorem isSegmentFamily_isClassicalSegment (F : ℝ → E → E) :
       · have hbt := not_le.1 htb
         rw [piecewise_eq_of_notMem _ _ _ (notMem_Iic.2 hbt), hγv ⟨hbt.le, ht.2⟩]
     have hac : a ≤ c := (hab.trans hbc).le
-    refine ⟨hac, ?_, ?_, fun t ht ↦ ?_⟩
+    refine ⟨hac, ?_, ?_, fun t ht ↦ by simpa [heq ht] using (hγ t ht).congr heq (heq ht)⟩
     · rw [heq ⟨le_rfl, hac⟩, hγu ⟨le_rfl, hab.le⟩, h₁.2.1]
     · rw [heq ⟨hac, le_rfl⟩, hγv ⟨hbc.le, le_rfl⟩, h₂.2.2.1]
-    · rw [heq ht]
-      exact (hγ t ht).congr heq (heq ht)
 
 end PDEResLib

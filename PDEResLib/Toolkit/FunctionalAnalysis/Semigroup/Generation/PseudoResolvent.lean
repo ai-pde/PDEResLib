@@ -52,28 +52,24 @@ private theorem pr_comm
   rcases eq_or_ne lam mu with h | h
   · rw [h]
   · have h1 := hid lam mu hlam hmu x
-    have h2 := hid mu lam hmu hlam x
-    have hne : mu - lam ≠ 0 := sub_ne_zero.2 (Ne.symm h)
-    refine smul_right_injective X hne ?_
+    refine smul_right_injective X (sub_ne_zero.2 (Ne.symm h)) ?_
     simp only
     rw [← h1, show (mu - lam) • R mu (R lam x) = -((lam - mu) • R mu (R lam x)) by
-      rw [← neg_smul, neg_sub], ← h2, neg_sub]
+      rw [← neg_smul, neg_sub], ← hid mu lam hmu hlam x, neg_sub]
 
 /-- The sequence `μₙ = n + 2|ω| + 1`, with `ω < μₙ ≤ 2 (μₙ − ω)` and `μₙ → ∞`. -/
 private def prMu (ω : ℝ) (n : ℕ) : ℝ := n + (2 * |ω| + 1)
 
 /-- The approximation points lie to the right of `ω`. -/
 private theorem prMu_gt (ω : ℝ) (n : ℕ) : ω < prMu ω n := by
-  have := le_abs_self ω; have := abs_nonneg ω; have : (0 : ℝ) ≤ n := n.cast_nonneg
-  unfold prMu; linarith
+  have := le_abs_self ω; have := abs_nonneg ω; unfold prMu; linarith
 
 /-- The approximation points are at most twice their distance to `ω`. -/
 private theorem prMu_le (ω : ℝ) (n : ℕ) : prMu ω n ≤ 2 * (prMu ω n - ω) := by
-  have := le_abs_self ω; have : (0 : ℝ) ≤ n := n.cast_nonneg; unfold prMu; linarith
+  have := le_abs_self ω; unfold prMu; linarith
 
 /-- The distance of the approximation points to `ω` tends to infinity. -/
 private theorem tendsto_prMu_sub (ω : ℝ) : Tendsto (fun n ↦ prMu ω n - ω) atTop atTop := by
-  unfold prMu
   exact tendsto_atTop_add_const_right _ _
     (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
 
@@ -106,11 +102,10 @@ private theorem pr_tendsto_smul
     rintro _ ⟨z, rfl⟩
     have heq : ∀ n, (prMu ω n • R (prMu ω n)) (R lam₀ z) - R lam₀ z =
         R (prMu ω n) (lam₀ • R lam₀ z - z) := fun n ↦ by
-      have h := hid (prMu ω n) lam₀ (prMu_gt ω n) hlam₀ z
       rw [show (prMu ω n • R (prMu ω n)) (R lam₀ z) = prMu ω n • R (prMu ω n) (R lam₀ z) from rfl,
         _root_.map_sub, ContinuousLinearMap.map_smul_of_tower]
       rw [show R (prMu ω n) z = R lam₀ z + (lam₀ - prMu ω n) • R (prMu ω n) (R lam₀ z) by
-        rw [← h]; abel]
+        rw [← hid (prMu ω n) lam₀ (prMu_gt ω n) hlam₀ z]; abel]
       module
     have h0 : Tendsto (fun n ↦ R (prMu ω n) (lam₀ • R lam₀ z - z)) atTop (𝓝 0) := by
       refine squeeze_zero_norm (fun n ↦ (R (prMu ω n)).le_of_opNorm_le
@@ -159,8 +154,7 @@ theorem exists_resolvent_eq_of_pseudoResolvent {R : ℝ → X →L[𝕜] X} {M �
     {lam₀ : ℝ} (hlam₀ : ω < lam₀) (hdense : Dense (range (R lam₀))) :
     ∃ T : C0Semigroup 𝕜 X, T.IsBound M ω ∧ ∀ lam, ω < lam → ∀ x, T.resolvent lam x = R lam x := by
   set R₀ : X →ₗ[𝕜] X := (R lam₀ : X →ₗ[𝕜] X)
-  have hinj : Function.Injective R₀ := pr_injective hid hpow hlam₀ hdense
-  set e := LinearEquiv.ofInjective R₀ hinj
+  set e := LinearEquiv.ofInjective R₀ (pr_injective hid hpow hlam₀ hdense)
   have he : ∀ (z w : X) (h : w ∈ LinearMap.range R₀), R lam₀ z = w → (e.symm ⟨w, h⟩ : X) = z :=
     fun z w h hzw ↦ by
       rw [LinearEquiv.symm_apply_eq]
@@ -179,14 +173,12 @@ theorem exists_resolvent_eq_of_pseudoResolvent {R : ℝ → X →L[𝕜] X} {M �
   have hmem : ∀ lam, ω < lam → ∀ y, R lam y ∈ A.domain := fun lam hlam y ↦
     ⟨y + (lam₀ - lam) • R lam y, (pr_eq_apply hid hlam hlam₀ y).symm⟩
   have hres : ∀ lam (hlam : ω < lam), HasRealResolventAt A lam (R lam) := by
-    intro lam hlam
-    refine ⟨fun y ↦ ⟨hmem lam hlam y, ?_⟩, fun x ↦ ?_⟩
+    refine fun lam hlam ↦ ⟨fun y ↦ ⟨hmem lam hlam y, ?_⟩, fun x ↦ ?_⟩
     · rw [hA, he (y + (lam₀ - lam) • R lam y) _ _ (pr_eq_apply hid hlam hlam₀ y).symm]
       module
     · set z := (e.symm x : X)
-      have hx : (x : X) = R lam₀ z := (hRe x).symm
       have h := hid lam lam₀ hlam hlam₀ z
-      rw [hA, hx, show (e.symm x : X) = z from rfl,
+      rw [hA, (hRe x).symm, show (e.symm x : X) = z from rfl,
         show lam • R lam₀ z - (lam₀ • R lam₀ z - z) = (lam - lam₀) • R lam₀ z + z by module,
         _root_.map_add, ContinuousLinearMap.map_smul_of_tower,
         show R lam z = R lam₀ z + (lam₀ - lam) • R lam (R lam₀ z) by rw [← h]; abel]

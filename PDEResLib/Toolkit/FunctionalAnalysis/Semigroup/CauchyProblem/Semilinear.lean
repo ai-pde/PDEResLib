@@ -151,7 +151,6 @@ theorem exists_isMildSolution (hF : ∀ R : ℝ, ∃ L : ℝ≥0, LipschitzOnWit
   set ρ : ℝ := K * |R| + 1
   have hρ : 0 < ρ := by positivity
   obtain ⟨L, hL⟩ := hF ρ
-  have hG := lipschitzWith_trunc hρ hL
   -- a bound for the truncated nonlinearity, and the existence time
   set B : ℝ := ‖F 0‖ + L * ρ
   have hB : ∀ v, ‖F (radialRetraction ρ v)‖ ≤ B := fun v ↦ by
@@ -160,10 +159,9 @@ theorem exists_isMildSolution (hF : ∀ R : ℝ, ∃ L : ℝ≥0, LipschitzOnWit
     rw [sub_zero] at h
     linarith [norm_le_norm_sub_add (F (radialRetraction ρ v)) (F 0),
       mul_le_mul_of_nonneg_left hv L.coe_nonneg, show B = ‖F 0‖ + L * ρ from rfl]
-  have hB0 : 0 ≤ B := by positivity
   refine ⟨min 1 (1 / (K * B + 1)), by positivity, fun x hx ↦ ?_⟩
-  obtain ⟨u, hu⟩ := T.exists_isMildSolution_of_lipschitzWith hG x (τ := min 1 (1 / (K * B + 1)))
-    (by positivity)
+  obtain ⟨u, hu⟩ := T.exists_isMildSolution_of_lipschitzWith (lipschitzWith_trunc hρ hL) x
+    (τ := min 1 (1 / (K * B + 1))) (by positivity)
   refine ⟨u, (T.isMildSolution_trunc_iff hρ fun t ht ↦ ?_).1 hu⟩
   have ht1 : t ≤ 1 := ht.2.trans (min_le_left _ _)
   have htB : K * B * t ≤ 1 := by
@@ -177,8 +175,7 @@ theorem exists_isMildSolution (hF : ∀ R : ℝ, ∃ L : ℝ≥0, LipschitzOnWit
       rw [uIoc_of_le ht.1] at hs
       exact (T _).le_of_opNorm_le_of_le (hKb _ ⟨sub_nonneg.2 hs.2, by linarith [hs.1]⟩) (hB _)
   rw [sub_zero, abs_of_nonneg ht.1] at h2
-  rw [hu.2 t ht]
-  exact (norm_add_le _ _).trans (add_le_add h1 (h2.trans htB))
+  simpa [hu.2 t ht] using (norm_add_le _ _).trans (add_le_add h1 (h2.trans htB))
 
 /-- **Uniqueness** of mild solutions. -/
 theorem IsMildSolution.eqOn (hF : ∀ R : ℝ, ∃ L : ℝ≥0, LipschitzOnWith L F (closedBall 0 R))
@@ -259,8 +256,7 @@ theorem exists_maximal (hF : ∀ R : ℝ, ∃ L : ℝ≥0, LipschitzOnWith L F (
   have hu : ∀ {τ v}, T.IsMildSolution F x τ v → T.IsMildSolution F x τ u := fun {τ v} hv ↦
     IsMildSolution.congr T hv fun t ht ↦ by
       have h : ∃ v, T.IsMildSolution F x t v := ⟨v, hv.mono T ht.2⟩
-      simp only [u, dite_eq_left h]
-      exact h.choose_spec.eqOn T hF (hv.mono T ht.2) ⟨ht.1, le_rfl⟩
+      simpa [u, dite_eq_left h] using h.choose_spec.eqOn T hF (hv.mono T ht.2) ⟨ht.1, le_rfl⟩
   set Tmax : ℝ≥0∞ := ⨆ (τ : ℝ) (_ : ∃ v, T.IsMildSolution F x τ v), ENNReal.ofReal τ
   have hle : ∀ {τ v}, T.IsMildSolution F x τ v → ENNReal.ofReal τ ≤ Tmax := fun {τ v} hv ↦
     le_iSup₂ (f := fun (τ : ℝ) (_ : ∃ v, T.IsMildSolution F x τ v) ↦ ENNReal.ofReal τ) τ ⟨v, hv⟩

@@ -65,8 +65,7 @@ theorem norm_sq_le_of_forall_abs_le {a : ℝ} {y : EuclideanSpace ℝ (Fin n)}
 theorem isBounded_openCube (a : ℝ) : Bornology.IsBounded (openCube n a) := by
   refine (Metric.isBounded_closedBall (x := (0 : EuclideanSpace ℝ (Fin n)))
     (r := Real.sqrt ((n : ℝ) * a ^ 2))).subset fun y hy ↦ ?_
-  rw [Metric.mem_closedBall, dist_zero_right]
-  exact Real.le_sqrt_of_sq_le (norm_sq_le_of_forall_abs_le fun i ↦ (hy i).le)
+  simpa using Real.le_sqrt_of_sq_le (norm_sq_le_of_forall_abs_le fun i ↦ (hy i).le)
 
 /-- **Boundary of the cube**: a point of `closure (openCube n a) \ openCube n a` has all
 coordinates in `[-a, a]` and some coordinate of absolute value exactly `a`. -/

@@ -286,9 +286,7 @@ theorem norm_le_sum_norm_apply_single_fin_one (A : EuclideanSpace ℝ (Fin n) [�
     ‖A‖ ≤ ∑ i, ‖A fun _ ↦ EuclideanSpace.single i 1‖ := by
   rw [← LinearIsometryEquiv.norm_map (continuousMultilinearCurryFin1 ℝ _ F) A]
   refine (ContinuousLinearMap.norm_le_sum_norm_single _).trans (le_of_eq ?_)
-  refine sum_congr rfl fun i _ ↦ ?_
-  rw [continuousMultilinearCurryFin1_apply]
-  congr 2
+  rfl
 
 end Pointwise
 
@@ -314,8 +312,7 @@ theorem HasWeakFTaylorSeriesUpTo.hasWeakLineDeriv_apply_single
       (EuclideanSpace.single i 1)
       (fun x ↦ D (j + 1) x fun m ↦
         EuclideanSpace.single ((Fin.cons i s : Fin (j + 1) → Fin n) m) 1) := by
-  rw [single_comp_cons]
-  exact h.hasWeakLineDeriv_apply hj _ _
+  simpa [single_comp_cons] using h.hasWeakLineDeriv_apply hj _ _
 
 /-- **Partial derivatives** of a Sobolev function: `D^{j+1} u (e_i, e_s) = ∂ᵢ [D^j u (e_s)]`
 weakly, for `j < k`. -/
@@ -340,10 +337,7 @@ theorem HasWeakFTaylorSeriesUpTo.ae_eq_apply_single_of_partials
   induction j with
   | zero =>
     refine Eventually.of_forall fun x ↦ ?_
-    rw [hg₀]
-    change u x = D 0 x _
-    rw [h.1 x]
-    simp
+    simp [hg₀, h.1 x]
   | succ j ih =>
     rw [← Fin.cons_self_tail s]
     exact ((hg j (by omega) (s 0) (Fin.tail s)).congr_ae (ih (by omega) (Fin.tail s))
@@ -515,20 +509,16 @@ theorem memWkp_iff_exists_partials [NeZero n] :
         g j t x := fun j x t ↦ ofSingleValues_apply_single _ t
     refine ⟨D, fun x ↦ ?_, fun j hj ↦ ?_, fun j hj ↦ ?_⟩
     · refine continuousMultilinearMap_ext_orthonormalBasis b fun s ↦ ?_
-      simp only [b, EuclideanSpace.basisFun_apply, hDs, hg₀]
-      simp
-    · rw [show D j = fun x ↦ ∑ s, L j s (g j s x) from rfl]
-      exact memLp_finsetSum (ε' := EuclideanSpace ℝ (Fin n) [×j]→L[ℝ] F) _
+      simp [b, EuclideanSpace.basisFun_apply, hDs, hg₀]
+    · exact memLp_finsetSum (ε' := EuclideanSpace ℝ (Fin n) [×j]→L[ℝ] F) _
         fun s _ ↦ (L j s).comp_memLp' (hp j hj s)
     · have hsum : ∀ i, HasWeakLineDeriv μ Ω (D j) (EuclideanSpace.single i 1)
           (fun x ↦ ∑ s, L j s (g (j + 1) (Fin.cons i s) x)) := fun i ↦
         hasWeakLineDeriv_finset_sum _ fun s _ ↦ (hg j hj i s).continuousLinearMap_comp (L j s)
       have hloc : LocallyIntegrableOn (D (j + 1)) Ω μ := by
-        rw [show D (j + 1) = fun x ↦ ∑ s, L (j + 1) s (g (j + 1) s x) from rfl]
         refine locallyIntegrableOn_finset_sum _ fun t _ ↦
           (L (j + 1) t).locallyIntegrableOn_comp ?_
-        rw [← Fin.cons_self_tail t]
-        exact (hg j hj (t 0) (Fin.tail t)).locallyIntegrableOn_deriv
+        simpa using (hg j hj (t 0) (Fin.tail t)).locallyIntegrableOn_deriv
       refine hasWeakFDeriv_of_linearIsometryEquiv_single _ (hsum 0).locallyIntegrableOn hloc
         fun i ↦ ?_
       convert hsum i using 1
@@ -552,9 +542,7 @@ theorem memWkp_iff_exists_multiIndex [NeZero n] :
     fun α hα ↦ h.memLp_weakPartialDeriv hα⟩, fun ⟨g, hg₀, hg, hp⟩ ↦ ?_⟩
   refine memWkp_iff_exists_partials.2 ⟨fun j s ↦ g (multiIndexOf s), fun s ↦ by simpa using hg₀,
     fun j hj i s ↦ ?_, fun j hj s ↦ hp _ (by rwa [sum_multiIndexOf])⟩
-  dsimp only
-  rw [multiIndexOf_cons]
-  exact hg _ (by rwa [sum_multiIndexOf]) i
+  simpa [multiIndexOf_cons] using hg _ (by rwa [sum_multiIndexOf]) i
 
 /-- **The textbook definition of `W^{k,p}(Ω)` for the weak partial derivatives**: `u ∈ W^{k,p}`
 iff `∂ᵢ ∂^α u = ∂^{α + eᵢ} u` weakly for `|α| < k` and `∂^α u ∈ Lᵖ(Ω)` for `|α| ≤ k`. -/

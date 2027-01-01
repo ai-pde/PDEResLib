@@ -75,7 +75,6 @@ theorem two_pow_le_two_mul_bracket_of_block_ne_zero {j : ℕ} {v : E} (h : χ.bl
   rcases j with _ | i
   · simpa using (one_le_bracket v).trans (le_mul_of_one_le_left (bracket_pos v).le one_le_two)
   · have h1 := χ.lt_norm_of_block_ne_zero (by omega) h
-    simp only [add_tsub_cancel_right] at h1
     rw [pow_succ, mul_comm]
     exact mul_le_mul_of_nonneg_left (h1.le.trans (norm_le_bracket v)) zero_le_two
 
@@ -298,8 +297,7 @@ theorem exists_lintegral_bracket_rpow_mul_enorm_fourier_besselBlockSchwartz_le (
         refine mul_le_mul_right (lintegral_mono fun u ↦ mul_le_mul_left
           (ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (bracket_pos _).le
             (bracket_smul_le ?_ u) ha)) _) _
-        rw [abs_of_pos (inv_pos.2 hN0)]
-        exact inv_le_one_of_one_le₀ (one_le_pow₀ one_le_two)
+        simpa [abs_of_pos (inv_pos.2 hN0)] using inv_le_one_of_one_le₀ (one_le_pow₀ one_le_two)
     _ ≤ C₁ * (ENNReal.ofReal ((2 : ℝ) ^ |σ|) * weight σ (k + 1)) := by
         rw [mul_comm]
         refine mul_le_mul' (hM _ hε hε1) ?_
@@ -353,8 +351,7 @@ theorem exists_norm_ofSchwartz_smulLeftCLM_besselBlockSchwartz_le (σ s : ℝ) :
   refine ⟨2 ^ (|s| / 2) * C, by positivity, fun j f ↦ ?_⟩
   refine (BesselPotentialSpace.norm_ofSchwartz_smulLeftCLM_le _ f).trans
     (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-  rw [mul_assoc]
-  exact mul_le_mul_of_nonneg_left (hCb j) (by positivity)
+  simpa [mul_assoc] using mul_le_mul_of_nonneg_left (hCb j) (by positivity)
 
 /-- The distributional form of `exists_norm_ofSchwartz_smulLeftCLM_besselBlockSchwartz_le`:
 `‖θ_j ⟨v⟩^σ u‖_{H^s} ≤ C 2^{jσ} ‖u‖_{H^s}` for every `u ∈ H^s`. -/
@@ -369,8 +366,7 @@ theorem exists_norm_ofMemSobolev_smulLeftCLM_besselBlockSchwartz_le (σ s : ℝ)
   refine ⟨2 ^ (|s| / 2) * C, by positivity, fun j u hu ↦ ?_⟩
   refine (BesselPotentialSpace.norm_ofMemSobolev_smulLeftCLM_schwartz_le _ hu).trans
     (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-  rw [mul_assoc]
-  exact mul_le_mul_of_nonneg_left (hCb j) (by positivity)
+  simpa [mul_assoc] using mul_le_mul_of_nonneg_left (hCb j) (by positivity)
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- `θ_j ⟨v⟩^0 = θ_j`. -/

@@ -42,9 +42,7 @@ variable {d : Type*} [Fintype d]
 
 /-- `|k|² = ‖k‖²` for `k` viewed as a point of `ℝᵈ` (`PoissonSummation.latticePt`). -/
 theorem normSq_eq_norm_latticePt_sq (k : d → ℤ) :
-    normSq k = ‖PoissonSummation.latticePt k‖ ^ 2 := by
-  rw [EuclideanSpace.norm_sq_eq, normSq]
-  simp [PoissonSummation.latticePt_apply, Real.norm_eq_abs, sq_abs]
+    normSq k = ‖PoissonSummation.latticePt k‖ ^ 2 := by simp [EuclideanSpace.norm_sq_eq, normSq]
 
 /-- `⟨k⟩ = (1 + ‖k‖²)^{1/2}` for `k` viewed as a point of `ℝᵈ`. -/
 theorem bracket_eq_sqrt_norm (k : d → ℤ) :
@@ -64,7 +62,6 @@ theorem latticePt_sub (k m : d → ℤ) : PoissonSummation.latticePt (k - m) =
 
 /-- `|k − m|² = |m − k|²`. -/
 theorem normSq_sub_comm (k m : d → ℤ) : normSq (k - m) = normSq (m - k) := by
-  unfold normSq
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [Pi.sub_apply, Int.cast_sub]
   ring
@@ -93,13 +90,10 @@ theorem summable_rpow_bracket_neg {r : ℝ} (hr : (Fintype.card d : ℝ) < r) :
   have hpos : 0 < ‖PoissonSummation.latticePt k‖ := by
     refine norm_pos_iff.2 fun h0 ↦ hk0 ?_
     ext i
-    have := congrArg (fun x : EuclideanSpace ℝ d ↦ x i) h0
-    simpa using this
+    simpa using congrArg (fun x : EuclideanSpace ℝ d ↦ x i) h0
   rw [Real.norm_of_nonneg (rpow_bracket_pos k _).le]
-  have hd : (0 : ℝ) ≤ Fintype.card d := Nat.cast_nonneg _
   refine Real.rpow_le_rpow_of_nonpos hpos ?_ (by linarith)
-  rw [bracket_eq_sqrt_norm]
-  exact Real.le_sqrt_of_sq_le (by linarith)
+  simpa [bracket_eq_sqrt_norm] using Real.le_sqrt_of_sq_le (by linarith)
 
 /-- `|k| ≤ ⟨k⟩`. -/
 theorem sqrt_normSq_le_bracket (k : d → ℤ) : Real.sqrt (normSq k) ≤ bracket k := by

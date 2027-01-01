@@ -154,9 +154,7 @@ theorem bracketRpow_add_le (η : ℝ) (x y : E) (hy : ‖y‖ ≤ 1) :
   have ha : 0 < a := by positivity
   have hb : 0 < b := by positivity
   have hab : a ≤ 3 * b := one_add_norm_add_sq_le x y hy
-  have hba : b ≤ 3 * a := by
-    have := one_add_norm_add_sq_le (x + y) (-y) (by rwa [norm_neg])
-    rwa [add_neg_cancel_right] at this
+  have hba : b ≤ 3 * a := by simpa using one_add_norm_add_sq_le (x + y) (-y) (by rwa [norm_neg])
   rcases le_or_gt 0 η with hη | hη
   · rw [abs_of_nonneg hη, ← Real.mul_rpow (by norm_num) hb.le]
     exact Real.rpow_le_rpow ha.le hab (by positivity)
@@ -310,13 +308,9 @@ theorem tendsto_eLpNorm_normed_convolution_sub_of_isCompact {K : Set E} (hK : Is
   -- the mollifications of `g` converge in `Lᵖ(w μ)`: they vanish outside a fixed compact set
   set L : Set E := cthickening 1 K
   obtain ⟨c', hc', hle'⟩ := w.measure_restrict_le_smul_restrict μ hK.cthickening (subset_univ _)
-  have hlim := ENNReal.Tendsto.const_mul
-    (PDEResLib.tendsto_eLpNorm_normed_convolution_sub (μ := μ) hφ hp hp' hg)
-    (Or.inr (ENNReal.rpow_ne_top_of_nonneg (by positivity) hc') :
-      (0 : ℝ≥0∞) ≠ 0 ∨ c' ^ (1 / p).toReal ≠ ⊤)
-  rw [mul_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (Eventually.of_forall fun _ ↦ bot_le) ?_
+  refine tendsto_zero_of_le_const_mul
+    (ENNReal.rpow_ne_top_of_nonneg (y := (1 / p).toReal) (by positivity) hc')
+    (PDEResLib.tendsto_eLpNorm_normed_convolution_sub (μ := μ) hφ hp hp' hg) ?_
   filter_upwards [hφ.eventually (Iio_mem_nhds one_pos)] with i hi
   set X := (φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g - g
   have hfX : (φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f - f =ᵐ[w.measure μ] X := by
@@ -330,8 +324,7 @@ theorem tendsto_eLpNorm_normed_convolution_sub_of_isCompact {K : Set E} (hK : Is
     rintro _ ⟨a, ha, b, hb, rfl⟩
     rw [ContDiffBump.support_normed_eq, mem_ball, dist_zero_right] at ha
     refine mem_cthickening_of_dist_le _ b 1 K (hgK hb) ?_
-    rw [dist_eq_norm, add_sub_cancel_right]
-    exact (ha.trans hi).le
+    simpa using (ha.trans hi).le
   rw [eLpNorm_congr_ae hfX]
   refine (eLpNorm_le_mul_eLpNorm_restrict_of_ae_eq_zero hK.cthickening.measurableSet hle'
     (ae_of_all _ fun x hx ↦ notMem_support.1 fun h ↦ hx (hXL h))).trans ?_
@@ -433,8 +426,7 @@ theorem MemWeightedWkp.memLp_iteratedFDeriv_normed_convolution
   rw [funext (hf.iteratedFDeriv_normed_convolution φ hj)]
   refine (ContinuousWeight.eLpNorm_normed_convolution_le hw φ hφ hp hp'
     (hD.aestronglyMeasurable.mono_ac (w.absolutelyContinuous_measure_of_top μ))).trans_lt ?_
-  exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top)
-    hD.eLpNorm_lt_top
+  finiteness
 
 /-- **Convergence of mollified weighted Sobolev functions**: for `f ∈ W^{k,p}(E, w)`,
 `1 ≤ p < ∞`, a weight with `w (x + y) ≤ C w x` (`‖y‖ ≤ 1`) and `j ≤ k`,

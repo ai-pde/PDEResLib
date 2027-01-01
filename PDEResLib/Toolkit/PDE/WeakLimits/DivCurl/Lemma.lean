@@ -135,8 +135,7 @@ theorem _root_.PDEResLib.HasWeakFDeriv.setIntegral_curl_eq_zero {p : E → ℝ}
       have hd : DifferentiableAt ℝ (fderiv ℝ φ) x :=
         (φ.contDiff.fderiv_right (m := 1) (by simp)).differentiable (by norm_num) x
       change fderiv ℝ (fun y ↦ fderiv ℝ φ y a) x c = _
-      rw [fderiv_clm_apply hd (differentiableAt_const a)]
-      simp
+      simp [fderiv_clm_apply hd (differentiableAt_const a)]
     have h1 := (h.2 c).2.2 (testLineDeriv φ a)
     simp only [e, smul_eq_mul] at h1
     rw [h1, neg_neg]
@@ -185,8 +184,7 @@ private theorem integral_norm_mul_norm_le (u : Lp E p ν) (w : Lp E q ν) :
     Integrable (fun x ↦ ‖u x‖ * ‖w x‖) ν ∧ ∫ x, ‖u x‖ * ‖w x‖ ∂ν ≤ ‖u‖ * ‖w‖ := by
   have hu := (Lp.memLp u).norm
   have hw := (Lp.memLp w).norm
-  have hi : Integrable (fun x ↦ ‖u x‖ * ‖w x‖) ν := memLp_one_iff_integrable.1 (hu.smul hw)
-  refine ⟨hi, ?_⟩
+  refine ⟨memLp_one_iff_integrable.1 (hu.smul hw), ?_⟩
   have h := eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1) hu.aestronglyMeasurable
     hw.aestronglyMeasurable
   rw [eLpNorm_norm _ (Lp.aestronglyMeasurable u), eLpNorm_norm _ (Lp.aestronglyMeasurable w)] at h
@@ -257,7 +255,6 @@ private theorem setIntegral_mul_inner_eq {φ χ : 𝓓(Ω, ℝ)} (hχ : ∀ x �
   have h : ⟪lpExtMul μ E Ω ⊤ χ.toBoundedContinuousFunction u,
       lpExtMul μ E Ω ⊤ φ.toBoundedContinuousFunction w⟫ = ∫ x in (⊤ : Opens E),
         (Ω : Set E).indicator (fun x ↦ φ x * ⟪u x, w x⟫) x ∂μ := by
-    rw [L2.inner_def]
     refine integral_congr_ae ?_
     filter_upwards [coeFn_lpExtMul Ω ⊤ χ.toBoundedContinuousFunction u,
       coeFn_lpExtMul Ω ⊤ φ.toBoundedContinuousFunction w] with x h1 h2

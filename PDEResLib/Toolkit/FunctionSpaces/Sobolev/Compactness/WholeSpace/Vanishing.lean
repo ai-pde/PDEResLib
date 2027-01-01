@@ -77,7 +77,6 @@ theorem vanishingExponent_lt (hp : 0 < p) (hpn : p < n) (hq : q < sobolevConjuga
   rw [vanishingExponent, lt_div_iff₀ (sub_pos.2 hpn')]
   have e : ((p : ℝ) + p * q / n) * (n - p) = p * (n - p) + p * (q * (n - p)) / n := by
     field_simp
-  rw [e]
   have h1 : (p : ℝ) * (q * (n - p)) / n < p * (n * p) / n :=
     div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hq hp') hn
   have h2 : (p : ℝ) * (n * p) / n = p * p := by field_simp
@@ -86,7 +85,6 @@ theorem vanishingExponent_lt (hp : 0 < p) (hpn : p < n) (hq : q < sobolevConjuga
 /-- `(p₀ - p)/q = p/n` (`q ≠ 0`, `n ≠ 0`). -/
 theorem vanishingExponent_sub_div (hn : 0 < n) (hq : q ≠ 0) :
     (vanishingExponent n p q - p) / q = p / n := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   rw [vanishingExponent]
   field_simp
   ring
@@ -100,7 +98,6 @@ theorem inv_vanishingExponent (hp : 0 < p) (hpn : p < n) (hq : 0 < q) :
   have hn : (0 : ℝ) < n := hp'.trans hpn'
   have hp0 : 0 < vanishingExponent n p q := by rw [vanishingExponent]; positivity
   rw [coe_sobolevConjugate hpn.le]
-  have hnp : (n : ℝ) - p ≠ 0 := (sub_pos.2 hpn').ne'
   unfold vanishingExponent at hp0 ⊢
   field_simp
   ring

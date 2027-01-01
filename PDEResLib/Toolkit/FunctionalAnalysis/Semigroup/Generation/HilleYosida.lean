@@ -108,8 +108,7 @@ private theorem hyShift_bijective (hA : HYConditions A ω) {lam : ℝ} (hlam : �
   refine ⟨fun x y hxy ↦ ?_, fun y ↦ ?_⟩
   · have h := hy_norm_le hA hlam (x - y)
     rw [map_sub, hxy, sub_self, norm_zero, mul_zero] at h
-    have h0 : ((x - y : A.domain) : X) = 0 := norm_le_zero_iff.mp h
-    exact sub_eq_zero.mp (Submodule.coe_eq_zero.mp h0)
+    exact sub_eq_zero.mp (Submodule.coe_eq_zero.mp (norm_le_zero_iff.mp h))
   · obtain ⟨x, hx⟩ := hA.surj lam hlam y
     exact ⟨x, by rw [hyShift_apply]; exact hx⟩
 
@@ -132,8 +131,7 @@ private theorem hyResD_hyShift (hA : HYConditions A ω) {lam : ℝ} (hlam : ω <
 /-- The resolvent `(λ − A)⁻¹` under the `M = 1` conditions, with `‖R(λ)‖ ≤ (λ − ω)⁻¹`. -/
 private def hyResOne (hA : HYConditions A ω) {lam : ℝ} (hlam : ω < lam) : X →L[𝕜] X :=
   (A.domain.subtype ∘ₗ hyResD hA hlam).mkContinuous (lam - ω)⁻¹ fun y ↦ by
-    have h := hy_norm_le hA hlam (hyResD hA hlam y)
-    rwa [hyShift_hyResD] at h
+    simpa [hyShift_hyResD] using hy_norm_le hA hlam (hyResD hA hlam y)
 
 omit [CompleteSpace X] in
 /-- The rescaled Hille–Yosida resolvent satisfies the real resolvent identity at the indicated
@@ -256,12 +254,10 @@ private theorem hyRes_commute {lam mu : ℝ} (hlam : ω < lam) (hmu : ω < mu) :
   rcases eq_or_ne lam mu with h | h
   · subst h; exact Commute.refl _
   · ext y
-    have hne : mu - lam ≠ 0 := sub_ne_zero.mpr (Ne.symm h)
     have h1 := hyRes_identity hA hlam hmu y
-    have h2 := hyRes_identity hA hmu hlam y
     have h2' : (mu - lam) • hyRes hA hmu (hyRes hA hlam y) = hyRes hA hlam y - hyRes hA hmu y := by
-      rw [← neg_sub, neg_smul, h2, neg_sub]
-    exact smul_right_injective X hne (h1.trans h2'.symm)
+      rw [← neg_sub, neg_smul, hyRes_identity hA hmu hlam y, neg_sub]
+    exact smul_right_injective X (sub_ne_zero.mpr (Ne.symm h)) (h1.trans h2'.symm)
 
 end Resolvent
 
@@ -291,7 +287,7 @@ private theorem hy_norm_exp_smul_le {K : X →L[ℝ] X} {M c s : ℝ} (hs : 0 �
     abs_of_nonneg (by positivity), abs_of_nonneg (pow_nonneg hs k)]
   calc (k.factorial : ℝ)⁻¹ * (s ^ k * ‖K ^ k‖) ≤ (k.factorial : ℝ)⁻¹ * (s ^ k * (M * c ^ k)) := by
         gcongr; exact hK k
-    _ = M * ((s * c) ^ k / k.factorial) := by rw [mul_pow]; ring
+    _ = M * ((s * c) ^ k / k.factorial) := by ring
 
 /-- `μₙ = n + 2|ω| + 1`. -/
 private def hyMu (ω : ℝ) (n : ℕ) : ℝ := n + (2 * |ω| + 1)
@@ -317,7 +313,6 @@ private theorem hyMu_le (ω : ℝ) (n : ℕ) : hyMu ω n ≤ 2 * (hyMu ω n - ω
 
 /-- The map `fun n ↦ hyMu ω n - ω` tends to `atTop` at infinity. -/
 private theorem tendsto_hyMu_sub (ω : ℝ) : Tendsto (fun n ↦ hyMu ω n - ω) atTop atTop := by
-  unfold hyMu
   exact tendsto_atTop_add_const_right _ _
     (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
 
@@ -327,10 +322,9 @@ private def hyRate (ω : ℝ) (n : ℕ) : ℝ := hyMu ω n * ω / (hyMu ω n - �
 /-- `hyRate ω n` is bounded above by `2 * |ω|`. -/
 private theorem hyRate_le (ω : ℝ) (n : ℕ) : hyRate ω n ≤ 2 * |ω| := by
   unfold hyRate
-  have hd := sub_pos.2 (hyMu_gt ω n)
   have hμ := hyMu_pos ω n
   have hle := hyMu_le ω n
-  rw [div_le_iff₀ hd]
+  rw [div_le_iff₀ (sub_pos.2 (hyMu_gt ω n))]
   rcases le_or_gt 0 ω with h | h
   · rw [abs_of_nonneg h]; nlinarith
   · rw [abs_of_neg h]; nlinarith
@@ -358,7 +352,7 @@ private theorem hyRn_apply (n : ℕ) (y : X) : hyRn hA n y = hyRes hA (hyMu_gt �
 omit [CompleteSpace X] in
 /-- The norm of `hyRn hA n` is bounded above by `M / (hyMu ω n - ω)`. -/
 private theorem norm_hyRn_le (n : ℕ) : ‖hyRn hA n‖ ≤ M / (hyMu ω n - ω) := by
-  rw [hyRn, ContinuousLinearMap.norm_restrictScalars]; exact norm_hyRes_le hA _
+  exact norm_hyRes_le hA _
 
 omit [CompleteSpace X] in
 /-- `(hyRn hA n ^ k) y` equals `(hyRes hA (hyMu_gt ω n) ^ k) y`. -/
@@ -372,9 +366,8 @@ omit [CompleteSpace X] in
 /-- The norm of `hyRn hA n ^ k` is bounded above by `M * ((hyMu ω n - ω)⁻¹) ^ k`. -/
 private theorem norm_hyRn_pow_le (n k : ℕ) :
     ‖hyRn hA n ^ k‖ ≤ M * ((hyMu ω n - ω)⁻¹) ^ k := by
-  have hd := sub_pos.2 (hyMu_gt ω n)
   refine ContinuousLinearMap.opNorm_le_bound _
-    (mul_nonneg hA.nonneg (pow_nonneg (inv_nonneg.2 hd.le) k)) fun y ↦ ?_
+    (mul_nonneg hA.nonneg (pow_nonneg (inv_nonneg.2 (sub_pos.2 (hyMu_gt ω n)).le) k)) fun y ↦ ?_
   rw [hyRn_pow_apply]
   refine ((hyRes hA (hyMu_gt ω n) ^ k).le_opNorm y).trans
     (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
@@ -399,8 +392,7 @@ private theorem hyY_apply (n : ℕ) (y : X) :
 omit [CompleteSpace X] in
 /-- `hyY hA n` commutes with `hyY hA m`. -/
 private theorem hyY_commute (n m : ℕ) : Commute (hyY hA n) (hyY hA m) := by
-  have h := hyRn_commute hA n m
-  have h1 := (h.smul_left (hyMu ω n ^ 2)).smul_right (hyMu ω m ^ 2)
+  have h1 := ((hyRn_commute hA n m).smul_left (hyMu ω n ^ 2)).smul_right (hyMu ω m ^ 2)
   have h2 := ((Commute.one_right (hyRn hA n)).smul_left (hyMu ω n ^ 2)).smul_right (hyMu ω m)
   have h3 := ((Commute.one_left (hyRn hA m)).smul_left (hyMu ω n)).smul_right (hyMu ω m ^ 2)
   have h4 := ((Commute.one_left (1 : X →L[ℝ] X)).smul_left (hyMu ω n)).smul_right (hyMu ω m)
@@ -428,15 +420,13 @@ private theorem tendsto_smul_hyRes (y : X) :
   have key : ∀ z ∈ (A.domain : Set X), Tendsto (fun n ↦ (hyMu ω n • hyRn hA n) z)
       atTop (𝓝 ((1 : X →L[ℝ] X) z)) := by
     intro z hz
-    have heq : ∀ n, (hyMu ω n • hyRn hA n) z - z = hyRes hA (hyMu_gt ω n) (A ⟨z, hz⟩) :=
-      fun n ↦ smul_hyRes_sub hA (hyMu_gt ω n) ⟨z, hz⟩
     have h2 : Tendsto (fun n ↦ hyRes hA (hyMu_gt ω n) (A ⟨z, hz⟩)) atTop (𝓝 0) := by
       rw [tendsto_zero_iff_norm_tendsto_zero]
       refine squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦
         (hyRes hA (hyMu_gt ω n)).le_of_opNorm_le (norm_hyRes_le hA _) _) ?_
       simpa using (tendsto_const_nhds.div_atTop (tendsto_hyMu_sub ω)).mul_const ‖A ⟨z, hz⟩‖
     rw [one_apply_eq_self, ← tendsto_sub_nhds_zero_iff]
-    exact h2.congr fun n ↦ (heq n).symm
+    exact h2.congr fun n ↦ ((fun n ↦ smul_hyRes_sub hA (hyMu_gt ω n) ⟨z, hz⟩) n).symm
   simpa [hyRn_apply] using ContinuousLinearMap.tendsto_apply_of_dense hT hA.dense key y
 
 omit [CompleteSpace X] in
@@ -455,8 +445,7 @@ private theorem hyU_zero (n : ℕ) : hyU hA n 0 = 1 := by
 
 /-- `hyU hA n (s + t)` equals `hyU hA n s * hyU hA n t`. -/
 private theorem hyU_add (n : ℕ) (s t : ℝ) : hyU hA n (s + t) = hyU hA n s * hyU hA n t := by
-  rw [hyU, add_smul]
-  exact exp_add_of_commute (((Commute.refl _).smul_left s).smul_right t)
+  simpa [hyU, add_smul] using exp_add_of_commute (((Commute.refl _).smul_left s).smul_right t)
 
 /-- The derivative of `fun s ↦ hyU hA n s` at `t` is `hyU hA n t * hyY hA n`. -/
 private theorem hasDerivAt_hyU (n : ℕ) (t : ℝ) :
@@ -550,22 +539,10 @@ private theorem norm_hyU_sub_le (n m : ℕ) {t : ℝ} (ht : 0 ≤ t) (z : X) :
 /-- On `D(A)` the approximating orbits are Cauchy. -/
 private theorem cauchySeq_hyU_dom {t : ℝ} (ht : 0 ≤ t) (z : A.domain) :
     CauchySeq fun n ↦ hyU hA n t z := by
-  rw [Metric.cauchySeq_iff]
-  intro ε hε
-  set K := M ^ 2 * Real.exp (2 * |ω| * t) * t + 1
-  have hK : 0 < K := by positivity
-  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 (tendsto_hyY hA z).cauchySeq (ε / K) (by positivity)
-  refine ⟨N, fun m hm n hn ↦ ?_⟩
-  have hmn := hN m hm n hn
-  rw [dist_eq_norm] at hmn ⊢
-  calc ‖hyU hA m t z - hyU hA n t z‖
-      ≤ M ^ 2 * Real.exp (2 * |ω| * t) * ‖hyY hA m z - hyY hA n z‖ * t :=
-        norm_hyU_sub_le hA m n ht z
-    _ = (M ^ 2 * Real.exp (2 * |ω| * t) * t) * ‖hyY hA m z - hyY hA n z‖ := by ring
-    _ ≤ K * ‖hyY hA m z - hyY hA n z‖ :=
-        mul_le_mul_of_nonneg_right (by simp only [K]; linarith) (norm_nonneg _)
-    _ < K * (ε / K) := mul_lt_mul_of_pos_left hmn hK
-    _ = ε := by field_simp
+  refine cauchySeq_iff_tendsto_dist_atTop_0.2 (squeeze_zero (fun _ ↦ dist_nonneg)
+    (fun p ↦ (dist_eq_norm _ _).trans_le (norm_hyU_sub_le hA p.1 p.2 ht z)) ?_)
+  simpa [dist_eq_norm] using ((cauchySeq_iff_tendsto_dist_atTop_0.1
+    (tendsto_hyY hA z).cauchySeq).const_mul (M ^ 2 * Real.exp (2 * |ω| * t))).mul_const t
 
 /-- If `0 ≤ t`, then the map `fun n ↦ hyU hA n t y` is a Cauchy sequence. -/
 private theorem cauchySeq_hyU {t : ℝ} (ht : 0 ≤ t) (y : X) :
@@ -641,47 +618,22 @@ private theorem norm_hyU_sub_hyS_le (n : ℕ) {t : ℝ} (ht : 0 ≤ t) (w : A.do
 along `atTop`. -/
 private theorem tendstoUniformlyOn_hyU (y : X) (τ : ℝ) :
     TendstoUniformlyOn (fun n t ↦ hyU hA n t y) (fun t ↦ hyS hA t y) atTop (Icc 0 τ) := by
-  rw [Metric.tendstoUniformlyOn_iff]
-  intro ε hε
-  set E := Real.exp (2 * |ω| * τ)
-  set K := (M + 1) ^ 2 * E
-  have hM := hA.nonneg
-  have hK : 0 < K := by positivity
-  have hME : M * E ≤ K := mul_le_mul_of_nonneg_right (by nlinarith) (Real.exp_pos _).le
-  have hM2E : M ^ 2 * E ≤ K := mul_le_mul_of_nonneg_right (by nlinarith) (Real.exp_pos _).le
-  obtain ⟨w, hw, hyw⟩ := hA.dense.exists_dist_lt y (by positivity : (0 : ℝ) < ε / (4 * K))
-  rw [dist_eq_norm] at hyw
-  have hlim : Tendsto (fun n ↦ K * ‖hyY hA n w - A ⟨w, hw⟩‖ * |τ|) atTop (𝓝 0) := by
-    have := (((tendsto_sub_nhds_zero_iff.2 (tendsto_hyY hA ⟨w, hw⟩)).norm).const_mul K).mul_const
-      |τ|
-    simpa using this
-  filter_upwards [hlim.eventually (gt_mem_nhds (by positivity : (0 : ℝ) < ε / 4))] with n hn t ht
-  obtain ⟨ht0, htτ⟩ := ht
-  have hEt : Real.exp (2 * |ω| * t) ≤ E :=
-    Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left htτ (by positivity))
-  have hyw' : K * ‖y - w‖ < ε / 4 := by
-    rw [lt_div_iff₀ (by positivity : (0 : ℝ) < 4 * K)] at hyw; nlinarith
-  have e1 : ‖hyS hA t (y - w)‖ ≤ K * ‖y - w‖ :=
-    (norm_hyS_apply_le' hA ht0 htτ _).trans (mul_le_mul_of_nonneg_right hME (norm_nonneg _))
-  have e2 : ‖hyU hA n t (w - y)‖ ≤ K * ‖y - w‖ := by
-    refine (norm_hyU_apply_le hA n ht0 _).trans ?_
-    rw [norm_sub_rev]
-    exact mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_left hEt hM).trans hME)
-      (norm_nonneg _)
-  have e3 : ‖hyS hA t w - hyU hA n t w‖ ≤ K * ‖hyY hA n w - A ⟨w, hw⟩‖ * |τ| := by
-    rw [norm_sub_rev]
-    refine (norm_hyU_sub_hyS_le hA n ht0 ⟨w, hw⟩).trans ?_
-    have h1 : M ^ 2 * Real.exp (2 * |ω| * t) ≤ K :=
-      (mul_le_mul_of_nonneg_left hEt (sq_nonneg M)).trans hM2E
-    exact mul_le_mul (mul_le_mul_of_nonneg_right h1 (norm_nonneg _))
-      (htτ.trans (le_abs_self τ)) ht0 (mul_nonneg hK.le (norm_nonneg _))
-  rw [dist_eq_norm]
-  calc ‖hyS hA t y - hyU hA n t y‖
-      = ‖hyS hA t (y - w) + (hyS hA t w - hyU hA n t w) + hyU hA n t (w - y)‖ := by
-        congr 1; simp only [map_sub]; abel
-    _ ≤ ‖hyS hA t (y - w)‖ + ‖hyS hA t w - hyU hA n t w‖ + ‖hyU hA n t (w - y)‖ :=
-        norm_add₃_le
-    _ < ε := by linarith
+  have hE {t : ℝ} (ht : t ∈ Icc 0 τ) : Real.exp (2 * |ω| * t) ≤ Real.exp (2 * |ω| * τ) :=
+    Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left ht.2 (by positivity))
+  refine ContinuousLinearMap.tendstoUniformlyOn_apply_of_dense (G := hyU hA) (s := Icc 0 τ)
+    (G' := fun t ↦ (hyS hA t).restrictScalars ℝ) (C := M * Real.exp (2 * |ω| * τ))
+    (fun n t ht ↦ (norm_hyU_le' hA n ht.1).trans (mul_le_mul_of_nonneg_left (hE ht) hA.nonneg))
+    (fun t ht ↦ ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg hA.nonneg (Real.exp_pos _).le)
+      (norm_hyS_apply_le' hA ht.1 ht.2)) hA.dense (fun w hw ↦ ?_) y
+  have h := (((tendsto_hyY hA ⟨w, hw⟩).sub_const (A ⟨w, hw⟩)).norm.const_mul
+    (M ^ 2 * Real.exp (2 * |ω| * τ))).mul_const τ
+  simp only [sub_self, norm_zero, mul_zero, zero_mul] at h
+  refine Metric.tendstoUniformlyOn_iff.2 fun ε hε ↦ (h.eventually_lt_const hε).mono
+    fun n hn t ht ↦ ?_
+  rw [dist_comm, dist_eq_norm]
+  refine ((norm_hyU_sub_hyS_le hA n ht.1 ⟨w, hw⟩).trans ?_).trans_lt hn
+  gcongr
+  exacts [ht.1, ht.2, ht.2]
 
 /-- `fun t ↦ hyS hA t y` is continuous on `Ici 0`. -/
 private theorem continuousOn_hyS (y : X) : ContinuousOn (fun t ↦ hyS hA t y) (Ici 0) := by
@@ -690,7 +642,6 @@ private theorem continuousOn_hyS (y : X) : ContinuousOn (fun t ↦ hyS hA t y) (
     (tendstoUniformlyOn_hyU hA y (t + 1)).continuousOn
       (Frequently.of_forall fun n ↦ (continuous_hyU_apply hA n y).continuousOn)
   refine (hc t ⟨ht, by linarith⟩).mono_of_mem_nhdsWithin ?_
-  rw [← Ici_inter_Iic]
   exact inter_mem_nhdsWithin _ (Iic_mem_nhds (by linarith))
 
 /-- The semigroup generated by `A`. -/
@@ -698,26 +649,13 @@ private def hyT : C0Semigroup 𝕜 X where
   toFun := hyS hA
   map_zero' := by
     ext y
-    refine tendsto_nhds_unique (tendsto_hyS hA le_rfl y) ?_
-    simp only [hyU_zero, one_apply_eq_self]
-    exact tendsto_const_nhds
+    exact tendsto_nhds_unique (tendsto_hyS hA le_rfl y) (by simp [hyU_zero])
   map_add' s t hs ht := by
     ext y
-    rw [mul_apply_eq_comp]
     refine tendsto_nhds_unique (tendsto_hyS hA (add_nonneg hs ht) y) ?_
-    have h1 : ∀ n, hyU hA n (s + t) y
-        = hyU hA n s (hyU hA n t y - hyS hA t y) + hyU hA n s (hyS hA t y) := by
-      intro n
-      rw [hyU_add, mul_apply_eq_comp, map_sub, sub_add_cancel]
-    have h2 : Tendsto (fun n ↦ hyU hA n s (hyU hA n t y - hyS hA t y)) atTop (𝓝 0) := by
-      rw [tendsto_zero_iff_norm_tendsto_zero]
-      refine squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦ norm_hyU_apply_le hA n hs _) ?_
-      have := ((tendsto_sub_nhds_zero_iff.2 (tendsto_hyS hA ht y)).norm).const_mul
-        (M * Real.exp (2 * |ω| * s))
-      simpa using this
-    have h4 := h2.add (tendsto_hyS hA hs (hyS hA t y))
-    rw [zero_add] at h4
-    exact h4.congr fun n ↦ (h1 n).symm
+    simp only [hyU_add, mul_apply_eq_comp]
+    exact ContinuousLinearMap.tendsto_apply_apply_of_norm_le (fun n ↦ norm_hyU_le' hA n hs)
+      (tendsto_hyS hA ht y) (tendsto_hyS hA hs _)
   continuousOn_apply' y := continuousOn_hyS hA y
 
 /-- The Hille–Yosida semigroup satisfies the exponential bound with constants `M` and `ω`. -/
@@ -734,8 +672,6 @@ private theorem hyT_sub_eq_integral (z : A.domain) {t : ℝ} (ht : 0 ≤ t) :
       (fun s _ ↦ hasDerivAt_hyU_apply hA n z s)
       ((continuous_hyU_apply hA n _).intervalIntegrable _ _), hyU_zero,
       one_apply_eq_self]
-  have hL : Tendsto (fun n ↦ hyU hA n t z - z) atTop (𝓝 (hyT hA t z - z)) :=
-    (tendsto_hyS hA ht z).sub tendsto_const_nhds
   obtain ⟨B, hB⟩ := isBounded_iff_forall_norm_le.1
     (Metric.isBounded_range_of_tendsto _ (tendsto_hyY hA z))
   have hR : Tendsto (fun n ↦ ∫ s in (0 : ℝ)..t, hyU hA n s (hyY hA n z)) atTop
@@ -753,18 +689,9 @@ private theorem hyT_sub_eq_integral (z : A.domain) {t : ℝ} (ht : 0 ≤ t) :
               (mul_le_mul_of_nonneg_left hs.2 (by positivity))) hA.nonneg) (hB _ ⟨n, rfl⟩)
               (norm_nonneg _) (mul_nonneg hA.nonneg (Real.exp_pos _).le)
     · rw [uIoc_of_le ht] at hs
-      have hs0 : 0 ≤ s := hs.1.le
-      have h1 : Tendsto (fun n ↦ hyU hA n s (hyY hA n z - A z)) atTop (𝓝 0) := by
-        rw [tendsto_zero_iff_norm_tendsto_zero]
-        refine squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦ norm_hyU_apply_le hA n hs0 _) ?_
-        have := ((tendsto_sub_nhds_zero_iff.2 (tendsto_hyY hA z)).norm).const_mul
-          (M * Real.exp (2 * |ω| * s))
-        simpa using this
-      have h2 := h1.add (tendsto_hyS hA hs0 (A z))
-      rw [zero_add] at h2
-      refine h2.congr fun n ↦ ?_
-      rw [map_sub, sub_add_cancel]
-  exact tendsto_nhds_unique (hR.congr hFTC) hL |>.symm
+      exact ContinuousLinearMap.tendsto_apply_apply_of_norm_le
+        (fun n ↦ norm_hyU_le' hA n hs.1.le) (tendsto_hyY hA z) (tendsto_hyS hA hs.1.le _)
+  exact tendsto_nhds_unique (hR.congr hFTC) ((tendsto_hyS hA ht z).sub tendsto_const_nhds) |>.symm
 
 /-- `A ⊆` the generator of `T`. -/
 private theorem hyT_hasGenAt (z : A.domain) : (hyT hA).HasGenAt z (A z) := by
@@ -777,18 +704,10 @@ private theorem hyT_hasGenAt (z : A.domain) : (hyT hA).HasGenAt z (A z) := by
       ((hgc.mono Ioi_subset_Ici_self).stronglyMeasurableAtFilter_nhdsWithin measurableSet_Ioi 0)
       ((hgc 0 self_mem_Ici).mono Ioi_subset_Ici_self)
   have hF : HasDerivWithinAt (fun u ↦ T u z) (g 0) (Ici 0) 0 := by
-    refine (hI.const_add (z : X)).congr (fun u hu ↦ ?_) ?_
-    · rw [← hyT_sub_eq_integral hA z hu]; abel
-    · simp
-  have hset : Ici (0 : ℝ) \ {0} = Ioi 0 := Set.ext fun u ↦
-    ⟨fun h ↦ lt_of_le_of_ne (mem_Ici.1 h.1) (Ne.symm h.2),
-      fun h ↦ ⟨mem_Ici.2 (le_of_lt h), (ne_of_gt h)⟩⟩
-  rw [hasDerivWithinAt_iff_tendsto_slope, hset] at hF
-  have hg0 : g 0 = A z := T.map_zero_apply _
-  rw [hg0] at hF
-  unfold HasGenAt
-  refine hF.congr fun h ↦ ?_
-  rw [slope_def_module, sub_zero, T.map_zero_apply]
+    refine (hI.const_add (z : X)).congr (fun u hu ↦ ?_) (by simp)
+    rw [← hyT_sub_eq_integral hA z hu]; abel
+  have h := (hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi).1 (hF.mono Ioi_subset_Ici_self)
+  simpa [HasGenAt, slope_fun_def, g, T.map_zero_apply] using h
 
 /-- `(hyT hA).generator` equals `A`. -/
 private theorem hyT_generator : (hyT hA).generator = A := by
@@ -805,20 +724,9 @@ private theorem hyT_generator : (hyT hA).generator = A := by
       obtain ⟨z, hz⟩ : ∃ z : A.domain, lam • (z : X) - A z = lam • x - T.generator ⟨x, hx⟩ :=
         ⟨⟨_, hyRes_mem hA hlam _⟩, hyShift_hyRes hA hlam _⟩
       obtain ⟨hzD, hzA⟩ := hsub z
-      have hd : x - z ∈ T.generator.domain := sub_mem hx hzD
-      have hdiff : T.generator ⟨x - z, hd⟩ = T.generator ⟨x, hx⟩ - T.generator ⟨z, hzD⟩ := by
-        rw [← LinearPMap.map_sub]; rfl
-      have h0 : lam • ((⟨x - z, hd⟩ : T.generator.domain) : X) - T.generator ⟨x - z, hd⟩ = 0 := by
-        rw [hdiff, hzA]
-        simp only [smul_sub]
-        rw [show lam • x - lam • (z : X) - (T.generator ⟨x, hx⟩ - A z)
-            = (lam • x - T.generator ⟨x, hx⟩) - (lam • (z : X) - A z) by abel, hz, sub_self]
-      have h1 := T.resolvent_smul_sub_generator hT hlam ⟨x - z, hd⟩
-      rw [h0] at h1
-      have hr0 : T.resolvent lam 0 = 0 := by simp [C0Semigroup.resolvent]
-      rw [hr0, Submodule.coe_mk] at h1
-      rw [sub_eq_zero.mp h1.symm]
-      exact z.property
+      have h1 := T.resolvent_smul_sub_generator hT hlam ⟨x, hx⟩
+      rw [← hz, ← hzA, T.resolvent_smul_sub_generator hT hlam ⟨z, hzD⟩] at h1
+      exact (show (z : X) = x from h1) ▸ z.property
     · intro x hx; exact (hsub ⟨x, hx⟩).1
   exact LinearPMap.ext hdom fun x hx hA' ↦ (hsub ⟨x, hA'⟩).2
 

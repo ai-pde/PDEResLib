@@ -50,7 +50,6 @@ theorem exists_norm_apply_le_of_isCompactOperator {X Y Z : Type*} [NormedAddComm
   have hD0 : Tendsto (fun n ↦ D (v n)) atTop (𝓝 0) :=
     squeeze_zero_norm hDv tendsto_one_div_add_atTop_nhds_zero_nat
   have hK0 : 0 ≤ K := by
-    by_contra! h
     nlinarith [hK (v 0), norm_nonneg (v 0), hJv 0, norm_nonneg (D (v 0))]
   have hvb (n : ℕ) : ‖v n‖ ≤ K * 2 := (hK _).trans <| by
     gcongr

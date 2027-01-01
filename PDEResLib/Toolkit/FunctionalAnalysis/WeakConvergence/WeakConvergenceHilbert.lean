@@ -53,9 +53,8 @@ theorem weakTendsto_of_tendsto_inner {u : ℕ → H} {u₀ : H}
 theorem WeakTendsto.exists_norm_le {u : ℕ → H} {u₀ : H} (h : WeakTendsto u u₀) :
     ∃ M : ℝ, ∀ n, ‖u n‖ ≤ M := by
   obtain ⟨C, hC⟩ := banach_steinhaus (g := fun n ↦ innerSL ℝ (u n)) (fun ψ ↦ by
-    have ht : Tendsto (fun n ↦ ⟪u n, ψ⟫_ℝ) atTop (𝓝 ⟪u₀, ψ⟫_ℝ) := h.tendsto_inner ψ
     obtain ⟨C, hC⟩ := (isBounded_iff_forall_norm_le).mp
-      (Metric.isBounded_range_of_tendsto _ ht)
+      (Metric.isBounded_range_of_tendsto _ (h.tendsto_inner ψ))
     exact ⟨C, fun n ↦ by simpa using hC _ (Set.mem_range_self n)⟩)
   exact ⟨C, fun n ↦ by have := hC n; rwa [innerSL_apply_norm] at this⟩
 
@@ -64,20 +63,13 @@ omit [CompleteSpace H] in
 `‖uⱼ‖ ≤ c` for infinitely many `j`, then `‖u‖ ≤ c`. -/
 theorem WeakTendsto.norm_le_of_frequently {u : ℕ → H} {u₀ : H} (h : WeakTendsto u u₀) {c : ℝ}
     (hc : ∃ᶠ n in atTop, ‖u n‖ ≤ c) : ‖u₀‖ ≤ c := by
-  by_contra hlt
-  push Not at hlt
-  have hpos : 0 < ‖u₀‖ := by
-    obtain ⟨n, hn⟩ := hc.exists
-    exact lt_of_le_of_lt (norm_nonneg _) (lt_of_le_of_lt hn hlt)
-  have ht : Tendsto (fun n ↦ ⟪u n, u₀⟫_ℝ) atTop (𝓝 (‖u₀‖ * ‖u₀‖)) := by
-    have := h.tendsto_inner u₀
-    rwa [real_inner_self_eq_norm_mul_norm] at this
-  have hev : ∀ᶠ n in atTop, c * ‖u₀‖ < ⟪u n, u₀⟫_ℝ :=
-    ht.eventually_const_lt (by nlinarith)
-  obtain ⟨n, hn, hn'⟩ := (hc.and_eventually hev).exists
-  have : ⟪u n, u₀⟫_ℝ ≤ c * ‖u₀‖ :=
-    (real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right hn (norm_nonneg _))
-  linarith
+  rcases (norm_nonneg u₀).eq_or_lt with h0 | h0
+  · obtain ⟨n, hn⟩ := hc.exists
+    exact h0 ▸ (norm_nonneg _).trans hn
+  refine le_of_mul_le_mul_right ?_ h0
+  rw [← real_inner_self_eq_norm_mul_norm]
+  exact le_of_tendsto_of_frequently (h.tendsto_inner u₀) (hc.mono fun n hn ↦
+    (real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right hn (norm_nonneg _)))
 
 /-- **Weak lower semicontinuity of the norm**: `uⱼ ⇀ u ⇒ ‖u‖ ≤ liminf ‖uⱼ‖`. -/
 theorem WeakTendsto.norm_le_liminf {u : ℕ → H} {u₀ : H} (h : WeakTendsto u u₀) :
@@ -85,28 +77,23 @@ theorem WeakTendsto.norm_le_liminf {u : ℕ → H} {u₀ : H} (h : WeakTendsto u
   by_contra hlt
   push Not at hlt
   obtain ⟨M, hM⟩ := h.exists_norm_le
-  have hbdd : IsBoundedUnder (· ≤ ·) atTop (fun n ↦ ‖u n‖) := isBoundedUnder_of ⟨M, hM⟩
   obtain ⟨c, hc1, hc2⟩ := exists_between hlt
   have hfreq : ∃ᶠ n in atTop, ‖u n‖ < c :=
-    frequently_lt_of_liminf_lt hbdd.isCoboundedUnder_ge hc1
-  have := h.norm_le_of_frequently (hfreq.mono fun n hn ↦ hn.le)
-  linarith
+    frequently_lt_of_liminf_lt (isBoundedUnder_of ⟨M, hM⟩).isCoboundedUnder_ge hc1
+  linarith [h.norm_le_of_frequently (hfreq.mono fun n hn ↦ hn.le)]
 
 omit [CompleteSpace H] in
 /-- **Weak convergence + convergence of squared norms ⇒ `‖uⱼ - u‖² → 0`.** -/
 theorem WeakTendsto.tendsto_norm_sub_sq {u : ℕ → H} {u₀ : H} (h : WeakTendsto u u₀)
     (hn : Tendsto (fun n ↦ ‖u n‖ ^ 2) atTop (𝓝 (‖u₀‖ ^ 2))) :
     Tendsto (fun n ↦ ‖u n - u₀‖ ^ 2) atTop (𝓝 0) := by
-  have hi : Tendsto (fun n ↦ ⟪u n, u₀⟫_ℝ) atTop (𝓝 (‖u₀‖ ^ 2)) := by
-    have := h.tendsto_inner u₀
-    rwa [real_inner_self_eq_norm_sq] at this
+  have hi : Tendsto (fun n ↦ ⟪u n, u₀⟫_ℝ) atTop (𝓝 (‖u₀‖ ^ 2)) := by simpa using h.tendsto_inner u₀
   have key : Tendsto (fun n ↦ ‖u n‖ ^ 2 - 2 * ⟪u n, u₀⟫_ℝ + ‖u₀‖ ^ 2) atTop
       (𝓝 (‖u₀‖ ^ 2 - 2 * ‖u₀‖ ^ 2 + ‖u₀‖ ^ 2)) :=
     (hn.sub (hi.const_mul 2)).add tendsto_const_nhds
   have h0 : ‖u₀‖ ^ 2 - 2 * ‖u₀‖ ^ 2 + ‖u₀‖ ^ 2 = 0 := by ring
   rw [h0] at key
-  refine key.congr fun n ↦ ?_
-  rw [norm_sub_sq_real]
+  exact key.congr fun n ↦ by rw [norm_sub_sq_real]
 
 omit [CompleteSpace H] in
 /-- **Weak convergence + convergence of norms ⇒ strong convergence.** -/
@@ -146,9 +133,7 @@ theorem tendsto_re_inner_of_forall_clm {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace 𝕜 H] {u : ℕ → H} {u₀ : H}
     (h : ∀ ℓ : H →L[𝕜] 𝕜, Tendsto (fun j ↦ ℓ (u j)) atTop (𝓝 (ℓ u₀))) (ψ : H) :
     Tendsto (fun j ↦ RCLike.re ⟪ψ, u j⟫_𝕜) atTop (𝓝 (RCLike.re ⟪ψ, u₀⟫_𝕜)) := by
-  have h1 := h (innerSL 𝕜 ψ)
-  simp only [innerSL_apply_apply] at h1
-  exact (RCLike.continuous_re.tendsto _).comp h1
+  exact (RCLike.continuous_re.tendsto _).comp (h (innerSL 𝕜 ψ))
 
 /-- **Weak convergence + convergence of squared norms ⇒ `‖uⱼ − u‖² → 0`** (scalar field
 `𝕜 = ℝ` or `ℂ`): `‖uⱼ − u‖² = ‖uⱼ‖² + ‖u‖² − 2 Re ⟪uⱼ, u⟫ → 0`. -/
@@ -158,15 +143,10 @@ theorem tendsto_norm_sub_sq_of_forall_clm {H : Type*} [NormedAddCommGroup H]
     (hn : Tendsto (fun j ↦ ‖u j‖ ^ 2) atTop (𝓝 (‖u₀‖ ^ 2))) :
     Tendsto (fun j ↦ ‖u j - u₀‖ ^ 2) atTop (𝓝 0) := by
   have hi : Tendsto (fun j ↦ RCLike.re ⟪u j, u₀⟫_𝕜) atTop (𝓝 (‖u₀‖ ^ 2)) := by
-    have h2 := tendsto_re_inner_of_forall_clm h u₀
-    rw [inner_self_eq_norm_sq] at h2
-    exact h2.congr fun j ↦ inner_re_symm _ _
-  have key : Tendsto (fun j ↦ ‖u j‖ ^ 2 - 2 * RCLike.re ⟪u j, u₀⟫_𝕜 + ‖u₀‖ ^ 2) atTop
-      (𝓝 (‖u₀‖ ^ 2 - 2 * ‖u₀‖ ^ 2 + ‖u₀‖ ^ 2)) :=
-    (hn.sub (hi.const_mul 2)).add tendsto_const_nhds
+    simpa using (tendsto_re_inner_of_forall_clm h u₀).congr fun j ↦ inner_re_symm _ _
   have h0 : ‖u₀‖ ^ 2 - 2 * ‖u₀‖ ^ 2 + ‖u₀‖ ^ 2 = 0 := by ring
-  rw [h0] at key
-  exact key.congr fun j ↦ (norm_sub_sq _ _).symm
+  simpa [h0] using ((hn.sub (hi.const_mul 2)).add tendsto_const_nhds).congr fun j ↦
+    (norm_sub_sq _ _).symm
 
 end RCLike
 

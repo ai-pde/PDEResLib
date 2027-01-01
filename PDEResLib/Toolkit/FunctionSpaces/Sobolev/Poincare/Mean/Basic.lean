@@ -102,7 +102,7 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
     have h2 := eLpNorm_lintegral_rieszKernel_le (fun x ↦ hK x Ω) hDm.eNorm hp
     rw [eLpNorm_eNorm _ hDm] at h2
     calc _ ≤ c * (K * μ Ω ^ (1 / (n : ℝ)) * G) := h1.trans (mul_le_mul_right h2 _)
-      _ = d * K * ((μ Ω)⁻¹ * μ Ω ^ (1 / (n : ℝ))) * G := by simp only [c]; ring
+      _ = d * K * ((μ Ω)⁻¹ * μ Ω ^ (1 / (n : ℝ))) * G := by ring
       _ ≤ _ := by
         rw [inv_mul_rpow_one_div_eq hΩ0 hΩt]
         gcongr ?_ * G
@@ -114,10 +114,8 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
     refine (lintegral_mono_ae (ae_restrict_of_ae_restrict_of_subset hSΩ hpt)).trans ?_
     rw [lintegral_const_mul' _ _ hc]
     refine mul_le_mul_right ((setLIntegral_lintegral_rieszKernel_le (fun z ↦ by
-      simpa only [rieszKernel_sub_comm] using hK z S) hDm.eNorm).trans (mul_le_mul_right ?_ _)) _
-    have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp hDm
-    rw [eLpNorm_one_eq_lintegral_eNorm hDm, Measure.restrict_apply_univ] at h
-    simpa using h
+      simpa only [rieszKernel_sub_comm] using hK z S) hDm.eNorm).trans
+        (mul_le_mul_right (setLIntegral_enorm_le_eLpNorm_mul hDm hp) _)) _
   have hT2 : eLpNorm (fun _ : E ↦ ⨍ y in S, u y ∂μ - uΩ) p (μ.restrict Ω) ≤
       d * K * μ S ^ (-(1 - 1 / (n : ℝ))) * G := by
     rw [eLpNorm_const _ (zero_lt_one.trans_le hp).ne' (by rwa [Ne, Measure.restrict_eq_zero]),
@@ -128,12 +126,11 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
     refine (mul_le_mul_left hdiff _).trans_eq ?_
     calc _ = d * K * ((μ S)⁻¹ * μ S ^ (1 / (n : ℝ))) *
             ((μ Ω)⁻¹ * (μ Ω ^ (1 - 1 / p.toReal) * μ Ω ^ (1 / p.toReal))) * G := by
-          simp only [c]; ring
+          ring
       _ = _ := by rw [hΩ1, inv_mul_rpow_one_div_eq hS0 hSt, mul_one]
   have hconst : 2 * (d * K) ≤ ENNReal.ofReal (2 * (K + 1) / n * D ^ n) := by
     rw [show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by simp, ← ENNReal.ofReal_coe_nnreal,
       ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
-    refine ENNReal.ofReal_le_ofReal ?_
     rw [show 2 * (D ^ n / n * K) = 2 * K / n * D ^ n by ring]
     gcongr
     exact le_add_of_nonneg_right zero_le_one

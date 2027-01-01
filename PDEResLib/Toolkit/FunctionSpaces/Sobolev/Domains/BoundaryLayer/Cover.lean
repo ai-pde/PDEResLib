@@ -109,7 +109,6 @@ theorem abs_graphHeight_sub_le {L : ℝ≥0} (hg : LipschitzWith L g) (x y : E) 
     exact ℓ.le_opNorm _
   have h2 : |g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)| ≤
       L * (‖kerProjAlong ℓ hv‖ * ‖x - y‖) := by
-    rw [← Real.dist_eq]
     refine (hg.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ L.val_nonneg)
     rw [dist_eq_norm, ← map_sub]
     exact (kerProjAlong ℓ hv).le_opNorm _
@@ -200,8 +199,7 @@ theorem band_subset {ρ a b : ℝ} (hρ : ρ ≤ c.r) (ha : 0 ≤ a) (hb : b ≤
     c.band ρ a b ⊆ Ω := by
   intro x hx
   have hxc : x ∈ c.cylinder ρ c.h := c.band_subset_cylinder (by linarith [c.h_pos]) hb hx
-  rw [mem_band] at hx
-  exact c.supergraph_subset_of_le hρ le_rfl ⟨hxc, by linarith [hx.2.1]⟩
+  simpa using c.supergraph_subset_of_le hρ le_rfl ⟨hxc, by linarith [hx.2.1]⟩
 
 /-- For open `Ω`, inside a subcylinder `Ω` is the band between the heights `0` and `η`. -/
 theorem inter_cylinder_eq_band (hΩ : IsOpen Ω) {ρ η : ℝ} (hρ : ρ ≤ c.r) (hη : η ≤ c.h) :
@@ -250,7 +248,6 @@ theorem mem_band_of_mem_frontier (hΩ : IsOpen Ω) {q x : E} {ρ₁ ρ δ : ℝ}
   have hgq : c.g (kerProjAlong c.ℓ c.hv q) = c.ℓ q :=
     c.apply_eq_of_mem_frontier hq (c.cylinder_mono hρ₁ le_rfl hqc)
   obtain ⟨h1, h2⟩ := norm_kerProjAlong_lt_and_abs_lt_of_dist_lt c.lipschitzWith_g hgq hqc.1 hxq
-  rw [← coe_depthFactor] at h2
   have hxc : x ∈ c.cylinder ρ c.h := ⟨h1.trans_le hρ, h2.trans_le hδh⟩
   have hpos := ((c.toGraphChart.inter_cylinder_eq_of_isOpen hΩ hρr le_rfl).subset ⟨hx, hxc⟩).2
   exact (c.mem_band).2 ⟨hxc.1, by linarith, (abs_lt.1 h2).2⟩
@@ -280,7 +277,6 @@ theorem exists_local_band (hΩ : IsOpen Ω) {x₀ : E} (hx₀ : x₀ ∈ frontie
     calc K * τ ≤ K * (c.h / (2 * K)) := mul_le_mul_of_nonneg_left (min_le_right _ _) hK.le
       _ = c.h / 2 := by field_simp
   refine ⟨τ, hτ, by linarith [c.h_pos], fun δ hδ q hq hqx₀ x hx hxq ↦ ?_⟩
-  have hδ0 : 0 ≤ δ := dist_nonneg.trans hxq.le
   -- `q` lies in the cylinder of radius `(a + r) / 2`
   obtain ⟨h1, h2⟩ := norm_kerProjAlong_lt_and_abs_lt_of_dist_lt c.lipschitzWith_g hgx₀
     (show ‖kerProjAlong c.ℓ c.hv (x₀ - c.center)‖ < a + (c.r - a) / 4 by linarith) hqx₀
@@ -357,12 +353,12 @@ theorem inter_thickening_subset (hΩ : IsOpen Ω) {δ : ℝ} (hδr : A.projNorm 
   have hr : c.r = A.r := A.chart_r i
   have hh : c.h = A.h := A.chart_h i
   have hqc : q ∈ c.cylinder (A.r / 2) c.h :=
-    (A.chart i).cylinder_mono le_rfl (by rw [hh]; linarith [A.h_pos]) hi
+    (A.chart i).cylinder_mono le_rfl (by linarith [A.h_pos]) hi
   have hKi : (c.depthFactor : ℝ) ≤ A.depthFactor := by exact_mod_cast A.depthFactor_le i
   have hPi : ‖kerProjAlong c.ℓ c.hv‖ ≤ A.projNorm := A.norm_kerProjAlong_le_projNorm i
   have hmem := c.mem_band_of_mem_frontier hΩ hq hqc (ρ := A.r) (δ := δ)
     (by nlinarith [mul_le_mul_of_nonneg_right hPi hδ]) hr.ge
-    (by rw [hh]; nlinarith [mul_le_mul_of_nonneg_right hKi hδ]) hx hxq
+    (by nlinarith [mul_le_mul_of_nonneg_right hKi hδ]) hx hxq
   exact mem_iUnion.2 ⟨i, (A.chart i).band_mono le_rfl le_rfl
     (mul_le_mul_of_nonneg_right hKi hδ) hmem⟩
 

@@ -104,19 +104,13 @@ theorem eq_zero_of_hasDerivAt_mul {x a : ℝ → ℝ} (hx : ∀ t, 0 ≤ t → H
   have ha' := ha.mono (Icc_subset_Ici_self : Icc 0 t ⊆ Ici 0)
   obtain ⟨s₀, hs₀, hmax⟩ := isCompact_Icc.exists_isMaxOn
     (⟨0, left_mem_Icc.mpr ht⟩ : (Icc 0 t).Nonempty) ha'
-  have hx_cont : ContinuousOn x (Icc 0 t) :=
-    fun s hs ↦ (hx s hs.1).continuousAt.continuousWithinAt
-  have hV_cont : ContinuousOn (x * x) (Icc 0 t) := hx_cont.mul hx_cont
-  have hV_deriv : ∀ s ∈ Ioo 0 t, HasDerivAt (x * x)
-      (a s * x s * x s + x s * (a s * x s)) s :=
-    fun s hs ↦ (hx s hs.1.le).mul (hx s hs.1.le)
-  have hV_ineq : ∀ s ∈ Ioo 0 t,
-      a s * x s * x s + x s * (a s * x s) ≤ (2 * a s₀) * ((x * x) s) := by
-    intro s hs
-    have has : a s ≤ a s₀ := hmax (Ioo_subset_Icc_self hs)
-    change a s * x s * x s + x s * (a s * x s) ≤ 2 * a s₀ * (x s * x s)
-    nlinarith [sq_nonneg (x s)]
-  have hle := Gronwall.le_mul_exp_of_hasDerivAt_le_Icc hV_cont hV_deriv hV_ineq
+  have hd (s) (hs : 0 ≤ s) := (hx s hs).mul (hx s hs)
+  have hle := Gronwall.le_mul_exp_of_hasDerivAt_le_Icc (C := 2 * a s₀)
+    (fun s hs ↦ (hd s hs.1).continuousAt.continuousWithinAt) (fun s hs ↦ hd s hs.1.le)
+    (fun s hs ↦ by
+      have has : a s ≤ a s₀ := hmax (Ioo_subset_Icc_self hs)
+      rw [Pi.mul_apply]
+      nlinarith [mul_self_nonneg (x s)])
     (right_mem_Icc.mpr ht)
   simp only [Pi.mul_apply, h0, mul_zero, zero_mul] at hle
   exact mul_self_eq_zero.mp (le_antisymm hle (mul_self_nonneg _))

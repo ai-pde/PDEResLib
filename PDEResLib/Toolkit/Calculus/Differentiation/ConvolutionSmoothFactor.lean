@@ -37,9 +37,7 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductS
 /-- `precompR` of scalar multiplication is scalar multiplication. -/
 private theorem precompR_lsmul [NormedSpace ℝ V] :
     (lsmul ℝ ℝ : ℝ →L[ℝ] E →L[ℝ] E).precompR V =
-    (lsmul ℝ ℝ : ℝ →L[ℝ] (V →L[ℝ] E) →L[ℝ] (V →L[ℝ] E)) := by
-  ext u v
-  simp [ContinuousLinearMap.precompR]
+    (lsmul ℝ ℝ : ℝ →L[ℝ] (V →L[ℝ] E) →L[ℝ] (V →L[ℝ] E)) := rfl
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] in
 /-- The derivative of a convolution falls on the `C¹` compactly supported factor. -/
@@ -78,15 +76,12 @@ omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] in
 theorem norm_convolution_le_of_bound [NormedSpace ℝ V] [FiniteDimensional ℝ V] {f : V → ℝ} {B : ℝ}
     (hfB : ∀ y, |f y| ≤ B) {g : V → E} (hg : Integrable g μ) (x : V) :
     ‖(f ⋆[lsmul ℝ ℝ, μ] g) x‖ ≤ B * ∫ y, ‖g y‖ ∂μ := by
-  rw [convolution_lsmul]
   calc ‖∫ y, f y • g (x - y) ∂μ‖ ≤ ∫ y, ‖f y • g (x - y)‖ ∂μ := norm_integral_le_integral_norm _
     _ ≤ ∫ y, B * ‖g (x - y)‖ ∂μ := by
         apply integral_mono_of_nonneg (ae_of_all _ fun y ↦ norm_nonneg _)
           ((hg.comp_sub_left x).norm.const_mul B)
         refine ae_of_all _ fun y ↦ ?_
-        change ‖f y • g (x - y)‖ ≤ B * ‖g (x - y)‖
-        rw [norm_smul, Real.norm_eq_abs]
-        exact mul_le_mul_of_nonneg_right (hfB y) (norm_nonneg _)
+        simpa [norm_smul, Real.norm_eq_abs] using mul_le_mul_of_nonneg_right (hfB y) (norm_nonneg _)
     _ = B * ∫ y, ‖g y‖ ∂μ := by
         rw [integral_const_mul, integral_sub_left_eq_self (fun y ↦ ‖g y‖) μ x]
 

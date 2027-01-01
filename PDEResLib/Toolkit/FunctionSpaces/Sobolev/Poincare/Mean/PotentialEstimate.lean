@@ -171,9 +171,7 @@ theorem MemWkp.ae_enorm_sub_setAverage_le (hn : 0 < finrank ℝ E) {Ω : Opens E
       simpa using (he.add (ENNReal.Tendsto.mul_const (ENNReal.Tendsto.const_mul he
         (.inr (ENNReal.inv_ne_top.2 hS0))) (.inr hΩt))).add
         (ENNReal.Tendsto.const_mul (ENNReal.Tendsto.const_mul hδ (.inr hM)) (.inr hc))
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
-      fun m ↦ ?_
-    dsimp only
+    refine tendsto_nhds_bot_mono' hlim fun m ↦ ?_
     rw [lintegral_add_right _ ((hVm m).const_mul c), lintegral_add_right _ measurable_const,
       setLIntegral_const, lintegral_const_mul' _ _ hc]
     gcongr

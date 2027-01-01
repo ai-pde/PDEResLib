@@ -50,20 +50,7 @@ def kernelPair (R : ℝ) (p : E × E) : ℝ := poissonKernel R p.1 p.2
 
 /-- The kernel is `C²` off the diagonal. -/
 theorem contDiffOn_kernelPair {R : ℝ} (hR : 0 < R) :
-    ContDiffOn ℝ 2 (kernelPair R) (diagonal E)ᶜ := by
-  change ContDiffOn ℝ 2 (fun p : E × E ↦
-    (R ^ 2 - ‖p.1‖ ^ 2) / ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * R *
-      ‖p.1 - p.2‖ ^ finrank ℝ E)) _
-  have hnum : ContDiff ℝ 2 (fun p : E × E ↦ R ^ 2 - ‖p.1‖ ^ 2) :=
-    contDiff_const.sub ((contDiff_norm_sq ℝ).comp contDiff_fst)
-  have hnorm : ContDiffOn ℝ 2 (fun p : E × E ↦ ‖p.1 - p.2‖) (diagonal E)ᶜ := fun p hp ↦
-    ((contDiffAt_norm ℝ (sub_ne_zero.mpr hp)).comp p
-      (contDiffAt_fst.sub contDiffAt_snd)).contDiffWithinAt
-  refine hnum.contDiffOn.div (contDiffOn_const.mul (hnorm.pow _)) fun p hp ↦ ?_
-  have : Nontrivial E := ⟨⟨p.1, p.2, hp⟩⟩
-  have hσ := measureReal_sphere_pos (0 : E) one_pos
-  have : 0 < ‖p.1 - p.2‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hp)
-  positivity
+    ContDiffOn ℝ 2 (kernelPair R) (diagonal E)ᶜ := contDiffOn_poissonKernel hR.ne'
 
 /-- `∂ₓ K(x,y)` as a continuous linear form. -/
 def kernelD (R : ℝ) (p : E × E) : E →L[ℝ] ℝ :=
@@ -81,10 +68,9 @@ def kernelD2 (R : ℝ) (p : E × E) : E →L[ℝ] E :=
 is `kernelD R (x, y)`. -/
 theorem hasFDerivAt_kernel_fst {R : ℝ} (hR : 0 < R) {x y : E} (hxy : x ≠ y) :
     HasFDerivAt (fun x' ↦ poissonKernel R x' y) (kernelD R (x, y)) x := by
-  have hp : (x, y) ∈ (diagonal E)ᶜ := hxy
   have hd : DifferentiableAt ℝ (kernelPair R) (x, y) :=
     ((contDiffOn_kernelPair hR).differentiableOn two_ne_zero).differentiableAt
-      (isClosed_diagonal.isOpen_compl.mem_nhds hp)
+      (isClosed_diagonal.isOpen_compl.mem_nhds hxy)
   exact hd.hasFDerivAt.comp x (hasFDerivAt_prodMk_left (𝕜 := ℝ) x y)
 
 /-- If `0 < R` and `x ≠ y`, then the gradient of `fun x' ↦ poissonKernel R x' y` at `x` is
@@ -110,10 +96,9 @@ theorem contDiffOn_kernelGrad {R : ℝ} (hR : 0 < R) :
 is `kernelD2 R (x, y)`. -/
 theorem hasFDerivAt_kernelGrad_fst {R : ℝ} (hR : 0 < R) {x y : E}
     (hxy : x ≠ y) : HasFDerivAt (fun x' ↦ kernelGrad R (x', y)) (kernelD2 R (x, y)) x := by
-  have hp : (x, y) ∈ (diagonal E)ᶜ := hxy
   have hd : DifferentiableAt ℝ (kernelGrad R) (x, y) :=
     ((contDiffOn_kernelGrad hR).differentiableOn one_ne_zero).differentiableAt
-      (isClosed_diagonal.isOpen_compl.mem_nhds hp)
+      (isClosed_diagonal.isOpen_compl.mem_nhds hxy)
   exact hd.hasFDerivAt.comp x (hasFDerivAt_prodMk_left (𝕜 := ℝ) x y)
 
 /-- If `0 < R`, then `kernelD2 R` is continuous on `diagonal E` with respect to `ᶜ`. -/
@@ -128,16 +113,9 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 theorem mem_compl_diagonal_of_closedBall {R : ℝ} {x₀ : E} (hx₀ : x₀ ∈ ball (0 : E) R)
     {x : E} (hx : x ∈ closedBall x₀ ((R - ‖x₀‖) / 2)) {y : E}
     (hy : y ∈ sphere (0 : E) R) : (x, y) ∈ (diagonal E)ᶜ := by
-  have hx₀R : ‖x₀‖ < R := by rwa [mem_ball, dist_zero_right] at hx₀
-  have hyR : ‖y‖ = R := mem_sphere_zero_iff_norm.mp hy
+  rintro (rfl : x = y)
   rw [mem_closedBall, dist_eq_norm] at hx
-  intro hxy
-  have h : ‖x‖ ≤ ‖x₀‖ + (R - ‖x₀‖) / 2 := by
-    have := norm_le_norm_add_norm_sub' x x₀
-    linarith
-  have hxy' : x = y := hxy
-  rw [hxy', hyR] at h
-  linarith
+  linarith [mem_ball_zero_iff.1 hx₀, mem_sphere_zero_iff_norm.1 hy, norm_le_norm_add_norm_sub' x x₀]
 
 /-- **Differentiation under the sphere integral**: for `G : E × E → E` continuous off the
 diagonal, with partial derivative `G'` in the first variable (continuous off the diagonal), and
@@ -156,7 +134,7 @@ theorem hasFDerivAt_sphere_integral {R : ℝ} (hR : 0 < R) {F : Type*}
     isFiniteMeasure_restrict_sphere 0 hR
   have hx₀R : ‖x₀‖ < R := by rwa [mem_ball, dist_zero_right] at hx₀
   set δ : ℝ := (R - ‖x₀‖) / 2 with hδdef
-  have hδ : 0 < δ := by rw [hδdef]; linarith
+  have hδ : 0 < δ := by linarith
   have hKc : IsCompact (closedBall x₀ δ ×ˢ sphere (0 : E) R) :=
     (isCompact_closedBall _ _).prod (isCompact_sphere _ _)
   have hKcU : closedBall x₀ δ ×ˢ sphere (0 : E) R ⊆ (diagonal E)ᶜ := fun p hp ↦
@@ -219,7 +197,6 @@ theorem poissonIntegral_eq (R : ℝ) (φ : E → ℝ) :
     poissonIntegral R φ =
       fun x ↦ ∫ y in sphere (0 : E) R, φ y • kernelPair R (x, y) ∂μHE[finrank ℝ E - 1] := by
   funext x
-  unfold poissonIntegral
   refine setIntegral_congr_fun (isClosed_sphere.measurableSet) fun y _ ↦ ?_
   simp only [kernelPair, smul_eq_mul, mul_comm]
 
@@ -236,30 +213,9 @@ theorem hasGradientAt_poissonIntegral {R : ℝ} (hR : 0 < R) {φ : E → ℝ}
     exact hasFDerivAt_sphere_integral hR hφ (G := kernelPair R) (G' := kernelD R)
       (contDiffOn_kernelPair hR).continuousOn (contDiffOn_kernelD hR).continuousOn
       (fun p hp ↦ hasFDerivAt_kernel_fst hR hp) hx₀
-  rw [hasGradientAt_iff_hasFDerivAt]
-  refine h1.congr_fderiv ?_
-  have hx₀R : ‖x₀‖ < R := by rwa [mem_ball, dist_zero_right] at hx₀
-  have hc1 : ContinuousOn (fun y ↦ φ y • kernelD R (x₀, y)) (sphere (0 : E) R) :=
-    hφ.smul ((contDiffOn_kernelD hR).continuousOn.comp
-      (continuous_const.prodMk continuous_id).continuousOn
-        fun y hy ↦ mem_compl_diagonal_of_closedBall hx₀ (mem_closedBall_self (by linarith)) hy)
-  have hc2 : ContinuousOn (fun y ↦ φ y • kernelGrad R (x₀, y)) (sphere (0 : E) R) :=
-    hφ.smul ((contDiffOn_kernelGrad hR).continuousOn.comp
-      (continuous_const.prodMk continuous_id).continuousOn
-        fun y hy ↦ mem_compl_diagonal_of_closedBall hx₀ (mem_closedBall_self (by linarith)) hy)
-  have hint : IntegrableOn (fun y ↦ φ y • kernelD R (x₀, y)) (sphere (0 : E) R)
-      μHE[finrank ℝ E - 1] :=
-    integrableOn_sphere_of_continuousOn 0 hR hc1
-  have hint' : IntegrableOn (fun y ↦ φ y • kernelGrad R (x₀, y)) (sphere (0 : E) R)
-      μHE[finrank ℝ E - 1] :=
-    integrableOn_sphere_of_continuousOn 0 hR hc2
-  ext v
-  rw [ContinuousLinearMap.integral_apply hint v, InnerProductSpace.toDual_apply_apply,
-    real_inner_comm, ← integral_inner hint' v]
-  refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
-  beta_reduce
-  rw [_root_.smul_apply, real_inner_smul_right, real_inner_comm, kernelGrad,
-    InnerProductSpace.toDual_symm_apply, smul_eq_mul]
+  refine h1.congr_fderiv (Eq.trans ?_
+    ((InnerProductSpace.toDual ℝ E).toContinuousLinearEquiv.integral_comp_comm _))
+  simp [kernelGrad]
 
 /-- **The Poisson integral is harmonic** in `B(0,R)` (every dimension). -/
 theorem laplacian_poissonIntegral {R : ℝ} (hR : 0 < R) {φ : E → ℝ}
@@ -300,16 +256,11 @@ theorem contDiffOn_two_of_gradient {s : Set E} (hs : IsOpen s) {u : E → ℝ} {
   have hg : ContDiffOn ℝ 1 g s := by
     have h01 : (1 : WithTop ℕ∞) = 0 + 1 := by norm_num
     rw [h01, contDiffOn_succ_iff_fderiv_of_isOpen hs]
-    refine ⟨fun x hx ↦ (h₂ x hx).differentiableAt.differentiableWithinAt,
-      fun h ↦ absurd h (by simp), ?_⟩
-    rw [contDiffOn_zero]
-    exact hc.congr fun x hx ↦ (h₂ x hx).fderiv
+    exact ⟨fun x hx ↦ (h₂ x hx).differentiableAt.differentiableWithinAt, fun h ↦ absurd h (by simp),
+      by simpa using hc.congr fun x hx ↦ (h₂ x hx).fderiv⟩
   have hfd : ContDiffOn ℝ 1 (fderiv ℝ u) s := by
-    have : ContDiffOn ℝ 1 (fun x ↦ (InnerProductSpace.toDual ℝ E) (g x)) s :=
-      (InnerProductSpace.toDual ℝ E).contDiff.comp_contDiffOn hg
-    refine this.congr fun x hx ↦ ?_
-    have := (h₁ x hx).hasFDerivAt.fderiv
-    exact this
+    exact ((InnerProductSpace.toDual ℝ E).contDiff.comp_contDiffOn hg).congr
+      fun x hx ↦ (h₁ x hx).hasFDerivAt.fderiv
   have h12 : (2 : WithTop ℕ∞) = 1 + 1 := by norm_num
   rw [h12, contDiffOn_succ_iff_fderiv_of_isOpen hs]
   exact ⟨fun x hx ↦ (h₁ x hx).differentiableAt.differentiableWithinAt,
@@ -391,15 +342,10 @@ theorem continuousOn_poissonIntegral_extension (hn : 2 ≤ finrank ℝ E) {R : �
     have hc : ContinuousAt (poissonIntegral R φ) x :=
       (contDiffOn_poissonIntegral hR hφ).continuousOn.continuousAt
         (isOpen_ball.mem_nhds hxb)
-    have hev : u =ᶠ[𝓝 x] poissonIntegral R φ := by
-      filter_upwards [isOpen_ball.mem_nhds hxb] with y hy
-      simp only [hudef, ite_eq_left hy]
-    exact (hc.congr hev.symm).continuousWithinAt
+    exact (hc.congr (mem_of_superset (isOpen_ball.mem_nhds hxb)
+      fun y hy ↦ (ite_eq_left hy).symm)).continuousWithinAt
   · -- boundary points
-    have hxs : x ∈ sphere (0 : E) R := by
-      rw [mem_closedBall] at hx
-      rw [mem_ball, not_lt] at hxb
-      exact mem_sphere.mpr (le_antisymm hx hxb)
+    have hxs : x ∈ sphere (0 : E) R := closedBall_sdiff_ball (x := (0 : E)) (ε := R) ▸ ⟨hx, hxb⟩
     have hux : u x = φ x := by simp only [hudef, ite_eq_right hxb]
     change Tendsto u (𝓝[closedBall (0 : E) R] x) (𝓝 (u x))
     rw [hux, ← ball_union_sphere, nhdsWithin_union]
@@ -409,10 +355,6 @@ theorem continuousOn_poissonIntegral_extension (hn : 2 ≤ finrank ℝ E) {R : �
       simp only [hudef, ite_eq_left hy]
     · refine (hφ.continuousWithinAt hxs).congr' ?_
       filter_upwards [self_mem_nhdsWithin] with y hy
-      have hy' : y ∉ ball (0 : E) R := fun h ↦ by
-        rw [mem_ball, dist_zero_right] at h
-        rw [mem_sphere_zero_iff_norm] at hy
-        linarith
-      simp only [hudef, ite_eq_right hy']
+      exact (ite_eq_right fun h ↦ ne_of_mem_ball_of_mem_sphere h hy rfl).symm
 
 end PDEResLib.Laplace

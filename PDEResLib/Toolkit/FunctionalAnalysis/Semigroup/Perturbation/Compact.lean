@@ -30,8 +30,7 @@ theorem isCompactOperator_sub_of_compact (T S : C0Semigroup ℂ X) (K : X →L[�
     (hK : IsCompactOperator K) (hS : S.generator = addBounded T.generator K) {t : ℝ}
     (ht : 0 ≤ t) : IsCompactOperator (S t - T t) := by
   rcases ht.eq_or_lt with rfl | htpos
-  · rw [S.map_zero, T.map_zero, sub_self]
-    exact isCompactOperator_zero
+  · simpa using isCompactOperator_zero
   -- the perturbed semigroup and its variation-of-constants formula
   obtain ⟨M, ω, -, -, hT⟩ := T.exists_isBound
   obtain ⟨S', hS'gen, -, hS'⟩ := exists_perturbation T hT K
@@ -77,8 +76,7 @@ theorem isCompactOperator_sub_of_compact (T S : C0Semigroup ℂ X) (K : X →L[�
   have hint : (S t - T t) x = ∫ s in Ioc (0 : ℝ) t, g s := by
     rw [sub_apply, hSS' t ht, hS' t ht x, add_sub_cancel_left,
       intervalIntegral.integral_of_le ht]
-    refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
-    simp only [hg, hSS' s hs.1.le]
+    exact setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ by simp only [hg, hSS' s hs.1.le]
   refine ⟨⨍ s in Ioc (0 : ℝ) t, g s, havg, ?_⟩
   dsimp only
   rw [hint, setAverage_eq, smul_smul, measureReal_def, hvol, ENNReal.toReal_ofReal ht,

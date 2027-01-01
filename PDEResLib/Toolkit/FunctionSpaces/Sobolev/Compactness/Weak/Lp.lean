@@ -60,16 +60,13 @@ private def mulLp {ν₁ ν₂ : Measure α} (hν : ν₂ ≪ ν₁) {c : α →
   LinearMap.mkContinuous
     { toFun := fun f ↦ (hmem f).toLp _
       map_add' := fun f g ↦ by
-        refine Lp.ext ?_
-        filter_upwards [(hmem (f + g)).coeFn_toLp, (hmem f).coeFn_toLp, (hmem g).coeFn_toLp,
-          Lp.coeFn_add ((hmem f).toLp _) ((hmem g).toLp _), hν.ae_le (Lp.coeFn_add f g)]
-          with x h1 h2 h3 h4 h5
-        rw [h1, h4, Pi.add_apply, h2, h3, h5, Pi.add_apply, smul_add]
+        rw [← MemLp.toLp_add, MemLp.toLp_eq_toLp_iff]
+        filter_upwards [hν.ae_le (Lp.coeFn_add f g)] with x h
+        simp only [h, Pi.add_apply, smul_add]
       map_smul' := fun a f ↦ by
-        refine Lp.ext ?_
-        filter_upwards [(hmem (a • f)).coeFn_toLp, (hmem f).coeFn_toLp,
-          Lp.coeFn_smul a ((hmem f).toLp _), hν.ae_le (Lp.coeFn_smul a f)] with x h1 h2 h3 h4
-        rw [RingHom.id_apply, h1, h3, Pi.smul_apply, h2, h4, Pi.smul_apply, smul_comm] }
+        rw [RingHom.id_apply, ← MemLp.toLp_const_smul, MemLp.toLp_eq_toLp_iff]
+        filter_upwards [hν.ae_le (Lp.coeFn_smul a f)] with x h
+        rw [h, Pi.smul_apply, Pi.smul_apply, smul_comm] }
     1 fun f ↦ by
       change ‖(hmem f).toLp _‖ ≤ 1 * ‖f‖
       rw [Lp.norm_toLp, one_mul, Lp.norm_def]
@@ -96,8 +93,6 @@ private theorem exists_retraction_withDensity (hpt : p ≠ ⊤) (ν : Measure α
   have hν'ν : ν' ≪ ν := withDensity_absolutelyContinuous _ _
   have hc₁ : Measurable fun x ↦ (((w x)⁻¹ ^ p.toReal⁻¹ : ℝ≥0) : ℝ) :=
     (hw.inv.pow_const _).coe_nnreal_real
-  have hc₂ : Measurable fun x ↦ ((w x ^ p.toReal⁻¹ : ℝ≥0) : ℝ) :=
-    (hw.pow_const _).coe_nnreal_real
   -- change of density, `‖w^{1/p} f‖_{Lᵖ(ν)} = ‖f‖_{Lᵖ(ν')}`
   have hdens : ∀ f : α → V, AEStronglyMeasurable f ν →
       eLpNorm (fun x ↦ ((w x ^ p.toReal⁻¹ : ℝ≥0) : ℝ) • f x) p ν = eLpNorm f p ν' := fun f hf ↦ by
@@ -175,7 +170,6 @@ theorem exists_subseq_weakTendsto_Lp [MeasurableSpace.CountablyGenerated α] [Fi
     ∃ (φ : ℕ → ℕ) (ulim : Lp V p ν), StrictMono φ ∧ WeakTendsto (fun n ↦ u (φ n)) ulim := by
   -- the conjugate exponent
   set q : ℝ≥0∞ := ENNReal.conjExponent p
-  have : ENNReal.HolderConjugate p q := ENNReal.HolderConjugate.conjExponent hp1.le
   have : Fact (1 ≤ q) := ⟨ENNReal.HolderConjugate.one_le q p⟩
   have hq1 : 1 < q := (ENNReal.HolderConjugate.lt_top_iff_one_lt p q).mp hpt.lt_top
   have hqt : q ≠ ⊤ := (ENNReal.HolderConjugate.ne_top_iff_ne_one q p).mpr hp1.ne'

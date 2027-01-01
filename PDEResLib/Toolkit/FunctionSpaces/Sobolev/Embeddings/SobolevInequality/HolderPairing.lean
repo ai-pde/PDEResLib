@@ -144,27 +144,20 @@ theorem exists_h1Neg_eq_setIntegral {r : ℝ≥0∞}
     ∃ ℓ : H1Neg ν U ℝ,
       (∀ v : H1Zero ν U ℝ, ℓ v = ∫ x in U, f x * (v : WkpSpace ν U 2 1 ℝ) x ∂ν) ∧
       ‖ℓ‖ ≤ (eLpNorm f r (ν.restrict U)).toReal * SNormLESNormFDerivOfEqConst ℝ ν 2 := by
-  have h2 : ((2 : ℝ≥0) : ℝ≥0∞) = 2 := rfl
   have hmem : ∀ v : H1Zero ν U ℝ, MemWkpZero ν U ((2 : ℝ≥0) : ℝ≥0∞) 1
-      (v : WkpSpace ν U 2 1 ℝ) := fun v ↦ by rw [h2]; exact mem_WkpZero_iff.1 v.property
+      (v : WkpSpace ν U 2 1 ℝ) := fun v ↦ mem_WkpZero_iff.1 v.property
   have hint : ∀ v : H1Zero ν U ℝ,
       IntegrableOn (fun x ↦ f x * (v : WkpSpace ν U 2 1 ℝ) x) U ν := fun v ↦ by
     simpa only [smul_eq_mul] using (hmem v).integrableOn_smul (r := r) (by norm_num) hn hf
   set C := SNormLESNormFDerivOfEqConst ℝ ν 2
   set L : H1Zero ν U ℝ →ₗ[ℝ] ℝ :=
     { toFun := fun v ↦ ∫ x in U, f x * (v : WkpSpace ν U 2 1 ℝ) x ∂ν
-      map_add' := fun u v ↦ by
-        have hae : ((u + v : H1Zero ν U ℝ) : WkpSpace ν U 2 1 ℝ) =ᵐ[ν.restrict U]
-            fun x ↦ (u : WkpSpace ν U 2 1 ℝ) x + (v : WkpSpace ν U 2 1 ℝ) x :=
-          Lp.coeFn_add (u : WkpSpace ν U 2 1 ℝ).toLp (v : WkpSpace ν U 2 1 ℝ).toLp
-        rw [← integral_add (hint u) (hint v)]
-        exact integral_congr_ae (hae.mono fun x hx ↦ by simp only [hx, mul_add])
-      map_smul' := fun c v ↦ by
-        have hae : ((c • v : H1Zero ν U ℝ) : WkpSpace ν U 2 1 ℝ) =ᵐ[ν.restrict U]
-            fun x ↦ c * (v : WkpSpace ν U 2 1 ℝ) x :=
-          Lp.coeFn_smul c (v : WkpSpace ν U 2 1 ℝ).toLp
-        rw [RingHom.id_apply, smul_eq_mul, ← integral_const_mul]
-        exact integral_congr_ae (hae.mono fun x hx ↦ by simp only [hx]; ring) }
+      map_add' := fun u v ↦ (integral_congr_ae ((Lp.coeFn_add (u : WkpSpace ν U 2 1 ℝ).toLp
+        (v : WkpSpace ν U 2 1 ℝ).toLp).mono fun x hx ↦ (congrArg (f x * ·) hx).trans
+          (mul_add _ _ _))).trans (integral_add (hint u) (hint v))
+      map_smul' := fun c v ↦ (integral_congr_ae ((Lp.coeFn_smul c
+        (v : WkpSpace ν U 2 1 ℝ).toLp).mono fun x hx ↦ (congrArg (f x * ·) hx).trans
+          (mul_left_comm _ _ _))).trans (integral_const_mul c _) }
   have hbound (v : H1Zero ν U ℝ) : ‖L v‖ ≤ (eLpNorm f r (ν.restrict U)).toReal * C * ‖v‖ := by
     have hle := (hmem v).eLpNorm_smul_le (r := r) (by norm_num) hn hf.aestronglyMeasurable
     have hm : AEStronglyMeasurable (fun x ↦ f x • (v : WkpSpace ν U 2 1 ℝ) x) (ν.restrict U) :=

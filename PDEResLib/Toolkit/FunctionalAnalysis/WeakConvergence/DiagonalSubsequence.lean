@@ -25,7 +25,6 @@ theorem exists_strictMono_forall {P : ℕ → (ℕ → ℕ) → Prop}
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k, P k φ := by
   choose! ψ hψ hP using hex
   let Φ : ℕ → ℕ → ℕ := fun k ↦ Nat.rec (ψ 0 id) (fun k φ ↦ φ ∘ ψ (k + 1) φ) k
-  have h0 : Φ 0 = ψ 0 id := rfl
   have hs (k : ℕ) : Φ (k + 1) = Φ k ∘ ψ (k + 1) (Φ k) := rfl
   have hΦ (k : ℕ) : StrictMono (Φ k) := by
     induction k with
@@ -37,8 +36,7 @@ theorem exists_strictMono_forall {P : ℕ → (ℕ → ℕ) → Prop}
     | succ k => exact hP (k + 1) (Φ k) (hΦ k)
   have hd : StrictMono fun n ↦ Φ n n := by
     refine strictMono_nat_of_lt_succ fun n ↦ ?_
-    have h1 : n + 1 ≤ ψ (n + 1) (Φ n) (n + 1) := (hψ (n + 1) (Φ n) (hΦ n)).le_apply
-    exact hΦ n (Nat.lt_of_succ_le h1)
+    exact hΦ n (Nat.lt_of_succ_le ((hψ (n + 1) (Φ n) (hΦ n)).le_apply))
   refine ⟨fun n ↦ Φ n n, hd, fun k ↦ htail k _ k ?_⟩
   have hθ (n : ℕ) : ∃ θ : ℕ → ℕ, Φ (n + k) = Φ k ∘ θ := by
     induction n with

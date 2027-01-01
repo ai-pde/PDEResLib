@@ -94,8 +94,7 @@ theorem norm_toDistribution_apply_le (hf : LocallyIntegrableOn f Ω μ) (φ : �
     fun x hx ↦ by rw [image_eq_zero_of_notMem_tsupport fun h ↦ hx (hK h), zero_smul],
     ← integral_const_mul]
   refine norm_integral_le_of_norm_le (hfK.norm.const_mul C) (Eventually.of_forall fun x ↦ ?_)
-  rw [norm_smul, Real.norm_eq_abs]
-  exact mul_le_mul_of_nonneg_right (hC x) (norm_nonneg _)
+  simpa [norm_smul, Real.norm_eq_abs] using mul_le_mul_of_nonneg_right (hC x) (norm_nonneg _)
 
 /-! ### Linearity -/
 
@@ -114,8 +113,7 @@ theorem toDistribution_congr_ae {f₁ f₂ : E → F} (h : f₁ =ᵐ[μ.restrict
 @[simp]
 theorem toDistribution_zero : (toDistribution μ Ω (0 : E → F) : 𝓓'^{n}(Ω, F)) = 0 := by
   ext φ
-  rw [toDistribution_apply (f := (0 : E → F)) (integrableOn_zero.locallyIntegrableOn)]
-  simp
+  simp [toDistribution_apply (f := (0 : E → F)) (integrableOn_zero.locallyIntegrableOn)]
 
 /-- `f ↦ T_f` is additive on functions locally integrable on `Ω`. -/
 theorem toDistribution_add {f₁ f₂ : E → F} (hf₁ : LocallyIntegrableOn f₁ Ω μ)

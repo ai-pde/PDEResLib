@@ -30,7 +30,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- The derivative of the norm at `x ≠ 0` is `h ↦ ⟪x, h⟫/|x|`. -/
 theorem hasStrictFDerivAt_norm {x : E} (hx : x ≠ 0) :
     HasStrictFDerivAt (fun y : E ↦ ‖y‖) (‖x‖⁻¹ • innerSL ℝ x) x := by
-  have hx' : 0 < ‖x‖ := norm_pos_iff.2 hx
   have h := (hasStrictFDerivAt_norm_sq x).sqrt (by positivity)
   simp only [Real.sqrt_sq (norm_nonneg _)] at h
   refine h.congr_fderiv ?_
@@ -67,15 +66,15 @@ theorem hasFDerivAt_norm_rpow_smul {r : ℝ} (hr : 2 ≤ r) (x : E) :
     simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply, innerSL_apply_apply,
       ContinuousLinearMap.id_apply, smul_smul, smul_eq_mul, id]
     congr 2
-    · congr 1; push_cast; ring
-    · rw [show ((2 : ℕ) : ℝ) * ((r - 2) / 2 - 1) = r - 4 by push_cast; ring]; simp; ring
+    · congr 1; ring
+    · rw [show ((2 : ℕ) : ℝ) * ((r - 2) / 2 - 1) = r - 4 by ring]; ring
 
 /-- `t^{r-4} t² ≤ t^{r-2}` for `t ≥ 0`, with equality for `t > 0`. -/
 private theorem rpow_sub_four_mul_sq_le {t r : ℝ} (ht : 0 ≤ t) :
     t ^ (r - 4) * t ^ 2 ≤ t ^ (r - 2) := by
   rcases ht.eq_or_lt with rfl | h
   · simpa using Real.rpow_nonneg le_rfl _
-  · rw [← Real.rpow_add_natCast h.ne']; norm_num; ring_nf; rfl
+  · rw [← Real.rpow_add_natCast h.ne']; ring_nf; rfl
 
 /-- The derivative of `x ↦ ‖x‖^{r-2} x`, `r ≥ 2`, has norm at most `(r-1) ‖x‖^{r-2}`. -/
 theorem norm_fderiv_norm_rpow_smul_le {r : ℝ} (hr : 2 ≤ r) (x : E) :

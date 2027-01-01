@@ -50,8 +50,7 @@ theorem memLp_indicator_boundedContinuous_smul (Ω Ω' : Opens E) (ψ : E →ᵇ
     (Lp.memLp f).of_le_mul (c := ‖ψ‖)
       (ψ.continuous.aestronglyMeasurable.smul (Lp.aestronglyMeasurable f))
       (ae_of_all _ fun x ↦ by
-        rw [norm_smul]
-        exact mul_le_mul_of_nonneg_right (ψ.norm_coe_le_norm x) (norm_nonneg _))
+        simpa [norm_smul] using mul_le_mul_of_nonneg_right (ψ.norm_coe_le_norm x) (norm_nonneg _))
   exact ((memLp_indicator_iff_restrict Ω.isOpen.measurableSet.nullMeasurableSet).2 h).restrict _
 
 variable (μ F) in
@@ -109,8 +108,6 @@ theorem setIntegral_lpExtMul {Ω Ω' : Opens E} {ψ : E →ᵇ ℝ}
     (hψ : ∀ x ∈ Ω, x ∉ Ω' → ψ x = 0) (f : Lp F 2 (μ.restrict Ω)) (B : E → F → ℝ)
     (hB : ∀ x, B x 0 = 0) :
     ∫ x in Ω', B x (lpExtMul μ F Ω Ω' ψ f x) ∂μ = ∫ x in Ω, B x (ψ x • f x) ∂μ := by
-  have hΩ := Ω.isOpen.measurableSet
-  have hΩ' := Ω'.isOpen.measurableSet
   have h1 : ∫ x in Ω', B x (lpExtMul μ F Ω Ω' ψ f x) ∂μ =
       ∫ x in Ω', (Ω : Set E).indicator (fun x ↦ B x (ψ x • f x)) x ∂μ := by
     refine integral_congr_ae ?_
@@ -119,7 +116,7 @@ theorem setIntegral_lpExtMul {Ω Ω' : Opens E} {ψ : E →ᵇ ℝ}
     by_cases h : x ∈ (Ω : Set E)
     · simp [Set.indicator_of_mem h]
     · simp [Set.indicator_of_notMem h, hB]
-  rw [h1, ← integral_indicator hΩ', ← integral_indicator hΩ]
+  rw [h1, ← integral_indicator Ω'.isOpen.measurableSet, ← integral_indicator Ω.isOpen.measurableSet]
   refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
   by_cases h : x ∈ (Ω : Set E) <;> by_cases h' : x ∈ (Ω' : Set E)
   · simp [h, h']
@@ -164,12 +161,13 @@ theorem _root_.TestFunction.exists_norm_iteratedFDeriv_le [NormedSpace ℝ E] (�
 namespace H1Zero
 
 /-- Multiplication by `φ ∈ 𝓓(Ω)`, as a map `H¹(E) → H¹(Ω)`. -/
-private def testMulAux (μ : Measure E) [μ.IsAddHaarMeasure] (φ : 𝓓(Ω, ℝ)) :
+private def testMulAux (μ : Measure E) (φ : 𝓓(Ω, ℝ)) :
     H1Zero μ (⊤ : Opens E) ℝ →L[ℝ] WkpSpace μ Ω 2 1 ℝ :=
   (WkpSpace.smulCLM μ Ω 2 1 ℝ (φ.contDiff.of_le (by exact_mod_cast le_top)).contDiffOn
     (φ.exists_norm_iteratedFDeriv_le 1).choose_spec).comp
       ((WkpSpace.restrict 2 1 ℝ le_top).comp (WkpZero μ (⊤ : Opens E) 2 1 ℝ).subtypeL)
 
+omit [μ.IsAddHaarMeasure] in
 /-- `testMulAux φ v` is a.e. `φ v`. -/
 private theorem coeFn_testMulAux (φ : 𝓓(Ω, ℝ)) (v : H1Zero μ (⊤ : Opens E) ℝ) :
     testMulAux μ φ v =ᵐ[μ.restrict Ω]
@@ -236,7 +234,6 @@ theorem ofLp_lpExtMul_apply (ψ : E →ᵇ ℝ) (h : Lp ℝ 2 (μ.restrict Ω))
     (v : H1Zero μ (⊤ : Opens E) ℝ) :
     HkNeg.ofLp μ (⊤ : Opens E) 1 ℝ (lpExtMul μ ℝ Ω ⊤ ψ h) v =
       ∫ x in Ω, ψ x * h x * (v : WkpSpace μ (⊤ : Opens E) 2 1 ℝ) x ∂μ := by
-  rw [HkNeg.ofLp_apply_eq_integral]
   refine (setIntegral_lpExtMul (fun x _ hx ↦ (hx trivial).elim) h
     (fun x y ↦ ⟪y, (v : WkpSpace μ (⊤ : Opens E) 2 1 ℝ) x⟫) fun x ↦ inner_zero_left _).trans ?_
   simp only [RCLike.inner_apply, conj_trivial, smul_eq_mul, mul_comm]
@@ -248,10 +245,9 @@ theorem lineDeriv_lpExtMul (φ : 𝓓(Ω, ℝ)) (a : E) (h : Lp ℝ 2 (μ.restri
       (lineDeriv μ Ω ℝ a h).comp (H1Zero.testMul μ φ) + HkNeg.ofLp μ (⊤ : Opens E) 1 ℝ
         (lpExtMul μ ℝ Ω ⊤ (testLineDeriv φ a).toBoundedContinuousFunction h) := by
   ext v
-  have hh := Lp.memLp h
   have hbdd (χ : 𝓓(Ω, ℝ)) {g : E → ℝ} (hg : MemLp g 2 (μ.restrict Ω)) :
       Integrable (fun x ↦ χ x * h x * g x) (μ.restrict Ω) := by
-    have := (hh.integrable_mul hg).bdd_mul (c := ‖χ.toBoundedContinuousFunction‖)
+    have := ((Lp.memLp h).integrable_mul hg).bdd_mul (c := ‖χ.toBoundedContinuousFunction‖)
       χ.continuous.aestronglyMeasurable
       (ae_of_all _ fun x ↦ χ.toBoundedContinuousFunction.norm_coe_le_norm x)
     simpa only [Pi.mul_apply, mul_assoc] using this
@@ -279,8 +275,6 @@ theorem lineDeriv_lpExtMul (φ : 𝓓(Ω, ℝ)) (a : E) (h : Lp ℝ 2 (μ.restri
   rw [h1, h2, integral_add (hbdd φ hDv) (hbdd (testLineDeriv φ a) hv), neg_add,
     TestFunction.coe_toBoundedContinuousFunction, TestFunction.coe_toBoundedContinuousFunction,
     neg_add_cancel_right]
-  congr 1
-  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
   simp only [RCLike.inner_apply, conj_trivial, smul_eq_mul, mul_comm]
 
 /-- **Compactness of the cut-off inclusion `L²(Ω) → H⁻¹(E)`**: if `hₖ ⇀ h` weakly in `L²(Ω)` and
@@ -310,14 +304,12 @@ theorem tendsto_ofLp_lpExtMul (φ : 𝓓(Ω, ℝ)) {h : ℕ → Lp ℝ 2 (μ.res
       by_cases hx : x ∈ (Ω : Set E)
       · simp only [Set.indicator_of_mem hx, RCLike.inner_apply, conj_trivial]
         change φ x * _ * ((1 : ℝ) • g x) = _
-        rw [one_smul]
         ring
       · simp [Set.indicator_of_notMem hx]
     rw [e]
     refine Eq.trans ?_ (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ ?_).symm
     · rw [integral_indicator Ω.isOpen.measurableSet, TestFunction.coe_toBoundedContinuousFunction]
-    · have : φ x = 0 := image_eq_zero_of_notMem_tsupport fun h' ↦ hx (hR h')
-      simp [this]
+    · simp [image_eq_zero_of_notMem_tsupport fun h' ↦ hx (hR h')]
   simp_rw [key]
   have hc := HkNeg.tendsto_ofLp_of_tendsto_inner (μ := μ) (Ω := B) (k := 1) (F := ℝ)
     Metric.isBounded_ball le_rfl (hh.map (lpExtMul μ ℝ Ω B one)).tendsto_inner

@@ -81,20 +81,11 @@ section Aux
 theorem sq_le_sq_average_add (hab : a < b) {e : ℝ → ℝ} (he : IntegrableOn e (Ioo a b))
     (he0 : ∀ s ∈ Ioo a b, 0 ≤ e s) {x K : ℝ} (h : ∀ s ∈ Ioo a b, x ^ 2 ≤ e s ^ 2 + K) :
     x ^ 2 ≤ ((b - a)⁻¹ * ∫ s in Ioo a b, e s) ^ 2 + K := by
-  rcases le_or_gt (x ^ 2 - K) 0 with hc | hc
-  · nlinarith [sq_nonneg ((b - a)⁻¹ * ∫ s in Ioo a b, e s)]
-  have hpos : 0 < b - a := sub_pos.2 hab
-  set c := Real.sqrt (x ^ 2 - K)
-  have hce : ∀ s ∈ Ioo a b, c ≤ e s := fun s hs ↦ by
-    rw [← Real.sqrt_sq (he0 s hs)]; exact Real.sqrt_le_sqrt (by linarith [h s hs])
-  have hint : (b - a) * c ≤ ∫ s in Ioo a b, e s := by
-    have := setIntegral_mono_on (integrableOn_const (by simp)) he measurableSet_Ioo hce
-    rwa [setIntegral_const, Real.volume_real_Ioo_of_le hab.le, smul_eq_mul] at this
-  have hc0 : 0 ≤ c := Real.sqrt_nonneg _
-  have hav : c ≤ (b - a)⁻¹ * ∫ s in Ioo a b, e s := by
-    rw [inv_mul_eq_div, le_div_iff₀ hpos]; linarith
-  have hcx : x ^ 2 - K = c ^ 2 := (Real.sq_sqrt hc.le).symm
-  nlinarith [mul_le_mul hav hav hc0 (hc0.trans hav)]
+  have hint := setIntegral_mono_on (integrableOn_const (by simp)) he measurableSet_Ioo
+    fun s hs ↦ Real.sqrt_le_iff.2 ⟨he0 s hs, sub_le_iff_le_add.2 (h s hs)⟩
+  rw [setIntegral_const, Real.volume_real_Ioo_of_le hab.le, smul_eq_mul,
+    ← le_inv_mul_iff₀ (sub_pos.2 hab)] at hint
+  linarith [(Real.sqrt_le_iff.1 hint).2]
 
 /-- **Mollification does not increase the `Lᵖ` norm, locally**: if `K ⊆ Ω_r` is measurable, `r` the
 radius of `φ`, then `‖φ ⋆ f‖_{Lᵖ(K)} ≤ ‖f‖_{Lᵖ(Ω)}` for `1 ≤ p ≤ ∞`. -/
@@ -141,11 +132,9 @@ theorem norm_sq_ι_sub_eq_integral {v v' : ℝ → V} {s t : ℝ}
   have hcont : ContinuousOn (fun τ ↦ 2 * ⟪G.ι (v τ), G.ι (v' τ)⟫) (uIcc s t) :=
     continuousOn_const.mul ((G.ι.continuous.comp_continuousOn hvc).inner
       (G.ι.continuous.comp_continuousOn hc))
-  have hint : IntervalIntegrable (fun τ ↦ 2 * ⟪G.ι (v τ), G.ι (v' τ)⟫) volume s t :=
-    hcont.intervalIntegrable
   calc
     _ = ∫ τ in s..t, 2 * ⟪G.ι (v τ), G.ι (v' τ)⟫ :=
-      (intervalIntegral.integral_eq_sub_of_hasDerivAt hd' hint).symm
+      (intervalIntegral.integral_eq_sub_of_hasDerivAt hd' hcont.intervalIntegrable).symm
     _ = ∫ τ in s..t, 2 * G.jι (v' τ) (v τ) :=
       intervalIntegral.integral_congr fun τ _ ↦
         congrArg (2 * ·) ((real_inner_comm _ _).trans (G.jι_apply _ _).symm)
@@ -251,8 +240,7 @@ private theorem abs_integral_pairing_sub_le {a b s t : ℝ} {f w : ℝ → Stron
     intro τ
     have e1 : f τ (g τ) - w τ (u τ) =
         (f - w) τ ((g - u) τ) + (f - w) τ (u τ) + w τ ((g - u) τ) := by
-      simp only [Pi.sub_apply, sub_apply, map_sub]
-      ring
+      simp [Pi.sub_apply, sub_apply, map_sub]
     rw [e1, ← Real.norm_eq_abs, mul_comm ‖(g - u) τ‖]
     refine (norm_add₃_le).trans (add_le_add (add_le_add ?_ ?_) ?_) <;>
       exact ContinuousLinearMap.le_opNorm _ _
@@ -419,8 +407,7 @@ theorem MemW.exists_continuousOn_norm_sq_eq [p.HolderConjugate q] (hab : a < b)
     obtain ⟨ε, hε, hεU⟩ := Metric.mem_uniformity_dist.1 hU
     filter_upwards [hβ.eventually_lt_const (pow_pos hε 2)] with m hm t ht
     refine hεU (lt_of_pow_lt_pow_left₀ 2 hε.le ?_)
-    rw [dist_eq_norm]
-    exact (hkey m.1 m.2 (Ioo_subset_Icc_self hs₀I) ht).trans_lt hm
+    simpa [dist_eq_norm] using (hkey m.1 m.2 (Ioo_subset_Icc_self hs₀I) ht).trans_lt hm
   obtain ⟨ũ, hũ⟩ := hUC.exists_tendstoUniformlyOn
   have hũt (t : ℝ) (ht : t ∈ Icc a b) := hũ.tendsto_at ht
   refine ⟨ũ, hũ.continuousOn (.of_forall fun n ↦
@@ -455,8 +442,7 @@ theorem continuousRep_spec {ũ : ℝ → H} (hc : ContinuousOn ũ (Icc a b))
       G.continuousRep a b u =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u t)) := by
   have hex : ∃ ũ : ℝ → H, ContinuousOn ũ (Icc a b) ∧
       ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u t)) := ⟨ũ, hc, hae⟩
-  rw [continuousRep, dite_eq_left hex]
-  exact hex.choose_spec
+  simpa [continuousRep, dite_eq_left hex] using hex.choose_spec
 
 /-- **Uniqueness of the continuous representative**: a function continuous on `[a, b]` that agrees
 a.e. on `(a, b)` with `ι ∘ u` is `G.continuousRep a b u` on `[a, b]`. -/
@@ -470,18 +456,15 @@ theorem eqOn_continuousRep (hab : a ≠ b) {ũ : ℝ → H} (hc : ContinuousOn �
 theorem continuousRep_congr_ae (hab : a < b) {u₁ u₂ : ℝ → V}
     (h : u₁ =ᵐ[volume.restrict (Ioo a b)] u₂) :
     EqOn (G.continuousRep a b u₁) (G.continuousRep a b u₂) (Icc a b) := by
-  have e : (fun t ↦ G.ι (u₁ t)) =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u₂ t)) :=
-    h.fun_comp G.ι
-  by_cases hex : ∃ ũ : ℝ → H, ContinuousOn ũ (Icc a b) ∧
-      ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u₁ t))
-  · obtain ⟨ũ, hc, hae⟩ := hex
-    exact (G.eqOn_continuousRep hab.ne hc hae).trans
-      (G.eqOn_continuousRep hab.ne hc (hae.trans e)).symm
-  · have hex' : ¬∃ ũ : ℝ → H, ContinuousOn ũ (Icc a b) ∧
-        ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u₂ t)) := fun ⟨ũ, hc, hae⟩ ↦
-      hex ⟨ũ, hc, hae.trans e.symm⟩
-    intro t _
-    rw [continuousRep, dite_eq_right hex, continuousRep, dite_eq_right hex']
+  have _ := hab
+  have e : (fun ũ : ℝ → H ↦ ContinuousOn ũ (Icc a b) ∧
+      ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u₁ t))) = fun ũ ↦ ContinuousOn ũ (Icc a b) ∧
+      ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u₂ t)) :=
+    funext fun ũ ↦ propext (and_congr_right fun _ ↦
+      ⟨(·.trans (h.fun_comp G.ι)), (·.trans (h.fun_comp G.ι).symm)⟩)
+  unfold continuousRep
+  rw [e]
+  exact eqOn_refl _ _
 
 namespace MemW
 
@@ -523,12 +506,11 @@ theorem norm_continuousRep_sq_le (hab : a < b) (h : G.MemW a b p q u w) {t : ℝ
   have hp1 : 1 ≤ p := ENNReal.HolderTriple.le p q 1
   have hpos : 0 < b - a := sub_pos.2 hab
   set ũ := G.continuousRep a b u
-  have hc := h.continuousOn_continuousRep hab
   have hae := h.continuousRep_ae_eq hab
   have hI : Integrable (fun τ ↦ ‖w τ‖ * ‖u τ‖) (volume.restrict (Ioo a b)) :=
     h.memLp_deriv.norm.integrable_mul h.memLp.norm
   have hũI : IntegrableOn (fun τ ↦ ‖ũ τ‖) (Ioo a b) :=
-    (hc.norm.integrableOn_Icc).mono_set Ioo_subset_Icc_self
+    ((h.continuousOn_continuousRep hab).norm.integrableOn_Icc).mono_set Ioo_subset_Icc_self
   have hsq := sq_le_sq_average_add hab hũI (fun _ _ ↦ norm_nonneg _) (x := ‖ũ t‖)
     (K := 2 * ∫ τ in Ioo a b, ‖w τ‖ * ‖u τ‖) fun s hs ↦ by
       have h1 := h.norm_continuousRep_sq_eq hab (Ioo_subset_Icc_self hs) ht
@@ -539,27 +521,16 @@ theorem norm_continuousRep_sq_le (hab : a < b) (h : G.MemW a b p q u w) {t : ℝ
       linarith
   have hint : ∫ τ in Ioo a b, ‖ũ τ‖ ≤
       ‖G.ι‖ * ((b - a) ^ (1 - p.toReal⁻¹) * (eLpNorm u p (volume.restrict (Ioo a b))).toReal) := by
-    calc ∫ τ in Ioo a b, ‖ũ τ‖ = ∫ τ in Ioo a b, ‖G.ι (u τ)‖ :=
-          integral_congr_ae (hae.mono fun τ hτ ↦ by simp only [ũ] at hτ ⊢; rw [hτ])
-      _ ≤ ∫ τ in Ioo a b, ‖G.ι‖ * ‖u τ‖ :=
-          integral_mono_of_nonneg (Eventually.of_forall fun _ ↦ norm_nonneg _)
-            ((h.memLp.integrable hp1).norm.const_mul _)
-            (Eventually.of_forall fun τ ↦ G.ι.le_opNorm (u τ))
-      _ = ‖G.ι‖ * ∫ τ in Ioo a b, ‖u τ‖ := integral_const_mul _ _
-      _ ≤ _ := by gcongr; exact setIntegral_norm_le_eLpNorm hab.le hp1 h.memLp
-  have hav0 : 0 ≤ (b - a)⁻¹ * ∫ τ in Ioo a b, ‖ũ τ‖ :=
-    mul_nonneg (inv_nonneg.2 hpos.le) (setIntegral_nonneg measurableSet_Ioo fun _ _ ↦
-      norm_nonneg _)
+    refine (integral_mono_ae hũI ((h.memLp.integrable hp1).norm.const_mul ‖G.ι‖) (hae.mono
+      fun τ hτ ↦ (congrArg norm hτ).trans_le (G.ι.le_opNorm (u τ)))).trans ?_
+    rw [integral_const_mul]
+    gcongr
+    exact setIntegral_norm_le_eLpNorm hab.le hp1 h.memLp
   have hav : (b - a)⁻¹ * ∫ τ in Ioo a b, ‖ũ τ‖ ≤
       ‖G.ι‖ * (b - a) ^ (-p.toReal⁻¹) * (eLpNorm u p (volume.restrict (Ioo a b))).toReal := by
     have e : (b - a)⁻¹ * (b - a) ^ (1 - p.toReal⁻¹) = (b - a) ^ (-p.toReal⁻¹) := by
-      rw [Real.rpow_sub hpos, Real.rpow_one, Real.rpow_neg hpos.le]
-      field_simp
-    calc (b - a)⁻¹ * ∫ τ in Ioo a b, ‖ũ τ‖
-        ≤ (b - a)⁻¹ * (‖G.ι‖ * ((b - a) ^ (1 - p.toReal⁻¹) *
-            (eLpNorm u p (volume.restrict (Ioo a b))).toReal)) :=
-          mul_le_mul_of_nonneg_left hint (inv_nonneg.2 hpos.le)
-      _ = _ := by rw [← e]; ring
+      rw [← Real.rpow_neg_one, ← Real.rpow_add hpos]; ring_nf
+    exact (mul_le_mul_of_nonneg_left hint (inv_nonneg.2 hpos.le)).trans_eq (by rw [← e]; ring)
   have hH := integral_norm_mul_norm_le h.memLp_deriv h.memLp
   calc ‖ũ t‖ ^ 2 ≤ ((b - a)⁻¹ * ∫ τ in Ioo a b, ‖ũ τ‖) ^ 2 +
         2 * ∫ τ in Ioo a b, ‖w τ‖ * ‖u τ‖ := hsq

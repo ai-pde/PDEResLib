@@ -118,11 +118,8 @@ theorem periodic_int_shift {u : ℝⁿ⁺¹ → ℝ} (hper : IsUnitPeriodic u) (
     intro t
     have : x + Pi.single i (t + 1) = (x + Pi.single i t) + Pi.single i 1 := by
       rw [add_assoc, ← Pi.single_add]
-    change u (x + Pi.single i (t + 1)) = u (x + Pi.single i t)
-    rw [this]
-    exact hper _ i
-  have := (hp.int_mul k) 0
-  simpa using this
+    simpa [this] using hper _ i
+  simpa using (hp.int_mul k) 0
 
 /-- A nonzero periodic function is nonzero at a point of the periodicity cell `Q = [0,1]ᴺ`. -/
 theorem exists_mem_Icc_ne_zero {u : ℝⁿ⁺¹ → ℝ} (hper : IsUnitPeriodic u) {x₀ : ℝⁿ⁺¹}
@@ -131,16 +128,14 @@ theorem exists_mem_Icc_ne_zero {u : ℝⁿ⁺¹ → ℝ} (hper : IsUnitPeriodic 
       u (x + ∑ i ∈ s, Pi.single i (k i : ℝ)) = u x := by
     intro s
     induction s using Finset.induction_on with
-    | empty => intro x k; simp
+    | empty => simp
     | insert a s ha ih =>
       intro x k
       rw [Finset.sum_insert ha, ← add_assoc]
       exact (ih (x + Pi.single a (k a : ℝ)) k).trans (periodic_int_shift hper x a (k a))
   refine ⟨x₀ + ∑ i, Pi.single i ((-⌊x₀ i⌋ : ℤ) : ℝ), ?_, ?_⟩
   · have hcoord : ∀ j, (x₀ + ∑ i, Pi.single i ((-⌊x₀ i⌋ : ℤ) : ℝ)) j = x₀ j - ⌊x₀ j⌋ := by
-      intro j
       simp [Finset.sum_apply, Pi.single_apply, Finset.sum_ite_eq, sub_eq_add_neg]
-    rw [mem_Icc]
     constructor
     · intro j
       rw [hcoord j, Pi.zero_apply]
@@ -163,9 +158,6 @@ theorem setIntegral_sq_pos {u : ℝⁿ⁺¹ → ℝ} (hu : Continuous u) {y : �
   rw [setIntegral_pos_iff_support_of_nonneg_ae (Filter.Eventually.of_forall fun x ↦ sq_nonneg _)
     (hu.pow 2).integrableOn_Icc]
   have hopen : IsOpen (Function.support fun x ↦ u x ^ 2) := by
-    have : Function.support (fun x ↦ u x ^ 2) = (fun x ↦ u x ^ 2) ⁻¹' {0}ᶜ := by
-      ext x; simp [Function.mem_support]
-    rw [this]
     exact isOpen_compl_singleton.preimage (hu.pow 2)
   have hy_supp : y ∈ Function.support fun x ↦ u x ^ 2 := by
     simp [Function.mem_support, hy0]

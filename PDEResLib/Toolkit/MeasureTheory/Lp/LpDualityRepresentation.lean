@@ -311,8 +311,7 @@ omit [IsFiniteMeasure μ] in
 theorem pairingCLM_apply {q : ℝ≥0∞} [Fact (1 ≤ q)] [ENNReal.HolderConjugate p q] (g : Lp ℝ q μ)
     (f : Lp ℝ p μ) : pairingCLM g f = ∫ x, f x * g x ∂μ := by
   unfold pairingCLM
-  rw [ContinuousLinearMap.flip_apply, ContinuousLinearMap.lpPairing_eq_integral]
-  simp [ContinuousLinearMap.mul_apply']
+  simp [ContinuousLinearMap.flip_apply, ContinuousLinearMap.lpPairing_eq_integral]
 
 variable (hpt : p ≠ ⊤) (Λ : Lp ℝ p μ →L[ℝ] ℝ)
 include hpt Λ
@@ -362,7 +361,6 @@ theorem setIntegral_repFun {s : Set α} (hs : MeasurableSet s) :
 /-- `Λ s = ∫ s g` for every `L^p` simple function `s`. -/
 theorem apply_eq_integral_simpleFunc (s : Lp.simpleFunc ℝ p μ) :
     Λ (s : Lp ℝ p μ) = ∫ x, (s : Lp ℝ p μ) x * repFun hpt Λ x ∂μ := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne'
   refine Lp.simpleFunc.induction hpt
     (P := fun s : Lp.simpleFunc ℝ p μ ↦
       Λ (s : Lp ℝ p μ) = ∫ x, (s : Lp ℝ p μ) x * repFun hpt Λ x ∂μ) ?_ ?_ s
@@ -433,8 +431,7 @@ theorem apply_eq_integral_of_bounded {f : α → ℝ} (hf : Measurable f) {B : �
       (fun n ↦ ((sf n).measurable.mul (measurable_repFun hpt Λ)).aestronglyMeasurable)
       ((integrable_repFun hpt Λ).norm.const_mul B) (fun n ↦ .of_forall fun x ↦ ?_)
       (.of_forall fun x ↦ (htend x).mul_const _)
-    rw [norm_mul]
-    exact mul_le_mul_of_nonneg_right (hbound n x) (abs_nonneg _)
+    simpa using mul_le_mul_of_nonneg_right (hbound n x) (abs_nonneg _)
   refine tendsto_nhds_unique h1 (h2.congr fun n ↦ ?_)
   rw [← Lp.simpleFunc.toLp_eq_toLp, apply_eq_integral_simpleFunc hpt, Lp.simpleFunc.toLp_eq_toLp]
   refine integral_congr_ae ?_
@@ -444,9 +441,7 @@ theorem apply_eq_integral_of_bounded {f : α → ℝ} (hf : Measurable f) {B : �
 /-- The representing function lies in `L^q` with `‖g‖_{L^q} ≤ ‖Λ‖` (`1 < p < ∞`). -/
 theorem memLp_repFun {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p) :
     MemLp (repFun hpt Λ) q μ ∧ eLpNorm (repFun hpt Λ) q μ ≤ ENNReal.ofReal ‖Λ‖ := by
-  have hpr : 1 < p.toReal := by
-    have := ENNReal.toReal_strict_mono hpt hp1
-    simpa using this
+  have hpr : 1 < p.toReal := by simpa using ENNReal.toReal_strict_mono hpt hp1
   have hbound := eLpNorm_le_of_forall_integral_mul_le (p := p) (q := q) hpr
     (measurable_repFun hpt Λ) (integrable_repFun hpt Λ) (norm_nonneg Λ) ?_
   · exact ⟨(memLp_iff_eLpNorm_of_ne_zero

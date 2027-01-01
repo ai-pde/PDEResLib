@@ -148,23 +148,19 @@ theorem eLpNorm_coordHessian_le_of_schwartz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp
   let u : ℕ → 𝓢(EuclideanSpace ℝ (Fin n), ℂ) := fun m ↦
     ((hvmc m).comp_left Complex.ofReal_zero).toSchwartzMap
       (Complex.ofRealCLM.contDiff.comp (hvm m) : ContDiff ℝ ∞ fun x ↦ ((mollify m v x : ℝ) : ℂ))
-  have hu : ∀ m, (u m : EuclideanSpace ℝ (Fin n) → ℂ) = fun x ↦ ((mollify m v x : ℝ) : ℂ) :=
-    fun m ↦ rfl
   -- Hessian and Laplacian of `uₘ` are those of `vₘ`
   have hhess : ∀ m (i j : Fin n),
       (CZLaplacianSchwartz.hess i j (u m) : EuclideanSpace ℝ (Fin n) → ℂ) =
         fun x ↦ ((coordHessian (mollify m v) i j x : ℝ) : ℂ) := by
     intro m i j
-    rw [CZLaplacianSchwartz.hess_coe, hu]
-    funext x
-    exact coordHessian_ofReal_comp (hvm2 m) i j x
+    rw [CZLaplacianSchwartz.hess_coe]
+    exact funext (coordHessian_ofReal_comp (hvm2 m) i j)
   have hlap : ∀ m, (CZLaplacianSchwartz.lap (u m) : EuclideanSpace ℝ (Fin n) → ℂ) =
       fun x ↦ ((laplacianCoord (mollify m v) x : ℝ) : ℂ) := by
     intro m
-    rw [CZLaplacianSchwartz.lap_coe, hu]
+    rw [CZLaplacianSchwartz.lap_coe]
     funext x
-    unfold laplacianCoord
-    push_cast
+    rw [laplacianCoord, Complex.ofReal_sum]
     exact Finset.sum_congr rfl fun k _ ↦ coordHessian_ofReal_comp (hvm2 m) k k x
   -- the Schwartz estimate for `vₘ`
   have hest : ∀ m, eLpNorm (coordHessian (mollify m v) i j) p volume ≤

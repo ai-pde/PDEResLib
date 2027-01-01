@@ -62,7 +62,6 @@ theorem eqOn_ball_of_le_of_eq {O : Set E} (hO : IsOpen O) {u : E → ℝ} (hu : 
     have h1 := measure_smul_setAverage (μ := volume) u (s := ball c r) measure_ball_lt_top.ne
     rw [integral_sub (integrableOn_const (C := M) measure_ball_lt_top.ne) hu_int, setIntegral_const,
       ← h1, smul_eq_mul, smul_eq_mul] at hge ⊢
-    rw [hc] at hmv
     nlinarith [measureReal_nonneg (μ := (volume : Measure E)) (s := ball c r)]
   have hae : (fun x ↦ M - u x) =ᵐ[volume.restrict (ball c r)] fun _ ↦ (0 : ℝ) :=
     (setIntegral_eq_zero_iff_of_nonneg_ae ((ae_restrict_iff' isOpen_ball.measurableSet).mpr
@@ -185,12 +184,9 @@ theorem hasDerivAt_normalized_sphericalMean [Nontrivial E] {O : Set E} (hO : IsO
     HasDerivAt (fun ρ : ℝ ↦ ⨍ z in sphere (0 : E) 1, u (c + ρ • z) ∂μHE[finrank ℝ E - 1])
       ((r / finrank ℝ E) * ⨍ z in ball (0 : E) 1, Δ u (c + r • z)) r := by
   obtain ⟨R, hrR, hBR⟩ := exists_closedBall_subset hO hr.le hB
-  have hn : (finrank ℝ E : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr finrank_pos.ne'
   have hS : (finrank ℝ E : ℝ) * (volume : Measure E).real (ball 0 1) =
       (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) := by
     simpa using finrank_mul_measureReal_ball (0 : E) one_pos
-  have hvol : (volume : Measure E).real (ball 0 1) ≠ 0 :=
-    (ENNReal.toReal_pos (measure_ball_pos volume _ one_pos).ne' measure_ball_lt_top.ne).ne'
   have hpow : r ^ finrank ℝ E = r * r ^ (finrank ℝ E - 1) := by
     rw [← pow_succ', Nat.sub_add_cancel finrank_pos]
   have h := (hasDerivAt_sphericalMean_laplacian hO hBR hu hr hrR).const_mul
@@ -198,7 +194,6 @@ theorem hasDerivAt_normalized_sphericalMean [Nontrivial E] {O : Set E} (hO : IsO
   simp only [setAverage_eq, smul_eq_mul]
   refine h.congr_deriv ?_
   rw [integral_ball_eq_smul_unitBall c hr, ← hS, hpow]
-  have hr' : r ^ (finrank ℝ E - 1) ≠ 0 := pow_ne_zero _ hr.ne'
   field_simp
 
 /-! ### Strict sub-mean-value inequality for strictly subharmonic functions -/

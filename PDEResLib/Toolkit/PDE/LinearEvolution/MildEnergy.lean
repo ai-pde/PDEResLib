@@ -84,7 +84,6 @@ private theorem norm_extend_le (hD : HasDissipation S D) (v : S.generator.graph)
   obtain ⟨y, hy, hy'⟩ := (LinearPMap.mem_graph_iff _).1 v.2
   have h := hD.re_inner_generator y
   rw [← extend_apply (hD.domain_le y.2), hy', hy] at h
-  refine le_of_pow_le_pow_left₀ two_ne_zero (norm_nonneg _) ?_
   have h1 := (neg_le_abs _).trans ((RCLike.abs_re_le_norm _).trans
     (norm_inner_le_norm (𝕜 := ℂ) v.1.2 v.1.1))
   have h2 : ‖v.1.1‖ ≤ ‖v‖ := le_max_left _ _
@@ -112,8 +111,7 @@ private theorem memLp_extend_mild (hD : HasDissipation S D) {F : ℝ → H} (hF 
   have hm : AEStronglyMeasurable (fun t ↦ extend D (u t)) (volume.restrict (Ioo 0 T)) := by
     have hy (t : ℝ) (ht : t ∈ Ioo 0 T) : (u t, deriv u t - F t) ∈ S.generator.graph := by
       obtain ⟨h, hd⟩ := hcl t ht.1
-      rw [hd.deriv, add_sub_cancel_right]
-      exact S.generator.mem_graph ⟨_, h⟩
+      simpa [hd.deriv, add_sub_cancel_right] using S.generator.mem_graph ⟨_, h⟩
     let z (t : ℝ) : S.generator.graph := if h : t ∈ Ioo 0 T then ⟨_, hy t h⟩ else 0
     have hze (t : ℝ) (ht : t ∈ Ioo 0 T) : (z t : H × H) = (u t, deriv u t - F t) :=
       congrArg Subtype.val (dite_eq_left ht)
@@ -416,23 +414,20 @@ theorem exists_mild_dissipation (hD : HasDissipation S D) (hS : S.IsBound 1 0) {
     refine hD.isClosed.mem_of_tendsto
       (((hut t (Ioo_subset_Icc_self ht)).comp hσ.tendsto_atTop).prodMk_nhds h1)
       (Eventually.of_forall fun j ↦ ?_)
-    rw [h2 j, extend_apply (hmem _ t ht)]
-    exact D.mem_graph ⟨_, hmem _ t ht⟩
+    simpa [h2 j, extend_apply (hmem _ t ht)] using D.mem_graph ⟨_, hmem _ t ht⟩
   · refine le_of_tendsto_of_tendsto' hgl.norm (zero_add (∫ t, ‖F t‖ ∂μ) ▸ hb.add_const _)
       fun j ↦ (hD.norm_toLp_extend_le hS (hFm j) hT).trans ?_
     rw [← integral_add ((hm j).sub hF).norm hF.norm]
     exact integral_mono (hm j).norm (((hm j).sub hF).norm.add hF.norm) fun t ↦
       norm_le_norm_sub_add _ _
-  · let := InnerProductSpace.rclikeToReal ℂ H
-    have hE := tendsto_integral_re_inner hF1 hF0 (fun j ↦ hutp (hm j)) (hutp hF) hFt hutop
+  · have hE := tendsto_integral_re_inner hF1 hF0 (fun j ↦ hutp (hm j)) (hutp hF) hFt hutop
     refine tendsto_nhds_unique ((((hut T ⟨hT.le, le_rfl⟩).norm.pow 2).div_const 2).add
       (hgl.norm.pow 2)) (hE.congr fun j ↦ ?_)
     rw [L2NormSq.norm_toLp_sq_eq_integral, (hD.memLp_extend_mild (hFm j) hT).2]
   · have hi1 {v : ℝ → H} (hv : IntegrableOn v (Ioo 0 T)) : Integrable (S.mild 0 v) μ :=
       (hutp hv).integrable le_top
-    have hi2 : Integrable g μ := (Lp.memLp g).integrable one_le_two
     rw [PDEResLib.TimeDependent.intervalIntegral_eq_setIntegral_Ioo hT.le,
-      (integral_weak_eq hi2 (hi1 hF) hF φ χ ψ).2]
+      (integral_weak_eq ((Lp.memLp g).integrable one_le_two) (hi1 hF) hF φ χ ψ).2]
     have hgi := tendsto_integral_of_tendsto_eLpNorm_sub one_le_two hg (Lp.memLp g)
       ((Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ hg _ (Lp.memLp g)).1 (by simpa using hgl))
     have hui := tendsto_integral_of_tendsto_eLpNorm_sub le_top (fun j ↦ hutp (hm j)) (hutp hF) hutop
@@ -505,7 +500,6 @@ theorem HasDissipation.exists_weighted_dissipation {S : C0Semigroup ℂ H} {D : 
       ‖d‖ ^ 2 ≤ ∫ t in Ioo 0 T, ‖y t‖ ^ 2 / 2 + (lam + 1 / 2) * ‖x t‖ ^ 2 := by
   intro x y
   let μ := volume.restrict (Ioo 0 T)
-  have : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr (by simp [Real.volume_Ioo])
   let G (t : ℝ) := Real.exp (lam * t) • (F t + lam • S.mild 0 F t)
   have hG (t : ℝ) : G t = y t + lam • x t := by
     change Real.exp (lam * t) • (F t + lam • S.mild 0 F t) =
@@ -514,8 +508,7 @@ theorem HasDissipation.exists_weighted_dissipation {S : C0Semigroup ℂ H} {D : 
   have hx : MemLp x 2 μ := hu₂
   have hy : MemLp y 2 μ := hF₂
   have hG₂ : MemLp G 2 μ := (hy.add (hx.const_smul lam)).ae_eq (ae_of_all _ fun t ↦ (hG t).symm)
-  have hGi : IntegrableOn G (Ioo 0 T) := hG₂.integrable (by norm_num)
-  obtain ⟨d, hd, _, hE, _⟩ := hD.exists_mild_dissipation hS hT hGi
+  obtain ⟨d, hd, _, hE, _⟩ := hD.exists_mild_dissipation hS hT (hG₂.integrable (by norm_num))
   have h_eq (t : ℝ) (ht : t ∈ Icc 0 T) : x t = S.mild 0 G t := S.exp_smul_mild hS lam hF t ht
   refine ⟨d, ?_, ?_⟩
   · filter_upwards [hd, ae_restrict_mem measurableSet_Ioo] with t ht ht'

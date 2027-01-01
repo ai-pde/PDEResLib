@@ -50,27 +50,16 @@ theorem tendsto_apply_of_dense {T : ι → E →L[𝕜] F} {T' : E →L[𝕜] F}
 theorem cauchySeq_apply_of_dense {T : ℕ → E →L[𝕜] F} {C : ℝ} (hT : ∀ n, ‖T n‖ ≤ C)
     {s : Set E} (hs : Dense s) (h : ∀ z ∈ s, CauchySeq fun n ↦ T n z) (y : E) :
     CauchySeq fun n ↦ T n y := by
-  rw [Metric.cauchySeq_iff]
-  intro ε hε
-  have hC : 0 ≤ C := (norm_nonneg _).trans (hT 0)
-  have hδ : 0 < ε / (4 * (C + 1)) := by positivity
+  refine Metric.cauchySeq_iff.2 fun ε hε ↦ ?_
+  obtain ⟨δ, hδ, hCδ⟩ := exists_pos_mul_lt (show 0 < ε / 3 by positivity) C
   obtain ⟨w, hw, hyw⟩ := hs.exists_dist_lt y hδ
-  rw [dist_eq_norm] at hyw
-  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 (h w hw) (ε / 2) (by positivity)
+  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 (h w hw) (ε / 3) (by positivity)
+  have hb (n : ℕ) : dist (T n y) (T n w) < ε / 3 := by
+    rw [dist_eq_norm, ← map_sub]
+    exact ((T n).le_of_opNorm_le_of_le (hT n) (dist_eq_norm y w ▸ hyw.le)).trans_lt hCδ
   refine ⟨N, fun m hm n hn ↦ ?_⟩
-  have hi := hN m hm n hn
-  rw [dist_eq_norm] at hi ⊢
-  have e1 : ‖T m (y - w)‖ ≤ C * ‖y - w‖ := (T m).le_of_opNorm_le (hT m) _
-  have e2 : ‖T n (w - y)‖ ≤ C * ‖w - y‖ := (T n).le_of_opNorm_le (hT n) _
-  rw [norm_sub_rev] at e2
-  have hC1 : C * ‖y - w‖ ≤ (C + 1) * ‖y - w‖ := by nlinarith [norm_nonneg (y - w)]
-  have hC2 : (C + 1) * ‖y - w‖ < ε / 4 := by
-    rw [lt_div_iff₀ (by positivity : (0:ℝ) < 4 * (C + 1))] at hyw
-    linarith
-  calc ‖T m y - T n y‖ = ‖T m (y - w) + (T m w - T n w) + T n (w - y)‖ := by
-        congr 1; simp only [map_sub]; abel
-    _ ≤ ‖T m (y - w)‖ + ‖T m w - T n w‖ + ‖T n (w - y)‖ := norm_add₃_le
-    _ < ε := by linarith
+  linarith [dist_triangle4 (T m y) (T m w) (T n w) (T n y), hb m, hb n, hN m hm n hn,
+    dist_comm (T n y) (T n w)]
 
 /-- Strong convergence of a uniformly bounded family is uniform on compact sets. -/
 theorem tendstoUniformlyOn_apply_of_isCompact {T : ι → E →L[𝕜] F} {T' : E → F} {C : ℝ}
@@ -78,9 +67,8 @@ theorem tendstoUniformlyOn_apply_of_isCompact {T : ι → E →L[𝕜] F} {T' : 
     (hK : IsCompact K) : TendstoUniformlyOn (fun i y ↦ T i y) T' l K := by
   have hiff := EquicontinuousOn.tendsto_uniformOnFun_iff_pi' (𝔖 := {K})
     (by simpa using hK) (fun _ _ ↦ (equicontinuous_of_norm_le hT).equicontinuousOn _) l T'
-  have hpi : Tendsto ((⋃₀ {K}).domRestrict ∘ fun i ↦ ⇑(T i)) l (𝓝 ((⋃₀ {K}).domRestrict T')) :=
-    tendsto_pi_nhds.2 fun y ↦ h y
-  exact (UniformOnFun.tendsto_iff_tendstoUniformlyOn.1 (hiff.2 hpi)) K rfl
+  exact (UniformOnFun.tendsto_iff_tendstoUniformlyOn.1 (hiff.2 (tendsto_pi_nhds.2 fun y ↦ h y))) K
+    rfl
 
 /-- **Parametric density argument.** Let `G i a` and `G' a` be bounded by `C` for `a ∈ s`. If
 `G i a y → G' a y` uniformly in `a ∈ s` for every `y` in a dense set, then for every `y`. -/
@@ -91,29 +79,16 @@ theorem tendstoUniformlyOn_apply_of_dense {α : Type*} {s : Set α} {G : ι → 
     TendstoUniformlyOn (fun i a ↦ G i a y) (fun a ↦ G' a y) l s := by
   rw [Metric.tendstoUniformlyOn_iff]
   intro ε hε
-  set δ := ε / (3 * (|C| + 1)) with hδ
-  have hδ0 : 0 < δ := by positivity
-  have hCδ : |C| * δ < ε / 3 := by
-    have he : |C| * δ = ε / 3 * (|C| / (|C| + 1)) := by rw [hδ]; field_simp
-    rw [he]
-    exact mul_lt_of_lt_one_right (by positivity) ((div_lt_one (by positivity)).2 (lt_add_one _))
+  obtain ⟨δ, hδ0, hCδ⟩ := exists_pos_mul_lt (show 0 < ε / 3 by positivity) |C|
   obtain ⟨z, hzD, hyz⟩ := hD.exists_dist_lt y hδ0
   filter_upwards [Metric.tendstoUniformlyOn_iff.1 (h z hzD) (ε / 3) (by positivity)]
     with i hi a ha
   have hb : ∀ L : E →L[𝕜] F, ‖L‖ ≤ C → dist (L y) (L z) < ε / 3 := fun L hL ↦ by
     rw [dist_eq_norm, ← map_sub]
-    refine (L.le_opNorm _).trans_lt (lt_of_le_of_lt ?_ hCδ)
-    rw [← dist_eq_norm]
-    exact mul_le_mul (hL.trans (le_abs_self C)) hyz.le dist_nonneg (abs_nonneg C)
-  calc dist (G' a y) (G i a y)
-      ≤ dist (G' a y) (G' a z) + dist (G' a z) (G i a z) + dist (G i a z) (G i a y) :=
-        dist_triangle4 _ _ _ _
-    _ < ε / 3 + ε / 3 + ε / 3 := by
-        gcongr
-        · exact hb _ (hG' a ha)
-        · exact hi a ha
-        · rw [dist_comm]; exact hb _ (hG i a ha)
-    _ = ε := by ring
+    exact (L.le_of_opNorm_le_of_le (hL.trans (le_abs_self C))
+      (dist_eq_norm y z ▸ hyz.le)).trans_lt hCδ
+  linarith [dist_triangle4 (G' a y) (G' a z) (G i a z) (G i a y), hb _ (hG' a ha), hi a ha,
+    hb _ (hG i a ha), dist_comm (G i a y) (G i a z)]
 
 /-- If `T i → T'` strongly with `‖T i‖ ≤ C` and `u i → u₀`, then `T i (u i) → T' u₀`. -/
 theorem tendsto_apply_apply_of_norm_le {T : ι → E →L[𝕜] F} {T' : E → F} {C : ℝ}
@@ -123,9 +98,7 @@ theorem tendsto_apply_apply_of_norm_le {T : ι → E →L[𝕜] F} {T' : E → F
   have h1 : Tendsto (fun i ↦ T i (u i - u₀)) l (𝓝 0) :=
     squeeze_zero_norm (fun i ↦ (T i).le_of_opNorm_le (hT i) _)
       (by simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hu).const_mul C)
-  have h2 := h1.add h
-  rw [zero_add] at h2
-  exact h2.congr fun i ↦ by rw [map_sub, sub_add_cancel]
+  simpa using h1.add h
 
 /-- Strong convergence of a uniformly bounded family passes to powers. -/
 theorem tendsto_pow_apply_of_norm_le {T : ι → E →L[𝕜] E} {T' : E →L[𝕜] E} {C : ℝ}
@@ -134,8 +107,7 @@ theorem tendsto_pow_apply_of_norm_le {T : ι → E →L[𝕜] E} {T' : E →L[�
   induction n generalizing x with
   | zero => simpa using tendsto_const_nhds
   | succ n ih =>
-    simp only [pow_succ', mul_apply_eq_comp]
-    exact tendsto_apply_apply_of_norm_le hT (ih x) (h _)
+    simpa [pow_succ', mul_apply_eq_comp] using tendsto_apply_apply_of_norm_le hT (ih x) (h _)
 
 /-- The strong limit of a uniformly bounded family of continuous linear maps is a continuous
 linear map. -/

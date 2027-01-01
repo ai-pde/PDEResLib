@@ -102,8 +102,7 @@ theorem IsCoupling.swap {μ : Measure X} {ν : Measure Y} {π : Measure (X × Y)
 /-- The cost of the swapped coupling is the cost with the arguments swapped. -/
 theorem transportCost_map_swap (c : Y × X → ℝ≥0∞) (hc : Measurable c) (π : Measure (X × Y)) :
     transportCost c (π.map Prod.swap) = transportCost (fun z ↦ c z.swap) π := by
-  rw [transportCost, lintegral_map hc measurable_swap]
-  rfl
+  simp [transportCost, lintegral_map hc measurable_swap]
 
 /-- `optimalCost c ν μ = optimalCost (c ∘ swap) μ ν` for measurable `c`. -/
 theorem optimalCost_swap (c : Y × X → ℝ≥0∞) (hc : Measurable c) (μ : Measure X)
@@ -114,8 +113,7 @@ theorem optimalCost_swap (c : Y × X → ℝ≥0∞) (hc : Measurable c) (μ : M
     exact optimalCost_le hπ.swap
   · refine le_optimalCost fun π hπ ↦ ?_
     have h := optimalCost_le (c := fun z : X × Y ↦ c z.swap) hπ.swap
-    rw [transportCost_map_swap (fun z : X × Y ↦ c z.swap) (hc.comp measurable_swap)] at h
-    simpa only [Prod.swap_swap] using h
+    simpa [transportCost_map_swap (fun z : X × Y ↦ c z.swap) (hc.comp measurable_swap)] using h
 
 /-- The **diagonal coupling** `(id, id)_# μ` of `μ` with itself. -/
 theorem isCoupling_diag (μ : Measure X) :

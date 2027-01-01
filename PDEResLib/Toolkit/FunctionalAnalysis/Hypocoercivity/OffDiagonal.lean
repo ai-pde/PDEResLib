@@ -83,8 +83,7 @@ theorem offDiagonal_eq_of_parity
 theorem isClosed_offDiagonal_of_parity (hT : T.IsClosed)
     (hpar : ∀ u : T.domain, (u : H) ∈ U → U.starProjection (T u) = 0) :
     ((T.starProjectionComp Uᗮ).compStarProjection U).IsClosed := by
-  rw [offDiagonal_eq_of_parity hpar]
-  exact isClosed_compStarProjection hT
+  simpa [offDiagonal_eq_of_parity hpar] using isClosed_compStarProjection hT
 
 /-- `(1 - P) T P` is closed when `T` is closed and `P T P` is the restriction of a bounded
 operator `N`. -/
@@ -181,8 +180,7 @@ private theorem offDiagonal_apply_of_mem (u : T.domain) (hu : (u : H) ∈ U) :
       T u - U.starProjection (T u) := by
   have h : ∀ x : ((T.starProjectionComp Uᗮ).compStarProjection U).domain, (x : H) = u →
       T ⟨U.starProjection x, x.property⟩ = T u := fun x hx ↦ congrArg T (Subtype.ext (by
-    change U.starProjection (x : H) = u
-    rw [hx]; exact Submodule.starProjection_eq_self_iff.2 hu))
+    simpa [hx] using Submodule.starProjection_eq_self_iff.2 hu))
   rw [compStarProjection_apply, starProjectionComp_apply, Submodule.starProjection_orthogonal_val,
     h _ rfl]
 
@@ -249,9 +247,7 @@ theorem norm_sq_le_mul_re_inner_macroscopicCompensator {β : ℝ}
   have hs : (1 + β ^ 2) * s ≤ β ^ 2 * ‖f‖ ^ 2 := by
     rcases hs0.eq_or_lt with h0 | h0
     · rw [← h0, mul_zero]; positivity
-    · refine le_of_mul_le_mul_left ?_ h0
-      have := mul_le_mul_of_nonneg_left hz2 (sq_nonneg ‖f‖)
-      linear_combination (1 + β ^ 2) * hs2 + this + ‖f‖ ^ 2 * β ^ 2 * hsdef
+    nlinarith
   have : RCLike.re ⟪z, S y⟫_𝕜 = RCLike.re ⟪f, z⟫_𝕜 := inner_re_symm _ _
   linear_combination hs + (1 + β ^ 2) * (this - h2 - h1)
 
@@ -266,21 +262,18 @@ omit [CompleteSpace H] hB in
 /-- `‖x‖² = ‖P x‖² + ‖(1 - P) x‖²`. -/
 private theorem norm_sq_eq_add (x : H) :
     ‖x‖ ^ 2 = ‖U.starProjection x‖ ^ 2 + ‖x - U.starProjection x‖ ^ 2 := by
-  have h := Submodule.norm_sq_eq_add_norm_sq_starProjection x U
-  rwa [Submodule.starProjection_orthogonal_val] at h
+  simpa using Submodule.norm_sq_eq_add_norm_sq_starProjection x U
 
 omit [CompleteSpace H] hB in
 /-- `⟪v, x⟫ = ⟪(1 - P) v, (1 - P) x⟫ + ⟪P v, P x⟫`. -/
 private theorem inner_eq_inner_sub_add_inner_starProjection (v x : H) :
     ⟪v, x⟫_𝕜 = ⟪v - U.starProjection v, x - U.starProjection x⟫_𝕜 +
       ⟪U.starProjection v, U.starProjection x⟫_𝕜 := by
-  have h1 : ⟪U.starProjection v, x⟫_𝕜 = ⟪v, U.starProjection x⟫_𝕜 :=
-    U.inner_starProjection_left_eq_right v x
   have h2 : ⟪U.starProjection v, U.starProjection x⟫_𝕜 = ⟪v, U.starProjection x⟫_𝕜 := by
     rw [U.inner_starProjection_left_eq_right,
       Submodule.starProjection_eq_self_iff.2 (U.starProjection_apply_mem x)]
-  rw [inner_sub_left, inner_sub_right, inner_sub_right, h1, h2]
-  ring
+  simp [inner_sub_left, inner_sub_right, inner_sub_right, U.inner_starProjection_left_eq_right v x,
+    h2]
 
 /-- **The [DMS15] compensator is a hypocoercive compensator**, without parity: for a closed
 off-diagonal transport `(1 - P) T P`, `‖P T u‖ ≤ ν ‖u‖` on `U ∩ D(T)`, any `K = P K P` and the

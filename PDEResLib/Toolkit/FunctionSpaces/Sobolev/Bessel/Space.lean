@@ -144,7 +144,6 @@ def toDistribution (u : BesselPotentialSpace E F s p) : 𝓢'(E, F) :=
 theorem toDistribution_injective :
     Function.Injective (toDistribution : BesselPotentialSpace E F s p → 𝓢'(E, F)) :=
   fun u v h ↦ by
-    cases u; cases v
     exact congrArg toBesselPotentialSpace (Subtype.ext h)
 
 /-- If `u.toDistribution = v.toDistribution`, then `u` equals `v`. -/
@@ -256,9 +255,7 @@ theorem besselLp_injective : Function.Injective (besselLp : BesselPotentialSpace
 /-- The element `J^{-s} g` of `H^{s,p}` defined by `g ∈ Lᵖ`: the inverse of `besselLp`. -/
 def ofLp (g : Lp F p (volume : Measure E)) : BesselPotentialSpace E F s p :=
   ofMemSobolev (u := besselPotential E F (-s) (g : 𝓢'(E, F))) <|
-    memSobolev_besselPotential_iff.2 <| by
-      rw [neg_add_cancel]
-      exact memSobolev_zero_iff.2 ⟨g, rfl⟩
+    memSobolev_besselPotential_iff.2 <| by simpa using memSobolev_zero_iff.2 ⟨g, rfl⟩
 
 /-- `(ofLp g : BesselPotentialSpace E F s p).toDistribution` equals `besselPotential E F (-s) (g :
 𝓢'(E, F))`. -/

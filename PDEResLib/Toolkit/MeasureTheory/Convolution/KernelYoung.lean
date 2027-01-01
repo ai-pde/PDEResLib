@@ -23,7 +23,9 @@ this is Young's convolution inequality.
 * `PDEResLib.lintegral_rpow_mul_rpow_mul_rpow_le`: Hölder's inequality for three functions,
   `∫ f^a g^b h^c ≤ (∫ f)^a (∫ g)^b (∫ h)^c`, `a + b + c = 1`.
 * `PDEResLib.lintegral_mul_rpow_le_lintegral_rpow_mul`: Hölder's inequality for a positive weight,
-  `(∫ k g)^q ≤ (∫ k)^{q-1} ∫ k g^q`, `q ≥ 1`.
+  `(∫ k g)^q ≤ (∫ k)^{q-1} ∫ k g^q`, `q ≥ 1`; the case `k = 1` is
+  `PDEResLib.lintegral_rpow_le_measure_univ_rpow_mul`.
+* `PDEResLib.measure_univ_mul_rpow_le`: averaging a bound `c ≤ f + ∫ g` over the measure space.
 * `PDEResLib.ae_lt_top_of_eLpNorm_ne_top`: functions with finite `Lᵖ` norm are finite a.e.
 
 The proof is the pointwise three-factor Hölder inequality for
@@ -55,6 +57,30 @@ theorem lintegral_mul_rpow_le_lintegral_rpow_mul {α : Type*} {m : MeasurableSpa
     one_div_mul_cancel hq0.ne', ENNReal.rpow_one, sub_mul, one_div_mul_cancel hq0.ne', one_mul,
     mul_comm]
   rfl
+
+/-- **Jensen's inequality on a measure space**: `(∫ g)^q ≤ ν(univ)^{q-1} ∫ g^q` for `q ≥ 1`. -/
+theorem lintegral_rpow_le_measure_univ_rpow_mul {g : α → ℝ≥0∞} (hg : AEMeasurable g ν) {q : ℝ}
+    (hq : 1 ≤ q) : (∫⁻ z, g z ∂ν) ^ q ≤ ν Set.univ ^ (q - 1) * ∫⁻ z, g z ^ q ∂ν := by
+  simpa using lintegral_mul_rpow_le_lintegral_rpow_mul (aemeasurable_const (b := 1)) hg hq
+
+/-- **Averaging a pointwise bound**: if `c ≤ f + ∫ g` a.e., then for `q ≥ 1`
+`ν(univ) c^q ≤ 2^{q-1} (∫ f^q + ν(univ)^q ∫ g^q)`. -/
+theorem measure_univ_mul_rpow_le {c : ℝ≥0∞} {f g : α → ℝ≥0∞} (hf : AEMeasurable f ν)
+    (hg : AEMeasurable g ν) (h : ∀ᵐ z ∂ν, c ≤ f z + ∫⁻ y, g y ∂ν) {q : ℝ} (hq : 1 ≤ q) :
+    ν Set.univ * c ^ q ≤
+      2 ^ (q - 1) * (∫⁻ z, f z ^ q ∂ν + ν Set.univ ^ q * ∫⁻ z, g z ^ q ∂ν) := by
+  have hν : ν Set.univ ^ q = ν Set.univ * ν Set.univ ^ (q - 1) := by
+    nth_rw 2 [← ENNReal.rpow_one (ν Set.univ)]
+    rw [← ENNReal.rpow_add_of_nonneg _ _ zero_le_one (by linarith), add_sub_cancel]
+  calc _ = ∫⁻ _, c ^ q ∂ν := by rw [lintegral_const, mul_comm]
+    _ ≤ ∫⁻ z, 2 ^ (q - 1) * (f z ^ q + ν Set.univ ^ (q - 1) * ∫⁻ z, g z ^ q ∂ν) ∂ν :=
+      lintegral_mono_ae (h.mono fun z hz ↦ (ENNReal.rpow_le_rpow hz (by linarith)).trans
+        ((ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hq).trans
+          (by gcongr; exact lintegral_rpow_le_measure_univ_rpow_mul hg hq)))
+    _ = _ := by
+      rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg (by linarith)
+        ENNReal.ofNat_ne_top), lintegral_add_left' (hf.pow_const q), lintegral_const, hν]
+      ring
 
 /-- **Hölder's inequality for three functions**: `∫ f^a g^b h^c ≤ (∫ f)^a (∫ g)^b (∫ h)^c` for
 `a, b, c ≥ 0` with `a + b + c = 1`. -/
@@ -170,7 +196,6 @@ theorem eLpNorm_lintegral_mul_le_of_ae_eLpNorm_le (hf : AEMeasurable f μ)
     ENNReal.toReal_one, ENNReal.toReal_inv, ENNReal.toReal_inv, ENNReal.toReal_inv, ← one_div,
     ← one_div, ← one_div] at hrel
   have hp' := ENNReal.toReal_pos hp0 hpt
-  have hr' := ENNReal.toReal_pos hr0 hrt
   have hq' := ENNReal.toReal_pos hq0 hq
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hq hm,
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hr0 hrt hf.aestronglyMeasurable, one_div,

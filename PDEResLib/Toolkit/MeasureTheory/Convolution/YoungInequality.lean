@@ -45,7 +45,6 @@ omit [NormedSpace ℝ G] [BorelSpace G] [FiniteDimensional ℝ G] [μ.IsAddHaarM
 /-- `‖(k ⋆ f)(x)‖ₑ ≤ ∫⁻ ‖k(t)‖ₑ ‖f(x − t)‖ₑ dt`. -/
 theorem enorm_convolution_le (k f : G → ℝ) (x : G) :
     ‖(k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x‖ₑ ≤ ∫⁻ t, ‖k t‖ₑ * ‖f (x - t)‖ₑ ∂μ := by
-  rw [convolution_def]
   refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
   simp
 
@@ -58,13 +57,11 @@ theorem enorm_convolution_eq_lintegral_of_nonneg {k f : G → ℝ} (x : G)
       ∫⁻ y, ENNReal.ofReal (k (x - y) * f y) ∂μ := by
   have hn : ∀ t, 0 ≤ k t * f (x - t) := fun t ↦ mul_nonneg (hk _) (hf _)
   change Integrable (fun t ↦ k t * f (x - t)) μ at h
-  rw [convolution_def]
   change ‖∫ t, k t * f (x - t) ∂μ‖ₑ = _
   rw [Real.eNorm_eq_ofReal (integral_nonneg hn),
     ofReal_integral_eq_lintegral_ofReal h (ae_of_all _ hn)]
   let F := fun y ↦ ENNReal.ofReal (k (x - y) * f y)
   have hs : (fun t ↦ ENNReal.ofReal (k t * f (x - t))) = fun t ↦ F (x - t) := by
-    funext t
     simp [F]
   rw [hs]
   exact (μ.measurePreserving_sub_left x).lintegral_comp_emb
@@ -144,8 +141,7 @@ theorem eLpNorm_dilate {ρ : ℝ} (hρ : 0 < ρ) {g : G → ℝ} (hg : AEStrongl
   have hmap : Measure.map (ρ • ·) μ = ENNReal.ofReal (|(ρ ^ Module.finrank ℝ G)⁻¹|) • μ :=
     Measure.map_addHaar_smul μ hρ.ne'
   have hg' : AEStronglyMeasurable g (Measure.map (ρ • ·) μ) := by
-    rw [hmap]
-    exact hg.smul_measure _
+    simpa [hmap] using hg.smul_measure _
   have h := eLpNorm_map_measure (p := s) hg' (measurable_const_smul ρ).aemeasurable
   have hc : ENNReal.ofReal (|(ρ ^ Module.finrank ℝ G)⁻¹|) ≠ 0 := by positivity
   rw [hmap, eLpNorm_smul_measure_of_ne_zero hc g s μ, smul_eq_mul,
@@ -237,9 +233,7 @@ theorem eLpNorm_bump_ne_zero [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure
     (s : ℝ≥0∞) (hs : s ≠ 0) : eLpNorm (bump μ) s μ ≠ 0 := by
   intro h
   rw [eLpNorm_eq_zero_iff hs] at h
-  have := integral_eq_zero_of_ae h
-  rw [integral_bump] at this
-  exact one_ne_zero this
+  simpa [integral_bump] using integral_eq_zero_of_ae h
 
 omit [Nontrivial G] [μ.IsAddHaarMeasure] in
 /-- The convolution of the bump function with itself is continuous. -/
@@ -276,9 +270,7 @@ theorem eLpNorm_bump_convolution_ne_zero (q : ℝ≥0∞) (hq : q ≠ 0) :
   intro h
   rw [eLpNorm_eq_zero_iff hq] at h
   have h' := ((continuous_bump_convolution μ).ae_eq_iff_eq μ continuous_zero).mp h
-  have := bump_convolution_zero_pos μ
-  rw [h'] at this
-  exact lt_irrefl _ this
+  simpa [h'] using bump_convolution_zero_pos μ
 
 omit [Nontrivial G] in
 /-- The convolution of the bump function with itself is in every `L^q`. -/

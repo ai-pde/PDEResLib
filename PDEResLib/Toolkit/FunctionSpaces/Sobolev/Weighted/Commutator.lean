@@ -90,13 +90,11 @@ theorem norm_iteratedFDeriv_clm_apply_sub_le {a : E → F₂ →L[ℝ] G} {V : E
         (a x).compContinuousMultilinearMap (iteratedFDeriv ℝ j V x)‖ ≤
       2 ^ j * C * ∑ r ∈ Finset.range j, ‖iteratedFDeriv ℝ r V x‖ := by
   have h := norm_iteratedFDeriv_bilinear_sub_le (ContinuousLinearMap.id ℝ (F₂ →L[ℝ] G)) ha hV hC
-  simp only [ContinuousLinearMap.id_apply] at h
   refine h.trans ?_
   rcases Nat.eq_zero_or_pos j with rfl | hj
   · simp
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 1 le_rfl hj)
-  rw [mul_assoc]
-  exact mul_le_of_le_one_left (by positivity) ContinuousLinearMap.norm_id_le
+  simpa [mul_assoc] using mul_le_of_le_one_left (by positivity) ContinuousLinearMap.norm_id_le
 
 variable [MeasurableSpace E] [OpensMeasurableSpace E]
 
@@ -153,7 +151,6 @@ theorem lintegral_norm_iteratedFDeriv_clm_apply_sub_sq_le {a : E → F₂ →L[�
         ∑ r ∈ Finset.range j, ∫⁻ x, ‖iteratedFDeriv ℝ r V x‖ₑ ^ 2 ∂ν := by
   have h := lintegral_norm_iteratedFDeriv_bilinear_sub_sq_le
     (ContinuousLinearMap.id ℝ (F₂ →L[ℝ] G)) ha hV hC ν
-  simp only [ContinuousLinearMap.id_apply] at h
   refine h.trans (mul_le_mul_left (ENNReal.ofReal_le_ofReal ?_) _)
   rcases Nat.eq_zero_or_pos j with rfl | hj
   · simp

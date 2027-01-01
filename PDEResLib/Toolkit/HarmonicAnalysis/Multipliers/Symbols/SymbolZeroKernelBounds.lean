@@ -72,9 +72,7 @@ theorem fourierInv_sub {f g : V → E} (hf : Integrable f) (hg : Integrable g) :
 theorem differentiable_fourierInv {f : V → E} (hf : Integrable f)
     (hf' : Integrable fun v ↦ ‖v‖ * ‖f v‖) : Differentiable ℝ (𝓕⁻ f) := by
   rw [Real.fourierInv_eq_fourier_comp_neg]
-  refine Real.differentiable_fourier hf.comp_neg ?_
-  have := hf'.comp_neg
-  simpa only [norm_neg] using this
+  exact Real.differentiable_fourier hf.comp_neg (by simpa only [norm_neg] using hf'.comp_neg)
 
 omit [NormedSpace ℂ E] in
 /-- A continuous function of compact support, times any power of the norm, is integrable. -/
@@ -96,21 +94,13 @@ theorem integrable_fourierSMulRight' {f : V → E} (hf : Continuous f) (hc : Has
     ((integrable_pow_mul_norm_of_hasCompactSupport hf hc 1).const_mul
     (2 * π * ‖innerSL ℝ (E := V)‖))
     hf.aestronglyMeasurable.fourierSMulRight (ae_of_all _ fun v ↦ ?_)
-  rw [pow_one]
-  calc ‖VectorFourier.fourierSMulRight (innerSL ℝ) f v‖
-      ≤ 2 * π * ‖innerSL ℝ (E := V)‖ * ‖v‖ * ‖f v‖ := VectorFourier.norm_fourierSMulRight_le _ _ _
-    _ = 2 * π * ‖innerSL ℝ (E := V)‖ * (‖v‖ * ‖f v‖) := by ring
+  exact (VectorFourier.norm_fourierSMulRight_le _ _ _).trans_eq (by ring)
 
 /-- `‖∇(𝓕⁻ f)(x)‖ ≤ ‖∇(𝓕 f)(−x)‖`. -/
 theorem norm_fderiv_fourierInv_le {f : V → E} (hf : Differentiable ℝ (𝓕 f)) (x : V) :
     ‖fderiv ℝ (𝓕⁻ f) x‖ ≤ ‖fderiv ℝ (𝓕 f) (-x)‖ := by
-  have h1 : 𝓕⁻ f = 𝓕 f ∘ fun y : V ↦ -y := by
-    funext y
-    exact Real.fourierInv_eq_fourier_neg f y
-  rw [h1]
-  have hneg : HasFDerivAt (fun y : V ↦ -y) (-ContinuousLinearMap.id ℝ V) x :=
-    (hasFDerivAt_id x).neg
-  rw [((hf (-x)).hasFDerivAt.comp x hneg).fderiv]
+  rw [show 𝓕⁻ f = 𝓕 f ∘ fun y : V ↦ -y from funext (Real.fourierInv_eq_fourier_neg f),
+    ((hf (-x)).hasFDerivAt.comp x (hasFDerivAt_id x).neg).fderiv]
   simp
 
 /-! ### Derivatives of continuous linear maps vanish from order `2` on -/
@@ -120,19 +110,14 @@ omit [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] [InnerProductS
 theorem iteratedFDeriv_clm_add_two [NormedSpace ℝ V]
     {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (L : V →L[ℝ] G) (n : ℕ) (x : V) : iteratedFDeriv ℝ (n + 2) (L : V → G) x = 0 := by
-  induction n generalizing x with
-  | zero =>
-    have h1 : iteratedFDeriv ℝ 1 (L : V → G) =
-        fun _ ↦ (continuousMultilinearCurryFin1 ℝ V G).symm L := by
-      funext y
-      ext m
-      simp
-    rw [iteratedFDeriv_succ_eq_comp_left, Function.comp_apply, h1, fderiv_fun_const]
-    exact LinearIsometryEquiv.map_zero _
-  | succ n ih =>
-    have h2 : iteratedFDeriv ℝ (n + 2) (L : V → G) = fun _ ↦ 0 := funext ih
-    rw [iteratedFDeriv_succ_eq_comp_left, Function.comp_apply, h2, fderiv_fun_const]
-    exact LinearIsometryEquiv.map_zero _
+  have h (m : ℕ) (c : V [×m]→L[ℝ] G) (hm : iteratedFDeriv ℝ m (L : V → G) = fun _ ↦ c) :
+      iteratedFDeriv ℝ (m + 1) (L : V → G) = fun _ ↦ 0 := by
+    rw [iteratedFDeriv_succ_eq_comp_left, hm, fderiv_fun_const]
+    exact funext fun _ ↦ LinearIsometryEquiv.map_zero _
+  suffices iteratedFDeriv ℝ (n + 2) (L : V → G) = fun _ ↦ 0 from congrFun this x
+  induction n with
+  | zero => exact h 1 ((continuousMultilinearCurryFin1 ℝ V G).symm L) (by ext y m; simp)
+  | succ k hk => exact h (k + 2) 0 hk
 
 omit [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- Derivatives vanish where the function vanishes on a ball. -/
@@ -140,9 +125,7 @@ theorem iteratedFDeriv_eq_zero_of_ball [NormedSpace ℝ V]
     {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {g : V → G} {w : V} {r : ℝ} (hr : 0 < r) (h : ∀ v ∈ ball w r, g v = 0) (N : ℕ) :
     iteratedFDeriv ℝ N g w = 0 := by
-  have hev : g =ᶠ[𝓝 w] fun _ ↦ 0 := by
-    filter_upwards [ball_mem_nhds w hr] with v hv
-    exact h v hv
+  have hev : g =ᶠ[𝓝 w] fun _ ↦ 0 := Filter.eventually_of_mem (ball_mem_nhds w hr) h
   rw [(hev.iteratedFDeriv ℝ N).eq_of_nhds, iteratedFDeriv_fun_zero]
 
 /-! ### Elementary integral bounds -/
@@ -153,11 +136,9 @@ theorem integral_le_of_closedBall {g : V → ℝ} {R C : ℝ} (hg0 : ∀ w, 0 �
     ∫ w, g w ≤ C * volume.real (closedBall (0 : V) R) := by
   rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := closedBall (0 : V) R) (f := g)
     fun w hw ↦ hsupp w (by rwa [mem_closedBall, dist_zero_right, not_le] at hw)]
-  have h := norm_setIntegral_le_of_norm_le_const_ae' (μ := volume) (s := closedBall (0 : V) R)
-    (f := g) (C := C) measure_closedBall_lt_top
-    (hg.mono fun w hw hw' ↦ by rw [Real.norm_eq_abs, abs_of_nonneg (hg0 w)]; exact hw hw')
-  rw [Real.norm_eq_abs] at h
-  exact (le_abs_self _).trans h
+  exact (Real.le_norm_self _).trans (norm_setIntegral_le_of_norm_le_const_ae'
+    measure_closedBall_lt_top (hg.mono fun w hw hw' ↦ (Real.norm_of_nonneg (hg0 w)).trans_le
+      (hw hw')))
 
 omit [NormedSpace ℂ E] in
 /-- **Exterior decay integral**: if `‖w‖^{d+1} ‖g w‖ ≤ K` for `‖w‖ > s` and `g = 0` for
@@ -170,35 +151,17 @@ theorem integral_norm_le_of_decay [Nontrivial V] {g : V → E} (hg : Integrable 
   have hSmeas : MeasurableSet {w : V | s < ‖w‖} := measurableSet_lt measurable_const measurable_norm
   have hβ : (-((Module.finrank ℝ V + 1 : ℕ) : ℝ)) < -(Module.finrank ℝ V : ℝ) := by
     push_cast; linarith
-  have hmaj : ∀ w : V, ‖g w‖ ≤ {w : V | s < ‖w‖}.indicator
-      (fun w ↦ K * ‖w‖ ^ (-((Module.finrank ℝ V + 1 : ℕ) : ℝ))) w := by
-    intro w
-    by_cases hw : s < ‖w‖
-    · rw [Set.indicator_of_mem (show w ∈ {w : V | s < ‖w‖} from hw)]
-      have hw0 : 0 < ‖w‖ := hs.trans hw
-      have hpos : 0 < ‖w‖ ^ (Module.finrank ℝ V + 1) := pow_pos hw0 _
-      rw [Real.rpow_neg (norm_nonneg _), Real.rpow_natCast, ← div_eq_mul_inv, le_div_iff₀ hpos]
-      calc ‖g w‖ * ‖w‖ ^ (Module.finrank ℝ V + 1)
-          = ‖w‖ ^ (Module.finrank ℝ V + 1) * ‖g w‖ := mul_comm _ _
-        _ ≤ K := hdecay w hw
-    · rw [Set.indicator_apply, ite_eq_right (show w ∉ {w : V | s < ‖w‖} from hw),
-        hzero w (not_lt.mp hw), norm_zero]
-  have hint_maj : Integrable ({w : V | s < ‖w‖}.indicator
-      fun w ↦ K * ‖w‖ ^ (-((Module.finrank ℝ V + 1 : ℕ) : ℝ))) := by
-    rw [integrable_indicator_iff hSmeas]
-    exact (HomogeneousKernelAnnulus.integrableOn_rpow_norm_gtNorm hβ hs).const_mul _
-  calc ∫ w, ‖g w‖
-      ≤ ∫ w, {w : V | s < ‖w‖}.indicator
-          (fun w ↦ K * ‖w‖ ^ (-((Module.finrank ℝ V + 1 : ℕ) : ℝ))) w :=
-        integral_mono hg.norm hint_maj hmaj
-    _ = K * ∫ w in {w : V | s < ‖w‖}, ‖w‖ ^ (-((Module.finrank ℝ V + 1 : ℕ) : ℝ)) := by
-        rw [integral_indicator hSmeas, integral_const_mul]
-    _ = K * ((volume : Measure V).toSphere.real univ * s⁻¹) := by
-        rw [HomogeneousKernelAnnulus.setIntegral_rpow_norm_gtNorm hβ hs]
-        congr 2
-        have h1 : (Module.finrank ℝ V : ℝ) + (-((Module.finrank ℝ V + 1 : ℕ) : ℝ)) = -1 := by
-          push_cast; ring
-        rw [h1, Real.rpow_neg_one, neg_div_neg_eq, div_one]
+  have h := HomogeneousKernelAnnulus.setIntegral_rpow_norm_gtNorm (E := V) hβ hs
+  rw [show (Module.finrank ℝ V : ℝ) + (-((Module.finrank ℝ V + 1 : ℕ) : ℝ)) = -1 by push_cast; ring,
+    Real.rpow_neg_one, neg_div_neg_eq, div_one] at h
+  rw [← h, ← integral_const_mul, ← setIntegral_eq_integral_of_forall_compl_eq_zero
+    (s := {w : V | s < ‖w‖}) fun w hw ↦ by rw [hzero w (not_lt.1 hw), norm_zero]]
+  refine setIntegral_mono_on hg.norm.integrableOn
+    ((HomogeneousKernelAnnulus.integrableOn_rpow_norm_gtNorm hβ hs).const_mul _) hSmeas
+    fun w hw ↦ ?_
+  rw [Real.rpow_neg (norm_nonneg _), Real.rpow_natCast, ← div_eq_mul_inv,
+    le_div_iff₀ (pow_pos (hs.trans (show s < ‖w‖ from hw)) _), mul_comm]
+  exact hdecay w hw
 
 /-! ### Smoothness of the dilated profile -/
 
@@ -206,26 +169,13 @@ omit [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] in
 /-- `w ↦ η(t‖w‖)` is `C^∞` (it vanishes near the origin). -/
 theorem contDiff_profile_mul_norm {η : ℝ → ℝ} (hη : IsProfile η) {t : ℝ} (ht : 0 < t) :
     ContDiff ℝ ∞ (fun w : V ↦ η (t * ‖w‖)) := by
-  rw [contDiff_iff_contDiffAt]
-  intro w
+  refine contDiff_iff_contDiffAt.2 fun w ↦ ?_
   rcases lt_or_ge ‖w‖ (1 / (2 * t)) with hw | hw
-  · have hev : (fun v : V ↦ η (t * ‖v‖)) =ᶠ[𝓝 w] fun _ ↦ (0 : ℝ) := by
-      have hball : ball w (1 / (2 * t) - ‖w‖) ∈ 𝓝 w := ball_mem_nhds w (by linarith)
-      filter_upwards [hball] with v hv
-      rw [mem_ball, dist_eq_norm] at hv
-      have h1 : ‖v‖ ≤ 1 / (2 * t) := by
-        calc ‖v‖ = ‖(v - w) + w‖ := by rw [sub_add_cancel]
-          _ ≤ ‖v - w‖ + ‖w‖ := norm_add_le _ _
-          _ ≤ 1 / (2 * t) := by linarith
-      apply hη.eq_zero
-      calc t * ‖v‖ ≤ t * (1 / (2 * t)) := by gcongr
-        _ = 1 / 2 := by rw [mul_one_div, mul_comm 2 t, ← div_div, div_self ht.ne']
-    exact (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq hev
-  · have hw0 : w ≠ 0 := by
-      intro h
-      rw [h, norm_zero] at hw
-      have : (0 : ℝ) < 1 / (2 * t) := by positivity
-      linarith
+  · refine (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq
+      ((continuous_norm.continuousAt.eventually_lt_const hw).mono fun v hv ↦ hη.eq_zero _ ?_)
+    rw [lt_div_iff₀ (by positivity)] at hv
+    linarith
+  · have hw0 : w ≠ 0 := norm_pos_iff.1 (lt_of_lt_of_le (by positivity) hw)
     exact hη.smooth.contDiffAt.comp w (contDiffAt_const.mul (contDiffAt_norm ℝ hw0))
 
 /-! ### The kernel bounds -/
@@ -250,11 +200,6 @@ theorem exists_frequency_splitting {η : ℝ → ℝ} (hη : IsProfile η) (N : 
   obtain ⟨φ, hφdef⟩ : ∃ φ : V → ℝ, φ = fun w ↦ η (‖x‖ * ‖w‖) := ⟨_, rfl⟩
   have hφsym : IsSymbolZero N Aη φ := hφdef ▸ hAη ‖x‖ hx0
   have hφsmooth : ContDiff ℝ ∞ φ := hφdef ▸ contDiff_profile_mul_norm hη hx0
-  have hφzero : ∀ w : V, ‖x‖ * ‖w‖ ≤ 1 / 2 → φ w = 0 := fun w hw ↦ by
-    rw [hφdef]; exact hη.eq_zero _ hw
-  have hφone : ∀ w : V, 1 ≤ ‖x‖ * ‖w‖ → φ w = 1 := fun w hw ↦ by
-    rw [hφdef]; exact hη.eq_one _ hw
-  have hφbound : ∀ w : V, |φ w| ≤ B := fun w ↦ by rw [hφdef]; exact hB _
   refine ⟨fun w ↦ a w * ((1 - φ w : ℝ) : ℂ), fun w ↦ a w * ((φ w : ℝ) : ℂ), ?_,
     ⟨?_, hac.mul_right, ?_, fun w hw ↦ ?_⟩, ha.mul (Complex.ofRealCLM.contDiff.comp hφsmooth),
     hac.mul_right, hsym.mul hφsym.ofReal, fun w hw ↦ ?_⟩
@@ -263,24 +208,20 @@ theorem exists_frequency_splitting {η : ℝ → ℝ} (hη : IsProfile η) (N : 
     push_cast
     ring
   · fun_prop
-  · have hae : ∀ᵐ w : V, w ≠ 0 := compl_mem_ae_iff.mpr (measure_singleton 0)
-    filter_upwards [hae] with w hw
+  · filter_upwards [Measure.ae_ne volume (0 : V)] with w hw
     have hA0 : ‖a w‖ ≤ A 0 := by
       simpa only [pow_zero, one_mul, norm_iteratedFDerivWithin_zero] using
         hsym.bound 0 (Nat.zero_le _) w hw
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-    have h1 : |1 - φ w| ≤ 1 + B := by
-      calc |1 - φ w| ≤ |1| + |φ w| := abs_sub _ _
-        _ ≤ 1 + B := by rw [abs_one]; exact add_le_add le_rfl (hφbound w)
+    have h1 : |1 - φ w| ≤ 1 + B :=
+      (abs_sub _ _).trans (by rw [abs_one, hφdef]; exact add_le_add_right (hB _) 1)
     exact mul_le_mul hA0 h1 (abs_nonneg _) ((norm_nonneg _).trans hA0)
-  · have h1 : 1 ≤ ‖x‖ * ‖w‖ := by
-      calc (1 : ℝ) = ‖x‖ * ‖x‖⁻¹ := (mul_inv_cancel₀ hx0.ne').symm
-        _ ≤ ‖x‖ * ‖w‖ := by gcongr
-    simp only [hφone w h1, sub_self, Complex.ofReal_zero, mul_zero]
-  · have h1 : ‖x‖ * ‖w‖ ≤ 1 / 2 := by
-      calc ‖x‖ * ‖w‖ ≤ ‖x‖ * (2 * (1 / (4 * ‖x‖))) := by gcongr
-        _ = 1 / 2 := by field_simp; norm_num
-    simp only [hφzero w h1, Complex.ofReal_zero, mul_zero]
+  · have h1 : φ w = 1 := by
+      rw [hφdef]; exact hη.eq_one _ ((inv_le_iff_one_le_mul₀' hx0).1 hw.le)
+    simp only [h1, sub_self, Complex.ofReal_zero, mul_zero]
+  · have h1 : φ w = 0 := by
+      rw [hφdef]; exact hη.eq_zero _ (by field_simp at hw; linarith)
+    simp only [h1, Complex.ofReal_zero, mul_zero]
 
 /-- **Low frequencies.** If `‖L‖ ≤ C` almost everywhere and `L = 0` for `‖w‖ > 1/‖x‖`, then
 `‖x‖^d ‖𝓕⁻ L (x)‖ ≤ C |B(0,1)|`. -/
@@ -350,21 +291,13 @@ omit [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] in
 theorem pow_mul_norm_iteratedFDeriv_inner_le (y w : V) (i : ℕ) :
     ‖w‖ ^ i * ‖iteratedFDeriv ℝ i
       (fun v : V ↦ ((inner ℝ y v : ℝ) : ℂ)) w‖ ≤ ‖y‖ * ‖w‖ := by
-  set T : V →L[ℝ] ℂ := Complex.ofRealCLM.comp (innerSL ℝ y) with hT
-  have hTapp : (fun v : V ↦ ((inner ℝ y v : ℝ) : ℂ)) = T := by
-    funext v; simp [hT]
-  have hTnorm : ‖T‖ ≤ ‖y‖ := by
-    refine ContinuousLinearMap.opNorm_le_bound T (norm_nonneg _) fun v ↦ ?_
-    rw [hT, ContinuousLinearMap.comp_apply, Complex.ofRealCLM_apply, Complex.norm_real,
-      innerSL_apply_apply, Real.norm_eq_abs]
-    exact abs_real_inner_le_norm y v
-  rw [hTapp]
+  set T : V →L[ℝ] ℂ := Complex.ofRealCLM.comp (innerSL ℝ y)
+  have hT (v) : ‖T v‖ ≤ ‖y‖ * ‖v‖ := by simpa [T] using abs_real_inner_le_norm y v
+  change ‖w‖ ^ i * ‖iteratedFDeriv ℝ i T w‖ ≤ _
   rcases i with _ | _ | n
-  · rw [pow_zero, one_mul, norm_iteratedFDeriv_zero, hT, ContinuousLinearMap.comp_apply,
-      Complex.ofRealCLM_apply, Complex.norm_real, innerSL_apply_apply, Real.norm_eq_abs]
-    exact abs_real_inner_le_norm y w
+  · simpa using hT w
   · rw [pow_one, norm_iteratedFDeriv_one, T.fderiv, mul_comm]
-    exact mul_le_mul_of_nonneg_right hTnorm (norm_nonneg _)
+    exact mul_le_mul_of_nonneg_right (T.opNorm_le_bound (norm_nonneg _) hT) (norm_nonneg _)
   · rw [iteratedFDeriv_clm_add_two T n w, norm_zero, mul_zero]
     positivity
 

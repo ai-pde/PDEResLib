@@ -45,7 +45,6 @@ theorem tendsto_segmentAverage {g : E → F} {x : E} (v : E) {U : Set E} (hU : I
       abs_of_nonneg hs.1]
     exact (mul_le_of_le_one_left (norm_nonneg _) hs.2).trans_lt ht
   have hcont : ContinuousOn (fun s : ℝ ↦ g (x + s • t • v)) (uIcc 0 1) := by
-    rw [uIcc_of_le zero_le_one]
     exact hg.comp (by fun_prop) fun s hs ↦ (hδU (hmem s hs)).1
   have h3 : segmentAverage (t • v) g x - g x =
       ∫ s in (0 : ℝ)..1, (g (x + s • t • v) - g x) := by
@@ -54,7 +53,6 @@ theorem tendsto_segmentAverage {g : E → F} {x : E} (v : E) {U : Set E} (hU : I
   rw [dist_eq_norm, h3]
   refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := ε / 2) fun s hs ↦ ?_).trans_lt
     (by simp [hε])
-  rw [uIoc_of_le zero_le_one] at hs
   have h4 := (hδU (hmem s ⟨hs.1.le, hs.2⟩)).2
   rw [mem_preimage, mem_ball, dist_eq_norm] at h4
   exact h4.le

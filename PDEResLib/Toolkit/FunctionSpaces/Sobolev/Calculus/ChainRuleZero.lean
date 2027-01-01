@@ -114,7 +114,6 @@ private theorem tendsto_eLpNorm_weakFDeriv_comp_sub (hp : 1 ≤ p) (hp' : p ≠ 
     (hae : ∀ᵐ x ∂μ.restrict Ω, Tendsto (fun n ↦ g n x) atTop (𝓝 (u x))) :
     Tendsto (fun n ↦ eLpNorm (fun x ↦ weakFDeriv μ Ω (fun y ↦ G (g n y)) x -
       weakFDeriv μ Ω (fun y ↦ G (u y)) x) p (μ.restrict Ω)) atTop (𝓝 0) := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
   have hDG : Continuous (fderiv ℝ G) := hG.continuous_fderiv one_ne_zero
   have hDu := hW.memLp_weakFDeriv le_rfl
   -- `D(G ∘ g n) - D(G ∘ u) = DG(g n) ∘ (D g n - Du) + (DG(g n) - DG(u)) ∘ Du`
@@ -143,16 +142,14 @@ private theorem tendsto_eLpNorm_weakFDeriv_comp_sub (hp : 1 ≤ p) (hp' : p ≠ 
         ((hDG.tendsto (u x)).comp hx).sub_const (fderiv ℝ G (u x))
   have hlim := hAlim.add hBlim
   rw [add_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
-    fun n ↦ ?_
+  refine tendsto_nhds_bot_mono' hlim fun n ↦ ?_
   have he : (fun x ↦ weakFDeriv μ Ω (fun y ↦ G (g n y)) x -
       weakFDeriv μ Ω (fun y ↦ G (u y)) x) =ᵐ[μ.restrict Ω]
       (fun x ↦ (fderiv ℝ G (g n x)).comp (weakFDeriv μ Ω (g n) x - weakFDeriv μ Ω u x)) +
         (fun x ↦ (fderiv ℝ G (g n x) - fderiv ℝ G (u x)).comp (weakFDeriv μ Ω u x)) := by
     filter_upwards [hW.weakFDeriv_comp_contDiff hG hC, (hgW n).weakFDeriv_comp_contDiff hG hC]
       with x h₁ h₂
-    rw [h₁, h₂, Pi.add_apply, ContinuousLinearMap.comp_sub, ContinuousLinearMap.sub_comp]
-    abel
+    simp [h₁, h₂, Pi.add_apply, ContinuousLinearMap.comp_sub, ContinuousLinearMap.sub_comp]
   rw [eLpNorm_congr_ae he]
   exact eLpNorm_add_le
     (f := fun x ↦ (fderiv ℝ G (g n x)).comp (weakFDeriv μ Ω (g n) x - weakFDeriv μ Ω u x))

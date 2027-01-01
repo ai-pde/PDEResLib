@@ -65,11 +65,9 @@ theorem enorm_le_enorm_rpow_mul_enorm_rpow {θ s₁ s₂ : ℝ} (hθ0 : 0 ≤ θ
     ‖u‖ₑ ≤ ‖u₁‖ₑ ^ θ * ‖u₂‖ₑ ^ (1 - θ) := by
   -- the endpoints
   rcases hθ0.eq_or_lt with rfl | hθ0'
-  · simp only [sub_zero, one_mul, ENNReal.rpow_zero, ENNReal.rpow_one]
-    exact enorm_le_enorm_of_le (by simp) u₂ u h₂
+  · simpa using enorm_le_enorm_of_le (by simp) u₂ u h₂
   rcases hθ1.eq_or_lt with rfl | hθ1'
-  · simp only [sub_self, ENNReal.rpow_zero, ENNReal.rpow_one, mul_one]
-    exact enorm_le_enorm_of_le (by simp) u₁ u h₁
+  · simpa using enorm_le_enorm_of_le (by simp) u₁ u h₁
   -- the interior: Hölder's inequality on the Fourier side
   set G : E → F := ⇑(fourierRep u)
   have hGm : AEStronglyMeasurable G volume := aestronglyMeasurable_fourierRep u

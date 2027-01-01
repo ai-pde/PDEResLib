@@ -64,10 +64,6 @@ theorem hasFDerivAt_inner_div_norm_sq_add {ε : ℝ} (hε : 0 < ε) (v x : E) :
   have h1 := (innerSL ℝ v).hasFDerivAt (x := x)
   have h2 := (hasDerivAt_inv (by positivity : ‖x‖ ^ 2 + ε ≠ 0)).comp_hasFDerivAt x
     ((hasStrictFDerivAt_norm_sq x).hasFDerivAt.add_const ε)
-  have e : (fun y : E ↦ ⟪v, y⟫ / (‖y‖ ^ 2 + ε)) =
-      ⇑(innerSL ℝ v) * (fun y : ℝ ↦ y⁻¹) ∘ fun x : E ↦ ‖x‖ ^ 2 + ε := by
-    funext y; simp [div_eq_mul_inv]
-  rw [e]
   refine (h1.mul h2).congr_fderiv ?_
   ext y
   simp [smul_eq_mul]
@@ -166,7 +162,6 @@ theorem integral_mul_div_norm_sq_add_sq_eq {w : E → ℝ} (hw : ContDiff ℝ 1 
       -∫ x, fderiv ℝ w x x / (‖x‖ ^ 2 + ε) ∂μ := by
   have hq := (contDiff_inv_norm_sq_add (E := E) hε).of_le (m := 1) (by simp)
   have hc := hw.continuous
-  have hD := hw.continuous_fderiv one_ne_zero
   obtain ⟨C, hC⟩ := ContDiff.lipschitzWith_of_hasCompactSupport (𝕂 := ℝ) (hwc.mul_right)
     (hw.mul hq) one_ne_zero
   have key := hC.integral_fderiv_apply_self_eq (μ := μ) hwc.mul_right
@@ -212,16 +207,13 @@ theorem integral_mul_div_sub_eq {w : E → ℝ} (hw : ContDiff ℝ 1 w) (hwc : H
     (hDw.div ((continuous_norm.pow 2).add continuous_const) fun x ↦ (hpos x).ne')
       |>.integrable_of_hasCompactSupport (hsupp.mono fun x hx h ↦ hx (by simp [h]))
   have hi2 : Integrable (fun x ↦ fderiv ℝ w x x) μ := hDw.integrable_of_hasCompactSupport hsupp
-  have hr2 : r ^ 2 + ε ≠ 0 := by positivity
   rw [h1]
   have e : ∫ x, fderiv ℝ w x x * (1 / (‖x‖ ^ 2 + ε) - 1 / (r ^ 2 + ε)) ∂μ =
       ∫ x, fderiv ℝ w x x / (‖x‖ ^ 2 + ε) ∂μ - (r ^ 2 + ε)⁻¹ * ∫ x, fderiv ℝ w x x ∂μ := by
     rw [← integral_const_mul, ← integral_sub hi1 (hi2.const_mul _)]
     refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-    simp only
     field_simp
   rw [e, h2]
-  field_simp
   ring
 
 /-! ### The regularized identity and estimate on a ball -/
@@ -241,8 +233,6 @@ theorem setIntegral_identity_ball {r : ℝ} (hr : 0 < r) {u : E → ℝ} (hu : C
         (‖x‖ ^ 2 + ε) ^ 2 ∂μ - finrank ℝ E / (r ^ 2 + ε) * ∫ x in ball 0 r, u x ^ 2 ∂μ =
       -∫ x in ball 0 r, 2 * u x * fderiv ℝ u x x * (1 / (‖x‖ ^ 2 + ε) - 1 / (r ^ 2 + ε)) ∂μ := by
   have hq := (contDiff_inv_norm_sq_add (E := E) hε).of_le (m := 1) (by simp)
-  have hc := hu.continuous
-  have hD := hu.continuous_fderiv one_ne_zero
   set g : E → ℝ := fun y ↦ u y ^ 2 * ((‖y‖ ^ 2 + ε)⁻¹ - (r ^ 2 + ε)⁻¹)
   have hg : ContDiff ℝ 1 g := (hu.pow 2).mul (hq.sub contDiff_const)
   have key : ∫ x in ball 0 r, fderiv ℝ g x x ∂μ =
@@ -258,7 +248,6 @@ theorem setIntegral_identity_ball {r : ℝ} (hr : 0 < r) {u : E → ℝ} (hu : C
       rw [χ.one_of_mem_closedBall (ball_subset_closedBall hy), one_mul]
     rwa [setIntegral_congr_fun measurableSet_ball fun x hx ↦ by rw [(e x hx).fderiv_eq],
       setIntegral_congr_fun measurableSet_ball fun x hx ↦ (e x hx).eq_of_nhds] at h
-  have hDg := hg.continuous_fderiv one_ne_zero
   rw [eq_neg_iff_add_eq_zero, ← integral_const_mul, ← integral_sub, ← integral_add,
     ← sub_eq_zero.2 key, neg_mul, sub_neg_eq_add, ← integral_const_mul, ← integral_add]
   · refine integral_congr_ae (.of_forall fun x ↦ ?_)
@@ -290,8 +279,6 @@ theorem setIntegral_sq_mul_div_le_ball_add (hn : 3 ≤ finrank ℝ E) {r : ℝ} 
       (2 / ((finrank ℝ E : ℝ) - 2)) ^ 2 * ∫ x in ball 0 r, ‖fderiv ℝ u x‖ ^ 2 ∂μ +
         2 * finrank ℝ E / ((finrank ℝ E : ℝ) - 2) * ((∫ x in ball 0 r, u x ^ 2 ∂μ) / r ^ 2) := by
   have hid := setIntegral_identity_ball (μ := μ) hr hu hε
-  have hu' := hu.continuous
-  have hD := hu.continuous_fderiv one_ne_zero
   set n : ℝ := (finrank ℝ E : ℝ)
   have hn3 : (3 : ℝ) ≤ n := Nat.ofNat_le_cast.2 hn
   obtain ⟨c, hc⟩ : ∃ c, c = n - 2 := ⟨_, rfl⟩
@@ -328,8 +315,7 @@ theorem setIntegral_sq_mul_div_le_ball_add (hn : 3 ≤ finrank ℝ E) {r : ℝ} 
     rw [← h3]
     linarith
   rw [integral_sub, integral_add, integral_const_mul, integral_const_mul] at key
-  · have hS : 0 ≤ ∫ x in ball 0 r, u x ^ 2 ∂μ := integral_nonneg fun x ↦ sq_nonneg _
-    have h5 : n / (r ^ 2 + ε) * ∫ x in ball 0 r, u x ^ 2 ∂μ ≤
+  · have h5 : n / (r ^ 2 + ε) * ∫ x in ball 0 r, u x ^ 2 ∂μ ≤
         n / r ^ 2 * ∫ x in ball 0 r, u x ^ 2 ∂μ := by gcongr; linarith
     have h6 := mul_le_mul_of_nonneg_left ((key.trans_eq
       (by linarith)).trans h5) (by positivity : 0 ≤ 2 / c)
@@ -371,7 +357,6 @@ theorem setIntegral_sq_div_norm_sq_le_ball_add (hn : 3 ≤ finrank ℝ E) {r : �
   refine integrable_sq_div_norm_sq_of_forall_le
     hu.continuous.aestronglyMeasurable (fun ε hε ↦ ?_)
     fun ε hε ↦ setIntegral_sq_mul_div_le_ball_add hn hr hu hε
-  have := hu.continuous
   exact Continuous.integrableOn_ball (by fun_prop (disch := intros; positivity)) r
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in

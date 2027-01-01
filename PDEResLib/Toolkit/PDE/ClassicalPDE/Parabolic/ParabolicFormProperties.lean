@@ -49,14 +49,12 @@ lemma norm_toLp_sq (φ : α → ℝ) (hφ : MemLp φ 2 μ) :
 
 /-- `‖g‖²_{L²} = ∫ g g` for `g ∈ L²(μ)`. -/
 lemma norm_sq_eq_integral_mul_self (g : Lp ℝ 2 μ) : ‖g‖ ^ 2 = ∫ x, g x * g x ∂μ := by
-  have h := norm_toLp_sq (g : α → ℝ) (Lp.memLp g)
-  rwa [Lp.toLp_coeFn] at h
+  simpa using norm_toLp_sq (g : α → ℝ) (Lp.memLp g)
 
 /-- `L²` Cauchy–Schwarz: `|∫ f g| ≤ ‖f‖_{L²} ‖g‖_{L²}`. -/
 lemma integral_mul_le_L2 (f g : α → ℝ) (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
     |∫ x, f x * g x ∂μ| ≤ ‖hf.toLp f‖ * ‖hg.toLp g‖ := by
   have heq : ∫ x, f x * g x ∂μ = inner ℝ (hf.toLp f) (hg.toLp g) := by
-    rw [L2.inner_def]
     refine integral_congr_ae ?_
     filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with x hfx hgx
     rw [Real.inner_apply, hfx, hgx]
@@ -84,8 +82,7 @@ lemma coeff_integral_bound
 lemma coeff_integral_bound_Lp
     (a : α → ℝ) (ha : AEStronglyMeasurable a μ) {M : ℝ} (hM : ∀ x, |a x| ≤ M) (f g : Lp ℝ 2 μ) :
     |∫ x, a x * f x * g x ∂μ| ≤ M * (‖f‖ * ‖g‖) := by
-  have h := coeff_integral_bound a ha hM f g (Lp.memLp f) (Lp.memLp g)
-  rwa [Lp.toLp_coeFn, Lp.toLp_coeFn] at h
+  simpa using coeff_integral_bound a ha hM f g (Lp.memLp f) (Lp.memLp g)
 
 /-- Integrability of a single bilinear-form term `a·f·g` (bounded, almost everywhere strongly
 measurable `a`, `f g ∈ L²`). -/
@@ -128,7 +125,6 @@ lemma parabilinform_integrand_integrable {M : ℝ} (hP_bdd : P.IsBounded M)
       (∑ i, ∑ j, P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
       + (∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x)
       + P.c x * u.val x * v.val x) (volume.restrict Ω) :=
- 
   ((integrable_principal hP_bdd.1 u v).add (integrable_drift_and_potential hP_bdd u v).1).add
     (integrable_drift_and_potential hP_bdd u v).2
 
@@ -215,10 +211,7 @@ lemma half_mul_sq_sub_mul_sq_le_parabilinform {θ M : ℝ} (hθ : 0 < θ) (hMpos
     refine (coeff_integral_bound_Lp _ (P.bMeasurable i).aestronglyMeasurable (hP_bdd.2.1 i) _
       u.val.toLp).trans ?_
     convert mul_le_mul_sq_add_sq_div_four_mul (a := ‖u.val.partialDerivLp i le_rfl‖)
-      (b := M * ‖u.val.toLp‖) (half_pos hθ) using 1
-    · ring
-    · field_simp
-      ring
+      (b := M * ‖u.val.toLp‖) (half_pos hθ) using 1 <;> ring
   have hB' := (abs_le.1 (norm_sum_le_of_le Finset.univ fun i _ ↦ hB i)).1
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul] at hB'
@@ -228,7 +221,6 @@ lemma half_mul_sq_sub_mul_sq_le_parabilinform {θ M : ℝ} (hθ : 0 < θ) (hMpos
     (P.bMeasurable i).aestronglyMeasurable (hP_bdd.2.1 i) _ _ (Lp.memLp _) (Lp.memLp u.val.toLp)]
   have hd : (d : ℝ) * (M ^ 2 / (2 * θ) * ‖u.val.toLp‖ ^ 2) =
       M ^ 2 * d / (2 * θ) * ‖u.val.toLp‖ ^ 2 := by ring
-  change _ ≤ _ + _ + ∫ x in Ω, P.c x * u.val.toLp x * u.val.toLp x
   linarith
 
 /-- `∂ᵢ(u₁ + u₂) = ∂ᵢu₁ + ∂ᵢu₂` and `u₁ + u₂` a.e., for `u₁, u₂ ∈ H¹₀(Ω)`. -/

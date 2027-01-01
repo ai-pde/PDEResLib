@@ -78,12 +78,8 @@ private theorem qc_isPreconnected {r : ℝ} (hr : 0 ≤ r) : IsPreconnected {z :
     ext z
     constructor
     · rintro ⟨⟨t, θ⟩, ⟨ht, -⟩, rfl⟩
-      have ht' : r < t := ht
-      simp only [Set.mem_ofPred_eq, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one,
-        Complex.norm_real, Real.norm_eq_abs, abs_of_pos (lt_of_le_of_lt hr ht')]
-      exact ht'
-    · intro hz
-      exact ⟨(‖z‖, Complex.arg z), ⟨hz, Set.mem_univ _⟩, Complex.norm_mul_exp_arg_mul_I z⟩
+      simpa [abs_of_pos (hr.trans_lt ht)] using ht
+    · exact fun hz ↦ ⟨(‖z‖, Complex.arg z), ⟨hz, Set.mem_univ _⟩, Complex.norm_mul_exp_arg_mul_I z⟩
   rw [← himg]
   exact (isPreconnected_Ioi.prod isPreconnected_univ).image _ (by fun_prop)
 
@@ -108,14 +104,12 @@ private theorem qc_finite_not_isUnit (hC : IsCompactOperator C) (hV : ‖V‖ < 
     (qc_analytic hV) (fun z _ ↦ qc_compact hC z) with h | h
   · exfalso
     set z₀ : ℂ := ((‖V + C‖ + r + 1 : ℝ) : ℂ) with hz₀
-    have hn : ‖z₀‖ = ‖V + C‖ + r + 1 := by
-      rw [hz₀, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)]
+    have hn : ‖z₀‖ = ‖V + C‖ + r + 1 := Complex.norm_of_nonneg (by positivity)
     have hz₀Ω : z₀ ∈ {z : ℂ | r < ‖z‖} := by
       change r < ‖z₀‖
-      rw [hn]; linarith [norm_nonneg (V + C)]
+      linarith [norm_nonneg (V + C)]
     have hzV : z₀ ∈ _root_.resolventSet ℂ V := qc_mem_resolventSet (lt_trans hV hz₀Ω)
-    have hzU : z₀ ∈ _root_.resolventSet ℂ (V + C) := qc_mem_resolventSet (by rw [hn]; linarith)
-    exact h z₀ hz₀Ω ((qc_isUnit_iff hzV).mp hzU)
+    exact h z₀ hz₀Ω ((qc_isUnit_iff hzV).mp (qc_mem_resolventSet (by linarith)))
   · exact h.1
 
 omit [CompleteSpace X] in
@@ -124,19 +118,8 @@ private theorem qc_res_sub {z : ℂ} (hzU : z ∈ _root_.resolventSet ℂ (V + C
     (hzV : z ∈ _root_.resolventSet ℂ V) :
     _root_.resolvent (V + C) z - _root_.resolvent V z =
       _root_.resolvent (V + C) z * C * _root_.resolvent V z := by
-  have h1 : _root_.resolvent (V + C) z * (algebraMap ℂ (X →L[ℂ] X) z - (V + C)) = 1 :=
-    Ring.inverse_mul_cancel _ hzU
-  have h2 : (algebraMap ℂ (X →L[ℂ] X) z - V) * _root_.resolvent V z = 1 :=
-    Ring.mul_inverse_cancel _ hzV
-  have hC' : C = (algebraMap ℂ (X →L[ℂ] X) z - V) - (algebraMap ℂ (X →L[ℂ] X) z - (V + C)) := by
-    abel
-  calc _root_.resolvent (V + C) z - _root_.resolvent V z
-      = _root_.resolvent (V + C) z * ((algebraMap ℂ (X →L[ℂ] X) z - V) * _root_.resolvent V z) -
-          (_root_.resolvent (V + C) z * (algebraMap ℂ (X →L[ℂ] X) z - (V + C))) *
-            _root_.resolvent V z := by
-        rw [h1, h2, mul_one, one_mul]
-    _ = _root_.resolvent (V + C) z * C * _root_.resolvent V z := by
-        rw [hC']; noncomm_ring
+  rw [_root_.resolvent, _root_.resolvent, Ring.inverse_sub_inverse (iff_of_true hzU hzV),
+    sub_sub_sub_cancel_left, add_sub_cancel_left]
 
 end Aux
 
@@ -150,8 +133,7 @@ theorem finite_spectrum_add_compact (hC : IsCompactOperator C) (hV : ‖V‖ < r
       (isClosed_le continuous_const continuous_norm)
   have hKΩ : K ⊆ {z : ℂ | r < ‖z‖} := fun z hz ↦ lt_of_lt_of_le hrr' hz.2
   refine (qc_finite_not_isUnit hC hV K hKc hKΩ).subset fun z hz ↦ ⟨hz, ?_⟩
-  have hzV : z ∈ _root_.resolventSet ℂ V := qc_mem_resolventSet (lt_trans hV (hKΩ hz))
-  rw [← qc_isUnit_iff hzV]
+  rw [← qc_isUnit_iff (qc_mem_resolventSet (lt_trans hV (hKΩ hz)))]
   exact spectrum.mem_iff.mp hz.1
 
 /-- If `C` is compact and `‖V‖ < r`, every spectral value of `V + C` of modulus larger than `r` is
@@ -165,27 +147,14 @@ theorem hasEigenvalue_add_compact (hC : IsCompactOperator C) (hV : ‖V‖ < r) 
   rcases (qc_compact (V := V) hC z).hasEigenvalue_or_mem_resolventSet
     (one_ne_zero (α := ℂ)) with h | h
   · obtain ⟨x, hx⟩ := h.exists_hasEigenvector
-    have hFx : (_root_.resolvent V z * C) x = x := by
-      have := hx.apply_eq_smul
-      simpa using this
-    have hx0 : (1 - _root_.resolvent V z * C) x = 0 := by
-      change x - (_root_.resolvent V z * C) x = 0
-      rw [hFx, sub_self]
-    have h0 : (algebraMap ℂ (X →L[ℂ] X) z - (V + C)) x = 0 := by
-      rw [qc_factor hzV]
-      change (algebraMap ℂ (X →L[ℂ] X) z - V) ((1 - _root_.resolvent V z * C) x) = 0
-      rw [hx0, map_zero]
-    have hUx : (V + C) x = z • x := by
-      have h1 : (algebraMap ℂ (X →L[ℂ] X) z - (V + C)) x = z • x - (V + C) x := by
-        rw [Algebra.algebraMap_eq_smul_one]; rfl
-      rw [h1, sub_eq_zero] at h0
-      exact h0.symm
+    have hx0 : (1 - _root_.resolvent V z * C) x = 0 :=
+      sub_eq_zero.2 (hx.apply_eq_smul.trans (one_smul ℂ x)).symm
+    have h0 : z • x - (V + C) x = 0 :=
+      (DFunLike.congr_fun (qc_factor hzV) x).trans
+        ((congrArg (algebraMap ℂ (X →L[ℂ] X) z - V) hx0).trans (map_zero _))
     exact Module.End.hasEigenvalue_of_hasEigenvector
-      ⟨Module.End.mem_eigenspace_iff.mpr hUx, hx.2⟩
-  · exfalso
-    apply hnu
-    have h' : IsUnit (algebraMap ℂ (X →L[ℂ] X) 1 - _root_.resolvent V z * C) := h
-    rwa [map_one] at h'
+      ⟨Module.End.mem_eigenspace_iff.mpr (sub_eq_zero.1 h0).symm, hx.2⟩
+  · simpa using hnu (by rwa [spectrum.mem_resolventSet_iff, map_one] at h)
 
 /-- The Riesz projection onto the spectrum outside `|z| = ρ` has finite rank. -/
 theorem finiteDimensional_range_one_sub_rieszProj (hC : IsCompactOperator C) (hV : ‖V‖ < r)
@@ -195,9 +164,8 @@ theorem finiteDimensional_range_one_sub_rieszProj (hC : IsCompactOperator C) (hV
   have hr0 : 0 < ρ := ((norm_nonneg V).trans_lt hV).trans hrρ
   have hVz {z : ℂ} (hz : ρ ≤ ‖z‖) : z ∈ _root_.resolventSet ℂ V :=
     qc_mem_resolventSet (by linarith)
-  have hσV : _root_.spectrum ℂ V ⊆ ball 0 ρ := fun z hz ↦ by
-    rw [mem_ball_zero_iff]
-    exact not_le.1 fun h ↦ hz (hVz h)
+  have hσV : _root_.spectrum ℂ V ⊆ ball 0 ρ := fun z hz ↦
+    mem_ball_zero_iff.2 (not_le.1 fun h ↦ hz (hVz h))
   have hU {z : ℂ} (hz : z ∈ sphere (0 : ℂ) ρ) : z ∈ _root_.resolventSet ℂ (V + C) :=
     by_contra fun h ↦ Set.disjoint_left.1 hS hz h
   have hVs {z : ℂ} (hz : z ∈ sphere (0 : ℂ) ρ) : z ∈ _root_.resolventSet ℂ V :=
@@ -212,12 +180,10 @@ theorem finiteDimensional_range_one_sub_rieszProj (hC : IsCompactOperator C) (hV
     rw [circleIntegral.integral_sub (hcU.circleIntegrable hr0.le) (hcV.circleIntegrable hr0.le),
       smul_sub, neg_sub, ← rieszProj_eq_one hr0 hσV, rieszProj, rieszProj]
   have hc := isCompactOperator_circleIntegral hr0.le (hcU.sub hcV) fun z hz ↦ by
-    change IsCompactOperator (_root_.resolvent (V + C) z - _root_.resolvent V z : X →L[ℂ] X)
-    rw [qc_res_sub (hU hz) (hVs hz)]
-    exact (hC.clm_comp (_root_.resolvent (V + C) z)).comp_clm (_root_.resolvent V z)
+    simpa [qc_res_sub (hU hz) (hVs hz)] using
+      (hC.clm_comp (_root_.resolvent (V + C) z)).comp_clm (_root_.resolvent V z)
   have hQ : IsCompactOperator (1 - rieszProj (V + C) 0 ρ : X →L[ℂ] X) := by
-    rw [hkey]
-    exact (hc.smul ((2 * Real.pi * Complex.I)⁻¹ : ℂ)).neg
+    simpa [hkey] using (hc.smul ((2 * Real.pi * Complex.I)⁻¹ : ℂ)).neg
   have hP : IsIdempotentElem (rieszProj (V + C) 0 ρ) := rieszProj_mul_self hr0 hS
   exact finiteDimensional_range_of_compact_idempotent hQ hP.one_sub
 

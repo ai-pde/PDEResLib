@@ -32,15 +32,13 @@ variable {f g : EuclideanSpace ℝ (Fin d) → ℝ} {x : EuclideanSpace ℝ (Fin
 theorem pd_add (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     pd k (fun y ↦ f y + g y) x = pd k f x + pd k g x := by
   unfold pd
-  rw [fderiv_fun_add hf hg]
-  rfl
+  simp [fderiv_fun_add hf hg]
 
 /-- The partial derivative of a difference is the difference of the partial derivatives. -/
 theorem pd_sub (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     pd k (fun y ↦ f y - g y) x = pd k f x - pd k g x := by
   unfold pd
-  rw [fderiv_fun_sub hf hg]
-  rfl
+  simp [fderiv_fun_sub hf hg]
 
 /-- Product rule for partial derivatives. -/
 theorem pd_mul (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
@@ -54,8 +52,7 @@ theorem pd_mul (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
 theorem pd_const_mul (c : ℝ) (hf : DifferentiableAt ℝ f x) :
     pd k (fun y ↦ c * f y) x = c * pd k f x := by
   unfold pd
-  rw [fderiv_const_mul hf]
-  simp only [_root_.smul_apply, smul_eq_mul]
+  simp [fderiv_const_mul hf]
 
 /-- The partial derivatives of a constant function vanish. -/
 theorem pd_const (c : ℝ) : pd k (fun _ : EuclideanSpace ℝ (Fin d) ↦ c) x = 0 := by
@@ -118,8 +115,7 @@ theorem pd_pd_eq_iteratedFDeriv {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f
   unfold pd
   have h : fderiv ℝ (fun y ↦ fderiv ℝ f y (EuclideanSpace.single j 1)) x =
       (fderiv ℝ (fderiv ℝ f) x).flip (EuclideanSpace.single j 1) := by
-    have := fderiv_clm_apply hd (differentiableAt_const (EuclideanSpace.single j (1 : ℝ)))
-    rw [this, fderiv_fun_const]
+    rw [fderiv_clm_apply hd (differentiableAt_const _), fderiv_fun_const]
     simp
   rw [h]
   simp

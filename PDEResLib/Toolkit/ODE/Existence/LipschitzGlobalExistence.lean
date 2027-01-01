@@ -200,9 +200,7 @@ theorem exists_step_of_lipschitzWith (hf : LipschitzWith K f) (x₀ : E) (t₀ :
       (‖f x₀‖₊ + K * (‖f x₀‖₊ + 1)) K := by
     refine .of_time_independent (fun x hx ↦ ?_) hf.lipschitzOnWith ?_
     · refine (norm_le_norm_add_norm_sub' _ (f x₀)).trans ?_
-      push_cast
-      gcongr
-      exact (hf.norm_sub_le x x₀).trans (by gcongr; simpa [dist_eq_norm] using hx)
+      simpa using (hf.norm_sub_le x x₀).trans (by gcongr; simpa [dist_eq_norm] using hx)
     · push_cast
       rw [add_sub_cancel_left, sub_self, max_eq_left (by positivity), mul_one_div,
         div_le_iff₀ hpos]
@@ -307,8 +305,7 @@ theorem contDiffOn_one_Ici_of_hasDerivWithinAt {f : E → E} (hf : Continuous f)
     ContDiffOn ℝ 1 α (Ici a) := by
   rw [contDiffOn_one_iff_derivWithin (uniqueDiffOn_Ici a)]
   refine ⟨fun t ht ↦ (hα t ht).differentiableWithinAt, ?_⟩
-  have hcont : ContinuousOn α (Ici a) := fun t ht ↦ (hα t ht).continuousWithinAt
-  refine (hf.comp_continuousOn hcont).congr fun t ht ↦ ?_
+  refine (hf.comp_continuousOn (fun t ht ↦ (hα t ht).continuousWithinAt)).congr fun t ht ↦ ?_
   exact (hα t ht).derivWithin (uniqueDiffOn_Ici a t ht)
 
 end ODE

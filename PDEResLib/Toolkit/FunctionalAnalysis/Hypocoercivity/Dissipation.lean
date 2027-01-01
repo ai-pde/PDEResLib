@@ -123,8 +123,7 @@ theorem re_inner_modifiedEntropyOperator_left (ε : ℝ) (f g : H) :
 theorem re_inner_modifiedEntropyOperator (ε : ℝ) (f : H) :
     RCLike.re ⟪A.modifiedEntropyOperator K ε f, f⟫_𝕜 =
       1 / 2 * ‖f‖ ^ 2 + ε * (RCLike.re ⟪A f, f⟫_𝕜 + RCLike.re ⟪K f, f⟫_𝕜) := by
-  rw [re_inner_modifiedEntropyOperator_left, inner_self_eq_norm_sq]
-  ring
+  simp [re_inner_modifiedEntropyOperator_left]
 
 /-- `re ⟪Q g, f⟫ + re ⟪Q f, g⟫ = re ⟪g, f⟫ + ε (re ⟪(A + K) g, f⟫ + re ⟪(A + K) f, g⟫)`; for
 `f' = g` this is the time derivative of the modified entropy. -/
@@ -202,10 +201,7 @@ theorem mono (hA : T.IsHypocoerciveCompensator U m A K k β γ lM) {k' β' γ' l
   abs_re_inner_add_le f :=
     (hA.abs_re_inner_add_le f).trans (mul_le_mul_of_nonneg_right hk (sq_nonneg _))
   re_inner_apply_le f := (hA.re_inner_apply_le f).trans (by
-    have h1 := mul_le_mul_of_nonneg_right hβ (sq_nonneg (m f))
-    have h2 := mul_le_mul_of_nonneg_right hγ
-      (mul_nonneg (apply_nonneg m f) (norm_nonneg (U.starProjection f)))
-    nlinarith)
+    gcongr)
   macro_apply_starProjection := hA.macro_apply_starProjection
   macro_mem := hA.macro_mem
   coercive u hu := (mul_le_mul_of_nonneg_right hlM (sq_nonneg _)).trans (hA.coercive u hu)
@@ -226,15 +222,13 @@ include hA
 theorem re_inner_modifiedEntropyOperator_le {ε : ℝ} (hε : 0 ≤ ε) (f : H) :
     RCLike.re ⟪A.modifiedEntropyOperator K ε f, f⟫_𝕜 ≤ (1 / 2 + ε * k) * ‖f‖ ^ 2 := by
   rw [ContinuousLinearMap.re_inner_modifiedEntropyOperator]
-  have h := (le_abs_self _).trans (hA.abs_re_inner_add_le f)
-  nlinarith [mul_le_mul_of_nonneg_left h hε]
+  nlinarith [mul_le_mul_of_nonneg_left ((le_abs_self _).trans (hA.abs_re_inner_add_le f)) hε]
 
 /-- Lower equivalence bound: `(½ - ε k) ‖f‖² ≤ H[f]` for `ε ≥ 0`. -/
 theorem le_re_inner_modifiedEntropyOperator {ε : ℝ} (hε : 0 ≤ ε) (f : H) :
     (1 / 2 - ε * k) * ‖f‖ ^ 2 ≤ RCLike.re ⟪A.modifiedEntropyOperator K ε f, f⟫_𝕜 := by
   rw [ContinuousLinearMap.re_inner_modifiedEntropyOperator]
-  have h := neg_le_of_abs_le (hA.abs_re_inner_add_le f)
-  nlinarith [mul_le_mul_of_nonneg_left h hε]
+  nlinarith [mul_le_mul_of_nonneg_left (neg_le_of_abs_le (hA.abs_re_inner_add_le f)) hε]
 
 /-- **The compensator identity.** For `x ∈ D(T)` with `P x ∈ D(T)`, a vector `l` with `P l = 0`
 and `g = l - T x`,
@@ -342,7 +336,6 @@ theorem IsHypocoerciveCompensator.re_inner_compensator_add_le
   have m3 := (RCLike.re_le_norm _).trans ((norm_inner_le_norm (𝕜 := 𝕜) _ _).trans
     (mul_le_mul_of_nonneg_right ((norm_sub_le _ _).trans haux)
       (norm_nonneg (U.starProjection (x : H)))))
-  rw [e]
   linarith [hA.re_inner_apply_le x]
 
 end Compensator

@@ -72,8 +72,8 @@ variable {V H : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace
 def j : H →L[ℝ] StrongDual ℝ V :=
   LinearMap.mkContinuous
     { toFun := fun h ↦ (innerSL ℝ h).comp G.ι
-      map_add' := fun h k ↦ by ext v; simp
-      map_smul' := fun c h ↦ by ext v; simp }
+      map_add' := fun h k ↦ by simp
+      map_smul' := fun c h ↦ by simp }
     ‖G.ι‖ fun h ↦ ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ by
       calc ‖⟪h, G.ι v⟫‖ ≤ ‖h‖ * ‖G.ι v‖ := norm_inner_le_norm _ _
         _ ≤ ‖h‖ * (‖G.ι‖ * ‖v‖) := by gcongr; exact G.ι.le_opNorm v
@@ -146,8 +146,7 @@ theorem refl_ι : (refl H).ι = ContinuousLinearMap.id ℝ H :=
 
 /-- The map `j` of the trivial triple is the Riesz map `InnerProductSpace.toDual`. -/
 theorem refl_j_apply (h : H) : (refl H).j h = InnerProductSpace.toDual ℝ H h := by
-  ext v
-  simp
+  rfl
 
 include G in
 /-- If `H` is infinite-dimensional, so is `V`: otherwise `ι(V)` would be a finite-dimensional,
@@ -178,8 +177,7 @@ theorem denseRange_adjoint : DenseRange (ContinuousLinearMap.adjoint G₁.ι) :=
     rw [← Submodule.orthogonal_orthogonal_eq_closure, h, Submodule.bot_orthogonal_eq_top]
   intro x
   have hx : x ∈ ((ContinuousLinearMap.adjoint G₁.ι).range).topologicalClosure := hcl ▸ trivial
-  rwa [← SetLike.mem_coe, Submodule.topologicalClosure_coe, LinearMap.coe_range,
-    ContinuousLinearMap.coe_coe] at hx
+  assumption
 
 include G₁ in
 /-- For a Hilbert space `V`: if `H` is separable, so is `V` (the adjoint `ι† : H → V` has dense

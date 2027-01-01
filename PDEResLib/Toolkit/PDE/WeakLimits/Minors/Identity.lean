@@ -48,7 +48,6 @@ theorem minor_succ {n : ℕ} (L : Fin (n + 1) → E →L[ℝ] ℝ) (a : Fin (n +
 private def volForm (n : ℕ) : (Fin n → ℝ) [⋀^Fin n]→L[ℝ] ℝ :=
   { Matrix.detRowAlternating (R := ℝ) (n := Fin n) with
     cont := by
-      change Continuous fun v : Fin n → Fin n → ℝ ↦ Matrix.det (Matrix.of v)
       exact Continuous.matrix_det continuous_id }
 
 /-- The value of the volume form is a determinant. -/
@@ -67,9 +66,7 @@ private theorem minorForm_apply {n : ℕ} {ψ : Fin n → E → ℝ} {x : E}
     ← Matrix.det_transpose]
   congr 1
   ext i j
-  simp only [Matrix.transpose_apply, Matrix.of_apply, Function.comp_apply]
-  rw [fderiv_pi hψ]
-  rfl
+  simp [Matrix.transpose_apply, Matrix.of_apply, Function.comp_apply, fderiv_pi hψ]
 
 /-- The form is differentiable where the functions are `C²`. -/
 private theorem differentiableAt_minorForm {n : ℕ} {ψ : Fin n → E → ℝ} {x : E}
@@ -92,18 +89,14 @@ theorem sum_fderiv_minor_eq_zero {n : ℕ} {ψ : Fin n → E → ℝ} {x : E}
       simp [extDeriv, ContinuousAlternatingMap.alternatizeUncurryFin_apply]
     rw [h2] at h1
     simpa using! h1
-  have hd := differentiableAt_minorForm hψ
-  have h1 := extDeriv_apply hd a
+  have h1 := extDeriv_apply (differentiableAt_minorForm hψ) a
   rw [h0] at h1
   refine Eq.trans (Finset.sum_congr rfl fun j _ ↦ ?_) h1.symm
   have h2 : (fun y ↦ minor (fun i ↦ fderiv ℝ (ψ i) y) fun l ↦ a (j.succAbove l)) =ᶠ[nhds x]
       fun y ↦ minorForm ψ y (j.removeNth a) := by
-    have h3 : ∀ᶠ y in nhds x, ∀ i, ContDiffAt ℝ 2 (ψ i) y :=
-      Filter.eventually_all.2 fun i ↦ (hψ i).eventually (by simp)
-    filter_upwards [h3] with y hy
+    filter_upwards [Filter.eventually_all.2 fun i ↦ (hψ i).eventually (by simp)] with y hy
     exact (minorForm_apply (fun i ↦ (hy i).differentiableAt two_ne_zero) _).symm
-  rw [h2.fderiv_eq, zsmul_eq_mul]
-  simp
+  simp [h2.fderiv_eq, zsmul_eq_mul]
 
 /-- **A minor of a gradient is a divergence**: for `ψ₀` differentiable and `ψ₁, …, ψₙ` of class
 `C²` at `x`, `Σⱼ ∂_{aⱼ} ((-1)ʲ ψ₀ det (Dψᵢ(aₗ))_{i ≥ 1, l ≠ j}) = det (Dψᵢ(aⱼ))`. -/

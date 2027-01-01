@@ -147,8 +147,7 @@ theorem integrable_pow_mul_of_lintegral_lt_top {s : ℝ} {G : E → F}
   refine (lintegral_pow_mul_enorm_le s k hG).trans_lt (ENNReal.mul_lt_top ?_ ?_)
   · refine ENNReal.rpow_lt_top_of_nonneg (by norm_num) ?_
     have := lintegral_one_add_norm_sq_rpow_neg_lt_top (E := E) (s := s - k) hs
-    rw [show -(s - (k : ℝ)) = (k : ℝ) - s by ring] at this
-    exact this.ne
+    simpa using this.ne
   · exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) hfin
 
 end CauchySchwarz
@@ -165,7 +164,6 @@ theorem tendsto_fourierInv_cocompact (G : E → F) :
 
 /-- `‖𝓕⁻ G (x)‖ ≤ ∫ ‖G‖`. -/
 theorem enorm_fourierInv_le (G : E → F) (x : E) : ‖𝓕⁻ G x‖ₑ ≤ ∫⁻ ξ, ‖G ξ‖ₑ := by
-  rw [Real.fourierInv_eq]
   refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun ξ ↦ ?_)
   rw [Circle.smul_def, eNorm_smul, ← ofReal_norm, Circle.norm_coe, ENNReal.ofReal_one, one_mul]
 
@@ -275,8 +273,7 @@ theorem eLpNorm_top_le (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
   rw [eLpNorm_exponent_top (f := (f : E → F)) (Lp.aestronglyMeasurable f)]
   refine eLpNormEssSup_le_of_ae_eNorm_bound ?_
   filter_upwards [ae_eq_fourierInv_fourierRep hs u h] with x hx
-  rw [hx]
-  exact enorm_fourierInv_fourierRep_le u x
+  simpa [hx] using enorm_fourierInv_fourierRep_le u x
 
 /-- The Sobolev embedding for Schwartz functions: `‖f(x)‖ ≤ C_{E,s} ‖f‖_{H^s}` for every `x`
 (in `ℝ≥0∞`; the constant is finite for `s > d/2`). -/
@@ -285,8 +282,7 @@ theorem enorm_apply_le_enorm_ofSchwartz (f : 𝓢(E, F)) (x : E) :
   have h : f x = 𝓕⁻ (fourierRep (ofSchwartz f : BesselPotentialSpace E F s 2) : E → F) x := by
     rw [Real.fourierInv_congr_ae (coeFn_fourierRep_ofSchwartz f), ← SchwartzMap.fourierInv_coe,
       fourierInv_fourier_eq]
-  rw [h]
-  exact enorm_fourierInv_fourierRep_le _ x
+  simpa [h] using enorm_fourierInv_fourierRep_le _ x
 
 /-- The Sobolev embedding for Schwartz functions: `‖f(x)‖ ≤ C_{E,s} ‖f‖_{H^s}`, `s > d/2`. -/
 theorem norm_apply_le_norm_ofSchwartz (hs : (Module.finrank ℝ E : ℝ) < 2 * s) (f : 𝓢(E, F))
@@ -382,7 +378,7 @@ theorem exists_contDiff_rep (u : BesselPotentialSpace E F s 2) {n : ℕ}
     (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - n)) :
     ∃ g : E → F, ContDiff ℝ n g ∧ ∀ φ : 𝓢(E, ℂ), u.toDistribution φ = ∫ x, φ x • g x :=
   ⟨_, contDiff_fourierInv u hs, toDistribution_apply_eq_integral u
-    (integrable_fourierRep (by have : (0 : ℝ) ≤ n := n.cast_nonneg; linarith) u)⟩
+    (integrable_fourierRep (by linarith) u)⟩
 
 /-- **`⋂ₛ H^s ⊂ C^∞`**: a tempered distribution lying in every `H^s` is a `C^∞` function. -/
 theorem exists_smooth_rep {u : 𝓢'(E, F)} (h : ∀ s : ℝ, MemSobolev s 2 u) :
@@ -393,7 +389,7 @@ theorem exists_smooth_rep {u : 𝓢'(E, F)} (h : ∀ s : ℝ, MemSobolev s 2 u) 
     set v : BesselPotentialSpace E F t 2 := ofMemSobolev (h t)
     rw [funext (Real.fourierInv_congr_ae (fourierRep_ae_eq u₀ v
       ((toDistribution_ofMemSobolev _).trans (toDistribution_ofMemSobolev _).symm)))]
-    exact contDiff_fourierInv v (by simp only [t]; linarith)
+    exact contDiff_fourierInv v (by linarith)
   have hint : Integrable (fourierRep u₀ : E → F) := by
     set v : BesselPotentialSpace E F (Module.finrank ℝ E + 1) 2 := ofMemSobolev (h _)
     exact (integrable_fourierRep (by linarith) v).congr (fourierRep_ae_eq v u₀

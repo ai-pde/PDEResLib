@@ -105,57 +105,33 @@ theorem norm_fourierInv_gaussianFn {b : ℝ} (hb : 0 < b) (x : V) :
 /-- The inverse Fourier transform of a Gaussian is integrable. -/
 theorem integrable_fourierInv_gaussianFn {b : ℝ} (hb : 0 < b) :
     Integrable (𝓕⁻ (gaussianFn V b)) := by
-  have h : 𝓕⁻ (gaussianFn V b) = fun x ↦
-      ((Real.pi / b) ^ (Module.finrank ℝ V / 2 : ℝ) : ℝ) * gaussianFn V (Real.pi ^ 2 / b) x := by
-    funext x
-    exact fourierInv_gaussianFn hb x
-  rw [h]
+  rw [funext (fourierInv_gaussianFn hb)]
   exact (integrable_gaussianFn (by positivity)).const_mul _
 
 /-- `∫ |𝓕⁻G_b| = 1` (`= G_b(0)`). -/
 theorem integral_norm_fourierInv_gaussianFn {b : ℝ} (hb : 0 < b) :
     ∫ x : V, ‖𝓕⁻ (gaussianFn V b) x‖ = 1 := by
-  have h : (fun x : V ↦ ‖𝓕⁻ (gaussianFn V b) x‖) = fun x ↦
-      (Real.pi / b) ^ (Module.finrank ℝ V / 2 : ℝ) * Real.exp (-(Real.pi ^ 2 / b) * ‖x‖ ^ 2) := by
-    funext x
-    exact norm_fourierInv_gaussianFn hb x
-  rw [h, integral_const_mul, GaussianFourier.integral_rexp_neg_mul_sq_norm (by positivity),
-    ← Real.mul_rpow (by positivity) (by positivity)]
   have hπ : 0 < Real.pi := Real.pi_pos
-  have : Real.pi / b * (Real.pi / (Real.pi ^ 2 / b)) = 1 := by
-    field_simp
-  rw [this, Real.one_rpow]
+  simp_rw [norm_fourierInv_gaussianFn hb]
+  rw [integral_const_mul, GaussianFourier.integral_rexp_neg_mul_sq_norm (by positivity),
+    ← Real.mul_rpow (by positivity) (by positivity),
+    show Real.pi / b * (Real.pi / (Real.pi ^ 2 / b)) = 1 by field_simp, Real.one_rpow]
 
 /-- **Plancherel pairing with a Gaussian**: for `f ∈ L²(V)` and `b > 0`,
 `∫ conj(𝓕f) G_b = ∫ conj(f) 𝓕⁻G_b`. -/
 theorem integral_fourier_mul_gaussianFn (f : Lp ℂ 2 (volume : Measure V)) {b : ℝ} (hb : 0 < b) :
     ∫ ξ, (starRingEnd ℂ) (((𝓕 f : Lp ℂ 2 (volume : Measure V)) : V → ℂ) ξ) * gaussianFn V b ξ =
       ∫ x, (starRingEnd ℂ) ((f : V → ℂ) x) * 𝓕⁻ (gaussianFn V b) x := by
-  have h1 : inner ℂ (𝓕 f) (gaussianLp hb) = inner ℂ f (𝓕⁻ (gaussianLp hb)) := by
-    have h := Lp.inner_fourier_eq f (𝓕⁻ (gaussianLp hb))
-    rw [fourier_fourierInv_eq] at h
-    exact h
-  rw [L2.inner_def, L2.inner_def] at h1
-  have h2 : ∫ ξ, inner ℂ (((𝓕 f : Lp ℂ 2 (volume : Measure V)) : V → ℂ) ξ)
-      ((gaussianLp hb : Lp ℂ 2 (volume : Measure V)) ξ) =
-      ∫ ξ, (starRingEnd ℂ) (((𝓕 f : Lp ℂ 2 (volume : Measure V)) : V → ℂ) ξ) *
-        gaussianFn V b ξ := by
-    refine integral_congr_ae ?_
-    filter_upwards [coeFn_gaussianLp hb] with ξ hξ
+  have h1 := Lp.inner_fourier_eq f (𝓕⁻ (gaussianLp hb))
+  rw [fourier_fourierInv_eq, L2.inner_def, L2.inner_def] at h1
+  refine (integral_congr_ae ?_).trans (h1.trans (integral_congr_ae ?_))
+  · filter_upwards [coeFn_gaussianLp hb] with ξ hξ
     rw [hξ]
     simp [RCLike.inner_apply, mul_comm]
-  have h3 : ∫ x, inner ℂ ((f : V → ℂ) x)
-      (((𝓕⁻ (gaussianLp hb) : Lp ℂ 2 (volume : Measure V)) : V → ℂ) x) =
-      ∫ x, (starRingEnd ℂ) ((f : V → ℂ) x) * 𝓕⁻ (gaussianFn V b) x := by
-    refine integral_congr_ae ?_
-    have hint : Integrable ((gaussianLp hb : Lp ℂ 2 (volume : Measure V)) : V → ℂ) :=
-      (integrable_gaussianFn hb).congr (coeFn_gaussianLp hb).symm
-    have hae := FourierL2.coeFn_fourierInv_ae_eq (gaussianLp hb) hint
-    filter_upwards [hae] with x hx
+  · filter_upwards [FourierL2.coeFn_fourierInv_ae_eq (gaussianLp hb)
+      ((integrable_gaussianFn hb).congr (coeFn_gaussianLp hb).symm)] with x hx
     rw [hx, Real.fourierInv_congr_ae (coeFn_gaussianLp hb) x]
     simp [RCLike.inner_apply, mul_comm]
-  rw [← h2, ← h3]
-  exact h1
 
 /-- **Gaussian-damped bound**: if `𝓕f = φ ≥ 0` a.e. and `f` has a representative bounded by `M`,
 then `∫ 𝓕f(ξ) e^{−b‖ξ‖²} dξ ≤ M` for every `b > 0`. -/
@@ -186,9 +162,7 @@ theorem lintegral_enorm_fourier_mul_gaussian_le {f : Lp ℂ 2 (volume : Measure 
       rw [← h1, h2]
       simp only [hF, RCLike.inner_apply]
       ring
-    have h'' := h'.re
-    refine h''.congr (Eventually.of_forall fun ξ ↦ ?_)
-    simp
+    exact h'.re.congr (Eventually.of_forall fun ξ ↦ by simp)
   -- LHS as `ofReal (∫ ψ)`
   have hL : ∫⁻ ξ, ‖F ξ‖ₑ * ENNReal.ofReal (Real.exp (-b * ‖ξ‖ ^ 2)) =
       ENNReal.ofReal (∫ ξ, ψ ξ) := by
@@ -212,11 +186,8 @@ theorem lintegral_enorm_fourier_mul_gaussian_le {f : Lp ℂ 2 (volume : Measure 
       rw [norm_mul, RCLike.norm_conj, hx]
       exact mul_le_mul_of_nonneg_right (hM x) (norm_nonneg _)
     rw [integral_const_mul, integral_norm_fourierInv_gaussianFn hb, mul_one] at h2
-    have h3 : ∫ ξ, ψ ξ ≤ ‖((∫ ξ, ψ ξ : ℝ) : ℂ)‖ := by
-      rw [Complex.norm_real]
-      exact le_abs_self _
-    rw [h1] at h3
-    exact h3.trans h2
+    rw [← h1, Complex.norm_real] at h2
+    exact (le_abs_self _).trans h2
   rw [hL]
   exact ENNReal.ofReal_le_ofReal hR
 
@@ -244,15 +215,11 @@ theorem lintegral_enorm_fourier_le_of_bounded {f : Lp ℂ 2 (volume : Measure V)
   have htend : ∀ ξ, Tendsto (fun n ↦ G n ξ) atTop (𝓝 (‖F ξ‖ₑ)) := by
     intro ξ
     have h1 : Tendsto (fun n : ℕ ↦ -(1 / ((n : ℝ) + 1)) * ‖ξ‖ ^ 2) atTop (𝓝 0) := by
-      have := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).neg.mul_const (‖ξ‖ ^ 2)
-      simpa using this
+      simpa using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).neg.mul_const (‖ξ‖ ^ 2)
     have h2 : Tendsto (fun n : ℕ ↦ ENNReal.ofReal (Real.exp (-(1 / ((n : ℝ) + 1)) * ‖ξ‖ ^ 2)))
         atTop (𝓝 1) := by
-      have := ENNReal.tendsto_ofReal ((Real.continuous_exp.tendsto 0).comp h1)
-      simpa using this
-    have h3 := ENNReal.Tendsto.const_mul (a := ‖F ξ‖ₑ) h2 (Or.inl one_ne_zero)
-    rw [mul_one] at h3
-    exact h3
+      simpa using ENNReal.tendsto_ofReal ((Real.continuous_exp.tendsto 0).comp h1)
+    simpa only [mul_one] using ENNReal.Tendsto.const_mul (a := ‖F ξ‖ₑ) h2 (Or.inl one_ne_zero)
   have hlim := lintegral_tendsto_of_tendsto_of_monotone hmeas (Eventually.of_forall hmono)
     (Eventually.of_forall htend)
   refine le_of_tendsto' hlim fun n ↦ ?_

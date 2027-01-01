@@ -114,8 +114,7 @@ theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence [IsFiniteMe
           rw [← integral_neg]
           refine integral_mono_ae (memLp_one_iff_integrable.1 (huL.fun_mul hg)).neg
             (hprod.const_mul K) (hbound.mono fun x hx ↦ (neg_le_abs _).trans ?_)
-          rw [abs_mul]
-          exact (mul_le_mul_of_nonneg_left hx (abs_nonneg _)).trans_eq (mul_left_comm _ _ _)
+          simpa using (mul_le_mul_of_nonneg_left hx (abs_nonneg _)).trans_eq (mul_left_comm _ _ _)
       _ = K * ∫ x in Ω, |u x| * (‖Du x‖ ^ (r - 2) * |h x|) ∂μ := integral_const_mul _ _
       _ ≤ K * (A ^ (1 / r) * X ^ ((r - 2) / r) * B ^ (1 / r)) := by gcongr
       _ = _ := by ring

@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Harmonic.Sequences
+import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Neumann.NeumannEnergy
 
 /-!
 # Uniqueness for the Robin problem for the Laplacian
@@ -14,8 +14,6 @@ and the basic spectral facts for the Robin eigenvalue problem `−Δu = λu`, `�
 
 ## Main results
 
-* `PDEResLib.eq_zero_of_nonneg_of_setIntegral_eq_zero`: a continuous nonnegative integrand with
-  zero integral over an open set vanishes there.
 * `Elliptic.robin_energy_identity`: if `Δw = 0` on `Ω` and `⟪∇w, ν⟫ = −β w` on `∂Ω`, then
   `∫_Ω |∇w|² + β ∫_{∂Ω} w² dσ = 0` (Green's first identity with `u = v = w`).
 * `Elliptic.robin_eq_zero`: under the same hypotheses with `β > 0` and `Ω` connected, `w ≡ 0`
@@ -28,52 +26,18 @@ and the basic spectral facts for the Robin eigenvalue problem `−Δu = λu`, `�
 
 ## Implementation notes
 
-Both terms of the energy identity are nonnegative, so the Dirichlet energy vanishes; the
-continuous integrand `|∇w|²` then vanishes on the open set `Ω`, `w` is a constant `K` on the
-connected `Ω`, hence on `closure Ω`. The frontier of a bounded nonempty open set is nonempty
-(`nonempty_frontier_iff`), and at a frontier point the Robin condition reads `0 = −β K`.
+The energy identity and the uniqueness theorems are the case of a constant coefficient of the
+results for a variable coefficient `a(x)` in `Elliptic.Neumann` (`robin_energy_identity_var`,
+`eq_zero_of_robin_var`, `robin_unique_var`), which do not need `Ω` to be connected.
 -/
 
 open MeasureTheory Set Bornology Filter Topology PDEResLib
 open scoped RealInnerProductSpace Laplacian
 
-/-! ### Vanishing of nonnegative integrands -/
-
-namespace PDEResLib
-
-/-- **Vanishing of a continuous nonnegative integrand with zero integral**: if `f` is continuous
-and nonnegative on the open set `Ω`, integrable on `Ω`, and `∫_Ω f = 0`, then `f = 0` everywhere
-on `Ω` (for a measure that charges nonempty open sets). -/
-theorem eq_zero_of_nonneg_of_setIntegral_eq_zero {X : Type*} [TopologicalSpace X]
-    [MeasurableSpace X] [OpensMeasurableSpace X] {μ : Measure X} [μ.IsOpenPosMeasure]
-    {Ω : Set X} (hΩ : IsOpen Ω) {f : X → ℝ} (hf : ContinuousOn f Ω) (h0 : ∀ x ∈ Ω, 0 ≤ f x)
-    (hint : IntegrableOn f Ω μ) (hzero : ∫ x in Ω, f x ∂μ = 0) :
-    ∀ x ∈ Ω, f x = 0 := by
-  have h_ae_nonneg : 0 ≤ᵐ[μ.restrict Ω] f := by
-    filter_upwards [ae_restrict_mem hΩ.measurableSet] with y hy using h0 y hy
-  have h_ae_zero : f =ᵐ[μ.restrict Ω] 0 :=
-    (integral_eq_zero_iff_of_nonneg_ae h_ae_nonneg hint).mp hzero
-  exact Measure.eqOn_open_of_ae_eq h_ae_zero hΩ hf continuousOn_const
-
-end PDEResLib
-
 namespace Elliptic
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {Ω : Set E}
-
-/-- On a bounded set, a function continuous on an open set containing `closure Ω` is integrable
-on `Ω`. -/
-theorem integrableOn_of_continuousOn_closure (hb : IsBounded Ω) {O : Set E}
-    (hΩO : closure Ω ⊆ O) {k : E → ℝ} (hk : ContinuousOn k O) : IntegrableOn k Ω :=
-  ((hk.mono hΩO).integrableOn_compact hb.isCompact_closure).mono_set subset_closure
-
-omit [MeasurableSpace E] [BorelSpace E] in
-/-- The gradient field of a function `C²` on an open set is continuous there. -/
-private theorem continuousOn_gradient {O : Set E} (hO : IsOpen O) {u : E → ℝ}
-    (hu : ContDiffOn ℝ 2 u O) : ContinuousOn (gradient u) O :=
-  (InnerProductSpace.toDual ℝ E).symm.continuous.comp_continuousOn
-    (hu.continuousOn_fderiv_of_isOpen hO (by norm_num))
 
 /-! ### The energy identity and uniqueness -/
 
@@ -86,20 +50,8 @@ theorem robin_energy_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω) (hC1 
     {β : ℝ} (hlap : ∀ x ∈ Ω, Δ w x = 0)
     (hRobin : ∀ x ∈ frontier Ω, ⟪gradient w x, outwardNormal Ω x⟫ = -(β * w x)) :
     (∫ x in Ω, ‖gradient w x‖ ^ 2) + β * ∫ x, w x ^ 2 ∂boundaryMeasure Ω = 0 := by
-  have hG := hC1.setIntegral_mul_laplacian_add_inner_gradient_eq hb hO hΩO (hw.of_le one_le_two) hw
-  have hL : ∫ x in Ω, (w x * Δ w x + ⟪gradient w x, gradient w x⟫) =
-      ∫ x in Ω, ‖gradient w x‖ ^ 2 := by
-    refine setIntegral_congr_fun hΩ fun x hx ↦ ?_
-    rw [hlap x hx, real_inner_self_eq_norm_sq]
-    ring
-  have hR : ∫ x, w x * ⟪gradient w x, outwardNormal Ω x⟫ ∂boundaryMeasure Ω =
-      -(β * ∫ x, w x ^ 2 ∂boundaryMeasure Ω) := by
-    rw [← integral_const_mul, ← integral_neg]
-    refine integral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ ?_)
-    simp only
-    rw [hRobin x hx]
-    ring
-  linarith
+  simpa [integral_const_mul] using Neumann.robin_energy_identity_var (a := fun _ ↦ β) hΩ hb hC1
+    hO hΩO hw hlap fun x hx ↦ by rw [hRobin x hx, neg_add_cancel]
 
 /-- **Uniqueness engine for the Robin problem**: a function `w`, `C²` on a neighbourhood of
 `closure Ω`, harmonic on the bounded connected open `C¹` domain `Ω`, and satisfying
@@ -114,35 +66,9 @@ theorem robin_eq_zero [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 
     (hw : ContDiffOn ℝ 2 w O) {β : ℝ} (hβ : 0 < β) (hlap : ∀ x ∈ Ω, Δ w x = 0)
     (hRobin : ∀ x ∈ frontier Ω, ⟪gradient w x, outwardNormal Ω x⟫ = -(β * w x)) :
     ∀ x ∈ closure Ω, w x = 0 := by
-  rcases Ω.eq_empty_or_nonempty with rfl | hne
-  · simp
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  -- both terms of the energy identity are nonnegative, so `∇w = 0` on `Ω`
-  have hE := robin_energy_identity hΩ.measurableSet hb hC1 hO hΩO hw hlap hRobin
-  have hE1 : ∫ x in Ω, ‖gradient w x‖ ^ 2 = 0 :=
-    ((add_eq_zero_iff_of_nonneg (integral_nonneg fun x ↦ sq_nonneg _)
-      (mul_nonneg hβ.le (integral_nonneg fun x ↦ sq_nonneg _))).1 hE).1
-  have hgradC : ContinuousOn (gradient w) O := continuousOn_gradient hO hw
-  have hgrad0 : EqOn (gradient w) 0 Ω := fun x hx ↦ by
-    have h := eq_zero_of_nonneg_of_setIntegral_eq_zero hΩ ((hgradC.norm.pow 2).mono hΩsub)
-      (fun y _ ↦ sq_nonneg _) (integrableOn_of_continuousOn_closure hb hΩO (hgradC.norm.pow 2))
-      hE1 x hx
-    exact norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h)
-  -- `w` is a constant `K` on `closure Ω`, where also `∇w = 0`
-  obtain ⟨K, hK⟩ := hΩ.exists_is_const_of_fderiv_eq_zero hconn
-    (((hw.of_le one_le_two).mono hΩsub).differentiableOn one_ne_zero)
-    fun x hx ↦ (InnerProductSpace.toDual ℝ E).symm.map_eq_zero_iff.1 (hgrad0 hx)
-  have hKcl : EqOn w (fun _ ↦ K) (closure Ω) := EqOn.of_subset_closure hK
-    (hw.continuousOn.mono hΩO) continuousOn_const subset_closure subset_rfl
-  have hgradcl : EqOn (gradient w) 0 (closure Ω) := hgrad0.of_subset_closure (hgradC.mono hΩO)
-    continuousOn_const subset_closure subset_rfl
-  -- the Robin condition at a boundary point forces `K = 0`
-  obtain ⟨x₀, hx₀⟩ : (frontier Ω).Nonempty :=
-    nonempty_frontier_iff.2 ⟨hne, fun h ↦ NormedSpace.unbounded_univ ℝ E (h ▸ hb)⟩
-  have h := hRobin x₀ hx₀
-  rw [hgradcl (frontier_subset_closure hx₀), hKcl (frontier_subset_closure hx₀), Pi.zero_apply,
-    inner_zero_left, zero_eq_neg] at h
-  exact fun x hx ↦ (hKcl hx).trans ((mul_eq_zero.1 h).resolve_left hβ.ne')
+  have _ := hconn
+  exact Neumann.eq_zero_of_robin_var (a := fun _ ↦ β) hΩ hb hC1 hO hΩO (fun _ _ ↦ hβ) hw hlap
+    fun x hx ↦ by rw [hRobin x hx, neg_add_cancel]
 
 /-- **Classical solution of the Poisson–Robin problem** `Δu = f` in `Ω`, `a u + ∂_ν u = g` on
 `∂Ω`, with `u ∈ C²` on a neighbourhood `O` of `Ω̄`. -/
@@ -161,26 +87,10 @@ theorem IsPoissonRobinSolution.unique [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsB
     (hΩO : closure Ω ⊆ O) {a : ℝ} (ha : 0 < a) {f g : E → ℝ} {u₁ u₂ : E → ℝ}
     (h₁ : IsPoissonRobinSolution Ω O a f g u₁) (h₂ : IsPoissonRobinSolution Ω O a f g u₂) :
     ∀ x ∈ closure Ω, u₁ x = u₂ x := by
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have hd : ∀ {u : E → ℝ}, ContDiffOn ℝ 2 u O → ∀ x ∈ O, DifferentiableAt ℝ u x :=
-    fun hu x hx ↦ (hu.contDiffAt (hO.mem_nhds hx)).differentiableAt (by norm_num)
-  set w : E → ℝ := fun x ↦ u₁ x - u₂ x with hw_def
-  have hwC2 : ContDiffOn ℝ 2 w O := h₁.smooth.sub h₂.smooth
-  have hharm : ∀ x ∈ Ω, Δ w x = 0 := fun x hx ↦ by
-    change Δ (u₁ - u₂) x = 0
-    rw [ContDiffAt.laplacian_sub (h₁.smooth.contDiffAt (hO.mem_nhds (hΩsub hx)))
-      (h₂.smooth.contDiffAt (hO.mem_nhds (hΩsub hx))), h₁.pde x hx, h₂.pde x hx, sub_self]
-  have hbc_w : ∀ x ∈ frontier Ω, ⟪gradient w x, outwardNormal Ω x⟫ = -(a * w x) :=
-    fun x hx ↦ by
-      have hxO : x ∈ O := hΩO (frontier_subset_closure hx)
-      rw [hw_def, PDEResLib.Laplace.gradient_sub (hd h₁.smooth x hxO) (hd h₂.smooth x hxO),
-        inner_sub_left]
-      have e1 := h₁.bc x hx
-      have e2 := h₂.bc x hx
-      linarith
-  intro x hx
-  have := robin_eq_zero hΩ hb hC1 hconn hO hΩO hwC2 ha hharm hbc_w x hx
-  linarith
+  have _ := hconn
+  exact Neumann.robin_unique_var (a := fun _ ↦ a) hΩ hb hC1 hO hΩO (fun _ _ ↦ ha) h₁.smooth
+    h₂.smooth h₁.pde h₂.pde (fun x hx ↦ (add_comm _ _).trans (h₁.bc x hx))
+    fun x hx ↦ (add_comm _ _).trans (h₂.bc x hx)
 
 /-! ### The Robin eigenvalue problem
 
@@ -203,25 +113,19 @@ theorem robin_eigen_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω) (hC1 :
     integrableOn_of_continuousOn_closure hb hΩO (hu.continuousOn.mul hv.continuousOn)
   have hgrad_int : IntegrableOn (fun x ↦ ⟪gradient u x, gradient v x⟫) Ω :=
     integrableOn_of_continuousOn_closure hb hΩO
-      ((continuousOn_gradient hO hu).inner (continuousOn_gradient hO hv))
+      ((Neumann.continuousOn_gradient hO (hu.of_le one_le_two)).inner
+        (Neumann.continuousOn_gradient hO (hv.of_le one_le_two)))
   have hL : ∫ x in Ω, (v x * Δ u x + ⟪gradient v x, gradient u x⟫) =
-      ∫ x in Ω, (-lam * (u x * v x) + ⟪gradient u x, gradient v x⟫) := by
-    refine setIntegral_congr_fun hΩ fun x hx ↦ ?_
-    have h := heig x hx
-    rw [real_inner_comm]
-    have : Δ u x = -(lam * u x) := by linarith
-    rw [this]
-    ring
-  have hL' : ∫ x in Ω, (-lam * (u x * v x) + ⟪gradient u x, gradient v x⟫) =
       -lam * (∫ x in Ω, u x * v x) + ∫ x in Ω, ⟪gradient u x, gradient v x⟫ := by
-    rw [integral_add (huv_int.const_mul _) hgrad_int, integral_const_mul]
+    rw [← integral_const_mul, ← integral_add (huv_int.const_mul _) hgrad_int]
+    refine setIntegral_congr_fun hΩ fun x hx ↦ ?_
+    simp only [real_inner_comm (gradient u x) (gradient v x)]
+    linear_combination -v x * heig x hx
   have hR : ∫ x, v x * ⟪gradient u x, outwardNormal Ω x⟫ ∂boundaryMeasure Ω =
       -(β * ∫ x, u x * v x ∂boundaryMeasure Ω) := by
     rw [← integral_const_mul, ← integral_neg]
     refine integral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ ?_)
-    simp only
-    rw [hRobin x hx]
-    ring
+    linear_combination v x * hRobin x hx
   linarith
 
 /-- **Positivity of Robin eigenvalues** (`β > 0`): a nontrivial `C²` eigenfunction
@@ -236,38 +140,15 @@ theorem robin_eigenvalue_pos [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω
     (hRobin : ∀ x ∈ frontier Ω, ⟪gradient u x, outwardNormal Ω x⟫ = -(β * u x))
     (hne : ∃ x ∈ Ω, u x ≠ 0) : 0 < lam := by
   obtain ⟨x₀, hx₀, hux₀⟩ := hne
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have hE := robin_eigen_identity hΩ.measurableSet hb hC1 hO hΩO hu hu heig hRobin
-  have h1 : 0 ≤ ∫ x in Ω, ⟪gradient u x, gradient u x⟫ :=
-    setIntegral_nonneg hΩ.measurableSet fun x _ ↦ real_inner_self_nonneg
-  have h2 : 0 ≤ ∫ x, u x * u x ∂boundaryMeasure Ω := integral_nonneg fun x ↦ mul_self_nonneg _
-  -- `∫_Ω u² > 0`
-  have hu2_int : IntegrableOn (fun x ↦ u x * u x) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO (hu.continuousOn.mul hu.continuousOn)
-  have hu2_nn : 0 ≤ ∫ x in Ω, u x * u x :=
-    setIntegral_nonneg hΩ.measurableSet fun x _ ↦ mul_self_nonneg _
-  have hu2_pos : 0 < ∫ x in Ω, u x * u x := by
-    rcases hu2_nn.lt_or_eq with h | h
-    · exact h
-    · exfalso
-      have := eq_zero_of_nonneg_of_setIntegral_eq_zero hΩ
-        ((hu.continuousOn.mul hu.continuousOn).mono hΩsub) (fun x _ ↦ mul_self_nonneg _)
-        hu2_int h.symm x₀ hx₀
-      exact hux₀ (mul_self_eq_zero.mp this)
-  -- `λ ≥ 0`
-  have hlam_nn : 0 ≤ lam := by
-    by_contra hneg
-    have : lam * ∫ x in Ω, u x * u x < 0 := mul_neg_of_neg_of_pos (lt_of_not_ge hneg) hu2_pos
-    linarith [mul_nonneg hβ.le h2]
-  -- `λ ≠ 0`: otherwise `u` is harmonic with the homogeneous Robin condition
-  rcases hlam_nn.lt_or_eq with h | h
-  · exact h
-  · exfalso
-    have hlap : ∀ x ∈ Ω, Δ u x = 0 := fun x hx ↦ by
-      have := heig x hx
-      rw [← h] at this
-      linarith
-    exact hux₀ (robin_eq_zero hΩ hb hC1 hconn hO hΩO hu hβ hlap hRobin x₀ (subset_closure hx₀))
+  by_contra! hlam
+  have h := (Neumann.gradient_eq_zero_and_mul_sq_eq_zero_of_reaction hΩ hb hC1 hO hΩO hu
+    (c := fun _ ↦ -lam) continuousOn_const (fun _ _ ↦ neg_nonneg.2 hlam)
+    (fun x hx ↦ by linarith [heig x hx]) fun x hx ↦ by
+      rw [hRobin x hx]
+      linarith [mul_nonneg hβ.le (mul_self_nonneg (u x))]).2 x₀ hx₀
+  have h0 : lam = 0 := by simpa [hux₀] using h
+  exact hux₀ (robin_eq_zero hΩ hb hC1 hconn hO hΩO hu hβ (fun x hx ↦ by simpa [h0] using heig x hx)
+    hRobin x₀ (subset_closure hx₀))
 
 /-- **Orthogonality of Robin eigenfunctions**: eigenfunctions for distinct eigenvalues are
 orthogonal in `L²(Ω)`. The eigenvalue identity is applied to `(u, v)` and to `(v, u)`; the

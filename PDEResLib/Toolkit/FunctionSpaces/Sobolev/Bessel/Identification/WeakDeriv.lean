@@ -243,13 +243,10 @@ Schwartz function `φ`. -/
 theorem HasWeakLineDeriv.integral_lineDerivOp_smul_eq_neg [μ.HasTemperateGrowth] {p : ℝ≥0∞}
     [Fact (1 ≤ p)] (h : HasWeakLineDeriv μ ⊤ f v g) (hf : MemLp f p μ) (hg : MemLp g p μ)
     (φ : 𝓢(E, 𝕜)) : ∫ x, (∂_{v} φ) x • f x ∂μ = -∫ x, φ x • g x ∂μ := by
-  have e : (fun x ↦ fderiv ℝ φ x v) = ⇑(∂_{v} φ : 𝓢(E, 𝕜)) :=
-    funext fun x ↦ (SchwartzMap.lineDerivOp_apply_eq_fderiv v φ x).symm
   have hq : p.conjExponent ≠ 0 :=
     (zero_lt_one.trans_le (ENNReal.HolderConjugate.one_le p.conjExponent p)).ne'
   have hD : MemLp (fun x ↦ fderiv ℝ φ x v) p.conjExponent μ := by
-    rw [e]; exact SchwartzMap.memLp (∂_{v} φ) p.conjExponent hq μ
-  simp_rw [SchwartzMap.lineDerivOp_apply_eq_fderiv]
+    exact SchwartzMap.memLp (∂_{v} φ) p.conjExponent hq μ
   exact h.integral_fderiv_smul_eq_neg_of_memLp (q := p.conjExponent) hf hg (φ.smooth ⊤)
     (φ.memLp _ hq μ) hD
 
@@ -283,7 +280,6 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private theorem lineDerivOp_ofRealSchwartz_apply {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (hφc : HasCompactSupport φ) (x : E) :
     (∂_{v} (ofRealSchwartz hφ hφc)) x = (fderiv ℝ φ x v : ℂ) := by
-  rw [SchwartzMap.lineDerivOp_apply_eq_fderiv]
   have h := (Complex.ofRealCLM.hasFDerivAt.comp x
     (hφ.differentiable (by simp) x).hasFDerivAt).fderiv
   exact congrArg (fun L : E →L[ℝ] ℂ ↦ L v) h
@@ -410,11 +406,7 @@ omit [InnerProductSpace ℝ E] [MeasurableSpace E] [BorelSpace E] in
 theorem enorm_fourierSymbol_sq (t : ℝ) :
     ‖(2 * π * Complex.I * t : ℂ)‖ₑ ^ 2 = ENNReal.ofReal ((2 * π * t) ^ 2) := by
   rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _)]
-  congr 1
-  rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Complex.norm_real,
-    Complex.norm_two, Real.norm_of_nonneg Real.pi_pos.le, mul_one, Real.norm_eq_abs, mul_pow,
-    sq_abs]
-  ring
+  simp [mul_pow]
 
 /-- **The `L²` norm of a weak derivative on the Fourier side**: if `g` is a weak derivative of
 `f ∈ L²(E; F)` along `v`, then `∫ ‖g‖² = ∫ (2π⟪ξ, v⟫)² ‖𝓕f(ξ)‖² dξ`. -/

@@ -62,12 +62,8 @@ variable {η : ℝ → ℝ}
 theorem cutoff_eq_one (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {w : V} (h1 : ε < ‖w‖)
     (h2 : ‖w‖ ≤ ε⁻¹) : cutoff η ε w = 1 := by
   have hw : 0 < ‖w‖ := hε.trans h1
-  unfold cutoff
-  rw [hη.eq_one _ (by rw [le_div_iff₀ hε]; linarith),
-    hη.eq_one _ (by
-      rw [le_div_iff₀ (by positivity), one_mul]
-      calc ε * ‖w‖ ≤ ε * ε⁻¹ := by gcongr
-        _ = 1 := mul_inv_cancel₀ hε.ne'), mul_one]
+  rw [cutoff, hη.eq_one _ ((one_le_div hε).2 h1.le), hη.eq_one _ ((one_le_div (by positivity)).2
+    (by simpa [hε.ne'] using mul_le_mul_of_nonneg_left h2 hε.le)), mul_one]
 
 /-- Assume `IsProfile η`, `0 < ε`, and `‖w‖ ≤ ε / 2`. Then `cutoff η ε w` vanishes. -/
 theorem cutoff_eq_zero_of_le (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {w : V}
@@ -78,21 +74,16 @@ theorem cutoff_eq_zero_of_le (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {w :
 /-- Assume `IsProfile η`, `0 < ε`, and `2 * ε⁻¹ ≤ ‖w‖`. Then `cutoff η ε w` vanishes. -/
 theorem cutoff_eq_zero_of_ge (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {w : V}
     (h : 2 * ε⁻¹ ≤ ‖w‖) : cutoff η ε w = 0 := by
-  unfold cutoff
   have hw : 0 < ‖w‖ := lt_of_lt_of_le (by positivity) h
-  rw [hη.eq_zero (1 / (ε * ‖w‖)) (by
+  rw [cutoff, hη.eq_zero (1 / (ε * ‖w‖)) (by
     rw [div_le_iff₀ (by positivity)]
-    calc (1 : ℝ) = (1 / 2) * (ε * (2 * ε⁻¹)) := by field_simp
-      _ ≤ 1 / 2 * (ε * ‖w‖) := by gcongr), mul_zero]
+    linarith [mul_le_mul_of_nonneg_left h hε.le, mul_inv_cancel₀ hε.ne']), mul_zero]
 
 /-- The support of the cutoff lies in the annulus `ε/2 < ‖w‖ < 2ε⁻¹`. -/
 theorem norm_mem_of_cutoff_ne_zero (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {w : V}
-    (h : cutoff η ε w ≠ 0) : ε / 2 < ‖w‖ ∧ ‖w‖ < 2 * ε⁻¹ := by
-  constructor
-  · by_contra h'
-    exact h (cutoff_eq_zero_of_le hη hε (not_lt.1 h'))
-  · by_contra h'
-    exact h (cutoff_eq_zero_of_ge hη hε (not_lt.1 h'))
+    (h : cutoff η ε w ≠ 0) : ε / 2 < ‖w‖ ∧ ‖w‖ < 2 * ε⁻¹ :=
+  ⟨not_le.1 fun h' ↦ h (cutoff_eq_zero_of_le hη hε h'),
+    not_le.1 fun h' ↦ h (cutoff_eq_zero_of_ge hη hε h')⟩
 
 /-- A profile is bounded. -/
 theorem exists_bound (hη : IsProfile η) : ∃ B : ℝ, 1 ≤ B ∧ ∀ t : ℝ, |η t| ≤ B := by
@@ -124,33 +115,19 @@ theorem contDiff_cutoff_mul (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {g : 
   intro w
   rcases lt_or_ge ‖w‖ (ε / 2) with hw | hw
   · -- locally zero
-    have hev : (fun v : V ↦ cutoff η ε v * g v) =ᶠ[nhds w] fun _ ↦ (0 : ℝ) := by
-      have hball : Metric.ball w (ε / 2 - ‖w‖) ∈ nhds w :=
-        Metric.ball_mem_nhds w (by linarith)
-      filter_upwards [hball] with v hv
-      rw [Metric.mem_ball, dist_eq_norm] at hv
-      have : ‖v‖ ≤ ε / 2 := by
-        calc ‖v‖ = ‖(v - w) + w‖ := by rw [sub_add_cancel]
-          _ ≤ ‖v - w‖ + ‖w‖ := norm_add_le _ _
-          _ ≤ ε / 2 := by linarith
-      rw [cutoff_eq_zero_of_le hη hε this, zero_mul]
-    exact (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq hev
-  · have hw0 : w ≠ 0 := by
-      intro h; rw [h, norm_zero] at hw; linarith
+    refine (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq ?_
+    filter_upwards [continuous_norm.continuousAt.eventually_lt_const hw] with v hv
+    rw [cutoff_eq_zero_of_le hη hε hv.le, zero_mul]
+  · have hw0 : w ≠ 0 := norm_pos_iff.1 ((half_pos hε).trans_le hw)
     have hn : ContDiffAt ℝ ∞ (fun v : V ↦ ‖v‖) w := contDiffAt_norm ℝ hw0
-    have h1 : ContDiffAt ℝ ∞ (fun v : V ↦ η (‖v‖ / ε)) w :=
-      hη.smooth.contDiffAt.comp w (hn.div_const ε)
-    have h2 : ContDiffAt ℝ ∞ (fun v : V ↦ η (1 / (ε * ‖v‖))) w := by
-      refine hη.smooth.contDiffAt.comp w ?_
-      refine (contDiffAt_const (c := (1 : ℝ))).div (contDiffAt_const.mul hn) ?_
-      exact mul_ne_zero hε.ne' (norm_ne_zero_iff.2 hw0)
-    exact (h1.mul h2).mul (hg w hw0)
+    exact ((hη.smooth.contDiffAt.comp w (hn.div_const ε)).mul (hη.smooth.contDiffAt.comp w
+      (contDiffAt_const.div (contDiffAt_const.mul hn)
+        (mul_ne_zero hε.ne' (norm_ne_zero_iff.2 hw0))))).mul (hg w hw0)
 
 /-- If `IsProfile η` and `0 < ε`, then `(cutoff η ε : V → ℝ)` is smooth. -/
 theorem contDiff_cutoff (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) :
     ContDiff ℝ ∞ (cutoff η ε : V → ℝ) := by
-  have := contDiff_cutoff_mul hη hε (g := fun _ : V ↦ (1 : ℝ)) (fun _ _ ↦ contDiffAt_const)
-  simpa using this
+  simpa using contDiff_cutoff_mul hη hε (g := fun _ : V ↦ (1 : ℝ)) fun _ _ ↦ contDiffAt_const
 
 omit [InnerProductSpace ℝ V] in
 /-- If `IsProfile η` and `0 < ε`, then the map `fun w ↦ cutoff η ε w * g w` has compact support.
@@ -159,29 +136,23 @@ theorem hasCompactSupport_cutoff_mul [NormedSpace ℝ V]
     [FiniteDimensional ℝ V] (hη : IsProfile η) {ε : ℝ}
     (hε : 0 < ε) (g : V → ℝ) : HasCompactSupport (fun w ↦ cutoff η ε w * g w) := by
   refine HasCompactSupport.of_support_subset_isCompact
-    (isCompact_closedBall (0 : V) (2 * ε⁻¹)) ?_
-  intro w hw
-  rw [Function.mem_support] at hw
-  have h : cutoff η ε w ≠ 0 := fun h0 ↦ hw (by rw [h0, zero_mul])
+    (isCompact_closedBall (0 : V) (2 * ε⁻¹)) fun w hw ↦ ?_
   rw [Metric.mem_closedBall, dist_zero_right]
-  exact (norm_mem_of_cutoff_ne_zero hη hε h).2.le
+  exact (norm_mem_of_cutoff_ne_zero hη hε (left_ne_zero_of_mul hw)).2.le
 
 omit [InnerProductSpace ℝ V] in
 /-- Ported support declaration (see the module docstring). -/
 theorem hasCompactSupport_cutoff [NormedSpace ℝ V]
     [FiniteDimensional ℝ V] (hη : IsProfile η) {ε : ℝ}
     (hε : 0 < ε) : HasCompactSupport (cutoff η ε : V → ℝ) := by
-  have := hasCompactSupport_cutoff_mul hη hε (fun _ : V ↦ (1 : ℝ))
-  simpa using this
+  simpa using hasCompactSupport_cutoff_mul hη hε fun _ : V ↦ (1 : ℝ)
 
 /-- `w ↦ Ψ_ε(w) g(w)` (as a complex-valued symbol) has temperate growth. -/
 theorem hasTemperateGrowth_cutoff_mul [FiniteDimensional ℝ V] (hη : IsProfile η) {ε : ℝ}
     (hε : 0 < ε) {g : V → ℝ} (hg : ∀ w : V, w ≠ 0 → ContDiffAt ℝ ∞ g w) :
-    Function.HasTemperateGrowth (fun w ↦ ((cutoff η ε w * g w : ℝ) : ℂ)) := by
-  have hc : HasCompactSupport (fun w ↦ ((cutoff η ε w * g w : ℝ) : ℂ)) := by
-    have := hasCompactSupport_cutoff_mul hη hε g
-    exact this.comp_left Complex.ofReal_zero
-  exact hc.hasTemperateGrowth (Complex.ofRealCLM.contDiff.comp (contDiff_cutoff_mul hη hε hg))
+    Function.HasTemperateGrowth (fun w ↦ ((cutoff η ε w * g w : ℝ) : ℂ)) :=
+  ((hasCompactSupport_cutoff_mul hη hε g).comp_left Complex.ofReal_zero).hasTemperateGrowth
+    (Complex.ofRealCLM.contDiff.comp (contDiff_cutoff_mul hη hε hg))
 
 end AnnularCutoff
 
@@ -201,14 +172,9 @@ theorem sum_pow_four_nonneg (w : EuclideanSpace ℝ (Fin n)) : 0 ≤ ∑ i, w i 
 
 /-- The sum of the fourth powers of the coordinates is positive away from the origin. -/
 theorem sum_pow_four_pos {w : EuclideanSpace ℝ (Fin n)} (hw : w ≠ 0) : 0 < ∑ i, w i ^ 4 := by
-  rcases lt_or_eq_of_le (sum_pow_four_nonneg w) with h | h
-  · exact h
-  · exfalso
-    apply hw
-    have h0 : ∀ i ∈ Finset.univ, (w i) ^ 4 = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ by positivity).1 h.symm
-    ext i
-    simpa using pow_eq_zero_iff (n := 4) (by norm_num) |>.1 (h0 i (Finset.mem_univ i))
+  refine (sum_pow_four_nonneg w).lt_of_ne' fun h ↦ hw ?_
+  ext i
+  simpa using (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ by positivity).1 h i (Finset.mem_univ i)
 
 /-- Weighted AM–GM: `∏ᵢ |wᵢ|^{I i} ≤ Σᵢ wᵢ⁴` when `|I| = 4`. -/
 theorem prod_abs_pow_le {I : Fin n → ℕ} (hI : ∑ i, I i = 4) (w : EuclideanSpace ℝ (Fin n)) :
@@ -218,20 +184,12 @@ theorem prod_abs_pow_le {I : Fin n → ℕ} (hI : ∑ i, I i = 4) (w : Euclidean
     (by rw [← Finset.sum_div, ← Nat.cast_sum, hI]; norm_num) (fun i _ ↦ by positivity)
   have hleft : ∏ i, (w i ^ 4) ^ ((I i : ℝ) / 4) = ∏ i, |w i| ^ I i := by
     refine Finset.prod_congr rfl fun i _ ↦ ?_
-    have h4 : w i ^ 4 = |w i| ^ 4 := (Even.pow_abs (by decide) _).symm
-    rw [h4, ← Real.rpow_natCast |w i| 4, ← Real.rpow_mul (abs_nonneg _),
-      show ((4 : ℕ) : ℝ) * ((I i : ℝ) / 4) = ((I i : ℕ) : ℝ) by push_cast; ring,
+    rw [← Even.pow_abs (by decide) (w i), ← Real.rpow_natCast |w i| 4,
+      ← Real.rpow_mul (abs_nonneg _), Nat.cast_ofNat, mul_div_cancel₀ _ four_ne_zero,
       Real.rpow_natCast]
-  have hright : ∑ i, (I i : ℝ) / 4 * w i ^ 4 ≤ ∑ i, w i ^ 4 := by
-    refine Finset.sum_le_sum fun i _ ↦ ?_
-    have hIi : (I i : ℝ) ≤ 4 := by
-      have : I i ≤ ∑ j, I j := Finset.single_le_sum (fun j _ ↦ Nat.zero_le _) (Finset.mem_univ i)
-      rw [hI] at this
-      exact_mod_cast this
-    have : (I i : ℝ) / 4 ≤ 1 := by rw [div_le_one (by norm_num)]; exact hIi
-    calc (I i : ℝ) / 4 * w i ^ 4 ≤ 1 * w i ^ 4 := by gcongr
-      _ = w i ^ 4 := one_mul _
-  linarith
+  refine (hleft.symm.trans_le hamgm).trans (Finset.sum_le_sum fun i _ ↦
+    mul_le_of_le_one_left (by positivity) ((div_le_one (by norm_num)).2 ?_))
+  exact_mod_cast hI ▸ Finset.single_le_sum (fun j _ ↦ Nat.zero_le (I j)) (Finset.mem_univ i)
 
 /-- `|m_I(w)| ≤ 1` for `|I| = 4` (also at `w = 0`, where the symbol is `0`). -/
 theorem abs_symbol_le_one {I : Fin n → ℕ} (hI : ∑ i, I i = 4) (w : EuclideanSpace ℝ (Fin n)) :
@@ -247,13 +205,8 @@ theorem abs_symbol_le_one {I : Fin n → ℕ} (hI : ∑ i, I i = 4) (w : Euclide
 
 /-- The symbol is smooth away from the origin. -/
 theorem contDiffAt_symbol (I : Fin n → ℕ) {w : EuclideanSpace ℝ (Fin n)} (hw : w ≠ 0) :
-    ContDiffAt ℝ ∞ (symbol I) w := by
-  have hcoord : ∀ i : Fin n, ContDiff ℝ ∞ (fun v : EuclideanSpace ℝ (Fin n) ↦ v i) :=
-    fun i ↦ (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin n) i).contDiff
-  have hnum : ContDiff ℝ ∞ (fun v : EuclideanSpace ℝ (Fin n) ↦ ∏ i, v i ^ I i) := by fun_prop
-  have hden : ContDiff ℝ ∞ (fun v : EuclideanSpace ℝ (Fin n) ↦ ∑ i, v i ^ 4) :=
-    ContDiff.sum fun i _ ↦ (hcoord i).pow _
-  exact hnum.contDiffAt.div hden.contDiffAt (sum_pow_four_pos hw).ne'
+    ContDiffAt ℝ ∞ (symbol I) w :=
+  ContDiffAt.div (by fun_prop) (by fun_prop) (sum_pow_four_pos hw).ne'
 
 end QuarticSymbol
 
@@ -268,10 +221,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 theorem eLpNorm_fourier_two_eq (f : 𝓢(V, ℂ)) :
     eLpNorm ((𝓕 f : 𝓢(V, ℂ)) : V → ℂ) 2 volume = eLpNorm (f : V → ℂ) 2 volume := by
   have h : ‖(𝓕 f : 𝓢(V, ℂ)).toLp 2 volume‖ = ‖f.toLp 2 volume‖ := norm_fourier_toL2_eq f
-  have h1 : ‖(𝓕 f : 𝓢(V, ℂ)).toLp 2 volume‖ =
-      (eLpNorm ((𝓕 f : 𝓢(V, ℂ)) : V → ℂ) 2 volume).toReal := norm_toLp
-  have h2 : ‖f.toLp 2 volume‖ = (eLpNorm (f : V → ℂ) 2 volume).toReal := norm_toLp
-  rw [h1, h2] at h
+  rw [norm_toLp, norm_toLp] at h
   exact (ENNReal.toReal_eq_toReal_iff' (eLpNorm_lt_top (𝓕 f : 𝓢(V, ℂ)) 2 volume).ne
     (eLpNorm_lt_top f 2 volume).ne).1 h
 
@@ -293,19 +243,15 @@ theorem eLpNorm_fourierInv_mul_fourier_le {m : V → ℂ} (hm : m.HasTemperateGr
     (hC : 0 ≤ C) (hb : ∀ w, ‖m w‖ ≤ C) (f : 𝓢(V, ℂ)) :
     eLpNorm (𝓕⁻ (fun w ↦ m w * 𝓕 (f : V → ℂ) w)) 2 volume ≤
       ENNReal.ofReal C * eLpNorm (f : V → ℂ) 2 volume := by
+  have _ := hC
   rw [← coe_fourierMultiplierCLM hm f, ← eLpNorm_fourier_two_eq (fourierMultiplierCLM ℂ m f),
     fourierMultiplierCLM_apply, FourierTransform.fourier_fourierInv_eq,
     smulLeftCLM_apply hm, ← eLpNorm_fourier_two_eq f]
-  have hmono : eLpNorm (fun w ↦ m w • (𝓕 f : 𝓢(V, ℂ)) w) 2 volume ≤
-      eLpNorm (fun w ↦ (C : ℂ) • (𝓕 f : 𝓢(V, ℂ)) w) 2 volume := by
-    refine eLpNorm_mono (hm.1.continuous.smul (𝓕 f : 𝓢(V, ℂ)).continuous).aestronglyMeasurable
-      fun w ↦ ?_
-    rw [norm_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hC]
-    exact mul_le_mul_of_nonneg_right (hb w) (norm_nonneg _)
-  refine hmono.trans (le_of_eq ?_)
-  have h := eLpNorm_const_smul (C : ℂ) (fun w ↦ (𝓕 f : 𝓢(V, ℂ)) w) 2 (volume : Measure V)
-  rw [show (fun w ↦ (C : ℂ) • (𝓕 f : 𝓢(V, ℂ)) w) = (C : ℂ) • fun w ↦ (𝓕 f : 𝓢(V, ℂ)) w from
-    rfl, h, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hC]
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    (hm.1.continuous.smul (𝓕 f : 𝓢(V, ℂ)).continuous).aestronglyMeasurable
+    (.of_forall fun w ↦ ?_) 2
+  rw [Pi.smul_apply', norm_smul]
+  exact mul_le_mul_of_nonneg_right (hb w) (norm_nonneg _)
 
 end FourierMultiplierL2ND
 

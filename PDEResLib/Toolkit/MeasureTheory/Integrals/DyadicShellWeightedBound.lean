@@ -54,8 +54,7 @@ lemma coef_nonneg (s : ℝ) (k : ℕ) : 0 ≤ coef s k :=
 
 /-- The coefficient of the first shell is at least `1`. -/
 lemma one_le_coef_zero {s : ℝ} (hs : 0 ≤ s) : 1 ≤ coef s 0 := by
-  unfold coef; rw [pow_zero, mul_one]
-  exact Real.one_le_rpow one_le_two (by linarith)
+  unfold coef; simpa using Real.one_le_rpow one_le_two (by linarith)
 
 /-- `(2^m)^{-2s} = c_{m+1}`. -/
 lemma pow_rpow_neg_eq_coef (s : ℝ) (m : ℕ) :
@@ -95,8 +94,7 @@ lemma exists_weight_le_coef {s a : ℝ} (hs : 0 ≤ s) (ha : 0 < a) (y : E) :
   rcases Nat.eq_zero_or_eq_succ_pred (Nat.find hex) with h0 | hsucc
   · rw [h0]
     refine le_trans (Real.rpow_le_one_of_one_le_of_nonpos ?_ (by linarith)) (one_le_coef_zero hs)
-    have : 0 ≤ ‖y‖ / a := div_nonneg (norm_nonneg _) ha.le
-    linarith
+    simpa using div_nonneg (norm_nonneg _) ha.le
   · set m := (Nat.find hex).pred with hm
     rw [hsucc, ← pow_rpow_neg_eq_coef]
     have hmin : 2 ^ m * a ≤ ‖y‖ :=
@@ -113,8 +111,7 @@ lemma weight_mul_le_tsum {s a : ℝ} (hs : 0 ≤ s) (ha : 0 < a) (F : E → ℝ�
   obtain ⟨k, hk, hle⟩ := exists_weight_le_coef hs ha y
   refine le_trans ?_ (le_tsum _ k)
   have hy : y ∈ ball (0 : E) (2 ^ k * a) := by rwa [mem_ball_zero_iff]
-  rw [indicator_of_mem hy]
-  exact mul_le_mul' (ENNReal.ofReal_le_ofReal hle) le_rfl
+  simpa [indicator_of_mem hy] using mul_le_mul' (ENNReal.ofReal_le_ofReal hle) le_rfl
 
 /-- The geometric series `∑ c_k · 2^k a = C_s · a` in `ℝ≥0∞`. -/
 lemma tsum_coef_mul_pow {s : ℝ} (hs : 1 / 2 < s) {a : ℝ} (ha : 0 ≤ a) :
@@ -209,7 +206,7 @@ theorem lintegral_weight_mul_comp_smul_le {F : E → ℝ≥0∞} (hF : AEMeasura
         mul_le_mul' le_rfl (lintegral_weight_mul_le hF hs ha hball)
     _ = ENNReal.ofReal (dyadicConst s * (a / a ^ Module.finrank ℝ E)) * A := by
         rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-        congr 2; field_simp
+        field_simp
 
 end Scaling
 

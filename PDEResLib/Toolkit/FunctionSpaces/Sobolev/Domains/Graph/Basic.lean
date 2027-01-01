@@ -104,8 +104,7 @@ private theorem tendsto_add_smul_nhdsGT (x w : E) :
     Tendsto (fun t : ℝ ↦ x + t • w) (𝓝[>] 0) (𝓝 x) := by
   have : Tendsto (fun t : ℝ ↦ x + t • w) (𝓝 0) (𝓝 (x + (0 : ℝ) • w)) :=
     (continuous_const.add (continuous_id.smul continuous_const)).tendsto 0
-  rw [zero_smul, add_zero] at this
-  exact this.mono_left nhdsWithin_le_nhds
+  simpa using this.mono_left nhdsWithin_le_nhds
 
 /-- A neighbourhood of `x` contains `x + t • w` for some `t > 0`. -/
 private theorem exists_pos_add_smul_mem {W : Set E} {x : E} (hW : W ∈ 𝓝 x) (w : E) :
@@ -389,8 +388,7 @@ theorem IsLocalSupergraph.image_continuousLinearEquiv
     fun x ⟨hxΩ, hxU⟩ ↦ ?_⟩
   · simp only [hφ, hℓ'] at hx
     exact hsub ⟨hxU, hx⟩
-  · simp only [mem_ofPred_eq, hφ, hℓ']
-    exact hsup ⟨hxΩ, hxU⟩
+  · simpa [mem_ofPred_eq, hφ, hℓ'] using hsup ⟨hxΩ, hxU⟩
 
 /-- A graph boundary is carried to a graph boundary by a continuous linear equivalence. -/
 theorem HasGraphBoundary.image_continuousLinearEquiv
@@ -414,7 +412,6 @@ theorem IsLocalSupergraph.image_add_right
   have key : ∀ x, (g (π x - π a) + ℓ a < ℓ x ↔ g (π (x - a)) < ℓ (x - a)) ∧
       (g (π x - π a) + ℓ a ≤ ℓ x ↔ g (π (x - a)) ≤ ℓ (x - a)) := fun x ↦ by
     simp only [map_sub]; constructor <;> constructor <;> intro <;> linarith
-  rw [Set.image_add_right]
   refine ⟨ℓ, v, hv, fun y ↦ g (y - π a) + ℓ a, (· - a) ⁻¹' U,
     (hg.comp (continuous_id.sub continuous_const)).add continuous_const, hR _ (π a) (ℓ a) g hgR,
     hU.preimage (continuous_id.sub continuous_const), by simpa using hx₀,
@@ -454,8 +451,7 @@ theorem HasGraphBoundary.image_continuousAffineEquiv
     (e : E ≃ᴬ[ℝ] E') (h : HasGraphBoundary R Ω) : HasGraphBoundary R' (e '' Ω) := by
   have : e '' Ω = (· + e 0) '' (linearPart e '' Ω) := by
     rw [image_image]; simp only [linearPart_add]
-  rw [this]
-  exact (h.image_continuousLinearEquiv hR _).image_add_right hR' _
+  simpa [this] using (h.image_continuousLinearEquiv hR _).image_add_right hR' _
 
 /-- The Lipschitz class is stable under composition with continuous linear maps. -/
 private theorem lipschitz_comp {H : Type*} {H' : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]

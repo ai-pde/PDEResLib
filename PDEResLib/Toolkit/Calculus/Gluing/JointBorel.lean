@@ -55,8 +55,7 @@ theorem iteratedDeriv_borelTerm_eq_zero_of_le (hψ0 : ∀ t, 1 ≤ |t| → ψ t 
       rw [abs_mul, abs_of_pos (inv_pos.2 hε), ← div_eq_inv_mul, le_div_iff₀ hε, one_mul]
       exact ht.le
     simp [borelTerm, hψ0 _ h1]
-  rw [h.iteratedDeriv_eq, iteratedDeriv_const]
-  split_ifs <;> rfl
+  simp [h.iteratedDeriv_eq]
 
 /-- **Derivative bounds of the Borel terms** in the form used for summation:
 `|βⱼ⁽ⁱ⁾(s)| ≤ Aᵢ εⱼ/(j−i)!` for `i < j`, `0 < ε ≤ 1` (`Aᵢ` depends only on `ψ`). -/
@@ -154,7 +153,6 @@ theorem locSummableDerivs_jointBorel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 
     linarith [norm_le_norm_add_norm_sub' p.2 p₀.2]
   have hv1 := hj₀ j (by omega) (k - i) (by omega) p.2 hX
   have hb := hA (ε j) (hε.1 j).1 (hε.1 j).2 i j (by omega) p.1
-  have hfac : ((j - k)! : ℝ) ≤ ((j - i)! : ℝ) := by exact_mod_cast Nat.factorial_le (by omega)
   have hA0 := hA0 i
   have hε0 := (hε.1 j).1
   calc (k.choose i : ℝ) * |iteratedDeriv i (borelTerm ψ (ε j) j) p.1| *

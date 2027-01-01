@@ -100,24 +100,15 @@ theorem norm_dilatedKernel_sub_le (ψ : 𝓢(V, ℂ)) (N : ℕ) :
   obtain ⟨C, hC0, hC⟩ := norm_fderiv_dilatedKernel_le ψ N
   refine ⟨C, hC0, fun k x y hxy ↦ ?_⟩
   set B : ℝ := C * (2 : ℝ) ^ (k * (Module.finrank ℝ V + 1)) / (1 + 2 ^ k * (‖x‖ / 2)) ^ N
-  have hbound : ∀ z ∈ closedBall x ‖y‖, ‖fderiv ℝ (dilatedKernel ψ k) z‖ ≤ B := by
-    intro z hz
+  have hbound (z : V) (hz : z ∈ closedBall x ‖y‖) : ‖fderiv ℝ (dilatedKernel ψ k) z‖ ≤ B := by
     rw [mem_closedBall, dist_eq_norm] at hz
-    have hz2 : ‖x‖ / 2 ≤ ‖z‖ := by
-      have h1 := norm_sub_norm_le x z
-      rw [norm_sub_rev] at h1
-      linarith
+    have hz2 : ‖x‖ / 2 ≤ ‖z‖ := by linarith [norm_sub_norm_le x z, norm_sub_rev x z]
     refine (hC k z).trans ?_
-    have h2k : (0 : ℝ) < 2 ^ k := zpow_pos two_pos _
-    have h1 : (0 : ℝ) < 1 + 2 ^ k * (‖x‖ / 2) := by positivity
-    have h2 : 1 + 2 ^ k * (‖x‖ / 2) ≤ 1 + 2 ^ k * ‖z‖ := by nlinarith
-    exact div_le_div_of_nonneg_left (by positivity) (by positivity) (pow_le_pow_left₀ h1.le h2 N)
-  have hdiff : ∀ z ∈ closedBall x ‖y‖, DifferentiableAt ℝ (dilatedKernel ψ k) z :=
-    fun z _ ↦ (dilatedKernel ψ k).differentiableAt
-  have hmem : x - y ∈ closedBall x ‖y‖ := by
-    rw [mem_closedBall, dist_eq_norm, sub_sub_cancel_left, norm_neg]
-  have h := (convex_closedBall x ‖y‖).norm_image_sub_le_of_norm_fderiv_le hdiff hbound
-    (mem_closedBall_self (norm_nonneg y)) hmem
+    dsimp only [B]
+    gcongr
+  have h := (convex_closedBall x ‖y‖).norm_image_sub_le_of_norm_fderiv_le
+    (fun z _ ↦ (dilatedKernel ψ k).differentiableAt) hbound (mem_closedBall_self (norm_nonneg y))
+    (y := x - y) (by rw [mem_closedBall, dist_eq_norm, sub_sub_cancel_left, norm_neg])
   rw [sub_sub_cancel_left, norm_neg] at h
   linarith [h]
 
@@ -162,18 +153,15 @@ omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [Bo
 /-- Every `x` with `‖x‖ > R > 0` lies in a dyadic shell `2^m R < ‖x‖ ≤ 2^{m+1} R`. -/
 theorem exists_mem_shell {R : ℝ} (hR : 0 < R) {x : V} (hx : R < ‖x‖) :
     ∃ m : ℕ, 2 ^ m * R < ‖x‖ ∧ ‖x‖ ≤ 2 ^ (m + 1) * R := by
-  obtain ⟨m, hm1, hm2⟩ := exists_nat_pow_near (x := ‖x‖ / R) (y := (2 : ℝ))
-    (by rw [le_div_iff₀ hR, one_mul]; exact hx.le) one_lt_two
+  obtain ⟨m, hm1, hm2⟩ := exists_nat_pow_near ((one_le_div hR).2 hx.le) one_lt_two
   rcases eq_or_lt_of_le hm1 with heq | hlt
   · -- `‖x‖ = 2^m R`: use the shell `m - 1` (and `m ≥ 1` since `‖x‖ > R`)
     rw [eq_div_iff hR.ne'] at heq
     rcases m with _ | m
     · linarith
-    · refine ⟨m, ?_, ?_⟩
-      · rw [← heq, pow_succ]
-        have : (0 : ℝ) < 2 ^ m * R := by positivity
-        linarith
-      · rw [← heq]
+    · refine ⟨m, ?_, heq.ge⟩
+      rw [← heq]
+      gcongr <;> simp
   · refine ⟨m, (lt_div_iff₀ hR).mp hlt, ((div_lt_iff₀ hR).mp hm2).le⟩
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
@@ -228,9 +216,7 @@ theorem exists_hormander_bound_zero (ψ : 𝓢(V, ℂ)) :
           ENNReal.ofReal (C * r) * ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) := by
         refine setLIntegral_mono (by fun_prop) fun x hx ↦ ?_
         have hx : 2 * r < ‖x‖ := hx
-        have hx0 : x ≠ 0 := by
-          intro h0; rw [h0, norm_zero] at hx; linarith
-        refine (hC x y hx0 (by linarith)).trans ?_
+        refine (hC x y (norm_pos_iff.1 (h2r.trans hx)) (by linarith)).trans ?_
         rw [← ENNReal.ofReal_mul (by positivity)]
         refine ENNReal.ofReal_le_ofReal ?_
         rw [mul_one_div, mul_div_assoc, mul_div_assoc]
@@ -257,30 +243,11 @@ theorem exists_hormander_bound (ψ : 𝓢(V, ℂ)) :
         ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - c)‖ₑ ≤ C := by
   obtain ⟨C, hC, h⟩ := exists_hormander_bound_zero ψ
   refine ⟨C, hC, fun c y r hr hy ↦ ?_⟩
-  set F : V → ℝ≥0∞ := fun z ↦
-    {z : V | 2 * r < ‖z‖}.indicator
-      (fun z ↦ ∑' k : ℤ, ‖dilatedKernel ψ k (z - (y - c)) - dilatedKernel ψ k z‖ₑ) z
-  have hmeas : MeasurableSet {x : V | 2 * r < ‖x - c‖} :=
-    measurableSet_lt measurable_const (by fun_prop)
-  have hmeas' : MeasurableSet {z : V | 2 * r < ‖z‖} :=
-    measurableSet_lt measurable_const (by fun_prop)
-  have heq : ∀ x : V,
-      {x : V | 2 * r < ‖x - c‖}.indicator
-        (fun x ↦ ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - c)‖ₑ) x =
-      F (x - c) := by
-    intro x
-    simp only [F, Set.indicator, Set.mem_ofPred_eq]
-    simp
-  calc ∫⁻ x in {x : V | 2 * r < ‖x - c‖},
-        ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - c)‖ₑ
-      = ∫⁻ x, F (x - c) := by
-        rw [← lintegral_indicator hmeas]
-        exact lintegral_congr heq
-    _ = ∫⁻ z, F z := lintegral_sub_right_eq_self F c
-    _ = ∫⁻ z in {z : V | 2 * r < ‖z‖},
-          ∑' k : ℤ, ‖dilatedKernel ψ k (z - (y - c)) - dilatedKernel ψ k z‖ₑ :=
-        lintegral_indicator hmeas' _
-    _ ≤ C := h (y - c) r hr hy
+  have e := (measurePreserving_sub_right (volume : Measure V) c).setLIntegral_comp_preimage_emb
+    (measurableEmbedding_subRight c) (fun z ↦ ∑' k : ℤ,
+      ‖dilatedKernel ψ k (z - (y - c)) - dilatedKernel ψ k z‖ₑ) {z | 2 * r < ‖z‖}
+  simp only [sub_sub_sub_cancel_right] at e
+  exact e.trans_le (h (y - c) r hr hy)
 
 end LittlewoodPaleySquare
 

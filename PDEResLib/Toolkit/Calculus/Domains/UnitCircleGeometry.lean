@@ -70,7 +70,6 @@ theorem Metric.infDist_sphere_zero {E : Type*} [NormedAddCommGroup E] [NormedSpa
           rw [dist_eq_norm, show p - (r / ‖p‖) • p = (1 - r / ‖p‖) • p by rw [sub_smul, one_smul],
             norm_smul, Real.norm_eq_abs, show |1 - r / ‖p‖| * ‖p‖ = |(1 - r / ‖p‖) * ‖p‖| by
               rw [abs_mul, abs_of_pos hp0]]
-          congr 1
           field_simp
   · rw [Metric.le_infDist hne]
     intro y hy

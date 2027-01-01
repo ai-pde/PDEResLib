@@ -49,7 +49,6 @@ theorem coeFn_lpInner (c : E) (w : Lp E 2 ν) : lpInner ν c w =ᵐ[ν] fun x �
 basis. -/
 theorem inner_eq_sum_lpInner {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
     (u w : Lp E 2 ν) : ⟪u, w⟫ = ∑ i, ⟪lpInner ν (b i) u, lpInner ν (b i) w⟫ := by
-  simp_rw [L2.inner_def]
   let U (i : ι) : Lp ℝ 2 ν := lpInner ν (b i) u
   let W (i : ι) : Lp ℝ 2 ν := lpInner ν (b i) w
   change (∫ x, ⟪u x, w x⟫ ∂ν) = ∑ i, ∫ x, ⟪U i x, W i x⟫ ∂ν

@@ -81,8 +81,7 @@ theorem GeneratesYoungMeasure.integrable_compProd (h : GeneratesYoungMeasure f �
   · simp
   have h1 := h.lintegral_le_liminf hf (Ψ := fun x y ↦ ‖Ψ x y‖ₑ)
     (isNormalIntegrand_of_continuous (fun y ↦ (hm y).eNorm) fun x ↦ (hc x).eNorm)
-  refine (h1.trans ?_).trans_lt hC.lt_top
-  exact (liminf_le_liminf (.of_forall hb)).trans (by simp)
+  exact (h1.trans ((liminf_le_liminf (.of_forall hb)).trans (by simp))).trans_lt hC.lt_top
 
 /-- The truncation at height `k` of a uniformly integrable sequence changes the integrals by an
 error which tends to zero as `k → ∞`, uniformly in the sequence. -/
@@ -95,11 +94,10 @@ theorem tendstoUniformly_integral_truncation {g : ℕ → α → ℝ} (hu : Unif
   filter_upwards [eventually_ge_atTop ⌈C⌉₊] with k hk n
   have hCk : (C : ℝ) ≤ k := (Nat.le_ceil C).trans (Nat.cast_le.2 hk)
   have hgm := hu.aestronglyMeasurable n
-  have hgi : Integrable (g n) μ := memLp_one_iff_integrable.1 (hu.memLp one_ne_zero n)
   have hT : Integrable (fun x ↦ max (-k : ℝ) (min (g n x) k)) μ :=
     .of_bound (aestronglyMeasurable_const.sup (hgm.inf aestronglyMeasurable_const)) k
       (.of_forall fun x ↦ by rw [Real.norm_eq_abs]; grind)
-  rw [dist_eq_norm, ← integral_sub hgi hT]
+  rw [dist_eq_norm, ← integral_sub (memLp_one_iff_integrable.1 (hu.memLp one_ne_zero n)) hT]
   refine lt_of_le_of_lt ((ENNReal.ofReal_le_ofReal_iff (by positivity)).1
     (le_trans ?_ (hC n))) (half_lt_self hε)
   rw [ofReal_norm, eLpNorm_one_eq_lintegral_eNorm (hgm.indicator₀
@@ -112,8 +110,7 @@ theorem tendstoUniformly_integral_truncation {g : ℕ → α → ℝ} (hu : Unif
     simp only [Real.norm_eq_abs]
     grind
   · have hx' : |g n x| ≤ k := le_trans (by exact_mod_cast (not_le.1 hx).le) hCk
-    rw [min_eq_left (abs_le.1 hx').2, max_eq_right (abs_le.1 hx').1]
-    simp
+    simp [min_eq_left (abs_le.1 hx').2, max_eq_right (abs_le.1 hx').1]
 
 /-- **Convergence for uniformly integrable integrands**: if `fₙ` generates `ν` and the functions
 `x ↦ Ψ(x, fₙ(x))` are uniformly integrable, then their integrals converge to
@@ -131,10 +128,8 @@ theorem GeneratesYoungMeasure.tendsto_integral (h : GeneratesYoungMeasure f ν �
   set T : ℕ → ℝ → ℝ := fun k t ↦ max (-k) (min t k)
   have hT (k : ℕ) : Continuous (T k) := by fun_prop
   have hTb (k : ℕ) (t : ℝ) : |T k t| ≤ k := by
-    have : (0 : ℝ) ≤ k := k.cast_nonneg
     grind
   have hTle (k : ℕ) (t : ℝ) : ‖T k t‖ ≤ ‖t‖ := by
-    have : (0 : ℝ) ≤ k := k.cast_nonneg
     simp only [Real.norm_eq_abs]
     grind
   have hTm (k : ℕ) := ((hT k).comp_stronglyMeasurable hj).aestronglyMeasurable (μ := μ ⊗ₘ ν)

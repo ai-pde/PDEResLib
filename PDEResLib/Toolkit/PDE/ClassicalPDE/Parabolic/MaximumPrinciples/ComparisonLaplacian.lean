@@ -63,11 +63,9 @@ theorem mem_closure_image_linearIsometryEquiv_iff [NormedSpace ℝ E]
     {U : Set E} {y : E'} : y ∈ closure (e '' U) ↔ e.symm y ∈ closure U := by
   have h : e '' closure U = closure (e '' U) := e.toHomeomorph.image_closure U
   rw [← h]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    simpa using hz
-  · intro h
-    exact ⟨e.symm y, h, by simp⟩
+  refine ⟨?_, fun h ↦ ⟨e.symm y, h, by simp⟩⟩
+  rintro ⟨z, hz, rfl⟩
+  simpa using hz
 
 omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- Membership in the frontier of the image of a set under a linear isometry equivalence. -/
@@ -76,11 +74,9 @@ theorem mem_frontier_image_linearIsometryEquiv_iff [NormedSpace ℝ E]
     {U : Set E} {y : E'} : y ∈ frontier (e '' U) ↔ e.symm y ∈ frontier U := by
   have h : e '' frontier U = frontier (e '' U) := e.toHomeomorph.image_frontier U
   rw [← h]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    simpa using hz
-  · intro h
-    exact ⟨e.symm y, h, by simp⟩
+  refine ⟨?_, fun h ↦ ⟨e.symm y, h, by simp⟩⟩
+  rintro ⟨z, hz, rfl⟩
+  simpa using hz
 
 /-- **Comparison principle** (equal lateral values) for `u_t = Δu` in Mathlib's `Δ`. -/
 theorem comparison_laplacian {U : Set E}

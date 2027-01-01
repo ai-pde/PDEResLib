@@ -39,7 +39,6 @@ private theorem countable_atoms [SigmaFinite μ] : {x | μ {x} ≠ 0}.Countable 
 complement of the atoms of `μ`. -/
 theorem measure_compl_atoms_eq_zero {c : ℝ≥0∞} (hc : c ≠ ⊤) {s : ℝ} (hs : 1 < s)
     (h : ∀ K, IsCompact K → ν K ≤ c * μ K ^ s) : ν {x | μ {x} = 0} = 0 := by
-  have hproper : ProperSpace E := FiniteDimensional.proper ℝ E
   have hs0 : 0 < s := one_pos.trans hs
   -- absolute continuity
   have hac : ν ≪ μ := by
@@ -48,8 +47,7 @@ theorem measure_compl_atoms_eq_zero {c : ℝ≥0∞} (hc : c ≠ ⊤) {s : ℝ} 
     intro K hKA hK
     simpa [measure_mono_null hKA hA0, hs0] using h K hK
   have hD : MeasurableSet {x | μ {x} = 0} := by
-    have := (countable_atoms (μ := μ)).measurableSet.compl
-    simpa only [compl_ofPred, not_not] using this
+    simpa only [compl_ofPred, not_not] using ((countable_atoms (μ := μ)).measurableSet.compl)
   -- the density vanishes outside the atoms
   have hd : ∀ᵐ x ∂μ, x ∈ {x | μ {x} = 0} → ν.rnDeriv μ x = 0 := by
     filter_upwards [Besicovitch.ae_tendsto_rnDeriv ν μ] with x hx hx0
@@ -65,14 +63,12 @@ theorem measure_compl_atoms_eq_zero {c : ℝ≥0∞} (hc : c ≠ ⊤) {s : ℝ} 
       simpa using ENNReal.Tendsto.const_mul h5 (.inr hc)
     refine tendsto_nhds_unique hx (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       h4 (fun _ ↦ zero_le) fun r ↦ ?_)
-    have hfin : μ (closedBall x r) ≠ ⊤ := (isCompact_closedBall x r).measure_lt_top.ne
     refine ENNReal.div_le_of_le_mul ((h _ (isCompact_closedBall x r)).trans (le_of_eq ?_))
     rw [mul_assoc]
-    congr 1
     rcases eq_or_ne (μ (closedBall x r)) 0 with h0 | h0
     · rw [h0, mul_zero, ENNReal.zero_rpow_of_pos hs0]
     · nth_rewrite 3 [← ENNReal.rpow_one (μ (closedBall x r))]
-      rw [← ENNReal.rpow_add _ _ h0 hfin, sub_add_cancel]
+      rw [← ENNReal.rpow_add _ _ h0 ((isCompact_closedBall x r).measure_lt_top.ne), sub_add_cancel]
   rw [← Measure.setLIntegral_rnDeriv hac, lintegral_eq_zero_iff (Measure.measurable_rnDeriv _ _)]
   exact (ae_restrict_iff' hD).2 hd
 
@@ -82,14 +78,11 @@ theorem eq_sum_dirac_of_measure_le_rpow {c : ℝ≥0∞} (hc : c ≠ ⊤) {s : �
     (h : ∀ K, IsCompact K → ν K ≤ c * μ K ^ s) :
     {x | μ {x} ≠ 0}.Countable ∧
       ν = Measure.sum fun x : {x | μ {x} ≠ 0} ↦ ν {(x : E)} • Measure.dirac (x : E) := by
-  have hproper : ProperSpace E := FiniteDimensional.proper ℝ E
   have hcount : {x | μ {x} ≠ 0}.Countable := countable_atoms
   refine ⟨hcount, ?_⟩
-  have h0 := measure_compl_atoms_eq_zero hc hs h
   have h1 : ν.restrict {x | μ {x} ≠ 0} = ν := by
     refine Measure.restrict_eq_self_of_ae_mem ?_
-    rw [ae_iff]
-    simpa using h0
+    simpa [ae_iff] using (measure_compl_atoms_eq_zero hc hs h)
   have := hcount.to_subtype
   ext A hA
   have e : A ∩ {x | μ {x} ≠ 0} = ⋃ x : {x | μ {x} ≠ 0}, A ∩ {(x : E)} := by
@@ -97,7 +90,6 @@ theorem eq_sum_dirac_of_measure_le_rpow {c : ℝ≥0∞} (hc : c ≠ ⊤) {s : �
   rw [Measure.sum_apply _ hA, ← congr($h1 A), Measure.restrict_apply hA, e,
     measure_iUnion (fun x y hxy ↦ ?_) fun x ↦ hA.inter (measurableSet_singleton _)]
   · refine tsum_congr fun x ↦ ?_
-    rw [smul_apply, Measure.dirac_apply' _ hA, smul_eq_mul]
     by_cases hx : (x : E) ∈ A <;> simp [hx]
   · refine Disjoint.mono inter_subset_right inter_subset_right ?_
     simpa [Subtype.ext_iff] using hxy
@@ -131,7 +123,6 @@ theorem rpow_measure_le_of_testFunction {m : Measure E} [IsLocallyFiniteMeasure 
         c * ((∫⁻ x, ENNReal.ofReal (φ x) ^ p ∂μ) ^ (1 / p) +
           (∫⁻ x, ENNReal.ofReal (φ x) ^ p ∂m) ^ (1 / p))) {K : Set E} (hK : IsCompact K) :
     ν K ^ (1 / q) ≤ c * (μ K ^ (1 / p) + m K ^ (1 / p)) := by
-  have hproper : ProperSpace E := FiniteDimensional.proper ℝ E
   -- neighbourhoods of `K`
   have h1 (m : Measure E) [IsLocallyFiniteMeasure m] :
       Tendsto (fun δ ↦ m (cthickening δ K) ^ (1 / p)) (𝓝[>] 0) (𝓝 (m K ^ (1 / p))) :=

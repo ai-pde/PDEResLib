@@ -259,8 +259,7 @@ theorem HasCkBoundary.setIntegral_bilinear_weakFDeriv_field_eq
         LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (u x) (g x)) := by
     refine ((continuous_integral_apply_of_memLp hK₂).comp
       (WkpSpace.toLpCLM ℝ volume Ω p 1 F).continuous).congr fun u ↦ ?_
-    refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-    simp [K₂]
+    rfl
   have hc₃ : Continuous fun u : WkpSpace volume Ω p 1 F ↦
       ∫ x, ⟪V x, outwardNormal (Ω : Set E) x⟫ • B (trace volume Ω p F u x) (g x)
         ∂boundaryMeasure (Ω : Set E) := by
@@ -455,7 +454,6 @@ theorem HasCkBoundary.inner_trace_trace_eq_setIntegral {H : Type*} [NormedAddCom
   have hbd : ∫ x, ⟪α x, outwardNormal (Ω : Set E) x⟫ *
       ⟪trace volume Ω 2 H u x, trace volume Ω 2 H v x⟫ ∂boundaryMeasure (Ω : Set E) =
       ⟪trace volume Ω 2 H u, trace volume Ω 2 H v⟫ := by
-    rw [L2.inner_def]
     refine integral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ ?_)
     simp [hαν x hx]
   rw [h', hbd, sub_add_cancel]

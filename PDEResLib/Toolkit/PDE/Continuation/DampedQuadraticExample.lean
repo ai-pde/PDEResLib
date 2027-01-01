@@ -69,8 +69,7 @@ theorem inner_field_le (v : V) : ⟪v, field ν B v⟫ ≤ -ν * ‖v‖ ^ 2 + �
     calc ⟪v, B v v⟫ ≤ ‖v‖ * ‖B v v‖ := real_inner_le_norm _ _
       _ ≤ ‖v‖ * (‖B‖ * ‖v‖ * ‖v‖) := mul_le_mul_of_nonneg_left (B.le_opNorm₂ v v) (norm_nonneg _)
       _ = ‖B‖ * ‖v‖ ^ 3 := by ring
-  simp only [field, inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq]
-  linarith
+  simpa [field, inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq] using h
 
 /-- Below the radius the damping dominates: `2 ⟪v, −ν v + B(v, v)⟫ ≤ −ν ‖v‖²`. -/
 theorem two_mul_inner_field_le {v : V} (hv : ‖v‖ ≤ radius ν B) :
@@ -99,14 +98,11 @@ theorem norm_field_sub_le (hν : 0 ≤ ν) {r : ℝ} {v w : V} (hv : ‖v‖ ≤
     simp only [field, smul_sub, map_sub, sub_apply]
     abel
   rw [hsub]
-  calc ‖-ν • (v - w) + (B (v - w) v + B w (v - w))‖
-      ≤ ‖-ν • (v - w)‖ + (‖B (v - w) v‖ + ‖B w (v - w)‖) :=
-        (norm_add_le _ _).trans (add_le_add le_rfl (norm_add_le _ _))
-    _ ≤ ν * ‖v - w‖ + (‖B‖ * ‖v - w‖ * ‖v‖ + ‖B‖ * ‖w‖ * ‖v - w‖) := by
-        rw [norm_smul, norm_neg, Real.norm_of_nonneg hν]
-        exact add_le_add le_rfl (add_le_add (B.le_opNorm₂ _ _) (B.le_opNorm₂ _ _))
-    _ ≤ ν * ‖v - w‖ + (‖B‖ * ‖v - w‖ * r + ‖B‖ * r * ‖v - w‖) := by gcongr
-    _ = (ν + 2 * ‖B‖ * r) * ‖v - w‖ := by ring
+  refine (norm_add_le_of_le (norm_smul_le _ _) (norm_add_le_of_le
+    (B.le_of_opNorm₂_le_of_le le_rfl le_rfl hv)
+    (B.le_of_opNorm₂_le_of_le le_rfl hw le_rfl))).trans_eq ?_
+  rw [norm_neg, Real.norm_of_nonneg hν]
+  ring
 
 /-- **Uniform local existence.** There is a lifespan `h > 0` such that from every time `a` every
 datum in the ball of radius `ρ` starts a classical solution on `[a, a + h]` that stays in the
@@ -125,8 +121,7 @@ theorem exists_isClassicalSegment [CompleteSpace V] (hν : 0 < ν) {ρ : ℝ} (h
   have hPL : IsPicardLindelof (fun _ ↦ field ν B) (tmin := a) (tmax := a + h)
       ⟨a, le_rfl, by linarith⟩ (0 : V) ⟨2 * ρ, by positivity⟩ ⟨ρ, hρ.le⟩ ⟨L, hL⟩ ⟨K, hK⟩ := by
     apply IsPicardLindelof.of_time_independent
-    · intro v hv
-      exact norm_field_le hν.le (mem_closedBall_zero_iff.1 hv : ‖v‖ ≤ 2 * ρ)
+    · exact fun v hv ↦ norm_field_le hν.le (mem_closedBall_zero_iff.1 hv : ‖v‖ ≤ 2 * ρ)
     · refine LipschitzOnWith.of_dist_le_mul fun v hv w hw ↦ ?_
       rw [dist_eq_norm, dist_eq_norm]
       exact norm_field_sub_le hν.le (mem_closedBall_zero_iff.1 hv : ‖v‖ ≤ 2 * ρ)
@@ -158,8 +153,7 @@ theorem integral_le_of_isClassicalSegment {a b : ℝ} {x y : V} {u : ℝ → V}
     (hR : ∀ t ∈ Icc a b, ‖u t‖ ≤ radius ν B) :
     ∀ t ∈ Icc a b, ∫ τ in a..t, ν * ‖u τ‖ ^ 2 ≤ ‖x‖ ^ 2 - ‖u t‖ ^ 2 := by
   intro t ht
-  have hsub : Icc a t ⊆ Icc a b := Icc_subset_Icc_right ht.2
-  have hc := (continuousOn_of_isClassicalSegment hu).mono hsub
+  have hc := (continuousOn_of_isClassicalSegment hu).mono (Icc_subset_Icc_right ht.2)
   have key := intervalIntegral.integral_le_sub_of_hasDeriv_right_of_le (g := fun τ ↦ -‖u τ‖ ^ 2)
     (g' := fun τ ↦ -(2 * ⟪u τ, field ν B (u τ)⟫)) (φ := fun τ ↦ ν * ‖u τ‖ ^ 2) ht.1
     (hc.norm.fun_pow 2).fun_neg
@@ -304,7 +298,7 @@ theorem exists_global_of_norm_le_of_bootstrap [CompleteSpace V] (hν : 0 < ν)
     (fun s t hst ↦ mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hst) (by positivity))
     (by
       have hB : ‖B‖ * R ≤ ν / 2 :=
-        calc ‖B‖ * R ≤ (‖B‖ + 1) * R := by gcongr; linarith
+        calc ‖B‖ * R ≤ (‖B‖ + 1) * R := by linarith
           _ = ν / 2 := by rw [hRdef]; unfold radius; field_simp
       rw [one_mul, Real.sqrt_sq hR.le, div_mul_eq_mul_div, div_le_iff₀ hν]
       linarith)

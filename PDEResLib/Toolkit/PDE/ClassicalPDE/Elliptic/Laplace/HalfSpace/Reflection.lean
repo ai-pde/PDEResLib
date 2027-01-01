@@ -121,9 +121,7 @@ theorem inner_halfSpaceNormal (w : WithLp 2 (E × ℝ)) : ⟪halfSpaceNormal E, 
 omit [InnerProductSpace ℝ E] in
 /-- The norm of `halfSpaceNormal E` equals one. -/
 theorem norm_halfSpaceNormal : ‖halfSpaceNormal E‖ = 1 := by
-  have h : ‖halfSpaceNormal E‖ ^ 2 = 1 := by
-    rw [WithLp.prod_norm_sq_eq_of_L2]
-    simp
+  have h : ‖halfSpaceNormal E‖ ^ 2 = 1 := by simp [WithLp.prod_norm_sq_eq_of_L2]
   nlinarith [norm_nonneg (halfSpaceNormal E)]
 
 /-- The reflection `(x, z) ↦ (x, −z)` across the hyperplane `{z = 0}`, a linear isometry. -/
@@ -264,22 +262,16 @@ theorem continuousOn_oddExtSnd {Ω : Set (WithLp 2 (E × ℝ))}
     (hsymm : ∀ p ∈ Ω, reflectSnd p ∈ Ω) {u : WithLp 2 (E × ℝ) → ℝ}
     (hcont : ContinuousOn u (Ω ∩ {p | 0 ≤ p.snd})) (hzero : ∀ p ∈ Ω, p.snd = 0 → u p = 0) :
     ContinuousOn (oddExtSnd u) Ω := by
-  unfold oddExtSnd
   refine ContinuousOn.if (p := fun p : WithLp 2 (E × ℝ) ↦ 0 ≤ p.snd) ?_ ?_ ?_
   · rintro a ⟨haΩ, hafr⟩
     have ha0 : (0 : ℝ) = a.snd := frontier_le_subset_eq continuous_const continuous_snd' hafr
     simp only [hzero a haΩ ha0.symm, reflectSnd_eq_self ha0.symm, neg_zero]
-  · rw [isClosed_nonneg_snd.closure_eq]
-    exact hcont
+  · simpa [isClosed_nonneg_snd.closure_eq] using hcont
   · have h3 : closure {p : WithLp 2 (E × ℝ) | ¬ 0 ≤ p.snd} ⊆ {p | p.snd ≤ 0} :=
       closure_minimal (fun p hp ↦ (not_le.mp hp).le) (isClosed_le continuous_snd' continuous_const)
     refine (hcont.comp reflectSnd.continuous.continuousOn ?_).neg
     rintro a ⟨haΩ, hacl⟩
-    refine ⟨hsymm a haΩ, ?_⟩
-    have h4 : a.snd ≤ 0 := h3 hacl
-    change 0 ≤ (reflectSnd a).snd
-    rw [reflectSnd_snd]
-    linarith
+    exact ⟨hsymm a haΩ, by simpa using h3 hacl⟩
 
 /-- If `0 < p.snd`, then `oddExtSnd u` agrees with `u` eventually along `𝓝 p`. -/
 theorem oddExtSnd_eventuallyEq_of_pos (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E × ℝ)}
@@ -337,20 +329,9 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- The hyperplane `{z = 0}` is Lebesgue-null. -/
 theorem volume_setOf_snd_eq_zero : volume {p : WithLp 2 (E × ℝ) | p.snd = 0} = 0 := by
-  set K : Submodule ℝ (WithLp 2 (E × ℝ)) :=
-    LinearMap.ker ((WithLp.sndL 2 ℝ E ℝ : WithLp 2 (E × ℝ) →L[ℝ] ℝ) :
-      WithLp 2 (E × ℝ) →ₗ[ℝ] ℝ) with hK
-  have hset : {p : WithLp 2 (E × ℝ) | p.snd = 0} = (K : Set (WithLp 2 (E × ℝ))) := by
-    ext p
-    simp only [mem_ofPred_eq, SetLike.mem_coe, hK, LinearMap.mem_ker, ContinuousLinearMap.coe_coe,
-      WithLp.sndL_apply]
-  rw [hset]
-  apply Measure.addHaar_submodule
-  intro htop
-  have hv : halfSpaceNormal E ∈ K := by rw [htop]; exact Submodule.mem_top
-  simp only [hK, LinearMap.mem_ker, ContinuousLinearMap.coe_coe, WithLp.sndL_apply,
-    halfSpaceNormal_snd] at hv
-  exact one_ne_zero hv
+  refine Measure.addHaar_submodule volume (LinearMap.ker ((WithLp.sndL 2 ℝ E ℝ :
+    WithLp 2 (E × ℝ) →L[ℝ] ℝ) : WithLp 2 (E × ℝ) →ₗ[ℝ] ℝ)) fun htop ↦ ?_
+  simpa using LinearMap.congr_fun (LinearMap.ker_eq_top.1 htop) (halfSpaceNormal E)
 
 /-- Integrals over the open and the closed ball agree. -/
 theorem setIntegral_ball_eq_closedBall {G : Type*} [NormedAddCommGroup G] [InnerProductSpace ℝ G]
@@ -359,10 +340,8 @@ theorem setIntegral_ball_eq_closedBall {G : Type*} [NormedAddCommGroup G] [Inner
     ∫ t in ball c r, f t = ∫ t in closedBall c r, f t := by
   refine setIntegral_congr_set ?_
   rw [ae_eq_set]
-  constructor
-  · rw [Set.sdiff_eq_empty.mpr ball_subset_closedBall, measure_empty]
-  · refine measure_mono_null ?_ (Measure.addHaar_sphere volume c r)
-    rw [closedBall_sdiff_ball]
+  refine ⟨?_, measure_mono_null (by rw [closedBall_sdiff_ball]) (Measure.addHaar_sphere volume c r)⟩
+  rw [Set.sdiff_eq_empty.mpr ball_subset_closedBall, measure_empty]
 
 end Measure
 
@@ -587,7 +566,7 @@ theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero {Ω : Set 𝔼} (hΩ : 
         (hW.mem_nhds (hKW hyK)))).eq_of_nhds, hvh y (hWO (hKW hyK)), mul_zero, sub_zero]
     · simp [laplacian_eq_zero_of_notMem_tsupport hyφ, image_eq_zero_of_notMem_tsupport hyφ]
   · by_cases hyφ : y ∈ tsupport φ
-    · have h0 : 0 ≤ y.snd := 
+    · have h0 : 0 ≤ y.snd :=
         (closure_mono inter_subset_right).trans closure_upperHalfSpace.subset hy.1
       have h0' : y.snd = 0 := h0.antisymm' (not_lt.1 fun h ↦ hy.2 (by
         rw [hD.interior_eq]; exact ⟨hφs hyφ, h⟩))

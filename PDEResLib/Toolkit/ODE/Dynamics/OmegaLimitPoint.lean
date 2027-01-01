@@ -48,10 +48,8 @@ theorem omegaLimitSet_comp_add (γ : ℝ → X) (c : ℝ) :
   · rintro ⟨τ, hτ, hq⟩
     exact ⟨fun j ↦ τ j + c, tendsto_atTop_add_const_right _ c hτ, hq⟩
   · rintro ⟨τ, hτ, hq⟩
-    refine ⟨fun j ↦ τ j - c, ?_, ?_⟩
-    · have := tendsto_atTop_add_const_right _ (-c) hτ
-      simpa [sub_eq_add_neg] using this
-    · simpa [sub_add_cancel] using hq
+    refine ⟨fun j ↦ τ j - c, ?_, by simpa [sub_add_cancel] using hq⟩
+    simpa [sub_eq_add_neg] using (tendsto_atTop_add_const_right _ (-c) hτ)
 
 /-- **Confinement by a lower bound.** If `c ≤ g (γ t)` for every `t ≥ 0` and `g` is continuous,
 then `ω(γ) ⊆ {q | c ≤ g q}`. -/
@@ -96,10 +94,9 @@ theorem IsPeriodicOrbit.nonempty {F : E → E} {Γ : Set E} (h : IsPeriodicOrbit
 theorem IsPeriodicOrbit.isCompact {F : E → E} {Γ : Set E} (h : IsPeriodicOrbit F Γ) :
     IsCompact Γ := by
   obtain ⟨p, T, hT, hp, hper, -, rfl⟩ := h
-  have hcont : Continuous p := continuous_iff_continuousAt.2 fun t ↦ (hp t).continuousAt
   have hP : Function.Periodic p T := hper
   rw [← hP.image_Icc hT 0]
-  exact isCompact_Icc.image hcont
+  exact isCompact_Icc.image (continuous_iff_continuousAt.2 fun t ↦ (hp t).continuousAt)
 
 /-- A periodic orbit is closed. -/
 theorem IsPeriodicOrbit.isClosed {F : E → E} {Γ : Set E} (h : IsPeriodicOrbit F Γ) :

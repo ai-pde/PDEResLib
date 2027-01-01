@@ -99,7 +99,6 @@ theorem isLocalSupergraph_iff_orthogonal
       (LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ)).subtypeL
     have key (x : E) : φ (kerProjAlong (innerSL ℝ ν) hv x) =
         (ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x := by
-      ext1
       simp only [φ, ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply]
       rw [coe_kerProjAlong_innerSL, Submodule.orthogonalProjectionOnto_mem_subspace_eq_self]
     have hℓ (x : E) : innerSL ℝ ν x = ⟪x, ν⟫ := by rw [innerSL_apply_apply, real_inner_comm]

@@ -101,8 +101,7 @@ theorem inv_smul_mem_ball_of_mem_coneBall {c y : E} {r ρ : ℝ} (hρ : 0 < ρ)
   rw [mem_ball, dist_eq_norm]
   have e : ρ⁻¹ • y - c = ρ⁻¹ • (y - ρ • c) := by
     rw [smul_sub, smul_smul, inv_mul_cancel₀ hρ.ne', one_smul]
-  rw [e, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hρ.le), inv_mul_lt_iff₀ hρ]
-  exact hy
+  simpa [e, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hρ.le), inv_mul_lt_iff₀ hρ] using hy
 
 /-- `x + coneBall c r ρ` lies in the cone `finiteCone x c h r` for `0 < ρ < h`. -/
 theorem add_mem_finiteCone_of_mem_coneBall {c x y : E} {r ρ h : ℝ} (hρ : 0 < ρ) (hρh : ρ < h)
@@ -499,7 +498,7 @@ theorem exists_eLpNorm_restrict_le_of_dyadic_approximation {p q : ℝ≥0∞} (h
     calc _ ≤ a₀ * N + (N + ENNReal.ofReal (ρ₁ ^ s) * G) :=
           (eLpNorm_restrict_le_add_of_forall_enorm_le hA (hFm 0) hp0 hp hpq hM0).trans (by gcongr)
       _ ≤ a₀ * (N + G) + (1 * (N + G) + ENNReal.ofReal (ρ₁ ^ s) * (N + G)) := by
-          rw [one_mul]; gcongr <;> simp
+          gcongr <;> simp
       _ = _ := by ring
   have hstep (j) : eLpNorm (Fs (j + 1) - Fs j) q (ν.restrict A) ≤ (cc * (N + G)) * rr ^ j := by
     refine (eLpNorm_restrict_le_of_forall_enorm_le hA ((hFm (j + 1)).sub (hFm j)) hp0 hp hpq
@@ -602,7 +601,6 @@ private theorem coneBall_volume_factor_mul_rpow {c : E} {r : ℝ} (hr : 0 < r) {
         (r / 2) ^ finrank ℝ E * r ^ finrank ℝ E)) ^ (1 / P) * ρ ^ (s - finrank ℝ E / P)) := by
   set n := finrank ℝ E with hn
   have hm₁ : 0 < μ.real (ball (0 : E) 1) := measureReal_ball_one_pos μ
-  have hcr : 0 < ‖c‖ + r := by positivity
   have hX : (μ (coneBall c r (ρ / 2)))⁻¹ * ((μ (coneBall c r ρ))⁻¹ *
       μ (ball (0 : E) (2 * ρ * (‖c‖ + r)))) = ENNReal.ofReal ((2 * (‖c‖ + r)) ^ n /
         (μ.real (ball (0 : E) 1) * (r / 2) ^ n * r ^ n) / ρ ^ n) := by
@@ -610,7 +608,6 @@ private theorem coneBall_volume_factor_mul_rpow {c : E} {r : ℝ} (hr : 0 < r) {
       measure_ball_eq_ofReal μ 0 (by positivity : 0 < 2 * ρ * (‖c‖ + r)),
       ← ENNReal.ofReal_inv_of_pos (by positivity), ← ENNReal.ofReal_inv_of_pos (by positivity),
       ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
-    congr 1
     rw [show 2 * ρ * (‖c‖ + r) = ρ * (2 * (‖c‖ + r)) by ring,
       show ρ / 2 * r = ρ * (r / 2) by ring, mul_pow, mul_pow, mul_pow]
     simp only [← hn]
@@ -618,7 +615,6 @@ private theorem coneBall_volume_factor_mul_rpow {c : E} {r : ℝ} (hr : 0 < r) {
   rw [hX, ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity),
     ← ENNReal.ofReal_mul (by positivity), Real.div_rpow (by positivity) (by positivity),
     ← Real.rpow_natCast ρ, ← Real.rpow_mul hρ.le, Real.rpow_sub hρ, mul_one_div]
-  congr 1
   field_simp
 
 omit [μ.IsAddHaarMeasure] in
@@ -701,7 +697,7 @@ private theorem exists_eLpNorm_restrict_le_aux (c : E) {r h s : ℝ} (hr : 0 < r
       s * (p.toReal / q.toReal) := by
     have h1 : (s - finrank ℝ E / p.toReal) * (1 - p.toReal / q.toReal) + s * (p.toReal / q.toReal) =
         finrank ℝ E * (s / finrank ℝ E - 1 / p.toReal + 1 / q.toReal) := by
-      rw [div_eq_mul_one_div p.toReal q.toReal]; field_simp; ring
+      field_simp; ring
     rw [h1]
     exact mul_pos hn (by linarith)
   -- scales
@@ -709,7 +705,6 @@ private theorem exists_eLpNorm_restrict_le_aux (c : E) {r h s : ℝ} (hr : 0 < r
   have hρ (j) : ρs j ∈ Ioo 0 (h / 2) := ⟨by positivity, (mul_le_of_le_one_right (by positivity)
     (pow_le_one₀ (by norm_num) (by norm_num))).trans_lt (by linarith)⟩
   have hρh (j) : ρs j < h := by linarith [(hρ j).2]
-  have hm₁ : 0 < μ.real (ball (0 : E) 1) := measureReal_ball_one_pos μ
   set K : ℝ := ((2 * (‖c‖ + r)) ^ finrank ℝ E / (μ.real (ball (0 : E) 1) *
     (r / 2) ^ finrank ℝ E * r ^ finrank ℝ E)) ^ (1 / p.toReal)
   obtain ⟨C, hC, hmain⟩ := exists_eLpNorm_restrict_le_of_dyadic_approximation (α := E) (F := F)
@@ -726,7 +721,7 @@ private theorem exists_eLpNorm_restrict_le_aux (c : E) {r h s : ℝ} (hr : 0 < r
     (eLpNorm_mono_measure _ (Measure.restrict_mono hAU le_rfl)) (fun x hx ↦
       enorm_coneAverage_le hg.aestronglyMeasurable hr (hρ 0).1 (hBU x hx 0) (hint x hx 0) hp1 hp)
     (fun j x hx ↦ ?_) fun j ↦ ?_
-  · rw [show ρs (j + 1) = ρs j / 2 by simp only [ρs, pow_succ]; ring]
+  · rw [show ρs (j + 1) = ρs j / 2 by ring]
     exact enorm_coneAverage_half_sub_le_ofReal_mul hg hr (hρ j) (hcone x hx) hp1 hp hgU
       fun S k hS hSk ↦ htr _ (hρ j) S k hS fun z hz ↦
         ⟨x, hx, mem_insert_of_mem _ (hSk z hz).1, mem_insert_of_mem _ (hSk z hz).2⟩
@@ -777,8 +772,7 @@ theorem exists_eLpNorm_restrict_le_of_translation (c : E) {r h s : ℝ} (hr : 0 
     filter_upwards [ae_eq_comp_add_right_restrict hgg' hSkU,
       ae_restrict_of_ae_restrict_of_subset hSU hgg'] with z h₁ h₂
     rw [h₁, h₂]
-  rw [eLpNorm_congr_ae hae]
-  exact htr ρ hρ S k hS hSk
+  simpa [eLpNorm_congr_ae hae] using htr ρ hρ S k hS hSk
 
 end Dyadic
 

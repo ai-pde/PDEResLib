@@ -123,7 +123,7 @@ theorem tsum_volume_czCubes_le (hl : 0 < l) :
       ≤ ∑' Q : czCubes f l, (∫⁻ x in (Q : DyadicCube n).set, ‖f x‖ₑ) / ENNReal.ofReal l :=
         tsum_le_tsum fun Q ↦ volume_le_of_mem_czCubes hl Q.property
     _ = (∑' Q : czCubes f l, ∫⁻ x in (Q : DyadicCube n).set, ‖f x‖ₑ) / ENNReal.ofReal l := by
-        simp only [div_eq_mul_inv]; exact ENNReal.tsum_mul_right
+        exact ENNReal.tsum_mul_right
     _ = (∫⁻ x in czSet f l, ‖f x‖ₑ) / ENNReal.ofReal l := by rw [lintegral_czSet]
     _ ≤ (∫⁻ x, ‖f x‖ₑ) / ENNReal.ofReal l :=
         ENNReal.div_le_div_right (setLIntegral_le_lintegral _ _) _
@@ -156,8 +156,7 @@ theorem j_le_of_lt (hn : n ≠ 0) (hf : Integrable f) (hl : 0 < l) {Q : DyadicCu
     ENNReal.toReal_pos (lt_of_lt_of_le (lt_of_le_of_lt bot_le hQ) hQI).ne' hI
   -- `2^j > I.toReal / l` and `2^j ≥ 1`, so `l (2^j)^n ≥ l 2^j > I.toReal`
   have h2 : I.toReal / l < (2 : ℝ) ^ Q.j := by
-    have := (Int.lt_zpow_iff_log_lt one_lt_two (by positivity : 0 < I.toReal / l)).mpr hjlog
-    linarith
+    simpa using (Int.lt_zpow_iff_log_lt one_lt_two (by positivity : 0 < I.toReal / l)).mpr hjlog
   have h3 : (1 : ℝ) ≤ 2 ^ Q.j := one_le_zpow₀ (by norm_num) hj0.le
   have h4 : (2 : ℝ) ^ Q.j ≤ (2 ^ Q.j) ^ n := le_self_pow₀ h3 hn
   rw [div_lt_iff₀ hl] at h2
@@ -221,8 +220,7 @@ theorem frequently_closedBall_le (x : EuclideanSpace ℝ (Fin n)) :
     _ ≤ (vitaliConst n : ℝ≥0∞) *
           (ENNReal.ofReal (r ^ n) * volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)) := by
         gcongr
-        simp only [vitaliConst, ENNReal.coe_add, ENNReal.coe_pow, ENNReal.coe_ofNat]
-        simp
+        simp [vitaliConst, ENNReal.coe_add, ENNReal.coe_pow, ENNReal.coe_ofNat]
 
 /-- The Vitali family of closed sets comparable to balls in `ℝⁿ`. -/
 def vitaliFamily (n : ℕ) : VitaliFamily (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
@@ -239,7 +237,6 @@ theorem mem_vitaliFamily_setsAt_iff {x : EuclideanSpace ℝ (Fin n)}
 /-- The closed dyadic cube of generation `j` containing `x` belongs to the Vitali family at `x`. -/
 theorem closedSet_cubeAt_mem_setsAt (x : EuclideanSpace ℝ (Fin n)) (j : ℤ) :
     (DyadicCube.cubeAt j x).closedSet ∈ (vitaliFamily n).setsAt x := by
-  rw [mem_vitaliFamily_setsAt_iff]
   refine ⟨DyadicCube.isClosed_closedSet _, DyadicCube.interior_closedSet_nonempty _,
     n * 2 ^ j, DyadicCube.closedSet_subset_closedBall (DyadicCube.mem_cubeAt j x), ?_⟩
   have hj := DyadicCube.two_zpow_pos j

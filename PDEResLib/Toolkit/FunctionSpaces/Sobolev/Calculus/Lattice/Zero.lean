@@ -189,13 +189,11 @@ theorem MemWkp.tendsto_posPart_sub_const (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hμΩ
     memWkp_one_iff.2 ⟨hψ.memLp.sub (memLp_const c), _, hW c, hψ.memLp_weakFDeriv le_rfl⟩
   have h0 : Tendsto (fun n ↦ eLpNorm (fun x ↦ (ψ x - a n) - (ψ x - b)) p (μ.restrict Ω))
       atTop (𝓝 0) := by
-    have hlim := ENNReal.Tendsto.const_mul (a := (μ.restrict Ω) univ ^ p.toReal⁻¹)
-      (ENNReal.tendsto_ofReal (tendsto_iff_norm_sub_tendsto_zero.1 ha))
-      (.inr (ENNReal.rpow_ne_top_of_nonneg (by positivity) (measure_ne_top _ _)))
-    rw [ENNReal.ofReal_zero, mul_zero] at hlim
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
-      fun n ↦ eLpNorm_le_of_ae_bound ((hc _).sub (hc b)).aestronglyMeasurable
-        (ae_of_all _ fun x ↦ ?_)
+    refine tendsto_zero_of_le_const_mul
+      (ENNReal.rpow_ne_top_of_nonneg (by positivity) (measure_ne_top (μ.restrict Ω) univ))
+      (ENNReal.ofReal_zero ▸ ENNReal.tendsto_ofReal (tendsto_iff_norm_sub_tendsto_zero.1 ha))
+      (.of_forall fun n ↦ eLpNorm_le_of_ae_bound ((hc _).sub (hc b)).aestronglyMeasurable
+        (ae_of_all _ fun x ↦ ?_))
     rw [sub_sub_sub_cancel_left, norm_sub_rev]
   have h1 (n : ℕ) : eLpNorm (fun x ↦ weakFDeriv μ Ω (fun y ↦ ψ y - a n) x -
       weakFDeriv μ Ω (fun y ↦ ψ y - b) x) p (μ.restrict Ω) = 0 := by

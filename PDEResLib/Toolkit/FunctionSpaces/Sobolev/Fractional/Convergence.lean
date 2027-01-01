@@ -52,23 +52,18 @@ noncomputable section
 
 namespace PDEResLib
 
-/-- For `0 ≤ s ≤ t` with `⌊s⌋₊ = ⌊t⌋₊`, `Int.fract s ≤ Int.fract t`. -/
-private theorem fract_le_fract {s t : ℝ} (hs : 0 ≤ s) (hfl : ⌊s⌋₊ = ⌊t⌋₊) (hst : s ≤ t) :
-    Int.fract s ≤ Int.fract t := by
-  have ht : 0 ≤ t := hs.trans hst
-  have h : (⌊s⌋ : ℝ) = ⌊t⌋ := by
-    rw [← natCast_floor_eq_intCast_floor hs, ← natCast_floor_eq_intCast_floor ht, hfl]
-  rw [← Int.self_sub_floor, ← Int.self_sub_floor, h]
-  linarith
-
 /-- For `0 ≤ s < t` with `⌊s⌋₊ = ⌊t⌋₊`, `Int.fract s < Int.fract t`. -/
 private theorem fract_lt_fract {s t : ℝ} (hs : 0 ≤ s) (hfl : ⌊s⌋₊ = ⌊t⌋₊) (hst : s < t) :
     Int.fract s < Int.fract t := by
-  have ht : 0 ≤ t := hs.trans hst.le
   have h : (⌊s⌋ : ℝ) = ⌊t⌋ := by
-    rw [← natCast_floor_eq_intCast_floor hs, ← natCast_floor_eq_intCast_floor ht, hfl]
+    rw [← natCast_floor_eq_intCast_floor hs, hfl, natCast_floor_eq_intCast_floor (hs.trans hst.le)]
   rw [← Int.self_sub_floor, ← Int.self_sub_floor, h]
   linarith
+
+/-- For `0 ≤ s ≤ t` with `⌊s⌋₊ = ⌊t⌋₊`, `Int.fract s ≤ Int.fract t`. -/
+private theorem fract_le_fract {s t : ℝ} (hs : 0 ≤ s) (hfl : ⌊s⌋₊ = ⌊t⌋₊) (hst : s ≤ t) :
+    Int.fract s ≤ Int.fract t :=
+  hst.eq_or_lt.elim (fun h ↦ by rw [h]) fun h ↦ (fract_lt_fract hs hfl h).le
 
 /-! ### Inclusions between fractional spaces -/
 
@@ -155,8 +150,7 @@ theorem tendsto_fracDiffENorm_derivLp_sub [SFinite μ] (hp : p ≠ ⊤) (hΩ : �
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm'] at hD
   have e : ∀ i, fracDiffENorm μ Ω p σ ((u i - v).derivLp k le_rfl) =
       fracDiffENorm μ Ω p σ (⇑((u i).derivLp k le_rfl) - ⇑(v.derivLp k le_rfl)) := fun i ↦ by
-    rw [derivLp_sub]
-    exact fracDiffENorm_congr_ae (Lp.coeFn_sub _ _)
+    simpa [derivLp_sub] using fracDiffENorm_congr_ae (Lp.coeFn_sub _ _)
   simp_rw [e]
   refine tendsto_fracDiffENorm_of_tendsto_eLpNorm' hp1 hp hΩ hσ hσσ'
     (fun i ↦ (Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))
@@ -197,12 +191,10 @@ theorem tendsto_of_tendsto_toWkpSpace (hp : p ≠ ⊤) (hΩ : μ Ω ≠ ⊤) (h�
   rw [tendsto_iff]
   refine ⟨hu, ?_⟩
   by_cases hσ : Int.fract s = 0
-  · simp only [fracDiffQuotLp_of_fract_eq_zero hσ]
-    exact tendsto_const_nhds
+  · simpa [fracDiffQuotLp_of_fract_eq_zero hσ] using tendsto_const_nhds
   rw [tendsto_iff_norm_sub_tendsto_zero]
   have h := WkpSpace.tendsto_fracDiffENorm_derivLp_sub hp hΩ (Int.fract_nonneg s) hσ' hu hS hbd
   have h' := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h
-  rw [ENNReal.toReal_zero] at h'
   refine h'.congr fun i ↦ ?_
   rw [Function.comp_apply, ← fracDiffQuotLp_sub, ← toReal_eNorm, enorm_fracDiffQuotLp hσ,
     ← toWkpSpace_sub]
@@ -242,27 +234,8 @@ spaces. -/
 private def inclusionₗ (h : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t f → MemWsp μ Ω q s f) :
     WspSpace μ Ω p t F →ₗ[ℝ] WspSpace μ Ω q s F where
   toFun u := ofMemWsp (h u.memWsp)
-  map_add' u v := by
-    refine ext (Lp.ext ?_)
-    have e1 := coeFn_ofMemWsp (h (u + v).memWsp)
-    have e2 := coeFn_ofMemWsp (h u.memWsp)
-    have e3 := coeFn_ofMemWsp (h v.memWsp)
-    have e4 := Lp.coeFn_add (ofMemWsp (h u.memWsp)).toLp (ofMemWsp (h v.memWsp)).toLp
-    have e5 := Lp.coeFn_add u.toLp v.toLp
-    filter_upwards [e1, e2, e3, e4, e5] with x h1 h2 h3 h4 h5
-    refine h1.trans (h5.trans ?_)
-    rw [Pi.add_apply, ← h2, ← h3, ← Pi.add_apply]
-    exact h4.symm
-  map_smul' c u := by
-    refine ext (Lp.ext ?_)
-    have e1 := coeFn_ofMemWsp (h (c • u).memWsp)
-    have e2 := coeFn_ofMemWsp (h u.memWsp)
-    have e3 := Lp.coeFn_smul c (ofMemWsp (h u.memWsp)).toLp
-    have e4 := Lp.coeFn_smul c u.toLp
-    filter_upwards [e1, e2, e3, e4] with x h1 h2 h3 h4
-    refine h1.trans (h4.trans ?_)
-    rw [Pi.smul_apply, ← h2, ← Pi.smul_apply]
-    exact h3.symm
+  map_add' u v := ofMemWsp_eq_add _ _ _ (Lp.coeFn_add u.toLp v.toLp)
+  map_smul' c u := ofMemWsp_eq_smul _ _ (Lp.coeFn_smul c u.toLp)
 
 variable [IsLocallyFiniteMeasure μ]
 
@@ -277,30 +250,21 @@ def inclusion (hΩ : μ Ω ≠ ⊤) (hqp : q ≤ p)
   toLinearMap := inclusionₗ h
   cont := by
     refine (inclusionₗ h).continuous_of_seq_closed_graph fun u x y hux huy ↦ ?_
-    have hexp : 0 ≤ 1 / q.toReal - 1 / p.toReal := by
-      rcases eq_or_ne p ⊤ with rfl | hp
-      · simp
-      have hq : q ≠ ⊤ := ne_top_of_le_ne_top hp hqp
-      have hq0 : 0 < q.toReal :=
-        ENNReal.toReal_pos (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ q)).ne' hq
-      exact sub_nonneg.2 (one_div_le_one_div_of_le hq0 (ENNReal.toReal_mono hp hqp))
     have hC : μ.restrict Ω Set.univ ^ (1 / q.toReal - 1 / p.toReal) ≠ ⊤ := by
       rw [Measure.restrict_apply_univ]
-      exact ENNReal.rpow_ne_top_of_nonneg hexp hΩ
+      exact ENNReal.rpow_ne_top_of_nonneg (sub_nonneg.2 (one_div_toReal_le_one_div_toReal
+        (one_pos.trans_le Fact.out).ne' hqp)) hΩ
     refine ext (tendsto_nhds_unique (((toLpCLM ℝ μ Ω q s F).continuous.tendsto y).comp huy) ?_)
     have hp0 : Tendsto (fun n ↦ eLpNorm (⇑(u n).toLp - ⇑x.toLp) p (μ.restrict Ω)) atTop
         (𝓝 0) :=
       (Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 (((toLpCLM ℝ μ Ω p t F).continuous.tendsto x).comp
         hux)
     rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
-    have hlim := ENNReal.Tendsto.mul_const hp0 (Or.inr hC)
-    rw [zero_mul] at hlim
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
-      fun n ↦ ?_
+    refine tendsto_zero_of_le_const_mul hC hp0 (.of_forall fun n ↦ ?_)
     have he : ⇑(inclusionₗ h (u n)).toLp - ⇑(inclusionₗ h x).toLp =ᵐ[μ.restrict Ω]
         ⇑(u n).toLp - ⇑x.toLp :=
       (coeFn_ofMemWsp (h (u n).memWsp)).sub (coeFn_ofMemWsp (h x.memWsp))
-    rw [Function.comp_apply, Function.comp_apply, toLpCLM_apply, eLpNorm_congr_ae he]
+    rw [Function.comp_apply, Function.comp_apply, toLpCLM_apply, eLpNorm_congr_ae he, mul_comm]
     exact eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp
       ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))
 

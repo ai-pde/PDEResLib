@@ -191,8 +191,7 @@ theorem integral_norm_mul_norm_le {Y : Type*} [NormedAddCommGroup Y] {q : ℝ≥
         integral_congr_ae (Eventually.of_forall fun t ↦ (Real.norm_of_nonneg (by positivity)).symm)
     _ = (∫⁻ t, ‖‖f t‖ * ‖g t‖‖ₑ ∂μ).toReal := integral_norm_eq_lintegral_eNorm hm
     _ ≤ _ := by
-      rw [← ENNReal.toReal_mul]
-      exact ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top) h
+      simpa using ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top) h
 
 omit [NullSingletonClass μ] in
 /-- **Convergence of a pairing**, `p, q` conjugate: if `g ∈ Lᵖ`, `Fₙ → 0` a.e., `‖Fₙ‖_{L^q} ≤ M`,
@@ -215,9 +214,7 @@ theorem tendsto_integral_norm_mul_norm {Y : Type*} [NormedAddCommGroup Y] {q : �
       (fun t ↦ M * ‖g t‖) (fun n ↦
         (hF n).aestronglyMeasurable.norm.mul hg.aestronglyMeasurable.norm)
       ((memLp_one_iff_integrable.1 hg).norm.const_mul M)
-      (fun n ↦ (hb n).mono fun t ht ↦ by
-        rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _))]
-        exact mul_le_mul_of_nonneg_right ht (norm_nonneg _))
+      (fun n ↦ (hb n).mono fun t ht ↦ by simpa using mul_le_mul_of_nonneg_right ht (norm_nonneg _))
       (hFae.mono fun t ht ↦ by simpa using ht.norm.mul_const ‖g t‖)
   · refine squeeze_zero (fun n ↦ integral_nonneg fun t ↦ by positivity)
       (fun n ↦ integral_norm_mul_norm_le (hF n) hg) ?_
@@ -272,11 +269,10 @@ theorem hasWeakLineDeriv_iff_forall_apply {f g : ℝ → StrongDual ℝ V} :
     h.continuousLinearMap_comp (ContinuousLinearMap.apply ℝ ℝ v)⟩, fun ⟨hf, hg, h⟩ ↦ ?_⟩
   rw [hasWeakLineDeriv_iff_integral]
   refine ⟨hf, hg, fun φ ↦ ContinuousLinearMap.ext fun v ↦ ?_⟩
-  have hv := (hasWeakLineDeriv_iff_integral.1 (h v)).2.2 φ
   rw [neg_apply,
     ContinuousLinearMap.integral_apply (integrable_fderiv_testFunction_smul φ 1 hf),
     ContinuousLinearMap.integral_apply (TestFunction.integrable_smul φ hg)]
-  simpa using hv
+  simpa using ((hasWeakLineDeriv_iff_integral.1 (h v)).2.2 φ)
 
 end Dual
 
@@ -298,8 +294,7 @@ theorem memWkp_one_iff_hasWeakLineDeriv :
     (ContinuousLinearMap.toSpanSingletonCLE : X ≃L[ℝ] ℝ →L[ℝ] X).toContinuousLinearMap
   refine ⟨fun t ↦ L (w t), ?_, L.comp_memLp' hp⟩
   rw [hasWeakFDeriv_iff_basis (Module.Basis.singleton Unit ℝ)]
-  refine ⟨hw.1, L.locallyIntegrableOn_comp hw.2.1, fun _ ↦ ?_⟩
-  simpa [L] using hw
+  exact ⟨hw.1, L.locallyIntegrableOn_comp hw.2.1, fun _ ↦ by simpa [L] using hw⟩
 
 /-- For `u ∈ W^{k,p}(Ω; X)`, `k ≥ 1`, `t ↦ weakFDeriv volume Ω u t 1` is a weak derivative of `u`
 along `1`. -/
@@ -330,7 +325,6 @@ variable [Fact (1 ≤ p)]
 /-- `‖u‖_{Lᵖ(a, b)} ≤ ‖u‖_{W^{k,p}(a, b)}`. -/
 theorem toReal_eLpNorm_le_norm (u : W^{k,p}(a, b; X)) :
     (eLpNorm u p (volume.restrict (Ioo a b))).toReal ≤ ‖u‖ := by
-  rw [WkpSpace.coeFn_def]
   exact WkpSpace.norm_toLp_le u
 
 /-- `‖u'‖_{Lᵖ(a, b)} ≤ ‖u‖_{W^{k,p}(a, b)}` for the weak derivative
@@ -406,9 +400,8 @@ theorem congr_ae (h : G.MemW a b p q u₁ w₁) (hu : u₁ =ᵐ[volume.restrict 
 /-- The time-Sobolev derivative of a sum is the sum of the derivatives in the Gelfand triple. -/
 theorem add (h₁ : G.MemW a b p q u₁ w₁) (h₂ : G.MemW a b p q u₂ w₂) :
     G.MemW a b p q (u₁ + u₂) (w₁ + w₂) := by
-  refine ⟨h₁.1.add h₂.1, MemLp.add (ε := StrongDual ℝ V) h₁.2.1 h₂.2.1,
-    (h₁.2.2.add h₂.2.2).congr_ae (Eventually.of_forall fun t ↦ ?_) EventuallyEq.rfl⟩
-  simp
+  exact ⟨h₁.1.add h₂.1, MemLp.add (ε := StrongDual ℝ V) h₁.2.1 h₂.2.1,
+    (h₁.2.2.add h₂.2.2).congr_ae (Eventually.of_forall fun t ↦ by simp) EventuallyEq.rfl⟩
 
 /-- Negating both a time-Sobolev function and its weak derivative preserves the time-Sobolev
 relation. -/

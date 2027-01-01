@@ -88,21 +88,13 @@ lemma exp_neg_norm_sq_eq_smul {n : ℕ} {α t : ℝ} (x : E n) (hα : 0 < α) (h
 lemma integral_exp_neg_norm_sq_smul {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     ∫ x : E n, Real.exp (-‖x‖^2 / (4 * α * t)) =
       (Real.sqrt (4 * α * t))^n * ∫ u : E n, Real.exp (-‖u‖^2) := by
-  have h_eq : (fun x : E n ↦ Real.exp (-‖x‖^2 / (4 * α * t))) = fun x ↦
-      Real.exp (-‖(Real.sqrt (4 * α * t))⁻¹ • x‖^2) := funext fun x ↦
-      exp_neg_norm_sq_eq_smul x hα ht
-  rw [h_eq]
-  have h_meas := MeasureTheory.Measure.integral_comp_smul (volume : Measure (E n)) (fun u : E n ↦
-      Real.exp (-‖u‖^2)) (Real.sqrt (4 * α * t))⁻¹
-  change ∫ x : E n, Real.exp (-‖(Real.sqrt (4 * α * t))⁻¹ • x‖^2) = _ at h_meas
-  rw [h_meas, finrank_euclideanSpace_fin]
-  have h_pos : 0 < Real.sqrt (4 * α * t) := by positivity
-  simp only [smul_eq_mul, abs_pow, abs_of_pos h_pos, inv_pow, inv_inv]
+  simp_rw [exp_neg_norm_sq_eq_smul _ hα ht]
+  rw [Measure.integral_comp_smul volume fun u : E n ↦ Real.exp (-‖u‖ ^ 2),
+    finrank_euclideanSpace_fin, inv_pow, inv_inv, abs_of_pos (by positivity), smul_eq_mul]
 
 /-- The product of one-dimensional Gaussians is integrable. -/
 lemma integrable_pi_gaussian (m : ℕ) :
     Integrable (fun u : Fin m → ℝ ↦ ∏ i : Fin m, Real.exp (-(u i)^2)) := by
-  rw [MeasureTheory.volume_pi]
   exact MeasureTheory.Integrable.fintype_prod_dep
     (f := fun (_ : Fin m) (x : ℝ) ↦ Real.exp (-x ^ 2)) (fun _ ↦ integrable_exp_neg_sq)
 
@@ -116,26 +108,11 @@ lemma integrable_prod_gaussian (m : ℕ) :
 lemma integral_fin_succ_pi_gaussian (m : ℕ) :
     ∫ u : Fin (m + 1) → ℝ, Real.exp (-(u 0)^2) * ∏ i : Fin m, Real.exp (-(u (Fin.succ i))^2) =
     (∫ x : ℝ, Real.exp (-x^2)) * ∫ v : Fin m → ℝ, (∏ i : Fin m, Real.exp (-(v i)^2)) := by
-  let h_equiv : (Fin (m + 1) → ℝ) ≃ᵐ ℝ × (Fin m → ℝ) := MeasurableEquiv.piFinSuccAbove
-      (fun _ : Fin (m + 1) ↦ ℝ) 0
-  have h_vol_pres : MeasurePreserving h_equiv volume
-      ((volume : Measure ℝ).prod (volume : Measure (Fin m → ℝ))) := by
-    rw [← MeasureTheory.Measure.volume_eq_prod]
-    exact MeasureTheory.volume_preserving_piFinSuccAbove (fun _ : Fin (m + 1) ↦ ℝ) 0
-  have h_integral_map : ∫ u : Fin (m + 1) → ℝ, Real.exp (-(u 0)^2) * ∏ i : Fin m,
-      Real.exp (-(u (Fin.succ i))^2) = ∫ p : ℝ × (Fin m → ℝ), Real.exp (-(p.1)^2) * ∏ i : Fin m,
-      Real.exp (-(p.2 i)^2) ∂((volume : Measure ℝ).prod (volume : Measure (Fin m → ℝ))) :=
-    MeasurePreserving.integral_comp h_vol_pres h_equiv.measurableEmbedding (fun p ↦
-        Real.exp (-(p.1)^2) * ∏ i : Fin m, Real.exp (-(p.2 i)^2))
-  have h_fubini : ∫ p : ℝ × (Fin m → ℝ), Real.exp (-(p.1)^2) * ∏ i : Fin m,
-      Real.exp (-(p.2 i)^2) ∂((volume : Measure ℝ).prod (volume : Measure (Fin m → ℝ))) = ∫ x : ℝ,
-      ∫ v : Fin m → ℝ, Real.exp (-x^2) * ∏ i : Fin m, Real.exp (-(v i)^2) := by
-    exact Eq.symm (integral_integral (integrable_prod_gaussian m))
-  have h_inner : (fun x : ℝ ↦ ∫ v : Fin m → ℝ, Real.exp (-x^2) * ∏ i : Fin m, Real.exp (-(v i)^2))
-      = fun x : ℝ ↦ Real.exp (-x^2) * ∫ v : Fin m → ℝ, ∏ i : Fin m, Real.exp (-(v i)^2) := by
-    ext x
-    rw [integral_const_mul]
-  rw [h_integral_map, h_fubini, h_inner, integral_mul_const]
+  have h (n : ℕ) : ∫ v : Fin n → ℝ, ∏ i, Real.exp (-(v i) ^ 2) =
+      (∫ x : ℝ, Real.exp (-x ^ 2)) ^ n :=
+    (integral_fin_nat_prod_volume_eq_prod fun _ x ↦ Real.exp (-x ^ 2)).trans (Fin.prod_const n _)
+  rw [h m, ← pow_succ', ← h (m + 1)]
+  simp_rw [Fin.prod_univ_succ]
 
 /-- The Gaussian integral is the product of the one-dimensional integrals. -/
 lemma integral_fin_pi_gaussian (n : ℕ) :
@@ -213,7 +190,6 @@ lemma hasDerivAt_heatKernelND_t {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht
          Real.exp (-‖x‖^2 / (4 * α * t))
        + (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
          ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2 / (4 * α * t))) t := by
-  unfold heatKernelND
   have h4 : HasDerivAt (fun τ : ℝ ↦ 4 * Real.pi * α * τ) (4 * Real.pi * α) t := by
     simpa using (hasDerivAt_id t).const_mul (4 * Real.pi * α)
   have h1 := (@deriv_sqrt_inv_pow_n (4 * Real.pi * α * t) n (by positivity)).comp t h4
@@ -231,7 +207,6 @@ lemma hasFDerivAt_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (ht : t ≠ 0)
     HasFDerivAt (fun x' ↦ heatKernelND α x' t)
       ((-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t)) *
         (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • (innerSL ℝ x)) x := by
-  unfold heatKernelND
   apply HasFDerivAt.congr_fderiv ((hasFDerivAt_exp_neg_norm_sq x ht hα).const_mul
       (1 / (Real.sqrt (4 * Real.pi * α * t))^n))
   ext v
@@ -263,7 +238,6 @@ lemma gradient_heatKernelND_x {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t)
   unfold gradient
   rw [(hasFDerivAt_heatKernelND_x ht.ne' hα.ne').fderiv]
   have h_isom : (toDual ℝ (E n)).symm (innerSL ℝ x') = x' := by
-    change (toDual ℝ (E n)).symm (toDual ℝ (E n) x') = x'
     exact LinearIsometryEquiv.symm_apply_apply (toDual ℝ (E n)) x'
   rw [map_smul, h_isom]
 
@@ -290,7 +264,6 @@ lemma laplacian_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (
 theorem heatKernelND_solves_heat_eq {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht : 0 < t) :
     deriv (fun τ ↦ heatKernelND α x τ) t = α * Δ (fun x' ↦ heatKernelND α x' t) x := by
   rw [deriv_heatKernelND_t hα ht, laplacian_heatKernelND_x hα ht]
-  ring_nf
   field_simp
 
 end Heat

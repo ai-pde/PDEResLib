@@ -210,7 +210,6 @@ theorem exists_measurable_index {N : ℕ} (A : Fin N → Set α) (hA : ∀ i, Me
     by_cases hk : N ≤ k
     · simp [P, hk]
     · have h : {x | P x k} = A ⟨k, not_le.1 hk⟩ := by
-        ext x
         simp [P, hk, not_le.1 hk]
       rw [h]
       exact hA _
@@ -248,7 +247,6 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
   have hσq : 0 < σ * p.toReal := by positivity
   obtain ⟨R₀, ρ₀, hρ₀, hsh⟩ := hΩ
   set R := max R₀ 0
-  have hR : 0 ≤ R := le_max_right _ _
   have : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩb.measure_lt_top.ne
   have hm0 : μ (closedBall (0 : E) 1) ≠ 0 := (measure_closedBall_pos μ 0 one_pos).ne'
   refine totallyBounded_of_forall_exists_dist_lt fun ε hε ↦ ?_
@@ -296,8 +294,7 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
       (measure_closedBall_pos μ _ hρ).ne' measure_closedBall_lt_top.ne
       ((Lp.memLp u).integrableOn_of_subset hp1 (hysΩ i) measure_closedBall_lt_top.ne)
       hp1 hp).trans ?_)
-    rw [Measure.addHaar_closedBall_center]
-    exact mul_le_mul' le_rfl hf
+    simpa [Measure.addHaar_closedBall_center] using mul_le_mul' le_rfl hf
   -- the distance from `u` to its step function
   have happ := eLpNorm_sub_rpow_le_fracDiffENorm (μ := μ) hp1 hp hΩm hσ.le (Lp.memLp u)
     (hmem a).aestronglyMeasurable (by positivity : 0 ≤ R + 1) hρ fun x hx ↦ by
@@ -421,6 +418,29 @@ theorem MemWkp.exists_subseq_tendsto_of_totallyBounded {P : (E → F) → Prop}
   filter_upwards [MemLp.coeFn_toLp ((hf (φ n)).memLp_weakIteratedFDeriv hj)] with x hx
   simp [a, Function.comp_apply, hx]
 
+/-- **Subsequences under a bound of the top-order seminorm**: if for every `j ≤ k` the
+`Lᵖ(Ω)`-classes of the `D^j f`, `f ∈ W^{k,p}(Ω; F)` with `‖D^i f‖_{Lᵖ(Ω)} ≤ M` for `i ≤ k` and
+`[D^k f]_{W^{σ,p}(Ω)} ≤ M`, form a totally bounded set, then a sequence of such functions has a
+subsequence along which every `D^j fₙ`, `j ≤ k`, converges in `Lᵖ(Ω)`. -/
+theorem MemWkp.exists_subseq_tendsto_of_fracDiffENorm_le_of_totallyBounded {M : ℝ}
+    (hT : ∀ j ≤ k, TotallyBounded {u : Lp (E [×j]→L[ℝ] F) p (μ.restrict Ω) |
+      ∃ f : E → F, MemWkp μ Ω p k f ∧
+      (∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i f) p (μ.restrict Ω) ≤ ENNReal.ofReal M) ∧
+      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M ∧
+      u =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f})
+    {f : ℕ → E → F} (hf : ∀ n, MemWkp μ Ω p k (f n))
+    (hfM : ∀ n, ∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i (f n)) p (μ.restrict Ω) ≤
+      ENNReal.ofReal M)
+    (hsM : ∀ n, fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k (f n)) ≤ ENNReal.ofReal M) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ j ≤ k, ∃ g : E → E [×j]→L[ℝ] F,
+      MemLp g p (μ.restrict Ω) ∧
+      Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ Ω j (f (φ n)) - g) p (μ.restrict Ω))
+        atTop (𝓝 0) :=
+  exists_subseq_tendsto_of_totallyBounded (P := fun f ↦
+    (∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i f) p (μ.restrict Ω) ≤ ENNReal.ofReal M) ∧
+      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M) (fun j hj ↦
+    (hT j hj).subset fun _ ⟨f, hf, hP, hu⟩ ↦ ⟨f, hf, hP.1, hP.2, hu⟩) hf fun n ↦ ⟨hfM n, hsM n⟩
+
 end HigherOrderGeneric
 
 /-! ### Higher order on bounded convex open sets -/
@@ -464,11 +484,8 @@ theorem MemWkp.exists_subseq_tendsto_of_fracDiffENorm_le_of_convex (hp : p ≠ �
       MemLp g p (μ.restrict Ω) ∧
       Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ Ω j (f (φ n)) - g) p (μ.restrict Ω))
         atTop (𝓝 0) :=
-  MemWkp.exists_subseq_tendsto_of_totallyBounded (P := fun f ↦
-    (∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i f) p (μ.restrict Ω) ≤ ENNReal.ofReal M) ∧
-      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M) (fun _ hj ↦
-    (totallyBounded_setOf_weakIteratedFDeriv_of_convex hp hΩc hΩb hσ M hj).subset
-      fun _ ⟨f, hf, hP, hu⟩ ↦ ⟨f, hf, hP.1, hP.2, hu⟩) hf fun n ↦ ⟨hfM n, hsM n⟩
+  exists_subseq_tendsto_of_fracDiffENorm_le_of_totallyBounded
+    (fun _ hj ↦ totallyBounded_setOf_weakIteratedFDeriv_of_convex hp hΩc hΩb hσ M hj) hf hfM hsM
 
 end HigherOrder
 

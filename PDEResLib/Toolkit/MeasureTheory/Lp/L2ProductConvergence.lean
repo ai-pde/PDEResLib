@@ -99,8 +99,7 @@ theorem tendsto_integral_sq {ι : Type*} {l : Filter ι} {f : ι → α → ℝ}
     (hf : ∀ n, MemLp (f n) 2 μ) (hf₀ : MemLp f₀ 2 μ)
     (hL : Tendsto (fun n ↦ eLpNorm (f n - f₀) 2 μ) l (𝓝 0)) :
     Tendsto (fun n ↦ ∫ x, f n x ^ 2 ∂μ) l (𝓝 (∫ x, f₀ x ^ 2 ∂μ)) := by
-  have := tendsto_integral_norm_sq hf hf₀ hL
-  simpa [Real.norm_eq_abs, sq_abs] using this
+  simpa using tendsto_integral_norm_sq hf hf₀ hL
 
 /-- **Hölder (`p = q = 2`)**: `∫ |a||b| ≤ ‖a‖_{L²} ‖b‖_{L²}` for real `a, b ∈ L²(μ)`. -/
 theorem integral_abs_mul_le {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b 2 μ) :
@@ -114,15 +113,13 @@ theorem integral_abs_mul_le {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b
     have := eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) ha.aestronglyMeasurable
       hb.aestronglyMeasurable
     exact this
-  rw [← ENNReal.toReal_mul]
-  exact ENNReal.toReal_mono (ENNReal.mul_ne_top ha.eLpNorm_ne_top hb.eLpNorm_ne_top) h2
+  simpa using ENNReal.toReal_mono (ENNReal.mul_ne_top ha.eLpNorm_ne_top hb.eLpNorm_ne_top) h2
 
 /-- `|∫ a b| ≤ ‖a‖_{L²} ‖b‖_{L²}` for real `a, b ∈ L²(μ)`. -/
 theorem abs_integral_mul_le {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b 2 μ) :
     |∫ x, a x * b x ∂μ| ≤ (eLpNorm a 2 μ).toReal * (eLpNorm b 2 μ).toReal := by
   refine (abs_integral_le_integral_abs).trans ?_
-  simp_rw [abs_mul]
-  exact integral_abs_mul_le ha hb
+  simpa using integral_abs_mul_le ha hb
 
 /-- The product of the absolute values of two real `L²` functions is integrable. -/
 theorem integrable_abs_mul_abs {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b 2 μ) :
@@ -140,7 +137,6 @@ theorem tendsto_integral_mul {ι : Type*} {l : Filter ι} {f g : ι → α → �
     Tendsto (fun n ↦ ∫ x, f n x * g n x ∂μ) l (𝓝 (∫ x, f₀ x * g₀ x ∂μ)) := by
   have key {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b 2 μ) :
       inner ℝ (hb.toLp b) (ha.toLp a) = ∫ x, a x * b x ∂μ := by
-    rw [L2.inner_def]
     refine integral_congr_ae ?_
     filter_upwards [ha.coeFn_toLp, hb.coeFn_toLp] with x h1 h2
     simp [h1, h2]
@@ -152,10 +148,8 @@ theorem tendsto_eLpNorm_abs_sub {f : ℕ → α → ℝ} {f₀ : α → ℝ}
     (hf : ∀ n, AEStronglyMeasurable (f n) μ) (hf₀ : AEStronglyMeasurable f₀ μ)
     (hL : Tendsto (fun n ↦ eLpNorm (f n - f₀) 2 μ) atTop (𝓝 0)) :
     Tendsto (fun n ↦ eLpNorm ((fun x ↦ |f n x|) - fun x ↦ |f₀ x|) 2 μ) atTop (𝓝 0) := by
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hL (fun _ ↦ zero_le)
-    fun n ↦ ?_
+  refine tendsto_nhds_bot_mono' hL fun n ↦ ?_
   refine eLpNorm_mono ((hf n).norm.sub hf₀.norm) fun x ↦ ?_
-  simp only [Pi.sub_apply, Real.norm_eq_abs]
   exact abs_abs_sub_abs_le _ _
 
 /-- `|f| ∈ L²` for a real `f ∈ L²`. -/

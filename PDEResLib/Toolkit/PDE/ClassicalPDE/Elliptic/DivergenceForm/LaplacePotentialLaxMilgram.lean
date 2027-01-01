@@ -34,9 +34,7 @@ variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 theorem inner_Lp_toLp_eq_integral
     (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) (v : H1Zero volume Ω ℝ) :
     inner ℝ f v.val.toLp = ∫ x in Ω, f x * v.val x := by
-  rw [L2.inner_def]
-  refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-  simp only [Real.inner_apply]
+  simp only [L2.inner_def, Real.inner_apply]
 
 /-! ### The coefficients of `−Δ + α` -/
 
@@ -62,9 +60,7 @@ theorem laplacePotentialCoeffs_isBounded (α : EuclideanSpace ℝ (Fin d) → �
 theorem laplacePotentialCoeffs_isUniformlyParabolic (α : EuclideanSpace ℝ (Fin d) → ℝ)
     (hα : Measurable α) : (laplacePotentialCoeffs α hα).IsUniformlyParabolic Ω 1 := by
   refine ⟨one_pos, Eventually.of_forall fun x ξ ↦ ?_⟩
-  change 1 * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, (if i = j then (1 : ℝ) else 0) * ξ i * ξ j
-  rw [sum_delta_mul, one_mul]
-  exact le_of_eq (Finset.sum_congr rfl fun i _ ↦ sq (ξ i))
+  simp [laplacePotentialCoeffs, driftFreeCoeffs, sq]
 
 /-- The form of `−Δ + α`: `B(u,v) = ∫ Σᵢ ∂ᵢu ∂ᵢv + ∫ α u v`. -/
 theorem parabilinform_laplacePotentialCoeffs (α : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -74,10 +70,8 @@ theorem parabilinform_laplacePotentialCoeffs (α : EuclideanSpace ℝ (Fin d) �
         + ∫ x in Ω, α x * u.val x * v.val x := by
   have hI1 : Integrable (fun x ↦ ∑ i, u.val.partialDerivLp i le_rfl x *
       v.val.partialDerivLp i le_rfl x) (volume.restrict Ω) :=
-    integrable_finsetSum _ (fun i _ ↦ by
-      have h := (Lp.memLp (u.val.partialDerivLp i le_rfl)).integrable_mul
-        (Lp.memLp (v.val.partialDerivLp i le_rfl))
-      exact h.congr (ae_of_all _ fun x ↦ Pi.mul_apply _ _ x))
+    integrable_finsetSum _ fun i _ ↦ (Lp.memLp (u.val.partialDerivLp i le_rfl)).integrable_mul
+      (Lp.memLp (v.val.partialDerivLp i le_rfl))
   have hI2 : Integrable (fun x ↦ α x * u.val x * v.val x) (volume.restrict Ω) :=
     coeff_integrable α hα.aestronglyMeasurable hM _ _ (Lp.memLp u.val.toLp) (Lp.memLp v.val.toLp)
   rw [laplacePotentialCoeffs, parabilinform_driftFreeCoeffs, ← integral_add hI1 hI2]
@@ -97,8 +91,7 @@ theorem bilinCLM_laplacePotential_isCoercive
   refine bilinCLM_isCoercive_of_potential_ge _ _ (laplacePotentialCoeffs_isDriftFree α hα)
     (laplacePotentialCoeffs_isUniformlyParabolic α hα) hCp.le hPoincare (lam := 0) le_rfl
     (by rw [zero_mul]; exact one_pos) (Eventually.of_forall fun x ↦ ?_)
-  change -(0 : ℝ) ≤ α x
-  rw [neg_zero]; exact hα_nn x
+  exact hα_nn x
 
 /-- **Existence and uniqueness for `−Δu + α u = F`, `u = 0` on `∂Ω`** (`α` measurable, bounded,
 `≥ 0`, `Ω` bounded, `F ∈ H⁻¹(Ω)`), in the weak form
@@ -147,9 +140,7 @@ theorem integral_indicator_closure_mul (α f : EuclideanSpace ℝ (Fin d) → �
     ∫ x in Ω, (closure (Ω : Set (EuclideanSpace ℝ (Fin d)))).indicator α x * f x
       = ∫ x in Ω, α x * f x := by
   refine integral_congr_ae ?_
-  have hae : ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))), x ∈ Ω :=
-    ae_restrict_mem Ω.isOpen.measurableSet
-  filter_upwards [hae] with x hx
+  filter_upwards [ae_restrict_mem Ω.isOpen.measurableSet] with x hx
   rw [Set.indicator_of_mem (subset_closure hx)]
 
 /-- **Existence and uniqueness for `−Δu + α u = F`** with `α` continuous and `≥ 0` on
@@ -172,8 +163,7 @@ theorem existsUnique_laplacePotential_of_continuousOn
   have h1 : ∀ x, (closure (Ω : Set (EuclideanSpace ℝ (Fin d)))).indicator α x * u.val x * v.val x
       = (closure (Ω : Set (EuclideanSpace ℝ (Fin d)))).indicator α x * (u.val x * v.val x) :=
     fun x ↦ mul_assoc _ _ _
-  have h2 : ∀ x, α x * u.val x * v.val x = α x * (u.val x * v.val x) := fun x ↦ mul_assoc _ _ _
-  simp_rw [h1, h2]
+  simp_rw [h1, fun x ↦ mul_assoc _ _ _]
   rw [integral_indicator_closure_mul]
 
 /-- **The Dirichlet Poisson problem** `−Δu = F`, `u = 0` on `∂Ω` (`Ω` bounded, `F ∈ H⁻¹(Ω)`):

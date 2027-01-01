@@ -57,25 +57,16 @@ theorem squareFunction_le_tsum_enorm (ψ : 𝓢(V, ℂ)) (f : V → ℂ) (x : V)
 theorem squareFunction_le_add (ψ : 𝓢(V, ℂ)) {f g b : V → ℂ} (hfgb : ∀ x, f x = g x + b x)
     (hg : Integrable g) (hb : Integrable b) (x : V) :
     squareFunction ψ f x ≤ squareFunction ψ g x + squareFunction ψ b x := by
-  have hf : f = g + b := funext hfgb
-  subst hf
-  set a : ℤ → ℝ≥0∞ := fun k ↦ ‖proj ψ k g x‖ₑ with ha
-  set c : ℤ → ℝ≥0∞ := fun k ↦ ‖proj ψ k b x‖ₑ with hc
-  have h1 : ∀ k, ‖proj ψ k (g + b) x‖ₑ ≤ a k + c k := fun k ↦ by
-    rw [proj_add ψ k hg hb]; exact eNorm_add_le _ _
+  obtain rfl : f = g + b := funext hfgb
   have key := ENNReal.lintegral_Lp_add_le (μ := (Measure.count : Measure ℤ)) (p := 2)
-    (measurable_of_countable a).aemeasurable (measurable_of_countable c).aemeasurable one_le_two
-  simp only [lintegral_count, Pi.add_apply] at key
-  have e2 : ∀ u : ℝ≥0∞, u ^ 2 = u ^ (2 : ℝ) := fun u ↦ (ENNReal.rpow_two u).symm
-  calc squareFunction ψ (g + b) x
-      = (∑' k : ℤ, ‖proj ψ k (g + b) x‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-        rw [squareFunction]; simp only [e2]
-    _ ≤ (∑' k : ℤ, (a k + c k) ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-        gcongr with k
-        exact h1 k
-    _ ≤ (∑' k : ℤ, a k ^ (2 : ℝ)) ^ (1 / 2 : ℝ) + (∑' k : ℤ, c k ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := key
-    _ = squareFunction ψ g x + squareFunction ψ b x := by
-        simp only [squareFunction, e2, ha, hc]
+    (measurable_of_countable fun k ↦ ‖proj ψ k g x‖ₑ).aemeasurable
+    (measurable_of_countable fun k ↦ ‖proj ψ k b x‖ₑ).aemeasurable one_le_two
+  simp only [lintegral_count, Pi.add_apply, ENNReal.rpow_two] at key
+  refine le_trans ?_ key
+  rw [squareFunction]
+  gcongr with k
+  rw [proj_add ψ k hg hb]
+  exact eNorm_add_le _ _
 
 /-- `Sf` is measurable for integrable `f`. -/
 theorem measurable_squareFunction (ψ : 𝓢(V, ℂ)) {f : V → ℂ} (hf : Integrable f) :
@@ -95,10 +86,8 @@ theorem IsSmoothDecomposition.volume_lt_squareFunction_le {ψ : 𝓢(V, ℂ)}
   have hmeas : AEMeasurable (fun x ↦ squareFunction ψ f x ^ 2) volume :=
     ((measurable_squareFunction ψ hf).pow_const 2).aemeasurable
   have hsub : {x | ENNReal.ofReal l < squareFunction ψ f x} ⊆
-      {x | ENNReal.ofReal l ^ 2 ≤ squareFunction ψ f x ^ 2} := fun x hx ↦ by
-    have hx' : ENNReal.ofReal l ≤ squareFunction ψ f x := le_of_lt hx
-    change ENNReal.ofReal l ^ 2 ≤ squareFunction ψ f x ^ 2
-    gcongr
+      {x | ENNReal.ofReal l ^ 2 ≤ squareFunction ψ f x ^ 2} := fun x hx ↦
+    pow_le_pow_left₀ (a := ENNReal.ofReal l) zero_le (le_of_lt hx) 2
   have hl0 : ENNReal.ofReal l ^ 2 ≠ 0 := pow_ne_zero 2 (ENNReal.ofReal_pos.mpr hl).ne'
   have hlt : ENNReal.ofReal l ^ 2 ≠ ∞ := ENNReal.pow_ne_top ENNReal.ofReal_ne_top
   calc volume {x | ENNReal.ofReal l < squareFunction ψ f x}

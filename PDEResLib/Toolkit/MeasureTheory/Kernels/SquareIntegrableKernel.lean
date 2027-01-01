@@ -32,7 +32,6 @@ u x` equals `⟪hx.toLp (fun y ↦ k (x, y)), u⟫_ℝ`. -/
 private theorem kernelIntegral_eq_inner (k : X × Y → ℝ) (u : LY) {x : X}
     (hx : MemLp (fun y ↦ k (x, y)) 2 ν) :
     kernelIntegral ν k u x = ⟪hx.toLp (fun y ↦ k (x, y)), u⟫_ℝ := by
-  rw [kernelIntegral, L2.inner_def]
   apply integral_congr_ae
   filter_upwards [hx.coeFn_toLp] with y hy
   simp [hy, RCLike.inner_apply, mul_comm]
@@ -79,27 +78,15 @@ spaces. -/
 private def kernelIntegralLinear {k : X × Y → ℝ} (hk : MemLp k 2 (μ.prod ν)) : LY →ₗ[ℝ] LX where
   toFun u := (memLp_kernelIntegral hk u).toLp (kernelIntegral ν k u)
   map_add' u v := by
-    rw [← MemLp.toLp_add]
-    apply MemLp.toLp_congr
+    rw [← MemLp.toLp_add, MemLp.toLp_eq_toLp_iff]
     filter_upwards [TimeDependent.ae_memLp_prodMk_left (by norm_num) hk] with x hx
-    unfold kernelIntegral
-    have hu : Integrable (fun y ↦ k (x, y) * u y) ν := hx.integrable_mul (Lp.memLp u)
-    have hv : Integrable (fun y ↦ k (x, y) * v y) ν := hx.integrable_mul (Lp.memLp v)
-    simp only [Pi.add_apply]
-    rw [← integral_add hu hv]
-    apply integral_congr_ae
-    filter_upwards [Lp.coeFn_add u v] with y hy
-    rw [hy, Pi.add_apply, mul_add]
+    exact (integral_congr_ae ((Lp.coeFn_add u v).mono fun y hy ↦ (congrArg (k (x, y) * ·) hy).trans
+      (mul_add _ _ _))).trans (integral_add (hx.integrable_mul (Lp.memLp u))
+        (hx.integrable_mul (Lp.memLp v)))
   map_smul' c u := by
-    rw [RingHom.id_apply, ← MemLp.toLp_const_smul]
-    apply MemLp.toLp_congr
-    filter_upwards with x
-    unfold kernelIntegral
-    rw [Pi.smul_apply, smul_eq_mul, ← integral_const_mul]
-    apply integral_congr_ae
-    filter_upwards [Lp.coeFn_smul c u] with y hy
-    simp only [hy, Pi.smul_apply, smul_eq_mul]
-    ring
+    rw [RingHom.id_apply, ← MemLp.toLp_const_smul, MemLp.toLp_eq_toLp_iff]
+    exact ae_of_all _ fun x ↦ (integral_congr_ae ((Lp.coeFn_smul c u).mono fun y hy ↦
+      (congrArg (k (x, y) * ·) hy).trans (mul_left_comm _ _ _))).trans (integral_const_mul c _)
 
 /-- If `k` belongs to $L^2$ with respect to `μ.prod ν`, then the norm of `kernelIntegralLinear hk
 u` is bounded above by `(eLpNorm k 2 (μ.prod ν)).toReal * ‖u‖`. -/
@@ -177,7 +164,7 @@ theorem inner_squareIntegrableKernelOperator {k : X × Y → ℝ} (hk : MemLp k 
     simp [RCLike.inner_apply, mul_comm]
   rw [hv, hx, kernelIntegral, ← integral_const_mul]
   apply integral_congr_ae
-  exact Eventually.of_forall fun y ↦ by dsimp only [F]; ring
+  exact Eventually.of_forall fun y ↦ by ring
 
 omit [SFinite μ] [SFinite ν] in
 /-- A measure dominated by a finite constant times a product measure on a set of
@@ -195,7 +182,6 @@ theorem memLp_rnDeriv_of_le_smul_restrict [SigmaFinite μ] [SigmaFinite ν]
   refine (memLp_indicator_const 2 hS.nullMeasurableSet C.toReal (.inr hSt)).mono'
     hρ.ennreal_toReal.aestronglyMeasurable ?_
   filter_upwards [hbound] with x hx
-  rw [Real.norm_of_nonneg ENNReal.toReal_nonneg]
   by_cases h : x ∈ S
   · simpa [h] using ENNReal.toReal_mono hCt (by simpa [h] using hx)
   · simp_all

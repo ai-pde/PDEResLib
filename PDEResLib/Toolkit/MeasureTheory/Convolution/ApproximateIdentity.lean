@@ -168,8 +168,7 @@ theorem lintegral_enorm_comp_add_sub_le_of_lipschitzWith [μ.IsAddLeftInvariant]
       refine (hK.edist_le_mul _ _).trans_eq ?_
       rw [eDist_eq_eNorm_sub, add_sub_cancel_left]
     · simp only [T, mem_union, mem_preimage, not_or] at ht
-      rw [image_eq_zero_of_notMem_tsupport ht.1, image_eq_zero_of_notMem_tsupport ht.2]
-      simp
+      simp [image_eq_zero_of_notMem_tsupport ht.1, image_eq_zero_of_notMem_tsupport ht.2]
   calc ∫⁻ t, ‖K (t + h) - K t‖ₑ ∂μ ≤ ∫⁻ t, T.indicator (fun _ ↦ (L : ℝ≥0∞) * ‖h‖ₑ) t ∂μ :=
         lintegral_mono hle
     _ = L * ‖h‖ₑ * μ T := lintegral_indicator_const hT _
@@ -383,8 +382,7 @@ theorem tendsto_setLIntegral_compl_ball_atTop (hK : Integrable K μ) :
     (Eventually.of_forall fun R ↦ ae_of_all _ fun u ↦ indicator_le_self _ _ u) hK.2.ne
     (ae_of_all _ fun u ↦ tendsto_const_nhds.congr' ((eventually_gt_atTop ‖u‖).mono
       fun R hR ↦ (indicator_of_notMem (notMem_compl_iff.2 (mem_ball_zero_iff.2 hR)) _).symm))
-  rw [lintegral_zero] at h
-  exact h.congr fun R ↦ lintegral_indicator measurableSet_ball.compl _
+  simpa using h.congr fun R ↦ lintegral_indicator measurableSet_ball.compl _
 
 omit [CompleteSpace G] in
 /-- The dilation `K_ε = ε^{-n} K(ε⁻¹ ·)`, `ε ≠ 0`, of an integrable kernel is integrable. -/

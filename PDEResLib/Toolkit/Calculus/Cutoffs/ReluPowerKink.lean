@@ -93,9 +93,7 @@ theorem hasDerivAt_reluPow_succ {m : ℕ} (hm : 1 ≤ m) (x : ℝ) :
       refine h.congr_of_eventuallyEq ?_
       filter_upwards [Ioi_mem_nhds hx] with y hy
       exact reluPow_of_nonneg (le_of_lt hy)
-    rw [reluPow_of_nonneg hx.le]
-    convert h' using 1
-    simp
+    simpa [reluPow_of_nonneg hx.le] using h'
 
 /-- The derivative of `reluPow (m + 1)` is `(m + 1) * reluPow m`, for `m ≥ 1`. -/
 theorem deriv_reluPow_succ {m : ℕ} (hm : 1 ≤ m) :
@@ -141,8 +139,7 @@ theorem not_contDiffAt_reluPow_succ (m : ℕ) : ¬ ContDiffAt ℝ (m + 1) (reluP
         fun y ↦ (((m + 1 : ℕ) : ℝ) + 1) * reluPow (m + 1) y := by
       filter_upwards [hu] with y hy
       have h1 := (hasDerivAt_reluPow_succ (m := m + 1) (by omega) y).hasFDerivAt
-      rw [(hf' y hy).unique h1]
-      simp
+      simp [(hf' y hy).unique h1]
     have hcd1 : ContDiffAt ℝ (m + 1) (fun y ↦ f' y 1) 0 :=
       ((ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).contDiff.contDiffAt).comp 0 hcd
     have hcd2 : ContDiffAt ℝ (m + 1)

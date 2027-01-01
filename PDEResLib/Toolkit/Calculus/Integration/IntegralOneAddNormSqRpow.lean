@@ -81,7 +81,6 @@ theorem integrable_uncurry_rpow_mul_exp {s : ℝ} (hs : (Module.finrank ℝ V : 
   have hmeas : AEStronglyMeasurable
       (Function.uncurry fun (t : ℝ) (x : V) ↦ t ^ (s - 1) * Real.exp (-((1 + ‖x‖ ^ 2) * t)))
       ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
-    refine Measurable.aestronglyMeasurable ?_
     fun_prop
   rw [integrable_prod_iff' hmeas]
   refine ⟨Filter.Eventually.of_forall fun x ↦ ?_, ?_⟩
@@ -120,7 +119,6 @@ theorem integral_rpow_neg_one_add_norm_sq {s : ℝ} (hs : (Module.finrank ℝ V 
   have h3 : ∫ t in Ioi (0 : ℝ), ∫ x : V, t ^ (s - 1) * Real.exp (-((1 + ‖x‖ ^ 2) * t)) =
       ∫ t in Ioi (0 : ℝ), π ^ (d / 2) * (t ^ (s - d / 2 - 1) * Real.exp (-(1 * t))) := by
     refine setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ ?_
-    have ht : (0 : ℝ) < t := ht
     rw [integral_const_mul, integral_rexp_neg_mul_one_add_norm_sq ht,
       Real.div_rpow Real.pi_pos.le ht.le,
       div_eq_mul_inv, ← Real.rpow_neg ht.le, one_mul]

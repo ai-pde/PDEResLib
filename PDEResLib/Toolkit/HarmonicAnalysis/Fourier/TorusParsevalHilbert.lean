@@ -130,9 +130,7 @@ theorem _root_.UnitAddTorus.top_le_closure_iSup_range_mFourierModeLp :
     let T : L²ℂ →L[ℂ] L²H := (ContinuousLinearMap.toSpanSingleton ℂ h).compLpL 2 volume
     let P : Submodule ℂ L²ℂ := K.comap (T : L²ℂ →ₗ[ℂ] L²H)
     have hspan : span ℂ (range (UnitAddTorus.mFourierLp (d := d) 2)) ≤ P := by
-      refine span_le.2 ?_
-      rintro _ ⟨k, rfl⟩
-      refine S.le_topologicalClosure ?_
+      refine span_le.2 (range_subset_iff.2 fun k ↦ S.le_topologicalClosure ?_)
       exact (le_iSup (fun k ↦ LinearMap.range
         (UnitAddTorus.mFourierModeLp (H := H) k).toLinearMap) k) ⟨h, rfl⟩
     have hclosed : IsClosed (P : Set L²ℂ) :=
@@ -141,20 +139,16 @@ theorem _root_.UnitAddTorus.top_le_closure_iSup_range_mFourierModeLp :
     rw [UnitAddTorus.span_mFourierLp_closure_eq_top (by simp)] at htop
     exact htop (Submodule.mem_top (x := g))
   intro f _
-  refine Lp.induction (p := 2) ENNReal.ofNat_ne_top (motive := fun f ↦ f ∈ K) ?_ ?_ ?_ f
-  · intro c s hs hμs
-    convert hscalar c (indicatorConstLp 2 hs hμs.ne (1 : ℂ)) using 1
-    rw [Lp.simpleFunc.coe_indicatorConst]
-    refine Lp.ext ?_
-    filter_upwards [indicatorConstLp_coeFn (p := 2) (hs := hs) (hμs := hμs.ne) (c := c),
-      (ContinuousLinearMap.toSpanSingleton ℂ c).coeFn_compLp
-        (indicatorConstLp 2 hs hμs.ne (1 : ℂ)),
-      indicatorConstLp_coeFn (p := 2) (hs := hs) (hμs := hμs.ne) (c := (1 : ℂ))] with
-      x hx hTx h1x
-    rw [hx, hTx, h1x, ContinuousLinearMap.toSpanSingleton_apply]
-    by_cases hxs : x ∈ s <;> simp [hxs]
-  · exact fun _ _ _ _ _ hf hg ↦ K.add_mem hf hg
-  · exact S.isClosed_topologicalClosure
+  refine Lp.induction (p := 2) ENNReal.ofNat_ne_top (motive := fun f ↦ f ∈ K)
+    (fun c s hs hμs ↦ ?_) (fun _ _ _ _ _ hf hg ↦ K.add_mem hf hg) S.isClosed_topologicalClosure f
+  convert hscalar c (indicatorConstLp 2 hs hμs.ne (1 : ℂ)) using 1
+  rw [Lp.simpleFunc.coe_indicatorConst]
+  refine Lp.ext ?_
+  filter_upwards [indicatorConstLp_coeFn (p := 2) (hs := hs) (hμs := hμs.ne) (c := c),
+    (ContinuousLinearMap.toSpanSingleton ℂ c).coeFn_compLp (indicatorConstLp 2 hs hμs.ne (1 : ℂ)),
+    indicatorConstLp_coeFn (p := 2) (hs := hs) (hμs := hμs.ne) (c := (1 : ℂ))] with x hx hTx h1x
+  rw [hx, hTx, h1x, ContinuousLinearMap.toSpanSingleton_apply]
+  by_cases hxs : x ∈ s <;> simp [hxs]
 
 /-- `L²(𝕋ᵈ; H)` is the Hilbert sum of the Fourier modes `x ↦ e^{2πi⟪k, x⟫} h`, `k ∈ ℤᵈ`. -/
 theorem _root_.UnitAddTorus.isHilbertSum_mFourierModeLp :

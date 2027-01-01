@@ -57,17 +57,9 @@ theorem MemWkpZero.mono_exponent {p q : ℝ≥0∞} {k : ℕ} {f : E → F}
       (h.1.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
   rcases eq_or_ne q 0 with rfl | hq0
   · exact tendsto_const_nhds.congr fun i ↦ (eLpNorm_exponent_zero (hm i)).symm
-  have hexp : 0 ≤ 1 / q.toReal - 1 / p.toReal := by
-    rcases eq_or_ne p ∞ with rfl | hp
-    · simp
-    · exact sub_nonneg.2 (one_div_le_one_div_of_le (ENNReal.toReal_pos hq0
-        (ne_top_of_le_ne_top hp hqp)) (ENNReal.toReal_mono hp hqp))
-  have hlim := ENNReal.Tendsto.mul_const (b := μ Ω ^ (1 / q.toReal - 1 / p.toReal)) (hφ j hj)
-    (.inr (ENNReal.rpow_ne_top_of_nonneg hexp hΩ))
-  rw [zero_mul] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
-    (fun _ ↦ bot_le) fun i ↦ ?_
-  simpa only [Measure.restrict_apply_univ] using
+  refine tendsto_zero_of_le_const_mul (ENNReal.rpow_ne_top_of_nonneg (sub_nonneg.2
+    (one_div_toReal_le_one_div_toReal hq0 hqp)) hΩ) (hφ j hj) (.of_forall fun i ↦ ?_)
+  simpa only [Measure.restrict_apply_univ, mul_comm] using
     eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp (hm i)
 
 /-! ### Hölder on the support -/
@@ -174,12 +166,9 @@ theorem exists_eLpNorm_le_measure_rpow_mul_of_exponents (μ : Measure E) [μ.IsA
   have h3 := eLpNorm_le_eLpNorm_mul_rpow_measure_of_ae_eq_zero hDA
     (hw.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable (ENNReal.coe_le_coe.2 hsp)
   simp_rw [eLpNorm_weakFDeriv] at h3
-  simp only [ENNReal.coe_toReal] at h1 h3
   set ν := μ.restrict Ω
-  have hrq' : 0 ≤ 1 / (r : ℝ) - 1 / q.toReal := by
-    rcases eq_or_ne q ∞ with rfl | hq
-    · simp
-    · exact sub_nonneg.2 (one_div_le_one_div_of_le hr0 (by simpa using ENNReal.toReal_mono hq hrq))
+  have hrq' : 0 ≤ 1 / (r : ℝ) - 1 / q.toReal :=
+    sub_nonneg.2 (one_div_toReal_le_one_div_toReal (by exact_mod_cast hr0.ne') hrq)
   have hsp' : 0 ≤ 1 / (s : ℝ) - 1 / (p : ℝ) :=
     sub_nonneg.2 (one_div_le_one_div_of_le hs0 (by exact_mod_cast hsp))
   have hsum : ν A ^ (1 / (r : ℝ) - 1 / q.toReal) * ν A ^ (1 / (s : ℝ) - 1 / (p : ℝ)) =

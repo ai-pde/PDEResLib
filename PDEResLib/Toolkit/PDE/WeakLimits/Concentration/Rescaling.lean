@@ -33,7 +33,6 @@ least `c`, while no open ball of radius `r` has mass larger than `c`. -/
 theorem exists_closedBall_le_measure {ρ : Measure E} [IsFiniteMeasure ρ]
     (hρ : ∀ x, ρ {x} = 0) {c : ℝ≥0∞} (hc0 : 0 < c) (hc : c < ρ univ) :
     ∃ (y : E) (r : ℝ), 0 < r ∧ c ≤ ρ (closedBall y r) ∧ ∀ z, ρ (ball z r) ≤ c := by
-  have hproper : ProperSpace E := FiniteDimensional.proper ℝ E
   set A : Set ℝ := {r | 0 < r ∧ ∃ y, c < ρ (ball y r)} with hA
   have hmono : Monotone fun k : ℕ ↦ ball (0 : E) k := fun i j hij ↦
     ball_subset_ball (by exact_mod_cast hij)
@@ -58,17 +57,10 @@ theorem exists_closedBall_le_measure {ρ : Measure E} [IsFiniteMeasure ρ]
       exact (h1.eventually (gt_mem_nhds hc0)).exists
     obtain ⟨R, hR⟩ := hs.bddAbove_range
     have hyb (n : ℕ) : y n ∈ closedBall (0 : E) (k + R) := by
-      have h1 : ¬ ball (y n) (s n) ⊆ (ball (0 : E) k)ᶜ := fun h ↦
-        ((hy n).trans_le (measure_mono h)).not_gt hk
-      obtain ⟨x, hx, hx'⟩ := not_subset.1 h1
-      rw [mem_compl_iff, not_not, mem_ball_zero_iff] at hx'
-      rw [mem_ball, dist_eq_norm] at hx
-      rw [mem_closedBall_zero_iff]
-      have h2 : s n ≤ R := hR ⟨n, rfl⟩
-      have h3 : ‖y n‖ ≤ ‖x‖ + ‖x - y n‖ := by
-        have := norm_sub_le x (x - y n)
-        rwa [sub_sub_cancel] at this
-      linarith
+      obtain ⟨x, hx, hx'⟩ := not_subset.1 (fun h ↦ ((hy n).trans_le (measure_mono h)).not_gt hk)
+      rw [mem_compl_iff, not_not] at hx'
+      rw [mem_closedBall]
+      linarith [dist_triangle_left (y n) 0 x, mem_ball.1 hx, mem_ball.1 hx', hR ⟨n, rfl⟩]
     obtain ⟨y₀, -, φ, hφ, hlim⟩ := (isCompact_closedBall (0 : E) (k + R)).tendsto_subseq hyb
     refine ⟨y₀, ge_of_tendsto ((tendsto_measure_cthickening_of_isCompact (μ := ρ)
       (isCompact_closedBall y₀ r)).mono_left (nhdsWithin_le_nhds (s := Ioi 0))) ?_⟩
@@ -77,9 +69,7 @@ theorem exists_closedBall_le_measure {ρ : Measure E} [IsFiniteMeasure ρ]
     obtain ⟨n, hn1, hn2⟩ := ((Metric.tendsto_nhds.1 hlim (δ / 2) (by positivity)).and
       ((hs.comp hφ.tendsto_atTop).eventually (gt_mem_nhds (by linarith : r < r + δ / 2)))).exists
     refine (hy (φ n)).le.trans (measure_mono fun x hx ↦ ?_)
-    rw [mem_ball] at hx
-    rw [mem_closedBall]
-    simp only [Function.comp_apply] at hn1 hn2
+    simp only [Function.comp_apply, mem_ball, mem_closedBall] at hn1 hn2 hx ⊢
     linarith [dist_triangle x (y (φ n)) y₀]
   refine ⟨y, r, hr0.lt_of_ne fun h ↦ ?_, hy, fun z ↦ ?_⟩
   · rw [← h, closedBall_zero, hρ] at hy
@@ -89,9 +79,8 @@ theorem exists_closedBall_le_measure {ρ : Measure E} [IsFiniteMeasure ρ]
     obtain ⟨t, htr, hKt⟩ := exists_lt_subset_ball hK.isClosed hKs
     have ht0 : 0 < t := by
       by_contra! ht0
-      rw [ball_eq_empty.2 ht0, subset_empty_iff] at hKt
-      rw [hKt, measure_empty] at hKc
-      exact not_lt_zero hKc
+      have h0 : K = ∅ := by simpa [ball_eq_empty.2 ht0] using hKt
+      simp [h0] at hKc
     exact htr.not_ge (csInf_le hAb ⟨ht0, z, hKc.trans_le (measure_mono hKt)⟩)
 
 variable {μ : Measure E} [μ.IsAddHaarMeasure] {F : Type*} [NormedAddCommGroup F]
@@ -104,9 +93,7 @@ theorem lintegral_comp_smul_add (h : E → ℝ≥0∞) {r : ℝ} (hr : 0 < r) (y
     (Homeomorph.smulOfNeZero r hr.ne').toMeasurableEquiv
   have h2 : Measure.map (Homeomorph.smulOfNeZero r hr.ne').toMeasurableEquiv μ =
       ENNReal.ofReal ((r ^ finrank ℝ E)⁻¹) • μ := by
-    have h3 := Measure.map_addHaar_smul μ hr.ne'
-    rw [abs_of_pos (by positivity)] at h3
-    exact h3
+    simpa [abs_of_pos hr] using Measure.map_addHaar_smul μ hr.ne'
   rw [h2, lintegral_smul_measure, lintegral_add_right_eq_self] at h1
   exact h1.symm
 
@@ -143,8 +130,7 @@ theorem memLp_rescale_and_eLpNorm_eq {s : ℝ≥0} (hs : 0 < s) {w : E → F} (h
   have hT : QuasiMeasurePreserving (fun x : E ↦ r • x + y) μ μ := by
     refine (measurePreserving_add_right μ y).quasiMeasurePreserving.comp
       ⟨(measurable_const_smul r).aemeasurable, ?_⟩
-    rw [Measure.map_addHaar_smul μ hr.ne']
-    exact Measure.smul_absolutelyContinuous
+    simpa [Measure.map_addHaar_smul μ hr.ne'] using Measure.smul_absolutelyContinuous
   have hm : AEStronglyMeasurable (fun x ↦ r ^ ((finrank ℝ E : ℝ) / s) • w (r • x + y)) μ :=
     (hw.aestronglyMeasurable.comp_quasiMeasurePreserving hT).const_smul _
   have h1 := setLIntegral_rpow_eNorm_rescale (μ := μ) w (s := s) hs y hr .univ
@@ -163,11 +149,9 @@ theorem MemD1.exists_rescale (hp : 1 ≤ p) (hq0 : 0 < q) (hn : 0 < finrank ℝ 
       eLpNorm (weakFDeriv μ ⊤ v) p μ = eLpNorm (weakFDeriv μ ⊤ u) p μ ∧
       ∀ A, MeasurableSet A → ∫⁻ x in (fun x ↦ r • x + y) ⁻¹' A, ‖v x‖ₑ ^ (q : ℝ) ∂μ =
         ∫⁻ x in A, ‖u x‖ₑ ^ (q : ℝ) ∂μ := by
-  have hp0 : 0 < p := one_pos.trans_le hp
   obtain ⟨hv, hvq⟩ := memLp_rescale_and_eLpNorm_eq hq0 hu.memLp y hr
-  obtain ⟨hDv, hDvp⟩ := memLp_rescale_and_eLpNorm_eq hp0 hu.memLp_weakFDeriv y hr
+  obtain ⟨hDv, hDvp⟩ := memLp_rescale_and_eLpNorm_eq (one_pos.trans_le hp) hu.memLp_weakFDeriv y hr
   have he : r ^ ((finrank ℝ E : ℝ) / p) = r ^ ((finrank ℝ E : ℝ) / q) * r := by
-    have : (0 : ℝ) < finrank ℝ E := by exact_mod_cast hn
     rw [← Real.rpow_add_one hr.ne', div_eq_mul_inv _ (q : ℝ), hq]
     congr 1
     push_cast
@@ -178,9 +162,7 @@ theorem MemD1.exists_rescale (hp : 1 ≤ p) (hq0 : 0 < q) (hn : 0 < finrank ℝ 
     simp only [he, mul_smul]
     exact ((hu.hasWeakFDeriv.comp_add_right y).comp_smul hr.ne').const_smul _
   refine ⟨_, ⟨hv, _, hD, hDv⟩, hvq, ?_, fun A hA ↦ setLIntegral_rpow_eNorm_rescale u hq0 y hr hA⟩
-  have h1 := hD.weakFDeriv_ae_eq
-  rw [Opens.coe_top, Measure.restrict_univ] at h1
-  rw [eLpNorm_congr_ae h1, hDvp]
+  rw [eLpNorm_congr_ae (by simpa using hD.weakFDeriv_ae_eq), hDvp]
 
 /-- **Normalisation**: every `u ∈ D^{1,p}` with `∫ |u|^q > c > 0` can be rescaled to a function `v`
 with the same norms such that `∫_{|x| ≤ 1} |v|^q ≥ c` and `∫_{B(z,1)} |v|^q ≤ c` for all `z`. -/
@@ -192,13 +174,10 @@ theorem MemD1.exists_normalized (hp : 1 ≤ p) (hq0 : 0 < q) (hn : 0 < finrank �
       c ≤ ∫⁻ x in closedBall 0 1, ‖v x‖ₑ ^ (q : ℝ) ∂μ ∧
       ∀ z, ∫⁻ x in ball z 1, ‖v x‖ₑ ^ (q : ℝ) ∂μ ≤ c := by
   have : Nontrivial E := Module.finrank_pos_iff.1 hn
-  have hq0' : (0 : ℝ) < q := hq0
   set ρ := μ.withDensity fun x ↦ ‖u x‖ₑ ^ (q : ℝ)
-  have hfin : ∫⁻ x, ‖u x‖ₑ ^ (q : ℝ) ∂μ ≠ ⊤ := by
-    have h1 := hu.memLp.eLpNorm_ne_top
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hq0.ne') ENNReal.coe_ne_top
-      hu.memLp.aestronglyMeasurable, ENNReal.coe_toReal] at h1
-    exact fun h ↦ h1 (by rw [h, ENNReal.top_rpow_of_pos (by positivity)])
+  have hfin : ∫⁻ x, ‖u x‖ₑ ^ (q : ℝ) ∂μ ≠ ⊤ :=
+    (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by exact_mod_cast hq0.ne') ENNReal.coe_ne_top
+      hu.memLp.eLpNorm_lt_top).ne
   have hρ : IsFiniteMeasure ρ := isFiniteMeasure_withDensity hfin
   obtain ⟨y, r, hr, hy, hz⟩ := exists_closedBall_le_measure (ρ := ρ)
     (fun x ↦ withDensity_absolutelyContinuous μ _ (measure_singleton x)) hc0

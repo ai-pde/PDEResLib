@@ -46,10 +46,8 @@ def radialRetraction (M : ℝ) (v : X) : X := (M / max ‖v‖ M) • v
 /-- The radial retraction is continuous. -/
 theorem continuous_radialRetraction {M : ℝ} (hM : 0 < M) :
     Continuous (radialRetraction (X := X) M) := by
-  unfold radialRetraction
-  refine Continuous.smul (continuous_const.div (continuous_norm.max continuous_const) fun v ↦ ?_)
-    continuous_id
-  exact (lt_of_lt_of_le hM (le_max_right _ _)).ne'
+  exact Continuous.smul (continuous_const.div (continuous_norm.max continuous_const) fun v ↦
+    (lt_of_lt_of_le hM (le_max_right _ _)).ne') continuous_id
 
 /-- The radial retraction takes values in the closed ball of radius `M`. -/
 theorem norm_radialRetraction_le {M : ℝ} (hM : 0 < M) (v : X) :
@@ -85,18 +83,15 @@ theorem lipschitzWith_radialRetraction {M : ℝ} (hM : 0 < M) :
   refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
   · rw [norm_smul, Real.norm_of_nonneg (by positivity)]
     exact mul_le_of_le_one_left (norm_nonneg _) (div_le_one_of_le₀ (le_max_right _ _) ha0.le)
-  · rw [norm_smul, Real.norm_eq_abs]
-    exact hcoef.trans hab
+  · simpa [norm_smul, Real.norm_eq_abs] using hcoef.trans hab
 
 /-- On a convex set containing `0`, the radial retraction stays in the set. -/
 theorem radialRetraction_mem {K : Set X} (hconv : Convex ℝ K) (h0 : (0 : X) ∈ K) {M : ℝ}
     (hM : 0 < M) {v : X} (hv : v ∈ K) : radialRetraction M v ∈ K := by
   unfold radialRetraction
   have hmax : 0 < max ‖v‖ M := lt_of_lt_of_le hM (le_max_right _ _)
-  have hc0 : 0 ≤ M / max ‖v‖ M := div_nonneg hM.le hmax.le
   have hc1 : M / max ‖v‖ M ≤ 1 := (div_le_one hmax).mpr (le_max_right _ _)
-  have := hconv hv h0 hc0 (sub_nonneg.mpr hc1) (by ring)
-  simpa using this
+  simpa using hconv hv h0 (div_nonneg hM.le hmax.le) (sub_nonneg.mpr hc1) (by ring)
 
 /-- **Fixed points from an a priori bound, on a closed convex set containing `0`.** Let `K` be a
 closed convex set containing `0` and `A` a continuous compact map of `K` into itself. If the set
@@ -123,15 +118,13 @@ theorem exists_fixedPoint_of_isCompactOn_of_isBounded_of_convex {K : Set X} (hco
     (image_subset_iff.2 fun u hu ↦ mem_image_of_mem _ (subset_closure (mem_image_of_mem A hu)))
   refine ⟨u, huB.1, ?_⟩
   -- `u = λ • A u` with `λ = M / max ‖A u‖ M ∈ [0, 1]`, so `‖u‖ ≤ R < M`, hence `‖A u‖ ≤ M`
-  have hmax : 0 < max ‖A u‖ M := lt_max_of_lt_right hM
-  have hnorm : ‖u‖ ≤ R := mem_closedBall_zero_iff.1 <| hR
-    ⟨huB.1, M / max ‖A u‖ M, ⟨by positivity, div_le_one_of_le₀ (le_max_right _ _) hmax.le⟩, hu.symm⟩
+  have hnorm : ‖u‖ ≤ R := mem_closedBall_zero_iff.1 <| hR ⟨huB.1, M / max ‖A u‖ M,
+    ⟨by positivity, div_le_one_of_le₀ (le_max_right _ _) (lt_max_of_lt_right hM).le⟩, hu.symm⟩
   simp only [radialRetraction] at hu
   rcases le_total ‖A u‖ M with hle | hge
   · simpa [max_eq_right hle, hM.ne'] using hu
-  · have hpos := hM.trans_le hge
-    rw [← hu, max_eq_left hge, norm_smul, norm_div, norm_norm, div_mul_cancel₀ _ hpos.ne',
-      Real.norm_of_nonneg hM.le] at hnorm
+  · rw [← hu, max_eq_left hge, norm_smul, norm_div, norm_norm,
+      div_mul_cancel₀ _ (hM.trans_le hge).ne', Real.norm_of_nonneg hM.le] at hnorm
     exact absurd hnorm hRM.not_ge
 
 /-- **Fixed points from an a priori bound** (Evans §9.2.2, Theorem 4). Let `A : X → X` be

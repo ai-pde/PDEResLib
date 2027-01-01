@@ -83,9 +83,7 @@ theorem heat_energy_dissipation_robin_potential_t (hΩ : MeasurableSet Ω) (hb :
     (f' := fun x τ ↦ 2 * w x τ * (Δ (fun y ↦ w y τ) x - q x τ * w x τ)) hb.isCompact_closure
     subset_closure hΩ hb.measure_lt_top.ne isOpen_Ioo (hw_cont.fun_pow 2)
     ((continuousOn_const.fun_mul hw_cont).fun_mul (hlap_cont.fun_sub (hq.fun_mul hw_cont)))
-    (fun x hx τ hτ ↦ by
-      have h := (hheat x hx τ hτ).fun_pow 2
-      simpa using h) ht
+    (fun x hx τ hτ ↦ by simpa using (hheat x hx τ hτ).fun_pow 2) ht
   refine hd.congr_deriv ?_
   have hslice : ContinuousOn (fun x : E ↦ (x, t)) (closure Ω) :=
     continuousOn_id.prodMk continuousOn_const
@@ -123,8 +121,7 @@ theorem eq_zero_of_energy_deriv_nonpos (hΩ : IsOpen Ω) (hb : IsBounded Ω)
         hΩ.measurableSet hb.measure_lt_top.ne isCompact_Icc (hw_cont.pow 2)) ?_ ?_
     · rw [interior_Icc]
       exact fun t ht ↦ (hE t ht).differentiableAt.differentiableWithinAt
-    · rw [interior_Icc]
-      exact fun t ht ↦ (hE t ht).deriv.trans_le (hE' t ht)
+    · simpa using fun t ht ↦ (hE t ht).deriv.trans_le (hE' t ht)
   intro x hx t ht
   have h0 : ∫ x in Ω, w x 0 ^ 2 = 0 := setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by
     rw [hinit x hx, zero_pow two_ne_zero]

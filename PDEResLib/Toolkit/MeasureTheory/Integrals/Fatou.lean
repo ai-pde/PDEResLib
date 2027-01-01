@@ -33,7 +33,6 @@ theorem integrable_and_integral_le_of_tendsto {α : Type*} [MeasurableSpace α] 
       exact ENNReal.ofReal_le_ofReal (hle n))
     _ = _ := (ENNReal.tendsto_ofReal hB).liminf_eq
   refine ⟨⟨hgm, (hasFiniteIntegral_iff_ofReal hg0).2 (h.trans_lt ENNReal.ofReal_lt_top)⟩, ?_⟩
-  rw [integral_eq_lintegral_of_nonneg_ae hg0 hgm]
-  exact ENNReal.toReal_le_of_le_ofReal hb h
+  simpa [integral_eq_lintegral_of_nonneg_ae hg0 hgm] using ENNReal.toReal_le_of_le_ofReal hb h
 
 end PDEResLib

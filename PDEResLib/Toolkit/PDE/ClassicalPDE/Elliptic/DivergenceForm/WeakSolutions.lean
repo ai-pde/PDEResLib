@@ -72,8 +72,6 @@ noncomputable def bilinCLM (P : ParabolicCoeffs d) {M : ℝ} (hM : P.IsBounded M
       (fun k u v ↦ (parabilinform_smul_right P k u v).trans (smul_eq_mul k _).symm))
     (M * ((d : ℝ) ^ 2 + (d : ℝ) + 1))
     (fun u v ↦ by
-      change ‖parabilinform P u v‖ ≤ M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖u‖ * ‖v‖
-      rw [Real.norm_eq_abs]
       exact parabilinform_bound P M hM u v)
 
 /-- If `M` is bounded, then `bilinCLM (Ω := Ω) P hM u v` equals `parabilinform P u v`. -/
@@ -87,9 +85,7 @@ lemma parabilinform_of_secondOrderOnly (P : ParabolicCoeffs d)
     (h2 : IsSecondOrderOnly P) (u v : H1Zero volume Ω ℝ) :
     parabilinform P u v = ∫ x in Ω, (∑ i, ∑ j,
       P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x) := by
-  unfold parabilinform
-  refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-  simp [h2.1, h2.2]
+  exact integral_congr_ae (Eventually.of_forall fun x ↦ by simp [h2.1, h2.2])
 
 /-- The principal lower bound `θ Σᵢ ‖∂ᵢu‖² ≤ B(u,u)` for a second-order-only operator. -/
 private lemma le_parabilinform_self (P : ParabolicCoeffs d) {M θ : ℝ} (hM : P.IsBounded M)
@@ -97,8 +93,7 @@ private lemma le_parabilinform_self (P : ParabolicCoeffs d) {M θ : ℝ} (hM : P
     θ * ∑ i, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 ≤ parabilinform P u u := by
   have h := parabilinform_principal_lower P hP_ell hM.1 u
   simp_rw [← norm_sq_eq_integral_mul_self] at h
-  rw [parabilinform_of_secondOrderOnly P h2 u u]
-  exact h
+  simpa [parabilinform_of_secondOrderOnly P h2 u u] using h
 
 /-- **Coercivity from a gradient lower bound and the Poincaré inequality.** If `κ > 0`,
 `κ Σᵢ ‖∂ᵢu‖² ≤ B(u,u)` and `‖u‖²_{L²} ≤ C_P ‖Du‖²_{L²}` on `H¹₀(Ω)`, then `B` is coercive on
@@ -163,8 +158,7 @@ theorem existsUnique_weakSolution (P : ParabolicCoeffs d) {M θ Cp : ℝ}
   · -- uniqueness via the Lax–Milgram uniqueness lemma
     have hrep' : ∀ w, inner ℝ r w = bilinCLM (Ω := Ω) P hM u' w := fun w ↦ by
       rw [hrep w, bilinCLM_apply, hu' w]
-    have huniq := hcoer.unique_continuousLinearEquivOfBilin hrep'
-    rw [huniq, ContinuousLinearEquiv.symm_apply_apply]
+    rw [hcoer.unique_continuousLinearEquivOfBilin hrep', ContinuousLinearEquiv.symm_apply_apply]
 
 /-- **Energy estimate** (part (c) of the source problem, Poincaré-free):
 if `u` is a weak solution of `Lu = f` for a second-order-only, uniformly
@@ -183,20 +177,10 @@ theorem energy_estimate (P : ParabolicCoeffs d) {M θ : ℝ}
     (hu : IsWeakSolution P f u) :
     ∑ i : Fin d, ∫ x in Ω, u.val.partialDerivLp i le_rfl x * u.val.partialDerivLp i le_rfl x
       ≤ 1 / (2 * θ) * (‖f‖ ^ 2 + ‖u.val.toLp‖ ^ 2) := by
-  have hθ : 0 < θ := hP_ell.1
   -- θ Σᵢ ∫ (∂ᵢu)² ≤ B(u,u) = (f, u)_{L²} ≤ ‖f‖‖u‖_{L²} ≤ (‖f‖² + ‖u‖²_{L²})/2
   have hlow := parabilinform_principal_lower P hP_ell hM.1 u
-  have hCS : inner ℝ f u.val.toLp ≤ ‖f‖ * ‖u.val.toLp‖ := real_inner_le_norm f u.val.toLp
-  have hyoung : ‖f‖ * ‖u.val.toLp‖ ≤ (‖f‖ ^ 2 + ‖u.val.toLp‖ ^ 2) / 2 := by
-    nlinarith [sq_nonneg (‖f‖ - ‖u.val.toLp‖)]
-  have hchain : θ * (∑ i : Fin d,
-      ∫ x in Ω, u.val.partialDerivLp i le_rfl x * u.val.partialDerivLp i le_rfl x)
-      ≤ (‖f‖ ^ 2 + ‖u.val.toLp‖ ^ 2) / 2 := by
-    refine hlow.trans ?_
-    rw [← parabilinform_of_secondOrderOnly P h2 u u, hu u]
-    exact hCS.trans hyoung
-  have h2θ : (0 : ℝ) < 2 * θ := by linarith
-  rw [one_div, inv_mul_eq_div, le_div_iff₀ h2θ]
-  nlinarith [hchain]
+  rw [← parabilinform_of_secondOrderOnly P h2 u u, hu u] at hlow
+  rw [one_div, inv_mul_eq_div, le_div_iff₀ (mul_pos two_pos hP_ell.1)]
+  linarith [real_inner_le_norm f u.val.toLp, sq_nonneg (‖f‖ - ‖u.val.toLp‖)]
 
 end Elliptic

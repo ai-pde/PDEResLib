@@ -60,7 +60,6 @@ in
 theorem lipschitzWith_of_norm_fderiv_le (hG : Differentiable ℝ G)
     (hC : ∀ y, ‖fderiv ℝ G y‖ ≤ C) : LipschitzWith C.toNNReal G :=
   lipschitzWith_of_nnNorm_fderiv_le hG fun y ↦ by
-    rw [← NNReal.coe_le_coe, coe_nnNorm]
     exact (hC y).trans (Real.le_coe_toNNReal C)
 
 variable {u : E → F} {Du : E → E →L[ℝ] F}
@@ -129,15 +128,12 @@ theorem HasWeakFDeriv.comp_contDiff (hu : HasWeakFDeriv μ Ω u Du) (hG : ContDi
       .rfl (ae_restrict_of_forall_mem W.isOpen.measurableSet fun x hx ↦ ?_)
     exact fderiv_comp x (hGd _)
       (((hw _).differentiableOn (by simp)).differentiableAt (W.isOpen.mem_nhds hx))
-  · have hlim := ENNReal.Tendsto.const_mul (hwu.comp hns.tendsto_atTop)
-      (.inr (ENNReal.ofReal_ne_top (r := C.toNNReal)))
-    rw [mul_zero] at hlim
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
-      fun i ↦ eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+  · exact tendsto_zero_of_le_const_mul ENNReal.ofReal_ne_top (hwu.comp hns.tendsto_atTop)
+      (.of_forall fun i ↦ eLpNorm_le_mul_eLpNorm_of_ae_le_mul
         ((hL.continuous.comp_aestronglyMeasurable (hwm _)).sub
           (hL.continuous.comp_aestronglyMeasurable
             (hu1.integrableOn_compact_subset hKΩ hK).aestronglyMeasurable))
-        (.of_forall fun x ↦ hL.norm_sub_le _ _) 1
+        (.of_forall fun x ↦ hL.norm_sub_le _ _) 1)
 
 /-- **Chain rule for real-valued functions**: if `Du` is a weak differential of `u : E → ℝ` on
 `Ω` and `G : ℝ → ℝ` is `C¹` with `|G'| ≤ C`, then `x ↦ G'(u x) • Du x` is a weak differential of

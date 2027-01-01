@@ -201,11 +201,11 @@ private theorem MemWsp.fracDiffENorm_lt_top_of_lt_floor [Nontrivial E]
   have hQ0 : 0 ≤ q.toReal⁻¹ := inv_nonneg.2 ENNReal.toReal_nonneg
   set L₀ := p.toReal⁻¹ - (t - m - 1) / n with hL₀
   set Dg := (t - m - n * p.toReal⁻¹) - (σ - n * q.toReal⁻¹) with hDg
-  have hDg0 : 0 < Dg := by rw [hDg]; linarith
+  have hDg0 : 0 < Dg := by linarith
   set γ := min Dg (1 - σ) / 3 with hγ
-  have hγ0 : 0 < γ := by rw [hγ]; exact div_pos (lt_min hDg0 (by linarith)) (by norm_num)
-  have hγD : 3 * γ ≤ Dg := by rw [hγ]; linarith [min_le_left Dg (1 - σ)]
-  have hγσ : 3 * γ ≤ 1 - σ := by rw [hγ]; linarith [min_le_right Dg (1 - σ)]
+  have hγ0 : 0 < γ := div_pos (lt_min hDg0 (by linarith)) (by norm_num)
+  have hγD : 3 * γ ≤ Dg := by linarith [min_le_left Dg (1 - σ)]
+  have hγσ : 3 * γ ≤ 1 - σ := by linarith [min_le_right Dg (1 - σ)]
   set θ := 1 - γ with hθ
   obtain ⟨a, ha1, hat, haL, hle⟩ := ENNReal.exists_le_or_lt_toReal_inv hp1 hp L₀
     (div_pos hγ0 hn)
@@ -225,16 +225,15 @@ private theorem MemWsp.fracDiffENorm_lt_top_of_lt_floor [Nontrivial E]
     h.1.memLp_weakFDeriv_weakIteratedFDeriv hlt hDA
   have hgW : MemWkp μ Ω a 1 (weakIteratedFDeriv μ Ω m f) :=
     memWkp_one_iff.2 ⟨hgA, _, hW.hasWeakFDeriv_weakFDeriv le_rfl, hDg'⟩
-  have hθ0 : 0 < θ := by rw [hθ]; linarith
-  have hθ1 : θ < 1 := by rw [hθ]; linarith
+  have hθ0 : 0 < θ := by linarith
+  have hθ1 : θ < 1 := by linarith
   have hθfin := hgW.fracDiffENorm_lt_top_of_hasLipschitzBoundary hL hb ha1 hat hθ0.le hθ1
   refine hL.fracDiffENorm_lt_top_of_fracDiffENorm hb hΩm ha1 hat hθ0 hθ1 hσ0.le
-    (by rw [hθ]; linarith) hq1 ?_ hgA hθfin.ne
+    (by linarith) hq1 ?_ hgA hθfin.ne
   -- the Sobolev condition at `(θ, a)`
   have hny := mul_le_mul_of_nonneg_left hle hn.le
   have hnγ : n * (γ / n) = γ := by field_simp
   have hnL : n * L₀ = n * p.toReal⁻¹ - (t - m - 1) := by rw [hL₀]; field_simp
-  rw [hDg] at hγD
   rcases max_cases L₀ 0 with h3 | h3 <;> rw [h3.1, mul_add, hnγ] at hny
   · linarith
   · nlinarith
@@ -275,7 +274,7 @@ theorem MemWsp.of_hasLipschitzBoundary [Nontrivial E] (hL : HasLipschitzBoundary
   have hσ0 : 0 < σ := lt_of_le_of_ne (Int.fract_nonneg s) (Ne.symm hσ)
   have hσ1 : σ < 1 := Int.fract_lt_one s
   rcases hmk.lt_or_eq with hlt | heq
-  · exact h.fracDiffENorm_lt_top_of_lt_floor hL hb hp1 hp hq1 ht hσ0 hσ1 hlt (by rw [hσm]; linarith)
+  · exact h.fracDiffENorm_lt_top_of_lt_floor hL hb hp1 hp hq1 ht hσ0 hσ1 hlt (by linarith)
   · -- same band: `⌊s⌋ = ⌊t⌋`
     set θ := Int.fract t with hθdef
     have hθk : θ = t - ⌊t⌋₊ := by

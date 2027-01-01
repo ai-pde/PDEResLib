@@ -56,7 +56,6 @@ theorem sum_mul_nonpos_of_posSemidef {A H : Matrix (Fin n) (Fin n) ℝ}
       star_trivial, Finset.sum_mul, Finset.mul_sum]
     simp_rw [← Finset.sum_comm (γ := Fin m)]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
       rw [hHsymm.apply]; ring
   rw [key]
@@ -93,18 +92,14 @@ lemma IsUniformlyElliptic.posSemidef {A : EuclideanSpace ℝ (Fin n) → Matrix 
     (A x).PosSemidef := by
   rw [Matrix.posSemidef_iff_dotProduct_mulVec]
   refine ⟨Matrix.isHermitian_iff_isSymm.mpr hsymm, fun ξ ↦ ?_⟩
-  have h1 := hA.2 x hx ξ
-  have h2 : (0 : ℝ) ≤ θ * ∑ i, ξ i ^ 2 :=
-    mul_nonneg hA.1.le (Finset.sum_nonneg fun i _ ↦ sq_nonneg _)
-  simpa using h2.trans h1
+  simpa using (mul_nonneg hA.1.le (Finset.sum_nonneg fun i _ ↦ sq_nonneg _)).trans (hA.2 x hx ξ)
 
 /-- Uniform ellipticity forces the diagonal entries to be at least `θ`. -/
 lemma IsUniformlyElliptic.le_diag {A : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ}
     {U : Set (EuclideanSpace ℝ (Fin n))} {θ : ℝ} (hA : IsUniformlyElliptic A U θ)
     {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ U) (i : Fin n) : θ ≤ A x i i := by
-  have h := hA.2 x hx (Pi.single i 1)
   simpa [dotProduct, Matrix.mulVec, Pi.single_apply, sq, ite_mul, mul_ite,
-    Finset.sum_ite_eq, Finset.sum_ite_eq'] using h
+    Finset.sum_ite_eq, Finset.sum_ite_eq'] using (hA.2 x hx (Pi.single i 1))
 
 /-- The quadratic form of the Hessian matrix agrees with the second Fréchet
 derivative evaluated along the corresponding direction. -/
@@ -132,22 +127,19 @@ lemma ellipticOp_nonneg_at_interior_max
     (hx₀ : x₀ ∈ U) (hu : ContDiffAt ℝ 2 u x₀) (hmax : IsLocalMax u x₀) :
     0 ≤ ellipticOp A b (fun _ ↦ 0) u x₀ := by
   set H : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j ↦ hessianEntry u x₀ i j with hHdef
-  have hsnd : IsSymmSndFDerivAt ℝ u x₀ := hu.isSymmSndFDerivAt (by simp)
   have hHsymm : H.IsSymm := Matrix.ext fun i j ↦ by
     simp only [hHdef, Matrix.transpose_apply, Matrix.of_apply, hessianEntry,
       iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-    exact hsnd.eq _ _
+    exact (hu.isSymmSndFDerivAt (by simp)).eq _ _
   have hH : ∀ ξ : Fin n → ℝ, ξ ⬝ᵥ H.mulVec ξ ≤ 0 := by
     intro ξ
     rw [hHdef, dotProduct_hessianEntry_mulVec]
     have h2 := PDEResLib.Laplace.iteratedFDeriv_two_nonpos_of_isLocalMax hu hmax
       (∑ i, ξ i • EuclideanSpace.single i 1)
-    rw [iteratedFDeriv_two_apply] at h2
-    simpa using h2
+    simpa [iteratedFDeriv_two_apply] using h2
   have htrace : ∑ i, ∑ j, A x₀ i j * H i j ≤ 0 :=
     sum_mul_nonpos_of_posSemidef (hA.posSemidef hx₀ (hAsymm x₀ hx₀)) hH hHsymm
-  have hf0 : fderiv ℝ u x₀ = 0 := hmax.fderiv_eq_zero
-  simp only [ellipticOp, hf0, zero_apply, mul_zero, Finset.sum_const_zero,
+  simp only [ellipticOp, hmax.fderiv_eq_zero, zero_apply, mul_zero, Finset.sum_const_zero,
     add_zero, zero_mul, le_neg_iff_add_nonpos_left]
   simpa [hHdef] using htrace
 
@@ -186,9 +178,7 @@ lemma fderiv_expWeight (lam : ℝ) (i0 : Fin n) (x : EuclideanSpace ℝ (Fin n))
 /-- The partial derivatives of the exponential weight. -/
 lemma fderiv_expWeight_single (lam : ℝ) (i0 : Fin n) (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     fderiv ℝ (expWeight lam i0) x (EuclideanSpace.single i 1)
-      = lam * expWeight lam i0 x * (if i0 = i then 1 else 0) := by
-  rw [fderiv_expWeight]
-  simp [PiLp.single_apply]
+      = lam * expWeight lam i0 x * (if i0 = i then 1 else 0) := by simp [fderiv_expWeight]
 
 /-- The second partial derivatives of the exponential weight. -/
 lemma hessianEntry_expWeight (lam : ℝ) (i0 : Fin n) (x : EuclideanSpace ℝ (Fin n)) (i j : Fin n) :
@@ -228,26 +218,12 @@ lemma ellipticOp_add_mul {A : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin
   have hd : ∀ i : Fin n, fderiv ℝ (fun y ↦ u y + ε * w y) x (EuclideanSpace.single i 1)
       = fderiv ℝ u x (EuclideanSpace.single i 1)
         + ε * fderiv ℝ w x (EuclideanSpace.single i 1) := by
-    intro i
     rw [fderiv_fun_add (hu.differentiableAt two_ne_zero)
       ((hw.differentiableAt two_ne_zero).const_mul ε),
       fderiv_const_mul (hw.differentiableAt two_ne_zero) ε]
     simp
-  have htr : ∑ i, ∑ j, A x i j * (hessianEntry u x i j + ε * hessianEntry w x i j)
-      = (∑ i, ∑ j, A x i j * hessianEntry u x i j)
-        + ε * ∑ i, ∑ j, A x i j * hessianEntry w x i j := by
-    simp only [mul_add, Finset.sum_add_distrib, Finset.mul_sum]
-    congr 1
-    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-  have hbt : ∑ i, b x i * (fderiv ℝ u x (EuclideanSpace.single i 1)
-        + ε * fderiv ℝ w x (EuclideanSpace.single i 1))
-      = (∑ i, b x i * fderiv ℝ u x (EuclideanSpace.single i 1))
-        + ε * ∑ i, b x i * fderiv ℝ w x (EuclideanSpace.single i 1) := by
-    simp only [mul_add, Finset.sum_add_distrib, Finset.mul_sum]
-    congr 1
-    exact Finset.sum_congr rfl fun i _ ↦ by ring
-  simp only [ellipticOp]
-  simp only [hess, hd, htr, hbt]
+  simp only [ellipticOp, hess, hd, mul_add, mul_left_comm _ ε, Finset.sum_add_distrib,
+    ← Finset.mul_sum]
   ring
 
 /-- **The exponential weight is a strict subsolution**: for `λ` large enough
@@ -262,23 +238,17 @@ lemma ellipticOp_expWeight_neg {A : EuclideanSpace ℝ (Fin n) → Matrix (Fin n
   classical
   have htrace : ∑ i, ∑ j, A x i j * hessianEntry (expWeight lam i0) x i j
       = A x i0 i0 * (lam ^ 2 * expWeight lam i0 x) := by
-    simp only [hessianEntry_expWeight, mul_ite, mul_zero, mul_one]
-    simp [Finset.sum_ite_eq, mul_comm]
+    simp [hessianEntry_expWeight, mul_ite, mul_zero, mul_one]
   have hbterm : ∑ i, b x i * fderiv ℝ (expWeight lam i0) x (EuclideanSpace.single i 1)
       = b x i0 * (lam * expWeight lam i0 x) := by
-    simp only [fderiv_expWeight_single, mul_ite, mul_zero, mul_one]
-    simp [Finset.sum_ite_eq, mul_left_comm]
+    simp [fderiv_expWeight_single, mul_ite, mul_zero, mul_one]
   have hE : 0 < expWeight lam i0 x := expWeight_pos lam i0 x
-  have hA00 : θ ≤ A x i0 i0 := hA.le_diag hx i0
-  have hb0 : b x i0 ≤ M := (abs_le.mp (hb i0)).2
   have h1 : θ * (lam ^ 2 * expWeight lam i0 x) ≤ A x i0 i0 * (lam ^ 2 * expWeight lam i0 x) :=
-    mul_le_mul_of_nonneg_right hA00 (by positivity)
-  have h2 : b x i0 * (lam * expWeight lam i0 x) ≤ M * (lam * expWeight lam i0 x) :=
-    mul_le_mul_of_nonneg_right hb0 (by positivity)
+    mul_le_mul_of_nonneg_right (hA.le_diag hx i0) (by positivity)
   have h3 : (M - θ * lam) * (lam * expWeight lam i0 x) < 0 :=
     mul_neg_of_neg_of_pos (by linarith) (mul_pos hlam hE)
   simp only [ellipticOp, htrace, hbterm, zero_mul, add_zero]
-  nlinarith [h1, h2, h3]
+  nlinarith [h1, mul_le_mul_of_nonneg_right ((abs_le.mp (hb i0)).2) (by positivity), h3]
 
 /-! ### The weak maximum principle -/
 
@@ -295,11 +265,9 @@ lemma exists_frontier_isMaxOn_of_ellipticOp_neg
     (hv_smooth : ∀ x ∈ U, ContDiffAt ℝ 2 v x)
     (hstrict : ∀ x ∈ U, ellipticOp A b (fun _ ↦ 0) v x < 0) :
     ∃ x ∈ frontier U, IsMaxOn v (closure U) x := by
-  have hcomp : IsCompact (closure U) := hUbdd.isCompact_closure
-  obtain ⟨x₀, hx₀mem, hx₀max⟩ := hcomp.exists_isMaxOn hUne.closure hv_cont
+  obtain ⟨x₀, hx₀mem, hx₀max⟩ := hUbdd.isCompact_closure.exists_isMaxOn hUne.closure hv_cont
   by_cases hx₀U : x₀ ∈ U
-  · exfalso
-    have hloc : IsLocalMax v x₀ :=
+  · have hloc : IsLocalMax v x₀ :=
       hx₀max.isLocalMax (Filter.mem_of_superset (hUopen.mem_nhds hx₀U) subset_closure)
     exact absurd (ellipticOp_nonneg_at_interior_max hA hAsymm hx₀U (hv_smooth x₀ hx₀U) hloc)
       (not_le.mpr (hstrict x₀ hx₀U))
@@ -345,8 +313,7 @@ theorem le_of_ellipticOp_nonpos_of_lt (hn : 0 < n)
       (ellipticOp_expWeight_neg hA hx₀U (hb x₀ hx₀U) ⟨0, hn⟩ (by positivity) hθlam)]
   have h1 : u y + δ / w z * w y ≤ u x₀ + δ / w z * w x₀ := hmax hy
   have h2 : δ / w z * w x₀ ≤ δ := by
-    rw [div_mul_eq_mul_div, div_le_iff₀ hwz]
-    exact mul_le_mul_of_nonneg_left (hz hx₀) hδ.le
+    simpa [div_mul_eq_mul_div, div_le_iff₀ hwz] using mul_le_mul_of_nonneg_left (hz hx₀) hδ.le
   have h3 : 0 < δ / w z * w y := mul_pos hε (expWeight_pos lam _ y)
   linarith
 

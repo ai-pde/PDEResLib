@@ -168,8 +168,7 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The modulus of the exponential of `symb ξ` is the Poisson factor. -/
 private theorem norm_cexp_symb (ξ : E) (p : WithLp 2 (E × ℝ)) :
     ‖cexp (symb ξ p)‖ = Real.exp (-(2 * Real.pi * ‖ξ‖ * (WithLp.ofLp p).2)) := by
-  rw [Complex.norm_exp, symb_apply]
-  simp
+  simp [Complex.norm_exp, symb_apply]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The exponent `symb ξ` has norm at most `4π ‖ξ‖`. -/
@@ -193,9 +192,7 @@ theorem integrable_dirDerivSymbol_dampedFourier (Φ : Lp ℂ 2 (volume : Measure
   simp_rw [← symb_mul]
   refine ((integrable_pow_mul_exp_mul_norm_fourier Φ (mul_pos Real.two_pi_pos hz) 1).const_mul
     (4 * Real.pi * ‖v‖)).mono' ?_ (ae_of_all _ fun ξ ↦ ?_)
-  · have hm : AEStronglyMeasurable ((𝓕 Φ : Lp ℂ 2 (volume : Measure E)) : E → ℂ) volume :=
-      (Lp.memLp _).aestronglyMeasurable
-    have := continuous_symb (E := E)
+  · have := continuous_symb (E := E)
     unfold dampedFourier
     fun_prop
   · rw [norm_mul, dampedFourier, norm_mul, Complex.norm_real,
@@ -252,17 +249,12 @@ theorem fderiv_poissonExtension_apply (hΦ : (Φ : E → ℂ) =ᵐ[volume] fun x
   -- instance search does not find these for the operator space of `WithLp 2 (E × ℝ)`
   have : NormSMulClass ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) :=
     @NormedSpace.toNormSMulClass ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) _ _ _
-  have : IsBoundedSMul ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) :=
-    @NormSMulClass.toIsBoundedSMul ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) _ _ _ _
-  have : ContinuousSMul ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) :=
-    @IsBoundedSMul.continuousSMul ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) _ _ _ _ _ _
   set p₀ : WithLp 2 (E × ℝ) := WithLp.toLp 2 (x, z)
   set Φ' : E → ℂ := ((𝓕 Φ : Lp ℂ 2 (volume : Measure E)) : E → ℂ)
   set F : WithLp 2 (E × ℝ) → E → ℂ := fun p ξ ↦ Φ' ξ * cexp (symb ξ p)
   set F' : WithLp 2 (E × ℝ) → E → WithLp 2 (E × ℝ) →L[ℝ] ℂ :=
     fun p ξ ↦ Φ' ξ • (cexp (symb ξ p) • symb ξ)
   set s : Set (WithLp 2 (E × ℝ)) := {p | z / 2 < (WithLp.ofLp p).2}
-  have hm : AEStronglyMeasurable Φ' volume := (Lp.memLp _).aestronglyMeasurable
   have hcs := continuous_symb (E := E)
   have hs : s ∈ nhds p₀ := (isOpen_lt_snd (z / 2)).mem_nhds (show z / 2 < z by linarith)
   have hbound : Integrable fun ξ ↦ 4 * Real.pi *
@@ -284,18 +276,16 @@ theorem fderiv_poissonExtension_apply (hΦ : (Φ : E → ℂ) =ᵐ[volume] fun x
       _ = _ := by ring
   have hFi : Integrable (F p₀) :=
     (integrable_pow_mul_exp_mul_norm_fourier Φ (mul_pos Real.two_pi_pos hz) 0).mono'
-      (by simp only [F]; fun_prop) (ae_of_all _ fun ξ ↦ by
-        simp only [F, p₀, Φ', norm_mul, norm_cexp_symb, pow_zero, one_mul]
-        exact le_of_eq (by ring_nf))
+      (by fun_prop) (ae_of_all _ fun ξ ↦ by
+        simpa [F, p₀, Φ', norm_mul, norm_cexp_symb, pow_zero, one_mul] using le_of_eq (by ring_nf))
   have hderiv := hasFDerivAt_integral_of_dominated_of_fderiv_le (F := F) (F' := F') hs
-    (Filter.Eventually.of_forall fun p ↦ by simp only [F]; fun_prop) hFi
-    (by simp only [F']; fun_prop) (ae_of_all _ hF'le) hbound
+    (Filter.Eventually.of_forall fun p ↦ by fun_prop) hFi
+    (by fun_prop) (ae_of_all _ hF'le) hbound
     (ae_of_all _ fun ξ p _ ↦ ((symb ξ).hasFDerivAt.cexp).const_mul (Φ' ξ))
   set L := ∫ ξ, F' p₀ ξ
   -- `∫ F p ξ dξ = Θ(p)` on the half-space
   have hU : (fun p ↦ ∫ ξ, F p ξ) =ᶠ[nhds p₀] fun p ↦ (poissonExtension θ p : ℂ) := by
     filter_upwards [(isOpen_lt_snd (E := E) 0).mem_nhds (show 0 < z from hz)] with p hp
-    obtain ⟨⟨x', z'⟩⟩ := p
     rw [poissonExtension_eq_fourierInv hΦ hp, Real.fourierInv_eq]
     refine integral_congr_ae (ae_of_all _ fun ξ ↦ ?_)
     simp only [F]
@@ -307,7 +297,7 @@ theorem fderiv_poissonExtension_apply (hΦ : (Φ : E → ℂ) =ᵐ[volume] fun x
     (reCLM.hasFDerivAt.comp p₀ hC).congr_of_eventuallyEq
       (Filter.Eventually.of_forall fun p ↦ by simp)
   have hL : L = ofRealCLM ∘L (reCLM ∘L L) := hC.unique (ofRealCLM.hasFDerivAt.comp p₀ hR)
-  have hFi' := hbound.mono' (f := F' p₀) (by simp only [F']; fun_prop)
+  have hFi' := hbound.mono' (f := F' p₀) (by fun_prop)
     (ae_of_all _ fun ξ ↦ hF'le ξ p₀ (show z / 2 < z by linarith))
   rw [hR.fderiv, Real.fourierInv_eq]
   calc ((reCLM ∘L L) v : ℂ) = L v := by
@@ -332,7 +322,7 @@ theorem lintegral_Ioi_mul_exp_eq (ξ : E) :
   have ha : -(4 * Real.pi * ‖ξ‖) < 0 := by have := Real.pi_pos; nlinarith
   have he : (fun z : ℝ ↦ 8 * Real.pi ^ 2 * ‖ξ‖ ^ 2 * Real.exp (-(4 * Real.pi * z * ‖ξ‖))) =
       fun z ↦ 8 * Real.pi ^ 2 * ‖ξ‖ ^ 2 * Real.exp (-(4 * Real.pi * ‖ξ‖) * z) := by
-    funext z; ring_nf
+    ring_nf
   rw [← ofReal_integral_eq_lintegral_ofReal, he, integral_const_mul, integral_exp_mul_Ioi ha]
   · congr 1
     rw [mul_zero, Real.exp_zero]
@@ -349,7 +339,7 @@ theorem enorm_dampedFourier_sq (Φ : Lp ℂ 2 (volume : Measure E)) (z : ℝ) (�
         ‖(𝓕 Φ : Lp ℂ 2 (volume : Measure E)) ξ‖ₑ ^ 2 := by
   simp only [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _)]
   rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity),
-    ← ENNReal.ofReal_mul (by have := Real.exp_pos (-(4 * Real.pi * z * ‖ξ‖)); positivity)]
+    ← ENNReal.ofReal_mul (by positivity)]
   congr 1
   have hx : Real.exp (-(4 * Real.pi * z * ‖ξ‖)) = Real.exp (-(2 * Real.pi * z * ‖ξ‖)) ^ 2 := by
     rw [sq, ← Real.exp_add]; ring_nf
@@ -490,7 +480,6 @@ theorem integrableOn_inner_gradient_poissonExtension
     ((measurable_gradient' _).aestronglyMeasurable.inner
       (measurable_gradient' φ).aestronglyMeasurable)
     (ae_of_all _ fun p ↦ ?_)
-  rw [Real.norm_eq_abs]
   exact abs_real_inner_le_norm _ _
 
 /-- The Fourier-side integrand of the Dirichlet form `∫ ⟪∇Θ, ∇φ⟫(x, z) dx` at height `z`:
@@ -517,7 +506,7 @@ theorem integral_slice_inner_gradient_poissonExtension
   set f := fun i (x : E) ↦ (fderiv ℝ φ (WithLp.toLp 2 (x, z)) (b i) : ℂ) with hfdef
   have hH : ∀ i, Integrable (H i) := fun i ↦ integrable_dirDerivSymbol_dampedFourier _ hz _
   have hf : ∀ i, Integrable (f i) := fun i ↦
-    (by have := hφ.continuous_fderiv one_ne_zero; fun_prop : Continuous (f i))
+    (by fun_prop : Continuous (f i))
       |>.integrable_of_hasCompactSupport ((hasCompactSupport_slice
         (hφc.fderiv_apply (𝕜 := ℝ) (b i)) z).comp_left Complex.ofReal_zero)
   have hpt : ∀ x, ((⟪gradient (poissonExtension θ) (WithLp.toLp 2 (x, z)),
@@ -576,7 +565,6 @@ theorem integrable_dirichletFormIntegrand
         ‖partialFourier (vertDeriv φ) q.2 q.1‖ₑ ^ 2).aemeasurable]
     simp_rw [← lintegral_enorm_fderiv_slice hφ hφc]
     rw [← lintegral_upperHalfSpace ((measurable_fderiv ℝ φ).eNorm.pow_const 2).aemeasurable]
-    refine (setLIntegral_le_lintegral _ _).trans_lt ?_
     exact (memLp_two_iff_lintegral_enorm_sq_lt_top
       (hφ.continuous_fderiv one_ne_zero).aestronglyMeasurable).1
       ((hφ.continuous_fderiv one_ne_zero).memLp_of_hasCompactSupport (hφc.fderiv (𝕜 := ℝ)))
@@ -599,38 +587,20 @@ theorem integrable_dirichletFormIntegrand
       _ < ⊤ := by
           rw [lintegral_mul_enorm_fourier_sq_eq]
           exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.pow_lt_top hΦ')
-  have hB₁ : MemLp (fun q : ℝ × E ↦ 2 * Real.pi * ‖q.2‖ * ‖partialFourier φ q.2 q.1‖) 2 μ := by
-    rw [memLp_two_iff_lintegral_enorm_sq_lt_top (by fun_prop : Continuous fun q : ℝ × E ↦
-      2 * Real.pi * ‖q.2‖ * ‖partialFourier φ q.2 q.1‖).aestronglyMeasurable]
-    refine lt_of_le_of_lt (lintegral_mono fun q ↦ ?_) hQ
-    refine le_trans (le_of_eq ?_) le_self_add
-    rw [← ofReal_norm, ← ofReal_norm (partialFourier φ q.2 q.1),
-      ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_pow (norm_nonneg _),
-      ← ENNReal.ofReal_mul (by positivity), Real.norm_of_nonneg (by positivity)]
-    ring_nf
-  have hB₂ : MemLp (fun q : ℝ × E ↦ ‖partialFourier (vertDeriv φ) q.2 q.1‖) 2 μ := by
-    rw [memLp_two_iff_lintegral_enorm_sq_lt_top hPd.norm.aestronglyMeasurable]
-    refine lt_of_le_of_lt (lintegral_mono fun q ↦ ?_) hQ
-    simp
-  refine (hA.norm.integrable_mul (hB₁.add hB₂)).mono' ?_ (ae_of_all _ fun q ↦ ?_)
-  · have e : Function.uncurry (dirichletFormIntegrand Φ φ) = fun q ↦
-        ((4 * Real.pi ^ 2 * ‖q.2‖ ^ 2 : ℝ) : ℂ) * dampedFourier Φ q.1 q.2 *
-          starRingEnd ℂ (partialFourier φ q.2 q.1) +
-        (-(2 * Real.pi * ‖q.2‖ : ℝ) * dampedFourier Φ q.1 q.2) *
-          starRingEnd ℂ (partialFourier (vertDeriv φ) q.2 q.1) := rfl
-    rw [e]
-    exact (((by fun_prop : Continuous fun q : ℝ × E ↦
-      ((4 * Real.pi ^ 2 * ‖q.2‖ ^ 2 : ℝ) : ℂ)).aestronglyMeasurable.mul hD).mul
-        (hP.star.aestronglyMeasurable)).add
-      ((((by fun_prop : Continuous fun q : ℝ × E ↦
-        (-(2 * Real.pi * ‖q.2‖ : ℝ) : ℂ)).aestronglyMeasurable.mul hD)).mul
-          hPd.star.aestronglyMeasurable)
-  · simp only [Function.uncurry, dirichletFormIntegrand, Pi.mul_apply, Pi.add_apply]
-    refine (norm_add_le _ _).trans (le_of_eq ?_)
-    simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, RCLike.norm_conj, norm_neg,
-      abs_two, abs_pow, abs_norm, abs_of_pos Real.pi_pos,
-      abs_of_pos (by norm_num : (0 : ℝ) < 4)]
-    ring
+  have hB₁ : MemLp (fun q : ℝ × E ↦ (-(2 * Real.pi * ‖q.2‖ : ℝ) : ℂ) * partialFourier φ q.2 q.1)
+      2 μ := (memLp_two_iff_lintegral_enorm_sq_lt_top (by fun_prop)).2
+    ((lintegral_mono fun q ↦ le_add_of_le_left (le_of_eq (by
+      rw [eNorm_mul, mul_pow, ← ofReal_norm (_ : ℂ), ← ENNReal.ofReal_pow (norm_nonneg _),
+        norm_neg, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+      ring_nf))).trans_lt hQ)
+  have hB₂ : MemLp (fun q : ℝ × E ↦ partialFourier (vertDeriv φ) q.2 q.1) 2 μ :=
+    (memLp_two_iff_lintegral_enorm_sq_lt_top hPd.aestronglyMeasurable).2
+      ((lintegral_mono fun _ ↦ le_add_self).trans_lt hQ)
+  refine (hA.integrable_mul (hB₁.add hB₂).star).congr (ae_of_all _ fun q ↦ ?_)
+  simp only [Function.uncurry, dirichletFormIntegrand, Pi.mul_apply, Pi.add_apply, Pi.star_apply,
+    RCLike.star_def, map_add, map_mul, map_neg, Complex.conj_ofReal]
+  push_cast
+  ring
 
 /-- **Integration in `z`**: `∫₀^∞ dirichletFormIntegrand Φ φ z ξ dz = 2π‖ξ‖ 𝓕Φ(ξ) conj φ̂(ξ, 0)`
 for `φ ∈ C¹_c` (the fundamental theorem of calculus for `z ↦ e^{−2πz‖ξ‖} conj φ̂(ξ, z)`). -/
@@ -654,8 +624,7 @@ theorem integral_Ioi_dirichletFormIntegrand (Φ : Lp ℂ 2 (volume : Measure E))
       · funext t; simp only [e, id]; ring_nf
       · simp only [c, e, id]; push_cast; ring_nf
     have h := he.mul (hasDerivAt_partialFourier hφ hφc ξ z).star
-    simp only [← starRingEnd_apply] at h
-    exact h.congr_deriv (by simp only [g'])
+    assumption
   have hcont : Continuous g' := by
     have h1 := continuous_partialFourier_right hφ.continuous hφc ξ
     have h2 := continuous_partialFourier_right (continuous_vertDeriv hφ)

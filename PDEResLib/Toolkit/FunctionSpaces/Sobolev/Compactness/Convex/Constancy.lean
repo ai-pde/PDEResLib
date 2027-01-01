@@ -117,13 +117,8 @@ theorem WkpSpace.exists_ae_eq_const_of_derivLp_eq_zero (hΩ : IsPreconnected (Ω
     (hk : 1 ≤ k) {u : WkpSpace μ Ω p k F} (hu : WkpSpace.derivLp 1 hk u = 0) :
     ∃ C : F, ∀ᵐ x ∂μ.restrict Ω, u x = C := by
   have hD : weakFDeriv μ Ω (u : E → F) =ᵐ[μ.restrict Ω] 0 := by
-    filter_upwards [WkpSpace.coeFn_derivLp 1 hk u, Lp.coeFn_zero
-      (FrobeniusMultilinear E F 1) p (μ.restrict Ω)] with x h1 h2
-    rw [hu, h2] at h1
-    have h3 : weakIteratedFDeriv μ Ω 1 (u : E → F) x = 0 := by
-      rw [← FrobeniusMultilinear.ofFrobenius_toFrobenius (weakIteratedFDeriv μ Ω 1 _ x), ← h1]
-      rfl
-    simp [weakFDeriv, h3]
+    filter_upwards [WkpSpace.ae_weakIteratedFDeriv_eq_zero_of_derivLp_eq_zero hu] with x hx
+    simp [weakFDeriv, hx]
   exact exists_ae_eq_const_of_hasWeakFDeriv_zero hΩ
     ((u.memWkp.hasWeakFDeriv_weakFDeriv hk).congr_ae (ae_eq_refl _) hD)
 

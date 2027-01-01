@@ -73,11 +73,7 @@ theorem eLpNorm_le_enorm (hs0 : 0 < s) (hs1 : s < 1) (hsp : s * p < Module.finra
     exact ENNReal.ofReal_le_ofReal (norm_toLp_le u)
   have hS : fracDiffENorm μ univ p s u ≤ ‖u‖ₑ := by
     have hfr : Int.fract s ≠ 0 := by rw [Int.fract_eq_self.2 ⟨hs0.le, hs1⟩]; exact hs0.ne'
-    have h := homogeneousWspENorm_le_enorm hfr u
-    rw [homogeneousWspENorm_of_mem_Ioo ⟨hs0, hs1⟩] at h
-    have h' : ∀ f : E → F, fracDiffENorm μ ((⊤ : Opens E) : Set E) p s f =
-        fracDiffENorm μ univ p s f := fun f ↦ by rw [Opens.coe_top]
-    rwa [h'] at h
+    simpa [homogeneousWspENorm_of_mem_Ioo ⟨hs0, hs1⟩] using homogeneousWspENorm_le_enorm hfr u
   calc eLpNorm u q μ ≤ eLpNorm u p μ + fracSobolevConst μ s p * fracDiffENorm μ univ p s u :=
         eLpNorm_le_eLpNorm_add_fracSobolevConst_mul_fracDiffENorm hp hs0 hsp hpq hq (memLp u)
     _ ≤ ‖u‖ₑ + fracSobolevConst μ s p * ‖u‖ₑ := by gcongr
@@ -114,7 +110,6 @@ def toLpOfLE (hs0 : 0 < s) (hs1 : s < 1) (hsp : s * p < Module.finrank ℝ E)
       refine ENNReal.toReal_le_of_le_ofReal (by positivity) ?_
       rw [ENNReal.ofReal_mul (by positivity), ofReal_norm]
       refine (eLpNorm_le_enorm hs0 hs1 hsp hpq hq u).trans_eq ?_
-      congr 1
       rw [ENNReal.ofReal_add zero_le_one NNReal.zero_le_coe, ENNReal.ofReal_one,
         ENNReal.ofReal_coe_nnreal]
 

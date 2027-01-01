@@ -187,7 +187,7 @@ private theorem exists_exponent_memWkp_one (hΩ : HasConeCondition (Ω : Set E))
     field_simp
     ring
   refine hf.memWkp_of_hasConeCondition_critical hΩ hp1'' ?_ hcrit
-  have h1 : 0 < (q : ℝ)⁻¹ := by rw [hqx]; positivity
+  have h1 : 0 < (q : ℝ)⁻¹ := by positivity
   rwa [hcrit, sub_pos, div_lt_iff₀ hn0, ← div_eq_inv_mul, lt_div_iff₀ hp0] at h1
 
 /-- **`W^{k,p}(Ω) ⊂ C^{0,α}` on bounded Lipschitz domains**, `k ≥ 1`, `1 ≤ p < ∞`, `0 < α < 1`,
@@ -210,7 +210,7 @@ theorem HasLipschitzBoundary.exists_holderWith_ae_eq_enorm_higherOrder [Nontrivi
   obtain ⟨g, hg, hH, hB⟩ := hC₁ (T u)
   have hTu : ‖T u‖₊ ≤ ‖T‖₊ * ‖u‖₊ := T.le_opNNNorm u
   have hB' : ∀ x, ‖g x‖ ≤ ((C₁ * ‖T u‖₊ : ℝ≥0) : ℝ) := fun x ↦ by
-    rw [NNReal.coe_mul, coe_nnNorm]; exact hB x
+    exact hB x
   have hαq' : α ≤ (1 - n / q.toReal).toNNReal := by
     have : (0 : ℝ) ≤ α := α.coe_nonneg
     rw [Real.le_toNNReal_iff_coe_le (by linarith)]
@@ -243,7 +243,6 @@ theorem HasLipschitzBoundary.exists_fracDiffENorm_top_le_enorm [Nontrivial E]
   obtain ⟨g, hg, hH, -⟩ := hC u
   rw [← fracDiffENorm_congr_ae hg]
   refine (fracDiffENorm_top_le_of_holderWith hH hα0).trans_eq ?_
-  rw [ENNReal.coe_mul]
   rfl
 
 /-- **The Hölder seminorm bound, all exponents `0 ≤ α < min 1 (k - n/p)`**: for `Ω` bounded and
@@ -266,8 +265,7 @@ theorem HasLipschitzBoundary.exists_fracDiffENorm_top_le_enorm_of_lt [Nontrivial
     ENNReal.mul_lt_top ENNReal.ofReal_lt_top hC, fun u ↦ ?_⟩
   refine (fracDiffENorm_le_of_le_of_norm_sub_le hαε.le (fun x hx y hy ↦ (norm_sub_le x y).trans
     (add_le_add (hR₀ x hx) (hR₀ y hy))) _).trans ?_
-  rw [mul_assoc]
-  exact mul_le_mul' le_rfl (hle u)
+  simpa [mul_assoc] using mul_le_mul' le_rfl (hle u)
 
 /-- **Hölder representatives of `W^{k,p}(Ω)` functions up to the boundary**, membership form:
 for `Ω` bounded and open with Lipschitz boundary, `1 ≤ p < ∞`, `k ≥ 1` and `0 < α < 1` with
@@ -283,7 +281,7 @@ theorem MemWkp.exists_holderWith_ae_eq_of_hasLipschitzBoundary [Nontrivial E]
     hα1 hαk
   obtain ⟨g, hg, hH, hB⟩ := hC (WkpSpace.ofMemWkp hf)
   exact ⟨g, C * ‖WkpSpace.ofMemWkp hf‖₊, hg.trans (WkpSpace.coeFn_ofMemWkp hf), hH,
-    fun x ↦ by rw [NNReal.coe_mul, coe_nnNorm]; exact hB x⟩
+    fun x ↦ hB x⟩
 
 /-- **Continuous representatives for `kp > n`** (`H^k(Ω) ⊂ C⁰` for `2k > n`): for `Ω` bounded and
 open with Lipschitz boundary and `1 ≤ p < ∞` with `kp > n`, every `f ∈ W^{k,p}(Ω; F)` agrees a.e.

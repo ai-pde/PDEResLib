@@ -43,8 +43,7 @@ theorem GeneratesYoungMeasure.tendstoInMeasure [IsFiniteMeasure μ] {ν : Kernel
     (fun y ↦ measurable_const.min (measurable_const.dist hg))
     (fun x ↦ continuous_const.min (continuous_id.dist continuous_const)) hb
   have h2 : ∫ x, ∫ y, min 1 (dist y (g x)) ∂(ν x) ∂μ = 0 := by
-    refine integral_eq_zero_of_ae (hν.mono fun x hx ↦ ?_)
-    simp [hx]
+    exact integral_eq_zero_of_ae (hν.mono fun x hx ↦ by simp [hx])
   rw [h2] at h1
   refine tendstoInMeasure_iff_dist.2 fun ε hε ↦ ?_
   have hδ : 0 < min 1 ε := lt_min one_pos hε
@@ -95,16 +94,12 @@ theorem ofReal_map_integral_le_lintegral [CompleteSpace F] {m : Measure F}
   have hc1 : Continuous fun y ↦ max (φ y) 0 := hc.max continuous_const
   have e (y : F) : ENNReal.ofReal (max (φ y) 0) = ENNReal.ofReal (φ y) := by
     rw [ENNReal.ofReal_max, ENNReal.ofReal_zero, max_eq_left zero_le]
-  have hi : Integrable (fun y ↦ max (φ y) 0) m := by
-    refine ⟨hc1.measurable.aestronglyMeasurable, ?_⟩
-    refine (hasFiniteIntegral_iff_ofReal (f := fun y ↦ max (φ y) 0)
-      (.of_forall fun y ↦ le_max_right _ _)).2 ?_
-    simpa only [e] using ht.lt_top
-  have h2 := h1.map_integral_le (μ := m) (f := fun y ↦ y) hc1.continuousOn isClosed_univ
-    (.of_forall fun _ ↦ mem_univ _) hm hi
-  have h3 := ENNReal.ofReal_le_ofReal h2
-  rw [ofReal_integral_eq_lintegral_ofReal hi (.of_forall fun y ↦ le_max_right _ _)] at h3
-  simpa only [e] using h3
+  have hi : Integrable (fun y ↦ max (φ y) 0) m := ⟨hc1.measurable.aestronglyMeasurable,
+    (hasFiniteIntegral_iff_ofReal (f := fun y ↦ max (φ y) 0)
+      (.of_forall fun y ↦ le_max_right _ _)).2 (by simpa only [e] using ht.lt_top)⟩
+  have h3 := ENNReal.ofReal_le_ofReal (h1.map_integral_le (μ := m) (f := fun y ↦ y)
+    hc1.continuousOn isClosed_univ (.of_forall fun _ ↦ mem_univ _) hm hi)
+  simpa [ofReal_integral_eq_lintegral_ofReal hi (.of_forall fun y ↦ le_max_right _ _)] using h3
 
 omit [MeasurableSpace F] [BorelSpace F] in
 /-- The limit in the sense of integrals over sets is unique almost everywhere. -/
@@ -162,8 +157,7 @@ theorem eq_dirac_of_lintegral_le_ofReal_map_integral [CompleteSpace F] {m : Meas
     m = Measure.dirac (∫ y, y ∂m) := by
   have hφi : Integrable φ m := by
     refine ⟨hc.measurable.aestronglyMeasurable, ?_⟩
-    rw [hasFiniteIntegral_iff_ofReal (.of_forall h0)]
-    exact h.trans_lt ENNReal.ofReal_lt_top
+    simpa [hasFiniteIntegral_iff_ofReal (.of_forall h0)] using h.trans_lt ENNReal.ofReal_lt_top
   rcases hφ.ae_eq_const_or_map_average_lt hc.continuousOn isClosed_univ
     (.of_forall fun _ ↦ mem_univ _) hm hφi with h1 | h1 <;>
     simp only [average_eq_integral] at h1
@@ -184,10 +178,7 @@ theorem tendstoInMeasure_of_strictConvexOn [FiniteDimensional ℝ F] [IsFiniteMe
     (hfin : ∫⁻ x, ENNReal.ofReal (φ (f₀ x)) ∂μ ≠ ⊤)
     (hlim : limsup (fun n ↦ ∫⁻ x, ENNReal.ofReal (φ (f n x)) ∂μ) atTop ≤
       ∫⁻ x, ENNReal.ofReal (φ (f₀ x)) ∂μ) : TendstoInMeasure μ f atTop f₀ := by
-  have : CompleteSpace F := FiniteDimensional.completeSpace ℝ F
-  have : ProperSpace F := FiniteDimensional.proper ℝ F
-  intro ε hε
-  refine tendsto_of_subseq_tendsto fun ns hns ↦ ?_
+  refine fun ε hε ↦ tendsto_of_subseq_tendsto fun ns hns ↦ ?_
   obtain ⟨k, ν, hk, hν, hY⟩ := exists_subseq_generatesYoungMeasure (fun n ↦ hf (ns n))
     ((isTightSequence_of_uniformIntegrable hf fun s _ _ ↦ uniformIntegrable_restrict hu s).comp ns)
   have hnk : Tendsto (fun n ↦ ns (k n)) atTop atTop := hns.comp hk.tendsto_atTop

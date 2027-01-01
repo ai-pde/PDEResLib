@@ -55,8 +55,7 @@ private theorem memWkpZero_of_tendsto_top (hp : 1 ≤ p) {g : ℕ → E → F} {
       weakIteratedFDeriv μ ⊤ j f x) p μ) atTop (𝓝 0)) :
     MemWkpZero μ Ω p k f := by
   refine memWkpZero_of_forall_tendsto hp hg0 (hf.mono_set le_top) fun j hj ↦ ?_
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (h j hj)
-    (fun _ ↦ bot_le) fun n ↦ ?_
+  refine tendsto_nhds_bot_mono' (h j hj) fun n ↦ ?_
   refine le_of_eq_of_le (eLpNorm_congr_ae ?_) (eLpNorm_restrict_le _ _ _ _)
   filter_upwards [(hg n).weakIteratedFDeriv_mono_set_ae_eq (le_top : Ω ≤ ⊤) hj,
     hf.weakIteratedFDeriv_mono_set_ae_eq (le_top : Ω ≤ ⊤) hj] with x h1 h2
@@ -107,14 +106,8 @@ private theorem memWkpZero_of_segment (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : E �
 omit [μ.IsAddHaarMeasure] in
 /-- Finite sums of functions of `W₀^{k,p}(Ω)`. -/
 private theorem memWkpZero_finsetSum {ι : Type*} (s : Finset ι) {g : ι → E → F}
-    (hg : ∀ i ∈ s, MemWkpZero μ Ω p k (g i)) : MemWkpZero μ Ω p k (∑ i ∈ s, g i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (memWkpZero_zero : MemWkpZero μ Ω p k (0 : E → F))
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi]
-    exact (hg i (Finset.mem_insert_self i s)).add
-      (ih fun j hj ↦ hg j (Finset.mem_insert_of_mem hj))
+    (hg : ∀ i ∈ s, MemWkpZero μ Ω p k (g i)) : MemWkpZero μ Ω p k (∑ i ∈ s, g i) :=
+  Finset.sum_induction g (MemWkpZero μ Ω p k) (fun _ _ ↦ .add) memWkpZero_zero hg
 
 /-- **Bounded support**: under the segment condition, `f ∈ W^{k,p}(E)` vanishing outside `Ω` and
 outside a ball is in `W₀^{k,p}(Ω)`. -/
@@ -135,8 +128,7 @@ private theorem memWkpZero_of_support_subset (hΩ : HasSegmentCondition (Ω : Se
     · simp [g, hx]
     · have hxΩ := hfΩ x hx
       simp only [g, ← Finset.sum_smul, hψ1 x ⟨subset_closure hxΩ.1, hxΩ.2⟩, one_smul]
-  rw [hsum]
-  exact memWkpZero_finsetSum _ fun i _ ↦ hpiece i
+  simpa [hsum] using memWkpZero_finsetSum _ fun i _ ↦ hpiece i
 
 /-- **Zero extension in `W^{k,p}(E)` implies `W₀^{k,p}(Ω)`** under the segment condition: for an
 open `Ω` satisfying the segment condition (bounded or not), `1 ≤ p < ∞` and `u : E → F`, if the

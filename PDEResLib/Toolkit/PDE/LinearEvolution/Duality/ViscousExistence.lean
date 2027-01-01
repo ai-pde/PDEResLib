@@ -70,8 +70,7 @@ theorem integrable_source {F : ℝ → StrongDual ℝ W} (hF : MemLp F 2 P.μ) {
   refine ((hF.integrable one_le_two).norm.mul_const S).mono'
     (Continuous.comp_aestronglyMeasurable₂ (g := fun (L : StrongDual ℝ W) (w : W) ↦ L w)
       (continuous_fst.clm_apply continuous_snd) hF.aestronglyMeasurable hc'.aestronglyMeasurable) ?_
-  refine ae_restrict_of_forall_mem measurableSet_Ioo fun t ht ↦ ?_
-  exact ((F t).le_opNorm _).trans
+  exact ae_restrict_of_forall_mem measurableSet_Ioo fun t ht ↦ ((F t).le_opNorm _).trans
     (mul_le_mul_of_nonneg_left (hS t (Ioo_subset_Icc_self ht)) (norm_nonneg _))
 
 /-- The data functional as a linear map on the tests. -/
@@ -122,8 +121,6 @@ theorem exists_viscous_weak_solution {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ C
       have h1 : ‖X‖ ≤ √(K / (2 * P.gardingConst)) * ‖G‖ :=
         le_sqrt_mul_of_sq_le (norm_nonneg _) (norm_nonneg _) (by positivity) (by
           rw [div_mul_eq_mul_div, le_div_iff₀ hc2]; nlinarith [sq_nonneg ‖P.ι ((h : ℝ → V) 0)‖])
-      have hsq : √(K / (2 * P.gardingConst)) = √K / √(2 * P.gardingConst) :=
-        Real.sqrt_div' K hc2.le
       change |P.dataFunctional u₀ F h| ≤ _
       rw [dataFunctional, P.integral_source_eq_inner hF hc]
       calc |⟪u₀, P.ι ((h : ℝ → V) 0)⟫ + ⟪X, l2Rep P.μ F⟫|
@@ -134,13 +131,12 @@ theorem exists_viscous_weak_solution {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ C
         _ ≤ ‖u₀‖ * (√K * ‖G‖) + √(K / (2 * P.gardingConst)) * ‖G‖ * Fn := by
             gcongr
         _ = √K * (‖u₀‖ + Fn / √(2 * P.gardingConst)) * ‖G‖ := by
-            rw [hsq]; ring)
+            rw [Real.sqrt_div' K hc2.le]; ring)
   refine ⟨u, fun h hh ↦ ?_, hub⟩
   have e := hu ⟨h, hh⟩
   rw [viscousAdjoint_apply, inner_l2Rep (P.memLp_viscousAdjointDual κ r hh)] at e
   change _ = P.dataFunctional u₀ F h at e
   rw [← e]
-  refine integral_congr_ae (Eventually.of_forall fun t ↦ ?_)
   simp only [viscousAdjointDual_apply]
 
 end LinearEvolutionData

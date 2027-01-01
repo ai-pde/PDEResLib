@@ -57,31 +57,21 @@ theorem totallyBounded_inclusionOfMemWkp_image_of_hasConeCondition {a : ℝ≥0�
     (ha : a ≠ ⊤) (hq : q ≠ ⊤) (haq : a.toReal⁻¹ - n⁻¹ < q.toReal⁻¹) {m : ℕ}
     (h : ∀ ⦃f : E → F⦄, MemWkp μ Ω a (m + 1) f → MemWkp μ Ω q m f) (R : ℝ) :
     TotallyBounded (inclusionOfMemWkp μ Ω F h '' closedBall (0 : WkpSpace μ Ω a (m + 1) F) R) := by
-  refine totallyBounded_of_forall_derivLp fun i hi ↦ ?_
-  set L : (E [×i]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F i :=
-    ((FrobeniusMultilinear.continuousLinearEquiv E F i).symm :
-      (E [×i]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F i) with hL
-  refine ((totallyBounded_setOf_memWkp_of_hasConeCondition_of_lt (F := E [×i]→L[ℝ] F) ha hΩ hb hq
-    haq R).image (L.compLpL q (μ.restrict Ω)).uniformContinuous).subset ?_
-  rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
+  refine totallyBounded_of_forall_ae_eq fun i hi ↦
+    ⟨_, totallyBounded_setOf_memWkp_of_hasConeCondition_of_lt ha hΩ hb hq haq R, ?_⟩
+  rintro _ ⟨u, hu, rfl⟩
   rw [mem_closedBall_zero_iff] at hu
-  have hR : ‖u‖ₑ ≤ ENNReal.ofReal R := by
-    rw [← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal hu
+  have hR : ‖u‖ₑ ≤ ENNReal.ofReal R := (ofReal_norm u).symm.trans_le (ENNReal.ofReal_le_ofReal hu)
   set v := inclusionOfMemWkp μ Ω F h u
   have hvu : weakIteratedFDeriv μ Ω i (v : E → F) =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω i u :=
     weakIteratedFDeriv_congr_ae (coeFn_inclusionOfMemWkp h u)
   have hmem : MemLp (weakIteratedFDeriv μ Ω i (u : E → F)) q (μ.restrict Ω) :=
     (v.memWkp.memLp_weakIteratedFDeriv hi).ae_eq hvu
   refine ⟨hmem.toLp _, ⟨_, u.memWkp.weakIteratedFDeriv_memWkp (k := 1) (by omega),
-    (eLpNorm_weakIteratedFDeriv_le_enorm u (by omega)).trans hR, ?_, MemLp.coeFn_toLp _⟩, ?_⟩
-  · rw [u.memWkp.eLpNorm_weakIteratedFDeriv_one_weakIteratedFDeriv (by omega)]
-    exact (eLpNorm_weakIteratedFDeriv_le_enorm u (show i + 1 ≤ m + 1 by omega)).trans hR
-  · refine Lp.ext ?_
-    filter_upwards [L.coeFn_compLpL (p := q) (μ := μ.restrict Ω) (hmem.toLp _),
-      MemLp.coeFn_toLp hmem, coeFn_derivLp i hi v, hvu] with x h₁ h₂ h₃ h₄
-    rw [h₁, h₂, h₃, h₄, hL]
-    rfl
+    (eLpNorm_weakIteratedFDeriv_le_enorm u (by omega)).trans hR, ?_, MemLp.coeFn_toLp _⟩,
+    (MemLp.coeFn_toLp _).trans hvu.symm⟩
+  rw [u.memWkp.eLpNorm_weakIteratedFDeriv_one_weakIteratedFDeriv (by omega)]
+  exact (eLpNorm_weakIteratedFDeriv_le_enorm u (show i + 1 ≤ m + 1 by omega)).trans hR
 
 /-- **`W^{m+1,a}(Ω) ⋐ W^{m,q}(Ω)` on bounded cone domains**: under the hypotheses of
 `WkpSpace.totallyBounded_inclusionOfMemWkp_image_of_hasConeCondition`, the inclusion is a compact
@@ -112,7 +102,6 @@ private theorem exists_intermediate_exponent [NormedSpace ℝ E] (hp1 : 1 ≤ p)
   have hn0 : 0 < n⁻¹ := inv_pos.2 hn
   have e : p.toReal⁻¹ - ((k : ℝ) - (j + 1 : ℕ)) / n - n⁻¹ = p.toReal⁻¹ - ((k : ℝ) - j) / n := by
     push_cast
-    field_simp
     ring
   obtain ⟨δ, hδ0, hδ⟩ := exists_between (lt_min (sub_pos.2 hpq) hn0)
   obtain ⟨a, ha1, ha, h, hle⟩ := ENNReal.exists_le_or_lt_toReal_inv hp1 hp

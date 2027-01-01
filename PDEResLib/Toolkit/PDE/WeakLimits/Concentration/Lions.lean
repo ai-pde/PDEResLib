@@ -96,7 +96,6 @@ theorem TendstoVague.withDensity_le {g : ℕ → E → ℝ≥0∞} {m μ : Measu
     (h : TendstoVague g m μ) {g₀ : E → ℝ≥0∞} (hfin : ∫⁻ x, g₀ x ∂μ ≠ ⊤)
     (hK : ∀ K, IsCompact K → ∫⁻ x in K, g₀ x ∂μ ≤ liminf (fun n ↦ ∫⁻ x in K, g n x ∂μ) atTop) :
     μ.withDensity g₀ ≤ m := by
-  have hproper : ProperSpace E := FiniteDimensional.proper ℝ E
   have hf : IsFiniteMeasure (μ.withDensity g₀) := isFiniteMeasure_withDensity hfin
   refine Measure.le_iff.2 fun A hA ↦ ?_
   rw [hA.measure_eq_iSup_isCompact]
@@ -197,14 +196,13 @@ private theorem add_sum_dirac_le {X : Type*} [MeasurableSpace X] [MeasurableSing
     ρ + Measure.sum (fun x : {x | m {x} ≠ 0} ↦ m {(x : X)} • Measure.dirac (x : X)) ≤ m := by
   have := hD.to_subtype
   set D := {x | m {x} ≠ 0}
-  have hDm : MeasurableSet D := hD.measurableSet
   have h1 : ρ.restrict Dᶜ = ρ :=
     Measure.restrict_eq_self_of_ae_mem (measure_eq_zero_iff_ae_notMem.1 h0)
   simp only [← Measure.restrict_singleton]
   rw [← Measure.restrict_iUnion (fun x y h ↦ by simpa [Subtype.ext_iff] using h)
     fun _ ↦ measurableSet_singleton _, iUnion_of_singleton_coe, ← h1]
   exact (by gcongr : _ ≤ m.restrict Dᶜ + m.restrict D).trans_eq
-    (Measure.restrict_compl_add_restrict hDm)
+    (Measure.restrict_compl_add_restrict hD.measurableSet)
 
 omit [FiniteDimensional ℝ F] in
 /-- The Sobolev inequality for `φ (u - v)`, with the product rule. -/
@@ -252,7 +250,6 @@ theorem MemD1.concentration_compactness (hp : 1 ≤ p) (hpq' : p < q)
       μ.withDensity (fun x ↦ ‖weakFDeriv μ ⊤ u₀ x‖ₑ ^ (p : ℝ)) +
         Measure.sum (fun x : {x | m {x} ≠ 0} ↦ m {(x : E)} • Measure.dirac (x : E)) ≤ m ∧
       ∀ x, ν {x} ^ (1 / (q : ℝ)) ≤ S * m {x} ^ (1 / (p : ℝ)) := by
-  have hproper : ProperSpace E := FiniteDimensional.proper ℝ E
   have : Nontrivial E := Module.finrank_pos_iff.1 hn
   have hp0 : 0 < p := one_pos.trans_le hp
   have hp0' : (0 : ℝ) < p := hp0

@@ -85,17 +85,15 @@ theorem _root_.Besov.Cutoff.rpow_bounds_of_block_ne_zero (χ : Besov.Cutoff E) (
   have h4 : 0 ≤ (2 : ℝ) ^ j := by positivity
   have hxa : x ≤ 4 * (1 + ‖ξ‖ ^ 2) := by
     rcases Nat.eq_zero_or_pos j with rfl | hj
-    · simp only [hx, pow_zero, one_pow]; nlinarith
+    · nlinarith
     · have h1 := χ.lt_norm_of_block_ne_zero hj h
       have h2 : (2 : ℝ) ^ j = 2 * 2 ^ (j - 1) := by
         rw [← pow_succ']; congr 1; omega
-      have h3 : (2 : ℝ) ^ j ≤ 2 * ‖ξ‖ := by rw [h2]; linarith
-      rw [hx]; nlinarith
+      nlinarith
   have hax : 1 + ‖ξ‖ ^ 2 ≤ 5 * x := by
     have h1 := χ.norm_lt_of_block_ne_zero h
-    rw [pow_succ] at h1
     have h5 : ‖ξ‖ ^ 2 ≤ ((2 : ℝ) ^ j * 2) ^ 2 := pow_le_pow_left₀ hn h1.le 2
-    rw [hx]; nlinarith
+    nlinarith
   rw [hxe]
   exact ⟨rpow_le_max_mul (by positivity) (by positivity) (by norm_num) (by norm_num) hxa hax,
     rpow_le_max_mul (by positivity) (by positivity) (by norm_num) (by norm_num) hax hxa⟩
@@ -171,8 +169,7 @@ theorem exists_isMultiplier_block (j : ℕ) (t : ℝ) :
     (χ.contDiff_block j).continuous).aestronglyMeasurable), by positivity, fun ξ ↦ ?_⟩
   rw [Real.rpow_zero, mul_one, Complex.norm_real, Real.norm_eq_abs]
   by_cases hb : χ.block j ξ = 0
-  · rw [hb, abs_zero]
-    exact mul_nonneg (by positivity) (bracket_rpow_nonneg ξ t)
+  · simpa [hb, abs_zero] using mul_nonneg (by positivity) (bracket_rpow_nonneg ξ t)
   · have h1 : c ≤ bracket ξ ^ t := hcR ξ (χ.norm_lt_of_block_ne_zero hb).le
     calc |χ.block j ξ| ≤ 2 * χ.supNorm := χ.abs_block_le j ξ
       _ = 2 * χ.supNorm / c * c := by field_simp

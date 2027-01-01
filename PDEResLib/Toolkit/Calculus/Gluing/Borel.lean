@@ -50,8 +50,7 @@ theorem iteratedDeriv_eq_zero_of_far (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0)
   have h : ψ =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) := by
     have ho : IsOpen {s : ℝ | 1 < |s|} := isOpen_lt continuous_const continuous_abs
     filter_upwards [ho.mem_nhds ht] with s hs using hψ0 s (le_of_lt hs)
-  rw [h.iteratedDeriv_eq, iteratedDeriv_const]
-  split_ifs <;> rfl
+  simp [h.iteratedDeriv_eq]
 
 /-- **Derivative bounds of the Borel terms**: for `j ≥ k`, `0 < ε ≤ 1`,
 `|∂ₜᵏ(ψ(t/ε)tʲ/j!)| ≤ A_k εʲ⁻ᵏ/(j−k)!`. -/
@@ -77,8 +76,6 @@ theorem abs_iteratedDeriv_borelTerm_le (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t
       (by exact_mod_cast le_top))]
     rw [show (fun t : ℝ ↦ t ^ j) = (· ^ j) from rfl, iteratedDeriv_pow]
     have e := Nat.factorial_mul_descFactorial hm
-    have hj : (j ! : ℝ) ≠ 0 := by positivity
-    have hjm : ((j - m)! : ℝ) ≠ 0 := by positivity
     have e' : ((j - m)! : ℝ) * (j.descFactorial m : ℝ) = (j ! : ℝ) := by exact_mod_cast e
     field_simp
     rw [← e']
@@ -90,12 +87,10 @@ theorem abs_iteratedDeriv_borelTerm_le (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t
     have hik : i ≤ k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
     rw [hdf, hdg (k - i) (by omega)]
     have h1 : |iteratedDeriv i ψ (ε⁻¹ * t)| ≤ M i := by
-      rw [← Real.norm_eq_abs]; exact hM i _
-    have h2 : |t| ^ (j - (k - i)) ≤ ε ^ (j - (k - i)) := pow_le_pow_left₀ (abs_nonneg _) ht _
+      exact hM i _
     have h3 : ((j - (k - i))! : ℝ)⁻¹ ≤ ((j - k)! : ℝ)⁻¹ := by
       have : (j - k)! ≤ (j - (k - i))! := Nat.factorial_le (by omega)
-      have h0 : (0 : ℝ) < (j - k)! := by positivity
-      exact inv_anti₀ h0 (by exact_mod_cast this)
+      gcongr
     have e4 : ε⁻¹ ^ i * ε ^ (j - (k - i)) = ε ^ (j - k) := by
       rw [show j - (k - i) = (j - k) + i by omega, pow_add, inv_pow]
       field_simp
@@ -149,8 +144,7 @@ theorem summable_inv_factorial_sub (A : ℝ) (k : ℕ) :
     funext j
     rw [show j + (k + 1) - k = j + 1 by omega, one_pow]
     ring
-  rw [e]
-  exact h.mul_left A
+  simpa [e] using h.mul_left A
 
 omit [CompleteSpace E] in
 /-- The derivatives of a vector-valued Borel term. -/
@@ -172,8 +166,7 @@ theorem iteratedDeriv_borelTerm_zero (hψ1 : ∀ t, |t| ≤ 1 / 2 → ψ t = 1) 
     (by exact_mod_cast le_top))]
   rw [show (fun t : ℝ ↦ t ^ j) = (· ^ j) from rfl, iteratedDeriv_fun_pow_zero]
   split_ifs with h
-  · subst h
-    field_simp
+  · field_simp
   · simp
 
 omit [CompleteSpace E] in

@@ -113,22 +113,13 @@ theorem integral_tensor_eq_of_forall_weak_schwartz (μ : Measure X) {a b : ℝ} 
     (∫ t in Ioo a b, -(deriv ρ t * ∫ x, φ x * f t x ∂μ) - ρ t * ∫ x, φ x * g t x ∂μ) =
       ρ a * ∫ x, φ x * f₀ x ∂μ := by
   obtain ⟨η, hηb, hη, hηD⟩ := exists_schwartz_eq_mul_of_hasCompactSupport (a := a) hρ hρb hφc hφ
-  have h := he η hηb
-  have hinit : (∫ x, η (a, x) * f₀ x ∂μ) = ρ a * ∫ x, φ x * f₀ x ∂μ := by
-    rw [← integral_const_mul]
-    exact integral_congr_ae (ae_of_all _ fun x ↦ by
-      dsimp only
-      rw [hη a ⟨le_rfl, hab⟩ x, mul_assoc])
-  rw [hinit] at h
-  refine Eq.trans (setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_) h
+  have key {c : ℝ} {v w : X → ℝ} (h : ∀ x, v x = c * φ x) :
+      ∫ x, v x * w x ∂μ = c * ∫ x, φ x * w x ∂μ := by
+    simp only [h, mul_assoc, integral_const_mul]
+  refine Eq.trans (setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_)
+    ((he η hηb).trans (key (hη a ⟨le_rfl, hab⟩)))
   have ht' := Ioo_subset_Icc_self ht
-  have h₁ : (∫ x, fderiv ℝ η (t, x) (1, 0) * f t x ∂μ) = deriv ρ t * ∫ x, φ x * f t x ∂μ := by
-    rw [← integral_const_mul]
-    exact integral_congr_ae (ae_of_all _ fun x ↦ by dsimp only; rw [hηD t ht' x, mul_assoc])
-  have h₂ : (∫ x, η (t, x) * g t x ∂μ) = ρ t * ∫ x, φ x * g t x ∂μ := by
-    rw [← integral_const_mul]
-    exact integral_congr_ae (ae_of_all _ fun x ↦ by dsimp only; rw [hη t ht' x, mul_assoc])
-  rw [h₁, h₂]
+  simp only [key (hηD t ht'), key (hη t ht')]
 
 variable [FiniteDimensional ℝ X] [BorelSpace X] {μ : Measure X} [IsFiniteMeasureOnCompacts μ]
 
@@ -137,7 +128,6 @@ omit [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] [Borel
 /-- The inner product with the class of a test function is the integral of the product. -/
 private theorem inner_toLp_eq {q : Lp ℝ 2 μ} {f : X → ℝ} (hq : (q : X → ℝ) =ᵐ[μ] f)
     {φ : X → ℝ} (hφ : MemLp φ 2 μ) : ⟪q, hφ.toLp φ⟫ = ∫ x, φ x * f x ∂μ := by
-  rw [MeasureTheory.L2.inner_def]
   apply integral_congr_ae
   filter_upwards [hq, hφ.coeFn_toLp] with x hx he
   simp only [Real.inner_apply, he, hx, mul_comm]
@@ -162,9 +152,8 @@ theorem ae_eq_add_intervalIntegral_of_forall_weak_schwartz {a b : ℝ} (hab : a 
   rintro _ ⟨⟨φ, hφc, hφ⟩, rfl⟩ ρ hρ hρb
   set hm := hφ.continuous.memLp_of_hasCompactSupport (μ := μ) (p := 2) hφc
   have h := integral_tensor_eq_of_forall_weak_schwartz μ hab he hρ hρb hφc hφ
-  have hiq : ∀ t, ⟪q t, hm.toLp φ⟫ = ∫ x, φ x * f t x ∂μ := fun t ↦ inner_toLp_eq (hQ t) hm
   have hir : ∀ t, ⟪r t, hm.toLp φ⟫ = ∫ x, φ x * g t x ∂μ := fun t ↦ inner_toLp_eq (hR t) hm
-  simp only [← hiq, ← hir, ← inner_toLp_eq h₀ hm] at h
+  simp only [← fun t ↦ inner_toLp_eq (hQ t) hm, ← hir, ← inner_toLp_eq h₀ hm] at h
   have hi {u : ℝ → Lp ℝ 2 μ} (hu : IntegrableOn u (Ioo a b)) {θ : ℝ → ℝ} (hθ : Continuous θ) :
       IntegrableOn (fun t ↦ ⟪u t, hm.toLp φ⟫ * θ t) (Ioo a b) :=
     have h₁ : Integrable (fun t ↦ ⟪u t, hm.toLp φ⟫) (volume.restrict (Ioo a b)) :=

@@ -113,8 +113,7 @@ theorem sectionLp_congr {f f' : T × Y → E} {t : T}
     (h : (fun y ↦ f (t, y)) =ᵐ[ν] fun y ↦ f' (t, y)) :
     sectionLp p ν f t = sectionLp p ν f' t := by
   by_cases hf : MemLp (fun y ↦ f (t, y)) p ν
-  · rw [sectionLp_of_memLp hf, sectionLp_of_memLp (hf.ae_eq h)]
-    exact MemLp.toLp_congr _ _ h
+  · simpa [sectionLp_of_memLp hf, sectionLp_of_memLp (hf.ae_eq h)] using h
   · rw [sectionLp_of_not_memLp hf, sectionLp_of_not_memLp fun h' ↦ hf (h'.ae_eq h.symm)]
 
 /-! ### Sections of continuous compactly supported functions -/
@@ -226,8 +225,7 @@ with respect to `ν`. -/
 theorem sectionLp_ae_eq (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν)) :
     ∀ᵐ t ∂μ, sectionLp p ν f t =ᵐ[ν] fun y ↦ f (t, y) := by
   filter_upwards [ae_memLp_prodMk_left hp hf] with t ht
-  rw [sectionLp_of_memLp ht]
-  exact ht.coeFn_toLp
+  simpa [sectionLp_of_memLp ht] using ht.coeFn_toLp
 
 variable [Fact (1 ≤ p)]
 
@@ -284,7 +282,6 @@ theorem aestronglyMeasurable_sectionLp (hp : p ≠ ∞) {f : T × Y → E}
 theorem eLpNorm_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν)) :
     eLpNorm (sectionLp p ν f) p μ = eLpNorm f p (μ.prod ν) := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
-  have hpr : p.toReal ≠ 0 := (ENNReal.toReal_pos hp0 hp).ne'
   have hm := hf.aestronglyMeasurable
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (aestronglyMeasurable_sectionLp hp hm),
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hm, lintegral_prod _ (hm.eNorm.pow_const _)]
@@ -293,7 +290,7 @@ theorem eLpNorm_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (�
   filter_upwards [ae_memLp_prodMk_left hp hf] with t ht
   rw [sectionLp_of_memLp ht, Lp.eNorm_def, eLpNorm_congr_ae ht.coeFn_toLp,
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp ht.aestronglyMeasurable, ← ENNReal.rpow_mul,
-    one_div, inv_mul_cancel₀ hpr,
+    one_div, inv_mul_cancel₀ ((ENNReal.toReal_pos hp0 hp).ne'),
     ENNReal.rpow_one]
 
 /-- The sections of a function in `Lᵖ(μ × ν)` form an element of `Lᵖ(μ; Lᵖ(ν))`. -/
@@ -468,7 +465,6 @@ theorem integral_inner_lpUncurry_symm (g : Lp E 2 (μ.prod ν)) {ψ : T × Y →
       ∫ t, ∫ y, ⟪g (t, y), ψ (t, y)⟫_𝕜 ∂ν ∂μ := by
   refine integral_congr_ae ?_
   filter_upwards [lpUncurry_symm_apply_ae 𝕜 ENNReal.ofNat_ne_top g, hΨ] with t h1 h2
-  rw [L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [h1, h2] with y k1 k2
   rw [k1, k2]
@@ -538,7 +534,6 @@ theorem exists_stronglyMeasurable_forall_ae_eq {T Y E : Type*} [MeasurableSpace 
     ((hg k).comp_measurable measurable_prodMk_left).aestronglyMeasurable
   have h0 : Tendsto (fun k ↦ eLpNorm ((fun y ↦ g k (t, y)) - (F t : Y → E)) p ν) atTop (𝓝 0) := by
     simp only [hnorm]
-    rw [← ENNReal.ofReal_zero]
     refine ENNReal.tendsto_ofReal (squeeze_zero (fun _ ↦ dist_nonneg) (fun k ↦ (hdist k t).le) ?_)
     exact tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
   have h1 : ∀ᵐ y ∂ν, ∃ l : E, Tendsto (fun k ↦ g k (t, y)) atTop (𝓝 l) := by

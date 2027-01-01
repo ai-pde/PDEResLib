@@ -124,8 +124,6 @@ theorem eq_of_hasDerivAt_Icc [FiniteDimensional ℝ E] {g : E × ℝ × ℝ → 
     (h₂ : ∀ t ∈ Icc a b, HasDerivAt ψ₂ (g (ψ₂ t, ε, t)) t) (h0 : ψ₁ 0 = ψ₂ 0) :
     ∀ t ∈ Icc a b, ψ₁ t = ψ₂ t := by
   intro t ht
-  set c₁ : ℝ → E × ℝ × ℝ := fun t ↦ (ψ₁ t, ε, t) with hc₁
-  set c₂ : ℝ → E × ℝ × ℝ := fun t ↦ (ψ₂ t, ε, t) with hc₂
   have hd : ∀ (ψ : ℝ → E), (∀ t ∈ Icc a b, HasDerivAt ψ (g (ψ t, ε, t)) t) →
       ∀ t ∈ Ioo a b, HasDerivAt (fun t ↦ ((ψ t, ε, t) : E × ℝ × ℝ))
         (augField g (ψ t, ε, t)) t := fun ψ hψ t ht ↦
@@ -148,7 +146,6 @@ variable [FiniteDimensional ℝ E]
 theorem continuous_inverse_fundamental {A : ℝ → E →L[ℝ] E} (hA : Continuous A)
     {M : ℝ → E →L[ℝ] E} (hM : ∀ t, HasDerivAt M ((A t).comp (M t)) t) (hM0 : M 0 = 1) :
     Continuous fun s ↦ Ring.inverse (M s) := by
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hMc : Continuous M := continuous_iff_continuousAt.mpr fun s ↦ (hM s).continuousAt
   refine continuous_iff_continuousAt.mpr fun s ↦ ?_
   have h1 := NormedRing.inverse_continuousAt
@@ -161,7 +158,6 @@ theorem eq_integral_evolution {A : ℝ → E →L[ℝ] E} (hA : Continuous A) {b
     (hb : Continuous b) {M : ℝ → E →L[ℝ] E} (hM : ∀ t, HasDerivAt M ((A t).comp (M t)) t)
     (hM0 : M 0 = 1) {z : ℝ → E} (hz : ∀ t, HasDerivAt z (A t (z t) + b t) t) (hz0 : z 0 = 0)
     (t : ℝ) : z t = ∫ s in (0:ℝ)..t, (M t * Ring.inverse (M s)) (b s) := by
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   rw [ODE.Variational.eq_fundamental_integral hA hb hM hM0 hz hz0 t]
   have hint : Continuous fun s ↦ Ring.inverse (M s) (b s) :=
     (continuous_inverse_fundamental hA hM hM0).clm_apply hb
@@ -187,7 +183,6 @@ private theorem exists_isGlobalFlow_along_solution {g : E × ℝ × ℝ → E} (
       (∀ t ∈ Icc a b, φ t (ybar 0, 0, 0) = (ybar t, 0, t)) ∧
       (∀ t ∈ Icc a b, cutoffField g χ =ᶠ[𝓝 (ybar t, 0, t)] augField g) ∧
       ∀ x ∈ ball ((ybar 0, 0, 0) : E × ℝ × ℝ) r, ∀ t ∈ Icc a b, χ (φ t x) = 1 := by
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   set c : ℝ → E × ℝ × ℝ := fun t ↦ (ybar t, 0, t)
   have hcc : ContinuousOn c (Icc a b) := fun t ht ↦ ((hybar t ht).continuousAt.prodMk
     (continuousAt_const.prodMk continuousAt_id)).continuousWithinAt
@@ -236,7 +231,6 @@ private theorem IsGlobalFlow.exists_variational {F : E × ℝ × ℝ → E × �
       (∀ t, IsUnit (M t)) ∧
       ∀ t, HasDerivAt (fun ε ↦ (φ t (y₀, ε, 0)).1) (∫ s in (0 : ℝ)..t,
         (M t * Ring.inverse (M s)) (fderiv ℝ F (φ s (y₀, 0, 0)) (0, 1, 0)).1) 0 := by
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   set L : ℝ → (E × ℝ × ℝ) →L[ℝ] (E × ℝ × ℝ) := fun t ↦ fderiv ℝ (φ t) (y₀, 0, 0)
   have hL (t) : HasDerivAt L ((fderiv ℝ F (φ t (y₀, 0, 0))).comp (L t)) t :=
     hφ.hasDerivAt_fderiv hF t _
@@ -268,9 +262,8 @@ private theorem IsGlobalFlow.exists_variational {F : E × ℝ × ℝ → E × �
     refine ((ContinuousLinearMap.compL ℝ E _ E (.fst ℝ E (ℝ × ℝ))).hasFDerivAt.comp_hasDerivAt t
       ((hL t).clm_comp (hasDerivAt_const t (.inl ℝ E (ℝ × ℝ))))).congr_deriv ?_
     ext v
-    have h : L t (v, 0, 0) = (M t v, 0, 0) := Prod.ext rfl (hL2 t _)
     rw [ContinuousLinearMap.comp_zero, add_zero]
-    exact congrArg (fun q ↦ (fderiv ℝ F (φ t (y₀, 0, 0)) q).1) h
+    exact congrArg (fun q ↦ (fderiv ℝ F (φ t (y₀, 0, 0)) q).1) (Prod.ext rfl (hL2 t _))
   have hz (t) : HasDerivAt (fun t ↦ (L t (0, 1, 0)).1)
       (A t (L t (0, 1, 0)).1 + (fderiv ℝ F (φ t (y₀, 0, 0)) (0, 1, 0)).1) t := by
     refine ((ContinuousLinearMap.fst ℝ E (ℝ × ℝ)).hasFDerivAt.comp_hasDerivAt t
@@ -371,7 +364,7 @@ theorem fderiv_inputField_comp_inl (hf : ContDiff ℝ 1 f) (hu : ContDiff ℝ 1 
   have h2 : HasFDerivAt (fun v : E ↦ inputField f u (v, 0, t))
       ((fderiv ℝ f (y, 0)).comp (ContinuousLinearMap.inl ℝ E ℝ)) y := by
     have : (fun v : E ↦ inputField f u (v, 0, t)) = fun v ↦ f (v, 0) := by
-      funext v; simp [inputField]
+      simp [inputField]
     rw [this]
     exact (hf.differentiable one_ne_zero _).hasFDerivAt.comp y (hasFDerivAt_prodMk_left y (0:ℝ))
   exact h1.unique h2
@@ -379,15 +372,11 @@ theorem fderiv_inputField_comp_inl (hf : ContDiff ℝ 1 f) (hu : ContDiff ℝ 1 
 /-- `D₂ (inputField f u) (y, 0, t) · 1 = D₂ f (y, 0) · u(t)`. -/
 theorem fderiv_inputField_apply (hf : ContDiff ℝ 1 f) (hu : ContDiff ℝ 1 u) (y : E) (t : ℝ) :
     fderiv ℝ (inputField f u) (y, 0, t) (0, 1, 0) = fderiv ℝ f (y, 0) (0, u t) := by
-  have hg := contDiff_inputField hf hu
   have h1 : HasDerivAt (fun ε : ℝ ↦ inputField f u (y, ε, t))
       (fderiv ℝ (inputField f u) (y, 0, t) (0, 1, 0)) 0 :=
-    (hg.differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt (0:ℝ)
+    ((contDiff_inputField hf hu).differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt (0:ℝ)
       ((hasDerivAt_const 0 y).prodMk ((hasDerivAt_id 0).prodMk (hasDerivAt_const 0 t)))
   have h2 : HasDerivAt (fun ε : ℝ ↦ inputField f u (y, ε, t)) (fderiv ℝ f (y, 0) (0, u t)) 0 := by
-    have : (fun ε : ℝ ↦ inputField f u (y, ε, t)) = fun ε ↦ f (y, ε * u t) := by
-      funext ε; simp [inputField]
-    rw [this]
     have h := (hf.differentiable one_ne_zero (y, 0 * u t)).hasFDerivAt.comp_hasDerivAt (0:ℝ)
       ((hasDerivAt_const (0:ℝ) y).prodMk ((hasDerivAt_id (0:ℝ)).mul_const (u t)))
     simp only [zero_mul, one_mul] at h
@@ -429,12 +418,8 @@ theorem exists_flow_along_solution_input (hf : ContDiff ℝ 1 f) (hu : ContDiff 
   refine ⟨r, hr, Φ, fun y hy ε hε ↦ ⟨(h1 y hy ε hε).1, fun t ht ↦ (h1 y hy ε hε).2 t ht⟩,
     h2, h3, fun M hM ↦ ?_⟩
   obtain ⟨hM0, hMvar, hMunit, hform⟩ := h4 M hM
-  refine ⟨hM0, fun t ht ↦ ?_, hMunit, fun t ht ↦ ?_⟩
-  · have := hMvar t ht
-    rwa [fderiv_inputField_comp_inl hf hu] at this
-  · have := hform t ht
-    simp only [fderiv_inputField_apply hf hu] at this
-    exact this
+  exact ⟨hM0, fun t ht ↦ by simpa [fderiv_inputField_comp_inl hf hu] using hMvar t ht, hMunit,
+    fun t ht ↦ by simpa [fderiv_inputField_apply hf hu] using hform t ht⟩
 
 end Input
 

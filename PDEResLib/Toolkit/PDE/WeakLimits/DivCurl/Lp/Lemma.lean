@@ -172,10 +172,7 @@ omit [Fact (1 ≤ q)] [μ.IsAddHaarMeasure] [InnerProductSpace ℝ E] [FiniteDim
 /-- The differential of `V ∈ W^{1,q}(E)` is in `L^q(E)`. -/
 private theorem memLp_weakFDeriv_top [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (V : WkpSpace μ (⊤ : Opens E) q 1 ℝ) :
-    MemLp (weakFDeriv μ ⊤ V) q μ := by
-  have h := V.memWkp.memLp_weakFDeriv le_rfl
-  generalize weakFDeriv μ ⊤ (V : E → ℝ) = f at h ⊢
-  rwa [Opens.coe_top, Measure.restrict_univ] at h
+    MemLp (weakFDeriv μ ⊤ V) q μ := by simpa using V.memWkp.memLp_weakFDeriv le_rfl
 
 variable [ENNReal.HolderConjugate p q]
 
@@ -194,9 +191,7 @@ private theorem integral_mul_pd_sub (f : Lp ℝ p μ) (V V' : WkpSpace μ (⊤ :
   rw [← integral_sub (integrable_mul_pd f V a) (integrable_mul_pd f V' a)]
   have h1 := ((V.memWkp.hasWeakFDeriv_weakFDeriv le_rfl).sub
     (V'.memWkp.hasWeakFDeriv_weakFDeriv le_rfl)).weakFDeriv_ae_eq
-  have h2 : ((V - V' : WkpSpace μ (⊤ : Opens E) q 1 ℝ) : E → ℝ) =ᵐ[μ.restrict (⊤ : Opens E)]
-      (V : E → ℝ) - V' := Lp.coeFn_sub V.toLp V'.toLp
-  have h3 := (weakFDeriv_congr_ae h2).trans h1
+  have h3 := (weakFDeriv_congr_ae (Lp.coeFn_sub V.toLp V'.toLp)).trans h1
   have h4 : ∀ᵐ x ∂μ, weakFDeriv μ ⊤ (V - V' : WkpSpace μ (⊤ : Opens E) q 1 ℝ) x =
       weakFDeriv μ ⊤ V x - weakFDeriv μ ⊤ V' x := by
     have h5 : ∀ᵐ x ∂μ.restrict ((⊤ : Opens E) : Set E), weakFDeriv μ ⊤
@@ -403,8 +398,7 @@ private theorem fderiv_comp_props [NormedSpace ℝ E] (χ : 𝓓(O, ℝ)) (A : E
       tsupport (fun x ↦ (fderiv ℝ χ x).comp A) ⊆ O := by
   have hs : tsupport (fun x ↦ (fderiv ℝ χ x).comp A) ⊆ tsupport χ := by
     refine closure_minimal (fun x hx ↦ ?_) (isClosed_tsupport _)
-    refine tsupport_fderiv_subset ℝ (subset_tsupport _ fun h ↦ hx ?_)
-    simp [h]
+    exact tsupport_fderiv_subset ℝ (subset_tsupport _ fun h ↦ hx (by simp [h]))
   exact ⟨(χ.contDiff.continuous_fderiv (by simp)).clm_comp continuous_const,
     χ.hasCompactSupport.of_isClosed_subset (isClosed_tsupport _) hs, hs.trans χ.tsupport_subset⟩
 

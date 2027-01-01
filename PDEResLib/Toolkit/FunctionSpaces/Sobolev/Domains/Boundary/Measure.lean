@@ -166,7 +166,6 @@ theorem lipschitzWith_graphAlong {L : ℝ≥0} (hg : LipschitzWith L g) :
     LipschitzWith (1 + L * ‖v‖₊) (graphAlong ℓ v g) := by
   refine LipschitzWith.of_dist_le_mul fun y y' ↦ ?_
   have h1 : |g y - g y'| ≤ L * dist y y' := by
-    rw [← Real.dist_eq]
     exact hg.dist_le_mul y y'
   have h2 : dist (graphAlong ℓ v g y) (graphAlong ℓ v g y') =
       ‖((y : E) - y') + (g y - g y') • v‖ := by
@@ -177,8 +176,7 @@ theorem lipschitzWith_graphAlong {L : ℝ≥0} (hg : LipschitzWith L g) :
   rw [h2]
   calc ‖((y : E) - y') + (g y - g y') • v‖ ≤ dist y y' + |g y - g y'| * ‖v‖ := by
         refine (norm_add_le _ _).trans_eq ?_
-        rw [norm_smul, Real.norm_eq_abs, dist_eq_norm]
-        rfl
+        simp [norm_smul, Real.norm_eq_abs, dist_eq_norm]
     _ ≤ dist y y' + L * dist y y' * ‖v‖ := by gcongr
     _ = _ := by push_cast; ring
 
@@ -371,7 +369,6 @@ variable [MeasurableSpace E] [BorelSpace E] {R : ∀ H : Submodule ℝ E, (H →
 /-- **The frontier of a set with a (finite) atlas is null** for every additive Haar measure. -/
 theorem GraphAtlas.addHaar_frontier_eq_zero [FiniteDimensional ℝ E] (A : GraphAtlas R Ω)
     (μ : Measure E) [μ.IsAddHaarMeasure] : μ (frontier Ω) = 0 := by
-  have := A.fintype
   refine measure_mono_null (fun x hx ↦ ?_) (measure_iUnion_null fun i ↦
     addHaar_graph_eq_zero (A.chart i).hv μ (A.chart i).continuous_g.measurable)
   obtain ⟨i, hi⟩ := mem_iUnion.1 (A.frontier_subset hx)

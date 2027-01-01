@@ -88,7 +88,6 @@ theorem tendsto_integral_smul_comp_smul [CompleteSpace F] (hg : StronglyMeasurab
   have hIm (t : ℝ) : Integrable (I t) (μ.restrict Y) := (hprod t).integral_prod_right
   have h1 (t : ℝ) : ∫ y in Y, (I t y - J t) ∂μ = μ.real Y • ((∫ x, φ x ∂μ) • m - J t) := by
     rw [integral_sub (hIm t) (integrable_const _), setIntegral_const, smul_sub]
-    simp only [I]
     rw [← integral_integral_swap (f := fun x y ↦ φ x • g (t • x + y)) (hprod t)]
     simp only [integral_smul, hm]
     rw [integral_smul_const, smul_comm]
@@ -113,7 +112,6 @@ theorem tendsto_integral_smul_comp_smul_of_periodic [CompleteSpace F] {ι : Type
     (hper : ∀ i x, g (b i + x) = g x) (hφ : Integrable φ μ) :
     Tendsto (fun t : ℝ ↦ ∫ x, φ x • g (t • x) ∂μ) atTop
       (𝓝 ((∫ x, φ x ∂μ) • ⨍ y in ZSpan.fundamentalDomain b, g y ∂μ)) := by
-  cases nonempty_fintype ι
   set Y := ZSpan.fundamentalDomain b
   have hY0 : μ Y ≠ 0 := ZSpan.measure_fundamentalDomain_ne_zero b
   have hY : μ Y ≠ ⊤ := (ZSpan.fundamentalDomain_isBounded b).measure_lt_top.ne
@@ -127,19 +125,15 @@ theorem tendsto_integral_smul_comp_smul_of_periodic [CompleteSpace F] {ι : Type
     | smul n v _ hv =>
       intro x
       have hP : Function.Periodic g v := fun x ↦ by rw [add_comm, hv]
-      rw [add_comm]
-      exact hP.zsmul n x
+      simpa [add_comm] using hP.zsmul n x
   refine tendsto_integral_smul_comp_smul hg hM hY0 hY (fun z ↦ ?_) hφ
   rw [setAverage_eq, smul_inv_smul₀ hYr]
   have : VAddInvariantMeasure (Submodule.span ℤ (range b)) E μ :=
     inferInstanceAs <| VAddInvariantMeasure (Submodule.span ℤ (range b)).toAddSubgroup E μ
   have hY1 := ZSpan.isAddFundamentalDomain b μ
-  have hY2 : IsAddFundamentalDomain (Submodule.span ℤ (range b)) (z +ᵥ Y) μ :=
-    hY1.vadd_of_comm z
   have e1 : ∫ y in Y, g (z + y) ∂μ = ∫ y in z +ᵥ Y, g y ∂μ :=
     ((measurePreserving_add_left μ z).setIntegral_image_emb
       (measurableEmbedding_addLeft z) g Y).symm
-  rw [e1]
-  exact hY2.setIntegral_eq hY1 fun v x ↦ hL v v.property x
+  simpa [e1] using (hY1.vadd_of_comm z).setIntegral_eq hY1 fun v x ↦ hL v v.property x
 
 end PDEResLib

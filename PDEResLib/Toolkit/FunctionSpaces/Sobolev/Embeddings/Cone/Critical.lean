@@ -155,8 +155,7 @@ private theorem coneCriticalConst_lt_top [μ.IsOpenPosMeasure] [IsFiniteMeasureO
       (ENNReal.inv_ne_top.2 (measure_coneBall_ne_zero μ c hr (half_pos hh)))
   have hC := rieszPotentialConst_lt_top (μ := μ) one_pos (show (1 : ℝ) < p by exact_mod_cast hp)
     (by rw [one_mul]; exact hpn)
-  exact ENNReal.add_lt_top.2 ⟨ENNReal.add_lt_top.2 ⟨ENNReal.add_lt_top.2 ⟨hM,
-    ENNReal.one_lt_top⟩, ENNReal.ofReal_lt_top⟩, ENNReal.mul_lt_top ENNReal.ofReal_lt_top hC⟩
+  finiteness
 
 /-- **`W^{1,p}(U) ↪ L^{p*}(A)` under the cone condition.** Let `h, θ > 0` and `1 < p < n`.
 There is `C < ∞`, depending only on `μ, h, θ, p`, such that for every open `U`, every

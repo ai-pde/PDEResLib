@@ -55,8 +55,7 @@ theorem lowerSemicontinuous_homogeneousWspENorm :
           fracDiffENorm μ Ω p (Int.fract s) g) ∘ WkpSpace.derivLp ⌊s⌋₊ le_rfl := by
       funext v
       exact v.homogeneousWspENorm_eq_fracDiffENorm_derivLp hs
-    rw [e]
-    exact lowerSemicontinuous_fracDiffENorm.comp (WkpSpace.continuous_derivLp _ _)
+    simpa [e] using lowerSemicontinuous_fracDiffENorm.comp (WkpSpace.continuous_derivLp _ _)
 
 /-- **Lower semicontinuity**: if `uᵢ → v` in `W^{⌊s⌋₊,p}(Ω; F)` and eventually
 `homogeneousWspENorm μ Ω p s uᵢ ≤ S`, then `homogeneousWspENorm μ Ω p s v ≤ S`. -/
@@ -98,13 +97,11 @@ private theorem lowerSemicontinuous_topSeminorm :
   by_cases hs : Int.fract s = 0
   · have e : topSeminorm (μ := μ) (Ω := Ω) (p := p) (F := F) s = fun _ ↦ 0 :=
       funext fun _ ↦ ite_eq_left hs
-    rw [e]
-    exact lowerSemicontinuous_const
+    simpa [e] using lowerSemicontinuous_const
   · have e : topSeminorm (μ := μ) (Ω := Ω) (p := p) (F := F) s =
         fun v : WkpSpace μ Ω p ⌊s⌋₊ F ↦ homogeneousWspENorm μ Ω p s v :=
       funext fun _ ↦ ite_eq_right hs
-    rw [e]
-    exact lowerSemicontinuous_homogeneousWspENorm
+    simpa [e] using lowerSemicontinuous_homogeneousWspENorm
 
 /-- **Lower semicontinuity of the norm**: if `uᵢ → w` in `W^{⌊s⌋₊,p}(Ω; F)` and eventually
 `‖uᵢ‖_{W^{s,p}} ≤ C`, then `‖w‖_{W^{s,p}} ≤ C`. -/
@@ -158,8 +155,7 @@ theorem exists_norm_le_of_tendsto [l.NeBot] {u : ι → WspSpace μ Ω p s F}
     refine memWsp_of_tendsto hu (S := ENNReal.ofReal C) (hC.mono fun i hi ↦ ?_)
       ENNReal.ofReal_ne_top
     refine (homogeneousWspENorm_le_enorm hs (u i)).trans ?_
-    rw [← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal hi
+    simpa using ENNReal.ofReal_le_ofReal hi
   exact ⟨ofWkpSpace v hmem, rfl, norm_le_of_tendsto hu hC⟩
 
 /-- **Convergence in `W^{s,p}`**: `uᵢ → w` iff `uᵢ → w` in `W^{⌊s⌋₊,p}` and the difference

@@ -50,8 +50,7 @@ theorem apply_zero (h : IsContractionSemigroup S) (x : X) : S 0 x = x := by
 /-- Strong continuity at `t = 0`: `S(t) x → x` as `t → 0` within `[0, ∞)`. -/
 theorem tendsto_nhdsWithin_zero (h : IsContractionSemigroup S) (x : X) :
     Tendsto (fun t ↦ S t x) (𝓝[≥] 0) (𝓝 x) := by
-  have := h.continuousOn x 0 (mem_Ici.mpr le_rfl)
-  rwa [ContinuousWithinAt, h.apply_zero] at this
+  simpa [ContinuousWithinAt, h.apply_zero] using h.continuousOn x 0 (mem_Ici.mpr le_rfl)
 
 /-- Strong continuity at `t = 0` from the right: `S(t) x → x` as `t → 0⁺`. -/
 theorem tendsto_nhdsGT_zero (h : IsContractionSemigroup S) (x : X) :

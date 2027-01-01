@@ -132,9 +132,7 @@ theorem finiteCone_subset {ρ η H θ : ℝ}
   refine c.mem_interior_of_height ?_ (by linarith) (by linarith [(abs_lt.1 hxc.2).2])
   calc ‖kerProjAlong c.ℓ c.hv (y - c.center)‖
       = ‖kerProjAlong c.ℓ c.hv (x - c.center) + kerProjAlong c.ℓ c.hv (y - (x + t • c.axis))‖ := by
-        simp only [map_sub, map_add, map_smul, c.kerProjAlong_axis]
-        congr 1
-        module
+        simp [map_sub, map_add, map_smul, c.kerProjAlong_axis]
     _ < ρ + ‖kerProjAlong c.ℓ c.hv‖ * (t * θ) := (norm_add_le _ _).trans_lt
         (add_lt_add_of_lt_of_le hxc.1 ((ContinuousLinearMap.le_opNorm _ _).trans (by gcongr)))
     _ ≤ c.r := by linarith
@@ -150,7 +148,6 @@ theorem exists_finiteCone_subset {ρ η : ℝ} (hρ : ρ < c.r) (hη : η < c.h)
   set a := ‖c.v‖⁻¹ with ha_def
   set K := ‖c.ℓ‖ + c.L * P with hK_def
   have ha : 0 < a := inv_pos.2 (norm_pos_iff.2 (ne_zero_of_apply_eq_one c.hv))
-  have hK : 0 ≤ K := by have := c.L.val_nonneg; positivity
   set θ := a / (2 * (K + 1)) with hθ_def
   have hθ : 0 < θ := by positivity
   have hθK : θ * (2 * (K + 1)) = a := div_mul_cancel₀ _ (by positivity)

@@ -106,8 +106,7 @@ omit [InnerProductSpace ℂ F] [CompleteSpace F] in
 theorem norm_le_toReal_mul_of_enorm_le {X Y : Type*} [SeminormedAddCommGroup X]
     [SeminormedAddCommGroup Y] {x : X} {y : Y} {C : ℝ≥0∞} (hC : C ≠ ⊤)
     (h : ‖x‖ₑ ≤ C * ‖y‖ₑ) : ‖x‖ ≤ C.toReal * ‖y‖ := by
-  have := ENNReal.toReal_mono (ENNReal.mul_ne_top hC eNorm_ne_top) h
-  rwa [ENNReal.toReal_mul, toReal_eNorm, toReal_eNorm] at this
+  simpa using ENNReal.toReal_mono (ENNReal.mul_ne_top hC eNorm_ne_top) h
 
 end Schwartz
 
@@ -178,8 +177,6 @@ theorem coe_bracketBesselOfBessel (g : BesselPotentialSpace E F m 2) :
       rw [bracketBesselOfBessel_ofSchwartz, BesselPotentialSpace.toDistribution_ofSchwartz,
         smulLeftCLM_coe_schwartz (hasTemperateGrowth_bracketWeight _), besselPotential_coe,
         smulLeftCLM_coe_schwartz (hasTemperateGrowth_bracketWeight _)]
-      simp only [bracketBesselSchwartz, ContinuousLinearMap.comp_apply,
-        SchwartzMap.toLpCLM_apply]
       exact Lp.toTemperedDistribution_toLp_eq _)
   exact congrFun h g
 
@@ -203,12 +200,7 @@ omit [CompleteSpace F] [InnerProductSpace ℂ F] in
 theorem denseRange_toLpCLM_two [NormedSpace ℂ F] :
     DenseRange (SchwartzMap.toLpCLM ℂ F 2 (volume : Measure E)) := by
   have h := SchwartzMap.denseRange_toLpCLM (E := E) (F := F) (p := 2) (μ := volume) (by simp)
-  have e : ⇑(SchwartzMap.toLpCLM ℂ F 2 (volume : Measure E)) =
-      ⇑(SchwartzMap.toLpCLM ℝ F 2 (volume : Measure E)) := by
-    funext k
-    simp only [SchwartzMap.toLpCLM_apply]
-  rw [e]
-  exact h
+  assumption
 
 variable (E F) in
 /-- `k ↦ ⟨D⟩^{-m} (⟨v⟩^{-ℓ} k)` on Schwartz functions, with values in `H^m_ℓ`. -/
@@ -463,10 +455,7 @@ private def inclusionWeightLinear {ℓ' : ℝ} (h : ℓ ≤ ℓ') :
     apply toDistribution_injective
     rw [toDistribution_add, toDistribution_inclusionWeightFun, toDistribution_inclusionWeightFun,
       toDistribution_inclusionWeightFun, toDistribution_add]
-  map_smul' c u := by
-    apply toDistribution_injective
-    rw [toDistribution_smul, toDistribution_inclusionWeightFun, toDistribution_inclusionWeightFun,
-      toDistribution_smul, RingHom.id_apply]
+  map_smul' c u := rfl
 
 /-- The inclusion for a smaller weight exponent is bounded. -/
 private theorem norm_inclusionWeightLinear_le {ℓ' : ℝ} (h : ℓ ≤ ℓ')

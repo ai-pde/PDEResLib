@@ -106,10 +106,8 @@ theorem inv_measure_mul_setLIntegral_enorm_le {α F : Type*} [MeasurableSpace α
     (hψ : AEStronglyMeasurable ψ (ν.restrict Ω)) {p : ℝ} (hp : 1 ≤ p) :
     (ν Ω)⁻¹ * ∫⁻ y in Ω, ‖ψ y‖ₑ ∂ν ≤
       (ν Ω ^ (1 / p))⁻¹ * eLpNorm ψ (ENNReal.ofReal p) (ν.restrict Ω) := by
-  have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := ENNReal.ofReal p)
-    (by simpa using hp) hψ
-  rw [eLpNorm_one_eq_lintegral_eNorm hψ, Measure.restrict_apply_univ,
-    ENNReal.toReal_ofReal (by linarith), ENNReal.toReal_one, div_one] at h
+  have h := setLIntegral_enorm_le_eLpNorm_mul (p := ENNReal.ofReal p) hψ (by simpa using hp)
+  rw [ENNReal.toReal_ofReal (by linarith)] at h
   refine (mul_le_mul_right h _).trans_eq ?_
   rw [mul_left_comm, mul_comm, ← ENNReal.rpow_neg_one, ← ENNReal.rpow_neg,
     ← ENNReal.rpow_add _ _ hΩ0 hΩt]

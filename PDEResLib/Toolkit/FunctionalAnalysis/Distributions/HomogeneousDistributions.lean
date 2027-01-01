@@ -122,28 +122,18 @@ omit [FiniteDimensional ℝ V] in
 theorem dirDerivTest_dilateTest (v : V) (r : ℝ) (hr : r ≠ 0) (φ : TestFn V) :
     dirDerivTest v (dilateTest r hr φ) = r⁻¹ • dilateTest r hr (dirDerivTest v φ) := by
   apply Subtype.ext; funext x
-  change fderiv ℝ (fun x ↦ (φ : V → ℝ) (r⁻¹ • x)) x v =
-    r⁻¹ * fderiv ℝ (φ : V → ℝ) (r⁻¹ • x) v
-  have hφd := φ.property.2.differentiable (by decide)
-  have hlin : (fun x : V ↦ r⁻¹ • x) = ⇑(r⁻¹ • ContinuousLinearMap.id ℝ V) := by ext; simp
-  conv_lhs => rw [show (fun x ↦ (φ : V → ℝ) (r⁻¹ • x)) =
-    (φ : V → ℝ) ∘ (fun x ↦ r⁻¹ • x) from rfl]
-  rw [hlin, fderiv_comp x hφd.differentiableAt
-    (r⁻¹ • ContinuousLinearMap.id ℝ V).differentiableAt,
-    ContinuousLinearMap.fderiv, ContinuousLinearMap.comp_apply]
-  simp [smul_eq_mul, map_smul]
+  change fderiv ℝ (fun x ↦ (φ : V → ℝ) (r⁻¹ • x)) x v = r⁻¹ * fderiv ℝ (φ : V → ℝ) (r⁻¹ • x) v
+  rw [fderiv_comp_smul]
+  rfl
 
 omit [FiniteDimensional ℝ V] in
 /-- **Scaling rule (3)**: `∂_v (F ∘ S_r) = r (∂_v F) ∘ S_r`. -/
 theorem dirDeriv_pullbackScale (v : V) (r : ℝ) (hr : 0 < r) (F : Dist V) :
     dirDeriv v (pullbackScale r hr F) = r • pullbackScale r hr (dirDeriv v F) := by
   ext φ
-  simp only [dirDeriv_apply, pullbackScale_apply, LinearMap.smul_apply, smul_eq_mul]
-  rw [show (dilateTest r hr.ne' (dirDerivTest v φ)) =
-    r • (dirDerivTest v (dilateTest r hr.ne' φ)) from by
-      rw [dirDerivTest_dilateTest]; simp [smul_smul, mul_inv_cancel₀ hr.ne']]
-  simp [map_smul, smul_eq_mul]
-  ring
+  simp only [dirDeriv_apply, pullbackScale_apply, LinearMap.smul_apply, smul_eq_mul,
+    dirDerivTest_dilateTest, map_smul]
+  field_simp
 
 omit [FiniteDimensional ℝ V] in
 /-- **Derivatives lower the degree by one**: if `F` is homogeneous of degree `λ`, then `∂_v F` is
@@ -151,18 +141,13 @@ homogeneous of degree `λ − 1`. -/
 theorem IsHomogeneous.dirDeriv {lam : ℝ} {F : Dist V} (h : IsHomogeneous lam F) (v : V) :
     IsHomogeneous (lam - 1) (Distrib.dirDeriv v F) := by
   intro r hr
-  have h1 : Distrib.dirDeriv v (pullbackScale r hr F) = r ^ lam • Distrib.dirDeriv v F := by
-    rw [h r hr]; ext φ
-    simp only [Distrib.dirDeriv_apply, LinearMap.smul_apply, smul_eq_mul]; ring
-  rw [dirDeriv_pullbackScale] at h1
-  -- h1 : r • pullbackScale r hr (dirDeriv v F) = r ^ lam • dirDeriv v F
+  have h1 := dirDeriv_pullbackScale v r hr F
+  rw [h r hr] at h1
   ext φ
-  have h2 := congr_arg (· φ) h1
-  simp only [LinearMap.smul_apply, smul_eq_mul] at h2 ⊢
-  rw [show r ^ (lam - 1) = r⁻¹ * r ^ lam from by
-    rw [Real.rpow_sub hr, Real.rpow_one, div_eq_mul_inv, mul_comm]]
-  have hr0 : r ≠ 0 := hr.ne'
-  field_simp at h2 ⊢
+  have h2 := LinearMap.congr_fun h1 φ
+  simp only [Distrib.dirDeriv_apply, LinearMap.smul_apply, smul_eq_mul] at h2 ⊢
+  rw [Real.rpow_sub_one hr.ne']
+  field_simp
   linarith
 
 omit [FiniteDimensional ℝ V] in
@@ -171,30 +156,29 @@ theorem IsHomogeneous.iterate_dirDeriv {lam : ℝ} {F : Dist V} (h : IsHomogeneo
     (vs : List V) :
     IsHomogeneous (lam - vs.length) (vs.foldr Distrib.dirDeriv F) := by
   induction vs with
-  | nil => simp only [List.length_nil, CharP.cast_eq_zero, sub_zero, List.foldr_nil]; exact h
-  | cons v vs ih =>
-    simp only [List.foldr_cons, List.length_cons, Nat.cast_succ]
-    have : lam - (↑vs.length + 1) = (lam - ↑vs.length) - 1 := by ring
-    rw [this]
-    exact ih.dirDeriv v
+  | nil => simpa using h
+  | cons v vs ih => simpa [sub_add_eq_sub_sub] using ih.dirDeriv v
 
 /-! ### Distributions of locally integrable functions, and the counterexample on `ℝ` -/
 
 variable [MeasureSpace V] [BorelSpace V]
 
+omit [FiniteDimensional ℝ V] in
+/-- If `g` is locally integrable and `φ` is a test function, then `g φ` is integrable. -/
+private theorem integrable_mul_testFn {g : V → ℝ} (hg : LocallyIntegrable g volume)
+    (φ : TestFn V) : Integrable fun x ↦ g x * φ x := by
+  simpa using hg.integrable_smul_right_of_hasCompactSupport φ.2.2.continuous φ.2.1
+
 /-- The distribution `⟨T_g, φ⟩ = ∫ g φ` of a locally integrable `g`. -/
 noncomputable def ofLocallyIntegrable (g : V → ℝ) (hg : LocallyIntegrable g volume) : Dist V where
   toFun φ := ∫ x, g x * φ x
   map_add' φ ψ := by
-    have hint : ∀ (f : TestFn V), Integrable (fun x ↦ g x * f x) volume := fun f ↦ by
-      have h := hg.integrable_smul_right_of_hasCompactSupport f.property.2.continuous f.property.1
-      simpa [smul_eq_mul] using h
     change ∫ x, g x * (φ.val x + ψ.val x) = (∫ x, g x * φ.val x) + ∫ x, g x * ψ.val x
     simp_rw [mul_add]
-    exact integral_add (hint φ) (hint ψ)
+    exact integral_add (integrable_mul_testFn hg φ) (integrable_mul_testFn hg ψ)
   map_smul' a φ := by
     change ∫ x, g x * (a * φ.val x) = a * ∫ x, g x * φ.val x
-    simp_rw [← mul_assoc, mul_comm (g _) a, mul_assoc]
+    simp_rw [mul_left_comm _ a]
     exact integral_const_mul a _
 
 omit [FiniteDimensional ℝ V] in
@@ -207,16 +191,10 @@ theorem locallyIntegrable_indicator_log :
     LocallyIntegrable (fun x : ℝ ↦ if 0 < x then Real.log x else 0) volume := by
   have heq : (fun x : ℝ ↦ if 0 < x then Real.log x else 0) = Set.indicator (Ioi 0) Real.log := by
     ext x; simp [Set.indicator_apply, mem_Ioi]
-  rw [heq]
-  exact ((by
-    rw [locallyIntegrable_iff]; intro K hK
-    by_cases hne : K.Nonempty
-    · have hint := intervalIntegral.intervalIntegrable_log' (a := sInf K) (b := sSup K)
-      rw [intervalIntegrable_iff_integrableOn_Icc_of_le
-        (csInf_le_csSup hne (hb := hK.isBounded.bddBelow) (ha := hK.isBounded.bddAbove))] at hint
-      exact hint.mono_set hK.isBounded.subset_Icc_sInf_sSup
-    · rw [Set.not_nonempty_iff_eq_empty.mp hne]; exact integrableOn_empty
-    : LocallyIntegrable Real.log volume)).indicator measurableSet_Ioi
+  have hlog : LocallyIntegrable Real.log := locallyIntegrable_iff.2 fun K hK ↦
+    ((intervalIntegrable_iff' (by simp)).1 intervalIntegral.intervalIntegrable_log').mono_set
+      (hK.isBounded.subset_Icc_sInf_sSup.trans Icc_subset_uIcc)
+  exact heq ▸ hlog.indicator measurableSet_Ioi
 
 /-- The Heaviside function is locally integrable. -/
 theorem locallyIntegrable_heaviside :
@@ -257,57 +235,31 @@ theorem pullbackScale_indicator_log (r : ℝ) (hr : 0 < r) :
     pullbackScale r hr (ofLocallyIntegrable _ locallyIntegrable_indicator_log) =
       ofLocallyIntegrable _ locallyIntegrable_indicator_log +
         (Real.log r) • ofLocallyIntegrable _ locallyIntegrable_heaviside := by
-  have hint : ∀ (f : TestFn ℝ), Integrable (fun x ↦ (if 0 < x then Real.log x else 0) * f x) := by
-    intro f; have h := locallyIntegrable_indicator_log.integrable_smul_right_of_hasCompactSupport
-      f.property.2.continuous f.property.1; simpa [smul_eq_mul] using h
-  have hintH : ∀ (f : TestFn ℝ), Integrable (fun x ↦ (if 0 < x then (1:ℝ) else 0) * f x) := by
-    intro f; have h := locallyIntegrable_heaviside.integrable_smul_right_of_hasCompactSupport
-      f.property.2.continuous f.property.1; simpa [smul_eq_mul] using h
   ext φ
   simp only [pullbackScale_apply, ofLocallyIntegrable_apply, LinearMap.add_apply,
     LinearMap.smul_apply, smul_eq_mul, Module.finrank_self, Nat.cast_one, dilateTest_apply]
-  -- LHS: r^(-1) * ∫ g(x) * φ(r⁻¹ • x)
-  -- Key: ∫ g(x) * φ(r⁻¹ x) dx = r * ∫ g(ry) * φ(y) dy
-  have key : ∫ x, (if 0 < x then Real.log x else 0) * (φ : ℝ → ℝ) (r⁻¹ * x) =
-    r * ∫ y, (if 0 < r * y then Real.log (r * y) else 0) * (φ : ℝ → ℝ) y := by
-    let g : ℝ → ℝ := fun y ↦ (if 0 < r * y then Real.log (r * y) else 0) * (φ : ℝ → ℝ) y
-    have hfun : (fun x ↦ (if 0 < x then Real.log x else 0) * (φ : ℝ → ℝ) (r⁻¹ * x)) =
-      fun x ↦ g (r⁻¹ * x) := by
-      ext x; simp only [g]; congr 1
-      · congr 1 <;> rw [← mul_assoc, mul_inv_cancel₀ hr.ne', one_mul]
-    rw [hfun, Measure.integral_comp_inv_mul_left, abs_of_pos hr, smul_eq_mul]
-  -- Convert r ^ (-1 : ℝ) to r⁻¹
-  have hrpow : r ^ (-(1 : ℝ)) = r⁻¹ := by
-    rw [Real.rpow_neg hr.le, Real.rpow_one]
-  rw [hrpow, key, ← mul_assoc, inv_mul_cancel₀ hr.ne', one_mul]
-  -- Now: ∫ g(ry) * φ(y) = ∫ g(y) * φ(y) + log r * ∫ H(y) * φ(y)
+  -- `∫ g(x) φ(r⁻¹ x) dx = r ∫ g(r y) φ(y) dy`
+  have key := Measure.integral_comp_inv_mul_left
+    (fun y ↦ (if 0 < r * y then Real.log (r * y) else 0) * (φ : ℝ → ℝ) y) r
+  simp only [mul_inv_cancel_left₀ hr.ne', abs_of_pos hr, smul_eq_mul] at key
+  rw [key, Real.rpow_neg_one, inv_mul_cancel_left₀ hr.ne']
   simp_rw [indicator_log_mul hr, add_mul, mul_assoc]
-  rw [integral_add (hint φ) ((hintH φ).const_mul _), integral_const_mul]
+  rw [integral_add (integrable_mul_testFn locallyIntegrable_indicator_log φ)
+    ((integrable_mul_testFn locallyIntegrable_heaviside φ).const_mul _), integral_const_mul]
 
 /-- **Identity (5)**: `T ∘ S_r = r⁻¹ T + r⁻¹ (log r) δ₀`. -/
 theorem pullbackScale_logDeriv (r : ℝ) (hr : 0 < r) :
     pullbackScale r hr logDeriv = r⁻¹ • logDeriv + (r⁻¹ * Real.log r) • (dirac : Dist ℝ) := by
-  have hr0 : r ≠ 0 := hr.ne'
-  -- From dirDeriv_pullbackScale and pullbackScale_indicator_log:
-  -- r • pullbackScale r hr logDeriv = logDeriv + log r • δ₀
-  have hmain : r • pullbackScale r hr logDeriv =
-      logDeriv + Real.log r • (dirac : Dist ℝ) := by
-    have h1 := dirDeriv_pullbackScale 1 r hr
-      (ofLocallyIntegrable _ locallyIntegrable_indicator_log)
-    rw [pullbackScale_indicator_log] at h1
-    unfold logDeriv; rw [← h1]; ext φ
-    simp only [dirDeriv_apply, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
-      dirac_apply]
-    have hH := congr_arg (· φ) dirDeriv_heaviside
-    simp only [dirDeriv_apply, dirac_apply] at hH
-    linear_combination Real.log r * hH
-  -- Derive the result by multiplying both sides by r⁻¹
   ext φ
-  have hmφ := congr_arg (· φ) hmain
-  simp only [LinearMap.smul_apply, LinearMap.add_apply, smul_eq_mul, dirac_apply] at hmφ ⊢
-  have : r * pullbackScale r hr logDeriv φ =
-    logDeriv φ + Real.log r * (φ : ℝ → ℝ) 0 := hmφ
-  field_simp; linarith
+  have h1 := LinearMap.congr_fun (dirDeriv_pullbackScale 1 r hr
+    (ofLocallyIntegrable _ locallyIntegrable_indicator_log)) φ
+  have hH := LinearMap.congr_fun dirDeriv_heaviside φ
+  rw [pullbackScale_indicator_log] at h1
+  simp only [logDeriv, dirDeriv_apply, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
+    dirac_apply] at h1 hH ⊢
+  rw [← hH]
+  field_simp
+  linarith
 
 /-- For a test function `φ` vanishing near `0`, `x ↦ 1_{(0,∞)}(x) φ(x)/x` is continuous. -/
 private theorem continuous_indicator_inv_mul {φ : TestFn ℝ}
@@ -326,9 +278,7 @@ private theorem continuous_indicator_inv_mul {φ : TestFn ℝ}
 `⟨T, φ⟩ = ∫_0^∞ φ(x)/x dx` for test functions vanishing near `0`. -/
 theorem logDeriv_apply_of_tsupport {φ : TestFn ℝ} (hφ : (0 : ℝ) ∉ tsupport (φ : ℝ → ℝ)) :
     logDeriv φ = ∫ x, (if 0 < x then x⁻¹ else 0) * φ x := by
-  have hint (ψ : TestFn ℝ) : Integrable fun x ↦ (if 0 < x then Real.log x else 0) * ψ x := by
-    simpa using locallyIntegrable_indicator_log.integrable_smul_right_of_hasCompactSupport
-      ψ.2.2.continuous ψ.2.1
+  have hint := integrable_mul_testFn locallyIntegrable_indicator_log
   have hinv := (continuous_indicator_inv_mul hφ).integrable_of_hasCompactSupport (μ := volume)
     φ.2.1.mul_left
   -- `1_{(0,∞)} log · φ` is differentiable everywhere, so its derivative has integral zero
@@ -379,9 +329,8 @@ theorem not_isHomogeneous_logDeriv : ¬ ∃ lam : ℝ, IsHomogeneous lam logDeri
   have key : ∀ (r : ℝ) (hr : 0 < r) (φ : TestFn ℝ),
       (r ^ lam - r⁻¹) * logDeriv φ = (r⁻¹ * Real.log r) * (φ : ℝ → ℝ) 0 := by
     intro r hr φ
-    have h1 := congr_arg (· φ) (hlam r hr)
-    have h2 := congr_arg (· φ) (pullbackScale_logDeriv r hr)
-    simp only [LinearMap.smul_apply, LinearMap.add_apply, smul_eq_mul, dirac_apply] at h1 h2
+    have h := LinearMap.congr_fun ((hlam r hr).symm.trans (pullbackScale_logDeriv r hr)) φ
+    simp only [LinearMap.smul_apply, LinearMap.add_apply, smul_eq_mul, dirac_apply] at h
     linarith
   obtain rfl | hne := eq_or_ne lam (-1)
   · -- Case λ = −1: key gives 0 = (r⁻¹ log r) φ(0)
@@ -397,13 +346,8 @@ theorem not_isHomogeneous_logDeriv : ¬ ∃ lam : ℝ, IsHomogeneous lam logDeri
     have hφ0 : (φ : ℝ → ℝ) 0 = 0 := image_eq_zero_of_notMem_tsupport hφts
     have hk := key 2 two_pos φ
     rw [hφ0, mul_zero] at hk
-    have h2ne : (2 : ℝ) ^ lam - 2⁻¹ ≠ 0 := by
-      intro heq
-      apply hne
-      have : (2 : ℝ) ^ lam = 2 ^ ((-1 : ℝ)) := by rw [Real.rpow_neg_one]; linarith
-      have := congr_arg Real.log this
-      rw [Real.log_rpow two_pos, Real.log_rpow two_pos] at this
-      exact mul_right_cancel₀ (ne_of_gt (Real.log_pos (by norm_num : (1:ℝ) < 2))) this
+    have h2ne : (2 : ℝ) ^ lam - 2⁻¹ ≠ 0 := fun heq ↦ hne
+      ((Real.rpow_right_inj two_pos (by norm_num)).1 (by rw [Real.rpow_neg_one]; linarith))
     exact hφne ((mul_eq_zero.mp hk).resolve_left h2ne)
 
 end Distrib

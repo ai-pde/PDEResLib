@@ -129,8 +129,6 @@ theorem timeDeriv_apply (u : ℝ → W) (t : ℝ) (φ : Vm) :
 theorem memLp_timeDeriv {u : ℝ → W} (hu : MemLp u 2 (volume.restrict (Ioo 0 T))) :
     MemLp (R.timeDeriv u) 2 (volume.restrict (Ioo 0 T)) := by
   obtain ⟨M, hM⟩ := R.exists_norm_gardingForm_le
-  have h2 : MemLp (fun t ↦ R.skewForm.flip (u t)) 2 (volume.restrict (Ioo 0 T)) :=
-    R.skewForm.flip.comp_memLp' hu
   have h3 : MemLp (fun t ↦ R.gardingForm t (u t)) 2 (volume.restrict (Ioo 0 T)) := by
     refine MemLp.of_le_mul (F := W) hu (c := M)
       (Continuous.comp_aestronglyMeasurable₂ (g := fun (B : W →L[ℝ] Vm →L[ℝ] ℝ) (w : W) ↦ B w)
@@ -138,7 +136,7 @@ theorem memLp_timeDeriv {u : ℝ → W} (hu : MemLp u 2 (volume.restrict (Ioo 0 
         hu.aestronglyMeasurable) ?_
     filter_upwards [hM] with t ht
     exact ((R.gardingForm t).le_opNorm _).trans (mul_le_mul_of_nonneg_right ht (norm_nonneg _))
-  exact MemLp.sub (E := StrongDual ℝ Vm) h2 h3
+  exact MemLp.sub (E := StrongDual ℝ Vm) (R.skewForm.flip.comp_memLp' hu) h3
 
 /-- The weak form with zero data, tested with `η(t) φ`, in the form
 `−∫₀ᵀ ⟪u, φ⟫_{H₋} η' = η(0) · 0 + ∫₀ᵀ ⟨u', φ⟩ η`. -/
@@ -174,10 +172,8 @@ theorem memW_of_isZeroDataSolution (hD : Dense (Submodule.span ℝ D : Set Vm))
     R.gelfand.MemW 0 T 2 2 (fun t ↦ R.incW (u t)) (R.timeDeriv u) := by
   rcases le_or_gt T 0 with hT | hT
   · have hT' : Ioo 0 T = ∅ := Ioo_eq_empty (not_lt.2 hT)
-    refine ⟨by simp [hT'], by simp [hT'], by simp [LocallyIntegrableOn, hT'],
-      by simp [LocallyIntegrableOn, hT'], fun φ ↦ ?_⟩
-    change ∫ x in Ioo 0 T, _ = -∫ x in Ioo 0 T, _
-    simp [hT']
+    exact ⟨by simp [hT'], by simp [hT'], by simp [LocallyIntegrableOn, hT'],
+      by simp [LocallyIntegrableOn, hT'], fun φ ↦ by simp [hT']⟩
   exact R.gelfand.memW_of_forall_weak_initial hT hD one_le_two one_le_two (R.incW.comp_memLp' hu)
     (R.memLp_timeDeriv hu) 0 fun v hv η hη hηT ↦ by
       have hη1 : ContDiff ℝ 1 η := hη.of_le (by exact_mod_cast le_top)
@@ -275,11 +271,10 @@ theorem ae_eq_of_isWeakSolution (R : WeakerTriple W Vm Hm P.T) {D : Set Vm}
     obtain ⟨ψ, hi, hs, hb⟩ := hrep φ hφ
     have hh : (fun t ↦ η t • ψ) ∈ backwardTests V P.T :=
       ⟨hη.smul contDiff_const, fun t ht ↦ by simp [hηT t ht]⟩
-    have hA := P.memLp_adjointDual hh
     have hI : ∀ {u : ℝ → W}, MemLp u 2 P.μ → Integrable (fun t ↦
         -⟪P.incWH (u t), P.ι (deriv (fun t ↦ η t • ψ) t)⟫ -
           P.skewForm (η t • ψ) (P.incWH (u t)) + P.gardingForm t (u t) (η t • ψ)) P.μ :=
-      fun hu ↦ (integrable_apply_of_memLp_of_memLp hA hu).congr
+      fun hu ↦ (integrable_apply_of_memLp_of_memLp (P.memLp_adjointDual hh) hu).congr
         (Eventually.of_forall fun t ↦ P.adjointDual_apply _ t _)
     have e := integral_sub_eq_zero (hI hu₁) (hI hu₂) ((h₁ _ hh).trans (h₂ _ hh).symm)
     refine Eq.trans (integral_congr_ae ?_) e

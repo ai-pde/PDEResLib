@@ -56,10 +56,9 @@ theorem exists_forall_norm_lt_of_outgoing {N : ℕ}
         (isClosed_closedBall.prod isClosed_Icc) (isClosed_Ici (a := (1 : ℝ))))
       inter_subset_left).image continuous_fst |>.isClosed using 1
     ext x
-    constructor
-    · exact fun hx ↦ ⟨(x, T x), ⟨⟨hx.1, (hTmem x hx.1).1, hx.2⟩, (hTmem x hx.1).2⟩, rfl⟩
-    · rintro ⟨⟨x, t⟩, ⟨⟨hx, ht⟩, h1⟩, rfl⟩
-      exact ⟨hx, (hTle x t ⟨ht.1, h1⟩).trans ht.2⟩
+    refine ⟨fun hx ↦ ⟨(x, T x), ⟨⟨hx.1, (hTmem x hx.1).1, hx.2⟩, (hTmem x hx.1).2⟩, rfl⟩, ?_⟩
+    rintro ⟨⟨x, t⟩, ⟨⟨hx, ht⟩, h1⟩, rfl⟩
+    exact ⟨hx, (hTle x t ⟨ht.1, h1⟩).trans ht.2⟩
   have hTcont : ContinuousOn T B := by
     refine fun a ha ↦ tendsto_order.2 ⟨fun τ hτ ↦ ?_, fun σ hσ ↦ ?_⟩
     · filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
@@ -82,7 +81,6 @@ theorem exists_forall_norm_lt_of_outgoing {N : ℕ}
     hcont.comp (continuousOn_id.prodMk hTcont) (fun x hx ↦ ⟨hx, (hTmem x hx).1⟩),
     fun a ha ↦ mem_sphere_zero_iff_norm.mpr (hnorm1 a ha), fun a ha ↦ ?_⟩
   have haB : a ∈ B := sphere_subset_closedBall ha
-  have hT0 : T a = 0 := (hTle a 0 ⟨le_rfl, by simp_all⟩).antisymm (hTmem a haB).1
-  simp only [hT0, h0 a haB]
+  simp only [(hTle a 0 ⟨le_rfl, by simp_all⟩).antisymm (hTmem a haB).1, h0 a haB]
 
 end FixedPoint.Brouwer

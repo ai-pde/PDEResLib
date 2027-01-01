@@ -72,8 +72,7 @@ theorem contDiff_pd_iterate {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (i : Fin n
   induction k with
   | zero => simpa using hf
   | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    exact contDiff_pd_top ih i
+    simpa [Function.iterate_succ_apply'] using contDiff_pd_top ih i
 
 /-- If `f` is smooth, then `foldrDeriv L α f` is smooth. -/
 theorem contDiff_foldrDeriv {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (L : List (Fin n))
@@ -81,7 +80,6 @@ theorem contDiff_foldrDeriv {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (L : List 
   induction L with
   | nil => simpa using hf
   | cons i L ih =>
-    rw [foldrDeriv_cons]
     exact contDiff_pd_iterate ih i (α i)
 
 /-- If `f` is smooth, then `multiDeriv α f` is smooth. -/
@@ -141,9 +139,8 @@ theorem foldrDeriv_add_single {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (L : Lis
         refine foldrDeriv_congr L (fun k hk ↦ ?_) f
         have hkj : k ≠ j := fun h ↦ hjL (h ▸ hk)
         simp [hkj]
-      rw [hcongr]
-      simp only [Pi.add_apply, Pi.single_eq_same]
-      exact Function.iterate_succ_apply' (pd j) (α j) _
+      simpa [hcongr, Pi.add_apply, Pi.single_eq_same] using
+        Function.iterate_succ_apply' (pd j) (α j) _
     · have hi' : i ∈ L := by
         rcases List.mem_cons.mp hi with h | h
         · exact absurd h.symm hij
@@ -185,8 +182,7 @@ theorem pd_const_mul_mul (c : ℝ) {f g : E → ℝ} {x : E} (hf : Differentiabl
   have h : pd i (fun y ↦ c * f y * g y) x =
       pd i (fun y ↦ c * f y) x * g x + (c * f x) * pd i g x :=
     pd_mul i (hf.const_mul c) hg
-  rw [pd_const_mul i c hf] at h
-  rw [h]
+  simpa [pd_const_mul i c hf] using h
 
 /-! ### Multi-index binomial coefficients -/
 
@@ -305,8 +301,7 @@ theorem multiDeriv_mul_of_order {u v : E → ℝ} (hu : ContDiff ℝ ∞ u) (hv 
   induction m with
   | zero =>
     intro α hα
-    rw [eq_zero_of_order_eq_zero hα]
-    simp
+    simp [eq_zero_of_order_eq_zero hα]
   | succ m ih =>
     intro α hα
     obtain ⟨i, hi⟩ := exists_ne_zero_of_order_ne_zero (by omega : order α ≠ 0)
@@ -359,8 +354,7 @@ theorem hasCompactSupport_pd_iterate {f : E → ℝ} (hf : HasCompactSupport f) 
   induction k with
   | zero => simpa using hf
   | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    exact hasCompactSupport_pd ih i
+    simpa [Function.iterate_succ_apply'] using hasCompactSupport_pd ih i
 
 /-- If `f` has compact support, then `foldrDeriv L α f` has compact support. -/
 theorem hasCompactSupport_foldrDeriv {f : E → ℝ} (hf : HasCompactSupport f) (L : List (Fin n))
@@ -368,8 +362,7 @@ theorem hasCompactSupport_foldrDeriv {f : E → ℝ} (hf : HasCompactSupport f) 
   induction L with
   | nil => simpa using hf
   | cons i L ih =>
-    rw [foldrDeriv_cons]
-    exact hasCompactSupport_pd_iterate ih i (α i)
+    simpa using hasCompactSupport_pd_iterate ih i (α i)
 
 /-- `D^α f` has compact support whenever `f` does. -/
 theorem hasCompactSupport_multiDeriv {f : E → ℝ} (hf : HasCompactSupport f) (α : Fin n → ℕ) :

@@ -177,32 +177,27 @@ theorem memWeightedSobolev_smulLeftCLM_bracketWeight_iff {a : ℝ} {f : 𝓢'(E,
 /-- Weighted Sobolev membership is closed under addition at fixed indices. -/
 theorem MemWeightedSobolev.add {f g : 𝓢'(E, F)} (hf : MemWeightedSobolev m ℓ p f)
     (hg : MemWeightedSobolev m ℓ p g) : MemWeightedSobolev m ℓ p (f + g) := by
-  rw [memWeightedSobolev_iff, map_add]
-  exact MemSobolev.add hf hg
+  simpa [memWeightedSobolev_iff, map_add] using MemSobolev.add hf hg
 
 /-- The weighted Sobolev spaces are closed under negation. -/
 theorem MemWeightedSobolev.neg {f : 𝓢'(E, F)} (hf : MemWeightedSobolev m ℓ p f) :
     MemWeightedSobolev m ℓ p (-f) := by
-  rw [memWeightedSobolev_iff, map_neg]
   exact MemSobolev.neg hf
 
 /-- The weighted Sobolev spaces are closed under subtraction. -/
 theorem MemWeightedSobolev.sub {f g : 𝓢'(E, F)} (hf : MemWeightedSobolev m ℓ p f)
     (hg : MemWeightedSobolev m ℓ p g) : MemWeightedSobolev m ℓ p (f - g) := by
-  rw [memWeightedSobolev_iff, map_sub]
   exact MemSobolev.sub hf hg
 
 /-- Weighted Sobolev membership is closed under scalar multiplication at fixed indices. -/
 theorem MemWeightedSobolev.smul (c : ℂ) {f : 𝓢'(E, F)} (hf : MemWeightedSobolev m ℓ p f) :
     MemWeightedSobolev m ℓ p (c • f) := by
-  rw [memWeightedSobolev_iff, map_smul]
   exact MemSobolev.smul c hf
 
 variable (E F m ℓ p) in
 /-- The zero tempered distribution belongs to every weighted Sobolev space. -/
 @[simp]
 theorem memWeightedSobolev_zero : MemWeightedSobolev m ℓ p (0 : 𝓢'(E, F)) := by
-  rw [memWeightedSobolev_iff, map_zero]
   exact memSobolev_fun_zero E F m p
 
 /-- **Schwartz functions lie in every `H^{m,p}_ℓ`.** -/
@@ -292,7 +287,6 @@ def toDistribution (u : WeightedBesselPotentialSpace E F m ℓ p) : 𝓢'(E, F) 
 theorem toDistribution_injective :
     Function.Injective
       (toDistribution : WeightedBesselPotentialSpace E F m ℓ p → 𝓢'(E, F)) := fun u v h ↦ by
-  cases u; cases v
   exact congrArg toWeightedBesselPotentialSpace (Subtype.ext h)
 
 /-- If `u.toDistribution = v.toDistribution`, then `u` equals `v`. -/
@@ -579,8 +573,7 @@ theorem norm_inclusion_apply_le {m' : ℝ} (h : m ≤ m')
 /-- The inclusion for a smaller order `m` has norm at most `1`. -/
 theorem norm_inclusion_le {m' : ℝ} (h : m ≤ m') : ‖inclusion F' (E := E) (ℓ := ℓ) h‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ by
-    rw [one_mul]
-    exact norm_inclusion_apply_le h u
+    simpa using norm_inclusion_apply_le h u
 
 /-! ### The duality pairing `H^m_ℓ × H^{-m}_{-ℓ} → ℂ` -/
 

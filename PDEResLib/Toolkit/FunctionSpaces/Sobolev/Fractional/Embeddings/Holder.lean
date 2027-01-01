@@ -224,8 +224,7 @@ theorem exists_holderOnWith_of_ae_prod {ν : Measure X} [SFinite ν] {f : X → 
       · exact (Real.continuousAt_rpow_const 0 _ (Or.inr r.val_nonneg)).tendsto
       · exact (Real.continuousAt_rpow_const _ _ (Or.inr r.val_nonneg)).tendsto.comp
           (tendsto_const_nhds.add tendsto_id)
-    rw [Real.zero_rpow hr'.ne', zero_add, add_zero] at h1
-    exact h1.mono_left nhdsWithin_le_nhds
+    simpa [Real.zero_rpow hr'.ne', zero_add, add_zero] using h1.mono_left nhdsWithin_le_nhds
   exact ge_of_tendsto hlim (eventually_nhdsWithin_of_forall fun ε hε ↦ key ε hε)
 
 omit [MeasurableSpace X] [HereditarilyLindelofSpace X] in
@@ -258,8 +257,7 @@ theorem exists_holderOnWith_closure_eqOn [CompleteSpace Y] {f : X → Y} {S : Se
     by_cases hxS : x ∈ S
     · rw [hf'S hxS]
       exact hf.continuousOn hr x hxS
-    · simp only [f', ite_eq_right hxS, dite_eq_left (hT x hx)]
-      exact (hT x hx).choose_spec
+    · simpa [f', ite_eq_right hxS, dite_eq_left (hT x hx)] using (hT x hx).choose_spec
   refine ⟨f', hf'S, holderOnWith_iff_dist_le.2 fun x hx y hy ↦ ?_⟩
   have := mem_closure_iff_nhdsWithin_neBot.1 hx
   have := mem_closure_iff_nhdsWithin_neBot.1 hy
@@ -318,7 +316,6 @@ theorem exists_holderWith_eqOn_of_holderOnWith {f : X → ℝ} {S : Set X} (hr�
   · intro x hx
     apply le_antisymm
     · refine (ciInf_le (hbdd x) ⟨x, hx⟩).trans ?_
-      change f x + C * dist x x ^ (r : ℝ) ≤ f x
       rw [dist_self, Real.zero_rpow hr'.ne', mul_zero, add_zero]
     · refine le_ciInf fun y ↦ ?_
       have := (le_abs_self _).trans ((Real.dist_eq _ _).symm.trans_le (hf x hx y y.property))

@@ -31,53 +31,28 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 theorem integrable_of_ae_zero_off (h : Lp ℂ 2 (volume : Measure V)) {A : Set V}
     (hA : MeasurableSet A) (hAfin : volume A < ∞) (hsupp : ∀ᵐ x, x ∉ A → h x = 0) :
     Integrable (h : V → ℂ) := by
-  have hres : MemLp (h : V → ℂ) 2 (volume.restrict A) := (Lp.memLp h).restrict A
+  have _ := hA
   have : IsFiniteMeasure (volume.restrict A) := ⟨by rwa [Measure.restrict_apply_univ]⟩
-  have h1 : IntegrableOn (h : V → ℂ) A volume := hres.integrable one_le_two
-  have h2 : Integrable (A.indicator (h : V → ℂ)) volume := h1.integrable_indicator hA
-  refine h2.congr ?_
-  filter_upwards [hsupp] with x hx
-  by_cases hxA : x ∈ A
-  · rw [Set.indicator_of_mem hxA]
-  · rw [Set.indicator_of_notMem hxA, hx hxA]
+  exact IntegrableOn.integrable_of_ae_notMem_eq_zero
+    (((Lp.memLp h).restrict A).integrable one_le_two) hsupp
 
 /-- **Cauchy–Schwarz**: `∫ ‖h‖ ≤ |A|^{1/2} ‖h‖_{L²}` for `h ∈ L²` vanishing a.e. outside `A`. -/
 theorem integral_norm_le_sqrt_measure_mul_norm (h : Lp ℂ 2 (volume : Measure V)) {A : Set V}
     (hA : MeasurableSet A) (hAfin : volume A ≠ ∞) (hsupp : ∀ᵐ x, x ∉ A → h x = 0) :
     ∫ x, ‖h x‖ ≤ Real.sqrt (volume A).toReal * ‖h‖ := by
-  have hf : MemLp (A.indicator fun _ : V ↦ (1 : ℝ)) (ENNReal.ofReal 2) volume := by
-    rw [ENNReal.ofReal_ofNat]
-    exact memLp_indicator_const 2 hA.nullMeasurableSet (1 : ℝ) (Or.inr hAfin)
-  have hg : MemLp (fun x ↦ ‖h x‖) (ENNReal.ofReal 2) volume := by
-    rw [ENNReal.ofReal_ofNat]
-    exact (Lp.memLp h).norm
-  have hH := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := volume) Real.HolderConjugate.two_two
-    (Filter.Eventually.of_forall fun x ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) x)
-    (Filter.Eventually.of_forall fun x ↦ norm_nonneg (h x)) hf hg
-  -- the left-hand side is `∫ ‖h‖`
-  have hL : ∫ x, (A.indicator fun _ : V ↦ (1 : ℝ)) x * ‖h x‖ = ∫ x, ‖h x‖ := by
-    refine integral_congr_ae ?_
-    filter_upwards [hsupp] with x hx
-    by_cases hxA : x ∈ A
-    · rw [Set.indicator_of_mem hxA, one_mul]
-    · rw [Set.indicator_of_notMem hxA, zero_mul, hx hxA, norm_zero]
-  -- the first factor is `|A|^{1/2}`
-  have hF : ∫ x, (A.indicator fun _ : V ↦ (1 : ℝ)) x ^ (2 : ℝ) = (volume A).toReal := by
-    rw [← measureReal_def, ← integral_indicator_one hA]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
-    by_cases hxA : x ∈ A
-    · simp [Set.indicator_of_mem hxA]
-    · simp [Set.indicator_of_notMem hxA]
-  -- the second factor is `‖h‖`
-  have hG : ∫ x, ‖h x‖ ^ (2 : ℝ) = ‖h‖ ^ 2 := by
-    rw [FourierMultiplierL2.norm_sq_eq_integral]
-    simp
-  rw [hL, hF, hG] at hH
-  rw [Real.sqrt_eq_rpow]
-  calc ∫ x, ‖h x‖ ≤ (volume A).toReal ^ (1 / (2 : ℝ)) * (‖h‖ ^ 2) ^ (1 / (2 : ℝ)) := hH
-    _ = (volume A).toReal ^ (1 / (2 : ℝ)) * ‖h‖ := by
-        congr 1
-        rw [← Real.sqrt_eq_rpow, Real.sqrt_sq (norm_nonneg _)]
+  have _ := hA
+  have hm := (Lp.aestronglyMeasurable h).restrict (s := A)
+  rw [← setIntegral_eq_integral_of_ae_compl_eq_zero (hsupp.mono fun x hx hxA ↦ by
+      rw [hx hxA, norm_zero]), integral_norm_eq_lintegral_eNorm hm,
+    ← eLpNorm_one_eq_lintegral_eNorm hm, mul_comm, Lp.norm_def, Real.sqrt_eq_rpow,
+    ENNReal.toReal_rpow, ← ENNReal.toReal_mul]
+  refine ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.eLpNorm_ne_top h)
+    (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hAfin))
+    ((eLpNorm_le_eLpNorm_mul_rpow_measure_univ one_le_two hm).trans ?_)
+  rw [Measure.restrict_apply_univ, ENNReal.toReal_one, ENNReal.toReal_ofNat,
+    show (1 / 1 - 1 / 2 : ℝ) = 1 / 2 by norm_num]
+  gcongr
+  exact Measure.restrict_le_self
 
 /-- **Pointwise bound for the inverse transform of a frequency-localised `L²` function**:
 `|𝓕⁻h(x)| ≤ |A|^{1/2} ‖h‖_{L²}` for a.e. `x`, if `h = 0` a.e. outside `A`. -/

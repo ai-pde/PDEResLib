@@ -47,30 +47,19 @@ def indicesLT (d m : ℕ) : Finset (Fin d → ℕ) :=
 
 /-- `α` belongs to `indicesLE d m` if and only if `degree α` is bounded above by `m`. -/
 theorem mem_indicesLE {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesLE d m ↔ degree α ≤ m := by
-  unfold indicesLE
-  rw [mem_filter, Fintype.mem_piFinset]
-  constructor
-  · exact fun h ↦ h.2
-  · intro h
-    refine ⟨fun i ↦ ?_, h⟩
-    rw [mem_range, Nat.lt_succ_iff]
-    exact le_trans (Finset.single_le_sum (fun j _ ↦ Nat.zero_le (α j)) (mem_univ i)) h
+  rw [indicesLE, mem_filter, Fintype.mem_piFinset]
+  exact ⟨And.right, fun h ↦ ⟨fun i ↦ mem_range_succ_iff.2
+    ((single_le_sum (fun j _ ↦ Nat.zero_le (α j)) (mem_univ i)).trans h), h⟩⟩
 
 /-- `α` belongs to `indicesEq d m` if and only if `degree α` equals `m`. -/
 theorem mem_indicesEq {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesEq d m ↔ degree α = m := by
-  unfold indicesEq
-  rw [mem_filter, mem_indicesLE]
-  constructor
-  · exact fun h ↦ h.2
-  · exact fun h ↦ ⟨h.le, h⟩
+  rw [indicesEq, mem_filter, mem_indicesLE]
+  exact ⟨And.right, fun h ↦ ⟨h.le, h⟩⟩
 
 /-- `α` belongs to `indicesLT d m` if and only if `degree α` is strictly less than `m`. -/
 theorem mem_indicesLT {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesLT d m ↔ degree α < m := by
-  unfold indicesLT
-  rw [mem_filter, mem_indicesLE]
-  constructor
-  · exact fun h ↦ lt_of_le_of_ne h.1 h.2
-  · exact fun h ↦ ⟨h.le, h.ne⟩
+  rw [indicesLT, mem_filter, mem_indicesLE]
+  exact lt_iff_le_and_ne.symm
 
 /-- The monomial `ξ^α = ∏ ξᵢ^{αᵢ}`. -/
 def monomial (α : Fin d → ℕ) (ξ : E) : ℝ := ∏ i, ξ i ^ α i
@@ -88,9 +77,7 @@ theorem abs_monomial_le (α : Fin d → ℕ) (ξ : E) : |monomial α ξ| ≤ ‖
   rw [abs_prod, ← prod_pow_eq_pow_sum]
   refine prod_le_prod₀ (fun i _ ↦ abs_nonneg _) fun i _ ↦ ?_
   rw [abs_pow]
-  refine pow_le_pow_left₀ (abs_nonneg _) ?_ _
-  have := PiLp.norm_apply_le ξ i
-  rwa [Real.norm_eq_abs] at this
+  exact pow_le_pow_left₀ (abs_nonneg _) (PiLp.norm_apply_le ξ i) _
 
 /-- `monomial α` is continuous. -/
 theorem continuous_monomial (α : Fin d → ℕ) : Continuous (monomial α) := by
@@ -228,12 +215,9 @@ with `|P(ξ)| ≥ C |ξ|^m` for all `|ξ| ≥ R`. -/
 theorem isElliptic_iff (c : (Fin d → ℕ) → 𝕜) {m : ℕ} (hm : 0 < m) :
     IsElliptic c m ↔
       ∃ C R : ℝ, 0 < C ∧ 0 < R ∧ ∀ ξ : E, R ≤ ‖ξ‖ → C * ‖ξ‖ ^ m ≤ ‖symbol c m ξ‖ := by
-  constructor
-  · intro hc
-    obtain ⟨C, R, hC, hR, h⟩ := hc.exists_lower_bound hm
-    exact ⟨C, R, hC, lt_of_lt_of_le zero_lt_one hR, h⟩
-  · rintro ⟨C, R, hC, -, h⟩
-    exact isElliptic_of_lower_bound hC h
+  refine ⟨fun hc ↦ ?_, fun ⟨C, R, hC, _, h⟩ ↦ isElliptic_of_lower_bound hC h⟩
+  obtain ⟨C, R, hC, hR, h⟩ := hc.exists_lower_bound hm
+  exact ⟨C, R, hC, one_pos.trans_le hR, h⟩
 
 end symbol
 

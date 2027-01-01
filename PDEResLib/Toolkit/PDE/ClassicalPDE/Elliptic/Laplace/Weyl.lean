@@ -79,12 +79,8 @@ theorem setIntegral_mul_laplacian_eq_indicator {Ω K : Set E} (hΩ : MeasurableS
   congr 1
   funext x
   by_cases hx : x ∈ tsupport φ
-  · have hxK := hφ hx
-    simp only [indicator_of_mem (hKΩ hxK), indicator_of_mem hxK]
-  · have h0 : Δ φ x = 0 := laplacian_eq_zero_of_notMem_tsupport hx
-    by_cases hxΩ : x ∈ Ω
-    · simp only [indicator_of_mem hxΩ, h0, mul_zero]
-    · simp only [indicator_of_notMem hxΩ, h0, mul_zero]
+  · simp only [indicator_of_mem (hKΩ (hφ hx)), indicator_of_mem (hφ hx)]
+  · simp [indicator, laplacian_eq_zero_of_notMem_tsupport hx]
 
 /-- **`∫ Δφ = 0` for a compactly supported `C²` function** (each `∂ᵢ(∂ᵢφ)` integrates to zero). -/
 theorem integral_laplacian_eq_zero {φ : E → ℝ} (hφ : ContDiff ℝ 2 φ)
@@ -128,13 +124,8 @@ theorem volume_ball_half_le_integral_radialKernel (x : E) :
   have hηc : Continuous (fun t : E ↦ radialKernel ε hε (x - t)) :=
     (contDiff_radialKernel ε hε).continuous.comp (continuous_const.sub continuous_id)
   have h1 : ∫ t in ball x (ε / 2), radialKernel ε hε (x - t) = volume.real (ball x (ε / 2)) := by
-    have heq : EqOn (fun t : E ↦ radialKernel ε hε (x - t)) (fun _ ↦ (1 : ℝ))
-        (ball x (ε / 2)) := by
-      intro t ht
-      refine radialKernel_eq_one ε hε ?_
-      rw [← dist_eq_norm, dist_comm]
-      exact (mem_ball.mp ht).le
-    rw [setIntegral_congr_fun isOpen_ball.measurableSet heq, setIntegral_const, smul_eq_mul,
+    rw [setIntegral_congr_fun isOpen_ball.measurableSet fun t ht ↦
+      radialKernel_eq_one ε hε (mem_ball_iff_norm'.1 ht).le, setIntegral_const, smul_eq_mul,
       mul_one]
   have h2 : ∫ t in ball x (ε / 2), radialKernel ε hε (x - t)
       ≤ ∫ t in ball x ε, radialKernel ε hε (x - t) :=
@@ -171,17 +162,14 @@ theorem laplacian_indicator_convolution_eq_zero {Ω : Opens E} {u : E → ℝ}
   rw [ConvolutionSmoothFactor.laplacian_convolution_right hv.locallyIntegrable hηs hηc x,
     convolution_def]
   simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul]
-  have hφs : ContDiff ℝ ∞ (fun s ↦ η (x - s)) := hηs.comp (contDiff_const.sub contDiff_id)
-  have hφc : HasCompactSupport (fun s ↦ η (x - s)) :=
-    hηc.comp_homeomorph (Homeomorph.subLeft x)
   have hφsupp : tsupport (fun s ↦ η (x - s)) ⊆ closedBall x ε := by
     refine closure_minimal ?_ isClosed_closedBall
     intro s hs
-    rw [Function.mem_support] at hs
     rw [mem_closedBall, dist_comm, dist_eq_norm]
     by_contra h
     exact hs (radialKernel_eq_zero ε hε (not_le.mp h).le)
-  have h := hweak.2 ⟨fun s ↦ η (x - s), hφs, hφc, hφsupp.trans (hx.trans hKΩ)⟩
+  have h := hweak.2 ⟨fun s ↦ η (x - s), hηs.comp (contDiff_const.sub contDiff_id),
+    hηc.comp_homeomorph (Homeomorph.subLeft x), hφsupp.trans (hx.trans hKΩ)⟩
   change ∫ t in Ω, u t * Δ (fun s ↦ η (x - s)) t = 0 at h
   have hK' := setIntegral_mul_laplacian_eq_indicator Ω.isOpen.measurableSet hKΩ u _
     (hφsupp.trans hx)
@@ -199,28 +187,16 @@ theorem integral_radialKernel_mul_convolution {v : E → ℝ} (hv : Integrable v
   have hδs : Continuous ηδ := (contDiff_radialKernel δ hδ).continuous
   have hεc : HasCompactSupport ηε := hasCompactSupport_radialKernel ε hε
   have hδc : HasCompactSupport ηδ := hasCompactSupport_radialKernel δ hδ
-  have h1 : ∫ t, ηδ (x - t) * (v ⋆[𝓛, volume] ηε) t
-      = ((v ⋆[𝓛, volume] ηε) ⋆[𝓛, volume] ηδ) x := by
-    rw [convolution_def]
-    simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul]
-    congr 1
-    funext t
-    ring
-  rw [h1]
+  refine (integral_congr_ae (.of_forall fun t ↦ mul_comm _ _)).trans ?_
   refine convolution_assoc 𝓛 𝓛 𝓛 𝓛 (fun a b c ↦ ?_) hv.aestronglyMeasurable
     hεs.aestronglyMeasurable hδs.aestronglyMeasurable ?_ ?_ ?_
   · simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul, mul_assoc]
   · exact Eventually.of_forall fun y ↦ hεc.convolutionExists_right 𝓛 hv.locallyIntegrable hεs y
   · exact Eventually.of_forall fun y ↦ hδc.norm.convolutionExists_right
       (ContinuousLinearMap.mul ℝ ℝ) hεs.norm.locallyIntegrable hδs.norm y
-  · have hcs : HasCompactSupport
-        ((fun t ↦ ‖ηε t‖) ⋆[ContinuousLinearMap.mul ℝ ℝ, volume] fun t ↦ ‖ηδ t‖) :=
-      hεc.norm.convolution _ hδc.norm
-    have hcont : Continuous
-        ((fun t ↦ ‖ηε t‖) ⋆[ContinuousLinearMap.mul ℝ ℝ, volume] fun t ↦ ‖ηδ t‖) :=
-      hδc.norm.continuous_convolution_right _ hεs.norm.locallyIntegrable hδs.norm
-    exact hcs.convolutionExists_right (ContinuousLinearMap.mul ℝ ℝ) hv.norm.locallyIntegrable
-      hcont x
+  · exact (hεc.norm.convolution _ hδc.norm).convolutionExists_right (ContinuousLinearMap.mul ℝ ℝ)
+      hv.norm.locallyIntegrable
+      (hδc.norm.continuous_convolution_right _ hεs.norm.locallyIntegrable hδs.norm) x
 
 /-- `|(v ⋆ η_ε)(x) − v(x) c_ε| ≤ ∫_{B̄(x,ε)} |v(t) − v(x)| dt` (the kernel is `0 ≤ η_ε ≤ 1` and
 supported in `B̄(0, ε)`). -/
@@ -279,16 +255,8 @@ theorem abs_convolution_radialKernel_div_sub_le {v : E → ℝ} (hv : Integrable
     exact mul_le_mul_of_nonneg_left (volume_ball_half_le_integral_radialKernel hε x)
       (by positivity)
   have hI : 0 ≤ I := integral_nonneg fun t ↦ abs_nonneg _
-  have h1 : |A - v x * c| ≤ I := abs_convolution_radialKernel_sub_le hv hε x
-  have h2 : |A / c - v x| = |A - v x * c| / c := by
-    rw [← abs_of_pos hc, ← abs_div, abs_of_pos hc]
-    congr 1
-    field_simp
-  have h3 : ⨍ t in closedBall x ε, ‖v t - v x‖ = V⁻¹ * I := by
-    rw [setAverage_eq, smul_eq_mul]
-    simp only [Real.norm_eq_abs, hV_def, hI_def]
-  rw [h2, h3, div_le_iff₀ hc]
-  calc |A - v x * c| ≤ I := h1
+  rw [div_sub' hc.ne', abs_div, abs_of_pos hc, setAverage_eq _ _ _, div_le_iff₀ hc, mul_comm c]
+  calc |A - v x * c| ≤ I := abs_convolution_radialKernel_sub_le hv hε x
     _ = V⁻¹ * I * V := by field_simp
     _ ≤ V⁻¹ * I * (2 ^ finrank ℝ E * c) :=
         mul_le_mul_of_nonneg_left hratio (mul_nonneg (inv_nonneg.mpr hV.le) hI)
@@ -343,8 +311,7 @@ theorem exists_smooth_harmonic_rep_ball {Ω : Opens E} {u : E → ℝ}
       rw [Pi.smul_apply, smul_eq_mul, inv_mul_eq_div, div_eq_div_iff (hc _) (hc _),
         hmv hε₀ hε.1 le_rfl hε.2 hxB, hmv hε.1 hε₀ hε.2 le_rfl hxB,
         ConvolutionSmoothFactor.convolution_comm (radialKernel (R / 4) hε₀)]
-    rw [h]
-    exact abs_convolution_radialKernel_div_sub_le hv hε.1 x
+    simpa [h] using abs_convolution_radialKernel_div_sub_le hv hε.1 x
   have hxR : x ∈ closedBall x₀ R :=
     ball_subset_closedBall (ball_subset_ball (half_le_self hR.le) hxB)
   rw [← indicator_of_mem hxR u]
@@ -404,8 +371,7 @@ theorem harmonicRep_congr_ae {Ω : Set E} (hΩ : IsOpen Ω) {u v : E → ℝ}
 `O`. -/
 theorem harmonicRep_eqOn_of_continuousOn {O : Set E} (hO : IsOpen O) {u h : E → ℝ}
     (hh : ContinuousOn h O) (hae : ∀ᵐ y, y ∈ O → u y = h y) : EqOn (harmonicRep u) h O := by
-  intro x hx
-  refine (harmonicRep_congr_ae hO hae hx).trans (Tendsto.limUnder_eq ?_)
+  refine fun x hx ↦ (harmonicRep_congr_ae hO hae hx).trans (Tendsto.limUnder_eq ?_)
   refine nhds_basis_closedBall.tendsto_right_iff.2 fun ε hε ↦ ?_
   obtain ⟨ρ, hρ, hρO⟩ := nhds_basis_closedBall.mem_iff.1 (inter_mem (hO.mem_nhds hx)
     ((hh.continuousAt (hO.mem_nhds hx)).preimage_mem_nhds (closedBall_mem_nhds (h x) hε)))
@@ -600,16 +566,8 @@ theorem eq_zero_of_weaklyHarmonic_of_boundary_zero [Nontrivial E] {Ω : Opens E}
   obtain ⟨hsmooth, hharm⟩ := harmonic_of_weakly_harmonic_continuousOn (hw.mono subset_closure) hweak
   have h2 : ∀ x ∈ Ω, ContDiffAt ℝ 2 w x := fun x hx ↦
     (hsmooth.contDiffAt (Ω.isOpen.mem_nhds hx)).of_le (WithTop.coe_le_coe.mpr le_top)
-  intro x hx
-  have hle := le_boundary_sup_of_laplacian_nonneg Ω.isOpen hbdd hne hw h2
-    (fun y hy ↦ (hharm y hy).ge) hx
-  have hge := boundary_inf_le_of_laplacian_nonpos Ω.isOpen hbdd hne hw h2
-    (fun y hy ↦ (hharm y hy).le) hx
-  have hS : sSup (w '' (closure (Ω : Set E) \ Ω)) ≤ 0 :=
-    Real.sSup_nonpos fun _ ⟨y, hy, hy'⟩ ↦ hy' ▸ (hbd y hy).le
-  have hI : 0 ≤ sInf (w '' (closure (Ω : Set E) \ Ω)) :=
-    Real.sInf_nonneg fun _ ⟨y, hy, hy'⟩ ↦ hy' ▸ (hbd y hy).ge
-  linarith
+  exact fun x hx ↦ abs_nonpos_iff.1 (abs_le_boundary_of_laplacian_eq_zero Ω.isOpen hbdd hne hw h2
+    hharm (fun y hy ↦ by simp [hbd y hy]) hx)
 
 /-- **Uniqueness for the weak Dirichlet–Poisson problem** on a bounded open `Ω`: if
 `u₁, u₂ ∈ C(closure Ω)` satisfy `∫_Ω uᵢ Δφ = ∫_Ω f φ` for every `φ ∈ 𝓓(Ω, ℝ)` and `u₁ = u₂` on
@@ -621,25 +579,17 @@ theorem eqOn_closure_of_weakPoisson [Nontrivial E] {Ω : Opens E}
     (hw₂ : ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, u₂ x * Δ (φ : E → ℝ) x = ∫ x in Ω, f x * φ x)
     (hbd : ∀ y ∈ closure (Ω : Set E) \ Ω, u₁ y = u₂ y) :
     ∀ x ∈ closure (Ω : Set E), u₁ x = u₂ x := by
-  have hK : IsCompact (closure (Ω : Set E)) := hbdd.isCompact_closure
   have h₁₂ : ContinuousOn (fun x ↦ u₁ x - u₂ x) (closure Ω) := h₁.sub h₂
   have hweak : IsWeaklyHarmonicOn (fun x ↦ u₁ x - u₂ x) Ω := by
     refine ⟨(h₁₂.mono subset_closure).locallyIntegrableOn Ω.isOpen.measurableSet, fun φ ↦ ?_⟩
     have hΔ : Continuous (Δ (φ : E → ℝ)) :=
       (φ.contDiff.of_le (WithTop.coe_le_coe.mpr le_top)).continuous_laplacian
-    have hi₁ : IntegrableOn (fun x ↦ u₁ x * Δ (φ : E → ℝ) x) Ω :=
-      ((h₁.mul hΔ.continuousOn).integrableOn_compact hK).mono_set subset_closure
-    have hi₂ : IntegrableOn (fun x ↦ u₂ x * Δ (φ : E → ℝ) x) Ω :=
-      ((h₂.mul hΔ.continuousOn).integrableOn_compact hK).mono_set subset_closure
-    calc ∫ x in Ω, (u₁ x - u₂ x) * Δ (φ : E → ℝ) x
-        = ∫ x in Ω, (u₁ x * Δ (φ : E → ℝ) x - u₂ x * Δ (φ : E → ℝ) x) :=
-          setIntegral_congr_fun Ω.isOpen.measurableSet fun x _ ↦ by ring
-      _ = (∫ x in Ω, u₁ x * Δ (φ : E → ℝ) x) - ∫ x in Ω, u₂ x * Δ (φ : E → ℝ) x :=
-          integral_sub hi₁ hi₂
-      _ = 0 := by rw [hw₁ φ, hw₂ φ, sub_self]
-  have h := eq_zero_of_weaklyHarmonic_of_boundary_zero hbdd hne h₁₂ hweak
-    (fun y hy ↦ by simp [hbd y hy])
-  intro x hx
-  exact sub_eq_zero.mp (h x hx)
+    have hi {u : E → ℝ} (hu : ContinuousOn u (closure Ω)) :
+        IntegrableOn (fun x ↦ u x * Δ (φ : E → ℝ) x) Ω :=
+      ((hu.mul hΔ.continuousOn).integrableOn_compact hbdd.isCompact_closure).mono_set subset_closure
+    simp only [sub_mul]
+    rw [integral_sub (hi h₁) (hi h₂), hw₁ φ, hw₂ φ, sub_self]
+  exact fun x hx ↦ sub_eq_zero.1 (eq_zero_of_weaklyHarmonic_of_boundary_zero hbdd hne h₁₂ hweak
+    (fun y hy ↦ by simp [hbd y hy]) x hx)
 
 end PDEResLib.Laplace

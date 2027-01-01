@@ -36,7 +36,7 @@ def ofOrderLE (n k : ℕ) : Finset (Fin n → ℕ) :=
 theorem mem_ofOrderLE {k : ℕ} {α : Fin n → ℕ} : α ∈ ofOrderLE n k ↔ order α ≤ k := by
   simp only [ofOrderLE, mem_biUnion, mem_range, mem_ofOrder]
   constructor
-  · rintro ⟨m, hm, rfl⟩; omega
+  · omega
   · intro h; exact ⟨order α, by omega, rfl⟩
 
 /-- The only multi-indices of order at most `0` are those of order `0`. -/

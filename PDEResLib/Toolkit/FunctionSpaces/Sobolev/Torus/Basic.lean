@@ -504,7 +504,6 @@ omit [Fintype d] in
 /-- `Hˢ(𝕋ᵈ)` is separable (it is isometric to `ℓ²(ℤᵈ)`). -/
 instance instSeparableSpace [Finite d] {s : ℝ} :
     TopologicalSpace.SeparableSpace (TorusSobolev d s) := by
-  have := Fintype.ofFinite d
   have := separableSpace_lp (d := d)
   exact (weightedSeqₗᵢ d s).symm.surjective.denseRange.separableSpace
     (weightedSeqₗᵢ d s).symm.continuous

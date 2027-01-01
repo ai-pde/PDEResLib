@@ -56,31 +56,19 @@ theorem continuous_orbit (hφ : IsGlobalFlow F φ) (x : E) : Continuous fun t �
 `dist (φ_t x) (φ_t y) ≤ dist x y · exp (K |t|)`. -/
 theorem dist_le_of_lipschitzWith (hφ : IsGlobalFlow F φ) {K : ℝ≥0} (hF : LipschitzWith K F)
     (x y : E) (t : ℝ) : dist (φ t x) (φ t y) ≤ dist x y * Real.exp (K * |t|) := by
-  rcases le_or_gt 0 t with ht | ht
-  · have h := dist_le_of_trajectories_ODE (v := fun _ ↦ F) (K := K) (a := 0) (b := t)
-      (f := fun s ↦ φ s x) (g := fun s ↦ φ s y) (δ := dist x y) (fun _ ↦ hF)
-      (hφ.continuous_orbit x).continuousOn
-      (fun s _ ↦ (hφ.hasDerivAt s x).hasDerivWithinAt)
-      (hφ.continuous_orbit y).continuousOn
-      (fun s _ ↦ (hφ.hasDerivAt s y).hasDerivWithinAt)
-      (by simp [hφ.init])
-    have := h t ⟨ht, le_rfl⟩
-    simpa [abs_of_nonneg ht] using this
+  have key {G : E → E} {ψ : ℝ → E → E} (hψ : IsGlobalFlow G ψ) (hG : LipschitzWith K G) {t : ℝ}
+      (ht : 0 ≤ t) : dist (ψ t x) (ψ t y) ≤ dist x y * Real.exp (K * t) := by
+    simpa using dist_le_of_trajectories_ODE (v := fun _ ↦ G) (a := 0) (fun _ ↦ hG)
+      (hψ.continuous_orbit x).continuousOn (fun s _ ↦ (hψ.hasDerivAt s x).hasDerivWithinAt)
+      (hψ.continuous_orbit y).continuousOn (fun s _ ↦ (hψ.hasDerivAt s y).hasDerivWithinAt)
+      (by simp [hψ.init]) t ⟨ht, le_rfl⟩
+  rcases le_total 0 t with ht | ht
+  · simpa [abs_of_nonneg ht] using key hφ hF ht
   · -- time reversal: `s ↦ φ (-s) x` solves `x' = -F x`
-    have hneg : ∀ z s, HasDerivAt (fun s ↦ φ (-s) z) (-F (φ (-s) z)) s := by
-      intro z s
-      have h := (hφ.hasDerivAt (-s) z).scomp s (hasDerivAt_neg s)
-      simpa [Function.comp_def] using h
-    have hF' : LipschitzWith K fun z ↦ -F z := ODE.lipschitzWith_neg_field hF
-    have h := dist_le_of_trajectories_ODE (v := fun _ z ↦ -F z) (K := K) (a := 0) (b := -t)
-      (f := fun s ↦ φ (-s) x) (g := fun s ↦ φ (-s) y) (δ := dist x y) (fun _ ↦ hF')
-      (continuous_iff_continuousAt.mpr fun s ↦ (hneg x s).continuousAt).continuousOn
-      (fun s _ ↦ (hneg x s).hasDerivWithinAt)
-      (continuous_iff_continuousAt.mpr fun s ↦ (hneg y s).continuousAt).continuousOn
-      (fun s _ ↦ (hneg y s).hasDerivWithinAt)
-      (by simp [hφ.init])
-    have := h (-t) ⟨by linarith, le_rfl⟩
-    simpa [abs_of_neg ht] using this
+    have hneg : IsGlobalFlow (fun z ↦ -F z) fun s ↦ φ (-s) := ⟨fun z ↦ by simp [hφ.init],
+      fun s z ↦ by
+        simpa [Function.comp_def] using (hφ.hasDerivAt (-s) z).scomp s (hasDerivAt_neg s)⟩
+    simpa [abs_of_nonpos ht] using key hneg (ODE.lipschitzWith_neg_field hF) (neg_nonneg.2 ht)
 
 /-- `Dφ_0(x) = id`. -/
 theorem fderiv_zero (hφ : IsGlobalFlow F φ) (x : E) :
@@ -95,12 +83,10 @@ variable [FiniteDimensional ℝ E]
 /-- **Group law** `φ_t (φ_s x) = φ_{t+s} x`, by uniqueness for the `C¹` field `F`. -/
 theorem group (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) (s t : ℝ) (x : E) :
     φ t (φ s x) = φ (t + s) x := by
-  have hX : ∀ r, HasDerivAt (fun r ↦ φ r (φ s x)) (F (φ r (φ s x))) r :=
-    fun r ↦ hφ.hasDerivAt r _
   have hY : ∀ r, HasDerivAt (fun r ↦ φ (r + s) x) (F (φ (r + s) x)) r :=
     fun r ↦ (hφ.hasDerivAt (r + s) x).comp_add_const r s
   have h0 : φ 0 (φ s x) = φ (0 + s) x := by rw [hφ.init, zero_add]
-  exact congr_fun (LocallyLipschitzODE.eq_of_contDiff_global hF hX hY h0) t
+  exact congr_fun (LocallyLipschitzODE.eq_of_contDiff_global hF (fun r ↦ hφ.hasDerivAt r _) hY h0) t
 
 section LocalFlow
 
@@ -110,23 +96,19 @@ variable {x₀ : E} {C M ε : ℝ} {α : E → ℝ → E} {Y : E → ℝ → E �
 theorem eq_localFlow (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F)
     (S : ODEFlow.FlowSetup F x₀ C M ε α Y) {x : E} (hx : x ∈ closedBall x₀ 1) {t : ℝ}
     (ht : t ∈ Icc (-ε) ε) : φ t x = α x t := by
-  have h0 : (0 : ℝ) ∈ Ioo (-ε) ε := ⟨by linarith [S.ε_pos], S.ε_pos⟩
-  have hαc : ContinuousOn (α x) (Icc (-ε) ε) :=
-    fun r hr ↦ (S.deriv x hx r hr).continuousWithinAt
   have hαd : ∀ r ∈ Ioo (-ε) ε, HasDerivAt (α x) (F (α x r)) r := fun r hr ↦
     (S.deriv x hx r (Ioo_subset_Icc_self hr)).hasDerivAt (Icc_mem_nhds hr.1 hr.2)
   have hφc : ContinuousOn (fun r ↦ φ r x) (Icc (-ε) ε) :=
     fun r _ ↦ (hφ.hasDerivAt r x).continuousAt.continuousWithinAt
   have heq : (fun r ↦ φ r x) 0 = α x 0 := by simp [hφ.init, S.init x hx]
-  exact LocallyLipschitzODE.eqOn_Icc_of_contDiff_two_sided hF h0 hφc
-    (fun r _ ↦ hφ.hasDerivAt r x) hαc hαd heq ht
+  exact LocallyLipschitzODE.eqOn_Icc_of_contDiff_two_sided hF ⟨by linarith [S.ε_pos], S.ε_pos⟩ hφc
+    (fun r _ ↦ hφ.hasDerivAt r x) (fun r hr ↦ (S.deriv x hx r hr).continuousWithinAt) hαd heq ht
 
 /-- Near `x₀` and for `|t| < ε`, `φ t` has spatial derivative `Y x t` at `x`. -/
 theorem hasFDerivAt_localFlow (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F)
     (S : ODEFlow.FlowSetup F x₀ C M ε α Y) {x : E} (hx : x ∈ ball x₀ 1) {t : ℝ}
     (ht : t ∈ Ioo (-ε) ε) : HasFDerivAt (φ t) (Y x t) x := by
-  have h0 := S.hasFDerivAt_flow hx ht
-  have h1 := h0.comp x (hasFDerivAt_prodMk_left (𝕜 := ℝ) x t)
+  have h1 := (S.hasFDerivAt_flow hx ht).comp x (hasFDerivAt_prodMk_left (𝕜 := ℝ) x t)
   have h2 : (ODEFlow.FlowSetup.jointDeriv F α Y (x, t)).comp (ContinuousLinearMap.inl ℝ E ℝ) =
       Y x t := by
     ext v; simp [ODEFlow.FlowSetup.jointDeriv_apply]
@@ -139,12 +121,9 @@ theorem hasFDerivAt_localFlow (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F)
 theorem contDiffAt_localFlow (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F)
     (S : ODEFlow.FlowSetup F x₀ C M ε α Y) {x : E} (hx : x ∈ ball x₀ 1) {t : ℝ}
     (ht : t ∈ Ioo (-ε) ε) : ContDiffAt ℝ 1 (φ t) x := by
-  have hU : IsOpen (ball x₀ 1 ×ˢ Ioo (-ε) ε) := isOpen_ball.prod isOpen_Ioo
   have h1 : ContDiffAt ℝ 1 (fun p : E × ℝ ↦ α p.1 p.2) (x, t) :=
-    S.contDiffOn_flow.contDiffAt (hU.mem_nhds ⟨hx, ht⟩)
-  have h2 : ContDiffAt ℝ 1 (fun y : E ↦ α y t) x :=
-    h1.comp x (contDiffAt_id.prodMk contDiffAt_const)
-  refine h2.congr_of_eventuallyEq ?_
+    S.contDiffOn_flow.contDiffAt ((isOpen_ball.prod isOpen_Ioo).mem_nhds ⟨hx, ht⟩)
+  refine (h1.comp x (contDiffAt_id.prodMk contDiffAt_const)).congr_of_eventuallyEq ?_
   filter_upwards [isOpen_ball.mem_nhds hx] with y hy
   exact hφ.eq_localFlow hF S (ball_subset_closedBall hy) (Ioo_subset_Icc_self ht)
 
@@ -161,8 +140,7 @@ with the local `C¹` dependence on initial data. -/
 theorem contDiffAt (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) (t : ℝ) (x : E) :
     ContDiffAt ℝ 1 (φ t) x := by
   have h0 : ContDiffAt ℝ 1 (φ 0) x := by
-    rw [show φ 0 = id from funext hφ.init]
-    exact contDiffAt_id
+    simpa [show φ 0 = id from funext hφ.init] using contDiffAt_id
   -- regularity at a time passes to all nearby times, in both directions
   refine (isPreconnected_univ.induction₂
     (fun s s' ↦ ContDiffAt ℝ 1 (φ s) x ↔ ContDiffAt ℝ 1 (φ s') x) (fun s _ ↦ ?_)
@@ -204,17 +182,12 @@ theorem hasDerivAt_fderiv (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) (t :
     rw [hcomp, fderiv_comp x hd1.differentiableAt hd2, hd1.fderiv]
   have hder : HasDerivAt (fun h : ℝ ↦ (Y (φ t x) h).comp (fderiv ℝ (φ t) x))
       ((fderiv ℝ F (φ t x)).comp (fderiv ℝ (φ t) x)) 0 := by
-    have h := hY.clm_comp (hasDerivAt_const (0 : ℝ) (fderiv ℝ (φ t) x))
-    simpa using h
+    simpa using hY.clm_comp (hasDerivAt_const (0 : ℝ) (fderiv ℝ (φ t) x))
   have hg : HasDerivAt (fun h : ℝ ↦ fderiv ℝ (φ (t + h)) x)
       ((fderiv ℝ F (φ t x)).comp (fderiv ℝ (φ t) x)) 0 :=
     hder.congr_of_eventuallyEq hloc
   rw [← sub_self t] at hg
-  have h := hg.comp_sub_const t t
-  have hfun : (fun s : ℝ ↦ fderiv ℝ (φ (t + (s - t))) x) = fun s ↦ fderiv ℝ (φ s) x := by
-    funext s; simp
-  rw [hfun] at h
-  exact h
+  simpa using hg.comp_sub_const t t
 
 /-- The spatial derivative `t ↦ Dφ_t(x)` is continuous. -/
 theorem continuous_fderiv (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F) (x : E) :

@@ -140,8 +140,7 @@ theorem eq_of_isVanishingOn_fourier_sub [Nontrivial E] {s t : ℝ} {u v : 𝓢'(
         have hρD : ContDiff ℝ (⊤ : ℕ∞) (fun x ↦ (ρ x : ℂ)) := Complex.ofRealCLM.contDiff.comp hρ
         have hsupp : tsupport (fun x ↦ (ρ x : ℂ)) ⊆ ({0}ᶜ : Set E) :=
           (tsupport_comp_subset Complex.ofReal_zero ρ).trans hρs
-        have := (Hsub (hρC.toSchwartzMap hρD)).symm.trans (h _ hsupp)
-        simpa [Complex.coe_smul] using this
+        simpa using (Hsub (hρC.toSchwartzMap hρD)).symm.trans (h _ hsupp)
   exact sub_eq_zero.1 (eq_zero_of_fourier_rep_ae_eq_zero Hsub (hae.mono fun ξ h hξ ↦ h hξ))
 
 section Euclidean
@@ -166,7 +165,6 @@ theorem homogeneousSobolevENorm_add_polyDist_eq_top {s t : ℝ}
     homogeneousSobolevENorm t (u + polyDist P) = ⊤ := by
   by_contra h
   have := eq_of_sub_eq_polyDist hu h (-P) (by
-    rw [sub_add_cancel_left]
     ext φ
     simp [polyDist_apply, polyFun, integral_neg])
   exact hP (by simpa using this)

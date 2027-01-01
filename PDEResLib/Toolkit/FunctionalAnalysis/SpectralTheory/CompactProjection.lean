@@ -18,7 +18,6 @@ theorem circleIntegral_mem_of_isClosed {E : Type*} [NormedAddCommGroup E] [Norme
     [CompleteSpace E] {K : Submodule ℂ E} (hK : IsClosed (K : Set E)) {f : ℂ → E} {c : ℂ} {R : ℝ}
     (hR : 0 ≤ R) (hf : ContinuousOn f (sphere c R)) (h : ∀ z ∈ sphere c R, f z ∈ K) :
     (∮ z in C(c, R), f z) ∈ K := by
-  have := hK
   have h' := AnalyticFredholmAux.circleIntegral_clm K.mkQL (hf.circleIntegrable hR)
   have h0 := circleIntegral.integral_congr (f := fun z ↦ K.mkQL (f z)) (g := fun _ ↦ 0) hR
     fun z hz ↦ (Submodule.Quotient.mk_eq_zero K).2 (h z hz)

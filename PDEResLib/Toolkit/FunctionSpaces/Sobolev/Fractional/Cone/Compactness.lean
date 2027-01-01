@@ -77,7 +77,6 @@ theorem HasConeCondition.hasUniformInteriorShift (hΩ : HasConeCondition Ω) :
   · rw [sub_add_cancel_left, norm_neg, norm_smul, hd, mul_one, Real.norm_of_nonneg (by positivity),
       hh'_def]
     apply le_of_eq
-    field_simp
     ring
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
@@ -153,11 +152,9 @@ theorem MemWkp.exists_subseq_tendsto_of_fracDiffENorm_le_of_hasConeCondition (hp
       MemLp g p (μ.restrict Ω) ∧
       Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ Ω j (f (φ n)) - g) p (μ.restrict Ω))
         atTop (𝓝 0) :=
-  MemWkp.exists_subseq_tendsto_of_totallyBounded (P := fun f ↦
-    (∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i f) p (μ.restrict Ω) ≤ ENNReal.ofReal M) ∧
-      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M) (fun _ hj ↦
-    (totallyBounded_setOf_weakIteratedFDeriv_of_hasConeCondition hp hΩ hΩb hσ M hj).subset
-      fun _ ⟨f, hf, hP, hu⟩ ↦ ⟨f, hf, hP.1, hP.2, hu⟩) hf fun n ↦ ⟨hfM n, hsM n⟩
+  exists_subseq_tendsto_of_fracDiffENorm_le_of_totallyBounded
+    (fun _ hj ↦ totallyBounded_setOf_weakIteratedFDeriv_of_hasConeCondition hp hΩ hΩb hσ M hj)
+    hf hfM hsM
 
 end HigherOrder
 

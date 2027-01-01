@@ -1,5 +1,6 @@
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
@@ -33,16 +34,12 @@ theorem exists_bound_deriv_smoothTransition :
   have hs : HasCompactSupport (deriv Real.smoothTransition) := by
     refine HasCompactSupport.intro (isCompact_Icc (a := (0 : ℝ)) (b := 1)) fun t ht ↦ ?_
     rcases not_and_or.1 ht with ht | ht
-    · have hev : Real.smoothTransition =ᶠ[nhds t] fun _ ↦ 0 :=
-        Filter.eventually_of_mem (Iio_mem_nhds (lt_of_not_ge ht)) fun s hs ↦
-          Real.smoothTransition.zero_of_nonpos (le_of_lt hs)
-      rw [hev.deriv_eq, deriv_const]
-    · have hev : Real.smoothTransition =ᶠ[nhds t] fun _ ↦ 1 :=
-        Filter.eventually_of_mem (Ioi_mem_nhds (lt_of_not_ge ht)) fun s hs ↦
-          Real.smoothTransition.one_of_one_le (le_of_lt hs)
-      rw [hev.deriv_eq, deriv_const]
+    · exact IsLocalMin.deriv_eq_zero (.of_forall fun s ↦ (Real.smoothTransition.zero_of_nonpos
+        (le_of_not_ge ht)).trans_le (Real.smoothTransition.nonneg s))
+    · exact IsLocalMax.deriv_eq_zero (.of_forall fun s ↦ (Real.smoothTransition.le_one s).trans_eq
+        (Real.smoothTransition.one_of_one_le (le_of_not_ge ht)).symm)
   obtain ⟨C, hC⟩ := hc.bounded_above_of_compact_support hs
-  exact ⟨max C 0, le_max_right _ _, fun t ↦ (hC t).trans (le_max_left _ _)⟩
+  exact ⟨C, (norm_nonneg _).trans (hC 0), hC⟩
 
 /-- **Cutoffs on balls of a normed space**: there is `M ≥ 0` such that for all `x₀ ∈ E`, `r > 0`
 there is `ζ ∈ C^∞(E)` with `0 ≤ ζ ≤ 1`, `ζ = 1` on `B(x₀, r/2)`, `ζ = 0` outside `B(x₀, r)` and
@@ -106,7 +103,6 @@ theorem exists_cutoff_ball :
     fun x ↦ ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩, fun x ↦ ?_⟩
   · refine Real.smoothTransition.one_of_one_le ?_
     rw [mem_ball, dist_eq_norm] at hx
-    have h1 : ‖x - x₀‖ ^ 2 ≤ ρ ^ 2 := by nlinarith [norm_nonneg (x - x₀)]
     calc (1 : ℝ) = (r₁ ^ 2 - ρ ^ 2) * c := (mul_inv_cancel₀ hden.ne').symm
       _ ≤ (r₁ ^ 2 - ‖x - x₀‖ ^ 2) * c := by gcongr
   · have h1 := ((hasFDerivAt_id x).sub_const x₀).norm_sq
@@ -121,24 +117,20 @@ theorem exists_cutoff_ball :
         id]
       refine mul_le_mul_of_nonneg_left (norm_nsmul_le.trans (le_of_eq ?_)) hc.le
       rw [innerSL_apply_norm]; norm_num
-    rw [hζ.fderiv, norm_smul, Real.norm_eq_abs]
-    rcases le_or_gt ‖x - x₀‖ r₁ with hx | hx
-    · have hkey : c * (2 * ‖x - x₀‖) ≤ 4 / (r - ρ) := by
+    by_cases h0 : ζ x = 0
+    · rw [IsLocalMin.fderiv_eq_zero (.of_forall fun y ↦ h0.trans_le
+        (Real.smoothTransition.nonneg _)), norm_zero]
+      exact div_nonneg (by positivity) (by linarith)
+    · have hx := (hsupp x h0).le
+      rw [hζ.fderiv, norm_smul, Real.norm_eq_abs]
+      have hkey : c * (2 * ‖x - x₀‖) ≤ 4 / (r - ρ) := by
         have hrρ : 0 < r - ρ := by linarith
-        rw [show c * (2 * ‖x - x₀‖) = 2 * ‖x - x₀‖ / (r₁ ^ 2 - ρ ^ 2) by simp [c, div_eq_mul_inv,
-          mul_comm], div_le_div_iff₀ hden hrρ]
-        have : r₁ - ρ = (r - ρ) / 2 := by simp only [r₁]; ring
+        rw [show c * (2 * ‖x - x₀‖) = 2 * ‖x - x₀‖ / (r₁ ^ 2 - ρ ^ 2) by ring,
+          div_le_div_iff₀ hden hrρ]
+        have : r₁ - ρ = (r - ρ) / 2 := by ring
         nlinarith [norm_nonneg (x - x₀)]
       calc |deriv Real.smoothTransition (t x)| * ‖t'‖ ≤ M * (4 / (r - ρ)) :=
             mul_le_mul (hM _) (ht'.trans hkey) (norm_nonneg _) hM0
         _ = 4 * M / (r - ρ) := by ring
-    · have htx : t x < 0 := by
-        have : r₁ ^ 2 < ‖x - x₀‖ ^ 2 := by nlinarith
-        exact mul_neg_of_neg_of_pos (by linarith) hc
-      have hev : Real.smoothTransition =ᶠ[nhds (t x)] fun _ ↦ 0 :=
-        Filter.eventually_of_mem (Iio_mem_nhds htx) fun s hs ↦
-          Real.smoothTransition.zero_of_nonpos (le_of_lt hs)
-      rw [hev.deriv_eq, deriv_const, abs_zero, zero_mul]
-      positivity
 
 end PDEResLib

@@ -59,10 +59,9 @@ section Pointwise
 theorem iteratedFDeriv_comp_add_clm_zero {f : X → F} (hf : ContDiff ℝ ∞ f) (x : X) (L : Y →L[ℝ] X)
     (n : ℕ) (v : Fin n → Y) :
     iteratedFDeriv ℝ n (fun t ↦ f (x + L t)) 0 v = iteratedFDeriv ℝ n f x (fun i ↦ L (v i)) := by
-  have h := L.iteratedFDeriv_comp_right (f := fun y ↦ f (x + y)) (i := n) (n := ∞)
-    (hf.comp (contDiff_const.add contDiff_id)) 0 (by exact_mod_cast le_top)
-  have h' : (fun y ↦ f (x + y)) ∘ L = fun t ↦ f (x + L t) := rfl
-  rw [← h', h, iteratedFDeriv_comp_add_left]
+  change iteratedFDeriv ℝ n ((fun y ↦ f (x + y)) ∘ L) 0 v = _
+  rw [L.iteratedFDeriv_comp_right (n := ∞) (by fun_prop) 0 (by exact_mod_cast le_top),
+    iteratedFDeriv_comp_add_left]
   simp
 
 /-- The operator norm of the derivatives of `t ↦ f (x + L t)` at `0`, when `f` is bounded at `x` in
@@ -101,10 +100,8 @@ private theorem norm_iteratedFDeriv_apply_le_of_comp {f : X → F} (hf : ContDif
         _ ≤ ∑ _i : Fin n, ‖t‖ := by
             refine Finset.sum_le_sum fun i _ ↦ ?_
             rw [map_smul_eq_mul, map_smul_eq_mul, norm_inv, Real.norm_of_nonneg (hr i).le]
-            have h1 : (p (v i) + ε)⁻¹ * p (v i) ≤ 1 := by
-              rw [inv_mul_le_iff₀ (hr i)]
-              linarith
-            exact (mul_le_of_le_one_right (norm_nonneg _) h1).trans (norm_le_pi_norm t i)
+            exact (mul_le_of_le_one_right (norm_nonneg _) ((inv_mul_le_iff₀ (hr i)).2
+              (by linarith))).trans (norm_le_pi_norm t i)
         _ = n * ‖t‖ := by simp
     have he (i : Fin n) : v i = (p (v i) + ε) • L (Pi.single i 1) := by
       rw [hL, Finset.sum_eq_single i (fun j _ hj ↦ by simp [hj]) (by simp)]
@@ -201,15 +198,12 @@ theorem exists_bound (hf : HasSymbolBounds w p f) (hw : ∀ x, 0 ≤ w x) (n : �
     ∃ C : ℝ, 1 ≤ C ∧ ∀ k ≤ n, ∀ i x, ∀ v : Fin k → X,
       ‖iteratedFDeriv ℝ k (f i) x v‖ ≤ C * w x * ∏ j, p x (v j) := by
   choose C hC using hf.bound
-  refine ⟨1 + ∑ k ∈ Finset.range (n + 1), |C k|, ?_, fun k hk i x v ↦ (hC k i x v).trans ?_⟩
-  · linarith [Finset.sum_nonneg fun k (_ : k ∈ Finset.range (n + 1)) ↦ abs_nonneg (C k)]
-  · have h1 : C k ≤ 1 + ∑ k ∈ Finset.range (n + 1), |C k| := by
-      have := Finset.single_le_sum (f := fun k ↦ |C k|) (fun k _ ↦ abs_nonneg (C k))
-        (Finset.mem_range.2 (Nat.lt_succ_of_le hk))
-      linarith [le_abs_self (C k)]
-    have := hw x
-    have : 0 ≤ ∏ j, p x (v j) := Finset.prod_nonneg fun j _ ↦ apply_nonneg _ _
-    gcongr
+  obtain ⟨B, hB⟩ := (insert 1 ((Finset.range (n + 1)).image C)).exists_le
+  refine ⟨B, hB 1 (by simp), fun k hk i x v ↦ (hC k i x v).trans ?_⟩
+  have := hw x
+  have : 0 ≤ ∏ j, p x (v j) := Finset.prod_nonneg fun j _ ↦ apply_nonneg _ _
+  gcongr
+  exact hB _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem C (Finset.mem_range_succ_iff.2 hk)))
 
 /-- The values are bounded by the weight. -/
 theorem norm_le (hf : HasSymbolBounds w p f) : ∃ C : ℝ, ∀ i x, ‖f i x‖ ≤ C * w x := by
@@ -221,23 +215,37 @@ theorem reindex {κ : Type*} (hf : HasSymbolBounds w p f) (e : κ → ι) :
     HasSymbolBounds w p fun k ↦ f (e k) :=
   ⟨fun _ ↦ hf.contDiff _, fun n ↦ (hf.bound n).imp fun _ h k ↦ h (e k)⟩
 
+/-- Composition with affine maps `y ↦ c i + L i y` of the variable. The weight and the seminorms are
+pulled back. -/
+theorem comp_add_clm {w' : Y → ℝ} {q : Y → Seminorm ℝ Y} (hf : HasSymbolBounds w p f)
+    (hw : ∀ x, 0 ≤ w x) (c : ι → X) (L : ι → Y →L[ℝ] X) {A B : ℝ}
+    (hA : ∀ i y, w (c i + L i y) ≤ A * w' y) (hB : 0 ≤ B)
+    (hpq : ∀ i y v, p (c i + L i y) (L i v) ≤ B * q y v) :
+    HasSymbolBounds w' q fun i y ↦ f i (c i + L i y) := by
+  have _ := hB
+  have hs (i : ι) : ContDiff ℝ ∞ fun x ↦ f i (c i + x) :=
+    (hf.contDiff i).comp (contDiff_const.add contDiff_id)
+  refine ⟨fun i ↦ (hs i).comp (L i).contDiff, fun n ↦ ?_⟩
+  obtain ⟨C, hC1, hC⟩ := hf.exists_bound hw n
+  refine ⟨C * A * B ^ n, fun i y v ↦ ?_⟩
+  change ‖iteratedFDeriv ℝ n ((fun x ↦ f i (c i + x)) ∘ L i) y v‖ ≤ _
+  rw [(L i).iteratedFDeriv_comp_right (hs i) y (by exact_mod_cast le_top),
+    ContinuousMultilinearMap.compContinuousLinearMap_apply, iteratedFDeriv_comp_add_left]
+  refine (hC n le_rfl i _ _).trans ?_
+  have h1 : 0 ≤ A * w' y := (hw _).trans (hA i y)
+  calc _ ≤ C * (A * w' y) * ∏ j, B * q y (v j) := by
+        gcongr with j
+        exacts [hA i y, hpq _ _ _]
+    _ = C * A * B ^ n * w' y * ∏ j, q y (v j) := by
+        rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+        ring
+
 /-- Comparison of weights and of seminorms, up to constants. -/
 theorem mono (hf : HasSymbolBounds w p f) (hw : ∀ x, 0 ≤ w x) {A B : ℝ}
     (hA : ∀ x, w x ≤ A * w₁ x) (hB : 0 ≤ B) (hpq : ∀ x v, p x v ≤ B * q x v) :
     HasSymbolBounds w₁ q f := by
-  refine ⟨hf.contDiff, fun n ↦ ?_⟩
-  obtain ⟨C, hC1, hC⟩ := hf.exists_bound hw n
-  refine ⟨C * A * B ^ n, fun i x v ↦ (hC n le_rfl i x v).trans ?_⟩
-  calc C * w x * ∏ j, p x (v j) ≤ C * w x * ∏ j, B * q x (v j) := by
-        have := hw x
-        gcongr with j
-        exact hpq _ _
-    _ = C * w x * (B ^ n * ∏ j, q x (v j)) := by simp [Finset.prod_mul_distrib]
-    _ ≤ C * (A * w₁ x) * (B ^ n * ∏ j, q x (v j)) := by
-        have : 0 ≤ ∏ j, q x (v j) := Finset.prod_nonneg fun j _ ↦ apply_nonneg _ _
-        gcongr
-        exact hA x
-    _ = C * A * B ^ n * w₁ x * ∏ j, q x (v j) := by ring
+  simpa using hf.comp_add_clm (w' := w₁) (q := q) hw (fun _ ↦ 0) (fun _ ↦ .id ℝ X) (A := A)
+    (by simpa using fun _ ↦ hA) hB (by simpa using fun _ ↦ hpq)
 
 /-- Comparison of weights. -/
 theorem mono_weight (hf : HasSymbolBounds w p f) (hw : ∀ x, 0 ≤ w x) {A : ℝ}
@@ -282,10 +290,8 @@ theorem clm_comp (L : F →L[ℝ] G) (hf : HasSymbolBounds w p f) (hw : ∀ x, 0
   refine ⟨fun i ↦ L.contDiff.comp (hf.contDiff i), fun n ↦ ?_⟩
   obtain ⟨C, hC1, hC⟩ := hf.exists_bound hw n
   refine ⟨‖L‖ * C, fun i x v ↦ ?_⟩
-  have h := L.iteratedFDeriv_comp_left (f := f i) (x := x) (i := n) (hf.contDiff i).contDiffAt
-    (by exact_mod_cast le_top)
-  have h' : L ∘ f i = fun x ↦ L (f i x) := rfl
-  rw [← h', h]
+  change ‖iteratedFDeriv ℝ n (L ∘ f i) x v‖ ≤ _
+  rw [L.iteratedFDeriv_comp_left (hf.contDiff i).contDiffAt (by exact_mod_cast le_top)]
   exact (L.le_opNorm _).trans ((mul_le_mul_of_nonneg_left (hC n le_rfl i x v)
     (norm_nonneg _)).trans_eq (by ring))
 
@@ -313,35 +319,6 @@ theorem bilinear (B : F →L[ℝ] G →L[ℝ] H) (hf : HasSymbolBounds w₁ p f)
   refine (norm_iteratedFDeriv_bilinear_apply_le B (hf.contDiff i) (hg.contDiff i) (by positivity)
     (by positivity) (fun k hk ↦ hC k hk i x) (fun k hk ↦ hD k hk i x) v).trans_eq (by ring)
 
-/-- Composition with affine maps `y ↦ c i + L i y` of the variable. The weight and the seminorms are
-pulled back. -/
-theorem comp_add_clm {w' : Y → ℝ} {q : Y → Seminorm ℝ Y} (hf : HasSymbolBounds w p f)
-    (hw : ∀ x, 0 ≤ w x) (c : ι → X) (L : ι → Y →L[ℝ] X) {A B : ℝ}
-    (hA : ∀ i y, w (c i + L i y) ≤ A * w' y) (hB : 0 ≤ B)
-    (hpq : ∀ i y v, p (c i + L i y) (L i v) ≤ B * q y v) :
-    HasSymbolBounds w' q fun i y ↦ f i (c i + L i y) := by
-  have hs (i : ι) : ContDiff ℝ ∞ fun x ↦ f i (c i + x) :=
-    (hf.contDiff i).comp (contDiff_const.add contDiff_id)
-  refine ⟨fun i ↦ (hs i).comp (L i).contDiff, fun n ↦ ?_⟩
-  obtain ⟨C, hC1, hC⟩ := hf.exists_bound hw n
-  refine ⟨C * A * B ^ n, fun i y v ↦ ?_⟩
-  have h := (L i).iteratedFDeriv_comp_right (f := fun x ↦ f i (c i + x)) (i := n) (hs i) y
-    (by exact_mod_cast le_top)
-  have h' : (fun x ↦ f i (c i + x)) ∘ L i = fun y ↦ f i (c i + L i y) := rfl
-  rw [← h', h, ContinuousMultilinearMap.compContinuousLinearMap_apply, iteratedFDeriv_comp_add_left]
-  refine (hC n le_rfl i _ _).trans ?_
-  calc C * w (c i + L i y) * ∏ j, p (c i + L i y) (L i (v j))
-      ≤ C * w (c i + L i y) * ∏ j, B * q y (v j) := by
-        have := hw (c i + L i y)
-        gcongr with j
-        exact hpq _ _ _
-    _ = C * w (c i + L i y) * (B ^ n * ∏ j, q y (v j)) := by simp [Finset.prod_mul_distrib]
-    _ ≤ C * (A * w' y) * (B ^ n * ∏ j, q y (v j)) := by
-        have : 0 ≤ ∏ j, q y (v j) := Finset.prod_nonneg fun j _ ↦ apply_nonneg _ _
-        gcongr
-        exact hA i y
-    _ = C * A * B ^ n * w' y * ∏ j, q y (v j) := by ring
-
 /-- Composition with continuous linear maps `L i` of the variable. The weight and the seminorms are
 pulled back. -/
 theorem comp_clm {w' : Y → ℝ} {q : Y → Seminorm ℝ Y} (hf : HasSymbolBounds w p f)
@@ -350,6 +327,17 @@ theorem comp_clm {w' : Y → ℝ} {q : Y → Seminorm ℝ Y} (hf : HasSymbolBoun
     HasSymbolBounds w' q fun i y ↦ f i (L i y) := by
   simpa using hf.comp_add_clm hw (fun _ ↦ 0) L (by simpa using hA) hB (by simpa using hpq)
 
+/-- The derivatives of `D(f i)` at `x`, evaluated at `v₁, …, vₙ` and then at `u`, are bounded by
+`C w(x) p_x(v₁) ⋯ p_x(vₙ) p_x(u)`. -/
+private theorem exists_norm_iteratedFDeriv_fderiv_le (hf : HasSymbolBounds w p f)
+    (hw : ∀ x, 0 ≤ w x) (n : ℕ) : ∃ C : ℝ, 1 ≤ C ∧ ∀ i x (v : Fin n → X) u,
+      ‖iteratedFDeriv ℝ n (fderiv ℝ (f i)) x v u‖ ≤ C * w x * ((∏ j, p x (v j)) * p x u) := by
+  obtain ⟨C, hC1, hC⟩ := hf.exists_bound hw (n + 1)
+  refine ⟨C, hC1, fun i x v u ↦ ?_⟩
+  have h := hC (n + 1) le_rfl i x (Fin.snoc v u)
+  rw [iteratedFDeriv_succ_apply_right, Fin.prod_univ_castSucc] at h
+  simpa only [Fin.init_snoc, Fin.snoc_last, Fin.snoc_castSucc] using h
+
 /-- Directional derivatives in directions `u i`. The weight is multiplied by a bound for the
 seminorms of the directions. -/
 theorem fderiv_apply (hf : HasSymbolBounds w p f) (hw : ∀ x, 0 ≤ w x) (u : ι → X) {r : X → ℝ}
@@ -357,27 +345,16 @@ theorem fderiv_apply (hf : HasSymbolBounds w p f) (hw : ∀ x, 0 ≤ w x) (u : �
     HasSymbolBounds (fun x ↦ w x * r x) p fun i x ↦ fderiv ℝ (f i) x (u i) := by
   have hd (i : ι) : ContDiff ℝ ∞ (fderiv ℝ (f i)) := (hf.contDiff i).fderiv_right (by simp)
   refine ⟨fun i ↦ (hd i).clm_apply contDiff_const, fun n ↦ ?_⟩
-  obtain ⟨C, hC1, hC⟩ := hf.exists_bound hw (n + 1)
+  obtain ⟨C, hC1, hC⟩ := hf.exists_norm_iteratedFDeriv_fderiv_le hw n
   refine ⟨C, fun i x v ↦ ?_⟩
-  let A : (X →L[ℝ] F) →L[ℝ] F := ContinuousLinearMap.apply ℝ F (u i)
-  have h := A.iteratedFDeriv_comp_left (f := fderiv ℝ (f i)) (x := x) (i := n) (hd i).contDiffAt
-    (by exact_mod_cast le_top)
-  have h' : A ∘ fderiv ℝ (f i) = fun x ↦ fderiv ℝ (f i) x (u i) := rfl
-  have h2 := iteratedFDeriv_succ_apply_right (𝕜 := ℝ) (f := f i) (x := x)
-    (Fin.snoc v (u i) : Fin (n + 1) → X)
-  simp only [Fin.init_snoc, Fin.snoc_last] at h2
-  rw [← h', h, ContinuousLinearMap.compContinuousMultilinearMap_coe, Function.comp_apply]
-  change ‖iteratedFDeriv ℝ n (fderiv ℝ (f i)) x v (u i)‖ ≤ _
-  rw [← h2]
-  refine (hC (n + 1) le_rfl i x _).trans ?_
-  rw [Fin.prod_univ_castSucc]
-  simp only [Fin.snoc_castSucc, Fin.snoc_last]
-  have h3 : 0 ≤ ∏ j, p x (v j) := Finset.prod_nonneg fun j _ ↦ apply_nonneg _ _
-  have h4 := hw x
-  calc C * w x * ((∏ j, p x (v j)) * p x (u i)) ≤ C * w x * ((∏ j, p x (v j)) * r x) := by
-        gcongr
-        exact hr i x
-    _ = C * (w x * r x) * ∏ j, p x (v j) := by ring
+  change ‖iteratedFDeriv ℝ n (ContinuousLinearMap.apply ℝ F (u i) ∘ fderiv ℝ (f i)) x v‖ ≤ _
+  rw [ContinuousLinearMap.iteratedFDeriv_comp_left _ (hd i).contDiffAt (by exact_mod_cast le_top)]
+  refine (hC i x v (u i)).trans ?_
+  rw [mul_comm (∏ j, _), ← mul_assoc, mul_assoc C]
+  have := hw x
+  have : 0 ≤ ∏ j, p x (v j) := Finset.prod_nonneg fun j _ ↦ apply_nonneg _ _
+  gcongr
+  exact hr i x
 
 /-- The partial derivatives `Df_i(x) ∘ j`, as functions with values in the continuous linear maps,
 for a continuous linear map `j : Y → X`. The weight is multiplied by a bound for `p_x ∘ j`. -/
@@ -386,27 +363,15 @@ theorem fderiv_comp_clm (hf : HasSymbolBounds w p f) (hw : ∀ x, 0 ≤ w x) (j 
     HasSymbolBounds (fun x ↦ w x * s x) p fun i x ↦ (fderiv ℝ (f i) x).comp j := by
   have hd (i : ι) : ContDiff ℝ ∞ (fderiv ℝ (f i)) := (hf.contDiff i).fderiv_right (by simp)
   refine ⟨fun i ↦ (hd i).clm_comp contDiff_const, fun n ↦ ?_⟩
-  obtain ⟨C, hC1, hC⟩ := hf.exists_bound hw (n + 1)
+  obtain ⟨C, hC1, hC⟩ := hf.exists_norm_iteratedFDeriv_fderiv_le hw n
   refine ⟨C, fun i x v ↦ ?_⟩
-  let A : (X →L[ℝ] F) →L[ℝ] Y →L[ℝ] F := (ContinuousLinearMap.compL ℝ Y X F).flip j
-  have h := A.iteratedFDeriv_comp_left (f := fderiv ℝ (f i)) (x := x) (i := n) (hd i).contDiffAt
-    (by exact_mod_cast le_top)
-  have h' : A ∘ fderiv ℝ (f i) = fun x ↦ (fderiv ℝ (f i) x).comp j := rfl
+  change ‖iteratedFDeriv ℝ n ((ContinuousLinearMap.compL ℝ Y X F).flip j ∘ fderiv ℝ (f i)) x v‖ ≤ _
+  rw [ContinuousLinearMap.iteratedFDeriv_comp_left _ (hd i).contDiffAt (by exact_mod_cast le_top)]
   have h3 : 0 ≤ ∏ k, p x (v k) := Finset.prod_nonneg fun k _ ↦ apply_nonneg _ _
   have h4 := hw x
   have h5 := hs x
-  rw [← h', h, ContinuousLinearMap.compContinuousMultilinearMap_coe, Function.comp_apply]
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ ?_
-  have h2 := iteratedFDeriv_succ_apply_right (𝕜 := ℝ) (f := f i) (x := x)
-    (Fin.snoc v (j u) : Fin (n + 1) → X)
-  simp only [Fin.init_snoc, Fin.snoc_last] at h2
-  change ‖iteratedFDeriv ℝ n (fderiv ℝ (f i)) x v (j u)‖ ≤ _
-  rw [← h2]
-  refine (hC (n + 1) le_rfl i x _).trans ?_
-  rw [Fin.prod_univ_castSucc]
-  simp only [Fin.snoc_castSucc, Fin.snoc_last]
-  calc C * w x * ((∏ k, p x (v k)) * p x (j u))
-      ≤ C * w x * ((∏ k, p x (v k)) * (s x * ‖u‖)) := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ (hC i x v (j u)).trans ?_
+  calc _ ≤ C * w x * ((∏ k, p x (v k)) * (s x * ‖u‖)) := by
         gcongr
         exact hj x u
     _ = C * (w x * s x) * (∏ k, p x (v k)) * ‖u‖ := by ring

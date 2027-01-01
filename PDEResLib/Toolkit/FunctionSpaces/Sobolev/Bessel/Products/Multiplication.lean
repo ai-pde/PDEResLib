@@ -140,7 +140,6 @@ theorem lintegral_convolution_sq_le {K G : E → ℝ≥0∞} (hK : AEMeasurable 
   have hsq (f : E → ℝ≥0∞) (hf : AEStronglyMeasurable f volume) :
       eLpNorm f 2 volume ^ 2 = ∫⁻ x, f x ^ 2 := by
     rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf]
-    simp only [eNorm_eq_self, ENNReal.toReal_ofNat, ENNReal.rpow_ofNat, one_div]
     rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
     norm_num
   rw [ENNReal.ofReal_one, ENNReal.ofReal_ofNat,
@@ -328,7 +327,7 @@ theorem integrable_one_add_norm_sq_rpow_mul_norm {V : Type*} [NormedAddCommGroup
     calc (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖g ζ‖
         ≤ (2 ^ n * (1 + (‖ζ‖ ^ 2) ^ n)) * ‖g ζ‖ :=
           mul_le_mul_of_nonneg_right (h1.trans h2) (norm_nonneg _)
-      _ = 2 ^ n * (‖ζ‖ ^ 0 * ‖g ζ‖ + ‖ζ‖ ^ (2 * n) * ‖g ζ‖) := by rw [pow_mul]; ring
+      _ = 2 ^ n * (‖ζ‖ ^ 0 * ‖g ζ‖ + ‖ζ‖ ^ (2 * n) * ‖g ζ‖) := by ring
 
 namespace BesselPotentialSpace
 
@@ -402,26 +401,12 @@ def smulLeftFourierInvₗ : 𝓢(E, F) →ₗ[ℂ] BesselPotentialSpace E F s 2 
     (memSobolev_fourierInv_smul hs hq hqa f.integrable (lintegral_fourier_schwartz_lt_top s f))
   map_add' f g := ext <| by
     simp only [toDistribution_ofMemSobolev, toDistribution_add]
-    rw [← coe_lp_add]
-    refine coe_lp_eq_of_ae_eq ?_
-    filter_upwards [MemLp.coeFn_toLp (memLp_one_iff_integrable.2
-        (integrable_fourierInv_smul hq (f + g).integrable)),
-      MemLp.coeFn_toLp (memLp_one_iff_integrable.2 (integrable_fourierInv_smul hq f.integrable)),
-      MemLp.coeFn_toLp (memLp_one_iff_integrable.2 (integrable_fourierInv_smul hq g.integrable)),
-      Lp.coeFn_add (MemLp.toLp _ (memLp_one_iff_integrable.2
-        (integrable_fourierInv_smul hq f.integrable))) (MemLp.toLp _ (memLp_one_iff_integrable.2
-        (integrable_fourierInv_smul hq g.integrable)))] with x h₁ h₂ h₃ h₄
-    rw [h₁, h₄, Pi.add_apply, h₂, h₃, add_apply, smul_add]
+    rw [← coe_lp_add, ← MemLp.toLp_add]
+    exact congrArg _ (MemLp.toLp_congr _ _ (ae_of_all _ fun x ↦ smul_add _ _ _))
   map_smul' c f := ext <| by
     simp only [toDistribution_ofMemSobolev, toDistribution_smul, RingHom.id_apply]
-    rw [← coe_lp_smul]
-    refine coe_lp_eq_of_ae_eq ?_
-    filter_upwards [MemLp.coeFn_toLp (memLp_one_iff_integrable.2
-        (integrable_fourierInv_smul hq (c • f).integrable)),
-      MemLp.coeFn_toLp (memLp_one_iff_integrable.2 (integrable_fourierInv_smul hq f.integrable)),
-      Lp.coeFn_smul c (MemLp.toLp _ (memLp_one_iff_integrable.2
-        (integrable_fourierInv_smul hq f.integrable)))] with x h₁ h₂ h₃
-    rw [h₁, h₃, Pi.smul_apply, h₂, smul_apply, smul_comm]
+    rw [← coe_lp_smul, ← MemLp.toLp_const_smul]
+    exact congrArg _ (MemLp.toLp_congr _ _ (ae_of_all _ fun x ↦ smul_comm _ _ _))
 
 /-- `smulLeftFourierInvₗ f` is the integrable function `(𝓕⁻ q) f` in `H^s`. -/
 theorem smulLeftFourierInvₗ_apply (f : 𝓢(E, F)) :
@@ -612,8 +597,7 @@ theorem norm_ofMemSobolev_smulLeftCLM_fourierInv_le (hφ : (𝓕⁻ q).HasTemper
       BesselPotentialSpace E F s 2) = smulLeftFourierInv hs hq hqa (ofMemSobolev hu) :=
     ext <| (toDistribution_ofMemSobolev _).trans <| by
       rw [toDistribution_smulLeftFourierInv hs hq hqa hφ, toDistribution_ofMemSobolev]
-  rw [e]
-  exact norm_smulLeftFourierInv_apply_le hs hq hqa _
+  simpa [e] using norm_smulLeftFourierInv_apply_le hs hq hqa _
 
 end Identification
 
@@ -639,15 +623,13 @@ theorem norm_ofMemSobolev_smulLeftCLM_schwartz_le (φ : 𝓢(E, ℂ)) {u : 𝓢'
         ‖(ofMemSobolev hu : BesselPotentialSpace E F s 2)‖ := by
   have hq : Integrable (𝓕 (φ : E → ℂ)) := (𝓕 φ).integrable
   have hqa := integrable_one_add_norm_sq_rpow_mul_norm |s| (𝓕 φ)
-  rw [SchwartzMap.fourier_coe] at hqa
   have e : (ofMemSobolev (memSobolev_smulLeftCLM_schwartz φ hu) :
       BesselPotentialSpace E F s 2) = smulLeftFourierInv le_rfl hq hqa (ofMemSobolev hu) :=
     ext <| (toDistribution_ofMemSobolev _).trans <| by
       rw [toDistribution_smulLeftFourierInv le_rfl hq hqa
         (by rw [fourierInv_fourier_schwartz]; exact φ.hasTemperateGrowth),
         toDistribution_ofMemSobolev, fourierInv_fourier_schwartz]
-  rw [e]
-  exact norm_smulLeftFourierInv_apply_le le_rfl hq hqa _
+  simpa [e] using norm_smulLeftFourierInv_apply_le le_rfl hq hqa _
 
 /-- The Schwartz-level statement: for `φ ∈ 𝓢(E, ℂ)` and `f ∈ 𝓢(E, F)`,
 `‖φ f‖_{H^s} ≤ 2^{|s|/2} (∫ ⟨ζ⟩^{|s|} ‖𝓕φ(ζ)‖ dζ) ‖f‖_{H^s}`. -/

@@ -37,19 +37,16 @@ theorem contDiff_indicator_of_flat {f : ℝ → E} (hf : ContDiffOn ℝ ∞ f (I
   have hg₀ (j t) (ht : t ∈ Iic (0 : ℝ)) : g j t = 0 := by
     rcases (mem_Iic.1 ht).lt_or_eq with h | rfl
     · exact indicator_of_notMem (by simpa using h) _
-    · rw [hg₁ j 0 self_mem_Ici]
-      exact hflat j
+    · simpa [hg₁ j 0 self_mem_Ici] using hflat j
   have hg (j t) : HasDerivAt (g j) (g (j + 1) t) t := by
     rw [← hasDerivWithinAt_univ, ← Iic_union_Ici (a := (0 : ℝ))]
     refine .union ?_ ?_
     · by_cases ht : t ∈ Iic (0 : ℝ)
-      · rw [hg₀ _ t ht]
-        exact (hasDerivWithinAt_const t _ 0).congr (hg₀ j) (hg₀ j t ht)
+      · simpa [hg₀ _ t ht] using (hasDerivWithinAt_const t _ 0).congr (hg₀ j) (hg₀ j t ht)
       · exact hasDerivWithinAt_iff_hasFDerivWithinAt.2
           (.of_notMem_closure (by rwa [isClosed_Iic.closure_eq]))
     · by_cases ht : t ∈ Ici (0 : ℝ)
-      · rw [hg₁ _ t ht]
-        exact (hD j t ht).congr (hg₁ j) (hg₁ j t ht)
+      · simpa [hg₁ _ t ht] using (hD j t ht).congr (hg₁ j) (hg₁ j t ht)
       · exact hasDerivWithinAt_iff_hasFDerivWithinAt.2
           (.of_notMem_closure (by rwa [isClosed_Ici.closure_eq]))
   have hm (m : ℕ) : ∀ j, ContDiff ℝ m (g j) := by
@@ -58,7 +55,7 @@ theorem contDiff_indicator_of_flat {f : ℝ → E} (hf : ContDiffOn ℝ ∞ f (I
         (hg j t).continuousAt)
     | succ m ih =>
       intro j
-      rw [show ((m + 1 : ℕ) : WithTop ℕ∞) = (m : WithTop ℕ∞) + 1 by push_cast; rfl,
+      rw [show ((m + 1 : ℕ) : WithTop ℕ∞) = (m : WithTop ℕ∞) + 1 by rfl,
         contDiff_succ_iff_deriv, funext fun t ↦ (hg j t).deriv]
       exact ⟨fun t ↦ (hg j t).differentiableAt, fun h ↦ absurd h (by simp), ih (j + 1)⟩
   simpa only [g, D, iteratedDerivWithin_zero] using contDiff_infty.2 fun m ↦ hm m 0
@@ -87,7 +84,6 @@ theorem contDiff_piecewise_of_jets {f F : ℝ → E} (hf : ContDiffOn ℝ ∞ f 
     by_cases ht : 0 ≤ t
     · rw [ite_eq_left ht, indicator_of_mem (mem_Ici.2 ht)]; abel
     · rw [ite_eq_right ht, indicator_of_notMem (by simpa using ht), add_zero]
-  rw [e]
-  exact hF.add hI
+  simpa [e] using hF.add hI
 
 end Toolkit.Calculus

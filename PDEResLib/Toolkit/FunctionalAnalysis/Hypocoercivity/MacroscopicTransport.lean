@@ -95,8 +95,7 @@ theorem isClosed_compStarProjection (hT : T.IsClosed) : (T.compStarProjection U)
     ext p
     exact mem_graph_compStarProjection_iff
   change _root_.IsClosed ((T.compStarProjection U).graph : Set (H × H))
-  rw [this]
-  exact hT.preimage hc
+  simpa [this] using hT.preimage hc
 
 /-- `T P` vanishes on `ker P`. -/
 theorem compStarProjection_eq_zero (x : (T.compStarProjection U).domain)
@@ -122,15 +121,13 @@ theorem compensator_compStarProjection_mem (hTP : (T.compStarProjection U).IsClo
   have hSφ : S ⟨g - U.starProjection g, hφ⟩ = 0 :=
     compStarProjection_eq_zero _ h0
   have h := inner_compensator_add_inner_eq (S := S) f ⟨g - U.starProjection g, hφ⟩
-  rw [hSφ, inner_zero_right, inner_zero_right, add_zero] at h
+  rw [compStarProjection_eq_zero _ h0, inner_zero_right, inner_zero_right, add_zero] at h
   have h1 : ⟪U.starProjection g, g - U.starProjection g⟫_𝕜 = 0 :=
     Submodule.inner_right_of_mem_orthogonal (U.starProjection_apply_mem g)
       (U.sub_starProjection_mem_orthogonal g)
   have hn : ⟪g - U.starProjection g, g - U.starProjection g⟫_𝕜 = 0 := by
     rw [inner_sub_left, h, h1, sub_zero]
-  have : g - U.starProjection g = 0 := inner_self_eq_zero.1 hn
-  rw [sub_eq_zero] at this
-  rw [this]
+  rw [sub_eq_zero.1 (inner_self_eq_zero.1 hn)]
   exact U.starProjection_apply_mem g
 
 omit [CompleteSpace H] in
@@ -174,9 +171,8 @@ theorem norm_compCompensator_compStarProjection_le (hTP : (T.compStarProjection 
       (T.compStarProjection U).compCompensator (f - U.starProjection f) := by
     rw [ContinuousLinearMap.map_sub,
       ← apply_compensator_eq_compCompensator hTP (U.starProjection f)]
-    have h0 := compensator_compStarProjection_starProjection hTP hpar f
-    have : (⟨_, compensator_mem_domain hTP (U.starProjection f)⟩ :
-        (T.compStarProjection U).domain) = 0 := Subtype.ext h0
+    have : (⟨_, compensator_mem_domain hTP (U.starProjection f)⟩ : (T.compStarProjection U).domain)
+      = 0 := Subtype.ext (compensator_compStarProjection_starProjection hTP hpar f)
     rw [this, map_zero, sub_zero]
   rw [he]
   exact norm_compCompensator_apply_le hTP _
@@ -247,12 +243,9 @@ theorem mul_norm_sq_le_re_inner_compensator (hTP : (T.compStarProjection U).IsCl
       ((RCLike.abs_re_le_norm _).trans (norm_inner_le_norm _ _)) 2
   rw [hT, norm_sub_sq (𝕜 := 𝕜), norm_sub_sq (𝕜 := 𝕜), hgx] at h3
   -- with `G = re ⟪g, x⟫` and `a = ‖P x‖` these give `((1 + λM) G - λM a²) (G - a²) ≤ 0`
-  rw [mul_pow] at h4
   set G := RCLike.re ⟪g, (x : H)⟫_𝕜
   set a := ‖U.starProjection (x : H)‖ ^ 2
   have ha : 0 ≤ a := sq_nonneg _
-  have h5 : ((1 + lM) * G - lM * a) * (G - a) ≤ 0 := by
-    linear_combination (1 + lM) * h4 + a * h3 - a * h1 + a * h2
   rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
   by_contra! h
   nlinarith [mul_pos_of_neg_of_neg (show (1 + lM) * G - lM * a < 0 by linarith)

@@ -32,10 +32,8 @@ compact operator.
 
 * The norm of `W^{k,p}` is induced by the isometry `WkpSpace.toPiLp` into a finite product of
   `Lᵖ` spaces, so total boundedness reduces to the components `D^j u`
-  (`WkpSpace.totallyBounded_of_forall_derivLp`); these are handled by
-  `PDEResLib.totallyBounded_setOf_weakIteratedFDeriv_of_convex` (operator norms) and transported
-  to the Frobenius norms of `WkpSpace.derivLp` by the continuous linear equivalence
-  `FrobeniusMultilinear.continuousLinearEquiv`.
+  (`WkpSpace.totallyBounded_of_forall_ae_eq`); these are handled by
+  `PDEResLib.totallyBounded_setOf_weakIteratedFDeriv_of_convex` (operator norms).
 * For integer `s` the inclusion is an isometric isomorphism (`WspSpace.equivWkpSpace`), so the
   hypothesis `Int.fract s ≠ 0` is necessary.
 -/
@@ -68,26 +66,11 @@ theorem WspSpace.totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded
       fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω ⌊s⌋₊ f) ≤ ENNReal.ofReal R ∧
       u =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f}) :
     TotallyBounded (toWkpSpace '' closedBall (0 : WspSpace μ Ω p s F) R) := by
-  refine WkpSpace.totallyBounded_of_forall_derivLp fun j hj ↦ ?_
-  set L : (E [×j]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F j :=
-    ((FrobeniusMultilinear.continuousLinearEquiv E F j).symm :
-      (E [×j]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F j) with hL
-  refine ((hT j hj).image (L.compLpL p (μ.restrict Ω)).uniformContinuous).subset ?_
-  rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
+  refine WkpSpace.totallyBounded_of_forall_ae_eq fun j hj ↦ ⟨_, hT j hj, ?_⟩
+  rintro _ ⟨u, hu, rfl⟩
   rw [mem_closedBall_zero_iff] at hu
   set v := u.toWkpSpace with hv
   have hvR : ‖v‖ ≤ R := (norm_toWkpSpace_le u).trans hu
-  -- the operator norm of `D^i v` is bounded by its Frobenius norm
-  have hD : ∀ i (hi : i ≤ ⌊s⌋₊), eLpNorm (weakIteratedFDeriv μ Ω i v) p (μ.restrict Ω) ≤
-      ENNReal.ofReal R := fun i hi ↦ by
-    calc eLpNorm (weakIteratedFDeriv μ Ω i v) p (μ.restrict Ω)
-        ≤ ‖WkpSpace.derivLp i hi v‖ₑ := by
-          rw [WkpSpace.enorm_derivLp]
-          exact eLpNorm_mono (v.memWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable fun x ↦
-            FrobeniusMultilinear.norm_le_norm_toFrobenius _
-      _ ≤ ENNReal.ofReal R := by
-          rw [← ofReal_norm]
-          exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_derivLp_le i hi v).trans hvR)
   -- the seminorm of `D^k v` in operator norm is bounded by the homogeneous seminorm
   have hfrac : fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω ⌊s⌋₊ v) ≤
       ENNReal.ofReal R := by
@@ -105,17 +88,10 @@ theorem WspSpace.totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded
             ← WkpSpace.homogeneousWspENorm_eq_fracDiffENorm_derivLp v hs]
           rfl
       _ ≤ ‖u‖ₑ := homogeneousWspENorm_le_enorm hs u
-      _ ≤ ENNReal.ofReal R := by
-          rw [← ofReal_norm]
-          exact ENNReal.ofReal_le_ofReal hu
-  refine ⟨(v.memWkp.memLp_weakIteratedFDeriv hj).toLp _,
-    ⟨v, v.memWkp, hD, hfrac, MemLp.coeFn_toLp _⟩, ?_⟩
-  refine Lp.ext ?_
-  filter_upwards [L.coeFn_compLpL (p := p) (μ := μ.restrict Ω)
-    ((v.memWkp.memLp_weakIteratedFDeriv hj).toLp _), MemLp.coeFn_toLp
-    (v.memWkp.memLp_weakIteratedFDeriv hj), WkpSpace.coeFn_derivLp j hj v] with x h₁ h₂ h₃
-  rw [h₁, h₂, h₃, hL]
-  rfl
+      _ ≤ ENNReal.ofReal R := (ofReal_norm u).symm.trans_le (ENNReal.ofReal_le_ofReal hu)
+  exact ⟨(v.memWkp.memLp_weakIteratedFDeriv hj).toLp _,
+    ⟨v, v.memWkp, fun i ↦ WkpSpace.eLpNorm_weakIteratedFDeriv_le_ofReal hvR, hfrac,
+      MemLp.coeFn_toLp _⟩, MemLp.coeFn_toLp _⟩
 
 /-- **A compact inclusion `W^{s,p}(Ω) → W^{⌊s⌋₊,p}(Ω)`** if the images of all balls are totally
 bounded. -/

@@ -92,7 +92,6 @@ theorem norm_slope_sub_le_of_semiconvex (hM : 0 ≤ M)
     have := norm_sub_le_norm_sub_add_norm_sub a x₀ b
     rw [norm_sub_rev x₀ b] at this
     linarith
-  have hρ0 : 0 < ρ := (norm_nonneg _).trans_lt ha
   -- move from `b` by the distance `s` in the direction of `p - q`
   set t : ℝ := s / ‖p - q‖ with ht
   have ht0 : 0 < t := by positivity
@@ -177,9 +176,7 @@ theorem exists_mem_ball_forall_le_add_inner (μ : Measure E) [μ.IsAddHaarMeasur
       (ball_subset_ball' (by linarith)).trans ball_subset_closedBall
     exact norm_slope_sub_le_of_semiconvex hM hw ha hb hρr (fun z hz ↦ hp z (hsub hz))
       fun z hz ↦ hq z (hsub hz)
-  have hrad : ∀ x ∈ K, 0 < (r - dist x x₀) / 3 := fun x hx ↦ by
-    have := mem_ball.1 hx.1
-    linarith
+  have hrad : ∀ x ∈ K, 0 < (r - dist x x₀) / 3 := fun x hx ↦ by simpa using mem_ball.1 hx.1
   have hlip : LocallyLipschitzOn K g := by
     intro x hx
     refine ⟨(2 * M).toNNReal, ball x ((r - dist x x₀) / 3) ∩ K,

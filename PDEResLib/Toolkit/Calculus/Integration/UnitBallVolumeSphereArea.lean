@@ -71,7 +71,6 @@ theorem unitSphereArea_eq (d : ℕ) (hd : 1 ≤ d) :
   rw [unitSphereArea_eq_mul_volume d, volume_unitBall_toReal d hd]
   have hd' : (d : ℝ) / 2 ≠ 0 := by positivity
   rw [Real.Gamma_add_one hd']
-  have hΓ : 0 < Real.Gamma ((d : ℝ) / 2) := Real.Gamma_pos_of_pos (by positivity)
   field_simp
 
 /-- `A_0 = 2`. -/
@@ -79,13 +78,11 @@ theorem unitSphereArea_one : unitSphereArea 1 = 2 := by
   rw [unitSphereArea_eq 1 le_rfl]
   simp only [Nat.cast_one]
   rw [show (1 : ℝ) / 2 = 1 / 2 from rfl, Real.Gamma_one_half_eq, ← Real.sqrt_eq_rpow]
-  have := Real.sqrt_pos.mpr Real.pi_pos
   field_simp
 
 /-- `A_1 = 2π`. -/
 theorem unitSphereArea_two : unitSphereArea 2 = 2 * Real.pi := by
-  rw [unitSphereArea_eq 2 (by norm_num)]
-  norm_num [Real.Gamma_one]
+  simp [unitSphereArea_eq 2 (by norm_num)]
 
 /-- `A_2 = 4π`. -/
 theorem unitSphereArea_three : unitSphereArea 3 = 4 * Real.pi := by
@@ -96,7 +93,6 @@ theorem unitSphereArea_three : unitSphereArea 3 = 4 * Real.pi := by
     ring
   rw [h32, show ((3 : ℕ) / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add Real.pi_pos, Real.rpow_one,
     ← Real.sqrt_eq_rpow]
-  have := Real.sqrt_pos.mpr Real.pi_pos
   field_simp
   ring
 

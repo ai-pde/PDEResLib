@@ -33,25 +33,13 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 `⟪eₙ, y⟫ → 0`; every functional is `⟪·, y⟫` by Riesz). -/
 theorem weakTendsto_zero_of_orthonormal {e : ℕ → H} (he : Orthonormal ℝ e) : WeakTendsto e 0 := by
   intro ℓ
-  simp only [map_zero]
-  -- Riesz: ℓ = ⟪y, ·⟫ for some y
-  set y := (InnerProductSpace.toDual ℝ H).symm ℓ
-  -- ℓ (e n) = ⟪y, e n⟫ = ⟪e n, y⟫
-  have hℓ : ∀ n, ℓ (e n) = ⟪e n, y⟫_ℝ := fun n ↦ by
-    rw [real_inner_comm]
-    exact (InnerProductSpace.toDual_symm_apply (𝕜 := ℝ)).symm
-  simp_rw [hℓ]
-  -- Bessel: Σ ‖⟪eₙ, y⟫‖² is summable, so ‖⟪eₙ, y⟫‖² → 0
-  have h2 : Tendsto (fun n ↦ ‖⟪e n, y⟫_ℝ‖ ^ 2) atTop (𝓝 0) :=
-    (he.inner_products_summable y).tendsto_atTop_zero
-  -- ‖a‖ = √(‖a‖²), and √ is continuous at 0, so ‖⟪eₙ, y⟫‖ → 0
-  have h3 : Tendsto (fun n ↦ ‖⟪e n, y⟫_ℝ‖) atTop (𝓝 0) := by
-    have : (fun n ↦ ‖⟪e n, y⟫_ℝ‖) = (fun n ↦ Real.sqrt (‖⟪e n, y⟫_ℝ‖ ^ 2)) := by
-      ext n; exact (Real.sqrt_sq (norm_nonneg _)).symm
-    rw [this, ← Real.sqrt_zero]
-    exact (Real.continuous_sqrt.tendsto 0).comp h2
-  -- From ‖a‖ → 0, get a → 0
-  exact (tendsto_zero_iff_norm_tendsto_zero (f := fun n ↦ (⟪e n, y⟫_ℝ : ℝ))).mpr h3
+  -- Bessel's inequality for the Riesz representative of `ℓ`
+  have h := (he.inner_products_summable
+    ((InnerProductSpace.toDual ℝ H).symm ℓ)).tendsto_atTop_zero.sqrt
+  rw [Real.sqrt_zero] at h
+  rw [map_zero, tendsto_zero_iff_norm_tendsto_zero]
+  refine h.congr fun n ↦ ?_
+  rw [Real.sqrt_sq (norm_nonneg _), real_inner_comm, InnerProductSpace.toDual_symm_apply]
 
 omit [CompleteSpace H] in
 /-- **An orthonormal sequence does not converge strongly** (to anything): its terms have norm `1`
@@ -59,25 +47,12 @@ and consecutive terms are at distance `√2`. -/
 theorem not_tendsto_of_orthonormal {e : ℕ → H} (he : Orthonormal ℝ e) (y : H) :
     ¬ Tendsto e atTop (𝓝 y) := by
   intro h
-  -- e(n+1) - e(n) → y - y = 0
-  have hsub : Tendsto (fun n ↦ e (n + 1) - e n) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun n ↦ e (n + 1)) atTop (𝓝 y) := h.comp (tendsto_add_atTop_nat 1)
-    simpa using h1.sub h
-  -- But ‖e(n+1) - e(n)‖² = 2 for all n
-  have hnorm_sq : ∀ n, ‖e (n + 1) - e n‖ ^ 2 = 2 := by
-    intro n
-    rw [norm_sub_sq_real, he.1 (n + 1), he.1 n, he.2 (Nat.succ_ne_self n)]
+  -- `‖e (n + 1) - e n‖² = 2` for all `n`, but the differences tend to `0`
+  have h1 := ((h.comp (tendsto_add_atTop_nat 1)).sub h).norm.pow 2
+  have h2 (n : ℕ) : ‖(e ∘ (· + 1)) n - e n‖ ^ 2 = 2 := by
+    rw [Function.comp_apply, norm_sub_sq_real, he.1, he.1, he.2 (Nat.succ_ne_self n)]
     norm_num
-  -- ‖e(n+1) - e(n)‖ = √2
-  have hnorm : ∀ n, ‖e (n + 1) - e n‖ = Real.sqrt 2 := by
-    intro n; rw [← hnorm_sq n, Real.sqrt_sq (norm_nonneg _)]
-  -- If the difference → 0, then ‖difference‖ → 0
-  have hnorm_zero : Tendsto (fun n ↦ ‖e (n + 1) - e n‖) atTop (𝓝 0) :=
-    tendsto_norm_zero.comp hsub
-  -- But ‖difference‖ is constantly √2, contradiction with √2 ≠ 0
-  simp_rw [hnorm] at hnorm_zero
-  have : (0 : ℝ) = Real.sqrt 2 := tendsto_nhds_unique hnorm_zero tendsto_const_nhds
-  linarith [Real.sqrt_pos.mpr (show (2 : ℝ) > 0 by norm_num)]
+  simpa using tendsto_nhds_unique (h1.congr h2) tendsto_const_nhds
 
 /-! ### The example `sin(nx)` in `L²(0, 2π)` -/
 
@@ -85,9 +60,7 @@ theorem not_tendsto_of_orthonormal {e : ℕ → H} (he : Orthonormal ℝ e) (y :
 -- Helper: ∫₀²π cos(kx) = 0 for nonzero integer k
 private theorem integral_cos_int_mul {k : ℤ} (hk : k ≠ 0) :
     ∫ x in (0 : ℝ)..(2 * π), Real.cos ((k : ℝ) * x) = 0 := by
-  have hk' : (k : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hk
-  rw [intervalIntegral.integral_comp_mul_left _ hk']
-  simp only [integral_cos, mul_zero]
+  rw [intervalIntegral.integral_comp_mul_left _ (Int.cast_ne_zero.mpr hk)]
   have hsin : Real.sin ((k : ℝ) * (2 * π)) = 0 := by
     have : (k : ℝ) * (2 * π) = ↑(2 * k) * π := by push_cast; ring
     rw [this, Real.sin_int_mul_pi]
@@ -145,54 +118,28 @@ private theorem sinL2_ae (n : ℕ) :
 /-- The functions `sin (n x)` are orthogonal in `L²(0, 2π)`, with squared norm `π`. -/
 theorem inner_sinL2 {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
     ⟪sinL2 n, sinL2 m⟫_ℝ = if n = m then π else 0 := by
-  -- L2 inner product = integral of pointwise inner product
-  rw [MeasureTheory.L2.inner_def]
-  -- Replace pointwise ⟪a,b⟫_ℝ = a * b and sinL2 coeFn with sin
-  have : (fun x ↦ @inner ℝ _ _ ((sinL2 n : ℝ → ℝ) x) ((sinL2 m : ℝ → ℝ) x))
-      =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (2 * π))]
-      fun x ↦ Real.sin ((n : ℝ) * x) * Real.sin ((m : ℝ) * x) := by
-    filter_upwards [sinL2_ae n, sinL2_ae m] with x hxn hxm
-    rw [hxn, hxm, Real.inner_apply]
-  rw [MeasureTheory.integral_congr_ae this]
-  -- Convert set integral over Ioc to interval integral
-  rw [← intervalIntegral.integral_of_le (by linarith [Real.pi_pos] : (0 : ℝ) ≤ 2 * π)]
-  exact integral_sin_mul_sin_two_pi hn hm
+  rw [MeasureTheory.L2.inner_def, ← integral_sin_mul_sin_two_pi hn hm,
+    intervalIntegral.integral_of_le (by positivity)]
+  refine integral_congr_ae ?_
+  filter_upwards [sinL2_ae n, sinL2_ae m] with x hxn hxm
+  rw [hxn, hxm, Real.inner_apply]
 
 /-- The normalised sines `sin(nx)/√π`, `n ≥ 1`, are orthonormal in `L²(0,2π)`. -/
 theorem orthonormal_sinL2 :
     Orthonormal ℝ (fun n : ℕ ↦ (Real.sqrt π)⁻¹ • sinL2 (n + 1)) := by
   constructor
-  · -- ‖(√π)⁻¹ • sinL2 (n+1)‖ = 1
-    intro n
-    rw [norm_smul, norm_inv, Real.norm_eq_abs, abs_of_pos (Real.sqrt_pos.mpr Real.pi_pos)]
-    have hnorm : ‖sinL2 (n + 1)‖ = Real.sqrt π := by
-      rw [← Real.sqrt_sq (norm_nonneg _)]
-      congr 1
-      have h := real_inner_self_eq_norm_sq (sinL2 (n + 1))
-      rw [inner_sinL2 (by omega : 0 < n + 1) (by omega : 0 < n + 1)] at h
-      simpa using h.symm
-    rw [hnorm, inv_mul_cancel₀ (Real.sqrt_ne_zero'.mpr Real.pi_pos)]
-  · -- ⟪(√π)⁻¹ • sinL2 (n+1), (√π)⁻¹ • sinL2 (m+1)⟫ = 0 for n ≠ m
-    intro i j hij
-    simp only [inner_smul_left, inner_smul_right, RCLike.conj_to_real]
-    rw [inner_sinL2 (by omega : 0 < i + 1) (by omega : 0 < j + 1)]
-    rw [ite_eq_right (show i + 1 ≠ j + 1 from by omega)]
-    simp
+  · intro n
+    rw [norm_smul, norm_inv, Real.norm_of_nonneg (Real.sqrt_nonneg π), norm_eq_sqrt_real_inner,
+      inner_sinL2 n.succ_pos n.succ_pos, ite_eq_left rfl,
+      inv_mul_cancel₀ (Real.sqrt_ne_zero'.mpr Real.pi_pos)]
+  · intro i j hij
+    simp [inner_smul_left, inner_smul_right, inner_sinL2 i.succ_pos j.succ_pos, hij]
 
 /-- **`sin(nx) ⇀ 0` weakly in `L²(0,2π)`.** -/
 theorem weakTendsto_sinL2 : WeakTendsto (fun n : ℕ ↦ sinL2 (n + 1)) 0 := by
-  set e := fun n : ℕ ↦ (Real.sqrt π)⁻¹ • sinL2 (n + 1)
-  have hweak : WeakTendsto e 0 := weakTendsto_zero_of_orthonormal orthonormal_sinL2
   intro ℓ
-  simp only [map_zero]
-  -- sinL2 (n+1) = √π • e n, so ℓ(sinL2 (n+1)) = √π • ℓ(e n)
-  have heq : ∀ n, sinL2 (n + 1) = Real.sqrt π • e n := by
-    intro n; simp [e, smul_smul, mul_inv_cancel₀ (Real.sqrt_ne_zero'.mpr Real.pi_pos)]
-  have h0 : Tendsto (fun n ↦ ℓ (e n)) atTop (𝓝 0) := by
-    have := hweak ℓ; simpa using this
-  change Tendsto (fun n ↦ ℓ (sinL2 (n + 1))) atTop (𝓝 0)
-  simp_rw [heq, map_smul, smul_eq_mul]
-  simpa [mul_zero] using h0.const_mul (Real.sqrt π)
+  have h := (weakTendsto_zero_of_orthonormal orthonormal_sinL2 ℓ).const_mul (Real.sqrt π)
+  simpa [mul_inv_cancel_left₀ (Real.sqrt_ne_zero'.mpr Real.pi_pos)] using h
 
 /-- **`sin(nx)` does not converge strongly in `L²(0,2π)`.** -/
 theorem not_tendsto_sinL2 (y : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (2 * π)))) :

@@ -75,8 +75,7 @@ theorem eLpNorm_two_le_mul_add (hf : MemWkp volume ⊤ 2 1 f) {r : ℝ} (hr : 0 
               fun _ _ _ _ ↦ trivial
             simp only [← sub_eq_add_neg, Measure.restrict_univ, eNorm_neg] at h2
             refine h2.trans (mul_le_mul' ?_ (by simp))
-            rw [← ofReal_norm]
-            exact ENNReal.ofReal_le_ofReal (mem_ball_zero_iff.1 ht).le
+            simpa using ENNReal.ofReal_le_ofReal (mem_ball_zero_iff.1 ht).le
           · simp [hK, indicator_of_notMem ht]
       _ = _ := by rw [lintegral_mul_const'' _ hKi.aestronglyMeasurable.eNorm, hKn, one_mul]
   have h2 := YoungConvolution.eLpNorm_convolution_le_of_inv_add_inv volume hKi.aestronglyMeasurable
@@ -84,8 +83,6 @@ theorem eLpNorm_two_le_mul_add (hf : MemWkp volume ⊤ 2 1 f) {r : ℝ} (hr : 0 
   rw [hK2] at h2
   have h3 : f = K ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f -
       (K ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f - f) := by simp
-  have hcm : AEStronglyMeasurable (K ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) volume :=
-    hKi.aestronglyMeasurable.convolution _ hf2.aestronglyMeasurable
   calc eLpNorm f 2 volume = eLpNorm (K ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f -
         (K ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f - f)) 2 volume := by rw [← h3]
     _ ≤ _ := (eLpNorm_sub_le one_le_two).trans

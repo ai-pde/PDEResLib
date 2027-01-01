@@ -30,7 +30,6 @@ variable {α ι : Type*} [MeasurableSpace α] {ν : Measure α} {s : ℕ}
 theorem holderTriple_div (hs : s ≠ 0) (m : ℕ) :
     ENNReal.HolderTriple (s : ℝ≥0∞) ((s : ℝ≥0∞) / m) ((s : ℝ≥0∞) / (m + 1 : ℕ)) := by
   have hs0 : (s : ℝ≥0∞) ≠ 0 := by exact_mod_cast hs
-  have hst : (s : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top s
   refine ⟨?_⟩
   rw [ENNReal.inv_div (Or.inl (ENNReal.natCast_ne_top _)) (Or.inr hs0),
     ENNReal.inv_div (Or.inl (ENNReal.natCast_ne_top _)) (Or.inr hs0), ← one_div,
@@ -110,15 +109,13 @@ theorem memLp_det_and_eLpNorm_le (hs : s ≠ 0) {m : ℕ} (hms : m ≤ s) {A : F
   have h3 (σ : Equiv.Perm (Fin m)) : ‖(Equiv.Perm.sign σ : ℝ)‖ₑ = 1 := by
     rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
   rw [e]
-  refine ⟨memLp_finsetSum' _ fun σ _ ↦ (h1 σ).1.const_smul _, ?_⟩
-  refine (eLpNorm_sum_le hr1).trans ?_
+  refine ⟨memLp_finsetSum' _ fun σ _ ↦ (h1 σ).1.const_smul _, (eLpNorm_sum_le hr1).trans ?_⟩
   calc ∑ σ : Equiv.Perm (Fin m),
         eLpNorm ((Equiv.Perm.sign σ : ℝ) • fun x ↦ ∏ i, A (σ i) i x) ((s : ℝ≥0∞) / m) ν
       ≤ ∑ _σ : Equiv.Perm (Fin m), K ^ m := by
         refine Finset.sum_le_sum fun σ _ ↦ ?_
         rw [eLpNorm_const_smul, h3, one_mul]
-        refine (h1 σ).2.trans ((Finset.prod_le_prod fun i _ ↦ hK _ _).trans ?_)
-        simp
+        exact (h1 σ).2.trans ((Finset.prod_le_prod fun i _ ↦ hK _ _).trans (by simp))
     _ = m.factorial * K ^ m := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
 
@@ -132,8 +129,7 @@ theorem tendsto_integral_mul_det (hs : s ≠ 0) {A : Fin s → Fin s → α → 
     Tendsto (fun k ↦ ∫ x, φ x * Matrix.det (Matrix.of fun i j ↦ B k i j x) ∂ν) atTop
       (𝓝 (∫ x, φ x * Matrix.det (Matrix.of fun i j ↦ A i j x) ∂ν)) := by
   have hone : (s : ℝ≥0∞) / (Finset.univ : Finset (Fin s)).card = 1 := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    exact ENNReal.div_self (by exact_mod_cast hs) (ENNReal.natCast_ne_top s)
+    simpa using ENNReal.div_self (by exact_mod_cast hs) (ENNReal.natCast_ne_top s)
   have hφ' (σ : Equiv.Perm (Fin s)) : MemLp (fun x ↦ φ x * (Equiv.Perm.sign σ : ℝ)) ⊤ ν :=
     (memLp_top_of_bound hφ C (ae_of_all _ hC)).mul_const _
   have hP {D : Fin s → Fin s → α → ℝ} (hD : ∀ i j, MemLp (D i j) s ν) (σ : Equiv.Perm (Fin s)) :

@@ -38,8 +38,7 @@ private lemma setIntegral_Ioo_eq_intervalIntegral {a b : ℝ} {F : ℝ → ℝ}
     (hF : ∀ t, t ∉ Ioo a b → F t = 0) : ∫ t in Ioo a b, F t = ∫ t in a..b, F t := by
   rcases le_or_gt a b with hab | hba
   · rw [intervalIntegral.integral_of_le hab, integral_Ioc_eq_integral_Ioo]
-  · have h0 : F = 0 := funext fun t ↦ hF t (by simp [Ioo_eq_empty_of_le hba.le])
-    simp [h0]
+  · simp [funext fun t ↦ hF t (by simp [Ioo_eq_empty_of_le hba.le])]
 
 /-- **Weak derivatives on an interval, classically**: `h` is the weak derivative of `g` on
 `(a, b)` iff both are locally integrable on `(a, b)` and `∫_a^b φ' g = -∫_a^b φ h` for every
@@ -140,8 +139,7 @@ theorem integral_deriv_mul_of_weakDeriv {T : ℝ} (hT : 0 < T) {g h : ℝ → �
     rw [h1, h2]
   have heq := Measure.eqOn_of_ae_eq hae' hgc hcont (by rw [interior_Icc, closure_Ioo hT.ne])
     (left_mem_Icc.2 hT.le)
-  rw [integral_deriv_mul_of_primitive hT.le hh hc hφ hφT, heq]
-  simp
+  simp [integral_deriv_mul_of_primitive hT.le hh hc hφ hφT, heq]
 
 /-- **`C¹` tests**: for `g, h ∈ L¹(0, T)`, `h` is the weak derivative of `g` on `(0, T)` iff
 `∫₀ᵀ φ' g = -∫₀ᵀ φ h` for every `φ ∈ C¹` with compact support in `(0, T)`. -/

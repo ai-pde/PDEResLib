@@ -51,7 +51,6 @@ theorem convexOn_sInf_slice {F : Type*} [AddCommGroup F] [Module ℝ F] {C : Set
         csInf_le (hbdd _ (hs hy₁ hy₂ ha hb hab)) (hC ht₁ ht₂ ha hb hab)
     _ ≤ a * (sInf {t | (y₁, t) ∈ C} + ε) + b * (sInf {t | (y₂, t) ∈ C} + ε) := by gcongr
     _ = a • sInf {t | (y₁, t) ∈ C} + b • sInf {t | (y₂, t) ∈ C} + ε := by
-        simp only [smul_eq_mul]
         linear_combination ε * hab
 
 /-- **Supporting half-space with a transversal direction.** Let `Ω` be convex, `a ∈ interior Ω` and

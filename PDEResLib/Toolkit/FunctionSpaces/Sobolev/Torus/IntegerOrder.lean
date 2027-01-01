@@ -70,7 +70,6 @@ private theorem sym_add_single (α : Fin n → ℕ) (i : Fin n) (m : Fin n → �
     sym (α + Pi.single i 1) m = 2 * Real.pi * Complex.I * (m i : ℂ) * sym α m := by
   simp only [sym, Pi.add_apply, pow_add, Finset.prod_mul_distrib]
   rw [mul_comm]
-  congr 1
   rw [Finset.prod_eq_single i (fun b _ hb ↦ by simp [hb]) (by simp)]
   simp
 
@@ -243,7 +242,6 @@ theorem weakPartialDerivSingle_comp_toTorus_ae_eq [NeZero n] {s : ℝ} (hs : 1 �
   refine weakPartialDeriv_comp_toTorus_ae_eq (k := 1)
     ((memHs_toL2 (by linarith) u).mono (by exact_mod_cast hs)) (by simp) (fun m ↦ ?_) hΩ
   rw [mFourierCoeff_toL2, mFourierCoeff_toL2, coeff_partialDeriv]
-  congr 1
   rw [Finset.prod_eq_single j (fun b _ hb ↦ by simp [hb]) (by simp)]
   simp
 
@@ -269,7 +267,6 @@ private theorem rpow_bracket_eq_sum (k : ℕ) (m : Fin n → ℤ) :
           simp only [pow_mul]
           ring
   rw [hs, one_pow, mul_one]
-  have : (2 * Real.pi) ^ (2 * j) ≠ 0 := by positivity
   field_simp
 
 /-- `⟨m⟩^{2k} c = Σ_{j ≤ k} C(k, j) (2π)^{-2j} Σ_{s : Fin j → Fin n} |(2πim)^{α(s)}|² c`. -/
@@ -304,7 +301,6 @@ theorem cube_subset_ball :
     Real.sqrt_lt' (by positivity)]
   calc ∑ i, ‖x i‖ ^ 2 ≤ ∑ _i : Fin n, (1 : ℝ) := Finset.sum_le_sum fun i _ ↦ by
         have := hx i
-        rw [Set.mem_Icc] at this
         rw [Real.norm_eq_abs, sq_abs]
         nlinarith [this.1, this.2]
     _ = n := by simp
@@ -343,10 +339,6 @@ theorem norm_sq_eq_sum_integral [NeZero n] {k : ℕ} (u : TorusSobolev (Fin n) k
           ((toL2 (Nat.cast_nonneg k) u : UnitAddTorus (Fin n) → ℂ) ∘ toTorus) x‖ ^ 2 := by
   set f := toL2 (Nat.cast_nonneg k) u
   have hu : MemHs (k : ℝ) f := memHs_toL2 _ u
-  have hcell : MeasurableSet {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Ioc (0 : ℝ) 1} := by
-    rw [ofPred_forall]
-    exact MeasurableSet.iInter fun i ↦
-      measurableSet_Ioc.preimage (EuclideanSpace.proj i).continuous.measurable
   -- each weak derivative is the lift of an `L²` function with the expected coefficients
   have hG : ∀ j ≤ k, ∀ s : Fin j → Fin n, HasSum (fun m ↦ ‖sym (multiIndexOf s) m‖ ^ 2 *
         ‖mFourierCoeff (f : UnitAddTorus (Fin n) → ℂ) m‖ ^ 2)

@@ -95,11 +95,8 @@ theorem IsOutwardNormal.unique (h : IsOutwardNormal Ω x n) (h' : IsOutwardNorma
     intro h1
     exact hne ((inner_eq_one_iff_of_norm_eq_one hn hn').1 h1)
   have h1 : ⟪n' - n, n⟫ < 0 := by
-    rw [inner_sub_left, real_inner_self_eq_norm_sq, hn, real_inner_comm]
-    linarith
-  have h2 : 0 < ⟪n' - n, n'⟫ := by
-    rw [inner_sub_left, real_inner_self_eq_norm_sq, hn']
-    linarith
+    simpa [inner_sub_left, real_inner_self_eq_norm_sq, hn, real_inner_comm] using hlt
+  have h2 : 0 < ⟪n' - n, n'⟫ := by simpa [inner_sub_left, real_inner_self_eq_norm_sq, hn'] using hlt
   obtain ⟨t, ht1, ht2⟩ := ((h.eventually_mem_interior h1).and
     (h'.eventually_notMem_closure h2)).exists
   exact ht2 (interior_subset_closure ht1)
@@ -107,12 +104,8 @@ theorem IsOutwardNormal.unique (h : IsOutwardNormal Ω x n) (h' : IsOutwardNorma
 /-- A point with an outward unit normal is a frontier point. -/
 theorem IsOutwardNormal.mem_frontier (h : IsOutwardNormal Ω x n) : x ∈ frontier Ω := by
   have hn := h.norm_eq_one
-  have h1 : ⟪-n, n⟫ < 0 := by
-    rw [inner_neg_left, real_inner_self_eq_norm_sq, hn]
-    norm_num
-  have h2 : 0 < ⟪n, n⟫ := by
-    rw [real_inner_self_eq_norm_sq, hn]
-    norm_num
+  have h1 : ⟪-n, n⟫ < 0 := by simp [hn]
+  have h2 : 0 < ⟪n, n⟫ := by simp [hn]
   have hlim : ∀ w : E, Tendsto (fun t : ℝ ↦ x + t • w) (𝓝[>] 0) (𝓝 x) := by
     intro w
     have : Continuous fun t : ℝ ↦ x + t • w := by fun_prop
@@ -150,8 +143,7 @@ noncomputable def outwardNormal (Ω : Set E) (x : E) : E :=
 /-- If `IsOutwardNormal Ω x n`, then `outwardNormal Ω x` equals `n`. -/
 theorem IsOutwardNormal.outwardNormal_eq (h : IsOutwardNormal Ω x n) : outwardNormal Ω x = n := by
   have he : ∃ n, IsOutwardNormal Ω x n := ⟨n, h⟩
-  rw [outwardNormal, dite_eq_left he]
-  exact he.choose_spec.unique h
+  simpa [outwardNormal, dite_eq_left he] using he.choose_spec.unique h
 
 /-- `IsOutwardNormal Ω x (outwardNormal Ω x)` if and only if there exists `n` such that
 `IsOutwardNormal Ω x n`. -/
@@ -199,8 +191,7 @@ private theorem eventually_neg_of_hasFDerivAt [NormedSpace ℝ E]
     (.of_forall fun _ ↦ mem_univ _)
     (tendsto_snd.congr' (hpos.mono fun p hp ↦ (inv_smul_smul₀ hp.ne' p.2).symm))
   filter_upwards [hpos, h.eventually_lt_const hw] with p hp h1
-  rw [hx, sub_zero, smul_eq_mul] at h1
-  exact (pos_iff_neg_of_mul_neg h1).1 (inv_pos.2 hp)
+  simpa [hx, sub_zero, smul_eq_mul] using (pos_iff_neg_of_mul_neg h1).1 (inv_pos.2 hp)
 
 omit [CompleteSpace E] in
 /-- `L ∘ π - ℓ` takes the value `-1` on the transversal direction `v` of a chart. -/
@@ -213,9 +204,7 @@ omit [CompleteSpace E] in
 theorem GraphChart.sub_ne_zero (c : GraphChart R Ω)
     (L : LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ) →L[ℝ] ℝ) : L ∘L kerProjAlong c.ℓ c.hv - c.ℓ ≠ 0 := by
   intro h
-  have := c.apply_v_eq L
-  rw [h, zero_apply] at this
-  norm_num at this
+  simpa [h, zero_apply] using c.apply_v_eq L
 
 omit [CompleteSpace E] in
 /-- **The outward normal from a defining function**: if `F x = 0`, `DF(x) = a ⟪n, ·⟫` with a unit

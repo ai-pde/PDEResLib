@@ -39,13 +39,11 @@ theorem neumann_compatibility (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hpde : ∀ x ∈ Ω, Δ u x = f x)
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = g x) :
     ∫ x in Ω, f x = ∫ x, g x ∂PDEResLib.boundaryMeasure Ω := by
-  have h1 : ∫ x in Ω, f x = ∫ x in Ω, Δ u x :=
-    setIntegral_congr_fun hΩ fun x hx ↦ (hpde x hx).symm
   have h2 : ∫ x, g x ∂PDEResLib.boundaryMeasure Ω =
       ∫ x, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ ∂PDEResLib.boundaryMeasure Ω :=
     setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ (hbc x hx).symm
-  rw [h1, h2]
-  exact integral_laplacian_eq_boundary_flux hb hC1 hO hΩO hu
+  simpa [setIntegral_congr_fun hΩ fun x hx ↦ (hpde x hx).symm, h2] using
+    integral_laplacian_eq_boundary_flux hb hC1 hO hΩO hu
 
 /-- **Non-existence**: for some continuous `f` (a suitable constant), `Δu = f`, `∂_νu = 1` has no
 `C²` solution on a neighbourhood of `Ω̄`. -/
@@ -86,12 +84,11 @@ theorem neumann_compatibility_helmholtz (hΩ : MeasurableSet Ω) (hb : IsBounded
     (hpde : ∀ x ∈ Ω, Δ u x - K * u x = f x)
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = g x) :
     ∫ x, g x ∂PDEResLib.boundaryMeasure Ω = (∫ x in Ω, f x) + K * ∫ x in Ω, u x := by
-  have hlap : ContinuousOn (Δ u) O := hu.continuousOn_laplacian hO
   have hK : IsCompact (closure Ω) := hb.isCompact_closure
   have hIu : IntegrableOn u Ω :=
     ((hu.continuousOn.mono hΩO).integrableOn_compact hK).mono_set subset_closure
   have hIlap : IntegrableOn (Δ u) Ω :=
-    ((hlap.mono hΩO).integrableOn_compact hK).mono_set subset_closure
+    (((hu.continuousOn_laplacian hO).mono hΩO).integrableOn_compact hK).mono_set subset_closure
   have h1 : ∫ x in Ω, f x = ∫ x in Ω, (Δ u x - K * u x) :=
     setIntegral_congr_fun hΩ fun x hx ↦ (hpde x hx).symm
   have h2 : ∫ x, g x ∂PDEResLib.boundaryMeasure Ω =

@@ -67,17 +67,9 @@ theorem WkpSpace.toLp_mem_setOf_memWkp {R : ℝ} {u : WkpSpace μ Ω p 1 F} (hu 
       eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal R ∧
       eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) ≤ ENNReal.ofReal R ∧
       v =ᵐ[μ.restrict Ω] f} := by
-  refine ⟨u, u.memWkp, ?_, ?_, EventuallyEq.rfl⟩
-  · rw [WkpSpace.coeFn_def, ← Lp.eNorm_def, ← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_toLp_le u).trans hu)
-  · calc eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω)
-        ≤ ‖WkpSpace.derivLp 1 le_rfl u‖ₑ := by
-          rw [WkpSpace.enorm_derivLp]
-          exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-            fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius _
-      _ ≤ ENNReal.ofReal R := by
-          rw [← ofReal_norm]
-          exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_derivLp_le 1 le_rfl u).trans hu)
+  refine ⟨u, u.memWkp, ?_, WkpSpace.eLpNorm_weakIteratedFDeriv_le_ofReal hu le_rfl, .rfl⟩
+  rw [WkpSpace.coeFn_def, ← Lp.eNorm_def, ← ofReal_norm]
+  exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_toLp_le u).trans hu)
 
 /-- **A compact inclusion `W^{1,p}(Ω) → Lᵖ(Ω)` from total boundedness**: if, for every `R`, the
 `Lᵖ(Ω)`-classes of the `f ∈ W^{1,p}(Ω; F)` with `‖f‖_{Lᵖ(Ω)}, ‖Df‖_{Lᵖ(Ω)} ≤ R` form a totally

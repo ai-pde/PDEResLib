@@ -120,11 +120,7 @@ private theorem curryRight_symm_comp_curryLeft (C : E [×(j + 1)]→L[ℝ] E →
 private theorem curryRight_zero (A : E [×1]→L[ℝ] F) :
     continuousMultilinearCurryRightEquiv' ℝ 0 E F A =
       (continuousMultilinearCurryFin0 ℝ E (E →L[ℝ] F)).symm
-        (continuousMultilinearCurryFin1 ℝ E F A) := by
-  ext m w
-  change A (Fin.snoc m w) = continuousMultilinearCurryFin1 ℝ E F A w
-  rw [continuousMultilinearCurryFin1_apply]
-  congr 1
+        (continuousMultilinearCurryFin1 ℝ E F A) := rfl
 
 /-- Order `0`: the curried first variable of a `1`-multilinear map. -/
 private theorem curryFin0_comp_curryLeft (A : E [×1]→L[ℝ] F) :
@@ -139,9 +135,7 @@ private theorem curryFin0_symm_comp (L : E →L[ℝ] F) :
     ((continuousMultilinearCurryFin0 ℝ E F).symm : F →L[ℝ] E [×0]→L[ℝ] F).comp L =
       continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin 1 ↦ E) F
         ((continuousMultilinearCurryRightEquiv' ℝ 0 E F).symm
-          ((continuousMultilinearCurryFin0 ℝ E (E →L[ℝ] F)).symm L)) := by
-  ext v m
-  simp
+          ((continuousMultilinearCurryFin0 ℝ E (E →L[ℝ] F)).symm L)) := rfl
 
 end Curry
 
@@ -373,7 +367,6 @@ theorem FrobeniusMultilinear.norm_toFrobenius_curryRight_le (A : E [×(j + 1)]�
   rw [FrobeniusMultilinear.norm_sq_eq_sum_std, FrobeniusMultilinear.norm_sq_eq_sum_std,
     ← (Fin.snocEquiv fun _ ↦ ι).sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
   refine Finset.sum_le_sum fun s _ ↦ (hL _).trans_eq (Finset.sum_congr rfl fun i _ ↦ ?_)
-  rw [continuousMultilinearCurryRightEquiv_apply']
   exact congrArg (fun m ↦ ‖A m‖ ^ 2) (Fin.comp_snoc b s i).symm
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -381,8 +374,7 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 /-- A continuous linear map which does not increase norms has (extended) norm at most `1`. -/
 private theorem enorm_le_one_of_norm_apply_le [NormedSpace ℝ E] {A : E →L[ℝ] F}
     (hA : ∀ x, ‖A x‖ ≤ ‖x‖) : ‖A‖ₑ ≤ 1 := by
-  rw [← ofReal_norm, ← ENNReal.ofReal_one]
-  exact ENNReal.ofReal_le_ofReal (A.opNorm_le_bound zero_le_one fun x ↦ by simpa using hA x)
+  simpa using ENNReal.ofReal_le_ofReal (A.opNorm_le_bound zero_le_one fun x ↦ by simpa using hA x)
 
 /-- **The homogeneous seminorms of the weak differential**: `|Df|_{Ẇ^{j,p}(Ω)} ≤ |f|_{Ẇ^{j+1,p}(Ω)}`
 for every `f` (`Df` with values in `E →L[ℝ] F`, measured in the operator norm). -/
@@ -433,8 +425,7 @@ theorem MemWkp.homogeneousWkpENorm_weakIteratedFDeriv_le (h : MemWkp μ Ω p n f
         (E →L[ℝ] E [×j]→L[ℝ] F) →L[ℝ] E [×(j + 1)]→L[ℝ] F)).trans ?_
     refine (mul_le_of_le_one_left zero_le (enorm_le_one_of_norm_apply_le fun x ↦ by
       simp)).trans ((homogeneousWkpENorm_weakFDeriv_le _).trans ?_)
-    rw [show i + (j + 1) = i + 1 + j by omega]
-    exact ih (k := k + 1) (by omega) (by omega)
+    simpa [show i + (j + 1) = i + 1 + j by omega] using ih (k := k + 1) (by omega) (by omega)
 
 /-- **Hölder's inequality for the homogeneous seminorms**: for `f ∈ W^{k,p}(Ω)`, `j ≤ k` and
 `q ≤ p`, `|f|_{Ẇ^{j,q}(Ω)} ≤ |f|_{Ẇ^{j,p}(Ω)} μ(Ω)^{1/q - 1/p}` (with `1/∞ = 0`). -/
@@ -534,15 +525,6 @@ private theorem WkpSpace.norm_le_of_norm_derivLp_le {G : Type*} [NormedAddCommGr
           gcongr
           exact Real.rpow_le_self_of_one_le hk (by rw [div_le_one hq0]; exact hq)
 
-/-- The exponent `1 / q - 1 / p` of Hölder's inequality is nonnegative for `1 ≤ q ≤ p`. -/
-private theorem one_div_toReal_sub_one_div_toReal_nonneg (hq : 1 ≤ q) (hqp : q ≤ p) :
-    0 ≤ 1 / q.toReal - 1 / p.toReal := by
-  rcases eq_or_ne p ⊤ with rfl | hp
-  · simp
-  · have hq0 : 0 < q.toReal :=
-      ENNReal.toReal_pos (one_pos.trans_le hq).ne' (ne_top_of_le_ne_top hp hqp)
-    exact sub_nonneg.2 (one_div_le_one_div_of_le hq0 (ENNReal.toReal_mono hp hqp))
-
 variable [Fact (1 ≤ q)]
 
 variable (μ Ω k) in
@@ -551,17 +533,8 @@ variable (μ Ω k) in
 def WkpSpace.exponentInclusionₗ (hqp : q ≤ p) (hΩ : μ Ω ≠ ∞) :
     WkpSpace μ Ω p k F →ₗ[ℝ] WkpSpace μ Ω q k F where
   toFun u := WkpSpace.ofMemWkp (u.memWkp.mono_exponent hqp hΩ)
-  map_add' u v := WkpSpace.ext (Lp.ext
-    (((WkpSpace.coeFn_ofMemWkp ((u + v).memWkp.mono_exponent hqp hΩ)).trans
-      ((Lp.coeFn_add u.toLp v.toLp).trans
-        ((WkpSpace.coeFn_ofMemWkp (u.memWkp.mono_exponent hqp hΩ)).add
-          (WkpSpace.coeFn_ofMemWkp (v.memWkp.mono_exponent hqp hΩ))).symm)).trans
-      (Lp.coeFn_add _ _).symm))
-  map_smul' c u := WkpSpace.ext (Lp.ext
-    (((WkpSpace.coeFn_ofMemWkp ((c • u).memWkp.mono_exponent hqp hΩ)).trans
-      ((Lp.coeFn_smul c u.toLp).trans
-        ((WkpSpace.coeFn_ofMemWkp (u.memWkp.mono_exponent hqp hΩ)).const_smul c).symm)).trans
-      (Lp.coeFn_smul _ _).symm))
+  map_add' u v := WkpSpace.ofMemWkp_eq_add _ _ _ (Lp.coeFn_add u.toLp v.toLp)
+  map_smul' c u := WkpSpace.ofMemWkp_eq_smul _ _ (Lp.coeFn_smul c u.toLp)
 
 omit [FiniteDimensional ℝ E] [Fact (1 ≤ p)] [Fact (1 ≤ q)] in
 /-- The exponent inclusion does not change the function. -/
@@ -577,7 +550,8 @@ theorem WkpSpace.norm_exponentInclusionₗ_le (hqp : q ≤ p) (hΩ : μ Ω ≠ �
     ‖WkpSpace.exponentInclusionₗ μ Ω k hqp hΩ u‖ ≤
       (k + 1) * (μ Ω ^ (1 / q.toReal - 1 / p.toReal)).toReal * ‖u‖ := by
   have hM : μ Ω ^ (1 / q.toReal - 1 / p.toReal) ≠ ∞ :=
-    ENNReal.rpow_ne_top_of_nonneg (one_div_toReal_sub_one_div_toReal_nonneg Fact.out hqp) hΩ
+    ENNReal.rpow_ne_top_of_nonneg (sub_nonneg.2 (one_div_toReal_le_one_div_toReal
+      (one_pos.trans_le Fact.out).ne' hqp)) hΩ
   rw [mul_assoc]
   refine WkpSpace.norm_le_of_norm_derivLp_le _ (by positivity) fun i hi ↦ ?_
   rw [← toReal_eNorm (WkpSpace.derivLp i hi (WkpSpace.exponentInclusionₗ μ Ω k hqp hΩ u)),

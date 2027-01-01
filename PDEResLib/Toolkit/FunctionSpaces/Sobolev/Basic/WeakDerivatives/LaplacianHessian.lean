@@ -147,7 +147,6 @@ theorem integral_fderiv_fderiv_mul_eq [NormedSpace ℝ E] [FiniteDimensional ℝ
     contDiff_const
   have hHc : HasCompactSupport H := (hψc w).fderiv_apply ℝ v
   have hCH : ∀ y, fderiv ℝ C y v = fderiv ℝ H y w := fun y ↦ by
-    simp only [C, H]
     rw [fderiv_fderiv_apply_eq (hψ w), fderiv_fderiv_apply_eq (hψ w), hsymψ]
   calc ∫ x, fderiv ℝ (fderiv ℝ φ) x v v * fderiv ℝ (fderiv ℝ φ) x w w ∂μ
       = ∫ x, C x * fderiv ℝ (ψ v) x v ∂μ := by
@@ -175,9 +174,7 @@ theorem integral_mul_laplacian_eq_integral_laplacian_mul {w φ : E → ℝ} (hw 
   have hΔ : ∀ f : E → ℝ, ContDiff ℝ 2 f → ∀ x,
       Δ f x = ∑ i, fderiv ℝ (fun y ↦ fderiv ℝ f y (b i)) x (b i) := fun f hf x ↦ by
     rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis f b]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [iteratedFDeriv_two_apply, fderiv_fderiv_apply_eq hf]
-    rfl
+    simp [iteratedFDeriv_two_apply, fderiv_fderiv_apply_eq hf]
   have hD1 : ∀ f : E → ℝ, ContDiff ℝ 2 f → ∀ v, ContDiff ℝ 1 fun y ↦ fderiv ℝ f y v :=
     fun f hf v ↦ (hf.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
   have hc : ∀ f : E → ℝ, ContDiff ℝ 2 f → ∀ i,
@@ -263,11 +260,7 @@ theorem tendsto_eLpNorm_apply_sub [NormedSpace ℝ E]
     (h : Tendsto (fun n ↦ eLpNorm (fun x ↦ D n x - D₀ x) p ν) atTop (𝓝 0)) :
     Tendsto (fun n ↦ eLpNorm ((fun x ↦ D n x m) - fun x ↦ D₀ x m) p ν)
       atTop (𝓝 0) := by
-  have hlim := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal (∏ i, ‖m i‖)) h
-    (Or.inr ENNReal.ofReal_ne_top)
-  rw [mul_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (Eventually.of_forall fun _ ↦ zero_le) ?_
+  refine tendsto_zero_of_le_const_mul (ENNReal.ofReal_ne_top (r := ∏ i, ‖m i‖)) h ?_
   -- a function with finite `Lᵖ` seminorm is a.e. strongly measurable
   filter_upwards [h.eventually_lt_const ENNReal.zero_lt_top] with n hn
   refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul

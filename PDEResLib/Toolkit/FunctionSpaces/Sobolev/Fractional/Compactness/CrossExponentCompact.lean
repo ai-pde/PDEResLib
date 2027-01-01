@@ -112,13 +112,11 @@ private theorem exists_intermediate_orders {s t D : ℝ} (hs : 0 ≤ s) (hst : s
       Int.fract t₁ ≠ 0 := by
   set ε := min (min (t - s) D) 1 / 3 with hε
   have hε0 : 0 < ε := by
-    rw [hε]; exact div_pos (lt_min (lt_min (by linarith) hD) one_pos) (by norm_num)
+    exact div_pos (lt_min (lt_min (by linarith) hD) one_pos) (by norm_num)
   have hm1 := min_le_left (min (t - s) D) 1
   have hm2 := min_le_left (t - s) D
   have hm3 := min_le_right (t - s) D
-  have hε1 : 3 * ε ≤ t - s := by rw [hε]; linarith
-  have hε2 : 3 * ε ≤ D := by rw [hε]; linarith
-  have hε3 : 3 * ε ≤ 1 := by rw [hε]; linarith [min_le_right (min (t - s) D) 1]
+  have hε3 : 3 * ε ≤ 1 := by linarith [min_le_right (min (t - s) D) 1]
   obtain ⟨t₁, ht₁t, ht₁ε, hfr⟩ : ∃ t₁, t₁ ≤ t ∧ t - ε ≤ t₁ ∧ Int.fract t₁ ≠ 0 := by
     by_cases h0 : Int.fract t = 0
     · refine ⟨t - ε, by linarith, le_rfl, ?_⟩
@@ -126,8 +124,7 @@ private theorem exists_intermediate_orders {s t D : ℝ} (hs : 0 ≤ s) (hst : s
       have hf : Int.fract (t - ε) = 1 - ε := by
         rw [Int.fract_eq_iff]
         refine ⟨by linarith, by linarith, ⌊t⌋ - 1, ?_⟩
-        push_cast
-        linarith
+        simpa using ht
       linarith
     · exact ⟨t, le_rfl, by linarith, h0⟩
   have ht₁0 : 0 ≤ t₁ := by linarith
@@ -184,12 +181,10 @@ theorem exists_subseq_tendsto_inclusionOfMemWsp_of_floor_eq [FiniteDimensional �
         ⟨_, (u (φ k)).memWsp.1.hasWeakFTaylorSeriesUpTo⟩, hfl]
     rw [e']
     refine (homogeneousWspENorm_le_enorm hfr _).trans ?_
-    rw [← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal (hC _)
+    simpa using ENNReal.ofReal_le_ofReal (hC _)
   obtain ⟨hu', hv, hconv⟩ := WkpSpace.exists_tendsto_ofWkpSpace (s := t') hp hΩ hσ' ha
     ENNReal.ofReal_ne_top hbd
   refine ⟨φ, _, hφ, hconv.congr fun k ↦ ext (Lp.ext ?_)⟩
-  rw [toLp_ofWkpSpace]
   exact (coeFn_inclusionOfMemWsp h (u (φ k))).symm
 
 variable [Nontrivial E] [FiniteDimensional ℝ F]
@@ -223,7 +218,6 @@ theorem isCompactOperator_inclusionOfMemWsp_of_hasLipschitzBoundary (hp : p ≠ 
     (by linarith) hfl ht't₁ hfr h₂ (fun k ↦ A (u k)) (C := ‖A‖ * 1) fun k ↦
       A.le_opNorm_of_le (hu k)
   refine ⟨φ, B w, hφ, ((B.continuous.tendsto w).comp hw).congr fun k ↦ ext (Lp.ext ?_)⟩
-  simp only [Function.comp_apply]
   filter_upwards [coeFn_inclusionOfMemWsp h₃ (inclusionOfMemWsp μ Ω F h₂ (A (u (φ k)))),
     coeFn_inclusionOfMemWsp h₂ (A (u (φ k))), coeFn_inclusionOfMemWsp h₁ (u (φ k)),
     coeFn_inclusionOfMemWsp h (u (φ k))] with x e₁ e₂ e₃ e₄
@@ -297,7 +291,7 @@ theorem exists_isCompactOperator_two_add_of_hasLipschitzBoundary
     ∃ T : WspSpace μ Ω 2 (2 + ε) F →L[ℝ] WspSpace μ Ω q s F,
       (∀ u, (T u : E → F) =ᵐ[μ.restrict Ω] u) ∧ IsCompactOperator T :=
   exists_isCompactOperator_of_hasLipschitzBoundary ENNReal.ofNat_ne_top hL hb hs hst (by
-    rw [ENNReal.toReal_ofNat, ← div_eq_mul_inv]; exact hsob)
+    exact hsob)
 
 end WspSpace
 

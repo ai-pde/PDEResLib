@@ -85,12 +85,10 @@ theorem MemWkp.fracDiffENorm_lt_top_of_convex (hf : MemWkp μ Ω p 1 f)
 theorem MemWkp.memWsp_of_convex {m : ℕ} (hf : MemWkp μ Ω p m f) (hΩc : Convex ℝ (Ω : Set E))
     (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 0 ≤ s) (hsm : s ≤ m) : MemWsp μ Ω p s f := by
   refine ⟨hf.of_le (Nat.floor_le_of_le hsm), fun hfr ↦ ?_⟩
-  have hlt : (⌊s⌋₊ : ℝ) < s := (Nat.floor_le hs0).lt_of_ne fun h ↦ hfr (by
-    rw [← h, Int.fract_natCast])
-  have hk : ⌊s⌋₊ + 1 ≤ m := by exact_mod_cast hlt.trans_le hsm
-  have hσ0 : 0 < Int.fract s := (Int.fract_nonneg s).lt_of_ne (Ne.symm hfr)
-  exact (hf.weakIteratedFDeriv_memWkp hk).fracDiffENorm_lt_top_of_convex hΩc hp1 hp hσ0
-    (Int.fract_lt_one s)
+  have hk : ⌊s⌋₊ + 1 ≤ m :=
+    (Nat.floor_lt hs0).2 (hsm.lt_of_ne fun h ↦ hfr (by simp [h]))
+  exact (hf.weakIteratedFDeriv_memWkp hk).fracDiffENorm_lt_top_of_convex hΩc hp1 hp
+    ((Int.fract_nonneg s).lt_of_ne' hfr) (Int.fract_lt_one s)
 
 /-- **`W^{1,p}(Ω) ⊆ W^{σ,p}(Ω)` from a shift cover, uniformly, `0 ≤ σ < 1`**: let `Ω` be open of
 finite measure, covered by finitely many measurable pieces `R i` such that for every small `ρ` there
@@ -110,7 +108,6 @@ theorem exists_fracDiffENorm_le_of_shift_cover (hΩ : μ Ω ≠ ⊤) {ι : Type*
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : E → F, MemWkp μ Ω p 1 f →
       fracDiffENorm μ Ω p σ f ≤
         C * (eLpNorm f p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)) := by
-  have := Fintype.ofFinite ι
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
   have hq1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
   have hq0 : 0 < p.toReal := zero_lt_one.trans_le hq1
@@ -150,7 +147,6 @@ theorem exists_fracDiffENorm_le_of_convex (hΩc : Convex ℝ (Ω : Set E)) (hΩ 
   exists_fracDiffENorm_le_of_shift_cover hΩ (R := fun _ : Unit ↦ univ)
     (fun _ ↦ MeasurableSet.univ) (fun x _ ↦ mem_iUnion.2 ⟨(), trivial⟩) (fun _ ↦ 0) one_pos
     (fun ρ _ _ ↦ ⟨fun _ ↦ 0, fun _ ↦ by simp, fun _ x hx y hy _ ↦ by
-      simp only [add_zero, segment_same, singleton_subset_iff]
-      exact ⟨hx.1, hΩc.segment_subset hx.1 hy, hy⟩⟩) hp1 hp hσ0 hσ1
+      simpa using ⟨hx.1, hΩc.segment_subset hx.1 hy, hy⟩⟩) hp1 hp hσ0 hσ1
 
 end PDEResLib

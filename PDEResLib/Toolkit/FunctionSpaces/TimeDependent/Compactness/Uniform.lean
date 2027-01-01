@@ -80,20 +80,15 @@ private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Functi
     exact ⟨h1, subset_closure ⟨f t, mem_closedBall_zero_iff.2 h2, rfl⟩⟩
   have hne : (j '' K).Nonempty := by
     have : (ae (volume.restrict (Ioo a b))).NeBot :=
-      ae_restrict_neBot.2 (by rw [Real.volume_Ioo]; simpa using hab)
+      ae_restrict_neBot.2 (by simpa using hab)
     obtain ⟨t, ht⟩ := hgood.exists
     exact ⟨_, _, ht.2, rfl⟩
   -- `ũ` takes values in `j '' K` on `[a, b]`
   have hmem : ∀ t ∈ Icc a b, ũ t ∈ j '' K := by
-    have heq : EqOn (fun t ↦ infDist (ũ t) (j '' K)) (fun _ ↦ (0 : ℝ)) (Icc a b) := by
-      refine eqOn_Icc_of_ae_eq hab.ne ((continuous_infDist_pt _).comp_continuousOn hcont)
-        continuousOn_const (hgood.mono fun t ht ↦ ?_)
-      change infDist (ũ t) (j '' K) = 0
-      rw [ht.1]
-      exact infDist_zero_of_mem ⟨_, ht.2, rfl⟩
-    intro t ht
-    rw [hjK.mem_iff_infDist_zero hne]
-    exact heq ht
+    refine fun t ht ↦ (hjK.mem_iff_infDist_zero hne).2 (eqOn_Icc_of_ae_eq hab.ne
+      (f := fun t ↦ infDist (ũ t) (j '' K)) (g := 0) ((continuous_infDist_pt _).comp_continuousOn
+        hcont) continuousOn_const (hgood.mono fun t ht ↦ ?_) ht)
+    exact infDist_zero_of_mem ⟨_, ht.2, ht.1.symm⟩
   set w : ℝ → B := fun t ↦ Function.invFunOn j K (ũ t) with hwdef
   have hw : ∀ t ∈ Icc a b, w t ∈ K ∧ j (w t) = ũ t := fun t ht ↦
     ⟨Function.invFunOn_mem (hmem t ht), Function.invFunOn_eq (hmem t ht)⟩
@@ -110,12 +105,8 @@ private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Functi
   refine ⟨⟨(Icc a b).domRestrict w, hwc.domRestrict⟩, ?_, fun t ↦ (hw t t.property).1, fun s t ↦ ?_⟩
   · filter_upwards [hgood, ae_restrict_mem measurableSet_Ioo] with t ht htI
     have htI' : t ∈ Icc a b := Ioo_subset_Icc_self htI
-    rw [IccExtend_of_mem hab.le _ htI']
-    change i (f t) = w t
-    exact hj ((ht.1.symm.trans (hw t htI').2.symm))
-  · change j (w t) - j (w s) = _
-    rw [(hw t t.property).2, (hw s s.property).2]
-    exact hFTC s s.property t t.property
+    simpa [IccExtend_of_mem hab.le _ htI'] using hj ((ht.1.symm.trans (hw t htI').2.symm))
+  · simpa [(hw t t.property).2, (hw s s.property).2] using hFTC s s.property t t.property
 
 /-- From `‖f‖_{L^∞} ≤ C` to the pointwise bound a.e. -/
 private theorem ae_norm_le_of_eLpNorm_top_le {E : Type*} [NormedAddCommGroup E] {μ : Measure ℝ}
@@ -200,12 +191,8 @@ theorem exists_isCompact_closure_of_bounded_of_bounded_deriv (hab : a < b) (hr :
     · refine (Metric.uniformEquicontinuous_iff.2 fun ε hε ↦ ?_).equicontinuous
       obtain ⟨δ, hδ, hδε⟩ := hmod ε hε
       exact ⟨δ, hδ, fun s t hst ↦ by rintro ⟨_, k, rfl⟩; exact hδε s t hst k⟩
-  have hrange : range v = Φ.symm '' range fun k ↦ Φ (v k) := by
-    rw [← range_comp]; simp [Function.comp_def]
-  have e := Φ.symm.toHomeomorph.image_closure (range fun k ↦ Φ (v k))
-  rw [IsometryEquiv.coe_toHomeomorph] at e
-  rw [hrange, ← e]
-  exact hA.image Φ.symm.continuous
+  rw [← Φ.toHomeomorph.isCompact_image, Φ.toHomeomorph.image_closure, ← range_comp]
+  exact hA
 
 /-- **The Aubin–Lions–Simon theorem in `C([a, b]; B)`, sequential form** (Simon's Corollary 4,
 `p = ∞`): under the hypotheses of `exists_isCompact_closure_of_bounded_of_bounded_deriv` for a

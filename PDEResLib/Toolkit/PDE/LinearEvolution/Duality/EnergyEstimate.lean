@@ -63,7 +63,6 @@ variable {κ : ℝ} {r : V →L[ℝ] V →L[ℝ] ℝ} {u₀ : H} {F : ℝ → St
 theorem memLp_viscousDeriv (hF : MemLp F 2 P.μ) (hu : MemLp u 2 P.μ) {M₀ : ℝ}
     (hM : ∀ᵐ t ∂P.μ, ‖P.gardingForm t‖ ≤ M₀) : MemLp (P.viscousDeriv κ r F u) 2 P.μ := by
   let L : StrongDual ℝ W →L[ℝ] StrongDual ℝ V := (ContinuousLinearMap.compL ℝ V W ℝ).flip P.incVW
-  have h1 : MemLp (fun t ↦ (F t).comp P.incVW) 2 P.μ := L.comp_memLp' hF
   have h2 : MemLp (fun t ↦ P.skewForm.flip (P.ι (u t))) 2 P.μ :=
     (P.skewForm.flip.comp P.ι).comp_memLp' hu
   have hw : MemLp (fun t ↦ P.incVW (u t)) 2 P.μ := P.incVW.comp_memLp' hu
@@ -77,7 +76,7 @@ theorem memLp_viscousDeriv (hF : MemLp F 2 P.μ) (hu : MemLp u 2 P.μ) {M₀ : �
   have h4 : MemLp (fun t ↦ κ • r (u t)) 2 P.μ :=
     MemLp.const_smul (F := StrongDual ℝ V) (r.comp_memLp' hu) κ
   exact MemLp.sub (E := StrongDual ℝ V) (MemLp.sub (E := StrongDual ℝ V)
-    (MemLp.add (ε := StrongDual ℝ V) h1 h2) h3) h4
+    (MemLp.add (ε := StrongDual ℝ V) (L.comp_memLp' hF) h2) h3) h4
 
 /-- **Testing a weak solution with `η(t) v`**: for `η` of class `C¹` vanishing on `[T, ∞)` and
 `v ∈ V`, `−∫₀ᵀ η' ⟪u, v⟫_H = η(0) ⟪u₀, v⟫_H + ∫₀ᵀ η ⟨u', v⟩`. -/
@@ -87,10 +86,9 @@ theorem integral_deriv_mul_eq_of_isViscousWeakSolution (hF : MemLp F 2 P.μ)
     (hηT : ∀ t, P.T ≤ t → η t = 0) (v : V) :
     -∫ t in Ioo 0 P.T, P.gelfand.jι (u t) v * deriv η t =
       η 0 * ⟪u₀, P.ι v⟫ + ∫ t in Ioo 0 P.T, P.viscousDeriv κ r F u t v * η t := by
-  have hηd : Differentiable ℝ η := (contDiff_one_iff_deriv.1 hη).1
   have e := hsol (fun t ↦ η t • v) ⟨hη.smul contDiff_const, fun t ht ↦ by simp [hηT t ht]⟩
   have hderiv (t : ℝ) : deriv (fun t ↦ η t • v) t = deriv η t • v :=
-    ((hηd t).hasDerivAt.smul_const v).deriv
+    ((((contDiff_one_iff_deriv.1 hη).1) t).hasDerivAt.smul_const v).deriv
   have hq : IntegrableOn (fun t ↦ P.gelfand.jι (u t) v * deriv η t) (Ioo 0 P.T) :=
     integrableOn_apply_mul (P.gelfand.jι.comp_memLp' hu) v (contDiff_one_iff_deriv.1 hη).2
   have hw := integrableOn_apply_mul (P.memLp_viscousDeriv (κ := κ) (r := r) hF hu hM) v
@@ -174,8 +172,6 @@ theorem energy_le_of_isViscousWeakSolution {Cr : ℝ} (hκ : 0 ≤ κ) (hCr : 0 
   have he := (hW.intervalIntegrable_apply ⟨le_rfl, hT.le⟩ ⟨hT.le, le_rfl⟩).const_mul 2
   have hβ := (P.intervalIntegrable_gardingCoeff.add
     (intervalIntegrable_const (c := P.skewConst + κ * Cr))).const_mul 2
-  have hEc : ContinuousOn (fun s ↦ ‖P.gelfand.continuousRep 0 P.T u s‖ ^ 2) (Icc 0 P.T) :=
-    (hW.continuousOn_continuousRep hT).norm.pow 2
   have hE : ∀ s ∈ Icc 0 P.T, ‖P.gelfand.continuousRep 0 P.T u s‖ ^ 2 ≤
       ‖u₀‖ ^ 2 + ∫ τ in 0..s, 2 * P.viscousDeriv κ r F u τ (u τ) := fun s hs ↦ by
     rw [← h0, ← hW.norm_continuousRep_sq_sub_eq hT ⟨le_rfl, hT.le⟩ hs, add_sub_cancel]
@@ -190,7 +186,7 @@ theorem energy_le_of_isViscousWeakSolution {Cr : ℝ} (hκ : 0 ≤ κ) (hCr : 0 
     (e := fun s ↦ 2 * P.viscousDeriv κ r F u s (u s)) (S := fun s ↦ ‖F s‖ ^ 2 / P.gardingConst)
     (D := fun s ↦ P.gardingConst * ‖P.incVW (u s)‖ ^ 2 + 2 * κ * ‖u s‖ ^ 2)
     (β := fun s ↦ 2 * (P.gardingCoeff s + (P.skewConst + κ * Cr))) (sq_nonneg ‖u₀‖)
-    hEc he (hX.add hN) hS hβ
+    ((hW.continuousOn_continuousRep hT).norm.pow 2) he (hX.add hN) hS hβ
     (fun s ↦ by positivity) (fun s ↦ by positivity)
     (P.gardingCoeff_nonneg.mono fun s hs ↦ by have := P.skewConst_nonneg; positivity) hE hle ht
   have ht' : uIcc 0 t ⊆ uIcc 0 P.T := uIcc_subset_uIcc_left (Icc_subset_uIcc ht)

@@ -210,16 +210,14 @@ theorem exists_eLpNorm_sub_setAverage_le_of_compact (hΩ : IsPreconnected (Ω : 
     (fun f hf c _ ↦ ⟨hf.1.const_smul c, by simp [integral_smul, hf.2]⟩)
     (fun f hfS c hfc _ ↦ by
       -- `‖c‖ = ‖⨍ fₙ - c‖ ≤ μ(Ω)⁻¹ ‖fₙ - c‖_{L¹} ≤ μ(Ω)^{-1/p} ‖fₙ - c‖_{Lᵖ}`
-      set r : ℝ := 1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal
+      set r : ℝ := 1 - 1 / p.toReal
       have hb : ∀ n, ‖c‖ₑ ≤ (μ Ω)⁻¹ * (eLpNorm (f n - fun _ ↦ c) p (μ.restrict Ω) *
           μ Ω ^ r) := fun n ↦ by
         have hm := ((hfS n).1.memLp.sub (memLp_const c)).aestronglyMeasurable
         have h := enorm_setAverage_sub_rpow_le hΩ0 hμΩ ((hfS n).1.memLp.integrable hp1) c le_rfl
         rw [setAverage_eq, (hfS n).2, smul_zero, zero_sub, eNorm_neg, ENNReal.rpow_one] at h
         simp only [ENNReal.rpow_one] at h
-        refine h.trans (mul_le_mul' le_rfl ?_)
-        have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1 hm
-        rwa [eLpNorm_one_eq_lintegral_eNorm hm, Measure.restrict_apply_univ] at h1
+        exact h.trans (mul_le_mul' le_rfl (setLIntegral_enorm_le_eLpNorm_mul hm hp1))
       have hlim := ENNReal.Tendsto.const_mul (a := (μ Ω)⁻¹) (ENNReal.Tendsto.mul_const hfc
         (b := μ Ω ^ r) (Or.inr (ENNReal.rpow_ne_top_of_ne_zero hΩ0 hμΩ)))
         (Or.inr (ENNReal.inv_ne_top.2 hΩ0))
@@ -255,8 +253,7 @@ theorem exists_eLpNorm_le_of_setIntegral_eq_zero_of_compact (hΩ : IsPreconnecte
         ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
   obtain ⟨C, hC0, hC⟩ := exists_eLpNorm_sub_setAverage_le_of_compact hΩ hμΩ hcpt
   refine ⟨C, hC0, fun f hf h0 ↦ (le_of_eq ?_).trans (hC f hf)⟩
-  rw [setAverage_eq, h0, smul_zero]
-  simp
+  simp [setAverage_eq, h0, smul_zero]
 
 /-- **Poincaré inequality for functions vanishing on a set of positive measure, from a compact
 embedding**: let `Ω` be a connected open set on which bounded sequences of `W^{1,p}(Ω; F)` have
@@ -288,8 +285,7 @@ theorem exists_eLpNorm_le_of_measure_le_of_compact (hΩ : IsPreconnected (Ω : S
           eLpNorm (f n - fun _ ↦ c) p (μ.restrict Ω) := fun n ↦ by
         obtain ⟨Z, hZΩ, hmZ, hZ0⟩ := (hfS n).2
         have hZ0' : μ.restrict Z ≠ 0 := by
-          rw [Ne, Measure.restrict_eq_zero]
-          exact (lt_of_lt_of_le (pos_iff_ne_zero.2 hm) hmZ).ne'
+          simpa using (lt_of_lt_of_le (pos_iff_ne_zero.2 hm) hmZ).ne'
         calc ‖c‖ₑ * m ^ (1 / p.toReal) ≤ ‖-c‖ₑ * μ Z ^ (1 / p.toReal) := by
               rw [eNorm_neg]; gcongr
           _ = eLpNorm (fun _ : E ↦ -c) p (μ.restrict Z) := by
@@ -340,8 +336,7 @@ theorem WkpSpace.exists_eLpNorm_le_of_isClosed_of_compact (hΩ : IsPreconnected 
           filter_upwards [WkpSpace.coeFn_ofMemWkp h, Lp.coeFn_smul c (WkpSpace.ofMemWkp h).toLp]
             with x h1 h2
           rw [WkpSpace.toLp_smul, h2, Pi.smul_apply, Pi.smul_apply, ← WkpSpace.coeFn_def, h1])))
-      rw [this]
-      exact V.smul_mem c hV'⟩)
+      simpa [this] using V.smul_mem c hV'⟩)
     (fun f g hfS hg h0 h1 ↦ ⟨hg, by
       choose hf hfV using hfS
       refine hV.mem_of_tendsto ((WkpSpace.tendsto_iff_eLpNorm (l := atTop)

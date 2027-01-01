@@ -62,9 +62,7 @@ theorem exists_forall_le_of_weakLsc {X : Type*} [NormedAddCommGroup X] [NormedSp
     ∃ a ∈ K, ∀ x ∈ K, J a ≤ J x := by
   rcases eq_or_ne (⨅ x ∈ K, J x) ⊤ with ht | ht
   · obtain ⟨a, ha⟩ := hne
-    refine ⟨a, ha, fun x hx ↦ ?_⟩
-    rw [show J x = ⊤ from top_le_iff.1 (ht ▸ iInf₂_le x hx)]
-    exact le_top
+    exact ⟨a, ha, fun x hx ↦ le_top.trans (ht.ge.trans (iInf₂_le x hx))⟩
   set m := ⨅ x ∈ K, J x with hm
   have hex (n : ℕ) : ∃ x ∈ K, J x < m + ((n : ℝ≥0∞) + 1)⁻¹ := by
     have : m < m + ((n : ℝ≥0∞) + 1)⁻¹ :=
@@ -79,8 +77,7 @@ theorem exists_forall_le_of_weakLsc {X : Type*} [NormedAddCommGroup X] [NormedSp
   refine ((hJ _ a (fun n ↦ hxK _) ha).trans ?_).trans (show m ≤ J y from iInf₂_le y hy)
   have hlim : Tendsto (fun n : ℕ ↦ m + ((φ n : ℝ≥0∞) + 1)⁻¹) atTop (𝓝 m) := by
     have h1 : Tendsto (fun n : ℕ ↦ ((n : ℝ≥0∞) + 1)⁻¹) atTop (𝓝 0) := by
-      have := (tendsto_add_atTop_iff_nat 1).2 ENNReal.tendsto_inv_nat_nhds_zero
-      simpa using this
+      simpa using (tendsto_add_atTop_iff_nat 1).2 ENNReal.tendsto_inv_nat_nhds_zero
     simpa using (h1.comp hφ.tendsto_atTop).const_add m
   rw [← hlim.liminf_eq]
   exact liminf_le_liminf (.of_forall fun n ↦ (hx (φ n)).le)
@@ -132,7 +129,7 @@ private theorem exists_norm_le_of_mem_WkpZero [Nontrivial E]
       eLpNorm w p (μ.restrict Ω) :=
     eLpNorm_congr_norm_ae (w.memWkp.memLp_weakIteratedFDeriv (Nat.zero_le _)).aestronglyMeasurable
       (Lp.aestronglyMeasurable _) (.of_forall fun x ↦ by
-        rw [weakIteratedFDeriv_zero_apply]; simp)
+        simp)
   refine (WkpSpace.norm_le_sum_eLpNorm w).trans ?_
   rw [Fin.sum_univ_two]
   simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, Real.sqrt_one, one_mul]
@@ -154,7 +151,6 @@ theorem WkpSpace.exists_minimizer [Nontrivial E] (hΩ : Bornology.IsBounded (Ω 
       ∀ v : WkpSpace μ Ω p 1 F, v - g ∈ WkpZero μ Ω p 1 F →
         ∫⁻ x in Ω, ENNReal.ofReal (G (weakFDeriv μ Ω u x)) ∂μ ≤
           ∫⁻ x in Ω, ENNReal.ofReal (G (weakFDeriv μ Ω v x)) ∂μ := by
-  have hμΩ : μ Ω ≠ ⊤ := hΩ.measure_lt_top.ne
   set D := WkpSpace.fderivLpCLM μ Ω p F (k := 1) le_rfl
   refine exists_forall_le_of_weakLsc (K := {u | u - g ∈ WkpZero μ Ω p 1 F})
     (fun x M hM ↦ exists_subseq_weakTendsto hp hp' x hM)
@@ -170,7 +166,7 @@ theorem WkpSpace.exists_minimizer [Nontrivial E] (hΩ : Bornology.IsBounded (Ω 
   · obtain ⟨C₁, hC₁, h1⟩ := exists_norm_le_of_mem_WkpZero (μ := μ) (F := F) (p := p) hΩ
     have hB : ((ENNReal.ofReal c)⁻¹ * (M + ENNReal.ofReal C * μ Ω)) ^ (1 / p.toReal) ≠ ⊤ :=
       ENNReal.rpow_ne_top_of_nonneg (by positivity) (ENNReal.mul_ne_top (by simpa using hc0)
-        (ENNReal.add_ne_top.2 ⟨hM, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hμΩ⟩))
+        (ENNReal.add_ne_top.2 ⟨hM, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hΩ.measure_lt_top.ne⟩))
     refine ⟨C₁ * ((((ENNReal.ofReal c)⁻¹ * (M + ENNReal.ofReal C * μ Ω)) ^ (1 / p.toReal)).toReal +
       ‖D g‖) + ‖g‖, fun u hu hJ ↦ ?_⟩
     have h2 := eLpNorm_le_of_mul_rpow_le_add (zero_lt_one.trans hp).ne' hp'

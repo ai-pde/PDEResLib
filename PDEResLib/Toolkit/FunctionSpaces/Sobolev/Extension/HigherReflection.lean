@@ -154,7 +154,6 @@ def cutoffTestFunction {U : Opens E} {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ
     hψc.mul_right, fun x hx ↦ by
       refine ⟨hψU (tsupport_mul_subset_left hx), ?_⟩
       have h := tsupport_halfSpaceCutoff_subset (ℓ := ℓ) (k + 1) (tsupport_mul_subset_right hx)
-      change 0 < ℓ x
       have hk : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
       by_contra h'
       have : ((k + 1 : ℕ) : ℝ) * ℓ x ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hk.le (not_lt.1 h')
@@ -221,7 +220,6 @@ theorem flatScale_flatScale_inv {a : ℝ} (ha : a ≠ 0) (x : E) :
 /-- The scaled reflection does not change `π`. -/
 theorem kerProjAlong_flatScale (a : ℝ) (x : E) :
     kerProjAlong ℓ hv (flatScale ℓ v a x) = kerProjAlong ℓ hv x := by
-  ext
   simp [flatScale_apply]
 
 /-- The scaled reflection as a continuous linear equivalence. -/
@@ -243,7 +241,6 @@ theorem det_flatScale [FiniteDimensional ℝ E] (a : ℝ) :
       LinearMap.transvection (ℓ : E →ₗ[ℝ] ℝ) (-(1 + a) • v) := by
     ext x
     rw [LinearMap.transvection.apply, ContinuousLinearMap.coe_coe, flatScale_apply]
-    simp only [ContinuousLinearMap.coe_coe, smul_smul]
     module
   rw [e, LinearMap.transvection.det]
   simp [hv]
@@ -260,8 +257,7 @@ theorem map_flatScale {a : ℝ} (ha : 0 < a) :
     μ.map (flatScale ℓ v a) = ENNReal.ofReal a⁻¹ • μ := by
   have h := Measure.map_linearMap_addHaar_eq_smul_addHaar μ
     (f := (flatScale ℓ v a : E →ₗ[ℝ] E)) (by rw [det_flatScale hv]; linarith)
-  rw [det_flatScale hv, inv_neg, abs_neg, abs_of_pos (inv_pos.2 ha)] at h
-  exact h
+  simpa [det_flatScale hv, inv_neg, abs_neg, abs_of_pos (inv_pos.2 ha)] using h
 
 /-- **Change of variables** `∫ g (Rₐ x) dx = a⁻¹ ∫ g` for `a > 0`. -/
 theorem integral_comp_flatScale {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {a : ℝ}
@@ -276,9 +272,7 @@ theorem Integrable.comp_flatScale {F : Type*} [NormedAddCommGroup F] {a : ℝ} (
   have h := (flatScaleEquiv hv ha.ne').toHomeomorph.measurableEmbedding.integrable_map_iff
     (g := g) (μ := μ)
   refine h.1 ?_
-  change Integrable g (μ.map (flatScale ℓ v a))
-  rw [map_flatScale hv μ ha]
-  exact hg.smul_measure ENNReal.ofReal_ne_top
+  simpa [map_flatScale hv μ ha] using hg.smul_measure ENNReal.ofReal_ne_top
 
 /-- **Folding an integral onto a half-space with a scaled reflection**:
 `∫ F = ∫_{ℓ > 0} (F + a⁻¹ F ∘ R_{a⁻¹})` for integrable `F` and `a > 0`. -/
@@ -297,8 +291,7 @@ theorem integral_eq_setIntegral_add_flatScale {F : Type*} [NormedAddCommGroup F]
       by_cases hx : 0 < ℓ x
       · rw [indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x}ᶜ from fun h ↦ h hx),
           indicator_of_notMem]
-        simp only [mem_ofPred_eq, apply_flatScale hv, not_le, neg_neg_iff_pos]
-        exact mul_pos ha hx
+        simpa [mem_ofPred_eq, apply_flatScale hv, not_le, neg_neg_iff_pos] using mul_pos ha hx
       · rw [indicator_of_mem (show x ∈ {x : E | 0 < ℓ x}ᶜ from hx), indicator_of_mem,
           flatScale_inv_flatScale hv ha.ne']
         simp only [mem_ofPred_eq, apply_flatScale hv, neg_nonneg]
@@ -535,9 +528,6 @@ variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] {μ : Meas
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- The scaled fold map is measurable. -/
 theorem measurable_scaledFold : Measurable (scaledFold ℓ v a) := by
-  have : scaledFold ℓ v a = fun x ↦ if x ∈ {x : E | 0 < ℓ x} then x else flatScale ℓ v a x :=
-    rfl
-  rw [this]
   exact Measurable.ite (show MeasurableSet {x : E | x ∈ {x : E | 0 < ℓ x}} from
     measurableSet_lt (measurable_const (a := (0 : ℝ))) ℓ.measurable) measurable_id
     (flatScale ℓ v a).continuous.measurable
@@ -606,7 +596,6 @@ private theorem scaledExtensionDeriv_eq_indicator_add {F : Type*} [NormedAddComm
       {x | 0 < ℓ x}.indicator (PDEResLib.scaledExtension ℓ v a Df) +
         {x | 0 < ℓ x}ᶜ.indicator fun x ↦ (ContinuousLinearMap.compL ℝ E E F).flip
           (flatScale ℓ v a) (PDEResLib.scaledExtension ℓ v a Df x) := by
-  rw [indicator_add_compl_eq_piecewise]
   funext x
   by_cases hx : 0 < ℓ x
   · simp [hx, scaledExtensionDeriv, PDEResLib.scaledExtension]

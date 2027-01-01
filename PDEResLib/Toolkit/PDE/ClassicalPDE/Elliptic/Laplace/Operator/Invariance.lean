@@ -68,8 +68,7 @@ theorem harmonicAt_comp_linearIsometryEquiv {u : E → F} (A : E' ≃ₗᵢ[ℝ]
     (hu : HarmonicAt u (A x)) : HarmonicAt (u ∘ A) x := by
   refine ⟨hu.1.comp x A.contDiff.contDiffAt, ?_⟩
   filter_upwards [A.continuous.continuousAt.eventually hu.2] with y hy
-  rw [laplacian_comp_linearIsometryEquiv]
-  exact hy
+  simpa [laplacian_comp_linearIsometryEquiv] using hy
 
 /-- **Translation invariance of the Laplacian:** `Δ(u(· + a))(x) = (Δu)(x + a)`
 (unconditionally). -/
@@ -77,7 +76,6 @@ theorem laplacian_comp_add_right (u : E → F) (a x : E) :
     Δ (fun y ↦ u (y + a)) x = Δ u (x + a) := by
   rw [congrFun (laplacian_eq_iteratedFDeriv_stdOrthonormalBasis (fun y ↦ u (y + a))) x,
     congrFun (laplacian_eq_iteratedFDeriv_stdOrthonormalBasis u) (x + a)]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [iteratedFDeriv_comp_add_right]
 
 /-- The Laplacian commutes with the reflection `s ↦ x − s`: `Δ(u(x − ·))(t) = (Δu)(x − t)`
@@ -114,11 +112,7 @@ theorem laplacian_comp_const_smul (u : E → ℝ) {c : ℝ} (hc : c ≠ 0) (x : 
   rw [Set.preimage_univ, iteratedFDerivWithin_univ, iteratedFDerivWithin_univ] at hcomp
   have hfun : (fun y ↦ u (c • y)) = u ∘ L := funext fun y ↦ by simp [hLy]
   rw [hfun, hcomp, ContinuousMultilinearMap.compContinuousLinearMap_apply]
-  have hv : (fun j ↦ (L : E →L[ℝ] E) (![b i, b i] j)) = fun j ↦ c • ![b i, b i] j := by
-    ext j
-    exact hLy _
-  rw [hv, ContinuousMultilinearMap.map_smul_univ, hLy]
-  simp [sq]
+  simp [ContinuousMultilinearMap.map_smul_univ, hLy]
 
 /-- **Similarity rule** for the Laplacian: for a linear isometry `A` and a ratio `c ≠ 0`,
 `Δ(u(c • A ·))(x) = c² Δu(c • A x)`. -/

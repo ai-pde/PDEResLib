@@ -154,8 +154,6 @@ private theorem memLp_iff_eLpNorm_toFrobenius_lt_top {A : E → E [×j]→L[ℝ]
       eLpNorm (fun x ↦ FrobeniusMultilinear.toFrobenius (A x)) p (μ.restrict Ω) < ⊤ := by
   let L : (E [×j]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F j :=
     (FrobeniusMultilinear.continuousLinearEquiv E F j).symm
-  have hm : AEStronglyMeasurable (fun x ↦ FrobeniusMultilinear.toFrobenius (A x))
-      (μ.restrict Ω) := L.continuous.comp_aestronglyMeasurable hA
   exact ⟨fun h ↦ (L.comp_memLp' h).eLpNorm_lt_top,
     fun h ↦ (memLp_iff_eLpNorm_of_ne_zero hp0).2 <|
       (eLpNorm_mono hA fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius (A x)).trans_lt h⟩
@@ -209,8 +207,7 @@ theorem memWkp_iff_forall_homogeneousWkpENorm_lt_top (hp0 : p ≠ 0) :
 /-- `|0|_{Ẇ^{k,p}} = 0`. -/
 @[simp]
 theorem homogeneousWkpENorm_zero : homogeneousWkpENorm μ Ω p k (0 : E → F) = 0 := by
-  rw [HasWeakFTaylorSeriesUpTo.zero.homogeneousWkpENorm_eq]
-  simp
+  simp [HasWeakFTaylorSeriesUpTo.zero.homogeneousWkpENorm_eq]
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- The existence of weak differentials is preserved by multiplication by a nonzero scalar. -/
@@ -264,10 +261,6 @@ private theorem homogeneousWkpENorm_add_le_aux (hp : 1 ≤ p)
   rw [(h₁.add h₂).homogeneousWkpENorm_eq, h₁.homogeneousWkpENorm_eq, h₂.homogeneousWkpENorm_eq]
   have hD₁ := hc.comp_aestronglyMeasurable hm₁
   have hD₂ := hc.comp_aestronglyMeasurable hm₂
-  simp only [Pi.add_apply, FrobeniusMultilinear.toFrobenius_add]
-  change eLpNorm
-    ((fun x ↦ FrobeniusMultilinear.toFrobenius (D₁ k x)) +
-      (fun x ↦ FrobeniusMultilinear.toFrobenius (D₂ k x))) p (μ.restrict Ω) ≤ _
   exact eLpNorm_add_le hp
 
 /-- **Triangle inequality**, `k ≥ 1`, `1 ≤ p`: `|f + g|_{Ẇ^{k,p}} ≤ |f|_{Ẇ^{k,p}} + |g|_{Ẇ^{k,p}}`,
@@ -291,16 +284,14 @@ theorem homogeneousWkpENorm_add_le_of_aestronglyMeasurable (hp : 1 ≤ p) :
     homogeneousWkpENorm μ Ω p k (f + g) ≤
       homogeneousWkpENorm μ Ω p k f + homogeneousWkpENorm μ Ω p k g := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · simp only [homogeneousWkpENorm_zero_order]
-    exact eLpNorm_add_le hp
+  · simpa using eLpNorm_add_le hp
   · exact homogeneousWkpENorm_add_le hk hp f g
 
 /-- `|f - g|_{Ẇ^{k,p}} ≤ |f|_{Ẇ^{k,p}} + |g|_{Ẇ^{k,p}}` (`k ≥ 1`, `1 ≤ p`). -/
 theorem homogeneousWkpENorm_sub_le (hk : 0 < k) (hp : 1 ≤ p) (f g : E → F) :
     homogeneousWkpENorm μ Ω p k (f - g) ≤
       homogeneousWkpENorm μ Ω p k f + homogeneousWkpENorm μ Ω p k g := by
-  rw [sub_eq_add_neg, ← homogeneousWkpENorm_neg (μ := μ) (Ω := Ω) (p := p) (k := k) g]
-  exact homogeneousWkpENorm_add_le hk hp f (-g)
+  simpa [sub_eq_add_neg] using homogeneousWkpENorm_add_le hk hp f (-g)
 
 /-- **Restriction**: `|f|_{Ẇ^{k,p}(Ω')} ≤ |f|_{Ẇ^{k,p}(Ω)}` for `Ω' ⊆ Ω`. -/
 theorem homogeneousWkpENorm_mono_set (hΩ : Ω' ≤ Ω) (f : E → F) :
@@ -406,20 +397,17 @@ private theorem iteratedFDeriv_comp_diagonal_eq_zero [NormedSpace ℝ E]
   | zero =>
     have hconst : iteratedFDeriv ℝ j (fun x ↦ A fun _ ↦ x) = fun _ ↦
         iteratedFDeriv ℝ j (fun x ↦ A fun _ ↦ x) 0 := by
-      funext x
       ext v
       rw [ContinuousMultilinearMap.iteratedFDeriv_comp_diagonal,
         ContinuousMultilinearMap.iteratedFDeriv_comp_diagonal]
     funext x
     rw [Nat.add_zero, iteratedFDeriv_succ_eq_comp_left, Function.comp_apply, hconst,
       fderiv_const_apply]
-    ext
     rfl
   | succ i ih =>
     funext x
     rw [← Nat.add_assoc, iteratedFDeriv_succ_eq_comp_left, Function.comp_apply, ih (by omega)]
     rw [show (0 : E → E [×(j + 1 + i)]→L[ℝ] F) = fun _ ↦ 0 from rfl, fderiv_const_apply]
-    ext
     rfl
 
 /-- **Polynomials of degree `< k`** have vanishing homogeneous seminorm of order `k`:
@@ -452,32 +440,22 @@ theorem homogeneousWkpENorm_eq_enorm_derivLp (u : WkpSpace μ Ω p k F) (hj : j 
 
 /-- **Comparison with the Sobolev norm**: `|u|_{Ẇ^{j,p}(Ω)} ≤ ‖u‖_{W^{k,p}(Ω)}` for `j ≤ k`. -/
 theorem homogeneousWkpENorm_le_enorm (u : WkpSpace μ Ω p k F) (hj : j ≤ k) :
-    homogeneousWkpENorm μ Ω p j u ≤ ‖u‖ₑ := by
-  rw [homogeneousWkpENorm_eq_enorm_derivLp u hj, ← ofReal_norm, ← ofReal_norm]
-  exact ENNReal.ofReal_le_ofReal (norm_derivLp_le j hj u)
-
-/-- `‖D^i u‖_{Lᵖ(Ω)} ≤ ‖u‖_{W^{k,p}(Ω)}` for `i ≤ k` (operator norms pointwise). -/
-theorem eLpNorm_weakIteratedFDeriv_le_enorm (u : WkpSpace μ Ω p k F) {i : ℕ} (hi : i ≤ k) :
-    eLpNorm (weakIteratedFDeriv μ Ω i u) p (μ.restrict Ω) ≤ ‖u‖ₑ := by
-  refine le_trans ?_ (homogeneousWkpENorm_le_enorm u hi)
-  rw [homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hi⟩]
-  exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable fun x ↦
-    FrobeniusMultilinear.norm_le_norm_toFrobenius _
+    homogeneousWkpENorm μ Ω p j u ≤ ‖u‖ₑ :=
+  (homogeneousWkpENorm_eq_enorm_derivLp u hj).trans_le
+    (eNorm_le_iff_norm_le.2 (norm_derivLp_le j hj u))
 
 /-- `‖Du‖_{Lᵖ(Ω)} ≤ ‖u‖_{W^{k,p}(Ω)}` for `k ≥ 1` (operator norm pointwise). -/
 theorem eLpNorm_weakFDeriv_le_enorm (u : WkpSpace μ Ω p k F) (hk : 1 ≤ k) :
     eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) ≤ ‖u‖ₑ := by
-  rw [eLpNorm_weakFDeriv]
-  exact eLpNorm_weakIteratedFDeriv_le_enorm u hk
+  simpa [eLpNorm_weakFDeriv] using eLpNorm_weakIteratedFDeriv_le_enorm u hk
 
 /-- `‖u‖_{Lᵖ(Ω)} + ‖Du‖_{Lᵖ(Ω)} ≤ 2 ‖u‖_{W^{k,p}(Ω)}` for `k ≥ 1`: estimates by the left-hand side
 are estimates by the norm of the bundled space. -/
 theorem eLpNorm_add_eLpNorm_weakFDeriv_le_enorm (u : WkpSpace μ Ω p k F) (hk : 1 ≤ k) :
     eLpNorm u p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) ≤ 2 * ‖u‖ₑ := by
   have h := homogeneousWkpENorm_le_enorm u (Nat.zero_le k)
-  rw [homogeneousWkpENorm_zero_order] at h
-  rw [two_mul]
-  exact add_le_add h (eLpNorm_weakFDeriv_le_enorm u hk)
+  simpa [homogeneousWkpENorm_zero_order, two_mul] using
+    add_le_add h (eLpNorm_weakFDeriv_le_enorm u hk)
 
 /-- **The Sobolev norm as a sum of homogeneous seminorms**: for `p < ∞`,
 `‖u‖_{W^{k,p}(Ω)}ᵖ = Σ_{j ≤ k} |u|_{Ẇ^{j,p}(Ω)}ᵖ`. -/

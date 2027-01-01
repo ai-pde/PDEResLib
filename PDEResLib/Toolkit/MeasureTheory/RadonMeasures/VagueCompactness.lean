@@ -54,8 +54,7 @@ theorem exists_subseq_tendsto_integral_of_measure_univ_le {ρ : ℕ → Measure 
   have hlim (f : C_c(E, ℝ)) : ∃ b, Tendsto (fun n ↦ ∫ x, f x ∂ρ (φ n)) atTop (𝓝 b) := by
     refine ⟨_, (tendsto_integral_inner_functionalDensity hL (fun n ↦ hΛ (φ n)) f.continuous
       f.hasCompactSupport (subset_univ _)).congr fun n ↦ ?_⟩
-    rw [hν]
-    exact integral_congr_ae ((hσ _).mono fun x hx ↦ by simp [hx])
+    simpa [hν] using integral_congr_ae ((hσ _).mono fun x hx ↦ by simp [hx])
   choose b hb using hlim
   have hint (f : C_c(E, ℝ)) (n : ℕ) : Integrable f (ρ n) :=
     f.continuous.integrable_of_hasCompactSupport f.hasCompactSupport

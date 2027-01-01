@@ -69,8 +69,7 @@ theorem lintegral_trunc_rpow_lt_top (H : α → ℝ≥0∞) (N : ℕ) {p : ℝ} 
   have hle : ∀ x, trunc μ H N x ^ p ≤ (spanningSets μ N).indicator (fun _ ↦ (N : ℝ≥0∞) ^ p) x := by
     intro x
     by_cases hx : x ∈ spanningSets μ N
-    · rw [Set.indicator_of_mem hx]
-      exact ENNReal.rpow_le_rpow (trunc_le_nat H N x) hp.le
+    · simpa [Set.indicator_of_mem hx] using ENNReal.rpow_le_rpow (trunc_le_nat H N x) hp.le
     · rw [Set.indicator_of_notMem hx]
       have : trunc μ H N x = 0 := by
         unfold trunc; rw [Set.indicator_of_notMem hx]
@@ -344,8 +343,7 @@ theorem eLpNorm_integral_le_of_aestronglyMeasurable [NormedSpace ℝ E] {f : α 
     refine eLpNorm_congr_ae ?_
     filter_upwards [ae_ae_eq_section_left hfg] with x hx
     exact integral_congr_ae hx
-  rw [hL, lintegral_eLpNorm_section_congr_ae hfg p]
-  exact eLpNorm_integral_le hg hp
+  simpa [hL, lintegral_eLpNorm_section_congr_ae hfg p] using eLpNorm_integral_le hg hp
 
 /-- A.e.-strongly measurable version of `ae_integrable_section`: when the right side of
 Minkowski's inequality is finite, `y ↦ f(x,y)` is `ν`-integrable for `μ`-a.e. `x`. -/

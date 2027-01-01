@@ -483,8 +483,7 @@ theorem exists_finset_forall_coneConditionOn [FiniteDimensional ℝ E] {θ : ℝ
   obtain ⟨t, hts, htf, hcov⟩ :=
     finite_cover_balls_of_compact (isCompact_sphere (0 : E) 1) (half_pos hθ)
   refine ⟨htf.toFinset, fun d hd ↦ ?_, fun U A h hc x hx ↦ ?_⟩
-  · have := hts ((Set.Finite.mem_toFinset htf).1 hd)
-    rwa [mem_sphere_zero_iff_norm] at this
+  · simpa using hts ((Set.Finite.mem_toFinset htf).1 hd)
   obtain ⟨d, hd, hsub⟩ := hc x hx
   have hds : d ∈ sphere (0 : E) 1 := by rwa [mem_sphere_zero_iff_norm]
   obtain ⟨d', hd't, hdd'⟩ := mem_iUnion₂.1 (hcov hds)
@@ -528,7 +527,6 @@ theorem coneConditionOn_of_closedBall_subset [Nontrivial E] {U A : Set E} {v : E
   have hc0 : 0 < c := by positivity
   have hc1 : c * (1 + a) = 1 + θ := div_mul_cancel₀ _ (by positivity)
   have hca : c * a ≤ 1 := by nlinarith
-  have hθM : 0 ≤ θ * M := mul_nonneg hθ0.le (ha.trans hM)
   have hc2 : c ≤ 2 := by nlinarith [mul_nonneg hc0.le ha]
   refine fun x hx ↦ ⟨d, hd, fun y hy ↦ ?_⟩
   obtain ⟨t, ht, hy⟩ := mem_finiteCone_iff_dist_lt.1 hy
@@ -565,7 +563,6 @@ theorem coneConditionOn_of_forall_add_smul_mem [Nontrivial E] {U A : Set E} {w :
     (closedBall_subset_of_forall_add_smul_mem h)⟩
   · simpa using h (r₀ / 2) (by positivity) (by linarith) x hx (-((Λ * (r₀ / 2)) • w))
       (by simp only [neg_add_cancel, norm_zero]; positivity) 0 ⟨le_rfl, zero_le_one⟩
-  · rw [norm_smul, Real.norm_of_nonneg hΛ]
-    exact mul_le_of_le_one_right hΛ hw
+  · simpa [norm_smul, Real.norm_of_nonneg hΛ] using mul_le_of_le_one_right hΛ hw
 
 end PDEResLib

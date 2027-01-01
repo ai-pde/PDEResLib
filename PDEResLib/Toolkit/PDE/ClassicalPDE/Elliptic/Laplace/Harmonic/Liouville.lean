@@ -45,20 +45,18 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- A nonnegative real number `a` with `a ≤ K / r` for every `r ≥ 1` vanishes. -/
 theorem eq_zero_of_le_div {a K : ℝ} (ha : 0 ≤ a) (h : ∀ r : ℝ, 1 ≤ r → a ≤ K / r) : a = 0 := by
   by_contra hne
-  have hpos : 0 < a := lt_of_le_of_ne ha (Ne.symm hne)
   set r : ℝ := max 1 ((K + 1) / a) with hr_def
   have hr1 : 1 ≤ r := le_max_left _ _
   have hr2 : (K + 1) / a ≤ r := le_max_right _ _
   have h1 := h r hr1
   rw [le_div_iff₀ (by linarith)] at h1
-  rw [div_le_iff₀ hpos] at hr2
+  rw [div_le_iff₀ (lt_of_le_of_ne ha (Ne.symm hne))] at hr2
   linarith
 
 /-- The derivative of a bounded harmonic function on `E` vanishes. -/
 theorem fderiv_eq_zero_of_bounded {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hharm : ∀ x, Δ u x = 0)
     {M : ℝ} (hM : ∀ x, |u x| ≤ M) (x : E) : fderiv ℝ u x = 0 := by
   ext w
-  rw [_root_.zero_apply]
   refine abs_eq_zero.mp (eq_zero_of_le_div (abs_nonneg _) (K := finrank ℝ E * M * ‖w‖)
     fun r hr ↦ ?_)
   refine (fderiv_apply_bound_sup isOpen_univ (c := x) (r := r) (by linarith) (subset_univ _)
@@ -149,22 +147,17 @@ theorem fderiv_eq_zero_of_sublinear {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hha
     {φ : ℝ → ℝ} (hφ : Monotone φ) (hgrowth : ∀ x, |u x| ≤ φ ‖x‖)
     (hlim : Tendsto (fun R ↦ φ R / R) atTop (𝓝 0)) (x : E) : fderiv ℝ u x = 0 := by
   ext w
-  rw [_root_.zero_apply]
   set f : ℝ → ℝ := fun R ↦ (finrank ℝ E * ‖w‖) * (φ (‖x‖ + R) / R) with hf_def
   have hf : Tendsto f atTop (𝓝 0) := by
-    have := (tendsto_shift_div hlim ‖x‖).const_mul (finrank ℝ E * ‖w‖)
-    rwa [mul_zero] at this
+    simpa using (tendsto_shift_div hlim ‖x‖).const_mul (finrank ℝ E * ‖w‖)
   have hev : ∀ᶠ R in atTop, |fderiv ℝ u x w| ≤ f R := by
     filter_upwards [eventually_gt_atTop 0] with R hR
     have hM : ∀ y ∈ closedBall x R, |u y| ≤ φ (‖x‖ + R) := by
       intro y hy
-      refine (hgrowth y).trans (hφ ?_)
-      calc ‖y‖ = ‖x + (y - x)‖ := by rw [add_sub_cancel]
-        _ ≤ ‖x‖ + ‖y - x‖ := norm_add_le _ _
-        _ ≤ ‖x‖ + R := by rw [← dist_eq_norm]; linarith [mem_closedBall.mp hy]
+      exact (hgrowth y).trans (hφ (by
+        linarith [norm_le_norm_add_norm_sub' y x, mem_closedBall_iff_norm.1 hy]))
     refine (fderiv_apply_bound_sup isOpen_univ (c := x) hR (subset_univ _) hu.contDiffOn
       (fun y _ ↦ hharm y) hM w).trans (le_of_eq ?_)
-    rw [hf_def]
     ring
   exact abs_eq_zero.mp (le_antisymm (ge_of_tendsto hf hev) (abs_nonneg _))
 
@@ -186,15 +179,8 @@ theorem iteratedFDeriv_succ_eq_iteratedFDeriv_fderiv_apply [NormedSpace ℝ E]
   rw [iteratedFDeriv_succ_apply_right]
   have hfd : ContDiffAt ℝ k (fderiv ℝ u) x :=
     ((contDiff_infty_iff_fderiv.mp hu).2.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffAt
-  have h := ContinuousLinearMap.iteratedFDeriv_comp_left
-    (ContinuousLinearMap.apply ℝ ℝ (v (Fin.last k))) hfd (i := k) le_rfl
-  have hcomp : (ContinuousLinearMap.apply ℝ ℝ (v (Fin.last k))) ∘ (fderiv ℝ u)
-      = fun y ↦ fderiv ℝ u y (v (Fin.last k)) := by
-    ext y
-    rfl
-  rw [hcomp] at h
-  rw [h]
-  rfl
+  exact (DFunLike.congr_fun (ContinuousLinearMap.iteratedFDeriv_comp_left
+    (ContinuousLinearMap.apply ℝ ℝ (v (Fin.last k))) hfd (i := k) le_rfl) (Fin.init v)).symm
 
 /-- **Vanishing of higher derivatives under polynomial growth**: a smooth harmonic `u` on `E`
 with `|u(x)| ≤ C (1 + ‖x‖)^k` has `D^{k+1} u ≡ 0` (induction on `k` through the interior gradient
@@ -214,15 +200,11 @@ theorem iteratedFDeriv_eq_zero_of_polynomial_growth {k : ℕ} :
   | succ k ih =>
     intro u hu hharm C hgrowth x
     have hC : 0 ≤ C := by
-      have h0 := hgrowth 0
-      simp only [norm_zero, add_zero, one_pow, mul_one] at h0
-      exact (abs_nonneg _).trans h0
+      simpa using (abs_nonneg _).trans (hgrowth 0)
     ext v
     rw [iteratedFDeriv_succ_eq_iteratedFDeriv_fderiv_apply hu (k + 1) x v]
     set w := v (Fin.last (k + 1))
     have hu2 : ContDiff ℝ 2 u := hu.of_le (WithTop.coe_le_coe.mpr le_top)
-    have hw_smooth : ContDiff ℝ ∞ (fun y ↦ fderiv ℝ u y w) :=
-      (contDiff_infty_iff_fderiv.mp hu).2.clm_apply contDiff_const
     have hw_harm : ∀ y, Δ (fun y ↦ fderiv ℝ u y w) y = 0 := fun y ↦
       laplacian_fderiv_eq_zero isOpen_univ hu2.contDiffOn (fun z _ ↦ hharm z) w y (mem_univ y)
     have hw_growth : ∀ y, |fderiv ℝ u y w|
@@ -233,16 +215,12 @@ theorem iteratedFDeriv_eq_zero_of_polynomial_growth {k : ℕ} :
         intro z hz
         refine (hgrowth z).trans
           (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) ?_ _) hC)
-        have hd : dist z y ≤ 1 + ‖y‖ := mem_closedBall.mp hz
-        calc 1 + ‖z‖ = 1 + ‖y + (z - y)‖ := by rw [add_sub_cancel]
-          _ ≤ 1 + (‖y‖ + ‖z - y‖) := by linarith [norm_add_le y (z - y)]
-          _ ≤ 2 * (1 + ‖y‖) := by rw [← dist_eq_norm]; linarith
+        linarith [norm_le_norm_add_norm_sub' z y, mem_closedBall_iff_norm.1 hz]
       refine (fderiv_apply_bound_sup isOpen_univ (c := y) hr (subset_univ _) hu2.contDiffOn
         (fun z _ ↦ hharm z) hM w).trans (le_of_eq ?_)
       rw [mul_pow, pow_succ (1 + ‖y‖) k]
       field_simp
-    rw [ih hw_smooth hw_harm hw_growth x]
-    rfl
+    simp [ih ((contDiff_infty_iff_fderiv.mp hu).2.clm_apply contDiff_const) hw_harm hw_growth x]
 
 /-- **Harmonic functions of polynomial growth are polynomials**: a smooth harmonic `u` on `E`
 with `|u(x)| ≤ C (1 + ‖x‖)^k` is a polynomial of total degree at most `k` in the coordinates

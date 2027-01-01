@@ -58,13 +58,9 @@ theorem spectrum_inter_halfPlane_generator_addBounded
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu
   · exact Eventually.of_forall fun _ ↦ norm_nonneg _
   · filter_upwards [eventually_gt_atTop ω] with t ht
-    calc
-      ‖(i.comp A).comp (Spectral.resolvent B.generator t)‖ ≤
-          ‖i.comp A‖ * ‖Spectral.resolvent B.generator t‖ := opNorm_comp_le _ _
-      _ ≤ ‖i.comp A‖ * (MB / ((t : ℂ).re - ω)) :=
-        mul_le_mul_of_nonneg_left (B.norm_resolvent_generator_le hB (by simpa using ht))
-          (norm_nonneg _)
-      _ = _ := by rw [Complex.ofReal_re, div_eq_mul_inv, mul_assoc]
+    refine (opNorm_comp_le _ _).trans ((mul_le_mul_of_nonneg_left
+      (B.norm_resolvent_generator_le hB (by simpa using ht)) (norm_nonneg _)).trans_eq ?_)
+    rw [Complex.ofReal_re, div_eq_mul_inv, mul_assoc]
 
 /-- Variation of constants with the full semigroup on the left inside
 the integral. -/
@@ -93,16 +89,9 @@ theorem apply_eq_add_integral_perturbation_left
 /-- If `b < 0`, then `(∫ s in (0 : ℝ)..t, Real.exp (b * s))` is bounded above by `(-b)⁻¹`. -/
 private theorem integral_exp_mul_le {b t : ℝ} (hb : b < 0) :
     (∫ s in (0 : ℝ)..t, Real.exp (b * s)) ≤ (-b)⁻¹ := by
-  have hd (s : ℝ) : HasDerivAt (fun y : ℝ ↦ Real.exp (b * y) / b) (Real.exp (b * s)) s := by
-    have h := ((((hasDerivAt_id s).const_mul b).exp).div_const b)
-    simpa only [id_eq, mul_one, mul_div_cancel_right₀ _ hb.ne] using h
-  have hc : Continuous (fun s : ℝ ↦ Real.exp (b * s)) := by fun_prop
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s)
-    (hc.intervalIntegrable _ _)]
-  simp only [mul_zero, Real.exp_zero, inv_neg]
-  rw [one_div]
-  have he : Real.exp (b * t) / b ≤ 0 := div_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le hb.le
-  linarith
+  rw [intervalIntegral.integral_comp_mul_left _ hb.ne, integral_exp, smul_eq_mul, mul_zero,
+    Real.exp_zero, inv_neg]
+  linarith [mul_neg_of_neg_of_pos (inv_lt_zero.2 hb) (Real.exp_pos (b * t))]
 
 /-- A one-step bounded perturbation transfers decay of the projected
 semigroup from the reference space. The decay rate can be kept when it
@@ -122,7 +111,6 @@ theorem norm_comp_sub_projection_le_of_enlargement
   let Q := (1 : X →L[ℂ] X) - P
   let q := (1 : E →L[ℂ] E) - p
   have hMB := hB.nonneg
-  have haω := sub_pos.2 hω
   have hQ (y : E) : Q (i y) = i (q y) := by
     have he : P (i y) = i (p y) := DFunLike.congr_fun hP y
     simp [Q, q, he, map_sub]
@@ -152,7 +140,6 @@ theorem norm_comp_sub_projection_le_of_enlargement
     Q.le_opNorm_of_le ((hB.mono le_rfl hω.le).norm_apply_le ht x)
   refine (norm_add_le _ _).trans ((add_le_add hBt (hInt.trans (mul_le_mul_of_nonneg_left
     (integral_exp_mul_le (sub_neg.mpr hω)) (by positivity)))).trans_eq ?_)
-  rw [neg_sub, hD, add_mul, div_eq_mul_inv]
   ring
 
 /-- Decay on the complement of a common Riesz contour transfers to the
@@ -192,8 +179,7 @@ theorem isClosed_addBounded {B : X →ₗ.[ℂ] X} (hB : B.IsClosed) (K : X →L
     simp only [mem_preimage, SetLike.mem_coe, LinearPMap.mem_graph_iff, addBounded_apply]
     exact exists_congr fun z ↦ and_congr_right fun hz ↦ by rw [eq_sub_iff_add_eq, ← hz]
   change IsClosed ((addBounded B K).graph : Set (X × X))
-  rw [h]
-  exact hB.preimage (by fun_prop)
+  simpa [h] using hB.preimage (by fun_prop)
 
 /-- **Closed range**: if `P` is closed, `δ ‖x‖ ≤ ‖c x − P x‖` on `D(P)` with `δ > 0`, and `c − P`
 has dense range, then `c − P` is onto. -/

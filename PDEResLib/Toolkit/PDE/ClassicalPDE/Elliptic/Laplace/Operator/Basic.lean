@@ -51,10 +51,7 @@ orthonormal basis `b`. -/
 theorem laplacian_eq_sum_fderiv2 {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
     (u : E → F) (x : E) :
     Δ u x = ∑ i, fderiv ℝ (fderiv ℝ u) x (b i) (b i) := by
-  rw [laplacian_eq_iteratedFDeriv_orthonormalBasis u b]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [iteratedFDeriv_two_apply]
-  rfl
+  simp [laplacian_eq_iteratedFDeriv_orthonormalBasis u b, iteratedFDeriv_two_apply]
 
 /-- The Laplacian vanishes off the (closed) support. -/
 theorem laplacian_eq_zero_of_notMem_tsupport {u : E → F} {x : E} (hx : x ∉ tsupport u) :
@@ -76,8 +73,7 @@ theorem laplacian_finset_sum {ι : Type*} (s : Finset ι) (f : ι → E → F) {
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
     have h1 : ContDiffAt ℝ 2 (f a) x := hf a (Finset.mem_insert_self a s)
     have h2 : ContDiffAt ℝ 2 (∑ i ∈ s, f i) x := by
-      rw [Finset.sum_fn]
-      exact ContDiffAt.sum fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
+      simpa [Finset.sum_fn] using ContDiffAt.sum fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
     rw [h1.laplacian_add h2, ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
 
 /-- The Laplacian of a `C²` function is continuous. -/
@@ -105,9 +101,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteS
 /-- The gradient of the linear function `⟪ξ, ·⟫` is `ξ`. -/
 theorem gradient_inner_left (ξ x : V) : gradient (fun y : V ↦ ⟪ξ, y⟫) x = ξ := by
   have h : HasFDerivAt (fun y : V ↦ ⟪ξ, y⟫) (innerSL ℝ ξ) x := (innerSL ℝ ξ).hasFDerivAt
-  have hξ : innerSL ℝ ξ = toDual ℝ V ξ := by
-    ext y
-    simp [toDual_apply_apply]
+  have hξ : innerSL ℝ ξ = toDual ℝ V ξ := by rfl
   change (toDual ℝ V).symm (fderiv ℝ (fun y : V ↦ ⟪ξ, y⟫) x) = ξ
   rw [h.fderiv, hξ, LinearIsometryEquiv.symm_apply_apply]
 
@@ -132,21 +126,14 @@ theorem fderiv3_swap23 {f : F → ℝ} {x : F} (hf : ContDiffAt ℝ 3 f x) (a b 
   have h2 : DifferentiableAt ℝ (fderiv ℝ (fderiv ℝ f)) x :=
     ((hf.fderiv_right (m := 2) (by norm_num)).fderiv_right (m := 1) (by norm_num)).differentiableAt
       (by norm_num)
-  have h2' : DifferentiableAt ℝ (fun y ↦ fderiv ℝ (fderiv ℝ f) y b) x :=
-    h2.clm_apply (differentiableAt_const b)
-  have h2'' : DifferentiableAt ℝ (fun y ↦ fderiv ℝ (fderiv ℝ f) y c) x :=
-    h2.clm_apply (differentiableAt_const c)
   have hev : (fun y ↦ fderiv ℝ (fderiv ℝ f) y b c) =ᶠ[𝓝 x]
       (fun y ↦ fderiv ℝ (fderiv ℝ f) y c b) := by
     filter_upwards [hf.eventually (by simp)] with y hy
-    exact (hy.isSymmSndFDerivAt (by rw [minSmoothness_of_isRCLikeNormedField]; norm_num)).eq b c
-  have e1 : fderiv ℝ (fun y ↦ fderiv ℝ (fderiv ℝ f) y b c) x a =
+    exact (hy.isSymmSndFDerivAt (by norm_num)).eq b c
+  have e (b c : F) : fderiv ℝ (fun y ↦ fderiv ℝ (fderiv ℝ f) y b c) x a =
       fderiv ℝ (fderiv ℝ (fderiv ℝ f)) x a b c := by
-    rw [fderiv_apply_const h2', fderiv_apply_const h2]
-  have e2 : fderiv ℝ (fun y ↦ fderiv ℝ (fderiv ℝ f) y c b) x a =
-      fderiv ℝ (fderiv ℝ (fderiv ℝ f)) x a c b := by
-    rw [fderiv_apply_const h2'', fderiv_apply_const h2]
-  rw [← e1, ← e2, hev.fderiv_eq]
+    rw [fderiv_apply_const (h2.clm_apply (differentiableAt_const b)), fderiv_apply_const h2]
+  rw [← e, ← e, hev.fderiv_eq]
 
 /-- Second derivative of `y ↦ Df(y)[c]`: `D²(Df[c])(x)[a][b] = D³f(x)[a][b][c]` for `f` `C³` at
 `x`. -/
@@ -160,9 +147,7 @@ theorem fderiv2_fderiv_apply {f : F → ℝ} {x : F} (hf : ContDiffAt ℝ 3 f x)
     (hf1.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
   have hDg : (fun y ↦ fderiv ℝ g y b) =ᶠ[𝓝 x] fun y ↦ fderiv ℝ (fderiv ℝ f) y b c := by
     filter_upwards [hf1.eventually (by simp)] with y hy
-    have hy' : DifferentiableAt ℝ (fderiv ℝ f) y := hy.differentiableAt (by norm_num)
-    rw [hg_def, fderiv_clm_apply hy' (differentiableAt_const c)]
-    simp
+    simp [hg_def, fderiv_clm_apply (hy.differentiableAt (by norm_num)) (differentiableAt_const c)]
   have hDg_diff : DifferentiableAt ℝ (fderiv ℝ g) x :=
     (hg.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
   rw [← fderiv_apply_const hDg_diff a b, hDg.fderiv_eq,
@@ -194,12 +179,10 @@ theorem sum_fderiv3_eq_fderiv_laplacian {ι : Type*} [Fintype ι] (b : Orthonorm
   have h2 : DifferentiableAt ℝ (fderiv ℝ (fderiv ℝ u)) x :=
     ((hu.fderiv_right (m := 2) (by norm_num)).fderiv_right (m := 1) (by norm_num)).differentiableAt
       (by norm_num)
-  have hlap : Δ u = fun y ↦ ∑ i, fderiv ℝ (fderiv ℝ u) y (b i) (b i) :=
-    funext fun y ↦ laplacian_eq_sum_fderiv2 b u y
   have hA : ∀ i, DifferentiableAt ℝ (fun y ↦ fderiv ℝ (fderiv ℝ u) y (b i) (b i)) x :=
     fun i ↦ (h2.clm_apply (differentiableAt_const _)).clm_apply (differentiableAt_const _)
   have hsum := HasFDerivAt.fun_sum (u := Finset.univ) (fun i _ ↦ (hA i).hasFDerivAt)
-  rw [hlap, hsum.fderiv, _root_.sum_apply]
+  rw [funext fun y ↦ laplacian_eq_sum_fderiv2 b u y, hsum.fderiv, _root_.sum_apply]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [fderiv_apply_const (h2.clm_apply (differentiableAt_const _)), fderiv_apply_const h2]
   exact fderiv3_cycle hu _ _ _
@@ -210,8 +193,7 @@ theorem laplacian_fderiv_apply {u : E → ℝ} {x : E} (hu : ContDiffAt ℝ 3 u 
     Δ (fun y ↦ fderiv ℝ u y v) x = fderiv ℝ (Δ u) x v := by
   rw [laplacian_eq_sum_fderiv2 (stdOrthonormalBasis ℝ E),
     ← sum_fderiv3_eq_fderiv_laplacian (stdOrthonormalBasis ℝ E) hu v]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  exact fderiv2_fderiv_apply hu _ _ v
+  exact Finset.sum_congr rfl fun i _ ↦ fderiv2_fderiv_apply hu _ _ v
 
 /-- **Euler operator identity**: for `u` `C³` at `x`, `Δ(x·∇u)(x) = 2Δu(x) + x·∇(Δu)(x)`. -/
 theorem laplacian_inner_gradient {u : E → ℝ} {x : E} (hu : ContDiffAt ℝ 3 u x) :
@@ -230,9 +212,7 @@ theorem laplacian_inner_gradient {u : E → ℝ} {x : E} (hu : ContDiffAt ℝ 3 
       fun y ↦ fderiv ℝ u y a + fderiv ℝ (fderiv ℝ u) y a y := by
     intro a
     filter_upwards [hf1.eventually (by simp)] with y hy
-    have hy' : DifferentiableAt ℝ (fderiv ℝ u) y := hy.differentiableAt (by norm_num)
-    rw [hg_def, fderiv_clm_apply hy' differentiableAt_fun_id]
-    simp
+    simp [hg_def, fderiv_clm_apply (hy.differentiableAt (by norm_num)) differentiableAt_fun_id]
   -- D²g(x)[b][a] = D²u(x)[b][a] + D²u(x)[a][b] + D³u(x)[b][a][x]
   have hD2g : ∀ a b : E, fderiv ℝ (fderiv ℝ g) x b a =
       fderiv ℝ (fderiv ℝ u) x b a + fderiv ℝ (fderiv ℝ u) x a b +
@@ -334,10 +314,9 @@ theorem laplacian_comp {φ : ℝ → ℝ} {u : E → ℝ} {x : E} (hφ : ContDif
       (huy.differentiableAt two_ne_zero).hasFDerivAt).fderiv
   have hφu : HasFDerivAt (fun y ↦ deriv φ (u y)) (deriv (deriv φ) (u x) • fderiv ℝ u x) x :=
     hφ'.hasDerivAt.comp_hasFDerivAt x hu1
-  have hD := hφu.fun_smul hDu
   set b := stdOrthonormalBasis ℝ E
   simp only [laplacian_eq_sum_fderiv2 b, ← real_inner_self_eq_norm_sq,
-    ← sum_fderiv_mul_eq_inner_gradient b, hev.fderiv_eq, hD.fderiv, Finset.mul_sum,
+    ← sum_fderiv_mul_eq_inner_gradient b, hev.fderiv_eq, (hφu.fun_smul hDu).fderiv, Finset.mul_sum,
     ← Finset.sum_add_distrib, _root_.add_apply, _root_.smul_apply,
     ContinuousLinearMap.smulRight_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun i _ ↦ by ring

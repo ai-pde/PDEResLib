@@ -80,7 +80,6 @@ theorem denseRange_testFunction_toLp_two [CompleteSpace H] (ν : Measure E) [IsF
       refine lintegral_eNorm_le_of_forall_testFunction (hgi.locallyIntegrable.locallyIntegrableOn _)
         fun Φ _ ↦ ?_
       have h1 := (Submodule.mem_orthogonal' _ _).1 hg _ (LinearMap.mem_range_self _ Φ)
-      rw [L2.inner_def] at h1
       have h2 : ∫ x in Ω, ⟪g x, Φ x⟫ ∂ν = 0 := by
         rw [hres, ← h1]
         refine integral_congr_ae ?_
@@ -107,8 +106,7 @@ theorem functionalMass_eq_setLIntegral {m : Measure E} [IsFiniteMeasureOnCompact
     setIntegral_eq_of_subset_of_forall_sdiff_eq_zero Ω.isOpen.measurableSet hV fun x hx ↦ by
       rw [image_eq_zero_of_notMem_tsupport fun h' ↦ hx.2 (h h'), inner_zero_right]
   refine le_antisymm (functionalMass_le_iff.2 fun Φ hΦV hΦ ↦ ?_) ?_
-  · rw [hL, hint Φ hΦV]
-    exact ofReal_integral_inner_le_lintegral_eNorm hΦ
+  · simpa [hL, hint Φ hΦV] using ofReal_integral_inner_le_lintegral_eNorm hΦ
   · refine lintegral_eNorm_le_of_forall_testFunction (hg.mono_set hV) fun Ψ hΨ ↦ ?_
     let Φ : 𝓓(Ω, H) := ⟨Ψ, Ψ.contDiff, Ψ.hasCompactSupport, Ψ.tsupport_subset.trans hV⟩
     have h := ofReal_apply_le_functionalMass (L := L) (Φ := Φ) (V := V) Ψ.tsupport_subset hΨ
@@ -201,14 +199,12 @@ variable [hfin : IsFiniteMeasure (functionalMeasure L)]
 
 /-- The polar density has norm `1` almost everywhere for `|L|`. -/
 theorem norm_functionalDensity : ∀ᵐ x ∂functionalMeasure L, ‖functionalDensity L x‖ = 1 := by
-  rw [functionalDensity, dite_eq_left hfin]
-  exact (exists_functionalDensity L).choose_spec.2.1
+  simpa [functionalDensity, dite_eq_left hfin] using (exists_functionalDensity L).choose_spec.2.1
 
 /-- **Riesz representation**: `L Φ = ∫ ⟪σ, Φ⟫ d|L|`. -/
 theorem apply_eq_integral_functionalDensity (Φ : 𝓓(Ω, H)) :
     L Φ = ∫ x, ⟪functionalDensity L x, Φ x⟫ ∂functionalMeasure L := by
-  rw [functionalDensity, dite_eq_left hfin]
-  exact (exists_functionalDensity L).choose_spec.2.2 Φ
+  simpa [functionalDensity, dite_eq_left hfin] using (exists_functionalDensity L).choose_spec.2.2 Φ
 
 /-- The polar density is integrable. -/
 theorem integrable_functionalDensity :

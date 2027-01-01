@@ -70,13 +70,11 @@ lemma dominated_time_integrable {T : ℝ} (φ h g : ℝ → ℝ) (C : ℝ)
     IntegrableOn (fun t ↦ φ t * h t) (Set.Icc (0 : ℝ) T) := by
   have hh_int : Integrable h (volume.restrict (Set.Icc (0 : ℝ) T)) := by
     refine Integrable.mono' hg hmeas ?_
-    filter_upwards [hbound] with t ht
-    rw [Real.norm_eq_abs]; exact ht
+    assumption
   refine Integrable.mono' (hh_int.norm.const_mul C)
     (hφm.mul hmeas) ?_
   filter_upwards with t
-  rw [Real.norm_eq_abs, abs_mul, Real.norm_eq_abs]
-  exact mul_le_mul_of_nonneg_right (hφb t) (abs_nonneg _)
+  simpa using mul_le_mul_of_nonneg_right (hφb t) (abs_nonneg _)
 
 
 --theorem 3

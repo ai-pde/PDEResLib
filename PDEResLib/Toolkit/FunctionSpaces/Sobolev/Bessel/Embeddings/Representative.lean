@@ -51,10 +51,7 @@ theorem im_fourierInv_eq_zero_of_ae_conj {G : E → ℂ}
   calc ∫ v, conj (g v) = ∫ v, g (-v) := integral_congr_ae (hG.mono fun v hv ↦ ?_)
     _ = ∫ v, g v := integral_neg_eq_self g volume
   simp only [hg, smul_eq_mul, map_mul, ← Complex.exp_conj, inner_neg_left, hv]
-  congr 2
-  push_cast
-  simp only [map_mul, Complex.conj_ofReal, Complex.conj_I, map_ofNat]
-  ring
+  simp [map_mul, Complex.conj_ofReal, Complex.conj_I, map_ofNat]
 
 namespace BesselPotentialSpace
 
@@ -83,8 +80,7 @@ theorem toZeroAtInfty_injective (hs : (Module.finrank ℝ E : ℝ) < 2 * s) :
   intro u v h
   refine toL2_injective (nonneg_of_finrank_lt hs) (Lp.ext ?_)
   refine (coeFn_toL2_ae_eq_toZeroAtInfty hs u).trans ?_
-  rw [h]
-  exact (coeFn_toL2_ae_eq_toZeroAtInfty hs v).symm
+  simpa [h] using (coeFn_toL2_ae_eq_toZeroAtInfty hs v).symm
 
 /-- For `F = ℂ`: if the Fourier transform of `u` is Hermitian symmetric, `𝓕u(−ξ) = conj 𝓕u(ξ)`, the
 continuous representative is real-valued. -/
@@ -92,7 +88,6 @@ theorem im_toZeroAtInfty_eq_zero_of_ae_conj (hs : (Module.finrank ℝ E : ℝ) <
     {u : BesselPotentialSpace E ℂ s 2}
     (hu : (fun ξ ↦ (fourierRep u : E → ℂ) (-ξ)) =ᵐ[volume] fun ξ ↦ conj (fourierRep u ξ))
     (x : E) : (toZeroAtInfty ℂ hs u x).im = 0 := by
-  rw [toZeroAtInfty_apply]
   exact im_fourierInv_eq_zero_of_ae_conj hu x
 
 /-- **Sobolev embedding `H^s ⊂ Cⁿ`**, `s > n + d/2`, for the continuous representative. -/
@@ -151,7 +146,6 @@ theorem fderiv_toZeroAtInfty (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1))
   refine congrArg (fun f : E → F ↦ 𝓕 f x) (funext fun ξ ↦ ?_)
   simp only [VectorFourier.fourierSMulRight_apply, inner_neg_left, hGdef]
   rw [← Complex.coe_smul, smul_smul]
-  congr 1
   rw [innerSL_apply_apply]
   simp
 
@@ -240,7 +234,6 @@ theorem continuousOn_inclusion_of_bounded (hrt : r ≤ t) (hts : t < s) {S : Set
   filter_upwards [hT.eventually_lt_const hε2, self_mem_nhdsWithin] with τ h1 hτ
   rw [dist_eq_norm]
   simp only [Pi.inv_apply] at hRε
-  refine lt_of_pow_lt_pow_left₀ 2 hε.le ?_
   have key := norm_inclusion_sq_le_interp hrt hts.le hR (w τ - w τ₀)
   simp only [map_sub] at key
   have hd : ‖w τ - w τ₀‖ ^ 2 ≤ (2 * M) ^ 2 := by

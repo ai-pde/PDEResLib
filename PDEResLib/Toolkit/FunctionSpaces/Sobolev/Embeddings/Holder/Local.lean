@@ -92,8 +92,7 @@ theorem mem_closedBall_midpoint_left (x y : E) : x ∈ closedBall (midpoint ℝ 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- The endpoints of a segment lie in the closed ball of radius `‖x - y‖` around its midpoint. -/
 theorem mem_closedBall_midpoint_right (x y : E) : y ∈ closedBall (midpoint ℝ x y) ‖x - y‖ := by
-  rw [midpoint_comm, norm_sub_rev]
-  exact mem_closedBall_midpoint_left y x
+  simpa [midpoint_comm, norm_sub_rev] using mem_closedBall_midpoint_left y x
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedSpace ℝ F] [CompleteSpace F] in
 omit [μ.IsAddHaarMeasure] in

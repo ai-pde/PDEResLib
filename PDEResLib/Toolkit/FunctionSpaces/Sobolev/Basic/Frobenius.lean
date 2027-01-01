@@ -141,7 +141,6 @@ theorem frobeniusInnerWith_eq (b : OrthonormalBasis ι ℝ E₂) (b' : Orthonorm
     (j : ℕ) (A B : ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ E₂) F₂) :
     frobeniusInnerWith b j A B = frobeniusInnerWith b' j A B := by
   unfold frobeniusInnerWith
-  symm
   simp_rw [continuousMultilinearMap_apply_eq_sum b A (fun i ↦ b' _),
     continuousMultilinearMap_apply_eq_sum b B (fun i ↦ b' _), sum_inner, inner_sum,
     real_inner_smul_left, real_inner_smul_right]
@@ -341,7 +340,7 @@ theorem toFrobenius_ofFrobenius (A : FrobeniusMultilinear E₂ F₂ j) :
 /-- If `A.ofFrobenius = B.ofFrobenius`, then `A` equals `B`. -/
 @[ext]
 theorem ext {A B : FrobeniusMultilinear E₂ F₂ j} (h : A.ofFrobenius = B.ofFrobenius) : A = B := by
-  cases A; cases B; cases h; rfl
+  cases B; cases h; rfl
 
 /-- `(0 : FrobeniusMultilinear E₂ F₂ j).ofFrobenius` vanishes. -/
 @[simp] theorem ofFrobenius_zero : (0 : FrobeniusMultilinear E₂ F₂ j).ofFrobenius = 0 := rfl
@@ -429,8 +428,7 @@ theorem toPiLpStd_apply (A : FrobeniusMultilinear E₂ F₂ j) (s : Fin j → Fi
 theorem toPiLpStd_injective : Function.Injective (toPiLpStd E₂ F₂ j) := by
   refine (injective_iff_map_eq_zero _).2 fun A hA ↦ ext ?_
   refine continuousMultilinearMap_ext_orthonormalBasis (stdOrthonormalBasis ℝ E₂) fun s ↦ ?_
-  have h := congrArg (fun G : PiLp 2 (fun _ : Fin j → Fin (finrank ℝ E₂) ↦ F₂) ↦ G s) hA
-  simpa using h
+  simpa using congrArg (fun G : PiLp 2 (fun _ : Fin j → Fin (finrank ℝ E₂) ↦ F₂) ↦ G s) hA
 
 /-- The **norm** of `FrobeniusMultilinear E₂ F₂ j`, induced by `toPiLpStd`:
 `‖A‖ = (Σ_s ‖A (b ∘ s)‖²)^{1/2}` with `b = stdOrthonormalBasis ℝ E₂`. For an inner-product space
@@ -447,7 +445,6 @@ induced by `toPiLpStd` (`NormedSpace.induced`). -/
 instance instNormedSpace {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F₂] [SMulCommClass ℝ 𝕜 F₂] :
     NormedSpace 𝕜 (FrobeniusMultilinear E₂ F₂ j) where
   norm_smul_le c A := by
-    rw [norm_def, norm_def]
     exact norm_smul_le c (toPiLpStd E₂ F₂ j A)
 
 variable (E₂ F₂ j) in
@@ -461,8 +458,7 @@ def toPiLpStdₗᵢ : FrobeniusMultilinear E₂ F₂ j →ₗᵢ[ℝ]
 theorem norm_eq_sqrt_sum_std (A : FrobeniusMultilinear E₂ F₂ j) :
     ‖A‖ = √(∑ s : Fin j → Fin (finrank ℝ E₂),
       ‖A.ofFrobenius (fun i ↦ stdOrthonormalBasis ℝ E₂ (s i))‖ ^ 2) := by
-  rw [norm_def, PiLp.norm_eq_of_L2]
-  rfl
+  simp [norm_def, PiLp.norm_eq_of_L2]
 
 /-- The squared Frobenius norm is the sum of the squared norms of the values on tuples from the
 standard orthonormal basis. -/
@@ -488,7 +484,6 @@ theorem norm_ofFrobenius_apply_le (A : FrobeniusMultilinear E₂ F₂ j) (v : Fi
         Real.sum_mul_le_sqrt_mul_sqrt _ _ _
     _ = (∏ i, ‖v i‖) * ‖A‖ := by
         rw [← norm_eq_sqrt_sum_std]
-        congr 1
         simp_rw [sq_abs, ← Finset.prod_pow]
         rw [← Fintype.prod_sum (fun i k ↦ ⟪b k, v i⟫ ^ 2)]
         simp_rw [b.sum_sq_inner_right]
@@ -735,8 +730,7 @@ theorem norm_toFrobenius_sq_of_fin_one (b : OrthonormalBasis ι ℝ E₂)
   refine Fintype.sum_congr _ _ fun s ↦ ?_
   congr 3
   funext i
-  rw [Subsingleton.elim i default]
-  rfl
+  simp [Subsingleton.elim i default]
 
 /-- For `j = 1` and scalar values, the Frobenius norm of the multilinear map associated with a
 linear form `ℓ` is the operator norm of `ℓ` (which is also the norm of its Riesz representative,

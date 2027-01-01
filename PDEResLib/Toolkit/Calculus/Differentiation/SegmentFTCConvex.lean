@@ -93,8 +93,7 @@ theorem abs_sub_le_integral_segment_opNorm {U : Set E} (hU : IsOpen U) {v : E �
     ((continuousOn_fderiv_segment_apply hU hv hseg).abs.intervalIntegrable_of_Icc zero_le_one)
     (((continuousOn_norm_fderiv_segment hU hv hseg).const_smul ‖y - x‖).intervalIntegrable_of_Icc
       zero_le_one) (fun t _ ↦ ?_)
-  rw [← Real.norm_eq_abs, mul_comm]
-  exact (fderiv ℝ v (x + t • (y - x))).le_opNorm (y - x)
+  simpa [mul_comm] using (fderiv ℝ v (x + t • (y - x))).le_opNorm (y - x)
 
 /-- **Segment estimate, lower-integral form**:
 `‖v(y) − v(x)‖ₑ ≤ ∫⁻_{(0,1]} ‖Dv(x + t(y − x)) (y − x)‖ₑ dt`. -/

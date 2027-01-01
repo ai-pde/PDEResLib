@@ -85,7 +85,6 @@ theorem abs_apply_single_zero_add_abs_apply_single_one_le
   rw [← Real.sqrt_sq (by positivity : 0 ≤ |a| + |b|), ← Real.sqrt_sq (norm_nonneg L),
     ← Real.sqrt_mul (by norm_num)]
   refine Real.sqrt_le_sqrt ?_
-  rw [h]
   nlinarith [sq_nonneg (|a| - |b|), sq_abs a, sq_abs b]
 
 /-! ### The plane -/
@@ -146,12 +145,11 @@ theorem lintegral_enorm_sq_le_mul_lintegral_fderiv_single {F : Type*} [NormedAdd
     _ ≤ ∫⁻ p : ℝ × ℝ, B p.1 * A p.2 := lintegral_mono fun p ↦ by
         rw [sq, mul_comm]; exact mul_le_mul' (hle1 p.1 p.2) (hle0 p.1 p.2)
     _ = (∫⁻ s, B s) * ∫⁻ t, A t := by
-        rw [Measure.volume_eq_prod]; exact lintegral_prod_mul hB.aemeasurable hA.aemeasurable
+        exact lintegral_prod_mul hB.aemeasurable hA.aemeasurable
     _ = (∫⁻ p, g 1 p) * ∫⁻ p, g 0 p := by
         rw [Measure.volume_eq_prod, lintegral_prod _ (hgm 1).aemeasurable,
           lintegral_prod_symm _ (hgm 0).aemeasurable]
     _ = _ := by
-        simp only [g]
         rw [hT.lintegral_comp_emb T.measurableEmbedding (fun x ↦ ‖fderiv ℝ u x (e 1)‖ₑ),
           hT.lintegral_comp_emb T.measurableEmbedding (fun x ↦ ‖fderiv ℝ u x (e 0)‖ₑ),
           mul_comm]
@@ -205,8 +203,6 @@ theorem integral_sq_le_sq_integral_norm_fderiv_div_two (hu : ContDiff ℝ 1 u)
   set I₀ := ∫ x, |fderiv ℝ u x (EuclideanSpace.single 0 1)|
   set I₁ := ∫ x, |fderiv ℝ u x (EuclideanSpace.single 1 1)|
   set D := ∫ x, ‖fderiv ℝ u x‖
-  have h0 : 0 ≤ I₀ := integral_nonneg fun x ↦ abs_nonneg _
-  have h1 : 0 ≤ I₁ := integral_nonneg fun x ↦ abs_nonneg _
   have hsum : I₀ + I₁ ≤ √2 * D := by
     rw [← integral_add (integrable_abs_fderiv_apply hu huc _)
       (integrable_abs_fderiv_apply hu huc _), ← integral_const_mul]
@@ -236,8 +232,7 @@ theorem integral_abs_fderiv_apply_single_le_integral_norm_fderiv (hu : ContDiff 
     (huc : HasCompactSupport u) (i : Fin 2) :
     ∫ x, |fderiv ℝ u x (EuclideanSpace.single i 1)| ≤ ∫ x, ‖fderiv ℝ u x‖ :=
   integral_mono (integrable_abs_fderiv_apply hu huc _) (integrable_norm_fderiv hu huc) fun x ↦ by
-    rw [← Real.norm_eq_abs]
-    exact ((fderiv ℝ u x).le_opNorm _).trans (by simp)
+    simpa using ((fderiv ℝ u x).le_opNorm _).trans (by simp)
 
 /-- **GNS in the plane with constant `1`, squared form**: `∫ |u|² ≤ (∫ |Du|)²`. -/
 theorem integral_sq_le_sq_integral_norm_fderiv (hu : ContDiff ℝ 1 u)

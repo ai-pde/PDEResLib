@@ -57,11 +57,8 @@ theorem exists_exponent_gt_of_one_le {P n : ℝ} (hP : 1 ≤ P) (hn : 1 ≤ n) :
   have ht : 0 < t := mul_pos hP1 (by linarith)
   refine ⟨1 / t, ?_, ?_⟩
   · rw [lt_one_div hP0 ht]
-    simp only [t]
     nlinarith
-  · rw [one_div_one_div]
-    have e : 1 / P - t = 1 / P * (1 / (2 * n)) := by simp only [t]; ring
-    have h1 : 1 / P ≤ 1 := by rw [div_le_one hP0]; exact hP
+  · have h1 : 1 / P ≤ 1 := by rw [div_le_one hP0]; exact hP
     have h2 : 1 / P * (1 / (2 * n)) < 1 / n := by
       calc 1 / P * (1 / (2 * n)) ≤ 1 * (1 / (2 * n)) :=
             mul_le_mul_of_nonneg_right h1 hn2'.le

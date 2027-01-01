@@ -141,9 +141,7 @@ theorem isSymbolZero_bessel_neg {t : ℝ} (ht : 0 ≤ t) (N : ℕ) :
   rw [hfun, iteratedFDeriv_const_smul_apply
     ((contDiff_rpowSymbol (-t) hε0).contDiffAt.of_le (by exact_mod_cast le_top)), norm_smul,
     Real.norm_eq_abs]
-  calc |R ^ (-t)| * ‖iteratedFDeriv ℝ j (rpowSymbol (-t) (R ^ 2)⁻¹) η‖ ≤ 1 * B :=
-        mul_le_mul hc (hB j hj _ hε0 hε1 η hη) (norm_nonneg _) zero_le_one
-    _ = B := one_mul B
+  exact (mul_le_of_le_one_left (norm_nonneg _) hc).trans (hB j hj _ hε0 hε1 η hη)
 
 /-! ### (b) The derivative symbol over the Bessel weight -/
 
@@ -178,14 +176,10 @@ theorem isSymbolZero_inner_mul_bessel (v : V) (N : ℕ) :
   have hfun : (fun η : V ↦ ((⟪R • η, v⟫ * (1 + ‖R • η‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)) =
       fun η ↦ lin η * rpowSymbol (V := V) (-1) (R ^ 2)⁻¹ η := by
     funext η
-    have hrr : R * R ^ (-1 : ℝ) = 1 := by
-      rw [Real.rpow_neg_one, mul_inv_cancel₀ hR0.ne']
     have hreal : ⟪R • η, v⟫ * (1 + ‖R • η‖ ^ 2) ^ (-1 / 2 : ℝ) =
         ⟪η, v⟫ * ((R ^ 2)⁻¹ + ‖η‖ ^ 2) ^ (-1 / 2 : ℝ) := by
-      rw [real_inner_smul_left, one_add_norm_smul_sq_rpow _ hR0]
-      calc R * ⟪η, v⟫ * (R ^ (-1 : ℝ) * ((R ^ 2)⁻¹ + ‖η‖ ^ 2) ^ (-1 / 2 : ℝ))
-          = (R * R ^ (-1 : ℝ)) * (⟪η, v⟫ * ((R ^ 2)⁻¹ + ‖η‖ ^ 2) ^ (-1 / 2 : ℝ)) := by ring
-        _ = _ := by rw [hrr, one_mul]
+      rw [real_inner_smul_left, one_add_norm_smul_sq_rpow _ hR0, Real.rpow_neg_one,
+        mul_mul_mul_comm, mul_inv_cancel₀ hR0.ne', one_mul]
     simp only [hlin, rpowSymbol]
     rw [hreal, Complex.ofReal_mul]
   change ‖iteratedFDeriv ℝ j

@@ -52,9 +52,7 @@ variable {E₂ : Type*} [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂] [
 theorem norm_toFrobenius_linearIsometry_comp (L : F₁ →ₗᵢ[ℝ] F₂)
     (A : ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ E₂) F₁) :
     ‖toFrobenius (L.toContinuousLinearMap.compContinuousMultilinearMap A)‖ =
-      ‖toFrobenius A‖ := by
-  rw [norm_eq_sqrt_sum_std, norm_eq_sqrt_sum_std]
-  simp
+      ‖toFrobenius A‖ := by simp [norm_eq_sqrt_sum_std, norm_eq_sqrt_sum_std]
 
 end PDEResLib.FrobeniusMultilinear
 
@@ -82,8 +80,7 @@ private theorem norm_compContinuousMultilinearMap_sub {j : ℕ} (L : F →ₗᵢ
         L.toContinuousLinearMap.compContinuousMultilinearMap (A - B) := by
     ext m
     simp
-  rw [e]
-  exact L.norm_compContinuousMultilinearMap _
+  simpa [e] using L.norm_compContinuousMultilinearMap _
 
 omit [FiniteDimensional ℝ E] in
 /-- `L ∘ f ∈ W^{k,p}` for `f ∈ W^{k,p}` and a linear isometry `L` of the values. -/
@@ -225,22 +222,10 @@ variable (μ Ω p s) in
 linear isometry `W^{s,p}(Ω; F) →ₗᵢ[ℝ] W^{s,p}(Ω; G)`. -/
 def compLinearIsometry (L : F →ₗᵢ[ℝ] G) : WspSpace μ Ω p s F →ₗᵢ[ℝ] WspSpace μ Ω p s G where
   toFun u := ofMemWsp (u.memWsp.linearIsometry_comp L)
-  map_add' u v := by
-    refine ext (Lp.ext ((EventuallyEq.trans ?_ (Lp.coeFn_add _ _).symm)))
-    filter_upwards [coeFn_ofMemWsp ((u + v).memWsp.linearIsometry_comp L),
-      coeFn_ofMemWsp (u.memWsp.linearIsometry_comp L),
-      coeFn_ofMemWsp (v.memWsp.linearIsometry_comp L), Lp.coeFn_add u.toLp v.toLp]
-      with x h1 h2 h3 h4
-    refine h1.trans ((congrArg L h4).trans ?_)
-    rw [Pi.add_apply, map_add]
-    exact congrArg₂ (· + ·) h2.symm h3.symm
-  map_smul' c u := by
-    refine ext (Lp.ext ((EventuallyEq.trans ?_ (Lp.coeFn_smul _ _).symm)))
-    filter_upwards [coeFn_ofMemWsp ((c • u).memWsp.linearIsometry_comp L),
-      coeFn_ofMemWsp (u.memWsp.linearIsometry_comp L), Lp.coeFn_smul c u.toLp] with x h1 h2 h3
-    refine h1.trans ((congrArg L h3).trans ?_)
-    rw [Pi.smul_apply, map_smul]
-    exact congrArg (c • ·) h2.symm
+  map_add' u v := ofMemWsp_eq_add _ _ _ ((Lp.coeFn_add u.toLp v.toLp).mono fun _ hx ↦
+    (congrArg L hx).trans (map_add L _ _))
+  map_smul' c u := ofMemWsp_eq_smul _ _ ((Lp.coeFn_smul c u.toLp).mono fun _ hx ↦
+    (congrArg L hx).trans (map_smul L _ _))
   norm_map' u := norm_eq_of_ae_eq_comp L u (ofMemWsp (u.memWsp.linearIsometry_comp L))
     (coeFn_ofMemWsp (u.memWsp.linearIsometry_comp L))
 

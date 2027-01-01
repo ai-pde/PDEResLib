@@ -63,34 +63,20 @@ theorem norm_le_gronwallBound_of_norm_deriv_le_Icc {f f' : ℝ → E} {ε δ K �
     have hg : ∀ s ∈ Icc (-ε) ε,
         HasDerivWithinAt (fun s ↦ f (-s)) ((-1 : ℝ) • f' (-s)) (Icc (-ε) ε) s := fun s hs ↦
       HasDerivWithinAt.scomp s (hf (-s) (hneg hs)) (hasDerivWithinAt_neg s _) hneg
-    have h0' : ‖(fun s ↦ f (-s)) 0‖ ≤ δ := by simpa using h0
-    have bound' : ∀ s ∈ Icc (-ε) ε, ‖(-1 : ℝ) • f' (-s)‖ ≤ K * ‖(fun s ↦ f (-s)) s‖ + η := by
-      intro s hs
-      simpa using bound (-s) (hneg hs)
-    have := norm_le_gronwallBound_of_norm_deriv_le_Icc_nonneg hg h0' bound' (-t)
-      ⟨by linarith, by linarith [ht.1]⟩
-    simpa using this
+    simpa using norm_le_gronwallBound_of_norm_deriv_le_Icc_nonneg hg (by simpa using h0)
+      (fun s hs ↦ by simpa using bound (-s) (hneg hs)) (-t) ⟨by linarith, by linarith [ht.1]⟩
 
 /-- Two-sided Grönwall on `[-ε, ε]` with the explicit bound `(δ + η / K) * exp (K * ε)`. -/
 theorem norm_le_of_norm_deriv_le_Icc {f f' : ℝ → E} {ε δ K η : ℝ} (hK : 0 < K) (hη : 0 ≤ η)
     (hf : ∀ t ∈ Icc (-ε) ε, HasDerivWithinAt f (f' t) (Icc (-ε) ε) t)
     (h0 : ‖f 0‖ ≤ δ) (bound : ∀ t ∈ Icc (-ε) ε, ‖f' t‖ ≤ K * ‖f t‖ + η) :
     ∀ t ∈ Icc (-ε) ε, ‖f t‖ ≤ (δ + η / K) * exp (K * ε) := by
-  intro t ht
-  have h1 := norm_le_gronwallBound_of_norm_deriv_le_Icc hf h0 bound t ht
-  refine h1.trans ?_
+  refine fun t ht ↦ (norm_le_gronwallBound_of_norm_deriv_le_Icc hf h0 bound t ht).trans ?_
   rw [gronwallBound_of_K_ne_0 hK.ne']
   have hδ : 0 ≤ δ := (norm_nonneg _).trans h0
-  have habs : |t| ≤ ε := abs_le.mpr ⟨ht.1, ht.2⟩
   have hexp : exp (K * |t|) ≤ exp (K * ε) :=
-    exp_le_exp.mpr (mul_le_mul_of_nonneg_left habs hK.le)
-  have hηK : 0 ≤ η / K := div_nonneg hη hK.le
-  have hpos := exp_pos (K * |t|)
-  calc δ * exp (K * |t|) + η / K * (exp (K * |t|) - 1)
-      ≤ δ * exp (K * ε) + η / K * exp (K * ε) :=
-        add_le_add (mul_le_mul_of_nonneg_left hexp hδ)
-          (mul_le_mul_of_nonneg_left (by linarith) hηK)
-    _ = (δ + η / K) * exp (K * ε) := by ring
+    exp_le_exp.mpr (mul_le_mul_of_nonneg_left (abs_le.mpr ⟨ht.1, ht.2⟩) hK.le)
+  nlinarith [div_nonneg hη hK.le]
 
 /-! ### The flow and the variational equation -/
 
@@ -138,17 +124,15 @@ private theorem exists_hasDerivWithinAt_comp [CompleteSpace E] {A : ℝ → E �
       ∀ t ∈ Icc (-ε) ε, HasDerivWithinAt Y ((A t).comp (Y t)) (Icc (-ε) ε) t := by
   have hε' : -ε ≤ ε := by linarith
   set B : ℝ → E →L[ℝ] E := IccExtend hε' ((Icc (-ε) ε).domRestrict A)
-  have hB : Continuous B := hA.domRestrict.Icc_extend'
   have hBC (t) : ‖B t‖ ≤ C := hC _ (projIcc (-ε) ε hε' t).2
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hBC 0)
   obtain ⟨Y, hY0, hY⟩ := ODEContinuation.exists_forall_hasDerivAt_of_linear_growth
-    (F := fun t Z ↦ (B t).comp Z) (fun Z ↦ hB.clm_comp continuous_const)
+    (F := fun t Z ↦ (B t).comp Z) (fun Z ↦ hA.domRestrict.Icc_extend'.clm_comp continuous_const)
     (fun _ _ ↦ ⟨C.toNNReal, fun t _ ↦ LipschitzOnWith.of_dist_le_mul fun Z _ W _ ↦ by
       rw [Real.coe_toNNReal C hC0, dist_eq_norm, dist_eq_norm, ← ContinuousLinearMap.comp_sub]
       exact (ContinuousLinearMap.opNorm_comp_le _ _).trans (by gcongr; exact hBC t)⟩)
     (fun _ ↦ ⟨0, C, le_rfl, hC0, fun t _ Z ↦ by
-      rw [zero_add]
-      exact (ContinuousLinearMap.opNorm_comp_le _ _).trans (by gcongr; exact hBC t)⟩)
+      simpa using (ContinuousLinearMap.opNorm_comp_le _ _).trans (by gcongr; exact hBC t)⟩)
     0 (ContinuousLinearMap.id ℝ E)
   refine ⟨Y, hY0, fun t ht ↦ ?_⟩
   have h := (hY t).hasDerivWithinAt (s := Icc (-ε) ε)
@@ -157,8 +141,6 @@ private theorem exists_hasDerivWithinAt_comp [CompleteSpace E] {A : ℝ → E �
 /-- **Construction of the local flow and of the variational solution** (Picard–Lindelöf). -/
 theorem exists_flowSetup {F : E → E} (hF : ContDiff ℝ 1 F) (x₀ : E) :
     ∃ (C M ε : ℝ) (α : E → ℝ → E) (Y : E → ℝ → E →L[ℝ] E), FlowSetup F x₀ C M ε α Y := by
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
-  have : ProperSpace E := FiniteDimensional.proper ℝ E
   have hDc : Continuous (fderiv ℝ F) := hF.continuous_fderiv one_ne_zero
   obtain ⟨M, hMF⟩ := (isCompact_closedBall x₀ 2).exists_bound_of_continuousOn
     hF.continuous.continuousOn
@@ -217,10 +199,8 @@ theorem exists_forall_norm_fderiv_sub_lt [FiniteDimensional ℝ E] (S : FlowSetu
     {η : ℝ} (hη : 0 < η) :
     ∃ θ > 0, ∀ p ∈ closedBall x₀ 2, ∀ q ∈ closedBall x₀ 2, dist p q < θ →
       ‖fderiv ℝ F p - fderiv ℝ F q‖ < η := by
-  have : ProperSpace E := FiniteDimensional.proper ℝ E
-  have hc : ContinuousOn (fderiv ℝ F) (closedBall x₀ 2) :=
-    (S.contDiff.continuous_fderiv one_ne_zero).continuousOn
-  have hu := (isCompact_closedBall x₀ 2).uniformContinuousOn_of_continuous hc
+  have hu := (isCompact_closedBall x₀ 2).uniformContinuousOn_of_continuous
+    ((S.contDiff.continuous_fderiv one_ne_zero).continuousOn)
   rw [Metric.uniformContinuousOn_iff] at hu
   obtain ⟨θ, hθ, h⟩ := hu η hη
   exact ⟨θ, hθ, fun p hp q hq hpq ↦ by rw [← dist_eq_norm]; exact h p hp q hq hpq⟩
@@ -229,16 +209,12 @@ theorem exists_forall_norm_fderiv_sub_lt [FiniteDimensional ℝ E] (S : FlowSetu
 theorem norm_flow_sub_flow_le (S : FlowSetup F x₀ C M ε α Y) {x y : E}
     (hx : x ∈ closedBall x₀ 1) (hy : y ∈ closedBall x₀ 1) {t : ℝ} (ht : t ∈ Icc (-ε) ε) :
     ‖α x t - α y t‖ ≤ ‖x - y‖ * exp (C * ε) := by
-  have hf : ∀ s ∈ Icc (-ε) ε,
-      HasDerivWithinAt (fun s ↦ α x s - α y s) (F (α x s) - F (α y s)) (Icc (-ε) ε) s :=
-    fun s hs ↦ (S.deriv x hx s hs).sub (S.deriv y hy s hs)
   have h0 : ‖α x 0 - α y 0‖ ≤ ‖x - y‖ := by rw [S.init x hx, S.init y hy]
   have bound : ∀ s ∈ Icc (-ε) ε, ‖F (α x s) - F (α y s)‖ ≤ C * ‖α x s - α y s‖ + 0 := by
     intro s hs
-    rw [add_zero]
-    exact S.norm_F_sub_le (S.mem x hx s hs) (S.mem y hy s hs)
-  have := norm_le_of_norm_deriv_le_Icc S.C_pos le_rfl hf h0 bound t ht
-  simpa using this
+    simpa using S.norm_F_sub_le (S.mem x hx s hs) (S.mem y hy s hs)
+  simpa using norm_le_of_norm_deriv_le_Icc S.C_pos le_rfl (fun s hs ↦
+    (S.deriv x hx s hs).sub (S.deriv y hy s hs)) h0 bound t ht
 
 /-- The flow is `M`-Lipschitz in time. -/
 theorem norm_flow_sub_flow_le_time (S : FlowSetup F x₀ C M ε α Y) {x : E}
@@ -256,11 +232,8 @@ theorem norm_Y_le (S : FlowSetup F x₀ C M ε α Y) {x : E} (hx : x ∈ closedB
     rw [add_zero]
     exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
       (mul_le_mul_of_nonneg_right (S.normDF _ (S.mem x hx s hs)) (norm_nonneg _))
-  have h0 : ‖Y x 0‖ ≤ 1 := by
-    rw [S.Yinit x hx]
-    exact ContinuousLinearMap.norm_id_le
-  have := norm_le_of_norm_deriv_le_Icc S.C_pos le_rfl (S.Yderiv x hx) h0 bound t ht
-  simpa using this
+  have h0 : ‖Y x 0‖ ≤ 1 := by simpa [S.Yinit x hx] using ContinuousLinearMap.norm_id_le
+  simpa using norm_le_of_norm_deriv_le_Icc S.C_pos le_rfl (S.Yderiv x hx) h0 bound t ht
 
 /-- The variational solution is Lipschitz in time. -/
 theorem norm_Y_sub_Y_le_time (S : FlowSetup F x₀ C M ε α Y) {x : E} (hx : x ∈ closedBall x₀ 1)
@@ -334,8 +307,7 @@ theorem exists_forall_norm_Y_sub_Y_le [FiniteDimensional ℝ E] (S : FlowSetup F
   obtain ⟨θ, hθ, hθ'⟩ := S.exists_forall_norm_fderiv_sub_lt hη0
   refine ⟨θ / N, by positivity, fun y hy hyx t ht ↦ ?_⟩
   have hA : ∀ s ∈ Icc (-ε) ε, ‖fderiv ℝ F (α y s) - fderiv ℝ F (α x s)‖ ≤ η := by
-    intro s hs
-    refine (hθ' _ (S.mem y hy s hs) _ (S.mem x hx s hs) ?_).le
+    refine fun s hs ↦ (hθ' _ (S.mem y hy s hs) _ (S.mem x hx s hs) ?_).le
     rw [dist_eq_norm]
     calc ‖α y s - α x s‖ ≤ ‖y - x‖ * N := S.norm_flow_sub_flow_le hy hx hs
       _ < θ / N * N := by gcongr
@@ -348,9 +320,7 @@ theorem exists_forall_norm_Y_sub_Y_le [FiniteDimensional ℝ E] (S : FlowSetup F
       (by rw [hη]; field_simp; ring)
   rw [show (fderiv ℝ F (α y s)).comp (Y y s) - (fderiv ℝ F (α x s)).comp (Y x s) =
       (fderiv ℝ F (α x s)).comp (Y y s - Y x s) +
-        (fderiv ℝ F (α y s) - fderiv ℝ F (α x s)).comp (Y y s) by
-    simp only [ContinuousLinearMap.comp_sub, ContinuousLinearMap.sub_comp]
-    abel]
+        (fderiv ℝ F (α y s) - fderiv ℝ F (α x s)).comp (Y y s) by simp]
   refine norm_add_le_of_le ((ContinuousLinearMap.opNorm_comp_le _ _).trans ?_)
     ((ContinuousLinearMap.opNorm_comp_le _ _).trans ?_)
   · gcongr
@@ -426,22 +396,13 @@ theorem contDiffOn_flow [FiniteDimensional ℝ E] (S : FlowSetup F x₀ C M ε �
     fun p hp ↦ S.hasFDerivAt_flow hp.1 hp.2
   have hcont : ContinuousOn (fun p : E × ℝ ↦ α p.1 p.2) (ball x₀ 1 ×ˢ Ioo (-ε) ε) :=
     fun p hp ↦ (hd p hp).continuousAt.continuousWithinAt
-  have hYc : ContinuousOn (fun p : E × ℝ ↦ Y p.1 p.2) (ball x₀ 1 ×ˢ Ioo (-ε) ε) :=
-    S.continuousOn_Y.mono hsub
-  have hLc : ContinuousOn (jointDeriv F α Y) (ball x₀ 1 ×ˢ Ioo (-ε) ε) := by
-    unfold jointDeriv
-    refine (hYc.clm_comp continuousOn_const).add ?_
-    have : ContinuousOn (fun p : E × ℝ ↦ StrongDual.smulRightL ℝ (E × ℝ) E
-        (ContinuousLinearMap.snd ℝ E ℝ) (F (α p.1 p.2))) (ball x₀ 1 ×ˢ Ioo (-ε) ε) :=
-      (StrongDual.smulRightL ℝ (E × ℝ) E
-        (ContinuousLinearMap.snd ℝ E ℝ)).continuous.comp_continuousOn
-        (S.contDiff.continuous.comp_continuousOn hcont)
-    exact this
+  have hLc : ContinuousOn (jointDeriv F α Y) (ball x₀ 1 ×ˢ Ioo (-ε) ε) :=
+    ((S.continuousOn_Y.mono hsub).clm_comp continuousOn_const).add
+      ((StrongDual.smulRightL ℝ (E × ℝ) E (.snd ℝ E ℝ)).continuous.comp_continuousOn
+        (S.contDiff.continuous.comp_continuousOn hcont))
   rw [show (1 : WithTop ℕ∞) = 0 + 1 from (zero_add _).symm, contDiffOn_succ_iff_fderiv_of_isOpen hU]
-  refine ⟨fun p hp ↦ (hd p hp).differentiableAt.differentiableWithinAt,
-    fun h ↦ absurd h (by simp), ?_⟩
-  rw [contDiffOn_zero]
-  exact hLc.congr fun p hp ↦ (hd p hp).fderiv
+  exact ⟨fun p hp ↦ (hd p hp).differentiableAt.differentiableWithinAt, fun h ↦ absurd h (by simp),
+    by simpa using hLc.congr fun p hp ↦ (hd p hp).fderiv⟩
 
 end FlowSetup
 

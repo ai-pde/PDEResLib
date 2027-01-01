@@ -62,10 +62,7 @@ theorem iteratedFDeriv_apply_harmonic {O : Set E} (hO : IsOpen O) {u : E → ℝ
         (fun x ↦ fderiv ℝ (fun y ↦ iteratedFDeriv ℝ k u y (Fin.tail w)) x (w 0)) O :=
       (hsm'.fderiv_of_isOpen hO (by exact_mod_cast le_top)).clm_apply contDiffOn_const
     refine ⟨hd.congr heq, fun x hx ↦ ?_⟩
-    have hev : (fun x ↦ iteratedFDeriv ℝ (k + 1) u x w)
-        =ᶠ[𝓝 x] fun x ↦ fderiv ℝ (fun y ↦ iteratedFDeriv ℝ k u y (Fin.tail w)) x (w 0) := by
-      filter_upwards [hO.mem_nhds hx] with y hy using heq y hy
-    rw [(laplacian_congr_nhds hev).eq_of_nhds]
+    rw [(laplacian_congr_nhds (EqOn.eventuallyEq_of_mem heq (hO.mem_nhds hx))).eq_of_nhds]
     exact laplacian_fderiv_eq_zero hO (hsm'.of_le (WithTop.coe_le_coe.mpr le_top)) hh (w 0) x hx
 
 /-- **One step of the Cauchy estimates**: if `u` is harmonic on `O ⊇ B̄(a, δ)` and `‖D^k u‖ ≤ N`
@@ -89,8 +86,7 @@ theorem norm_iteratedFDeriv_succ_le {O : Set E} (hO : IsOpen O) {u : E → ℝ}
   have hM : ∀ y ∈ closedBall a δ,
       |iteratedFDeriv ℝ k u y (Fin.tail w)| ≤ N * ∏ i : Fin k, ‖Fin.tail w i‖ := by
     intro y hy
-    rw [← Real.norm_eq_abs]
-    exact ContinuousMultilinearMap.le_of_opNorm_le (hN y hy) _
+    simpa using ContinuousMultilinearMap.le_of_opNorm_le (hN y hy) _
   have hbound := fderiv_apply_bound_sup hO hδ hball
     (hsm.of_le (WithTop.coe_le_coe.mpr le_top)) hh hM (w 0)
   rw [hrepr, Real.norm_eq_abs]
@@ -128,28 +124,22 @@ theorem norm_iteratedFDeriv_le_factorial {O : Set E} (hO : IsOpen O) {u : E → 
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM a (mem_closedBall_self hL.le))
   rcases Nat.eq_zero_or_pos k with hk | hk
   · subst hk
-    simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, one_mul, norm_iteratedFDeriv_zero,
-      Real.norm_eq_abs]
-    exact hM a (mem_closedBall_self hL.le)
+    simpa using hM a (mem_closedBall_self hL.le)
   have hkpos : (0 : ℝ) < k := by exact_mod_cast hk
   have hδpos : 0 < L / (2 * k) := by positivity
   have hkδ : (k : ℝ) * (L / (2 * k)) = L / 2 := by field_simp
   have hsub : closedBall a (k * (L / (2 * k))) ⊆ closedBall a L :=
-    closedBall_subset_closedBall (by rw [hkδ]; linarith)
+    closedBall_subset_closedBall (by linarith)
   have h1 := norm_iteratedFDeriv_le_pow hO hu hharm k a hδpos (hsub.trans hball)
     fun y hy ↦ hM y (hsub hy)
   have hkk : (k : ℝ) ^ k ≤ Real.exp 1 ^ k * k ! := by
-    have := Real.pow_div_factorial_le_exp (k : ℝ) hkpos.le k
-    rw [div_le_iff₀ (by positivity : (0 : ℝ) < k !)] at this
-    rwa [← Real.exp_natCast_mul, mul_one]
+    simpa [div_le_iff₀ (by positivity : (0 : ℝ) < k !), mul_one] using
+      Real.pow_div_factorial_le_exp (k : ℝ) hkpos.le k
   have hδeq : (finrank ℝ E : ℝ) / (L / (2 * k)) = (2 * finrank ℝ E / L) * k := by field_simp
   calc ‖iteratedFDeriv ℝ k u a‖ ≤ (finrank ℝ E / (L / (2 * k))) ^ k * M := h1
     _ = (2 * finrank ℝ E / L) ^ k * (k : ℝ) ^ k * M := by rw [hδeq, mul_pow]
     _ ≤ (2 * finrank ℝ E / L) ^ k * (Real.exp 1 ^ k * k !) * M := by gcongr
-    _ = (2 * Real.exp 1 * finrank ℝ E / L) ^ k * k ! * M := by
-        rw [show 2 * Real.exp 1 * (finrank ℝ E : ℝ) / L = Real.exp 1 * (2 * finrank ℝ E / L) by
-          ring, mul_pow]
-        ring
+    _ = (2 * Real.exp 1 * finrank ℝ E / L) ^ k * k ! * M := by ring
 
 /-- **Harmonic functions are real analytic**: a `C²` function with `Δu = 0` on the open set `O`
 is real analytic at every point of `O` (factorial Cauchy estimates on `B(x₀, R/2)` with
@@ -173,7 +163,7 @@ theorem analyticAt_of_harmonic {O : Set E} (hO : IsOpen O) {u : E → ℝ} (hu :
   calc ‖iteratedFDeriv ℝ k u x‖
       ≤ (2 * Real.exp 1 * finrank ℝ E / (R / 2)) ^ k * k ! * M :=
         norm_iteratedFDeriv_le_factorial hO hu hharm hR2 (hsub.trans hball)
-          (fun y hy ↦ by rw [← Real.norm_eq_abs]; exact hM y (hsub hy)) k
+          (fun y hy ↦ by exact hM y (hsub hy)) k
     _ ≤ (2 * Real.exp 1 * (finrank ℝ E + 1) / (R / 2)) ^ k * k ! * M := by
         gcongr; linarith
     _ = M * (2 * Real.exp 1 * (finrank ℝ E + 1) / (R / 2)) ^ k * k ! := by ring

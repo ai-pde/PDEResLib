@@ -93,8 +93,7 @@ theorem rpow_mul_measure_lt_enorm_le_of_forall_finiteCone_subset {F : Type*}
         exact mul_le_mul' le_rfl (measure_mono_ae hsub)
     _ ≤ Λ ^ Q * (ENNReal.ofReal (finrank ℝ E / 1) * μ (ball (0 : E) 1) *
           (2 * eLpNorm (weakFDeriv μ U f) 1 (μ.restrict U)) ^ Q) := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ hQ0, mul_assoc]
-        exact mul_le_mul' le_rfl hweak
+        simpa [ENNReal.mul_rpow_of_nonneg _ _ hQ0, mul_assoc] using mul_le_mul' le_rfl hweak
     _ = _ := by rw [ENNReal.mul_rpow_of_nonneg _ _ hQ0]; ring
 
 /-- The weak-type estimate applied to the dyadic slice `v = min (|g| - a)⁺ a` at a level `a > 0`

@@ -199,8 +199,7 @@ theorem norm_continuousRep_sq_sub_eq (hab : a < b)
     (h : G.MemW a b p q u w) {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
     ‖G.continuousRep a b u t‖ ^ 2 - ‖G.continuousRep a b u s‖ ^ 2 =
       ∫ τ in s..t, 2 * w τ (u τ) := by
-  rw [intervalIntegral.integral_const_mul, h.norm_continuousRep_sq_eq hab hs ht]
-  ring
+  simp [intervalIntegral.integral_const_mul, h.norm_continuousRep_sq_eq hab hs ht]
 
 /-- **`‖ũ‖²` is absolutely continuous** on `[a, b]`, `ũ = G.continuousRep a b u`. -/
 theorem absolutelyContinuousOnInterval_norm_sq (hab : a < b) (h : G.MemW a b p q u w) :

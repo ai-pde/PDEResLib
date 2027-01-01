@@ -154,14 +154,12 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   have hp1 : (1 : ℝ) < p := by exact_mod_cast hp
   have hpn' : (p : ℝ) < finrank ℝ E := by exact_mod_cast hpn
   have hn : 0 < finrank ℝ E := by exact_mod_cast (zero_lt_one.trans hp).trans hpn
-  have hnR : (0 : ℝ) < finrank ℝ E := by exact_mod_cast hn
   have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
   obtain ⟨Cw, hCw, hw⟩ := exists_rpow_mul_measure_le_lintegral_rpow_mul μ hp1 hpn'
   rw [coe_sobolevConjugate hpn.le]
   set Q : ℝ := (finrank ℝ E : ℝ) * p / (finrank ℝ E - p)
   have hQ0 : 0 < Q := div_pos (by positivity) (by linarith)
   set D' := max D 1
-  have hD' : 0 < D' := one_pos.trans_le (le_max_right _ _)
   set c := m⁻¹ * ENNReal.ofReal (D' ^ finrank ℝ E / finrank ℝ E)
   have hct : c ≠ ∞ := ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hm) ENNReal.ofReal_ne_top
   refine ⟨c ^ Q * Cw, ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hQ0.le hct) hCw,
@@ -197,7 +195,6 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
     filter_upwards [hf.ae_enorm_le_of_convex hp.le hn hΩc (D := D') (fun x hx y hy ↦
       (dist_eq_norm x y).symm.trans_le ((hΩD x hx y hy).trans (le_max_left _ _))) hΩ0 hΩt]
       with x hx ⟨hxΩ, hlt⟩
-    change c⁻¹ * l ≤ _
     rw [ENNReal.inv_mul_le_iff hc0 hct]
     refine ((ENNReal.add_le_add_iff_left fun h ↦ ?_).1 (hlt.le.trans (hx hxΩ))).trans ?_
     · rw [h, top_add] at hlt
@@ -309,8 +306,7 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex_of_isBounded {Ω : Opens E}
           eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)) := by
   rcases eq_or_ne (μ Ω) 0 with hΩ0 | hΩ0
   · refine ⟨0, ENNReal.zero_ne_top, fun f _ ↦ ?_⟩
-    rw [Measure.restrict_eq_zero.2 hΩ0]
-    simp
+    simp [Measure.restrict_eq_zero.2 hΩ0]
   obtain ⟨D, hD⟩ := isBounded_iff.1 hΩb
   obtain ⟨C, hC, h⟩ := exists_eLpNorm_sobolevConjugate_le_of_convex (μ := μ) (F := F) hp hpn D hΩ0
   exact ⟨C, hC, h Ω hΩc (fun x hx y hy ↦ hD hx hy) le_rfl⟩

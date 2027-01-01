@@ -185,11 +185,9 @@ theorem tendsto_eLpNorm_zero_of_exponent_le {α G ι : Type*} [MeasurableSpace �
     Tendsto (fun i ↦ eLpNorm (f i) q ν) l (𝓝 0) := by
   rcases eq_or_ne (ν Set.univ) 0 with hν | hν
   · simpa [Measure.measure_univ_eq_zero.1 hν] using tendsto_const_nhds
-  have h := ENNReal.Tendsto.mul_const hlim (.inr (ENNReal.rpow_ne_top_of_ne_zero
-    (y := 1 / q.toReal - 1 / p.toReal) hν (measure_ne_top _ _)))
-  rw [zero_mul] at h
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le)
-    fun i ↦ eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp (hf i)
+  exact tendsto_zero_of_le_const_mul (ENNReal.rpow_ne_top_of_ne_zero hν (measure_ne_top _ _)) hlim
+    (.of_forall fun i ↦ (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp (hf i)).trans_eq
+      (mul_comm _ _))
 
 /-- Convergence to `0` in `Lᵖ(S)`, `1 ≤ p`, implies convergence to `0` in `L¹(K)` for every
 `K ⊆ S` of finite measure. -/
@@ -201,8 +199,7 @@ theorem tendsto_setLIntegral_enorm_of_tendsto_eLpNorm {α G ι : Type*} [Measura
   have : IsFiniteMeasure (ν.restrict K) := ⟨by simpa using hK.lt_top⟩
   have hle : ν.restrict K ≤ ν.restrict S := Measure.restrict_mono hKS le_rfl
   have h' : Tendsto (fun i ↦ eLpNorm (u i) p (ν.restrict K)) l (𝓝 0) :=
-    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le)
-      fun i ↦ eLpNorm_mono_measure _ hle
+    tendsto_nhds_bot_mono' h fun i ↦ eLpNorm_mono_measure _ hle
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (tendsto_eLpNorm_zero_of_exponent_le (fun i ↦ (hu i).mono_measure hle) hp h')
     (fun _ ↦ zero_le) fun _ ↦ lintegral_eNorm_le_eLpNorm_one
@@ -329,8 +326,7 @@ theorem _root_.PiLp.norm_le_norm_of_forall_norm_le {p : ℝ≥0∞} [Fact (1 ≤
     {β γ : ι → Type*} [∀ i, SeminormedAddCommGroup (β i)] [∀ i, SeminormedAddCommGroup (γ i)]
     {f : PiLp p β} {g : PiLp p γ} (h : ∀ i, ‖f i‖ ≤ ‖g i‖) : ‖f‖ ≤ ‖g‖ := by
   rcases eq_or_ne p ∞ with rfl | hp
-  · rw [PiLp.norm_eq_ciSup]
-    exact Real.iSup_le (fun i ↦ (h i).trans (PiLp.norm_apply_le g i)) (norm_nonneg _)
+  · exact Real.iSup_le (fun i ↦ (h i).trans (PiLp.norm_apply_le g i)) (norm_nonneg _)
   · have hp0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp
     rw [PiLp.norm_eq_sum hp0, PiLp.norm_eq_sum hp0]
     exact Real.rpow_le_rpow (Finset.sum_nonneg fun i _ ↦ by positivity)
@@ -387,7 +383,7 @@ instance instModule {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMul
     { toFun := fun u : WkpSpace μ Ω p k F ↦ (u.ofWkpSpace : Lp F p (μ.restrict Ω))
       map_zero' := rfl
       map_add' := fun _ _ ↦ rfl }
-    (fun u v h ↦ by cases u; cases v; exact congrArg toWkpSpace (Subtype.ext h)) fun _ _ ↦ rfl
+    (fun u v h ↦ by exact congrArg toWkpSpace (Subtype.ext h)) fun _ _ ↦ rfl
 
 /-- The successive scalar actions of `R` and `𝕜` are compatible with scalar multiplication on
 `WkpSpace μ Ω p k F`. -/
@@ -419,9 +415,7 @@ theorem coeFn_def (u : WkpSpace μ Ω p k F) : (u : E → F) = u.toLp := rfl
 
 /-- `(toLp : WkpSpace μ Ω p k F → _)` is injective. -/
 theorem toLp_injective : Function.Injective (toLp : WkpSpace μ Ω p k F → _) :=
-  fun u v h ↦ by
-    cases u; cases v
-    exact congrArg toWkpSpace (Subtype.ext h)
+  fun u v h ↦ by simpa using congrArg toWkpSpace (Subtype.ext h)
 
 /-- If `u.toLp = v.toLp`, then `u` equals `v`. -/
 @[ext]
@@ -468,6 +462,20 @@ respect to `μ.restrict Ω`. -/
 theorem coeFn_ofMemWkp {f : E → F} (h : MemWkp μ Ω p k f) :
     (ofMemWkp h : E → F) =ᵐ[μ.restrict Ω] f :=
   h.memLp.coeFn_toLp
+
+/-- If `f = g + h` a.e., then the element of `W^{k,p}(Ω; F)` built from
+`f` is the sum of those built from `g` and `h`. -/
+theorem ofMemWkp_eq_add {f g h : E → F} (hf : MemWkp μ Ω p k f) (hg : MemWkp μ Ω p k g)
+    (hh : MemWkp μ Ω p k h) (e : f =ᵐ[μ.restrict Ω] g + h) :
+    ofMemWkp hf = ofMemWkp hg + ofMemWkp hh :=
+  ext (((MemLp.toLp_eq_toLp_iff hf.memLp _).2 e).trans (MemLp.toLp_add hg.memLp hh.memLp))
+
+/-- If `f = c • g` a.e., then the element of `W^{k,p}(Ω; F)` built from
+`f` is `c` times the one built from `g`. -/
+theorem ofMemWkp_eq_smul {f g : E → F} {c : ℝ} (hf : MemWkp μ Ω p k f)
+    (hg : MemWkp μ Ω p k g) (e : f =ᵐ[μ.restrict Ω] c • g) :
+    ofMemWkp hf = c • ofMemWkp hg :=
+  ext (((MemLp.toLp_eq_toLp_iff hf.memLp _).2 e).trans (MemLp.toLp_const_smul c hg.memLp))
 
 /-- The representative of a sum is a.e. the sum of the representatives. -/
 theorem coeFn_add (u v : WkpSpace μ Ω p k F) :
@@ -530,8 +538,27 @@ theorem coeFn_derivLp (j : ℕ) (hj : j ≤ k) (u : WkpSpace μ Ω p k F) :
 theorem enorm_derivLp (j : ℕ) (hj : j ≤ k) (u : WkpSpace μ Ω p k F) :
     ‖derivLp j hj u‖ₑ = eLpNorm (fun x ↦ FrobeniusMultilinear.toFrobenius
       (weakIteratedFDeriv μ Ω j u x)) p (μ.restrict Ω) := by
-  rw [Lp.eNorm_def]
-  exact eLpNorm_congr_ae (coeFn_derivLp j hj u)
+  simpa [Lp.eNorm_def] using eLpNorm_congr_ae (coeFn_derivLp j hj u)
+
+/-- `‖D^j u‖_{Lᵖ(Ω)}` in the operator norm is at most the same norm with the pointwise norm of
+`FrobeniusMultilinear E F j`. -/
+theorem eLpNorm_weakIteratedFDeriv_le_enorm_derivLp (u : WkpSpace μ Ω p k F) {j : ℕ}
+    (hj : j ≤ k) : eLpNorm (weakIteratedFDeriv μ Ω j u) p (μ.restrict Ω) ≤ ‖derivLp j hj u‖ₑ := by
+  rw [enorm_derivLp]
+  exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable fun x ↦
+    FrobeniusMultilinear.norm_le_norm_toFrobenius _
+
+omit [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
+/-- If `g ∈ Lᵖ(ν; FrobeniusMultilinear E F j)` is a.e. the multilinear map `D ∈ Lᵖ(ν)`, then
+`‖g‖ ≤ √(n^j) ‖D‖_{Lᵖ(ν)}`, with the operator norm of `D` and `n = dim E`. -/
+theorem norm_le_sqrt_finrank_pow_mul_of_ae_eq {α : Type*} {m : MeasurableSpace α} {ν : Measure α}
+    {j : ℕ} {D : α → E [×j]→L[ℝ] F} (hD : MemLp D p ν) {g : Lp (FrobeniusMultilinear E F j) p ν}
+    (hg : g =ᵐ[ν] fun x ↦ FrobeniusMultilinear.toFrobenius (D x)) :
+    ‖g‖ ≤ √((Module.finrank ℝ E : ℝ) ^ j) * (eLpNorm D p ν).toReal := by
+  rw [Lp.norm_def, ← ENNReal.toReal_ofReal (Real.sqrt_nonneg _), ← ENNReal.toReal_mul]
+  exact ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hD.eLpNorm_ne_top)
+    (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Lp.aestronglyMeasurable g) (hg.mono fun x hx ↦ by
+      rw [hx]; exact FrobeniusMultilinear.norm_toFrobenius_le _) p)
 
 /-- `D^0 u` is `u`. -/
 theorem norm_derivLp_zero (u : WkpSpace μ Ω p k F) :
@@ -602,23 +629,24 @@ theorem toPiLp_apply (u : WkpSpace μ Ω p k F) (j : Fin (k + 1)) :
 theorem toPiLp_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMulCommClass ℝ 𝕜 F]
     (c : 𝕜) (u : WkpSpace μ Ω p k F) : toPiLp μ Ω p k F (c • u) = c • toPiLp μ Ω p k F u :=
   WithLp.ofLp_injective p <| funext fun j ↦ by
-    rw [WithLp.ofLp_smul, Pi.smul_apply]
     exact derivLp_smul j (Nat.lt_succ_iff.1 j.isLt) c u
+
+/-- If `D^j u = 0` in `Lᵖ(Ω)`, then the weak differential `D^j u` vanishes a.e. on `Ω`. -/
+theorem ae_weakIteratedFDeriv_eq_zero_of_derivLp_eq_zero {j : ℕ} {hj : j ≤ k}
+    {u : WkpSpace μ Ω p k F} (hu : derivLp j hj u = 0) :
+    ∀ᵐ x ∂μ.restrict Ω, weakIteratedFDeriv μ Ω j u x = 0 := by
+  filter_upwards [coeFn_derivLp j hj u, Lp.coeFn_zero (FrobeniusMultilinear E F j) p
+    (μ.restrict Ω)] with x h1 h2
+  rw [hu, h2] at h1
+  exact (congrArg FrobeniusMultilinear.ofFrobenius h1).symm
 
 /-- `toPiLp` is injective, since its order-`0` component determines `u`. -/
 theorem toPiLp_injective : Function.Injective (toPiLp μ Ω p k F) := by
-  refine (injective_iff_map_eq_zero _).2 fun u hu ↦ ?_
-  have h0 : derivLp 0 (Nat.zero_le k) u = 0 := congrArg (fun G ↦ G ⟨0, Nat.succ_pos k⟩) hu
-  refine ext ?_
-  rw [toLp_zero]
-  refine Lp.ext ?_
-  filter_upwards [coeFn_derivLp 0 (Nat.zero_le k) u, Lp.coeFn_zero (FrobeniusMultilinear E F 0) p
-    (μ.restrict Ω), Lp.coeFn_zero F p (μ.restrict Ω)] with x h1 h2 h3
-  rw [h3, Pi.zero_apply]
-  rw [h0, h2, weakIteratedFDeriv_zero_apply] at h1
-  have := congrArg norm h1
-  rw [FrobeniusMultilinear.norm_toFrobenius_continuousMultilinearCurryFin0_symm] at this
-  simpa [coeFn_def] using this.symm
+  refine (injective_iff_map_eq_zero _).2 fun u hu ↦ ext (Lp.ext ?_)
+  filter_upwards [ae_weakIteratedFDeriv_eq_zero_of_derivLp_eq_zero (hj := Nat.zero_le k)
+    (congrArg (fun G ↦ G ⟨0, Nat.succ_pos k⟩) hu), Lp.coeFn_zero F p (μ.restrict Ω)] with x h1 h2
+  rw [toLp_zero, h2]
+  simpa [weakIteratedFDeriv_zero_apply, coeFn_def] using DFunLike.congr_fun h1 0
 
 variable [Fact (1 ≤ p)]
 
@@ -653,20 +681,16 @@ theorem coe_toPiLpₗᵢ : ⇑(toPiLpₗᵢ μ Ω p k F) = toPiLp μ Ω p k F :=
 theorem norm_eq_sum (hp : p ≠ ∞) (u : WkpSpace μ Ω p k F) :
     ‖u‖ = (∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) u‖ ^ p.toReal) ^
       (1 / p.toReal) := by
-  rw [norm_def, PiLp.norm_eq_sum (ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp)]
-  rfl
+  simp [norm_def, PiLp.norm_eq_sum (ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp)]
 
 /-- The squared norm of `W^{k,2}(Ω; F)`: `‖u‖² = Σ_{j ≤ k} ‖D^j u‖²_{L²}`. -/
 theorem norm_sq_eq_sum (u : WkpSpace μ Ω 2 k F) :
     ‖u‖ ^ 2 = ∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) u‖ ^ 2 := by
-  rw [norm_def, PiLp.norm_sq_eq_of_L2]
-  rfl
+  simp [norm_def, PiLp.norm_sq_eq_of_L2]
 
 /-- The Sobolev norm for `p = ∞`: `‖u‖ = max_{j ≤ k} ‖D^j u‖_{L^∞}`. -/
 theorem norm_eq_iSup (u : WkpSpace μ Ω ∞ k F) :
-    ‖u‖ = ⨆ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) u‖ := by
-  rw [norm_def, PiLp.norm_eq_ciSup]
-  rfl
+    ‖u‖ = ⨆ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) u‖ := rfl
 
 /-- `‖D^j u‖_{Lᵖ} ≤ ‖u‖_{W^{k,p}}`. -/
 theorem norm_derivLp_le (j : ℕ) (hj : j ≤ k) (u : WkpSpace μ Ω p k F) :
@@ -767,7 +791,6 @@ theorem inner_eq_sum_integral_inner (u v : WkpSpace μ Ω 2 k F) :
     inner 𝕜 u v = ∑ j : Fin (k + 1), ∫ x in Ω,
       inner 𝕜 (FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j u x))
         (FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j v x)) ∂μ := by
-  rw [inner_eq_inner_toPiLp, PiLp.inner_apply]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [toPiLp_apply, toPiLp_apply, L2.inner_def]
   refine integral_congr_ae ?_
@@ -827,33 +850,34 @@ def equivOfOrderEq (h : k = k') : WkpSpace μ Ω p k F ≃ₗᵢ[ℝ] WkpSpace �
 theorem toLp_equivOfOrderEq (h : k = k') (u : WkpSpace μ Ω p k F) :
     (equivOfOrderEq μ Ω p F h u).toLp = u.toLp := rfl
 
+/-- `‖D^i u‖_{Lᵖ(Ω)} ≤ ‖u‖_{W^{k,p}(Ω)}` for `i ≤ k` (operator norms pointwise). -/
+theorem eLpNorm_weakIteratedFDeriv_le_enorm {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [CompleteSpace F] {μ : Measure E} {Ω : Opens E} {p : ℝ≥0∞} {k : ℕ} [Fact (1 ≤ p)]
+    (u : WkpSpace μ Ω p k F) {i : ℕ} (hi : i ≤ k) :
+    eLpNorm (weakIteratedFDeriv μ Ω i u) p (μ.restrict Ω) ≤ ‖u‖ₑ :=
+  (u.eLpNorm_weakIteratedFDeriv_le_enorm_derivLp hi).trans
+    (eNorm_le_iff_norm_le.2 (norm_derivLp_le i hi u))
+
+/-- `‖D^i u‖_{Lᵖ(Ω)} ≤ R` for `i ≤ k` if `‖u‖_{W^{k,p}(Ω)} ≤ R` (operator norms pointwise). -/
+theorem eLpNorm_weakIteratedFDeriv_le_ofReal {u : WkpSpace μ Ω p k F} {R : ℝ} (hu : ‖u‖ ≤ R)
+    {i : ℕ} (hi : i ≤ k) :
+    eLpNorm (weakIteratedFDeriv μ Ω i u) p (μ.restrict Ω) ≤ ENNReal.ofReal R :=
+  (u.eLpNorm_weakIteratedFDeriv_le_enorm hi).trans
+    ((ofReal_norm u).symm.trans_le (ENNReal.ofReal_le_ofReal hu))
+
 /-- `‖D^j u‖_{Lᵖ(Ω)} ≤ ‖u‖_{W^{k,p}}` for the operator norm of the weak differential (`j ≤ k`). -/
 theorem toReal_eLpNorm_le_norm (u : WkpSpace μ Ω p k F) {j : ℕ} (hj : j ≤ k) :
     (eLpNorm (weakIteratedFDeriv μ Ω j u) p (μ.restrict Ω)).toReal ≤ ‖u‖ := by
-  refine le_trans ?_ (norm_derivLp_le j hj u)
-  rw [← toReal_eNorm, enorm_derivLp]
-  refine ENNReal.toReal_mono ?_ (eLpNorm_mono
-    (u.memWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable fun x ↦ ?_)
-  · rw [← enorm_derivLp j hj u]
-    exact eNorm_ne_top
-  · exact FrobeniusMultilinear.norm_le_norm_toFrobenius _
+  simpa using ENNReal.toReal_mono eNorm_ne_top (u.eLpNorm_weakIteratedFDeriv_le_enorm hj)
 
 /-- The Sobolev norm is bounded by the `Lᵖ` norms of the operator norms of the weak differentials:
 `‖w‖ ≤ Σ_{j ≤ k} √(n^j) ‖D^j w‖_{Lᵖ(Ω)}`, `n = dim E`. -/
 theorem norm_le_sum_eLpNorm (w : WkpSpace μ Ω p k F) :
     ‖w‖ ≤ ∑ j : Fin (k + 1), √((Module.finrank ℝ E : ℝ) ^ (j : ℕ)) *
-      (eLpNorm (weakIteratedFDeriv μ Ω j w) p (μ.restrict Ω)).toReal := by
-  rw [norm_def]
-  refine (PiLp.norm_le_sum_norm _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
-  rw [toPiLp_apply, ← toReal_eNorm, enorm_derivLp]
-  have hfin : eLpNorm (weakIteratedFDeriv μ Ω j w) p (μ.restrict Ω) ≠ ⊤ :=
-    (w.memWkp.memLp_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.isLt)).eLpNorm_ne_top
-  refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin)
-    (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-      ((Lp.aestronglyMeasurable (derivLp j (Nat.lt_succ_iff.1 j.isLt) w)).congr
-        (coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) w)) (Eventually.of_forall fun x ↦
-      FrobeniusMultilinear.norm_toFrobenius_le _) p)).trans_eq ?_
-  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.sqrt_nonneg _)]
+      (eLpNorm (weakIteratedFDeriv μ Ω j w) p (μ.restrict Ω)).toReal :=
+  (PiLp.norm_le_sum_norm _).trans (Finset.sum_le_sum fun j _ ↦
+    norm_le_sqrt_finrank_pow_mul_of_ae_eq (w.memWkp.memLp_weakIteratedFDeriv
+      (Nat.lt_succ_iff.1 j.isLt)) (coeFn_derivLp _ (Nat.lt_succ_iff.1 j.isLt) w))
 
 end Aux
 

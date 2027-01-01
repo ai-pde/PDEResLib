@@ -212,7 +212,6 @@ def inclusion (h : s' ≤ s) : BesselPotentialSpace E F s 2 →L[ℂ] BesselPote
 @[simp]
 theorem toDistribution_inclusion (h : s' ≤ s) (u : BesselPotentialSpace E F s 2) :
     (inclusion F h u).toDistribution = u.toDistribution := by
-  rw [inclusion, LinearMap.mkContinuous_apply]
   exact toDistribution_ofMemSobolev _
 
 /-- `‖u‖_{H^{s'}} ≤ ‖u‖_{H^s}` for `s' ≤ s`. -/

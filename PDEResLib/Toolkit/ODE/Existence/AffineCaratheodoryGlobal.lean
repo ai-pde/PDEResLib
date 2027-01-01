@@ -77,8 +77,7 @@ lemma affineField_comp_intervalIntegrable {A : ℝ → Fin m → Fin m → ℝ} 
     simp only [Pi.add_apply]
     refine (affineField_norm_le hκ hA s (γ s)).trans ?_
     have h1 : ‖γ s‖ ≤ C := hC ⟨s, hs, rfl⟩
-    have h2 : (0 : ℝ) ≤ (m : ℝ) * κ := mul_nonneg (Nat.cast_nonneg m) hκ
-    nlinarith [mul_le_mul_of_nonneg_left h1 h2]
+    gcongr
   exact hbig.mono_set Set.uIoc_subset_uIcc
 
 /-- **Local Carathéodory step** for the affine system, via `CaratheodoryExistence.IsSetup`.  The
@@ -109,25 +108,11 @@ lemma affine_ac_local_step {A : ℝ → Fin m → Fin m → ℝ} {F : ℝ → Fi
         (integrableOn_const (C := (m : ℝ) * κ * (2 * ‖x0‖ + 1)) (hs := hIccvol))
     · refine Eventually.of_forall (fun t x hx ↦ ?_)
       have hxn : ‖x‖ ≤ 2 * ‖x0‖ + 1 := by
-        have h1 : ‖x‖ - ‖x0‖ ≤ ‖x - x0‖ := norm_sub_norm_le x x0
-        have h2 : dist x x0 ≤ ‖x0‖ + 1 := Metric.mem_closedBall.mp hx
-        rw [dist_eq_norm] at h2
-        linarith
-      refine (affineField_norm_le hκ hA t x).trans ?_
-      have h3 := mul_le_mul_of_nonneg_left hxn hmκ
-      linarith
+        linarith [norm_sub_norm_le x x0, mem_closedBall_iff_norm.1 hx]
+      exact (affineField_norm_le hκ hA t x).trans (by gcongr)
     · -- smallness: ∫ (‖F‖ + mκ(2‖x0‖+1)) ≤ ‖x0‖ + 1 over the symmetric interval
-      have hIadd : ∫ s in Set.Icc (t0 - δ) (t0 + δ),
-            (‖F s‖ + (m : ℝ) * κ * (2 * ‖x0‖ + 1))
-          = (∫ s in Set.Icc (t0 - δ) (t0 + δ), ‖F s‖)
-            + ∫ _s in Set.Icc (t0 - δ) (t0 + δ), (m : ℝ) * κ * (2 * ‖x0‖ + 1) :=
-        integral_add (hFint.integrableOn)
-          (integrableOn_const (C := (m : ℝ) * κ * (2 * ‖x0‖ + 1)) (hs := hIccvol))
-      have hvol : volume.real (Set.Icc (t0 - δ) (t0 + δ)) = 2 * δ := by
-        rw [MeasureTheory.measureReal_def, Real.volume_Icc,
-          show t0 + δ - (t0 - δ) = 2 * δ from by ring,
-          ENNReal.toReal_ofReal (by linarith)]
-      rw [hIadd, MeasureTheory.setIntegral_const, hvol, smul_eq_mul]
+      rw [integral_add hFint.integrableOn (integrableOn_const hIccvol),
+        MeasureTheory.setIntegral_const, Real.volume_real_Icc_of_le (by linarith), smul_eq_mul]
       nlinarith [hsmallF,
         mul_le_mul_of_nonneg_right hδκ (show (0 : ℝ) ≤ 2 * ‖x0‖ + 1 by positivity),
         norm_nonneg x0]

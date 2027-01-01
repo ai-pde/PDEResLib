@@ -92,17 +92,14 @@ theorem euclideanHausdorffMeasure_image_le_of_dist_le {f : X → Y} {g : X → Z
     intro x hx
     have h1 : invFunOn g t (g x) ∈ t := invFunOn_mem ⟨x, hx, rfl⟩
     have h2 : g (invFunOn g t (g x)) = g x := invFunOn_eq ⟨x, hx, rfl⟩
-    have h3 := h _ h1 x hx
-    rw [h2, dist_self, mul_zero] at h3
-    exact dist_le_zero.1 h3
+    simpa [h2, dist_self, mul_zero] using h _ h1 x hx
   have hL : LipschitzOnWith K (f ∘ invFunOn g t) (g '' t) := by
     refine LipschitzOnWith.of_dist_le_mul ?_
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [comp_apply, comp_apply, hφ x hx, hφ y hy]
     exact h x hx y hy
   have himg : (f ∘ invFunOn g t) '' (g '' t) = f '' t := by
-    rw [image_image]
-    exact image_congr fun x hx ↦ hφ x hx
+    simpa [image_image] using image_congr fun x hx ↦ hφ x hx
   have hH := hL.hausdorffMeasure_image_le (d := (d : ℝ)) (Nat.cast_nonneg d)
   rw [himg, ENNReal.rpow_natCast] at hH
   simp only [euclideanHausdorffMeasure_def, smul_apply, ENNReal.smul_def, smul_eq_mul]
@@ -148,9 +145,7 @@ theorem _root_.ApproximatesLinearOn.le_euclideanHausdorffMeasure_image {f : U �
       (ENNReal.ofReal (A : U →ₗ[ℝ] V).normDet * μHE[finrank ℝ U] t) ≤
       μHE[finrank ℝ U] (f '' t) := by
   have hc : (1 - δ * K : ℝ≥0) ≠ 0 := (tsub_pos_of_lt hδ).ne'
-  have hc' : ((1 - δ * K : ℝ≥0) : ℝ) = 1 - δ * K := by
-    rw [NNReal.coe_sub hδ.le]
-    simp
+  have hc' : ((1 - δ * K : ℝ≥0) : ℝ) = 1 - δ * K := by simp [NNReal.coe_sub hδ.le]
   have h : ∀ x ∈ t, ∀ y ∈ t,
       dist (A x) (A y) ≤ ((1 - δ * K : ℝ≥0)⁻¹ : ℝ≥0) * dist (f x) (f y) := by
     intro x hx y hy
@@ -326,7 +321,6 @@ private theorem le_of_forall_le_sq_mul {a b : ℝ≥0∞}
     (ENNReal.Tendsto.mul_const ((ENNReal.continuous_pow 2).tendsto 1)
       (Or.inl (by simp))).mono_left nhdsWithin_le_nhds
   rw [one_pow, one_mul] at h1
-  have : (𝓝[>] (1 : ℝ≥0∞)).NeBot := nhdsGT_neBot_of_exists_gt ⟨∞, ENNReal.one_lt_top⟩
   refine ge_of_tendsto h1 ?_
   filter_upwards [self_mem_nhdsWithin,
     nhdsWithin_le_nhds (gt_mem_nhds ENNReal.one_lt_top)] with c hc hc' using h c hc hc'.ne
@@ -439,7 +433,6 @@ theorem abs_det_mul_norm_eq_normDet_mul_norm (S : E →ₗ[ℝ] E) {w : E} (hw :
         sub_self]))
     rw [map_sub, map_smul, inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq,
       sub_eq_zero] at h1
-    change _ - (‖S w‖ ^ 2 / ‖w‖ ^ 2) • x ∈ H
     rw [hH, inner_sub_right, LinearMap.comp_apply, real_inner_comm, hT, real_inner_comm, h1,
       inner_smul_right]
     ring
@@ -576,8 +569,7 @@ theorem measurableEmbedding_graphAlong [MeasurableSpace E] [BorelSpace E] (hv : 
       rw [graphAlong_apply, show g (kerProjAlong ℓ hv x) = ℓ x from hx, coe_kerProjAlong_add_smul]
   refine MeasurableEmbedding.of_measurable_inverse (continuous_graphAlong hg).measurable ?_
     (kerProjAlong ℓ hv).continuous.measurable fun y ↦ kerProjAlong_graphAlong hv y
-  rw [hr]
-  exact (isClosed_eq (hg.comp (kerProjAlong ℓ hv).continuous) ℓ.continuous).measurableSet
+  simpa [hr] using (isClosed_eq (hg.comp (kerProjAlong ℓ hv).continuous) ℓ.continuous).measurableSet
 
 /-- The Jacobian `y ↦ ‖Dg(y) ∘ π - ℓ‖ / ‖ℓ‖` of a chart is measurable. -/
 theorem GraphChart.measurable_jacobian [MeasurableSpace E] [BorelSpace E]

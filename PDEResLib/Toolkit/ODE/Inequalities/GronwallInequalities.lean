@@ -35,9 +35,7 @@ theorem hasDerivAt_mul_exp_neg {E : ℝ → ℝ} {E' C τ : ℝ} (hE : HasDerivA
   have he : HasDerivAt (fun τ : ℝ ↦ Real.exp (-C * τ)) (Real.exp (-C * τ) * -C) τ :=
     (Real.hasDerivAt_exp (-C * τ)).comp τ
       (((hasDerivAt_id' τ).const_mul (-C)).congr_deriv (mul_one _))
-  have h : HasDerivAt (fun τ ↦ E τ * Real.exp (-C * τ))
-      (E' * Real.exp (-C * τ) + E τ * (Real.exp (-C * τ) * -C)) τ := hE.mul he
-  exact h.congr_deriv (by ring)
+  exact (hE.mul he).congr_deriv (by ring)
 
 /-- **Grönwall on `[0, T]`.** If `E` is continuous on `[0, T]`, differentiable on `(0, T)`
 with `E' ≤ C E`, then `E(t) ≤ E(0) e^{Ct}` for `t ∈ [0, T]`. -/
@@ -48,21 +46,14 @@ theorem le_mul_exp_of_hasDerivAt_le_Icc {E E' : ℝ → ℝ} {C T : ℝ}
   set g : ℝ → ℝ := fun τ ↦ E τ * Real.exp (-C * τ) with hg
   have hgc : ContinuousOn g (Icc 0 T) := hcont.mul (Continuous.continuousOn (by fun_prop))
   have hanti : AntitoneOn g (Icc 0 T) := by
-    refine antitoneOn_of_deriv_nonpos (convex_Icc 0 T) hgc ?_ ?_
-    · intro τ hτ
-      rw [interior_Icc] at hτ
-      exact (hasDerivAt_mul_exp_neg (hderiv τ hτ)).differentiableAt.differentiableWithinAt
-    · intro τ hτ
-      rw [interior_Icc] at hτ
-      rw [(hasDerivAt_mul_exp_neg (hderiv τ hτ)).deriv]
-      exact mul_nonpos_of_nonpos_of_nonneg (by linarith [hineq τ hτ]) (Real.exp_pos _).le
-  have h0 : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, ht.1.trans ht.2⟩
-  have hle : g t ≤ g 0 := hanti h0 ht ht.1
+    refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 T) hgc (fun τ hτ ↦
+      (hasDerivAt_mul_exp_neg (hderiv τ (by rwa [interior_Icc] at hτ))).hasDerivWithinAt)
+      fun τ hτ ↦ ?_
+    rw [interior_Icc] at hτ
+    exact mul_nonpos_of_nonpos_of_nonneg (by linarith [hineq τ hτ]) (Real.exp_pos _).le
+  have hle := hanti ⟨le_rfl, ht.1.trans ht.2⟩ ht ht.1
   simp only [hg, mul_zero, Real.exp_zero, mul_one] at hle
-  have hprod : Real.exp (-C * t) * Real.exp (C * t) = 1 := by
-    rw [← Real.exp_add, show -C * t + C * t = 0 by ring, Real.exp_zero]
-  calc E t = E t * Real.exp (-C * t) * Real.exp (C * t) := by rw [mul_assoc, hprod, mul_one]
-    _ ≤ E 0 * Real.exp (C * t) := mul_le_mul_of_nonneg_right hle (Real.exp_pos _).le
+  rwa [← div_le_iff₀ (Real.exp_pos _), div_eq_mul_inv, ← Real.exp_neg, ← neg_mul]
 
 /-- **Grönwall on `[0, ∞)`.** If `E` is continuous on `[0, ∞)`, differentiable on `(0, ∞)`
 with `E' ≤ C E`, then `E(t) ≤ E(0) e^{Ct}` for `t ≥ 0`. -/
@@ -108,7 +99,7 @@ theorem eq_zero_of_hasDerivAt_mul_Icc {Y lam : ℝ → ℝ} {K T : ℝ} (hcont :
   have hle := le_mul_exp_of_hasDerivAt_le_Icc (E := fun s ↦ Y s ^ 2)
     (E' := fun s ↦ 2 * lam s * Y s ^ 2) (C := 2 * K)
     (hcont.pow 2)
-    (fun s hs ↦ ((hderiv s hs).fun_pow 2).congr_deriv (by push_cast; ring))
+    (fun s hs ↦ ((hderiv s hs).fun_pow 2).congr_deriv (by ring))
     (fun s hs ↦ by nlinarith [hlam s hs, sq_nonneg (Y s), le_abs_self (lam s)])
     ht
   -- Y(0)² = 0, so Y(t)² ≤ 0
@@ -159,7 +150,7 @@ theorem mul_exp_le_of_le_hasDerivAt_Icc {E E' : ℝ → ℝ} {C T : ℝ}
     {t : ℝ} (ht : t ∈ Icc 0 T) : E 0 * Real.exp (C * t) ≤ E t := by
   have h := le_mul_exp_of_hasDerivAt_le_Icc (E := fun τ ↦ -E τ) (E' := fun τ ↦ -E' τ) (C := C)
     hcont.neg (fun τ hτ ↦ (hderiv τ hτ).neg)
-    (fun τ hτ ↦ by show -E' τ ≤ C * -E τ; linarith [hineq τ hτ]) ht
+    (fun τ hτ ↦ by linarith [hineq τ hτ]) ht
   linarith
 
 /-- **Reverse Grönwall on `[0, ∞)`.** If `E` is continuous on `[0, ∞)`, differentiable on

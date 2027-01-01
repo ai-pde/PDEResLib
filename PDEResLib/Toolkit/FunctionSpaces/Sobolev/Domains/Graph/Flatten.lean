@@ -182,17 +182,10 @@ theorem lipschitzWith_shearAlong {L : ℝ≥0} (hg : LipschitzWith L g) :
 /-- The inverse shear is Lipschitz with constant `1 + ‖v‖ L ‖π‖` for an `L`-Lipschitz `g`. -/
 theorem lipschitzWith_shearAlong_symm {L : ℝ≥0} (hg : LipschitzWith L g) :
     LipschitzWith (1 + ‖v‖₊ * L * ‖kerProjAlong ℓ hv‖₊) (shearAlong ℓ hv g c).symm := by
-  refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
-  have hxy : (shearAlong ℓ hv g c).symm x - (shearAlong ℓ hv g c).symm y =
-      (x - y) + (g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)) • v := by
-    simp only [shearAlong_symm_apply]; module
-  rw [dist_eq_norm, dist_eq_norm, hxy]
-  have h := abs_sub_comp_kerProjAlong_le hv hg x y
-  calc _ ≤ ‖x - y‖ + |g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)| * ‖v‖ := by
-        refine (norm_add_le _ _).trans_eq ?_
-        rw [norm_smul, Real.norm_eq_abs]
-    _ ≤ ‖x - y‖ + L * ‖kerProjAlong ℓ hv‖ * ‖x - y‖ * ‖v‖ := by gcongr
-    _ = _ := by push_cast; ring
+  have e : ⇑(shearAlong ℓ hv g c).symm = shearAlong ℓ hv (-g) (-c) := by
+    ext x
+    simp only [shearAlong_symm_apply, shearAlong_apply, Pi.neg_apply]; module
+  exact e ▸ lipschitzWith_shearAlong ℓ hv hg.neg
 
 section Measure
 
@@ -313,7 +306,6 @@ theorem image_reflectAlong_setOf_lt :
       {x | ℓ x < g (kerProjAlong ℓ hv x)} := by
   rw [Equiv.image_eq_preimage_symm, reflectAlong_symm]
   ext x
-  simp only [mem_preimage, mem_ofPred_eq]
   exact lt_apply_reflectAlong_iff ℓ hv
 
 /-- The reflection maps the region below the graph onto the region above it. -/
@@ -322,7 +314,6 @@ theorem image_reflectAlong_setOf_gt :
       {x | g (kerProjAlong ℓ hv x) < ℓ x} := by
   rw [Equiv.image_eq_preimage_symm, reflectAlong_symm]
   ext x
-  simp only [mem_preimage, mem_ofPred_eq]
   exact apply_reflectAlong_lt_iff ℓ hv
 
 /-- The reflection is continuous for continuous `g`. -/

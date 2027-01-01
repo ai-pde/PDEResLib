@@ -52,22 +52,13 @@ theorem cauchySeq_of_norm_sub_sq_le_mul_dist {X Y : Type*} [NormedAddCommGroup X
     [PseudoMetricSpace Y] {x : ℕ → X} {y : ℕ → Y} {K : ℝ} (hK : 0 ≤ K)
     (hxy : ∀ p q, ‖x p - x q‖ ^ 2 ≤ K * dist (y p) (y q)) {a : Y}
     (hy : Tendsto y atTop (𝓝 a)) : CauchySeq x := by
-  rw [Metric.cauchySeq_iff]
-  intro ε hε
-  have hyc := hy.cauchySeq
-  rw [Metric.cauchySeq_iff] at hyc
-  obtain ⟨N, hN⟩ := hyc (ε ^ 2 / (K + 1)) (by positivity)
+  refine Metric.cauchySeq_iff.2 fun ε hε ↦ ?_
+  obtain ⟨δ, hδ, hKδ⟩ := exists_pos_mul_lt (pow_pos hε 2) K
+  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 hy.cauchySeq δ hδ
   refine ⟨N, fun p hp q hq ↦ ?_⟩
   rw [dist_eq_norm]
-  have hsq : ‖x p - x q‖ ^ 2 < ε ^ 2 := by
-    refine lt_of_le_of_lt (hxy p q) ?_
-    calc K * dist (y p) (y q) ≤ (K + 1) * dist (y p) (y q) :=
-          mul_le_mul_of_nonneg_right (by linarith) dist_nonneg
-      _ < (K + 1) * (ε ^ 2 / (K + 1)) :=
-          mul_lt_mul_of_pos_left (hN p hp q hq) (by positivity)
-      _ = ε ^ 2 := by rw [mul_comm]; exact div_mul_cancel₀ _ (by positivity)
-  have habs := abs_lt_of_sq_lt_sq hsq hε.le
-  rwa [abs_norm] at habs
+  exact lt_of_pow_lt_pow_left₀ 2 hε.le ((hxy p q).trans_lt
+    ((mul_le_mul_of_nonneg_left (hN p hp q hq).le hK).trans_lt hKδ))
 
 /-- **Sequential criterion for compact operators.** Let `T : E → F` be a map from a normed group
 to a pseudo-metric space. If every bounded sequence `(xₙ)` in `E` admits a strictly increasing

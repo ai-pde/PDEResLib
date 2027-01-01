@@ -100,8 +100,7 @@ private theorem norm_le_norm_toLp_of_eq_zero {k : ℕ} (hk : k = 0) (w : WkpSpac
   refine (WkpSpace.norm_le_sum_eLpNorm w).trans_eq ?_
   rw [Fin.sum_univ_one, Fin.val_zero, pow_zero, Real.sqrt_one, one_mul, Lp.norm_def]
   congr 1
-  rw [weakIteratedFDeriv_zero]
-  exact eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm _
+  simpa using eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm _
 
 /-- For `0 < s < 1`: `‖u‖_{W^{s,p}(Ω)} ≤ ‖u‖_{Lᵖ(Ω)} + [u]_{W^{s,p}(Ω)}`. -/
 theorem WspSpace.enorm_le_of_mem_Ioo (hs : s ∈ Ioo (0 : ℝ) 1) (u : WspSpace μ Ω p s F) :
@@ -219,9 +218,6 @@ theorem LipschitzAtlas.exists_fracDiffENorm_extension_le (A : LipschitzAtlas Ω)
       (A.norm_partition_le_one o)
   choose B hB using hB
   refine ⟨∑ o, B o, fun f hf ↦ ?_⟩
-  have e : A.extension G f =
-      fun x ↦ ∑ o ∈ Finset.univ, (fun o x ↦ A.partition o x • f (A.foldMap o x)) o x := rfl
-  rw [e]
   refine (fracDiffENorm_sum_le Finset.univ hp).trans ?_
   refine (Finset.sum_le_sum fun o _ ↦ hB o f hf).trans_eq ?_
   rw [ENNReal.ofNNReal_finsetSum, Finset.sum_mul]
@@ -316,14 +312,10 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
       T f =ᵐ[μ.restrict ((⊤ : Opens E) : Set E)] T g := fun f g h ↦ ae_restrict_of_ae (hTae f g h)
   let T₀ : WspSpace μ Ω p s F →ₗ[ℝ] WspSpace μ ⊤ p s F :=
     { toFun := fun u ↦ WspSpace.ofMemWsp (hmem u)
-      map_add' := fun u v ↦ WspSpace.ext (((MemLp.toLp_eq_toLp_iff (hmem (u + v)).memLp
-        ((hmem u).memLp.add (hmem v).memLp)).2 (by
-          rw [← map_add]; exact hae _ _ (Lp.coeFn_add _ _))).trans
-          (MemLp.toLp_add (hmem u).memLp (hmem v).memLp))
-      map_smul' := fun a u ↦ WspSpace.ext (((MemLp.toLp_eq_toLp_iff (hmem (a • u)).memLp
-        ((hmem u).memLp.const_smul a)).2 (by
-          rw [← map_smul]; exact hae _ _ (Lp.coeFn_smul _ _))).trans
-          (MemLp.toLp_const_smul a (hmem u).memLp)) }
+      map_add' := fun u v ↦ WspSpace.ofMemWsp_eq_add _ _ _ (by
+        rw [← map_add]; exact hae _ _ (Lp.coeFn_add _ _))
+      map_smul' := fun c u ↦ WspSpace.ofMemWsp_eq_smul _ _ (by
+        rw [← map_smul]; exact hae _ _ (Lp.coeFn_smul _ _)) }
   have hT₀ : ∀ u, (T₀ u : E → F) =ᵐ[μ.restrict ((⊤ : Opens E) : Set E)] T u := fun u ↦
     WspSpace.coeFn_ofMemWsp (hmem u)
   have hbound : ∀ u, ‖T₀ u‖ ≤ (3 * C : ℝ≥0) * ‖u‖ := fun u ↦ by

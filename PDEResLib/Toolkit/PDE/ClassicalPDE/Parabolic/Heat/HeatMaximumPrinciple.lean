@@ -103,18 +103,12 @@ stated on `E 1` whose data are genuinely functions of the real coordinate. -/
 lemma laplacian_comp_coord {f : ℝ → ℝ} {x : E 1}
     (hf : ContDiffAt ℝ 2 f (x 0)) :
     Δ (fun x' : E 1 ↦ f (x' 0)) x = deriv (deriv f) (x 0) := by
-  have hcoord : ContDiff ℝ 2 (fun x' : E 1 ↦ x' 0) := by fun_prop
-  have hcomp : ContDiffAt ℝ 2 (fun x' : E 1 ↦ f (x' 0)) x :=
-    hf.comp x hcoord.contDiffAt
+  have hcomp : ContDiffAt ℝ 2 (fun x' : E 1 ↦ f (x' 0)) x := hf.comp x (by fun_prop)
   rw [laplacian_eq_sum_deriv 1 hcomp, Fin.sum_univ_one]
   have hfun : (fun s : ℝ ↦ f ((x + s • (WithLp.equiv 2 (Fin 1 → ℝ)).symm
         (Pi.single 0 (1 : ℝ))) 0)) = fun s : ℝ ↦ f (x 0 + s) := by simp
   rw [hfun]
-  have hinner : (fun t : ℝ ↦ deriv (fun s : ℝ ↦ f (x 0 + s)) t)
-      = fun t : ℝ ↦ deriv f (x 0 + t) := by
-    funext t; exact deriv_comp_const_add f (x 0) t
-  rw [hinner]
-  simpa using deriv_comp_const_add (deriv f) (x 0) 0
+  simp only [deriv_comp_const_add, add_zero]
 
 /-- At an interior point of `s`, the Laplacian relative to `s` (Mathlib's `Δ[s]`) is the
 Laplacian. -/
@@ -130,15 +124,14 @@ lemma laplacianWithin_eq_laplacian {V : Type*} [NormedAddCommGroup V] [InnerProd
   simp only [tensorIteratedFDerivWithinTwo, tensorIteratedFDerivTwo,
     bilinearIteratedFDerivWithinTwo, bilinearIteratedFDerivTwo, h2]
 
+/-- The closed spatial cube of side `l > 0` has unique differentials. -/
+private lemma uniqueDiffOn_Ω_spatial {l : ℝ} (hl : 0 < l) : UniqueDiffOn ℝ (Ω_spatial n l) :=
+  (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin n ↦ ℝ)).uniqueDiffOn_preimage_iff.2
+    (UniqueDiffOn.univ_pi fun _ ↦ uniqueDiffOn_Icc hl)
+
 /-- If `0 < l` and `0 < T`, then derivatives over `ℝ` within `Ω_T n l T` are unique. -/
-lemma hΩ {l T : ℝ} (hl : 0 < l) (hT : 0 < T) : UniqueDiffOn ℝ (Ω_T n l T) := by
-  unfold Ω_T Ω_spatial
-  apply UniqueDiffOn.prod
-  · refine (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin n ↦ ℝ)).uniqueDiffOn_preimage_iff.mpr ?_
-    apply UniqueDiffOn.pi
-    intro i _
-    exact uniqueDiffOn_Icc hl
-  · exact uniqueDiffOn_Icc hT
+lemma hΩ {l T : ℝ} (hl : 0 < l) (hT : 0 < T) : UniqueDiffOn ℝ (Ω_T n l T) :=
+  (uniqueDiffOn_Ω_spatial n hl).prod (uniqueDiffOn_Icc hT)
 
 /-- The open spatial cube is open. -/
 private lemma isOpen_spatial_int (l : ℝ) : IsOpen (Ω_spatial_int n l) :=
@@ -199,14 +192,10 @@ lemma perturb_laplacian
     → Δ (fun x' ↦ v x' t) x = Δ (fun x' ↦ u x' t) x + 2 * (n : ℝ) * ε := by
   intro x t ht
   rw [hv_def]
-  have hc_u : ContDiffAt ℝ 2 (fun x' ↦ u x' t) x := by
-    exact (h_smooth.contDiffAt (h_int_nhds n (x, t) ht)).comp x
-        (contDiffAt_id.prodMk contDiffAt_const)
-  have hc_norm : ContDiffAt ℝ 2 (fun x' ↦ ε * ‖x'‖ ^ 2) x := by
-    apply ContDiffAt.mul
-    · exact contDiffAt_const
-    · exact ContDiffAt.norm_sq ℝ (contDiffAt_id : ContDiffAt ℝ 2 (fun x' : E n ↦ x') x)
-  exact (hc_u.laplacian_add hc_norm).trans (by rw [laplacian_norm_sq_smul])
+  have hc_u : ContDiffAt ℝ 2 (fun x' ↦ u x' t) x :=
+    (h_smooth.contDiffAt (h_int_nhds n (x, t) ht)).comp x (contDiffAt_id.prodMk contDiffAt_const)
+  exact (hc_u.laplacian_add (contDiffAt_const.mul (ContDiffAt.norm_sq ℝ contDiffAt_id))).trans
+    (congrArg (_ + ·) (laplacian_norm_sq_smul n x))
 
 /-- Adding the spatial quadratic perturbation makes the heat operator strictly negative at
 interior points. -/
@@ -238,18 +227,14 @@ lemma fderivWithin_slice_eq_comp_inl {E F : Type*} [NormedAddCommGroup E] [Norme
     (fderivWithin ℝ f (s ×ˢ t) p).comp (ContinuousLinearMap.inl ℝ E ℝ) := by
   have h_ix_diff : DifferentiableWithinAt ℝ (fun x' ↦ (x', p.2)) s p.1 :=
     differentiableWithinAt_id.prodMk (differentiableWithinAt_const p.2)
-  have h_maps : Set.MapsTo (fun x' ↦ (x', p.2)) s (s ×ˢ t) := fun x' hx' ↦ Set.mk_mem_prod hx' hp2
-  erw [fderivWithin_comp p.1 hf h_ix_diff h_maps h_unique]
+  erw [fderivWithin_comp p.1 hf h_ix_diff (fun x' hx' ↦ Set.mk_mem_prod hx' hp2) h_unique]
   have h_has : HasFDerivAt (fun x' ↦ (x', p.2)) (ContinuousLinearMap.inl ℝ E ℝ) p.1 := by fun_prop
   rw [h_has.hasFDerivWithinAt.fderivWithin h_unique]
 
 /-- If `x₀ ∈ Ω_spatial_int n l`, then `x₀` belongs to `Ω_spatial n l`. -/
 lemma mem_Omega_spatial_of_int {l : ℝ} {x₀ : E n} (hx0_in : x₀ ∈ Ω_spatial_int n l) :
     x₀ ∈ Ω_spatial n l := by
-  unfold Ω_spatial_int at hx0_in
-  unfold Ω_spatial
-  intro i hi
-  exact Ioo_subset_Icc_self (hx0_in i hi)
+  exact fun i hi ↦ Ioo_subset_Icc_self (hx0_in i hi)
 
 /-- Spatial slices of a `C²` function on the closed cylinder are `C²` inside the cube. -/
 private lemma contDiffAt_slice {n : ℕ} {l T t : ℝ} {x : E n} {u : E n → ℝ → ℝ}
@@ -284,21 +269,15 @@ lemma continuousOn_second_spatial_fderiv {n : ℕ} {l T : ℝ} {u : E n → ℝ 
     ContinuousOn (fun p : E n × ℝ ↦
       fderivWithin ℝ (fun x' ↦ fderivWithin ℝ (fun y ↦ u y p.2) (Ω_spatial n l) x') (Ω_spatial n l)
           p.1) (Ω_T n l T) := by
-  have h_unique_spatial : UniqueDiffOn ℝ (Ω_spatial n l) := by
-    unfold Ω_spatial
-    refine (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin n ↦ ℝ)).uniqueDiffOn_preimage_iff.mpr ?_
-    apply UniqueDiffOn.pi (𝕜 := ℝ)
-    intro i _
-    exact uniqueDiffOn_Icc hl
+  have h_unique_spatial := uniqueDiffOn_Ω_spatial n hl
   let u_1 := fun p' : E n × ℝ ↦ fderivWithin ℝ (fun x' ↦ u x' p'.2) (Ω_spatial n l) p'.1
   have h_unique_T : UniqueDiffOn ℝ (Ω_T n l T) := hΩ n hl hT
   let CompL1 := (ContinuousLinearMap.compL ℝ (E n) (E n × ℝ) ℝ).flip
       (ContinuousLinearMap.inl ℝ (E n) ℝ)
   have h_u1_eq : Set.EqOn u_1 (fun p' ↦ CompL1 (fderivWithin ℝ (fun p'' : E n × ℝ ↦ u p''.1 p''.2)
       (Ω_T n l T) p')) (Ω_T n l T) := by
-    intro p hp
-    exact fderivWithin_slice_eq_comp_inl (h_unique_spatial p.1 hp.1) hp.2
-        (h_smooth.differentiableOn (by norm_num) p hp)
+    exact fun p hp ↦ fderivWithin_slice_eq_comp_inl (h_unique_spatial p.1 hp.1) hp.2
+      (h_smooth.differentiableOn (by norm_num) p hp)
   have h_fderiv_u_C1 : ContDiffOn ℝ 1 (fun p ↦ fderivWithin ℝ (fun p' : E n × ℝ ↦ u p'.1 p'.2)
       (Ω_T n l T) p) (Ω_T n l T) :=
     h_smooth.fderivWithin h_unique_T (by norm_num)
@@ -309,9 +288,8 @@ lemma continuousOn_second_spatial_fderiv {n : ℕ} {l T : ℝ} {u : E n → ℝ 
   have h_partial_u1_eq : Set.EqOn (fun p ↦ fderivWithin ℝ (fun x' ↦ u_1 (x', p.2))
       (Ω_spatial n l) p.1)
       (fun p ↦ CompL1_u1 (fderivWithin ℝ u_1 (Ω_T n l T) p)) (Ω_T n l T) := by
-    intro p hp
-    exact fderivWithin_slice_eq_comp_inl (h_unique_spatial p.1 hp.1) hp.2
-        (h_u1_C1.differentiableOn (by norm_num) p hp)
+    exact fun p hp ↦ fderivWithin_slice_eq_comp_inl (h_unique_spatial p.1 hp.1) hp.2
+      (h_u1_C1.differentiableOn (by norm_num) p hp)
   have h_fderiv_u1_cont : ContinuousOn (fun p ↦ fderivWithin ℝ u_1 (Ω_T n l T) p) (Ω_T n l T) :=
     h_u1_C1.continuousOn_fderivWithin h_unique_T (by norm_num)
   exact (CompL1_u1.continuous.comp_continuousOn h_fderiv_u1_cont).congr h_partial_u1_eq
@@ -321,11 +299,7 @@ spatial cube (Mathlib's `Δ[s]`, a one-sided notion on the lateral boundary). -/
 lemma continuousOn_spatial_laplacian {n : ℕ} {l T : ℝ} {u : E n → ℝ → ℝ} (hl : 0 < l)
     (hT : 0 < T) (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2) (Ω_T n l T)) :
     ContinuousOn (fun p : E n × ℝ ↦ (Δ[Ω_spatial n l] (fun x' ↦ u x' p.2)) p.1) (Ω_T n l T) := by
-  have h_unique_spatial : UniqueDiffOn ℝ (Ω_spatial n l) := by
-    unfold Ω_spatial
-    refine (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin n ↦ ℝ)).uniqueDiffOn_preimage_iff.mpr ?_
-    apply UniqueDiffOn.pi (𝕜 := ℝ)
-    exact fun i a ↦ uniqueDiffOn_Icc hl
+  have h_unique_spatial := uniqueDiffOn_Ω_spatial n hl
   let b := stdOrthonormalBasis ℝ (E n)
   have h_eq : Set.EqOn (fun p : E n × ℝ ↦ ∑ i, fderivWithin ℝ (fun x' ↦
         fderivWithin ℝ (fun y ↦ u y p.2) (Ω_spatial n l) x') (Ω_spatial n l) p.1 (b i) (b i))
@@ -334,8 +308,7 @@ lemma continuousOn_spatial_laplacian {n : ℕ} {l T : ℝ} {u : E n → ℝ → 
     simp only [laplacianWithin_eq_iteratedFDerivWithin_stdOrthonormalBasis _ h_unique_spatial hp.1,
       iteratedFDerivWithin_two_apply _ h_unique_spatial hp.1, Matrix.cons_val_zero,
       Matrix.cons_val_one, b]
-  refine ContinuousOn.congr ?_ h_eq.symm
-  refine continuousOn_finsetSum _ fun i _ ↦ ?_
+  refine ContinuousOn.congr (continuousOn_finsetSum _ fun i _ ↦ ?_) h_eq.symm
   exact ((ContinuousLinearMap.apply ℝ ℝ (b i)).continuous.comp
     (ContinuousLinearMap.apply ℝ (E n →L[ℝ] ℝ) (b i)).continuous).comp_continuousOn
       (continuousOn_second_spatial_fderiv hl hT h_smooth)
@@ -348,10 +321,9 @@ lemma u_laplacian_continuous {l T : ℝ} {x₀ : E n} {u : E n → ℝ → ℝ}
     (hx0_in : x₀ ∈ Ω_spatial_int n l)
     (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2) (Ω_T n l T)) :
     ContinuousWithinAt (fun t ↦ Δ (fun x' ↦ u x' t) x₀) (Iic T) T := by
-  have hx := mem_Omega_spatial_of_int n hx0_in
   have h : ContinuousWithinAt (fun t ↦ (Δ[Ω_spatial n l] (fun x' ↦ u x' t)) x₀) (Icc 0 T) T :=
     ((continuousOn_spatial_laplacian hl hT h_smooth).comp (f := fun t ↦ (x₀, t)) (by fun_prop)
-      fun t ht ↦ ⟨hx, ht⟩) T ⟨hT.le, le_rfl⟩
+      fun t ht ↦ ⟨mem_Omega_spatial_of_int n hx0_in, ht⟩) T ⟨hT.le, le_rfl⟩
   simp_rw [laplacianWithin_eq_laplacian (interior_spatial n l ▸ hx0_in)] at h
   exact h.mono_of_mem_nhdsWithin (Icc_mem_nhdsLE hT)
 
@@ -364,15 +336,9 @@ lemma derivWithin_slice_eq {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
     (hp1 : p.1 ∈ s)
     (hf : DifferentiableWithinAt ℝ f (s ×ˢ t) p) :
     derivWithin (fun y ↦ f (p.1, y)) t p.2 =
-    fderivWithin ℝ f (s ×ˢ t) p (0, 1) := by
-  have h_ix_diff : DifferentiableWithinAt ℝ (fun y ↦ (p.1, y)) t p.2 :=
-    (differentiableWithinAt_const p.1).prodMk differentiableWithinAt_id
-  have h_maps : Set.MapsTo (fun y ↦ (p.1, y)) t (s ×ˢ t) := fun y hy ↦ Set.mk_mem_prod hp1 hy
-  unfold derivWithin
-  erw [fderivWithin_comp p.2 hf h_ix_diff h_maps h_unique]
-  have h_has : HasFDerivAt (fun y ↦ (p.1, y)) (ContinuousLinearMap.inr ℝ E ℝ) p.2 := by fun_prop
-  rw [h_has.hasFDerivWithinAt.fderivWithin h_unique]
-  rfl
+    fderivWithin ℝ f (s ×ˢ t) p (0, 1) := (hf.hasFDerivWithinAt.comp_hasDerivWithinAt p.2
+    ((hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id p.2)).hasDerivWithinAt
+    fun _ hy ↦ mk_mem_prod hp1 hy).derivWithin h_unique
 
 /-- Assume `0 < T`, `0 < l`, `x₀ ∈ Ω_spatial_int n l`, and `(fun p : E n × ℝ ↦ u p.1 p.2)` is
 twice continuously differentiable on `Ω_T n l T`. Then the map `fun t ↦ derivWithin (fun s ↦ u x₀
@@ -468,9 +434,8 @@ lemma deriv_nonneg_of_isLocalMaxOn_Icc_right_general
     (hmax : IsLocalMaxOn f (Icc a T) T) :
     0 ≤ derivWithin f (Icc a T) T := by
   have h := ((hC1.differentiableOn one_ne_zero) T ⟨haT.le, le_rfl⟩).hasDerivWithinAt
-  have hT : 𝓝[Icc a T] T = 𝓝[≤] T := nhdsWithin_Icc_eq_nhdsLE haT
   refine (h.mono_of_mem_nhdsWithin (Icc_mem_nhdsLE haT)).nonneg_of_isLocalMaxOn_Iic ?_
-  rwa [IsLocalMaxOn, ← hT]
+  rwa [IsLocalMaxOn, ← nhdsWithin_Icc_eq_nhdsLE haT]
 
 /-- The strictly perturbed heat solution cannot attain its maximum in the spatial interior of the
 terminal time slice. -/
@@ -495,7 +460,6 @@ lemma heat_equation_no_top_edge_max
       (contDiffAt_const.mul (ContDiffAt.norm_sq ℝ contDiffAt_id)))
     ((hasDerivWithinAt_slice hx₀ hT' h_smooth).add_const
       (ε * ‖x₀‖ ^ 2)).differentiableWithinAt.hasDerivWithinAt
-  have hn' : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
   have h3 : 0 < 2 * (n : ℝ) * α * ε := by positivity
   linarith [mul_nonpos_of_nonneg_of_nonpos hα.le h1]
 
@@ -515,8 +479,7 @@ lemma max_v_on_S_boundary
   rcases Omega_T_decompose n hp_max_in with h_S | h_Int | h_Top
   · exact ⟨(x₀, t₀), h_S, hp_max_val⟩
   · exact False.elim (h_no_int x₀ t₀ h_Int hp_max_val)
-  · simp only [Top_Edge, Set.mem_prod, Set.mem_singleton_iff] at h_Top
-    rcases h_Top with ⟨hx0_in, rfl⟩
+  · obtain ⟨hx0_in, rfl⟩ := h_Top
     exact False.elim (h_no_top x₀ hx0_in hp_max_val)
 
 /-- **Maximum principle for the heat equation on a cube.** The supremum on the closed space-time
@@ -619,8 +582,7 @@ lemma parabolic_compact_nonempty
   obtain ⟨x₀, hx₀⟩ := hΩ_ne
   have h_comp : IsCompact (closure (parabolicCylinder n Ω T)) := by
     unfold parabolicCylinder
-    rw [closure_prod_eq, closure_Ioc hT.ne]
-    exact hΩ_bdd.isCompact_closure.prod isCompact_Icc
+    simpa [closure_prod_eq, closure_Ioc hT.ne] using hΩ_bdd.isCompact_closure.prod isCompact_Icc
   have h_mem : (x₀, (0 : ℝ)) ∈ parabolicBoundary n Ω T := by
     rw [parabolicBoundary_eq n hΩ_open hT]
     exact Or.inl ⟨subset_closure hx₀, rfl⟩
@@ -666,16 +628,11 @@ lemma parabolic_max_on_boundary
       ∀ p ∈ closure (Ω ×ˢ Set.Ioc 0 T), v p.1 p.2 ≤ v s.1 s.2 := by
   obtain ⟨h_cl_comp, h_cl_ne, -, -⟩ :=
     parabolic_compact_nonempty n hΩ_open hΩ_bdd hΩ_ne hT
-  have h_cl_comp' : IsCompact (closure (Ω ×ˢ Set.Ioc 0 T)) := h_cl_comp
-  have h_cl_ne' : (closure (Ω ×ˢ Set.Ioc 0 T)).Nonempty := h_cl_ne
-  obtain ⟨⟨x₀, t₀⟩, hp_in, hp_max⟩ :=
-    h_cl_comp'.exists_isMaxOn h_cl_ne' h_v_cont
+  obtain ⟨⟨x₀, t₀⟩, hp_in, hp_max⟩ := IsCompact.exists_isMaxOn h_cl_comp h_cl_ne h_v_cont
   rcases parabolic_closure_decompose hp_in with (h_Γ | h_int) | h_top
   · exact ⟨(x₀, t₀), h_Γ, hp_max⟩
   · exact absurd hp_max (h_no_int x₀ t₀ h_int)
-  · obtain ⟨hx₀, ht₀⟩ := h_top
-    rw [Set.mem_singleton_iff] at ht₀
-    subst ht₀
+  · obtain ⟨hx₀, rfl⟩ := h_top
     exact absurd hp_max (h_no_top x₀ hx₀)
 
 end Heat

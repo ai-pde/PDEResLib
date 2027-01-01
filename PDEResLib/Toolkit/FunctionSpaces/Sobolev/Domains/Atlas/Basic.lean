@@ -175,7 +175,6 @@ theorem GraphChart.isBounded_cylinder (c : GraphChart R Ω) (ρ η : ℝ) :
   refine (isBounded_closedBall (x := c.center)
     (r := ρ + (η + B + |c.ℓ c.center|) * ‖c.v‖)).subset fun x hx ↦ ?_
   have hxB : |c.g (π x)| ≤ B := by
-    rw [← Real.norm_eq_abs]
     refine hB _ ?_
     rw [mem_closedBall, dist_eq_norm, ← map_sub]
     exact hx.1.le

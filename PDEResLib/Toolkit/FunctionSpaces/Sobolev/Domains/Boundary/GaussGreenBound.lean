@@ -217,19 +217,14 @@ theorem LipschitzAtlas.exists_mem_band (A : LipschitzAtlas Ω) {x z : E} (hz : z
   set π := kerProjAlong c.ℓ c.hv
   have hgz : c.g (π z) = c.ℓ z := c.apply_eq_of_mem_frontier hz (c.cylinder_mono
     (by rw [A.chart_r]; linarith [A.r_pos]) (by rw [A.chart_h]; linarith [A.h_pos]) hi)
-  have hπ : ‖π x - π z‖ ≤ δ * ‖π‖ := by
-    rw [← map_sub, mul_comm]
-    exact π.le_opNorm_of_le hxz
+  have hπ : ‖π x - π z‖ ≤ δ * ‖π‖ := by simpa [mul_comm] using π.le_opNorm_of_le hxz
   constructor
   · have hzc : ‖π z - π c.center‖ < A.r / 2 := by rw [← map_sub]; exact hi.1
     rw [mem_ball_iff_norm, A.chart_r]
     linarith [norm_sub_le_norm_sub_add_norm_sub (π x) (π z) (π c.center), hδ i]
-  · have hℓ : |c.ℓ x - c.ℓ z| ≤ ‖c.ℓ‖ * δ := by
-      rw [← map_sub]
-      exact c.ℓ.le_opNorm_of_le hxz
+  · have hℓ : |c.ℓ x - c.ℓ z| ≤ ‖c.ℓ‖ * δ := by simpa using c.ℓ.le_opNorm_of_le hxz
     have hg : |c.g (π z) - c.g (π x)| ≤ A.L * (δ * ‖π‖) := by
-      rw [abs_sub_comm]
-      exact ((A.lipschitzWith i).norm_sub_le _ _).trans (by gcongr)
+      simpa [abs_sub_comm] using ((A.lipschitzWith i).norm_sub_le _ _).trans (by gcongr)
     rw [mem_Icc, ← abs_le, ← sub_add_sub_cancel _ (c.ℓ z), ← hgz]
     rw [← hgz] at hℓ
     linarith [abs_add_le (c.ℓ x - c.g (π z)) (c.g (π z) - c.g (π x))]
@@ -287,7 +282,6 @@ theorem HasLipschitzBoundary.exists_limsup_enorm_setIntegral_sub_le
       limsup (fun t : ℝ ↦ ‖t⁻¹ • (∫ x in Ω, ψ (x + t • w) ∂μ - ∫ x in Ω, ψ x ∂μ)‖ₑ) (𝓝[>] 0) ≤
         C * ‖w‖ₑ * ∫⁻ x, ‖ψ x‖ₑ ∂boundaryMeasure Ω := by
   obtain ⟨A⟩ := h.nonempty_atlas hb
-  have := A.fintype
   choose C C' hC using fun i ↦ (A.chart i).exists_lintegral_band_le (F := F) μ
   let a : A.ι → ℝ≥0 := fun i ↦ ‖(A.chart i).ℓ‖₊ + A.L * ‖kerProjAlong (A.chart i).ℓ (A.chart i).hv‖₊
   refine ⟨∑ i, a i * C i, fun ψ K hlip hψc w ↦ ?_⟩
@@ -323,8 +317,7 @@ theorem HasLipschitzBoundary.exists_limsup_enorm_setIntegral_sub_le
       _ ≤ ∑ i, ENNReal.ofReal (t * ‖w‖ * a i) *
             (C i * I + C' i * K * ENNReal.ofReal (t * ‖w‖ * a i)) := by
           refine ((lintegral_mono_set hD).trans (lintegral_iUnion_le _ _)).trans ?_
-          rw [tsum_fintype]
-          exact Finset.sum_le_sum fun i _ ↦ hC i ψ K hlip _
+          simpa using Finset.sum_le_sum fun i _ ↦ hC i ψ K hlip _
       _ = _ := by
           simp only [hη, D, ENNReal.ofNNReal_finsetSum, ENNReal.coe_mul, Finset.sum_mul,
             Finset.mul_sum, ← Finset.sum_add_distrib, eNorm_eq_nnNorm]
@@ -420,16 +413,10 @@ theorem HasLipschitzBoundary.exists_norm_setIntegral_fderiv_le
       ‖∫ x in Ω, fderiv ℝ ψ x ∂μ‖ ≤ C * ∫ x, ‖ψ x‖ ∂boundaryMeasure Ω := by
   obtain ⟨C, hC⟩ := h.exists_norm_setIntegral_fderiv_apply_le (F := F) μ hb
   refine ⟨C, fun ψ hψ ↦ ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w ↦ ?_⟩
-  have hint : Integrable (fderiv ℝ ψ) (μ.restrict Ω) := by
-    have : IsFiniteMeasure (μ.restrict Ω) :=
-      isFiniteMeasure_restrict.2 (hb.measure_lt_top (μ := μ)).ne
-    obtain ⟨M, hM⟩ := (hb.isCompact_closure).exists_bound_of_continuousOn
-      (hψ.continuous_fderiv one_ne_zero).continuousOn
-    refine Integrable.of_bound (hψ.continuous_fderiv one_ne_zero).aestronglyMeasurable M ?_
-    exact ae_mono (Measure.restrict_mono subset_closure le_rfl)
-      ((ae_restrict_iff' isClosed_closure.measurableSet).2 (Eventually.of_forall hM))
-  rw [ContinuousLinearMap.integral_apply hint]
-  exact (hC ψ hψ w).trans_eq (by ring)
+  have hint : Integrable (fderiv ℝ ψ) (μ.restrict Ω) :=
+    ((hψ.continuous_fderiv one_ne_zero).continuousOn.integrableOn_compact
+      hb.isCompact_closure).mono_set subset_closure
+  simpa [ContinuousLinearMap.integral_apply hint] using (hC ψ hψ w).trans_eq (by ring)
 
 /-- **Gauss–Green inequality**, divergence form: on a bounded Lipschitz domain there is `C` with
 `|∫_Ω div V dμ| ≤ C ∫_{∂Ω} ‖V‖ dσ` for every `C¹` vector field `V : E → E`, where
@@ -443,14 +430,9 @@ theorem HasLipschitzBoundary.exists_abs_setIntegral_divergence_le (h : HasLipsch
   let tr : (E →L[ℝ] E) →L[ℝ] ℝ :=
     LinearMap.toContinuousLinearMap (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ)
   refine ⟨‖tr‖₊ * C, fun V hV ↦ ?_⟩
-  have hint : Integrable (fderiv ℝ V) (μ.restrict Ω) := by
-    have : IsFiniteMeasure (μ.restrict Ω) :=
-      isFiniteMeasure_restrict.2 (hb.measure_lt_top (μ := μ)).ne
-    obtain ⟨M, hM⟩ := (hb.isCompact_closure).exists_bound_of_continuousOn
-      (hV.continuous_fderiv one_ne_zero).continuousOn
-    refine Integrable.of_bound (hV.continuous_fderiv one_ne_zero).aestronglyMeasurable M ?_
-    exact ae_mono (Measure.restrict_mono subset_closure le_rfl)
-      ((ae_restrict_iff' isClosed_closure.measurableSet).2 (Eventually.of_forall hM))
+  have hint : Integrable (fderiv ℝ V) (μ.restrict Ω) :=
+    ((hV.continuous_fderiv one_ne_zero).continuousOn.integrableOn_compact
+      hb.isCompact_closure).mono_set subset_closure
   have htr : ∀ A : E →L[ℝ] E, tr A = LinearMap.trace ℝ E (A : E →ₗ[ℝ] E) := fun _ ↦ rfl
   simp_rw [← htr]
   rw [tr.integral_comp_comm hint, ← Real.norm_eq_abs]

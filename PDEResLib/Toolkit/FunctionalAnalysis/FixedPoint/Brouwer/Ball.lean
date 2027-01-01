@@ -135,21 +135,12 @@ theorem not_exists_retraction (n : ℕ) :
       ContinuousOn r (closedBall 0 1) ∧ MapsTo r (closedBall 0 1) (sphere 0 1) ∧
         ∀ x ∈ sphere (0 : EuclideanSpace ℝ (Fin n)) 1, r x = x := by
   rintro ⟨r, hr, hmaps, hid⟩
-  obtain ⟨x, hx, hfx⟩ :=
-    exists_mem_closedBall_fixedPoint_of_mapsTo (f := fun x ↦ -r x) hr.neg
-      fun y hy ↦ by
-    have := hmaps hy
-    rw [mem_sphere_zero_iff_norm] at this
-    rw [mem_closedBall_zero_iff, norm_neg, this]
-  have hxs : x ∈ sphere (0 : EuclideanSpace ℝ (Fin n)) 1 := by
-    have := hmaps hx
-    rw [mem_sphere_zero_iff_norm] at this ⊢
-    rw [← hfx, norm_neg, this]
-  have hx0 : x = 0 := by
-    have h2 : -x = x := by simpa only [hid x hxs] using hfx
-    have h3 : (2 : ℝ) • x = 0 := by rw [two_smul]; nth_rewrite 1 [← h2]; exact neg_add_cancel x
-    exact (smul_eq_zero.mp h3).resolve_left two_ne_zero
-  rw [hx0, mem_sphere_zero_iff_norm, norm_zero] at hxs
-  exact zero_ne_one hxs
+  have hn {y} (hy : y ∈ closedBall 0 1) : ‖r y‖ = 1 := mem_sphere_zero_iff_norm.1 (hmaps hy)
+  obtain ⟨x, hx, (hfx : -r x = x)⟩ := exists_mem_closedBall_fixedPoint_of_mapsTo
+    (f := fun x ↦ -r x) hr.neg fun y hy ↦ by simp [hn hy]
+  have hxs : ‖x‖ = 1 := by rw [← hfx, norm_neg, hn hx]
+  rw [hid x (mem_sphere_zero_iff_norm.2 hxs)] at hfx
+  have h2 : (2 : ℝ) • x = 0 := by rw [two_smul]; nth_rw 1 [← hfx]; exact neg_add_cancel x
+  simp [(smul_eq_zero.1 h2).resolve_left two_ne_zero] at hxs
 
 end FixedPoint.Brouwer

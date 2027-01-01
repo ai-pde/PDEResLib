@@ -77,8 +77,6 @@ theorem _root_.SchwartzMap.lineDerivOp_conjCLM (m : D) (φ : 𝓢(D, ℂ)) :
     ∂_{m} (SchwartzMap.conjCLM φ) = SchwartzMap.conjCLM (∂_{m} φ) := by
   ext x
   have h := ((Complex.conjCLE : ℂ →L[ℝ] ℂ).hasFDerivAt.comp x (φ.hasFDerivAt x)).fderiv
-  rw [SchwartzMap.lineDerivOp_apply_eq_fderiv, SchwartzMap.conjCLM_apply,
-    SchwartzMap.lineDerivOp_apply_eq_fderiv]
   exact congrArg (fun L ↦ L m) h
 
 end Schwartz
@@ -92,8 +90,6 @@ theorem _root_.SchwartzMap.fourierInv_conjCLM (φ : 𝓢(E, ℂ)) :
   ext ξ
   rw [SchwartzMap.fourierInv_coe, SchwartzMap.conjCLM_apply, SchwartzMap.fourier_coe,
     Real.fourierInv_eq, Real.fourier_eq, ← integral_conj]
-  congr 1
-  ext v
   simp [Circle.smul_def]
 
 /-- `𝓕 (conj φ) = conj (𝓕⁻ φ)`. -/
@@ -156,14 +152,7 @@ theorem _root_.TemperedDistribution.IsReal.sub (hu : u.IsReal) (hv : v.IsReal) :
 /-- A finite sum of real tempered distributions is real. -/
 theorem _root_.TemperedDistribution.isReal_sum {ι : Type*} (S : Finset ι) {u : ι → 𝓢'(D, ℂ)}
     (hu : ∀ i ∈ S, (u i).IsReal) : (∑ i ∈ S, u i).IsReal :=
-  by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simpa using isReal_zero
-  | insert a S ha ih =>
-    rw [Finset.sum_insert ha]
-    exact (hu a (Finset.mem_insert_self a S)).add
-      (ih fun i hi ↦ hu i (Finset.mem_insert_of_mem hi))
+  Finset.sum_induction u (·.IsReal) (fun _ _ ↦ .add) isReal_zero hu
 
 /-- Real tempered distributions form a closed set (for the topology of pointwise convergence). -/
 theorem _root_.TemperedDistribution.isClosed_setOf_isReal :

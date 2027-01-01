@@ -139,10 +139,8 @@ theorem norm_sub_lt_of_mem_graphCylinder {L : ℝ≥0} (hg : LipschitzWith L g) 
     ‖x - c‖ < ρ + (η + L * ρ) * ‖v‖ := by
   have h1 := abs_apply_sub_lt hc hx
   have h2 : |g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv c)| ≤ L * ρ := by
-    rw [← Real.dist_eq]
     refine (hg.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ L.val_nonneg)
-    rw [dist_eq_norm, ← map_sub]
-    exact hx.1.le
+    simpa [dist_eq_norm] using hx.1.le
   have hv0 : 0 < ‖v‖ := norm_pos_iff.2 (ne_zero_of_apply_eq_one hv)
   calc ‖x - c‖ ≤ ‖kerProjAlong ℓ hv (x - c)‖ + |ℓ x - ℓ c| * ‖v‖ :=
         norm_sub_le_kerProjAlong_add_abs c x
@@ -437,7 +435,6 @@ theorem IsLocalSupergraph.exists_chart (h : IsLocalSupergraph R Ω x₀) (hx₀ 
     intro x hx
     have h1 := abs_apply_sub_lt hgraph hx
     have h2 : |g (π x) - g (π x₀)| < η := by
-      rw [← Real.dist_eq]
       refine hgδ _ ?_
       rw [dist_eq_norm, ← map_sub]
       exact hx.1.trans_le (min_le_left _ _)

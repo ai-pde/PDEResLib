@@ -80,22 +80,19 @@ theorem level_lt_succ {M : ℝ} (hM : 0 < M) (n : ℕ) : level M n < level M (n 
 /-- Every level is at most `M`. -/
 theorem level_le {M : ℝ} (hM : 0 ≤ M) (n : ℕ) : level M n ≤ M := by
   unfold level
-  have := half_pow_pos n
-  nlinarith
+  nlinarith [half_pow_pos n]
 
 /-- Every level is nonnegative. -/
 theorem level_nonneg {M : ℝ} (hM : 0 ≤ M) (n : ℕ) : 0 ≤ level M n := by
   unfold level
-  have := half_pow_le_one n
-  nlinarith
+  nlinarith [half_pow_le_one n]
 
 /-- `(ρ_n − ρ_{n+1})⁻² = 16 · 4ⁿ`. -/
 theorem inv_sq_radius_sub_succ (n : ℕ) : 1 / (radius n - radius (n + 1)) ^ 2 = 16 * 4 ^ n := by
   rw [radius_sub_succ]
   have h : ((1 / 2 : ℝ) ^ (n + 2)) ^ 2 = 1 / (16 * 4 ^ n) := by
     rw [← pow_mul, one_div_pow]
-    congr 1
-    rw [show (n + 2) * 2 = 2 * n + 4 by ring, pow_add, pow_mul]; norm_num; ring
+    rw [show (n + 2) * 2 = 2 * n + 4 by ring, pow_add, pow_mul]; ring
   rw [h, one_div_one_div]
 
 /-- `(k_{n+1} − k_n)⁻² = 4 · 4ⁿ / M²`. -/

@@ -108,9 +108,7 @@ theorem exists_hilbertBasis_eigenvectors_pos [CompleteSpace E] [TopologicalSpace
   refine ⟨φ, μ, fun k ↦ ?_, heig⟩
   have hφk : φ k ≠ 0 := by
     intro h
-    have := φ.orthonormal.norm_eq_one k
-    rw [h, norm_zero] at this
-    exact zero_ne_one this
+    simpa [h, norm_zero] using φ.orthonormal.norm_eq_one k
   exact lt_of_le_of_ne (eigenvalue_nonneg_of_inner_nonneg T hpos hφk (heig k)) (hne k).symm
 
 end CompactSymmetric

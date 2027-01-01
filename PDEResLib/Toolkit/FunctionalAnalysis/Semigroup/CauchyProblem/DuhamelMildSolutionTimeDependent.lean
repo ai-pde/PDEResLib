@@ -62,6 +62,11 @@ theorem eq_zero_of_le_const_mul_integral {φ : ℝ → ℝ} {T M : ℝ} (hM : 0 
   (by simpa using le_mul_exp_of_le_add_const_mul_integral (a := 0) hM hφ (by simpa using hle) ht :
     φ t ≤ 0).antisymm (hφ0 t ht)
 
+/-- If `‖S‖ ≤ 1` and `‖a - b‖ ≤ c`, then `‖S a - S b‖ ≤ c`. -/
+private theorem norm_apply_sub_apply_le {S : X →L[ℝ] X} (hS : ‖S‖ ≤ 1) {a b : X} {c : ℝ}
+    (h : ‖a - b‖ ≤ c) : ‖S a - S b‖ ≤ c := by
+  simpa using (S.le_of_opNorm_le hS _).trans ((one_mul _).trans_le h)
+
 /-- **Uniqueness for the Duhamel equation `u(t) = w(t) + ∫₀ᵗ S(t − r) N(r, u(r)) dr`** with
 contractive propagators and a uniformly `M`-Lipschitz nonlinearity. -/
 theorem eqOn_of_eq_add_integral {T M : ℝ} (hM : 0 ≤ M) (S : ℝ → X →L[ℝ] X) (hS : ∀ s, ‖S s‖ ≤ 1)
@@ -72,33 +77,14 @@ theorem eqOn_of_eq_add_integral {T M : ℝ} (hM : 0 ≤ M) (S : ℝ → X →L[�
     (hu_eq : ∀ t ∈ Icc 0 T, u t = w t + ∫ r in (0 : ℝ)..t, S (t - r) (N r (u r)))
     (hv_eq : ∀ t ∈ Icc 0 T, v t = w t + ∫ r in (0 : ℝ)..t, S (t - r) (N r (v r))) :
     ∀ t ∈ Icc 0 T, u t = v t := by
-  set φ : ℝ → ℝ := fun t ↦ ‖u t - v t‖ with hφ
-  have hφc : ContinuousOn φ (Icc 0 T) := (hu.sub hv).norm
-  have hle : ∀ t ∈ Icc 0 T, φ t ≤ M * ∫ r in (0 : ℝ)..t, φ r := by
-    intro t ht
-    have hpt : ∀ r, ‖S (t - r) (N r (u r)) - S (t - r) (N r (v r))‖ ≤ M * φ r := fun r ↦ by
-      rw [← map_sub]
-      calc ‖S (t - r) (N r (u r) - N r (v r))‖
-          ≤ ‖S (t - r)‖ * ‖N r (u r) - N r (v r)‖ := ContinuousLinearMap.le_opNorm _ _
-        _ ≤ 1 * (M * ‖u r - v r‖) :=
-            mul_le_mul (hS _) (hN _ _ _) (norm_nonneg _) zero_le_one
-        _ = M * φ r := one_mul _
-    have hφi : IntervalIntegrable (fun r ↦ M * φ r) volume 0 t :=
-      ((hφc.mono (Icc_subset_Icc le_rfl ht.2)).intervalIntegrable_of_Icc ht.1).const_mul M
-    calc φ t = ‖(∫ r in (0 : ℝ)..t, S (t - r) (N r (u r))) -
-          ∫ r in (0 : ℝ)..t, S (t - r) (N r (v r))‖ := by
-          rw [hφ]; dsimp only; rw [hu_eq t ht, hv_eq t ht]; congr 1; abel
-      _ = ‖∫ r in (0 : ℝ)..t, (S (t - r) (N r (u r)) - S (t - r) (N r (v r)))‖ := by
-          rw [intervalIntegral.integral_sub (hui t ht) (hvi t ht)]
-      _ ≤ ∫ r in (0 : ℝ)..t, ‖S (t - r) (N r (u r)) - S (t - r) (N r (v r))‖ :=
-          intervalIntegral.norm_integral_le_integral_norm ht.1
-      _ ≤ ∫ r in (0 : ℝ)..t, M * φ r :=
-          intervalIntegral.integral_mono_on ht.1 ((hui t ht).sub (hvi t ht)).norm hφi
-            fun r _ ↦ hpt r
-      _ = M * ∫ r in (0 : ℝ)..t, φ r := intervalIntegral.integral_const_mul _ _
-  have := eq_zero_of_le_const_mul_integral hM hφc (fun t _ ↦ norm_nonneg _) hle
-  intro t ht
-  exact sub_eq_zero.mp (norm_eq_zero.mp (this t ht))
+  have hφc : ContinuousOn (fun t ↦ ‖u t - v t‖) (Icc 0 T) := (hu.sub hv).norm
+  refine fun t ht ↦ sub_eq_zero.1 (norm_eq_zero.1
+    (eq_zero_of_le_const_mul_integral hM hφc (fun t _ ↦ norm_nonneg _) (fun t ht ↦ ?_) t ht))
+  rw [hu_eq t ht, hv_eq t ht, add_sub_add_left_eq_sub,
+    ← intervalIntegral.integral_sub (hui t ht) (hvi t ht), ← intervalIntegral.integral_const_mul]
+  exact intervalIntegral.norm_integral_le_of_norm_le ht.1
+    (ae_of_all _ fun r _ ↦ norm_apply_sub_apply_le (hS _) (hN r _ _))
+    (((hφc.mono (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1).const_mul M)
 
 /-! ## Existence: Picard iteration in `C([0,T]; X)` -/
 
@@ -162,26 +148,16 @@ include hS hN in
 lemma norm_picardTD_sub_le (u v : C(Icc (0 : ℝ) T, X)) (t : Icc (0 : ℝ) T) :
     ‖picardTD hT S hSc N hNc w hw u t - picardTD hT S hSc N hNc w hw v t‖ ≤
       ∫ r in (0 : ℝ)..(t : ℝ), M * ‖extTD hT u r - extTD hT v r‖ := by
-  have hcu : Continuous fun r : ℝ ↦ S ((t : ℝ) - r) (N r (extTD hT u r)) :=
-    (continuous_integrand_td hT S hSc N hNc u).comp (continuous_const.prodMk continuous_id)
-  have hcv : Continuous fun r : ℝ ↦ S ((t : ℝ) - r) (N r (extTD hT v r)) :=
-    (continuous_integrand_td hT S hSc N hNc v).comp (continuous_const.prodMk continuous_id)
-  have hpt : ∀ r : ℝ, ‖S ((t : ℝ) - r) (N r (extTD hT u r)) - S ((t : ℝ) - r) (N r (extTD hT v r))‖
-      ≤ M * ‖extTD hT u r - extTD hT v r‖ := fun r ↦ by
-    rw [← map_sub]
-    calc ‖S ((t : ℝ) - r) (N r (extTD hT u r) - N r (extTD hT v r))‖
-        ≤ ‖S ((t : ℝ) - r)‖ * ‖N r (extTD hT u r) - N r (extTD hT v r)‖ :=
-          ContinuousLinearMap.le_opNorm _ _
-      _ ≤ 1 * (M * ‖extTD hT u r - extTD hT v r‖) :=
-          mul_le_mul (hS _) (hN _ _ _) (norm_nonneg _) zero_le_one
-      _ = M * ‖extTD hT u r - extTD hT v r‖ := one_mul _
+  have hc (u : C(Icc (0 : ℝ) T, X)) :
+      IntervalIntegrable (fun r : ℝ ↦ S ((t : ℝ) - r) (N r (extTD hT u r))) volume 0 t :=
+    ((continuous_integrand_td hT S hSc N hNc u).comp
+      (continuous_const.prodMk continuous_id)).intervalIntegrable _ _
   rw [picardTD_apply, picardTD_apply, add_sub_add_left_eq_sub,
-    ← intervalIntegral.integral_sub (hcu.intervalIntegrable 0 t) (hcv.intervalIntegrable 0 t)]
-  refine (intervalIntegral.norm_integral_le_integral_norm t.property.1).trans ?_
-  exact intervalIntegral.integral_mono_on t.property.1 ((hcu.sub hcv).norm.intervalIntegrable 0 t)
-    ((((continuous_extTD hT u).sub (continuous_extTD hT v)).norm.const_mul M).intervalIntegrable 0
-    t)
-    fun r _ ↦ hpt r
+    ← intervalIntegral.integral_sub (hc u) (hc v)]
+  exact intervalIntegral.norm_integral_le_of_norm_le t.property.1
+    (ae_of_all _ fun r _ ↦ norm_apply_sub_apply_le (hS _) (hN r _ _))
+    ((((continuous_extTD hT u).sub (continuous_extTD hT v)).norm.const_mul M).intervalIntegrable
+      _ _)
 
 include hS hN in
 /-- **Iterated Picard estimate**: `‖𝓕ᵐu(t) − 𝓕ᵐv(t)‖ ≤ (Mt)ᵐ/m! ‖u − v‖`. -/
@@ -191,10 +167,7 @@ lemma norm_iterate_picardTD_sub_le (hM : 0 ≤ M) (u v : C(Icc (0 : ℝ) T, X)) 
       (M * (t : ℝ)) ^ m / m.factorial * ‖u - v‖ := by
   induction m generalizing t with
   | zero =>
-    simp only [Function.iterate_zero, id_eq, pow_zero, Nat.factorial_zero, Nat.cast_one,
-      div_one, one_mul]
-    have := ContinuousMap.norm_coe_le_norm (u - v) t
-    rwa [sub_apply] at this
+    simpa using ContinuousMap.norm_coe_le_norm (u - v) t
   | succ m ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
     refine (norm_picardTD_sub_le hT S hSc N hNc hN w hw hS _ _ t).trans ?_
@@ -232,9 +205,7 @@ lemma norm_iterate_picardTD_sub_le' (hM : 0 ≤ M) (u v : C(Icc (0 : ℝ) T, X))
     ‖(picardTD hT S hSc N hNc w hw)^[m] u - (picardTD hT S hSc N hNc w hw)^[m] v‖ ≤
       (M * T) ^ m / m.factorial * ‖u - v‖ := by
   rw [ContinuousMap.norm_le _ (by positivity)]
-  intro t
-  rw [sub_apply]
-  refine (norm_iterate_picardTD_sub_le hT S hSc N hNc hN w hw hS hM u v m t).trans ?_
+  refine fun t ↦ (norm_iterate_picardTD_sub_le hT S hSc N hNc hN w hw hS hM u v m t).trans ?_
   have h1 : 0 ≤ M * (t : ℝ) := mul_nonneg hM t.property.1
   have h2 : M * (t : ℝ) ≤ M * T := mul_le_mul_of_nonneg_left t.property.2 hM
   gcongr
@@ -245,25 +216,14 @@ include hS hN in
 /-- The Picard map has a fixed point in `C([0,T]; X)`. -/
 theorem exists_fixedPoint_picardTD (hM : 0 ≤ M) :
     ∃ u : C(Icc (0 : ℝ) T, X), picardTD hT S hSc N hNc w hw u = u := by
-  set F := picardTD hT S hSc N hNc w hw with hF
   obtain ⟨m, hm⟩ : ∃ m : ℕ, (M * T) ^ m / m.factorial < 1 :=
-    ((tendsto_order.1 (FloorSemiring.tendsto_pow_div_factorial_atTop (M * T))).2 1
-      one_pos).exists
-  have hK0 : 0 ≤ (M * T) ^ m / m.factorial := by positivity
-  set K : NNReal := ⟨(M * T) ^ m / m.factorial, hK0⟩ with hK
-  have hC : ContractingWith K (F^[m]) := by
-    refine ⟨?_, LipschitzWith.of_dist_le_mul fun u v ↦ ?_⟩
-    · exact_mod_cast hm
-    · rw [dist_eq_norm, dist_eq_norm]
-      exact norm_iterate_picardTD_sub_le' hT S hSc N hNc hN w hw hS hM u v m
-  have : Nonempty C(Icc (0 : ℝ) T, X) := ⟨0⟩
-  set x := hC.fixedPoint with hx
-  have hfix : Function.IsFixedPt (F^[m]) x := hC.fixedPoint_isFixedPt
-  have hFx : Function.IsFixedPt (F^[m]) (F x) := by
-    change F^[m] (F x) = F x
-    rw [← Function.iterate_succ_apply, Function.iterate_succ_apply', hfix.eq]
-  refine ⟨x, ?_⟩
-  rw [hC.fixedPoint_unique hFx, ← hx]
+    ((FloorSemiring.tendsto_pow_div_factorial_atTop (M * T)).eventually_lt_const one_pos).exists
+  have hC : ContractingWith ⟨(M * T) ^ m / m.factorial, by positivity⟩
+      ((picardTD hT S hSc N hNc w hw)^[m]) := by
+    refine ⟨mod_cast hm, LipschitzWith.of_dist_le_mul fun u v ↦ ?_⟩
+    rw [dist_eq_norm, dist_eq_norm]
+    exact norm_iterate_picardTD_sub_le' hT S hSc N hNc hN w hw hS hM u v m
+  exact ⟨_, hC.isFixedPt_fixedPoint_iterate⟩
 
 include hT hSc hNc hN hw hS in
 /-- **Existence of a mild solution** of `u(t) = w(t) + ∫₀ᵗ S(t − r) N(r, u(r)) dr` on `[0, T]`:
@@ -318,55 +278,24 @@ contraction family `S`, the map `t ↦ ∫₀ᵗ S(t − s) f(s) ds` is continuo
 (dominated convergence with the integrable bound `‖f‖`). -/
 theorem continuousOn_duhamelForcing :
     ContinuousOn (fun t ↦ ∫ s in (0 : ℝ)..t, S (t - s) (f s)) (Icc 0 T) := by
-  intro t₀ ht₀
-  set F : ℝ → ℝ → X := fun t s ↦ (Ioc 0 t).indicator (fun s ↦ S (t - s) (f s)) s with hF
-  have hrepr : ∀ t ∈ Icc 0 T, (∫ s in (0 : ℝ)..t, S (t - s) (f s)) = ∫ s, F t s := by
-    intro t ht
-    rw [intervalIntegral.integral_of_le ht.1, ← integral_indicator measurableSet_Ioc]
-  refine ContinuousWithinAt.congr ?_ hrepr (hrepr t₀ ht₀)
-  refine continuousWithinAt_of_dominated (bound := (Icc 0 T).indicator fun s ↦ ‖f s‖) ?_ ?_ ?_ ?_
-  · filter_upwards [self_mem_nhdsWithin] with t ht
-    rw [hF]
-    exact (aestronglyMeasurable_indicator_iff measurableSet_Ioc).mpr
-      (aestronglyMeasurable_forcing_integrand S hSc hfi ht)
-  · filter_upwards [self_mem_nhdsWithin] with t ht
-    refine ae_of_all _ fun s ↦ ?_
-    by_cases hs : s ∈ Ioc 0 t
-    · have hs' : s ∈ Icc 0 T := ⟨hs.1.le, hs.2.trans ht.2⟩
-      rw [hF]; dsimp only
-      rw [indicator_of_mem hs, indicator_of_mem hs']
-      calc ‖S (t - s) (f s)‖ ≤ ‖S (t - s)‖ * ‖f s‖ := ContinuousLinearMap.le_opNorm _ _
-        _ ≤ 1 * ‖f s‖ := mul_le_mul_of_nonneg_right (hS _) (norm_nonneg _)
-        _ = ‖f s‖ := one_mul _
-    · rw [hF]; dsimp only
-      rw [indicator_of_notMem hs, norm_zero]
-      exact indicator_nonneg (fun s _ ↦ norm_nonneg _) s
-  · exact (integrable_indicator_iff measurableSet_Icc).mpr hfi.norm
-  · have hae : ∀ᵐ s : ℝ, s ≠ t₀ := by
-      rw [ae_iff]
-      simp only [not_not, ofPred_eq_eq_singleton, Real.volume_singleton]
-    filter_upwards [hae] with s hs
-    apply ContinuousAt.continuousWithinAt
-    rcases lt_or_gt_of_ne hs with hlt | hgt
-    · by_cases hs0 : 0 < s
-      · have hev : (fun t ↦ S (t - s) (f s)) =ᶠ[𝓝 t₀] fun t ↦ F t s := by
-          filter_upwards [lt_mem_nhds hlt] with t ht
-          rw [hF]; dsimp only
-          have hmem : s ∈ Ioc 0 t := ⟨hs0, ht.le⟩
-          rw [indicator_of_mem hmem]
-        have hc : Continuous fun t : ℝ ↦ S (t - s) (f s) :=
-          hSc.comp ((continuous_id.sub continuous_const).prodMk continuous_const)
-        exact hc.continuousAt.congr hev
-      · have hev : (fun _ : ℝ ↦ (0 : X)) =ᶠ[𝓝 t₀] fun t ↦ F t s :=
-          Eventually.of_forall fun t ↦ by
-            rw [hF]; dsimp only
-            rw [indicator_of_notMem (show s ∉ Ioc 0 t from fun h ↦ hs0 h.1)]
-        exact continuousAt_const.congr hev
-    · have hev : (fun _ : ℝ ↦ (0 : X)) =ᶠ[𝓝 t₀] fun t ↦ F t s := by
-        filter_upwards [gt_mem_nhds hgt] with t ht
-        rw [hF]; dsimp only
-        rw [indicator_of_notMem (show s ∉ Ioc 0 t from fun h ↦ (not_le.mpr ht) h.2)]
-      exact continuousAt_const.congr hev
+  set g := (Icc 0 T).indicator f
+  have hg : Integrable g := (integrable_indicator_iff measurableSet_Icc).2 hfi
+  have hc : Continuous fun t ↦ ∫ s in (0 : ℝ)..t, S (t - s) (g s) :=
+    continuous_iff_continuousAt.2 fun t₀ ↦ ContinuousAt.comp (f := fun t : ℝ ↦ (t, t))
+      (intervalIntegral.continuousAt_parametric_primitive_of_dominated
+        (F := fun t s ↦ S (t - s) (g s)) (fun s ↦ ‖g s‖) (min 0 t₀ - 1) (max 0 t₀ + 1)
+        (fun t ↦ (hSc.comp_aestronglyMeasurable (f := fun s ↦ (t - s, g s))
+          ((by fun_prop : Continuous fun s ↦ t - s).aestronglyMeasurable.prodMk hg.1)).restrict)
+        (.of_forall fun t ↦ ae_of_all _ fun s ↦
+          ((S (t - s)).le_of_opNorm_le (hS _) _).trans_eq (one_mul _))
+        hg.norm.intervalIntegrable
+        (ae_of_all _ fun s ↦ (hSc.comp (f := fun t ↦ (t - s, g s)) (by fun_prop)).continuousAt)
+        ⟨by linarith [min_le_left 0 t₀], by linarith [le_max_left 0 t₀]⟩
+        ⟨by linarith [min_le_right 0 t₀], by linarith [le_max_right 0 t₀]⟩ (measure_singleton _))
+      (by fun_prop)
+  refine hc.continuousOn.congr fun t ht ↦ intervalIntegral.integral_congr fun s hs ↦ ?_
+  rw [uIcc_of_le ht.1] at hs
+  simp only [g, indicator_of_mem (show s ∈ Icc 0 T from ⟨hs.1, hs.2.trans ht.2⟩)]
 
 end Forcing
 

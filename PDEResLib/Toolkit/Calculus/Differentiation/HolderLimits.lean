@@ -47,8 +47,7 @@ omit [NormedSpace ℝ F] in
 /-- The increment of a difference is bounded by the increments. -/
 theorem norm_sub_sub_sub_le_add {a b c d : F} {A B : ℝ} (h1 : ‖a - c‖ ≤ A) (h2 : ‖b - d‖ ≤ B) :
     ‖a - b - (c - d)‖ ≤ A + B := by
-  rw [sub_sub_sub_comm]
-  exact (norm_sub_le _ _).trans (add_le_add h1 h2)
+  simpa [sub_sub_sub_comm] using (norm_sub_le _ _).trans (add_le_add h1 h2)
 
 /-- Two `C²` functions with a common Hölder bound `K` of the second derivatives, which differ by at
 most `δ` on a ball, have close derivatives at the centre. -/
@@ -81,7 +80,6 @@ theorem exists_norm_fderiv_sub_le_of_holder {α K r η : ℝ} (hα : 0 < α) (hK
   have h2 : C * (m / (2 * C)) + ε * (2 * K * r ^ (2 + α)) ≤ m := by
     have h3 : C * (m / (2 * C)) = m / 2 := by field_simp
     have h4 : ε * (2 * K * r ^ (2 + α)) ≤ m / 2 := by
-      have h5 : 0 ≤ 2 * K * r ^ (2 + α) := by positivity
       rw [hε, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) two_pos]
       nlinarith
     linarith
@@ -111,8 +109,7 @@ theorem exists_tendstoUniformlyOn_of_norm_sub_le {X G : Type*} [NormedAddCommGro
   refine (Metric.uniformCauchySeqOn_iff.2 fun η hη ↦ ?_).exists_tendstoUniformlyOn
   obtain ⟨N, hN⟩ := h (η / 2) (half_pos hη)
   refine ⟨N, fun m hm n hn x hx ↦ ?_⟩
-  rw [dist_eq_norm]
-  exact (hN m hm n hn x hx).trans_lt (half_lt_self hη)
+  simpa [dist_eq_norm] using (hN m hm n hn x hx).trans_lt (half_lt_self hη)
 
 /-- The limit of a uniformly convergent sequence with a common Hölder bound has the same bound. -/
 theorem norm_sub_le_of_tendstoUniformlyOn {X G : Type*} [NormedAddCommGroup X]

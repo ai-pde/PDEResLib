@@ -23,9 +23,7 @@ omit [NormedSpace ℝ E] in
 /-- The negative of a Lipschitz field is Lipschitz with the same constant. -/
 theorem lipschitzWith_neg_field {f : E → E} {K : ℝ≥0} (hf : LipschitzWith K f) :
     LipschitzWith K (fun x ↦ -f x) := by
-  refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
-  rw [dist_neg_neg]
-  exact hf.dist_le_mul x y
+  exact LipschitzWith.of_dist_le_mul fun x y ↦ by simpa using hf.dist_le_mul x y
 
 /-- **Global two-sided existence** for a globally Lipschitz autonomous field: `x' = f x`,
 `x t₀ = x₀` has a solution defined and differentiable on all of `ℝ`. -/

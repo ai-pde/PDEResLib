@@ -113,8 +113,7 @@ private theorem strictMono_consZeroSucc {a j : ℕ} {e : Fin a → Fin j} (he : 
   cases i using Fin.cases with
   | zero => simp [consZeroSucc, Fin.succ_pos]
   | succ i =>
-    simp only [consZeroSucc, ← Fin.succ_castSucc, Fin.cons_succ, Fin.succ_lt_succ_iff]
-    exact he Fin.castSucc_lt_succ
+    simpa [consZeroSucc, Fin.cons_succ, Fin.succ_lt_succ_iff] using he Fin.castSucc_lt_succ
 
 /-- `(Fin.cons v m : Fin (j + 1) → X) (consZeroSucc e i)` equals `(Fin.cons v (fun l ↦ m (e l)) :
 Fin (a + 1) → X) i`. -/
@@ -214,9 +213,7 @@ theorem leibniz_succ_apply_cons (j : ℕ) (P : (i : ℕ) → E [×i]→L[ℝ] �
   · -- the subset `insert 0 (s.map succ)`: the vector `v` goes to `P`
     set t := insert (0 : Fin (j + 1)) (s.map (Fin.succEmb j))
     have ht : #t = #s + 1 := by rw [card_insert_of_notMem (zero_notMem_map_succ s), card_map]
-    have htc : #tᶜ = #sᶜ := by
-      rw [card_compl, Fintype.card_fin, ht, hsc]
-      omega
+    have htc : #tᶜ = #sᶜ := by simp [card_compl, Fintype.card_fin, ht, hsc]
     have h1 : ∀ i, consZeroSucc e i ∈ t := fun i ↦ by
       cases i using Fin.cases with
       | zero => exact mem_insert_self _ _

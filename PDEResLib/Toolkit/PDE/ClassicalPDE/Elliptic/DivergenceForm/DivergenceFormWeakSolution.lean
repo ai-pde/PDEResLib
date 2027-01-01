@@ -125,11 +125,10 @@ theorem coeffForm_integrable (u v : WkpSpace volume Ω 2 1 ℝ) (i j : Fin d) :
       v.partialDerivLp i le_rfl x) (volume.restrict (Ω : Set _)) :=
     MemLp.integrable_mul (Lp.memLp (u.partialDerivLp j le_rfl))
       (Lp.memLp (v.partialDerivLp i le_rfl))
-  have hmeas : AEStronglyMeasurable (A.a i j) (volume.restrict (Ω : Set _)) :=
-    (A.measurable i j).aestronglyMeasurable
   have hbnd : ∀ᵐ x ∂(volume.restrict (Ω : Set _)), ‖A.a i j x‖ ≤ |lam| + |Lam| :=
-    ae_of_all _ fun x ↦ by rw [Real.norm_eq_abs]; exact abs_le_gen A i j x
-  exact (hprod.bdd_mul hmeas hbnd).congr (ae_of_all _ fun x ↦ by ring)
+    ae_of_all _ fun x ↦ by exact abs_le_gen A i j x
+  exact (hprod.bdd_mul ((A.measurable i j).aestronglyMeasurable) hbnd).congr
+    (ae_of_all _ fun x ↦ by ring)
 
 /-- `coeffForm A` is symmetric in its last two arguments. -/
 theorem coeffForm_comm (u v : WkpSpace volume Ω 2 1 ℝ) : coeffForm A u v = coeffForm A v u := by
@@ -137,8 +136,7 @@ theorem coeffForm_comm (u v : WkpSpace volume Ω 2 1 ℝ) : coeffForm A u v = co
   rw [Finset.sum_comm]
   congr 1; ext i; congr 1; ext j
   refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
-  have h : A.a j i y = A.a i j y := A.symm j i y
-  dsimp only; rw [h]; ring
+  dsimp only; rw [A.symm j i y]; ring
 
 /-- `coeffForm` preserves addition in the second argument. -/
 theorem coeffForm_add_right (u v w : WkpSpace volume Ω 2 1 ℝ) :
@@ -244,13 +242,12 @@ theorem IsCoeffWeakSolution.dirichletEnergy_le [NeZero d] (hlam : 0 < lam)
     coeffForm_comm A g v] at hpos
   rw [coeffForm_sub_right] at h
   have hE := dirichletEnergy_nonneg g
-  have hL : 1 ≤ Lam / lam := (one_le_div hlam).2 A.lam_le
   calc dirichletEnergy v ≤ Lam / lam * dirichletEnergy g := by
         rw [div_mul_eq_mul_div, le_div_iff₀' hlam]
         linarith [le_coeffForm_self A v, coeffForm_self_le A g]
     _ ≤ (Lam / lam) ^ 2 * dirichletEnergy g := by
         gcongr
-        exact le_self_pow₀ hL two_ne_zero
+        exact le_self_pow₀ ((one_le_div hlam).2 A.lam_le) two_ne_zero
 
 /-- The energy functional `I(f) = a(f,f)`. -/
 noncomputable def coeffEnergy (f : WkpSpace volume Ω 2 1 ℝ) : ℝ := coeffForm A f f
@@ -266,8 +263,7 @@ theorem IsCoeffMinimizer.isCoeffWeakSolution {g v : WkpSpace volume Ω 2 1 ℝ}
     (hv : IsCoeffMinimizer A g v) : IsCoeffWeakSolution A g v := by
   refine ⟨hv.1, fun φ hφ ↦ linear_coeff_eq_zero (M := coeffEnergy A φ) fun t ↦ ?_⟩
   have h := hv.2 (v + t • φ) (by
-    rw [add_sub_right_comm]
-    exact Submodule.add_mem _ hv.1 (Submodule.smul_mem _ t hφ))
+    simpa [add_sub_right_comm] using Submodule.add_mem _ hv.1 (Submodule.smul_mem _ t hφ))
   have hexp : coeffEnergy A (v + t • φ) =
       coeffEnergy A v + 2 * t * coeffForm A v φ + t ^ 2 * coeffEnergy A φ := by
     change coeffBilin A _ _ = _

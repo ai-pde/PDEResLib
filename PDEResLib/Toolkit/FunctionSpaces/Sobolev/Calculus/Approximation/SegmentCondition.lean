@@ -114,8 +114,7 @@ private theorem IsTestApprox.exists_seq (h : IsTestApprox μ Ω p k T f) :
       iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop
         (𝓝 0)) ∧ TendstoUniformlyOn (fun n x ↦ φ n x) f atTop T := by
   choose φ hφ hφT using fun n : ℕ ↦ h (n : ℝ≥0∞)⁻¹ (by simp)
-  refine ⟨φ, fun j hj ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    ENNReal.tendsto_inv_nat_nhds_zero (fun _ ↦ zero_le) fun n ↦ hφ n j hj,
+  refine ⟨φ, fun j hj ↦ tendsto_nhds_bot_mono' ENNReal.tendsto_inv_nat_nhds_zero fun n ↦ hφ n j hj,
     EMetric.tendstoUniformlyOn_iff.2 fun ε hε ↦ ?_⟩
   filter_upwards [ENNReal.tendsto_inv_nat_nhds_zero.eventually (gt_mem_nhds hε)] with n hn x hx
   exact edist_comm (f x) _ ▸ (hφT n x hx).trans_lt hn
@@ -180,8 +179,7 @@ private theorem exists_memWkp_top_eqOn_translate (hg : MemWkp μ Ω p k g) {S : 
     ae_restrict_mem Ω.isOpen.measurableSet] with x h0 h1 hx
   by_cases hxt : x + a ∈ (Ω : Set E)
   · rw [h1 ⟨hx, hxt⟩, indicator_of_mem hxt]
-  · rw [h0 fun hxK ↦ hxt (hKΩ hxK)]
-    exact (indicator_of_notMem hxt _).symm
+  · simpa [h0 fun hxK ↦ hxt (hKΩ hxK)] using (indicator_of_notMem hxt _).symm
 
 /-- **The translation step**: let `g ∈ W^{k,p}(Ω)` vanish on `closure Ω` off a compact set `S`
 inside a segment neighbourhood `U` with direction `y`, and let `T ⊆ closure Ω`. For every `ε ≠ 0`

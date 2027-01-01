@@ -103,8 +103,7 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_top (hf : MemWkp μ Ω ⊤ 1 f) {A : Set 
     have hAR : ∀ x ∈ A ∩ ball 0 R, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ ΩR := fun x hx t ht ↦ by
       refine ⟨hA x hx.1 t ht, mem_ball_zero_iff.2 ((norm_add_le _ _).trans_lt
         (add_lt_add_of_lt_of_le (mem_ball_zero_iff.1 hx.2) ?_))⟩
-      rw [norm_smul, Real.norm_of_nonneg ht.1]
-      exact mul_le_of_le_one_left (norm_nonneg _) ht.2
+      simpa [norm_smul, Real.norm_of_nonneg ht.1] using mul_le_of_le_one_left (norm_nonneg _) ht.2
     refine eLpNorm_top_le_of_forall_eLpNorm_natCast_le (hgA.mono_set inter_subset_left) hfin
       fun q hq ↦ ?_
     refine (((hf.mono_set inf_le_left).mono_exponent le_top hfin).eLpNorm_sub_comp_add_le
@@ -127,8 +126,7 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_top (hf : MemWkp μ Ω ⊤ 1 f) {A : Set 
     exact (hx.trans_eq (eLpNorm_exponent_top (hgA.mono_set inter_subset_left)).symm).trans
       (hpiece R)
   rw [← inter_iUnion, iUnion_ball_nat, inter_univ] at hU
-  rw [eLpNorm_exponent_top hgA]
-  exact eLpNormEssSup_le_of_ae_eNorm_bound hU
+  simpa [eLpNorm_exponent_top hgA] using eLpNormEssSup_le_of_ae_eNorm_bound hU
 
 /-- **The translation estimate for `W^{1,p}`, `1 ≤ p ≤ ∞`**: under the assumptions of
 `MemWkp.eLpNorm_sub_comp_add_le` (segments `[x, x + h]`, `x ∈ A`, in `Ω`),

@@ -46,15 +46,12 @@ theorem exists_eLpNorm_sub_setAverage_le_ball :
   rcases (finrank ℝ E).eq_zero_or_pos with hn | hn
   · have := finrank_zero_iff.1 hn
     refine ⟨0, le_rfl, fun x₀ R hR f _ ↦ ?_⟩
-    have : IsFiniteMeasure (μ.restrict (ball x₀ R)) :=
-      isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
     have h0 : μ.restrict (ball x₀ R) ≠ 0 := by simpa using (measure_ball_pos μ x₀ hR).ne'
     have : NeZero (μ.restrict (ball x₀ R)) := ⟨h0⟩
     have : f = fun _ ↦ f 0 := funext fun x ↦ congrArg f (Subsingleton.elim x 0)
     rw [this]
     simp
   obtain ⟨C, hC, h⟩ := exists_eLpNorm_sub_average_le μ F hn
-  have hn' : (finrank ℝ E : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   set m := μ.real (ball (0 : E) 1)
   have hm : 0 < m := ENNReal.toReal_pos (measure_ball_pos μ _ one_pos).ne' measure_ball_lt_top.ne
   refine ⟨C * 2 ^ finrank ℝ E * m ^ (-(1 - 1 / (finrank ℝ E : ℝ))), by positivity,
@@ -90,8 +87,6 @@ theorem exists_eLpNorm_le_ball_of_setIntegral_eq_zero :
             (μ.restrict (ball x₀ R)) := by
   obtain ⟨C, hC0, hC⟩ := exists_eLpNorm_sub_setAverage_le_ball (μ := μ) (F := F) (p := p)
   refine ⟨C, hC0, fun x₀ R hR f hf h0 ↦ ?_⟩
-  have h := hC x₀ R hR f hf
-  rw [setAverage_eq, h0, smul_zero] at h
-  simpa using h
+  simpa [setAverage_eq, h0, smul_zero] using hC x₀ R hR f hf
 
 end PDEResLib

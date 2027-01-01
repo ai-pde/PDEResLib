@@ -133,10 +133,10 @@ private theorem indKernel_le_midpoint (hsp : 0 ≤ s * p.toReal) (x y : E) :
   have hc : 0 ≤ c := by positivity
   set u := B.indicator (1 : E → ℝ)
   have hxm : ‖x - y‖ₑ = 2 * ‖x - m‖ₑ := by
-    rw [show x - y = (2 : ℝ) • (x - m) by simp only [m]; module, eNorm_smul,
+    rw [show x - y = (2 : ℝ) • (x - m) by module, eNorm_smul,
       Real.eNorm_eq_ofReal (by norm_num), ENNReal.ofReal_ofNat]
   have hym : ‖y - m‖ₑ = ‖x - m‖ₑ := by
-    rw [show y - m = -(x - m) by simp only [m]; module, eNorm_neg]
+    rw [show y - m = -(x - m) by module, eNorm_neg]
   set A := (2 : ℝ≥0∞) ^ c
   have hA0 : A ≠ 0 := (ENNReal.rpow_pos (by norm_num) (by norm_num)).ne'
   have hAt : A ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hc (by norm_num)
@@ -237,7 +237,6 @@ theorem measure_inter_eq_zero_or_measure_diff_eq_zero_of_fracDiffENorm_lt_top
       ENNReal.rpow_lt_rpow_of_exponent_lt (by norm_num) (by norm_num) (by linarith)
     exact hle.not_gt hlt
   -- hence `1_B x = 1_B y` for a.e. `(x, y) ∈ Ω × Ω`
-  have hu : Measurable (B.indicator (1 : E → ℝ)) := measurable_const.indicator hB
   have hz : fracDiffENorm μ Ω p s (B.indicator (1 : E → ℝ)) = 0 := by
     have h0 := fracDiffENorm_indicator_rpow (μ := μ) (Ω := Ω) (s := s) hp0 hp hB
     rw [← hT, hT0, ENNReal.rpow_eq_zero_iff] at h0
@@ -290,8 +289,7 @@ theorem not_memWsp_of_ae_eq_indicator {Ω : Opens E} (hs : s < 1) (hsp : 1 < s *
   revert h'
   rw [hfl, imp_false, not_lt, top_le_iff]
   rw [← fracDiffENorm_eq_top_of_ae_eq_indicator hsp Ω.isOpen.measurableSet hΩ hB h₁ h₂ hg]
-  rw [weakIteratedFDeriv_zero]
-  exact fracDiffENorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E ℝ).symm g
+  simpa using fracDiffENorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E ℝ).symm g
 
 end Indicator
 

@@ -200,7 +200,6 @@ theorem exists_eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_weakFDeriv_rpow (μ : Measure
   -- `n ≥ 3`: Hölder between `L²` and `L^{2*}`
   have h2n : (2 : ℝ≥0) < n := by exact_mod_cast hn3
   have hn2 : (0 : ℝ) < n - 2 := sub_pos.2 (by exact_mod_cast h2n)
-  have hnR : (0 : ℝ) < n := by linarith
   refine ⟨SNormLESNormFDerivOfEqConst ℝ μ ((2 : ℝ≥0) : ℝ) ^ ((n : ℝ) / (n + 2)), fun Ω v hv ↦ ?_⟩
   have hS := MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate (p := 2) hv
     one_le_two h2n
@@ -219,8 +218,7 @@ theorem exists_eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_weakFDeriv_rpow (μ : Measure
       push_cast
       field_simp
       ring
-    · rw [NNReal.coe_ofNat, sub_nonneg]
-      exact inv_anti₀ two_pos (by linarith)
+    · simpa using inv_anti₀ two_pos (by linarith)
   have hI := Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow hv.memLp.aestronglyMeasurable
     two_ne_zero (ENNReal.coe_ne_zero.2 hq0.ne') (by positivity)
     (div_le_one_of_le₀ (by linarith) (by positivity)) hr

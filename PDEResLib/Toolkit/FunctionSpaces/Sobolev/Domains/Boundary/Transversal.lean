@@ -57,8 +57,7 @@ private theorem GraphChart.exists_inner_neg_v_outwardNormal_ge
   rw [hinner, mul_one_div, one_le_div hψ]
   calc ‖L ∘L π - c.ℓ‖ ≤ ‖L ∘L π‖ + ‖c.ℓ‖ := norm_sub_le _ _
     _ ≤ ‖L‖ * ‖(π : E →L[ℝ] LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))‖ + ‖c.ℓ‖ := by
-        gcongr
-        exact ContinuousLinearMap.opNorm_comp_le _ _
+        simpa using ContinuousLinearMap.opNorm_comp_le _ _
     _ ≤ K * ‖(π : E →L[ℝ] LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))‖ + ‖c.ℓ‖ := by
         gcongr
         exact hK _ hπx

@@ -63,12 +63,9 @@ theorem eLpNorm_le_measure_mul_eLpNorm_deriv {g : ℝ → F} (hg : ContDiff ℝ 
     rw [Measure.restrict_apply_univ, smul_eq_mul]
   -- Hölder's inequality on `U`
   have h2 : M ≤ eLpNorm (deriv g) p volume * volume U ^ (1 - p.toReal⁻¹) := by
-    have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp
-      ((hg.continuous_deriv le_rfl).aestronglyMeasurable (μ := volume.restrict U))
-    rw [eLpNorm_one_eq_lintegral_eNorm (by fun_prop), Measure.restrict_apply_univ,
-      ENNReal.toReal_one,
-      div_one, one_div] at h
-    exact h.trans (by gcongr; exact Measure.restrict_le_self)
+    rw [← one_div]
+    exact (setLIntegral_enorm_le_eLpNorm_mul (hg.continuous_deriv le_rfl).aestronglyMeasurable
+      hp).trans (by gcongr; exact Measure.restrict_le_self)
   have hp' : p.toReal⁻¹ ≤ 1 := by
     rcases eq_or_ne p ⊤ with rfl | hpt
     · simp

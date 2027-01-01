@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Robin.RobinUniqueness
+import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Harmonic.Sequences
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Neumann.NeumannCompatibility
 import Mathlib.MeasureTheory.Function.L2Space
 
@@ -11,9 +11,11 @@ outward unit normal `ν = PDEResLib.outwardNormal Ω`; the boundary is `frontier
 measure `PDEResLib.boundaryMeasure Ω`, functions are `C²` on an open neighbourhood
 `O ⊇ closure Ω`.
 
+`PDEResLib.eq_zero_of_nonneg_of_setIntegral_eq_zero`: a continuous nonnegative integrand with zero
+integral over an open set vanishes there.
+
 Main results (all consequences of Green's first identity,
 `PDEResLib.HasCkBoundary.setIntegral_mul_laplacian_add_inner_gradient_eq`):
-
 * `energy_identity` — `∫_Ω |∇u|² = ∫_{∂Ω} u ∂_νu − ∫_Ω u Δu`;
 * `gradient_eq_zero_of_integral_sq_eq_zero`, `exists_eq_const_closure_of_gradient_eq_zero` —
   `∫_Ω |∇u|² = 0 ⇒ ∇u = 0 on Ω ⇒ u ≡ K on closure Ω` (`Ω` connected);
@@ -37,8 +39,37 @@ Main results (all consequences of Green's first identity,
 open MeasureTheory Set Bornology
 open scoped RealInnerProductSpace ENNReal Laplacian
 
-namespace Elliptic.Neumann
+/-! ### Vanishing of nonnegative integrands -/
 
+namespace PDEResLib
+
+/-- **Vanishing of a continuous nonnegative integrand with zero integral**: if `f` is continuous
+and nonnegative on the open set `Ω`, integrable on `Ω`, and `∫_Ω f = 0`, then `f = 0` everywhere
+on `Ω` (for a measure that charges nonempty open sets). -/
+theorem eq_zero_of_nonneg_of_setIntegral_eq_zero {X : Type*} [TopologicalSpace X]
+    [MeasurableSpace X] [OpensMeasurableSpace X] {μ : Measure X} [μ.IsOpenPosMeasure]
+    {Ω : Set X} (hΩ : IsOpen Ω) {f : X → ℝ} (hf : ContinuousOn f Ω) (h0 : ∀ x ∈ Ω, 0 ≤ f x)
+    (hint : IntegrableOn f Ω μ) (hzero : ∫ x in Ω, f x ∂μ = 0) :
+    ∀ x ∈ Ω, f x = 0 :=
+  Measure.eqOn_open_of_ae_eq ((setIntegral_eq_zero_iff_of_nonneg_ae
+    (ae_restrict_of_forall_mem hΩ.measurableSet h0) hint).1 hzero) hΩ hf continuousOn_const
+
+end PDEResLib
+
+namespace Elliptic
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E] {Ω : Set E}
+
+/-- On a bounded set, a function continuous on an open set containing `closure Ω` is integrable
+on `Ω`. -/
+theorem integrableOn_of_continuousOn_closure (hb : IsBounded Ω) {O : Set E}
+    (hΩO : closure Ω ⊆ O) {k : E → ℝ} (hk : ContinuousOn k O) : IntegrableOn k Ω :=
+  ((hk.mono hΩO).integrableOn_compact hb.isCompact_closure).mono_set subset_closure
+
+end Elliptic
+
+namespace Elliptic.Neumann
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {Ω : Set E}
 
@@ -61,20 +92,16 @@ theorem energy_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     ∫ x in Ω, ‖gradient u x‖ ^ 2 =
       (∫ x, u x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
           ∂PDEResLib.boundaryMeasure Ω) - ∫ x in Ω, u x * Δ u x := by
+  have _ := hΩ
   have hu1 : ContDiffOn ℝ 1 u O := hu.of_le one_le_two
   have hG := hC1.setIntegral_mul_laplacian_add_inner_gradient_eq hb hO hΩO hu1 hu
-  have hgrad : ContinuousOn (fun y ↦ gradient u y) O := continuousOn_gradient hO hu1
   have h1 : IntegrableOn (fun x ↦ u x * Δ u x) Ω :=
     integrableOn_of_continuousOn_closure hb hΩO
       (hu1.continuousOn.mul (hu.continuousOn_laplacian hO))
   have h2 : IntegrableOn (fun x ↦ ‖gradient u x‖ ^ 2) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO (hgrad.norm.pow 2)
-  have hsplit : ∫ x in Ω, (u x * Δ u x + ⟪gradient u x, gradient u x⟫) =
-      (∫ x in Ω, u x * Δ u x) + ∫ x in Ω, ‖gradient u x‖ ^ 2 := by
-    rw [← integral_add h1 h2]
-    refine setIntegral_congr_fun hΩ fun x _ ↦ ?_
-    rw [real_inner_self_eq_norm_sq]
-  linarith [hG, hsplit]
+    integrableOn_of_continuousOn_closure hb hΩO ((continuousOn_gradient hO hu1).norm.pow 2)
+  simp only [real_inner_self_eq_norm_sq, integral_add h1 h2] at hG
+  linarith
 
 /-- **Energy identity for `−Δu + c u = f`**:
 `∫_Ω (|∇u|² + c u²) = ∫_{∂Ω} u ∂_νu dS + ∫_Ω f u`. -/
@@ -137,13 +164,11 @@ theorem gradient_eq_zero_of_integral_sq_eq_zero (hΩ : IsOpen Ω) (hb : IsBounde
     {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O) {u : E → ℝ}
     (hu : ContDiffOn ℝ 1 u O) (hE : ∫ x in Ω, ‖gradient u x‖ ^ 2 = 0) :
     ∀ x ∈ Ω, gradient u x = 0 := by
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have hsq : ContinuousOn (fun y ↦ ‖gradient u y‖ ^ 2) O :=
-    (continuousOn_gradient hO hu).norm.pow 2
-  intro x hx
-  have h := PDEResLib.eq_zero_of_nonneg_of_setIntegral_eq_zero hΩ (hsq.mono hΩsub)
-    (fun y _ ↦ sq_nonneg _) (integrableOn_of_continuousOn_closure hb hΩO hsq) hE x hx
-  exact norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h)
+  have hsq := (continuousOn_gradient hO hu).norm.pow 2
+  have h := PDEResLib.eq_zero_of_nonneg_of_setIntegral_eq_zero hΩ
+    (hsq.mono (subset_closure.trans hΩO)) (fun y _ ↦ sq_nonneg _)
+    (integrableOn_of_continuousOn_closure hb hΩO hsq) hE
+  simpa using h
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- A continuous function on `O ⊇ closure Ω` that vanishes on `Ω` vanishes on `closure Ω`. -/
@@ -208,6 +233,18 @@ theorem exists_eq_const_of_neumann_harmonic (hΩ : IsOpen Ω) (hb : IsBounded Ω
       continuousOn_const (fun _ _ ↦ le_rfl) (fun x hx ↦ by simp [hlap x hx])
       fun x hx ↦ by rw [hbc x hx, mul_zero]).1
 
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- On `closure Ω`, the Laplacian and the gradient of a difference of two functions which are `C²`
+near `closure Ω` are the differences of the Laplacians and of the gradients. -/
+private lemma laplacian_sub_and_gradient_sub {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
+    {u₁ u₂ : E → ℝ} (hu₁ : ContDiffOn ℝ 2 u₁ O) (hu₂ : ContDiffOn ℝ 2 u₂ O) {x : E}
+    (hx : x ∈ closure Ω) : Δ (fun y ↦ u₁ y - u₂ y) x = Δ u₁ x - Δ u₂ x ∧
+      gradient (fun y ↦ u₁ y - u₂ y) x = gradient u₁ x - gradient u₂ x := by
+  have h₁ := hu₁.contDiffAt (hO.mem_nhds (hΩO hx))
+  have h₂ := hu₂.contDiffAt (hO.mem_nhds (hΩO hx))
+  exact ⟨h₁.laplacian_sub h₂, PDEResLib.Laplace.gradient_sub (h₁.differentiableAt two_ne_zero)
+    (h₂.differentiableAt two_ne_zero)⟩
+
 /-- **Neumann data determine the solution up to a constant**: two `C²` solutions of `Δu = f` in
 `Ω`, `∂_νu = g` on `∂Ω` (`Ω` bounded, connected, `C¹`) differ by a constant on `closure Ω`. -/
 theorem neumann_unique_up_to_const (hΩ : IsOpen Ω) (hb : IsBounded Ω)
@@ -219,23 +256,12 @@ theorem neumann_unique_up_to_const (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hbc₁ : ∀ x ∈ frontier Ω, ⟪gradient u₁ x, PDEResLib.outwardNormal Ω x⟫ = g x)
     (hbc₂ : ∀ x ∈ frontier Ω, ⟪gradient u₂ x, PDEResLib.outwardNormal Ω x⟫ = g x) :
     ∃ K : ℝ, ∀ x ∈ closure Ω, u₁ x = u₂ x + K := by
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have hw : ContDiffOn ℝ 2 (fun y ↦ u₁ y - u₂ y) O := hu₁.sub hu₂
-  have hlap : ∀ x ∈ Ω, Δ (fun y ↦ u₁ y - u₂ y) x = 0 := fun x hx ↦ by
-    rw [show Δ (fun y ↦ u₁ y - u₂ y) x = Δ u₁ x - Δ u₂ x from
-        (hu₁.contDiffAt (hO.mem_nhds (hΩsub hx))).laplacian_sub
-          (hu₂.contDiffAt (hO.mem_nhds (hΩsub hx))), hpde₁ x hx,
-        hpde₂ x hx, sub_self]
-  have hbc : ∀ x ∈ frontier Ω,
-      ⟪gradient (fun y ↦ u₁ y - u₂ y) x, PDEResLib.outwardNormal Ω x⟫ = 0 := fun x hx ↦ by
-    rw [PDEResLib.Laplace.gradient_sub
-        (((hu₁.of_le one_le_two).contDiffAt
-          (hO.mem_nhds (hΩO (frontier_subset_closure hx)))).differentiableAt one_ne_zero)
-        (((hu₂.of_le one_le_two).contDiffAt
-          (hO.mem_nhds (hΩO (frontier_subset_closure hx)))).differentiableAt one_ne_zero),
-      inner_sub_left, hbc₁ x hx, hbc₂ x hx, sub_self]
-  obtain ⟨K, hK⟩ := exists_eq_const_of_neumann_harmonic hΩ hb hC1 hconn hO hΩO hw hlap hbc
-  exact ⟨K, fun x hx ↦ by have := hK x hx; linarith⟩
+  have hd {x : E} := laplacian_sub_and_gradient_sub (x := x) hO hΩO hu₁ hu₂
+  obtain ⟨K, hK⟩ := exists_eq_const_of_neumann_harmonic hΩ hb hC1 hconn hO hΩO (hu₁.sub hu₂)
+    (fun x hx ↦ by rw [(hd (subset_closure hx)).1, hpde₁ x hx, hpde₂ x hx, sub_self])
+    fun x hx ↦ by rw [(hd (frontier_subset_closure hx)).2, inner_sub_left, hbc₁ x hx, hbc₂ x hx,
+      sub_self]
+  exact ⟨K, fun x hx ↦ sub_eq_iff_eq_add'.1 (hK x hx)⟩
 
 /-- **Dirichlet uniqueness (energy method)**: a `C²` function harmonic in the bounded `C¹` domain
 `Ω` and vanishing on `∂Ω` vanishes on `closure Ω` (no connectedness needed). -/
@@ -258,20 +284,11 @@ theorem dirichlet_unique [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hu₁ : ContDiffOn ℝ 2 u₁ O) (hu₂ : ContDiffOn ℝ 2 u₂ O)
     (hpde₁ : ∀ x ∈ Ω, Δ u₁ x = f x) (hpde₂ : ∀ x ∈ Ω, Δ u₂ x = f x)
     (hbc₁ : ∀ x ∈ frontier Ω, u₁ x = g x) (hbc₂ : ∀ x ∈ frontier Ω, u₂ x = g x) :
-    ∀ x ∈ closure Ω, u₁ x = u₂ x := by
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have hw : ContDiffOn ℝ 2 (fun y ↦ u₁ y - u₂ y) O := hu₁.sub hu₂
-  have hlap : ∀ x ∈ Ω, Δ (fun y ↦ u₁ y - u₂ y) x = 0 := fun x hx ↦ by
-    rw [show Δ (fun y ↦ u₁ y - u₂ y) x = Δ u₁ x - Δ u₂ x from
-        (hu₁.contDiffAt (hO.mem_nhds (hΩsub hx))).laplacian_sub
-          (hu₂.contDiffAt (hO.mem_nhds (hΩsub hx))), hpde₁ x hx,
-        hpde₂ x hx, sub_self]
-  have hbc : ∀ x ∈ frontier Ω, u₁ x - u₂ x = 0 := fun x hx ↦ by
-    rw [hbc₁ x hx, hbc₂ x hx, sub_self]
-  have h := eq_zero_of_dirichlet_harmonic hΩ hb hC1 hO hΩO hw hlap hbc
-  intro x hx
-  have := h x hx
-  linarith
+    ∀ x ∈ closure Ω, u₁ x = u₂ x := fun x hx ↦ sub_eq_zero.1 <|
+  eq_zero_of_dirichlet_harmonic hΩ hb hC1 hO hΩO (hu₁.sub hu₂)
+    (fun x hx ↦ by rw [(laplacian_sub_and_gradient_sub hO hΩO hu₁ hu₂ (subset_closure hx)).1,
+      hpde₁ x hx, hpde₂ x hx, sub_self])
+    (fun x hx ↦ sub_eq_zero.2 ((hbc₁ x hx).trans (hbc₂ x hx).symm)) x hx
 
 /-! ### (iii) The Neumann compatibility condition -/
 
@@ -286,10 +303,7 @@ theorem integral_eq_zero_of_neumann_zero (hΩ : MeasurableSet Ω) (hb : IsBounde
     ∫ x in Ω, f x = 0 := by
   have h := Elliptic.neumann_compatibility hΩ hb hC1 hO hΩO hu (f := fun x ↦ Δ u x)
     (g := fun _ ↦ 0) (fun x _ ↦ rfl) hbc
-  have hf : ∫ x in Ω, f x = -∫ x in Ω, Δ u x := by
-    rw [← integral_neg]
-    exact setIntegral_congr_fun hΩ fun x hx ↦ (hpde x hx).symm
-  rw [hf, h]
+  rw [← setIntegral_congr_fun hΩ hpde, integral_neg, h]
   simp
 
 /-! ### (iv) The Robin problem with a variable coefficient `a(x) > 0` -/
@@ -348,17 +362,11 @@ theorem robin_unique_var [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hbc₁ : ∀ x ∈ frontier Ω, ⟪gradient u₁ x, PDEResLib.outwardNormal Ω x⟫ + a x * u₁ x = h x)
     (hbc₂ : ∀ x ∈ frontier Ω, ⟪gradient u₂ x, PDEResLib.outwardNormal Ω x⟫ + a x * u₂ x = h x) :
     ∀ x ∈ closure Ω, u₁ x = u₂ x := by
-  have hd {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O) {x : E} (hx : x ∈ closure Ω) :
-      ContDiffAt ℝ 2 u x := hu.contDiffAt (hO.mem_nhds (hΩO hx))
+  have hd {x : E} := laplacian_sub_and_gradient_sub (x := x) hO hΩO hu₁ hu₂
   refine fun x hx ↦ sub_eq_zero.1 (eq_zero_of_robin_var hΩ hb hC1 hO hΩO ha (hu₁.sub hu₂)
     (fun x hx ↦ ?_) (fun x hx ↦ ?_) x hx)
-  · change Δ (u₁ - u₂) x = 0
-    rw [(hd hu₁ (subset_closure hx)).laplacian_sub (hd hu₂ (subset_closure hx)), hpde₁ x hx,
-      hpde₂ x hx, sub_self]
-  · have hx' := frontier_subset_closure hx
-    change ⟪gradient (fun y ↦ u₁ y - u₂ y) x, _⟫ + a x * (u₁ x - u₂ x) = 0
-    rw [PDEResLib.Laplace.gradient_sub ((hd hu₁ hx').differentiableAt two_ne_zero)
-      ((hd hu₂ hx').differentiableAt two_ne_zero), inner_sub_left]
+  · rw [(hd (subset_closure hx)).1, hpde₁ x hx, hpde₂ x hx, sub_self]
+  · rw [(hd (frontier_subset_closure hx)).2, inner_sub_left]
     linear_combination hbc₁ x hx - hbc₂ x hx
 
 /-! ### (v) The reaction–diffusion operator `−Δu + c u` with `c ≥ 0` -/
@@ -407,22 +415,11 @@ theorem reaction_dirichlet_unique [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBound
     (hpde₂ : ∀ x ∈ Ω, -Δ u₂ x + c x * u₂ x = f x)
     (hbc₁ : ∀ x ∈ frontier Ω, u₁ x = g x) (hbc₂ : ∀ x ∈ frontier Ω, u₂ x = g x) :
     ∀ x ∈ closure Ω, u₁ x = u₂ x := by
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have hw : ContDiffOn ℝ 2 (fun y ↦ u₁ y - u₂ y) O := hu₁.sub hu₂
-  have heq : ∀ x ∈ Ω, -Δ (fun y ↦ u₁ y - u₂ y) x + c x * (u₁ x - u₂ x) = 0 :=
-    fun x hx ↦ by
-      rw [show Δ (fun y ↦ u₁ y - u₂ y) x = Δ u₁ x - Δ u₂ x from
-        (hu₁.contDiffAt (hO.mem_nhds (hΩsub hx))).laplacian_sub
-          (hu₂.contDiffAt (hO.mem_nhds (hΩsub hx)))]
-      have e1 := hpde₁ x hx
-      have e2 := hpde₂ x hx
-      linarith
-  have hbc : ∀ x ∈ frontier Ω, u₁ x - u₂ x = 0 := fun x hx ↦ by
-    rw [hbc₁ x hx, hbc₂ x hx, sub_self]
-  have h := eq_zero_of_reaction_dirichlet hΩ hb hC1 hO hΩO hw hc hc0 heq hbc
-  intro x hx
-  have := h x hx
-  linarith
+  refine fun x hx ↦ sub_eq_zero.1 <| eq_zero_of_reaction_dirichlet hΩ hb hC1 hO hΩO
+    (hu₁.sub hu₂) hc hc0 (fun x hx ↦ ?_)
+    (fun x hx ↦ sub_eq_zero.2 ((hbc₁ x hx).trans (hbc₂ x hx).symm)) x hx
+  rw [(laplacian_sub_and_gradient_sub hO hΩO hu₁ hu₂ (subset_closure hx)).1]
+  linear_combination hpde₁ x hx - hpde₂ x hx
 
 /-! ### (vi) The Neumann problem and the Poincaré–Wirtinger inequality -/
 
@@ -433,7 +430,6 @@ theorem setIntegral_mul_le_sqrt_mul_sqrt_of_continuousOn (hb : IsBounded Ω) {O 
     ∫ x in Ω, f x * g x ≤ Real.sqrt (∫ x in Ω, f x ^ 2) * Real.sqrt (∫ x in Ω, g x ^ 2) := by
   have hL {h : E → ℝ} (hh : ContinuousOn h O) :
       MemLp h (ENNReal.ofReal 2) (volume.restrict Ω) := by
-    rw [ENNReal.ofReal_ofNat]
     exact (memLp_two_iff_integrable_sq (integrableOn_of_continuousOn_closure hb hΩO
       hh).aestronglyMeasurable).2 (integrableOn_of_continuousOn_closure hb hΩO (hh.pow 2))
   refine (integral_mono (integrableOn_of_continuousOn_closure hb hΩO (hf.mul hg))
@@ -455,10 +451,8 @@ theorem energy_identity_neumann_mean (hΩ : IsOpen Ω) (hb : IsBounded Ω)
       ∂PDEResLib.boundaryMeasure Ω = 0 :=
     setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by rw [hbc x hx, mul_zero]
   have hΔ0 : ∫ x in Ω, Δ u x = 0 := by
-    have h := integral_eq_zero_of_neumann_zero hΩ.measurableSet hb hC1 hO hΩO hu
-      (f := fun x ↦ -Δ u x) (fun x _ ↦ rfl) hbc
-    rw [integral_neg, neg_eq_zero] at h
-    exact h
+    simpa [integral_neg] using integral_eq_zero_of_neumann_zero hΩ.measurableSet hb hC1 hO hΩO hu
+      (fun x _ ↦ rfl) hbc
   have hΔi : IntegrableOn (Δ u) Ω :=
     integrableOn_of_continuousOn_closure hb hΩO (hu.continuousOn_laplacian hO)
   have huΔi : IntegrableOn (fun x ↦ u x * Δ u x) Ω :=
@@ -491,8 +485,7 @@ theorem integral_gradient_sq_le_of_neumann_of_integral_sub_setAverage_sq_le (hΩ
   have hD : 0 ≤ D := integral_nonneg fun x ↦ sq_nonneg _
   rcases (integral_nonneg fun x ↦ sq_nonneg _ :
     0 ≤ ∫ x in Ω, ‖gradient u x‖ ^ 2).eq_or_lt with h0 | h0
-  · rw [← h0]
-    positivity
+  · nlinarith
   · refine le_of_mul_le_mul_right ?_ h0
     rw [← sq]
     exact ((Real.le_sqrt' h0).1 hCS).trans ((mul_le_mul_of_nonneg_right hPW hD).trans_eq (by ring))
@@ -528,17 +521,12 @@ theorem reaction_robin_unique_var (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hbc₁ : ∀ x ∈ frontier Ω, ⟪gradient u₁ x, PDEResLib.outwardNormal Ω x⟫ + a x * u₁ x = h x)
     (hbc₂ : ∀ x ∈ frontier Ω, ⟪gradient u₂ x, PDEResLib.outwardNormal Ω x⟫ + a x * u₂ x = h x) :
     ∀ x ∈ closure Ω, u₁ x = u₂ x := by
-  have hd {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O) {x : E} (hx : x ∈ closure Ω) :
-      ContDiffAt ℝ 2 u x := hu.contDiffAt (hO.mem_nhds (hΩO hx))
-  refine fun x hx ↦ sub_eq_zero.1 (eq_zero_of_reaction_robin_var hΩ hb hC1 hO hΩO ha (hu₁.sub hu₂)
-    (fun x hx ↦ ?_) (fun x hx ↦ ?_) x hx)
-  · change u₁ x - u₂ x - Δ (u₁ - u₂) x = 0
-    rw [(hd hu₁ (subset_closure hx)).laplacian_sub (hd hu₂ (subset_closure hx))]
+  have hd {x : E} := laplacian_sub_and_gradient_sub (x := x) hO hΩO hu₁ hu₂
+  refine fun x hx ↦ sub_eq_zero.1 (eq_zero_of_reaction_robin_var hΩ hb hC1 hO hΩO ha
+    (hu₁.sub hu₂) (fun x hx ↦ ?_) (fun x hx ↦ ?_) x hx)
+  · rw [(hd (subset_closure hx)).1]
     linear_combination hpde₁ x hx - hpde₂ x hx
-  · have hx' := frontier_subset_closure hx
-    change ⟪gradient (fun y ↦ u₁ y - u₂ y) x, _⟫ + a x * (u₁ x - u₂ x) = 0
-    rw [PDEResLib.Laplace.gradient_sub ((hd hu₁ hx').differentiableAt two_ne_zero)
-      ((hd hu₂ hx').differentiableAt two_ne_zero), inner_sub_left]
+  · rw [(hd (frontier_subset_closure hx)).2, inner_sub_left]
     linear_combination hbc₁ x hx - hbc₂ x hx
 
 end Elliptic.Neumann

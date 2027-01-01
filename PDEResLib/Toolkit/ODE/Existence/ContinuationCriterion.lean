@@ -136,8 +136,7 @@ theorem exists_uniform_step (hF : IsLocallyLipschitzField F t₀) (R T : ℝ) :
   refine ⟨h, hpos, hle1, fun x₀ hx₀ s hs hsT ↦ ?_⟩
   have hsub : closedBall x₀ 1 ⊆ closedBall (0 : E) (R + 1) := by
     apply closedBall_subset_closedBall'
-    have := mem_closedBall.1 hx₀
-    linarith
+    linarith [mem_closedBall.1 hx₀]
   have hIcc : Icc s (s + h) ⊆ Icc t₀ T := Icc_subset_Icc hs.1 hsT
   have hm : (L : ℝ) * max (s + h - s) (s - s) ≤ ((1 : ℝ≥0) : ℝ) - ((0 : ℝ≥0) : ℝ) := by
     rw [add_sub_cancel_left, sub_self, max_eq_left hpos.le, NNReal.coe_one, NNReal.coe_zero,
@@ -170,8 +169,7 @@ theorem exists_extension_of_mem_closedBall (hF : IsLocallyLipschitzField F t₀)
   have ht₁0 : t₀ ≤ t₁ := le_max_left _ _
   have ht₁T : t₁ < T := max_lt hT (by linarith)
   have ht₁T' : T - h / 2 ≤ t₁ := le_max_right _ _
-  have ht₁mem : t₁ ∈ Ico t₀ T := ⟨ht₁0, ht₁T⟩
-  obtain ⟨β, hβ0, hβ, hβball⟩ := hstep (x t₁) (hxR t₁ ht₁mem) t₁ ⟨ht₁0, by linarith⟩
+  obtain ⟨β, hβ0, hβ, hβball⟩ := hstep (x t₁) (hxR t₁ ⟨ht₁0, ht₁T⟩) t₁ ⟨ht₁0, by linarith⟩
     (by linarith)
   -- uniqueness: `x = β` on `[t₁, T)`
   have huniq : ∀ s ∈ Ico t₁ T, x s = β s := by
@@ -331,8 +329,7 @@ theorem exists_forall_hasDerivWithinAt_Ici_of_lipschitzWith {F : E → E} {K : �
   refine exists_forall_hasDerivWithinAt_Ici_of_linear_growth_autonomous
     (fun _ ↦ ⟨K, hF.lipschitzOnWith⟩) (norm_nonneg (F 0)) K.coe_nonneg (fun x ↦ ?_) t₀ x₀
   have h1 : ‖F x - F 0‖ ≤ K * ‖x‖ := by
-    have := hF.dist_le_mul x 0
-    rwa [dist_eq_norm, dist_zero_right] at this
+    simpa [dist_eq_norm, dist_zero_right] using hF.dist_le_mul x 0
   have h2 : ‖F x‖ ≤ ‖F x - F 0‖ + ‖F 0‖ := norm_le_norm_sub_add _ _
   linarith
 

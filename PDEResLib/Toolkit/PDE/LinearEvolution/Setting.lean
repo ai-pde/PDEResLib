@@ -74,13 +74,11 @@ def l2Rep (g : α → StrongDual ℝ E) : Lp E 2 μ :=
 /-- `l2Rep μ g` is a.e. the pointwise Riesz representative of `g`. -/
 theorem l2Rep_ae_eq {g : α → StrongDual ℝ E} (hg : MemLp g 2 μ) :
     l2Rep μ g =ᵐ[μ] fun t ↦ (InnerProductSpace.toDual ℝ E).symm (g t) := by
-  rw [l2Rep, dite_eq_left hg]
-  exact MemLp.coeFn_toLp _
+  simpa [l2Rep, dite_eq_left hg] using MemLp.coeFn_toLp _
 
 /-- `⟪u, l2Rep μ g⟫ = ∫ g t (u t) dμ`. -/
 theorem inner_l2Rep {g : α → StrongDual ℝ E} (hg : MemLp g 2 μ) (u : Lp E 2 μ) :
     ⟪u, l2Rep μ g⟫ = ∫ t, g t (u t) ∂μ := by
-  rw [MeasureTheory.L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [l2Rep_ae_eq hg] with t ht
   rw [ht, real_inner_comm, InnerProductSpace.toDual_symm_apply]

@@ -112,7 +112,6 @@ theorem ae_intervalIntegral_comp_add_smul_congr {g₁ g₂ : E → F} {S : Set E
   filter_upwards [ae_ae_comp_add_smul_eq hS hg h] with x hx hseg
   have h₁ : ∀ᵐ t : ℝ, t ∈ uIoc (0 : ℝ) 1 → g₁ (x + t • h) = g₂ (x + t • h) := by
     filter_upwards [hx hseg] with t ht htI
-    rw [uIoc_of_le zero_le_one] at htI
     exact ht (Ioc_subset_Icc_self htI)
   have h₂ : (fun t ↦ g₁ (x + t • h)) =ᵐ[volume.restrict (uIoc (0 : ℝ) 1)]
       fun t ↦ g₂ (x + t • h) := (ae_restrict_iff' measurableSet_uIoc).2 h₁
@@ -220,8 +219,7 @@ theorem sub_eq_intervalIntegral_fderiv {φ : E → F} (hφ : ContDiff ℝ 1 φ) 
     exact (hφ.differentiable one_ne_zero (x + t • h)).hasFDerivAt.comp_hasDerivAt t h₁
   have hcont : Continuous fun t : ℝ ↦ fderiv ℝ φ (x + t • h) h :=
     ((hφ.continuous_fderiv one_ne_zero).comp (by fun_prop)).clm_apply continuous_const
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv (hcont.intervalIntegrable 0 1)]
-  simp
+  simp [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv (hcont.intervalIntegrable 0 1)]
 
 /-- The integral identity for mollifications: if `g` is a weak derivative of `f` along `h` on `V`
 and the segment `[x, x + h]` has distance more than the radius of `ρ` from the complement of `V`,
@@ -237,7 +235,6 @@ private theorem normed_convolution_sub_eq_intervalIntegral {V : Opens E} {f g : 
   rw [shrinkOpens_top, Opens.coe_top, contDiffOn_univ] at hs
   rw [sub_eq_intervalIntegral_fderiv (hs.of_le (by simp)) x h]
   refine intervalIntegral.integral_congr fun t ht ↦ ?_
-  rw [uIcc_of_le zero_le_one] at ht
   exact (fderiv_normed_convolution_apply ρ hloc (by simp) h).trans (hfg.convolution_fderiv_apply_eq
     ρ.contDiff_normed (support_normed_subset_closedBall ρ) (hx t ht))
 
@@ -264,8 +261,7 @@ private theorem ae_restrict_sub_eq_of_integrable {V : Opens E} {f g : E → F} {
   refine LpCauchyLimit.ae_eq_of_tendsto_eLpNorm_sub_of_tendsto_eLpNorm_sub one_ne_zero one_ne_zero
     (f := fun n x ↦ Fn n (x + h) - Fn n x) (tendsto_of_tendsto_of_tendsto_of_le_of_le
       tendsto_const_nhds (by simpa using hFl.add hFl) (fun _ ↦ zero_le) fun n ↦ ?_)
-    (tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hGl
-      (Eventually.of_forall fun _ ↦ zero_le) ?_)
+    (tendsto_nhds_bot_mono hGl ?_)
   · have e : (fun x ↦ Fn n (x + h) - Fn n x) - (fun x ↦ f (x + h) - f x) =
         (Fn n - f) ∘ (· + h) - (Fn n - f) := by ext x; simp; abel
     rw [e]
@@ -326,7 +322,6 @@ theorem HasWeakLineDeriv.ae_intervalIntegrable_and_sub_eq {Ω : Opens E} {f g : 
     measurableSet_ball (half_pos hδ) hV
   refine ⟨_, inter_mem_nhdsWithin _ (ball_mem_nhds x₀ (half_pos hδ)), ?_⟩
   rw [← Measure.restrict_apply' measurableSet_ball]
-  change ∀ᵐ x ∂μ.restrict (ball x₀ (δ / 2)), _
   filter_upwards [key, ae_restrict_of_ae (ae_intervalIntegrable_comp_add_smul hGm hGi h),
     ae_restrict_of_ae (ae_intervalIntegral_comp_add_smul_congr hVm hgG h),
     ae_restrict_mem measurableSet_ball] with x h1 h2 h3 hx _
@@ -507,8 +502,7 @@ theorem HasWeakLineDeriv.tendsto_eLpNorm_slope_sub {Ω : Opens E} {f g : E → F
     have hst : |s * t| ≤ δ := by
       rw [abs_mul, abs_of_nonneg hs.1]
       exact (mul_le_of_le_one_left (abs_nonneg t) hs.2).trans htδ
-    rw [smul_smul]
-    exact hA x hx _ (abs_le.1 hst)
+    simpa [smul_smul] using hA x hx _ (abs_le.1 hst)
   rw [eLpNorm_congr_ae (hfg.slope_sub_ae_eq hgG ht hA')]
   refine (eLpNorm_mono_measure _ Measure.restrict_le_self).trans (eLpNorm_intervalIntegral_le
     ((hGm.comp_measurable (measurable_fst.add (measurable_snd.smul measurable_const))).sub

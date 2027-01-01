@@ -46,7 +46,6 @@ theorem laplacian_eq_trace_fderiv_gradient (u : E → ℝ) (x : E) :
 `y ↦ φ ‖y‖` has gradient `(φ' / ‖x‖) • x` at `x`. -/
 theorem hasGradientAt_comp_norm {x : E} (hx : x ≠ 0) {φ : ℝ → ℝ} {φ' : ℝ}
     (hφ : HasDerivAt φ φ' ‖x‖) : HasGradientAt (fun y : E ↦ φ ‖y‖) ((φ' / ‖x‖) • x) x := by
-  rw [hasGradientAt_iff_hasFDerivAt]
   refine (hφ.comp_hasFDerivAt x (hasStrictFDerivAt_norm hx).hasFDerivAt).congr_fderiv ?_
   ext v
   simp [InnerProductSpace.toDual_apply_apply, smul_smul, div_eq_mul_inv, mul_comm]

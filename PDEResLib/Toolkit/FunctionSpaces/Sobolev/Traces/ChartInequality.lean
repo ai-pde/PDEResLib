@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Measure
+import PDEResLib.Toolkit.MeasureTheory.Convolution.KernelYoung
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
@@ -76,46 +77,11 @@ theorem ofReal_mul_enorm_rpow_le_lintegral_Ioo {p : ℝ} (hp : 1 ≤ p)
     (hint : IntegrableOn f' (Icc 0 h)) :
     ENNReal.ofReal h * ‖f 0‖ₑ ^ p ≤ 2 ^ (p - 1) * ((∫⁻ t in Ioo 0 h, ‖f t‖ₑ ^ p) +
       ENNReal.ofReal h ^ p * ∫⁻ t in Ioo 0 h, ‖f' t‖ₑ ^ p) := by
-  have hp0 : 0 ≤ p := zero_le_one.trans hp
-  set I := ∫⁻ s in Ioo 0 h, ‖f' s‖ₑ
-  set J := ∫⁻ s in Ioo 0 h, ‖f' s‖ₑ ^ p
-  set H := ENNReal.ofReal h
-  -- Hölder: `(∫ ‖f'‖)ᵖ ≤ h^{p-1} ∫ ‖f'‖ᵖ`
-  have hHolder : I ^ p ≤ H ^ (p - 1) * J := by
-    have hm : AEStronglyMeasurable f' (volume.restrict (Ioo 0 h)) :=
-      (hint.mono_set Ioo_subset_Icc_self).aestronglyMeasurable
-    have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := ENNReal.ofReal p)
-      (by simpa using hp) hm
-    rw [eLpNorm_one_eq_lintegral_eNorm hm, eLpNorm_eq_lintegral_rpow_eNorm_toReal
-      (by simpa using zero_lt_one.trans_le hp) ENNReal.ofReal_ne_top hm,
-      ENNReal.toReal_ofReal hp0, Measure.restrict_apply_univ, Real.volume_Ioo, sub_zero,
-      ENNReal.toReal_one, div_one] at h1
-    calc I ^ p ≤ (J ^ (1 / p) * H ^ (1 - 1 / p)) ^ p := ENNReal.rpow_le_rpow h1 hp0
-      _ = J ^ (1 / p * p) * H ^ ((1 - 1 / p) * p) := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ hp0, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
-      _ = H ^ (p - 1) * J := by
-        have hp' : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-        rw [show 1 / p * p = 1 by field_simp, show (1 - 1 / p) * p = p - 1 by field_simp,
-          ENNReal.rpow_one, mul_comm]
-  have hpt : ∀ t ∈ Ioo 0 h, ‖f 0‖ₑ ^ p ≤ 2 ^ (p - 1) * (‖f t‖ₑ ^ p + H ^ (p - 1) * J) := by
-    intro t ht
-    calc ‖f 0‖ₑ ^ p ≤ (‖f t‖ₑ + I) ^ p :=
-          ENNReal.rpow_le_rpow (enorm_le_enorm_add_lintegral_Ioo hf hf' hint ht) hp0
-      _ ≤ 2 ^ (p - 1) * (‖f t‖ₑ ^ p + I ^ p) := ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hp
-      _ ≤ _ := by gcongr
-  have hH : H * H ^ (p - 1) = H ^ p := by
-    have h1 := ENNReal.rpow_add_of_nonneg (x := H) 1 (p - 1) zero_le_one (by linarith)
-    rw [ENNReal.rpow_one, add_sub_cancel] at h1
-    exact h1.symm
-  calc H * ‖f 0‖ₑ ^ p = ∫⁻ _ in Ioo 0 h, ‖f 0‖ₑ ^ p := by
-        rw [setLIntegral_const, Real.volume_Ioo, sub_zero, mul_comm]
-    _ ≤ ∫⁻ t in Ioo 0 h, 2 ^ (p - 1) * (‖f t‖ₑ ^ p + H ^ (p - 1) * J) :=
-        setLIntegral_mono' measurableSet_Ioo hpt
-    _ = 2 ^ (p - 1) * ((∫⁻ t in Ioo 0 h, ‖f t‖ₑ ^ p) + H * (H ^ (p - 1) * J)) := by
-        rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg (by linarith)
-          ENNReal.ofNat_ne_top), lintegral_add_right _ measurable_const, setLIntegral_const,
-          Real.volume_Ioo, sub_zero, mul_comm (H ^ (p - 1) * J)]
-    _ = _ := by rw [← mul_assoc, hH]
+  have hI : Ioo 0 h ⊆ Icc 0 h := Ioo_subset_Icc_self
+  simpa using measure_univ_mul_rpow_le (ν := volume.restrict (Ioo 0 h))
+    ((hf.mono hI).aestronglyMeasurable measurableSet_Ioo).eNorm
+    (hint.mono_set hI).aestronglyMeasurable.eNorm ((ae_restrict_mem measurableSet_Ioo).mono
+      fun t ht ↦ enorm_le_enorm_add_lintegral_Ioo hf hf' hint ht) hp
 
 end OneDim
 

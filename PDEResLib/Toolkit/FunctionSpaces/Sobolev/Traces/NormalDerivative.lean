@@ -83,25 +83,12 @@ variable (μ Ω p k F) in
 map. -/
 def WkpSpace.fderivₗ : WkpSpace μ Ω p (k + 1) F →ₗ[ℝ] WkpSpace μ Ω p k (E →L[ℝ] F) where
   toFun u := WkpSpace.ofMemWkp (MemWkp.weakFDeriv_memWkp u.memWkp)
-  map_add' u v := by
-    refine WkpSpace.ext (Lp.ext ?_)
-    filter_upwards [WkpSpace.coeFn_ofMemWkp (MemWkp.weakFDeriv_memWkp (u + v).memWkp),
-      WkpSpace.coeFn_ofMemWkp (MemWkp.weakFDeriv_memWkp u.memWkp),
-      WkpSpace.coeFn_ofMemWkp (MemWkp.weakFDeriv_memWkp v.memWkp),
-      Lp.coeFn_add (WkpSpace.ofMemWkp (MemWkp.weakFDeriv_memWkp u.memWkp)).toLp
-        (WkpSpace.ofMemWkp (MemWkp.weakFDeriv_memWkp v.memWkp)).toLp,
-      weakFDeriv_congr_ae (μ := μ) (Ω := Ω) (Lp.coeFn_add u.toLp v.toLp),
-      weakFDeriv_add_ae (MemWkp.of_le u.memWkp (by omega)) (MemWkp.of_le v.memWkp (by omega))]
-      with x h1 h2 h3 h4 h5 h6
-    exact h1.trans (h5.trans (h6.trans ((congrArg₂ (· + ·) h2.symm h3.symm).trans h4.symm)))
-  map_smul' c u := by
-    refine WkpSpace.ext (Lp.ext ?_)
-    filter_upwards [WkpSpace.coeFn_ofMemWkp (MemWkp.weakFDeriv_memWkp (c • u).memWkp),
-      WkpSpace.coeFn_ofMemWkp (MemWkp.weakFDeriv_memWkp u.memWkp),
-      Lp.coeFn_smul c (WkpSpace.ofMemWkp (MemWkp.weakFDeriv_memWkp u.memWkp)).toLp,
-      weakFDeriv_congr_ae (μ := μ) (Ω := Ω) (Lp.coeFn_smul c u.toLp),
-      weakFDeriv_smul_ae c (MemWkp.of_le u.memWkp (by omega))] with x h1 h2 h3 h4 h5
-    exact h1.trans (h4.trans (h5.trans ((congrArg (c • ·) h2.symm).trans h3.symm)))
+  map_add' u v := WkpSpace.ofMemWkp_eq_add _ _ _
+    ((weakFDeriv_congr_ae (μ := μ) (Ω := Ω) (Lp.coeFn_add u.toLp v.toLp)).trans
+      (weakFDeriv_add_ae (MemWkp.of_le u.memWkp (by omega)) (MemWkp.of_le v.memWkp (by omega))))
+  map_smul' c u := WkpSpace.ofMemWkp_eq_smul _ _
+    ((weakFDeriv_congr_ae (μ := μ) (Ω := Ω) (Lp.coeFn_smul c u.toLp)).trans
+      (weakFDeriv_smul_ae c (MemWkp.of_le u.memWkp (by omega))))
 
 /-- The representative of `WkpSpace.fderivₗ u` is the weak differential of `u`. -/
 theorem WkpSpace.coeFn_fderivₗ (u : WkpSpace μ Ω p (k + 1) F) :
@@ -150,8 +137,7 @@ theorem MemWkpZero.weakFDeriv_memWkpZero [NormedSpace ℝ E] [FiniteDimensional 
   have h := (continuousMultilinearCurryRightEquiv' ℝ j E F).symm.norm_map
     (iteratedFDeriv ℝ j (fderiv ℝ (φ n)) x -
       continuousMultilinearCurryRightEquiv' ℝ j E F (weakIteratedFDeriv μ Ω (j + 1) f x))
-  rw [LinearIsometryEquiv.map_sub, LinearIsometryEquiv.symm_apply_apply] at h
-  exact h
+  simpa [LinearIsometryEquiv.map_sub, LinearIsometryEquiv.symm_apply_apply] using h
 
 omit [Fact (1 ≤ p)] in
 /-- The weak differential maps `W₀^{k+1,p}(Ω; F)` into `W₀^{k,p}(Ω; E →L[ℝ] F)`. -/

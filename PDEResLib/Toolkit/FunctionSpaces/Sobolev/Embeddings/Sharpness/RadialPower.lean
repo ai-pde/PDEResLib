@@ -87,7 +87,6 @@ theorem eLpNorm_norm_rpow_top_eq_top [NormedSpace ℝ E] [FiniteDimensional ℝ 
     (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r) {α : ℝ}
     (hα : α < 0) : eLpNorm (fun x : E ↦ ‖x‖ ^ α) ∞ (μ.restrict (ball 0 r)) = ∞ := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
-  have := Module.punctured_nhds_neBot ℝ E 0
   refine eLpNorm_top_eq_top_of_tendsto_norm_atTop (ball_mem_nhds 0 hr) ?_
   exact ((tendsto_rpow_neg_nhdsGT_zero hα).comp tendsto_norm_nhdsNE_zero).congr fun x ↦
     (Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg x) α)).symm
@@ -111,7 +110,7 @@ theorem not_exists_bounded_ae_eq_norm_rpow [NormedSpace ℝ E] [FiniteDimensiona
     rw [eLpNorm_exponent_top ((measurable_norm.pow_const _).aestronglyMeasurable.congr hg)]
     refine eLpNormEssSup_le_of_ae_bound ?_
     filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
-    rw [Real.norm_eq_abs]; exact hM x hx
+    exact hM x hx
   rw [← eLpNorm_congr_ae hg, eLpNorm_norm_rpow_top_eq_top μ hn hr hα] at h1
   exact ENNReal.ofReal_ne_top (top_le_iff.1 h1)
 
@@ -132,7 +131,7 @@ theorem rpow_sq_add_sq_le {t ε β : ℝ} (ht : 0 < t) (hε : 0 < ε) (hε1 : ε
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- `(‖x‖²)^{α/2} = ‖x‖^α`. -/
 theorem sq_norm_rpow_half (x : E) (α : ℝ) : (‖x‖ ^ 2) ^ (α / 2) = ‖x‖ ^ α := by
-  rw [← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _)]; congr 1; push_cast; ring
+  rw [← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _)]; congr 1; ring
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The regularization `(‖x‖² + ε²)^{α/2}` of `‖x‖^α` is smooth, with differential
@@ -160,7 +159,6 @@ theorem fderiv_norm_rpow_of_ne_zero (α : ℝ) {x : E} (hx : x ≠ 0) :
   have h3 : ‖x‖ * fderiv ℝ norm x v = innerSL ℝ x v := by
     simpa [mul_assoc] using congr($h2 v)
   rw [smul_apply, smul_apply, ← h3, show α - 1 = α - 2 + 1 by ring, Real.rpow_add_one hx'.ne']
-  simp only [smul_eq_mul]
   ring
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
@@ -192,8 +190,7 @@ theorem hasWeakFDeriv_norm_rpow (hn : 0 < finrank ℝ E) {α : ℝ} (hα : 1 - f
     rw [neg_neg, one_mul, Real.norm_of_nonneg (by positivity)]
   · refine (locallyIntegrable_of_norm_le_rpow (C := |α|) (α := 1 - α) hn (by linarith) (hne.mono
       fun x hx ↦ ?_) (measurable_fderiv ℝ _).aestronglyMeasurable).locallyIntegrableOn _
-    rw [fderiv_norm_rpow_of_ne_zero α hx, neg_sub]
-    exact norm_grad_norm_rpow_le α x
+    simpa [fderiv_norm_rpow_of_ne_zero α hx, neg_sub] using norm_grad_norm_rpow_le α x
   · rw [one_mul, Real.norm_of_nonneg (by positivity)]
 
 /-- The gradient `α ‖x‖^{α-2} ⟪x, ·⟫` of `‖x‖^α` lies in `Lᵖ(B(0, r))` if `(α - 1) p > -n`. -/
@@ -212,7 +209,6 @@ private theorem one_sub_finrank_lt [NormedSpace ℝ E] (hn : 0 < finrank ℝ E) 
     1 - finrank ℝ E < α := by
   have hp1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hpt hp
   have hnR : (0 : ℝ) < finrank ℝ E := Nat.cast_pos.2 hn
-  by_contra h
   nlinarith
 
 /-- **Radial powers in `W^{1,p}`** (Evans, §5.2.2): for `1 ≤ p < ∞`, `α p > -n` and
@@ -322,15 +318,11 @@ theorem norm_ofMemWkp_norm_sub_rpow_le (hn : 0 < finrank ℝ E) {α : ℝ} {p : 
   set n := finrank ℝ E
   have hα : 1 - (n : ℝ) < α := one_sub_finrank_lt hn hp hpt hg
   set Du : E → E →L[ℝ] ℝ := fun z ↦ (α * ‖z‖ ^ (α - 2)) • innerSL ℝ z
-  have hW2 := memWkp_norm_rpow (μ := μ) hn (r := 2) two_pos hp hpt hu hg
-  set B2 : Opens E := ⟨ball 0 2, isOpen_ball⟩
-  have hDu2 : weakFDeriv μ B2 (fun z : E ↦ ‖z‖ ^ α) =ᵐ[μ.restrict (ball 0 2)] Du :=
-    (hasWeakFDeriv_norm_rpow hn hα B2).weakFDeriv_ae_eq
+  have hDu := memLp_grad_norm_rpow (μ := μ) hn two_pos hp0 hpt hg
   set c₀ := (eLpNorm (fun z : E ↦ ‖z‖ ^ α) p (μ.restrict (ball 0 2))).toReal
   set c₁ := (eLpNorm Du p (μ.restrict (ball 0 2))).toReal
-  have hc₀ : eLpNorm (fun z : E ↦ ‖z‖ ^ α) p (μ.restrict (ball 0 2)) ≠ ∞ := hW2.memLp.eLpNorm_ne_top
-  have hc₁ : eLpNorm Du p (μ.restrict (ball 0 2)) ≠ ∞ := by
-    rw [← eLpNorm_congr_ae hDu2]; exact (hW2.memLp_weakFDeriv le_rfl).eLpNorm_ne_top
+  have hc₀ : eLpNorm (fun z : E ↦ ‖z‖ ^ α) p (μ.restrict (ball 0 2)) ≠ ∞ :=
+    ((memLp_norm_rpow_iff μ hn two_pos α hp0 hpt).2 hu).eLpNorm_ne_top
   -- the two constants in closed form
   have hA₀ : c₀ = (n * μ.real (ball (0 : E) 1) * 2 ^ (n + α * p.toReal) /
       (n + α * p.toReal)) ^ (1 / p.toReal) := by
@@ -344,10 +336,7 @@ theorem norm_ofMemWkp_norm_sub_rpow_le (hn : 0 < finrank ℝ E) {α : ℝ} {p : 
     have hle : eLpNorm Du p (μ.restrict (ball 0 2)) ≤
         ‖|α|‖ₑ * eLpNorm (fun z : E ↦ ‖z‖ ^ (α - 1)) p (μ.restrict (ball 0 2)) := by
       rw [← eLpNorm_const_smul]
-      refine eLpNorm_mono_real
-        ((hW2.memLp_weakFDeriv le_rfl).aestronglyMeasurable.congr hDu2) fun z ↦
-          (norm_grad_norm_rpow_le α z).trans_eq ?_
-      simp only [Pi.smul_apply, smul_eq_mul]
+      exact eLpNorm_mono_real hDu.aestronglyMeasurable fun z ↦ norm_grad_norm_rpow_le α z
     rw [eLpNorm_norm_rpow_ball (μ := μ) hn two_pos (α - 1) hp0 hpt hg] at hle
     refine (ENNReal.toReal_mono (ENNReal.mul_ne_top eNorm_ne_top ENNReal.ofReal_ne_top)
       hle).trans_eq ?_
@@ -369,7 +358,7 @@ theorem norm_ofMemWkp_norm_sub_rpow_le (hn : 0 < finrank ℝ E) {α : ℝ} {p : 
             hvy.memLp.aestronglyMeasurable (hcoe.mono fun z hz ↦ by
             rw [weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.norm_map, hz])
       _ ≤ _ := eLpNorm_comp_sub_ball_le (fun z : E ↦ ‖z‖ ^ α) p hy
-  · refine le_trans (ENNReal.toReal_mono hc₁ ?_) hA₁
+  · refine le_trans (ENNReal.toReal_mono hDu.eLpNorm_ne_top ?_) hA₁
     have h1 := weakIteratedFDeriv_congr_ae (μ := μ) (Ω := B) (j := 1) hcoe
     have h2 := (hasWeakFDeriv_norm_sub_rpow (μ := μ) hn hα y B).weakFDeriv_ae_eq
     calc eLpNorm (weakIteratedFDeriv μ B 1 (WkpSpace.ofMemWkp hvy)) p ν
@@ -409,7 +398,6 @@ theorem exists_memWkp_tsum_norm_sub_rpow (hn : 0 < finrank ℝ E) {α : ℝ} {p 
   have hp : 1 ≤ p := Fact.out
   set B : Opens E := ⟨ball 0 1, isOpen_ball⟩
   set ν := μ.restrict (ball (0 : E) 1)
-  set n := finrank ℝ E
   set c : ℕ → ℝ := fun k ↦ (1 / 2 : ℝ) ^ (k + 1)
   have hc0 : ∀ k, 0 ≤ c k := fun k ↦ by positivity
   set f : ℕ → E → ℝ := fun k z ↦ ‖z - x k‖ ^ α
@@ -431,13 +419,11 @@ theorem exists_memWkp_tsum_norm_sub_rpow (hn : 0 < finrank ℝ E) {α : ℝ} {p 
     intro N
     induction N with
     | zero =>
-      simp only [Finset.range_zero, Finset.sum_empty, S]
       exact Lp.coeFn_zero _ _ _
     | succ N ih =>
-      simp only [Finset.sum_range_succ, WkpSpace.toLp_add,
-        WkpSpace.toLp_smul, S] at ih ⊢
-      filter_upwards [Lp.coeFn_add (∑ k ∈ Finset.range N, c k • v k).toLp (c N • (v N).toLp),
-        Lp.coeFn_smul (c N) (v N).toLp, ih, WkpSpace.coeFn_ofMemWkp (hv N)] with z h1 h2 h3 h4
+      simp only [Finset.sum_range_succ, S] at ih ⊢
+      filter_upwards [WkpSpace.coeFn_add (∑ k ∈ Finset.range N, c k • v k) (c N • v N),
+        WkpSpace.coeFn_smul (c N) (v N), ih, WkpSpace.coeFn_ofMemWkp (hv N)] with z h1 h2 h3 h4
       rw [h1, Pi.add_apply, h2, Pi.smul_apply, h3, smul_eq_mul, h4]
   have hj : ∀ j ≤ 1, Tendsto (fun N ↦ eLpNorm (fun z ↦ weakIteratedFDeriv μ B j (S N) z -
       weakIteratedFDeriv μ B j W z) p ν) atTop (𝓝 0) := by

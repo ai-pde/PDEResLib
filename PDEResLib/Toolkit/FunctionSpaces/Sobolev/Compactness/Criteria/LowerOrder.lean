@@ -14,6 +14,8 @@ contains that reduction, for every open set. It is applied in `Convex/LowerOrder
 
 * `PDEResLib.totallyBounded_setOf_weakIteratedFDeriv_of_totallyBounded_of_lt`: the `W^{1,p}`
   theorem for the values `E [×j]→L[ℝ] F` gives total boundedness of the `D^j f`, `j < k`.
+* `WkpSpace.totallyBounded_of_forall_ae_eq`: the same criterion for the classes of the `D^j u` in
+  the operator norm.
 * `WkpSpace.totallyBounded_of_forall_derivLp`: a subset of `W^{k,p}(Ω; F)` is totally bounded if
   its images under `u ↦ D^j u ∈ Lᵖ(Ω)` are, for every `j ≤ k`.
 * `WkpSpace.totallyBounded_inclusion_image_of_totallyBounded`: the images of balls of `W^{k',p}`
@@ -80,8 +82,7 @@ theorem totallyBounded_of_forall_derivLp {S : Set (WkpSpace μ Ω p k F)}
   have hpi : TotallyBounded
       ((fun u (j : Fin (k + 1)) ↦ derivLp j (Nat.lt_succ_iff.1 j.isLt) u) '' S) := by
     refine totallyBounded_pi_of_forall fun j ↦ ?_
-    rw [image_image]
-    exact h j (Nat.lt_succ_iff.1 j.isLt)
+    simpa [image_image] using h j (Nat.lt_succ_iff.1 j.isLt)
   have hS : TotallyBounded (toPiLp μ Ω p k F '' S) := by
     have h' := hpi.image (PiLp.uniformContinuous_toLp p
       (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) p (μ.restrict Ω)))
@@ -89,6 +90,26 @@ theorem totallyBounded_of_forall_derivLp {S : Set (WkpSpace μ Ω p k F)}
     exact h'
   exact (totallyBounded_preimage (toPiLpₗᵢ μ Ω p k F).isometry.isUniformInducing hS).subset
     (subset_preimage_image _ _)
+
+omit [IsLocallyFiniteMeasure μ] in
+/-- **Total boundedness in `W^{k,p}` from classes in the operator norm**: a subset `S` of
+`W^{k,p}(Ω; F)` is totally bounded if, for every `j ≤ k`, the `Lᵖ(Ω; E [×j]→L[ℝ] F)`-classes of
+the `D^j u`, `u ∈ S`, lie in a totally bounded set. -/
+theorem totallyBounded_of_forall_ae_eq {S : Set (WkpSpace μ Ω p k F)}
+    (h : ∀ j ≤ k, ∃ T : Set (Lp (E [×j]→L[ℝ] F) p (μ.restrict Ω)), TotallyBounded T ∧
+      ∀ u ∈ S, ∃ w ∈ T, w =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j u) : TotallyBounded S := by
+  refine totallyBounded_of_forall_derivLp fun j hj ↦ ?_
+  obtain ⟨T, hT, hST⟩ := h j hj
+  set L : (E [×j]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F j :=
+    ((FrobeniusMultilinear.continuousLinearEquiv E F j).symm :
+      (E [×j]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F j)
+  refine (hT.image (L.compLpL p (μ.restrict Ω)).uniformContinuous).subset ?_
+  rintro _ ⟨u, hu, rfl⟩
+  obtain ⟨w, hw, hwu⟩ := hST u hu
+  refine ⟨w, hw, Lp.ext ?_⟩
+  filter_upwards [L.coeFn_compLpL w, hwu, coeFn_derivLp j hj u] with x h₁ h₂ h₃
+  rw [h₁, h₂, h₃]
+  rfl
 
 omit [IsLocallyFiniteMeasure μ] in
 /-- **`W^{k',p}(Ω) ⋐ W^{k,p}(Ω)` from the unbundled theorem, total boundedness**: let `k ≤ k'`
@@ -101,34 +122,12 @@ theorem totallyBounded_inclusion_image_of_totallyBounded (h : k ≤ k') {R : ℝ
         (∀ i ≤ k', eLpNorm (weakIteratedFDeriv μ Ω i f) p (μ.restrict Ω) ≤ ENNReal.ofReal R) ∧
         u =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f}) :
     TotallyBounded (inclusion ℝ μ Ω p F h '' closedBall (0 : WkpSpace μ Ω p k' F) R) := by
-  refine totallyBounded_of_forall_derivLp fun j hj ↦ ?_
-  set L : (E [×j]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F j :=
-    ((FrobeniusMultilinear.continuousLinearEquiv E F j).symm :
-      (E [×j]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F j) with hL
-  refine ((hT j hj).image (L.compLpL p (μ.restrict Ω)).uniformContinuous).subset ?_
-  rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
+  refine totallyBounded_of_forall_ae_eq fun j hj ↦ ⟨_, hT j hj, ?_⟩
+  rintro _ ⟨u, hu, rfl⟩
   rw [mem_closedBall_zero_iff] at hu
-  have hD : ∀ i (hi : i ≤ k'), eLpNorm (weakIteratedFDeriv μ Ω i u) p (μ.restrict Ω) ≤
-      ENNReal.ofReal R := fun i hi ↦ by
-    calc eLpNorm (weakIteratedFDeriv μ Ω i u) p (μ.restrict Ω)
-        ≤ ‖derivLp i hi u‖ₑ := by
-          rw [enorm_derivLp]
-          exact eLpNorm_mono
-            (u.memWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable fun x ↦
-            FrobeniusMultilinear.norm_le_norm_toFrobenius _
-      _ ≤ ENNReal.ofReal R := by
-          rw [← ofReal_norm]
-          exact ENNReal.ofReal_le_ofReal ((norm_derivLp_le i hi u).trans hu)
-  have hjk : j ≤ k' := hj.trans h
-  refine ⟨(u.memWkp.memLp_weakIteratedFDeriv hjk).toLp _,
-    ⟨u, u.memWkp, hD, MemLp.coeFn_toLp _⟩, ?_⟩
-  refine Lp.ext ?_
-  filter_upwards [L.coeFn_compLpL (p := p) (μ := μ.restrict Ω)
-    ((u.memWkp.memLp_weakIteratedFDeriv hjk).toLp _), MemLp.coeFn_toLp
-    (u.memWkp.memLp_weakIteratedFDeriv hjk), coeFn_derivLp j hjk u] with x h₁ h₂ h₃
-  have hinc : derivLp j hj (inclusion ℝ μ Ω p F h u) = derivLp j hjk u := rfl
-  rw [hinc, h₁, h₂, h₃, hL]
-  rfl
+  exact ⟨(u.memWkp.memLp_weakIteratedFDeriv (hj.trans h)).toLp _,
+    ⟨u, u.memWkp, fun i ↦ eLpNorm_weakIteratedFDeriv_le_ofReal hu, MemLp.coeFn_toLp _⟩,
+    MemLp.coeFn_toLp _⟩
 
 /-- **A compact inclusion `W^{k',p}(Ω) → W^{k,p}(Ω)`** if the images of all balls are totally
 bounded. -/

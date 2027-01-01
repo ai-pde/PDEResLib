@@ -74,8 +74,7 @@ private theorem totallyBounded_setOf_memWkp_top_of_hasLipschitzBoundary
       (mul_le_mul_left (mul_le_mul_right (hDfM.trans hM') _) _)
     rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul (by linarith),
       ← ENNReal.ofReal_mul (by positivity)] at h
-    rw [dist_eq_norm, dist_eq_norm]
-    exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h
+    simpa [dist_eq_norm, dist_eq_norm] using (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h
 
 /-- **Rellich–Kondrachov on bounded Lipschitz domains, total boundedness**: for `Ω` bounded and
 open with Lipschitz boundary, `1 ≤ p ≤ ∞`, `F` finite-dimensional and `M : ℝ`, the

@@ -99,18 +99,14 @@ theorem meas_lt_le (hT : Hyp T μ C₁ C₂) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤
   set f₂ : α → ℂ := Sᶜ.indicator f with hf₂
   have hf₁i : Integrable f₁ μ := hf.indicator₀ hSm
   have hf₂i : Integrable f₂ μ := hf.indicator₀ hSm.compl
-  have hsum : f = f₁ + f₂ := by
-    funext x; simp only [hf₁, hf₂, Pi.add_apply, indicator_self_add_compl_apply]
   -- `{|Tf| > λ} ⊆ {|Tf₁| > λ/2} ∪ {|Tf₂| > λ/2}` a.e.
   have hsub : μ {x | ENNReal.ofReal l < ‖T f x‖ₑ} ≤
       μ {x | ENNReal.ofReal (l / 2) < ‖T f₁ x‖ₑ} + μ {x | ENNReal.ofReal (l / 2) < ‖T f₂ x‖ₑ} := by
     refine (measure_mono_ae ?_).trans (measure_union_le _ _)
     have hadd := hT.add f₁ f₂ hf₁i hf₂i
-    rw [← hsum] at hadd
+    rw [hf₁, hf₂, indicator_self_add_compl] at hadd
     filter_upwards [hadd] with x hx hlx
-    have hle : ‖T f x‖ₑ ≤ ‖T f₁ x‖ₑ + ‖T f₂ x‖ₑ := by
-      rw [hx]; exact eNorm_add_le _ _
-    exact lt_half_or_lt_half hl hle hlx
+    exact lt_half_or_lt_half hl ((congrArg _ hx).trans_le (eNorm_add_le _ _)) hlx
   -- the weak bound for `f₁`
   have h₁ : μ {x | ENNReal.ofReal (l / 2) < ‖T f₁ x‖ₑ} ≤
       ENNReal.ofReal (2 * C₁) * ENNReal.ofReal (l ^ (-1 : ℝ)) *
@@ -189,23 +185,16 @@ theorem lintegral_Ioi_lt_rpow (hp : 1 < p) {u : ℝ} (hu : 0 ≤ u) :
       ENNReal.ofReal (1 / (p - 1)) * ENNReal.ofReal u ^ p := by
   have hp0 : 0 < p := by linarith
   rcases hu.eq_or_lt with rfl | hu
-  · rw [ENNReal.ofReal_zero, ENNReal.zero_rpow_of_pos hp0, mul_zero]
-    simp
-  have e : ∀ t ∈ Ioi (0 : ℝ),
-      (if t < u then ENNReal.ofReal u else 0) * ENNReal.ofReal (t ^ (p - 2)) =
-        ENNReal.ofReal u * (Iio u).indicator (fun t ↦ ENNReal.ofReal (t ^ (p - 2))) t := by
-    intro t _
-    by_cases h : t < u
-    · rw [ite_eq_left h, indicator_of_mem (mem_Iio.2 h)]
-    · rw [ite_eq_right h, indicator_of_notMem (fun h' ↦ h (mem_Iio.1 h')), zero_mul, mul_zero]
-  rw [setLIntegral_congr_fun measurableSet_Ioi e, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-    lintegral_indicator measurableSet_Iio, Measure.restrict_restrict measurableSet_Iio,
+  · simp [ENNReal.zero_rpow_of_pos hp0]
+  have e (t : ℝ) : (if t < u then ENNReal.ofReal u else 0) * ENNReal.ofReal (t ^ (p - 2)) =
+      ENNReal.ofReal u * (Iio u).indicator (fun t ↦ ENNReal.ofReal (t ^ (p - 2))) t := by
+    by_cases h : t < u <;> simp [h]
+  simp_rw [e]
+  rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, setLIntegral_indicator measurableSet_Iio,
     Iio_inter_Ioi, lintegral_Ioo_rpow hp hu.le, ENNReal.ofReal_rpow_of_pos hu,
-    ← ENNReal.ofReal_mul hu.le, ← ENNReal.ofReal_mul (by positivity)]
+    ← ENNReal.ofReal_mul hu.le, ← ENNReal.ofReal_mul (by positivity), Real.rpow_sub_one hu.ne']
   congr 1
-  rw [show p = 1 + (p - 1) by ring, Real.rpow_add hu, Real.rpow_one,
-    show 1 + (p - 1) - 1 = p - 1 by ring]
-  ring
+  field_simp
 
 /-- The inner integral of the second (strong-type) term:
 `∫₀^∞ 𝟙_{u ≤ t} u² t^{p−3} dt = u^p/(2−p)` for `u ≥ 0`, `1 < p < 2`. -/
@@ -216,24 +205,18 @@ theorem lintegral_Ioi_le_rpow (hp1 : 1 < p) (hp2 : p < 2) {u : ℝ} (hu : 0 ≤ 
   have hp0 : 0 < p := by linarith
   rcases hu.eq_or_lt with rfl | hu
   · simp [ENNReal.zero_rpow_of_pos hp0]
-  have e : ∀ t ∈ Ioi (0 : ℝ),
-      (if u ≤ t then ENNReal.ofReal u ^ 2 else 0) * ENNReal.ofReal (t ^ (p - 3)) =
-        ENNReal.ofReal u ^ 2 * (Ici u).indicator (fun t ↦ ENNReal.ofReal (t ^ (p - 3))) t := by
-    intro t _
-    by_cases h : u ≤ t
-    · rw [ite_eq_left h, indicator_of_mem (mem_Ici.2 h)]
-    · rw [ite_eq_right h, indicator_of_notMem (fun h' ↦ h (mem_Ici.1 h')), zero_mul, mul_zero]
+  have e (t : ℝ) : (if u ≤ t then ENNReal.ofReal u ^ 2 else 0) * ENNReal.ofReal (t ^ (p - 3)) =
+      ENNReal.ofReal u ^ 2 * (Ici u).indicator (fun t ↦ ENNReal.ofReal (t ^ (p - 3))) t := by
+    by_cases h : u ≤ t <;> simp [h]
   have hIci : Ici u ∩ Ioi (0 : ℝ) = Ici u := inter_eq_left.2 fun t ht ↦ hu.trans_le ht
-  rw [setLIntegral_congr_fun measurableSet_Ioi e,
-    lintegral_const_mul' _ _ (ENNReal.pow_ne_top ENNReal.ofReal_ne_top),
-    lintegral_indicator measurableSet_Ici, Measure.restrict_restrict measurableSet_Ici, hIci,
-    ← restrict_Ioi_eq_restrict_Ici, lintegral_Ioi_rpow hp2 hu, ← ENNReal.ofReal_pow hu.le,
-    ENNReal.ofReal_rpow_of_pos hu, ← ENNReal.ofReal_mul (by positivity),
-    ← ENNReal.ofReal_mul (by positivity)]
+  simp_rw [e]
+  rw [lintegral_const_mul' _ _ (ENNReal.pow_ne_top ENNReal.ofReal_ne_top),
+    setLIntegral_indicator measurableSet_Ici, hIci, ← restrict_Ioi_eq_restrict_Ici,
+    lintegral_Ioi_rpow hp2 hu, ← ENNReal.ofReal_pow hu.le, ENNReal.ofReal_rpow_of_pos hu,
+    ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+    Real.rpow_sub hu, Real.rpow_two]
   congr 1
-  rw [show p = 2 + (p - 2) by ring, Real.rpow_add hu, show 2 + (p - 2) - 2 = p - 2 by ring,
-    Real.rpow_two]
-  ring
+  field_simp
 
 end Inner
 
@@ -287,67 +270,32 @@ theorem lintegral_rpow_le [SFinite μ] (hT : Hyp T μ C₁ C₂) (hC₁ : 0 ≤ 
   have hp0 : 0 < p := by linarith
   have hp1' : 0 < p - 1 := by linarith
   have hp2' : 0 < 2 - p := by linarith
-  have hTf : AEStronglyMeasurable (T f) μ := hT.aestronglyMeasurable f hf
-  -- the integrand `Φ t ‖f x‖` of the double integral
-  set Φ : ℝ → ℝ → ℝ≥0∞ := fun t u ↦
-    ENNReal.ofReal (2 * C₁) *
-        ((if t < u then ENNReal.ofReal u else 0) * ENNReal.ofReal (t ^ (p - 2))) +
-      ENNReal.ofReal (4 * C₂) *
-        ((if u ≤ t then ENNReal.ofReal u ^ 2 else 0) * ENNReal.ofReal (t ^ (p - 3))) with hΦ
+  have hf' : AEMeasurable (fun z : ℝ × α ↦ (z.1, ‖f z.2‖))
+      ((volume.restrict (Ioi (0 : ℝ))).prod μ) :=
+    measurable_fst.aemeasurable.prodMk hf.aestronglyMeasurable.norm.aemeasurable.comp_snd
   have hm₁ : Measurable fun z : ℝ × ℝ ↦ ENNReal.ofReal (2 * C₁) *
       ((if z.1 < z.2 then ENNReal.ofReal z.2 else 0) * ENNReal.ofReal (z.1 ^ (p - 2))) :=
     ((Measurable.ite (measurableSet_lt measurable_fst measurable_snd) (by fun_prop)
       measurable_const).mul (by fun_prop)).const_mul _
-  have hm : Measurable (Function.uncurry Φ) := hm₁.add
-    (((Measurable.ite (measurableSet_le measurable_snd measurable_fst) (by fun_prop)
-      measurable_const).mul (by fun_prop)).const_mul _)
-  clear_value Φ
-  -- Step 1: the splitting bound, in integrated form
-  have hbound : ∀ t ∈ Ioi (0 : ℝ),
-      μ {x | t < ‖T f x‖} * ENNReal.ofReal (t ^ (p - 1)) ≤ ∫⁻ x, Φ t ‖f x‖ ∂μ := by
-    intro t ht
-    rw [hΦ]
-    exact meas_lt_mul_rpow_le hT hC₁ hC₂ hf ht
-  -- Step 2: Tonelli
-  have hpair : AEMeasurable (fun z : ℝ × α ↦ (z.1, ‖f z.2‖))
-      ((volume.restrict (Ioi (0 : ℝ))).prod μ) :=
-    measurable_fst.aemeasurable.prodMk hf.aestronglyMeasurable.norm.aemeasurable.comp_snd
-  have hΦf : AEMeasurable (fun z : ℝ × α ↦ Φ z.1 ‖f z.2‖)
-      ((volume.restrict (Ioi (0 : ℝ))).prod μ) := hm.comp_aemeasurable hpair
-  have hswap : ∫⁻ t in Ioi (0 : ℝ), ∫⁻ x, Φ t ‖f x‖ ∂μ =
-      ∫⁻ x, (∫⁻ t in Ioi (0 : ℝ), Φ t ‖f x‖) ∂μ :=
-    lintegral_lintegral_swap hΦf
-  -- Step 3: the inner integral
-  set K : ℝ≥0∞ := ENNReal.ofReal (2 * C₁) * ENNReal.ofReal (1 / (p - 1)) +
-    ENNReal.ofReal (4 * C₂) * ENNReal.ofReal (1 / (2 - p)) with hK
-  have hKt : K ≠ ∞ := by finiteness
-  have hinner : ∀ x, ∫⁻ t in Ioi (0 : ℝ), Φ t ‖f x‖ = K * ‖f x‖ₑ ^ p := by
-    intro x
-    have hx := hm₁.comp (measurable_prodMk_right (y := ‖f x‖))
-    simp only [Function.comp_def] at hx
-    simp only [hΦ]
-    rw [lintegral_add_left hx,
-      lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_const_mul' _ _
-      ENNReal.ofReal_ne_top, lintegral_Ioi_lt_rpow hp1 (norm_nonneg _),
-      lintegral_Ioi_le_rpow hp1 hp2 (norm_nonneg _), hK, ofReal_norm]
-    ring
-  -- Step 4: the constant
-  have eK : ENNReal.ofReal (p * (2 * C₁ / (p - 1) + 4 * C₂ / (2 - p))) = ENNReal.ofReal p * K := by
-    rw [hK, ENNReal.ofReal_mul hp0.le, ENNReal.ofReal_add (by positivity) (by positivity),
-      div_eq_mul_one_div (2 * C₁), div_eq_mul_one_div (4 * C₂),
-      ENNReal.ofReal_mul (p := 2 * C₁) (by positivity),
-      ENNReal.ofReal_mul (p := 4 * C₂) (by positivity)]
-  calc ∫⁻ x, ‖T f x‖ₑ ^ p ∂μ
-      = ENNReal.ofReal p *
-          ∫⁻ t in Ioi (0 : ℝ), μ {x | t < ‖T f x‖} * ENNReal.ofReal (t ^ (p - 1)) :=
-        lintegral_enorm_rpow_eq hTf hp0
-    _ ≤ ENNReal.ofReal p * ∫⁻ t in Ioi (0 : ℝ), ∫⁻ x, Φ t ‖f x‖ ∂μ := by
-        gcongr ENNReal.ofReal p * ?_
-        exact setLIntegral_mono' measurableSet_Ioi hbound
-    _ = ENNReal.ofReal p * ∫⁻ x, K * ‖f x‖ₑ ^ p ∂μ := by
-        rw [hswap]; congr 1; exact lintegral_congr hinner
-    _ = ENNReal.ofReal (p * (2 * C₁ / (p - 1) + 4 * C₂ / (2 - p))) * ∫⁻ x, ‖f x‖ₑ ^ p ∂μ := by
-        rw [lintegral_const_mul' _ _ hKt, eK, mul_assoc]
+  have hm₂ : Measurable fun z : ℝ × ℝ ↦ ENNReal.ofReal (4 * C₂) *
+      ((if z.2 ≤ z.1 then ENNReal.ofReal z.2 ^ 2 else 0) * ENNReal.ofReal (z.1 ^ (p - 3))) :=
+    ((Measurable.ite (measurableSet_le measurable_snd measurable_fst) (by fun_prop)
+      measurable_const).mul (by fun_prop)).const_mul _
+  rw [lintegral_enorm_rpow_eq (hT.aestronglyMeasurable f hf) hp0, ENNReal.ofReal_mul hp0.le,
+    mul_assoc]
+  gcongr ENNReal.ofReal p * ?_
+  refine (setLIntegral_mono' measurableSet_Ioi fun t ht ↦
+    meas_lt_mul_rpow_le hT hC₁ hC₂ hf ht).trans_eq ?_
+  -- Tonelli, and the inner integrals
+  refine (lintegral_lintegral_swap (by exact (hm₁.add hm₂).comp_aemeasurable hf')).trans ?_
+  rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  refine lintegral_congr fun x ↦ ?_
+  rw [lintegral_add_left (by exact hm₁.comp (measurable_prodMk_right (y := ‖f x‖))),
+    lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_const_mul' _ _
+    ENNReal.ofReal_ne_top, lintegral_Ioi_lt_rpow hp1 (norm_nonneg _),
+    lintegral_Ioi_le_rpow hp1 hp2 (norm_nonneg _), ofReal_norm, ← mul_assoc, ← mul_assoc, ← add_mul,
+    ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+    ← ENNReal.ofReal_add (by positivity) (by positivity), mul_one_div, mul_one_div]
 
 end Main
 

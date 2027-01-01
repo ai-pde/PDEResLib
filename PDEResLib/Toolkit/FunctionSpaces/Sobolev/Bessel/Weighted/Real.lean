@@ -24,13 +24,9 @@ def realSubmodule (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (m w : ℝ) :
     Submodule ℝ (WeightedBesselPotentialSpace E ℂ m w 2) where
   carrier := {u | u.toDistribution.IsReal}
-  zero_mem' := by simp only [Set.mem_ofPred_eq, toDistribution_zero]; exact isReal_zero
-  add_mem' hu hv := by
-    simp only [Set.mem_ofPred_eq, toDistribution_add]
-    exact hu.add hv
+  zero_mem' := isReal_zero
+  add_mem' hu hv := by simpa using hu.add hv
   smul_mem' r u hu := by
-    change (((r : ℂ) • u).toDistribution).IsReal
-    rw [toDistribution_smul]
     exact hu.real_smul r
 
 /-- The real weighted subspace is closed in the weighted Sobolev norm. -/
@@ -56,8 +52,6 @@ def ofRealSchwartzₗ (m w : ℝ) : 𝓢(E, ℝ) →ₗ[ℝ] realSubmodule E m w
   toFun f :=
     let F := SchwartzMap.postcompCLM Complex.ofRealCLM f
     ⟨ofSchwartz F, by
-      change (ofSchwartz F).toDistribution.IsReal
-      rw [toDistribution_ofSchwartz]
       exact (TemperedDistribution.isReal_toTemperedDistribution_iff F.hasTemperateGrowth).2
         fun x ↦ by simp [F, SchwartzMap.postcompCLM_apply]⟩
   map_add' f g := by
@@ -91,8 +85,6 @@ private def weightedLpIso (m w : ℝ) :
 private def ofRealLp (m w : ℝ) (f : Lp ℝ 2 (volume : Measure E)) :
     realSubmodule E m w :=
   ⟨ofBessel (BesselPotentialSpace.ofLp (LpComplexification.ofRealLp f)), by
-    change (ofBessel (BesselPotentialSpace.ofLp _)).toDistribution.IsReal
-    rw [toDistribution_ofBessel, BesselPotentialSpace.toDistribution_ofLp]
     apply isReal_smulLeftCLM_bracketWeight
     apply TemperedDistribution.IsReal.besselPotential
     rw [TemperedDistribution.isReal_lp_iff]
@@ -109,7 +101,6 @@ private theorem coe_ofRealLp (m w : ℝ) (f : Lp ℝ 2 (volume : Measure E)) :
 private theorem continuous_ofRealLp (m w : ℝ) :
     Continuous (ofRealLp (E := E) m w) := by
   apply Topology.IsEmbedding.subtypeVal.continuous_iff.2
-  simp only [Function.comp_def, coe_ofRealLp]
   exact (weightedLpIso m w).symm.continuous.comp LpComplexification.ofRealLp.continuous
 
 /-- `ofRealLp (E := E) m w` is surjective. -/
@@ -147,19 +138,14 @@ private theorem exists_ofRealSchwartz_eq_ofRealLp (m w : ℝ) (g : 𝓢(E, ℝ))
   let F := SchwartzMap.smulLeftCLM ℂ (bracketWeight (-w) : E → ℂ) P
   have hP (x : E) : (P x).im = 0 := by
     apply im_fourierMultiplierCLM_eq_zero_of_conj (hasTemperateGrowth_bracketWeight (-m))
-    · intro ξ
-      simp [bracketWeight]
-    · intro v
-      simp [G, SchwartzMap.postcompCLM_apply]
+    · simp [bracketWeight]
+    · simp [G, SchwartzMap.postcompCLM_apply]
   have hF (x : E) : (F x).im = 0 := by
     rw [SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_bracketWeight (-w))]
     simp [bracketWeight, hP x]
   let realF : 𝓢(E, ℝ) := SchwartzMap.postcompCLM Complex.reCLM F
   have he : SchwartzMap.postcompCLM Complex.ofRealCLM realF = F :=
     SchwartzMap.ext fun x ↦ by
-      change (SchwartzMap.postcompCLM Complex.ofRealCLM realF) x = F x
-      simp only [realF, SchwartzMap.postcompCLM_apply,
-        Complex.ofRealCLM_apply, Complex.reCLM_apply]
       exact Complex.ext rfl (hF x).symm
   have hEq : (ofSchwartz (SchwartzMap.postcompCLM Complex.ofRealCLM realF) :
       WeightedBesselPotentialSpace E ℂ m w 2) =

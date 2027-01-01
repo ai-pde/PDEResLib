@@ -81,7 +81,7 @@ theorem exists_le_sobolevConjugate {p r : ℝ≥0} (hn : 2 ≤ n) (hp : 1 ≤ p)
   have hn0 : (0 : ℝ) < n := by linarith
   have hr0 : (0 : ℝ) < r := hr
   have hp0 : (0 : ℝ) < p := zero_lt_one.trans_le hp
-  have hnr : ((n * r / (n + r) : ℝ≥0) : ℝ) = n * r / (n + r) := by push_cast; rfl
+  have hnr : ((n * r / (n + r) : ℝ≥0) : ℝ) = n * r / (n + r) := rfl
   have hsn : max 1 (n * r / (n + r)) < (n : ℝ≥0) := by
     refine max_lt (by exact_mod_cast hn) ?_
     rw [← NNReal.coe_lt_coe, hnr, NNReal.coe_natCast, div_lt_iff₀ (by positivity)]

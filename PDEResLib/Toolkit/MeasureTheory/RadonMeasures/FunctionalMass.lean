@@ -152,8 +152,7 @@ theorem ofReal_abs_apply_le_mul_functionalMass {Φ : 𝓓(Ω, H)} (hV : tsupport
           rw [← ENNReal.ofReal_mul hC.le, map_smul, smul_eq_mul, mul_inv_cancel_left₀ hC.ne']
       _ ≤ _ := by gcongr
   rcases abs_choice (L Φ) with h | h
-  · rw [h]
-    exact key Φ hV hΦ
+  · simpa [h] using key Φ hV hΦ
   · rw [h, ← map_neg]
     refine key (-Φ) ?_ fun x ↦ by simpa using hΦ x
     rwa [FunLike.coe_neg, tsupport, Function.support_neg]
@@ -194,8 +193,7 @@ theorem ofReal_apply_add_functionalMass_diff_le {Φ : 𝓓(Ω, H)} (hV : tsuppor
     (hΦ : ∀ x, ‖Φ x‖ ≤ 1) :
     ENNReal.ofReal (L Φ) + functionalMass L (V \ tsupport Φ) ≤ functionalMass L V := by
   rcases le_total (L Φ) 0 with h0 | h0
-  · rw [ENNReal.ofReal_of_nonpos h0, zero_add]
-    exact functionalMass_mono sdiff_subset
+  · simpa [ENNReal.ofReal_of_nonpos h0, zero_add] using functionalMass_mono sdiff_subset
   rcases eq_or_ne (functionalMass L V) ∞ with hi | hi
   · simp [hi]
   have hΦi : ENNReal.ofReal (L Φ) ≤ functionalMass L V := ofReal_apply_le_functionalMass hV hΦ
@@ -211,12 +209,9 @@ theorem ofReal_apply_add_functionalMass_diff_le {Φ : 𝓓(Ω, H)} (hV : tsuppor
   · refine (closure_mono (Function.support_add Φ Ψ)).trans ?_
     rw [closure_union]
     exact union_subset hV (hΨV.trans sdiff_subset)
-  · rw [FunLike.coe_add, Pi.add_apply]
-    by_cases hx : x ∈ tsupport Φ
-    · rw [image_eq_zero_of_notMem_tsupport (f := Ψ) fun h ↦ (hΨV h).2 hx, add_zero]
-      exact hΦ x
-    · rw [image_eq_zero_of_notMem_tsupport hx, zero_add]
-      exact hΨ x
+  · by_cases hx : x ∈ tsupport Φ
+    · simpa [image_eq_zero_of_notMem_tsupport (f := Ψ) fun h ↦ (hΨV h).2 hx, add_zero] using hΦ x
+    · simpa [image_eq_zero_of_notMem_tsupport hx, zero_add] using hΨ x
 
 /-! ### The measure -/
 
@@ -318,7 +313,7 @@ private theorem ofReal_abs_apply_le_two_mul_lintegral_add (Φ : 𝓓(Ω, H)) {ε
   set ν := functionalMeasure L
   let U (k : ℕ) : Set E := {x | |‖Φ x‖ / ε - k| < 1}
   have hU (k) : IsOpen (U k) :=
-    isOpen_lt (by have := Φ.continuous; fun_prop) continuous_const
+    isOpen_lt (by fun_prop) continuous_const
   have hUx {k x} (hx : x ∈ U k) : ‖Φ x‖ ≤ (k + 1) * ε ∧ (k + 1) * ε ≤ ‖Φ x‖ + 2 * ε := by
     have hx' := abs_lt.1 (show |‖Φ x‖ / ε - k| < 1 from hx)
     have h1 := mul_lt_mul_of_pos_right hx'.1 hε

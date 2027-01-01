@@ -19,6 +19,8 @@ factor of the highest derivative can be made small.
 * `exists_norm_fderiv_le_of_holder`: the **interpolation inequalities** in Hölder spaces, for
   `Df` and `D²f` between `sup |f|` and the Hölder seminorm of `D²f`.
 * `norm_fderiv_fderiv_sub_le`: the oscillation of `D²f` for bounded third derivatives.
+* `norm_sub_taylor_two_le_of_hasFDerivWithinAt`: the second-order Taylor polynomial with a
+  prescribed second derivative at the centre.
 * `norm_sub_taylor_two_le`: the second-order Taylor polynomial, with the oscillation of `D²f`.
 
 ## References
@@ -95,7 +97,6 @@ theorem norm_fderiv_fderiv_le_of_norm_sub_le (hh : 0 < h)
       linarith [hω w (hy' hw)]
   have h2 := norm_fderiv_le_of_norm_fderiv_sub_le hh (fun y hy ↦ hf2 y (hsub hy)) h1
     fun y hy ↦ hω y (hsub hy)
-  rw [← hK] at h2
   have h3 : 2 * (2 * S / (h / 4) + (K + ω) * (h / 4)) / h = 16 * S / h ^ 2 + (K + ω) / 2 := by
     field_simp
     ring
@@ -129,7 +130,6 @@ theorem exists_norm_fderiv_le_of_holder {α ε : ℝ} (hα : 0 < α) (hε : 0 < 
   have hsub : closedBall x (t * R) ⊆ closedBall x R := closedBall_subset_closedBall hrR
   have hS0 : 0 ≤ S := (norm_nonneg _).trans (hS x (mem_closedBall_self hR.le))
   set ω := K * (t * R) ^ α with hωd
-  have hω0 : 0 ≤ ω := by positivity
   have hω' : ∀ y ∈ closedBall x (t * R),
       ‖fderiv ℝ (fderiv ℝ f) y - fderiv ℝ (fderiv ℝ f) x‖ ≤ ω := fun y hy ↦
     (hω y (hsub hy)).trans (by
@@ -191,8 +191,7 @@ theorem norm_fderiv_fderiv_sub_le {U : Set E} (hU : IsOpen U) (hf : ContDiffOn �
   have h1 : ContDiffOn ℝ 2 (fderiv ℝ f) U := hf.fderiv_of_isOpen hU (by norm_num)
   refine norm_sub_le_of_norm_iteratedFDeriv_one_le (F := E →L[ℝ] E →L[ℝ] F) hU
     (h1.fderiv_of_isOpen hU (by norm_num)) hr (fun x hx ↦ ?_) hy
-  rw [norm_iteratedFDeriv_fderiv, norm_iteratedFDeriv_fderiv]
-  exact hK x hx
+  simpa [norm_iteratedFDeriv_fderiv, norm_iteratedFDeriv_fderiv] using hK x hx
 
 omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 /-- Continuity at a point in terms of the norm. -/
@@ -219,6 +218,26 @@ theorem continuousOn_norm_fderiv_fderiv {U : Set E} (hU : IsOpen U) (hf : ContDi
   change ‖fderiv ℝ (fderiv ℝ f) x‖ = ‖iteratedFDeriv ℝ 2 f x‖
   rw [← norm_iteratedFDeriv_fderiv, ← norm_iteratedFDeriv_fderiv, norm_iteratedFDeriv_zero]
 
+/-- **Second-order Taylor polynomial, for a prescribed second derivative**: if `f` has the
+derivative `f'` on a convex set `s` and `‖f' z - f' x - Q (z - x)‖ ≤ C` for `z ∈ s`, `Q` a symmetric
+bilinear map, then `‖f y - f x - f' x (y - x) - Q (y - x, y - x) / 2‖ ≤ C ‖y - x‖` on `s`. -/
+theorem norm_sub_taylor_two_le_of_hasFDerivWithinAt {s : Set E} (hs : Convex ℝ s)
+    {f' : E → E →L[ℝ] F} {Q : E →L[ℝ] E →L[ℝ] F} (hQ : ∀ v w, Q v w = Q w v) {C : ℝ} {y : E}
+    (hf : ∀ z ∈ s, HasFDerivWithinAt f (f' z) s z)
+    (hC : ∀ z ∈ s, ‖f' z - f' x - Q (z - x)‖ ≤ C) (hx : x ∈ s) (hy : y ∈ s) :
+    ‖f y - f x - f' x (y - x) - (1 / 2 : ℝ) • Q (y - x) (y - x)‖ ≤ C * ‖y - x‖ := by
+  have hd (z : E) (hz : z ∈ s) : HasFDerivWithinAt
+      (fun w ↦ f w - (1 / 2 : ℝ) • Q (w - x) (w - x)) (f' z - Q (z - x)) s z := by
+    have h1 : HasFDerivAt (fun w ↦ w - x) (.id ℝ E) z := (hasFDerivAt_id z).sub_const x
+    refine ((hf z hz).sub (((Q.hasFDerivAt.comp z h1).clm_apply h1).const_smul
+      (1 / 2 : ℝ)).hasFDerivWithinAt).congr_fderiv ?_
+    ext v
+    simp [hQ v, ← two_smul ℝ, smul_smul]
+  convert hs.norm_image_sub_le_of_norm_hasFDerivWithin_le' hd (φ := f' x)
+    (fun z hz ↦ (sub_right_comm (f' z) _ _).symm ▸ hC z hz) hx hy using 2
+  simp only [sub_self, map_zero, smul_zero, sub_zero]
+  abel
+
 /-- **Second-order Taylor polynomial.** If `|D²f − D²f(z)| ≤ ω` on the ball `B_r(z)`, then `f`
 differs there from its Taylor polynomial of degree two at `z` by at most `ω r²`. -/
 theorem norm_sub_taylor_two_le {U : Set E} (hU : IsOpen U) (hf : ContDiffOn ℝ 2 f U) {z : E}
@@ -232,44 +251,20 @@ theorem norm_sub_taylor_two_le {U : Set E} (hU : IsOpen U) (hf : ContDiffOn ℝ 
   have hz : z ∈ closedBall z r := mem_closedBall_self hr0
   have hω0 : 0 ≤ ω :=
     (norm_nonneg (fderiv ℝ (fderiv ℝ f) z - fderiv ℝ (fderiv ℝ f) z)).trans (hω z hz)
-  set B := fderiv ℝ (fderiv ℝ f) z with hB
   have hCz : ContDiffAt ℝ 2 f z := hf.contDiffAt (hU.mem_nhds (hr hz))
-  have hsymm : ∀ v w, B v w = B w v := fun v w ↦ (hCz.isSymmSndFDerivAt (by simp)) v w
-  have hd2 : ∀ w ∈ closedBall z r, DifferentiableAt ℝ (fderiv ℝ f) w := fun w hw ↦
+  have hd2 (w : E) (hw : w ∈ closedBall z r) : DifferentiableAt ℝ (fderiv ℝ f) w :=
     ((hf.contDiffAt (hU.mem_nhds (hr hw))).fderiv_right (m := 1)
       (by norm_num)).differentiableAt one_ne_zero
-  have h1 : ∀ w ∈ closedBall z r, ‖fderiv ℝ f w - fderiv ℝ f z - B (w - z)‖ ≤ ω * r :=
-    fun w hw ↦ by
-      refine ((convex_closedBall z r).norm_image_sub_le_of_norm_fderiv_le' hd2 hω hz hw).trans ?_
-      gcongr
-      exact mem_closedBall_iff_norm.1 hw
-  have hφ : ∀ w ∈ closedBall z r, HasFDerivWithinAt
-      (fun w ↦ f w - (1 / 2 : ℝ) • B (w - z) (w - z)) (fderiv ℝ f w - B (w - z))
-      (closedBall z r) w := fun w hw ↦ by
-    have h2 : HasFDerivAt (fun w ↦ w - z) (ContinuousLinearMap.id ℝ E) w :=
-      (hasFDerivAt_id w).sub_const z
-    have h3 := (B.hasFDerivAt.comp w h2).clm_apply h2
-    have h4 := ((hf.contDiffAt (hU.mem_nhds (hr hw))).differentiableAt
-      two_ne_zero).hasFDerivAt.sub (h3.const_smul (1 / 2 : ℝ))
-    refine (h4.congr_fderiv ?_).hasFDerivWithinAt
-    ext v
-    simp only [sub_apply, smul_apply, add_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.flip_apply, ContinuousLinearMap.id_apply, Function.comp_apply]
-    rw [hsymm v (w - z), ← two_smul ℝ, smul_smul]
-    norm_num
-  have h5 := (convex_closedBall z r).norm_image_sub_le_of_norm_hasFDerivWithin_le' hφ
-    (φ := fderiv ℝ f z) (C := ω * r) (fun w hw ↦ by
-      rw [sub_right_comm]
-      exact h1 w hw) hz hy
-  have h6 : f y - (f z + fderiv ℝ f z (y - z) + (1 / 2 : ℝ) • B (y - z) (y - z)) =
-      f y - (1 / 2 : ℝ) • B (y - z) (y - z) - (f z - (1 / 2 : ℝ) • B (z - z) (z - z)) -
-        fderiv ℝ f z (y - z) := by
-    rw [sub_self, map_zero, smul_zero, sub_zero]
-    abel
-  rw [h6]
-  refine h5.trans ?_
-  rw [pow_two, ← mul_assoc]
-  gcongr
-  exact mem_closedBall_iff_norm.1 hy
+  rw [← sub_sub, ← sub_sub]
+  refine (norm_sub_taylor_two_le_of_hasFDerivWithinAt (convex_closedBall z r)
+    (hCz.isSymmSndFDerivAt (by simp)) (C := ω * r) (fun w hw ↦ ((hf.contDiffAt (hU.mem_nhds
+      (hr hw))).differentiableAt two_ne_zero).hasFDerivAt.hasFDerivWithinAt) (fun w hw ↦ ?_)
+    hz hy).trans ?_
+  · refine ((convex_closedBall z r).norm_image_sub_le_of_norm_fderiv_le' hd2 hω hz hw).trans ?_
+    gcongr
+    exact mem_closedBall_iff_norm.1 hw
+  · rw [sq, ← mul_assoc]
+    gcongr
+    exact mem_closedBall_iff_norm.1 hy
 
 end PDEResLib

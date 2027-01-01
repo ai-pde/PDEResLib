@@ -58,21 +58,18 @@ theorem isDirichletGreenFunction_univ :
 theorem isDirichletGreenFunction_ball {R : ℝ} (hR : 0 < R) :
     IsDirichletGreenFunction (ball (0 : E) R) (fun x y ↦ green R y x) := by
   intro y hy
-  have hcl : closure (ball (0 : E) R) = closedBall 0 R := closure_ball 0 hR.ne'
-  have hfr : frontier (ball (0 : E) R) = sphere 0 R := frontier_ball 0 hR.ne'
   have hdom := closedBall_subset_correctorDomain hR hy
   have hsm : ∀ x ∈ closedBall (0 : E) R, ContDiffAt ℝ 2 (corrector R y) x := fun x hx ↦
     ((contDiffOn_corrector R y).contDiffAt ((isOpen_correctorDomain R y).mem_nhds
       (hdom hx))).of_le (WithTop.coe_le_coe.mpr le_top)
   refine ⟨⟨fun x ↦ -corrector R y x, ?_, fun x hx ↦ (hsm x (ball_subset_closedBall hx)).neg,
     fun x hx ↦ ?_, fun x _ _ ↦ ?_⟩, fun x hx ↦ ?_⟩
-  · rw [hcl]
+  · rw [closure_ball 0 hR.ne']
     exact fun x hx ↦ (hsm x hx).continuousAt.continuousWithinAt.neg
   · rw [show (fun x ↦ -corrector R y x) = -corrector R y from rfl, laplacian_neg, Pi.neg_apply,
       laplacian_corrector R y (hdom (ball_subset_closedBall hx)), neg_zero]
-  · dsimp only
-    rw [green, sub_eq_add_neg]
-  · rw [hfr] at hx
+  · rfl
+  · rw [frontier_ball 0 hR.ne'] at hx
     exact green_eq_zero_of_mem_sphere hR y hx
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
@@ -80,7 +77,6 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 `‖(‖x‖/R) (y − x*)‖² = ‖x‖² ‖y‖² / R² − 2⟪x, y⟫ + R²` for `x ≠ 0`, `R ≠ 0`. -/
 theorem norm_smul_sub_inversion_sq {R : ℝ} (hR : R ≠ 0) {x : E} (hx : x ≠ 0) (y : E) :
     ‖(‖x‖ / R) • (y - inversion 0 R x)‖ ^ 2 = ‖x‖ ^ 2 * ‖y‖ ^ 2 / R ^ 2 - 2 * ⟪x, y⟫ + R ^ 2 := by
-  have h : ‖x‖ ≠ 0 := norm_ne_zero_iff.mpr hx
   have hn : ‖inversion (0 : E) R x‖ = R ^ 2 / ‖x‖ := by
     simpa using dist_inversion_center (0 : E) x R
   rw [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, norm_sub_sq_real, hn, inversion_zero_eq,
@@ -94,27 +90,22 @@ theorem green_comm {R : ℝ} (hR : 0 < R) (x y : E) : green R x y = green R y x 
     rw [corrector_of_ne R hz, fundamentalSolution, zero_sub, norm_smul, norm_neg,
       show ‖inversion (0 : E) R z‖ = R ^ 2 / ‖z‖ by
         simpa using dist_inversion_center (0 : E) z R, Real.norm_of_nonneg (by positivity)]
-    congr 1
     field_simp [norm_ne_zero_iff.mpr hz]
-  by_cases hx : x = 0
-  · subst hx
-    by_cases hy : y = 0
-    · subst hy; rfl
-    · rw [green, green, corrector_zero, hzero y hy, zero_sub, sub_zero, fundamentalSolution,
-        fundamentalSolution, norm_neg]
-  · by_cases hy : y = 0
-    · subst hy
-      rw [green, green, corrector_zero, hzero x hx, zero_sub, sub_zero, fundamentalSolution,
-        fundamentalSolution, norm_neg]
-    · rw [green, green, corrector_of_ne R hx, corrector_of_ne R hy]
-      congr 1
-      · rw [fundamentalSolution, fundamentalSolution, norm_sub_rev]
-      rw [fundamentalSolution, fundamentalSolution]
-      congr 1
-      refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
-      rw [norm_smul_sub_inversion_sq hR.ne' hx, norm_smul_sub_inversion_sq hR.ne' hy,
-        real_inner_comm]
-      ring
+  have h0 (z : E) : green R 0 z = green R z 0 := by
+    rcases eq_or_ne z 0 with rfl | hz
+    · rfl
+    rw [green, green, corrector_zero, hzero z hz, zero_sub, sub_zero, fundamentalSolution,
+      fundamentalSolution, norm_neg]
+  rcases eq_or_ne x 0 with rfl | hx
+  · exact h0 y
+  rcases eq_or_ne y 0 with rfl | hy
+  · exact (h0 x).symm
+  simp only [green, corrector_of_ne R hx, corrector_of_ne R hy, fundamentalSolution]
+  rw [norm_sub_rev]
+  congr 2
+  refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
+  rw [norm_smul_sub_inversion_sq hR.ne' hx, norm_smul_sub_inversion_sq hR.ne' hy, real_inner_comm]
+  ring
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The inversion in `∂B(0,R)` commutes with norm-preserving linear maps. -/
@@ -133,9 +124,8 @@ theorem green_map (R : ℝ) (A : E →ₗ[ℝ] E) (hA : ∀ x, ‖A x‖ = ‖x�
   by_cases hx : x = 0
   · subst hx
     rw [map_zero, green, green, corrector_zero, corrector_zero, sub_zero, sub_zero, hΦ]
-  · have hAx : A x ≠ 0 := fun h ↦ hx (hinj x h)
-    rw [green, green, corrector_of_ne R hAx, corrector_of_ne R hx, ← map_sub, hΦ, hA x,
-      inversion_zero_map R A hA, ← map_sub, ← map_smul, hΦ]
+  · rw [green, green, corrector_of_ne R (fun h ↦ hx (hinj x h)), corrector_of_ne R hx, ← map_sub,
+      hΦ, hA x, inversion_zero_map R A hA, ← map_sub, ← map_smul, hΦ]
 
 /-! ## The method of images -/
 

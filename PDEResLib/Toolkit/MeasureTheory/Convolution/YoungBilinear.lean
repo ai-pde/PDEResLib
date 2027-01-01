@@ -101,7 +101,6 @@ omit [NormedSpace ℝ G] [BorelSpace G] [FiniteDimensional ℝ G] [μ.IsAddHaarM
 /-- `‖(k ⋆[L] f)(x)‖ₑ ≤ ‖L‖ₑ ∫⁻ ‖k(t)‖ₑ ‖f(x − t)‖ₑ dt`. -/
 theorem enorm_convolution_le_bilin (k : G → E) (f : G → F) (x : G) :
     ‖(k ⋆[L, μ] f) x‖ₑ ≤ ‖L‖ₑ * ∫⁻ t, ‖k t‖ₑ * ‖f (x - t)‖ₑ ∂μ := by
-  rw [convolution_def]
   refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   rw [← lintegral_const_mul' _ _ eNorm_ne_top]
   exact lintegral_mono fun t ↦ enorm_bilin_apply_le L _ _
@@ -136,8 +135,7 @@ theorem ae_convolutionExistsAt_bilin {k : G → E} {f : G → F} {p r q : ℝ≥
     (ne_top_of_le_ne_top (ENNReal.mul_ne_top hk.eLpNorm_ne_top hf.eLpNorm_ne_top) h)] with x hx
   refine ⟨hkm.convolution_integrand_snd L hfm x,
     (lintegral_mono fun t ↦ enorm_bilin_apply_le L _ _).trans_lt ?_⟩
-  rw [lintegral_const_mul' _ _ eNorm_ne_top]
-  exact ENNReal.mul_lt_top eNorm_lt_top hx
+  simpa [lintegral_const_mul' _ _ eNorm_ne_top] using ENNReal.mul_lt_top eNorm_lt_top hx
 
 /-- **Young's inequality for bilinear pairings, finite exponents**: for `1 ≤ p, r`, `0 < q` with
 `1/p + 1/r = 1 + 1/q`, `‖k ⋆[L] f‖_{L^q} ≤ ‖L‖ ‖k‖_{L^r} ‖f‖_{L^p}`. -/
@@ -196,7 +194,6 @@ theorem eLpNorm_convolution_mul_le {k f : G → ℂ} (hk : AEStronglyMeasurable 
 Mathlib's `k ⋆[mul ℝ ℂ] f`. -/
 theorem convolution_mul_apply (k f : G → ℂ) (x : G) :
     (k ⋆[ContinuousLinearMap.mul ℝ ℂ, μ] f) x = ∫ y, k (x - y) * f y ∂μ := by
-  rw [convolution_def]
   change ∫ t, k t * f (x - t) ∂μ = _
   rw [← integral_sub_left_eq_self (fun t ↦ k t * f (x - t)) μ x]
   simp
@@ -204,10 +201,7 @@ theorem convolution_mul_apply (k f : G → ℂ) (x : G) :
 omit [NormedSpace ℝ G] [BorelSpace G] [FiniteDimensional ℝ G] [μ.IsAddHaarMeasure] in
 /-- The `ℂ`-bilinear and `ℝ`-bilinear multiplication pairings define the same convolution. -/
 theorem convolution_mulC_eq (k f : G → ℂ) :
-    k ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] f = k ⋆[ContinuousLinearMap.mul ℝ ℂ, μ] f := by
-  funext x
-  rw [convolution_def, convolution_def]
-  rfl
+    k ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] f = k ⋆[ContinuousLinearMap.mul ℝ ℂ, μ] f := rfl
 
 /-- **Young's inequality for complex-valued functions**, with Mathlib's `ℂ`-bilinear pairing
 `mul ℂ ℂ` (the one appearing in `Real.fourier_mul_convolution_eq`). -/
@@ -215,8 +209,7 @@ theorem eLpNorm_convolution_mulC_le {k f : G → ℂ} (hk : AEStronglyMeasurable
     (hf : AEStronglyMeasurable f μ) {p r q : ℝ≥0∞} (hp : 1 ≤ p) (hr : 1 ≤ r)
     (hpqr : p⁻¹ + r⁻¹ = 1 + q⁻¹) :
     eLpNorm (k ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] f) q μ ≤ eLpNorm k r μ * eLpNorm f p μ := by
-  rw [convolution_mulC_eq]
-  exact eLpNorm_convolution_mul_le μ hk hf hp hr hpqr
+  simpa [convolution_mulC_eq] using eLpNorm_convolution_mul_le μ hk hf hp hr hpqr
 
 /-- `(k ⋆[mul ℂ ℂ] f)(x) = ∫ k(x − y) f(y) dy`. -/
 theorem convolution_mulC_apply (k f : G → ℂ) (x : G) :

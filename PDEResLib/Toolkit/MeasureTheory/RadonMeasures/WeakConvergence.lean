@@ -68,9 +68,7 @@ theorem exists_forall_norm_testFunction_le (Φ : 𝓓(Ω, H)) : ∃ C, 0 ≤ C �
 theorem exists_countable_dense_testFunction [FiniteDimensional ℝ E] [SecondCountableTopology H]
     (Ω : Opens E) : ∃ D : Set (𝓓(Ω, H)), D.Countable ∧
       ∀ (Φ : 𝓓(Ω, H)) (ε : ℝ), 0 < ε → ∃ Ψ ∈ D, ∀ x, ‖Φ x - Ψ x‖ ≤ ε := by
-  have : ProperSpace E := FiniteDimensional.proper ℝ E
   let B : ℕ → Set E := fun n ↦ closedBall 0 n
-  have hBc (n : ℕ) : CompactSpace (B n) := isCompact_iff_compactSpace.1 (isCompact_closedBall 0 _)
   let S : ℕ → Set (𝓓(Ω, H)) := fun n ↦ {Φ | tsupport Φ ⊆ B n}
   let r : ∀ n, 𝓓(Ω, H) → C(B n, H) := fun n Φ ↦
     ⟨fun x ↦ Φ x, Φ.continuous.comp continuous_subtypeVal⟩
@@ -81,8 +79,7 @@ theorem exists_countable_dense_testFunction [FiniteDimensional ℝ E] [SecondCou
     obtain ⟨D, hDS, hDt⟩ := (exists_subset_bijOn (S n ∩ r n ⁻¹' t) (r n))
     refine ⟨D, hDS.trans inter_subset_left, ?_, ?_⟩
     · refine MapsTo.countable_of_injOn (t := t) (fun x hx ↦ (hDS hx).2) hDt.injOn htc
-    · rw [hDt.image_eq, image_inter_preimage, inter_eq_right.2 htS]
-      exact ht
+    · simpa [hDt.image_eq, image_inter_preimage, inter_eq_right.2 htS] using ht
   choose D hDS hDc hD using hD
   refine ⟨⋃ n, D n, countable_iUnion hDc, fun Φ ε hε ↦ ?_⟩
   obtain ⟨R, hR⟩ := Φ.hasCompactSupport.isBounded.subset_closedBall 0
@@ -140,7 +137,6 @@ theorem exists_subseq_tendsto_functional [FiniteDimensional ℝ E] [SecondCounta
 theorem exists_testFunction_dist_le [FiniteDimensional ℝ E] [CompleteSpace H] {f : E → H}
     (hf : Continuous f) (hfc : HasCompactSupport f) (hfΩ : tsupport f ⊆ Ω) {ε : ℝ} (hε : 0 < ε) :
     ∃ Φ : 𝓓(Ω, H), ∀ x, ‖Φ x - f x‖ ≤ ε := by
-  borelize E
   obtain ⟨g, hg, hgf⟩ :=
     (hfc.uniformContinuous_of_continuous hf).exists_contDiff_dist_le hε
   obtain ⟨χ, hχ, hχc, hχΩ, hχ1, hχI⟩ :=
@@ -186,8 +182,7 @@ private theorem abs_integral_inner_sub_apply_le {L : 𝓓(Ω, H) →ₗ[ℝ] ℝ
   · filter_upwards [norm_functionalDensity L] with x hx
     rw [← inner_sub_right]
     refine (norm_inner_le_norm (𝕜 := ℝ) _ _).trans ?_
-    rw [hx, one_mul, norm_sub_rev]
-    exact hΦ x
+    simpa [hx, one_mul, norm_sub_rev] using hΦ x
   · gcongr
     exact ENNReal.toReal_le_of_le_ofReal hM hL
 
@@ -271,8 +266,7 @@ theorem tendsto_integral_functionalMeasure [NormedSpace ℝ H] [FiniteDimensiona
     Tendsto (fun n ↦ ∫ x, f x ∂functionalMeasure (Λ n)) atTop
       (𝓝 (∫ x, f x ∂functionalMeasure L)) := by
   refine tendsto_integral_of_forall_isOpen_le_liminf (fun G hG ↦ ?_) ?_ f
-  · simp only [functionalMeasure_apply_of_isOpen hG]
-    exact functionalMass_le_liminf h G
+  · simpa [functionalMeasure_apply_of_isOpen hG] using functionalMass_le_liminf h G
   · simpa only [functionalMeasure_univ] using hu
 
 end PDEResLib

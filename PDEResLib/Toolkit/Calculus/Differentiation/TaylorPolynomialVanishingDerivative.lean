@@ -32,13 +32,8 @@ theorem eq_sum_iteratedDeriv_of_iteratedDeriv_eq_zero {g : ℝ → ℝ} (hg : Co
     (hk : ∀ t, iteratedDeriv (k + 1) g t = 0) :
     g 1 = ∑ j ∈ Finset.range (k + 1), ((j.factorial : ℝ)⁻¹) * iteratedDeriv j g 0 := by
   have hne : (0 : ℝ) ≠ 1 := zero_ne_one
-  have hs : uIcc (0 : ℝ) 1 = Icc 0 1 := uIcc_of_le zero_le_one
-  have hud : UniqueDiffOn ℝ (uIcc (0 : ℝ) 1) := by
-    rw [hs]
-    exact uniqueDiffOn_Icc zero_lt_one
-  have hsub : uIoo (0 : ℝ) 1 ⊆ uIcc 0 1 := by
-    rw [uIoo_of_le zero_le_one, hs]
-    exact Ioo_subset_Icc_self
+  have hud : UniqueDiffOn ℝ (uIcc (0 : ℝ) 1) := by simpa using uniqueDiffOn_Icc zero_lt_one
+  have hsub : uIoo (0 : ℝ) 1 ⊆ uIcc 0 1 := by simpa using Ioo_subset_Icc_self
   have hgk : ContDiffOn ℝ k g (uIcc 0 1) := (hg.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffOn
   have hiter : ∀ n : ℕ, ∀ x ∈ uIcc (0 : ℝ) 1,
       iteratedDerivWithin n g (uIcc 0 1) x = iteratedDeriv n g x := fun n x hx ↦
@@ -71,9 +66,7 @@ noncomputable def ray (x : E) : ℝ →L[ℝ] E := (ContinuousLinearMap.id ℝ �
 /-- `d^j/dt^j u(t • x) = D^j u(t • x)[x, …, x]` for smooth `u`. -/
 theorem iteratedDeriv_comp_ray {u : E → ℝ} (hu : ContDiff ℝ ∞ u) (x : E) (j : ℕ) (t : ℝ) :
     iteratedDeriv j (fun s : ℝ ↦ u (s • x)) t = iteratedFDeriv ℝ j u (t • x) (fun _ ↦ x) := by
-  have h : (fun s : ℝ ↦ u (s • x)) = u ∘ (ray x) := by
-    ext s
-    simp
+  have h : (fun s : ℝ ↦ u (s • x)) = u ∘ (ray x) := rfl
   rw [h, iteratedDeriv_eq_iteratedFDeriv,
     ContinuousLinearMap.iteratedFDeriv_comp_right (ray x) hu t (WithTop.coe_le_coe.mpr le_top)]
   simp
@@ -86,9 +79,7 @@ theorem eq_sum_iteratedFDeriv_of_eq_zero {u : E → ℝ} (hu : ContDiff ℝ ∞ 
         ((j.factorial : ℝ)⁻¹) * iteratedFDeriv ℝ j u 0 (fun _ ↦ x) := by
   have hg : ContDiff ℝ ∞ (fun s : ℝ ↦ u (s • x)) := hu.comp (contDiff_id.smul contDiff_const)
   have hgk : ∀ t, iteratedDeriv (k + 1) (fun s : ℝ ↦ u (s • x)) t = 0 := by
-    intro t
-    rw [iteratedDeriv_comp_ray hu x, hk]
-    rfl
+    simp [iteratedDeriv_comp_ray hu x, hk]
   have h := eq_sum_iteratedDeriv_of_iteratedDeriv_eq_zero hg hgk
   simp only [one_smul] at h
   rw [h]
@@ -109,7 +100,6 @@ noncomputable def multilinearPoly {j : ℕ} (T : ContinuousMultilinearMap ℝ (f
 theorem totalDegree_multilinearPoly_le {j : ℕ}
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ E) ℝ) (b : ι → E) :
     (multilinearPoly T b).totalDegree ≤ j := by
-  unfold multilinearPoly
   refine (MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le fun r _ ↦ ?_)
   refine (MvPolynomial.totalDegree_mul _ _).trans ?_
   rw [MvPolynomial.totalDegree_C, zero_add]
@@ -143,9 +133,7 @@ theorem exists_mvPolynomial_of_iteratedFDeriv_eq_zero [Finite ι]
     exact (totalDegree_multilinearPoly_le _ _).trans (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
   · intro x
     rw [eq_sum_iteratedFDeriv_of_eq_zero hu hk x, map_sum]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [map_mul, MvPolynomial.eval_C, eval_multilinearPoly]
-    simp
+    simp [map_mul, MvPolynomial.eval_C, eval_multilinearPoly]
 
 end TaylorPolynomial
 

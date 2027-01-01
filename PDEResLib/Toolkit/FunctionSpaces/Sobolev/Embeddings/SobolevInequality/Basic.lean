@@ -168,7 +168,6 @@ theorem MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_le (hf : MemWkpZero 
         eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
   hf.eLpNorm_le_of_forall_testFunction_fderiv (by exact_mod_cast hp)
     Measure.AbsolutelyContinuous.rfl _ fun φ ↦ by
-      have hd := (φ.contDiff.continuous_fderiv (by simp)).aestronglyMeasurable (μ := μ)
       rw [eLpNorm_restrict_eq_of_support_subset φ.contDiff.continuous.aestronglyMeasurable
         ((subset_tsupport _).trans φ.tsupport_subset),
         eLpNorm_fderiv_restrict_eq_of_tsupport_subset φ.tsupport_subset]
@@ -189,7 +188,6 @@ theorem exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_isBounded
   · gcongr
     exact_mod_cast le_self_add
   have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hp
-  have hp0 : (0 : ℝ) < p := by linarith
   have hnp : (0 : ℝ) < finrank ℝ E - p := sub_pos.2 (by exact_mod_cast h2p)
   have hn : (0 : ℝ) < finrank ℝ E := by linarith
   have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
@@ -208,16 +206,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
   {p p' : ℝ≥0}
 
-omit [μ.IsAddHaarMeasure] in
-/-- `‖Du‖_{Lᵖ}` in the operator norm is at most `‖Du‖_{Lᵖ}` in the norm of `FrobeniusMultilinear`
-(the bundled one). -/
-private theorem eLpNorm_weakIteratedFDeriv_le_enorm_derivLp {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℝ F] [CompleteSpace F] {r : ℝ≥0∞} (u : WkpSpace μ Ω r 1 F) :
-    eLpNorm (weakIteratedFDeriv μ Ω 1 u) r (μ.restrict Ω) ≤ ‖WkpSpace.derivLp 1 le_rfl u‖ₑ := by
-  rw [WkpSpace.enorm_derivLp]
-  exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable fun x ↦
-      FrobeniusMultilinear.norm_le_norm_toFrobenius _
-
 /-- **Gagliardo–Nirenberg–Sobolev inequality on the bundled `W₀^{1,p}(Ω; F)`**, `F`
 finite-dimensional, `Du` measured in the norm of `FrobeniusMultilinear`: for `1 ≤ p` and
 `1/p' = 1/p - 1/n` (`n = dim E > 0`), `‖u‖_{L^{p'}(Ω)} ≤ C ‖Du‖_{Lᵖ(Ω)}`. -/
@@ -227,7 +215,7 @@ theorem WkpZero.eLpNorm_le_enorm_derivLp_of_eq {F : Type*} [NormedAddCommGroup F
     eLpNorm ((u : WkpSpace μ Ω p 1 F) : E → F) p' (μ.restrict Ω) ≤
       SNormLESNormFDerivOfEqConst F μ p * ‖WkpSpace.derivLp 1 le_rfl (u : WkpSpace μ Ω p 1 F)‖ₑ :=
   ((mem_WkpZero_iff.1 u.property).eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn hp').trans
-    (by gcongr; exact eLpNorm_weakIteratedFDeriv_le_enorm_derivLp _)
+    (by gcongr; exact WkpSpace.eLpNorm_weakIteratedFDeriv_le_enorm_derivLp _ le_rfl)
 
 /-- **Gagliardo–Nirenberg–Sobolev inequality on the bundled `W₀^{1,p}(Ω; F)`**, `F` a Hilbert
 space, `Du` measured in the Frobenius norm: for `1 ≤ p` and `1/p' = 1/p - 1/n` (`n = dim E > 0`),
@@ -239,7 +227,7 @@ theorem WkpZero.eLpNorm_le_enorm_derivLp_of_eq_inner {F : Type*} [NormedAddCommG
       eLpNormLESNormFDerivOfEqInnerConst μ p *
         ‖WkpSpace.derivLp 1 le_rfl (u : WkpSpace μ Ω p 1 F)‖ₑ :=
   ((mem_WkpZero_iff.1 u.property).eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq_inner hp hn hp').trans
-    (by gcongr; exact eLpNorm_weakIteratedFDeriv_le_enorm_derivLp _)
+    (by gcongr; exact WkpSpace.eLpNorm_weakIteratedFDeriv_le_enorm_derivLp _ le_rfl)
 
 /-- **Poincaré–Sobolev inequality on the bundled `W₀^{1,p}(Ω; F)`**, `Ω` bounded, `F`
 finite-dimensional, `Du` measured in the norm of `FrobeniusMultilinear`: for `1 ≤ p < n = dim E`
@@ -252,7 +240,7 @@ theorem WkpZero.eLpNorm_le_enorm_derivLp_of_le {F : Type*} [NormedAddCommGroup F
       eLpNormLESNormFDerivOfLeConst F μ Ω p q *
         ‖WkpSpace.derivLp 1 le_rfl (u : WkpSpace μ Ω p 1 F)‖ₑ :=
   ((mem_WkpZero_iff.1 u.property).eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_le hp h2p hpq hΩ).trans
-    (by gcongr; exact eLpNorm_weakIteratedFDeriv_le_enorm_derivLp _)
+    (by gcongr; exact WkpSpace.eLpNorm_weakIteratedFDeriv_le_enorm_derivLp _ le_rfl)
 
 /-- **Gagliardo–Nirenberg–Sobolev inequality on the bundled `W^{1,p}(E; F)`**, `F`
 finite-dimensional, `Du` measured in the norm of `FrobeniusMultilinear`: for `1 ≤ p` and
@@ -264,7 +252,7 @@ theorem WkpSpace.eLpNorm_le_enorm_derivLp_of_eq {F : Type*} [NormedAddCommGroup 
       SNormLESNormFDerivOfEqConst F μ p * ‖WkpSpace.derivLp 1 le_rfl u‖ₑ := by
   refine (u.memWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn hp').trans ?_
   gcongr
-  simpa only [restrict_top_eq] using eLpNorm_weakIteratedFDeriv_le_enorm_derivLp u
+  simpa only [restrict_top_eq] using u.eLpNorm_weakIteratedFDeriv_le_enorm_derivLp le_rfl
 
 /-- **Gagliardo–Nirenberg–Sobolev inequality on the bundled `W^{1,p}(E; F)`**, `F` a Hilbert space,
 `Du` measured in the Frobenius norm: for `1 ≤ p` and `1/p' = 1/p - 1/n` (`n = dim E > 0`),
@@ -276,7 +264,7 @@ theorem WkpSpace.eLpNorm_le_enorm_derivLp_of_eq_inner {F : Type*} [NormedAddComm
       eLpNormLESNormFDerivOfEqInnerConst μ p * ‖WkpSpace.derivLp 1 le_rfl u‖ₑ := by
   refine (u.memWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq_inner hp hn hp').trans ?_
   gcongr
-  simpa only [restrict_top_eq] using eLpNorm_weakIteratedFDeriv_le_enorm_derivLp u
+  simpa only [restrict_top_eq] using u.eLpNorm_weakIteratedFDeriv_le_enorm_derivLp le_rfl
 
 end Bundled
 

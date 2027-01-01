@@ -155,8 +155,7 @@ private theorem sq_norm_add_le_of_backward_energy_le {a b α lam S : ℝ} (hα :
         hN s ⟨by linarith [hr.2, hs.1], hs.2⟩))).trans (h1 r hr)) htr)
   rw [sub_sub_cancel, intervalIntegral.integral_const, smul_eq_mul, sub_zero] at h2
   refine h2.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hC₀)
-  rw [mul_comm]
-  exact mul_le_mul_of_nonneg_left htr.2 hμ
+  simpa [mul_comm] using mul_le_mul_of_nonneg_left htr.2 hμ
 
 /-- **Backward energy estimate** (Grönwall's inequality backward in time). If for every
 `t ∈ [a, b]`

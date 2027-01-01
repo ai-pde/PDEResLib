@@ -146,7 +146,6 @@ theorem subdiff_ball_subset {s : Set E} {Γ : E → ℝ} {x₀ ξ₀ : E} {r h :
     simp only [e, inner_smul_right, real_inner_self_eq_norm_sq]
     field_simp [norm_ne_zero_iff.2 hv]
   have hy : x + r • e ∈ ball x₀ (2 * r) := by
-    rw [mem_ball]
     calc dist (x + r • e) x₀ ≤ dist (x + r • e) x + dist x x₀ := dist_triangle _ _ _
       _ < r + r := by
           rw [dist_eq_norm, add_sub_cancel_left, norm_smul, he, Real.norm_of_nonneg hr.le]

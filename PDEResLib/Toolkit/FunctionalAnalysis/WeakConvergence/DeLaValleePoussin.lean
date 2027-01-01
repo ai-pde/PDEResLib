@@ -48,26 +48,22 @@ theorem unifIntegrable_of_lintegral_superlinear (hf : ∀ i, AEStronglyMeasurabl
     (hM : ∀ i, ∫⁻ x, ENNReal.ofReal (Φ ‖f i x‖) ∂μ ≤ M) : UnifIntegrable f 1 μ := by
   refine unifIntegrable_of le_rfl ENNReal.one_ne_top hf fun ε hε ↦ ?_
   obtain ⟨η, hη, hηε⟩ := ENNReal.lt_iff_exists_nnreal_btwn.1 hε
-  have hη' : 0 < η := ENNReal.coe_pos.1 hη
   set K : ℝ≥0 := M / η + 1
   have hK : 0 < K := by positivity
   obtain ⟨C₀, hC₀⟩ := eventually_atTop.1 (hΦ.eventually_ge_atTop (K : ℝ))
   refine ⟨max C₀.toNNReal 1, fun i ↦ ?_⟩
   have h1 := mul_eLpNorm_indicator_le (hf i) (Φ := Φ) (K := K) (C := max C₀.toNNReal 1)
     fun t ht ↦ by
-      rw [NNReal.coe_max, NNReal.coe_one] at ht
       have h1 : 1 ≤ t := (le_max_right _ _).trans ht
       have h2 : C₀ ≤ t := (Real.le_coe_toNNReal C₀).trans ((le_max_left _ _).trans ht)
       exact (le_div_iff₀ (by linarith)).1 (hC₀ t h2)
-  have h2 := h1.trans (hM i)
   refine le_trans ?_ hηε.le
   have h3 : (M : ℝ≥0∞) ≤ K * η := by
-    rw [← ENNReal.coe_mul]
     refine ENNReal.coe_le_coe.2 ?_
-    rw [add_mul, div_mul_cancel₀ _ hη'.ne', one_mul]
+    rw [add_mul, div_mul_cancel₀ _ (ENNReal.coe_pos.1 hη).ne', one_mul]
     exact le_self_add
   exact (ENNReal.mul_le_mul_iff_right (ENNReal.coe_ne_zero.2 hK.ne') ENNReal.coe_ne_top).1
-    (h2.trans h3)
+    ((h1.trans (hM i)).trans h3)
 
 /-! ### The construction of the function -/
 
@@ -200,9 +196,6 @@ theorem uniformIntegrable_iff_exists_superlinear [IsFiniteMeasure μ]
       have hx' : (C : ℝ) ≤ ‖f i x‖ := hx
       have h6 : (1 : ℝ) ≤ C := by exact_mod_cast le_max_right C₀.toNNReal 1
       have h7 : C₀ ≤ C := (Real.le_coe_toNNReal C₀).trans (by exact_mod_cast le_max_left _ _)
-      have h8 := (le_div_iff₀ (by linarith)).1 (hC₀ _ (h7.trans hx'))
-      rw [one_mul] at h8
-      rw [← ofReal_norm]
-      exact ENNReal.ofReal_le_ofReal h8
+      simpa using ENNReal.ofReal_le_ofReal ((le_div_iff₀ (by linarith)).1 (hC₀ _ (h7.trans hx')))
 
 end PDEResLib

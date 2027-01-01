@@ -138,13 +138,9 @@ theorem ae_eq (h : TendstoWeakL1 f f₀ μ) (h' : TendstoWeakL1 f f₁ μ) (hf�
     rw [integral_sub (integrable_inner_of_norm_le hf₀ hg.aestronglyMeasurable hb)
       (integrable_inner_of_norm_le hf₁ hg.aestronglyMeasurable hb),
       tendsto_nhds_unique (h g hg hg1) (h' g hg hg1), sub_self]
-  rw [h1] at e
-  have h2 : eLpNorm (f₀ - f₁) 1 μ = 0 := by
-    have h3 := (memLp_one_iff_integrable.2 (hf₀.sub hf₁)).eLpNorm_ne_top
-    exact ((ENNReal.toReal_eq_zero_iff _).1 e.symm).resolve_right h3
-  have h4 := (eLpNorm_eq_zero_iff one_ne_zero).1 h2
-  filter_upwards [h4] with x hx
-  exact sub_eq_zero.1 hx
+  have h2 := ((ENNReal.toReal_eq_zero_iff _).1 (e.symm.trans h1)).resolve_right
+    (memLp_one_iff_integrable.2 (hf₀.sub hf₁)).eLpNorm_ne_top
+  exact (sub_ae_eq_zero _ _).1 ((eLpNorm_eq_zero_iff one_ne_zero).1 h2)
 
 end TendstoWeakL1
 
@@ -163,9 +159,8 @@ theorem exists_tendstoWeakL1_of_approx [CompleteSpace F] {f : ℕ → α → F} 
     refine ENNReal.toReal_le_of_le_ofReal (add_nonneg (hε0 k) (hε0 m)) ?_
     refine ((hw k).sub (hw m) (hG k) (hG m) (hh k) (hh m)).eLpNorm_le
       (fun n ↦ (hG k n).sub (hG m n)) ((hh k).sub (hh m)) (Frequently.of_forall fun n ↦ ?_)
-    rw [ENNReal.ofReal_add (hε0 k) (hε0 m), add_comm,
-      ← sub_sub_sub_cancel_left (G m n) (G k n) (f n)]
-    exact (eLpNorm_sub_le le_rfl).trans (add_le_add (hd m n) (hd k n))
+    simpa [ENNReal.ofReal_add (hε0 k) (hε0 m), add_comm] using
+      (eLpNorm_sub_le le_rfl).trans (add_le_add (hd m n) (hd k n))
   obtain ⟨f₀, hlim⟩ := cauchySeq_tendsto_of_complete <|
     cauchySeq_iff_tendsto_dist_atTop_0 (u := fun k ↦ (hh' k).toLp (h k)) |>.2 <|
       squeeze_zero (fun _ ↦ dist_nonneg) (fun p : ℕ × ℕ ↦ hcau p.1 p.2) (by
@@ -200,19 +195,15 @@ private theorem exists_subseq_of_bounded_two {G : ℕ → α → F} {s : Set α}
     (hM : ∀ n, eLpNorm (G n) 2 μ ≤ M) :
     ∃ (φ : ℕ → ℕ) (h : α → F), StrictMono φ ∧ Integrable h μ ∧
       TendstoWeakL1 (fun n ↦ G (φ n)) h μ := by
-  have hb (n : ℕ) : ‖(hG n).toLp‖ ≤ M := by
-    rw [Lp.norm_toLp]
-    exact ENNReal.toReal_le_coe_of_le_coe (hM n)
+  have hb (n : ℕ) : ‖(hG n).toLp‖ ≤ M := by simpa using ENNReal.toReal_le_coe_of_le_coe (hM n)
   obtain ⟨φ, y, hφ, hy⟩ := exists_weakTendsto_subseq_of_norm_le hb
-  have hyi : Integrable (s.indicator y) μ := by
-    refine (integrable_indicator_iff hs).2 ?_
-    have : IsFiniteMeasure (μ.restrict s) := ⟨by rwa [Measure.restrict_apply_univ]⟩
-    exact ((Lp.memLp y).restrict s).integrable (by norm_num)
+  have : IsFiniteMeasure (μ.restrict s) := ⟨by rwa [Measure.restrict_apply_univ]⟩
+  have hyi : Integrable (s.indicator y) μ :=
+    (integrable_indicator_iff hs).2 (((Lp.memLp y).restrict s).integrable one_le_two)
   refine ⟨φ, s.indicator y, hφ, hyi, fun g hg hg1 ↦ ?_⟩
   have hgs : MemLp (s.indicator g) 2 μ :=
-    (memLp_indicator_iff_restrict hs.nullMeasurableSet).2 <| by
-      have : IsFiniteMeasure (μ.restrict s) := ⟨by rwa [Measure.restrict_apply_univ]⟩
-      exact MemLp.of_bound hg.aestronglyMeasurable 1 (.of_forall hg1)
+    (memLp_indicator_iff_restrict hs.nullMeasurableSet).2
+      (.of_bound hg.aestronglyMeasurable 1 (.of_forall hg1))
   let g' : Lp F 2 μ := hgs.toLp
   have hg' : g' =ᵐ[μ] s.indicator g := hgs.coeFn_toLp
   have h1 := hy.tendsto_inner g'
@@ -249,8 +240,6 @@ private theorem exists_truncation {f : ℕ → α → F} (hf : UniformIntegrable
   have hA (n : ℕ) : NullMeasurableSet (A n) μ :=
     nullMeasurableSet_le aemeasurable_const (hfm n).nnNorm.aemeasurable
   let G : ℕ → α → F := fun n ↦ s.indicator ((A n)ᶜ.indicator (f n))
-  have hGm (n : ℕ) : AEStronglyMeasurable (G n) μ :=
-    ((hfm n).indicator₀ (hA n).compl).indicator hs
   have hw (n : ℕ) (x : α) : ‖(A n)ᶜ.indicator (f n) x‖ ≤ C := by
     by_cases hx : x ∈ A n
     · rw [indicator_of_notMem (not_not.2 hx), norm_zero]
@@ -270,8 +259,7 @@ private theorem exists_truncation {f : ℕ → α → F} (hf : UniformIntegrable
     fun n ↦
     (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hM n).trans_lt hMt.lt_top),
     fun n x hx ↦ indicator_of_notMem hx _, fun n ↦ ?_, fun n ↦ ?_⟩
-  · rw [ENNReal.coe_toNNReal hMt]
-    exact hM n
+  · simpa only [ENNReal.coe_toNNReal hMt] using hM n
   · have e : f n - G n = sᶜ.indicator (f n) + s.indicator ((A n).indicator (f n)) := by
       funext x
       by_cases hx : x ∈ s <;> by_cases hx' : x ∈ A n <;> simp [G, hx, hx']

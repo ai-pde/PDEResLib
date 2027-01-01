@@ -72,8 +72,7 @@ theorem neumann_weak_form (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
       ∫ x, g x * ψ x ∂PDEResLib.boundaryMeasure Ω := by
   rw [← integral_boundaryMeasure_mul_inner_gradient_eq hΩ hb hC1 hO hΩO hu hψ
     hB hc hf heq]
-  refine setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ ?_
-  rw [hg x hx, mul_comm]
+  exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ by rw [hg x hx, mul_comm]
 
 /-- **Flux compatibility**: `∫_{∂Ω} g dS = ∫_Ω (f − ⟨B,∇u⟩ − cu) dx` (the weak form with
 `ψ ≡ 1`). -/

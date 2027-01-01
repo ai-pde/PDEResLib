@@ -271,8 +271,6 @@ private theorem eLpNorm_testFunction_le [Nontrivial E] {Ω : Opens E} {x₀ : E}
     hm2.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top,
     ← ENNReal.ofReal_mul (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
-  have hA : 0 ≤ ∫ x in Ω, ‖φ x‖ ^ 2 ∂μ := integral_nonneg fun _ ↦ by positivity
-  have hB' : 0 ≤ ∫ x in Ω, ‖fderiv ℝ φ x‖ ^ 2 ∂μ := integral_nonneg fun _ ↦ by positivity
   simp only [ENNReal.toReal_ofNat, Real.rpow_two]
   rw [← one_div, ← Real.sqrt_eq_rpow, ← Real.sqrt_eq_rpow,
     ← Real.sqrt_sq (by positivity : 0 ≤ 2 * R / (finrank ℝ E : ℝ)), ← Real.sqrt_mul (sq_nonneg _)]
@@ -315,14 +313,9 @@ theorem WkpSpace.toLp_eq_zero_of_trace_eq_zero_of_derivLp_eq_zero [Nontrivial E]
     (hd : WkpSpace.derivLp 1 le_rfl w = 0) : w.toLp = 0 := by
   have hmΩ : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   -- the weak differential vanishes
-  have hD : ∀ᵐ x ∂μ.restrict Ω, weakFDeriv μ Ω (w : E → F) x = 0 := by
-    filter_upwards [WkpSpace.coeFn_derivLp 1 le_rfl w, Lp.coeFn_zero
-      (FrobeniusMultilinear E F 1) p (μ.restrict Ω)] with x h1 h2
-    rw [hd, h2] at h1
-    have h3 : weakIteratedFDeriv μ Ω 1 (w : E → F) x = 0 := by
-      rw [← FrobeniusMultilinear.ofFrobenius_toFrobenius (weakIteratedFDeriv μ Ω 1 _ x), ← h1]
-      rfl
-    simp [weakFDeriv, h3]
+  have hD : ∀ᵐ x ∂μ.restrict Ω, weakFDeriv μ Ω (w : E → F) x = 0 :=
+    (WkpSpace.ae_weakIteratedFDeriv_eq_zero_of_derivLp_eq_zero hd).mono fun x hx ↦ by
+      simp [weakFDeriv, hx]
   have h0 : HasWeakFDeriv μ ⊤ ((Ω : Set E).indicator (w : E → F)) 0 := by
     refine (hasWeakFDeriv_indicator_of_trace_eq_zero hΩ hb hp ht).congr_ae
       (ae_eq_refl _) ?_
@@ -461,10 +454,7 @@ theorem HasLipschitzBoundary.exists_norm_sq_le_derivLp_sq_add_trace_sq [Nontrivi
     rw [WkpSpace.norm_sq_eq_sum, Fin.sum_univ_two]
     exact congrArg₂ (· + ·) (by rw [← WkpSpace.norm_derivLp_zero u]; rfl) rfl
   have ha := h u
-  have hd := norm_nonneg (WkpSpace.derivLp 1 le_rfl u)
-  have ht := norm_nonneg (trace μ Ω 2 F u)
   have ha0 := norm_nonneg u.toLp
-  rw [hn]
   nlinarith [sq_nonneg (‖WkpSpace.derivLp 1 le_rfl u‖ - ‖trace μ Ω 2 F u‖),
     mul_le_mul ha ha ha0 (by positivity)]
 
@@ -538,8 +528,7 @@ theorem IsTrace.exists_eLpNorm_le_of_ae_eq_zero
       (T u : E → F) =ᵐ[(boundaryMeasure (Ω : Set E)).restrict Γ] 0 →
         eLpNorm u p (μ.restrict Ω) ≤
           ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω) := by
-  rw [hT.eq_trace hΩ hb hp]
-  exact hΩ.exists_eLpNorm_le_of_trace_ae_eq_zero hb hc hp hΓ
+  simpa [hT.eq_trace hΩ hb hp] using hΩ.exists_eLpNorm_le_of_trace_ae_eq_zero hb hc hp hΓ
 
 end ZeroTrace
 

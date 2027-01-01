@@ -140,7 +140,6 @@ theorem MemWsp.contDiffOn_smul (hf : MemWsp μ Ω p s f) (hp : 1 ≤ p) (hp' : p
     rcases hj.lt_or_eq with h | rfl
     exacts [hlow j h, hf.2 hσ]
   rw [fracDiffENorm_congr_ae (hf.1.weakIteratedFDeriv_contDiffOn_smul hψ le_rfl)]
-  simp_rw [leibniz_eq_sum]
   refine (fracDiffENorm_sum_le _ hp).trans_lt
     (ENNReal.sum_lt_top.2 fun S _ ↦ ?_)
   · obtain ⟨L, hLS⟩ := hL #S (card_finset_fin_le S)

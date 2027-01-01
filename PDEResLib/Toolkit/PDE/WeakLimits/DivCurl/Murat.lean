@@ -49,17 +49,14 @@ theorem exists_smooth_truncation : ∃ (θ : ℝ → ℝ) (c : ℝ), 0 ≤ c ∧
   have hθ : ContDiff ℝ ∞ fun s ↦ s * χ s := contDiff_id.mul χ.contDiff
   have hsupp : HasCompactSupport fun s ↦ s * χ s := χ.hasCompactSupport.mul_left
   obtain ⟨c, hc⟩ := hsupp.deriv.exists_bound_of_continuous (hθ.continuous_deriv (by simp))
-  refine ⟨fun s ↦ s * χ s, c, (norm_nonneg _).trans (hc 0), hθ, fun s ↦ ?_, fun s ↦ ?_,
-    fun s hs ↦ ?_, fun s ↦ hc s⟩
-  · rcases le_or_gt 2 |s| with h | h
-    · have h0 : χ s = 0 := χ.zero_of_le_dist (by simpa [χ] using h)
-      simp [h0]
-    · rw [abs_mul, abs_of_nonneg (χ.nonneg' s)]
-      exact (mul_le_of_le_one_right (abs_nonneg s) χ.le_one).trans h.le
-  · rw [abs_mul, abs_of_nonneg (χ.nonneg' s)]
+  have hle (s : ℝ) : |s * χ s| ≤ |s| := by
+    rw [abs_mul, abs_of_nonneg (χ.nonneg' s)]
     exact mul_le_of_le_one_right (abs_nonneg s) χ.le_one
-  · have h1 : χ s = 1 := χ.one_of_mem_closedBall (by simpa [χ] using hs)
-    simp [h1]
+  refine ⟨fun s ↦ s * χ s, c, (norm_nonneg _).trans (hc 0), hθ, fun s ↦ ?_, hle, fun s hs ↦
+    by simp [χ.one_of_mem_closedBall (by simpa [χ] using hs)], fun s ↦ hc s⟩
+  rcases le_or_gt 2 |s| with h | h
+  · simp [χ.zero_of_le_dist (by simpa [χ] using h : χ.rOut ≤ dist s 0)]
+  · exact (hle s).trans h.le
 
 /-- Hölder's inequality on a small set: if `‖g‖ ≤ K ‖h‖` and `g = 0` outside `s`, then
 `‖g‖_q ≤ K ‖h‖₂ ν(s)^{1/q - 1/2}` for `q ≤ 2`. -/
@@ -68,19 +65,13 @@ theorem eLpNorm_le_mul_rpow_measure_of_support {α G H : Type*} [MeasurableSpace
     {g : α → G} {h : α → H} {s : Set α} (hs : MeasurableSet s) (hg : AEStronglyMeasurable g ν)
     {K : ℝ≥0} (hgh : ∀ x, ‖g x‖ ≤ K * ‖h x‖) (h0 : ∀ x ∉ s, g x = 0) :
     eLpNorm g q ν ≤ K * eLpNorm h 2 ν * ν s ^ (1 / q.toReal - 1 / 2) := by
-  have hsupp : s.indicator g = g := indicator_eq_self.2 fun x hx ↦ by
-    by_contra hxs
-    exact hx (h0 x hxs)
-  have h1 : eLpNorm g q ν = eLpNorm g q (ν.restrict s) := by
-    conv_lhs => rw [← hsupp]
-    exact eLpNorm_indicator_eq_eLpNorm_restrict hs.nullMeasurableSet
-  rw [h1]
+  have _ := hs
+  rw [← eLpNorm_restrict_eq_of_support_subset hg (Function.support_subset_iff'.2 h0)]
   refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hq hg.restrict).trans ?_
   rw [Measure.restrict_apply_univ, ENNReal.toReal_ofNat]
   gcongr
   refine (eLpNorm_mono_measure g Measure.restrict_le_self).trans ?_
-  have := eLpNorm_le_mul_eLpNorm_of_ae_le_mul hg (ae_of_all ν hgh) 2
-  rwa [ENNReal.ofReal_coe_nnreal] at this
+  simpa using eLpNorm_le_mul_eLpNorm_of_ae_le_mul hg (ae_of_all ν hgh) 2
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {Ω : Opens E}
@@ -109,7 +100,6 @@ theorem exists_testFunction_truncation [NormedSpace ℝ E] :
       ((hφd x).const_mul δ⁻¹)).const_mul δ
     have h4 : HasFDerivAt T (δ • deriv θ (δ⁻¹ * φ x) • δ⁻¹ • fderiv ℝ φ x) x := h3
     rw [h4.fderiv, smul_smul, smul_smul]
-    congr 1
     field_simp
   refine ⟨T, fun x ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun x hx ↦ ?_⟩
   · rw [hT, Real.norm_eq_abs, abs_mul, abs_of_pos hδ, mul_comm]
@@ -120,12 +110,10 @@ theorem exists_testFunction_truncation [NormedSpace ℝ E] :
   · rw [hTd, norm_smul]
     exact mul_le_mul_of_nonneg_right (hd _) (norm_nonneg _)
   · have h5 : |δ⁻¹ * φ x| < 1 := by
-      rw [abs_mul, abs_of_pos (inv_pos.2 hδ), inv_mul_lt_iff₀ hδ, mul_one]
-      exact hx
+      simpa [abs_mul, abs_of_pos (inv_pos.2 hδ), inv_mul_lt_iff₀ hδ, mul_one] using hx
     refine ⟨by rw [hT, h1 _ h5.le, mul_inv_cancel_left₀ hδ.ne'], ?_⟩
-    have h6 : θ =ᶠ[𝓝 (δ⁻¹ * φ x)] id := by
-      filter_upwards [(isOpen_lt continuous_abs continuous_const).mem_nhds h5] with s hs
-      exact h1 s (le_of_lt hs)
+    have h6 : θ =ᶠ[𝓝 (δ⁻¹ * φ x)] id :=
+      (continuous_abs.continuousAt.eventually_lt_const h5).mono fun s hs ↦ h1 s hs.le
     rw [hTd, h6.deriv_eq, deriv_id, one_smul]
 
 variable [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
@@ -151,8 +139,7 @@ theorem coeFn_toLp_ofTest (φ : 𝓓(Ω, ℝ)) :
 /-- The `L²` norm of a test function is that of its class in `L²(Ω)`. -/
 theorem enorm_toLp_ofTest (φ : 𝓓(Ω, ℝ)) :
     ‖HkZero.toLpCLM ℝ μ Ω 1 ℝ (ofTest μ φ)‖ₑ = eLpNorm φ 2 (μ.restrict Ω) := by
-  rw [Lp.eNorm_def]
-  exact eLpNorm_congr_ae (coeFn_toLp_ofTest φ)
+  simpa [Lp.eNorm_def] using eLpNorm_congr_ae (coeFn_toLp_ofTest φ)
 
 /-- The `L²` norm of the weak differential of a test function, in the Frobenius norm. -/
 private theorem enorm_derivLp_ofTest (φ : 𝓓(Ω, ℝ)) :
@@ -183,13 +170,10 @@ theorem enorm_ofTest_le (φ : 𝓓(Ω, ℝ)) : ‖ofTest μ φ‖ₑ ≤
     eLpNorm φ 2 (μ.restrict Ω) + eLpNorm (fderiv ℝ φ) 2 (μ.restrict Ω) := by
   let u := testFunctionToWkpSpace μ Ω 2 1 ℝ φ
   have h1 : ‖ofTest μ φ‖ ≤ ‖u.toLp‖ + ‖WkpSpace.derivLp 1 le_rfl u‖ := by
-    refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
     have h2 : ‖ofTest μ φ‖ ^ 2 = ‖u.toLp‖ ^ 2 + ‖WkpSpace.derivLp 1 le_rfl u‖ ^ 2 := by
-      rw [HkZero.norm_def]
       refine (WkpSpace.norm_sq_eq_sum u).trans ?_
       rw [Fin.sum_univ_two, ← WkpSpace.norm_derivLp_zero u]
       rfl
-    rw [h2]
     nlinarith [norm_nonneg u.toLp, norm_nonneg (WkpSpace.derivLp 1 le_rfl u)]
   rw [← enorm_toLp_ofTest, ← enorm_derivLp_ofTest, ← ofReal_norm, ← ofReal_norm, ← ofReal_norm,
     ← ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _)]
@@ -251,10 +235,10 @@ private theorem tendsto_eLpNorm_of_support {α G H : Type*} [MeasurableSpace α]
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (h := fun k ↦ (K * D : ℝ≥0∞) * ν (s k) ^ (1 / q.toReal - 1 / 2)) ?_ (fun k ↦ zero_le)
     fun k ↦ (eLpNorm_le_mul_rpow_measure_of_support hq.le (hs k) (hg k) (hgh k) (h0 k)).trans ?_
-  · have h1 := (ENNReal.continuous_rpow_const (y := 1 / q.toReal - 1 / 2)).tendsto (0 : ℝ≥0∞)
-    have h2 := ENNReal.Tendsto.const_mul (a := (K * D : ℝ≥0∞)) (h1.comp hsν)
+  · have h1 := ENNReal.Tendsto.const_mul (a := (K * D : ℝ≥0∞))
+      (hsν.ennrpow_const (1 / q.toReal - 1 / 2))
       (Or.inr (ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.coe_ne_top))
-    rwa [ENNReal.zero_rpow_of_pos hα, mul_zero] at h2
+    rwa [ENNReal.zero_rpow_of_pos hα, mul_zero] at h1
   · exact mul_le_mul_left (mul_le_mul_right (hD k) _) _
 
 /-- `L²` convergence to zero implies convergence in measure: `ν {δ ≤ |ψₖ|} → 0`. -/
@@ -276,8 +260,7 @@ private theorem tendsto_eLpNorm_ofTest (hΩ : Bornology.IsBounded (Ω : Set E))
   rw [map_zero, sub_zero] at h3
   have h4 := h3.eNorm
   rw [eNorm_zero] at h4
-  refine h4.congr fun k ↦ ?_
-  rw [Function.comp_apply, ← map_sub, sub_sub_cancel, enorm_toLp_ofTest]
+  exact h4.congr fun k ↦ by rw [Function.comp_apply, ← map_sub, sub_sub_cancel, enorm_toLp_ofTest]
 
 /-- The decomposition behind Murat's lemma: for `f, g ∈ H⁻¹`, `v` the Riesz representative of `f`,
 and `a, b ∈ H¹₀` (the truncation and the remainder). -/
@@ -286,9 +269,8 @@ private theorem norm_sq_le_of_riesz (f g : H1Neg μ Ω ℝ) (a b : H1Zero μ Ω 
       ‖g‖ * ‖a‖ := by
   let v : H1Zero μ Ω ℝ := (HkZero.riesz μ Ω 1 ℝ).symm f
   have h1 : ‖f‖ ^ 2 = f v := by
-    have h2 : ⟪v, v⟫ = f v := HkZero.inner_riesz_symm_apply f v
     have h3 : ‖v‖ = ‖f‖ := LinearIsometryEquiv.norm_map _ _
-    rw [← h2, real_inner_self_eq_norm_sq, h3]
+    rw [← HkZero.inner_riesz_symm_apply f v, real_inner_self_eq_norm_sq, h3]
   have h2 : f v = f (v - (a + b)) + f b + (f - g) a + g a := by
     rw [map_sub, map_add, sub_apply]
     ring
@@ -346,11 +328,9 @@ private theorem norm_ofTest_le_of_le {ψ T : 𝓓(Ω, ℝ)} {c : ℝ≥0} (hTle 
       (eLpNorm_le_enorm_ofTest ψ)) ?_
     have h2 := eLpNorm_le_mul_eLpNorm_of_ae_le_mul
       (T.contDiff.continuous_fderiv (by simp)).aestronglyMeasurable (ae_of_all (μ.restrict Ω) hTd) 2
-    rw [ENNReal.ofReal_coe_nnreal] at h2
-    exact h2.trans (mul_le_mul_right (eLpNorm_fderiv_le_enorm_ofTest ψ) _)
-  rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_coe_nnreal,
-    ← ENNReal.ofReal_mul (by positivity)] at h1
-  simpa using (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h1
+    simpa using h2.trans (mul_le_mul_right (eLpNorm_fderiv_le_enorm_ofTest ψ) _)
+  simp only [eNorm_eq_nnNorm] at h1
+  exact_mod_cast h1
 
 /-- **Riesz representatives**: if `fₖ ⇀ 0` in `H⁻¹(Ω)`, `Ω` bounded, then there are test functions
 `ψₖ`, bounded in `H¹₀(Ω)` and tending to zero in `L²(Ω)`, whose distance in `H¹₀(Ω)` to the Riesz
@@ -364,9 +344,7 @@ private theorem exists_testFunction_riesz (hΩ : Bornology.IsBounded (Ω : Set E
   have hv0 (w : H1Zero μ Ω ℝ) :
       Tendsto (fun k ↦ ⟪v k, w⟫) atTop (𝓝 ⟪(0 : H1Zero μ Ω ℝ), w⟫) := by
     have h1 := hf (ContinuousLinearMap.apply ℝ ℝ w)
-    rw [inner_zero_left]
-    rw [map_zero] at h1
-    exact h1.congr fun k ↦ (HkZero.inner_riesz_symm_apply (f k) w).symm
+    simpa using h1.congr fun k ↦ (HkZero.inner_riesz_symm_apply (f k) w).symm
   obtain ⟨A, hA⟩ := hf.exists_norm_le
   choose ψ hψ using fun k : ℕ ↦ exists_norm_sub_ofTest_lt (v k)
     (Nat.one_div_pos_of_nat (α := ℝ) (n := k))
@@ -390,9 +368,7 @@ theorem tendsto_zero (hΩ : Bornology.IsBounded (Ω : Set E)) {q : ℝ≥0∞} (
     Tendsto f atTop (𝓝 0) := by
   obtain ⟨c, htrunc⟩ := exists_testFunction_truncation (Ω := Ω)
   obtain ⟨ψ, A, hψ0, hA, hψA, hψ2⟩ := exists_testFunction_riesz hΩ hf
-  have hψA' (k : ℕ) : ‖ofTest μ (ψ k)‖ₑ ≤ A := by
-    rw [← ofReal_norm, ← ENNReal.ofReal_coe_nnreal]
-    exact ENNReal.ofReal_le_ofReal (hψA k)
+  have hψA' (k : ℕ) : ‖ofTest μ (ψ k)‖ₑ ≤ A := ENNReal.coe_le_coe.2 (hψA k)
   -- the main estimate, for the truncation at a small height `δ`
   have key {η : ℝ} (hη : 0 < η) : ∃ r : ℕ → ℝ, Tendsto r atTop (𝓝 0) ∧
       ∀ k, ‖f k‖ ^ 2 ≤ r k + η := by
@@ -449,8 +425,7 @@ private theorem exists_norm_le_of_dual_bound (hΩ : Bornology.IsBounded (Ω : Se
       (ENNReal.toReal_pos (one_pos.trans_le hq1).ne' hqt) h2)
   obtain ⟨V, hV⟩ : ∃ V : ℝ≥0, (V : ℝ≥0∞) = (μ.restrict Ω) univ ^ (1 / q.toReal - 1 / 2) := by
     refine ⟨_, ENNReal.coe_toNNReal (ENNReal.rpow_ne_top_of_nonneg hα ?_)⟩
-    rw [Measure.restrict_apply_univ]
-    exact hΩ.measure_lt_top.ne
+    simpa using hΩ.measure_lt_top.ne
   refine ⟨C * (2 * V), fun f hf ↦ f.opNorm_le_bound (by positivity) fun v ↦ ?_⟩
   have htest (φ : 𝓓(Ω, ℝ)) : ‖f (ofTest μ φ)‖ ≤ C * (2 * V) * ‖ofTest μ φ‖ := by
     have h1 : ‖f (ofTest μ φ)‖ₑ ≤ (C * (2 * V) : ℝ≥0) * ‖ofTest μ φ‖ₑ := by
@@ -463,9 +438,8 @@ private theorem exists_norm_le_of_dual_bound (hΩ : Bornology.IsBounded (Ω : Se
           (mul_le_mul_left (eLpNorm_le_enorm_ofTest φ) _))
         ((eLpNorm_le_of_eq hq hV (φ.contDiff.continuous_fderiv (by simp))).trans
           (mul_le_mul_left (eLpNorm_fderiv_le_enorm_ofTest φ) _))
-    rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_coe_nnreal,
-      ← ENNReal.ofReal_mul (by positivity)] at h1
-    simpa using (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h1
+    simp only [eNorm_eq_nnNorm] at h1
+    exact_mod_cast h1
   have hdense : DenseRange (ofTest (Ω := Ω) μ) := Metric.denseRange_iff.2 fun w ε hε ↦ by
     obtain ⟨φ, hφ⟩ := exists_norm_sub_ofTest_lt w hε
     exact ⟨φ, by rwa [dist_eq_norm]⟩
@@ -486,9 +460,8 @@ theorem tendsto_of_weakTendsto (hΩ : Bornology.IsBounded (Ω : Set E)) {q : ℝ
   have hev' (φ : 𝓓(Ω, ℝ)) : Tendsto (fun n ↦ g n (ofTest μ φ)) atTop (𝓝 (g₀ (ofTest μ φ))) :=
     ((ContinuousLinearMap.apply ℝ ℝ (ofTest μ φ)).continuous.tendsto g₀).comp hg
   rw [← tendsto_sub_nhds_zero_iff] at hg ⊢
-  refine tendsto_zero hΩ hq1 hq (C := 2 * C) (M := 2 * M) (fun ℓ ↦ ?_) hg (fun k φ ↦ ?_)
-    fun k φ B hB ↦ ?_
-  · simpa using (hf ℓ).sub_const (ℓ f₀)
+  refine tendsto_zero hΩ hq1 hq (C := 2 * C) (M := 2 * M) (fun ℓ ↦
+    by simpa using (hf ℓ).sub_const (ℓ f₀)) hg (fun k φ ↦ ?_) fun k φ B hB ↦ ?_
   · rw [sub_apply, ENNReal.coe_mul, ENNReal.coe_ofNat, two_mul, add_mul]
     exact eNorm_sub_le.trans (add_le_add (hC _ φ)
       (le_of_tendsto (hev φ).eNorm (.of_forall fun n ↦ hC _ φ)))
@@ -529,9 +502,8 @@ private theorem enorm_integral_apply_le [NormedSpace ℝ E]
     {p q : ℝ≥0∞} [ENNReal.HolderConjugate p q] {L : α → E →L[ℝ] ℝ} {w : α → E}
     (hL : AEStronglyMeasurable L ν) (hw : AEStronglyMeasurable w ν) :
     ‖∫ x, L x (w x) ∂ν‖ₑ ≤ eLpNorm w p ν * eLpNorm L q ν := by
-  have h1 : AEStronglyMeasurable ((fun x ↦ ‖w x‖) • L) ν := hw.norm.smul hL
   have h2 := eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1) hw.norm hL
-  rw [eLpNorm_norm _ hw, eLpNorm_one_eq_lintegral_eNorm h1] at h2
+  rw [eLpNorm_norm _ hw, eLpNorm_one_eq_lintegral_eNorm (hw.norm.smul hL)] at h2
   refine (eNorm_integral_le_lintegral_eNorm _).trans (le_trans (lintegral_mono fun x ↦ ?_) h2)
   rw [eNorm_le_iff_norm_le, Pi.smul_apply', norm_smul, norm_norm, mul_comm]
   exact (L x).le_opNorm (w x)
@@ -576,16 +548,12 @@ theorem isCompact_closure_range_divergence (hΩ : Bornology.IsBounded (Ω : Set 
     IsCompact (closure (range fun k ↦ divergence μ Ω (w k))) := by
   have hpc : ENNReal.HolderConjugate p (ENNReal.conjExponent p) :=
     .conjExponent (ENNReal.one_lt_two.trans hp).le
-  have hq1 : 1 ≤ ENNReal.conjExponent p := hpc.symm.one_le
   have hq2 : ENNReal.conjExponent p < 2 := by
     by_contra h
-    have h1 := hpc.inv_add_inv_eq_one
-    have h2 : p⁻¹ < 2⁻¹ := ENNReal.inv_lt_inv.2 hp
     have h3 : (ENNReal.conjExponent p)⁻¹ ≤ 2⁻¹ := ENNReal.inv_le_inv.2 (not_lt.1 h)
-    have h4 := ENNReal.add_lt_add_of_lt_of_le (ne_top_of_le_ne_top (by simp) h3) h2 h3
-    rw [h1, ENNReal.inv_two_add_inv_two] at h4
-    exact h4.false
-  refine isCompact_closure_range hΩ hq1 hq2 hg (C := C) (fun k φ ↦ ?_) hM
+    simpa [hpc.inv_add_inv_eq_one, ENNReal.inv_two_add_inv_two] using
+      ENNReal.add_lt_add_of_lt_of_le (ne_top_of_le_ne_top (by simp) h3) (ENNReal.inv_lt_inv.2 hp) h3
+  refine isCompact_closure_range hΩ hpc.symm.one_le hq2 hg (C := C) (fun k φ ↦ ?_) hM
   refine (enorm_divergence_ofTest_le (p := p) (q := ENNReal.conjExponent p) (w k) φ).trans ?_
   exact mul_le_mul' (hw k) le_add_self
 

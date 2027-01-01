@@ -97,7 +97,6 @@ theorem GraphChart.comp_fold_ae_eq_babichPiece_one (c : GraphChart R (Ω : Set E
   have hnull := addHaar_graph_eq_zero c.hv μ c.continuous_g.measurable
   filter_upwards [ae_restrict_mem c.openCylinder.isOpen.measurableSet,
     ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 hnull)] with x hxc hxg
-  have hxg : c.ℓ x ≠ c.g (π x) := hxg
   simp only [GraphChart.babichPiece, babichExtension_one, Function.comp_apply]
   by_cases hxΩ : x ∈ (Ω : Set E)
   · have hlt : c.g (π x) < c.ℓ x :=

@@ -86,8 +86,6 @@ theorem MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg [IsFiniteMeasureOnCompact
     (fun _ ↦ hF) hF ht1 (by simp)
   have h2 := tendsto_integral_bilin_of_tendsto_eLpNorm (p := p) (q := q) B₂ hφ0 hu0
     (fun _ ↦ hg) hg ht0 (by simp)
-  simp only [B₁, B₂, ContinuousLinearMap.flip_apply, ContinuousLinearMap.apply_apply,
-    ContinuousLinearMap.mul_apply'] at h1 h2
   exact tendsto_nhds_unique h1 (h2.neg.congr fun n ↦ (hdiv (φ n)).symm)
 
 end ZeroBoundary
@@ -107,7 +105,6 @@ theorem abs_sum_apply_le (b : OrthonormalBasis ι ℝ E) (A : E [×2]→L[ℝ] �
     |∑ i, A ![b i, b i]| ≤ Fintype.card ι * ‖A‖ := by
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   calc ∑ i, |A ![b i, b i]| ≤ ∑ _i : ι, ‖A‖ := Finset.sum_le_sum fun i _ ↦ by
-        rw [← Real.norm_eq_abs]
         refine (A.le_opNorm _).trans (le_of_eq ?_)
         simp [Fin.prod_univ_two, b.orthonormal.1 i]
     _ = Fintype.card ι * ‖A‖ := by simp [Finset.card_univ]
@@ -141,7 +138,6 @@ theorem MemWkp.setIntegral_fderiv_apply_gradient_eq_neg {p : ℝ≥0∞} {u : E 
   have hint : ∀ i, Integrable (fun x ↦ φ x * weakIteratedFDeriv μ Ω 2 u x ![b i, b i])
       (μ.restrict Ω) := fun i ↦ by
     have := (TestFunction.integrable_smul φ (hline i).2.1).integrableOn (s := Ω)
-    simp only [smul_eq_mul] at this
     exact this
   simp_rw [hpt, Finset.mul_sum]
   rw [integral_finsetSum _ fun i _ ↦
@@ -163,6 +159,14 @@ theorem neg_integral_mul_le_sqrt_mul_sqrt {ν : Measure E} {f g : E → ℝ} (hf
   exact (neg_le_abs _).trans h
 
 omit [μ.IsAddHaarMeasure] in
+/-- `∑ᵢ D²u(bᵢ, bᵢ) ∈ L²(Ω)` for `u ∈ W^{2,2}(Ω)`. -/
+private theorem MemWkp.memLp_sum_weakIteratedFDeriv_two_apply {u : E → ℝ} (hu : MemWkp μ Ω 2 2 u)
+    (b : OrthonormalBasis ι ℝ E) :
+    MemLp (fun x ↦ ∑ i, weakIteratedFDeriv μ Ω 2 u x ![b i, b i]) 2 (μ.restrict Ω) :=
+  memLp_finsetSum _ fun i _ ↦ (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ E) ℝ
+    ![b i, b i]).comp_memLp' (hu.memLp_weakIteratedFDeriv le_rfl)
+
+omit [μ.IsAddHaarMeasure] in
 /-- **The identity `∫_Ω |Du|² = -∫_Ω u Δu`** on `W^{2,2}(Ω) ∩ W₀^{1,2}(Ω)`, any open `Ω`, with
 `Δu = ∑ᵢ D²u(bᵢ, bᵢ)` for an orthonormal basis `b`. -/
 theorem MemWkp.setIntegral_norm_weakFDeriv_sq_eq_neg [IsFiniteMeasureOnCompacts μ]
@@ -176,12 +180,8 @@ theorem MemWkp.setIntegral_norm_weakFDeriv_sq_eq_neg [IsFiniteMeasureOnCompacts 
     hDu.of_le ((InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable
       hDu.aestronglyMeasurable)
       (Eventually.of_forall fun x ↦ by simp [G])
-  have hD2 : MemLp (weakIteratedFDeriv μ Ω 2 u) 2 (μ.restrict Ω) :=
-    hu.memLp_weakIteratedFDeriv le_rfl
-  have hΔ : MemLp (fun x ↦ ∑ i, weakIteratedFDeriv μ Ω 2 u x ![b i, b i]) 2 (μ.restrict Ω) :=
-    memLp_finsetSum _ fun i _ ↦
-      (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ E) ℝ ![b i, b i]).comp_memLp' hD2
-  have key := hu0.setIntegral_weakFDeriv_apply_eq_neg (p := 2) (q := 2) hG hΔ
+  have key := hu0.setIntegral_weakFDeriv_apply_eq_neg (p := 2) (q := 2) hG
+    (hu.memLp_sum_weakIteratedFDeriv_two_apply b)
     (fun φ ↦ hu.setIntegral_fderiv_apply_gradient_eq_neg b φ)
   rw [← key]
   refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
@@ -195,13 +195,9 @@ theorem MemWkp.setIntegral_norm_weakFDeriv_sq_le {u : E → ℝ} (hu : MemWkp μ
     (hu0 : MemWkpZero μ Ω 2 1 u) (b : OrthonormalBasis ι ℝ E) :
     ∫ x in Ω, ‖weakFDeriv μ Ω u x‖ ^ 2 ∂μ ≤ √(∫ x in Ω, u x ^ 2 ∂μ) *
       √(∫ x in Ω, (∑ i, weakIteratedFDeriv μ Ω 2 u x ![b i, b i]) ^ 2 ∂μ) := by
-  have hD2 : MemLp (weakIteratedFDeriv μ Ω 2 u) 2 (μ.restrict Ω) :=
-    hu.memLp_weakIteratedFDeriv le_rfl
-  have hΔ : MemLp (fun x ↦ ∑ i, weakIteratedFDeriv μ Ω 2 u x ![b i, b i]) 2 (μ.restrict Ω) :=
-    memLp_finsetSum _ fun i _ ↦
-      (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ E) ℝ ![b i, b i]).comp_memLp' hD2
   rw [hu.setIntegral_norm_weakFDeriv_sq_eq_neg hu0 b]
-  exact neg_integral_mul_le_sqrt_mul_sqrt hu.memLp hΔ
+  exact neg_integral_mul_le_sqrt_mul_sqrt hu.memLp
+    (hu.memLp_sum_weakIteratedFDeriv_two_apply b)
 
 /-- **Gradient interpolation in `L²`** on `W^{2,2}(Ω) ∩ W₀^{1,2}(Ω)`, operator-norm form:
 `∫_Ω |Du|² ≤ n ‖u‖_{L²(Ω)} ‖D²u‖_{L²(Ω)}`, `n = dim E`, with `D²u` measured pointwise in the

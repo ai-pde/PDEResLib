@@ -105,9 +105,7 @@ omit [CompleteSpace X] in
 theorem HasResolventAt.unique {R R' : X →L[ℂ] X} (h : HasResolventAt A z R)
     (h' : HasResolventAt A z R') : R = R' := by
   ext y
-  have h2 : R' (z • R y - A ⟨R y, h.mem y⟩) = R y := h'.apply_mk (R y) (h.mem y)
-  rw [h.apply_sub y] at h2
-  exact h2.symm
+  simpa [h.apply_sub y] using (h'.apply_mk (R y) (h.mem y)).symm
 
 omit [CompleteSpace X] in
 /-- If `HasResolventAt A z R`, then `resolvent A z` equals `R`. -/
@@ -143,40 +141,34 @@ private theorem HasResolventAt.of_norm_lt {R : X →L[ℂ] X} (h : HasResolventA
     (hw : ‖(z - w) • R‖ < 1) :
     HasResolventAt A w (R * Ring.inverse (1 - (z - w) • R)) := by
   set u := Units.oneSub ((z - w) • R) hw
-  have hinv : Ring.inverse (1 - (z - w) • R) = ↑u⁻¹ := NormedRing.inverse_one_sub _ hw
   have hu : (u : X →L[ℂ] X) = 1 - (z - w) • R := Units.val_oneSub _ _
-  rw [hinv]
+  rw [NormedRing.inverse_one_sub _ hw]
   refine ⟨fun y ↦ ⟨h.mem _, ?_⟩, fun x ↦ ?_⟩
-  · change w • R ((↑u⁻¹ : X →L[ℂ] X) y) - A ⟨R ((↑u⁻¹ : X →L[ℂ] X) y), h.mem _⟩ = y
-    have key := h.apply_sub ((↑u⁻¹ : X →L[ℂ] X) y)
-    have hS : (1 - (z - w) • R) ((↑u⁻¹ : X →L[ℂ] X) y) = y := by
+  · have hS : (1 - (z - w) • R) ((↑u⁻¹ : X →L[ℂ] X) y) = y := by
       rw [← hu, ← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
     rw [sub_apply, one_apply_eq_self,
       smul_apply] at hS
     calc w • R ((↑u⁻¹ : X →L[ℂ] X) y) - A ⟨R ((↑u⁻¹ : X →L[ℂ] X) y), h.mem _⟩
         = (z • R ((↑u⁻¹ : X →L[ℂ] X) y) - A ⟨R ((↑u⁻¹ : X →L[ℂ] X) y), h.mem _⟩) -
             (z - w) • R ((↑u⁻¹ : X →L[ℂ] X) y) := by rw [sub_smul]; abel
-      _ = y := by rw [key, hS]
+      _ = y := by rw [h.apply_sub ((↑u⁻¹ : X →L[ℂ] X) y), hS]
   · change R ((↑u⁻¹ : X →L[ℂ] X) (w • (x : X) - A x)) = x
     have e : w • (x : X) - A x = (1 - (z - w) • R) (z • (x : X) - A x) := by
-      rw [sub_apply, one_apply_eq_self,
-        smul_apply, h.2 x, sub_smul]
-      abel
+      simp [sub_apply, one_apply_eq_self, smul_apply, h.2 x, sub_smul]
     have hinvu : ∀ v : X, (↑u⁻¹ : X →L[ℂ] X) ((u : X →L[ℂ] X) v) = v := fun v ↦ by
       rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
     rw [e, ← hu, hinvu, h.2 x]
 
+omit [CompleteSpace X] in
+/-- For `w` near `z` the operator `(z - w) R` has norm less than `1`. -/
+private theorem eventually_norm_sub_smul_lt_one (R : X →L[ℂ] X) (z : ℂ) :
+    ∀ᶠ w in 𝓝 z, ‖(z - w) • R‖ < 1 :=
+  (by fun_prop : Continuous fun w : ℂ ↦ ‖(z - w) • R‖).continuousAt.eventually_lt_const (by simp)
+
 /-- `resolventSet A` is open. -/
-theorem isOpen_resolventSet (A : X →ₗ.[ℂ] X) : IsOpen (resolventSet A) := by
-  rw [Metric.isOpen_iff]
-  rintro z ⟨R, hR⟩
-  have hpos : 0 < ‖R‖ + 1 := by positivity
-  refine ⟨(‖R‖ + 1)⁻¹, inv_pos.2 hpos, fun w hw ↦ ⟨_, hR.of_norm_lt ?_⟩⟩
-  rw [Metric.mem_ball, dist_comm, dist_eq_norm] at hw
-  calc ‖(z - w) • R‖ ≤ ‖z - w‖ * ‖R‖ := (norm_smul (z - w) R).le
-    _ ≤ ‖z - w‖ * (‖R‖ + 1) := by gcongr; linarith
-    _ < (‖R‖ + 1)⁻¹ * (‖R‖ + 1) := mul_lt_mul_of_pos_right hw hpos
-    _ = 1 := inv_mul_cancel₀ hpos.ne'
+theorem isOpen_resolventSet (A : X →ₗ.[ℂ] X) : IsOpen (resolventSet A) :=
+  isOpen_iff_mem_nhds.2 fun z ⟨R, hR⟩ ↦
+  (eventually_norm_sub_smul_lt_one R z).mono fun _ hw ↦ ⟨_, hR.of_norm_lt hw⟩
 
 /-- The spectrum of an operator is closed. -/
 theorem isClosed_spectrum (A : X →ₗ.[ℂ] X) : IsClosed (spectrum A) :=
@@ -232,21 +224,13 @@ theorem one_le_norm_mul_norm_resolvent (hz : z ∈ resolventSet A) (hw : w ∈ s
 theorem analyticOnNhd_resolvent (A : X →ₗ.[ℂ] X) :
     AnalyticOnNhd ℂ (resolvent A) (resolventSet A) := by
   intro z hz
-  have hR := hasResolventAt_resolvent hz
   set R := resolvent A z
-  have hev : ∀ᶠ w in 𝓝 z, ‖(z - w) • R‖ < 1 := by
-    have hc : Continuous fun w : ℂ ↦ ‖(z - w) • R‖ := by fun_prop
-    have h0 : ‖(z - z) • R‖ < 1 := by simp
-    exact hc.continuousAt.eventually_lt continuousAt_const h0
   have hinner : AnalyticAt ℂ (fun w : ℂ ↦ 1 - (z - w) • R) z :=
     analyticAt_const.sub ((analyticAt_const.sub analyticAt_id).smul analyticAt_const)
   have hinv : AnalyticAt ℂ (fun w : ℂ ↦ Ring.inverse (1 - (z - w) • R)) z :=
     (analyticAt_inverse (𝕜 := ℂ) (1 : (X →L[ℂ] X)ˣ)).comp_of_eq hinner (by simp)
-  have hg : AnalyticAt ℂ (fun w : ℂ ↦ R * Ring.inverse (1 - (z - w) • R)) z :=
-    analyticAt_const.mul hinv
-  refine hg.congr ?_
-  filter_upwards [hev] with w hw
-  exact ((hR.of_norm_lt hw).resolvent_eq).symm
+  exact (analyticAt_const.mul hinv).congr ((eventually_norm_sub_smul_lt_one R z).mono
+    fun w hw ↦ (((hasResolventAt_resolvent hz).of_norm_lt hw).resolvent_eq).symm)
 
 omit [CompleteSpace X] in
 /-- Spectral mapping through the resolvent: `μ ∈ σ(R(z₀)) ↔ z₀ − μ⁻¹ ∈ σ(A)` for `μ ≠ 0`. -/
@@ -254,7 +238,6 @@ theorem mem_spectrum_resolvent_iff {z₀ μ : ℂ} (hz₀ : z₀ ∈ resolventSe
     μ ∈ _root_.spectrum ℂ (resolvent A z₀) ↔ z₀ - μ⁻¹ ∈ spectrum A := by
   have hR := hasResolventAt_resolvent hz₀
   set R := resolvent A z₀
-  rw [spectrum.mem_iff, Algebra.algebraMap_eq_smul_one]
   change ¬IsUnit (μ • (1 : X →L[ℂ] X) - R) ↔ z₀ - μ⁻¹ ∉ resolventSet A
   rw [not_iff_not]
   constructor
@@ -272,15 +255,11 @@ theorem mem_spectrum_resolvent_iff {z₀ μ : ℂ} (hz₀ : z₀ ∈ resolventSe
     · rw [e, map_smul, mul_apply_eq_comp, smul_apply, map_smul, inv_smul_smul₀ hμ,
         ← mul_apply_eq_comp V, hV2, one_apply_eq_self, hR.2 x]
   · rintro ⟨S, hS⟩
-    have hRS := hR.sub_eq hS
-    have hSR := hS.sub_eq hR
-    rw [sub_sub_cancel_left] at hRS
-    rw [sub_sub_cancel] at hSR
     refine isUnit_iff_exists.2 ⟨μ⁻¹ • (1 + μ⁻¹ • S), ?_, ?_⟩
     · simp only [sub_mul, smul_mul_assoc, mul_smul_comm, one_mul, mul_add, mul_one]
-      linear_combination (norm := (match_scalars <;> field_simp <;> ring)) (-μ⁻¹) • hRS
+      linear_combination (norm := (match_scalars <;> field_simp <;> ring)) (-μ⁻¹) • (hR.sub_eq hS)
     · simp only [mul_sub, smul_mul_assoc, mul_smul_comm, one_mul, add_mul, mul_one]
-      linear_combination (norm := (match_scalars <;> field_simp <;> ring)) μ⁻¹ • hSR
+      linear_combination (norm := (match_scalars <;> field_simp <;> ring)) μ⁻¹ • (hS.sub_eq hR)
 
 omit [CompleteSpace X] in
 /-- If `HasEigenvalue A z`, then `z` belongs to `spectrum A`. -/
@@ -308,17 +287,13 @@ theorem spectrum_discrete_of_isCompactOperator {z₀ : ℂ} (hz₀ : z₀ ∈ re
     obtain ⟨v, hv⟩ :=
       ((IsCompactOperator.hasEigenvalue_iff_mem_spectrum hK hμ).2 (hmem z hz)).exists_hasEigenvector
     have hRv : R v = (z₀ - z)⁻¹ • v := hv.apply_eq_smul
-    have hvD : v ∈ A.domain := by
-      have e : v = (z₀ - z) • R v := by rw [hRv, smul_smul, mul_inv_cancel₀ (hne z hz), one_smul]
-      rw [e]
-      exact A.domain.smul_mem _ (hR.mem v)
+    have hvD : v ∈ A.domain := (A.domain.smul_mem_iff hμ).1 (hRv ▸ hR.mem v)
     refine ⟨⟨v, hvD⟩, hv.2, ?_⟩
     have key := hR.apply_sub v
     have e : (⟨R v, hR.mem v⟩ : A.domain) = (z₀ - z)⁻¹ • (⟨v, hvD⟩ : A.domain) :=
       Subtype.ext (by simp [hRv])
     rw [e, LinearPMap.map_smul, hRv] at key
     have hz0 : z₀ - z ≠ 0 := hne z hz
-    change A ⟨v, hvD⟩ = z • v
     linear_combination (norm := match_scalars) (-(z₀ - z)) • key
     all_goals (field_simp; ring)
   · set ε : ℝ := (‖z₀‖ + |r| + 1)⁻¹
@@ -328,13 +303,8 @@ theorem spectrum_discrete_of_isCompactOperator {z₀ : ℂ} (hz₀ : z₀ ∈ re
       rintro _ ⟨z, ⟨hz, hzr⟩, rfl⟩
       refine ⟨hmem z hz, ?_⟩
       rw [Metric.mem_closedBall, dist_zero_right] at hzr
-      have hpos : 0 < ‖z₀ - z‖ := norm_pos_iff.2 (hne z hz)
-      have hle : ‖z₀ - z‖ ≤ ‖z₀‖ + |r| + 1 := by
-        have := norm_sub_le z₀ z
-        have := le_abs_self r
-        linarith
       rw [norm_inv]
-      exact inv_anti₀ hpos hle
+      exact inv_anti₀ (norm_pos_iff.2 (hne z hz)) (by linarith [norm_sub_le z₀ z, le_abs_self r])
     refine Set.Finite.of_finite_image ((RieszSchauder.finite_spectrum_inter hK hε).subset hsub) ?_
     simp
 
@@ -368,13 +338,8 @@ theorem spectrum_toPMap (B : X →L[ℂ] X) :
   ext z
   rw [spectrum.mem_iff, Algebra.algebraMap_eq_smul_one]
   change z ∉ resolventSet _ ↔ _
-  rw [not_iff_not]
-  constructor
-  · rintro ⟨R, hR⟩
-    exact isUnit_iff_exists.2 ⟨R, (hasResolventAt_toPMap_iff B R).1 hR⟩
-  · intro hu
-    obtain ⟨R, h1, h2⟩ := isUnit_iff_exists.1 hu
-    exact ⟨R, (hasResolventAt_toPMap_iff B R).2 ⟨h1, h2⟩⟩
+  rw [not_iff_not, isUnit_iff_exists]
+  exact exists_congr (hasResolventAt_toPMap_iff B)
 
 omit [CompleteSpace X] in
 /-- For a bounded operator the resolvent agrees with the one of the Banach algebra of operators. -/
@@ -383,8 +348,6 @@ theorem resolvent_toPMap (B : X →L[ℂ] X) (hz : z ∈ resolventSet ((B : X �
   obtain ⟨R, hR⟩ := hz
   obtain ⟨h1, h2⟩ := (hasResolventAt_toPMap_iff B R).1 hR
   rw [hR.resolvent_eq]
-  change R = Ring.inverse (algebraMap ℂ (X →L[ℂ] X) z - B)
-  rw [Algebra.algebraMap_eq_smul_one]
   exact (Ring.inverse_unit (⟨_, R, h1, h2⟩ : (X →L[ℂ] X)ˣ)).symm
 
 end Spectral

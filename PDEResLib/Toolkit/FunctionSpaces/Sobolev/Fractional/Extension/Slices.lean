@@ -155,9 +155,7 @@ theorem enorm_sq_zero_le_two_lintegral_Ioi {g g' : ℝ → F} (hg : ∀ t, HasDe
     rw [ofReal_integral_eq_lintegral_ofReal hψi.integrableOn
       (Filter.Eventually.of_forall fun t ↦ by positivity)]
     simp
-  rw [hl, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_ofNat,
-    ← ENNReal.ofReal_mul (by norm_num)]
-  exact ENNReal.ofReal_le_ofReal (norm_sq_zero_le_two_integral_Ioi hg hg' hgc)
+  simpa [hl] using ENNReal.ofReal_le_ofReal (norm_sq_zero_le_two_integral_Ioi hg hg' hgc)
 
 /-- **Trace inequality, Cauchy–Schwarz form**:
 `‖g(0)‖ₑ² ≤ 2 (∫⁻₀^∞ ‖g‖ₑ²)^{1/2} (∫⁻₀^∞ ‖g'‖ₑ²)^{1/2}`. -/
@@ -378,7 +376,7 @@ theorem hasDerivAt_partialFourier (hu : ContDiff ℝ 1 u) (huc : HasCompactSuppo
     exists_slice_bound (continuous_vertDeriv hu) (hasCompactSupport_vertDeriv huc)
   have hmeas : ∀ t, AEStronglyMeasurable (fun x : E ↦
       (𝐞 (-⟪x, ξ⟫) : ℂ) * (u (WithLp.toLp 2 (x, t)) : ℂ)) :=
-    fun t ↦ (by have := hu.continuous; fun_prop : Continuous _).aestronglyMeasurable
+    fun t ↦ (by fun_prop : Continuous _).aestronglyMeasurable
   have h := hasDerivAt_integral_of_dominated_loc_of_deriv_le (x₀ := z) Filter.univ_mem
     (F' := fun t x ↦ (𝐞 (-⟪x, ξ⟫) : ℂ) * (vertDeriv u (WithLp.toLp 2 (x, t)) : ℂ))
     (Filter.Eventually.of_forall hmeas)
@@ -396,8 +394,7 @@ theorem hasDerivAt_partialFourier (hu : ContDiff ℝ 1 u) (huc : HasCompactSuppo
       exact h1.ofReal_comp.const_mul _)
   have e1 : partialFourier u ξ = fun t ↦ ∫ x, (𝐞 (-⟪x, ξ⟫) : ℂ) * (u (WithLp.toLp 2 (x, t)) : ℂ) :=
     funext (partialFourier_eq u ξ)
-  rw [e1, partialFourier_eq]
-  exact h.2
+  simpa [e1, partialFourier_eq] using h.2
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- The slice `x ↦ u(x, z)` has derivative `Du(x, z) ∘ horizontalInclusion E`. -/
@@ -475,7 +472,6 @@ theorem lintegral_enorm_fderiv_slice (hu : ContDiff ℝ 1 u) (huc : HasCompactSu
       ∫⁻ ξ, ENNReal.ofReal (4 * Real.pi ^ 2 * ‖ξ‖ ^ 2) * ‖partialFourier u ξ z‖ₑ ^ 2 +
         ‖partialFourier (vertDeriv u) ξ z‖ₑ ^ 2 := by
   have b := stdOrthonormalBasis ℝ (WithLp 2 (E × ℝ))
-  have hfd : Continuous (fderiv ℝ u) := hu.continuous_fderiv one_ne_zero
   have hcont : ∀ i, Continuous fun x : E ↦ (fderiv ℝ u (WithLp.toLp 2 (x, z)) (b i) : ℂ) :=
     fun i ↦ by fun_prop
   have hint : ∀ i, Integrable fun x : E ↦ (fderiv ℝ u (WithLp.toLp 2 (x, z)) (b i) : ℂ) :=

@@ -54,19 +54,17 @@ theorem exists_enorm_le_lintegral_rieszKernel_fderiv (hn : 0 < finrank ℝ E) :
       ‖φ x‖ₑ ≤ C₀ * ∫⁻ z, rieszKernel (x - z) * ‖fderiv ℝ φ z‖ₑ ∂μ := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
   set n := finrank ℝ E
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
   set B₁ := μ (ball (0 : E) 1)
   have hB₁0 : B₁ ≠ 0 := (measure_ball_pos μ 0 one_pos).ne'
-  have hB₁t : B₁ ≠ ⊤ := measure_ball_lt_top.ne
   refine ⟨ENNReal.ofReal (10 ^ n / n) * B₁⁻¹, ENNReal.mul_ne_top ENNReal.ofReal_ne_top
     (ENNReal.inv_ne_top.2 hB₁0), fun φ hφ hφc x ↦ ?_⟩
   obtain ⟨e, he⟩ := exists_norm_eq E (zero_le_one : (0 : ℝ) ≤ 1)
   obtain ⟨R₀, hR₀⟩ := hφc.isCompact.isBounded.subset_closedBall 0
   set R : ℝ := max ‖x‖ R₀ + 1
   have hR : 0 < R := by positivity
-  have hxR : ‖x‖ < R := by simp only [R]; linarith [le_max_left ‖x‖ R₀]
+  have hxR : ‖x‖ < R := by linarith [le_max_left ‖x‖ R₀]
   have hsupp : tsupport φ ⊆ closedBall 0 R := hR₀.trans (closedBall_subset_closedBall
-    (by simp only [R]; linarith [le_max_right ‖x‖ R₀]))
+    (by linarith [le_max_right ‖x‖ R₀]))
   -- the sets of the potential estimate
   set U : Set E := ball 0 (5 * R)
   set S : Set E := ball ((3 * R) • e) R
@@ -146,7 +144,6 @@ theorem exists_eLpNorm_le_measure_rpow_mul_of_memWkpZero (hn : 0 < finrank ℝ E
     ENNReal.rpow_ne_top_of_nonneg (by positivity) hΩ
   have h := hf.eLpNorm_le_of_forall_testFunction_fderiv hp Measure.AbsolutelyContinuous.rfl
     (A * (μ Ω ^ (1 / (finrank ℝ E : ℝ))).toNNReal) fun φ ↦ by
-      have hm := φ.contDiff.continuous_fderiv (by simp)
       rw [eLpNorm_restrict_eq_of_support_subset φ.continuous.aestronglyMeasurable
           ((subset_tsupport _).trans φ.tsupport_subset),
         eLpNorm_fderiv_restrict_eq_of_tsupport_subset φ.tsupport_subset,

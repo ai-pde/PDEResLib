@@ -49,14 +49,12 @@ theorem MemWkp.enorm_sub_le_of_segment_subset (hf : MemWkp μ Ω ⊤ 1 f) {g : E
     (hseg : segment ℝ x y ⊆ Ω) :
     ‖g x - g y‖ₑ ≤ eLpNorm (weakFDeriv μ Ω f) ⊤ (μ.restrict Ω) * ‖x - y‖ₑ := by
   have hcpt : IsCompact (segment ℝ x y) := by
-    rw [segment_eq_image]
-    exact isCompact_Icc.image (by fun_prop)
+    simpa [segment_eq_image] using isCompact_Icc.image (by fun_prop)
   obtain ⟨δ, hδ, hδΩ⟩ := hcpt.exists_cthickening_subset_open Ω.isOpen hseg
   -- the segments `[z, z + (y - x)]` lie in `Ω` for `z` near `x`
   have hA (z) (hz : z ∈ ball x δ) (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : z + t • (y - x) ∈ Ω := by
     refine hδΩ (mem_cthickening_of_dist_le _ (x + t • (y - x)) _ _ ?_ ?_)
-    · rw [segment_eq_image']
-      exact mem_image_of_mem _ ht
+    · simpa [segment_eq_image'] using mem_image_of_mem _ ht
     · simpa using (mem_ball.1 hz).le
   have h := (hf.congr_ae hgf.symm).eLpNorm_sub_comp_add_le_top hA
   rw [eLpNorm_congr_ae (weakFDeriv_congr_ae hgf)] at h

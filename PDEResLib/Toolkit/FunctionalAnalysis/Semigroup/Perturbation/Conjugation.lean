@@ -58,9 +58,7 @@ theorem graph_conj (Φ : E ≃ₗ[R] F) (g : F →ₗ.[R] F) :
   · rintro ⟨z, hz, hy⟩
     refine ⟨⟨x, show Φ x ∈ g.domain from hz ▸ z.property⟩, rfl, ?_⟩
     have : (⟨Φ x, hz ▸ z.property⟩ : g.domain) = z := Subtype.ext hz.symm
-    simp only [conj_apply]
-    rw [this, hy]
-    simp
+    simp [conj_apply, this, hy]
 
 end Algebra
 
@@ -75,8 +73,6 @@ theorem topologicalClosure_graph_conj (Φ : E ≃L[R] F) {g : F →ₗ.[R] F} (h
     (g.conj Φ.toLinearEquiv).graph.topologicalClosure = (g.closure.conj Φ.toLinearEquiv).graph := by
   rw [graph_conj, graph_conj, ← hg.graph_closure_eq_closure_graph]
   apply SetLike.coe_injective
-  rw [Submodule.topologicalClosure_coe, Submodule.comap_coe, Submodule.comap_coe,
-    Submodule.topologicalClosure_coe]
   exact ((Φ.toHomeomorph.prodCongr Φ.toHomeomorph).preimage_closure _).symm
 
 /-- Conjugation by the given equivalence preserves closability of the operator. -/
@@ -126,9 +122,7 @@ theorem IsBound.conj (Φ : E ≃L[𝕜] F) {T : C0Semigroup 𝕜 F} {M ω : ℝ}
 theorem IsBound.conj_isometry (Φ : E ≃ₗᵢ[𝕜] F) {T : C0Semigroup 𝕜 F} {M ω : ℝ}
     (hT : T.IsBound M ω) : (T.conj Φ.toContinuousLinearEquiv).IsBound M ω := by
   intro t ht
-  have hM : 0 ≤ M * Real.exp (ω * t) :=
-    le_trans (norm_nonneg _) (hT t ht)
-  refine ContinuousLinearMap.opNorm_le_bound _ hM fun x ↦ ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (le_trans (norm_nonneg _) (hT t ht)) fun x ↦ ?_
   change ‖Φ.symm (T t (Φ x))‖ ≤ _
   rw [LinearIsometryEquiv.norm_map]
   calc ‖T t (Φ x)‖ ≤ ‖T t‖ * ‖Φ x‖ := (T t).le_opNorm _
@@ -148,21 +142,18 @@ theorem hasGenAt_conj (Φ : E ≃L[𝕜] F) (T : C0Semigroup 𝕜 F) {x y : E} :
     rw [ContinuousLinearEquiv.coe_coe] at this
     rw [Function.comp_apply, this, _root_.map_sub,
       ContinuousLinearEquiv.symm_apply_apply, conj_apply]
-  rw [HasGenAt, HasGenAt, hf, Φ.symm.toHomeomorph.isInducing.tendsto_nhds_iff (y := Φ y)]
-  simp
+  simp [HasGenAt, HasGenAt, hf, Φ.symm.toHomeomorph.isInducing.tendsto_nhds_iff (y := Φ y)]
 
 /-- The generator of `Φ⁻¹ T Φ` is `Φ⁻¹ A Φ`. -/
 theorem generator_conj (Φ : E ≃L[𝕜] F) (T : C0Semigroup 𝕜 F) :
     (T.conj Φ).generator = T.generator.conj Φ.toLinearEquiv := by
   have hdom : (T.conj Φ).generator.domain = (T.generator.conj Φ.toLinearEquiv).domain := by
     ext x
-    rw [mem_domain_iff, LinearPMap.mem_domain_conj, mem_domain_iff]
     constructor
     · rintro ⟨y, hy⟩; exact ⟨Φ y, (hasGenAt_conj Φ T).1 hy⟩
     · rintro ⟨y, hy⟩
       exact ⟨Φ.symm y, (hasGenAt_conj Φ T).2 (by simpa using hy)⟩
-  refine LinearPMap.ext hdom fun x z hxz ↦ ?_
-  refine generator_eq_of_hasGenAt _ z ((hasGenAt_conj Φ T).2 ?_)
+  refine LinearPMap.ext hdom fun x z hxz ↦ generator_eq_of_hasGenAt _ z ((hasGenAt_conj Φ T).2 ?_)
   rw [LinearPMap.conj_apply]
   simpa using T.hasGenAt_generator ⟨Φ x, hxz⟩
 

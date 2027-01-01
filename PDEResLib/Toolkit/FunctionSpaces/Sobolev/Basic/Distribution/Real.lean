@@ -61,14 +61,8 @@ theorem _root_.Distribution.IsReal.sub (hu : u.IsReal) (hv : v.IsReal) : (u - v)
 
 /-- A finite sum of real distributions is real. -/
 theorem _root_.Distribution.isReal_sum {ι : Type*} (S : Finset ι) {u : ι → 𝓓'^{n}(Ω, ℂ)}
-    (hu : ∀ i ∈ S, (u i).IsReal) : (∑ i ∈ S, u i).IsReal := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simpa using Distribution.isReal_zero
-  | insert a S ha ih =>
-    rw [Finset.sum_insert ha]
-    exact (hu a (Finset.mem_insert_self a S)).add
-      (ih fun i hi ↦ hu i (Finset.mem_insert_of_mem hi))
+    (hu : ∀ i ∈ S, (u i).IsReal) : (∑ i ∈ S, u i).IsReal :=
+  Finset.sum_induction u (·.IsReal) (fun _ _ ↦ .add) Distribution.isReal_zero hu
 
 /-- Real distributions form a closed set. -/
 theorem _root_.Distribution.isClosed_setOf_isReal : IsClosed {u : 𝓓'^{n}(Ω, ℂ) | u.IsReal} := by

@@ -137,8 +137,7 @@ theorem piecewise {κ₁ κ₂ : ℝ≥0∞} (hab : a ≤ b) (hbc : b ≤ c)
       setLIntegral_congr_fun measurableSet_Ioo fun t ht ↦ by rw [hl t ht]
     have hIr : ∫⁻ t in Ioo b c, D ((Iic b).piecewise u v t) = ∫⁻ t in Ioo b c, D (v t) :=
       setLIntegral_congr_fun measurableSet_Ioo fun t ht ↦ by rw [hr t ht]
-    rw [setLIntegral_Ioo_eq_add _ hab hbc, hIl, hIr]
-    exact add_le_add hD h.2.2.2
+    simpa [setLIntegral_Ioo_eq_add _ hab hbc, hIl, hIr] using add_le_add hD h.2.2.2
 
 end SegmentBound
 
@@ -209,8 +208,7 @@ theorem IsSegmentFamily.exists_global_of_dissipative_steps (hP : IsSegmentFamily
     refine setLIntegral_Ioi_le_of_forall_exists_le fun T ↦ ?_
     obtain ⟨b, hT, y, -, h⟩ := hu T
     refine ⟨b, hT, ?_⟩
-    rw [lintegral_const_mul' _ _ ENNReal.coe_ne_top]
-    exact le_add_self.trans h.2.2.2
+    simpa [lintegral_const_mul' _ _ ENNReal.coe_ne_top] using le_add_self.trans h.2.2.2
 
 /-- **Theorem C: small-data global existence by the bootstrap.** Assume local existence with
 margin in the regime `(δ, κL)` for admissible states of energy at most `εL`, and the a priori
@@ -232,12 +230,11 @@ theorem IsSegmentFamily.exists_global_of_bootstrap (hP : IsSegmentFamily P)
       ∫⁻ t in Ioi 0, D (u t) ≤ C₂ * E x := by
   let S : ℝ → (ℝ → Y) → X → Prop := fun b u y ↦
     0 < b ∧ y ∈ I ∧ P 0 b x u y ∧ SegmentBound E e D δ κ 0 b u y
-  have hκL : κL ≤ κ := le_add_self.trans h_diss
   obtain ⟨u, hu⟩ := exists_forall_exists_le_of_extend (S := S) hτ
     (fun _ _ _ _ h huv ↦ ⟨h.1, h.2.1, hP.congr h.2.2.1 huv, h.2.2.2.congr huv⟩)
     (by
       obtain ⟨b, hb, u, y, hy, h, hB⟩ := hloc 0 le_rfl x hx hxL
-      exact ⟨b, by linarith, u, y, by linarith, hy, h, hB.mono le_rfl hκL⟩)
+      exact ⟨b, by linarith, u, y, by linarith, hy, h, hB.mono le_rfl (le_add_self.trans h_diss)⟩)
     (by
       intro b u y _ h
       obtain ⟨hae, hy, hdiss⟩ := hest h.1 hx hxA h.2.2.1 h.2.2.2
@@ -287,12 +284,11 @@ theorem IsSegmentFamily.exists_pos_forall_global_of_bootstrap (hP : IsSegmentFam
         (∀ᵐ t ∂volume.restrict (Ioi 0), e (u t) ≤ g t * (C₁ * E x)) ∧
         AEMeasurable (fun t ↦ D (u t)) (volume.restrict (Ioi 0)) ∧
         ∫⁻ t in Ioi 0, D (u t) ≤ C₂ * E x := by
-  have hκ2 : 0 < κ / 2 := ENNReal.half_pos hκ
   obtain ⟨εL, hεL, τ, hτ, hL⟩ := hloc
   refine ⟨min (min εL εA) (min (εL / C₁) (min (δ / C₁) (κ / 2 / C₂))),
     lt_min (lt_min hεL hεA) (lt_min (ENNReal.div_pos hεL.ne' ENNReal.coe_ne_top)
       (lt_min (ENNReal.div_pos hδ ENNReal.coe_ne_top)
-        (ENNReal.div_pos hκ2.ne' ENNReal.coe_ne_top))), fun x hx hxε ↦ ?_⟩
+        (ENNReal.div_pos (ENNReal.half_pos hκ).ne' ENNReal.coe_ne_top))), fun x hx hxε ↦ ?_⟩
   have h₁ : E x ≤ min εL εA := hxε.trans (min_le_left _ _)
   have h₂ : E x ≤ εL / C₁ := hxε.trans ((min_le_right _ _).trans (min_le_left _ _))
   have h₃ : E x ≤ δ / C₁ :=

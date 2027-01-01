@@ -85,7 +85,6 @@ private theorem measure_closedBall_le_finiteCone (x d : E) {ρ θ : ℝ} (hρ : 
   rw [Measure.addHaar_closedBall μ x (by positivity)]
   refine le_trans (le_of_eq ?_) (mul_le_mul' le_rfl (le_measure_finiteCone μ x d hρ hθ))
   rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
-  congr 3
   field_simp
 
 omit [NormedSpace ℝ G] [CompleteSpace G] in
@@ -126,7 +125,6 @@ theorem le_rpow_mul_ofReal_rpow_mul_of_rpow_le {a K S : ℝ≥0∞} {q ρ m : �
   refine (le_rpow_one_div_mul_of_rpow_le hq h).trans_eq ?_
   rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
     ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity), ← Real.rpow_mul hρ.le]
-  congr 3
   field_simp
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
@@ -215,13 +213,10 @@ theorem enorm_setAverage_sub_setAverage_rpow_le_of_translation {g : E → G}
     · rw [indicator_of_notMem h₁]
       exact zero_le
   by_cases hk : k ∈ closedBall (0 : E) D
-  · rw [indicator_of_mem hk]
-    exact hS.trans (htr k (mem_closedBall_zero_iff.1 hk))
-  · rw [indicator_of_notMem hk]
-    have hSe : S = ∅ := eq_empty_of_forall_notMem fun z hz ↦
+  · simpa [indicator_of_mem hk] using hS.trans (htr k (mem_closedBall_zero_iff.1 hk))
+  · have hSe : S = ∅ := eq_empty_of_forall_notMem fun z hz ↦
       hk (mem_closedBall_zero_iff.2 (by simpa using hD z hz.1 (z + k) hz.2))
-    refine hS.trans ?_
-    rw [hSe, Measure.restrict_empty, lintegral_zero_measure]
+    exact hS.trans (by simp [hSe])
 
 /-- **Averages over two comparable sets, translation form**: for `1 ≤ p < ∞`, `κ, D, s > 0` and
 `D ≤ L s` there is `C < ∞` such that for `g ∈ Lᵖ(U)` with `HasBallTranslationEstimate μ U g p τ L M`

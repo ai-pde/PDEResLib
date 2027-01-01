@@ -188,11 +188,7 @@ theorem fracDiffENorm_lt_top_of_le (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hΩ : μ Ω
   have hq0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
   rw [← ENNReal.rpow_lt_top_iff_of_pos hq0]
   refine (fracDiffENorm_rpow_le_interp hp1 hp hσ hσε one_pos hg).trans_lt ?_
-  refine ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-    (ENNReal.rpow_lt_top_of_nonneg hq0.le hε), ENNReal.mul_lt_top (ENNReal.mul_lt_top
-    (ENNReal.rpow_lt_top_of_nonneg hq0.le ENNReal.ofNat_ne_top)
-    (ENNReal.mul_lt_top hΩ.lt_top ENNReal.ofReal_lt_top))
-    (ENNReal.rpow_lt_top_of_nonneg hq0.le hgp)⟩
+  finiteness
 
 /-- **Interpolation of convergence along a filter** on a set of finite measure: if eventually
 `[f i]_{W^{ε,p}(Ω)} ≤ S < ∞` and `‖f i‖_{Lᵖ(Ω)} → 0`, then `[f i]_{W^{σ,p}(Ω)} → 0` for
@@ -300,7 +296,7 @@ theorem fracDiffENorm_le_of_le_of_norm_sub_le [OpensMeasurableSpace E]
   refine (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (((continuous_fst.sub
     continuous_snd).norm.measurable.pow_const _).aestronglyMeasurable.smul hgε)
     (c := (R ^ (ε - σ)).toNNReal) (hae.mono fun z hz ↦ ?_) p).trans_eq
-      (by rw [ENNReal.smul_def, smul_eq_mul]; rfl)
+      rfl
   rw [Pi.smul_apply', nnNorm_smul]
   gcongr
   rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_of_nonneg (by positivity), Real.coe_toNNReal']
@@ -400,8 +396,6 @@ theorem fracDiffENorm_rpow_le_interp_addHaar (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (h
     _ = ∫⁻ h, F h ∂μ := lintegral_sub_right_eq_self F x
     _ = _ := by
         rw [← lintegral_indicator measurableSet_ball.compl]
-        congr 1
-        ext h
         simp only [F, indicator, mem_compl_iff, mem_ball_zero_iff, not_lt]
 
 /-- **Monotonicity in the order** for an additive Haar measure, on any set `Ω`: for `1 ≤ p < ∞`,

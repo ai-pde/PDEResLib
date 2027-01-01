@@ -149,7 +149,6 @@ theorem enorm_fracDiffQuot_rpow (hp0 : p ≠ 0) (hp : p ≠ ⊤) (z : E × E) :
       ‖g z.1 - g z.2‖ₑ ^ p.toReal / ‖z.1 - z.2‖ₑ ^ (n + s * p.toReal) := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
   rw [enorm_fracDiffQuot, ENNReal.div_rpow_of_nonneg _ _ hq.le, ← ENNReal.rpow_mul]
-  congr 2
   rw [ENNReal.toReal_inv, add_mul, mul_assoc, inv_mul_cancel₀ hq.ne', mul_one, add_comm]
 
 /-- **Pointwise comparison under a Lipschitz map**: if `‖Φ x - Φ y‖ ≤ L ‖x - y‖` and
@@ -328,11 +327,7 @@ theorem fracDiffENorm_top
     (hg : AEStronglyMeasurable (fracDiffQuot ⊤ s g) ((μ.restrict Ω).prod (μ.restrict Ω))) :
     fracDiffENorm μ Ω ⊤ s g = essSup (fun z : E × E ↦ ‖g z.1 - g z.2‖ₑ / ‖z.1 - z.2‖ₑ ^ s)
       ((μ.restrict Ω).prod (μ.restrict Ω)) := by
-  rw [fracDiffENorm, eLpNorm_exponent_top hg, eLpNormEssSup]
-  congr 1
-  ext z
-  rw [enorm_fracDiffQuot]
-  simp
+  simp [fracDiffENorm, eLpNorm_exponent_top hg, eLpNormEssSup, enorm_fracDiffQuot]
 
 /-- The double integral is an upper bound (`0 < p < ∞`), for an arbitrary measure `μ`. -/
 theorem fracDiffENorm_le_lintegral (hp0 : p ≠ 0) (hp : p ≠ ⊤)
@@ -385,8 +380,7 @@ omit [OpensMeasurableSpace E] [SecondCountableTopology E] in
 /-- **Triangle inequality** (`1 ≤ p`). No measurability is needed. -/
 theorem fracDiffENorm_add_le (hp : 1 ≤ p) :
     fracDiffENorm μ Ω p s (f + g) ≤ fracDiffENorm μ Ω p s f + fracDiffENorm μ Ω p s g := by
-  simp only [fracDiffENorm, fracDiffQuot_add]
-  exact eLpNorm_add_le hp
+  simpa [fracDiffENorm, fracDiffQuot_add] using eLpNorm_add_le hp
 
 omit [OpensMeasurableSpace E] [SecondCountableTopology E] in
 /-- `[f - g]_{W^{s,p}(Ω)} ≤ [f]_{W^{s,p}(Ω)} + [g]_{W^{s,p}(Ω)}` (`1 ≤ p`, `f, g` a.e. strongly
@@ -426,8 +420,7 @@ theorem fracDiffENorm_sum_le {ι : Type*} (S : Finset ι) {g : ι → E → G} (
     funext z
     simp only [fracDiffQuot_apply, Finset.sum_apply]
     rw [← Finset.sum_sub_distrib, Finset.smul_sum]
-  simp only [fracDiffENorm, e]
-  exact eLpNorm_sum_le hp
+  simpa [fracDiffENorm, e] using eLpNorm_sum_le hp
 
 /-- **Triangle inequality for sums of increments** (`1 ≤ p`): if
 `‖f x - f y‖ ≤ C Σ_{i ∈ t} ‖gᵢ x - gᵢ y‖` for all `x, y` and `f` and the `gᵢ` are a.e. strongly
@@ -474,7 +467,6 @@ theorem fracDiffENorm_le_liminf {f : ℕ → E → G}
       Measure.quasiMeasurePreserving_snd.ae h] with z h₁ h₂
     exact (h₁.sub h₂).const_smul _
   have hg := (aestronglyMeasurable_of_tendsto_ae atTop hf h).fracDiffQuot p s
-  simp only [fracDiffENorm]
   exact Lp.eLpNorm_lim_le_liminf_eLpNorm (fun j ↦ (hf j).fracDiffQuot p s) _ hg hlim
 
 /-- **Lower semicontinuity under a.e. convergence**: if `f j → g` a.e. on `Ω` and
@@ -548,8 +540,7 @@ theorem enorm_sub_rpow_le_mul_div_of_norm_le (g : E → G) {q e R : ℝ} (hq : 0
         (ENNReal.mul_div_cancel h0 ht).symm
     _ ≤ _ := by
         gcongr
-        rw [← ofReal_norm]
-        exact ENNReal.ofReal_le_ofReal hxy
+        simpa using ENNReal.ofReal_le_ofReal hxy
 
 variable [NormedSpace ℝ E] [MeasurableSpace E] [NormedSpace ℝ G] {μ : Measure E} {Ω B : Set E}
   {p : ℝ≥0∞} {s : ℝ} {g : E → G}
@@ -706,8 +697,7 @@ theorem fracDiffENorm_two_toFrobenius_sq {μ : Measure E} {Ω : Set E} {σ : ℝ
   simp only [fracDiffENorm, eLpNorm_two_sq ((hDt _).fracDiffQuot 2 σ),
     eLpNorm_two_sq ((continuous_toFrobenius.comp_aestronglyMeasurable hD).fracDiffQuot 2 σ)]
   rw [← lintegral_finsetSum' _ fun t _ ↦ ?_]
-  · refine lintegral_congr fun z ↦ ?_
-    simp only [fracDiffQuot, ← toFrobenius_sub, ← toFrobenius_smul, enorm_toFrobenius_sq]
+  · simp only [fracDiffQuot, ← toFrobenius_sub, ← toFrobenius_smul, enorm_toFrobenius_sq]
     rfl
   · exact ((hDt t).fracDiffQuot 2 σ).eNorm.pow_const 2
 
@@ -738,7 +728,6 @@ theorem fracDiffENorm_normed_convolution_le {μ : Measure E}
   rw [← ENNReal.rpow_le_rpow_iff hq,
     fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hcont.aestronglyMeasurable,
     fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hg.aestronglyMeasurable]
-  refine lintegral_mono fun h ↦ ?_
   gcongr
   have e : (fun x ↦ (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) (x + h) -
       (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) x) =
@@ -746,7 +735,6 @@ theorem fracDiffENorm_normed_convolution_le {μ : Measure E}
     funext x
     simp only [convolution_def]
     rw [← integral_sub (hex (x + h)) (hex x)]
-    refine integral_congr_ae (Eventually.of_forall fun t ↦ ?_)
     simp only [ContinuousLinearMap.lsmul_apply, smul_sub, add_sub_right_comm]
   rw [e]
   exact eLpNorm_normed_convolution_le φ hp

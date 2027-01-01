@@ -87,9 +87,7 @@ theorem exists_comp_eq_of_norm_le {T : X →L[ℝ] Y} {C : ℝ} (hT : ∀ x, ‖
     (Λ : X →L[ℝ] ℝ) : ∃ G : Y →L[ℝ] ℝ, G.comp T = Λ := by
   have hinj : Function.Injective T.toLinearMap := by
     refine (injective_iff_map_eq_zero _).2 fun x hx ↦ ?_
-    have h := hT x
-    rw [show T x = 0 from hx, norm_zero, mul_zero] at h
-    exact norm_le_zero_iff.1 h
+    simpa [show T x = 0 from hx, norm_zero, mul_zero] using hT x
   let e : X ≃ₗ[ℝ] LinearMap.range T.toLinearMap := LinearEquiv.ofInjective _ hinj
   have he : ∀ x, ((e x : LinearMap.range T.toLinearMap) : Y) = T x := fun x ↦
     LinearEquiv.ofInjective_apply _ _
@@ -103,7 +101,7 @@ theorem exists_comp_eq_of_norm_le {T : X →L[ℝ] Y} {C : ℝ} (hT : ∀ x, ‖
       _ = (‖Λ‖ * C) * ‖y‖ := by rw [hy, Submodule.norm_coe]; ring
   obtain ⟨G, hG, -⟩ := exists_extension_norm_eq _ (Λₗ.mkContinuous _ hΛ)
   refine ⟨G, ContinuousLinearMap.ext fun x ↦ ?_⟩
-  have h1 : G (T x) = Λₗ (e x) := by rw [← he]; exact hG (e x)
+  have h1 : G (T x) = Λₗ (e x) := hG (e x)
   rw [ContinuousLinearMap.comp_apply, h1]
   change Λ (e.symm (e x)) = Λ x
   rw [e.symm_apply_apply]

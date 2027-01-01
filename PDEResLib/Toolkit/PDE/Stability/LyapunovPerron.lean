@@ -44,14 +44,12 @@ local notation "𝒴" => LinearMap.range (P : X →ₗ[ℂ] X)
 include hcomm in
 /-- The semigroup commutes with the projection. -/
 private theorem lp_T_P {t : ℝ} (ht : 0 ≤ t) (x : X) : T t (P x) = P (T t x) := by
-  have := congrArg (fun A : X →L[ℂ] X ↦ A x) (hcomm t ht).eq
-  simpa using this
+  simpa using congrArg (fun A : X →L[ℂ] X ↦ A x) (hcomm t ht).eq
 
 /-- The projection is the identity on its range. -/
 private theorem lp_P_of_mem (hP : P * P = P) {y : X} (hy : y ∈ 𝒴) : P y = y := by
   obtain ⟨z, rfl⟩ := hy
-  have := congrArg (fun A : X →L[ℂ] X ↦ A z) hP
-  simpa using this
+  simpa using congrArg (fun A : X →L[ℂ] X ↦ A z) hP
 
 /-- `T (max s 0)` restricted to the range of `P`. -/
 private def lpTY (s : ℝ) : 𝒴 →L[ℂ] 𝒴 :=
@@ -71,11 +69,9 @@ private theorem lpTY_injective (hP : P * P = P) {M ν : ℝ}
     Function.Injective (lpTY T P hcomm s) := by
   refine (injective_iff_map_eq_zero _).2 fun y hy ↦ ?_
   have h0 : T (max s 0) y = 0 := by
-    have := congrArg (fun z : 𝒴 ↦ (z : X)) hy
-    simpa [lpTY_coe] using this
-  have := hu (max s 0) (le_max_right s 0) y (lp_P_of_mem P hP y.property)
-  rw [h0, norm_zero, mul_zero] at this
-  exact Subtype.ext (norm_le_zero_iff.1 this)
+    simpa [lpTY_coe] using (congrArg (fun z : 𝒴 ↦ (z : X)) hy)
+  simpa [h0, norm_zero, mul_zero] using
+    hu (max s 0) (le_max_right s 0) y (lp_P_of_mem P hP y.property)
 
 /-- On the finite-dimensional range of the projection the semigroup is invertible. -/
 private theorem lpTY_isUnit [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))]
@@ -281,9 +277,7 @@ private theorem lp_norm_integral_Q_le {h : ℝ → X} {D : ℝ} (hD0 : 0 ≤ D)
     intro s hst
     have hker : P (h s - P (h s)) = 0 := by rw [map_sub, hPP, sub_self]
     have hQ : ‖h s - P (h s)‖ ≤ (1 + ‖P‖) * ‖h s‖ := by
-      have := norm_sub_le (h s) (P (h s))
-      have := P.le_opNorm (h s)
-      linarith
+      linarith [P.le_opNorm (h s), norm_sub_le (h s) (P (h s))]
     have he : Real.exp (-ω * (t - s) - ω₁ * s) = Real.exp (-ω * (t - s)) * Real.exp (-ω₁ * s) := by
       rw [← Real.exp_add]; ring_nf
     rw [he]
@@ -296,11 +290,10 @@ private theorem lp_norm_integral_Q_le {h : ℝ → X} {D : ℝ} (hD0 : 0 ≤ D)
   refine (intervalIntegral.norm_integral_le_of_norm_le ht (Eventually.of_forall hb) (by
     apply Continuous.intervalIntegrable; fun_prop)).trans ?_
   rw [intervalIntegral.integral_const_mul, lp_integral_exp hω₁]
-  have hpos : 0 < ω - ω₁ := sub_pos.2 hω₁
   rw [show M * (1 + ‖P‖) * D / (ω - ω₁) * Real.exp (-ω₁ * t) =
     M * (1 + ‖P‖) * D * (Real.exp (-ω₁ * t) / (ω - ω₁)) by ring]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  exact div_le_div_of_nonneg_right (sub_le_self _ (Real.exp_pos _).le) hpos.le
+  exact div_le_div_of_nonneg_right (sub_le_self _ (Real.exp_pos _).le) (sub_pos.2 hω₁).le
 
 omit [NormedSpace ℝ X] [CompleteSpace X]
   [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))] in
@@ -406,8 +399,7 @@ private theorem lp_norm_lpC_le {h : ℝ → X} {D : ℝ}
     (hD : ∀ s : ℝ, 0 ≤ s → ‖h s‖ ≤ D * Real.exp (-ω₁ * s)) :
     ‖lpC T P hcomm h‖ ≤ M * ‖P‖ * D / (ω₁ - ν) := by
   have := lp_norm_integral_lpS_le T P hcomm hP hM hν hu hD (t := 0) le_rfl
-  rw [lpC]
-  simpa only [sub_zero, mul_zero, Real.exp_zero, mul_one] using this
+  simpa [lpC] using this
 
 omit [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))] in
 /-- The mild solution with continuous forcing is continuous on `[0, ∞)`. -/
@@ -415,9 +407,7 @@ private theorem lp_continuousOn_mild [IsScalarTower ℝ ℂ X] {h : ℝ → X} (
     (x : X) : ContinuousOn (T.mild x h) (Ici 0) := by
   intro t ht
   have hc := T.continuousOn_mild (τ := t + 1) hh.continuousOn x t ⟨ht, by linarith⟩
-  refine hc.mono_of_mem_nhdsWithin ?_
-  rw [← Ici_inter_Iic]
-  exact inter_mem_nhdsWithin _ (Iic_mem_nhds (by linarith))
+  exact hc.mono_of_mem_nhdsWithin (inter_mem_nhdsWithin _ (Iic_mem_nhds (by linarith)))
 
 end Integrals
 
@@ -464,9 +454,7 @@ theorem _root_.exists_fixedPoint_of_weighted_contraction {α : Type*} [Topologic
   have : CompleteSpace B := Metric.isClosed_closedBall.completeSpace_coe
   have : Nonempty B := ⟨⟨0, Metric.mem_closedBall_self hR⟩⟩
   refine ⟨_, (hW (hΨ.fixedPoint Ψ)).1, (hW _).2, funext fun a ↦ ?_⟩
-  have h : (w a)⁻¹ • Φ (fun a ↦ w a • (hΨ.fixedPoint Ψ).val a) a = (hΨ.fixedPoint Ψ).val a :=
-    congrArg (fun v : B ↦ v.val a) hΨ.fixedPoint_isFixedPt
-  exact (inv_smul_eq_iff₀ (hw0 a).ne').1 h
+  exact (inv_smul_eq_iff₀ (hw0 a).ne').1 (congrArg (fun v : B ↦ v.val a) hΨ.fixedPoint_isFixedPt)
 
 /-- The core statement, with `1 ≤ M`, `0 ≤ ω₁` and a compatible real structure. -/
 private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X →L[ℂ] X)
@@ -482,9 +470,6 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
         (∀ τ : ℝ, 0 ≤ τ → T.IsMildSolution F (x₀ + a) τ u) ∧
         ∀ t : ℝ, 0 ≤ t → ‖u t‖ ≤ K * Real.exp (-ω₁ * t) * ‖x₀‖ := by
   have hM0 : 0 ≤ M := zero_le_one.trans hM
-  have hMpos : 0 < M := zero_lt_one.trans_le hM
-  have hων := sub_pos.2 hω₁
-  have hνω := sub_pos.2 hν
   set κ := lpκ P M ω ν ω₁
   have hκ : 0 < κ := add_pos_of_pos_of_nonneg (by positivity) (by positivity)
   obtain ⟨r, hr, hFr⟩ := hFlip (1 / (2 * κ)) (by positivity)
@@ -538,13 +523,13 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
     ⟨huc.continuousOn, fun t ht ↦ ?_⟩, fun t ht ↦ ?_⟩
   · rw [norm_neg]
     calc _ ≤ M * ‖P‖ * (ε * R) / (ω₁ - ν) := lp_norm_lpC_le T P hcomm hP hM0 hν hu (hFb hub)
-      _ = 2 * M * M * ‖P‖ * ε / (ω₁ - ν) * ‖x₀‖ := by rw [hR]; ring
+      _ = 2 * M * M * ‖P‖ * ε / (ω₁ - ν) * ‖x₀‖ := by ring
       _ ≤ _ := by gcongr; linarith
   · have h := congrFun hfix t
     simp only [max_eq_left ht.1] at h
     rw [← h, C0Semigroup.mild, sub_eq_add_neg]
   · calc ‖u t‖ ≤ 2 * M * Real.exp (-ω₁ * t) * ‖x₀‖ := by
-          rw [← hw ht]; exact (hub t).trans_eq (by rw [hR]; ring)
+          rw [← hw ht]; exact (hub t).trans_eq (by ring)
       _ ≤ _ := by gcongr; exact le_add_of_nonneg_right (by positivity)
 
 end Main

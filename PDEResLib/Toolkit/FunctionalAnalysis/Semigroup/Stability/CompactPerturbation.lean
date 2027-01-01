@@ -55,12 +55,10 @@ omit [CompleteSpace X] in
 private theorem stab_hasGenAt_map (S : C0Semigroup ℂ X) {Q : X →L[ℂ] X}
     (hQ : ∀ t : ℝ, 0 ≤ t → Commute (S t) Q) {x y : X} (h : S.HasGenAt x y) :
     S.HasGenAt (Q x) (Q y) := by
-  unfold HasGenAt at h ⊢
   refine ((Q.continuous.tendsto y).comp h).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
   have hc : S t (Q x) = Q (S t x) := by
-    have := congrArg (fun A : X →L[ℂ] X ↦ A x) (hQ t ht.le).eq
-    simpa using this
+    simpa using congrArg (fun A : X →L[ℂ] X ↦ A x) (hQ t ht.le).eq
   simp only [Function.comp_apply, Q.map_smul_of_tower, map_sub, hc]
 
 /-- The restriction of `S` to an invariant submodule (time clamped at `0`). -/
@@ -105,9 +103,7 @@ private theorem stab_restrict_isBound (S : C0Semigroup ℂ X) (E : Submodule ℂ
     (h : ∀ t : ℝ, 0 ≤ t → ∀ x ∈ E, ‖S t x‖ ≤ C * Real.exp (ω' * t) * ‖x‖) :
     (stabRestrict S E hE).IsBound C ω' := fun t ht ↦
   ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x ↦ by
-    have := h t ht x x.property
-    rw [← Submodule.norm_coe, ← Submodule.norm_coe x, stabRestrict_apply, max_eq_left ht]
-    exact this
+    simpa [stabRestrict_apply, max_eq_left ht] using h t ht x x.property
 
 end Aux
 
@@ -119,8 +115,6 @@ private theorem apply_mem_domain_of_finiteDimensional {S : C0Semigroup ℂ X} {P
     (hDW : ∀ x ∈ S.generator.domain, P x ∈ S.generator.domain) (x : X) :
     P x ∈ S.generator.domain := by
   set W := LinearMap.range (P : X →ₗ[ℂ] X)
-  have : FiniteDimensional ℂ ↥(S.generator.domain ⊓ W) :=
-    Submodule.finiteDimensional_of_le inf_le_right
   have hcl : IsClosed ((S.generator.domain ⊓ W : Submodule ℂ X) : Set X) :=
     Submodule.isClosed_of_finiteDimensional _
   have h1 : P x ∈ P '' closure (S.generator.domain : Set X) :=
@@ -157,11 +151,7 @@ private theorem norm_apply_le_of_pow_bound {S : C0Semigroup ℂ X} {ω' MS ωS :
   have hRn : R' ^ n ≤ Real.exp (|ω'| * t₀) * Real.exp (ω' * t) := by
     rw [hR'def, ← Real.exp_natCast_mul, ← Real.exp_add]
     apply Real.exp_le_exp.2
-    have h1 : -ω' * (t - n * t₀) ≤ |ω'| * t₀ := by
-      calc -ω' * (t - n * t₀) ≤ |ω'| * (t - n * t₀) :=
-            mul_le_mul_of_nonneg_right (neg_le_abs ω') hs0
-        _ ≤ |ω'| * t₀ := mul_le_mul_of_nonneg_left hs1 (abs_nonneg ω')
-    nlinarith
+    nlinarith [mul_le_mul (neg_le_abs ω') hs1 hs0 (abs_nonneg ω')]
   calc ‖S t x‖ = ‖S (t - n * t₀) ((S t₀ ^ n) x)‖ := by rw [hsplit]
     _ ≤ ‖S (t - n * t₀)‖ * ‖(S t₀ ^ n) x‖ := (S _).le_opNorm _
     _ ≤ (MS * Real.exp (ωS * t₀)) * (C₀ * R' ^ n * ‖x‖) :=
@@ -172,21 +162,15 @@ private theorem norm_apply_le_of_pow_bound {S : C0Semigroup ℂ X} {ω' MS ωS :
     _ = _ := by ring
 
 /-- The time `t₀` after which a semigroup bound `M e^{ωt}` is below `e^{ω₂t}`, `ω < ω₂`. -/
-private theorem exists_time_mul_exp_lt {M ω ω₂ : ℝ} (hM0 : 0 ≤ M) (hωω₂ : ω < ω₂) :
+private theorem exists_time_mul_exp_lt {M ω ω₂ : ℝ} (hωω₂ : ω < ω₂) :
     ∃ t₀ : ℝ, 0 < t₀ ∧ M * Real.exp (ω * t₀) < Real.exp (ω₂ * t₀) := by
-  have hd : 0 < ω₂ - ω := sub_pos.2 hωω₂
-  have hlog : 0 ≤ Real.log (M + 1) := Real.log_nonneg (by linarith)
-  refine ⟨Real.log (M + 1) / (ω₂ - ω) + 1, by positivity, ?_⟩
-  set t₀ : ℝ := Real.log (M + 1) / (ω₂ - ω) + 1 with ht₀def
-  have h1 : Real.log (M + 1) < (ω₂ - ω) * t₀ := by
-    rw [ht₀def, mul_add, mul_div_cancel₀ _ hd.ne', mul_one]; linarith
-  have hMexp : M < Real.exp ((ω₂ - ω) * t₀) := by
-    calc M < M + 1 := by linarith
-      _ = Real.exp (Real.log (M + 1)) := (Real.exp_log (by linarith)).symm
-      _ < Real.exp ((ω₂ - ω) * t₀) := Real.exp_lt_exp.2 h1
-  calc M * Real.exp (ω * t₀) < Real.exp ((ω₂ - ω) * t₀) * Real.exp (ω * t₀) :=
-        mul_lt_mul_of_pos_right hMexp (Real.exp_pos _)
-    _ = Real.exp (ω₂ * t₀) := by rw [← Real.exp_add]; ring_nf
+  have hlim := (Real.tendsto_exp_atBot.comp
+    (tendsto_id.const_mul_atTop_of_neg (sub_neg.2 hωω₂))).const_mul M
+  rw [mul_zero] at hlim
+  obtain ⟨t, ht, h⟩ := ((eventually_gt_atTop 0).and (hlim.eventually_lt_const one_pos)).exists
+  refine ⟨t, ht, ?_⟩
+  rw [show ω * t = (ω - ω₂) * t + ω₂ * t by ring, Real.exp_add, ← mul_assoc]
+  exact mul_lt_of_lt_one_left (Real.exp_pos _) h
 
 /-- **The resolvent on the complement of a projection**: if a projection `P` commutes with the
 semigroup and maps into the domain, and the semigroup grows at most like `e^{ω't}` on `ker P`,
@@ -200,7 +184,6 @@ private theorem exists_inverse_on_ker {S : C0Semigroup ℂ X} {P : X →L[ℂ] X
       (∀ y, ∃ h : Q y ∈ S.generator.domain, z • Q y - S.generator ⟨Q y, h⟩ = y - P y) ∧
         ∀ x : S.generator.domain, Q (z • (x : X) - S.generator x) = x - P x := by
   set E := LinearMap.ker (P : X →ₗ[ℂ] X)
-  have : CompleteSpace E := (ContinuousLinearMap.isClosed_ker P).completeSpace_coe
   have hE : ∀ t : ℝ, 0 ≤ t → ∀ x ∈ E, S t x ∈ E := fun t ht x (hx : P x = 0) ↦
     (congrArg (fun T : X →L[ℂ] X ↦ T x) (hcomm t ht).eq).symm.trans
       ((congrArg (S t) hx).trans (_root_.map_zero _))
@@ -245,9 +228,9 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
   obtain ⟨MS, ωS, hMS1, hωS, hSb⟩ := S.exists_isBound
   -- the time `t₀` with `M e^{ω t₀} < e^{ω₂ t₀}`
   set ω₂ : ℝ := (ω + ω') / 2 with hω₂
-  have hωω₂ : ω < ω₂ := by rw [hω₂]; linarith
-  have hω₂ω' : ω₂ < ω' := by rw [hω₂]; linarith
-  obtain ⟨t₀, ht₀, hMexp⟩ := exists_time_mul_exp_lt hT.nonneg hωω₂
+  have hωω₂ : ω < ω₂ := by linarith
+  have hω₂ω' : ω₂ < ω' := by linarith
+  obtain ⟨t₀, ht₀, hMexp⟩ := exists_time_mul_exp_lt (M := M) hωω₂
   set r : ℝ := Real.exp (ω₂ * t₀) with hrdef
   have hr0 : 0 < r := Real.exp_pos _
   have hV : ‖T t₀‖ < r := (hT t₀ ht₀.le).trans_lt hMexp

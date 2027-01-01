@@ -29,8 +29,7 @@ open TimeDependent
 /-- The nonnegative cone of `L²(ν)` is convex. -/
 theorem L2.convex_Ici_zero {α : Type*} [MeasurableSpace α] {ν : Measure α} :
     Convex ℝ (Ici (0 : Lp ℝ 2 ν)) := by
-  intro x hx y hy a b ha hb _
-  refine (Lp.coeFn_nonneg _).1 ?_
+  refine fun x hx y hy a b ha hb _ ↦ (Lp.coeFn_nonneg _).1 ?_
   filter_upwards [Lp.coeFn_add (a • x) (b • y), Lp.coeFn_smul a x, Lp.coeFn_smul b y,
     (Lp.coeFn_nonneg x).2 hx, (Lp.coeFn_nonneg y).2 hy] with t h1 h2 h3 h4 h5
   rw [h1, Pi.add_apply, h2, h3, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
@@ -86,10 +85,9 @@ theorem exists_nonneg_weak_solution {u₀ : Lp ℝ 2 ν} {F : ℝ → StrongDual
     simp only [truncate_gardingForm, truncate_incVW, truncatedForm]
     split_ifs
     · exact ht v
-    · rw [coerciveForm_apply]
-      exact mul_nonneg P.gardingConst_pos.le (hW v)
+    · exact mul_nonneg P.gardingConst_pos.le (hW v)
   exact n.ae_nonneg_of_isViscousWeakSolution (P := P.truncate k) hκ le_rfl hrc hF hv hM hsol
-    hskew hbk (fun v ↦ by rw [innerSL_apply_apply]; exact hV v) hF0 hu₀
+    hskew hbk (fun v ↦ by exact hV v) hF0 hu₀
 
 end NegPart
 

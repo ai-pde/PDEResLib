@@ -49,8 +49,7 @@ theorem hasDerivAt_lineDerivIter_of_le {f : E → F} {Ω : Set E} (hΩ : IsOpen 
     (hk : (k : WithTop ℕ∞) + 1 ≤ n) :
     HasDerivAt (lineDerivIter f x₀ h k) (lineDerivIter f x₀ h (k + 1) t) t := by
   have hA : HasDerivAt (fun s : ℝ ↦ x₀ + s • h) h t := by
-    have := ((hasDerivAt_id t).smul_const h).const_add x₀
-    simpa using this
+    simpa using ((hasDerivAt_id t).smul_const h).const_add x₀
   have hc : DifferentiableAt ℝ (iteratedFDeriv ℝ k f) (x₀ + t • h) := by
     have h1 : ContDiffAt ℝ 1 (iteratedFDeriv ℝ k f) (x₀ + t • h) :=
       (hf.contDiffAt (hΩ.mem_nhds ht)).iteratedFDeriv_right (by rwa [add_comm])
@@ -60,12 +59,7 @@ theorem hasDerivAt_lineDerivIter_of_le {f : E → F} {Ω : Set E} (hΩ : IsOpen 
     hc.hasFDerivAt.comp_hasDerivAt t hA
   have key := (ContinuousMultilinearMap.apply ℝ (fun _ : Fin k ↦ E) F
     (fun _ ↦ h)).hasFDerivAt.comp_hasDerivAt t hg
-  have heq : (ContinuousMultilinearMap.apply ℝ (fun _ : Fin k ↦ E) F (fun _ ↦ h))
-      (fderiv ℝ (iteratedFDeriv ℝ k f) (x₀ + t • h) h) = lineDerivIter f x₀ h (k + 1) t := by
-    simp only [ContinuousMultilinearMap.apply_apply, lineDerivIter]
-    exact (iteratedFDeriv_succ_apply_left (fun _ : Fin (k + 1) ↦ h)).symm
-  rw [heq] at key
-  exact key
+  assumption
 
 /-- `d/dt D^k f(x₀ + t h)[h, …, h] = D^{k+1} f(x₀ + t h)[h, …, h]` for `f` smooth near
 `x₀ + t h`. -/
@@ -80,7 +74,7 @@ theorem iteratedDerivWithin_comp_line_eq {f : E → F} {Ω : Set E} (hΩ : IsOpe
     ∀ t ∈ Icc (0 : ℝ) 1,
       iteratedDerivWithin k (fun s ↦ f (x₀ + s • h)) (Icc 0 1) t = lineDerivIter f x₀ h k t := by
   induction k with
-  | zero => intro t _; simp [iteratedDerivWithin_zero]
+  | zero => simp [iteratedDerivWithin_zero]
   | succ k ih =>
     intro t ht
     rw [iteratedDerivWithin_succ, derivWithin_congr ih (ih t ht)]

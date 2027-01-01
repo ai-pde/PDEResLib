@@ -63,7 +63,6 @@ theorem eLpNorm_le_add_of_norm_le {α G H₁ H₂ : Type*}
     (hu : AEStronglyMeasurable u ν) (hv : AEStronglyMeasurable v ν) (hw : AEStronglyMeasurable w ν)
     {p : ℝ≥0∞} (hp1 : 1 ≤ p) (h : ∀ x, ‖u x‖ ≤ ‖v x‖ + ‖w x‖) :
     eLpNorm u p ν ≤ eLpNorm v p ν + eLpNorm w p ν := by
-  have hb : AEStronglyMeasurable (fun x ↦ ‖v x‖ + ‖w x‖) ν := hv.norm.add hw.norm
   calc eLpNorm u p ν ≤ eLpNorm (fun x ↦ ‖v x‖ + ‖w x‖) p ν := by
         refine eLpNorm_mono_eNorm_ae hu (Eventually.of_forall fun x ↦ ?_)
         rw [← ofReal_norm, ← ofReal_norm,
@@ -327,8 +326,7 @@ theorem tendsto_eLpNorm_restrict_ball [Nontrivial E] {G : Type*} [NormedAddCommG
     (tendsto_setLIntegral_zero hlin hmeas)
   rw [ENNReal.zero_rpow_of_pos (by positivity)] at h2
   refine h2.congr fun r ↦ ?_
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt (hum.mono_measure Measure.restrict_le_self)]
-  rfl
+  simp [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt (hum.mono_measure Measure.restrict_le_self)]
 
 /-- **The Hölder modulus is `o(‖h‖^α)`**, `α = 1 - n/p`: for `f ∈ W^{1,p}(E; F)`, `n < p < ∞`,
 `1 ≤ p`, and every continuous representative `g` of `f`,
@@ -363,8 +361,7 @@ theorem MemWkp.tendsto_sub_div_rpow (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (
     refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
     · have h0 : Tendsto (fun h : E ↦ 2 * ‖h‖) (𝓝 0) (𝓝 (2 * ‖(0 : E)‖)) :=
         (continuous_const.mul continuous_norm).tendsto 0
-      rw [norm_zero, mul_zero] at h0
-      exact h0.mono_left nhdsWithin_le_nhds
+      simpa using h0.mono_left nhdsWithin_le_nhds
     · filter_upwards [self_mem_nhdsWithin] with h (hh : h ≠ 0)
       exact mul_pos two_pos (norm_pos_iff.2 hh)
   have hlim : Tendsto (fun h : E ↦ (K * L (2 * ‖h‖)).toReal) (𝓝[≠] 0) (𝓝 0) := by
@@ -387,7 +384,7 @@ theorem MemWkp.tendsto_sub_div_rpow (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (
   have h2 : ‖g (x + h) - g x‖ₑ ≤ ENNReal.ofReal (‖h‖ ^ α) * (K * L (2 * ‖h‖)) := by
     refine h1.trans ?_
     calc _ = ENNReal.ofReal (‖h‖ ^ α) * (K * eLpNorm (weakFDeriv μ ⊤ f) p
-          (μ.restrict (ball (midpoint ℝ (x + h) x) ‖h‖))) := by simp only [K, α]; ring
+          (μ.restrict (ball (midpoint ℝ (x + h) x) ‖h‖))) := by ring
       _ ≤ _ := by
           gcongr
           exact eLpNorm_mono_measure _ (Measure.restrict_mono hsub le_rfl)
@@ -409,8 +406,7 @@ theorem MemWkp.tendsto_secondDiff_div_rpow (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 �
   have hneg : Tendsto (fun h : E ↦ -h) (𝓝[≠] 0) (𝓝[≠] 0) := by
     refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
     · have := (continuous_neg (G := E)).tendsto 0
-      rw [neg_zero] at this
-      exact this.mono_left nhdsWithin_le_nhds
+      simpa using this.mono_left nhdsWithin_le_nhds
     · filter_upwards [self_mem_nhdsWithin] with h (hh : h ≠ 0)
       exact neg_ne_zero.2 hh
   have h2 := h1.comp hneg

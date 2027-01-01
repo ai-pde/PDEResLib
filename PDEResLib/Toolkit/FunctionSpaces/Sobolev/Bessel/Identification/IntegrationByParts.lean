@@ -80,19 +80,13 @@ private theorem hasWeakFDeriv_of_forall_contDiff {μ : Measure ℝ} {f f' : ℝ 
   have hl : HasWeakLineDeriv μ ⊤ f 1 f' := by
     refine hasWeakLineDeriv_iff.2 ⟨hf.locallyIntegrableOn _, hf'.locallyIntegrableOn _,
       fun φ hφ hc _ ↦ ?_⟩
-    simp only [Opens.coe_top, Measure.restrict_univ, smul_eq_mul, fderiv_eq_smul_deriv,
-      one_mul]
-    have h1 := h φ hφ hc
-    simp only [mul_comm (f _), mul_comm (f' _)] at h1
-    exact h1
+    simpa [mul_comm (f _), mul_comm (f' _)] using h φ hφ hc
   refine ⟨(StrongDual.smulRightL ℝ ℝ ℝ
     (ContinuousLinearMap.id ℝ ℝ)).locallyIntegrableOn_comp (hf'.locallyIntegrableOn _),
     fun w ↦ ?_⟩
   have := hl.smul_direction w
   simp only [smul_eq_mul, mul_one] at this
-  convert this using 1
-  funext x
-  simp [smul_eq_mul]
+  assumption
 
 /-- **Integration by parts on the line**, elementary form: if `u, u' ∈ Lᵖ(ℝ)` and
 `v, v' ∈ L^q(ℝ)`, `1/p + 1/q = 1`, satisfy `∫ u φ' = -∫ u' φ` and `∫ v φ' = -∫ v' φ` for every
@@ -123,8 +117,6 @@ theorem integral_mul_eq_neg_of_forall_contDiff [p.HolderConjugate q] {u u' v v' 
   calc ∫ x, u x * v' x = ∫ x, u x • weakFDeriv volume ⊤ v x 1 :=
         integral_congr_ae (ev.mono fun x hx ↦ by simp [hx])
     _ = -∫ x, weakFDeriv volume ⊤ u x 1 • v x := h
-    _ = -∫ x, u' x * v x := by
-        congr 1
-        exact integral_congr_ae (eu.mono fun x hx ↦ by simp [hx])
+    _ = -∫ x, u' x * v x := by simpa using integral_congr_ae (eu.mono fun x hx ↦ by simp [hx])
 
 end PDEResLib

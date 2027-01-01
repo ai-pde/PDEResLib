@@ -31,11 +31,9 @@ theorem measurable_zspan_fract {ι : Type*} [Fintype ι] (b : Module.Basis ι �
     Measurable (ZSpan.fract b) := by
   have : FiniteDimensional ℝ E := b.finiteDimensional_of_finite
   have hb (i : ι) : Measurable fun x ↦ b.repr x i := by
-    have : Continuous (b.coord i) := (b.coord i).continuous_of_finiteDimensional
-    exact this.measurable
+    exact ((b.coord i).continuous_of_finiteDimensional).measurable
   have h (x : E) : ZSpan.fract b x = x - ∑ i, (⌊b.repr x i⌋ : ℝ) • b i := by
     rw [ZSpan.fract_apply]
-    congr 1
     simp [ZSpan.floor, Int.cast_smul_eq_zsmul]
   rw [funext h]
   fun_prop
@@ -55,19 +53,15 @@ theorem exists_periodic_set_measureReal_inter_eq [Nontrivial E] {ι : Type*} [Fi
     rw [hc, one_div, Real.rpow_inv_natCast_pow h0.le hd]
   have hAY : c • Y ⊆ Y := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [ZSpan.mem_fundamentalDomain] at hy ⊢
     intro i
-    simp only [map_smul, smul_apply, smul_eq_mul]
-    exact ⟨mul_nonneg hc0.le (hy i).1, by nlinarith [(hy i).1, (hy i).2]⟩
+    simpa using ⟨mul_nonneg hc0.le (hy i).1, by nlinarith [(hy i).1, (hy i).2]⟩
   refine ⟨ZSpan.fract b ⁻¹' (c • Y), measurable_zspan_fract b
     ((ZSpan.fundamentalDomain_measurableSet b).const_smul₀ c), fun i x ↦ ?_, ?_⟩
   · rw [mem_preimage, ZSpan.fract_zSpan_add b x (Submodule.subset_span ⟨i, rfl⟩), mem_preimage]
   · have hPY : ZSpan.fract b ⁻¹' (c • Y) ∩ Y = c • Y := by
       ext x
-      refine ⟨fun hx ↦ ?_, fun hx ↦ ⟨?_, hAY hx⟩⟩
-      · have h := hx.1
-        rwa [mem_preimage, ZSpan.fract_eq_self.2 hx.2] at h
-      · rwa [mem_preimage, ZSpan.fract_eq_self.2 (hAY hx)]
+      exact ⟨fun hx ↦ by simpa [mem_preimage, ZSpan.fract_eq_self.2 hx.2] using hx.1, fun hx ↦
+        ⟨by rwa [mem_preimage, ZSpan.fract_eq_self.2 (hAY hx)], hAY hx⟩⟩
     rw [hPY, Measure.real, Measure.addHaar_smul, hcn, abs_of_pos h0, ENNReal.toReal_mul,
       ENNReal.toReal_ofReal h0.le, Measure.real]
 
@@ -115,8 +109,7 @@ theorem tendsto_integral_piecewise {α F : Type*} [MeasurableSpace α] {ν : Mea
     rw [integral_add (e1 ▸ (hφ.smul_const _).indicator (hP n)) (hφ.smul_const _), e1,
       integral_indicator (hP n), integral_smul_const, integral_smul_const]
   simp only [e]
-  have := (h.smul_const (a - b)).add_const ((∫ x, φ x ∂ν) • b)
-  convert this using 2
+  convert ((h.smul_const (a - b)).add_const ((∫ x, φ x ∂ν) • b)) using 2
   module
 
 end PDEResLib

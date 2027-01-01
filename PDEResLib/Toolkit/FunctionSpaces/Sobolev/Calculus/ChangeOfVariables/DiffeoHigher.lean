@@ -79,9 +79,7 @@ theorem taylorComp_sub (q q' : FormalMultilinearSeries ℝ E' F)
     (p : FormalMultilinearSeries ℝ E E') (n : ℕ) :
     q.taylorComp p n - q'.taylorComp p n = (q - q').taylorComp p n := by
   simp only [FormalMultilinearSeries.taylorComp, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun c _ ↦ ?_
-  ext v
-  simp [FormalMultilinearSeries.compAlongOrderedFinpartition]
+  rfl
 
 /-- **Bound for the Taylor composition**: if `‖p m‖ ≤ M` for `1 ≤ m ≤ n`, then
 `‖(q.taylorComp p) n‖ ≤ max M 1 ^ n Σ_c ‖q |c|‖`, the sum over ordered partitions `c` of `n`. -/
@@ -146,11 +144,6 @@ theorem aestronglyMeasurable_compTaylorFamily [OpensMeasurableSpace E] [FiniteDi
     (hD : ∀ i ≤ j, AEStronglyMeasurable (fun x ↦ D i (Φ x)) (ν.restrict s))
     (hΦ : ∀ m, 1 ≤ m → m ≤ j → ContinuousOn (iteratedFDeriv ℝ m Φ) s) :
     AEStronglyMeasurable (compTaylorFamily D Φ j) (ν.restrict s) := by
-  have e : compTaylorFamily D Φ j = fun x ↦ ∑ c : OrderedFinpartition j,
-      c.compAlongOrderedFinpartitionL ℝ E E' F (D c.length (Φ x))
-        (fun i ↦ iteratedFDeriv ℝ (c.partSize i) Φ x) :=
-    funext fun x ↦ compTaylorFamily_eq_sum j x
-  rw [e]
   refine Finset.aestronglyMeasurable_fun_sum _ fun c _ ↦ ?_
   exact (c.compAlongOrderedFinpartitionL ℝ E E' F).continuous_uncurry_of_multilinear
     |>.comp_aestronglyMeasurable ((hD _ c.length_le).prodMk ((continuousOn_pi.2 fun i ↦
@@ -268,13 +261,11 @@ private theorem tendsto_lintegral_iteratedFDeriv_comp_sub {k : ℕ} {u : E' → 
   have hDl : ∀ l ≤ k, LocallyIntegrableOn (D l) V μ' := fun l hl ↦ h.locallyIntegrableOn_le hk hl
   obtain ⟨B, hB⟩ := exists_bound_iteratedFDeriv hi hΦ hK hKU
   set A : ℝ := max B 1 ^ i
-  have hlim := ENNReal.Tendsto.const_mul (tendsto_finsetSum (Finset.univ :
-    Finset (OrderedFinpartition i)) fun c _ ↦ tendsto_lintegral_normed_convolution_comp_sub
-      (hDl c.length (c.length_le.trans hi)) hK hcK hKV hC hdK)
-    (Or.inr (ENNReal.ofReal_ne_top (r := A)))
-  simp only [Finset.sum_const_zero, mul_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (Eventually.of_forall fun _ ↦ zero_le) ?_
+  have hlim := tendsto_finsetSum (Finset.univ : Finset (OrderedFinpartition i)) fun c _ ↦
+    tendsto_lintegral_normed_convolution_comp_sub (hDl c.length (c.length_le.trans hi)) hK hcK
+      hKV hC hdK
+  rw [Finset.sum_const_zero] at hlim
+  refine tendsto_zero_of_le_const_mul (ENNReal.ofReal_ne_top (r := A)) hlim ?_
   filter_upwards [hev] with n hn
   set b := bumpOfRadius E' (1 / ((n : ℝ) + 1))
   set ρ := b.normed μ'
@@ -309,8 +300,7 @@ theorem HasWeakFTaylorSeriesUpTo.comp_contDiffOn {k : ℕ} {u : E' → F}
     (hdom : ∀ K, IsCompact K → K ⊆ U → ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ (μ.restrict K).map Φ ≤ C • μ') :
     HasWeakFTaylorSeriesUpTo μ U k (u ∘ Φ) (compTaylorFamily D Φ) := by
   refine ⟨fun x ↦ ?_, fun j hj ↦ ?_⟩
-  · rw [compTaylorFamily_zero, h.zero_eq]
-    simp
+  · simp [compTaylorFamily_zero, h.zero_eq]
   have hk : 0 < k := by omega
   have hDl : ∀ l ≤ k, LocallyIntegrableOn (D l) V μ' := fun l hl ↦ h.locallyIntegrableOn_le hk hl
   have hc : ContinuousOn Φ U := hΦ.continuousOn

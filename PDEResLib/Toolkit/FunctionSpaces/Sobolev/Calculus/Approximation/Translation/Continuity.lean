@@ -44,13 +44,11 @@ theorem MemWkp.weakIteratedFDeriv_comp_add_right_ae_eq [μ.IsAddLeftInvariant]
         (fun x ↦ f (x + a)) =ᵐ[μ.restrict (Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω)]
       fun x ↦ weakIteratedFDeriv μ Ω j f (x + a) := by
   have hμ : μ.map (Homeomorph.addRight a) = (1 : ℝ≥0) • μ := by
-    rw [one_smul]
-    exact map_add_right_eq_self μ a
+    simpa using map_add_right_eq_self μ a
   have h := hf.hasWeakFTaylorSeriesUpTo.comp_homeomorph_of_map_eq (Homeomorph.addRight a) hμ
     (fun x ↦ (hasFDerivAt_id x).add_const a) (contDiff_id.add contDiff_const)
   refine (h.weakIteratedFDeriv_ae_eq hj).trans (ae_of_all _ fun x ↦ ?_)
-  ext m
-  simp
+  rfl
 
 /-- **Continuity of translations in `W^{k,p}(E; F)`**: for `f ∈ W^{k,p}(E; F)`, `1 ≤ p < ∞` and
 `j ≤ k`, `‖D^j (f (· + a)) - D^j f‖_{Lᵖ(E)} → 0` as `a → 0`. -/

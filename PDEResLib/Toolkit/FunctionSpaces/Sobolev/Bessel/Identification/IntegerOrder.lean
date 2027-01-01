@@ -183,8 +183,7 @@ theorem HasWeakFTaylorSeriesUpTo.fourier_apply_ae_eq (hD : HasWeakFTaylorSeriesU
   | 0, _, m => by
     have h0 : (memLp_apply_const (hDp 0 (Nat.zero_le k)) m).toLp _ = hf.toLp f :=
       MemLp.toLp_congr _ _ (ae_of_all _ fun x ↦ by simp [hD.1 x])
-    simp only [h0, Finset.univ_eq_empty, Finset.prod_empty, one_smul]
-    rfl
+    simp [h0, Finset.univ_eq_empty, Finset.prod_empty, one_smul]
   | j + 1, hj, m => by
     have h1 := (hasWeakLineDeriv_iff_fourier (memLp_apply_const (hDp j (by omega)) (Fin.tail m))
       (memLp_apply_const (hDp (j + 1) hj) m)).1 (hD.hasWeakLineDeriv_apply_tail (by omega) m)
@@ -205,16 +204,12 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 /-- The squared norm of `(2 * π * Complex.I * t : ℂ)` equals `(2 * π * t) ^ 2`. -/
 private theorem norm_fourierSymbol_sq (t : ℝ) :
     ‖(2 * π * Complex.I * t : ℂ)‖ ^ 2 = (2 * π * t) ^ 2 := by
-  rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Complex.norm_real,
-    Complex.norm_two, Real.norm_of_nonneg Real.pi_pos.le, mul_one, Real.norm_eq_abs, mul_pow,
-    sq_abs]
-  ring
+  simp [mul_pow]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℂ F]
   [CompleteSpace F] in
-/-- `‖∏ i, (2 * π * Complex.I * ⟪ξ, m i⟫ : ℂ)‖ₑ ^ 2` equals the nonnegative extended-real value of
-`(∏ i, (2 * π * ⟪ξ, m i⟫) ^ 2)`. -/
-private theorem enorm_prod_fourierSymbol_sq {j : ℕ} (ξ : E) (m : Fin j → E) :
+/-- `|∏ᵢ 2πi⟪ξ, mᵢ⟫|² = ∏ᵢ (2π⟪ξ, mᵢ⟫)²`. -/
+theorem enorm_prod_fourierSymbol_sq {j : ℕ} (ξ : E) (m : Fin j → E) :
     ‖∏ i, (2 * π * Complex.I * ⟪ξ, m i⟫ : ℂ)‖ₑ ^ 2 =
       ENNReal.ofReal (∏ i, (2 * π * ⟪ξ, m i⟫) ^ 2) := by
   rw [enorm_sq_eq_ofReal_norm_sq, norm_prod, ← Finset.prod_pow]
@@ -232,7 +227,7 @@ theorem sum_inner_sq {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E) (
 
 omit [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℂ F] [CompleteSpace F] in
 /-- `Σ_s ∏ᵢ (2π⟪ξ, b_{sᵢ}⟫)² = (2π‖ξ‖)^{2j}` for an orthonormal basis `b`. -/
-private theorem sum_prod_inner_sq (ξ : E) (j : ℕ) :
+theorem sum_prod_inner_sq (ξ : E) (j : ℕ) :
     ∑ s : Fin j → Fin (Module.finrank ℝ E),
       ∏ i, (2 * π * ⟪ξ, stdOrthonormalBasis ℝ E (s i)⟫) ^ 2 = (2 * π * ‖ξ‖) ^ (2 * j) := by
   rw [← Fintype.prod_sum (fun (_ : Fin j) (l : Fin (Module.finrank ℝ E)) ↦
@@ -427,8 +422,7 @@ private theorem fourier_basisDeriv {j : ℕ} {s : Fin j → ι}
     (h : MemLp (fun ξ ↦ basisSymbol s ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ) 2) :
     ⇑(𝓕 (basisDeriv u s) : Lp F 2 (volume : Measure E)) =ᵐ[volume]
       fun ξ ↦ basisSymbol s ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ := by
-  rw [basisDeriv, dite_eq_left h, fourier_fourierInv_eq]
-  exact h.coeFn_toLp
+  simpa [basisDeriv, dite_eq_left h, fourier_fourierInv_eq] using h.coeFn_toLp
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The norm of `basisSymbol s ξ` is bounded above by `(2 * π * ‖ξ‖) ^ j`. -/
@@ -463,13 +457,12 @@ private theorem memLp_basisSymbol_smul {k j : ℕ} (hjk : j ≤ k)
   have hpos : (0 : ℝ) < 1 + ‖ξ‖ ^ 2 := by positivity
   have h1 : ‖ξ‖ ^ j ≤ (1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) / 2) := by
     calc ‖ξ‖ ^ j = ‖ξ‖ ^ (((2 : ℕ) : ℝ) * ((j : ℝ) / 2)) := by
-          rw [← Real.rpow_natCast]; congr 1; push_cast; ring
+          rw [← Real.rpow_natCast]; congr 1; ring
       _ = (‖ξ‖ ^ 2) ^ ((j : ℝ) / 2) := Real.rpow_natCast_mul (norm_nonneg _) 2 _
       _ ≤ (1 + ‖ξ‖ ^ 2) ^ ((j : ℝ) / 2) := by gcongr; linarith
       _ ≤ (1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) / 2) := by
           refine Real.rpow_le_rpow_of_exponent_le (by nlinarith [sq_nonneg ‖ξ‖]) ?_
-          have : (j : ℝ) ≤ k := by exact_mod_cast hjk
-          linarith
+          gcongr
   rw [norm_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg (Real.rpow_nonneg hpos.le _),
     ← mul_assoc]
   gcongr
@@ -515,7 +508,6 @@ private theorem hasWeakFDeriv_linearIsometryEquiv_comp [CompleteSpace G₁] {κ 
     (b : Module.Basis κ ℝ E') (hg : MemLp g 2 μ) (hh : MemLp h 2 μ)
     (H : ∀ l, HasWeakLineDeriv μ ⊤ g (b l) (fun x ↦ L (h x) (b l))) :
     HasWeakFDeriv μ ⊤ g (fun x ↦ L (h x)) := by
-  have := Fintype.ofFinite κ
   exact (hasWeakFDeriv_iff_basis b).2 ⟨(hg.locallyIntegrable one_le_two).locallyIntegrableOn _,
       ((L.toLinearIsometry.toContinuousLinearMap.comp_memLp' hh).locallyIntegrable
         one_le_two).locallyIntegrableOn _, H⟩
@@ -608,8 +600,7 @@ theorem memWkp_of_memLp_fourier {k : ℕ}
     simp
   rw [← hu]
   refine ⟨assembledDeriv u, hD0, fun j _ ↦ ?_, fun j hj ↦ hasWeakFDeriv_assembledDeriv u hj hv⟩
-  rw [restrict_top_eq]
-  exact memLp_assembledDeriv u j
+  simpa using memLp_assembledDeriv u j
 
 end Construction
 
@@ -783,10 +774,7 @@ private def equivₗ : WkpSpace (volume : Measure E) ⊤ 2 k F ≃ₗ[ℝ] Besse
       BesselPotentialSpace.toDistribution_ofMemSobolev,
       BesselPotentialSpace.toDistribution_ofMemSobolev, map_add, coe_lp_add]
   map_smul' c u := BesselPotentialSpace.ext <| by
-    have h2 : (c • toL2ₗ u : Lp F 2 (volume : Measure E)) = (c : ℂ) • toL2ₗ u := by
-      refine Lp.ext ?_
-      filter_upwards [Lp.coeFn_smul c (toL2ₗ u), Lp.coeFn_smul (c : ℂ) (toL2ₗ u)] with x h1 h2
-      rw [h1, h2, Pi.smul_apply, Pi.smul_apply, Complex.coe_smul]
+    have h2 : (c • toL2ₗ u : Lp F 2 (volume : Measure E)) = (c : ℂ) • toL2ₗ u := rfl
     rw [RingHom.id_apply, ← Complex.coe_smul, BesselPotentialSpace.toDistribution_smul,
       BesselPotentialSpace.toDistribution_ofMemSobolev,
       BesselPotentialSpace.toDistribution_ofMemSobolev, map_smul, h2, coe_lp_smul]

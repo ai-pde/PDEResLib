@@ -196,7 +196,6 @@ theorem eq_along_flow_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ 
   obtain ⟨W, hWo, hp₀W, hvC1, hvPDE⟩ := hv
   have hW := hWo.mem_nhds hp₀W
   have hΦ₀ : Φ (s₀, 0) = (γ s₀, h s₀) := hΦ.init.self_of_nhds
-  have hv₀ : v (γ s₀) = h s₀ := hvd.self_of_nhds
   -- a Lipschitz constant for the characteristic field and a bound for the derivative of `v`
   obtain ⟨L, T, hT, hLip⟩ := hF.exists_lipschitzOnWith
   have hfd := (hvC1.continuousOn_fderiv_of_isOpen hWo le_rfl).continuousAt hW
@@ -204,7 +203,7 @@ theorem eq_along_flow_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ 
     ⟨_, by positivity, (hfd.norm.eventually_lt_const (lt_add_one _)).mono fun p hp ↦ hp.le⟩
   have hΦc : Tendsto Φ (𝓝 (s₀, 0)) (𝓝 (γ s₀, h s₀)) := hΦ₀ ▸ hΦ.contDiffAt.continuousAt
   have hvc : Tendsto (fun p ↦ (p, v p)) (𝓝 (γ s₀)) (𝓝 (γ s₀, h s₀)) :=
-    tendsto_id.prodMk_nhds (hv₀ ▸ hvC1.continuousOn.continuousAt hW)
+    tendsto_id.prodMk_nhds (hvd.self_of_nhds ▸ hvC1.continuousOn.continuousAt hW)
   obtain ⟨ε, hε, hgood⟩ := Metric.eventually_nhds_iff.1 (hΦ.ode.and ((hΦc.eventually_mem hT).and
     ((hΦc.fst_nhds.eventually ((hWo.eventually_mem hp₀W).and
       (hM.and (hvc.eventually_mem hT)))).and
@@ -212,8 +211,7 @@ theorem eq_along_flow_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ 
   refine Metric.eventually_nhds_iff.2 ⟨ε, hε, fun ⟨s, t⟩ hq ↦ ?_⟩
   rw [Prod.dist_eq, max_lt_iff, Real.dist_eq (x := t), sub_zero] at hq
   have hgood' {t : ℝ} (ht : |t| < ε) := hgood (y := (s, t)) (by
-    rw [Prod.dist_eq, Real.dist_eq (x := t), sub_zero]
-    exact max_lt hq.1 ht)
+    simpa [Prod.dist_eq, Real.dist_eq (x := t), sub_zero] using max_lt hq.1 ht)
   -- Grönwall along the characteristic, for `f = z - v ∘ (x, y)`
   have hderiv {t : ℝ} (ht : |t| < ε) : HasDerivAt (fun t ↦ (Φ (s, t)).2 - v (Φ (s, t)).1)
       ((E.charField (Φ (s, t))).2 - fderiv ℝ v (Φ (s, t)).1 (E.charField (Φ (s, t))).1) t := by
@@ -229,12 +227,8 @@ theorem eq_along_flow_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ 
     set P := (Φ (s, t)).1
     set X := E.charField (Φ (s, t)) - E.charField (P, v P)
     have hX : ‖X‖ ≤ L * ‖(Φ (s, t)).2 - v P‖ := by
-      refine (hLip.norm_sub_le hT1 hT2).trans_eq ?_
-      simp [Prod.norm_def, P]
-    calc _ = ‖X.2 - fderiv ℝ v P X.1‖ := by
-          simp only [X, Prod.fst_sub, Prod.snd_sub, map_sub, hpde]
-          congr 1
-          ring
+      exact (hLip.norm_sub_le hT1 hT2).trans_eq (by simp [Prod.norm_def, P])
+    calc _ = ‖X.2 - fderiv ℝ v P X.1‖ := by simp [X, Prod.fst_sub, Prod.snd_sub, map_sub, hpde]
       _ ≤ ‖X‖ + M * ‖X‖ := (norm_sub_le _ _).trans (add_le_add (norm_snd_le X)
           ((fderiv ℝ v P).le_of_opNorm_le_of_le hMv (norm_fst_le X)))
       _ ≤ _ := by linarith [mul_le_mul_of_nonneg_left hX (by positivity : 0 ≤ 1 + M)]
@@ -298,12 +292,8 @@ theorem hasC1CharacteristicFlows_of_hasC1LocalFlow
   obtain ⟨α, hα, hinit, hode⟩ := hflow (γ s₀, h s₀)
   have hm : ContDiffAt ℝ 1 (fun q : ℝ × ℝ ↦ ((γ q.1, h q.1), q.2)) (s₀, 0) :=
     (((hγ.comp contDiff_fst).prodMk (hh.comp contDiff_fst)).prodMk contDiff_snd).contDiffAt
-  refine ⟨fun q ↦ α ((γ q.1, h q.1), q.2), ?_, ?_, ?_⟩
-  · exact hα.comp (s₀, 0) hm
-  · have hc : ContinuousAt (fun s ↦ (γ s, h s)) s₀ :=
-      (hγ.continuous.prodMk hh.continuous).continuousAt
-    exact hc.eventually hinit
-  · exact hm.continuousAt.eventually hode
+  refine ⟨fun q ↦ α ((γ q.1, h q.1), q.2), hα.comp (s₀, 0) hm, ?_, hm.continuousAt.eventually hode⟩
+  exact ((hγ.continuous.prodMk hh.continuous).continuousAt).eventually hinit
 
 /-- **Local Cauchy theorem for first-order quasilinear equations**, modulo `C¹` dependence of the
 characteristic ODE on initial data (`HasC1LocalFlow E.charField x₀` for every `x₀`). -/

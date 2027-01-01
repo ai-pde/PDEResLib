@@ -41,7 +41,6 @@ theorem exists_norm_le_mul_add_mul_norm_comp {i : X →L[ℝ] Y} (hi : IsCompact
   refine ⟨max C 0, le_max_right _ _, fun u ↦ ?_⟩
   rcases eq_or_ne u 0 with rfl | hu
   · simp
-  have hu0 : 0 < ‖u‖ := norm_pos_iff.2 hu
   suffices h : ‖i (‖u‖⁻¹ • u)‖ ≤ ε + max C 0 * ‖j (i (‖u‖⁻¹ • u))‖ by
     simp only [map_smul, norm_smul, norm_inv, norm_norm] at h
     field_simp at h
@@ -49,7 +48,7 @@ theorem exists_norm_le_mul_add_mul_norm_comp {i : X →L[ℝ] Y} (hi : IsCompact
   rcases le_total ‖i (‖u‖⁻¹ • u)‖ ε with h | h
   · exact h.trans (le_add_of_nonneg_right (by positivity))
   · have h1 := (Real.le_norm_self _).trans (hC _ ⟨subset_closure (Set.mem_image_of_mem i
-      (by simp [norm_smul, hu0.ne'])), h⟩)
+      (by simp [norm_smul, (norm_pos_iff.2 hu).ne'])), h⟩)
     rw [div_le_iff₀ (hj0 _ h)] at h1
     nlinarith [le_max_left C 0, hj0 _ h]
 
@@ -77,9 +76,7 @@ theorem exists_norm_equiv_add_norm_comp {i : X →L[ℝ] Y} (hi : IsCompactOpera
   · have h1 := hC u
     have h2 := hA2 u
     -- `‖u‖ ≤ A u + ‖i u‖ ≤ A u + ½‖u‖ + C ‖j (i u)‖`
-    have h3 : ‖u‖ ≤ 2 * A u + 2 * C * ‖j (i u)‖ := by linarith
     have h4 : 0 ≤ ‖j (i u)‖ := norm_nonneg _
-    have h5 := hA0 u
-    nlinarith
+    nlinarith [hA0 u]
 
 end IsCompactOperator

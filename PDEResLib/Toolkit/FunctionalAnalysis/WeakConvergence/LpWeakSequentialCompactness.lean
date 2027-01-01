@@ -50,7 +50,6 @@ theorem abs_integral_mul_le_norm_mul_norm (f : Lp ℝ p μ) (g : Lp ℝ q μ) :
   have h1 : ‖∫ x, f x * g x ∂μ‖ ≤ (∫⁻ x, ENNReal.ofReal ‖f x * g x‖ ∂μ).toReal :=
     norm_integral_le_lintegral_norm _
   simp_rw [ofReal_norm] at h1
-  rw [Real.norm_eq_abs] at h1
   refine h1.trans ?_
   have hm : AEStronglyMeasurable (fun x ↦ f x * g x) μ :=
     (Lp.aestronglyMeasurable f).mul (Lp.aestronglyMeasurable g)
@@ -62,8 +61,7 @@ omit [IsFiniteMeasure μ] in
 /-- The pairing functional `f ↦ ∫ f g` has norm at most `‖g‖_{L^q}`. -/
 theorem norm_pairingCLM_le (g : Lp ℝ q μ) : ‖(pairingCLM g : Lp ℝ p μ →L[ℝ] ℝ)‖ ≤ ‖g‖ :=
   ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg g) fun f ↦ by
-    rw [pairingCLM_apply, Real.norm_eq_abs, mul_comm]
-    exact abs_integral_mul_le_norm_mul_norm f g
+    simpa [pairingCLM_apply, Real.norm_eq_abs, mul_comm] using abs_integral_mul_le_norm_mul_norm f g
 
 /-- **Weak convergence in `L^p` is pairing convergence against `L^q`** (`1 < p < ∞`, `μ` finite):
 `Λ(u_k) → Λ(u)` for every `Λ ∈ (L^p)*` iff `∫ u_k h → ∫ u h` for every `h ∈ L^q`. -/
@@ -73,8 +71,7 @@ theorem weakTendsto_iff_forall_integral (hp1 : 1 < p) (hpt : p ≠ ⊤) (u : ℕ
       ∀ h : Lp ℝ q μ, Tendsto (fun k ↦ ∫ x, u k x * h x ∂μ) atTop (𝓝 (∫ x, ulim x * h x ∂μ)) := by
   constructor
   · intro H h
-    have := H (pairingCLM h)
-    simpa only [pairingCLM_apply] using this
+    simpa only [pairingCLM_apply] using (H (pairingCLM h))
   · intro H Λ
     obtain ⟨g, hg⟩ := exists_Lq_rep (q := q) hpt Λ hp1
     simp only [hg]
@@ -123,17 +120,14 @@ theorem exists_subseq_weakTendsto_fin [MeasurableSpace.CountablyGenerated α] (h
   intro n
   induction n with
   | zero =>
-    intro v M _
-    exact ⟨id, fun i ↦ i.elim0, strictMono_id, fun i ↦ i.elim0⟩
+    exact fun v M _ ↦ ⟨id, fun i ↦ i.elim0, strictMono_id, fun i ↦ i.elim0⟩
   | succ n ih =>
     intro v M hM
     obtain ⟨φ₁, w₁, hφ₁, hw₁⟩ := ih (fun i ↦ v (Fin.castSucc i)) M fun i k ↦ hM _ k
     obtain ⟨φ₂, wl, hφ₂, hwl⟩ := exists_subseq_weakTendsto (q := q) hp1 hpt hq1 hqt
       (fun j ↦ v (Fin.last n) (φ₁ j)) (M := M) fun j ↦ hM _ _
-    refine ⟨φ₁ ∘ φ₂, Fin.snoc w₁ wl, hφ₁.comp hφ₂, fun i ↦ ?_⟩
-    refine Fin.lastCases ?_ (fun i ↦ ?_) i
+    refine ⟨φ₁ ∘ φ₂, Fin.snoc w₁ wl, hφ₁.comp hφ₂, fun i ↦ Fin.lastCases ?_ (fun i ↦ ?_) i⟩
     · simpa [Fin.snoc_last] using hwl
-    · simp only [Fin.snoc_castSucc]
-      exact (hw₁ i).comp_strictMono hφ₂
+    · simpa using (hw₁ i).comp_strictMono hφ₂
 
 end LpDuality

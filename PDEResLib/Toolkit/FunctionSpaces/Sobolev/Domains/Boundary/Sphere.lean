@@ -68,7 +68,7 @@ private theorem trace_fderiv_smul_self [NormedSpace ℝ E] [FiniteDimensional �
   rw [hd.fderiv]
   have : ((φ x • ContinuousLinearMap.id ℝ E + (fderiv ℝ φ x).smulRight (id x) :
       E →L[ℝ] E) : E →ₗ[ℝ] E) = φ x • LinearMap.id + (fderiv ℝ φ x : E →ₗ[ℝ] ℝ).smulRight x := by
-    ext; simp
+    simp
   rw [this, map_add, map_smul, LinearMap.trace_id, LinearMap.trace_smulRight, smul_eq_mul,
     mul_comm]
   rfl
@@ -184,8 +184,7 @@ theorem euclideanHausdorffMeasure_sphere (c : E) {r : ℝ} (hr : 0 < r) :
 theorem euclideanHausdorffMeasure_sphere_lt_top (c : E) {r : ℝ} (hr : 0 < r) :
     (μHE[finrank ℝ E - 1] : Measure E) (sphere c r) < ⊤ := by
   rw [euclideanHausdorffMeasure_sphere c hr]
-  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-    (ENNReal.mul_lt_top (ENNReal.natCast_lt_top _) measure_ball_lt_top)
+  finiteness
 
 /-- The surface measure of a sphere is a finite measure. -/
 theorem isFiniteMeasure_restrict_sphere (c : E) {r : ℝ} (hr : 0 < r) :

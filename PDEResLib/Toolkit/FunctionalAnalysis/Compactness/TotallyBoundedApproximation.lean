@@ -32,7 +32,6 @@ theorem totallyBounded_of_approx {F : Set E}
   rw [Set.mem_iUnion₂] at hv ⊢
   obtain ⟨y, hyt, hvy⟩ := hv
   refine ⟨y, hyt, ?_⟩
-  rw [mem_ball] at hvy ⊢
   calc dist u y ≤ dist u v + dist v y := dist_triangle _ _ _
     _ < ε / 2 + ε / 2 := add_lt_add_of_le_of_lt huv hvy
     _ = ε := by ring

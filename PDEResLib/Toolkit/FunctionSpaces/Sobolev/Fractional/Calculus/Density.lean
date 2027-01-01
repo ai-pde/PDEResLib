@@ -83,7 +83,6 @@ theorem normed_convolution_comp_add_sub (φ : ContDiffBump (0 : E)) {g : E → G
     φ.continuous_normed hg
   simp only [convolution_def]
   rw [← integral_sub (hex (x + h)) (hex x)]
-  refine integral_congr_ae (Eventually.of_forall fun t ↦ ?_)
   simp only [ContinuousLinearMap.lsmul_apply, smul_sub, add_sub_right_comm]
 
 /-- **Mollification converges in the Gagliardo seminorm** on the whole space: for an additive Haar
@@ -120,8 +119,7 @@ theorem exists_eLpNorm_normed_convolution_comp_add_sub_le (φ : ContDiffBump (0 
   · have := eLpNorm_sub_comp_add_le_of_contDiffOn (μ := μ) isOpen_univ
       (hv.of_le (by exact_mod_cast le_top)).contDiffOn (A := univ) (h := h)
       (fun _ _ _ _ ↦ mem_univ _) hp hp'
-    rw [Measure.restrict_univ, mul_comm] at this
-    exact this
+    simpa [Measure.restrict_univ, mul_comm] using this
 
 end Mollification
 
@@ -185,10 +183,8 @@ theorem tendsto_fracDiffENorm_iteratedFDeriv_cutoff_smul_sub {χ : E → ℝ}
   have h0 := tendsto_eLpNorm_iteratedFDeriv_cutoff_smul_sub (μ := μ) hχ hχc hχ1 hg hp' hgp
     (Nat.le_succ k)
   have h1 := tendsto_eLpNorm_iteratedFDeriv_cutoff_smul_sub (μ := μ) hχ hχc hχ1 hg hp' hgp le_rfl
-  have hlim := ENNReal.Tendsto.const_mul (h0.add h1) (Or.inr hC)
-  rw [add_zero, mul_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
-    fun m ↦ (hCle _ ((hd _ (hψ m)).sub (hd _ hg))).trans_eq ?_
+  refine tendsto_zero_of_le_const_mul hC (by simpa using h0.add h1)
+    (.of_forall fun m ↦ (hCle _ ((hd _ (hψ m)).sub (hd _ hg))).trans_eq ?_)
   congr 2
   refine eLpNorm_congr_norm_ae
     (((hd _ (hψ m)).sub (hd _ hg)).continuous_fderiv one_ne_zero).aestronglyMeasurable
@@ -217,10 +213,8 @@ theorem tendsto_cutoff_smul_sub {χ : E → ℝ} {L : ℝ≥0} (hχ : LipschitzW
       Tendsto (fun i ↦ fracDiffENorm μ univ p s (fun x ↦ χ (c i • x) • v x - v x)) l
         (𝓝 0) := by
   wlog hc1 : ∀ i, |c i| ≤ 1 generalizing c
-  · have hc' : Tendsto (fun i ↦ max (-1) (min 1 (c i))) l (𝓝 0) := by
-      have h := (tendsto_const_nhds (x := (-1 : ℝ))).max
-        ((tendsto_const_nhds (x := (1 : ℝ))).min hc)
-      rwa [min_eq_right zero_le_one, max_eq_right (by norm_num)] at h
+  · have hc' : Tendsto (fun i ↦ max (-1) (min 1 (c i))) l (𝓝 0) :=
+      ((by fun_prop : Continuous fun t : ℝ ↦ max (-1) (min 1 t)).tendsto' 0 0 (by simp)).comp hc
     have he : ∀ᶠ i in l, max (-1) (min 1 (c i)) = c i := by
       filter_upwards [hc.eventually (Ioo_mem_nhds neg_one_lt_zero one_pos)] with i hi
       rw [min_eq_right hi.2.le, max_eq_right hi.1.le]
@@ -266,8 +260,7 @@ theorem tendsto_cutoff_smul_sub {χ : E → ℝ} {L : ℝ≥0} (hχ : LipschitzW
     tendsto_eLpNorm_zero_of_dominated hp' (fun i ↦ (hm i).fracDiffQuot p s)
       ((hQ.norm.const_mul (M + 1)).add hK) (fun i ↦ ae_of_all _ fun z ↦ ?_)
       (ae_of_all _ fun z ↦ ?_)⟩
-  · rw [norm_smul]
-    exact mul_le_mul_of_nonneg_right (hψ1 i x) (norm_nonneg _)
+  · simpa [norm_smul] using mul_le_mul_of_nonneg_right (hψ1 i x) (norm_nonneg _)
   · refine (norm_fracDiffQuot_smul_le (ψ i) v z).trans (add_le_add
       (mul_le_mul_of_nonneg_right (hψ1 i z.1) (norm_nonneg _)) (mul_le_mul_of_nonneg_left
         ((rpow_mul_le_fracLipKernel (hψL i _ _) ?_).trans (Real.le_norm_self _)) (norm_nonneg _)))
@@ -368,9 +361,8 @@ theorem MemWsp.exists_testFunction_tendsto (hf : MemWsp μ ⊤ p s f) (hp : 1 �
     (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ))).ne'
   have h0 : Tendsto (fun n : ℕ ↦ ENNReal.ofReal (1 / ((n : ℝ) + 1))) atTop (𝓝 0) := by
     simpa using ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  exact ⟨φ, fun j hj ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0
-    (fun _ ↦ zero_le) fun n ↦ (hφ n).1 j hj, fun hσ ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le
-      tendsto_const_nhds h0 (fun _ ↦ zero_le) fun n ↦ (hφ n).2 hσ⟩
+  exact ⟨φ, fun j hj ↦ tendsto_nhds_bot_mono' h0 fun n ↦ (hφ n).1 j hj,
+    fun hσ ↦ tendsto_nhds_bot_mono' h0 fun n ↦ (hφ n).2 hσ⟩
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- At order `0`, classical and weak derivatives are the values:
@@ -491,14 +483,12 @@ theorem WspSpace.dense_setOf_testFunction (hp : p ≠ ⊤) :
       have h₁ := (memWkp_testFunction (μ := μ) (p := p) (k := k) (φ n)).weakIteratedFDeriv_sub
         u.memWsp.memWkp le_rfl
       have h₂ := weakIteratedFDeriv_testFunction_ae_eq (μ := μ) (φ n) k
-      simp only [Opens.coe_top] at h₁ h₂ ⊢
       refine fracDiffENorm_congr_ae ?_
       filter_upwards [h₁, h₂] with x hx₁ hx₂
       rw [hx₁, Pi.sub_apply, hx₂]
     have hlim : Tendsto (fun n ↦ homogeneousWspENorm μ ⊤ p s
-        ⇑(WspSpace.ofMemWsp (hφ n) - u)) atTop (𝓝 0) := by
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_ (fun _ ↦ zero_le) hb
-      simpa using ENNReal.Tendsto.const_mul (h2 hσ) (Or.inr eNorm_ne_top)
+        ⇑(WspSpace.ofMemWsp (hφ n) - u)) atTop (𝓝 0) :=
+      tendsto_zero_of_le_const_mul eNorm_ne_top (h2 hσ) (.of_forall hb)
     have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hlim
     refine this.congr fun n ↦ ?_
     simp only [comp_apply, ← WspSpace.enorm_fracDiffQuotLp hσ]

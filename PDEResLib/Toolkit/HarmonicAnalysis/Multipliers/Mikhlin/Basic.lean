@@ -66,12 +66,9 @@ theorem _root_.SymbolClassZero.IsSymbolZero.comp_clm {a : V → F} (ha : IsSymbo
     rw [hfun, L.iteratedFDerivWithin_comp_left (ha.contDiffOn.contDiffWithinAt (mem_punctured hw))
       uniqueDiffOn_punctured
       (mem_punctured hw) (by exact_mod_cast hj)]
-    calc ‖w‖ ^ j * ‖L.compContinuousMultilinearMap (iteratedFDerivWithin ℝ j a {0}ᶜ w)‖
-        ≤ ‖w‖ ^ j * (‖L‖ * ‖iteratedFDerivWithin ℝ j a {0}ᶜ w‖) :=
-          mul_le_mul_of_nonneg_left (L.norm_compContinuousMultilinearMap_le _) (by positivity)
-      _ ≤ ‖w‖ ^ j * (1 * ‖iteratedFDerivWithin ℝ j a {0}ᶜ w‖) := by gcongr
-      _ = ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j a {0}ᶜ w‖ := by rw [one_mul]
-      _ ≤ A j := ha.bound j hj w hw
+    refine (mul_le_mul_of_nonneg_left ?_ (by positivity)).trans (ha.bound j hj w hw)
+    exact (L.norm_compContinuousMultilinearMap_le _).trans
+      (mul_le_of_le_one_left (norm_nonneg _) hL)
 
 /-- The real part of an order-zero symbol satisfies the same symbol estimates. -/
 theorem _root_.SymbolClassZero.IsSymbolZero.re {a : V → ℂ} (ha : IsSymbolZero N A a) :
@@ -117,9 +114,8 @@ theorem exists_eLpNorm_fourierInv_mul_fourier_le (hn : 0 < n) {p : ℝ≥0∞} (
       ∀ F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ),
         eLpNorm (𝓕⁻ (fun w ↦ m w * 𝓕 (F : (EuclideanSpace ℝ (Fin n)) → ℂ) w)) p volume ≤
           ENNReal.ofReal C * eLpNorm (F : (EuclideanSpace ℝ (Fin n)) → ℂ) p volume := by
-  have : Nontrivial (EuclideanSpace ℝ (Fin n)) := by
-    refine ⟨⟨EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ), 0, fun h ↦ ?_⟩⟩
-    simpa using congrArg (fun v : EuclideanSpace ℝ (Fin n) ↦ v ⟨0, hn⟩) h
+  have : Nontrivial (EuclideanSpace ℝ (Fin n)) :=
+    nontrivial_of_ne (EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ)) 0 (by simp)
   have hfr : Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) = n := finrank_euclideanSpace_fin
   obtain ⟨η, hη⟩ := CZLaplacianSchwartz.exists_isProfile
   -- uniform symbol constants for the truncations `Ψ_ε m`

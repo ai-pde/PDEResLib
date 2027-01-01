@@ -287,16 +287,13 @@ theorem sliceSchwartz_eq_zero {Φ : 𝓓((⊤ : TopologicalSpace.Opens (ℝ × V
 /-- A family vanishing for `t ≤ 0` has space-time distribution vanishing on `{t < 0}`. -/
 theorem isVanishingOn_spacetime_neg {E : ℝ → 𝓢'(V, ℂ)} (hE : ∀ t, t ≤ 0 → E t = 0) :
     Distribution.IsVanishingOn (spacetime E) {p : ℝ × V | p.1 < 0} := by
-  intro Φ hΦ
-  unfold spacetime
-  refine integral_eq_zero_of_ae (ae_of_all _ fun t ↦ ?_)
+  refine fun Φ hΦ ↦ integral_eq_zero_of_ae (ae_of_all _ fun t ↦ ?_)
   change E t (sliceSchwartz Φ t) = 0
   rcases le_or_gt t 0 with ht | ht
   · rw [hE t ht]; rfl
   · rw [sliceSchwartz_eq_zero (fun x ↦ ?_), map_zero]
     by_contra h
-    have hmem : (t, x) ∈ tsupport Φ := subset_tsupport _ h
-    exact absurd (hΦ hmem) (not_lt.mpr ht.le)
+    exact absurd (hΦ (subset_tsupport _ h : (t, x) ∈ tsupport Φ)) (not_lt.mpr ht.le)
 
 /-- **Causality of the support**: if `E(t) = 0` for `t ≤ 0`, then
 `supp (spacetime E) ⊆ {(t, x) : t ≥ 0}`. -/
@@ -331,21 +328,12 @@ def extendZero (d : ℕ) : EuclideanSpace ℝ (Fin d) →ₗᵢ[ℝ] EuclideanSp
   toFun x := WithLp.toLp 2 (Fin.append (WithLp.ofLp x) (0 : Fin 2 → ℝ))
   map_add' x y := by
     ext j
-    simp only [WithLp.ofLp_add, PiLp.add_apply]
-    refine Fin.addCases (fun i ↦ ?_) (fun i ↦ ?_) j
-    · simp [Fin.append_left]
-    · simp [Fin.append_right]
+    refine Fin.addCases (fun i ↦ ?_) (fun i ↦ ?_) j <;> simp
   map_smul' c x := by
     ext j
-    simp only [WithLp.ofLp_smul, PiLp.smul_apply, RingHom.id_apply, smul_eq_mul]
-    refine Fin.addCases (fun i ↦ ?_) (fun i ↦ ?_) j
-    · simp [Fin.append_left]
-    · simp [Fin.append_right]
+    refine Fin.addCases (fun i ↦ ?_) (fun i ↦ ?_) j <;> simp
   norm_map' x := by
-    rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-    congr 1
-    rw [Fin.sum_univ_add]
-    simp [Fin.append_left, Fin.append_right]
+    simp [EuclideanSpace.norm_eq, Fin.sum_univ_add]
 
 /-- The extension by zero keeps the first `d` coordinates. -/
 @[simp] theorem extendZero_apply_castAdd (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
@@ -438,7 +426,6 @@ theorem integral_fun_norm_euclidean {m : ℕ} (hm : 1 ≤ m) (f : ℝ → ℂ) :
       ((m : ℝ) * (volume : Measure (EuclideanSpace ℝ (Fin m))).real (Metric.ball 0 1)) •
         ∫ r in Set.Ioi (0 : ℝ), r ^ (m - 1) • f r := by
   have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
-  have : Nontrivial (EuclideanSpace ℝ (Fin m)) := inferInstance
   rw [MeasureTheory.integral_fun_norm_addHaar, finrank_euclideanSpace_fin,
     ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
 
@@ -508,8 +495,7 @@ theorem symbol_hasDerivAt_time (d : ℕ) {ρ : ℝ} (hρ : ρ ≠ 0) (t : ℝ) :
   have h1 : HasDerivAt (fun s : ℝ ↦ s * ρ) ρ t := by
     simpa using (hasDerivAt_id t).mul_const ρ
   have h2 := (h1.sin).div_const ρ
-  rw [mul_div_cancel_right₀ _ hρ] at h2
-  exact h2.const_mul ((2 * π) ^ (-(d : ℝ) / 2))
+  simpa [mul_div_cancel_right₀ _ hρ] using h2.const_mul ((2 * π) ^ (-(d : ℝ) / 2))
 
 /-- `−(1/ρ) ∂_ρ [(2π)^{-d/2} cos(tρ)/(2πt)] = (2π)^{-(d+2)/2} sin(tρ)/ρ` for `t ≠ 0`, `ρ ≠ 0`:
 the dimension-raising identity (7) applied to the time derivative of the symbol in dimension `d`

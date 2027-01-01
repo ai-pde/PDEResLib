@@ -60,9 +60,7 @@ theorem omegaLimitSet_subset_of_tendsto {X : Type*} [TopologicalSpace X] [T2Spac
     {γ : ℝ → E} {g : E → X} (hg : Continuous g) {c : X}
     (h : Tendsto (fun t ↦ g (γ t)) atTop (𝓝 c)) : omegaLimitSet γ ⊆ {q | g q = c} := by
   rintro q ⟨τ, hτ, hq⟩
-  have h1 : Tendsto (fun j ↦ g (γ (τ j))) atTop (𝓝 (g q)) := (hg.tendsto q).comp hq
-  have h2 : Tendsto (fun j ↦ g (γ (τ j))) atTop (𝓝 c) := h.comp hτ
-  exact tendsto_nhds_unique h1 h2
+  exact tendsto_nhds_unique ((hg.tendsto q).comp hq) (h.comp hτ)
 
 /-- A limit `γ t → c` belongs to the ω-limit set (take `τ j = j`). -/
 theorem mem_omegaLimitSet_of_tendsto_atTop {γ : ℝ → E} {c : E} (h : Tendsto γ atTop (𝓝 c)) :
@@ -74,8 +72,7 @@ theorem omegaLimitSet_eq_singleton_of_tendsto [T2Space E] {γ : ℝ → E} {c : 
     (h : Tendsto γ atTop (𝓝 c)) : omegaLimitSet γ = {c} := by
   refine Subset.antisymm ?_ (singleton_subset_iff.2 (mem_omegaLimitSet_of_tendsto_atTop h))
   intro q hq
-  have := omegaLimitSet_subset_of_tendsto continuous_id h hq
-  simpa using this
+  simpa using omegaLimitSet_subset_of_tendsto continuous_id h hq
 
 /-- A trajectory that is constant for `t ≥ 0` (an equilibrium) has ω-limit set `{c}`. -/
 theorem omegaLimitSet_eq_singleton_of_eq_const [T2Space E] {γ : ℝ → E} {c : E}
@@ -126,14 +123,10 @@ theorem omegaLimitSet_spiral {γ : ℝ → ℝ × ℝ} {lam : ℝ → ℝ} {ω x
     omegaLimitSet γ = {q | q.1 ^ 2 + q.2 ^ 2 = L ^ 2 * (x₀ ^ 2 + y₀ ^ 2)} := by
   apply Subset.antisymm
   · -- radial convergence: every limit point lies on the circle
-    refine omegaLimitSet_subset_of_tendsto (g := fun q : ℝ × ℝ ↦ q.1 ^ 2 + q.2 ^ 2)
-      (by fun_prop) ?_
-    have : Tendsto (fun t ↦ lam t ^ 2 * (x₀ ^ 2 + y₀ ^ 2)) atTop
-        (𝓝 (L ^ 2 * (x₀ ^ 2 + y₀ ^ 2))) := (hlam.pow 2).mul_const _
-    refine this.congr' ?_
+    refine omegaLimitSet_subset_of_tendsto (g := fun q : ℝ × ℝ ↦ q.1 ^ 2 + q.2 ^ 2) (by fun_prop)
+      (((hlam.pow 2).mul_const _).congr' ?_)
     filter_upwards [eventually_ge_atTop 0] with t ht
     rw [hγ t ht]
-    simp only
     linear_combination (-(lam t ^ 2 * (x₀ ^ 2 + y₀ ^ 2))) * Real.cos_sq_add_sin_sq (ω * t)
   · -- uniform rotation: every point of the circle is a subsequential limit
     intro q hq

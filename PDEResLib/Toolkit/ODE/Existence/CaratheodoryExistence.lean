@@ -115,8 +115,7 @@ lemma continuous_delayedProj (t0 h δ : ℝ) : Continuous (delayedProj t0 h δ) 
 /-- On `ℝ`, `LipschitzWith 1` gives the plain distance bound. -/
 lemma abs_delayedProj_sub_delayedProj (t0 h δ s t : ℝ) :
     |delayedProj t0 h δ s - delayedProj t0 h δ t| ≤ |s - t| := by
-  have := (lipschitzWith_delayedProj t0 h δ).dist_le_mul s t
-  simpa [Real.dist_eq] using this
+  simpa [Real.dist_eq] using ((lipschitzWith_delayedProj t0 h δ).dist_le_mul s t)
 
 /-- If `0 ≤ h`, then `clampI t0 h t` belongs to `Icc (t0 - h) (t0 + h)`. -/
 lemma clampI_mem (hh : 0 ≤ h) (t : ℝ) : clampI t0 h t ∈ Icc (t0 - h) (t0 + h) := by
@@ -141,7 +140,6 @@ lemma abs_clampI_sub_center (hh : 0 ≤ h) (t : ℝ) : |clampI t0 h t - t0| ≤ 
 
 /-- If `0 ≤ δ` and `τ ≤ t0`, then `pull t0 δ τ` equals `min (τ + δ) t0`. -/
 lemma pull_eq_of_le (hδ : 0 ≤ δ) (hτ : τ ≤ t0) : pull t0 δ τ = min (τ + δ) t0 := by
-  unfold pull
   exact max_eq_right (le_min (by linarith) (by linarith))
 
 /-- If `0 ≤ δ` and `t0 ≤ τ`, then `pull t0 δ τ` equals `max (τ - δ) t0`. -/
@@ -200,8 +198,7 @@ lemma delayedProj_mem (hh : 0 ≤ h) (hδ : 0 ≤ δ) (t : ℝ) :
 /-- On the interval itself, the delayed projection moves points by at most `δ`. -/
 lemma abs_delayedProj_sub_self (hδ : 0 ≤ δ) (ht : t ∈ Icc (t0 - h) (t0 + h)) :
     |delayedProj t0 h δ t - t| ≤ δ := by
-  rw [delayedProj, clampI_of_mem ht]
-  exact abs_pull_sub_self hδ t
+  simpa [delayedProj, clampI_of_mem ht] using abs_pull_sub_self hδ t
 
 /-- Points of `uIcc t0 c` lie in `Icc (t0 - h) (t0 + h)` whenever `|c - t0| ≤ h`. -/
 lemma mem_Icc_of_mem_uIcc {c s : ℝ} (hc : |c - t0| ≤ h) (hs : s ∈ uIcc t0 c) :
@@ -251,8 +248,7 @@ private lemma tendsto_snap (s : ℝ) : Tendsto (fun n ↦ snap n s) atTop (𝓝 
   have h0 : Tendsto (fun n : ℕ ↦ snap n s - s) atTop (𝓝 0) := by
     apply squeeze_zero_norm (fun n ↦ abs_snap_sub_le n s)
     exact tendsto_one_div_add_atTop_nhds_zero_nat
-  have := h0.add_const s
-  simpa using this
+  simpa using h0.add_const s
 
 /-- **Carathéodory composition lemma.** If `f t x` is a.e. strongly measurable in `t`
 for each `x` in the closed ball, continuous in `x` on the ball for a.e. `t`, and
@@ -477,19 +473,10 @@ lemma goodFun_delayOp (hδ : 0 ≤ δ) {u : ℝ → E} (hu : GoodFun x0 b u) :
   have hcont : Continuous (delayOp t0 h δ x0 f u) := by
     have hind : Integrable ((Icc (t0 - h) (t0 + h)).indicator fun s ↦ f s (u s)) volume :=
       (integrable_indicator_iff measurableSet_Icc).mpr (S.integrableOn_comp hu)
-    have heq : delayOp t0 h δ x0 f u = fun t ↦
-        x0 + ∫ s in t0..(delayedProj t0 h δ t),
-          (Icc (t0 - h) (t0 + h)).indicator (fun s' ↦ f s' (u s')) s := by
-      funext t
-      unfold delayOp
-      congr 1
-      refine intervalIntegral.integral_congr fun s hs ↦ ?_
-      exact (indicator_of_mem
-        (Set.uIcc_subset_Icc S.t0_mem (S.delayedProj_mem_Icc hδ t) hs)
-        (fun s' ↦ f s' (u s'))).symm
-    rw [heq]
-    exact continuous_const.add
-      ((hind.continuous_primitive t0).comp (continuous_delayedProj t0 h δ))
+    refine (continuous_const.add ((hind.continuous_primitive t0).comp
+      (continuous_delayedProj t0 h δ))).congr fun t ↦ congrArg (x0 + ·) ?_
+    exact intervalIntegral.integral_congr fun s hs ↦ indicator_of_mem
+      (Set.uIcc_subset_Icc S.t0_mem (S.delayedProj_mem_Icc hδ t) hs) _
   refine ⟨hcont, fun t ↦ ?_⟩
   rw [mem_closedBall, dist_eq_norm, delayOp, add_sub_cancel_left]
   calc _ ≤ |prim t0 h m (delayedProj t0 h δ t) - prim t0 h m t0| :=
@@ -506,8 +493,7 @@ lemma goodFun_delayIter (hδ : 0 ≤ δ) (k : ℕ) : GoodFun x0 b (delayIter t0 
   | zero =>
     exact ⟨continuous_const, fun t ↦ mem_closedBall_self S.b_nonneg⟩
   | succ k ih =>
-    rw [delayIter, Function.iterate_succ_apply']
-    exact S.goodFun_delayOp hδ ih
+    simpa [delayIter, Function.iterate_succ_apply'] using S.goodFun_delayOp hδ ih
 
 omit [CompleteSpace E] in
 /-- The bootstrap: successive iterates agree on the region where the delayed
@@ -600,14 +586,12 @@ lemma tonelli_sub (k : ℕ) (t1 t2 : ℝ) :
     tonelli t0 h x0 f k t2 - tonelli t0 h x0 f k t1 =
       ∫ s in (delayedProj t0 h (h / ((k : ℝ) + 1)) t1)..(delayedProj t0 h
         (h / ((k : ℝ) + 1)) t2), f s (tonelli t0 h x0 f k s) := by
-  have hδ : 0 ≤ h / ((k : ℝ) + 1) := (S.delta_pos k).le
   have hint : ∀ t : ℝ, IntervalIntegrable (fun s ↦ f s (tonelli t0 h x0 f k s))
       volume t0 (delayedProj t0 h (h / ((k : ℝ) + 1)) t) :=
     fun t ↦ S.intervalIntegrable_comp (S.goodFun_tonelli k) S.t0_mem
-      (S.delayedProj_mem_Icc hδ t)
+      (S.delayedProj_mem_Icc ((S.delta_pos k).le) t)
   rw [S.tonelli_eq k t1, S.tonelli_eq k t2]
-  have := intervalIntegral.integral_interval_sub_left (hint t2) (hint t1)
-  rw [add_sub_add_left_eq_sub, this]
+  simpa using intervalIntegral.integral_interval_sub_left (hint t2) (hint t1)
 
 omit [CompleteSpace E] in
 /-- The uniform modulus of continuity for all Tonelli approximations. -/
@@ -751,7 +735,6 @@ theorem IsSetup.ae_hasDerivAt (S : IsSetup t0 h b x0 f m) {x : ℝ → E}
     (hxcont : Continuous x) (hxball : ∀ t, x t ∈ closedBall x0 b)
     (hxeq : ∀ t ∈ Icc (t0 - h) (t0 + h), x t = x0 + ∫ s in t0..t, f s (x s)) :
     ∀ᵐ t ∂volume.restrict (Icc (t0 - h) (t0 + h)), HasDerivAt x (f t (x t)) t := by
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hle : t0 - h ≤ t0 + h := by linarith [S.h_pos]
   have hint := S.intervalIntegrable_comp ⟨hxcont, hxball⟩ (left_mem_Icc.2 hle) (right_mem_Icc.2 hle)
   rw [ae_restrict_iff' measurableSet_Icc]
@@ -817,10 +800,8 @@ theorem _root_.IsCaratheodory.exists_eq_add_integral_and_ae_hasDerivAt {a : ℝ}
         exact le_trans (ht x hx) (le_abs_self _)
       small := hsmall }
   obtain ⟨x, hxcont, hxball, hxeq⟩ := S.exists_solution
-  refine ⟨h, hh_pos, hha, x, hxcont, ?_, fun t _ ↦ hxball t, hxeq,
+  exact ⟨h, hh_pos, hha, x, hxcont, by simpa using hxeq t0 S.t0_mem, fun t _ ↦ hxball t, hxeq,
     S.ae_hasDerivAt hxcont hxball hxeq⟩
-  have := hxeq t0 S.t0_mem
-  simpa using this
 
 end
 

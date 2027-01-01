@@ -2,6 +2,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import PDEResLib.Toolkit.MeasureTheory.Integrals.Fatou
 import PDEResLib.Toolkit.Calculus.Convex.Alexandrov
 import PDEResLib.Toolkit.Calculus.Convex.SupConvolution
+import PDEResLib.Toolkit.Calculus.Differentiation.DerivativeInterpolation
 import PDEResLib.Toolkit.Calculus.Integration.ParametricSetIntegral
 import PDEResLib.Toolkit.FunctionSpaces.Holder.SecondDifferences
 
@@ -95,7 +96,6 @@ theorem exists_forall_second_difference_le {g : ℝ → ℝ} (hg : ContinuousOn 
   obtain ⟨s, hs, hmax⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.2 (by norm_num))
     (show ContinuousOn f (Icc (-1) 1) from (hg.sub (by fun_prop)).sub (by fun_prop))
   have h0 : f 0 ≤ f s := hmax ⟨by norm_num, by norm_num⟩
-  have h1 : f 1 < f 0 := by simp only [hf, hβ]; linarith
   have h2 : f (-1) < f 0 := by simp only [hf, hβ]; linarith
   have hs1 : s ≠ 1 := by rintro rfl; linarith
   have hs2 : s ≠ -1 := by rintro rfl; linarith
@@ -117,31 +117,13 @@ theorem hasTaylorTwoAt_of_hasFDerivAt {f : E → ℝ} {f' : E → E →L[ℝ] �
     (hf.and (Asymptotics.isLittleO_iff.1 hf'.isLittleO hc))
   filter_upwards [ball_mem_nhds x hr] with y hy
   have hsub : segment ℝ x y ⊆ ball x r := (convex_ball x r).segment_subset (mem_ball_self hr) hy
-  have hd : ∀ z ∈ segment ℝ x y, HasFDerivWithinAt
-      (fun y ↦ f y - f x - f' x (y - x) - 1 / 2 * Q (y - x) (y - x)) (f' z - f' x - Q (z - x))
-      (segment ℝ x y) z := by
-    intro z hz
-    have h1 : HasFDerivAt (fun y ↦ y - x) (ContinuousLinearMap.id ℝ E) z :=
-      (hasFDerivAt_id z).sub_const x
-    have h2 := (Q.hasFDerivAt.comp z h1).clm_apply h1
-    have h3 := (((h z (hsub hz)).1.sub_const (f x)).sub ((f' x).hasFDerivAt.comp z h1)).sub
-      (h2.const_mul (1 / 2))
-    refine HasFDerivAt.hasFDerivWithinAt (h3.congr_fderiv ?_)
-    ext v
-    simp only [ContinuousLinearMap.comp_id, sub_apply, add_apply, FunLike.coe_smul, Pi.smul_apply,
-      smul_eq_mul, ContinuousLinearMap.flip_apply, Function.comp_apply, hsymm v (z - x)]
-    ring
-  have hb : ∀ z ∈ segment ℝ x y, ‖f' z - f' x - Q (z - x)‖ ≤ c * ‖y - x‖ := by
-    intro z hz
-    refine (h z (hsub hz)).2.trans ?_
+  have h1 := norm_sub_taylor_two_le_of_hasFDerivWithinAt (convex_segment x y) hsymm
+    (fun z hz ↦ (h z (hsub hz)).1.hasFDerivWithinAt) (C := c * ‖y - x‖) (fun z hz ↦ ?_)
+    (left_mem_segment ℝ x y) (right_mem_segment ℝ x y)
+  · simpa [sq, mul_assoc] using h1
+  · refine (h z (hsub hz)).2.trans ?_
     gcongr
     simpa using norm_sub_le_of_mem_segment hz
-  have h1 := (convex_segment x y).norm_image_sub_le_of_norm_hasFDerivWithin_le hd hb
-    (left_mem_segment ℝ x y) (right_mem_segment ℝ x y)
-  simp only [sub_self, map_zero, mul_zero, sub_zero] at h1
-  refine h1.trans_eq ?_
-  rw [norm_pow, norm_norm]
-  ring
 
 /-- If the second differences of `w` in a ball are bounded by `K|h|²`, then the derivative of `w` is
 Lipschitz with the constant `12K` in a smaller ball. -/
@@ -203,7 +185,6 @@ theorem norm_sub_le_of_secondDifference {w : E → ℝ} {p : E → E →L[ℝ] �
     rw [norm_smul, Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ hv0.ne'])
   rw [map_smul, smul_eq_mul, abs_mul, abs_of_pos (by positivity), div_mul_eq_mul_div,
     div_le_iff₀ hv0] at h1
-  rw [Real.norm_eq_abs]
   refine le_of_mul_le_mul_left (h1.trans_eq ?_) hs0
   ring
 
@@ -259,8 +240,7 @@ private theorem exists_average_secondDifference_le (μ : Measure E) [μ.IsAddHaa
   have hr : 0 < r := lt_min hr' hρ
   have hBU : ∀ s ∈ Icc (-1 : ℝ) 1, ∀ y ∈ closedBall 0 r, x + s • e + y ∈ U := fun s hs y hy ↦
     hρU (closedBall_subset_cthickening (mem_image_of_mem _ hs) ρ (by
-      rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left]
-      exact (mem_closedBall_zero_iff.1 hy).trans (min_le_right _ _)))
+      simpa using (mem_closedBall_zero_iff.1 hy).trans (min_le_right _ _)))
   -- averages over the ball of radius `r`
   have hwc : ContinuousOn (fun p : E × ℝ ↦ w (x + p.2 • e + p.1)) (closedBall 0 r ×ˢ Icc (-1) 1) :=
     hw.comp (by fun_prop) fun p hp ↦ hBU _ hp.2 _ hp.1
@@ -343,8 +323,7 @@ theorem le_secondDifference_of_ae_tendsto (μ : Measure E) [μ.IsAddHaarMeasure]
       (x := κ * μ.real (ball (0 : E) r) + M * ‖e‖ ^ 2 * μ.real (ball (0 : E) r))) fun n ↦ by
         rw [integral_add ((htz n).1.2.1.div_const _) (integrable_const _), integral_div,
           setIntegral_const, smul_eq_mul, mul_comm (μ.real _)]
-        gcongr
-        exact (div_le_iff₀ (ht2 n)).2 (htz n).1.2.2
+        simpa using (div_le_iff₀ (ht2 n)).2 (htz n).1.2.2
   have h4 := (integral_mono_ae (integrable_const (c + M * ‖e‖ ^ 2)) hqi
     (hq.mono fun y hy ↦ add_le_add_left hy.1 _)).trans hqle
   rw [setIntegral_const, smul_eq_mul] at h4
@@ -390,15 +369,11 @@ theorem secondDifference_supConvolution_le {K : Set H} (hK : IsCompact K) (hconv
   rw [show x - y + (a - k) = x + a - (y + k) by abel,
     show x - y - (a - k) = x - a - (y - k) by abel] at h5
   have h6 : ‖k‖ ^ 2 ≤ 2 * ‖a‖ ^ 2 + 2 * ‖a - k‖ ^ 2 := by
-    have h7 : ‖k‖ ≤ ‖a‖ + ‖a - k‖ := by
-      have := norm_sub_le a (a - k)
-      rwa [sub_sub_cancel] at this
+    have h7 : ‖k‖ ≤ ‖a‖ + ‖a - k‖ := by simpa using norm_sub_le a (a - k)
     nlinarith [norm_nonneg k, norm_nonneg a, norm_nonneg (a - k), sq_nonneg (‖a‖ - ‖a - k‖)]
   have h7 : C * ‖k‖ ^ 2 ≤ C * (2 * ‖a‖ ^ 2 + 2 * ‖a - k‖ ^ 2) := by gcongr
   have h8 : 2 * C * ‖a - k‖ ^ 2 ≤ ε⁻¹ * ‖a - k‖ ^ 2 := by gcongr
-  have h9 (b : ℝ) : b / (2 * ε) = ε⁻¹ / 2 * b := by
-    rw [div_eq_mul_inv, mul_inv]
-    ring
+  have h9 (b : ℝ) : b / (2 * ε) = ε⁻¹ / 2 * b := by ring
   have h10 : ε⁻¹ / 2 * (‖x + a - (y + k)‖ ^ 2 + ‖x - a - (y - k)‖ ^ 2) =
       ε⁻¹ / 2 * (2 * (‖x - y‖ ^ 2 + ‖a - k‖ ^ 2)) := by rw [h5]
   rw [h9] at h1 h2 h3

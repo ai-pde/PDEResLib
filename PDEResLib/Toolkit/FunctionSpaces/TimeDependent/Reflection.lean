@@ -228,15 +228,13 @@ theorem reflect_sub_reflect_eq_integral [NormedSpace ℝ X] (hab : a < b) {U w :
   have key : ∀ t ∈ Icc (2 * a - b) (2 * b - a), U (reflect a b t) - U a = ∫ τ in a..t, W τ := by
     intro t ht
     rcases lt_or_ge t a with hta | hta
-    · have h2 : 2 * a - t ∈ Icc a b := ⟨by linarith, by linarith [ht.1]⟩
-      rw [reflect_of_lt hta, intervalIntegral.integral_symm, hleft t ⟨ht.1, hta.le⟩, neg_neg,
-        hU a haab _ h2]
+    · rw [reflect_of_lt hta, intervalIntegral.integral_symm, hleft t ⟨ht.1, hta.le⟩, neg_neg,
+        hU a haab _ ⟨by linarith, by linarith [ht.1]⟩]
     rcases le_or_gt t b with htb | htb
     · rw [reflect_of_mem_Icc ⟨hta, htb⟩, hmid t ⟨hta, htb⟩, hU a haab t ⟨hta, htb⟩]
-    · have h2 : 2 * b - t ∈ Icc a b := ⟨by linarith [ht.2], by linarith⟩
-      rw [reflect_of_gt hab.le htb, ← intervalIntegral.integral_add_adjacent_intervals
+    · rw [reflect_of_gt hab.le htb, ← intervalIntegral.integral_add_adjacent_intervals
         (hii a haI b hbI) (hii b hbI t ht), hmid b hbab, hright t ⟨htb.le, ht.2⟩,
-        ← hU a haab b hbab, ← hU (2 * b - t) h2 b hbab]
+        ← hU a haab b hbab, ← hU (2 * b - t) ⟨by linarith [ht.2], by linarith⟩ b hbab]
       abel
   intro s hs t ht
   rw [← intervalIntegral.integral_interval_sub_left (hii a haI t ht) (hii a haI s hs), ← key t ht,

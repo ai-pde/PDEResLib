@@ -61,8 +61,7 @@ theorem inner_fderiv_gradient [CompleteSpace E] (u : E → ℝ) (x a b : E) :
 theorem inner_fderiv_gradient_symm [CompleteSpace E] {u : E → ℝ} {x : E}
     (hu : ContDiffAt ℝ 2 u x) (a b : E) :
     ⟪fderiv ℝ (gradient u) x a, b⟫ = ⟪fderiv ℝ (gradient u) x b, a⟫ := by
-  rw [inner_fderiv_gradient, inner_fderiv_gradient]
-  exact (hu.isSymmSndFDerivAt (by simp)).eq a b
+  simpa [inner_fderiv_gradient, inner_fderiv_gradient] using (hu.isSymmSndFDerivAt (by simp)).eq a b
 
 end Hessian
 
@@ -82,11 +81,7 @@ private theorem trace_fderiv_smul [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   have hd : HasFDerivAt (fun y ↦ f y • G y) (f x • fderiv ℝ G x + (fderiv ℝ f x).smulRight (G x))
       x := hf.hasFDerivAt.smul hG.hasFDerivAt
   rw [hd.fderiv]
-  have : ((f x • fderiv ℝ G x + (fderiv ℝ f x).smulRight (G x) : E →L[ℝ] E) : E →ₗ[ℝ] E) =
-      f x • (fderiv ℝ G x : E →ₗ[ℝ] E) + (fderiv ℝ f x : E →ₗ[ℝ] ℝ).smulRight (G x) := by
-    ext; simp
-  rw [this, map_add, map_smul, LinearMap.trace_smulRight, smul_eq_mul, add_comm]
-  rfl
+  simp [map_add, map_smul, LinearMap.trace_smulRight, smul_eq_mul, add_comm]
 
 /-- The **dilation field** of the Rellich–Pohozaev identity,
 `F(y) = (2 ⟪∇u(y), y⟫ + (n − 2) u(y)) ∇u(y) − ‖∇u(y)‖² y`, `n = dim E`. -/
@@ -144,9 +139,7 @@ theorem trace_fderiv_dilationField_eq_zero {O : Set E} (hO : IsOpen O) {u : E �
       smul_eq_mul, fderiv_inner_apply ℝ hG hid, fderiv_fun_id, ContinuousLinearMap.id_apply, hgr]
   -- the derivative of `B = ‖∇u‖²` in the direction `x`
   have h3 : fderiv ℝ (fun y ↦ ‖gradient u y‖ ^ 2) x x =
-      2 * ⟪gradient u x, fderiv ℝ (gradient u) x x⟫ := by
-    rw [hG.hasFDerivAt.norm_sq.fderiv]
-    simp
+      2 * ⟪gradient u x, fderiv ℝ (gradient u) x x⟫ := by simp [hG.hasFDerivAt.norm_sq.fderiv]
   have hsymm : ⟪fderiv ℝ (gradient u) x (gradient u x), x⟫ =
       ⟪gradient u x, fderiv ℝ (gradient u) x x⟫ := by
     rw [inner_fderiv_gradient_symm hux, real_inner_comm]
@@ -179,14 +172,9 @@ theorem sum_fderiv_dilationField_coord_eq_zero {O : Set E} (hO : IsOpen O) {u : 
   rw [LinearMap.trace_eq_sum_inner _ b] at h
   rw [← h]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  have hfun : (fun y ↦ (2 * ⟪gradient u y, y⟫ + ((finrank ℝ E : ℝ) - 2) * u y) *
-      ⟪gradient u y, b i⟫ - ‖gradient u y‖ ^ 2 * ⟪y, b i⟫) =
-      fun y ↦ ⟪dilationField u y, b i⟫ := funext fun y ↦ (inner_dilationField u y (b i)).symm
-  rw [hfun, fderiv_inner_apply ℝ hF (differentiableAt_const (b i))]
-  simp only [fderiv_fun_const, _root_.zero_apply, inner_zero_right,
-    zero_add]
-  rw [real_inner_comm]
-  rfl
+  simp only [← inner_dilationField]
+  rw [fderiv_inner_apply ℝ hF (differentiableAt_const (b i))]
+  simp [real_inner_comm]
 
 end Pointwise
 
@@ -264,9 +252,8 @@ theorem dilation_identity_ball {U : Set E} (hU : IsOpen U) {u : E → ℝ}
     ((finrank ℝ E : ℝ) - 2) * ∫ x in ball (0 : E) r, ‖gradient u x‖ ^ 2 =
       r * ∫ x in sphere (0 : E) r,
         (‖gradient u x‖ ^ 2 - 2 * ⟪gradient u x, r⁻¹ • x⟫ ^ 2) ∂μHE[finrank ℝ E - 1] := by
-  have hS : sphere (0 : E) r ⊆ U := sphere_subset_closedBall.trans hU'
   have hGc : ContinuousOn (gradient u) (sphere (0 : E) r) :=
-    (contDiffOn_gradient hU hu).continuousOn.mono hS
+    (contDiffOn_gradient hU hu).continuousOn.mono (sphere_subset_closedBall.trans hU')
   have hur : ContinuousOn (fun x ↦ ⟪gradient u x, r⁻¹ • x⟫) (sphere (0 : E) r) :=
     hGc.inner (continuous_const_smul _).continuousOn
   have hi1 : IntegrableOn (fun x ↦ ⟪gradient u x, r⁻¹ • x⟫ ^ 2) (sphere (0 : E) r)

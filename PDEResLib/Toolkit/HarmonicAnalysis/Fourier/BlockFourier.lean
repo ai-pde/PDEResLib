@@ -53,43 +53,29 @@ private theorem fourier_listDeriv_twice (v : P) (f : 𝓢(P, ℂ)) (z : P) :
   linear_combination (4 * (Real.pi : ℂ) ^ 2 * (⟪z, v⟫ : ℂ) ^ 2 * 𝓕 f z) *
     Complex.I_sq
 
-/-- The Fourier transform diagonalizes the first block Laplacian. -/
-theorem fourier_helmholtzFst (f : 𝓢(P, ℂ)) (z : P) :
-    𝓕 (helmholtzFst f) z = (helmholtzWeight (WithLp.ofLp z).1 : ℂ) * 𝓕 f z := by
-  unfold helmholtzFst
+/-- If `⟪z, vᵢ⟫ = ⟪x, eᵢ⟫` for the standard orthonormal basis `eᵢ`, then `1 - ∑ᵢ ∂_{vᵢ}²` is
+multiplication by the Helmholtz weight of `x` on the Fourier side at `z`. -/
+private theorem fourier_sub_sum_listDeriv_twice {v : Fin (Module.finrank ℝ E) → P} {x : E}
+    (f : 𝓢(P, ℂ)) {z : P} (hv : ∀ i, ⟪z, v i⟫ = ⟪x, stdOrthonormalBasis ℝ E i⟫) :
+    𝓕 (f - ∑ i, FourierSchwartz.listDeriv [v i, v i] f) z =
+      (helmholtzWeight x : ℂ) * 𝓕 f z := by
   change (fourierₗ ℂ (𝓢(P, ℂ)) (f - ∑ i, _)) z = _
   rw [map_sub, map_sum, sub_apply, sum_apply]
-  simp only [fourierₗ_apply]
-  simp_rw [fourier_listDeriv_twice]
-  have hi (i : Fin (Module.finrank ℝ E)) :
-      ⟪z, (WithLp.toLp 2 (stdOrthonormalBasis ℝ E i, 0) : P)⟫ =
-        ⟪(WithLp.ofLp z).1, stdOrthonormalBasis ℝ E i⟫ := by simp [WithLp.prod_inner_apply]
-  simp_rw [hi]
-  rw [helmholtzWeight, ← sum_real_inner_sq, Finset.sum_congr rfl
-    (fun i _ ↦ show _ = (-4 * (Real.pi : ℂ) ^ 2 * 𝓕 f z) *
-      (⟪(WithLp.ofLp z).1, stdOrthonormalBasis ℝ E i⟫ : ℂ) ^ 2 by push_cast; ring),
-    ← Finset.mul_sum]
+  simp only [fourierₗ_apply, fourier_listDeriv_twice, hv]
+  rw [helmholtzWeight, ← sum_real_inner_sq, ← Finset.sum_mul]
   push_cast
+  rw [Finset.sum_neg_distrib, ← Finset.mul_sum]
   ring
+
+/-- The Fourier transform diagonalizes the first block Laplacian. -/
+theorem fourier_helmholtzFst (f : 𝓢(P, ℂ)) (z : P) :
+    𝓕 (helmholtzFst f) z = (helmholtzWeight (WithLp.ofLp z).1 : ℂ) * 𝓕 f z :=
+  fourier_sub_sum_listDeriv_twice f fun i ↦ by simp [WithLp.prod_inner_apply]
 
 /-- The Fourier transform diagonalizes the second block Laplacian. -/
 theorem fourier_helmholtzSnd (f : 𝓢(P, ℂ)) (z : P) :
-    𝓕 (helmholtzSnd f) z = (helmholtzWeight (WithLp.ofLp z).2 : ℂ) * 𝓕 f z := by
-  unfold helmholtzSnd
-  change (fourierₗ ℂ (𝓢(P, ℂ)) (f - ∑ i, _)) z = _
-  rw [map_sub, map_sum, sub_apply, sum_apply]
-  simp only [fourierₗ_apply]
-  simp_rw [fourier_listDeriv_twice]
-  have hi (i : Fin (Module.finrank ℝ E)) :
-      ⟪z, (WithLp.toLp 2 (0, stdOrthonormalBasis ℝ E i) : P)⟫ =
-        ⟪(WithLp.ofLp z).2, stdOrthonormalBasis ℝ E i⟫ := by simp [WithLp.prod_inner_apply]
-  simp_rw [hi]
-  rw [helmholtzWeight, ← sum_real_inner_sq, Finset.sum_congr rfl
-    (fun i _ ↦ show _ = (-4 * (Real.pi : ℂ) ^ 2 * 𝓕 f z) *
-      (⟪(WithLp.ofLp z).2, stdOrthonormalBasis ℝ E i⟫ : ℂ) ^ 2 by push_cast; ring),
-    ← Finset.mul_sum]
-  push_cast
-  ring
+    𝓕 (helmholtzSnd f) z = (helmholtzWeight (WithLp.ofLp z).2 : ℂ) * 𝓕 f z :=
+  fourier_sub_sum_listDeriv_twice f fun i ↦ by simp [WithLp.prod_inner_apply]
 
 /-- Plancherel with one quadratic Fourier weight in each variable. -/
 theorem lintegral_enorm_sq_fourier_helmholtz (f : 𝓢(P, ℂ)) :

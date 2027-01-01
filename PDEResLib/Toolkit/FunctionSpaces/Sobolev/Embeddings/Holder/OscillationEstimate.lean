@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Linear
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
@@ -64,14 +65,12 @@ theorem enorm_sub_le_lintegral_fderiv_segment {ψ : E → F} {U : Set E} (hU : I
   have hd : ∀ t ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun t : ℝ ↦ ψ (x + t • (y - x)))
       (fderiv ℝ ψ (x + t • (y - x)) (y - x)) t := by
     intro t ht
-    rw [uIcc_of_le zero_le_one] at ht
     have h1 : DifferentiableAt ℝ ψ (x + t • (y - x)) :=
       (hψ.differentiableOn one_ne_zero).differentiableAt (hU.mem_nhds (hseg t ht))
     have h2 : HasDerivAt (fun u : ℝ ↦ x + u • (y - x)) (y - x) t := by
       simpa using ((hasDerivAt_id t).smul_const (y - x)).const_add x
     exact h1.hasFDerivAt.comp_hasDerivAt t h2
   have hc : ContinuousOn (fun t : ℝ ↦ fderiv ℝ ψ (x + t • (y - x)) (y - x)) (uIcc 0 1) := by
-    rw [uIcc_of_le zero_le_one]
     exact ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).comp
       (continuous_const.add (continuous_id.smul continuous_const)).continuousOn
       fun t ht ↦ hseg t ht).clm_apply continuousOn_const
@@ -143,7 +142,6 @@ theorem lintegral_Ioc_rpow_neg {a : ℝ} (ha : a < 1) :
       ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun t ht ↦
         Real.rpow_nonneg ht.1.le _)),
     ← intervalIntegral.integral_of_le zero_le_one, integral_rpow (Or.inl (by linarith))]
-  congr 1
   rw [Real.one_rpow, Real.zero_rpow (by linarith), sub_zero, neg_add_eq_sub, one_div]
 
 /-- Exponent bookkeeping: for `1 ≤ p` and `n < p`, the exponents `1/p` and `n/p` (computed with
@@ -153,19 +151,10 @@ theorem exponent_bounds_of_lt {n : ℕ} {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hnp : 
   rcases eq_or_ne p ⊤ with rfl | hpt
   · simp
   have hP1 : 1 ≤ p.toReal := by
-    rw [← ENNReal.toReal_one]; exact ENNReal.toReal_mono hpt hp1
+    exact ENNReal.toReal_mono hpt hp1
   have hnP : (n : ℝ) < p.toReal := by
-    rw [← ENNReal.toReal_natCast n]; exact ENNReal.toReal_strict_mono hpt hnp
+    exact ENNReal.toReal_strict_mono hpt hnp
   refine ⟨(div_le_one (by linarith)).2 hP1, (div_lt_one (by linarith)).2 hnP⟩
-
-omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
-/-- Hölder's inequality `∫_A ‖g‖ ≤ ‖g‖_{Lᵖ(A)} μ(A)^{1 - 1/p}`, in lower-integral form. -/
-theorem setLIntegral_enorm_le_eLpNorm_mul {G : Type*} [NormedAddCommGroup G] {g : E → G}
-    {A : Set E} (hg : AEStronglyMeasurable g (μ.restrict A)) {p : ℝ≥0∞} (hp1 : 1 ≤ p) :
-    ∫⁻ z in A, ‖g z‖ₑ ∂μ ≤ eLpNorm g p (μ.restrict A) * μ A ^ (1 - 1 / p.toReal) := by
-  have := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1 hg
-  rwa [eLpNorm_one_eq_lintegral_eNorm hg, ENNReal.toReal_one, div_one, Measure.restrict_apply_univ]
-    at this
 
 variable [μ.IsAddHaarMeasure]
 
@@ -193,8 +182,7 @@ theorem homothety_lintegral_fderiv_le {ψ : E → F} {S : Set E} (hS : Measurabl
         eLpNorm (fderiv ℝ ψ) p (μ.restrict A) := by
       exact eLpNorm_norm _ (hD.mono_measure (Measure.restrict_mono_set _ hAS))
     rw [measure_preimage_homothety_inv hS x ht0, ENNReal.mul_rpow_of_nonneg _ _ hq0, heq]
-    exact mul_le_mul_left (eLpNorm_mono_measure (fderiv ℝ ψ)
-      (Measure.restrict_mono_set _ hAS)) _
+    gcongr
   calc ENNReal.ofReal (t ^ n)⁻¹ * ∫⁻ z in A, ‖fderiv ℝ ψ z‖ₑ ∂μ
       ≤ ENNReal.ofReal (t ^ n)⁻¹ * (eLpNorm (fderiv ℝ ψ) p (μ.restrict S) *
           (ENNReal.ofReal (t ^ n) ^ (1 - 1 / p.toReal) * μ S ^ (1 - 1 / p.toReal))) := by gcongr
@@ -231,8 +219,7 @@ theorem setLIntegral_enorm_sub_le_of_starShaped {ψ : E → F} {U : Set E} (hU :
             ≤ ∫⁻ y in S, ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ENNReal.ofReal R ∂μ := by
               refine setLIntegral_mono' hS fun y hy ↦ ?_
               gcongr
-              rw [← ofReal_norm]
-              exact ENNReal.ofReal_le_ofReal (hR y hy)
+              simpa using ENNReal.ofReal_le_ofReal (hR y hy)
           _ = ENNReal.ofReal R * (ENNReal.ofReal (t ^ n)⁻¹ *
                 ∫⁻ z in (fun z ↦ x + t⁻¹ • (z - x)) ⁻¹' S, ‖fderiv ℝ ψ z‖ₑ ∂μ) := by
               rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, mul_comm,
@@ -241,7 +228,6 @@ theorem setLIntegral_enorm_sub_le_of_starShaped {ψ : E → F} {U : Set E} (hU :
               have hD :=
                 ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).mono hSU).aestronglyMeasurable
                 (μ := μ) hS
-              rw [show L = eLpNorm (fderiv ℝ ψ) p (μ.restrict S) from rfl]
               exact mul_le_mul_right
                 (homothety_lintegral_fderiv_le (μ := μ) (ψ := ψ) hS hstar hp1 hq ht.1 ht.2 hD) _
     _ = ENNReal.ofReal R * μ S ^ (1 - 1 / p.toReal) * ENNReal.ofReal (1 - n / p.toReal)⁻¹ *
@@ -446,7 +432,6 @@ theorem setLIntegral_enorm_sub_le_riesz_of_starShaped [Nontrivial E] {ψ : E →
             (by positivity), Real.rpow_neg (by positivity), Real.rpow_natCast]
           obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
           rw [hk, Nat.succ_sub_one, div_pow, pow_succ ‖z - x‖]
-          congr 1
           field_simp
         refine (mul_le_mul' hint le_rfl).trans_eq ?_
         rw [mul_left_comm, hr, mul_left_comm, ENNReal.div_eq_inv_mul, mul_comm (_ ^ _)⁻¹]

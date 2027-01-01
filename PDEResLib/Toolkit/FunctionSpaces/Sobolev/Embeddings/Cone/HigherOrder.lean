@@ -261,8 +261,7 @@ private theorem exists_eLpNorm_le_enorm_of_memLp [IsFiniteMeasureOnCompacts μ] 
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_weakIteratedFDeriv_le_enorm_of_memWkp (j := 0) hq1
     fun f hf ↦ memWkp_zero_iff.2 (h hf)
   refine ⟨C, hC, fun u ↦ le_of_eq_of_le ?_ (hle u)⟩
-  rw [weakIteratedFDeriv_zero]
-  exact (eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm u).symm
+  simpa using (eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm u).symm
 
 /-- **`‖D^j u‖_{L^q(Ω)} ≤ C ‖u‖_{W^{k,p}(Ω)}` on bounded cone domains**: let `Ω` be bounded and
 open with the cone condition, `1 ≤ p < ∞`, `j ≤ k` and `1 ≤ q ≤ ∞` with `q ≤ p` or

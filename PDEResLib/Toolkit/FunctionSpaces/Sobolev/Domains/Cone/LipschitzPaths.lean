@@ -115,8 +115,7 @@ private theorem segment_add_smul_subset {η s : ℝ} (hη : η + s ≤ c.h) (hs 
   have hbs : b * s ≤ s := mul_le_of_le_one_left hs (by linarith)
   have hxη := (abs_lt.1 hxc.2).2
   refine interior_subset (c.mem_interior_of_height ?_ ?_ ?_).1
-  · rw [add_sub_right_comm, kerProjAlong_add_smul]
-    exact hxc.1
+  · simpa using hxc.1
   · rw [c.height_add_smul]
     linarith
   · rw [c.height_add_smul]
@@ -158,7 +157,7 @@ theorem shiftPath_subset {η s : ℝ} (hη : η + 2 * s ≤ c.h) {x y : E} (hx :
     (hs : (‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖) * ‖x - y‖ ≤ s) :
     segment ℝ x (x + s • c.v) ⊆ Ω ∧ segment ℝ (x + s • c.v) (y + s • c.v) ⊆ Ω ∧
       segment ℝ y (y + s • c.v) ⊆ Ω := by
-  have hs0 : 0 ≤ s := hs.trans' (by have := c.L.2; positivity)
+  have hs0 : 0 ≤ s := hs.trans' (by positivity)
   have hηh : η ≤ c.h := by linarith
   have hx0 : 0 ≤ c.ℓ x - c.g (kerProjAlong c.ℓ c.hv x) :=
     sub_nonneg.2 (c.subset_supergraph_of_le le_rfl hηh ⟨hx, hxc⟩)
@@ -167,8 +166,7 @@ theorem shiftPath_subset {η s : ℝ} (hη : η + 2 * s ≤ c.h) {x y : E} (hx :
   have h := c.segment_add_smul_subset (by linarith) hs0 hx hxc hx0
   refine ⟨h, ?_, c.segment_add_smul_subset (by linarith) hs0 hy hyc hy0⟩
   rcases eq_or_ne x y with rfl | hxy
-  · rw [segment_same]
-    exact singleton_subset_iff.2 (h (right_mem_segment ℝ _ _))
+  · simpa using singleton_subset_iff.2 (h (right_mem_segment ℝ _ _))
   have hK : 0 < ‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖ :=
     add_pos_of_pos_of_nonneg (norm_pos_iff.2 fun h ↦ by simpa [h] using c.hv)
       (mul_nonneg c.L.2 (ContinuousLinearMap.opNorm_nonneg _))
@@ -181,8 +179,6 @@ theorem shiftPath_subset {η s : ℝ} (hη : η + 2 * s ≤ c.h) {x y : E} (hx :
   rw [height_add_smul] at h1 h2
   rw [dist_comm, dist_add_right, dist_eq_norm, dist_eq_norm, dist_eq_norm] at hsum
   rw [← hsum, mul_add] at hs
-  have h3 := mul_nonneg hK.le (norm_nonneg (z - (x + s • c.v)))
-  have h4 := mul_nonneg hK.le (norm_nonneg (z - (y + s • c.v)))
   have hfoot (w : E) : kerProjAlong c.ℓ c.hv (w + s • c.v - c.center) =
       kerProjAlong c.ℓ c.hv (w - c.center) := by
     rw [add_sub_right_comm, kerProjAlong_add_smul]
@@ -205,8 +201,7 @@ theorem exists_local_shiftPath {x₀ : E} (hx₀ : x₀ ∈ c.cylinder c.r c.h) 
   have hK : 0 < K := by positivity
   set η := (|c.ℓ x₀ - c.g (kerProjAlong c.ℓ c.hv x₀)| + c.h) / 2 with hη_def
   have h2 := hx₀.2
-  have hηh : η < c.h := by rw [hη_def]; linarith
-  have hx₀' : x₀ ∈ c.cylinder c.r η := ⟨hx₀.1, by rw [hη_def]; linarith⟩
+  have hx₀' : x₀ ∈ c.cylinder c.r η := ⟨hx₀.1, by linarith⟩
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 (c.isOpen_cylinder c.r η) x₀ hx₀'
   set τ := min (ε / 2) (min (K * ε / 2) ((c.h - η) / 2)) with hτ_def
   have hτ1 : τ ≤ ε / 2 := min_le_left _ _
@@ -235,7 +230,7 @@ theorem exists_local_path {x₀ : E} (hx₀ : x₀ ∈ c.cylinder c.r c.h) :
         ‖x - x'‖ + ‖x' - y'‖ + ‖y' - y‖ ≤
           (1 + 2 * (‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖) * ‖c.v‖) * ‖x - y‖ := by
   set K := ‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖ with hK_def
-  have hK : 0 ≤ K := by have := c.L.val_nonneg; positivity
+  have hK : 0 ≤ K := by positivity
   obtain ⟨τ, hτ, h⟩ := c.exists_local_shiftPath hx₀
   refine ⟨τ / (K + 1), by positivity, fun x hx y hy hxy ↦ ?_⟩
   have hτ' : τ / (K + 1) ≤ τ := div_le_self hτ.le (by linarith)

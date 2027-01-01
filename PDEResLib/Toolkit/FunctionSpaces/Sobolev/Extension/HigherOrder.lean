@@ -66,8 +66,7 @@ theorem babichScale_le_one (j : ℕ) : babichScale j ≤ 1 :=
 
 /-- The scales of the Babich reflection are pairwise distinct. -/
 theorem babichScale_injective : Function.Injective babichScale := fun i j h ↦ by
-  have : (i : ℝ) + 1 = j + 1 := inv_injective h
-  exact_mod_cast add_right_cancel this
+  simpa using inv_injective h
 
 /-- **Vandermonde coefficients**: there are `c₀, …, c_{k-1}` with `Σⱼ cⱼ (-aⱼ)ⁱ = 1` for all
 `i < k`. -/
@@ -148,16 +147,9 @@ omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- The weak derivative of a finite sum is the sum of the weak derivatives. -/
 theorem HasWeakFDeriv.finset_sum {ι : Type*} (s : Finset ι) {f : ι → E → G}
     {Df : ι → E → E →L[ℝ] G} (h : ∀ i ∈ s, HasWeakFDeriv μ U (f i) (Df i)) :
-    HasWeakFDeriv μ U (fun x ↦ ∑ i ∈ s, f i x) (fun x ↦ ∑ i ∈ s, Df i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    simp only [Finset.sum_empty]
-    exact hasWeakFDeriv_zero (μ := μ) (Ω := U) (F := G)
-  | insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (h i (Finset.mem_insert_self i s)).add
-      (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
+    HasWeakFDeriv μ U (fun x ↦ ∑ i ∈ s, f i x) (fun x ↦ ∑ i ∈ s, Df i x) :=
+  ⟨locallyIntegrableOn_finset_sum s fun i hi ↦ (h i hi).1, fun v ↦ by
+    simpa using hasWeakLineDeriv_finset_sum s fun i hi ↦ (h i hi).2 v⟩
 
 /-- **First-order lemma for linear combinations of scaled extensions.** Let `aⱼ > 0`,
 `R_{aⱼ} U ⊆ U`, `Aⱼ : G →L[ℝ] G` with `Σⱼ cⱼ • Aⱼ = id`, and `g ∈ Lᵖ(U₊)` with a weak
@@ -174,8 +166,7 @@ theorem HasWeakFDeriv.sum_scaledExtension (hv : ℓ v = 1) {ι : Type*} [Fintype
       (fun x ↦ if 0 < ℓ x then Dg x else
         ∑ j, c j • (A j).comp ((Dg (flatScale ℓ v (a j) x)).comp (flatScale ℓ v (a j)))) := by
   have hAy : ∀ y : G, ∑ j, c j • A j y = y := fun y ↦ by
-    have := congrArg (fun T : G →L[ℝ] G ↦ T y) hA
-    simpa using this
+    simpa using congrArg (fun T : G →L[ℝ] G ↦ T y) hA
   have hAT : ∀ T : E →L[ℝ] G, ∑ j, c j • (A j).comp T = T := fun T ↦ by
     ext w
     simp [hAy]
@@ -283,10 +274,7 @@ theorem HasWeakFTaylorSeriesUpTo.babichExtension (hv : ℓ v = 1) {k n : ℕ} (h
       funext i
       refine Fin.cases ?_ (fun i ↦ ?_) i <;> simp
     convert h using 1
-    · funext x
-      by_cases hx : 0 < ℓ x
-      · simp [babichFamily, hx]
-      · simp [babichFamily, hx, A]
+    · rfl
     · funext x
       by_cases hx : 0 < ℓ x
       · simp [babichFamily, hx, C]
@@ -318,7 +306,6 @@ theorem babichExtension_eq_indicator_add (k : ℕ) (g : E → F) :
     PDEResLib.babichExtension ℓ v k g = {x | 0 < ℓ x}.indicator g +
       {x | 0 < ℓ x}ᶜ.indicator (∑ j : Fin k, babichCoeff k j •
         scaledExtension ℓ v (babichScale j) g) := by
-  rw [indicator_add_compl_eq_piecewise]
   funext x
   by_cases hx : 0 < ℓ x <;> simp [PDEResLib.babichExtension, scaledExtension, hx]
 
@@ -342,8 +329,7 @@ theorem eLpNorm_babichExtension_le (hv : ℓ v = 1) {k : ℕ}
   have hH : MeasurableSet {x : E | 0 < ℓ x} := measurableSet_lt measurable_const ℓ.measurable
   have hres : (μ.restrict U).restrict {x | 0 < ℓ x} =
       μ.restrict (U ⊓ openHalfSpace ℓ : Opens E) := by
-    rw [Measure.restrict_restrict hH, inter_comm]
-    rfl
+    simp [Measure.restrict_restrict hH, inter_comm]
   have hj := fun j : Fin k ↦ aestronglyMeasurable_scaledExtension hv (babichScale_pos j) (hU j) hg
   have h₁ : AEStronglyMeasurable ({x | 0 < ℓ x}.indicator g) (μ.restrict U) :=
     (aestronglyMeasurable_indicator_iff hH).2 (hres ▸ hg)
@@ -362,7 +348,7 @@ theorem eLpNorm_babichExtension_le (hv : ℓ v = 1) {k : ℕ}
     gcongr
     refine (eLpNorm_scaledExtension_le hv (babichScale_pos j) (hU j) hg p).trans ?_
     gcongr
-    exact ENNReal.rpow_toReal_one_div_le_self (ENNReal.one_le_ofReal.2 (by rw [hb]; linarith)) hp
+    exact ENNReal.rpow_toReal_one_div_le_self (ENNReal.one_le_ofReal.2 (by linarith)) hp
   rw [eLpNorm_indicator_eq_eLpNorm_restrict hH.nullMeasurableSet, hres, babichConst,
     ENNReal.ofReal_add zero_le_one (Finset.sum_nonneg fun j _ ↦ by positivity),
     ENNReal.ofReal_one, ENNReal.ofReal_sum_of_nonneg fun j _ ↦ by positivity, add_mul, one_mul,

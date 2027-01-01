@@ -124,15 +124,13 @@ theorem hasCkBoundary_setOf_le_apply (ℓ : E →L[ℝ] ℝ) (c : ℝ) (k : ℕ�
 theorem hasCkBoundary_setOf_apply_lt (ℓ : E →L[ℝ] ℝ) (c : ℝ) (k : ℕ∞) :
     HasCkBoundary k {x | ℓ x < c} := by
   have : {x | ℓ x < c} = {x | c ≤ ℓ x}ᶜ := by ext; simp
-  rw [this]
-  exact (hasCkBoundary_setOf_le_apply ℓ c k).compl
+  simpa [this] using (hasCkBoundary_setOf_le_apply ℓ c k).compl
 
 /-- The closed half-space `{ℓ x ≤ c}` has `C^k` boundary for every `k`. -/
 theorem hasCkBoundary_setOf_apply_le (ℓ : E →L[ℝ] ℝ) (c : ℝ) (k : ℕ∞) :
     HasCkBoundary k {x | ℓ x ≤ c} := by
   have : {x | ℓ x ≤ c} = {x | c < ℓ x}ᶜ := by ext; simp
-  rw [this]
-  exact (hasCkBoundary_setOf_lt_apply ℓ c k).compl
+  simpa [this] using (hasCkBoundary_setOf_lt_apply ℓ c k).compl
 
 /-- The open half-space `{c < ℓ x}` has Lipschitz boundary. -/
 theorem hasLipschitzBoundary_setOf_lt_apply (ℓ : E →L[ℝ] ℝ) (c : ℝ) :
@@ -184,7 +182,6 @@ theorem hasLipschitzBoundary_compl_closedBall (c : E) {r : ℝ} (hr : r ≠ 0) :
 theorem HasLipschitzBoundary.diff_closedBall {Ω : Set E} (h : HasLipschitzBoundary Ω) (c : E)
     {r : ℝ} (hr : r ≠ 0) (hd : Disjoint (frontier Ω) (sphere c r)) :
     HasLipschitzBoundary (Ω \ closedBall c r) := by
-  rw [sdiff_eq]
   exact HasGraphBoundary.inter h (hasLipschitzBoundary_compl_closedBall c hr)
     (by rwa [frontier_compl, frontier_closedBall c hr])
 
@@ -192,7 +189,6 @@ theorem HasLipschitzBoundary.diff_closedBall {Ω : Set E} (h : HasLipschitzBound
 theorem HasLipschitzBoundary.diff_ball {Ω : Set E} (h : HasLipschitzBoundary Ω) (c : E)
     {r : ℝ} (hr : r ≠ 0) (hd : Disjoint (frontier Ω) (sphere c r)) :
     HasLipschitzBoundary (Ω \ ball c r) := by
-  rw [sdiff_eq]
   exact HasGraphBoundary.inter h (hasLipschitzBoundary_compl_ball c r)
     (by rwa [frontier_compl, frontier_ball c hr])
 
@@ -209,7 +205,6 @@ omit [Fintype ι] in
 `e : E →L[ℝ] (ι → ℝ)`. -/
 theorem hasLipschitzBoundary_preimage_pi_Ioo [Finite ι] (e : E →L[ℝ] (ι → ℝ)) (a b : ι → ℝ) :
     HasLipschitzBoundary (e ⁻¹' univ.pi fun i ↦ Ioo (a i) (b i)) := by
-  have := Fintype.ofFinite ι
   exact Convex.hasLipschitzBoundary_of_isOpen
       ((convex_pi fun i _ ↦ convex_Ioo (a i) (b i)).linear_preimage (e : E →ₗ[ℝ] ι → ℝ))
       ((isOpen_set_pi finite_univ fun _ _ ↦ isOpen_Ioo).preimage e.continuous)
@@ -307,9 +302,7 @@ private theorem hasCkBoundary_ball_zero (r : ℝ) : HasCkBoundary ⊤ (ball (0 :
 /-- **Euclidean balls have `C^∞` boundary**: `HasCkBoundary k (ball c r)` for every `k : ℕ∞`,
 in every real inner-product space. -/
 theorem hasCkBoundary_ball (c : F) (r : ℝ) (k : ℕ∞) : HasCkBoundary k (ball c r) := by
-  have : ball c r = (· + c) '' ball (0 : F) r := by simp
-  rw [this]
-  exact ((hasCkBoundary_ball_zero r).mono le_top).image_add_right c
+  simpa using ((hasCkBoundary_ball_zero r).mono le_top).image_add_right c
 
 /-- **Closed Euclidean balls have `C^∞` boundary** (`r ≠ 0`). -/
 theorem hasCkBoundary_closedBall (c : F) {r : ℝ} (hr : r ≠ 0) (k : ℕ∞) :
@@ -332,7 +325,6 @@ boundary (`k ≤ ∞`). -/
 theorem HasCkBoundary.diff_closedBall {k : ℕ∞} {Ω : Set F} (h : HasCkBoundary k Ω) (c : F)
     {r : ℝ} (hr : r ≠ 0) (hd : Disjoint (frontier Ω) (sphere c r)) :
     HasCkBoundary k (Ω \ closedBall c r) := by
-  rw [sdiff_eq]
   exact HasGraphBoundary.inter h (hasCkBoundary_compl_closedBall c hr k)
     (by rwa [frontier_compl, frontier_closedBall c hr])
 
@@ -341,7 +333,6 @@ boundary (`k ≤ ∞`). -/
 theorem HasCkBoundary.diff_ball {k : ℕ∞} {Ω : Set F} (h : HasCkBoundary k Ω) (c : F)
     {r : ℝ} (hr : r ≠ 0) (hd : Disjoint (frontier Ω) (sphere c r)) :
     HasCkBoundary k (Ω \ ball c r) := by
-  rw [sdiff_eq]
   exact HasGraphBoundary.inter h (hasCkBoundary_compl_ball c r k)
     (by rwa [frontier_compl, frontier_ball c hr])
 

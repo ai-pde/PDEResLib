@@ -138,7 +138,6 @@ theorem ae_hsMeasure_iff (s : ℝ) {P : E → Prop} :
 theorem volume_le_hsMeasure {s : ℝ} (hs : 0 ≤ s) : (volume : Measure E) ≤ hsMeasure E s := by
   conv_lhs => rw [← withDensity_one (μ := (volume : Measure E))]
   refine withDensity_mono (ae_of_all _ fun ξ ↦ ?_)
-  rw [Pi.one_apply, ← ENNReal.ofReal_one]
   exact ENNReal.ofReal_le_ofReal (Real.one_le_rpow (by nlinarith [sq_nonneg ‖ξ‖]) hs)
 
 /-- Integrals for `hsMeasure`: `∫ g d(hsMeasure s) = ∫ (1 + ‖ξ‖²)^s g(ξ) dξ` (no measurability
@@ -213,7 +212,6 @@ theorem lintegral_weightInv_smul [NormedSpace ℂ F]
   rw [hsMeasure, lintegral_withDensity_eq_lintegral_mul₀ (by fun_prop)
     (g := fun ξ ↦ ‖weightInv s ξ • f ξ‖ₑ ^ 2)
     (((continuous_weightInv s).aestronglyMeasurable.smul hf).eNorm.pow_const 2)]
-  refine lintegral_congr fun ξ ↦ ?_
   simp only [Pi.mul_apply, eNorm_smul, mul_pow, ← mul_assoc, ofReal_mul_enorm_weightInv_sq, one_mul]
 
 omit [CompleteSpace F] [InnerProductSpace ℂ F] in
@@ -257,23 +255,13 @@ def weightMulₗᵢ (s : ℝ) :
   toFun g := (memLp_weightInv_smul s (Lp.memLp g)).toLp _
   invFun h := (memLp_weightInv_inv_smul s (Lp.memLp h)).toLp _
   map_add' g g' := by
-    refine Lp.ext ?_
-    filter_upwards [MemLp.coeFn_toLp (memLp_weightInv_smul s (Lp.memLp (g + g'))),
-      MemLp.coeFn_toLp (memLp_weightInv_smul s (Lp.memLp g)),
-      MemLp.coeFn_toLp (memLp_weightInv_smul s (Lp.memLp g')),
-      Lp.coeFn_add ((memLp_weightInv_smul s (Lp.memLp g)).toLp _)
-        ((memLp_weightInv_smul s (Lp.memLp g')).toLp _),
-      (hsMeasure_absolutelyContinuous s).ae_le (Lp.coeFn_add g g')]
-      with ξ h1 h2 h3 h4 h5
-    rw [h1, h4, Pi.add_apply, h2, h3, h5, Pi.add_apply, smul_add]
+    rw [← MemLp.toLp_add, MemLp.toLp_eq_toLp_iff]
+    filter_upwards [(hsMeasure_absolutelyContinuous s).ae_le (Lp.coeFn_add g g')] with x h
+    simp only [h, Pi.add_apply, smul_add]
   map_smul' c g := by
-    refine Lp.ext ?_
-    filter_upwards [MemLp.coeFn_toLp (memLp_weightInv_smul s (Lp.memLp (c • g))),
-      MemLp.coeFn_toLp (memLp_weightInv_smul s (Lp.memLp g)),
-      Lp.coeFn_smul c ((memLp_weightInv_smul s (Lp.memLp g)).toLp _),
-      (hsMeasure_absolutelyContinuous s).ae_le (Lp.coeFn_smul c g)]
-      with ξ h1 h2 h3 h4
-    rw [h1, RingHom.id_apply, h3, Pi.smul_apply, h2, h4, Pi.smul_apply, smul_comm]
+    rw [RingHom.id_apply, ← MemLp.toLp_const_smul, MemLp.toLp_eq_toLp_iff]
+    filter_upwards [(hsMeasure_absolutelyContinuous s).ae_le (Lp.coeFn_smul c g)] with x h
+    rw [h, Pi.smul_apply, Pi.smul_apply, smul_comm]
   left_inv g := by
     refine Lp.ext ?_
     filter_upwards [MemLp.coeFn_toLp (memLp_weightInv_inv_smul s

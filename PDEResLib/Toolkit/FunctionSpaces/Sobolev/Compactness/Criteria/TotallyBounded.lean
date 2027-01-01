@@ -116,7 +116,6 @@ theorem totallyBounded_of_forall_exists_finite_code {X : Type*} [PseudoMetricSpa
   choose rep hrep using hrep
   refine ⟨range fun b : range c ↦ (rep b : X), finite_range _, fun x hx ↦ ?_⟩
   refine mem_iUnion₂.2 ⟨_, mem_range_self ⟨c ⟨x, hx⟩, mem_range_self _⟩, ?_⟩
-  rw [mem_ball]
   exact hc ⟨x, hx⟩ _ (hrep ⟨c ⟨x, hx⟩, mem_range_self _⟩).symm
 
 /-! ### A discrete Arzelà–Ascoli lemma in `Lᵖ` -/
@@ -224,8 +223,7 @@ theorem totallyBounded_setOf_ae_eq_of_lipschitzOn {Ω : Set α} (hΩ : TotallyBo
     fun x hx y hy hxy ↦ (hL h hS x hx y hy).trans ?_, ?_⟩⟩
   · rw [lt_div_iff₀ (by positivity)] at hxy
     nlinarith [le_abs_self L, dist_nonneg (x := x) (y := y)]
-  · rw [eLpNorm_congr_ae (hu.sub .rfl)]
-    simp
+  · simp [eLpNorm_congr_ae (hu.sub .rfl)]
 
 end Discretization
 
@@ -271,10 +269,9 @@ theorem totallyBounded_setOf_contDiffOn (hp : p ≠ ∞) {Ω U : Set E}
     rw [integral_norm_eq_lintegral_eNorm hint.aestronglyMeasurable,
       ← eLpNorm_one_eq_lintegral_eNorm hint.aestronglyMeasurable,
       eLpNorm_indicator_eq_eLpNorm_restrict hKm.nullMeasurableSet]
-    have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (μ := μ.restrict K) hp1
-      (hψc.aestronglyMeasurable hKm)
-    rw [Measure.restrict_apply_univ, ENNReal.toReal_one, div_one] at h
-    exact ENNReal.toReal_mono hCt (h.trans (by gcongr))
+    have hm := hψc.aestronglyMeasurable (μ := μ) hKm
+    exact ENNReal.toReal_mono hCt ((eLpNorm_one_eq_lintegral_eNorm hm).trans_le
+      ((setLIntegral_enorm_le_eLpNorm_mul hm hp1).trans (by gcongr)))
   refine totallyBounded_of_forall_exists_toLp_mem fun ε hε ↦ ?_
   -- mollification at a scale `r ≤ r₀` with `r M ≤ ε`
   obtain ⟨c, hc, hcM⟩ := exists_pos_mul_lt hε |M|

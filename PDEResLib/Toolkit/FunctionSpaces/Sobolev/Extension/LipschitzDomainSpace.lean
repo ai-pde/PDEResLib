@@ -94,8 +94,7 @@ theorem WkpSpace.exists_extension_cube {μ : Measure (EuclideanSpace ℝ ι)} [�
 theorem mem_boxOpens_cube_iff (x : EuclideanSpace ℝ ι) :
     x ∈ boxOpens (EuclideanSpace.equiv ι ℝ) (-1) 1 ↔ ∀ i, |x i| < 1 := by
   change (∀ i ∈ univ, _) ↔ _
-  simp only [mem_univ, true_implies, Pi.neg_apply, Pi.one_apply, mem_Ioo, abs_lt]
-  rfl
+  simp [mem_univ, Pi.neg_apply, mem_Ioo, abs_lt]
 
 end Box
 

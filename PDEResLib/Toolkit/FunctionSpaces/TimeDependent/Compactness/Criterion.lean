@@ -64,8 +64,7 @@ private theorem stronglyMeasurable_cellStep (N : ℕ) (y : Fin N → B) :
     StronglyMeasurable (cellStep a b N y) := by
   have : cellStep a b N y =
       (fun n : ℕ ↦ if h : n < N then y ⟨n, h⟩ else 0) ∘ cellIndex a b N := rfl
-  rw [this]
-  exact StronglyMeasurable.of_discrete.comp_measurable measurable_cellIndex
+  simpa [this] using StronglyMeasurable.of_discrete.comp_measurable measurable_cellIndex
 
 /-- The step functions depend on their values in a `1`-Lipschitz way. -/
 private theorem norm_cellStep_sub_le (N : ℕ) (y y' : Fin N → B) (t : ℝ) :
@@ -162,8 +161,7 @@ theorem totallyBounded_of_integral_of_cellAverage [CompleteSpace B] [Fact (1 ≤
       ae_restrict_mem measurableSet_Ioo] with t h1 h2 h3
     rw [Pi.sub_apply, Pi.sub_apply, h1, cellStepLp, h2,
       cellStep_cellMean hab hN _ (Ioo_subset_Ioc_self h3)]
-  rw [eLpNorm_congr_ae hae]
-  exact ENNReal.toReal_le_of_le_ofReal hε.le (hNε k)
+  simpa [eLpNorm_congr_ae hae] using ENNReal.toReal_le_of_le_ofReal hε.le (hNε k)
 
 /-! ### Compact embeddings: Ehrling's lemma -/
 

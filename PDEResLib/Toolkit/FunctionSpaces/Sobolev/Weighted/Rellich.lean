@@ -273,12 +273,12 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
   -- the differentials of order `j ≤ k'` on `V`, as elements of `Lᵖ(V)`
   let Φ : (j : Fin (k' + 1)) → WeightedWkpSpace μ w p k F →
       Lp (E [×(j : ℕ)]→L[ℝ] F) p (μ.restrict V) := fun j v ↦
-    ((hmem v).memLp_weakIteratedFDeriv (by have := j.isLt; omega)).toLp _
+    ((hmem v).memLp_weakIteratedFDeriv (by omega)).toLp _
   have hΦ : ∀ (j : Fin (k' + 1)) v, (Φ j v : E → E [×(j : ℕ)]→L[ℝ] F) =ᵐ[μ.restrict V]
       weakIteratedFDeriv μ V j v := fun j v ↦ MemLp.coeFn_toLp _
   have hTB : ∀ j, TotallyBounded (Φ j '' S) := by
     intro j
-    have hjk : (j : ℕ) < k := by have := j.isLt; omega
+    have hjk : (j : ℕ) < k := by omega
     refine (totallyBounded_setOf_memWkpZero (μ := μ) (F := E [×(j : ℕ)]→L[ℝ] F) hp hVb
       (Cp.toReal * R)).subset ?_
     rintro _ ⟨v, hv, rfl⟩
@@ -294,7 +294,7 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
   -- the components of the weighted norm are controlled by the distances in `Lᵖ(V)`
   have hder (j : Fin (k' + 1)) : TotallyBounded ((fun v ↦ derivLp j (Nat.lt_succ_iff.1 j.isLt)
       (inclusion ℝ μ w p F h.le v)) '' S) := by
-    have hjk : (j : ℕ) ≤ k := by have := j.isLt; omega
+    have hjk : (j : ℕ) ≤ k := by omega
     set B : ℝ≥0∞ := ENNReal.ofReal √((finrank ℝ E : ℝ) ^ (j : ℕ)) * C'p
     have hB : B ≠ ∞ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC'p
     refine totallyBounded_image_of_dist_le (hTB j) B.toReal fun a ha b hb ↦ ?_

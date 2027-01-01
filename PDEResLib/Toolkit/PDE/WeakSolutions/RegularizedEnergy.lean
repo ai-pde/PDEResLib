@@ -137,7 +137,6 @@ theorem energy_eq_of_regularized_memW (G : GelfandTriple V H) (hT : 0 < T)
     (hInit : ∀ n, G.continuousRep 0 T (fun t ↦ Au n (u t)) 0 = AH n u₀) :
     ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖G.ι (u t)‖ ^ 2 =
       ‖u₀‖ ^ 2 + 2 * ∫ τ in 0..t, F τ (u τ) := by
-  have : (2 : ℝ≥0∞).HolderConjugate 2 := by infer_instance
   have hAE := ae_all_iff.2 fun n ↦ (hw n).continuousRep_ae_eq hT
   filter_upwards [ae_restrict_mem measurableSet_Ioo, hAE] with t ht hRep
   have he (n : ℕ) : ‖G.ι (Au n (u t))‖ ^ 2 =
@@ -148,9 +147,8 @@ theorem energy_eq_of_regularized_memW (G : GelfandTriple V H) (hT : 0 < T)
   have hz := tendsto_source_pairing_intervalIntegral (fun n ↦ (Af n).comp (Au n))
     hFBound hFA hu hF ht
   have hc : Tendsto (fun _ : ℕ ↦ (2 : ℝ)) atTop (𝓝 2) := tendsto_const_nhds
-  have hR := (hAH.norm.pow 2).add (hc.mul hz)
   have hL := ((G.ι.continuous.continuousAt.tendsto.comp (hAu (u t))).norm.pow 2)
-  exact tendsto_nhds_unique hL ((funext he).symm ▸ hR)
+  exact tendsto_nhds_unique hL ((funext he).symm ▸ ((hAH.norm.pow 2).add (hc.mul hz)))
 
 end Energy
 
@@ -186,7 +184,6 @@ theorem integral_mul_deriv_eq_Ioo_of_forall_compact (hbT : b < T)
   have hχ {t : ℝ} (ht : t ∈ Ico a T) : (fun s ↦ χ s * η s) =ᶠ[𝓝 t] η := by
     have hi : t ∈ Metric.ball a χ.rIn := by
       rw [Metric.mem_ball, Real.dist_eq, abs_of_nonneg (sub_nonneg.2 ht.1)]
-      change t - a < |T - a| + 1
       linarith [le_abs_self (T - a), ht.2]
     filter_upwards [χ.eventuallyEq_one_of_mem_ball hi] with s hs
     rw [show χ s = (1 : ℝ) from hs, one_mul]
@@ -222,9 +219,9 @@ theorem hasWeakLineDeriv_of_forall_compact (hq : LocallyIntegrableOn q (Ioo a T)
   rw [ha, zero_mul, zero_add] at hE
   change ∫ x in Ioo a T, deriv φ x • q x = -∫ x in Ioo a T, φ x • w x
   have e₁ : ∫ x in Ioo a T, deriv φ x • q x = ∫ x in Ioo a T, q x * deriv φ x :=
-    integral_congr_ae (ae_of_all _ fun x ↦ by simp only [smul_eq_mul]; ring)
+    integral_congr_ae (ae_of_all _ fun x ↦ by ring)
   have e₂ : ∫ x in Ioo a T, φ x • w x = ∫ x in Ioo a T, w x * φ x :=
-    integral_congr_ae (ae_of_all _ fun x ↦ by simp only [smul_eq_mul]; ring)
+    integral_congr_ae (ae_of_all _ fun x ↦ by ring)
   linarith
 
 end Scalar
@@ -249,8 +246,6 @@ theorem memW_and_continuousRep_eq_of_forall_compact (G : GelfandTriple V H) (hT 
       -∫ t in Ioo 0 T, G.jι (v t) x * deriv η t =
         η 0 * ⟪v₀, G.ι x⟫ + ∫ t in Ioo 0 T, w t x * η t) :
     G.MemW 0 T 2 2 v w ∧ G.continuousRep 0 T v 0 = v₀ := by
-  have : IsFiniteMeasure (volume.restrict (Ioo (0 : ℝ) T)) :=
-    isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
   have hi {z : ℝ → StrongDual ℝ V} (hz : MemLp z 2 (volume.restrict (Ioo 0 T))) (x : V) :
       IntegrableOn (fun t ↦ z t x) (Ioo 0 T) :=
     ((ContinuousLinearMap.apply ℝ ℝ x).comp_memLp' hz).integrable one_le_two
@@ -317,9 +312,8 @@ theorem exists_continuousOn_energy_eq_of_testRegularization (G : GelfandTriple V
   have hU0 (k : ℕ) : U k 0 = AH k u₀ := (hW k).2
   have hE (k : ℕ) (t : ℝ) (ht : t ∈ Icc 0 T) :
       ‖U k t‖ ^ 2 = ‖AH k u₀‖ ^ 2 + 2 * ∫ τ in 0..t, F τ ((A k).comp (A k) (u τ)) := by
-    have h := (hW k).1.norm_continuousRep_sq_eq hT ⟨le_rfl, hT.le⟩ ht
     simpa only [(hW k).2, dt, sub_apply, ContinuousLinearMap.comp_apply, j_apply, hSkew,
-      sub_zero] using h
+      sub_zero] using ((hW k).1.norm_continuousRep_sq_eq hT ⟨le_rfl, hT.le⟩ ht)
   let B (p : ℕ × ℕ) : V →L[ℝ] V := (A p.1 - A p.2).comp (A p.1 - A p.2)
   have hdiff (k m : ℕ) (t : ℝ) (ht : t ∈ Icc 0 T) : ‖U k t - U m t‖ ^ 2 =
       ‖AH k u₀ - AH m u₀‖ ^ 2 + 2 * ∫ τ in 0..t, F τ (B (k, m) (u τ)) := by
@@ -357,8 +351,7 @@ theorem exists_continuousOn_energy_eq_of_testRegularization (G : GelfandTriple V
     obtain ⟨ε, hε, h⟩ := Metric.mem_uniformity_dist.1 hs
     filter_upwards [(tendsto_order.1 hc).2 (ε ^ 2) (by positivity)] with p hp t ht
     refine h ?_
-    rw [dist_eq_norm]
-    exact lt_of_pow_lt_pow_left₀ 2 hε.le ((hcle p.1 p.2 t ht).trans_lt hp)
+    simpa [dist_eq_norm] using lt_of_pow_lt_pow_left₀ 2 hε.le ((hcle p.1 p.2 t ht).trans_lt hp)
   let ũ (t : ℝ) : H := limUnder atTop fun k ↦ U k t
   have hlim (t : ℝ) (ht : t ∈ Icc 0 T) : Tendsto (fun k ↦ U k t) atTop (𝓝 (ũ t)) :=
     tendsto_nhds_limUnder (cauchySeq_tendsto_of_complete (hUC.cauchySeq ht))

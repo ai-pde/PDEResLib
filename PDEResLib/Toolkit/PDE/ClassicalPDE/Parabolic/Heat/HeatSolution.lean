@@ -51,7 +51,6 @@ lemma HKtND_eq_derivative {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht : 0 <
        Real.exp (-‖x‖^2 / (4 * α * t))
      + (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
        ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2 / (4 * α * t))) := by
-  unfold HKtND
   exact deriv_heatKernelND_t hα ht
 
 /-- If `0 < t` and `0 < α`, then `HKgradND α x t` equals `(-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 /
@@ -71,7 +70,6 @@ lemma HKlaplacianND_eq_derivative {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) 
        Real.exp (-‖x‖^2 / (4 * α * t))
      + (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
        ((1 / (4 * α^2)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2 / (4 * α * t))) := by
-  unfold HKlaplacianND
   exact laplacian_heatKernelND_x hα ht
 
 /-- The time derivative of the heat kernel is continuous in `y`. -/
@@ -112,7 +110,6 @@ lemma meas_HKlaplacianND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0
 /-- `(fun y : E n ↦ heatKernelND α (x - y) t)` is continuous. -/
 lemma cont_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} :
   Continuous (fun y : E n ↦ heatKernelND α (x - y) t) := by
-  unfold heatKernelND
   continuity
 
 /-- `(fun y : E n ↦ heatKernelND α (x - y) t)` is almost everywhere strongly measurable. -/
@@ -144,11 +141,9 @@ lemma heatKernelND_bound_pointwise {n : ℕ} {α t : ℝ} {x : E n}
       heatKernelND α (x - y) t ≤ 1 / (Real.sqrt (4 * Real.pi * α * t))^n := by
   intro y
   unfold heatKernelND
-  constructor
-  · positivity
-  · have hexp := exp_heatND_le_one (x - y) α t hα ht
-    simpa using mul_le_mul_of_nonneg_left hexp
-        (by positivity : 0 ≤ 1 / (Real.sqrt (4 * Real.pi * α * t))^n)
+  refine ⟨by positivity, ?_⟩
+  simpa using mul_le_mul_of_nonneg_left (exp_heatND_le_one (x - y) α t hα ht)
+      (by positivity : 0 ≤ 1 / (Real.sqrt (4 * Real.pi * α * t))^n)
 
 /-- If `0 < α` and `0 < t`, then `(fun y : E n ↦ heatKernelND α (x - y) t)` belongs to $L^\infty$
 with respect to `volume`. -/
@@ -187,7 +182,6 @@ lemma pointwise_bound_HKtND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα :
         Real.exp (-(‖x‖ ^ 2 / (4 * α * t))))| := by
         rw [HKtND_eq_derivative hα ht, cND, heatKND, neg_div]
         congr 1
-        field_simp
         ring
     _ ≤ 1 / t * cND n α t * (Real.exp (-1) + n / 2) := by
         have hc := cND_pos (n := n) hα ht
@@ -196,7 +190,7 @@ lemma pointwise_bound_HKtND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα :
     _ ≤ 1 / t * cND n α t * (1 + n / 2) := by
         have hc := cND_pos (n := n) hα ht
         gcongr
-    _ = _ := by field_simp; ring
+    _ = _ := by ring
 
 /-- The time derivative of the heat kernel is bounded in `y`. -/
 lemma HKtND_Linfinity_bound {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
@@ -243,12 +237,11 @@ lemma HKlaplacianND_uniform_bound {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 
         ((‖x‖ ^ 2 / (4 * α * t) - n / 2) * Real.exp (-(‖x‖ ^ 2 / (4 * α * t))))| := by
         rw [HKlaplacianND_eq_derivative ht hα, neg_div]
         congr 1
-        field_simp
         ring
     _ ≤ 1 / (α * t * √(4 * Real.pi * α * t) ^ n) * (Real.exp (-1) + n / 2) := by
         rw [abs_mul, abs_of_pos (by positivity)]
         gcongr
-    _ = KlaplacianND n α t := by rw [KlaplacianND]; field_simp; ring
+    _ = KlaplacianND n α t := by rw [KlaplacianND]; ring
 
 /-- The Laplacian of the heat kernel is in `L^∞` as a function of `y`. -/
 lemma HKlaplacianND_Linfinity_bound {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
@@ -260,20 +253,8 @@ lemma HKlaplacianND_Linfinity_bound {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t
 /-- Assume `0 < τ`, `0 < α`, and `τ ≤ t`. Then `cND n α t` is bounded above by `cND n α τ`. -/
 lemma mono_CoeffND {n : ℕ} {α t τ : ℝ} (hτ : 0 < τ) (hα : 0 < α) (hsize : τ ≤ t) :
     cND n α t ≤ cND n α τ := by
-  have ht : 0 < t := lt_of_lt_of_le hτ hsize
-  have h_cND_t : cND n α t = 1 / (Real.sqrt (4 * Real.pi * α * t))^n := by
-    unfold cND heatKND
-    rfl
-  have h_cND_τ : cND n α τ = 1 / (Real.sqrt (4 * Real.pi * α * τ))^n := by
-    unfold cND heatKND
-    rfl
-  rw [h_cND_t, h_cND_τ]
-  have h_sqrt : Real.sqrt (4 * Real.pi * α * τ) ≤ Real.sqrt (4 * Real.pi * α * t) := by
-    refine Real.sqrt_le_sqrt ?_
-    exact mul_le_mul_of_nonneg_left hsize (by positivity)
-  have h_le : (Real.sqrt (4 * Real.pi * α * τ))^n ≤ (Real.sqrt (4 * Real.pi * α * t))^n := by
-    exact pow_le_pow_left₀ (by positivity) h_sqrt n
-  exact (one_div_le_one_div (by positivity) (by positivity)).mpr h_le
+  unfold cND heatKND
+  gcongr
 
 /-- If `0 < α` and `0 < t`, then `(fun x : E n ↦ heatKernelND α x t)` is integrable. -/
 lemma integrable_heatKernelND {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
@@ -312,9 +293,7 @@ lemma integrable_heatKernelND_mul_of_L1
     (hg : Integrable g) :
     Integrable (fun y : E n ↦ heatKernelND α (x - y) t * g y) := by
   let C := 1 / (Real.sqrt (4 * Real.pi * α * t)) ^ n
-  have hkernel : AEStronglyMeasurable (fun y ↦ heatKernelND α (x - y) t) volume :=
-    meas_heatKernelND
-  refine (hg.norm.const_mul C).mono' (hkernel.mul hg.aestronglyMeasurable) ?_
+  refine (hg.norm.const_mul C).mono' (meas_heatKernelND.mul hg.aestronglyMeasurable) ?_
   exact Eventually.of_forall fun y ↦ by
     have hy := heatKernelND_bound_pointwise (x := x) hα ht y
     rw [norm_mul, Real.norm_of_nonneg hy.1]
@@ -372,17 +351,11 @@ lemma integ_HKgradND_mul_of_L1
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
     Integrable (fun y : E n ↦ g y • HKgradND α (x - y) t) := by
-  have h_meas := aestronglyMeasurable_HKgradND_mul (x := x) g hg.aestronglyMeasurable hα ht
-  have h_bound : ∀ᵐ y ∂volume, ‖g y • HKgradND α (x - y) t‖ ≤ ‖KgradND n α t * ‖g y‖‖ := by
-    filter_upwards with y
-    calc ‖g y • HKgradND α (x - y) t‖
-      _ = ‖HKgradND α (x - y) t‖ * ‖g y‖ := by rw [norm_smul, mul_comm]
-      _ ≤ KgradND n α t * ‖g y‖ := mul_le_mul_of_nonneg_right
-          (pointwise_bound_HKgradND ht hα) (norm_nonneg _)
-      _ = ‖KgradND n α t * ‖g y‖‖ := by
-        have hp : 0 ≤ KgradND n α t := by unfold KgradND; positivity
-        exact (Real.norm_of_nonneg (mul_nonneg hp (norm_nonneg _))).symm
-  exact Integrable.mono (hg.norm.const_mul (KgradND n α t)) h_meas h_bound
+  refine (hg.norm.const_mul (KgradND n α t)).mono'
+    (aestronglyMeasurable_HKgradND_mul (x := x) g hg.aestronglyMeasurable hα ht)
+    (.of_forall fun y ↦ ?_)
+  rw [norm_smul, mul_comm]
+  exact mul_le_mul_of_nonneg_right (pointwise_bound_HKgradND ht hα) (norm_nonneg _)
 
 /-- The Laplacian of the heat kernel times an almost everywhere strongly measurable function is
 measurable. -/
@@ -420,28 +393,13 @@ lemma diff_HKgradND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht :
     ∀ᵐ y ∂volume, ∀ x' ∈ Metric.ball x 1,
       HasFDerivAt (fun x'' ↦ heatKernelND α (x'' - y) t * g y) ((g y) •
           (toDual ℝ (E n)) (HKgradND α (x' - y) t)) x' := by
-  filter_upwards with y
-  intro x' _
-  have h_eq : (fun x'' ↦ heatKernelND α (x'' - y) t * g y) = fun x'' ↦ (g y) •
-      heatKernelND α (x'' - y) t := by
-    ext x''
-    exact mul_comm _ _
-  rw [h_eq]
-  have h1 := hasFDerivAt_heatKernelND_x (x := x' - y) ht.ne' hα.ne'
-  have h_inner := (hasFDerivAt_id (𝕜 := ℝ) x').sub (hasFDerivAt_const (𝕜 := ℝ) y x')
-  have h_comp_clean : HasFDerivAt (fun x'' ↦ heatKernelND α (x'' - y) t)
-    (toDual ℝ (E n) (HKgradND α (x' - y) t)) x' := by
-    apply HasFDerivAt.congr_fderiv (h1.comp x' h_inner)
-    ext v
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply, sub_zero]
-    have h_map : toDual ℝ (E n) (HKgradND α (x' - y) t) =
-      (-(1 / (2 * α * t)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
-          (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • toDual ℝ (E n) (x' - y) := by
-      rw [HKgradND_eq_derivative ht hα]
-      exact map_smul (toDual ℝ (E n)) _ _
-    rw [h_map]
-    rfl
-  exact h_comp_clean.const_smul (g y)
+  refine .of_forall fun y x' _ ↦ ?_
+  simp only [mul_comm _ (g y)]
+  refine (((hasFDerivAt_heatKernelND_x (x := x' - y) ht.ne' hα.ne').comp x'
+    (hasFDerivAt_sub_const (𝕜 := ℝ) (x := x') y)).const_smul (g y)).congr_fderiv ?_
+  rw [HKgradND_eq_derivative ht hα]
+  congr 1
+  exact (map_smul (toDual ℝ (E n)) _ _).symm
 
 /-- The derivative of the scalar coefficient in the gradient of the heat kernel. -/
 lemma hasFDerivAt_HKgradND_coeff {n : ℕ} {α t : ℝ} (ξ : E n) (ht : t ≠ 0) (hα : α ≠ 0) :
@@ -467,12 +425,7 @@ lemma hasFDerivAt_HKgradND {n : ℕ} {α t : ℝ} {y x' : E n} (ht : 0 < t) (hα
        (((1 / (4 * α^2 * t^2)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
            (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • innerSL ℝ (x' - y)).smulRight (x' - y))
            x' := by
-  have h_eq : (fun x'' ↦ HKgradND α (x'' - y) t) = fun x'' ↦
-      (-(1 / (2 * α * t)) * Real.exp (-‖x'' - y‖^2 / (4 * α * t)) *
-      (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • (x'' - y) := by
-    ext x''
-    rw [HKgradND_eq_derivative ht hα]
-  rw [h_eq]
+  simp only [HKgradND_eq_derivative ht hα]
   exact ((hasFDerivAt_HKgradND_coeff (x' - y) ht.ne' hα.ne').comp x'
     (hasFDerivAt_sub_const (𝕜 := ℝ) (x := x') y)).smul
       (hasFDerivAt_sub_const (𝕜 := ℝ) (x := x') y)
@@ -490,8 +443,7 @@ lemma diff_HKlaplacianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) 
               (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • innerSL ℝ (x' - y)).smulRight (x' - y)
         )) x' := by
   filter_upwards with y
-  intro x' _
-  exact (hasFDerivAt_HKgradND ht hα).const_smul (g y)
+  exact fun x' _ ↦ (hasFDerivAt_HKgradND ht hα).const_smul (g y)
 
 /-- If `0 < α` and `0 < t`, then for every `τ ∈ Metric.ball t (t / 2)`, the absolute value of
 `HKtND α (x - y) τ * g y` is bounded above by `((n + 2) / t) * cND n α (t / 2) * |g y|`. -/
@@ -543,9 +495,7 @@ lemma meas_HKgradND_mul_dual {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) 
     (hα : 0 < α) (ht : 0 < t) :
     AEStronglyMeasurable (fun y ↦ (g y) • (toDual ℝ (E n)) (HKgradND α (x - y) t)) volume := by
   have h_eq : (fun y ↦ (g y) • (toDual ℝ (E n)) (HKgradND α (x - y) t)) = fun y ↦
-      (toDual ℝ (E n)) (g y • HKgradND α (x - y) t) := by
-    funext y
-    exact (map_smul (toDual ℝ (E n)) (g y) (HKgradND α (x - y) t)).symm
+      (toDual ℝ (E n)) (g y • HKgradND α (x - y) t) := by simp
   rw [h_eq]
   exact Continuous.comp_aestronglyMeasurable (ContinuousLinearMap.continuous
       (toDual ℝ (E n)).toContinuousLinearMap)
@@ -570,15 +520,9 @@ lemma swap_grad_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) 
       (Eventually.of_forall fun y ↦ bound_HKgradND_mul_loc ht hα x y g)
       (hg.norm.const_mul (KgradND n α t))
       (diff_HKgradND_mul g ht hα)
-  unfold gradient
-  rw [h_deriv_full.fderiv]
-  have h_integrand_eq : (fun y ↦ (g y) • (toDual ℝ (E n)) (HKgradND α (x - y) t)) = fun y ↦
-      toDual ℝ (E n) (g y • HKgradND α (x - y) t) := by
-    funext y
-    exact (map_smul (toDual ℝ (E n)) (g y) (HKgradND α (x - y) t)).symm
-  erw [h_integrand_eq, ContinuousLinearMap.integral_comp_comm (toDual ℝ (E n)).toContinuousLinearMap
-      (integ_HKgradND_mul_of_L1 g hα ht hg)]
-  exact LinearIsometryEquiv.symm_apply_apply (toDual ℝ (E n)) _
+  rw [h_deriv_full.hasGradientAt.gradient, LinearIsometryEquiv.symm_apply_eq]
+  exact (integral_congr_ae (.of_forall fun y ↦ (map_smul (toDual ℝ (E n)) (g y) _).symm)).trans
+    ((toDual ℝ (E n)).toContinuousLinearEquiv.integral_comp_comm _)
 
 /-- The spatial Hessian of the heat kernel as a continuous linear map. -/
 noncomputable def HKhessianND {n : ℕ} (α : ℝ) (x : E n) (t : ℝ) : E n →L[ℝ] E n :=
@@ -597,7 +541,6 @@ noncomputable def KHessianND (n : ℕ) (α t : ℝ) : ℝ :=
 lemma cont_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} :
     Continuous (fun y ↦ HKhessianND α (x - y) t) := by
   unfold HKhessianND
-  have h_dist : Continuous (fun y ↦ x - y) := continuous_const.sub continuous_id
   fun_prop
 
 /-- If `g` is almost everywhere strongly measurable, then `fun y ↦ g y • HKhessianND α (x - y) t` is
@@ -651,7 +594,6 @@ lemma trace_HKhessianND {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) (hα : 0 <
   dsimp [HKhessianND]
   rw [map_add, map_smul, LinearMap.trace_id, finrank_euclideanSpace_fin]
   rw [trace_smulRight_innerSL_eq, HKlaplacianND_eq_derivative ht hα]
-  simp only [smul_eq_mul]
   ring
 
 /-- Assume `0 < t`, `0 < α`, and `g` is integrable. Then `LinearMap.trace ℝ (E n) ((∫ y, g y •
@@ -665,18 +607,9 @@ lemma integral_trace_comm_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} (g : E n 
   let Tr : (E n →L[ℝ] E n) →L[ℝ] ℝ :=
     LinearMap.toContinuousLinearMap (LinearMap.trace ℝ (E n) ∘ₗ ContinuousLinearMap.coeLM ℝ)
   have hTr (A : E n →L[ℝ] E n) : Tr A = LinearMap.trace ℝ (E n) A := rfl
-  clear_value Tr
-  have h_integ_D : Integrable (fun y ↦ g y • HKhessianND α (x - y) t) volume := by
-    have h_pos : 0 ≤ KHessianND n α t := by unfold KHessianND; positivity
-    have h_bound : ∀ᵐ y ∂volume, ‖g y • HKhessianND α (x - y) t‖ ≤ ‖KHessianND n α t * ‖g y‖‖ := by
-      filter_upwards [bound_HKhessianND_mul g ht hα] with y hy
-      calc ‖g y • HKhessianND α (x - y) t‖
-        _ ≤ KHessianND n α t * ‖g y‖ := hy x (Metric.mem_ball_self (by norm_num))
-        _ = ‖KHessianND n α t * ‖g y‖‖ := (Real.norm_of_nonneg
-            (mul_nonneg h_pos (norm_nonneg _))).symm
-    exact Integrable.mono (hg.norm.const_mul (KHessianND n α t))
-      (meas_HKhessianND_mul g hg.aestronglyMeasurable) h_bound
-  let : CompleteSpace (E n →L[ℝ] E n) := FiniteDimensional.completeSpace ℝ _
+  have h_integ_D : Integrable (fun y ↦ g y • HKhessianND α (x - y) t) volume :=
+    (hg.norm.const_mul (KHessianND n α t)).mono' (meas_HKhessianND_mul g hg.aestronglyMeasurable)
+      ((bound_HKhessianND_mul g ht hα).mono fun y hy ↦ hy x (Metric.mem_ball_self one_pos))
   rw [← hTr, ← Tr.integral_comp_comm h_integ_D]
   refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
   change Tr (g y • HKhessianND α (x - y) t) = HKlaplacianND α (x - y) t * g y
@@ -689,9 +622,8 @@ lemma swap_laplacian_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → 
     Δ (fun x' ↦ ∫ y, heatKernelND α (x' - y) t * g y ∂volume) x =
       ∫ y, HKlaplacianND α (x - y) t * g y ∂volume := by
   have h_grad_eq : gradient (fun x' ↦ ∫ y, heatKernelND α (x' - y) t * g y ∂volume) =
-    fun x' ↦ ∫ y, g y • HKgradND α (x' - y) t ∂volume := by
-    funext x'
-    exact swap_grad_heatKernelND g ht hα hg
+    fun x' ↦ ∫ y, g y • HKgradND α (x' - y) t ∂volume :=
+    funext fun x' ↦ swap_grad_heatKernelND g ht hα hg
   rw [PDEResLib.Laplace.laplacian_eq_trace_fderiv_gradient, h_grad_eq]
   have h_deriv_full : HasFDerivAt (fun x' ↦ ∫ y, g y • HKgradND α (x' - y) t ∂volume)
     (∫ y, g y • HKhessianND α (x - y) t ∂volume) x := by
@@ -706,8 +638,7 @@ lemma swap_laplacian_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → 
       (bound_HKhessianND_mul g ht hα)
       (hg.norm.const_mul (KHessianND n α t))
       (diff_HKlaplacianND_mul g ht hα)
-  rw [h_deriv_full.fderiv]
-  exact integral_trace_comm_HKhessianND g ht hα hg
+  simpa [h_deriv_full.fderiv] using integral_trace_comm_HKhessianND g ht hα hg
 
 /-- Assume `0 < α`, `0 < t`, and `g` is integrable. Then for every `x : E n`, the derivative of
 `fun τ ↦ heatConvolutionHKND α g x τ` at `t` equals `α * Δ (fun x' ↦ heatConvolutionHKND α g x'
@@ -717,30 +648,12 @@ theorem heat_from_convolution_heatKernelND {n : ℕ} {α : ℝ} (g : E n → ℝ
     ∀ x : E n, deriv (fun τ ↦ heatConvolutionHKND α g x τ) t =
       α * Δ (fun x' ↦ heatConvolutionHKND α g x' t) x := by
   intro x
-  have h_lap : Δ (fun x' ↦ heatConvolutionHKND α g x' t) x =
-      ∫ y, HKlaplacianND α (x - y) t * g y ∂volume := by
-    have h_expand : (fun x' ↦ heatConvolutionHKND α g x' t) = fun x' ↦ ∫ y,
-        heatKernelND α (x' - y) t * g y ∂volume := by
-      ext x'
-      rw [heatConvolutionHKND]
-    rw [h_expand]
-    exact swap_laplacian_heatKernelND g ht hα hg
-  calc deriv (fun τ ↦ heatConvolutionHKND α g x τ) t
-    _ = deriv (fun τ ↦ ∫ y, heatKernelND α (x - y) τ * g y ∂volume)
-        t := by simp_rw [heatConvolutionHKND]
-    _ = ∫ y, HKtND α (x - y) t * g y ∂volume := (swap_t_heatKernelND g ht hα hg (x := x)).deriv
-    _ = ∫ y, α * (HKlaplacianND α (x - y) t * g y) ∂volume := by
-      have h_eq : ∀ y, HKtND α (x - y) t * g y = α *
-          (HKlaplacianND α (x - y) t * g y) := fun y ↦ by
-        have hpde : HKtND α (x - y) t = α * HKlaplacianND α (x - y) t := by
-          unfold HKtND HKlaplacianND
-          exact heatKernelND_solves_heat_eq α hα ht (x := x - y)
-        rw [hpde]
-        ring
-      simp_rw [h_eq]
-    _ = α * ∫ y, HKlaplacianND α (x - y) t * g y ∂volume := MeasureTheory.integral_const_mul α
-        (fun y ↦ HKlaplacianND α (x - y) t * g y)
-    _ = α * Δ (fun x' ↦ heatConvolutionHKND α g x' t) x := by rw [h_lap]
+  simp only [heatConvolutionHKND]
+  rw [(swap_t_heatKernelND g ht hα hg).deriv, swap_laplacian_heatKernelND g ht hα hg,
+    ← integral_const_mul]
+  refine integral_congr_ae (.of_forall fun y ↦ ?_)
+  exact (congrArg (· * g y) (heatKernelND_solves_heat_eq α hα ht (x := x - y))).trans
+    (mul_assoc _ _ _)
 
 variable {n : ℕ} {g : E n → ℝ} (hg_int : Integrable g volume)
 
@@ -764,31 +677,14 @@ lemma integrable_heatKernelND_abs_g {n : ℕ} {α t : ℝ} {x : E n} (g : E n �
 /-- For integrable data the solution of the heat equation tends to zero as `t → ∞`. -/
 theorem heat_eq_decayND (x : E n) (α : ℝ) (hα : 0 < α) (hg_int : Integrable g) (hn : n ≠ 0) :
     Tendsto (fun t ↦ heatConvolutionHKND α g x t) atTop (𝓝 0) := by
-  have h_sqrt : Tendsto (fun t ↦ Real.sqrt (4 * Real.pi * α * t)) atTop atTop := by
-    simp_rw [Real.sqrt_eq_rpow]
-    exact (tendsto_rpow_atTop (by norm_num : 0 < (1 / 2 : ℝ))).comp
-        (Tendsto.const_mul_atTop (by positivity) tendsto_id)
   have h_pow : Tendsto (fun t ↦ (Real.sqrt (4 * Real.pi * α * t))^n) atTop atTop :=
-    (tendsto_pow_atTop hn).comp h_sqrt
-  have h_lim : Tendsto (fun t ↦ (∫ y, |g y|) / (Real.sqrt (4 * Real.pi * α * t))^n) atTop
-      (𝓝 0) := by
-    simpa [div_eq_mul_inv] using Tendsto.const_mul (∫ y, |g y|) (tendsto_inv_atTop_zero.comp h_pow)
-  have h_bound : ∀ᶠ t in atTop, |heatConvolutionHKND α g x t| ≤ (∫ y, |g y|) /
-      (Real.sqrt (4 * Real.pi * α * t))^n := by
-    filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
-    simp_rw [heatConvolutionHKND]
-    calc |∫ y, heatKernelND α (x - y) t * g y|
-      _ ≤ ∫ y, |heatKernelND α (x - y) t * g y| := abs_integral_le_integral_abs
-      _ = ∫ y, heatKernelND α (x - y) t * |g y| := by
-        congr 1 with y
-        rw [abs_mul, abs_of_nonneg (heatKernelND_bound_pointwise hα ht y).1]
-      _ ≤ ∫ y, (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * |g y| := by
-        refine integral_mono (integrable_heatKernelND_abs_g g hα ht hg_int)
-          (Integrable.const_mul hg_int.abs _) fun y ↦ ?_
-        exact mul_le_mul_of_nonneg_right (heatKernelND_bound_pointwise hα ht y).2 (abs_nonneg _)
-      _ = (∫ y, |g y|) / (Real.sqrt (4 * Real.pi * α * t))^n := by rw [integral_const_mul]; ring
-  rw [tendsto_zero_iff_abs_tendsto_zero]
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h_lim
-    (Eventually.of_forall fun _ ↦ abs_nonneg _) h_bound
+    (tendsto_pow_atTop hn).comp
+      (Real.tendsto_sqrt_atTop.comp (tendsto_id.const_mul_atTop (by positivity)))
+  refine squeeze_zero_norm' ?_ (tendsto_const_nhds (x := ∫ y, |g y|).div_atTop h_pow)
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+  rw [heatConvolutionHKND, div_eq_mul_one_div, mul_comm, ← integral_const_mul]
+  refine norm_integral_le_of_norm_le (hg_int.abs.const_mul _) (.of_forall fun y ↦ ?_)
+  rw [norm_mul, Real.norm_of_nonneg (heatKernelND_bound_pointwise hα ht y).1]
+  exact mul_le_mul_of_nonneg_right (heatKernelND_bound_pointwise hα ht y).2 (abs_nonneg _)
 
 end Heat

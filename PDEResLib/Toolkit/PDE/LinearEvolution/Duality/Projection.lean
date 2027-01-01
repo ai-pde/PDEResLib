@@ -150,8 +150,7 @@ theorem projV_projV (N : ℕ) (v : V) : Q.projV N (Q.projV N v) = Q.projV N v :=
 theorem norm_proj_le (N : ℕ) (h : H) : ‖Q.proj N h‖ ≤ ‖h‖ := by
   have h1 : ‖Q.proj N h‖ ^ 2 = ⟪h, Q.proj N h⟫ := by
     rw [← real_inner_self_eq_norm_sq, Q.inner_proj_left, Q.proj_proj]
-  have h2 := real_inner_le_norm h (Q.proj N h)
-  nlinarith [norm_nonneg (Q.proj N h), norm_nonneg h]
+  nlinarith [norm_nonneg (Q.proj N h), norm_nonneg h, real_inner_le_norm h (Q.proj N h)]
 
 /-- For `ℓ ∈ H'` with Riesz representative `y`, `‖ℓ ∘ (1 − P N)‖ ≤ ‖y − P N y‖`. -/
 theorem norm_comp_id_sub_proj_le (N : ℕ) (ℓ : StrongDual ℝ H) :
@@ -206,13 +205,11 @@ theorem projSkewForm_apply_of_mem (N : ℕ) {v : V} (hv : v ∈ Q.skewForm.domai
 /-- On the range of `P_V N`, `σ_N = σ`. -/
 theorem projSkewForm_apply_of_projV_eq (N : ℕ) {v : V} (hv : Q.projV N v = v) :
     Q.projSkewForm N v = Q.skewForm ⟨v, hv ▸ Q.projV_mem_domain N v⟩ := by
-  rw [projSkewForm_apply]
   exact congrArg Q.skewForm (Subtype.ext hv)
 
 /-- `σ_N(v, P N h) = σ_N(v, h)`. -/
 theorem projSkewForm_apply_proj (N : ℕ) (v : V) (h : H) :
     Q.projSkewForm N v (Q.proj N h) = Q.projSkewForm N v h := by
-  rw [projSkewForm_apply]
   exact (Q.skewForm_projV N ⟨_, Q.projV_mem_domain N v⟩ h).symm.trans
     (congrArg (fun f : StrongDual ℝ H ↦ f h)
       (congrArg Q.skewForm (Subtype.ext (Q.projV_projV N v))))
@@ -228,8 +225,7 @@ theorem abs_projSkewForm_self_le (N : ℕ) (v : V) :
   rw [e]
   refine (Q.abs_skewForm_self_le d).trans (mul_le_mul_of_nonneg_left ?_ Q.skewConst_nonneg)
   have h1 : Q.incWH (Q.incVW d) = Q.proj N (Q.ι v) := Q.ι_projV N v
-  rw [h1]
-  exact pow_le_pow_left₀ (norm_nonneg _) (Q.norm_proj_le N _) 2
+  simpa [h1] using pow_le_pow_left₀ (norm_nonneg _) (Q.norm_proj_le N _) 2
 
 /-! ### The truncated problems -/
 

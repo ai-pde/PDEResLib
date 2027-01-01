@@ -133,11 +133,9 @@ theorem MemWkp.exists_subseq_tendsto_of_fracDiffENorm_le_of_hasLipschitzBoundary
       MemLp g p (μ.restrict Ω) ∧
       Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ Ω j (f (φ n)) - g) p (μ.restrict Ω))
         atTop (𝓝 0) :=
-  MemWkp.exists_subseq_tendsto_of_totallyBounded (P := fun f ↦
-    (∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i f) p (μ.restrict Ω) ≤ ENNReal.ofReal M) ∧
-      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M) (fun _ hj ↦
-    (totallyBounded_setOf_weakIteratedFDeriv_of_hasLipschitzBoundary hp hL hΩb hσ M hj).subset
-      fun _ ⟨f, hf, hP, hu⟩ ↦ ⟨f, hf, hP.1, hP.2, hu⟩) hf fun n ↦ ⟨hfM n, hsM n⟩
+  exists_subseq_tendsto_of_fracDiffENorm_le_of_totallyBounded
+    (fun _ hj ↦ totallyBounded_setOf_weakIteratedFDeriv_of_hasLipschitzBoundary hp hL hΩb hσ M hj)
+    hf hfM hsM
 
 end HigherOrder
 
@@ -228,9 +226,8 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_fracDiffENorm {Ω : Set E}
       eLpNorm g q (μ.restrict Ω) ≤ C * (eLpNorm g p (μ.restrict Ω) + fracDiffENorm μ Ω p s g) := by
   rcases subsingleton_or_nontrivial E with hE | hE
   · -- in the trivial space the exponent condition fails
-    have hn := (pos_of_one_div_sub_div_lt_one_div hp1 hp hpq (Nat.cast_nonneg _) hpqs).2
-    rw [Module.finrank_zero_of_subsingleton, Nat.cast_zero] at hn
-    exact absurd hn (lt_irrefl 0)
+    simpa [Module.finrank_zero_of_subsingleton, Nat.cast_zero] using
+      (pos_of_one_div_sub_div_lt_one_div hp1 hp hpq (Nat.cast_nonneg _) hpqs).2
   · exact (hL.hasConeCondition hΩb).exists_eLpNorm_le_fracDiffENorm μ F hΩm hp1 hp hpq hpqs
 
 end Embedding

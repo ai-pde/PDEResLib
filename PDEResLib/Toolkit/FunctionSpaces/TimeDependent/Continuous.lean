@@ -65,16 +65,13 @@ theorem HasWeakLineDeriv.exists_continuousOn_Icc (hab : a < b) {u w : ℝ → X}
     ∃ ũ : ℝ → X, ContinuousOn ũ (Icc a b) ∧ ũ =ᵐ[volume.restrict (Ioo a b)] u ∧
       ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, ũ t - ũ s = ∫ τ in s..t, w τ := by
   obtain ⟨C, hC⟩ := h.exists_ae_eq_add_intervalIntegral_of_integrableOn hab hw
-  have hwI : IntegrableOn w (Icc a b) := by
-    rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]; exact hw
+  have hwI : IntegrableOn w (Icc a b) := (integrableOn_Icc_iff_integrableOn_Ioo).2 hw
   have hii : ∀ t ∈ Icc a b, IntervalIntegrable w volume a t := fun t ht ↦
     (hwI.mono_set (by rw [uIcc_of_le ht.1]; exact Icc_subset_Icc_right ht.2)).intervalIntegrable
   have hcont : ContinuousOn (fun t ↦ ∫ τ in a..t, w τ) (Icc a b) := by
-    have := intervalIntegral.continuousOn_primitive_interval (a := a) (b := b)
-      (by rwa [uIcc_of_le hab.le])
-    rwa [uIcc_of_le hab.le] at this
-  refine ⟨fun t ↦ C + ∫ τ in a..t, w τ, continuousOn_const.add hcont,
-    EventuallyEq.symm hC,
+    simpa [uIcc_of_le hab.le, hwI] using
+      intervalIntegral.continuousOn_primitive_interval (f := w) (μ := volume) (a := a) (b := b)
+  refine ⟨fun t ↦ C + ∫ τ in a..t, w τ, continuousOn_const.add hcont, EventuallyEq.symm hC,
     fun s hs t ht ↦ ?_⟩
   rw [add_sub_add_left_eq_sub, intervalIntegral.integral_interval_sub_left (hii t ht) (hii s hs)]
 
@@ -98,11 +95,8 @@ theorem norm_le_of_ae_eq_of_integral (hab : a < b) {u w ũ : ℝ → X}
     (hFTC : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, ũ t - ũ s = ∫ τ in s..t, w τ) {t : ℝ}
     (ht : t ∈ Icc a b) :
     ‖ũ t‖ ≤ (b - a)⁻¹ * (∫ s in Ioo a b, ‖u s‖) + ∫ s in Ioo a b, ‖w s‖ := by
-  obtain ⟨K, hK⟩ : ∃ K, K = ∫ s in Ioo a b, ‖w s‖ := ⟨_, rfl⟩
-  rw [← hK]
+  set K := ∫ s in Ioo a b, ‖w s‖ with hK
   have hpos : 0 < b - a := sub_pos.2 hab
-  have hwI : IntegrableOn (fun s ↦ ‖w s‖) (Ioc a b) := by
-    rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Ioc]; exact hw.norm
   -- `‖ũ t‖ ≤ ‖u s‖ + K` for a.e. `s ∈ (a, b)`
   have hpt : ∀ᵐ s ∂volume.restrict (Ioo a b), ‖ũ t‖ ≤ ‖u s‖ + K := by
     filter_upwards [hũ, ae_restrict_mem measurableSet_Ioo] with s hs hsI
@@ -110,8 +104,8 @@ theorem norm_le_of_ae_eq_of_integral (hab : a < b) {u w ũ : ℝ → X}
     have hint : ‖∫ τ in s..t, w τ‖ ≤ K := by
       refine intervalIntegral.norm_integral_le_integral_norm_uIoc.trans ?_
       rw [hK, ← integral_Ioc_eq_integral_Ioo]
-      refine setIntegral_mono_set hwI (Eventually.of_forall fun _ ↦ norm_nonneg _)
-        (Eventually.of_forall fun x hx ↦ ?_)
+      refine setIntegral_mono_set ((integrableOn_Ioc_iff_integrableOn_Ioo).2 hw.norm)
+        (Eventually.of_forall fun _ ↦ norm_nonneg _) (Eventually.of_forall fun x hx ↦ ?_)
       exact ⟨lt_of_le_of_lt (le_inf hsI'.1 ht.1) hx.1, hx.2.trans (sup_le hsI'.2 ht.2)⟩
     calc ‖ũ t‖ = ‖ũ s + (ũ t - ũ s)‖ := by rw [add_sub_cancel]
       _ ≤ ‖ũ s‖ + ‖ũ t - ũ s‖ := norm_add_le _ _
@@ -136,13 +130,11 @@ theorem norm_le_of_ae_eq_of_memLp (hab : a < b) {p : ℝ≥0∞} (hp : 1 ≤ p) 
     (ht : t ∈ Icc a b) :
     ‖ũ t‖ ≤ (b - a) ^ (-p.toReal⁻¹) * (eLpNorm u p (volume.restrict (Ioo a b))).toReal +
       (b - a) ^ (1 - p.toReal⁻¹) * (eLpNorm w p (volume.restrict (Ioo a b))).toReal := by
-  have hpos : 0 < b - a := sub_pos.2 hab
   have h1 := norm_le_of_ae_eq_of_integral hab (hu.integrable hp) (hw.integrable hp) hũ hFTC ht
   have hU := setIntegral_norm_le_eLpNorm hab.le hp hu
   have hW := setIntegral_norm_le_eLpNorm hab.le hp hw
   have e : (b - a)⁻¹ * (b - a) ^ (1 - p.toReal⁻¹) = (b - a) ^ (-p.toReal⁻¹) := by
-    rw [Real.rpow_sub hpos, Real.rpow_one, Real.rpow_neg hpos.le]
-    field_simp
+    rw [← Real.rpow_neg_one, ← Real.rpow_add (sub_pos.2 hab)]; ring_nf
   calc ‖ũ t‖ ≤ (b - a)⁻¹ * (∫ s in Ioo a b, ‖u s‖) + ∫ s in Ioo a b, ‖w s‖ := h1
     _ ≤ (b - a)⁻¹ * ((b - a) ^ (1 - p.toReal⁻¹) *
           (eLpNorm u p (volume.restrict (Ioo a b))).toReal) +
@@ -186,8 +178,7 @@ private theorem repAux_ae_eq (hab : a < b) (u : W^{1,p}(a, b; X)) :
     IccExtend hab.le (repAux hab u) =ᵐ[volume.restrict (Ioo a b)] u := by
   filter_upwards [(exists_continuousOn_Icc hab u).choose_spec.2.1,
     ae_restrict_mem measurableSet_Ioo] with t h1 h2
-  rw [IccExtend_of_mem _ _ (Ioo_subset_Icc_self h2), repAux_apply]
-  exact h1
+  simpa [IccExtend_of_mem _ _ (Ioo_subset_Icc_self h2), repAux_apply] using h1
 
 omit [NormedSpace ℝ X] [CompleteSpace X] in
 /-- Uniqueness, for elements of `C([a, b]; X)`. -/
@@ -203,26 +194,20 @@ private theorem eq_of_ae_eq' (hab : a < b) {f g : C(Icc a b, X)} {u : ℝ → X}
 private theorem repAux_add (hab : a < b) (u v : W^{1,p}(a, b; X)) :
     repAux hab (u + v) = repAux hab u + repAux hab v := by
   refine eq_of_ae_eq' hab (repAux_ae_eq hab (u + v)) ?_
-  have hc : ((u + v : W^{1,p}(a, b; X)) : ℝ → X) =ᵐ[volume.restrict (Ioo a b)] ⇑u + ⇑v :=
-    WkpSpace.coeFn_add u v
-  exact ((repAux_ae_eq hab u).add (repAux_ae_eq hab v)).trans hc.symm
+  exact ((repAux_ae_eq hab u).add (repAux_ae_eq hab v)).trans (WkpSpace.coeFn_add u v).symm
 
 /-- The auxiliary representative is homogeneous in `u`. -/
 private theorem repAux_smul (hab : a < b) (c : ℝ) (u : W^{1,p}(a, b; X)) :
     repAux hab (c • u) = c • repAux hab u := by
   refine eq_of_ae_eq' hab (repAux_ae_eq hab (c • u)) ?_
-  have hc : ((c • u : W^{1,p}(a, b; X)) : ℝ → X) =ᵐ[volume.restrict (Ioo a b)] c • ⇑u :=
-    WkpSpace.coeFn_smul c u
-  exact ((repAux_ae_eq hab u).const_smul c).trans hc.symm
+  exact ((repAux_ae_eq hab u).const_smul c).trans (WkpSpace.coeFn_smul c u).symm
 
 /-- The pointwise bound for the representative. -/
 private theorem norm_repAux_apply_le (hab : a < b) (u : W^{1,p}(a, b; X)) (t : Icc a b) :
     ‖repAux hab u t‖ ≤ ((b - a) ^ (-p.toReal⁻¹) + (b - a) ^ (1 - p.toReal⁻¹)) * ‖u‖ := by
   obtain ⟨-, h2, h3⟩ := (exists_continuousOn_Icc hab u).choose_spec
-  have hpos : 0 < b - a := sub_pos.2 hab
   have hb := norm_le_of_ae_eq_of_memLp hab Fact.out (memLp u)
     (memLp_weakFDeriv_one u.memWkp le_rfl) h2 h3 t.property
-  rw [repAux_apply]
   refine hb.trans ?_
   rw [add_mul]
   gcongr
@@ -239,7 +224,7 @@ def continuousRep (hab : a < b) : W^{1,p}(a, b; X) →L[ℝ] C(Icc a b, X) :=
       map_add' := repAux_add hab
       map_smul' := repAux_smul hab }
     ((b - a) ^ (-p.toReal⁻¹) + (b - a) ^ (1 - p.toReal⁻¹)) fun u ↦
-      (ContinuousMap.norm_le _ (by have := sub_pos.2 hab; positivity)).2
+      (ContinuousMap.norm_le _ (by positivity)).2
         (norm_repAux_apply_le hab u)
 
 /-- **Defining property**: the continuous representative agrees a.e. on `(a, b)` with `u`. -/
@@ -280,7 +265,7 @@ theorem norm_continuousRep_apply_le (hab : a < b) (u : W^{1,p}(a, b; X)) (t : Ic
 theorem norm_continuousRep_le (hab : a < b) :
     ‖(continuousRep hab : W^{1,p}(a, b; X) →L[ℝ] C(Icc a b, X))‖ ≤
       (b - a) ^ (-p.toReal⁻¹) + (b - a) ^ (1 - p.toReal⁻¹) :=
-  LinearMap.mkContinuous_norm_le _ (by have := sub_pos.2 hab; positivity) _
+  LinearMap.mkContinuous_norm_le _ (by positivity) _
 
 end Bundled
 

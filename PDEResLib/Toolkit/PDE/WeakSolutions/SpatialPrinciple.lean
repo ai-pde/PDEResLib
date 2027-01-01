@@ -63,8 +63,7 @@ theorem dense_range_toLp_of_hasCompactSupport (hp : p ≠ ⊤) :
     Dense (range fun φ : {φ : X → ℝ // HasCompactSupport φ ∧ ContDiff ℝ ∞ φ} ↦
       (φ.property.2.continuous.memLp_of_hasCompactSupport (μ := μ) (p := p) φ.property.1).toLp
           φ.val) := by
-  intro f
-  refine (mem_closure_iff_nhds_basis Metric.nhds_basis_closedBall).2 fun ε hε ↦ ?_
+  refine fun f ↦ (mem_closure_iff_nhds_basis Metric.nhds_basis_closedBall).2 fun ε hε ↦ ?_
   obtain ⟨g, hg₁, hg₂, hg₃⟩ := MemLp.exist_eLpNorm_sub_le hp Fact.out (Lp.memLp f) hε
   let hgm := hg₂.continuous.memLp_of_hasCompactSupport (μ := μ) (p := p) hg₁
   refine ⟨hgm.toLp g, ⟨⟨g, hg₁, hg₂⟩, rfl⟩, ?_⟩
@@ -85,7 +84,6 @@ theorem tendsto_integral_mul_of_tendsto_eLpNorm {ι : Type*} {l : Filter ι} {a 
     {a₀ f : X → ℝ} (ha : ∀ i, MemLp (a i) 2 μ) (ha₀ : MemLp a₀ 2 μ) (hf : MemLp f 2 μ)
     (hlim : Tendsto (fun i ↦ eLpNorm (a i - a₀) 2 μ) l (𝓝 0)) :
     Tendsto (fun i ↦ ∫ x, a i x * f x ∂μ) l (𝓝 (∫ x, a₀ x * f x ∂μ)) := by
-  have : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
   have hL : Tendsto (fun i ↦ (ha i).toLp (a i)) l (𝓝 (ha₀.toLp a₀)) := by
     rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm]
     refine hlim.congr fun i ↦ eLpNorm_congr_ae ?_
@@ -93,13 +91,10 @@ theorem tendsto_integral_mul_of_tendsto_eLpNorm {ι : Type*} {l : Filter ι} {a 
     simp [hx]
   have hinner : ∀ (b : X → ℝ) (hb : MemLp b 2 μ), ⟪hb.toLp b, hf.toLp f⟫ = ∫ x, b x * f x ∂μ :=
     fun b hb ↦ by
-      rw [MeasureTheory.L2.inner_def]
       refine integral_congr_ae ?_
       filter_upwards [hb.coeFn_toLp, hf.coeFn_toLp] with x h₁ h₂
       rw [h₁, h₂, Real.inner_apply]
-  have h := (hL.inner (𝕜 := ℝ) (tendsto_const_nhds (x := hf.toLp f)))
-  simp only [hinner] at h
-  exact h
+  simpa only [hinner] using hL.inner (𝕜 := ℝ) (tendsto_const_nhds (x := hf.toLp f))
 
 end Limit
 
@@ -120,8 +115,7 @@ theorem integral_weakFDeriv_apply_mul_eq_neg {f f' g : E → ℝ} {v : E}
   obtain ⟨φ, hφ⟩ := hg.exists_testFunction_tendsto (by norm_num) (by norm_num)
   -- the identity on the test functions
   have htest : ∀ n, ∫ x, fderiv ℝ (φ n) x v * f x ∂μ = -∫ x, φ n x * f' x ∂μ := fun n ↦ by
-    have h := (hasWeakLineDeriv_iff_integral.1 hf).2.2 (φ n)
-    simpa only [TopologicalSpace.Opens.coe_top, Measure.restrict_univ, smul_eq_mul] using h
+    simpa using (hasWeakLineDeriv_iff_integral.1 hf).2.2 (φ n)
   -- the two limits
   have hg₁ : MemLp (fun x ↦ weakFDeriv μ ⊤ g x v) 2 μ := by
     have := hg.memLp_weakFDeriv (le_refl 1)

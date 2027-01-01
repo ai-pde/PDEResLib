@@ -113,28 +113,12 @@ theorem weakIteratedFDeriv_ofTestFunction_ae_eq (φ : 𝓓(Ω, F)) (j : ℕ) :
 /-- `ofTestFunction` is additive. -/
 theorem ofTestFunction_add (φ ψ : 𝓓(Ω, F)) :
     (ofTestFunction (φ + ψ) : WeightedWkpSpace μ w p k F) =
-      ofTestFunction φ + ofTestFunction ψ := by
-  refine ext (Lp.ext ?_)
-  filter_upwards [coeFn_ofTestFunction (μ := μ) (w := w) (p := p) (k := k) (φ + ψ),
-    coeFn_ofTestFunction (μ := μ) (w := w) (p := p) (k := k) φ,
-    coeFn_ofTestFunction (μ := μ) (w := w) (p := p) (k := k) ψ,
-    Lp.coeFn_add (ofTestFunction φ : WeightedWkpSpace μ w p k F).toLp
-      (ofTestFunction ψ : WeightedWkpSpace μ w p k F).toLp] with x h1 h2 h3 h4
-  rw [toLp_add, h4, Pi.add_apply]
-  rw [coeFn_def] at h1 h2 h3
-  rw [h1, h2, h3, FunLike.coe_add, Pi.add_apply]
+      ofTestFunction φ + ofTestFunction ψ := rfl
 
 /-- `ofTestFunction` commutes with scalars of any normed field `𝕜` acting on `F`. -/
 theorem ofTestFunction_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMulCommClass ℝ 𝕜 F]
     (c : 𝕜) (φ : 𝓓(Ω, F)) :
-    (ofTestFunction (c • φ) : WeightedWkpSpace μ w p k F) = c • ofTestFunction φ := by
-  refine ext (Lp.ext ?_)
-  filter_upwards [coeFn_ofTestFunction (μ := μ) (w := w) (p := p) (k := k) (c • φ),
-    coeFn_ofTestFunction (μ := μ) (w := w) (p := p) (k := k) φ,
-    Lp.coeFn_smul c (ofTestFunction φ : WeightedWkpSpace μ w p k F).toLp] with x h1 h2 h3
-  rw [toLp_smul, h3, Pi.smul_apply]
-  rw [coeFn_def] at h1 h2
-  rw [h1, h2, FunLike.coe_smul, Pi.smul_apply]
+    (ofTestFunction (c • φ) : WeightedWkpSpace μ w p k F) = c • ofTestFunction φ := rfl
 
 /-- `ofTestFunction` is injective: a test function is determined by its class in
 `W^{k,p}(Ω, w; F)`. -/
@@ -195,18 +179,10 @@ theorem tendsto_iff_eLpNorm {w : ContinuousWeight Ω} {ι : Type*} {l : Filter �
       l (𝓝 0) := by
   rw [(toPiLpₗᵢ μ w p k F).isometry.isUniformInducing.isInducing.tendsto_nhds_iff,
     (PiLp.homeomorph p _).isInducing.tendsto_nhds_iff, tendsto_pi_nhds]
-  have key : ∀ (j : ℕ) (hj : j ≤ k), Tendsto (fun i ↦ derivLp j hj (u i)) l
-      (𝓝 (derivLp j hj u₀)) ↔ Tendsto (fun i ↦ eLpNorm (fun x ↦
-        weakIteratedFDeriv μ Ω j (u i) x - weakIteratedFDeriv μ Ω j u₀ x) p (w.measure μ))
-        l (𝓝 0) := by
-    intro j hj
-    rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
-    refine Iff.trans ?_ (tendsto_eLpNorm_toFrobenius_iff
-      (fun i ↦ ((u i).memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable.sub
-        (u₀.memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable))
-    refine tendsto_congr fun i ↦ eLpNorm_congr_ae ?_
-    filter_upwards [coeFn_derivLp j hj (u i), coeFn_derivLp j hj u₀] with x h1 h2
-    rw [Pi.sub_apply, h1, h2, FrobeniusMultilinear.toFrobenius_sub]
+  have key (j : ℕ) (hj : j ≤ k) := tendsto_lp_toFrobenius_iff (l := l)
+    (fun i ↦ ((u i).memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable)
+    (u₀.memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
+    (fun i ↦ coeFn_derivLp j hj (u i)) (coeFn_derivLp j hj u₀)
   exact ⟨fun h j hj ↦ (key j hj).1 (h ⟨j, Nat.lt_succ_of_le hj⟩),
     fun h j ↦ (key j (Nat.lt_succ_iff.1 j.isLt)).2 (h j (Nat.lt_succ_iff.1 j.isLt))⟩
 
@@ -411,8 +387,7 @@ theorem inner_ofTestFunction_euclidean (φ ψ : 𝓓(Ω, F)) :
     intro x
     rw [FrobeniusMultilinear.inner_eq_sum_inner_orthonormalBasis b, Finset.mul_sum]
     simp only [b, EuclideanSpace.basisFun_apply]
-  simp only [hpt]
-  exact integral_finsetSum _ fun i _ ↦ hint i
+  simpa [hpt] using integral_finsetSum _ fun i _ ↦ hint i
 
 end EuclideanScalar
 

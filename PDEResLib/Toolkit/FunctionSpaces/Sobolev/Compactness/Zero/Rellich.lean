@@ -298,17 +298,10 @@ theorem WkpZero.toLp_mem_setOf_memWkpZero {R : ℝ} {u : WkpZero μ Ω p 1 F} (h
       v =ᵐ[μ.restrict Ω] f} := by
   set w : WkpSpace μ Ω p 1 F := u.val
   have hw : ‖w‖ ≤ R := hu
-  refine ⟨w, mem_WkpZero_iff.1 u.property, ?_, ?_, EventuallyEq.rfl⟩
-  · rw [WkpSpace.coeFn_def, ← Lp.eNorm_def, ← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_toLp_le w).trans hw)
-  · calc eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω)
-        ≤ ‖WkpSpace.derivLp 1 le_rfl w‖ₑ := by
-          rw [WkpSpace.enorm_derivLp]
-          exact eLpNorm_mono (w.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-            fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius _
-      _ ≤ ENNReal.ofReal R := by
-          rw [← ofReal_norm]
-          exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_derivLp_le 1 le_rfl w).trans hw)
+  refine ⟨w, mem_WkpZero_iff.1 u.property, ?_,
+    WkpSpace.eLpNorm_weakIteratedFDeriv_le_ofReal hw le_rfl, .rfl⟩
+  rw [WkpSpace.coeFn_def, ← Lp.eNorm_def, ← ofReal_norm]
+  exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_toLp_le w).trans hw)
 
 /-- **Rellich–Kondrachov on `W₀^{1,p}`, operator form**: for `Ω` bounded open, `1 ≤ p < ∞` and `F`
 finite-dimensional, the inclusion `W₀^{1,p}(Ω; F) → Lᵖ(Ω; F)` is a compact operator. -/

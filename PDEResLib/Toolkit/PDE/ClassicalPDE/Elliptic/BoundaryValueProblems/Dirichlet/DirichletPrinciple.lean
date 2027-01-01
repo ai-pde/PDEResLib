@@ -41,7 +41,7 @@ lemma linear_coeff_eq_zero {K M : ℝ} (h : ∀ t : ℝ, 0 ≤ 2 * t * K + t ^ 2
   by_contra hK
   have h1 := h 1; have hm1 := h (-1)
   have hM : 0 < M := by
-    by_contra hM_le; push Not at hM_le; exact hK (by nlinarith)
+    by_contra hM_le; exact hK (by nlinarith)
   have h2 := h (-K / M)
   have hsimp : 2 * (-K / M) * K + (-K / M) ^ 2 * M = -(K ^ 2 / M) := by field_simp; ring
   have hpos : 0 < K ^ 2 / M := div_pos (by positivity) hM
@@ -91,14 +91,12 @@ theorem dirichletForm_self (u : WkpSpace volume Ω 2 1 ℝ) :
 /-- `dirichletForm` preserves addition in the second argument. -/
 theorem dirichletForm_add_right (u v w : WkpSpace volume Ω 2 1 ℝ) :
     dirichletForm u (v + w) = dirichletForm u v + dirichletForm u w := by
-  rw [dirichletForm, WkpSpace.derivLp_add, inner_add_right]
-  rfl
+  simp [dirichletForm, WkpSpace.derivLp_add, inner_add_right]
 
 /-- `dirichletForm u (c • w)` equals `c * dirichletForm u w`. -/
 theorem dirichletForm_smul_right (u : WkpSpace volume Ω 2 1 ℝ) (c : ℝ)
     (w : WkpSpace volume Ω 2 1 ℝ) : dirichletForm u (c • w) = c * dirichletForm u w := by
-  rw [dirichletForm, WkpSpace.derivLp_smul, real_inner_smul_right]
-  rfl
+  simp [dirichletForm, WkpSpace.derivLp_smul, real_inner_smul_right]
 
 /-- `E(u + w) = E(u) + 2 a(u,w) + E(w)`. -/
 theorem dirichletEnergy_add (u w : WkpSpace volume Ω 2 1 ℝ) :
@@ -125,8 +123,7 @@ theorem abs_dirichletForm_le (u w : WkpSpace volume Ω 2 1 ℝ) :
       _ ≤ ‖u‖ * ‖w‖ := mul_le_mul (u.norm_derivLp_le 1 le_rfl) (w.norm_derivLp_le 1 le_rfl)
           (norm_nonneg _) (norm_nonneg _)
       _ ≤ Module.finrank ℝ E * ‖u‖ * ‖w‖ := by
-          rw [mul_assoc]
-          exact le_mul_of_one_le_left (by positivity) (by exact_mod_cast h)
+          simpa [mul_assoc] using le_mul_of_one_le_left (by positivity) (by exact_mod_cast h)
 
 /-- The Dirichlet form is continuous in its second argument. -/
 theorem continuous_dirichletForm_right (u : WkpSpace volume Ω 2 1 ℝ) :
@@ -144,12 +141,10 @@ theorem dirichletForm_eq_integral_sum {ι : Type*} [Fintype ι] (b : Orthonormal
     (u w : WkpSpace volume Ω 2 1 ℝ) :
     dirichletForm u w = ∫ x in Ω, ∑ i, weakFDeriv volume Ω u x (b i) *
       weakFDeriv volume Ω w x (b i) := by
-  rw [dirichletForm, L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [WkpSpace.coeFn_derivLp 1 le_rfl u, WkpSpace.coeFn_derivLp 1 le_rfl w]
     with x hu hw
   rw [hu, hw, FrobeniusMultilinear.inner_eq_sum_applyCLM b]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [FrobeniusMultilinear.applyCLM_apply, weakFDeriv_apply, Real.inner_apply]
 
 /-- **The Dirichlet form of `C¹` representatives**: if `u = v` and `w = v'` a.e. on `Ω` with `v`,
@@ -162,8 +157,7 @@ theorem dirichletForm_eq_integral_inner_gradient {u w : WkpSpace volume Ω 2 1 �
   refine integral_congr_ae ?_
   filter_upwards [weakFDeriv_congr_ae huv, weakFDeriv_congr_ae hwv, weakFDeriv_ae_eq_fderiv hv,
     weakFDeriv_ae_eq_fderiv hv'] with x h1 h2 h3 h4
-  rw [h1, h2, h3, h4]
-  exact Laplace.sum_fderiv_mul_eq_inner_gradient _ v v' x
+  simpa [h1, h2, h3, h4] using Laplace.sum_fderiv_mul_eq_inner_gradient _ v v' x
 
 /-- **The Dirichlet form against a test function**: `a(u,φ) = −∫_Ω u Δφ` for `u ∈ H¹(Ω)` and
 `φ ∈ 𝓓(Ω)` (the definition of the weak derivatives, applied to `∂_{bᵢ}φ`). -/
@@ -180,8 +174,6 @@ theorem dirichletForm_testFunctionToWkpSpace_eq_neg_integral_mul_laplacian
     φ.contDiff.of_le (WithTop.coe_le_coe.mpr le_top)
   have h2 : ∀ i x, (∂_{b i} (∂_{b i} φ) : 𝓓(Ω, ℝ)) x =
       fderiv ℝ (fderiv ℝ (φ : E → ℝ)) x (b i) (b i) := fun i x ↦ by
-    rw [testFunction_lineDerivOp_apply, show ((∂_{b i} φ : 𝓓(Ω, ℝ)) : E → ℝ) =
-      fun y ↦ fderiv ℝ φ y (b i) from funext (testFunction_lineDerivOp_apply φ (b i))]
     exact Laplace.fderiv_apply_const
       ((hφ2.fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero x) _ _
   -- one direction: `∫_Ω Du(bᵢ) ∂ᵢφ = −∫_Ω u ∂ᵢ∂ᵢφ`
@@ -256,22 +248,16 @@ theorem dirichletForm_eq_integral_of_ae_eq (u w : WkpSpace volume Ω 2 1 ℝ) {�
     (hw : ⇑w =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] φ) :
     dirichletForm u w =
       ∫ x in Ω, ∑ i, u.partialDerivLp i le_rfl x * fderiv ℝ φ x (EuclideanSpace.single i 1) := by
-  have inner_eq : ∀ i : Fin d,
-      ⟪u.partialDerivLp i le_rfl, w.partialDerivLp i le_rfl⟫_ℝ =
-      ∫ x in Ω, u.partialDerivLp i le_rfl x * fderiv ℝ φ x (EuclideanSpace.single i 1) := by
-    intro i
-    rw [L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [partialDerivLp_ae_eq_of_ae_eq w hw i] with x hx
-    rw [Real.inner_apply, hx, mul_comm]
+  have hae := partialDerivLp_ae_eq_of_ae_eq w hw
   rw [dirichletForm_eq_sum]
-  simp only [inner_eq]
-  rw [integral_finsetSum Finset.univ (f := fun i x ↦
-    u.partialDerivLp i le_rfl x * fderiv ℝ φ x (EuclideanSpace.single i 1))]
-  intro i _
-  exact ((Lp.memLp (u.partialDerivLp i le_rfl)).integrable_mul
-    (Lp.memLp (w.partialDerivLp i le_rfl))).congr
-    ((ae_eq_refl _).mul (partialDerivLp_ae_eq_of_ae_eq w hw i))
+  refine Eq.trans (Finset.sum_congr rfl fun i _ ↦ ?_) (integral_finsetSum _ fun i _ ↦
+    ((Lp.memLp (u.partialDerivLp i le_rfl)).integrable_mul
+      (Lp.memLp (w.partialDerivLp i le_rfl))).congr ((ae_eq_refl _).mul (hae i))).symm
+  rw [L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [hae i] with x hx
+  rw [Real.inner_apply, hx]
+  rfl
 
 /-- `dirichletForm u (testFunctionToWkpSpace volume Ω 2 1 ℝ φ)` is the integral `∫ x in Ω, ∑ i,
 u.partialDerivLp i le_rfl x * fderiv ℝ φ x (EuclideanSpace.single i 1)`. -/
@@ -311,14 +297,10 @@ theorem isWeaklyHarmonic_iff_isDirichletMinimizer (u : WkpSpace volume Ω 2 1 �
   · -- (⇒) Weak harmonicity implies Dirichlet minimality
     intro hu v huv
     -- w := v - u ∈ H¹₀ (negation of u - v)
-    have hmem : v - u ∈ WkpZero volume Ω 2 1 ℝ := by
-      rw [show v - u = -(u - v) from by abel]
-      exact Submodule.neg_mem _ huv
+    have hmem : v - u ∈ WkpZero volume Ω 2 1 ℝ := by simpa using Submodule.neg_mem _ huv
     have hzero := hu.dirichletForm_eq_zero hmem
-    have hexp := dirichletEnergy_add u (v - u)
-    rw [hzero, mul_zero, add_zero] at hexp
     have hv : u + (v - u) = v := add_sub_cancel u v
-    linarith [dirichletEnergy_nonneg (v - u), hv ▸ hexp]
+    linarith [dirichletEnergy_nonneg (v - u), hv ▸ (dirichletEnergy_add u (v - u))]
   · -- (⇐) Dirichlet minimality implies weak harmonicity
     intro hmin φ
     rw [← dirichletForm_testFunctionToWkpSpace]
@@ -327,8 +309,7 @@ theorem isWeaklyHarmonic_iff_isDirichletMinimizer (u : WkpSpace volume Ω 2 1 �
       testFunctionToWkpSpace_mem_WkpZero (μ := volume) (p := 2) (k := 1) φ
     refine linear_coeff_eq_zero (M := dirichletEnergy w) fun s ↦ ?_
     have h := hmin (u + s • w) (by
-      rw [sub_add_cancel_left]
-      exact neg_mem (Submodule.smul_mem _ s hw))
+      simpa using neg_mem (Submodule.smul_mem _ s hw))
     rw [dirichletEnergy_add, dirichletForm_smul_right, dirichletEnergy_smul] at h
     linarith
 

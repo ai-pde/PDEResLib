@@ -185,11 +185,9 @@ theorem HasWeakFDeriv.exists_continuousOn_ae_eq_integral (hΩ : IsPreconnected (
       isCompact_uIcc).intervalIntegrable
   refine ⟨fun x ↦ P x + C, hPc.add continuousOn_const, hC.mono fun x hx ↦ ?_,
     fun x hx y hy ↦ ?_⟩
-  · simp only [Pi.sub_apply] at hx
-    rw [← hx]
+  · rw [← hx]
     simp
-  · simp only [P, add_sub_add_right_eq_sub]
-    exact intervalIntegral.integral_interval_sub_left (hint x hx) (hint y hy)
+  · simpa using intervalIntegral.integral_interval_sub_left (hint x hx) (hint y hy)
 
 /-- **One-dimensional Sobolev functions are continuous**: for `Ω ⊆ ℝ` open and preconnected and
 `f ∈ W^{k,p}(Ω; F)`, `k ≥ 1`, any `p`, `f` agrees a.e. on `Ω` with a function `g` continuous on

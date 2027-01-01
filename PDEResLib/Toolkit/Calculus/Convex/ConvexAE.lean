@@ -81,11 +81,9 @@ theorem gradient_eq_of_eventually_le {f : V → ℝ} {x y : V} (hd : Differentia
   have hfd : fderiv ℝ f x = L := sub_eq_zero.mp h0
   have hdual : (InnerProductSpace.toDual ℝ V) y = fderiv ℝ f x := by
     rw [hfd]
-    ext v
-    simp [hL]
+    rfl
   have hg : HasGradientAt f y x := by
-    rw [hasGradientAt_iff_hasFDerivAt, hdual]
-    exact hd.hasFDerivAt
+    simpa [hasGradientAt_iff_hasFDerivAt, hdual] using hd.hasFDerivAt
   exact hg.gradient
 
 variable [MeasurableSpace V] [BorelSpace V]

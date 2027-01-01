@@ -94,8 +94,7 @@ theorem HasConeCondition.memLp_of_memLp_weakFDeriv (hΩ : HasConeCondition (Ω :
       refine memLp_of_memWkp_one hΩ hb hc1 (ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hx0).ne') hb1
         (memWkp_one_iff.2 ⟨ih hc1 ?_ (by rwa [hcx]), _, hg.hasWeakFDeriv_weakFDeriv le_rfl,
           memLp_of_toReal_inv_le hDg ha1 hc1 hΩf (by rw [hcx]; exact hax.le)⟩)
-        (by rw [hcx]; linarith)
-      rw [hcx]
+        (by linarith)
       linarith [inv_pos.2 hnr]
   refine key (finrank ℝ E + 1) ?_
   have : (0 : ℝ) ≤ b.toReal⁻¹ := inv_nonneg.2 ENNReal.toReal_nonneg
@@ -149,7 +148,7 @@ theorem MemWsp.memLp_weakIteratedFDeriv_of_hasConeCondition (hΩ : HasConeCondit
     have hPi : p.toReal⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by simpa using ENNReal.toReal_mono hp hp1)
     have hq0 : 0 ≤ q.toReal⁻¹ := inv_nonneg.2 ENNReal.toReal_nonneg
     have e : (t - ((j + 1 : ℕ) : ℝ)) / n = (t - j) / n - n⁻¹ := by
-      rw [← one_div, ← sub_div]; push_cast; ring
+      push_cast; ring
     -- it suffices that `D^{j+1} f ∈ Lᵃ` for some `a ≥ p` with `1/a - 1/n < 1/q`
     have key {a : ℝ≥0∞} (hpa : p ≤ a) (hDa : MemLp (weakIteratedFDeriv μ Ω (j + 1) f) a
         (μ.restrict Ω)) (haq : a.toReal⁻¹ - n⁻¹ < q.toReal⁻¹) :
@@ -164,7 +163,7 @@ theorem MemWsp.memLp_weakIteratedFDeriv_of_hasConeCondition (hΩ : HasConeCondit
     have hax : (ENNReal.ofReal x)⁻¹.toReal⁻¹ = x := ENNReal.toReal_inv_inv_ofReal hx0.le
     have ha1 : 1 ≤ (ENNReal.ofReal x)⁻¹ := ENNReal.one_le_inv_ofReal (hx'.le.trans hPi)
     exact key ((ENNReal.le_iff_toReal_inv_le hp1 ha1).2 (by rw [hax]; exact hx'.le))
-      (ih (by omega) ha1 (.inr (by rwa [hax])) (by omega)) (by rw [hax]; linarith)
+      (ih (by omega) ha1 (.inr (by rwa [hax])) (by omega)) (by linarith)
 
 /-- **`W^{t,p}(Ω) ⊂ W^{m,q}(Ω)` on bounded cone domains**, all real orders: for `f ∈ W^{t,p}(Ω)`,
 `1 ≤ p < ∞`, `m ≤ t` and `1 ≤ q ≤ ∞` with `q ≤ p` or `1/q > 1/p - (t - m)/n`,
@@ -177,10 +176,7 @@ theorem MemWsp.memWkp_of_hasConeCondition (hΩ : HasConeCondition (Ω : Set E))
   refine memWkp_iff_weakIteratedFDeriv.2 ⟨(h.1.of_le hmk).hasWeakFTaylorSeriesUpTo,
     fun j hj ↦ h.memLp_weakIteratedFDeriv_of_hasConeCondition hΩ hb hp1 hp ht (hj.trans hmk) hq1
       (hpq.imp id fun h' ↦ lt_of_le_of_lt ?_ h')⟩
-  have : (t - m) / n ≤ (t - j) / n := div_le_div_of_nonneg_right (by
-    have : (j : ℝ) ≤ m := by exact_mod_cast hj
-    linarith) (Nat.cast_nonneg _)
-  linarith
+  gcongr
 
 end Cone
 

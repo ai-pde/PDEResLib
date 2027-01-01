@@ -97,8 +97,7 @@ theorem isTightUpToTranslation_of_tendsto [Nonempty X] {σ : ℕ → Measure X} 
   -- two balls with more than half of the mass meet
   obtain ⟨x, hx1, hx2⟩ : (ball (y n) k₀ ∩ ball z k).Nonempty :=
     nonempty_inter_of_measure_lt_add (σ n) measurableSet_ball (subset_univ _) (subset_univ _) (by
-      rw [hσ, ← ENNReal.add_halves M]
-      exact ENNReal.add_lt_add (hy n h1) ((le_max_right _ _).trans_lt hz))
+      simpa [hσ] using ENNReal.add_lt_add (hy n h1) ((le_max_right _ _).trans_lt hz))
   have hsub : ball z k ⊆ ball (y n) (k₀ + 2 * k) := fun w hw ↦ by
     rw [mem_ball] at *
     linarith [dist_triangle w z (y n), dist_triangle_left z (y n) x]

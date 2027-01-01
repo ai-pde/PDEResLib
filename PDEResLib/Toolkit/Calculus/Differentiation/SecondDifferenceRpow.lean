@@ -54,7 +54,7 @@ theorem two_mul_rpow_neg_le {q m : ℝ} (hq : 0 ≤ q) (hm : 1 < m) :
   have hge : m ^ (-q) ≤ (m ^ 2 - 1) ^ (-q / 2) := by
     have hsq : (m ^ 2) ^ (-q / 2) = m ^ (-q) := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]
-      congr 1; push_cast; ring
+      congr 1; ring
     rw [← hsq]
     exact Real.rpow_le_rpow_of_nonpos (by nlinarith) (by linarith) (by linarith)
   linarith [hamgm, hsqrt ▸ hge]
@@ -105,12 +105,11 @@ theorem secondDiff_ge_of_le {b M δ : ℝ} (hb0 : 0 < b) (hb1 : b ≤ 1) (hδ : 
     have h := secondDiff_ge hb0 hb1 hm
     have hδb : 0 ≤ δ ^ b := Real.rpow_nonneg hδ.le _
     have k1 : (M + δ) ^ b = δ ^ b * (M / δ + 1) ^ b := by
-      rw [← Real.mul_rpow hδ.le (by linarith)]; congr 1; field_simp
+      rw [← Real.mul_rpow hδ.le (by linarith)]; field_simp
     have k2 : (M - δ) ^ b = δ ^ b * (M / δ - 1) ^ b := by
-      rw [← Real.mul_rpow hδ.le (by linarith)]; congr 1; field_simp
+      rw [← Real.mul_rpow hδ.le (by linarith)]; field_simp
     have k3 : M ^ b = δ ^ b * (M / δ) ^ b := by
-      rw [← Real.mul_rpow hδ.le (by linarith)]; congr 1; field_simp
-    rw [k1, k2, k3]
+      rw [← Real.mul_rpow hδ.le (by linarith)]; field_simp
     nlinarith [mul_le_mul_of_nonneg_right h hδb]
   · subst hδ
     rw [add_zero, sub_zero, Real.zero_rpow hb0.ne', mul_zero]
@@ -127,12 +126,10 @@ theorem core {b A B s t : ℝ} (hb0 : 0 < b) (hb1 : b ≤ 1) (hA : 0 ≤ A) (hB 
   have hδ0 : 0 ≤ (A - B) / 2 := by linarith
   have hδM : (A - B) / 2 ≤ (A + B) / 2 := by linarith
   have hδt : (A - B) / 2 ≤ t := by linarith
-  have ht : 0 ≤ t := hδ0.trans hδt
   have hsM : s ≤ (A + B) / 2 := by linarith
   have hsb : s ^ b ≤ ((A + B) / 2) ^ b := Real.rpow_le_rpow hs hsM hb0.le
   have h2b : (2 : ℝ) ^ b - 2 ≤ 0 := by
-    have : (2 : ℝ) ^ b ≤ 2 ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) hb1
-    rw [Real.rpow_one] at this; linarith
+    simpa using Real.rpow_le_rpow_of_exponent_le (by norm_num) hb1
   have hδtb : ((A - B) / 2) ^ b ≤ t ^ b := Real.rpow_le_rpow hδ0 hδt hb0.le
   have hcore := secondDiff_ge_of_le hb0 hb1 hδ0 hδM
   have eA : (A + B) / 2 + (A - B) / 2 = A := by ring

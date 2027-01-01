@@ -54,7 +54,6 @@ private def aeMemSet (L : W →L[ℝ] H) (T : ℝ) (K : Set H) :
 private theorem convex_aeMemSet (L : W →L[ℝ] H) {K : Set H} (hKc : Convex ℝ K) :
     Convex ℝ (aeMemSet L T K) := by
   intro w₁ hw₁ w₂ hw₂ a b ha hb hab
-  change ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
   filter_upwards [Lp.coeFn_add (a • w₁) (b • w₂), Lp.coeFn_smul a w₁, Lp.coeFn_smul b w₂,
     show ∀ᵐ t ∂volume.restrict (Ioo 0 T), L (w₁ t) ∈ K from hw₁,
     show ∀ᵐ t ∂volume.restrict (Ioo 0 T), L (w₂ t) ∈ K from hw₂] with t h1 h2 h3 h4 h5
@@ -71,10 +70,7 @@ private theorem isClosed_aeMemSet (L : W →L[ℝ] H) {K : Set H} (hK : IsClosed
   have hmeas : TendstoInMeasure (volume.restrict (Ioo 0 T)) (fun n ↦ ⇑(w n)) atTop ⇑wlim :=
     tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero hsn
   obtain ⟨ns, hns, hae⟩ := hmeas.exists_seq_tendsto_ae
-  have hall : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ i, L (w (ns i) t) ∈ K :=
-    ae_all_iff.mpr fun i ↦ hw (ns i)
-  change ∀ᵐ t ∂volume.restrict (Ioo 0 T), _
-  filter_upwards [hae, hall] with t ht hmem
+  filter_upwards [hae, ae_all_iff.mpr fun i ↦ hw (ns i)] with t ht hmem
   exact hK.mem_of_tendsto ((L.continuous.tendsto _).comp ht) (Eventually.of_forall hmem)
 
 /-- **Weak limits preserve pointwise closed convex constraints.** If `uₖ ⇀ u` weakly in
@@ -128,9 +124,7 @@ theorem inner_eq_of_weakTendsto_of_add_eq {X : Type*} [NormedAddCommGroup X]
 theorem tendsto_norm_l2Rep [CompleteSpace W] {μ : Measure ℝ} {g : ℕ → ℝ → StrongDual ℝ W}
     (hg : ∀ n, MemLp (g n) 2 μ) (h : Tendsto (fun n ↦ ∫ t, ‖g n t‖ ^ 2 ∂μ) atTop (𝓝 0)) :
     Tendsto (fun n ↦ ‖l2Rep μ (g n)‖) atTop (𝓝 0) := by
-  have h' := h.sqrt
-  rw [Real.sqrt_zero] at h'
-  exact h'.congr fun n ↦ by rw [← norm_l2Rep_sq (hg n), Real.sqrt_sq (norm_nonneg _)]
+  simpa using h.sqrt.congr fun n ↦ by rw [← norm_l2Rep_sq (hg n), Real.sqrt_sq (norm_nonneg _)]
 
 end TimeDependent
 
@@ -243,13 +237,11 @@ theorem exists_weak_solution_ae_mem (u₀ : H) {F : ℝ → StrongDual ℝ W} (h
     ContinuousLinearMap.coeFn_compLpL (p := 2) (μ := P.μ) P.incVW (v n)
   obtain ⟨s, u, hs, hconv, hu⟩ := exists_weakTendsto_subseq_of_energy_bound P.incWH hc0 (U := U)
     (fun n ↦ by
-      rw [integral_congr_ae ((hUe n).mono fun t ht ↦ congrArg (‖·‖ ^ 2) ht)]
-      exact hX n)
+      simpa [integral_congr_ae ((hUe n).mono fun t ht ↦ congrArg (‖·‖ ^ 2) ht)] using hX n)
     (fun n ↦ by filter_upwards [hUe n, hH n] with t h1 h2; rwa [h1, ← ι_apply])
   refine ⟨u, fun h hh ↦ ?_, hu.1, hu.2, ae_mem_of_weakTendsto P.incWH hK hKc hconv fun k ↦ ?_⟩
   · -- the weak form
     have hc := (differentiable_of_mem_backwardTests hh).continuous
-    have hA := P.memLp_adjointDual hh
     have hg (n : ℕ) : MemLp (fun t ↦
         (P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)) 2 P.μ :=
       MemLp.sub (E := StrongDual ℝ W) ((P.truncate n).memLp_gardingForm_flip hc)
@@ -274,7 +266,7 @@ theorem exists_weak_solution_ae_mem (u₀ : H) {F : ℝ → StrongDual ℝ W} (h
       ((tendsto_norm_l2Rep hg (P.tendsto_integral_truncate_sub hc)).comp hs.tendsto_atTop)
       ((squeeze_zero_norm hκv hκ0).comp hs.tendsto_atTop)
       fun k ↦ P.pairing_identity (hv (s k)) hh (hg (s k)) hHh
-    rw [inner_l2Rep hA] at heq
+    rw [inner_l2Rep (P.memLp_adjointDual hh)] at heq
     simpa only [adjointDual_apply] using heq
   · -- the constraint
     filter_upwards [hUe (s k), hmem _ _ (Lp.memLp (v (s k))) (hv (s k))] with t h1 h2

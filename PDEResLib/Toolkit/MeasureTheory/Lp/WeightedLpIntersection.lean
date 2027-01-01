@@ -107,8 +107,7 @@ theorem norm_weightedLpIntersectionOfMemLp (w₁ w₂ : ℝ) (f : E → ℝ)
       (eLpNorm (fun x ↦ bracket x ^ w₁ * f x) 1 volume).toReal +
         (eLpNorm (fun x ↦ bracket x ^ w₂ * f x) 2 volume).toReal := by
   change ‖WithLp.toLp 1 (h₁.toLp _, h₂.toLp _)‖ = _
-  rw [WithLp.prod_norm_eq_of_L1]
-  simp
+  simp [WithLp.prod_norm_eq_of_L1]
 
 /-- The canonical map of real Schwartz functions into the intersection. -/
 def weightedSchwartzToIntersection (w₁ w₂ : ℝ) :
@@ -144,8 +143,7 @@ theorem denseRange_weightedSchwartzToIntersection (w₁ w₂ : ℝ) :
       (continuous_bracket_rpow w₂).inv₀ fun x ↦ (bracket_rpow_pos x w₂).ne'
     have hmul : AEStronglyMeasurable ((u.val.snd : E → ℝ) * W) (volume : Measure E) :=
       (Lp.aestronglyMeasurable u.val.snd).mul hW.aestronglyMeasurable
-    have he : f = (u.val.snd : E → ℝ) * W := funext fun x ↦ div_eq_mul_inv _ _
-    exact he.symm ▸ hmul
+    assumption
   have he₁ : (fun x ↦ bracket x ^ w₁ * f x) =ᵐ[volume] u.val.fst := by
     have hu : (u.val.fst : E → ℝ) =ᵐ[volume] fun x ↦ bracket x ^ w₁ * f x := u.property
     exact hu.symm
@@ -170,7 +168,6 @@ theorem denseRange_weightedSchwartzToIntersection (w₁ w₂ : ℝ) :
       (he : (fun x ↦ bracket x ^ w * f x) =ᵐ[volume] v)
       (h : eLpNorm (fun x ↦ bracket x ^ w * (f x - g x)) p volume < ENNReal.ofReal (ε / 2)) :
       ‖v - weightedSchwartzToLp w p g‖ < ε / 2 := by
-    rw [Lp.norm_def]
     apply ENNReal.toReal_lt_of_lt_ofReal
     refine (le_of_eq (eLpNorm_congr_ae ?_)).trans_lt h
     filter_upwards [he, coeFn_weightedSchwartzToLp w p g,
