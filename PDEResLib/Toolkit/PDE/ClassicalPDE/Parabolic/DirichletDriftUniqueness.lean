@@ -193,44 +193,25 @@ theorem IsDirichletDriftHeatSolution.unique (hΩ : IsOpen Ω) (hb : IsBounded Ω
     {u₁ u₂ : E → ℝ → ℝ} (h₁ : IsDirichletDriftHeatSolution Ω O b T f g u₁)
     (h₂ : IsDirichletDriftHeatSolution Ω O b T f g u₂) :
     ∀ x ∈ closure Ω, ∀ t ∈ Icc 0 T, u₁ x t = u₂ x t := by
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have hdiff : ∀ {v : E → ℝ}, ContDiffOn ℝ 2 v O → ∀ {y}, y ∈ O → DifferentiableAt ℝ v y :=
-    fun hv _ hy ↦ (hv.contDiffAt (hO.mem_nhds hy)).differentiableAt (by norm_num)
-  have key := heat_dirichlet_drift_eq_zero b hΩ hb hC1 hO hΩO hT
-    (w := fun x t ↦ u₁ x t - u₂ x t)
-    (fun t ht ↦ (h₁.slice t ht).sub (h₂.slice t ht))
+  have hd {u : E → ℝ → ℝ} (hu : IsDirichletDriftHeatSolution Ω O b T f g u) {x : E} {t : ℝ}
+      (hx : x ∈ closure Ω) (ht : t ∈ Ioo 0 T) : ContDiffAt ℝ 2 (fun y ↦ u y t) x :=
+    (hu.slice t ht).contDiffAt (hO.mem_nhds (hΩO hx))
+  have hlap {x : E} {t : ℝ} (hx : x ∈ closure Ω) (ht : t ∈ Ioo 0 T) :
+      Δ (fun y ↦ u₁ y t - u₂ y t) x = Δ (fun y ↦ u₁ y t) x - Δ (fun y ↦ u₂ y t) x :=
+    (hd h₁ hx ht).laplacian_sub (hd h₂ hx ht)
+  have hdrift {x : E} {t : ℝ} (hx : x ∈ closure Ω) (ht : t ∈ Ioo 0 T) :
+      fderiv ℝ (fun y ↦ u₁ y t - u₂ y t) x b =
+        fderiv ℝ (fun y ↦ u₁ y t) x b - fderiv ℝ (fun y ↦ u₂ y t) x b := by
+    rw [fderiv_fun_sub ((hd h₁ hx ht).differentiableAt two_ne_zero)
+      ((hd h₂ hx ht).differentiableAt two_ne_zero), sub_apply]
+  refine fun x hx t ht ↦ sub_eq_zero.1 (heat_dirichlet_drift_eq_zero b hΩ hb hC1 hO hΩO hT
+    (w := fun x t ↦ u₁ x t - u₂ x t) (fun t ht ↦ (h₁.slice t ht).sub (h₂.slice t ht))
     (fun x hx t ht ↦ by
       simp [h₁.bc x hx t (Ioo_subset_Icc_self ht), h₂.bc x hx t (Ioo_subset_Icc_self ht)])
-    (fun x hx t ht ↦ by
-      have hd := (h₁.heat x hx t ht).sub (h₂.heat x hx t ht)
-      have hd' : HasDerivAt (fun τ ↦ u₁ x τ - u₂ x τ)
-          ((Δ (fun y ↦ u₁ y t) x - fderiv ℝ (fun y ↦ u₁ y t) x b + f x t) -
-           (Δ (fun y ↦ u₂ y t) x - fderiv ℝ (fun y ↦ u₂ y t) x b + f x t)) t := hd
-      refine hd'.congr_deriv ?_
-      have hxO : x ∈ O := hΩsub hx
-      rw [show Δ (fun y ↦ u₁ y t - u₂ y t) x =
-          Δ (fun y ↦ u₁ y t) x - Δ (fun y ↦ u₂ y t) x from
-        ((h₁.slice t ht).contDiffAt (hO.mem_nhds hxO)).laplacian_sub
-          ((h₂.slice t ht).contDiffAt (hO.mem_nhds hxO)),
-        fderiv_fun_sub (hdiff (h₁.slice t ht) hxO) (hdiff (h₂.slice t ht) hxO)]
-      simp only [sub_apply]
-      ring)
-    (fun x hx ↦ by rw [h₁.init x hx, h₂.init x hx, sub_self])
-    (h₁.cont.sub h₂.cont)
-    (by
-      refine (h₁.lap_cont.sub h₂.lap_cont).congr fun p hp ↦ ?_
-      change Δ (fun y ↦ u₁ y p.2 - u₂ y p.2) p.1 =
-        Δ (fun y ↦ u₁ y p.2) p.1 - Δ (fun y ↦ u₂ y p.2) p.1
-      exact ((h₁.slice p.2 hp.2).contDiffAt (hO.mem_nhds (hΩO hp.1))).laplacian_sub
-        ((h₂.slice p.2 hp.2).contDiffAt (hO.mem_nhds (hΩO hp.1))))
-    (by
-      refine (h₁.drift_cont.sub h₂.drift_cont).congr fun p hp ↦ ?_
-      change fderiv ℝ (fun y ↦ u₁ y p.2 - u₂ y p.2) p.1 b =
-        fderiv ℝ (fun y ↦ u₁ y p.2) p.1 b - fderiv ℝ (fun y ↦ u₂ y p.2) p.1 b
-      rw [fderiv_fun_sub (hdiff (h₁.slice p.2 hp.2) (hΩO hp.1))
-        (hdiff (h₂.slice p.2 hp.2) (hΩO hp.1))]
-      rfl)
-  intro x hx t ht
-  exact sub_eq_zero.mp (key x hx t ht)
+    (fun x hx t ht ↦ ((h₁.heat x hx t ht).sub (h₂.heat x hx t ht)).congr_deriv (by
+      rw [hlap (subset_closure hx) ht, hdrift (subset_closure hx) ht]; ring))
+    (fun x hx ↦ by rw [h₁.init x hx, h₂.init x hx, sub_self]) (h₁.cont.sub h₂.cont)
+    ((h₁.lap_cont.sub h₂.lap_cont).congr fun p hp ↦ hlap hp.1 hp.2)
+    ((h₁.drift_cont.sub h₂.drift_cont).congr fun p hp ↦ hdrift hp.1 hp.2) x hx t ht)
 
 end Parabolic

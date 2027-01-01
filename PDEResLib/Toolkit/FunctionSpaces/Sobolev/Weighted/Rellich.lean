@@ -282,89 +282,48 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
       hp1 hp hK hKV hvan, (hbound v j hjk.le).trans (hR v hv), ?_, hΦ j v⟩
     rw [(hmem v).eLpNorm_weakIteratedFDeriv_one_weakIteratedFDeriv hjk]
     exact (hbound v (j + 1) hjk).trans (hR v hv)
-  -- the weighted distance is controlled by the distances in `Lᵖ(V)`
-  set n : ℕ := finrank ℝ E
-  set Cd : ℝ := ∑ j : Fin (k' + 1), √((n : ℝ) ^ (j : ℕ)) * C'p.toReal
-  have hpi : TotallyBounded ((fun a j ↦ Φ j a) '' S) :=
-    totallyBounded_pi_of_forall fun j ↦ by simpa only [Set.image_image] using hTB j
-  refine totallyBounded_image_of_dist_le hpi Cd fun a ha b hb ↦ ?_
-  have hsub : ((a - b : WeightedWkpSpace μ w p k F) : E → F) =ᵐ[w.measure μ] ⇑a - ⇑b :=
-    Lp.coeFn_sub a.toLp b.toLp
-  have hzK : ∀ᵐ x ∂w.measure μ, x ∉ K → (a - b : WeightedWkpSpace μ w p k F) x = 0 := by
-    filter_upwards [hsub, ha.2, hb.2] with x h1 h2 h3 hxK
-    rw [h1, Pi.sub_apply, h2 hxK, h3 hxK, sub_zero]
-  have hcomp : ∀ j : Fin (k' + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt)
-      (inclusion ℝ μ w p F h.le (a - b))‖ ≤ √((n : ℝ) ^ (j : ℕ)) * C'p.toReal *
-        dist (Φ j a) (Φ j b) := by
-    intro j
+  -- the components of the weighted norm are controlled by the distances in `Lᵖ(V)`
+  have hder (j : Fin (k' + 1)) : TotallyBounded ((fun v ↦ derivLp j (Nat.lt_succ_iff.1 j.isLt)
+      (inclusion ℝ μ w p F h.le v)) '' S) := by
     have hjk : (j : ℕ) ≤ k := by have := j.isLt; omega
-    -- the pointwise norms of the differential of `a - b`
-    set G : E → ℝ := fun x ↦
-      ‖weakIteratedFDeriv μ Ω j (a - b : WeightedWkpSpace μ w p k F) x‖ with hGdef
-    -- vanishing outside `K`
-    have hgK : G =ᵐ[w.measure μ] K.indicator G := by
-      filter_upwards [(w.ae_measure_iff μ).2 (ae_weakIteratedFDeriv_eq_zero (a - b) hK.isClosed
-        hzK hjk)] with x hx
-      by_cases hxK : x ∈ K
-      · rw [Set.indicator_of_mem hxK]
-      · rw [Set.indicator_of_notMem hxK, hGdef]
-        simp only [hx hxK, norm_zero]
-    -- the difference of the classes in `Lᵖ(V)`
-    have hgV : G =ᵐ[μ.restrict V] fun x ↦ ‖(Φ j a - Φ j b) x‖ := by
-      filter_upwards [hDV (a - b) j hjk, weakIteratedFDeriv_congr_ae (j := j)
-        (ae_restrict_of_ae_restrict_of_subset (SetLike.coe_subset_coe.2 hVΩ)
-          ((w.ae_measure_iff μ).1 hsub)), (hmem a).weakIteratedFDeriv_sub (hmem b) hjk,
-        hΦ j a, hΦ j b, Lp.coeFn_sub (Φ j a) (Φ j b)] with x h1 h2 h3 h4 h5 h6
-      rw [hGdef]
-      simp only
-      rw [← h1, h2, h3, h6]
-      simp only [Pi.sub_apply]
-      rw [h4, h5]
-    have he : eLpNorm G p (w.measure μ) ≤ C'p * edist (Φ j a) (Φ j b) := by
-      rw [eLpNorm_congr_ae hgK,
-        eLpNorm_indicator_eq_eLpNorm_restrict hK.measurableSet.nullMeasurableSet,
-        Lp.edist_def, ← eLpNorm_norm (⇑(Φ j a) - ⇑(Φ j b))
-          ((Lp.aestronglyMeasurable (Φ j a)).sub (Lp.aestronglyMeasurable (Φ j b)))]
-      refine (eLpNorm_le_of_measure_le_smul hc'le).trans ?_
-      rw [smul_eq_mul]
-      gcongr
-      refine (eLpNorm_mono_measure _ (Measure.restrict_mono hKV le_rfl)).trans_eq ?_
-      refine eLpNorm_congr_ae (hgV.trans ?_)
-      filter_upwards [Lp.coeFn_sub (Φ j a) (Φ j b)] with x hx
-      rw [hx]
-    have hfrob : ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) (inclusion ℝ μ w p F h.le (a - b))‖ₑ ≤
-        ENNReal.ofReal √((n : ℝ) ^ (j : ℕ)) * eLpNorm G p (w.measure μ) := by
-      rw [Lp.eNorm_def, eLpNorm_congr_ae (coeFn_derivLp _ _ _)]
-      have hm := ((inclusion ℝ μ w p F h.le (a - b)).memWeightedWkp.memLp_weakIteratedFDeriv
-        (Nat.lt_succ_iff.1 j.isLt)).aestronglyMeasurable
-      exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (f := fun x ↦
-        FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j
-          (inclusion ℝ μ w p F h.le (a - b)) x)) (g := G)
-        ((FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable hm))
-        (Eventually.of_forall fun x ↦ by
-        rw [hGdef, norm_norm]
-        exact FrobeniusMultilinear.norm_toFrobenius_le _) p
-    have htot := hfrob.trans (mul_le_mul_of_nonneg_left he (by simp))
-    have hfin : ENNReal.ofReal √((n : ℝ) ^ (j : ℕ)) * (C'p * edist (Φ j a) (Φ j b)) ≠ ∞ :=
-      ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.mul_ne_top hC'p (edist_ne_top _ _))
-    rw [← toReal_eNorm, dist_edist]
-    refine (ENNReal.toReal_mono hfin htot).trans_eq ?_
-    rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.sqrt_nonneg _),
-      mul_assoc]
-  calc dist (inclusion ℝ μ w p F h.le a) (inclusion ℝ μ w p F h.le b)
-      = ‖inclusion ℝ μ w p F h.le (a - b)‖ := by rw [dist_eq_norm, map_sub]
-    _ ≤ ∑ j : Fin (k' + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt)
-          (inclusion ℝ μ w p F h.le (a - b))‖ := by
-        rw [norm_def]
-        refine (PiLp.norm_le_sum_norm _).trans_eq ?_
-        simp only [toPiLp_apply]
-    _ ≤ ∑ j : Fin (k' + 1), √((n : ℝ) ^ (j : ℕ)) * C'p.toReal *
-          dist (fun c ↦ Φ c a) (fun c ↦ Φ c b) := by
-        gcongr with j
-        have hd : dist (Φ j a) (Φ j b) ≤ dist (fun c ↦ Φ c a) (fun c ↦ Φ c b) :=
-          dist_le_pi_dist (fun c ↦ Φ c a) (fun c ↦ Φ c b) j
-        exact (hcomp j).trans (by gcongr)
-    _ = Cd * dist (fun c ↦ Φ c a) (fun c ↦ Φ c b) := by rw [Finset.sum_mul]
+    set B : ℝ≥0∞ := ENNReal.ofReal √((finrank ℝ E : ℝ) ^ (j : ℕ)) * C'p
+    have hB : B ≠ ∞ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC'p
+    refine totallyBounded_image_of_dist_le (hTB j) B.toReal fun a ha b hb ↦ ?_
+    let D (v : WeightedWkpSpace μ w p k F) := weakIteratedFDeriv μ Ω j v
+    have hD (v : WeightedWkpSpace μ w p k F) : AEStronglyMeasurable (D v) (w.measure μ) :=
+      (v.memWeightedWkp.memLp_weakIteratedFDeriv hjk).aestronglyMeasurable
+    have hvan {v} (hv : v ∈ S) : ∀ᵐ x ∂w.measure μ, x ∉ K → D v x = 0 :=
+      (w.ae_measure_iff μ).2 (ae_weakIteratedFDeriv_eq_zero v hK.isClosed hv.2 hjk)
+    have hK' : D a - D b =ᵐ[w.measure μ] K.indicator (D a - D b) := by
+      filter_upwards [hvan ha, hvan hb] with x h1 h2
+      by_cases hx : x ∈ K <;> simp [hx, h1, h2]
+    have hE : edist (Φ j a) (Φ j b) = eLpNorm (D a - D b) p (μ.restrict V) := by
+      rw [Lp.edist_def]
+      exact eLpNorm_congr_ae (((hΦ j a).trans (hDV a j hjk)).sub ((hΦ j b).trans (hDV b j hjk)))
+    rw [dist_edist, dist_edist, ← ENNReal.toReal_mul]
+    refine ENNReal.toReal_mono (ENNReal.mul_ne_top hB (edist_ne_top _ _)) ?_
+    calc _ = eLpNorm (fun x ↦ FrobeniusMultilinear.toFrobenius ((D a - D b) x)) p
+          (w.measure μ) := by
+          rw [Lp.edist_def]
+          exact eLpNorm_congr_ae ((coeFn_derivLp _ _ _).sub (coeFn_derivLp _ _ _))
+      _ ≤ ENNReal.ofReal √((finrank ℝ E : ℝ) ^ (j : ℕ)) * eLpNorm (D a - D b) p (w.measure μ) :=
+          eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+            (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+              ((hD a).sub (hD b)))
+            (.of_forall fun x ↦ FrobeniusMultilinear.norm_toFrobenius_le _) p
+      _ ≤ B * edist (Φ j a) (Φ j b) := by
+          rw [(eLpNorm_congr_ae hK').trans (eLpNorm_indicator_eq_eLpNorm_restrict
+            (ε := E [×(j : ℕ)]→L[ℝ] F)
+            hK.measurableSet.nullMeasurableSet), hE, mul_assoc]
+          gcongr
+          exact (eLpNorm_le_of_measure_le_smul hc'le).trans (mul_le_mul_right
+            (eLpNorm_mono_measure _ (Measure.restrict_mono hKV le_rfl)) _)
+  rw [← totallyBounded_image_iff (toPiLpₗᵢ μ w p k' F).isometry.isUniformInducing, image_image]
+  have := (totallyBounded_pi_of_forall (S := (fun v (j : Fin (k' + 1)) ↦ derivLp j
+    (Nat.lt_succ_iff.1 j.isLt) (inclusion ℝ μ w p F h.le v)) '' S) fun j ↦ by
+      simpa only [image_image] using hder j).image (PiLp.uniformContinuous_toLp p _)
+  rw [image_image] at this
+  exact this
 
 /-- **Multiplication by a compactly supported cutoff is compact**: for `1 ≤ p < ∞`, `F`
 finite-dimensional, `k' < k` and `ψ ∈ C^k(Ω)` with bounded derivatives and compact support in

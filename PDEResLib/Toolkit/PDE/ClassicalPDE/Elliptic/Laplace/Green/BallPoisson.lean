@@ -206,32 +206,20 @@ theorem continuousAt_sphere_integral {R : ℝ} (hR : 0 < R) {F : Type*}
   have : IsFiniteMeasure ((μHE[finrank ℝ E - 1] : Measure E).restrict (sphere (0 : E) R)) :=
     isFiniteMeasure_restrict_sphere 0 hR
   have hx₀R : ‖x₀‖ < R := by rwa [mem_ball, dist_zero_right] at hx₀
-  set δ : ℝ := (R - ‖x₀‖) / 2 with hδdef
-  have hδ : 0 < δ := by rw [hδdef]; linarith
-  have hKc : IsCompact (closedBall x₀ δ ×ˢ sphere (0 : E) R) :=
-    (isCompact_closedBall _ _).prod (isCompact_sphere _ _)
-  have hKcU : closedBall x₀ δ ×ˢ sphere (0 : E) R ⊆ (diagonal E)ᶜ := fun p hp ↦
-    mem_compl_diagonal_of_closedBall hx₀ hp.1 hp.2
-  obtain ⟨M, hM⟩ := hKc.exists_bound_of_continuousOn (hG.mono hKcU)
-  obtain ⟨Mφ, hMφ⟩ := (isCompact_sphere (0 : E) R).exists_bound_of_continuousOn hφ
-  have hcont : ContinuousOn (fun x ↦ ∫ y in sphere (0 : E) R, φ y • G (x, y) ∂μHE[finrank ℝ E - 1])
-      (closedBall x₀ δ) := by
-    refine continuousOn_of_dominated (bound := fun _ ↦ Mφ * M) ?_ ?_ (integrable_const _) ?_
-    · intro x hx
-      have : ContinuousOn (fun y ↦ φ y • G (x, y)) (sphere (0 : E) R) :=
-        hφ.smul (hG.comp (continuous_const.prodMk continuous_id).continuousOn
-          fun y hy ↦ mem_compl_diagonal_of_closedBall hx₀ hx hy)
-      exact this.aestronglyMeasurable (isClosed_sphere.measurableSet)
-    · intro x hx
-      refine ae_restrict_of_forall_mem (isClosed_sphere.measurableSet) fun y hy ↦ ?_
-      rw [norm_smul]
-      exact mul_le_mul (hMφ y hy) (hM (x, y) ⟨hx, hy⟩) (norm_nonneg _)
-        ((norm_nonneg _).trans (hMφ y hy))
-    · refine ae_restrict_of_forall_mem (isClosed_sphere.measurableSet) fun y hy ↦ ?_
-      refine ContinuousOn.smul continuousOn_const ?_
-      exact hG.comp (continuous_id.prodMk continuous_const).continuousOn
-        fun x hx ↦ mem_compl_diagonal_of_closedBall hx₀ hx hy
-  exact hcont.continuousAt (closedBall_mem_nhds x₀ hδ)
+  have hδ : 0 < (R - ‖x₀‖) / 2 := by linarith
+  have hH : ContinuousOn (fun p : E × E ↦ φ p.2 • G p)
+      (closedBall x₀ ((R - ‖x₀‖) / 2) ×ˢ sphere (0 : E) R) := by
+    refine ContinuousOn.smul (hφ.comp continuousOn_snd fun _ hp ↦ hp.2) (hG.mono fun p hp ↦ ?_)
+    exact mem_compl_diagonal_of_closedBall hx₀ hp.1 hp.2
+  obtain ⟨M, hM⟩ :=
+    ((isCompact_closedBall _ _).prod (isCompact_sphere _ _)).exists_bound_of_continuousOn hH
+  have hS := isClosed_sphere (x := (0 : E)) (ε := R) |>.measurableSet
+  refine (continuousOn_of_dominated (bound := fun _ ↦ M) (fun x hx ↦ ?_)
+    (fun x hx ↦ ae_restrict_of_forall_mem hS fun y hy ↦ hM (x, y) ⟨hx, hy⟩) (integrable_const _)
+    (ae_restrict_of_forall_mem hS fun y hy ↦ ?_)).continuousAt (closedBall_mem_nhds x₀ hδ)
+  · exact (hH.comp (Continuous.prodMk_right x).continuousOn
+      fun y hy ↦ ⟨hx, hy⟩).aestronglyMeasurable hS
+  · exact hH.comp (Continuous.prodMk_left y).continuousOn fun x hx ↦ ⟨hx, hy⟩
 
 omit [FiniteDimensional ℝ E] in
 /-- The Poisson integral as `∫ φ(y) • K(x,y)`. -/

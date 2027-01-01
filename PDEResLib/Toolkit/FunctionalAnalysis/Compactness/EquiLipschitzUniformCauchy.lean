@@ -30,36 +30,23 @@ theorem exists_subseq_uniformCauchyOn_compact {K : Set X} (hK : IsCompact K)
     (hM : ∀ j x, |F j x| ≤ M) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧
       ∀ ε > 0, ∃ N : ℕ, ∀ i ≥ N, ∀ j ≥ N, ∀ x ∈ K, |F (φ i) x - F (φ j) x| ≤ ε := by
-  classical
   have : CompactSpace K := isCompact_iff_compactSpace.mp hK
   -- the family as bounded continuous functions on `K`
-  set Fb : ℕ → (K →ᵇ ℝ) := fun j ↦
-    BoundedContinuousFunction.mkOfCompact
-      ⟨fun x : K ↦ F j x, (hF j).continuous.comp continuous_subtypeVal⟩ with hFbdef
-  have hFb_apply : ∀ j (x : K), Fb j x = F j x := fun j x ↦ rfl
-  set A : Set (K →ᵇ ℝ) := Set.range Fb with hAdef
-  have hA_in : ∀ (f : K →ᵇ ℝ) (x : K), f ∈ A → f x ∈ Metric.closedBall (0 : ℝ) M := by
-    rintro f x ⟨j, rfl⟩
-    rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs, hFb_apply]
-    exact hM j x
-  have hA_equi : Equicontinuous ((↑) : A → K → ℝ) := by
-    refine (LipschitzWith.uniformEquicontinuous (fun f : A ↦ (f : K → ℝ)) L ?_).equicontinuous
-    rintro ⟨f, j, hj⟩
-    change LipschitzWith L (f : K → ℝ)
-    rw [← hj]
-    have h := (hF j).comp (LipschitzWith.subtypeVal K)
-    rw [mul_one] at h
-    exact h
-  have hA_cpt : IsCompact (closure A) :=
-    BoundedContinuousFunction.arzela_ascoli (Metric.closedBall (0 : ℝ) M)
-      (isCompact_closedBall _ _) A hA_in hA_equi
-  obtain ⟨g, -, φ, hφ, hg⟩ := hA_cpt.tendsto_subseq (x := Fb) fun j ↦ subset_closure ⟨j, rfl⟩
+  let Fb (j : ℕ) : K →ᵇ ℝ := BoundedContinuousFunction.mkOfCompact
+    ⟨fun x : K ↦ F j x, (hF j).continuous.comp continuous_subtypeVal⟩
+  have hcpt : IsCompact (closure (Set.range Fb)) := by
+    refine BoundedContinuousFunction.arzela_ascoli (Metric.closedBall (0 : ℝ) M)
+      (isCompact_closedBall _ _) _ ?_ ?_
+    · rintro _ x ⟨j, rfl⟩
+      simpa [Fb] using hM j x
+    · refine (LipschitzWith.uniformEquicontinuous _ L ?_).equicontinuous
+      rintro ⟨_, j, rfl⟩
+      change LipschitzWith L (F j ∘ Subtype.val)
+      simpa only [mul_one] using (hF j).comp (LipschitzWith.subtypeVal K)
+  obtain ⟨g, -, φ, hφ, hg⟩ := hcpt.tendsto_subseq fun j ↦ subset_closure ⟨j, rfl⟩
   refine ⟨φ, hφ, fun ε hε ↦ ?_⟩
   obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hg.cauchySeq ε hε
-  refine ⟨N, fun i hi j hj x hx ↦ ?_⟩
-  have h1 := hN i hi j hj
-  have h2 := BoundedContinuousFunction.dist_coe_le_dist (f := Fb (φ i)) (g := Fb (φ j)) ⟨x, hx⟩
-  rw [hFb_apply, hFb_apply, Real.dist_eq] at h2
-  exact h2.trans (le_of_lt h1)
+  exact ⟨N, fun i hi j hj x hx ↦ (BoundedContinuousFunction.dist_coe_le_dist
+    (f := Fb (φ i)) (g := Fb (φ j)) ⟨x, hx⟩).trans (hN i hi j hj).le⟩
 
 end EquiLipschitz

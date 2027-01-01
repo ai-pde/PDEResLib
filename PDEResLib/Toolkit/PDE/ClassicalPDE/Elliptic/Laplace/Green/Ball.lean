@@ -588,7 +588,6 @@ theorem mul_apply_zero_le_and_le_mul_of_nonneg_on_sphere (hn : 2 ≤ finrank ℝ
     rw [← mul_assoc]
     exact mul_le_mul_of_nonneg_right (poissonKernel_le hn hR hx hy) (hu0 y hy)
 
-
 /-! ### The Poisson formula for `u ∈ C²(B) ∩ C(B̄)` -/
 
 /-- **The Poisson integral formula for `u ∈ C²(B(0,R)) ∩ C(B̄(0,R))` harmonic in `B(0,R)`**:
@@ -729,7 +728,6 @@ theorem mul_apply_zero_le_and_le_mul_of_nonneg (hn : 2 ≤ finrank ℝ E) {r : �
   constructor
   · exact le_of_tendsto hc1 (by filter_upwards [hev] with ρ hρ' using (hρ ρ hρ').1)
   · exact ge_of_tendsto hc2 (by filter_upwards [hev] with ρ hρ' using (hρ ρ hρ').2)
-
 
 /-! ### The gradient at the centre as a boundary integral -/
 
@@ -975,32 +973,22 @@ theorem laplacian_inv_pow_norm_sub {y x : E} (hx : x ≠ y) :
     Δ (fun z ↦ (‖z - y‖ ^ finrank ℝ E)⁻¹) x =
       2 * finrank ℝ E * (‖x - y‖ ^ (finrank ℝ E + 2))⁻¹ := by
   have hx' : x - y ≠ 0 := sub_ne_zero.mpr hx
-  have : Nontrivial E := ⟨⟨x - y, 0, hx'⟩⟩
   have hr : 0 < ‖x - y‖ := norm_pos_iff.mpr hx'
-  obtain ⟨k, hk⟩ : ∃ k, finrank ℝ E = k + 1 := ⟨finrank ℝ E - 1, by
-    have := finrank_pos (R := ℝ) (M := E); omega⟩
+  have hd1 {m : ℕ} {s : ℝ} (hs : 0 < s) : HasDerivAt (fun r : ℝ ↦ (r ^ m)⁻¹)
+      (-(m : ℝ) * (s ^ (m + 1))⁻¹) s := by
+    refine ((hasDerivAt_zpow (-(m : ℤ)) s (.inl hs.ne')).congr_deriv ?_).congr_of_eventuallyEq
+      (.of_forall fun r ↦ by simp)
+    rw [show -(m : ℤ) - 1 = -((m + 1 : ℕ) : ℤ) by push_cast; ring, zpow_neg, zpow_natCast]
+    push_cast
+    rfl
+  have hd : deriv (fun r : ℝ ↦ (r ^ finrank ℝ E)⁻¹) =ᶠ[𝓝 ‖x - y‖]
+      fun s ↦ -(finrank ℝ E : ℝ) * (s ^ (finrank ℝ E + 1))⁻¹ := by
+    filter_upwards [lt_mem_nhds hr] with s hs using (hd1 hs).deriv
   have h1 := laplacian_comp_add_right (fun z : E ↦ (‖z‖ ^ finrank ℝ E)⁻¹) (-y) x
   simp only [← sub_eq_add_neg] at h1
-  rw [h1, hk]
-  have hd1 : ∀ s : ℝ, 0 < s → HasDerivAt (fun r : ℝ ↦ (r ^ (k + 1))⁻¹)
-      (-((k : ℝ) + 1) * (s ^ (k + 2))⁻¹) s := fun s hs ↦ by
-    refine ((hasDerivAt_pow (k + 1) s).inv (pow_ne_zero _ hs.ne')).congr_deriv ?_
-    simp only [Nat.add_sub_cancel]
-    push_cast
-    field_simp
-    ring
-  have hd : deriv (fun r : ℝ ↦ (r ^ (k + 1))⁻¹) =ᶠ[𝓝 ‖x - y‖]
-      fun s ↦ -((k : ℝ) + 1) * (s ^ (k + 2))⁻¹ := by
-    filter_upwards [lt_mem_nhds hr] with s hs
-    exact (hd1 s hs).deriv
-  have hd2 : HasDerivAt (fun s : ℝ ↦ -((k : ℝ) + 1) * (s ^ (k + 2))⁻¹)
-      (-((k : ℝ) + 1) * (-(((k + 2 : ℕ) : ℝ) * ‖x - y‖ ^ (k + 2 - 1)) /
-        (‖x - y‖ ^ (k + 2)) ^ 2)) ‖x - y‖ :=
-    ((hasDerivAt_pow (k + 2) ‖x - y‖).inv (pow_ne_zero _ hr.ne')).const_mul _
-  have hC : ContDiffAt ℝ 2 (fun r : ℝ ↦ (r ^ (k + 1))⁻¹) ‖x - y‖ :=
-    (contDiffAt_id.pow _).inv (pow_ne_zero _ hr.ne')
-  rw [laplacian_comp_norm hx' hC, hd.deriv_eq, hd2.deriv, (hd1 _ hr).deriv, hk]
-  simp only [show k + 2 - 1 = k + 1 from rfl]
+  rw [h1, laplacian_comp_norm (φ := fun r ↦ (r ^ finrank ℝ E)⁻¹) hx'
+      ((contDiffAt_id.pow _).inv (pow_ne_zero _ hr.ne')),
+    hd.deriv_eq, ((hd1 hr).const_mul _).deriv, (hd1 hr).deriv]
   push_cast
   field_simp
   ring

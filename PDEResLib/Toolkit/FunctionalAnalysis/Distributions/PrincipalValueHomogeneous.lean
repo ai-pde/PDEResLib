@@ -30,7 +30,6 @@ Main results (namespace `Distrib.PVHomogeneous`):
 open MeasureTheory Set Filter Topology Metric
 open scoped ContDiff
 
-
 namespace Distrib.PVHomogeneous
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -151,6 +150,31 @@ theorem aestronglyMeasurable_of_continuousOn_compl_zero {F : E → ℝ}
     (measurableSet_singleton (0 : E)).compl
   rwa [restrict_compl_singleton] at this
 
+/-- **Polar coordinates for a homogeneous function times a radial one**: for `F` homogeneous of
+degree `−d` and measurable `T ⊆ ℝ`,
+`∫_{|x| ∈ T} F(x) g(|x|) = (∫_S F dσ) · ∫_{r ∈ T, r > 0} g(r)/r`. -/
+theorem setIntegral_norm_preimage_of_hom {F : E → ℝ}
+    (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → F (r • x) = r ^ (-(dim E : ℝ)) * F x)
+    (g : ℝ → ℝ) {T : Set ℝ} (hT : MeasurableSet T) :
+    ∫ x in norm ⁻¹' T, F x * g ‖x‖ =
+      (∫ u : sphere (0 : E) 1, F u ∂(volume : Measure E).toSphere) *
+        ∫ r in Ioi 0 ∩ T, r⁻¹ * g r := by
+  rw [← integral_indicator (measurable_norm hT),
+    PDEResLib.integral_eq_integral_toSphere_mul_integral_Ioi volume _ (fun u ↦ F u)
+      (T.indicator fun r ↦ r ^ (-(dim E : ℝ)) * g r), ← setIntegral_indicator hT]
+  · congr 1
+    refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
+    by_cases hT' : r ∈ T
+    · simp only [indicator_of_mem hT', smul_eq_mul, ← mul_assoc, pow_mul_rpow_neg_dim hr]
+    · simp only [indicator_of_notMem hT', smul_zero]
+  · intro u r hr
+    have hn := norm_smul_sphere u hr.le
+    by_cases hT' : r ∈ T
+    · rw [indicator_of_mem (by rwa [mem_preimage, hn]), indicator_of_mem hT', hn,
+        hom_smul_sphere hhom u hr]
+      ring
+    · rw [indicator_of_notMem (by rwa [mem_preimage, hn]), indicator_of_notMem hT', mul_zero]
+
 /-- **Identity (2)/(3) in general form**: for `F` homogeneous of degree `−d` and `0 < ε ≤ a`,
 `∫_{ε<|x|≤a} F = (∫_S F dσ) · log (a/ε)`. -/
 theorem setIntegral_annulus_of_hom {F : E → ℝ}
@@ -158,36 +182,11 @@ theorem setIntegral_annulus_of_hom {F : E → ℝ}
     {ε a : ℝ} (hε : 0 < ε) (hεa : ε ≤ a) :
     ∫ x in annulus ε a, F x =
       (∫ u : sphere (0 : E) 1, F u ∂(volume : Measure E).toSphere) * Real.log (a / ε) := by
-  have ha : 0 < a := lt_of_lt_of_le hε hεa
-  rw [← integral_indicator (measurableSet_annulus ε a)]
-  rw [PDEResLib.integral_eq_integral_toSphere_mul_integral_Ioi volume ((annulus ε a).indicator F)
-    (fun u ↦ F u) ((Ioc ε a).indicator fun r ↦ r ^ (-(dim E : ℝ)))]
-  · congr 1
-    calc ∫ r in Ioi (0 : ℝ), r ^ (dim E - 1) * (Ioc ε a).indicator (fun r ↦ r ^ (-(dim E : ℝ))) r
-        = ∫ r in Ioi (0 : ℝ), (Ioc ε a).indicator (fun r ↦ r⁻¹) r := by
-          refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
-          have hr' : 0 < r := hr
-          by_cases hmem : r ∈ Ioc ε a
-          · simp only [indicator_of_mem hmem]
-            exact pow_mul_rpow_neg_dim hr'
-          · simp [indicator_of_notMem hmem]
-      _ = ∫ r in Ioc ε a, r⁻¹ := by
-          have hI : Ioi (0 : ℝ) ∩ Ioc ε a = Ioc ε a :=
-            inter_eq_right.mpr fun r hr ↦ lt_trans hε hr.1
-          rw [setIntegral_indicator measurableSet_Ioc, hI]
-      _ = Real.log (a / ε) := by
-          rw [← intervalIntegral.integral_of_le hεa, integral_inv_of_pos hε ha]
-  · intro u r hr
-    have hn : ‖r • (u : E)‖ = r := norm_smul_sphere u hr.le
-    by_cases hmem : r ∈ Ioc ε a
-    · have hx : r • (u : E) ∈ annulus ε a := by
-        change ε < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ ≤ a
-        rw [hn]; exact hmem
-      rw [indicator_of_mem hx, indicator_of_mem hmem, hom_smul_sphere hhom u hr, mul_comm]
-    · have hx : r • (u : E) ∉ annulus ε a := by
-        change ¬ (ε < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ ≤ a)
-        rw [hn]; exact hmem
-      rw [indicator_of_notMem hx, indicator_of_notMem hmem, mul_zero]
+  have hI : Ioi (0 : ℝ) ∩ Ioc ε a = Ioc ε a :=
+    inter_eq_right.2 (Ioc_subset_Ioi_self.trans (Ioi_subset_Ioi hε.le))
+  change ∫ x in norm ⁻¹' Ioc ε a, F x = _
+  simpa [hI, ← intervalIntegral.integral_of_le hεa, integral_inv_of_pos hε (hε.trans_le hεa)]
+    using setIntegral_norm_preimage_of_hom hhom (fun _ ↦ 1) (measurableSet_Ioc (a := ε) (b := a))
 
 /-- **Identity (2)**: `∫_{ε<|x|≤a} |f| = (∫_S |f| dσ) · log (a/ε)`. -/
 theorem setIntegral_abs_annulus {f : E → ℝ}
@@ -243,36 +242,11 @@ theorem setIntegral_abs_mul_norm_closedBall {f : E → ℝ}
     {a : ℝ} (ha : 0 ≤ a) :
     ∫ x in closedBall (0 : E) a, |f x| * ‖x‖ =
       (∫ u : sphere (0 : E) 1, |f u| ∂(volume : Measure E).toSphere) * a := by
-  rw [← integral_indicator measurableSet_closedBall]
-  rw [PDEResLib.integral_eq_integral_toSphere_mul_integral_Ioi volume
-    ((closedBall (0 : E) a).indicator fun x ↦ |f x| * ‖x‖)
-    (fun u ↦ |f u|) ((Ioc 0 a).indicator fun r ↦ r ^ (-(dim E : ℝ)) * r)]
-  · congr 1
-    calc ∫ r in Ioi (0 : ℝ), r ^ (dim E - 1) *
-          (Ioc 0 a).indicator (fun r ↦ r ^ (-(dim E : ℝ)) * r) r
-        = ∫ r in Ioi (0 : ℝ), (Ioc 0 a).indicator (fun _ ↦ (1 : ℝ)) r := by
-          refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
-          have hr' : 0 < r := hr
-          by_cases hmem : r ∈ Ioc 0 a
-          · simp only [indicator_of_mem hmem, ← mul_assoc, pow_mul_rpow_neg_dim hr']
-            rw [inv_mul_cancel₀ hr'.ne']
-          · simp [indicator_of_notMem hmem]
-      _ = ∫ _ in Ioc (0 : ℝ) a, (1 : ℝ) := by
-          have hI : Ioi (0 : ℝ) ∩ Ioc 0 a = Ioc 0 a := inter_eq_right.mpr fun r hr ↦ hr.1
-          rw [setIntegral_indicator measurableSet_Ioc, hI]
-      _ = a := by
-          rw [setIntegral_const, Real.volume_real_Ioc_of_le ha, smul_eq_mul, sub_zero, mul_one]
-  · intro u r hr
-    have hn : ‖r • (u : E)‖ = r := norm_smul_sphere u hr.le
-    by_cases hmem : r ∈ Ioc 0 a
-    · have hx : r • (u : E) ∈ closedBall (0 : E) a := by
-        rw [mem_closedBall_zero_iff, hn]; exact hmem.2
-      rw [indicator_of_mem hx, indicator_of_mem hmem, hn,
-        abs_hom hhom r hr u (ne_zero_of_mem_unit_sphere u)]
-      ring
-    · have hx : r • (u : E) ∉ closedBall (0 : E) a := by
-        rw [mem_closedBall_zero_iff, hn]; exact fun h ↦ hmem ⟨hr, h⟩
-      rw [indicator_of_notMem hx, indicator_of_notMem hmem, mul_zero]
+  have hB : closedBall (0 : E) a = norm ⁻¹' Iic a := by ext; simp
+  rw [hB, setIntegral_norm_preimage_of_hom (F := fun x ↦ |f x|)
+    (fun r hr x hx ↦ abs_hom hhom r hr x hx) (fun r ↦ r) measurableSet_Iic, Ioi_inter_Iic,
+    setIntegral_congr_fun measurableSet_Ioc fun r hr ↦ inv_mul_cancel₀ hr.1.ne',
+    setIntegral_const, Real.volume_real_Ioc_of_le ha, smul_eq_mul, sub_zero, mul_one]
 
 /-! ### Non-integrability near the origin (part (i)) -/
 

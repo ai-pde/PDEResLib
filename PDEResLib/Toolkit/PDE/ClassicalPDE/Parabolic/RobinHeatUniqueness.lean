@@ -302,40 +302,22 @@ theorem IsRobinHeatSolution.unique (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     {f : E → ℝ → ℝ} {g : E → ℝ} {h : E → ℝ → ℝ} {u₁ u₂ : E → ℝ → ℝ}
     (h₁ : IsRobinHeatSolution Ω O T β f g h u₁) (h₂ : IsRobinHeatSolution Ω O T β f g h u₂) :
     ∀ x ∈ closure Ω, ∀ t ∈ Icc 0 T, u₁ x t = u₂ x t := by
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have key := heat_robin_eq_zero hΩ hb hC1 hO hΩO hT
-    (w := fun x t ↦ u₁ x t - u₂ x t)
-    (fun t ht ↦ (h₁.slice t ht).sub (h₂.slice t ht)) hβ
-    (fun x hx t ht ↦ by
-      have hx' : x ∈ O := hΩO (frontier_subset_closure hx)
-      rw [PDEResLib.Laplace.gradient_sub
-        ((((h₁.slice t ht).of_le one_le_two).contDiffAt (hO.mem_nhds hx')).differentiableAt
-          one_ne_zero)
-        ((((h₂.slice t ht).of_le one_le_two).contDiffAt (hO.mem_nhds hx')).differentiableAt
-          one_ne_zero), inner_sub_left]
-      have e1 := h₁.bc x hx t ht
-      have e2 := h₂.bc x hx t ht
-      linarith)
-    (fun x hx t ht ↦ by
-      have hd := (h₁.heat x hx t ht).sub (h₂.heat x hx t ht)
-      have hd' : HasDerivAt (fun τ ↦ u₁ x τ - u₂ x τ)
-          ((Δ (fun y ↦ u₁ y t) x + f x t) - (Δ (fun y ↦ u₂ y t) x + f x t))
-          t := hd
-      refine hd'.congr_deriv ?_
-      rw [show Δ (fun y ↦ u₁ y t - u₂ y t) x =
-          Δ (fun y ↦ u₁ y t) x - Δ (fun y ↦ u₂ y t) x from
-        ((h₁.slice t ht).contDiffAt (hO.mem_nhds (hΩsub hx))).laplacian_sub
-          ((h₂.slice t ht).contDiffAt (hO.mem_nhds (hΩsub hx)))]
-      ring)
-    (fun x hx ↦ by rw [h₁.init x hx, h₂.init x hx, sub_self])
-    (h₁.cont.sub h₂.cont)
-    (by
-      refine (h₁.lap_cont.sub h₂.lap_cont).congr fun p hp ↦ ?_
-      change Δ (fun y ↦ u₁ y p.2 - u₂ y p.2) p.1 =
-        Δ (fun y ↦ u₁ y p.2) p.1 - Δ (fun y ↦ u₂ y p.2) p.1
-      exact ((h₁.slice p.2 hp.2).contDiffAt (hO.mem_nhds (hΩO hp.1))).laplacian_sub
-        ((h₂.slice p.2 hp.2).contDiffAt (hO.mem_nhds (hΩO hp.1))))
-  intro x hx t ht
-  exact sub_eq_zero.mp (key x hx t ht)
+  have hd {u : E → ℝ → ℝ} (hu : IsRobinHeatSolution Ω O T β f g h u) {x : E} {t : ℝ}
+      (hx : x ∈ closure Ω) (ht : t ∈ Ioo 0 T) : ContDiffAt ℝ 2 (fun y ↦ u y t) x :=
+    (hu.slice t ht).contDiffAt (hO.mem_nhds (hΩO hx))
+  have hlap {x : E} {t : ℝ} (hx : x ∈ closure Ω) (ht : t ∈ Ioo 0 T) :
+      Δ (fun y ↦ u₁ y t - u₂ y t) x = Δ (fun y ↦ u₁ y t) x - Δ (fun y ↦ u₂ y t) x :=
+    (hd h₁ hx ht).laplacian_sub (hd h₂ hx ht)
+  refine fun x hx t ht ↦ sub_eq_zero.1 (heat_robin_eq_zero hΩ hb hC1 hO hΩO hT
+    (w := fun x t ↦ u₁ x t - u₂ x t) (fun t ht ↦ (h₁.slice t ht).sub (h₂.slice t ht)) hβ
+    (fun x hx t ht ↦ ?_)
+    (fun x hx t ht ↦ ((h₁.heat x hx t ht).sub (h₂.heat x hx t ht)).congr_deriv (by
+      rw [hlap (subset_closure hx) ht]; ring))
+    (fun x hx ↦ by rw [h₁.init x hx, h₂.init x hx, sub_self]) (h₁.cont.sub h₂.cont)
+    ((h₁.lap_cont.sub h₂.lap_cont).congr fun p hp ↦ hlap hp.1 hp.2) x hx t ht)
+  have hx' := frontier_subset_closure hx
+  rw [PDEResLib.Laplace.gradient_sub ((hd h₁ hx' ht).differentiableAt two_ne_zero)
+    ((hd h₂ hx' ht).differentiableAt two_ne_zero), inner_sub_left]
+  linear_combination h₁.bc x hx t ht - h₂.bc x hx t ht
 
 end Parabolic

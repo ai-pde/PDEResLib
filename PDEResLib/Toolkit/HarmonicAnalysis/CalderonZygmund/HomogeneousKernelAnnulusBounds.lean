@@ -27,7 +27,6 @@ Blueprint: MIT 18.156 (S16) Pset 2, Problem 1 (near/far radial integrals).
 open MeasureTheory Set Filter Topology Metric
 open scoped NNReal
 
-
 namespace HomogeneousKernelAnnulus
 
 /-- Subadditivity of `x ↦ x^α` on `[0, ∞)` for `0 ≤ α ≤ 1`, in the form
@@ -83,36 +82,15 @@ theorem setIntegral_rpow_norm_annulus (β : ℝ) {s t : ℝ} (hs : 0 < s) (hst :
     ∫ y in {y : E | s < ‖y‖ ∧ ‖y‖ < t}, ‖y‖ ^ β =
       (volume : Measure E).toSphere.real univ * ∫ r in s..t, r ^ ((dim E : ℝ) - 1 + β) := by
   rw [← integral_indicator (measurableSet_openAnnulus s t)]
-  rw [PDEResLib.integral_eq_integral_toSphere_mul_integral_Ioi volume
-    ({y : E | s < ‖y‖ ∧ ‖y‖ < t}.indicator fun y ↦ ‖y‖ ^ β) (fun _ ↦ (1 : ℝ))
-    ((Ioo s t).indicator fun r ↦ r ^ β)]
-  · rw [integral_const, smul_eq_mul, mul_one]
-    congr 1
-    calc ∫ r in Ioi (0 : ℝ), r ^ (dim E - 1) * (Ioo s t).indicator (fun r ↦ r ^ β) r
-        = ∫ r in Ioi (0 : ℝ), (Ioo s t).indicator (fun r ↦ r ^ ((dim E : ℝ) - 1 + β)) r := by
-          refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
-          have hr' : 0 < r := hr
-          by_cases hmem : r ∈ Ioo s t
-          · simp only [indicator_of_mem hmem]
-            exact pow_mul_rpow_eq (E := E) hr'
-          · simp [indicator_of_notMem hmem]
-      _ = ∫ r in Ioo s t, r ^ ((dim E : ℝ) - 1 + β) := by
-          have hI : Ioi (0 : ℝ) ∩ Ioo s t = Ioo s t :=
-            inter_eq_right.mpr fun r hr ↦ lt_trans hs hr.1
-          rw [setIntegral_indicator measurableSet_Ioo, hI]
-      _ = ∫ r in s..t, r ^ ((dim E : ℝ) - 1 + β) := by
-          rw [intervalIntegral.integral_of_le hst, integral_Ioc_eq_integral_Ioo]
-  · intro u r hr
-    have hn : ‖r • (u : E)‖ = r := Distrib.PVHomogeneous.norm_smul_sphere u hr.le
-    by_cases hmem : r ∈ Ioo s t
-    · have hx : r • (u : E) ∈ {y : E | s < ‖y‖ ∧ ‖y‖ < t} := by
-        change s < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ < t
-        rw [hn]; exact hmem
-      rw [indicator_of_mem hx, indicator_of_mem hmem, hn, one_mul]
-    · have hx : r • (u : E) ∉ {y : E | s < ‖y‖ ∧ ‖y‖ < t} := by
-        change ¬ (s < ‖r • (u : E)‖ ∧ ‖r • (u : E)‖ < t)
-        rw [hn]; exact hmem
-      rw [indicator_of_notMem hx, indicator_of_notMem hmem, mul_zero]
+  refine (integral_fun_norm_addHaar volume ((Ioo s t).indicator fun r ↦ r ^ β)).trans ?_
+  rw [nsmul_eq_mul, smul_eq_mul, ← mul_assoc, ← Measure.toSphere_real_apply_univ,
+    intervalIntegral.integral_of_le hst, integral_Ioc_eq_integral_Ioo,
+    ← inter_eq_right.2 (Ioo_subset_Ioi_self.trans (Ioi_subset_Ioi hs.le)),
+    ← setIntegral_indicator measurableSet_Ioo]
+  congr 1
+  refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
+  simp only [smul_eq_mul, indicator_apply, mul_ite, mul_zero, pow_mul_rpow_eq (E := E) hr,
+    mem_inter_iff, hr, true_and]
 
 /-- `∫_{s<|y|<t} |y|^{α−d} = σ (t^α − s^α)/α` for `α > 0`. -/
 theorem setIntegral_rpow_norm_annulus_eq {α : ℝ} (hα : 0 < α) {s t : ℝ} (hs : 0 < s)
@@ -167,39 +145,15 @@ theorem setIntegral_rpow_norm_gtNorm {β : ℝ} (hβ : β < -(dim E : ℝ)) {s :
     ∫ y in {y : E | s < ‖y‖}, ‖y‖ ^ β =
       (volume : Measure E).toSphere.real univ * (-s ^ ((dim E : ℝ) + β) / ((dim E : ℝ) + β)) := by
   rw [← integral_indicator (Distrib.PVHomogeneous.measurableSet_gtNorm s)]
-  rw [PDEResLib.integral_eq_integral_toSphere_mul_integral_Ioi volume
-    ({y : E | s < ‖y‖}.indicator fun y ↦ ‖y‖ ^ β) (fun _ ↦ (1 : ℝ))
-    ((Ioi s).indicator fun r ↦ r ^ β)]
-  · rw [integral_const, smul_eq_mul, mul_one]
-    congr 1
-    calc ∫ r in Ioi (0 : ℝ), r ^ (dim E - 1) * (Ioi s).indicator (fun r ↦ r ^ β) r
-        = ∫ r in Ioi (0 : ℝ), (Ioi s).indicator (fun r ↦ r ^ ((dim E : ℝ) - 1 + β)) r := by
-          refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
-          have hr' : 0 < r := hr
-          by_cases hmem : r ∈ Ioi s
-          · simp only [indicator_of_mem hmem]
-            exact pow_mul_rpow_eq (E := E) hr'
-          · simp [indicator_of_notMem hmem]
-      _ = ∫ r in Ioi s, r ^ ((dim E : ℝ) - 1 + β) := by
-          have hI : Ioi (0 : ℝ) ∩ Ioi s = Ioi s :=
-            inter_eq_right.mpr fun r hr ↦ lt_trans hs hr
-          rw [setIntegral_indicator measurableSet_Ioi, hI]
-      _ = -s ^ ((dim E : ℝ) - 1 + β + 1) / ((dim E : ℝ) - 1 + β + 1) :=
-          integral_Ioi_rpow_of_lt (by linarith) hs
-      _ = -s ^ ((dim E : ℝ) + β) / ((dim E : ℝ) + β) := by
-          have : (dim E : ℝ) - 1 + β + 1 = (dim E : ℝ) + β := by ring
-          rw [this]
-  · intro u r hr
-    have hn : ‖r • (u : E)‖ = r := Distrib.PVHomogeneous.norm_smul_sphere u hr.le
-    by_cases hmem : r ∈ Ioi s
-    · have hx : r • (u : E) ∈ {y : E | s < ‖y‖} := by
-        change s < ‖r • (u : E)‖
-        rw [hn]; exact hmem
-      rw [indicator_of_mem hx, indicator_of_mem hmem, hn, one_mul]
-    · have hx : r • (u : E) ∉ {y : E | s < ‖y‖} := by
-        change ¬ (s < ‖r • (u : E)‖)
-        rw [hn]; exact hmem
-      rw [indicator_of_notMem hx, indicator_of_notMem hmem, mul_zero]
+  refine (integral_fun_norm_addHaar volume ((Ioi s).indicator fun r ↦ r ^ β)).trans ?_
+  rw [nsmul_eq_mul, smul_eq_mul, ← mul_assoc, ← Measure.toSphere_real_apply_univ,
+    show (dim E : ℝ) + β = (dim E : ℝ) - 1 + β + 1 by ring,
+    ← integral_Ioi_rpow_of_lt (by linarith) hs,
+    ← inter_eq_right.2 (Ioi_subset_Ioi hs.le), ← setIntegral_indicator measurableSet_Ioi]
+  congr 1
+  refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
+  simp only [smul_eq_mul, indicator_apply, mul_ite, mul_zero, pow_mul_rpow_eq (E := E) hr,
+    mem_inter_iff, hr, true_and]
 
 /-- `∫_{|y|>s} |y|^{α−d−1} = σ s^{α−1}/(1 − α)` for `α < 1`. -/
 theorem setIntegral_rpow_norm_gtNorm_eq {α : ℝ} (hα1 : α < 1) {s : ℝ} (hs : 0 < s) :

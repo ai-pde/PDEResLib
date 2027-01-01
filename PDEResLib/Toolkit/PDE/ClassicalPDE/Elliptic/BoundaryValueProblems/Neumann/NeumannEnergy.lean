@@ -331,30 +331,18 @@ theorem robin_unique_var [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hbc₁ : ∀ x ∈ frontier Ω, ⟪gradient u₁ x, PDEResLib.outwardNormal Ω x⟫ + a x * u₁ x = h x)
     (hbc₂ : ∀ x ∈ frontier Ω, ⟪gradient u₂ x, PDEResLib.outwardNormal Ω x⟫ + a x * u₂ x = h x) :
     ∀ x ∈ closure Ω, u₁ x = u₂ x := by
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have hw : ContDiffOn ℝ 2 (fun y ↦ u₁ y - u₂ y) O := hu₁.sub hu₂
-  have hlap : ∀ x ∈ Ω, Δ (fun y ↦ u₁ y - u₂ y) x = 0 := fun x hx ↦ by
-    rw [show Δ (fun y ↦ u₁ y - u₂ y) x = Δ u₁ x - Δ u₂ x from
-        (hu₁.contDiffAt (hO.mem_nhds (hΩsub hx))).laplacian_sub
-          (hu₂.contDiffAt (hO.mem_nhds (hΩsub hx))), hpde₁ x hx,
-        hpde₂ x hx, sub_self]
-  have hbc : ∀ x ∈ frontier Ω,
-      ⟪gradient (fun y ↦ u₁ y - u₂ y) x, PDEResLib.outwardNormal Ω x⟫ +
-        a x * (u₁ x - u₂ x) = 0 := by
-    intro x hx
-    rw [PDEResLib.Laplace.gradient_sub
-        (((hu₁.of_le one_le_two).contDiffAt
-          (hO.mem_nhds (hΩO (frontier_subset_closure hx)))).differentiableAt one_ne_zero)
-        (((hu₂.of_le one_le_two).contDiffAt
-          (hO.mem_nhds (hΩO (frontier_subset_closure hx)))).differentiableAt one_ne_zero),
-      inner_sub_left]
-    have e1 := hbc₁ x hx
-    have e2 := hbc₂ x hx
-    linarith
-  have key := eq_zero_of_robin_var hΩ hb hC1 hO hΩO ha hw hlap hbc
-  intro x hx
-  have := key x hx
-  linarith
+  have hd {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O) {x : E} (hx : x ∈ closure Ω) :
+      ContDiffAt ℝ 2 u x := hu.contDiffAt (hO.mem_nhds (hΩO hx))
+  refine fun x hx ↦ sub_eq_zero.1 (eq_zero_of_robin_var hΩ hb hC1 hO hΩO ha (hu₁.sub hu₂)
+    (fun x hx ↦ ?_) (fun x hx ↦ ?_) x hx)
+  · change Δ (u₁ - u₂) x = 0
+    rw [(hd hu₁ (subset_closure hx)).laplacian_sub (hd hu₂ (subset_closure hx)), hpde₁ x hx,
+      hpde₂ x hx, sub_self]
+  · have hx' := frontier_subset_closure hx
+    change ⟪gradient (fun y ↦ u₁ y - u₂ y) x, _⟫ + a x * (u₁ x - u₂ x) = 0
+    rw [PDEResLib.Laplace.gradient_sub ((hd hu₁ hx').differentiableAt two_ne_zero)
+      ((hd hu₂ hx').differentiableAt two_ne_zero), inner_sub_left]
+    linear_combination hbc₁ x hx - hbc₂ x hx
 
 /-! ### (v) The reaction–diffusion operator `−Δu + c u` with `c ≥ 0` -/
 
@@ -496,40 +484,16 @@ bounded set `Ω`: `∫_Ω f g ≤ √(∫_Ω f²) √(∫_Ω g²)`. -/
 theorem setIntegral_mul_le_sqrt_mul_sqrt_of_continuousOn (hb : IsBounded Ω) {O : Set E}
     (hΩO : closure Ω ⊆ O) {f g : E → ℝ} (hf : ContinuousOn f O) (hg : ContinuousOn g O) :
     ∫ x in Ω, f x * g x ≤ Real.sqrt (∫ x in Ω, f x ^ 2) * Real.sqrt (∫ x in Ω, g x ^ 2) := by
-  set μ := volume.restrict Ω with hμ
-  have hfi : IntegrableOn f Ω := integrableOn_of_continuousOn_closure hb hΩO hf
-  have hgi : IntegrableOn g Ω := integrableOn_of_continuousOn_closure hb hΩO hg
-  have hf2 : IntegrableOn (fun x ↦ f x ^ 2) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO (hf.pow 2)
-  have hg2 : IntegrableOn (fun x ↦ g x ^ 2) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO (hg.pow 2)
-  have hfLp : MemLp f (ENNReal.ofReal 2) μ := by
-    rw [show ENNReal.ofReal 2 = 2 by norm_num]
-    exact (memLp_two_iff_integrable_sq hfi.aestronglyMeasurable).mpr hf2
-  have hgLp : MemLp g (ENNReal.ofReal 2) μ := by
-    rw [show ENNReal.ofReal 2 = 2 by norm_num]
-    exact (memLp_two_iff_integrable_sq hgi.aestronglyMeasurable).mpr hg2
-  have hCS := integral_mul_norm_le_Lp_mul_Lq Real.HolderConjugate.two_two hfLp hgLp
-  have h1 : ∫ x, f x * g x ∂μ ≤ ∫ x, ‖f x‖ * ‖g x‖ ∂μ := by
-    have hint : Integrable (fun x ↦ ‖f x‖ * ‖g x‖) μ :=
-      integrableOn_of_continuousOn_closure hb hΩO (hf.norm.mul hg.norm)
-    have habs : Integrable (fun x ↦ f x * g x) μ :=
-      integrableOn_of_continuousOn_closure hb hΩO (hf.mul hg)
-    refine integral_mono habs hint fun x ↦ ?_
-    calc f x * g x ≤ |f x * g x| := le_abs_self _
-      _ = ‖f x‖ * ‖g x‖ := by rw [abs_mul]; rfl
-  have h2 : (∫ x, ‖f x‖ ^ (2 : ℝ) ∂μ) ^ (1 / (2 : ℝ)) = Real.sqrt (∫ x in Ω, f x ^ 2) := by
-    rw [← Real.sqrt_eq_rpow]
-    congr 1
-    exact integral_congr_ae (ae_of_all _ fun x ↦ by simp [Real.norm_eq_abs, sq_abs])
-  have h3 : (∫ x, ‖g x‖ ^ (2 : ℝ) ∂μ) ^ (1 / (2 : ℝ)) = Real.sqrt (∫ x in Ω, g x ^ 2) := by
-    rw [← Real.sqrt_eq_rpow]
-    congr 1
-    exact integral_congr_ae (ae_of_all _ fun x ↦ by simp [Real.norm_eq_abs, sq_abs])
-  calc ∫ x in Ω, f x * g x
-      ≤ ∫ x, ‖f x‖ * ‖g x‖ ∂μ := h1
-    _ ≤ (∫ x, ‖f x‖ ^ (2 : ℝ) ∂μ) ^ (1 / (2 : ℝ)) * (∫ x, ‖g x‖ ^ (2 : ℝ) ∂μ) ^ (1 / (2 : ℝ)) := hCS
-    _ = Real.sqrt (∫ x in Ω, f x ^ 2) * Real.sqrt (∫ x in Ω, g x ^ 2) := by rw [h2, h3]
+  have hL {h : E → ℝ} (hh : ContinuousOn h O) :
+      MemLp h (ENNReal.ofReal 2) (volume.restrict Ω) := by
+    rw [ENNReal.ofReal_ofNat]
+    exact (memLp_two_iff_integrable_sq (integrableOn_of_continuousOn_closure hb hΩO
+      hh).aestronglyMeasurable).2 (integrableOn_of_continuousOn_closure hb hΩO (hh.pow 2))
+  refine (integral_mono (integrableOn_of_continuousOn_closure hb hΩO (hf.mul hg))
+    (integrableOn_of_continuousOn_closure hb hΩO (hf.norm.mul hg.norm)) fun x ↦
+      (le_abs_self _).trans_eq (abs_mul _ _)).trans ?_
+  simpa [Real.sqrt_eq_rpow] using
+    integral_mul_norm_le_Lp_mul_Lq Real.HolderConjugate.two_two (hL hf) (hL hg)
 
 /-- **Energy identity for the homogeneous Neumann problem**: if `∂_νu = 0` on `∂Ω`, then
 `∫_Ω |∇u|² = −∫_Ω (u − (u)_Ω) Δu`, where `(u)_Ω = ⨍_Ω u` is the mean of `u` (the mean may be
@@ -660,33 +624,17 @@ theorem reaction_robin_unique_var (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hbc₁ : ∀ x ∈ frontier Ω, ⟪gradient u₁ x, PDEResLib.outwardNormal Ω x⟫ + a x * u₁ x = h x)
     (hbc₂ : ∀ x ∈ frontier Ω, ⟪gradient u₂ x, PDEResLib.outwardNormal Ω x⟫ + a x * u₂ x = h x) :
     ∀ x ∈ closure Ω, u₁ x = u₂ x := by
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have hw : ContDiffOn ℝ 2 (fun y ↦ u₁ y - u₂ y) O := hu₁.sub hu₂
-  have heq : ∀ x ∈ Ω, (fun y ↦ u₁ y - u₂ y) x - Δ (fun y ↦ u₁ y - u₂ y) x = 0 :=
-    fun x hx ↦ by
-      rw [show Δ (fun y ↦ u₁ y - u₂ y) x = Δ u₁ x - Δ u₂ x from
-        (hu₁.contDiffAt (hO.mem_nhds (hΩsub hx))).laplacian_sub
-          (hu₂.contDiffAt (hO.mem_nhds (hΩsub hx)))]
-      have e1 := hpde₁ x hx
-      have e2 := hpde₂ x hx
-      simp only
-      linarith
-  have hbc : ∀ x ∈ frontier Ω,
-      ⟪gradient (fun y ↦ u₁ y - u₂ y) x, PDEResLib.outwardNormal Ω x⟫ +
-        a x * (u₁ x - u₂ x) = 0 := by
-    intro x hx
-    rw [PDEResLib.Laplace.gradient_sub
-        (((hu₁.of_le one_le_two).contDiffAt
-          (hO.mem_nhds (hΩO (frontier_subset_closure hx)))).differentiableAt one_ne_zero)
-        (((hu₂.of_le one_le_two).contDiffAt
-          (hO.mem_nhds (hΩO (frontier_subset_closure hx)))).differentiableAt one_ne_zero),
-      inner_sub_left]
-    have e1 := hbc₁ x hx
-    have e2 := hbc₂ x hx
-    linarith
-  have key := eq_zero_of_reaction_robin_var hΩ hb hC1 hO hΩO ha hw heq hbc
-  intro x hx
-  have := key x hx
-  linarith
+  have hd {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O) {x : E} (hx : x ∈ closure Ω) :
+      ContDiffAt ℝ 2 u x := hu.contDiffAt (hO.mem_nhds (hΩO hx))
+  refine fun x hx ↦ sub_eq_zero.1 (eq_zero_of_reaction_robin_var hΩ hb hC1 hO hΩO ha (hu₁.sub hu₂)
+    (fun x hx ↦ ?_) (fun x hx ↦ ?_) x hx)
+  · change u₁ x - u₂ x - Δ (u₁ - u₂) x = 0
+    rw [(hd hu₁ (subset_closure hx)).laplacian_sub (hd hu₂ (subset_closure hx))]
+    linear_combination hpde₁ x hx - hpde₂ x hx
+  · have hx' := frontier_subset_closure hx
+    change ⟪gradient (fun y ↦ u₁ y - u₂ y) x, _⟫ + a x * (u₁ x - u₂ x) = 0
+    rw [PDEResLib.Laplace.gradient_sub ((hd hu₁ hx').differentiableAt two_ne_zero)
+      ((hd hu₂ hx').differentiableAt two_ne_zero), inner_sub_left]
+    linear_combination hbc₁ x hx - hbc₂ x hx
 
 end Elliptic.Neumann
