@@ -3,13 +3,11 @@ import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatMaximumPrinciple
 /-!
 # The weak maximum and minimum principles for the heat equation
 
-The proofs use only the classical parabolic class `C²₁(Ω_T)`:
-* `C²` of each spatial slice `x' ↦ u x' t` at each point of the cylinder
-  (for `ContDiffAt.laplacian_add` and the second-derivative test
-  `PDEResLib.Laplace.laplacian_nonpos_of_isLocalMax`), and
+The maximum principle is a case of `Parabolic.exists_forall_le_of_deriv_le_mul_laplacian`. The
+proofs use only the classical parabolic class `C²₁(Ω_T)`:
+* `C²` of each spatial slice `x' ↦ u x' t` at each point of the cylinder, and
 * differentiability of each time slice `t' ↦ u x t'` within `Iic T`
-  (two-sided for `t < T`, one-sided from below at `t = T`, for the
-  first-derivative tests), together with
+  (two-sided for `t < T`, one-sided from below at `t = T`), together with
 * the joint continuity on the closed cylinder.
 
 The statements for functions that are jointly `C²` on the cylinder are special cases, by composing
@@ -41,19 +39,8 @@ lemma derivWithin_Iic_nonneg_of_isLocalMaxOn
     {f : ℝ → ℝ} {T : ℝ}
     (hdiff : DifferentiableWithinAt ℝ f (Iic T) T)
     (hmax : IsLocalMaxOn f (Iic T) T) :
-    0 ≤ derivWithin f (Iic T) T := by
-  have hy : (-1 : ℝ) ∈ posTangentConeAt (Iic T) T := by
-    apply mem_posTangentConeAt_of_segment_subset
-    rintro _ ⟨c, d, hc, hd, hsum, rfl⟩
-    simp only [smul_eq_mul, mem_Iic]
-    nlinarith [(by linear_combination T * hsum : c * T + d * T = T)]
-  have h_eq : fderivWithin ℝ f (Iic T) T (-1 : ℝ)
-      = derivWithin f (Iic T) T * (-1) := by
-    rw [show (-1 : ℝ) = (-1 : ℝ) • (1 : ℝ) by simp, map_smul]
-    simp [fderivWithin_derivWithin, mul_comm]
-  have hnonpos := hmax.hasFDerivWithinAt_nonpos hdiff.hasFDerivWithinAt hy
-  rw [h_eq] at hnonpos
-  nlinarith
+    0 ≤ derivWithin f (Iic T) T :=
+  hdiff.hasDerivWithinAt.nonneg_of_isLocalMaxOn_Iic hmax
 
 /-- **Strict differential inequality for the perturbed function** `v = u + ε‖x‖²`: if `u` is a
 subsolution of the heat equation on the parabolic cylinder `Ω × (0, T]`, then
@@ -91,6 +78,22 @@ lemma parabolic_perturbation_ineq_of_slice_regularity
         rw [h_v_t, h_v_lapl]; ring
     _ ≤ -2 * (n : ℝ) * α * ε := by linarith
 
+/-- No maximizer in the cylinder `Ω × (0, T]` for functions satisfying the strict differential
+inequality `∂ₜ v - α Δ v < 0`. -/
+private lemma not_isMaxOn_of_strict_ineq {n : ℕ} {Ω : Set (E n)} (hΩ_open : IsOpen Ω) {T : ℝ}
+    {α : ℝ} (hα : 0 < α) {v : E n → ℝ → ℝ}
+    (h_space : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T → ContDiffAt ℝ 2 (fun x' ↦ v x' t) x)
+    (h_time : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
+      DifferentiableWithinAt ℝ (fun t' ↦ v x t') (Set.Iic T) t)
+    (h_v_pde_ineq : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
+      derivWithin (fun t' ↦ v x t') (Set.Iic T) t - α * Δ (fun x' ↦ v x' t) x < 0)
+    {x₀ : E n} {t₀ : ℝ} (h : (x₀, t₀) ∈ Ω ×ˢ Set.Ioc 0 T) :
+    ¬ IsMaxOn (fun p ↦ v p.1 p.2) (closure (Ω ×ˢ Set.Ioc 0 T)) (x₀, t₀) := fun hmax ↦ by
+  obtain ⟨h1, h2⟩ := Parabolic.laplacian_nonpos_and_deriv_nonneg_of_isMaxOn hΩ_open h.1 h.2
+    (hmax.of_subset subset_closure) (h_space x₀ t₀ h)
+    ((h_time x₀ t₀ h).hasDerivWithinAt.mono (Iic_subset_Iic.2 h.2.2))
+  linarith [h_v_pde_ineq x₀ t₀ h, mul_nonpos_of_nonneg_of_nonpos hα.le h1]
+
 /-- No maximizer in the open interior `Ω × (0, T)` of the cylinder: a function satisfying the strict
 differential inequality `∂ₜ v - α Δ v < 0` on `Ω × (0, T]`, with `C²` spatial slices and time slices
 differentiable within `Iic T`, cannot attain its maximum over the closed cylinder there. At
@@ -108,32 +111,9 @@ lemma parabolic_no_interior_max_of_slice_regularity
       derivWithin (fun t' ↦ v x t') (Set.Iic T) t
         - α * Δ (fun x' ↦ v x' t) x < 0) :
     ∀ x₀ t₀, (x₀, t₀) ∈ Ω ×ˢ Set.Ioo 0 T →
-      ¬ IsMaxOn (fun p ↦ v p.1 p.2) (closure (Ω ×ˢ Set.Ioc 0 T)) (x₀, t₀) := by
-  intro x₀ t₀ h_int h_max
-  have h_cyl_mem : (x₀, t₀) ∈ Ω ×ˢ Set.Ioc 0 T :=
-    ⟨h_int.1, Set.Ioo_subset_Ioc_self h_int.2⟩
-  have h_open : IsOpen (Ω ×ˢ Set.Ioo 0 T) := hΩ_open.prod isOpen_Ioo
-  have h_sub_cl : Ω ×ˢ Set.Ioo 0 T ⊆ closure (Ω ×ˢ Set.Ioc 0 T) :=
-    (Set.prod_mono subset_rfl Set.Ioo_subset_Ioc_self).trans subset_closure
-  have h_nhds : closure (Ω ×ˢ Set.Ioc 0 T) ∈ 𝓝 (x₀, t₀) :=
-    mem_of_superset (h_open.mem_nhds h_int) h_sub_cl
-  have h_local_max : IsLocalMax (fun p ↦ v p.1 p.2) (x₀, t₀) := h_max.isLocalMax h_nhds
-  -- time slice: two-sided derivative vanishes at the interior local max
-  have h_t_diff : DifferentiableAt ℝ (fun t' ↦ v x₀ t') t₀ :=
-    (h_time x₀ t₀ h_cyl_mem).differentiableAt (Iic_mem_nhds h_int.2.2)
-  have h_v_t_zero : deriv (fun t' ↦ v x₀ t') t₀ = 0 :=
-    IsLocalMax.hasDerivAt_eq_zero
-      (h_local_max.comp_of_tendsto (g := fun t' ↦ (x₀, t'))
-        ((continuous_const.prodMk continuous_id).tendsto t₀))
-      h_t_diff.hasDerivAt
-  -- space slice: the laplacian is nonpositive at the local max
-  have h_v_lapl_nonpos : Δ (fun x' ↦ v x' t₀) x₀ ≤ 0 :=
-    PDEResLib.Laplace.laplacian_nonpos_of_isLocalMax (h_space x₀ t₀ h_cyl_mem)
-      (h_local_max.comp_of_tendsto (g := fun x' ↦ (x', t₀))
-        ((continuous_id.prodMk continuous_const).tendsto x₀))
-  have h_ineq := h_v_pde_ineq x₀ t₀ h_cyl_mem
-  rw [derivWithin_of_mem_nhds (Iic_mem_nhds h_int.2.2), h_v_t_zero] at h_ineq
-  nlinarith
+      ¬ IsMaxOn (fun p ↦ v p.1 p.2) (closure (Ω ×ˢ Set.Ioc 0 T)) (x₀, t₀) :=
+  fun _ _ h ↦ not_isMaxOn_of_strict_ineq hΩ_open hα h_space h_time h_v_pde_ineq
+    ⟨h.1, Ioo_subset_Ioc_self h.2⟩
 
 /-- No maximizer on the open top edge `Ω × {T}`: under the hypotheses of
 `parabolic_no_interior_max_of_slice_regularity`, with `0 < T`, no point `(x₀, T)` with `x₀ ∈ Ω`
@@ -152,28 +132,8 @@ lemma parabolic_no_top_edge_max_of_slice_regularity
       derivWithin (fun t' ↦ v x t') (Set.Iic T) t
         - α * Δ (fun x' ↦ v x' t) x < 0) :
     ∀ x₀ ∈ Ω,
-      ¬ IsMaxOn (fun p ↦ v p.1 p.2) (closure (Ω ×ˢ Set.Ioc 0 T)) (x₀, T) := by
-  intro x₀ hx₀ hmax
-  have h_top_mem : ((x₀ : E n), T) ∈ Ω ×ˢ Set.Ioc 0 T :=
-    ⟨hx₀, Set.right_mem_Ioc.mpr hT⟩
-  -- spatial slice: local max of `x' ↦ v x' T` at `x₀`, so the laplacian is ≤ 0
-  have h_nhds : Ω ∈ 𝓝 x₀ := hΩ_open.mem_nhds hx₀
-  have h_max_x : IsLocalMax (fun x' ↦ v x' T) x₀ :=
-    (show IsMaxOn (fun x' ↦ v x' T) Ω x₀ from fun x' hx' ↦
-      hmax (show ((x', T) : E n × ℝ) ∈ closure (Ω ×ˢ Set.Ioc 0 T) from
-        subset_closure ⟨hx', Set.right_mem_Ioc.mpr hT⟩)).isLocalMax h_nhds
-  have h_vxx_le : Δ (fun x' ↦ v x' T) x₀ ≤ 0 :=
-    PDEResLib.Laplace.laplacian_nonpos_of_isLocalMax (h_space x₀ T h_top_mem) h_max_x
-  -- time slice: one-sided derivative from below is nonnegative at the max
-  have h_t_max : IsLocalMaxOn (fun t ↦ v x₀ t) (Set.Iic T) T :=
-    eventually_of_mem (inter_mem self_mem_nhdsWithin
-      (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT))) fun t ht ↦
-      hmax (subset_closure (⟨hx₀, ht.2, ht.1⟩ :
-        ((x₀ : E n), t) ∈ Ω ×ˢ Set.Ioc 0 T))
-  have h_vt_ge : 0 ≤ derivWithin (fun t ↦ v x₀ t) (Set.Iic T) T :=
-    derivWithin_Iic_nonneg_of_isLocalMaxOn (h_time x₀ T h_top_mem) h_t_max
-  have h_ineq := h_v_pde_ineq x₀ T h_top_mem
-  nlinarith
+      ¬ IsMaxOn (fun p ↦ v p.1 p.2) (closure (Ω ×ˢ Set.Ioc 0 T)) (x₀, T) :=
+  fun _ h ↦ not_isMaxOn_of_strict_ineq hΩ_open hα h_space h_time h_v_pde_ineq ⟨h, hT, le_rfl⟩
 
 /-- **Weak maximum principle for subsolutions of the heat equation, with
 classical `C²₁` slice regularity.** Variant of `heat_equation_max_principle`
@@ -202,73 +162,21 @@ theorem heat_equation_max_principle_of_slice_regularity
     sSup ((fun p : E n × ℝ ↦ u p.1 p.2) '' closure (Ω ×ˢ Set.Ioc 0 T))
       = sSup ((fun p : E n × ℝ ↦ u p.1 p.2) ''
           (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T))) := by
-  obtain ⟨h_cl_comp, h_cl_ne, h_Γ_comp, h_Γ_ne⟩ :=
-    parabolic_compact_nonempty n hΩ_open hΩ_bdd hΩ_ne hT
-  have h_cl_comp' : IsCompact (closure (Ω ×ˢ Set.Ioc 0 T)) := h_cl_comp
-  have h_cl_ne' : (closure (Ω ×ˢ Set.Ioc 0 T)).Nonempty := h_cl_ne
-  have h_Γ_comp' : IsCompact (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T)) := h_Γ_comp
-  have h_Γ_ne' : (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T)).Nonempty := h_Γ_ne
-  have h_Γ_sub : closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T) ⊆
-      closure (Ω ×ˢ Set.Ioc 0 T) := Set.sdiff_subset
-  have h_cl_eq : closure (Ω ×ˢ Set.Ioc 0 T) = closure Ω ×ˢ Icc 0 T := by
+  have _ := hn
+  have h_cl : closure (Ω ×ˢ Ioc 0 T) = closure Ω ×ˢ Icc 0 T := by
     rw [closure_prod_eq, closure_Ioc hT.ne]
-  have h_Γbdd : BddAbove ((fun p : E n × ℝ ↦ u p.1 p.2) ''
-      (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T))) :=
-    (h_Γ_comp'.image_of_continuousOn (h_cont.mono h_Γ_sub)).bddAbove
-  refine le_antisymm ?_ (csSup_le (h_Γ_ne'.image _) <| by
-    rintro y ⟨p, hp, rfl⟩
-    exact le_csSup (h_cl_comp'.image_of_continuousOn h_cont).bddAbove ⟨p, h_Γ_sub hp, rfl⟩)
-  apply le_of_forall_pos_le_add
-  intro δ hδ
-  have h_comp_clΩ : IsCompact (closure Ω) := hΩ_bdd.isCompact_closure
-  let M := max (1 : ℝ) (sSup ((fun x : E n ↦ ‖x‖ ^ 2) '' closure Ω))
-  have hM_pos : 0 < M := lt_max_iff.mpr (Or.inl zero_lt_one)
-  let ε := δ / M
-  have hε : 0 < ε := div_pos hδ hM_pos
-  have h_norm_sq_le : ∀ x ∈ closure Ω, ‖x‖ ^ 2 ≤ M := fun x hx ↦
-    (le_csSup (h_comp_clΩ.image_of_continuousOn
-      (continuous_norm.pow 2).continuousOn).bddAbove
-      (Set.mem_image_of_mem _ hx)).trans (le_max_right 1 _)
-  let v := fun x t ↦ u x t + ε * ‖x‖ ^ 2
-  have hc_v_term : Continuous (fun p : E n × ℝ ↦ ε * ‖p.1‖ ^ 2) :=
-    continuous_const.mul ((continuous_norm.comp continuous_fst).pow 2)
-  have h_v_cont : ContinuousOn (fun p : E n × ℝ ↦ v p.1 p.2)
-      (closure (Ω ×ˢ Set.Ioc 0 T)) := h_cont.add hc_v_term.continuousOn
-  -- slice regularity of the perturbed function
-  have h_v_space : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
-      ContDiffAt ℝ 2 (fun x' ↦ v x' t) x := fun x t hxt ↦
-    (h_space x t hxt).add (contDiffAt_const.mul (ContDiffAt.norm_sq ℝ contDiffAt_id))
-  have h_v_time : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
-      DifferentiableWithinAt ℝ (fun t' ↦ v x t') (Set.Iic T) t := fun x t hxt ↦
-    (h_time x t hxt).add (differentiableWithinAt_const (ε * ‖x‖ ^ 2))
-  have h_strict : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
-      derivWithin (fun t' ↦ v x t') (Set.Iic T) t
-        - α * Δ (fun x' ↦ v x' t) x < 0 := by
-    intro x t hxt
-    refine lt_of_le_of_lt
-      (parabolic_perturbation_ineq_of_slice_regularity rfl h_space h_pde
-        x t hxt) ?_
-    have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-    have h_pos : (0 : ℝ) < 2 * (n : ℝ) * α * ε := by positivity
-    linarith
-  obtain ⟨s, hs_Γ, hs_max⟩ :=
-    parabolic_max_on_boundary hΩ_open hΩ_bdd hΩ_ne hT h_v_cont
-      (parabolic_no_interior_max_of_slice_regularity hΩ_open hα h_v_space h_v_time h_strict)
-      (parabolic_no_top_edge_max_of_slice_regularity hΩ_open hT hα h_v_space h_v_time h_strict)
-  have hs1_cl : s.1 ∈ closure Ω := (h_cl_eq ▸ hs_Γ.1).1
-  refine csSup_le (h_cl_ne'.image _) <| by
-    rintro y ⟨p, hp, rfl⟩
-    calc u p.1 p.2
-      _ ≤ v p.1 p.2 := le_add_of_nonneg_right (by positivity)
-      _ ≤ v s.1 s.2 := hs_max p hp
-      _ = u s.1 s.2 + ε * ‖s.1‖ ^ 2 := rfl
-      _ ≤ sSup ((fun p : E n × ℝ ↦ u p.1 p.2) ''
-            (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T))) + ε * M :=
-          add_le_add (le_csSup h_Γbdd ⟨s, hs_Γ, rfl⟩)
-            (mul_le_mul_of_nonneg_left (h_norm_sq_le s.1 hs1_cl) hε.le)
-      _ = sSup ((fun p : E n × ℝ ↦ u p.1 p.2) ''
-            (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T))) + δ := by
-          rw [div_mul_cancel₀ δ hM_pos.ne']
+  have h_Γ : closure (Ω ×ˢ Ioc 0 T) \ (Ω ×ˢ Ioc 0 T) = _ := parabolicBoundary_eq n hΩ_open hT
+  obtain ⟨p, hp, hmax⟩ := Parabolic.exists_forall_le_of_deriv_le_mul_laplacian
+    (z' := fun x t ↦ derivWithin (u x) (Iic T) t) hΩ_open hΩ_bdd hΩ_ne hT hα.le (h_cl ▸ h_cont)
+    (fun x hx t ht ↦ h_space x t ⟨hx, ht⟩) (fun x hx t ht ↦
+      (h_time x t ⟨hx, ht⟩).hasDerivWithinAt.mono (Iic_subset_Iic.2 ht.2))
+    fun x hx t ht ↦ h_pde x t ⟨hx, ht⟩
+  rw [← h_Γ] at hp
+  rw [← h_cl] at hmax
+  have h (S : Set (E n × ℝ)) (hpS : p ∈ S) (hS : S ⊆ closure (Ω ×ˢ Ioc 0 T)) :
+      sSup ((fun p : E n × ℝ ↦ u p.1 p.2) '' S) = u p.1 p.2 :=
+    IsGreatest.csSup_eq ⟨⟨p, hpS, rfl⟩, by rintro _ ⟨q, hq, rfl⟩; exact hmax q (hS hq)⟩
+  rw [h _ hp.1 subset_rfl, h _ hp Set.sdiff_subset]
 
 /-- **Weak minimum principle for supersolutions of the heat equation, with
 classical `C²₁` slice regularity.** Variant of `heat_equation_min_principle`

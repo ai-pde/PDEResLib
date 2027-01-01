@@ -132,6 +132,19 @@ theorem fit_mem_rigidMotions (w : E → E) (x₀ : E) (δ : ℝ) :
     rw [map_sub]
     abel⟩
 
+omit [FiniteDimensional ℝ E] in
+/-- **Polarization**: `⟪w y - w x₀, z - x₀⟫ + ⟪w z - w x₀, y - x₀⟫` is controlled by the numbers
+`⟪w a - w b, a - b⟫` for `a, b` among `x₀, y, z`. -/
+theorem abs_inner_sub_add_inner_sub_le (w : E → E) (x₀ y z : E) :
+    |⟪w y - w x₀, z - x₀⟫ + ⟪w z - w x₀, y - x₀⟫| ≤
+      |⟪w y - w z, y - z⟫| + |⟪w y - w x₀, y - x₀⟫| + |⟪w z - w x₀, z - x₀⟫| := by
+  have h : ⟪w y - w x₀, z - x₀⟫ + ⟪w z - w x₀, y - x₀⟫ =
+      ⟪w y - w x₀, y - x₀⟫ + ⟪w z - w x₀, z - x₀⟫ - ⟪w y - w z, y - z⟫ := by
+    simp only [inner_sub_left, inner_sub_right]
+    ring
+  rw [h]
+  refine ((abs_sub _ _).trans (add_le_add_left (abs_add_le _ _) _)).trans_eq (by ring)
+
 /-- **Distance to the fitted rigid motion**, in terms of the numbers `|⟪w y - w z, y - z⟫|` for
 `y, z` among `x`, `x₀` and the points `x₀ + δ bᵢ`. -/
 theorem norm_sub_sub_skewFit_le (w : E → E) (x₀ x : E) {δ : ℝ} (hδ : 0 < δ) :
@@ -152,17 +165,11 @@ theorem norm_sub_sub_skewFit_le (w : E → E) (x₀ x : E) {δ : ℝ} (hδ : 0 <
       (2 * δ)⁻¹ * ∑ j, ⟪b j, X⟫ * (⟪G j, b i⟫ + ⟪G i, b j⟫) := fun i ↦ by
     have h1 : ⟪skewFit w x₀ δ X, b i⟫ =
         (2 * δ)⁻¹ * (∑ j, ⟪b j, X⟫ * ⟪G j, b i⟫ - ⟪G i, X⟫) := by
-      rw [skewFit_apply, real_inner_smul_left, sum_inner]
-      congr 1
-      have hj : ∀ j, ⟪⟪b j, X⟫ • G j - ⟪G j, X⟫ • b j, b i⟫ =
-          ⟪b j, X⟫ * ⟪G j, b i⟫ - ⟪G j, X⟫ * ⟪b j, b i⟫ := fun j ↦ by
-        rw [inner_sub_left, real_inner_smul_left, real_inner_smul_left]
-      refine (Finset.sum_congr rfl fun j _ ↦ hj j).trans ?_
-      rw [Finset.sum_sub_distrib]
-      congr 1
-      rw [Finset.sum_eq_single i (fun j _ hj ↦ by rw [b.inner_eq_zero hj, mul_zero])
-        (fun h ↦ absurd (Finset.mem_univ i) h), real_inner_self_eq_norm_sq, b.norm_eq_one,
-        one_pow, mul_one]
+      rw [skewFit_apply]
+      change ⟪(2 * δ)⁻¹ • ∑ j, (⟪b j, X⟫ • G j - ⟪G j, X⟫ • b j), b i⟫ = _
+      rw [real_inner_smul_left, sum_inner]
+      simp only [inner_sub_left, real_inner_smul_left, Finset.sum_sub_distrib, b.inner_eq_ite]
+      simp
     have h2 : ⟪G i, X⟫ = ∑ j, ⟪b j, X⟫ * ⟪G i, b j⟫ := by
       rw [← b.sum_inner_mul_inner (G i) X]
       exact Finset.sum_congr rfl fun j _ ↦ mul_comm _ _
@@ -173,44 +180,24 @@ theorem norm_sub_sub_skewFit_le (w : E → E) (x₀ x : E) {δ : ℝ} (hδ : 0 <
     rw [h3, show e = (w x - w x₀) - skewFit w x₀ δ X from (sub_sub _ _ _).symm, inner_sub_left, h1]
     field_simp
     ring
+  have hδi := (inv_pos.2 hδ).le
   -- the first part
   have hfirst : ∀ i, |⟪w x - w x₀, b i⟫ + δ⁻¹ * ⟪G i, X⟫| ≤
       δ⁻¹ * (I x (p i) + I x x₀ + I (p i) x₀) := fun i ↦ by
-    have h1 : ⟪w x - w (p i), x - p i⟫ = ⟪w x - w x₀, x - x₀⟫ + ⟪w (p i) - w x₀, p i - x₀⟫ -
-        δ * (⟪w x - w x₀, b i⟫ + δ⁻¹ * ⟪G i, X⟫) := by
-      rw [show w x - w (p i) = (w x - w x₀) - G i by simp only [G]; abel,
-        show x - p i = X - δ • b i by rw [← hp i]; simp only [X]; abel, hp i]
-      simp only [inner_sub_left, inner_sub_right, real_inner_smul_right, G, X]
-      field_simp
-      ring
-    have h2 : ⟪w x - w x₀, b i⟫ + δ⁻¹ * ⟪G i, X⟫ = δ⁻¹ * (⟪w x - w x₀, x - x₀⟫ +
-        ⟪w (p i) - w x₀, p i - x₀⟫ - ⟪w x - w (p i), x - p i⟫) := by
-      rw [h1]
-      field_simp
-      ring
-    rw [h2, abs_mul, abs_of_pos (inv_pos.2 hδ)]
-    refine mul_le_mul_of_nonneg_left ?_ (inv_pos.2 hδ).le
-    calc _ ≤ |⟪w x - w x₀, x - x₀⟫| + |⟪w (p i) - w x₀, p i - x₀⟫| +
-          |⟪w x - w (p i), x - p i⟫| :=
-        (abs_sub _ _).trans (add_le_add_left (abs_add_le _ _) _)
-      _ = _ := by simp only [I]; ring
+    have h := abs_inner_sub_add_inner_sub_le w x₀ x (p i)
+    rw [hp i, real_inner_smul_right, ← hp i] at h
+    rw [show ⟪w x - w x₀, b i⟫ + δ⁻¹ * ⟪G i, X⟫ = δ⁻¹ * (δ * ⟪w x - w x₀, b i⟫ + ⟪G i, X⟫) by
+      field_simp, abs_mul, abs_of_nonneg hδi]
+    exact mul_le_mul_of_nonneg_left h hδi
   -- the symmetric part of the coefficients
   have hsym : ∀ i j, |⟪G j, b i⟫ + ⟪G i, b j⟫| ≤
       δ⁻¹ * (I (p i) (p j) + I (p i) x₀ + I (p j) x₀) := fun i j ↦ by
-    have h2 : ⟪G j, b i⟫ + ⟪G i, b j⟫ = δ⁻¹ * (⟪w (p i) - w x₀, p i - x₀⟫ +
-        ⟪w (p j) - w x₀, p j - x₀⟫ - ⟪w (p i) - w (p j), p i - p j⟫) := by
-      rw [show w (p i) - w (p j) = G i - G j by simp only [G]; abel,
-        show p i - p j = δ • b i - δ • b j by rw [← hp i, ← hp j]; abel, hp i, hp j]
-      simp only [inner_sub_left (G i) (G j), inner_sub_right, real_inner_smul_right]
-      simp only [G]
-      field_simp
-      ring
-    rw [h2, abs_mul, abs_of_pos (inv_pos.2 hδ)]
-    refine mul_le_mul_of_nonneg_left ?_ (inv_pos.2 hδ).le
-    calc _ ≤ |⟪w (p i) - w x₀, p i - x₀⟫| + |⟪w (p j) - w x₀, p j - x₀⟫| +
-          |⟪w (p i) - w (p j), p i - p j⟫| :=
-        (abs_sub _ _).trans (add_le_add_left (abs_add_le _ _) _)
-      _ = _ := by simp only [I]; ring
+    have h := abs_inner_sub_add_inner_sub_le w x₀ (p i) (p j)
+    rw [show ⟪w (p i) - w x₀, p j - x₀⟫ + ⟪w (p j) - w x₀, p i - x₀⟫ =
+      δ * (⟪G j, b i⟫ + ⟪G i, b j⟫) by
+        rw [hp, hp, real_inner_smul_right, real_inner_smul_right]; ring,
+      abs_mul, abs_of_pos hδ] at h
+    exact (le_inv_mul_iff₀ hδ).2 h
   have hX : ∀ j, |⟪b j, X⟫| ≤ ‖X‖ := fun j ↦
     (abs_real_inner_le_norm _ _).trans_eq (by rw [b.norm_eq_one, one_mul])
   calc ‖e‖ ≤ ∑ i, |⟪e, b i⟫| := by
@@ -366,24 +353,9 @@ theorem inner_fderiv_normed_convolution_eq_zero (hu : LocallyIntegrableOn u Ω �
     (h : strainVariation μ Ω u = 0) (φ : ContDiffBump (0 : E)) {x : E}
     (hx : x ∈ shrinkOpens Ω φ.rOut) (v : E) :
     ⟪fderiv ℝ (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u) x v, v⟫ = 0 := by
-  have hk : ContDiff ℝ ∞ (φ.normed μ) := φ.contDiff_normed
-  have hks := support_normed_subset_closedBall (μ := μ) φ
   have h1 := (hasWeakLineDeriv_inner_zero_of_strainVariation_eq_zero hu h
-    v).convolution_fderiv_apply_eq hk hks hx
-  have hi := (convolutionExistsAt_of_locallyIntegrableOn (ContinuousLinearMap.lsmul ℝ ℝ) hu
-    (k := fun t ↦ fderiv ℝ (φ.normed μ) t v)
-    ((hk.continuous_fderiv (by simp)).clm_apply continuous_const)
-    (fun t ht ↦ ((support_fderiv_subset ℝ).trans (closure_minimal hks isClosed_closedBall))
-      fun h0 ↦ ht (by simp [h0])) hx
-    φ.rOut_pos.le).integrable
-  rw [fderiv_normed_convolution_apply φ hu hx, real_inner_comm, convolution_def,
-    ← integral_inner hi]
-  simp only [convolution_def, ContinuousLinearMap.lsmul_apply, Pi.zero_apply, smul_zero,
-    integral_zero] at h1
-  rw [← h1]
-  refine integral_congr_ae (.of_forall fun t ↦ ?_)
-  dsimp only
-  rw [ContinuousLinearMap.lsmul_apply, real_inner_smul_right, real_inner_comm, smul_eq_mul]
+    v).clm_fderiv_normed_convolution_eq (T := (innerSL ℝ).flip v) hu φ hx
+  exact h1.trans (by simp [convolution_def])
 
 /-- A field with zero strain is an infinitesimal rigid motion on small balls. -/
 theorem exists_mem_rigidMotions_ae_eq_ball (hu : LocallyIntegrableOn u Ω μ)

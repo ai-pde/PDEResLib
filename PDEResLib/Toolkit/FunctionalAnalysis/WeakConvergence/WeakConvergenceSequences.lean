@@ -213,7 +213,6 @@ theorem orthonormal_stdBasis : Orthonormal ℝ stdBasis := by
   constructor
   · intro i
     simp only [stdBasis]
-    rw [lp.norm_single (show (0 : ENNReal) < 2 from by norm_num)]
     simp
   · intro i j hij
     change ⟪stdBasis i, stdBasis j⟫_ℝ = 0

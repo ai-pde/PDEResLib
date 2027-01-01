@@ -174,14 +174,11 @@ theorem abs_rpow_add_sub_sub_le {β ρ x : ℝ} (hβ : 0 ≤ β) (hβ1 : β ≤ 
     have a4 : 1 + t ≤ (1 + t) ^ β * (1 + (1 - β) * t) := by
       exact a3.symm.trans_le (mul_le_mul_of_nonneg_left a2 hP)
     have hq : 1 / 2 ≤ 1 + (1 - β) * t := by nlinarith
-    rw [abs_le]
-    refine ⟨?_, by linarith [sq_nonneg t]⟩
-    by_contra! hcon
-    have a5 : (1 + t) ^ β < 1 + β * t - 2 * t ^ 2 := by linarith
-    have a6 := mul_lt_mul_of_pos_right a5 (by linarith : 0 < 1 + (1 - β) * t)
-    have a7 : β * (1 - β) ≤ 1 := by nlinarith
-    nlinarith [mul_nonneg (sq_nonneg t) (by linarith : 0 ≤ 1 + (1 - β) * t - 1 / 2),
-      mul_nonneg (sq_nonneg t) (by linarith : 0 ≤ 1 - β * (1 - β))]
+    have a5 : (1 + β * t - 2 * t ^ 2) * (1 + (1 - β) * t) ≤ 1 + t := by
+      nlinarith [mul_nonneg (sq_nonneg t) (by nlinarith : 0 ≤ 1 + 2 * (1 - β) * t),
+        mul_nonneg (sq_nonneg t) (by nlinarith : 0 ≤ 1 - β * (1 - β))]
+    exact abs_le.2 ⟨by linarith [le_of_mul_le_mul_right (a5.trans a4) (by linarith)],
+      by linarith [sq_nonneg t]⟩
   have e1 : (ρ + ρ * t) ^ β = ρ ^ β * (1 + t) ^ β := by
     rw [← Real.mul_rpow hρ.le (by linarith)]
     ring_nf

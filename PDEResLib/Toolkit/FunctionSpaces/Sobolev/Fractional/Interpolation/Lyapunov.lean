@@ -1,4 +1,6 @@
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
+import PDEResLib.Toolkit.MeasureTheory.Lp.LpInterpolation
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Interpolation.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Embeddings.Holder
 
 /-!
@@ -64,62 +66,6 @@ theorem exists_setLIntegral_enorm_sub_rpow_le (hΩ : Bornology.IsBounded Ω) {c 
         exact lintegral_mono_set hsub
     _ = _ := setLIntegral_ball_norm_sub μ (fun h ↦ ‖h‖ₑ ^ (-c)) x _
 
-omit [NormedSpace ℝ G] [μ.IsAddHaarMeasure] in
-/-- `∫∫_{Ω × Ω} ‖g x - g y‖^{q₂} ‖x - y‖^{-c} ≤ 2^{q₂} K ‖g‖_{L^{q₂}(Ω)}^{q₂}` under the uniform
-bound `K` of the weight (strongly measurable `g`). -/
-private theorem lintegral_enorm_sub_rpow_mul_le [SigmaFinite μ]
-    {g : E → G} (hg : StronglyMeasurable g)
-    {Q₂ c : ℝ} (hQ₂ : 1 ≤ Q₂) {K : ℝ≥0∞}
-    (hK : ∀ᵐ x ∂μ.restrict Ω, ∫⁻ y in Ω, ‖x - y‖ₑ ^ (-c) ∂μ ≤ K) :
-    ∫⁻ z, ‖g z.1 - g z.2‖ₑ ^ Q₂ * ‖z.1 - z.2‖ₑ ^ (-c) ∂((μ.restrict Ω).prod (μ.restrict Ω)) ≤
-      2 ^ Q₂ * K * ∫⁻ x in Ω, ‖g x‖ₑ ^ Q₂ ∂μ := by
-  have hm : Measurable fun x ↦ ‖g x‖ₑ ^ Q₂ := hg.eNorm.pow_const _
-  have hw : Measurable fun z : E × E ↦ ‖z.1 - z.2‖ₑ ^ (-c) :=
-    (measurable_fst.sub measurable_snd).eNorm.pow_const _
-  have hF₁ : Measurable fun z : E × E ↦ ‖g z.1‖ₑ ^ Q₂ * ‖z.1 - z.2‖ₑ ^ (-c) :=
-    (hm.comp measurable_fst).mul hw
-  have h₁ : ∫⁻ z, ‖g z.1‖ₑ ^ Q₂ * ‖z.1 - z.2‖ₑ ^ (-c) ∂((μ.restrict Ω).prod (μ.restrict Ω)) ≤
-      K * ∫⁻ x in Ω, ‖g x‖ₑ ^ Q₂ ∂μ := by
-    rw [lintegral_prod _ hF₁.aemeasurable,
-      ← lintegral_const_mul _ hm]
-    refine lintegral_mono_ae (hK.mono fun x hx ↦ ?_)
-    dsimp only
-    rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg (by linarith) eNorm_ne_top),
-      mul_comm]
-    gcongr
-  have h₂ : ∫⁻ z, ‖g z.2‖ₑ ^ Q₂ * ‖z.1 - z.2‖ₑ ^ (-c) ∂((μ.restrict Ω).prod (μ.restrict Ω)) ≤
-      K * ∫⁻ x in Ω, ‖g x‖ₑ ^ Q₂ ∂μ := by
-    have hF : Measurable fun z : E × E ↦ ‖g z.2‖ₑ ^ Q₂ * ‖z.1 - z.2‖ₑ ^ (-c) :=
-      (hm.comp measurable_snd).mul hw
-    rw [lintegral_prod_symm _ hF.aemeasurable,
-      ← lintegral_const_mul _ hm]
-    refine lintegral_mono_ae (hK.mono fun y hy ↦ ?_)
-    dsimp only
-    rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg (by linarith) eNorm_ne_top),
-      mul_comm]
-    gcongr
-    refine le_of_eq_of_le (lintegral_congr fun x ↦ ?_) hy
-    rw [eNorm_sub_rev]
-  calc _ ≤ ∫⁻ z, 2 ^ (Q₂ - 1) * (‖g z.1‖ₑ ^ Q₂ * ‖z.1 - z.2‖ₑ ^ (-c) +
-        ‖g z.2‖ₑ ^ Q₂ * ‖z.1 - z.2‖ₑ ^ (-c)) ∂((μ.restrict Ω).prod (μ.restrict Ω)) := by
-        refine lintegral_mono fun z ↦ ?_
-        rw [← add_mul, ← mul_assoc]
-        gcongr
-        exact (ENNReal.rpow_le_rpow eNorm_sub_le (by linarith)).trans
-          (ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hQ₂)
-    _ = 2 ^ (Q₂ - 1) * (∫⁻ z, ‖g z.1‖ₑ ^ Q₂ * ‖z.1 - z.2‖ₑ ^ (-c)
-          ∂((μ.restrict Ω).prod (μ.restrict Ω)) + ∫⁻ z, ‖g z.2‖ₑ ^ Q₂ * ‖z.1 - z.2‖ₑ ^ (-c)
-          ∂((μ.restrict Ω).prod (μ.restrict Ω))) := by
-        rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg (by linarith)
-          ENNReal.ofNat_ne_top), lintegral_add_left hF₁]
-    _ ≤ 2 ^ (Q₂ - 1) * (K * ∫⁻ x in Ω, ‖g x‖ₑ ^ Q₂ ∂μ + K * ∫⁻ x in Ω, ‖g x‖ₑ ^ Q₂ ∂μ) := by
-        gcongr
-    _ = 2 ^ Q₂ * K * ∫⁻ x in Ω, ‖g x‖ₑ ^ Q₂ ∂μ := by
-        rw [← two_mul, ← mul_assoc, ← mul_assoc]
-        congr 2
-        conv_rhs => rw [show Q₂ = (Q₂ - 1) + 1 by ring,
-          ENNReal.rpow_add _ _ two_ne_zero ENNReal.ofNat_ne_top, ENNReal.rpow_one]
-
 /-- The pointwise Lyapunov identity behind
 `PDEResLib.exists_fracDiffENorm_le_mul_rpow_mul_eLpNorm_rpow`. -/
 private theorem rpow_div_rpow_le_mul_rpow {D d : ℝ≥0∞} (hD : D ≠ ⊤) (hd0 : D ≠ 0 → d ≠ 0)
@@ -158,9 +104,7 @@ theorem exists_fracDiffENorm_le_mul_rpow_mul_eLpNorm_rpow (hΩ : Bornology.IsBou
   have hQ₂ : 1 ≤ Q₂ := by simpa using ENNReal.toReal_mono hq₂ hq₂1
   have hQi : 0 < Q⁻¹ := by
     rw [hpq]
-    have : 0 ≤ (1 - ϑ) * Q₂⁻¹ := mul_nonneg (by linarith) (inv_nonneg.2 (by linarith))
-    have : 0 < ϑ * P⁻¹ := mul_pos hϑ0 (inv_pos.2 hP)
-    linarith
+    positivity
   have hQ : 0 < Q := inv_pos.1 hQi
   have hq0 : q ≠ 0 := fun h ↦ by simp [Q, h] at hQ
   have hqt : q ≠ ⊤ := fun h ↦ by simp [Q, h] at hQ
@@ -169,10 +113,9 @@ theorem exists_fracDiffENorm_le_mul_rpow_mul_eLpNorm_rpow (hΩ : Bornology.IsBou
   have hl0 : 0 < l := by positivity
   have h1l : 1 - l = (1 - ϑ) * Q / Q₂ := by
     have e := congrArg (· * Q) hpq
-    simp only [inv_mul_cancel₀ hQ.ne', add_mul] at e
-    rw [hl, mul_div_assoc, mul_div_assoc, div_eq_mul_inv Q P, div_eq_mul_inv Q Q₂]
-    linarith [show ϑ * P⁻¹ * Q = ϑ * (Q * P⁻¹) by ring,
-      show (1 - ϑ) * Q₂⁻¹ * Q = (1 - ϑ) * (Q * Q₂⁻¹) by ring]
+    simp only [inv_mul_cancel₀ hQ.ne'] at e
+    rw [hl]
+    linear_combination e
   have hl1 : l < 1 := by
     have : 0 < (1 - ϑ) * Q / Q₂ := by have := hϑ1; positivity
     linarith
@@ -194,48 +137,27 @@ theorem exists_fracDiffENorm_le_mul_rpow_mul_eLpNorm_rpow (hΩ : Bornology.IsBou
   refine ⟨(2 ^ Q₂ * K) ^ ((1 - l) / Q), ENNReal.rpow_ne_top_of_nonneg
     (div_nonneg (by linarith) hQ.le) (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg
       (by linarith) ENNReal.ofNat_ne_top) hK), fun g hg ↦ ?_⟩
-  -- reduce to a strongly measurable representative
-  rw [fracDiffENorm_congr_ae hg.ae_eq_mk, fracDiffENorm_congr_ae hg.ae_eq_mk,
-    eLpNorm_congr_ae hg.ae_eq_mk]
-  set g' := hg.mk g
-  have hg' : StronglyMeasurable g' := hg.stronglyMeasurable_mk
-  have hΔ : Measurable fun z : E × E ↦ ‖g' z.1 - g' z.2‖ₑ :=
-    ((hg'.comp_measurable measurable_fst).sub (hg'.comp_measurable measurable_snd)).eNorm
+  have hΔ : AEMeasurable (fun z : E × E ↦ ‖g z.1 - g z.2‖ₑ)
+      ((μ.restrict Ω).prod (μ.restrict Ω)) := (hg.comp_fst.sub hg.comp_snd).eNorm
   have hd : Measurable fun z : E × E ↦ ‖z.1 - z.2‖ₑ :=
     (measurable_fst.sub measurable_snd).eNorm
-  set A := fracDiffENorm μ Ω p θ g'
-  set B := eLpNorm g' q₂ (μ.restrict Ω) with hBdef
-  have hHolder := ENNReal.lintegral_mul_le_Lp_mul_Lq ((μ.restrict Ω).prod (μ.restrict Ω))
-    (Real.HolderConjugate.inv_inv hl0 (by linarith : 0 < 1 - l) (by ring))
-    (((hΔ.pow_const P).div (hd.pow_const (n + θ * P))).pow_const l).aemeasurable
-    (((hΔ.pow_const Q₂).mul (hd.pow_const (-c))).pow_const (1 - l)).aemeasurable
-  simp only [Pi.div_apply, Pi.mul_apply] at hHolder
-  have hA : ∫⁻ z, ((‖g' z.1 - g' z.2‖ₑ ^ P / ‖z.1 - z.2‖ₑ ^ (n + θ * P)) ^ l) ^ l⁻¹
-      ∂((μ.restrict Ω).prod (μ.restrict Ω)) = A ^ P := by
-    rw [fracDiffENorm_rpow_eq_lintegral_prod hp0 hp (hg'.aestronglyMeasurable.fracDiffQuot _ _)]
-    refine lintegral_congr fun z ↦ ?_
-    rw [← ENNReal.rpow_mul, mul_inv_cancel₀ hl0.ne', ENNReal.rpow_one]
-  have hB : ∫⁻ z, ((‖g' z.1 - g' z.2‖ₑ ^ Q₂ * ‖z.1 - z.2‖ₑ ^ (-c)) ^ (1 - l)) ^ (1 - l)⁻¹
-      ∂((μ.restrict Ω).prod (μ.restrict Ω)) ≤ 2 ^ Q₂ * K * B ^ Q₂ := by
-    have e : ∀ z : E × E, ((‖g' z.1 - g' z.2‖ₑ ^ Q₂ * ‖z.1 - z.2‖ₑ ^ (-c)) ^ (1 - l)) ^
-        (1 - l)⁻¹ = ‖g' z.1 - g' z.2‖ₑ ^ Q₂ * ‖z.1 - z.2‖ₑ ^ (-c) := fun z ↦ by
-      rw [← ENNReal.rpow_mul, mul_inv_cancel₀ (by linarith), ENNReal.rpow_one]
-    simp_rw [e]
-    refine (lintegral_enorm_sub_rpow_mul_le hg' hQ₂ hKb).trans_eq ?_
-    rw [hBdef, eLpNorm_eq_lintegral_rpow_eNorm_toReal hq₂0 hq₂ hg'.aestronglyMeasurable,
-      ← ENNReal.rpow_mul,
-      one_div_mul_cancel (by linarith : Q₂ ≠ 0), ENNReal.rpow_one]
-  have hmain : fracDiffENorm μ Ω q σ g' ^ Q ≤ (A ^ P) ^ l * (2 ^ Q₂ * K * B ^ Q₂) ^ (1 - l) := by
-    rw [fracDiffENorm_rpow_eq_lintegral_prod hq0 hqt (hg'.aestronglyMeasurable.fracDiffQuot _ _)]
-    refine (lintegral_mono fun z ↦ ?_).trans (hHolder.trans ?_)
-    · refine rpow_div_rpow_le_mul_rpow eNorm_ne_top (fun hD ↦ ?_) eNorm_ne_top hl0.le hl1 hPQ hcl hQ
-      refine eNorm_ne_zero.2 (sub_ne_zero.2 fun h ↦ hD ?_)
-      rw [h, sub_self, eNorm_zero]
-    · rw [hA, one_div, inv_inv, one_div, inv_inv]
-      gcongr
+  set A := fracDiffENorm μ Ω p θ g
+  set B := eLpNorm g q₂ (μ.restrict Ω)
+  have hmain : fracDiffENorm μ Ω q σ g ^ Q ≤ (A ^ P) ^ l * (2 ^ Q₂ * K * B ^ Q₂) ^ (1 - l) := by
+    rw [fracDiffENorm_rpow_eq_lintegral_prod hq0 hqt (hg.fracDiffQuot _ _),
+      fracDiffENorm_rpow_eq_lintegral_prod hp0 hp (hg.fracDiffQuot _ _),
+      eLpNorm_rpow_toReal_eq_lintegral hq₂0 hq₂ hg]
+    refine (lintegral_mono fun z ↦ rpow_div_rpow_le_mul_rpow eNorm_ne_top (fun hD ↦ ?_)
+      eNorm_ne_top hl0.le hl1 hPQ hcl hQ).trans ((Inequalities.lintegral_rpow_mul_rpow_le
+        ((hΔ.pow_const P).div (hd.pow_const _).aemeasurable)
+        ((hΔ.pow_const Q₂).mul (hd.pow_const (-c)).aemeasurable) hl0 hl1).trans
+      (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow (lintegral_enorm_sub_rpow_mul_le hg hQ₂
+        (hd.pow_const (-c)) (fun z ↦ by simp [eNorm_sub_rev z.2]) hKb) (by linarith))))
+    refine eNorm_ne_zero.2 (sub_ne_zero.2 fun h ↦ hD ?_)
+    rw [h, sub_self, eNorm_zero]
   have e1 : P * (l * Q⁻¹) = ϑ := by rw [hl]; field_simp
   have e2 : Q₂ * ((1 - l) * Q⁻¹) = 1 - ϑ := by rw [h1l]; field_simp
-  calc fracDiffENorm μ Ω q σ g' = (fracDiffENorm μ Ω q σ g' ^ Q) ^ Q⁻¹ :=
+  calc fracDiffENorm μ Ω q σ g = (fracDiffENorm μ Ω q σ g ^ Q) ^ Q⁻¹ :=
         (ENNReal.rpow_rpow_inv hQ.ne' _).symm
     _ ≤ ((A ^ P) ^ l * (2 ^ Q₂ * K * B ^ Q₂) ^ (1 - l)) ^ Q⁻¹ :=
         ENNReal.rpow_le_rpow hmain (inv_nonneg.2 hQ.le)

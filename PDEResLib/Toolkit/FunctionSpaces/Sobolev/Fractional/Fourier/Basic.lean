@@ -191,8 +191,7 @@ theorem MemWkp.fracDiffENorm_two_sq_eq {k : ℕ} (h : MemWkp volume ⊤ 2 k f) {
   simp_rw [homogeneousSobolevENorm_lp_sq]
   rw [← lintegral_finsetSum' _ fun t _ ↦ ?_, ← lintegral_const_mul' _ _ (by simp)]
   swap
-  · exact (measurable_enorm_rpow _).aemeasurable.mul
-      ((Lp.aestronglyMeasurable _).eNorm.pow_const 2)
+  · fun_prop
   have hF := Filter.eventually_all.2 fun t : Fin k → Fin (Module.finrank ℝ E) ↦
     h.hasWeakFTaylorSeriesUpTo.fourier_apply_ae_eq hDp h.memLp_top le_rfl fun i ↦ b (t i)
   refine lintegral_congr_ae (hF.mono fun ξ hξ ↦ ?_)

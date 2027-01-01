@@ -236,8 +236,51 @@ theorem setIntegral_fderiv_apply_eq_zero_of_add_smul_mem_iff (μ : Measure E)
     exact hasDerivAt_const _ _
   · exact fun x _ ↦ ((hφ.differentiable one_ne_zero) x).hasFDerivAt.hasLineDerivAt u
 
+/-- The integral of a directional derivative of a compactly supported `C¹` function over a set
+containing its support vanishes. -/
+theorem setIntegral_fderiv_apply_eq_zero_of_tsupport_subset (μ : Measure E) [μ.IsAddHaarMeasure]
+    {s : Set E} {φ : E → F} (hφ : ContDiff ℝ 1 φ) (hφc : HasCompactSupport φ)
+    (hφs : tsupport φ ⊆ s) (u : E) : ∫ x in s, fderiv ℝ φ x u ∂μ = 0 := by
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+      rw [Function.notMem_support.1 fun h ↦ hx (hφs (support_fderiv_subset ℝ h)), zero_apply],
+    ← setIntegral_univ]
+  exact setIntegral_fderiv_apply_eq_zero_of_add_smul_mem_iff μ .univ (fun _ _ ↦ by simp) hφ hφc
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] {ℓ : E →L[ℝ] ℝ} {v : E}
+
+/-- **Integration along the transversal lines of a half-space**: for a continuous `a` on `ker ℓ`
+and a compactly supported `C¹` function `ψ`,
+`∫_{0 < ℓ} a (π z) Dψ(z) v dz = -‖ℓ‖⁻¹ ∫_{ker ℓ} a ψ dν`, `ν = μHE[n-1]`, for `ℓ v = 1`. -/
+theorem setIntegral_smul_fderiv_apply_halfSpace (hv : ℓ v = 1)
+    {a : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ} (ha : Continuous a) {ψ : E → F}
+    (hψ : ContDiff ℝ 1 ψ) (hψc : HasCompactSupport ψ) :
+    ∫ z in {z | 0 < ℓ z}, a (kerProjAlong ℓ hv z) • fderiv ℝ ψ z v =
+      -(‖ℓ‖⁻¹ • ∫ y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ), a y • ψ y ∂μHE[finrank ℝ E - 1]) := by
+  have hH : MeasurableSet {z : E | 0 < ℓ z} := measurableSet_lt measurable_const ℓ.measurable
+  have hint : Integrable fun z ↦ a (kerProjAlong ℓ hv z) • fderiv ℝ ψ z v :=
+    ((ha.comp (kerProjAlong ℓ hv).continuous).smul ((hψ.continuous_fderiv one_ne_zero).clm_apply
+      continuous_const)).integrable_of_hasCompactSupport (hψc.fderiv_apply ℝ v).smul_left
+  rw [← integral_indicator hH, integral_eq_inv_norm_smul_integral_integral hv (hint.indicator hH),
+    ← smul_neg, ← integral_neg]
+  congr 2 with y
+  have hemb : Topology.IsClosedEmbedding fun t : ℝ ↦ (y : E) + t • v :=
+    (Homeomorph.addLeft (y : E)).isClosedEmbedding.comp
+      (isClosedEmbedding_smul_left (ne_zero_of_apply_eq_one hv))
+  have hderiv (t : ℝ) : deriv (ψ ∘ fun t : ℝ ↦ (y : E) + t • v) t =
+      fderiv ℝ ψ ((y : E) + t • v) v := by
+    have h1 := ((hasDerivAt_id t).smul_const v).const_add (y : E)
+    rw [one_smul] at h1
+    exact ((hψ.differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt t h1).deriv
+  have hind (t : ℝ) : {z | 0 < ℓ z}.indicator (fun z ↦ a (kerProjAlong ℓ hv z) • fderiv ℝ ψ z v)
+      ((y : E) + t • v) =
+        (Ioi 0).indicator (fun t ↦ a y • deriv (ψ ∘ fun t : ℝ ↦ (y : E) + t • v) t) t := by
+    by_cases ht : 0 < t <;> simp [ht, hv, hderiv]
+  simp_rw [hind]
+  rw [integral_indicator measurableSet_Ioi, integral_smul,
+    HasCompactSupport.integral_Ioi_deriv_eq (hψ.comp (by fun_prop))
+      (hψc.comp_isClosedEmbedding hemb)]
+  simp
 
 /-- **The divergence identity over a supergraph**, directional form: for the region
 `{x | g (π x) < ℓ x}` above the graph of a `C¹` function `g` over `ker ℓ` (along `v`, `ℓ v = 1`),
@@ -252,91 +295,45 @@ theorem setIntegral_fderiv_apply_setOf_lt (hv : ℓ v = 1)
         ∂μHE[finrank ℝ E - 1] := by
   set π := kerProjAlong ℓ hv
   -- the flattening map `Ψ z = z + g (π z) • v` and `ψ = φ ∘ Ψ`
-  set Ψ : E → E := fun z ↦ z + g (π z) • v with hΨ_def
-  have hΨS : Ψ = (shearAlong ℓ hv g 0).symm := by ext z; simp [Ψ, π]
+  set Ψ := (shearAlongHomeomorph ℓ hv (c := 0) hg.continuous).symm
+  have hΨ (z : E) : Ψ z = z + g (π z) • v := by simp [Ψ, π]
   have hΨmp : MeasurePreserving Ψ volume volume := by
-    rw [hΨS]; exact measurePreserving_shearAlong_symm ℓ hv volume hg.continuous.measurable
-  have hΨme : MeasurableEmbedding Ψ := by
-    rw [hΨS, ← coe_shearAlongHomeomorph_symm ℓ hv hg.continuous]
-    exact (shearAlongHomeomorph ℓ hv hg.continuous).symm.measurableEmbedding
-  have hgd : ∀ y, HasFDerivAt g (fderiv ℝ g y) y :=
-    fun y ↦ ((hg.differentiable one_ne_zero) y).hasFDerivAt
-  have hΨd : ∀ z, HasFDerivAt Ψ (ContinuousLinearMap.id ℝ E +
-      (fderiv ℝ g (π z) ∘L (π : E →L[ℝ] LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))).smulRight v) z := by
-    intro z
-    exact (hasFDerivAt_id z).add (((hgd (π z)).comp z π.hasFDerivAt).smul_const v)
+    rw [coe_shearAlongHomeomorph_symm]
+    exact measurePreserving_shearAlong_symm ℓ hv volume hg.continuous.measurable
   set ψ := φ ∘ Ψ
-  have hΨc : ContDiff ℝ 1 Ψ := contDiff_id.add ((hg.comp π.contDiff).smul contDiff_const)
-  have hψ : ContDiff ℝ 1 ψ := hφ.comp hΨc
-  have hψc : HasCompactSupport ψ := by
-    have := hφc.comp_homeomorph (shearAlongHomeomorph ℓ hv (c := 0) hg.continuous).symm
-    rwa [coe_shearAlongHomeomorph_symm, ← hΨS] at this
-  have hφd : ∀ x, HasFDerivAt φ (fderiv ℝ φ x) x :=
-    fun x ↦ ((hφ.differentiable one_ne_zero) x).hasFDerivAt
-  have hψd : ∀ z, fderiv ℝ ψ z = fderiv ℝ φ (Ψ z) ∘L (ContinuousLinearMap.id ℝ E +
-      (fderiv ℝ g (π z) ∘L (π : E →L[ℝ] LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))).smulRight v) :=
-    fun z ↦ ((hφd (Ψ z)).comp z (hΨd z)).fderiv
-  have hπv : π v = 0 := by ext1; simp [π]
-  -- the pointwise splitting of the integrand
+  have hψ : ContDiff ℝ 1 ψ := hφ.comp (by
+    simp_rw [funext hΨ]; exact contDiff_id.add ((hg.comp π.contDiff).smul contDiff_const))
+  have hψc : HasCompactSupport ψ := hφc.comp_homeomorph Ψ
   set a : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ := fun y ↦ ℓ w - fderiv ℝ g y (π w)
-  have hsplit : ∀ z, fderiv ℝ φ (Ψ z) w =
-      fderiv ℝ ψ z (π w) + a (π z) • fderiv ℝ ψ z v := by
-    intro z
-    rw [hψd]
-    simp only [ContinuousLinearMap.comp_apply, _root_.add_apply,
-      ContinuousLinearMap.id_apply, ContinuousLinearMap.smulRight_apply, hπv, map_zero,
-      zero_smul, add_zero, a]
-    rw [show π (π w : E) = π w from kerProjAlong_coe ℓ hv _, ← map_smul, ← map_add]
+  have ha : Continuous a := continuous_const.sub
+    ((hg.continuous_fderiv one_ne_zero).clm_apply continuous_const)
+  -- the pointwise splitting of the integrand
+  have hsplit (z : E) : fderiv ℝ φ (Ψ z) w = fderiv ℝ ψ z (π w) + a (π z) • fderiv ℝ ψ z v := by
+    have hd := ((hφ.differentiable one_ne_zero (Ψ z)).hasFDerivAt.comp z
+      (((hasFDerivAt_id z).add ((((hg.differentiable one_ne_zero (π z)).hasFDerivAt).comp z
+        π.hasFDerivAt).smul_const v)).congr_of_eventuallyEq (.of_forall hΨ))).fderiv
+    have hπ : π (π w : E) = π w := kerProjAlong_coe ℓ hv _
+    have hπv : π v = 0 := kerProjAlong_self ℓ hv
+    rw [hd, ← map_smul, ← map_add, ContinuousLinearMap.comp_apply]
     congr 1
-    calc w = (π w : E) + ℓ w • v := (coe_kerProjAlong_add_smul ℓ hv w).symm
-      _ = _ := by module
-  -- flatten the region with `Ψ`
+    simp only [map_add, map_smul, _root_.add_apply, ContinuousLinearMap.id_apply, a, hπ, hπv,
+      ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.comp_apply, map_zero]
+    nth_rw 1 [← coe_kerProjAlong_add_smul ℓ hv w]
+    module
   have hpre : Ψ ⁻¹' {x | g (π x) < ℓ x} = {z | 0 < ℓ z} := by
     ext z
-    simp only [mem_preimage, mem_ofPred_eq, Ψ, π]
-    rw [kerProjAlong_add_smul, map_add, map_smul, hv, smul_eq_mul, mul_one]
-    constructor <;> intro h <;> linarith
-  have hH : MeasurableSet {z : E | 0 < ℓ z} := measurableSet_lt measurable_const ℓ.measurable
-  rw [← hΨmp.setIntegral_preimage_emb hΨme, hpre]
+    simp [hΨ, π, hv]
+  have hD u : Continuous fun z ↦ fderiv ℝ ψ z u :=
+    (hψ.continuous_fderiv one_ne_zero).clm_apply continuous_const
+  rw [← hΨmp.setIntegral_preimage_emb Ψ.measurableEmbedding, hpre]
   simp_rw [hsplit]
-  have hDψ : ∀ u, Continuous fun z ↦ fderiv ℝ ψ z u :=
-    fun u ↦ (hψ.continuous_fderiv one_ne_zero).clm_apply continuous_const
-  have hint1 : Integrable (fun z ↦ fderiv ℝ ψ z (π w)) :=
-    (hDψ _).integrable_of_hasCompactSupport (hψc.fderiv_apply ℝ _)
-  have hac : Continuous a := continuous_const.sub
-    ((hg.continuous_fderiv one_ne_zero).clm_apply continuous_const)
-  have hint2 : Integrable (fun z ↦ a (π z) • fderiv ℝ ψ z v) :=
-    ((hac.comp π.continuous).smul (hDψ v)).integrable_of_hasCompactSupport
-      (hψc.fderiv_apply ℝ v).smul_left
-  rw [integral_add hint1.integrableOn hint2.integrableOn,
-    setIntegral_fderiv_apply_eq_zero_of_add_smul_mem_iff volume hH (u := (π w : E))
-      (fun x t ↦ by simp) hψ hψc, zero_add, ← integral_indicator hH,
-    integral_eq_inv_norm_smul_integral_integral hv (hint2.indicator hH)]
-  congr 1
-  refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
-  -- the fundamental theorem of calculus along the transversal line through `y`
-  have hind : ∀ t : ℝ, {z | 0 < ℓ z}.indicator (fun z ↦ a (π z) • fderiv ℝ ψ z v)
-      ((y : E) + t • v) = (Ioi 0).indicator (fun t ↦ a y • fderiv ℝ ψ ((y : E) + t • v) v) t := by
-    intro t
-    by_cases ht : 0 < t <;> simp [ht, hv, π]
-  have hv0 : v ≠ 0 := ne_zero_of_apply_eq_one hv
-  have hemb : Topology.IsClosedEmbedding fun t : ℝ ↦ (y : E) + t • v :=
-    (Homeomorph.addLeft (y : E)).isClosedEmbedding.comp (isClosedEmbedding_smul_left hv0)
-  have hderiv : ∀ t ∈ Ici (0 : ℝ), HasDerivAt (fun t : ℝ ↦ ψ ((y : E) + t • v))
-      (fderiv ℝ ψ ((y : E) + t • v) v) t := fun t _ ↦ by
-    have h1 := ((hasDerivAt_id t).smul_const v).const_add (y : E)
-    simp only [id, one_smul] at h1
-    exact ((hψ.differentiable one_ne_zero) _).hasFDerivAt.comp_hasDerivAt t h1
-  have hint3 : IntegrableOn (fun t : ℝ ↦ fderiv ℝ ψ ((y : E) + t • v) v) (Ioi 0) :=
-    ((hDψ v).comp hemb.continuous).integrable_of_hasCompactSupport
-      ((hψc.fderiv_apply ℝ v).comp_isClosedEmbedding hemb) |>.integrableOn
-  have hlim : Tendsto (fun t : ℝ ↦ ψ ((y : E) + t • v)) atTop (𝓝 0) :=
-    ((hψc.comp_isClosedEmbedding hemb).is_zero_at_infty).mono_left atTop_le_cocompact
-  simp_rw [hind]
-  rw [integral_indicator measurableSet_Ioi, integral_smul,
-    integral_Ioi_of_hasDerivAt_of_tendsto' hderiv hint3 hlim]
-  simp only [zero_smul, add_zero, zero_sub, smul_neg, ← neg_smul, neg_sub, a, ψ,
-    Function.comp_apply, Ψ, π, kerProjAlong_coe, graphAlong_apply]
+  rw [integral_add ((hD _).integrable_of_hasCompactSupport (hψc.fderiv_apply ℝ _)).integrableOn
+      (Continuous.integrable_of_hasCompactSupport ((ha.comp π.continuous).smul (hD v))
+        (hψc.fderiv_apply ℝ v).smul_left (f := fun z ↦ a (π z) • _)).integrableOn,
+    setIntegral_fderiv_apply_eq_zero_of_add_smul_mem_iff volume
+      (measurableSet_lt measurable_const ℓ.measurable) (fun x t ↦ by simp) hψ hψc, zero_add,
+    setIntegral_smul_fderiv_apply_halfSpace hv ha hψ hψc, ← smul_neg, ← integral_neg]
+  simp [← neg_smul, a, ψ, hΨ, π, graphAlong_apply]
 
 end Supergraph
 
@@ -356,56 +353,33 @@ theorem GraphChart.setIntegral_interior_fderiv_apply_eq (c : GraphChart R Ω)
     (hφs : tsupport φ ⊆ c.cylinder c.r c.h) (w : E) :
     ∫ x in interior Ω, fderiv ℝ φ x w =
       ∫ x, ⟪w, outwardNormal Ω x⟫ • φ x ∂boundaryMeasure Ω := by
-  set π := kerProjAlong c.ℓ c.hv
-  have hφc : HasCompactSupport φ :=
-    isCompact_of_isClosed_isBounded (isClosed_tsupport φ)
-      ((c.isBounded_cylinder _ _).subset hφs)
-  have hD0 : ∀ x ∉ c.cylinder c.r c.h, fderiv ℝ φ x = 0 := fun x hx ↦
-    Function.notMem_support.1 fun h ↦ hx (hφs (support_fderiv_subset ℝ h))
+  have hφc : HasCompactSupport φ := isCompact_of_isClosed_isBounded (isClosed_tsupport φ)
+    ((c.isBounded_cylinder _ _).subset hφs)
+  have hD0 : ∀ x ∉ c.cylinder c.r c.h, fderiv ℝ φ x w = 0 := fun x hx ↦ by
+    rw [Function.notMem_support.1 fun h ↦ hx (hφs (support_fderiv_subset ℝ h)), zero_apply]
   have h0 : ∀ x ∉ c.cylinder c.r c.h, φ x = 0 := fun x hx ↦
     image_eq_zero_of_notMem_tsupport fun h ↦ hx (hφs h)
-  -- the volume side: `interior Ω` may be replaced by the supergraph
-  have hL : ∫ x in interior Ω, fderiv ℝ φ x w =
-      ∫ x in {x | c.g (π x) < c.ℓ x}, fderiv ℝ φ x w := by
-    rw [← integral_indicator isOpen_interior.measurableSet,
-      ← integral_indicator (show MeasurableSet {x | c.g (π x) < c.ℓ x} from
-        measurableSet_lt (c.continuous_g.comp π.continuous).measurable c.ℓ.measurable)]
-    congr 1
-    ext x
-    by_cases hx : x ∈ c.cylinder c.r c.h
-    · have hiff : x ∈ interior Ω ↔ c.g (π x) < c.ℓ x := by
-        have h := Set.ext_iff.1 (c.interior_inter_cylinder le_rfl le_rfl) x
-        simp only [mem_inter_iff, mem_ofPred_eq, hx, and_true, true_and] at h
-        exact h
-      by_cases hxi : x ∈ interior Ω
-      · simp [indicator_of_mem hxi, indicator_of_mem (show x ∈ {x | c.g (π x) < c.ℓ x} from
-          hiff.1 hxi)]
-      · rw [indicator_of_notMem hxi, indicator_of_notMem (show x ∉ {x | c.g (π x) < c.ℓ x} from
-          fun h ↦ hxi (hiff.2 h))]
-    · simp [Set.indicator_apply, hD0 x hx]
-  -- the boundary side: the area formula and the chart formula for the normal
-  have hR : ∫ x, ⟪w, outwardNormal Ω x⟫ • φ x ∂boundaryMeasure Ω =
-      ‖c.ℓ‖⁻¹ • ∫ y, (fderiv ℝ c.g y (π w) - c.ℓ w) • φ (graphAlong c.ℓ c.v c.g y)
-        ∂μHE[finrank ℝ E - 1] := by
-    rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := c.cylinder c.r c.h)
-      fun x hx ↦ by simp [h0 x hx],
-      c.setIntegral_boundaryMeasure_cylinder le_rfl c.h_pos le_rfl
-        (fun y _ ↦ (hg.differentiable one_ne_zero) y),
-      ← setIntegral_eq_integral_of_forall_compl_eq_zero
-        (s := ball (π c.center) c.r) (μ := μHE[finrank ℝ E - 1]), ← integral_smul]
-    · refine setIntegral_congr_fun measurableSet_ball fun y hy ↦ ?_
-      have := c.inner_outwardNormal_graphAlong_mul hy
-        ((hg.differentiable one_ne_zero) y).hasFDerivAt w
-      rw [smul_smul, smul_smul, mul_comm, this, div_eq_inv_mul]
-    · intro y hy
-      have : graphAlong c.ℓ c.v c.g y ∉ c.cylinder c.r c.h := by
-        intro h
-        apply hy
-        have h1 := h.1
-        rw [map_sub, kerProjAlong_graphAlong c.hv] at h1
-        exact mem_ball_iff_norm.2 h1
-      simp [h0 _ this]
-  rw [hL, hR, setIntegral_fderiv_apply_setOf_lt c.hv hg hφ hφc w]
+  have hgd y := hg.differentiable one_ne_zero y
+  -- `interior Ω` may be replaced by the supergraph
+  have hset : c.cylinder c.r c.h ∩ interior Ω =
+      c.cylinder c.r c.h ∩ {x | c.g (kerProjAlong c.ℓ c.hv x) < c.ℓ x} :=
+    (inter_comm _ _).trans (c.interior_inter_cylinder le_rfl le_rfl)
+  have hC := (c.isOpen_cylinder c.r c.h).measurableSet
+  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (μ := volume.restrict _) hD0,
+    Measure.restrict_restrict hC, hset, ← Measure.restrict_restrict hC,
+    setIntegral_eq_integral_of_forall_compl_eq_zero hD0,
+    setIntegral_fderiv_apply_setOf_lt c.hv hg hφ hφc w,
+    ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := c.cylinder c.r c.h)
+      (fun x hx ↦ by rw [h0 x hx, smul_zero]),
+    c.setIntegral_boundaryMeasure_cylinder le_rfl c.h_pos le_rfl fun y _ ↦ hgd y,
+    ← setIntegral_eq_integral_of_forall_compl_eq_zero
+      (s := ball (kerProjAlong c.ℓ c.hv c.center) c.r) (μ := μHE[finrank ℝ E - 1]), ← integral_smul]
+  · refine setIntegral_congr_fun measurableSet_ball fun y hy ↦ ?_
+    have := c.inner_outwardNormal_graphAlong_mul hy (hgd y).hasFDerivAt w
+    rw [smul_smul, smul_smul, mul_comm _ ⟪_, _⟫, this, div_eq_inv_mul]
+  · intro y hy
+    rw [h0 _ fun h ↦ hy (mem_ball_iff_norm.2
+      (by simpa only [map_sub, kerProjAlong_graphAlong c.hv] using h.1)), smul_zero]
 
 end Chart
 
@@ -474,10 +448,9 @@ theorem HasCkBoundary.setIntegral_fderiv_apply_eq (h : HasCkBoundary 1 Ω) (hb :
   · simp [integral, hF]
   obtain ⟨A⟩ := HasGraphBoundary.nonempty_graphAtlas h hb.isCompact_closure
   obtain ⟨ψ, hψ, hψc, -, hsum, hnone, hsome⟩ := A.exists_smooth_partition hO hΩO
-  have hψO : ∀ i, tsupport (ψ i) ⊆ O := by
-    rintro (_ | i)
-    · exact hnone.trans (interior_subset.trans (subset_closure.trans hΩO))
-    · exact (hsome i).trans inter_subset_right
+  have hψO : ∀ i, tsupport (ψ i) ⊆ O
+    | none => hnone.trans (interior_subset.trans (subset_closure.trans hΩO))
+    | some i => (hsome i).trans inter_subset_right
   set φi : Option A.ι → E → F := fun i x ↦ ψ i x • φ x
   have hφi : ∀ i, ContDiff ℝ 1 (φi i) := fun i ↦
     contDiff_smul_of_tsupport_subset ((hψ i).of_le (by exact_mod_cast le_top)) hO (hψO i) hφ
@@ -497,35 +470,25 @@ theorem HasCkBoundary.setIntegral_fderiv_apply_eq (h : HasCkBoundary 1 Ω) (hb :
     rw [← hev.fderiv_eq, fderiv_fun_sum fun i _ ↦ (hφi i).differentiable one_ne_zero x]
     simp only [FunLike.coe_sum, Finset.sum_apply]
   -- the boundary side
-  have hint : ∀ i, Integrable (fun x ↦ ⟪w, outwardNormal Ω x⟫ • φi i x)
-      (boundaryMeasure Ω) := fun i ↦
-    h.integrable_inner_outwardNormal_smul hb (hφi i).continuous.continuousOn w
   have hR : ∫ x, ⟪w, outwardNormal Ω x⟫ • φ x ∂boundaryMeasure Ω =
       ∑ i, ∫ x, ⟪w, outwardNormal Ω x⟫ • φi i x ∂boundaryMeasure Ω := by
-    rw [← integral_finsetSum _ fun i _ ↦ hint i]
+    rw [← integral_finsetSum _ fun i _ ↦
+      h.integrable_inner_outwardNormal_smul hb (hφi i).continuous.continuousOn w]
     refine integral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ ?_)
     simp only [← Finset.smul_sum, hsumφ x (frontier_subset_closure hx)]
   rw [hL, hR]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rcases i with _ | j
   · -- the interior piece: both sides vanish
-    have hz : ∀ x ∉ interior Ω, φi none x = 0 := fun x hx ↦
-      image_eq_zero_of_notMem_tsupport fun h' ↦ hx (hnone (hφis none h'))
-    rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
-        rw [Function.notMem_support.1 fun h' ↦ hx (hnone (hφis none
-          (support_fderiv_subset ℝ h'))), zero_apply],
-      ← setIntegral_univ, setIntegral_fderiv_apply_eq_zero_of_add_smul_mem_iff volume
-        MeasurableSet.univ (fun _ _ ↦ by simp) (hφi none) (hφic none)]
+    rw [setIntegral_fderiv_apply_eq_zero_of_tsupport_subset volume (hφi none) (hφic none)
+      ((hφis none).trans hnone)]
     refine (integral_eq_zero_of_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ ?_)).symm
-    simp [hz x hx.2]
+    simp [image_eq_zero_of_notMem_tsupport fun h' ↦ hx.2 (hnone (hφis none h'))]
   · -- a chart piece
-    have hcyl : tsupport (φi (some j)) ⊆ (A.chart j).cylinder (A.chart j).r (A.chart j).h := by
-      refine (hφis _).trans ((hsome j).trans (inter_subset_left.trans
-        ((A.chart j).cylinder_mono ?_ ?_)))
-      · rw [A.chart_r]; linarith [A.r_pos]
-      · rw [A.chart_h]; linarith [A.h_pos]
-    have hgj : ContDiff ℝ 1 (A.chart j).g := by exact_mod_cast (A.chart j).mem_class
-    exact (A.chart j).setIntegral_interior_fderiv_apply_eq hgj (hφi _) hcyl w
+    exact (A.chart j).setIntegral_interior_fderiv_apply_eq
+      (by exact_mod_cast (A.chart j).mem_class) (hφi _) ((hφis _).trans ((hsome j).trans
+        (inter_subset_left.trans ((A.chart j).cylinder_mono
+          (by rw [A.chart_r]; linarith [A.r_pos]) (by rw [A.chart_h]; linarith [A.h_pos]))))) w
 
 end Domain
 
@@ -784,9 +747,7 @@ theorem HasCkBoundary.setIntegral_smul_laplacian_add_eq (h : HasCkBoundary 1 Ω)
       simp [add_comm]
     have hgrad : fderiv ℝ v x (gradient u x) = ∑ i, fderiv ℝ u x (b i) • fderiv ℝ v x (b i) := by
       conv_lhs => rw [← b.sum_repr' (gradient u x)]
-      simp only [_root_.map_sum, map_smul, gradient]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [real_inner_comm, InnerProductSpace.toDual_symm_apply]
+      simp
     simp only [hsm, Finset.sum_add_distrib, ← Finset.smul_sum, hgrad,
       laplacian_apply_eq_sum (contDiffAt_of_mem hO hΩO hv hx), add_comm]
     rfl

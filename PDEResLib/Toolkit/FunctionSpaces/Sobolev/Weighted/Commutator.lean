@@ -139,9 +139,7 @@ theorem lintegral_norm_iteratedFDeriv_bilinear_sub_sq_le (B : F₁ →L[ℝ] F�
     _ = _ := by
         rw [ENNReal.ofReal_mul (by positivity),
           ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ by positivity]
-        congr 1
-        refine Finset.sum_congr rfl fun r _ ↦ ?_
-        rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
+        simp
 
 /-- **The integrated commutator estimate for an operator-valued coefficient**
 `a : E → F →L[ℝ] G` with `‖D^i a‖ ≤ C` for `1 ≤ i ≤ j`: for every measure `ν`,

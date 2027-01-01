@@ -33,7 +33,7 @@ noncomputable section
 namespace PDEResLib
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
+  [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
   {Ω : Opens E} {p : ℝ≥0∞} {k : ℕ}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {ψ : E → ℝ} {M : ℝ}
 

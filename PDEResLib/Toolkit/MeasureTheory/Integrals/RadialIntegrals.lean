@@ -41,8 +41,8 @@ finiteness statements hold for every `E`. The constant `μ(B(0,1))` is the Haar 
 unit ball of the given norm.
 -/
 
-open MeasureTheory Set Metric Module
-open scoped ENNReal
+open Filter MeasureTheory Set Metric Module
+open scoped ENNReal Topology
 
 noncomputable section
 
@@ -678,5 +678,15 @@ theorem lintegral_prod_ofReal_norm_sub_rpow_lt_top {U V : Set E} (hU : Bornology
   refine lt_of_le_of_lt (lintegral_mono fun z ↦ ?_)
     (lintegral_prod_norm_sub_rpow_lt_top μ hU hV ha)
   exact ofReal_norm_rpow_le_enorm_rpow (z.1 - z.2) (-a)
+
+/-- The measure of the balls `B(x, r)` tends to `0` as `r → 0⁺`. -/
+theorem tendsto_measure_ball_nhdsGT_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E] (μ : Measure E)
+    [μ.IsAddHaarMeasure] (x : E) : Tendsto (fun r ↦ μ (ball x r)) (𝓝[>] 0) (𝓝 0) := by
+  have h := ENNReal.Tendsto.mul_const (b := μ (ball (0 : E) 1)) (((ENNReal.continuous_ofReal.comp
+    (continuous_pow (finrank ℝ E))).tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0)))
+      (.inr measure_ball_lt_top.ne)
+  rw [Function.comp_apply, zero_pow finrank_pos.ne', ENNReal.ofReal_zero, zero_mul] at h
+  exact h.congr' (eventually_mem_nhdsWithin.mono fun r hr ↦ (Measure.addHaar_ball μ x hr.le).symm)
 
 end PDEResLib

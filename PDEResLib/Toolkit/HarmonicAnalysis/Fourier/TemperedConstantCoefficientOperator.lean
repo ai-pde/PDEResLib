@@ -93,8 +93,7 @@ theorem fourier_lineDerivOp_iterate (u : 𝓢'(E, ℂ)) (v : E) (k : ℕ) :
         (fun ξ : E ↦ (2 * π * Complex.I * ((inner ℝ ξ v : ℝ) : ℂ)) ^ k) (𝓕 u) := by
   induction k with
   | zero =>
-    simp only [Function.iterate_zero, id_eq, pow_zero]
-    rw [TemperedDistribution.smulLeftCLM_const, one_smul]
+    simp
   | succ k ih =>
     have hin : Function.HasTemperateGrowth (fun ξ : E ↦ ((inner ℝ ξ v : ℝ) : ℂ)) := by
       fun_prop
@@ -127,8 +126,7 @@ theorem fourier_foldr_lineDerivOp (α : Fin d → ℕ) (u : 𝓢'(E, ℂ)) (l : 
         (fun ξ : E ↦ (l.map fun i ↦ (2 * π * Complex.I * (ξ i : ℂ)) ^ α i).prod) (𝓕 u) := by
   induction l with
   | nil =>
-    simp only [List.foldr_nil, List.map_nil, List.prod_nil]
-    rw [TemperedDistribution.smulLeftCLM_const, one_smul]
+    simp
   | cons i l ih =>
     have hi : Function.HasTemperateGrowth
         (fun ξ : E ↦ (2 * π * Complex.I * ((inner ℝ ξ (EuclideanSpace.single i (1 : ℝ)) : ℝ) : ℂ))

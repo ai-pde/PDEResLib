@@ -186,7 +186,6 @@ private theorem exists_tendsto_resolvent [l.NeBot] (hS : ∀ i, (S i).IsBound M 
       · obtain ⟨L, hL⟩ := ih mu hmu le_rfl
         refine exists_tendsto_resolvent_of_near hS hmu hL ?_
         rw [abs_of_neg (by linarith), pow_succ] at *
-        have : 0 < (3 / 2 : ℝ) ^ k * d := by positivity
         linarith
   obtain ⟨k, hk'⟩ := pow_unbounded_of_one_lt ((lam - ω) / d) (by norm_num : (1 : ℝ) < 3 / 2)
   refine hk k lam hlam ?_

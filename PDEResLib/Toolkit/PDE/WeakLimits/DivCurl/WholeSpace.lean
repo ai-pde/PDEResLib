@@ -61,8 +61,7 @@ theorem exists_schwartz_sub_laplacian_eq_complex (g : 𝓢(E, ℂ)) : ∃ z : �
     have hpos : (0 : ℝ) < 1 + 4 * π ^ 2 * ‖ξ‖ ^ 2 := by positivity
     have hmξ : m ξ = (1 + 4 * π ^ 2 * ‖ξ‖ ^ 2)⁻¹ := by
       simp only [m, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, Real.rpow_neg_one]
-      congr 2
-      ring
+      linarith
     rw [hmξ, mul_inv_cancel₀ hpos.ne', Complex.ofReal_one, one_mul]
   have := congrArg (𝓕⁻ : 𝓢(E, ℂ) → 𝓢(E, ℂ)) key
   simpa only [FourierTransform.fourierInv_fourier_eq] using this
@@ -366,8 +365,7 @@ theorem inner_eq_divergence_add_curl {ι : Type*} [Fintype ι] (b : OrthonormalB
   have h3 (i j) : ⟪curl μ (⊤ : Opens E) (b i) (b j) u, curl μ (⊤ : Opens E) (b i) (b j) w⟫ =
       A i j i j - A i j j i - A j i i j + A j i j i := by
     rw [curl_eq_sub, curl_eq_sub, inner_sub_left, inner_sub_right, inner_sub_right]
-    simp only [A]
-    ring
+    linarith
   have h4 : ∑ i, ∑ j, A i j j i = ∑ i, ∑ j, A i i j j := by
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ hA j i i j
@@ -377,8 +375,7 @@ theorem inner_eq_divergence_add_curl {ι : Type*} [Fintype ι] (b : OrthonormalB
   rw [h1, h2]
   simp_rw [h3]
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  rw [h4, h5, h6]
-  ring
+  linarith
 
 end H1Neg
 

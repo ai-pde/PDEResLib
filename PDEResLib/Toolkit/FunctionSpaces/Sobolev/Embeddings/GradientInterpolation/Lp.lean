@@ -322,9 +322,7 @@ theorem eLpNorm_fderiv_le {φ : E → ℝ} (hφ : ContDiff ℝ 2 φ) (hφc : Has
   have m2 : MemLp (iteratedFDeriv ℝ 2 φ) p μ :=
     (hφ.continuous_iteratedFDeriv (by norm_num)).memLp_of_hasCompactSupport
       (hφc.iteratedFDeriv 2)
-  have hK : 0 ≤ (finrank ℝ E : ℝ) + p.toReal - 2 := by
-    have : (0 : ℝ) ≤ finrank ℝ E := by positivity
-    linarith
+  have hK : 0 ≤ (finrank ℝ E : ℝ) + p.toReal - 2 := by linarith
   rw [m0.eLpNorm_eq_integral_rpow_norm hp0 hpt, m1.eLpNorm_eq_integral_rpow_norm hp0 hpt,
     m2.eLpNorm_eq_integral_rpow_norm hp0 hpt,
     ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num),

@@ -133,9 +133,7 @@ omit [FiniteDimensional ℝ E] in
 /-- The fundamental solution of the Laplacian is measurable. -/
 theorem measurable_fundamentalSolution : Measurable (fundamentalSolution : E → ℝ) := by
   unfold fundamentalSolution fundamentalSolutionRadial
-  split_ifs
-  · exact ((Real.measurable_log.comp measurable_norm).neg).div_const _
-  · exact (measurable_norm.pow_const _).div_const _
+  fun_prop
 
 /-! ### Derivatives -/
 

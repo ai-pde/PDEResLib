@@ -29,6 +29,8 @@ derivatives.
   `PDEResLib.lintegral_enorm_sq_lt_top_of_memLp`: squared `L²` norms as lower integrals.
 * `PDEResLib.eLpNorm_restrict_iUnion_le`: an `Lᵖ` bound on every set of an increasing sequence
   passes to the union (`p < ∞`).
+* `PDEResLib.exists_isCompact_exhaustion_of_isOpen`: an open set is exhausted by compact sets
+  `K m ⊆ interior (K (m + 1))`.
 * `PDEResLib.eLpNorm_restrict_union_le`, `PDEResLib.eLpNorm_restrict_le_sum`: `Lᵖ` norms over
   finite unions are at most the sum of the norms over the pieces.
 * `PDEResLib.eLpNorm_le_of_tendsto_eLpNorm_sub`: bounds in `L^q` pass to limits in `Lᵖ`.
@@ -133,6 +135,19 @@ theorem lintegral_enorm_sq_lt_top_of_memLp {g : α → G} (hg : MemLp g 2 ν) :
 end L2
 
 /-! ### Monotone exhaustion -/
+
+/-- **Compact exhaustion of an open set**: an open set `U` is the union of compact sets `K m`
+with `K m ⊆ interior (K (m + 1))`. -/
+theorem exists_isCompact_exhaustion_of_isOpen {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {U : Set E} (hU : IsOpen U) :
+    ∃ K : ℕ → Set E, (∀ m, IsCompact (K m)) ∧ (∀ m, K m ⊆ interior (K (m + 1))) ∧
+      ⋃ m, K m = U := by
+  have : LocallyCompactSpace U := hU.locallyCompactSpace
+  let K := CompactExhaustion.choice U
+  refine ⟨fun m ↦ (↑) '' K m, fun m ↦ (K.isCompact m).image continuous_subtypeVal, fun m ↦ ?_, ?_⟩
+  · exact (Set.image_mono (K.subset_interior_succ m)).trans
+      (hU.isOpenMap_subtypeVal.image_interior_subset _)
+  · rw [← Set.image_iUnion, K.iUnion_eq, Set.image_univ, Subtype.range_coe]
 
 /-- **`Lᵖ` bounds pass to increasing unions** (`0 < p < ∞`): if `‖g‖_{Lᵖ(A k)} ≤ C` for an
 increasing sequence of measurable sets `A k`, then `‖g‖_{Lᵖ(⋃ A k)} ≤ C`. -/
@@ -253,9 +268,7 @@ theorem eLpNorm_restrict_le_sum {ι : Type*} (s : Finset ι) {A : Set α} (B : �
   intro s
   induction s using Finset.induction_on with
   | empty =>
-    simp only [Finset.notMem_empty, iUnion_of_empty, iUnion_empty, Measure.restrict_empty,
-      Finset.sum_empty, nonpos_iff_eq_zero]
-    rw [eLpNorm_measure_zero]
+    simp
   | insert a s ha ih =>
     rw [Finset.set_biUnion_insert, Finset.sum_insert ha]
     exact (eLpNorm_restrict_union_le _ _ f hq).trans (add_le_add le_rfl ih)
@@ -318,6 +331,30 @@ theorem _root_.ENNReal.tendsto_zero_of_tendsto_rpow {ι : Type*} {l : Filter ι}
   have := (ENNReal.continuous_rpow_const (y := q⁻¹)).tendsto 0 |>.comp h
   simpa [Function.comp_def, ENNReal.rpow_rpow_inv hq.ne',
     ENNReal.zero_rpow_of_pos (inv_pos.2 hq)] using this
+
+/-- Uniform convergence of functions vanishing off a common compact set implies convergence in
+`Lᵖ`, `p < ∞`. -/
+theorem tendsto_eLpNorm_sub_of_tendstoUniformly [TopologicalSpace α] [T2Space α]
+    [OpensMeasurableSpace α] [IsFiniteMeasureOnCompacts ν]
+    (hp : p ≠ ⊤) {ι : Type*} {l : Filter ι} [l.NeBot] [l.IsCountablyGenerated]
+    {u : ι → α → G} {f : α → G} (hu : ∀ i, AEStronglyMeasurable (u i) ν) {K : Set α}
+    (hK : IsCompact K) (huK : ∀ i, ∀ x ∉ K, u i x = 0) (h : TendstoUniformly u f l) :
+    Tendsto (fun i ↦ eLpNorm (fun x ↦ u i x - f x) p ν) l (𝓝 0) := by
+  have hfK (x : α) (hx : x ∉ K) : f x = 0 := tendsto_nhds_unique (h.tendsto_at x)
+    (tendsto_const_nhds.congr fun i ↦ (huK i x hx).symm)
+  have hC : ν K ^ (1 / p.toReal) ≠ ⊤ :=
+    ENNReal.rpow_ne_top_of_nonneg (by positivity) hK.measure_lt_top.ne
+  refine ENNReal.tendsto_nhds_zero.2 fun ε hε ↦ ?_
+  obtain ⟨c, hc, hcε⟩ : ∃ c : ℝ, 0 < c ∧ ENNReal.ofReal c * ν K ^ (1 / p.toReal) ≤ ε := by
+    have h0 : Tendsto (fun c : ℝ ↦ ENNReal.ofReal c * ν K ^ (1 / p.toReal)) (𝓝[>] 0) (𝓝 0) := by
+      simpa using ENNReal.Tendsto.mul_const
+        ((ENNReal.continuous_ofReal.tendsto 0).mono_left nhdsWithin_le_nhds) (.inr hC)
+    exact (eventually_mem_nhdsWithin.and (ENNReal.tendsto_nhds_zero.1 h0 ε hε)).exists
+  filter_upwards [Metric.tendstoUniformly_iff.1 h c hc] with i hi
+  exact (eLpNorm_sub_le_of_dist_bdd ν hp hK.measurableSet.nullMeasurableSet hc.le
+    ((hu i).sub (aestronglyMeasurable_of_tendsto_ae l hu (ae_of_all _ fun x ↦ h.tendsto_at x)))
+    (fun x ↦ (dist_comm _ _).trans_le (hi x).le)
+    (Function.support_subset_iff'.2 (huK i)) (Function.support_subset_iff'.2 hfK)).trans hcε
 
 end Dominated
 
@@ -683,8 +720,7 @@ theorem norm_toLp_comp_le_of_injective {ι κ : Type*} [Fintype ι] [Fintype κ]
 theorem _root_.ENNReal.le_iff_toReal_inv_le {u v : ℝ≥0∞} (hu : 1 ≤ u) (hv : 1 ≤ v) :
     u ≤ v ↔ v.toReal⁻¹ ≤ u.toReal⁻¹ := by
   rcases eq_or_ne v ⊤ with rfl | hvt
-  · simp only [le_top, ENNReal.toReal_top, inv_zero, true_iff]
-    positivity
+  · simp
   have hv0 : 0 < v.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hv).ne' hvt
   rcases eq_or_ne u ⊤ with rfl | hut
   · simp only [top_le_iff, hvt, ENNReal.toReal_top, inv_zero, false_iff, not_le]
@@ -700,5 +736,22 @@ theorem _root_.ENNReal.toReal_inv_inv_ofReal {x : ℝ} (hx : 0 ≤ x) :
 /-- The exponent `(ofReal x)⁻¹` is at least `1` for `x ≤ 1`. -/
 theorem _root_.ENNReal.one_le_inv_ofReal {x : ℝ} (hx : x ≤ 1) : 1 ≤ (ENNReal.ofReal x)⁻¹ :=
   ENNReal.one_le_inv.2 (ENNReal.ofReal_le_one.2 hx)
+
+/-- **Intermediate exponents**: for finite `p ≥ 1`, a real `L` and `δ > 0` there is a finite `a ≥ 1`
+with `1/a ≤ max L 0 + δ` and `a ≤ p` or `L < 1/a`. -/
+theorem _root_.ENNReal.exists_le_or_lt_toReal_inv {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (L : ℝ)
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ a : ℝ≥0∞, 1 ≤ a ∧ a ≠ ⊤ ∧ (a ≤ p ∨ L < a.toReal⁻¹) ∧ a.toReal⁻¹ ≤ max L 0 + δ := by
+  have hP := inv_pos.2 (ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp)
+  have hx0 : 0 < min p.toReal⁻¹ (max L 0 + δ) := lt_min hP (by positivity)
+  have hax := ENNReal.toReal_inv_inv_ofReal hx0.le
+  have ha1 := ENNReal.one_le_inv_ofReal ((min_le_left p.toReal⁻¹ (max L 0 + δ)).trans
+    (inv_le_one_of_one_le₀ (by simpa using ENNReal.toReal_mono hp hp1)))
+  refine ⟨_, ha1, ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hx0).ne', ?_,
+    hax.trans_le (min_le_right _ _)⟩
+  rw [ENNReal.le_iff_toReal_inv_le ha1 hp1, hax]
+  rcases le_total p.toReal⁻¹ (max L 0 + δ) with h | h
+  · exact .inl (min_eq_left h).ge
+  · exact .inr (by rw [min_eq_right h]; linarith [le_max_left L 0])
 
 end PDEResLib

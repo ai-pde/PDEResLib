@@ -16,6 +16,7 @@ divergence. Tested with `φ`,
 
 * `PDEResLib.sum_fderiv_minor_eq_zero`: **the cofactors of a gradient are divergence free**:
   `Σⱼ (-1)ʲ ∂_{aⱼ} det (Dψᵢ(aₗ))_{i, l ≠ j} = 0`.
+* `PDEResLib.sum_fderiv_mul_minor_eq`: a minor of a gradient is a divergence.
 * `PDEResLib.integral_mul_minor_eq_neg`: the integration by parts above, for `ψᵢ ∈ C²(Ω)`.
 
 ## Implementation notes
@@ -102,8 +103,26 @@ theorem sum_fderiv_minor_eq_zero {n : ℕ} {ψ : Fin n → E → ℝ} {x : E}
     filter_upwards [h3] with y hy
     exact (minorForm_apply (fun i ↦ (hy i).differentiableAt two_ne_zero) _).symm
   rw [h2.fderiv_eq, zsmul_eq_mul]
-  push_cast
-  rfl
+  simp
+
+/-- **A minor of a gradient is a divergence**: for `ψ₀` differentiable and `ψ₁, …, ψₙ` of class
+`C²` at `x`, `Σⱼ ∂_{aⱼ} ((-1)ʲ ψ₀ det (Dψᵢ(aₗ))_{i ≥ 1, l ≠ j}) = det (Dψᵢ(aⱼ))`. -/
+theorem sum_fderiv_mul_minor_eq {n : ℕ} {ψ : Fin (n + 1) → E → ℝ} {x : E}
+    (h0 : DifferentiableAt ℝ (ψ 0) x) (hψ : ∀ i : Fin n, ContDiffAt ℝ 2 (ψ i.succ) x)
+    (a : Fin (n + 1) → E) (hm : ∀ j : Fin (n + 1), DifferentiableAt ℝ
+      (fun y ↦ minor (fun i : Fin n ↦ fderiv ℝ (ψ i.succ) y) fun l ↦ a (j.succAbove l)) x) :
+    ∑ j : Fin (n + 1), fderiv ℝ (fun y ↦ (-1) ^ (j : ℕ) * (ψ 0 y *
+      minor (fun i : Fin n ↦ fderiv ℝ (ψ i.succ) y) fun l ↦ a (j.succAbove l))) x (a j) =
+        minor (fun i ↦ fderiv ℝ (ψ i) x) a := by
+  have h (j : Fin (n + 1)) := ((h0.hasFDerivAt.fun_mul (hm j).hasFDerivAt).const_mul
+    ((-1 : ℝ) ^ (j : ℕ))).fderiv
+  have h1 := congrArg (ψ 0 x * ·) (sum_fderiv_minor_eq_zero hψ a)
+  simp only [mul_zero, Finset.mul_sum] at h1
+  rw [minor_succ, ← add_zero (∑ j, _ * _ * _), ← h1, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [h j]
+  simp only [smul_apply, add_apply, smul_eq_mul]
+  ring
 
 /-- The minor of a gradient of `C²` functions is `C¹`. -/
 private theorem contDiffOn_minor {n : ℕ} {Ω : Opens E} {ψ : Fin n → E → ℝ}
@@ -152,21 +171,8 @@ theorem integral_mul_minor_eq_neg [FiniteDimensional ℝ E] [MeasurableSpace E] 
       ∑ j, ∫ x in Ω, φ x * fderiv ℝ (g j) x (a j) ∂μ := by
     rw [← integral_finsetSum _ fun j _ ↦ hi₂ j]
     refine setIntegral_congr_fun Ω.isOpen.measurableSet fun x hx ↦ ?_
-    rw [minor_succ, ← Finset.mul_sum]
-    congr 1
-    have h4 := sum_fderiv_minor_eq_zero (x := x)
-      (fun i : Fin n ↦ (hψ i.succ).contDiffAt (Ω.isOpen.mem_nhds hx)) a
-    have h5 (j) : fderiv ℝ (g j) x (a j) =
-        (-1) ^ (j : ℕ) * fderiv ℝ (ψ 0) x (a j) * m j x +
-          ψ 0 x * ((-1) ^ (j : ℕ) * fderiv ℝ (m j) x (a j)) := by
-      have h6 := ((hdiff ((hψ 0).of_le one_le_two) hx).hasFDerivAt.mul
-        (hdiff (hm j) hx).hasFDerivAt).const_mul ((-1 : ℝ) ^ (j : ℕ))
-      have h7 : HasFDerivAt (g j) _ x := h6
-      rw [h7.fderiv]
-      simp only [smul_apply, add_apply, smul_eq_mul]
-      ring
-    simp only [h5]
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum, h4, mul_zero, add_zero]
+    rw [← Finset.mul_sum, ← sum_fderiv_mul_minor_eq (hdiff ((hψ 0).of_le one_le_two) hx)
+      (fun i ↦ (hψ i.succ).contDiffAt (Ω.isOpen.mem_nhds hx)) a fun j ↦ hdiff (hm j) hx]
   rw [h2, h3, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   have h8 := h1 j

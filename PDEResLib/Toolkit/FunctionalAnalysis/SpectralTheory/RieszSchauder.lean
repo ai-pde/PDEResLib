@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Normed.Operator.Compact.FredholmAlternative
+import Mathlib.Analysis.Normed.Group.Quotient
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
@@ -186,116 +187,53 @@ private theorem rs_exists_subseq (hK : IsCompactOperator K) (hν : ν ≠ 0) {R 
 omit [CompleteSpace X] in
 /-- `K − ν` is bounded below modulo its kernel. -/
 private theorem rs_exists_bound (hK : IsCompactOperator K) (hν : ν ≠ 0) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ x : X, infDist x (LinearMap.ker
-      ((K - ν • 1 : X →L[𝕜] X) : X →ₗ[𝕜] X) : Set X) ≤ C * ‖(K - ν • 1 : X →L[𝕜] X) x‖ := by
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ x : X, ‖(LinearMap.ker ((K - ν • 1 : X →L[𝕜] X) : X →ₗ[𝕜] X)).mkQ x‖ ≤
+      C * ‖(K - ν • 1 : X →L[𝕜] X) x‖ := by
   set S : X →L[𝕜] X := K - ν • 1 with hS
   set N : Submodule 𝕜 X := LinearMap.ker (S : X →ₗ[𝕜] X) with hN
-  have hNne : (N : Set X).Nonempty := ⟨0, N.zero_mem⟩
-  by_contra hcon
-  push Not at hcon
-  have hx : ∀ n : ℕ, ∃ x : X, ((n : ℝ) + 1) * ‖S x‖ < infDist x (N : Set X) :=
-    fun n ↦ hcon _ (by positivity)
-  choose x hxn using hx
-  have hdpos : ∀ n, 0 < infDist (x n) (N : Set X) := fun n ↦
-    lt_of_le_of_lt (by positivity) (hxn n)
-  have hz : ∀ n, ∃ z ∈ (N : Set X), dist (x n) z < 2 * infDist (x n) (N : Set X) := fun n ↦
-    (infDist_lt_iff hNne).1 (by linarith [hdpos n])
-  choose z hzN hzd using hz
-  set u : ℕ → X := fun n ↦ x n - z n with hu
-  have hSu : ∀ n, S (u n) = S (x n) := fun n ↦ by
-    have : S (z n) = 0 := hzN n
-    simp [hu, map_sub, this]
-  have hun : ∀ n, ‖u n‖ < 2 * infDist (x n) (N : Set X) := fun n ↦ by
-    simpa [hu, dist_eq_norm] using hzd n
-  have hdu : ∀ n, infDist (x n) (N : Set X) ≤ ‖u n‖ := fun n ↦ by
-    simpa [hu, dist_eq_norm] using infDist_le_dist_of_mem (x := x n) (hzN n)
-  have hu0 : ∀ n, u n ≠ 0 := fun n h ↦ by
-    have := hdu n; rw [h, norm_zero] at this; linarith [hdpos n]
+  by_contra! hcon
+  choose x hx using fun n : ℕ ↦ hcon ((n : ℝ) + 1) (by positivity)
   obtain ⟨c, hc⟩ := NormedField.exists_one_lt_norm 𝕜
-  have hc0 : 0 < ‖c‖ := lt_trans one_pos hc
-  choose a ha0 hwlt hwge _hjunk using fun n ↦ rescale_to_shell hc (ε := 1) one_pos (hu0 n)
-  set w : ℕ → X := fun n ↦ a n • u n with hw
-  -- lower bound on the distance to the kernel
-  have hdw : ∀ n, 1 / (2 * ‖c‖) ≤ infDist (w n) (N : Set X) := by
-    intro n
-    rw [le_infDist hNne]
-    intro y hy
-    have hmem : z n + (a n)⁻¹ • y ∈ (N : Set X) :=
-      N.add_mem (hzN n) (N.smul_mem _ hy)
-    have h1 := infDist_le_dist_of_mem (x := x n) hmem
-    have h2 : dist (w n) y = ‖a n‖ * dist (x n) (z n + (a n)⁻¹ • y) := by
-      rw [dist_eq_norm, dist_eq_norm, ← norm_smul]
-      congr 1
-      simp only [hw, hu, smul_sub, smul_add, smul_smul, mul_inv_cancel₀ (ha0 n), one_smul]
-      abel
-    have h3 : ‖w n‖ = ‖a n‖ * ‖u n‖ := norm_smul _ _
-    have ha : 0 < ‖a n‖ := norm_pos_iff.2 (ha0 n)
-    have hlt : ‖u n‖ < 2 * dist (x n) (z n + (a n)⁻¹ • y) :=
-      lt_of_lt_of_le (hun n) (by linarith [h1])
-    have h7 : ‖a n‖ * ‖u n‖ < 2 * (‖a n‖ * dist (x n) (z n + (a n)⁻¹ • y)) := by
-      calc ‖a n‖ * ‖u n‖ < ‖a n‖ * (2 * dist (x n) (z n + (a n)⁻¹ • y)) :=
-            mul_lt_mul_of_pos_left hlt ha
-        _ = 2 * (‖a n‖ * dist (x n) (z n + (a n)⁻¹ • y)) := by ring
-    have h8 : 1 / ‖c‖ ≤ ‖a n‖ * ‖u n‖ := h3 ▸ hwge n
-    rw [div_le_iff₀ hc0] at h8
-    have h9 : ‖a n‖ * ‖u n‖ * ‖c‖ ≤ 2 * (‖a n‖ * dist (x n) (z n + (a n)⁻¹ • y)) * ‖c‖ :=
-      mul_le_mul_of_nonneg_right h7.le hc0.le
-    rw [h2, div_le_iff₀ (by positivity)]
-    linarith
-  -- `S w → 0`
-  have hSw : ∀ n, ‖S (w n)‖ ≤ 1 / ((n : ℝ) + 1) := by
-    intro n
-    have h1 : ‖S (w n)‖ = ‖a n‖ * ‖S (x n)‖ := by
-      rw [hw]; simp only [map_smul, norm_smul, hSu]
-    have h2 : ‖w n‖ = ‖a n‖ * ‖u n‖ := norm_smul _ _
-    have h3 := hwlt n
-    have h4 := hxn n
-    have h5 := hdu n
-    have h6 : 0 ≤ ‖a n‖ := norm_nonneg _
-    have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-    rw [h1, le_div_iff₀ hn1]
-    have : ((n : ℝ) + 1) * ‖S (x n)‖ ≤ ‖u n‖ := by linarith
-    calc ‖a n‖ * ‖S (x n)‖ * ((n : ℝ) + 1) = ‖a n‖ * (((n : ℝ) + 1) * ‖S (x n)‖) := by ring
-      _ ≤ ‖a n‖ * ‖u n‖ := mul_le_mul_of_nonneg_left this h6
-      _ ≤ 1 := by rw [← h2]; exact h3.le
-  have hSw0 : Tendsto (fun n ↦ S (w n)) atTop (𝓝 0) :=
-    squeeze_zero_norm hSw tendsto_one_div_add_atTop_nhds_zero_nat
-  obtain ⟨ψ, -, w₀, hw₀, hSw₀⟩ :=
-    rs_exists_subseq hK hν (R := 1) (u := w) (fun n ↦ (hwlt n).le) hSw0
-  have hw₀N : w₀ ∈ (N : Set X) := hSw₀
-  have hd : Tendsto (fun k ↦ dist ((w ∘ ψ) k) w₀) atTop (𝓝 0) :=
-    tendsto_iff_dist_tendsto_zero.1 hw₀
-  obtain ⟨k, hk⟩ := (hd.eventually (gt_mem_nhds (show (0 : ℝ) < 1 / (2 * ‖c‖) by
-    positivity))).exists
-  have := infDist_le_dist_of_mem (x := (w ∘ ψ) k) hw₀N
-  have := hdw (ψ k)
-  simp only [Function.comp_apply] at *
-  linarith
+  -- rescale in the quotient by the kernel, then lift
+  have hw (n : ℕ) : ∃ w : X, ‖w‖ < 1 ∧ 1 / ‖c‖ ≤ ‖N.mkQ w‖ ∧ ‖S w‖ ≤ 1 / ((n : ℝ) + 1) := by
+    have hpos : ‖N.mkQ (x n)‖ ≠ 0 := ((by positivity : (0 : ℝ) ≤ _).trans_lt (hx n)).ne'
+    obtain ⟨a, -, hlt, hge, -⟩ := rescale_to_shell_semi_normed hc one_pos hpos
+    rw [← map_smul] at hlt hge
+    obtain ⟨w, hw, hw1⟩ := QuotientAddGroup.norm_lt_iff.1 hlt
+    have hwx : N.mkQ w = N.mkQ (a • x n) := hw
+    have hSw : S w = a • S (x n) := by
+      rw [← map_smul, ← sub_eq_zero, ← map_sub]
+      exact (Submodule.Quotient.eq N).1 hwx
+    refine ⟨w, hw1, hwx ▸ hge, ?_⟩
+    rw [map_smul, norm_smul] at hlt
+    rw [hSw, norm_smul, le_div_iff₀ (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left (hx n).le (norm_nonneg a)]
+  choose w hw1 hwc hSw using hw
+  obtain ⟨ψ, -, w₀, hw₀, hSw₀⟩ := rs_exists_subseq hK hν (fun n ↦ (hw1 n).le)
+    (squeeze_zero_norm hSw tendsto_one_div_add_atTop_nhds_zero_nat)
+  have hlim := ((N.mkQL.continuous.tendsto w₀).comp hw₀).norm
+  have h0 : N.mkQL w₀ = 0 := (Submodule.Quotient.mk_eq_zero N).2 hSw₀
+  rw [h0, norm_zero] at hlim
+  exact absurd (ge_of_tendsto' hlim fun k ↦ hwc (ψ k)) (by simpa using one_pos.trans hc)
 
 omit [CompleteSpace X] in
 /-- The range of `K − ν` is closed. -/
 private theorem rs_isClosed_range (hK : IsCompactOperator K) (hν : ν ≠ 0) :
     IsClosed (Set.range (K - ν • 1 : X →L[𝕜] X)) := by
-  set S : X →L[𝕜] X := K - ν • 1 with hS
-  set N : Submodule 𝕜 X := LinearMap.ker (S : X →ₗ[𝕜] X) with hN
-  have hNne : (N : Set X).Nonempty := ⟨0, N.zero_mem⟩
   obtain ⟨C, hC, hbound⟩ := rs_exists_bound hK hν
   refine isClosed_of_closure_subset fun y hy ↦ ?_
   obtain ⟨ys, hys, hlim⟩ := mem_closure_iff_seq_limit.1 hy
   choose xs hxs using hys
   obtain ⟨B, hB⟩ := isBounded_iff_forall_norm_le.1 (isBounded_range_of_tendsto ys hlim)
-  have hz : ∀ k, ∃ z ∈ (N : Set X), dist (xs k) z < C * B + 1 := fun k ↦ by
-    refine (infDist_lt_iff hNne).1 (lt_of_le_of_lt (hbound (xs k)) ?_)
-    have : ‖S (xs k)‖ ≤ B := by rw [hxs k]; exact hB _ ⟨k, rfl⟩
-    nlinarith
-  choose z hzN hzd using hz
-  have hu : ∀ k, ‖xs k - z k‖ ≤ C * B + 1 := fun k ↦ by
-    rw [← dist_eq_norm]; exact (hzd k).le
-  have hSu : ∀ k, S (xs k - z k) = ys k := fun k ↦ by
-    have : S (z k) = 0 := hzN k
-    rw [map_sub, this, sub_zero, hxs k]
-  obtain ⟨-, -, w, -, hw⟩ := rs_exists_subseq hK hν (u := fun k ↦ xs k - z k) hu
-    (y := y) (hlim.congr fun k ↦ (hSu k).symm)
+  have hu (k : ℕ) : ∃ u : X, ‖u‖ < C * B + 1 ∧ (K - ν • 1 : X →L[𝕜] X) u = ys k := by
+    obtain ⟨u, hu, hu1⟩ := QuotientAddGroup.norm_lt_iff.1 (((hbound (xs k)).trans
+      (mul_le_mul_of_nonneg_left (hxs k ▸ hB _ ⟨k, rfl⟩) hC)).trans_lt (lt_add_one _))
+    refine ⟨u, hu1, ?_⟩
+    rw [← hxs k, ← sub_eq_zero, ← map_sub]
+    exact (Submodule.Quotient.eq _).1 hu
+  choose u hu1 hSu using hu
+  obtain ⟨-, -, w, -, hw⟩ := rs_exists_subseq hK hν (fun k ↦ (hu1 k).le)
+    (hlim.congr fun k ↦ (hSu k).symm)
   exact ⟨w, hw⟩
 
 omit [CompleteSpace X] in
@@ -368,6 +306,19 @@ theorem isClosed_range_pow (hT : IsCompactOperator T) (hμ : μ ≠ 0) (n : ℕ)
   exact rs_isClosed_range hK hν
 
 omit [CompleteSpace X] in
+/-- If the ranges of `f ^ k` and `f ^ (k + 1)` agree, then the ranges of all higher powers
+agree. -/
+private theorem rs_range_pow_constant {f : Module.End 𝕜 X} {k : ℕ}
+    (h : LinearMap.range (f ^ k) = LinearMap.range (f ^ (k + 1))) (m : ℕ) :
+    LinearMap.range (f ^ k) = LinearMap.range (f ^ (k + m)) := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [ih, add_comm k m, pow_add, show k + (m + 1) = m + (k + 1) by ring, pow_add f m,
+      Module.End.mul_eq_comp, Module.End.mul_eq_comp, LinearMap.range_comp, LinearMap.range_comp,
+      h]
+
+omit [CompleteSpace X] in
 /-- If `T` is a compact operator and `μ ≠ 0`, then there exists `m : ℕ` such that for every `n`,
 if `m` is bounded above by `n`, then the kernel of `powSub T μ n` equals the kernel of `powSub T μ
 m`. -/
@@ -376,21 +327,10 @@ theorem exists_ascent (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
   set S : X →L[𝕜] X := T - μ • 1 with hS
   set V : ℕ → Submodule 𝕜 X := fun n ↦ LinearMap.ker (powSub T μ n) with hV
   have hmem : ∀ n x, x ∈ V n ↔ (S ^ n) x = 0 := fun n x ↦ rs_mem_ker_powSub
-  -- stabilization
-  have hstab : ∀ m, V m = V (m + 1) → ∀ n, m ≤ n → V n = V m := by
-    intro m hm
-    have hstep : ∀ j, V (j + m + 1) = V (j + m) := by
-      intro j
-      ext x
-      rw [hmem, hmem, show j + m + 1 = (m + 1) + j by ring, show j + m = m + j by ring,
-        rs_pow_add_apply S (m + 1) j x, rs_pow_add_apply S m j x, ← hmem (m + 1), ← hmem m, hm]
-    intro n hn
+  have hstab (m : ℕ) (hm : V m = V (m + 1)) (n : ℕ) (hn : m ≤ n) : V n = V m := by
     obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hn
-    induction j with
-    | zero => rfl
-    | succ j ih =>
-      rw [show m + (j + 1) = j + m + 1 by ring, hstep, add_comm j m]
-      exact ih (Nat.le_add_right _ _)
+    simp only [hV, powSub, ContinuousLinearMap.toLinearMap_pow] at hm ⊢
+    exact (Module.End.ker_pow_constant hm j).symm
   by_contra hne
   have hmono : ∀ n, V n ≤ V (n + 1) := fun n x hx ↦ by
     rw [hmem] at hx ⊢
@@ -421,32 +361,10 @@ theorem exists_descent (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
   set S : X →L[𝕜] X := T - μ • 1 with hS
   set W : ℕ → Submodule 𝕜 X := fun n ↦ LinearMap.range (powSub T μ n) with hW
   have hmem : ∀ n y, y ∈ W n ↔ ∃ x, (S ^ n) x = y := fun n y ↦ rs_mem_range_powSub
-  have hstab : ∀ m, W m = W (m + 1) → ∀ n, m ≤ n → W n = W m := by
-    intro m hm
-    have hstep : ∀ j, W (j + m + 1) = W (j + m) := by
-      intro j
-      ext y
-      rw [hmem, hmem]
-      constructor
-      · rintro ⟨x, rfl⟩
-        have h1 : (S ^ (m + 1)) x ∈ W m := by rw [hm]; exact (hmem _ _).2 ⟨x, rfl⟩
-        obtain ⟨x', hx'⟩ := (hmem _ _).1 h1
-        refine ⟨x', ?_⟩
-        rw [rs_pow_add_apply S j m x', hx', ← rs_pow_add_apply S j (m + 1) x]
-        rfl
-      · rintro ⟨x, rfl⟩
-        have h1 : (S ^ m) x ∈ W (m + 1) := by rw [← hm]; exact (hmem _ _).2 ⟨x, rfl⟩
-        obtain ⟨x', hx'⟩ := (hmem _ _).1 h1
-        refine ⟨x', ?_⟩
-        rw [show j + m + 1 = j + (m + 1) by ring, rs_pow_add_apply S j (m + 1) x', hx',
-          ← rs_pow_add_apply S j m x]
-    intro n hn
+  have hstab (m : ℕ) (hm : W m = W (m + 1)) (n : ℕ) (hn : m ≤ n) : W n = W m := by
     obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hn
-    induction j with
-    | zero => rfl
-    | succ j ih =>
-      rw [show m + (j + 1) = j + m + 1 by ring, hstep, add_comm j m]
-      exact ih (Nat.le_add_right _ _)
+    simp only [hW, powSub, ContinuousLinearMap.toLinearMap_pow] at hm ⊢
+    exact (rs_range_pow_constant hm j).symm
   by_contra hne
   have hanti : ∀ n, W (n + 1) ≤ W n := fun n y hy ↦ by
     obtain ⟨x, rfl⟩ := (hmem _ _).1 hy

@@ -131,8 +131,7 @@ theorem dist_le_of_ae {T : ℝ} (hT : 0 < T) {g₁ g₂ : C(Icc (0 : ℝ) T, Y)}
     dist g₁ g₂ ≤ c := by
   refine (ContinuousMap.dist_le hc).2 fun x ↦ ?_
   have hφ : Continuous fun t ↦ dist (g₁ (projIcc 0 T hT.le t)) (g₂ (projIcc 0 T hT.le t)) := by
-    have := continuous_projIcc (a := (0 : ℝ)) (b := T) (h := hT.le)
-    exact (g₁.continuous.comp this).dist (g₂.continuous.comp this)
+    fun_prop
   have := mem_of_ae_mem hT hφ.continuousOn isClosed_Iic h x.val x.property
   simpa [projIcc_val] using this
 

@@ -122,15 +122,11 @@ theorem smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight (ℓ ℓ' : ℝ) (f 
 
 /-- `⟨v⟩^{-ℓ} ⟨v⟩^ℓ f = f`. -/
 theorem smulLeftCLM_bracketWeight_neg_smulLeftCLM_bracketWeight (ℓ : ℝ) (f : 𝓢'(E, F)) :
-    smulLeftCLM F (bracketWeight (-ℓ)) (smulLeftCLM F (bracketWeight ℓ) f) = f := by
-  rw [smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight, add_neg_cancel,
-    bracketWeight_zero, smulLeftCLM_const, one_smul]
+    smulLeftCLM F (bracketWeight (-ℓ)) (smulLeftCLM F (bracketWeight ℓ) f) = f := by simp
 
 /-- `⟨v⟩^ℓ ⟨v⟩^{-ℓ} f = f`. -/
 theorem smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight_neg (ℓ : ℝ) (f : 𝓢'(E, F)) :
-    smulLeftCLM F (bracketWeight ℓ) (smulLeftCLM F (bracketWeight (-ℓ)) f) = f := by
-  rw [smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight, neg_add_cancel,
-    bracketWeight_zero, smulLeftCLM_const, one_smul]
+    smulLeftCLM F (bracketWeight ℓ) (smulLeftCLM F (bracketWeight (-ℓ)) f) = f := by simp
 
 /-- On Schwartz functions, multiplication by a function of temperate growth (for instance the
 weight `⟨v⟩^ℓ`) is the Schwartz-space multiplication. -/
@@ -393,16 +389,14 @@ theorem toDistribution_ofBessel (g : BesselPotentialSpace E F m p) :
 theorem toBessel_ofBessel (g : BesselPotentialSpace E F m p) :
     toBessel (ofBessel g : WeightedBesselPotentialSpace E F m ℓ p) = g := by
   ext1
-  rw [toDistribution_toBessel, toDistribution_ofBessel,
-    smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight_neg]
+  simp
 
 /-- `ofBessel (toBessel u)` equals `u`. -/
 @[simp]
 theorem ofBessel_toBessel (u : WeightedBesselPotentialSpace E F m ℓ p) :
     ofBessel (toBessel u) = u := by
   ext1
-  rw [toDistribution_ofBessel, toDistribution_toBessel,
-    smulLeftCLM_bracketWeight_neg_smulLeftCLM_bracketWeight]
+  simp
 
 variable (E F m ℓ p) in
 /-- `u ↦ ⟨v⟩^ℓ u` as a linear equivalence `H^{m,p}_ℓ ≃ H^{m,p}`. -/

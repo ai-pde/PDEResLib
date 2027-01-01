@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Convex.Approximation
 import Mathlib.MeasureTheory.Function.Holder
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.DunfordPettis
+import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.IntegralLimits
 
 /-!
 # Convex integrals are weakly lower semicontinuous
@@ -104,94 +105,40 @@ theorem tendstoSetIntegral_of_weakTendsto_Lp {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 variable {f : ℕ → α → F} {f₀ : α → F}
 
-/-- The bound with one affine minorant. -/
-private theorem setLIntegral_affine_le_liminf (h : TendstoSetIntegral f f₀ μ)
-    (hf₀ : StronglyMeasurable f₀) {φ : F → ℝ} {ℓ : F →L[ℝ] ℝ} {c : ℝ} (hℓ : ∀ z, ℓ z + c ≤ φ z)
-    {s : Set α} (hs : MeasurableSet s) (hμs : μ s < ⊤) :
-    ∫⁻ x in s, ENNReal.ofReal (ℓ (f₀ x) + c) ∂μ ≤
-      liminf (fun n ↦ ∫⁻ x in s, ENNReal.ofReal (φ (f n x)) ∂μ) atTop := by
-  have hm : Measurable fun x ↦ ℓ (f₀ x) + c :=
-    ((ℓ.continuous.comp_stronglyMeasurable hf₀).measurable).add_const c
-  set t := s ∩ {x | 0 ≤ ℓ (f₀ x) + c} with ht
-  have htm : MeasurableSet t := hs.inter (measurableSet_le measurable_const hm)
-  have hμt : μ t < ⊤ := (measure_mono inter_subset_left).trans_lt hμs
-  have : IsFiniteMeasure (μ.restrict t) := ⟨by rwa [Measure.restrict_apply_univ]⟩
+/-- The limit can be changed on a set of measure zero. -/
+theorem TendstoSetIntegral.congr_limit (h : TendstoSetIntegral f f₀ μ) {g₀ : α → F}
+    (e : f₀ =ᵐ[μ] g₀) : TendstoSetIntegral f g₀ μ where
+  integrableOn := h.integrableOn
+  integrableOn_limit s hs hμs := (h.integrableOn_limit s hs hμs).congr (ae_restrict_of_ae e)
+  tendsto s hs hμs ℓ := by
+    rw [← integral_congr_ae ((ae_restrict_of_ae e).mono fun x hx ↦ congrArg ℓ hx)]
+    exact h.tendsto s hs hμs ℓ
+
+/-- The bound with one affine minorant: `∫ (ℓ(f₀) + c)⁺ ≤ liminf ∫ (ℓ(fₙ) + c)⁺`. -/
+private theorem lintegral_affine_le_liminf [IsFiniteMeasure μ] (h : TendstoSetIntegral f f₀ μ)
+    (hf₀ : StronglyMeasurable f₀) (ℓ : F →L[ℝ] ℝ) (c : ℝ) :
+    ∫⁻ x, ENNReal.ofReal (ℓ (f₀ x) + c) ∂μ ≤
+      liminf (fun n ↦ ∫⁻ x, ENNReal.ofReal (ℓ (f n x) + c) ∂μ) atTop := by
+  set t := {x | 0 ≤ ℓ (f₀ x) + c}
+  have ht : MeasurableSet t := measurableSet_le measurable_const
+    ((ℓ.continuous.comp_stronglyMeasurable hf₀).measurable.add_const c)
   have hi {w : α → F} (hw : IntegrableOn w t μ) :
       Integrable (fun x ↦ ℓ (w x) + c) (μ.restrict t) :=
     (ℓ.integrable_comp hw).add (integrable_const c)
-  have e1 : ∫⁻ x in s, ENNReal.ofReal (ℓ (f₀ x) + c) ∂μ =
-      ENNReal.ofReal (∫ x in t, (ℓ (f₀ x) + c) ∂μ) := by
-    rw [ofReal_integral_eq_lintegral_ofReal (hi (h.integrableOn_limit t htm hμt))
-      ((ae_restrict_iff' htm).2 (.of_forall fun x hx ↦ hx.2)), ← lintegral_indicator hs,
-      ← lintegral_indicator htm]
-    refine lintegral_congr fun x ↦ ?_
-    by_cases hxs : x ∈ s
-    · by_cases hx : 0 ≤ ℓ (f₀ x) + c
-      · rw [indicator_of_mem hxs, indicator_of_mem (show x ∈ t from ⟨hxs, hx⟩)]
-      · rw [indicator_of_mem hxs, indicator_of_notMem (fun hh : x ∈ t ↦ hx hh.2),
-          ENNReal.ofReal_of_nonpos (not_le.1 hx).le]
-    · rw [indicator_of_notMem hxs, indicator_of_notMem fun hh : x ∈ t ↦ hxs hh.1]
+  have hf (n : ℕ) := h.integrableOn n t ht (measure_lt_top _ _)
+  have hl := h.integrableOn_limit t ht (measure_lt_top _ _)
   have h1 : Tendsto (fun n ↦ ENNReal.ofReal (∫ x in t, (ℓ (f n x) + c) ∂μ)) atTop
       (𝓝 (ENNReal.ofReal (∫ x in t, (ℓ (f₀ x) + c) ∂μ))) := by
-    refine ENNReal.tendsto_ofReal ?_
-    have h2 := (h.tendsto t htm hμt ℓ).add_const (∫ x in t, c ∂μ)
-    rw [← integral_add (ℓ.integrable_comp (h.integrableOn_limit t htm hμt))
-      (integrable_const c)] at h2
-    refine h2.congr fun n ↦ ?_
-    rw [← integral_add (ℓ.integrable_comp (h.integrableOn n t htm hμt)) (integrable_const c)]
-  rw [e1, ← h1.liminf_eq]
+    simp only [integral_add (ℓ.integrable_comp (hf _)) (integrable_const c),
+      integral_add (ℓ.integrable_comp hl) (integrable_const c)]
+    exact ENNReal.tendsto_ofReal ((h.tendsto t ht (measure_lt_top _ _) ℓ).add_const _)
+  rw [← setLIntegral_eq_of_support_subset (s := t) fun x hx ↦
+      (ENNReal.ofReal_pos.1 (pos_iff_ne_zero.2 hx)).le, ← ofReal_integral_eq_lintegral_ofReal
+    (hi hl) ((ae_restrict_iff' ht).2 (.of_forall fun x hx ↦ hx)), ← h1.liminf_eq]
   refine liminf_le_liminf (.of_forall fun n ↦ ?_)
-  calc ENNReal.ofReal (∫ x in t, (ℓ (f n x) + c) ∂μ)
-      ≤ ∫⁻ x in t, ENNReal.ofReal (ℓ (f n x) + c) ∂μ := by
-        rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part
-          (hi (h.integrableOn n t htm hμt))]
-        exact (ENNReal.ofReal_le_ofReal (sub_le_self _ ENNReal.toReal_nonneg)).trans
-          ENNReal.ofReal_toReal_le
-    _ ≤ ∫⁻ x in t, ENNReal.ofReal (φ (f n x)) ∂μ :=
-        lintegral_mono fun x ↦ ENNReal.ofReal_le_ofReal (hℓ _)
-    _ ≤ ∫⁻ x in s, ENNReal.ofReal (φ (f n x)) ∂μ :=
-        lintegral_mono_set inter_subset_left
-
-/-- The bound with finitely many affine minorants, by induction and localisation. -/
-private theorem setLIntegral_sup_affine_le_liminf (h : TendstoSetIntegral f f₀ μ)
-    (hf₀ : StronglyMeasurable f₀) {φ : F → ℝ} {ℓ : ℕ → F →L[ℝ] ℝ} {c : ℕ → ℝ}
-    (hℓ : ∀ i z, ℓ i z + c i ≤ φ z) (K : ℕ) {s : Set α} (hs : MeasurableSet s) (hμs : μ s < ⊤) :
-    ∫⁻ x in s, partialSups (fun i ↦ ENNReal.ofReal (ℓ i (f₀ x) + c i)) K ∂μ ≤
-      liminf (fun n ↦ ∫⁻ x in s, ENNReal.ofReal (φ (f n x)) ∂μ) atTop := by
-  have hm (i : ℕ) : Measurable fun x ↦ ENNReal.ofReal (ℓ i (f₀ x) + c i) :=
-    (((ℓ i).continuous.comp_stronglyMeasurable hf₀).measurable.add_const _).ennreal_ofReal
-  have hmK (K : ℕ) :
-      Measurable fun x ↦ partialSups (fun i ↦ ENNReal.ofReal (ℓ i (f₀ x) + c i)) K := by
-    induction K with
-    | zero => simpa only [partialSups_zero] using hm 0
-    | succ K ih =>
-      simp only [partialSups_add_one]
-      exact ih.sup (hm _)
-  induction K generalizing s with
-  | zero =>
-    simp only [partialSups_zero]
-    exact setLIntegral_affine_le_liminf h hf₀ (hℓ 0) hs hμs
-  | succ K ih =>
-    simp only [partialSups_add_one]
-    set P : α → ℝ≥0∞ := fun x ↦ partialSups (fun i ↦ ENNReal.ofReal (ℓ i (f₀ x) + c i)) K
-    set Q : α → ℝ≥0∞ := fun x ↦ ENNReal.ofReal (ℓ (K + 1) (f₀ x) + c (K + 1))
-    set T : Set α := {x | P x ≤ Q x}
-    have hT : MeasurableSet T := measurableSet_le (hmK K) (hm _)
-    have a1 : ∫⁻ x in s ∩ T, P x ⊔ Q x ∂μ ≤
-        liminf (fun n ↦ ∫⁻ x in s ∩ T, ENNReal.ofReal (φ (f n x)) ∂μ) atTop := by
-      refine le_trans (le_of_eq ?_) (setLIntegral_affine_le_liminf h hf₀ (hℓ (K + 1))
-        (hs.inter hT) ((measure_mono inter_subset_left).trans_lt hμs))
-      exact setLIntegral_congr_fun (hs.inter hT) fun x hx ↦ sup_eq_right.2 hx.2
-    have a2 : ∫⁻ x in s \ T, P x ⊔ Q x ∂μ ≤
-        liminf (fun n ↦ ∫⁻ x in s \ T, ENNReal.ofReal (φ (f n x)) ∂μ) atTop := by
-      refine le_trans (le_of_eq ?_) (ih (hs.diff hT)
-        ((measure_mono sdiff_subset).trans_lt hμs))
-      exact setLIntegral_congr_fun (hs.diff hT) fun x hx ↦ sup_eq_left.2 (not_le.1 hx.2).le
-    rw [← lintegral_inter_add_sdiff _ s hT]
-    refine (add_le_add a1 a2).trans ((ENNReal.le_liminf_add _ _).trans (le_of_eq ?_))
-    congr 1
-    funext n
-    exact lintegral_inter_add_sdiff _ s hT
+  rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part (hi (hf n))]
+  exact ((ENNReal.ofReal_le_ofReal (sub_le_self _ ENNReal.toReal_nonneg)).trans
+    ENNReal.ofReal_toReal_le).trans (setLIntegral_le_lintegral _ _)
 
 /-- **Convex integrals are weakly lower semicontinuous**: if `φ` is convex and lower
 semicontinuous and the integrals of `fₙ` over sets of finite measure converge weakly to those of
@@ -201,58 +148,21 @@ theorem TendstoSetIntegral.lintegral_convex_le_liminf [SigmaFinite μ] [SecondCo
     (hφ : ConvexOn ℝ univ φ) (hc : LowerSemicontinuous φ) :
     ∫⁻ x, ENNReal.ofReal (φ (f₀ x)) ∂μ ≤
       liminf (fun n ↦ ∫⁻ x, ENNReal.ofReal (φ (f n x)) ∂μ) atTop := by
-  wlog hm : StronglyMeasurable f₀ generalizing f₀
-  · have e := hf₀.ae_eq_mk
-    have h' : TendstoSetIntegral f (hf₀.mk f₀) μ :=
-      { integrableOn := h.integrableOn
-        integrableOn_limit := fun s hs hμs ↦
-          (h.integrableOn_limit s hs hμs).congr (ae_restrict_of_ae e)
-        tendsto := fun s hs hμs ℓ ↦ by
-          have e' : ∫ x in s, ℓ (f₀ x) ∂μ = ∫ x in s, ℓ (hf₀.mk f₀ x) ∂μ := by
-            refine integral_congr_ae (ae_restrict_of_ae ?_)
-            filter_upwards [e] with x hx
-            rw [hx]
-          rw [← e']
-          exact h.tendsto s hs hμs ℓ }
-    refine le_trans (le_of_eq (lintegral_congr_ae ?_))
-      (this h' hf₀.stronglyMeasurable_mk.aestronglyMeasurable hf₀.stronglyMeasurable_mk)
-    filter_upwards [e] with x hx
-    rw [hx]
+  obtain ⟨g₀, hg₀, e⟩ := hf₀
+  replace h := h.congr_limit e
+  rw [lintegral_congr_ae (e.mono fun x hx ↦ congrArg (fun z ↦ ENNReal.ofReal (φ z)) hx)]
+  -- `φ` is the supremum of countably many affine functions
   obtain ⟨ℓ, c, hle, hsup⟩ := hφ.real_univ_sSup_of_nat_affine_eq hc
-  have hℓ (i : ℕ) (z : F) : ℓ i z + c i ≤ φ z := hle i z
   have hsup' (z : F) : ENNReal.ofReal (φ z) = ⨆ i, ENNReal.ofReal (ℓ i z + c i) := by
-    have h1 : φ z = ⨆ i, (ℓ i z + c i) := by
-      have := congrFun hsup z
-      rw [iSup_apply] at this
-      exact this.symm
-    refine le_antisymm ?_ (iSup_le fun i ↦ ENNReal.ofReal_le_ofReal (hℓ i z))
-    rw [h1]
-    rcases eq_or_ne (⨆ i, ENNReal.ofReal (ℓ i z + c i)) ⊤ with ht | ht
-    · exact ht ▸ le_top
-    · exact ENNReal.ofReal_le_of_le_toReal (ciSup_le fun i ↦
-        (ENNReal.ofReal_le_iff_le_toReal ht).1 (le_iSup (fun i ↦ ENNReal.ofReal (ℓ i z + c i)) i))
-  have hmm (i : ℕ) : Measurable fun x ↦ ENNReal.ofReal (ℓ i (f₀ x) + c i) :=
-    (((ℓ i).continuous.comp_stronglyMeasurable hm).measurable.add_const _).ennreal_ofReal
-  have hmK (K : ℕ) :
-      Measurable fun x ↦ partialSups (fun i ↦ ENNReal.ofReal (ℓ i (f₀ x) + c i)) K := by
-    induction K with
-    | zero => simpa only [partialSups_zero] using hmm 0
-    | succ K ih =>
-      simp only [partialSups_add_one]
-      exact ih.sup (hmm _)
-  -- exhaust the space by sets of finite measure, and use finitely many minorants
-  have key (j : ℕ) : ∫⁻ x in spanningSets μ j, ENNReal.ofReal (φ (f₀ x)) ∂μ ≤
-      liminf (fun n ↦ ∫⁻ x, ENNReal.ofReal (φ (f n x)) ∂μ) atTop := by
-    have e : ∫⁻ x in spanningSets μ j, ENNReal.ofReal (φ (f₀ x)) ∂μ =
-        ∫⁻ x in spanningSets μ j,
-          ⨆ K, partialSups (fun i ↦ ENNReal.ofReal (ℓ i (f₀ x) + c i)) K ∂μ :=
-      lintegral_congr fun x ↦ by rw [hsup', iSup_partialSups_eq]
-    rw [e, lintegral_iSup hmK fun i k hik x ↦ (partialSups _).mono hik]
-    refine iSup_le fun K ↦ (setLIntegral_sup_affine_le_liminf h hm hℓ K
-      (measurableSet_spanningSets μ j) (measure_spanningSets_lt_top μ j)).trans ?_
-    exact liminf_le_liminf (.of_forall fun n ↦ setLIntegral_le_lintegral _ _)
-  rw [← setLIntegral_univ, ← iUnion_spanningSets μ,
-    setLIntegral_iUnion_of_directed _ (monotone_spanningSets μ).directed_le]
-  exact iSup_le key
+    rw [← hsup, iSup_apply]
+    exact ENNReal.ofReal_mono.map_ciSup_of_continuousAt ENNReal.continuous_ofReal.continuousAt
+      ⟨φ z, forall_mem_range.2 fun i ↦ hle i z⟩
+  simp only [hsup' (g₀ _)]
+  refine lintegral_iSup_le_liminf_of_forall_setLIntegral_le (fun i ↦
+    (((ℓ i).continuous.comp_stronglyMeasurable hg₀).measurable.add_const _).ennreal_ofReal)
+    fun i s hs hμs ↦ ?_
+  have : IsFiniteMeasure (μ.restrict s) := ⟨by rwa [Measure.restrict_apply_univ]⟩
+  exact (lintegral_affine_le_liminf (h.restrict hs) hg₀ (ℓ i) (c i)).trans (liminf_le_liminf
+    (.of_forall fun n ↦ lintegral_mono fun x ↦ ENNReal.ofReal_le_ofReal (hle i _)))
 
 end PDEResLib

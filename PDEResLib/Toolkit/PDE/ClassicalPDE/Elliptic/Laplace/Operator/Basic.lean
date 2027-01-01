@@ -83,10 +83,7 @@ theorem laplacian_finset_sum {ι : Type*} (s : Finset ι) (f : ι → E → F) {
 theorem _root_.ContDiff.continuous_laplacian {u : E → F} (hu : ContDiff ℝ 2 u) :
     Continuous (Δ u) := by
   rw [laplacian_eq_iteratedFDeriv_stdOrthonormalBasis u]
-  refine continuous_finsetSum _ fun i _ ↦ ?_
-  exact (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ E) F
-    ![stdOrthonormalBasis ℝ E i, stdOrthonormalBasis ℝ E i]).continuous.comp
-    (hu.continuous_iteratedFDeriv le_rfl)
+  fun_prop
 
 /-- The Laplacian of a function `C²` on an open set is continuous there. -/
 theorem _root_.ContDiffOn.continuousOn_laplacian {u : E → F} {O : Set E} (hO : IsOpen O)
@@ -218,9 +215,7 @@ theorem laplacian_fderiv_apply {u : E → ℝ} {x : E} (hu : ContDiffAt ℝ 3 u 
 /-- **Euler operator identity**: for `u` `C³` at `x`, `Δ(x·∇u)(x) = 2Δu(x) + x·∇(Δu)(x)`. -/
 theorem laplacian_inner_gradient {u : E → ℝ} {x : E} (hu : ContDiffAt ℝ 3 u x) :
     Δ (fun y ↦ ⟪y, gradient u y⟫) x = 2 * Δ u x + ⟪x, gradient (Δ u) x⟫ := by
-  have hinner : ∀ (f : E → ℝ) (y : E), ⟪y, gradient f y⟫ = fderiv ℝ f y y := by
-    intro f y
-    rw [real_inner_comm, inner_gradient_left]
+  have hinner : ∀ (f : E → ℝ) (y : E), ⟪y, gradient f y⟫ = fderiv ℝ f y y := by simp
   simp_rw [hinner]
   have hf1 : ContDiffAt ℝ 2 (fderiv ℝ u) x := hu.fderiv_right (m := 2) (by norm_num)
   have h2 : DifferentiableAt ℝ (fderiv ℝ (fderiv ℝ u)) x :=
@@ -278,8 +273,7 @@ theorem sum_fderiv_mul_eq_inner_gradient {ι : Type*} [Fintype ι] (b : Orthonor
     (f g : E → ℝ) (x : E) :
     ∑ i, fderiv ℝ f x (b i) * fderiv ℝ g x (b i) = ⟪gradient f x, gradient g x⟫ := by
   rw [← b.sum_inner_mul_inner (gradient f x) (gradient g x)]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [inner_gradient_left, real_inner_comm, inner_gradient_left]
+  simp
 
 /-- **Product rule for the Laplacian**: for `f`, `g` `C²` at `x`,
 `Δ(fg)(x) = f(x) Δg(x) + 2 ⟪∇f(x), ∇g(x)⟫ + g(x) Δf(x)`. -/

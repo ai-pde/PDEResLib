@@ -159,8 +159,7 @@ theorem IsBVTrace.integral_inner_indicator_fieldDiv_eq (hΩ : HasCkBoundary 1 (�
     refine integral_congr_ae (.of_forall fun x ↦ ?_)
     by_cases hx : x ∈ (Ω : Set E) <;> simp [hx]
   simp only [inner_neg_left, HSHom.inner_tensor_left, integral_neg]
-  rw [e1, h]
-  ring
+  linarith
 
 /-- **The gradient of the extension by zero**: `|D(1_Ω u)| = |Du| + |T| σ`, where `T` is the trace
 of `u ∈ BV(Ω; F)` on the boundary of the bounded `C¹` domain `Ω`. -/
@@ -264,6 +263,17 @@ boundary of `Ωᵢ`. -/
 def glueJump (Ω₁ Ω₂ : Opens E) (T₁ T₂ : E → F) (x : E) : F :=
   (frontier (Ω₁ : Set E)).indicator T₁ x - (frontier (Ω₂ : Set E)).indicator T₂ x
 
+omit [FiniteDimensional ℝ F] in
+/-- The boundary term of a domain as a function for a measure which restricts to the surface measure
+of the domain. -/
+private theorem integrable_indicator_tensor {Ω : Opens E} (h : HasCkBoundary 1 (Ω : Set E))
+    {σ : Measure E} (hσ : σ.restrict (frontier (Ω : Set E)) = boundaryMeasure (Ω : Set E))
+    (T : Lp F 1 (boundaryMeasure (Ω : Set E))) :
+    Integrable ((frontier (Ω : Set E)).indicator
+      fun x ↦ -HSHom.tensor (outwardNormal (Ω : Set E) x) (T x)) σ := by
+  rw [integrable_indicator_iff isClosed_frontier.measurableSet, IntegrableOn, hσ]
+  exact (h.integrable_tensor_outwardNormal (L1.integrable_coeFn T)).neg
+
 /-- **The gradient of a glued function**: for `uᵢ ∈ BV(Ωᵢ; F)` with traces `Tᵢ` on two disjoint
 bounded `C¹` domains, `|D(1_{Ω₁} u₁ + 1_{Ω₂} u₂)|` is `|Du₁| + |Du₂|` plus the surface measure of
 `∂Ω₁ ∪ ∂Ω₂` with the density `|1_{∂Ω₁} T₁ - 1_{∂Ω₂} T₂|`. -/
@@ -281,55 +291,38 @@ theorem variationMeasure_glue (h₁ : HasCkBoundary 1 (Ω₁ : Set E)) (hb₁ : 
   have hf₂ := (h₂.hasLipschitzBoundary le_rfl).isFiniteMeasure_boundaryMeasure hb₂
   have := hu₁.isFiniteMeasure_variationMeasure
   have := hu₂.isFiniteMeasure_variationMeasure
-  have hle : unionBoundaryMeasure Ω₁ Ω₂ ≤
-      boundaryMeasure (Ω₁ : Set E) + boundaryMeasure (Ω₂ : Set E) :=
-    Measure.restrict_union_le _ _
-  have hσ : IsFiniteMeasure (unionBoundaryMeasure Ω₁ Ω₂) := isFiniteMeasure_of_le _ hle
-  have hr₁ : (unionBoundaryMeasure Ω₁ Ω₂).restrict (frontier (Ω₁ : Set E)) =
-      boundaryMeasure (Ω₁ : Set E) := by
+  have hσ : IsFiniteMeasure (unionBoundaryMeasure Ω₁ Ω₂) :=
+    isFiniteMeasure_of_le (boundaryMeasure (Ω₁ : Set E) + boundaryMeasure (Ω₂ : Set E))
+      (Measure.restrict_union_le _ _)
+  have hr {A : Set E} (hA : frontier A ⊆ frontier (Ω₁ : Set E) ∪ frontier (Ω₂ : Set E)) :
+      (unionBoundaryMeasure Ω₁ Ω₂).restrict (frontier A) = boundaryMeasure A := by
     rw [unionBoundaryMeasure, Measure.restrict_restrict isClosed_frontier.measurableSet,
-      inter_eq_left.2 subset_union_left]
-  have hr₂ : (unionBoundaryMeasure Ω₁ Ω₂).restrict (frontier (Ω₂ : Set E)) =
-      boundaryMeasure (Ω₂ : Set E) := by
-    rw [unionBoundaryMeasure, Measure.restrict_restrict isClosed_frontier.measurableSet,
-      inter_eq_left.2 subset_union_right]
+      inter_eq_left.2 hA]
+  have hr₁ := hr subset_union_left
+  have hr₂ := hr subset_union_right
   -- the domains do not meet the boundaries
   have hΩ₂1 : (variationMeasure volume Ω₂ u₂) (Ω₁ : Set E) = 0 :=
     measure_mono_null (fun x hx ↦ disjoint_left.1 hd hx) variationMeasure_compl
-  have hd₁ : Disjoint (Ω₁ : Set E) (frontier (Ω₂ : Set E)) :=
-    (hd.closure_right Ω₁.isOpen).mono_right frontier_subset_closure
-  have hd₂ : Disjoint (Ω₂ : Set E) (frontier (Ω₁ : Set E)) :=
-    (hd.symm.closure_right Ω₂.isOpen).mono_right frontier_subset_closure
   have hS1 : (variationMeasure volume Ω₁ u₁ + variationMeasure volume Ω₂ u₂)
       ((Ω₁ : Set E) ∪ Ω₂)ᶜ = 0 := by
     rw [add_apply, add_eq_zero]
     exact ⟨measure_mono_null (compl_subset_compl.2 subset_union_left) variationMeasure_compl,
       measure_mono_null (compl_subset_compl.2 subset_union_right) variationMeasure_compl⟩
   have hS2 : unionBoundaryMeasure Ω₁ Ω₂ ((Ω₁ : Set E) ∪ Ω₂) = 0 := by
-    rw [unionBoundaryMeasure, Measure.restrict_apply (Ω₁.isOpen.union Ω₂.isOpen).measurableSet]
-    have : ((Ω₁ : Set E) ∪ Ω₂) ∩ (frontier (Ω₁ : Set E) ∪ frontier (Ω₂ : Set E)) = ∅ :=
-      Disjoint.inter_eq (disjoint_union_left.2
-        ⟨disjoint_union_right.2 ⟨(disjoint_frontier_iff_isOpen.2 Ω₁.isOpen).symm, hd₁⟩,
-          disjoint_union_right.2 ⟨hd₂, (disjoint_frontier_iff_isOpen.2 Ω₂.isOpen).symm⟩⟩)
-    rw [this, measure_empty]
-  -- the boundary part
-  have hB₁ : Integrable ((frontier (Ω₁ : Set E)).indicator
-      fun x ↦ -HSHom.tensor (outwardNormal (Ω₁ : Set E) x) (T₁ x))
-      (unionBoundaryMeasure Ω₁ Ω₂) := by
-    rw [integrable_indicator_iff isClosed_frontier.measurableSet, IntegrableOn, hr₁]
-    exact (h₁.integrable_tensor_outwardNormal (L1.integrable_coeFn T₁)).neg
-  have hB₂ : Integrable ((frontier (Ω₂ : Set E)).indicator
-      fun x ↦ -HSHom.tensor (outwardNormal (Ω₂ : Set E) x) (T₂ x))
-      (unionBoundaryMeasure Ω₁ Ω₂) := by
-    rw [integrable_indicator_iff isClosed_frontier.measurableSet, IntegrableOn, hr₂]
-    exact (h₂.integrable_tensor_outwardNormal (L1.integrable_coeFn T₂)).neg
-  have hBi (A : Set E) (hA : MeasurableSet A) (B : E → HSHom E F)
-      (Φ : 𝓓((⊤ : Opens E), HSHom E F)) :
-      ∫ x, ⟪A.indicator B x, Φ x⟫ ∂unionBoundaryMeasure Ω₁ Ω₂ =
-        ∫ x, ⟪B x, Φ x⟫ ∂(unionBoundaryMeasure Ω₁ Ω₂).restrict A := by
-    rw [← integral_indicator hA]
+    have hfr {A B : Opens E} (h : Disjoint (A : Set E) B) : Disjoint (A : Set E)
+        (frontier (A : Set E) ∪ frontier (B : Set E)) :=
+      disjoint_union_right.2 ⟨(disjoint_frontier_iff_isOpen.2 A.isOpen).symm,
+        (h.closure_right A.isOpen).mono_right frontier_subset_closure⟩
+    rw [unionBoundaryMeasure, Measure.restrict_apply (Ω₁.isOpen.union Ω₂.isOpen).measurableSet,
+      (disjoint_union_left.2 ⟨hfr hd, union_comm _ _ ▸ hfr hd.symm⟩).inter_eq, measure_empty]
+  have hB₁ := integrable_indicator_tensor h₁ hr₁ T₁
+  have hB₂ := integrable_indicator_tensor h₂ hr₂ T₂
+  have hBi {A : Set E} (B : E → HSHom E F) (Φ : 𝓓((⊤ : Opens E), HSHom E F)) :
+      ∫ x, ⟪(frontier A).indicator B x, Φ x⟫ ∂unionBoundaryMeasure Ω₁ Ω₂ =
+        ∫ x, ⟪B x, Φ x⟫ ∂(unionBoundaryMeasure Ω₁ Ω₂).restrict (frontier A) := by
+    rw [← integral_indicator isClosed_frontier.measurableSet]
     refine integral_congr_ae (.of_forall fun x ↦ ?_)
-    by_cases hx : x ∈ A <;> simp [hx]
+    by_cases hx : x ∈ frontier A <;> simp [hx]
   -- the interior part
   have hI := integrable_piecewise_add (S := (Ω₁ : Set E)) variationMeasure_compl hΩ₂1
     hu₁.integrable_gradDensity hu₂.integrable_gradDensity
@@ -338,36 +331,26 @@ theorem variationMeasure_glue (h₁ : HasCkBoundary 1 (Ω₁ : Set E)) (hb₁ : 
   · congr 1
     · rw [withDensity_piecewise_add variationMeasure_compl hΩ₂1, hu₁.withDensity_eNorm_gradDensity,
         hu₂.withDensity_eNorm_gradDensity]
-    · have hmem : ∀ᵐ x ∂unionBoundaryMeasure Ω₁ Ω₂,
-          x ∈ frontier (Ω₁ : Set E) ∪ frontier (Ω₂ : Set E) :=
-        ae_restrict_mem (isClosed_frontier.union isClosed_frontier).measurableSet
-      refine withDensity_congr_ae (hmem.mono fun x hx ↦ ?_)
+    · refine withDensity_congr_ae (.of_forall fun x ↦ ?_)
       dsimp only
-      rw [← ofReal_norm, ← ofReal_norm, Pi.add_apply]
+      rw [← ofReal_norm, ← ofReal_norm, Pi.add_apply, glueJump]
       congr 1
       by_cases hx₁ : x ∈ frontier (Ω₁ : Set E) <;> by_cases hx₂ : x ∈ frontier (Ω₂ : Set E)
-      · rw [indicator_of_mem hx₁, indicator_of_mem hx₂, glueJump, indicator_of_mem hx₁,
-          indicator_of_mem hx₂, outwardNormal_eq_neg_of_disjoint h₁ h₂ hd hx₁ hx₂,
-          norm_neg_tensor_add_neg_tensor, h₁.norm_outwardNormal le_rfl hx₁, one_mul]
-      · rw [indicator_of_mem hx₁, indicator_of_notMem hx₂, glueJump, indicator_of_mem hx₁,
-          indicator_of_notMem hx₂, add_zero, sub_zero, norm_neg, HSHom.norm_tensor,
-          h₁.norm_outwardNormal le_rfl hx₁, one_mul]
-      · rw [indicator_of_notMem hx₁, indicator_of_mem hx₂, glueJump, indicator_of_notMem hx₁,
-          indicator_of_mem hx₂, zero_add, zero_sub, norm_neg, norm_neg, HSHom.norm_tensor,
-          h₂.norm_outwardNormal le_rfl hx₂, one_mul]
-      · exact absurd hx (by simp [hx₁, hx₂])
-  · have k₁ := hT₁.integral_inner_indicator_fieldDiv_eq h₁ hb₁ hu₁ Φ
-    have k₂ := hT₂.integral_inner_indicator_fieldDiv_eq h₂ hb₂ hu₂ Φ
-    have hdivi {v : E → F} (hv : Integrable v) : Integrable fun x ↦ ⟪v x, fieldDiv Φ x⟫ := by
-      have := integrable_inner_fieldDiv (hv.locallyIntegrable.locallyIntegrableOn _) Φ
-      simpa using this
+      · simp [hx₁, hx₂, outwardNormal_eq_neg_of_disjoint h₁ h₂ hd hx₁ hx₂,
+          norm_neg_tensor_add_neg_tensor, h₁.norm_outwardNormal le_rfl hx₁, -neg_add_rev]
+      · simp [hx₁, hx₂, HSHom.norm_tensor, h₁.norm_outwardNormal le_rfl hx₁]
+      · simp [hx₁, hx₂, HSHom.norm_tensor, h₂.norm_outwardNormal le_rfl hx₂]
+      · simp [hx₁, hx₂]
+  · have hdivi {v : E → F} (hv : Integrable v) : Integrable fun x ↦ ⟪v x, fieldDiv Φ x⟫ := by
+      simpa using integrable_inner_fieldDiv (hv.locallyIntegrable.locallyIntegrableOn _) Φ
     rw [integral_inner_piecewise_add variationMeasure_compl hΩ₂1
       (integrable_inner_test hu₁.integrable_gradDensity Φ)
       (integrable_inner_test hu₂.integrable_gradDensity Φ)]
     simp only [glue, Pi.add_apply, inner_add_left]
-    rw [integral_add (hdivi hu₁.integrable_indicator) (hdivi hu₂.integrable_indicator), k₁, k₂,
-      integral_add (integrable_inner_test hB₁ Φ) (integrable_inner_test hB₂ Φ),
-      hBi _ isClosed_frontier.measurableSet, hBi _ isClosed_frontier.measurableSet, hr₁, hr₂]
+    rw [integral_add (hdivi hu₁.integrable_indicator) (hdivi hu₂.integrable_indicator),
+      hT₁.integral_inner_indicator_fieldDiv_eq h₁ hb₁ hu₁ Φ,
+      hT₂.integral_inner_indicator_fieldDiv_eq h₂ hb₂ hu₂ Φ,
+      integral_add (integrable_inner_test hB₁ Φ) (integrable_inner_test hB₂ Φ), hBi, hBi, hr₁, hr₂]
     ring
 
 /-- **The jump on an interface**: on the common boundary `Γ = ∂Ω₁ ∩ ∂Ω₂` the variation of the glued

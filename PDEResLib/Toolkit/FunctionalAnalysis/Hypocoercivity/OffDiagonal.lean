@@ -229,7 +229,6 @@ theorem norm_sq_le_mul_re_inner_macroscopicCompensator {β : ℝ}
   have h1 := congrArg RCLike.re (inner_compensator_add_inner_eq f y)
   have h2 := norm_sq_compensator_add_norm_sq_eq hB f
   rw [AddMonoidHom.map_add RCLike.re, inner_self_eq_norm_sq] at h1
-  have hre : RCLike.re ⟪z, f⟫_𝕜 = RCLike.re ⟪f, z⟫_𝕜 := inner_re_symm _ _
   -- `‖z‖ ≤ β ‖w‖`, since `z = (1 - P) T w` and `w ∈ U`
   have hz : ‖z‖ ≤ β * ‖w‖ := by
     have hw := hβ ⟨w, macroscopicCompensator_mem_domain hB f⟩ (macroscopicCompensator_mem hB f)
@@ -241,33 +240,20 @@ theorem norm_sq_le_mul_re_inner_macroscopicCompensator {β : ℝ}
     rwa [e] at hw
   have hz2 : ‖z‖ ^ 2 ≤ β ^ 2 * ‖w‖ ^ 2 := by
     rw [← mul_pow]; exact pow_le_pow_left₀ (norm_nonneg _) hz 2
-  have hcs : RCLike.re ⟪f, z⟫_𝕜 ≤ ‖f‖ * ‖z‖ :=
-    (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
-  set s := ‖w‖ ^ 2 + ‖z‖ ^ 2
+  set s := ‖w‖ ^ 2 + ‖z‖ ^ 2 with hsdef
+  have hs0 : 0 ≤ s := by positivity
+  have hs2 : s ^ 2 ≤ ‖f‖ ^ 2 * ‖z‖ ^ 2 := by
+    rw [← mul_pow]
+    exact pow_le_pow_left₀ hs0 (h2 ▸ (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)) 2
   -- `(1 + β²) s ≤ β² ‖f‖²`
   have hs : (1 + β ^ 2) * s ≤ β ^ 2 * ‖f‖ ^ 2 := by
-    have hzs : (1 + β ^ 2) * ‖z‖ ^ 2 ≤ β ^ 2 * s := by nlinarith
-    have hs0 : 0 ≤ s := by positivity
-    have hsf : s ≤ ‖f‖ * ‖z‖ := h2 ▸ hcs
     rcases hs0.eq_or_lt with h0 | h0
     · rw [← h0, mul_zero]; positivity
-    · have h3 : (1 + β ^ 2) * s * s ≤ (1 + β ^ 2) * s * (‖f‖ * ‖z‖) :=
-        mul_le_mul_of_nonneg_left hsf (by positivity)
-      have h4 : (1 + β ^ 2) * (‖f‖ * ‖z‖) ^ 2 ≤ ‖f‖ ^ 2 * (β ^ 2 * s) := by
-        rw [mul_pow, mul_left_comm]
-        exact mul_le_mul_of_nonneg_left hzs (sq_nonneg _)
-      have h5 : ((1 + β ^ 2) * s) ^ 2 ≤ ((1 + β ^ 2) * s) * (β ^ 2 * ‖f‖ ^ 2) := by
-        have h6 : ((1 + β ^ 2) * s) ^ 2 ≤ (1 + β ^ 2) ^ 2 * (‖f‖ * ‖z‖) ^ 2 := by
-          rw [mul_pow]
-          exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hs0 hsf 2) (sq_nonneg _)
-        nlinarith
-      exact le_of_mul_le_mul_left (by nlinarith) (by positivity : 0 < (1 + β ^ 2) * s)
-  have hwy : RCLike.re ⟪w, (y : H)⟫_𝕜 = ‖f‖ ^ 2 - s := by
-    have : RCLike.re ⟪z, S y⟫_𝕜 = RCLike.re ⟪f, z⟫_𝕜 := hre
-    simp only [s]
-    linarith
-  rw [hwy]
-  nlinarith
+    · refine le_of_mul_le_mul_left ?_ h0
+      have := mul_le_mul_of_nonneg_left hz2 (sq_nonneg ‖f‖)
+      linear_combination (1 + β ^ 2) * hs2 + this + ‖f‖ ^ 2 * β ^ 2 * hsdef
+  have : RCLike.re ⟪z, S y⟫_𝕜 = RCLike.re ⟪f, z⟫_𝕜 := inner_re_symm _ _
+  linear_combination hs + (1 + β ^ 2) * (this - h2 - h1)
 
 omit hB in
 /-- Under the parity condition `P T P = 0`, `A` is the [DMS15] compensator of `T P`. -/
@@ -312,26 +298,18 @@ theorem isHypocoerciveCompensator_macroscopicCompensator {K : H →L[𝕜] H}
   mem := macroscopicCompensator_mem hB
   mem_domain := macroscopicCompensator_mem_domain hB
   abs_re_inner_add_le f := by
-    set p := ‖U.starProjection f‖
-    set q := ‖f - U.starProjection f‖
-    have hA : ‖T.macroscopicCompensator U f‖ ≤ 1 / 2 * q := norm_macroscopicCompensator_le hB f
-    have h1 : |RCLike.re ⟪T.macroscopicCompensator U f, f⟫_𝕜| ≤ 1 / 2 * q * p := by
+    have h1 : |RCLike.re ⟪T.macroscopicCompensator U f, f⟫_𝕜| ≤
+        1 / 2 * ‖f - U.starProjection f‖ * ‖U.starProjection f‖ := by
       rw [← U.inner_starProjection_eq_of_mem_left (macroscopicCompensator_mem hB f)]
       exact (RCLike.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans
-        (mul_le_mul_of_nonneg_right hA (norm_nonneg _)))
-    have h2 : |RCLike.re ⟪K f, f⟫_𝕜| ≤ ‖K‖ * p ^ 2 := by
-      rw [← U.inner_starProjection_eq_of_mem_left (hKU f), ← hKP f]
-      refine (RCLike.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
-      calc ‖K (U.starProjection f)‖ * p ≤ ‖K‖ * p * p :=
-            mul_le_mul_of_nonneg_right (K.le_opNorm _) (norm_nonneg _)
-        _ = ‖K‖ * p ^ 2 := by ring
-    have hf := norm_sq_eq_add (U := U) f
-    have hpq : q * p ≤ 1 / 2 * (p ^ 2 + q ^ 2) := by nlinarith [sq_nonneg (p - q)]
-    have hp : ‖K‖ * p ^ 2 ≤ ‖K‖ * ‖f‖ ^ 2 := by
-      rw [hf]; exact mul_le_mul_of_nonneg_left (by nlinarith [sq_nonneg q]) (norm_nonneg _)
+        (mul_le_mul_of_nonneg_right (norm_macroscopicCompensator_le hB f) (norm_nonneg _)))
+    have h2 : |RCLike.re ⟪K f, f⟫_𝕜| ≤ ‖K‖ * ‖f‖ * ‖f‖ :=
+      (RCLike.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans
+        (mul_le_mul_of_nonneg_right (K.le_opNorm _) (norm_nonneg _)))
+    have h3 := norm_sq_eq_add (U := U) f
+    have h4 := sq_nonneg (‖U.starProjection f‖ - ‖f - U.starProjection f‖)
     refine (abs_add_le _ _).trans ?_
-    rw [hf] at hp ⊢
-    nlinarith
+    linear_combination h1 + h2 + h4 / 4 - h3 / 4
   re_inner_apply_le f := by
     rw [Submodule.orthogonalSeminorm_apply]
     set v := T ⟨_, macroscopicCompensator_mem_domain hB f⟩

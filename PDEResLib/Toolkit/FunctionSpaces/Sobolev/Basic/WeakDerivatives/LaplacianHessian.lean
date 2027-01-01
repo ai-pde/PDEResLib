@@ -1,5 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.Laplacian
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Zero
+import PDEResLib.Toolkit.MeasureTheory.Lp.BilinearConvergence
 
 /-!
 # The Laplacian–Hessian identity
@@ -59,29 +60,17 @@ theorem integrable_bilin_of_memLp {p q : ℝ≥0∞} [hpq : p.HolderConjugate q]
     (B : V →L[ℝ] W →L[ℝ] ℝ) {a : α → V} {c : α → W} (ha : MemLp a p ν) (hc : MemLp c q ν) :
     Integrable (fun x ↦ B (a x) (c x)) ν ∧
       |∫ x, B (a x) (c x) ∂ν| ≤ ‖B‖ * (eLpNorm a p ν).toReal * (eLpNorm c q ν).toReal := by
-  have hm : AEStronglyMeasurable (fun x ↦ B (a x) (c x)) ν :=
-    B.aestronglyMeasurable_comp₂ ha.aestronglyMeasurable hc.aestronglyMeasurable
-  have h1 : eLpNorm (fun x ↦ B (a x) (c x)) 1 ν ≤ ‖B‖₊ * eLpNorm a p ν * eLpNorm c q ν := by
-    have := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm (p := p) (q := q) (r := 1)
-      (fun v w ↦ B v w) ‖B‖₊ (by fun_prop) ha.aestronglyMeasurable hc.aestronglyMeasurable
-      (Eventually.of_forall fun x ↦ B.le_opNorm₂ (a x) (c x))
-    simpa [mul_assoc] using this
-  have hfin : eLpNorm (fun x ↦ B (a x) (c x)) 1 ν < ⊤ :=
-    h1.trans_lt (ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.coe_lt_top ha.eLpNorm_lt_top)
-      hc.eLpNorm_lt_top)
-  have hint : Integrable (fun x ↦ B (a x) (c x)) ν :=
-    memLp_one_iff_integrable.1 ((memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 hfin)
+  have h1 := B.eLpNorm_bilin_le (p := p) (q := q) (r := 1) ha.aestronglyMeasurable
+    hc.aestronglyMeasurable
+  have hfin : ‖B‖ₑ * eLpNorm a p ν * eLpNorm c q ν ≠ ⊤ :=
+    ENNReal.mul_ne_top (ENNReal.mul_ne_top eNorm_ne_top ha.eLpNorm_ne_top) hc.eLpNorm_ne_top
+  have hint : Integrable (fun x ↦ B (a x) (c x)) ν := memLp_one_iff_integrable.1
+    ((memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 (h1.trans_lt hfin.lt_top))
   refine ⟨hint, ?_⟩
-  calc |∫ x, B (a x) (c x) ∂ν| ≤ ∫ x, ‖B (a x) (c x)‖ ∂ν := by
-        rw [← Real.norm_eq_abs]; exact norm_integral_le_integral_norm _
-    _ = (eLpNorm (fun x ↦ B (a x) (c x)) 1 ν).toReal := by
-        rw [eLpNorm_one_eq_lintegral_eNorm hm, integral_norm_eq_lintegral_eNorm hm]
-    _ ≤ (‖B‖₊ * eLpNorm a p ν * eLpNorm c q ν).toReal :=
-        ENNReal.toReal_mono
-          (ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top ha.eLpNorm_ne_top)
-          hc.eLpNorm_ne_top) h1
-    _ = ‖B‖ * (eLpNorm a p ν).toReal * (eLpNorm c q ν).toReal := by
-        simp [ENNReal.toReal_mul]
+  rw [← Real.norm_eq_abs]
+  refine (norm_integral_le_integral_norm _).trans ?_
+  rw [integral_norm_eq_lintegral_eNorm hint.1, ← eLpNorm_one_eq_lintegral_eNorm hint.1]
+  simpa [ENNReal.toReal_mul] using ENNReal.toReal_mono hfin h1
 
 /-- **Continuity of a bilinear pairing `Lᵖ × L^q → ℝ`**: if `aₙ → a` in `Lᵖ` and `cₙ → c` in
 `L^q`, `1/p + 1/q = 1`, then `∫ B aₙ cₙ → ∫ B a c`. -/
@@ -91,43 +80,10 @@ theorem tendsto_integral_bilin_of_tendsto_eLpNorm {p q : ℝ≥0∞} [hpq : p.Ho
     (hc₀ : MemLp c₀ q ν) (hta : Tendsto (fun n ↦ eLpNorm (a n - a₀) p ν) atTop (𝓝 0))
     (htc : Tendsto (fun n ↦ eLpNorm (c n - c₀) q ν) atTop (𝓝 0)) :
     Tendsto (fun n ↦ ∫ x, B (a n x) (c n x) ∂ν) atTop (𝓝 (∫ x, B (a₀ x) (c₀ x) ∂ν)) := by
-  have hta' : Tendsto (fun n ↦ (eLpNorm (a n - a₀) p ν).toReal) atTop (𝓝 0) := by
-    have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hta
-    rwa [ENNReal.toReal_zero] at this
-  have htc' : Tendsto (fun n ↦ (eLpNorm (c n - c₀) q ν).toReal) atTop (𝓝 0) := by
-    have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp htc
-    rwa [ENNReal.toReal_zero] at this
-  -- the splitting `B aₙ cₙ - B a c = B (aₙ - a) cₙ + B a (cₙ - c)`
-  have hsplit : ∀ n, ∫ x, B (a n x) (c n x) ∂ν - ∫ x, B (a₀ x) (c₀ x) ∂ν =
-      ∫ x, B ((a n - a₀) x) (c n x) ∂ν + ∫ x, B (a₀ x) ((c n - c₀) x) ∂ν := fun n ↦ by
-    rw [← integral_add (integrable_bilin_of_memLp B ((ha n).sub ha₀) (hc n)).1
-      (integrable_bilin_of_memLp B ha₀ ((hc n).sub hc₀)).1,
-      ← integral_sub (integrable_bilin_of_memLp B (ha n) (hc n)).1
-        (integrable_bilin_of_memLp B ha₀ hc₀).1]
-    congr 1; ext x; simp only [Pi.sub_apply, map_sub, sub_apply]; abel
-  -- the bound on `‖cₙ‖_q`
-  have hcb : ∀ n, (eLpNorm (c n) q ν).toReal ≤
-      (eLpNorm (c n - c₀) q ν).toReal + (eLpNorm c₀ q ν).toReal := fun n ↦ by
-    rw [← ENNReal.toReal_add ((hc n).sub hc₀).eLpNorm_ne_top hc₀.eLpNorm_ne_top]
-    refine ENNReal.toReal_mono
-      (ENNReal.add_ne_top.2 ⟨((hc n).sub hc₀).eLpNorm_ne_top, hc₀.eLpNorm_ne_top⟩) ?_
-    simpa using eLpNorm_add_le (f := c n - c₀) (g := c₀) (μ := ν)
-      (ENNReal.HolderConjugate.one_le q p)
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  refine squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦ ?_)
-    (g := fun n ↦ ‖B‖ * (eLpNorm (a n - a₀) p ν).toReal *
-      ((eLpNorm (c n - c₀) q ν).toReal + (eLpNorm c₀ q ν).toReal) +
-      ‖B‖ * (eLpNorm a₀ p ν).toReal * (eLpNorm (c n - c₀) q ν).toReal) ?_
-  · rw [hsplit, Real.norm_eq_abs]
-    refine (abs_add_le _ _).trans (add_le_add ?_ (integrable_bilin_of_memLp B ha₀
-      ((hc n).sub hc₀)).2)
-    refine (integrable_bilin_of_memLp B ((ha n).sub ha₀) (hc n)).2.trans ?_
-    gcongr
-    exact hcb n
-  · have h := ((tendsto_const_nhds (x := ‖B‖)).mul hta').mul
-      (htc'.add (tendsto_const_nhds (x := (eLpNorm c₀ q ν).toReal)))
-    have h' := (tendsto_const_nhds (x := ‖B‖ * (eLpNorm a₀ p ν).toReal)).mul htc'
-    simpa using h.add h'
+  exact tendsto_integral_of_L1' _
+    (.of_forall fun n ↦ (integrable_bilin_of_memLp B (ha n) (hc n)).1)
+    (B.tendsto_eLpNorm_bilin_sub le_rfl ha₀ hc₀ (.of_forall fun n ↦ (ha n).aestronglyMeasurable)
+      (.of_forall fun n ↦ (hc n).aestronglyMeasurable) hta htc)
 
 end Holder
 

@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Homogeneous.Basic
-import Mathlib.MeasureTheory.Constructions.HaarToSphere
+import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 
 /-!
 # The translation-difference multiplier and the fractional Fourier constant
@@ -423,116 +423,20 @@ theorem fracFourierConst_le_lintegral_min (σ : ℝ) :
   rw [← ofReal_norm (‖v‖⁻¹ • v), he, ENNReal.ofReal_one, one_pow, mul_one] at hz
   gcongr
 
-/-- `∫ min(4, C ‖z‖²) ‖z‖^{-n-2σ} dz < ∞` for `0 < σ < 1` and `C < ∞`. -/
-private theorem lintegral_min_mul_rpow_lt_top [Nontrivial E] {σ : ℝ} (hσ0 : 0 < σ)
-    (hσ1 : σ < 1) {C : ℝ≥0∞} (hC : C ≠ ⊤) :
-    ∫⁻ z : E, min 4 (C * ‖z‖ₑ ^ 2) * (‖z‖ₑ ^ ((Module.finrank ℝ E : ℝ) + 2 * σ))⁻¹ < ⊤ := by
-  have hme : Measurable fun z : E ↦ ‖z‖ₑ := measurable_eNorm
-  set d : ℝ := (Module.finrank ℝ E : ℝ) with hd
-  have hd1 : (1 : ℝ) ≤ d := by
-    rw [hd]
-    exact_mod_cast (Module.finrank_pos : 0 < Module.finrank ℝ E)
-  have hne : ∀ᵐ z ∂(volume : Measure E), z ≠ 0 := by
-    rw [ae_iff]
-    simp only [ne_eq, not_not, Set.ofPred_eq_eq_singleton, measure_singleton]
-  -- pointwise bound by the two radial pieces
-  have hbound : ∀ᵐ z ∂(volume : Measure E), min 4 (C * ‖z‖ₑ ^ 2) * (‖z‖ₑ ^ (d + 2 * σ))⁻¹ ≤
-      (ball (0 : E) 1).indicator (fun z ↦ C * ‖z‖ₑ ^ (2 - (d + 2 * σ))) z +
-      (ball (0 : E) 1)ᶜ.indicator (fun z ↦ 4 * ‖z‖ₑ ^ (-(d + 2 * σ))) z := by
-    filter_upwards [hne] with z hz0
-    have hz0' : ‖z‖ₑ ≠ 0 := eNorm_ne_zero.mpr hz0
-    by_cases hz : z ∈ ball (0 : E) 1
-    · rw [Set.indicator_of_mem hz, Set.indicator_of_notMem (Set.notMem_compl_iff.mpr hz),
-        add_zero]
-      calc min 4 (C * ‖z‖ₑ ^ 2) * (‖z‖ₑ ^ (d + 2 * σ))⁻¹
-          ≤ (C * ‖z‖ₑ ^ 2) * (‖z‖ₑ ^ (d + 2 * σ))⁻¹ := by
-            gcongr
-            exact min_le_right _ _
-        _ = C * ‖z‖ₑ ^ (2 - (d + 2 * σ)) := by
-            rw [sub_eq_add_neg, ENNReal.rpow_add (2 : ℝ) (-(d + 2 * σ)) hz0' eNorm_ne_top,
-              ENNReal.rpow_neg, ENNReal.rpow_two]
-            ring
-    · rw [Set.indicator_of_notMem hz, Set.indicator_of_mem (Set.mem_compl hz), zero_add]
-      calc min 4 (C * ‖z‖ₑ ^ 2) * (‖z‖ₑ ^ (d + 2 * σ))⁻¹
-          ≤ 4 * (‖z‖ₑ ^ (d + 2 * σ))⁻¹ := by
-            gcongr
-            exact min_le_left _ _
-        _ = 4 * ‖z‖ₑ ^ (-(d + 2 * σ)) := by rw [ENNReal.rpow_neg]
-  have hmeas1 : Measurable fun z : E ↦ C * ‖z‖ₑ ^ (2 - (d + 2 * σ)) :=
-    measurable_const.mul (hme.pow_const _)
-  -- the piece near the origin
-  have h1 : ∫⁻ z in ball (0 : E) 1, C * ‖z‖ₑ ^ (2 - (d + 2 * σ)) < ⊤ := by
-    rw [lintegral_const_mul _ (hme.pow_const _)]
-    refine ENNReal.mul_lt_top hC.lt_top ?_
-    have hint : IntegrableOn (fun x : E ↦ ‖x‖ ^ (-(d + 2 * σ - 2))) (ball (0 : E) 1) := by
-      rw [integrableOn_fun_norm_addHaar (μ := volume) (f := fun y : ℝ ↦ y ^ (-(d + 2 * σ - 2)))]
-      have hcongr : IntegrableOn (fun y : ℝ ↦ y ^ (Module.finrank ℝ E - 1) •
-          y ^ (-(d + 2 * σ - 2))) (Set.Ioo 0 1) ↔
-          IntegrableOn (fun y : ℝ ↦ y ^ (d - 1 + -(d + 2 * σ - 2))) (Set.Ioo 0 1) := by
-        refine integrableOn_congr_fun (fun y hy ↦ ?_) measurableSet_Ioo
-        simp only [smul_eq_mul]
-        rw [← Real.rpow_natCast y (Module.finrank ℝ E - 1), ← Real.rpow_add hy.1,
-          Nat.cast_sub Module.finrank_pos, Nat.cast_one]
-      rw [hcongr, intervalIntegral.integrableOn_Ioo_rpow_iff one_pos]
-      linarith
-    refine lt_of_le_of_lt (lintegral_mono_ae ?_) hint.lintegral_lt_top
-    filter_upwards [ae_restrict_of_ae hne] with z hz
-    rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos (norm_pos_iff.mpr hz)]
-    refine le_of_eq ?_
-    congr 2
-    ring
-  -- the piece at infinity
-  have h2 : ∫⁻ z in (ball (0 : E) 1)ᶜ, (4 : ℝ≥0∞) * ‖z‖ₑ ^ (-(d + 2 * σ)) < ⊤ := by
-    rw [lintegral_const_mul _ (hme.pow_const _)]
-    refine ENNReal.mul_lt_top (by simp) ?_
-    have hint : Integrable (fun z : E ↦ 2 ^ (d + 2 * σ) * (1 + ‖z‖) ^ (-(d + 2 * σ))) :=
-      (integrable_one_add_norm (E := E) (r := d + 2 * σ) (by rw [hd]; linarith)).const_mul _
-    refine lt_of_le_of_lt ?_ hint.lintegral_lt_top
-    calc ∫⁻ z in (ball (0 : E) 1)ᶜ, ‖z‖ₑ ^ (-(d + 2 * σ))
-        ≤ ∫⁻ z in (ball (0 : E) 1)ᶜ,
-            ENNReal.ofReal (2 ^ (d + 2 * σ) * (1 + ‖z‖) ^ (-(d + 2 * σ))) := by
-          refine lintegral_mono_ae ?_
-          filter_upwards [ae_restrict_mem measurableSet_ball.compl] with z hz
-          rw [Set.mem_compl_iff, mem_ball, dist_zero_right, not_lt] at hz
-          have hz0 : 0 < ‖z‖ := by linarith
-          rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos hz0]
-          refine ENNReal.ofReal_le_ofReal ?_
-          have hp : -(d + 2 * σ) ≤ 0 := by linarith
-          have h3 : (2 * ‖z‖) ^ (-(d + 2 * σ)) ≤ (1 + ‖z‖) ^ (-(d + 2 * σ)) :=
-            Real.rpow_le_rpow_of_nonpos (by positivity) (by linarith) hp
-          rw [Real.mul_rpow (by norm_num) hz0.le, Real.rpow_neg (by norm_num)] at h3
-          have h4 : 0 < (2 : ℝ) ^ (d + 2 * σ) := Real.rpow_pos_of_pos two_pos _
-          calc ‖z‖ ^ (-(d + 2 * σ))
-              = 2 ^ (d + 2 * σ) * (((2 : ℝ) ^ (d + 2 * σ))⁻¹ * ‖z‖ ^ (-(d + 2 * σ))) := by
-                field_simp
-            _ ≤ 2 ^ (d + 2 * σ) * (1 + ‖z‖) ^ (-(d + 2 * σ)) := by gcongr
-      _ ≤ ∫⁻ z, ENNReal.ofReal (2 ^ (d + 2 * σ) * (1 + ‖z‖) ^ (-(d + 2 * σ))) :=
-          setLIntegral_le_lintegral _ _
-  calc ∫⁻ z, min 4 (C * ‖z‖ₑ ^ 2) * (‖z‖ₑ ^ (d + 2 * σ))⁻¹
-      ≤ ∫⁻ z, (ball (0 : E) 1).indicator (fun z ↦ C * ‖z‖ₑ ^ (2 - (d + 2 * σ))) z +
-          (ball (0 : E) 1)ᶜ.indicator (fun z ↦ 4 * ‖z‖ₑ ^ (-(d + 2 * σ))) z :=
-        lintegral_mono_ae hbound
-    _ = (∫⁻ z in ball (0 : E) 1, C * ‖z‖ₑ ^ (2 - (d + 2 * σ))) +
-          ∫⁻ z in (ball (0 : E) 1)ᶜ, (4 : ℝ≥0∞) * ‖z‖ₑ ^ (-(d + 2 * σ)) := by
-        rw [lintegral_add_left (hmeas1.indicator measurableSet_ball),
-          lintegral_indicator measurableSet_ball, lintegral_indicator measurableSet_ball.compl]
-    _ < ⊤ := ENNReal.add_lt_top.mpr ⟨h1, h2⟩
-
 /-- **Finiteness**: `fracFourierConst n σ < ∞` for `0 < σ < 1`, via
 `|e^{2πi⟪z, e⟫} - 1|² ≤ min(4, 4π² ‖z‖²)`. -/
 theorem fracFourierConst_lt_top (n : ℕ) {σ : ℝ} (hσ0 : 0 < σ) (hσ1 : σ < 1) :
     fracFourierConst n σ < ⊤ := by
   rcases n with _ | m
   · simp
-  rw [fracFourierConst]
-  have h := lintegral_min_mul_rpow_lt_top (E := EuclideanSpace ℝ (Fin (m + 1))) hσ0 hσ1
-    (C := ENNReal.ofReal (2 * π) ^ 2) (ENNReal.pow_ne_top ENNReal.ofReal_ne_top)
-  rw [finrank_euclideanSpace_fin] at h
-  refine lt_of_le_of_lt (lintegral_mono fun z ↦ ?_) h
-  have hz := enorm_translationDiffSymbol_sq_le z (EuclideanSpace.single 0 1)
-  rw [← ofReal_norm (EuclideanSpace.single _ _), PiLp.norm_single, norm_one, ENNReal.ofReal_one,
-    one_pow, mul_one] at hz
+  refine lt_of_le_of_lt (lintegral_mono fun z ↦ ?_) (lintegral_min_rpow_div_lt_top
+    (E := EuclideanSpace ℝ (Fin (m + 1))) (a := 2 * π) volume hσ0 hσ1 two_pos (by positivity)
+    zero_le_two)
+  rw [finrank_euclideanSpace_fin, mul_comm σ 2, ENNReal.div_eq_inv_mul, mul_comm,
+    ENNReal.rpow_two, ← ofReal_norm (translationDiffSymbol _ _)]
   gcongr
+  refine le_min ?_ (norm_translationDiffSymbol_le_two _ _)
+  simpa using norm_translationDiffSymbol_le_mul z (EuclideanSpace.single 0 1)
 
 /-- `fracFourierConst n σ ≠ ∞` for `0 < σ < 1`. -/
 theorem fracFourierConst_ne_top (n : ℕ) {σ : ℝ} (hσ0 : 0 < σ) (hσ1 : σ < 1) :

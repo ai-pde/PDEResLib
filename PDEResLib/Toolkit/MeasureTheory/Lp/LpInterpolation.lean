@@ -16,9 +16,8 @@ Lebesgue norms (`pde_latex/PDE/Inequalities/ClassicalInequalities.tex`):
   `Inequalities.eLpNorm_le_add_of_le_of_le` — then `‖u‖_{L^r} ≤ ‖u‖_{L^p} + ‖u‖_{L^q}`;
 * `Inequalities.MemLp.interpolate` — `u ∈ Lᵖ ∩ Lᑫ ⇒ u ∈ Lʳ`, with the same bound.
 
-The proof of the `eLpNorm` version writes `|u|^r = |u|^{ar} |u|^{(1−a)r}` and applies Hölder
-(`eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm`) with the conjugate exponents `p/(ar)` and
-`q/((1−a)r)`, then takes `r`-th roots.
+The proof of the `eLpNorm` version writes `|u| = |u|^a |u|^{1−a}` and applies Hölder's inequality
+(`eLpNorm_smul_le_mul_eLpNorm`) with the exponents `p/a` and `q/(1−a)`.
 -/
 
 open MeasureTheory ENNReal
@@ -72,83 +71,30 @@ theorem eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow {f : α → E} (hf : AEStrongly
     {p q r : ℝ≥0∞} (hp : p ≠ 0) (hq : q ≠ 0) {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1)
     (hr : r⁻¹ = ENNReal.ofReal a * p⁻¹ + ENNReal.ofReal (1 - a) * q⁻¹) :
     eLpNorm f r μ ≤ eLpNorm f p μ ^ a * eLpNorm f q μ ^ (1 - a) := by
-  -- endpoint `a = 0`: `r = q`
-  rcases ha0.eq_or_lt with rfl | ha0'
-  · have hrq : r = q := by
-      rw [← inv_inj]; rw [hr]; simp
-    subst hrq; simp
-  -- endpoint `a = 1`: `r = p`
-  rcases ha1.eq_or_lt with rfl | ha1'
-  · have hrp : r = p := by
-      rw [← inv_inj]; rw [hr]; simp
-    subst hrp; simp
-  have h1a : 0 < 1 - a := by linarith
-  have hoa : ENNReal.ofReal a ≠ 0 := by simpa using ha0'
-  have ho1a : ENNReal.ofReal (1 - a) ≠ 0 := by simpa using h1a
-  -- case `r = ∞`: then `p = q = ∞` and the bound is an identity
-  by_cases hrT : r = ⊤
-  · subst hrT
-    rw [inv_top, eq_comm, add_eq_zero, mul_eq_zero, mul_eq_zero] at hr
-    have hpT : p = ⊤ := ENNReal.inv_eq_zero.mp (hr.1.resolve_left hoa)
-    have hqT : q = ⊤ := ENNReal.inv_eq_zero.mp (hr.2.resolve_left ho1a)
-    subst hpT; subst hqT
-    rw [← ENNReal.rpow_add_of_nonneg a (1 - a) ha0'.le h1a.le, add_sub_cancel, ENNReal.rpow_one]
-  -- main case: `0 < a < 1`, `r < ∞`
-  have hr0 : r ≠ 0 := by
-    intro h0; subst h0
-    rw [ENNReal.inv_zero, eq_comm, ENNReal.add_eq_top] at hr
-    rcases hr with h | h
-    · rw [ENNReal.mul_eq_top] at h
-      rcases h with ⟨_, h⟩ | ⟨h, _⟩
-      · exact hp (ENNReal.inv_eq_top.mp h)
-      · exact ENNReal.ofReal_ne_top h
-    · rw [ENNReal.mul_eq_top] at h
-      rcases h with ⟨_, h⟩ | ⟨h, _⟩
-      · exact hq (ENNReal.inv_eq_top.mp h)
-      · exact ENNReal.ofReal_ne_top h
-  set R : ℝ := r.toReal with hRdef
-  have hRpos : 0 < R := ENNReal.toReal_pos hr0 hrT
-  have hoR : ENNReal.ofReal R = r := ENNReal.ofReal_toReal hrT
-  set A : ℝ := a * R with hAdef
-  set B : ℝ := (1 - a) * R with hBdef
-  have hApos : 0 < A := mul_pos ha0' hRpos
-  have hBpos : 0 < B := mul_pos h1a hRpos
-  have hoA0 : ENNReal.ofReal A ≠ 0 := by simpa using hApos
-  have hoB0 : ENNReal.ofReal B ≠ 0 := by simpa using hBpos
-  -- conjugate exponents `p' = p/A`, `q' = q/B`
-  have htriple : (p / ENNReal.ofReal A).HolderTriple (q / ENNReal.ofReal B) 1 := by
-    refine ⟨?_⟩
-    rw [ENNReal.inv_div (Or.inl ENNReal.ofReal_ne_top) (Or.inl hoA0),
-      ENNReal.inv_div (Or.inl ENNReal.ofReal_ne_top) (Or.inl hoB0), inv_one,
-      div_eq_mul_inv, div_eq_mul_inv, hAdef, hBdef, ENNReal.ofReal_mul ha0'.le,
-      ENNReal.ofReal_mul h1a.le, hoR, mul_assoc, mul_assoc, mul_comm r, mul_comm r, ← mul_assoc,
-      ← mul_assoc, ← add_mul, ← hr]
-    exact ENNReal.inv_mul_cancel hr0 hrT
-  -- measurability of the two factors
-  have hmA : AEStronglyMeasurable (fun x ↦ ‖f x‖ ^ A) μ :=
-    (Real.continuous_rpow_const hApos.le).comp_aestronglyMeasurable hf.norm
-  have hmB : AEStronglyMeasurable (fun x ↦ ‖f x‖ ^ B) μ :=
-    (Real.continuous_rpow_const hBpos.le).comp_aestronglyMeasurable hf.norm
-  -- Hölder for the product `|f|^A * |f|^B`
-  have hH := eLpNorm_le_eLpNorm_mul_eLpNorm (μ := μ) (p := p / ENNReal.ofReal A)
-    (q := q / ENNReal.ofReal B) (r := 1) (fun s t : ℝ ↦ s * t) 1 continuous_mul hmA hmB
-    (Filter.Eventually.of_forall fun x ↦ by simp [nnNorm_mul]) (hpqr := htriple)
-  -- rewrite the three norms
-  have hprod : (fun x ↦ ‖f x‖ ^ A * ‖f x‖ ^ B) = fun x ↦ ‖f x‖ ^ R := by
-    funext x
-    rw [← Real.rpow_add_of_nonneg (norm_nonneg _) hApos.le hBpos.le]
-    congr 1; rw [hAdef, hBdef]; ring
-  rw [hprod, eLpNorm_norm_rpow f (by fun_prop) hRpos, eLpNorm_norm_rpow f (by fun_prop) hApos,
-    eLpNorm_norm_rpow f (by fun_prop) hBpos,
-    one_mul, hoR, ENNReal.div_mul_cancel hoA0 ENNReal.ofReal_ne_top,
-    ENNReal.div_mul_cancel hoB0 ENNReal.ofReal_ne_top, ENNReal.coe_one, one_mul] at hH
-  -- take `R`-th roots
-  have hroot := ENNReal.rpow_le_rpow hH (le_of_lt (one_div_pos.mpr hRpos))
-  rw [← ENNReal.rpow_mul, mul_one_div_cancel hRpos.ne', ENNReal.rpow_one,
-    ENNReal.mul_rpow_of_nonneg _ _ (le_of_lt (one_div_pos.mpr hRpos)), ← ENNReal.rpow_mul,
-    ← ENNReal.rpow_mul, hAdef, hBdef, mul_one_div, mul_one_div, mul_div_assoc,
-    div_self hRpos.ne', mul_one, mul_div_assoc, div_self hRpos.ne', mul_one] at hroot
-  exact hroot
+  have _ := And.intro hp hq -- `p, q ≠ 0` is not needed
+  rcases ha0.eq_or_lt with rfl | ha0
+  · obtain rfl : r = q := inv_injective (by simpa using hr)
+    simp
+  rcases ha1.eq_or_lt with rfl | ha1
+  · obtain rfl : r = p := inv_injective (by simpa using hr)
+    simp
+  have h1a : 0 < 1 - a := sub_pos.2 ha1
+  have h0 : ENNReal.ofReal a ≠ 0 := by simpa using ha0
+  have h1 : ENNReal.ofReal (1 - a) ≠ 0 := by simpa using ha1
+  -- Hölder for `‖f‖ = ‖f‖^a ‖f‖^{1 - a}` with the exponents `p / a` and `q / (1 - a)`
+  have : (p / ENNReal.ofReal a).HolderTriple (q / ENNReal.ofReal (1 - a)) r := ⟨by
+    rw [ENNReal.inv_div (.inl ofReal_ne_top) (.inl h0),
+      ENNReal.inv_div (.inl ofReal_ne_top) (.inl h1), hr, div_eq_mul_inv, div_eq_mul_inv]⟩
+  have hH := eLpNorm_smul_le_mul_eLpNorm (p := p / ENNReal.ofReal a)
+    (q := q / ENNReal.ofReal (1 - a)) (r := r) (μ := μ)
+    ((Real.continuous_rpow_const ha0.le).comp_aestronglyMeasurable hf.norm)
+    ((Real.continuous_rpow_const h1a.le).comp_aestronglyMeasurable hf.norm)
+  rw [eLpNorm_norm_rpow f hf ha0, eLpNorm_norm_rpow f hf h1a,
+    ENNReal.div_mul_cancel h0 ofReal_ne_top, ENNReal.div_mul_cancel h1 ofReal_ne_top] at hH
+  refine le_of_eq_of_le ?_ hH
+  rw [← eLpNorm_norm _ hf]
+  congr 1 with x
+  simp [← Real.rpow_add_of_nonneg (norm_nonneg (f x)) ha0.le h1a.le]
 
 /-- **The interpolation parameter.** For `0 < p ≤ r ≤ q` there is `a ∈ [0, 1]` with
 `1/r = a/p + (1 - a)/q`, and `a > 0` if `r < q`. -/

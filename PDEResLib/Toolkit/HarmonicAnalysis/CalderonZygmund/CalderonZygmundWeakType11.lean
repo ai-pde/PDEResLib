@@ -119,17 +119,10 @@ theorem lintegral_compl_enlargedCube_conv_le (hn : 0 < n) {K : EuclideanSpace �
     ∫⁻ x in (enlargedCube Q)ᶜ, ‖conv K (badPart f l Q) x‖ₑ ≤
       CH * ∫⁻ x, ‖badPart f l Q x‖ₑ := by
   have hb : Integrable (badPart f l Q) := integrable_badPart hf Q
-  have hr : (0 : ℝ) < n * 2 ^ Q.j := by
-    have : (0 : ℝ) < n := by exact_mod_cast hn
-    positivity
+  have hr : (0 : ℝ) < n * 2 ^ Q.j := by positivity
   set F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ≥0∞ := fun x y ↦
     ‖K (x - y) - K (x - Q.corner)‖ₑ with hF
-  have hFmeas : Measurable (Function.uncurry F) := by
-    have hc : Continuous fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) ↦
-        K (p.1 - p.2) - K (p.1 - Q.corner) :=
-      (hKc.comp (continuous_fst.sub continuous_snd)).sub
-        (hKc.comp (continuous_fst.sub continuous_const))
-    exact hc.measurable.eNorm
+  have hFmeas : Measurable (Function.uncurry F) := by fun_prop
   have hprod : AEMeasurable (Function.uncurry fun x y ↦ F x y * ‖badPart f l Q y‖ₑ)
       ((volume.restrict (enlargedCube Q)ᶜ).prod (volume.restrict Q.set)) :=
     hFmeas.aemeasurable.mul hb.aestronglyMeasurable.eNorm.restrict.comp_snd

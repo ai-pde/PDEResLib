@@ -138,9 +138,7 @@ theorem hasSymbolBounds_bracket_rpow (m : ℝ) :
     rw [Real.mul_rpow (by positivity) (by positivity), Real.inv_rpow (by positivity),
       ← bracket_sq, ← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hξ.le,
       ← Real.rpow_mul (bracket_pos η).le]
-    have h2 : ((2 : ℕ) : ℝ) * (m / 2) = m := by
-      push_cast
-      ring
+    have h2 : ((2 : ℕ) : ℝ) * (m / 2) = m := by linarith
     rw [h2, mul_inv_cancel_left₀ (bracket_rpow_pos ξ m).ne']
   have hfpos (η : E) : f η ∈ Set.Ioi (0 : ℝ) := by
     simp only [f, smul_eq_mul, Set.mem_Ioi]

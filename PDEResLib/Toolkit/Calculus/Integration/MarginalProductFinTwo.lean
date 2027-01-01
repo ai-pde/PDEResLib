@@ -18,9 +18,8 @@ grid-lines lemma `lintegral_prod_lintegral_pow_le`, where the same function appe
 factor, does not directly apply). The specialisation to Lebesgue measure on `Fin 2 → ℝ` is
 `Background.lintegral_marginal_zero_mul_marginal_one_volume`.
 
-The proof is written with Mathlib's `lmarginal` calculus (`∫⋯∫⁻_s`): peel off the two
-coordinates of `univ = {1} ∪ {0}` and use that a marginal does not depend on the integrated
-variables.
+The proof identifies the product space with `X 0 × X 1`, where the left-hand side is the integral of
+a product of a function of the first and a function of the second variable.
 -/
 
 open MeasureTheory Function
@@ -38,48 +37,21 @@ theorem lintegral_marginal_zero_mul_marginal_one {f g : (∀ i, X i) → ℝ≥0
     (hf : Measurable f) (hg : Measurable g) :
     ∫⁻ x, (∫⁻ s, f (update x 0 s) ∂μ 0) * (∫⁻ t, g (update x 1 t) ∂μ 1) ∂Measure.pi μ
       = (∫⁻ x, f x ∂Measure.pi μ) * (∫⁻ x, g x ∂Measure.pi μ) := by
-  classical
-  rcases isEmpty_or_nonempty (∀ i, X i) with hE | hne
-  · simp only [lintegral_of_isEmpty, zero_mul]
-  obtain ⟨x₀⟩ := hne
-  -- the marginals as `lmarginal`s
-  have hA : ∀ x, ∫⁻ s, f (update x 0 s) ∂μ 0 = (∫⋯∫⁻_{0}, f ∂μ) x := fun x ↦ by
-    rw [lmarginal_singleton]
-  have hB : ∀ x, ∫⁻ t, g (update x 1 t) ∂μ 1 = (∫⋯∫⁻_{1}, g ∂μ) x := fun x ↦ by
-    rw [lmarginal_singleton]
-  have hAm : Measurable (∫⋯∫⁻_{0}, f ∂μ) := hf.lmarginal μ
-  have hBm : Measurable (∫⋯∫⁻_{1}, g ∂μ) := hg.lmarginal μ
-  have hABm : Measurable (fun x ↦ (∫⋯∫⁻_{0}, f ∂μ) x * (∫⋯∫⁻_{1}, g ∂μ) x) := hAm.mul hBm
-  have h10 : (1 : Fin 2) ∉ ({0} : Finset (Fin 2)) := by decide
-  have h01 : (0 : Fin 2) ∉ ({1} : Finset (Fin 2)) := by decide
-  have huniv1 : (Finset.univ : Finset (Fin 2)) = insert 1 {0} := by decide
-  have huniv0 : (Finset.univ : Finset (Fin 2)) = insert 0 {1} := by decide
-  calc ∫⁻ x, (∫⁻ s, f (update x 0 s) ∂μ 0) * (∫⁻ t, g (update x 1 t) ∂μ 1) ∂Measure.pi μ
-      = ∫⁻ x, (∫⋯∫⁻_{0}, f ∂μ) x * (∫⋯∫⁻_{1}, g ∂μ) x ∂Measure.pi μ := by
-        simp only [hA, hB]
-    _ = (∫⋯∫⁻_insert 1 {0}, (fun x ↦ (∫⋯∫⁻_{0}, f ∂μ) x * (∫⋯∫⁻_{1}, g ∂μ) x) ∂μ) x₀ := by
-        rw [lintegral_eq_lmarginal_univ x₀, huniv1]
-    _ = ∫⁻ x₁, ∫⁻ y₀, (∫⋯∫⁻_{0}, f ∂μ) (update (update x₀ 1 x₁) 0 y₀)
-          * (∫⋯∫⁻_{1}, g ∂μ) (update (update x₀ 1 x₁) 0 y₀) ∂μ 0 ∂μ 1 := by
-        rw [lmarginal_insert _ hABm h10, lmarginal_singleton]
-    _ = ∫⁻ x₁, ∫⁻ y₀, (∫⋯∫⁻_{0}, f ∂μ) (update x₀ 1 x₁)
-          * (∫⋯∫⁻_{1}, g ∂μ) (update x₀ 0 y₀) ∂μ 0 ∂μ 1 := by
-        refine lintegral_congr fun x₁ ↦ lintegral_congr fun y₀ ↦ ?_
-        rw [lmarginal_update_of_mem μ (Finset.mem_singleton_self 0),
-          update_comm (show (1 : Fin 2) ≠ 0 by decide),
-          lmarginal_update_of_mem μ (Finset.mem_singleton_self 1)]
-    _ = (∫⁻ x₁, (∫⋯∫⁻_{0}, f ∂μ) (update x₀ 1 x₁) ∂μ 1)
-          * (∫⁻ y₀, (∫⋯∫⁻_{1}, g ∂μ) (update x₀ 0 y₀) ∂μ 0) := by
-        have hBm' : Measurable fun y₀ ↦ (∫⋯∫⁻_{1}, g ∂μ) (update x₀ 0 y₀) :=
-          hBm.comp (measurable_update x₀)
-        have hAm' : Measurable fun x₁ ↦ (∫⋯∫⁻_{0}, f ∂μ) (update x₀ 1 x₁) :=
-          hAm.comp (measurable_update x₀)
-        simp_rw [lintegral_const_mul _ hBm']
-        rw [lintegral_mul_const _ hAm']
-    _ = (∫⁻ x, f x ∂Measure.pi μ) * (∫⁻ x, g x ∂Measure.pi μ) := by
-        congr 1
-        · rw [lintegral_eq_lmarginal_univ x₀, huniv1, lmarginal_insert _ hf h10]
-        · rw [lintegral_eq_lmarginal_univ x₀, huniv0, lmarginal_insert _ hg h01]
+  have he := (measurePreserving_piFinTwo μ).symm
+  have hm : Measurable (MeasurableEquiv.piFinTwo X).symm := MeasurableEquiv.measurable _
+  have h0 (a b s) : update ((MeasurableEquiv.piFinTwo X).symm (a, b)) 0 s =
+      (MeasurableEquiv.piFinTwo X).symm (s, b) := by
+    ext i; fin_cases i <;> rfl
+  have h1 (a b t) : update ((MeasurableEquiv.piFinTwo X).symm (a, b)) 1 t =
+      (MeasurableEquiv.piFinTwo X).symm (a, t) := by
+    ext i; fin_cases i <;> rfl
+  have hf' : Measurable fun z ↦ f ((MeasurableEquiv.piFinTwo X).symm z) := hf.comp hm
+  have hg' : Measurable fun z ↦ g ((MeasurableEquiv.piFinTwo X).symm z) := hg.comp hm
+  simp_rw [← he.lintegral_comp_emb (MeasurableEquiv.measurableEmbedding _)]
+  rw [lintegral_prod _ hg'.aemeasurable, lintegral_prod_symm _ hf'.aemeasurable, mul_comm,
+    ← lintegral_prod_mul hg'.lintegral_prod_right'.aemeasurable
+      hf'.lintegral_prod_left'.aemeasurable]
+  exact lintegral_congr fun z ↦ by simp only [h0 z.1 z.2, h1 z.1 z.2, mul_comm]
 
 /-- `lintegral_marginal_zero_mul_marginal_one` for Lebesgue measure on `Fin 2 → ℝ`. -/
 theorem lintegral_marginal_zero_mul_marginal_one_volume {f g : (Fin 2 → ℝ) → ℝ≥0∞}

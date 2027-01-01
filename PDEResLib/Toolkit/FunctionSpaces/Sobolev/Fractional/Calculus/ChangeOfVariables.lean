@@ -246,8 +246,7 @@ theorem eLpNorm_comp_add_smul (b : E) {t : ℝ} (ht : t ≠ 0) (Ω : Set E) (g :
   refine h₁.trans ?_
   rw [h₂, ENNReal.ofReal_rpow_of_nonneg (by positivity) ENNReal.toReal_nonneg, abs_inv,
     abs_pow, ← Real.rpow_natCast, ← Real.rpow_neg htt.le, ← Real.rpow_mul htt.le, one_div]
-  congr 3
-  ring
+  simp
 
 /-- A linear isometry equivalence of a finite-dimensional normed space preserves every additive
 Haar measure (no inner product is needed: it maps the unit ball onto itself). -/

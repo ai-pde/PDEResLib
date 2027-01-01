@@ -234,6 +234,20 @@ private theorem fderiv_apply_snd_eq_sum (B : E × E → H) (r : E × E) (η : E)
   conv_lhs => rw [h2, map_sum]
   simp only [map_smul]
 
+omit [MeasurableSpace E] [BorelSpace E] [CompleteSpace H] in
+/-- The derivatives `∂_η B(y, tη) η` of `t ↦ B(y, tη)`, for `0 ≤ t ≤ a ≤ 1`, are amplitudes. -/
+private theorem fderiv_smul_snd (hB : IsAmplitude M fun _ : Unit ↦ B) (hM : 0 ≤ M) {a : ℝ}
+    (ha : a ≤ 1) : IsAmplitude (1 + M) fun (s : Set.Icc 0 a) q ↦
+      fderiv ℝ B (q.1, (s : ℝ) • q.2) (0, q.2) := by
+  have h : (fun (s : Set.Icc 0 a) (q : E × E) ↦ fderiv ℝ B (q.1, (s : ℝ) • q.2) (0, q.2))
+      = fun (s : Set.Icc 0 a) q ↦ ∑ i, ⟪stdOrthonormalBasis ℝ E i, q.2⟫
+        • fderiv ℝ B (q.1, (s : ℝ) • q.2) (0, stdOrthonormalBasis ℝ E i) :=
+    funext fun s ↦ funext fun q ↦ fderiv_apply_snd_eq_sum B _ _
+  rw [h]
+  exact HasSymbolBounds.sum fun i _ ↦ IsAmplitude.clm_smul
+    ((hB.fderiv_apply (0, stdOrthonormalBasis ℝ E i)).comp_smul_snd hM ha)
+    ((innerSL ℝ (stdOrthonormalBasis ℝ E i)).comp (ContinuousLinearMap.snd ℝ E E))
+
 /-- The derivative of `t ↦ B(y, tη)` has the oscillatory integral of `(TB)(y, tη)`. -/
 private theorem oscIntegral_fderiv_smul_snd (hB : IsAmplitude M fun _ : Unit ↦ B) (hM : 0 ≤ M)
     {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1) :
@@ -282,16 +296,7 @@ theorem oscIntegral_smul_snd_eq (hB : IsAmplitude M fun _ : Unit ↦ B) (hM : 0 
     (hB.crossDeriv.comp_smul_snd hM ht.2) hTs).1
   refine ⟨h1, ?_⟩
   -- The derivative in `s`, as a family of amplitudes.
-  have hE : IsAmplitude (1 + M) fun (s : Set.Icc 0 t) q ↦
-      fderiv ℝ B (q.1, (s : ℝ) • q.2) (0, q.2) := by
-    have h2 : (fun (s : Set.Icc 0 t) (q : E × E) ↦ fderiv ℝ B (q.1, (s : ℝ) • q.2) (0, q.2))
-        = fun (s : Set.Icc 0 t) q ↦ ∑ i, ⟪stdOrthonormalBasis ℝ E i, q.2⟫
-          • fderiv ℝ B (q.1, (s : ℝ) • q.2) (0, stdOrthonormalBasis ℝ E i) :=
-      funext fun s ↦ funext fun q ↦ fderiv_apply_snd_eq_sum B _ _
-    rw [h2]
-    exact HasSymbolBounds.sum fun i _ ↦ IsAmplitude.clm_smul
-      ((hB.fderiv_apply (0, stdOrthonormalBasis ℝ E i)).comp_smul_snd hM ht.2)
-      ((innerSL ℝ (stdOrthonormalBasis ℝ E i)).comp (ContinuousLinearMap.snd ℝ E E))
+  have hE := hB.fderiv_smul_snd hM ht.2
   have hEs : ContDiff ℝ ∞ fun z : (E × E) × ℝ ↦ fderiv ℝ B (z.1.1, z.2 • z.1.2) (0, z.1.2) :=
     ((hBs.fderiv_right (m := ∞) (by simp)).comp hscale).clm_apply
       (contDiff_const.prodMk (contDiff_snd.comp contDiff_fst))

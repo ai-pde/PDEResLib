@@ -86,9 +86,7 @@ theorem integral_rpow_mul_exp_neg_div {γ c : ℝ} (hγ : γ < 0) (hc : 0 < c) :
   rw [← h, setIntegral_congr_fun measurableSet_Ioi (fun x hx ↦ rpow_mul_exp_neg_div_comp_inv hx)]
   have h2 := integral_rpow_mul_exp_neg_mul (β := -γ) (u := c) (by linarith) hc
   rw [neg_neg] at h2
-  have e : ∀ x : ℝ, x ^ (-γ - 1) * Real.exp (-(x * c)) = x ^ (-γ - 1) * Real.exp (-(x * c)) :=
-    fun _ ↦ rfl
-  exact h2
+  linarith
 
 /-- Integrability of `t^{γ−1} e^{−c/t}` on `(0, ∞)` for `γ < 0`, `c > 0`. -/
 theorem integrableOn_rpow_mul_exp_neg_div {γ c : ℝ} (hγ : γ < 0) (hc : 0 < c) :
@@ -200,8 +198,7 @@ theorem integral_gaussian_mul_fourier {t : ℝ} (ht : 0 < t) (φ : 𝓢(V, ℂ))
   refine integral_congr_ae (Filter.Eventually.of_forall fun ξ ↦ ?_)
   beta_reduce
   rw [fourier_gaussian_innerProductSpace htc ξ, Complex.ofReal_cpow (div_pos Real.pi_pos ht).le]
-  push_cast
-  rfl
+  simp
 
 /-! ### Assembly: `𝓕(|x|^{−α}) = C |ξ|^{α−d}` -/
 
@@ -211,9 +208,6 @@ def rieszConst (d α : ℝ) : ℝ := π ^ (α - d / 2) * Real.Gamma ((d - α) / 
 /-- The Riesz constant is positive for `0 < α < d`. -/
 theorem rieszConst_pos {d α : ℝ} (hα : 0 < α) (hαd : α < d) : 0 < rieszConst d α := by
   unfold rieszConst
-  have h1 := Real.Gamma_pos_of_pos (show 0 < (d - α) / 2 by linarith)
-  have h2 := Real.Gamma_pos_of_pos (show 0 < α / 2 by linarith)
-  have h3 : 0 < π ^ (α - d / 2) := Real.rpow_pos_of_pos Real.pi_pos _
   positivity
 
 section main
@@ -315,9 +309,7 @@ theorem aestronglyMeasurable_f₁ (α : ℝ) (φ : 𝓢(V, ℂ)) :
   refine Measurable.aestronglyMeasurable ?_
   unfold f₁ Function.uncurry
   refine Measurable.mul ?_ ((continuous_fourier_schwartz φ).measurable.comp measurable_snd)
-  refine Complex.measurable_ofReal.comp ?_
-  refine Measurable.mul (f := fun a : ℝ × V ↦ a.1 ^ (α / 2 - 1)) (measurable_fst.pow_const _) ?_
-  exact Real.measurable_exp.comp (measurable_fst.mul (measurable_snd.norm.pow_const 2)).neg
+  fun_prop
 
 omit [Nontrivial V] in
 /-- The integrand `f₂` is almost everywhere strongly measurable in both variables. -/
@@ -326,13 +318,7 @@ theorem aestronglyMeasurable_f₂ (α : ℝ) (φ : 𝓢(V, ℂ)) :
       ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
   refine Measurable.aestronglyMeasurable ?_
   unfold f₂ Function.uncurry
-  refine Measurable.mul ?_ (φ.continuous.measurable.comp measurable_snd)
-  refine Complex.measurable_ofReal.comp ?_
-  refine Measurable.mul (f := fun a : ℝ × V ↦ a.1 ^ (α / 2 - 1)) (measurable_fst.pow_const _) ?_
-  refine Measurable.mul (f := fun a : ℝ × V ↦ (π / a.1) ^ ((Module.finrank ℝ V : ℝ) / 2))
-    ((measurable_const.div measurable_fst).pow_const _) ?_
-  exact Real.measurable_exp.comp
-    ((measurable_const.mul (measurable_snd.norm.pow_const 2)).div measurable_fst).neg
+  fun_prop
 
 omit [Nontrivial V] in
 /-- Subordination: `|x|^{−α} 𝓕φ(x) = Γ(α/2)⁻¹ ∫_0^∞ f₁(t, x) dt` for `x ≠ 0`. -/
@@ -493,10 +479,6 @@ def rieszConstUnnormalized (d α : ℝ) : ℝ :=
 theorem rieszConstUnnormalized_pos {d α : ℝ} (hα : 0 < α) (hαd : α < d) :
     0 < rieszConstUnnormalized d α := by
   unfold rieszConstUnnormalized
-  have h1 := Real.Gamma_pos_of_pos (show 0 < (d - α) / 2 by linarith)
-  have h2 := Real.Gamma_pos_of_pos (show 0 < α / 2 by linarith)
-  have h3 : 0 < π ^ (d / 2) := Real.rpow_pos_of_pos Real.pi_pos _
-  have h4 : 0 < (2 : ℝ) ^ (d - α) := Real.rpow_pos_of_pos two_pos _
   positivity
 
 /-- The relation between the two normalizations of the Riesz constant. -/

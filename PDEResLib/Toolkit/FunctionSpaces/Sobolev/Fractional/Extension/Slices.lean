@@ -154,8 +154,7 @@ theorem enorm_sq_zero_le_two_lintegral_Ioi {g g' : ℝ → F} (hg : ∀ t, HasDe
       ENNReal.ofReal (∫ t in Ioi (0 : ℝ), ‖g t‖ * ‖g' t‖) := by
     rw [ofReal_integral_eq_lintegral_ofReal hψi.integrableOn
       (Filter.Eventually.of_forall fun t ↦ by positivity)]
-    refine lintegral_congr fun t ↦ ?_
-    rw [ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm]
+    simp
   rw [hl, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_ofNat,
     ← ENNReal.ofReal_mul (by norm_num)]
   exact ENNReal.ofReal_le_ofReal (norm_sq_zero_le_two_integral_Ioi hg hg' hgc)
@@ -438,7 +437,6 @@ theorem fourier_fderiv_apply_slice (hu : ContDiff ℝ 1 u) (huc : HasCompactSupp
   have hint : Integrable (fderiv ℝ f) := by
     refine Continuous.integrable_of_hasCompactSupport ?_ (hfc.fderiv (𝕜 := ℝ))
     rw [hfd]
-    have : Continuous (fderiv ℝ u) := hu.continuous_fderiv one_ne_zero
     fun_prop
   have hx : 𝓕 (fun x ↦ fderiv ℝ f x (WithLp.ofLp v).1) ξ =
       2 * Real.pi * I * ⟪(WithLp.ofLp v).1, ξ⟫ * partialFourier u ξ z := by

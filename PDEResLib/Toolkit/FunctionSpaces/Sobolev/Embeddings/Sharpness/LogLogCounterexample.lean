@@ -1,5 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkp
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDerivatives.RemovablePoint
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
+import PDEResLib.Toolkit.MeasureTheory.Lp.EssentiallyUnbounded
 
 /-!
 # The endpoint embedding `W^{1,n} ⊆ L^∞` fails: `log log (1/|x|)`
@@ -12,9 +14,6 @@ exam, January 2011, Problem 2).
 
 ## Main results
 
-* `PDEResLib.hasWeakFDeriv_of_contDiffOn_diff_singleton`: **removable points** for weak
-  differentials. If `f ∈ C¹(Ω \ {x₀})`, `f, Df ∈ L¹_loc(Ω)` and `r⁻¹ ∫_{B(x₀, r)} |f| → 0`, the
-  classical differential is a weak differential on `Ω`.
 * `PDEResLib.integrableOn_inv_mul_neg_log_rpow`: `∫₀^{1/e} dr / (r (log 1/r)^s) < ∞`, `s > 1`.
 * `PDEResLib.memLp_log_neg_log_norm`, `PDEResLib.memLp_fderiv_log_neg_log_norm`: `u, Du ∈ Lⁿ(Ω)`.
 * `PDEResLib.hasWeakFDeriv_log_neg_log_norm`, `PDEResLib.weakFDeriv_log_neg_log_norm_ae_eq`: the
@@ -31,10 +30,8 @@ exam, January 2011, Problem 2).
   (`MeasureTheory/Integrals/RadialIntegrals.lean`) and Mathlib's polar-coordinate criterion
   `integrableOn_fun_norm_addHaar`; no coordinates are used. Off the origin
   `|Du(x)| = 1 / (|x| log(1/|x|))`, from `u = log (-(1/2) log |x|²)`.
-* The origin is removed with the cutoffs `χ = 1 - η(k (x - x₀))`: `χ f → f` and `D(χ f) → Df` in
-  `L¹(K)` for compact `K ⊆ Ω` (`PDEResLib.hasWeakFDeriv_of_tendsto_lintegral`). The error
-  term is bounded by `k ∫_{B(x₀, 3/k)} |f|`, and for `u` the bound `|u| ≤ 2 |x|^{-1/2}` gives
-  `r⁻¹ ∫_{B(0, r)} |u| ≤ C r^{n - 3/2} → 0`.
+* The origin is removable (`PDEResLib.hasWeakFDeriv_of_contDiffOn_of_norm_le_rpow`), since
+  `|u| ≤ 2 |x|^{-1/2}` and `-1/2 > 1 - n`.
 -/
 
 open MeasureTheory Set Filter Topology Metric Module TopologicalSpace Distributions
@@ -43,132 +40,6 @@ open scoped ENNReal NNReal ContDiff
 noncomputable section
 
 namespace PDEResLib
-
-/-! ### Removable points for weak derivatives -/
-
-section Removable
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] [Nontrivial E]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {Ω : Opens E}
-
-/-- **Removable points**: if `f` is `C¹` on `Ω \ {x₀}`, `f` and its classical differential are
-locally integrable on `Ω`, and `r⁻¹ ∫_{B(x₀, r)} |f| → 0` as `r → 0⁺`, then the classical
-differential is a weak differential of `f` on all of `Ω`. -/
-theorem hasWeakFDeriv_of_contDiffOn_diff_singleton {f : E → F} {x₀ : E}
-    (hf : ContDiffOn ℝ 1 f ((Ω : Set E) \ {x₀})) (hfi : LocallyIntegrableOn f Ω μ)
-    (hDfi : LocallyIntegrableOn (fderiv ℝ f) Ω μ)
-    (hlim : Tendsto (fun r : ℝ ↦ ENNReal.ofReal r⁻¹ * ∫⁻ x in ball x₀ r, ‖f x‖ₑ ∂μ) (𝓝[>] 0)
-      (𝓝 0)) :
-    HasWeakFDeriv μ Ω f (fderiv ℝ f) := by
-  refine hasWeakFDeriv_of_tendsto_lintegral hfi hDfi fun K hK hKΩ ↦ ?_
-  -- the cutoffs `χₖ x = 1 - η (aₖ (x - x₀))`
-  set η : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩
-  obtain ⟨M, hM⟩ : ∃ M, ∀ y, ‖fderiv ℝ η y‖ ≤ M := by
-    obtain ⟨M, hM⟩ := ((η.contDiff (n := 1)).continuous_fderiv one_ne_zero).norm
-      |>.bddAbove_range_of_hasCompactSupport (η.hasCompactSupport.fderiv ℝ).norm
-    exact ⟨M, fun y ↦ hM ⟨y, rfl⟩⟩
-  set a : ℕ → ℝ := fun k ↦ (k : ℝ) + 1
-  have ha : ∀ k, 0 < a k := fun k ↦ by positivity
-  have hat : Tendsto a atTop atTop := tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
-  set χ : ℕ → E → ℝ := fun k x ↦ 1 - η (a k • (x - x₀))
-  have hχs : ∀ k, ContDiff ℝ ∞ (χ k) := fun k ↦
-    contDiff_const.sub (η.contDiff.comp (contDiff_const.smul (contDiff_id.sub contDiff_const)))
-  have hχ0 : ∀ k x, ‖x - x₀‖ < 1 / a k → χ k x = 0 := fun k x hx ↦ by
-    have : a k • (x - x₀) ∈ closedBall (0 : E) η.rIn := by
-      rw [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (ha k).le]
-      have := (lt_div_iff₀' (ha k)).1 hx
-      change a k * ‖x - x₀‖ ≤ 1; linarith
-    simp [χ, η.one_of_mem_closedBall this]
-  have hχb : ∀ k x, ‖χ k x - 1‖ₑ ≤ 1 := fun k x ↦ by
-    rw [show χ k x - 1 = -η (a k • (x - x₀)) by simp [χ], eNorm_neg, ← ofReal_norm,
-      Real.norm_of_nonneg η.nonneg]
-    exact ENNReal.ofReal_le_one.2 η.le_one
-  have hDχ : ∀ k x, fderiv ℝ (χ k) x = -(a k • fderiv ℝ η (a k • (x - x₀))) := fun k x ↦ by
-    simp only [χ]
-    rw [fderiv_const_sub, fderiv_comp_sub (f := fun y ↦ η (a k • y)), fderiv_comp_smul]
-  have hDχb : ∀ k x, ‖fderiv ℝ (χ k) x‖ₑ ≤ (ball x₀ (3 / a k)).indicator
-      (fun _ ↦ ENNReal.ofReal (3 * M) * ENNReal.ofReal (3 / a k)⁻¹) x := fun k x ↦ by
-    have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
-    rw [hDχ, eNorm_neg]
-    by_cases hx : x ∈ ball x₀ (3 / a k)
-    · rw [indicator_of_mem hx, ← ENNReal.ofReal_mul (by positivity), ← ofReal_norm, norm_smul,
-        Real.norm_of_nonneg (ha k).le]
-      refine ENNReal.ofReal_le_ofReal ((mul_le_mul_of_nonneg_left (hM _) (ha k).le).trans_eq ?_)
-      field_simp
-    · have : a k • (x - x₀) ∉ tsupport η := by
-        rw [mem_ball, dist_eq_norm, not_lt, div_le_iff₀' (ha k)] at hx
-        rw [η.tsupport_eq, mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (ha k).le,
-          not_le]
-        exact lt_of_lt_of_le (by norm_num [η]) hx
-      rw [fderiv_of_notMem_tsupport ℝ this, smul_zero, ← ofReal_norm, norm_zero,
-        ENNReal.ofReal_zero]
-      exact zero_le
-  have hχ1 : ∀ k x, 2 / a k ≤ ‖x - x₀‖ → χ k x = 1 := fun k x hx ↦ by
-    have : η.rOut ≤ dist (a k • (x - x₀)) 0 := by
-      rw [dist_zero_right, norm_smul, Real.norm_of_nonneg (ha k).le]
-      have := (div_le_iff₀' (ha k)).1 hx
-      change 2 ≤ _; linarith
-    simp [χ, η.zero_of_le_dist this]
-  have hfx : ∀ x ∈ Ω, x ≠ x₀ → ContDiffAt ℝ 1 f x := fun x hx hne ↦
-    hf.contDiffAt ((Ω.isOpen.sdiff isClosed_singleton).mem_nhds ⟨hx, hne⟩)
-  have hg : ∀ k, ContDiffOn ℝ 1 (fun x ↦ χ k x • f x) Ω := fun k x hx ↦ by
-    refine ContDiffAt.contDiffWithinAt ?_
-    rcases eq_or_ne x x₀ with rfl | hne
-    · refine (contDiffAt_const (c := (0 : F))).congr_of_eventuallyEq ?_
-      filter_upwards [ball_mem_nhds x (one_div_pos.2 (ha k))] with y hy
-      rw [hχ0 k y (by rwa [mem_ball, dist_eq_norm] at hy), zero_smul]
-    · exact ((hχs k).of_le (by simp)).contDiffAt.smul (hfx x hx hne)
-  -- `χₖ → 1` off `x₀`
-  have hne : ∀ᵐ x ∂μ.restrict K, x ≠ x₀ :=
-    ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 (measure_singleton x₀))
-  have hχm : ∀ k {φ : E → ℝ≥0∞}, AEMeasurable φ (μ.restrict K) →
-      AEMeasurable (fun x ↦ ‖χ k x - 1‖ₑ * φ x) (μ.restrict K) := fun k _ hφ ↦
-    ((hχs k).continuous.sub continuous_const).eNorm.aemeasurable.mul hφ
-  have hconv : ∀ φ : E → ℝ≥0∞, AEMeasurable φ (μ.restrict K) → ∫⁻ x in K, φ x ∂μ ≠ ⊤ →
-      Tendsto (fun k ↦ ∫⁻ x in K, ‖χ k x - 1‖ₑ * φ x ∂μ) atTop (𝓝 0) := fun φ hφ hφK ↦ by
-    rw [← lintegral_zero (μ := μ.restrict K)]
-    refine tendsto_lintegral_of_dominated_convergence' φ (hχm · hφ)
-      (fun k ↦ ae_of_all _ fun x ↦ mul_le_of_le_one_left zero_le (hχb k x)) hφK ?_
-    filter_upwards [hne] with x hx
-    have hev : ∀ᶠ k in atTop, 2 / a k ≤ ‖x - x₀‖ :=
-      (tendsto_const_nhds.div_atTop hat).eventually
-        (ge_mem_nhds (norm_pos_iff.2 (sub_ne_zero.2 hx)))
-    exact tendsto_const_nhds.congr' (hev.mono fun k hk ↦ by simp [hχ1 k x hk])
-  have hfK := hfi.integrableOn_compact_subset hKΩ hK
-  have hDfK := hDfi.integrableOn_compact_subset hKΩ hK
-  refine ⟨Ω, fun k x ↦ χ k x • f x, fun k ↦ fderiv ℝ fun x ↦ χ k x • f x, hKΩ,
-    Eventually.of_forall fun k ↦ hasWeakFDeriv_of_contDiffOn (hg k), ?_, ?_⟩
-  · refine (hconv _ hfK.1.eNorm hfK.2.ne).congr fun k ↦ lintegral_congr fun x ↦ ?_
-    rw [← eNorm_smul, sub_smul, one_smul]
-  -- the error term with `Dχₖ` is at most `3 M r⁻¹ ∫_{B(x₀, r)} |f|`, `r = 3 / aₖ`
-  have hr : Tendsto (fun k ↦ 3 / a k) atTop (𝓝[>] 0) :=
-    tendsto_nhdsWithin_iff.2 ⟨tendsto_const_nhds.div_atTop hat,
-      Eventually.of_forall fun k ↦ div_pos three_pos (ha k)⟩
-  have hB := (hconv _ hDfK.1.eNorm hDfK.2.ne).add
-    (ENNReal.Tendsto.const_mul (a := ENNReal.ofReal (3 * M)) (hlim.comp hr)
-      (Or.inr ENNReal.ofReal_ne_top))
-  rw [mul_zero, add_zero] at hB
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hB (fun _ ↦ zero_le)
-    fun k ↦ ?_
-  calc _ ≤ ∫⁻ x in K, ‖χ k x - 1‖ₑ * ‖fderiv ℝ f x‖ₑ + (ball x₀ (3 / a k)).indicator
-        (fun x ↦ ENNReal.ofReal (3 * M) * ENNReal.ofReal (3 / a k)⁻¹ * ‖f x‖ₑ) x ∂μ := by
-        refine lintegral_mono_ae ?_
-        filter_upwards [hne, ae_restrict_mem hK.measurableSet] with x hx hxK
-        rw [fderiv_fun_smul ((hχs k).differentiable (by simp) x)
-          ((hfx x (hKΩ hxK) hx).differentiableAt one_ne_zero), add_sub_right_comm,
-          indicator_mul_left _ (fun _ ↦ _) fun x ↦ ‖f x‖ₑ]
-        refine le_trans (eNorm_add_le (E := E →L[ℝ] F) _ _) (add_le_add ?_ ?_)
-        · rw [← eNorm_smul, sub_smul (χ k x), one_smul]
-        · rw [← ofReal_norm, ContinuousLinearMap.norm_smulRight_apply,
-            ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm]
-          exact mul_le_mul_left (hDχb k x) _
-    _ ≤ _ := by
-        rw [lintegral_add_left' (hχm k hDfK.1.eNorm)]
-        refine add_le_add le_rfl ((setLIntegral_le_lintegral _ _).trans_eq ?_)
-        simp only [Function.comp_apply]
-        rw [lintegral_indicator measurableSet_ball, lintegral_const_mul' _ _ (by finiteness),
-          mul_assoc]
 
 /-! ### Radial calculus -/
 
@@ -216,8 +87,6 @@ theorem integrableOn_inv_mul_neg_log_rpow {n : ℝ} (hn : 1 < n) :
       (Real.rpow_nonneg (hneg y ⟨hy.1, hy.2.le⟩).le _)
   exact (intervalIntegral.integrableOn_deriv_of_nonneg hcont hderiv hnonneg).mono_set
     Ioo_subset_Ioc_self
-
-end Removable
 
 /-! ### The function `log log (1/|x|)` -/
 
@@ -355,60 +224,17 @@ origin is a removable point. -/
 theorem hasWeakFDeriv_log_neg_log_norm (hn : 2 ≤ finrank ℝ E) :
     HasWeakFDeriv μ ⟨ball 0 (Real.exp (-1)), isOpen_ball⟩
       (fun x : E ↦ Real.log (-Real.log ‖x‖)) (fderiv ℝ fun x : E ↦ Real.log (-Real.log ‖x‖)) := by
-  set R := Real.exp (-1)
-  set n : ℝ := (finrank ℝ E : ℝ)
-  have hn2 : 2 ≤ n := by simp only [n]; exact_mod_cast hn
-  have hR : 0 < R := Real.exp_pos _
-  have : IsFiniteMeasure (μ.restrict (ball (0 : E) R)) :=
+  have hn2 : (2 : ℝ) ≤ finrank ℝ E := Nat.ofNat_le_cast.2 hn
+  have : IsFiniteMeasure (μ.restrict (ball (0 : E) (Real.exp (-1)))) :=
     isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
   have hp1 : (1 : ℝ≥0∞) ≤ finrank ℝ E := by exact_mod_cast (by omega : 1 ≤ finrank ℝ E)
-  refine hasWeakFDeriv_of_contDiffOn_diff_singleton (x₀ := 0) ?_
+  refine hasWeakFDeriv_of_contDiffOn_of_norm_le_rpow (fun x hx ↦ ?_)
     (IntegrableOn.locallyIntegrableOn (memLp_log_neg_log_norm.integrable hp1))
-    (IntegrableOn.locallyIntegrableOn ((memLp_fderiv_log_neg_log_norm hn).integrable hp1)) ?_
-  · intro x hx
-    have hx0 : x ≠ 0 := hx.2
-    have hxR : ‖x‖ < R := mem_ball_zero_iff.1 hx.1
-    have hL := one_lt_neg_log_norm hx0 hxR
-    exact ((((contDiffAt_norm ℝ hx0).log (norm_ne_zero_iff.2 hx0)).neg).log
-      (by linarith)).contDiffWithinAt
-  -- `r⁻¹ ∫_{B(0, r)} |u| → 0`
-  set C : ℝ := 2 * (n * μ.real (ball (0 : E) 1) / (n - 1 / 2))
-  have hC : 0 ≤ C := by
-    have : 0 < n - 1 / 2 := by linarith
-    positivity
-  have hbound : ∀ r, 0 < r → r ≤ R →
-      ENNReal.ofReal r⁻¹ * ∫⁻ x in ball 0 r, ‖Real.log (-Real.log ‖x‖)‖ₑ ∂μ ≤
-        ENNReal.ofReal (C * r ^ (n - 3 / 2)) := by
-    intro r hr hrR
-    have hne : ∀ᵐ x ∂μ, x ≠ (0 : E) := measure_eq_zero_iff_ae_notMem.1 (measure_singleton 0)
-    have h1 : ∫⁻ x in ball 0 r, ‖Real.log (-Real.log ‖x‖)‖ₑ ∂μ ≤
-        ∫⁻ x in ball 0 r, ENNReal.ofReal 2 * ‖x‖ₑ ^ (-(1 / 2 : ℝ)) ∂μ := by
-      refine lintegral_mono_ae ?_
-      filter_upwards [ae_restrict_mem measurableSet_ball, ae_restrict_of_ae hne] with x hx hx0
-      rw [mem_ball_zero_iff] at hx
-      rw [← ofReal_norm, ← ofReal_norm x, ENNReal.ofReal_rpow_of_pos (norm_pos_iff.2 hx0),
-        ← ENNReal.ofReal_mul zero_le_two, Real.norm_eq_abs]
-      exact ENNReal.ofReal_le_ofReal (abs_log_neg_log_norm_le hx0 (hx.trans_le hrR))
-    rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_ball_norm_rpow μ (by linarith) hr,
-      ← ofReal_measureReal measure_ball_lt_top.ne] at h1
-    refine (mul_le_mul_of_nonneg_left h1 zero_le).trans (le_of_eq ?_)
-    rw [← ENNReal.ofReal_mul' measureReal_nonneg, ← ENNReal.ofReal_mul zero_le_two,
-      ← ENNReal.ofReal_mul (by positivity), ← sub_eq_add_neg]
-    congr 1
-    have : r ^ (n - 1 / 2) = r * r ^ (n - 3 / 2) := by
-      rw [show n - 1 / 2 = 1 + (n - 3 / 2) by ring, Real.rpow_add hr, Real.rpow_one]
-    simp only [C, n] at this ⊢
-    rw [this]
-    field_simp
-  have hlim : Tendsto (fun r : ℝ ↦ ENNReal.ofReal (C * r ^ (n - 3 / 2))) (𝓝[>] 0) (𝓝 0) := by
-    have h := ((Real.continuousAt_rpow_const 0 (n - 3 / 2) (Or.inr (by linarith))).tendsto
-      ).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
-    rw [Real.zero_rpow (by linarith)] at h
-    simpa using ENNReal.tendsto_ofReal (h.const_mul C)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (Eventually.of_forall fun _ ↦ zero_le) ?_
-  filter_upwards [Ioo_mem_nhdsGT hR] with r hr
-  exact hbound r hr.1 hr.2.le
+    (IntegrableOn.locallyIntegrableOn ((memLp_fderiv_log_neg_log_norm hn).integrable hp1))
+    (by linarith) (Real.exp_pos (-1)) fun x ↦ abs_log_neg_log_norm_le
+  have hL := one_lt_neg_log_norm hx.2 (mem_ball_zero_iff.1 hx.1)
+  exact ((((contDiffAt_norm ℝ hx.2).log (norm_ne_zero_iff.2 hx.2)).neg).log
+    (by linarith)).contDiffWithinAt
 
 /-- **`log log (1/|x|) ∈ W^{1,n}(B(0, e⁻¹))`** for `n = dim E ≥ 2`. -/
 theorem memWkp_log_neg_log_norm (hn : 2 ≤ finrank ℝ E) :
@@ -422,55 +248,10 @@ omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] [μ.IsAddHaarMeasure] i
 theorem eLpNorm_log_neg_log_norm_top [μ.IsOpenPosMeasure] [NormedSpace ℝ E] :
     eLpNorm (fun x : E ↦ Real.log (-Real.log ‖x‖)) ⊤ (μ.restrict (ball 0 (Real.exp (-1)))) =
       ⊤ := by
-  set R := Real.exp (-1)
-  by_contra h
-  set C := (eLpNorm (fun x : E ↦ Real.log (-Real.log ‖x‖)) ⊤ (μ.restrict (ball 0 R))).toReal
-  have hC0 : 0 ≤ C := ENNReal.toReal_nonneg
-  have hae : ∀ᵐ x ∂μ.restrict (ball 0 R), ‖Real.log (-Real.log ‖x‖)‖ ≤ C := by
-    filter_upwards [ae_le_eLpNormEssSup (f := fun x : E ↦ Real.log (-Real.log ‖x‖))
-      (μ := μ.restrict (ball 0 R))] with x hx
-    have hm : AEStronglyMeasurable (fun x : E ↦ Real.log (-Real.log ‖x‖))
-        (μ.restrict (ball 0 R)) :=
-      (Real.measurable_log.comp (Real.measurable_log.comp measurable_norm).neg).aestronglyMeasurable
-    rw [← eLpNorm_exponent_top hm] at hx
-    have := ENNReal.toReal_mono h hx
-    rwa [toReal_eNorm] at this
-  -- the punctured ball where `u > C`
-  set t := Real.exp (-Real.exp (C + 1))
-  have ht : 0 < t := Real.exp_pos _
-  have htR : t < R := by
-    refine Real.exp_lt_exp.2 (neg_lt_neg ?_)
-    have := Real.add_one_le_exp (C + 1)
-    linarith
-  set S := ball (0 : E) t \ {0}
-  have hSo : IsOpen S := isOpen_ball.sdiff isClosed_singleton
-  obtain ⟨y, hy⟩ := exists_ne (0 : E)
-  have hSn : S.Nonempty := by
-    refine ⟨(t / 2 / ‖y‖) • y, ?_, ?_⟩
-    · rw [mem_ball_zero_iff, norm_smul, Real.norm_of_nonneg (by positivity),
-        div_mul_cancel₀ _ (norm_ne_zero_iff.2 hy)]
-      linarith
-    · simp [hy, ht.ne']
-  have hpos : 0 < μ S := hSo.measure_pos μ hSn
-  have hbig : ∀ x ∈ S, C < ‖Real.log (-Real.log ‖x‖)‖ := fun x hx ↦ by
-    have hx0 : x ≠ 0 := hx.2
-    have hxt : ‖x‖ < t := mem_ball_zero_iff.1 hx.1
-    have h1 : Real.exp (C + 1) < -Real.log ‖x‖ := by
-      have := Real.log_lt_log (norm_pos_iff.2 hx0) hxt
-      rw [Real.log_exp] at this; linarith
-    have h2 : C + 1 < Real.log (-Real.log ‖x‖) := by
-      rw [← Real.log_exp (C + 1)]; exact Real.log_lt_log (Real.exp_pos _) h1
-    rw [Real.norm_eq_abs]
-    exact (by linarith : C < C + 1).trans (h2.trans_le (le_abs_self _))
-  have h0 : μ.restrict (ball 0 R) {x | C < ‖Real.log (-Real.log ‖x‖)‖} = 0 := by
-    rw [ae_iff] at hae; simpa [not_le] using hae
-  have hsub : S ⊆ ball 0 R ∩ {x | C < ‖Real.log (-Real.log ‖x‖)‖} := fun x hx ↦
-    ⟨ball_subset_ball htR.le hx.1, hbig x hx⟩
-  have : μ S = 0 := by
-    refine measure_mono_null hsub ?_
-    rw [Measure.restrict_apply' measurableSet_ball, inter_comm] at h0
-    exact h0
-  exact hpos.ne' this
+  have := Module.punctured_nhds_neBot ℝ E 0
+  exact eLpNorm_top_eq_top_of_tendsto_norm_atTop (ball_mem_nhds 0 (Real.exp_pos _))
+    (tendsto_norm_atTop_atTop.comp (Real.tendsto_log_atTop.comp (tendsto_neg_atBot_atTop.comp
+      (Real.tendsto_log_nhdsGT_zero.comp tendsto_norm_nhdsNE_zero))))
 
 /-- The weak differential of `log log (1/|x|)` on `B(0, e⁻¹)` is its classical differential off
 the origin, a.e. (`dim E ≥ 2`). -/

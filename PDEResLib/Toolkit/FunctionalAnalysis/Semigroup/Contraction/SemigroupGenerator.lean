@@ -197,10 +197,7 @@ noncomputable def integralOp (hS : IsContractionSemigroup S) {t : ℝ} (ht : 0 �
         rw [← intervalIntegral.integral_add (hS.intervalIntegrable ht w)
           (hS.intervalIntegrable ht w')]
         exact integral_congr fun s _ ↦ (S s).map_add w w'
-      map_smul' := fun c w ↦ by
-        change (∫ s in (0:ℝ)..t, S s (c • w)) = c • ∫ s in (0:ℝ)..t, S s w
-        rw [← intervalIntegral.integral_smul]
-        exact integral_congr fun s _ ↦ (S s).map_smul c w }
+      map_smul' := fun c w ↦ by simp}
     t (fun w ↦ by
       have := norm_integral_le_of_norm_le_const (a := 0) (b := t) (C := ‖w‖)
         (f := fun s ↦ S s w) (fun s hs ↦ by

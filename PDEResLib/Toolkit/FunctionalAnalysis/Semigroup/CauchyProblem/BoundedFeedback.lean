@@ -203,8 +203,7 @@ theorem exp_mul_norm_projected_duhamel_le
             Real.exp (lam * r) * Real.exp (-d * (t - r)) := by
           rw [← Real.exp_add, ← Real.exp_add]
           congr 1
-          dsimp [d]
-          ring
+          linarith
         calc
           _ = 2 * ‖A‖ * (Real.exp (lam * t) * Real.exp (-rate * (t - r))) * ‖f r‖ := by ring
           _ = _ := by rw [hex]; ring

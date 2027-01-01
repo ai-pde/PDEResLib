@@ -109,12 +109,10 @@ theorem ball_subset_subdiff_contact {s K : Set E} (hK : IsCompact K) (hKs : K �
       rw [inner_sub_right] at h1; linarith
   -- `g` is bounded below on `s`
   have hgb : BddBelow (g '' s) := by
-    obtain ⟨b, hb⟩ := hK.bddBelow_image hg
-    refine ⟨min b 0, ?_⟩
-    rintro _ ⟨y, hy, rfl⟩
-    by_cases hyK : y ∈ K
-    · exact (min_le_left _ _).trans (hb ⟨y, hyK, rfl⟩)
-    · exact (min_le_right _ _).trans (hg0 y ⟨hy, hyK⟩)
+    refine ⟨⟪ξ, x₁⟫ - M + m, Set.forall_mem_image.2 fun y hy ↦ ?_⟩
+    have h1 := (abs_lt.1 (hinner y hy)).1
+    rw [inner_sub_right] at h1
+    linarith [hmin y hy]
   have hℓ : ∀ y ∈ s, innerSL ℝ ξ y + m ≤ g y := fun y hy ↦ by
     simpa [innerSL_apply_apply] using hmin y hy
   have hΓz : convexEnvelope s g z = g z := le_antisymm (convexEnvelope_le hgb (hKs hzK))

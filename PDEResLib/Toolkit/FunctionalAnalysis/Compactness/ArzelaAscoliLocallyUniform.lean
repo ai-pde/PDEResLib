@@ -96,23 +96,12 @@ theorem exists_subseq_tendstoLocallyUniformlyOn {X : Type*} [MetricSpace X]
   -- extract a convergent subsequence
   obtain ⟨g, -, φ, hφ, hlim⟩ :=
     hcompact.tendsto_subseq fun n ↦ subset_closure (mem_range_self (f := F) n)
-  have hlimK := ContinuousMap.tendsto_iff_forall_isCompact_tendstoUniformlyOn.mp hlim
   -- the limit as a function on `X`
-  let v : X → ℝ := fun x ↦ if hx : x ∈ Ω then g ⟨x, hx⟩ else 0
+  let v : X → ℝ := Function.extend Subtype.val g 0
+  have hv : v ∘ Subtype.val = g := Function.extend_comp Subtype.val_injective _ _
   have hloc : TendstoLocallyUniformlyOn (fun k ↦ u (φ k)) v atTop Ω := by
-    rw [tendstoLocallyUniformlyOn_iff_forall_isCompact hΩ]
-    intro K hKΩ hK
-    have hK' : IsCompact (((↑) : Ω → X) ⁻¹' K) := by
-      rw [Subtype.isCompact_iff, Subtype.image_preimage_coe, inter_eq_right.mpr hKΩ]
-      exact hK
-    have h := hlimK _ hK'
-    rw [Metric.tendstoUniformlyOn_iff] at h ⊢
-    intro ε hε
-    filter_upwards [h ε hε] with k hk
-    intro x hx
-    have := hk ⟨x, hKΩ hx⟩ hx
-    simp only [v, dite_eq_left (hKΩ hx)]
-    exact this
+    rw [tendstoLocallyUniformlyOn_iff_tendstoLocallyUniformly_comp_coe, hv]
+    exact ContinuousMap.tendsto_iff_tendstoLocallyUniformly.1 hlim
   refine ⟨φ, hφ, v, hloc, ?_⟩
   exact hloc.continuousOn (Eventually.of_forall fun k ↦ hcont (φ k)).frequently
 

@@ -407,18 +407,13 @@ theorem isClosed_inclusion_image_realSubmodule_closedBall (h : t ≤ s) (R : ℝ
     IsClosed (inclusion (EuclideanSpace ℂ ι) h ''
       ((realSubmodule E s ι : Set (BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2)) ∩
         Metric.closedBall 0 R)) := by
-  have e : inclusion (EuclideanSpace ℂ ι) h ''
-      ((realSubmodule E s ι : Set (BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2)) ∩
-        Metric.closedBall 0 R) =
-      inclusion (EuclideanSpace ℂ ι) h '' Metric.closedBall 0 R ∩ realSubmodule E t ι := by
-    ext x
-    constructor
-    · rintro ⟨y, ⟨hy, hyR⟩, rfl⟩
-      exact ⟨⟨y, hyR, rfl⟩, IsRealVector.inclusion h hy⟩
-    · rintro ⟨⟨y, hyR, rfl⟩, hx⟩
-      exact ⟨y, ⟨(isRealVector_inclusion_iff h).1 hx, hyR⟩, rfl⟩
-  rw [e]
-  exact (isClosed_inclusion_image_closedBall h R).inter isClosed_realSubmodule
+  refine IsSeqClosed.isClosed fun x p hx hp ↦ ?_
+  choose y hy hyx using hx
+  obtain ⟨z, hz, hzR, hzs⟩ := exists_mem_lift_of_tendsto_of_norm_le
+    ((inclusion (E := E) (EuclideanSpace ℂ ι) h).restrictScalars ℝ)
+    (fun n ↦ mem_closedBall_zero_iff.1 (hy n).2) isClosed_realSubmodule
+    (realSubmodule E s ι).convex (fun n ↦ (hy n).1) (hp.congr fun n ↦ (hyx n).symm)
+  exact ⟨z, ⟨hzs, mem_closedBall_zero_iff.2 hzR⟩, hz⟩
 
 /-- A real `z ∈ H^{s−1}` with `Re ⟨z, w⟩ = 0` for every real `w ∈ H^{s+1}` vanishes. -/
 theorem eq_zero_of_re_pair_of_isRealVector
@@ -427,88 +422,62 @@ theorem eq_zero_of_re_pair_of_isRealVector
       (pair z w).re = 0) : z = 0 :=
   eq_zero_of_re_pair (P := IsRealVector) (hz.bessel.inclusion _) h
 
+/-- Indicators of pairwise disjoint sets of positive finite measure, times a fixed vector `e ≠ 0`,
+are linearly independent in `L²(μ; G)`. -/
+theorem _root_.PDEResLib.linearIndependent_indicatorConstLp {α κ G : Type*} [MeasurableSpace α]
+    {μ : Measure α} [NormedAddCommGroup G] [InnerProductSpace ℝ G] {A : κ → Set α}
+    (hA : ∀ n, MeasurableSet (A n)) (hfin : ∀ n, μ (A n) ≠ ⊤) (hpos : ∀ n, μ (A n) ≠ 0)
+    (hd : Pairwise (Function.onFun Disjoint A)) {e : G} (he : e ≠ 0) :
+    LinearIndependent ℝ fun n ↦ indicatorConstLp 2 (hA n) (hfin n) e := by
+  refine linearIndependent_of_ne_zero_of_inner_eq_zero (fun n h ↦ ?_) fun m n hmn ↦ ?_
+  · have := congrArg norm h
+    simp [norm_indicatorConstLp, he, measureReal_def, ENNReal.toReal_eq_zero_iff, hpos n,
+      hfin n] at this
+  · beta_reduce
+    rw [L2.inner_indicatorConstLp_eq_setIntegral_inner]
+    refine setIntegral_eq_zero_of_ae_eq_zero ?_
+    filter_upwards [indicatorConstLp_coeFn (p := 2) (hs := hA n) (hμs := hfin n) (c := e)]
+      with y h hy
+    rw [h, Set.indicator_of_notMem (Set.disjoint_left.1 (hd hmn) hy), inner_zero_right]
+
 /-- The real subspace is infinite-dimensional (`E ≠ 0`, `ι ≠ ∅`). -/
 theorem not_finiteDimensional_realSubmodule [Nontrivial E] [Nonempty ι] :
     ¬ FiniteDimensional ℝ (realSubmodule E s ι) := by
   classical
   -- the annuli `n < ‖ξ‖ < n + 1`
-  let A : ℕ → Set E := fun n ↦ Metric.ball 0 ((n : ℝ) + 1) \ Metric.closedBall 0 n
-  have hmeas : ∀ n, MeasurableSet (A n) := fun n ↦
-    measurableSet_ball.diff measurableSet_closedBall
+  let A : ℕ → Set E := fun n ↦ norm ⁻¹' Set.Ioo (n : ℝ) (n + 1)
+  have hAo : ∀ n, IsOpen (A n) := fun n ↦ isOpen_Ioo.preimage continuous_norm
   have hfin : ∀ n, hsMeasure E s (A n) ≠ ⊤ := fun n ↦
-    (Metric.isBounded_ball.subset Set.sdiff_subset).measure_lt_top.ne
+    ((Metric.isBounded_ball (x := (0 : E)) (r := n + 1)).subset fun ξ (hξ : ξ ∈ A n) ↦
+      mem_ball_zero_iff.2 hξ.2).measure_lt_top.ne
   have hpos : ∀ n, hsMeasure E s (A n) ≠ 0 := fun n ↦ by
     obtain ⟨ξ, hξ⟩ := exists_norm_eq E (by positivity : (0 : ℝ) ≤ n + 1 / 2)
-    refine (Metric.isOpen_ball.sdiff Metric.isClosed_closedBall).measure_ne_zero _ ⟨ξ, ?_⟩
-    simp only [Set.mem_sdiff, Metric.mem_ball, Metric.mem_closedBall, dist_zero_right, hξ,
-      not_le]
-    constructor <;> linarith
-  have hmemA : ∀ n ξ, -ξ ∈ A n ↔ ξ ∈ A n := fun n ξ ↦ by simp [A]
-  have hdisj : ∀ n k, n ≠ k → ∀ ξ, ξ ∈ A n → ξ ∉ A k := by
-    intro n k hnk ξ hn hk
-    simp only [A, Set.mem_sdiff, Metric.mem_ball, Metric.mem_closedBall, dist_zero_right,
-      not_le] at hn hk
-    rcases lt_or_gt_of_ne hnk with h | h
-    · have : (n : ℝ) + 1 ≤ k := by exact_mod_cast h
-      linarith
-    · have : (k : ℝ) + 1 ≤ n := by exact_mod_cast h
-      linarith
-  -- scalar elements with Fourier transform the indicators: real, nonzero, mutually orthogonal
-  let Y : ℕ → Lp ℂ 2 (hsMeasure E s) := fun n ↦ indicatorConstLp 2 (hmeas n) (hfin n) (1 : ℂ)
+    exact (hAo n).measure_ne_zero _ ⟨ξ, by rw [hξ]; linarith, by rw [hξ]; linarith⟩
+  have hd : Pairwise (Function.onFun Disjoint A) := fun m n hmn ↦ Disjoint.preimage _ <| by
+    simpa using Set.pairwise_disjoint_Ioo_intCast ℝ (Nat.cast_injective.ne hmn : (m : ℤ) ≠ n)
+  -- real scalar elements `X n` with Fourier transform the indicators
+  let Y : ℕ → Lp ℂ 2 (hsMeasure E s) := fun n ↦
+    indicatorConstLp 2 (hAo n).measurableSet (hfin n) (1 : ℂ)
   let X : ℕ → BesselPotentialSpace E ℂ s 2 := fun n ↦ (fourierRepₗᵢ E ℂ s).symm (Y n)
-  have hXc : ∀ n, (fourierRep (X n) : E → ℂ) =ᵐ[volume] (A n).indicator fun _ ↦ (1 : ℂ) :=
-    fun n ↦ by
-      simp only [X, fourierRep_fourierRepₗᵢ_symm]
-      exact (ae_hsMeasure_iff s).1 indicatorConstLp_coeFn
-  have hXr : ∀ n, IsReal (X n) := fun n ↦ IsReal.of_fourierRep_ae_eq (hXc n)
-    (ae_of_all _ fun ξ ↦ by
-      by_cases hξ : ξ ∈ A n
-      · rw [Set.indicator_of_mem hξ, Set.indicator_of_mem ((hmemA n ξ).2 hξ), map_one]
-      · rw [Set.indicator_of_notMem hξ, Set.indicator_of_notMem (fun h ↦ hξ ((hmemA n ξ).1 h)),
-          map_zero])
-  have hX0 : ∀ n, X n ≠ 0 := fun n ↦ by
-    rw [← norm_pos_iff, ← norm_fourierRep]
-    simp only [X, fourierRep_fourierRepₗᵢ_symm, Y]
-    rw [norm_indicatorConstLp two_ne_zero ENNReal.ofNat_ne_top, norm_one, one_mul]
-    exact Real.rpow_pos_of_pos (ENNReal.toReal_pos (hpos n) (hfin n)) _
-  have hXo : ∀ n k, n ≠ k → ⟪X n, X k⟫_ℂ = 0 := fun n k hnk ↦ by
-    rw [← inner_fourierRep, L2.inner_def]
-    refine (integral_congr_ae ((ae_hsMeasure_iff s).2 ?_)).trans (integral_zero _ _)
-    filter_upwards [hXc n, hXc k] with ξ h1 h2
-    rw [h1, h2]
-    by_cases hξ : ξ ∈ A n
-    · rw [Set.indicator_of_notMem (hdisj n k hnk ξ hξ), inner_zero_right]
-    · rw [Set.indicator_of_notMem hξ, inner_zero_left]
+  have hXr : ∀ n, IsReal (X n) := fun n ↦ by
+    refine IsReal.of_fourierRep_ae_eq (f := (A n).indicator fun _ ↦ (1 : ℂ)) ?_
+      (ae_of_all _ fun ξ ↦ by by_cases hξ : ξ ∈ A n <;> simp_all [A, Set.indicator])
+    simp only [X, fourierRep_fourierRepₗᵢ_symm]
+    exact (ae_hsMeasure_iff s).1 indicatorConstLp_coeFn
   -- the fields `(Xₙ, 0, …, 0)`
   obtain ⟨a⟩ := ‹Nonempty ι›
-  let v : ℕ → BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2 :=
-    fun n ↦ ofComponents (Pi.single a (X n))
-  have hvc : ∀ n i, component i (v n) = if i = a then X n else 0 := fun n i ↦ by
-    simp only [v, component_ofComponents, Pi.single_apply]
-  have hv : ∀ n, v n ∈ realSubmodule E s ι := fun n i ↦ by
-    rw [hvc]
+  let w : ℕ → realSubmodule E s ι := fun n ↦ ⟨ofComponents (Pi.single a (X n)), fun i ↦ by
+    rw [component_ofComponents, Pi.single_apply]
     split_ifs
-    exacts [hXr n, isReal_zero]
-  have hvo : ∀ n k, n ≠ k → ⟪v n, v k⟫_ℂ = 0 := fun n k hnk ↦ by
-    rw [inner_eq_sum, Finset.sum_eq_single a]
-    · rw [hvc, hvc, ite_eq_left rfl, ite_eq_left rfl]
-      exact hXo n k hnk
-    · intro i _ hi
-      rw [hvc, ite_eq_right hi, inner_zero_left]
-    · intro h
-      exact absurd (Finset.mem_univ a) h
-  let w : ℕ → realSubmodule E s ι := fun n ↦ ⟨v n, hv n⟩
-  have hli : LinearIndependent ℝ w := by
-    refine linearIndependent_of_ne_zero_of_inner_eq_zero (fun n hw ↦ hX0 n ?_)
-      fun n k hnk ↦ ?_
-    · have := congrArg (fun u : realSubmodule E s ι ↦
-        component a (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2)) hw
-      simpa [w, hvc] using this
-    · change ⟪v n, v k⟫_ℝ = 0
-      rw [real_inner_eq_re_inner, hvo n k hnk, Complex.zero_re]
-  intro hfd
-  have := hli.finite
-  exact not_finite ℕ
+    exacts [hXr n, isReal_zero]⟩
+  let T : realSubmodule E s ι →ₗ[ℝ] Lp ℂ 2 (hsMeasure E s) :=
+    (((fourierRepₗᵢ E ℂ s).toLinearEquiv.toLinearMap ∘ₗ
+      (component (E := E) (s := s) a).toLinearMap).restrictScalars ℝ) ∘ₗ
+      (realSubmodule E s ι).subtype
+  have hT : T ∘ w = Y := funext fun n ↦ by simp [T, w, X]
+  have hli : LinearIndependent ℝ w := .of_comp T <| hT ▸
+    linearIndependent_indicatorConstLp (fun n ↦ (hAo n).measurableSet) hfin hpos hd one_ne_zero
+  exact fun _ ↦ not_finite_iff_infinite.2 inferInstance hli.finite
 
 end Vector
 

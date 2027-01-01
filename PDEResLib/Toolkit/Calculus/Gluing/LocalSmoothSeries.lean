@@ -12,6 +12,7 @@ rule, `norm_iteratedFDeriv_smul_le`), and `contDiff_tsum` applies to `Σᵢ χ f
 `Σᵢ fᵢ` near the point. Main statements (domain finite-dimensional, so that bumps have compact
 support):
 
+* `LocSummableDerivs.of_eventually_le`: for sequences, bounds for almost all terms suffice;
 * `contDiff_tsum_of_loc`: `Σᵢ fᵢ` is `C^∞`;
 * `iteratedFDeriv_tsum_of_loc`: `Dᵏ Σᵢ fᵢ = Σᵢ Dᵏ fᵢ` (and `summable_iteratedFDeriv_of_loc`);
 * `norm_iteratedFDeriv_tsum_le_of_loc`: `‖Dᵏ Σᵢ fᵢ(x)‖ ≤ Σᵢ uᵢ` on a set where `‖Dᵏ fᵢ‖ ≤ uᵢ`;
@@ -46,6 +47,23 @@ theorem LocSummableDerivs.of_global {f : α → E → F} (h : ∀ k : ℕ, ∃ u
   ⟨1, one_pos, fun k ↦ by
     obtain ⟨u, hu, hb⟩ := h k
     exact ⟨u, hu, fun i x _ ↦ hb i x⟩⟩
+
+omit [CompleteSpace F] in
+/-- For a sequence of smooth functions it suffices to have summable derivative bounds on the unit
+balls for all but finitely many terms (depending on the centre and the order). -/
+theorem LocSummableDerivs.of_eventually_le {f : ℕ → E → F} (hf : ∀ j, ContDiff ℝ ∞ (f j))
+    (h : ∀ x₀ k, ∃ u : ℕ → ℝ, Summable u ∧
+      ∀ᶠ j in atTop, ∀ x ∈ ball x₀ 1, ‖iteratedFDeriv ℝ k (f j) x‖ ≤ u j) :
+    LocSummableDerivs f := fun x₀ ↦ ⟨1, one_pos, fun k ↦ by
+  classical
+  obtain ⟨u, hu, hb⟩ := h x₀ k
+  choose B hB using fun j ↦ (isCompact_closedBall x₀ 1).exists_bound_of_continuousOn
+    ((hf j).continuous_iteratedFDeriv (m := k) (by exact_mod_cast le_top)).continuousOn
+  refine ⟨fun j ↦ if ∀ x ∈ ball x₀ 1, ‖iteratedFDeriv ℝ k (f j) x‖ ≤ u j then u j else B j,
+    (summable_congr_atTop (hb.mono fun j hj ↦ ite_eq_left hj)).2 hu, fun j x hx ↦ ?_⟩
+  dsimp only
+  split_ifs with hj
+  exacts [hj x hx, hB j x (ball_subset_closedBall hx)]⟩
 
 omit [CompleteSpace F] in
 /-- The cutoff series: with a bump `χ` (`χ = 1` near `x₀`, supported in `ball x₀ r`), the terms

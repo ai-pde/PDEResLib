@@ -181,6 +181,25 @@ theorem continuousOn_uncurry [CompleteSpace X] :
   refine this.congr fun q ↦ ?_
   simp [map_sub]
 
+/-- Joint continuity of `(t, x) ↦ T (max t 0) x` on `ℝ × X`: the semigroup extended by the
+identity to negative times. -/
+theorem continuous_uncurry_max [CompleteSpace X] :
+    Continuous fun p : ℝ × X ↦ T (max p.1 0) p.2 :=
+  T.continuousOn_uncurry.comp_continuous (f := fun p : ℝ × X ↦ (max p.1 0, p.2)) (by fun_prop)
+    fun _ ↦ ⟨mem_Ici.2 (le_max_right _ _), mem_univ _⟩
+
+/-- Continuity of `r ↦ T (a r) (f r)` for continuous `a ≥ 0` and `f`. -/
+theorem continuousOn_comp_apply [CompleteSpace X] {a : ℝ → ℝ} {f : ℝ → X} {s : Set ℝ}
+    (ha : ContinuousOn a s) (hf : ContinuousOn f s) (has : ∀ r ∈ s, 0 ≤ a r) :
+    ContinuousOn (fun r ↦ T (a r) (f r)) s :=
+  T.continuousOn_uncurry.comp (ha.prodMk hf) fun r hr ↦ ⟨has r hr, mem_univ _⟩
+
+/-- Continuity of the Duhamel integrand `s ↦ T (t − s) g(s)` on `[0, t]`. -/
+theorem continuousOn_sub_apply [CompleteSpace X] {g : ℝ → X} {t : ℝ}
+    (hg : ContinuousOn g (Icc 0 t)) : ContinuousOn (fun s ↦ T (t - s) (g s)) (Icc 0 t) :=
+  T.continuousOn_comp_apply (continuousOn_const.sub continuousOn_id) hg
+    fun _ hs ↦ sub_nonneg.2 hs.2
+
 /-- The rescaled semigroup `t ↦ e^{−μt} T t`. -/
 def rescale (μ : ℝ) : C0Semigroup 𝕜 X where
   toFun t := ((Real.exp (-(μ * t)) : ℝ) : 𝕜) • T t

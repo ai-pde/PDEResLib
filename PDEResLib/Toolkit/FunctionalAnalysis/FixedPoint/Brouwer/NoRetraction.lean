@@ -99,148 +99,42 @@ theorem det_eq_zero_of_norm_eq_one {r : EuclideanSpace ℝ (Fin n) → Euclidean
   rw [show D h = r x from hh, real_inner_self_eq_norm_sq, hx] at this
   norm_num at this
 
-/-- For small positive `t`, the integral `F t` is the volume of the ball (step in the proof of
-`no_C1_retraction`). -/
-private theorem no_C1_retraction_hsmall {n : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
-    {r : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (hfix : ∀ x ∈ sphere (0 : EuclideanSpace ℝ (Fin n)) 1, r x = x)
-    {B : Set (EuclideanSpace ℝ (Fin n))}
-    (hnorm : ∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin n)) 1, ‖r x‖ = 1)
-    (hBdef : B = ball (0 : EuclideanSpace ℝ (Fin n)) 1) {Bc : Set (EuclideanSpace ℝ (Fin n))}
-    (hBc_def : Bc = closedBall (0 : EuclideanSpace ℝ (Fin n)) 1)
-    (hBU : closedBall (0 : EuclideanSpace ℝ (Fin n)) 1 ⊆ U)
-    {w : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} (hwdef : w = fun x ↦ r x - x)
-    (hw : ContDiffOn ℝ 1 w U)
-    {Dw : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)}
-    (hDw_def : Dw = fderiv ℝ w) (hDw : ∀ x ∈ U, HasFDerivAt w (Dw x) x) (C : ℝ) {L : ℝ}
-    (hL_def : L = max C 0 + 1) (hDwL : ∀ x ∈ Bc, ‖Dw x‖ ≤ L) {δ : ℝ} (hδ : δ > 0)
-    (hdet : ∀ (B : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)), ‖B - 1‖ < δ → 0 <
-    B.det) {F : ℝ → ℝ} (hFdef : F = fun t ↦ ∫ x in B, (1 + t • Dw x).det)
-    (hint : ∀ t : ℝ, IntegrableOn (fun x ↦ (1 + t • Dw x).det) B) {t₀ : ℝ}
-    (ht₀_def : t₀ = min (1 / 2) (min (1 / (2 * L)) (δ / (2 * L)))) :
-    ∀ t, 0 < t → t < t₀ → F t = (volume B).toReal := by
-  subst ht₀_def hFdef hL_def hDw_def hBc_def hBdef
-  set B : Set (EuclideanSpace ℝ (Fin n)) := ball (0 : EuclideanSpace ℝ (Fin n)) 1 with hBdef
-  set Bc : Set (EuclideanSpace ℝ (Fin n)) :=
-    closedBall (0 : EuclideanSpace ℝ (Fin n)) 1 with hBc_def
-  set Dw : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
-      fderiv ℝ w with hDw_def
-  set L : ℝ := max C 0 + 1 with hL_def
-  set F : ℝ → ℝ := fun t ↦ ∫ x in B, (1 + t • Dw x).det with hFdef
-  set t₀ : ℝ := min (1 / 2) (min (1 / (2 * L)) (δ / (2 * L))) with ht₀_def
-  intro t ht0 htt
-  have ht1 : t < 1 := htt.trans_le ((min_le_left _ _).trans (by norm_num))
-  have htL : t * L ≤ 1 / 2 := by
-    have : t < 1 / (2 * L) := htt.trans_le ((min_le_right _ _).trans (min_le_left _ _))
-    rw [lt_div_iff₀ (by positivity)] at this
-    nlinarith
-  have htδ : t * L < δ := by
-    have : t < δ / (2 * L) := htt.trans_le ((min_le_right _ _).trans (min_le_right _ _))
-    rw [lt_div_iff₀ (by positivity)] at this
-    nlinarith
-  set g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun x ↦ x + t • w x
-    with hgdef
-  have hg' : ∀ x ∈ U, HasFDerivAt g (1 + t • Dw x) x := fun x hx ↦
-    (hasFDerivAt_id x).add ((hDw x hx).const_smul t)
-  have hsmallnorm : ∀ x ∈ Bc, ‖t • Dw x‖ ≤ t * L := fun x hx ↦ by
-    rw [norm_smul, Real.norm_of_nonneg ht0.le]
-    exact mul_le_mul_of_nonneg_left (hDwL x hx) ht0.le
-  -- injectivity on the closed ball
-  have hinj : InjOn g Bc := by
-    intro x hx y hy hxy
-    have hmv : ‖w x - w y‖ ≤ L * ‖x - y‖ :=
-      (convex_closedBall (0 : EuclideanSpace ℝ (Fin n)) 1).norm_image_sub_le_of_norm_fderiv_le
-        (fun z hz ↦ (hDw z (hBU hz)).differentiableAt) hDwL hy hx
-    have hxy' : x - y = t • (w y - w x) := by
-      simp only [hgdef] at hxy
-      calc x - y = (x + t • w x) - (y + t • w y) + (t • w y - t • w x) := by abel
-        _ = t • (w y - w x) := by rw [hxy, smul_sub]; abel
-    have : ‖x - y‖ ≤ 1 / 2 * ‖x - y‖ := by
-      calc ‖x - y‖ = t * ‖w x - w y‖ := by
-            rw [hxy', norm_smul, Real.norm_of_nonneg ht0.le, norm_sub_rev]
-        _ ≤ t * (L * ‖x - y‖) := mul_le_mul_of_nonneg_left hmv ht0.le
-        _ = (t * L) * ‖x - y‖ := by ring
-        _ ≤ 1 / 2 * ‖x - y‖ := mul_le_mul_of_nonneg_right htL (norm_nonneg _)
-    have : ‖x - y‖ = 0 := by linarith [norm_nonneg (x - y)]
-    exact sub_eq_zero.mp (norm_eq_zero.mp this)
-  -- positivity of the Jacobian
-  have hdetpos : ∀ x ∈ Bc, 0 < (1 + t • Dw x).det := fun x hx ↦
-    hdet _ (by simpa using (hsmallnorm x hx).trans_lt htδ)
-  -- the image of the open ball is open
-  have hopen : IsOpen (g '' B) := by
-    rw [isOpen_iff_mem_nhds]
-    rintro _ ⟨x, hx, rfl⟩
-    have hxU : x ∈ U := hBU (ball_subset_closedBall hx)
-    have hlt : ‖-(t • Dw x)‖ < 1 := by
-      rw [norm_neg]
-      linarith [hsmallnorm x (ball_subset_closedBall hx)]
-    let e := ContinuousLinearEquiv.unitsEquiv ℝ (EuclideanSpace ℝ (Fin n))
-      (Units.oneSub (-(t • Dw x)) hlt)
-    have he : (e : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) = 1 + t • Dw x := by
-      ext v
-      simp [e, ContinuousLinearEquiv.unitsEquiv_apply, Units.oneSub]
-    have hgc : ContDiffAt ℝ 1 g x :=
-      contDiffAt_id.add ((hw.contDiffAt (hU.mem_nhds hxU)).const_smul t)
-    have hstrict : HasStrictFDerivAt g (e : EuclideanSpace ℝ (Fin n) →L[ℝ] _) x := by
-      rw [he]
-      exact hgc.hasStrictFDerivAt (hg' x hxU) one_ne_zero
-    rw [← hstrict.map_nhds_eq_of_equiv]
-    exact image_mem_map (isOpen_ball.mem_nhds hx)
-  -- the image of the open ball lies in the open ball
-  have hmaps : g '' B ⊆ B := by
-    rintro _ ⟨x, hx, rfl⟩
-    have hrx := hnorm x hx
-    rw [hBdef, mem_ball_zero_iff] at hx ⊢
-    have : g x = (1 - t) • x + t • r x := by
-      simp only [hgdef, hwdef, smul_sub, sub_smul, one_smul]
-      abel
-    rw [this]
-    calc ‖(1 - t) • x + t • r x‖ ≤ ‖(1 - t) • x‖ + ‖t • r x‖ := norm_add_le _ _
-      _ = (1 - t) * ‖x‖ + t * 1 := by
-          rw [norm_smul, norm_smul, Real.norm_of_nonneg (by linarith),
-            Real.norm_of_nonneg ht0.le, hrx]
-      _ < 1 := by nlinarith
-  -- `g` is the identity on the sphere
-  have hgsphere : ∀ x ∈ sphere (0 : EuclideanSpace ℝ (Fin n)) 1, g x = x := fun x hx ↦ by
-    simp [hgdef, hwdef, hfix x hx]
-  -- the image of the open ball is the whole open ball
-  have hcompact : IsCompact (g '' Bc) := (isCompact_closedBall _ _).image_of_continuousOn
-    (fun x hx ↦ (hg' x (hBU hx)).continuousAt.continuousWithinAt)
-  have hcover : B ⊆ g '' B ∪ (g '' Bc)ᶜ := by
-    intro y hy
-    by_cases hyc : y ∈ g '' Bc
-    · left
-      obtain ⟨x, hx, rfl⟩ := hyc
-      refine ⟨x, ?_, rfl⟩
-      rcases (mem_closedBall_iff_norm.mp hx).lt_or_eq with h | h
-      · exact mem_ball_iff_norm.mpr h
-      · exfalso
-        have hxs : x ∈ sphere (0 : EuclideanSpace ℝ (Fin n)) 1 := mem_sphere_iff_norm.mpr h
-        rw [hgsphere x hxs, hBdef, mem_ball_iff_norm] at hy
-        exact (lt_irrefl _ (h ▸ hy))
-    · exact Or.inr hyc
-  have hdisj : Disjoint (g '' B) (g '' Bc)ᶜ :=
-    disjoint_compl_right_iff_subset.mpr (image_mono ball_subset_closedBall)
-  have hne : (B ∩ g '' B).Nonempty := by
-    have h0 : (0 : EuclideanSpace ℝ (Fin n)) ∈ B := by simp [B]
-    exact ⟨g 0, hmaps ⟨0, h0, rfl⟩, ⟨0, h0, rfl⟩⟩
-  have hsub : B ⊆ g '' B := (convex_ball (0 : EuclideanSpace ℝ (Fin n)) 1).isPreconnected
-    |>.subset_left_of_subset_union hopen hcompact.isClosed.isOpen_compl hdisj hcover hne
-  have himage : g '' B = B := hsub.antisymm' hmaps
-  -- change of variables
-  have hcov := lintegral_abs_det_fderiv_eq_addHaar_image (μ := volume) measurableSet_ball
-    (fun x hx ↦ (hg' x (hBU (ball_subset_closedBall hx))).hasFDerivWithinAt)
-    (hinj.mono ball_subset_closedBall)
-  rw [himage] at hcov
-  have hnonneg : 0 ≤ᵐ[volume.restrict B] fun x ↦ (1 + t • Dw x).det :=
-    ae_restrict_of_forall_mem measurableSet_ball fun x hx ↦
-      (hdetpos x (ball_subset_closedBall hx)).le
-  rw [hFdef]
-  dsimp only
-  rw [integral_eq_lintegral_of_nonneg_ae hnonneg (hint t).aestronglyMeasurable, ← hcov]
-  congr 1
-  refine setLIntegral_congr_fun measurableSet_ball fun x hx ↦ ?_
-  rw [abs_of_pos (hdetpos x (ball_subset_closedBall hx))]
+/-- A map `x ↦ x + t • w x` that fixes the unit sphere, maps the open unit ball `B` into itself,
+and is a perturbation of the identity (`w` is `L`-Lipschitz on the closed ball, `t * L < 1`), is a
+bijection of `B`. -/
+private theorem injOn_and_image_ball_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {w : E → E} {L : NNReal} (hw : LipschitzOnWith L w (closedBall 0 1))
+    (hw0 : ∀ x ∈ sphere 0 1, w x = 0) {t : ℝ} (htL : ‖t‖₊ * L < 1)
+    (hmaps : MapsTo (fun x ↦ x + t • w x) (ball 0 1) (ball 0 1)) :
+    InjOn (fun x ↦ x + t • w x) (ball 0 1) ∧ (fun x ↦ x + t • w x) '' ball 0 1 = ball 0 1 := by
+  have : ProperSpace E := FiniteDimensional.proper_real E
+  set g : E → E := fun x ↦ x + t • w x
+  have happ : ApproximatesLinearOn g
+      (ContinuousLinearEquiv.refl ℝ E : E →L[ℝ] E) (ball 0 1) (‖t‖₊ * L) := by
+    rw [ApproximatesLinearOn.approximatesLinearOn_iff_lipschitzOnWith]
+    convert (lipschitzWith_smul t).comp_lipschitzOnWith (hw.mono ball_subset_closedBall) using 1
+    ext1 x
+    simp [g]
+  have hc : Subsingleton E ∨
+      ‖t‖₊ * L < ‖((ContinuousLinearEquiv.refl ℝ E).symm : E →L[ℝ] E)‖₊⁻¹ := by
+    refine (subsingleton_or_nontrivial E).imp id fun h ↦ htL.trans_eq ?_
+    have := nontrivial_iff_nontrivialTopology.1 h
+    simp
+  have hcompact : IsCompact (g '' closedBall 0 1) :=
+    (isCompact_closedBall _ _).image_of_continuousOn
+      (continuousOn_id.add (hw.continuousOn.const_smul t))
+  have h0 : g 0 ∈ g '' ball 0 1 := mem_image_of_mem g (mem_ball_self one_pos)
+  refine ⟨happ.injOn hc, hmaps.image_subset.antisymm <|
+    (convex_ball _ _).isPreconnected.subset_left_of_subset_union
+      (happ.toOpenPartialHomeomorph g _ hc isOpen_ball).open_target hcompact.isClosed.isOpen_compl
+      (disjoint_compl_right_iff_subset.2 (image_mono ball_subset_closedBall)) (fun y hy ↦ ?_)
+      ⟨g 0, hmaps (mem_ball_self one_pos), h0⟩⟩
+  refine or_iff_not_imp_right.2 fun hyc ↦ ?_
+  obtain ⟨x, hx, rfl⟩ := not_not.1 hyc
+  refine ⟨x, ?_, rfl⟩
+  rw [← ball_union_sphere] at hx
+  refine hx.resolve_right fun hxs ↦ sphere_disjoint_ball.ne_of_mem hxs hy ?_
+  simp [g, hw0 x hxs]
 
 /-- **No `C¹` retraction.** There is no `C¹` map on a neighbourhood of the closed unit ball of
 `ℝⁿ` that has norm one on the open ball and is the identity on the unit sphere. -/
@@ -249,89 +143,70 @@ theorem no_C1_retraction {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
     {r : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} (hr : ContDiffOn ℝ 1 r U)
     (hnorm : ∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin n)) 1, ‖r x‖ = 1)
     (hfix : ∀ x ∈ sphere (0 : EuclideanSpace ℝ (Fin n)) 1, r x = x) : False := by
-  classical
-  set B := ball (0 : EuclideanSpace ℝ (Fin n)) 1 with hBdef
-  set Bc := closedBall (0 : EuclideanSpace ℝ (Fin n)) 1 with hBcdef
-  -- the perturbation `w = r - id` and its derivative
   set w : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun x ↦ r x - x with hwdef
   have hw : ContDiffOn ℝ 1 w U := hr.sub contDiffOn_id
-  clear_value w
-  set Dw := fderiv ℝ w with hDwdef
-  have hDw : ∀ x ∈ U, HasFDerivAt w (Dw x) x := fun x hx ↦
-    ((hw.differentiableOn one_ne_zero) x hx).differentiableAt (hU.mem_nhds hx) |>.hasFDerivAt
-  have hDwc : ContinuousOn Dw U := hw.continuousOn_fderiv_of_isOpen hU le_rfl
-  obtain ⟨C, hC⟩ :=
-    (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin n)) 1).exists_bound_of_continuousOn
-    (hDwc.mono hBU)
-  set L : ℝ := max C 0 + 1 with hL
-  have hLpos : 0 < L := by positivity
-  have hDwL : ∀ x ∈ Bc, ‖Dw x‖ ≤ L := fun x hx ↦ (hC x hx).trans (by linarith [le_max_left C 0])
+  have hDw : ∀ x ∈ U, HasFDerivAt w (fderiv ℝ w x) x := fun x hx ↦
+    ((hw.differentiableOn one_ne_zero).differentiableAt (hU.mem_nhds hx)).hasFDerivAt
+  have hDwc : ContinuousOn (fderiv ℝ w) (closedBall 0 1) :=
+    (hw.continuousOn_fderiv_of_isOpen hU le_rfl).mono hBU
+  have hderiv : ∀ t : ℝ, ∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin n)) 1,
+      HasFDerivAt (fun x ↦ x + t • w x) (1 + t • fderiv ℝ w x) x := fun t x hx ↦
+    (hasFDerivAt_id x).add ((hDw x (hBU (ball_subset_closedBall hx))).const_smul t)
+  obtain ⟨C, hC⟩ := (isCompact_closedBall _ _).exists_bound_of_continuousOn hDwc
+  have hlip : LipschitzOnWith C.toNNReal w (closedBall 0 1) :=
+    (convex_closedBall _ _).lipschitzOnWith_of_nnNorm_fderiv_le
+      (fun x hx ↦ (hDw x (hBU hx)).differentiableAt)
+      fun x hx ↦ NNReal.le_toNNReal_of_coe_le (hC x hx)
+  set F : ℝ → ℝ := fun t ↦ ∫ x in ball 0 1, (1 + t • fderiv ℝ w x).det with hFdef
+  -- Step 1: `F t = |B|` for small `t > 0`
   obtain ⟨δ, hδ, hdet⟩ := exists_det_pos_of_near_one (n := n)
-  -- the integral `F t`
-  set F : ℝ → ℝ := fun t ↦ ∫ x in B, (1 + t • Dw x).det with hFdef
-  have hcont : ∀ t : ℝ, ContinuousOn (fun x ↦ (1 + t • Dw x).det) U := fun t ↦
-    ContinuousLinearMap.continuous_det.comp_continuousOn
-      (continuousOn_const.add (hDwc.const_smul t))
-  have hint : ∀ t : ℝ, IntegrableOn (fun x ↦ (1 + t • Dw x).det) B := fun t ↦
-    ((hcont t).mono hBU |>.integrableOn_compact (isCompact_closedBall _ _)).mono_set
-      ball_subset_closedBall
-  -- the threshold for small `t`
-  set t₀ : ℝ := min (1 / 2) (min (1 / (2 * L)) (δ / (2 * L))) with ht₀
-  have ht₀pos : 0 < t₀ := by positivity
-  -- Step 1: `F t = |B|` for `0 < t < t₀`
-  have hsmall : ∀ t, 0 < t → t < t₀ → F t = (volume B).toReal := no_C1_retraction_hsmall hU hfix
-      hnorm hBdef rfl hBU hwdef hw rfl hDw C rfl hDwL hδ hdet hFdef hint rfl
+  have hsmall : ∀ᶠ t in 𝓝[>] (0 : ℝ),
+      F t = volume.real (ball (0 : EuclideanSpace ℝ (Fin n)) 1) := by
+    have hlim : Tendsto (fun t : ℝ ↦ ‖t‖ * C.toNNReal) (𝓝[>] 0) (𝓝 0) :=
+      tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
+    filter_upwards [hlim.eventually_lt_const one_pos, hlim.eventually_lt_const hδ,
+      Ioo_mem_nhdsGT one_pos] with t ht1 htδ ht
+    have hmaps : MapsTo (fun x ↦ x + t • w x) (ball 0 1) (ball 0 1) := fun x hx ↦ by
+      have hle : ‖(1 - t) • x + t • r x‖ ≤ (1 - t) * ‖x‖ + t * 1 := by
+        simpa [norm_smul, abs_of_pos ht.1, abs_of_pos (sub_pos.2 ht.2), hnorm x hx] using
+          norm_add_le ((1 - t) • x) (t • r x)
+      rw [mem_ball_zero_iff] at hx ⊢
+      change ‖x + t • w x‖ < 1
+      rw [show x + t • w x = (1 - t) • x + t • r x by simp only [hwdef]; module]
+      nlinarith [ht.2]
+    obtain ⟨hinj, himage⟩ := injOn_and_image_ball_eq hlip
+      (fun x hx ↦ by simp [hwdef, hfix x hx]) (by exact_mod_cast ht1) hmaps
+    have hcov := integral_image_eq_integral_abs_det_fderiv_smul volume measurableSet_ball
+      (fun x hx ↦ (hderiv t x hx).hasFDerivWithinAt) hinj fun _ ↦ (1 : ℝ)
+    rw [himage, setIntegral_const, smul_eq_mul, mul_one] at hcov
+    rw [hcov]
+    refine setIntegral_congr_fun measurableSet_ball fun x hx ↦ ?_
+    have hpos : 0 < (1 + t • fderiv ℝ w x).det := hdet _ <| by
+      rw [add_sub_cancel_left, norm_smul]
+      exact (mul_le_mul_of_nonneg_left ((hC x (ball_subset_closedBall hx)).trans
+        (Real.le_coe_toNNReal C)) (norm_nonneg t)).trans_lt htδ
+    simp [abs_of_pos hpos]
   -- Step 2: `F 1 = 0`
-  have hone : F 1 = 0 := by
-    rw [hFdef]
-    dsimp only
-    refine setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ ?_
-    have hxU : x ∈ U := hBU (ball_subset_closedBall hx)
-    have hrD : HasFDerivAt r (1 + (1 : ℝ) • Dw x) x := by
-      have hrw : (fun y ↦ y + (1 : ℝ) • w y) = r := by
-        funext y
-        simp [hwdef]
-      rw [← hrw]
-      exact (hasFDerivAt_id x).add ((hDw x hxU).const_smul (1 : ℝ))
-    refine det_eq_zero_of_norm_eq_one hrD ?_
-    filter_upwards [isOpen_ball.mem_nhds hx] with y hy using hnorm y hy
+  have hone : F 1 = 0 := setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦
+    det_eq_zero_of_norm_eq_one (r := r) (by simpa [hwdef] using hderiv 1 x hx)
+      (eventually_of_mem (isOpen_ball.mem_nhds hx) hnorm)
   -- Step 3: polynomial interpolation gives `F 1 = |B|`
-  set v : Fin (n + 1) → ℝ := fun i ↦ t₀ * ((i : ℝ) + 1) / ((n : ℝ) + 2) with hvdef
-  have hvmono : StrictMono v := by
-    intro i j hij
-    have hij' : ((i : ℕ) : ℝ) < ((j : ℕ) : ℝ) := by exact_mod_cast hij
-    simp only [hvdef]
-    exact (div_lt_div_iff_of_pos_right (by positivity)).mpr (by nlinarith)
-  have hvinj : Function.Injective v := hvmono.injective
-  have hvpos : ∀ i, 0 < v i := fun i ↦ by simp only [hvdef]; positivity
-  have hvlt : ∀ i, v i < t₀ := fun i ↦ by
-    simp only [hvdef]
-    rw [div_lt_iff₀ (by positivity)]
-    have : ((i : ℕ) : ℝ) + 1 < (n : ℝ) + 2 := by
-      have := i.isLt
-      have : ((i : ℕ) : ℝ) < (n : ℝ) + 1 := by exact_mod_cast this
-      linarith
-    nlinarith
-  obtain ⟨c, hc⟩ := exists_eval_one_eq_sum hvinj
-  have hsumc : ∑ i, c i = 1 := by
-    have := hc 1 (by simp)
-    simpa using this.symm
-  have hpoint : ∀ x, (1 + (1 : ℝ) • Dw x).det = ∑ i, c i * (1 + v i • Dw x).det := by
-    intro x
-    obtain ⟨p, hp, hpe⟩ := exists_polynomial_det_one_add_smul (Dw x)
-    rw [← hpe 1, hc p hp]
-    simp_rw [hpe]
-  have hF1 : F 1 = (volume B).toReal := by
-    rw [hFdef]
-    dsimp only
-    simp_rw [hpoint]
-    rw [integral_finsetSum _ fun i _ ↦ (hint (v i)).const_mul (c i)]
-    simp_rw [integral_const_mul]
-    have : ∀ i, (∫ x in B, (1 + v i • Dw x).det) = (volume B).toReal := fun i ↦
-      hsmall (v i) (hvpos i) (hvlt i)
-    simp_rw [this, ← Finset.sum_mul, hsumc, one_mul]
-  have hvol : 0 < (volume B).toReal :=
-    ENNReal.toReal_pos (measure_ball_pos volume 0 one_pos).ne' measure_ball_lt_top.ne
-  linarith [hone ▸ hF1]
+  obtain ⟨t₀, ht₀, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 hsmall
+  let v := (Ioo_infinite (mem_Ioi.1 ht₀)).natEmbedding
+  obtain ⟨c, hc⟩ := exists_eval_one_eq_sum (v := fun i : Fin (n + 1) ↦ (v i : ℝ))
+    (Subtype.val_injective.comp (v.injective.comp Fin.val_injective))
+  have hint : ∀ t : ℝ, IntegrableOn (fun x ↦ (1 + t • fderiv ℝ w x).det) (ball 0 1) := fun t ↦
+    ((ContinuousLinearMap.continuous_det.comp_continuousOn
+      (continuousOn_const.add (hDwc.const_smul t))).integrableOn_compact
+        (isCompact_closedBall _ _)).mono_set ball_subset_closedBall
+  have hF1 : F 1 = ∑ i, c i * F (v i) := by
+    simp_rw [hFdef, ← integral_const_mul]
+    rw [← integral_finsetSum _ fun (i : Fin (n + 1)) _ ↦ (hint (v i)).const_mul (c i)]
+    refine integral_congr_ae (.of_forall fun x ↦ ?_)
+    obtain ⟨p, hp, hpe⟩ := exists_polynomial_det_one_add_smul (fderiv ℝ w x)
+    simpa only [hpe] using hc p hp
+  rw [hone, Finset.sum_congr rfl fun i _ ↦ congrArg (c i * ·) (hsub (v i).2), ← Finset.sum_mul,
+    show ∑ i, c i = 1 by simpa using (hc 1 (by simp)).symm, one_mul] at hF1
+  exact (ENNReal.toReal_pos (measure_ball_pos volume 0 one_pos).ne' measure_ball_lt_top.ne).ne hF1
 
 end FixedPoint.Brouwer

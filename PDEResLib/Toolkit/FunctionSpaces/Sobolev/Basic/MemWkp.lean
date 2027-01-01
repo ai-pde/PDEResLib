@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
+import PDEResLib.Toolkit.Calculus.Differentiation.IteratedFDerivSymmetry
 
 /-!
 # Sobolev functions: the predicate `MemWkp`
@@ -34,7 +35,8 @@ Banach space.
   `MemWkp.weakIteratedFDeriv_mono_set_ae_eq`: on `Ω' ⊆ Ω`, the weak differentials of `f` on `Ω'`
   are a.e. those on `Ω`.
 * Linearity: `memWkp_zero`, `MemWkp.add`, `.neg`, `.sub`, `.const_smul`, and the corresponding
-  a.e. identities for `weakIteratedFDeriv` (`MemWkp.weakIteratedFDeriv_add`, ...).
+  a.e. identities for `weakIteratedFDeriv` (`MemWkp.weakIteratedFDeriv_add`, ...); finite sums of
+  families of weak differentials, `HasWeakFTaylorSeriesUpTo.sum`.
 * `PDEResLib.memWkp_zero_iff`: `W^{0,p}(Ω) = Lᵖ(Ω)`.
 * `PDEResLib.memWkp_one_iff`: `f ∈ W^{1,p}` iff `f ∈ Lᵖ(Ω)` and `f` has a weak differential in
   `Lᵖ(Ω)` (no assumption on `p`: local integrability is part of the definition of a weak
@@ -251,6 +253,17 @@ theorem sub (h₁ : HasWeakFTaylorSeriesUpTo μ Ω k f D₁) (h₂ : HasWeakFTay
     HasWeakFTaylorSeriesUpTo μ Ω k (f - g) (D₁ - D₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
 
+/-- Families of weak differentials are compatible with finite sums. -/
+theorem sum {ι : Type*} (s : Finset ι) {f : ι → E → F} {D : ι → (j : ℕ) → E → E [×j]→L[ℝ] F}
+    (h : ∀ i ∈ s, HasWeakFTaylorSeriesUpTo μ Ω k (f i) (D i)) :
+    HasWeakFTaylorSeriesUpTo μ Ω k (fun x ↦ ∑ i ∈ s, f i x) fun j x ↦ ∑ i ∈ s, D i j x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact .zero
+  | insert i s hi ih =>
+    simp only [Finset.sum_insert hi]
+    exact (h i (s.mem_insert_self i)).add (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
+
 /-- Postcomposition of a family of weak differentials with a continuous linear map `A` of the
 values. -/
 theorem continuousLinearMap_comp (A : F →L[ℝ] G) (h : HasWeakFTaylorSeriesUpTo μ Ω k f D) :
@@ -310,13 +323,7 @@ omit [MeasurableSpace E] [CompleteSpace F] in
 private theorem curryFin0_curryLeft (A : E [×1]→L[ℝ] F) (v : E) :
     continuousMultilinearCurryFin0 ℝ E F
       (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (0 + 1) ↦ E) F A v) =
-      continuousMultilinearCurryFin1 ℝ E F A v := by
-  rw [continuousMultilinearCurryFin0_apply, continuousMultilinearCurryLeftEquiv_apply,
-    continuousMultilinearCurryFin1_apply]
-  congr 1
-  funext i
-  obtain rfl : i = 0 := Subsingleton.elim (α := Fin 1) _ _
-  rfl
+      continuousMultilinearCurryFin1 ℝ E F A v := by simp
 
 /-- The weak differential applied to `v` is the weak first differential at `(v)`. -/
 theorem weakFDeriv_apply (f : E → F) (x v : E) :
@@ -711,8 +718,7 @@ theorem MemWkp.hasWeakFDeriv {p : ℝ≥0∞} {f : E → F} (h : MemWkp μ Ω p 
       (fun x ↦ continuousMultilinearCurryFin1 ℝ E F (weakIteratedFDeriv μ Ω 1 f x)) := by
   convert (h.hasWeakFDeriv_weakIteratedFDeriv (j := 0) Nat.one_pos).continuousLinearMap_comp
     (continuousMultilinearCurryFin0 ℝ E F : (E [×0]→L[ℝ] F) →L[ℝ] F) using 1
-  · funext x
-    simp [weakIteratedFDeriv_zero_apply]
+  · simp
   · funext x
     ext1 v
     exact (curryFin0_curryLeft _ v).symm
@@ -807,103 +813,33 @@ theorem HasWeakFTaylorSeriesUpTo.setIntegral_iteratedFDeriv_smul_eq [OpensMeasur
 
 variable [BorelSpace E] [FiniteDimensional ℝ E]
 
-omit [MeasurableSpace E] [CompleteSpace F] [BorelSpace E] [FiniteDimensional ℝ E] in
-/-- A multilinear map that is invariant under the adjacent transpositions of its arguments, on
-tuples of basis vectors, is invariant under all permutations there. -/
-private theorem apply_basis_comp_perm_of_swap {ι : Type*} (b : Module.Basis ι ℝ E)
-    (A : E [×(j + 1)]→L[ℝ] F)
-    (h : ∀ (i : Fin j) (s : Fin (j + 1) → ι),
-      A (fun m ↦ b (s (Equiv.swap i.castSucc i.succ m))) = A (fun m ↦ b (s m)))
-    (σ : Equiv.Perm (Fin (j + 1))) (s : Fin (j + 1) → ι) :
-    A (fun m ↦ b (s (σ m))) = A (fun m ↦ b (s m)) := by
-  let M : Submonoid (Equiv.Perm (Fin (j + 1))) :=
-    { carrier := {σ | ∀ s : Fin (j + 1) → ι, A (fun m ↦ b (s (σ m))) = A (fun m ↦ b (s m))}
-      one_mem' := fun s ↦ rfl
-      mul_mem' := fun {σ τ} hσ hτ s ↦ by
-        simp only [Set.mem_ofPred_eq, Equiv.Perm.coe_mul, Function.comp_apply] at hσ hτ ⊢
-        exact (hτ (fun m ↦ s (σ m))).trans (hσ s) }
-  have hM : Submonoid.closure (Set.range fun i : Fin j ↦ Equiv.swap i.castSucc i.succ) ≤ M :=
-    Submonoid.closure_le.2 (Set.range_subset_iff.2 h)
-  rw [Equiv.Perm.mclosure_swap_castSucc_succ] at hM
-  exact hM (Submonoid.mem_top σ) s
-
 /-- **Symmetry of weak differentials**: `D j x` is a symmetric multilinear map for a.e. `x ∈ Ω`
 (`j ≤ k`), as the iterated differentials of a `C^k` function are. -/
 theorem HasWeakFTaylorSeriesUpTo.ae_apply_comp_perm (h : HasWeakFTaylorSeriesUpTo μ Ω k f D)
     (hj : j ≤ k) :
     ∀ᵐ x ∂μ.restrict Ω, ∀ (σ : Equiv.Perm (Fin j)) (v : Fin j → E), D j x (v ∘ σ) = D j x v := by
   let b := Module.finBasis ℝ E
-  set ι := Fin (Module.finrank ℝ E)
-  suffices H : ∀ j ≤ k, ∀ᵐ x ∂μ.restrict Ω, ∀ (σ : Equiv.Perm (Fin j)) (s : Fin j → ι),
-      D j x (fun m ↦ b (s (σ m))) = D j x (fun m ↦ b (s m)) by
-    filter_upwards [H j hj] with x hx σ v
-    have := Module.Basis.ext_multilinear (f := (D j x).toMultilinearMap.domDomCongr σ)
-      (g := (D j x).toMultilinearMap) (fun _ ↦ b) (hx σ)
-    exact congrArg (fun g : ((Fin j → E) →ₘₗ[ℝ] F) ↦ g v) this
-  intro j hj
-  induction j with
-  | zero =>
-    refine Eventually.of_forall fun x σ s ↦ ?_
-    rw [Subsingleton.elim σ 1]
-    rfl
-  | succ j ih =>
-    have ih := ih (by omega)
-    -- invariance under each adjacent transposition, for each tuple of basis vectors
-    have key : ∀ (i : Fin j) (s : Fin (j + 1) → ι), ∀ᵐ x ∂μ.restrict Ω,
-        D (j + 1) x (fun m ↦ b (s (Equiv.swap i.castSucc i.succ m))) =
-          D (j + 1) x (fun m ↦ b (s m)) := by
-      intro i s
-      cases j with
-      | zero => exact i.elim0
-      | succ j =>
-        induction i using Fin.cases with
-        | zero =>
-          -- the first two directions: weak derivatives commute
-          set t : Fin j → ι := fun m ↦ s m.succ.succ
-          have e1 : (fun m ↦ b (s m)) =
-              Fin.cons (b (s 0)) (Fin.cons (b (s 1)) fun m ↦ b (t m)) := by
-            funext m
-            exact Fin.cases rfl (fun m ↦ Fin.cases rfl (fun m ↦ rfl) m) m
-          have e2 : (fun m ↦ b (s (Equiv.swap (0 : Fin (j + 1)).castSucc
-              (0 : Fin (j + 1)).succ m))) =
-              Fin.cons (b (s 1)) (Fin.cons (b (s 0)) fun m ↦ b (t m)) := by
-            funext m
-            refine Fin.cases ?_ (fun m ↦ Fin.cases ?_ (fun m ↦ ?_) m) m
-            · simp
-            · simp
-            · simp only [Fin.cons_succ]
-              rw [Equiv.swap_apply_of_ne_of_ne] <;> simp [Fin.ext_iff]
-          rw [e1, e2]
-          exact (h.hasWeakLineDeriv_apply (by omega) _ _).ae_eq_swap
-            (h.hasWeakLineDeriv_apply (by omega) _ _) (h.hasWeakLineDeriv_apply (by omega) _ _)
-            (h.hasWeakLineDeriv_apply (by omega) _ _)
-        | succ i =>
-          -- later directions: symmetry of the lower-order differential
-          set t : Fin (j + 1) → ι := fun m ↦ s m.succ
-          have e1 : (fun m ↦ b (s m)) = Fin.cons (b (s 0)) fun m ↦ b (t m) := by
-            funext m
-            exact Fin.cases rfl (fun m ↦ rfl) m
-          have e2 : (fun m ↦ b (s (Equiv.swap i.succ.castSucc i.succ.succ m))) =
-              Fin.cons (b (s 0)) fun m ↦ b (t (Equiv.swap i.castSucc i.succ m)) := by
-            funext m
-            refine Fin.cases ?_ (fun m ↦ ?_) m
-            · simp only [Fin.cons_zero]
-              rw [Equiv.swap_apply_of_ne_of_ne] <;> simp [Fin.ext_iff]
-            · simp only [Fin.cons_succ, t, ← Fin.succ_castSucc]
-              rw [← (Fin.succ_injective _).swap_apply]
-          rw [e1, e2]
-          have h3 : (fun x ↦ D (j + 1) x fun m ↦ b (t (Equiv.swap i.castSucc i.succ m))) =ᵐ[
-              μ.restrict Ω] fun x ↦ D (j + 1) x fun m ↦ b (t m) := by
-            filter_upwards [ih] with x hx
-            exact hx _ t
-          exact ((h.hasWeakLineDeriv_apply (j := j + 1) (by omega) (b (s 0)) _).congr_ae h3
-            EventuallyEq.rfl).ae_eq (h.hasWeakLineDeriv_apply (j := j + 1) (by omega) _ _)
-    have key' : ∀ᵐ x ∂μ.restrict Ω, ∀ (i : Fin j) (s : Fin (j + 1) → ι),
-        D (j + 1) x (fun m ↦ b (s (Equiv.swap i.castSucc i.succ m))) =
-          D (j + 1) x (fun m ↦ b (s m)) := by
-      rw [ae_all_iff]; intro i; rw [ae_all_iff]; exact key i
-    filter_upwards [key'] with x hx σ s
-    exact apply_basis_comp_perm_of_swap b (D (j + 1) x) hx σ s
+  suffices H : ∀ (σ : Equiv.Perm (Fin j)) (s : Fin j → Fin (Module.finrank ℝ E)),
+      (fun x ↦ D j x ((b ∘ s) ∘ σ)) =ᵐ[μ.restrict Ω] fun x ↦ D j x (b ∘ s) by
+    filter_upwards [ae_all_iff.2 fun σ ↦ ae_all_iff.2 (H σ)] with x hx σ v
+    exact congrArg (· v) (Module.Basis.ext_multilinear (f := (D j x).toMultilinearMap.domDomCongr σ)
+      (g := (D j x).toMultilinearMap) (fun _ ↦ b) (hx σ))
+  intro σ s
+  cases j with
+  | zero => simp [Subsingleton.elim ((b ∘ s) ∘ σ) (b ∘ s)]
+  | succ j =>
+    have hloc : ∀ m : Fin (j + 1) → E, LocallyIntegrableOn (fun x ↦ D (j + 1) x m) Ω μ := fun m ↦ by
+      simpa using (h.hasWeakLineDeriv_apply hj (m 0) (Fin.tail m)).locallyIntegrableOn_deriv
+    refine ae_eq_of_integral_testFunction_smul_eq (hloc _) (hloc _) fun φ ↦ ?_
+    have hφ : ∀ (x : E) (τ : Equiv.Perm (Fin (j + 1))), iteratedFDeriv ℝ (j + 1) φ x ((b ∘ s) ∘ τ) =
+        iteratedFDeriv ℝ (j + 1) φ x (b ∘ s) := fun x ↦
+      iteratedFDeriv_comp_perm_of_contDiff (φ.contDiff.contDiffAt.of_le (mod_cast le_top)) _
+    refine smul_right_injective F (pow_ne_zero (j + 1) (neg_ne_zero.2 (one_ne_zero (α := ℝ)))) ?_
+    change (-1 : ℝ) ^ (j + 1) • _ = (-1 : ℝ) ^ (j + 1) • _
+    rw [← h.setIntegral_iteratedFDeriv_smul_eq hj, ← h.setIntegral_iteratedFDeriv_smul_eq hj]
+    simp only [fun x ↦ hφ x Fin.revPerm, fun x ↦ hφ x (Fin.revPerm.trans σ),
+      show ((b ∘ s) ∘ σ) ∘ Fin.rev = (b ∘ s) ∘ (Fin.revPerm.trans σ) from rfl,
+      show (b ∘ s) ∘ Fin.rev = (b ∘ s) ∘ Fin.revPerm from rfl]
 
 /-- **Symmetry of weak differentials** of a Sobolev function, a.e. on `Ω`. -/
 theorem MemWkp.ae_weakIteratedFDeriv_apply_comp_perm {p : ℝ≥0∞} (h : MemWkp μ Ω p k f)

@@ -234,6 +234,25 @@ theorem integrable_norm_sub_rpow_neg_mul [Nontrivial V] {a : ℝ} (ha : a < Modu
     rw [norm_mul]
     exact mul_le_mul_of_nonneg_left (hM x) (norm_nonneg _)
 
+/-- **Passage to the limit under a singular kernel**: if `g_k → g` off the origin and
+`|g_k(z)| ≤ C ‖z‖^{-b}` with `b < n`, then `∫ g_k(x − y) φ(x) dx → ∫ g(x − y) φ(x) dx` for every
+continuous `φ` with compact support. -/
+theorem tendsto_integral_kernel_sub_mul [Nontrivial V] {b C : ℝ} (hb : b < Module.finrank ℝ V)
+    {g : ℕ → V → ℝ} {g' : V → ℝ} (hg : ∀ k, Continuous (g k))
+    (hle : ∀ k, ∀ z ≠ 0, |g k z| ≤ C * ‖z‖ ^ (-b))
+    (hlim : ∀ z ≠ 0, Tendsto (fun k ↦ g k z) atTop (𝓝 (g' z))) {φ : V → ℝ} (hφ : Continuous φ)
+    (hφc : HasCompactSupport φ) (y : V) :
+    Tendsto (fun k ↦ ∫ x, g k (x - y) * φ x) atTop (𝓝 (∫ x, g' (x - y) * φ x)) := by
+  refine tendsto_integral_of_dominated_convergence (fun x ↦ ‖x - y‖ ^ (-b) * (C * ‖φ x‖))
+    (fun k ↦ (((hg k).comp (continuous_id.sub continuous_const)).mul hφ).aestronglyMeasurable)
+    (integrable_norm_sub_rpow_neg_mul hb y (continuous_const.mul hφ.norm) hφc.norm.mul_left)
+    (fun k ↦ ?_) ?_
+  · filter_upwards [Measure.ae_ne volume y] with x hx
+    rw [norm_mul, ← mul_assoc, mul_comm _ C]
+    exact mul_le_mul_of_nonneg_right (hle k _ (sub_ne_zero.2 hx)) (norm_nonneg _)
+  · filter_upwards [Measure.ae_ne volume y] with x hx
+    exact (hlim _ (sub_ne_zero.2 hx)).mul_const _
+
 /-- **The classical gradient of `‖x‖^{-a}` is its distributional gradient** (`0 ≤ a`,
 `a + 1 < n`): for every `η ∈ C¹_c(V)`, `y, v ∈ V`,
 `∫ ‖x − y‖^{-a} ∂_v η(x) dx = −∫ (−a ‖x − y‖^{-a-2} ⟪x − y, v⟫) η(x) dx`. -/
@@ -241,58 +260,26 @@ theorem integral_norm_sub_rpow_neg_mul_fderiv [Nontrivial V] {a : ℝ} (ha : 0 �
     (ha' : a + 1 < Module.finrank ℝ V) {η : V → ℝ} (hη : ContDiff ℝ 1 η)
     (hηc : HasCompactSupport η) (y v : V) :
     ∫ x, ‖x - y‖ ^ (-a) * fderiv ℝ η x v = -∫ x, kernelDirDeriv a v (x - y) * η x := by
-  have han : a < Module.finrank ℝ V := by linarith
-  set ε : ℕ → ℝ := fun k ↦ 1 / ((k : ℝ) + 1) with hε_def
+  set ε : ℕ → ℝ := fun k ↦ 1 / ((k : ℝ) + 1)
   have hεpos : ∀ k, ε k ≠ 0 := fun k ↦ by positivity
   have hε0 : Tendsto ε atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
-  have hη' : Continuous fun x ↦ fderiv ℝ η x v :=
-    (hη.continuous_fderiv one_ne_zero).clm_apply continuous_const
-  have hη'c : HasCompactSupport fun x ↦ fderiv ℝ η x v :=
-    (hηc.fderiv ℝ).comp_left (g := fun L : V →L[ℝ] ℝ ↦ L v) (by simp)
-  -- the left-hand sides converge
-  have hL : Tendsto (fun k ↦ ∫ x, regKernel a (ε k) (x - y) * fderiv ℝ η x v) atTop
-      (𝓝 (∫ x, ‖x - y‖ ^ (-a) * fderiv ℝ η x v)) := by
-    refine tendsto_integral_of_dominated_convergence
-      (fun x ↦ ‖x - y‖ ^ (-a) * ‖fderiv ℝ η x v‖) ?_ ?_ ?_ ?_
-    · intro k
-      exact (((contDiff_regKernel (hεpos k)).continuous.comp
-        (continuous_id.sub continuous_const)).mul hη').aestronglyMeasurable
-    · exact integrable_norm_sub_rpow_neg_mul han y hη'.norm hη'c.norm
-    · intro k
-      filter_upwards [Measure.ae_ne volume y] with x hx
-      rw [norm_mul, Real.norm_eq_abs (regKernel _ _ _), abs_of_nonneg (regKernel_nonneg _ _ _)]
-      exact mul_le_mul_of_nonneg_right (regKernel_le ha _ (sub_ne_zero.mpr hx)) (norm_nonneg _)
-    · filter_upwards [Measure.ae_ne volume y] with x hx
-      exact ((tendsto_regKernel (sub_ne_zero.mpr hx)).comp hε0).mul_const _
-  -- the right-hand sides converge
-  have hR : Tendsto (fun k ↦ ∫ x, fderiv ℝ (regKernel a (ε k)) (x - y) v * η x) atTop
-      (𝓝 (∫ x, kernelDirDeriv a v (x - y) * η x)) := by
-    refine tendsto_integral_of_dominated_convergence
-      (fun x ↦ ‖x - y‖ ^ (-(a + 1)) * (a * ‖v‖ * ‖η x‖)) ?_ ?_ ?_ ?_
-    · intro k
-      exact (((continuous_fderiv_regKernel_apply (hεpos k) v).comp
-        (continuous_id.sub continuous_const)).mul hη.continuous).aestronglyMeasurable
-    · exact integrable_norm_sub_rpow_neg_mul ha' y (continuous_const.mul hη.continuous.norm)
-        hηc.norm.mul_left
-    · intro k
-      filter_upwards [Measure.ae_ne volume y] with x hx
-      rw [norm_mul, Real.norm_eq_abs]
-      have := abs_fderiv_regKernel_le ha (hεpos k) (sub_ne_zero.mpr hx) v
-      calc |fderiv ℝ (regKernel a (ε k)) (x - y) v| * ‖η x‖
-          ≤ a * ‖x - y‖ ^ (-a - 1) * ‖v‖ * ‖η x‖ :=
-            mul_le_mul_of_nonneg_right this (norm_nonneg _)
-        _ = ‖x - y‖ ^ (-(a + 1)) * (a * ‖v‖ * ‖η x‖) := by
-            rw [show -(a + 1) = -a - 1 by ring]
-            ring
-    · filter_upwards [Measure.ae_ne volume y] with x hx
-      have h1 := (tendsto_fderiv_regKernel (a := a) (sub_ne_zero.mpr hx) v).comp hε0
-      refine (h1.mul_const (η x)).congr fun k ↦ ?_
-      simp only [Function.comp_apply]
-      rw [fderiv_regKernel_apply (hεpos k)]
-  have heq : ∀ k, ∫ x, regKernel a (ε k) (x - y) * fderiv ℝ η x v
-      = -∫ x, fderiv ℝ (regKernel a (ε k)) (x - y) v * η x :=
-    fun k ↦ integral_regKernel_sub_mul_fderiv (hεpos k) hη hηc y v
-  simp_rw [heq] at hL
+  have hL := tendsto_integral_kernel_sub_mul (b := a) (C := 1) (g := fun k ↦ regKernel a (ε k))
+    (g' := fun z ↦ ‖z‖ ^ (-a)) (φ := fun x ↦ fderiv ℝ η x v) (by linarith)
+    (fun k ↦ (contDiff_regKernel (hεpos k)).continuous)
+    (fun k z hz ↦ by
+      rw [abs_of_nonneg (regKernel_nonneg _ _ _), one_mul]
+      exact regKernel_le ha _ hz)
+    (fun z hz ↦ (tendsto_regKernel hz).comp hε0)
+    ((hη.continuous_fderiv one_ne_zero).clm_apply continuous_const)
+    ((hηc.fderiv ℝ).comp_left (g := fun L : V →L[ℝ] ℝ ↦ L v) (by simp)) y
+  have hR := tendsto_integral_kernel_sub_mul (C := a * ‖v‖) ha'
+    (g := fun k z ↦ fderiv ℝ (regKernel a (ε k)) z v)
+    (fun k ↦ continuous_fderiv_regKernel_apply (hεpos k) v)
+    (fun k z hz ↦ (abs_fderiv_regKernel_le ha (hεpos k) hz v).trans_eq (by
+      rw [neg_add', mul_right_comm]))
+    (fun z hz ↦ ((tendsto_fderiv_regKernel hz v).comp hε0).congr fun k ↦
+      (fderiv_regKernel_apply (hεpos k) z v).symm) hη.continuous hηc y
+  simp_rw [integral_regKernel_sub_mul_fderiv (hεpos _) hη hηc y v] at hL
   exact tendsto_nhds_unique hL hR.neg
 
 end RieszKernelWeakGradient

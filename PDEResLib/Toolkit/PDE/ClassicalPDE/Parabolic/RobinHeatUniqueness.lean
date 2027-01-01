@@ -64,7 +64,6 @@ theorem integral_mul_laplacian_of_robin (hΩ : MeasurableSet Ω) (hb : IsBounded
   rw [integral_add hint1 hint2, hR] at hG
   have hnorm : ∫ x in Ω, ⟪gradient v x, gradient v x⟫ = ∫ x in Ω, ‖gradient v x‖ ^ 2 :=
     setIntegral_congr_fun hΩ fun x _ ↦ real_inner_self_eq_norm_sq _
-  rw [hnorm] at hG
   linarith
 
 /-! ### Time-dependent potentials `q = q(x,t)` -/

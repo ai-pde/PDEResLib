@@ -261,6 +261,48 @@ theorem functional_eq_integral {b : Space n ℝ} {v : EuclideanSpace ℝ (Fin n)
   rw [zero_mul, restrictAtoms_univ, abs_nonpos_iff, sub_apply, sub_eq_zero] at h
   rw [h, ContinuousLinearMap.comp_apply, boundedPairing_apply]
 
+/-- Testing an atom of a small cube against a function with oscillation at most `ε` there. -/
+private theorem IsAtom.abs_integral_mul_le_of_forall_abs_sub_le {φ v : EuclideanSpace ℝ (Fin n) → ℝ}
+    {c : EuclideanSpace ℝ (Fin n)} {r ε : ℝ} (ha : IsAtom φ c r) (hv : Integrable v)
+    (hosc : ∀ x ∈ cube c r, |v x - v c| ≤ ε) : |∫ x, φ x * v x| ≤ ε := by
+  refine (ha.bddMeanZero.abs_integral_mul_le hv.integrableOn (v c)).trans ?_
+  rw [inv_mul_le_iff₀ (volume_real_cube_pos c ha.pos), mul_comm]
+  exact (Real.le_norm_self _).trans (norm_setIntegral_le_of_norm_le_const
+    (volume_cube_ne_top c r).lt_top fun x hx ↦ (norm_norm (v x - v c)).trans_le (hosc x hx))
+
+/-- Testing an atom of a large cube against an integrable function. -/
+private theorem IsAtom.abs_integral_mul_le_of_integral_le {φ v : EuclideanSpace ℝ (Fin n) → ℝ}
+    {c : EuclideanSpace ℝ (Fin n)} {r ε : ℝ} (ha : IsAtom φ c r) (hv : Integrable v)
+    (hle : ∫ x, |v x| ≤ volume.real (cube c r) * ε) : |∫ x, φ x * v x| ≤ ε := by
+  refine (ha.bddMeanZero.abs_integral_mul_le hv.integrableOn 0).trans ?_
+  simp only [sub_zero]
+  rw [inv_mul_le_iff₀ (volume_real_cube_pos c ha.pos)]
+  exact (setIntegral_le_integral hv.abs (.of_forall fun x ↦ abs_nonneg _)).trans hle
+
+/-- If a cube of the family of side at least `2⁻ᵏ` meets the ball of radius `R`, then its index is
+bounded in terms of `k` and `R`. -/
+private theorem abs_index_le_of_mem_gridCube {j : ℤ} {z : Fin n → ℤ} {k : ℕ} (hj : -(k : ℤ) ≤ j)
+    {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ gridCube j z) {R : ℝ} (hxR : ‖x‖ ≤ R) (i : Fin n) :
+    |z i| ≤ ⌈R * 2 ^ k + 2⌉ := by
+  have h4 : |x i - 2 ^ j * z i| < 2 ^ (j + 1) := hx i
+  have hpos : (0 : ℝ) < 2 ^ j := by positivity
+  have h6 : (2 : ℝ) ^ j * |(z i : ℝ)| ≤ R + 2 ^ j * 2 := by
+    rw [zpow_add_one₀ two_ne_zero] at h4
+    calc (2 : ℝ) ^ j * |(z i : ℝ)| = |x i - (x i - 2 ^ j * z i)| := by
+          rw [sub_sub_cancel, abs_mul, abs_of_pos hpos]
+      _ ≤ |x i| + |x i - 2 ^ j * z i| := abs_sub _ _
+      _ ≤ _ := add_le_add ((PiLp.norm_apply_le x i).trans hxR) h4.le
+  have h7 : (1 : ℝ) ≤ 2 ^ k * 2 ^ j := by
+    rw [← zpow_natCast, ← zpow_add₀ two_ne_zero]
+    exact one_le_zpow₀ one_le_two (by linarith)
+  have h9 : |(z i : ℝ)| ≤ R * 2 ^ k + 2 := by
+    refine le_of_mul_le_mul_left ?_ hpos
+    nlinarith [(norm_nonneg x).trans hxR]
+  have h10 : ((|z i| : ℤ) : ℝ) ≤ (⌈R * 2 ^ k + 2⌉ : ℤ) := by
+    rw [Int.cast_abs]
+    exact h9.trans (Int.le_ceil _)
+  exact Int.cast_le.1 h10
+
 /-- **Only finitely many cubes matter**: for a continuous function `v` of compact support and `ε >
 0`, `|∫ a v| ≤ ε` for all atoms `a` except those belonging to finitely many cubes of the family. -/
 theorem exists_finset_abs_coeffs_le (hn : 0 < n) {v : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -274,84 +316,38 @@ theorem exists_finset_abs_coeffs_le (hn : 0 < n) {v : EuclideanSpace ℝ (Fin n)
   obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one (show 0 < d / (√n + 1) by positivity)
     (show (1 / 2 : ℝ) < 1 by norm_num)
   obtain ⟨m, hm⟩ := pow_unbounded_of_one_lt ((∫ x, |v x|) / ε) (one_lt_two (α := ℝ))
-  set Z : ℤ := ⌈max R 0 * 2 ^ k + 2⌉
+  set Z : ℤ := ⌈R * 2 ^ k + 2⌉
   refine ⟨Finset.Icc (-(k : ℤ)) m ×ˢ Fintype.piFinset fun _ ↦ Finset.Icc (-Z) Z, fun a haF ↦ ?_⟩
   obtain ⟨φ, c, r, ha, hae, h1, h2, h3⟩ := a.index_spec
-  set j := a.index.1
-  set z := a.index.2
-  have hB := ha.bddMeanZero
-  have hV := volume_real_cube_pos c ha.pos
   rw [integral_congr_ae (hae.mono fun x hx ↦ congrArg (· * v x) hx)]
-  by_cases hj1 : j < -(k : ℤ)
+  by_cases hj1 : a.index.1 < -(k : ℤ)
   · -- very small cubes
     have hr : r ≤ (1 / 2 : ℝ) ^ k := by
       refine h2.trans ((zpow_le_zpow_right₀ one_le_two hj1.le).trans_eq ?_)
       rw [zpow_neg, zpow_natCast, one_div, inv_pow]
-    have hosc : ∀ x ∈ cube c r, |v x - v c| ≤ ε := fun x hx ↦ by
-      rw [← Real.dist_eq]
-      refine (hdv ((dist_le_of_mem_cube ha.pos.le hx).trans_lt ?_)).le
-      have h4 := hr.trans_lt hk
-      rw [lt_div_iff₀ (by positivity)] at h4
-      nlinarith [ha.pos]
-    refine (hB.abs_integral_mul_le hvi.integrableOn (v c)).trans ?_
-    have h5 : ∫ x in cube c r, |v x - v c| ≤ ε * volume.real (cube c r) := by
-      refine (le_abs_self _).trans ?_
-      rw [← Real.norm_eq_abs]
-      exact norm_setIntegral_le_of_norm_le_const (volume_cube_ne_top c r).lt_top fun x hx ↦ by
-        rw [Real.norm_eq_abs, abs_abs]
-        exact hosc x hx
-    calc _ ≤ (volume.real (cube c r))⁻¹ * (ε * volume.real (cube c r)) := by gcongr
-      _ = ε := by field_simp
-  by_cases hj2 : (m : ℤ) < j
+    refine IsAtom.abs_integral_mul_le_of_forall_abs_sub_le ha hvi fun x hx ↦ ?_
+    rw [← Real.dist_eq]
+    refine (hdv ((dist_le_of_mem_cube ha.pos.le hx).trans_lt ?_)).le
+    have h4 := hr.trans_lt hk
+    rw [lt_div_iff₀ (by positivity)] at h4
+    nlinarith [ha.pos]
+  by_cases hj2 : (m : ℤ) < a.index.1
   · -- very large cubes
-    have h4 : (2 : ℝ) ^ m ≤ 2 ^ j := by
+    have h4 : (2 : ℝ) ^ m ≤ 2 * r := by
       rw [← zpow_natCast]
-      exact zpow_le_zpow_right₀ one_le_two hj2.le
-    have h5 : (1 : ℝ) ≤ 2 ^ m := one_le_pow₀ one_le_two
-    have h6 : (2 : ℝ) ^ m ≤ volume.real (cube c r) := by
-      rw [volume_real_cube c ha.pos.le]
-      calc (2 : ℝ) ^ m ≤ 2 * r := h4.trans h1.le
-        _ ≤ (2 * r) ^ n := le_self_pow₀ ((h5.trans h4).trans h1.le) hn.ne'
-    refine (hB.abs_integral_mul_le hvi.integrableOn 0).trans ?_
-    simp only [sub_zero]
-    rw [inv_mul_le_iff₀ hV]
-    calc ∫ x in cube c r, |v x| ≤ ∫ x, |v x| :=
-          setIntegral_le_integral hvi.abs (.of_forall fun x ↦ abs_nonneg _)
-      _ ≤ 2 ^ m * ε := by rw [div_lt_iff₀ hε] at hm; exact hm.le
-      _ ≤ volume.real (cube c r) * ε := by gcongr
+      exact (zpow_le_zpow_right₀ one_le_two hj2.le).trans h1.le
+    refine IsAtom.abs_integral_mul_le_of_integral_le ha hvi (((div_lt_iff₀ hε).1 hm).le.trans ?_)
+    rw [volume_real_cube c ha.pos.le]
+    gcongr
+    exact h4.trans (le_self_pow₀ ((one_le_pow₀ one_le_two).trans h4) hn.ne')
   · -- cubes which do not meet the support
     rw [not_lt] at hj1 hj2
     have h0 : ∀ x, φ x * v x = 0 := by
-      by_contra! hne
-      obtain ⟨x, hx⟩ := hne
-      have hxc : x ∈ gridCube j z := h3 (ha.support_subset (left_ne_zero_of_mul hx))
-      have hxR : ‖x‖ ≤ R := by
-        have := hR (subset_tsupport v (right_ne_zero_of_mul hx))
-        rwa [mem_closedBall_zero_iff] at this
-      refine haF (Finset.mem_product.2 ⟨Finset.mem_Icc.2 ⟨hj1, hj2⟩, Fintype.mem_piFinset.2
-        fun i ↦ Finset.mem_Icc.2 (abs_le.1 ?_)⟩)
-      have h4 : |x i - 2 ^ j * z i| < 2 ^ (j + 1) := hxc i
-      have h5 : |x i| ≤ max R 0 := (PiLp.norm_apply_le x i).trans (hxR.trans (le_max_left _ _))
-      have hpos : (0 : ℝ) < 2 ^ j := by positivity
-      have h6 : (2 : ℝ) ^ j * |(z i : ℝ)| ≤ max R 0 + 2 ^ j * 2 := by
-        rw [zpow_add_one₀ two_ne_zero] at h4
-        calc (2 : ℝ) ^ j * |(z i : ℝ)| = |x i - (x i - 2 ^ j * z i)| := by
-              rw [sub_sub_cancel, abs_mul, abs_of_pos hpos]
-          _ ≤ |x i| + |x i - 2 ^ j * z i| := abs_sub _ _
-          _ ≤ _ := add_le_add h5 h4.le
-      have h7 : (1 : ℝ) ≤ 2 ^ k * 2 ^ j := by
-        rw [← zpow_natCast, ← zpow_add₀ two_ne_zero]
-        exact one_le_zpow₀ one_le_two (by linarith)
-      have h8 : max R 0 ≤ 2 ^ j * (max R 0 * 2 ^ k) := by
-        nlinarith [le_max_right R 0]
-      have h9 : |(z i : ℝ)| ≤ max R 0 * 2 ^ k + 2 := by
-        refine le_of_mul_le_mul_left ?_ hpos
-        rw [mul_add]
-        linarith
-      have h10 : ((|z i| : ℤ) : ℝ) ≤ (Z : ℝ) := by
-        rw [Int.cast_abs]
-        exact h9.trans (Int.le_ceil _)
-      exact Int.cast_le.1 h10
+      by_contra! ⟨x, hx⟩
+      have hxR := mem_closedBall_zero_iff.1 (hR (subset_tsupport v (right_ne_zero_of_mul hx)))
+      exact haF (Finset.mem_product.2 ⟨Finset.mem_Icc.2 ⟨hj1, hj2⟩, Fintype.mem_piFinset.2
+        fun i ↦ Finset.mem_Icc.2 (abs_le.1 (abs_index_le_of_mem_gridCube hj1
+          (h3 (ha.support_subset (left_ne_zero_of_mul hx))) hxR i))⟩)
     simp only [h0, integral_zero, abs_zero]
     exact hε.le
 
@@ -418,6 +414,89 @@ theorem exists_subseq_cubePart {ξ : ℕ → lp (fun _ : Atom n ↦ ℝ) 1} {R :
         (abs_setIntegral_cubePart_le _ Q hs).trans (by gcongr; exact hle _)
   exact ⟨φ ∘ ψ, hφ.comp hψ, m, f₀, hm.comp hψ.tendsto_atTop, hf₀, hf⟩
 
+/-- **Weak limits of the parts belonging to one cube are multiples of atoms**: if the parts of `ξ k`
+belonging to the cube `Q` converge weakly in `L¹` to `f₀` and their norms converge to `m`, then
+`f₀` defines an element `y ∈ H¹` with `‖y‖ ≤ 4ⁿ m` and `⟨b, y⟩ = ∫ f₀ b` for `b ∈ BMO`. -/
+theorem exists_H1_of_tendstoWeakL1_cubePart {ξ : ℕ → lp (fun _ : Atom n ↦ ℝ) 1}
+    {Q : ℤ × (Fin n → ℤ)} {m : ℝ} {f₀ : EuclideanSpace ℝ (Fin n) → ℝ}
+    (hm : Tendsto (fun k ↦ ‖cubePart (ξ k) Q‖) atTop (𝓝 m)) (hf₀ : Integrable f₀)
+    (hw : TendstoWeakL1 (fun k ↦ (atomSum n (cubePart (ξ k) Q) :
+      EuclideanSpace ℝ (Fin n) → ℝ)) f₀ volume) :
+    ∃ y : H1 n, ‖y‖ ≤ 4 ^ n * m ∧ ∀ b : Space n ℝ, pairingSpace b y = ∫ x, f₀ x * b.toFun x := by
+  set D := gridCube Q.1 Q.2
+  have hD : MeasurableSet D := measurableSet_gridCube _ _
+  have hm0 : 0 ≤ m := ge_of_tendsto' hm fun k ↦ norm_nonneg _
+  have hM : 0 ≤ m * (((2 : ℝ) ^ Q.1) ^ n)⁻¹ := by positivity
+  have hset (s : Set (EuclideanSpace ℝ (Fin n))) (hs : MeasurableSet s) :
+      Tendsto (fun k ↦ ∫ x in s, atomSum n (cubePart (ξ k) Q) x) atTop (𝓝 (∫ x in s, f₀ x)) := by
+    simpa [← integral_indicator hs, ← indicator_mul_left] using
+      hw.tendsto_integral (stronglyMeasurable_const (b := (1 : ℝ)).indicator hs) (C := 1)
+        fun x ↦ by by_cases h : x ∈ s <;> simp [h]
+  have h1 : ∀ᵐ x, |f₀ x| ≤ D.indicator (fun _ ↦ m * (((2 : ℝ) ^ Q.1) ^ n)⁻¹) x :=
+    ae_abs_le_indicator_of_setIntegral hf₀ hD (volume_cube_ne_top _ _) fun s hs ↦
+      le_of_tendsto_of_tendsto' (hset s hs).abs
+        ((hm.mul_const _).mul_const _) fun k ↦ abs_setIntegral_cubePart_le _ Q hs
+  have h0 : ∫ x, f₀ x = 0 := by
+    have h2 := hset univ .univ
+    simp only [setIntegral_univ, integral_cubePart] at h2
+    exact tendsto_nhds_unique h2 tendsto_const_nhds
+  have hae : D.indicator f₀ =ᵐ[volume] f₀ := by
+    filter_upwards [h1] with x hx
+    by_cases hxD : x ∈ D
+    · rw [indicator_of_mem hxD]
+    · rw [indicator_of_notMem hxD, abs_nonpos_iff] at hx
+      rw [indicator_of_notMem hxD, hx]
+  have hB : BddMeanZero (D.indicator f₀) (WithLp.toLp 2 fun i ↦ (2 : ℝ) ^ Q.1 * Q.2 i)
+      (2 ^ (Q.1 + 1)) (m * (((2 : ℝ) ^ Q.1) ^ n)⁻¹) := by
+    refine ⟨by positivity, hf₀.aestronglyMeasurable.indicator hD, support_indicator_subset,
+      ?_, by rw [integral_congr_ae hae, h0]⟩
+    filter_upwards [h1, hae] with x hx hx'
+    rw [hx']
+    exact hx.trans (indicator_le_self' (fun _ _ ↦ hM) x)
+  obtain ⟨y, -, hy, hyb⟩ := exists_H1_of_bddMeanZero hB
+  refine ⟨y, hy.trans_eq ?_, fun b ↦ ?_⟩
+  · rw [volume_real_cube _ (by positivity), zpow_add_one₀ two_ne_zero,
+      show 2 * ((2 : ℝ) ^ Q.1 * 2) = 4 * 2 ^ Q.1 by ring, mul_pow]
+    field_simp
+  · rw [hyb]
+    exact integral_congr_ae (hae.mono fun x hx ↦ congrArg (· * b.toFun x) hx)
+
+/-- A bounded sequence of coefficient families has a subsequence along which, for every cube of the
+family, the norms converge and the atomic sums converge weakly in `L¹`. -/
+private theorem exists_subseq_forall_cubePart {ξ : ℕ → lp (fun _ : Atom n ↦ ℝ) 1} {R : ℝ}
+    (hξ : ∀ k, ‖ξ k‖ ≤ R) : ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ Q : ℤ × (Fin n → ℤ),
+      ∃ (m : ℝ) (f₀ : EuclideanSpace ℝ (Fin n) → ℝ),
+        Tendsto (fun k ↦ ‖cubePart (ξ (φ k)) Q‖) atTop (𝓝 m) ∧ Integrable f₀ volume ∧
+          TendstoWeakL1 (fun k ↦ (atomSum n (cubePart (ξ (φ k)) Q) :
+            EuclideanSpace ℝ (Fin n) → ℝ)) f₀ volume := by
+  obtain ⟨e, he⟩ := exists_surjective_nat (ℤ × (Fin n → ℤ))
+  obtain ⟨φ, hφ, hP⟩ := exists_strictMono_forall (P := fun i φ ↦
+      ∃ (m : ℝ) (f₀ : EuclideanSpace ℝ (Fin n) → ℝ),
+        Tendsto (fun k ↦ ‖cubePart (ξ (φ k)) (e i)‖) atTop (𝓝 m) ∧ Integrable f₀ volume ∧
+          TendstoWeakL1 (fun k ↦ (atomSum n (cubePart (ξ (φ k)) (e i)) :
+            EuclideanSpace ℝ (Fin n) → ℝ)) f₀ volume)
+    (fun i φ _ ↦ exists_subseq_cubePart (fun k ↦ hξ (φ k)) (e i))
+    (fun i φ ψ hψ ⟨m, f₀, h1, h2, h3⟩ ↦
+      ⟨m, f₀, h1.comp hψ.tendsto_atTop, h2, h3.comp_strictMono hψ⟩)
+    (fun i φ l ⟨m, f₀, h1, h2, h3⟩ ↦ ⟨m, f₀, (tendsto_add_atTop_iff_nat l).1 h1, h2,
+      fun g hg hg1 ↦ (tendsto_add_atTop_iff_nat l).1 (h3 g hg hg1)⟩)
+  exact ⟨φ, hφ, fun Q ↦ (he Q).elim fun i hi ↦ hi ▸ hP i⟩
+
+/-- If a functional on the coefficients is at most `η` on all atoms except those belonging to
+finitely many cubes, then up to `η ‖ξ‖` it only sees these cubes. -/
+private theorem abs_apply_sub_sum_cubePart_le (T : lp (fun _ : Atom n ↦ ℝ) 1 →L[ℝ] ℝ) {η : ℝ}
+    (hη : 0 ≤ η) {F : Finset (ℤ × (Fin n → ℤ))}
+    (hF : ∀ a : Atom n, a.index ∉ F → |T (lp.single 1 a 1)| ≤ η)
+    (ξ : lp (fun _ : Atom n ↦ ℝ) 1) : |T ξ - ∑ Q ∈ F, T (cubePart ξ Q)| ≤ η * ‖ξ‖ := by
+  have h1 : T ξ - ∑ Q ∈ F, T (cubePart ξ Q) = T (restrictAtoms ξ {a | a.index ∉ F}) := by
+    nth_rewrite 1 [eq_sum_restrictAtoms_add ξ F]
+    rw [map_add, map_sum]
+    exact add_sub_cancel_left _ _
+  rw [h1]
+  refine (abs_apply_restrictAtoms_le T (C := η) (fun a ha ↦ hF a ha) _).trans ?_
+  gcongr
+  exact norm_restrictAtoms_le _ _
+
 /-- **Weak compactness in the Hardy space** (Coifman–Weiss): a bounded sequence in `H¹(ℝⁿ)` has a
 subsequence which converges, tested against continuous functions of compact support, to an element
 of `H¹`. -/
@@ -432,76 +511,20 @@ theorem H1.exists_subseq_tendsto (hn : 0 < n) {x : ℕ → H1 n} {R : ℝ} (hx :
     obtain ⟨ξ, h1, h2⟩ := Submodule.Quotient.norm_mk_lt (x k) one_pos
     exact ⟨ξ, h1, h2.le.trans (by linarith [hx k])⟩
   choose ξ hξx hξ using hrep
-  -- a diagonal sequence
-  obtain ⟨e, he⟩ := exists_surjective_nat (ℤ × (Fin n → ℤ))
-  obtain ⟨φ, hφ, hP⟩ := exists_strictMono_forall (P := fun i φ ↦
-      ∃ (m : ℝ) (f₀ : EuclideanSpace ℝ (Fin n) → ℝ),
-        Tendsto (fun k ↦ ‖cubePart (ξ (φ k)) (e i)‖) atTop (𝓝 m) ∧ Integrable f₀ volume ∧
-          TendstoWeakL1 (fun k ↦ (atomSum n (cubePart (ξ (φ k)) (e i)) :
-            EuclideanSpace ℝ (Fin n) → ℝ)) f₀ volume)
-    (fun i φ _ ↦ exists_subseq_cubePart (fun k ↦ hξ (φ k)) (e i))
-    (fun i φ ψ hψ ⟨m, f₀, h1, h2, h3⟩ ↦
-      ⟨m, f₀, h1.comp hψ.tendsto_atTop, h2, h3.comp_strictMono hψ⟩)
-    (fun i φ l ⟨m, f₀, h1, h2, h3⟩ ↦ ⟨m, f₀, (tendsto_add_atTop_iff_nat l).1 h1, h2,
-      fun g hg hg1 ↦ (tendsto_add_atTop_iff_nat l).1 (h3 g hg hg1)⟩)
-  have hP' (Q : ℤ × (Fin n → ℤ)) := (he Q).elim fun i hi ↦ hi ▸ hP i
-  choose m f₀ hm hf₀ hw using hP'
+  obtain ⟨φ, hφ, hP⟩ := exists_subseq_forall_cubePart hξ
+  choose m f₀ hm hf₀ hw using hP
   refine ⟨φ, hφ, ?_⟩
   have hm0 (Q : ℤ × (Fin n → ℤ)) : 0 ≤ m Q := ge_of_tendsto' (hm Q) fun k ↦ norm_nonneg _
   have hmsum (F : Finset (ℤ × (Fin n → ℤ))) : ∑ Q ∈ F, m Q ≤ R + 1 :=
     le_of_tendsto' (tendsto_finsetSum F fun Q _ ↦ hm Q) fun k ↦
       (sum_norm_restrictAtoms_le _ F).trans (hξ _)
   have hms : Summable m := summable_of_sum_le hm0 hmsum
-  -- weak limits tested with bounded functions
   have hwt (Q : ℤ × (Fin n → ℤ)) {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : StronglyMeasurable v)
       {C : ℝ} (hC : ∀ x, |v x| ≤ C) :
       Tendsto (fun k ↦ ∫ x, atomSum n (cubePart (ξ (φ k)) Q) x * v x) atTop
         (𝓝 (∫ x, f₀ Q x * v x)) := by
-    have h := (hw Q).tendsto_integral hv (C := C) hC
-    simpa only [RCLike.inner_apply, conj_trivial, mul_comm] using h
-  -- the limits are multiples of atoms
-  have hlim (Q : ℤ × (Fin n → ℤ)) : ∃ y : H1 n, ‖y‖ ≤ 4 ^ n * m Q ∧
-      ∀ b : Space n ℝ, pairingSpace b y = ∫ x, f₀ Q x * b.toFun x := by
-    set D := gridCube Q.1 Q.2
-    have hD : MeasurableSet D := measurableSet_gridCube _ _
-    have hDt : volume D ≠ ⊤ := volume_cube_ne_top _ _
-    have h1 : ∀ᵐ x, |f₀ Q x| ≤ D.indicator (fun _ ↦ m Q * (((2 : ℝ) ^ Q.1) ^ n)⁻¹) x := by
-      refine ae_abs_le_indicator_of_setIntegral (hf₀ Q) hD hDt fun s hs ↦ ?_
-      have h2 := hwt Q (v := s.indicator fun _ ↦ 1) (stronglyMeasurable_const.indicator hs)
-        (C := 1) fun x ↦ by by_cases h : x ∈ s <;> simp [h]
-      have h3 (g : EuclideanSpace ℝ (Fin n) → ℝ) :
-          ∫ x, g x * s.indicator (fun _ ↦ 1) x = ∫ x in s, g x := by
-        simp [← integral_indicator hs, ← indicator_mul_right]
-      simp only [h3] at h2
-      exact le_of_tendsto_of_tendsto' h2.abs (((hm Q).mul_const _).mul_const _) fun k ↦
-        abs_setIntegral_cubePart_le _ Q hs
-    have h0 : ∫ x, f₀ Q x = 0 := by
-      have h2 := hwt Q (v := fun _ ↦ 1) stronglyMeasurable_const (C := 1) fun x ↦ by simp
-      simp only [mul_one, integral_cubePart] at h2
-      exact tendsto_nhds_unique h2 tendsto_const_nhds
-    have hae : D.indicator (f₀ Q) =ᵐ[volume] f₀ Q := by
-      filter_upwards [h1] with x hx
-      by_cases hxD : x ∈ D
-      · rw [indicator_of_mem hxD]
-      · rw [indicator_of_notMem hxD, abs_nonpos_iff] at hx
-        rw [indicator_of_notMem hxD, hx]
-    have hB : BddMeanZero (D.indicator (f₀ Q)) (WithLp.toLp 2 fun i ↦ (2 : ℝ) ^ Q.1 * Q.2 i)
-        (2 ^ (Q.1 + 1)) (m Q * (((2 : ℝ) ^ Q.1) ^ n)⁻¹) := by
-      refine ⟨by positivity, (hf₀ Q).aestronglyMeasurable.indicator hD, support_indicator_subset,
-        ?_, by rw [integral_congr_ae hae, h0]⟩
-      have hM : 0 ≤ m Q * (((2 : ℝ) ^ Q.1) ^ n)⁻¹ := mul_nonneg (hm0 Q) (by positivity)
-      filter_upwards [h1, hae] with x hx hx'
-      rw [hx']
-      exact hx.trans (indicator_le_self' (fun _ _ ↦ hM) x)
-    obtain ⟨y, -, hy, hyb⟩ := exists_H1_of_bddMeanZero hB
-    refine ⟨y, hy.trans_eq ?_, fun b ↦ ?_⟩
-    · have hpos : (0 : ℝ) < 2 ^ Q.1 := by positivity
-      rw [volume_real_cube _ (by positivity), zpow_add_one₀ two_ne_zero,
-        show 2 * ((2 : ℝ) ^ Q.1 * 2) = 4 * 2 ^ Q.1 by ring, mul_pow]
-      field_simp
-    · rw [hyb]
-      exact integral_congr_ae (hae.mono fun x hx ↦ congrArg (· * b.toFun x) hx)
-  choose y hy hyb using hlim
+    simpa only [RCLike.inner_apply, conj_trivial, mul_comm] using (hw Q).tendsto_integral hv hC
+  choose y hy hyb using fun Q ↦ exists_H1_of_tendstoWeakL1_cubePart (hm Q) (hf₀ Q) (hw Q)
   have hys : Summable y := .of_norm_bounded (hms.mul_left (4 ^ n)) hy
   refine ⟨∑' Q, y Q, ?_, fun b v hv hvc hbv ↦ ?_⟩
   · refine (tsum_of_norm_bounded (hms.mul_left (4 ^ n)).hasSum hy).trans ?_
@@ -512,13 +535,13 @@ theorem H1.exists_subseq_tendsto (hn : 0 < n) {x : ℕ → H1 n} {R : ℝ} (hx :
   obtain ⟨C, hC⟩ := hvc.exists_bound_of_continuous hv
   have hvL : MemLp v ∞ volume := memLp_top_of_bound hv.aestronglyMeasurable C (.of_forall hC)
   have hR : 0 ≤ R + 1 := (norm_nonneg _).trans (hξ 0)
-  have hcoef (a : Atom n) : functional b (lp.single 1 a 1) =
-      ∫ x, (a.val : EuclideanSpace ℝ (Fin n) → ℝ) x * v x := by
-    rw [functional_eq_integral hvL hbv, atomSum_single]
   refine Metric.tendsto_atTop'.2 fun ε hε ↦ ?_
   set η := ε / (2 * (R + 1) + 2)
   have hη : 0 < η := by positivity
   obtain ⟨F, hF⟩ := exists_finset_abs_coeffs_le hn hv hvc hη
+  replace hF (a : Atom n) (ha : a.index ∉ F) : |functional b (lp.single 1 a 1)| ≤ η := by
+    rw [functional_eq_integral hvL hbv, atomSum_single]
+    exact hF a ha
   -- the finitely many cubes in `F`
   have hfin : Tendsto (fun k ↦ ∑ Q ∈ F, functional b (cubePart (ξ (φ k)) Q)) atTop
       (𝓝 (∑ Q ∈ F, pairingSpace b (y Q))) := by
@@ -529,27 +552,15 @@ theorem H1.exists_subseq_tendsto (hn : 0 < n) {x : ℕ → H1 n} {R : ℝ} (hx :
   -- the remaining cubes, for the sequence
   have htail (k : ℕ) : |pairingSpace b (x (φ k)) - ∑ Q ∈ F, functional b (cubePart (ξ (φ k)) Q)| ≤
       η * (R + 1) := by
-    have h1 : pairingSpace b (x (φ k)) - ∑ Q ∈ F, functional b (cubePart (ξ (φ k)) Q) =
-        functional b (restrictAtoms (ξ (φ k)) {a | a.index ∉ F}) := by
-      rw [← hξx, pairingSpace_mk]
-      nth_rewrite 1 [eq_sum_restrictAtoms_add (ξ (φ k)) F]
-      rw [map_add, map_sum]
-      exact add_sub_cancel_left _ _
-    rw [h1]
-    refine (abs_apply_restrictAtoms_le (functional b) (C := η) (fun a ha ↦ ?_) _).trans ?_
-    · rw [hcoef]
-      exact hF a ha
-    · gcongr
-      exact (norm_restrictAtoms_le _ _).trans (hξ _)
+    rw [← hξx, pairingSpace_mk]
+    exact (abs_apply_sub_sum_cubePart_le _ hη.le hF _).trans (by gcongr; exact hξ _)
   -- the remaining cubes, for the limit
   have hytail (Q : ℤ × (Fin n → ℤ)) (hQ : Q ∉ F) : |pairingSpace b (y Q)| ≤ η * m Q := by
     rw [hyb, integral_congr_ae (hbv.mono fun x hx ↦ congrArg (f₀ Q x * ·) hx)]
     refine le_of_tendsto_of_tendsto' (hwt Q hv.stronglyMeasurable hC).abs ((hm Q).const_mul η)
       fun k ↦ ?_
     rw [← functional_eq_integral hvL hbv]
-    refine abs_apply_restrictAtoms_le (functional b) (fun a ha ↦ ?_) _
-    rw [hcoef]
-    refine hF a ?_
+    refine abs_apply_restrictAtoms_le (functional b) (fun a ha ↦ hF a ?_) _
     rwa [show a.index = Q from ha]
   have hlimtail : |pairingSpace b (∑' Q, y Q) - ∑ Q ∈ F, pairingSpace b (y Q)| ≤
       η * (R + 1) := by

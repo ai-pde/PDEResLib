@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Density
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChainRuleZero
 import Mathlib.Basic.Real.Sign
 
@@ -32,8 +33,9 @@ maximum-principle arguments.
   `μ Ω < ∞`, the formulas `MemWkp.weakFDeriv_abs`, `.weakFDeriv_posPart`, ..., and
   `MemWkp.ae_weakFDeriv_eq_zero_of_eq`; and the dyadic slices of `|u|`, `u ∈ W^{1,1}(Ω)`:
   `MemWkp.tsum_eLpNorm_weakFDeriv_dyadic_truncation_le`.
-* `PDEResLib.tendsto_eLpNorm_weakFDeriv_posPart_sub`: continuity of `u ↦ u⁺` in `W^{1,p}`,
-  `1 ≤ p < ∞`.
+* `PDEResLib.tendsto_eLpNorm_weakFDeriv_posPart_sub_const_sub`: continuity of `u ↦ (u - k)⁺` in
+  `W^{1,p}`, `1 ≤ p < ∞`, for every level `k`; `PDEResLib.tendsto_eLpNorm_weakFDeriv_posPart_sub`
+  is the case `k = 0`.
 * `W₀^{1,p}(Ω)`, `1 ≤ p < ∞`: `PDEResLib.MemWkpZero.posPart_sub_const` (`k ≥ 0`), `.posPart`,
   `.negPart`, `.abs`, `.max`, `.min`, `.min_const` (`c ≥ 0`), `.max_const` (`c ≤ 0`),
   `.min_max_sub_const` (`0 ≤ k ≤ h`).
@@ -41,16 +43,17 @@ maximum-principle arguments.
 ## Implementation notes
 
 * `|u|` is the limit of `√(u² + εₙ²)` (smooth, with derivative bounded by `1`), via the chain rule
-  `HasWeakFDeriv.comp_contDiff_real` and dominated convergence in the weak formulation; this gives
-  `D|u| = sign u • Du` with `sign 0 = 0`.
+  `HasWeakFDeriv.comp_contDiff_real` and the closure of weak differentials under `L¹_loc` limits
+  (`hasWeakFDeriv_of_tendsto_eLpNorm_one`); this gives `D|u| = sign u • Du` with `sign 0 = 0`.
 * `Du = 0` a.e. on `{u = 0}` then follows without a further limit: `u⁺ = (u + |u|) / 2` has the
   weak differential `W = (Du + sign u • Du) / 2`, and `|u⁺| = u⁺` gives `W = sign(u⁺) • W` by
   uniqueness, which vanishes where `u = 0`. Then `Du⁺ = 1_{u > 0} Du`.
-* In `W₀^{1,p}`, `(u - k)⁺` (`k ≥ 0`) is the `W^{1,p}` limit of `Gₙ ∘ u`,
-  `Gₙ t = posApprox εₙ (t - k)`, which are `C¹` with `Gₙ 0 = 0` and `|Gₙ'| ≤ 1`
-  (`PDEResLib.MemWkpZero.comp_contDiff`); all other `W₀^{1,p}` results are algebraic
-  consequences. `posApprox` vanishes on `(-∞, 0]`, so it also gives approximations
-  `posApprox εₙ ∘ (v - k)` of `(v - k)⁺` supported in `{v > k}`.
+* In `W₀^{1,p}`, `(u - k)⁺` (`k ≥ 0`) is the `W^{1,p}` limit of `(φₙ - k)⁺` for test functions
+  `φₙ → u`, which are in `W₀^{1,p}` by their compact supports
+  (`PDEResLib.MemWkp.memWkpZero_of_ae_eq_zero`); all other `W₀^{1,p}` results are algebraic
+  consequences.
+* `posApprox` vanishes on `(-∞, 0]`, so it gives approximations `posApprox εₙ ∘ (v - k)` of
+  `(v - k)⁺` supported in `{v > k}`.
 * With constants, `W^{1,p}` membership needs a sign condition on the level or `μ Ω < ∞` (a nonzero
   constant is not in `Lᵖ` of a set of infinite measure); the weak-differential formulas need
   neither.
@@ -280,55 +283,40 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 `x ↦ sign (u x) • Du x` is a weak differential of `|u|`. -/
 theorem HasWeakFDeriv.abs (hu : HasWeakFDeriv μ Ω u Du) :
     HasWeakFDeriv μ Ω (fun x ↦ |u x|) (fun x ↦ Real.sign (u x) • Du x) := by
-  set ε : ℕ → ℝ := fun n ↦ 1 / ((n : ℝ) + 1)
-  have hε : ∀ n, ε n ≠ 0 := fun n ↦ Nat.one_div_pos_of_nat.ne'
-  have hn : ∀ n, HasWeakFDeriv μ Ω (fun x ↦ absApprox (ε n) (u x))
-      (fun x ↦ deriv (absApprox (ε n)) (u x) • Du x) := fun n ↦
-    hu.comp_contDiff_real (contDiff_absApprox (hε n)) (abs_deriv_absApprox_le (hε n))
-  have hum := hu.locallyIntegrableOn.aestronglyMeasurable
-  have habs : LocallyIntegrableOn (fun x ↦ |u x|) Ω μ := hu.locallyIntegrableOn.norm
+  have hε (n : ℕ) : 1 / ((n : ℝ) + 1) ≠ 0 := Nat.one_div_pos_of_nat.ne'
+  have hsign : AEStronglyMeasurable (fun x ↦ Real.sign (u x)) (μ.restrict Ω) :=
+    (measurable_real_sign.comp_aemeasurable
+      hu.locallyIntegrableOn.aestronglyMeasurable.aemeasurable).aestronglyMeasurable
   have hD : LocallyIntegrableOn (fun x ↦ Real.sign (u x) • Du x) Ω μ :=
     locallyIntegrableOn_of_norm_le_add hu.locallyIntegrableOn_deriv
-      (((measurable_real_sign.comp_aemeasurable hum.aemeasurable).aestronglyMeasurable).smul
-        hu.locallyIntegrableOn_deriv.aestronglyMeasurable) 0 1 fun x ↦ by
+      (hsign.smul hu.locallyIntegrableOn_deriv.aestronglyMeasurable) 0 1 fun x ↦ by
       rw [norm_smul, zero_add, one_mul]
       exact mul_le_of_le_one_left (norm_nonneg _) (abs_real_sign_le_one _)
-  refine ⟨hD, fun v ↦ ⟨habs, (ContinuousLinearMap.apply ℝ ℝ v).locallyIntegrableOn_comp hD,
-    fun φ ↦ ?_⟩⟩
-  rw [setIntegral_fderiv_testFunction_smul_eq_integral, setIntegral_testFunction_smul_eq_integral]
-  have hlhs : Tendsto (fun n ↦ ∫ x, fderiv ℝ φ x v • absApprox (ε n) (u x) ∂μ) atTop
-      (𝓝 (∫ x, fderiv ℝ φ x v • |u x| ∂μ)) := by
-    refine tendsto_integral_of_dominated_convergence (fun x ↦ ‖fderiv ℝ φ x v • (|u x| + 1)‖)
-      (fun n ↦ (integrable_fderiv_testFunction_smul φ v (hn n).locallyIntegrableOn).1)
-      (integrable_fderiv_testFunction_smul φ v (habs.add (locallyIntegrableOn_const 1))).norm
-      (fun n ↦ ae_of_all _ fun x ↦ ?_) (ae_of_all _ fun x ↦ ?_)
-    · rw [norm_smul, norm_smul]
-      refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
-      rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (absApprox_pos (hε n) _),
-        abs_of_nonneg (by positivity)]
-      refine (absApprox_le _ _).trans ?_
-      gcongr
+  refine hasWeakFDeriv_of_tendsto_eLpNorm_one hu.locallyIntegrableOn.norm hD fun K hK hKΩ ↦ ?_
+  have hn (n : ℕ) := hu.comp_contDiff_real (contDiff_absApprox (hε n))
+    (abs_deriv_absApprox_le (hε n))
+  refine ⟨Ω, _, _, hKΩ, .of_forall hn, tendsto_eLpNorm_zero_of_dominated ENNReal.one_ne_top
+    (fun n ↦ ((hn n).locallyIntegrableOn.aestronglyMeasurable.sub
+      hu.locallyIntegrableOn.norm.aestronglyMeasurable).mono_set hKΩ)
+    (g := fun _ ↦ 1) (memLp_one_iff_integrable.2 (integrableOn_const hK.measure_lt_top.ne))
+    (fun n ↦ ae_of_all _ fun x ↦ ?_) (ae_of_all _ fun x ↦ ?_),
+    tendsto_eLpNorm_zero_of_dominated ENNReal.one_ne_top
+    (fun n ↦ ((hn n).locallyIntegrableOn_deriv.aestronglyMeasurable.sub
+      hD.aestronglyMeasurable).mono_set hKΩ)
+    ((memLp_one_iff_integrable.2 (hu.locallyIntegrableOn_deriv.integrableOn_compact_subset hKΩ
+      hK)).norm.const_mul 2) (fun n ↦ ae_of_all _ fun x ↦ ?_) (ae_of_all _ fun x ↦ ?_)⟩
+  · have h1 : |1 / ((n : ℝ) + 1)| ≤ 1 := by
       rw [abs_of_pos Nat.one_div_pos_of_nat]
-      exact div_le_one_of_le₀ (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]) (by positivity)
-    · exact (tendsto_absApprox (u x)).const_smul _
-  have hrhs : Tendsto (fun n ↦ ∫ x, φ x • (deriv (absApprox (ε n)) (u x) • Du x) v ∂μ) atTop
-      (𝓝 (∫ x, φ x • (Real.sign (u x) • Du x) v ∂μ)) := by
-    refine tendsto_integral_of_dominated_convergence (fun x ↦ ‖φ x • Du x v‖)
-      (fun n ↦ (TestFunction.integrable_smul φ
-        ((ContinuousLinearMap.apply ℝ ℝ v).locallyIntegrableOn_comp
-          (hn n).locallyIntegrableOn_deriv)).1)
-      (TestFunction.integrable_smul φ ((ContinuousLinearMap.apply ℝ ℝ v).locallyIntegrableOn_comp
-        hu.locallyIntegrableOn_deriv)).norm
-      (fun n ↦ ae_of_all _ fun x ↦ ?_) (ae_of_all _ fun x ↦ ?_)
-    · simp only [smul_apply, norm_smul]
-      rw [← mul_assoc, mul_comm ‖φ x‖, mul_assoc]
-      exact mul_le_of_le_one_left (by positivity) (abs_deriv_absApprox_le (hε n) _)
-    · simp only [smul_apply]
-      exact ((tendsto_deriv_absApprox (u x)).smul_const _).const_smul _
-  have hid : ∀ n, ∫ x, fderiv ℝ φ x v • absApprox (ε n) (u x) ∂μ =
-      -∫ x, φ x • (deriv (absApprox (ε n)) (u x) • Du x) v ∂μ := fun n ↦
-    ((hn n).hasWeakLineDeriv v).integral_fderiv_smul_eq φ
-  exact tendsto_nhds_unique (hlhs.congr hid) hrhs.neg
+      exact div_le_one_of_le₀ (by simp) (by positivity)
+    exact abs_sub_le_iff.2 ⟨by linarith [absApprox_le (1 / ((n : ℝ) + 1)) (u x)],
+      by linarith [abs_le_absApprox (1 / ((n : ℝ) + 1)) (u x)]⟩
+  · simpa using (tendsto_absApprox (u x)).sub_const |u x|
+  · rw [← sub_smul, norm_smul]
+    gcongr
+    exact (norm_sub_le _ _).trans ((add_le_add (abs_deriv_absApprox_le (hε n) _)
+      (abs_real_sign_le_one _)).trans_eq one_add_one_eq_two)
+  · simpa using ((tendsto_deriv_absApprox (u x)).smul_const (Du x)).sub_const
+      (Real.sign (u x) • Du x)
 
 /-- `u - c` has the same weak differential as `u`. -/
 private theorem HasWeakFDeriv.sub_const (hu : HasWeakFDeriv μ Ω u Du) (c : ℝ) :
@@ -710,10 +698,47 @@ section Continuity
 
 variable {p : ℝ≥0∞}
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarMeasure] in
-/-- `fun t : ℝ ↦ if 0 < t then (1 : ℝ) else 0` is measurable. -/
-private theorem measurable_step : Measurable fun t : ℝ ↦ if 0 < t then (1 : ℝ) else 0 :=
-  Measurable.ite measurableSet_Ioi measurable_const measurable_const
+/-- **Continuity of the truncation at a level `k` in `W^{1,p}`**, `1 ≤ p < ∞`: if `u n → u₀` in
+`W^{1,p}(Ω)` (in `Lᵖ(Ω)` with `D (u n) → D u₀` in `Lᵖ(Ω)`), then
+`D (u n - k)⁺ → D (u₀ - k)⁺` in `Lᵖ(Ω)`. -/
+theorem tendsto_eLpNorm_weakFDeriv_posPart_sub_const_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤)
+    {u : ℕ → E → ℝ} {u₀ : E → ℝ} (hu : ∀ n, MemWkp μ Ω p 1 (u n)) (hu₀ : MemWkp μ Ω p 1 u₀)
+    (h0 : Tendsto (fun n ↦ eLpNorm (fun x ↦ u n x - u₀ x) p (μ.restrict Ω)) atTop (𝓝 0))
+    (h1 : Tendsto (fun n ↦ eLpNorm (fun x ↦ weakFDeriv μ Ω (u n) x - weakFDeriv μ Ω u₀ x) p
+      (μ.restrict Ω)) atTop (𝓝 0)) (k : ℝ) :
+    Tendsto (fun n ↦ eLpNorm (fun x ↦ weakFDeriv μ Ω (fun y ↦ max (u n y - k) 0) x -
+      weakFDeriv μ Ω (fun y ↦ max (u₀ y - k) 0) x) p (μ.restrict Ω)) atTop (𝓝 0) := by
+  refine tendsto_of_subseq_tendsto fun ns hns ↦ ?_
+  obtain ⟨ms, hms, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm
+    (zero_lt_one.trans_le hp).ne' (h0.comp hns)).exists_seq_tendsto_ae
+  refine ⟨ms, ?_⟩
+  set v : ℕ → E → ℝ := fun m ↦ u (ns (ms m))
+  have hDu₀ := hu₀.memLp_weakFDeriv le_rfl
+  have hset {w : E → ℝ} (hw : MemWkp μ Ω p 1 w) : NullMeasurableSet {x | k < w x} (μ.restrict Ω) :=
+    nullMeasurableSet_lt aemeasurable_const hw.aestronglyMeasurable.aemeasurable
+  -- the term `(1_{v > k} - 1_{u₀ > k}) Du₀` tends to `0` by dominated convergence
+  have ht : Tendsto (fun m ↦ eLpNorm (fun x ↦ {x | k < v m x}.indicator (weakFDeriv μ Ω u₀) x -
+      {x | k < u₀ x}.indicator (weakFDeriv μ Ω u₀) x) p (μ.restrict Ω)) atTop (𝓝 0) := by
+    refine tendsto_eLpNorm_zero_of_dominated hp' (fun m ↦ (hDu₀.aestronglyMeasurable.indicator₀
+      (hset (hu _))).sub (hDu₀.aestronglyMeasurable.indicator₀ (hset hu₀)))
+      (hDu₀.norm.add hDu₀.norm) (fun m ↦ ae_of_all _ fun x ↦ (norm_sub_le _ _).trans
+        (add_le_add (norm_indicator_le_norm_self _ _) (norm_indicator_le_norm_self _ _))) ?_
+    filter_upwards [hae, hu₀.ae_weakFDeriv_eq_zero_of_eq k] with x hx hx0
+    rcases lt_trichotomy (u₀ x) k with h | h | h
+    · refine tendsto_const_nhds.congr' ?_
+      filter_upwards [hx.eventually (gt_mem_nhds h)] with m (hm : v m x < k)
+      simp [hm.not_gt, h.not_gt]
+    · simp [Set.indicator, hx0 h]
+    · refine tendsto_const_nhds.congr' ?_
+      filter_upwards [hx.eventually (lt_mem_nhds h)] with m (hm : k < v m x)
+      simp [hm, h]
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+    (by simpa using ((h1.comp hns).comp hms.tendsto_atTop).add ht) (fun _ ↦ zero_le) fun m ↦ ?_
+  refine (eLpNorm_congr_ae ?_).trans_le ((eLpNorm_add_le hp).trans
+    (add_le_add_left (eLpNorm_indicator_le _ (hset (hu (ns (ms m))))) _))
+  filter_upwards [(hu (ns (ms m))).weakFDeriv_posPart_sub_const k,
+    hu₀.weakFDeriv_posPart_sub_const k] with x h1 h2
+  by_cases h : k < v m x <;> simp [h1, h2, h, v]
 
 /-- **Continuity of the positive part in `W^{1,p}`**, `1 ≤ p < ∞`: if `u n → u₀` in `W^{1,p}(Ω)`
 (in `Lᵖ(Ω)` with `D (u n) → D u₀` in `Lᵖ(Ω)`), then `D (u n)⁺ → D u₀⁺` in `Lᵖ(Ω)` (and
@@ -725,71 +750,7 @@ theorem tendsto_eLpNorm_weakFDeriv_posPart_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
       (μ.restrict Ω)) atTop (𝓝 0)) :
     Tendsto (fun n ↦ eLpNorm (fun x ↦ weakFDeriv μ Ω (fun y ↦ max (u n y) 0) x -
       weakFDeriv μ Ω (fun y ↦ max (u₀ y) 0) x) p (μ.restrict Ω)) atTop (𝓝 0) := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  set step : ℝ → ℝ := fun t ↦ if 0 < t then 1 else 0
-  have hDu₀ := hu₀.memLp_weakFDeriv le_rfl
-  refine tendsto_of_subseq_tendsto fun ns hns ↦ ?_
-  obtain ⟨ms, hms, hae⟩ :=
-    (tendstoInMeasure_of_tendsto_eLpNorm hp0 (h0.comp hns)).exists_seq_tendsto_ae
-  refine ⟨ms, ?_⟩
-  set v : ℕ → E → ℝ := fun m ↦ u (ns (ms m))
-  have hv : ∀ m, MemWkp μ Ω p 1 (v m) := fun m ↦ hu _
-  -- the second term `|1_{v > 0} - 1_{u₀ > 0}| ‖Du₀‖` tends to `0` by dominated convergence
-  set t2 : ℕ → E → ℝ := fun m x ↦ |step (v m x) - step (u₀ x)| * ‖weakFDeriv μ Ω u₀ x‖
-  have hstep : ∀ a b, |step a - step b| ≤ 1 := fun a b ↦ by
-    simp only [step]; split_ifs <;> norm_num
-  have ht2 : Tendsto (fun m ↦ eLpNorm (t2 m) p (μ.restrict Ω)) atTop (𝓝 0) := by
-    refine tendsto_eLpNorm_zero_of_dominated hp' (fun m ↦
-      (((measurable_step.comp_aemeasurable (hv m).aestronglyMeasurable.aemeasurable).sub
-        (measurable_step.comp_aemeasurable hu₀.aestronglyMeasurable.aemeasurable))
-          |>.aestronglyMeasurable.norm).mul hDu₀.aestronglyMeasurable.norm) hDu₀.norm
-      (fun m ↦ ae_of_all _ fun x ↦ ?_) ?_
-    · rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-      exact mul_le_of_le_one_left (norm_nonneg _) (hstep _ _)
-    · filter_upwards [hae, hu₀.ae_weakFDeriv_eq_zero_of_eq 0] with x hx hx0
-      rcases lt_trichotomy (u₀ x) 0 with h | h | h
-      · have hev : ∀ᶠ m in atTop, t2 m x = 0 := by
-          filter_upwards [hx.eventually (gt_mem_nhds h)] with m hm
-          have hm : v m x < 0 := hm
-          simp only [t2, step, ite_eq_right (not_lt.2 hm.le),
-            ite_eq_right (not_lt.2 h.le), sub_self,
-            abs_zero, zero_mul]
-        exact tendsto_const_nhds.congr' (hev.mono fun m hm ↦ hm.symm)
-      · simp only [t2, hx0 h, norm_zero, mul_zero]
-        exact tendsto_const_nhds
-      · have hev : ∀ᶠ m in atTop, t2 m x = 0 := by
-          filter_upwards [hx.eventually (lt_mem_nhds h)] with m hm
-          have hm : 0 < v m x := hm
-          simp only [t2, step, ite_eq_left hm, ite_eq_left h, sub_self, abs_zero, zero_mul]
-        exact tendsto_const_nhds.congr' (hev.mono fun m hm ↦ hm.symm)
-  have hlim := ((h1.comp hns).comp hms.tendsto_atTop).add ht2
-  rw [add_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
-    fun m ↦ ?_
-  have hm1 := (hv m).weakFDeriv_posPart
-  have hm0 := hu₀.weakFDeriv_posPart
-  calc eLpNorm (fun x ↦ weakFDeriv μ Ω (fun y ↦ max (v m y) 0) x -
-        weakFDeriv μ Ω (fun y ↦ max (u₀ y) 0) x) p (μ.restrict Ω)
-      ≤ eLpNorm (fun x ↦ ‖weakFDeriv μ Ω (v m) x - weakFDeriv μ Ω u₀ x‖ + t2 m x) p
-          (μ.restrict Ω) := by
-        have hm :=
-          (((hv m).posPart.memLp_weakFDeriv le_rfl).aestronglyMeasurable.sub
-            (hu₀.posPart.memLp_weakFDeriv le_rfl).aestronglyMeasurable)
-        refine eLpNorm_mono_ae_real hm ?_
-        filter_upwards [hm1, hm0] with x hx1 hx0
-        rw [hx1, hx0]
-        simp only [t2, step, Set.indicator, Set.mem_ofPred_eq]
-        have hi := norm_le_insert' (weakFDeriv μ Ω (v m) x) (weakFDeriv μ Ω u₀ x)
-        have hn := norm_nonneg (weakFDeriv μ Ω u₀ x)
-        have hn' := norm_nonneg (weakFDeriv μ Ω (v m) x - weakFDeriv μ Ω u₀ x)
-        split_ifs <;> simp only [sub_zero, zero_sub, norm_neg, sub_self, abs_one, abs_zero,
-          abs_neg, one_mul, zero_mul, add_zero, norm_zero] <;> linarith
-    _ ≤ eLpNorm (fun x ↦ weakFDeriv μ Ω (v m) x - weakFDeriv μ Ω u₀ x) p (μ.restrict Ω) +
-          eLpNorm (t2 m) p (μ.restrict Ω) := by
-        have hm := ((hv m).memLp_weakFDeriv le_rfl).aestronglyMeasurable.sub
-          hDu₀.aestronglyMeasurable
-        exact (eLpNorm_add_le hp).trans_eq
-          (congrArg (· + eLpNorm (t2 m) p (μ.restrict Ω)) (eLpNorm_norm _ hm))
+  simpa using tendsto_eLpNorm_weakFDeriv_posPart_sub_const_sub hp hp' hu hu₀ h0 h1 0
 
 end Continuity
 
@@ -799,81 +760,29 @@ section MemWkpZero
 
 variable {p : ℝ≥0∞}
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarMeasure] in
-/-- If `0 ≤ k`, then the absolute value of `max (t - k) 0` is bounded above by the absolute value
-of `t`. -/
-private theorem abs_max_sub_zero_le {k : ℝ} (hk : 0 ≤ k) (t : ℝ) : |max (t - k) 0| ≤ |t| := by
-  rcases le_total (t - k) 0 with h | h
-  · simp [h]
-  · rw [max_eq_left h, abs_of_nonneg h, abs_of_nonneg (by linarith)]
-    linarith
-
 /-- **Truncation at a level `k ≥ 0` in `W₀^{1,p}`**: for `u ∈ W₀^{1,p}(Ω)`, `1 ≤ p < ∞`,
 `(u - k)⁺ ∈ W₀^{1,p}(Ω)`. -/
 theorem MemWkpZero.posPart_sub_const (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkpZero μ Ω p 1 u)
     {k : ℝ} (hk : 0 ≤ k) : MemWkpZero μ Ω p 1 (fun x ↦ max (u x - k) 0) := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  have hW := hu.memWkp
-  have hDu := hW.hasWeakFDeriv_weakFDeriv le_rfl
-  have hWk := hW.posPart_sub_const hk
-  -- the `C¹` approximations `G n t = F_{εₙ}(t - k)` of `t ↦ (t - k)⁺`
-  set ε : ℕ → ℝ := fun n ↦ 1 / ((n : ℝ) + 1)
-  have hε : ∀ n, ε n ≠ 0 := fun n ↦ Nat.one_div_pos_of_nat.ne'
-  set G : ℕ → ℝ → ℝ := fun n t ↦ posApprox (ε n) (t - k)
-  have hGd : ∀ n t, HasDerivAt (G n) (posApproxDeriv (ε n) (t - k)) t := fun n t ↦
-    (hasDerivAt_posApprox (hε n) (t - k)).comp_sub_const t k
-  have hGc : ∀ n, ContDiff ℝ 1 (G n) := fun n ↦
-    (contDiff_posApprox (hε n)).comp (contDiff_id.sub contDiff_const)
-  have hGb : ∀ n t, |deriv (G n) t| ≤ 1 := fun n t ↦ by
-    rw [(hGd n t).deriv]; exact abs_posApproxDeriv_le_one (hε n) _
-  have hGb' : ∀ n y, ‖fderiv ℝ (G n) y‖ ≤ 1 := fun n y ↦ by
-    rw [← norm_deriv_eq_norm_fderiv]; exact hGb n y
-  have hG0 : ∀ n, G n 0 = 0 := fun n ↦ posApprox_of_nonpos (by linarith)
-  have hGu : ∀ n, MemWkpZero μ Ω p 1 (fun x ↦ G n (u x)) := fun n ↦
-    hu.comp_contDiff hp hp' (hGc n) (hGb' n) (hG0 n)
-  have hGt : ∀ n t, |G n t| ≤ |t| := fun n t ↦ by
-    have h := (lipschitzWith_of_norm_fderiv_le ((hGc n).differentiable one_ne_zero)
-      (hGb' n)).norm_sub_le t 0
-    simpa [hG0 n] using h
-  refine memWkpZero_of_tendsto hp hGu hWk ?_ ?_
-  · refine tendsto_eLpNorm_zero_of_dominated hp'
-      (fun n ↦ (hGu n).memLp.aestronglyMeasurable.sub hWk.memLp.aestronglyMeasurable)
-      (hW.memLp.norm.const_mul 2)
-      (fun n ↦ ae_of_all _ fun x ↦ ?_) (ae_of_all _ fun x ↦ ?_)
-    · simp only [Real.norm_eq_abs]
-      linarith [abs_sub (G n (u x)) (max (u x - k) 0), hGt n (u x),
-        abs_max_sub_zero_le hk (u x)]
-    · have h := (tendsto_posApprox (u x - k)).sub_const (max (u x - k) 0)
-      rwa [sub_self] at h
-  -- the differentials
-  have h1 : ∀ n, weakFDeriv μ Ω (fun x ↦ G n (u x)) =ᵐ[μ.restrict Ω]
-      fun x ↦ deriv (G n) (u x) • weakFDeriv μ Ω u x := fun n ↦
-    (hDu.comp_contDiff_real (hGc n) (hGb n)).weakFDeriv_ae_eq
-  have h2 := hW.weakFDeriv_posPart_sub_const k
-  refine tendsto_eLpNorm_zero_of_dominated hp' (fun n ↦
-      ((hGu n).memWkp.memLp_weakFDeriv le_rfl).aestronglyMeasurable.sub
-        (hWk.memLp_weakFDeriv le_rfl).aestronglyMeasurable)
-    ((hW.memLp_weakFDeriv le_rfl).norm.const_mul 2) (fun n ↦ ?_) ?_
-  · filter_upwards [h1 n, h2] with x hx1 hx2
-    rw [hx1, hx2]
-    refine (norm_sub_le _ _).trans ?_
-    rw [norm_smul, two_mul]
-    refine add_le_add (mul_le_of_le_one_left (norm_nonneg _) (hGb n _))
-      (norm_indicator_le_norm_self _ _)
-  · filter_upwards [ae_all_iff.2 h1, h2, hW.ae_weakFDeriv_eq_zero_of_eq k] with x hx1 hx2 hx3
-    simp only [hx1, hx2, (fun n ↦ (hGd n (u x)).deriv)]
-    rcases lt_trichotomy (u x) k with h | h | h
-    · have hd : Tendsto (fun n ↦ posApproxDeriv (ε n) (u x - k)) atTop _ :=
-        tendsto_posApproxDeriv (u x - k)
-      rw [ite_eq_right (not_lt.2 (sub_nonpos.2 h.le))] at hd
-      have := (hd.smul_const (weakFDeriv μ Ω u x)).sub_const (0 : E →L[ℝ] ℝ)
-      simpa [Set.indicator, not_lt.2 h.le] using this
-    · simp [hx3 h]
-    · have hd : Tendsto (fun n ↦ posApproxDeriv (ε n) (u x - k)) atTop _ :=
-        tendsto_posApproxDeriv (u x - k)
-      rw [ite_eq_left (sub_pos.2 h)] at hd
-      have := (hd.smul_const (weakFDeriv μ Ω u x)).sub_const (weakFDeriv μ Ω u x)
-      simpa [Set.indicator, h] using this
+  obtain ⟨hW, φ, hφ⟩ := hu
+  have h0 := hφ 0 zero_le_one
+  have h1 := hφ 1 le_rfl
+  simp only [eLpNorm_iteratedFDeriv_zero_sub, eLpNorm_iteratedFDeriv_one_sub] at h0 h1
+  have hφW (n : ℕ) : MemWkp μ Ω p 1 (φ n) := memWkp_testFunction (φ n)
+  -- the truncations of the test functions have compact supports
+  have hφk (n : ℕ) : MemWkpZero μ Ω p 1 (fun x ↦ max (φ n x - k) 0) :=
+    ((hφW n).posPart_sub_const hk).memWkpZero_of_ae_eq_zero hp hp' (φ n).hasCompactSupport
+      (φ n).tsupport_subset (ae_of_all _ fun x hx ↦ by
+        simp [image_eq_zero_of_notMem_tsupport hx, hk])
+  refine memWkpZero_of_tendsto hp hφk (hW.posPart_sub_const hk) ?_
+    (tendsto_eLpNorm_weakFDeriv_posPart_sub_const_sub hp hp' hφW hW h0 (h1.congr fun n ↦
+      eLpNorm_congr_ae ?_) k)
+  · refine tendsto_eLpNorm_zero_of_ae_le_mul 1 (fun n ↦ ((hφk n).memLp.sub
+      (hW.posPart_sub_const hk).memLp).aestronglyMeasurable) (fun n ↦ ae_of_all _ fun x ↦ ?_) h0
+    simpa using abs_max_sub_max_le_abs (φ n x - k) (u x - k) 0
+  · filter_upwards [weakFDeriv_ae_eq_fderiv (μ := μ) (Ω := Ω)
+      ((φ n).contDiff.of_le (by exact_mod_cast le_top)).contDiffOn] with x hx
+    rw [Pi.sub_apply, hx]
 
 namespace MemWkpZero
 
@@ -893,11 +802,7 @@ theorem negPart (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkpZero μ Ω p 1 u) :
 `|u| ∈ W₀^{1,p}(Ω)`. -/
 theorem abs (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkpZero μ Ω p 1 u) :
     MemWkpZero μ Ω p 1 (fun x ↦ |u x|) :=
-  ((hu.posPart hp hp').add (hu.negPart hp hp')).congr_ae (ae_of_all _ fun x ↦ by
-    simp only [Pi.add_apply]
-    rcases le_total (u x) 0 with h | h
-    · rw [max_eq_right h, max_eq_left (neg_nonneg.2 h), abs_of_nonpos h, zero_add]
-    · rw [max_eq_left h, max_eq_right (neg_nonpos.2 h), abs_of_nonneg h, add_zero])
+  ((hu.posPart hp hp').add (hu.negPart hp hp')).congr_ae (ae_of_all _ fun x ↦ by simp)
 
 /-- **Minimum with a constant `c ≥ 0` in `W₀^{1,p}`**: `u ∈ W₀^{1,p}(Ω)`, `1 ≤ p < ∞`, implies
 `min u c ∈ W₀^{1,p}(Ω)`. -/

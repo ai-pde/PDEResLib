@@ -250,9 +250,7 @@ theorem bracket_inv_four_le (ξ : E) : (bracket ξ ^ 4)⁻¹ ≤ 4 * (1 + ‖ξ�
   have h2 : (1 + ‖ξ‖) ^ 2 ≤ 2 * bracket ξ ^ 2 := by rw [hs]; nlinarith [sq_nonneg (‖ξ‖ - 1)]
   have h3 : (1 + ‖ξ‖) ^ 4 ≤ 4 * bracket ξ ^ 4 := by
     have := pow_le_pow_left₀ (by positivity) h2 2
-    calc (1 + ‖ξ‖) ^ 4 = ((1 + ‖ξ‖) ^ 2) ^ 2 := by ring
-      _ ≤ (2 * bracket ξ ^ 2) ^ 2 := this
-      _ = 4 * bracket ξ ^ 4 := by ring
+    linarith
   have e : (1 + ‖ξ‖) ^ (-(4 : ℝ)) = ((1 + ‖ξ‖) ^ 4)⁻¹ := by
     rw [Real.rpow_neg h1.le]; norm_cast
   rw [e, ← div_eq_mul_inv, le_div_iff₀ (by positivity), inv_mul_le_iff₀ (by positivity)]
@@ -283,7 +281,6 @@ theorem bracket_rpow_le_pow (ξ : E) (g : ℝ) : bracket ξ ^ g ≤ bracket ξ ^
   push_cast
   have h1 := Nat.le_ceil |g|
   have h2 := le_abs_self g
-  have h3 := abs_nonneg g
   linarith
 
 /-- `bracket ξ ^ (e + 2)` equals `bracket ξ ^ e * bracket ξ ^ 2`. -/
@@ -521,8 +518,7 @@ theorem fderiv_bracket_rpow (η : ℝ) (ξ v : E) :
   rw [this]
   have hj := (bracket_pos ξ).ne'
   field_simp
-  push_cast
-  ring
+  simp
 
 /-- `ξ · ∇⟨ξ⟩ − ⟨ξ⟩ = −⟨ξ⟩⁻¹`. -/
 theorem fderiv_bracket_apply_self (ξ : E) :

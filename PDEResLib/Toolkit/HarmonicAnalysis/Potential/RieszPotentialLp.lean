@@ -347,9 +347,7 @@ theorem rieszPotential_le_mul_maximalFunction_rpow {α p : ℝ} (hα0 : 0 < α) 
   rcases eq_or_ne M 0 with hM | hM
   · rw [rieszPotential_eq_zero_of_ae_eq_zero (ae_eq_zero_of_maximalFunction_eq_zero hf hM) x]
     exact bot_le
-  have hA0 : A + B ≠ 0 := by
-    refine (add_pos_of_pos_of_nonneg ?_ bot_le).ne'
-    exact ENNReal.mul_pos (ENNReal.ofReal_pos.2 (div_pos hn hα0)).ne' hω0
+  have hA0 : A + B ≠ 0 := by positivity
   have hMθ : M ^ (1 - θ) ≠ 0 := by
     simp [ENNReal.rpow_eq_zero_iff, hM, sub_pos.2 hθ1, hθ1.le]
   have hJθ : J ^ (α / n) ≠ 0 := by
@@ -372,40 +370,26 @@ theorem rieszPotential_le_mul_maximalFunction_rpow {α p : ℝ} (hα0 : 0 < α) 
       rw [mul_div_right_comm, ENNReal.ofReal_mul (div_nonneg hn.le hα0.le)]
       ring
     · ring
-  -- the optimal radius
-  set m := M.toReal
-  set j := J.toReal
-  have hm : 0 < m := ENNReal.toReal_pos hM hMt
-  have hj : 0 < j := ENNReal.toReal_pos hJ hJt
-  set ν : ℝ := j ^ (1 / p)
-  have hν : 0 < ν := Real.rpow_pos_of_pos hj _
-  have hMm : M = ENNReal.ofReal m := (ENNReal.ofReal_toReal hMt).symm
-  have hJj : J = ENNReal.ofReal j := (ENNReal.ofReal_toReal hJt).symm
-  have hJν : J ^ (1 / p) = ENNReal.ofReal ν := by
-    rw [hJj, ENNReal.ofReal_rpow_of_pos hj]
-  have hJθ' : J ^ (α / n) = ENNReal.ofReal (ν ^ θ) := by
-    rw [hJj, ENNReal.ofReal_rpow_of_pos hj, ← Real.rpow_mul hj.le]
-    congr 2
-    simp only [θ]; field_simp
-  have hMθ' : M ^ (1 - θ) = ENNReal.ofReal (m ^ (1 - θ)) := by
-    rw [hMm, ENNReal.ofReal_rpow_of_pos hm]
-  set R : ℝ := (ν / m) ^ (p / n)
-  have hR : 0 < R := Real.rpow_pos_of_pos (div_pos hν hm) _
-  have hX : ν ^ θ * m ^ (1 - θ) = R ^ α * m := by
-    rw [← Real.rpow_mul (div_pos hν hm).le, Real.div_rpow hν.le hm.le, Real.rpow_sub hm,
-      Real.rpow_one, show p / n * α = θ by simp only [θ]; ring]
-    ring
-  have hY : ν ^ θ * m ^ (1 - θ) = R ^ (α - n / p) * ν := by
-    rw [← Real.rpow_mul (div_pos hν hm).le, show p / n * (α - n / p) = θ - 1 by
-      simp only [θ]; field_simp, Real.div_rpow hν.le hm.le, Real.rpow_sub hm,
-      Real.rpow_sub hν, Real.rpow_sub hm]
-    simp only [Real.rpow_one]
-    field_simp
-  refine (hsplit R hR).trans (le_of_eq ?_)
-  rw [hJν, hMm, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-    ← hX, ← hY, hJθ', ENNReal.ofReal_rpow_of_pos hm,
-    ENNReal.ofReal_mul (Real.rpow_nonneg hν.le θ)]
-  ring
+  -- the optimal radius `R = s^{p/n}`, `s = J^{1/p} / M`
+  set s := J ^ (1 / p) / M
+  have hs0 : s ≠ 0 := ENNReal.div_ne_zero.mpr
+    ⟨(ENNReal.rpow_pos (pos_iff_ne_zero.mpr hJ) hJt).ne', hMt⟩
+  have hst : s ≠ ∞ := ENNReal.div_ne_top (ENNReal.rpow_ne_top_of_ne_zero hJ hJt) hM
+  have hsM : J ^ (1 / p) = s * M := (ENNReal.div_mul_cancel hM hMt).symm
+  have hpow (γ : ℝ) : ENNReal.ofReal ((s.toReal ^ (p / n)) ^ γ) = s ^ (p / n * γ) := by
+    rw [← Real.rpow_mul ENNReal.toReal_nonneg, ENNReal.toReal_rpow,
+      ENNReal.ofReal_toReal (ENNReal.rpow_ne_top_of_ne_zero hs0 hst)]
+  have hX : s ^ θ * M = J ^ (α / n) * M ^ (1 - θ) := by
+    rw [show α / n = 1 / p * θ by simp only [θ]; field_simp, ENNReal.rpow_mul, hsM,
+      ENNReal.mul_rpow_of_nonneg _ _ hθ0.le, mul_assoc, ← ENNReal.rpow_add _ _ hM hMt,
+      add_sub_cancel, ENNReal.rpow_one]
+  have hY : s ^ (θ - 1) * J ^ (1 / p) = s ^ θ * M := by
+    rw [hsM, ← mul_assoc]
+    nth_rw 2 [← ENNReal.rpow_one s]
+    rw [← ENNReal.rpow_add _ _ hs0 hst, sub_add_cancel]
+  refine (hsplit _ (Real.rpow_pos_of_pos (ENNReal.toReal_pos hs0 hst) (p / n))).trans_eq ?_
+  rw [hpow, hpow, show p / n * α = θ by simp only [θ]; ring,
+    show p / n * (α - n / p) = θ - 1 by simp only [θ]; field_simp, hY, ← add_mul, hX, mul_assoc]
 
 /-- **The Hardy–Littlewood–Sobolev inequality** (strong type `(p, q)`), integral form: for
 `0 < α < n`, `1 < p`, `q > 0` with `1/q = 1/p - α/n` and a.e.-measurable `f : E → ℝ≥0∞`,

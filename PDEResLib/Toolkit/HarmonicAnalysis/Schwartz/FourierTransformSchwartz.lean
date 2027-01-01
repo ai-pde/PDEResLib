@@ -247,9 +247,7 @@ theorem prod_map_multiIndexList {M : Type*} [CommMonoid M] (α : Fin d → ℕ)
     ((multiIndexList α).map g).prod = ∏ j, g (stdBasis j) ^ α j := by
   unfold multiIndexList
   rw [List.map_flatten, List.prod_flatten, List.map_ofFn, List.map_ofFn, List.prod_ofFn]
-  congr 1
-  ext j
-  simp [List.map_replicate, List.prod_replicate]
+  simp
 
 /-- `𝓕(D^α f)(ξ) = (2πi ξ)^α 𝓕f(ξ)`, where `(2πi ξ)^α = ∏ⱼ (2πi ξⱼ)^{αⱼ}`. -/
 theorem fourier_monomialDeriv_apply (α : Fin d → ℕ) (f : 𝓢(EuclideanSpace ℝ (Fin d), E))
@@ -441,8 +439,7 @@ theorem fourier_gaussian_diag {a : Fin d → ℝ} (ha : ∀ j, 0 < a j) (ξ : Eu
   congr 2
   field_simp
   ring_nf
-  simp only [Complex.I_sq]
-  ring
+  simp
 
 /-- Integrability of the anisotropic Gaussian `exp(-Σⱼ aⱼ xⱼ²)` on `ℝᵈ` for positive `aⱼ`. -/
 theorem integrable_gaussian_diag {a : Fin d → ℝ} (ha : ∀ j, 0 < a j) :
@@ -587,9 +584,7 @@ theorem unitaryFTInv_unitaryFT (f : 𝓢(V, E)) [CompleteSpace E] (x : V) :
     funext (unitaryFT_eq f)
   rw [unitaryFTInv_eq, hfun]
   have hsm : (fun ξ ↦ unitaryConst V • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ)) =
-      fun ξ ↦ (unitaryConst V : ℂ) • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) := by
-    funext ξ
-    rw [Complex.coe_smul]
+      fun ξ ↦ (unitaryConst V : ℂ) • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) := by simp
   rw [hsm]
   have hlin : 𝓕⁻ (fun ξ : V ↦ ((unitaryConst V : ℂ) • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) : E))
         ((2 * π)⁻¹ • x)
@@ -639,9 +634,7 @@ def conjMulCLM : ℂ →L[ℝ] ℂ →L[ℝ] ℂ :=
 lemma integrable_conj_mul (g h : 𝓢(V, ℂ)) : Integrable (fun x ↦ conj (g x) * h x) := by
   have := (bilinLeftCLM conjMulCLM h.hasTemperateGrowth g).integrable (μ := volume)
   refine this.congr (Filter.Eventually.of_forall fun x ↦ ?_)
-  rw [bilinLeftCLM_apply]
-  change conjMulCLM (g x) (h x) = conj (g x) * h x
-  rfl
+  simp
 
 /-- The square of a Schwartz function is integrable. -/
 lemma integrable_norm_sq (g : 𝓢(V, ℂ)) : Integrable (fun x ↦ ‖g x‖ ^ 2) :=
@@ -654,8 +647,7 @@ lemma integral_conj_mul_self (f : 𝓢(V, ℂ)) :
   congr 1
   funext x
   rw [Complex.conj_mul']
-  push_cast
-  rfl
+  simp
 
 variable {d : ℕ}
 
@@ -786,6 +778,18 @@ lemma integral_norm_sq_shiftDeriv (j : Fin d) (b : EuclideanSpace ℝ (Fin d))
   rw [mul_pow, sq_abs]
   ring
 
+/-- **Cauchy–Schwarz** for Schwartz functions: `|∫ conj g · h|² ≤ ∫ |g|² ∫ |h|²`. -/
+lemma norm_integral_conj_mul_sq_le (g h : 𝓢(V, ℂ)) :
+    ‖∫ x, conj (g x) * h x‖ ^ 2 ≤ (∫ x, ‖g x‖ ^ 2) * ∫ x, ‖h x‖ ^ 2 := by
+  have hin (u v : 𝓢(V, ℂ)) : inner ℂ (u.toLp 2) (v.toLp 2) = ∫ x, conj (u x) * v x := by
+    simpa only [RCLike.inner_apply, mul_comm] using inner_toL2_toL2_eq u v volume
+  have hn (u : 𝓢(V, ℂ)) : ‖u.toLp 2‖ ^ 2 = ∫ x, ‖u x‖ ^ 2 := by
+    have h := hin u u
+    rw [integral_conj_mul_self, inner_self_eq_norm_sq_to_K] at h
+    exact Complex.ofReal_injective (by simpa using h)
+  rw [← hin, ← hn, ← hn, ← mul_pow]
+  exact pow_le_pow_left₀ (norm_nonneg _) (norm_inner_le_norm _ _) 2
+
 /-- **Heisenberg uncertainty principle** (Mathlib's convention `𝓕 f ξ = ∫ e^{-2πi⟪x,ξ⟫} f`):
 for complex-valued `f ∈ 𝓢(ℝᵈ)` and any `x₀, η₀ ∈ ℝᵈ`,
 `(d²/4) (∫|f|²)² ≤ (∫ |x - x₀|² |f(x)|² dx) · (4π² ∫ |ξ - η₀|² |𝓕f(ξ)|² dξ)`. -/
@@ -825,57 +829,18 @@ theorem heisenberg_uncertainty (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ))
     have : (2 * π * Complex.I * (η₀ j : ℝ) * ((∫ x, (x j - x₀ j) * ‖f x‖ ^ 2 : ℝ) : ℂ)).re = 0 := by
       simp [Complex.mul_re]
     rw [this, sub_zero]
-  have hbound : ∀ l : ℝ, 0 < l → l * (d * R) ≤ l ^ 2 * A + B := by
-    intro l hl
-    have h1 : ∀ j, l * R ≤ l ^ 2 * (∫ x, ‖coordMul j x₀ f x‖ ^ 2) +
-        ∫ x, ‖shiftDeriv j η₀ f x‖ ^ 2 := by
-      intro j
-      set J := ∫ x, conj (coordMul j x₀ f x) * shiftDeriv j η₀ f x with hJdef
-      have hre : J.re = -(1 / 2) * R := hJ j
-      have h2 : ‖J‖ ≤ ∫ x, ‖coordMul j x₀ f x‖ * ‖shiftDeriv j η₀ f x‖ := by
-        refine (norm_integral_le_integral_norm _).trans (le_of_eq ?_)
-        congr 1
-        funext x
-        rw [norm_mul, Complex.norm_conj]
-      have h3 : ∫ x, 2 * l * (‖coordMul j x₀ f x‖ * ‖shiftDeriv j η₀ f x‖) ≤
-          ∫ x, l ^ 2 * ‖coordMul j x₀ f x‖ ^ 2 + ‖shiftDeriv j η₀ f x‖ ^ 2 := by
-        refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun x ↦ by positivity)
-          (((integrable_norm_sq _).const_mul _).add (integrable_norm_sq _))
-          (Filter.Eventually.of_forall fun x ↦ ?_)
-        simp only
-        nlinarith [sq_nonneg (l * ‖coordMul j x₀ f x‖ - ‖shiftDeriv j η₀ f x‖)]
-      rw [integral_const_mul, integral_add ((integrable_norm_sq _).const_mul _)
-        (integrable_norm_sq _), integral_const_mul] at h3
-      have h4 : -J.re ≤ ‖J‖ := by
-        have := Complex.abs_re_le_norm J
-        rw [abs_le] at this
-        linarith
-      have h5 : l * R = 2 * l * (-J.re) := by rw [hre]; ring
-      rw [h5]
-      calc 2 * l * (-J.re) ≤ 2 * l * ‖J‖ := by gcongr
-        _ ≤ 2 * l * ∫ x, ‖coordMul j x₀ f x‖ * ‖shiftDeriv j η₀ f x‖ := by gcongr
-        _ ≤ _ := h3
-    have hsum := Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) ↦ h1 j)
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Finset.sum_add_distrib,
-      ← Finset.mul_sum] at hsum
-    rw [hA, hB]
-    linarith [hsum]
-  have hR0 : 0 ≤ R := integral_nonneg fun x ↦ by positivity
-  have hA0 : 0 ≤ A := Finset.sum_nonneg fun j _ ↦ integral_nonneg fun x ↦ by positivity
-  have hB0 : 0 ≤ B := Finset.sum_nonneg fun j _ ↦ integral_nonneg fun x ↦ by positivity
-  have hdisc : discrim A (-(d * R)) B ≤ 0 := by
-    apply discrim_le_zero
-    intro l
-    rcases lt_or_ge 0 l with hl | hl
-    · have := hbound l hl
-      nlinarith
-    · have h1 : 0 ≤ A * (l * l) := mul_nonneg hA0 (mul_self_nonneg l)
-      have h2 : 0 ≤ -(d * R) * l := by
-        have : 0 ≤ (d : ℝ) * R := by positivity
-        nlinarith
-      linarith
-  rw [discrim] at hdisc
-  nlinarith [hdisc]
+  have hj (j : Fin d) : (R / 2) ^ 2 ≤
+      (∫ x, ‖coordMul j x₀ f x‖ ^ 2) * ∫ x, ‖shiftDeriv j η₀ f x‖ ^ 2 := by
+    refine le_trans ?_ (norm_integral_conj_mul_sq_le (coordMul j x₀ f) (shiftDeriv j η₀ f))
+    rw [show R / 2 = -(∫ x, conj (coordMul j x₀ f x) * shiftDeriv j η₀ f x).re by rw [hJ]; ring,
+      neg_sq, ← sq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_re_le_norm _) 2
+  have h := Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul Finset.univ
+    (fun j _ ↦ integral_nonneg fun x ↦ by positivity)
+    (fun j _ ↦ integral_nonneg fun x ↦ by positivity) fun j _ ↦ hj j
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h
+  refine (le_of_eq ?_).trans h
+  ring
 
 /-- **Heisenberg uncertainty principle** in the unitary convention
 `f̂(ξ) = (2π)^{-d/2} ∫ e^{-ix·ξ} f(x) dx`: for complex-valued `f ∈ 𝓢(ℝᵈ)` and `x₀, ξ₀ ∈ ℝᵈ`,
@@ -956,10 +921,7 @@ theorem fourier_indicator_Icc {a : ℝ} (ha : 0 ≤ a) (ξ : ℝ) :
   · rw [ite_eq_right hξ]
     have hc : (((-2 * π * ξ : ℝ) : ℂ) * Complex.I) ≠ 0 := by
       refine mul_ne_zero ?_ Complex.I_ne_zero
-      have : (-2 * π * ξ : ℝ) ≠ 0 := by
-        have hπ : π ≠ 0 := pi_ne_zero
-        exact mul_ne_zero (mul_ne_zero (by norm_num) hπ) hξ
-      exact_mod_cast this
+      positivity
     rw [integral_exp_mul_complex hc]
     set θ : ℝ := 2 * π * a * ξ with hθ
     have e1 : ((-2 * π * ξ : ℝ) : ℂ) * Complex.I * (a : ℂ) = -(θ : ℂ) * Complex.I := by

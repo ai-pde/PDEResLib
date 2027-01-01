@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDerivatives.LaplacianHessian
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Density
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Plane
 import PDEResLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
@@ -246,48 +247,23 @@ theorem integral_norm_fderiv_sq_le {φ : E → ℝ} (hφ : ContDiff ℝ 3 φ)
     (hφc : HasCompactSupport φ) :
     ∫ x, ‖fderiv ℝ φ x‖ ^ 2 ∂μ ≤ √(∫ x, φ x ^ 2 ∂μ) *
       √(∫ x, frobeniusInner 2 (iteratedFDeriv ℝ 2 φ x) (iteratedFDeriv ℝ 2 φ x) ∂μ) := by
-  set b := stdOrthonormalBasis ℝ E
-  have hφ2 : ContDiff ℝ 2 φ := hφ.of_le (by norm_num)
-  have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by norm_num)
-  set ψ : E → E → ℝ := fun v y ↦ fderiv ℝ φ y v
-  have hψ : ∀ v, ContDiff ℝ 1 (ψ v) := fun v ↦
-    (hφ.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
-  have hψc : ∀ v, HasCompactSupport (ψ v) := fun v ↦ hφc.fderiv_apply ℝ v
-  set D2 := fderiv ℝ (fderiv ℝ φ)
-  have hΔ : ∀ x, Δ φ x = ∑ i, D2 x (b i) (b i) := fun x ↦ by
-    rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis φ b]
-    simp [iteratedFDeriv_two_apply, D2]
-  have hΔc : Continuous (Δ φ) := by
-    rw [funext hΔ]
-    exact continuous_finsetSum _ fun i _ ↦
-      (((hφ.fderiv_right (m := 1) (by norm_num)).continuous_fderiv one_ne_zero).clm_apply
-        continuous_const).clm_apply continuous_const
-  have hΔs : HasCompactSupport (Δ φ) := by
-    refine ((hφc.fderiv ℝ).fderiv ℝ).mono fun x hx h ↦ hx ?_
-    rw [hΔ x]
-    simp [D2, h]
-  -- `∫ |Dφ|² = -∫ φ Δφ`
-  have hid : ∫ x, ‖fderiv ℝ φ x‖ ^ 2 ∂μ = -∫ x, φ x * Δ φ x ∂μ := by
-    have hint1 : ∀ i, Integrable (fun x ↦ ψ (b i) x * ψ (b i) x) μ := fun i ↦
-      ((hψ _).continuous.mul (hψ _).continuous).integrable_of_hasCompactSupport (hψc _).mul_left
-    have hint2 : ∀ i, Integrable (fun x ↦ φ x * D2 x (b i) (b i)) μ := fun i ↦
-      (hφ1.continuous.mul ((((hφ.fderiv_right (m := 1) (by norm_num)).continuous_fderiv
-        one_ne_zero).clm_apply continuous_const).clm_apply
-          continuous_const)).integrable_of_hasCompactSupport hφc.mul_right
-    simp_rw [norm_sq_eq_sum_sq_apply b, hΔ, Finset.mul_sum, sq]
-    rw [integral_finsetSum _ fun i _ ↦ hint1 i, integral_finsetSum _ fun i _ ↦ hint2 i,
-      ← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have h := integral_mul_fderiv_eq_neg_of_hasCompactSupport (μ := μ) (hψ (b i)) hφ1 hφc (b i)
-    have e1 : ∀ x, ψ (b i) x * fderiv ℝ φ x (b i) = ψ (b i) x * ψ (b i) x := fun x ↦ rfl
-    have e2 : ∀ x, fderiv ℝ (ψ (b i)) x (b i) * φ x = φ x * D2 x (b i) (b i) := fun x ↦ by
-      rw [fderiv_fderiv_apply_eq hφ2, mul_comm]
-    simp only [e1, e2] at h
-    exact h
-  have hmφ : MemLp φ 2 μ := hφ1.continuous.memLp_of_hasCompactSupport hφc
-  have hmΔ : MemLp (Δ φ) 2 μ := hΔc.memLp_of_hasCompactSupport hΔs
-  rw [hid, ← integral_laplacian_sq_eq hφ hφc]
-  exact neg_integral_mul_le_sqrt_mul_sqrt hmφ hmΔ
+  have hφ2 : ContDiffOn ℝ (2 : ℕ) φ ((⊤ : Opens E) : Set E) :=
+    (hφ.of_le (by norm_num)).contDiffOn
+  have hW : MemWkp μ ⊤ 2 2 φ := memWkp_of_contDiffOn hφ2 fun j hj ↦
+    ((hφ.continuous_iteratedFDeriv (by norm_cast; omega)).memLp_of_hasCompactSupport
+      (hφc.iteratedFDeriv j)).restrict _
+  have hW0 := hW.memWkpZero_of_ae_eq_zero one_le_two ENNReal.ofNat_ne_top hφc (subset_univ _)
+    (.of_forall fun _ ↦ image_eq_zero_of_notMem_tsupport)
+  have h := hW0.setIntegral_norm_weakFDeriv_sq_le
+  have h1 := weakFDeriv_ae_eq_fderiv (μ := μ) (hφ2.of_le (by norm_num))
+  have h2 := weakIteratedFDeriv_ae_eq_iteratedFDeriv (μ := μ) hφ2 le_rfl
+  have e1 : ∫ x in (⊤ : Opens E), ‖weakFDeriv μ ⊤ φ x‖ ^ 2 ∂μ = _ :=
+    integral_congr_ae (h1.fun_comp (‖·‖ ^ 2))
+  have e2 : ∫ x in (⊤ : Opens E), frobeniusInner 2 (weakIteratedFDeriv μ ⊤ 2 φ x)
+      (weakIteratedFDeriv μ ⊤ 2 φ x) ∂μ = _ :=
+    integral_congr_ae (h2.fun_comp fun A ↦ frobeniusInner 2 A A)
+  rw [e1, e2] at h
+  simpa only [restrict_top_eq, Function.comp_apply] using h
 
 end L2
 

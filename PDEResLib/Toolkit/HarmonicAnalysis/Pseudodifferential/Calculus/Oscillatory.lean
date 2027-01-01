@@ -68,8 +68,7 @@ theorem oscStep_clm_comp (L : H →L[ℂ] H') {B : E × E → H} (hB : ContDiff 
     ext q
     exact ((L.restrictScalars ℝ).map_smul _ _).symm
   simp only [oscStep, h2, h1.fderiv, map_add, map_smul]
-  congr 1
-  exact ((L.restrictScalars ℝ).map_smul _ _).symm
+  simp
 
 /-- `oscStep` is additive on smooth functions. -/
 theorem oscStep_add {B B' : E × E → H} (hB : ContDiff ℝ ∞ B) (hB' : ContDiff ℝ ∞ B') :
@@ -280,6 +279,13 @@ theorem eventually_oscCutoff_eq_one (q : E × E) :
   have h2 : (N : ℝ) ≤ n := by exact_mod_cast hn
   linarith
 
+/-- Near every point the products of `B` with the cutoffs are eventually equal to `B`. -/
+theorem eventually_oscCutoff_smul_eventuallyEq (B : E × E → H) (q : E × E) :
+    ∀ᶠ n : ℕ in atTop, (fun r ↦ oscCutoff n r • B r) =ᶠ[𝓝 q] B := by
+  filter_upwards [eventually_oscCutoff_eq_one q] with n hn
+  filter_upwards [hn] with r hr
+  rw [hr, one_smul]
+
 /-- The derivatives of the cutoffs are bounded uniformly in `n`. -/
 theorem hasSymbolBounds_oscCutoff : HasSymbolBounds (fun q : E × E ↦ pairBracket q ^ (0 : ℝ))
     (fun _ ↦ normSeminorm ℝ (E × E)) (oscCutoff : ℕ → E × E → ℝ) := by
@@ -308,17 +314,23 @@ theorem IsAmplitude.oscCutoff_smul {M : ℝ} {B : ι → E × E → H} (hB : IsA
     (hasSymbolBounds_oscCutoff.reindex fun k : ℕ × ι ↦ k.1) (HasSymbolBounds.reindex hB Prod.snd)
   simpa using h
 
+/-- The product of a family of amplitudes with a cutoff is an amplitude of every growth. -/
+theorem IsAmplitude.oscCutoff_smul_of_growth {M : ℝ} {B : ι → E × E → H} (hB : IsAmplitude M B)
+    (n : ℕ) (M' : ℝ) : IsAmplitude M' fun i q ↦ oscCutoff n q • B i q := by
+  have h1 := IsAmplitude.bilinear (ContinuousLinearMap.lsmul ℝ ℝ)
+    (hasSymbolBounds_of_hasCompactSupport (ι := ι) (contDiff_oscCutoff (E := E) n)
+      (hasCompactSupport_oscCutoff n) (continuous_pairBracket_rpow (M' - M))
+      fun q ↦ Real.rpow_pos_of_pos (pairBracket_pos q) _) hB
+  simpa only [sub_add_cancel, ContinuousLinearMap.lsmul_apply] using h1
+
 /-- The oscillatory integral is the limit of absolutely convergent integrals with cutoffs. -/
 theorem IsAmplitude.tendsto_oscIntegral_oscCutoff [MeasurableSpace E] [BorelSpace E] {M : ℝ}
     {B : ι → E × E → H} (hB : IsAmplitude M B) (i : ι) :
     Tendsto (fun n : ℕ ↦ oscIntegral fun q ↦ oscCutoff n q • B i q) atTop
       (𝓝 (oscIntegral (B i))) := by
-  refine IsAmplitude.tendsto_oscIntegral
+  exact IsAmplitude.tendsto_oscIntegral
     (HasSymbolBounds.reindex hB.oscCutoff_smul fun n : ℕ ↦ (n, i))
-    (HasSymbolBounds.reindex hB fun _ ↦ i) fun q ↦ ?_
-  filter_upwards [eventually_oscCutoff_eq_one q] with n hn
-  filter_upwards [hn] with r hr
-  simp [hr]
+    (HasSymbolBounds.reindex hB fun _ ↦ i) (eventually_oscCutoff_smul_eventuallyEq (B i))
 
 end Cutoff
 

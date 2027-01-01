@@ -84,6 +84,27 @@ private theorem memLp_weakFDeriv_apply_sub [NormedSpace ℝ H] (hb : IsBounded (
     (by fun_prop : Continuous fun x : E ↦ x - x₀).aestronglyMeasurable
     (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx ↦ hM x (subset_closure hx))
 
+/-- `x ↦ ⟪u(x), Du(x) (x - x₀)⟫` is integrable on `Ω` for `u ∈ W^{1,2}(Ω; H)`, `Ω` bounded. -/
+private theorem integrable_inner_weakFDeriv_apply_sub (hb : IsBounded (Ω : Set E)) (x₀ : E)
+    (u : WkpSpace volume Ω 2 1 H) : Integrable (fun x ↦ ⟪u x, weakFDeriv volume Ω u x (x - x₀)⟫)
+      (volume.restrict (Ω : Set E)) :=
+  integrable_apply_of_memLp (p := 2) (q := 2) (K := fun x ↦ innerSL ℝ (u x))
+    ((innerSL ℝ : H →L[ℝ] H →L[ℝ] ℝ).comp_memLp' u.memWkp.memLp)
+    (memLp_weakFDeriv_apply_sub hb x₀ u)
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace H] in
+/-- **Young's inequality for `⟪a, T y⟫`**: if `‖y‖ ≤ R` and `ε > 0`, then
+`2 |⟪a, T y⟫| ≤ ε ‖a‖² + (R² / ε) ‖T‖²`. -/
+theorem two_mul_abs_inner_apply_le (a : H) (T : E →L[ℝ] H) {y : E} {R ε : ℝ} (hy : ‖y‖ ≤ R)
+    (hε : 0 < ε) : 2 * |⟪a, T y⟫| ≤ ε * ‖a‖ ^ 2 + R ^ 2 / ε * ‖T‖ ^ 2 := by
+  have h1 : |⟪a, T y⟫| ≤ ‖a‖ * (‖T‖ * R) := (abs_real_inner_le_norm _ _).trans
+    (mul_le_mul_of_nonneg_left (T.le_opNorm_of_le hy) (norm_nonneg _))
+  have h2 : ε * ‖a‖ ^ 2 + R ^ 2 / ε * ‖T‖ ^ 2 - 2 * (‖a‖ * (‖T‖ * R)) =
+      (ε * ‖a‖ - R * ‖T‖) ^ 2 / ε := by
+    field_simp
+    ring
+  linarith [(by positivity : 0 ≤ (ε * ‖a‖ - R * ‖T‖) ^ 2 / ε)]
+
 /-- **The trace Poincaré identity**: on a bounded open set with `C¹` boundary, for
 `u ∈ W^{1,2}(Ω; H)` and `x₀ : E`, with `n = dim E`,
 `n ∫_Ω ‖u‖² = ∫_{∂Ω} ⟪x - x₀, ν⟫ ‖trace u‖² dσ - 2 ∫_Ω ⟪u, Du(x - x₀)⟫`. -/
@@ -103,17 +124,10 @@ theorem HasCkBoundary.finrank_mul_setIntegral_norm_sq_eq (hΩ : HasCkBoundary 1 
       (contDiffOn_id.sub contDiffOn_const) u u
   have hu2 : Integrable (fun x ↦ ‖u x‖ ^ 2) (volume.restrict (Ω : Set E)) :=
     (memLp_two_iff_integrable_sq_norm u.memWkp.memLp.aestronglyMeasurable).1 u.memWkp.memLp
-  have hI : Integrable (fun x ↦ ⟪u x, weakFDeriv volume Ω u x (x - x₀)⟫)
-      (volume.restrict (Ω : Set E)) :=
-    integrable_apply_of_memLp (p := 2) (q := 2) (K := fun x ↦ innerSL ℝ (u x))
-      ((innerSL ℝ : H →L[ℝ] H →L[ℝ] ℝ).comp_memLp' u.memWkp.memLp)
-      (memLp_weakFDeriv_apply_sub hb x₀ u)
   simp only [trace_fderiv_sub_const, real_inner_self_eq_norm_sq] at h
-  rw [integral_add hI (hu2.const_mul _), integral_const_mul] at h
-  have hc : ∫ x in Ω, ⟪weakFDeriv volume Ω u x (x - x₀), u x⟫ =
-      ∫ x in Ω, ⟪u x, weakFDeriv volume Ω u x (x - x₀)⟫ :=
-    integral_congr_ae (Eventually.of_forall fun x ↦ real_inner_comm _ _)
-  rw [hc] at h
+  rw [integral_add (integrable_inner_weakFDeriv_apply_sub hb x₀ u) (hu2.const_mul _),
+    integral_const_mul] at h
+  rw [integral_congr_ae (ae_of_all _ fun x ↦ real_inner_comm _ _)] at h
   linarith
 
 /-! ### The trace Poincaré inequality -/
@@ -130,7 +144,6 @@ theorem HasCkBoundary.setIntegral_norm_sq_le_trace [Nontrivial E]
         4 * R ^ 2 / (finrank ℝ E) ^ 2 * ∫ x in Ω, ‖weakFDeriv volume Ω u x‖ ^ 2 := by
   set n : ℝ := (finrank ℝ E : ℝ) with hn_def
   have hn : 0 < n := by rw [hn_def]; exact_mod_cast finrank_pos
-  have := (hΩ.hasLipschitzBoundary le_rfl).isFiniteMeasure_boundaryMeasure hb
   have hid := hΩ.finrank_mul_setIntegral_norm_sq_eq hb x₀ u
   rw [← hn_def] at hid
   set T := trace volume Ω 2 H u
@@ -141,7 +154,6 @@ theorem HasCkBoundary.setIntegral_norm_sq_le_trace [Nontrivial E]
   have hDu := u.memWkp.memLp_weakFDeriv le_rfl
   have hD2 : Integrable (fun x ↦ ‖weakFDeriv volume Ω u x‖ ^ 2) (volume.restrict (Ω : Set E)) :=
     (memLp_two_iff_integrable_sq_norm hDu.aestronglyMeasurable).1 hDu
-  have hfr : frontier (Ω : Set E) ⊆ closure Ω := frontier_subset_closure
   -- the boundary term
   have hB : ∫ x, ⟪x - x₀, outwardNormal (Ω : Set E) x⟫ * ‖T x‖ ^ 2 ∂boundaryMeasure (Ω : Set E) ≤
       R * ∫ x, ‖T x‖ ^ 2 ∂boundaryMeasure (Ω : Set E) := by
@@ -149,62 +161,35 @@ theorem HasCkBoundary.setIntegral_norm_sq_le_trace [Nontrivial E]
     have hbd : ∀ᵐ x ∂boundaryMeasure (Ω : Set E),
         ‖⟪x - x₀, outwardNormal (Ω : Set E) x⟫‖ ≤ R := ae_mem_frontier_boundaryMeasure.mono
       fun x hx ↦ (norm_inner_le_norm _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
-        (norm_outwardNormal_le_one x)).trans (hR x (hfr hx)))
+        (norm_outwardNormal_le_one x)).trans (hR x (frontier_subset_closure hx)))
     refine integral_mono_ae (hT2.bdd_mul ?_ hbd) (hT2.const_mul R) (hbd.mono fun x hx ↦ ?_)
     · exact ((continuous_id.sub continuous_const).aestronglyMeasurable.inner
         ((hΩ.measurable_outwardNormal le_rfl).aestronglyMeasurable))
     · exact mul_le_mul_of_nonneg_right ((le_abs_self _).trans (Real.norm_eq_abs _ ▸ hx))
         (sq_nonneg _)
   -- the volume term
-  have hI : -∫ x in Ω, ⟪u x, weakFDeriv volume Ω u x (x - x₀)⟫ ≤
-      n / 4 * (∫ x in Ω, ‖u x‖ ^ 2) + R ^ 2 / n * ∫ x in Ω, ‖weakFDeriv volume Ω u x‖ ^ 2 := by
-    rw [← integral_const_mul, ← integral_const_mul, ← integral_add (hu2.const_mul _)
-      (hD2.const_mul _), ← integral_neg]
-    have hI' : Integrable (fun x ↦ ⟪u x, weakFDeriv volume Ω u x (x - x₀)⟫)
-        (volume.restrict (Ω : Set E)) :=
-      integrable_apply_of_memLp (p := 2) (q := 2) (K := fun x ↦ innerSL ℝ (u x))
-        ((innerSL ℝ : H →L[ℝ] H →L[ℝ] ℝ).comp_memLp' u.memWkp.memLp)
-        (memLp_weakFDeriv_apply_sub hb x₀ u)
-    refine integral_mono_ae hI'.neg ((hu2.const_mul _).add (hD2.const_mul _))
+  have hI : -2 * ∫ x in Ω, ⟪u x, weakFDeriv volume Ω u x (x - x₀)⟫ ≤
+      n / 2 * (∫ x in Ω, ‖u x‖ ^ 2) + R ^ 2 / (n / 2) *
+        ∫ x in Ω, ‖weakFDeriv volume Ω u x‖ ^ 2 := by
+    rw [← integral_const_mul, ← integral_const_mul, ← integral_const_mul,
+      ← integral_add (hu2.const_mul _) (hD2.const_mul _)]
+    refine integral_mono_ae ((integrable_inner_weakFDeriv_apply_sub hb x₀ u).const_mul _)
+      ((hu2.const_mul _).add (hD2.const_mul _))
       (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx ↦ ?_)
-    set a := ‖u x‖
-    set b := ‖weakFDeriv volume Ω u x‖
-    have h1 : -⟪u x, weakFDeriv volume Ω u x (x - x₀)⟫ ≤ a * (b * R) := by
-      refine (neg_le_abs _).trans ((abs_real_inner_le_norm _ _).trans ?_)
-      gcongr
-      exact ((weakFDeriv volume Ω u x).le_opNorm _).trans
-        (mul_le_mul_of_nonneg_left (hR x (subset_closure hx)) (norm_nonneg _))
-    have h2 : R * (a * b) ≤ n / 4 * a ^ 2 + R ^ 2 / n * b ^ 2 := by
-      rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← sub_nonneg]
-      have : 0 ≤ (n * a - 2 * R * b) ^ 2 / (4 * n) := by positivity
-      convert this using 1
-      field_simp
-      ring
+    have h := two_mul_abs_inner_apply_le (u x) (weakFDeriv volume Ω u x)
+      (hR x (subset_closure hx)) (half_pos hn)
     dsimp only
-    linarith
-  -- conclusion
-  have key : n * ∫ x in Ω, ‖u x‖ ^ 2 ≤ R * ∫ x, ‖T x‖ ^ 2 ∂boundaryMeasure (Ω : Set E) +
-      2 * (n / 4 * (∫ x in Ω, ‖u x‖ ^ 2) +
-        R ^ 2 / n * ∫ x in Ω, ‖weakFDeriv volume Ω u x‖ ^ 2) := by
-    rw [hid]
-    linarith [hB, hI]
-  have key' : n / 2 * (∫ x in Ω, ‖u x‖ ^ 2) ≤ R * ∫ x, ‖T x‖ ^ 2 ∂boundaryMeasure (Ω : Set E) +
-      2 * R ^ 2 / n * ∫ x in Ω, ‖weakFDeriv volume Ω u x‖ ^ 2 := by
-    have e : 2 * (n / 4 * (∫ x in Ω, ‖u x‖ ^ 2) +
-        R ^ 2 / n * ∫ x in Ω, ‖weakFDeriv volume Ω u x‖ ^ 2) = n / 2 * (∫ x in Ω, ‖u x‖ ^ 2) +
-        2 * R ^ 2 / n * ∫ x in Ω, ‖weakFDeriv volume Ω u x‖ ^ 2 := by ring
-    rw [e] at key
-    linarith
-  have hG : 0 ≤ ∫ x in Ω, ‖weakFDeriv volume Ω u x‖ ^ 2 :=
-    integral_nonneg fun x ↦ sq_nonneg _
-  calc ∫ x in Ω, ‖u x‖ ^ 2 = 2 / n * (n / 2 * ∫ x in Ω, ‖u x‖ ^ 2) := by
-        field_simp
-    _ ≤ 2 / n * (R * ∫ x, ‖T x‖ ^ 2 ∂boundaryMeasure (Ω : Set E) +
-        2 * R ^ 2 / n * ∫ x in Ω, ‖weakFDeriv volume Ω u x‖ ^ 2) := by
-        gcongr
-    _ = _ := by
-        field_simp
-        ring
+    linarith [neg_abs_le ⟪u x, weakFDeriv volume Ω u x (x - x₀)⟫]
+  rw [← sub_nonneg]
+  set U := ∫ x in Ω, ‖u x‖ ^ 2
+  set G := ∫ x in Ω, ‖weakFDeriv volume Ω u x‖ ^ 2
+  set S := ∫ x, ‖T x‖ ^ 2 ∂boundaryMeasure (Ω : Set E)
+  have e : 2 * R / n * S + 4 * R ^ 2 / n ^ 2 * G - U =
+      2 / n * (R * S + R ^ 2 / (n / 2) * G - n / 2 * U) := by
+    field_simp
+    ring
+  rw [e]
+  exact mul_nonneg (by positivity) (by linarith)
 
 omit [InnerProductSpace ℝ H] in
 /-- The element of `W^{1,2}(Ω; H)` of a function of class `C¹` near `closure Ω`, with its weak
@@ -359,7 +344,6 @@ private theorem setIntegral_inner_mul_eq_of_memWkp (hΩ : HasCkBoundary 1 (Ω : 
       ∫ x in Ω, LinearMap.trace ℝ E (fderiv ℝ α x : E →ₗ[ℝ] E) * w x :=
     integral_congr_ae ((WkpSpace.coeFn_ofMemWkp hw).mono fun x hx ↦ by
       simp only [hx, smul_eq_mul])
-  rw [e₁, e₂, e₃] at h
   linarith
 
 /-- The pointwise bound for the weak differential of `|u|^p`, `u` of class `C¹` near
@@ -412,7 +396,6 @@ theorem HasCkBoundary.integral_abs_rpow_le_of_transversal (hΩ : HasCkBoundary 1
     (hp : 1 ≤ p) {u : E → ℝ} (hu : ContDiffOn ℝ 1 u O) :
     ∫ x, |u x| ^ p ∂boundaryMeasure (Ω : Set E) ≤
       (p * A + D) * ∫ x in Ω, (‖fderiv ℝ u x‖ ^ p + |u x| ^ p) := by
-  have := (hΩ.hasLipschitzBoundary le_rfl).isFiniteMeasure_boundaryMeasure hb
   have hp0 : 0 < p := zero_lt_one.trans_le hp
   have hΩO' : (Ω : Set E) ⊆ O := subset_closure.trans hΩO
   have hfr : frontier (Ω : Set E) ⊆ O := frontier_subset_closure.trans hΩO
@@ -425,22 +408,13 @@ theorem HasCkBoundary.integral_abs_rpow_le_of_transversal (hΩ : HasCkBoundary 1
   have hint : ∀ {k : E → ℝ}, ContinuousOn k O → IntegrableOn k (Ω : Set E) := fun hk ↦
     ((hk.mono hΩO).integrableOn_compact hb.isCompact_closure).mono_set subset_closure
   have hL := hΩ.hasLipschitzBoundary le_rfl
-  have hfrm := isClosed_frontier (s := (Ω : Set E)).measurableSet
   -- the boundary side
   have hB : ∫ x, |u x| ^ p ∂boundaryMeasure (Ω : Set E) ≤
       ∫ x, ⟪α x, outwardNormal (Ω : Set E) x⟫ * |u x| ^ p ∂boundaryMeasure (Ω : Set E) := by
-    refine integral_mono_ae (memLp_one_iff_integrable.1 (hL.memLp_boundaryMeasure hb
-      (hwc.mono hfr) 1)) ?_ (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦
-        le_mul_of_one_le_left (by positivity) (hαν x hx))
-    refine (memLp_one_iff_integrable.1 (hL.memLp_boundaryMeasure hb
-      ((hα.continuousOn.mono hfr).norm.mul (hwc.mono hfr)) 1)).mono' ?_
-      (Eventually.of_forall fun x ↦ ?_)
-    · exact (((hα.continuousOn.mono hfr).aestronglyMeasurable hfrm).inner
-        (hΩ.measurable_outwardNormal le_rfl).aestronglyMeasurable).mul
-        ((hwc.mono hfr).aestronglyMeasurable hfrm)
-    · rw [norm_mul, Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ |u x| ^ p)]
-      exact mul_le_mul_of_nonneg_right ((norm_inner_le_norm _ _).trans
-        (mul_le_of_le_one_right (norm_nonneg _) (norm_outwardNormal_le_one x))) (by positivity)
+    exact integral_mono_ae (memLp_one_iff_integrable.1 (hL.memLp_boundaryMeasure hb
+      (hwc.mono hfr) 1)) (memLp_one_iff_integrable.1 (memLp_inner_outwardNormal_smul hΩ hb hΩO
+        hα.continuousOn hwc)) (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦
+          le_mul_of_one_le_left (by positivity) (hαν x hx))
   -- the volume side
   have hi₁ : Integrable (fun x ↦ weakFDeriv volume Ω (fun x ↦ |u x| ^ p) x (α x))
       (volume.restrict (Ω : Set E)) := by
@@ -530,20 +504,15 @@ theorem setIntegral_sphere_norm_sq_le {c : E} {r : ℝ} (hr : 0 < r) {O : Set E}
     rw [← integral_add hu2 hD2, ← integral_const_mul, ← integral_const_mul]
     refine integral_mono_ae (hI.const_mul 2) ((hu2.add hD2).const_mul r)
       (ae_restrict_of_forall_mem measurableSet_ball fun x hx ↦ ?_)
-    have hxc : ‖x - c‖ ≤ r := by
-      rw [mem_ball, dist_eq_norm] at hx
-      exact hx.le
-    have h1 : ⟪u x, fderiv ℝ u x (x - c)⟫ ≤ ‖u x‖ * (‖fderiv ℝ u x‖ * r) :=
-      (real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (((fderiv ℝ u x).le_opNorm
-        _).trans (mul_le_mul_of_nonneg_left hxc (norm_nonneg _))) (norm_nonneg _))
-    nlinarith [sq_nonneg (‖u x‖ - ‖fderiv ℝ u x‖), norm_nonneg (u x),
-      norm_nonneg (fderiv ℝ u x)]
+    have h := two_mul_abs_inner_apply_le (u x) (fderiv ℝ u x)
+      (by rw [← dist_eq_norm]; exact (mem_ball.1 hx).le : ‖x - c‖ ≤ r) hr
+    rw [sq r, mul_self_div_self] at h
+    linarith [le_abs_self ⟪u x, fderiv ℝ u x (x - c)⟫]
   rw [mul_add, ← mul_assoc, inv_mul_eq_div]
   have hr' : r⁻¹ * (2 * ∫ x in ball c r, ⟪u x, fderiv ℝ u x (x - c)⟫) ≤
       (∫ x in ball c r, ‖u x‖ ^ 2) + ∫ x in ball c r, ‖fderiv ℝ u x‖ ^ 2 := by
     rw [inv_mul_le_iff₀ hr]
     exact hJ
-  rw [add_mul, one_mul, div_mul_eq_mul_div]
-  linarith [hr']
+  linarith
 
 end PDEResLib

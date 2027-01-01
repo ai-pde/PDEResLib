@@ -67,9 +67,7 @@ omit [μ.IsAddHaarMeasure] in
 private theorem memWkp_top_comp_add_right [μ.IsAddLeftInvariant]
     {f : E → F} (hf : MemWkp μ ⊤ p k f) (a : E) :
     MemWkp μ ⊤ p k (fun x ↦ f (x + a)) := by
-  have htop : Opens.comap ⟨(· + a), continuous_add_const a⟩ (⊤ : Opens E) = ⊤ := by
-    ext x
-    simp
+  have htop : Opens.comap ⟨(· + a), continuous_add_const a⟩ (⊤ : Opens E) = ⊤ := by simp
   simpa [htop] using hf.comp_add_right (a := a)
 
 /-- **A piece supported near the boundary**: if `g ∈ W^{k,p}(E)` vanishes outside `Ω ∩ S`, with
@@ -82,7 +80,6 @@ private theorem memWkpZero_of_segment (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : E �
   set t : ℕ → ℝ := fun n ↦ ((n : ℝ) + 2)⁻¹
   have ht : ∀ n, t n ∈ Ioo (0 : ℝ) 1 := fun n ↦ by
     refine ⟨by positivity, inv_lt_one_of_one_lt₀ ?_⟩
-    have := n.cast_nonneg (α := ℝ)
     linarith
   set a : ℕ → E := fun n ↦ -(t n • y)
   have ha : Tendsto a atTop (𝓝 0) := by
@@ -152,24 +149,16 @@ theorem HasSegmentCondition.memWkpZero_of_memWkp_indicator
   have hχ1 : ∀ x : E, ‖x‖ ≤ 1 → b x = 1 := fun x hx ↦
     b.one_of_mem_closedBall (mem_closedBall_zero_iff.2 hx)
   set fR : ℕ → E → F := fun m x ↦ b (((m : ℝ) + 1)⁻¹ • x) • f x
-  have hfR : ∀ m, MemWkp μ ⊤ p k (fR m) := fun m ↦
-    hu.contDiff_smul_of_hasCompactSupport
-      ((b.contDiff.comp (contDiff_const_smul _)).of_le (by exact_mod_cast le_top))
-      (b.hasCompactSupport.comp_smul (inv_ne_zero (by positivity)))
+  have hbc (m : ℕ) : HasCompactSupport fun x : E ↦ b (((m : ℝ) + 1)⁻¹ • x) :=
+    b.hasCompactSupport.comp_smul (inv_ne_zero (by positivity))
+  have hfR : ∀ m, MemWkp μ ⊤ p k (fR m) := fun m ↦ hu.contDiff_smul_of_hasCompactSupport
+    ((b.contDiff.comp (contDiff_const_smul _)).of_le (by exact_mod_cast le_top)) (hbc m)
   have hfR0 : ∀ m, MemWkpZero μ Ω p k (fR m) := fun m ↦ by
-    refine memWkpZero_of_support_subset hΩ hp hp' (hfR m) (R := 2 * ((m : ℝ) + 1))
-      fun x hx ↦ ⟨?_, ?_⟩
+    obtain ⟨R, hR⟩ := (hbc m).isCompact.isBounded.subset_closedBall 0
+    refine memWkpZero_of_support_subset hΩ hp hp' (hfR m) (R := R) fun x hx ↦ ⟨?_, ?_⟩
     · by_contra hxΩ
       exact hx (by simp [fR, f, indicator_of_notMem hxΩ])
-    · have hb : b (((m : ℝ) + 1)⁻¹ • x) ≠ 0 := left_ne_zero_of_smul hx
-      have hR0 : (0 : ℝ) < (m : ℝ) + 1 := by positivity
-      have h1 := b.support_eq ▸ (mem_support.2 hb)
-      rw [mem_ball_zero_iff, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hR0,
-        inv_mul_lt_iff₀ hR0] at h1
-      rw [mem_closedBall_zero_iff]
-      change ‖x‖ ≤ 2 * ((m : ℝ) + 1)
-      change ‖x‖ < ((m : ℝ) + 1) * 2 at h1
-      linarith
+    · exact hR (subset_tsupport _ (left_ne_zero_of_smul hx))
   have hf0 : MemWkpZero μ Ω p k f :=
     memWkpZero_of_tendsto_top hp hfR hfR0 hu fun j hj ↦ by
       simpa only [Opens.coe_top, Measure.restrict_univ] using

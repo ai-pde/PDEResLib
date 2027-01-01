@@ -75,7 +75,6 @@ theorem exists_ae_monotone_inner (hΩ : Convex ℝ (Ω : Set E)) {u : E → ℝ}
   let φ : ℕ → ContDiffBump (0 : E) := fun k ↦
     ⟨1 / (2 * (k + 1)), 1 / (k + 1), by positivity, by
       rw [div_lt_div_iff₀ (by positivity) (by positivity)]
-      have : (0 : ℝ) < k + 1 := by positivity
       linarith⟩
   have hφ : Tendsto (fun k ↦ (φ k).rOut) atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
   have hK : ∀ᶠ k in atTop, (φ k).rOut ≤ 2 * (φ k).rIn := .of_forall fun k ↦ by

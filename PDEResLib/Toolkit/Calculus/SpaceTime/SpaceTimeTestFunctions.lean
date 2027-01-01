@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.JointLp
 import Mathlib.Analysis.InnerProductSpace.Laplacian
 import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -94,46 +95,17 @@ theorem integral_norm_slice_le (hφ : Continuous φ) (hφc : HasCompactSupport �
 theorem continuous_toLp_slice (hφ : Continuous φ) (hφc : HasCompactSupport φ) :
     Continuous fun t ↦ (PDEResLib.TimeDependent.memLp_prodMk_left_of_hasCompactSupport
       (ν := volume) (p := 2) hφ hφc t).toLp _ := by
-  refine Metric.continuous_iff.2 fun t ε hε ↦ ?_
-  set K := xSupport φ with hK
-  have hKfin : volume K ≠ ⊤ := (isCompact_xSupport hφc).measure_lt_top.ne
-  set M : ℝ := (volume K).toReal ^ (1 / 2 : ℝ) + 1 with hM
-  have hMpos : 0 < M := by positivity
-  have hεM : 0 < ε / M := div_pos hε hMpos
+  refine continuous_iff_continuousAt.2 fun t ↦ tendsto_iff_norm_sub_tendsto_zero.2 ?_
+  have h := PDEResLib.tendsto_eLpNorm_sub_of_tendstoUniformly (ν := volume) (p := 2) (l := 𝓝 t)
+    (u := fun s x ↦ φ (s, x)) (f := fun x ↦ φ (t, x)) (by simp)
+    (fun s ↦ (hφ.comp (.prodMk_right s)).aestronglyMeasurable) (isCompact_xSupport hφc)
+    (fun s x ↦ eq_zero_of_notMem_xSupport s) (Metric.tendstoUniformly_iff.2 fun ε hε ↦ ?_)
+  · simpa only [← MemLp.toLp_sub, Lp.norm_toLp] using!
+      (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h
   obtain ⟨δ, hδ, hδφ⟩ :=
-    Metric.uniformContinuous_iff.1 (hφc.uniformContinuous_of_continuous hφ) (ε / M) hεM
-  refine ⟨δ, hδ, fun t' ht' ↦ ?_⟩
-  rw [dist_eq_norm, ← MemLp.toLp_sub, Lp.norm_toLp]
-  have hsupp : (Function.support fun x ↦ φ (t', x) - φ (t, x)) ⊆ K := fun x hx ↦ by
-    by_contra h
-    apply hx
-    change φ (t', x) - φ (t, x) = 0
-    rw [eq_zero_of_notMem_xSupport t' h, eq_zero_of_notMem_xSupport t h, sub_zero]
-  have hb : ∀ᵐ x ∂(volume.restrict K), ‖φ (t', x) - φ (t, x)‖ ≤ ε / M := by
-    refine ae_of_all _ fun x ↦ ?_
-    have hd : dist ((t', x) : ℝ × EuclideanSpace ℝ (Fin n)) (t, x) < δ := by
-      rw [Prod.dist_eq, dist_self]
-      exact max_lt ht' hδ
-    have := hδφ hd
-    rw [dist_eq_norm] at this
-    exact this.le
-  have h1 : eLpNorm (fun x ↦ φ (t', x) - φ (t, x)) 2 volume ≤
-      (volume K) ^ (1 / 2 : ℝ) * ENNReal.ofReal (ε / M) := by
-    rw [← eLpNorm_restrict_eq_of_support_subset (by fun_prop) hsupp]
-    refine (eLpNorm_le_of_ae_bound (by fun_prop) hb).trans (le_of_eq ?_)
-    rw [Measure.restrict_apply_univ]
-    norm_num
-  calc (eLpNorm (fun x ↦ φ (t', x) - φ (t, x)) 2 volume).toReal
-      ≤ ((volume K) ^ (1 / 2 : ℝ) * ENNReal.ofReal (ε / M)).toReal :=
-        ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hKfin)
-          ENNReal.ofReal_ne_top) h1
-    _ = (volume K).toReal ^ (1 / 2 : ℝ) * (ε / M) := by
-        rw [ENNReal.toReal_mul, ENNReal.toReal_rpow, ENNReal.toReal_ofReal hεM.le]
-    _ < ε := by
-        have hlt : (volume K).toReal ^ (1 / 2 : ℝ) < M := by rw [hM]; linarith
-        calc (volume K).toReal ^ (1 / 2 : ℝ) * (ε / M) < M * (ε / M) :=
-              mul_lt_mul_of_pos_right hlt hεM
-          _ = ε := mul_div_cancel₀ ε hMpos.ne'
+    Metric.uniformContinuous_iff.1 (hφc.uniformContinuous_of_continuous hφ) ε hε
+  filter_upwards [Metric.ball_mem_nhds t hδ] with s hs x
+  exact hδφ (by simpa [Prod.dist_eq, dist_comm, hδ] using hs)
 
 end slices
 

@@ -108,12 +108,6 @@ section IntegrationByParts
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- A multilinear map applied to a constant vector is bounded by its norm times a power. -/
-private theorem norm_apply_const_le {j : ℕ} (A : E [×j]→L[ℝ] ℝ) (v : E) :
-    ‖A (fun _ ↦ v)‖ ≤ ‖A‖ * ‖v‖ ^ j := by
-  simpa using A.le_opNorm (fun _ ↦ v)
-
 /-- **Integration by parts in `W^{1,2}`** (a worked instance of the spatial principle): if `f ∈ L²`
 has a weak derivative `f'` along `v` in `L²`, and `g ∈ W^{1,2}(E)`, then
 `∫ (∂ᵥ g) f = -∫ g f'`, where `∂ᵥ g = weakFDeriv μ ⊤ g · v`. The identity holds for test functions
@@ -129,13 +123,6 @@ theorem integral_weakFDeriv_apply_mul_eq_neg {f f' g : E → ℝ} {v : E}
     have h := (hasWeakLineDeriv_iff_integral.1 hf).2.2 (φ n)
     simpa only [TopologicalSpace.Opens.coe_top, Measure.restrict_univ, smul_eq_mul] using h
   -- the two limits
-  have hg₀ : MemLp g 2 μ := by
-    have := hg.memLp_weakIteratedFDeriv (j := 0) (by norm_num)
-    rw [TopologicalSpace.Opens.coe_top, Measure.restrict_univ] at this
-    convert (continuousMultilinearCurryFin0 ℝ E ℝ : (E [×0]→L[ℝ] ℝ) →L[ℝ] ℝ).comp_memLp' this
-      using 1
-    funext x
-    simp
   have hg₁ : MemLp (fun x ↦ weakFDeriv μ ⊤ g x v) 2 μ := by
     have := hg.memLp_weakFDeriv (le_refl 1)
     rw [TopologicalSpace.Opens.coe_top, Measure.restrict_univ] at this
@@ -157,11 +144,10 @@ theorem integral_weakFDeriv_apply_mul_eq_neg {f f' g : E → ℝ} {v : E}
     have e : fderiv ℝ (φ n) x v - weakFDeriv μ ⊤ g x v =
         (iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ ⊤ 1 g x) (fun _ ↦ v) := by
       rw [sub_apply, iteratedFDeriv_one_apply, weakFDeriv_apply]
-    rw [Pi.sub_apply, e, mul_comm]
-    simpa using norm_apply_const_le
-      (iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ ⊤ 1 g x) v
+    simpa [Pi.sub_apply, e, mul_comm] using
+      (iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ ⊤ 1 g x).le_opNorm fun _ ↦ v
   have h₁ := tendsto_integral_mul_of_tendsto_eLpNorm hφdm hg₁ hf₂ hlim₁
-  have h₂ := tendsto_integral_mul_of_tendsto_eLpNorm hφm hg₀ hf'₂ hlim₀
+  have h₂ := tendsto_integral_mul_of_tendsto_eLpNorm hφm hg.memLp_top hf'₂ hlim₀
   exact tendsto_nhds_unique (h₁.congr htest) h₂.neg
 
 end IntegrationByParts

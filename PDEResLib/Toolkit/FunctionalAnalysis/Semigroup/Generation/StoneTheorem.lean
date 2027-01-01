@@ -563,8 +563,7 @@ omit [CompleteSpace E] in
 theorem limit_zero : S 0 = 1 := by
   ext y
   refine tendsto_nhds_unique (hS 0 y) ?_
-  simp only [exp_zero_smul, one_apply_eq_self]
-  exact tendsto_const_nhds
+  simp
 
 /-- The norm of `S t y` equals the norm of `y`. -/
 theorem limit_norm (t : ℝ) (y : E) : ‖S t y‖ = ‖y‖ := by

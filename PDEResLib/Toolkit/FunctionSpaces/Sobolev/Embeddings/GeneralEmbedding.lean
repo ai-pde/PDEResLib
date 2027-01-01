@@ -21,7 +21,7 @@ The continuous representatives of the weak differentials `Dʲf`, `j ≤ i`, come
 inequality for `Dʲf ∈ W^{1,q}`, `1/q = 1/p - m/n`
 (`PDEResLib.MemWkp.exists_holderWith_weakIteratedFDeriv`),
 and they are the classical derivatives of the representative of `f`
-(`PDEResLib.HasWeakFTaylorSeriesUpTo.contDiffOn_of_ae_eq`).
+(`PDEResLib.HasWeakFTaylorSeriesUpTo.exists_contDiffOn_ae_eq`).
 -/
 
 open MeasureTheory Set Filter Topology Metric Module
@@ -47,37 +47,17 @@ theorem MemWkp.exists_contDiff_holder {i m : ℕ} {p : ℝ≥0} (hf : MemWkp μ 
       (∀ j ≤ i, iteratedFDeriv ℝ j g =ᵐ[μ] weakIteratedFDeriv μ ⊤ j f) ∧
       (∀ j ≤ i, ∃ M : ℝ≥0, ∀ x, ‖iteratedFDeriv ℝ j g x‖₊ ≤ M) ∧
       MemHolder (m + 1 - finrank ℝ E / (p : ℝ)).toNNReal (iteratedFDeriv ℝ i g) := by
-  have hex : ∀ j : ℕ, ∃ G : E → E [×j]→L[ℝ] F, j ≤ i → Continuous G ∧
-      G =ᵐ[μ] weakIteratedFDeriv μ ⊤ j f ∧
-      MemHolder (m + 1 - finrank ℝ E / (p : ℝ)).toNNReal G ∧ ∃ M : ℝ≥0, ∀ x, ‖G x‖₊ ≤ M := by
-    intro j
-    by_cases hj : j ≤ i
-    · obtain ⟨G, hG⟩ := (hf.of_le (by omega : j + 1 + m ≤ i + 1 + m))
-        |>.exists_holderWith_weakIteratedFDeriv hp hmp hnp
-      exact ⟨G, fun _ ↦ hG⟩
-    · exact ⟨0, fun h ↦ absurd h hj⟩
-  choose G hG using hex
-  set g : E → F := fun x ↦ continuousMultilinearCurryFin0 ℝ E F (G 0 x)
-  have hG0 : ∀ x, G 0 x = (continuousMultilinearCurryFin0 ℝ E F).symm (g x) := fun x ↦ by
-    simp [g]
-  have hgf : g =ᵐ[μ] f := ((hG 0 (Nat.zero_le _)).2.1).mono fun x hx ↦ by
-    simp only [g, hx, weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.apply_symm_apply]
-  have hgc : Continuous g :=
-    (continuousMultilinearCurryFin0 ℝ E F).continuous.comp (hG 0 (Nat.zero_le _)).1
-  have hD := (hf.of_le (by omega : i ≤ i + 1 + m)).hasWeakFTaylorSeriesUpTo
-  obtain ⟨hcd, hder⟩ := hD.contDiffOn_of_ae_eq (by rwa [restrict_top_eq]) hgc.continuousOn
-    (G := G) (fun j _ hj ↦ by rw [restrict_top_eq]; exact (hG j hj).2.1)
-    (fun j _ hj ↦ (hG j hj).1.continuousOn)
-  have hiter : ∀ j ≤ i, ∀ x, iteratedFDeriv ℝ j g x = G j x := by
-    intro j hj x
-    rcases Nat.eq_zero_or_pos j with rfl | hpos
-    · rw [hG0]; ext m; simp
-    · exact hder j hpos hj x (mem_univ x)
-  refine ⟨g, contDiffOn_univ.1 hcd, hgf, fun j hj ↦ ?_, fun j hj ↦ ?_, ?_⟩
-  · exact EventuallyEq.trans (Eventually.of_forall fun x ↦ hiter j hj x) (hG j hj).2.1
-  · obtain ⟨M, hM⟩ := (hG j hj).2.2.2
-    exact ⟨M, fun x ↦ (hiter j hj x).symm ▸ hM x⟩
-  · have : iteratedFDeriv ℝ i g = G i := funext (hiter i le_rfl)
-    rw [this]; exact (hG i le_rfl).2.2.1
+  have hex (j) (hj : j ≤ i) := (hf.of_le (by omega : j + 1 + m ≤ i + 1 + m))
+    |>.exists_holderWith_weakIteratedFDeriv hp hmp hnp
+  choose! G hGc hGf hGh hGb using hex
+  obtain ⟨g, hgf, hg, hder⟩ := (hf.of_le (by omega : i ≤ i + 1 + m)).hasWeakFTaylorSeriesUpTo
+    |>.exists_contDiffOn_ae_eq (G := G) (fun j hj ↦ by rw [restrict_top_eq]; exact hGf j hj)
+      fun j hj ↦ (hGc j hj).continuousOn
+  have hiter (j) (hj : j ≤ i) : iteratedFDeriv ℝ j g = G j := funext fun x ↦ hder j hj x trivial
+  rw [restrict_top_eq] at hgf
+  refine ⟨g, contDiffOn_univ.1 hg, hgf, fun j hj ↦ ?_, fun j hj ↦ ?_, ?_⟩
+  · exact hiter j hj ▸ hGf j hj
+  · exact hiter j hj ▸ hGb j hj
+  · exact hiter i le_rfl ▸ hGh i le_rfl
 
 end PDEResLib

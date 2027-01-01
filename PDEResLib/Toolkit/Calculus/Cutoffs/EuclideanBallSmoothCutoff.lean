@@ -139,8 +139,7 @@ theorem abs_fderiv_cutoff_le {M : ℝ} (hM : ∀ t, |deriv H t| ≤ M) (x₀ : E
   by_cases hx : ‖x - x₀‖ ≤ 3 * R / 2
   · have hin : |inner ℝ (x - x₀) (EuclideanSpace.single i (1 : ℝ))| ≤ ‖x - x₀‖ := by
       refine (abs_real_inner_le_norm _ _).trans ?_
-      have : ‖EuclideanSpace.single i (1 : ℝ)‖ = 1 := by simp
-      rw [this, mul_one]
+      simp
     have hR2 : 0 < R ^ 2 := by positivity
     have h4 : |(-(4 / R ^ 2) / 5 : ℝ)| = 4 / R ^ 2 / 5 := by
       rw [abs_of_neg (div_neg_of_neg_of_pos (neg_neg_of_pos (by positivity)) (by norm_num))]

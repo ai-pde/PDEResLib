@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Hypocoercivity.OffDiagonal
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Approximation.TrotterKato
+import PDEResLib.Toolkit.ODE.Inequalities.GronwallInequalities
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
@@ -89,11 +90,8 @@ private theorem lyapunov_of_hasCore (S : C0Semigroup 𝕜 H) (Q : H →L[𝕜] H
     -c * RCLike.re ⟪Q p.1, p.1⟫_𝕜}
   have hK : IsClosed K := by
     refine isClosed_le ?_ ?_
-    · exact (RCLike.continuous_re.comp
-        ((Q.continuous.comp continuous_snd).inner continuous_fst)).add
-          (RCLike.continuous_re.comp ((Q.continuous.comp continuous_fst).inner continuous_snd))
-    · exact continuous_const.mul
-        (RCLike.continuous_re.comp ((Q.continuous.comp continuous_fst).inner continuous_fst))
+    · fun_prop
+    · fun_prop
   have hsub : ((S.generator.domRestrict C).graph : Set (H × H)) ⊆ K := by
     rintro p hp
     obtain ⟨y, h1, h2⟩ := (LinearPMap.mem_graph_iff _).1 hp
@@ -115,57 +113,18 @@ theorem re_inner_apply_le_of_lyapunov_of_hasCore (S : C0Semigroup 𝕜 H) (Q : H
         -c * RCLike.re ⟪Q x, (x : H)⟫_𝕜)
     {t : ℝ} (ht : 0 ≤ t) (f : H) :
     RCLike.re ⟪Q (S t f), S t f⟫_𝕜 ≤ Real.exp (-c * t) * RCLike.re ⟪Q f, f⟫_𝕜 := by
-  have h' := lyapunov_of_hasCore S Q hC h
-  have hdom : ∀ x : S.generator.domain,
-      RCLike.re ⟪Q (S t x), S t x⟫_𝕜 ≤ Real.exp (-c * t) * RCLike.re ⟪Q x, (x : H)⟫_𝕜 := by
-    intro x
-    set q : ℝ → ℝ := fun r ↦ RCLike.re ⟪Q (S r x), S r x⟫_𝕜
-    set F : ℝ → ℝ := fun r ↦ Real.exp (c * r) * q r
-    have hqc : ContinuousOn q (Ici 0) := by
-      have hc := S.continuousOn_apply x
-      exact RCLike.continuous_re.comp_continuousOn
-        ((Q.continuous.comp_continuousOn hc).inner hc)
-    have hFc : ContinuousOn F (Ici 0) :=
-      (Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousOn.mul hqc
-    have hFd : ∀ r ∈ interior (Ici (0 : ℝ)), HasDerivAt F
-        (Real.exp (c * r) * (c * q r) + Real.exp (c * r) *
-          (RCLike.re ⟪Q (S r x), S r (S.generator x)⟫_𝕜 +
-            RCLike.re ⟪Q (S r (S.generator x)), S r x⟫_𝕜)) r := by
-      intro r hr
-      rw [interior_Ici] at hr
-      have he : HasDerivAt (fun r ↦ Real.exp (c * r)) (Real.exp (c * r) * c) r := by
-        simpa using HasDerivAt.exp ((hasDerivAt_id r).const_mul c)
-      exact (he.mul (hasDerivAt_re_inner_apply S Q x hr)).congr_deriv (by ring)
-    have hanti : AntitoneOn F (Ici 0) := by
-      refine antitoneOn_of_deriv_nonpos (convex_Ici 0) hFc
-        (fun r hr ↦ (hFd r hr).differentiableAt.differentiableWithinAt) fun r hr ↦ ?_
-      rw [(hFd r hr).deriv]
-      have hr' : 0 ≤ r := (interior_subset hr : r ∈ Ici (0 : ℝ))
-      have hmem := S.apply_mem_domain x.property hr'
-      have hgen := S.generator_apply_apply x hr'
-      have hx := h' ⟨S r x, hmem⟩
-      simp only [hgen] at hx
-      have hpos := Real.exp_pos (c * r)
-      have : c * q r + (RCLike.re ⟪Q (S r x), S r (S.generator x)⟫_𝕜 +
-          RCLike.re ⟪Q (S r (S.generator x)), S r x⟫_𝕜) ≤ 0 := by
-        simp only [q]; linarith
-      nlinarith
-    have hle := hanti self_mem_Ici ht ht
-    simp only [F, q, mul_zero, Real.exp_zero, one_mul, S.map_zero_apply] at hle
-    have hpos := Real.exp_pos (c * t)
-    rw [show -c * t = -(c * t) by ring, Real.exp_neg, ← div_eq_inv_mul, le_div_iff₀ hpos]
-    linarith
-  have hcl : IsClosed {f : H | RCLike.re ⟪Q (S t f), S t f⟫_𝕜 ≤
-      Real.exp (-c * t) * RCLike.re ⟪Q f, f⟫_𝕜} := by
-    refine isClosed_le ?_ ?_
-    · exact RCLike.continuous_re.comp (((Q.comp (S t)).continuous).inner (S t).continuous)
-    · exact continuous_const.mul (RCLike.continuous_re.comp (Q.continuous.inner continuous_id))
-  have hsub : (S.generator.domain : Set H) ⊆ {f : H | RCLike.re ⟪Q (S t f), S t f⟫_𝕜 ≤
-      Real.exp (-c * t) * RCLike.re ⟪Q f, f⟫_𝕜} :=
-    fun x hx ↦ hdom ⟨x, hx⟩
-  have := closure_minimal hsub hcl
-  rw [S.dense_domain.closure_eq] at this
-  exact this (mem_univ f)
+  refine S.dense_domain.induction (P := fun f ↦ RCLike.re ⟪Q (S t f), S t f⟫_𝕜 ≤
+    Real.exp (-c * t) * RCLike.re ⟪Q f, f⟫_𝕜) (fun x hx ↦ ?_)
+    (isClosed_le (RCLike.continuous_re.comp (by fun_prop))
+      (continuous_const.mul (RCLike.continuous_re.comp (by fun_prop)))) f
+  have hc := S.continuousOn_apply x
+  have hle := Gronwall.le_mul_exp_of_hasDerivAt_le (C := -c)
+    (RCLike.continuous_re.comp_continuousOn ((Q.continuous.comp_continuousOn hc).inner hc))
+    (fun r hr ↦ hasDerivAt_re_inner_apply S Q ⟨x, hx⟩ hr) (fun r hr ↦ by
+      have h' := lyapunov_of_hasCore S Q hC h ⟨S r x, S.apply_mem_domain hx hr.le⟩
+      rw [S.generator_apply_apply ⟨x, hx⟩ hr.le] at h'
+      exact (add_comm _ _).trans_le h') ht
+  simpa [mul_comm] using hle
 
 /-- **Decay from a coercive quadratic Lyapunov functional.** If
 `m ‖f‖² ≤ re ⟪Q f, f⟫ ≤ M ‖f‖²` with `0 < m ≤ M`, and
@@ -207,6 +166,42 @@ theorem norm_apply_le_of_lyapunov_of_hasCore (S : C0Semigroup 𝕜 H) (Q : H →
   push_cast
   field_simp
 
+/-- **Decay from a modified entropy.** Let `P` be the orthogonal projection onto `U`, `m` a seminorm
+with `‖f - P f‖ ≤ m(f)`, and `Q = ½ + ε (A + K)` the modified entropy operator of bounded `A`, `K`
+with `|re ⟪(A + K) f, f⟫| ≤ k ‖f‖²`, `2 ε k < 1`. If
+`re ⟪Q (G x), x⟫ + re ⟪Q x, G x⟫ ≤ -(c₁ m(x)² + c₂ ‖P x‖²)` on a core of the generator `G`, then for
+`0 ≤ κ ≤ min c₁ c₂`, `‖S t f‖ ≤ √((1 + 2εk)/(1 - 2εk)) e^{-κ t/(1 + 2εk)} ‖f‖`. -/
+theorem norm_apply_le_of_modifiedEntropyOperator (S : C0Semigroup 𝕜 H) {C : Submodule 𝕜 H}
+    (hC : S.generator.HasCore C) (U : Submodule 𝕜 H) [U.HasOrthogonalProjection]
+    (m : Seminorm 𝕜 H) (A K : H →L[𝕜] H) {k ε κ c₁ c₂ : ℝ}
+    (hm : ∀ f, ‖f - U.starProjection f‖ ≤ m f)
+    (hk : ∀ f, |RCLike.re ⟪A f, f⟫_𝕜 + RCLike.re ⟪K f, f⟫_𝕜| ≤ k * ‖f‖ ^ 2)
+    (hk0 : 0 ≤ k) (hε : 0 ≤ ε) (hεk : 2 * ε * k < 1) (hκ : 0 ≤ κ) (hκ₁ : κ ≤ c₁) (hκ₂ : κ ≤ c₂)
+    (h : ∀ x : S.generator.domain, (x : H) ∈ C →
+      RCLike.re ⟪A.modifiedEntropyOperator K ε (S.generator x), (x : H)⟫_𝕜 +
+          RCLike.re ⟪A.modifiedEntropyOperator K ε x, S.generator x⟫_𝕜 ≤
+        -(c₁ * m x ^ 2 + c₂ * ‖U.starProjection (x : H)‖ ^ 2)) {t : ℝ} (ht : 0 ≤ t) (f : H) :
+    ‖S t f‖ ≤ √((1 + 2 * ε * k) / (1 - 2 * ε * k)) * Real.exp (-(κ / (1 + 2 * ε * k)) * t) *
+      ‖f‖ := by
+  have hεk0 := mul_nonneg hε hk0
+  have hQ (f : H) : |RCLike.re ⟪A.modifiedEntropyOperator K ε f, f⟫_𝕜 - 1 / 2 * ‖f‖ ^ 2| ≤
+      ε * (k * ‖f‖ ^ 2) := by
+    rw [ContinuousLinearMap.re_inner_modifiedEntropyOperator, add_sub_cancel_left, abs_mul,
+      abs_of_nonneg hε]
+    exact mul_le_mul_of_nonneg_left (hk f) hε
+  have hle := S.norm_apply_le_of_lyapunov_of_hasCore (A.modifiedEntropyOperator K ε) hC
+    (m := (1 - 2 * ε * k) / 2) (M := (1 + 2 * ε * k) / 2) (by linarith) (by linarith) hκ
+    (fun f ↦ by linarith [(abs_le.1 (hQ f)).1]) (fun f ↦ by linarith [(abs_le.1 (hQ f)).2])
+    (fun x hx ↦ (h x hx).trans ?_) ht f
+  · rwa [div_div_div_cancel_right₀ two_ne_zero, mul_div_cancel₀ _ two_ne_zero] at hle
+  have hpy := Submodule.norm_sq_eq_add_norm_sq_starProjection (x : H) U
+  rw [Submodule.starProjection_orthogonal_val] at hpy
+  have h1 := mul_le_mul hκ₁ (pow_le_pow_left₀ (norm_nonneg _) (hm x) 2) (sq_nonneg _)
+    (hκ.trans hκ₁)
+  have h2 := mul_le_mul_of_nonneg_right hκ₂ (sq_nonneg ‖U.starProjection (x : H)‖)
+  rw [hpy]
+  linarith
+
 /-- **Hypocoercive decay** (parity-free [DMS15] Theorem 2 for an abstract compensator). Let the
 generator of `S` agree with `L - T` on a core `C ⊆ D(L) ∩ D(T)` with `P C ⊆ D(T)`, where `T` is
 skew, `P` is the orthogonal projection onto `U` and `P L = 0`. Let `(A, K)` be a hypocoercive
@@ -247,41 +242,14 @@ theorem norm_apply_le_of_hypocoercive_compensator (S : C0Semigroup 𝕜 H) {C : 
     (hκ₂ : κ ≤ ε * (lM - (CM + γ) * δ / 2 - C₁ * δ₁ / 2)) {t : ℝ} (ht : 0 ≤ t) (f : H) :
     ‖S t f‖ ≤ √((1 + 2 * ε * k) / (1 - 2 * ε * k)) * Real.exp (-(κ / (1 + 2 * ε * k)) * t) *
       ‖f‖ := by
-  set Q := A.modifiedEntropyOperator K ε
-  have hlo : ∀ f, (1 - 2 * ε * k) / 2 * ‖f‖ ^ 2 ≤ RCLike.re ⟪Q f, f⟫_𝕜 := fun f ↦ by
-    have h := hA.le_re_inner_modifiedEntropyOperator hε f
-    linarith
-  have hhi : ∀ f, RCLike.re ⟪Q f, f⟫_𝕜 ≤ (1 + 2 * ε * k) / 2 * ‖f‖ ^ 2 := fun f ↦ by
-    have h := hA.re_inner_modifiedEntropyOperator_le hε f
-    linarith
-  -- the dissipation inequality on the core
-  have hcore : ∀ x : S.generator.domain, (x : H) ∈ C →
-      RCLike.re ⟪Q (S.generator x), (x : H)⟫_𝕜 + RCLike.re ⟪Q x, S.generator x⟫_𝕜 ≤
-        -κ * ‖(x : H)‖ ^ 2 := by
-    intro x hx
-    have hxL := hCL hx
-    have hxT := hCT hx
-    have hxP := hCP x hx
-    rw [hgen x hxL hxT hx]
-    have hD := hA.re_inner_modifiedEntropyOperator_add_le hskew hlm hγ hC₁ hCM hε hδ hδ₁ hεC₁
-      ⟨x, hxT⟩ hxP (hPL ⟨x, hxL⟩) (hdiss ⟨x, hxL⟩)
-      (by rw [Submodule.orthogonalSeminorm_apply]; exact hmicro ⟨x, hxL⟩)
-      (by rw [Submodule.orthogonalSeminorm_apply]; exact haux ⟨x, hxL⟩ hxT hxP)
-    rw [Submodule.orthogonalSeminorm_apply] at hD
-    have hpy : ‖(x : H)‖ ^ 2 = ‖U.starProjection (x : H)‖ ^ 2 +
-        ‖(x : H) - U.starProjection x‖ ^ 2 := by
-      have h := Submodule.norm_sq_eq_add_norm_sq_starProjection (x : H) U
-      rwa [Submodule.starProjection_orthogonal_val] at h
-    rw [hpy]
-    nlinarith [mul_le_mul_of_nonneg_right hκ₁ (sq_nonneg ‖(x : H) - U.starProjection x‖),
-      mul_le_mul_of_nonneg_right hκ₂ (sq_nonneg ‖U.starProjection (x : H)‖)]
-  have h1 : 0 < (1 - 2 * ε * k) / 2 := by linarith
-  have h2 : (1 - 2 * ε * k) / 2 ≤ (1 + 2 * ε * k) / 2 := by nlinarith [mul_nonneg hε hk]
-  have h := S.norm_apply_le_of_lyapunov_of_hasCore Q hC h1 h2 hκ hlo hhi hcore ht f
-  have e1 : (1 + 2 * ε * k) / 2 / ((1 - 2 * ε * k) / 2) = (1 + 2 * ε * k) / (1 - 2 * ε * k) := by
-    field_simp
-  have e2 : κ / (2 * ((1 + 2 * ε * k) / 2)) = κ / (1 + 2 * ε * k) := by ring
-  rwa [e1, e2] at h
+  refine S.norm_apply_le_of_modifiedEntropyOperator hC U U.orthogonalSeminorm A K
+    (fun f ↦ (U.orthogonalSeminorm_apply f).ge) hA.abs_re_inner_add_le hk hε hεk hκ hκ₁ hκ₂
+    (fun x hx ↦ ?_) ht f
+  rw [hgen x (hCL hx) (hCT hx) hx]
+  exact hA.re_inner_modifiedEntropyOperator_add_le hskew hlm hγ hC₁ hCM hε hδ hδ₁ hεC₁
+    ⟨x, hCT hx⟩ (hCP x hx) (hPL ⟨x, hCL hx⟩) (hdiss ⟨x, hCL hx⟩)
+    (by rw [Submodule.orthogonalSeminorm_apply]; exact hmicro ⟨x, hCL hx⟩)
+    (by rw [Submodule.orthogonalSeminorm_apply]; exact haux ⟨x, hCL hx⟩ (hCT hx) (hCP x hx))
 
 /-- **Hypocoercive decay under parity** ([DMS15] Theorem 2): the parity instance
 `LinearPMap.isHypocoerciveCompensator_of_parity` (`K = 0`, `γ = 0`, `C₁ = 0`,
@@ -336,7 +304,6 @@ theorem norm_apply_le_of_hypocoercive_compensator_of_parity (S : C0Semigroup �
   have hκ₂' : κ ≤ ε * (lM / (1 + lM) - (CM + 0) * δ / 2 - 0 * 1 / 2) := by
     have : ε * (lM / (1 + lM) - (1 + CM) * δ / 2) ≤ ε * (lM / (1 + lM) - CM * δ / 2) :=
       mul_le_mul_of_nonneg_left (by nlinarith) hε
-    simp only [add_zero, zero_mul, zero_div, sub_zero]
     linarith
   have h := S.norm_apply_le_of_hypocoercive_compensator hC hA hskew hCL hCT hCP hgen hPL
     (fun x ↦ lm * ‖x - U.starProjection x‖ ^ 2) (C₁ := 0) (δ₁ := 1) hmicro (fun _ ↦ le_rfl)

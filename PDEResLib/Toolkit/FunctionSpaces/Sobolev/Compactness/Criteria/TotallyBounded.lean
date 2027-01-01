@@ -77,6 +77,22 @@ theorem totallyBounded_of_forall_exists_dist_lt {X : Type*} [PseudoMetricSpace X
   rw [mem_ball] at hyz ⊢
   linarith [dist_triangle x y z]
 
+/-- **Approximation in `Lᵖ` by totally bounded sets**: `S ⊆ Lᵖ` is totally bounded if, for every
+`ε > 0`, every `u ∈ S` is `ε`-close in `Lᵖ` to a function whose class lies in a totally bounded set
+depending only on `ε`. -/
+theorem totallyBounded_of_forall_exists_toLp_mem {α F : Type*} [MeasurableSpace α]
+    {ν : Measure α} [NormedAddCommGroup F] {p : ℝ≥0∞} [Fact (1 ≤ p)] {S : Set (Lp F p ν)}
+    (h : ∀ ε > 0, ∃ T : Set (Lp F p ν), TotallyBounded T ∧ ∀ u ∈ S, ∃ (g : α → F)
+      (hg : MemLp g p ν), hg.toLp g ∈ T ∧ eLpNorm (⇑u - g) p ν ≤ ENNReal.ofReal ε) :
+    TotallyBounded S := by
+  refine totallyBounded_of_forall_exists_dist_lt fun ε hε ↦ ?_
+  obtain ⟨T, hT, hS⟩ := h (ε / 2) (half_pos hε)
+  refine ⟨T, hT, fun u hu ↦ ?_⟩
+  obtain ⟨g, hg, hgT, hug⟩ := hS u hu
+  refine ⟨_, hgT, ?_⟩
+  rw [Lp.dist_def, eLpNorm_congr_ae (EventuallyEq.rfl.sub hg.coeFn_toLp)]
+  exact (ENNReal.toReal_le_of_le_ofReal (half_pos hε).le hug).trans_lt (half_lt_self hε)
+
 /-- **Total boundedness in a product**: a subset of a product of complete uniform spaces whose
 coordinate projections are totally bounded is totally bounded (Tychonoff). -/
 theorem totallyBounded_pi_of_forall {ι : Type*} {X : ι → Type*} [∀ i, UniformSpace (X i)]
@@ -110,6 +126,24 @@ section Discretization
 variable {α : Type*} [PseudoMetricSpace α] [MeasurableSpace α] {μ : Measure α}
   {F : Type*} [NormedAddCommGroup F] [ProperSpace F] {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
+omit [PseudoMetricSpace α] [ProperSpace F] in
+/-- If `a` and `b` differ by at most `C` on `B`, then
+`‖u - v‖_{Lᵖ(B)} ≤ ‖u - a‖_{Lᵖ(B)} + μ(B)^{1/p} C + ‖v - b‖_{Lᵖ(B)}`. -/
+theorem eLpNorm_restrict_sub_le_of_norm_sub_le {B : Set α} (hB : MeasurableSet B) {u v a b : α → F}
+    (ha : AEStronglyMeasurable a (μ.restrict B)) (hb : AEStronglyMeasurable b (μ.restrict B))
+    {C : ℝ} (h : ∀ x ∈ B, ‖a x - b x‖ ≤ C) :
+    eLpNorm (u - v) p (μ.restrict B) ≤ eLpNorm (u - a) p (μ.restrict B) +
+      μ B ^ p.toReal⁻¹ * ENNReal.ofReal C + eLpNorm (v - b) p (μ.restrict B) := by
+  have hp1 : 1 ≤ p := Fact.out
+  have hab := eLpNorm_le_of_ae_bound (p := p) (ha.sub hb) (ae_restrict_of_forall_mem hB h)
+  rw [Measure.restrict_apply_univ] at hab
+  rw [eLpNorm_sub_comm v b]
+  calc eLpNorm (u - v) p (μ.restrict B)
+      = eLpNorm ((u - a) + (a - b) + (b - v)) p (μ.restrict B) := by
+        rw [sub_add_sub_cancel, sub_add_sub_cancel]
+    _ ≤ _ := (eLpNorm_add_le hp1).trans
+        (add_le_add_left ((eLpNorm_add_le hp1).trans (add_le_add_right hab _)) _)
+
 /-- **Piecewise discrete Arzelà–Ascoli in `Lᵖ`**: let `μ Ω < ∞`, and let `Ω` be covered by
 finitely many measurable totally bounded pieces `B i ⊆ Ω`, `i ∈ s`. A set `S ⊆ Lᵖ(Ω; F)`, `F`
 proper, `1 ≤ p`, is totally bounded if for every `ε > 0` there are `K` and `δ > 0` such that each
@@ -125,107 +159,52 @@ theorem totallyBounded_of_forall_exists_equicontinuousOn {ι : Type*} {Ω : Set 
       (∀ x ∈ B i, ∀ y ∈ B i, dist x y < δ → dist (a i x) (a i y) ≤ ε) ∧
       eLpNorm (⇑u - a i) p (μ.restrict (B i)) ≤ ENNReal.ofReal ε) :
     TotallyBounded S := by
-  have hp1 : 1 ≤ p := Fact.out
   refine totallyBounded_of_forall_exists_finite_code fun ε₀ hε₀ ↦ ?_
-  set m : ℝ := (μ Ω ^ p.toReal⁻¹).toReal
-  have hm : 0 ≤ m := ENNReal.toReal_nonneg
   have hmt : μ Ω ^ p.toReal⁻¹ ≠ ∞ :=
     ENNReal.rpow_ne_top_of_nonneg (inv_nonneg.2 ENNReal.toReal_nonneg) hμ
-  set N : ℝ := (s.card : ℝ)
-  have hN : 0 ≤ N := Nat.cast_nonneg _
-  set ε : ℝ := ε₀ / (2 * (N * (2 + 4 * m) + 1))
-  have hε : 0 < ε := by positivity
-  have hNε : N * (2 * ε + 4 * ε * m) < ε₀ := by
-    have e : N * (2 * ε + 4 * ε * m) = ε₀ * (N * (2 + 4 * m)) / (2 * (N * (2 + 4 * m) + 1)) := by
-      simp only [ε]; field_simp
-    rw [e, div_lt_iff₀ (by positivity)]
-    nlinarith [mul_nonneg hN (by positivity : (0 : ℝ) ≤ 2 + 4 * m)]
+  have hlim : Tendsto (fun ε ↦ (s.card : ℝ≥0∞) * (ENNReal.ofReal ε +
+      μ Ω ^ p.toReal⁻¹ * ENNReal.ofReal (4 * ε) + ENNReal.ofReal ε)) (𝓝[>] 0) (𝓝 0) := by
+    have h1 := ENNReal.continuous_const_mul hmt
+    have h2 := ENNReal.continuous_const_mul (ENNReal.natCast_ne_top s.card)
+    have := (h2.comp ((ENNReal.continuous_ofReal.add (h1.comp (ENNReal.continuous_ofReal.comp
+      (continuous_const_mul 4)))).add ENNReal.continuous_ofReal)).tendsto 0
+    simpa [Function.comp_def] using this.mono_left nhdsWithin_le_nhds
+  obtain ⟨ε, hεε₀, hε⟩ := ((hlim.eventually (gt_mem_nhds (ENNReal.ofReal_pos.2 hε₀))).and
+    self_mem_nhdsWithin).exists
   obtain ⟨K, δ, hδ, hS⟩ := h ε hε
   -- finite `δ`-nets of the pieces and an `ε`-net of `closedBall 0 K`
-  have hnet : ∀ i : s, ∃ t ⊆ B i, t.Finite ∧ B i ⊆ ⋃ y ∈ t, ball y δ := fun i ↦
+  choose t htB htf hcov using fun i : s ↦
     finite_approx_of_totallyBounded (hBt i i.property) δ hδ
-  choose t htB htf hcov using hnet
   obtain ⟨tF, -, htFf, hFcov⟩ :=
     finite_approx_of_totallyBounded (isCompact_closedBall (0 : F) K).totallyBounded ε hε
   choose a ha using fun u : S ↦ hS u u.property
-  have hcode : ∀ (u : S) (i : s) (y : t i), ∃ b : tF, dist (a u i y) b < ε := by
-    intro u i y
-    have hm : a u i y ∈ closedBall (0 : F) K :=
-      mem_closedBall_zero_iff.2 ((ha u i i.property).2.1 y (htB i y.property))
-    obtain ⟨b, hb, hab⟩ := mem_iUnion₂.1 (hFcov hm)
+  have hcode (u : S) (i : s) (y : t i) : ∃ b : tF, dist (a u i y) b < ε := by
+    obtain ⟨b, hb, hab⟩ := mem_iUnion₂.1 (hFcov (mem_closedBall_zero_iff.2
+      ((ha u i i.property).2.1 y (htB i y.property))))
     exact ⟨⟨b, hb⟩, hab⟩
   choose code hcode using hcode
-  have : ∀ i : s, Finite (t i) := fun i ↦ (htf i).to_subtype
+  have (i : s) : Finite (t i) := (htf i).to_subtype
   have := htFf.to_subtype
   refine ⟨(i : s) → t i → tF, inferInstance, code, fun u v huv ↦ ?_⟩
   -- two elements with the same code are close on every piece
-  have hclose : ∀ i ∈ s, ∀ x ∈ B i, ‖a u i x - a v i x‖ ≤ 4 * ε := by
-    intro i hi x hx
+  have hclose (i) (hi : i ∈ s) (x) (hx : x ∈ B i) : ‖a u i x - a v i x‖ ≤ 4 * ε := by
     obtain ⟨y, hy, hxy⟩ := mem_iUnion₂.1 (hcov ⟨i, hi⟩ hx)
-    rw [mem_ball] at hxy
     have hyB : y ∈ B i := htB ⟨i, hi⟩ hy
-    have h1 := (ha u i hi).2.2.1 x hx y hyB hxy
-    have h2 := (ha v i hi).2.2.1 x hx y hyB hxy
     have h3 := hcode u ⟨i, hi⟩ ⟨y, hy⟩
-    have h4 := hcode v ⟨i, hi⟩ ⟨y, hy⟩
     rw [huv] at h3
     rw [← dist_eq_norm]
-    calc dist (a u i x) (a v i x)
-        ≤ dist (a u i x) (a u i y) + dist (a u i y) (code v ⟨i, hi⟩ ⟨y, hy⟩) +
-            dist ((code v ⟨i, hi⟩ ⟨y, hy⟩ : tF) : F) (a v i y) + dist (a v i y) (a v i x) := by
-          linarith [dist_triangle (a u i x) (a u i y) (code v ⟨i, hi⟩ ⟨y, hy⟩),
-            dist_triangle (a u i x) (code v ⟨i, hi⟩ ⟨y, hy⟩ : F) (a v i y),
-            dist_triangle (a u i x) (a v i y) (a v i x)]
-      _ ≤ ε + ε + ε + ε := by
-          rw [dist_comm ((code v ⟨i, hi⟩ ⟨y, hy⟩ : tF) : F), dist_comm (a v i y) (a v i x)]
-          linarith
-      _ = 4 * ε := by ring
-  set T : ℝ≥0∞ := ENNReal.ofReal ε + μ Ω ^ p.toReal⁻¹ * ENNReal.ofReal (4 * ε) +
-    ENNReal.ofReal ε
-  have hpiece : ∀ i ∈ s, eLpNorm (⇑(u : Lp F p (μ.restrict Ω)) - ⇑(v : Lp F p (μ.restrict Ω))) p
-      (μ.restrict (B i)) ≤ T := by
-    intro i hi
-    have hle : μ.restrict (B i) ≤ μ.restrict Ω := Measure.restrict_mono (hBΩ i hi) le_rfl
-    have hau := (ha u i hi).1
-    have hav := (ha v i hi).1
-    have e : ⇑(u : Lp F p (μ.restrict Ω)) - ⇑(v : Lp F p (μ.restrict Ω)) =
-        (⇑(u : Lp F p (μ.restrict Ω)) - a u i) + ((a u i - a v i) +
-          (a v i - ⇑(v : Lp F p (μ.restrict Ω)))) := by abel
-    have hmid : eLpNorm (a u i - a v i) p (μ.restrict (B i)) ≤
-        μ Ω ^ p.toReal⁻¹ * ENNReal.ofReal (4 * ε) := by
-      refine (eLpNorm_le_of_ae_bound (hau.sub hav) (ae_restrict_of_forall_mem (hBm i hi) fun x hx ↦
-        hclose i hi x hx)).trans ?_
-      rw [Measure.restrict_apply_univ]
-      exact mul_le_mul' (ENNReal.rpow_le_rpow (measure_mono (μ := μ) (hBΩ i hi))
-        (inv_nonneg.2 ENNReal.toReal_nonneg)) le_rfl
-    have hlast : eLpNorm (a v i - ⇑(v : Lp F p (μ.restrict Ω))) p (μ.restrict (B i)) ≤
-        ENNReal.ofReal ε := by
-      rw [eLpNorm_sub_comm]; exact (ha v i hi).2.2.2
-    rw [e]
-    refine (eLpNorm_add_le (μ := μ.restrict (B i)) hp1).trans ?_
-    refine (add_le_add (ha u i hi).2.2.2
-      (eLpNorm_add_le (μ := μ.restrict (B i)) hp1)).trans ?_
-    rw [← add_assoc]
-    exact add_le_add (add_le_add le_rfl hmid) hlast
-  have hsum := eLpNorm_restrict_le_sum (ν := μ) s B hΩB
-    (⇑(u : Lp F p (μ.restrict Ω)) - ⇑(v : Lp F p (μ.restrict Ω))) hp1
-  have htot := hsum.trans (Finset.sum_le_sum fun i hi ↦
-    (hpiece i hi))
-  rw [Finset.sum_const, nsmul_eq_mul] at htot
-  have hTt : T ≠ ∞ := by finiteness
+    linarith [dist_triangle4 (a u i x) (a u i y) (a v i y) (a v i x),
+      dist_triangle_right (a u i y) (a v i y) (code v ⟨i, hi⟩ ⟨y, hy⟩ : F),
+      hcode v ⟨i, hi⟩ ⟨y, hy⟩, dist_comm (a v i y) (a v i x),
+      (ha u i hi).2.2.1 x hx y hyB hxy, (ha v i hi).2.2.1 x hx y hyB hxy]
   rw [Lp.dist_def]
-  calc (eLpNorm (⇑(u : Lp F p (μ.restrict Ω)) - ⇑(v : Lp F p (μ.restrict Ω))) p
-        (μ.restrict Ω)).toReal
-      ≤ ((s.card : ℝ≥0∞) * T).toReal :=
-        ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.natCast_ne_top _) hTt) htot
-    _ = N * (2 * ε + 4 * ε * m) := by
-        rw [ENNReal.toReal_mul, ENNReal.toReal_natCast]
-        simp only [T]
-        rw [ENNReal.toReal_add (by finiteness) ENNReal.ofReal_ne_top,
-          ENNReal.toReal_add ENNReal.ofReal_ne_top (by finiteness), ENNReal.toReal_mul,
-          ENNReal.toReal_ofReal hε.le, ENNReal.toReal_ofReal (by positivity)]
-        ring
-    _ < ε₀ := hNε
+  refine ENNReal.toReal_lt_of_lt_ofReal (lt_of_le_of_lt ?_ hεε₀)
+  refine (eLpNorm_restrict_le_sum (ν := μ) s B hΩB _ Fact.out).trans
+    ((Finset.sum_le_card_nsmul s _ _ fun i hi ↦ ?_).trans_eq (nsmul_eq_mul _ _))
+  refine (eLpNorm_restrict_sub_le_of_norm_sub_le (hBm i hi) (ha u i hi).1 (ha v i hi).1
+    (hclose i hi)).trans ?_
+  gcongr
+  exacts [(ha u i hi).2.2.2, hBΩ i hi, (ha v i hi).2.2.2]
 
 /-- **Discrete Arzelà–Ascoli in `Lᵖ`**: on a totally bounded set `Ω` of finite measure, the
 `Lᵖ(Ω)`-classes of a family `S` of functions with values in a proper space which are uniformly
@@ -273,33 +252,18 @@ theorem totallyBounded_setOf_contDiffOn (hp : p ≠ ∞) {Ω U : Set E}
   set K := cthickening r₀ Ω
   have hK : IsCompact K := isCompact_of_isClosed_isBounded isClosed_cthickening hΩ.cthickening
   have hKm : MeasurableSet K := isClosed_cthickening.measurableSet
-  have hμK : μ K ≠ ∞ := hK.measure_lt_top.ne
-  have hμΩ : μ Ω ≠ ∞ := (measure_mono (self_subset_cthickening Ω)).trans_lt hK.measure_lt_top |>.ne
+  have hμΩ : μ Ω ≠ ∞ := hΩ.measure_lt_top.ne
   have : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hμΩ
   have hp1 : 1 ≤ p := Fact.out
-  refine totallyBounded_of_forall_exists_dist_lt fun ε hε ↦ ?_
-  -- the mollification scale
-  set r : ℝ := min r₀ (ε / (2 * (|M| + 1)))
-  have hr : 0 < r := lt_min hr₀ (by positivity)
-  have hrM : r * |M| < ε := by
-    have h1 : r * |M| ≤ r * (|M| + 1) := mul_le_mul_of_nonneg_left (by linarith) hr.le
-    have h2 : r * (|M| + 1) ≤ ε / (2 * (|M| + 1)) * (|M| + 1) :=
-      mul_le_mul_of_nonneg_right (min_le_right _ _) (by positivity)
-    have h3 : ε / (2 * (|M| + 1)) * (|M| + 1) = ε / 2 := by field_simp
-    linarith
-  let φ : ContDiffBump (0 : E) := ⟨r / 2, r, half_pos hr, half_lt_self hr⟩
-  have hφr : φ.rOut = r := rfl
-  obtain ⟨Cρ, hCρ⟩ := φ.hasCompactSupport_normed.exists_bound_of_continuous
-    (φ.continuous_normed (μ := μ))
-  obtain ⟨Lρ, hLρ⟩ := ContDiff.lipschitzWith_of_hasCompactSupport
-    (φ.hasCompactSupport_normed (μ := μ))
-    (φ.contDiff_normed (n := 1)) one_ne_zero
   -- the `L¹` bound of `1_K ψ`
+  have hCt : ENNReal.ofReal M * μ K ^ (1 - 1 / p.toReal) ≠ ∞ :=
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.rpow_ne_top_of_nonneg (sub_nonneg.2
+      (div_le_one_of_le₀ (by simpa using ENNReal.toReal_mono hp hp1) ENNReal.toReal_nonneg))
+        hK.measure_lt_top.ne)
   set C₁ : ℝ := (ENNReal.ofReal M * μ K ^ (1 - 1 / p.toReal)).toReal
-  have hL1 : ∀ ψ : E → F, ContDiffOn ℝ 1 ψ U →
-      eLpNorm ψ p (μ.restrict K) ≤ ENNReal.ofReal M →
+  have hL1 (ψ : E → F) (hψ : ContDiffOn ℝ 1 ψ U)
+      (hψM : eLpNorm ψ p (μ.restrict K) ≤ ENNReal.ofReal M) :
       Integrable (K.indicator ψ) μ ∧ ∫ y, ‖K.indicator ψ y‖ ∂μ ≤ C₁ := by
-    intro ψ hψ hψM
     have hψc : ContinuousOn ψ K := (hψ.mono hΩU).continuousOn
     have hint : Integrable (K.indicator ψ) μ :=
       (integrable_indicator_iff hKm).2 (hψc.integrableOn_compact hK)
@@ -307,62 +271,49 @@ theorem totallyBounded_setOf_contDiffOn (hp : p ≠ ∞) {Ω U : Set E}
     rw [integral_norm_eq_lintegral_eNorm hint.aestronglyMeasurable,
       ← eLpNorm_one_eq_lintegral_eNorm hint.aestronglyMeasurable,
       eLpNorm_indicator_eq_eLpNorm_restrict hKm.nullMeasurableSet]
-    refine ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-      (ENNReal.rpow_ne_top_of_nonneg (by
-        have := ENNReal.toReal_mono hp hp1
-        simp only [ENNReal.toReal_one] at this
-        rw [sub_nonneg, div_le_one (by linarith)]
-        exact this) hμK)) ?_
     have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (μ := μ.restrict K) hp1
       (hψc.aestronglyMeasurable hKm)
-    rw [Measure.restrict_apply MeasurableSet.univ, univ_inter, ENNReal.toReal_one, div_one] at h
-    exact h.trans (by gcongr)
-  -- the totally bounded family of mollifications
-  set S : Set (E → F) := {h | ∃ ψ : E → F, ContDiffOn ℝ 1 ψ U ∧
-    eLpNorm ψ p (μ.restrict K) ≤ ENNReal.ofReal M ∧
-    h = φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] K.indicator ψ}
+    rw [Measure.restrict_apply_univ, ENNReal.toReal_one, div_one] at h
+    exact ENNReal.toReal_mono hCt (h.trans (by gcongr))
+  refine totallyBounded_of_forall_exists_toLp_mem fun ε hε ↦ ?_
+  -- mollification at a scale `r ≤ r₀` with `r M ≤ ε`
+  obtain ⟨c, hc, hcM⟩ := exists_pos_mul_lt hε |M|
+  have hr : 0 < min r₀ c := lt_min hr₀ hc
+  let φ : ContDiffBump (0 : E) := ⟨min r₀ c / 2, min r₀ c, half_pos hr, half_lt_self hr⟩
+  obtain ⟨Cρ, hCρ⟩ := φ.hasCompactSupport_normed.exists_bound_of_continuous
+    (φ.continuous_normed (μ := μ))
   have hCρ0 : 0 ≤ Cρ := (norm_nonneg _).trans (hCρ 0)
-  have hC₁ : 0 ≤ C₁ := ENNReal.toReal_nonneg
-  have hT := totallyBounded_setOf_ae_eq_of_lipschitzOn (p := p) (μ := μ)
-    (hΩ.isCompact_closure.totallyBounded.subset subset_closure) hΩm hμΩ S (B := Cρ * C₁)
-    (L := Lρ * C₁)
-    (fun h ⟨ψ, hψ, hψM, hh⟩ x _ ↦ by
-      obtain ⟨hint, hle⟩ := hL1 ψ hψ hψM
-      rw [hh]
-      exact (norm_normed_convolution_le φ hint (fun y ↦ (le_abs_self _).trans (hCρ y)) x).trans
-        (mul_le_mul_of_nonneg_left hle hCρ0))
-    (fun h ⟨ψ, hψ, hψM, hh⟩ x _ y _ ↦ by
-      obtain ⟨hint, hle⟩ := hL1 ψ hψ hψM
-      rw [hh]
-      refine (dist_normed_convolution_le_of_lipschitzWith φ hint hLρ x y).trans ?_
-      rw [mul_right_comm]
-      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hle Lρ.val_nonneg) dist_nonneg)
-  refine ⟨_, hT, fun u ⟨ψ, hψ, hψM, hDψM, hu⟩ ↦ ?_⟩
-  obtain ⟨hint, -⟩ := hL1 ψ hψ hψM
-  set h := φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] K.indicator ψ
-  have hhc : Continuous h :=
-    φ.hasCompactSupport_normed.continuous_convolution_left _ φ.continuous_normed
-      hint.locallyIntegrable
-  have hhm : MemLp h p (μ.restrict Ω) :=
-    MemLp.of_bound hhc.aestronglyMeasurable (Cρ * C₁) (Eventually.of_forall fun x ↦
-      (norm_normed_convolution_le φ hint (fun y ↦ (le_abs_self _).trans (hCρ y)) x).trans
-        (mul_le_mul_of_nonneg_left (hL1 ψ hψ hψM).2 hCρ0))
-  refine ⟨hhm.toLp h, ⟨h, ⟨ψ, hψ, hψM, rfl⟩, hhm.coeFn_toLp⟩, ?_⟩
-  have hae : ⇑u - ⇑(hhm.toLp h) =ᵐ[μ.restrict Ω] ψ - h := by
-    filter_upwards [hu, hhm.coeFn_toLp] with x h1 h2
-    rw [Pi.sub_apply, h1, h2, Pi.sub_apply]
-  have hsmooth := eLpNorm_normed_convolution_indicator_sub_le (μ := μ) φ hp1 hp hΩm hK
-    (cthickening_mono (min_le_left _ _) Ω) hU hΩU hψ
-  rw [hφr] at hsmooth
-  rw [Lp.dist_def, eLpNorm_congr_ae hae, eLpNorm_sub_comm]
-  calc (eLpNorm (h - ψ) p (μ.restrict Ω)).toReal
-      ≤ (ENNReal.ofReal r * ENNReal.ofReal M).toReal :=
-        ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top)
-          (hsmooth.trans (by gcongr))
-    _ ≤ r * |M| := by
-        rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hr.le, ENNReal.toReal_ofReal']
-        exact mul_le_mul_of_nonneg_left (max_le (le_abs_self M) (abs_nonneg M)) hr.le
-    _ < ε := hrM
+  obtain ⟨Lρ, hLρ⟩ := (φ.contDiff_normed (μ := μ) (n := 1)).lipschitzWith_of_hasCompactSupport
+    φ.hasCompactSupport_normed one_ne_zero
+  let J (ψ : E → F) : E → F := φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] K.indicator ψ
+  have hJ (ψ : E → F) (hψ : ContDiffOn ℝ 1 ψ U)
+      (hψM : eLpNorm ψ p (μ.restrict K) ≤ ENNReal.ofReal M) (x : E) : ‖J ψ x‖ ≤ Cρ * C₁ :=
+    (norm_normed_convolution_le φ (hL1 ψ hψ hψM).1 (fun y ↦ (le_abs_self _).trans (hCρ y)) x).trans
+      (mul_le_mul_of_nonneg_left (hL1 ψ hψ hψM).2 hCρ0)
+  refine ⟨_, totallyBounded_setOf_ae_eq_of_lipschitzOn (p := p) (μ := μ) (L := Lρ * C₁)
+    (hΩ.isCompact_closure.totallyBounded.subset subset_closure) hΩm hμΩ
+    (J '' {ψ | ContDiffOn ℝ 1 ψ U ∧ eLpNorm ψ p (μ.restrict K) ≤ ENNReal.ofReal M})
+    (forall_mem_image.2 fun ψ hψ x _ ↦ hJ ψ hψ.1 hψ.2 x)
+    (forall_mem_image.2 fun ψ hψ x _ y _ ↦ ?_), fun u ⟨ψ, hψ, hψM, hDψM, hu⟩ ↦ ?_⟩
+  · refine (dist_normed_convolution_le_of_lipschitzWith φ (hL1 ψ hψ.1 hψ.2).1 hLρ x y).trans ?_
+    rw [mul_right_comm]
+    gcongr
+    exact (hL1 ψ hψ.1 hψ.2).2
+  have hJm : MemLp (J ψ) p (μ.restrict Ω) := MemLp.of_bound
+    (φ.hasCompactSupport_normed.continuous_convolution_left _ φ.continuous_normed
+      (hL1 ψ hψ hψM).1.locallyIntegrable).aestronglyMeasurable _ (.of_forall (hJ ψ hψ hψM))
+  refine ⟨J ψ, hJm, ⟨_, mem_image_of_mem J ⟨hψ, hψM⟩, hJm.coeFn_toLp⟩, ?_⟩
+  rw [eLpNorm_congr_ae (hu.sub .rfl), eLpNorm_sub_comm]
+  calc eLpNorm (J ψ - ψ) p (μ.restrict Ω)
+      ≤ ENNReal.ofReal (min r₀ c) * eLpNorm (fderiv ℝ ψ) p (μ.restrict K) :=
+        eLpNorm_normed_convolution_indicator_sub_le φ hp1 hp hΩm hK
+          (cthickening_mono (min_le_left _ _) Ω) hU hΩU hψ
+    _ ≤ ENNReal.ofReal c * ENNReal.ofReal |M| := by
+        gcongr
+        exacts [min_le_right _ _, hDψM.trans (ENNReal.ofReal_le_ofReal (le_abs_self M))]
+    _ ≤ ENNReal.ofReal ε := by
+        rw [← ENNReal.ofReal_mul hc.le, mul_comm]
+        exact ENNReal.ofReal_le_ofReal hcM.le
 
 end Criterion
 

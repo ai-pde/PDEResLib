@@ -210,8 +210,7 @@ theorem bilinCLM_isCoercive_of_small_drift (P : ParabolicCoeffs d) {M θ Mb Cp :
     rw [bilinCLM_apply, parabilinform_eq_add P hM]
     have heq : (θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ) * T = (θ - A) * T - C * (Cp * T) := by
       rw [hA, hC]; field_simp; ring
-    rw [heq]
-    linarith [hgrad, hdrift, hpot, hCL]
+    linarith
   calc (θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ * (1 + Cp)) * ‖u‖ * ‖u‖
       = (θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ * (1 + Cp)) * ‖u‖ ^ 2 := by ring
     _ ≤ (θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ * (1 + Cp)) * ((1 + Cp) * T) :=

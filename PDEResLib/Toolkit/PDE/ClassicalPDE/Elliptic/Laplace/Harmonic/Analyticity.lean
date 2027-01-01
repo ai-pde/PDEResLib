@@ -108,10 +108,7 @@ theorem norm_iteratedFDeriv_le_pow {O : Set E} (hO : IsOpen O) {u : E → ℝ}
         ‖iteratedFDeriv ℝ k u a‖ ≤ (finrank ℝ E / δ) ^ k * M := by
   induction k with
   | zero =>
-    intro a δ _ _ M hM
-    simp only [Nat.cast_zero, zero_mul, closedBall_zero] at hM
-    rw [norm_iteratedFDeriv_zero, Real.norm_eq_abs, pow_zero, one_mul]
-    exact hM a rfl
+    simp
   | succ k ih =>
     intro a δ hδ hball M hM
     have hsub : closedBall a δ ⊆ closedBall a ((k + 1 : ℕ) * δ) :=

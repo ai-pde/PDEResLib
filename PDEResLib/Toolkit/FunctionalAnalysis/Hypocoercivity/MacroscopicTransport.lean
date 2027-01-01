@@ -72,12 +72,6 @@ end Definition
 
 variable {T : H →ₗ.[𝕜] H} {U : Submodule 𝕜 H} [U.HasOrthogonalProjection]
 
-omit [U.HasOrthogonalProjection] in
-/-- `P` is idempotent. -/
-private theorem starProjection_starProjection (U : Submodule 𝕜 H) [U.HasOrthogonalProjection]
-    (x : H) : U.starProjection (U.starProjection x) = U.starProjection x :=
-  Submodule.starProjection_eq_self_iff.2 (U.starProjection_apply_mem x)
-
 /-- `(x, y)` is on the graph of `T P` iff `(P x, y)` is on the graph of `T`. -/
 theorem mem_graph_compStarProjection_iff {p : H × H} :
     p ∈ (T.compStarProjection U).graph ↔ (U.starProjection p.1, p.2) ∈ T.graph := by
@@ -229,70 +223,39 @@ theorem mul_norm_sq_le_re_inner_compensator (hTP : (T.compStarProjection U).IsCl
     (x : (T.compStarProjection U).domain) :
     lM / (1 + lM) * ‖U.starProjection x‖ ^ 2 ≤
       RCLike.re ⟪(T.compStarProjection U).compensator (T.compStarProjection U x), (x : H)⟫_𝕜 := by
-  obtain ⟨x, hx⟩ := x
-  set S := T.compStarProjection U
-  set y : S.domain := ⟨x, hx⟩
-  -- `u = P x` as an element of `D(S)`
-  have hu : U.starProjection (x : H) ∈ S.domain := by
-    rw [mem_domain_compStarProjection, starProjection_starProjection U]; exact hx
-  set u : S.domain := ⟨U.starProjection x, hu⟩
-  have hSu : S u = S y := by
-    rw [compStarProjection_apply, compStarProjection_apply]
-    exact congrArg T (Subtype.ext (starProjection_starProjection U _))
-  set g : S.domain := ⟨S.compensator (S y), compensator_mem_domain hTP _⟩
-  have hgU : (g : H) ∈ U := compensator_compStarProjection_mem hTP _
-  set w : S.domain := u - g
-  -- the weak equation of `w`
-  have hw : ∀ φ : S.domain, ⟪(w : H), (φ : H)⟫_𝕜 + ⟪S w, S φ⟫_𝕜 = ⟪(u : H), (φ : H)⟫_𝕜 := by
-    intro φ
-    have h1 := inner_compensator_add_inner_eq (S y) φ
-    have hSg : S g = S.compCompensator (S y) := apply_compensator_eq_compCompensator hTP _
-    rw [Submodule.coe_sub, map_sub, inner_sub_left, inner_sub_left, hSu, hSg]
-    linear_combination -h1
-  have hwU : (w : H) ∈ U := U.sub_mem (U.starProjection_apply_mem _) hgU
-  -- the energy identity `‖w‖² + ‖S w‖² = re ⟪u, w⟫`
-  have hE : ‖(w : H)‖ ^ 2 + ‖S w‖ ^ 2 = RCLike.re ⟪(u : H), (w : H)⟫_𝕜 := by
-    have h := congrArg RCLike.re (hw w)
-    rw [AddMonoidHom.map_add RCLike.re, inner_self_eq_norm_sq, inner_self_eq_norm_sq] at h
-    exact h
-  -- macroscopic coercivity on `w`
-  have hcoer : lM * ‖(w : H)‖ ^ 2 ≤ ‖S w‖ ^ 2 := by
-    have hPw : U.starProjection (w : H) = w := Submodule.starProjection_eq_self_iff.2 hwU
-    have hwT : (w : H) ∈ T.domain := by
-      have h := w.property
-      change U.starProjection (w : H) ∈ T.domain at h
-      rwa [hPw] at h
-    have hSw : S w = T ⟨w, hwT⟩ := by
-      rw [compStarProjection_apply]
-      exact congrArg T (Subtype.ext hPw)
-    rw [hSw]
-    exact hmacro ⟨w, hwT⟩ hwU
-  set R := RCLike.re ⟪(u : H), (w : H)⟫_𝕜
-  set a := ‖(u : H)‖
-  set b := ‖(w : H)‖
-  have hcs : R ≤ a * b := (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
-  have h1 : (1 + lM) * b ^ 2 ≤ R := by nlinarith
-  have hRb : (1 + lM) * R ≤ a ^ 2 := by
-    rcases (norm_nonneg (w : H)).eq_or_lt with hb | hb
-    · have hb0 : b = 0 := hb.symm
-      have : R ≤ 0 := by rw [hb0, mul_zero] at hcs; exact hcs
-      nlinarith [sq_nonneg a]
-    · have hcb : (1 + lM) * b ≤ a := by nlinarith
-      nlinarith [norm_nonneg (u : H)]
-  -- `re ⟪g, x⟫ = ‖u‖² - R`
-  have hgx : RCLike.re ⟪(g : H), (x : H)⟫_𝕜 = a ^ 2 - R := by
-    have hPg : U.starProjection (g : H) = g := Submodule.starProjection_eq_self_iff.2 hgU
-    have e1 : ⟪(g : H), (x : H)⟫_𝕜 = ⟪(g : H), (u : H)⟫_𝕜 := by
-      calc ⟪(g : H), (x : H)⟫_𝕜 = ⟪U.starProjection (g : H), (x : H)⟫_𝕜 := by rw [hPg]
-        _ = ⟪(g : H), U.starProjection (x : H)⟫_𝕜 := U.inner_starProjection_left_eq_right _ _
-    have e2 : (g : H) = (u : H) - (w : H) := by
-      simp only [w, Submodule.coe_sub, sub_sub_cancel]
-    rw [e1, e2, inner_sub_left, AddMonoidHom.map_sub (@RCLike.re 𝕜 _), inner_self_eq_norm_sq,
-      inner_re_symm]
-  change lM / (1 + lM) * a ^ 2 ≤ RCLike.re ⟪(g : H), (x : H)⟫_𝕜
-  rw [hgx]
-  have h1 : 0 < 1 + lM := by linarith
-  rw [div_mul_eq_mul_div, div_le_iff₀ h1]
-  nlinarith
+  set f := T.compStarProjection U x
+  set g := (T.compStarProjection U).compensator f
+  set z := (T.compStarProjection U).compCompensator f
+  have hgU : g ∈ U := compensator_compStarProjection_mem hTP f
+  have hgT : g ∈ T.domain := compensator_compStarProjection_mem_domain hTP f
+  -- the weak equation tested with `x`, and the energy identity
+  have h1 := congrArg RCLike.re (inner_compensator_add_inner_eq f x)
+  have h2 := norm_sq_compensator_add_norm_sq_eq hTP f
+  rw [AddMonoidHom.map_add, inner_self_eq_norm_sq, inner_re_symm _ f] at h1
+  -- macroscopic coercivity on `P x - g`
+  have h3 := hmacro ⟨U.starProjection x - g, T.domain.sub_mem x.property hgT⟩
+    (U.sub_mem (U.starProjection_apply_mem _) hgU)
+  have hT : T ⟨U.starProjection x - g, T.domain.sub_mem x.property hgT⟩ = f - z :=
+    (T.map_sub ⟨_, x.property⟩ ⟨g, hgT⟩).trans
+      (congrArg (f - ·) (apply_compensator_compStarProjection hTP f))
+  have hgx : RCLike.re ⟪U.starProjection (x : H), g⟫_𝕜 = RCLike.re ⟪g, (x : H)⟫_𝕜 := by
+    rw [inner_re_symm, ← U.inner_starProjection_left_eq_right,
+      Submodule.starProjection_eq_self_iff.2 hgU]
+  have h4 : RCLike.re ⟪g, (x : H)⟫_𝕜 ^ 2 ≤ (‖U.starProjection (x : H)‖ * ‖g‖) ^ 2 := by
+    rw [← hgx, ← sq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _)
+      ((RCLike.abs_re_le_norm _).trans (norm_inner_le_norm _ _)) 2
+  rw [hT, norm_sub_sq (𝕜 := 𝕜), norm_sub_sq (𝕜 := 𝕜), hgx] at h3
+  -- with `G = re ⟪g, x⟫` and `a = ‖P x‖` these give `((1 + λM) G - λM a²) (G - a²) ≤ 0`
+  rw [mul_pow] at h4
+  set G := RCLike.re ⟪g, (x : H)⟫_𝕜
+  set a := ‖U.starProjection (x : H)‖ ^ 2
+  have ha : 0 ≤ a := sq_nonneg _
+  have h5 : ((1 + lM) * G - lM * a) * (G - a) ≤ 0 := by
+    linear_combination (1 + lM) * h4 + a * h3 - a * h1 + a * h2
+  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+  by_contra! h
+  nlinarith [mul_pos_of_neg_of_neg (show (1 + lM) * G - lM * a < 0 by linarith)
+    (show G - a < 0 by nlinarith)]
 
 end LinearPMap

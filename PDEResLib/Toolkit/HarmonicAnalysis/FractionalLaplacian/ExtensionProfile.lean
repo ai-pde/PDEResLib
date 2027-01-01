@@ -246,8 +246,7 @@ theorem hasDerivAt_extensionProfile (hs : 0 < s) (hs1 : s < 1) (hr : 0 < r) :
   have h1 : HasDerivAt (fun r : ℝ ↦ r ^ 2 / 4) (r / 2) r := by
     have := (hasDerivAt_pow 2 r).div_const 4
     convert this using 1
-    push_cast
-    ring
+    linarith
   have h2 := ((hasDerivAt_subordinationIntegral hs hs1 ha).comp r h1).const_mul (Real.Gamma s)⁻¹
   have h3 : subordinationIntegral (s - 1) (r ^ 2 / 4) =
       (r ^ 2 / 4) ^ (s - 1) * subordinationIntegral (1 - s) (r ^ 2 / 4) := by

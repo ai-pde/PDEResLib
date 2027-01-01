@@ -218,12 +218,10 @@ def ofBracketBesselSchwartz : 𝓢(E, F) →ₗ[ℂ] WeightedBesselPotentialSpac
       (SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ)) k))
   map_add' k k' := by
     ext1
-    simp only [map_add, WeightedBesselPotentialSpace.toDistribution_ofSchwartz,
-      WeightedBesselPotentialSpace.toDistribution_add]
+    simp
   map_smul' c k := by
     ext1
-    simp only [map_smul, WeightedBesselPotentialSpace.toDistribution_ofSchwartz,
-      WeightedBesselPotentialSpace.toDistribution_smul, RingHom.id_apply]
+    simp
 
 omit [InnerProductSpace ℂ F] in
 /-- `SchwartzMap.fourierMultiplierCLM F (bracketWeight m) (SchwartzMap.fourierMultiplierCLM F

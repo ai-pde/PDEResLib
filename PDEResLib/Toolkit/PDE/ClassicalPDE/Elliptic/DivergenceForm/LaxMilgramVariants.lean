@@ -166,17 +166,11 @@ theorem laplaceDriftCoeffs_isBounded (b : Fin d → EuclideanSpace ℝ (Fin d) �
     split_ifs
     · rw [abs_one]; exact le_max_left _ _
     · rw [abs_zero]; exact zero_le_one.trans (le_max_left _ _)
-  · change |(0 : ℝ)| ≤ max 1 Mb
-    rw [abs_zero]; exact zero_le_one.trans (le_max_left _ _)
+  positivity
 
 /-- `Σᵢⱼ δᵢⱼ ξᵢ ξⱼ = Σᵢ ξᵢ²`. -/
 theorem sum_delta_mul (ξ η : Fin d → ℝ) :
-    ∑ i, ∑ j, (if i = j then (1 : ℝ) else 0) * ξ i * η j = ∑ i, ξ i * η i := by
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  have h : ∀ j, (if i = j then (1 : ℝ) else 0) * ξ i * η j =
-      if i = j then ξ i * η j else 0 := fun j ↦ by split_ifs <;> ring
-  simp_rw [h]
-  exact (Finset.sum_ite_eq Finset.univ i fun j ↦ ξ i * η j).trans (ite_eq_left (Finset.mem_univ i))
+    ∑ i, ∑ j, (if i = j then (1 : ℝ) else 0) * ξ i * η j = ∑ i, ξ i * η i := by simp
 
 /-- Adding a drift to the Laplacian preserves uniform parabolicity. -/
 theorem laplaceDriftCoeffs_isUniformlyParabolic (b : Fin d → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -481,7 +475,6 @@ theorem existsUnique_of_isCoercive_on {H : Type*} [NormedAddCommGroup H] [InnerP
   · have h := hv ⟨φ, hφ⟩
     rw [hBV_apply, hℓV_apply] at h
     rw [map_add, add_apply]
-    change B g φ + B (v : H) φ = ℓ φ
     linarith
   · obtain ⟨hmem, hsol⟩ := hu'
     have h : (⟨u' - g, hmem⟩ : ↥V) = v := by

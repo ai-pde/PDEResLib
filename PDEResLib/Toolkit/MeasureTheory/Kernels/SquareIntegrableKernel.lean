@@ -136,52 +136,30 @@ integrands for norm convergence. -/
 theorem isCompactOperator_squareIntegrableKernelOperator
     [TopologicalSpace.SeparableSpace LY] {k : X × Y → ℝ} (hk : MemLp k 2 (μ.prod ν)) :
     IsCompactOperator (squareIntegrableKernelOperator hk) := by
-  apply CompactOperator.isCompactOperator_of_exists_subseq_tendsto
-  intro u M hM
+  refine CompactOperator.isCompactOperator_of_exists_subseq_tendsto _ fun u M hM ↦ ?_
   obtain ⟨s, v, hs, hweak⟩ := bounded_seq_weak_subseq hM
-  let w (n : ℕ) := u (s n) - v
-  let T := squareIntegrableKernelOperator hk
-  refine ⟨s, T v, hs, ?_⟩
-  apply tendsto_iff_norm_sub_tendsto_zero.mpr
-  change Tendsto (fun n ↦ ‖T (u (s n)) - T v‖) atTop (𝓝 0)
-  have he (n : ℕ) : T (u (s n)) - T v = T (w n) := (map_sub T _ _).symm
-  simp_rw [he]
-  have hSq : Tendsto (fun n ↦ ‖T (w n)‖ ^ 2) atTop (𝓝 0) := by
-    have heq (n : ℕ) : ‖T (w n)‖ ^ 2 = ∫ x, ‖kernelIntegral ν k (w n) x‖ ^ 2 ∂μ :=
-      L2NormSq.norm_toLp_sq_eq_integral (memLp_kernelIntegral hk (w n))
-    simp_rw [heq]
-    let C := M + ‖v‖
-    have hC : 0 ≤ C := add_nonneg ((norm_nonneg _).trans (hM 0)) (norm_nonneg _)
-    let J (x : X) := ∫ y, k (x, y) ^ 2 ∂ν
-    have hJ : Integrable J μ := hk.integrable_sq.integral_prod_left
-    have hJu (x : X) : 0 ≤ J x := integral_nonneg fun _ ↦ sq_nonneg _
-    have hdom (n : ℕ) : ∀ᵐ x ∂μ, ‖‖kernelIntegral ν k (w n) x‖ ^ 2‖ ≤ J x * C ^ 2 := by
-      filter_upwards [ae_norm_kernelIntegral_sq_le hk (w n)] with x hx
-      rw [Real.norm_of_nonneg (sq_nonneg _)]
-      refine hx.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) ?_ 2) (hJu x))
-      exact (norm_sub_le _ _).trans (add_le_add_left (hM (s n)) _)
-    have hlim : ∀ᵐ x ∂μ, Tendsto (fun n ↦ ‖kernelIntegral ν k (w n) x‖ ^ 2) atTop (𝓝 0) := by
-      filter_upwards [TimeDependent.ae_memLp_prodMk_left (by norm_num) hk] with x hx
-      let z := hx.toLp (fun y ↦ k (x, y))
-      have h : Tendsto (fun n ↦ kernelIntegral ν k (w n) x) atTop (𝓝 0) := by
-        have hr (n : ℕ) : kernelIntegral ν k (w n) x =
-            ⟪u (s n), z⟫_ℝ - ⟪v, z⟫_ℝ := by
-          rw [kernelIntegral_eq_inner k _ hx]
-          change ⟪z, w n⟫_ℝ = _
-          calc
-            _ = ⟪w n, z⟫_ℝ := real_inner_comm (w n) z
-            _ = _ := inner_sub_left _ _ _
-        simp_rw [hr]
-        simpa only [sub_self] using
-          (hweak z).sub (tendsto_const_nhds :
-            Tendsto (fun _ : ℕ ↦ ⟪v, z⟫_ℝ) atTop (𝓝 ⟪v, z⟫_ℝ))
-      simpa only [norm_zero, zero_pow two_ne_zero] using h.norm.pow 2
-    simpa only [integral_zero] using
-      tendsto_integral_of_dominated_convergence (F := fun n x ↦
-        ‖kernelIntegral ν k (w n) x‖ ^ 2) (f := fun _ ↦ 0) (fun x ↦ J x * C ^ 2)
-        (fun n ↦ (aestronglyMeasurable_kernelIntegral hk.aestronglyMeasurable (w n)).norm.pow _)
-        (hJ.mul_const _) hdom hlim
-  simpa only [Real.sqrt_zero, Real.sqrt_sq (norm_nonneg _)] using hSq.sqrt
+  refine ⟨s, squareIntegrableKernelOperator hk v, hs, tendsto_iff_norm_sub_tendsto_zero.2 ?_⟩
+  have hJ : MemLp (fun x ↦ √(∫ y, k (x, y) ^ 2 ∂ν) * (M + ‖v‖)) 2 μ := by
+    have h := hk.integrable_sq.integral_prod_left
+    refine .mul_const ((memLp_two_iff_integrable_sq
+      (Real.continuous_sqrt.comp_aestronglyMeasurable h.aestronglyMeasurable)).2 ?_) _
+    exact h.congr (.of_forall fun x ↦ (Real.sq_sqrt (integral_nonneg fun _ ↦ sq_nonneg _)).symm)
+  have h := tendsto_eLpNorm_zero_of_dominated (l := atTop) (by simp)
+    (fun n ↦ aestronglyMeasurable_kernelIntegral hk.aestronglyMeasurable (u (s n) - v)) hJ
+    (fun n ↦ ?_) ?_
+  · refine ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h).congr fun n ↦ ?_
+    rw [← map_sub]
+    exact (Lp.norm_toLp _ (memLp_kernelIntegral hk (u (s n) - v))).symm
+  · filter_upwards [ae_norm_kernelIntegral_sq_le hk (u (s n) - v)] with x hx
+    refine (Real.le_sqrt_of_sq_le hx).trans ?_
+    rw [Real.sqrt_mul' _ (sq_nonneg _), Real.sqrt_sq (norm_nonneg _)]
+    gcongr
+    exact (norm_sub_le _ _).trans (add_le_add_left (hM (s n)) _)
+  · filter_upwards [TimeDependent.ae_memLp_prodMk_left (by norm_num) hk] with x hx
+    have h := (hweak (hx.toLp fun y ↦ k (x, y))).sub_const ⟪v, hx.toLp fun y ↦ k (x, y)⟫_ℝ
+    rw [sub_self] at h
+    refine h.congr fun n ↦ ?_
+    rw [kernelIntegral_eq_inner k _ hx, ← inner_sub_left, real_inner_comm]
 
 /-- The (L²) pairing of the kernel operator is the product-space kernel integral. -/
 theorem inner_squareIntegrableKernelOperator {k : X × Y → ℝ} (hk : MemLp k 2 (μ.prod ν))

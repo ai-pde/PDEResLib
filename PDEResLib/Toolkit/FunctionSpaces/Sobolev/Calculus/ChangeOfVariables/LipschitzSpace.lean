@@ -105,34 +105,29 @@ theorem norm_compLipschitzOnₗ_le (u : WkpSpace μ' V p 1 F) :
   have hdomV := map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
     V.isOpen.measurableSet hΦm hmaps hdom
   have hC' : C ^ (1 / p).toReal ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg hC
+  have hu (j : ℕ) (hj : j ≤ 1) := ENNReal.mul_ne_top hC'
+    (u.memWkp.memLp_weakIteratedFDeriv hj).eLpNorm_ne_top
   have h0 : (eLpNorm (weakIteratedFDeriv μ U 0 w) p (μ.restrict U)).toReal ≤
       (C ^ (1 / p).toReal).toReal * ‖u‖ := by
-    rw [eLpNorm_weakIteratedFDeriv_zero, eLpNorm_congr_ae hw]
-    have hu0 := toReal_eLpNorm_le_norm u (j := 0) (Nat.zero_le 1)
-    rw [eLpNorm_weakIteratedFDeriv_zero] at hu0
-    refine (ENNReal.toReal_mono (ENNReal.mul_ne_top hC' u.memWkp.memLp.eLpNorm_ne_top)
-      (eLpNorm_comp_le_of_map_le u.memWkp.memLp.aestronglyMeasurable hΦm hdomV p)).trans ?_
+    have hb := eLpNorm_comp_le_of_map_le u.memWkp.memLp.aestronglyMeasurable hΦm hdomV p
+    rw [← eLpNorm_congr_ae hw, ← eLpNorm_weakIteratedFDeriv_zero (μ := μ) (Ω := U),
+      ← eLpNorm_weakIteratedFDeriv_zero (μ := μ') (Ω := V)] at hb
+    refine (ENNReal.toReal_mono (hu 0 zero_le_one) hb).trans ?_
     rw [ENNReal.toReal_mul]
-    gcongr
+    exact mul_le_mul_of_nonneg_left (toReal_eLpNorm_le_norm u zero_le_one) ENNReal.toReal_nonneg
   have h1 : (eLpNorm (weakIteratedFDeriv μ U 1 w) p (μ.restrict U)).toReal ≤
       L * ((C ^ (1 / p).toReal).toReal * ‖u‖) := by
-    rw [← eLpNorm_weakFDeriv, eLpNorm_congr_ae (weakFDeriv_congr_ae hw)]
     have hb := u.memWkp.eLpNorm_weakFDeriv_comp_lipschitzOnWith_le hΦ hmaps hC hdom
-    have hu1 := toReal_eLpNorm_le_norm u (j := 1) le_rfl
-    rw [← eLpNorm_weakFDeriv] at hu1
-    have hfin : eLpNorm (weakFDeriv μ' V u) p (μ'.restrict V) ≠ ⊤ :=
-      (u.memWkp.memLp_weakFDeriv le_rfl).eLpNorm_ne_top
-    refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top
-      (ENNReal.mul_ne_top hC' hfin)) hb).trans ?_
+    rw [← eLpNorm_congr_ae (weakFDeriv_congr_ae hw), eLpNorm_weakFDeriv, eLpNorm_weakFDeriv] at hb
+    refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top (hu 1 le_rfl)) hb).trans ?_
     rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.coe_toReal]
     gcongr
+    exact toReal_eLpNorm_le_norm u le_rfl
   refine (norm_le_sum_eLpNorm w).trans ?_
   rw [Fin.sum_univ_two]
   simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, Real.sqrt_one, one_mul]
   have h1' := mul_le_mul_of_nonneg_left h1 (Real.sqrt_nonneg (finrank ℝ E : ℝ))
-  calc _ ≤ (C ^ (1 / p).toReal).toReal * ‖u‖ +
-        √(finrank ℝ E : ℝ) * (L * ((C ^ (1 / p).toReal).toReal * ‖u‖)) := add_le_add h0 h1'
-    _ = _ := by ring
+  linarith
 
 end Bound
 

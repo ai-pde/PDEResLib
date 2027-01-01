@@ -109,6 +109,28 @@ theorem lintegral_ray_inv_weight_le {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) :
       norm_num
       ring
 
+/-- **Weighted Cauchy–Schwarz inequality on a ray**: for `0 ≤ ρ < 1`,
+`(∫_{1/2}^1 G)² ≤ 6 (1 - ρ)^{-1/2} ∫_{1/2}^1 (1 - s ρ)^{3/2} G(s)² ds`. -/
+theorem sq_lintegral_ray_le {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ < 1) {G : ℝ → ℝ≥0∞}
+    (hG : Measurable G) : (∫⁻ s in Ioo (1 / 2 : ℝ) 1, G s) ^ 2 ≤
+      ENNReal.ofReal (6 * (1 - ρ) ^ (-(1 / 2) : ℝ)) *
+        ∫⁻ s in Ioo (1 / 2 : ℝ) 1, ENNReal.ofReal ((1 - s * ρ) ^ (3 / 2 : ℝ)) * G s ^ 2 := by
+  have hone : ∀ s ∈ Ioo (1 / 2 : ℝ) 1, ENNReal.ofReal ((1 - s * ρ) ^ (-(3 / 2) : ℝ)) *
+      ENNReal.ofReal ((1 - s * ρ) ^ (3 / 2 : ℝ)) = 1 := fun s hs ↦ by
+    have hp : 0 < 1 - s * ρ := by nlinarith [hs.1, hs.2]
+    rw [← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add hp, neg_add_cancel, Real.rpow_zero,
+      ENNReal.ofReal_one]
+  have hCS := VolterraKernel.lintegral_mul_sq_le (volume.restrict (Ioo (1 / 2 : ℝ) 1))
+    (k := fun s ↦ ENNReal.ofReal ((1 - s * ρ) ^ (-(3 / 2) : ℝ)))
+    (H := fun s ↦ ENNReal.ofReal ((1 - s * ρ) ^ (3 / 2 : ℝ)) * G s) (by fun_prop) (by fun_prop)
+  refine (le_of_eq ?_).trans
+    (hCS.trans (mul_le_mul' (lintegral_ray_weight_le h0 h1) (le_of_eq ?_)))
+  · congr 1
+    refine setLIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
+    simp [← mul_assoc, hone s hs]
+  · refine setLIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
+    simp [mul_pow, sq (ENNReal.ofReal _), ← mul_assoc, hone s hs]
+
 /-! ### The gauge of a convex open set -/
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Ω : Set E} {r : ℝ}
@@ -228,148 +250,93 @@ theorem lintegral_sq_lintegral_ray_le (hc : Convex ℝ Ω) (ho : IsOpen Ω) (h0 
       ENNReal.ofReal (12 * 2 ^ finrank ℝ E) *
         ∫⁻ y in Ω, ENNReal.ofReal (1 - gauge Ω y) ^ 2 * F y ^ 2 ∂μ := by
   set n := finrank ℝ E
-  let ρ : E → ℝ := gauge Ω
-  have hρ : Continuous ρ := continuous_gauge hc (ho.mem_nhds h0)
-  have hρ0 (x : E) : 0 ≤ ρ x := gauge_nonneg x
+  set ρ : E → ℝ := gauge Ω
+  have hρ : Measurable ρ := (continuous_gauge hc (ho.mem_nhds h0)).measurable
   have hmem {x : E} : x ∈ Ω ↔ ρ x < 1 := mem_iff_gauge_lt_one hc ho h0
   have hρs {s : ℝ} (hs : 0 ≤ s) (x : E) : ρ (s • x) = s * ρ x := gauge_smul_of_nonneg hs x
-  let W : ℝ → E → ℝ≥0∞ := fun p x ↦ ENNReal.ofReal ((1 - ρ x) ^ p)
-  have hW (p : ℝ) : Measurable (W p) :=
-    ((measurable_const.sub hρ.measurable).pow_const p).ennreal_ofReal
-  have hWmul {x : E} (hx : x ∈ Ω) (p q : ℝ) : W p x * W q x = W (p + q) x := by
-    have hp : 0 < 1 - ρ x := sub_pos.2 (hmem.1 hx)
-    rw [← ENNReal.ofReal_mul (Real.rpow_nonneg hp.le _), ← Real.rpow_add hp]
-  have hW0 {x : E} (hx : x ∈ Ω) : W 0 x = 1 := by
-    simp only [W, Real.rpow_zero, ENNReal.ofReal_one]
-  -- the Cauchy–Schwarz inequality on each ray
-  have hray {x : E} (hx : x ∈ Ω) : (∫⁻ s in Ioo (1 / 2 : ℝ) 1, F (s • x)) ^ 2 ≤
-      ∫⁻ s in Ioo (1 / 2 : ℝ) 1,
-        ENNReal.ofReal 6 * W (-(1 / 2)) x * (W (3 / 2) (s • x) * F (s • x) ^ 2) := by
-    have hsx {s : ℝ} (hs : s ∈ Ioo (1 / 2 : ℝ) 1) : s • x ∈ Ω := by
-      rw [hmem, hρs (by linarith [hs.1])]
-      nlinarith [hρ0 x, hmem.1 hx, hs.1, hs.2]
-    have hm : Measurable fun s : ℝ ↦ s • x := measurable_id.smul_const x
-    have hCS := VolterraKernel.lintegral_mul_sq_le (volume.restrict (Ioo (1 / 2 : ℝ) 1))
-      ((hW (-(3 / 2))).comp hm).aemeasurable (((hW (3 / 2)).mul hF).comp hm).aemeasurable
-    have hone {s : ℝ} (hs : s ∈ Ioo (1 / 2 : ℝ) 1) :
-        W (-(3 / 2)) (s • x) * W (3 / 2) (s • x) = 1 := by
-      rw [hWmul (hsx hs), neg_add_cancel, hW0 (hsx hs)]
-    have e2 : ∫⁻ s in Ioo (1 / 2 : ℝ) 1, W (-(3 / 2)) (s • x) ≤
-        ENNReal.ofReal 6 * W (-(1 / 2)) x := by
-      rw [← ENNReal.ofReal_mul (by norm_num)]
-      refine le_trans (le_of_eq ?_) (lintegral_ray_weight_le (hρ0 x) (hmem.1 hx))
-      refine setLIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
-      simp only [W, hρs (by linarith [hs.1] : 0 ≤ s)]
-    have hm1 : Measurable fun s : ℝ ↦ W (3 / 2) (s • x) * F (s • x) ^ 2 :=
-      ((hW _).mul (hF.pow_const 2)).comp hm
-    rw [lintegral_const_mul _ hm1]
-    refine (le_of_eq ?_).trans (hCS.trans (mul_le_mul' e2 (le_of_eq ?_)))
-    · congr 1
-      refine setLIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
-      simp [← mul_assoc, hone hs]
-    · refine setLIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
-      simp [mul_pow, sq (W _ _), ← mul_assoc, hone hs]
-  -- the integral in the variable `y = s x`
-  let K : ℝ → E → ℝ≥0∞ := fun s y ↦
-    (Ω.indicator (W (-(1 / 2))) (s⁻¹ • y)) * (W (3 / 2) y * F y ^ 2)
-  have hK : Measurable (Function.uncurry K) := by
-    have h1 : Measurable fun p : ℝ × E ↦ p.1⁻¹ • p.2 := measurable_fst.inv.smul measurable_snd
-    exact (((hW _).indicator ho.measurableSet).comp h1).mul
-      ((((hW _).mul (hF.pow_const 2))).comp measurable_snd)
-  have hKs {s : ℝ} (hs : s ∈ Ioo (1 / 2 : ℝ) 1) :
-      ∫⁻ x in Ω, W (-(1 / 2)) x * (W (3 / 2) (s • x) * F (s • x) ^ 2) ∂μ ≤
-        ENNReal.ofReal (2 ^ n) * ∫⁻ y, K s y ∂μ := by
+  set Φ : E → ℝ≥0∞ := fun y ↦ ENNReal.ofReal ((1 - ρ y) ^ (3 / 2 : ℝ)) * F y ^ 2
+  have hΦ : Measurable Φ := by fun_prop
+  -- the kernel after the change of variables `y = s x`
+  let w : ℝ → E → ℝ≥0∞ := fun s y ↦ {p : ℝ × E | ρ p.2 < p.1}.indicator
+    (fun p ↦ ENNReal.ofReal ((1 - ρ p.2 / p.1) ^ (-(1 / 2) : ℝ))) (s, y)
+  have hw : Measurable (Function.uncurry w) := Measurable.indicator (by fun_prop)
+    (measurableSet_lt (by fun_prop) (by fun_prop))
+  have hK : Measurable (Function.uncurry fun s y ↦ w s y * Φ y) :=
+    hw.mul (hΦ.comp measurable_snd)
+  have hsub {s : ℝ} (hs : s ∈ Ioo (1 / 2 : ℝ) 1) :
+      ∫⁻ x in Ω, ENNReal.ofReal (6 * (1 - ρ x) ^ (-(1 / 2) : ℝ)) * Φ (s • x) ∂μ ≤
+        ENNReal.ofReal (6 * 2 ^ n) * ∫⁻ y, w s y * Φ y ∂μ := by
     have hs0 : 0 < s := by linarith [hs.1]
-    have hKm : Measurable (K s) := hK.comp measurable_prodMk_left
-    have h := DyadicShellBound.lintegral_comp_smul μ hKm.aemeasurable hs0
-    have e : ∫⁻ x in Ω, W (-(1 / 2)) x * (W (3 / 2) (s • x) * F (s • x) ^ 2) ∂μ =
-        ∫⁻ x, K s (s • x) ∂μ := by
-      rw [← lintegral_indicator ho.measurableSet]
+    have hKm : Measurable fun y ↦ w s y * Φ y := hK.of_uncurry_left
+    have e : ∫⁻ x in Ω, ENNReal.ofReal (6 * (1 - ρ x) ^ (-(1 / 2) : ℝ)) * Φ (s • x) ∂μ =
+        ENNReal.ofReal 6 * ∫⁻ x, w s (s • x) * Φ (s • x) ∂μ := by
+      rw [← lintegral_indicator ho.measurableSet,
+        ← lintegral_const_mul _ (show Measurable fun x ↦ w s (s • x) * Φ (s • x) from
+          hKm.comp (measurable_const_smul s))]
       refine lintegral_congr fun x ↦ ?_
-      simp only [K, smul_smul, inv_mul_cancel₀ hs0.ne', one_smul]
-      by_cases hx : x ∈ Ω
-      · simp only [indicator_of_mem hx]
-      · simp only [indicator_of_notMem hx, zero_mul]
-    rw [e, h]
-    refine mul_le_mul_left (ENNReal.ofReal_le_ofReal ?_) _
+      have hx : ρ (s • x) < s ↔ x ∈ Ω := by rw [hρs hs0.le, hmem, mul_lt_iff_lt_one_right hs0]
+      by_cases hxΩ : x ∈ Ω
+      · have hw' : w s (s • x) = ENNReal.ofReal ((1 - ρ x) ^ (-(1 / 2) : ℝ)) := by
+          simp only [w]
+          rw [indicator_of_mem (show (s, s • x) ∈ {p : ℝ × E | ρ p.2 < p.1} from hx.2 hxΩ),
+            hρs hs0.le, mul_div_cancel_left₀ _ hs0.ne']
+        rw [indicator_of_mem hxΩ, hw', ENNReal.ofReal_mul (by norm_num), mul_assoc]
+      · have hw' : w s (s • x) = 0 := indicator_of_notMem (by exact fun h ↦ hxΩ (hx.1 h)) _
+        rw [indicator_of_notMem hxΩ, hw', zero_mul, mul_zero]
+    rw [e, lintegral_comp_smul_eq hs0 _ hKm, ← mul_assoc, ← ENNReal.ofReal_mul (by norm_num)]
+    gcongr
     rw [← inv_pow]
-    refine pow_le_pow_left₀ (inv_nonneg.2 hs0.le) ?_ n
-    rw [inv_le_comm₀ hs0 (by norm_num)]
-    linarith [hs.1]
-  have hKy (y : E) : ∫⁻ s in Ioo (1 / 2 : ℝ) 1, K s y ≤
+    exact pow_le_pow_left₀ (inv_nonneg.2 hs0.le) (inv_le_of_inv_le₀ two_pos (by linarith [hs.1])) n
+  have hw1 (y : E) : (∫⁻ s in Ioo (1 / 2 : ℝ) 1, w s y) * Φ y ≤
       Ω.indicator (fun y ↦ ENNReal.ofReal 2 * (ENNReal.ofReal (1 - ρ y) ^ 2 * F y ^ 2)) y := by
-    have h1 {s : ℝ} (hs : s ∈ Ioo (1 / 2 : ℝ) 1) : ρ (s⁻¹ • y) = ρ y / s := by
-      rw [hρs (inv_nonneg.2 (by linarith [hs.1])), inv_mul_eq_div]
+    have h1 : ∫⁻ s in Ioo (1 / 2 : ℝ) 1, w s y ≤
+        ∫⁻ s in Ioo (ρ y) 1, ENNReal.ofReal ((1 - ρ y / s) ^ (-(1 / 2) : ℝ)) := by
+      change ∫⁻ s in Ioo (1 / 2 : ℝ) 1, (Ioi (ρ y)).indicator
+        (fun s ↦ ENNReal.ofReal ((1 - ρ y / s) ^ (-(1 / 2) : ℝ))) s ≤ _
+      rw [lintegral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi]
+      exact lintegral_mono_set fun s hs ↦ ⟨hs.1, hs.2.2⟩
     by_cases hy : y ∈ Ω
-    · rw [indicator_of_mem hy]
-      have h2 : ∀ s ∈ Ioo (1 / 2 : ℝ) 1, K s y ≤ (Ioo (ρ y) 1).indicator
-          (fun s ↦ ENNReal.ofReal ((1 - ρ y / s) ^ (-(1 / 2) : ℝ))) s *
-            (W (3 / 2) y * F y ^ 2) := fun s hs ↦ by
-        refine mul_le_mul_left ?_ _
-        by_cases h : s⁻¹ • y ∈ Ω
-        · have h3 : ρ y < s := by
-            rwa [hmem, h1 hs, div_lt_one (by linarith [hs.1])] at h
-          rw [indicator_of_mem h, indicator_of_mem (show s ∈ Ioo (ρ y) 1 from ⟨h3, hs.2⟩)]
-          simp only [W, h1 hs, le_refl]
-        · rw [indicator_of_notMem h]
-          exact zero_le
-      refine (setLIntegral_mono' measurableSet_Ioo h2).trans
-        ((setLIntegral_le_lintegral _ _).trans ?_)
-      have hm : Measurable fun s ↦ ENNReal.ofReal ((1 - ρ y / s) ^ (-(1 / 2) : ℝ)) := by fun_prop
-      rw [lintegral_mul_const _ (hm.indicator measurableSet_Ioo),
-        lintegral_indicator measurableSet_Ioo]
-      refine (mul_le_mul_left (lintegral_ray_inv_weight_le (hρ0 y) (hmem.1 hy).le) _).trans
-        (le_of_eq ?_)
-      rw [ENNReal.ofReal_mul (by norm_num)]
-      have h3 := hWmul hy (1 / 2) (3 / 2)
-      have h4 : W (1 / 2 + 3 / 2) y = ENNReal.ofReal (1 - ρ y) ^ 2 := by
-        rw [← ENNReal.ofReal_pow (sub_nonneg.2 (hmem.1 hy).le)]
-        norm_num [W]
-      rw [← h4, ← h3]
-      simp only [W]
-      ring
-    · rw [indicator_of_notMem hy, nonpos_iff_eq_zero]
-      refine setLIntegral_eq_zero measurableSet_Ioo fun s hs ↦ ?_
-      have h : s⁻¹ • y ∉ Ω := by
-        rw [hmem, h1 hs, not_lt, le_div_iff₀ (by linarith [hs.1])]
-        linarith [not_lt.1 (hmem.not.1 hy), hs.2]
-      change K s y = 0
-      simp only [K, indicator_of_notMem h, zero_mul]
-  have hm2 : Measurable (Function.uncurry fun (x : E) (s : ℝ) ↦
-      ENNReal.ofReal 6 * W (-(1 / 2)) x * (W (3 / 2) (s • x) * F (s • x) ^ 2)) := by
-    have h1 : Measurable fun p : E × ℝ ↦ p.2 • p.1 := measurable_snd.smul measurable_fst
-    exact (((hW _).comp measurable_fst).const_mul _).mul
-      (((hW _).mul (hF.pow_const 2)).comp h1)
+    · have hp : 0 < 1 - ρ y := sub_pos.2 (hmem.1 hy)
+      rw [indicator_of_mem hy]
+      refine (mul_le_mul_left (h1.trans (lintegral_ray_inv_weight_le (gauge_nonneg y)
+        (hmem.1 hy).le)) _).trans_eq ?_
+      simp only [Φ]
+      rw [← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
+        ← ENNReal.ofReal_pow hp.le, ← ENNReal.ofReal_mul zero_le_two, mul_assoc 2,
+        ← Real.rpow_add hp]
+      norm_num
+    · rw [Ioo_eq_empty (hmem.not.1 hy), Measure.restrict_empty, lintegral_zero_measure,
+        nonpos_iff_eq_zero] at h1
+      rw [h1, zero_mul]
+      exact zero_le
+  have hm : Measurable (Function.uncurry fun (x : E) (s : ℝ) ↦
+      ENNReal.ofReal (6 * (1 - ρ x) ^ (-(1 / 2) : ℝ)) * Φ (s • x)) := by fun_prop
   calc
     _ ≤ ∫⁻ x in Ω, (∫⁻ s in Ioo (1 / 2 : ℝ) 1,
-        ENNReal.ofReal 6 * W (-(1 / 2)) x * (W (3 / 2) (s • x) * F (s • x) ^ 2)) ∂μ :=
-      setLIntegral_mono' ho.measurableSet fun x hx ↦ hray hx
+        ENNReal.ofReal (6 * (1 - ρ x) ^ (-(1 / 2) : ℝ)) * Φ (s • x)) ∂μ := by
+      refine setLIntegral_mono' ho.measurableSet fun x hx ↦ ?_
+      rw [lintegral_const_mul _ (by fun_prop)]
+      refine (sq_lintegral_ray_le (gauge_nonneg x) (hmem.1 hx) (by fun_prop)).trans_eq ?_
+      congr 1
+      refine setLIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
+      simp only [Φ, hρs (by linarith [hs.1] : 0 ≤ s)]
+      rfl
     _ = ∫⁻ s in Ioo (1 / 2 : ℝ) 1, ∫⁻ x in Ω,
-        ENNReal.ofReal 6 * W (-(1 / 2)) x * (W (3 / 2) (s • x) * F (s • x) ^ 2) ∂μ :=
-      lintegral_lintegral_swap hm2.aemeasurable
-    _ ≤ ∫⁻ s in Ioo (1 / 2 : ℝ) 1,
-        ENNReal.ofReal 6 * (ENNReal.ofReal (2 ^ n) * ∫⁻ y, K s y ∂μ) := by
-      refine setLIntegral_mono' measurableSet_Ioo fun s hs ↦ ?_
-      simp only [mul_assoc]
-      have hm3 : Measurable fun x ↦ W (-(1 / 2)) x * (W (3 / 2) (s • x) * F (s • x) ^ 2) :=
-        (hW _).mul (((hW _).mul (hF.pow_const 2)).comp (measurable_const_smul s))
-      rw [lintegral_const_mul _ hm3]
-      exact mul_le_mul_right (hKs hs) _
-    _ = ENNReal.ofReal 6 * (ENNReal.ofReal (2 ^ n) *
-        ∫⁻ y, (∫⁻ s in Ioo (1 / 2 : ℝ) 1, K s y) ∂μ) := by
-      have hm4 : Measurable fun s ↦ ∫⁻ y, K s y ∂μ := hK.lintegral_prod_right'
-      rw [lintegral_const_mul _ (hm4.const_mul _), lintegral_const_mul _ hm4,
-        lintegral_lintegral_swap hK.aemeasurable]
-    _ ≤ ENNReal.ofReal 6 * (ENNReal.ofReal (2 ^ n) *
-        ∫⁻ y, Ω.indicator
-          (fun y ↦ ENNReal.ofReal 2 * (ENNReal.ofReal (1 - ρ y) ^ 2 * F y ^ 2)) y ∂μ) := by
-      exact mul_le_mul_right (mul_le_mul_right (lintegral_mono hKy) _) _
+        ENNReal.ofReal (6 * (1 - ρ x) ^ (-(1 / 2) : ℝ)) * Φ (s • x) ∂μ :=
+      lintegral_lintegral_swap hm.aemeasurable
+    _ ≤ ∫⁻ s in Ioo (1 / 2 : ℝ) 1, ENNReal.ofReal (6 * 2 ^ n) * ∫⁻ y, w s y * Φ y ∂μ :=
+      setLIntegral_mono' measurableSet_Ioo fun s hs ↦ hsub hs
+    _ = ENNReal.ofReal (6 * 2 ^ n) * ∫⁻ y, (∫⁻ s in Ioo (1 / 2 : ℝ) 1, w s y) * Φ y ∂μ := by
+      have hKi : Measurable fun s ↦ ∫⁻ y, w s y * Φ y ∂μ := hK.lintegral_prod_right'
+      rw [lintegral_const_mul _ hKi, lintegral_lintegral_swap hK.aemeasurable]
+      congr 1
+      exact lintegral_congr fun y ↦ lintegral_mul_const _ hw.of_uncurry_right
+    _ ≤ ENNReal.ofReal (6 * 2 ^ n) * ∫⁻ y, Ω.indicator
+          (fun y ↦ ENNReal.ofReal 2 * (ENNReal.ofReal (1 - ρ y) ^ 2 * F y ^ 2)) y ∂μ := by
+      gcongr with y
+      exact hw1 y
     _ = _ := by
-      have hm5 : Measurable fun y ↦ ENNReal.ofReal (1 - ρ y) ^ 2 * F y ^ 2 := by
-        have := hρ.measurable
-        fun_prop
-      rw [lintegral_indicator ho.measurableSet, lintegral_const_mul _ hm5, ← mul_assoc, ← mul_assoc,
-        ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_mul (by positivity)]
-      rw [show (6 : ℝ) * 2 ^ n * 2 = 12 * 2 ^ n by ring]
+      rw [lintegral_indicator ho.measurableSet, lintegral_const_mul _ (by fun_prop), ← mul_assoc,
+        ← ENNReal.ofReal_mul (by positivity), show (6 : ℝ) * 2 ^ n * 2 = 12 * 2 ^ n by ring]
 
 end PDEResLib

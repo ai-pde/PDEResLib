@@ -240,45 +240,31 @@ theorem exists_lintegral_far_le (n : ℕ) {s : ℝ} (hs : 1 < s) (A : ℝ) :
     ENNReal.mul_ne_top hC₁ hsum.tsum_ofReal_ne_top, fun K hK hA0 hA b hb g hg c x w ρ hρ hx hw ↦ ?_⟩
   set a := ⨍ z in cube c (8 * ρ), b z
   set ann : ℕ → Set (EuclideanSpace ℝ (Fin n)) := fun k ↦
-    {y | 2 ^ k * (2 * ρ) < ‖y - c‖ ∧ ‖y - c‖ ≤ 2 ^ (k + 1) * (2 * ρ)}
-  have hnm : Measurable fun y : EuclideanSpace ℝ (Fin n) ↦ ‖y - c‖ := by fun_prop
-  have hann (k : ℕ) : MeasurableSet (ann k) :=
-    (measurableSet_lt measurable_const hnm).inter (measurableSet_le hnm measurable_const)
-  have hcover : {y | 2 * ρ < ‖y - c‖} ⊆ ⋃ k, ann k := by
-    intro y hy
+    {y | 2 * ρ < ‖y - c‖ ∧ 2 ^ k * (2 * ρ) ≤ ‖y - c‖ ∧ ‖y - c‖ < 2 ^ (k + 1) * (2 * ρ)}
+  have hann (k : ℕ) : MeasurableSet (ann k) := by measurability
+  have hcover : {y | 2 * ρ < ‖y - c‖} ⊆ ⋃ k, ann k := fun y hy ↦ by
     have hy : 2 * ρ < ‖y - c‖ := hy
-    have hex : ∃ k : ℕ, ‖y - c‖ ≤ 2 ^ k * (2 * ρ) := by
-      obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (‖y - c‖ / (2 * ρ)) (one_lt_two (α := ℝ))
-      exact ⟨k, ((div_lt_iff₀ (by positivity)).1 hk).le⟩
-    classical
-    have hk := Nat.find_spec hex
-    have hmin := fun m ↦ Nat.find_min hex (m := m)
-    generalize Nat.find hex = k at hk hmin
-    cases k with
-    | zero => exact absurd hk (by simpa using hy)
-    | succ k => exact mem_iUnion.2 ⟨k, not_le.1 (hmin k k.lt_succ_self), hk⟩
+    obtain ⟨k, h1, h2⟩ := exists_nat_pow_near ((one_le_div (by positivity)).2 hy.le)
+      (one_lt_two (α := ℝ))
+    exact mem_iUnion.2
+      ⟨k, hy, (le_div_iff₀ (by positivity)).1 h1, (div_lt_iff₀ (by positivity)).1 h2⟩
   have hcube (k : ℕ) : ann k ⊆ cube c (2 ^ k * (8 * ρ)) := by
     refine fun y hy ↦ ball_subset_cube c _ ?_
     rw [mem_ball_iff_norm]
     have h2k : (0 : ℝ) < 2 ^ k * ρ := by positivity
-    have := hy.2
+    have := hy.2.2
     rw [pow_succ] at this
     linarith
   have hker (k : ℕ) (y) (hy : y ∈ ann k) : ‖K (w - y) - K (c - y)‖ₑ ≤
       ENNReal.ofReal (A / ((2 ^ k) ^ (n + 1) * ρ ^ n)) := by
-    have h2k : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ one_le_two
-    have hz : 2 ^ k * (2 * ρ) < ‖c - y‖ := by rw [norm_sub_rev]; exact hy.1
-    have h2 : 2 * ‖c - w‖ < ‖c - y‖ := by
-      rw [norm_sub_rev c w]
-      nlinarith
-    have h3 := CZKernel.norm_sub_le_of_fderiv_bound hK hA0 hA h2
-    rw [sub_sub_sub_cancel_left] at h3
+    have h3 := CZKernel.norm_sub_le_of_fderiv_bound (x := c - y) (y := c - w) hK hA0 hA (by
+      rw [norm_sub_rev c w, norm_sub_rev c y]
+      linarith [hy.1])
+    rw [sub_sub_sub_cancel_left, norm_sub_rev c w, norm_sub_rev c y] at h3
     rw [← ofReal_norm]
     refine ENNReal.ofReal_le_ofReal (h3.trans ?_)
-    calc 2 ^ (n + 1) * A * ‖c - w‖ / ‖c - y‖ ^ (n + 1)
-        ≤ 2 ^ (n + 1) * A * ρ / (2 ^ k * (2 * ρ)) ^ (n + 1) := by
-          rw [norm_sub_rev c w]
-          gcongr
+    calc 2 ^ (n + 1) * A * ‖w - c‖ / ‖y - c‖ ^ (n + 1)
+        ≤ 2 ^ (n + 1) * A * ρ / (2 ^ k * (2 * ρ)) ^ (n + 1) := by gcongr; exact hy.2.1
       _ = _ := by
           rw [mul_pow, mul_pow, pow_succ ρ]
           field_simp

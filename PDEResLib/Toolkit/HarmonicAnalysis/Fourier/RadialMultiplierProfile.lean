@@ -24,11 +24,7 @@ theorem fourier_ofReal_neg_eq_conj (f : V → ℝ) (ξ : V) :
   congr 1
   funext v
   simp only [smul_eq_mul, inner_neg_right, map_mul, ← Complex.exp_conj, Complex.conj_ofReal]
-  apply congrArg (fun z : ℂ ↦ z * (f v : ℂ))
-  apply congrArg Complex.exp
-  push_cast
-  simp only [Complex.conj_I]
-  ring
+  simp
 
 /-- A real radial Schwartz multiplier on a real radial integrable input
 is represented by a real radial integrable profile. Its Fourier transform
@@ -80,9 +76,7 @@ theorem exists_real_profile_fourierInv_mul_fourier
       dsimp only [G]
       rw [hneg, fourier_ofReal_neg_eq_conj f ξ, star_mul', hmstar])
   let ψ (r : ℝ) : ℝ := (W (r • (u₀ : V))).re
-  have hψ : Continuous ψ := by
-    have hc : Continuous (fun r : ℝ ↦ r • (u₀ : V)) := by fun_prop
-    exact Complex.continuous_re.comp (hWm.comp hc)
+  have hψ : Continuous ψ := by fun_prop
   have he (v : V) : (ψ ‖v‖ : ℂ) = W v := by
     have hn : ‖‖v‖ • (u₀ : V)‖ = ‖v‖ := by
       rw [RadialFourier.norm_smul_sphere, abs_of_nonneg (norm_nonneg _)]

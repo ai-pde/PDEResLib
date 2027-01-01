@@ -92,9 +92,7 @@ theorem exists_contDiff_near {K : Set E} (hK : IsCompact K) {f : E → F}
   choose G hG hGK using fun i ↦ exists_contDiff_near_real hK (hcoord i) hη0
   refine ⟨fun x ↦ ∑ i, G i x • b i, ContDiff.sum fun i _ ↦ (hG i).smul contDiff_const,
     fun x hx ↦ ?_⟩
-  have hfx : f x = ∑ i, b.coord i (f x) • b i := by
-    simp only [Module.Basis.coord_apply]
-    exact (b.sum_repr (f x)).symm
+  have hfx : f x = ∑ i, b.coord i (f x) • b i := by simp
   rw [hfx, ← Finset.sum_sub_distrib]
   simp_rw [← sub_smul]
   calc ‖∑ i, (G i x - b.coord i (f x)) • b i‖

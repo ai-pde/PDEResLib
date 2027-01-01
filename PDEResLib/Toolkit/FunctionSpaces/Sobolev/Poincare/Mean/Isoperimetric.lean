@@ -51,45 +51,31 @@ theorem exists_isoperimetric_of_measurable (μ : Measure E) [μ.IsAddHaarMeasure
   obtain ⟨C₀, hC₀, hP⟩ := exists_eLpNorm_le_of_ae_eq_zero μ ℝ hn
   refine ⟨C₀ * 2 ^ n, by positivity, fun x₀ r hr q hq u hum hu k h hkh hZ ↦ ?_⟩
   set B : Opens E := ⟨ball x₀ r, isOpen_ball⟩
-  have hBm : MeasurableSet (B : Set E) := measurableSet_ball
   have hBt : μ B ≠ ∞ := measure_ball_lt_top.ne
   have hu1 : MemWkp μ B 1 1 u := hu.mono_exponent hq hBt
   set w : E → ℝ := fun x ↦ min (max (u x - k) 0) (h - k)
   have hw : MemWkp μ B 1 1 w := hu1.min_max_sub_const_of_measure_ne_top hBt k h
   set Z := {y | y ∈ ball x₀ r ∧ u y ≤ k}
   have hZm : MeasurableSet Z := measurableSet_ball.inter (measurableSet_le hum measurable_const)
-  have hZB : Z ⊆ B := fun y hy ↦ hy.1
-  have hZt : μ Z ≠ ∞ := ne_top_of_le_ne_top hBt (measure_mono hZB)
   have hw0 : ∀ᵐ x ∂μ.restrict Z, w x = 0 := ae_restrict_of_forall_mem hZm fun x hx ↦ by
     simp only [w, max_eq_right (sub_nonpos.2 hx.2)]
     exact min_eq_left (sub_nonneg.2 hkh.le)
-  have hdiam : ∀ x ∈ (B : Set E), ∀ y ∈ (B : Set E), ‖x - y‖ ≤ 2 * r := fun x hx y hy ↦ by
-    have hx' : ‖x - x₀‖ < r := by rw [← dist_eq_norm]; exact hx
-    have hy' : ‖y - x₀‖ < r := by rw [← dist_eq_norm]; exact hy
-    calc ‖x - y‖ = ‖(x - x₀) - (y - x₀)‖ := by rw [sub_sub_sub_cancel_right]
-      _ ≤ ‖x - x₀‖ + ‖y - x₀‖ := norm_sub_le _ _
-      _ ≤ 2 * r := by linarith
-  have hPw := hP B (convex_ball x₀ r) (2 * r) hdiam Z hZB hZ 1 le_rfl w hw hw0
-  -- lower bound for `‖w‖_{L¹(B)}`
+  have hPw := hP B (convex_ball x₀ r) (2 * r) (fun x hx y hy ↦ by
+    rw [← dist_eq_norm]
+    linarith [dist_triangle_right x y x₀, mem_ball.1 hx, mem_ball.1 hy])
+    Z (fun y hy ↦ hy.1) hZ 1 le_rfl w hw hw0
+  -- lower bound for `‖w‖_{L¹(B)}`, by Markov's inequality
   have hlow : ENNReal.ofReal (h - k) * μ {y | y ∈ ball x₀ r ∧ h ≤ u y} ≤
       eLpNorm w 1 (μ.restrict B) := by
-    set A' := {y | h ≤ u y}
-    have hA'm : MeasurableSet A' := measurableSet_le measurable_const hum
     rw [eLpNorm_one_eq_lintegral_eNorm hw.aestronglyMeasurable]
-    calc ENNReal.ofReal (h - k) * μ {y | y ∈ ball x₀ r ∧ h ≤ u y}
-        = ∫⁻ x in B, A'.indicator (fun _ ↦ ENNReal.ofReal (h - k)) x ∂μ := by
-          rw [lintegral_indicator_const hA'm, Measure.restrict_apply hA'm]
-          congr 2
-          ext y; simp only [mem_ofPred_eq, mem_inter_iff, A']; exact and_comm
-      _ ≤ ∫⁻ x in B, ‖w x‖ₑ ∂μ := lintegral_mono fun x ↦ by
-          by_cases hx : x ∈ A'
-          · rw [indicator_of_mem hx]
-            have hx' : h ≤ u x := hx
-            have : w x = h - k := by
-              simp only [w, max_eq_left (by linarith : (0 : ℝ) ≤ u x - k)]
-              exact min_eq_right (by linarith)
-            rw [this, Real.eNorm_of_nonneg (by linarith)]
-          · rw [indicator_of_notMem hx]; exact bot_le
+    refine le_trans (mul_le_mul' le_rfl ?_)
+      (mul_meas_ge_le_lintegral₀ hw.aestronglyMeasurable.eNorm (ENNReal.ofReal (h - k)))
+    refine le_trans (measure_mono (t := {y | ENNReal.ofReal (h - k) ≤ ‖w y‖ₑ} ∩ ball x₀ r)
+      fun y hy ↦ ⟨?_, hy.1⟩) (Measure.le_restrict_apply _ _)
+    have hwy : w y = h - k := by
+      simp only [w, max_eq_left (by linarith [hy.2] : (0 : ℝ) ≤ u y - k)]
+      exact min_eq_right (by linarith [hy.2])
+    exact (by rw [hwy, Real.eNorm_of_nonneg (by linarith)] : _ = ‖w y‖ₑ).le
   -- the gradient of `w`
   have hDw : eLpNorm (weakFDeriv μ B w) 1 (μ.restrict B) =
       ∫⁻ y in ball x₀ r ∩ {y | k < u y ∧ u y < h}, ‖weakFDeriv μ B u y‖ₑ ∂μ := by
@@ -106,15 +92,10 @@ theorem exists_isoperimetric_of_measurable (μ : Measure E) [μ.IsAddHaarMeasure
   rw [hDw] at hPw
   -- combining
   have hZ1 : μ Z ^ (-(1 - 1 / (n : ℝ))) * μ Z ^ (1 - 1 / (n : ℝ)) = 1 := by
-    rw [← ENNReal.rpow_add _ _ hZ hZt, neg_add_cancel, ENNReal.rpow_zero]
-  calc ENNReal.ofReal (h - k) * μ {y | y ∈ ball x₀ r ∧ h ≤ u y} * μ Z ^ (1 - 1 / (n : ℝ))
-      ≤ ENNReal.ofReal (C₀ * (2 * r) ^ n) * μ Z ^ (-(1 - 1 / (n : ℝ))) *
-          (∫⁻ y in ball x₀ r ∩ {y | k < u y ∧ u y < h}, ‖weakFDeriv μ B u y‖ₑ ∂μ) *
-          μ Z ^ (1 - 1 / (n : ℝ)) := mul_le_mul_left (hlow.trans hPw) _
-    _ = ENNReal.ofReal (C₀ * (2 * r) ^ n) *
-          (μ Z ^ (-(1 - 1 / (n : ℝ))) * μ Z ^ (1 - 1 / (n : ℝ))) *
-          ∫⁻ y in ball x₀ r ∩ {y | k < u y ∧ u y < h}, ‖weakFDeriv μ B u y‖ₑ ∂μ := by ring
-    _ = _ := by rw [hZ1, mul_one, mul_pow]; congr 2; ring
+    rw [← ENNReal.rpow_add _ _ hZ (measure_ne_top_of_subset (fun y hy ↦ hy.1) hBt),
+      neg_add_cancel, ENNReal.rpow_zero]
+  refine (mul_le_mul_left (hlow.trans hPw) _).trans_eq ?_
+  rw [mul_right_comm, mul_assoc (ENNReal.ofReal _), hZ1, mul_one, mul_pow, ← mul_assoc]
 
 /-- **De Giorgi's isoperimetric inequality** (Ladyzhenskaya–Ural'tseva, Ch. II, Lemma 3.5): there
 is `C = C(E, μ) > 0` such that for every ball `B = B(x₀, r)`, `q ≥ 1`, `u ∈ W^{1,q}(B)` and `k < h`

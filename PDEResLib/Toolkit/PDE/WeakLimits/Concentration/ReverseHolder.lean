@@ -44,12 +44,9 @@ theorem measure_compl_atoms_eq_zero {c : ℝ≥0∞} (hc : c ≠ ⊤) {s : ℝ} 
   -- absolute continuity
   have hac : ν ≪ μ := by
     refine Measure.AbsolutelyContinuous.mk fun A hA hA0 ↦ ?_
-    rw [hA.measure_eq_iSup_isCompact]
-    simp only [ENNReal.iSup_eq_zero]
+    simp only [hA.measure_eq_iSup_isCompact, ENNReal.iSup_eq_zero]
     intro K hKA hK
-    have h1 := h K hK
-    rw [measure_mono_null hKA hA0, ENNReal.zero_rpow_of_pos hs0, mul_zero] at h1
-    exact le_antisymm h1 zero_le
+    simpa [measure_mono_null hKA hA0, hs0] using h K hK
   have hD : MeasurableSet {x | μ {x} = 0} := by
     have := (countable_atoms (μ := μ)).measurableSet.compl
     simpa only [compl_ofPred, not_not] using this
@@ -57,16 +54,11 @@ theorem measure_compl_atoms_eq_zero {c : ℝ≥0∞} (hc : c ≠ ⊤) {s : ℝ} 
   have hd : ∀ᵐ x ∂μ, x ∈ {x | μ {x} = 0} → ν.rnDeriv μ x = 0 := by
     filter_upwards [Besicovitch.ae_tendsto_rnDeriv ν μ] with x hx hx0
     have h1 : Tendsto (fun r ↦ μ (closedBall x r)) (𝓝[>] 0) (𝓝 0) := by
-      have h2 := tendsto_measure_biInter_gt (μ := μ) (s := closedBall x) (a := (0 : ℝ))
-        (fun r _ ↦ measurableSet_closedBall.nullMeasurableSet)
-        (fun i j _ hij ↦ closedBall_subset_closedBall hij)
-        ⟨1, one_pos, (isCompact_closedBall x 1).measure_lt_top.ne⟩
-      have h3 : ⋂ r > (0 : ℝ), closedBall x r = {x} := by
-        ext y
-        simp only [mem_iInter, mem_closedBall, mem_singleton_iff]
-        exact ⟨fun hy ↦ dist_le_zero.1 (le_of_forall_gt_imp_ge_of_dense hy),
-          fun hy r hr ↦ hy ▸ (dist_self y).trans_le hr.le⟩
-      rwa [h3, show μ {x} = 0 from hx0] at h2
+      have h2 := (tendsto_measure_cthickening_of_isCompact (μ := μ)
+        (isCompact_singleton (x := x))).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
+      rw [show μ {x} = 0 from hx0] at h2
+      exact h2.congr' (eventually_mem_nhdsWithin.mono fun r (hr : 0 < r) ↦ by
+        rw [cthickening_singleton _ hr.le])
     have h4 : Tendsto (fun r ↦ c * μ (closedBall x r) ^ (s - 1)) (𝓝[>] 0) (𝓝 0) := by
       have h5 := (ENNReal.continuous_rpow_const (y := s - 1)).tendsto 0 |>.comp h1
       rw [ENNReal.zero_rpow_of_pos (by linarith)] at h5
@@ -100,19 +92,13 @@ theorem eq_sum_dirac_of_measure_le_rpow {c : ℝ≥0∞} (hc : c ≠ ⊤) {s : �
     simpa using h0
   have := hcount.to_subtype
   ext A hA
-  rw [Measure.sum_apply _ hA]
-  nth_rewrite 1 [← h1]
-  rw [Measure.restrict_apply hA]
   have e : A ∩ {x | μ {x} ≠ 0} = ⋃ x : {x | μ {x} ≠ 0}, A ∩ {(x : E)} := by
     rw [← inter_iUnion, iUnion_of_singleton_coe]
-  rw [e, measure_iUnion (fun x y hxy ↦ ?_) fun x ↦ hA.inter (measurableSet_singleton _)]
+  rw [Measure.sum_apply _ hA, ← congr($h1 A), Measure.restrict_apply hA, e,
+    measure_iUnion (fun x y hxy ↦ ?_) fun x ↦ hA.inter (measurableSet_singleton _)]
   · refine tsum_congr fun x ↦ ?_
     rw [smul_apply, Measure.dirac_apply' _ hA, smul_eq_mul]
-    by_cases hx : (x : E) ∈ A
-    · rw [inter_eq_right.2 (singleton_subset_iff.2 hx)]
-      simp [hx]
-    · rw [inter_singleton_eq_empty.2 hx]
-      simp [hx]
+    by_cases hx : (x : E) ∈ A <;> simp [hx]
   · refine Disjoint.mono inter_subset_right inter_subset_right ?_
     simpa [Subtype.ext_iff] using hxy
 

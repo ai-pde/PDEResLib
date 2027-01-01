@@ -131,8 +131,7 @@ theorem weakTendsto_pi_iff {x : ℕ → ∀ i, β i} {a : ∀ i, β i} :
   have hdec : ∀ y : ∀ i, β i,
       ℓ y = ∑ i, (ℓ.comp (ContinuousLinearMap.single ℝ β i)) (y i) := fun y ↦ by
     conv_lhs => rw [← Finset.univ_sum_single y]
-    rw [map_sum]
-    rfl
+    simp
   simp only [hdec]
   exact tendsto_finsetSum _ fun i _ ↦ h i _
 

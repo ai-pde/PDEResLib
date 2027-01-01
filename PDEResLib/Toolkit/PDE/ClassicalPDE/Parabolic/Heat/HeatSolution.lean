@@ -90,14 +90,7 @@ lemma meas_HKtND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
 lemma cont_HKgradND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
   Continuous (fun y : E n ↦ HKgradND α (x - y) t) := by
   simp_rw [HKgradND_eq_derivative ht hα]
-  have h_sub : Continuous (fun y : E n ↦ x - y) := continuous_const.sub continuous_id
-  have h_norm_sq : Continuous (fun y : E n ↦ ‖x - y‖^2) := Continuous.pow (Continuous.norm h_sub) 2
-  have h_exp : Continuous (fun y : E n ↦ Real.exp (-‖x - y‖^2 / (4 * α * t))) :=
-    Real.continuous_exp.comp (Continuous.div_const (Continuous.neg h_norm_sq) (4 * α * t))
-  have h_coeff : Continuous (fun y : E n ↦ -(1 / (2 * α * t)) * Real.exp (-‖x - y‖^2 / (4 * α * t))
-      * (1 / √(4 * Real.pi * α * t) ^ n)) :=
-    Continuous.mul (Continuous.mul continuous_const h_exp) continuous_const
-  exact Continuous.smul h_coeff h_sub
+  fun_prop
 
 /-- If `0 < α` and `0 < t`, then `(fun y : E n ↦ HKgradND α (x - y) t)` is almost everywhere
 strongly measurable. -/
@@ -720,13 +713,7 @@ lemma cont_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} :
     Continuous (fun y ↦ HKhessianND α (x - y) t) := by
   unfold HKhessianND
   have h_dist : Continuous (fun y ↦ x - y) := continuous_const.sub continuous_id
-  have h_exp : Continuous (fun y ↦ Real.exp (-‖x - y‖^2 / (4 * α * t))) := by continuity
-  have h_term2 : Continuous (fun y ↦ (((1 / (4 * α^2 * t^2)) * Real.exp (-‖x - y‖^2 / (4 * α * t))
-      * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • innerSL ℝ (x - y)).smulRight (x - y)) :=
-    isBoundedBilinearMap_smulRight.continuous.comp
-        ((((continuous_const.mul h_exp).mul continuous_const).smul
-        ((innerSL ℝ).continuous.comp h_dist)).prodMk h_dist)
-  exact (((continuous_const.mul h_exp).mul continuous_const).smul continuous_const).add h_term2
+  fun_prop
 
 /-- If `g` is almost everywhere strongly measurable, then `fun y ↦ g y • HKhessianND α (x - y) t` is
 almost everywhere strongly measurable with respect to `volume`. -/
@@ -802,9 +789,7 @@ lemma bound_HKhessianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (
       _ ≤ (1 / (α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * Real.exp (-1) := by
         gcongr
         exact Real.mul_exp_neg_le_exp_neg_one (‖x' - y‖^2 / (4 * α * t))
-      _ = (1 / (α * t)) * Real.exp (-1) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by
-        have h_alg3 : ∀ A S E : ℝ, A * S * E = A * E * S := fun _ _ _ ↦ by ring
-        exact h_alg3 _ _ _
+      _ = (1 / (α * t)) * Real.exp (-1) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by linarith
   have bound_D : ‖HKhessianND α (x' - y) t‖ ≤ KHessianND n α t := by
     unfold HKhessianND KHessianND
     exact (norm_add_le _ _).trans (add_le_add bound_term1 bound_term2)
@@ -814,11 +799,7 @@ lemma bound_HKhessianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (
 /-- `LinearMap.trace ℝ (E n) ((c • innerSL ℝ x).smulRight x : E n →ₗ[ℝ] E n)` equals `c * ‖x‖^2`.
 -/
 lemma trace_smulRight_innerSL_eq {n : ℕ} (c : ℝ) (x : E n) :
-    LinearMap.trace ℝ (E n) ((c • innerSL ℝ x).smulRight x : E n →ₗ[ℝ] E n) = c * ‖x‖^2 := by
-  have h_eq : ((c • innerSL ℝ x).smulRight x : E n →ₗ[ℝ] E n) =
-      LinearMap.smulRight (c • (innerSL ℝ x : E n →ₗ[ℝ] ℝ)) x := rfl
-  erw [h_eq, LinearMap.trace_smulRight, LinearMap.smul_apply, innerSL_apply_apply,
-      real_inner_self_eq_norm_sq, smul_eq_mul]
+    LinearMap.trace ℝ (E n) ((c • innerSL ℝ x).smulRight x : E n →ₗ[ℝ] E n) = c * ‖x‖^2 := by simp
 
 /-- If `0 < t` and `0 < α`, then `LinearMap.trace ℝ (E n) (HKhessianND α x t : E n →ₗ[ℝ] E n)`
 equals `HKlaplacianND α x t`. -/

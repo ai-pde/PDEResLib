@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleySquareFunction
 import PDEResLib.Toolkit.Calculus.Series.DyadicGeometricSums
+import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 
 /-!
 # Kernel estimates for the Littlewood–Paley kernels `ψ_k(x) = 2^{kd} ψ(2^k x)`
@@ -15,8 +16,8 @@ the scalar (ℓ¹-in-`k`) Calderón–Zygmund kernel estimates for the family `(
   `closedBall x ‖y‖`);
 * `tsum_enorm_dilatedKernel_sub_le`: `∑_k ‖ψ_k(x − y) − ψ_k(x)‖ ≤ C ‖y‖ / ‖x‖^{d+1}` for
   `2‖y‖ ≤ ‖x‖` (the dyadic sum `DyadicSums.tsum_zpow_mul_div_one_add_pow_le`);
-* `lintegral_compl_ball_inv_norm_pow_le`: `∫_{‖x‖ > R} ‖x‖^{−d−1} dx ≤ 2^{d+1} |B(0,1)| / R` (dyadic
-  shells);
+* `lintegral_compl_ball_inv_norm_pow_le`: `∫_{‖x‖ > R} ‖x‖^{−d−1} dx ≤ 2^{d+1} |B(0,1)| / R` (polar
+  coordinates);
 * `exists_hormander_bound` (**Hörmander condition**): there is `C < ∞` with
   `∫_{‖x − c‖ > 2r} ∑_k ‖ψ_k(x − y) − ψ_k(x − c)‖ dx ≤ C` whenever `‖y − c‖ ≤ r`.
 
@@ -167,9 +168,7 @@ theorem exists_mem_shell {R : ℝ} (hR : 0 < R) {x : V} (hx : R < ‖x‖) :
   · -- `‖x‖ = 2^m R`: use the shell `m - 1` (and `m ≥ 1` since `‖x‖ > R`)
     rw [eq_div_iff hR.ne'] at heq
     rcases m with _ | m
-    · exfalso
-      rw [pow_zero, one_mul] at heq
-      exact absurd heq hx.ne
+    · linarith
     · refine ⟨m, ?_, ?_⟩
       · rw [← heq, pow_succ]
         have : (0 : ℝ) < 2 ^ m * R := by positivity
@@ -189,50 +188,26 @@ theorem shell_subset_closedBall (R : ℝ) (m : ℕ) :
 theorem lintegral_compl_ball_inv_norm_pow_le {R : ℝ} (hR : 0 < R) :
     ∫⁻ x in {x : V | R < ‖x‖}, ENNReal.ofReal (1 / ‖x‖ ^ (Module.finrank ℝ V + 1)) ≤
       ENNReal.ofReal (2 ^ (Module.finrank ℝ V + 1) / R) * volume (ball (0 : V) 1) := by
-  set d := Module.finrank ℝ V
-  set S : ℕ → Set V := fun m ↦ {x : V | 2 ^ m * R < ‖x‖ ∧ ‖x‖ ≤ 2 ^ (m + 1) * R}
-  have hcover : {x : V | R < ‖x‖} ⊆ ⋃ m, S m := fun x hx ↦ by
-    obtain ⟨m, h1, h2⟩ := exists_mem_shell hR hx
-    exact Set.mem_iUnion.mpr ⟨m, h1, h2⟩
-  -- the integral over one shell
-  have hshell : ∀ m : ℕ, ∫⁻ x in S m, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) ≤
-      ENNReal.ofReal (2 ^ d / R * (1 / 2) ^ m) * volume (ball (0 : V) 1) := by
-    intro m
-    have hRm : (0 : ℝ) < 2 ^ m * R := by positivity
-    calc ∫⁻ x in S m, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1))
-        ≤ ∫⁻ _ in S m, ENNReal.ofReal (1 / (2 ^ m * R) ^ (d + 1)) := by
-          refine setLIntegral_mono measurable_const fun x hx ↦ ?_
-          refine ENNReal.ofReal_le_ofReal ?_
-          exact one_div_le_one_div_of_le (by positivity) (pow_le_pow_left₀ hRm.le hx.1.le _)
-      _ = ENNReal.ofReal (1 / (2 ^ m * R) ^ (d + 1)) * volume (S m) := setLIntegral_const _ _
-      _ ≤ ENNReal.ofReal (1 / (2 ^ m * R) ^ (d + 1)) *
-          volume (closedBall (0 : V) (2 ^ (m + 1) * R)) :=
-          by gcongr; exact shell_subset_closedBall R m
-      _ = ENNReal.ofReal (1 / (2 ^ m * R) ^ (d + 1)) *
-            (ENNReal.ofReal ((2 ^ (m + 1) * R) ^ d) * volume (ball (0 : V) 1)) := by
-          rw [Measure.addHaar_closedBall volume 0 (by positivity)]
-      _ = ENNReal.ofReal (2 ^ d / R * (1 / 2) ^ m) * volume (ball (0 : V) 1) := by
-          rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-          congr 2
-          rw [one_div_pow, one_div]
-          field_simp
-          ring
-  calc ∫⁻ x in {x : V | R < ‖x‖}, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1))
-      ≤ ∫⁻ x in ⋃ m, S m, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) := lintegral_mono_set hcover
-    _ ≤ ∑' m, ∫⁻ x in S m, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) := lintegral_iUnion_le _ _
-    _ ≤ ∑' m, ENNReal.ofReal (2 ^ d / R * (1 / 2) ^ m) * volume (ball (0 : V) 1) :=
-        tsum_le_tsum hshell
-    _ = ENNReal.ofReal (2 ^ d / R) * (∑' m : ℕ, (2⁻¹ : ℝ≥0∞) ^ m) * volume (ball (0 : V) 1) := by
-        rw [ENNReal.tsum_mul_right, ← ENNReal.tsum_mul_left]
-        congr 1
-        refine tsum_congr fun m ↦ ?_
-        rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by norm_num),
-          DyadicSums.ofReal_half]
-    _ = ENNReal.ofReal (2 ^ (d + 1) / R) * volume (ball (0 : V) 1) := by
-        rw [ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv, ← ENNReal.ofReal_ofNat 2,
-          ← ENNReal.ofReal_mul (by positivity)]
-        congr 2
-        rw [pow_succ]; ring
+  set d := Module.finrank ℝ V with hd
+  rcases subsingleton_or_nontrivial V with hV | hV
+  · have h : {x : V | R < ‖x‖} = ∅ := by
+      ext x
+      simp [Subsingleton.elim x 0, hR.le]
+    simp [h]
+  have hpt (x : V) (hx : x ∈ {x : V | R < ‖x‖}) :
+      ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) = ‖x‖ₑ ^ (-(d + 1 : ℝ)) := by
+    have hx0 : 0 < ‖x‖ := hR.trans hx
+    rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos hx0, Real.rpow_neg hx0.le, one_div]
+    norm_cast
+  rw [setLIntegral_congr_fun (measurableSet_lt measurable_const measurable_norm) hpt]
+  have hsub : {x : V | R < ‖x‖} ⊆ (ball 0 R)ᶜ := fun x (hx : R < ‖x‖) ↦ by simpa using hx.le
+  have hd2 : (d : ℝ) ≤ 2 ^ (d + 1) := by exact_mod_cast (Nat.lt_two_pow_self.trans_le
+    (Nat.pow_le_pow_right two_pos d.le_succ)).le
+  refine (lintegral_mono_set hsub).trans
+    ((PDEResLib.lintegral_compl_ball_norm_rpow volume (by linarith) hR).trans_le ?_)
+  rw [← hd, show (d : ℝ) + -(d + 1) = -1 by ring, Real.rpow_neg_one, neg_neg, div_one,
+    ← div_eq_mul_inv]
+  gcongr
 
 /-! ### The Hörmander condition -/
 
@@ -295,8 +270,7 @@ theorem exists_hormander_bound (ψ : 𝓢(V, ℂ)) :
       F (x - c) := by
     intro x
     simp only [F, Set.indicator, Set.mem_ofPred_eq]
-    have : x - c - (y - c) = x - y := by abel
-    rw [this]
+    simp
   calc ∫⁻ x in {x : V | 2 * r < ‖x - c‖},
         ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - c)‖ₑ
       = ∫⁻ x, F (x - c) := by

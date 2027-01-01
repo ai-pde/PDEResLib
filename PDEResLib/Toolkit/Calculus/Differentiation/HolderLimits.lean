@@ -91,24 +91,28 @@ theorem exists_norm_fderiv_sub_le_of_holder {α K r η : ℝ} (hα : 0 < α) (hK
   · exact le_of_mul_le_mul_left ((h1.1.trans h2).trans (min_le_left _ _)) hr
   · exact le_of_mul_le_mul_left ((h1.2.trans h2).trans (min_le_right _ _)) (by positivity)
 
+/-- A sequence of functions with values in a complete space which is uniformly Cauchy on a set
+converges uniformly there. -/
+theorem _root_.UniformCauchySeqOn.exists_tendstoUniformlyOn {X Y : Type*} [UniformSpace Y]
+    [CompleteSpace Y] {g : ℕ → X → Y} {V : Set X} (h : UniformCauchySeqOn g atTop V) :
+    ∃ G' : X → Y, TendstoUniformlyOn g G' atTop V := by
+  have h2 (x : X) : ∃ y, x ∈ V → Tendsto (fun n ↦ g n x) atTop (𝓝 y) := by
+    by_cases hx : x ∈ V
+    · exact (cauchySeq_tendsto_of_complete (h.cauchySeq hx)).imp fun _ hy _ ↦ hy
+    · exact ⟨g 0 x, fun h ↦ absurd h hx⟩
+  choose G' hG' using h2
+  exact ⟨G', h.tendstoUniformlyOn_of_tendsto hG'⟩
+
 /-- A sequence of functions which is uniformly Cauchy on a set converges uniformly. -/
 theorem exists_tendstoUniformlyOn_of_norm_sub_le {X G : Type*} [NormedAddCommGroup G]
     [CompleteSpace G] {g : ℕ → X → G} {V : Set X}
     (h : ∀ η, 0 < η → ∃ N, ∀ n ≥ N, ∀ m ≥ N, ∀ x ∈ V, ‖g n x - g m x‖ ≤ η) :
     ∃ G' : X → G, TendstoUniformlyOn g G' atTop V := by
-  have h1 : UniformCauchySeqOn g atTop V := by
-    refine Metric.uniformCauchySeqOn_iff.2 fun η hη ↦ ?_
-    obtain ⟨N, hN⟩ := h (η / 2) (half_pos hη)
-    refine ⟨N, fun m hm n hn x hx ↦ ?_⟩
-    rw [dist_eq_norm]
-    exact (hN m hm n hn x hx).trans_lt (half_lt_self hη)
-  have h2 : ∀ x, ∃ y, x ∈ V → Tendsto (fun n ↦ g n x) atTop (𝓝 y) := fun x ↦ by
-    by_cases hx : x ∈ V
-    · obtain ⟨y, hy⟩ := cauchySeq_tendsto_of_complete (h1.cauchySeq hx)
-      exact ⟨y, fun _ ↦ hy⟩
-    · exact ⟨0, fun h ↦ absurd h hx⟩
-  choose G' hG' using h2
-  exact ⟨G', h1.tendstoUniformlyOn_of_tendsto hG'⟩
+  refine (Metric.uniformCauchySeqOn_iff.2 fun η hη ↦ ?_).exists_tendstoUniformlyOn
+  obtain ⟨N, hN⟩ := h (η / 2) (half_pos hη)
+  refine ⟨N, fun m hm n hn x hx ↦ ?_⟩
+  rw [dist_eq_norm]
+  exact (hN m hm n hn x hx).trans_lt (half_lt_self hη)
 
 /-- The limit of a uniformly convergent sequence with a common Hölder bound has the same bound. -/
 theorem norm_sub_le_of_tendstoUniformlyOn {X G : Type*} [NormedAddCommGroup X]

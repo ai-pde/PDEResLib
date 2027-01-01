@@ -1,5 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Holder.OscillationEstimate
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Density
+import PDEResLib.Toolkit.MeasureTheory.Lp.LpLimitUniqueness
+import PDEResLib.Toolkit.MeasureTheory.Lp.ENNRealEstimates
 import Mathlib.Topology.MetricSpace.HolderNorm
 
 /-!
@@ -37,9 +39,9 @@ Here `Df = weakFDeriv μ ⊤ f` is measured pointwise in the operator norm. The 
 ## Implementation notes
 
 * The estimates for `C¹` functions are in `Sobolev/Embeddings/Holder/OscillationEstimate.lean`. The
-  sup bound applied to `ψₖ - ψₘ` shows that the approximating `C¹_c` functions converge uniformly;
-  the uniform limit is continuous and agrees a.e. with the `Lᵖ` limit `f`, and the estimates pass
-  to the limit since the `Lᵖ` norms over balls converge.
+  sup bound applied to `ψₖ - ψₘ` and `LpCauchyLimit.exists_continuous_ae_eq_of_enorm_sub_le` give a
+  continuous uniform limit which agrees a.e. with the `Lᵖ` limit `f`; the estimates pass to the
+  limit since the `Lᵖ` norms over balls converge.
 * Triangle inequalities for `Lᵖ` norms of operator-valued functions are taken through real-valued
   pointwise norms (`PDEResLib.eLpNorm_le_add_of_norm_le`).
 * The Hölder exponent is `(1 - n/p).toNNReal` with `n / p.toReal`, as Mathlib's Hölder exponents
@@ -92,6 +94,20 @@ theorem MemWkp.exists_contDiff_tendsto (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p
 
 /-! ### Morrey's inequality on `W^{1,p}(E; F)` -/
 
+omit [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- Dividing by `μ(B(0, 1))^{1/p}`: `A X ≤ Y` gives `X ≤ μ(B(0, 1))^{-1/p} Y`. -/
+theorem le_rpow_neg_mul_of_mul_le [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ]
+    {X Y : ℝ≥0∞} {P : ℝ}
+    (h : μ (ball (0 : E) 1) ^ (1 / P) * X ≤ Y) : X ≤ μ (ball (0 : E) 1) ^ (-(1 / P)) * Y := by
+  have hB1 : 0 < μ (ball (0 : E) 1) := measure_ball_pos μ 0 one_pos
+  have hA0 : μ (ball (0 : E) 1) ^ (1 / P) ≠ 0 := (ENNReal.rpow_pos hB1 measure_ball_lt_top.ne).ne'
+  have hAt : μ (ball (0 : E) 1) ^ (1 / P) ≠ ⊤ :=
+    ENNReal.rpow_ne_top_of_ne_zero hB1.ne' measure_ball_lt_top.ne
+  rw [ENNReal.rpow_neg]
+  calc X = (μ (ball (0 : E) 1) ^ (1 / P))⁻¹ * (μ (ball (0 : E) 1) ^ (1 / P) * X) := by
+        rw [← mul_assoc, ENNReal.inv_mul_cancel hA0 hAt, one_mul]
+    _ ≤ _ := by gcongr
+
 /-- **Morrey's inequality on `W^{1,p}(E; F)`**, `n < p < ∞`, `1 ≤ p`: `f` has a continuous
 representative `g` with the local sup bound
 `μ(B(x, r))^{1/p} ‖g x‖ ≤ ‖f‖_{Lᵖ(B(x, r))} + r (1 - n/p)⁻¹ ‖Df‖_{Lᵖ(B(x, r))}` and the local
@@ -108,153 +124,45 @@ theorem MemWkp.exists_continuous_ae_eq_estimates (hf : MemWkp μ ⊤ p 1 f) (hp1
         ENNReal.ofReal (1 - finrank ℝ E / p.toReal)⁻¹ *
           ENNReal.ofReal (‖x - y‖ ^ (1 - finrank ℝ E / p.toReal)) *
             eLpNorm (weakFDeriv μ ⊤ f) p (μ.restrict (ball (midpoint ℝ x y) ‖x - y‖)) := by
-  obtain ⟨ψ, hψc, hψs, hψf, hψD⟩ := hf.exists_contDiff_tendsto hp1 hpt
+  obtain ⟨ψ, hψc, -, hψf, hψD⟩ := hf.exists_contDiff_tendsto hp1 hpt
+  have : Fact (1 ≤ p) := ⟨hp1⟩
   set c := ENNReal.ofReal (1 - finrank ℝ E / p.toReal)⁻¹
-  set Df := weakFDeriv μ ⊤ f
-  have hfm : AEStronglyMeasurable f μ := by
-    simpa only [restrict_top_eq] using (memWkp_one_iff.1
-      (hf.of_le (le_refl 1))).1.aestronglyMeasurable
-  have hDfm : AEStronglyMeasurable Df μ := by
-    simpa only [restrict_top_eq] using (hf.memLp_weakFDeriv le_rfl).aestronglyMeasurable
-  have hψm : ∀ k, AEStronglyMeasurable (ψ k) μ := fun k ↦ (hψc k).continuous.aestronglyMeasurable
-  have hDψm : ∀ k, AEStronglyMeasurable (fun x ↦ fderiv ℝ (ψ k) x) μ := fun k ↦
-    ((hψc k).continuous_fderiv one_ne_zero).aestronglyMeasurable
-  set A := μ (ball (0 : E) 1) ^ (1 / p.toReal)
-  have hB1 : 0 < μ (ball (0 : E) 1) := measure_ball_pos μ 0 one_pos
-  have hA0 : A ≠ 0 := (ENNReal.rpow_pos hB1 measure_ball_lt_top.ne).ne'
-  have hAt : A ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg' hB1 measure_ball_lt_top.ne
-  -- the error sequence
-  set e : ℕ → ℝ≥0∞ := fun k ↦ eLpNorm (fun x ↦ ψ k x - f x) p μ +
-    c * eLpNorm (fun x ↦ fderiv ℝ (ψ k) x - Df x) p μ
-  have he : Tendsto e atTop (𝓝 0) := by
-    simpa using hψf.add (ENNReal.Tendsto.const_mul hψD (Or.inr ENNReal.ofReal_ne_top))
-  -- the sup bound for differences
-  have hdiff : ∀ k m x, A * ‖ψ k x - ψ m x‖ₑ ≤ e k + e m := by
-    intro k m x
-    have hc : ContDiff ℝ 1 (ψ k - ψ m) := (hψc k).sub (hψc m)
-    have h := enorm_le_of_ball (μ := μ) isOpen_univ hc.contDiffOn one_pos (subset_univ _)
-      hp1 hnp (x := x)
-    rw [Measure.addHaar_ball_center, ENNReal.ofReal_one, one_mul] at h
-    have hfd : fderiv ℝ (ψ k - ψ m) = fun y ↦ fderiv ℝ (ψ k) y - fderiv ℝ (ψ m) y := by
-      funext y
-      exact fderiv_sub ((hψc k).differentiable one_ne_zero y) ((hψc m).differentiable one_ne_zero y)
-    rw [hfd] at h
-    refine h.trans ?_
-    have h1 : eLpNorm (ψ k - ψ m) p (μ.restrict (ball x 1)) ≤
-        eLpNorm (fun x ↦ ψ k x - f x) p μ + eLpNorm (fun x ↦ ψ m x - f x) p μ := by
-      refine (eLpNorm_mono_measure _ Measure.restrict_le_self).trans
-        (eLpNorm_le_add_of_norm_le ((hψm k).sub (hψm m))
-          ((hψm k).sub hfm) ((hψm m).sub hfm) hp1 fun y ↦ ?_)
-      calc ‖(ψ k - ψ m) y‖ = ‖(ψ k y - f y) - (ψ m y - f y)‖ := by simp
-        _ ≤ _ := norm_sub_le _ _
-    have h2 : eLpNorm (fun y ↦ fderiv ℝ (ψ k) y - fderiv ℝ (ψ m) y) p
-          (μ.restrict (ball x 1)) ≤
-        eLpNorm (fun x ↦ fderiv ℝ (ψ k) x - Df x) p μ +
-          eLpNorm (fun x ↦ fderiv ℝ (ψ m) x - Df x) p μ := by
-      refine (eLpNorm_mono_measure _ Measure.restrict_le_self).trans
-        (eLpNorm_le_add_of_norm_le ((hDψm k).sub (hDψm m))
-          ((hDψm k).sub hDfm) ((hDψm m).sub hDfm) hp1 fun y ↦ ?_)
-      calc ‖fderiv ℝ (ψ k) y - fderiv ℝ (ψ m) y‖ =
-            ‖(fderiv ℝ (ψ k) y - Df y) - (fderiv ℝ (ψ m) y - Df y)‖ := by
-            congr 1; abel
-        _ ≤ _ := norm_sub_le _ _
-    calc _ ≤ (eLpNorm (fun x ↦ ψ k x - f x) p μ + eLpNorm (fun x ↦ ψ m x - f x) p μ) +
-          c * (eLpNorm (fun x ↦ fderiv ℝ (ψ k) x - Df x) p μ +
-            eLpNorm (fun x ↦ fderiv ℝ (ψ m) x - Df x) p μ) := by gcongr
-      _ = e k + e m := by simp only [e]; ring
-  -- uniform Cauchy property
-  have hcauchy : UniformCauchySeqOn ψ atTop univ := by
-    rw [Metric.uniformCauchySeqOn_iff]
-    intro ε hε
-    have hε' : 0 < A * ENNReal.ofReal (ε / 2) :=
-      ENNReal.mul_pos hA0 (ENNReal.ofReal_pos.2 (by positivity)).ne'
-    obtain ⟨N, hN⟩ := eventually_atTop.1 (he.eventually (gt_mem_nhds hε'))
-    refine ⟨N, fun k hk m hm x _ ↦ ?_⟩
-    have hlt : A * ‖ψ k x - ψ m x‖ₑ < A * ENNReal.ofReal ε := by
-      calc A * ‖ψ k x - ψ m x‖ₑ ≤ e k + e m := hdiff k m x
-        _ < A * ENNReal.ofReal (ε / 2) + A * ENNReal.ofReal (ε / 2) :=
-            ENNReal.add_lt_add (hN k hk) (hN m hm)
-        _ = A * ENNReal.ofReal ε := by
-            rw [← mul_add, ← ENNReal.ofReal_add (by positivity) (by positivity), add_halves]
-    have := (ENNReal.mul_lt_mul_iff_right hA0 hAt).1 hlt
-    rw [dist_eq_norm]
-    rwa [← ofReal_norm, ENNReal.ofReal_lt_ofReal_iff hε] at this
-  -- the uniform limit
-  have hlim : ∀ x, ∃ l, Tendsto (fun k ↦ ψ k x) atTop (𝓝 l) := fun x ↦
-    cauchySeq_tendsto_of_complete (hcauchy.cauchySeq (mem_univ x))
-  choose g hg using hlim
-  have hunif : TendstoUniformly ψ g atTop :=
-    tendstoUniformlyOn_univ.1 (hcauchy.tendstoUniformlyOn_of_tendsto fun x _ ↦ hg x)
-  have hgc : Continuous g :=
-    hunif.continuous (Frequently.of_forall fun k ↦ (hψc k).continuous)
-  -- `g = f` a.e.
-  have hgf : g =ᵐ[μ] f := by
-    have hmeas := tendstoInMeasure_of_tendsto_eLpNorm (by positivity)
-      (by simpa only [Pi.sub_def] using hψf)
-    obtain ⟨ns, hns_mono, hns⟩ := hmeas.exists_seq_tendsto_ae
-    filter_upwards [hns] with x hx
-    exact tendsto_nhds_unique ((hg x).comp hns_mono.tendsto_atTop) hx
-  -- convergence of the local norms of the derivatives
-  have hDloc : ∀ S : Set E, ∀ k, eLpNorm (fun y ↦ fderiv ℝ (ψ k) y) p (μ.restrict S) ≤
-      eLpNorm Df p (μ.restrict S) + eLpNorm (fun x ↦ fderiv ℝ (ψ k) x - Df x) p μ := by
-    intro S k
-    refine (eLpNorm_le_add_of_norm_le (hDψm k).restrict hDfm.restrict
-      ((hDψm k).sub hDfm).restrict hp1
-      fun y ↦ ?_).trans (add_le_add le_rfl (eLpNorm_mono_measure _ Measure.restrict_le_self))
-    calc ‖fderiv ℝ (ψ k) y‖ = ‖Df y + (fderiv ℝ (ψ k) y - Df y)‖ := by congr 1; abel
-      _ ≤ _ := norm_add_le _ _
+  have hct : c ≠ ⊤ := ENNReal.ofReal_ne_top
+  have hfL : MemLp f p μ := by simpa using (memWkp_one_iff.1 hf).1
+  have hDfL : MemLp (weakFDeriv μ ⊤ f) p μ := by simpa using hf.memLp_weakFDeriv le_rfl
+  have hB1 : μ (ball (0 : E) 1) ≠ 0 := (measure_ball_pos μ 0 one_pos).ne'
+  have hD S := tendsto_eLpNorm_of_tendsto_eLpNorm_sub (hDfL.mono_measure
+    (Measure.restrict_le_self (s := S))) (tendsto_eLpNorm_mono_measure Measure.restrict_le_self hψD)
+  obtain ⟨g, hgc, hgf, hg⟩ := LpCauchyLimit.exists_continuous_ae_eq_of_enorm_sub_le
+    (zero_lt_one.trans_le hp1).ne' (fun k ↦ (hψc k).continuous) hψf
+    (ENNReal.rpow_ne_top_of_ne_zero (y := -(1 / p.toReal)) hB1 measure_ball_lt_top.ne)
+    (by simpa using hψf.add (ENNReal.Tendsto.const_mul hψD (.inr hct)))
+    fun k m x ↦ le_rpow_neg_mul_of_mul_le <| by
+      have h := enorm_le_of_ball (μ := μ) isOpen_univ ((hψc k).sub (hψc m)).contDiffOn one_pos
+        (subset_univ _) hp1 hnp (x := x)
+      rw [Measure.addHaar_ball_center, ENNReal.ofReal_one, one_mul, (funext fun y ↦ fderiv_fun_sub
+        ((hψc k).differentiable one_ne_zero y) ((hψc m).differentiable one_ne_zero y) :
+          fderiv ℝ (fun y ↦ ψ k y - ψ m y) = _)] at h
+      refine h.trans ((add_le_add (eLpNorm_sub_le_of_le_measure hp1 Measure.restrict_le_self _ f _)
+        (mul_le_mul_right (eLpNorm_sub_le_of_le_measure hp1 Measure.restrict_le_self _
+          (weakFDeriv μ ⊤ f) _) c)).trans_eq ?_)
+      ring
   refine ⟨g, hgc, hgf, fun x r hr ↦ ?_, fun x y ↦ ?_⟩
-  · -- the local sup bound
-    have hk : ∀ k, μ (ball x r) ^ (1 / p.toReal) * ‖ψ k x‖ₑ ≤
-        (eLpNorm f p (μ.restrict (ball x r)) + eLpNorm (fun x ↦ ψ k x - f x) p μ) +
-          ENNReal.ofReal r * c * (eLpNorm Df p (μ.restrict (ball x r)) +
-            eLpNorm (fun x ↦ fderiv ℝ (ψ k) x - Df x) p μ) := by
-      intro k
-      refine (enorm_le_of_ball (μ := μ) isOpen_univ (hψc k).contDiffOn hr (subset_univ _)
-        hp1 hnp).trans (add_le_add ?_ (mul_le_mul_right (hDloc _ k) _))
-      refine (eLpNorm_le_add_of_norm_le (hψm k).restrict hfm.restrict ((hψm k).sub hfm).restrict hp1
-        fun y ↦ ?_).trans (add_le_add le_rfl (eLpNorm_mono_measure _ Measure.restrict_le_self))
-      calc ‖ψ k y‖ = ‖f y + (ψ k y - f y)‖ := by congr 1; abel
-        _ ≤ _ := norm_add_le _ _
-    refine le_of_tendsto_of_tendsto' (b := (atTop : Filter ℕ)) ?_ ?_ hk
-    · exact ENNReal.Tendsto.const_mul ((continuous_eNorm.tendsto _).comp (hg x))
-        (Or.inr (ENNReal.rpow_ne_top_of_nonneg (by positivity) measure_ball_lt_top.ne))
-    · have := (tendsto_const_nhds (x := eLpNorm f p (μ.restrict (ball x r)))).add hψf
-      have h2 := ENNReal.Tendsto.const_mul
-        ((tendsto_const_nhds (x := eLpNorm Df p (μ.restrict (ball x r)))).add hψD)
-        (Or.inr (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top) :
-          _ ∨ ENNReal.ofReal r * c ≠ ⊤)
-      simpa using this.add h2
-  · -- the Hölder bound
-    rcases subsingleton_or_nontrivial E with hE | hE
+  · exact le_of_tendsto_of_tendsto' (ENNReal.Tendsto.const_mul (hg x).eNorm
+      (.inr (ENNReal.rpow_ne_top_of_nonneg (by positivity) measure_ball_lt_top.ne)))
+      ((tendsto_eLpNorm_of_tendsto_eLpNorm_sub (hfL.mono_measure Measure.restrict_le_self)
+        (tendsto_eLpNorm_mono_measure Measure.restrict_le_self hψf)).add
+          (ENNReal.Tendsto.const_mul (hD _)
+            (.inr (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top))))
+      fun k ↦ enorm_le_of_ball isOpen_univ (hψc k).contDiffOn hr (subset_univ _) hp1 hnp
+  · rcases subsingleton_or_nontrivial E with hE | hE
     · simp [Subsingleton.elim x y]
-    set B := ball (midpoint ℝ x y) ‖x - y‖
-    set K := 3 * μ (ball (0 : E) 1) ^ (-(1 / p.toReal)) * c *
-      ENNReal.ofReal (‖x - y‖ ^ (1 - finrank ℝ E / p.toReal))
-    have hKt : K ≠ ⊤ := by
-      refine ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.mul_ne_top (by simp) ?_)
-        ENNReal.ofReal_ne_top) ENNReal.ofReal_ne_top
-      exact ENNReal.rpow_ne_top_of_ne_zero hB1.ne' measure_ball_lt_top.ne
-    have hk : ∀ k, ‖ψ k x - ψ k y‖ₑ ≤ K * (eLpNorm Df p (μ.restrict B) +
-        eLpNorm (fun x ↦ fderiv ℝ (ψ k) x - Df x) p μ) := fun k ↦
-      (enorm_sub_le_of_ball (μ := μ) isOpen_univ (hψc k).contDiffOn (subset_univ _) hp1
-        hnp).trans (mul_le_mul_right (hDloc B k) _)
-    refine le_of_tendsto_of_tendsto' ((continuous_eNorm.tendsto _).comp ((hg x).sub (hg y))) ?_ hk
-    simpa using ENNReal.Tendsto.const_mul (tendsto_const_nhds.add hψD) (Or.inr hKt)
-
-omit [BorelSpace E] [μ.IsAddHaarMeasure] in
-/-- Dividing by `μ(B(0, 1))^{1/p}`: `A X ≤ Y` gives `X ≤ μ(B(0, 1))^{-1/p} Y`. -/
-theorem le_rpow_neg_mul_of_mul_le [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ]
-    {X Y : ℝ≥0∞} {P : ℝ}
-    (h : μ (ball (0 : E) 1) ^ (1 / P) * X ≤ Y) : X ≤ μ (ball (0 : E) 1) ^ (-(1 / P)) * Y := by
-  have hB1 : 0 < μ (ball (0 : E) 1) := measure_ball_pos μ 0 one_pos
-  have hA0 : μ (ball (0 : E) 1) ^ (1 / P) ≠ 0 := (ENNReal.rpow_pos hB1 measure_ball_lt_top.ne).ne'
-  have hAt : μ (ball (0 : E) 1) ^ (1 / P) ≠ ⊤ :=
-    ENNReal.rpow_ne_top_of_ne_zero hB1.ne' measure_ball_lt_top.ne
-  rw [ENNReal.rpow_neg]
-  calc X = (μ (ball (0 : E) 1) ^ (1 / P))⁻¹ * (μ (ball (0 : E) 1) ^ (1 / P) * X) := by
-        rw [← mul_assoc, ENNReal.inv_mul_cancel hA0 hAt, one_mul]
-    _ ≤ _ := by gcongr
+    have hK : 3 * μ (ball (0 : E) 1) ^ (-(1 / p.toReal)) ≠ ⊤ := ENNReal.mul_ne_top (by simp)
+      (ENNReal.rpow_ne_top_of_ne_zero hB1 measure_ball_lt_top.ne)
+    exact le_of_tendsto_of_tendsto' ((hg x).sub (hg y)).eNorm (ENNReal.Tendsto.const_mul (hD _)
+      (.inr (ENNReal.mul_ne_top (ENNReal.mul_ne_top hK ENNReal.ofReal_ne_top)
+        ENNReal.ofReal_ne_top)))
+      fun k ↦ enorm_sub_le_of_ball isOpen_univ (hψc k).contDiffOn (subset_univ _) hp1 hnp
 
 /-- **Morrey's inequality, global form**: for `f ∈ W^{1,p}(E; F)`, `n < p < ∞`, `1 ≤ p`, there is
 a representative `g` which is Hölder continuous with exponent `1 - n/p`,

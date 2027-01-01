@@ -65,13 +65,7 @@ theorem measureReal_ball_pos (c : E) {r : ℝ} (hr : 0 < r) :
 /-- Translation of a ball integral to the ball centred at the origin. -/
 theorem setIntegral_ball_translate (g : E → ℝ) (c : E) (r : ℝ) :
     ∫ y in ball c r, g y = ∫ z in ball (0 : E) r, g (c + z) := by
-  have himg : (fun y : E ↦ c + y) '' ball (0 : E) r = ball c r := by
-    ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      rwa [mem_ball, dist_eq_norm, add_sub_cancel_left, ← dist_zero_right]
-    · intro hy
-      exact ⟨y - c, by rwa [mem_ball, dist_zero_right, ← dist_eq_norm], add_sub_cancel c y⟩
+  have himg : (fun y : E ↦ c + y) '' ball (0 : E) r = ball c r := by simp
   rw [← himg]
   exact (measurePreserving_add_left volume c).setIntegral_image_emb
     (measurableEmbedding_addLeft c) g _
@@ -399,7 +393,6 @@ theorem exists_affine_on_ball_of_finrank_eq_one (hE : finrank ℝ E = 1) {O : Se
   simp only [hW, Function.comp_apply, LinearIsometryEquiv.symm_apply_apply] at h1 h2
   simp only [_root_.smul_apply, ContinuousLinearEquiv.coe_coe,
     LinearIsometryEquiv.coe_toContinuousLinearEquiv, map_sub, smul_eq_mul]
-  rw [h1, h2]
-  ring
+  linarith
 
 end PDEResLib.Laplace

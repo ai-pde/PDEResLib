@@ -9,11 +9,12 @@ two changes.
 
 * Step 1 (no smooth retraction) is `FixedPoint.Brouwer.no_C1_retraction`.
 * Steps 3–4 are reorganized. We smooth the map `u` rather than the retraction.
-  - If `u` has no fixed point, then `‖u x - x‖ ≥ ε > 0` on the ball.
-  - A `C^∞` map `g` that is `ε/2`-close to `u` and maps the ball into itself still has no fixed
-    point (`PDEResLib.exists_contDiff_near`, `Toolkit/Calculus/Cutoffs/SmoothApprox.lean`).
-  - The ray retraction built from `g` is then explicitly `C^∞` near the closed ball. It is
-    `r x = x + s(x) (x - g x)`, where `s(x) ≥ 0` is the root of a quadratic.
+  - If a `C^∞` map `g` of the ball into itself has no fixed point, the ray retraction built from
+    `g` is explicitly `C¹` near the closed ball. It is `r x = x + s(x) (x - g x)`, where
+    `s(x) ≥ 0` is the root of a quadratic. So smooth maps have fixed points.
+  - A `C^∞` map `G` that is `η`-close to `u` (`PDEResLib.exists_contDiff_near`,
+    `Toolkit/Calculus/Cutoffs/SmoothApprox.lean`) gives a fixed point `x` of `(1 + η)⁻¹ • G`, and
+    `‖u x - x‖ ≤ 2 η`. By compactness `u` has a fixed point.
 
 ## Main statements
 
@@ -51,136 +52,79 @@ private theorem norm_retraction_eq_one {x d : EuclideanSpace ℝ (Fin n)} (hb : 
     nlinarith [hs]
   exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp (by rw [hsq, one_pow])
 
+/-- A `C^∞` map of `ℝⁿ` that maps the closed unit ball into itself has a fixed point there. If not,
+the ray from `g x` through `x` leaves the ball at a point depending smoothly on `x`, which gives a
+`C¹` retraction onto the sphere. -/
+private theorem exists_fixedPoint_of_contDiff
+    {g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} (hg : ContDiff ℝ ∞ g)
+    (hmaps : ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) 1, ‖g x‖ ≤ 1) :
+    ∃ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) 1, g x = x := by
+  by_contra! hno
+  let d : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun x ↦ x - g x
+  let a : EuclideanSpace ℝ (Fin n) → ℝ := fun x ↦ inner ℝ x (d x)
+  let b : EuclideanSpace ℝ (Fin n) → ℝ := fun x ↦ ‖d x‖ ^ 2
+  let ρ : EuclideanSpace ℝ (Fin n) → ℝ := fun x ↦ a x ^ 2 - b x * (‖x‖ ^ 2 - 1)
+  have hd : ContDiff ℝ 1 d := contDiff_id.sub (hg.of_le (by norm_num))
+  have ha : ContDiff ℝ 1 a := contDiff_id.inner ℝ hd
+  have hb : ContDiff ℝ 1 b := hd.norm_sq ℝ
+  have hρ : ContDiff ℝ 1 ρ :=
+    (ha.pow 2).sub (hb.mul ((contDiff_norm_sq ℝ).sub contDiff_const))
+  have hb0 : ∀ x ∈ closedBall 0 1, 0 < b x := fun x hx ↦
+    pow_pos (norm_pos_iff.2 (sub_ne_zero.2 (hno x hx).symm)) 2
+  have hx1 : ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) 1, ‖x‖ ^ 2 ≤ 1 := fun x hx ↦
+    pow_le_one₀ (norm_nonneg x) (mem_closedBall_zero_iff.1 hx)
+  -- `2 a = ‖x‖² - ‖g x‖² + b`, so `a > 0` on the sphere
+  have h2a : ∀ x ∈ closedBall 0 1, ‖x‖ ^ 2 - 1 + b x ≤ 2 * a x := fun x hx ↦ by
+    have h := pow_le_one₀ (n := 2) (norm_nonneg _) (hmaps x hx)
+    simp only [a, b, d, inner_sub_right, real_inner_self_eq_norm_sq, norm_sub_sq_real]
+    linarith
+  have hBU : closedBall 0 1 ⊆ {x | 0 < ρ x} ∩ {x | 0 < b x} := fun x hx ↦ by
+    refine ⟨?_, hb0 x hx⟩
+    rcases (hx1 x hx).lt_or_eq with h | h
+    · exact (mul_pos (hb0 x hx) (sub_pos.2 h)).trans_le (by
+        change b x * (1 - ‖x‖ ^ 2) ≤ a x ^ 2 - b x * (‖x‖ ^ 2 - 1)
+        linarith [sq_nonneg (a x)])
+    · have : 0 < a x := by linarith [h2a x hx, hb0 x hx]
+      simpa [ρ, h] using pow_pos this 2
+  refine no_C1_retraction (r := fun x ↦ x + ((-a x + Real.sqrt (ρ x)) / b x) • d x)
+    ((isOpen_lt continuous_const hρ.continuous).inter (isOpen_lt continuous_const hb.continuous))
+    hBU (fun x hx ↦ ?_)
+    (fun x hx ↦ norm_retraction_eq_one (hBU (ball_subset_closedBall hx)).2
+      (hBU (ball_subset_closedBall hx)).1.le) fun x hx ↦ ?_
+  · exact (contDiffAt_id.add (((ha.contDiffAt.neg.add (hρ.contDiffAt.sqrt hx.1.ne')).div
+      hb.contDiffAt hx.2.ne').smul hd.contDiffAt)).contDiffWithinAt
+  · have hxB := sphere_subset_closedBall hx
+    have h1 : ‖x‖ = 1 := by simpa using hx
+    have : 0 < a x := by have := h2a x hxB; rw [h1] at this; linarith [hb0 x hxB]
+    simp [ρ, h1, Real.sqrt_sq this.le]
+
 /-- **Brouwer's fixed point theorem** for the closed unit ball of `ℝⁿ`. -/
 theorem exists_mem_closedBall_fixedPoint_of_mapsTo
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     (hf : ContinuousOn f (closedBall 0 1)) (hmaps : MapsTo f (closedBall 0 1) (closedBall 0 1)) :
     ∃ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) 1, f x = x := by
-  by_contra hno
-  push Not at hno
-  set Bc := closedBall (0 : EuclideanSpace ℝ (Fin n)) 1 with hBc
-  -- the minimal displacement `ε`
+  by_contra! hno
+  -- the minimal displacement `‖f x₀ - x₀‖ > 0`
   obtain ⟨x₀, hx₀, hmin⟩ := (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin n)) 1).exists_isMinOn
     (nonempty_closedBall.mpr zero_le_one) (hf.sub continuousOn_id).norm
-  set ε := ‖f x₀ - x₀‖ with hεdef
-  have hε : 0 < ε := norm_pos_iff.mpr (sub_ne_zero.mpr (hno x₀ hx₀))
-  have hdisp : ∀ x ∈ Bc, ε ≤ ‖f x - x‖ := fun x hx ↦ hmin hx
-  -- a smooth approximation of `f` that maps the ball into itself
-  obtain ⟨G, hG, hGf⟩ := PDEResLib.exists_contDiff_near (isCompact_closedBall 0 1) hf
-    (by positivity : 0 < ε / 4)
-  set c : ℝ := (1 + ε / 4)⁻¹ with hc
-  have hc0 : 0 < c := by positivity
-  have hc1 : c ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
-  have hcη : 1 - c ≤ ε / 4 := by
-    rw [hc, sub_le_iff_le_add, ← sub_le_iff_le_add', inv_eq_one_div,
-      le_div_iff₀ (by positivity)]
-    nlinarith
-  set g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun x ↦ c • G x with hgdef
-  have hgsmooth : ContDiff ℝ ∞ g := hG.const_smul c
-  have hfx1 : ∀ x ∈ Bc, ‖f x‖ ≤ 1 := fun x hx ↦ mem_closedBall_zero_iff.mp (hmaps hx)
-  have hgnorm : ∀ x ∈ Bc, ‖g x‖ ≤ 1 := by
-    intro x hx
-    calc ‖g x‖ = c * ‖G x‖ := by rw [hgdef, norm_smul, Real.norm_of_nonneg hc0.le]
-      _ ≤ c * (1 + ε / 4) := by
-          refine mul_le_mul_of_nonneg_left ?_ hc0.le
-          calc ‖G x‖ ≤ ‖G x - f x‖ + ‖f x‖ := norm_le_norm_sub_add _ _
-            _ ≤ ε / 4 + 1 := add_le_add (hGf x hx).le (hfx1 x hx)
-            _ = 1 + ε / 4 := by ring
-      _ = 1 := by rw [hc]; field_simp
-  have hgf : ∀ x ∈ Bc, ‖g x - f x‖ ≤ ε / 2 := by
-    intro x hx
-    have : g x - f x = c • (G x - f x) - (1 - c) • f x := by
-      simp only [hgdef, smul_sub, sub_smul, one_smul]
-      abel
-    rw [this]
-    calc ‖c • (G x - f x) - (1 - c) • f x‖ ≤ ‖c • (G x - f x)‖ + ‖(1 - c) • f x‖ :=
-          norm_sub_le _ _
-      _ = c * ‖G x - f x‖ + (1 - c) * ‖f x‖ := by
-          rw [norm_smul, norm_smul, Real.norm_of_nonneg hc0.le,
-            Real.norm_of_nonneg (by linarith)]
-      _ ≤ 1 * (ε / 4) + ε / 4 * 1 := by
-          gcongr
-          · exact (hGf x hx).le
-          · exact hfx1 x hx
-      _ = ε / 2 := by ring
-  -- `g` moves every point of the ball by at least `ε / 2`
-  have hgdisp : ∀ x ∈ Bc, ε / 2 ≤ ‖x - g x‖ := by
-    intro x hx
-    have h1 := hdisp x hx
-    have h2 := hgf x hx
-    have : ‖f x - x‖ ≤ ‖x - g x‖ + ‖g x - f x‖ := by
-      calc ‖f x - x‖ = ‖-((x - g x) + (g x - f x))‖ := by congr 1; abel
-        _ = ‖(x - g x) + (g x - f x)‖ := norm_neg _
-        _ ≤ ‖x - g x‖ + ‖g x - f x‖ := norm_add_le _ _
-    linarith
-  -- the explicit ray retraction
-  set d : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun x ↦ x - g x with hddef
-  set a : EuclideanSpace ℝ (Fin n) → ℝ := fun x ↦ inner ℝ (x) (d x) with hadef
-  set b : EuclideanSpace ℝ (Fin n) → ℝ := fun x ↦ ‖d x‖ ^ 2 with hbdef
-  set ρ : EuclideanSpace ℝ (Fin n) → ℝ := fun x ↦ a x ^ 2 - b x * (‖x‖ ^ 2 - 1) with hρdef
-  set r : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) :=
-    fun x ↦ x + ((-a x + Real.sqrt (ρ x)) / b x) • d x with hrdef
-  have hdsmooth : ContDiff ℝ ∞ d := contDiff_id.sub hgsmooth
-  have hasmooth : ContDiff ℝ ∞ a := contDiff_id.inner ℝ hdsmooth
-  have hbsmooth : ContDiff ℝ ∞ b := hdsmooth.norm_sq ℝ
-  have hρsmooth : ContDiff ℝ ∞ ρ :=
-    (hasmooth.pow 2).sub (hbsmooth.mul ((contDiff_norm_sq ℝ).sub contDiff_const))
-  set U : Set (EuclideanSpace ℝ (Fin n)) := {x | 0 < ρ x} ∩ {x | 0 < b x} with hUdef
-  have hUopen : IsOpen U :=
-    (isOpen_lt continuous_const hρsmooth.continuous).inter
-      (isOpen_lt continuous_const hbsmooth.continuous)
-  -- `2 a = ‖x‖² - ‖g x‖² + ‖d‖²`
-  have h2a : ∀ x, 2 * a x = ‖x‖ ^ 2 - ‖g x‖ ^ 2 + b x := by
-    intro x
-    simp only [hadef, hbdef, hddef, inner_sub_right, real_inner_self_eq_norm_sq, norm_sub_sq_real]
-    ring
-  have hBU : Bc ⊆ U := by
-    intro x hx
-    have hbx : 0 < b x := by
-      have := hgdisp x hx
-      simp only [hbdef, hddef]
-      have : 0 < ‖x - g x‖ := by linarith
-      positivity
-    refine ⟨?_, hbx⟩
-    change 0 < a x ^ 2 - b x * (‖x‖ ^ 2 - 1)
-    have hx1 : ‖x‖ ≤ 1 := mem_closedBall_zero_iff.mp hx
-    rcases hx1.lt_or_eq with hlt | heq
-    · have : ‖x‖ ^ 2 < 1 := by nlinarith [norm_nonneg x]
-      nlinarith [sq_nonneg (a x)]
-    · have hgx := hgnorm x hx
-      have hapos : 0 < a x := by
-        have := h2a x
-        rw [heq] at this
-        nlinarith [norm_nonneg (g x)]
-      rw [heq]
-      nlinarith
-  have hrsmooth : ContDiffOn ℝ 1 r U := by
-    intro x hx
-    refine ContDiffAt.contDiffWithinAt ?_
-    have hsqrt : ContDiffAt ℝ 1 (fun y ↦ Real.sqrt (ρ y)) x :=
-      (hρsmooth.contDiffAt.of_le (by norm_num)).sqrt hx.1.ne'
-    exact contDiffAt_id.add
-      (((hasmooth.contDiffAt.of_le (by norm_num)).neg.add hsqrt).div
-        (hbsmooth.contDiffAt.of_le (by norm_num)) hx.2.ne' |>.smul
-        (hdsmooth.contDiffAt.of_le (by norm_num)))
-  have hrnorm : ∀ x ∈ U, ‖r x‖ = 1 := fun x hx ↦
-    norm_retraction_eq_one (by simpa [hbdef] using hx.2) hx.1.le
-  have hrfix : ∀ x ∈ sphere (0 : EuclideanSpace ℝ (Fin n)) 1, r x = x := by
-    intro x hx
-    have hx1 : ‖x‖ = 1 := by simpa using hx
-    have hxB : x ∈ Bc := sphere_subset_closedBall hx
-    have hapos : 0 < a x := by
-      have := h2a x
-      have hbx : 0 < b x := (hBU hxB).2
-      rw [hx1] at this
-      nlinarith [hgnorm x hxB, norm_nonneg (g x)]
-    have hsq : Real.sqrt (ρ x) = a x := by
-      simp only [hρdef, hx1]
-      rw [show a x ^ 2 - b x * (1 ^ 2 - 1) = a x ^ 2 by ring]
-      exact Real.sqrt_sq hapos.le
-    simp [hrdef, hsq]
-  exact no_C1_retraction hUopen hBU hrsmooth
-    (fun x hx ↦ hrnorm x (hBU (ball_subset_closedBall hx))) hrfix
+  have hpos : 0 < ‖f x₀ - x₀‖ := norm_pos_iff.2 (sub_ne_zero.2 (hno x₀ hx₀))
+  obtain ⟨η, hη, hη2⟩ : ∃ η > 0, 2 * η < ‖f x₀ - x₀‖ :=
+    ⟨‖f x₀ - x₀‖ / 3, by linarith, by linarith⟩
+  -- a smooth `η`-approximation `G`; a fixed point of `(1 + η)⁻¹ • G` is moved at most `2 η` by `f`
+  obtain ⟨G, hG, hGf⟩ := PDEResLib.exists_contDiff_near (isCompact_closedBall 0 1) hf hη
+  have hη1 : 0 < 1 + η := by positivity
+  obtain ⟨x, hx, hfix⟩ := exists_fixedPoint_of_contDiff (hG.const_smul (1 + η)⁻¹) fun x hx ↦ by
+    rw [norm_smul, norm_inv, Real.norm_of_nonneg hη1.le, inv_mul_le_one₀ hη1]
+    linarith [norm_le_norm_sub_add (G x) (f x), hGf x hx, mem_closedBall_zero_iff.1 (hmaps hx)]
+  have hGx : G x - x = η • x := by
+    rw [(inv_smul_eq_iff₀ hη1.ne').1 hfix, add_smul, one_smul, add_sub_cancel_left]
+  have h1 : ‖f x - x‖ ≤ ‖G x - f x‖ + ‖η • x‖ := by
+    rw [← hGx, norm_sub_rev (G x)]
+    exact norm_sub_le_norm_sub_add_norm_sub _ _ _
+  rw [norm_smul, Real.norm_of_nonneg hη.le] at h1
+  have h2 := mul_le_of_le_one_right hη.le (mem_closedBall_zero_iff.1 hx)
+  have h3 : ‖f x₀ - x₀‖ ≤ ‖f x - x‖ := hmin hx
+  linarith [hGf x hx]
 
 /-- **No continuous retraction of the closed ball onto the sphere.** There is no continuous
 `r : B̄ → S` with `r = id` on `S`, for the closed unit ball `B̄` and the unit sphere `S` of `ℝⁿ`.

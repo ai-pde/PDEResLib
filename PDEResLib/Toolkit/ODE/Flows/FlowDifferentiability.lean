@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.ODE.Existence.LipschitzGlobalExistence
+import PDEResLib.Toolkit.ODE.Existence.ContinuationCriterion
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Transport.CharacteristicFlow2D
 import Mathlib.Analysis.Calculus.FDeriv.Partial
 
@@ -129,102 +129,75 @@ section Construction
 
 variable [FiniteDimensional ℝ E]
 
+omit [FiniteDimensional ℝ E] in
+/-- Linear equations `Y' = A(t) Y`, `Y(0) = 1` with continuous bounded coefficients on `[-ε, ε]`
+have solutions there. -/
+private theorem exists_hasDerivWithinAt_comp [CompleteSpace E] {A : ℝ → E →L[ℝ] E} {ε C : ℝ}
+    (hε : 0 < ε) (hA : ContinuousOn A (Icc (-ε) ε)) (hC : ∀ t ∈ Icc (-ε) ε, ‖A t‖ ≤ C) :
+    ∃ Y : ℝ → E →L[ℝ] E, Y 0 = ContinuousLinearMap.id ℝ E ∧
+      ∀ t ∈ Icc (-ε) ε, HasDerivWithinAt Y ((A t).comp (Y t)) (Icc (-ε) ε) t := by
+  have hε' : -ε ≤ ε := by linarith
+  set B : ℝ → E →L[ℝ] E := IccExtend hε' ((Icc (-ε) ε).domRestrict A)
+  have hB : Continuous B := hA.domRestrict.Icc_extend'
+  have hBC (t) : ‖B t‖ ≤ C := hC _ (projIcc (-ε) ε hε' t).2
+  have hC0 : 0 ≤ C := (norm_nonneg _).trans (hBC 0)
+  obtain ⟨Y, hY0, hY⟩ := ODEContinuation.exists_forall_hasDerivAt_of_linear_growth
+    (F := fun t Z ↦ (B t).comp Z) (fun Z ↦ hB.clm_comp continuous_const)
+    (fun _ _ ↦ ⟨C.toNNReal, fun t _ ↦ LipschitzOnWith.of_dist_le_mul fun Z _ W _ ↦ by
+      rw [Real.coe_toNNReal C hC0, dist_eq_norm, dist_eq_norm, ← ContinuousLinearMap.comp_sub]
+      exact (ContinuousLinearMap.opNorm_comp_le _ _).trans (by gcongr; exact hBC t)⟩)
+    (fun _ ↦ ⟨0, C, le_rfl, hC0, fun t _ Z ↦ by
+      rw [zero_add]
+      exact (ContinuousLinearMap.opNorm_comp_le _ _).trans (by gcongr; exact hBC t)⟩)
+    0 (ContinuousLinearMap.id ℝ E)
+  refine ⟨Y, hY0, fun t ht ↦ ?_⟩
+  have h := (hY t).hasDerivWithinAt (s := Icc (-ε) ε)
+  rwa [show B t = A t from IccExtend_of_mem hε' _ ht] at h
+
 /-- **Construction of the local flow and of the variational solution** (Picard–Lindelöf). -/
 theorem exists_flowSetup {F : E → E} (hF : ContDiff ℝ 1 F) (x₀ : E) :
     ∃ (C M ε : ℝ) (α : E → ℝ → E) (Y : E → ℝ → E →L[ℝ] E), FlowSetup F x₀ C M ε α Y := by
   have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have : ProperSpace E := FiniteDimensional.proper ℝ E
-  have hFc : Continuous F := hF.continuous
   have hDc : Continuous (fderiv ℝ F) := hF.continuous_fderiv one_ne_zero
-  obtain ⟨M₀, hM₀⟩ := (isCompact_closedBall x₀ 2).exists_bound_of_continuousOn hFc.continuousOn
+  obtain ⟨M, hMF⟩ := (isCompact_closedBall x₀ 2).exists_bound_of_continuousOn
+    hF.continuous.continuousOn
+  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hMF x₀ (mem_closedBall_self zero_le_two))
   obtain ⟨C₀, hC₀⟩ := (isCompact_closedBall x₀ 2).exists_bound_of_continuousOn hDc.continuousOn
-  set M : ℝ := max M₀ 0 with hM
-  set C : ℝ := max C₀ 0 + 1 with hC
-  have hM0 : 0 ≤ M := le_max_right _ _
-  have hC0 : 0 < C := by
-    have := le_max_right C₀ 0
-    linarith
-  have hMF : ∀ p ∈ closedBall x₀ 2, ‖F p‖ ≤ M := fun p hp ↦ (hM₀ p hp).trans (le_max_left _ _)
+  set C : ℝ := max C₀ 1
+  have hC0 : 0 < C := one_pos.trans_le (le_max_right _ _)
   have hCF : ∀ p ∈ closedBall x₀ 2, ‖fderiv ℝ F p‖ ≤ C := fun p hp ↦
-    (hC₀ p hp).trans (by linarith [le_max_left C₀ 0])
-  set ε : ℝ := (M + 2 * C + 1)⁻¹ with hε
-  have hden : 0 < M + 2 * C + 1 := by linarith
-  have hε0 : 0 < ε := inv_pos.mpr hden
+    (hC₀ p hp).trans (le_max_left _ _)
+  set ε : ℝ := (M + 1)⁻¹
+  have hε0 : 0 < ε := by positivity
   have hMε : M * ε ≤ 1 := by
-    rw [hε, mul_inv_le_iff₀ hden]
+    rw [mul_inv_le_iff₀ (by positivity)]
     linarith
-  have hCε : 2 * C * ε ≤ 1 := by
-    rw [hε, mul_inv_le_iff₀ hden]
-    linarith
-  have h0mem : (0 : ℝ) ∈ Icc (-ε) ε := ⟨by linarith, hε0.le⟩
-  -- `F` is `C`-Lipschitz on the ball
-  have hLip : LipschitzOnWith (Real.toNNReal C) F (closedBall x₀ 2) := by
-    refine LipschitzOnWith.of_dist_le_mul fun p hp q hq ↦ ?_
-    rw [Real.coe_toNNReal C hC0.le, dist_eq_norm, dist_eq_norm]
-    exact (convex_closedBall x₀ 2).norm_image_sub_le_of_norm_hasFDerivWithin_le
-      (fun z _ ↦ (hF.differentiable one_ne_zero z).hasFDerivAt.hasFDerivWithinAt) hCF hq hp
-  -- Picard–Lindelöf for the flow
-  have hPL : IsPicardLindelof (fun _ : ℝ ↦ F) (tmin := -ε) (tmax := ε) ⟨0, h0mem⟩ x₀ 2 1
-      (Real.toNNReal M) (Real.toNNReal C) := by
+  have hLip : LipschitzOnWith C.toNNReal F (closedBall x₀ 2) :=
+    LipschitzOnWith.of_dist_le_mul fun p hp q hq ↦ by
+      rw [Real.coe_toNNReal C hC0.le, dist_eq_norm, dist_eq_norm]
+      exact (convex_closedBall x₀ 2).norm_image_sub_le_of_norm_hasFDerivWithin_le
+        (fun z _ ↦ (hF.differentiable one_ne_zero z).hasFDerivAt.hasFDerivWithinAt) hCF hq hp
+  have hPL : IsPicardLindelof (fun _ : ℝ ↦ F) (tmin := -ε) (tmax := ε)
+      ⟨0, by linarith, hε0.le⟩ x₀ 2 1 M.toNNReal C.toNNReal := by
     refine IsPicardLindelof.of_time_independent (fun p hp ↦ ?_) hLip ?_
     · rw [Real.coe_toNNReal M hM0]
       exact hMF p hp
     · simp only [sub_zero, zero_sub, neg_neg, max_self, Real.coe_toNNReal M hM0]
       norm_num
       exact hMε
-  have hsol : ∀ x, ∃ αx : ℝ → E, x ∈ closedBall x₀ 1 → αx 0 = x ∧
-      (∀ t ∈ Icc (-ε) ε, HasDerivWithinAt αx (F (αx t)) (Icc (-ε) ε) t) ∧
-      ∀ t ∈ Icc (-ε) ε, αx t ∈ closedBall x₀ 2 := by
-    intro x
-    by_cases hx : x ∈ closedBall x₀ 1
-    · obtain ⟨αx, h0, hd, hm⟩ :=
-        hPL.exists_forall_hasDerivWithinAt_Icc_mem_closedBall (x := x) (by simpa using hx)
-      exact ⟨αx, fun _ ↦ ⟨h0, hd, fun t _ ↦ by simpa using hm t⟩⟩
-    · exact ⟨fun _ ↦ x, fun h ↦ absurd h hx⟩
-  choose α hα using hsol
-  have hα0 : ∀ x ∈ closedBall x₀ 1, α x 0 = x := fun x hx ↦ (hα x hx).1
-  have hαd : ∀ x ∈ closedBall x₀ 1, ∀ t ∈ Icc (-ε) ε,
-      HasDerivWithinAt (α x) (F (α x t)) (Icc (-ε) ε) t := fun x hx ↦ (hα x hx).2.1
-  have hαm : ∀ x ∈ closedBall x₀ 1, ∀ t ∈ Icc (-ε) ε, α x t ∈ closedBall x₀ 2 :=
-    fun x hx ↦ (hα x hx).2.2
-  -- Picard–Lindelöf for the variational equation
-  have hvar : ∀ x, ∃ Yx : ℝ → E →L[ℝ] E, x ∈ closedBall x₀ 1 →
-      Yx 0 = ContinuousLinearMap.id ℝ E ∧ ∀ t ∈ Icc (-ε) ε,
-        HasDerivWithinAt Yx ((fderiv ℝ F (α x t)).comp (Yx t)) (Icc (-ε) ε) t := by
-    intro x
-    by_cases hx : x ∈ closedBall x₀ 1
-    · have hPL' : IsPicardLindelof (fun t (Z : E →L[ℝ] E) ↦ (fderiv ℝ F (α x t)).comp Z)
-          (tmin := -ε) (tmax := ε) ⟨0, h0mem⟩ 0 2 1 (Real.toNNReal (2 * C)) (Real.toNNReal C) :=
-        { lipschitzOnWith := fun t ht ↦ by
-            refine LipschitzOnWith.of_dist_le_mul fun Z _ W _ ↦ ?_
-            rw [Real.coe_toNNReal C hC0.le, dist_eq_norm, dist_eq_norm,
-              ← ContinuousLinearMap.comp_sub]
-            exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
-              (mul_le_mul_of_nonneg_right (hCF _ (hαm x hx t ht)) (norm_nonneg _))
-          continuousOn := fun Z _ ↦ by
-            have hc : ContinuousOn (α x) (Icc (-ε) ε) := HasDerivWithinAt.continuousOn (hαd x hx)
-            exact (hDc.comp_continuousOn hc).clm_comp continuousOn_const
-          norm_le := fun t ht Z hZ ↦ by
-            rw [Real.coe_toNNReal (2 * C) (by linarith)]
-            have hZ' : ‖Z‖ ≤ 2 := by simpa using hZ
-            calc ‖(fderiv ℝ F (α x t)).comp Z‖ ≤ ‖fderiv ℝ F (α x t)‖ * ‖Z‖ :=
-                  ContinuousLinearMap.opNorm_comp_le _ _
-              _ ≤ C * 2 := mul_le_mul (hCF _ (hαm x hx t ht)) hZ' (norm_nonneg _) hC0.le
-              _ = 2 * C := by ring
-          mul_max_le := by
-            simp only [sub_zero, zero_sub, neg_neg, max_self,
-              Real.coe_toNNReal (2 * C) (by linarith)]
-            norm_num
-            exact hCε }
-      obtain ⟨Yx, h0, hd, -⟩ := hPL'.exists_forall_hasDerivWithinAt_Icc_mem_closedBall
-        (x := ContinuousLinearMap.id ℝ E) (by simpa using ContinuousLinearMap.norm_id_le)
-      exact ⟨Yx, fun _ ↦ ⟨h0, hd⟩⟩
-    · exact ⟨fun _ ↦ ContinuousLinearMap.id ℝ E, fun h ↦ absurd h hx⟩
-  choose Y hY using hvar
+  have hsol (x) (hx : x ∈ closedBall x₀ 1) :=
+    hPL.exists_forall_hasDerivWithinAt_Icc_mem_closedBall (x := x) (by simpa using hx)
+  choose! α hα0 hαd hαm using hsol
+  have hαm' : ∀ x ∈ closedBall x₀ 1, ∀ t ∈ Icc (-ε) ε, α x t ∈ closedBall x₀ 2 :=
+    fun x hx t _ ↦ by simpa using hαm x hx t
+  have hvar (x) (hx : x ∈ closedBall x₀ 1) :=
+    exists_hasDerivWithinAt_comp hε0 (hDc.comp_continuousOn
+      (HasDerivWithinAt.continuousOn (hαd x hx))) fun t ht ↦ hCF _ (hαm' x hx t ht)
+  choose! Y hY0 hYd using hvar
   exact ⟨C, M, ε, α, Y,
     { contDiff := hF, C_pos := hC0, M_nonneg := hM0, ε_pos := hε0, normF := hMF, normDF := hCF,
-      init := hα0, deriv := hαd, mem := hαm, Yinit := fun x hx ↦ (hY x hx).1,
-      Yderiv := fun x hx ↦ (hY x hx).2 }⟩
+      init := hα0, deriv := hαd, mem := hαm', Yinit := hY0, Yderiv := hYd }⟩
 
 end Construction
 
@@ -298,6 +271,19 @@ theorem norm_Y_sub_Y_le_time (S : FlowSetup F x₀ C M ε α Y) {x : E} (hx : x 
   exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
     (mul_le_mul (S.normDF _ (S.mem x hx s hs')) (S.norm_Y_le hx hs') (norm_nonneg _) S.C_pos.le)
 
+/-- The remainder in the Taylor expansion of `F` at `p`, if `DF` oscillates by at most `η` near
+`p`. -/
+private theorem norm_F_sub_sub_le (S : FlowSetup F x₀ C M ε α Y) {η θ : ℝ} (hθ : 0 < θ)
+    (h : ∀ p ∈ closedBall x₀ 2, ∀ q ∈ closedBall x₀ 2, dist p q < θ →
+      ‖fderiv ℝ F p - fderiv ℝ F q‖ < η) {p q : E} (hp : p ∈ closedBall x₀ 2)
+    (hq : q ∈ closedBall x₀ 2) (hpq : ‖q - p‖ < θ) :
+    ‖F q - F p - fderiv ℝ F p (q - p)‖ ≤ η * ‖q - p‖ :=
+  Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le' (s := closedBall x₀ 2 ∩ ball p θ)
+    (fun z _ ↦ (S.contDiff.differentiable one_ne_zero z).hasFDerivAt.hasFDerivWithinAt)
+    (fun z hz ↦ (h z hz.1 p hp hz.2).le) ((convex_closedBall x₀ 2).inter (convex_ball p θ))
+    ⟨hp, mem_ball_self hθ⟩
+    ⟨hq, by rwa [mem_ball, dist_eq_norm]⟩
+
 /-- **The `o(‖h‖)` estimate**: `‖α y t - α x t - Y x t (y - x)‖ ≤ c ‖y - x‖` for `y` close to
 `x`, uniformly in `t ∈ [-ε, ε]`. -/
 theorem exists_forall_norm_flow_sub_sub_le [FiniteDimensional ℝ E] (S : FlowSetup F x₀ C M ε α Y)
@@ -315,66 +301,26 @@ theorem exists_forall_norm_flow_sub_sub_le [FiniteDimensional ℝ E] (S : FlowSe
     calc ‖α y s - α x s‖ ≤ ‖y - x‖ * N := S.norm_flow_sub_flow_le hy hx hs
       _ < θ / N * N := by gcongr
       _ = θ := div_mul_cancel₀ θ hN0.ne'
-  -- the remainder in the Taylor expansion of `F`
-  have hρ : ∀ s ∈ Icc (-ε) ε,
-      ‖F (α y s) - F (α x s) - fderiv ℝ F (α x s) (α y s - α x s)‖ ≤ η * N * ‖y - x‖ := by
-    intro s hs
-    have hp : α x s ∈ closedBall x₀ 2 := S.mem x hx s hs
-    have hq : α y s ∈ closedBall x₀ 2 := S.mem y hy s hs
-    have hUc : Convex ℝ (closedBall x₀ 2 ∩ ball (α x s) θ) :=
-      (convex_closedBall _ _).inter (convex_ball _ _)
-    have hpU : α x s ∈ closedBall x₀ 2 ∩ ball (α x s) θ := ⟨hp, mem_ball_self hθ⟩
-    have hqU : α y s ∈ closedBall x₀ 2 ∩ ball (α x s) θ :=
-      ⟨hq, by rw [mem_ball, dist_eq_norm]; exact hLip s hs⟩
-    have hd : ∀ z ∈ closedBall x₀ 2 ∩ ball (α x s) θ,
-        HasFDerivWithinAt F (fderiv ℝ F z) (closedBall x₀ 2 ∩ ball (α x s) θ) z := fun z _ ↦
-      (S.contDiff.differentiable one_ne_zero z).hasFDerivAt.hasFDerivWithinAt
-    have hb : ∀ z ∈ closedBall x₀ 2 ∩ ball (α x s) θ, ‖fderiv ℝ F z - fderiv ℝ F (α x s)‖ ≤ η :=
-      fun z hz ↦ (hθ' z hz.1 _ hp (mem_ball.mp hz.2)).le
-    calc ‖F (α y s) - F (α x s) - fderiv ℝ F (α x s) (α y s - α x s)‖
-        ≤ η * ‖α y s - α x s‖ :=
-          hUc.norm_image_sub_le_of_norm_hasFDerivWithin_le' hd hb hpU hqU
-      _ ≤ η * (‖y - x‖ * N) :=
-          mul_le_mul_of_nonneg_left (S.norm_flow_sub_flow_le hy hx hs) hη0.le
-      _ = η * N * ‖y - x‖ := by ring
   -- Grönwall for the difference `Δ`
-  set Δ : ℝ → E := fun s ↦ α y s - α x s - Y x s (y - x) with hΔdef
-  set Δ' : ℝ → E := fun s ↦
-    F (α y s) - F (α x s) - ((fderiv ℝ F (α x s)).comp (Y x s)) (y - x) with hΔ'def
-  have hΔ : ∀ s ∈ Icc (-ε) ε, HasDerivWithinAt Δ (Δ' s) (Icc (-ε) ε) s := by
-    intro s hs
-    have h1 : HasDerivWithinAt (fun s ↦ α y s - α x s) (F (α y s) - F (α x s)) (Icc (-ε) ε) s :=
-      (S.deriv y hy s hs).sub (S.deriv x hx s hs)
-    have h2 : HasDerivWithinAt (fun s ↦ Y x s (y - x))
-        (((fderiv ℝ F (α x s)).comp (Y x s)) (y - x)) (Icc (-ε) ε) s := by
-      have := (S.Yderiv x hx s hs).clm_apply (hasDerivWithinAt_const s (Icc (-ε) ε) (y - x))
-      simpa using this
-    exact h1.sub h2
-  have hΔ0 : ‖Δ 0‖ ≤ 0 := by
-    simp only [hΔdef, S.init x hx, S.init y hy, S.Yinit x hx, ContinuousLinearMap.id_apply,
-      sub_self, norm_zero, le_refl]
-  have hbound : ∀ s ∈ Icc (-ε) ε, ‖Δ' s‖ ≤ C * ‖Δ s‖ + η * N * ‖y - x‖ := by
-    intro s hs
-    have heq : Δ' s = fderiv ℝ F (α x s) (Δ s) +
-        (F (α y s) - F (α x s) - fderiv ℝ F (α x s) (α y s - α x s)) := by
-      simp only [hΔdef, hΔ'def, map_sub, ContinuousLinearMap.comp_apply]
-      abel
-    rw [heq]
-    calc ‖fderiv ℝ F (α x s) (Δ s) + (F (α y s) - F (α x s) - fderiv ℝ F (α x s) (α y s - α x s))‖
-        ≤ ‖fderiv ℝ F (α x s) (Δ s)‖ +
-          ‖F (α y s) - F (α x s) - fderiv ℝ F (α x s) (α y s - α x s)‖ := norm_add_le _ _
-      _ ≤ C * ‖Δ s‖ + η * N * ‖y - x‖ :=
-          add_le_add (ContinuousLinearMap.le_of_opNorm_le _ (S.normDF _ (S.mem x hx s hs)) _)
-            (hρ s hs)
-  have := norm_le_of_norm_deriv_le_Icc S.C_pos (by positivity) hΔ hΔ0 hbound t ht
-  have hNne : N ≠ 0 := hN0.ne'
-  have hCne : C ≠ 0 := hC0.ne'
-  change ‖Δ t‖ ≤ c * ‖y - x‖
-  calc ‖Δ t‖ ≤ (0 + η * N * ‖y - x‖ / C) * N := this
-    _ = c * ‖y - x‖ := by
-        rw [hη]
-        field_simp
-        ring
+  set Δ : ℝ → E := fun s ↦ α y s - α x s - Y x s (y - x)
+  have hΔ : ∀ s ∈ Icc (-ε) ε, HasDerivWithinAt Δ
+      (F (α y s) - F (α x s) - ((fderiv ℝ F (α x s)).comp (Y x s)) (y - x)) (Icc (-ε) ε) s :=
+    fun s hs ↦ ((S.deriv y hy s hs).sub (S.deriv x hx s hs)).sub (by
+      simpa using (S.Yderiv x hx s hs).clm_apply (hasDerivWithinAt_const s _ (y - x)))
+  have hΔ0 : ‖Δ 0‖ ≤ 0 := by simp [Δ, S.init x hx, S.init y hy, S.Yinit x hx]
+  refine (norm_le_of_norm_deriv_le_Icc S.C_pos (η := η * N * ‖y - x‖) (by positivity) hΔ hΔ0
+    (fun s hs ↦ ?_) t ht).trans_eq (by rw [hη]; field_simp; ring)
+  have hp := S.mem x hx s hs
+  rw [show F (α y s) - F (α x s) - ((fderiv ℝ F (α x s)).comp (Y x s)) (y - x) =
+      fderiv ℝ F (α x s) (Δ s) +
+        (F (α y s) - F (α x s) - fderiv ℝ F (α x s) (α y s - α x s)) by
+    simp only [Δ, map_sub, ContinuousLinearMap.comp_apply]
+    abel]
+  refine norm_add_le_of_le (ContinuousLinearMap.le_of_opNorm_le _ (S.normDF _ hp) _)
+    ((S.norm_F_sub_sub_le hθ hθ' hp (S.mem y hy s hs) (hLip s hs)).trans ?_)
+  rw [mul_assoc, mul_comm N]
+  gcongr
+  exact S.norm_flow_sub_flow_le hy hx hs
 
 /-- Continuity of the variational solution in the initial point, uniformly in time. -/
 theorem exists_forall_norm_Y_sub_Y_le [FiniteDimensional ℝ E] (S : FlowSetup F x₀ C M ε α Y)
@@ -394,38 +340,23 @@ theorem exists_forall_norm_Y_sub_Y_le [FiniteDimensional ℝ E] (S : FlowSetup F
     calc ‖α y s - α x s‖ ≤ ‖y - x‖ * N := S.norm_flow_sub_flow_le hy hx hs
       _ < θ / N * N := by gcongr
       _ = θ := div_mul_cancel₀ θ hN0.ne'
-  set D : ℝ → E →L[ℝ] E := fun s ↦ Y y s - Y x s with hDdef
-  set D' : ℝ → E →L[ℝ] E := fun s ↦
-    (fderiv ℝ F (α y s)).comp (Y y s) - (fderiv ℝ F (α x s)).comp (Y x s) with hD'def
-  have hD : ∀ s ∈ Icc (-ε) ε, HasDerivWithinAt D (D' s) (Icc (-ε) ε) s := fun s hs ↦
-    (S.Yderiv y hy s hs).sub (S.Yderiv x hx s hs)
-  have hD0 : ‖D 0‖ ≤ 0 := by
-    simp only [hDdef, S.Yinit x hx, S.Yinit y hy, sub_self, norm_zero, le_refl]
-  have hbound : ∀ s ∈ Icc (-ε) ε, ‖D' s‖ ≤ C * ‖D s‖ + η * N := by
-    intro s hs
-    have heq : D' s = (fderiv ℝ F (α x s)).comp (D s) +
-        (fderiv ℝ F (α y s) - fderiv ℝ F (α x s)).comp (Y y s) := by
-      simp only [hDdef, hD'def, ContinuousLinearMap.comp_sub, ContinuousLinearMap.sub_comp]
-      abel
-    rw [heq]
-    calc ‖(fderiv ℝ F (α x s)).comp (D s) + (fderiv ℝ F (α y s) - fderiv ℝ F (α x s)).comp (Y y s)‖
-        ≤ ‖(fderiv ℝ F (α x s)).comp (D s)‖ +
-          ‖(fderiv ℝ F (α y s) - fderiv ℝ F (α x s)).comp (Y y s)‖ := norm_add_le _ _
-      _ ≤ C * ‖D s‖ + η * N := by
-          refine add_le_add ?_ ?_
-          · exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
-              (mul_le_mul_of_nonneg_right (S.normDF _ (S.mem x hx s hs)) (norm_nonneg _))
-          · exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
-              (mul_le_mul (hA s hs) (S.norm_Y_le hy hs) (norm_nonneg _) hη0.le)
-  have := norm_le_of_norm_deriv_le_Icc S.C_pos (by positivity) hD hD0 hbound t ht
-  have hNne : N ≠ 0 := hN0.ne'
-  have hCne : C ≠ 0 := hC0.ne'
-  change ‖D t‖ ≤ c
-  calc ‖D t‖ ≤ (0 + η * N / C) * N := this
-    _ = c := by
-        rw [hη]
-        field_simp
-        ring
+  have hD : ∀ s ∈ Icc (-ε) ε, HasDerivWithinAt (fun s ↦ Y y s - Y x s)
+      ((fderiv ℝ F (α y s)).comp (Y y s) - (fderiv ℝ F (α x s)).comp (Y x s)) (Icc (-ε) ε) s :=
+    fun s hs ↦ (S.Yderiv y hy s hs).sub (S.Yderiv x hx s hs)
+  refine (norm_le_of_norm_deriv_le_Icc S.C_pos (δ := 0) (η := η * N) (by positivity) hD
+    (by simp [S.Yinit x hx, S.Yinit y hy]) (fun s hs ↦ ?_) t ht).trans_eq
+      (by rw [hη]; field_simp; ring)
+  rw [show (fderiv ℝ F (α y s)).comp (Y y s) - (fderiv ℝ F (α x s)).comp (Y x s) =
+      (fderiv ℝ F (α x s)).comp (Y y s - Y x s) +
+        (fderiv ℝ F (α y s) - fderiv ℝ F (α x s)).comp (Y y s) by
+    simp only [ContinuousLinearMap.comp_sub, ContinuousLinearMap.sub_comp]
+    abel]
+  refine norm_add_le_of_le ((ContinuousLinearMap.opNorm_comp_le _ _).trans ?_)
+    ((ContinuousLinearMap.opNorm_comp_le _ _).trans ?_)
+  · gcongr
+    exact S.normDF _ (S.mem x hx s hs)
+  · gcongr
+    exacts [hA s hs, S.norm_Y_le hy hs]
 
 /-- Joint continuity of `(x, t) ↦ Y x t`. -/
 theorem continuousOn_Y [FiniteDimensional ℝ E] (S : FlowSetup F x₀ C M ε α Y) :
@@ -482,8 +413,7 @@ theorem hasFDerivAt_flow [FiniteDimensional ℝ E] (S : FlowSetup F x₀ C M ε 
     (S.continuousOn_Y.continuousAt hU')
     ((ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (E := E)).continuous.continuousAt.comp
       (S.contDiff.continuous.continuousAt.comp (hα.continuousAt hU')))
-  refine h.hasFDerivAt.congr_fderiv ?_
-  ext <;> simp [jointDeriv, Function.HasUncurry.uncurry]
+  fun_prop
 
 /-- **Joint `C¹` regularity of the flow** on `ball x₀ 1 ×ˢ Ioo (-ε) ε`. -/
 theorem contDiffOn_flow [FiniteDimensional ℝ E] (S : FlowSetup F x₀ C M ε α Y) :

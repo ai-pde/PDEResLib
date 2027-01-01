@@ -1,7 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Ball
 import PDEResLib.Toolkit.MeasureTheory.Integrals.PolarCoordinates
-import PDEResLib.Toolkit.Calculus.Cutoffs.SmoothApprox
-import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
+import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 
 /-!
 # The surface measure of spheres and polar coordinates
@@ -30,9 +29,8 @@ measure `volume.toSphere` and derives polar coordinates with the surface measure
 ## Implementation notes
 
 * Design: `Sobolev/Design-Note/POLAR-COORDINATES-2026-11-26.md`. Both measures in
-  `map_toSphere_volume` are finite, so it suffices to compare integrals of bounded continuous
-  functions (`ext_of_forall_integral_eq_of_IsFiniteMeasure`), and by uniform approximation on the
-  sphere (`exists_contDiff_near_real`) integrals of `C¹` functions `G`.
+  `map_toSphere_volume` are finite, so it suffices to compare their characteristic functions
+  (`Measure.ext_of_charFun`), that is, integrals of `C¹` functions `G`.
 * For `C¹` `G` the divergence theorem on the unit ball (`setIntegral_divergence_ball_eq`) applied
   to `V x = G x • x` gives `∫_{S} G dμHE[n - 1] = ∫_B (n G + DG(x) x) dx`. In polar coordinates
   (`integral_eq_integral_toSphere_integral_Ioi`) the inner radial integral is
@@ -41,7 +39,7 @@ measure `volume.toSphere` and derives polar coordinates with the surface measure
 -/
 
 open MeasureTheory Measure Set Metric Module
-open scoped ENNReal RealInnerProductSpace ContDiff BoundedContinuousFunction
+open scoped ENNReal RealInnerProductSpace ContDiff
 
 noncomputable section
 
@@ -92,12 +90,9 @@ private theorem integral_radial_div [NormedSpace ℝ E]
     refine ((hasDerivAt_pow n r).mul h1).congr_deriv ?_
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
     rw [map_smul, smul_eq_mul, Nat.succ_sub_one, pow_succ]
-    push_cast
-    ring
+    linarith
   have hcont : Continuous fun r : ℝ ↦
-      r ^ (n - 1) * (n * G (r • y) + fderiv ℝ G (r • y) (r • y)) := by
-    have := hG.continuous_fderiv one_ne_zero
-    fun_prop
+      r ^ (n - 1) * (n * G (r • y) + fderiv ℝ G (r • y) (r • y)) := by fun_prop
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one,
     intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ ↦ hderiv r)
       (hcont.intervalIntegrable 0 1)]
@@ -110,57 +105,29 @@ private theorem setIntegral_sphere_eq_integral_toSphere_of_contDiff [Nontrivial 
     (hG : ContDiff ℝ 1 G) :
     ∫ x in sphere (0 : E) 1, G x ∂μHE[finrank ℝ E - 1] =
       ∫ y : sphere (0 : E) 1, G y ∂(volume : Measure E).toSphere := by
-  set n := finrank ℝ E with hn_def
-  have hn : n ≠ 0 := finrank_pos.ne'
-  set h : E → ℝ := fun x ↦ n * G x + fderiv ℝ G x x with hh
+  set n := finrank ℝ E
+  set h : E → ℝ := fun x ↦ n * G x + fderiv ℝ G x x
+  have hhc : Continuous h := by fun_prop
   have hdiv := setIntegral_divergence_ball_eq (c := (0 : E)) one_pos isOpen_univ (subset_univ _)
     (V := fun x ↦ G x • x) (hG.smul contDiff_id).contDiffOn
-  rw [boundaryMeasure_ball _ one_ne_zero] at hdiv
-  have hL : ∫ x in sphere (0 : E) 1, G x ∂μHE[n - 1] = ∫ x in ball (0 : E) 1, h x := by
-    rw [setIntegral_congr_fun measurableSet_ball fun x _ ↦
-      trace_fderiv_smul_self ((hG.differentiable one_ne_zero) x)] at hdiv
-    rw [hdiv]
-    refine setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_
-    rw [mem_sphere_zero_iff_norm] at hx
-    simp [inner_smul_left, hx]
-  have hhc : Continuous h := by
-    have := hG.continuous_fderiv one_ne_zero
-    have := hG.continuous
-    fun_prop
-  have hint : Integrable ((ball (0 : E) 1).indicator h) volume :=
-    (integrable_indicator_iff measurableSet_ball).2
-      ((hhc.continuousOn.integrableOn_compact (isCompact_closedBall 0 1)).mono_set
-        ball_subset_closedBall)
-  rw [hL, ← integral_indicator measurableSet_ball,
-    integral_eq_integral_toSphere_integral_Ioi volume hint]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun y ↦ ?_)
-  have hy : ‖(y : E)‖ = 1 := by simp
-  dsimp only
-  rw [setIntegral_congr_fun (s := Ioi (0 : ℝ)) measurableSet_Ioi
-      (g := (Iio (1 : ℝ)).indicator fun r ↦
-      r ^ (n - 1) * h (r • (y : E))) fun r (hr : r ∈ Ioi (0 : ℝ)) ↦ ?_]
-  · rw [integral_indicator measurableSet_Iio, Measure.restrict_restrict measurableSet_Iio,
-      Iio_inter_Ioi]
-    exact integral_radial_div hG hn y
-  · have hmem : r • (y : E) ∈ ball (0 : E) 1 ↔ r < 1 := by
-      rw [mem_ball_zero_iff, norm_smul, hy, Real.norm_of_nonneg hr.le, mul_one]
-    by_cases h1 : r < 1
-    · simp [indicator_of_mem (hmem.2 h1), h1, smul_eq_mul, hn_def]
-    · simp [indicator_of_notMem (mt hmem.1 h1), h1]
-
-omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
-/-- Integrals of a bounded continuous `f` and of a continuous `G` that is `ε`-close to `f` on the
-unit sphere differ by at most `ε ν(E)`, for a finite measure `ν` carried by the sphere. -/
-private theorem norm_integral_sub_le_of_sphere {ν : Measure E} [IsFiniteMeasure ν]
-    (hν : ∀ᵐ x ∂ν, x ∈ sphere (0 : E) 1) (f : E →ᵇ ℝ) {G : E → ℝ} (hG : Continuous G) {ε : ℝ}
-    (hGf : ∀ x ∈ sphere (0 : E) 1, ‖G x - f x‖ < ε) :
-    ‖∫ x, f x ∂ν - ∫ x, G x ∂ν‖ ≤ ε * ν.real univ := by
-  have hb : ∀ᵐ x ∂ν, ‖G x - f x‖ ≤ ε := hν.mono fun x hx ↦ (hGf x hx).le
-  have hi : Integrable (fun x ↦ G x - f x) ν :=
-    Integrable.of_bound (hG.sub f.continuous).aestronglyMeasurable ε hb
-  have hG' : (fun x ↦ G x) = fun x ↦ f x + (G x - f x) := by ext x; ring
-  rw [hG', integral_add (f.integrable ν) hi, sub_add_cancel_left, norm_neg]
-  exact norm_integral_le_of_norm_le_const hb
+  rw [boundaryMeasure_ball _ one_ne_zero, setIntegral_congr_fun measurableSet_ball fun x _ ↦
+    trace_fderiv_smul_self ((hG.differentiable one_ne_zero) x)] at hdiv
+  calc _ = ∫ x in ball (0 : E) 1, h x := by
+        rw [hdiv]
+        refine setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_
+        rw [mem_sphere_zero_iff_norm] at hx
+        simp [inner_smul_left, hx]
+    _ = _ := by
+        rw [← integral_indicator measurableSet_ball, integral_eq_integral_toSphere_integral_Ioi
+          volume ((hhc.continuousOn.integrableOn_compact (isCompact_closedBall 0 1)).mono_set
+            ball_subset_closedBall |>.integrable_indicator measurableSet_ball)]
+        congr 1 with y
+        rw [← integral_radial_div hG (n := n) finrank_pos.ne' y, ← Ioi_inter_Iio,
+          ← setIntegral_indicator measurableSet_Iio]
+        refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
+        have hmem : r • (y : E) ∈ ball (0 : E) 1 ↔ r < 1 := by
+          simp [norm_smul, abs_of_pos (mem_Ioi.1 hr)]
+        by_cases h1 : r < 1 <;> simp [indicator, hmem, h1, h, n]
 
 /-- **`volume.toSphere` is the surface measure of the unit sphere**:
 `volume.toSphere.map (↑) = μHE[n - 1].restrict (sphere 0 1)`, `n = finrank ℝ E`. -/
@@ -171,34 +138,23 @@ theorem map_toSphere_volume :
   · have hS : sphere (0 : E) 1 = ∅ := by
       ext x; simp [Subsingleton.elim x 0]
     rw [(toSphere_eq_zero_iff _).2 hE, Measure.map_zero, hS, Measure.restrict_empty]
-  set σ := (volume : Measure E).toSphere.map ((↑) : sphere (0 : E) 1 → E)
-  set τ := (μHE[finrank ℝ E - 1] : Measure E).restrict (sphere 0 1)
-  have : IsFiniteMeasure τ := by
-    have := ((hasCkBoundary_ball (0 : E) 1 1).hasLipschitzBoundary le_rfl
+  have : IsFiniteMeasure ((μHE[finrank ℝ E - 1] : Measure E).restrict (sphere 0 1)) := by
+    rw [← boundaryMeasure_ball _ one_ne_zero]
+    exact ((hasCkBoundary_ball (0 : E) 1 1).hasLipschitzBoundary le_rfl
       ).isFiniteMeasure_boundaryMeasure isBounded_ball
-    rwa [boundaryMeasure_ball _ one_ne_zero] at this
-  have hσ : ∀ᵐ x ∂σ, x ∈ sphere (0 : E) 1 :=
-    (ae_map_iff (by fun_prop) isClosed_sphere.measurableSet).2 (ae_of_all _ fun y ↦ y.property)
-  have hτ : ∀ᵐ x ∂τ, x ∈ sphere (0 : E) 1 := ae_restrict_mem isClosed_sphere.measurableSet
-  refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun f ↦
-    eq_of_forall_dist_le fun ε hε ↦ ?_
-  set C := σ.real univ + τ.real univ + 1
-  have hC : 0 < C := by positivity
-  obtain ⟨G, hG, hGf⟩ := exists_contDiff_near_real (isCompact_sphere (0 : E) 1)
-    f.continuous.continuousOn (div_pos hε hC)
-  have hGG : ∫ x, G x ∂σ = ∫ x, G x ∂τ := by
-    rw [integral_map (by fun_prop) hG.continuous.aestronglyMeasurable,
-      setIntegral_sphere_eq_integral_toSphere_of_contDiff (hG.of_le (by norm_num))]
-  have h1 := norm_integral_sub_le_of_sphere hσ f hG.continuous hGf
-  have h2 := norm_integral_sub_le_of_sphere hτ f hG.continuous hGf
-  rw [Real.dist_eq]
-  calc |∫ x, f x ∂σ - ∫ x, f x ∂τ|
-      = ‖(∫ x, f x ∂σ - ∫ x, G x ∂σ) - (∫ x, f x ∂τ - ∫ x, G x ∂τ)‖ := by
-        rw [hGG, Real.norm_eq_abs]; congr 1; ring
-    _ ≤ ε / C * σ.real univ + ε / C * τ.real univ := (norm_sub_le _ _).trans (add_le_add h1 h2)
-    _ ≤ ε := by
-        rw [← mul_add, div_mul_eq_mul_div, div_le_iff₀ hC]
-        nlinarith [measureReal_nonneg (μ := σ) (s := univ), measureReal_nonneg (μ := τ) (s := univ)]
+  refine Measure.ext_of_charFun (funext fun t ↦ ?_)
+  have hf : ContDiff ℝ 1 fun x : E ↦ Complex.exp (⟪x, t⟫ * Complex.I) :=
+    ((Complex.ofRealCLM.contDiff.comp (contDiff_id.inner ℝ contDiff_const)).mul contDiff_const).cexp
+  have hi (ν : Measure E) [IsFiniteMeasure ν] :
+      Integrable (fun x : E ↦ Complex.exp (⟪x, t⟫ * Complex.I)) ν :=
+    .of_bound hf.continuous.aestronglyMeasurable 1 (.of_forall fun x ↦ by simp)
+  rw [charFun_apply, charFun_apply, ← integral_re_add_im (hi _), ← integral_re_add_im (hi _)]
+  have hre {G : E → ℝ} (hG : ContDiff ℝ 1 G) := (integral_map (by fun_prop)
+    hG.continuous.aestronglyMeasurable).trans
+      (setIntegral_sphere_eq_integral_toSphere_of_contDiff hG).symm
+  have h1 := hre (Complex.reCLM.contDiff.comp hf)
+  have h2 := hre (Complex.imCLM.contDiff.comp hf)
+  exact congr(($h1 : ℂ) + ($h2 : ℂ) * Complex.I)
 
 /-- Integrals against `volume.toSphere` are surface integrals over the unit sphere. -/
 theorem integral_toSphere_eq_setIntegral_sphere (f : E → F) :

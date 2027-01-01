@@ -223,9 +223,7 @@ theorem fourier_ae_eq_of_weak_neg_laplacian {u w : Lp F 2 (volume : Measure E)}
     with ξ hξ hneg
   rw [FourierTransform.fourier_neg, hneg, Pi.neg_apply] at hξ
   rw [← neg_neg ((𝓕 w : Lp F 2 volume) ξ), hξ, ← neg_smul, laplacianSymbol]
-  congr 1
-  push_cast
-  ring
+  simp
 
 end L2
 
@@ -373,8 +371,7 @@ theorem inner_besselLp_laplacian_toLp (h : (0 : ℝ) + 2 ≤ s) {u : Lp F 2 (vol
     (hu : MemSobolev s 2 (u : 𝓢'(E, F))) (φ : 𝓢(E, F)) :
     ⟪besselLp (laplacian E F h (ofMemSobolev hu)), φ.toLp 2⟫ = ⟪u, (Δ φ).toLp 2⟫ := by
   refine inner_eq_inner_of_laplacian (by rw [← toDistribution_eq_besselLp_of_zero]; rfl) ?_
-  rw [Lp.toTemperedDistribution_toLp_eq, Lp.toTemperedDistribution_toLp_eq,
-    laplacian_toTemperedDistributionCLM_eq]
+  simp
 
 end L2
 

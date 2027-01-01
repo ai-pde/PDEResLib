@@ -89,8 +89,7 @@ theorem isStronglyElliptic_diffOpSymbol {κ : Type*} {s : Finset κ} {k : κ →
     (isSymbol_diffOpSymbol_sub_principal v hc hb hN) (sub_one_lt _)
   have h2 : (2 * π * Complex.I : ℂ) ^ N = (((2 * π) ^ N : ℝ) : ℂ) * Complex.I ^ N := by
     rw [mul_pow]
-    push_cast
-    rfl
+    simp
   have h3 : bracket z.2 ≤ 2 * ‖z.2‖ := by linarith [bracket_le_one_add z.2]
   rw [diffOpSymbol_principal_apply, h2, mul_smul, inner_smul_left, Complex.conj_ofReal,
     Complex.re_ofReal_mul, Real.rpow_natCast]

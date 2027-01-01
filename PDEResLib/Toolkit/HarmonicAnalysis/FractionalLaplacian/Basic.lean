@@ -151,8 +151,7 @@ theorem fracLaplacian_comp_smul (s : ℝ) (f : E → F) {r : ℝ} (hr : 0 < r) (
   have h2 : r ^ p * |(r ^ Module.finrank ℝ E)⁻¹| = r ^ (2 * s) := by
     rw [abs_of_pos (by positivity), ← Real.rpow_natCast, ← Real.rpow_neg hr.le, ← Real.rpow_add hr]
     congr 1
-    simp only [p]
-    ring
+    linarith
   simp only [fracLaplacian]
   rw [integral_congr_ae (.of_forall h1), integral_smul, Measure.integral_comp_smul,
     smul_smul (r ^ p), h2, smul_comm, smul_neg]
@@ -163,8 +162,7 @@ theorem fracLaplacian_ofReal (s : ℝ) (f : E → ℝ) (x : E) :
     fracLaplacian s (fun y ↦ (f y : ℂ)) x = ((fracLaplacian s f x : ℝ) : ℂ) := by
   simp only [fracLaplacian, Complex.ofReal_neg, Complex.real_smul, smul_eq_mul, Complex.ofReal_mul]
   rw [← integral_complex_ofReal]
-  push_cast
-  rfl
+  simp
 
 end Definition
 
@@ -308,22 +306,29 @@ theorem fracLaplacian_fourierInv (hs0 : 0 < s) (hs1 : s < 1) (hg : Integrable g)
 
 end Multiplier
 
+/-- `‖ξ‖^r φ(ξ)` is in `Lᵖ` for a Schwartz function `φ`, `r ≥ 0` and `p ≠ 0`. -/
+theorem memLp_norm_rpow_smul_schwartz {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {r : ℝ} (hr : 0 ≤ r) (φ : 𝓢(E, F)) {p : ℝ≥0∞} (hp : p ≠ 0) :
+    MemLp (fun ξ ↦ ‖ξ‖ ^ r • φ ξ) p volume := by
+  have h := (SchwartzMap.smulLeftCLM F (fun ξ : E ↦ (1 + ‖ξ‖ ^ 2) ^ (r / 2)) φ).memLp p hp volume
+  refine h.mono ((measurable_norm.pow_const _).aestronglyMeasurable.smul
+    φ.continuous.aestronglyMeasurable) (.of_forall fun ξ ↦ ?_)
+  rw [SchwartzMap.smulLeftCLM_apply_apply (Function.hasTemperateGrowth_one_add_norm_sq_rpow E _),
+    norm_smul, norm_smul, Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
+  gcongr
+  calc ‖ξ‖ ^ r = (‖ξ‖ ^ 2) ^ (r / 2) := by
+        rw [← Real.rpow_natCast_mul (norm_nonneg ξ)]
+        congr 1
+        push_cast
+        ring
+    _ ≤ (1 + ‖ξ‖ ^ 2) ^ (r / 2) := by gcongr; linarith
+
 /-- `‖ξ‖^{2s} φ(ξ)` is integrable for a Schwartz function `φ` and `s ≥ 0`. -/
 theorem integrable_norm_rpow_smul_schwartz {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) (φ : 𝓢(E, F)) :
     Integrable fun ξ ↦ ‖ξ‖ ^ (2 * s) • φ ξ := by
-  have h2 : Integrable fun ξ ↦ ‖ξ‖ ^ 2 * ‖φ ξ‖ := φ.integrable_pow_mul volume 2
-  refine (φ.integrable.norm.add h2).mono' ((measurable_norm.pow_const
-    _).aestronglyMeasurable.smul φ.continuous.aestronglyMeasurable) (.of_forall fun ξ ↦ ?_)
-  have h : ‖ξ‖ ^ (2 * s) ≤ 1 + ‖ξ‖ ^ 2 := by
-    rcases le_total ‖ξ‖ 1 with h | h
-    · exact (Real.rpow_le_one (norm_nonneg ξ) h (by linarith)).trans (by linarith [sq_nonneg ‖ξ‖])
-    · have := Real.rpow_le_rpow_of_exponent_le h (by linarith : 2 * s ≤ 2)
-      rw [Real.rpow_two] at this
-      linarith
-  rw [norm_smul, Real.norm_of_nonneg (by positivity), Pi.add_apply]
-  have := mul_le_mul_of_nonneg_right h (norm_nonneg (φ ξ))
-  linarith
+  have _ := hs1
+  exact memLp_one_iff_integrable.1 (memLp_norm_rpow_smul_schwartz (by positivity) φ one_ne_zero)
 
 /-- **The fractional Laplacian of a Schwartz function**:
 `(−Δ)ˢ φ(x) = 𝓕⁻((2π‖ξ‖)^{2s} 𝓕φ)(x)`. -/

@@ -100,8 +100,7 @@ theorem abs_symbol_le (d : ℕ) (t : ℝ) (ξ : EuclideanSpace ℝ (Fin d)) :
 /-- The causal symbol is measurable in the frequency. -/
 theorem measurable_symbol (d : ℕ) (t : ℝ) : Measurable (symbol d t) := by
   unfold symbol
-  exact measurable_const.mul
-    ((Real.measurable_sin.comp (measurable_const.mul measurable_norm)).div measurable_norm)
+  fun_prop
 
 /-- The symbol is an `L^∞` function of `ξ`. -/
 theorem memLp_top_symbol (d : ℕ) (t : ℝ) :

@@ -73,7 +73,6 @@ theorem HasConeCondition.hasUniformInteriorShift (hΩ : HasConeCondition Ω) :
       rw [hh'_def]
       field_simp
       ring
-    rw [this]
     linarith
   · rw [sub_add_cancel_left, norm_neg, norm_smul, hd, mul_one, Real.norm_of_nonneg (by positivity),
       hh'_def]

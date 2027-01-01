@@ -37,6 +37,18 @@ theorem integral_norm_sq_eq_sq_toReal_eLpNorm_two {f : α → E} (hf : MemLp f 2
   rw [toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hf,
     Real.sq_sqrt (integral_nonneg fun x ↦ by positivity)]
 
+/-- `∫ ‖f‖² ≤ c² ∫ ‖g‖²` in `L²` norms: `‖f‖₂ ≤ c ‖g‖₂`. -/
+theorem eLpNorm_two_le_of_integral_norm_sq_le {α G H : Type*} [MeasurableSpace α] {ν : Measure α}
+    [NormedAddCommGroup G] [NormedAddCommGroup H] {f : α → G} {g : α → H} (hf : MemLp f 2 ν)
+    (hg : MemLp g 2 ν) {c : ℝ} (hc : 0 ≤ c) (h : ∫ x, ‖f x‖ ^ 2 ∂ν ≤ c ^ 2 * ∫ x, ‖g x‖ ^ 2 ∂ν) :
+    eLpNorm f 2 ν ≤ ENNReal.ofReal c * eLpNorm g 2 ν := by
+  rw [integral_norm_sq_eq_sq_toReal_eLpNorm_two hf,
+    integral_norm_sq_eq_sq_toReal_eLpNorm_two hg, ← mul_pow,
+    sq_le_sq₀ ENNReal.toReal_nonneg (by positivity)] at h
+  rw [← ENNReal.ofReal_toReal hf.eLpNorm_ne_top, ← ENNReal.ofReal_toReal hg.eLpNorm_ne_top,
+    ← ENNReal.ofReal_mul hc]
+  exact ENNReal.ofReal_le_ofReal h
+
 /-- `∫ f² = ‖f‖_{L²}²` for a real `f ∈ L²(μ)`. -/
 theorem integral_sq_eq_sq_toReal_eLpNorm_two {f : α → ℝ} (hf : MemLp f 2 μ) :
     ∫ x, f x ^ 2 ∂μ = (eLpNorm f 2 μ).toReal ^ 2 := by

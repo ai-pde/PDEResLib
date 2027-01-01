@@ -31,8 +31,7 @@ theorem lintegral_enorm_fourier_sq_eq_ofReal {H : V → ℂ} (hH : Integrable H)
     ∫⁻ ξ, ‖𝓕 H ξ‖ₑ ^ 2 = ENNReal.ofReal (∫ x, ‖H x‖ ^ 2) := by
   rw [← LittlewoodPaleySquare.lintegral_enorm_sq_eq_lintegral_enorm_fourier_sq hH,
     ofReal_integral_eq_lintegral_ofReal hH2 (Filter.Eventually.of_forall fun x ↦ sq_nonneg _)]
-  refine lintegral_congr fun x ↦ ?_
-  rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
+  simp
 
 /-- For `H ∈ L¹ ∩ L²`, `‖𝓕 H‖²` is integrable. -/
 theorem integrable_norm_sq_fourier_of_integrable {H : V → ℂ} (hH : Integrable H)

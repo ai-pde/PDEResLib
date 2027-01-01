@@ -18,9 +18,9 @@ implosion, kinetic macro stability).
 
 **Proof.** Fix `t₀ > 0` with `M e^{ω t₀} < e^{ω'' t₀}` (`ω < ω'' < ω'`). By Voigt,
 `S t₀ = T t₀ + (compact)`, so `S t₀` is quasi-compact (`Spectral.finite_spectrum_add_compact`).
-The Riesz projection `P` onto its spectrum outside a circle of radius `≈ e^{ω'' t₀}` has finite
-rank; `S t` commutes with `P`; on `ker P` the spectral radius of `S t₀` is at most that radius, and
-Gelfand's formula gives the decay. Spectral values of the generator with `Re z > ω'` map into the
+The Riesz projection `P` onto its spectrum outside a circle of radius `ρ ≈ e^{ω'' t₀}` has finite
+rank and commutes with every `S t`, and the contour integral for `(S t₀)ⁿ (1 − P)` over that circle
+gives `‖(S t₀)ⁿ (1 − P)‖ ≤ C ρⁿ`. Spectral values of the generator with `Re z > ω'` map into the
 finite outer spectrum (spectral inclusion), and live in the finite-dimensional `ran P`.
 
 ## Main statements
@@ -62,22 +62,6 @@ private theorem stab_hasGenAt_map (S : C0Semigroup ℂ X) {Q : X →L[ℂ] X}
     have := congrArg (fun A : X →L[ℂ] X ↦ A x) (hQ t ht.le).eq
     simpa using this
   simp only [Function.comp_apply, Q.map_smul_of_tower, map_sub, hc]
-
-/-- Gelfand: a spectrum in the disc of radius `ρ < R` gives `‖aⁿ‖ ≤ C Rⁿ`. -/
-private theorem stab_pow_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    [CompleteSpace E] (a : E →L[ℂ] E) {ρ R : ℝ} (hρ : 0 ≤ ρ) (hρR : ρ < R)
-    (hspec : ∀ μ ∈ spectrum ℂ a, ‖μ‖ ≤ ρ) : ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ n : ℕ, ‖a ^ n‖ ≤ C₀ * R ^ n := by
-  have hsr : spectralRadius ℂ a ≤ ENNReal.ofReal ρ := by
-    rw [spectralRadius_eq_of_unital]
-    refine iSup₂_le fun μ hμ ↦ ?_
-    refine ENNReal.coe_le_coe.2 ((Real.le_toNNReal_iff_coe_le hρ).2 ?_)
-    rw [coe_nnNorm]
-    exact hspec μ hμ
-  have hlt : gelfandRadius a < R := by
-    rw [spectrum.spectralRadius_eq_gelfandRadius] at hsr
-    exact ((ENNReal.ofReal_le_ofReal_iff hρ).1 hsr).trans_lt hρR
-  obtain ⟨C, hC, h⟩ := norm_pow_le_mul_pow_of_gelfandRadius_lt a hlt
-  exact ⟨C, hC.le, h⟩
 
 /-- The restriction of `S` to an invariant submodule (time clamped at `0`). -/
 private def stabRestrict (S : C0Semigroup ℂ X) (E : Submodule ℂ X)
@@ -150,19 +134,6 @@ private theorem apply_mem_domain_of_finiteDimensional {S : C0Semigroup ℂ X} {P
   exact (Submodule.mem_inf.1 h4).1
 
 omit [CompleteSpace X] in
-/-- The bound of the powers of `S t₀` on `E`, from the bound of the powers of its restriction. -/
-private theorem norm_pow_apply_le_of_restrict {S : C0Semigroup ℂ X} {t₀ R' C₀ : ℝ}
-    {E : Submodule ℂ X} {UE : E →L[ℂ] E} (hC₀ : ∀ n : ℕ, ‖UE ^ n‖ ≤ C₀ * R' ^ n)
-    (hUEpow : ∀ (n : ℕ) (e : E), ((UE ^ n) e : X) = (S t₀ ^ n) e) (n : ℕ) {x : X} (hx : x ∈ E) :
-    ‖(S t₀ ^ n) x‖ ≤ C₀ * R' ^ n * ‖x‖ := by
-  have h := (UE ^ n).le_opNorm ⟨x, hx⟩
-  rw [← Submodule.norm_coe, hUEpow] at h
-  calc ‖(S t₀ ^ n) x‖ ≤ ‖UE ^ n‖ * ‖(⟨x, hx⟩ : E)‖ := h
-    _ ≤ C₀ * R' ^ n * ‖x‖ := by
-        change ‖UE ^ n‖ * ‖x‖ ≤ _
-        exact mul_le_mul_of_nonneg_right (hC₀ n) (norm_nonneg _)
-
-omit [CompleteSpace X] in
 /-- **Decay for all times from the decay of the powers** of `S t₀`: write `t = n t₀ + s`,
 `0 ≤ s ≤ t₀`, and bound `S s` by the growth bound `MS`, `ωS`. -/
 private theorem norm_apply_le_of_pow_bound {S : C0Semigroup ℂ X} {ω' MS ωS : ℝ} (hMS1 : 1 ≤ MS)
@@ -217,120 +188,47 @@ private theorem exists_time_mul_exp_lt {M ω ω₂ : ℝ} (hM0 : 0 ≤ M) (hωω
         mul_lt_mul_of_pos_right hMexp (Real.exp_pos _)
     _ = Real.exp (ω₂ * t₀) := by rw [← Real.exp_add]; ring_nf
 
-omit [CompleteSpace X] in
-/-- **The resolvent on the direct sum `ker P ⊕ ran P`**: if `P` is a projection of finite rank that
-commutes with the generator, `z` is in the resolvent set of the restriction of the semigroup to
-`ker P`, and `z` is not an eigenvalue of the restriction `B` of the generator to `ran P`, then `z`
-is in the resolvent set of the generator. -/
-private theorem mem_resolventSet_of_range_ker {S : C0Semigroup ℂ X} {P : X →L[ℂ] X}
-    [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))] (hPP : ∀ x : X, P (P x) = P x)
-    (hW : ∀ x : X, P x ∈ S.generator.domain)
-    (hAP : ∀ x : S.generator.domain, S.generator ⟨P x, hW x⟩ = P (S.generator x))
-    (hEinv : ∀ t : ℝ, 0 ≤ t → ∀ x ∈ LinearMap.ker (P : X →ₗ[ℂ] X),
-      S t x ∈ LinearMap.ker (P : X →ₗ[ℂ] X))
-    (hWD : ∀ w ∈ LinearMap.range (P : X →ₗ[ℂ] X), w ∈ S.generator.domain)
-    {B : LinearMap.range (P : X →ₗ[ℂ] X) →ₗ[ℂ] LinearMap.range (P : X →ₗ[ℂ] X)}
-    (hB_apply : ∀ w, (B w : X) = S.generator ⟨w, hWD w w.property⟩) {z : ℂ}
-    (hzE : z ∈ Spectral.resolventSet (stabRestrict S _ hEinv).generator)
-    (hBz : ¬ Module.End.HasEigenvalue B z) : z ∈ Spectral.resolventSet S.generator := by
-  let E := LinearMap.ker (P : X →ₗ[ℂ] X)
-  let W := LinearMap.range (P : X →ₗ[ℂ] X)
-  set SE := stabRestrict S E hEinv
-  have hEmem : ∀ x : X, x ∈ E ↔ P x = 0 := fun x ↦ LinearMap.mem_ker
-  have hπE : ∀ y : X, ((1 : X →L[ℂ] X) - P) y ∈ E := fun y ↦ by
-    rw [hEmem]
-    simp [hPP]
-  set RE := Spectral.resolvent SE.generator z
-  set zB : W →ₗ[ℂ] W := z • LinearMap.id - B with hzBdef
-  have hzB_apply : ∀ w : W, (zB w : X) = z • (w : X) - B w := fun w ↦ rfl
-  have hzB_inj : Function.Injective zB := by
-    rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
-    intro w hw
-    by_contra hw0
-    apply hBz
-    refine Module.End.hasEigenvalue_of_hasEigenvector ⟨?_, hw0⟩
-    rw [Module.End.mem_eigenspace_iff]
-    have h0 : zB w = 0 := hw
-    have h1 : z • w - B w = 0 := h0
-    exact (sub_eq_zero.1 h1).symm
-  have hzB_bij : Function.Bijective zB :=
-    ⟨hzB_inj, LinearMap.injective_iff_surjective.1 hzB_inj⟩
-  set zBe := LinearEquiv.ofBijective zB hzB_bij
-  set BinvL : W →L[ℂ] W := LinearMap.toContinuousLinearMap (zBe.symm : W →ₗ[ℂ] W)
-  have hBinv : ∀ w, zB (BinvL w) = w := fun w ↦ zBe.apply_symm_apply w
-  have hBinv' : ∀ w, BinvL (zB w) = w := fun w ↦ zBe.symm_apply_apply w
-  set πE : X →L[ℂ] E := ((1 : X →L[ℂ] X) - P).codRestrict E hπE
-  set πW : X →L[ℂ] W := P.codRestrict W fun y ↦ LinearMap.mem_range_self _ y
-  set R : X →L[ℂ] X := E.subtypeL.comp (RE.comp πE) + W.subtypeL.comp (BinvL.comp πW)
-  have hR_apply : ∀ v : X, R v = (RE (πE v) : X) + (BinvL (πW v) : X) := fun v ↦ rfl
-  refine ⟨R, fun y ↦ ?_, fun x ↦ ?_⟩
-  · set e := RE (πE y)
-    have he : e ∈ SE.generator.domain := Spectral.resolvent_mem_domain hzE (πE y)
-    have heq := Spectral.smul_sub_apply_resolvent hzE (πE y)
-    have hgenE : S.HasGenAt (e : X) (SE.generator ⟨e, he⟩ : X) :=
-      (stab_hasGenAt_restrict_iff S E hEinv _ _).1 (SE.hasGenAt_generator ⟨e, he⟩)
-    have heD : (e : X) ∈ S.generator.domain := S.mem_domain_of_hasGenAt hgenE
-    have hAe : S.generator ⟨e, heD⟩ = (SE.generator ⟨e, he⟩ : X) :=
-      S.generator_eq_of_hasGenAt heD hgenE
-    set w := BinvL (πW y)
-    have hwD : (w : X) ∈ S.generator.domain := hWD w w.property
-    have hRy : R y = (e : X) + (w : X) := hR_apply y
-    have hD : R y ∈ S.generator.domain := by
-      rw [hRy]; exact S.generator.domain.add_mem heD hwD
-    refine ⟨hD, ?_⟩
-    have hsum : (⟨R y, hD⟩ : S.generator.domain) = ⟨e, heD⟩ + ⟨w, hwD⟩ := Subtype.ext hRy
-    have h1 : z • (e : X) - (SE.generator ⟨e, he⟩ : X) = (πE y : X) := by
-      rw [← heq]; rfl
-    have h2 : z • (w : X) - (B w : X) = (πW y : X) := by
-      rw [← hzB_apply, hBinv]
-    rw [hsum, LinearPMap.map_add, hAe, hRy]
-    have hBw : S.generator ⟨(w : X), hwD⟩ = (B w : X) := (hB_apply w).symm
-    rw [hBw]
-    calc z • ((e : X) + (w : X)) - ((SE.generator ⟨e, he⟩ : X) + (B w : X))
-        = (z • (e : X) - (SE.generator ⟨e, he⟩ : X)) + (z • (w : X) - (B w : X)) := by
-          rw [smul_add]; abel
-      _ = (πE y : X) + (πW y : X) := by rw [h1, h2]
-      _ = y := by
-          change ((1 : X →L[ℂ] X) - P) y + P y = y
-          simp
-  · set xE : X := ((1 : X →L[ℂ] X) - P) x with hxEdef
-    have hxE_E : xE ∈ E := hπE x
-    have hxE' : xE = (x : X) - P x := by simp [hxEdef]
-    have hxE_D : xE ∈ S.generator.domain := by
-      rw [hxE']; exact S.generator.domain.sub_mem x.property (hW x)
-    have hxE_dom : (⟨xE, hxE_D⟩ : S.generator.domain) = x - ⟨P x, hW x⟩ :=
-      Subtype.ext hxE'
-    have hAxE : S.generator ⟨xE, hxE_D⟩ = S.generator x - P (S.generator x) := by
-      rw [hxE_dom, LinearPMap.map_sub, hAP]
-    have hAxE_E : S.generator ⟨xE, hxE_D⟩ ∈ E := by
-      rw [hEmem, hAxE, map_sub, hPP, sub_self]
-    have hgenSE : SE.HasGenAt ⟨xE, hxE_E⟩ ⟨S.generator ⟨xE, hxE_D⟩, hAxE_E⟩ :=
-      (stab_hasGenAt_restrict_iff S E hEinv _ _).2 (S.hasGenAt_generator ⟨xE, hxE_D⟩)
-    have hxSE : (⟨xE, hxE_E⟩ : E) ∈ SE.generator.domain := SE.mem_domain_of_hasGenAt hgenSE
-    have hAxSE : SE.generator ⟨⟨xE, hxE_E⟩, hxSE⟩ = ⟨S.generator ⟨xE, hxE_D⟩, hAxE_E⟩ :=
-      SE.generator_eq_of_hasGenAt hxSE hgenSE
-    have hπEeq : πE (z • (x : X) - S.generator x) =
-        z • (⟨xE, hxE_E⟩ : E) - SE.generator ⟨⟨xE, hxE_E⟩, hxSE⟩ := by
-      apply Subtype.ext
-      rw [hAxSE]
-      change ((1 : X →L[ℂ] X) - P) (z • (x : X) - S.generator x) =
-        z • xE - S.generator ⟨xE, hxE_D⟩
-      rw [hAxE, hxE']
-      simp [map_sub, map_smul]
-    have hR1 : RE (πE (z • (x : X) - S.generator x)) = ⟨xE, hxE_E⟩ := by
-      rw [hπEeq]
-      exact Spectral.resolvent_smul_sub hzE ⟨⟨xE, hxE_E⟩, hxSE⟩
-    set xW : W := ⟨P x, LinearMap.mem_range_self _ _⟩
-    have hπWeq : πW (z • (x : X) - S.generator x) = zB xW := by
-      apply Subtype.ext
-      rw [hzB_apply, hB_apply]
-      change P (z • (x : X) - S.generator x) = z • P x - S.generator ⟨P x, hWD _ xW.property⟩
-      rw [hAP x, map_sub, map_smul]
-    have hR2 : BinvL (πW (z • (x : X) - S.generator x)) = xW := by
-      rw [hπWeq]; exact hBinv' xW
-    rw [hR_apply, hR1, hR2]
-    change xE + P x = x
-    rw [hxE', sub_add_cancel]
+/-- **The resolvent on the complement of a projection**: if a projection `P` commutes with the
+semigroup and maps into the domain, and the semigroup grows at most like `e^{ω't}` on `ker P`,
+then `z − A` with `Re z > ω'` has a bounded inverse on `ker P`. -/
+private theorem exists_inverse_on_ker {S : C0Semigroup ℂ X} {P : X →L[ℂ] X} (hPP : P * P = P)
+    (hcomm : ∀ t : ℝ, 0 ≤ t → Commute (S t) P) (hPD : ∀ x, P x ∈ S.generator.domain)
+    (hPA : ∀ x : S.generator.domain, S.generator ⟨P x, hPD x⟩ = P (S.generator x)) {C ω' : ℝ}
+    (hC : 0 ≤ C)
+    (hdecay : ∀ t : ℝ, 0 ≤ t → ∀ x : X, P x = 0 → ‖S t x‖ ≤ C * Real.exp (ω' * t) * ‖x‖) {z : ℂ}
+    (hz : ω' < z.re) : ∃ Q : X →L[ℂ] X,
+      (∀ y, ∃ h : Q y ∈ S.generator.domain, z • Q y - S.generator ⟨Q y, h⟩ = y - P y) ∧
+        ∀ x : S.generator.domain, Q (z • (x : X) - S.generator x) = x - P x := by
+  set E := LinearMap.ker (P : X →ₗ[ℂ] X)
+  have : CompleteSpace E := (ContinuousLinearMap.isClosed_ker P).completeSpace_coe
+  have hE : ∀ t : ℝ, 0 ≤ t → ∀ x ∈ E, S t x ∈ E := fun t ht x (hx : P x = 0) ↦
+    (congrArg (fun T : X →L[ℂ] X ↦ T x) (hcomm t ht).eq).symm.trans
+      ((congrArg (S t) hx).trans (_root_.map_zero _))
+  have hzE := mem_resolventSet_generator (stab_restrict_isBound S E hE hC hdecay) hz
+  set SE := stabRestrict S E hE
+  have hQE (y : X) : (1 - P) y ∈ E := by
+    change P (y - P y) = 0
+    rw [map_sub, sub_eq_zero]
+    exact (congrArg (fun T : X →L[ℂ] X ↦ T y) hPP).symm
+  refine ⟨E.subtypeL ∘L Spectral.resolvent SE.generator z ∘L (1 - P).codRestrict E hQE,
+    fun y ↦ ?_, fun x ↦ ?_⟩
+  · set e : SE.generator.domain := ⟨_, Spectral.resolvent_mem_domain hzE ⟨(1 - P) y, hQE y⟩⟩
+    have hg := (stab_hasGenAt_restrict_iff S E hE _ _).1 (SE.hasGenAt_generator e)
+    refine ⟨S.mem_domain_of_hasGenAt hg, ?_⟩
+    exact (congrArg (z • (e : X) - ·) (S.generator_eq_of_hasGenAt _ hg)).trans
+      (congrArg Subtype.val (Spectral.smul_sub_apply_resolvent hzE ⟨(1 - P) y, hQE y⟩))
+  · have hxD := S.generator.domain.sub_mem x.property (hPD x)
+    have hA : S.generator ⟨x - P x, hxD⟩ = (1 - P) (S.generator x) :=
+      (S.generator.map_sub x ⟨P x, hPD x⟩).trans (congrArg _ (hPA x))
+    have hg : SE.HasGenAt ⟨_, hQE x⟩ ⟨_, hQE (S.generator x)⟩ :=
+      (stab_hasGenAt_restrict_iff S E hE _ _).2
+        (show S.HasGenAt (x - P x) ((1 - P) (S.generator x)) from
+          hA ▸ S.hasGenAt_generator ⟨_, hxD⟩)
+    have h := Spectral.resolvent_smul_sub hzE ⟨_, SE.mem_domain_of_hasGenAt hg⟩
+    rw [SE.generator_eq_of_hasGenAt (SE.mem_domain_of_hasGenAt hg) hg] at h
+    refine (congrArg (fun v : E ↦ (Spectral.resolvent SE.generator z v : X)) ?_).trans
+      (congrArg Subtype.val h)
+    exact Subtype.ext ((map_sub (1 - P) _ _).trans (congrArg (· - _) (map_smul (1 - P) z _)))
 
 /-- **Finite-codimension stability.** -/
 theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.IsBound M ω)
@@ -353,160 +251,54 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
   set r : ℝ := Real.exp (ω₂ * t₀) with hrdef
   have hr0 : 0 < r := Real.exp_pos _
   have hV : ‖T t₀‖ < r := (hT t₀ ht₀.le).trans_lt hMexp
-  -- the quasi-compact operator `U = S t₀ = T t₀ + C`
-  set C := S t₀ - T t₀ with hCdef
-  have hC : IsCompactOperator C := isCompactOperator_sub_of_compact T S K hK hS ht₀.le
-  set U := T t₀ + C with hUdef
-  have hU : U = S t₀ := by rw [hUdef, hCdef]; abel
+  -- the operator `S t₀ = T t₀ + (S t₀ - T t₀)` is quasi-compact
+  have hC := isCompactOperator_sub_of_compact T S K hK hS ht₀.le
+  have hU : T t₀ + (S t₀ - T t₀) = S t₀ := add_sub_cancel _ _
   -- the radius `ρ` of the splitting circle
   set R' : ℝ := Real.exp (ω' * t₀) with hR'def
   have hrR' : r < R' := Real.exp_lt_exp.2 (mul_lt_mul_of_pos_right hω₂ω' ht₀)
   have hr₁ : r < (2 * r + R') / 3 := by linarith
   have hr₁₂ : (2 * r + R') / 3 < (r + 2 * R') / 3 := by linarith
   have hF := Spectral.finite_spectrum_add_compact hC hV hr₁
+  rw [hU] at hF
   obtain ⟨ρ, ⟨hρ₁, hρ₂⟩, hρN⟩ : ((Ioo ((2 * r + R') / 3) ((r + 2 * R') / 3)) \
-      ((fun z : ℂ ↦ ‖z‖) '' (spectrum ℂ U ∩ {z : ℂ | (2 * r + R') / 3 ≤ ‖z‖}))).Nonempty :=
+      ((fun z : ℂ ↦ ‖z‖) '' (spectrum ℂ (S t₀) ∩ {z : ℂ | (2 * r + R') / 3 ≤ ‖z‖}))).Nonempty :=
     ((Set.Ioo_infinite hr₁₂).sdiff (hF.image _)).nonempty
   have hρ0 : 0 < ρ := by linarith
   have hrρ : r < ρ := by linarith
   have hρR' : ρ < R' := by linarith
-  have hSph : Disjoint (sphere (0 : ℂ) ρ) (spectrum ℂ U) := by
+  have hSph : Disjoint (sphere (0 : ℂ) ρ) (spectrum ℂ (S t₀)) := by
     rw [Set.disjoint_left]
     intro z hz hzσ
     have hzn : ‖z‖ = ρ := by simpa using hz
     exact hρN ⟨z, ⟨hzσ, show (2 * r + R') / 3 ≤ ‖z‖ by rw [hzn]; exact hρ₁.le⟩, hzn⟩
   -- the projections
-  set Pin := Spectral.rieszProj U 0 ρ with hPindef
-  set P : X →L[ℂ] X := 1 - Pin with hPdef
-  have hPin2 : Pin * Pin = Pin := Spectral.rieszProj_mul_self hρ0 hSph
-  have hP2 : P * P = P := by
-    rw [hPdef, sub_mul, one_mul, mul_sub, mul_one, hPin2, sub_self, sub_zero]
-  have hfin : FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X)) :=
-    Spectral.finiteDimensional_range_one_sub_rieszProj hC hV hrρ hSph
-  have hcommU : ∀ t : ℝ, 0 ≤ t → Commute (S t) U := fun t ht ↦ by
-    rw [hU]; exact S.commute ht ht₀.le
-  have hcommP : ∀ t : ℝ, 0 ≤ t → Commute (S t) P := fun t ht ↦
-    (Commute.one_right _).sub_right
-      (Spectral.commute_rieszProj_of_commute (hcommU t ht) hρ0.le hSph)
-  have hUP : Commute U P :=
-    (Commute.one_right U).sub_right (Spectral.commute_rieszProj hρ0.le hSph)
+  have hP2 := (show IsIdempotentElem _ from Spectral.rieszProj_mul_self hρ0 hSph).one_sub
+  have hfin := Spectral.finiteDimensional_range_one_sub_rieszProj hC hV hrρ (by rwa [hU])
+  obtain ⟨C₀, hC₀⟩ := Spectral.exists_norm_pow_mul_rieszProj_le hρ0.le hSph
+  rw [hU] at hfin
+  set P : X →L[ℂ] X := 1 - Spectral.rieszProj (S t₀) 0 ρ with hPdef
+  have hcommP : ∀ t : ℝ, 0 ≤ t → Commute (S t) P := fun t ht ↦ (Commute.one_right _).sub_right
+    (Spectral.commute_rieszProj_of_commute (S.commute ht ht₀.le) hρ0.le hSph)
   have hPgen : ∀ x y, S.HasGenAt x y → S.HasGenAt (P x) (P y) := fun x y h ↦
     stab_hasGenAt_map S hcommP h
-  have hPP : ∀ x : X, P (P x) = P x := fun x ↦ congrArg (fun A : X →L[ℂ] X ↦ A x) hP2
-  -- `ran P ⊆ D(A)`
-  have hDW : ∀ x ∈ S.generator.domain, P x ∈ S.generator.domain := fun x hx ↦ by
-    obtain ⟨y, hy⟩ := S.mem_domain_iff.1 hx
-    exact S.mem_domain_of_hasGenAt (hPgen x y hy)
-  have hW : ∀ x : X, P x ∈ S.generator.domain :=
-    apply_mem_domain_of_finiteDimensional hDW
-  -- decay on `ker P`
-  set E := LinearMap.ker (P : X →ₗ[ℂ] X) with hEdef
-  have hEmem : ∀ x : X, x ∈ E ↔ P x = 0 := fun x ↦ LinearMap.mem_ker
-  have : CompleteSpace E := (ContinuousLinearMap.isClosed_ker P).completeSpace_coe
-  have hEP : ∀ x : X, P x = 0 → Pin x = x := fun x hx ↦ by
-    have : x - Pin x = 0 := by simpa [hPdef] using hx
-    exact (sub_eq_zero.1 this).symm
-  have hUPx : ∀ x : X, U (P x) = P (U x) := fun x ↦
-    congrArg (fun A : X →L[ℂ] X ↦ A x) hUP.eq
-  have hUE : ∀ x ∈ E, U x ∈ E := fun x hx ↦ by
-    rw [hEmem] at hx ⊢
-    rw [← hUPx, hx, _root_.map_zero]
-  set UE : E →L[ℂ] E := (U.comp E.subtypeL).codRestrict E (fun x ↦ hUE x x.property) with hUEdef
-  have hUE_apply : ∀ e : E, (UE e : X) = U e := fun e ↦ rfl
-  have hPin_range : ∀ x : X, x ∈ LinearMap.range (Pin : X →ₗ[ℂ] X) → P x = 0 := by
-    rintro x ⟨y, rfl⟩
-    have : Pin (Pin y) = Pin y := congrArg (fun A : X →L[ℂ] X ↦ A y) hPin2
-    change (1 - Pin) (Pin y) = 0
-    simp [this]
-  have hspecE : ∀ μ ∈ spectrum ℂ UE, ‖μ‖ ≤ ρ := by
-    intro μ hμ
-    by_contra hlt
-    push Not at hlt
-    have hμb : μ ∉ closedBall (0 : ℂ) ρ := by simpa using hlt
-    rw [spectrum.mem_iff] at hμ
-    apply hμ
-    have happ : ∀ e : E,
-        ((algebraMap ℂ (E →L[ℂ] E) μ - UE) e : X) = μ • (e : X) - U e := fun e ↦ by
-      simp [Algebra.algebraMap_eq_smul_one, hUE_apply]
-    refine ContinuousLinearMap.isUnit_iff_bijective.2 ⟨fun e₁ e₂ h12 ↦ ?_, fun y ↦ ?_⟩
-    · obtain ⟨x0, -, huniq⟩ := Spectral.existsUnique_range hρ0 hSph hμb
-        (Submodule.zero_mem (LinearMap.range (Pin : X →ₗ[ℂ] X)))
-      have hd12 : ((e₁ : X) - e₂) ∈ LinearMap.range (Pin : X →ₗ[ℂ] X) :=
-        LinearMap.mem_range.2 ⟨(e₁ : X) - e₂,
-          hEP _ ((hEmem _).1 (E.sub_mem e₁.property e₂.property))⟩
-      have h1 := congrArg Subtype.val h12
-      rw [happ, happ] at h1
-      have h2 : μ • ((e₁ : X) - e₂) - U ((e₁ : X) - e₂) = 0 := by
-        rw [smul_sub, map_sub]
-        rw [show μ • (e₁ : X) - μ • (e₂ : X) - (U e₁ - U e₂) =
-          (μ • (e₁ : X) - U e₁) - (μ • (e₂ : X) - U e₂) by abel, h1, sub_self]
-      have ha := huniq _ ⟨hd12, h2⟩
-      have hb := huniq 0 ⟨Submodule.zero_mem _, by simp⟩
-      exact Subtype.ext (sub_eq_zero.1 (ha.trans hb.symm))
-    · obtain ⟨x, ⟨hxr, hx⟩, -⟩ := Spectral.existsUnique_range hρ0 hSph hμb
-        (LinearMap.mem_range.2 ⟨(y : X), hEP _ ((hEmem _).1 y.property)⟩)
-      refine ⟨⟨x, (hEmem x).2 (hPin_range x hxr)⟩, Subtype.ext ?_⟩
-      rw [happ]
-      exact hx
-  obtain ⟨C₀, hC₀0, hC₀⟩ := stab_pow_bound UE hρ0.le hρR' hspecE
-  have hUEpow : ∀ (n : ℕ) (e : E), ((UE ^ n) e : X) = (S t₀ ^ n) e := by
-    intro n
-    induction n with
-    | zero => intro e; simp
-    | succ n ih =>
-      intro e
-      rw [pow_succ, pow_succ]
-      exact (ih (UE e)).trans (congrArg (S t₀ ^ n) (by rw [hUE_apply, hU]; rfl))
-  have hnorm : ∀ (n : ℕ) (x : X), P x = 0 → ‖(S t₀ ^ n) x‖ ≤ C₀ * R' ^ n * ‖x‖ :=
-    fun n x hx ↦ norm_pow_apply_le_of_restrict hC₀ hUEpow n ((hEmem x).2 hx)
-  set Cd : ℝ := MS * Real.exp (ωS * t₀) * C₀ * Real.exp (|ω'| * t₀) with hCddef
-  have hMS0 : (0 : ℝ) ≤ MS := by linarith
-  have hCd : 0 ≤ Cd := by rw [hCddef]; positivity
-  have hdecay : ∀ t : ℝ, 0 ≤ t → ∀ x : X, P x = 0 → ‖S t x‖ ≤ Cd * Real.exp (ω' * t) * ‖x‖ :=
+  have hPD : ∀ x : X, P x ∈ S.generator.domain :=
+    apply_mem_domain_of_finiteDimensional fun x hx ↦
+      S.mem_domain_of_hasGenAt (hPgen x _ (S.hasGenAt_generator ⟨x, hx⟩))
+  have hPA : ∀ x : S.generator.domain, S.generator ⟨P x, hPD x⟩ = P (S.generator x) := fun x ↦
+    S.generator_eq_of_hasGenAt (hPD x) (hPgen _ _ (S.hasGenAt_generator x))
+  -- decay on `ker P`, where the powers of `S t₀` are bounded by `C₀ ρⁿ`
+  have hC₀0 : 0 ≤ C₀ := (norm_nonneg _).trans (by simpa using hC₀ 0)
+  have hnorm (n : ℕ) (x : X) (hx : P x = 0) : ‖(S t₀ ^ n) x‖ ≤ C₀ * R' ^ n * ‖x‖ := by
+    have h := ((S t₀ ^ n * Spectral.rieszProj (S t₀) 0 ρ).le_of_opNorm_le (hC₀ n) x)
+    rw [mul_apply_eq_comp, ← show x = Spectral.rieszProj (S t₀) 0 ρ x from sub_eq_zero.1 hx] at h
+    exact h.trans (by gcongr)
+  have hdecay : ∀ t : ℝ, 0 ≤ t → ∀ x : X, P x = 0 →
+      ‖S t x‖ ≤ MS * Real.exp (ωS * t₀) * C₀ * Real.exp (|ω'| * t₀) * Real.exp (ω' * t) * ‖x‖ :=
     fun t ht x hx ↦ norm_apply_le_of_pow_bound hMS1 hωS hSb ht₀ hR'def hC₀0 (hnorm · x hx) ht
-  -- the restricted semigroup on `ker P`
-  have hPSx : ∀ t : ℝ, 0 ≤ t → ∀ x : X, S t (P x) = P (S t x) := fun t ht x ↦
-    congrArg (fun A : X →L[ℂ] X ↦ A x) (hcommP t ht).eq
-  have hEinv : ∀ t : ℝ, 0 ≤ t → ∀ x ∈ E, S t x ∈ E := fun t ht x hx ↦ by
-    rw [hEmem] at hx ⊢
-    rw [← hPSx t ht, hx, _root_.map_zero]
-  set SE := stabRestrict S E hEinv with hSEdef
-  have hSEb : SE.IsBound Cd ω' :=
-    stab_restrict_isBound S E hEinv hCd fun t ht x hx ↦ hdecay t ht x ((hEmem x).1 hx)
-  -- the finite-dimensional part `W = ran P`
-  set W := LinearMap.range (P : X →ₗ[ℂ] X) with hWdef
-  have hWP : ∀ w ∈ W, P w = w := by
-    rintro _ ⟨y, rfl⟩
-    exact hPP y
-  have hWD : ∀ w ∈ W, w ∈ S.generator.domain := by
-    rintro _ ⟨y, rfl⟩
-    exact hW y
-  have hAP : ∀ x : S.generator.domain, S.generator ⟨P x, hW x⟩ = P (S.generator x) := fun x ↦
-    S.generator_eq_of_hasGenAt (hW x) (hPgen _ _ (S.hasGenAt_generator x))
-  have hAW : ∀ (w : X) (hw : w ∈ W), S.generator ⟨w, hWD w hw⟩ ∈ W := fun w hw ↦ by
-    have h := hAP ⟨w, hWD w hw⟩
-    have e : (⟨P w, hW w⟩ : S.generator.domain) = ⟨w, hWD w hw⟩ := Subtype.ext (hWP w hw)
-    rw [e] at h
-    rw [h]
-    exact LinearMap.mem_range_self _ _
-  let B : W →ₗ[ℂ] W := (S.generator.toFun.comp (Submodule.inclusion hWD)).codRestrict W
-    fun w ↦ hAW w w.property
-  have hB_apply : ∀ w : W, (B w : X) = S.generator ⟨w, hWD w w.property⟩ := fun w ↦ rfl
-  -- the resolvent away from the eigenvalues of `B`
-  have hres : ∀ z : ℂ, ω' < z.re → ¬ Module.End.HasEigenvalue B z →
-      z ∈ Spectral.resolventSet S.generator := fun z hz hBz ↦
-    mem_resolventSet_of_range_ker hPP hW hAP hEinv hWD hB_apply
-      (mem_resolventSet_generator hSEb hz) hBz
-  have hBeig : ∀ z ∈ Spectral.spectrum S.generator, ω' < z.re → Module.End.HasEigenvalue B z :=
-    fun z hz hre ↦ by
-      by_contra h
-      exact hz (hres z hre h)
-  refine ⟨P, hP2, hfin, hcommP, hW, ⟨Cd, hdecay⟩, ?_, ?_⟩
-  · exact (Module.End.finite_hasEigenvalue B).subset fun z hz ↦ hBeig z hz.1 hz.2
-  · intro z hz hre
-    obtain ⟨w, hw⟩ := (hBeig z hz hre).exists_hasEigenvector
-    refine ⟨⟨w, hWD w w.property⟩, fun h0 ↦ hw.2 (Subtype.ext h0), ?_⟩
-    have h := (Module.End.mem_eigenspace_iff.1 hw.1)
-    exact congrArg Subtype.val h
+  have hfinal := Spectral.finite_spectrum_inter_of_finiteDimensional_range hP2 hPD hPA
+    (Z := {z : ℂ | ω' < z.re}) fun z hz ↦
+      exists_inverse_on_ker hP2 hcommP hPD hPA (by positivity) hdecay hz
+  exact ⟨P, hP2, hfin, hcommP, hPD, ⟨_, hdecay⟩, hfinal.1, fun z hz hre ↦ hfinal.2 z ⟨hz, hre⟩⟩
 
 end C0Semigroup

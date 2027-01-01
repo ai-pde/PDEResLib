@@ -1,6 +1,8 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Harmonic.Estimates
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.MaximumPrinciple.Weak
 import PDEResLib.Toolkit.Calculus.Differentiation.ConvolutionSmoothFactor
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDerivatives.LaplacianHessian
+import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Distribution.TestFunction
 import Mathlib.MeasureTheory.Covering.DensityTheorem
 import Mathlib.MeasureTheory.Function.L2Space
@@ -87,33 +89,8 @@ theorem setIntegral_mul_laplacian_eq_indicator {Ω K : Set E} (hΩ : MeasurableS
 /-- **`∫ Δφ = 0` for a compactly supported `C²` function** (each `∂ᵢ(∂ᵢφ)` integrates to zero). -/
 theorem integral_laplacian_eq_zero {φ : E → ℝ} (hφ : ContDiff ℝ 2 φ)
     (hφc : HasCompactSupport φ) : ∫ x, Δ φ x = 0 := by
-  set b := stdOrthonormalBasis ℝ E
-  have hφ1 : ContDiff ℝ 1 (fderiv ℝ φ) := hφ.fderiv_right (by norm_num)
-  have hg : ∀ i, ContDiff ℝ 1 (fun y ↦ fderiv ℝ φ y (b i)) := fun i ↦
-    hφ1.clm_apply contDiff_const
-  have hgc : ∀ i, HasCompactSupport (fun y ↦ fderiv ℝ φ y (b i)) := fun i ↦
-    (hφc.fderiv (𝕜 := ℝ)).comp_left (g := fun L : E →L[ℝ] ℝ ↦ L (b i)) rfl
-  have heq : ∀ i x, fderiv ℝ (fderiv ℝ φ) x (b i) (b i) =
-      fderiv ℝ (fun y ↦ fderiv ℝ φ y (b i)) x (b i) := fun i x ↦ by
-    rw [fderiv_clm_apply (hφ1.differentiable one_ne_zero x) (differentiableAt_const _)]
-    simp
-  have hterm : ∀ i, Integrable (fun x ↦ fderiv ℝ (fderiv ℝ φ) x (b i) (b i)) := fun i ↦ by
-    simp_rw [heq i]
-    exact ((hg i).continuous_fderiv one_ne_zero).clm_apply continuous_const
-      |>.integrable_of_hasCompactSupport (((hgc i).fderiv (𝕜 := ℝ)).comp_left
-        (g := fun L : E →L[ℝ] ℝ ↦ L (b i)) rfl)
-  simp_rw [laplacian_eq_sum_fderiv2 b φ]
-  rw [integral_finsetSum _ fun i _ ↦ hterm i]
-  refine Finset.sum_eq_zero fun i _ ↦ ?_
-  simp_rw [heq i]
-  have hint : Integrable (fun x ↦ fderiv ℝ (fun y ↦ fderiv ℝ φ y (b i)) x (b i)) := by
-    simpa only [heq i] using hterm i
-  have h := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (μ := volume)
-    (f := fun _ : E ↦ (1 : ℝ)) (g := fun y ↦ fderiv ℝ φ y (b i)) (v := b i)
-    (by simp) (by simpa only [one_mul] using hint)
-    (by simpa only [one_mul] using (hg i).continuous.integrable_of_hasCompactSupport (hgc i))
-    (fun _ _ ↦ differentiableAt_const _) (fun x _ ↦ (hg i).differentiable one_ne_zero x)
-  simpa using h
+  simpa [laplacian_const] using integral_mul_laplacian_eq_integral_laplacian_mul (μ := volume)
+    (contDiff_const (c := (1 : ℝ))) hφ hφc
 
 /-! ### The radial kernels -/
 
@@ -325,89 +302,53 @@ theorem exists_smooth_harmonic_rep_ball {Ω : Opens E} {u : E → ℝ}
     (hweak : IsWeaklyHarmonicOn u Ω) {x₀ : E} {R : ℝ} (hR : 0 < R) (hB : closedBall x₀ R ⊆ Ω) :
     ∃ h : E → ℝ, ContDiff ℝ ∞ h ∧ (∀ x ∈ ball x₀ (R / 2), Δ h x = 0) ∧
       ∀ᵐ x, x ∈ ball x₀ (R / 2) → u x = h x := by
-  set K : Set E := closedBall x₀ R with hK_def
-  have hKc : IsCompact K := isCompact_closedBall x₀ R
-  set v : E → ℝ := K.indicator u with hv_def
+  have hKc : IsCompact (closedBall x₀ R) := isCompact_closedBall x₀ R
+  set v : E → ℝ := (closedBall x₀ R).indicator u
   have hv : Integrable v :=
     (hweak.1.integrableOn_compact_subset hB hKc).integrable_indicator hKc.measurableSet
-  -- the mollifications `v ⋆ η_ε`
-  have hsmooth : ∀ {ε : ℝ} (hε : 0 < ε), ContDiff ℝ ∞ (v ⋆[𝓛, volume] radialKernel ε hε) :=
-    fun hε ↦ (hasCompactSupport_radialKernel _ hε).contDiff_convolution_right 𝓛
+  -- the mollifications `v ⋆ η_ε` and their masses `c_ε`
+  let w (ε : ℝ) (hε : 0 < ε) : E → ℝ := v ⋆[𝓛, volume] radialKernel ε hε
+  let c (ε : ℝ) (hε : 0 < ε) : ℝ := ∫ t, radialKernel (E := E) ε hε t
+  have hc {ε : ℝ} (hε : 0 < ε) : c ε hε ≠ 0 := (integral_radialKernel_pos' hε).ne'
+  have hsmooth {ε : ℝ} (hε : 0 < ε) : ContDiff ℝ ∞ (w ε hε) :=
+    (hasCompactSupport_radialKernel _ hε).contDiff_convolution_right 𝓛
       hv.locallyIntegrable (contDiff_radialKernel _ hε)
-  have hharm : ∀ {ε : ℝ} (hε : 0 < ε), ∀ y ∈ ball x₀ (R - ε),
-      Δ (v ⋆[𝓛, volume] radialKernel ε hε) y = 0 := by
-    intro ε hε y hy
-    apply laplacian_indicator_convolution_eq_zero hweak hKc hB hε
-    exact closedBall_subset_closedBall' (by linarith [mem_ball.mp hy])
+  have hharm {ε : ℝ} (hε : 0 < ε) : ∀ y ∈ ball x₀ (R - ε), Δ (w ε hε) y = 0 := fun y hy ↦
+    laplacian_indicator_convolution_eq_zero hweak hKc hB hε
+      (closedBall_subset_closedBall' (by linarith [mem_ball.mp hy]))
   -- independence of `ε` on `B(x₀, R/2)`
-  have hindep : ∀ {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ), ε ≤ R / 4 → δ ≤ R / 4 →
-      ∀ x ∈ ball x₀ (R / 2),
-      (v ⋆[𝓛, volume] radialKernel ε hε) x * ∫ t, radialKernel (E := E) δ hδ t
-        = (v ⋆[𝓛, volume] radialKernel δ hδ) x * ∫ t, radialKernel (E := E) ε hε t := by
-    intro ε δ hε hδ hεR hδR x hx
-    have hx' := mem_ball.mp hx
-    have h1 := integral_radialKernel_mul_of_harmonic isOpen_ball
-      ((hsmooth hε).contDiffOn.of_le (WithTop.coe_le_coe.mpr le_top)) (hharm hε) hδ
-      (closedBall_subset_ball' (by linarith))
-    have h2 := integral_radialKernel_mul_of_harmonic isOpen_ball
-      ((hsmooth hδ).contDiffOn.of_le (WithTop.coe_le_coe.mpr le_top)) (hharm hδ) hε
-      (closedBall_subset_ball' (by linarith))
-    rw [← h1, ← h2, integral_radialKernel_mul_convolution hv hε hδ x,
-      integral_radialKernel_mul_convolution hv hδ hε x,
-      ConvolutionSmoothFactor.convolution_comm (radialKernel ε hε) (radialKernel δ hδ)]
-  -- the representative
+  have hmv {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ) (hεR : ε ≤ R / 4) (hδR : δ ≤ R / 4) {x : E}
+      (hx : x ∈ ball x₀ (R / 2)) :
+      w ε hε x * c δ hδ =
+        (v ⋆[𝓛, volume] (radialKernel ε hε ⋆[𝓛, volume] radialKernel δ hδ)) x := by
+    rw [← integral_radialKernel_mul_convolution hv hε hδ]
+    exact (integral_radialKernel_mul_of_harmonic isOpen_ball ((hsmooth hε).contDiffOn.of_le
+      (WithTop.coe_le_coe.mpr le_top)) (hharm hε) hδ
+      (closedBall_subset_ball' (by linarith [mem_ball.mp hx]))).symm
   have hε₀ : (0 : ℝ) < R / 4 := by positivity
-  set c₀ : ℝ := ∫ t, radialKernel (E := E) (R / 4) hε₀ t with hc₀_def
-  have hc₀ : 0 < c₀ := integral_radialKernel_pos' hε₀
-  set w₀ : E → ℝ := v ⋆[𝓛, volume] radialKernel (R / 4) hε₀ with hw₀_def
-  refine ⟨c₀⁻¹ • w₀, (hsmooth hε₀).const_smul c₀⁻¹, fun x hx ↦ ?_, ?_⟩
+  refine ⟨(c _ hε₀)⁻¹ • w _ hε₀, contDiff_const.smul (hsmooth hε₀), fun x hx ↦ ?_, ?_⟩
   · rw [laplacian_smul _ ((hsmooth hε₀).contDiffAt.of_le (WithTop.coe_le_coe.mpr le_top)),
       hharm hε₀ x (ball_subset_ball (by linarith) hx), smul_zero]
-  · -- Lebesgue differentiation
-    have hLeb := IsUnifLocDoublingMeasure.ae_tendsto_average_norm_sub (volume : Measure E)
-      hv.locallyIntegrable 1
-    filter_upwards [hLeb] with x hx hxB
-    set ε : ℕ → ℝ := fun k ↦ R / (4 * ((k : ℝ) + 1)) with hε_def
-    have hεpos : ∀ k, 0 < ε k := fun k ↦ by positivity
-    have hεle : ∀ k, ε k ≤ R / 4 := by
-      intro k
-      change R / (4 * ((k : ℝ) + 1)) ≤ R / 4
-      apply div_le_div_of_nonneg_left hR.le (by norm_num)
-      linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-    have hεlim : Tendsto ε atTop (𝓝[>] 0) := by
-      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
-        (Eventually.of_forall fun k ↦ hεpos k)
-      have h1 : Tendsto (fun k : ℕ ↦ (R / 4) * (1 / ((k : ℝ) + 1))) atTop (𝓝 ((R / 4) * 0)) :=
-        tendsto_one_div_add_atTop_nhds_zero_nat.const_mul _
-      rw [mul_zero] at h1
-      refine h1.congr fun k ↦ ?_
-      change (R / 4) * (1 / ((k : ℝ) + 1)) = R / (4 * ((k : ℝ) + 1))
-      field_simp
-    have hA := hx (fun _ ↦ x) ε hεlim (Eventually.of_forall fun k ↦ by
-      rw [mem_closedBall, dist_self, one_mul]
-      exact (hεpos k).le)
-    have hxK : x ∈ K := ball_subset_closedBall (ball_subset_ball (by linarith) hxB)
-    have hvx : v x = u x := indicator_of_mem hxK u
-    have hbound : ∀ k, |(c₀⁻¹ • w₀) x - v x|
-        ≤ 2 ^ finrank ℝ E * ⨍ t in closedBall x (ε k), ‖v t - v x‖ := by
-      intro k
-      have hk := hindep hε₀ (hεpos k) le_rfl (hεle k) x hxB
-      have hck : 0 < ∫ t, radialKernel (E := E) (ε k) (hεpos k) t :=
-        integral_radialKernel_pos' (hεpos k)
-      have hhx : (c₀⁻¹ • w₀) x = (v ⋆[𝓛, volume] radialKernel (ε k) (hεpos k)) x
-          / ∫ t, radialKernel (E := E) (ε k) (hεpos k) t := by
-        rw [Pi.smul_apply, smul_eq_mul, eq_div_iff hck.ne', inv_mul_eq_div, div_mul_eq_mul_div,
-          div_eq_iff hc₀.ne']
-        exact hk
-      rw [hhx]
-      exact abs_convolution_radialKernel_div_sub_le hv (hεpos k) x
-    have hlim : Tendsto (fun k ↦ 2 ^ finrank ℝ E * ⨍ t in closedBall x (ε k), ‖v t - v x‖)
-        atTop (𝓝 0) := by
-      have := hA.const_mul (2 ^ finrank ℝ E : ℝ)
-      rwa [mul_zero] at this
-    have hle : |(c₀⁻¹ • w₀) x - v x| ≤ 0 := ge_of_tendsto' hlim hbound
-    rw [← hvx]
-    exact (sub_eq_zero.mp (abs_nonpos_iff.mp hle)).symm
+  -- Lebesgue differentiation
+  filter_upwards [IsUnifLocDoublingMeasure.ae_tendsto_average_norm_sub (volume : Measure E)
+    hv.locallyIntegrable 1] with x hx hxB
+  have hmem : ∀ᶠ ε in 𝓝[>] (0 : ℝ), x ∈ closedBall x (1 * ε) := by
+    filter_upwards [self_mem_nhdsWithin] with ε hε using by simpa using le_of_lt hε
+  have hlim := (hx (fun _ ↦ x) id tendsto_id hmem).const_mul (2 ^ finrank ℝ E : ℝ)
+  rw [mul_zero] at hlim
+  have hle : |((c _ hε₀)⁻¹ • w _ hε₀) x - v x| ≤ 0 := by
+    refine ge_of_tendsto hlim ?_
+    filter_upwards [Ioc_mem_nhdsGT hε₀] with ε hε
+    have h : ((c _ hε₀)⁻¹ • w _ hε₀) x = w ε hε.1 x / c ε hε.1 := by
+      rw [Pi.smul_apply, smul_eq_mul, inv_mul_eq_div, div_eq_div_iff (hc _) (hc _),
+        hmv hε₀ hε.1 le_rfl hε.2 hxB, hmv hε.1 hε₀ hε.2 le_rfl hxB,
+        ConvolutionSmoothFactor.convolution_comm (radialKernel (R / 4) hε₀)]
+    rw [h]
+    exact abs_convolution_radialKernel_div_sub_le hv hε.1 x
+  have hxR : x ∈ closedBall x₀ R :=
+    ball_subset_closedBall (ball_subset_ball (half_le_self hR.le) hxB)
+  rw [← indicator_of_mem hxR u]
+  exact (sub_eq_zero.mp (abs_nonpos_iff.mp hle)).symm
 
 /-! ### The canonical representative -/
 
@@ -459,48 +400,57 @@ theorem harmonicRep_congr_ae {Ω : Set E} (hΩ : IsOpen Ω) {u v : E → ℝ}
 
 /-! ### Weyl's lemma -/
 
+/-- If `u = h` a.e. on the open set `O` and `h` is continuous on `O`, then `harmonicRep u = h` on
+`O`. -/
+theorem harmonicRep_eqOn_of_continuousOn {O : Set E} (hO : IsOpen O) {u h : E → ℝ}
+    (hh : ContinuousOn h O) (hae : ∀ᵐ y, y ∈ O → u y = h y) : EqOn (harmonicRep u) h O := by
+  intro x hx
+  refine (harmonicRep_congr_ae hO hae hx).trans (Tendsto.limUnder_eq ?_)
+  refine nhds_basis_closedBall.tendsto_right_iff.2 fun ε hε ↦ ?_
+  obtain ⟨ρ, hρ, hρO⟩ := nhds_basis_closedBall.mem_iff.1 (inter_mem (hO.mem_nhds hx)
+    ((hh.continuousAt (hO.mem_nhds hx)).preimage_mem_nhds (closedBall_mem_nhds (h x) hε)))
+  filter_upwards [Ioc_mem_nhdsGT hρ] with r hr
+  have hB : ball x r ⊆ closedBall x ρ := (ball_subset_ball hr.2).trans ball_subset_closedBall
+  exact Convex.set_average_mem (convex_closedBall (h x) ε) isClosed_closedBall
+    (measure_ball_pos _ x hr.1).ne' measure_ball_lt_top.ne
+    ((ae_restrict_mem measurableSet_ball).mono fun y hy ↦ (hρO (hB hy)).2)
+    (((hh.mono fun y hy ↦ (hρO hy).1).integrableOn_compact (isCompact_closedBall x ρ)).mono_set hB)
+
+/-- **Gluing of local smooth representatives**: if near every point of the open set `Ω` the
+function `u` agrees a.e. with a `C^∞` function `h` satisfying `Δh = f`, then `harmonicRep u` is
+`C^∞` on `Ω`, satisfies `Δ(harmonicRep u) = f` there, and `u = harmonicRep u` a.e. on `Ω`. -/
+theorem contDiffOn_harmonicRep_of_locally {Ω : Set E} {u f : E → ℝ}
+    (hloc : ∀ x₀ ∈ Ω, ∃ r > 0, ∃ h : E → ℝ, ContDiffOn ℝ ∞ h (ball x₀ r) ∧
+      (∀ x ∈ ball x₀ r, Δ h x = f x) ∧ ∀ᵐ x, x ∈ ball x₀ r → u x = h x) :
+    ContDiffOn ℝ ∞ (harmonicRep u) Ω ∧ (∀ x ∈ Ω, Δ (harmonicRep u) x = f x) ∧
+      ∀ᵐ x, x ∈ Ω → u x = harmonicRep u x := by
+  refine ⟨fun x hx ↦ ?_, fun x hx ↦ ?_, ?_⟩
+  · obtain ⟨r, hr, h, hs, -, hae⟩ := hloc x hx
+    exact ((hs.congr (harmonicRep_eqOn_of_continuousOn isOpen_ball hs.continuousOn hae)).contDiffAt
+      (ball_mem_nhds x hr)).contDiffWithinAt
+  · obtain ⟨r, hr, h, hs, hΔ, hae⟩ := hloc x hx
+    rw [(laplacian_congr_nhds (eventuallyEq_of_mem (ball_mem_nhds x hr)
+      (harmonicRep_eqOn_of_continuousOn isOpen_ball hs.continuousOn hae))).self_of_nhds]
+    exact hΔ x (mem_ball_self hr)
+  · refine measure_null_of_locally_null _ fun x hx ↦ ?_
+    obtain ⟨r, hr, h, hs, -, hae⟩ := hloc x (not_imp.1 hx).1
+    refine ⟨{y | u y ≠ harmonicRep u y} ∩ ball x r, ?_, ?_⟩
+    · filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (ball_mem_nhds x hr)] with
+        y hy hyB using ⟨(not_imp.1 hy).2, hyB⟩
+    · refine measure_mono_null (t := {y | ¬(y ∈ ball x r → u y = h y)})
+        (fun y hy hy' ↦ hy.1 ?_) hae
+      rw [hy' hy.2, harmonicRep_eqOn_of_continuousOn isOpen_ball hs.continuousOn hae hy.2]
+
 /-- **Weyl's lemma**: if `u` is weakly harmonic on the open set `Ω`, its canonical representative
 `harmonicRep u` is `C^∞` and harmonic on `Ω`, and `u = harmonicRep u` a.e. on `Ω`. -/
 theorem IsWeaklyHarmonicOn.smooth_harmonic_harmonicRep_and_ae_eq {Ω : Opens E} {u : E → ℝ}
     (hweak : IsWeaklyHarmonicOn u Ω) :
     ContDiffOn ℝ ∞ (harmonicRep u) Ω ∧ (∀ x ∈ Ω, Δ (harmonicRep u) x = 0) ∧
       ∀ᵐ x, x ∈ Ω → u x = harmonicRep u x := by
-  have hloc : ∀ x₀ : E, ∃ r : ℝ, x₀ ∈ Ω → 0 < r ∧ ball x₀ r ⊆ Ω ∧
-      ∃ h : E → ℝ, ContDiff ℝ ∞ h ∧ (∀ x ∈ ball x₀ r, Δ h x = 0) ∧
-        (∀ᵐ x, x ∈ ball x₀ r → u x = h x) ∧ EqOn (harmonicRep u) h (ball x₀ r) := by
-    intro x₀
-    by_cases hx₀ : x₀ ∈ Ω
-    · obtain ⟨R, hR, hRΩ⟩ := Metric.isOpen_iff.mp Ω.isOpen x₀ hx₀
-      have hB : closedBall x₀ (R / 2) ⊆ Ω := (closedBall_subset_ball (by linarith)).trans hRΩ
-      obtain ⟨h, hhs, hharm, hae⟩ :=
-        exists_smooth_harmonic_rep_ball hweak (by positivity : (0 : ℝ) < R / 2) hB
-      refine ⟨R / 2 / 2, fun _ ↦ ⟨by positivity,
-        (ball_subset_ball (by linarith)).trans hRΩ, h, hhs, hharm, hae, ?_⟩⟩
-      exact harmonicRep_eqOn_of_ae_eq isOpen_ball
-        (hhs.contDiffOn.of_le (WithTop.coe_le_coe.mpr le_top)) hharm hae
-    · exact ⟨0, fun h ↦ absurd h hx₀⟩
-  choose r hr using hloc
-  refine ⟨?_, ?_, ?_⟩
-  · refine contDiffOn_of_locally_contDiffOn fun x₀ hx₀ ↦ ?_
-    obtain ⟨hr0, -, h, hhs, -, -, heq⟩ := hr x₀ hx₀
-    refine ⟨ball x₀ (r x₀), isOpen_ball, mem_ball_self hr0, ?_⟩
-    exact (hhs.contDiffOn.mono inter_subset_right).congr fun x hx ↦ heq hx.2
-  · intro x hx
-    obtain ⟨hr0, -, h, -, hharm, -, heq⟩ := hr x hx
-    rw [(laplacian_congr_nhds (eventuallyEq_of_mem (ball_mem_nhds x hr0) heq)).self_of_nhds]
-    exact hharm x (mem_ball_self hr0)
-  · obtain ⟨t, htΩ, htc, hcover⟩ := TopologicalSpace.countable_cover_nhdsWithin
-      (f := fun x ↦ ball x (r x)) (s := (Ω : Set E))
-      fun x hx ↦ mem_nhdsWithin_of_mem_nhds (ball_mem_nhds x (hr x hx).1)
-    have hall : ∀ᵐ x, ∀ i ∈ t, x ∈ ball i (r i) → u x = harmonicRep u x := by
-      rw [ae_ball_iff htc]
-      intro i hi
-      obtain ⟨-, -, h, -, -, hae, heq⟩ := hr i (htΩ hi)
-      filter_upwards [hae] with x hx hxB
-      rw [hx hxB, heq hxB]
-    filter_upwards [hall] with x hx hxΩ
-    obtain ⟨i, hi, hxi⟩ := mem_iUnion₂.mp (hcover hxΩ)
-    exact hx i hi hxi
+  refine contDiffOn_harmonicRep_of_locally (f := 0) fun x₀ hx₀ ↦ ?_
+  obtain ⟨R, hR, hRΩ⟩ := nhds_basis_closedBall.mem_iff.1 (Ω.isOpen.mem_nhds hx₀)
+  obtain ⟨h, hs, hΔ, hae⟩ := exists_smooth_harmonic_rep_ball hweak hR hRΩ
+  exact ⟨R / 2, half_pos hR, h, hs.contDiffOn, hΔ, hae⟩
 
 /-- **Weyl's lemma for continuous functions**: a continuous weakly harmonic function on the open
 set `Ω` is itself `C^∞` and harmonic on `Ω`. -/

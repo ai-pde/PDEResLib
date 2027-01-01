@@ -88,6 +88,80 @@ private theorem measure_closedBall_le_finiteCone (x d : E) {ρ θ : ℝ} (hρ : 
   congr 3
   field_simp
 
+omit [NormedSpace ℝ G] [CompleteSpace G] in
+/-- A cone of height `r ≥ ρ/2` and aperture `θ` is at least as large as a ball of radius `θρ/4`. -/
+theorem measure_ball_le_measure_finiteCone (z w : E) {ρ r θ : ℝ} (hρ : 0 < ρ) (hr : ρ / 2 ≤ r)
+    (hθ : 0 < θ) :
+    ENNReal.ofReal ((θ / 4 * ρ) ^ finrank ℝ E) * μ (ball 0 1) ≤ μ (finiteCone z w r θ) := by
+  refine le_trans ?_ (le_measure_finiteCone μ z w (by linarith) hθ)
+  have : θ / 4 * ρ ≤ r / 2 * θ := by nlinarith
+  gcongr
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [NormedSpace ℝ G]
+  [CompleteSpace G] in
+/-- Points of two cones of heights `≤ ρ` around unit axes, with vertices at distance `≤ ρ`, are at
+distance `≤ (3 + 2θ) ρ`. -/
+theorem norm_sub_le_of_mem_finiteCone_of_mem_finiteCone {x y d d' a b : E} {ρ ρ₁ ρ₂ θ : ℝ}
+    (hd : ‖d‖ = 1) (hd' : ‖d'‖ = 1) (hθ : 0 ≤ θ) (hρ₁ : ρ₁ ≤ ρ) (hρ₂ : ρ₂ ≤ ρ)
+    (hxy : ‖x - y‖ ≤ ρ) (ha : a ∈ finiteCone x d ρ₁ θ) (hb : b ∈ finiteCone y d' ρ₂ θ) :
+    ‖b - a‖ ≤ (3 + 2 * θ) * ρ := by
+  have hρ : 0 ≤ ρ := (norm_nonneg _).trans hxy
+  have h₁ := norm_sub_le_of_mem_insert_finiteCone hρ hθ
+    (mem_insert_of_mem _ (finiteCone_mono hρ₁ le_rfl ha))
+  have h₂ := norm_sub_le_of_mem_insert_finiteCone hρ hθ
+    (mem_insert_of_mem _ (finiteCone_mono hρ₂ le_rfl hb))
+  rw [hd] at h₁
+  rw [hd'] at h₂
+  have h₃ := norm_sub_le_norm_sub_add_norm_sub b y a
+  have h₄ := norm_sub_le_norm_sub_add_norm_sub y x a
+  rw [norm_sub_rev y x, norm_sub_rev x a] at h₄
+  linarith
+
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
+  [BorelSpace E] [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G] in
+/-- Taking `q`-th roots: `aᵠ ≤ K ρ^{τq - m} Sᵠ` gives `a ≤ K^{1/q} ρ^{τ - m/q} S`. -/
+theorem le_rpow_mul_ofReal_rpow_mul_of_rpow_le {a K S : ℝ≥0∞} {q ρ m : ℝ} (hq : 0 < q)
+    (hρ : 0 < ρ) (h : a ^ q ≤ K * ENNReal.ofReal (ρ ^ (τ * q - m)) * S ^ q) :
+    a ≤ K ^ (1 / q) * ENNReal.ofReal (ρ ^ (τ - m / q)) * S := by
+  refine (le_rpow_one_div_mul_of_rpow_le hq h).trans_eq ?_
+  rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
+    ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity), ← Real.rpow_mul hρ.le]
+  congr 3
+  field_simp
+
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
+  [BorelSpace E] [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G] in
+/-- If `c ρᴺ ≤ X`, then `X⁻¹ ≤ c⁻¹ ρ^{-N}` (`ρ > 0`). -/
+theorem inv_le_inv_mul_ofReal_rpow_neg {c X : ℝ≥0∞} {ρ : ℝ} (hρ : 0 < ρ) {N : ℕ}
+    (hX : c * ENNReal.ofReal (ρ ^ N) ≤ X) : X⁻¹ ≤ c⁻¹ * ENNReal.ofReal (ρ ^ (-(N : ℝ))) := by
+  refine (ENNReal.inv_le_inv.2 hX).trans_eq ?_
+  rw [ENNReal.mul_inv (.inr ENNReal.ofReal_ne_top)
+    (.inr (ENNReal.ofReal_pos.2 (by positivity)).ne'),
+    ← ENNReal.ofReal_inv_of_pos (by positivity), Real.rpow_neg hρ.le, Real.rpow_natCast]
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [NormedSpace ℝ E]
+  [NormedSpace ℝ G] [CompleteSpace G] in
+/-- **The Hölder bound from two averages**: if `g x`, `g y` are at distance `≤ C₂ r^α M` from `a`,
+`b` for `r = ‖x - y‖/2`, and `‖a - b‖ ≤ C₁ ‖x - y‖^α M`, `α > 0`, then
+`‖g x - g y‖ ≤ (2 C₂ + C₁) ‖x - y‖^α M`. -/
+theorem enorm_sub_le_of_edist_le {g : E → G} {x y : E} {a b : G} {C₁ C₂ M : ℝ≥0∞} {α : ℝ}
+    (hα : 0 < α) (ha : edist (g x) a ≤ C₂ * ENNReal.ofReal ((‖x - y‖ / 2) ^ α) * M)
+    (hb : edist (g y) b ≤ C₂ * ENNReal.ofReal ((‖x - y‖ / 2) ^ α) * M)
+    (hab : ‖a - b‖ₑ ≤ C₁ * ENNReal.ofReal (‖x - y‖ ^ α) * M) :
+    ‖g x - g y‖ₑ ≤ (2 * C₂ + C₁) * ‖x - y‖ₑ ^ α * M := by
+  have hhalf : ENNReal.ofReal ((‖x - y‖ / 2) ^ α) ≤ ENNReal.ofReal (‖x - y‖ ^ α) :=
+    ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (by positivity)
+      (half_le_self (norm_nonneg _)) hα.le)
+  rw [← eDist_eq_eNorm_sub] at hab ⊢
+  rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hα.le]
+  calc edist (g x) (g y) ≤ edist (g x) a + edist a b + edist b (g y) := edist_triangle4 _ _ _ _
+    _ ≤ C₂ * ENNReal.ofReal (‖x - y‖ ^ α) * M + C₁ * ENNReal.ofReal (‖x - y‖ ^ α) * M +
+        C₂ * ENNReal.ofReal (‖x - y‖ ^ α) * M := by
+      rw [edist_comm b]
+      gcongr
+      exacts [ha.trans (by gcongr), hb.trans (by gcongr)]
+    _ = _ := by ring
+
 /-! ### Averages over two sets -/
 
 /-- **Averages over two sets, translation form**: for `A, B` measurable with
@@ -119,8 +193,7 @@ theorem enorm_setAverage_sub_setAverage_rpow_le_of_translation {g : E → G}
   have hΨ : Measurable (Function.uncurry Ψ) := by
     have h1 : MeasurableSet {q : E × E | q.1 + q.2 ∈ B} := measurable_add hB
     refine Measurable.ite h1 ?_ measurable_const
-    exact (((hg.comp_measurable measurable_add).sub
-      (hg.comp_measurable measurable_fst)).eNorm).pow_const P
+    fun_prop
   have hsub : ∀ a, ∫⁻ b in B, Φ a b ∂μ = ∫⁻ k, Ψ a k ∂μ := fun a ↦ by
     rw [← lintegral_indicator hB]
     exact (lintegral_add_left_eq_self (μ := μ) (B.indicator (Φ a)) a).symm
@@ -178,10 +251,9 @@ theorem exists_enorm_setAverage_sub_setAverage_le_of_hasBallTranslationEstimate 
     ENNReal.ofReal (s ^ (τ * p.toReal))))) ^ (1 / p.toReal),
     ENNReal.rpow_ne_top_of_nonneg (by positivity) (by finiteness),
     fun U g M hg hT A B w ρ hρ hAm hBm hAU hBU hAt hBt hA hB hD hroom hw ↦ ?_⟩
-  have hρn : 0 < ρ ^ finrank ℝ E := by positivity
   rw [mul_pow, ENNReal.ofReal_mul (by positivity), mul_right_comm] at hA hB
   have hc0 : 0 < c * ENNReal.ofReal (ρ ^ finrank ℝ E) :=
-    ENNReal.mul_pos hc (ENNReal.ofReal_pos.2 hρn).ne'
+    ENNReal.mul_pos hc (ENNReal.ofReal_pos.2 (by positivity)).ne'
   -- a strongly measurable representative
   set g' := hg.aestronglyMeasurable.mk g
   have hgg' : g =ᵐ[μ.restrict U] g' := hg.aestronglyMeasurable.ae_eq_mk
@@ -197,29 +269,18 @@ theorem exists_enorm_setAverage_sub_setAverage_le_of_hasBallTranslationEstimate 
         (fun z hz ↦ hAU hz.1) (fun z hz ↦ hBU hz.2) (fun z hz ↦ hroom z hz.1) hw
         (hk.trans (by nlinarith))
   -- the constant
-  have hinv {X : ℝ≥0∞} (hX : c * ENNReal.ofReal (ρ ^ finrank ℝ E) ≤ X) :
-      X⁻¹ ≤ c⁻¹ * ENNReal.ofReal (ρ ^ (-n)) := by
-    refine (ENNReal.inv_le_inv.2 hX).trans_eq ?_
-    rw [ENNReal.mul_inv (.inl hc) (.inl hct), ← ENNReal.ofReal_inv_of_pos hρn,
-      Real.rpow_neg hρ.le, Real.rpow_natCast]
   have hreal : ρ ^ (τ * p.toReal - n) =
       ρ ^ (-n) * ρ ^ (-n) * ρ ^ finrank ℝ E * ρ ^ (τ * p.toReal) := by
     rw [← Real.rpow_natCast, ← Real.rpow_add hρ, ← Real.rpow_add hρ, ← Real.rpow_add hρ]
     ring_nf
-  refine (le_rpow_one_div_mul_of_rpow_le hq ((hmain.trans (mul_le_mul' (hinv hA)
-    (mul_le_mul' (hinv hB) le_rfl))).trans_eq (?_ : _ = c⁻¹ * (c⁻¹ * (ENNReal.ofReal
-      (D ^ finrank ℝ E) * β * ENNReal.ofReal (s ^ (τ * p.toReal)))) *
-      ENNReal.ofReal (ρ ^ (τ * p.toReal - n)) * M ^ p.toReal))).trans_eq ?_
-  · rw [Measure.addHaar_closedBall μ _ (by positivity), mul_pow, hreal,
-      Real.mul_rpow hs.le hρ.le]
-    have h1 : 0 ≤ ρ ^ (-n) := by positivity
-    rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
-      ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul h1]
-    ring
-  · rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
-      ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity), ← Real.rpow_mul hρ.le]
-    congr 3
-    field_simp
+  refine le_rpow_mul_ofReal_rpow_mul_of_rpow_le hq hρ ((hmain.trans (mul_le_mul'
+    (inv_le_inv_mul_ofReal_rpow_neg hρ hA) (mul_le_mul' (inv_le_inv_mul_ofReal_rpow_neg hρ hB)
+      le_rfl))).trans_eq ?_)
+  rw [Measure.addHaar_closedBall μ _ (by positivity), mul_pow, hreal, Real.mul_rpow hs.le hρ.le]
+  have h1 : 0 ≤ ρ ^ (-n) := by positivity
+  rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
+    ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul h1]
+  ring
 
 /-- **Averages over shrinking sets at almost every point**: for `g ∈ Lᵖ(U)`, `p ≥ 1`, almost every
 `x ∈ U` has the following property. If `K N ⊆ U` are measurable, contained in
@@ -308,27 +369,13 @@ theorem exists_enorm_setAverage_finiteCone_sub_le_of_hasBallTranslationEstimate 
   refine ⟨C, hC, fun U g M hg hT x y d d' ρ ρ₂ hd hd' hρ hρ₂ hρ₂' hxy hK₁ hK₂ ↦ ?_⟩
   set A := finiteCone x d (ρ / 2) θ
   set B := finiteCone y d' ρ₂ θ
-  have hvol (z w : E) {r : ℝ} (hr : ρ / 2 ≤ r) :
-      ENNReal.ofReal ((θ / 4 * ρ) ^ finrank ℝ E) * μ (ball 0 1) ≤ μ (finiteCone z w r θ) := by
-    refine le_trans ?_ (le_measure_finiteCone μ z w (by linarith) hθ)
-    have : θ / 4 * ρ ≤ r / 2 * θ := by nlinarith
-    gcongr
-  have hD : ∀ a ∈ A, ∀ b ∈ B, ‖b - a‖ ≤ (3 + 2 * θ) * ρ := fun a ha b hb ↦ by
-    have h₁ := norm_sub_le_of_mem_insert_finiteCone (by linarith) hθ.le (mem_insert_of_mem _ ha)
-    have h₂ := norm_sub_le_of_mem_insert_finiteCone (by linarith) hθ.le (mem_insert_of_mem _ hb)
-    rw [hd] at h₁
-    rw [hd'] at h₂
-    have h₃ : ‖y - x‖ ≤ ρ := by rwa [norm_sub_rev]
-    calc ‖b - a‖ ≤ ‖b - x‖ + ‖x - a‖ := norm_sub_le_norm_sub_add_norm_sub b x a
-      _ ≤ ‖b - y‖ + ‖y - x‖ + ‖a - x‖ := by
-          gcongr
-          · exact norm_sub_le_norm_sub_add_norm_sub b y x
-          · rw [norm_sub_rev]
-      _ ≤ (3 + 2 * θ) * ρ := by nlinarith
   refine h U g M hg hT A B ((2 * (ρ / 4)) • d) ρ hρ (isOpen_finiteCone _ _ _ _).measurableSet
     (isOpen_finiteCone _ _ _ _).measurableSet ((finiteCone_mono (by linarith) le_rfl).trans hK₁)
     hK₂ (measure_finiteCone_ne_top _ _ _ _) (measure_finiteCone_ne_top _ _ _ _)
-    (hvol _ _ le_rfl) (hvol _ _ hρ₂) hD (fun z hz b hb ↦ hK₁ ?_) ?_
+    (measure_ball_le_measure_finiteCone _ _ hρ le_rfl hθ)
+    (measure_ball_le_measure_finiteCone _ _ hρ hρ₂ hθ)
+    (fun a ha b hb ↦ norm_sub_le_of_mem_finiteCone_of_mem_finiteCone hd hd' hθ.le
+      (by linarith) hρ₂' hxy ha hb) (fun z hz b hb ↦ hK₁ ?_) ?_
   · have := add_mem_finiteCone_of_mem_insert_finiteCone (x := x) (ρ := ρ / 4) hθ (by positivity)
       (mem_insert_of_mem _ (by rwa [show 2 * (ρ / 4) = ρ / 2 by ring]))
       (by rwa [show ρ / 4 * θ / 2 = θ / 8 * ρ by ring])
@@ -385,11 +432,8 @@ theorem exists_null_enorm_sub_le_of_hasBallTranslationEstimate (hp : 1 ≤ p) (h
       HasBallTranslationEstimate μ U g p τ (8 * (3 + 2 * θ) / θ) M →
       ∃ N : Set E, μ N = 0 ∧ ∀ x ∈ A \ N, ∀ y ∈ A \ N, ‖x - y‖ ≤ h →
         ‖g x - g y‖ₑ ≤ C * ‖x - y‖ₑ ^ (τ - n / p.toReal) * M := by
-  have hq : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp).ne' hp'
-  set α := τ - n / p.toReal with hαdef
-  have hα : 0 < α := by
-    rw [hαdef, sub_pos, div_lt_iff₀ hq]
-    exact hτn
+  have hα : 0 < τ - n / p.toReal := by
+    rwa [sub_pos, div_lt_iff₀ (ENNReal.toReal_pos (zero_lt_one.trans_le hp).ne' hp')]
   obtain ⟨C₁, hC₁, hC₁b⟩ := exists_enorm_setAverage_finiteCone_sub_le_of_hasBallTranslationEstimate
     (μ := μ) (G := G) (τ := τ) hp hp' hθ
   obtain ⟨C₂, hC₂, hC₂b⟩ :=
@@ -402,35 +446,15 @@ theorem exists_null_enorm_sub_le_of_hasBallTranslationEstimate (hp : 1 ≤ p) (h
   have hPy := not_not.1 hy.2 (hAU hy.1)
   rcases eq_or_ne x y with rfl | hne
   · simp
-  set ρ := ‖x - y‖
-  have hρ : 0 < ρ := norm_pos_iff.2 (sub_ne_zero.2 hne)
+  have hρ : 0 < ‖x - y‖ := norm_pos_iff.2 (sub_ne_zero.2 hne)
   obtain ⟨dx, hdx, hKx⟩ := hc x hx.1
   obtain ⟨dy, hdy, hKy⟩ := hc y hy.1
-  have hKx' : finiteCone x dx ρ θ ⊆ U := (finiteCone_mono hxy le_rfl).trans hKx
-  have hKx'' : finiteCone x dx (ρ / 2) θ ⊆ U :=
-    (finiteCone_mono (by linarith) le_rfl).trans hKx'
-  have hKy' : finiteCone y dy (ρ / 2) θ ⊆ U :=
-    (finiteCone_mono (by linarith) le_rfl).trans hKy
-  have h₁ := hPx dx (ρ / 2) hdx (half_pos hρ) hKx''
-  have h₂ := hPy dy (ρ / 2) hdy (half_pos hρ) hKy'
-  have h₃ := hC₁b U g M hg hT x y dx dy ρ (ρ / 2) hdx hdy hρ le_rfl (by linarith) le_rfl hKx' hKy'
-  have hhalf : ENNReal.ofReal ((ρ / 2) ^ α) ≤ ENNReal.ofReal (ρ ^ α) :=
-    ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (by positivity) (by linarith) hα.le)
-  have hpow : ENNReal.ofReal (ρ ^ α) = ‖x - y‖ₑ ^ α := by
-    rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos hρ]
-  rw [← eDist_eq_eNorm_sub, ← hpow]
-  rw [← eDist_eq_eNorm_sub] at h₃
-  calc edist (g x) (g y) ≤ edist (g x) (⨍ z in finiteCone x dx (ρ / 2) θ, g z ∂μ) +
-        edist (⨍ z in finiteCone x dx (ρ / 2) θ, g z ∂μ)
-          (⨍ z in finiteCone y dy (ρ / 2) θ, g z ∂μ) +
-        edist (⨍ z in finiteCone y dy (ρ / 2) θ, g z ∂μ) (g y) := edist_triangle4 _ _ _ _
-    _ ≤ C₂ * ENNReal.ofReal (ρ ^ α) * M + C₁ * ENNReal.ofReal (ρ ^ α) * M +
-        C₂ * ENNReal.ofReal (ρ ^ α) * M := by
-        gcongr
-        · exact h₁.trans (by gcongr)
-        · rw [edist_comm]
-          exact h₂.trans (by gcongr)
-    _ = _ := by ring
+  have hKx' := (finiteCone_mono hxy le_rfl).trans hKx
+  have hKy' := (finiteCone_mono (half_le_self hρ.le) le_rfl).trans
+    ((finiteCone_mono hxy le_rfl).trans hKy)
+  exact enorm_sub_le_of_edist_le hα (hPx dx _ hdx (half_pos hρ)
+    ((finiteCone_mono (half_le_self hρ.le) le_rfl).trans hKx')) (hPy dy _ hdy (half_pos hρ) hKy')
+    (hC₁b U g M hg hT x y dx dy _ _ hdx hdy hρ le_rfl (half_le_self hρ.le) le_rfl hKx' hKy')
 
 end MorreyConeTranslation
 

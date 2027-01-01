@@ -256,8 +256,7 @@ lemma proj_eq_iff (x y : ι → ℝ) :
   · rintro ⟨m, rfl⟩
     funext i
     simp only [proj, Pi.add_apply]
-    rw [eq_comm, QuotientAddGroup.eq_iff_sub_mem, AddSubgroup.mem_zmultiples_iff]
-    exact ⟨m i, by simp⟩
+    simp
 
 omit [Fintype ι] in
 /-- `proj (0 : ι → ℝ)` vanishes. -/
@@ -415,10 +414,7 @@ lemma integrable_char_mul (hf : AEStronglyMeasurable f) (hC : ∀ x, ‖f x‖ �
 
 /-- `fun x : EuclideanSpace ℝ ι ↦ 𝐞 (-⟪x, latticePt k⟫)` is continuous. -/
 lemma continuous_char (k : ι → ℤ) :
-    Continuous fun x : EuclideanSpace ℝ ι ↦ 𝐞 (-⟪x, latticePt k⟫) := by
-  have h1 : Continuous fun x : EuclideanSpace ℝ ι ↦ ⟪x, latticePt k⟫ :=
-    Continuous.inner continuous_id continuous_const
-  exact Real.continuous_fourierChar.comp h1.neg
+    Continuous fun x : EuclideanSpace ℝ ι ↦ 𝐞 (-⟪x, latticePt k⟫) := by fun_prop
 
 /-- If `f` is continuous, then `fun x : EuclideanSpace ℝ ι ↦ 𝐞 (-⟪x, latticePt k⟫) • f (latticePt
 m + x)` is continuous. -/

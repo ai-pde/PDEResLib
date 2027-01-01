@@ -106,41 +106,6 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 private theorem abs_snd_le (v : WithLp 2 (E × ℝ)) : |(WithLp.ofLp v).2| ≤ ‖v‖ :=
   WithLp.norm_snd_le (α := E) (β := ℝ) v
 
-/-- The Fourier symbol `2πi⟪v_x, ξ⟫ ê − 2π‖ξ‖ v_z ê` of `∂_v Θ(·, z)`, `ê = e^{−2πz‖ξ‖} 𝓕Φ`, is
-integrable for `z > 0`. -/
-theorem integrable_dirDerivSymbol_dampedFourier (Φ : Lp ℂ 2 (volume : Measure E)) {z : ℝ}
-    (hz : 0 < z) (v : WithLp 2 (E × ℝ)) :
-    Integrable (fun ξ ↦ dirDerivSymbol ξ v (dampedFourier Φ z ξ)
-      (-(2 * Real.pi * ‖ξ‖ : ℝ) * dampedFourier Φ z ξ)) := by
-  have hi := (integrable_pow_mul_exp_mul_norm_fourier Φ (mul_pos Real.two_pi_pos hz) 1).const_mul
-    (4 * Real.pi * ‖v‖)
-  refine hi.mono' ?_ (ae_of_all _ fun ξ ↦ ?_)
-  · have hm : AEStronglyMeasurable ((𝓕 Φ : Lp ℂ 2 (volume : Measure E)) : E → ℂ) volume :=
-      (Lp.memLp _).aestronglyMeasurable
-    unfold dirDerivSymbol dampedFourier
-    fun_prop
-  · have he : ‖dampedFourier Φ z ξ‖ = Real.exp (-(2 * Real.pi * z * ‖ξ‖)) *
-        ‖(𝓕 Φ : Lp ℂ 2 (volume : Measure E)) ξ‖ := by
-      rw [dampedFourier, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
-    unfold dirDerivSymbol
-    refine (norm_add_le _ _).trans ?_
-    simp only [norm_mul, norm_neg, Complex.norm_real, Complex.norm_I, Complex.norm_ofNat,
-      Real.norm_eq_abs, abs_of_pos Real.pi_pos, he, pow_one, mul_one, abs_two, abs_norm]
-    have hEF : 0 ≤ Real.exp (-(2 * Real.pi * z * ‖ξ‖)) *
-        ‖(𝓕 Φ : Lp ℂ 2 (volume : Measure E)) ξ‖ := by positivity
-    have key : 2 * Real.pi * |⟪(WithLp.ofLp v).1, ξ⟫| +
-        |(WithLp.ofLp v).2| * (2 * Real.pi * ‖ξ‖) ≤ 4 * Real.pi * ‖v‖ * ‖ξ‖ := by
-      have hp := Real.two_pi_pos
-      have e1 := mul_le_mul_of_nonneg_left (abs_inner_fst_le v ξ) hp.le
-      have e2 := mul_le_mul_of_nonneg_right (abs_snd_le v) (mul_nonneg hp.le (norm_nonneg ξ))
-      linarith
-    calc _ = (2 * Real.pi * |⟪(WithLp.ofLp v).1, ξ⟫| +
-          |(WithLp.ofLp v).2| * (2 * Real.pi * ‖ξ‖)) * (Real.exp (-(2 * Real.pi * z * ‖ξ‖)) *
-            ‖(𝓕 Φ : Lp ℂ 2 (volume : Measure E)) ξ‖) := by ring
-      _ ≤ 4 * Real.pi * ‖v‖ * ‖ξ‖ * (Real.exp (-(2 * Real.pi * z * ‖ξ‖)) *
-            ‖(𝓕 Φ : Lp ℂ 2 (volume : Measure E)) ξ‖) := mul_le_mul_of_nonneg_right key hEF
-      _ = _ := by ring
-
 /-- `𝓕[P_z(· − x)](ξ) = e^{−2πi⟪x, ξ⟫} e^{−2πz‖ξ‖}` for `z > 0`. -/
 theorem fourier_halfSpacePoissonKernel_sub {z : ℝ} (hz : 0 < z) (x ξ : E) :
     𝓕 (fun y ↦ (halfSpacePoissonKernel E z (y - x) : ℂ)) ξ =
@@ -204,7 +169,6 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private theorem norm_cexp_symb (ξ : E) (p : WithLp 2 (E × ℝ)) :
     ‖cexp (symb ξ p)‖ = Real.exp (-(2 * Real.pi * ‖ξ‖ * (WithLp.ofLp p).2)) := by
   rw [Complex.norm_exp, symb_apply]
-  congr 1
   simp
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
@@ -219,6 +183,26 @@ private theorem norm_symb_le (ξ : E) : ‖symb ξ‖ ≤ 4 * Real.pi * ‖ξ‖
   have e1 := mul_le_mul_of_nonneg_left (abs_inner_fst_le v ξ) hp.le
   have e2 := mul_le_mul_of_nonneg_left (abs_snd_le v) (mul_nonneg hp.le (norm_nonneg ξ))
   nlinarith
+
+/-- The Fourier symbol `2πi⟪v_x, ξ⟫ ê − 2π‖ξ‖ v_z ê` of `∂_v Θ(·, z)`, `ê = e^{−2πz‖ξ‖} 𝓕Φ`, is
+integrable for `z > 0`. -/
+theorem integrable_dirDerivSymbol_dampedFourier (Φ : Lp ℂ 2 (volume : Measure E)) {z : ℝ}
+    (hz : 0 < z) (v : WithLp 2 (E × ℝ)) :
+    Integrable (fun ξ ↦ dirDerivSymbol ξ v (dampedFourier Φ z ξ)
+      (-(2 * Real.pi * ‖ξ‖ : ℝ) * dampedFourier Φ z ξ)) := by
+  simp_rw [← symb_mul]
+  refine ((integrable_pow_mul_exp_mul_norm_fourier Φ (mul_pos Real.two_pi_pos hz) 1).const_mul
+    (4 * Real.pi * ‖v‖)).mono' ?_ (ae_of_all _ fun ξ ↦ ?_)
+  · have hm : AEStronglyMeasurable ((𝓕 Φ : Lp ℂ 2 (volume : Measure E)) : E → ℂ) volume :=
+      (Lp.memLp _).aestronglyMeasurable
+    have := continuous_symb (E := E)
+    unfold dampedFourier
+    fun_prop
+  · rw [norm_mul, dampedFourier, norm_mul, Complex.norm_real,
+      Real.norm_of_nonneg (Real.exp_pos _).le]
+    calc _ ≤ 4 * Real.pi * ‖ξ‖ * ‖v‖ * _ := mul_le_mul_of_nonneg_right
+          ((symb ξ).le_of_opNorm_le (norm_symb_le ξ) v) (by positivity)
+      _ = _ := by ring
 
 /-! ### The Fourier representation -/
 
@@ -411,8 +395,7 @@ theorem lintegral_enorm_fderiv_poissonExtension_eq_lintegral_fourier
     setLIntegral_congr_fun measurableSet_Ioi hslice, lintegral_lintegral_swap]
   · refine lintegral_congr fun ξ ↦ ?_
     rw [lintegral_mul_const _ (by fun_prop), lintegral_Ioi_mul_exp_eq]
-  · exact (Measurable.aemeasurable (by fun_prop)).mul
-      ((Lp.memLp _).aestronglyMeasurable.aemeasurable.eNorm.pow_const 2).comp_snd
+  · fun_prop
 
 /-! ### `Ḣ^{1/2}`: energy identity and trace inequality -/
 
@@ -628,8 +611,7 @@ theorem integrable_dirichletFormIntegrand
   have hB₂ : MemLp (fun q : ℝ × E ↦ ‖partialFourier (vertDeriv φ) q.2 q.1‖) 2 μ := by
     rw [memLp_two_iff_lintegral_enorm_sq_lt_top hPd.norm.aestronglyMeasurable]
     refine lt_of_le_of_lt (lintegral_mono fun q ↦ ?_) hQ
-    rw [eNorm_norm]
-    exact le_add_self
+    simp
   refine (hA.norm.integrable_mul (hB₁.add hB₂)).mono' ?_ (ae_of_all _ fun q ↦ ?_)
   · have e : Function.uncurry (dirichletFormIntegrand Φ φ) = fun q ↦
         ((4 * Real.pi ^ 2 * ‖q.2‖ ^ 2 : ℝ) : ℂ) * dampedFourier Φ q.1 q.2 *
@@ -678,7 +660,6 @@ theorem integral_Ioi_dirichletFormIntegrand (Φ : Lp ℂ 2 (volume : Measure E))
     have h1 := continuous_partialFourier_right hφ.continuous hφc ξ
     have h2 := continuous_partialFourier_right (continuous_vertDeriv hφ)
       (hasCompactSupport_vertDeriv hφc) ξ
-    simp only [g', e]
     fun_prop
   have hg'0 : ∀ z, max R₁ R₂ ≤ |z| → g' z = 0 := fun z hz ↦ by
     simp only [g', h₁ ξ z ((le_max_left _ _).trans hz), h₂ ξ z ((le_max_right _ _).trans hz),

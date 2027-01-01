@@ -502,9 +502,7 @@ variable (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 include hs in
 /-- `s` is nonnegative. -/
-theorem nonneg_of_finrank_lt : 0 ≤ s := by
-  have : (0 : ℝ) ≤ Module.finrank ℝ E := Nat.cast_nonneg _
-  linarith
+theorem nonneg_of_finrank_lt : 0 ≤ s := by linarith
 
 /-- The product estimate for `s > d/2`:
 `‖B(u, v)‖_{H^s} ≤ 2^{s+1} ‖B‖ C_{E,s} ‖u‖_{H^s} ‖v‖_{H^s}`. -/

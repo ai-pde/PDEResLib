@@ -48,24 +48,21 @@ theorem tendsto_massAtInfinity (g : ℕ → E → ℝ≥0∞) (μ : Measure E) :
       (𝓝 (massAtInfinity g μ)) :=
   tendsto_atTop_iInf (antitone_limsup_lintegral_ball_compl g μ)
 
+/-- `liminf a + limsup b ≤ limsup (a + b)` in `[0, ∞]`. -/
+theorem liminf_add_limsup_le (a b : ℕ → ℝ≥0∞) :
+    liminf a atTop + limsup b atTop ≤ limsup (fun n ↦ a n + b n) atTop := by
+  rw [liminf_eq_iSup_iInf_of_nat, ENNReal.iSup_add]
+  refine iSup_le fun N ↦ ?_
+  rw [← limsup_const_add atTop b _ (by isBoundedDefault) (by isBoundedDefault)]
+  refine limsup_le_limsup ((eventually_ge_atTop N).mono fun n hn ↦ ?_)
+  exact add_le_add (iInf₂_le n hn) le_rfl
+
 /-- The upper limit of a sum, one of whose terms converges. -/
 theorem limsup_add_eq_of_tendsto {a b : ℕ → ℝ≥0∞} {L : ℝ≥0∞} (ha : Tendsto a atTop (𝓝 L)) :
     limsup (fun n ↦ a n + b n) atTop = L + limsup b atTop := by
   refine le_antisymm ?_ ?_
-  · have h := ENNReal.limsup_add_le (f := atTop) a b
-    rwa [ha.limsup_eq] at h
-  · rcases eq_or_ne L 0 with rfl | hL
-    · rw [zero_add]
-      exact limsup_le_limsup (.of_forall fun n ↦ le_add_self)
-    have hne : (𝓝[<] L).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, pos_iff_ne_zero.2 hL⟩
-    have h1 : Tendsto (fun t ↦ t + limsup b atTop) (𝓝[<] L) (𝓝 (L + limsup b atTop)) :=
-      (tendsto_id.mono_left nhdsWithin_le_nhds).add_const _
-    refine le_of_tendsto h1 ?_
-    filter_upwards [self_mem_nhdsWithin] with t ht
-    rw [← limsup_const_add atTop b t (by isBoundedDefault) (by isBoundedDefault)]
-    refine limsup_le_limsup ?_
-    filter_upwards [ha.eventually (lt_mem_nhds ht)] with n hn
-    gcongr
+  · exact ha.limsup_eq ▸ ENNReal.limsup_add_le (f := atTop) a b
+  · exact ha.liminf_eq ▸ liminf_add_limsup_le a b
 
 variable [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] {μ : Measure E}
 
@@ -75,77 +72,24 @@ theorem TendstoVague.limsup_lintegral_eq {g : ℕ → E → ℝ≥0∞} {m : Mea
     (h : TendstoVague g m μ) (hg : ∀ n, AEMeasurable (g n) μ) :
     limsup (fun n ↦ ∫⁻ x, g n x ∂μ) atTop = m univ + massAtInfinity g μ := by
   have hproper : ProperSpace E := FiniteDimensional.proper ℝ E
-  choose χ hχ hχc hχs hχ1 hχI using fun k : ℕ ↦ exists_smooth_cutoff
-    (isCompact_closedBall (0 : E) (k + 1)) (isOpen_ball : IsOpen (ball (0 : E) (k + 2)))
-    (closedBall_subset_ball (by linarith))
-  set T : ℕ → ℝ≥0∞ := fun k ↦ limsup (fun n ↦ ∫⁻ x in (ball 0 ((k : ℝ) + 1))ᶜ, g n x ∂μ) atTop
-  have hT : Tendsto T atTop (𝓝 (massAtInfinity g μ)) := tendsto_massAtInfinity g μ
-  -- the mass of `m` is the limit of the integrals of the cutoff functions
-  have ha : Tendsto (fun k ↦ ∫⁻ x, ENNReal.ofReal (χ k x) ∂m) atTop (𝓝 (m univ)) := by
-    have h1 : Tendsto (fun k : ℕ ↦ m (closedBall 0 ((k : ℝ) + 1))) atTop (𝓝 (m univ)) := by
-      have h2 := tendsto_measure_iUnion_atTop (μ := m)
-        (s := fun k : ℕ ↦ closedBall (0 : E) (k + 1))
-        (fun i j hij ↦ closedBall_subset_closedBall (by gcongr))
-      have h3 : ⋃ k : ℕ, closedBall (0 : E) (k + 1) = univ := by
-        rw [eq_univ_iff_forall]
-        intro x
-        obtain ⟨k, hk⟩ := exists_nat_gt ‖x‖
-        exact mem_iUnion.2 ⟨k, by rw [mem_closedBall_zero_iff]; linarith⟩
-      rwa [h3] at h2
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le h1 tendsto_const_nhds (fun k ↦ ?_) fun k ↦ ?_
-    · rw [← lintegral_indicator_one measurableSet_closedBall]
-      refine lintegral_mono fun x ↦ ?_
-      by_cases hx : x ∈ closedBall (0 : E) (k + 1)
-      · simp [hx, hχ1 k hx]
-      · simp [hx]
-    · refine (lintegral_mono fun x ↦ ENNReal.ofReal_le_one.2 (hχI k x).2).trans ?_
-      simp
-  -- splitting with the cutoff functions
-  have hsplit (k : ℕ) : limsup (fun n ↦ ∫⁻ x, g n x ∂μ) atTop =
-      ∫⁻ x, ENNReal.ofReal (χ k x) ∂m +
-        limsup (fun n ↦ ∫⁻ x, ENNReal.ofReal (1 - χ k x) * g n x ∂μ) atTop := by
-    rw [← limsup_add_eq_of_tendsto (h (χ k) (hχ k).continuous (hχc k) fun x ↦ (hχI k x).1)]
-    congr 1
-    ext n
-    have hm : AEMeasurable (fun x ↦ ENNReal.ofReal (χ k x) * g n x) μ :=
-      (hχ k).continuous.measurable.ennreal_ofReal.aemeasurable.mul (hg n)
-    rw [← lintegral_add_left' hm]
-    refine lintegral_congr fun x ↦ ?_
-    rw [← add_mul, ← ENNReal.ofReal_add (hχI k x).1 (sub_nonneg.2 (hχI k x).2), add_sub_cancel,
-      ENNReal.ofReal_one, one_mul]
-  have hup (k : ℕ) : limsup (fun n ↦ ∫⁻ x, ENNReal.ofReal (1 - χ k x) * g n x ∂μ) atTop ≤ T k := by
-    refine limsup_le_limsup (.of_forall fun n ↦ ?_)
-    rw [← lintegral_indicator measurableSet_ball.compl]
-    refine lintegral_mono fun x ↦ ?_
-    by_cases hx : x ∈ ball (0 : E) (k + 1)
-    · simp [hχ1 k (ball_subset_closedBall hx)]
-    · rw [indicator_of_mem (by exact hx)]
-      refine mul_le_of_le_one_left zero_le (ENNReal.ofReal_le_one.2 ?_)
-      linarith [(hχI k x).1]
-  have hlow (k : ℕ) : T (k + 1) ≤
-      limsup (fun n ↦ ∫⁻ x, ENNReal.ofReal (1 - χ k x) * g n x ∂μ) atTop := by
-    refine limsup_le_limsup (.of_forall fun n ↦ ?_)
-    rw [← lintegral_indicator measurableSet_ball.compl]
-    refine lintegral_mono fun x ↦ ?_
-    by_cases hx : x ∈ ball (0 : E) (((k + 1 : ℕ) : ℝ) + 1)
-    · simp only [mem_compl_iff, hx, not_true_eq_false, not_false_eq_true, indicator_of_notMem]
-      exact zero_le
-    · rw [indicator_of_mem (by exact hx)]
-      have h0 : χ k x = 0 := by
-        by_contra h0
-        have h1 := hχs k (subset_tsupport _ h0)
-        rw [mem_ball_zero_iff] at h1 hx
-        push_cast at hx
-        linarith
-      simp [h0]
-  refine le_antisymm (ge_of_tendsto' (ha.add hT) fun k ↦ ?_)
-    (le_of_tendsto' (ha.add (hT.comp (tendsto_add_atTop_nat 1))) fun k ↦ ?_)
-  · rw [hsplit k]
-    gcongr
-    exact hup k
-  · rw [hsplit k]
-    gcongr
-    exact hlow k
+  have _ := hg
+  have hT := tendsto_massAtInfinity g μ
+  have hs (k : ℕ) : limsup (fun n ↦ ∫⁻ x, g n x ∂μ) atTop =
+      limsup (fun n ↦ ∫⁻ x in ball 0 ((k : ℝ) + 1), g n x ∂μ +
+        ∫⁻ x in (ball 0 ((k : ℝ) + 1))ᶜ, g n x ∂μ) atTop := by
+    simp only [lintegral_add_compl _ measurableSet_ball]
+  refine le_antisymm (ge_of_tendsto' (hT.const_add _) fun k ↦ ?_) (le_of_tendsto' (Tendsto.add
+    (f := fun k : ℕ ↦ m (closedBall 0 k)) ?_ hT) fun k ↦ ?_)
+  · rw [hs k]
+    refine (ENNReal.limsup_add_le _ _).trans (add_le_add ((limsup_le_limsup (.of_forall fun n ↦
+      lintegral_mono_set ball_subset_closedBall)).trans ?_) le_rfl)
+    exact h.limsup_setLIntegral_le_of_subset (isCompact_closedBall _ _) isOpen_univ
+      (subset_univ _)
+  · rw [← iUnion_closedBall_nat (0 : E)]
+    exact tendsto_measure_iUnion_atTop fun i j hij ↦ closedBall_subset_closedBall (by gcongr)
+  · rw [hs k]
+    exact (add_le_add (h.le_liminf_setLIntegral_of_subset (isCompact_closedBall _ _) isOpen_ball
+      (closedBall_subset_ball (lt_add_one _))) le_rfl).trans (liminf_add_limsup_le _ _)
 
 variable [μ.IsAddHaarMeasure] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   [CompleteSpace F] {p q : ℝ≥0}
@@ -212,86 +156,59 @@ theorem massAtInfinity_rpow_le (hp : 1 ≤ p) (hq0 : 0 < q) (hn : 0 < finrank �
   have hDm (n : ℕ) := (hu n).memLp_weakFDeriv.aestronglyMeasurable
   have hu₀m := hu₀.memLp.aestronglyMeasurable
   obtain ⟨χ, hχ, hχc, hχI, hχ1, hχs, C, hC, hest⟩ := exists_seq_cutoff (μ := μ) hpq hn hq F
-  have hA := tendsto_limsup_eLpNorm_ball_compl hq0 hum
-  have hB := tendsto_limsup_eLpNorm_ball_compl hp0 hDm
-  have hC0 := ENNReal.Tendsto.const_mul (tendsto_eLpNorm_restrict_ball_compl hq0 hu₀.memLp)
-    (a := C) (.inr hC)
-  rw [mul_zero] at hC0
   -- the terms with the gradient of the cutoff functions
   have hterm (k : ℕ) : limsup (fun n ↦ eLpNorm (fun x ↦ (fderiv ℝ (χ k) x).smulRight (u n x)) p μ)
       atTop ≤ C * eLpNorm u₀ q (μ.restrict (ball 0 (k + 1))ᶜ) := by
-    obtain ⟨M, hM⟩ := ((hχ k).continuous_fderiv (by simp)).bounded_above_of_compact_support
-      ((hχc k).fderiv ℝ)
-    have h1 := ENNReal.Tendsto.const_mul (hloc _ (hχc k)) (a := ENNReal.ofReal M) (.inr (by simp))
-    have h2 := h1.add_const (C * eLpNorm u₀ q (μ.restrict (ball 0 (k + 1))ᶜ))
+    obtain ⟨M, hM, hMχ⟩ := exists_eLpNorm_fderiv_smulRight_le (F := F) (μ := μ) (hχ k) (hχc k) p
+    have h2 := (ENNReal.Tendsto.const_mul (hloc _ (hχc k)) (a := M) (.inr hM)).add_const
+      (C * eLpNorm u₀ q (μ.restrict (ball 0 (k + 1))ᶜ))
     rw [mul_zero, zero_add] at h2
-    rw [← h2.limsup_eq]
-    refine limsup_le_limsup (.of_forall fun n ↦ ?_)
-    have hsub : AEStronglyMeasurable (fun x ↦ u n x - u₀ x) μ := (hum n).sub hu₀m
+    refine (limsup_le_limsup (.of_forall fun n ↦ ?_)).trans h2.limsup_eq.le
     have e : (fun x ↦ (fderiv ℝ (χ k) x).smulRight (u n x)) =
         (fun x ↦ (fderiv ℝ (χ k) x).smulRight (u n x - u₀ x)) +
           fun x ↦ (fderiv ℝ (χ k) x).smulRight (u₀ x) := by
       ext x v
       simp [smul_sub]
     rw [e]
-    refine (eLpNorm_add_le (by exact_mod_cast hp)).trans (add_le_add ?_ (hest k u₀ hu₀m))
-    have hsm := aestronglyMeasurable_fderiv_smulRight (hχ k) hsub
-    have hsupp : Function.support (fun x ↦ (fderiv ℝ (χ k) x).smulRight (u n x - u₀ x)) ⊆
-        tsupport (χ k) := by
-      intro x hx
-      by_contra hcon
-      refine hx ?_
-      have : fderiv ℝ (χ k) x = 0 := by
-        by_contra h2
-        exact hcon (support_fderiv_subset ℝ h2)
-      simp [this]
-    rw [← eLpNorm_restrict_eq_of_support_subset hsm hsupp]
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hsm.restrict (.of_forall fun x ↦ ?_) p
-    rw [ContinuousLinearMap.norm_smulRight_apply]
-    gcongr
-    exact hM x
+    exact (eLpNorm_add_le (by exact_mod_cast hp)).trans
+      (add_le_add (hMχ _ ((hum n).sub hu₀m)) (hest k u₀ hu₀m))
   -- the estimate for fixed `k` and `n`
   have hkn (k n : ℕ) : eLpNorm (u n) q (μ.restrict (ball 0 (((2 * k + 1 : ℕ) : ℝ) + 1))ᶜ) ≤
       S * (eLpNorm (weakFDeriv μ ⊤ (u n)) p (μ.restrict (ball 0 ((k : ℝ) + 1))ᶜ) +
         eLpNorm (fun x ↦ (fderiv ℝ (χ k) x).smulRight (u n x)) p μ) := by
-    have hζ : AEStronglyMeasurable (fun x ↦ (1 - χ k x) • u n x) μ :=
-      (continuous_const.sub (hχ k).continuous).aestronglyMeasurable.smul (hum n)
-    have hζD : AEStronglyMeasurable (fun x ↦ (1 - χ k x) • weakFDeriv μ ⊤ (u n) x) μ :=
-      (continuous_const.sub (hχ k).continuous).aestronglyMeasurable.smul (hDm n)
-    refine le_trans ?_ (((hu n).eLpNorm_sub_smul_le hp hpq hn hq hS0 hS (hχ k) (hχc k)).trans ?_)
-    · refine le_trans (le_of_eq ?_) (eLpNorm_mono_measure _
-        (Measure.restrict_le_self (s := (ball 0 (((2 * k + 1 : ℕ) : ℝ) + 1))ᶜ)))
-      refine eLpNorm_congr_ae ((ae_restrict_iff' measurableSet_ball.compl).2 (.of_forall ?_))
-      intro x hx
-      have h0 : χ k x = 0 := by
-        by_contra h0
-        refine hx (ball_subset_ball ?_ (hχs k (subset_tsupport _ h0)))
-        push_cast
-        linarith
-      simp only [h0, sub_zero, one_smul]
+    have hζ : AEStronglyMeasurable (fun x ↦ 1 - χ k x) μ :=
+      (continuous_const.sub (hχ k).continuous).aestronglyMeasurable
+    have hb (r : ℝ) : MeasurableSet (ball (0 : E) r)ᶜ := measurableSet_ball.compl
+    rw [← eLpNorm_indicator_eq_eLpNorm_restrict (hb _).nullMeasurableSet,
+      ← eLpNorm_indicator_eq_eLpNorm_restrict (hb _).nullMeasurableSet]
+    refine le_trans (eLpNorm_mono ((hum n).indicator (hb _)) fun x ↦ ?_)
+      (((hu n).eLpNorm_sub_smul_le hp hpq hn hq hS0 hS (hχ k) (hχc k)).trans ?_)
+    · by_cases hx : x ∈ ball (0 : E) (((2 * k + 1 : ℕ) : ℝ) + 1)
+      · rw [indicator_of_notMem (by simpa using hx), norm_zero]
+        exact norm_nonneg _
+      · have h0 : χ k x = 0 := image_eq_zero_of_notMem_tsupport fun h ↦
+          hx (ball_subset_ball (by push_cast; linarith) (hχs k h))
+        simpa [h0] using norm_indicator_le_norm_self _ _
     · gcongr
-      have hsupp : Function.support (fun x ↦ (1 - χ k x) • weakFDeriv μ ⊤ (u n) x) ⊆
-          (ball 0 ((k : ℝ) + 1))ᶜ := fun x hx hxb ↦ hx (by simp [hχ1 k x hxb])
-      rw [← eLpNorm_restrict_eq_of_support_subset hζD hsupp]
-      refine eLpNorm_mono_ae hζD.restrict (.of_forall fun x ↦ ?_)
-      have h1 := hχI k x
-      rw [norm_smul, Real.norm_of_nonneg (sub_nonneg.2 h1.2)]
-      exact mul_le_of_le_one_left (norm_nonneg _) (by linarith [h1.1])
+      refine eLpNorm_mono (hζ.smul (hDm n)) fun x ↦ ?_
+      change ‖(1 - χ k x) • weakFDeriv μ ⊤ (u n) x‖ ≤ _
+      by_cases hx : x ∈ ball (0 : E) ((k : ℝ) + 1)
+      · simp [hχ1 k x hx]
+      · rw [indicator_of_mem (by exact hx), norm_smul,
+          Real.norm_of_nonneg (sub_nonneg.2 (hχI k x).2)]
+        exact mul_le_of_le_one_left (norm_nonneg _) (by linarith [(hχI k x).1])
   -- the limits
-  have hk (k : ℕ) : limsup (fun n ↦ eLpNorm (u n) q
-      (μ.restrict (ball 0 (((2 * k + 1 : ℕ) : ℝ) + 1))ᶜ)) atTop ≤
-      S * (limsup (fun n ↦ eLpNorm (weakFDeriv μ ⊤ (u n)) p (μ.restrict (ball 0 ((k : ℝ) + 1))ᶜ))
-        atTop + C * eLpNorm u₀ q (μ.restrict (ball 0 (k + 1))ᶜ)) := by
-    refine (limsup_le_limsup (.of_forall (hkn k))).trans ?_
-    rw [ENNReal.limsup_const_mul_of_ne_top hS0]
-    gcongr
-    refine (ENNReal.limsup_add_le _ _).trans ?_
-    gcongr
-    exact hterm k
-  have h2k : Tendsto (fun k : ℕ ↦ 2 * k + 1) atTop atTop :=
-    tendsto_atTop_mono (fun k ↦ (by omega : k ≤ 2 * k + 1)) tendsto_id
-  have hlim := ENNReal.Tendsto.const_mul (hB.add hC0) (a := S) (.inr hS0)
+  have hC0 := ENNReal.Tendsto.const_mul (tendsto_eLpNorm_restrict_ball_compl hq0 hu₀.memLp)
+    (a := C) (.inr hC)
+  rw [mul_zero] at hC0
+  have hlim := ENNReal.Tendsto.const_mul ((tendsto_limsup_eLpNorm_ball_compl hp0 hDm).add hC0)
+    (a := S) (.inr hS0)
   rw [add_zero] at hlim
-  exact le_of_tendsto_of_tendsto' (hA.comp h2k) hlim hk
+  refine le_of_tendsto_of_tendsto' ((tendsto_limsup_eLpNorm_ball_compl hq0 hum).comp
+    (tendsto_atTop_mono (fun k ↦ (by omega : k ≤ 2 * k + 1)) tendsto_id)) hlim fun k ↦ ?_
+  refine (limsup_le_limsup (.of_forall (hkn k))).trans ?_
+  rw [ENNReal.limsup_const_mul_of_ne_top hS0]
+  gcongr
+  exact (ENNReal.limsup_add_le _ _).trans (add_le_add le_rfl (hterm k))
 
 end PDEResLib

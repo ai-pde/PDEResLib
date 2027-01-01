@@ -116,8 +116,7 @@ theorem besovNorm_le_of_lt {s₁ s₂ : ℝ} (q : ℝ≥0∞) (u : 𝓢'(V, ℂ)
     have h := χ.besovSeq_le_besovNorm (s := s₂) (p := p) (q := ∞) ENNReal.top_ne_zero u j
     calc χ.besovSeq s₁ p u j = weight (-(s₂ - s₁)) j * χ.besovSeq s₂ p u j := by
           rw [besovSeq, besovSeq, ← mul_assoc, ← weight_add]
-          congr 2
-          ring
+          simp
       _ ≤ weight (-(s₂ - s₁)) j * M := mul_le_mul_right h _
       _ = M * weight (-(s₂ - s₁)) j := mul_comm _ _
   calc χ.besovNorm s₁ p q u ≤ eLpNorm (fun j ↦ M * weight (-(s₂ - s₁)) j) q Measure.count :=

@@ -29,8 +29,8 @@ estimate `|f ∗ g(x)| ≤ ‖f‖_1 ‖g‖_∞`.
 Besides the endpoint bounds, the module provides what is needed to read `f ∗ g` as a genuine
 convolution for `f ∈ L^p`, `g ∈ L^q`:
 
-* `ae_convolutionExistsAt_bilin` — the defining integral converges for a.e. `x`
-  (all exponents in `[1, ∞]`);
+* `ae_convolutionExistsAt_bilin` (in `YoungBilinear.lean`) — the defining integral converges for
+  a.e. `x` (all exponents in `[1, ∞]`);
 * `memLp_convolution_bilin` — `f ∗ g` lies in `L^r`;
 * `convolution_add_left_ae`, `smul_convolution` — `T_g` is linear on `L¹ + L^{q'}`
   (`ae_convolutionExistsAt_of_memLpSum`).
@@ -58,9 +58,7 @@ theorem convolution_add_left_ae {k k' : G → E₁} {f : G → E₂}
   filter_upwards [h, h'] with x hx hx'
   simp only [Pi.add_apply, convolution_def]
   rw [← integral_add hx hx']
-  congr 1
-  funext t
-  simp [map_add]
+  simp
 
 end Linearity
 
@@ -96,83 +94,16 @@ theorem convolutionExistsAt_bilin_of_conjugate {k : G → E} {f : G → F} {p r 
     (hf.comp_measurePreserving (Measure.measurePreserving_sub_left μ x)).norm
   exact memLp_one_iff_integrable.mp (MemLp.fun_mul (𝕜 := ℝ) hk.norm hfx)
 
-/-- For `k ∈ L^r`, `f ∈ L^p` with `p, r ∈ [1, ∞]`, `1/p + 1/r = 1 + 1/q`, the convolution integral
-`∫ L (k t) (f (x − t)) dt` converges for a.e. `x`. -/
-theorem ae_convolutionExistsAt_bilin {k : G → E} {f : G → F} {p r q : ℝ≥0∞} (hp : 1 ≤ p)
-    (hr : 1 ≤ r) (hpqr : p⁻¹ + r⁻¹ = 1 + q⁻¹) (hk : MemLp k r μ) (hf : MemLp f p μ) :
-    ∀ᵐ x ∂μ, ConvolutionExistsAt k f x L μ := by
-  have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp).ne'
-  have hr0 : r ≠ 0 := (lt_of_lt_of_le zero_lt_one hr).ne'
-  have hpinv : p⁻¹ ≤ 1 := ENNReal.inv_le_one.mpr hp
-  have hrinv : r⁻¹ ≤ 1 := ENNReal.inv_le_one.mpr hr
-  by_cases hqt : q = ∞
-  · -- conjugate exponents: the integral converges everywhere
-    subst hqt
-    rw [ENNReal.inv_top, add_zero] at hpqr
-    exact Eventually.of_forall (convolutionExistsAt_bilin_of_conjugate μ L hpqr hk hf)
-  -- `q < ∞` forces `p, r < ∞`
-  have hq0 : q ≠ 0 := by
-    intro h0
-    rw [h0, ENNReal.inv_zero, add_top] at hpqr
-    exact absurd hpqr (ne_of_lt (lt_of_le_of_lt (add_le_add hpinv hrinv) (by simp)))
-  have hpt : p ≠ ∞ := by
-    intro h; rw [h, ENNReal.inv_top, zero_add] at hpqr
-    have : 1 + q⁻¹ ≤ 1 := hpqr ▸ hrinv
-    have h1 : q⁻¹ = 0 := by
-      have := (ENNReal.add_le_add_iff_left one_ne_top).mp (this.trans (le_of_eq (add_zero _).symm))
-      exact le_antisymm this zero_le
-    exact hqt (ENNReal.inv_eq_zero.mp h1)
-  have hrt : r ≠ ∞ := by
-    intro h; rw [h, ENNReal.inv_top, add_zero] at hpqr
-    have : 1 + q⁻¹ ≤ 1 := hpqr ▸ hpinv
-    have h1 : q⁻¹ = 0 := by
-      have := (ENNReal.add_le_add_iff_left one_ne_top).mp (this.trans (le_of_eq (add_zero _).symm))
-      exact le_antisymm this zero_le
-    exact hqt (ENNReal.inv_eq_zero.mp h1)
-  have hpR : 1 ≤ p.toReal := by
-    rw [← ENNReal.toReal_one]; exact ENNReal.toReal_mono hpt hp
-  have hrR : 1 ≤ r.toReal := by
-    rw [← ENNReal.toReal_one]; exact ENNReal.toReal_mono hrt hr
-  have hqR0 : 0 < q.toReal := ENNReal.toReal_pos hq0 hqt
-  have hsum : (p⁻¹ + r⁻¹).toReal = 1 / p.toReal + 1 / r.toReal := by
-    rw [ENNReal.toReal_add (ENNReal.inv_ne_top.mpr hp0) (ENNReal.inv_ne_top.mpr hr0),
-      ENNReal.toReal_inv, ENNReal.toReal_inv, one_div, one_div]
-  have hrel : 1 / p.toReal + 1 / r.toReal = 1 + 1 / q.toReal := by
-    rw [← hsum, hpqr, ENNReal.toReal_add one_ne_top (ENNReal.inv_ne_top.mpr hq0),
-      ENNReal.toReal_one, ENNReal.toReal_inv, one_div]
-  have hkr : ∫⁻ t, ‖k t‖ₑ ^ r.toReal ∂μ ≠ ∞ := by
-    have := hk.eLpNorm_lt_top
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hr0 hrt hk.aestronglyMeasurable,
-      ENNReal.rpow_lt_top_iff_of_pos (by positivity)] at this
-    exact this.ne
-  have hfp : ∫⁻ t, ‖f t‖ₑ ^ p.toReal ∂μ ≠ ∞ := by
-    have := hf.eLpNorm_lt_top
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hf.aestronglyMeasurable,
-      ENNReal.rpow_lt_top_iff_of_pos (by positivity)] at this
-    exact this.ne
-  -- the real-valued statement for `‖k‖`, `‖f‖`
-  have hae := ae_convolutionExistsAt μ (k := fun t ↦ ‖k t‖) (f := fun t ↦ ‖f t‖)
-    hk.aestronglyMeasurable.norm
-    hf.aestronglyMeasurable.norm hpR hrR hqR0 hrel (by simpa using hkr) (by simpa using hfp)
-  filter_upwards [hae] with x hx
-  refine convolutionExistsAt_of_integrable_norm_mul μ L hk.aestronglyMeasurable
-    hf.aestronglyMeasurable ?_
-  simpa [ConvolutionExistsAt, smul_eq_mul] using hx
-
 /-- For `k ∈ L^r`, `f ∈ L^p` with `1/p + 1/r = 1 + 1/q`: `k ⋆[L] f ∈ L^q`. -/
 theorem memLp_convolution_bilin {k : G → E} {f : G → F} {p r q : ℝ≥0∞} (hp : 1 ≤ p) (hr : 1 ≤ r)
     (hpqr : p⁻¹ + r⁻¹ = 1 + q⁻¹) (hk : MemLp k r μ) (hf : MemLp f p μ) :
     MemLp (k ⋆[L, μ] f) q μ := by
-  have hlt := lt_of_le_of_lt (eLpNorm_convolution_le_bilin μ L hk.aestronglyMeasurable
-    hf.aestronglyMeasurable hp hr hpqr)
-      (ENNReal.mul_lt_top eNorm_lt_top (ENNReal.mul_lt_top hk.eLpNorm_lt_top hf.eLpNorm_lt_top))
-  rcases eq_or_ne q 0 with rfl | hq
-  · -- `q = 0` contradicts `1/p + 1/r ≤ 2`
-    have h2 : p⁻¹ + r⁻¹ ≤ 1 + 1 :=
-      add_le_add (ENNReal.inv_le_one.mpr hp) (ENNReal.inv_le_one.mpr hr)
-    rw [hpqr, ENNReal.inv_zero, add_top] at h2
-    exact absurd h2 (by simp)
-  · exact (memLp_iff_eLpNorm_of_ne_zero hq).2 hlt
+  have hq : q ≠ 0 := by
+    rintro rfl
+    simp [ENNReal.add_eq_top, (one_pos.trans_le hp).ne', (one_pos.trans_le hr).ne'] at hpqr
+  exact (memLp_iff_eLpNorm_of_ne_zero hq).2 ((eLpNorm_convolution_le_bilin μ L
+    hk.aestronglyMeasurable hf.aestronglyMeasurable hp hr hpqr).trans_lt
+      (ENNReal.mul_lt_top eNorm_lt_top (ENNReal.mul_lt_top hk.eLpNorm_lt_top hf.eLpNorm_lt_top)))
 
 /-! ### The endpoint `L¹ ∗ L^q → L^q` via Minkowski's integral inequality -/
 
@@ -217,11 +148,7 @@ section Complex
 
 omit [NormedSpace ℝ G] [BorelSpace G] [FiniteDimensional ℝ G] [μ.IsAddHaarMeasure] in
 /-- The multiplication pairing `mul ℝ ℂ` has norm `≤ 1`. -/
-theorem enorm_mul_real_complex_le_one : ‖ContinuousLinearMap.mul ℝ ℂ‖ₑ ≤ 1 := by
-  rw [← ofReal_norm]
-  calc ENNReal.ofReal ‖ContinuousLinearMap.mul ℝ ℂ‖ ≤ ENNReal.ofReal 1 :=
-        ENNReal.ofReal_le_ofReal (ContinuousLinearMap.opNorm_mul_le ℝ ℂ)
-    _ = 1 := ENNReal.ofReal_one
+theorem enorm_mul_real_complex_le_one : ‖ContinuousLinearMap.mul ℝ ℂ‖ₑ ≤ 1 := by simp
 
 omit [NormedSpace ℝ G] [BorelSpace G] [FiniteDimensional ℝ G] [μ.IsAddHaarMeasure] in
 /-- The `ℂ`-bilinear and `ℝ`-bilinear multiplication pairings have the same convolution
@@ -255,22 +182,18 @@ theorem eLpNorm_convolution_mulC_le_one_left [SigmaFinite μ] [μ.IsAddLeftInvar
     {f g : G → ℂ} (hf : AEStronglyMeasurable f μ)
     (hg : AEStronglyMeasurable g μ) {q : ℝ≥0∞} (hq : 1 ≤ q) :
     eLpNorm (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) q μ ≤ eLpNorm g q μ * eLpNorm f 1 μ := by
-  rw [convolution_mulC_eq]
-  refine (eLpNorm_convolution_le_bilin_one_left μ _ hf hg hq).trans ?_
-  calc ‖ContinuousLinearMap.mul ℝ ℂ‖ₑ * (eLpNorm f 1 μ * eLpNorm g q μ)
-      ≤ 1 * (eLpNorm f 1 μ * eLpNorm g q μ) := by gcongr; exact enorm_mul_real_complex_le_one
-    _ = eLpNorm g q μ * eLpNorm f 1 μ := by rw [one_mul, mul_comm]
+  rw [convolution_mulC_eq, mul_comm]
+  simpa only [ContinuousLinearMap.opENorm_mul, one_mul] using
+    eLpNorm_convolution_le_bilin_one_left μ (ContinuousLinearMap.mul ℝ ℂ) hf hg hq
 
 /-- **Hölder endpoint** for `T_g`: for `1/q + 1/q' = 1`, `‖f ∗ g‖_{L^∞} ≤ ‖g‖_{L^q} ‖f‖_{L^{q'}}`,
 i.e. `T_g : L^{q'} → L^∞` has norm at most `‖g‖_q`. -/
 theorem eLpNorm_convolution_mulC_le_top_of_conjugate {f g : G → ℂ} (hf : AEStronglyMeasurable f μ)
     (hg : AEStronglyMeasurable g μ) {q q' : ℝ≥0∞} (hqq' : q⁻¹ + q'⁻¹ = 1) :
     eLpNorm (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) ∞ μ ≤ eLpNorm g q μ * eLpNorm f q' μ := by
-  rw [convolution_mulC_eq]
-  refine (eLpNorm_convolution_le_bilin_top_of_conjugate μ _ hf hg hqq').trans ?_
-  calc ‖ContinuousLinearMap.mul ℝ ℂ‖ₑ * (eLpNorm f q' μ * eLpNorm g q μ)
-      ≤ 1 * (eLpNorm f q' μ * eLpNorm g q μ) := by gcongr; exact enorm_mul_real_complex_le_one
-    _ = eLpNorm g q μ * eLpNorm f q' μ := by rw [one_mul, mul_comm]
+  rw [convolution_mulC_eq, mul_comm]
+  simpa only [ContinuousLinearMap.opENorm_mul, one_mul] using
+    eLpNorm_convolution_le_bilin_top_of_conjugate μ (ContinuousLinearMap.mul ℝ ℂ) hf hg hqq'
 
 /-- **The direct estimate for `q = ∞`**: `‖f ∗ g‖_{L^∞} ≤ ‖f‖_{L¹} ‖g‖_{L^∞}`
 (`|f ∗ g(x)| ≤ ∫ |f(y)| |g(x − y)| dy ≤ ‖f‖_1 ‖g‖_∞`). -/
@@ -278,10 +201,8 @@ theorem eLpNorm_convolution_mulC_le_one_top {f g : G → ℂ} (hf : AEStronglyMe
     (hg : AEStronglyMeasurable g μ) :
     eLpNorm (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) ∞ μ ≤ eLpNorm f 1 μ * eLpNorm g ∞ μ := by
   rw [convolution_mulC_eq]
-  refine (eLpNorm_convolution_le_bilin_top_right μ _ hf hg).trans ?_
-  calc ‖ContinuousLinearMap.mul ℝ ℂ‖ₑ * (eLpNorm f 1 μ * eLpNorm g ∞ μ)
-      ≤ 1 * (eLpNorm f 1 μ * eLpNorm g ∞ μ) := by gcongr; exact enorm_mul_real_complex_le_one
-    _ = eLpNorm f 1 μ * eLpNorm g ∞ μ := one_mul _
+  simpa only [ContinuousLinearMap.opENorm_mul, one_mul] using
+    eLpNorm_convolution_le_bilin_top_right μ (ContinuousLinearMap.mul ℝ ℂ) hf hg
 
 /-- For `f ∈ L¹ + L^{q'}` and `g ∈ L^q` (`1/q + 1/q' = 1`), the convolution integral converges
 a.e.; hence `T_g` is defined on `L¹ + L^{q'}`. -/
@@ -307,53 +228,35 @@ theorem interpolation_exponents {p q r q' : ℝ≥0∞} (hp : 1 ≤ p) (hq : 1 �
     ∃ θ : ℝ, 0 ≤ θ ∧ θ ≤ 1 ∧
       p⁻¹ = ENNReal.ofReal (1 - θ) * (1 : ℝ≥0∞)⁻¹ + ENNReal.ofReal θ * q'⁻¹ ∧
       r⁻¹ = ENNReal.ofReal (1 - θ) * q⁻¹ + ENNReal.ofReal θ * (∞ : ℝ≥0∞)⁻¹ := by
-  have hq0 : q ≠ 0 := (lt_of_lt_of_le zero_lt_one hq).ne'
-  have hqinv_top : q⁻¹ ≠ ∞ := ENNReal.inv_ne_top.mpr hq0
-  have hqinv_pos : 0 < q⁻¹ := ENNReal.inv_pos.mpr hq_top
-  have hqinv_le : q⁻¹ ≤ 1 := ENNReal.inv_le_one.mpr hq
-  set a := q⁻¹.toReal with ha
-  have ha_pos : 0 < a := ENNReal.toReal_pos hqinv_pos.ne' hqinv_top
-  -- `1/r ≤ 1/q`
-  have hrq : r⁻¹ ≤ q⁻¹ := by
-    have h1 : r⁻¹ + 1 ≤ q⁻¹ + 1 := by
-      rw [← hpqr, add_comm]; exact add_le_add_right (ENNReal.inv_le_one.mpr hp) _
-    exact (ENNReal.add_le_add_iff_right one_ne_top).mp h1
-  have hrinv_top : r⁻¹ ≠ ∞ := ne_top_of_le_ne_top hqinv_top hrq
-  set b := r⁻¹.toReal with hb
-  have hb_nonneg : 0 ≤ b := ENNReal.toReal_nonneg
-  have hba : b ≤ a := ENNReal.toReal_mono hqinv_top hrq
-  have hpinv_top : p⁻¹ ≠ ∞ := ENNReal.inv_ne_top.mpr (lt_of_lt_of_le zero_lt_one hp).ne'
-  set c := p⁻¹.toReal with hc
-  have hcab : c + a = b + 1 := by
-    have := congrArg ENNReal.toReal hpqr
-    rwa [ENNReal.toReal_add hpinv_top hqinv_top, ENNReal.toReal_add hrinv_top one_ne_top,
-      ENNReal.toReal_one] at this
-  have hq'inv : q'⁻¹ = 1 - q⁻¹ := by
-    rw [← hqq']; exact (ENNReal.add_sub_cancel_left hqinv_top).symm
-  have hq'inv_top : q'⁻¹ ≠ ∞ := by
-    rw [hq'inv]; exact ne_top_of_le_ne_top one_ne_top tsub_le_self
-  have hd : q'⁻¹.toReal = 1 - a := by
-    rw [hq'inv, ENNReal.toReal_sub_of_le hqinv_le one_ne_top, ENNReal.toReal_one]
-  have hba1 : b / a ≤ 1 := (div_le_one ha_pos).mpr hba
-  have hba0 : 0 ≤ b / a := div_nonneg hb_nonneg ha_pos.le
-  refine ⟨1 - b / a, by linarith, by linarith, ?_, ?_⟩
-  · have h1 : ENNReal.ofReal (1 - (1 - b / a)) * (1 : ℝ≥0∞)⁻¹ ≠ ∞ :=
-      ENNReal.mul_ne_top ENNReal.ofReal_ne_top (by simp)
-    have h2 : ENNReal.ofReal (1 - b / a) * q'⁻¹ ≠ ∞ :=
-      ENNReal.mul_ne_top ENNReal.ofReal_ne_top hq'inv_top
-    rw [← ENNReal.toReal_eq_toReal_iff' hpinv_top (ENNReal.add_ne_top.mpr ⟨h1, h2⟩),
-      ENNReal.toReal_add h1 h2, ENNReal.toReal_mul, ENNReal.toReal_mul,
-      ENNReal.toReal_ofReal (by linarith), ENNReal.toReal_ofReal (by linarith), inv_one,
-      ENNReal.toReal_one, hd]
-    have key : (1 - (1 - b / a)) * 1 + (1 - b / a) * (1 - a) = 1 - a + b := by
-      field_simp
-      ring
-    rw [key]; linarith
-  · rw [ENNReal.inv_top, mul_zero, add_zero,
-      ← ENNReal.toReal_eq_toReal_iff' hrinv_top
-        (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hqinv_top),
-      ENNReal.toReal_mul, ENNReal.toReal_ofReal (by linarith)]
-    rw [_root_.sub_sub_cancel, div_mul_cancel₀ b ha_pos.ne']
+  have hp1 := ENNReal.inv_le_one.2 hp
+  have hq1 := ENNReal.inv_le_one.2 hq
+  have hq0 := ENNReal.inv_ne_zero.2 hq_top
+  have hq'1 : q'⁻¹ ≤ 1 := hqq' ▸ le_add_self
+  have hr1 : r⁻¹ ≠ ∞ := fun h ↦ by
+    simpa [h] using hpqr.symm.trans_le (add_le_add hp1 hq1)
+  simp only [ENNReal.inv_top, mul_zero, add_zero, inv_one, mul_one]
+  generalize p⁻¹ = x, q⁻¹ = a, q'⁻¹ = a', r⁻¹ = b at *
+  lift x to NNReal using ne_top_of_le_ne_top one_ne_top hp1
+  lift a to NNReal using ne_top_of_le_ne_top one_ne_top hq1
+  lift a' to NNReal using ne_top_of_le_ne_top one_ne_top hq'1
+  lift b to NNReal using hr1
+  norm_cast at *
+  -- `1 - ϑ = c = b / a` and `ϑ = d`
+  obtain ⟨c, rfl⟩ : ∃ c, c * a = b := ⟨b / a, div_mul_cancel₀ _ hq0⟩
+  have hc : c ≤ 1 := le_of_mul_le_mul_right ((add_le_add_iff_right 1).1
+    (by rw [← hpqr, one_mul, add_comm a]; gcongr)) (pos_of_ne_zero hq0)
+  obtain ⟨d, hd⟩ := exists_add_of_le hc
+  have hd' : (1 : ℝ) = c + d := mod_cast hd
+  have h1 : (x + a : ℝ) = c * a + 1 := mod_cast hpqr
+  have h2 : (a + a' : ℝ) = 1 := mod_cast hqq'
+  refine ⟨d, d.2, by linarith [c.coe_nonneg], ?_, ?_⟩ <;>
+    rw [show 1 - (d : ℝ) = c by linarith, ENNReal.ofReal_coe_nnreal]
+  · rw [ENNReal.ofReal_coe_nnreal]
+    norm_cast
+    rw [← NNReal.coe_inj]
+    push_cast
+    linear_combination h1 - d * h2 - (a - 1) * hd'
+  · norm_cast
 
 /-- **Young's inequality via Riesz–Thorin** (the classical interpolation proof). Fix `g ∈ L^q`,
 `1 ≤ q ≤ ∞`, and let `1/q + 1/q' = 1`. The operator `T_g f = f ∗ g` satisfies
@@ -369,50 +272,30 @@ theorem eLpNorm_convolution_le_of_rieszThorin {g : G → ℂ} {q : ℝ≥0∞} (
     {p r : ℝ≥0∞} (hp : 1 ≤ p) (hr : 1 ≤ r) (hpqr : p⁻¹ + q⁻¹ = r⁻¹ + 1) {f : G → ℂ}
     (hf : MemLp f p μ) :
     eLpNorm (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) r μ ≤ eLpNorm f p μ * eLpNorm g q μ := by
+  have hfm := hf.aestronglyMeasurable
+  have hgm := hg.aestronglyMeasurable
   by_cases hqt : q = ∞
   · -- `q = ∞` forces `p = 1`, `r = ∞`: the direct estimate `|f ∗ g(x)| ≤ ‖f‖_1 ‖g‖_∞`
     subst hqt
     rw [ENNReal.inv_top, add_zero] at hpqr
-    have hpinv : p⁻¹ ≤ 1 := ENNReal.inv_le_one.mpr hp
-    have hr0 : r⁻¹ = 0 := by
-      have : r⁻¹ + 1 ≤ 0 + 1 := by rw [zero_add, ← hpqr]; exact hpinv
-      exact le_antisymm ((ENNReal.add_le_add_iff_right one_ne_top).mp this) zero_le
-    have hr_top : r = ∞ := ENNReal.inv_eq_zero.mp hr0
-    have hp1 : p = 1 := by
-      rw [hr0, zero_add] at hpqr
-      exact ENNReal.inv_eq_one.mp hpqr
-    subst hr_top; subst hp1
-    exact eLpNorm_convolution_mulC_le_one_top μ hf.aestronglyMeasurable hg.aestronglyMeasurable
+    have hr0 : r⁻¹ = 0 := nonpos_iff_eq_zero.1 ((ENNReal.add_le_add_iff_right one_ne_top).1
+      (by rw [← hpqr, zero_add]; exact ENNReal.inv_le_one.2 hp))
+    obtain rfl : r = ∞ := ENNReal.inv_eq_zero.1 hr0
+    obtain rfl : p = 1 := ENNReal.inv_eq_one.1 (by rw [hpqr, hr0, zero_add])
+    exact eLpNorm_convolution_mulC_le_one_top μ hfm hgm
   -- `q < ∞`: interpolate the endpoints `(1, q)` and `(q', ∞)` with `(1 − ϑ)/q = 1/r`
-  have hq' : 1 ≤ q' := ENNReal.inv_le_one.mp (hqq' ▸ le_add_self)
   obtain ⟨θ, hθ0, hθ1, hpθ, hrθ⟩ := interpolation_exponents hp hq hqt hpqr hqq'
-  have hmeas : ∀ f : G → ℂ, Interpolation.MemLpSum f 1 q' μ →
-      AEStronglyMeasurable (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) μ := fun f hf ↦ by
-    rw [convolution_mulC_eq]
-    exact hf.aestronglyMeasurable.convolution _ hg.aestronglyMeasurable
-  have hadd : ∀ f f' : G → ℂ, Interpolation.MemLpSum f 1 q' μ → Interpolation.MemLpSum f' 1 q' μ →
-      (f + f') ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g =ᵐ[μ]
-        f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g + f' ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g :=
-    fun f f' hf hf' ↦ convolution_add_left_ae _
+  have h := hRT le_rfl hq (ENNReal.inv_le_one.1 (hqq' ▸ le_add_self)) le_top
+    (fun f hf ↦ hf.aestronglyMeasurable.convolution (.mul ℝ ℂ) hgm)
+    (fun f f' hf hf' ↦ convolution_add_left_ae _
       (ae_convolutionExistsAt_of_memLpSum μ hq hqq' hf hg)
-      (ae_convolutionExistsAt_of_memLpSum μ hq hqq' hf' hg)
-  have hsmul : ∀ (c : ℂ) (f : G → ℂ), Interpolation.MemLpSum f 1 q' μ →
-      (c • f) ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g =ᵐ[μ]
-        c • (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) :=
-    fun c f _ ↦ Filter.EventuallyEq.of_eq smul_convolution
-  have hb₀ : ∀ f : G → ℂ, MemLp f 1 μ →
-      eLpNorm (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) q μ ≤ eLpNorm g q μ * eLpNorm f 1 μ :=
-    fun f hf ↦ eLpNorm_convolution_mulC_le_one_left μ hf.aestronglyMeasurable
-      hg.aestronglyMeasurable hq
-  have hb₁ : ∀ f : G → ℂ, MemLp f q' μ →
-      eLpNorm (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) ∞ μ ≤ eLpNorm g q μ * eLpNorm f q' μ :=
-    fun f hf ↦ eLpNorm_convolution_mulC_le_top_of_conjugate μ hf.aestronglyMeasurable
-      hg.aestronglyMeasurable hqq'
-  have hbound := hRT le_rfl hq hq' le_top hmeas hadd hsmul hb₀ hb₁ θ hθ0 hθ1 p r hpθ hrθ f hf
-  have hC : eLpNorm g q μ ^ (1 - θ) * eLpNorm g q μ ^ θ = eLpNorm g q μ := by
-    rw [← ENNReal.rpow_add_of_nonneg _ _ (by linarith) hθ0, sub_add_cancel, ENNReal.rpow_one]
-  rw [hC, mul_comm] at hbound
-  exact hbound
+      (ae_convolutionExistsAt_of_memLpSum μ hq hqq' hf' hg))
+    (fun c f _ ↦ .of_eq smul_convolution)
+    (fun f hf ↦ eLpNorm_convolution_mulC_le_one_left μ hf.aestronglyMeasurable hgm hq)
+    (fun f hf ↦ eLpNorm_convolution_mulC_le_top_of_conjugate μ hf.aestronglyMeasurable hgm hqq')
+    θ hθ0 hθ1 p r hpθ hrθ f hf
+  rwa [← ENNReal.rpow_add_of_nonneg _ _ (sub_nonneg.2 hθ1) hθ0, sub_add_cancel, ENNReal.rpow_one,
+    mul_comm] at h
 
 end Complex
 

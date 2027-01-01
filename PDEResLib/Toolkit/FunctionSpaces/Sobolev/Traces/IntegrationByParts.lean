@@ -90,6 +90,20 @@ theorem memLp_bilin_of_bound_right {A' W' : Type*} [NormedAddCommGroup A'] [Norm
     (hM : ∀ᵐ x ∂ν, ‖a x‖ ≤ M) : MemLp (fun x ↦ L (f x) (a x)) p ν :=
   L.memLp_of_bilin p hf (memLp_top_of_bound ha M hM)
 
+omit [HolderConjugate p q] in
+/-- For `L ∈ Lᵖ(X; G →L[ℝ] W)` and an essentially bounded `V : X → A`, the kernel
+`x ↦ (T ↦ L x (T (V x)))` is in `Lᵖ(X; (A →L[ℝ] G) →L[ℝ] W)`. -/
+private theorem MeasureTheory.MemLp.comp_apply {G : Type*} [NormedAddCommGroup G]
+    [NormedSpace ℝ G] {L : X → G →L[ℝ] W} {V : X → A} (hL : MemLp L p ν) (hV : MemLp V ⊤ ν) :
+    MemLp (fun x ↦ (L x).comp (ContinuousLinearMap.apply ℝ G (V x))) p ν :=
+  hL.of_bilin (fun (S : G →L[ℝ] W) (a : A) ↦ S.comp (ContinuousLinearMap.apply ℝ G a)) 1 hV
+    (by fun_prop) (ae_of_all _ fun x ↦ by
+      rw [one_mul]
+      refine ContinuousLinearMap.opNNNorm_le_bound _ _ fun T ↦ ?_
+      calc ‖L x (T (V x))‖₊ ≤ ‖L x‖₊ * (‖T‖₊ * ‖V x‖₊) :=
+            (L x).le_opNorm_of_le (T.le_opNorm _)
+        _ = ‖L x‖₊ * ‖V x‖₊ * ‖T‖₊ := by ring)
+
 variable [CompleteSpace W]
 
 /-- **Continuity of the pairing with an `L^q` kernel**: for `K ∈ L^q(X; A →L[ℝ] W)` and `p`, `q`
@@ -101,6 +115,15 @@ theorem continuous_integral_apply_of_memLp [Fact (1 ≤ p)] {K : X → A →L[�
     (hK.toLp K)).continuous.congr fun f ↦ ?_
   rw [ContinuousLinearMap.flip_apply, ContinuousLinearMap.lpPairing_eq_integral]
   exact integral_congr_ae (hK.coeFn_toLp.mono fun x hx ↦ by simp [hx])
+
+/-- **Continuity of the pairing with a scalar `L^q` function**: for `a ∈ L^q(X)` and `p`, `q`
+Hölder conjugate, `f ↦ ∫ a • f` is continuous on `Lᵖ(X; W)`. -/
+theorem continuous_integral_smul_of_memLp [Fact (1 ≤ p)] {a : X → ℝ} (ha : MemLp a q ν) :
+    Continuous fun f : Lp W p ν ↦ ∫ x, a x • f x ∂ν := by
+  have hK : MemLp (fun x ↦ a x • ContinuousLinearMap.id ℝ W) q ν :=
+    ha.of_le_mul (c := ‖ContinuousLinearMap.id ℝ W‖) (ha.aestronglyMeasurable.smul_const _)
+      (ae_of_all _ fun x ↦ by rw [norm_smul, mul_comm])
+  exact continuous_integral_apply_of_memLp hK
 
 end Pairing
 
@@ -159,7 +182,7 @@ private theorem memLp_of_continuousOn {H : Type*} [NormedAddCommGroup H] {q : �
 
 /-- On a bounded `C¹` domain, `⟪V, ν⟫ • k` is in every `Lᵖ(σ)` for `V`, `k` continuous on an open
 set containing `closure Ω`. -/
-private theorem memLp_inner_outwardNormal_smul {H : Type*} [NormedAddCommGroup H]
+theorem memLp_inner_outwardNormal_smul {H : Type*} [NormedAddCommGroup H]
     [NormedSpace ℝ H] {q : ℝ≥0∞} (hΩ : HasCkBoundary 1 (Ω : Set E))
     (hb : IsBounded (Ω : Set E)) {O : Set E} (hΩO : closure (Ω : Set E) ⊆ O) {V : E → E}
     {k : E → H} (hV : ContinuousOn V O) (hk : ContinuousOn k O) :
@@ -243,7 +266,6 @@ theorem HasCkBoundary.setIntegral_bilinear_weakFDeriv_field_eq
         ∂boundaryMeasure (Ω : Set E) := by
     refine ((continuous_integral_apply_of_memLp hK₃).comp
       (trace volume Ω p F).continuous).congr fun u ↦ ?_
-    refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
     simp
   -- the identity on the dense set of restrictions of test functions
   refine (isClosed_eq hc₁ (hc₃.sub hc₂)).closure_subset_iff.2 ?_ (dense_testFunction hΩ hp u)
@@ -253,31 +275,10 @@ theorem HasCkBoundary.setIntegral_bilinear_weakFDeriv_field_eq
     (weakFDeriv_congr_ae hφ).trans (weakFDeriv_ae_eq_fderiv hφ1.contDiffOn)
   have hT := trace_ae_eq_of_ae_eq_testFunction hL hb hp hφ
   have key := hΩ.setIntegral_bilinear_fderiv_field_eq hb hO hΩO B hφ1.contDiffOn hg hV
-  have e₁ : ∫ x in Ω, B (weakFDeriv volume Ω u x (V x)) (g x) =
-      ∫ x in Ω, B (fderiv ℝ φ x (V x)) (g x) :=
-    integral_congr_ae (hD.mono fun x hx ↦ by simp only [hx])
-  have e₂ : ∫ x, ⟪V x, outwardNormal (Ω : Set E) x⟫ • B (trace volume Ω p F u x) (g x)
-      ∂boundaryMeasure (Ω : Set E) =
-      ∫ x, ⟪V x, outwardNormal (Ω : Set E) x⟫ • B (φ x) (g x) ∂boundaryMeasure (Ω : Set E) :=
-    integral_congr_ae (hT.mono fun x hx ↦ by simp only [hx])
-  have e₃ : ∫ x in Ω, (B (u x) (fderiv ℝ g x (V x)) +
-      LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (u x) (g x)) =
-      ∫ x in Ω, (B (φ x) (fderiv ℝ g x (V x)) +
-        LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (φ x) (g x)) :=
-    integral_congr_ae (hφ.mono fun x hx ↦ by simp only [hx])
   simp only [mem_ofPred_eq, Pi.sub_apply]
-  rw [e₁, e₂, e₃]
-  exact key
-
-/-- A function continuous on an open set containing `closure Ω` (`Ω` bounded) is essentially
-bounded and strongly measurable on `Ω`. -/
-private theorem exists_bound_of_continuousOn {H : Type*} [NormedAddCommGroup H]
-    (hb : IsBounded (Ω : Set E)) {O : Set E} (hΩO : closure (Ω : Set E) ⊆ O) {k : E → H}
-    (hk : ContinuousOn k O) : AEStronglyMeasurable k (volume.restrict (Ω : Set E)) ∧
-      ∃ M, ∀ᵐ x ∂volume.restrict (Ω : Set E), ‖k x‖ ≤ M := by
-  obtain ⟨M, hM⟩ := hb.isCompact_closure.exists_bound_of_continuousOn (hk.mono hΩO)
-  exact ⟨(hk.mono (subset_closure.trans hΩO)).aestronglyMeasurable Ω.isOpen.measurableSet, M,
-    ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx ↦ hM x (subset_closure hx)⟩
+  rw [integral_congr_ae (hD.mono fun x hx ↦ congrArg (fun A ↦ B (A (V x)) (g x)) hx), key]
+  exact congrArg₂ _ (integral_congr_ae (hT.mono fun x hx ↦ by simp only [hx]))
+    (integral_congr_ae (hφ.mono fun x hx ↦ by simp only [hx]))
 
 /-- **Integration by parts with traces**, two Sobolev functions (Green's formula with traces): on
 a bounded open set `Ω` with `C¹` boundary, for `u ∈ W^{1,p}(Ω; F)`, `v ∈ W^{1,q}(Ω; G)` with `p`,
@@ -296,77 +297,47 @@ theorem HasCkBoundary.setIntegral_bilinear_weakFDeriv_field_eq_trace [CompleteSp
         ∫ x in Ω, (B (u x) (weakFDeriv volume Ω v x (V x)) +
           LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (u x) (v x)) := by
   have hL := hΩ.hasLipschitzBoundary le_rfl
-  have := hL.isFiniteMeasure_boundaryMeasure hb
   have htr : Continuous fun A : E →L[ℝ] E ↦ LinearMap.trace ℝ E (A : E →ₗ[ℝ] E) :=
     (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ).continuous_of_finiteDimensional
-  obtain ⟨hVm, MV, hMV⟩ := exists_bound_of_continuousOn hb hΩO hV.continuousOn
-  obtain ⟨hdm, Md, hMd⟩ := exists_bound_of_continuousOn hb hΩO
-    (htr.comp_continuousOn (hV.continuousOn_fderiv_of_isOpen hO le_rfl))
-  have hfr : frontier (Ω : Set E) ⊆ O := frontier_subset_closure.trans hΩO
-  obtain ⟨Mb, hMb⟩ := (hb.isCompact_closure.of_isClosed_subset isClosed_frontier
-    frontier_subset_closure).exists_bound_of_continuousOn (hV.continuousOn.mono hfr)
-  have hnm : AEStronglyMeasurable (fun x ↦ ⟪V x, outwardNormal (Ω : Set E) x⟫)
-      (boundaryMeasure (Ω : Set E)) :=
-    ((hV.continuousOn.mono hfr).aestronglyMeasurable isClosed_frontier.measurableSet).inner
-      (hΩ.measurable_outwardNormal le_rfl).aestronglyMeasurable
-  have hnb : ∀ᵐ x ∂boundaryMeasure (Ω : Set E), ‖⟪V x, outwardNormal (Ω : Set E) x⟫‖ ≤ Mb :=
-    ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ (norm_inner_le_norm _ _).trans
-      ((mul_le_of_le_one_right (norm_nonneg _) (norm_outwardNormal_le_one x)).trans (hMb x hx))
+  have hVb : MemLp V ⊤ (volume.restrict (Ω : Set E)) := memLp_of_continuousOn hb hΩO hV.continuousOn
+  have hdb : MemLp (fun x ↦ LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E)) ⊤
+      (volume.restrict (Ω : Set E)) :=
+    memLp_of_continuousOn hb hΩO
+      (htr.comp_continuousOn (hV.continuousOn_fderiv_of_isOpen hO le_rfl))
+  have hnb : MemLp (fun x ↦ ⟪V x, outwardNormal (Ω : Set E) x⟫) ⊤
+      (boundaryMeasure (Ω : Set E)) := by
+    simpa using memLp_inner_outwardNormal_smul (q := ⊤) hΩ hb hΩO hV.continuousOn
+      (continuousOn_const (c := (1 : ℝ)))
   -- the kernels, for fixed `u`
-  have hS : ∀ (t : ℝ) (a : F), ((ContinuousLinearMap.lsmul ℝ ℝ).bilinearComp
-      (ContinuousLinearMap.id ℝ ℝ) B : ℝ →L[ℝ] F →L[ℝ] G →L[ℝ] W) t a = t • B a :=
-    fun t a ↦ rfl
-  have hL₁ : MemLp (fun x ↦ ContinuousLinearMap.compL ℝ E F (G →L[ℝ] W) B
-      (weakFDeriv volume Ω u x) (V x)) p (volume.restrict (Ω : Set E)) :=
-    memLp_bilin_of_bound_right (ContinuousLinearMap.compL ℝ E F (G →L[ℝ] W) B)
-      (u.memWkp.memLp_weakFDeriv le_rfl) hVm hMV
-  have hL₂ : MemLp (fun x ↦ B (u x)) p (volume.restrict (Ω : Set E)) :=
+  have hK₁ : MemLp (fun x ↦ B (weakFDeriv volume Ω u x (V x))) p (volume.restrict (Ω : Set E)) :=
+    B.comp_memLp' ((ContinuousLinearMap.id ℝ (E →L[ℝ] F)).memLp_of_bilin p
+      (u.memWkp.memLp_weakFDeriv le_rfl) hVb)
+  have hBu : MemLp (fun x ↦ B (u x)) p (volume.restrict (Ω : Set E)) :=
     B.comp_memLp' u.memWkp.memLp
-  -- `v ↦ Dv(V)` as a continuous linear map into `L^q`
-  have hVt : MemLp V ⊤ (volume.restrict (Ω : Set E)) := memLp_top_of_bound hVm MV hMV
-  set D : WkpSpace volume Ω q 1 G →L[ℝ] Lp G q (volume.restrict (Ω : Set E)) :=
-    (((ContinuousLinearMap.apply ℝ G : E →L[ℝ] (E →L[ℝ] G) →L[ℝ] G).flip.holderL
-      (volume.restrict (Ω : Set E)) q ⊤ q).flip (hVt.toLp V)).comp
-      (WkpSpace.fderivLpCLM volume Ω q G le_rfl) with hD_def
-  have hD : ∀ v, (D v : E → G) =ᵐ[volume.restrict (Ω : Set E)]
-      fun x ↦ weakFDeriv volume Ω v x (V x) := fun v ↦ by
-    filter_upwards [ContinuousLinearMap.coeFn_holder (r := q)
-      (ContinuousLinearMap.apply ℝ G : E →L[ℝ] (E →L[ℝ] G) →L[ℝ] G).flip
-      (WkpSpace.fderivLpCLM volume Ω q G le_rfl v) (hVt.toLp V),
-      WkpSpace.coeFn_fderivLpCLM le_rfl v, hVt.coeFn_toLp] with x h1 h2 h3
-    simp only [hD_def, ContinuousLinearMap.comp_apply, ContinuousLinearMap.flip_apply,
-      ContinuousLinearMap.holderL_apply_apply]
-    rw [h1, h2, h3]
-    rfl
-  have hL₃ : MemLp (fun x ↦ ((ContinuousLinearMap.lsmul ℝ ℝ).bilinearComp
-      (ContinuousLinearMap.id ℝ ℝ) B : ℝ →L[ℝ] F →L[ℝ] G →L[ℝ] W)
-      (LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E)) (u x)) p (volume.restrict (Ω : Set E)) :=
-    memLp_bilin_of_bound_left _ hdm hMd u.memWkp.memLp
-  have hL₄ : MemLp (fun x ↦ ((ContinuousLinearMap.lsmul ℝ ℝ).bilinearComp
-      (ContinuousLinearMap.id ℝ ℝ) B : ℝ →L[ℝ] F →L[ℝ] G →L[ℝ] W)
-      ⟪V x, outwardNormal (Ω : Set E) x⟫ (trace volume Ω p F u x)) p
-      (boundaryMeasure (Ω : Set E)) :=
-    memLp_bilin_of_bound_left _ hnm hnb (Lp.memLp _)
+  have hK₂ := MeasureTheory.MemLp.comp_apply (G := G) hBu hVb
+  have hK₃ := hdb.smul (r := p) hBu
+  have hK₄ := hnb.smul (r := p) (B.comp_memLp' (Lp.memLp (trace volume Ω p F u)))
   -- continuity of the terms in `v`
   have hc₁ : Continuous fun v : WkpSpace volume Ω q 1 G ↦
       ∫ x in Ω, B (weakFDeriv volume Ω u x (V x)) (v x) :=
-    ((continuous_integral_apply_of_memLp hL₁).comp
+    ((continuous_integral_apply_of_memLp hK₁).comp
       (WkpSpace.toLpCLM ℝ volume Ω q 1 G).continuous).congr fun v ↦ by simp
   have hc₂ : Continuous fun v : WkpSpace volume Ω q 1 G ↦
       ∫ x in Ω, (B (u x) (weakFDeriv volume Ω v x (V x)) +
         LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (u x) (v x)) := by
-    refine (((continuous_integral_apply_of_memLp hL₂).comp D.continuous).add
-      ((continuous_integral_apply_of_memLp hL₃).comp
+    refine (((continuous_integral_apply_of_memLp hK₂).comp
+      (WkpSpace.fderivLpCLM volume Ω q G le_rfl).continuous).add
+      ((continuous_integral_apply_of_memLp hK₃).comp
         (WkpSpace.toLpCLM ℝ volume Ω q 1 G).continuous)).congr fun v ↦ ?_
     rw [Pi.add_apply, Function.comp_apply, Function.comp_apply, ← integral_add
-      (integrable_apply_of_memLp hL₂ (Lp.memLp _)) (integrable_apply_of_memLp hL₃ (Lp.memLp _))]
-    refine integral_congr_ae ((hD v).mono fun x hx ↦ ?_)
-    simp [hS, hx]
+      (integrable_apply_of_memLp hK₂ (Lp.memLp _)) (integrable_apply_of_memLp hK₃ (Lp.memLp _))]
+    refine integral_congr_ae ((WkpSpace.coeFn_fderivLpCLM le_rfl v).mono fun x hx ↦ ?_)
+    simp [hx]
   have hc₃ : Continuous fun v : WkpSpace volume Ω q 1 G ↦
       ∫ x, ⟪V x, outwardNormal (Ω : Set E) x⟫ •
         B (trace volume Ω p F u x) (trace volume Ω q G v x) ∂boundaryMeasure (Ω : Set E) :=
-    ((continuous_integral_apply_of_memLp hL₄).comp
-      (trace volume Ω q G).continuous).congr fun v ↦ by simp [hS]
+    ((continuous_integral_apply_of_memLp hK₄).comp
+      (trace volume Ω q G).continuous).congr fun v ↦ by simp
   -- the identity on restrictions of test functions
   refine (isClosed_eq hc₁ (hc₃.sub hc₂)).closure_subset_iff.2 ?_ (dense_testFunction hΩ hq v)
   rintro v ⟨ψ, hψ⟩
@@ -375,22 +346,10 @@ theorem HasCkBoundary.setIntegral_bilinear_weakFDeriv_field_eq_trace [CompleteSp
     (weakFDeriv_congr_ae hψ).trans (weakFDeriv_ae_eq_fderiv hψ1.contDiffOn)
   have hT := trace_ae_eq_of_ae_eq_testFunction hL hb hq hψ
   have key := hΩ.setIntegral_bilinear_weakFDeriv_field_eq hb hp B hO hΩO hψ1.contDiffOn hV u
-  have e₁ : ∫ x in Ω, B (weakFDeriv volume Ω u x (V x)) (v x) =
-      ∫ x in Ω, B (weakFDeriv volume Ω u x (V x)) (ψ x) :=
-    integral_congr_ae (hψ.mono fun x hx ↦ by simp only [hx])
-  have e₂ : ∫ x, ⟪V x, outwardNormal (Ω : Set E) x⟫ •
-      B (trace volume Ω p F u x) (trace volume Ω q G v x) ∂boundaryMeasure (Ω : Set E) =
-      ∫ x, ⟪V x, outwardNormal (Ω : Set E) x⟫ • B (trace volume Ω p F u x) (ψ x)
-        ∂boundaryMeasure (Ω : Set E) :=
-    integral_congr_ae (hT.mono fun x hx ↦ by simp only [hx])
-  have e₃ : ∫ x in Ω, (B (u x) (weakFDeriv volume Ω v x (V x)) +
-      LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (u x) (v x)) =
-      ∫ x in Ω, (B (u x) (fderiv ℝ ψ x (V x)) +
-        LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (u x) (ψ x)) :=
-    integral_congr_ae ((hψ.and hD).mono fun x hx ↦ by simp only [hx.1, hx.2])
   simp only [mem_ofPred_eq, Pi.sub_apply]
-  rw [e₁, e₂, e₃]
-  exact key
+  rw [integral_congr_ae (hψ.mono fun x hx ↦ congrArg (B (weakFDeriv volume Ω u x (V x))) hx), key]
+  exact congrArg₂ _ (integral_congr_ae (hT.mono fun x hx ↦ by simp only [hx]))
+    (integral_congr_ae ((hψ.and hD).mono fun x hx ↦ by simp only [hx.1, hx.2]))
 
 /-! ### Special cases -/
 

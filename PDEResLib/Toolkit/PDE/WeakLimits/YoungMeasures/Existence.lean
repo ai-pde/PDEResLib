@@ -4,6 +4,7 @@ import Mathlib.MeasureTheory.Measure.Prokhorov
 import Mathlib.MeasureTheory.Measure.WithDensityFinite
 import Mathlib.Probability.Kernel.CompProdEqIff
 import Mathlib.Probability.Kernel.Disintegration.Integral
+import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.IntegralLimits
 
 /-!
 # Young measures: existence
@@ -57,6 +58,27 @@ theorem GeneratesYoungMeasure.comp_tendsto {f : ℕ → α → F} {ν : Kernel �
     GeneratesYoungMeasure (fun n ↦ f (k n)) ν μ :=
   fun φ ψ hφ ↦ (h φ ψ hφ).comp hk
 
+/-- A sequence which generates a Young measure generates the same one on every measurable set. -/
+theorem GeneratesYoungMeasure.restrict {f : ℕ → α → F} {ν : Kernel α F}
+    (h : GeneratesYoungMeasure f ν μ) {s : Set α} (hs : MeasurableSet s) :
+    GeneratesYoungMeasure f ν (μ.restrict s) := by
+  intro φ ψ hφ
+  have h1 := h (s.indicator φ) ψ ((integrable_indicator_iff hs).2 hφ)
+  have e (χ : α → ℝ) : ∫ x, s.indicator φ x * χ x ∂μ = ∫ x in s, φ x * χ x ∂μ := by
+    simpa only [indicator_mul_left] using integral_indicator (f := fun x ↦ φ x * χ x) hs
+  simpa only [e] using h1
+
+/-- A sequence which generates a Young measure with respect to `μ` generates the same one with
+respect to every absolutely continuous measure. -/
+theorem GeneratesYoungMeasure.of_absolutelyContinuous [SigmaFinite μ] {P : Measure α}
+    [SigmaFinite P] {f : ℕ → α → F} {ν : Kernel α F} (h : GeneratesYoungMeasure f ν μ)
+    (hP : P ≪ μ) : GeneratesYoungMeasure f ν P := by
+  intro φ ψ hφ
+  have h1 := h (fun x ↦ (P.rnDeriv μ x).toReal * φ x) ψ ((integrable_rnDeriv_smul_iff hP).2 hφ)
+  have e (χ : α → ℝ) : ∫ x, (P.rnDeriv μ x).toReal * φ x * χ x ∂μ = ∫ x, φ x * χ x ∂P := by
+    simpa only [smul_eq_mul, mul_assoc] using integral_rnDeriv_smul hP (f := fun x ↦ φ x * χ x)
+  simpa only [e] using h1
+
 omit [MeasurableSpace F] in
 /-- Subsequences of tight sequences are tight. -/
 theorem IsTightSequence.comp {f : ℕ → α → F} (h : IsTightSequence f μ) (k : ℕ → ℕ) :
@@ -83,30 +105,19 @@ private theorem tendsto_of_approx {P : Measure α} {ψ : ℕ → α → ℝ} {ψ
     Tendsto (fun n ↦ ∫ x, h x * ψ n x ∂P) atTop (𝓝 (∫ x, h x * ψ₀ x ∂P)) := by
   have key {g χ : α → ℝ} (hg : Integrable g P) (hχ : AEStronglyMeasurable χ P)
       (hχC : ∀ x, ‖χ x‖ ≤ C) :
-      ‖∫ x, h x * χ x ∂P - ∫ x, g x * χ x ∂P‖ ≤ C * ∫ x, ‖h x - g x‖ ∂P := by
-    rw [← integral_sub (hh.mul_bdd hχ (.of_forall hχC)) (hg.mul_bdd hχ (.of_forall hχC)),
-      ← integral_const_mul]
-    refine norm_integral_le_of_norm_le ((hh.sub hg).norm.const_mul C) (.of_forall fun x ↦ ?_)
+      dist (∫ x, h x * χ x ∂P) (∫ x, g x * χ x ∂P) ≤ |C| * ∫ x, ‖h x - g x‖ ∂P := by
+    rw [dist_eq_norm, ← integral_sub (hh.mul_bdd hχ (.of_forall hχC))
+      (hg.mul_bdd hχ (.of_forall hχC)), ← integral_const_mul]
+    refine norm_integral_le_of_norm_le ((hh.sub hg).norm.const_mul |C|) (.of_forall fun x ↦ ?_)
     rw [← sub_mul, norm_mul, mul_comm]
     gcongr
-    exact hχC x
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  have hC' : 0 < |C| + 1 := by positivity
-  obtain ⟨g, hg, hhg, hlim⟩ := ha (ε / (3 * (|C| + 1))) (by positivity)
-  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.1 hlim (ε / 3) (by positivity)
-  have hb : C * ∫ x, ‖h x - g x‖ ∂P ≤ ε / 3 := by
-    calc C * ∫ x, ‖h x - g x‖ ∂P ≤ (|C| + 1) * (ε / (3 * (|C| + 1))) :=
-          mul_le_mul ((le_abs_self C).trans (by linarith)) hhg (by positivity) hC'.le
-      _ = ε / 3 := by field_simp
-  refine ⟨N, fun n hn ↦ ?_⟩
-  have h1 := (key hg (hψ n) (hC n)).trans hb
-  have h2 := (key hg hψ₀ hC₀).trans hb
-  have h3 := hN n hn
-  rw [Real.dist_eq] at h3 ⊢
-  rw [Real.norm_eq_abs, abs_le] at h1 h2
-  rw [abs_lt] at h3 ⊢
-  constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
+    exact (hχC x).trans (le_abs_self C)
+  refine tendsto_of_forall_exists_dist_le fun ε hε ↦ ?_
+  obtain ⟨g, hg, hhg, hlim⟩ := ha (ε / (|C| + 1)) (by positivity)
+  have hb : |C| * ∫ x, ‖h x - g x‖ ∂P ≤ ε :=
+    (mul_le_mul (le_add_of_nonneg_right zero_le_one) hhg (by positivity) (by positivity)).trans_eq
+      (mul_div_cancel₀ ε (by positivity))
+  exact ⟨_, _, .of_forall fun n ↦ (key hg (hψ n) (hC n)).trans hb, (key hg hψ₀ hC₀).trans hb, hlim⟩
 
 omit [TopologicalSpace F] [MeasurableSpace F] [PolishSpace F] [BorelSpace F] in
 /-- Against functions of `T`, an integrable function can be replaced by a function of `T`. -/
@@ -130,97 +141,119 @@ private theorem exists_integrable_comp_eq {Z : Type*} [MeasurableSpace Z] {P : M
       _ = _ := integral_congr_ae (h1.trans (.of_forall fun x ↦ by
           simp only [hh, Pi.smul_apply', Function.comp_apply, smul_eq_mul]))
 
+/-- **Compactness of joint laws**: let `T : α → Z` be measurable and let the laws of `fₙ : α → F` be
+tight, with `Z` and `F` Polish. Along a subsequence, `∫ g(T) ψ(fₙ) dP → ∫ g(T) ∫ ψ dκ_T dP` for
+bounded continuous `g` and `ψ`, where `κ` is a Markov kernel from `Z` to `F`. -/
+private theorem exists_subseq_tendsto_integral_mul_kernel {Z : Type*} [TopologicalSpace Z]
+    [PolishSpace Z] [MeasurableSpace Z] [BorelSpace Z] {P : Measure α} [IsProbabilityMeasure P]
+    {T : α → Z} (hT : Measurable T) {f : ℕ → α → F} (hf : ∀ n, Measurable (f n))
+    (ht : IsTightMeasureSet (range fun n ↦ P.map (f n))) :
+    ∃ (k : ℕ → ℕ) (κ : Kernel Z F), StrictMono k ∧ IsMarkovKernel κ ∧
+      ∀ (g : Z →ᵇ ℝ) (ψ : F →ᵇ ℝ), Tendsto (fun n ↦ ∫ x, g (T x) * ψ (f (k n) x) ∂P) atTop
+        (𝓝 (∫ x, g (T x) * ∫ y, ψ y ∂(κ (T x)) ∂P)) := by
+  have : Nonempty F := ⟨f 0 (Classical.choice P.nonempty_of_neZero)⟩
+  have hTf (n : ℕ) : Measurable fun x ↦ (T x, f n x) := hT.prodMk (hf n)
+  have hlam : IsProbabilityMeasure (P.map T) :=
+    (Measure.isProbabilityMeasure_map_iff hT.aemeasurable).2 inferInstance
+  set ρ : ℕ → ProbabilityMeasure (Z × F) := fun n ↦
+    ⟨P.map fun x ↦ (T x, f n x),
+      (Measure.isProbabilityMeasure_map_iff (hTf n).aemeasurable).2 inferInstance⟩
+  have htight : IsTightMeasureSet {((m : ProbabilityMeasure (Z × F)) : Measure (Z × F)) |
+      m ∈ range ρ} := by
+    refine IsTightMeasureSet.prodMk ((isTightMeasureSet_singleton (μ := P.map T)).subset ?_)
+      (ht.subset ?_)
+    · rintro _ ⟨_, ⟨_, ⟨n, rfl⟩, rfl⟩, rfl⟩
+      exact Measure.map_map measurable_fst (hTf n)
+    · rintro _ ⟨_, ⟨_, ⟨n, rfl⟩, rfl⟩, rfl⟩
+      exact ⟨n, (Measure.map_map measurable_snd (hTf n)).symm⟩
+  obtain ⟨ρ₀, -, k, hk, hlim⟩ := (isCompact_closure_of_isTightMeasureSet htight).isSeqCompact
+    fun n ↦ subset_closure (mem_range_self n)
+  -- the first marginal of the limit
+  have hfst : (ρ₀ : Measure (Z × F)).fst = P.map T := by
+    have h1 := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ _ hlim continuous_fst
+    have h2 (n : ℕ) : (ρ (k n)).map Prod.fst = ⟨P.map T, hlam⟩ :=
+      Subtype.ext (Measure.map_map measurable_fst (hTf _))
+    simp only [Function.comp_apply, h2] at h1
+    exact congrArg Subtype.val (tendsto_nhds_unique h1 tendsto_const_nhds :
+      ρ₀.map Prod.fst = ⟨P.map T, hlam⟩)
+  obtain ⟨κ, hκ, hdis⟩ : ∃ κ : Kernel Z F, IsMarkovKernel κ ∧ P.map T ⊗ₘ κ = ρ₀ :=
+    ⟨(ρ₀ : Measure (Z × F)).condKernel, inferInstance, hfst ▸ Measure.disintegrate _ _⟩
+  refine ⟨k, κ, hk, hκ, fun g ψ ↦ ?_⟩
+  set Φ : Z × F →ᵇ ℝ := g.compContinuous ⟨Prod.fst, continuous_fst⟩ *
+    ψ.compContinuous ⟨Prod.snd, continuous_snd⟩
+  have h1 := ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.1 hlim Φ
+  have h2 (n : ℕ) : ∫ q, Φ q ∂(ρ n : Measure (Z × F)) = ∫ x, g (T x) * ψ (f n x) ∂P :=
+    integral_map (hTf n).aemeasurable Φ.continuous.aestronglyMeasurable
+  have h3 : ∫ q, Φ q ∂(ρ₀ : Measure (Z × F)) =
+      ∫ x, g (T x) * ∫ y, ψ y ∂(κ (T x)) ∂P := by
+    rw [← hdis, Measure.integral_compProd (Φ.integrable _), integral_map hT.aemeasurable
+      Φ.continuous.stronglyMeasurable.integral_kernel_prod_right'.aestronglyMeasurable]
+    exact integral_congr_ae (.of_forall fun x ↦ integral_const_mul (g (T x)) fun y ↦ ψ y)
+  rw [h3] at h1
+  simpa only [Function.comp_apply, h2] using h1
+
 /-- Existence of Young measures on a probability space, for sequences with tight laws. -/
 private theorem exists_subseq_of_isProbabilityMeasure {P : Measure α} [IsProbabilityMeasure P]
     {f : ℕ → α → F} (hf : ∀ n, Measurable (f n))
     (ht : IsTightMeasureSet (range fun n ↦ P.map (f n))) :
     ∃ (k : ℕ → ℕ) (ν : Kernel α F), StrictMono k ∧ IsMarkovKernel ν ∧
       GeneratesYoungMeasure (fun n ↦ f (k n)) ν P := by
-  have : Nonempty F := ⟨f 0 (Classical.choice P.nonempty_of_neZero)⟩
-  set Z := ℕ → F
-  set T : α → Z := fun x n ↦ f n x with hTdef
+  set T : α → ℕ → F := fun x n ↦ f n x
   have hT : Measurable T := measurable_pi_iff.2 hf
-  have hTf (n : ℕ) : Measurable fun x ↦ (T x, f n x) := hT.prodMk (hf n)
-  set lam : Measure Z := P.map T with hlam
-  have : IsProbabilityMeasure lam :=
-    (Measure.isProbabilityMeasure_map_iff hT.aemeasurable).2 inferInstance
-  set ρ : ℕ → ProbabilityMeasure (Z × F) := fun n ↦
-    ⟨P.map fun x ↦ (T x, f n x),
-      (Measure.isProbabilityMeasure_map_iff (hTf n).aemeasurable).2 inferInstance⟩ with hρ
-  -- the laws are tight
-  have htight : IsTightMeasureSet {((m : ProbabilityMeasure (Z × F)) : Measure (Z × F)) |
-      m ∈ range ρ} := by
-    refine IsTightMeasureSet.prodMk ?_ ?_
-    · refine (isTightMeasureSet_singleton (μ := lam)).subset ?_
-      rintro _ ⟨_, ⟨_, ⟨n, rfl⟩, rfl⟩, rfl⟩
-      exact Measure.map_map measurable_fst (hTf n)
-    · refine ht.subset ?_
-      rintro _ ⟨_, ⟨_, ⟨n, rfl⟩, rfl⟩, rfl⟩
-      exact ⟨n, (Measure.map_map measurable_snd (hTf n)).symm⟩
-  have hcomp := isCompact_closure_of_isTightMeasureSet htight
-  obtain ⟨ρ₀, -, k, hk, hlim⟩ := hcomp.isSeqCompact fun n ↦ subset_closure (mem_range_self n)
-  rw [ProbabilityMeasure.tendsto_iff_forall_integral_tendsto] at hlim
-  have hint (n : ℕ) (Φ : Z × F →ᵇ ℝ) :
-      ∫ q, Φ q ∂(ρ n : Measure (Z × F)) = ∫ x, Φ (T x, f n x) ∂P :=
-    integral_map (hTf n).aemeasurable Φ.continuous.aestronglyMeasurable
-  -- the first marginal of the limit
-  have hfst : (ρ₀ : Measure (Z × F)).fst = lam := by
-    refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun g ↦ ?_
-    have h1 := hlim (g.compContinuous ⟨Prod.fst, continuous_fst⟩)
-    have h2 (n : ℕ) : ∫ q, (g.compContinuous ⟨Prod.fst, continuous_fst⟩) q
-        ∂(ρ (k n) : Measure (Z × F)) = ∫ z, g z ∂lam := by
-      rw [hint, hlam, integral_map hT.aemeasurable g.continuous.aestronglyMeasurable]
-      rfl
-    simp only [Function.comp_apply, h2] at h1
-    rw [Measure.fst, integral_map measurable_fst.aemeasurable g.continuous.aestronglyMeasurable]
-    exact (tendsto_nhds_unique h1 tendsto_const_nhds)
-  set κ := (ρ₀ : Measure (Z × F)).condKernel
-  have hdis : lam ⊗ₘ κ = ρ₀ := by rw [← hfst]; exact Measure.disintegrate _ _
-  set ν : Kernel α F := κ.comap T hT
-  have hν : IsMarkovKernel ν := inferInstance
-  refine ⟨k, ν, hk, hν, fun φ ψ hφ ↦ ?_⟩
-  set Ψ : Z → ℝ := fun z ↦ ∫ y, ψ y ∂(κ z)
+  obtain ⟨k, κ, hk, hκ, step1⟩ := exists_subseq_tendsto_integral_mul_kernel hT hf ht
+  refine ⟨k, κ.comap T hT, hk, inferInstance, fun φ ψ hφ ↦ ?_⟩
+  set Ψ : (ℕ → F) → ℝ := fun z ↦ ∫ y, ψ y ∂(κ z)
   have hΨ : StronglyMeasurable Ψ := stronglyMeasurable_integral_kernel κ ψ
-  have hΨC (z : Z) : ‖Ψ z‖ ≤ ‖ψ‖ := ψ.norm_integral_le_norm (κ z)
-  have hψm (n : ℕ) : StronglyMeasurable fun x ↦ ψ (f n x) :=
-    ψ.continuous.stronglyMeasurable.comp_measurable (hf n)
-  -- test functions `g ∘ T` with `g` bounded continuous
-  have step1 (g : Z →ᵇ ℝ) : Tendsto (fun n ↦ ∫ x, g (T x) * ψ (f (k n) x) ∂P) atTop
-      (𝓝 (∫ x, g (T x) * Ψ (T x) ∂P)) := by
-    set Φ : Z × F →ᵇ ℝ := g.compContinuous ⟨Prod.fst, continuous_fst⟩ *
-      ψ.compContinuous ⟨Prod.snd, continuous_snd⟩
-    have h1 := hlim Φ
-    simp only [Function.comp_apply, hint] at h1
-    have h2 : ∫ q, Φ q ∂(ρ₀ : Measure (Z × F)) = ∫ x, g (T x) * Ψ (T x) ∂P := by
-      rw [← hdis, Measure.integral_compProd (Φ.integrable _), hlam, integral_map hT.aemeasurable]
-      · refine integral_congr_ae (.of_forall fun x ↦ ?_)
-        exact (integral_const_mul (g (T x)) fun y ↦ ψ y : ∫ y, g (T x) * ψ y ∂(κ (T x)) = _)
-      · exact (Φ.continuous.stronglyMeasurable.integral_kernel_prod_right').aestronglyMeasurable
-    rw [h2] at h1
-    exact h1
-  -- test functions `h ∘ T` with `h` integrable
-  have step2 (h : Z → ℝ) (hh : Integrable h lam) :
+  have hΨC (z : ℕ → F) : ‖Ψ z‖ ≤ ‖ψ‖ := ψ.norm_integral_le_norm (κ z)
+  -- test functions `h ∘ T` with `h` integrable, by approximation
+  have step2 (h : (ℕ → F) → ℝ) (hh : Integrable h (P.map T)) :
       Tendsto (fun n ↦ ∫ x, h (T x) * ψ (f (k n) x) ∂P) atTop
         (𝓝 (∫ x, h (T x) * Ψ (T x) ∂P)) := by
-    refine tendsto_of_approx (C := ‖ψ‖) (fun n ↦ (hψm _).aestronglyMeasurable)
+    refine tendsto_of_approx (C := ‖ψ‖) (fun n ↦
+      (ψ.continuous.stronglyMeasurable.comp_measurable (hf _)).aestronglyMeasurable)
       (hΨ.comp_measurable hT).aestronglyMeasurable (fun n x ↦ ψ.norm_coe_le_norm _)
       (fun x ↦ hΨC _) (hh.comp_measurable hT) fun ε hε ↦ ?_
     obtain ⟨g, hg, hgi⟩ := hh.exists_boundedContinuous_lintegral_sub_le
       (ε := ENNReal.ofReal ε) (by simpa using hε)
-    refine ⟨fun x ↦ g (T x), hgi.comp_measurable hT, ?_, step1 g⟩
-    have hd : Integrable (fun z ↦ h z - g z) lam := hh.sub hgi
+    refine ⟨fun x ↦ g (T x), hgi.comp_measurable hT, ?_, step1 g ψ⟩
+    have hd : Integrable (fun z ↦ h z - g z) (P.map T) := hh.sub hgi
     rw [← integral_map (φ := T) (f := fun z ↦ ‖h z - g z‖) hT.aemeasurable
       hd.norm.aestronglyMeasurable, integral_norm_eq_lintegral_eNorm hd.aestronglyMeasurable]
     exact ENNReal.toReal_le_of_le_ofReal hε.le hg
   -- general test functions, by conditional expectation
   obtain ⟨h, hhi, pull⟩ := exists_integrable_comp_eq hT hφ
-  have h3 := step2 h hhi
   have e1 (n : ℕ) : ∫ x, φ x * ψ (f (k n) x) ∂P = ∫ x, h (T x) * ψ (f (k n) x) ∂P :=
     pull (fun z ↦ ψ (z (k n))) ‖ψ‖ (ψ.continuous.stronglyMeasurable.comp_measurable
       (measurable_pi_apply (k n))) fun z ↦ ψ.norm_coe_le_norm _
-  have e2 : ∫ x, φ x * ∫ y, ψ y ∂(ν x) ∂P = ∫ x, h (T x) * Ψ (T x) ∂P := pull Ψ _ hΨ hΨC
+  have e2 : ∫ x, φ x * ∫ y, ψ y ∂(κ.comap T hT x) ∂P = ∫ x, h (T x) * Ψ (T x) ∂P :=
+    pull Ψ _ hΨ hΨC
   rw [e2]
-  simpa only [e1] using h3
+  simpa only [e1] using step2 h hhi
+
+/-- The laws of a tight sequence with respect to a finite measure `P ≪ μ` are tight. -/
+theorem IsTightSequence.isTightMeasureSet_range_map [SigmaFinite μ] {f : ℕ → α → F}
+    (ht : IsTightSequence f μ) (hf : ∀ n, Measurable (f n)) {P : Measure α} [IsFiniteMeasure P]
+    (hP : P ≪ μ) : IsTightMeasureSet (range fun n ↦ P.map (f n)) := by
+  refine isTightMeasureSet_iff_exists_isCompact_measure_compl_le.2 fun ε hε ↦ ?_
+  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
+  -- up to `ε / 2` the measure `P` lives on a set of finite `μ`-measure
+  have h1 : Tendsto (fun j ↦ P (spanningSets μ j)ᶜ) atTop (𝓝 0) := by
+    have := tendsto_measure_iInter_atTop (μ := P) (s := fun j ↦ (spanningSets μ j)ᶜ)
+      (fun j ↦ (measurableSet_spanningSets μ j).compl.nullMeasurableSet)
+      (fun i j hij ↦ compl_subset_compl.2 (monotone_spanningSets μ hij)) ⟨0, measure_ne_top _ _⟩
+    rwa [← compl_iUnion, iUnion_spanningSets, compl_univ, measure_empty] at this
+  obtain ⟨j, hj⟩ := ((tendsto_order.1 h1).2 _ hε2).exists
+  obtain ⟨δ, hδ, h2⟩ := exists_pos_setLIntegral_lt_of_measure_lt
+    (Measure.lintegral_rnDeriv_lt_top P μ).ne hε2.ne'
+  obtain ⟨δ', hδ', hlt⟩ := exists_between hδ
+  obtain ⟨K, hK, hKn⟩ := ht _ (measurableSet_spanningSets μ j) (measure_spanningSets_lt_top μ j)
+    δ' hδ'
+  refine ⟨K, hK, forall_mem_range.2 fun n ↦ ?_⟩
+  have h3 := h2 _ ((hKn n).trans_lt hlt)
+  rw [Measure.setLIntegral_rnDeriv hP] at h3
+  rw [Measure.map_apply (hf n) hK.measurableSet.compl, ← ENNReal.add_halves ε]
+  refine (measure_mono fun x hx ↦ ?_).trans ((measure_union_le _ _).trans (add_le_add h3.le hj.le))
+  exact (em (x ∈ spanningSets μ j)).imp (⟨·, hx⟩) id
 
 /-- **Existence of Young measures**: a tight sequence of measurable functions on a `σ`-finite
 measure space, with values in a Polish space, has a subsequence which generates a Young measure
@@ -234,86 +267,35 @@ theorem exists_subseq_generatesYoungMeasure [SigmaFinite μ] [Nonempty F] {f : �
       inferInstance, fun φ ψ _ ↦ ?_⟩
     simp
   set P := μ.toFinite
-  have hμP : μ ≪ P := absolutelyContinuous_toFinite μ
-  have hPμ : P ≪ μ := toFinite_absolutelyContinuous μ
-  have htP : IsTightMeasureSet (range fun n ↦ P.map (f n)) := by
-    rw [isTightMeasureSet_iff_exists_isCompact_measure_compl_le]
-    intro ε hε
-    -- up to `ε / 2` the measure `P` lives on a set of finite `μ`-measure
-    have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
-    have h1 : Tendsto (fun j ↦ P (spanningSets μ j)ᶜ) atTop (𝓝 0) := by
-      have := tendsto_measure_iInter_atTop (μ := P) (s := fun j ↦ (spanningSets μ j)ᶜ)
-        (fun j ↦ (measurableSet_spanningSets μ j).compl.nullMeasurableSet)
-        (fun i j hij ↦ compl_subset_compl.2 (monotone_spanningSets μ hij))
-        ⟨0, measure_ne_top _ _⟩
-      rwa [← compl_iUnion, iUnion_spanningSets, compl_univ, measure_empty] at this
-    obtain ⟨j, hj⟩ := ((tendsto_order.1 h1).2 _ hε2).exists
-    set s := spanningSets μ j
-    have hs : MeasurableSet s := measurableSet_spanningSets μ j
-    obtain ⟨δ, hδ, hδ'⟩ : ∃ δ : ℝ≥0∞, 0 < δ ∧ ∀ t, MeasurableSet t → μ (s ∩ t) ≤ δ →
-        P (s ∩ t) ≤ ε / 2 := by
-      have hi : ∫⁻ x, P.rnDeriv μ x ∂μ ≠ ⊤ := (Measure.lintegral_rnDeriv_lt_top P μ).ne
-      obtain ⟨δ, hδ, h2⟩ := exists_pos_setLIntegral_lt_of_measure_lt hi hε2.ne'
-      obtain ⟨δ', hδ', hlt⟩ := exists_between hδ
-      refine ⟨δ', hδ', fun t _ h3 ↦ ?_⟩
-      rw [← Measure.setLIntegral_rnDeriv hPμ]
-      exact (h2 _ (h3.trans_lt hlt)).le
-    obtain ⟨K, hK, hKn⟩ := ht s hs (measure_spanningSets_lt_top μ j) δ hδ
-    refine ⟨K, hK, ?_⟩
-    rintro _ ⟨n, rfl⟩
-    rw [Measure.map_apply (hf n) hK.measurableSet.compl]
-    calc P (f n ⁻¹' Kᶜ) ≤ P (s ∩ f n ⁻¹' Kᶜ) + P sᶜ := by
-          refine (measure_mono fun x hx ↦ ?_).trans (measure_union_le _ _)
-          by_cases hxs : x ∈ s
-          · exact .inl ⟨hxs, hx⟩
-          · exact .inr hxs
-      _ ≤ ε / 2 + ε / 2 := add_le_add (hδ' _ ((hf n) hK.measurableSet.compl) (hKn n)) hj.le
-      _ = ε := ENNReal.add_halves ε
-  obtain ⟨k, ν, hk, hν, h⟩ := exists_subseq_of_isProbabilityMeasure hf htP
-  refine ⟨k, ν, hk, hν, fun φ ψ hφ ↦ ?_⟩
-  have h1 := h (fun x ↦ (μ.rnDeriv P x).toReal * φ x) ψ
-    ((integrable_rnDeriv_smul_iff hμP).2 hφ)
-  have e (χ : α → ℝ) : ∫ x, (μ.rnDeriv P x).toReal * φ x * χ x ∂P = ∫ x, φ x * χ x ∂μ := by
-    rw [← integral_rnDeriv_smul hμP]
-    exact integral_congr_ae (.of_forall fun x ↦ mul_assoc _ _ _)
-  simpa only [e] using h1
+  obtain ⟨k, ν, hk, hν, h⟩ := exists_subseq_of_isProbabilityMeasure hf
+    (ht.isTightMeasureSet_range_map hf (toFinite_absolutelyContinuous μ))
+  exact ⟨k, ν, hk, hν, h.of_absolutelyContinuous (absolutelyContinuous_toFinite μ)⟩
 
 /-- **Uniqueness of the Young measure**: a sequence generates at most one Young measure, up to
 sets of measure zero. -/
 theorem GeneratesYoungMeasure.ae_eq [SigmaFinite μ] {f : ℕ → α → F} {ν ν' : Kernel α F}
     [IsMarkovKernel ν] [IsMarkovKernel ν'] (h : GeneratesYoungMeasure f ν μ)
     (h' : GeneratesYoungMeasure f ν' μ) : ν =ᵐ[μ] ν' := by
-  set P := μ.toFinite
-  have hPμ : P ≪ μ := toFinite_absolutelyContinuous μ
-  have key (φ : α → ℝ) (ψ : F →ᵇ ℝ) (hφ : Integrable φ P) :
-      ∫ x, φ x * ∫ y, ψ y ∂(ν x) ∂P = ∫ x, φ x * ∫ y, ψ y ∂(ν' x) ∂P := by
-    have h1 : Integrable (fun x ↦ (P.rnDeriv μ x).toReal * φ x) μ :=
-      (integrable_rnDeriv_smul_iff hPμ).2 hφ
-    have h2 := tendsto_nhds_unique (h _ ψ h1) (h' _ ψ h1)
-    have e (χ : α → ℝ) : ∫ x, (P.rnDeriv μ x).toReal * φ x * χ x ∂μ = ∫ x, φ x * χ x ∂P := by
-      rw [← integral_rnDeriv_smul hPμ]
-      exact integral_congr_ae (.of_forall fun x ↦ mul_assoc _ _ _)
-    rwa [e, e] at h2
-  suffices h3 : P ⊗ₘ ν = P ⊗ₘ ν' from
+  have hP : μ.toFinite ≪ μ := toFinite_absolutelyContinuous μ
+  suffices h3 : μ.toFinite ⊗ₘ ν = μ.toFinite ⊗ₘ ν' from
     absolutelyContinuous_toFinite μ (Kernel.ae_eq_of_compProd_eq h3)
   refine Measure.ext_prod fun {s t} hs ht ↦ ?_
-  have e2 (κ : Kernel α F) [IsMarkovKernel κ] (ψ : F →ᵇ ℝ) :
-      ∫ y, ψ y ∂(P.restrict s ⊗ₘ κ).snd = ∫ x in s, ∫ y, ψ y ∂(κ x) ∂P := by
+  set P := μ.toFinite.restrict s
+  have e (κ : Kernel α F) [IsMarkovKernel κ] (ψ : F →ᵇ ℝ) :
+      ∫ y, ψ y ∂(P ⊗ₘ κ).snd = ∫ x, 1 * ∫ y, ψ y ∂(κ x) ∂P := by
+    simp only [one_mul]
     rw [Measure.snd, integral_map measurable_snd.aemeasurable ψ.continuous.aestronglyMeasurable]
     exact Measure.integral_compProd
       (.of_bound (ψ.continuous.measurable.comp measurable_snd).aestronglyMeasurable ‖ψ‖
         (.of_forall fun q ↦ ψ.norm_coe_le_norm _))
-  have h4 : (P.restrict s ⊗ₘ ν).snd = (P.restrict s ⊗ₘ ν').snd := by
+  have h4 : (P ⊗ₘ ν).snd = (P ⊗ₘ ν').snd := by
     refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun ψ ↦ ?_
-    rw [e2, e2]
-    have h5 := key (s.indicator 1) ψ ((integrable_indicator_iff hs).2 (integrable_const _))
-    have e (χ : α → ℝ) : ∫ x, s.indicator 1 x * χ x ∂P = ∫ x in s, χ x ∂P := by
-      rw [← integral_indicator hs]
-      refine integral_congr_ae (.of_forall fun x ↦ ?_)
-      by_cases hx : x ∈ s <;> simp [hx]
-    rwa [e, e] at h5
+    rw [e, e]
+    exact tendsto_nhds_unique
+      ((h.of_absolutelyContinuous hP).restrict hs (fun _ ↦ 1) ψ (integrable_const 1))
+      ((h'.of_absolutelyContinuous hP).restrict hs (fun _ ↦ 1) ψ (integrable_const 1))
   have e3 (κ : Kernel α F) [IsMarkovKernel κ] :
-      ∫⁻ x in s, κ x t ∂P = (P.restrict s ⊗ₘ κ).snd t := by
+      ∫⁻ x in s, κ x t ∂μ.toFinite = (P ⊗ₘ κ).snd t := by
     rw [Measure.snd_apply ht, ← univ_prod, Measure.compProd_apply_prod .univ ht,
       Measure.restrict_univ]
   rw [Measure.compProd_apply_prod hs ht, Measure.compProd_apply_prod hs ht, e3, e3, h4]

@@ -51,9 +51,9 @@ needed here.
   `∫ ⟪f, g⟫ = ‖f‖²_{H^m_ℓ}`; since `∑_j θ_j = 1` and `θ_j ∑_{i ∈ window j} θ_i = θ_j`,
   `|∫ ⟪f, g⟫| ≤ ∑_j ‖θ_j f‖_{H^m} ∑_{i ∈ window j} ‖θ_i g‖_{H^{-m}}`, and Cauchy–Schwarz with the
   upper bound in `H^{-m}_{-ℓ}` gives the claim.
-* **Extension** from Schwartz functions to `H^m_ℓ` by density: finite partial sums are continuous
-  (upper bound); for the lower bound, `‖θ_j f‖ ≤ ‖θ_j u‖ + ‖θ_j (f - u)‖` and the upper bound for
-  `f - u`.
+* **Extension** from Schwartz functions to `H^m_ℓ` by density, first for the `ℝ≥0∞`-valued norms:
+  finite partial sums are continuous (upper bound); for the lower bound,
+  `‖θ_j f‖ ≤ ‖θ_j u‖ + ‖θ_j (f - u)‖` and the upper bound for `f - u`.
 * **(2.16)** follows from the lower bound in `H^a = H^a_0` applied to `U_N u`, the identity
   `θ_i U_N u = ∑_{j ≤ N, j ∈ window i} θ_i θ_j u` (blocks with `|i - j| ≥ 2` have disjoint
   supports), and the upper bound in `H^a_w`, with `1 ≤ 2^{N (-w)⁺} 2^{jw}` for `j ≤ N`.
@@ -210,8 +210,7 @@ theorem exists_tsum_enorm_ofSchwartz_smulLeftCLM_blockSchwartz_sq_le (m : ℝ) :
     (BesselPotentialSpace.enorm_ofSchwartz_eq_eLpNorm m g).symm
   have hlow : ‖(BesselPotentialSpace.ofSchwartz g : BesselPotentialSpace E F (0 + m - 1) 2)‖ₑ ≤ N :=
     BesselPotentialSpace.enorm_le_enorm_of_le (by linarith) _ _ (by
-      rw [BesselPotentialSpace.toDistribution_ofSchwartz,
-        BesselPotentialSpace.toDistribution_ofSchwartz])
+      simp)
   have hj : ∀ j, ‖(BesselPotentialSpace.ofSchwartz
       (SchwartzMap.smulLeftCLM F (χ.blockSchwartz j : E → ℂ) g) :
       BesselPotentialSpace E F m 2)‖ₑ ≤ a j + C₂ * ((2 : ℝ≥0∞) ^ j)⁻¹ * N := fun j ↦ by
@@ -415,8 +414,7 @@ theorem exists_schwartz_integral_inner_eq (m ℓ : ℝ) (f : 𝓢(E, F)) : ∃ g
   · rw [← WeightedBesselPotentialSpace.dualPairing_ofSchwartz (m := m) (ℓ := ℓ),
       WeightedBesselPotentialSpace.dualPairing, hb, inner_self_eq_norm_sq_to_K,
       ← WeightedBesselPotentialSpace.norm_eq_norm_besselLp]
-    push_cast
-    rfl
+    simp
 
 /-- **Dyadic decomposition of the pairing**: for Schwartz `f, g`,
 `|∫ ⟪f, g⟫| ≤ ∑_j ‖θ_j f‖_{H^m} ∑_{i ∈ window j} ‖θ_i g‖_{H^{-m}}`, from
@@ -550,6 +548,63 @@ theorem ofReal_two_rpow_mul_norm_sq {X : Type*} [SeminormedAddCommGroup X] (ℓ 
   rw [ENNReal.ofReal_pow (by positivity), ENNReal.ofReal_mul (by positivity), ofReal_norm]
   rfl
 
+/-- **Dyadic profile of `H^m_ℓ`, upper bound in `ℝ≥0∞`**:
+`∑_j (2^{jℓ} ‖θ_j u‖_{H^m})² ≤ C ‖u‖²_{H^m_ℓ}` for every `u ∈ H^m_ℓ`, by density of the Schwartz
+functions. -/
+theorem exists_tsum_weight_mul_enorm_dyadicBlock_sq_le (m ℓ : ℝ) :
+    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ u : WeightedBesselPotentialSpace E F m ℓ 2,
+      ∑' j, (weight ℓ j * ‖dyadicBlock χ F m ℓ j u‖ₑ) ^ 2 ≤ C * ‖u‖ₑ ^ 2 := by
+  obtain ⟨C, hC, hCb⟩ :=
+    exists_tsum_weight_mul_enorm_ofSchwartz_smulLeftCLM_blockSchwartz_sq_le χ (F := F) m ℓ
+  refine ⟨C, hC, fun u ↦ ENNReal.tsum_le_of_sum_range_le fun N ↦ ?_⟩
+  refine (denseRange_ofSchwartz (p := 2) ENNReal.ofNat_ne_top).induction_on u (isClosed_le
+    (continuous_finsetSum _ fun j _ ↦ (ENNReal.continuous_pow 2).comp
+      ((ENNReal.continuous_const_mul ENNReal.ofReal_ne_top).comp
+        (dyadicBlock χ F m ℓ j).continuous.eNorm))
+    ((ENNReal.continuous_const_mul hC).comp ((ENNReal.continuous_pow 2).comp continuous_eNorm)))
+    fun f ↦ ?_
+  simp_rw [dyadicBlock_ofSchwartz]
+  exact (sum_le_tsum _).trans (hCb f)
+
+/-- **Dyadic profile of `H^m_ℓ`, lower bound in `ℝ≥0∞`**:
+`‖u‖²_{H^m_ℓ} ≤ C ∑_j (2^{jℓ} ‖θ_j u‖_{H^m})²` for every `u ∈ H^m_ℓ`. For Schwartz `f`,
+`‖θ_j f‖ ≤ ‖θ_j u‖ + ‖θ_j (f - u)‖` and the upper bound for `f - u` give
+`‖f‖² ≤ 2 C (∑_j (2^{jℓ} ‖θ_j u‖)² + C' ‖f - u‖²)`; by density this holds for `f = u`. -/
+theorem exists_enorm_sq_le_tsum_weight_mul_enorm_dyadicBlock_sq (m ℓ : ℝ) :
+    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ u : WeightedBesselPotentialSpace E F m ℓ 2,
+      ‖u‖ₑ ^ 2 ≤ C * ∑' j, (weight ℓ j * ‖dyadicBlock χ F m ℓ j u‖ₑ) ^ 2 := by
+  obtain ⟨CL, hCL, hCLb⟩ := exists_enorm_ofSchwartz_sq_le_tsum_weight_mul_enorm_sq χ (F := F) m ℓ
+  obtain ⟨CU, hCU, hCUb⟩ := exists_tsum_weight_mul_enorm_dyadicBlock_sq_le χ (F := F) m ℓ
+  refine ⟨CL * 2, by finiteness, fun u ↦ ?_⟩
+  set S : WeightedBesselPotentialSpace E F m ℓ 2 → ℝ≥0∞ :=
+    fun v ↦ ∑' j, (weight ℓ j * ‖dyadicBlock χ F m ℓ j v‖ₑ) ^ 2
+  have hc : Continuous fun v : WeightedBesselPotentialSpace E F m ℓ 2 ↦
+      CL * 2 * (S u + CU * ‖v - u‖ₑ ^ 2) := by
+    have h0 : Continuous fun v : WeightedBesselPotentialSpace E F m ℓ 2 ↦ ‖v - u‖ₑ :=
+      (continuous_id.sub continuous_const).eNorm
+    exact (ENNReal.continuous_const_mul (by finiteness)).comp (continuous_const.add
+      ((ENNReal.continuous_const_mul hCU).comp ((ENNReal.continuous_pow 2).comp h0)))
+  have hS (v : WeightedBesselPotentialSpace E F m ℓ 2) : S v ≤ 2 * (S u + CU * ‖v - u‖ₑ ^ 2) := by
+    calc S v ≤ ∑' j, 2 * ((weight ℓ j * ‖dyadicBlock χ F m ℓ j u‖ₑ) ^ 2 +
+          (weight ℓ j * ‖dyadicBlock χ F m ℓ j (v - u)‖ₑ) ^ 2) := by
+          refine tsum_le_tsum fun j ↦ le_trans (pow_le_pow_left₀ zero_le ?_ 2)
+            (ENNReal.add_sq_le_two_mul _ _)
+          have e : dyadicBlock χ F m ℓ j v =
+              dyadicBlock χ F m ℓ j u + dyadicBlock χ F m ℓ j (v - u) := by
+            rw [← map_add, add_sub_cancel]
+          rw [← mul_add, e]
+          exact mul_le_mul_right (eNorm_add_le _ _) _
+      _ = 2 * (S u + S (v - u)) := by rw [ENNReal.tsum_mul_left, tsum_add]
+      _ ≤ _ := by gcongr; exact hCUb _
+  have h : ‖u‖ₑ ^ 2 ≤ CL * 2 * (S u + CU * ‖u - u‖ₑ ^ 2) := by
+    refine (denseRange_ofSchwartz (p := 2) ENNReal.ofNat_ne_top).induction_on
+      (p := fun v ↦ ‖v‖ₑ ^ 2 ≤ CL * 2 * (S u + CU * ‖v - u‖ₑ ^ 2)) u (isClosed_le
+      ((ENNReal.continuous_pow 2).comp continuous_eNorm) hc) fun f ↦ ?_
+    have h1 := hCLb f
+    simp_rw [← dyadicBlock_ofSchwartz χ (m := m) (ℓ := ℓ)] at h1
+    exact (h1.trans (mul_le_mul_right (hS _) _)).trans_eq (mul_assoc _ _ _).symm
+  rwa [sub_self, eNorm_zero, zero_pow two_ne_zero, mul_zero, add_zero] at h
+
 /-- **Dyadic profile of `H^m_ℓ`, upper bound** (He 2018, Theorem 5.1), all real `m, ℓ`:
 `∑_j 2^{2jℓ} ‖θ_j u‖²_{H^m} ≤ C ‖u‖²_{H^m_ℓ}` for every `u ∈ H^m_ℓ`, the series being summable;
 `θ_j = χ.block j` are the dyadic blocks of a cutoff `χ` read in the space variable. -/
@@ -557,97 +612,55 @@ theorem exists_summable_and_tsum_sq_norm_dyadicBlock_le (m ℓ : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : WeightedBesselPotentialSpace E F m ℓ 2,
       Summable (fun j : ℕ ↦ ((2 : ℝ) ^ (ℓ * j) * ‖dyadicBlock χ F m ℓ j u‖) ^ 2) ∧
         ∑' j : ℕ, ((2 : ℝ) ^ (ℓ * j) * ‖dyadicBlock χ F m ℓ j u‖) ^ 2 ≤ C * ‖u‖ ^ 2 := by
-  obtain ⟨C, hC, hCb⟩ :=
-    exists_tsum_weight_mul_enorm_ofSchwartz_smulLeftCLM_blockSchwartz_sq_le χ (F := F) m ℓ
-  have hN : ∀ (N : ℕ) (u : WeightedBesselPotentialSpace E F m ℓ 2),
-      ∑ j ∈ Finset.range N, ((2 : ℝ) ^ (ℓ * j) * ‖dyadicBlock χ F m ℓ j u‖) ^ 2 ≤
-        C.toReal * ‖u‖ ^ 2 := by
-    intro N u
-    refine (denseRange_ofSchwartz (E := E) (F := F) (m := m) (ℓ := ℓ) (p := 2)
-      ENNReal.ofNat_ne_top).induction_on u (isClosed_le (continuous_finsetSum _ fun j _ ↦
-        (continuous_const.mul (dyadicBlock χ F m ℓ j).continuous.norm).pow 2)
-        (continuous_const.mul (continuous_norm.pow 2))) fun f ↦ ?_
-    rw [← ENNReal.ofReal_le_ofReal_iff (by positivity),
-      ENNReal.ofReal_sum_of_nonneg fun j _ ↦ by positivity]
-    simp_rw [dyadicBlock_ofSchwartz, ofReal_two_rpow_mul_norm_sq]
-    calc ∑ j ∈ Finset.range N, (weight ℓ j * ‖(BesselPotentialSpace.ofSchwartz
-          (SchwartzMap.smulLeftCLM F (χ.blockSchwartz j : E → ℂ) f) :
-          BesselPotentialSpace E F m 2)‖ₑ) ^ 2
-        ≤ ∑' j, (weight ℓ j * ‖(BesselPotentialSpace.ofSchwartz
-          (SchwartzMap.smulLeftCLM F (χ.blockSchwartz j : E → ℂ) f) :
-          BesselPotentialSpace E F m 2)‖ₑ) ^ 2 := sum_le_tsum _
-      _ ≤ C * ‖(ofSchwartz f : WeightedBesselPotentialSpace E F m ℓ 2)‖ₑ ^ 2 := hCb f
-      _ = ENNReal.ofReal (C.toReal * ‖(ofSchwartz f : WeightedBesselPotentialSpace E F m ℓ 2)‖ ^ 2)
-          := by
-        rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hC,
-          ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
-  exact ⟨C.toReal, ENNReal.toReal_nonneg, fun u ↦
-    ⟨summable_of_sum_range_le (fun j ↦ by positivity) fun N ↦ hN N u,
-      Real.tsum_le_of_sum_range_le (fun j ↦ by positivity) fun N ↦ hN N u⟩⟩
+  obtain ⟨C, hC, h⟩ := exists_tsum_weight_mul_enorm_dyadicBlock_sq_le χ (F := F) m ℓ
+  refine ⟨C.toReal, ENNReal.toReal_nonneg, fun u ↦ ?_⟩
+  have hu : ∑' j : ℕ, ENNReal.ofReal (((2 : ℝ) ^ (ℓ * j) * ‖dyadicBlock χ F m ℓ j u‖) ^ 2) ≤
+      ENNReal.ofReal (C.toReal * ‖u‖ ^ 2) := by
+    simp_rw [ofReal_two_rpow_mul_norm_sq]
+    rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hC,
+      ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
+    exact h u
+  have hs : Summable fun j : ℕ ↦ ((2 : ℝ) ^ (ℓ * j) * ‖dyadicBlock χ F m ℓ j u‖) ^ 2 :=
+    (ENNReal.summable_toReal (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hu)).congr fun j ↦
+      ENNReal.toReal_ofReal (by positivity)
+  refine ⟨hs, (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 ?_⟩
+  rwa [ENNReal.ofReal_tsum_of_nonneg (fun j ↦ by positivity) hs]
 
 /-- **Dyadic profile of `H^m_ℓ`, lower bound** (He 2018, Theorem 5.1), all real `m, ℓ`:
 `‖u‖²_{H^m_ℓ} ≤ C ∑_j 2^{2jℓ} ‖θ_j u‖²_{H^m}` for every `u ∈ H^m_ℓ`. -/
 theorem exists_sq_norm_le_tsum_sq_norm_dyadicBlock (m ℓ : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : WeightedBesselPotentialSpace E F m ℓ 2,
       ‖u‖ ^ 2 ≤ C * ∑' j : ℕ, ((2 : ℝ) ^ (ℓ * j) * ‖dyadicBlock χ F m ℓ j u‖) ^ 2 := by
-  obtain ⟨CL, hCL, hCLb⟩ := exists_enorm_ofSchwartz_sq_le_tsum_weight_mul_enorm_sq χ (F := F) m ℓ
-  obtain ⟨CU, hCU, hCUb⟩ := exists_summable_and_tsum_sq_norm_dyadicBlock_le χ (F := F) m ℓ
-  set S : WeightedBesselPotentialSpace E F m ℓ 2 → ℕ → ℝ :=
-    fun u j ↦ ((2 : ℝ) ^ (ℓ * j) * ‖dyadicBlock χ F m ℓ j u‖) ^ 2
-  have hSch : ∀ f : 𝓢(E, F), ‖(ofSchwartz f : WeightedBesselPotentialSpace E F m ℓ 2)‖ ^ 2 ≤
-      CL.toReal * ∑' j, S (ofSchwartz f) j := fun f ↦ by
-    rw [← ENNReal.ofReal_le_ofReal_iff (by have := (hCUb (ofSchwartz f)).2; positivity),
-      ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hCL,
-      ENNReal.ofReal_tsum_of_nonneg (fun j ↦ by positivity) (hCUb _).1,
-      ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
-    simp_rw [ofReal_two_rpow_mul_norm_sq, dyadicBlock_ofSchwartz]
-    exact hCLb f
-  have hsplit : ∀ (u : WeightedBesselPotentialSpace E F m ℓ 2) (f : 𝓢(E, F)),
-      ∑' j, S (ofSchwartz f) j ≤ 2 * ∑' j, S u j + 2 * (CU * ‖ofSchwartz f - u‖ ^ 2) := by
-    intro u f
-    have h1 := hCUb u
-    have h2 := hCUb (ofSchwartz f - u)
-    calc ∑' j, S (ofSchwartz f) j ≤ ∑' j, (2 * S u j + 2 * S (ofSchwartz f - u) j) := by
-          refine (hCUb _).1.tsum_le_tsum (fun j ↦ ?_) ((h1.1.mul_left 2).add (h2.1.mul_left 2))
-          have e : ofSchwartz f = u + (ofSchwartz f - u) := (add_sub_cancel _ _).symm
-          have hle : ‖dyadicBlock χ F m ℓ j (ofSchwartz f)‖ ≤
-              ‖dyadicBlock χ F m ℓ j u‖ + ‖dyadicBlock χ F m ℓ j (ofSchwartz f - u)‖ := by
-            conv_lhs => rw [e, map_add]
-            exact norm_add_le _ _
-          simp only [S]
-          calc ((2 : ℝ) ^ (ℓ * j) * ‖dyadicBlock χ F m ℓ j (ofSchwartz f)‖) ^ 2
-              ≤ ((2 : ℝ) ^ (ℓ * j) * ‖dyadicBlock χ F m ℓ j u‖ +
-                  (2 : ℝ) ^ (ℓ * j) * ‖dyadicBlock χ F m ℓ j (ofSchwartz f - u)‖) ^ 2 := by
-                rw [← mul_add]
-                gcongr
-            _ ≤ _ := by
-                have := add_sq_le (a := (2 : ℝ) ^ (ℓ * j) * ‖dyadicBlock χ F m ℓ j u‖)
-                  (b := (2 : ℝ) ^ (ℓ * j) * ‖dyadicBlock χ F m ℓ j (ofSchwartz f - u)‖)
-                linarith
-      _ = 2 * ∑' j, S u j + 2 * ∑' j, S (ofSchwartz f - u) j := by
-          rw [(h1.1.mul_left 2).tsum_add (h2.1.mul_left 2), tsum_mul_left, tsum_mul_left]
-      _ ≤ 2 * ∑' j, S u j + 2 * (CU * ‖ofSchwartz f - u‖ ^ 2) := by
-          gcongr
-          exact h2.2
-  refine ⟨2 * CL.toReal, by positivity, fun u ↦ ?_⟩
-  obtain ⟨x, hx, hxu⟩ := mem_closure_iff_seq_limit.1
-    ((denseRange_ofSchwartz (E := E) (F := F) (m := m) (ℓ := ℓ) (p := 2)
-      ENNReal.ofNat_ne_top) u)
-  choose f hf using hx
-  have hlim1 : Filter.Tendsto (fun n ↦ ‖x n‖ ^ 2) Filter.atTop (nhds (‖u‖ ^ 2)) :=
-    hxu.norm.pow 2
-  have hlim2 : Filter.Tendsto (fun n ↦ CL.toReal * (2 * ∑' j, S u j +
-      2 * (CU * ‖x n - u‖ ^ 2))) Filter.atTop
-      (nhds (CL.toReal * (2 * ∑' j, S u j + 2 * (CU * 0 ^ 2)))) := by
-    refine Filter.Tendsto.const_mul _ (tendsto_const_nhds.add (Filter.Tendsto.const_mul _
-      (Filter.Tendsto.const_mul _ (Filter.Tendsto.pow ?_ 2))))
-    exact tendsto_iff_norm_sub_tendsto_zero.1 hxu
-  have h := le_of_tendsto_of_tendsto' hlim1 hlim2 fun n ↦ by
-    rw [← hf n]
-    exact (hSch (f n)).trans (mul_le_mul_of_nonneg_left (hsplit u (f n)) ENNReal.toReal_nonneg)
-  simpa [S, mul_add, mul_assoc, mul_left_comm] using h
+  obtain ⟨C, hC, h⟩ := exists_enorm_sq_le_tsum_weight_mul_enorm_dyadicBlock_sq χ (F := F) m ℓ
+  obtain ⟨_, -, hs⟩ := exists_summable_and_tsum_sq_norm_dyadicBlock_le χ (F := F) m ℓ
+  refine ⟨C.toReal, ENNReal.toReal_nonneg, fun u ↦ ?_⟩
+  rw [← ENNReal.ofReal_le_ofReal_iff (mul_nonneg ENNReal.toReal_nonneg
+      (tsum_nonneg fun j ↦ by positivity)),
+    ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hC,
+    ENNReal.ofReal_tsum_of_nonneg (fun j ↦ by positivity) (hs u).1,
+    ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
+  simp_rw [ofReal_two_rpow_mul_norm_sq]
+  exact h u
 
 /-! ### Truncations to small `‖v‖` (He's (2.16)) -/
+
+/-- Dyadic blocks of distant indices annihilate each other. -/
+private theorem dyadicBlock_ofBessel_dyadicBlock_eq_zero {a w : ℝ}
+    (u : WeightedBesselPotentialSpace E F a w 2) {i j : ℕ} (hij : j ∉ window i) :
+    dyadicBlock χ F a 0 i (ofBessel (dyadicBlock χ F a w j u)) = 0 := by
+  refine BesselPotentialSpace.ext ?_
+  rw [toDistribution_dyadicBlock, toDistribution_ofBessel, toDistribution_dyadicBlock,
+    smulLeftCLM_smulLeftCLM_apply (χ.blockSchwartz j).hasTemperateGrowth
+      (hasTemperateGrowth_bracketWeight _),
+    smulLeftCLM_smulLeftCLM_apply ((χ.blockSchwartz j).hasTemperateGrowth.mul
+      (hasTemperateGrowth_bracketWeight _)) (χ.blockSchwartz i).hasTemperateGrowth]
+  have e : (χ.blockSchwartz j : E → ℂ) * bracketWeight (-0) * (χ.blockSchwartz i : E → ℂ) =
+      fun _ ↦ 0 := funext fun v ↦ by
+    simp only [Pi.mul_apply, neg_zero, bracketWeight_zero, mul_one,
+      Besov.Cutoff.blockSchwartz_apply]
+    rw [← Complex.ofReal_mul, mul_comm, χ.block_mul_block_eq_zero_of_notMem_window hij v,
+      Complex.ofReal_zero]
+  rw [e, smulLeftCLM_const, zero_smul, BesselPotentialSpace.toDistribution_zero]
 
 /-- **Truncations to small `‖v‖`** (He 2018, (2.16)), all real `a, w`: the truncation
 `U_N u = ∑_{j ≤ N} θ_j u` satisfies `‖U_N u‖_{H^a} ≤ C 2^{N (-w)⁺} ‖u‖_{H^a_w}`, uniformly in `N`.
@@ -658,33 +671,18 @@ theorem exists_norm_sum_dyadicBlock_le (a w : ℝ) : ∃ C : ℝ, 0 ≤ C ∧
       ‖∑ j ∈ Finset.range (N + 1), dyadicBlock χ F a w j u‖ ≤
         C * (2 : ℝ) ^ (max (-w) 0 * N) * ‖u‖ := by
   classical
-  obtain ⟨CL, hCL, hCLb⟩ := exists_sq_norm_le_tsum_sq_norm_dyadicBlock χ (F := F) a 0
-  obtain ⟨CU₀, -, hCU0⟩ := exists_summable_and_tsum_sq_norm_dyadicBlock_le χ (F := F) a 0
-  obtain ⟨CU, hCU, hCUb⟩ := exists_summable_and_tsum_sq_norm_dyadicBlock_le χ (F := F) a w
+  obtain ⟨CL, hCL, hL⟩ := exists_enorm_sq_le_tsum_weight_mul_enorm_dyadicBlock_sq χ (F := F) a 0
+  obtain ⟨CU, hCU, hU⟩ := exists_tsum_weight_mul_enorm_dyadicBlock_sq_le χ (F := F) a w
   obtain ⟨K, hK, hKb⟩ := exists_norm_dyadicBlock_le χ (F := F) a 0
-  refine ⟨3 * K * Real.sqrt (CL * CU), by positivity, fun N u ↦ ?_⟩
+  set D := CL * (ENNReal.ofReal K ^ 2 * (9 * CU))
+  have hD : D ≠ ⊤ := by finiteness
+  refine ⟨Real.sqrt D.toReal, by positivity, fun N u ↦ ?_⟩
   set p := max (-w) 0
   set R := Finset.range (N + 1)
   set y := ∑ j ∈ R, dyadicBlock χ F a w j u
   set v₀ : WeightedBesselPotentialSpace E F a 0 2 := ofBessel y
-  have hv₀ : ‖v₀‖ = ‖y‖ := by
-    have h := (toBesselₗᵢ E F a 0 2).symm.norm_map y
-    rwa [toBesselₗᵢ_symm_apply] at h
-  have hzero : ∀ i j, j ∉ window i →
-      dyadicBlock χ F a 0 i (ofBessel (dyadicBlock χ F a w j u)) = 0 := fun i j hij ↦ by
-    refine BesselPotentialSpace.ext ?_
-    rw [toDistribution_dyadicBlock, toDistribution_ofBessel, toDistribution_dyadicBlock,
-      smulLeftCLM_smulLeftCLM_apply (χ.blockSchwartz j).hasTemperateGrowth
-        (hasTemperateGrowth_bracketWeight _),
-      smulLeftCLM_smulLeftCLM_apply ((χ.blockSchwartz j).hasTemperateGrowth.mul
-        (hasTemperateGrowth_bracketWeight _)) (χ.blockSchwartz i).hasTemperateGrowth]
-    have e : (χ.blockSchwartz j : E → ℂ) * bracketWeight (-0) * (χ.blockSchwartz i : E → ℂ) =
-        fun _ ↦ 0 := funext fun v ↦ by
-      simp only [Pi.mul_apply, neg_zero, bracketWeight_zero, mul_one,
-        Besov.Cutoff.blockSchwartz_apply]
-      rw [← Complex.ofReal_mul, mul_comm, χ.block_mul_block_eq_zero_of_notMem_window hij v,
-        Complex.ofReal_zero]
-    rw [e, smulLeftCLM_const, zero_smul, BesselPotentialSpace.toDistribution_zero]
+  have hv₀ : ‖v₀‖ₑ = ‖y‖ₑ := by
+    simpa only [toBesselₗᵢ_symm_apply] using (toBesselₗᵢ E F a 0 2).symm.eNorm_map y
   set c : ℕ → ℝ≥0∞ := fun j ↦ if j ∈ R then ‖dyadicBlock χ F a w j u‖ₑ else 0
   have hθ : ∀ i, ‖dyadicBlock χ F a 0 i v₀‖ₑ ≤ ENNReal.ofReal K * ∑ j ∈ window i, c j := by
     intro i
@@ -703,71 +701,47 @@ theorem exists_norm_sum_dyadicBlock_le (a w : ℝ) : ∃ C : ℝ, 0 ≤ C ∧
               LinearIsometryEquiv.norm_map] at h
             rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul hK]
             exact ENNReal.ofReal_le_ofReal h
-          · rw [hzero i j hj, eNorm_zero]
+          · rw [dyadicBlock_ofBessel_dyadicBlock_eq_zero χ u hj, eNorm_zero]
       _ = ENNReal.ofReal K * ∑ j ∈ window i, c j := by
           rw [Finset.sum_ite_mem, Finset.mul_sum, Finset.inter_comm, ← Finset.sum_ite_mem]
           exact Finset.sum_congr rfl fun j _ ↦ by simp only [c]; split_ifs <;> simp
-  have hc : ∀ j, c j ≤ ENNReal.ofReal ((2 : ℝ) ^ (p * N)) *
-      (weight w j * ‖dyadicBlock χ F a w j u‖ₑ) := fun j ↦ by
+  have hc : ∀ j, c j ≤ weight p N * (weight w j * ‖dyadicBlock χ F a w j u‖ₑ) := fun j ↦ by
     simp only [c]
     split_ifs with hj
     · rw [← mul_assoc]
       refine le_mul_of_one_le_left zero_le ?_
-      rw [weight, ← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add two_pos,
-        ← ENNReal.ofReal_one]
-      refine ENNReal.ofReal_le_ofReal (Real.one_le_rpow one_le_two ?_)
       have hjN : (j : ℝ) ≤ N := by exact_mod_cast Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
-      rcases le_total 0 w with hw | hw
-      · have : p = 0 := max_eq_right (by linarith)
-        rw [this]
-        positivity
-      · have : p = -w := max_eq_left (by linarith)
-        rw [this]
-        nlinarith
+      calc 1 = weight 0 j := (Besov.Cutoff.weight_zero j).symm
+        _ ≤ weight (p + w) j := Besov.Cutoff.weight_mono (by linarith [le_max_left (-w) 0]) j
+        _ = weight p j * weight w j := Besov.Cutoff.weight_add _ _ _
+        _ ≤ weight p N * weight w j := by
+            refine mul_le_mul_left (ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow_of_exponent_le
+              one_le_two (mul_le_mul_of_nonneg_left hjN (le_max_right _ _)))) _
     · exact zero_le
-  have hL := hCLb v₀
-  rw [← ENNReal.ofReal_le_ofReal_iff (by have := (hCU0 v₀).2; positivity),
-    ENNReal.ofReal_mul hCL, ENNReal.ofReal_tsum_of_nonneg (fun j ↦ by positivity) (hCU0 v₀).1,
-    ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm, ← ofReal_norm, hv₀] at hL
-  simp_rw [ofReal_two_rpow_mul_norm_sq] at hL
-  have hU := (hCUb u).2
-  rw [← ENNReal.ofReal_le_ofReal_iff (by positivity),
-    ENNReal.ofReal_tsum_of_nonneg (fun j ↦ by positivity) (hCUb u).1] at hU
-  simp_rw [ofReal_two_rpow_mul_norm_sq] at hU
-  have hfin : ENNReal.ofReal (‖y‖ ^ 2) ≤
-      ENNReal.ofReal ((3 * K * Real.sqrt (CL * CU) * (2 : ℝ) ^ (p * N) * ‖u‖) ^ 2) := by
-    calc ENNReal.ofReal (‖y‖ ^ 2)
-        = ENNReal.ofReal ‖y‖ ^ 2 := ENNReal.ofReal_pow (norm_nonneg _) 2
-      _ ≤ ENNReal.ofReal CL * ∑' i, (weight 0 i * ‖dyadicBlock χ F a 0 i v₀‖ₑ) ^ 2 := hL
-      _ ≤ ENNReal.ofReal CL * ∑' i, (ENNReal.ofReal K * ∑ j ∈ window i, c j) ^ 2 := by
-          refine mul_le_mul_right (tsum_le_tsum fun i ↦
-            pow_le_pow_left₀ zero_le ?_ 2) _
-          simp only [Besov.Cutoff.weight, zero_mul, Real.rpow_zero, ENNReal.ofReal_one, one_mul]
+  have hfin : ‖y‖ₑ ^ 2 ≤ D * (weight p N * ‖u‖ₑ) ^ 2 := by
+    calc ‖y‖ₑ ^ 2 ≤ CL * ∑' i, (weight 0 i * ‖dyadicBlock χ F a 0 i v₀‖ₑ) ^ 2 := hv₀ ▸ hL v₀
+      _ ≤ CL * ∑' i, (ENNReal.ofReal K * ∑ j ∈ window i, c j) ^ 2 := by
+          refine mul_le_mul_right (tsum_le_tsum fun i ↦ pow_le_pow_left₀ zero_le ?_ 2) _
+          rw [Besov.Cutoff.weight_zero, one_mul]
           exact hθ i
-      _ = ENNReal.ofReal CL * (ENNReal.ofReal K ^ 2 * ∑' i, (∑ j ∈ window i, c j) ^ 2) := by
-          simp_rw [mul_pow]
-          rw [ENNReal.tsum_mul_left]
-      _ ≤ ENNReal.ofReal CL * (ENNReal.ofReal K ^ 2 * (9 * ∑' j, c j ^ 2)) := by
+      _ ≤ CL * (ENNReal.ofReal K ^ 2 * (9 * ∑' j, c j ^ 2)) := by
+          simp_rw [mul_pow, ENNReal.tsum_mul_left]
           gcongr
           exact Besov.tsum_sum_window_sq_le c
-      _ ≤ ENNReal.ofReal CL * (ENNReal.ofReal K ^ 2 * (9 * (ENNReal.ofReal ((2 : ℝ) ^ (p * N)) ^ 2
-            * ENNReal.ofReal (CU * ‖u‖ ^ 2)))) := by
+      _ ≤ CL * (ENNReal.ofReal K ^ 2 * (9 * (weight p N ^ 2 * (CU * ‖u‖ₑ ^ 2)))) := by
           gcongr
           refine (tsum_le_tsum fun j ↦ pow_le_pow_left₀ zero_le (hc j) 2).trans ?_
-          simp_rw [mul_pow (ENNReal.ofReal _)]
-          rw [ENNReal.tsum_mul_left]
+          simp_rw [mul_pow (weight p N), ENNReal.tsum_mul_left]
           gcongr
-      _ = ENNReal.ofReal (CL * (K ^ 2 * (9 * (((2 : ℝ) ^ (p * N)) ^ 2 * (CU * ‖u‖ ^ 2))))) := by
-          rw [ENNReal.ofReal_mul hCL, ENNReal.ofReal_mul (sq_nonneg K),
-            ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 9), ENNReal.ofReal_mul (sq_nonneg _),
-            ENNReal.ofReal_pow hK, ENNReal.ofReal_pow (by positivity : (0 : ℝ) ≤ 2 ^ (p * N)),
-            ENNReal.ofReal_ofNat]
-      _ = _ := by
-          congr 1
-          rw [mul_pow, mul_pow, mul_pow, mul_pow, Real.sq_sqrt (by positivity)]
-          ring
-  rw [ENNReal.ofReal_le_ofReal_iff (by positivity)] at hfin
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 hfin
+          exact hU u
+      _ = _ := by simp only [D]; ring
+  have hreal := ENNReal.toReal_mono (ENNReal.mul_ne_top hD (ENNReal.pow_ne_top
+    (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top))) hfin
+  simp only [ENNReal.toReal_mul, ENNReal.toReal_pow, toReal_eNorm] at hreal
+  rw [ENNReal.toReal_ofReal (by positivity)] at hreal
+  rw [mul_assoc]
+  refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 ?_
+  rwa [mul_pow, Real.sq_sqrt ENNReal.toReal_nonneg]
 
 end WeightedBesselPotentialSpace
 

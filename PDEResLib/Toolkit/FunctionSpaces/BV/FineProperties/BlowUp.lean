@@ -74,36 +74,18 @@ theorem tendsto_setIntegral_fderiv_mul_indicator [IsFiniteMeasureOnCompacts μ] 
     (φ : 𝓓(V, ℝ)) (w : E) :
     Tendsto (fun k ↦ ∫ z in V, fderiv ℝ φ z w * (S k).indicator (fun _ ↦ (1 : ℝ)) z ∂μ) atTop
       (𝓝 (∫ z in V, fderiv ℝ φ z w * H.indicator (fun _ ↦ (1 : ℝ)) z ∂μ)) := by
-  set K := tsupport φ
-  have hK : IsCompact K := φ.hasCompactSupport
-  have hKV : K ⊆ (V : Set E) := φ.tsupport_subset
-  have hKfin : IsFiniteMeasure (μ.restrict K) := ⟨by
-    rw [Measure.restrict_apply_univ]
-    exact hK.measure_lt_top⟩
-  have h0 (z : E) (hz : z ∉ K) : fderiv ℝ φ z w = 0 := by
-    rw [image_eq_zero_of_notMem_tsupport (f := fderiv ℝ φ)
-      fun hz' ↦ hz (tsupport_fderiv_subset ℝ hz')]
-    rfl
-  have e (T : Set E) : ∫ z in V, fderiv ℝ φ z w * T.indicator (fun _ ↦ (1 : ℝ)) z ∂μ =
-      ∫ z in K, ⟪T.indicator (fun _ ↦ (1 : ℝ)) z, fderiv ℝ φ z w⟫ ∂μ := by
-    rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero V.isOpen.measurableSet hKV
-      fun z hz ↦ by rw [h0 z hz.2, zero_mul]]
-    rfl
-  have hc : Continuous fun z ↦ fderiv ℝ φ z w :=
-    (φ.contDiff.continuous_fderiv (by simp)).clm_apply continuous_const
-  obtain ⟨C, hC⟩ := hc.bounded_above_of_compact_support
-    ((φ.hasCompactSupport.fderiv ℝ).mono fun z hz hz' ↦ hz (by
-      dsimp only
-      rw [hz']
-      rfl))
+  rcases φ.hasCompactSupport.eq_zero_or_finiteDimensional ℝ φ.continuous with h0 | _
+  · simp [h0]
   have hi {T : Set E} (hT : MeasurableSet T) :
-      Integrable (T.indicator fun _ ↦ (1 : ℝ)) (μ.restrict K) :=
-    (integrable_const _).indicator hT
-  simp only [e]
-  refine tendsto_integral_inner_of_tendsto_eLpNorm (fun k ↦ hi (hS k)) (hi hH) ?_
-    hc.aestronglyMeasurable (.of_forall hC)
-  simp only [eLpNorm_indicator_one_sub (hS _).nullMeasurableSet hH.nullMeasurableSet]
-  exact h K hKV hK
+      LocallyIntegrableOn (T.indicator fun _ ↦ (1 : ℝ)) V μ :=
+    ((locallyIntegrable_const 1).indicator hT).locallyIntegrableOn _
+  have e (z : E) : (TestFunction.lineDerivCLM ℝ w φ : 𝓓(V, ℝ)) z = fderiv ℝ φ z w := by
+    simpa using (φ.contDiff.differentiable (by simp) z).lineDeriv_eq_fderiv
+  have h1 := tendsto_integral_inner_testFunction (fun k ↦ hi (hS k)) (hi hH) (fun K hK hKc ↦ by
+    simpa only [eLpNorm_indicator_one_sub (hS _).nullMeasurableSet hH.nullMeasurableSet]
+      using h K hK hKc) (TestFunction.lineDerivCLM ℝ w φ)
+  simp only [e] at h1
+  exact h1
 
 /-- The mean oscillation of `1_A` around the step function in `B_r(x)`, in terms of the rescaled
 set. -/
@@ -120,25 +102,12 @@ theorem setLAverage_indicator_sub_stepProfile (hA : MeasurableSet A) (x ν : E) 
     hA.symmDiff (hQo.measurableSet.preimage (measurable_id.sub_const x))
   have e1 (y : E) : ‖A.indicator (fun _ ↦ (1 : ℝ)) y - stepProfile ν (1 : ℝ) 0 (y - x)‖ₑ =
       D.indicator (fun _ ↦ (1 : ℝ≥0∞)) y := by
-    by_cases h1 : y ∈ A <;> by_cases h2 : 0 < ⟪y - x, ν⟫
-    · rw [indicator_of_notMem (show y ∉ D from fun h ↦ h.elim (fun h ↦ h.2 h2) fun h ↦ h.2 h1)]
-      simp [stepProfile, h1, h2]
-    · rw [indicator_of_mem (show y ∈ D from .inl ⟨h1, h2⟩)]
-      simp [stepProfile, h1, h2]
-    · rw [indicator_of_mem (show y ∈ D from .inr ⟨h2, h1⟩)]
-      simp [stepProfile, h1, h2]
-    · rw [indicator_of_notMem (show y ∉ D from fun h ↦ h.elim (fun h ↦ h1 h.1) fun h ↦ h2 h.1)]
-      simp [stepProfile, h1, h2]
+    by_cases h1 : y ∈ A <;> by_cases h2 : 0 < ⟪y - x, ν⟫ <;>
+      simp [D, stepProfile, Set.mem_symmDiff, h1, h2]
   have e2 : (fun z ↦ x + r • z) ⁻¹' (D ∩ closedBall x r) =
       (((fun z ↦ x + r • z) ⁻¹' A) ∆ {z | 0 < ⟪z, ν⟫}) ∩ closedBall 0 1 := by
     ext z
-    have h1 : x + r • z ∈ closedBall x r ↔ z ∈ closedBall (0 : E) 1 := by
-      rw [mem_closedBall_iff_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hr.le,
-        mem_closedBall_zero_iff]
-      exact mul_le_iff_le_one_right hr
-    have h2 : 0 < ⟪x + r • z - x, ν⟫ ↔ 0 < ⟪z, ν⟫ := by
-      rw [add_sub_cancel_left, real_inner_smul_left, mul_pos_iff_of_pos_left hr]
-    simp only [D, mem_preimage, mem_inter_iff, Set.mem_symmDiff, mem_ofPred_eq, h1, h2]
+    simp [D, Set.mem_symmDiff, norm_smul, abs_of_pos hr, hr, real_inner_smul_left]
   have h3 := measure_preimage_add_smul (μ := μ) x hr (D ∩ closedBall x r)
   rw [e2] at h3
   have hrn : 0 < r ^ finrank ℝ E := by positivity
@@ -167,144 +136,131 @@ private theorem measure_ne_zero_of_tendsto {S : ℕ → Set E} {T : Set E} {s c 
     · exact .inl ⟨.inl ⟨hz.1, hT⟩, hz.2⟩
   exact (ENNReal.ofReal_pos.2 hc).ne' (le_antisymm h1 zero_le)
 
+/-- Rescaling of a lower density bound: if `c (r s) ^ n ≤ μ(T ∩ B_{rs}(x))`, then the set
+`r⁻¹ (T - x)` has volume at least `c s ^ n` in `B_s(0)`. -/
+private theorem le_measure_preimage_add_smul_inter {T : Set E} {c r s : ℝ} (hr : 0 < r)
+    (h : c * (r * s) ^ finrank ℝ E ≤ μ.real (T ∩ closedBall x (r * s))) :
+    c * s ^ finrank ℝ E ≤ μ.real (((fun z ↦ x + r • z) ⁻¹' T) ∩ closedBall 0 s) := by
+  have e : ((fun z ↦ x + r • z) ⁻¹' T) ∩ closedBall 0 s =
+      (fun z ↦ x + r • z) ⁻¹' (T ∩ closedBall x (r * s)) := by
+    ext z
+    simp [norm_smul, abs_of_pos hr, hr]
+  rw [e, measureReal_def, measure_preimage_add_smul x hr, ENNReal.toReal_mul,
+    ENNReal.toReal_ofReal (by positivity), ← measureReal_def, ← div_eq_inv_mul,
+    le_div_iff₀ (by positivity)]
+  exact (by ring : _ = c * (r * s) ^ finrank ℝ E).trans_le h
+
+/-- An `L¹_loc` limit `H` of rescalings `r⁻¹ (A - x)`, `r → 0`, is monotone in the direction of the
+inner normal. -/
+private theorem exists_monotone_of_tendsto_rescale (hu : MemBV μ Ω (A.indicator fun _ ↦ (1 : ℝ)))
+    (h : HasInnerNormal μ Ω A x ν) (hA : MeasurableSet A) {r : ℕ → ℝ} {K₀ : ℝ}
+    (hr : ∀ k, 0 < r k ∧ ball x (2 * r k) ⊆ Ω ∧ (r k ^ finrank ℝ E)⁻¹ * r k *
+      (perimeterMeasure μ Ω A).real (closedBall x (2 * r k)) ≤ K₀)
+    (hr0 : Tendsto (fun k ↦ 2 * r k) atTop (𝓝[>] 0)) {H : Set E} (hH : MeasurableSet H)
+    (hconv : ∀ K ⊆ ball (0 : E) 2, IsCompact K →
+      Tendsto (fun k ↦ μ.restrict K (((fun z ↦ x + r k • z) ⁻¹' A) ∆ H)) atTop (𝓝 0)) :
+    ∃ N : Set E, μ N = 0 ∧ ∀ z ∈ ball (0 : E) 2 \ N, ∀ z' ∈ ball (0 : E) 2 \ N,
+      ⟪z, ν⟫ ≤ ⟪z', ν⟫ → z ∈ H → z' ∈ H := by
+  obtain ⟨Z, hZ, hmono⟩ := exists_ae_monotone_inner (μ := μ) (Ω := ⟨ball 0 2, isOpen_ball⟩)
+    (ν := ν) (u := H.indicator fun _ ↦ (1 : ℝ)) (convex_ball 0 2)
+    ((integrableOn_const measure_ball_lt_top.ne).indicator hH) fun w hw φ hφ ↦ by
+      obtain ⟨M, hM⟩ := φ.contDiff.continuous.bounded_above_of_compact_support φ.hasCompactSupport
+      have hM' (z : E) : φ z ≤ M := (le_abs_self _).trans (hM z)
+      have hM0 : 0 ≤ M := (hφ 0).trans (hM' 0)
+      have hlim := tendsto_setIntegral_fderiv_mul_indicator (V := ⟨ball 0 2, isOpen_ball⟩)
+        (fun k ↦ hA.preimage (by fun_prop)) hH hconv φ w
+      have h0 : Tendsto (fun ε ↦ M * ‖w‖ * ε * K₀) (𝓝[>] 0) (𝓝 0) :=
+        ((by fun_prop : Continuous fun ε ↦ M * ‖w‖ * ε * K₀).tendsto' 0 0 (by simp)).mono_left
+          nhdsWithin_le_nhds
+      refine ge_of_tendsto h0 ?_
+      filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
+      refine le_of_tendsto hlim ?_
+      filter_upwards [hr0.eventually (h.eventually_setIntegral_norm_sub_le hu hε)] with k hk
+      obtain ⟨h1, h2, h3⟩ := hr k
+      refine (setIntegral_fderiv_mul_preimage_le hu h1 h2 hw φ hφ hM').trans ?_
+      have h4 : 0 ≤ (r k ^ finrank ℝ E)⁻¹ * r k := by positivity
+      refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hk (by positivity)) h4).trans ?_
+      exact (by ring : _ = M * ‖w‖ * ε * _).trans_le (mul_le_mul_of_nonneg_left h3 (by positivity))
+  refine ⟨Z, hZ, fun z hz z' hz' hle hzH ↦ ?_⟩
+  by_contra hcon
+  have h1 := hmono z hz z' hz' hle
+  rw [indicator_of_mem hzH, indicator_of_notMem hcon] at h1
+  linarith
+
 /-- The blow-up theorem for a Borel set. -/
 private theorem hasProfile_of_measurableSet (hn : 2 ≤ finrank ℝ E) (hA : MeasurableSet A)
     (hx : x ∈ Ω) (hu : MemBV μ Ω (A.indicator fun _ ↦ (1 : ℝ))) (h : HasInnerNormal μ Ω A x ν) :
     HasProfile μ (A.indicator fun _ ↦ (1 : ℝ)) x (stepProfile ν 1 0) := by
   obtain ⟨c, hc0, hc⟩ := exists_density_estimates μ hn
   have hdens := hc Ω A hA.nullMeasurableSet hu x ⟨hx, ν, h⟩
-  have hup := h.eventually_perimeterMeasure_le hx hu
   set n := finrank ℝ E
   set K₀ : ℝ := 2 * (n * 2 ^ (n - 1) * μ.real (ball (0 : E) 1))
-  have hK₀ : 0 ≤ K₀ := by positivity
-  let B : Opens E := ⟨ball 0 2, isOpen_ball⟩
-  have hscale {a : ℝ} (ha : 0 < a) : Tendsto (fun r : ℝ ↦ r * a) (𝓝[>] 0) (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-    · have h1 : Continuous fun r : ℝ ↦ r * a := by fun_prop
-      simpa using (h1.tendsto 0).mono_left nhdsWithin_le_nhds
-    · filter_upwards [self_mem_nhdsWithin] with r hr using mul_pos hr ha
+  have hscale {a : ℝ} (ha : 0 < a) : Tendsto (fun r : ℝ ↦ a * r) (𝓝[>] 0) (𝓝[>] 0) :=
+    tendsto_nhdsWithin_iff.2 ⟨((by fun_prop : Continuous fun r : ℝ ↦ a * r).tendsto' 0 0
+      (by simp)).mono_left nhdsWithin_le_nhds, by
+        filter_upwards [self_mem_nhdsWithin] with r hr using mul_pos ha hr⟩
   obtain ⟨ρ₀, hρ₀, hb⟩ := nhds_basis_ball.mem_iff.1 (Ω.isOpen.mem_nhds hx)
   have hev : ∀ᶠ r in 𝓝[>] (0 : ℝ), 0 < r ∧ ball x (2 * r) ⊆ Ω ∧
       (r ^ n)⁻¹ * r * (perimeterMeasure μ Ω A).real (closedBall x (2 * r)) ≤ K₀ := by
-    filter_upwards [Ioo_mem_nhdsGT (half_pos hρ₀), (hscale two_pos).eventually hup] with r hr hr'
-    refine ⟨hr.1, (ball_subset_ball (by linarith [hr.2])).trans hb, ?_⟩
-    rw [mul_comm r 2] at hr'
-    exact inv_pow_mul_mul_le_of_le (by omega) hr.1 hr'
+    filter_upwards [Ioo_mem_nhdsGT (half_pos hρ₀),
+      (hscale two_pos).eventually (h.eventually_perimeterMeasure_le hx hu)] with r hr hr'
+    exact ⟨hr.1, (ball_subset_ball (by linarith [hr.2])).trans hb,
+      inv_pow_mul_mul_le_of_le (by omega) hr.1 hr'⟩
   refine tendsto_of_subseq_tendsto fun ns hns ↦ ?_
   obtain ⟨N, hN⟩ := eventually_atTop.1 (hns.eventually hev)
-  let S : ℕ → Set E := fun k ↦ (fun z ↦ x + ns (k + N) • z) ⁻¹' A
-  have hSm (k : ℕ) : MeasurableSet (S k) := hA.preimage (by fun_prop)
-  have hSP (k : ℕ) : perimeter μ B (S k) ≤ ENNReal.ofReal K₀ := by
-    obtain ⟨h1, h2, h3⟩ := hN (k + N) (Nat.le_add_left N k)
-    exact (perimeter_preimage_add_smul_le hu h1 h2).trans (ENNReal.ofReal_le_ofReal h3)
-  obtain ⟨H, ψ, hψ, hH, hconv, -⟩ := exists_subseq_tendsto_measure_symmDiff (Ω := B) (μ := μ)
-    (fun k ↦ (hSm k).nullMeasurableSet) fun V _ hV ↦ ⟨ENNReal.ofReal K₀, ENNReal.ofReal_ne_top,
-      fun k ↦ (perimeter_mono (subset_closure.trans hV)).trans (hSP k)⟩
+  replace hN (k : ℕ) := hN (k + N) (Nat.le_add_left N k)
+  have hSm (k : ℕ) : MeasurableSet ((fun z ↦ x + ns (k + N) • z) ⁻¹' A) :=
+    hA.preimage (by fun_prop)
+  obtain ⟨H, ψ, hψ, hH, hconv, -⟩ := exists_subseq_tendsto_measure_symmDiff
+    (Ω := ⟨ball 0 2, isOpen_ball⟩) (μ := μ) (fun k ↦ (hSm k).nullMeasurableSet) fun V _ hV ↦
+      ⟨ENNReal.ofReal K₀, ENNReal.ofReal_ne_top, fun k ↦
+        (perimeter_mono (subset_closure.trans hV)).trans ((perimeter_preimage_add_smul_le hu
+          (hN k).1 (hN k).2.1).trans (ENNReal.ofReal_le_ofReal (hN k).2.2))⟩
   have hρ : Tendsto (fun k ↦ ns (ψ k + N)) atTop (𝓝[>] 0) :=
     hns.comp ((tendsto_add_atTop_nat N).comp hψ.tendsto_atTop)
   refine ⟨fun k ↦ ψ k + N, ?_⟩
-  -- the limit is monotone in the direction `ν`
-  have hBfin : μ (ball (0 : E) 2) ≠ ⊤ := measure_ball_lt_top.ne
-  obtain ⟨Z, hZ, hmono⟩ := exists_ae_monotone_inner (μ := μ) (Ω := B) (ν := ν)
-    (u := H.indicator fun _ ↦ (1 : ℝ)) (convex_ball 0 2)
-    ((integrableOn_const hBfin).indicator hH) fun w hw φ hφ ↦ by
-      obtain ⟨M, hM⟩ := φ.contDiff.continuous.bounded_above_of_compact_support φ.hasCompactSupport
-      have hM' (z : E) : φ z ≤ M := (le_abs_self _).trans (hM z)
-      have hM0 : 0 ≤ M := (hφ 0).trans (hM' 0)
-      have hlim := tendsto_setIntegral_fderiv_mul_indicator (fun k ↦ hSm (ψ k)) hH hconv φ w
-      have hε (ε : ℝ) (hε : 0 < ε) :
-          ∫ z in B, fderiv ℝ φ z w * H.indicator (fun _ ↦ (1 : ℝ)) z ∂μ ≤ M * ‖w‖ * K₀ * ε := by
-        refine le_of_tendsto hlim ?_
-        filter_upwards [((hscale two_pos).comp hρ).eventually
-          (h.eventually_setIntegral_norm_sub_le hu hε)] with k hk
-        obtain ⟨h1, h2, h3⟩ := hN (ψ k + N) (Nat.le_add_left N (ψ k))
-        refine (setIntegral_fderiv_mul_preimage_le hu h1 h2 hw φ hφ hM').trans ?_
-        rw [Function.comp_apply, mul_comm _ (2 : ℝ)] at hk
-        have h4 : 0 ≤ (ns (ψ k + N) ^ n)⁻¹ * ns (ψ k + N) := by positivity
-        calc (ns (ψ k + N) ^ n)⁻¹ * ns (ψ k + N) * (M * ‖w‖ * _)
-            ≤ (ns (ψ k + N) ^ n)⁻¹ * ns (ψ k + N) * (M * ‖w‖ * (ε *
-              (perimeterMeasure μ Ω A).real (closedBall x (2 * ns (ψ k + N))))) := by gcongr
-          _ = M * ‖w‖ * ε * ((ns (ψ k + N) ^ n)⁻¹ * ns (ψ k + N) *
-              (perimeterMeasure μ Ω A).real (closedBall x (2 * ns (ψ k + N)))) := by ring
-          _ ≤ M * ‖w‖ * ε * K₀ := by gcongr
-          _ = _ := by ring
-      by_contra! hcon
-      set I := ∫ z in B, fderiv ℝ φ z w * H.indicator (fun _ ↦ (1 : ℝ)) z ∂μ
-      have hD : 0 ≤ M * ‖w‖ * K₀ := by positivity
-      have h5 := hε (I / (2 * (M * ‖w‖ * K₀ + 1))) (by positivity)
-      have h6 : M * ‖w‖ * K₀ * (I / (2 * (M * ‖w‖ * K₀ + 1))) ≤ I / 2 := by
-        rw [mul_div_assoc', div_le_div_iff₀ (by positivity) two_pos]
-        nlinarith
-      linarith
+  obtain ⟨Z, hZ, hmono⟩ := exists_monotone_of_tendsto_rescale hu h hA
+    (fun k ↦ hN (ψ k)) ((hscale two_pos).comp hρ) hH hconv
   -- the density estimates pass to the limit
-  have hsub {s : ℝ} (hs : s ≤ 1) : closedBall (0 : E) s ⊆ B :=
+  have hsub {s : ℝ} (hs : s ≤ 1) : closedBall (0 : E) s ⊆ ball 0 2 :=
     closedBall_subset_ball (by linarith)
-  have hball {r s : ℝ} (hr : 0 < r) (z : E) :
-      x + r • z ∈ closedBall x (r * s) ↔ z ∈ closedBall (0 : E) s := by
-    rw [mem_closedBall_iff_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hr.le,
-      mem_closedBall_zero_iff, mul_le_mul_iff_right₀ hr]
   have hvol (T : Set E) {s : ℝ} (hs : 0 < s) (hT : ∀ᶠ r in 𝓝[>] (0 : ℝ),
       c * r ^ n ≤ μ.real (T ∩ closedBall x r)) : ∀ᶠ k in atTop, c * s ^ n ≤
         μ.real (((fun z ↦ x + ns (ψ k + N) • z) ⁻¹' T) ∩ closedBall 0 s) := by
     filter_upwards [((hscale hs).comp hρ).eventually hT] with k hk
-    have h1 := (hN (ψ k + N) (Nat.le_add_left N (ψ k))).1
-    set r := ns (ψ k + N)
-    have e1 : ((fun z ↦ x + r • z) ⁻¹' T) ∩ closedBall 0 s =
-        (fun z ↦ x + r • z) ⁻¹' (T ∩ closedBall x (r * s)) := by
-      ext z
-      exact and_congr_right fun _ ↦ (hball h1 z).symm
-    have hrn : 0 < r ^ n := by positivity
-    rw [e1, measureReal_def, measure_preimage_add_smul x h1, ENNReal.toReal_mul,
-      ENNReal.toReal_ofReal (by positivity), ← measureReal_def, ← div_eq_inv_mul,
-      le_div_iff₀ hrn]
-    refine le_trans (le_of_eq ?_) hk
-    change _ = c * (r * s) ^ n
-    ring
+    exact le_measure_preimage_add_smul_inter (hN (ψ k)).1 (by rwa [mul_comm _ s])
   have hpos1 : ∀ s ∈ Ioc (0 : ℝ) 1, μ (H ∩ closedBall 0 s) ≠ 0 := fun s hs ↦
     measure_ne_zero_of_tendsto (mul_pos hc0 (pow_pos hs.1 n))
       (hconv _ (hsub hs.2) (isCompact_closedBall _ _))
       (hvol A hs.1 (hdens.mono fun r hr ↦ hr.1))
   have hpos2 : ∀ s ∈ Ioc (0 : ℝ) 1, μ (closedBall 0 s \ H) ≠ 0 := fun s hs ↦ by
-    have h1 := measure_ne_zero_of_tendsto (μ := μ) (T := Hᶜ)
-      (S := fun k ↦ (fun z ↦ x + ns (ψ k + N) • z) ⁻¹' Aᶜ) (mul_pos hc0 (pow_pos hs.1 n)) (by
-        refine (hconv _ (hsub hs.2) (isCompact_closedBall _ _)).congr fun k ↦ ?_
-        rw [preimage_compl, compl_symmDiff_compl])
-      (hvol Aᶜ hs.1 (hdens.mono fun r hr ↦ by
-        rw [inter_comm, ← sdiff_eq]
-        exact hr.2.1))
-    rwa [inter_comm, ← sdiff_eq] at h1
+    rw [sdiff_eq, inter_comm]
+    refine measure_ne_zero_of_tendsto (mul_pos hc0 (pow_pos hs.1 n)) ?_
+      (hvol Aᶜ hs.1 (hdens.mono fun r hr ↦ by rw [inter_comm, ← sdiff_eq]; exact hr.2.1))
+    simpa only [preimage_compl, compl_symmDiff_compl] using
+      hconv _ (hsub hs.2) (isCompact_closedBall _ _)
   -- the limit is the half-space
-  have hν0 : ν ≠ 0 := fun h0 ↦ by
-    have h1 := h.1
-    simp [h0] at h1
   have hplane : μ {z : E | ⟪z, ν⟫ = 0} = 0 := by
-    have h1 : {z : E | ⟪z, ν⟫ = 0} = (LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ) : Set E) := by
+    have h1 : {z : E | ⟪z, ν⟫ = 0} = ((ℝ ∙ ν)ᗮ : Submodule ℝ E) := by
       ext z
-      simp [real_inner_comm]
+      simp [Submodule.mem_orthogonal_singleton_iff_inner_left]
     rw [h1]
-    refine Measure.addHaar_submodule μ _ fun htop ↦ hν0 ?_
-    have h2 : ν ∈ LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ) := htop ▸ Submodule.mem_top
-    simpa using h2
+    refine Measure.addHaar_submodule μ _ fun htop ↦ one_ne_zero (h.1.symm.trans ?_)
+    simpa [Submodule.mem_orthogonal_singleton_iff_inner_left] using
+      (htop ▸ Submodule.mem_top : ν ∈ (ℝ ∙ ν)ᗮ)
   have hHQ : H =ᵐ[μ.restrict (closedBall 0 1)] {z | 0 < ⟪z, ν⟫} := by
     refine Filter.eventuallyEqSet_iff.2 ?_
     filter_upwards [ae_restrict_mem measurableSet_closedBall,
       ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 hplane),
       ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 hZ)] with z hz1 hz2 hz3
-    refine mem_iff_inner_pos_of_monotone h.1 hZ (fun y hy y' hy' hle hyH ↦ ?_) hpos1 hpos2
-      ⟨hsub le_rfl hz1, hz3⟩ hz2
-    have h1 := hmono y hy y' hy' hle
-    by_contra hcon
-    rw [indicator_of_mem hyH, indicator_of_notMem hcon] at h1
-    linarith
+    exact mem_iff_inner_pos_of_monotone h.1 hZ hmono hpos1 hpos2 ⟨hsub le_rfl hz1, hz3⟩ hz2
   -- conclusion
-  have hV0 : μ (closedBall (0 : E) 1) ≠ 0 := (measure_closedBall_pos μ 0 one_pos).ne'
   have h1 := ENNReal.Tendsto.div_const (hconv _ (hsub le_rfl) (isCompact_closedBall _ _))
-    (.inr hV0)
+    (.inr (measure_closedBall_pos μ (0 : E) one_pos).ne')
   rw [ENNReal.zero_div] at h1
   refine h1.congr fun k ↦ ?_
-  rw [setLAverage_indicator_sub_stepProfile hA x ν (hN (ψ k + N) (Nat.le_add_left N (ψ k))).1]
-  congr 1
-  exact measure_congr (Filter.EventuallyEqSet.symmDiff .rfl hHQ)
+  rw [setLAverage_indicator_sub_stepProfile hA x ν (hN (ψ k)).1]
+  exact congrArg (· / _) (measure_congr (Filter.EventuallyEqSet.symmDiff .rfl hHQ))
 
 /-- **De Giorgi's blow-up theorem**: at a point `x` of the reduced boundary of `A` with inner normal
 `ν`, the function `1_A` has the blow-up profile equal to `1` on the half-space `⟪z, ν⟫ > 0` and to

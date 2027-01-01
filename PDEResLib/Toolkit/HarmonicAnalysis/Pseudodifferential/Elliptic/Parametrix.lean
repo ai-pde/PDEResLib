@@ -108,35 +108,27 @@ theorem exists_inverse_one_sub (hr : IsSymbol 1 0 (-1) r) :
     obtain ⟨k', hk', hkk'⟩ := h N
     rw [hk.eq_of_pseudodiffOp_eq hk' hkk']
     exact hk'.mono (by linarith)
+  have hop {a b c : E × E → F →L[ℂ] F} (ha : IsSymbol 1 0 0 a) (hb : IsSymbol 1 0 0 b)
+      (hc : IsSymbol 1 0 0 c) : pseudodiffOp (fun z ↦ symbolComp a b z - c z)
+        = pseudodiffOp a * pseudodiffOp b - pseudodiffOp c := by
+    have h := ha.symbolComp hb
+    rw [add_zero] at h
+    rw [pseudodiffOp_sub h hc, ← pseudodiffOp_comp ha hb]
+    rfl
+  have he0 (N : ℕ) : IsSymbol 1 0 0 (e N) := (he N).mono (by simp)
   refine ⟨s, hs0, hsm ?_ fun N ↦ ⟨fun z ↦ symbolComp (e N) q z - symbolPow r N z, ?_, ?_⟩,
     hsm ?_ fun N ↦ ⟨fun z ↦ symbolComp q (e N) z - symbolPow r N z, ?_, ?_⟩⟩
   · simpa using (hs0.symbolComp hq).sub (by simpa using hI)
-  · have h1 := (he N).symbolComp hq
-    rw [add_zero] at h1
-    exact h1.sub (hr.symbolPow N)
-  · have h1 := (hs0.symbolComp hq)
-    have h2 := (he N).symbolComp hq
-    rw [add_zero] at h1 h2
-    refine (pseudodiffOp_sub h1 hI).trans (Eq.trans ?_ (pseudodiffOp_sub h2 (hr.symbolPow N)).symm)
-    rw [← pseudodiffOp_comp hs0 hq, ← pseudodiffOp_comp (he N) hq, hOpq, hOps N, pseudodiffOp_id,
-      pseudodiffOp_symbolPow hr]
-    change (pseudodiffOp (e N) + ∑ j ∈ Finset.range N, A ^ j) * (1 - A) - 1
-      = pseudodiffOp (e N) * (1 - A) - A ^ N
-    rw [add_mul, geom_sum_mul_neg]
+  · simpa using ((he N).symbolComp hq).sub (by simpa using hr.symbolPow N)
+  · refine (hop hs0 hq hI).trans (Eq.trans ?_ (hop (he0 N) hq (hpow0 N)).symm)
+    rw [hOpq, hOps N, pseudodiffOp_id, pseudodiffOp_symbolPow hr, add_mul, geom_sum_mul_neg]
+    change _ + (1 - A ^ N) - 1 = _ - A ^ N
     abel
   · simpa using (hq.symbolComp hs0).sub (by simpa using hI)
-  · have h1 := hq.symbolComp (he N)
-    rw [zero_add] at h1
-    exact h1.sub (hr.symbolPow N)
-  · have h1 := (hq.symbolComp hs0)
-    have h2 := hq.symbolComp (he N)
-    rw [zero_add] at h1 h2
-    refine (pseudodiffOp_sub h1 hI).trans (Eq.trans ?_ (pseudodiffOp_sub h2 (hr.symbolPow N)).symm)
-    rw [← pseudodiffOp_comp hq hs0, ← pseudodiffOp_comp hq (he N), hOpq, hOps N, pseudodiffOp_id,
-      pseudodiffOp_symbolPow hr]
-    change (1 - A) * (pseudodiffOp (e N) + ∑ j ∈ Finset.range N, A ^ j) - 1
-      = (1 - A) * pseudodiffOp (e N) - A ^ N
-    rw [mul_add, mul_neg_geom_sum]
+  · simpa using (hq.symbolComp (he N)).sub (by simpa using hr.symbolPow N)
+  · refine (hop hq hs0 hI).trans (Eq.trans ?_ (hop hq (he0 N) (hpow0 N)).symm)
+    rw [hOpq, hOps N, pseudodiffOp_id, pseudodiffOp_symbolPow hr, mul_add, mul_neg_geom_sum]
+    change _ + (1 - A ^ N) - 1 = _ - A ^ N
     abel
 
 end Neumann

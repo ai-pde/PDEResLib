@@ -150,8 +150,6 @@ private theorem HasWeakFTaylorSeriesUpTo.locallyIntegrableOn_apply
 
 /-! ### The Leibniz rule -/
 
-variable [μ.IsAddHaarMeasure]
-
 /-- **The Leibniz rule for weak derivatives**: if `D` is a family of weak differentials of `f` up
 to order `k` on `Ω` and `ψ ∈ C^k(Ω)`, then `ψ • f` has the family of weak differentials
 `D^j (ψ • f) x = leibniz j (D^• ψ x) (D • x)`, i.e.
@@ -280,7 +278,7 @@ theorem MemWkp.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le (hp : 1 ≤ p)
 /-! ### Multipliers with bounded derivatives -/
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F]
-  [μ.IsAddHaarMeasure] in
+  in
 /-- Bounds on a set `S` for each of the iterated derivatives `D^i ψ`, `i ≤ k`, give one common
 bound. -/
 theorem exists_bound_iteratedFDeriv {S : Set E}

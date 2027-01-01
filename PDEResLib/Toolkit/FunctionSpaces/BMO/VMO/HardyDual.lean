@@ -143,7 +143,6 @@ theorem exists_denseRange_test : ∃ w : ℕ → Space n ℝ, (∀ i, w i ∈ te
         (dist_triangle _ b' _).trans (by gcongr; exact dist_triangle _ _ _)
     _ < ε / 2 + (0 + 2 * (ε / 8)) + ε / 4 := by
         have := dist_ofTest_le hv hvc (hc (e i)) (hcc (e i)) (by positivity) (.of_forall h2)
-        rw [h5]
         linarith
     _ = ε := by ring
 
@@ -194,14 +193,9 @@ theorem exists_H1_approx (ℓ : StrongDual ℝ (cmo n)) (w : ℕ → cmo n) (N :
     exact h1
   exfalso
   obtain ⟨f, u, hfu, hup⟩ := geometric_hahn_banach_closed_point hconv isClosed_closure hp
-  set α : Fin N → ℝ := fun i ↦ f (Pi.single i 1)
+  set α : Fin N → ℝ := fun i ↦ f fun j ↦ if i = j then 1 else 0
   have hf (q : Fin N → ℝ) : f q = ∑ i, α i * q i := by
-    conv_lhs => rw [← Finset.univ_sum_single q]
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have : Pi.single i (q i) = q i • (Pi.single i 1 : Fin N → ℝ) := by
-      rw [← Pi.single_smul, smul_eq_mul, mul_one]
-    rw [this, map_smul, smul_eq_mul, mul_comm]
+    simpa [mul_comm] using f.toLinearMap.pi_apply_eq_sum_univ q
   set b : cmo n := ∑ i, α i • w i
   have hfL (x : H1 n) : f (L x) = pairingSpace (b : Space n ℝ) x := by
     rw [hf, ← hardyToDual_apply, map_sum]
@@ -214,31 +208,19 @@ theorem exists_H1_approx (ℓ : StrongDual ℝ (cmo n)) (w : ℕ → cmo n) (N :
     exact hfu _ (subset_closure ⟨x, mem_closedBall_zero_iff.2 hx, rfl⟩)
   have hu0 : 0 < u := by simpa using hball 0 (by simpa using hM)
   have hbM : M * ‖pairingSpace (b : Space n ℝ)‖ ≤ u := by
-    rcases hM.eq_or_lt with hM0 | hM0
-    · rw [← hM0, zero_mul]
-      exact hu0.le
-    rw [mul_comm, ← le_div_iff₀ hM0]
-    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x ↦ ?_
-    rcases eq_or_ne x 0 with rfl | hx
-    · simp
-    have hxn : 0 < ‖x‖ := norm_pos_iff.2 hx
-    have h1 (s : ℝ) (hs : |s| = 1) : s * pairingSpace (b : Space n ℝ) x ≤ u / M * ‖x‖ := by
-      have h2 := hball ((s * (M / ‖x‖)) • x) (by
-        rw [norm_smul, Real.norm_eq_abs, abs_mul, hs, one_mul, abs_of_pos (by positivity),
-          div_mul_cancel₀ _ hxn.ne'])
-      rw [map_smul, smul_eq_mul] at h2
-      have h3 : s * pairingSpace (b : Space n ℝ) x =
-          s * (M / ‖x‖) * pairingSpace (b : Space n ℝ) x * (‖x‖ / M) := by field_simp
-      rw [h3, div_mul_eq_mul_div, ← mul_div_assoc]
-      gcongr
-    rw [Real.norm_eq_abs]
-    refine abs_le'.2 ⟨by simpa using h1 1 (by simp), by simpa using h1 (-1) (by simp)⟩
+    rw [← Real.norm_of_nonneg hM, ← norm_smul]
+    refine ContinuousLinearMap.opNorm_le_of_unit_norm hu0.le fun x hx ↦ ?_
+    have h1 := hball (M • x) (by rw [norm_smul, hx, mul_one, Real.norm_of_nonneg hM])
+    have h2 := hball (-(M • x)) (by rw [norm_neg, norm_smul, hx, mul_one, Real.norm_of_nonneg hM])
+    rw [map_neg] at h2
+    rw [show (M • pairingSpace (b : Space n ℝ)) x = pairingSpace (b : Space n ℝ) (M • x) by
+      rw [map_smul]; rfl, Real.norm_eq_abs, abs_le]
+    exact ⟨by linarith, h1.le⟩
   have h1 : ℓ b ≤ ‖ℓ‖ * ‖(b : Space n ℝ)‖ := (le_abs_self _).trans (ℓ.le_opNorm b)
   have h2 := norm_le_two_mul_norm_pairingSpace (b : Space n ℝ)
   have h3 : ‖ℓ‖ * ‖(b : Space n ℝ)‖ ≤ M * ‖pairingSpace (b : Space n ℝ)‖ := by
     calc _ ≤ ‖ℓ‖ * (2 * ‖pairingSpace (b : Space n ℝ)‖) := by gcongr
       _ = _ := by ring
-  rw [hfp] at hup
   linarith
 
 /-- Every functional on the closure of the test functions is given by an element of `H¹`, with a

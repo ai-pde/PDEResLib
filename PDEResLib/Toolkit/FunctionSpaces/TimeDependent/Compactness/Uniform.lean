@@ -25,10 +25,9 @@ continuous **injective** linear map, and `a < b`.
   The `Y`-valued continuous representative `ũ` of `j ∘ i ∘ f` takes values in `j '' K` on `[a, b]`
   (a closed set containing `ũ t` for a.e. `t`), and the representative of `i ∘ f` is
   `(j|_K)⁻¹ ∘ ũ` (`Function.invFunOn`).
-* Ehrling's lemma, extended to `K` by continuity, gives for every `η > 0` a constant `C_η` with
-  `‖y₁ - y₂‖ ≤ 2 η M + C_η ‖j y₁ - j y₂‖` on `K`: the inverse of `j` on `j '' K` is uniformly
-  continuous with a modulus depending only on `M`. Continuity in `B` follows from continuity of
-  `ũ`, and equicontinuity of the family from the Hölder bound
+* Since `K` is compact and `j` is continuous and injective, the inverse of `j` on `j '' K` is
+  uniformly continuous, with a modulus depending only on `K`. Continuity in `B` follows from
+  continuity of `ũ`, and equicontinuity of the family from the Hölder bound
   `‖ũ t - ũ s‖ ≤ |t - s|^{1 - 1/r} ‖u'‖_{Lʳ}`, which needs `r > 1` (Simon's hypothesis).
 * Compactness is Arzelà–Ascoli (`BoundedContinuousFunction.arzela_ascoli`) transported to
   `C(Icc a b, B)` by `ContinuousMap.isometryEquivBoundedOfCompact`.
@@ -50,28 +49,16 @@ variable {X B Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 variable {i : X →L[ℝ] B} {j : B →L[ℝ] Y}
 
 omit [CompleteSpace Y] in
-/-- Ehrling's inequality `‖i x‖ ≤ η ‖x‖ + C ‖j (i x)‖`, extended by continuity to differences of
-points of `closure (i '' closedBall 0 M)`. -/
-private theorem norm_sub_le_of_mem_closure_image {η Cη M : ℝ} (hη : 0 ≤ η)
-    (hEhr : ∀ x, ‖i x‖ ≤ η * ‖x‖ + Cη * ‖j (i x)‖) {y₁ y₂ : B}
-    (h₁ : y₁ ∈ closure (i '' closedBall 0 M)) (h₂ : y₂ ∈ closure (i '' closedBall 0 M)) :
-    ‖y₁ - y₂‖ ≤ η * (2 * M) + Cη * ‖j y₁ - j y₂‖ := by
-  have hT : IsClosed {q : B × B | ‖q.1 - q.2‖ ≤ η * (2 * M) + Cη * ‖j q.1 - j q.2‖} :=
-    isClosed_le (continuous_fst.sub continuous_snd).norm (continuous_const.add
-      (continuous_const.mul ((j.continuous.comp continuous_fst).sub
-        (j.continuous.comp continuous_snd)).norm))
-  have hsub : (i '' closedBall 0 M) ×ˢ (i '' closedBall 0 M) ⊆
-      {q : B × B | ‖q.1 - q.2‖ ≤ η * (2 * M) + Cη * ‖j q.1 - j q.2‖} := by
-    rintro ⟨_, _⟩ ⟨⟨x₁, hx₁, rfl⟩, ⟨x₂, hx₂, rfl⟩⟩
-    rw [mem_closedBall_zero_iff] at hx₁ hx₂
-    have h := hEhr (x₁ - x₂)
-    rw [map_sub, map_sub] at h
-    have hx : ‖x₁ - x₂‖ ≤ 2 * M := (norm_sub_le _ _).trans (by linarith)
-    calc ‖i x₁ - i x₂‖ ≤ η * ‖x₁ - x₂‖ + Cη * ‖j (i x₁) - j (i x₂)‖ := h
-      _ ≤ η * (2 * M) + Cη * ‖j (i x₁) - j (i x₂)‖ := by gcongr
-  have h := closure_minimal hsub hT
-  rw [closure_prod_eq] at h
-  exact h (Set.mk_mem_prod h₁ h₂)
+/-- The inverse of `j` is uniformly continuous on `j '' K` for compact `K`: for every `ε > 0` there
+is `ρ > 0` with `‖y₁ - y₂‖ < ε` for all `y₁, y₂ ∈ K` with `‖j y₁ - j y₂‖ < ρ`. -/
+private theorem exists_forall_norm_sub_lt {K : Set B} (hK : IsCompact K)
+    (hj : Function.Injective j) {ε : ℝ} (hε : 0 < ε) :
+    ∃ ρ > 0, ∀ y₁ ∈ K, ∀ y₂ ∈ K, ‖j y₁ - j y₂‖ < ρ → ‖y₁ - y₂‖ < ε := by
+  have hT : IsClosed {q : B × B | ε ≤ ‖q.1 - q.2‖} := isClosed_le (by fun_prop) (by fun_prop)
+  obtain ⟨ρ, hρ, h⟩ := ((hK.prod hK).inter_right hT).exists_forall_le' (a := 0)
+    (f := fun q ↦ ‖j q.1 - j q.2‖) (by fun_prop) fun q hq ↦
+      norm_pos_iff.2 (sub_ne_zero.2 fun e ↦ hε.not_ge (by simpa [hj e] using hq.2))
+  exact ⟨ρ, hρ, fun y₁ h₁ y₂ h₂ hy ↦ not_le.1 fun hle ↦ (h (y₁, y₂) ⟨⟨h₁, h₂⟩, hle⟩).not_gt hy⟩
 
 /-- The continuous representative, with the information used for compactness: it takes values in
 `closure (i '' closedBall 0 M)` and its image under `j` satisfies the fundamental theorem of
@@ -110,28 +97,16 @@ private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Functi
   set w : ℝ → B := fun t ↦ Function.invFunOn j K (ũ t) with hwdef
   have hw : ∀ t ∈ Icc a b, w t ∈ K ∧ j (w t) = ũ t := fun t ht ↦
     ⟨Function.invFunOn_mem (hmem t ht), Function.invFunOn_eq (hmem t ht)⟩
-  -- continuity of `w` on `[a, b]`, from Ehrling's lemma
   have hwc : ContinuousOn w (Icc a b) := by
     rw [Metric.continuousOn_iff]
     intro t ht ε hε
-    set η := ε / (4 * (|M| + 1)) with hη
-    have hη0 : 0 < η := by positivity
-    obtain ⟨Cη, hCη0, hEhr⟩ := hi.exists_norm_le_mul_add_mul_norm_comp j hj hη0
-    obtain ⟨δ, hδ, hδu⟩ := Metric.continuousOn_iff.1 hcont t ht (ε / (2 * (Cη + 1)))
-      (by positivity)
+    obtain ⟨ρ, hρ, hρε⟩ := exists_forall_norm_sub_lt hK hj hε
+    obtain ⟨δ, hδ, hδu⟩ := Metric.continuousOn_iff.1 hcont t ht ρ hρ
     refine ⟨δ, hδ, fun s hs hst ↦ ?_⟩
-    have hd := hδu s hs hst
-    rw [dist_eq_norm] at hd ⊢
-    have h1 := norm_sub_le_of_mem_closure_image hη0.le hEhr (hw s hs).1 (hw t ht).1
-    rw [(hw s hs).2, (hw t ht).2] at h1
-    have h2 : η * (2 * M) ≤ ε / 2 := by
-      rw [hη, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) two_pos]
-      nlinarith [le_abs_self M, abs_nonneg M]
-    have h3 : Cη * ‖ũ s - ũ t‖ ≤ Cη * (ε / (2 * (Cη + 1))) := by gcongr
-    have h4 : Cη * (ε / (2 * (Cη + 1))) < ε / 2 := by
-      rw [mul_div_assoc', div_lt_div_iff₀ (by positivity) two_pos]
-      nlinarith
-    linarith
+    rw [dist_eq_norm]
+    refine hρε _ (hw s hs).1 _ (hw t ht).1 ?_
+    rw [(hw s hs).2, (hw t ht).2, ← dist_eq_norm]
+    exact hδu s hs hst
   refine ⟨⟨(Icc a b).domRestrict w, hwc.domRestrict⟩, ?_, fun t ↦ (hw t t.property).1, fun s t ↦ ?_⟩
   · filter_upwards [hgood, ae_restrict_mem measurableSet_Ioo] with t ht htI
     have htI' : t ∈ Icc a b := Ioo_subset_Icc_self htI
@@ -201,36 +176,21 @@ theorem exists_isCompact_closure_of_bounded_of_bounded_deriv (hab : a < b) (hr :
   -- uniform equicontinuity
   have hmod : ∀ ε > 0, ∃ δ > 0, ∀ s t : Icc a b, dist s t < δ → ∀ k, dist (v k s) (v k t) < ε := by
     intro ε hε
-    set η := ε / (4 * ((C : ℝ) + 1)) with hη
-    have hη0 : 0 < η := by positivity
-    obtain ⟨Cη, hCη0, hEhr⟩ := hi.exists_norm_le_mul_add_mul_norm_comp j hj hη0
-    set κ := Cη * C' with hκ
-    have hκ0 : 0 ≤ κ := mul_nonneg hCη0 C'.coe_nonneg
-    set δ := (ε / (2 * (κ + 1))) ^ θ⁻¹ with hδ
-    refine ⟨δ, by positivity, fun s t hst k ↦ ?_⟩
+    obtain ⟨ρ, hρ, hρε⟩ := exists_forall_norm_sub_lt hK hj hε
+    refine ⟨(ρ / (C' + 1)) ^ θ⁻¹, by positivity, fun s t hst k ↦ ?_⟩
     rw [dist_eq_norm]
-    have h1 := norm_sub_le_of_mem_closure_image hη0.le hEhr (hvK k s) (hvK k t)
-    have h2 : ‖j (v k s) - j (v k t)‖ ≤ |(s : ℝ) - t| ^ θ * C' := by
-      rw [hFTC k t s]
-      refine (norm_intervalIntegral_le_of_memLp hr.le (hgm k) t.property s.property).trans ?_
-      gcongr
-      exact ENNReal.toReal_le_coe_of_le_coe (hgC k)
-    have h3 : |(s : ℝ) - t| ^ θ < ε / (2 * (κ + 1)) := by
-      have hlt : |(s : ℝ) - t| < δ := by rwa [Subtype.dist_eq, Real.dist_eq] at hst
-      calc |(s : ℝ) - t| ^ θ < δ ^ θ := Real.rpow_lt_rpow (abs_nonneg _) hlt hθ
-        _ = ε / (2 * (κ + 1)) := Real.rpow_inv_rpow (by positivity) hθ.ne'
-    have h4 : η * (2 * C) ≤ ε / 2 := by
-      rw [hη, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) two_pos]
-      nlinarith [C.coe_nonneg]
-    have h5 : Cη * (|(s : ℝ) - t| ^ θ * C') ≤ κ * (ε / (2 * (κ + 1))) := by
-      rw [hκ, mul_comm (|(s : ℝ) - t| ^ θ), ← mul_assoc]
-      gcongr
-    have h6 : κ * (ε / (2 * (κ + 1))) < ε / 2 := by
-      rw [mul_div_assoc', div_lt_div_iff₀ (by positivity) two_pos]
-      nlinarith
-    calc ‖v k s - v k t‖ ≤ η * (2 * C) + Cη * ‖j (v k s) - j (v k t)‖ := h1
-      _ ≤ η * (2 * C) + Cη * (|(s : ℝ) - t| ^ θ * C') := by gcongr
-      _ < ε := by linarith
+    refine hρε _ (hvK k s) _ (hvK k t) ?_
+    rw [hFTC k t s]
+    calc ‖∫ τ in (t : ℝ)..s, g k τ‖ ≤ |(s : ℝ) - t| ^ θ * C' := by
+          refine (norm_intervalIntegral_le_of_memLp hr.le (hgm k) t.property s.property).trans ?_
+          gcongr
+          exact ENNReal.toReal_le_coe_of_le_coe (hgC k)
+      _ ≤ ρ / (C' + 1) * C' := by
+          gcongr
+          exact (Real.le_rpow_inv_iff_of_pos (abs_nonneg _) (by positivity) hθ).1 hst.le
+      _ < ρ := by
+          rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
+          linarith
   -- Arzelà–Ascoli
   set Φ := ContinuousMap.isometryEquivBoundedOfCompact (Icc a b) B
   have hA : IsCompact (closure (range fun k ↦ Φ (v k))) := by

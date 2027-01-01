@@ -56,15 +56,11 @@ private theorem zero_notMem_map_succ {j : ℕ} (s : Finset (Fin j)) :
 
 /-- `univ.filter (fun i : Fin j ↦ i.succ ∈ s.map (Fin.succEmb j))` equals `s`. -/
 private theorem preimage_succ_map {j : ℕ} (s : Finset (Fin j)) :
-    univ.filter (fun i : Fin j ↦ i.succ ∈ s.map (Fin.succEmb j)) = s := by
-  ext i
-  simp
+    univ.filter (fun i : Fin j ↦ i.succ ∈ s.map (Fin.succEmb j)) = s := by simp
 
 /-- `univ.filter (fun i : Fin j ↦ i.succ ∈ insert 0 (s.map (Fin.succEmb j)))` equals `s`. -/
 private theorem preimage_succ_insert {j : ℕ} (s : Finset (Fin j)) :
-    univ.filter (fun i : Fin j ↦ i.succ ∈ insert 0 (s.map (Fin.succEmb j))) = s := by
-  ext i
-  simp [Fin.succ_ne_zero]
+    univ.filter (fun i : Fin j ↦ i.succ ∈ insert 0 (s.map (Fin.succEmb j))) = s := by simp
 
 /-- `finsetFinSucc j` is bijective. -/
 private theorem finsetFinSucc_bijective (j : ℕ) : Function.Bijective (finsetFinSucc j) := by

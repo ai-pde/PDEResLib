@@ -124,8 +124,7 @@ theorem laplacian_norm_sq_gradient {u : E → ℝ} {x : E} (hu : ContDiffAt ℝ 
   have hv : (fun y ↦ ‖gradient u y‖ ^ 2) = ∑ i, fun y ↦ (fderiv ℝ u y (e i)) ^ 2 := by
     funext y
     rw [← e.sum_sq_inner_right (gradient u y), Finset.sum_apply]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [real_inner_comm, inner_gradient_left]
+    simp
   have hD2 : ContDiffAt ℝ 2 (fderiv ℝ u) x := hu.fderiv_right (m := 2) (by norm_num)
   have hdi : ∀ i, ContDiffAt ℝ 2 (fun y ↦ fderiv ℝ u y (e i)) x := fun i ↦
     hD2.clm_apply contDiffAt_const
@@ -172,8 +171,6 @@ theorem integral_ball_eq_smul_unitBall (c : E) {r : ℝ} (hr : 0 < r) (f : E →
   have ht : ∫ x in ball c r, f x = ∫ z in ball (0 : E) r, f (c + z) := by
     rw [← (measurePreserving_add_left volume c).setIntegral_preimage_emb
       (measurableEmbedding_addLeft c) f (ball c r)]
-    congr 1
-    ext z
     simp
   rw [ht, Measure.setIntegral_comp_smul_of_pos volume (fun z ↦ f (c + z)) (ball (0 : E) 1) hr,
     smul_unitBall hr.ne', Real.norm_of_nonneg hr.le, smul_eq_mul, ← mul_assoc,

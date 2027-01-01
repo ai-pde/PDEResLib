@@ -284,50 +284,42 @@ private theorem tendstoUniformlyOn_pow_of_norm_pow_le {G : ℝ → X →L[𝕜] 
     (fun n t ht ↦ (hG _ (div_nonneg ht.1 n.cast_nonneg) n).trans (le_max_left _ _))
     (fun t ht ↦ (hT.norm_le_of_mem_Icc ht).trans (le_max_right _ _)) hD (fun x hx ↦ ?_) x
   obtain ⟨z, -, hlim⟩ := hA x hx
-  have hTKx := Metric.tendstoUniformlyOn_iff.1 (hTK x τ)
-  rw [Metric.tendstoUniformlyOn_iff]
-  intro ε hε
-  obtain ⟨h0, hh0, hP0⟩ := (nhdsGT_basis (0 : ℝ)).eventually_iff.1 (hTKx (ε / 2) (by positivity))
-  set K := ‖z‖ + 1
-  obtain ⟨h1, hh1, hP1⟩ := (nhdsGT_basis (0 : ℝ)).eventually_iff.1
-    (hlim.norm.eventually (gt_mem_nhds (lt_add_one ‖z‖)))
-  have hm : 0 < min h0 h1 := lt_min hh0 hh1
-  have hn1 := (tendsto_const_div_atTop_nhds_zero_nat |τ|).eventually (gt_mem_nhds hm)
-  have hsq : Tendsto (fun n : ℕ ↦ M * K * |τ| * (√(n : ℝ))⁻¹) atTop (𝓝 0) := by
-    have h := ((Real.continuous_sqrt.tendsto 0).comp
-      (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ))).const_mul (M * K * |τ|)
-    simpa [Function.comp_def, Real.sqrt_inv] using h
-  filter_upwards [hn1, hsq.eventually (gt_mem_nhds (half_pos hε)), eventually_gt_atTop 0]
-    with n hn1 hn2 hn0 t ht
-  rcases ht.1.eq_or_lt with rfl | htpos
-  · simpa [hG0] using hε
-  have hnpos : (0 : ℝ) < n := Nat.cast_pos.2 hn0
-  have hh : 0 < t / (n : ℝ) := div_pos htpos hnpos
-  have hhm : t / (n : ℝ) < min h0 h1 :=
-    lt_of_le_of_lt (div_le_div_of_nonneg_right (ht.2.trans (le_abs_self τ)) hnpos.le) hn1
-  have e1 := hP0 (show t / (n : ℝ) ∈ Ioo 0 h0 from ⟨hh, hhm.trans_le (min_le_left _ _)⟩) t ht
-  rw [ofBounded_chernoffGenerator_apply, max_eq_left hh.le,
-    show t * (t / (n : ℝ))⁻¹ = n by field_simp] at e1
-  have hGh : ‖G (t / (n : ℝ)) x - x‖ ≤ t / (n : ℝ) * K := by
-    have := hP1 (show t / (n : ℝ) ∈ Ioo 0 h1 from ⟨hh, hhm.trans_le (min_le_right _ _)⟩)
-    rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hh.le)] at this
-    rw [← inv_mul_le_iff₀ hh]
-    exact this.le
-  have e2 := norm_exp_smul_sub_one_apply_sub_pow_apply_le (hG (t / (n : ℝ)) hh.le) n x
-  have e3 : √(n : ℝ) * M * ‖G (t / (n : ℝ)) x - x‖ < ε / 2 := by
-    calc √(n : ℝ) * M * ‖G (t / (n : ℝ)) x - x‖ ≤ √(n : ℝ) * M * (t / (n : ℝ) * K) :=
-          mul_le_mul_of_nonneg_left hGh (by positivity)
-      _ = M * K * t * (√(n : ℝ) / n) := by ring
-      _ = M * K * t * (√(n : ℝ))⁻¹ := by rw [Real.sqrt_div_self', one_div]
-      _ ≤ M * K * |τ| * (√(n : ℝ))⁻¹ := by
-          gcongr
-          exact ht.2.trans (le_abs_self τ)
-      _ < ε / 2 := hn2
-  set E := NormedSpace.exp (((n : ℝ) : 𝕜) • (G (t / (n : ℝ)) - 1))
-  calc dist (T t x) ((G (t / (n : ℝ)) ^ n) x)
-      ≤ dist (T t x) (E x) + dist (E x) ((G (t / (n : ℝ)) ^ n) x) := dist_triangle _ _ _
-    _ < ε / 2 + ε / 2 := add_lt_add e1 (by rw [dist_eq_norm]; exact e2.trans_lt e3)
-    _ = ε := add_halves ε
+  set L : Filter (ℕ × ℝ) := atTop ×ˢ 𝓟 (Ioc 0 τ)
+  suffices h : Tendsto (fun q : ℕ × ℝ ↦ dist (T q.2 x) ((G (q.2 / q.1) ^ q.1) x)) L (𝓝 0) by
+    refine Metric.tendstoUniformlyOn_iff.2 fun ε hε ↦
+      (eventually_prod_principal_iff.1 (h.eventually_lt_const hε)).mono fun n hn t ht ↦ ?_
+    rcases ht.1.eq_or_lt with rfl | h0
+    · simpa [hG0] using hε
+    · exact hn t ⟨h0, ht.2⟩
+  have hpos : ∀ᶠ q : ℕ × ℝ in L, 0 < q.1 ∧ q.2 ∈ Ioc 0 τ :=
+    (eventually_gt_atTop 0).prod_mk (mem_principal_self _)
+  have hdiv {u : ℕ → ℝ} (hu0 : ∀ n, 0 ≤ u n) (hu : Tendsto u atTop atTop) :
+      Tendsto (fun q : ℕ × ℝ ↦ q.2 / u q.1) L (𝓝 0) :=
+    squeeze_zero' (hpos.mono fun q hq ↦ div_nonneg hq.2.1.le (hu0 _))
+      (hpos.mono fun q hq ↦ div_le_div_of_nonneg_right hq.2.2 (hu0 _))
+      ((tendsto_const_nhds.div_atTop hu).comp tendsto_fst)
+  have hh : Tendsto (fun q : ℕ × ℝ ↦ q.2 / q.1) L (𝓝[>] 0) := tendsto_nhdsWithin_iff.2
+    ⟨hdiv (fun n ↦ n.cast_nonneg) tendsto_natCast_atTop_atTop,
+      hpos.mono fun q hq ↦ div_pos hq.2.1 (Nat.cast_pos.2 hq.1)⟩
+  -- `exp (t C_h) x → T t x` at `h = t / n`, and Chernoff's lemma with `√n h = t / √n → 0`
+  have h1 := (tendstoUniformlyOn_iff_tendsto.1 (hTK x τ)).comp
+    (hh.prodMk (tendsto_principal.2 (hpos.mono fun q hq ↦ Ioc_subset_Icc_self hq.2)))
+  have h2 := (hdiv (fun n ↦ Real.sqrt_nonneg n)
+    (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)).mul
+      ((hlim.comp hh).norm.const_mul M)
+  refine squeeze_zero' (.of_forall fun _ ↦ dist_nonneg) (hpos.mono fun ⟨n, t⟩ ⟨hn, ht⟩ ↦ ?_)
+    (by simpa using (tendsto_uniformity_iff_dist_tendsto_zero.1 h1).add h2)
+  have hn' : (0 : ℝ) < n := Nat.cast_pos.2 hn
+  have hh' : 0 < t / (n : ℝ) := div_pos ht.1 hn'
+  refine (dist_triangle _ _ _).trans (add_le_add le_rfl ?_)
+  simp only
+  rw [ofBounded_chernoffGenerator_apply, max_eq_left hh'.le,
+    show t * (t / (n : ℝ))⁻¹ = n by field_simp [ht.1.ne'], dist_eq_norm, norm_smul,
+    Real.norm_of_nonneg (div_pos hn' ht.1).le]
+  refine (norm_exp_smul_sub_one_apply_sub_pow_apply_le (hG _ hh'.le) n x).trans_eq ?_
+  have := ht.1.ne'
+  field_simp
+  rw [Real.sq_sqrt hn'.le, mul_comm M]
 
 /-- **Chernoff's product formula.** Let `F : ℝ → (X →L X)` with `F 0 = 1` and
 `‖F h ^ n‖ ≤ M e^{ωnh}` for `h ≥ 0`, and let `D` be a core of the generator `A` of a
@@ -370,22 +362,15 @@ theorem tendstoUniformlyOn_pow_of_hasCore {F : ℝ → X →L[𝕜] X} {M ω : �
       Tendsto (fun h : ℝ ↦ h⁻¹ • (G h x - x)) (𝓝[>] 0) (𝓝 z) := by
     intro x hx
     refine ⟨_, (T.hasGenAt_generator ⟨x, hD.le_domain hx⟩).rescale (μ := ω), ?_⟩
-    have hder : HasDerivAt (fun h : ℝ ↦ Real.exp (-(ω * h))) (-ω) 0 := by
-      have := ((hasDerivAt_id (0 : ℝ)).const_mul ω).neg.exp
-      simpa using this
-    have hexp : Tendsto (fun h : ℝ ↦ h⁻¹ * (Real.exp (-(ω * h)) - 1)) (𝓝[>] 0) (𝓝 (-ω)) := by
-      have := (hasDerivAt_iff_tendsto_slope.1 hder).mono_left
-        (nhdsWithin_mono (0 : ℝ) (show Ioi (0 : ℝ) ⊆ {0}ᶜ from fun _ hh ↦ hh.ne'))
-      refine this.congr fun h ↦ ?_
-      simp [slope_def_field]
-      ring
-    have hc1 : Tendsto (fun h : ℝ ↦ Real.exp (-(ω * h))) (𝓝[>] 0) (𝓝 1) := by
-      simpa using hder.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-    have hlim := (hc1.smul (hA x hx)).add (hexp.smul_const x)
-    rw [one_smul, neg_smul, ← sub_eq_add_neg] at hlim
-    refine hlim.congr fun h ↦ ?_
-    simp only [hGdef, smul_apply, ← RCLike.real_smul_eq_coe_smul (K := 𝕜)]
-    module
+    have hF' : HasDerivWithinAt (fun h ↦ F h x) (T.generator ⟨x, hD.le_domain hx⟩) (Ioi 0) 0 := by
+      rw [hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi]
+      simpa [slope_fun_def, hF0] using hA x hx
+    have hexp : HasDerivAt (fun h : ℝ ↦ Real.exp (-(ω * h))) (-ω) 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).const_mul ω).neg.exp
+    have hG' := hexp.hasDerivWithinAt.smul hF'
+    rw [hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi] at hG'
+    simpa [slope_fun_def, hF0, hGdef, ← RCLike.real_smul_eq_coe_smul (K := 𝕜), sub_eq_add_neg]
+      using hG'
   have hmain := tendstoUniformlyOn_pow_of_norm_pow_le hG0 hG (IsBound.rescale T hT ω) hlam
     (dense_of_hasCore hD) hdense hA' x τ
   rw [Metric.tendstoUniformlyOn_iff] at hmain ⊢
@@ -405,12 +390,8 @@ theorem tendstoUniformlyOn_pow_of_hasCore {F : ℝ → X →L[𝕜] X} {M ω : �
       (mul_le_mul_of_nonneg_left ht.2 (abs_nonneg ω)))
   rw [dist_eq_norm, key, norm_smul, RCLike.norm_ofReal, abs_of_pos (Real.exp_pos _)]
   have := hn t ht
-  rw [dist_eq_norm] at this
-  calc Real.exp (ω * t) * ‖(T.rescale ω) t x - (G (t / n) ^ n) x‖
-      ≤ Real.exp (|ω| * τ) * ‖(T.rescale ω) t x - (G (t / n) ^ n) x‖ :=
-        mul_le_mul_of_nonneg_right hle (norm_nonneg _)
-    _ < Real.exp (|ω| * τ) * (ε / Real.exp (|ω| * τ)) := mul_lt_mul_of_pos_left this hE
-    _ = ε := by field_simp
+  rw [dist_eq_norm, lt_div_iff₀' hE] at this
+  exact (mul_le_mul_of_nonneg_right hle (norm_nonneg _)).trans_lt this
 
 end Chernoff
 

@@ -21,6 +21,8 @@ endpoint constant replaced by `Cₙ`.
 
 ## Main results
 
+* `PDEResLib.eLpNorm_fderiv_norm_rpow_le`: `‖D(‖u‖^γ)‖_{L^r} ≤ γ ‖u‖_{L^{q(γ-1)}}^{γ-1} ‖Du‖_{Lᵖ}`,
+  `1/r = 1/q + 1/p`.
 * `PDEResLib.eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint`: the `C¹_c` statement.
 * `PDEResLib.MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_endpoint` and
   `PDEResLib.MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_endpoint`: the statements on
@@ -37,6 +39,26 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
   {n' : ℝ≥0} {Cn : ℝ≥0} {p p' : ℝ≥0}
 
+omit [FiniteDimensional ℝ E] [CompleteSpace F] [μ.IsAddHaarMeasure] in
+/-- **The derivative of a power of the norm in `L^r`**: for `u ∈ C¹(E; F)` with values in a Hilbert
+space, `1 < γ` and `1/r = 1/q + 1/p`,
+`‖D(‖u‖^γ)‖_{L^r} ≤ γ ‖u‖_{L^{q(γ-1)}}^{γ-1} ‖Du‖_{Lᵖ}`. -/
+theorem eLpNorm_fderiv_norm_rpow_le [SecondCountableTopology E] {u : E → F} (hu : ContDiff ℝ 1 u)
+    {γ : ℝ} (hγ : 1 < γ) (q p r : ℝ≥0∞) [ENNReal.HolderTriple q p r] :
+    eLpNorm (fderiv ℝ fun x ↦ ‖u x‖ ^ γ) r μ ≤ ENNReal.ofReal γ *
+      (eLpNorm u (q * ENNReal.ofReal (γ - 1)) μ ^ (γ - 1) * eLpNorm (fderiv ℝ u) p μ) := by
+  have hg : Continuous fun x ↦ ‖u x‖ ^ (γ - 1) :=
+    hu.continuous.norm.rpow_const fun _ ↦ .inr (by linarith)
+  have hum := hu.continuous.aestronglyMeasurable (μ := μ)
+  have hDu := (hu.continuous_fderiv one_ne_zero).aestronglyMeasurable (μ := μ)
+  rw [← eLpNorm_norm_rpow u hum (by linarith)]
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    ((hu.norm_rpow hγ).continuous_fderiv one_ne_zero).aestronglyMeasurable
+    (g := (fun x ↦ ‖u x‖ ^ (γ - 1)) • fderiv ℝ u) (.of_forall fun x ↦ ?_) r).trans
+    (mul_le_mul' le_rfl (eLpNorm_smul_le_mul_eLpNorm hg.aestronglyMeasurable hDu))
+  rw [Pi.smul_apply', norm_smul, Real.norm_of_nonneg (by positivity), ← mul_assoc]
+  exact norm_fderiv_norm_rpow_le (hu.differentiable one_ne_zero) hγ
+
 omit [CompleteSpace F] [μ.IsAddHaarMeasure] in
 /-- **Gagliardo–Nirenberg–Sobolev from the endpoint inequality**, `C¹_c` form (Evans' argument):
 if `‖v‖_{L^{n'}} ≤ Cₙ ‖Dv‖_{L¹}` for all real `v ∈ C¹_c(E)`, `n' = n/(n-1)` the Hölder conjugate of
@@ -51,87 +73,67 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint [IsFiniteMeasureOnCompacts �
     eLpNorm u p' μ ≤
       Cn * Real.toNNReal (p * ((finrank ℝ E : ℝ) - 1) / ((finrank ℝ E : ℝ) - p)) *
         eLpNorm (fderiv ℝ u) p μ := by
-  by_cases hp'0 : p' = 0
-  · simp [hp'0, eLpNorm_exponent_zero hu.continuous.aestronglyMeasurable]
+  have hum := hu.continuous.aestronglyMeasurable (μ := μ)
+  rcases eq_or_ne p' 0 with rfl | hp'0
+  · simp [eLpNorm_exponent_zero hum]
   set n := finrank ℝ E
   have h1n : (1 : ℝ) < n := by exact_mod_cast hn.lt
   have hp1 : (1 : ℝ) < p := by exact_mod_cast hp
-  have h2p : (p : ℝ) < n := by
-    have : 0 < p⁻¹ - (n : ℝ)⁻¹ :=
-      NNReal.coe_lt_coe.mpr (pos_iff_ne_zero.mpr (inv_ne_zero hp'0)) |>.trans_eq hp'
-    rw [NNReal.coe_inv, sub_pos] at this
-    exact (inv_lt_inv₀ (by linarith) (by linarith)).1 this
-  have h2n : (0 : ℝ) < n - 1 := by linarith
+  have hpn : (p : ℝ) < n := by
+    have h : (0 : ℝ) < (p' : ℝ)⁻¹ := by positivity
+    rw [hp', NNReal.coe_inv, sub_pos] at h
+    exact (inv_lt_inv₀ (by linarith) (by linarith)).1 h
   have hnp : (0 : ℝ) < n - p := by linarith
-  have h3p : (p : ℝ) - 1 ≠ 0 := (sub_pos.2 hp1).ne'
-  let q := Real.conjExponent p
-  have hq : Real.HolderConjugate p q := .conjExponent hp
-  have h2q : 1 / (n' : ℝ) - 1 / q = 1 / (p' : ℝ) := by
-    simp_rw -zeta [one_div, hp']
-    rw [← hq.one_sub_inv, ← hn.coe.one_sub_inv, sub_sub_sub_cancel_left]
-    simp only [NNReal.coe_natCast, NNReal.coe_inv]
-  let γ : ℝ≥0 := .mk (p * (n - 1) / (n - p)) (by positivity)
-  have h0γ : (γ : ℝ) = p * (n - 1) / (n - p) := rfl
-  have h1γ : 1 < (γ : ℝ) := by
-    rwa [h0γ, one_lt_div hnp, mul_sub, mul_one, sub_lt_sub_iff_right, lt_mul_iff_one_lt_left]
-    exact zero_lt_one.trans h1n
-  have h2γ : γ * n' = p' := by
-    rw [← NNReal.coe_inj, ← inv_inj, hp', NNReal.coe_mul, h0γ, hn.coe.conjugate_eq]
-    simp [field]
-  have h3γ : (γ - 1) * q = p' := by
-    rw [← inv_inj, hp', h0γ, hq.conjugate_eq]
-    have : (p : ℝ) * (n - 1) - (n - p) = n * (p - 1) := by ring
-    simp [field, this]
-  have h4γ : (γ : ℝ) ≠ 0 := (zero_lt_one.trans h1γ).ne'
-  by_cases h3u : ∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ = 0
-  · rw [eLpNorm_nnreal_eq_lintegral hp'0 hu.continuous.aestronglyMeasurable, h3u,
-      ENNReal.zero_rpow_of_pos] <;> positivity
-  have h4u : ∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ ≠ ∞ := by
-    refine lintegral_rpow_eNorm_lt_top_of_eLpNorm'_lt_top
-      ((NNReal.coe_pos.trans pos_iff_ne_zero).mpr hp'0) ?_ |>.ne
-    rw [← eLpNorm_nnreal_eq_eLpNorm' hp'0 hu.continuous.aestronglyMeasurable]
-    exact hu.continuous.memLp_of_hasCompactSupport (μ := μ) h2u |>.eLpNorm_lt_top
-  have h5u : (∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / q) ≠ 0 :=
-    ENNReal.rpow_pos (pos_iff_ne_zero.mpr h3u) h4u |>.ne'
-  have h6u : (∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / q) ≠ ∞ := by finiteness
-  have h7u := hu.continuous -- for fun_prop
-  let v : E → ℝ := fun x ↦ ‖u x‖ ^ (γ : ℝ)
-  have hv : ContDiff ℝ 1 v := hu.norm_rpow h1γ
-  have h2v : HasCompactSupport v := h2u.norm.rpow_const h4γ
-  have :=
-  calc (∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / (n' : ℝ)) = eLpNorm v n' μ := by
-        rw [← h2γ, eLpNorm_nnreal_eq_lintegral hn.symm.pos.ne' (by fun_prop)]
-        simp (discharger := positivity) [v, Real.eNorm_rpow_of_nonneg, ENNReal.rpow_mul]
-    _ ≤ Cn * eLpNorm (fderiv ℝ v) 1 μ := hend v hv h2v
-    _ = Cn * ∫⁻ x, ‖fderiv ℝ v x‖ₑ ∂μ := by rw [eLpNorm_one_eq_lintegral_eNorm (by fun_prop)]
-    _ ≤ Cn * γ * ∫⁻ x, ‖u x‖ₑ ^ ((γ : ℝ) - 1) * ‖fderiv ℝ u x‖ₑ ∂μ := by
-      rw [mul_assoc, ← lintegral_const_mul γ]
-      · gcongr
-        simp_rw [← mul_assoc]
-        exact eNorm_fderiv_norm_rpow_le (hu.differentiable one_ne_zero) h1γ
-      fun_prop
-    _ ≤ Cn * γ * ((∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / q) *
-        (∫⁻ x, ‖fderiv ℝ u x‖ₑ ^ (p : ℝ) ∂μ) ^ (1 / (p : ℝ))) := by
-        gcongr
-        convert!
-          ENNReal.lintegral_mul_le_Lp_mul_Lq μ (.symm <| .conjExponent <| show 1 < (p : ℝ) from hp)
-            ?_ ?_ using 5
-        · simp [γ, n, q, ← ENNReal.rpow_mul, ← h3γ]
-        · borelize F
-          fun_prop
-        · fun_prop
-    _ = Cn * γ * (∫⁻ x, ‖fderiv ℝ u x‖ₑ ^ (p : ℝ) ∂μ) ^ (1 / (p : ℝ)) *
-      (∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / q) := by ring
-  have hγ : (γ : ℝ≥0) = (p * (n - 1) / (n - p) : ℝ).toNNReal := by
-    rw [← NNReal.coe_inj, h0γ, Real.coe_toNNReal _ (by positivity)]
-  calc
-    eLpNorm u p' μ
-      = (∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / (p' : ℝ)) :=
-      eLpNorm_nnreal_eq_lintegral hp'0 (by fun_prop)
-    _ ≤ Cn * γ * (∫⁻ x, ‖fderiv ℝ u x‖ₑ ^ (p : ℝ) ∂μ) ^ (1 / (p : ℝ)) := by
-      rwa [← h2q, ENNReal.rpow_sub _ _ h3u h4u, ENNReal.div_le_iff h5u h6u]
-    _ = _ := by
-      rw [eLpNorm_nnreal_eq_lintegral (zero_lt_one.trans hp).ne' (by fun_prop), ← hγ]
+  have hp1' : (0 : ℝ) < p - 1 := by linarith
+  set γ : ℝ := p * (n - 1) / (n - p) with hγdef
+  have hγ : 1 < γ := by rw [hγdef, one_lt_div hnp]; nlinarith
+  have hp'R : (p' : ℝ) = n * p / (n - p) := by
+    rw [← inv_inj, hp', NNReal.coe_inv]
+    field_simp
+  -- the exponents: `n' γ = p'` and `q (γ - 1) = p'`, `q = p / (p - 1)`
+  set q : ℝ≥0 := p / (p - 1)
+  have hqR : (q : ℝ) = p / (p - 1) := by
+    rw [NNReal.coe_div, NNReal.coe_sub hp.le, NNReal.coe_one]
+  have h1 : (n' : ℝ≥0∞) * ENNReal.ofReal γ = p' := by
+    rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_coe_nnreal (p := p'), ← ENNReal.ofReal_mul
+      n'.coe_nonneg, hp'R, hn.coe.conjugate_eq, NNReal.coe_natCast, hγdef]
+    congr 1
+    have : (n : ℝ) - 1 ≠ 0 := by linarith
+    field_simp
+  have h2 : (q : ℝ≥0∞) * ENNReal.ofReal (γ - 1) = p' := by
+    rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_coe_nnreal (p := p'), ← ENNReal.ofReal_mul
+      q.coe_nonneg, hp'R, hqR, hγdef]
+    congr 1
+    field_simp
+    ring
+  have hq0 : q ≠ 0 := by
+    rw [← NNReal.coe_ne_zero, hqR]
+    positivity
+  have : ENNReal.HolderTriple q p 1 := ⟨by
+    rw [inv_one, ← ENNReal.coe_inv hq0, ← ENNReal.coe_inv (by positivity),
+      ← ENNReal.coe_add, ← ENNReal.coe_one, ENNReal.coe_inj, ← NNReal.coe_inj]
+    push_cast
+    rw [hqR]
+    field_simp
+    ring⟩
+  -- the endpoint inequality for `‖u‖^γ`, and Hölder's inequality for its derivative
+  have hv := hend (fun x ↦ ‖u x‖ ^ γ) (hu.norm_rpow hγ)
+    (h2u.norm.rpow_const (by linarith : γ ≠ 0))
+  rw [eLpNorm_norm_rpow u hum (by linarith), h1] at hv
+  have hd := eLpNorm_fderiv_norm_rpow_le (μ := μ) hu hγ q p 1
+  rw [h2] at hd
+  -- divide by `‖u‖_{p'}^{γ - 1}`
+  rcases eq_or_ne (eLpNorm u p' μ) 0 with h0 | h0
+  · simp [h0]
+  have ht : eLpNorm u p' μ ≠ ∞ :=
+    (hu.continuous.memLp_of_hasCompactSupport h2u).eLpNorm_ne_top
+  refine (ENNReal.mul_le_mul_iff_right (ENNReal.rpow_pos (pos_iff_ne_zero.2 h0) ht).ne'
+    (ENNReal.rpow_ne_top_of_nonneg (by linarith : 0 ≤ γ - 1) ht)).1 ?_
+  calc eLpNorm u p' μ ^ (γ - 1) * eLpNorm u p' μ
+      = eLpNorm u p' μ ^ (γ - 1) * eLpNorm u p' μ ^ (1 : ℝ) := by rw [ENNReal.rpow_one]
+    _ = eLpNorm u p' μ ^ γ := by rw [← ENNReal.rpow_add _ _ h0 ht, sub_add_cancel]
+    _ ≤ _ := hv.trans (mul_le_mul' le_rfl hd)
+    _ = _ := by rw [ENNReal.ofReal]; ring
 
 /-- **Gagliardo–Nirenberg–Sobolev on `W^{1,p}(E; F)` from the endpoint inequality on
 `W^{1,1}(E)`**: if `‖v‖_{L^{n'}} ≤ Cₙ ‖Dv‖_{L¹}` for every real `v ∈ W^{1,1}(E)` (`n'` the Hölder

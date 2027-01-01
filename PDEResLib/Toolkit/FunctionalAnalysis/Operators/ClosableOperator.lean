@@ -29,54 +29,28 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 theorem isClosable_of_re_inner_le (A : E →ₗ.[ℂ] E) (hdense : Dense (A.domain : Set E))
     {om : ℝ}
     (hd : ∀ x : A.domain, RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ om * ‖(x : E)‖ ^ 2) : A.IsClosable := by
-  set g := A.graph.topologicalClosure
-  have hg : ∀ (q : E × E) (_hq : q ∈ g) (_hq' : q.fst = 0), q.snd = 0 := by
-    intro q hq hq1
-    -- `Re⟨q.2, z⟩ ≤ 0` for `z ∈ D(A)`
-    have key : ∀ z : A.domain, RCLike.re ⟪q.2, (z : E)⟫_ℂ ≤ 0 := by
-      intro z
-      have hstep : ∀ t : ℝ, 0 < t → t * RCLike.re ⟪q.2, (z : E)⟫_ℂ ≤
-          om * ‖(z : E)‖ ^ 2 - RCLike.re ⟪A z, (z : E)⟫_ℂ := by
-        intro t ht
-        have hS : _root_.IsClosed
-            {p : E × E | RCLike.re ⟪A z + (t : ℂ) • p.2, (z : E) + (t : ℂ) • p.1⟫_ℂ
-              ≤ om * ‖(z : E) + (t : ℂ) • p.1‖ ^ 2} :=
-          isClosed_le (RCLike.continuous_re.comp ((continuous_const.add
-            (continuous_const.smul continuous_snd)).inner (continuous_const.add
-              (continuous_const.smul continuous_fst))))
-            (continuous_const.mul ((continuous_const.add
-              (continuous_const.smul continuous_fst)).norm.pow 2))
-        have hsub : (A.graph : Set (E × E)) ⊆ {p : E × E | RCLike.re ⟪A z + (t : ℂ) • p.2,
-            (z : E) + (t : ℂ) • p.1⟫_ℂ ≤ om * ‖(z : E) + (t : ℂ) • p.1‖ ^ 2} := by
-          intro p hp
-          obtain ⟨y, hy1, hy2⟩ := (A.mem_graph_iff).1 hp
-          have := hd (z + (t : ℂ) • y)
-          rw [LinearPMap.map_add, LinearPMap.map_smul] at this
-          simp only [Set.mem_ofPred_eq]
-          rw [← hy1, ← hy2]
-          simpa using this
-        have hq' : q ∈ _root_.closure (A.graph : Set (E × E)) := by
-          rw [← Submodule.topologicalClosure_coe]; exact hq
-        have h1 := closure_minimal hsub hS hq'
-        simp only [Set.mem_ofPred_eq, hq1, smul_zero, add_zero] at h1
-        rw [inner_add_left, _root_.map_add, inner_smul_left, Complex.conj_ofReal] at h1
-        simp only [RCLike.re_to_complex, Complex.re_ofReal_mul] at h1 ⊢
-        linarith
-      by_contra hpos
-      push Not at hpos
-      set c := om * ‖(z : E)‖ ^ 2 - RCLike.re ⟪A z, (z : E)⟫_ℂ
-      have := hstep ((|c| + 1) / RCLike.re ⟪q.2, (z : E)⟫_ℂ) (by positivity)
-      rw [div_mul_cancel₀ _ hpos.ne'] at this
-      linarith [le_abs_self c]
-    have hall : ∀ z : E, RCLike.re ⟪q.2, z⟫_ℂ ≤ 0 := fun z ↦
-      hdense.induction (P := fun z ↦ RCLike.re ⟪q.2, z⟫_ℂ ≤ 0) (fun z hz ↦ key ⟨z, hz⟩)
-        (isClosed_le (RCLike.continuous_re.comp (continuous_const.inner continuous_id))
-          continuous_const) z
-    have := hall q.2
-    rw [inner_self_eq_norm_sq] at this
-    exact norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1
-      (le_antisymm this (sq_nonneg _)))
-  exact ⟨g.toLinearPMap, (Submodule.toLinearPMap_graph_eq g hg).symm⟩
+  refine ⟨A.graph.topologicalClosure.toLinearPMap,
+    (Submodule.toLinearPMap_graph_eq _ fun q hq hq1 ↦ ?_).symm⟩
+  -- `Re⟨A z + p.2, z + p.1⟩ ≤ ω ‖z + p.1‖²` holds on the closure of the graph
+  have hcl : ∀ z : A.domain, ∀ p ∈ A.graph.topologicalClosure,
+      RCLike.re ⟪A z + p.2, (z : E) + p.1⟫_ℂ ≤ om * ‖(z : E) + p.1‖ ^ 2 := fun z ↦ by
+    refine closure_minimal (s := (A.graph : Set (E × E))) (fun p hp ↦ ?_)
+      (isClosed_le (RCLike.continuous_re.comp (by fun_prop)) (by fun_prop))
+    obtain ⟨y, hy1, hy2⟩ := A.mem_graph_iff.1 hp
+    simpa [← hy1, ← hy2, LinearPMap.map_add] using hd (z + y)
+  -- applied to `t • q` with `t → ∞` it gives `Re⟨q.2, z⟩ ≤ 0` for `z ∈ D(A)`
+  have key : ∀ z : A.domain, RCLike.re ⟪q.2, (z : E)⟫_ℂ ≤ 0 := fun z ↦ by
+    by_contra! hpos
+    obtain ⟨t, ht⟩ := exists_gt
+      ((om * ‖(z : E)‖ ^ 2 - RCLike.re ⟪A z, (z : E)⟫_ℂ) / RCLike.re ⟪q.2, (z : E)⟫_ℂ)
+    have h := hcl z _ (A.graph.topologicalClosure.smul_mem (t : ℂ) hq)
+    rw [div_lt_iff₀ hpos] at ht
+    simp [hq1, inner_add_left, -Complex.coe_smul, inner_smul_left] at h ht
+    linarith
+  have hq2 := hdense.induction (P := fun z ↦ RCLike.re ⟪q.2, z⟫_ℂ ≤ 0) (fun z hz ↦ key ⟨z, hz⟩)
+    (isClosed_le (by fun_prop) continuous_const) q.2
+  rw [inner_self_eq_norm_sq] at hq2
+  simpa using hq2.antisymm (sq_nonneg _)
 
 end Closable
 

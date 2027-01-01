@@ -30,9 +30,7 @@ theorem hasDerivAt (t : ℝ) : HasDerivAt H (deriv H t) t :=
   (((Real.smoothTransition.contDiff (n := 1)).differentiable (by simp)) t).hasDerivAt
 
 /-- The derivative of the smooth step `H` is smooth. -/
-theorem contDiff_deriv {k : ℕ∞} : ContDiff ℝ k (deriv H) := by
-  have h : ContDiff ℝ ((k : WithTop ℕ∞) + 1) H := Real.smoothTransition.contDiff (n := k + 1)
-  exact (contDiff_succ_iff_deriv.mp h).2.2
+theorem contDiff_deriv {k : ℕ∞} : ContDiff ℝ k (deriv H) := by fun_prop
 
 /-- The derivative of the smooth step `H` is continuous. -/
 theorem continuous_deriv : Continuous (deriv H) := (contDiff_deriv (k := 0)).continuous

@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Homogeneous
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Basic
 
 /-!
@@ -164,34 +165,18 @@ theorem exists_h1Neg_eq_setIntegral {r : ℝ≥0∞}
           Lp.coeFn_smul c (v : WkpSpace ν U 2 1 ℝ).toLp
         rw [RingHom.id_apply, smul_eq_mul, ← integral_const_mul]
         exact integral_congr_ae (hae.mono fun x hx ↦ by simp only [hx]; ring) }
-  have hbound : ∀ v : H1Zero ν U ℝ,
-      ‖L v‖ ≤ (eLpNorm f r (ν.restrict U)).toReal * C * ‖v‖ := by
-    intro v
-    have hD := (hmem v).memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl
+  have hbound (v : H1Zero ν U ℝ) : ‖L v‖ ≤ (eLpNorm f r (ν.restrict U)).toReal * C * ‖v‖ := by
     have hle := (hmem v).eLpNorm_smul_le (r := r) (by norm_num) hn hf.aestronglyMeasurable
-    simp only [smul_eq_mul] at hle
-    have hfin : eLpNorm f r (ν.restrict U) *
-        (C * eLpNorm (weakIteratedFDeriv ν U 1 (v : WkpSpace ν U 2 1 ℝ)) (2 : ℝ≥0)
-          (ν.restrict U)) ≠ ⊤ :=
-      ENNReal.mul_ne_top hf.eLpNorm_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top hD.eLpNorm_ne_top)
-    have hnorm := WkpSpace.toReal_eLpNorm_le_norm (v : WkpSpace ν U 2 1 ℝ) (j := 1) le_rfl
-    calc ‖L v‖ ≤ (∫⁻ x in U, ENNReal.ofReal ‖f x * (v : WkpSpace ν U 2 1 ℝ) x‖ ∂ν).toReal :=
-          norm_integral_le_lintegral_norm _
-      _ = (eLpNorm (fun x ↦ f x * (v : WkpSpace ν U 2 1 ℝ) x) 1 (ν.restrict U)).toReal := by
-          have hm : AEStronglyMeasurable (fun x ↦ f x * (v : WkpSpace ν U 2 1 ℝ) x)
-              (ν.restrict U) :=
-            hf.aestronglyMeasurable.mul (hmem v).memLp.aestronglyMeasurable
-          rw [eLpNorm_one_eq_lintegral_eNorm hm]
-          simp_rw [ofReal_norm]
-      _ ≤ (eLpNorm f r (ν.restrict U) * (C * eLpNorm (weakIteratedFDeriv ν U 1
-            (v : WkpSpace ν U 2 1 ℝ)) (2 : ℝ≥0) (ν.restrict U))).toReal :=
-          ENNReal.toReal_mono hfin hle
-      _ = (eLpNorm f r (ν.restrict U)).toReal * C * (eLpNorm (weakIteratedFDeriv ν U 1
-            (v : WkpSpace ν U 2 1 ℝ)) 2 (ν.restrict U)).toReal := by
-          rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.coe_toReal, h2]; ring
-      _ ≤ _ := by
-          gcongr
-          exact hnorm
+    have hm : AEStronglyMeasurable (fun x ↦ f x • (v : WkpSpace ν U 2 1 ℝ) x) (ν.restrict U) :=
+      hf.aestronglyMeasurable.smul (hmem v).memLp.aestronglyMeasurable
+    rw [eLpNorm_one_eq_lintegral_eNorm hm] at hle
+    have h := ((eNorm_integral_le_lintegral_eNorm _).trans hle).trans (mul_le_mul' le_rfl
+      (mul_le_mul' le_rfl (WkpSpace.eLpNorm_weakIteratedFDeriv_le_enorm
+        (v : WkpSpace ν U 2 1 ℝ) le_rfl)))
+    have h' := ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top
+      (ENNReal.mul_ne_top ENNReal.coe_ne_top eNorm_ne_top)) h
+    rwa [ENNReal.toReal_mul, ENNReal.toReal_mul, toReal_eNorm, toReal_eNorm, ENNReal.coe_toReal,
+      ← mul_assoc] at h'
   refine ⟨L.mkContinuous _ hbound, fun v ↦ rfl, ?_⟩
   exact LinearMap.mkContinuous_norm_le _ (by positivity) _
 

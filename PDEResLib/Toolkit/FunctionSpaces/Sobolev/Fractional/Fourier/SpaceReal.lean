@@ -54,8 +54,7 @@ theorem norm_toFrobenius_linearIsometry_comp (L : F₁ →ₗᵢ[ℝ] F₂)
     ‖toFrobenius (L.toContinuousLinearMap.compContinuousMultilinearMap A)‖ =
       ‖toFrobenius A‖ := by
   rw [norm_eq_sqrt_sum_std, norm_eq_sqrt_sum_std]
-  simp only [ContinuousLinearMap.compContinuousMultilinearMap_coe,
-    Function.comp_apply, LinearIsometry.coe_toContinuousLinearMap, LinearIsometry.norm_map]
+  simp
 
 end PDEResLib.FrobeniusMultilinear
 

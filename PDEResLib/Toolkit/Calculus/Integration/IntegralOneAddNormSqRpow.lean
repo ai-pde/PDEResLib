@@ -82,8 +82,7 @@ theorem integrable_uncurry_rpow_mul_exp {s : ℝ} (hs : (Module.finrank ℝ V : 
       (Function.uncurry fun (t : ℝ) (x : V) ↦ t ^ (s - 1) * Real.exp (-((1 + ‖x‖ ^ 2) * t)))
       ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
     refine Measurable.aestronglyMeasurable ?_
-    exact (measurable_fst.pow_const _).mul
-      (((measurable_const.add (measurable_snd.norm.pow_const 2)).mul measurable_fst).neg.exp)
+    fun_prop
   rw [integrable_prod_iff' hmeas]
   refine ⟨Filter.Eventually.of_forall fun x ↦ ?_, ?_⟩
   · simp only [Function.uncurry_apply_pair]
@@ -125,14 +124,8 @@ theorem integral_rpow_neg_one_add_norm_sq {s : ℝ} (hs : (Module.finrank ℝ V 
     rw [integral_const_mul, integral_rexp_neg_mul_one_add_norm_sq ht,
       Real.div_rpow Real.pi_pos.le ht.le,
       div_eq_mul_inv, ← Real.rpow_neg ht.le, one_mul]
-    have e : t ^ (s - 1) * (π ^ (d / 2) * (t ^ (-(d / 2)))) =
-        π ^ (d / 2) * t ^ (s - d / 2 - 1) := by
-      rw [← mul_assoc, mul_comm (t ^ (s - 1)), mul_assoc, ← Real.rpow_add ht]
-      congr 2
-      ring
-    calc t ^ (s - 1) * (Real.exp (-t) * (π ^ (d / 2) * t ^ (-(d / 2))))
-        = (t ^ (s - 1) * (π ^ (d / 2) * t ^ (-(d / 2)))) * Real.exp (-t) := by ring
-      _ = π ^ (d / 2) * (t ^ (s - d / 2 - 1) * Real.exp (-t)) := by rw [e]; ring
+    rw [show s - d / 2 - 1 = s - 1 + -(d / 2) by ring, Real.rpow_add ht]
+    ring
   -- the remaining Gamma integral
   have h4 : ∫ t in Ioi (0 : ℝ), π ^ (d / 2) * (t ^ (s - d / 2 - 1) * Real.exp (-(1 * t))) =
       π ^ (d / 2) * Real.Gamma (s - d / 2) := by

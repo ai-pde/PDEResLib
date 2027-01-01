@@ -280,7 +280,6 @@ theorem tendstoLocallyUniformlyOn_iSup_and_harmonic_of_monotone {Ω : Set E} (h�
     have h1 := hCx k 0 (Nat.zero_le k) x (mem_singleton x)
     have h2 : C * (u k y - u 0 y) ≤ C * (M - u 0 y) :=
       mul_le_mul_of_nonneg_left (by linarith [hMy k]) hC
-    change u k x ≤ u 0 x + C * (M - u 0 y)
     linarith
   -- pointwise convergence to the supremum
   have hptw : ∀ x ∈ Ω, Tendsto (fun k ↦ u k x) atTop (𝓝 (⨆ k, u k x)) := fun x hx ↦

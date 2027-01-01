@@ -78,31 +78,24 @@ variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 theorem HasWeakLineDeriv.hasLineDerivAt {Ω : Opens E} {f g : E → F} {v : E}
     (h : HasWeakLineDeriv μ Ω f v g) (hf : ContinuousOn f Ω) (hg : ContinuousOn g Ω) {x : E}
     (hx : x ∈ Ω) : HasLineDerivAt ℝ f (g x) x v := by
-  obtain ⟨r, hr, hrΩ⟩ := Metric.isOpen_iff.1 Ω.isOpen x hx
-  have hev : ∀ᶠ t : ℝ in 𝓝 0, ‖t • v‖ < r / 2 := by
-    have h2 : Tendsto (fun t : ℝ ↦ ‖t • v‖) (𝓝 0) (𝓝 ‖(0 : ℝ) • v‖) :=
-      (by fun_prop : Continuous fun t : ℝ ↦ ‖t • v‖).tendsto 0
-    rw [zero_smul, norm_zero] at h2
-    exact h2.eventually_lt_const (half_pos hr)
+  -- `x` lies in the open set `T t` of the points whose segment along `t • v` lies in `Ω`
+  have hev : ∀ᶠ t : ℝ in 𝓝 0, ∀ s ∈ Icc (0 : ℝ) 1, x + s • t • v ∈ (Ω : Set E) := by
+    obtain ⟨r, hr, hrΩ⟩ := Metric.isOpen_iff.1 Ω.isOpen x hx
+    have h2 : Tendsto (fun t : ℝ ↦ ‖t • v‖) (𝓝 0) (𝓝 0) := by
+      simpa using (by fun_prop : Continuous fun t : ℝ ↦ ‖t • v‖).tendsto 0
+    filter_upwards [h2.eventually_lt_const hr] with t ht s hs
+    refine hrΩ (mem_ball_iff_norm.2 ?_)
+    rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hs.1]
+    exact (mul_le_of_le_one_left (norm_nonneg _) hs.2).trans_lt ht
   have key : ∀ᶠ t : ℝ in 𝓝[≠] 0, segmentAverage (t • v) g x = t⁻¹ • (f (x + t • v) - f x) := by
     filter_upwards [nhdsWithin_le_nhds hev, self_mem_nhdsWithin] with t ht ht0
-    have hseg : ∀ y ∈ ball x (r / 2), ∀ s ∈ Icc (0 : ℝ) 1, y + s • t • v ∈ (Ω : Set E) :=
-      fun y hy s hs ↦ hrΩ (by
-        have h1 : ‖s • t • v‖ < r / 2 := by
-          rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hs.1]
-          exact (mul_le_of_le_one_left (norm_nonneg _) hs.2).trans_lt ht
-        rw [mem_ball, dist_eq_norm] at hy ⊢
-        calc ‖y + s • t • v - x‖ = ‖(y - x) + s • t • v‖ := by congr 1; abel
-          _ ≤ ‖y - x‖ + ‖s • t • v‖ := norm_add_le _ _
-          _ < r := by linarith)
-    have h1 := h.ae_restrict_slope_eq_intervalIntegral ht0 hseg
-    have hc1 : ContinuousOn (fun y ↦ t⁻¹ • (f (y + t • v) - f y)) (ball x (r / 2)) := by
-      refine ContinuousOn.const_smul ((hf.comp (by fun_prop) fun y hy ↦ ?_).sub
-        (hf.mono fun y hy ↦ ?_)) _
-      · simpa using hseg y hy 1 (by simp)
-      · simpa using hseg y hy 0 (by simp)
-    have hc2 := continuousOn_segmentAverage isOpen_ball hg hseg
-    exact (Measure.eqOn_open_of_ae_eq h1 isOpen_ball hc1 hc2 (mem_ball_self (half_pos hr))).symm
+    set T : Set E := {y | ∀ s ∈ Icc (0 : ℝ) 1, y + s • t • v ∈ (Ω : Set E)}
+    have hT : IsOpen T := isOpen_setOf_forall_add_smul_mem Ω.isOpen (t • v)
+    have hc1 : ContinuousOn (fun y ↦ t⁻¹ • (f (y + t • v) - f y)) T :=
+      ((hf.comp (by fun_prop) fun y hy ↦ by simpa using hy 1 (by simp)).sub
+        (hf.mono fun y hy ↦ by simpa using hy 0 (by simp))).const_smul _
+    exact (Measure.eqOn_open_of_ae_eq (h.ae_restrict_slope_eq_intervalIntegral ht0 fun _ hy ↦ hy) hT
+      hc1 (continuousOn_segmentAverage hT hg fun _ hy ↦ hy) ht).symm
   have h3 := (tendsto_segmentAverage v Ω.isOpen hx hg).mono_left
     (nhdsWithin_le_nhds (s := {0}ᶜ))
   rw [HasLineDerivAt, hasDerivAt_iff_tendsto_slope_zero]

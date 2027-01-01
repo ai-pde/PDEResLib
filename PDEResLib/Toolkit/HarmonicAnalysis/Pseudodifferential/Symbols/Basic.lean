@@ -125,74 +125,49 @@ theorem isSymbol_iff_mixed : IsSymbol ρ δ m a ↔ ContDiff ℝ ∞ a ∧
     ∀ (n : ℕ) (s : Finset (Fin n)), ∃ C : ℝ, ∀ z : E × E, ∀ v : Fin n → E,
       ‖iteratedFDeriv ℝ n a z (s.piecewise (fun i ↦ (v i, 0)) fun i ↦ (0, v i))‖
         ≤ C * bracket z.2 ^ (m + δ * s.card - ρ * sᶜ.card) * ∏ i, ‖v i‖ := by
-  have hw (z : E × E) (j k : ℕ) : bracket z.2 ^ (m + δ * j - ρ * k)
-      = bracket z.2 ^ m * ((bracket z.2 ^ δ) ^ j * (bracket z.2 ^ (-ρ)) ^ k) := by
+  have hw {n : ℕ} (s : Finset (Fin n)) (z : E × E) (v : Fin n → E) :
+      bracket z.2 ^ (m + δ * s.card - ρ * sᶜ.card) * ∏ i, ‖v i‖ = bracket z.2 ^ m *
+        ∏ i, (bracket z.2 ^ δ * ‖(s.piecewise (fun i ↦ (v i, (0 : E))) (fun i ↦ (0, v i)) i).1‖ +
+          bracket z.2 ^ (-ρ) *
+            ‖(s.piecewise (fun i ↦ (v i, (0 : E))) (fun i ↦ (0, v i)) i).2‖) := by
     have h0 := bracket_pos z.2
-    rw [← Real.rpow_mul_natCast h0.le, ← Real.rpow_mul_natCast h0.le, ← Real.rpow_add h0,
-      ← Real.rpow_add h0]
-    ring_nf
-  constructor
-  · refine fun h ↦ ⟨h.contDiff, fun n s ↦ ?_⟩
-    obtain ⟨C, hC⟩ := h.bound n
-    refine ⟨C, fun z v ↦ (hC z _).trans_eq ?_⟩
     have h1 (i : Fin n) : bracket z.2 ^ δ * ‖(s.piecewise (fun i ↦ (v i, (0 : E)))
         (fun i ↦ (0, v i)) i).1‖ + bracket z.2 ^ (-ρ) * ‖(s.piecewise (fun i ↦ (v i, (0 : E)))
         (fun i ↦ (0, v i)) i).2‖
         = s.piecewise (fun _ ↦ bracket z.2 ^ δ) (fun _ ↦ bracket z.2 ^ (-ρ)) i * ‖v i‖ := by
       by_cases hi : i ∈ s <;> simp [hi]
-    rw [hw]
     simp only [h1, Finset.prod_mul_distrib, Finset.prod_piecewise, Finset.prod_const,
       Finset.univ_inter, ← Finset.compl_eq_univ_sdiff]
-    ring
+    rw [← Real.rpow_mul_natCast h0.le, ← Real.rpow_mul_natCast h0.le, ← Real.rpow_add h0,
+      ← mul_assoc, ← Real.rpow_add h0]
+    ring_nf
+  constructor
+  · refine fun h ↦ ⟨h.contDiff, fun n s ↦ ?_⟩
+    obtain ⟨C, hC⟩ := h.bound n
+    exact ⟨C, fun z v ↦ (hC z _).trans_eq (by rw [mul_assoc, mul_assoc, hw])⟩
   · rintro ⟨hs, h⟩
     refine ⟨hs, fun n ↦ ?_⟩
     choose C hC using h n
     refine ⟨∑ s, |C s|, fun z v ↦ ?_⟩
     have hv : v = (fun i ↦ ((v i).1, (0 : E))) + fun i ↦ ((0 : E), (v i).2) := by
       ext i <;> simp
-    set P := ∏ i, (bracket z.2 ^ δ * ‖(v i).1‖ + bracket z.2 ^ (-ρ) * ‖(v i).2‖) with hP
-    have h1 (s : Finset (Fin n)) : ‖iteratedFDeriv ℝ n a z
-        (s.piecewise (fun i ↦ ((v i).1, 0)) fun i ↦ (0, (v i).2))‖
-          ≤ |C s| * bracket z.2 ^ m * P := by
-      have h2 : (s.piecewise (fun i ↦ ((v i).1, (0 : E))) fun i ↦ (0, (v i).2))
-          = s.piecewise (fun i ↦ (s.piecewise (fun i ↦ (v i).1) (fun i ↦ (v i).2) i, 0))
-            fun i ↦ (0, s.piecewise (fun i ↦ (v i).1) (fun i ↦ (v i).2) i) := by
-        ext i <;> by_cases hi : i ∈ s <;> simp [hi]
-      rw [h2]
-      refine (hC s z _).trans ?_
-      have h3 : (bracket z.2 ^ δ) ^ s.card * (bracket z.2 ^ (-ρ)) ^ sᶜ.card
-          * ∏ i, ‖s.piecewise (fun i ↦ (v i).1) (fun i ↦ (v i).2) i‖ ≤ P := by
-        have h4 : (bracket z.2 ^ δ) ^ s.card * (bracket z.2 ^ (-ρ)) ^ sᶜ.card
-            = ∏ i, s.piecewise (fun _ ↦ bracket z.2 ^ δ) (fun _ ↦ bracket z.2 ^ (-ρ)) i := by
-          simp [Finset.prod_piecewise, ← Finset.compl_eq_univ_sdiff]
-        rw [h4, ← Finset.prod_mul_distrib, hP]
-        have h5 := bracket_rpow_nonneg z.2 δ
-        have h6 := bracket_rpow_nonneg z.2 (-ρ)
-        refine Finset.prod_le_prod₀ (fun i _ ↦ ?_) fun i _ ↦ ?_
-        · by_cases hi : i ∈ s <;> simp only [hi, Finset.piecewise_eq_of_mem,
-            Finset.piecewise_eq_of_notMem, not_false_eq_true] <;> positivity
-        · by_cases hi : i ∈ s
-          · simpa [hi] using by positivity
-          · simpa [hi] using by positivity
-      have h7 := bracket_rpow_nonneg z.2 m
-      have h8 : 0 ≤ (bracket z.2 ^ δ) ^ s.card * (bracket z.2 ^ (-ρ)) ^ sᶜ.card
-          * ∏ i, ‖s.piecewise (fun i ↦ (v i).1) (fun i ↦ (v i).2) i‖ := by
-        have h5 := bracket_rpow_nonneg z.2 δ
-        have h6 := bracket_rpow_nonneg z.2 (-ρ)
-        positivity
-      rw [hw]
-      calc _ = C s * (bracket z.2 ^ m * ((bracket z.2 ^ δ) ^ s.card
-            * (bracket z.2 ^ (-ρ)) ^ sᶜ.card
-            * ∏ i, ‖s.piecewise (fun i ↦ (v i).1) (fun i ↦ (v i).2) i‖)) := by ring
-        _ ≤ |C s| * (bracket z.2 ^ m * P) := by
-            gcongr
-            exact le_abs_self _
-        _ = |C s| * bracket z.2 ^ m * P := by ring
-    calc ‖iteratedFDeriv ℝ n a z v‖ = ‖∑ s : Finset (Fin n), iteratedFDeriv ℝ n a z
-          (s.piecewise (fun i ↦ ((v i).1, 0)) fun i ↦ (0, (v i).2))‖ := by
-          conv_lhs => rw [hv, ContinuousMultilinearMap.map_add_univ]
-      _ ≤ ∑ s, |C s| * bracket z.2 ^ m * P := norm_sum_le_of_le _ fun s _ ↦ h1 s
-      _ = _ := by simp only [Finset.sum_mul]
+    conv_lhs => rw [hv, ContinuousMultilinearMap.map_add_univ]
+    rw [Finset.sum_mul, Finset.sum_mul]
+    refine norm_sum_le_of_le _ fun s _ ↦ ?_
+    have h2 : (s.piecewise (fun i ↦ ((v i).1, (0 : E))) fun i ↦ (0, (v i).2))
+        = s.piecewise (fun i ↦ (s.piecewise (fun i ↦ (v i).1) (fun i ↦ (v i).2) i, 0))
+          fun i ↦ (0, s.piecewise (fun i ↦ (v i).1) (fun i ↦ (v i).2) i) := by
+      ext i <;> by_cases hi : i ∈ s <;> simp [hi]
+    have h3 (r : ℝ) := bracket_rpow_nonneg z.2 r
+    have h4 (i : Fin n) (r : ℝ) (x : E) := mul_nonneg (h3 r) (norm_nonneg x)
+    rw [h2]
+    refine (hC s z _).trans ?_
+    rw [mul_assoc, hw, ← h2, mul_assoc]
+    refine mul_le_mul (le_abs_self _) (mul_le_mul_of_nonneg_left (Finset.prod_le_prod₀
+      (fun i _ ↦ add_nonneg (h4 i _ _) (h4 i _ _)) fun i _ ↦ ?_) (h3 m))
+      (mul_nonneg (h3 m) (Finset.prod_nonneg fun i _ ↦ add_nonneg (h4 i _ _) (h4 i _ _)))
+      (abs_nonneg _)
+    by_cases hi : i ∈ s <;> simp [hi, h4 i]
 
 namespace IsSymbol
 

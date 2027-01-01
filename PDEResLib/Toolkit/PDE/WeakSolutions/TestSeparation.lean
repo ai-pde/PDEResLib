@@ -165,29 +165,15 @@ theorem ae_eq_add_intervalIntegral_of_forall_weak_schwartz {a b : ℝ} (hab : a 
   have hiq : ∀ t, ⟪q t, hm.toLp φ⟫ = ∫ x, φ x * f t x ∂μ := fun t ↦ inner_toLp_eq (hQ t) hm
   have hir : ∀ t, ⟪r t, hm.toLp φ⟫ = ∫ x, φ x * g t x ∂μ := fun t ↦ inner_toLp_eq (hR t) hm
   simp only [← hiq, ← hir, ← inner_toLp_eq h₀ hm] at h
-  let L := innerSL ℝ (hm.toLp φ)
-  have hL : ∀ y, ⟪y, hm.toLp φ⟫ = L y := fun y ↦ by
-    rw [innerSL_apply_apply, real_inner_comm]
-  have hqv : IntegrableOn (fun t ↦ ⟪q t, hm.toLp φ⟫) (Ioo a b) := by
-    simp only [hL]; exact L.integrable_comp hq
-  have hrv : IntegrableOn (fun t ↦ ⟪r t, hm.toLp φ⟫) (Ioo a b) := by
-    simp only [hL]; exact L.integrable_comp hr
-  have hdη : Continuous (deriv ρ) :=
-    (contDiff_one_iff_deriv.mp (hρ.of_le (by simp))).2
-  have hi₁ : IntegrableOn (fun t ↦ deriv ρ t * ⟪q t, hm.toLp φ⟫) (Ioo a b) := by
-    simpa [mul_comm] using hqv.mul_continuousOn_of_subset hdη.continuousOn measurableSet_Ioo
-      isCompact_Icc Ioo_subset_Icc_self
-  have hi₂ : IntegrableOn (fun t ↦ ρ t * ⟪r t, hm.toLp φ⟫) (Ioo a b) := by
-    simpa [mul_comm] using hrv.mul_continuousOn_of_subset hρ.continuous.continuousOn
-      measurableSet_Ioo isCompact_Icc Ioo_subset_Icc_self
-  have hs := integral_sub hi₁.neg hi₂
-  simp only [Pi.neg_apply, integral_neg] at hs
-  rw [hs] at h
-  have e₁ : (∫ t in Ioo a b, ⟪q t, hm.toLp φ⟫ * deriv ρ t) =
-      ∫ t in Ioo a b, deriv ρ t * ⟪q t, hm.toLp φ⟫ := by simp only [mul_comm]
-  have e₂ : (∫ t in Ioo a b, ⟪r t, hm.toLp φ⟫ * ρ t) =
-      ∫ t in Ioo a b, ρ t * ⟪r t, hm.toLp φ⟫ := by simp only [mul_comm]
-  rw [e₁, e₂]
+  have hi {u : ℝ → Lp ℝ 2 μ} (hu : IntegrableOn u (Ioo a b)) {θ : ℝ → ℝ} (hθ : Continuous θ) :
+      IntegrableOn (fun t ↦ ⟪u t, hm.toLp φ⟫ * θ t) (Ioo a b) :=
+    have h₁ : Integrable (fun t ↦ ⟪u t, hm.toLp φ⟫) (volume.restrict (Ioo a b)) :=
+      Integrable.inner_const hu _
+    IntegrableOn.mul_continuousOn_of_subset h₁ hθ.continuousOn measurableSet_Ioo isCompact_Icc
+      Ioo_subset_Icc_self
+  simp only [mul_comm (deriv ρ _), mul_comm (ρ _) (inner ℝ _ _)] at h
+  rw [integral_sub (f := fun t ↦ -(⟪q t, hm.toLp φ⟫ * deriv ρ t))
+    (hi hq (hρ.continuous_deriv (by simp))).neg (hi hr hρ.continuous), integral_neg] at h
   linarith
 
 end PDEResLib

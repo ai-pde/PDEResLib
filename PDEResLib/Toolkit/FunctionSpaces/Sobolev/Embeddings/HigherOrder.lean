@@ -174,49 +174,32 @@ theorem MemWkp.exists_holderWith_weakIteratedFDeriv {i m : ℕ} {p : ℝ≥0}
   set n := finrank ℝ E
   have hp0 : (0 : ℝ) < p := zero_lt_one.trans_le (by exact_mod_cast hp)
   have hn0 : (0 : ℝ) < n := lt_of_le_of_lt (by positivity) hmp
-  set q : ℝ≥0 := ((p : ℝ)⁻¹ - m / n)⁻¹.toNNReal
   have hpos : 0 < (p : ℝ)⁻¹ - m / n := by
-    rw [sub_pos, div_lt_iff₀ hn0, ← div_eq_inv_mul, lt_div_iff₀ hp0]; exact hmp
-  have hqr : (q : ℝ) = ((p : ℝ)⁻¹ - m / n)⁻¹ := Real.coe_toNNReal _ (inv_pos.2 hpos).le
-  have hq : (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - m / n := by rw [hqr, inv_inv]
-  have hpq : (p : ℝ) ≤ q := by
-    rw [hqr, le_inv_comm₀ hp0 hpos]
-    have : (0 : ℝ) ≤ m / n := by positivity
-    linarith
-  have hq1 : 1 ≤ q := by
-    have : (1 : ℝ) ≤ q := (by exact_mod_cast hp : (1 : ℝ) ≤ p).trans hpq
-    exact_mod_cast this
-  have hq0 : 0 < (q : ℝ) := by rw [hqr]; exact inv_pos.2 hpos
+    rwa [sub_pos, div_lt_iff₀ hn0, ← div_eq_inv_mul, lt_div_iff₀ hp0]
+  set q : ℝ≥0 := ⟨((p : ℝ)⁻¹ - m / n)⁻¹, (inv_pos.2 hpos).le⟩
+  have hq : (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - m / n := inv_inv _
   have hnq : (n : ℝ) < q := by
-    rw [← inv_lt_inv₀ hq0 hn0, hq]
-    have h1 : (p : ℝ)⁻¹ < (m + 1) / n := by
-      rw [lt_div_iff₀ hn0, inv_mul_eq_div, div_lt_iff₀ hp0]; exact hnp
-    have h2 : (m : ℝ) / n + (n : ℝ)⁻¹ = (m + 1) / n := by field_simp
+    refine (lt_inv_comm₀ hn0 hpos).2 ?_
+    rw [sub_lt_iff_lt_add, inv_lt_iff_one_lt_mul₀ hp0]
+    field_simp
     linarith
-  have hfq : MemWkp μ ⊤ q (i + 1) f := MemWkp.memWkp_of_inv_eq m (by simpa using hf) hp hmp hq
-  have hD : MemWkp μ ⊤ q 1 (weakIteratedFDeriv μ ⊤ i f) := hfq.weakIteratedFDeriv_memWkp le_rfl
-  have hnq' : (n : ℝ≥0∞) < (q : ℝ≥0∞) := by
-    rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_coe_nnreal]
-    exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 hnq
-  obtain ⟨g, hgf, hg, hsup⟩ := hD.exists_holderWith_ae_eq (by exact_mod_cast hq1)
-    ENNReal.coe_ne_top hnq'
+  have hnq' : (n : ℝ≥0∞) < q := by exact_mod_cast hnq
+  have hq1 : (1 : ℝ≥0∞) ≤ q :=
+    (Nat.one_le_cast.2 (Nat.cast_pos.1 hn0 : 0 < n)).trans hnq'.le
+  have hD : MemWkp μ ⊤ q 1 (weakIteratedFDeriv μ ⊤ i f) :=
+    (MemWkp.memWkp_of_inv_eq m (by simpa using hf) hp hmp hq).weakIteratedFDeriv_memWkp le_rfl
+  obtain ⟨g, hgf, hg, hsup⟩ := hD.exists_holderWith_ae_eq hq1 ENNReal.coe_ne_top hnq'
   have hexp : (1 - n / ((q : ℝ≥0∞).toReal)) = m + 1 - n / (p : ℝ) := by
     rw [ENNReal.coe_toReal, div_eq_mul_inv, hq]
     field_simp
     ring
   rw [hexp] at hg hsup
-  have hr : 0 < (m + 1 - n / (p : ℝ)).toNNReal := by
-    rw [Real.toNNReal_pos, sub_pos, div_lt_iff₀ hp0]; exact hnp
-  refine ⟨g, hg.continuous hr, hgf, hg.memHolder, ?_⟩
-  set K := μ (ball (0 : E) 1) ^ (-(1 / (q : ℝ≥0∞).toReal)) *
-    (eLpNorm (weakIteratedFDeriv μ ⊤ i f) q μ + ENNReal.ofReal (m + 1 - n / (p : ℝ))⁻¹ *
-      eLpNorm (weakIteratedFDeriv μ ⊤ 1 (weakIteratedFDeriv μ ⊤ i f)) q μ)
-  have hK : K ≠ ⊤ := by
-    have hB1 : 0 < μ (ball (0 : E) 1) := measure_ball_pos μ 0 one_pos
-    refine ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_ne_zero hB1.ne' measure_ball_lt_top.ne)
-      (ENNReal.add_ne_top.2 ⟨?_, ENNReal.mul_ne_top ENNReal.ofReal_ne_top ?_⟩)
-    · simpa only [restrict_top_eq] using hD.memLp.eLpNorm_ne_top
-    · simpa only [restrict_top_eq] using (hD.memLp_weakIteratedFDeriv le_rfl).eLpNorm_ne_top
-  exact ⟨K.toNNReal, fun x ↦ ENNReal.le_toNNReal_of_coe_le (hsup x) hK⟩
+  refine ⟨g, hg.continuous ?_, hgf, hg.memHolder, _, fun x ↦ ENNReal.le_toNNReal_of_coe_le
+    (hsup x) (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_ne_zero
+      (measure_ball_pos μ 0 one_pos).ne' measure_ball_lt_top.ne)
+      (ENNReal.add_ne_top.2 ⟨?_, ENNReal.mul_ne_top ENNReal.ofReal_ne_top ?_⟩))⟩
+  · rwa [Real.toNNReal_pos, sub_pos, div_lt_iff₀ hp0]
+  · simpa only [restrict_top_eq] using hD.memLp.eLpNorm_ne_top
+  · simpa only [restrict_top_eq] using (hD.memLp_weakIteratedFDeriv le_rfl).eLpNorm_ne_top
 
 end PDEResLib

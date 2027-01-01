@@ -117,34 +117,25 @@ theorem sq_bracket_rpow (ℓ : ℝ) (v : E) : (bracket v ^ ℓ) ^ 2 = bracket v 
 
 /-! ### Pointwise square sums -/
 
+/-- `(4^a x)² = 16^a x²`. -/
+private theorem sq_four_rpow_mul (a x : ℝ) : ((4 : ℝ) ^ a * x) ^ 2 = 16 ^ a * x ^ 2 := by
+  rw [mul_pow, sq ((4 : ℝ) ^ a), ← Real.mul_rpow (by norm_num) (by norm_num)]
+  norm_num
+
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- `∑_j 2^{2jℓ} |θ_j(v)|² ≤ 3 (2 M_χ)² 16^{|ℓ|} ⟨v⟩^{2ℓ}`. -/
 theorem tsum_weight_sq_mul_enorm_block_sq_le (ℓ : ℝ) (v : E) :
     ∑' j, weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2 ≤
       ENNReal.ofReal (16 ^ |ℓ| * bracket v ^ (2 * ℓ)) *
         (3 * ENNReal.ofReal ((2 * χ.supNorm) ^ 2)) := by
-  have hpt : ∀ j, weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2 ≤
-      ENNReal.ofReal (16 ^ |ℓ| * bracket v ^ (2 * ℓ)) * ‖(χ.block j v : ℂ)‖ₑ ^ 2 := fun j ↦ by
-    by_cases h : χ.block j v = 0
-    · simp [h]
-    refine mul_le_mul_left ?_ _
-    have h1 := two_rpow_le_of_block_ne_zero χ ℓ h
-    rw [weight, ← ENNReal.ofReal_pow (by positivity)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    calc ((2 : ℝ) ^ (ℓ * j)) ^ 2 ≤ (4 ^ |ℓ| * bracket v ^ ℓ) ^ 2 :=
-          pow_le_pow_left₀ (by positivity) h1 2
-      _ = 16 ^ |ℓ| * bracket v ^ (2 * ℓ) := by
-          rw [mul_pow, ← Real.rpow_natCast, ← Real.rpow_natCast (bracket v ^ ℓ),
-            ← Real.rpow_mul (by norm_num), ← Real.rpow_mul (bracket_pos v).le,
-            show (16 : ℝ) = 4 ^ (2 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
-          push_cast
-          ring_nf
-  calc ∑' j, weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2
-      ≤ ∑' j, ENNReal.ofReal (16 ^ |ℓ| * bracket v ^ (2 * ℓ)) * ‖(χ.block j v : ℂ)‖ₑ ^ 2 :=
-        tsum_le_tsum hpt
-    _ = ENNReal.ofReal (16 ^ |ℓ| * bracket v ^ (2 * ℓ)) * ∑' j, ‖(χ.block j v : ℂ)‖ₑ ^ 2 :=
-        ENNReal.tsum_mul_left
-    _ ≤ _ := mul_le_mul_right (χ.tsum_enorm_block_sq_le v) _
+  refine le_trans (tsum_le_tsum fun j ↦ ?_)
+    (ENNReal.tsum_mul_left.trans_le (mul_le_mul_right (χ.tsum_enorm_block_sq_le v) _))
+  by_cases h : χ.block j v = 0
+  · simp [h]
+  refine mul_le_mul_left ?_ _
+  rw [weight, ← ENNReal.ofReal_pow (by positivity), ← sq_bracket_rpow, ← sq_four_rpow_mul]
+  exact ENNReal.ofReal_le_ofReal
+    (pow_le_pow_left₀ (by positivity) (two_rpow_le_of_block_ne_zero χ ℓ h) 2)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- `⟨v⟩^{2ℓ} ≤ 3 · 16^{|ℓ|} ∑_j 2^{2jℓ} |θ_j(v)|²`. -/
@@ -157,20 +148,10 @@ theorem ofReal_bracket_rpow_le_tsum_weight_sq_mul_enorm_block_sq (ℓ : ℝ) (v 
     · simp [h]
     rw [← mul_assoc]
     refine mul_le_mul_left ?_ _
-    have h1 := bracket_rpow_le_of_block_ne_zero χ ℓ h
-    rw [weight, ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul (by positivity)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    calc bracket v ^ (2 * ℓ) = (bracket v ^ ℓ) ^ 2 := by
-          rw [← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos v).le]
-          push_cast
-          ring_nf
-      _ ≤ (4 ^ |ℓ| * (2 : ℝ) ^ (ℓ * j)) ^ 2 :=
-          pow_le_pow_left₀ (bracket_rpow_pos v ℓ).le h1 2
-      _ = 16 ^ |ℓ| * ((2 : ℝ) ^ (ℓ * j)) ^ 2 := by
-          rw [mul_pow, ← Real.rpow_natCast (4 ^ |ℓ|), ← Real.rpow_mul (by norm_num),
-            show (16 : ℝ) = 4 ^ (2 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
-          push_cast
-          ring_nf
+    rw [weight, ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul (by positivity),
+      ← sq_bracket_rpow, ← sq_four_rpow_mul]
+    exact ENNReal.ofReal_le_ofReal
+      (pow_le_pow_left₀ (bracket_rpow_pos v ℓ).le (bracket_rpow_le_of_block_ne_zero χ ℓ h) 2)
   calc ENNReal.ofReal (bracket v ^ (2 * ℓ))
       ≤ ENNReal.ofReal (bracket v ^ (2 * ℓ)) * (3 * ∑' j, ‖(χ.block j v : ℂ)‖ₑ ^ 2) :=
         le_mul_of_one_le_right zero_le (χ.one_le_three_mul_tsum_enorm_block_sq v)

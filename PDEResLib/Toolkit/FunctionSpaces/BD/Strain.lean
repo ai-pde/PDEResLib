@@ -119,8 +119,7 @@ theorem strainVariation_le_iff (hu : LocallyIntegrableOn u Ω μ) {C : ℝ≥0�
   · intro h Φ _ hΦ
     have e : symTest (-Φ) = -symTest Φ := by
       ext x : 1
-      rw [symTest_apply, FunLike.coe_neg, FunLike.coe_neg, Pi.neg_apply, Pi.neg_apply, map_neg,
-        symTest_apply]
+      simp
     have h1 := h (symTest (-Φ)) (fun x ↦ HSHom.transpose_sym _) fun x ↦ by
       rw [symTest_apply, FunLike.coe_neg, Pi.neg_apply]
       exact (HSHom.norm_sym_le _).trans (by rw [norm_neg]; exact hΦ x)

@@ -130,9 +130,7 @@ lemma integrable_gaussianND : Integrable (fun z : E n ↦ Real.exp (-‖z‖^2))
       (Complex.exp (-(1 : ℂ) * ↑‖z‖ ^ 2 + (0 : ℂ) * ↑(inner ℝ (0 : E n) z))).re := by
     ext z
     have h1 : (0 : ℂ) * ↑(inner ℝ (0 : E n) z) = 0 := by ring
-    have h2 : -(1 : ℂ) * (↑‖z‖ : ℂ) ^ 2 = ↑(-‖z‖^2 : ℝ) := by
-      push_cast
-      ring
+    have h2 : -(1 : ℂ) * (↑‖z‖ : ℂ) ^ 2 = ↑(-‖z‖^2 : ℝ) := by simp
     rw [h1, add_zero, h2]
     have h3 : Complex.exp ↑(-‖z‖^2 : ℝ) = ↑(Real.exp (-‖z‖^2)) := by exact_mod_cast rfl
     rw [h3]
@@ -168,8 +166,6 @@ lemma gaussian_tail_boundND {R : ℝ} (hR : 0 < R) (z : E n) :
     rwa [h_cancel] at h_div
   · have h_nmem : z ∉ {w : E n | R ≤ ‖w‖} := hz
     rw [Set.indicator_of_notMem h_nmem]
-    have h2 : (2 : ℝ) = ((2 : ℕ) : ℝ) := by norm_num
-    rw [h2, Real.rpow_natCast]
     positivity
 
 /-- The function `‖z‖² exp (-‖z‖²)` is integrable. -/
@@ -177,21 +173,13 @@ lemma integrable_norm_rpow_two_mul_gaussianND :
     Integrable (fun z : E n ↦ ‖z‖ ^ (2 : ℝ) * Real.exp (-‖z‖^2)) := by
   by_cases hn : n = 0
   · subst hn
-    have h_zero : (fun z : E 0 ↦ ‖z‖ ^ (2 : ℝ) * Real.exp (-‖z‖^2)) = 0 := by
-      ext z
-      have hz : z = 0 := Subsingleton.elim z 0
-      rw [hz, norm_zero, Real.rpow_two]
-      simp
-    rw [h_zero]
-    exact integrable_zero _ _ _
+    simp
   · have : Nonempty (Fin n) := ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩
     apply (MeasureTheory.integrable_fun_norm_addHaar volume (f := fun y : ℝ ↦ y ^ (2 : ℝ) *
         Real.exp (-y^2))).mpr
     have h_dim : Module.finrank ℝ (E n) = n := finrank_euclideanSpace_fin
     rw [h_dim]
-    have hs : (-1 : ℝ) < (((n - 1 : ℕ) : ℝ) + (2 : ℝ)) := by
-      calc (-1 : ℝ) < 0 := by norm_num
-        _ ≤ (((n - 1 : ℕ) : ℝ) + (2 : ℝ)) := by positivity
+    have hs : (-1 : ℝ) < (((n - 1 : ℕ) : ℝ) + (2 : ℝ)) := by linarith
     have h_int : Integrable (fun y : ℝ ↦ y ^ (((n - 1 : ℕ) : ℝ) + (2 : ℝ)) *
         Real.exp (-(1 : ℝ) * y ^ 2)) :=
       integrable_rpow_mul_exp_neg_mul_sq (by positivity) hs

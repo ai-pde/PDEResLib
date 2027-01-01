@@ -40,8 +40,6 @@ theorem lintegral_rpow_le_of_goodLambda {α : Type*} [MeasurableSpace α] {μ : 
     (h : ∀ l : ℝ, 0 < l → μ {x | κ * ENNReal.ofReal l < G x ∧ H x ≤ γ * ENNReal.ofReal l} ≤
       a * μ {x | ENNReal.ofReal l < G x}) (hfin : ∫⁻ x, G x ^ p ∂μ ≠ ⊤) :
     ∫⁻ x, G x ^ p ∂μ ≤ 2 * (κ ^ p * (γ⁻¹) ^ p) * ∫⁻ x, H x ^ p ∂μ := by
-  have hκp0 : κ ^ p ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.2 hκ0) hκ).ne'
-  have hκp : κ ^ p ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hp.le hκ
   set I := ∫⁻ x, G x ^ p ∂μ
   set J := ∫⁻ x, H x ^ p ∂μ
   have key : ∫⁻ x, (κ⁻¹ * G x) ^ p ∂μ ≤ a * I + (γ⁻¹) ^ p * J := by
@@ -68,15 +66,11 @@ theorem lintegral_rpow_le_of_goodLambda {α : Type*} [MeasurableSpace α] {μ : 
         ≤ μ ({x | κ * ENNReal.ofReal s < G x ∧ H x ≤ γ * ENNReal.ofReal s} ∪
             {x | ENNReal.ofReal s < γ⁻¹ * H x}) := by
           refine measure_mono fun x hx ↦ ?_
-          have h1 : κ * ENNReal.ofReal s < G x := by
-            have h2 := (ENNReal.mul_lt_mul_iff_right hκ0 hκ).2 (show _ < _ from hx)
-            rwa [← mul_assoc, ENNReal.mul_inv_cancel hκ0 hκ, one_mul] at h2
-          by_cases h2 : H x ≤ γ * ENNReal.ofReal s
-          · exact .inl ⟨h1, h2⟩
-          · refine .inr ?_
-            have h3 := (ENNReal.mul_lt_mul_iff_right (ENNReal.inv_ne_zero.2 hγ)
-              (ENNReal.inv_ne_top.2 hγ0)).2 (not_le.1 h2)
-            rwa [← mul_assoc, ENNReal.inv_mul_cancel hγ0 hγ, one_mul] at h3
+          rw [mem_ofPred_eq, mul_comm, ← div_eq_mul_inv, ENNReal.lt_div_iff_mul_lt (.inl hκ0)
+            (.inl hκ), mul_comm] at hx
+          refine (le_or_gt (H x) (γ * ENNReal.ofReal s)).imp (⟨hx, ·⟩) fun h2 ↦ ?_
+          rwa [mem_ofPred_eq, mul_comm, ← div_eq_mul_inv, ENNReal.lt_div_iff_mul_lt (.inl hγ0)
+            (.inl hγ), mul_comm]
       _ ≤ _ := (measure_union_le _ _).trans (by gcongr; exact h s hs)
   have e5 : I = κ ^ p * ∫⁻ x, (κ⁻¹ * G x) ^ p ∂μ := by
     rw [← lintegral_const_mul _ ((hG.const_mul _).pow_const p)]

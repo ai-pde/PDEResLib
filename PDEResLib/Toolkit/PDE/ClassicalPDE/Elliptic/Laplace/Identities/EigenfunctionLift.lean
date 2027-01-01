@@ -332,17 +332,11 @@ theorem sq_le_integral_mul {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The derivative of `deriv Real.cos` at `t` equals `-1 * Real.cos t`. -/
-theorem deriv_deriv_cos (t : ℝ) : deriv (deriv Real.cos) t = -1 * Real.cos t := by
-  rw [Real.deriv_cos']
-  have : (fun x ↦ -Real.sin x) = -Real.sin := rfl
-  rw [this, deriv.neg, Real.deriv_sin]
-  ring
+theorem deriv_deriv_cos (t : ℝ) : deriv (deriv Real.cos) t = -1 * Real.cos t := by simp
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The derivative of `deriv Real.cosh` at `t` equals `-(-1) * Real.cosh t`. -/
-theorem deriv_deriv_cosh (t : ℝ) : deriv (deriv Real.cosh) t = -(-1) * Real.cosh t := by
-  rw [Real.deriv_cosh, Real.deriv_sinh]
-  ring
+theorem deriv_deriv_cosh (t : ℝ) : deriv (deriv Real.cosh) t = -(-1) * Real.cosh t := by simp
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- If `x ∈ Metric.closedBall (0 : E) (5 / 8)`, then `Metric.closedBall x (1 / 4)` is contained in

@@ -147,7 +147,6 @@ theorem weak_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω) (hC1 : PDERes
     have : ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = g x - β * u x := by linarith
     rw [this]
     ring
-  rw [hL, hR] at hG
   linarith
 
 /-! ### The existence statement -/

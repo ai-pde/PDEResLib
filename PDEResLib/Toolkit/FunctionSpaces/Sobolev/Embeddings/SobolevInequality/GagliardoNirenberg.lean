@@ -17,6 +17,8 @@ ingredient of the parabolic embedding `V₂ ⊂ L^{2(n+2)/n}`.
 * `PDEResLib.MemWkpZero.eLpNorm_le_mul_rpow_of_forall_testFunction`: a multiplicative bound
   `‖φ‖_{L^q} ≤ C ‖φ‖_{Lᵖ}^a ‖Dφ‖_{Lᵖ}^b` for all test functions `φ ∈ 𝓓(Ω, F)` extends to
   `W₀^{1,p}(Ω; F)`, `1 ≤ p` (the left side by Fatou along an a.e. convergent subsequence).
+* `PDEResLib.MemWkpZero.eLpNorm_le_mul_rpow_of_forall_contDiff`: the same from bounds on
+  `C¹_c(E; F)`, with the constant independent of `Ω`.
 * `PDEResLib.exists_eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_weakFDeriv_rpow`: the Gagliardo–Nirenberg
   inequality, with
   `C` independent of `Ω`. For `n ≥ 3`: Hölder between `L²` and `L^{2*}`
@@ -63,6 +65,23 @@ theorem MemWkpZero.eLpNorm_le_mul_rpow_of_forall_testFunction {p q : ℝ≥0∞}
       ((tendsto_eLpNorm_of_tendsto_eLpNorm_sub hv1 h1).ennrpow_const b)
       (.inr (ENNReal.mul_ne_top hC (ENNReal.rpow_ne_top_of_nonneg ha hv.memLp.eLpNorm_ne_top))))
     fun n ↦ h (φ n)
+
+omit [μ.IsAddHaarMeasure] in
+/-- **Multiplicative bounds on `C¹_c(E; F)` extend to `W₀^{1,p}(Ω; F)`**, `1 ≤ p`, `a, b ≥ 0`: if
+`‖φ‖_{L^q} ≤ C ‖φ‖_{Lᵖ}^a ‖Dφ‖_{Lᵖ}^b` for every `φ ∈ C¹_c(E; F)`, then
+`‖v‖_{L^q(Ω)} ≤ C ‖v‖_{Lᵖ(Ω)}^a ‖Dv‖_{Lᵖ(Ω)}^b` for every `v ∈ W₀^{1,p}(Ω; F)`. -/
+theorem MemWkpZero.eLpNorm_le_mul_rpow_of_forall_contDiff {p q : ℝ≥0∞} {v : E → F}
+    (hv : MemWkpZero μ Ω p 1 v) (hp : 1 ≤ p) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (C : ℝ≥0)
+    (h : ∀ φ : E → F, ContDiff ℝ 1 φ → HasCompactSupport φ →
+      eLpNorm φ q μ ≤ C * eLpNorm φ p μ ^ a * eLpNorm (fderiv ℝ φ) p μ ^ b) :
+    eLpNorm v q (μ.restrict Ω) ≤
+      C * eLpNorm v p (μ.restrict Ω) ^ a * eLpNorm (weakFDeriv μ Ω v) p (μ.restrict Ω) ^ b := by
+  refine hv.eLpNorm_le_mul_rpow_of_forall_testFunction hp ha hb C ENNReal.coe_ne_top fun φ ↦ ?_
+  have hs := (subset_tsupport _).trans φ.tsupport_subset
+  rw [eLpNorm_restrict_eq_of_support_subset φ.continuous.aestronglyMeasurable hs,
+    eLpNorm_restrict_eq_of_support_subset φ.continuous.aestronglyMeasurable hs,
+    eLpNorm_fderiv_restrict_eq_of_tsupport_subset φ.tsupport_subset]
+  exact h φ (φ.contDiff.of_le (by exact_mod_cast le_top)) φ.hasCompactSupport
 
 /-! ### Test functions in low dimension -/
 
@@ -164,76 +183,51 @@ theorem exists_eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_weakFDeriv_rpow (μ : Measure
           eLpNorm (weakFDeriv μ Ω v) 2 (μ.restrict Ω) ^
             ((finrank ℝ E : ℝ) / ((finrank ℝ E : ℝ) + 2)) := by
   set n := finrank ℝ E with hn_def
-  -- test-function bounds transfer to `W₀^{1,2}`
-  have htr : ∀ {q : ℝ≥0∞} {a b : ℝ}, 0 ≤ a → 0 ≤ b → ∀ C : ℝ≥0,
-      (∀ φ : E → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ →
-        eLpNorm φ q μ ≤ C * eLpNorm φ 2 μ ^ a * eLpNorm (fderiv ℝ φ) 2 μ ^ b) →
-      ∀ (Ω : Opens E) (v : E → ℝ), MemWkpZero μ Ω 2 1 v →
-        eLpNorm v q (μ.restrict Ω) ≤ C * eLpNorm v 2 (μ.restrict Ω) ^ a *
-          eLpNorm (weakFDeriv μ Ω v) 2 (μ.restrict Ω) ^ b := by
-    intro q a b ha hb C hC Ω v hv
-    refine hv.eLpNorm_le_mul_rpow_of_forall_testFunction one_le_two ha hb C
-      ENNReal.coe_ne_top fun φ ↦ ?_
-    rw [eLpNorm_restrict_eq_of_support_subset φ.continuous.aestronglyMeasurable
-        ((subset_tsupport _).trans φ.tsupport_subset),
-      eLpNorm_restrict_eq_of_support_subset φ.continuous.aestronglyMeasurable
-        ((subset_tsupport _).trans φ.tsupport_subset),
-      eLpNorm_fderiv_restrict_eq_of_tsupport_subset φ.tsupport_subset]
-    exact hC φ (φ.contDiff.of_le (by exact_mod_cast le_top)) φ.hasCompactSupport
   rcases (Nat.one_le_iff_ne_zero.2 hn.ne').eq_or_lt with hn1 | hn2
   · -- `n = 1`
     obtain ⟨C, hC⟩ := exists_eLpNorm_six_le_of_finrank_eq_one μ hn1.symm
     refine ⟨C, fun Ω v hv ↦ ?_⟩
-    have e : ((n : ℝ)) = 1 := by rw [← hn1]; simp
-    rw [e]
-    convert htr (q := 6) (by norm_num) (by norm_num) C hC Ω v hv using 3 <;> norm_num
+    rw [← hn1, Nat.cast_one]
+    convert hv.eLpNorm_le_mul_rpow_of_forall_contDiff (q := 6) one_le_two (by norm_num)
+      (by norm_num) C hC using 3 <;> norm_num
   rcases (Nat.succ_le_iff.2 hn2).eq_or_lt with hn2' | hn3
   · -- `n = 2`
     obtain ⟨C, hC⟩ := exists_eLpNorm_four_le_of_finrank_eq_two μ hn2'.symm
     refine ⟨C, fun Ω v hv ↦ ?_⟩
-    have e : ((n : ℝ)) = 2 := by rw [← hn2']; simp
-    rw [e]
-    convert htr (q := 4) (by norm_num) (by norm_num) C hC Ω v hv using 3 <;> norm_num
-  · -- `n ≥ 3`: Hölder between `L²` and `L^{2*}`
-    have hn3R : (3 : ℝ) ≤ n := by exact_mod_cast hn3
-    have h2n : (2 : ℝ≥0) < n := by exact_mod_cast hn3
-    set K := SNormLESNormFDerivOfEqConst ℝ μ 2
-    refine ⟨K ^ ((n : ℝ) / (n + 2)), fun Ω v hv ↦ ?_⟩
-    set ν := μ.restrict (Ω : Set E)
-    have hS := hv.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate one_le_two h2n
-    rw [← eLpNorm_weakFDeriv] at hS
-    set q := sobolevConjugate n 2
-    have hq : ((q : ℝ≥0) : ℝ≥0∞) = ENNReal.ofReal (n * 2 / (n - 2)) := by
-      rw [← ENNReal.ofReal_coe_nnreal, coe_sobolevConjugate h2n.le]; norm_num
-    have hq0 : ((q : ℝ≥0) : ℝ≥0∞) ≠ 0 :=
-      ENNReal.coe_ne_zero.2 (sobolevConjugate_pos (by norm_num) h2n).ne'
-    have hnR : (0 : ℝ) < n := by linarith
-    have ha1 : 1 - 2 / ((n : ℝ) + 2) = n / (n + 2) := by field_simp; ring
-    have hr : (ENNReal.ofReal (2 * ((n : ℝ) + 2) / n))⁻¹ = ENNReal.ofReal (2 / ((n : ℝ) + 2)) *
-        (2 : ℝ≥0∞)⁻¹ + ENNReal.ofReal (1 - 2 / ((n : ℝ) + 2)) * ((q : ℝ≥0) : ℝ≥0∞)⁻¹ := by
-      have h2 : (2 : ℝ≥0∞)⁻¹ = ENNReal.ofReal 2⁻¹ := by
-        rw [ENNReal.ofReal_inv_of_pos two_pos, ENNReal.ofReal_ofNat]
-      have hn2 : (0 : ℝ) < n - 2 := by linarith
-      rw [hq, h2, ← ENNReal.ofReal_inv_of_pos (by positivity),
-        ← ENNReal.ofReal_inv_of_pos (by positivity), ← ENNReal.ofReal_mul (by positivity),
-        ← ENNReal.ofReal_mul (by rw [ha1]; positivity),
-        ← ENNReal.ofReal_add (by positivity) (by rw [ha1]; positivity), ha1]
-      congr 1
+    rw [← hn2', Nat.cast_two]
+    convert hv.eLpNorm_le_mul_rpow_of_forall_contDiff (q := 4) one_le_two (by norm_num)
+      (by norm_num) C hC using 3 <;> norm_num
+  -- `n ≥ 3`: Hölder between `L²` and `L^{2*}`
+  have h2n : (2 : ℝ≥0) < n := by exact_mod_cast hn3
+  have hn2 : (0 : ℝ) < n - 2 := sub_pos.2 (by exact_mod_cast h2n)
+  have hnR : (0 : ℝ) < n := by linarith
+  refine ⟨SNormLESNormFDerivOfEqConst ℝ μ ((2 : ℝ≥0) : ℝ) ^ ((n : ℝ) / (n + 2)), fun Ω v hv ↦ ?_⟩
+  have hS := MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate (p := 2) hv
+    one_le_two h2n
+  rw [← eLpNorm_weakFDeriv] at hS
+  have hq0 := sobolevConjugate_pos two_pos h2n
+  have ha1 : 1 - 2 / ((n : ℝ) + 2) = n / (n + 2) := by field_simp; ring
+  have hr : (ENNReal.ofReal (2 * ((n : ℝ) + 2) / n))⁻¹ = ENNReal.ofReal (2 / ((n : ℝ) + 2)) *
+      (2 : ℝ≥0∞)⁻¹ + ENNReal.ofReal (1 - 2 / ((n : ℝ) + 2)) *
+        ((sobolevConjugate n 2 : ℝ≥0) : ℝ≥0∞)⁻¹ := by
+    rw [ha1, ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_coe_nnreal,
+      ← ENNReal.ofReal_inv_of_pos (by positivity), ← ENNReal.ofReal_inv_of_pos two_pos,
+      ← ENNReal.ofReal_inv_of_pos hq0, inv_sobolevConjugate two_pos h2n,
+      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_add (by positivity) (mul_nonneg (by positivity) ?_)]
+    · congr 1
+      push_cast
       field_simp
       ring
-    have hI := Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow (μ := ν)
-      hv.memLp.aestronglyMeasurable
-      (p := 2) (q := q) two_ne_zero hq0 (a := 2 / ((n : ℝ) + 2)) (by positivity)
-      (div_le_one_of_le₀ (by linarith) (by positivity)) hr
-    rw [ha1] at hI
-    calc eLpNorm v (ENNReal.ofReal (2 * ((n : ℝ) + 2) / n)) ν
-        ≤ eLpNorm v 2 ν ^ (2 / ((n : ℝ) + 2)) * eLpNorm v q ν ^ ((n : ℝ) / (n + 2)) := hI
-      _ ≤ eLpNorm v 2 ν ^ (2 / ((n : ℝ) + 2)) *
-          (K * eLpNorm (weakFDeriv μ Ω v) 2 ν) ^ ((n : ℝ) / (n + 2)) :=
-        mul_le_mul_right (ENNReal.rpow_le_rpow hS (by positivity)) _
-      _ = _ := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
-          ENNReal.coe_rpow_of_nonneg _ (by positivity)]
-        ring
+    · rw [NNReal.coe_ofNat, sub_nonneg]
+      exact inv_anti₀ two_pos (by linarith)
+  have hI := Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow hv.memLp.aestronglyMeasurable
+    two_ne_zero (ENNReal.coe_ne_zero.2 hq0.ne') (by positivity)
+    (div_le_one_of_le₀ (by linarith) (by positivity)) hr
+  rw [ha1] at hI
+  refine (hI.trans (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow hS (by positivity)))).trans_eq ?_
+  rw [ENNReal.coe_ofNat]
+  rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ENNReal.coe_rpow_of_nonneg _ (by positivity)]
+  ring
 
 end PDEResLib

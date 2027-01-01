@@ -176,6 +176,55 @@ theorem tendsto_setIntegral_smul_of_tendsto_Lp {ψ : E → ℝ} (hψ : Continuou
     Tendsto (fun i ↦ ∫ x in Ω, ψ x • h i x ∂μ) l (𝓝 (∫ x in Ω, ψ x • h₀ x ∂μ)) :=
   tendsto_integral_smul_of_tendsto_Lp (hψ.memLp_of_hasCompactSupport hψc) hh
 
+/-- **Convergence for a smaller exponent**: on a finite measure space, convergence to `0` in `Lᵖ`
+implies convergence to `0` in `L^q` for `q ≤ p`. -/
+theorem tendsto_eLpNorm_zero_of_exponent_le {α G ι : Type*} [MeasurableSpace α] {ν : Measure α}
+    [IsFiniteMeasure ν] [NormedAddCommGroup G] {l : Filter ι} {f : ι → α → G}
+    (hf : ∀ i, AEStronglyMeasurable (f i) ν) {p q : ℝ≥0∞} (hqp : q ≤ p)
+    (hlim : Tendsto (fun i ↦ eLpNorm (f i) p ν) l (𝓝 0)) :
+    Tendsto (fun i ↦ eLpNorm (f i) q ν) l (𝓝 0) := by
+  rcases eq_or_ne (ν Set.univ) 0 with hν | hν
+  · simpa [Measure.measure_univ_eq_zero.1 hν] using tendsto_const_nhds
+  have h := ENNReal.Tendsto.mul_const hlim (.inr (ENNReal.rpow_ne_top_of_ne_zero
+    (y := 1 / q.toReal - 1 / p.toReal) hν (measure_ne_top _ _)))
+  rw [zero_mul] at h
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le)
+    fun i ↦ eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp (hf i)
+
+/-- Convergence to `0` in `Lᵖ(S)`, `1 ≤ p`, implies convergence to `0` in `L¹(K)` for every
+`K ⊆ S` of finite measure. -/
+theorem tendsto_setLIntegral_enorm_of_tendsto_eLpNorm {α G ι : Type*} [MeasurableSpace α]
+    {ν : Measure α} [NormedAddCommGroup G] {l : Filter ι} {u : ι → α → G} {K S : Set α}
+    (hK : ν K ≠ ∞) (hKS : K ⊆ S) (hu : ∀ i, AEStronglyMeasurable (u i) (ν.restrict S))
+    {p : ℝ≥0∞} (hp : 1 ≤ p) (h : Tendsto (fun i ↦ eLpNorm (u i) p (ν.restrict S)) l (𝓝 0)) :
+    Tendsto (fun i ↦ ∫⁻ x in K, ‖u i x‖ₑ ∂ν) l (𝓝 0) := by
+  have : IsFiniteMeasure (ν.restrict K) := ⟨by simpa using hK.lt_top⟩
+  have hle : ν.restrict K ≤ ν.restrict S := Measure.restrict_mono hKS le_rfl
+  have h' : Tendsto (fun i ↦ eLpNorm (u i) p (ν.restrict K)) l (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le)
+      fun i ↦ eLpNorm_mono_measure _ hle
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+    (tendsto_eLpNorm_zero_of_exponent_le (fun i ↦ (hu i).mono_measure hle) hp h')
+    (fun _ ↦ zero_le) fun _ ↦ lintegral_eNorm_le_eLpNorm_one
+
+/-- **Closure of weak differentials in `Lᵖ`**, `1 ≤ p`: if `Dgₙ` is a weak differential of `gₙ` on
+`Ω`, and `gₙ → f`, `Dgₙ → Df` in `Lᵖ(Ω)`, then `Df` is a weak differential of `f` on `Ω`. -/
+theorem hasWeakFDeriv_of_tendsto_eLpNorm {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [CompleteSpace F] {g : ℕ → E → F} {Dg : ℕ → E → E →L[ℝ] F} {f : E → F} {Df : E → E →L[ℝ] F}
+    (hg : ∀ n, HasWeakFDeriv μ Ω (g n) (Dg n)) (hf : MemLp f p (μ.restrict Ω))
+    (hDf : MemLp Df p (μ.restrict Ω))
+    (hgf : Tendsto (fun n ↦ eLpNorm (fun x ↦ g n x - f x) p (μ.restrict Ω)) atTop (𝓝 0))
+    (hDg : Tendsto (fun n ↦ eLpNorm (fun x ↦ Dg n x - Df x) p (μ.restrict Ω)) atTop (𝓝 0)) :
+    HasWeakFDeriv μ Ω f Df := by
+  exact hasWeakFDeriv_of_tendsto_lintegral (locallyIntegrableOn_of_memLp_restrict hf Fact.out)
+    (locallyIntegrableOn_of_memLp_restrict hDf Fact.out) fun K hKc hKΩ ↦
+      ⟨Ω, g, Dg, hKΩ, .of_forall hg,
+        tendsto_setLIntegral_enorm_of_tendsto_eLpNorm hKc.measure_lt_top.ne hKΩ
+          (fun n ↦ ((hg n).hasWeakLineDeriv 0).locallyIntegrableOn.aestronglyMeasurable.sub
+            hf.aestronglyMeasurable) Fact.out hgf,
+        tendsto_setLIntegral_enorm_of_tendsto_eLpNorm hKc.measure_lt_top.ne hKΩ
+          (fun n ↦ (hg n).1.aestronglyMeasurable.sub hDf.aestronglyMeasurable) Fact.out hDg⟩
+
 /-- **Limits with vanishing differentials**: if `gₙ ∈ W^{1,p}(Ω; F)`, `1 ≤ p`, converge in
 `Lᵖ(Ω; F)` to `a` and `‖Dgₙ‖_{Lᵖ(Ω)} → 0`, then `a` has zero weak differential on `Ω`. -/
 theorem hasWeakFDeriv_zero_of_tendsto {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -185,58 +234,11 @@ theorem hasWeakFDeriv_zero_of_tendsto {F : Type*} [NormedAddCommGroup F] [Normed
     (hDg : Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ Ω 1 (g n)) p (μ.restrict Ω)) atTop
       (𝓝 0)) :
     HasWeakFDeriv μ Ω a 0 := by
-  have hp1 : 1 ≤ p := Fact.out
-  have hz1 : LocallyIntegrableOn (0 : E → E →L[ℝ] F) Ω μ := by
-    have := (continuousOn_const (c := (0 : E →L[ℝ] F)) (s := (Ω : Set E))).locallyIntegrableOn
-      (μ := μ) Ω.isOpen.measurableSet
-    exact this
-  have hz2 : ∀ v : E, LocallyIntegrableOn (fun x ↦ (0 : E → E →L[ℝ] F) x v) Ω μ := by
-    intro v
-    simp only [Pi.zero_apply, zero_apply]
-    exact continuousOn_const.locallyIntegrableOn Ω.isOpen.measurableSet
-  refine ⟨hz1, fun v ↦ ⟨locallyIntegrableOn_of_memLp_restrict (Lp.memLp a) hp1, hz2 v,
-    fun φ ↦ ?_⟩⟩
-  simp only [Pi.zero_apply, zero_apply, smul_zero, integral_zero, neg_zero]
-  set ψ : E → ℝ := fun x ↦ fderiv ℝ φ x v
-  have hψ : Continuous ψ := (φ.contDiff.continuous_fderiv (by simp)).clm_apply continuous_const
-  have hψc : HasCompactSupport ψ := φ.hasCompactSupport.fderiv_apply ℝ v
-  -- the pairing with `a` is the limit of the pairings with `gₙ`
-  have h1 := tendsto_setIntegral_smul_of_tendsto_Lp hψ hψc hga
-  -- the derivatives along `v`, as elements of `Lᵖ`, tend to `0`
-  have hmem : ∀ n, MemLp (fun x ↦ weakIteratedFDeriv μ Ω 1 (g n) x (fun _ ↦ v)) p
-      (μ.restrict Ω) := fun n ↦ memLp_apply_const ((hg n).memLp_weakIteratedFDeriv le_rfl) _
-  have hw : Tendsto (fun n ↦ (hmem n).toLp _) atTop (𝓝 (0 : Lp F p (μ.restrict Ω))) := by
-    rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
-    have hlim := ENNReal.Tendsto.const_mul hDg (Or.inr (ENNReal.ofReal_ne_top (r := ‖v‖)))
-    rw [mul_zero] at hlim
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
-      fun n ↦ ?_
-    rw [eLpNorm_congr_ae (((hmem n).coeFn_toLp).sub (Lp.coeFn_zero F p _))]
-    simp only [sub_zero]
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hmem n).aestronglyMeasurable
-      (Eventually.of_forall fun x ↦ ?_) p
-    have := (weakIteratedFDeriv μ Ω 1 (g n) x).le_opNorm fun _ ↦ v
-    simpa [mul_comm] using this
-  have h2 := tendsto_setIntegral_smul_of_tendsto_Lp φ.continuous φ.hasCompactSupport hw
-  have h0 : ∫ x in Ω, φ x • (0 : Lp F p (μ.restrict Ω)) x ∂μ = 0 := by
-    rw [integral_congr_ae ((Lp.coeFn_zero F p _).mono fun x hx ↦ by rw [hx])]
-    simp
-  rw [h0] at h2
-  have hseq : ∀ n, ∫ x in Ω, ψ x • ((hg n).memLp.toLp (g n)) x ∂μ =
-      -∫ x in Ω, φ x • ((hmem n).toLp _) x ∂μ := by
-    intro n
-    have e1 : ∫ x in Ω, ψ x • ((hg n).memLp.toLp (g n)) x ∂μ = ∫ x in Ω, ψ x • g n x ∂μ :=
-      integral_congr_ae (((hg n).memLp.coeFn_toLp).mono fun x hx ↦ by simp only [hx])
-    have e2 : ∫ x in Ω, φ x • ((hmem n).toLp _) x ∂μ =
-        ∫ x in Ω, φ x • weakIteratedFDeriv μ Ω 1 (g n) x (fun _ ↦ v) ∂μ :=
-      integral_congr_ae (((hmem n).coeFn_toLp).mono fun x hx ↦ by simp only [hx])
-    have := (((hg n).hasWeakFDeriv_weakFDeriv le_rfl).2 v).2.2 φ
-    simp only [weakFDeriv_apply] at this
-    rw [e1, e2]
-    exact this
-  have h3 := h2.neg
-  rw [neg_zero] at h3
-  exact tendsto_nhds_unique h1 (h3.congr fun n ↦ (hseq n).symm)
+  refine hasWeakFDeriv_of_tendsto_eLpNorm (fun n ↦ (hg n).hasWeakFDeriv_weakFDeriv le_rfl)
+    (Lp.memLp a) (MemLp.zero (ε := E →L[ℝ] F)) ?_ (by simpa [eLpNorm_weakFDeriv] using hDg)
+  refine ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hga).congr fun n ↦ eLpNorm_congr_ae ?_
+  filter_upwards [(hg n).memLp.coeFn_toLp] with x hx
+  simp [hx]
 
 end Limits
 
@@ -321,6 +323,19 @@ theorem _root_.PiLp.norm_le_sum_norm {p : ℝ≥0∞} [Fact (1 ≤ p)] {ι : Typ
   calc ‖x‖ = ‖∑ i, PiLp.single p i (x i)‖ := by rw [← hx]
     _ ≤ ∑ i, ‖PiLp.single p i (x i)‖ := norm_sum_le _ _
     _ = ∑ i, ‖x i‖ := by simp [PiLp.norm_single]
+
+/-- The norm of `PiLp p` (`1 ≤ p`) is monotone in the norms of the components. -/
+theorem _root_.PiLp.norm_le_norm_of_forall_norm_le {p : ℝ≥0∞} [Fact (1 ≤ p)] {ι : Type*} [Fintype ι]
+    {β γ : ι → Type*} [∀ i, SeminormedAddCommGroup (β i)] [∀ i, SeminormedAddCommGroup (γ i)]
+    {f : PiLp p β} {g : PiLp p γ} (h : ∀ i, ‖f i‖ ≤ ‖g i‖) : ‖f‖ ≤ ‖g‖ := by
+  rcases eq_or_ne p ∞ with rfl | hp
+  · rw [PiLp.norm_eq_ciSup]
+    exact Real.iSup_le (fun i ↦ (h i).trans (PiLp.norm_apply_le g i)) (norm_nonneg _)
+  · have hp0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp
+    rw [PiLp.norm_eq_sum hp0, PiLp.norm_eq_sum hp0]
+    exact Real.rpow_le_rpow (Finset.sum_nonneg fun i _ ↦ by positivity)
+      (Finset.sum_le_sum fun i _ ↦ Real.rpow_le_rpow (norm_nonneg _) (h i) hp0.le)
+      (by positivity)
 
 /-! ### The bundled Sobolev space -/
 
@@ -970,19 +985,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} {Ω Ω' : Opens E} {p : ℝ≥0∞} [Fact (1 ≤ p)]
   {k : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
 
-/-- The `Lᵖ` norm on a finite product is monotone in the norms of the components. -/
-private theorem piLp_norm_le_of_forall_le {p : ℝ≥0∞} [Fact (1 ≤ p)] {ι : Type*} [Fintype ι]
-    {β γ : ι → Type*} [∀ i, SeminormedAddCommGroup (β i)] [∀ i, SeminormedAddCommGroup (γ i)]
-    {f : PiLp p β} {g : PiLp p γ} (h : ∀ i, ‖f i‖ ≤ ‖g i‖) : ‖f‖ ≤ ‖g‖ := by
-  rcases eq_or_ne p ∞ with rfl | hp
-  · rw [PiLp.norm_eq_ciSup]
-    exact Real.iSup_le (fun i ↦ (h i).trans (PiLp.norm_apply_le g i)) (norm_nonneg _)
-  · have hp0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp
-    rw [PiLp.norm_eq_sum hp0, PiLp.norm_eq_sum hp0]
-    exact Real.rpow_le_rpow (Finset.sum_nonneg fun i _ ↦ by positivity)
-      (Finset.sum_le_sum fun i _ ↦ Real.rpow_le_rpow (norm_nonneg _) (h i) hp0.le)
-      (by positivity)
-
 /-- Restriction does not increase the norm of the weak differentials. -/
 theorem norm_derivLp_restrictₗ_le (hΩ : Ω' ≤ Ω) (j : ℕ) (hj : j ≤ k) (u : WkpSpace μ Ω p k F) :
     ‖derivLp j hj (restrictₗ p k F hΩ u)‖ ≤ ‖derivLp j hj u‖ := by
@@ -996,7 +998,7 @@ theorem norm_derivLp_restrictₗ_le (hΩ : Ω' ≤ Ω) (j : ℕ) (hj : j ≤ k) 
 /-- Restriction does not increase the `W^{k,p}` norm. -/
 theorem norm_restrictₗ_le (hΩ : Ω' ≤ Ω) (u : WkpSpace μ Ω p k F) :
     ‖restrictₗ p k F hΩ u‖ ≤ ‖u‖ :=
-  piLp_norm_le_of_forall_le (f := toPiLp μ Ω' p k F (restrictₗ p k F hΩ u))
+  PiLp.norm_le_norm_of_forall_norm_le (f := toPiLp μ Ω' p k F (restrictₗ p k F hΩ u))
     (g := toPiLp μ Ω p k F u) fun j ↦ norm_derivLp_restrictₗ_le hΩ j (Nat.lt_succ_iff.1 j.isLt) u
 
 variable (p k F) in

@@ -47,8 +47,7 @@ theorem enorm_convolution_le (k f : G → ℝ) (x : G) :
     ‖(k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x‖ₑ ≤ ∫⁻ t, ‖k t‖ₑ * ‖f (x - t)‖ₑ ∂μ := by
   rw [convolution_def]
   refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
-  refine lintegral_congr fun t ↦ ?_
-  simp [eNorm_mul]
+  simp
 
 /-- For a convergent convolution of nonnegative real functions, its norm
 equals the positive convolution integral in the reversed variable. -/
@@ -148,9 +147,7 @@ theorem eLpNorm_dilate {ρ : ℝ} (hρ : 0 < ρ) {g : G → ℝ} (hg : AEStrongl
     rw [hmap]
     exact hg.smul_measure _
   have h := eLpNorm_map_measure (p := s) hg' (measurable_const_smul ρ).aemeasurable
-  have hc : ENNReal.ofReal (|(ρ ^ Module.finrank ℝ G)⁻¹|) ≠ 0 := by
-    rw [Ne, ENNReal.ofReal_eq_zero, not_le, abs_of_pos (by positivity)]
-    positivity
+  have hc : ENNReal.ofReal (|(ρ ^ Module.finrank ℝ G)⁻¹|) ≠ 0 := by positivity
   rw [hmap, eLpNorm_smul_measure_of_ne_zero hc g s μ, smul_eq_mul,
     abs_of_pos (by positivity)] at h
   exact h.symm
@@ -349,25 +346,14 @@ theorem ae_convolutionExistsAt {k f : G → ℝ} (hk : AEStronglyMeasurable k μ
     (hpqr : 1 / p + 1 / r = 1 + 1 / q) (hkr : ∫⁻ t, ‖k t‖ₑ ^ r ∂μ ≠ ∞)
     (hfp : ∫⁻ t, ‖f t‖ₑ ^ p ∂μ ≠ ∞) :
     ∀ᵐ x ∂μ, ConvolutionExistsAt k f x (ContinuousLinearMap.lsmul ℝ ℝ) μ := by
-  have hK : AEMeasurable (fun t ↦ ‖k t‖ₑ) μ := hk.eNorm
-  have hF : AEMeasurable (fun t ↦ ‖f t‖ₑ) μ := hf.eNorm
-  have hmeas := aemeasurable_lintegral_mul_sub μ hK hF
-  have hfin : ∫⁻ x, (∫⁻ t, ‖k t‖ₑ * ‖f (x - t)‖ₑ ∂μ) ^ q ∂μ ≠ ∞ := by
-    refine ne_of_lt (lt_of_le_of_lt (lintegral_rpow_lintegral_mul_le μ hK hF hp hr hq hpqr) ?_)
-    exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg (by positivity) hkr)
-      (ENNReal.rpow_lt_top_of_nonneg (by positivity) hfp)
-  have hae := ae_lt_top' (hmeas.pow_const q) hfin
-  filter_upwards [hae] with x hx
-  refine ⟨hk.convolution_integrand_snd _ hf x, ?_⟩
-  rw [HasFiniteIntegral]
-  have hlt : ∫⁻ t, ‖k t‖ₑ * ‖f (x - t)‖ₑ ∂μ < ∞ := by
-    by_contra h
-    rw [not_lt, top_le_iff] at h
-    rw [h, ENNReal.top_rpow_of_pos hq] at hx
-    exact lt_irrefl _ hx
-  refine lt_of_le_of_lt (le_of_eq ?_) hlt
-  refine lintegral_congr fun t ↦ ?_
-  simp [eNorm_mul]
+  have h {g : G → ℝ} {s : ℝ} (hs : 1 ≤ s) (hg : AEStronglyMeasurable g μ)
+      (hgs : ∫⁻ t, ‖g t‖ₑ ^ s ∂μ ≠ ∞) : MemLp g (ENNReal.ofReal s) μ := by
+    have hs0 : 0 < s := by linarith
+    rwa [memLp_iff_lintegral_rpow_eNorm_lt_top (by simpa) ofReal_ne_top hg,
+      toReal_ofReal hs0.le, lt_top_iff_ne_top]
+  exact ae_convolutionExistsAt_bilin μ _ (by simpa) (by simpa)
+    (PDEResLib.inv_ofReal_add_inv_ofReal (by linarith) (by linarith) hq hpqr) (h hr hk hkr)
+    (h hp hf hfp)
 
 /-- Positive convolution as a lower integral almost everywhere under the finite-exponent
 Young hypotheses. -/
@@ -377,16 +363,8 @@ theorem ae_enorm_convolution_eq_lintegral_of_nonneg {k f : G → ℝ} {p r q : �
     (hk₀ : ∀ t, 0 ≤ k t) (hf₀ : ∀ t, 0 ≤ f t) :
     ∀ᵐ x ∂μ, ‖(k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x‖ₑ =
       ∫⁻ y, ENNReal.ofReal (k (x - y) * f y) ∂μ := by
-  have hfinite {g : G → ℝ} {a : ℝ} (ha : 0 < a)
-      (hg : MemLp g (ENNReal.ofReal a) μ) : (∫⁻ t, ‖g t‖ₑ ^ a ∂μ) ≠ ⊤ := by
-    have h := hg.eLpNorm_ne_top
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp [ha]) (by simp)
-      hg.aestronglyMeasurable,
-      ENNReal.toReal_ofReal ha.le] at h
-    intro htop
-    exact h (by rw [htop, ENNReal.top_rpow_of_pos (one_div_pos.mpr ha)])
-  filter_upwards [ae_convolutionExistsAt μ hk.aestronglyMeasurable hf.aestronglyMeasurable
-    hp hr hq hpqr (hfinite (by linarith) hk) (hfinite (by linarith) hf)] with x hx
-  exact enorm_convolution_eq_lintegral_of_nonneg μ x hk₀ hf₀ hx
+  exact (ae_convolutionExistsAt_bilin μ _ (by simpa) (by simpa)
+    (PDEResLib.inv_ofReal_add_inv_ofReal (by linarith) (by linarith) hq hpqr) hk hf).mono
+      fun x hx ↦ enorm_convolution_eq_lintegral_of_nonneg μ x hk₀ hf₀ hx
 
 end YoungConvolution

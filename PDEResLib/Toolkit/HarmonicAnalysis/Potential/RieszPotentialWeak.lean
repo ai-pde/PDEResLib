@@ -56,6 +56,42 @@ theorem lintegral_setLIntegral_ball_rpow_mul [Nontrivial E] {α : ℝ} (hα0 : 0
   simp_rw [h2]
   rw [lintegral_const_mul _ hf]
 
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
+/-- `x ↦ ∫_{B(x,R)} F(x,y) dμ(y)` is measurable for measurable `F ≥ 0`. -/
+theorem measurable_setLIntegral_ball [SecondCountableTopology E] [SFinite μ] {F : E × E → ℝ≥0∞}
+    (hF : Measurable F) (R : ℝ) : Measurable fun x ↦ ∫⁻ y in ball x R, F (x, y) ∂μ := by
+  have hS : MeasurableSet {q : E × E | dist q.2 q.1 < R} :=
+    (isOpen_lt (continuous_snd.dist continuous_fst) continuous_const).measurableSet
+  simp_rw [← lintegral_indicator measurableSet_ball]
+  exact (hF.indicator hS).lintegral_prod_right'
+
+/-- The splitting at a fixed radius: if the far part `R^{α-n} ∫ f` is at most `t/2`, then
+`μ{I_α f > t} ≤ (n R^α ω / α) (∫ f) / (t/2)`. -/
+theorem measure_lt_rieszPotential_le_of_radius [Nontrivial E] {α : ℝ} (hα0 : 0 < α)
+    (hα : α < finrank ℝ E) {f : E → ℝ≥0∞} (hf : Measurable f) {R : ℝ} (hR : 0 < R) {t : ℝ≥0∞}
+    (ht0 : t ≠ 0) (htt : t ≠ ∞)
+    (hfar : ENNReal.ofReal (R ^ (α - finrank ℝ E)) * ∫⁻ y, f y ∂μ ≤ t / 2) :
+    μ {x | t < rieszPotential μ α f x} ≤
+      ENNReal.ofReal (finrank ℝ E * R ^ α / α) * μ (ball (0 : E) 1) * (∫⁻ y, f y ∂μ) / (t / 2) := by
+  have hF : Measurable fun q : E × E ↦ ‖q.1 - q.2‖ₑ ^ (α - finrank ℝ E) * f q.2 :=
+    ((measurable_fst.sub measurable_snd).eNorm.pow_const _).mul (hf.comp measurable_snd)
+  rw [← lintegral_setLIntegral_ball_rpow_mul hα0 hR hf]
+  refine (measure_mono fun x hx ↦ ?_).trans (meas_ge_le_lintegral_div
+    (measurable_setLIntegral_ball hF R).aemeasurable (by simp [ht0])
+    (ENNReal.div_ne_top htt two_ne_zero))
+  by_contra hlt
+  refine (not_le.mpr (show t < rieszPotential μ α f x from hx)) ?_
+  rw [rieszPotential, ← lintegral_add_compl _ (measurableSet_ball (x := x) (ε := R)),
+    ← ENNReal.add_halves t]
+  refine add_le_add (not_le.mp hlt).le (le_trans ?_ hfar)
+  rw [← lintegral_const_mul _ hf]
+  refine (setLIntegral_mono' measurableSet_ball.compl fun y hy ↦ ?_).trans
+    (setLIntegral_le_lintegral _ _)
+  have hy' : R ≤ ‖x - y‖ := by simpa [mem_ball, dist_eq_norm, norm_sub_rev] using hy
+  rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos (hR.trans_le hy')]
+  exact mul_le_mul_left (ENNReal.ofReal_le_ofReal
+    (Real.rpow_le_rpow_of_nonpos hR hy' (by linarith))) _
+
 /-- **Weak type `(1, n/(n-α))` of the Riesz potential**: for `0 < α < n`, a.e.-measurable
 `f : E → ℝ≥0∞` and every `t`,
 `t^{n/(n-α)} μ{I_α f > t} ≤ (n ω / α) (2 ∫ f)^{n/(n-α)}`, `ω = μ(B(0,1))`. -/
@@ -88,91 +124,33 @@ theorem rpow_mul_measure_lt_rieszPotential_le {α : ℝ} (hα0 : 0 < α) (hα : 
   · rw [hNt, ENNReal.mul_top two_ne_zero, ENNReal.top_rpow_of_pos hr, ENNReal.mul_top
       (mul_ne_zero (ENNReal.ofReal_pos.2 (div_pos hn hα0)).ne' hω0)]
     exact le_top
-  -- the radius
-  set τ := t.toReal
-  set ν := N.toReal
-  have hτ : 0 < τ := ENNReal.toReal_pos ht0 htt
-  have hν : 0 < ν := ENNReal.toReal_pos hN hNt
-  have htτ : t = ENNReal.ofReal τ := (ENNReal.ofReal_toReal htt).symm
-  have hNν : N = ENNReal.ofReal ν := (ENNReal.ofReal_toReal hNt).symm
-  set R : ℝ := (2 * ν / τ) ^ (1 / (n - α))
-  have hR : 0 < R := Real.rpow_pos_of_pos (by positivity) _
-  have hRαn : R ^ (α - n) * ν = τ / 2 := by
-    rw [← Real.rpow_mul (by positivity), show 1 / (n - α) * (α - n) = -1 by field_simp; ring,
-      Real.rpow_neg_one]
-    field_simp
-  -- the far part is at most `t / 2`
-  have hfar : ∀ x, ∫⁻ y in (ball x R)ᶜ, ‖x - y‖ₑ ^ (α - n) * g y ∂μ ≤ t / 2 := fun x ↦ by
-    calc ∫⁻ y in (ball x R)ᶜ, ‖x - y‖ₑ ^ (α - n) * g y ∂μ
-        ≤ ∫⁻ y in (ball x R)ᶜ, ENNReal.ofReal (R ^ (α - n)) * g y ∂μ := by
-          refine setLIntegral_mono' measurableSet_ball.compl fun y hy ↦ ?_
-          have hy' : R ≤ ‖x - y‖ := by
-            simpa [mem_ball, dist_eq_norm, norm_sub_rev] using hy
-          gcongr
-          rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos (hR.trans_le hy')]
-          exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow_of_nonpos hR hy' (by linarith))
-      _ ≤ ENNReal.ofReal (R ^ (α - n)) * N := by
-          rw [lintegral_const_mul _ hg]
-          gcongr
-          exact setLIntegral_le_lintegral _ _
-      _ = t / 2 := by
-          rw [hNν, ← ENNReal.ofReal_mul (by positivity), hRαn, htτ,
-            ENNReal.ofReal_div_of_pos two_pos, ENNReal.ofReal_ofNat]
-  -- the near part
-  set near : E → ℝ≥0∞ := fun x ↦ ∫⁻ y in ball x R, ‖x - y‖ₑ ^ (α - n) * g y ∂μ
-  have hnear_m : Measurable near := by
-    have h : near = fun x ↦ ∫⁻ y, {q : E × E | dist q.2 q.1 < R}.indicator
-        (fun q ↦ ‖q.1 - q.2‖ₑ ^ (α - n) * g q.2) (x, y) ∂μ := by
-      ext x
-      simp only [near]
-      rw [← lintegral_indicator measurableSet_ball]
-      rfl
-    rw [h]
-    exact Measurable.lintegral_prod_right' ((((measurable_fst.sub measurable_snd).eNorm.pow_const
-      _).mul (hg.comp measurable_snd)).indicator (isOpen_lt (continuous_snd.dist continuous_fst)
-        continuous_const).measurableSet)
-  have hsub : {x | t < rieszPotential μ α g x} ⊆ {x | t / 2 ≤ near x} := by
-    intro x hx
-    simp only [mem_ofPred_eq] at hx ⊢
-    by_contra hlt
-    push Not at hlt
-    have hsplit := (lintegral_add_compl (μ := μ) (fun y ↦ ‖x - y‖ₑ ^ (α - n) * g y)
-      (measurableSet_ball (x := x) (ε := R))).symm
-    have : rieszPotential μ α g x < t := by
-      calc rieszPotential μ α g x = near x + ∫⁻ y in (ball x R)ᶜ, ‖x - y‖ₑ ^ (α - n) * g y ∂μ :=
-            hsplit
-        _ < t / 2 + t / 2 := ENNReal.add_lt_add_of_lt_of_le
-          (ne_top_of_le_ne_top (ENNReal.div_ne_top htt two_ne_zero) (hfar x)) hlt (hfar x)
-        _ = t := ENNReal.add_halves t
-    exact absurd hx (not_lt.2 this.le)
-  have hmeas : μ {x | t < rieszPotential μ α g x} ≤
-      ENNReal.ofReal (n * R ^ α / α * ν / (τ / 2)) * ω := by
-    refine (measure_mono hsub).trans ?_
-    refine (meas_ge_le_lintegral_div hnear_m.aemeasurable (by simp [ht0])
-      (ENNReal.div_ne_top htt two_ne_zero)).trans (le_of_eq ?_)
-    rw [lintegral_setLIntegral_ball_rpow_mul hα0 hR hg, ← hn_def,
-      show ∫⁻ y, g y ∂μ = ENNReal.ofReal ν from hNν, htτ,
-      show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by simp, ← ENNReal.ofReal_div_of_pos two_pos,
-      ENNReal.div_eq_inv_mul, ← ENNReal.ofReal_inv_of_pos (by positivity), div_eq_mul_inv _ (τ / 2),
-      ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity)]
-    ring
-  -- the arithmetic
-  have hX : τ ^ r * (n * R ^ α / α * ν / (τ / 2)) = n / α * (2 * ν) ^ r := by
-    have hra : r = 1 + α / (n - α) := by simp only [r]; field_simp; ring
-    rw [show R ^ α = (2 * ν / τ) ^ (α / (n - α)) by
-        rw [← Real.rpow_mul (by positivity)]; congr 1; field_simp,
-      Real.div_rpow (by positivity) hτ.le, hra, Real.rpow_add hτ, Real.rpow_add (by positivity),
-      Real.rpow_one, Real.rpow_one]
-    field_simp
+  -- the radius `R = (2N/t)^{1/(n-α)}`
+  set s := 2 * N / t
+  have hs0 : s ≠ 0 := ENNReal.div_ne_zero.mpr ⟨mul_ne_zero two_ne_zero hN, htt⟩
+  have hst : s ≠ ∞ := ENNReal.div_ne_top (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hNt) ht0
+  have hNs : N = s * (t / 2) := by
+    rw [← mul_div_assoc, ENNReal.div_mul_cancel ht0 htt, mul_comm,
+      ENNReal.mul_div_cancel_right two_ne_zero ENNReal.ofNat_ne_top]
+  have hR : 0 < s.toReal ^ (1 / (n - α)) := Real.rpow_pos_of_pos (ENNReal.toReal_pos hs0 hst) _
+  have hpow (γ : ℝ) :
+      ENNReal.ofReal ((s.toReal ^ (1 / (n - α))) ^ γ) = s ^ (1 / (n - α) * γ) := by
+    rw [← Real.rpow_mul ENNReal.toReal_nonneg, ENNReal.toReal_rpow,
+      ENNReal.ofReal_toReal (ENNReal.rpow_ne_top_of_ne_zero hs0 hst)]
+  have hfar : ENNReal.ofReal ((s.toReal ^ (1 / (n - α))) ^ (α - n)) * N ≤ t / 2 := by
+    rw [hpow, show 1 / (n - α) * (α - n) = -1 by field_simp; ring, ENNReal.rpow_neg_one, hNs,
+      ← mul_assoc, ENNReal.inv_mul_cancel hs0 hst, one_mul]
+  have ht2 : t / 2 ≠ 0 := by simp [ht0]
+  have ht2' : t / 2 ≠ ∞ := ENNReal.div_ne_top htt two_ne_zero
   calc t ^ r * μ {x | t < rieszPotential μ α g x}
-      ≤ t ^ r * (ENNReal.ofReal (n * R ^ α / α * ν / (τ / 2)) * ω) := by gcongr
-    _ = ENNReal.ofReal (τ ^ r * (n * R ^ α / α * ν / (τ / 2))) * ω := by
-        rw [htτ, ENNReal.ofReal_rpow_of_pos hτ, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-    _ = _ := by
-        have h2ν : 2 * ENNReal.ofReal ν = ENNReal.ofReal (2 * ν) := by
-          rw [ENNReal.ofReal_mul zero_le_two]; simp
-        rw [hX, hNν, h2ν, ENNReal.ofReal_rpow_of_pos (by positivity),
-          ENNReal.ofReal_mul (by positivity)]
+      ≤ t ^ r * (ENNReal.ofReal (n * (s.toReal ^ (1 / (n - α))) ^ α / α) * ω * N / (t / 2)) := by
+        gcongr
+        exact measure_lt_rieszPotential_le_of_radius hα0 hα hg hR ht0 htt hfar
+    _ = ENNReal.ofReal (n / α) * ω * (t * s) ^ r := by
+        rw [hNs, ← mul_assoc _ s, ENNReal.mul_div_cancel_right ht2 ht2', mul_div_right_comm,
+          ENNReal.ofReal_mul (by positivity), hpow, ENNReal.mul_rpow_of_nonneg _ _ hr.le,
+          show r = 1 / (n - α) * α + 1 by simp only [r]; field_simp; ring,
+          ENNReal.rpow_add _ _ hs0 hst, ENNReal.rpow_one]
         ring
+    _ = _ := by rw [ENNReal.mul_div_cancel ht0 htt]
 
 end PDEResLib

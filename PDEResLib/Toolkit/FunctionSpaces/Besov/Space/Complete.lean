@@ -197,7 +197,6 @@ theorem normedSpaceCore : NormedSpace.Core ℂ (χ.BesovSpace s p q) where
             (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ q)).ne' h)
       · exact absurd h (besovNorm_toDist_ne_top u)
     · rintro rfl
-      left
       simp
 
 /-- The normed additive group structure on `χ.BesovSpace s p q`. -/
@@ -223,32 +222,16 @@ theorem completeSpace_of_embedding {C : ℝ≥0∞} (hC : C ≠ ∞)
     CompleteSpace (χ.BesovSpace s p q) := by
   refine Metric.complete_of_cauchySeq_tendsto fun u hu ↦ ?_
   set U : ℕ → 𝓢'(V, ℂ) := fun n ↦ (u n).toDist with hU
-  -- each `u n` is an `L^p` function
-  have hfin : ∀ n, distLpNorm p (U n) ≠ ∞ := fun n ↦
-    ne_top_of_le_ne_top (ENNReal.mul_ne_top hC (BesovSpace.besovNorm_toDist_ne_top (u n)))
-      (hemb _)
-  choose v hv hvn using fun n ↦ exists_eq_of_distLpNorm_ne_top (hfin n)
-  -- the `L^p` distance is controlled by the Besov distance
-  have hvd : ∀ m n, ‖v m - v n‖ₑ ≤ C * ENNReal.ofReal (dist (u m) (u n)) := by
-    intro m n
-    rw [BesovSpace.ofReal_dist, ← distLpNorm_coe, coe_Lp_sub, hv, hv]
+  -- each element is an `L^p` function, and the `L^p` distance is bounded by the Besov distance
+  choose g hg _ using fun w : χ.BesovSpace s p q ↦ exists_eq_of_distLpNorm_ne_top
+    (ne_top_of_le_ne_top (ENNReal.mul_ne_top hC (BesovSpace.besovNorm_toDist_ne_top w)) (hemb _))
+  have hgL : LipschitzWith C.toNNReal g := fun w w' ↦ by
+    rw [ENNReal.coe_toNNReal hC, edist_dist w w', BesovSpace.ofReal_dist, eDist_eq_eNorm_sub,
+      ← distLpNorm_coe, coe_Lp_sub, hg, hg]
     exact hemb _
-  have hvC : CauchySeq v := by
-    rw [Metric.cauchySeq_iff] at hu ⊢
-    intro ε hε
-    obtain ⟨N, hN⟩ := hu (ε / (C.toReal + 1)) (by positivity)
-    refine ⟨N, fun m hm n hn ↦ ?_⟩
-    have h1 := hvd m n
-    have h2 : dist (v m) (v n) ≤ C.toReal * dist (u m) (u n) := by
-      rw [dist_eq_norm, ← ENNReal.toReal_ofReal (norm_nonneg _), ofReal_norm]
-      refine (ENNReal.toReal_mono (ENNReal.mul_ne_top hC ENNReal.ofReal_ne_top) h1).trans_eq ?_
-      rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal dist_nonneg]
-    calc dist (v m) (v n) ≤ C.toReal * dist (u m) (u n) := h2
-      _ ≤ (C.toReal + 1) * dist (u m) (u n) := by
-          gcongr; linarith
-      _ < (C.toReal + 1) * (ε / (C.toReal + 1)) := by
-          gcongr; exact hN m hm n hn
-      _ = ε := by field_simp
+  set v := fun n ↦ g (u n)
+  have hv (n : ℕ) : (v n : 𝓢'(V, ℂ)) = U n := hg (u n)
+  have hvC : CauchySeq v := hu.map hgL.uniformContinuous
   obtain ⟨f, hf⟩ := cauchySeq_tendsto_of_complete hvC
   have hfe : Tendsto (fun n ↦ ‖f - v n‖ₑ) atTop (𝓝 0) := by
     have := (tendsto_iff_edist_tendsto_0.mp hf)

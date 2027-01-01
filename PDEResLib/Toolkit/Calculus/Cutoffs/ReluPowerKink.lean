@@ -95,7 +95,6 @@ theorem hasDerivAt_reluPow_succ {m : ℕ} (hm : 1 ≤ m) (x : ℝ) :
       exact reluPow_of_nonneg (le_of_lt hy)
     rw [reluPow_of_nonneg hx.le]
     convert h' using 1
-    push_cast
     simp
 
 /-- The derivative of `reluPow (m + 1)` is `(m + 1) * reluPow m`, for `m ≥ 1`. -/
@@ -112,8 +111,7 @@ theorem contDiff_reluPow_succ (m : ℕ) : ContDiff ℝ m (reluPow (m + 1)) := by
     rw [hcast]
     refine contDiff_succ_iff_deriv.mpr
       ⟨fun x ↦ (hasDerivAt_reluPow_succ (by omega) x).differentiableAt, ?_, ?_⟩
-    · intro h
-      exact absurd h (by simp)
+    · simp
     · rw [deriv_reluPow_succ (by omega)]
       exact contDiff_const.mul ih
 

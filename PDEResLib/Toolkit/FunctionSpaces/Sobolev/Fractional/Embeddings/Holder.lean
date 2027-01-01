@@ -89,6 +89,25 @@ theorem fracDiffENorm_top_le_iff {C : ℝ≥0∞}
   filter_upwards [ENNReal.ae_le_essSup fun z ↦ ‖fracDiffQuot ⊤ s g z‖ₑ] with z hz
   exact (enorm_fracDiffQuot_top_le_iff z).1 (hz.trans h)
 
+/-- A Hölder bound `‖g x - g y‖ ≤ C ‖x - y‖ˢ` for `x, y ∈ Ω` off a null set gives
+`[g]_{W^{s,∞}(Ω)} ≤ C`. The set `Ω` need not be measurable. -/
+theorem fracDiffENorm_top_le_of_forall_mem_diff [OpensMeasurableSpace E]
+    [SecondCountableTopology E] [SFinite μ] {C : ℝ≥0∞} (hg : AEStronglyMeasurable g (μ.restrict Ω))
+    {N : Set E} (hN : μ N = 0)
+    (h : ∀ x ∈ Ω \ N, ∀ y ∈ Ω \ N, ‖g x - g y‖ₑ ≤ C * ‖x - y‖ₑ ^ s) :
+    fracDiffENorm μ Ω ⊤ s g ≤ C := by
+  have hN' := measure_eq_zero_iff_ae_notMem.1 hN
+  have hm : NullMeasurableSet {z : E × E | ‖g z.1 - g z.2‖ₑ ≤ C * ‖z.1 - z.2‖ₑ ^ s}
+      ((μ.restrict Ω).prod (μ.restrict Ω)) :=
+    nullMeasurableSet_le (hg.comp_fst.sub hg.comp_snd).eNorm
+      (((continuous_fst.sub continuous_snd).eNorm.measurable.pow_const s).const_mul C).aemeasurable
+  rw [fracDiffENorm_top_le_iff (hg.fracDiffQuot _ _)]
+  rw [Measure.prod_restrict] at hm ⊢
+  refine (ae_restrict_iff₀ hm).2 ?_
+  filter_upwards [Measure.quasiMeasurePreserving_fst.ae hN',
+    Measure.quasiMeasurePreserving_snd.ae hN'] with z h₁ h₂ hz
+  exact h z.1 ⟨hz.1, h₁⟩ z.2 ⟨hz.2, h₂⟩
+
 /-- `[g]_{W^{s,∞}(Ω)} ≤ C` gives `‖g x - g y‖ ≤ C ‖x - y‖ˢ` for a.e. `(x, y) ∈ Ω × Ω`, for every
 `g`, every set `Ω` and every order `s`. -/
 theorem ae_enorm_sub_le_of_fracDiffENorm_top_le {C : ℝ≥0∞} (h : fracDiffENorm μ Ω ⊤ s g ≤ C) :
@@ -277,7 +296,6 @@ theorem exists_holderWith_eqOn_of_holderOnWith {f : X → ℝ} {S : Set X} (hr�
     have h₂ : f s₀ - f y ≤ C * dist s₀ y ^ (r : ℝ) := (le_abs_self _).trans (hf s₀ hs₀ y y.property)
     have h₄ := mul_le_mul_of_nonneg_left (hsub s₀ x y) C.coe_nonneg
     rw [dist_comm s₀ x, mul_add] at h₄
-    change f s₀ - C * dist x s₀ ^ (r : ℝ) ≤ f y + C * dist x y ^ (r : ℝ)
     linarith
   refine ⟨fun x ↦ ⨅ y : S, (f y + C * dist x y ^ (r : ℝ)), ?_, ?_⟩
   · have hle : ∀ a b : X, (⨅ y : S, (f y + C * dist a y ^ (r : ℝ))) ≤
@@ -288,7 +306,6 @@ theorem exists_holderWith_eqOn_of_holderOnWith {f : X → ℝ} {S : Set X} (hr�
       rw [sub_le_iff_le_add]
       refine (ciInf_le (hbdd a) y).trans ?_
       have := mul_le_mul_of_nonneg_left (hsub a b y) C.coe_nonneg
-      rw [mul_add] at this
       linarith
     rw [← holderOnWith_univ, holderOnWith_iff_dist_le]
     intro x _ x' _
@@ -305,7 +322,6 @@ theorem exists_holderWith_eqOn_of_holderOnWith {f : X → ℝ} {S : Set X} (hr�
       rw [dist_self, Real.zero_rpow hr'.ne', mul_zero, add_zero]
     · refine le_ciInf fun y ↦ ?_
       have := (le_abs_self _).trans ((Real.dist_eq _ _).symm.trans_le (hf x hx y y.property))
-      change f x ≤ f y + C * dist x y ^ (r : ℝ)
       linarith
 
 end Metric

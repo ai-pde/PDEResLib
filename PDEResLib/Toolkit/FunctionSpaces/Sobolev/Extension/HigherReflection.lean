@@ -45,15 +45,17 @@ This is the base file of the reflection extensions of `Sobolev/Extension/`:
 
 ## Proof
 
-Test against `φ ∈ 𝓓(U)`. The change of variables `x = R_{a⁻¹} y` folds the lower half-space onto
-the upper one with Jacobian `a⁻¹`, so both sides of the identity become integrals over
-`{ℓ > 0}` involving `φ` and `φ' = a⁻¹ φ ∘ R_{a⁻¹}`. Multiply `φ` and `φ'` by the cut-offs
-`χₖ = η (k ℓ - 1)` (`η` the smooth transition), which are test functions on `U₊`, and apply the
-weak derivative on `U₊` in the directions `w` and `Rₐ w`. The terms with `Dχₖ` add up to
-`k η'(k ℓ - 1) ℓ(w) (φ - φ ∘ R_{a⁻¹})`, which is bounded (`φ` is Lipschitz and
-`|x - R_{a⁻¹} x| ≤ (1 + a⁻¹) ℓ x ‖v‖`, with `k ℓ ≤ 2` on the support of `η'(k ℓ - 1)`), supported
-in a strip that shrinks to the hyperplane, and vanishes for large `k` at each point; dominated
-convergence concludes. No trace and no density argument is needed, and `p = ∞` is included.
+A test function `θ ∈ C_c^∞(U)` can be used on `U₊` in every direction `w` with `θ ℓ(w) = 0` on the
+hyperplane (`PDEResLib.HasWeakFDeriv.integrableOn_and_setIntegral_halfSpace_eq_zero`): multiply `θ`
+by the cut-offs `χₖ = η (k ℓ - 1)` (`η` the smooth transition). The term with `Dχₖ` is
+`k η'(k ℓ - 1) ℓ(w) θ`, which is bounded (`θ` is Lipschitz, so `|ℓ(w) θ| ≤ C ℓ`, with `k ℓ ≤ 2` on
+the support of `η'(k ℓ - 1)`) and vanishes for large `k` at each point; dominated convergence
+concludes. For `φ ∈ 𝓓(U)`, the change of variables `x = R_{a⁻¹} y` folds the lower half-space onto
+the upper one with Jacobian `a⁻¹`, so the identity to prove becomes one over `{ℓ > 0}` for `φ` in
+the direction `w` and `ψ = a⁻¹ φ ∘ R_{a⁻¹}` in the direction `Rₐ w`. It is the sum of the
+identities for `φ - a ψ`, which vanishes on the hyperplane, in the direction `w`, and for `ψ` in
+the tangential direction `a w + Rₐ w`. No trace and no density argument is needed,
+and `p = ∞` is included.
 -/
 
 open MeasureTheory Set Filter Topology TopologicalSpace Distributions
@@ -357,256 +359,98 @@ variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] {μ : Meas
   [μ.IsAddHaarMeasure] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {U : Opens E} {f : E → F} {Df : E → E →L[ℝ] F} {a : ℝ}
 
-omit [CompleteSpace F] in
-/-- Passage to the limit in the integrals of `G k` (step in the proof of
-`integral_indicator_eq_neg_scaled`). -/
-private theorem integral_indicator_eq_neg_scaled_hGlim (E : Type u_1) [NormedAddCommGroup E]
-    [NormedSpace ℝ E] (ℓ : E →L[ℝ] ℝ) (v : E) [MeasurableSpace E] [BorelSpace E] (μ : Measure E)
-    (U : Opens E) (f : E → F) (a : ℝ) (ha : 0 < a) (φ : 𝓓(U, ℝ)) (w : E) :
-    let S : E →L[ℝ] E := flatScale ℓ v a;
-    let R' : E →L[ℝ] E := flatScale ℓ v a⁻¹;
-    let H : Set E := {x | 0 < ℓ x};
-    let ψ : E → ℝ := ⇑φ;
-    let ψ' : E → ℝ := (fun _ : E ↦ a⁻¹) * (ψ ∘ R');
-    ∀ hψ : ContDiff ℝ ∞ ψ, ∀ hψc : HasCompactSupport ψ, ∀ hψU : tsupport ψ ⊆ U,
-    ∀ hψ' : ContDiff ℝ ∞ ψ', ∀ hψ'c : HasCompactSupport ψ', ∀ hψ'U : tsupport ψ' ⊆ U,
-    let T : ℕ → 𝓓(U ⊓ openHalfSpace ℓ, ℝ) := fun k ↦ cutoffTestFunction (ℓ := ℓ) hψ hψc hψU k;
-    let T' : ℕ → 𝓓(U ⊓ openHalfSpace ℓ, ℝ) := fun k ↦ cutoffTestFunction (ℓ := ℓ) hψ' hψ'c hψ'U k;
-    (LocallyIntegrableOn f (↑(U ⊓ openHalfSpace ℓ) : Set E) μ) →
-    let G : ℕ → E → F := fun k x ↦ fderiv ℝ (T k) x w • f x + fderiv ℝ (T' k) x (S w) • f x;
-    let K : Set E := tsupport ψ ∪ tsupport ψ';
-    (MeasurableSet (K ∩ H)) → (IntegrableOn f (K ∩ H) μ) → ∀ M₁ : ℝ,
-    (∀ (x : E), ‖fderiv ℝ ψ x‖ ≤ M₁) → ∀ M₂ : ℝ, (∀ (x : E), ‖fderiv ℝ ψ' x‖ ≤ M₂) →
-    ∀ L : ℝ≥0, (LipschitzWith L ψ) → ∀ Cη : ℝ,
-    (∀ (t : ℝ), |deriv Real.smoothTransition t| ≤ Cη) →
-    (∀ k x, G k x = (halfSpaceCutoff ℓ (k + 1) x * (fderiv ℝ ψ x w + fderiv ℝ ψ' x (S w)) +
-    deriv Real.smoothTransition ((k + 1 : ℕ) * ℓ x - 1) * ((k + 1 : ℕ) * ℓ w) * (ψ x - ψ (R' x))) •
-    f x) →
-    (∀ k x, ℓ x ≤ 0 → halfSpaceCutoff ℓ (k + 1) x = 0 ∧ deriv Real.smoothTransition ((k + 1
-    : ℕ) * ℓ x - 1) = 0) →
-    (∀ x, 0 < ℓ x → ∀ᶠ k : ℕ in atTop, halfSpaceCutoff ℓ (k + 1) x = 1 ∧ deriv
-    Real.smoothTransition ((k + 1 : ℕ) * ℓ x - 1) = 0) →
-    (∀ x, x ∉ K → ψ x = 0 ∧ ψ' x = 0 ∧ fderiv ℝ ψ x = 0 ∧ fderiv ℝ ψ' x = 0) →
-    (∀ x, x ∉ K → ψ (R' x) = 0) →
-    let C : ℝ := M₁ * ‖w‖ + M₂ * ‖S w‖ + Cη * |ℓ w| * (2 * L * ((1 + a⁻¹) * ‖v‖));
-    (0 ≤ Cη) → (0 ≤ C) → Tendsto (fun k ↦ ∫ x, G k x ∂μ) atTop (𝓝 (∫ x, H.indicator (fun
-    x ↦ (fderiv ℝ ψ x w + fderiv ℝ ψ' x (S w)) • f x) x ∂μ)) := by
-  intro S R' H ψ ψ' hψ hψc hψU hψ' hψ'c hψ'U T T' hfl G K hKH hfK M₁ hM₁ M₂ hM₂ L hL Cη hCη hG hzero
-      hlarge hnotK hψR' C hCη0 hC0
-  refine tendsto_integral_of_dominated_convergence ((K ∩ H).indicator fun x ↦ C * ‖f x‖)
-    (fun k ↦ ((integrable_fderiv_testFunction_smul _ w hfl).add
-      (integrable_fderiv_testFunction_smul _ (S w) hfl)).aestronglyMeasurable)
-    (IntegrableOn.integrable_indicator (hfK.norm.const_mul C) hKH)
-    (fun k ↦ ae_of_all _ fun x ↦ ?_)
-    (ae_of_all _ fun x ↦ ?_)
-  · rw [hG]
-    by_cases hxH : x ∈ H
-    swap
-    · rw [(hzero k x (not_lt.1 hxH)).1, (hzero k x (not_lt.1 hxH)).2]
-      simp only [zero_mul, add_zero, zero_smul, norm_zero]
-      exact indicator_nonneg (fun y _ ↦ mul_nonneg hC0 (norm_nonneg _)) x
-    by_cases hxK : x ∈ K
-    swap
-    · obtain ⟨h₁, -, h₃, h₄⟩ := hnotK x hxK
-      simp only [h₁, hψR' x hxK, h₃, h₄, zero_apply, add_zero, mul_zero, sub_self,
-        zero_smul, norm_zero]
-      exact indicator_nonneg (fun y _ ↦ mul_nonneg hC0 (norm_nonneg _)) x
-    rw [indicator_of_mem (show x ∈ K ∩ H from ⟨hxK, hxH⟩), norm_smul]
-    refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-    have hxH' : 0 < ℓ x := hxH
-    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-    · rw [norm_mul, Real.norm_eq_abs]
-      refine (mul_le_of_le_one_left (norm_nonneg _) (abs_halfSpaceCutoff_le_one _ _)).trans ?_
-      refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;>
-        refine ((ContinuousLinearMap.le_opNorm _ _).trans ?_) <;>
-        gcongr
-      · exact hM₁ x
-      · exact hM₂ x
-    · by_cases hd : deriv Real.smoothTransition ((k + 1 : ℕ) * ℓ x - 1) = 0
-      · rw [hd]
-        simp only [zero_mul, norm_zero]
-        positivity
-      have hk2 : ((k + 1 : ℕ) : ℝ) * ℓ x ≤ 2 := by
-        by_contra h
-        exact hd (deriv_smoothTransition_eq_zero (Or.inr (by linarith)))
-      have hlip : |ψ x - ψ (R' x)| ≤ L * (ℓ x * ((1 + a⁻¹) * ‖v‖)) := by
-        rw [← Real.dist_eq]
-        refine (hL.dist_le_mul x (R' x)).trans_eq ?_
-        rw [dist_eq_norm, flatScale_apply, sub_sub_cancel, norm_smul, Real.norm_eq_abs,
-          abs_of_pos (by positivity)]
-        ring
-      rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_of_pos (by positivity :
-        (0 : ℝ) < ((k + 1 : ℕ) : ℝ))]
-      calc |deriv Real.smoothTransition (((k + 1 : ℕ) : ℝ) * ℓ x - 1)| *
-            (((k + 1 : ℕ) : ℝ) * |ℓ w|) * |ψ x - ψ (R' x)|
-          ≤ Cη * (((k + 1 : ℕ) : ℝ) * |ℓ w|) * (L * (ℓ x * ((1 + a⁻¹) * ‖v‖))) := by
-            gcongr
-            · exact hCη _
-        _ = Cη * |ℓ w| * (L * ((1 + a⁻¹) * ‖v‖)) * (((k + 1 : ℕ) : ℝ) * ℓ x) := by ring
-        _ ≤ Cη * |ℓ w| * (L * ((1 + a⁻¹) * ‖v‖)) * 2 := by gcongr
-        _ = Cη * |ℓ w| * (2 * L * ((1 + a⁻¹) * ‖v‖)) := by ring
-  · by_cases hxH : x ∈ H
-    · refine tendsto_const_nhds.congr' ?_
-      filter_upwards [hlarge x hxH] with k hk
-      show _ = G k x
-      rw [hG, hk.1, hk.2, indicator_of_mem hxH]
-      simp
-    · refine tendsto_const_nhds.congr' (Eventually.of_forall fun k ↦ ?_)
-      change _ = G k x
-      rw [hG, (hzero k x (not_lt.1 hxH)).1, (hzero k x (not_lt.1 hxH)).2,
-        indicator_of_notMem hxH]
-      simp
+omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
+/-- **The derivative of the half-space cutoffs against a Lipschitz function vanishing on the
+hyperplane**: if `g` is Lipschitz and `g = 0` on `{ℓ = 0}`, then `η'(k ℓ x - 1) k g x`, `η` the
+smooth transition, is bounded on `{ℓ > 0}` uniformly in `k`. -/
+theorem exists_abs_deriv_smoothTransition_mul_le (hv : ℓ v = 1) {g : E → ℝ} {L : ℝ≥0}
+    (hg : LipschitzWith L g) (h0 : ∀ x, ℓ x = 0 → g x = 0) :
+    ∃ M, ∀ (k : ℕ) x, 0 < ℓ x → |deriv Real.smoothTransition (k * ℓ x - 1) * (k * g x)| ≤ M := by
+  obtain ⟨Cη, hCη⟩ := exists_abs_deriv_smoothTransition_le
+  have hCη0 : 0 ≤ Cη := (abs_nonneg _).trans (hCη 0)
+  refine ⟨Cη * (2 * (L * ‖v‖)), fun k x hx ↦ ?_⟩
+  have h : |g x| ≤ L * (ℓ x * ‖v‖) := by
+    simpa [h0 (x - ℓ x • v) (by simp [hv]), norm_smul, abs_of_pos hx] using
+      hg.dist_le_mul x (x - ℓ x • v)
+  by_cases hk : k * ℓ x ≤ 2
+  · rw [abs_mul, abs_mul, Nat.abs_cast]
+    refine mul_le_mul (hCη _) ?_ (by positivity) hCη0
+    calc k * |g x| ≤ k * (L * (ℓ x * ‖v‖)) := by gcongr
+      _ = k * ℓ x * (L * ‖v‖) := by ring
+      _ ≤ _ := by gcongr
+  · rw [deriv_smoothTransition_eq_zero (Or.inr (by linarith)), zero_mul, abs_zero]
+    positivity
 
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
-/-- The integration-by-parts identity of the scaled extension, folded onto `{ℓ > 0}`: for
-`ψ ∈ C_c^∞(U)` and `ψ' = a⁻¹ ψ ∘ R_{a⁻¹}`,
-`∫_{ℓ>0} (Dψ w + Dψ' (Rₐ w)) • f = -∫_{ℓ>0} (ψ • Df w + ψ' • Df (Rₐ w))`. -/
-private theorem integral_indicator_eq_neg_scaled (hv : ℓ v = 1) (ha : 0 < a)
-    (hU : MapsTo (flatScale ℓ v a) U U) (hf : HasWeakFDeriv μ (U ⊓ openHalfSpace ℓ) f Df)
-    (hfi : LocallyIntegrableOn (scaledExtension ℓ v a f) U μ)
-    (hDfi : LocallyIntegrableOn (scaledExtensionDeriv ℓ v a Df) U μ) (φ : 𝓓(U, ℝ)) (w : E) :
-    ∫ x, {x | 0 < ℓ x}.indicator (fun x ↦ (fderiv ℝ φ x w + fderiv ℝ
-        ((fun _ : E ↦ a⁻¹) * ((φ : E → ℝ) ∘ flatScale ℓ v a⁻¹)) x (flatScale ℓ v a w)) • f x) x
-        ∂μ =
-      -∫ x, {x | 0 < ℓ x}.indicator (fun x ↦ φ x • Df x w +
-        ((fun _ : E ↦ a⁻¹) * ((φ : E → ℝ) ∘ flatScale ℓ v a⁻¹)) x •
-          Df x (flatScale ℓ v a w)) x ∂μ := by
-  set S := flatScale ℓ v a
-  set R' := flatScale ℓ v a⁻¹
+/-- **Test functions on a half-space up to the hyperplane.** Let `Df` be a weak differential of `f`
+on `U ∩ {ℓ > 0}`, let `θ ∈ C_c^∞(U)`, and let `w` be a direction with `θ ℓ(w) = 0` on the hyperplane
+`{ℓ = 0}` (`θ` vanishes there, or `w` is tangential). If `f` and `Df` are integrable on
+`supp θ ∩ {ℓ > 0}`, then `∫_{ℓ > 0} (D_w θ • f + θ • Df w) = 0`, although `θ` need not vanish near
+the hyperplane. -/
+theorem HasWeakFDeriv.integrableOn_and_setIntegral_halfSpace_eq_zero (hv : ℓ v = 1)
+    (hf : HasWeakFDeriv μ (U ⊓ openHalfSpace ℓ) f Df) {θ : E → ℝ}
+    (hθ : ContDiff ℝ ∞ θ) (hθc : HasCompactSupport θ) (hθU : tsupport θ ⊆ U)
+    (hfK : IntegrableOn f (tsupport θ) (μ.restrict {x | 0 < ℓ x}))
+    (hDfK : IntegrableOn Df (tsupport θ) (μ.restrict {x | 0 < ℓ x})) {w : E}
+    (h0 : ∀ x, ℓ x = 0 → θ x * ℓ w = 0) :
+    IntegrableOn (fun x ↦ fderiv ℝ θ x w • f x + θ x • Df x w) {x | 0 < ℓ x} μ ∧
+      ∫ x in {x | 0 < ℓ x}, (fderiv ℝ θ x w • f x + θ x • Df x w) ∂μ = 0 := by
   set H : Set E := {x | 0 < ℓ x}
   have hH : MeasurableSet H := measurableSet_lt measurable_const ℓ.measurable
-  set ψ : E → ℝ := ⇑φ
-  set ψ' : E → ℝ := (fun _ : E ↦ a⁻¹) * (ψ ∘ R')
-  have hψ : ContDiff ℝ ∞ ψ := φ.contDiff
-  have hψc : HasCompactSupport ψ := φ.hasCompactSupport
-  have hψU : tsupport ψ ⊆ U := φ.tsupport_subset
-  have hψ' : ContDiff ℝ ∞ ψ' := contDiff_const.mul (hψ.comp R'.contDiff)
-  have hψ'c : HasCompactSupport ψ' :=
-    (hψc.comp_homeomorph (flatScaleEquiv hv (inv_ne_zero ha.ne')).toHomeomorph).mul_left
-  have hψ'U : tsupport ψ' ⊆ U := fun x hx ↦ by
-    have h := hU (hψU (tsupport_comp_subset_preimage ψ R'.continuous
-      (tsupport_mul_subset_right hx)))
-    rwa [flatScale_flatScale_inv hv ha.ne'] at h
-  -- the cut-off test functions on `U₊` and the identities they satisfy
-  set T := fun k ↦ cutoffTestFunction (ℓ := ℓ) hψ hψc hψU k
-  set T' := fun k ↦ cutoffTestFunction (ℓ := ℓ) hψ' hψ'c hψ'U k
-  have hfl := hf.locallyIntegrableOn
-  have hDw := (hf.hasWeakLineDeriv w).locallyIntegrableOn_deriv
-  have hDRw := (hf.hasWeakLineDeriv (S w)).locallyIntegrableOn_deriv
-  set G : ℕ → E → F := fun k x ↦ fderiv ℝ (T k) x w • f x + fderiv ℝ (T' k) x (S w) • f x
-  set Hk : ℕ → E → F := fun k x ↦ T k x • Df x w + T' k x • Df x (S w)
-  have hGH : ∀ k, ∫ x, G k x ∂μ = -∫ x, Hk k x ∂μ := fun k ↦ by
-    rw [integral_add (integrable_fderiv_testFunction_smul _ w hfl)
-      (integrable_fderiv_testFunction_smul _ (S w) hfl),
-      integral_add (TestFunction.integrable_smul _ hDw) (TestFunction.integrable_smul _ hDRw),
-      (hf.hasWeakLineDeriv w).integral_fderiv_smul_eq,
-      (hf.hasWeakLineDeriv (S w)).integral_fderiv_smul_eq,
-      neg_add]
-  -- bounds
-  set K : Set E := tsupport ψ ∪ tsupport ψ'
-  have hK : IsCompact K := hψc.isCompact.union hψ'c.isCompact
-  have hKU : K ⊆ U := union_subset hψU hψ'U
-  have hKH : MeasurableSet (K ∩ H) := hK.measurableSet.inter hH
-  have hfK : IntegrableOn f (K ∩ H) μ :=
-    ((hfi.integrableOn_compact_subset hKU hK).mono_set inter_subset_left).congr_fun
-      (fun x hx ↦ scaledExtension_of_pos a f hx.2) hKH
-  have hDfK : IntegrableOn Df (K ∩ H) μ :=
-    ((hDfi.integrableOn_compact_subset hKU hK).mono_set inter_subset_left).congr_fun
-      (fun x hx ↦ scaledExtensionDeriv_of_pos a Df hx.2) hKH
-  obtain ⟨M₁, hM₁⟩ := (hψ.continuous_fderiv (by simp)).bounded_above_of_compact_support
-    (hψc.fderiv (𝕜 := ℝ))
-  obtain ⟨M₂, hM₂⟩ := (hψ'.continuous_fderiv (by simp)).bounded_above_of_compact_support
-    (hψ'c.fderiv (𝕜 := ℝ))
-  obtain ⟨B₁, hB₁⟩ := hψ.continuous.bounded_above_of_compact_support hψc
-  obtain ⟨B₂, hB₂⟩ := hψ'.continuous.bounded_above_of_compact_support hψ'c
-  obtain ⟨L, hL⟩ := hψ.lipschitzWith_of_hasCompactSupport hψc (n := ∞) (by simp)
-  obtain ⟨Cη, hCη⟩ := exists_abs_deriv_smoothTransition_le
-  -- pointwise formulas
-  have hSw : ℓ (S w) = -(a * ℓ w) := apply_flatScale hv a w
-  have hG : ∀ k x, G k x = (halfSpaceCutoff ℓ (k + 1) x * (fderiv ℝ ψ x w + fderiv ℝ ψ' x (S w)) +
-      deriv Real.smoothTransition ((k + 1 : ℕ) * ℓ x - 1) * ((k + 1 : ℕ) * ℓ w) *
-        (ψ x - ψ (R' x))) • f x := fun k x ↦ by
-    simp only [G, T, T', fderiv_cutoffTestFunction_apply, hSw, ← add_smul]
-    congr 1
-    simp only [ψ', Pi.mul_apply, Function.comp_apply]
-    field_simp
-    ring
-  have hHk : ∀ k x, Hk k x = halfSpaceCutoff ℓ (k + 1) x • (ψ x • Df x w + ψ' x • Df x (S w)) :=
-    fun k x ↦ by
-      simp only [Hk, T, T', cutoffTestFunction_apply, smul_add, mul_smul]
-      rw [smul_comm (ψ x), smul_comm (ψ' x)]
-  have hzero : ∀ k x, ℓ x ≤ 0 → halfSpaceCutoff ℓ (k + 1) x = 0 ∧
-      deriv Real.smoothTransition ((k + 1 : ℕ) * ℓ x - 1) = 0 := fun k x hx ↦ by
-    have : ((k + 1 : ℕ) : ℝ) * ℓ x ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by positivity) hx
-    exact ⟨halfSpaceCutoff_eq_zero (by linarith),
-      deriv_smoothTransition_eq_zero (Or.inl (by linarith))⟩
-  have hlarge : ∀ x, 0 < ℓ x → ∀ᶠ k : ℕ in atTop, halfSpaceCutoff ℓ (k + 1) x = 1 ∧
-      deriv Real.smoothTransition ((k + 1 : ℕ) * ℓ x - 1) = 0 := fun x hx ↦ by
-    filter_upwards [(tendsto_natCast_atTop_atTop.atTop_mul_const hx).eventually_gt_atTop 2]
+  have hw := hf.hasWeakLineDeriv w
+  have hc : Continuous fun x ↦ fderiv ℝ θ x w :=
+    (hθ.continuous_fderiv (by simp)).clm_apply continuous_const
+  set T := fun k ↦ cutoffTestFunction (ℓ := ℓ) hθ hθc hθU k
+  have hTH : ∀ k x, x ∉ H → x ∉ tsupport (T k) := fun k x hx h ↦ hx ((T k).tsupport_subset h).2
+  have hT : ∀ k, ∫ x in H, (fderiv ℝ (T k) x w • f x + T k x • Df x w) ∂μ = 0 := fun k ↦ by
+    rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+        rw [fderiv_of_notMem_tsupport ℝ (hTH k x hx), image_eq_zero_of_notMem_tsupport
+          (hTH k x hx), zero_apply, zero_smul, zero_smul, add_zero],
+      integral_add (integrable_fderiv_testFunction_smul _ w hw.locallyIntegrableOn)
+        (TestFunction.integrable_smul _ hw.locallyIntegrableOn_deriv),
+      hw.integral_fderiv_smul_eq, neg_add_cancel]
+  have hint : IntegrableOn (fun x ↦ fderiv ℝ θ x w • f x + θ x • Df x w) H μ :=
+    (integrableOn_iff_integrable_of_support_subset (s := tsupport θ) fun x hx ↦ by
+      by_contra h
+      simp [fderiv_of_notMem_tsupport ℝ h, image_eq_zero_of_notMem_tsupport h] at hx).1
+      ((hfK.continuousOn_smul hc.continuousOn hθc).add
+        (IntegrableOn.continuousOn_smul (hDfK.apply_continuousLinearMap w)
+          hθ.continuous.continuousOn hθc))
+  refine ⟨hint, ?_⟩
+  obtain ⟨L, hL⟩ := (hθ.mul contDiff_const).lipschitzWith_of_hasCompactSupport
+    (f := fun x ↦ θ x * ℓ w) hθc.mul_right (n := ∞) (by simp)
+  obtain ⟨M, hM⟩ := exists_abs_deriv_smoothTransition_mul_le hv hL h0
+  have hexp : ∀ k x, fderiv ℝ (T k) x w • f x + T k x • Df x w =
+      halfSpaceCutoff ℓ (k + 1) x • (fderiv ℝ θ x w • f x + θ x • Df x w) +
+        (deriv Real.smoothTransition ((k + 1 : ℕ) * ℓ x - 1) * ((k + 1 : ℕ) * (θ x * ℓ w))) •
+          (tsupport θ).indicator f x := fun k x ↦ by
+    rw [fderiv_cutoffTestFunction_apply, cutoffTestFunction_apply]
+    by_cases hx : x ∈ tsupport θ
+    · rw [indicator_of_mem hx]
+      module
+    · simp [fderiv_of_notMem_tsupport ℝ hx, image_eq_zero_of_notMem_tsupport hx]
+  refine tendsto_nhds_unique (tendsto_integral_of_dominated_convergence (μ := μ.restrict H)
+    (F := fun k x ↦ fderiv ℝ (T k) x w • f x + T k x • Df x w)
+    (fun x ↦ ‖fderiv ℝ θ x w • f x + θ x • Df x w‖ +
+      M * ‖(tsupport θ).indicator f x‖)
+    (fun k ↦ ((integrable_fderiv_testFunction_smul (T k) w hw.locallyIntegrableOn).add
+      (TestFunction.integrable_smul (T k)
+        hw.locallyIntegrableOn_deriv)).aestronglyMeasurable.restrict)
+    (hint.norm.add ((hfK.integrable_indicator
+      (isClosed_tsupport θ).measurableSet).norm.const_mul _))
+    (fun k ↦ ae_restrict_of_forall_mem hH fun x hx ↦ ?_)
+    (ae_restrict_of_forall_mem hH fun x (hx : 0 < ℓ x) ↦ tendsto_const_nhds.congr' ?_))
+    (tendsto_const_nhds.congr fun k ↦ (hT k).symm)
+  · rw [hexp]
+    refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;> rw [norm_smul]
+    · exact mul_le_of_le_one_left (norm_nonneg _) (abs_halfSpaceCutoff_le_one _ _)
+    exact mul_le_mul_of_nonneg_right (hM (k + 1) x hx) (norm_nonneg _)
+  · filter_upwards [(tendsto_natCast_atTop_atTop.atTop_mul_const hx).eventually_gt_atTop 2]
       with k hk
     have : (2 : ℝ) < ((k + 1 : ℕ) : ℝ) * ℓ x := by push_cast; nlinarith
-    exact ⟨halfSpaceCutoff_eq_one this.le, deriv_smoothTransition_eq_zero (Or.inr (by linarith))⟩
-  have hnotK : ∀ x, x ∉ K → ψ x = 0 ∧ ψ' x = 0 ∧ fderiv ℝ ψ x = 0 ∧ fderiv ℝ ψ' x = 0 :=
-    fun x hx ↦ ⟨image_eq_zero_of_notMem_tsupport fun h ↦ hx (Or.inl h),
-      image_eq_zero_of_notMem_tsupport fun h ↦ hx (Or.inr h),
-      fderiv_of_notMem_tsupport ℝ fun h ↦ hx (Or.inl h),
-      fderiv_of_notMem_tsupport ℝ fun h ↦ hx (Or.inr h)⟩
-  have hψR' : ∀ x, x ∉ K → ψ (R' x) = 0 := fun x hx ↦ by
-    have h₂ := (hnotK x hx).2.1
-    simp only [ψ', Pi.mul_apply, Function.comp_apply, mul_eq_zero, inv_eq_zero] at h₂
-    exact h₂.resolve_left ha.ne'
-  -- the left-hand side
-  set C : ℝ := M₁ * ‖w‖ + M₂ * ‖S w‖ + Cη * |ℓ w| * (2 * L * ((1 + a⁻¹) * ‖v‖))
-  have hM₁0 : 0 ≤ M₁ := (norm_nonneg _).trans (hM₁ 0)
-  have hM₂0 : 0 ≤ M₂ := (norm_nonneg _).trans (hM₂ 0)
-  have hCη0 : 0 ≤ Cη := (abs_nonneg _).trans (hCη 0)
-  have ha' : 0 < a⁻¹ := inv_pos.2 ha
-  have hC0 : 0 ≤ C := by positivity
-  have hGlim : Tendsto (fun k ↦ ∫ x, G k x ∂μ) atTop (𝓝 (∫ x, H.indicator (fun x ↦ (fderiv ℝ ψ x w +
-      fderiv ℝ ψ' x (S w)) • f x) x ∂μ)) := integral_indicator_eq_neg_scaled_hGlim E ℓ v μ U f a ha
-      φ w hψ hψc hψU hψ' hψ'c hψ'U hfl hKH hfK M₁ hM₁ M₂ hM₂ L hL Cη hCη hG hzero hlarge hnotK hψR'
-      hCη0 hC0
-  -- the right-hand side
-  set C' : ℝ := B₁ * ‖w‖ + B₂ * ‖S w‖
-  have hB₁0 : 0 ≤ B₁ := (norm_nonneg _).trans (hB₁ 0)
-  have hB₂0 : 0 ≤ B₂ := (norm_nonneg _).trans (hB₂ 0)
-  have hC'0 : 0 ≤ C' := by positivity
-  have hHlim : Tendsto (fun k ↦ ∫ x, Hk k x ∂μ) atTop (𝓝 (∫ x, H.indicator
-      (fun x ↦ ψ x • Df x w + ψ' x • Df x (S w)) x ∂μ)) := by
-    refine tendsto_integral_of_dominated_convergence ((K ∩ H).indicator fun x ↦ C' * ‖Df x‖)
-      (fun k ↦ ((TestFunction.integrable_smul _ hDw).add
-        (TestFunction.integrable_smul _ hDRw)).aestronglyMeasurable)
-      (IntegrableOn.integrable_indicator (hDfK.norm.const_mul C') hKH)
-      (fun k ↦ ae_of_all _ fun x ↦ ?_)
-      (ae_of_all _ fun x ↦ ?_)
-    · rw [hHk]
-      by_cases hxH : x ∈ H
-      swap
-      · rw [(hzero k x (not_lt.1 hxH)).1, zero_smul, norm_zero]
-        exact indicator_nonneg (fun y _ ↦ mul_nonneg hC'0 (norm_nonneg _)) x
-      by_cases hxK : x ∈ K
-      swap
-      · obtain ⟨h₁, h₂, -, -⟩ := hnotK x hxK
-        simp only [h₁, h₂, zero_smul, add_zero, smul_zero, norm_zero]
-        exact indicator_nonneg (fun y _ ↦ mul_nonneg hC'0 (norm_nonneg _)) x
-      rw [indicator_of_mem (show x ∈ K ∩ H from ⟨hxK, hxH⟩), norm_smul]
-      refine (mul_le_of_le_one_left (norm_nonneg _) (abs_halfSpaceCutoff_le_one _ _)).trans ?_
-      refine (norm_add_le _ _).trans ?_
-      calc ‖ψ x • Df x w‖ + ‖ψ' x • Df x (S w)‖
-          ≤ B₁ * (‖Df x‖ * ‖w‖) + B₂ * (‖Df x‖ * ‖S w‖) := by
-            rw [norm_smul, norm_smul]
-            exact add_le_add (mul_le_mul (hB₁ x) ((Df x).le_opNorm w) (norm_nonneg _) hB₁0)
-              (mul_le_mul (hB₂ x) ((Df x).le_opNorm (S w)) (norm_nonneg _) hB₂0)
-        _ = C' * ‖Df x‖ := by ring
-    · by_cases hxH : x ∈ H
-      · refine tendsto_const_nhds.congr' ?_
-        filter_upwards [hlarge x hxH] with k hk
-        show _ = Hk k x
-        rw [hHk, hk.1, indicator_of_mem hxH, one_smul]
-      · refine tendsto_const_nhds.congr' (Eventually.of_forall fun k ↦ ?_)
-        change _ = Hk k x
-        rw [hHk, (hzero k x (not_lt.1 hxH)).1, indicator_of_notMem hxH, zero_smul]
-  exact tendsto_nhds_unique (hGlim.congr fun k ↦ hGH k) hHlim.neg
+    rw [hexp, halfSpaceCutoff_eq_one this.le,
+      deriv_smoothTransition_eq_zero (Or.inr (by linarith)), zero_mul, zero_smul, one_smul,
+      add_zero]
 
 /-- **Weak differential of the scaled extension.** If `Df` is a weak differential of `f` on
 `U₊ = U ∩ {ℓ > 0}`, `a > 0`, `Rₐ U ⊆ U`, and the scaled extensions of `f` and `Df` are locally
@@ -620,45 +464,51 @@ theorem HasWeakFDeriv.scaledExtension (hv : ℓ v = 1) (ha : 0 < a)
   have hDw : ∀ w : E, LocallyIntegrableOn (fun x ↦ scaledExtensionDeriv ℓ v a Df x w) U μ :=
     fun w ↦ (ContinuousLinearMap.apply ℝ F w).locallyIntegrableOn_comp hDfi
   refine ⟨hDfi, fun w ↦ ⟨hfi, hDw w, fun φ ↦ ?_⟩⟩
-  set S := flatScale ℓ v a
-  set R' := flatScale ℓ v a⁻¹
-  set H : Set E := {x | 0 < ℓ x}
-  have hH : MeasurableSet H := measurableSet_lt measurable_const ℓ.measurable
-  have hR'S : ∀ y, R' (S y) = y := flatScale_inv_flatScale hv ha.ne'
-  have hSR' : ∀ y, S (R' y) = y := flatScale_flatScale_inv hv ha.ne'
-  have hR : ∀ x, fderiv ℝ ((fun _ : E ↦ a⁻¹) * ((φ : E → ℝ) ∘ R')) x (S w) =
-      a⁻¹ * fderiv ℝ φ (R' x) w := fun x ↦ by
-    have hd : DifferentiableAt ℝ ((φ : E → ℝ) ∘ R') x :=
-      ((φ.contDiff.comp R'.contDiff).differentiable (by simp)) x
-    rw [show ((fun _ : E ↦ a⁻¹) * ((φ : E → ℝ) ∘ R')) = fun y ↦ a⁻¹ * ((φ : E → ℝ) ∘ R') y
-      from rfl, fderiv_const_mul hd,
-      show ((φ : E → ℝ) ∘ R') = (φ : E → ℝ) ∘ (flatScaleEquiv hv (inv_ne_zero ha.ne'))
-        from rfl, ContinuousLinearEquiv.comp_right_fderiv]
-    simp [R', S, hR'S]
-  have hlow : ∀ x, 0 < ℓ x → ℓ (R' x) ≤ 0 := fun x hx ↦ by
-    rw [apply_flatScale hv]
-    exact neg_nonpos.2 (mul_nonneg (inv_pos.2 ha).le hx.le)
-  have e₁ : H.indicator (fun x ↦ fderiv ℝ φ x w • PDEResLib.scaledExtension ℓ v a f x +
-      a⁻¹ • (fderiv ℝ φ (R' x) w • PDEResLib.scaledExtension ℓ v a f (R' x))) =
-      H.indicator (fun x ↦ (fderiv ℝ φ x w +
-        fderiv ℝ ((fun _ : E ↦ a⁻¹) * ((φ : E → ℝ) ∘ R')) x (S w)) • f x) :=
-    indicator_congr fun x hx ↦ by
-      rw [scaledExtension_of_pos a f hx, scaledExtension_of_nonpos a f (hlow x hx), hSR', hR,
-        smul_smul, ← add_smul]
-  have e₂ : H.indicator (fun x ↦ φ x • scaledExtensionDeriv ℓ v a Df x w +
-      a⁻¹ • (φ (R' x) • scaledExtensionDeriv ℓ v a Df (R' x) w)) =
-      H.indicator (fun x ↦ φ x • Df x w +
-        ((fun _ : E ↦ a⁻¹) * ((φ : E → ℝ) ∘ R')) x • Df x (S w)) :=
-    indicator_congr fun x hx ↦ by
-      rw [scaledExtensionDeriv_of_pos a Df hx, scaledExtensionDeriv_of_nonpos a Df (hlow x hx),
-        hSR', smul_smul]
-      rfl
+  have hH : MeasurableSet {x | 0 < ℓ x} := measurableSet_lt measurable_const ℓ.measurable
+  have hR := flatScale_flatScale_inv hv ha.ne'
+  set ψ : E → ℝ := fun x ↦ a⁻¹ * φ (flatScale ℓ v a⁻¹ x) 
+  have hψ : ContDiff ℝ ∞ ψ := contDiff_const.mul (φ.contDiff.comp (flatScale ℓ v a⁻¹).contDiff)
+  have hψc : HasCompactSupport ψ := (φ.hasCompactSupport.comp_homeomorph
+    (flatScaleEquiv hv (inv_ne_zero ha.ne')).toHomeomorph).mul_left
+  have hψU : tsupport ψ ⊆ U := fun x hx ↦ hR x ▸ hU (φ.tsupport_subset
+    (tsupport_comp_subset_preimage φ (flatScale ℓ v a⁻¹).continuous (tsupport_mul_subset_right hx)))
+  have hdφ := fun x ↦ (φ.contDiff.differentiable (by simp) x).hasFDerivAt
+  have hdψ : ∀ x y, fderiv ℝ ψ x y = a⁻¹ * fderiv ℝ φ (flatScale ℓ v a⁻¹ x) (flatScale ℓ v a⁻¹ y) :=
+    fun x y ↦ DFunLike.congr_fun
+      (((hdφ _).comp x (flatScale ℓ v a⁻¹).hasFDerivAt).const_mul a⁻¹).fderiv y
+  -- a test function `θ` with `θ ℓ(w) = 0` on the hyperplane may be used on the half-space
+  have key : ∀ {θ : E → ℝ}, ContDiff ℝ ∞ θ → HasCompactSupport θ → tsupport θ ⊆ U → ∀ {w : E},
+      (∀ x, ℓ x = 0 → θ x * ℓ w = 0) → _ := fun {θ} h₁ h₂ h₃ {w} h₄ ↦
+    hf.integrableOn_and_setIntegral_halfSpace_eq_zero hv h₁ h₂ h₃
+      (((hfi.integrableOn_compact_subset h₃ h₂).mono_measure Measure.restrict_le_self).congr <|
+        ae_restrict_of_ae (ae_restrict_of_forall_mem hH fun x hx ↦ scaledExtension_of_pos a f hx))
+      (((hDfi.integrableOn_compact_subset h₃ h₂).mono_measure Measure.restrict_le_self).congr <|
+        ae_restrict_of_ae (ae_restrict_of_forall_mem hH fun x hx ↦
+          scaledExtensionDeriv_of_pos a Df hx)) (w := w) h₄
+  have h₁ := key (θ := fun x ↦ φ x - a * ψ x) (φ.contDiff.sub (contDiff_const.mul hψ))
+    (φ.hasCompactSupport.sub hψc.mul_left) ((tsupport_sub _ _).trans
+      (union_subset φ.tsupport_subset (tsupport_mul_subset_right.trans hψU))) (w := w)
+    fun x hx ↦ by simp [ψ, flatScale_apply, hx, ha.ne']
+  have h₂ := key hψ hψc hψU (w := a • w + flatScale ℓ v a w) fun x _ ↦ by
+    simp [apply_flatScale hv]
+  have i₁ := integrable_fderiv_testFunction_smul φ w hfi
+  have i₂ := TestFunction.integrable_smul φ (hDw w)
   rw [setIntegral_fderiv_testFunction_smul_eq_integral, setIntegral_testFunction_smul_eq_integral,
-    integral_eq_setIntegral_add_flatScale hv μ ha
-      (integrable_fderiv_testFunction_smul φ w hfi),
-    integral_eq_setIntegral_add_flatScale hv μ ha (TestFunction.integrable_smul φ (hDw w)),
-    ← integral_indicator hH, ← integral_indicator hH, e₁, e₂]
-  exact integral_indicator_eq_neg_scaled hv ha hU hf hfi hDfi φ w
+    eq_neg_iff_add_eq_zero, ← integral_add i₁ i₂]
+  refine (integral_eq_setIntegral_add_flatScale hv μ ha (i₁.add i₂)).trans (Eq.trans ?_
+    ((integral_add h₁.1 h₂.1).trans (by rw [h₁.2, h₂.2, add_zero])))
+  refine setIntegral_congr_fun hH fun x (hx : 0 < ℓ x) ↦ ?_
+  have hlow : ℓ (flatScale ℓ v a⁻¹ x) ≤ 0 := by
+    rw [apply_flatScale hv]
+    exact neg_nonpos.2 (by positivity)
+  have hdθ : fderiv ℝ (fun x ↦ φ x - a * ψ x) x w = fderiv ℝ φ x w - a * fderiv ℝ ψ x w :=
+    DFunLike.congr_fun
+      ((hdφ x).sub ((hψ.differentiable (by simp) x).hasFDerivAt.const_mul a)).fderiv w
+  simp only [Pi.add_apply, scaledExtension_of_pos a _ hx, scaledExtensionDeriv_of_pos a _ hx,
+    scaledExtension_of_nonpos a _ hlow, scaledExtensionDeriv_of_nonpos a _ hlow, hR, hdθ, map_add,
+    map_smul, hdψ x (flatScale ℓ v a w), flatScale_inv_flatScale hv ha.ne',
+    ContinuousLinearMap.comp_apply, show ψ x = a⁻¹ * φ (flatScale ℓ v a⁻¹ x) from rfl]
+  module
 
 end WeakDeriv
 
@@ -756,16 +606,19 @@ private theorem scaledExtensionDeriv_eq_indicator_add {F : Type*} [NormedAddComm
       {x | 0 < ℓ x}.indicator (PDEResLib.scaledExtension ℓ v a Df) +
         {x | 0 < ℓ x}ᶜ.indicator fun x ↦ (ContinuousLinearMap.compL ℝ E E F).flip
           (flatScale ℓ v a) (PDEResLib.scaledExtension ℓ v a Df x) := by
+  rw [indicator_add_compl_eq_piecewise]
   funext x
   by_cases hx : 0 < ℓ x
-  · rw [Pi.add_apply, indicator_of_mem (show x ∈ {x : E | 0 < ℓ x} from hx),
-      indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x}ᶜ from fun h ↦ h hx), add_zero,
-      scaledExtensionDeriv_of_pos a Df hx, scaledExtension_of_pos a Df hx]
-  · rw [Pi.add_apply, indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x} from hx),
-      indicator_of_mem (show x ∈ {x : E | 0 < ℓ x}ᶜ from hx), zero_add,
-      scaledExtensionDeriv_of_nonpos a Df (not_lt.1 hx),
-      scaledExtension_of_nonpos a Df (not_lt.1 hx)]
-    rfl
+  · simp [hx, scaledExtensionDeriv, PDEResLib.scaledExtension]
+  · simp [hx, scaledExtensionDeriv, PDEResLib.scaledExtension]
+
+/-- Scaled extensions are a.e. strongly measurable. -/
+theorem aestronglyMeasurable_scaledExtension (hv : ℓ v = 1) (ha : 0 < a)
+    (hU : MapsTo (flatScale ℓ v a) U U) {G : Type*} [NormedAddCommGroup G] {g : E → G}
+    (hg : AEStronglyMeasurable g (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E))) :
+    AEStronglyMeasurable (scaledExtension ℓ v a g) (μ.restrict U) := by
+  rw [scaledExtension_eq_comp]
+  exact hg.comp_of_map_le measurable_scaledFold.aemeasurable (map_scaledFold_le hv ha hU)
 
 /-- The differential of a scaled extension is a.e. strongly measurable. -/
 theorem aestronglyMeasurable_scaledExtensionDeriv (hv : ℓ v = 1) (ha : 0 < a)
@@ -773,9 +626,7 @@ theorem aestronglyMeasurable_scaledExtensionDeriv (hv : ℓ v = 1) (ha : 0 < a)
     {Df : E → E →L[ℝ] F}
     (hDf : AEStronglyMeasurable Df (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E))) :
     AEStronglyMeasurable (scaledExtensionDeriv ℓ v a Df) (μ.restrict U) := by
-  have h₁ : AEStronglyMeasurable (scaledExtension ℓ v a Df) (μ.restrict U) := by
-    rw [scaledExtension_eq_comp]
-    exact hDf.comp_of_map_le measurable_scaledFold.aemeasurable (map_scaledFold_le hv ha hU)
+  have h₁ := aestronglyMeasurable_scaledExtension hv ha hU hDf
   have hH : MeasurableSet {x : E | 0 < ℓ x} := measurableSet_lt measurable_const ℓ.measurable
   rw [scaledExtensionDeriv_eq_indicator_add]
   exact (h₁.indicator hH).add ((ContinuousLinearMap.continuous _).comp_aestronglyMeasurable

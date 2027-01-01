@@ -60,72 +60,40 @@ theorem exists_mem_ball_fixedPoint_of_homotopy {M : ℝ} (hM : 0 < M) {H : X × 
     (hbdry : ∀ x ∈ sphere (0 : X) M, ∀ t ∈ Icc (0 : ℝ) 1, H (x, t) ≠ x)
     {p : X} (hp : p ∈ ball (0 : X) M) (hstart : ∀ x ∈ closedBall (0 : X) M, H (x, 0) = p) :
     ∃ x ∈ ball (0 : X) M, H (x, 1) = x := by
-  set Bc := closedBall (0 : X) M with hBcdef
-  -- the set of fixed points along the homotopy
-  set S := {x ∈ Bc | ∃ t ∈ Icc (0 : ℝ) 1, H (x, t) = x} with hSdef
-  have hSclosed : IsClosed S := by
-    refine isClosed_of_closure_subset fun x hx ↦ ?_
-    obtain ⟨u, huS, hux⟩ := mem_closure_iff_seq_limit.mp hx
-    choose huB t ht hfix using huS
-    obtain ⟨s, hs, φ, hφ, hts⟩ := isCompact_Icc.tendsto_subseq ht
-    have hxB : x ∈ Bc :=
-      isClosed_closedBall.mem_of_tendsto hux (Eventually.of_forall huB)
-    have hpair : Tendsto (fun k ↦ (u (φ k), t (φ k))) atTop (𝓝 (x, s)) :=
-      (hux.comp hφ.tendsto_atTop).prodMk_nhds hts
-    have hlim : Tendsto (fun k ↦ H (u (φ k), t (φ k))) atTop (𝓝 (H (x, s))) :=
-      (hH (x, s) ⟨hxB, hs⟩).tendsto.comp (tendsto_nhdsWithin_iff.mpr
-        ⟨hpair, Eventually.of_forall fun k ↦ ⟨huB (φ k), ht (φ k)⟩⟩)
-    have hlim' : Tendsto (fun k ↦ H (u (φ k), t (φ k))) atTop (𝓝 x) := by
-      simp only [hfix]
-      exact hux.comp hφ.tendsto_atTop
-    exact ⟨hxB, s, hs, tendsto_nhds_unique hlim hlim'⟩
+  -- the set of fixed points along the homotopy is compact
+  set D := closedBall (0 : X) M ×ˢ Icc (0 : ℝ) 1
+  set S := Prod.fst '' (D ∩ (fun q ↦ H q - q.1) ⁻¹' {0})
+  have hS : IsClosed S := by
+    have hcl := (hH.sub continuousOn_fst).preimage_isClosed_of_isClosed
+      (isClosed_closedBall.prod isClosed_Icc) (isClosed_singleton (x := (0 : X)))
+    refine (((hC.prod (isCompact_Icc (a := 0) (b := 1))).of_isClosed_subset hcl ?_).image
+      continuous_fst).isClosed
+    exact fun q hq ↦ ⟨sub_eq_zero.1 hq.2 ▸ hHC (mem_image_of_mem H hq.1), hq.1.2⟩
   have hdisj : Disjoint (sphere (0 : X) M) S := by
     rw [Set.disjoint_left]
-    rintro x hxs ⟨-, t, ht, hfix⟩
-    exact hbdry x hxs t ht hfix
+    rintro _ hxs ⟨q, ⟨hq, h⟩, rfl⟩
+    exact hbdry _ hxs q.2 hq.2 (sub_eq_zero.1 h)
   -- an Urysohn function, `0` on the sphere and `1` on `S`
-  obtain ⟨φ, hφ0, hφ1, hφI⟩ :=
-    exists_continuous_zero_one_of_isClosed isClosed_sphere hSclosed hdisj
+  obtain ⟨φ, hφ0, hφ1, hφI⟩ := exists_continuous_zero_one_of_isClosed isClosed_sphere hS hdisj
   -- the cut-off map
-  set ρ : X → X := radialRetraction M with hρdef
-  have hρc : Continuous ρ := continuous_radialRetraction hM
-  have hρB : ∀ x, ρ x ∈ Bc := fun x ↦
+  have hρc : Continuous (radialRetraction (X := X) M) := continuous_radialRetraction hM
+  have hρB : ∀ x : X, radialRetraction M x ∈ closedBall (0 : X) M := fun x ↦
     mem_closedBall_zero_iff.mpr (norm_radialRetraction_le hM x)
-  set G : X → X := fun x ↦ H (ρ x, φ (ρ x)) with hGdef
-  have hGc : Continuous G :=
-    hH.comp_continuous (hρc.prodMk (φ.continuous.comp hρc)) fun x ↦ ⟨hρB x, hφI (ρ x)⟩
-  have hGC : ∀ x, G x ∈ C := fun x ↦ hHC ⟨(ρ x, φ (ρ x)), ⟨hρB x, hφI (ρ x)⟩, rfl⟩
-  -- a large ball containing `C`
-  obtain ⟨R₀, hR₀⟩ := hC.isBounded.subset_closedBall 0
-  set R : ℝ := max R₀ M with hRdef
-  have hCR : C ⊆ closedBall 0 R := hR₀.trans (closedBall_subset_closedBall (le_max_left _ _))
   obtain ⟨x, -, hx⟩ := FixedPoint.Schauder.exists_fixedPoint_of_isClosed_of_image_subset_isCompact
-      (convex_closedBall 0 R)
-    isClosed_closedBall ⟨0, by simp [hRdef, hM.le.trans (le_max_right _ _)]⟩
-    hGc.continuousOn (fun x _ ↦ hCR (hGC x)) hC (by rintro _ ⟨x, -, rfl⟩; exact hGC x)
+    convex_univ isClosed_univ univ_nonempty
+    (A := fun x ↦ H (radialRetraction M x, φ (radialRetraction M x)))
+    (hH.comp_continuous (hρc.prodMk (φ.continuous.comp hρc)) fun x ↦ ⟨hρB x, hφI _⟩).continuousOn
+    (mapsTo_univ _ _) hC (by rintro _ ⟨x, -, rfl⟩; exact hHC ⟨_, ⟨hρB x, hφI _⟩, rfl⟩)
   -- the fixed point lies in the open ball
-  have hxlt : ‖x‖ < M := by
+  have hxlt : x ∈ ball 0 M := by
     by_contra hle
-    push Not at hle
-    have hρs : ρ x ∈ sphere (0 : X) M := by
-      rw [mem_sphere_zero_iff_norm]
-      exact norm_radialRetraction_of_le hle hM
-    have hGp : G x = p := by
-      simp only [hGdef, hφ0 hρs, Pi.zero_apply]
-      exact hstart _ (hρB x)
-    have : ‖x‖ < M := by
-      rw [← hx, hGp]
-      simpa using hp
-    linarith
-  have hρx : ρ x = x := radialRetraction_eq_self hxlt.le hM.ne'
-  have hxS : x ∈ S := ⟨mem_closedBall_zero_iff.mpr hxlt.le, φ x, hφI x, by
-    have := hx
-    simp only [hGdef, hρx] at this
-    exact this⟩
-  refine ⟨x, mem_ball_zero_iff.mpr hxlt, ?_⟩
-  have h1 : φ x = 1 := hφ1 hxS
-  have := hx
-  simp only [hGdef, hρx, h1] at this
-  exact this
+    have hle : M ≤ ‖x‖ := by simpa using hle
+    simp only [hφ0 (mem_sphere_zero_iff_norm.2 (norm_radialRetraction_of_le hle hM)),
+      Pi.zero_apply, hstart _ (hρB x)] at hx
+    exact hle.not_gt (by simpa [hx] using hp)
+  simp only [radialRetraction_eq_self (mem_ball_zero_iff.1 hxlt).le hM.ne'] at hx
+  have h1 : φ x = 1 :=
+    hφ1 ⟨(x, φ x), ⟨⟨ball_subset_closedBall hxlt, hφI x⟩, sub_eq_zero.2 hx⟩, rfl⟩
+  exact ⟨x, hxlt, h1 ▸ hx⟩
 
 end FixedPoint.LeraySchauder

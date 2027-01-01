@@ -92,7 +92,6 @@ theorem exists_compact_energy_approx (J : H →L[ℂ] Y) (hJ : IsCompactOperator
   rw [add_sub_cancel, h0, _root_.map_zero, mul_zero, add_zero] at hpy
   have hsq := pow_le_pow_left₀ (norm_nonneg _) (hall x) 2
   rw [mul_pow, Real.sq_sqrt hε.le] at hsq
-  rw [hK, hpy]
   linarith
 
 /-- **Dissipative modulo compact.** -/
@@ -116,7 +115,6 @@ theorem exists_dissipative_compact_split (T : C0Semigroup ℂ H) (J : H →L[ℂ
   rw [hval, inner_sub_left, map_sub]
   have h1 := hdiss ⟨x, hx⟩
   have h2 := hJK x
-  simp only at h1
   linarith
 
 /-- **Finite-codimension stability from an energy inequality.** -/

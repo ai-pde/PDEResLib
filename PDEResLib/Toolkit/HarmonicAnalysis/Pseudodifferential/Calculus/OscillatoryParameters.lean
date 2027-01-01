@@ -118,45 +118,30 @@ theorem exists_norm_oscIntegral_le_mul [FiniteDimensional ℝ E] [MeasurableSpac
     (h : ∀ n : ℕ, ∃ C : ℝ, ∀ i q (v : Fin n → E × E),
       ‖iteratedFDeriv ℝ n (B i) q v‖ ≤ C * (c i * pairBracket q ^ M) * ∏ j, ‖v j‖) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ i, ‖oscIntegral (B i)‖ ≤ C * c i := by
-  have h1 : IsAmplitude M fun (k : ι × Set.Ioi (0 : ℝ)) q ↦ (c k.1 + k.2)⁻¹ • B k.1 q := by
-    refine ⟨fun k ↦ (hB k.1).const_smul _, fun n ↦ ?_⟩
+  have h1 : IsAmplitude M fun i q ↦ (c i)⁻¹ • B i q := by
+    refine ⟨fun i ↦ (hB i).const_smul _, fun n ↦ ?_⟩
     obtain ⟨C, hC⟩ := h n
-    refine ⟨max C 0, fun k q v ↦ ?_⟩
-    have hk : 0 < c k.1 + k.2 := add_pos_of_nonneg_of_pos (hc _) k.2.property
+    refine ⟨max C 0, fun i q v ↦ ?_⟩
     have hq := pairBracket_rpow_nonneg q M
-    have h2 : iteratedFDeriv ℝ n (fun q ↦ (c k.1 + k.2 : ℝ)⁻¹ • B k.1 q) q
-        = (c k.1 + k.2 : ℝ)⁻¹ • iteratedFDeriv ℝ n (B k.1) q :=
-      iteratedFDeriv_const_smul_apply' ((hB k.1).contDiffAt.of_le (by exact_mod_cast le_top))
-    rw [h2, smul_apply, norm_smul, norm_inv, Real.norm_of_nonneg hk.le, inv_mul_le_iff₀ hk]
-    refine (hC k.1 q v).trans ?_
-    have h3 : c k.1 ≤ c k.1 + k.2 := le_add_of_nonneg_right k.2.property.le
-    have h4 := hc k.1
-    calc C * (c k.1 * pairBracket q ^ M) * ∏ j, ‖v j‖
-        ≤ max C 0 * ((c k.1 + k.2) * pairBracket q ^ M) * ∏ j, ‖v j‖ := by
+    rw [iteratedFDeriv_const_smul_apply' ((hB i).contDiffAt.of_le (by exact_mod_cast le_top)),
+      smul_apply, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 (hc i))]
+    calc (c i)⁻¹ * ‖iteratedFDeriv ℝ n (B i) q v‖
+        ≤ (c i)⁻¹ * (max C 0 * (c i * pairBracket q ^ M) * ∏ j, ‖v j‖) := by
+          have := hc i
           gcongr
-          exact le_max_left _ _
-      _ = _ := by
-          simp only [coe_normSeminorm]
-          ring
+          exact (hC i q v).trans (by gcongr; exact le_max_left _ _)
+      _ = ((c i)⁻¹ * c i) * (max C 0 * pairBracket q ^ M * ∏ j, ‖v j‖) := by ring
+      _ ≤ _ := mul_le_of_le_one_left (by positivity) inv_mul_le_one
+  have h2 (i : ι) : B i = fun q ↦ (c i : ℂ) • (c i)⁻¹ • B i q := by
+    ext q
+    rcases eq_or_ne (c i) 0 with h0 | h0
+    · obtain ⟨C, hC⟩ := h 0
+      simpa [h0] using hC i q 0
+    · rw [Complex.coe_smul, smul_inv_smul₀ h0]
   obtain ⟨C, hC0, hC⟩ := h1.exists_norm_oscIntegral_le
   refine ⟨C, hC0, fun i ↦ ?_⟩
-  have h5 (ε : ℝ) (hε : 0 < ε) : ‖oscIntegral (B i)‖ ≤ C * (c i + ε) := by
-    have hk : 0 < c i + ε := add_pos_of_nonneg_of_pos (hc _) hε
-    have h6 : IsAmplitude M fun _ : Unit ↦ B i := by
-      have h7 := HasSymbolBounds.clm_comp ((c i + ε) • ContinuousLinearMap.id ℝ H)
-        (HasSymbolBounds.reindex h1 fun _ : Unit ↦ (i, ⟨ε, hε⟩))
-        fun q ↦ pairBracket_rpow_nonneg _ _
-      simpa only [smul_apply, ContinuousLinearMap.id_apply, smul_inv_smul₀ hk.ne'] using h7
-    have h7 := h6.oscIntegral_smul (((c i + ε)⁻¹ : ℝ) : ℂ) ()
-    have h8 := hC (i, ⟨ε, hε⟩)
-    simp only [Complex.coe_smul] at h7
-    rw [h7, norm_smul, norm_inv, Real.norm_of_nonneg hk.le, inv_mul_le_iff₀ hk] at h8
-    linarith
-  have h6 : Tendsto (fun ε ↦ C * (c i + ε)) (𝓝[>] 0) (𝓝 (C * (c i + 0))) :=
-    ((continuous_const.mul (continuous_const.add continuous_id)).tendsto _).mono_left
-      nhdsWithin_le_nhds
-  rw [add_zero] at h6
-  exact ge_of_tendsto h6 (by filter_upwards [self_mem_nhdsWithin] with ε hε using h5 ε hε)
+  rw [h2 i, h1.oscIntegral_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg (hc i), mul_comm]
+  exact mul_le_mul_of_nonneg_right (hC i) (hc i)
 
 /-! ### Smooth dependence -/
 

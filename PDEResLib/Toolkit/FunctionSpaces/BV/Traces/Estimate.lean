@@ -53,6 +53,16 @@ theorem continuous_integral_mul_norm {X G : Type*} [MeasurableSpace X] {ν : Mea
 
 variable [FiniteDimensional ℝ F] [μ.IsAddHaarMeasure]
 
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
+  [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [μ.IsAddHaarMeasure] in
+/-- A function with `‖f‖ ≤ g` has `‖f‖_{L¹} ≤ ∫ g`. -/
+private theorem eLpNorm_one_le_ofReal_integral {f : E → F} {g : E → ℝ}
+    (hf : AEStronglyMeasurable f μ) (hg : Integrable g μ) (hfg : ∀ x, ‖f x‖ ≤ g x) :
+    eLpNorm f 1 μ ≤ ENNReal.ofReal (∫ x, g x ∂μ) := by
+  rw [eLpNorm_one_eq_lintegral_eNorm hf,
+    ofReal_integral_eq_lintegral_ofReal hg (.of_forall fun x ↦ (norm_nonneg _).trans (hfg x))]
+  exact lintegral_mono fun x ↦ ofReal_norm (f x) ▸ ENNReal.ofReal_le_ofReal (hfg x)
+
 omit [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] in
 /-- The trace inequality with a cut-off function: `C` does not depend on the test function `χ`. -/
 theorem exists_norm_trace_le_cutoff [NormedSpace ℝ F] [FiniteDimensional ℝ F]
@@ -64,94 +74,70 @@ theorem exists_norm_trace_le_cutoff [NormedSpace ℝ F] [FiniteDimensional ℝ F
           ∫ x in Ω, (1 - χ x) * ‖weakFDeriv μ Ω w x‖ ∂μ) := by
   obtain ⟨C, hC⟩ := hΩ.exists_eLpNorm_boundaryMeasure_le (F := F) hb μ le_rfl ENNReal.one_ne_top
   refine ⟨C, fun χ hχ M hM w ↦ ?_⟩
+  have hk0 (x : E) : 0 ≤ 1 - χ x := sub_nonneg.2 (hχ x).2
   have hk1 (x : E) : |1 - χ x| ≤ 1 := by
-    rw [abs_of_nonneg (by linarith [(hχ x).2])]
+    rw [abs_of_nonneg (hk0 x)]
     linarith [(hχ x).1]
   have hkc : Continuous fun x ↦ 1 - χ x := continuous_const.sub χ.continuous
   -- both sides are continuous in `w`
-  have hc1 : Continuous fun w : WkpSpace μ Ω 1 1 F ↦ ∫ x in Ω, ‖w x‖ ∂μ := by
-    refine (continuous_norm.comp (WkpSpace.toLpCLM ℝ μ Ω 1 1 F).continuous).congr fun w ↦ ?_
-    exact L1.norm_eq_integral_norm _
+  have hc1 : Continuous fun w : WkpSpace μ Ω 1 1 F ↦ ∫ x in Ω, ‖w x‖ ∂μ :=
+    (continuous_norm.comp (WkpSpace.toLpCLM ℝ μ Ω 1 1 F).continuous).congr fun w ↦
+      L1.norm_eq_integral_norm _
   have hc2 : Continuous fun w : WkpSpace μ Ω 1 1 F ↦
-      ∫ x in Ω, (1 - χ x) * ‖weakFDeriv μ Ω w x‖ ∂μ := by
-    refine ((continuous_integral_mul_norm hkc.aestronglyMeasurable hk1).comp
-      (WkpSpace.fderivLpCLM μ Ω 1 F le_rfl).continuous).congr fun w ↦ ?_
-    refine integral_congr_ae ((WkpSpace.coeFn_fderivLpCLM le_rfl w).mono fun x hx ↦ ?_)
-    simp only [hx]
-  have hclosed : IsClosed {w : WkpSpace μ Ω 1 1 F | ‖trace μ Ω 1 F w‖ ≤
-      C * ((1 + M) * ∫ x in Ω, ‖w x‖ ∂μ +
-        ∫ x in Ω, (1 - χ x) * ‖weakFDeriv μ Ω w x‖ ∂μ)} :=
-    isClosed_le (continuous_norm.comp (trace μ Ω 1 F).continuous)
-      (continuous_const.mul ((continuous_const.mul hc1).add hc2))
-  have hdense := WkpSpace.dense_setOf_testFunction_of_segmentCondition (μ := μ) (F := F) (k := 1)
-    (p := 1) ENNReal.one_ne_top hΩ.hasSegmentCondition
-  refine hclosed.closure_subset_iff.2 ?_ (hdense w)
+      ∫ x in Ω, (1 - χ x) * ‖weakFDeriv μ Ω w x‖ ∂μ :=
+    ((continuous_integral_mul_norm hkc.aestronglyMeasurable hk1).comp
+      (WkpSpace.fderivLpCLM μ Ω 1 F le_rfl).continuous).congr fun w ↦
+        integral_congr_ae ((WkpSpace.coeFn_fderivLpCLM le_rfl w).mono fun x hx ↦ by simp only [hx])
+  refine (isClosed_le (continuous_norm.comp (trace μ Ω 1 F).continuous)
+    (continuous_const.mul ((continuous_const.mul hc1).add hc2))).closure_subset_iff.2 ?_
+    (WkpSpace.dense_setOf_testFunction_of_segmentCondition (μ := μ) (F := F) (k := 1)
+      (p := 1) ENNReal.one_ne_top hΩ.hasSegmentCondition w)
   rintro w ⟨φ, hφ⟩
-  rw [mem_ofPred_eq]
+  change ‖trace μ Ω 1 F w‖ ≤ C * ((1 + M) * ∫ x in Ω, ‖w x‖ ∂μ +
+    ∫ x in Ω, (1 - χ x) * ‖weakFDeriv μ Ω w x‖ ∂μ)
   have hφ1 : ContDiff ℝ 1 φ := φ.contDiff.of_le (by simp)
   have hχ1 : ContDiff ℝ 1 χ := χ.contDiff.of_le (by simp)
   have hD : weakFDeriv μ Ω w =ᵐ[μ.restrict Ω] fderiv ℝ φ :=
     (weakFDeriv_congr_ae hφ).trans (weakFDeriv_ae_eq_fderiv hφ1.contDiffOn)
-  have hT := isTrace_trace (μ := μ) (F := F) hΩ hb ENNReal.one_ne_top φ w hφ
   let ψ : E → F := fun x ↦ (1 - χ x) • φ x
   have hψ : ContDiff ℝ 1 ψ := (contDiff_const.sub hχ1).smul hφ1
   have hψT : trace μ Ω 1 F w =ᵐ[boundaryMeasure (Ω : Set E)] ψ := by
-    filter_upwards [hT, ae_mem_frontier_boundaryMeasure] with x hx hxf
+    filter_upwards [isTrace_trace (μ := μ) (F := F) hΩ hb ENNReal.one_ne_top φ w hφ,
+      ae_mem_frontier_boundaryMeasure] with x hx hxf
     have h0 : χ x = 0 := image_eq_zero_of_notMem_tsupport fun h ↦
       (disjoint_left.1 (disjoint_frontier_iff_isOpen.2 Ω.isOpen).symm (χ.tsupport_subset h)) hxf
-    rw [hx]
-    simp [ψ, h0]
+    simp [hx, ψ, h0]
   have hDψ (x : E) : ‖fderiv ℝ ψ x‖ ≤ M * ‖φ x‖ + (1 - χ x) * ‖fderiv ℝ φ x‖ := by
-    have h1 : HasFDerivAt ψ ((1 - χ x) • fderiv ℝ φ x + (-fderiv ℝ χ x).smulRight (φ x)) x := by
-      have := ((hasFDerivAt_const (1 : ℝ) x).sub
-        (hχ1.differentiable one_ne_zero x).hasFDerivAt).smul
-          (hφ1.differentiable one_ne_zero x).hasFDerivAt
-      rw [zero_sub] at this
-      exact this
-    rw [h1.fderiv, add_comm (M * _)]
+    rw [fderiv_fun_smul ((contDiff_const.sub hχ1).differentiable one_ne_zero x)
+      (hφ1.differentiable one_ne_zero x), fderiv_const_sub, add_comm (M * _)]
     refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-    · rw [norm_smul, Real.norm_of_nonneg (by linarith [(hχ x).2])]
+    · rw [norm_smul, Real.norm_of_nonneg (hk0 x)]
     · rw [ContinuousLinearMap.norm_smulRight_apply, norm_neg]
       exact mul_le_mul_of_nonneg_right (hM x) (norm_nonneg _)
-  have hiφ : Integrable φ (μ.restrict Ω) :=
-    (φ.continuous.integrable_of_hasCompactSupport φ.hasCompactSupport).restrict
-  have hiD : Integrable (fderiv ℝ φ) (μ.restrict Ω) :=
-    ((hφ1.continuous_fderiv one_ne_zero).integrable_of_hasCompactSupport
-      (φ.hasCompactSupport.fderiv ℝ)).restrict
+  have hiφ : Integrable (fun x ↦ ‖φ x‖) (μ.restrict Ω) :=
+    (φ.continuous.integrable_of_hasCompactSupport φ.hasCompactSupport).restrict.norm
   have hik : Integrable (fun x ↦ (1 - χ x) * ‖fderiv ℝ φ x‖) (μ.restrict Ω) :=
-    hiD.norm.bdd_mul hkc.aestronglyMeasurable (.of_forall hk1)
+    ((hφ1.continuous_fderiv one_ne_zero).integrable_of_hasCompactSupport
+      (φ.hasCompactSupport.fderiv ℝ)).restrict.norm.bdd_mul hkc.aestronglyMeasurable
+        (.of_forall hk1)
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
-  have hψ1 : eLpNorm ψ 1 (μ.restrict Ω) ≤ ENNReal.ofReal (∫ x in Ω, ‖φ x‖ ∂μ) := by
-    rw [ofReal_integral_norm_eq_lintegral_eNorm hiφ,
-      eLpNorm_one_eq_lintegral_eNorm hψ.continuous.aestronglyMeasurable]
-    refine lintegral_mono fun x ↦ ?_
-    rw [eNorm_le_iff_norm_le, norm_smul]
-    exact mul_le_of_le_one_left (norm_nonneg _) (hk1 x)
-  let G : E → ℝ := fun x ↦ M * ‖φ x‖ + (1 - χ x) * ‖fderiv ℝ φ x‖
-  have hGi : Integrable G (μ.restrict Ω) := (hiφ.norm.const_mul M).add hik
-  have hψ2 : eLpNorm (fderiv ℝ ψ) 1 (μ.restrict Ω) ≤
-      ENNReal.ofReal (M * ∫ x in Ω, ‖φ x‖ ∂μ + ∫ x in Ω, (1 - χ x) * ‖fderiv ℝ φ x‖ ∂μ) := by
-    rw [← integral_const_mul, ← integral_add (hiφ.norm.const_mul M) hik,
-      show ∫ x in Ω, (M * ‖φ x‖ + (1 - χ x) * ‖fderiv ℝ φ x‖) ∂μ = ∫ x in Ω, G x ∂μ from rfl,
-      ofReal_integral_eq_lintegral_ofReal hGi
-        (.of_forall fun x ↦ (norm_nonneg _).trans (hDψ x)),
-      eLpNorm_one_eq_lintegral_eNorm (hψ.continuous_fderiv one_ne_zero).aestronglyMeasurable]
-    refine lintegral_mono fun x ↦ ?_
-    rw [← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal (hDψ x)
+  have hψ1 := eLpNorm_one_le_ofReal_integral hψ.continuous.aestronglyMeasurable hiφ fun x ↦
+    (norm_smul _ _).trans_le (mul_le_of_le_one_left (norm_nonneg _) (hk1 x))
+  have hψ2 := eLpNorm_one_le_ofReal_integral
+    (hψ.continuous_fderiv one_ne_zero).aestronglyMeasurable ((hiφ.const_mul M).add hik) hDψ
   have h0 : 0 ≤ ∫ x in Ω, ‖φ x‖ ∂μ := integral_nonneg fun _ ↦ norm_nonneg _
   have h0' : 0 ≤ ∫ x in Ω, (1 - χ x) * ‖fderiv ℝ φ x‖ ∂μ :=
-    integral_nonneg fun x ↦ mul_nonneg (by linarith [(hχ x).2]) (norm_nonneg _)
-  have e1 : ∫ x in Ω, ‖w x‖ ∂μ = ∫ x in Ω, ‖φ x‖ ∂μ :=
-    integral_congr_ae (hφ.mono fun x hx ↦ by simp only [hx])
-  have e2 : ∫ x in Ω, (1 - χ x) * ‖weakFDeriv μ Ω w x‖ ∂μ =
-      ∫ x in Ω, (1 - χ x) * ‖fderiv ℝ φ x‖ ∂μ :=
-    integral_congr_ae (hD.mono fun x hx ↦ by simp only [hx])
-  rw [e1, e2, ← ENNReal.ofReal_le_ofReal_iff (by positivity), ofReal_norm, Lp.eNorm_def,
+    integral_nonneg fun x ↦ mul_nonneg (hk0 x) (norm_nonneg _)
+  have e1 : (fun x ↦ ‖w x‖) =ᵐ[μ.restrict Ω] fun x ↦ ‖φ x‖ := hφ.fun_comp _
+  have e2 : (fun x ↦ (1 - χ x) * ‖weakFDeriv μ Ω w x‖) =ᵐ[μ.restrict Ω]
+      fun x ↦ (1 - χ x) * ‖fderiv ℝ φ x‖ := hD.mono fun x hx ↦ by simp only [hx]
+  rw [integral_congr_ae e1, integral_congr_ae e2,
+    ← ENNReal.ofReal_le_ofReal_iff (by positivity), ofReal_norm, Lp.eNorm_def,
     eLpNorm_congr_ae hψT]
   refine (hC ψ hψ).trans ((mul_le_mul_right (add_le_add hψ1 hψ2) _).trans_eq ?_)
-  rw [← ENNReal.ofReal_add h0 (by positivity), ENNReal.ofReal_mul C.coe_nonneg,
-    ENNReal.ofReal_coe_nnreal]
+  simp only [Pi.add_apply]
+  rw [integral_add (hiφ.const_mul M) hik, integral_const_mul, ← ENNReal.ofReal_add h0
+    (by positivity), ENNReal.ofReal_mul C.coe_nonneg, ENNReal.ofReal_coe_nnreal]
   congr 2
   ring
 

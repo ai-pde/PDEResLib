@@ -1,6 +1,7 @@
 import PDEResLib.Toolkit.Calculus.Convex.ConvexAE
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Convergence
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Lipschitz
+import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.DunfordPettis
 import Mathlib.Analysis.Calculus.Gradient.Basic
 
 /-!
@@ -80,9 +81,7 @@ theorem integral_inner_eq_of_forall_testFunction [NormedSpace ℝ E] [FiniteDime
     have hi {g : E → H} (hg : Continuous g) (hgc : HasCompactSupport g) :
         Integrable (fun x ↦ ⟪s x, g x⟫) ν := by
       obtain ⟨C, hC⟩ := hgc.exists_bound_of_continuous hg
-      refine (hs.norm.mul_const C).mono' (hs.aestronglyMeasurable.inner
-        hg.aestronglyMeasurable) (.of_forall fun x ↦ ?_)
-      exact (norm_inner_le_norm (𝕜 := ℝ) _ _).trans (by gcongr; exact hC x)
+      exact integrable_inner_of_norm_le hs hg.aestronglyMeasurable (.of_forall hC)
     rw [← integral_sub (hi Φ.continuous Φ.hasCompactSupport) (hi hf hfc), ← Real.norm_eq_abs,
       ← integral_const_mul]
     refine norm_integral_le_of_norm_le (hs.norm.const_mul ε) (.of_forall fun x ↦ ?_)
@@ -110,8 +109,7 @@ omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ F] in
 theorem HSHom.ofCLM_smulRight (ℓ : E →L[ℝ] ℝ) (c : F) :
     HSHom.ofCLM E F (ℓ.smulRight c) = HSHom.tensor ((InnerProductSpace.toDual ℝ E).symm ℓ) c := by
   refine HSHom.ext_eval fun v ↦ ?_
-  rw [HSHom.eval_ofCLM, HSHom.eval_tensor, InnerProductSpace.toDual_symm_apply]
-  rfl
+  simp
 
 omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ F] in
 /-- The value `A v` of a linear map depends continuously on `(v, A)`. -/
@@ -166,19 +164,13 @@ private theorem setIntegral_inner_smul_fieldDiv_of_contDiffOn {g : E → F}
     exact norm_fderiv_le_of_lipschitz ℝ hf
   have hmΦ := aestronglyMeasurable_eval_gradient (ν := μ.restrict Ω) f Φ
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
-  have i2 : Integrable (fun x ↦ ⟪g x, HSHom.eval (∇ f x) (Φ x)⟫) (μ.restrict Ω) := by
-    refine (hgV.integrableOn.norm.mul_const (C * L)).mono'
-      (hgV.integrableOn.aestronglyMeasurable.inner hmΦ) (.of_forall fun x ↦ ?_)
-    refine (norm_inner_le_norm (𝕜 := ℝ) _ _).trans ?_
-    gcongr
-    exact (HSHom.norm_eval_le _ _).trans (by gcongr; exacts [hC x, hfd x])
+  have i2 : Integrable (fun x ↦ ⟪g x, HSHom.eval (∇ f x) (Φ x)⟫) (μ.restrict Ω) :=
+    integrable_inner_of_norm_le hgV.integrableOn hmΦ (C := C * L) (.of_forall fun x ↦
+      (HSHom.norm_eval_le _ _).trans (by gcongr; exacts [hC x, hfd x]))
   have i1 : Integrable (fun x ↦ ⟪HSHom.ofCLM E F (fderiv ℝ g x), f x • Φ x⟫) (μ.restrict Ω) := by
     obtain ⟨C', hC'⟩ := hfΦ.2.1.exists_bound_of_continuous hfΦ.1
-    have hD := (HSHom.ofCLM E F).toContinuousLinearMap.integrable_comp hDgi
-    refine (hD.norm.mul_const C').mono' (hD.aestronglyMeasurable.inner
-      hfΦ.1.aestronglyMeasurable) (.of_forall fun x ↦ ?_)
-    exact (norm_inner_le_norm (𝕜 := ℝ) _ _).trans
-      (mul_le_mul_of_nonneg_left (hC' x) (norm_nonneg _))
+    exact integrable_inner_of_norm_le ((HSHom.ofCLM E F).toContinuousLinearMap.integrable_comp hDgi)
+      hfΦ.1.aestronglyMeasurable (.of_forall hC')
   rw [e1, ← integral_add i1 i2]
   refine Eq.trans ?_ (h.trans ?_)
   · refine integral_congr_ae (.of_forall fun x ↦ ?_)

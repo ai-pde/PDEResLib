@@ -179,17 +179,9 @@ theorem addHaar_image_le_of_lipschitzOnWith (hU : IsOpen U) (hT : LipschitzOnWit
       (measure_mono hAA')
   set D := A' ∩ {x | DifferentiableAt ℝ T x}
   have hD : MeasurableSet D := hA'.inter (measurableSet_of_differentiableAt ℝ T)
-  have hsub : T '' A ⊆ T '' D ∪ T '' (A' \ {x | DifferentiableAt ℝ T x}) := by
-    rintro _ ⟨x, hx, rfl⟩
-    by_cases hd : DifferentiableAt ℝ T x
-    · exact Or.inl ⟨x, ⟨hAA' hx, hd⟩, rfl⟩
-    · exact Or.inr ⟨x, ⟨hAA' hx, hd⟩, rfl⟩
-  have hnull : μ (T '' (A' \ {x | DifferentiableAt ℝ T x})) = 0 :=
-    addHaar_image_eq_zero_of_lipschitzOnWith (hT.mono (sdiff_subset.trans inter_subset_right))
-      (addHaar_diff_setOf_differentiableAt_eq_zero hU hT inter_subset_right)
-  calc μ (T '' A) ≤ μ (T '' D) + μ (T '' (A' \ {x | DifferentiableAt ℝ T x})) :=
-        (measure_mono hsub).trans (measure_union_le _ _)
-    _ = μ (T '' D) := by rw [hnull, add_zero]
+  calc μ (T '' A) ≤ μ (T '' A') := measure_mono (image_mono hAA')
+    _ = μ (T '' D) :=
+        (measure_congr (image_inter_differentiableAt_ae_eq hU hT inter_subset_right)).symm
     _ ≤ ∫⁻ x in D, ENNReal.ofReal |(fderiv ℝ T x).det| ∂μ :=
         addHaar_image_le_lintegral_abs_det_fderiv μ hD
           fun x hx ↦ hx.2.hasFDerivAt.hasFDerivWithinAt

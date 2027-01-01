@@ -65,58 +65,39 @@ private theorem integral_mul_exp_neg_le_aux (hab : a ≤ b) (hβ : IntervalInteg
       ∫ s in a..b, β s * Real.exp (-∫ r in a..s, β r) = 1 - Real.exp (-∫ s in a..b, β s) := by
   have hu : uIcc a b = Icc a b := uIcc_of_le hab
   set R : ℝ → ℝ := fun t ↦ ∫ s in a..t, β s * φ s with hR
-  set B : ℝ → ℝ := fun t ↦ ∫ s in a..t, β s with hB
-  set E : ℝ → ℝ := fun t ↦ Real.exp (-B t) with hE
-  have hRac : AbsolutelyContinuousOnInterval R a b :=
-    hβφ.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
-  have hBac : AbsolutelyContinuousOnInterval B a b :=
-    hβ.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
+  set B : ℝ → ℝ := fun t ↦ ∫ s in a..t, β s
+  set E : ℝ → ℝ := fun t ↦ Real.exp (-B t)
   have hB0 : ∀ x ∈ Icc a b, 0 ≤ B x := fun x hx ↦
     intervalIntegral.integral_nonneg_of_ae_restrict hx.1
       (ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc le_rfl hx.2) hβ0)
-  have hEac : AbsolutelyContinuousOnInterval E a b := by
-    refine hBac.of_dist_le_mul zero_le_one fun x hx y hy ↦ ?_
-    rw [hu] at hx hy
-    rw [one_mul, Real.dist_eq, Real.dist_eq]
-    exact abs_exp_neg_sub_exp_neg_le (hB0 x hx) (hB0 y hy)
-  have hEc : ContinuousOn E (uIcc a b) := hEac.continuousOn
-  -- derivatives a.e.
+  have hE : AbsolutelyContinuousOnInterval E a b :=
+    (hβ.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc).of_dist_le_mul
+      zero_le_one fun x hx y hy ↦ by
+        rw [hu] at hx hy
+        rw [one_mul, Real.dist_eq, Real.dist_eq]
+        exact abs_exp_neg_sub_exp_neg_le (hB0 x hx) (hB0 y hy)
   have hderiv : ∀ᵐ x, x ∈ uIcc a b → HasDerivAt R (β x * φ x) x ∧
       HasDerivAt E (E x * -β x) x := by
     filter_upwards [hβφ.ae_hasDerivAt_integral, hβ.ae_hasDerivAt_integral] with x h1 h2 hx
     exact ⟨h1 hx a left_mem_uIcc, (h2 hx a left_mem_uIcc).neg.exp⟩
-  -- `∫_a^b β E = 1 - E b`
-  have hEFTC := hEac.integral_deriv_eq_sub
-  have hdE : ∀ᵐ x ∂volume.restrict (Ι a b), deriv E x = -(β x * E x) := by
-    refine (ae_restrict_iff' measurableSet_uIoc).2 ?_
-    filter_upwards [hderiv] with x hx hxI
-    rw [(hx (uIoc_subset_uIcc hxI)).2.deriv]
-    ring
-  have hβE : ∫ s in a..b, β s * E s = 1 - E b := by
-    have h := hEFTC
-    rw [intervalIntegral.integral_congr_ae_restrict hdE, intervalIntegral.integral_neg] at h
-    have hEa : E a = 1 := by simp [hE, hB]
+  constructor
+  · -- the comparison for `R E`
+    have h := Gronwall.sub_le_integral_of_ae_hasDerivAt_le hab
+      ((hβφ.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc).fun_mul hE)
+      (hαβ.mul_continuousOn hE.continuousOn)
+      (f := fun x ↦ β x * φ x * E x + R x * (E x * -β x)) (by
+        filter_upwards [ae_restrict_of_ae hderiv, hβ0, ae_restrict_mem measurableSet_Icc]
+          with x hx hβx hxI
+        refine ⟨(hx (hu ▸ hxI)).1.mul (hx (hu ▸ hxI)).2, ?_⟩
+        nlinarith [mul_le_mul_of_nonneg_left (hφ x hxI) (mul_nonneg hβx (Real.exp_pos (-B x)).le)])
+    simpa using h
+  · have h := hE.integral_deriv_eq_sub
+    rw [intervalIntegral.integral_congr_ae (g := fun x ↦ -(β x * E x)) (by
+      filter_upwards [hderiv] with x hx hxI
+      rw [(hx (uIoc_subset_uIcc hxI)).2.deriv]
+      ring), intervalIntegral.integral_neg] at h
+    have hEa : E a = 1 := by simp [E, B]
     linarith
-  refine ⟨?_, hβE⟩
-  -- the comparison for `F = R E`
-  have hFac : AbsolutelyContinuousOnInterval (fun t ↦ R t * E t) a b := hRac.fun_mul hEac
-  have hFTC := hFac.integral_deriv_eq_sub
-  have hRa : R a = 0 := by simp [hR]
-  rw [hRa, zero_mul, sub_zero] at hFTC
-  have hαβE : IntervalIntegrable (fun s ↦ α s * β s * E s) volume a b := hαβ.mul_continuousOn hEc
-  rw [← hFTC]
-  refine intervalIntegral.integral_mono_ae_restrict hab hFac.intervalIntegrable_deriv hαβE ?_
-  filter_upwards [ae_restrict_of_ae hderiv, hβ0, ae_restrict_mem measurableSet_Icc]
-    with x hx hβx hxI
-  obtain ⟨hRd, hEd⟩ := hx (hu ▸ hxI)
-  have hFd : HasDerivAt (fun t ↦ R t * E t) (β x * φ x * E x + R x * (E x * -β x)) x :=
-    hRd.mul hEd
-  rw [hFd.deriv]
-  have hφx := hφ x hxI
-  have hEx : 0 < E x := Real.exp_pos _
-  have : β x * (φ x - R x) ≤ β x * α x := mul_le_mul_of_nonneg_left (by simp only [hR]; linarith)
-    hβx
-  nlinarith
 
 /-- **Grönwall's inequality (integral form).** Let `β ≥ 0` a.e. on `[a, b]` be integrable, and let
 `φ t ≤ α t + ∫_a^t β s φ s ds` for `t ∈ [a, b]`, with `β φ` and `α β` integrable on `[a, b]`. Then

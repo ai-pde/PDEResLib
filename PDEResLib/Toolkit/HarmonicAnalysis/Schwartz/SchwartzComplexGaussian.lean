@@ -132,8 +132,7 @@ theorem gaussianFn_eq_comp (b : ℂ) :
     gaussianFn (V := V) b = expNeg b ∘ (fun x : V ↦ ‖x‖ ^ 2) := by
   funext x
   simp only [gaussianFn, expNeg, Function.comp_apply]
-  push_cast
-  rfl
+  simp
 
 /-- The complex Gaussian is smooth. -/
 theorem contDiff_gaussianFn (b : ℂ) : ContDiff ℝ ∞ (gaussianFn (V := V) b) := by

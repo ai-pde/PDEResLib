@@ -1,5 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Zero
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
+import PDEResLib.Toolkit.MeasureTheory.Convolution.ApproximateIdentity
 import PDEResLib.Toolkit.MeasureTheory.Integrals.MinkowskiIntegralInequality
 
 /-!
@@ -26,6 +28,8 @@ compactness theorems of `Sobolev/Compactness/` rest:
   `C¹` functions passes to `W^{1,p}`.
 * `PDEResLib.eLpNorm_le_eLpNorm_sub_add`: `‖A‖_p ≤ ‖A - D‖_p + ‖D‖_p`.
 * `PDEResLib.lintegral_enorm_normed_eq_one`: `φ.normed μ` is a probability weight.
+* `PDEResLib.eLpNorm_convolution_sub_le_lintegral_of_absolutelyContinuous`: Minkowski's bound
+  `‖k ⋆ g - g‖_{Lᵖ(ν)} ≤ ∫ ‖k t‖ ‖g(· - t) - g‖_{Lᵖ(ν)} dμ(t)` for `∫ k = 1` and `ν ≪ μ`.
 * `PDEResLib.eLpNorm_normed_convolution_indicator_sub_le`: **local smoothing estimate**. If `ψ` is
   `C¹` on an open set `U` containing a compact set `K ⊇ cthickening r Ω`, and `ρ` is a normalized
   bump function of radius `r`, then `‖ρ ⋆ (1_K ψ) - ψ‖_{Lᵖ(Ω)} ≤ r ‖Dψ‖_{Lᵖ(K)}` for
@@ -43,8 +47,8 @@ compactness theorems of `Sobolev/Compactness/` rest:
   without any assumption on `ψ` outside `K`.
 * The segment estimate bounds the increment by the fundamental theorem of calculus, applies Jensen's
   inequality (`PDEResLib.lintegral_mul_rpow_le`) on `[0, 1]` and integrates in `x` with Tonelli.
-* The smoothing estimate writes `ρ ⋆ g (x) - ψ x = ∫ ρ(t) (ψ(x - t) - ψ x) dt`, applies Minkowski's
-  integral inequality and the segment estimate for each translation `t`.
+* The smoothing estimate writes `ρ ⋆ g (x) - g x = ∫ ρ(t) (g(x - t) - g x) dt`, `g = 1_K ψ`, applies
+  Minkowski's integral inequality and the segment estimate for each translation `t`.
 -/
 
 open MeasureTheory Set Filter Topology Metric TopologicalSpace
@@ -199,6 +203,27 @@ theorem lintegral_enorm_normed_eq_one [IsFiniteMeasureOnCompacts μ] [μ.IsOpenP
   rw [← ofReal_integral_norm_eq_lintegral_eNorm φ.integrable_normed]
   simp_rw [Real.norm_of_nonneg (φ.nonneg_normed _), φ.integral_normed, ENNReal.ofReal_one]
 
+/-- **Minkowski's bound for the approximation error**, in `Lᵖ(ν)` for a measure `ν ≪ μ`: for
+`k ∈ L¹(μ)` with `∫ k = 1` and `g ∈ Lʳ(μ)`, `1 ≤ p, r ≤ ∞`,
+`‖k ⋆ g - g‖_{Lᵖ(ν)} ≤ ∫ ‖k t‖ ‖g(· - t) - g‖_{Lᵖ(ν)} dμ(t)`. -/
+theorem eLpNorm_convolution_sub_le_lintegral_of_absolutelyContinuous {ν : Measure E} [SigmaFinite ν]
+    (hν : ν ≪ μ) {k : E → ℝ} (hk : Integrable k μ) (hk1 : ∫ t, k t ∂μ = 1) {g : E → F}
+    {p r : ℝ≥0∞} (hr : 1 ≤ r) (hg : MemLp g r μ) (hp : 1 ≤ p) :
+    eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g - g) p ν ≤
+      ∫⁻ t, ‖k t‖ₑ * eLpNorm (fun x ↦ g (x - t) - g x) p ν ∂μ := by
+  have hrepr : k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g - g =ᵐ[ν]
+      fun x ↦ ∫ t, k t • (g (x - t) - g x) ∂μ :=
+    hν.ae_le ((ae_convolutionExistsAt_lsmul hk hg hr).mono fun x hx ↦
+      convolution_lsmul_sub_eq_integral hk hk1 hx)
+  have hm : AEStronglyMeasurable (fun z : E × E ↦ k z.2 • (g (z.1 - z.2) - g z.1)) (μ.prod μ) := by
+    simp only [smul_sub]
+    exact (hk.1.convolution_integrand (ContinuousLinearMap.lsmul ℝ ℝ) hg.aestronglyMeasurable).sub
+      (hk.1.comp_snd.smul hg.aestronglyMeasurable.comp_fst)
+  rw [eLpNorm_congr_ae hrepr]
+  exact (MinkowskiIntegral.eLpNorm_integral_le_of_aestronglyMeasurable
+    (hm.mono_ac (hν.prod .rfl)) hp).trans_eq (lintegral_congr fun t ↦
+      eLpNorm_const_smul (k t) (fun x ↦ g (x - t) - g x) p ν)
+
 /-- **Local smoothing estimate**: let `ψ` be `C¹` on an open set `U` containing a compact set
 `K ⊇ cthickening r Ω`, `r = φ.rOut`. Then the mollification of `1_K ψ` by the normalized bump
 function `φ.normed μ` satisfies `‖ρ ⋆ (1_K ψ) - ψ‖_{Lᵖ(Ω)} ≤ r ‖Dψ‖_{Lᵖ(K)}` for `1 ≤ p < ∞`. -/
@@ -208,67 +233,39 @@ theorem eLpNorm_normed_convolution_indicator_sub_le (φ : ContDiffBump (0 : E)) 
     (hψ : ContDiffOn ℝ 1 ψ U) :
     eLpNorm (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] K.indicator ψ - ψ) p
         (μ.restrict Ω) ≤ ENNReal.ofReal φ.rOut * eLpNorm (fderiv ℝ ψ) p (μ.restrict K) := by
-  have hKm := hK.measurableSet
-  have hψK := (hψ.mono hKU).continuousOn
   set g := K.indicator ψ
+  have hg (x : E) (hx : x ∈ K) : g x = ψ x := indicator_of_mem hx _
   have hΩK' : Ω ⊆ K := (self_subset_cthickening Ω).trans hΩK
-  have hgi : Integrable g μ := (integrable_indicator_iff hKm).2 (hψK.integrableOn_compact hK)
-  have hg : StronglyMeasurable g := by
-    classical
-    borelize F
-    refine stronglyMeasurable_iff_measurable_separable.2
-      ⟨by rw [show g = K.piecewise ψ 0 from piecewise_eq_indicator.symm]
-          exact hψK.measurable_piecewise continuousOn_const hKm,
-        ((hK.image_of_continuousOn hψK).isSeparable.union (finite_singleton 0).isSeparable).mono ?_⟩
-    rintro _ ⟨x, rfl⟩
-    by_cases hx : x ∈ K
-    · exact .inl ⟨x, hx, (indicator_of_mem hx _).symm⟩
-    · exact .inr (indicator_of_notMem hx _)
-  have hconv : φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g - ψ =ᵐ[μ.restrict Ω]
-      fun x ↦ ∫ t, φ.normed μ t • (g (x - t) - g x) ∂μ := by
-    refine ae_restrict_of_forall_mem hΩ fun x hx ↦ ?_
-    have hint : Integrable (fun t ↦ φ.normed μ t • g (x - t)) μ :=
-      φ.hasCompactSupport_normed.convolutionExists_left (ContinuousLinearMap.lsmul ℝ ℝ)
-        φ.continuous_normed hgi.locallyIntegrable x
-    simp only [smul_sub]
-    rw [integral_sub hint (φ.integrable_normed.smul_const _), integral_smul_const,
-      φ.integral_normed, one_smul, show g x = ψ x from indicator_of_mem (hΩK' hx) _]
-    rfl
-  rw [eLpNorm_congr_ae hconv]
-  refine (MinkowskiIntegral.eLpNorm_integral_le_of_ne_top
-    (f := fun z : E × E ↦ φ.normed μ z.2 • (g (z.1 - z.2) - g z.1))
-    ((φ.continuous_normed.stronglyMeasurable.comp_measurable measurable_snd).smul
-      ((hg.comp_measurable (measurable_fst.sub measurable_snd)).sub
-        (hg.comp_measurable measurable_fst))) hp hp').trans ?_
-  calc _ ≤ ∫⁻ t, ‖φ.normed μ t‖ₑ *
-        (ENNReal.ofReal φ.rOut * eLpNorm (fderiv ℝ ψ) p (μ.restrict K)) ∂μ := by
-        refine lintegral_mono fun t ↦ ?_
-        have hdm : StronglyMeasurable fun x ↦ g (x - t) - g x :=
-          (hg.comp_measurable (measurable_sub_const t)).sub hg
-        refine (eLpNorm_const_smul (φ.normed μ t) (fun x ↦ g (x - t) - g x) p _).le.trans ?_
-        rcases eq_or_ne (φ.normed μ t) 0 with h0 | h0
-        · simp [h0]
-        have ht : ‖t‖ < φ.rOut := by
-          simpa [φ.support_normed_eq] using Function.mem_support.2 h0
-        have hmem {x : E} (hx : x ∈ Ω) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) : x - s • t ∈ K := by
-          refine hΩK (mem_cthickening_of_dist_le _ x _ Ω hx ?_)
-          rw [dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg hs.1]
-          nlinarith [norm_nonneg t, hs.2]
-        have he : (fun x ↦ g (x - t) - g x) =ᵐ[μ.restrict Ω] fun x ↦ ψ (x - t) - ψ x :=
-          ae_restrict_of_forall_mem hΩ fun x hx ↦ by
-            simp only [g, indicator_of_mem (hΩK' hx),
-              indicator_of_mem (show x - t ∈ K by simpa using hmem hx (s := 1) (by simp))]
-        gcongr
-        rw [eLpNorm_congr_ae he]
-        simpa using eLpNorm_sub_le_of_segments (c := 1) (b := fun x ↦ x) (d := fun _ ↦ t) hU hψ
-          hKm hKU measurable_id measurable_const (hdm.aestronglyMeasurable.congr he)
-          (ae_of_all _ fun _ ↦ (ofReal_norm t).ge.trans (ENNReal.ofReal_le_ofReal ht.le))
-          (ae_restrict_of_forall_mem hΩ fun x hx s hs ↦ hmem hx hs)
-          (fun s _ P _ ↦ (setLIntegral_le_lintegral _ _).trans (by
-            simpa using (lintegral_sub_right_eq_self P (s • t)).le)) hp hp'
-    _ = _ := by
-        rw [lintegral_mul_const _ φ.continuous_normed.measurable.eNorm,
-          lintegral_enorm_normed_eq_one, one_mul]
+  have hgi : Integrable g μ := (integrable_indicator_iff hK.measurableSet).2
+    ((hψ.mono hKU).continuousOn.integrableOn_compact hK)
+  rw [eLpNorm_congr_ae (g := φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g - g)
+    (ae_restrict_of_forall_mem hΩ fun x hx ↦ by simp only [Pi.sub_apply, hg x (hΩK' hx)])]
+  refine (eLpNorm_convolution_sub_le_lintegral_of_absolutelyContinuous
+    Measure.restrict_le_self.absolutelyContinuous φ.integrable_normed φ.integral_normed le_rfl
+    (memLp_one_iff_integrable.2 hgi) hp).trans ?_
+  refine (lintegral_mono (g := fun t ↦ ‖φ.normed μ t‖ₑ *
+    (ENNReal.ofReal φ.rOut * eLpNorm (fderiv ℝ ψ) p (μ.restrict K))) fun t ↦ ?_).trans_eq ?_
+  · rcases eq_or_ne (φ.normed μ t) 0 with h0 | h0
+    · simp [h0]
+    have ht : ‖t‖ < φ.rOut := by simpa [φ.support_normed_eq] using Function.mem_support.2 h0
+    have hmem (x : E) (hx : x ∈ Ω) (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : x - s • t ∈ K := by
+      refine hΩK (mem_cthickening_of_dist_le _ x _ Ω hx ?_)
+      rw [dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg hs.1]
+      exact (mul_le_of_le_one_left (norm_nonneg t) hs.2).trans ht.le
+    have he : (fun x ↦ g (x - t) - g x) =ᵐ[μ.restrict Ω] fun x ↦ ψ (x - t) - ψ x :=
+      ae_restrict_of_forall_mem hΩ fun x hx ↦ by
+        simp only [hg x (hΩK' hx), hg (x - t) (by simpa using hmem x hx 1 (by simp))]
+    beta_reduce
+    gcongr
+    rw [eLpNorm_congr_ae he]
+    simpa using eLpNorm_sub_le_of_segments (c := 1) (b := fun x ↦ x) (d := fun _ ↦ t) hU hψ
+      hK.measurableSet hKU measurable_id measurable_const
+      (((hgi.1.comp_measurePreserving (measurePreserving_sub_right μ t)).sub hgi.1).restrict.congr
+        he) (ae_of_all _ fun _ ↦ (ofReal_norm t).ge.trans (ENNReal.ofReal_le_ofReal ht.le))
+      (ae_restrict_of_forall_mem hΩ hmem) (fun s _ P _ ↦ (setLIntegral_le_lintegral _ _).trans (by
+        simpa using (lintegral_sub_right_eq_self P (s • t)).le)) hp hp'
+  · rw [lintegral_mul_const _ φ.continuous_normed.measurable.eNorm,
+      lintegral_enorm_normed_eq_one, one_mul]
 
 omit [CompleteSpace F] in
 /-- The mollification of an integrable function is bounded by `C ‖g‖_{L¹}` if the kernel is
@@ -328,6 +325,7 @@ theorem MemWkp.eLpNorm_comp_sub_le_of_contDiffOn (hf : MemWkp μ Ω p 1 f) (hp1 
       C * eLpNorm (fderiv ℝ ψ) p (μ.restrict V)) :
     eLpNorm (fun x ↦ f (T x) - f x) p (μ.restrict A) ≤
       C * eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω) := by
+  have _ := hV -- the openness of `V` is not needed
   set φ : ℕ → ContDiffBump (0 : E) := fun j ↦ bumpOfRadius E (1 / ((j : ℝ) + 1))
   have hφ : Tendsto (fun j ↦ (φ j).rOut) atTop (𝓝 0) := tendsto_bumpOfRadius_one_div_rOut E
   set ψ : ℕ → E → F := fun j ↦ (φ j).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
@@ -335,11 +333,11 @@ theorem MemWkp.eLpNorm_comp_sub_le_of_contDiffOn (hf : MemWkp μ Ω p 1 f) (hp1 
   have hα := tendsto_eLpNorm_restrict_normed_convolution_sub (μ := μ) hK hKΩ hφ hp1 hp hf.memLp
   have hβ := hf.tendsto_eLpNorm_restrict_iteratedFDeriv_normed_convolution_sub hp1 hp hK hKΩ hφ
     le_rfl
-  set D := eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)
+  simp only [eLpNorm_iteratedFDeriv_one_sub] at hβ
+  set D := eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)
   have hlim := ((ENNReal.Tendsto.const_mul hα (.inr hc)).add
     (ENNReal.Tendsto.const_mul (hβ.add (tendsto_const_nhds (x := D))) (.inr hC))).add hα
   rw [mul_zero, zero_add, zero_add, add_zero] at hlim
-  rw [eLpNorm_weakFDeriv]
   refine ge_of_tendsto hlim ?_
   filter_upwards [hφ.eventually (hK.eventually_subset_shrinkOpens hKΩ)] with j hj
   have hψK : ContDiffOn ℝ 1 (ψ j) (shrinkOpens Ω (φ j).rOut) :=
@@ -350,8 +348,7 @@ theorem MemWkp.eLpNorm_comp_sub_le_of_contDiffOn (hf : MemWkp μ Ω p 1 f) (hp1 
   have hdecomp : (fun x ↦ f (T x) - f x) =
       ((fun x ↦ (f - ψ j) (T x)) + fun x ↦ ψ j (T x) - ψ j x) + (ψ j - f) := by
     funext x
-    simp only [Pi.add_apply, Pi.sub_apply]
-    abel
+    simp
   rw [hdecomp]
   refine (eLpNorm_add_le hp1).trans (add_le_add ((eLpNorm_add_le hp1).trans (add_le_add ?_ ?_))
     (eLpNorm_mono_measure _ (Measure.restrict_mono hAK le_rfl)))
@@ -359,18 +356,9 @@ theorem MemWkp.eLpNorm_comp_sub_le_of_contDiffOn (hf : MemWkp μ Ω p 1 f) (hp1 
     exact hT _ hfm
   · refine (h _ (hψK.mono (hVK.trans hj))).trans ?_
     gcongr
-    have hd := ((hψK.mono (hVK.trans hj)).continuousOn_fderiv_of_isOpen hV
-      le_rfl).aestronglyMeasurable (μ := μ) hV.measurableSet
-    have e : iteratedFDeriv ℝ 1 (ψ j) = fun x ↦
-        (continuousMultilinearCurryFin1 ℝ E F).symm (fderiv ℝ (ψ j) x) := by
-      ext x m
-      simp
-    calc eLpNorm (fderiv ℝ (ψ j)) p (μ.restrict V)
-        = eLpNorm (iteratedFDeriv ℝ 1 (ψ j)) p (μ.restrict V) := by
-          rw [e]; exact (eLpNorm_linearIsometryEquiv_comp _ _).symm
-      _ ≤ _ := (eLpNorm_le_eLpNorm_sub_add hp1).trans (add_le_add
-          (eLpNorm_mono_measure _ (Measure.restrict_mono hVK le_rfl))
-          (eLpNorm_mono_measure _ (Measure.restrict_mono (hVK.trans hKΩ) le_rfl)))
+    exact (eLpNorm_le_eLpNorm_sub_add hp1).trans (add_le_add
+      (eLpNorm_mono_measure _ (Measure.restrict_mono hVK le_rfl))
+      (eLpNorm_mono_measure _ (Measure.restrict_mono (hVK.trans hKΩ) le_rfl)))
 
 end Sobolev
 

@@ -185,9 +185,7 @@ theorem integral_norm_mul_norm_le {Y : Type*} [NormedAddCommGroup Y] {q : ℝ≥
     hf.aestronglyMeasurable.norm.mul hg.aestronglyMeasurable.norm
   have h := eLpNorm_le_eLpNorm_mul_eLpNorm_of_eNorm (p := p) (q := q) (r := 1)
     (fun x y ↦ ‖x‖ * ‖y‖) 1 (fun _ _ ↦ hm) hf.aestronglyMeasurable hg.aestronglyMeasurable
-    (Eventually.of_forall fun t ↦ by
-      rw [← ofReal_norm, Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _)),
-        ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm, one_mul])
+    (Eventually.of_forall fun t ↦ by simp)
   rw [one_mul, eLpNorm_one_eq_lintegral_eNorm hm] at h
   calc ∫ t, ‖f t‖ * ‖g t‖ ∂μ = ∫ t, ‖‖f t‖ * ‖g t‖‖ ∂μ :=
         integral_congr_ae (Eventually.of_forall fun t ↦ (Real.norm_of_nonneg (by positivity)).symm)

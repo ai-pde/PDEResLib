@@ -188,8 +188,7 @@ private theorem norm_le_norm_equivₗ (hs : 0 ≤ s) (u : WspSpace (volume : Mea
     have h1 := pow_le_pow_left₀ (norm_nonneg _) ha 2
     have h2 := pow_le_pow_left₀ (norm_nonneg _) hb 2
     rw [mul_pow, mul_pow, Real.sq_sqrt hc0] at h2
-    rw [mul_pow] at h1
-    nlinarith
+    linarith
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 key
 
 /-- `‖u‖²_{H^s} ≤ 2^s ‖u‖²_{W^{s,2}}` for integer `s` (the constant of `W^{k,2} ≃ H^k`). -/

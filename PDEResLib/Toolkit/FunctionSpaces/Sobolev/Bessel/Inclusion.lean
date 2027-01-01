@@ -62,9 +62,7 @@ theorem integral_fourier_smul_eq (φ : 𝓢(E, ℂ)) {g : E → G} (hg : Integra
   have h := VectorFourier.integral_fourierIntegral_smul_eq_flip (e := Real.fourierChar)
     (μ := volume) (ν := volume) (L := innerₗ E) Real.continuous_fourierChar
     (by simp only [innerₗ_apply_apply]; fun_prop) φ.integrable hg
-  have hflip : (innerₗ E).flip = innerₗ E := by
-    ext v w
-    simp
+  have hflip : (innerₗ E).flip = innerₗ E := by simp
   rw [hflip] at h
   exact h
 

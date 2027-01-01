@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.BoundedLift
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Products.Basic
 import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
@@ -165,8 +166,7 @@ theorem postcomp_zero (u : BesselPotentialSpace E F s 2) :
   rw [← fourierRepₗᵢ_apply, map_zero]
   filter_upwards [(absolutelyContinuous_hsMeasure s).ae_le (Lp.coeFn_zero G 2 (hsMeasure E s))]
     with ξ h
-  rw [h]
-  rfl
+  simp
 
 /-- `postcomp (L + L') u` equals `postcomp L u + postcomp L' u`. -/
 theorem postcomp_add (L' : F →L[ℂ] G) (u : BesselPotentialSpace E F s 2) :
@@ -505,42 +505,15 @@ theorem tendsto_projSmooth_inclusion (h : t ≤ s) (y : BesselPotentialSpace E F
   simp_rw [projSmooth_inclusion]
   exact tendsto_proj y
 
-/-- **Closed `H^s`-balls are closed in `H^t`**, `t ≤ s` (Fatou on the Fourier side). -/
+/-- **Closed `H^s`-balls are closed in `H^t`**, `t ≤ s`. -/
 theorem isClosed_inclusion_image_closedBall (h : t ≤ s) (R : ℝ) :
     IsClosed (inclusion F h '' Metric.closedBall (0 : BesselPotentialSpace E F s 2) R) := by
   refine IsSeqClosed.isClosed fun x p hx hp ↦ ?_
   choose y hy hyx using hx
-  have hyR : ∀ n, ‖y n‖ ≤ R := fun n ↦ by simpa using hy n
-  -- the Fourier transforms converge in `L²((1 + ‖ξ‖²)^t)`, hence a.e. along a subsequence
-  have hL : Tendsto (fun n ↦ fourierRep (inclusion F h (y n))) atTop (𝓝 (fourierRep p)) := by
-    simp_rw [← fourierRepₗᵢ_apply, hyx]
-    exact ((fourierRepₗᵢ E F t).continuous.tendsto p).comp hp
-  obtain ⟨ns, -, hns⟩ := (tendstoInMeasure_of_tendsto_Lp hL).exists_seq_tendsto_ae
-  have hae : ∀ᵐ ξ ∂hsMeasure E s,
-      Tendsto (fun k ↦ (fourierRep (y (ns k)) : E → F) ξ) atTop (𝓝 (fourierRep p ξ)) := by
-    refine (ae_hsMeasure_iff s).2 ?_
-    filter_upwards [(ae_hsMeasure_iff t).1 hns,
-      ae_all_iff.2 fun k ↦ fourierRep_inclusion h (y (ns k))] with ξ h₁ h₂
-    simpa only [h₂] using h₁
-  have hm : AEStronglyMeasurable (fourierRep p : E → F) (hsMeasure E s) :=
-    (aestronglyMeasurable_fourierRep p).mono_ac (hsMeasure_absolutelyContinuous s)
-  -- Fatou: `𝓕p ∈ L²((1 + ‖ξ‖²)^s)` with norm at most `R`
-  have hR : eLpNorm (fourierRep p : E → F) 2 (hsMeasure E s) ≤ ENNReal.ofReal R :=
-    Lp.eLpNorm_le_of_ae_tendsto (Eventually.of_forall fun k ↦ by
-      rw [← Lp.eNorm_def, ← ofReal_norm, norm_fourierRep]
-      exact ENNReal.ofReal_le_ofReal (hyR _))
-      (fun k ↦ Lp.aestronglyMeasurable _) hm hae
-  have hmem : MemLp (fourierRep p : E → F) 2 (hsMeasure E s) :=
-    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| hR.trans_lt ENNReal.ofReal_lt_top
-  set z : BesselPotentialSpace E F s 2 := (fourierRepₗᵢ E F s).symm (hmem.toLp _)
-  have hz : (fourierRep z : E → F) =ᵐ[volume] fourierRep p :=
-    coeFn_fourierRep_fourierRepₗᵢ_symm_toLp hmem
-  refine ⟨z, ?_, eq_of_fourierRep_ae_eq ((fourierRep_inclusion h z).trans hz)⟩
-  rw [Metric.mem_closedBall, dist_zero_right, ← norm_fourierRep]
-  change ‖fourierRep ((fourierRepₗᵢ E F s).symm (hmem.toLp _))‖ ≤ R
-  rw [fourierRep_fourierRepₗᵢ_symm, Lp.norm_toLp]
-  exact ENNReal.toReal_le_of_le_ofReal
-    (le_trans (norm_nonneg _) (hyR 0)) hR
+  obtain ⟨z, hz, hzR⟩ := exists_lift_of_tendsto_of_norm_le
+    ((inclusion (E := E) F h).restrictScalars ℝ) (fun n ↦ mem_closedBall_zero_iff.1 (hy n))
+    (hp.congr fun n ↦ (hyx n).symm)
+  exact ⟨z, mem_closedBall_zero_iff.2 hzR, hz⟩
 
 end Truncation
 

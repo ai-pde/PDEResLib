@@ -215,9 +215,7 @@ theorem measurable_goodPartOn : Measurable (goodPartOn f l) := by
   rw [this]
   refine (MeasurableSet.biUnion (Set.to_countable _) fun Q _ ↦ Q.measurableSet_set).union
     (measurableSet_czSet.compl.inter ?_)
-  by_cases h0 : (0 : ℂ) ∈ s
-  · simp only [h0, Set.ofPred_true]; exact MeasurableSet.univ
-  · simp only [h0, Set.ofPred_false]; exact MeasurableSet.empty
+  simp
 
 /-- The good part of an almost everywhere strongly measurable function is almost everywhere strongly
 measurable. -/

@@ -100,10 +100,7 @@ theorem abs_mixedForm_le [NeZero d] (A : EllipticCoeffs d lam Lam) (hlam : 0 ≤
     set ξ : Fin d → ℝ := fun _ ↦ 1
     have h1 := A.upper 0 ξ
     have h2 := A.lower 0 ξ
-    have hS : (0 : ℝ) < ∑ i : Fin d, ξ i ^ 2 := by
-      simp only [ξ, one_pow]
-      rw [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ, Fintype.card_fin]
-      exact Nat.cast_pos.mpr (NeZero.pos d)
+    have hS : (0 : ℝ) < ∑ i : Fin d, ξ i ^ 2 := by positivity
     nlinarith
   calc |coeffForm A u v + weightForm c u v|
       ≤ |coeffForm A u v| + |weightForm c u v| := abs_add_le _ _

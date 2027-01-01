@@ -79,8 +79,7 @@ theorem sum_dirDerivSymbol_mul_conj {ι : Type*} [Fintype ι]
     rw [real_inner_comm e₁, real_inner_comm e₂]
     push_cast
     ring_nf
-    rw [I_sq]
-    ring
+    simp
   simp_rw [key, Finset.sum_add_distrib, ← Finset.sum_mul, ← ofReal_sum, b.sum_inner_mul_inner]
   have he₁ : ⟪e₁, e₁⟫ = ‖ξ‖ ^ 2 := by simp [e₁]
   have he₁₂ : ⟪e₁, e₂⟫ = 0 := by simp [e₁, e₂]
@@ -126,9 +125,7 @@ theorem enorm_sq_eq_sum_enorm_apply_sq (b : OrthonormalBasis ι ℝ V) (L : V �
 theorem inner_gradient_eq_sum [CompleteSpace V] (b : OrthonormalBasis ι ℝ V) (f g : V → ℝ)
     (p : V) : ⟪gradient f p, gradient g p⟫ = ∑ i, fderiv ℝ f p (b i) * fderiv ℝ g p (b i) := by
   rw [← b.sum_inner_mul_inner]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [real_inner_comm _ (b i), gradient, gradient, InnerProductSpace.toDual_symm_apply,
-    InnerProductSpace.toDual_symm_apply]
+  simp
 
 end Basis
 

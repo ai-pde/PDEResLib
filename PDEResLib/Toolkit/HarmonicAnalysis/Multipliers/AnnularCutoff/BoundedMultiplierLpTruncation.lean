@@ -8,10 +8,10 @@ import PDEResLib.Toolkit.HarmonicAnalysis.Riesz.RieszPotentialFourierTransform
 Let `m : V → ℝ` be measurable and bounded, and let `Ψ_ε = AnnularCutoff.cutoff η ε` be the smooth
 annular cutoffs. If the truncated multipliers `Ψ_ε m` satisfy `‖𝓕⁻(Ψ_ε m 𝓕F)‖_p ≤ C ‖F‖_p` for all
 Schwartz `F` with `C` independent of `ε`, then so does `m` itself
-(`BoundedMultiplierLp.eLpNorm_fourierInv_mul_fourier_le_of_cutoff`). The proof is the standard
-**Fatou argument**: `Ψ_{1/(k+1)} m 𝓕F → m 𝓕F` in `L¹` (dominated convergence, `Ψ_ε → 1` off the
-origin), hence `𝓕⁻(Ψ_{1/(k+1)} m 𝓕F) → 𝓕⁻(m 𝓕F)` pointwise (`‖𝓕⁻h‖_∞ ≤ ‖h‖₁`,
-`norm_fourierInv_sub_le`), and `‖lim‖_p ≤ liminf ‖·‖_p` (`eLpNorm_lim_le_liminf_eLpNorm`).
+(`BoundedMultiplierLp.eLpNorm_fourierInv_mul_fourier_le_of_cutoff`, and the version `_complex` for
+complex symbols). The proof is the standard **Fatou argument**:
+`𝓕⁻(Ψ_{1/(k+1)} m 𝓕F) → 𝓕⁻(m 𝓕F)` pointwise (dominated convergence, `Ψ_ε → 1` off the origin),
+and `‖lim‖_p ≤ liminf ‖·‖_p` (`eLpNorm_lim_le_liminf_eLpNorm`).
 
 Applied to the Riesz-type symbol `m_{ij}(ξ) = ξᵢξⱼ/|ξ|²` (`CZLaplacianSchwartz.symbol`), whose
 truncations have Calderón–Zygmund kernels with bounds uniform in `ε`
@@ -55,6 +55,55 @@ theorem tendsto_fourierInv_of_tendsto_integral_norm_sub {G : ℕ → V → ℂ} 
   rw [tendsto_iff_norm_sub_tendsto_zero]
   exact squeeze_zero (fun k ↦ norm_nonneg _) (fun k ↦ norm_fourierInv_sub_le (hG k) hG₀ x) h
 
+/-- **Fatou argument for multipliers**, for complex symbols. If the annular truncations `Ψ_ε m` of
+a bounded measurable symbol `m` are `L^p`-bounded on Schwartz functions uniformly in `ε > 0`, then
+so is `m`. -/
+theorem eLpNorm_fourierInv_mul_fourier_le_of_cutoff_complex [Nontrivial V] {η : ℝ → ℝ}
+    (hη : IsProfile η) {m : V → ℂ} (hm : Measurable m) {B : ℝ} (hb : ∀ w, ‖m w‖ ≤ B) {p : ℝ≥0∞}
+    {C : ℝ}
+    (htr : ∀ ε : ℝ, 0 < ε → ∀ F : 𝓢(V, ℂ),
+      eLpNorm (𝓕⁻ (fun w ↦ ((cutoff η ε w : ℝ) : ℂ) * m w * 𝓕 (F : V → ℂ) w)) p volume ≤
+        ENNReal.ofReal C * eLpNorm (F : V → ℂ) p volume)
+    (F : 𝓢(V, ℂ)) :
+    eLpNorm (𝓕⁻ (fun w ↦ m w * 𝓕 (F : V → ℂ) w)) p volume ≤
+      ENNReal.ofReal C * eLpNorm (F : V → ℂ) p volume := by
+  obtain ⟨B', hB'1, hB'⟩ := abs_cutoff_le (V := V) hη
+  have hFi : Integrable (𝓕 (F : V → ℂ)) := by
+    rw [← SchwartzMap.fourier_coe]; exact (𝓕 F : 𝓢(V, ℂ)).integrable
+  have hε (k : ℕ) : 0 < 1 / ((k : ℝ) + 1) := by positivity
+  set Gk : ℕ → V → ℂ := fun k w ↦
+    ((cutoff η (1 / ((k : ℝ) + 1)) w : ℝ) : ℂ) * m w * 𝓕 (F : V → ℂ) w
+  have hGb (k : ℕ) (w : V) : ‖Gk k w‖ ≤ B' * B * ‖𝓕 (F : V → ℂ) w‖ := by
+    rw [norm_mul, norm_mul, Complex.norm_real]
+    gcongr
+    exacts [hB' _ w, hb w]
+  have hGm (k : ℕ) : AEStronglyMeasurable (Gk k) :=
+    ((Complex.measurable_ofReal.comp (contDiff_cutoff hη (hε k)).continuous.measurable).mul
+      hm).aestronglyMeasurable.mul hFi.aestronglyMeasurable
+  have hlim : ∀ᵐ w : V, Tendsto (fun k ↦ Gk k w) atTop (𝓝 (m w * 𝓕 (F : V → ℂ) w)) := by
+    filter_upwards [Measure.ae_ne (volume : Measure V) 0] with w hw
+    have hw0 : 0 < ‖w‖ := norm_pos_iff.mpr hw
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [tendsto_one_div_add_atTop_nhds_zero_nat.eventually (gt_mem_nhds hw0),
+      tendsto_one_div_add_atTop_nhds_zero_nat.eventually (gt_mem_nhds (inv_pos.mpr hw0))]
+      with k hk₁ hk₂
+    simp only [Gk]
+    rw [cutoff_eq_one hη (hε k) hk₁ ((lt_inv_comm₀ hw0 (hε k)).mpr hk₂).le, Complex.ofReal_one,
+      one_mul]
+  have hpt (x : V) :
+      Tendsto (fun k ↦ 𝓕⁻ (Gk k) x) atTop (𝓝 (𝓕⁻ (fun w ↦ m w * 𝓕 (F : V → ℂ) w) x)) := by
+    simp only [Real.fourierInv_eq]
+    refine tendsto_integral_of_dominated_convergence _ (fun k ↦ ?_) (hFi.norm.const_mul (B' * B))
+      (fun k ↦ ae_of_all _ fun w ↦ (Circle.norm_smul _ _).trans_le (hGb k w))
+      (hlim.mono fun w hw ↦ hw.const_smul _)
+    exact (Continuous.aestronglyMeasurable (by fun_prop)).smul (hGm k)
+  refine (MeasureTheory.Lp.eLpNorm_lim_le_liminf_eLpNorm (fun k ↦
+    (FourierL2.continuous_fourierInv_of_integrable ((hFi.norm.const_mul _).mono' (hGm k)
+      (ae_of_all _ (hGb k)))).aestronglyMeasurable) _
+    (FourierL2.continuous_fourierInv_of_integrable (hFi.bdd_mul hm.aestronglyMeasurable
+      (ae_of_all _ hb))).aestronglyMeasurable (ae_of_all _ hpt)).trans ?_
+  exact liminf_le_of_frequently_le' (Eventually.of_forall fun k ↦ htr _ (hε k) F).frequently
+
 /-- **Fatou argument for multipliers.** If the annular truncations `Ψ_ε m` of a bounded measurable
 symbol `m` are `L^p`-bounded on Schwartz functions uniformly in `ε > 0`, then so is `m`. -/
 theorem eLpNorm_fourierInv_mul_fourier_le_of_cutoff [Nontrivial V] {η : ℝ → ℝ} (hη : IsProfile η)
@@ -65,67 +114,10 @@ theorem eLpNorm_fourierInv_mul_fourier_le_of_cutoff [Nontrivial V] {η : ℝ →
     (F : 𝓢(V, ℂ)) :
     eLpNorm (𝓕⁻ (fun w ↦ ((m w : ℝ) : ℂ) * 𝓕 (F : V → ℂ) w)) p volume ≤
       ENNReal.ofReal C * eLpNorm (F : V → ℂ) p volume := by
-  obtain ⟨B', hB'1, hB'⟩ := abs_cutoff_le (V := V) hη
-  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hb 0)
-  have hFc : Continuous (𝓕 (F : V → ℂ)) := RieszPotentialFT.continuous_fourier_schwartz F
-  have hFi : Integrable (𝓕 (F : V → ℂ)) := by
-    rw [← SchwartzMap.fourier_coe]; exact (𝓕 F : 𝓢(V, ℂ)).integrable
-  set G : V → ℂ := fun w ↦ ((m w : ℝ) : ℂ) * 𝓕 (F : V → ℂ) w with hG
-  set ε : ℕ → ℝ := fun k ↦ 1 / ((k : ℝ) + 1) with hε
-  have hεpos : ∀ k, 0 < ε k := fun k ↦ by positivity
-  set Gk : ℕ → V → ℂ := fun k w ↦ ((cutoff η (ε k) w * m w : ℝ) : ℂ) * 𝓕 (F : V → ℂ) w with hGk
-  have hcutm : ∀ e : ℝ, 0 < e → Measurable (fun w ↦ cutoff η e w * m w) := fun e he ↦
-    (contDiff_cutoff hη he).continuous.measurable.mul hm
-  have hcutb : ∀ e : ℝ, ∀ w, |cutoff η e w * m w| ≤ B' * B := fun e w ↦ by
-    rw [abs_mul]
-    exact mul_le_mul (hB' e w) (hb w) (abs_nonneg _) (by linarith)
-  have hGi : Integrable G := BoundedMultiplierL2.integrable_mul_fourier hm hb F
-  have hGki : ∀ k, Integrable (Gk k) := fun k ↦
-    BoundedMultiplierL2.integrable_mul_fourier (hcutm _ (hεpos k)) (hcutb _) F
-  -- `L¹` convergence `Gk → G`
-  have hL1 : Tendsto (fun k ↦ ∫ w, ‖Gk k w - G w‖) atTop (𝓝 0) := by
-    have h := FourierCutoffApproxIdentity.tendsto_integral_norm_zero
-      (u := fun e w ↦ (((cutoff η e w - 1) * m w : ℝ) : ℂ) * 𝓕 (F : V → ℂ) w)
-      (G := 𝓕 (F : V → ℂ)) hFi (K := (B' + 1) * B)
-      (fun e he ↦ ((Complex.continuous_ofReal.measurable.comp
-        (((contDiff_cutoff hη he).continuous.sub continuous_const).measurable.mul hm)).mul
-          hFc.measurable).aestronglyMeasurable)
-      (fun e _ w ↦ by
-        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_mul]
-        refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-        refine mul_le_mul ?_ (hb w) (abs_nonneg _) (by linarith)
-        exact (abs_sub _ _).trans (by rw [abs_one]; linarith [hB' e w]))
-      (by
-        filter_upwards [Measure.ae_ne (volume : Measure V) 0] with w hw
-        have hw0 : 0 < ‖w‖ := norm_pos_iff.mpr hw
-        have hev : ∀ᶠ e in 𝓝[>] (0 : ℝ),
-            (((cutoff η e w - 1) * m w : ℝ) : ℂ) * 𝓕 (F : V → ℂ) w = 0 := by
-          have h1 : ∀ᶠ e in 𝓝[>] (0 : ℝ), e < ‖w‖ :=
-            eventually_nhdsWithin_of_eventually_nhds (gt_mem_nhds hw0)
-          have h2 : ∀ᶠ e in 𝓝[>] (0 : ℝ), e < ‖w‖⁻¹ :=
-            eventually_nhdsWithin_of_eventually_nhds (gt_mem_nhds (inv_pos.mpr hw0))
-          filter_upwards [h1, h2, self_mem_nhdsWithin] with e he1 he2 he0
-          have he0' : (0 : ℝ) < e := he0
-          rw [cutoff_eq_one hη he0' he1 ((lt_inv_comm₀ hw0 he0').mpr he2).le]
-          simp
-        exact tendsto_const_nhds.congr' (hev.mono fun e he ↦ he.symm))
-    have hseq : Tendsto ε atTop (𝓝[>] (0 : ℝ)) :=
-      tendsto_nhdsWithin_iff.2 ⟨tendsto_one_div_add_atTop_nhds_zero_nat, Eventually.of_forall hεpos⟩
-    refine (h.comp hseq).congr fun k ↦ ?_
-    simp only [Function.comp, hGk, hG]
-    congr 1; funext w; congr 1
-    push_cast; ring
-  -- pointwise convergence and Fatou
-  have hpt : ∀ x, Tendsto (fun k ↦ 𝓕⁻ (Gk k) x) atTop (𝓝 (𝓕⁻ G x)) := fun x ↦
-    tendsto_fourierInv_of_tendsto_integral_norm_sub hGki hGi hL1 x
-  have hmeasK : ∀ k, AEStronglyMeasurable (𝓕⁻ (Gk k)) volume := fun k ↦
-    (FourierL2.continuous_fourierInv_of_integrable (hGki k)).aestronglyMeasurable
-  have hmeas : AEStronglyMeasurable (𝓕⁻ G) volume :=
-    (FourierL2.continuous_fourierInv_of_integrable hGi).aestronglyMeasurable
-  have hF := MeasureTheory.Lp.eLpNorm_lim_le_liminf_eLpNorm (p := p) (μ := volume) hmeasK (𝓕⁻ G)
-    hmeas (ae_of_all _ hpt)
-  refine hF.trans (liminf_le_of_frequently_le' (Eventually.of_forall fun k ↦ ?_).frequently)
-  exact htr (ε k) (hεpos k) F
+  exact eLpNorm_fourierInv_mul_fourier_le_of_cutoff_complex hη (Complex.measurable_ofReal.comp hm)
+    (fun w ↦ (Complex.norm_real _).trans_le (hb w))
+    (fun ε hε F ↦ by
+      simpa only [Complex.ofReal_mul, Function.comp_apply] using htr ε hε F) F
 
 /-- The symbol `ξᵢξⱼ/|ξ|²` is measurable. -/
 theorem measurable_symbol {n : ℕ} (i j : Fin n) : Measurable (CZLaplacianSchwartz.symbol i j) := by

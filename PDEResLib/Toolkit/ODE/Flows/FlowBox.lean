@@ -260,12 +260,7 @@ theorem hasStrictFDerivAt_chart (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F
     (contDiffAt_const.add (contDiffAt_fst.smul contDiffAt_const)).prodMk contDiffAt_snd
   have hg' : HasFDerivAt g
       (((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight v).prod (ContinuousLinearMap.snd ℝ ℝ ℝ))
-      (0, 0) := by
-    have h1 : HasFDerivAt (fun q : ℝ × ℝ ↦ p + q.1 • v)
-      ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight v)
-        (0, 0) := by
-      exact ((hasFDerivAt_fst (𝕜 := ℝ) (p := ((0 : ℝ), (0 : ℝ)))).smul_const v).const_add p
-    exact h1.prodMk hasFDerivAt_snd
+      (0, 0) := by fun_prop
   have h0 : g (0, 0) = (p, 0) := by simp [hg_def]
   have hu := hφ.contDiffAt_uncurry_zero hF p
   have hu' := hφ.hasFDerivAt_uncurry_zero hF p
@@ -273,10 +268,7 @@ theorem hasStrictFDerivAt_chart (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F
   have hc : ContDiffAt ℝ 1 (chart φ p v) (0, 0) := hu.comp (0, 0) hg
   have hd := hu'.comp (0, 0) hg'
   have hs := hc.hasStrictFDerivAt hd one_ne_zero
-  refine hs.congr_fderiv ?_
-  rw [coe_frameEquiv]
-  refine ContinuousLinearMap.ext fun q ↦ ?_
-  simp [frame_apply]
+  fun_prop
 
 /-- **Flow box at a regular point** of a planar `C¹` field with global flow `φ`.  If
 `det v (F p) ≠ 0`, there are an open neighbourhood `U` of `p`, continuous functions

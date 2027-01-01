@@ -225,49 +225,11 @@ theorem exists_forall_hasDerivWithinAt_Icc_of_bound (hF : IsLocallyLipschitzFiel
     ∃ x : ℝ → E, x t₀ = x₀ ∧ ∀ t ∈ Icc t₀ T, HasDerivWithinAt x (F t (x t)) (Icc t₀ T) t := by
   set R' : ℝ := max R ‖x₀‖ with hR'
   obtain ⟨h, hpos, hle1, hstep⟩ := exists_uniform_step hF R' (T + 2)
-  -- solutions on `[t₀, t₀ + (n + 1) h]` as long as `t₀ + n h ≤ T`
-  have key : ∀ n : ℕ, t₀ + n * h ≤ T → ∃ x : ℝ → E, x t₀ = x₀ ∧
-      ∀ t ∈ Icc t₀ (t₀ + (n + 1) * h),
-        HasDerivWithinAt x (F t (x t)) (Icc t₀ (t₀ + (n + 1) * h)) t := by
-    intro n
-    induction n with
-    | zero =>
-      intro _
-      obtain ⟨α, hα0, hα, -⟩ := hstep x₀ (mem_closedBall_zero_iff.2 (le_max_right _ _)) t₀
-        ⟨le_rfl, by linarith⟩ (by linarith)
-      refine ⟨α, hα0, ?_⟩
-      have : t₀ + ((0 : ℕ) + 1 : ℝ) * h = t₀ + h := by push_cast; ring
-      rw [this]
-      exact hα
-    | succ n ih =>
-      intro hn
-      have hn' : t₀ + n * h ≤ T := by push_cast at hn; nlinarith
-      obtain ⟨x, hx0, hx⟩ := ih hn'
-      set b : ℝ := t₀ + (n + 1) * h with hb
-      have hbT : b ≤ T := by rw [hb]; push_cast at hn; linarith
-      have hbmem : b ∈ Icc t₀ T := ⟨by rw [hb]; nlinarith, hbT⟩
-      have hxb : ‖x b‖ ≤ R := hbound b hbmem x hx0 hx b ⟨hbmem.1, le_rfl⟩
-      obtain ⟨β, hβ0, hβ, -⟩ := hstep (x b)
-        (mem_closedBall_zero_iff.2 (hxb.trans (le_max_left _ _))) b ⟨hbmem.1, by linarith⟩
-        (by linarith)
-      obtain ⟨γ, hγx, -, hγ⟩ := ODE.glue_Icc hbmem.1 (by linarith) hx hβ hβ0.symm
-      refine ⟨γ, ?_, ?_⟩
-      · rw [hγx ⟨le_rfl, hbmem.1⟩, hx0]
-      · have : t₀ + ((n + 1 : ℕ) + 1 : ℝ) * h = b + h := by rw [hb]; push_cast; ring
-        rw [this]
-        exact hγ
-  set n : ℕ := ⌊(T - t₀) / h⌋₊ with hn
-  have h1 : (n : ℝ) ≤ (T - t₀) / h := Nat.floor_le (by
-    apply div_nonneg <;> linarith)
-  have h2 : (T - t₀) / h < n + 1 := Nat.lt_floor_add_one _
-  have h1' : t₀ + n * h ≤ T := by
-    have := (le_div_iff₀ hpos).1 h1
-    linarith
-  have h2' : T ≤ t₀ + (n + 1) * h := by
-    have := (div_lt_iff₀ hpos).1 h2
-    linarith
-  obtain ⟨x, hx0, hx⟩ := key n h1'
-  exact ⟨x, hx0, fun t ht ↦ (hx t (Icc_subset_Icc_right h2' ht)).mono (Icc_subset_Icc_right h2')⟩
+  refine ODE.exists_forall_hasDerivWithinAt_Icc_of_step hT hpos fun s hs x hx0 hx ↦ ?_
+  obtain ⟨β, hβ0, hβ, -⟩ := hstep (x s) (mem_closedBall_zero_iff.2
+    ((hbound s hs x hx0 hx s ⟨hs.1, le_rfl⟩).trans (le_max_left _ _))) s
+    ⟨hs.1, by linarith [hs.2]⟩ (by linarith [hs.2])
+  exact ⟨β, hβ0, hβ⟩
 
 /-- **Global existence under an a priori bound.**  Suppose that for every horizon `T ≥ t₀`
 there is a constant `R` bounding every solution with initial value `x₀` on every interval
@@ -277,44 +239,23 @@ theorem exists_forall_hasDerivWithinAt_Ici_of_bound (hF : IsLocallyLipschitzFiel
       (∀ t ∈ Icc t₀ T', HasDerivWithinAt x (F t (x t)) (Icc t₀ T') t) →
       ∀ t ∈ Icc t₀ T', ‖x t‖ ≤ R) :
     ∃ x : ℝ → E, x t₀ = x₀ ∧ ∀ t ∈ Ici t₀, HasDerivWithinAt x (F t (x t)) (Ici t₀) t := by
-  have key : ∀ T, t₀ ≤ T → ∃ x : ℝ → E, x t₀ = x₀ ∧
-      ∀ t ∈ Icc t₀ T, HasDerivWithinAt x (F t (x t)) (Icc t₀ T) t := by
-    intro T hT
-    obtain ⟨R, hR⟩ := hbound T hT
-    exact exists_forall_hasDerivWithinAt_Icc_of_bound hF x₀ hT hR
-  choose! x hx0 hx using key
-  -- compatibility by uniqueness
-  have hcompat : ∀ T₁ T₂, t₀ ≤ T₁ → T₁ ≤ T₂ → EqOn (x T₁) (x T₂) (Icc t₀ T₁) := by
-    intro T₁ T₂ hT₁ h12
-    have hT₂ : t₀ ≤ T₂ := hT₁.trans h12
-    obtain ⟨R, hR⟩ := hbound T₂ hT₂
-    have hb1 := hR T₁ ⟨hT₁, h12⟩ (x T₁) (hx0 T₁ hT₁) (hx T₁ hT₁)
-    have hb2 := hR T₂ ⟨hT₂, le_rfl⟩ (x T₂) (hx0 T₂ hT₂) (hx T₂ hT₂)
-    have hsub : Icc t₀ T₁ ⊆ Icc t₀ T₂ := Icc_subset_Icc_right h12
-    refine eqOn_Icc_of_mem_closedBall hF (R := R) (a := t₀) (b := T₁) le_rfl
-      (fun t ht ↦ (hx T₁ hT₁ t ht).continuousWithinAt)
-      (fun t ht ↦ ODE.hasDerivWithinAt_Ici_of_Icc ht.1 ht.2 (hx T₁ hT₁ t (Ico_subset_Icc_self ht)))
-      (fun t ht ↦ mem_closedBall_zero_iff.2 (hb1 t (Ico_subset_Icc_self ht)))
-      (fun t ht ↦ ((hx T₂ hT₂ t (hsub ht)).continuousWithinAt).mono hsub)
-      (fun t ht ↦ ODE.hasDerivWithinAt_Ici_of_Icc ht.1 (ht.2.trans_le h12)
-        (hx T₂ hT₂ t (hsub (Ico_subset_Icc_self ht))))
-      (fun t ht ↦ mem_closedBall_zero_iff.2 (hb2 t (hsub (Ico_subset_Icc_self ht))))
-      ((hx0 T₁ hT₁).trans (hx0 T₂ hT₂).symm)
-  refine ⟨fun t ↦ x (t + 1) t, hx0 (t₀ + 1) (by linarith), fun t ht ↦ ?_⟩
-  have ht' : t₀ ≤ t := ht
-  have h1 : HasDerivWithinAt (x (t + 2)) (F t (x (t + 2) t)) (Ici t₀) t :=
-    (hx (t + 2) (by linarith) t ⟨ht', by linarith⟩).mono_of_mem_nhdsWithin
-      (ODE.Icc_mem_nhdsWithin_Ici_left_of_lt (by linarith))
-  have hev : (fun s ↦ x (s + 1) s) =ᶠ[𝓝[Ici t₀] t] x (t + 2) := by
-    filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by linarith : t < t + 1)),
-      self_mem_nhdsWithin] with s hs1 hs2
-    have hs2' : t₀ ≤ s := hs2
-    exact hcompat (s + 1) (t + 2) (by linarith) (by linarith [mem_Iio.1 hs1]) ⟨hs2', by linarith⟩
-  have hteq : x (t + 1) t = x (t + 2) t :=
-    hcompat (t + 1) (t + 2) (by linarith) (by linarith) ⟨ht', by linarith⟩
-  change HasDerivWithinAt (fun s ↦ x (s + 1) s) (F t (x (t + 1) t)) (Ici t₀) t
-  rw [hteq]
-  exact h1.congr_of_eventuallyEq hev hteq
+  choose! R hR using hbound
+  choose! x hx0 hx using fun T (hT : t₀ ≤ T) ↦
+    exists_forall_hasDerivWithinAt_Icc_of_bound hF x₀ hT (hR T hT)
+  refine ODE.exists_forall_hasDerivWithinAt_Ici_of_eqOn hx0 hx fun T₁ T₂ hT₁ h12 ↦ ?_
+  have hT₂ := hT₁.trans h12
+  have hx₂ : ∀ t ∈ Icc t₀ T₁, HasDerivWithinAt (x T₂) (F t (x T₂ t)) (Icc t₀ T₁) t := fun t ht ↦
+    (hx T₂ hT₂ t (Icc_subset_Icc_right h12 ht)).mono (Icc_subset_Icc_right h12)
+  have hb := hR T₂ hT₂ T₁ ⟨hT₁, h12⟩
+  exact eqOn_Icc_of_mem_closedBall hF (R := R T₂) le_rfl
+    (fun t ht ↦ (hx T₁ hT₁ t ht).continuousWithinAt)
+    (fun t ht ↦ ODE.hasDerivWithinAt_Ici_of_Icc ht.1 ht.2 (hx T₁ hT₁ t (Ico_subset_Icc_self ht)))
+    (fun t ht ↦ mem_closedBall_zero_iff.2
+      (hb _ (hx0 T₁ hT₁) (hx T₁ hT₁) t (Ico_subset_Icc_self ht)))
+    (fun t ht ↦ (hx₂ t ht).continuousWithinAt)
+    (fun t ht ↦ ODE.hasDerivWithinAt_Ici_of_Icc ht.1 ht.2 (hx₂ t (Ico_subset_Icc_self ht)))
+    (fun t ht ↦ mem_closedBall_zero_iff.2 (hb _ (hx0 T₂ hT₂) hx₂ t (Ico_subset_Icc_self ht)))
+    ((hx0 T₁ hT₁).trans (hx0 T₂ hT₂).symm)
 
 /-- **Global existence under a uniform a priori bound.**  If every solution with initial value
 `x₀` on every compact interval `[t₀, T]` satisfies `‖x t‖ ≤ R` (e.g. by an energy or Lyapunov

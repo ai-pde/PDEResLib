@@ -119,9 +119,7 @@ def resolventCLM (hT : T.IsBound M ω) (hlam : ω < lam) : X →L[𝕜] X :=
       map_add' := fun x y ↦ by
         rw [resolvent, resolvent, resolvent, ← integral_add (integrableOn_resolvent hT hlam x)
           (integrableOn_resolvent hT hlam y)]
-        congr 1
-        funext t
-        rw [_root_.map_add, smul_add]
+        simp
       map_smul' := fun c x ↦ by
         simp only [resolvent, _root_.map_smul, RingHom.id_apply]
         rw [← integral_smul]

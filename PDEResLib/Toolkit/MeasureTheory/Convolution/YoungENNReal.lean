@@ -22,8 +22,9 @@ Hölder step is `YoungConvolution.lintegral_mul_le_rpow`
 * `PDEResLib.eLpNorm_le_lintegral_mul_of_enorm_le`: the case `r = 1` for `1 ≤ p ≤ ∞`, under an a.e.
   pointwise bound `‖F x‖ ≤ ∫ K (x - y) ‖g y‖ dμ(y)` with vector-valued `F`, `g`:
   `‖F‖_{Lᵖ} ≤ (∫ K) ‖g‖_{Lᵖ}`.
-* `PDEResLib.lintegral_mul_rpow_le_lintegral_rpow_mul` (any measure space): Hölder for a positive
-  kernel, `(∫ k g)^q ≤ (∫ k)^{q-1} ∫ k g^q` for `q ≥ 1`.
+
+The general kernel version and Hölder's inequality for a positive kernel
+(`PDEResLib.lintegral_mul_rpow_le_lintegral_rpow_mul`) are in `KernelYoung.lean`.
 -/
 
 open MeasureTheory Set
@@ -33,79 +34,6 @@ namespace PDEResLib
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
-
-/-- Hölder for the kernel: `(∫ k g)^q ≤ (∫ k)^{q-1} ∫ k g^q` for `q ≥ 1`. -/
-theorem lintegral_mul_rpow_le_lintegral_rpow_mul {α : Type*} {m : MeasurableSpace α}
-    {ν : Measure α} {k g : α → ℝ≥0∞} (hk : AEMeasurable k ν) (hg : AEMeasurable g ν) {q : ℝ}
-    (hq : 1 ≤ q) :
-    (∫⁻ z, k z * g z ∂ν) ^ q ≤ (∫⁻ z, k z ∂ν) ^ (q - 1) * ∫⁻ z, k z * g z ^ q ∂ν := by
-  have hq0 : 0 < q := by linarith
-  have hac := withDensity_absolutelyContinuous ν k
-  have h := eLpNorm'_le_eLpNorm'_mul_rpow_measure_univ zero_lt_one hq
-    (hg.mono_ac hac).aestronglyMeasurable
-  simp only [eLpNorm', eNorm_eq_self, ENNReal.rpow_one, div_one] at h
-  rw [lintegral_withDensity_eq_lintegral_mul₀ hk hg,
-    lintegral_withDensity_eq_lintegral_mul₀ hk (hg.pow_const q), withDensity_apply _ .univ,
-    Measure.restrict_univ] at h
-  refine (ENNReal.rpow_le_rpow h hq0.le).trans_eq ?_
-  rw [ENNReal.mul_rpow_of_nonneg _ _ hq0.le, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
-    one_div_mul_cancel hq0.ne', ENNReal.rpow_one, sub_mul, one_div_mul_cancel hq0.ne', one_mul,
-    mul_comm]
-  rfl
-
-/-- Young's inequality for a positive **measurable** kernel (see
-`PDEResLib.eLpNorm_le_lintegral_mul_of_enorm_le`). -/
-private theorem eLpNorm_le_lintegral_mul_of_enorm_le_of_measurable {G H : Type*}
-    [NormedAddCommGroup G] [NormedAddCommGroup H] {K : E → ℝ≥0∞} (hK : Measurable K) {g : E → H}
-    (hg : AEStronglyMeasurable g μ) {F : E → G} (hFm : AEStronglyMeasurable F μ)
-    (hF : ∀ x, ‖F x‖ₑ ≤ ∫⁻ y, K (x - y) * ‖g y‖ₑ ∂μ) {p : ℝ≥0∞} (hp : 1 ≤ p) :
-    eLpNorm F p μ ≤ (∫⁻ z, K z ∂μ) * eLpNorm g p μ := by
-  set M := ∫⁻ z, K z ∂μ
-  have hKx : ∀ x, ∫⁻ y, K (x - y) ∂μ = M := fun x ↦ lintegral_sub_left_eq_self K x
-  have hKy : ∀ y, ∫⁻ x, K (x - y) ∂μ = M := fun y ↦ lintegral_sub_right_eq_self K y
-  have hkm : ∀ x, Measurable fun y : E ↦ K (x - y) := fun x ↦
-    hK.comp (measurable_const.sub measurable_id)
-  have hgm : AEMeasurable (fun y ↦ ‖g y‖ₑ) μ := hg.eNorm
-  rcases eq_or_ne p ∞ with rfl | hpt
-  · rw [eLpNorm_exponent_top hFm, eLpNorm_exponent_top hg]
-    have hae : ∀ᵐ y ∂μ, ‖g y‖ₑ ≤ eLpNormEssSup g μ := ae_le_eLpNormEssSup
-    refine essSup_le_of_ae_le _ (ae_of_all _ fun x ↦ (hF x).trans ?_)
-    calc ∫⁻ y, K (x - y) * ‖g y‖ₑ ∂μ ≤ ∫⁻ y, K (x - y) * eLpNormEssSup g μ ∂μ :=
-          lintegral_mono_ae (hae.mono fun y hy ↦ mul_le_mul_right hy _)
-      _ = M * eLpNormEssSup g μ := by rw [lintegral_mul_const _ (hkm x), hKx]
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  set q := p.toReal
-  have hq : 1 ≤ q := by
-    rw [← ENNReal.toReal_one]; exact ENNReal.toReal_mono hpt hp
-  have hq0 : 0 < q := by linarith
-  have hpt' : ∀ x, ‖F x‖ₑ ^ q ≤ M ^ (q - 1) * ∫⁻ y, K (x - y) * ‖g y‖ₑ ^ q ∂μ := fun x ↦
-    (ENNReal.rpow_le_rpow (hF x) hq0.le).trans
-      ((lintegral_mul_rpow_le_lintegral_rpow_mul (hkm x).aemeasurable hgm hq).trans
-        (le_of_eq (by rw [hKx])))
-  have hprod : AEMeasurable (Function.uncurry fun x y ↦ K (x - y) * ‖g y‖ₑ ^ q) (μ.prod μ) :=
-    (hK.comp measurable_sub).aemeasurable.mul ((hgm.pow_const q).comp_snd (μ := μ))
-  have hswap : ∫⁻ x, ∫⁻ y, K (x - y) * ‖g y‖ₑ ^ q ∂μ ∂μ = M * ∫⁻ y, ‖g y‖ₑ ^ q ∂μ := by
-    rw [lintegral_lintegral_swap hprod]
-    calc ∫⁻ y, ∫⁻ x, K (x - y) * ‖g y‖ₑ ^ q ∂μ ∂μ = ∫⁻ y, M * ‖g y‖ₑ ^ q ∂μ :=
-          lintegral_congr fun y ↦ by
-            rw [lintegral_mul_const' _ _ (ENNReal.rpow_ne_top_of_nonneg hq0.le eNorm_ne_top), hKy]
-      _ = M * ∫⁻ y, ‖g y‖ₑ ^ q ∂μ := lintegral_const_mul'' _ (hgm.pow_const q)
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hFm,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hg]
-  calc (∫⁻ x, ‖F x‖ₑ ^ q ∂μ) ^ (1 / q)
-      ≤ (M ^ (q - 1) * (M * ∫⁻ y, ‖g y‖ₑ ^ q ∂μ)) ^ (1 / q) := by
-        refine ENNReal.rpow_le_rpow ?_ (by positivity)
-        calc _ ≤ ∫⁻ x, M ^ (q - 1) * ∫⁻ y, K (x - y) * ‖g y‖ₑ ^ q ∂μ ∂μ := lintegral_mono hpt'
-          _ = M ^ (q - 1) * ∫⁻ x, ∫⁻ y, K (x - y) * ‖g y‖ₑ ^ q ∂μ ∂μ :=
-              lintegral_const_mul'' _ hprod.lintegral_prod_right'
-          _ = _ := by rw [hswap]
-    _ = M * (∫⁻ y, ‖g y‖ₑ ^ q ∂μ) ^ (1 / q) := by
-        have hMq : M ^ (q - 1) * M = M ^ q := by
-          calc M ^ (q - 1) * M = M ^ (q - 1) * M ^ (1 : ℝ) := by rw [ENNReal.rpow_one]
-            _ = M ^ q := by
-              rw [← ENNReal.rpow_add_of_nonneg _ _ (by linarith) zero_le_one]; ring_nf
-        rw [← mul_assoc, hMq, ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
-          mul_one_div_cancel hq0.ne', ENNReal.rpow_one]
 
 /-- **Young's inequality** (`L¹ ⋆ Lᵖ → Lᵖ`) for a pointwise bound by a positive convolution: if
 `‖F x‖ ≤ ∫ K (x - y) ‖g y‖ dμ(y)` for a.e. `x`, then `‖F‖_p ≤ (∫ K) ‖g‖_p`, `1 ≤ p ≤ ∞` (for an
@@ -118,35 +46,11 @@ theorem eLpNorm_le_lintegral_mul_of_enorm_le {G H : Type*} [NormedAddCommGroup G
       (hg : AEStronglyMeasurable g μ)
     (h : ∀ᵐ x ∂μ, ‖F x‖ₑ ≤ ∫⁻ y, K (x - y) * ‖g y‖ₑ ∂μ) :
     eLpNorm F p μ ≤ (∫⁻ t, K t ∂μ) * eLpNorm g p μ := by
-  -- replace `F` by the a.e. equal `S.indicator F`, `S` the set where the bound holds
-  set S := {x | ‖F x‖ₑ ≤ ∫⁻ y, K (x - y) * ‖g y‖ₑ ∂μ}
-  have hF : ∀ x, ‖S.indicator F x‖ₑ ≤ ∫⁻ y, K (x - y) * ‖g y‖ₑ ∂μ := fun x ↦ by
-    by_cases hx : x ∈ S
-    · rw [indicator_of_mem hx]; exact hx
-    · simp [hx]
-  have hFS : F =ᵐ[μ] S.indicator F :=
-    h.mono fun x hx ↦ (indicator_of_mem (show x ∈ S from hx) F).symm
-  rw [eLpNorm_congr_ae hFS]
-  set K' := hK.mk K
-  -- `y ↦ K (x - y)` and `y ↦ K' (x - y)` agree a.e., by reflection invariance
-  have hrefl : ∀ x, ∀ᵐ y ∂μ, K (x - y) = K' (x - y) := by
-    intro x
-    set N := toMeasurable μ {z | K z ≠ K' z}
-    have hN : μ N = 0 := by rw [measure_toMeasurable]; exact hK.ae_eq_mk
-    have h0 : ∫⁻ y, N.indicator 1 (x - y) ∂μ = 0 := by
-      rw [lintegral_sub_left_eq_self (μ := μ) (N.indicator 1) x,
-        lintegral_indicator_one (measurableSet_toMeasurable _ _), hN]
-    have hm : Measurable fun y ↦ N.indicator (1 : E → ℝ≥0∞) (x - y) :=
-      (measurable_one.indicator (measurableSet_toMeasurable _ _)).comp
-        (measurable_const.sub measurable_id)
-    filter_upwards [(lintegral_eq_zero_iff hm).1 h0] with y hy
-    by_contra hne
-    have : x - y ∈ N := subset_toMeasurable _ _ hne
-    simp [indicator_of_mem this] at hy
-  refine (eLpNorm_le_lintegral_mul_of_enorm_le_of_measurable hK.measurable_mk hg
-    (F := S.indicator F) (hFm.congr hFS)
-    (fun x ↦ (hF x).trans (le_of_eq (lintegral_congr_ae ((hrefl x).mono fun y hy ↦ by
-      simp only [hy]; rfl)))) hp).trans (le_of_eq ?_)
-  rw [lintegral_congr_ae hK.ae_eq_mk.symm]
+  have h' := eLpNorm_lintegral_mul_sub_le_of_inv_add_inv hK hg.eNorm (q := p) hp le_rfl
+    (by rw [inv_one, add_comm])
+  rw [eLpNorm_one_eq_lintegral_eNorm hK.aestronglyMeasurable, eLpNorm_eNorm _ hg] at h'
+  refine (eLpNorm_mono_eNorm_ae hFm (h.mono fun x hx ↦ hx.trans_eq ?_)).trans h'
+  rw [← lintegral_sub_left_eq_self _ x]
+  simp
 
 end PDEResLib

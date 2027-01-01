@@ -612,10 +612,6 @@ private theorem tendsto_hyS {t : ℝ} (ht : 0 ≤ t) (y : X) :
     rw [hyS, dite_eq_left ht]; rfl
   rw [h]; exact (cauchySeq_hyU hA ht y).tendsto_limUnder
 
-/-- The auxiliary family is the identity for negative times. -/
-private theorem hyS_of_neg {t : ℝ} (ht : t < 0) : hyS hA t = 1 := by
-  rw [hyS, dite_eq_right (not_le.2 ht)]
-
 /-- If `0 ≤ t`, then the norm of `hyS hA t y` is bounded above by `M * Real.exp (ω * t) * ‖y‖`. -/
 private theorem norm_hyS_apply_le {t : ℝ} (ht : 0 ≤ t) (y : X) :
     ‖hyS hA t y‖ ≤ M * Real.exp (ω * t) * ‖y‖ := by
@@ -723,9 +719,6 @@ private def hyT : C0Semigroup 𝕜 X where
     rw [zero_add] at h4
     exact h4.congr fun n ↦ (h1 n).symm
   continuousOn_apply' y := continuousOn_hyS hA y
-
-/-- The constructed semigroup has the values of the auxiliary family. -/
-private theorem hyT_apply (t : ℝ) (y : X) : hyT hA t y = hyS hA t y := rfl
 
 /-- The Hille–Yosida semigroup satisfies the exponential bound with constants `M` and `ω`. -/
 private theorem hyT_isBound : (hyT hA).IsBound M ω := fun _ ht ↦

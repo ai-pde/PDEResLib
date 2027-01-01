@@ -102,7 +102,6 @@ theorem integral_mul_laplacian_of_dirichlet_of_finrank_eq_one (hE : finrank ℝ 
   have hnorm : ∫ x in ball c r, ⟪gradient w x, gradient w x⟫ =
       ∫ x in ball c r, ‖gradient w x‖ ^ 2 :=
     setIntegral_congr_fun measurableSet_ball fun x _ ↦ real_inner_self_eq_norm_sq _
-  rw [hnorm] at hG
   linarith
 
 end PDEResLib.Laplace

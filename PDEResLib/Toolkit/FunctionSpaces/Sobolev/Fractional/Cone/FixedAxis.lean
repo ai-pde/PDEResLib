@@ -126,7 +126,6 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate_of_closedBall_s
   obtain ⟨C, hC, hmain⟩ := exists_eLpNorm_restrict_le_of_translation μ (F := G) (-v) one_pos
     (half_pos hr₀) hp1 hp hpq hpqs
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
-  have hP : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
   have hΛ : 0 ≤ Λ := (norm_nonneg v).trans hv
   set K : ℝ≥0∞ := ENNReal.ofReal (2 ^ s) with hK_def
   refine ⟨C * (1 + K), ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
@@ -180,29 +179,12 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate_of_closedBall_s
         _ ≤ ‖z₀ + k - (x - t₂ • v)‖ + ‖z₀ - (x - t₁ • v)‖ + ‖(t₁ - t₂) • v‖ :=
             (norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)
         _ ≤ (Λ + 2) * (2 * ρ) := by nlinarith [ht₁.2, ht₂.2]
-    have hest := hT S k (-((2 * ρ) • v)) (2 * ρ) hS (by positivity) hSU hSkU hroom hc hk
-    rw [eLpNorm_le_iff_lintegral_rpow_le ?_ hp0 hp]
-    swap
-    · have hgS : ∀ {T : Set E}, T ⊆ U → AEStronglyMeasurable g (μ.restrict T) := fun hTU ↦
-        hg.aestronglyMeasurable.mono_measure (Measure.restrict_mono hTU le_rfl)
-      have hV : MeasurableSet ((· + (-k)) ⁻¹' S) := measurable_add_const _ hS
-      exact (AEStronglyMeasurable.comp_add_right_restrict hV
-        (hgS fun z hz ↦ by simpa using hSkU _ hz) fun x hx ↦ by simpa using hx).sub (hgS hSU)
-    refine hest.trans_eq ?_
-    rw [← mul_assoc, ENNReal.mul_rpow_of_nonneg _ _ hP.le, hK_def,
-      ← ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_rpow_of_nonneg (by positivity)
-      hP.le, ← Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul (by positivity),
-      mul_comm ρ 2]
-  · calc C * (eLpNorm g p (μ.restrict U) + K * M)
-        ≤ C * ((1 + K) * (eLpNorm g p (μ.restrict U) + M)) := by
-          gcongr
-          calc eLpNorm g p (μ.restrict U) + K * M
-              ≤ (1 + K) * eLpNorm g p (μ.restrict U) + (1 + K) * M := by
-                gcongr
-                · exact le_mul_of_one_le_left (by positivity) le_self_add
-                · exact le_add_self
-            _ = _ := by ring
-      _ = _ := by ring
+    refine (hT.eLpNorm_sub_comp_add_le hg.aestronglyMeasurable hp0 hp hS (by positivity) hSU hSkU
+      hroom hc hk).trans_eq ?_
+    rw [hK_def, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
+      ← Real.mul_rpow (by positivity) (by positivity), mul_comm ρ 2]
+  · rw [mul_assoc]
+    exact mul_le_mul' le_rfl (ENNReal.add_mul_le_one_add_mul_add _ _ _)
 
 /-! ### Averages over the balls of the cone condition -/
 
@@ -326,11 +308,8 @@ theorem exists_null_enorm_sub_le_of_hasBallTranslationEstimate_of_closedBall_sub
       MemLp g p (μ.restrict U) → HasBallTranslationEstimate μ U g p τ (Λ + 2) M →
       ∃ N : Set E, μ N = 0 ∧ ∀ x ∈ A \ N, ∀ y ∈ A \ N, ‖x - y‖ < r₀ / 2 →
         ‖g x - g y‖ₑ ≤ C * ‖x - y‖ₑ ^ (τ - n / p.toReal) * M := by
-  have hq : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp).ne' hp'
-  set α := τ - n / p.toReal with hαdef
-  have hα : 0 < α := by
-    rw [hαdef, sub_pos, div_lt_iff₀ hq]
-    exact hτn
+  have hα : 0 < τ - n / p.toReal := by
+    rwa [sub_pos, div_lt_iff₀ (ENNReal.toReal_pos (zero_lt_one.trans_le hp).ne' hp')]
   obtain ⟨C₁, hC₁, hC₁b⟩ := exists_enorm_setAverage_ball_sub_le_of_hasBallTranslationEstimate
     (μ := μ) (G := G) (τ := τ) hp hp' Λ
   obtain ⟨C₂, hC₂, hC₂b⟩ :=
@@ -343,29 +322,10 @@ theorem exists_null_enorm_sub_le_of_hasBallTranslationEstimate_of_closedBall_sub
   have hPy := not_not.1 hy.2 hy.1
   rcases eq_or_ne x y with rfl | hne
   · simp
-  set ρ := ‖x - y‖
-  have hρ : 0 < ρ := norm_pos_iff.2 (sub_ne_zero.2 hne)
-  have h₁ := hPx (ρ / 2) (half_pos hρ) (by linarith)
-  have h₂ := hPy (ρ / 2) (half_pos hρ) (by linarith)
-  have h₃ := hC₁b U A g M v r₀ hv hball hg hT x y ρ (ρ / 2) hx.1 hy.1 hρ le_rfl (by linarith)
-    le_rfl (by linarith)
-  have hhalf : ENNReal.ofReal ((ρ / 2) ^ α) ≤ ENNReal.ofReal (ρ ^ α) :=
-    ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (by positivity) (by linarith) hα.le)
-  have hpow : ENNReal.ofReal (ρ ^ α) = ‖x - y‖ₑ ^ α := by
-    rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos hρ]
-  rw [← eDist_eq_eNorm_sub, ← hpow]
-  rw [← eDist_eq_eNorm_sub] at h₃
-  calc edist (g x) (g y) ≤ edist (g x) (⨍ z in ball (x - (ρ / 2) • v) (ρ / 2), g z ∂μ) +
-        edist (⨍ z in ball (x - (ρ / 2) • v) (ρ / 2), g z ∂μ)
-          (⨍ z in ball (y - (ρ / 2) • v) (ρ / 2), g z ∂μ) +
-        edist (⨍ z in ball (y - (ρ / 2) • v) (ρ / 2), g z ∂μ) (g y) := edist_triangle4 _ _ _ _
-    _ ≤ C₂ * ENNReal.ofReal (ρ ^ α) * M + C₁ * ENNReal.ofReal (ρ ^ α) * M +
-        C₂ * ENNReal.ofReal (ρ ^ α) * M := by
-        gcongr
-        · exact h₁.trans (by gcongr)
-        · rw [edist_comm]
-          exact h₂.trans (by gcongr)
-    _ = _ := by ring
+  have hρ : 0 < ‖x - y‖ := norm_pos_iff.2 (sub_ne_zero.2 hne)
+  exact enorm_sub_le_of_edist_le hα (hPx _ (half_pos hρ) (by linarith))
+    (hPy _ (half_pos hρ) (by linarith)) (hC₁b U A g M v r₀ hv hball hg hT x y _ _ hx.1 hy.1 hρ
+      le_rfl (half_le_self hρ.le) le_rfl (by linarith))
 
 end ConeFixedAxis
 

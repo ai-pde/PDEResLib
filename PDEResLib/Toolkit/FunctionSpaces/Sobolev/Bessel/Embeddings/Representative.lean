@@ -153,8 +153,7 @@ theorem fderiv_toZeroAtInfty (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1))
   rw [← Complex.coe_smul, smul_smul]
   congr 1
   rw [innerSL_apply_apply]
-  push_cast
-  ring
+  simp
 
 end Representative
 

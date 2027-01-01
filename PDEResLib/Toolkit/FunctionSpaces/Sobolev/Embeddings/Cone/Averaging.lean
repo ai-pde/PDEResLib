@@ -48,6 +48,10 @@ is included.
   increments and lower semicontinuity of the `L^q` norm.
 * `PDEResLib.exists_eLpNorm_restrict_le_of_dyadic_approximation`: interpolation of dyadic
   approximations, on any measure space.
+* `PDEResLib.setLIntegral_setLIntegral_eq_lintegral_translation`: the substitution `y = z + k`,
+  `∫_S ∫_T Φ(z, y) = ∫_k ∫_{S ∩ (T - k)} Φ(z, z + k)`.
+* `PDEResLib.exists_eLpNorm_restrict_le_of_forall_axis`: estimates for cones with a fixed axis
+  imply estimates under the cone condition, with one constant.
 * `PDEResLib.exists_eLpNorm_restrict_le_of_translation`: **the dyadic cone-averaging estimate**
   for any function with cone-adapted translation estimates of order `s`.
 
@@ -116,6 +120,16 @@ theorem norm_lt_of_mem_coneBall {c y : E} {r ρ : ℝ} (hρ : 0 ≤ ρ) (hy : y 
         rw [norm_smul, Real.norm_of_nonneg hρ]; linarith
     _ = ρ * (‖c‖ + r) := by ring
 
+/-- A translation which maps a point of `coneBall c r (ρ / 2)` into `coneBall c r ρ` has norm
+`< 2ρ (‖c‖ + r)`. -/
+theorem norm_lt_of_add_mem_coneBall {c y k : E} {r ρ : ℝ} (hr : 0 ≤ r) (hρ : 0 < ρ)
+    (hy : y ∈ coneBall c r (ρ / 2)) (hk : y + k ∈ coneBall c r ρ) : ‖k‖ < 2 * ρ * (‖c‖ + r) := by
+  have h₁ := norm_lt_of_mem_coneBall (half_pos hρ).le hy
+  have h₂ := norm_lt_of_mem_coneBall hρ.le hk
+  have h₃ : ‖k‖ ≤ ‖y + k‖ + ‖y‖ := by simpa using norm_sub_le (y + k) y
+  have : 0 ≤ ρ * (‖c‖ + r) := by positivity
+  linarith
+
 section Measure
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (μ : Measure E)
@@ -181,6 +195,16 @@ theorem stronglyMeasurable_coneAverage [SigmaFinite μ]
   funext x
   simp only [PDEResLib.coneAverage, setAverage_eq, Pi.smul_apply]
 
+omit [CompleteSpace F] in
+/-- Functions which agree a.e. on `U` have the same cone average at `x` if
+`x + coneBall c r ρ ⊆ U`. -/
+theorem coneAverage_congr_ae {f g : E → F} {U : Set E} (hfg : f =ᵐ[μ.restrict U] g) {c x : E}
+    {r ρ : ℝ} (hxU : ∀ y ∈ coneBall c r ρ, x + y ∈ U) :
+    coneAverage μ f c r ρ x = coneAverage μ g c r ρ x := by
+  have h := ae_eq_comp_add_right_restrict hfg fun y hy ↦ by rw [add_comm]; exact hxU y hy
+  simp only [coneAverage, setAverage_eq, add_comm x]
+  rw [integral_congr_ae h]
+
 omit [NormedSpace ℝ F] [CompleteSpace F] in
 /-- A function in `Lᵖ(U)`, `1 ≤ p`, is integrable on `S` after translation by `x`, if `μ(S) < ∞`
 and `x + S ⊆ U`. -/
@@ -193,6 +217,16 @@ theorem integrableOn_comp_add_of_memLp {g : E → F} {U S : Set E}
   have := eLpNorm_comp_add_right_restrict_le (μ := μ) g (A := S) (h := x)
     (fun y hy ↦ by rw [add_comm]; exact hxS y hy) p
   simpa only [add_comm _ x] using this
+
+omit [CompleteSpace F] in
+/-- Cone averages of a function which is a.e. strongly measurable on `U` are a.e. strongly
+measurable on every measurable set `A` with `A + coneBall c r ρ ⊆ U`. -/
+theorem aestronglyMeasurable_coneAverage {f : E → F} {U A : Set E}
+    (hf : AEStronglyMeasurable f (μ.restrict U)) (hA : MeasurableSet A) {c : E} {r ρ : ℝ}
+    (hAU : ∀ x ∈ A, ∀ y ∈ coneBall c r ρ, x + y ∈ U) :
+    AEStronglyMeasurable (coneAverage μ f c r ρ) (μ.restrict A) :=
+  (stronglyMeasurable_coneAverage hf.stronglyMeasurable_mk c r ρ).aestronglyMeasurable.congr <|
+    (ae_restrict_mem hA).mono fun x hx ↦ (coneAverage_congr_ae hf.ae_eq_mk (hAU x hx)).symm
 
 /-! ### The three basic estimates -/
 
@@ -238,6 +272,23 @@ theorem lintegral_sub_coneAverage_rpow_le {g : E → F} (hg : StronglyMeasurable
         rw [setLIntegral_const, ← mul_assoc, mul_comm _ K, mul_assoc,
           ENNReal.inv_mul_cancel hB0 hBt, mul_one]
 
+omit [NormedSpace ℝ F] [CompleteSpace F] [NormedAddCommGroup F] in
+/-- **Double integrals in terms of translations**:
+`∫_{z ∈ S} ∫_{y ∈ T} Φ(z, y) = ∫_k ∫_{z ∈ S, z + k ∈ T} Φ(z, z + k)`. -/
+theorem setLIntegral_setLIntegral_eq_lintegral_translation {Φ : E × E → ℝ≥0∞} (hΦ : Measurable Φ)
+    {S T : Set E} (hT : MeasurableSet T) :
+    ∫⁻ z in S, ∫⁻ y in T, Φ (z, y) ∂μ ∂μ =
+      ∫⁻ k, ∫⁻ z in S ∩ (· + k) ⁻¹' T, Φ (z, z + k) ∂μ ∂μ := by
+  have hm : Measurable fun q : E × E ↦ T.indicator (fun y ↦ Φ (q.1, y)) (q.1 + q.2) :=
+    Measurable.ite (measurable_add hT) (hΦ.comp (measurable_fst.prodMk measurable_add))
+      measurable_const
+  calc _ = ∫⁻ z in S, ∫⁻ k, T.indicator (fun y ↦ Φ (z, y)) (z + k) ∂μ ∂μ :=
+        lintegral_congr fun z ↦ by rw [lintegral_add_left_eq_self, lintegral_indicator hT]
+    _ = ∫⁻ k, ∫⁻ z in S, ((· + k) ⁻¹' T).indicator (fun z ↦ Φ (z, z + k)) z ∂μ ∂μ :=
+        lintegral_lintegral_swap hm.aemeasurable
+    _ = _ := lintegral_congr fun k ↦ by
+        rw [setLIntegral_indicator (measurable_add_const k hT), inter_comm]
+
 /-- **(c) Dyadic increments, pointwise**: if the translation estimate
 `∫_{S_k} ‖g (z + k) - g z‖ᴾ ≤ K` holds on the sets
 `S_k = {z | z - x ∈ coneBall c r (ρ/2), z - x + k ∈ coneBall c r ρ}` for every `k`, then
@@ -251,75 +302,35 @@ theorem enorm_coneAverage_half_sub_rpow_le {g : E → F} (hg : StronglyMeasurabl
     ‖coneAverage μ g c r (ρ / 2) x - coneAverage μ g c r ρ x‖ₑ ^ P ≤
       (μ (coneBall c r (ρ / 2)))⁻¹ * ((μ (coneBall c r ρ))⁻¹ *
         (μ (ball (0 : E) (2 * ρ * (‖c‖ + r))) * K)) := by
-  have hρ2 : 0 < ρ / 2 := half_pos hρ
-  set B' := coneBall c r (ρ / 2)
-  set B := coneBall c r ρ
-  set D := ball (0 : E) (2 * ρ * (‖c‖ + r))
-  have hB'0 := measure_coneBall_ne_zero μ c hr hρ2
-  have hB't := measure_coneBall_ne_top μ c r (ρ / 2)
+  have hB'0 := measure_coneBall_ne_zero μ c hr (half_pos hρ)
   have hB0 := measure_coneBall_ne_zero μ c hr hρ
-  have hBt := measure_coneBall_ne_top μ c r ρ
-  have hBm : MeasurableSet B := (isOpen_coneBall c r ρ).measurableSet
-  have hB'm : MeasurableSet B' := (isOpen_coneBall c r (ρ / 2)).measurableSet
-  set Φ : E → E → ℝ≥0∞ := fun y' y ↦ ‖g (x + y) - g (x + y')‖ₑ ^ P
   -- two applications of Jensen's inequality
   have hJ : ‖coneAverage μ g c r (ρ / 2) x - coneAverage μ g c r ρ x‖ₑ ^ P ≤
-      (μ B')⁻¹ * ((μ B)⁻¹ * ∫⁻ y' in B', ∫⁻ y in B, Φ y' y ∂μ ∂μ) := by
-    refine (enorm_setAverage_sub_rpow_le hB'0 hB't hi₁ _ hP).trans ?_
+      (μ (coneBall c r (ρ / 2)))⁻¹ * ((μ (coneBall c r ρ))⁻¹ * ∫⁻ y' in coneBall c r (ρ / 2),
+        ∫⁻ y in coneBall c r ρ, ‖g (x + y) - g (x + y')‖ₑ ^ P ∂μ ∂μ) := by
+    refine (enorm_setAverage_sub_rpow_le hB'0 (measure_coneBall_ne_top μ c r _) hi₁ _ hP).trans ?_
     rw [← lintegral_const_mul' _ _ (ENNReal.inv_ne_top.2 hB0)]
     gcongr with y'
     rw [eNorm_sub_rev]
-    exact enorm_setAverage_sub_rpow_le hB0 hBt hi₂ _ hP
+    exact enorm_setAverage_sub_rpow_le hB0 (measure_coneBall_ne_top μ c r ρ) hi₂ _ hP
   refine hJ.trans ?_
   gcongr
-  -- the substitution `y = y' + k` and Tonelli
-  set Ψ : E → E → ℝ≥0∞ := fun y' k ↦ B.indicator (Φ y') (y' + k)
-  have hΨ : Measurable (Function.uncurry Ψ) := by
-    have h1 : MeasurableSet {q : E × E | q.1 + q.2 ∈ B} := measurable_add hBm
-    refine Measurable.ite h1 ?_ measurable_const
-    exact (((hg.comp_measurable ((measurable_const_add x).comp measurable_add)).sub
-      (hg.comp_measurable ((measurable_const_add x).comp measurable_fst))).eNorm).pow_const P
-  have hsub : ∀ y', ∫⁻ y in B, Φ y' y ∂μ = ∫⁻ k, Ψ y' k ∂μ := fun y' ↦ by
-    rw [← lintegral_indicator hBm]
-    exact (lintegral_add_left_eq_self (μ := μ) (B.indicator (Φ y')) y').symm
-  simp_rw [hsub]
-  rw [lintegral_lintegral_swap hΨ.aemeasurable, mul_comm, ← lintegral_indicator_const
-    measurableSet_ball K]
+  -- the substitution `y = y' + k`
+  have hΦ : Measurable fun q : E × E ↦ ‖g (x + q.2) - g (x + q.1)‖ₑ ^ P :=
+    ((hg.comp_measurable (measurable_snd.const_add x)).sub
+      (hg.comp_measurable (measurable_fst.const_add x))).eNorm.pow_const P
+  rw [setLIntegral_setLIntegral_eq_lintegral_translation hΦ (isOpen_coneBall c r ρ).measurableSet,
+    mul_comm, ← lintegral_indicator_const measurableSet_ball K]
   refine lintegral_mono fun k ↦ ?_
-  set S : Set E := {z | z - x ∈ B' ∧ z - x + k ∈ B}
-  have hS : ∫⁻ y' in B', Ψ y' k ∂μ ≤ ∫⁻ z in S, ‖g (z + k) - g z‖ₑ ^ P ∂μ := by
-    rw [← lintegral_indicator hB'm]
-    calc ∫⁻ y', B'.indicator (fun y' ↦ Ψ y' k) y' ∂μ
-        ≤ ∫⁻ y', (fun y' ↦ ‖g (x + y' + k) - g (x + y')‖ₑ ^ P) y' ∂μ.restrict
-            {y' | y' ∈ B' ∧ y' + k ∈ B} := by
-          rw [← lintegral_indicator (show MeasurableSet {y' | y' ∈ B' ∧ y' + k ∈ B} from
-            hB'm.inter (measurable_add_const k hBm))]
-          refine lintegral_mono fun y' ↦ ?_
-          simp only [Ψ, Φ, add_assoc]
-          by_cases h₁ : y' ∈ B'
-          · by_cases h₂ : y' + k ∈ B
-            · rw [indicator_of_mem h₁, indicator_of_mem h₂, indicator_of_mem
-                (show y' ∈ {y' | y' ∈ B' ∧ y' + k ∈ B} from ⟨h₁, h₂⟩)]
-            · rw [indicator_of_mem h₁, indicator_of_notMem h₂]; exact zero_le
-          · rw [indicator_of_notMem h₁]; exact zero_le
-      _ ≤ ∫⁻ z in S, ‖g (z + k) - g z‖ₑ ^ P ∂μ :=
-          setLIntegral_comp_add_left_le (fun z ↦ ‖g (z + k) - g z‖ₑ ^ P) x fun y' hy' ↦ by
-            simpa [S] using hy'
-  by_cases hk : k ∈ D
+  by_cases hk : k ∈ ball (0 : E) (2 * ρ * (‖c‖ + r))
   · rw [indicator_of_mem hk]
-    exact hS.trans (htr k)
-  · rw [indicator_of_notMem hk]
-    have hSe : S = ∅ := by
-      refine eq_empty_of_forall_notMem fun z hz ↦ hk ?_
-      have h₁ := norm_lt_of_mem_coneBall hρ2.le hz.1
-      have h₂ := norm_lt_of_mem_coneBall hρ.le hz.2
-      rw [mem_ball, dist_zero_right]
-      calc ‖k‖ = ‖(z - x + k) - (z - x)‖ := by congr 1; abel
-        _ ≤ ‖z - x + k‖ + ‖z - x‖ := norm_sub_le _ _
-        _ < ρ * (‖c‖ + r) + ρ / 2 * (‖c‖ + r) := add_lt_add h₂ h₁
-        _ ≤ 2 * ρ * (‖c‖ + r) := by nlinarith [norm_nonneg c]
-    refine hS.trans ?_
-    rw [hSe, Measure.restrict_empty, lintegral_zero_measure]
+    simp only [← add_assoc]
+    exact (setLIntegral_comp_add_left_le (fun z ↦ ‖g (z + k) - g z‖ₑ ^ P) x
+      fun y hy ↦ by simpa using hy).trans (htr k)
+  · have hS : coneBall c r (ρ / 2) ∩ (· + k) ⁻¹' coneBall c r ρ = ∅ :=
+      eq_empty_of_forall_notMem fun y hy ↦
+        hk (mem_ball_zero_iff.2 (norm_lt_of_add_mem_coneBall hr.le hρ hy.1 hy.2))
+    simp [hS]
 
 end Average
 
@@ -365,6 +376,17 @@ theorem eLpNorm_restrict_le_of_forall_enorm_le {A : Set α} (hA : MeasurableSet 
         congr 2
         · field_simp
         · field_simp
+
+/-- If `‖T‖ ≤ m` on `A` and `p ≤ q ≤ ∞`, then `‖T‖_{L^q(A)} ≤ m + ‖T‖_{Lᵖ(A)}`. -/
+theorem eLpNorm_restrict_le_add_of_forall_enorm_le {A : Set α} (hA : MeasurableSet A) {T : α → F}
+    (hT : AEStronglyMeasurable T (ν.restrict A)) {p q : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤)
+    (hpq : p ≤ q) {m : ℝ≥0∞} (hm : ∀ x ∈ A, ‖T x‖ₑ ≤ m) :
+    eLpNorm T q (ν.restrict A) ≤ m + eLpNorm T p (ν.restrict A) := by
+  refine (eLpNorm_restrict_le_of_forall_enorm_le hA hT hp0 hp hpq hm).trans
+    (rpow_mul_rpow_le_add _ _ (by positivity) ?_)
+  rcases eq_or_ne q ⊤ with rfl | hq
+  · simp
+  · exact div_le_one_of_le₀ (ENNReal.toReal_mono hq hpq) ENNReal.toReal_nonneg
 
 /-- `(a G)^{1-θ} (b G)^θ = a^{1-θ} b^θ G` for reals `a, b ≥ 0` and `0 ≤ θ ≤ 1`. -/
 theorem ofReal_mul_rpow_mul_ofReal_mul_rpow {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (G : ℝ≥0∞)
@@ -474,9 +496,8 @@ theorem exists_eLpNorm_restrict_le_of_dyadic_approximation {p q : ℝ≥0∞} (h
     exact (eLpNorm_sub_le hp1).trans (add_le_add (hB j) ((hB (j + 1)).trans (by gcongr)))
   -- interpolation
   have h0 : eLpNorm (Fs 0) q (ν.restrict A) ≤ K₀ * (N + G) :=
-    calc _ ≤ (a₀ * N) ^ (1 - θ) * (N + ENNReal.ofReal (ρ₁ ^ s) * G) ^ θ :=
-          (eLpNorm_restrict_le_of_forall_enorm_le hA (hFm 0) hp0 hp hpq hM0).trans (by gcongr)
-      _ ≤ a₀ * N + (N + ENNReal.ofReal (ρ₁ ^ s) * G) := rpow_mul_rpow_le_add _ _ hθ0 hθ1
+    calc _ ≤ a₀ * N + (N + ENNReal.ofReal (ρ₁ ^ s) * G) :=
+          (eLpNorm_restrict_le_add_of_forall_enorm_le hA (hFm 0) hp0 hp hpq hM0).trans (by gcongr)
       _ ≤ a₀ * (N + G) + (1 * (N + G) + ENNReal.ofReal (ρ₁ ^ s) * (N + G)) := by
           rw [one_mul]; gcongr <;> simp
       _ = _ := by ring
@@ -600,6 +621,60 @@ private theorem coneBall_volume_factor_mul_rpow {c : E} {r : ℝ} (hr : 0 < r) {
   congr 1
   field_simp
 
+omit [μ.IsAddHaarMeasure] in
+/-- **From cones with a fixed axis to the cone condition**: let `θ > 0`, `1 ≤ q`, and let `P i f`
+and `N i f` be a property and a quantity attached to a set `S i` and a function `f`. If for every
+axis `d` there is `C < ∞` with `‖f‖_{L^q(A)} ≤ C N i f` whenever `P i f` and
+`finiteCone x d h (θ / 2) ⊆ S i` for all `x ∈ A ⊆ S i`, then the same holds, with one constant, for
+all `A ⊆ S i` with `ConeConditionOn (S i) A h θ`. -/
+theorem exists_eLpNorm_restrict_le_of_forall_axis {ι G : Type*} [NormedAddCommGroup G]
+    {h θ : ℝ} (hθ : 0 < θ) {q : ℝ≥0∞} (hq : 1 ≤ q) (S : ι → Set E) {P : ι → (E → G) → Prop}
+    {N : ι → (E → G) → ℝ≥0∞}
+    (hfix : ∀ d : E, ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ (i : ι) (A : Set E) (f : E → G), MeasurableSet A →
+      A ⊆ S i → (∀ x ∈ A, finiteCone x d h (θ / 2) ⊆ S i) → P i f →
+      eLpNorm f q (μ.restrict A) ≤ C * N i f) :
+    ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ (i : ι) (A : Set E) (f : E → G), MeasurableSet A → A ⊆ S i →
+      ConeConditionOn (S i) A h θ → P i f → eLpNorm f q (μ.restrict A) ≤ C * N i f := by
+  obtain ⟨D, -, hD⟩ := exists_finset_forall_coneConditionOn (E := E) hθ
+  choose C hC hmain using hfix
+  refine ⟨∑ d ∈ D, C d, ENNReal.sum_lt_top.2 fun d _ ↦ hC d, fun i A f hA hAS hcone hf ↦ ?_⟩
+  refine (eLpNorm_restrict_le_sum D (fun d ↦ A ∩ {x | finiteCone x d h (θ / 2) ⊆ S i})
+    (fun x hx ↦ ?_) f hq).trans ?_
+  · simpa [hx] using hD _ A h hcone hx
+  · rw [Finset.sum_mul]
+    exact Finset.sum_le_sum fun d _ ↦ hmain d i _ f
+      (hA.inter (isClosed_setOf_finiteCone_subset (S i) d h (θ / 2)).measurableSet)
+      (inter_subset_left.trans hAS) (fun x hx ↦ hx.2) hf
+
+/-- The estimate (c) at one scale `ρ < h / 2` under the translation estimate of
+`exists_eLpNorm_restrict_le_of_translation` (step in the proof of
+`exists_eLpNorm_restrict_le_aux`). -/
+private theorem enorm_coneAverage_half_sub_le_ofReal_mul {g : E → F} (hg : StronglyMeasurable g)
+    {c x : E} {r h ρ s : ℝ} (hr : 0 < r) (hρ : ρ ∈ Ioo 0 (h / 2)) {U : Set E}
+    (hxU : finiteCone x c h r ⊆ U) {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp : p ≠ ⊤)
+    (hgU : MemLp g p (μ.restrict U)) {G : ℝ≥0∞}
+    (htr : ∀ (S : Set E) (k : E), MeasurableSet S → (∀ z ∈ S, z ∈ finiteCone x c (2 * ρ) r ∧
+        z + k ∈ finiteCone x c (2 * ρ) r) →
+      eLpNorm (fun z ↦ g (z + k) - g z) p (μ.restrict S) ≤ ENNReal.ofReal (ρ ^ s) * G) :
+    ‖coneAverage μ g c r (ρ / 2) x - coneAverage μ g c r ρ x‖ₑ ≤
+      ENNReal.ofReal (((2 * (‖c‖ + r)) ^ finrank ℝ E / (μ.real (ball (0 : E) 1) *
+        (r / 2) ^ finrank ℝ E * r ^ finrank ℝ E)) ^ (1 / p.toReal) *
+          ρ ^ (s - finrank ℝ E / p.toReal)) * G := by
+  obtain ⟨hρ0, hρh⟩ := hρ
+  have hi (t) (ht : 0 < t) (hth : t < h) : IntegrableOn (fun y ↦ g (x + y)) (coneBall c r t) μ :=
+    integrableOn_comp_add_of_memLp hp1 hgU (measure_coneBall_ne_top μ c r t)
+      fun y hy ↦ hxU (add_mem_finiteCone_of_mem_coneBall ht hth hy)
+  rw [← coneBall_volume_factor_mul_rpow (μ := μ) hr
+    (ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp) s hρ0, mul_assoc]
+  refine enorm_coneAverage_half_sub_le hg hr hρ0 (hi _ (by linarith) (by linarith))
+    (hi _ hρ0 (by linarith)) hp1 hp fun k ↦ htr _ k ?_ fun z hz ↦ ⟨?_, ?_⟩
+  · exact ((isOpen_coneBall c r _).measurableSet.preimage (measurable_sub_const x)).inter
+      ((isOpen_coneBall c r _).measurableSet.preimage ((measurable_sub_const x).add_const k))
+  · simpa using add_mem_finiteCone_of_mem_coneBall (x := x) (h := 2 * ρ) (half_pos hρ0)
+      (by linarith) hz.1
+  · simpa [← add_assoc] using add_mem_finiteCone_of_mem_coneBall (x := x) (h := 2 * ρ) hρ0
+      (by linarith) hz.2
+
 variable (μ) in
 /-- The dyadic cone-averaging estimate for strongly measurable `g`. -/
 private theorem exists_eLpNorm_restrict_le_aux (c : E) {r h s : ℝ} (hr : 0 < r) (hh : 0 < h)
@@ -612,101 +687,52 @@ private theorem exists_eLpNorm_restrict_le_aux (c : E) {r h s : ℝ} (hr : 0 < r
           z + k ∈ insert x (finiteCone x c (2 * ρ) r)) →
         eLpNorm (fun z ↦ g (z + k) - g z) p (μ.restrict S) ≤ ENNReal.ofReal (ρ ^ s) * G) →
       A ⊆ U → eLpNorm g q (μ.restrict A) ≤ C * (eLpNorm g p (μ.restrict U) + G) := by
-  -- exponents
-  set n := finrank ℝ E with hn_def
-  set P := p.toReal with hP_def
-  set Q := q.toReal with hQ_def
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
-  have hP1 : 1 ≤ P := by simpa using ENNReal.toReal_mono hp hp1
-  have hP0 : 0 < P := by linarith
-  have hQP : 1 / Q ≤ 1 / P := by
-    rcases eq_or_ne q ⊤ with hq | hq
-    · rw [hQ_def, hq, ENNReal.toReal_top, div_zero]; positivity
-    · exact one_div_le_one_div_of_le hP0 (ENNReal.toReal_mono hq hpq)
-  have hn : 0 < n := by
-    rcases Nat.eq_zero_or_pos n with h0 | h0
-    · rw [h0, Nat.cast_zero, div_zero, sub_zero] at hpqs; linarith
-    · exact h0
-  have hnR : (0 : ℝ) < n := Nat.cast_pos.2 hn
-  have hs : 0 < s := by
-    have : 0 < s / n := by linarith
-    exact (div_pos_iff_of_pos_right hnR).1 this
-  set θ := P / Q with hθ_def
-  set α := s - n / P + n / Q with hα_def
-  have hα : 0 < α := by
-    have e1 : (n : ℝ) * (s / n) = s := by field_simp
-    have : α = n * (s / n - 1 / P + 1 / Q) := by
-      rw [hα_def, mul_add, mul_sub, e1, mul_one_div, mul_one_div]
-    rw [this]
-    exact mul_pos hnR (by linarith)
-  have hαθ : (s - n / P) * (1 - θ) + s * θ = α := by
-    have : n / P * θ = n / Q := by
-      rw [hθ_def, div_mul_div_comm, mul_comm (n : ℝ) P, mul_div_mul_left _ _ hP0.ne']
-    rw [hα_def, ← this]; ring
+  have hP0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
+  -- exponents
+  have hQP : 1 / q.toReal ≤ 1 / p.toReal := by
+    simpa [ENNReal.toReal_inv] using
+      ENNReal.toReal_mono (ENNReal.inv_ne_top.2 hp0) (ENNReal.inv_le_inv.2 hpq)
+  have hsn : 0 < s / finrank ℝ E := by linarith
+  have hn : (0 : ℝ) < finrank ℝ E :=
+    (Nat.cast_nonneg _).lt_of_ne fun h0 ↦ by simp [← h0] at hsn
+  have hs : 0 < s := (div_pos_iff_of_pos_right hn).1 hsn
+  have hα : 0 < (s - finrank ℝ E / p.toReal) * (1 - p.toReal / q.toReal) +
+      s * (p.toReal / q.toReal) := by
+    have h1 : (s - finrank ℝ E / p.toReal) * (1 - p.toReal / q.toReal) + s * (p.toReal / q.toReal) =
+        finrank ℝ E * (s / finrank ℝ E - 1 / p.toReal + 1 / q.toReal) := by
+      rw [div_eq_mul_one_div p.toReal q.toReal]; field_simp; ring
+    rw [h1]
+    exact mul_pos hn (by linarith)
   -- scales
-  set ρ₁ : ℝ := h / 4 with hρ₁_def
-  have hρ₁ : 0 < ρ₁ := by positivity
-  set ρs : ℕ → ℝ := fun j ↦ ρ₁ * (1 / 2) ^ j with hρs_def
-  have hρpos : ∀ j, 0 < ρs j := fun j ↦ by positivity
-  have hρle : ∀ j, ρs j ≤ ρ₁ := fun j ↦
-    mul_le_of_le_one_right hρ₁.le (pow_le_one₀ (by norm_num) (by norm_num))
-  have hρlt : ∀ j, ρs j < h / 2 := fun j ↦ (hρle j).trans_lt (by linarith)
-  have hρsucc : ∀ j, ρs (j + 1) = ρs j / 2 := fun j ↦ by
-    simp only [hρs_def, pow_succ]; ring
-  -- constants
+  set ρs : ℕ → ℝ := fun j ↦ h / 4 * (1 / 2) ^ j
+  have hρ (j) : ρs j ∈ Ioo 0 (h / 2) := ⟨by positivity, (mul_le_of_le_one_right (by positivity)
+    (pow_le_one₀ (by norm_num) (by norm_num))).trans_lt (by linarith)⟩
+  have hρh (j) : ρs j < h := by linarith [(hρ j).2]
   have hm₁ : 0 < μ.real (ball (0 : E) 1) := measureReal_ball_one_pos μ
-  set Kc : ℝ := ((2 * (‖c‖ + r)) ^ n / (μ.real (ball (0 : E) 1) * (r / 2) ^ n * r ^ n)) ^ (1 / P)
-  have hKc : 0 ≤ Kc := by positivity
-  set B₀ := coneBall c r (ρs 0)
+  set K : ℝ := ((2 * (‖c‖ + r)) ^ finrank ℝ E / (μ.real (ball (0 : E) 1) *
+    (r / 2) ^ finrank ℝ E * r ^ finrank ℝ E)) ^ (1 / p.toReal)
   obtain ⟨C, hC, hmain⟩ := exists_eLpNorm_restrict_le_of_dyadic_approximation (α := E) (F := F)
-    hp1 hp hpq hs hρ₁ hKc (hαθ ▸ hα) (a₀ := (μ B₀)⁻¹ ^ (1 / P)) (ENNReal.rpow_ne_top_of_nonneg
-      (by positivity) (ENNReal.inv_ne_top.2 (measure_coneBall_ne_zero μ c hr (hρpos 0))))
+    hp1 hp hpq hs (by positivity : 0 < h / 4) (by positivity : 0 ≤ K) hα
+    (a₀ := (μ (coneBall c r (ρs 0)))⁻¹ ^ (1 / p.toReal)) (ENNReal.rpow_ne_top_of_nonneg
+      (by positivity) (ENNReal.inv_ne_top.2 (measure_coneBall_ne_zero μ c hr (hρ 0).1)))
   refine ⟨C, hC, fun U A g G hg hA hcone hgU htr hAU ↦ ?_⟩
-  -- the averages
-  have hBU : ∀ x ∈ A, ∀ ρ, 0 < ρ → ρ < h → ∀ y ∈ coneBall c r ρ, x + y ∈ U :=
-    fun x hx ρ hρ hρh y hy ↦ hcone x hx (add_mem_finiteCone_of_mem_coneBall hρ hρh hy)
-  have hint : ∀ x ∈ A, ∀ ρ, 0 < ρ → ρ < h →
-      IntegrableOn (fun y ↦ g (x + y)) (coneBall c r ρ) μ := fun x hx ρ hρ hρh ↦
-    integrableOn_comp_add_of_memLp hp1 hgU (measure_coneBall_ne_top μ c r ρ)
-      (hBU x hx ρ hρ hρh)
-  set Fs : ℕ → E → F := fun j ↦ coneAverage μ g c r (ρs j) with hFs_def
-  have hFm : ∀ j, StronglyMeasurable (Fs j) := fun j ↦ stronglyMeasurable_coneAverage hg c r (ρs j)
-  -- (b) at each scale
-  have hB : ∀ j, eLpNorm (g - Fs j) p (μ.restrict A) ≤ ENNReal.ofReal (ρs j ^ s) * G := by
-    intro j
-    refine eLpNorm_sub_coneAverage_le hg hr (hρpos j) hA
-      (fun x hx ↦ hint x hx _ (hρpos j) (by linarith [hρlt j])) hp1 hp fun y hy ↦ ?_
-    refine htr (ρs j) ⟨hρpos j, hρlt j⟩ A y hA fun z hz ↦ ⟨z, hz, mem_insert _ _, ?_⟩
-    exact mem_insert_of_mem _
-      (add_mem_finiteCone_of_mem_coneBall (hρpos j) (by linarith [hρpos j]) hy)
-  -- (c) at each scale
-  have hC' : ∀ j, ∀ x ∈ A, ‖Fs (j + 1) x - Fs j x‖ₑ ≤
-      ENNReal.ofReal (Kc * ρs j ^ (s - n / P)) * G := by
-    intro j x hx
-    have hρ := hρpos j
-    have hρ2 : 0 < ρs j / 2 := half_pos hρ
-    have hFs1 : Fs (j + 1) x = coneAverage μ g c r (ρs j / 2) x := by
-      simp only [hFs_def, hρsucc]
-    rw [hFs1, ← coneBall_volume_factor_mul_rpow (μ := μ) hr hP0 s hρ, mul_assoc]
-    refine enorm_coneAverage_half_sub_le hg hr hρ
-      (hint x hx _ hρ2 (by linarith [hρlt j])) (hint x hx _ hρ (by linarith [hρlt j]))
-      hp1 hp fun k ↦ ?_
-    refine htr (ρs j) ⟨hρ, hρlt j⟩ _ k ?_ fun z hz ↦ ⟨x, hx, ?_, ?_⟩
-    · exact ((isOpen_coneBall c r _).measurableSet.preimage (measurable_sub_const x)).inter
-        ((isOpen_coneBall c r _).measurableSet.preimage ((measurable_sub_const x).add_const k))
-    · refine mem_insert_of_mem _ ?_
-      have := add_mem_finiteCone_of_mem_coneBall (x := x) (h := 2 * ρs j) hρ2
-        (by linarith) hz.1
-      rwa [add_sub_cancel] at this
-    · refine mem_insert_of_mem _ ?_
-      have := add_mem_finiteCone_of_mem_coneBall (x := x) (h := 2 * ρs j) hρ
-        (by linarith) hz.2
-      rwa [← add_assoc, add_sub_cancel] at this
-  exact hmain μ A g Fs _ G hA (fun j ↦ (hFm j).aestronglyMeasurable)
+  have hBU (x) (hx : x ∈ A) (j) : ∀ y ∈ coneBall c r (ρs j), x + y ∈ U := fun y hy ↦
+    hcone x hx (add_mem_finiteCone_of_mem_coneBall (hρ j).1 (hρh j) hy)
+  have hint (x) (hx : x ∈ A) (j) : IntegrableOn (fun y ↦ g (x + y)) (coneBall c r (ρs j)) μ :=
+    integrableOn_comp_add_of_memLp hp1 hgU (measure_coneBall_ne_top μ c r _) (hBU x hx j)
+  refine hmain μ A g (fun j ↦ coneAverage μ g c r (ρs j)) _ G hA
+    (fun j ↦ (stronglyMeasurable_coneAverage hg c r _).aestronglyMeasurable)
     (eLpNorm_mono_measure _ (Measure.restrict_mono hAU le_rfl)) (fun x hx ↦
-      (enorm_coneAverage_le hg.aestronglyMeasurable hr (hρpos 0)
-        (hBU x hx _ (hρpos 0) (by linarith [hρlt 0]))
-        (hint x hx _ (hρpos 0) (by linarith [hρlt 0])) hp1 hp)) hC' hB
+      enorm_coneAverage_le hg.aestronglyMeasurable hr (hρ 0).1 (hBU x hx 0) (hint x hx 0) hp1 hp)
+    (fun j x hx ↦ ?_) fun j ↦ ?_
+  · rw [show ρs (j + 1) = ρs j / 2 by simp only [ρs, pow_succ]; ring]
+    exact enorm_coneAverage_half_sub_le_ofReal_mul hg hr (hρ j) (hcone x hx) hp1 hp hgU
+      fun S k hS hSk ↦ htr _ (hρ j) S k hS fun z hz ↦
+        ⟨x, hx, mem_insert_of_mem _ (hSk z hz).1, mem_insert_of_mem _ (hSk z hz).2⟩
+  · exact eLpNorm_sub_coneAverage_le hg hr (hρ j).1 hA (fun x hx ↦ hint x hx j) hp1 hp fun y hy ↦
+      htr _ (hρ j) A y hA fun z hz ↦ ⟨z, hz, mem_insert _ _, mem_insert_of_mem _
+        (add_mem_finiteCone_of_mem_coneBall (hρ j).1 (by linarith [(hρ j).1]) hy)⟩
 
 variable (μ) in
 /-- **The dyadic cone-averaging estimate** (abstract form). Fix an axis vector `c`, a radius

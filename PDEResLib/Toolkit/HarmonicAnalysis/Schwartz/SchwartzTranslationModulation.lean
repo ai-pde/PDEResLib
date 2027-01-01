@@ -41,9 +41,7 @@ section Translation
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- A translation does not decrease distances. -/
 theorem antilipschitzWith_sub_right (a : V) : AntilipschitzWith 1 (fun x : V ↦ x - a) :=
-  AntilipschitzWith.of_le_mul_dist fun x y ↦ by
-    rw [dist_sub_right]
-    simp
+  AntilipschitzWith.of_le_mul_dist fun x y ↦ by simp
 
 /-- Translation `τ_a φ = φ(· − a)` as a continuous linear map on Schwartz space. -/
 def translateCLM (a : V) : 𝓢(V, E) →L[ℂ] 𝓢(V, E) :=

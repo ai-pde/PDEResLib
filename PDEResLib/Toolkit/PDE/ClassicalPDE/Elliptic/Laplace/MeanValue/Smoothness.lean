@@ -155,8 +155,7 @@ theorem sphere_mean_value_of_ball_mean_value [Nontrivial E] {u : E → ℝ} {c :
   have hrn : r ^ (n - 1) ≠ 0 := pow_ne_zero _ hr.ne'
   have hψ : sphericalMean u c r = n * α * u c := by
     apply mul_left_cancel₀ hrn
-    rw [key]
-    ring
+    linarith
   rw [setAverage_sphere_eq_sphericalMean u c hr, hψ, ← hS,
     inv_mul_cancel_left₀ (hS ▸ measureReal_sphere_pos (0 : E) one_pos).ne']
 

@@ -34,70 +34,37 @@ theorem ae_eq_const_of_integral_mul_deriv_eq_zero_of_integrableOn {a b : ℝ} (h
       ∫ x in Ioo a b, q x * deriv φ x = 0) :
     ∃ k : ℝ, ∀ᵐ x ∂(volume.restrict (Ioo a b)), q x = k := by
   obtain ⟨ψ₀, hψ₀s, hψ₀c, hψ₀supp, -, hψ₀1⟩ := exists_testFunction_integral_one hab
-  refine ⟨∫ y in Ioo a b, q y * ψ₀ y, ?_⟩
-  set k : ℝ := ∫ y in Ioo a b, q y * ψ₀ y with hk
-  -- `q · ψ` is integrable on `(a,b)` for bounded continuous `ψ`
-  have hqmul : ∀ ψ : ℝ → ℝ, Continuous ψ → HasCompactSupport ψ →
-      IntegrableOn (fun x ↦ q x * ψ x) (Ioo a b) := by
-    intro ψ hψ hψc
-    obtain ⟨C, hC⟩ := hψ.bounded_above_of_compact_support hψc
-    have := Integrable.bdd_mul hq hψ.aestronglyMeasurable (Eventually.of_forall hC)
-    exact this.congr (Eventually.of_forall fun x ↦ mul_comm _ _)
-  -- `∫ ψ (q − k) = 0` for every test function `ψ`
-  have key : ∀ ψ : ℝ → ℝ, ContDiff ℝ ∞ ψ → HasCompactSupport ψ → tsupport ψ ⊆ Ioo a b →
-      ∫ x, ψ x • (q x - k) = 0 := by
-    intro ψ hψ hψc hψsupp
-    set I : ℝ := ∫ y, ψ y with hI
-    set φ : ℝ → ℝ := fun x ↦ ψ x - I * ψ₀ x with hφ
-    have hφs : ContDiff ℝ ∞ φ := hψ.sub (contDiff_const.mul hψ₀s)
-    have hψ₀c' : HasCompactSupport fun x ↦ I * ψ₀ x := hψ₀c.mul_left
-    have hφc : HasCompactSupport φ := hψc.sub hψ₀c'
-    have hφsupp : tsupport φ ⊆ Ioo a b := by
-      have hsub : Function.support φ ⊆ tsupport ψ ∪ tsupport ψ₀ := by
-        intro x hx
-        by_contra hnot
-        rw [mem_union, not_or] at hnot
-        have h1 : ψ x = 0 := image_eq_zero_of_notMem_tsupport hnot.1
-        have h2 : ψ₀ x = 0 := image_eq_zero_of_notMem_tsupport hnot.2
-        apply hx
-        simp [hφ, h1, h2]
-      have hcl : IsClosed (tsupport ψ ∪ tsupport ψ₀) :=
-        (isClosed_tsupport _).union (isClosed_tsupport _)
-      exact (closure_minimal hsub hcl).trans (union_subset hψsupp hψ₀supp)
-    have hψint : Integrable ψ := hψ.continuous.integrable_of_hasCompactSupport hψc
-    have hψ₀int : Integrable ψ₀ := hψ₀s.continuous.integrable_of_hasCompactSupport hψ₀c
-    have hφ0 : ∫ x, φ x = 0 := by
-      simp only [hφ]
-      rw [integral_sub hψint (hψ₀int.const_mul I), integral_const_mul, hψ₀1]
-      ring
-    obtain ⟨χ, hχs, hχc, hχsupp, hχd⟩ := exists_primitive_of_tsupport_subset hφs hφc hφsupp hφ0
+  -- we extend `q` by zero
+  set Q := (Ioo a b).indicator q with hQdef
+  have hQ : Integrable Q := hq.integrable_indicator measurableSet_Ioo
+  have hQmul {ψ : ℝ → ℝ} (hψ : Continuous ψ) (hψc : HasCompactSupport ψ) :
+      Integrable fun x ↦ Q x * ψ x :=
+    have ⟨_, hC⟩ := hψ.bounded_above_of_compact_support hψc
+    hQ.mul_bdd hψ.aestronglyMeasurable (.of_forall hC)
+  have hψ₀i := hψ₀s.continuous.integrable_of_hasCompactSupport (μ := volume) hψ₀c
+  set k := ∫ y, Q y * ψ₀ y
+  have key (ψ : ℝ → ℝ) (hψ : ContDiff ℝ ∞ ψ) (hψc : HasCompactSupport ψ)
+      (hψsupp : tsupport ψ ⊆ Ioo a b) : ∫ x, ψ x • (Q x - k) = 0 := by
+    have hψi := hψ.continuous.integrable_of_hasCompactSupport (μ := volume) hψc
+    -- `ψ − (∫ ψ) ψ₀` is the derivative of a test function
+    obtain ⟨χ, hχs, hχc, hχsupp, hχd⟩ := exists_primitive_of_tsupport_subset
+      (φ := fun x ↦ ψ x - (∫ y, ψ y) * ψ₀ x) (a := a) (b := b)
+      (hψ.sub (contDiff_const.mul hψ₀s)) (hψc.sub hψ₀c.mul_left)
+      ((closure_mono (Function.support_sub _ _)).trans <| closure_union.trans_subset <|
+        union_subset hψsupp (tsupport_mul_subset_right.trans hψ₀supp))
+      (by rw [integral_sub hψi (hψ₀i.const_mul _), integral_const_mul, hψ₀1, mul_one, sub_self])
     have hχ := h χ hχs hχc hχsupp
-    rw [hχd] at hχ
-    have hqψ := hqmul ψ hψ.continuous hψc
-    have hqψ₀ := hqmul ψ₀ hψ₀s.continuous hψ₀c
-    have hexp : (fun x ↦ q x * φ x) = fun x ↦ q x * ψ x - I * (q x * ψ₀ x) := by
-      funext x; simp only [hφ]; ring
-    rw [hexp, integral_sub hqψ (hqψ₀.const_mul I), integral_const_mul] at hχ
-    -- `ψ` vanishes off `(a,b)`
-    have hψ0 : ∀ x, x ∉ Ioo a b → ψ x = 0 := fun x hx ↦
-      image_eq_zero_of_notMem_tsupport fun h' ↦ hx (hψsupp h')
-    have hI' : ∫ y in Ioo a b, ψ y = I := by
-      rw [hI]; exact setIntegral_eq_integral_of_forall_compl_eq_zero hψ0
-    have hwhole : ∫ x, ψ x • (q x - k) = ∫ x in Ioo a b, ψ x • (q x - k) :=
-      (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
-        rw [hψ0 x hx, zero_smul]).symm
-    rw [hwhole]
-    have hexp2 : (fun x ↦ ψ x • (q x - k)) = fun x ↦ q x * ψ x - k * ψ x := by
-      funext x; simp only [smul_eq_mul]; ring
-    rw [hexp2, integral_sub hqψ (hψint.integrableOn.const_mul k), integral_const_mul, hI']
-    linarith
-  have hloc : LocallyIntegrableOn (fun x ↦ q x - k) (Ioo a b) volume := by
-    refine (hq.sub ?_).locallyIntegrableOn
-    exact integrableOn_const (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_ne_top)
-  have hae := isOpen_Ioo.ae_eq_zero_of_integral_contDiff_smul_eq_zero hloc key
-  rw [ae_restrict_iff' measurableSet_Ioo]
-  filter_upwards [hae] with x hx hxI
-  linarith [hx hxI]
+    rw [hχd, ← integral_indicator measurableSet_Ioo] at hχ
+    simp_rw [indicator_mul_left, ← hQdef, mul_sub, mul_left_comm (Q _)] at hχ
+    rw [integral_sub (hQmul hψ.continuous hψc) ((hQmul hψ₀s.continuous hψ₀c).const_mul _),
+      integral_const_mul] at hχ
+    simp_rw [smul_eq_mul, mul_sub, mul_comm (ψ _) (Q _)]
+    rw [integral_sub (hQmul hψ.continuous hψc) (hψi.mul_const k), integral_mul_const, hχ]
+  refine ⟨k, (ae_restrict_iff' measurableSet_Ioo).2 ?_⟩
+  filter_upwards [isOpen_Ioo.ae_eq_zero_of_integral_contDiff_smul_eq_zero
+    (hQ.locallyIntegrable.sub (locallyIntegrable_const k) |>.locallyIntegrableOn _) key]
+    with x hx hxI
+  simpa [hQdef, hxI, sub_eq_zero] using hx hxI
 
 /-- **du Bois-Reymond lemma**: if `q` is continuous and `∫ q φ' = 0` for every
 `φ ∈ C_c^∞((a,b))`, then `q` is constant on `(a,b)`. -/

@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
+import PDEResLib.Toolkit.MeasureTheory.Lp.BilinearConvergence
 
 /-!
 # The chain rule for weak derivatives
@@ -30,13 +31,12 @@ file proves the chain rule `D(G ∘ u) = DG(u) ∘ Du` for weak differentials
 
 ## Implementation notes
 
-By `PDEResLib.hasWeakFDeriv_of_tendsto_lintegral` (`Sobolev/Basic/WeakDeriv.lean`) it is enough to
+By `PDEResLib.hasWeakFDeriv_of_tendsto_eLpNorm_one` (`Sobolev/Basic/WeakDeriv.lean`) it is enough to
 approximate `G ∘ u` and `DG(u) ∘ Du` in `L¹(K)`, for every compact `K ⊆ Ω`, by functions with weak
-differentials near `K`. The approximations are `G ∘ uₙ`, where the mollifications `uₙ` of `u`
-(`Sobolev/Calculus/Mollification/Basic.lean`) are smooth near `K`, `Duₙ = ρₙ ⋆ Du` there, and
-`uₙ → u`, `Duₙ → Du` in `L¹(K)`. The functions converge by the Lipschitz bound. The differentials
-converge along a subsequence with `uₙ → u` a.e. on `K`, by `‖DG‖ ≤ C` and dominated convergence
-for `(DG(uₙ) - DG(u)) ∘ Du`.
+differentials near `K`. The approximations are `G ∘ uₙ`, where the functions `uₙ` are smooth near
+`K` and `uₙ → u`, `Duₙ → Du` in `L¹(K)` (`PDEResLib.HasWeakFDeriv.exists_seq_contDiffOn_tendsto`).
+The functions converge by the Lipschitz bound. The differentials converge along a subsequence with
+`uₙ → u` a.e. on `K`, by `‖DG‖ ≤ C` and dominated convergence for `(DG(uₙ) - DG(u)) ∘ Du`.
 -/
 
 open MeasureTheory TopologicalSpace Distributions Filter Set
@@ -100,84 +100,44 @@ private theorem locallyIntegrableOn_fderiv_comp [IsFiniteMeasureOnCompacts μ]
 theorem HasWeakFDeriv.comp_contDiff (hu : HasWeakFDeriv μ Ω u Du) (hG : ContDiff ℝ 1 G)
     (hC : ∀ y, ‖fderiv ℝ G y‖ ≤ C) :
     HasWeakFDeriv μ Ω (fun x ↦ G (u x)) (fun x ↦ (fderiv ℝ G (u x)).comp (Du x)) := by
-  have hL := lipschitzWith_of_norm_fderiv_le (hG.differentiable one_ne_zero) hC
+  have hGd := hG.differentiable one_ne_zero
+  have hL := lipschitzWith_of_norm_fderiv_le hGd hC
   have hDG := hG.continuous_fderiv one_ne_zero
   have hu1 := hu.locallyIntegrableOn
   have hu2 := hu.locallyIntegrableOn_deriv
-  refine hasWeakFDeriv_of_tendsto_lintegral (locallyIntegrableOn_comp_of_lipschitzWith hu1 hL)
+  refine hasWeakFDeriv_of_tendsto_eLpNorm_one (locallyIntegrableOn_comp_of_lipschitzWith hu1 hL)
     (locallyIntegrableOn_fderiv_comp hu1.aestronglyMeasurable hu2 hDG hC) fun K hK hKΩ ↦ ?_
-  obtain ⟨V, hVo, hKV, hVΩ, hVc⟩ := exists_open_between_and_isCompact_closure hK Ω.isOpen hKΩ
-  -- the mollifiers, of radii small enough that `V ⊆ Ω_ε`
-  have hmoll := tendsto_bumpOfRadius_one_div_rOut E
-  obtain ⟨N, hN⟩ := eventually_atTop.1 (hmoll.eventually (hVc.eventually_subset_shrinkOpens hVΩ))
-  set ψ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / (((n + N : ℕ) : ℝ) + 1))
-  have hψ : Tendsto (fun n ↦ (ψ n).rOut) atTop (𝓝 0) := hmoll.comp (tendsto_add_atTop_nat N)
-  have hVψ (n : ℕ) : V ⊆ shrinkOpens Ω (ψ n).rOut :=
-    subset_closure.trans (hN _ (Nat.le_add_left N n))
-  set w : ℕ → E → F := fun n ↦ (ψ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u
-  set Dw : ℕ → E → E →L[ℝ] F := fun n ↦ (ψ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] Du
-  have hw (n : ℕ) : ContDiffOn ℝ ∞ (w n) V := (contDiffOn_normed_convolution _ hu1).mono (hVψ n)
-  have hwK (n : ℕ) : AEStronglyMeasurable (w n) (μ.restrict K) :=
-    ((hw n).continuousOn.mono hKV).aestronglyMeasurable hK.measurableSet
-  have huK := (hu1.integrableOn_compact_subset hKΩ hK).aestronglyMeasurable
-  have hDuK := hu2.integrableOn_compact_subset hKΩ hK
-  have hconv_u : Tendsto (fun n ↦ eLpNorm (w n - u) 1 (μ.restrict K)) atTop (𝓝 0) :=
-    tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := ⟨V, hVo⟩) hK hKV hψ le_rfl
-      ENNReal.one_ne_top (memLp_one_iff_integrable.2
-        ((hu1.integrableOn_compact_subset hVΩ hVc).mono_set subset_closure))
-  have hconv_Du : Tendsto (fun n ↦ eLpNorm (Dw n - Du) 1 (μ.restrict K)) atTop (𝓝 0) :=
-    tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := ⟨V, hVo⟩) hK hKV hψ le_rfl
-      ENNReal.one_ne_top (memLp_one_iff_integrable.2
-        ((hu2.integrableOn_compact_subset hVΩ hVc).mono_set subset_closure))
+  obtain ⟨W, w, hKW, hWΩ, hw, hwu, hDw⟩ := hu.exists_seq_contDiffOn_tendsto le_rfl
+    ENNReal.one_ne_top
+    (fun K hK hKΩ ↦ memLp_one_iff_integrable.2 (hu1.integrableOn_compact_subset hKΩ hK))
+    (fun K hK hKΩ ↦ memLp_one_iff_integrable.2 (hu2.integrableOn_compact_subset hKΩ hK)) hK hKΩ
+  have hwm (n : ℕ) : AEStronglyMeasurable (w n) (μ.restrict K) :=
+    ((hw n).continuousOn.mono hKW).aestronglyMeasurable hK.measurableSet
+  have hDwm (n : ℕ) : AEStronglyMeasurable (fderiv ℝ (w n)) (μ.restrict K) :=
+    (((hw n).continuousOn_fderiv_of_isOpen W.isOpen (by simp)).mono hKW).aestronglyMeasurable
+      hK.measurableSet
   -- a subsequence converging a.e. on `K`
   obtain ⟨ns, hns, hae⟩ :=
-    (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hconv_u).exists_seq_tendsto_ae
-  refine ⟨⟨V, hVo⟩, fun i x ↦ G (w (ns i) x), fun i x ↦
-    (fderiv ℝ G (w (ns i) x)).comp (Dw (ns i) x),
-    hKV, .of_forall fun i ↦ ?_, ?_, ?_⟩
+    (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hwu).exists_seq_tendsto_ae
+  refine ⟨W, fun i x ↦ G (w (ns i) x), fun i x ↦ (fderiv ℝ G (w (ns i) x)).comp
+    (fderiv ℝ (w (ns i)) x), hKW, .of_forall fun i ↦ ?_, ?_,
+    (ContinuousLinearMap.compL ℝ E F H).tendsto_eLpNorm_bilin_sub_of_ae_tendsto le_rfl
+      ENNReal.one_ne_top (fun i ↦ hDG.comp_aestronglyMeasurable (hwm _)) (fun i ↦ hDwm _)
+      (memLp_one_iff_integrable.2 (hu2.integrableOn_compact_subset hKΩ hK)) (fun i x ↦ hC _)
+      (hae.mono fun x hx ↦ (hDG.tendsto _).comp hx) (hDw.comp hns.tendsto_atTop)⟩
   · refine (hasWeakFDeriv_of_contDiffOn (hG.comp_contDiffOn ((hw (ns i)).of_le (by simp)))).congr_ae
-      .rfl (ae_restrict_of_forall_mem hVo.measurableSet fun x hx ↦ ?_)
-    rw [fderiv_comp x (hG.differentiable one_ne_zero _)
-      (((hw _).differentiableOn (by simp)).differentiableAt (hVo.mem_nhds hx)),
-      hu.fderiv_normed_convolution _ (hVψ _ hx)]
-  · have hlim := ENNReal.Tendsto.const_mul (hconv_u.comp hns.tendsto_atTop)
-      (.inr (ENNReal.coe_ne_top (r := C.toNNReal)))
+      .rfl (ae_restrict_of_forall_mem W.isOpen.measurableSet fun x hx ↦ ?_)
+    exact fderiv_comp x (hGd _)
+      (((hw _).differentiableOn (by simp)).differentiableAt (W.isOpen.mem_nhds hx))
+  · have hlim := ENNReal.Tendsto.const_mul (hwu.comp hns.tendsto_atTop)
+      (.inr (ENNReal.ofReal_ne_top (r := C.toNNReal)))
     rw [mul_zero] at hlim
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
-      fun i ↦ le_trans ?_ (mul_le_mul_right lintegral_eNorm_le_eLpNorm_one _)
-    rw [← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
-    refine lintegral_mono fun x ↦ ?_
-    rw [← eDist_eq_eNorm_sub, Pi.sub_apply, ← eDist_eq_eNorm_sub]
-    exact hL _ _
-  -- `DG(w) ∘ Dw - DG(u) ∘ Du = DG(w) ∘ (Dw - Du) + (DG(w) - DG(u)) ∘ Du`
-  · have hYm {h : E → F} (hh : AEStronglyMeasurable h (μ.restrict K)) :
-        AEStronglyMeasurable (fun x ↦ (fderiv ℝ G (h x)).comp (Du x)) (μ.restrict K) :=
-      (ContinuousLinearMap.compL ℝ E F H).aestronglyMeasurable_comp₂
-        (hDG.comp_aestronglyMeasurable hh) hDuK.aestronglyMeasurable
-    have hY : Tendsto (fun i ↦ ∫⁻ x in K, ‖(fderiv ℝ G (w (ns i) x)).comp (Du x) -
-        (fderiv ℝ G (u x)).comp (Du x)‖ₑ ∂μ) atTop (𝓝 0) := by
-      simp only [← ofReal_norm]
-      refine tendsto_lintegral_norm_of_dominated_convergence (bound := fun x ↦ C * ‖Du x‖)
-        (fun i ↦ hYm (hwK _))
-        (hDuK.norm.const_mul C).2 (fun i ↦ .of_forall fun x ↦ ?_) ?_
-      · exact (ContinuousLinearMap.opNorm_comp_le _ _).trans (by gcongr; exact hC _)
-      · filter_upwards [hae] with x hx
-        exact (((hDG.clm_comp continuous_const).tendsto (u x)).comp hx)
-    have hlim := (ENNReal.Tendsto.const_mul (hconv_Du.comp hns.tendsto_atTop)
-      (.inr (ENNReal.ofReal_ne_top (r := C)))).add hY
-    rw [mul_zero, add_zero] at hlim
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
-      fun i ↦ le_trans ?_ (add_le_add (mul_le_mul_right lintegral_eNorm_le_eLpNorm_one _) le_rfl)
-    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine (lintegral_mono fun x ↦ ?_).trans_eq
-      (lintegral_add_right' _ ((hYm (hwK _)).sub (hYm huK)).eNorm)
-    dsimp only
-    rw [← sub_add_sub_cancel _ ((fderiv ℝ G (w (ns i) x)).comp (Du x)),
-      ← ContinuousLinearMap.comp_sub]
-    refine (eNorm_add_le (E := E →L[ℝ] H) _ _).trans (add_le_add_left ?_ _)
-    rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul ((norm_nonneg _).trans (hC 0))]
-    exact ENNReal.ofReal_le_ofReal ((ContinuousLinearMap.opNorm_comp_le _ _).trans
-      (mul_le_mul_of_nonneg_right (hC _) (norm_nonneg _)))
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
+      fun i ↦ eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+        ((hL.continuous.comp_aestronglyMeasurable (hwm _)).sub
+          (hL.continuous.comp_aestronglyMeasurable
+            (hu1.integrableOn_compact_subset hKΩ hK).aestronglyMeasurable))
+        (.of_forall fun x ↦ hL.norm_sub_le _ _) 1
 
 /-- **Chain rule for real-valued functions**: if `Du` is a weak differential of `u : E → ℝ` on
 `Ω` and `G : ℝ → ℝ` is `C¹` with `|G'| ≤ C`, then `x ↦ G'(u x) • Du x` is a weak differential of

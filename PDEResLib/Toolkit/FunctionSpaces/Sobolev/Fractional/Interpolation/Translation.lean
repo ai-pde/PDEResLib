@@ -4,7 +4,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkpDeriv
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.TranslationEstimate
 
 /-!
-# Interpolation through translations on the whole space
+# Interpolation through translations
 
 Let `E` be a finite-dimensional real normed space with an additive Haar measure `μ`, `n = dim E`.
 By the translation form of the Gagliardo seminorm
@@ -14,6 +14,11 @@ differences `‖g(· + h) - g‖_{Lᵖ}` give bounds on the seminorm.
 
 ## Main results
 
+* **Measurable sets** `PDEResLib.fracDiffENorm_rpow_le_of_translation_restrict`,
+  `PDEResLib.eLpNorm_sub_comp_add_restrict_le`,
+  `PDEResLib.fracDiffENorm_le_of_translation_restrict`: the estimates below on a measurable
+  set `Ω`, with the differences taken over `Ω ∩ (Ω - h)`. The
+  whole-space statements are the case `Ω = univ`.
 * `PDEResLib.fracDiffENorm_rpow_le_of_translation`: `‖g(· + h) - g‖_{Lᵖ} ≤ φ(h)` for all `h`
   gives `[g]_{W^{s,p}(E)}ᵖ ≤ ∫ φ(h)ᵖ / ‖h‖^{n+sp} dμ(h)`.
 * **Translation interpolation** `PDEResLib.fracDiffENorm_le_of_translation`: if
@@ -33,7 +38,7 @@ The translation estimate `‖f(· + h) - f‖_{Lᵖ} ≤ ‖h‖ ‖Df‖_{Lᵖ}
 -/
 
 open MeasureTheory Filter Set Metric TopologicalSpace
-open scoped ENNReal
+open scoped ENNReal NNReal
 
 noncomputable section
 
@@ -46,6 +51,102 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-! ### Translation differences -/
+
+omit [μ.IsAddHaarMeasure] in
+/-- **Seminorm from translation differences on a set**: if
+`‖g(· + h) - g‖_{Lᵖ(Ω ∩ (Ω - h))} ≤ φ(h)` for every `h`, then
+`[g]_{W^{s,p}(Ω)}ᵖ ≤ ∫ φ(h)ᵖ / ‖h‖^{n+sp} dμ(h)` (`Ω` measurable, `0 < p < ∞`). -/
+theorem fracDiffENorm_rpow_le_of_translation_restrict [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    {Ω : Set E} (hΩ : MeasurableSet Ω)
+    (hp0 : p ≠ 0) (hp : p ≠ ⊤) {g : E → G} (hg : AEStronglyMeasurable g (μ.restrict Ω))
+    {φ : E → ℝ≥0∞}
+    (hφ : ∀ h, eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) ≤ φ h) :
+    fracDiffENorm μ Ω p s g ^ p.toReal ≤ ∫⁻ h, φ h ^ p.toReal / ‖h‖ₑ ^ (n + s * p.toReal) ∂μ := by
+  rw [fracDiffENorm_rpow_eq_lintegral_translation_restrict hΩ hp0 hp hg]
+  refine lintegral_mono fun h ↦ ?_
+  have hm : AEStronglyMeasurable (fun x ↦ g (x + h) - g x)
+      (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) :=
+    (AEStronglyMeasurable.comp_add_right_restrict hΩ hg
+      fun x (hx : x ∈ Ω ∩ (· + h) ⁻¹' Ω) ↦ hx.2).sub
+      (hg.mono_measure (Measure.restrict_mono inter_subset_left le_rfl))
+  rw [← eLpNorm_rpow_toReal_eq_lintegral hp0 hp hm]
+  gcongr
+  exact hφ h
+
+omit [NormedSpace ℝ G] in
+/-- `‖g(· + h) - g‖_{Lᵖ(Ω ∩ (Ω - h))} ≤ 2 ‖g‖_{Lᵖ(Ω)}` (`1 ≤ p`). -/
+theorem eLpNorm_sub_comp_add_restrict_le (hp1 : 1 ≤ p) {Ω : Set E} {g : E → G}
+    (hg : AEStronglyMeasurable g (μ.restrict Ω)) (h : E) :
+    eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) ≤
+      2 * eLpNorm g p (μ.restrict Ω) := by
+  have hS : ∀ x ∈ Ω ∩ (· + h) ⁻¹' Ω, x + h ∈ Ω := fun x hx ↦ hx.2
+  have h₁ : AEStronglyMeasurable (fun x ↦ g (x + h)) (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) :=
+    ⟨fun x ↦ hg.mk g (x + h), hg.stronglyMeasurable_mk.comp_measurable (measurable_add_const h),
+      ae_eq_comp_add_right_restrict hg.ae_eq_mk hS⟩
+  have h₂ : AEStronglyMeasurable g (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) :=
+    hg.mono_measure (Measure.restrict_mono inter_subset_left le_rfl)
+  calc eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω))
+      ≤ eLpNorm (fun x ↦ g (x + h)) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) +
+          eLpNorm g p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) := eLpNorm_sub_le hp1
+    _ ≤ eLpNorm g p (μ.restrict Ω) + eLpNorm g p (μ.restrict Ω) :=
+        add_le_add (eLpNorm_comp_add_right_restrict_le g hS p)
+          (eLpNorm_mono_measure _ (Measure.restrict_mono inter_subset_left le_rfl))
+    _ = _ := (two_mul _).symm
+
+/-- **Interpolation through translations on a set**: let `Ω` be measurable, `1 ≤ p < ∞`,
+`0 < s < 1`, `g` a.e. strongly measurable on `Ω`, and
+`‖g(· + h) - g‖_{Lᵖ(Ω ∩ (Ω - h))} ≤ A ‖h‖` for every `h`. Then
+`[g]_{W^{s,p}(Ω)} ≤ (n / (p s (1-s)) · μ(B(0,1)))^{1/p} (2 ‖g‖_{Lᵖ(Ω)})^{1-s} A^s`. For
+`Ω = univ` this is `PDEResLib.fracDiffENorm_le_of_translation`. -/
+theorem fracDiffENorm_le_of_translation_restrict {Ω : Set E} (hΩ : MeasurableSet Ω)
+    (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 0 < s) (hs1 : s < 1) {g : E → G}
+    (hg : AEStronglyMeasurable g (μ.restrict Ω)) {A : ℝ≥0∞}
+    (hA : ∀ h, eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) ≤
+      A * ‖h‖ₑ) :
+    fracDiffENorm μ Ω p s g ≤
+      (ENNReal.ofReal (n / (p.toReal * s * (1 - s))) * μ (ball 0 1)) ^ p.toReal⁻¹ *
+        (2 * eLpNorm g p (μ.restrict Ω)) ^ (1 - s) * A ^ s := by
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
+  have hq0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
+  have h1s : 0 < 1 - s := sub_pos.2 hs1
+  rcases subsingleton_or_nontrivial E with hE | hE
+  · rw [fracDiffENorm_of_subsingleton]
+    exact zero_le
+  have hn : (0 : ℝ) < n := Nat.cast_pos.2 Module.finrank_pos
+  set N := 2 * eLpNorm g p (μ.restrict Ω) with hN
+  set C := (ENNReal.ofReal (n / (p.toReal * s * (1 - s))) * μ (ball 0 1)) ^ p.toReal⁻¹ with hC
+  have hC0 : C ≠ 0 := by
+    simp [hC, hq0.not_gt, (measure_ball_pos μ (0 : E) one_pos).ne',
+      show 0 < n / (p.toReal * s * (1 - s)) by positivity]
+  have hmin := fun h ↦ le_min (hA h) (eLpNorm_sub_comp_add_restrict_le hp1 hg h)
+  have hkey : ∀ a b : ℝ≥0∞, a ≠ ⊤ → b ≠ ⊤ → (∀ h : E, min (A * ‖h‖ₑ) N ≤ min (a * ‖h‖ₑ) b) →
+      fracDiffENorm μ Ω p s g ≤ C * b ^ (1 - s) * a ^ s := fun a b ha hb hab ↦ by
+    lift a to ℝ≥0 using ha
+    lift b to ℝ≥0 using hb
+    rw [← ENNReal.rpow_le_rpow_iff hq0]
+    refine (fracDiffENorm_rpow_le_of_translation_restrict (s := s) hΩ hp0 hp hg
+      fun h ↦ (hmin h).trans (hab h)).trans_eq ?_
+    have h₁ := eLpNorm_fracLipKernel μ hp0 hp hs0 hs1 a.coe_nonneg b.coe_nonneg
+    have h₂ := eLpNorm_rpow_toReal_eq_lintegral hp0 hp
+      (measurable_fracLipKernel (E := E) p s a b).aestronglyMeasurable (ν := μ)
+    simp only [enorm_fracLipKernel_rpow hp0 hp a.coe_nonneg b.coe_nonneg, ENNReal.ofReal_min,
+      ENNReal.ofReal_mul a.coe_nonneg, ofReal_norm, ENNReal.ofReal_coe_nnreal] at h₂
+    rw [← h₂, h₁, ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_rpow_of_nonneg a.coe_nonneg hs0.le,
+      ← ENNReal.ofReal_rpow_of_nonneg b.coe_nonneg h1s.le]
+    simp only [ENNReal.ofReal_coe_nnreal, ← hC]
+    congr 1
+    ring
+  rcases eq_or_ne A ⊤ with rfl | hAt
+  · rcases eq_or_ne N 0 with hN0 | hN0
+    · exact (hkey 0 0 (by simp) (by simp) fun h ↦ by simp [hN0]).trans (by simp [hs0])
+    · simp [ENNReal.top_rpow_of_pos hs0, ENNReal.mul_top, hC0, hN0, h1s.not_gt]
+  rcases eq_or_ne N ⊤ with hNt | hNt
+  · rcases eq_or_ne A 0 with rfl | hA0
+    · exact (hkey 0 0 (by simp) (by simp) fun h ↦ by simp).trans (by simp [hs0])
+    · simp [hNt, ENNReal.top_rpow_of_pos h1s, ENNReal.mul_top, hC0, ENNReal.top_mul, hA0,
+        hs0.not_gt]
+  exact hkey A N hAt hNt fun h ↦ le_rfl
 
 omit [μ.IsAddHaarMeasure] in
 /-- **Seminorm from translation differences**: if `‖g(· + h) - g‖_{Lᵖ} ≤ φ(h)` for every `h`,
@@ -65,11 +166,9 @@ theorem fracDiffENorm_eq_zero_of_translation [SigmaFinite μ] [μ.IsAddLeftInvar
     (hp0 : p ≠ 0) (hp : p ≠ ⊤)
     (hg : AEStronglyMeasurable g μ) (h0 : ∀ h, eLpNorm (fun x ↦ g (x + h) - g x) p μ = 0) :
     fracDiffENorm μ univ p s g = 0 := by
-  have hq0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  have h := fracDiffENorm_rpow_le_of_translation (s := s) hp0 hp hg (φ := 0) fun h ↦ (h0 h).le
-  simp only [Pi.zero_apply, ENNReal.zero_rpow_of_pos hq0, ENNReal.zero_div, lintegral_zero,
-    nonpos_iff_eq_zero] at h
-  exact (ENNReal.rpow_eq_zero_iff_of_pos hq0).1 h
+  have h := fracDiffENorm_rpow_eq_lintegral_translation (s := s) hp0 hp hg
+  have hq0 := ENNReal.toReal_pos hp0 hp
+  simpa [h0, hq0, hq0.not_gt] using h
 
 /-- **Interpolation through translations**: if `‖g(· + h) - g‖_{Lᵖ} ≤ A ‖h‖` for every `h`, then
 for `0 < s < 1` and `1 ≤ p < ∞`,
@@ -81,62 +180,8 @@ theorem fracDiffENorm_le_of_translation (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 
     fracDiffENorm μ univ p s g ≤
       (ENNReal.ofReal (n / (p.toReal * s * (1 - s))) * μ (ball 0 1)) ^ p.toReal⁻¹ *
         (2 * eLpNorm g p μ) ^ (1 - s) * A ^ s := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
-  have hq0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  have h1s : 0 < 1 - s := sub_pos.2 hs1
-  rcases subsingleton_or_nontrivial E with hE | hE
-  · rw [fracDiffENorm_of_subsingleton]
-    exact zero_le
-  set N := eLpNorm g p μ
-  set C := (ENNReal.ofReal (n / (p.toReal * s * (1 - s))) * μ (ball 0 1)) ^ p.toReal⁻¹
-  -- degenerate cases
-  rcases eq_or_ne A 0 with rfl | hA0
-  · rw [fracDiffENorm_eq_zero_of_translation hp0 hp hg fun h ↦
-      le_antisymm ((hA h).trans (by rw [zero_mul])) zero_le]
-    exact zero_le
-  rcases eq_or_ne N 0 with hN0 | hN0
-  · have hN0' : eLpNorm g p μ = 0 := hN0
-    rw [fracDiffENorm_eq_zero_of_translation hp0 hp hg fun h ↦
-      le_antisymm ((eLpNorm_comp_add_sub_le hp1 hg h).trans (by rw [hN0', mul_zero])) zero_le]
-    exact zero_le
-  have hC0 : C ≠ 0 := by
-    have hn : (0 : ℝ) < n := Nat.cast_pos.2 Module.finrank_pos
-    refine (ENNReal.rpow_pos (ENNReal.mul_pos (ENNReal.ofReal_pos.2 (by positivity)).ne'
-      (measure_ball_pos μ 0 one_pos).ne') (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-      measure_ball_lt_top.ne)).ne'
-  have h2N0 : 2 * N ≠ 0 := mul_ne_zero two_ne_zero hN0
-  rcases eq_or_ne A ⊤ with rfl | hAt
-  · rw [ENNReal.top_rpow_of_pos hs0, ENNReal.mul_top (mul_ne_zero hC0
-      (ENNReal.rpow_pos_of_nonneg (pos_iff_ne_zero.2 h2N0) h1s.le).ne')]
-    exact le_top
-  rcases eq_or_ne N ⊤ with hNt | hNt
-  · rw [hNt, ENNReal.mul_top two_ne_zero, ENNReal.top_rpow_of_pos h1s, ENNReal.mul_top hC0,
-      ENNReal.top_mul (ENNReal.rpow_pos_of_nonneg (pos_iff_ne_zero.2 hA0) hs0.le).ne']
-    exact le_top
-  -- main case: `0 < A < ∞`, `0 < ‖g‖_{Lᵖ} < ∞`
-  have h2Nt : 2 * N ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofNat_ne_top hNt
-  set a := A.toReal
-  set b := (2 * N).toReal
-  have ha : 0 < a := ENNReal.toReal_pos hA0 hAt
-  have hb : 0 < b := ENNReal.toReal_pos h2N0 h2Nt
-  have h1 : fracDiffENorm μ univ p s g ^ p.toReal ≤
-      eLpNorm (fracLipKernel p s a b) p μ ^ p.toReal := by
-    refine (fracDiffENorm_rpow_le_of_translation hp0 hp hg
-      (φ := fun h ↦ ENNReal.ofReal (min (a * ‖h‖) b)) fun h ↦ ?_).trans_eq ?_
-    · rw [ENNReal.ofReal_min, ENNReal.ofReal_mul ha.le, ofReal_norm, ENNReal.ofReal_toReal hAt,
-        ENNReal.ofReal_toReal h2Nt]
-      exact le_min (hA h) (eLpNorm_comp_add_sub_le hp1 hg h)
-    · rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp
-        (measurable_fracLipKernel _ _ _ _).aestronglyMeasurable, ← ENNReal.rpow_mul,
-        one_div_mul_cancel hq0.ne', ENNReal.rpow_one]
-      simp only [enorm_fracLipKernel_rpow hp0 hp ha.le hb.le]
-  have h2 := (ENNReal.rpow_le_rpow_iff hq0).1 h1
-  rw [eLpNorm_fracLipKernel μ hp0 hp hs0 hs1 ha.le hb.le] at h2
-  refine h2.trans_eq ?_
-  rw [ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_rpow_of_nonneg ha.le hs0.le,
-    ← ENNReal.ofReal_rpow_of_nonneg hb.le h1s.le, ENNReal.ofReal_toReal hAt,
-    ENNReal.ofReal_toReal h2Nt]
-  ring
+  simpa using fracDiffENorm_le_of_translation_restrict .univ hp1 hp hs0 hs1
+    (by rwa [Measure.restrict_univ]) (by simpa using hA)
 
 /-! ### `W^{1,p}(E) ⊆ W^{s,p}(E)` -/
 

@@ -1,4 +1,6 @@
+import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Lipschitz
 import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Rellich
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.RellichLq
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.CkDomain
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Basic
 
@@ -102,46 +104,20 @@ theorem HasConeCondition.exists_eLpNorm_sobolevConjugate_le_variation (F : Type*
       eLpNorm u (sobolevConjugate (finrank ℝ E) 1) (μ.restrict Ω) ≤
         C * (eLpNorm u 1 (μ.restrict Ω) + variation μ Ω u) := by
   obtain ⟨C, hC, hmain⟩ := hΩ.exists_eLpNorm_sobolevConjugate_one_le μ hn
-  have hreal : ∀ v : E → ℝ, MemBV μ Ω v →
-      eLpNorm v (sobolevConjugate (finrank ℝ E) 1) (μ.restrict Ω) ≤
-        C * (eLpNorm v 1 (μ.restrict Ω) + variation μ Ω v) := fun v hv ↦ by
-    rw [mul_add]
-    refine hv.eLpNorm_le_of_forall_memWkp hC.ne hC.ne fun g hg ↦ ?_
-    rw [← mul_add]
-    refine (hmain g hg).trans ?_
-    gcongr
-    rw [eLpNorm_weakFDeriv]
-    exact hg.eLpNorm_weakIteratedFDeriv_one_le_variation
-  have hq1 : (1 : ℝ≥0∞) ≤ sobolevConjugate (finrank ℝ E) 1 := by
-    exact_mod_cast (lt_sobolevConjugate (n := finrank ℝ E) one_pos (by exact_mod_cast hn)).le
-  set b := stdOrthonormalBasis ℝ F
-  refine ⟨finrank ℝ F * C, ENNReal.mul_lt_top (ENNReal.natCast_lt_top _) hC, fun u hu ↦ ?_⟩
-  have hbi : ∀ i, ‖innerSL ℝ (b i)‖ₑ = 1 := fun i ↦ by
-    rw [← ofReal_norm, innerSL_apply_norm, b.norm_eq_one, ENNReal.ofReal_one]
-  have hj : ∀ i, eLpNorm (fun x ↦ ⟪b i, u x⟫ • b i) (sobolevConjugate (finrank ℝ E) 1)
-      (μ.restrict Ω) ≤ C * (eLpNorm u 1 (μ.restrict Ω) + variation μ Ω u) := fun i ↦ by
-    have hv : MemBV μ Ω fun x ↦ ⟪b i, u x⟫ := hu.clm_comp (innerSL ℝ (b i))
-    have hm := hv.memLp.aestronglyMeasurable
-    calc eLpNorm (fun x ↦ ⟪b i, u x⟫ • b i) _ (μ.restrict Ω)
-        = eLpNorm (fun x ↦ ⟪b i, u x⟫) _ (μ.restrict Ω) :=
-          eLpNorm_congr_norm_ae (hm.smul_const _) hm
-            (.of_forall fun x ↦ by simp [norm_smul])
-      _ ≤ C * (eLpNorm (fun x ↦ ⟪b i, u x⟫) 1 (μ.restrict Ω) +
-            variation μ Ω fun x ↦ ⟪b i, u x⟫) := hreal _ hv
-      _ ≤ _ := by
-          gcongr
-          · refine eLpNorm_mono hm fun x ↦ ?_
-            simpa using norm_inner_le_norm (𝕜 := ℝ) (b i) (u x)
-          · simpa [hbi] using variation_clm_comp_le (μ := μ) (Ω := Ω) (innerSL ℝ (b i)) u
-  have e : u = ∑ i, fun x ↦ ⟪b i, u x⟫ • b i := funext fun x ↦ by
-    rw [Finset.sum_apply]
-    exact (b.sum_repr' (u x)).symm
-  calc eLpNorm u _ (μ.restrict Ω)
-      = eLpNorm (∑ i, fun x ↦ ⟪b i, u x⟫ • b i) _ (μ.restrict Ω) := by rw [← e]
-    _ ≤ ∑ i, eLpNorm (fun x ↦ ⟪b i, u x⟫ • b i) _ (μ.restrict Ω) := eLpNorm_sum_le hq1
-    _ ≤ ∑ _i : Fin (finrank ℝ F), C * (eLpNorm u 1 (μ.restrict Ω) + variation μ Ω u) :=
-        Finset.sum_le_sum fun i _ ↦ hj i
-    _ = _ := by simp [mul_assoc]
+  refine ⟨C, hC, fun u hu ↦ ?_⟩
+  have hv := hu.norm
+  have h := hv.eLpNorm_le_of_forall_memWkp (q := sobolevConjugate (finrank ℝ E) 1) hC.ne hC.ne
+    fun g hg ↦ by
+      rw [← mul_add]
+      refine (hmain g hg).trans ?_
+      gcongr
+      rw [eLpNorm_weakFDeriv]
+      exact hg.eLpNorm_weakIteratedFDeriv_one_le_variation
+  have hm := hu.memLp.aestronglyMeasurable
+  rw [eLpNorm_norm _ hm, eLpNorm_norm _ hm, ← mul_add] at h
+  refine h.trans ?_
+  gcongr
+  exact variation_norm_le hu.locallyIntegrableOn
 
 /-- `BV(Ω; F) ⊆ L^{n/(n-1)}(Ω; F)` on an open set with the cone condition, `n = dim E ≥ 2`. -/
 theorem MemBV.memLp_sobolevConjugate_of_hasConeCondition (hΩ : HasConeCondition (Ω : Set E))
@@ -181,29 +157,17 @@ theorem MemBV.exists_subseq_tendsto_eLpNorm_of_hasLipschitzBoundary
   obtain ⟨C, hC, hmain⟩ :=
     (hL.hasConeCondition hΩb).exists_eLpNorm_sobolevConjugate_le_variation (μ := μ) F hn
   set Q := sobolevConjugate (finrank ℝ E) 1
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast one_pos.trans_le hq1
-  have hQ1 : (1 : ℝ) < Q := by exact_mod_cast hq1.trans_lt hq
-  have hQ0 : (0 : ℝ) < Q := one_pos.trans hQ1
-  have hQi : (Q : ℝ)⁻¹ < 1 := inv_lt_one_of_one_lt₀ hQ1
-  have hqQ : (Q : ℝ)⁻¹ < (q : ℝ)⁻¹ := (inv_lt_inv₀ hQ0 hq0).2 (by exact_mod_cast hq)
-  have hqi : (q : ℝ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by exact_mod_cast hq1)
-  have hQne : Q ≠ 0 := by exact_mod_cast hQ0.ne'
+  have hQne : (Q : ℝ≥0∞) ≠ 0 := by exact_mod_cast (one_pos.trans_le (hq1.trans hq.le)).ne'
   obtain ⟨a, -, ha1, ha0', hr⟩ := Inequalities.exists_inv_eq_ofReal_mul_inv_add one_ne_zero
     (by exact_mod_cast hq1 : (1 : ℝ≥0∞) ≤ q) (by exact_mod_cast hq.le : (q : ℝ≥0∞) ≤ Q)
   have ha0 := ha0' (by exact_mod_cast hq)
   -- a bound in the critical norm
   set B : ℝ≥0∞ :=
     C * ((ENNReal.ofReal M + ENNReal.ofReal M) + (ENNReal.ofReal M + ENNReal.ofReal M))
-  have hu1 : eLpNorm u 1 (μ.restrict Ω) ≤ ENNReal.ofReal M := by
-    have h1 : Tendsto (fun n ↦ eLpNorm (w (φ n) - u) 1 (μ.restrict Ω) + ENNReal.ofReal M) atTop
-        (𝓝 (0 + ENNReal.ofReal M)) := hlim.add tendsto_const_nhds
-    rw [zero_add] at h1
-    refine ge_of_tendsto' h1 fun n ↦ ?_
-    calc eLpNorm u 1 (μ.restrict Ω) = eLpNorm (w (φ n) - (w (φ n) - u)) 1 (μ.restrict Ω) := by
-          rw [sub_sub_cancel]
-      _ ≤ eLpNorm (w (φ n)) 1 (μ.restrict Ω) + eLpNorm (w (φ n) - u) 1 (μ.restrict Ω) :=
-          eLpNorm_sub_le le_rfl
-      _ ≤ _ := by rw [add_comm]; gcongr; exact hw1 _
+  have hu1 : eLpNorm u 1 (μ.restrict Ω) ≤ ENNReal.ofReal M :=
+    eLpNorm_le_of_tendsto_eLpNorm_sub .rfl one_ne_zero
+      (fun n ↦ (hw (φ n)).memLp.aestronglyMeasurable) hu.memLp.aestronglyMeasurable hlim
+      tendsto_const_nhds fun n ↦ hw1 _
   have hB : ∀ n, eLpNorm (w (φ n) - u) Q (μ.restrict Ω) ≤ B := fun n ↦ by
     refine (hmain _ ((hw (φ n)).sub hu)).trans ?_
     refine mul_le_mul_right (add_le_add ?_ ?_) C
@@ -211,18 +175,7 @@ theorem MemBV.exists_subseq_tendsto_eLpNorm_of_hasLipschitzBoundary
     · exact (variation_sub_le (hw (φ n)).locallyIntegrableOn hu.locallyIntegrableOn).trans
         (add_le_add (hwV _) huM)
   have hBt : B ≠ ⊤ := ENNReal.mul_ne_top hC.ne (by simp)
-  have hz : Tendsto (fun n ↦ eLpNorm (w (φ n) - u) 1 (μ.restrict Ω) ^ a * B ^ (1 - a)) atTop
-      (𝓝 0) := by
-    have h1 := (ENNReal.continuous_rpow_const (y := a)).tendsto 0 |>.comp hlim
-    rw [ENNReal.zero_rpow_of_pos ha0] at h1
-    simpa using ENNReal.Tendsto.mul_const h1
-      (.inr (ENNReal.rpow_ne_top_of_nonneg (sub_nonneg.2 ha1) hBt))
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hz (fun _ ↦ zero_le)
-    fun n ↦ ?_
-  refine (Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow
-    ((hw (φ n)).sub hu).memLp.aestronglyMeasurable one_ne_zero (ENNReal.coe_ne_zero.2 hQne)
-    ha0.le ha1 hr).trans ?_
-  gcongr
-  exact hB n
+  exact tendsto_eLpNorm_zero_of_interpolate
+    (fun n ↦ ((hw (φ n)).sub hu).memLp.aestronglyMeasurable) one_ne_zero hQne ha0 ha1 hr hBt hB hlim
 
 end PDEResLib

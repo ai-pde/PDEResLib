@@ -43,10 +43,11 @@ finite-dimensional real normed space with its Borel σ-algebra, `Ω : Opens E`, 
 * `PDEResLib.hasWeakFDeriv_const`: constants have weak differential `0` (Haar measure).
 * `PDEResLib.locallyIntegrableOn_of_norm_le_add`: a domination `‖g‖ ≤ a + b ‖f‖` preserves local
   integrability on `Ω`.
-* `PDEResLib.tendsto_integral_smul_of_tendsto_lintegral` (pairings with a bounded function
-  vanishing off `K` pass to `L¹(K)` limits) and the closure criterion
-  `PDEResLib.hasWeakFDeriv_of_tendsto_lintegral`: `Df` is a weak differential of `f` on `Ω` as soon
-  as, near every compact `K ⊆ Ω`, `f` and `Df` are `L¹(K)` limits of functions with weak
+* `PDEResLib.tendsto_integral_smul_of_tendsto_lintegral` (pairings with a bounded function vanishing
+  off `K` pass to `L¹(K)` limits) and the closure criterion
+  `PDEResLib.hasWeakFDeriv_of_tendsto_lintegral`, in terms of `L¹` norms
+  `PDEResLib.hasWeakFDeriv_of_tendsto_eLpNorm_one`: `Df` is a weak differential of `f` on `Ω` as
+  soon as, near every compact `K ⊆ Ω`, `f` and `Df` are `L¹(K)` limits of functions with weak
   differentials.
 
 ## Implementation notes
@@ -626,8 +627,7 @@ theorem HasWeakLineDeriv.contDiffOn_smul (hψ : ContDiffOn ℝ ∞ ψ Ω)
       fun x ↦ fderiv ℝ χ x v • f x - ρ x • f x := by
     ext x
     rw [fderiv_testFunctionMul_apply, testFunctionMul_apply, ← sub_smul, smul_smul]
-    congr 1
-    ring
+    simp
   have e2 : (fun x ↦ φ x • (ψ x • g x + fderiv ℝ ψ x v • f x)) =
       fun x ↦ χ x • g x + ρ x • f x := by
     ext x
@@ -775,6 +775,22 @@ theorem hasWeakFDeriv_of_tendsto_lintegral [OpensMeasurableSpace E] {Ω : Opens 
   refine tendsto_nhds_unique hL1 (hL2.neg.congr' ?_)
   filter_upwards [hg] with n hn
   exact ((hn.hasWeakLineDeriv v).integral_fderiv_smul_eq ψW).symm
+
+/-- The closure criterion `hasWeakFDeriv_of_tendsto_lintegral` in terms of `L¹` norms. -/
+theorem hasWeakFDeriv_of_tendsto_eLpNorm_one [OpensMeasurableSpace E] {Ω : Opens E} {f : E → G}
+    {Df : E → E →L[ℝ] G}
+    (hf : LocallyIntegrableOn f Ω μ) (hDf : LocallyIntegrableOn Df Ω μ)
+    (happrox : ∀ K : Set E, IsCompact K → K ⊆ Ω → ∃ (W : Opens E) (g : ℕ → E → G)
+      (Dg : ℕ → E → E →L[ℝ] G), K ⊆ W ∧ (∀ᶠ n in atTop, HasWeakFDeriv μ W (g n) (Dg n)) ∧
+        Tendsto (fun n ↦ eLpNorm (fun x ↦ g n x - f x) 1 (μ.restrict K)) atTop (𝓝 0) ∧
+        Tendsto (fun n ↦ eLpNorm (fun x ↦ Dg n x - Df x) 1 (μ.restrict K)) atTop (𝓝 0)) :
+    HasWeakFDeriv μ Ω f Df := by
+  refine hasWeakFDeriv_of_tendsto_lintegral hf hDf fun K hK hKΩ ↦ ?_
+  obtain ⟨W, g, Dg, h1, h2, h3, h4⟩ := happrox K hK hKΩ
+  exact ⟨W, g, Dg, h1, h2, tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h3
+    (fun _ ↦ zero_le) fun _ ↦ lintegral_eNorm_le_eLpNorm_one,
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h4 (fun _ ↦ zero_le)
+      fun _ ↦ lintegral_eNorm_le_eLpNorm_one⟩
 
 end Closure
 

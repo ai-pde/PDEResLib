@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Translation
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Constancy
+import Mathlib.Order.SuccPred.IntervalSucc
 import Mathlib.Topology.EMetricSpace.BoundedVariation
 
 /-!
@@ -82,16 +83,8 @@ theorem lintegral_ofReal_monotone_add_sub_le {W : ℝ → ℝ} (hW : Monotone W)
     rw [intervalIntegral.integral_symm (-(n : ℝ)) (-n + t),
       intervalIntegral.integral_symm (n : ℝ) (n + t)]
     linarith
-  have hU : ⋃ n : ℕ, Ioc (-(n : ℝ)) n = univ := by
-    refine eq_univ_of_forall fun x ↦ ?_
-    obtain ⟨n, hn⟩ := exists_nat_gt |x|
-    rw [abs_lt] at hn
-    exact mem_iUnion.2 ⟨n, hn.1, hn.2.le⟩
-  rw [← setLIntegral_univ, ← hU, setLIntegral_iUnion_of_directed]
-  · exact iSup_le hn
-  · refine directed_of_isDirected_le fun m n hmn ↦ Ioc_subset_Ioc ?_ ?_
-    · exact neg_le_neg (Nat.cast_le.2 hmn)
-    · exact Nat.cast_le.2 hmn
+  exact le_of_tendsto' ((aecover_Ioc (tendsto_neg_atTop_atBot.comp tendsto_natCast_atTop_atTop)
+    tendsto_natCast_atTop_atTop).lintegral_tendsto_of_countably_generated hmeas.aemeasurable) hn
 
 /-- **The total variation is at most the pointwise variation**, on an open subset of `ℝ`. -/
 theorem variation_le_eVariationOn (hv : LocallyIntegrableOn v Ω volume) :
@@ -112,12 +105,8 @@ theorem variation_le_eVariationOn (hv : LocallyIntegrableOn v Ω volume) :
     set A := {x | x ∈ Ω ∧ x + t ∈ Ω}
     have hA : MeasurableSet A :=
       Ω.isOpen.measurableSet.inter (Ω.isOpen.measurableSet.preimage (measurable_add_const _))
-    have hA1 : A ⊆ (fun x ↦ x + t) ⁻¹' Ω := by
-      rintro x ⟨-, hx⟩
-      exact hx
-    have hA0 : A ⊆ Ω := by
-      rintro x ⟨hx, -⟩
-      exact hx
+    have hA1 : A ⊆ (fun x ↦ x + t) ⁻¹' Ω := fun x hx ↦ hx.2
+    have hA0 : A ⊆ Ω := fun x hx ↦ hx.1
     have hmp : MeasurePreserving (fun x ↦ x + t)
         (volume.restrict ((fun x ↦ x + t) ⁻¹' Ω)) (volume.restrict Ω) :=
       (measurePreserving_add_right volume _).restrict_preimage Ω.isOpen.measurableSet
@@ -148,6 +137,22 @@ theorem variation_le_eVariationOn (hv : LocallyIntegrableOn v Ω volume) :
   simpa using h
 
 /-! ### The primitive of the gradient measure -/
+
+/-- If, for `μ`-a.e. `z`, eventually `z ∈ s i ↔ z ∈ A` along a filter `l` in `i`, then
+`∫_{s i} g dμ → ∫_A g dμ` along `l`, for `g ∈ L¹(μ)`. -/
+theorem tendsto_setIntegral_of_eventually_mem_iff {α ι G : Type*} [MeasurableSpace α]
+    [NormedAddCommGroup G] [NormedSpace ℝ G] {μ : Measure α} {g : α → G} (hg : Integrable g μ)
+    {l : Filter ι} [l.IsCountablyGenerated] {s : ι → Set α} {A : Set α}
+    (hs : ∀ i, MeasurableSet (s i)) (hA : MeasurableSet A)
+    (h : ∀ᵐ z ∂μ, ∀ᶠ i in l, z ∈ s i ↔ z ∈ A) :
+    Tendsto (fun i ↦ ∫ z in s i, g z ∂μ) l (𝓝 (∫ z in A, g z ∂μ)) := by
+  simp only [← integral_indicator (hs _), ← integral_indicator hA]
+  refine tendsto_integral_filter_of_dominated_convergence _
+    (.of_forall fun i ↦ hg.aestronglyMeasurable.indicator (hs i))
+    (.of_forall fun i ↦ .of_forall fun z ↦ norm_indicator_le_norm_self _ z) hg.norm ?_
+  filter_upwards [h] with z hz
+  refine tendsto_const_nhds.congr' (hz.mono fun i hi ↦ ?_)
+  by_cases hA' : z ∈ A <;> simp [hA', hi]
 
 /-- The vector `Du((-∞, x])` of `F`. -/
 def gradPrimitive (Ω : Opens ℝ) (u : ℝ → F) (x : ℝ) : F :=
@@ -185,31 +190,16 @@ theorem norm_gradPrimitive_sub_le (hu : MemBV volume Ω u) {x y : ℝ} (h : x �
 theorem eVariationOn_gradPrimitive_le (hu : MemBV volume Ω u) (S : Set ℝ) :
     eVariationOn (gradPrimitive Ω u) S ≤ variation volume Ω u := by
   have := hu.isFiniteMeasure_variationMeasure
-  let N : ℝ → ℝ := fun x ↦ (variationMeasure volume Ω u).real (Iic x)
-  have hN {x y : ℝ} (h : x ≤ y) : (variationMeasure volume Ω u).real (Ioc x y) = N y - N x := by
-    have h1 := measureReal_union (μ := variationMeasure volume Ω u) (Iic_disjoint_Ioc (le_refl x))
-      (measurableSet_Ioc (a := x) (b := y))
-    rw [Iic_union_Ioc_eq_Iic h] at h1
-    simp only [N]
-    linarith
   refine iSup_le fun ⟨n, p, hp, _⟩ ↦ ?_
   calc ∑ i ∈ Finset.range n, edist (gradPrimitive Ω u (p (i + 1))) (gradPrimitive Ω u (p i))
-      ≤ ∑ i ∈ Finset.range n, ENNReal.ofReal (N (p (i + 1)) - N (p i)) := by
+      ≤ ∑ i ∈ Finset.range n, variationMeasure volume Ω u (Ioc (p i) (p (i + 1))) := by
         refine Finset.sum_le_sum fun i _ ↦ ?_
-        rw [edist_dist, dist_eq_norm, ← hN (hp i.le_succ)]
+        rw [edist_dist, dist_eq_norm, ← ofReal_measureReal]
         exact ENNReal.ofReal_le_ofReal (hu.norm_gradPrimitive_sub_le (hp i.le_succ))
-    _ = ENNReal.ofReal (N (p n) - N (p 0)) := by
-        rw [← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ ?_, Finset.sum_range_sub fun i ↦ N (p i)]
-        rw [← hN (hp i.le_succ)]
-        exact measureReal_nonneg
-    _ ≤ ENNReal.ofReal ((variationMeasure volume Ω u).real univ) := by
-        refine ENNReal.ofReal_le_ofReal ?_
-        have h1 : 0 ≤ N (p 0) := measureReal_nonneg
-        have h2 : N (p n) ≤ (variationMeasure volume Ω u).real univ :=
-          measureReal_mono (subset_univ _)
-        linarith
-    _ = variation volume Ω u := by
-        rw [ofReal_measureReal, variationMeasure_univ hu.locallyIntegrableOn]
+    _ ≤ variationMeasure volume Ω u univ :=
+        sum_measure_le_measure_univ (fun i _ ↦ measurableSet_Ioc.nullMeasurableSet)
+          fun i _ j _ hij ↦ (Monotone.pairwise_disjoint_on_Ioc_succ hp hij).aedisjoint
+    _ = variation volume Ω u := variationMeasure_univ hu.locallyIntegrableOn
 
 /-- The primitive has the same distributional derivative as `u`. -/
 theorem setIntegral_fderiv_smul_gradPrimitive (hu : MemBV volume Ω u) (φ : 𝓓(Ω, ℝ)) (e : ℝ) :
@@ -236,13 +226,8 @@ theorem setIntegral_fderiv_smul_gradPrimitive (hu : MemBV volume Ω u) (φ : �
           refine integral_congr_ae (.of_forall fun x ↦ ?_)
           dsimp only
           rw [gradPrimitive, ← integral_indicator measurableSet_Iic, ← integral_smul]
-          refine integral_congr_ae (.of_forall fun y ↦ ?_)
-          dsimp only
-          by_cases h : y ≤ x
-          · rw [indicator_of_mem (show y ∈ Iic x from h),
-              indicator_of_mem (show (x, y) ∈ A from h)]
-          · rw [indicator_of_notMem (show y ∉ Iic x from h),
-              indicator_of_notMem (show (x, y) ∉ A from h), smul_zero]
+          exact integral_congr_ae (.of_forall fun y ↦
+            (indicator_const_smul_apply (Iic x) (deriv φ x) s y).symm)
       _ = ∫ y, (∫ x, A.indicator (fun p ↦ deriv φ p.1 • s p.2) (x, y)) ∂ν :=
           integral_integral_swap (f := fun x y ↦ A.indicator (fun p ↦ deriv φ p.1 • s p.2) (x, y))
             hi
@@ -250,12 +235,7 @@ theorem setIntegral_fderiv_smul_gradPrimitive (hu : MemBV volume Ω u) (φ : �
           refine integral_congr_ae (.of_forall fun y ↦ ?_)
           dsimp only
           have h2 : ∀ x, A.indicator (fun p ↦ deriv φ p.1 • s p.2) (x, y) =
-              (Ici y).indicator (fun x ↦ deriv φ x • s y) x := fun x ↦ by
-            by_cases h : y ≤ x
-            · rw [indicator_of_mem (show x ∈ Ici y from h),
-                indicator_of_mem (show (x, y) ∈ A from h)]
-            · rw [indicator_of_notMem (show x ∉ Ici y from h),
-                indicator_of_notMem (show (x, y) ∉ A from h)]
+              (Ici y).indicator (fun x ↦ deriv φ x • s y) x := fun x ↦ rfl
           simp only [h2]
           rw [integral_indicator measurableSet_Ici, integral_smul_const,
             integral_Ici_eq_integral_Ioi,
@@ -290,12 +270,7 @@ theorem locallyIntegrableOn_gradPrimitive (hu : MemBV volume Ω u) :
     refine h1.integral_prod_right'.congr (.of_forall fun x ↦ ?_)
     dsimp only
     rw [gradPrimitive, ← integral_indicator measurableSet_Iic]
-    refine integral_congr_ae (.of_forall fun y ↦ ?_)
-    dsimp only
-    by_cases h : y ≤ x
-    · rw [indicator_of_mem (show y ∈ Iic x from h), indicator_of_mem (show (x, y) ∈ A from h)]
-    · rw [indicator_of_notMem (show y ∉ Iic x from h),
-        indicator_of_notMem (show (x, y) ∉ A from h)]
+    rfl
   have hb (x : ℝ) : ‖gradPrimitive Ω u x‖ ≤
       ∫ y, ‖HSHom.eval 1 (gradDensity volume Ω u y)‖ ∂variationMeasure volume Ω u :=
     (norm_integral_le_integral_norm _).trans (setIntegral_le_integral
@@ -313,16 +288,9 @@ theorem exists_ae_eq_const_add_gradPrimitive (hΩ : IsPreconnected (Ω : Set ℝ
     have hz (G : Type _) [NormedAddCommGroup G] : LocallyIntegrableOn (0 : ℝ → G) Ω volume :=
       ((integrable_zero ℝ G volume).integrableOn).locallyIntegrableOn
     refine ⟨hz _, fun e ↦ ⟨hu.locallyIntegrableOn.sub hP, hz _, fun φ ↦ ?_⟩⟩
-    have hi {w : ℝ → F} (hw : LocallyIntegrableOn w Ω volume) :
-        Integrable (fun x ↦ fderiv ℝ φ x e • w x) (volume.restrict Ω) := by
-      have h1 := ((TestFunction.lineDerivCLM ℝ e φ : 𝓓(Ω, ℝ)).integrable_bilin
-        (ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] F →L[ℝ] F) hw).integrableOn (s := (Ω : Set ℝ))
-      refine h1.congr (.of_forall fun x ↦ ?_)
-      dsimp only
-      rw [TestFunction.lineDerivCLM_eq_fderivCLM, TestFunction.fderivCLM_apply_of_le _ le_top]
-      rfl
     simp only [Pi.sub_apply, smul_sub]
-    rw [integral_sub (hi hu.locallyIntegrableOn) (hi hP),
+    rw [integral_sub (integrable_fderiv_testFunction_smul φ e hu.locallyIntegrableOn).integrableOn
+      (integrable_fderiv_testFunction_smul φ e hP).integrableOn,
       hu.setIntegral_fderiv_smul_gradPrimitive, sub_self]
     simp
   obtain ⟨c, hc⟩ := exists_ae_eq_const_of_hasWeakFDeriv_zero (μ := volume) hΩ hD
@@ -349,54 +317,21 @@ theorem exists_goodRepresentative (hΩ : IsPreconnected (Ω : Set ℝ)) (hu : Me
     exact variation_le_eVariationOn
       ((locallyIntegrableOn_congr hc).1 hu.locallyIntegrableOn)
   · rw [add_sub_add_left_eq_sub, hu.gradPrimitive_sub h]
-  · -- the measure `|Du|` without its atom at `x`
-    set ν' := (variationMeasure volume Ω u).restrict {x}ᶜ
-    have h0 : Tendsto (fun y ↦ ν'.real (Icc (x - (y - x)) (x + (y - x)))) (𝓝[>] x) (𝓝 0) := by
-      have h1 := tendsto_measure_Icc_nhdsWithin_right ν' x
-      have h2 : ν' {x} = 0 := by simp [ν']
-      rw [h2] at h1
-      have h3 : Tendsto (fun y ↦ y - x) (𝓝[>] x) (𝓝[≥] 0) := by
-        refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-        · have h : Continuous fun y : ℝ ↦ y - x := by fun_prop
-          simpa using (h.tendsto x).mono_left nhdsWithin_le_nhds
-        · filter_upwards [self_mem_nhdsWithin] with y hy
-          exact mem_Ici.2 (sub_nonneg.2 (le_of_lt (mem_Ioi.1 hy)))
-      exact (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (h1.comp h3)
-    rw [← continuousWithinAt_Ioi_iff_Ici]
-    refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero' (.of_forall fun _ ↦ norm_nonneg _)
-      ?_ h0)
-    filter_upwards [self_mem_nhdsWithin] with y hy
-    have hy' : x < y := hy
-    rw [add_sub_add_left_eq_sub]
-    refine (hu.norm_gradPrimitive_sub_le hy'.le).trans ?_
-    have e : (variationMeasure volume Ω u).real (Ioc x y) = ν'.real (Ioc x y) := by
-      rw [measureReal_restrict_apply measurableSet_Ioc]
-      congr 1
-      ext z
-      simp only [mem_inter_iff, mem_compl_iff, mem_singleton_iff]
-      exact ⟨fun h ↦ ⟨h, ne_of_gt h.1⟩, fun h ↦ h.1⟩
-    rw [e]
-    exact measureReal_mono fun z hz ↦ ⟨by linarith [hz.1], by linarith [hz.2]⟩
-  · have h0 : Tendsto (fun y ↦ (variationMeasure volume Ω u).real
-        (Icc (x - |y - x|) (x + |y - x|))) (𝓝 x) (𝓝 0) := by
-      have h1 := tendsto_measure_Icc_nhdsWithin_right (variationMeasure volume Ω u) x
-      rw [hx] at h1
-      have h3 : Tendsto (fun y ↦ |y - x|) (𝓝 x) (𝓝[≥] 0) := by
-        refine tendsto_nhdsWithin_iff.2 ⟨?_, .of_forall fun y ↦ mem_Ici.2 (abs_nonneg _)⟩
-        have h : Continuous fun y : ℝ ↦ |y - x| := by fun_prop
-        simpa using h.tendsto x
-      exact (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (h1.comp h3)
-    refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
-      (fun y ↦ ?_) h0)
-    rw [add_sub_add_left_eq_sub]
-    rcases le_total x y with h | h
-    · refine (hu.norm_gradPrimitive_sub_le h).trans (measureReal_mono fun z hz ↦ ?_)
-      rw [abs_of_nonneg (sub_nonneg.2 h)]
-      exact ⟨by linarith [hz.1], by linarith [hz.2]⟩
-    · rw [norm_sub_rev]
-      refine (hu.norm_gradPrimitive_sub_le h).trans (measureReal_mono fun z hz ↦ ?_)
-      rw [abs_of_nonpos (sub_nonpos.2 h)]
-      exact ⟨by linarith [hz.1], by linarith [hz.2]⟩
+  · refine tendsto_const_nhds.add (tendsto_setIntegral_of_eventually_mem_iff
+      hu.integrable_eval_gradDensity (fun _ ↦ measurableSet_Iic) measurableSet_Iic
+      (.of_forall fun z ↦ ?_))
+    rcases le_or_gt z x with hz | hz
+    · filter_upwards [self_mem_nhdsWithin] with y hy using iff_of_true (hz.trans hy) hz
+    · filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds hz)] with y hy using
+        iff_of_false (notMem_Iic.2 hy) (notMem_Iic.2 hz)
+  · refine tendsto_const_nhds.add (tendsto_setIntegral_of_eventually_mem_iff
+      hu.integrable_eval_gradDensity (fun _ ↦ measurableSet_Iic) measurableSet_Iic ?_)
+    filter_upwards [measure_eq_zero_iff_ae_notMem.1 hx] with z hz
+    rcases lt_or_gt_of_ne (show z ≠ x from hz) with hz | hz
+    · filter_upwards [Ioi_mem_nhds hz] with y hy using iff_of_true (mem_Iic.2 (le_of_lt hy)) hz.le
+    · filter_upwards [Iio_mem_nhds hz] with y hy using
+        iff_of_false (notMem_Iic.2 hy) (notMem_Iic.2 hz)
+
 
 end MemBV
 

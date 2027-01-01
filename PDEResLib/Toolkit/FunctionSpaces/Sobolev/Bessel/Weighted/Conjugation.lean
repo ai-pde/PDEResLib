@@ -251,9 +251,7 @@ theorem temperedConjugation_schwartz (φ : 𝓢(E, ℂ)) :
     temperedConjugation (φ : 𝓢'(E, ℂ)) = (SchwartzMap.conjCLM φ : 𝓢'(E, ℂ)) := by
   ext ψ
   rw [temperedConjugation_apply, SchwartzMap.coe_apply, SchwartzMap.coe_apply, ← integral_conj]
-  congr 1 with x
-  rw [SchwartzMap.conjCLM_apply, SchwartzMap.conjCLM_apply, smul_eq_mul, smul_eq_mul, map_mul,
-    RCLike.conj_conj]
+  simp
 
 /-! ### Conjugation on weighted Bessel potential spaces -/
 
@@ -286,12 +284,10 @@ def weightedConjugation :
     (memWeightedSobolev_temperedConjugation u.memWeightedSobolev)
   map_add' u v := by
     ext1
-    simp only [WeightedBesselPotentialSpace.toDistribution_ofMemWeightedSobolev,
-      WeightedBesselPotentialSpace.toDistribution_add, map_add]
+    simp
   map_smul' c u := by
     ext1
-    simp only [WeightedBesselPotentialSpace.toDistribution_ofMemWeightedSobolev,
-      WeightedBesselPotentialSpace.toDistribution_smul, map_smulₛₗ]
+    simp
   left_inv u := by
     ext1
     simp only [WeightedBesselPotentialSpace.toDistribution_ofMemWeightedSobolev,

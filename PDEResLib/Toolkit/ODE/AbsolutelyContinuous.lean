@@ -20,6 +20,8 @@ Mathlib supplies the replacement: `AbsolutelyContinuousOnInterval f a b`, togeth
 (`.intervalIntegrable_deriv`).  This file adds the few glue lemmas Mathlib lacks:
 
 * `AbsolutelyContinuousOnInterval.const` - constants are absolutely continuous;
+* `AbsolutelyContinuousOnInterval.clm_apply₂` - a bounded bilinear map of two absolutely continuous
+  functions is absolutely continuous;
 * `AbsolutelyContinuousOnInterval.congr_of_eqOn` - absolute continuity on `uIcc a b` only sees the
   values of the function on `uIcc a b`;
 * `AbsolutelyContinuousOnInterval.of_dist_le_mul` - a function whose increments are dominated by
@@ -151,6 +153,34 @@ theorem ContDiff.absolutelyContinuousOnInterval {E : Type*} [NormedAddCommGroup 
     [NormedSpace ℝ E] {f : ℝ → E} (hf : ContDiff ℝ 1 f) (a b : ℝ) :
     AbsolutelyContinuousOnInterval f a b :=
   (hf.contDiffOn (s := Set.uIcc a b)).absolutelyContinuousOnInterval
+
+/-- If `P` and `Q` are absolutely continuous on `uIcc a b` and `B` is a bounded bilinear map, then
+`τ ↦ B (P τ) (Q τ)` is absolutely continuous on `uIcc a b`. -/
+theorem AbsolutelyContinuousOnInterval.clm_apply₂ {X Y Z : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y] [NormedAddCommGroup Z]
+    [NormedSpace ℝ Z] {a b : ℝ} (B : X →L[ℝ] Y →L[ℝ] Z) {P : ℝ → X}
+    {Q : ℝ → Y} (hP : AbsolutelyContinuousOnInterval P a b)
+    (hQ : AbsolutelyContinuousOnInterval Q a b) :
+    AbsolutelyContinuousOnInterval (fun τ ↦ B (P τ) (Q τ)) a b := by
+  obtain ⟨C, hC⟩ := hP.exists_bound
+  obtain ⟨D, hD⟩ := hQ.exists_bound
+  unfold AbsolutelyContinuousOnInterval at hP hQ
+  refine squeeze_zero' (.of_forall fun _ ↦ Finset.sum_nonneg fun _ _ ↦ dist_nonneg) ?_
+    (by simpa using (hP.const_mul (‖B‖ * D)).add (hQ.const_mul (‖B‖ * C)))
+  rw [eventually_inf_principal]
+  filter_upwards with (n, I) hnI
+  simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+  gcongr with i hi
+  have hx := hD _ (hnI.left i hi).1
+  have hy := hC _ (hnI.left i hi).2
+  simp only [dist_eq_norm]
+  calc ‖B (P (I i).1) (Q (I i).1) - B (P (I i).2) (Q (I i).2)‖
+      = ‖B (P (I i).1 - P (I i).2) (Q (I i).1) + B (P (I i).2) (Q (I i).1 - Q (I i).2)‖ := by
+        simp only [map_sub, sub_apply]; abel_nf
+    _ ≤ ‖B‖ * ‖P (I i).1 - P (I i).2‖ * D + ‖B‖ * C * ‖Q (I i).1 - Q (I i).2‖ :=
+        (norm_add_le _ _).trans (add_le_add ((B.le_opNorm₂ _ _).trans (by gcongr))
+          ((B.le_opNorm₂ _ _).trans (by gcongr)))
+    _ = _ := by ring
 
 /-- **Integrating-factor Grönwall for an absolutely continuous `η`.**  If `η` is absolutely
 continuous on `[0,T]` with `deriv η ≤ K·η + φ` almost everywhere, `φ ≥ 0` integrable and

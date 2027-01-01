@@ -99,7 +99,6 @@ theorem robin_energy_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω) (hC1 
     simp only
     rw [hRobin x hx]
     ring
-  rw [hL, hR] at hG
   linarith
 
 /-- **Uniqueness engine for the Robin problem**: a function `w`, `C²` on a neighbourhood of
@@ -205,7 +204,6 @@ theorem IsPoissonRobinSolution.unique [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsB
       linarith
   intro x hx
   have := robin_eq_zero hΩ hb hC1 hconn hO hΩO hwC2 ha hharm hbc_w x hx
-  simp only [hw_def] at this
   linarith
 
 /-! ### The Robin eigenvalue problem
@@ -248,7 +246,6 @@ theorem robin_eigen_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω) (hC1 :
     simp only
     rw [hRobin x hx]
     ring
-  rw [hL, hL', hR] at hG
   linarith
 
 /-- **Positivity of Robin eigenvalues** (`β > 0`): a nontrivial `C²` eigenfunction

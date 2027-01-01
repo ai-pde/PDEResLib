@@ -132,11 +132,7 @@ private theorem curryFin0_comp_curryLeft (A : E [×1]→L[ℝ] F) :
       (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin 1 ↦ E) F A) =
     continuousMultilinearCurryFin1 ℝ E F A := by
   ext v
-  change A (Fin.cons v _) = A _
-  congr 1
-  funext i
-  obtain rfl : i = 0 := Fin.fin_one_eq_zero i
-  rfl
+  simp
 
 /-- Order `0`: the inverse form of `curryRight_zero` composed with currying the first variable. -/
 private theorem curryFin0_symm_comp (L : E →L[ℝ] F) :
@@ -533,8 +529,7 @@ private theorem WkpSpace.norm_le_of_norm_derivLp_le {G : Type*} [NormedAddCommGr
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
             Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hC,
             mul_one_div_cancel hq0.ne', Real.rpow_one]
-          push_cast
-          ring_nf
+          simp
       _ ≤ (k + 1) * C := by
           gcongr
           exact Real.rpow_le_self_of_one_le hk (by rw [div_le_one hq0]; exact hq)

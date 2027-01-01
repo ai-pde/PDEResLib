@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.CompactSchwartz
 import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.HardyDual
+import PDEResLib.Toolkit.MeasureTheory.Lp.LpLimitUniqueness
 
 /-!
 # Compact commutators with Riesz transforms
@@ -123,6 +124,27 @@ theorem exists_schwartz_dist_lt {g : 𝔼 → ℂ} (hg : Continuous g) (hgc : Ha
   exact ⟨(hgc.mono hsupp).toSchwartzMap hu, fun x ↦ by
     rw [← dist_eq_norm, dist_comm]; exact hug x⟩
 
+/-- A `BMO` limit of continuous functions of compact support is a `BMO` limit of Schwartz
+functions. -/
+theorem exists_schwartz_seminorm_sub_le {b : 𝔼 → ℂ} (hb : MemBMO b)
+    (happ : ∀ ε : ℝ, 0 < ε → ∃ g : 𝔼 → ℂ, Continuous g ∧ HasCompactSupport g ∧
+      seminorm (b - g) ≤ ENNReal.ofReal ε) {ε : ℝ} (hε : 0 < ε) :
+    ∃ φ : 𝓢(𝔼, ℂ), seminorm (b - ⇑φ) ≤ ENNReal.ofReal ε := by
+  obtain ⟨g, hg, hgc, hbg⟩ := happ (ε / 2) (by positivity)
+  obtain ⟨φ, hφ⟩ := exists_schwartz_dist_lt hg hgc (ε := ε / 4) (by positivity)
+  obtain ⟨M, hM⟩ := hgc.exists_bound_of_continuous hg
+  have hgB : MemBMO g := memBMOOn_of_ae_norm_le hg.aestronglyMeasurable.restrict (ae_of_all _ hM)
+  refine ⟨φ, ?_⟩
+  calc seminorm (b - ⇑φ) = seminorm ((b - g) + (g - ⇑φ)) := by rw [sub_add_sub_cancel]
+    _ ≤ seminorm (b - g) + seminorm (g - ⇑φ) :=
+        seminormOn_add_le (hb.sub hgB).integrableOn (hgB.sub (memBMO_ofSchwartz φ)).integrableOn
+    _ ≤ ENNReal.ofReal (ε / 2) + ENNReal.ofReal (2 * (ε / 4)) :=
+        add_le_add hbg (seminormOn_le_of_ae_norm_le (ae_of_all _ fun x ↦ (hφ x).le))
+    _ = ENNReal.ofReal ε := by
+        rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+        congr 1
+        ring
+
 /-- **Compactness of commutators with Riesz transforms**: if `b ∈ BMO` is a limit in `BMO` of
 continuous functions of compact support, then `[b, R_j]` is a compact operator on `L²`. -/
 theorem exists_isCompactOperator_commutator_riesz (hn : 0 < n) (j : Fin n) {b : 𝔼 → ℂ}
@@ -133,26 +155,8 @@ theorem exists_isCompactOperator_commutator_riesz (hn : 0 < n) (j : Fin n) {b : 
       (g =ᵐ[volume] fun x ↦ b x * f x) →
         Γ f =ᵐ[volume] fun x ↦ b x * riesz j f x - riesz j g x := by
   obtain ⟨C, hC, h⟩ := exists_eLpNorm_commutator_sub_le hn j
-  -- approximation by Schwartz functions
-  have hφ (k : ℕ) : ∃ φ : 𝓢(𝔼, ℂ), seminorm (b - ⇑φ) ≤ ENNReal.ofReal (1 / ((k : ℝ) + 1)) := by
-    have hk : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
-    obtain ⟨g, hg, hgc, hbg⟩ := happ (1 / ((k : ℝ) + 1) / 2) (by positivity)
-    obtain ⟨φ, hφ⟩ := exists_schwartz_dist_lt hg hgc (ε := 1 / ((k : ℝ) + 1) / 4) (by positivity)
-    refine ⟨φ, ?_⟩
-    obtain ⟨M, hM⟩ := hgc.exists_bound_of_continuous hg
-    have hgB : MemBMO g :=
-      memBMOOn_of_ae_norm_le hg.aestronglyMeasurable.restrict (ae_of_all _ hM)
-    calc seminorm (b - ⇑φ) = seminorm ((b - g) + (g - ⇑φ)) := by rw [sub_add_sub_cancel]
-      _ ≤ seminorm (b - g) + seminorm (g - ⇑φ) :=
-          seminormOn_add_le (hb.sub hgB).integrableOn (hgB.sub (memBMO_ofSchwartz φ)).integrableOn
-      _ ≤ ENNReal.ofReal (1 / ((k : ℝ) + 1) / 2) +
-            ENNReal.ofReal (2 * (1 / ((k : ℝ) + 1) / 4)) :=
-          add_le_add hbg (seminormOn_le_of_ae_norm_le (ae_of_all _ fun x ↦ (hφ x).le))
-      _ = _ := by
-          rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
-          congr 1
-          ring
-  choose φ hφ using hφ
+  choose φ hφ using fun k : ℕ ↦ exists_schwartz_seminorm_sub_le hb happ
+    (by positivity : (0 : ℝ) < 1 / ((k : ℝ) + 1))
   set Γ : ℕ → L² →L[ℂ] L² := fun k ↦ commL2 (ofSchwartz (φ k)) (rieszSymbol j)
   have hΓc (k : ℕ) : IsCompactOperator (Γ k) :=
     isCompactOperator_commL2 (φ k) (rieszSymbol j) zero_le_two (norm_rieszSymbol_sub_le j)
@@ -203,42 +207,21 @@ theorem exists_isCompactOperator_commutator_riesz (hn : 0 < n) (j : Fin n) {b : 
   obtain ⟨Γ₀, hΓ₀⟩ := cauchySeq_tendsto_of_complete hcauchy
   refine ⟨Γ₀, isCompactOperator_of_tendsto hΓ₀ (.of_forall hΓc), fun f g hf hg hfg ↦ ?_⟩
   -- identification of the limit
-  set w : 𝔼 → ℂ := fun x ↦ b x * riesz j f x - riesz j g x
-  have h1 (k : ℕ) : eLpNorm (fun x ↦ Γ k f x - w x) 2 volume ≤
-      C * ENNReal.ofReal (1 / ((k : ℝ) + 1)) * ‖f‖ₑ := by
-    have h2 := h b (φ k) hb (memBMO_ofSchwartz _) hbm (φ k).continuous.aestronglyMeasurable f g
-      (mulL2 (ofSchwartz (φ k)) f) hf hg (integrable_mulL2_ofSchwartz _ f) hfg (coeFn_mulL2 _ f)
-    refine le_trans (le_of_eq ?_) (h2.trans (by gcongr; exact hφ k))
-    rw [← eLpNorm_neg]
-    refine eLpNorm_congr_ae ?_
-    filter_upwards [commL2_ofSchwartz_ae_eq (φ k) j f] with x hx
-    rw [Pi.neg_apply, hx, neg_sub]
-  have h2 : Tendsto (fun k ↦ eLpNorm (fun x ↦ Γ k f x - w x) 2 volume) atTop (𝓝 0) := by
-    have h3 : Tendsto (fun k : ℕ ↦ C * ENNReal.ofReal (1 / ((k : ℝ) + 1)) * ‖f‖ₑ) atTop (𝓝 0) := by
-      have h4 := ENNReal.tendsto_ofReal hlim0
-      rw [ENNReal.ofReal_zero] at h4
-      simpa using ENNReal.Tendsto.mul_const (ENNReal.Tendsto.const_mul h4 (.inr hC))
-        (.inr eNorm_ne_top) (b := ‖f‖ₑ)
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h3 (fun _ ↦ bot_le) h1
-  have h3 : Tendsto (fun k ↦ eLpNorm (fun x ↦ Γ k f x - Γ₀ f x) 2 volume) atTop (𝓝 0) := by
-    have h4 : Tendsto (fun k ↦ Γ k f) atTop (𝓝 (Γ₀ f)) :=
-      ((ContinuousLinearMap.apply ℂ L² f).continuous.tendsto Γ₀).comp hΓ₀
-    refine (tendsto_iff_edist_tendsto_0.1 h4).congr fun k ↦ ?_
-    rw [eDist_eq_eNorm_sub, Lp.eNorm_def]
-    exact eLpNorm_congr_ae (Lp.coeFn_sub _ _)
-  have hzero : eLpNorm (fun x ↦ Γ₀ f x - w x) 2 volume = 0 := by
-    refine le_antisymm (ge_of_tendsto' (by simpa using h3.add h2) fun k ↦ ?_) bot_le
-    calc eLpNorm (fun x ↦ Γ₀ f x - w x) 2 volume
-        = eLpNorm ((fun x ↦ Γ k f x - w x) - fun x ↦ Γ k f x - Γ₀ f x) 2 volume := by
-          congr 1
-          funext x
-          simp
-      _ ≤ eLpNorm (fun x ↦ Γ k f x - w x) 2 volume +
-            eLpNorm (fun x ↦ Γ k f x - Γ₀ f x) 2 volume := eLpNorm_sub_le one_le_two
-      _ = _ := add_comm _ _
-  have h5 := (eLpNorm_eq_zero_iff two_ne_zero).1 hzero
-  filter_upwards [h5] with x hx
-  exact sub_eq_zero.1 hx
+  refine LpCauchyLimit.ae_eq_of_tendsto_eLpNorm_sub_of_tendsto_eLpNorm_sub two_ne_zero two_ne_zero
+    (f := fun k ↦ Γ k f) (μ := volume) ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1
+      (((ContinuousLinearMap.apply ℂ L² f).continuous.tendsto Γ₀).comp hΓ₀)) ?_
+  have hlim : Tendsto (fun k : ℕ ↦ C * ENNReal.ofReal (1 / ((k : ℝ) + 1)) * ‖f‖ₑ) atTop (𝓝 0) := by
+    simpa using ENNReal.Tendsto.mul_const (ENNReal.Tendsto.const_mul
+      (ENNReal.tendsto_ofReal hlim0) (.inr hC)) (.inr eNorm_ne_top) (b := ‖f‖ₑ)
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
+    fun k ↦ ?_
+  have h2 := h b (φ k) hb (memBMO_ofSchwartz _) hbm (φ k).continuous.aestronglyMeasurable f g
+    (mulL2 (ofSchwartz (φ k)) f) hf hg (integrable_mulL2_ofSchwartz _ f) hfg (coeFn_mulL2 _ f)
+  refine le_trans (le_of_eq ?_) (h2.trans (by gcongr; exact hφ k))
+  rw [← eLpNorm_neg]
+  refine eLpNorm_congr_ae ?_
+  filter_upwards [commL2_ofSchwartz_ae_eq (φ k) j f] with x hx
+  rw [Pi.neg_apply, Pi.sub_apply, hx, neg_sub]
 
 /-- The seminorm of a real function is not changed if it is regarded as a complex function. -/
 theorem seminorm_ofReal (f : 𝔼 → ℝ) : seminorm (fun x ↦ (f x : ℂ)) = seminorm f := by

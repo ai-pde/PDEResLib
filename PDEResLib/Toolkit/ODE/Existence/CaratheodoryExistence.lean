@@ -518,56 +518,26 @@ lemma delayIter_agree (hδ : 0 ≤ δ) (j : ℕ) :
   induction j with
   | zero =>
     intro t ht
-    have hc : clampI t0 h t = t0 := by
-      have h0 : |clampI t0 h t - t0| ≤ 0 := by push_cast at ht; linarith
-      have := abs_nonneg (clampI t0 h t - t0)
-      have habs : |clampI t0 h t - t0| = 0 := le_antisymm h0 this
-      rw [abs_eq_zero] at habs
-      linarith [habs]
-    have hproj : delayedProj t0 h δ t = t0 := by
-      rw [delayedProj, hc, pull_eq_of_ge hδ le_rfl]
-      simpa using max_eq_right (by linarith : t0 - δ ≤ t0)
-    rw [delayIter_succ]
-    change delayOp t0 h δ x0 f (fun _ ↦ x0) t = x0
-    unfold delayOp
-    rw [hproj]
-    simp
+    have hc : |delayedProj t0 h δ t - t0| = 0 := by
+      rw [abs_delayedProj_sub_center hδ, max_eq_right]
+      simp only [Nat.cast_zero, zero_mul] at ht
+      linarith
+    change x0 + ∫ s in t0..delayedProj t0 h δ t, f s x0 = x0
+    rw [sub_eq_zero.1 (abs_eq_zero.1 hc), intervalIntegral.integral_same, add_zero]
   | succ j ih =>
     intro t ht
-    have hmemρ : delayedProj t0 h δ t ∈ Icc (t0 - h) (t0 + h) :=
-      S.delayedProj_mem_Icc hδ t
-    -- every point of the integration range satisfies the inductive smallness
-    have hrange : ∀ s ∈ uIcc t0 (delayedProj t0 h δ t),
-        |clampI t0 h s - t0| ≤ j * δ := by
-      intro s hs
-      have h1 : |s - t0| ≤ |delayedProj t0 h δ t - t0| :=
-        Set.abs_sub_left_of_mem_uIcc hs
-      have h2 : |delayedProj t0 h δ t - t0| = max (|clampI t0 h t - t0| - δ) 0 :=
-        abs_delayedProj_sub_center hδ t
-      have h3 : |s - t0| ≤ j * δ := by
-        rw [h2] at h1
-        have hjδ : 0 ≤ (j : ℝ) * δ := mul_nonneg (Nat.cast_nonneg j) hδ
-        have hmax : max (|clampI t0 h t - t0| - δ) 0 ≤ (j : ℝ) * δ := by
-          rw [max_le_iff]
-          refine ⟨?_, hjδ⟩
-          push_cast at ht
-          linarith
-        exact le_trans h1 hmax
-      have hsI : s ∈ Icc (t0 - h) (t0 + h) := by
-        have hρh : |delayedProj t0 h δ t - t0| ≤ h :=
-          abs_delayedProj_sub_center_le S.h_pos.le hδ t
-        exact mem_Icc_of_mem_uIcc hρh hs
-      rw [clampI_of_mem hsI]
-      exact h3
-    have hcongr : (∫ s in t0..(delayedProj t0 h δ t),
-          f s (delayIter t0 h δ x0 f (j + 1) s)) =
-        ∫ s in t0..(delayedProj t0 h δ t), f s (delayIter t0 h δ x0 f j s) := by
-      refine intervalIntegral.integral_congr fun s hs ↦ ?_
-      rw [ih s (hrange s hs)]
+    have hρ : |delayedProj t0 h δ t - t0| ≤ j * δ := by
+      rw [abs_delayedProj_sub_center hδ]
+      push_cast at ht
+      exact max_le (by linarith) (by positivity)
     rw [delayIter_succ t0 h δ x0 f (j + 1)]
     conv_rhs => rw [delayIter_succ]
     unfold delayOp
-    rw [hcongr]
+    congr 1
+    refine intervalIntegral.integral_congr fun s hs ↦ ?_
+    rw [ih s]
+    rw [clampI_of_mem (mem_Icc_of_mem_uIcc (abs_delayedProj_sub_center_le S.h_pos.le hδ t) hs)]
+    exact (Set.abs_sub_left_of_mem_uIcc hs).trans hρ
 
 end Iterates
 
@@ -612,8 +582,7 @@ lemma tonelli_eq (k : ℕ) (t : ℝ) :
     have heq : ((k + 1 : ℕ) : ℝ) * (h / ((k : ℝ) + 1)) = h := by
       push_cast
       rw [mul_comm, div_mul_cancel₀ _ hne]
-    rw [heq]
-    exact h1
+    linarith
   have h1 : tonelli t0 h x0 f k t = delayOp t0 h (h / ((k : ℝ) + 1)) x0 f
       (delayIter t0 h (h / ((k : ℝ) + 1)) x0 f (k + 1)) t := by
     rw [tonelli, delayIter_succ]

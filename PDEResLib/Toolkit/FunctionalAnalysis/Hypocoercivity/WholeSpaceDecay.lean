@@ -60,7 +60,6 @@ def gaussMoment (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Fi
 /-- The Gaussian moments are nonnegative. -/
 theorem gaussMoment_nonneg (a : ℝ) (ha : 0 ≤ a) : 0 ≤ gaussMoment V a := by
   unfold gaussMoment
-  have : 0 ≤ Gamma ((finrank ℝ V + a) / 2) := Gamma_nonneg_of_nonneg (by positivity)
   positivity
 
 section GaussianMoment

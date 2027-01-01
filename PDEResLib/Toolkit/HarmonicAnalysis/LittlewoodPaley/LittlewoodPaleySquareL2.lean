@@ -140,9 +140,7 @@ theorem eLpNorm_fourier_eq_of_integrable {H : V → ℂ} (hH : Integrable H) :
     memLp_one_iff_integrable.mp ((memLp_one_iff_integrable.mpr hH).comp_measurePreserving hneg)
   have e : 𝓕 H = 𝓕⁻ (fun x : V ↦ H (-x)) := by
     rw [Real.fourierInv_eq_fourier_comp_neg]
-    congr 1
-    funext x
-    rw [neg_neg]
+    simp
   rw [e, ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable hG]
   exact eLpNorm_comp_measurePreserving hH.aestronglyMeasurable hneg
 

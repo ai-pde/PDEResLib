@@ -41,10 +41,7 @@ theorem laplacian_cos_inner (ξ x : V) :
     simpa only [real_inner_comm] using PDEResLib.Laplace.laplacian_inner_left ξ x
   rw [PDEResLib.Laplace.laplacian_comp Real.contDiff_cos.contDiffAt hu,
     PDEResLib.Laplace.gradient_inner_left, hlin]
-  have h2 : deriv (deriv Real.cos) = fun s ↦ -Real.cos s := by
-    rw [Real.deriv_cos']
-    funext s
-    simp
+  have h2 : deriv (deriv Real.cos) = fun s ↦ -Real.cos s := by simp
   rw [h2]
   ring
 

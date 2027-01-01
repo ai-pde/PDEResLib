@@ -15,6 +15,7 @@ classical Hölder regularity if `s` is not an integer: `C^{0,s}` for `s < 1`, `C
   1`.
 * `exists_hasFDerivAt_of_fwdDiff_two`: `C^{1,s−1}` regularity from second differences.
 * `mixed_fwdDiff_eq_sum`: mixed third differences in terms of pure third differences.
+* `contDiffHolderOn_two_of_forall_fderiv_apply`: `C^{2,α}` regularity from partial derivatives.
 * `exists_hasFDerivAt_of_fwdDiff_three`, `contDiffHolderOn_two_of_fwdDiff_three`: `C^{1,s−1}` and
   `C^{2,s−2}` regularity from third differences.
 -/
@@ -67,6 +68,79 @@ theorem fwdDiff_iter_three_apply (u : E → ℝ) (h x : E) :
   simp only [iterate_succ_apply, iterate_zero_apply, fwdDiff, e1, e2]
   ring
 
+omit [NormedSpace ℝ E] in
+/-- A point of `B_a(x₀)` moved by a vector of norm at most `b` stays in `B_{a + b}(x₀)`. -/
+private theorem add_mem_ball_of_norm_le {x₀ y v : E} {a b r : ℝ} (hy : y ∈ ball x₀ a)
+    (hv : ‖v‖ ≤ b) (h : a + b ≤ r) : y + v ∈ ball x₀ r := by
+  rw [mem_ball, dist_eq_norm] at hy ⊢
+  rw [add_sub_right_comm]
+  linarith [norm_add_le (y - x₀) v]
+
+omit [NormedSpace ℝ E] in
+/-- Two points of `B_a(x₀)` have distance less than `2 a`. -/
+private theorem norm_sub_lt_of_mem_ball {x₀ y y' : E} {a r : ℝ} (hy : y ∈ ball x₀ a)
+    (hy' : y' ∈ ball x₀ a) (h : 2 * a ≤ r) : ‖y - y'‖ < r := by
+  rw [mem_ball] at hy hy'
+  rw [← dist_eq_norm]
+  linarith [dist_triangle_right y y' x₀]
+
+/-- The bound for mixed second differences if `‖h‖ ≤ ‖k‖`. -/
+private theorem abs_mixed_difference_le_of_norm_le {s N r : ℝ} (hs1 : 1 < s) (hs2 : s < 2)
+    (hN : 0 ≤ N) {u : E → ℝ} {x₀ : E}
+    (h2 : ∀ h : E, ‖h‖ < r → ∀ y ∈ ball x₀ r, |Δ_[h]^[2] u y| ≤ N * ‖h‖ ^ s) {y h k : E}
+    (hy : y ∈ ball x₀ (r / 4)) (hk : ‖k‖ < r / 4) (hhk : ‖h‖ ≤ ‖k‖) :
+    |u (y + h + k) - u (y + h) - u (y + k) + u y| ≤
+      (8 + 4 / (2 ^ s - 2)) * N * ‖h‖ * ‖k‖ ^ (s - 1) := by
+  have h2s : (0 : ℝ) < 2 ^ s - 2 := by
+    simpa using sub_pos.2 (Real.rpow_lt_rpow_of_exponent_lt one_lt_two hs1)
+  rcases eq_or_ne h 0 with rfl | h0
+  · simp
+  have hk0 : 0 < ‖k‖ := (norm_pos_iff.2 h0).trans_le hhk
+  have hyk : y + k ∈ ball x₀ r := add_mem_ball_of_norm_le hy hk.le (by linarith)
+  have hyr : y ∈ ball x₀ r := ball_subset_ball (by linarith) hy
+  set D : E → ℝ := fun h ↦ u (y + h + k) - u (y + h) - u (y + k) + u y with hD
+  have hDA : ∀ h, ‖h‖ < 2 * ‖k‖ → |D h| ≤ 2 * N * (2 * ‖k‖) ^ s := fun h hh ↦ by
+    have e : D h = Δ_[(1 / 2 : ℝ) • (h + k)]^[2] u y -
+        Δ_[(1 / 2 : ℝ) • (h - k)]^[2] u (y + k) := by
+      rw [fwdDiff_iter_two_apply, fwdDiff_iter_two_apply,
+        show y + (2 : ℝ) • (1 / 2 : ℝ) • (h + k) = y + h + k by module,
+        show y + k + (2 : ℝ) • (1 / 2 : ℝ) • (h - k) = y + h by module,
+        show y + k + (1 / 2 : ℝ) • (h - k) = y + (1 / 2 : ℝ) • (h + k) by module]
+      ring
+    have hb : ∀ v : E, ‖v‖ ≤ ‖h‖ + ‖k‖ → ∀ z ∈ ball x₀ r,
+        |Δ_[(1 / 2 : ℝ) • v]^[2] u z| ≤ N * (2 * ‖k‖) ^ s := fun v hv z hz ↦ by
+      have hn : ‖(1 / 2 : ℝ) • v‖ ≤ 2 * ‖k‖ := by
+        rw [norm_smul, Real.norm_of_nonneg (by norm_num)]
+        linarith
+      exact (h2 _ (by linarith) z hz).trans (by gcongr)
+    rw [e]
+    exact (abs_sub _ _).trans
+      (by linarith [hb _ (norm_add_le h k) y hyr, hb _ (norm_sub_le h k) _ hyk])
+  have hDB : ∀ h, ‖h‖ < 2 * ‖k‖ / 2 →
+      |D ((2 : ℝ) • h) - 2 ^ (1 : ℝ) * D h| ≤ 2 * N * ‖h‖ ^ s := fun h hh ↦ by
+    have e : D ((2 : ℝ) • h) - 2 ^ (1 : ℝ) * D h = Δ_[h]^[2] u (y + k) - Δ_[h]^[2] u y := by
+      rw [fwdDiff_iter_two_apply, fwdDiff_iter_two_apply, add_right_comm y k, add_right_comm y k,
+        Real.rpow_one]
+      ring
+    rw [e]
+    exact (abs_sub _ _).trans (by linarith [h2 h (by linarith) y hyr, h2 h (by linarith) _ hyk])
+  have h3 := abs_le_rpow_of_forall_abs_sub_two_rpow_mul_le zero_le_one hs1 (by positivity)
+    (by positivity) (by positivity) hDA hDB h0 (by linarith)
+  rw [Real.rpow_one, Real.rpow_one, Real.rpow_one, mul_div_cancel_left₀ _ two_ne_zero] at h3
+  have h6 : (2 * ‖k‖) ^ (s - 1) ≤ 2 * ‖k‖ ^ (s - 1) := by
+    rw [Real.mul_rpow zero_le_two hk0.le]
+    gcongr
+    simpa using Real.rpow_le_rpow_of_exponent_le one_le_two (by linarith : s - 1 ≤ 1)
+  refine h3.trans ?_
+  rw [show (2 * ‖k‖) ^ s = (2 * ‖k‖) ^ (s - 1) * (2 * ‖k‖) by
+    rw [← Real.rpow_add_one (by positivity), sub_add_cancel]]
+  calc _ = (4 * N * (2 * ‖k‖) ^ (s - 1) + 2 * N * (2 * ‖k‖) ^ (s - 1) / (2 ^ s - 2)) * ‖h‖ := by
+        field_simp
+        ring
+    _ ≤ (4 * N * (2 * ‖k‖ ^ (s - 1)) + 2 * N * (2 * ‖k‖ ^ (s - 1)) / (2 ^ s - 2)) * ‖h‖ := by
+        gcongr
+    _ = _ := by ring
+
 /-- **Mixed second differences** are bounded by pure second differences: if
 `|Δ_h² u| ≤ N ‖h‖^s` near `x₀`, `1 < s < 2`, then
 `|u(y + h + k) − u(y + h) − u(y + k) + u(y)| ≤ C N ‖h‖ ‖k‖^{s−1}`. -/
@@ -76,100 +150,24 @@ theorem abs_mixed_difference_le {s N r : ℝ} (hs1 : 1 < s) (hs2 : s < 2) (hN : 
     (hy : y ∈ ball x₀ (r / 4)) (hh : ‖h‖ < r / 4) (hk : ‖k‖ < r / 4) :
     |u (y + h + k) - u (y + h) - u (y + k) + u y| ≤
       (8 + 4 / (2 ^ s - 2)) * N * ‖h‖ * ‖k‖ ^ (s - 1) := by
+  rcases le_total ‖h‖ ‖k‖ with hhk | hhk
+  · exact abs_mixed_difference_le_of_norm_le hs1 hs2 hN h2 hy hk hhk
   have h2s : (0 : ℝ) < 2 ^ s - 2 := by
     simpa using sub_pos.2 (Real.rpow_lt_rpow_of_exponent_lt one_lt_two hs1)
-  -- the case `‖h‖ ≤ ‖k‖`
-  have key : ∀ h k : E, ‖k‖ < r / 4 → ‖h‖ ≤ ‖k‖ →
-      |u (y + h + k) - u (y + h) - u (y + k) + u y| ≤
-        (8 + 4 / (2 ^ s - 2)) * N * ‖h‖ * ‖k‖ ^ (s - 1) := by
-    intro h k hk hhk
-    rcases eq_or_ne h 0 with rfl | h0
-    · simp
-    have hk0 : 0 < ‖k‖ := (norm_pos_iff.2 h0).trans_le hhk
-    have hyk : y + k ∈ ball x₀ r := by
-      rw [mem_ball, dist_eq_norm] at hy ⊢
-      calc ‖y + k - x₀‖ = ‖(y - x₀) + k‖ := by congr 1; abel
-        _ ≤ ‖y - x₀‖ + ‖k‖ := norm_add_le _ _
-        _ < r := by linarith [norm_nonneg (y - x₀)]
-    have hyr : y ∈ ball x₀ r := ball_subset_ball (by linarith) hy
-    set D : E → ℝ := fun h ↦ u (y + h + k) - u (y + h) - u (y + k) + u y with hD
-    have hDA : ∀ h, ‖h‖ < 2 * ‖k‖ → |D h| ≤ 2 * N * (2 * ‖k‖) ^ s := fun h hh ↦ by
-      have e : D h = Δ_[(1 / 2 : ℝ) • (h + k)]^[2] u y -
-          Δ_[(1 / 2 : ℝ) • (h - k)]^[2] u (y + k) := by
-        have e1 : y + (2 : ℝ) • (1 / 2 : ℝ) • (h + k) = y + h + k := by module
-        have e2 : y + k + (2 : ℝ) • (1 / 2 : ℝ) • (h - k) = y + h := by module
-        have e3 : y + k + (1 / 2 : ℝ) • (h - k) = y + (1 / 2 : ℝ) • (h + k) := by module
-        rw [fwdDiff_iter_two_apply, fwdDiff_iter_two_apply, e1, e2, e3, hD]
-        ring
-      have hn : ∀ v : E, ‖v‖ ≤ ‖h‖ + ‖k‖ → ‖(1 / 2 : ℝ) • v‖ ≤ 2 * ‖k‖ := fun v hv ↦ by
-        rw [norm_smul, Real.norm_of_nonneg (by norm_num)]
-        linarith
-      have n1 := hn _ (norm_add_le h k)
-      have n2 := hn _ (norm_sub_le h k)
-      have b1 := h2 ((1 / 2 : ℝ) • (h + k)) (by linarith) y hyr
-      have b2 := h2 ((1 / 2 : ℝ) • (h - k)) (by linarith) (y + k) hyk
-      have b3 : N * ‖(1 / 2 : ℝ) • (h + k)‖ ^ s ≤ N * (2 * ‖k‖) ^ s := by gcongr
-      have b4 : N * ‖(1 / 2 : ℝ) • (h - k)‖ ^ s ≤ N * (2 * ‖k‖) ^ s := by gcongr
-      rw [e]
-      refine (abs_sub _ _).trans ((add_le_add (b1.trans b3) (b2.trans b4)).trans (le_of_eq ?_))
-      ring
-    have hDB : ∀ h, ‖h‖ < 2 * ‖k‖ / 2 →
-        |D ((2 : ℝ) • h) - 2 ^ (1 : ℝ) * D h| ≤ 2 * N * ‖h‖ ^ s := fun h hh ↦ by
-      have e : D ((2 : ℝ) • h) - 2 ^ (1 : ℝ) * D h = Δ_[h]^[2] u (y + k) - Δ_[h]^[2] u y := by
-        have e1 : y + k + (2 : ℝ) • h = y + (2 : ℝ) • h + k := by module
-        have e2 : y + k + h = y + h + k := by module
-        rw [fwdDiff_iter_two_apply, fwdDiff_iter_two_apply, e1, e2, hD, Real.rpow_one]
-        ring
-      rw [e]
-      have b1 := h2 h (by linarith) y hyr
-      have b2 := h2 h (by linarith) (y + k) hyk
-      exact (abs_sub _ _).trans (by linarith)
-    have h3 := abs_le_rpow_of_forall_abs_sub_two_rpow_mul_le zero_le_one hs1 (by positivity)
-      (by positivity) (by positivity) hDA hDB h0 (by linarith)
-    rw [Real.rpow_one, Real.rpow_one, Real.rpow_one, mul_div_cancel_left₀ _ two_ne_zero] at h3
-    refine h3.trans ?_
-    have h4 : (2 * ‖k‖) ^ s = 2 ^ s * (‖k‖ ^ (s - 1) * ‖k‖) := by
-      rw [Real.mul_rpow zero_le_two hk0.le, ← Real.rpow_add_one hk0.ne', sub_add_cancel]
-    have h5 : (2 : ℝ) ^ s ≤ 4 := by
-      have := Real.rpow_le_rpow_of_exponent_le one_le_two hs2.le
-      norm_num at this
-      exact this
-    have h6 : (2 * ‖k‖) ^ (s - 1) ≤ 2 * ‖k‖ ^ (s - 1) := by
-      rw [Real.mul_rpow zero_le_two hk0.le]
-      have := Real.rpow_le_rpow_of_exponent_le one_le_two (by linarith : s - 1 ≤ 1)
-      rw [Real.rpow_one] at this
-      gcongr
-    calc _ = (2 * N * (2 ^ s * ‖k‖ ^ (s - 1)) + 2 * N * (2 * ‖k‖) ^ (s - 1) / (2 ^ s - 2)) *
-          ‖h‖ := by rw [h4]; field_simp
-      _ ≤ (2 * N * (4 * ‖k‖ ^ (s - 1)) + 2 * N * (2 * ‖k‖ ^ (s - 1)) / (2 ^ s - 2)) * ‖h‖ := by
-          gcongr
-      _ = _ := by ring
-  rcases le_total ‖h‖ ‖k‖ with hhk | hhk
-  · exact key h k hk hhk
-  · have h3 := key k h hh hhk
-    have e : u (y + k + h) - u (y + k) - u (y + h) + u y =
-        u (y + h + k) - u (y + h) - u (y + k) + u y := by
-      rw [add_right_comm y k h]; ring
-    rw [e] at h3
-    refine h3.trans ?_
-    rcases eq_or_ne k 0 with rfl | k0
-    · rw [norm_zero, mul_zero, zero_mul]; positivity
-    have hk0 := norm_pos_iff.2 k0
-    have hh0 := hk0.trans_le hhk
-    have h4 : ‖k‖ * ‖h‖ ^ (s - 1) ≤ ‖h‖ * ‖k‖ ^ (s - 1) := by
-      have e1 : ∀ t : ℝ, 0 < t → t = t ^ (s - 1) * t ^ (2 - s) := fun t ht ↦ by
-        rw [← Real.rpow_add ht, show s - 1 + (2 - s) = 1 by ring, Real.rpow_one]
-      have e2 : ‖k‖ ^ (2 - s) ≤ ‖h‖ ^ (2 - s) :=
-        Real.rpow_le_rpow hk0.le hhk (by linarith)
-      calc ‖k‖ * ‖h‖ ^ (s - 1) = ‖k‖ ^ (s - 1) * ‖k‖ ^ (2 - s) * ‖h‖ ^ (s - 1) := by
-            rw [← e1 _ hk0]
-        _ ≤ ‖k‖ ^ (s - 1) * ‖h‖ ^ (2 - s) * ‖h‖ ^ (s - 1) := by gcongr
-        _ = ‖h‖ ^ (s - 1) * ‖h‖ ^ (2 - s) * ‖k‖ ^ (s - 1) := by ring
-        _ = _ := by rw [← e1 _ hh0]
-    have h5 : 0 ≤ (8 + 4 / (2 ^ s - 2)) * N := by positivity
-    calc _ = (8 + 4 / (2 ^ s - 2)) * N * (‖k‖ * ‖h‖ ^ (s - 1)) := by ring
-      _ ≤ (8 + 4 / (2 ^ s - 2)) * N * (‖h‖ * ‖k‖ ^ (s - 1)) := by gcongr
-      _ = _ := by ring
+  have h3 := abs_mixed_difference_le_of_norm_le hs1 hs2 hN h2 hy hh hhk
+  rw [add_right_comm y k h, sub_right_comm] at h3
+  refine h3.trans ?_
+  rw [mul_assoc, mul_assoc _ ‖h‖]
+  gcongr _ * ?_
+  rcases eq_or_ne k 0 with rfl | k0
+  · simp only [norm_zero, zero_mul]
+    positivity
+  have hk0 := norm_pos_iff.2 k0
+  have h4 := Real.rpow_le_rpow_of_exponent_ge (div_pos hk0 (hk0.trans_le hhk))
+    ((div_le_one (hk0.trans_le hhk)).2 hhk) (by linarith : s - 1 ≤ 1)
+  rwa [Real.rpow_one, Real.div_rpow hk0.le (norm_nonneg h),
+    div_le_div_iff₀ (hk0.trans_le hhk) (Real.rpow_pos_of_pos (hk0.trans_le hhk) _),
+    mul_comm (‖k‖ ^ (s - 1))] at h4
 
 /-- **`C^{1,s−1}` regularity from second differences**, `1 < s < 2`: if `|u| ≤ A` and
 `|Δ_h² u| ≤ N ‖h‖^s` on `B_r(x₀)`, then `u` is differentiable on `B_{r/8}(x₀)`, and its differential
@@ -194,15 +192,9 @@ theorem exists_hasFDerivAt_of_fwdDiff_two [FiniteDimensional ℝ E] {s r : ℝ} 
     rw [Real.coe_toNNReal _ (by positivity), Real.dist_eq, dist_eq_norm]
     rcases eq_or_ne y y' with rfl | hne
     · simp
-    have hd : ‖y - y'‖ < r / 4 := by
-      rw [mem_ball] at hy hy'
-      rw [← dist_eq_norm]
-      linarith [dist_triangle_right y y' x₀]
-    have hmem : ∀ h : E, ‖h‖ < r / 2 → y' + h ∈ ball x₀ r := fun h hh ↦ by
-      rw [mem_ball, dist_eq_norm] at hy' ⊢
-      calc ‖y' + h - x₀‖ = ‖(y' - x₀) + h‖ := by congr 1; abel
-        _ ≤ ‖y' - x₀‖ + ‖h‖ := norm_add_le _ _
-        _ < r := by linarith
+    have hd : ‖y - y'‖ < r / 4 := norm_sub_lt_of_mem_ball hy hy' (by linarith)
+    have hmem : ∀ h : E, ‖h‖ < r / 2 → y' + h ∈ ball x₀ r := fun h hh ↦
+      add_mem_ball_of_norm_le hy' hh.le (by linarith)
     have hy'r : y' ∈ ball x₀ r := by simpa using hmem 0 (by simpa using half_pos hr)
     have h3 := abs_le_rpow_of_forall_abs_sub_two_rpow_mul_le (D := fun h ↦ u (y' + h) - u y')
       (A := 2 * A) (B := N) zero_le_one hs1 (half_pos hr) (by positivity) hN
@@ -232,12 +224,9 @@ theorem exists_hasFDerivAt_of_fwdDiff_two [FiniteDimensional ℝ E] {s r : ℝ} 
     gcongr
     linarith
   · rw [(hp y hy).1.fderiv, (hp y' hy').1.fderiv]
-    refine (hp' y hy y' hy' ?_).trans ?_
-    · rw [mem_ball] at hy hy'
-      rw [← dist_eq_norm]
-      linarith [dist_triangle_right y y' x₀]
-    · gcongr
-      linarith
+    refine (hp' y hy y' hy' (norm_sub_lt_of_mem_ball hy hy' (by linarith))).trans ?_
+    gcongr
+    linarith
 
 /-- **Mixed third differences in terms of pure third differences.** -/
 theorem mixed_fwdDiff_eq_sum (u : E → ℝ) (h k x : E) :
@@ -281,11 +270,8 @@ theorem abs_mixed_fwdDiff_three_le {s N r : ℝ} (hs : 0 ≤ s) (hs3 : s ≤ 3) 
     (h3 : ∀ h : E, ‖h‖ < r → ∀ y ∈ ball x₀ r, |Δ_[h]^[3] u y| ≤ N * ‖h‖ ^ s) {y h k : E}
     (hy : y ∈ ball x₀ (r / 4)) (hh0 : 0 < ‖h‖) (hh : ‖h‖ < r / 8) (hk : ‖k‖ < 2 * ‖h‖) :
     |Δ_[h]^[2] (Δ_[k] u) y| ≤ 189 * N * ‖h‖ ^ s := by
-  have hmem : ∀ v : E, ‖v‖ ≤ 4 * ‖h‖ → y + v ∈ ball x₀ r := fun v hv ↦ by
-    rw [mem_ball, dist_eq_norm] at hy ⊢
-    calc ‖y + v - x₀‖ = ‖(y - x₀) + v‖ := by congr 1; abel
-      _ ≤ ‖y - x₀‖ + ‖v‖ := norm_add_le _ _
-      _ < r := by linarith
+  have hmem : ∀ v : E, ‖v‖ ≤ 4 * ‖h‖ → y + v ∈ ball x₀ r := fun v hv ↦
+    add_mem_ball_of_norm_le hy hv (by linarith)
   have hb : ∀ a z : E, ‖a‖ ≤ 3 * ‖h‖ → z ∈ ball x₀ r → |Δ_[a]^[3] u z| ≤ 27 * N * ‖h‖ ^ s := by
     intro a z ha hz
     have h27 : (3 : ℝ) ^ s ≤ 27 := by
@@ -328,6 +314,78 @@ theorem abs_mixed_fwdDiff_three_le {s N r : ℝ} (hs : 0 ≤ s) (hs3 : s ≤ 3) 
   exact abs_le.2 ⟨by linarith [b1.2, b2.2, b3.2, b4.1, b5.1, b6.1, b7.2],
     by linarith [b1.1, b2.1, b3.1, b4.2, b5.2, b6.2, b7.1]⟩
 
+/-- The double step in `k` for mixed differences. -/
+private theorem fwdDiff_two_fwdDiff_two_smul_sub (u : E → ℝ) (h k y : E) :
+    Δ_[h]^[2] (Δ_[(2 : ℝ) • k] u) y - 2 * Δ_[h]^[2] (Δ_[k] u) y = Δ_[h]^[2] (Δ_[k]^[2] u) y := by
+  have e : ∀ z, Δ_[(2 : ℝ) • k] u z - 2 * Δ_[k] u z = Δ_[k]^[2] u z := fun z ↦ by
+    rw [fwdDiff_iter_two_apply]
+    simp only [fwdDiff]
+    ring
+  simp only [fwdDiff_iter_two_apply (Δ_[(2 : ℝ) • k] u), fwdDiff_iter_two_apply (Δ_[k] u),
+    fwdDiff_iter_two_apply (Δ_[k]^[2] u), ← e]
+  ring
+
+/-- `2.8 < 2 ^ (3 / 2) < 3`. -/
+private theorem two_rpow_three_halves_mem_Ioo : (2 : ℝ) ^ (3 / 2 : ℝ) ∈ Ioo 2.8 3 := by
+  rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add two_pos, Real.rpow_one,
+    ← Real.sqrt_eq_rpow]
+  exact ⟨by linarith [Real.lt_sqrt_of_sq_lt (show (1.4 : ℝ) ^ 2 < 2 by norm_num)],
+    by linarith [(Real.sqrt_lt' (by norm_num)).2 (show (2 : ℝ) < 1.5 ^ 2 by norm_num)]⟩
+
+/-- The mixed fourth difference `Δ_h² Δ_k² u(y)` is bounded by `C N ‖h‖^{s−3/2} ‖k‖^{3/2}` for
+`‖k‖ < ‖h‖`, if `|Δ_h³ u| ≤ N ‖h‖^s` near `x₀` and `2 ≤ s ≤ 3`. -/
+private theorem abs_fwdDiff_two_fwdDiff_two_le {s N r : ℝ} (hs : 2 ≤ s) (hs3 : s ≤ 3)
+    (hN : 0 ≤ N) {u : E → ℝ} {x₀ : E}
+    (h3 : ∀ h : E, ‖h‖ < r → ∀ y ∈ ball x₀ r, |Δ_[h]^[3] u y| ≤ N * ‖h‖ ^ s) {y h k : E}
+    (hy : y ∈ ball x₀ (r / 4)) (hh : ‖h‖ < r / 8) (k0 : k ≠ 0) (hk : ‖k‖ < ‖h‖) :
+    |Δ_[h]^[2] (Δ_[k]^[2] u) y| ≤ 1717 * (N * ‖h‖ ^ (s - 3 / 2)) * ‖k‖ ^ (3 / 2 : ℝ) := by
+  have hh0 : 0 < ‖h‖ := (norm_nonneg k).trans_lt hk
+  obtain ⟨hq, hq'⟩ := two_rpow_three_halves_mem_Ioo
+  set B := N * ‖h‖ ^ (s - 3 / 2) with hB
+  have hB0 : 0 ≤ B := by positivity
+  have hP : N * ‖h‖ ^ s = B * ‖h‖ ^ (3 / 2 : ℝ) := by
+    rw [hB, mul_assoc, ← Real.rpow_add hh0, sub_add_cancel]
+  have hD := fun k (hk : ‖k‖ < 2 * ‖h‖) ↦ abs_mixed_fwdDiff_three_le (by linarith) hs3 hN h3 hy hh0
+    hh (k := k) hk
+  have hEA : ∀ k : E, ‖k‖ < ‖h‖ →
+      |Δ_[h]^[2] (Δ_[k]^[2] u) y| ≤ 567 * (B * ‖h‖ ^ (3 / 2 : ℝ)) := fun k hk ↦ by
+    have b1 := abs_le.1 (hD k (by linarith))
+    have b2 := abs_le.1 (hD ((2 : ℝ) • k) (by rw [norm_smul, Real.norm_ofNat]; linarith))
+    rw [← fwdDiff_two_fwdDiff_two_smul_sub, ← hP]
+    exact abs_le.2 ⟨by linarith, by linarith⟩
+  have hEB : ∀ k : E, ‖k‖ < ‖h‖ / 2 → |Δ_[h]^[2] (Δ_[(2 : ℝ) • k]^[2] u) y -
+      4 * Δ_[h]^[2] (Δ_[k]^[2] u) y| ≤ 16 * B * ‖k‖ ^ (3 / 2 : ℝ) := fun k hk ↦ by
+    have hks : N * ‖k‖ ^ s ≤ B * ‖k‖ ^ (3 / 2 : ℝ) := by
+      rw [show s = s - 3 / 2 + 3 / 2 by ring,
+        Real.rpow_add_of_nonneg (norm_nonneg k) (by linarith) (by norm_num), ← mul_assoc, hB]
+      gcongr <;> linarith
+    rw [show Δ_[h]^[2] (Δ_[(2 : ℝ) • k]^[2] u) y - 4 * Δ_[h]^[2] (Δ_[k]^[2] u) y =
+        Δ_[h]^[2] (fun z ↦ Δ_[(2 : ℝ) • k]^[2] u z - 4 * Δ_[k]^[2] u z) y by
+      simp only [fwdDiff_iter_two_apply _ h]
+      ring]
+    refine (abs_fwdDiff_iter_le h 2 (B := 4 * (N * ‖k‖ ^ s)) fun j hj ↦ ?_).trans (by linarith)
+    have h5 := abs_fwdDiff_iter_add_self_sub_le k 2 u (y + j • h) (B := N * ‖k‖ ^ s)
+      fun i hi ↦ h3 k (by linarith) _ ?_
+    · rw [two_smul]
+      norm_num at h5 ⊢
+      linarith
+    · have n1 : ‖j • h‖ ≤ 2 * ‖h‖ := (norm_nsmul_le).trans (by gcongr; exact_mod_cast hj)
+      have n2 : ‖i • k‖ ≤ 1 * ‖k‖ :=
+        (norm_nsmul_le).trans (by gcongr; exact_mod_cast Nat.lt_succ_iff.1 hi)
+      rw [add_assoc]
+      exact add_mem_ball_of_norm_le hy (norm_add_le_of_le n1 n2) (by linarith)
+  refine (abs_le_rpow_of_forall_abs_sub_mul_le (D := fun k ↦ Δ_[h]^[2] (Δ_[k]^[2] u) y)
+    (by norm_num) (by linarith : (2 : ℝ) ^ (3 / 2 : ℝ) < 4) hh0 (by positivity)
+    (by positivity) hEA hEB k0 hk).trans ?_
+  gcongr
+  have h6 : 16 * B / (4 - 2 ^ (3 / 2 : ℝ)) ≤ 16 * B := div_le_self (by positivity) (by linarith)
+  have h7 : 567 * (B * ‖h‖ ^ (3 / 2 : ℝ)) * ((‖h‖ / 2) ^ (3 / 2 : ℝ))⁻¹ =
+      567 * B * 2 ^ (3 / 2 : ℝ) := by
+    rw [Real.div_rpow hh0.le zero_le_two]
+    field_simp
+  rw [h7]
+  nlinarith
+
 /-- **The gain of a factor `‖k‖`**: `|Δ_h² Δ_k u(y)| ≤ C N ‖h‖^{s−1} ‖k‖` for `‖k‖ < ‖h‖`, if
 `|Δ_h³ u| ≤ N ‖h‖^s` near `x₀` and `2 ≤ s ≤ 3`. -/
 theorem abs_fwdDiff_two_fwdDiff_le {s N r : ℝ} (hs : 2 ≤ s) (hs3 : s ≤ 3) (hN : 0 ≤ N)
@@ -336,122 +394,70 @@ theorem abs_fwdDiff_two_fwdDiff_le {s N r : ℝ} (hs : 2 ≤ s) (hs3 : s ≤ 3) 
     (hy : y ∈ ball x₀ (r / 4)) (hh : ‖h‖ < r / 8) (hk : ‖k‖ < ‖h‖) :
     |Δ_[h]^[2] (Δ_[k] u) y| ≤ 5000 * N * ‖h‖ ^ (s - 1) * ‖k‖ := by
   rcases eq_or_ne k 0 with rfl | k0
-  · have e : Δ_[(0 : E)] u = fun _ ↦ 0 := by funext z; simp [fwdDiff]
-    rw [e]
-    simp
+  · simp [fwdDiff_iter_two_apply, fwdDiff]
   have hh0 : 0 < ‖h‖ := (norm_nonneg k).trans_lt hk
-  set ρ := ‖h‖ with hρ
-  have hD := fun k (hk : ‖k‖ < 2 * ρ) ↦ abs_mixed_fwdDiff_three_le (by linarith) hs3 hN h3 hy hh0 hh
-    (k := k) hk
-  -- the double step
-  have hDE : ∀ k : E, Δ_[h]^[2] (Δ_[(2 : ℝ) • k] u) y - 2 * Δ_[h]^[2] (Δ_[k] u) y =
-      Δ_[h]^[2] (Δ_[k]^[2] u) y := fun k ↦ by
-    have e : ∀ z, Δ_[(2 : ℝ) • k] u z - 2 * Δ_[k] u z = Δ_[k]^[2] u z := fun z ↦ by
-      rw [fwdDiff_iter_two_apply]
-      simp only [fwdDiff]
-      ring
-    simp only [fwdDiff_iter_two_apply (Δ_[(2 : ℝ) • k] u), fwdDiff_iter_two_apply (Δ_[k] u),
-      fwdDiff_iter_two_apply (Δ_[k]^[2] u), ← e]
-    ring
-  set P := N * ρ ^ s with hP
-  have hP0 : 0 ≤ P := by positivity
-  have hEA : ∀ k : E, ‖k‖ < ρ → |Δ_[h]^[2] (Δ_[k]^[2] u) y| ≤ 567 * P := fun k hk ↦ by
-    have b1 := abs_le.1 (hD k (by linarith))
-    have b2 := abs_le.1 (hD ((2 : ℝ) • k) (by rw [norm_smul, Real.norm_ofNat]; linarith))
-    rw [← hDE]
-    exact abs_le.2 ⟨by linarith, by linarith⟩
-  set B := N * ρ ^ (s - 3 / 2) with hB
-  have hB0 : 0 ≤ B := by positivity
-  have hEB : ∀ k : E, ‖k‖ < ρ / 2 → |Δ_[h]^[2] (Δ_[(2 : ℝ) • k]^[2] u) y -
-      4 * Δ_[h]^[2] (Δ_[k]^[2] u) y| ≤ 16 * B * ‖k‖ ^ (3 / 2 : ℝ) := fun k hk ↦ by
-    have e : Δ_[h]^[2] (Δ_[(2 : ℝ) • k]^[2] u) y - 4 * Δ_[h]^[2] (Δ_[k]^[2] u) y =
-        Δ_[h]^[2] (fun z ↦ Δ_[(2 : ℝ) • k]^[2] u z - 4 * Δ_[k]^[2] u z) y := by
-      simp only [fwdDiff_iter_two_apply _ h]
-      ring
-    rw [e]
-    have hks : ‖k‖ ^ s ≤ ρ ^ (s - 3 / 2) * ‖k‖ ^ (3 / 2 : ℝ) := by
-      rcases eq_or_ne k 0 with rfl | k0
-      · rw [norm_zero, Real.zero_rpow (by linarith), Real.zero_rpow (by norm_num), mul_zero]
-      · calc ‖k‖ ^ s = ‖k‖ ^ (s - 3 / 2) * ‖k‖ ^ (3 / 2 : ℝ) := by
-              rw [← Real.rpow_add (norm_pos_iff.2 k0), sub_add_cancel]
-          _ ≤ _ := by gcongr <;> linarith
-    refine (abs_fwdDiff_iter_le h 2 (B := 4 * (N * ‖k‖ ^ s)) fun j hj ↦ ?_).trans ?_
-    · have h5 := abs_fwdDiff_iter_add_self_sub_le k 2 u (y + j • h) (B := N * ‖k‖ ^ s)
-        fun i hi ↦ h3 k (by linarith) _ ?_
-      · rw [two_smul]
-        norm_num at h5 ⊢
-        linarith
-      · have hj' : (j : ℝ) ≤ 2 := by exact_mod_cast hj
-        have hi' : (i : ℝ) ≤ 1 := by exact_mod_cast Nat.lt_succ_iff.1 hi
-        have n1 : ‖j • h‖ ≤ 2 * ρ := (norm_nsmul_le).trans (by gcongr)
-        have n2 : ‖i • k‖ ≤ 1 * ‖k‖ := (norm_nsmul_le).trans (by gcongr)
-        rw [mem_ball, dist_eq_norm] at hy ⊢
-        calc ‖y + j • h + i • k - x₀‖ = ‖(y - x₀) + j • h + i • k‖ := by congr 1; abel
-          _ ≤ ‖y - x₀‖ + ‖j • h‖ + ‖i • k‖ := norm_add₃_le
-          _ < r := by linarith
-    · calc _ = 16 * N * ‖k‖ ^ s := by ring
-        _ ≤ 16 * N * (ρ ^ (s - 3 / 2) * ‖k‖ ^ (3 / 2 : ℝ)) := by gcongr
-        _ = _ := by rw [hB]; ring
-  have hsq : (2 : ℝ) ^ (3 / 2 : ℝ) = 2 * √2 := by
-    rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add two_pos, Real.rpow_one,
-      ← Real.sqrt_eq_rpow]
-  have hs1 : (1.4 : ℝ) < √2 := Real.lt_sqrt_of_sq_lt (by norm_num)
-  have hs2 : √2 < 1.5 := (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
-  have hPB : P * ((ρ / 2) ^ (3 / 2 : ℝ))⁻¹ ≤ 3 * B := by
-    rw [Real.div_rpow hh0.le zero_le_two, hsq, inv_div]
-    have e : P = B * ρ ^ (3 / 2 : ℝ) := by
-      rw [hP, hB, mul_assoc, ← Real.rpow_add hh0, sub_add_cancel]
-    have hρ' : 0 < ρ ^ (3 / 2 : ℝ) := by positivity
-    rw [e, mul_assoc, mul_div_cancel₀ _ hρ'.ne']
-    nlinarith
-  have hE : ∀ k : E, k ≠ 0 → ‖k‖ < ρ →
-      |Δ_[h]^[2] (Δ_[k]^[2] u) y| ≤ 1717 * B * ‖k‖ ^ (3 / 2 : ℝ) := fun k k0 hk ↦ by
-    refine (abs_le_rpow_of_forall_abs_sub_mul_le (D := fun k ↦ Δ_[h]^[2] (Δ_[k]^[2] u) y)
-      (γ := 3 / 2) (q := 4) (by norm_num) (by rw [hsq]; linarith) hh0
-      (by positivity : 0 ≤ 567 * P) (by positivity : 0 ≤ 16 * B) hEA hEB k0 hk).trans ?_
-    gcongr
-    have h6 : 16 * B / (4 - 2 ^ (3 / 2 : ℝ)) ≤ 16 * B := by
-      refine div_le_self (by positivity) ?_
-      rw [hsq]; linarith
-    linarith
+  obtain ⟨hq, -⟩ := two_rpow_three_halves_mem_Ioo
   have hfin := abs_le_rpow_of_forall_abs_sub_two_rpow_mul_le
     (D := fun k ↦ Δ_[h]^[2] (Δ_[k] u) y) (p := 1) (γ := 3 / 2) zero_le_one (by norm_num) hh0
-    (by positivity : 0 ≤ 189 * P) (by positivity : 0 ≤ 1717 * B)
-    (fun k hk ↦ by simpa only [hP, mul_assoc] using hD k (by linarith)) (fun k hk ↦ ?_) k0 hk
+    (by positivity) (by positivity : 0 ≤ 1717 * (N * ‖h‖ ^ (s - 3 / 2)))
+    (fun k hk ↦ abs_mixed_fwdDiff_three_le (by linarith) hs3 hN h3 hy hh0 hh (k := k)
+      (by linarith)) (fun k hk ↦ ?_) k0 hk
   · refine hfin.trans ?_
     rw [Real.rpow_one, Real.rpow_one, Real.rpow_one]
-    refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg k)
-    have e1 : 189 * P * (ρ / 2)⁻¹ = 378 * (N * ρ ^ (s - 1)) := by
-      have : ρ ^ s = ρ ^ (s - 1) * ρ := by rw [← Real.rpow_add_one hh0.ne', sub_add_cancel]
-      rw [hP, this]
+    gcongr
+    have e1 : 189 * N * ‖h‖ ^ s * (‖h‖ / 2)⁻¹ = 378 * (N * ‖h‖ ^ (s - 1)) := by
+      rw [Real.rpow_sub_one hh0.ne']
       field_simp
       ring
-    have e2 : 1717 * B * ρ ^ (3 / 2 - 1 : ℝ) = 1717 * (N * ρ ^ (s - 1)) := by
-      rw [hB, mul_assoc, mul_assoc, ← Real.rpow_add hh0]
-      congr 3
-      ring
-    have e3 : 1717 * (N * ρ ^ (s - 1)) / (2 ^ (3 / 2 : ℝ) - 2) ≤ 2 * (1717 * (N * ρ ^ (s - 1))) :=
-      by
-      rw [div_le_iff₀ (by rw [hsq]; linarith), hsq]
-      have : 0 ≤ 1717 * (N * ρ ^ (s - 1)) := by positivity
+    have e2 : 1717 * (N * ‖h‖ ^ (s - 3 / 2)) * ‖h‖ ^ (3 / 2 - 1 : ℝ) =
+        1717 * (N * ‖h‖ ^ (s - 1)) := by
+      rw [mul_assoc, mul_assoc, ← Real.rpow_add hh0]
+      ring_nf
+    have h0 : 0 ≤ N * ‖h‖ ^ (s - 1) := by positivity
+    have e3 : 1717 * (N * ‖h‖ ^ (s - 1)) / (2 ^ (3 / 2 : ℝ) - 2) ≤
+        2 * (1717 * (N * ‖h‖ ^ (s - 1))) := by
+      rw [div_le_iff₀ (by linarith)]
       nlinarith
     rw [e1, e2]
-    have : 0 ≤ N * ρ ^ (s - 1) := by positivity
     linarith
   · rw [Real.rpow_one]
     rcases eq_or_ne k 0 with rfl | k0
     · simp [fwdDiff_iter_two_apply, fwdDiff]
-    · rw [hDE]
-      exact hE k k0 (by linarith)
+    · rw [fwdDiff_two_fwdDiff_two_smul_sub]
+      exact abs_fwdDiff_two_fwdDiff_two_le hs hs3 hN h3 hy hh k0 (by linarith)
 
-/-- A linear bound of a function near a zero bounds its derivative there. -/
-private theorem abs_deriv_le_of_bound {φ : ℝ → ℝ} {φ' K δ : ℝ} (hφ : HasDerivAt φ φ' 0) (hδ : 0 < δ)
-    (h0 : φ 0 = 0) (hK : 0 ≤ K) (h : ∀ t, |t| < δ → |φ t| ≤ K * |t|) : |φ'| ≤ K := by
-  have h1 := HasFDerivAt.le_of_lip' hφ.hasFDerivAt hK (by
-    filter_upwards [ball_mem_nhds (0 : ℝ) hδ] with t ht
-    rw [mem_ball_zero_iff, Real.norm_eq_abs] at ht
-    simpa [h0] using h t ht)
-  simpa using h1
+/-- **Second differences of a partial derivative**: `|Δ_h² ∂_e u(y)| ≤ C N ‖e‖ ‖h‖^{s−1}` if
+`|Δ_h³ u| ≤ N ‖h‖^s` near `x₀`. The function `Δ_h² u` has the increments `Δ_h² Δ_k u(y)`, which are
+bounded by `C N ‖h‖^{s−1} ‖k‖`. -/
+private theorem abs_fwdDiff_two_fderiv_apply_le {s N r : ℝ} (hs : 2 ≤ s) (hs3 : s ≤ 3)
+    (hN : 0 ≤ N) {u : E → ℝ} {x₀ : E}
+    (h3 : ∀ h : E, ‖h‖ < r → ∀ y ∈ ball x₀ r, |Δ_[h]^[3] u y| ≤ N * ‖h‖ ^ s)
+    (hd : ∀ y ∈ ball x₀ (r / 64), DifferentiableAt ℝ u y) (e : E) {y h : E}
+    (hy : y ∈ ball x₀ (r / 256)) (hh : ‖h‖ < r / 256) :
+    |Δ_[h]^[2] (fun z ↦ fderiv ℝ u z e) y| ≤ 5000 * N * ‖e‖ * ‖h‖ ^ (s - 1) := by
+  rcases eq_or_ne h 0 with rfl | h0
+  · rw [show Δ_[(0 : E)]^[2] (fun z ↦ fderiv ℝ u z e) y = 0 by simp [fwdDiff], abs_zero]
+    positivity
+  have hpt {v : E} (hv : ‖v‖ ≤ 2 * ‖h‖) :
+      HasFDerivAt (fun z ↦ u (z + v)) (fderiv ℝ u (y + v)) y := by
+    refine (hasFDerivAt_comp_add_right v).2 (hd _ ?_).hasFDerivAt
+    rw [mem_ball, dist_eq_norm] at hy ⊢
+    rw [add_sub_right_comm]
+    linarith [norm_add_le (y - x₀) v, norm_nonneg h]
+  have hφ := ((hpt (v := (2 : ℝ) • h) (by rw [norm_smul, Real.norm_ofNat])).sub
+    ((hpt (v := h) (by linarith [norm_nonneg h])).const_mul 2)).add (hpt (v := 0) (by simp))
+  have hL := hφ.le_of_lip' (C := 5000 * N * ‖h‖ ^ (s - 1)) (by positivity) (by
+    filter_upwards [ball_mem_nhds y (norm_pos_iff.2 h0)] with z hz
+    rw [mem_ball, dist_eq_norm] at hz
+    refine le_trans (le_of_eq ?_) (abs_fwdDiff_two_fwdDiff_le hs hs3 hN h3
+      (ball_subset_ball (by linarith [norm_nonneg h]) hy) (by linarith [norm_nonneg h]) hz)
+    rw [Real.norm_eq_abs, fwdDiff_iter_two_apply]
+    simp only [fwdDiff, Pi.add_apply, Pi.sub_apply, add_right_comm y _ (z - y),
+      add_sub_cancel, add_zero]
+    ring_nf)
+  refine (le_of_eq ?_).trans ((ContinuousLinearMap.le_of_opNorm_le _ hL e).trans_eq (by ring))
+  rw [fwdDiff_iter_two_apply, ← Real.norm_eq_abs]
+  simp
 
 /-- **Second differences from third differences**: on `B_{r/8}(x₀)`, for every exponent `γ ≤ s`,
 `γ < 2`. -/
@@ -493,6 +499,37 @@ theorem abs_fwdDiff_two_le_of_three {s γ r : ℝ} (hγ0 : 0 < γ) (hγ2 : γ < 
           ring
       _ ≤ _ := by linarith
 
+/-- **`C^{2,α}` regularity from partial derivatives**: let `u` be differentiable on an open set `U`,
+and let every partial derivative `∂_e u` be differentiable on `U` with a differential bounded by
+`K ‖e‖` and Hölder continuous with the constant `K ‖e‖`. Then `u` is in `C^{2,α}` on `U`, and the
+second differential is bounded by `K` and Hölder continuous with the constant `K`. -/
+theorem contDiffHolderOn_two_of_forall_fderiv_apply [FiniteDimensional ℝ E] {u : E → ℝ} {U : Set E}
+    (hU : IsOpen U) {α K : ℝ} (hα : 0 < α) (hK : 0 ≤ K) (hu : DifferentiableOn ℝ u U)
+    (hd : ∀ e, ∀ y ∈ U, DifferentiableAt ℝ (fun z ↦ fderiv ℝ u z e) y ∧
+      ‖fderiv ℝ (fun z ↦ fderiv ℝ u z e) y‖ ≤ K * ‖e‖)
+    (hh : ∀ e, ∀ y ∈ U, ∀ y' ∈ U, ‖fderiv ℝ (fun z ↦ fderiv ℝ u z e) y -
+      fderiv ℝ (fun z ↦ fderiv ℝ u z e) y'‖ ≤ K * ‖e‖ * ‖y - y'‖ ^ α) :
+    ContDiffHolderOn 2 α u U ∧ (∀ y ∈ U, ‖fderiv ℝ (fderiv ℝ u) y‖ ≤ K) ∧
+      ∀ y ∈ U, ∀ y' ∈ U,
+        ‖fderiv ℝ (fderiv ℝ u) y - fderiv ℝ (fderiv ℝ u) y'‖ ≤ K * ‖y - y'‖ ^ α := by
+  have hC1 : ContDiffHolderOn 1 α (fderiv ℝ u) U :=
+    ContDiffHolderOn.of_clm_apply hU fun e ↦ (contDiffHolderOn_succ_iff hU).2
+      ⟨fun y hy ↦ (hd e y hy).1.differentiableWithinAt, (contDiffHolderOn_zero_iff hα).2
+        fun x hx ↦ ⟨K * ‖e‖, by positivity, _, hU.mem_nhds hx, fun y hy z hz ↦ by
+          simpa only [dist_eq_norm] using hh e y hy z hz⟩⟩
+  have happ : ∀ y ∈ U, ∀ v e : E,
+      fderiv ℝ (fderiv ℝ u) y v e = fderiv ℝ (fun z ↦ fderiv ℝ u z e) y v := fun y hy v e ↦ by
+    have h1 := (((contDiffHolderOn_succ_iff hU).1 hC1).1 y hy).differentiableAt (hU.mem_nhds hy)
+    rw [(h1.hasFDerivAt.clm_apply (hasFDerivAt_const e y)).fderiv]
+    simp
+  refine ⟨(contDiffHolderOn_succ_iff hU).2 ⟨hu, hC1⟩, fun y hy ↦ ?_, fun y hy y' hy' ↦ ?_⟩
+  · refine ContinuousLinearMap.opNorm_le_bound₂ _ hK fun v e ↦ ?_
+    rw [happ y hy]
+    exact (ContinuousLinearMap.le_of_opNorm_le _ (hd e y hy).2 v).trans_eq (by ring)
+  · refine ContinuousLinearMap.opNorm_le_bound₂ _ (by positivity) fun v e ↦ ?_
+    rw [sub_apply, sub_apply, happ y hy, happ y' hy', ← sub_apply]
+    exact (ContinuousLinearMap.le_of_opNorm_le _ (hh e y hy y' hy') v).trans_eq (by ring)
+
 /-- **`C^{2,s−2}` regularity from third differences**, `2 < s < 3`: if `|u| ≤ A` and
 `|Δ_h³ u| ≤ N ‖h‖^s` on `B_r(x₀)`, then `u` is in `C^{2,s−2}` on `B_{r/2^{11}}(x₀)`, and the second
 differential is bounded by `C (A + N)` and Hölder continuous with this constant. -/
@@ -527,6 +564,7 @@ theorem contDiffHolderOn_two_of_fwdDiff_three [FiniteDimensional ℝ E] {s r : �
       rw [hc₁, mul_assoc]
       gcongr
       linarith
+  have hsubU : ball x₀ (r / 2048) ⊆ ball x₀ (r / 64) := ball_subset_ball (by linarith)
   -- the partial derivatives
   have hg : ∀ e : E, (∀ y ∈ ball x₀ (r / 2048), DifferentiableAt ℝ (fun z ↦ fderiv ℝ u z e) y ∧
       ‖fderiv ℝ (fun z ↦ fderiv ℝ u z e) y‖ ≤ C₂ * (c₁ + 5000) * (A + N) * ‖e‖) ∧
@@ -539,51 +577,9 @@ theorem contDiffHolderOn_two_of_fwdDiff_three [FiniteDimensional ℝ E] {s r : �
       exact mul_le_mul_of_nonneg_right (hDu y (ball_subset_ball (by linarith) hy)).2
         (norm_nonneg e)
     have a2 : ∀ h : E, ‖h‖ < r / 256 → ∀ y ∈ ball x₀ (r / 256),
-        |Δ_[h]^[2] (fun z ↦ fderiv ℝ u z e) y| ≤ 5000 * N * ‖e‖ * ‖h‖ ^ (s - 1) := by
-      intro h hh y hy
-      rcases eq_or_ne h 0 with rfl | h0
-      · rw [fwdDiff_iter_two_apply]
-        simp only [smul_zero, add_zero]
-        rw [show ∀ a : ℝ, a - 2 * a + a = 0 from fun a ↦ by ring, abs_zero]
-        positivity
-      have hh0 := norm_pos_iff.2 h0
-      have hy' : ‖y - x₀‖ < r / 256 := by rwa [mem_ball, dist_eq_norm] at hy
-      have hpt : ∀ v : E, ‖v‖ ≤ 2 * ‖h‖ → DifferentiableAt ℝ u (y + v) := fun v hv ↦ by
-        refine (hDu _ ?_).1
-        rw [mem_ball, dist_eq_norm]
-        calc ‖y + v - x₀‖ = ‖(y - x₀) + v‖ := by congr 1; abel
-          _ ≤ ‖y - x₀‖ + ‖v‖ := norm_add_le _ _
-          _ < r / 64 := by linarith
-      have hder : ∀ v : E, ‖v‖ ≤ 2 * ‖h‖ →
-          HasDerivAt (fun t : ℝ ↦ Δ_[t • e] u (y + v)) (fderiv ℝ u (y + v) e) 0 := fun v hv ↦ by
-        have a1 : HasDerivAt (fun t : ℝ ↦ y + v + t • e) e 0 := by
-          simpa using ((hasDerivAt_id (0 : ℝ)).smul_const e).const_add (y + v)
-        have a2 : HasFDerivAt u (fderiv ℝ u (y + v)) (y + v + (0 : ℝ) • e) := by
-          simpa using (hpt v hv).hasFDerivAt
-        exact (a2.comp_hasDerivAt (0 : ℝ) a1).sub_const (u (y + v))
-      have g0 := hder 0 (by simp)
-      have g1 := hder h (by linarith)
-      have g2 := hder ((2 : ℝ) • h) (by rw [norm_smul, Real.norm_ofNat])
-      rw [add_zero] at g0
-      have hφ := (g2.fun_sub (g1.const_mul 2)).fun_add g0
-      have hφe : (fun t : ℝ ↦ Δ_[t • e] u (y + (2 : ℝ) • h) - 2 * Δ_[t • e] u (y + h) +
-          Δ_[t • e] u y) = fun t ↦ Δ_[h]^[2] (Δ_[t • e] u) y :=
-        funext fun t ↦ (fwdDiff_iter_two_apply _ h y).symm
-      rw [hφe] at hφ
-      rw [fwdDiff_iter_two_apply]
-      have hδ : 0 < ‖h‖ / (‖e‖ + 1) := by positivity
-      refine (abs_deriv_le_of_bound hφ hδ ?_ (K := 5000 * N * ‖h‖ ^ (s - 1) * ‖e‖) (by positivity)
-        fun t ht ↦ ?_).trans (le_of_eq (by ring))
-      · rw [zero_smul, fwdDiff_iter_two_apply]
-        simp [fwdDiff]
-      · have hte : ‖t • e‖ < ‖h‖ := by
-          rw [norm_smul, Real.norm_eq_abs]
-          rw [lt_div_iff₀ (by positivity)] at ht
-          nlinarith [abs_nonneg t, norm_nonneg e]
-        refine (abs_fwdDiff_two_fwdDiff_le hs2.le hs3.le hN h3
-          (ball_subset_ball (by linarith) hy) (by linarith) hte).trans (le_of_eq ?_)
-        rw [norm_smul, Real.norm_eq_abs]
-        ring
+        |Δ_[h]^[2] (fun z ↦ fderiv ℝ u z e) y| ≤ 5000 * N * ‖e‖ * ‖h‖ ^ (s - 1) :=
+      fun h hh y hy ↦ abs_fwdDiff_two_fderiv_apply_le hs2.le hs3.le hN h3
+        (fun y hy ↦ (hDu y hy).1) e hy hh
     obtain ⟨f1, f2⟩ := reg₂ (fun z ↦ fderiv ℝ u z e) x₀ (c₁ * (A + N) * ‖e‖) (5000 * N * ‖e‖)
       (by positivity) (by positivity) a1 a2
     rw [div_div, show (256 : ℝ) * 8 = 2048 by norm_num] at f1 f2
@@ -598,54 +594,14 @@ theorem contDiffHolderOn_two_of_fwdDiff_three [FiniteDimensional ℝ E] {s r : �
       calc C₂ * (5000 * N * ‖e‖) ≤
             C₂ * (5000 * N * ‖e‖) + C₂ * (c₁ * (A + N) * ‖e‖ + 5000 * A * ‖e‖) := by linarith
         _ = _ := by ring
-  set K := C₂ * (c₁ + 5000) * (A + N) with hK
-  have hK0 : 0 ≤ K := by positivity
-  have hU : IsOpen (ball x₀ (r / 2048)) := isOpen_ball
-  have hsubU : ball x₀ (r / 2048) ⊆ ball x₀ (r / 64) := ball_subset_ball (by linarith)
-  have hα : 0 < s - 2 := by linarith
-  have hC1 : ContDiffHolderOn 1 (s - 2) (fderiv ℝ u) (ball x₀ (r / 2048)) := by
-    refine ContDiffHolderOn.of_clm_apply hU fun e ↦ (contDiffHolderOn_succ_iff hU).2
-      ⟨fun y hy ↦ ((hg e).1 y hy).1.differentiableWithinAt, (contDiffHolderOn_zero_iff hα).2 ?_⟩
-    exact fun x hx ↦ ⟨K * ‖e‖, by positivity, _, hU.mem_nhds hx, fun y hy z hz ↦ by
-      rw [dist_eq_norm]
-      exact (hg e).2 y hy z hz⟩
-  have hdiff : ∀ y ∈ ball x₀ (r / 2048), DifferentiableAt ℝ (fderiv ℝ u) y := fun y hy ↦
-    (((contDiffHolderOn_succ_iff hU).1 hC1).1 y hy).differentiableAt (hU.mem_nhds hy)
-  have happ : ∀ y ∈ ball x₀ (r / 2048), ∀ v e : E,
-      fderiv ℝ (fderiv ℝ u) y v e = fderiv ℝ (fun z ↦ fderiv ℝ u z e) y v := fun y hy v e ↦ by
-    have h1 := ((hdiff y hy).hasFDerivAt.clm_apply (hasFDerivAt_const e y)).fderiv
-    rw [h1]
-    simp
-  refine ⟨(contDiffHolderOn_succ_iff hU).2
-    ⟨fun y hy ↦ (hDu y (hsubU hy)).1.differentiableWithinAt, hC1⟩, fun y hy ↦ ⟨?_, ?_⟩,
-      fun y hy y' hy' ↦ ?_⟩
-  · refine (hDu y (hsubU hy)).2.trans ?_
+  obtain ⟨g1, g2, g3⟩ := contDiffHolderOn_two_of_forall_fderiv_apply isOpen_ball
+    (by linarith : 0 < s - 2) (by positivity : 0 ≤ C₂ * (c₁ + 5000) * (A + N))
+    (fun y hy ↦ (hDu y (hsubU hy)).1.differentiableWithinAt) (fun e ↦ (hg e).1) fun e ↦ (hg e).2
+  refine ⟨g1, fun y hy ↦ ⟨(hDu y (hsubU hy)).2.trans ?_, (g2 y hy).trans ?_⟩, fun y hy y' hy' ↦
+    (g3 y hy y' hy').trans ?_⟩
+  all_goals
     gcongr
     linarith [(by positivity : 0 ≤ C₂ * (c₁ + 5000))]
-  · refine ContinuousLinearMap.opNorm_le_bound₂ _ (by positivity) fun v e ↦ ?_
-    rw [happ y hy]
-    calc _ ≤ ‖fderiv ℝ (fun z ↦ fderiv ℝ u z e) y‖ * ‖v‖ := ContinuousLinearMap.le_opNorm _ _
-      _ ≤ K * ‖e‖ * ‖v‖ := by gcongr; exact ((hg e).1 y hy).2
-      _ = K * ‖v‖ * ‖e‖ := by ring
-      _ ≤ _ := by
-        rw [hK]
-        gcongr
-        linarith
-  · refine ContinuousLinearMap.opNorm_le_bound₂ _ (by positivity) fun v e ↦ ?_
-    have e1 : (fderiv ℝ (fderiv ℝ u) y - fderiv ℝ (fderiv ℝ u) y') v e =
-        (fderiv ℝ (fun z ↦ fderiv ℝ u z e) y - fderiv ℝ (fun z ↦ fderiv ℝ u z e) y') v := by
-      change fderiv ℝ (fderiv ℝ u) y v e - fderiv ℝ (fderiv ℝ u) y' v e = _
-      rw [happ y hy, happ y' hy']
-      rfl
-    rw [e1]
-    calc _ ≤ ‖fderiv ℝ (fun z ↦ fderiv ℝ u z e) y - fderiv ℝ (fun z ↦ fderiv ℝ u z e) y'‖ * ‖v‖ :=
-          ContinuousLinearMap.le_opNorm _ _
-      _ ≤ K * ‖e‖ * ‖y - y'‖ ^ (s - 2) * ‖v‖ := by gcongr; exact (hg e).2 y hy y' hy'
-      _ = K * ‖y - y'‖ ^ (s - 2) * ‖v‖ * ‖e‖ := by ring
-      _ ≤ _ := by
-        rw [hK]
-        gcongr
-        linarith
 
 /-- **`C^{1,s−1}` regularity from third differences**, `1 < s < 2`. -/
 theorem exists_hasFDerivAt_of_fwdDiff_three [FiniteDimensional ℝ E] {s r : ℝ} (hs1 : 1 < s)

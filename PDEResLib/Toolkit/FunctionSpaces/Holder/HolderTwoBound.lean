@@ -165,9 +165,7 @@ theorem HolderBound.comp_clm {X : Type*} [PseudoMetricSpace X] {S : Set X} {P : 
     have : 0 ≤ M * N := by positivity
     linarith
   · have h1 : (P x).comp (T x) - (P y).comp (T y) =
-        (P x).comp (T x - T y) + (P x - P y).comp (T y) := by
-      ext v
-      simp
+        (P x).comp (T x - T y) + (P x - P y).comp (T y) := by simp
     rw [h1]
     calc _ ≤ ‖P x‖ * ‖T x - T y‖ + ‖P x - P y‖ * ‖T y‖ := (norm_add_le _ _).trans
           (add_le_add (ContinuousLinearMap.opNorm_comp_le _ _)
@@ -227,8 +225,7 @@ theorem HolderBound.of_apply_apply_eq {X : Type*} [PseudoMetricSpace X] {S : Set
     refine (norm_add_le _ _).trans ((add_le_add ((norm_add_le _ _).trans (add_le_add t1 t2))
       ((norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add t3 t4))
         t5))).trans_eq ?_)
-    rw [← hD]
-    ring
+    linarith
 
 /-- **Composition with a map in `C^{2,α}`.** The constant depends on the bounds of the map only. -/
 theorem exists_holderTwoBound_comp (hα : 0 ≤ α) {Φ : E → E'} {T : Set E'} (hS : IsOpen S)

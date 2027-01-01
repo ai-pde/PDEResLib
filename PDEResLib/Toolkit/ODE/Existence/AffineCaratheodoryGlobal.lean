@@ -43,9 +43,7 @@ private lemma affineField_continuous_in_y (A : ℝ → Fin m → Fin m → ℝ) 
     (t : ℝ) : Continuous (affineField A F t) := by
   refine continuous_pi (fun k ↦ ?_)
   change Continuous (fun y : Fin m → ℝ ↦ F t k - ∑ j, A t k j * y j)
-  exact continuous_const.sub (continuous_finsetSum Finset.univ
-    (f := fun j (y : Fin m → ℝ) ↦ A t k j * y j)
-    (fun j _ ↦ continuous_const.mul (continuous_apply j)))
+  fun_prop
 
 /-- Composition of the (measurable-in-`t`) affine field with a continuous curve is a.e. strongly
 measurable. -/
@@ -55,15 +53,7 @@ lemma affineField_comp_aestronglyMeasurable {A : ℝ → Fin m → Fin m → ℝ
     {γ : ℝ → Fin m → ℝ} (hγ : Continuous γ) :
     AEStronglyMeasurable (fun t ↦ affineField A F t (γ t)) volume := by
   refine aestronglyMeasurable_pi_of_components (fun k ↦ ?_)
-  have hsum : AEStronglyMeasurable (fun t ↦ ∑ j, A t k j * γ t j) volume := by
-    have h := Finset.aestronglyMeasurable_sum (μ := volume) Finset.univ
-      (f := fun j : Fin m ↦ fun t ↦ A t k j * γ t j)
-      (fun j _ ↦ (hAmeas k j).mul ((continuous_apply j).comp hγ).aestronglyMeasurable)
-    have heq : (∑ j : Fin m, fun t ↦ A t k j * γ t j)
-        = fun t ↦ ∑ j : Fin m, A t k j * γ t j := by
-      funext t
-      simp [Finset.sum_apply]
-    rwa [heq] at h
+  have hsum : AEStronglyMeasurable (fun t ↦ ∑ j, A t k j * γ t j) volume := by fun_prop
   exact (hFmeas k).sub hsum
 
 /-- Composition of the affine field with a continuous curve is interval integrable (dominated by

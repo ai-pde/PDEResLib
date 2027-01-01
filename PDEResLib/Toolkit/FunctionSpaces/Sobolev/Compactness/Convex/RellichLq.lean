@@ -130,45 +130,37 @@ theorem exists_eLpNorm_le_of_convex (hp : 1 ≤ p) (hpq : p ≤ q) (hq : q ≠ �
         eLpNorm f q (μ.restrict Ω) ≤ C * (eLpNorm f p (μ.restrict Ω) +
           eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)) := by
   have hp' : p ≠ ∞ := ne_top_of_le_ne_top hq hpq
-  set P := p.toReal with hPdef
-  set Q := q.toReal with hQdef
-  have hP : 1 ≤ P := by simpa using ENNReal.toReal_mono hp' hp
-  have hPQ : P ≤ Q := ENNReal.toReal_mono hq hpq
+  have hP : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp' hp
+  have hPQ : p.toReal ≤ q.toReal := ENNReal.toReal_mono hq hpq
   obtain ⟨hn, R, hR1, hrel, hRn⟩ := exists_inv_add_inv_eq_one_add_inv hP hPQ hpqn
   have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
+  have hKt := (eLpNorm_indicator_closedBall_enorm_rpow_lt_top μ D (by linarith) hRn).ne
   set K := eLpNorm ((closedBall (0 : E) D).indicator fun w ↦ ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ)))
-    (ENNReal.ofReal R) μ with hK
-  have hKt : K ≠ ∞ := (eLpNorm_indicator_closedBall_enorm_rpow_lt_top μ D (by linarith) hRn).ne
-  set c := ENNReal.ofReal (D ^ finrank ℝ E / finrank ℝ E) with hc
-  have hs : 0 ≤ 1 / P - 1 / Q := by
-    rw [sub_nonneg]; exact one_div_le_one_div_of_le (by linarith) hPQ
-  have hneg : 1 / Q - 1 / P = -(1 / P - 1 / Q) := by ring
-  -- monotonicity of the constants in the measure of `Ω`
-  have hpow : ∀ {a : ℝ≥0∞}, m ≤ a → a ^ (1 / Q - 1 / P) ≤ m ^ (1 / Q - 1 / P) := by
-    intro a ha
-    rw [hneg, ENNReal.rpow_neg, ENNReal.rpow_neg]
-    exact ENNReal.inv_le_inv.2 (ENNReal.rpow_le_rpow ha hs)
-  have hmt : m ^ (1 / Q - 1 / P) ≠ ∞ := by
-    rw [hneg, ENNReal.rpow_neg]
-    have hs' : Q⁻¹ ≤ P⁻¹ := by rw [← one_div, ← one_div]; linarith
-    exact ENNReal.inv_ne_top.2 (by simp [ENNReal.rpow_eq_zero_iff, hm, hs'])
-  refine ⟨max (m ^ (1 / Q - 1 / P)) (m⁻¹ * c * K), max_ne_top hmt
-    (ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hm) ENNReal.ofReal_ne_top) hKt),
+    (ENNReal.ofReal R) μ
+  set c := ENNReal.ofReal (D ^ finrank ℝ E / finrank ℝ E)
+  have hs : 1 / q.toReal - 1 / p.toReal ≤ 0 :=
+    sub_nonpos.2 (one_div_le_one_div_of_le (by linarith) hPQ)
+  have hct {a : ℝ≥0∞} (ha : a ≠ 0) : a⁻¹ * c * K ≠ ∞ :=
+    ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 ha) ENNReal.ofReal_ne_top) hKt
+  have hpt {a : ℝ≥0∞} (ha : a ≠ 0) : a ^ (1 / q.toReal - 1 / p.toReal) ≠ ∞ := by
+    rw [← neg_sub, ENNReal.rpow_neg]
+    exact ENNReal.inv_ne_top.2 fun h ↦ by
+      rcases ENNReal.rpow_eq_zero_iff.1 h with h | h
+      · exact ha h.1
+      · linarith [h.2]
+  refine ⟨max (m ^ (1 / q.toReal - 1 / p.toReal)) (m⁻¹ * c * K), max_ne_top (hpt hm) (hct hm),
     fun Ω hΩc hΩD hmΩ f hf ↦ ?_⟩
-  have hΩ0 : μ Ω ≠ 0 := (lt_of_lt_of_le (pos_iff_ne_zero.2 hm) hmΩ).ne'
-  have hΩb : Bornology.IsBounded (Ω : Set E) := isBounded_iff.2 ⟨D, fun x hx y hy ↦ hΩD x hx y hy⟩
-  have hΩD' : ∀ x ∈ (Ω : Set E), (Ω : Set E) ⊆ closedBall x D := fun x hx y hy ↦
-    hΩD y hy x hx
-  have ha : μ Ω ^ (1 / Q - 1 / P) ≠ ∞ := ne_top_of_le_ne_top hmt (hpow hmΩ)
-  have hb : (μ Ω)⁻¹ * c * K ≠ ∞ :=
-    ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hΩ0) ENNReal.ofReal_ne_top) hKt
-  refine (hf.eLpNorm_le_of_forall_contDiff_of_convex hp hp' hΩc hΩb ha hb fun φ hφ _ ↦ ?_).trans ?_
-  · have := eLpNorm_le_of_contDiffOn_of_convex (μ := μ) Ω.isOpen hΩc hΩD' hΩ0 hφ.contDiffOn
-      hP hR1 hPQ hrel
-    simpa only [hPdef, hQdef, ENNReal.ofReal_toReal hp', ENNReal.ofReal_toReal hq] using this
+  have hΩ0 : μ Ω ≠ 0 := (hm.bot_lt.trans_le hmΩ).ne'
+  refine (hf.eLpNorm_le_of_forall_contDiff_of_convex hp hp' hΩc (isBounded_iff.2 ⟨D, hΩD⟩)
+    (hpt hΩ0) (hct hΩ0) fun φ hφ _ ↦ ?_).trans ?_
+  · simpa only [ENNReal.ofReal_toReal hp', ENNReal.ofReal_toReal hq] using
+      eLpNorm_le_of_contDiffOn_of_convex (μ := μ) Ω.isOpen hΩc (fun x hx y hy ↦ hΩD y hy x hx)
+        hΩ0 hφ.contDiffOn hP hR1 hPQ hrel
   · rw [mul_add]
     gcongr
-    · exact (hpow hmΩ).trans (le_max_left _ _)
+    · refine le_trans ?_ (le_max_left _ _)
+      rw [← neg_sub, ENNReal.rpow_neg, ENNReal.rpow_neg]
+      exact ENNReal.inv_le_inv.2 (ENNReal.rpow_le_rpow hmΩ (by linarith))
     · refine le_trans ?_ (le_max_right _ _)
       gcongr
 
@@ -304,34 +296,18 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_compact_of_lt [Fact (1 ≤ p)] (
   have : IsFiniteMeasure ν := isFiniteMeasure_restrict.2 hμΩ
   obtain ⟨g, φ, hφ, hg, hlim⟩ := hcpt f hf M hfM hDfM
   have hfL : ∀ n, MemLp (f n) p ν := fun n ↦ memWkp_zero_iff.1 ((hf n).of_le zero_le_one)
+  have hsub n : AEStronglyMeasurable (f (φ n) - g) ν :=
+    (hfL _).aestronglyMeasurable.sub hg.aestronglyMeasurable
   rcases le_total q p with hqp | hpq
-  · -- `q ≤ p`: Hölder on the finite measure space
-    rcases eq_or_ne q 0 with rfl | hq0
-    · exact ⟨g, φ, hφ, hg.mono_exponent zero_le, by
-        simp [eLpNorm_exponent_zero ((hfL _).aestronglyMeasurable.sub hg.aestronglyMeasurable)]⟩
-    refine ⟨g, φ, hφ, hg.mono_exponent hqp, ?_⟩
-    have hc : ν univ ^ (1 / q.toReal - 1 / p.toReal) ≠ ∞ :=
-      ENNReal.rpow_ne_top_of_nonneg (by
-        rw [sub_nonneg]
-        exact one_div_le_one_div_of_le (ENNReal.toReal_pos hq0 hq) (ENNReal.toReal_mono hp hqp))
-        (measure_ne_top _ _)
-    have h := ENNReal.Tendsto.mul_const hlim (Or.inr hc)
-    rw [zero_mul] at h
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le)
-      fun n ↦ eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp
-      ((hfL _).aestronglyMeasurable.sub hg.aestronglyMeasurable)
+  · exact ⟨g, φ, hφ, hg.mono_exponent hqp, tendsto_eLpNorm_zero_of_exponent_le hsub hqp hlim⟩
   -- `p ≤ q`: interpolation with a bound in `L^s`, `q < s`
-  set P := p.toReal with hPdef
-  set Q := q.toReal with hQdef
-  have hP : 1 ≤ P := by simpa using ENNReal.toReal_mono hp hp1
-  have hPQ : P ≤ Q := ENNReal.toReal_mono hq hpq
-  obtain ⟨S, hQS, hSn⟩ := exists_exponent_gt hP hPQ hpqn
-  have hS0 : 0 < S := by linarith
+  have hPQ : p.toReal ≤ q.toReal := ENNReal.toReal_mono hq hpq
+  obtain ⟨S, hQS, hSn⟩ := exists_exponent_gt (by simpa using ENNReal.toReal_mono hp hp1) hPQ hpqn
+  have hS0 : 0 < S := ENNReal.toReal_nonneg.trans_lt hQS
   set s := ENNReal.ofReal S with hs
-  have hqs : q ≤ s := by rw [hs, ← ENNReal.ofReal_toReal hq]; exact ENNReal.ofReal_le_ofReal hQS.le
-  have hps : p ≤ s := hpq.trans hqs
-  have hsP : s.toReal = S := ENNReal.toReal_ofReal hS0.le
-  obtain ⟨C, hC, hCb⟩ := hemb s hps ENNReal.ofReal_ne_top (by rwa [hsP])
+  have hqs : q < s := (ENNReal.lt_ofReal_iff_toReal_lt hq).2 hQS
+  have hps : p ≤ s := hpq.trans hqs.le
+  obtain ⟨C, hC, hCb⟩ := hemb s hps ENNReal.ofReal_ne_top (by rwa [ENNReal.toReal_ofReal hS0.le])
   set B := C * (ENNReal.ofReal M + ENNReal.ofReal M) with hB
   have hBt : B ≠ ∞ := ENNReal.mul_ne_top hC (by simp)
   have hfs : ∀ n, eLpNorm (f n) s ν ≤ B := fun n ↦
@@ -343,13 +319,11 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_compact_of_lt [Fact (1 ≤ p)] (
   have hgs' : MemLp g s ν :=
     (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (hp1.trans hps)).ne').2
       (hgs.trans_lt hBt.lt_top)
-  refine ⟨g, φ, hφ, hgs'.mono_exponent hqs, ?_⟩
+  refine ⟨g, φ, hφ, hgs'.mono_exponent hqs.le, ?_⟩
   -- interpolation between `Lᵖ` and `L^s`
-  have hqs' : q < s := (ENNReal.lt_ofReal_iff_toReal_lt hq).2 hQS
-  obtain ⟨a, -, ha1, ha0, hrel⟩ := Inequalities.exists_inv_eq_ofReal_mul_inv_add hp0 hpq hqs
-  refine tendsto_eLpNorm_zero_of_interpolate
-    (fun n ↦ (hfL _).aestronglyMeasurable.sub hg.aestronglyMeasurable) hp0
-    (by simp [hs, hS0]) (ha0 hqs') ha1 hrel (B := B + B) (by simp [hBt]) (fun n ↦ ?_) hlim
+  obtain ⟨a, -, ha1, ha0, hrel⟩ := Inequalities.exists_inv_eq_ofReal_mul_inv_add hp0 hpq hqs.le
+  refine tendsto_eLpNorm_zero_of_interpolate hsub hp0 (by simp [hs, hS0])
+    (ha0 hqs) ha1 hrel (B := B + B) (by simp [hBt]) (fun n ↦ ?_) hlim
   exact (eLpNorm_sub_le (le_trans (by simpa using hp1) hps)).trans
     (add_le_add (hfs _) hgs)
 
@@ -446,8 +420,7 @@ theorem WkpSpace.exists_eLpNorm_le_enorm_of_le {k : ℕ} (hμΩ : μ Ω ≠ ∞)
   set c : ℝ≥0∞ := μ.restrict Ω univ ^ (1 / q.toReal - 1 / p.toReal)
   have hexp : 0 ≤ 1 / q.toReal - 1 / p.toReal := by
     rcases eq_or_ne p ∞ with rfl | hp
-    · simp only [ENNReal.toReal_top, div_zero, sub_zero]
-      positivity
+    · simp
     rw [sub_nonneg]
     exact one_div_le_one_div_of_le (ENNReal.toReal_pos hq0 (ne_top_of_le_ne_top hp hqp))
       (ENNReal.toReal_mono hp hqp)

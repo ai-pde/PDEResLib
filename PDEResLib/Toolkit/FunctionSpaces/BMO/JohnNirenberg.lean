@@ -159,6 +159,73 @@ theorem enorm_setAverage_sub_le {s : Set (EuclideanSpace ℝ (Fin n))} (h0 : vol
 /-! ### One Calderón–Zygmund step inside a cube -/
 
 open CalderonZygmund in
+/-- If `g` vanishes outside `(0,1)ⁿ` and `∫ |g| ≤ M`, then the Calderón–Zygmund cubes of `g` at
+height `2M` are contained in the unit cube. -/
+theorem openSet_subset_of_mem_czCubes {M : ℝ} (hM : 0 < M) {g : EuclideanSpace ℝ (Fin n) → ℂ}
+    (hg0 : ∀ y ∉ (unitCube : DyadicCube n).openSet, g y = 0)
+    (hg : ∫⁻ y, ‖g y‖ₑ ≤ ENNReal.ofReal M) {D : DyadicCube n} (hD : D ∈ czCubes g (2 * M)) :
+    D.openSet ⊆ (unitCube : DyadicCube n).openSet := by
+  have hlt := hD.1
+  have hj : D.j ≤ 0 := by
+    by_contra hj
+    have h1 : 1 ≤ volume D.set := by
+      rw [DyadicCube.volume_set]
+      exact one_le_pow₀ (ENNReal.one_le_ofReal.2 (one_le_zpow₀ one_le_two (not_le.1 hj).le))
+    have := (ENNReal.ofReal_le_ofReal_iff hM.le).1 <| ((le_mul_of_one_le_right' h1).trans
+      hlt.le).trans ((setLIntegral_le_lintegral _ _).trans hg)
+    linarith
+  refine openSet_subset_unitCube hj <|
+    (DyadicCube.subset_or_disjoint (Q' := unitCube) hj).resolve_right fun hdis ↦ ?_
+  rw [setLIntegral_congr_fun D.measurableSet_set (g := fun _ ↦ 0) fun y hy ↦ ?_,
+    lintegral_zero] at hlt
+  · exact not_lt_zero hlt
+  · simp [hg0 y fun h ↦ Set.disjoint_left.1 hdis hy (openSet_subset_set _ h)]
+
+/-- The image of a dyadic cube under `aff c r` has measure `|Q| |D|`. -/
+private theorem volume_cube_aff_center (hr : 0 < r) (D : DyadicCube n) :
+    volume (cube (aff c r (center D)) (r * 2 ^ D.j)) = volume (cube c r) * volume D.set := by
+  rw [volume_cube _ (by positivity), volume_cube c hr.le, DyadicCube.volume_set,
+    ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
+  congr 2; ring
+
+private theorem ofReal_inv_eq_inv_volume_cube (hr : 0 < r) :
+    ENNReal.ofReal (((2 * r) ^ n)⁻¹) = (volume (cube c r))⁻¹ := by
+  rw [volume_cube c hr.le, ENNReal.ofReal_inv_of_pos (by positivity)]
+
+omit [CompleteSpace F] in
+/-- The function `|f − f_Q|` on `Q`, rescaled to the unit cube, is integrable, and its integral is
+the mean oscillation of `f`. -/
+private theorem exists_integrable_rescaled (hr : 0 < r) {f : EuclideanSpace ℝ (Fin n) → F}
+    (hf : IntegrableOn f (cube c r)) (hosc : meanOsc f (cube c r) < ⊤) :
+    ∃ g : EuclideanSpace ℝ (Fin n) → ℂ, Integrable g ∧ ∫⁻ y, ‖g y‖ₑ = meanOsc f (cube c r) ∧
+      ∀ y, ‖g y‖ₑ = (cube c r).indicator (fun x ↦ ‖f x - ⨍ y in cube c r, f y‖ₑ) (aff c r y) := by
+  have hQm : MeasurableSet (cube c r) := (isOpen_cube c r).measurableSet
+  set fQ := ⨍ y in cube c r, f y
+  have hg (y) : ‖(((cube c r).indicator (fun x ↦ ‖f x - fQ‖) (aff c r y) : ℝ) : ℂ)‖ₑ =
+      (cube c r).indicator (fun x ↦ ‖f x - fQ‖ₑ) (aff c r y) := by
+    rw [← ofReal_norm, Complex.norm_real, ofReal_norm, eNorm_indicator_eq_indicator_eNorm]
+    simp only [eNorm_norm]
+  have hint := setLIntegral_comp_aff (c := c) hr univ
+    ((cube c r).indicator fun x ↦ ‖f x - fQ‖ₑ)
+  simp only [preimage_univ, Measure.restrict_univ] at hint
+  rw [lintegral_indicator hQm, ofReal_inv_eq_inv_volume_cube hr, ← ENNReal.div_eq_inv_mul,
+    ← setLAverage_eq] at hint
+  refine ⟨_, ⟨Complex.continuous_ofReal.comp_aestronglyMeasurable (aestronglyMeasurable_comp_aff hr
+    ((aestronglyMeasurable_indicator_iff hQm).2
+      (hf.aestronglyMeasurable.sub aestronglyMeasurable_const).norm)), ?_⟩, ?_, hg⟩
+  · exact hasFiniteIntegral_iff_eNorm.2 (((lintegral_congr hg).trans hint).trans_lt hosc)
+  · exact (lintegral_congr hg).trans hint
+
+/-- In dimension zero a function equals its average. -/
+private theorem eq_setAverage_cube_of_dim_zero (hr : 0 < r) (hn : n = 0)
+    (f : EuclideanSpace ℝ (Fin n) → F) (x : EuclideanSpace ℝ (Fin n)) :
+    ⨍ y in cube c r, f y = f x := by
+  subst hn
+  rw [setAverage_congr_fun (isOpen_cube c r).measurableSet (Filter.Eventually.of_forall fun y _ ↦
+    congrArg f (PiLp.ext fun i ↦ i.elim0 : y = x)),
+    setAverage_const (volume_cube_pos c hr).ne' (volume_cube_ne_top c r)]
+
+open CalderonZygmund in
 /-- **Calderón–Zygmund decomposition of a cube** at height `2M`, for `⨍_Q |f − f_Q| ≤ M`: countably
 many open subcubes `Q_i ⊆ Q` with `∑ |Q_i| ≤ |Q|/2`, `|f_{Q_i} − f_Q| ≤ 2ⁿ · 2M`, and
 `|f − f_Q| ≤ 2M` a.e. on `Q \ ⋃ Q_i`. (The dyadic Calderón–Zygmund cubes of `|f − f_Q| ∘ aff c r`.)
@@ -171,136 +238,49 @@ theorem exists_czCubes (hr : 0 < r) {M : ℝ} (hM : 0 < M) {f : EuclideanSpace �
       (∀ i, ‖(⨍ y in cube (c' i) (r' i), f y) - ⨍ y in cube c r, f y‖ ≤ 2 ^ n * (2 * M)) ∧
       ∀ᵐ x, x ∈ cube c r → (∀ i, x ∉ cube (c' i) (r' i)) →
         ‖f x - ⨍ y in cube c r, f y‖ ≤ 2 * M := by
-  have hQm : MeasurableSet (cube c r) := (isOpen_cube c r).measurableSet
-  have hvolQ : volume (cube c r) = ENNReal.ofReal ((2 * r) ^ n) := volume_cube c hr.le
   set fQ := ⨍ y in cube c r, f y
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · -- `n = 0`: `ℝ⁰` is a point, so `f = f_Q`
-    refine ⟨Empty, inferInstance, Empty.elim, Empty.elim, fun i ↦ i.elim, fun i ↦ i.elim,
+  rcases Nat.eq_zero_or_pos n with hn | hn
+  · refine ⟨Empty, inferInstance, Empty.elim, Empty.elim, fun i ↦ i.elim, fun i ↦ i.elim,
       by simp, fun i ↦ i.elim, Filter.Eventually.of_forall fun x _ _ ↦ ?_⟩
-    have hx : ∀ y : EuclideanSpace ℝ (Fin 0), f y = f x := fun y ↦
-      congrArg f (PiLp.ext fun i ↦ i.elim0)
-    have : fQ = f x := by
-      rw [show fQ = ⨍ _ in cube c r, f x from setAverage_congr_fun hQm
-        (Filter.Eventually.of_forall fun y _ ↦ hx y), setAverage_const (by simp [hvolQ])
-        (by simp [hvolQ])]
-    rw [this, sub_self, norm_zero]
+    rw [show fQ = f x from eq_setAverage_cube_of_dim_zero hr hn f x, sub_self, norm_zero]
     positivity
   set T := aff c r
-  set H : EuclideanSpace ℝ (Fin n) → ℝ≥0∞ := (cube c r).indicator fun x ↦ ‖f x - fQ‖ₑ
-  set g : EuclideanSpace ℝ (Fin n) → ℂ :=
-    fun y ↦ (((cube c r).indicator (fun x ↦ ‖f x - fQ‖) (T y) : ℝ) : ℂ)
-  have hg : ∀ y, ‖g y‖ₑ = H (T y) := fun y ↦ by
-    by_cases h : T y ∈ cube c r
-    · simp only [g, H, indicator_of_mem h]
-      rw [← ofReal_norm, Complex.norm_real, norm_norm, ofReal_norm]
-    · simp [g, H, h]
-  have hκ : ENNReal.ofReal (((2 * r) ^ n)⁻¹) = (volume (cube c r))⁻¹ := by
-    rw [hvolQ, ENNReal.ofReal_inv_of_pos (by positivity)]
-  have hgint_eq : ∫⁻ y, ‖g y‖ₑ = meanOsc f (cube c r) := by
-    simp_rw [hg]
-    have := setLIntegral_comp_aff (c := c) hr univ H
-    simp only [preimage_univ, Measure.restrict_univ] at this
-    rw [this, lintegral_indicator hQm, meanOsc, setLAverage_eq, hκ, ENNReal.div_eq_inv_mul]
-  have hg_int : Integrable g := by
-    refine ⟨Complex.continuous_ofReal.comp_aestronglyMeasurable (aestronglyMeasurable_comp_aff hr
-      ((aestronglyMeasurable_indicator_iff hQm).2
-        (hf.aestronglyMeasurable.sub aestronglyMeasurable_const).norm)), ?_⟩
-    rw [hasFiniteIntegral_iff_eNorm, hgint_eq]
-    exact hosc.trans_lt ENNReal.ofReal_lt_top
-  -- the integral of `|g|` over a dyadic cube whose image lies in `Q`
-  have hD_int : ∀ D : DyadicCube n, cube (T (center D)) (r * 2 ^ D.j) ⊆ cube c r →
-      ∫⁻ y in D.set, ‖g y‖ₑ = (volume (cube c r))⁻¹ *
-        ∫⁻ x in cube (T (center D)) (r * 2 ^ D.j), ‖f x - fQ‖ₑ := fun D hD ↦ by
-    simp_rw [hg]
-    rw [← Measure.restrict_congr_set (openSet_ae_eq_set D), ← preimage_aff_cube hr D,
-      setLIntegral_comp_aff hr, hκ]
-    exact congrArg _ (setLIntegral_congr_fun (isOpen_cube _ _).measurableSet
-      fun x hx ↦ indicator_of_mem (hD hx) _)
-  -- the Calderón–Zygmund cubes are dyadic subcubes of `[0,1)ⁿ`
-  have hsub : ∀ D ∈ czCubes g (2 * M), D.j ≤ 0 ∧ D.set ⊆ (unitCube : DyadicCube n).set := by
-    intro D hD
-    have hlt := hD.1
-    have hle : ∫⁻ y in D.set, ‖g y‖ₑ ≤ ENNReal.ofReal M :=
-      (setLIntegral_le_lintegral _ _).trans (hgint_eq ▸ hosc)
-    have hj : D.j ≤ 0 := by
-      by_contra hj
-      have h1 : 1 ≤ volume D.set := by
-        rw [DyadicCube.volume_set]
-        exact one_le_pow₀ (ENNReal.one_le_ofReal.2 (one_le_zpow₀ one_le_two (not_le.1 hj).le))
-      have : ENNReal.ofReal (2 * M) ≤ ENNReal.ofReal M :=
-        calc ENNReal.ofReal (2 * M) = ENNReal.ofReal (2 * M) * 1 := (mul_one _).symm
-          _ ≤ ENNReal.ofReal (2 * M) * volume D.set := by gcongr
-          _ ≤ _ := hlt.le.trans hle
-      have := (ENNReal.ofReal_le_ofReal_iff hM.le).1 this
-      linarith
-    refine ⟨hj, (DyadicCube.subset_or_disjoint (Q' := unitCube) hj).resolve_right fun hdis ↦ ?_⟩
-    have : ∫⁻ y in D.set, ‖g y‖ₑ = 0 := by
-      rw [setLIntegral_congr_fun D.measurableSet_set (g := fun _ ↦ 0) fun y hy ↦ ?_,
-        lintegral_zero]
-      rw [hg]
-      refine indicator_of_notMem (fun hTy ↦ ?_) _
-      have : y ∈ (unitCube : DyadicCube n).openSet := by
-        rw [← preimage_aff_cube_self hr]; exact hTy
-      exact Set.disjoint_left.1 hdis hy (openSet_subset_set _ this)
-    rw [this] at hlt
-    exact not_lt_zero hlt
+  obtain ⟨g, hg_int, hgint_eq, hg⟩ :=
+    exists_integrable_rescaled hr hf (hosc.trans_lt ENNReal.ofReal_lt_top)
   have hsubQ : ∀ D ∈ czCubes g (2 * M), cube (T (center D)) (r * 2 ^ D.j) ⊆ cube c r := by
     intro D hD
-    obtain ⟨hj, hDs⟩ := hsub D hD
     refine ((surjective_aff (c := c) hr).preimage_subset_preimage_iff).1 ?_
     rw [preimage_aff_cube hr, preimage_aff_cube_self hr]
-    exact openSet_subset_unitCube hj hDs
-  have hvol : ∀ D : DyadicCube n,
-      volume (cube (T (center D)) (r * 2 ^ D.j)) = volume (cube c r) * volume D.set := by
-    intro D
-    rw [volume_cube _ (by positivity), hvolQ, DyadicCube.volume_set,
-      ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
-    congr 2; ring
+    refine openSet_subset_of_mem_czCubes hM (fun y hy ↦ ?_) (hgint_eq ▸ hosc) hD
+    have hy' : T y ∉ cube c r := fun h ↦ hy (preimage_aff_cube_self (c := c) hr ▸ h)
+    exact eNorm_eq_zero.1 ((hg y).trans (indicator_of_notMem hy' _))
   refine ⟨czCubes g (2 * M), inferInstance, fun D ↦ T (center D.val), fun D ↦ r * 2 ^ D.val.j,
     fun D ↦ by positivity, fun D ↦ hsubQ D D.property, ?_, fun D ↦ ?_, ?_⟩
   · -- total measure
     have hhalf : ENNReal.ofReal M = 2⁻¹ * ENNReal.ofReal (2 * M) := by
       rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat, ← mul_assoc,
         ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top, one_mul]
-    calc ∑' D : czCubes g (2 * M), volume (cube (T (center D.val)) (r * 2 ^ D.val.j))
-        = volume (cube c r) * ∑' D : czCubes g (2 * M), volume (D : DyadicCube n).set := by
-          simp_rw [hvol]; exact ENNReal.tsum_mul_left
-      _ ≤ volume (cube c r) * ((∫⁻ y, ‖g y‖ₑ) / ENNReal.ofReal (2 * M)) := by
-          gcongr; exact tsum_volume_czCubes_le (by positivity)
-      _ ≤ volume (cube c r) * 2⁻¹ := by
-          gcongr
-          rw [hgint_eq]
-          exact ENNReal.div_le_of_le_mul (hosc.trans hhalf.le)
-      _ = 2⁻¹ * volume (cube c r) := mul_comm _ _
+    simp_rw [T, volume_cube_aff_center hr, ENNReal.tsum_mul_left]
+    rw [mul_comm]
+    gcongr
+    refine (tsum_volume_czCubes_le (by positivity)).trans ?_
+    exact ENNReal.div_le_of_le_mul (hgint_eq.trans_le (hosc.trans hhalf.le))
   · -- the averages over the selected cubes
-    set Q' := cube (T (center D.val)) (r * 2 ^ D.val.j)
-    have hQ'0 : volume Q' ≠ 0 := by
-      rw [volume_cube _ (by positivity)]; exact (ENNReal.ofReal_pos.2 (by positivity)).ne'
-    have hQ'top : volume Q' ≠ ∞ := by
-      rw [volume_cube _ (by positivity)]
-      exact ENNReal.ofReal_ne_top
-    have key : ‖(⨍ y in Q', f y) - fQ‖ₑ ≤ 2 ^ n * ENNReal.ofReal (2 * M) := by
-      refine (enorm_setAverage_sub_le hQ'0 hQ'top (hf.mono_set (hsubQ D D.property)) fQ).trans ?_
-      rw [setLAverage_eq]
-      refine ENNReal.div_le_of_le_mul ?_
-      have h1 := lintegral_le_of_mem_czCubes D.property
-      rw [hD_int D (hsubQ D D.property)] at h1
-      have hQ0 : volume (cube c r) ≠ 0 := by
-        rw [hvolQ]; exact (ENNReal.ofReal_pos.2 (by positivity)).ne'
-      have hQtop : volume (cube c r) ≠ ∞ := by rw [hvolQ]; exact ENNReal.ofReal_ne_top
-      calc ∫⁻ x in Q', ‖f x - fQ‖ₑ
-          = volume (cube c r) * ((volume (cube c r))⁻¹ * ∫⁻ x in Q', ‖f x - fQ‖ₑ) := by
-            rw [← mul_assoc, ENNReal.mul_inv_cancel hQ0 hQtop, one_mul]
-        _ ≤ volume (cube c r) *
-            (2 ^ n * ENNReal.ofReal (2 * M) * volume (D : DyadicCube n).set) := by
-            gcongr
-        _ = 2 ^ n * ENNReal.ofReal (2 * M) * volume Q' := by rw [hvol]; ring
-    rw [← ofReal_norm, show (2 : ℝ≥0∞) ^ n * ENNReal.ofReal (2 * M) =
-      ENNReal.ofReal (2 ^ n * (2 * M)) by
-        rw [ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 2 ^ n), ENNReal.ofReal_pow (by norm_num),
-          ENNReal.ofReal_ofNat]] at key
-    exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 key
+    have h1 := lintegral_le_of_mem_czCubes D.property
+    simp_rw [hg] at h1
+    rw [← Measure.restrict_congr_set (openSet_ae_eq_set D.val), ← preimage_aff_cube hr D.val,
+      setLIntegral_comp_aff hr, ofReal_inv_eq_inv_volume_cube hr,
+      setLIntegral_congr_fun (isOpen_cube _ _).measurableSet
+        fun x hx ↦ indicator_of_mem (hsubQ D D.property hx) _,
+      ENNReal.inv_mul_le_iff (volume_cube_pos c hr).ne' (volume_cube_ne_top c r), mul_left_comm,
+      ← volume_cube_aff_center hr] at h1
+    have key := (enorm_setAverage_sub_le (volume_cube_pos _ (by positivity)).ne'
+      (volume_cube_ne_top _ _) (hf.mono_set (hsubQ D D.property)) fQ).trans
+        ((setLAverage_eq _ _ _).trans_le (ENNReal.div_le_of_le_mul h1))
+    rw [← ofReal_norm] at key
+    refine (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 (key.trans_eq ?_)
+    rw [ENNReal.ofReal_mul (p := 2 ^ n) (by positivity), ENNReal.ofReal_pow (by norm_num),
+      ENNReal.ofReal_ofNat]
   · -- the good part
     have h1 := ae_enorm_le_of_notMem_czSet hn hg_int (show (0 : ℝ) < 2 * M by positivity)
     have h2 : ∀ᵐ y, ∀ D : DyadicCube n, y ∈ D.set → y ∈ D.openSet :=
@@ -315,7 +295,7 @@ theorem exists_czCubes (hr : 0 < r) {M : ℝ} (hM : 0 < M) {f : EuclideanSpace �
       rw [preimage_aff_cube hr]
       exact hy2 D hyD'
     have := hy1 hyΩ
-    rw [hg, show H (T y) = ‖f (T y) - fQ‖ₑ from indicator_of_mem hyQ _, ← ofReal_norm] at this
+    rw [hg, indicator_of_mem hyQ, ← ofReal_norm] at this
     exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 this
 
 /-! ### Iteration -/

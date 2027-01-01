@@ -117,15 +117,7 @@ theorem squareFunction_sq (ψ : 𝓢(V, ℂ)) (f : V → ℂ) (x : V) :
 theorem squareFunction_eq_zero_iff (ψ : 𝓢(V, ℂ)) (f : V → ℂ) (x : V) :
     squareFunction ψ f x = 0 ↔ ∀ k : ℤ, proj ψ k f x = 0 := by
   rw [squareFunction, ENNReal.rpow_eq_zero_iff]
-  constructor
-  · rintro (⟨h, -⟩ | ⟨h, hlt⟩)
-    · intro k
-      have := (tsum_eq_zero_iff.mp h) k
-      simpa using this
-    · exact absurd hlt (by norm_num)
-  · intro h
-    left
-    exact ⟨tsum_eq_zero_iff.mpr fun k ↦ by simp [h k], by norm_num⟩
+  simp
 
 /-! ### Smooth Littlewood–Paley decompositions -/
 

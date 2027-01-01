@@ -93,6 +93,35 @@ theorem aestronglyMeasurable_fderiv_smulRight {φ : E → ℝ} (hφ : ContDiff �
   (StrongDual.smulRightL ℝ E F).aestronglyMeasurable_comp₂
     (hφ.continuous_fderiv (by simp)).aestronglyMeasurable hu
 
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- `φ w ∈ Lᵖ` for `φ ∈ C_c` and `w ∈ Lᵖ`. -/
+private theorem memLp_continuous_smul {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    {p : ℝ≥0∞} {φ : E → ℝ} (hφ : Continuous φ) (hφc : HasCompactSupport φ) {w : E → G}
+    (hw : MemLp w p μ) : MemLp (fun x ↦ φ x • w x) p μ := by
+  obtain ⟨C, hC⟩ := hφ.bounded_above_of_compact_support hφc
+  refine hw.of_le_mul (c := C) (hφ.aestronglyMeasurable.smul hw.aestronglyMeasurable)
+    (.of_forall fun x ↦ ?_)
+  rw [norm_smul]
+  gcongr
+  exact hC x
+
+omit [CompleteSpace F] in
+/-- For `φ ∈ C_c^∞` there is a constant `C < ∞` with `‖Dφ ⊗ u‖_{Lᵖ} ≤ C ‖u‖_{Lᵖ(supp φ)}`. -/
+theorem exists_eLpNorm_fderiv_smulRight_le {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ)
+    (hφc : HasCompactSupport φ) (p : ℝ≥0∞) : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ u : E → F,
+      AEStronglyMeasurable u μ → eLpNorm (fun x ↦ (fderiv ℝ φ x).smulRight (u x)) p μ ≤
+        C * eLpNorm u p (μ.restrict (tsupport φ)) := by
+  obtain ⟨M, hM⟩ := (hφ.continuous_fderiv (by simp)).bounded_above_of_compact_support
+    (hφc.fderiv ℝ)
+  refine ⟨ENNReal.ofReal M, ENNReal.ofReal_ne_top, fun u hu ↦ ?_⟩
+  have hm := aestronglyMeasurable_fderiv_smulRight hφ hu
+  rw [← eLpNorm_restrict_eq_of_support_subset hm fun x hx ↦
+    support_fderiv_subset ℝ fun h : fderiv ℝ φ x = 0 ↦ hx (by simp [h])]
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm.restrict (.of_forall fun x ↦ ?_) p
+  rw [ContinuousLinearMap.norm_smulRight_apply]
+  gcongr
+  exact hM x
+
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- If `f` vanishes outside a compact set and `|f| ≤ C |u|` with `u ∈ L^q`, then `f ∈ Lᵖ` for
 `p ≤ q`. -/
@@ -113,52 +142,31 @@ theorem MemD1.memWkp_smul [IsFiniteMeasureOnCompacts μ] {p q : ℝ≥0∞} (hp0
     {u : E → F} (hu : MemD1 μ p q u) {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (hφc : HasCompactSupport φ) : MemWkp μ ⊤ p 1 (fun x ↦ φ x • u x) := by
   have hum := hu.memLp.aestronglyMeasurable
-  obtain ⟨C, hC⟩ := hφ.continuous.bounded_above_of_compact_support hφc
-  obtain ⟨M, hM⟩ := (hφ.continuous_fderiv (by simp)).bounded_above_of_compact_support
-    (hφc.fderiv ℝ)
-  refine memWkp_one_iff.2 ⟨?_, _, hu.hasWeakFDeriv.contDiff_smul hφ, ?_⟩
-  · rw [Opens.coe_top, Measure.restrict_univ]
-    refine MemLp.of_support_subset_isCompact hp0 hpq hu.memLp
-      (hφ.continuous.aestronglyMeasurable.smul hum) hφc
-      ((Function.support_smul_subset_left φ u).trans (subset_tsupport φ)) (C := C)
-        (.of_forall (fun x ↦ ?_))
-    rw [norm_smul]
-    gcongr
-    exact hC x
-  · rw [Opens.coe_top, Measure.restrict_univ]
-    refine MemLp.add (f := fun x ↦ φ x • weakFDeriv μ ⊤ u x)
-      (g := fun x ↦ (fderiv ℝ φ x).smulRight (u x)) ?_ ?_
-    · refine hu.memLp_weakFDeriv.of_le_mul (c := C) (hφ.continuous.aestronglyMeasurable.smul
-        hu.memLp_weakFDeriv.aestronglyMeasurable) (.of_forall fun x ↦ ?_)
-      rw [norm_smul]
-      gcongr
-      exact hC x
-    · refine MemLp.of_support_subset_isCompact hp0 hpq hu.memLp
-        (aestronglyMeasurable_fderiv_smulRight hφ hum) hφc (fun x hx ↦ ?_) (C := M)
-        (.of_forall (fun x ↦ ?_))
-      · by_contra hcon
-        refine hx ?_
-        have : fderiv ℝ φ x = 0 := by
-          by_contra h2
-          exact hcon (support_fderiv_subset ℝ h2)
-        simp [this]
-      · rw [ContinuousLinearMap.norm_smulRight_apply]
-        gcongr
-        exact hM x
+  have hK : IsFiniteMeasure (μ.restrict (tsupport φ)) := ⟨by
+    rw [Measure.restrict_apply_univ]; exact hφc.measure_lt_top⟩
+  obtain ⟨M, hM, hD⟩ := exists_eLpNorm_fderiv_smulRight_le (F := F) (μ := μ) hφ hφc p
+  refine memWkp_one_iff.2 ⟨?_, _, hu.hasWeakFDeriv.contDiff_smul hφ, ?_⟩ <;>
+    rw [Opens.coe_top, Measure.restrict_univ]
+  · have hm : AEStronglyMeasurable (fun x ↦ φ x • u x) μ :=
+      hφ.continuous.aestronglyMeasurable.smul hum
+    rw [memLp_iff_eLpNorm_of_ne_zero hp0, ← eLpNorm_restrict_eq_of_support_subset hm
+      ((Function.support_smul_subset_left φ u).trans (subset_tsupport φ))]
+    exact (memLp_continuous_smul hφ.continuous hφc
+      ((hu.memLp.restrict _).mono_exponent hpq)).eLpNorm_lt_top
+  · refine MemLp.add (f := fun x ↦ φ x • weakFDeriv μ ⊤ u x)
+      (g := fun x ↦ (fderiv ℝ φ x).smulRight (u x))
+      (memLp_continuous_smul hφ.continuous hφc hu.memLp_weakFDeriv) ?_
+    exact (memLp_iff_eLpNorm_of_ne_zero hp0).2 ((hD u hum).trans_lt (ENNReal.mul_lt_top hM.lt_top
+      ((hu.memLp.restrict _).mono_exponent hpq).eLpNorm_lt_top))
 
 /-- `D^{1,p}` is closed under multiplication by functions in `C_c^∞`. -/
 theorem MemD1.smul_cutoff [IsFiniteMeasureOnCompacts μ] {p q : ℝ≥0∞} (hp0 : p ≠ 0) (hpq : p ≤ q)
     {u : E → F} (hu : MemD1 μ p q u) {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (hφc : HasCompactSupport φ) : MemD1 μ p q (fun x ↦ φ x • u x) := by
-  obtain ⟨C, hC⟩ := hφ.continuous.bounded_above_of_compact_support hφc
   have h1 := (hu.memWkp_smul hp0 hpq hφ hφc).memLp_weakFDeriv le_rfl
   rw [Opens.coe_top, Measure.restrict_univ] at h1
-  refine ⟨hu.memLp.of_le_mul (c := C) (hφ.continuous.aestronglyMeasurable.smul
-    hu.memLp.aestronglyMeasurable) (.of_forall fun x ↦ ?_), _,
+  exact ⟨memLp_continuous_smul hφ.continuous hφc hu.memLp, _,
     (hu.memWkp_smul hp0 hpq hφ hφc).hasWeakFDeriv_weakFDeriv le_rfl, h1⟩
-  rw [norm_smul]
-  gcongr
-  exact hC x
 
 /-- The estimate behind the localisations: `‖D(φ u)‖_{Lᵖ} ≤ ‖φ Du‖_{Lᵖ} + ‖Dφ ⊗ u‖_{Lᵖ}`. -/
 theorem MemD1.eLpNorm_weakFDeriv_smul_le {p q : ℝ≥0∞} (hp : 1 ≤ p) {u : E → F}
@@ -274,32 +282,18 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] [Normed
 /-- The `L^q` norm of `u ∈ L^q` outside `B(0, k+1)` tends to zero. -/
 theorem tendsto_eLpNorm_restrict_ball_compl (hq0 : 0 < q) {u : E → F} (hu : MemLp u q μ) :
     Tendsto (fun k : ℕ ↦ eLpNorm u q (μ.restrict (ball 0 (k + 1))ᶜ)) atTop (𝓝 0) := by
-  have hq0' : (0 : ℝ) < q := hq0
-  have hfin : ∫⁻ x, ‖u x‖ₑ ^ (q : ℝ) ∂μ ≠ ⊤ := by
-    have h1 := hu.eLpNorm_ne_top
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hq0.ne') ENNReal.coe_ne_top
-      hu.aestronglyMeasurable, ENNReal.coe_toReal] at h1
-    exact fun h ↦ h1 (by rw [h, ENNReal.top_rpow_of_pos (by positivity)])
-  have h1 : Tendsto (fun k : ℕ ↦ (μ.withDensity fun x ↦ ‖u x‖ₑ ^ (q : ℝ)) (ball 0 (k + 1))ᶜ) atTop
-      (𝓝 0) := by
-    have : IsFiniteMeasure (μ.withDensity fun x ↦ ‖u x‖ₑ ^ (q : ℝ)) :=
-      isFiniteMeasure_withDensity hfin
-    have h2 := tendsto_measure_iInter_atTop (μ := μ.withDensity fun x ↦ ‖u x‖ₑ ^ (q : ℝ))
-      (s := fun k : ℕ ↦ (ball (0 : E) (k + 1))ᶜ)
-      (fun k ↦ measurableSet_ball.compl.nullMeasurableSet)
-      (fun i j hij ↦ compl_subset_compl.2 (ball_subset_ball (by gcongr))) ⟨0, measure_ne_top _ _⟩
-    have h3 : ⋂ k : ℕ, (ball (0 : E) (k + 1))ᶜ = ∅ := by
-      rw [← compl_iUnion, compl_empty_iff, eq_univ_iff_forall]
-      intro x
-      obtain ⟨k, hk⟩ := exists_nat_gt ‖x‖
-      exact mem_iUnion.2 ⟨k, by rw [mem_ball_zero_iff]; linarith⟩
-    rwa [h3, measure_empty] at h2
+  have hfin : IsFiniteMeasure (μ.withDensity fun x ↦ ‖u x‖ₑ ^ (q : ℝ)) :=
+    isFiniteMeasure_withDensity (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top
+      (by exact_mod_cast hq0.ne') ENNReal.coe_ne_top hu.eLpNorm_lt_top).ne
+  have h1 := tendsto_measure_iInter_atTop (μ := μ.withDensity fun x ↦ ‖u x‖ₑ ^ (q : ℝ))
+    (s := fun k : ℕ ↦ (ball (0 : E) (k + 1))ᶜ) (fun k ↦ measurableSet_ball.compl.nullMeasurableSet)
+    (fun i j hij ↦ compl_subset_compl.2 (ball_subset_ball (by gcongr))) ⟨0, measure_ne_top _ _⟩
+  rw [← compl_iUnion, iUnion_ball_nat_succ, compl_univ, measure_empty] at h1
   have h2 := (ENNReal.continuous_rpow_const (y := 1 / (q : ℝ))).tendsto 0 |>.comp h1
   rw [ENNReal.zero_rpow_of_pos (by positivity)] at h2
   refine h2.congr fun k ↦ ?_
-  rw [Function.comp_apply, withDensity_apply _ measurableSet_ball.compl,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hq0.ne') ENNReal.coe_ne_top
-      hu.aestronglyMeasurable.restrict, ENNReal.coe_toReal]
+  rw [Function.comp_apply, Function.comp_apply, withDensity_apply _ measurableSet_ball.compl,
+    eLpNorm_nnreal_eq_lintegral hq0.ne' hu.aestronglyMeasurable.restrict]
 
 /-- **The Sobolev inequality on `D^{1,p}`**: an inequality `‖w‖_{L^q} ≤ S ‖Dw‖_{Lᵖ}` for
 `w ∈ W^{1,p}` holds with the same constant for `u ∈ D^{1,p}`. -/

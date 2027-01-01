@@ -126,16 +126,6 @@ variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (μ : Meas
   [μ.IsAddHaarMeasure] (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {Ω : Opens E}
 
-/-- `2^{1/p} ≤ 2` for `p ≥ 1`. -/
-private theorem two_rpow_one_div_le_two {p : ℝ≥0∞} (hp : 1 ≤ p) :
-    (2 : ℝ≥0∞) ^ (1 / p).toReal ≤ 2 := by
-  have h : (1 / p).toReal ≤ 1 := by
-    have h' : 1 / p ≤ 1 := ENNReal.div_le_of_le_mul (by rwa [one_mul])
-    simpa using ENNReal.toReal_mono ENNReal.one_ne_top h'
-  calc (2 : ℝ≥0∞) ^ (1 / p).toReal ≤ 2 ^ (1 : ℝ) :=
-        ENNReal.rpow_le_rpow_of_exponent_le (by norm_num) h
-    _ = 2 := ENNReal.rpow_one 2
-
 /-- **Extension of `W^{1,p}` from bounded Lipschitz domains**, function form. For a bounded open
 `Ω` with Lipschitz boundary and an open `V ⊇ closure Ω`, there are a linear operator
 `T : (E → F) →ₗ[ℝ] (E → F)` and a compact `K ⊆ V` such that `T f = f` on `Ω`, `T f = 0` off `K`,
@@ -154,44 +144,17 @@ theorem HasLipschitzBoundary.exists_extension_memWkp_one
       ∀ p, 1 ≤ p → ∀ f, MemWkp μ Ω p 1 f → MemWkp μ ⊤ p 1 (T f) := by
   obtain ⟨A⟩ := hL.nonempty_atlas hb
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
-  obtain ⟨χ, hχ, hχc, hχV, hχ1, hχI⟩ :=
-    exists_contDiff_eqOn_one_tsupport_subset_mem_Icc hb.isCompact_closure hV hΩV
-  set B := A.toGraphAtlas.extension F
-  let T : (E → F) →ₗ[ℝ] (E → F) :=
-    { toFun := fun f x ↦ χ x • B f x
-      map_add' := fun f g ↦ by
-        funext x
-        simp only [map_add, Pi.add_apply, smul_add]
-      map_smul' := fun a f ↦ by
-        funext x
-        simp only [map_smul, Pi.smul_apply, RingHom.id_apply]
-        exact smul_comm _ _ _ }
-  have hT : ∀ f x, T f x = χ x • B f x := fun _ _ ↦ rfl
-  refine ⟨T, tsupport χ, hχc, hχV, fun f x hx ↦ ?_, fun f x hx ↦ ?_, fun f g hfg ↦ ?_,
-    ⟨(Fintype.card (Option A.ι) : ℝ≥0) * 2, fun p hp f hf ↦ ⟨?_, ?_⟩⟩,
-    fun p hp f hf ↦ ?_⟩
-  · rw [hT, A.toGraphAtlas.extension_apply_of_mem f hx, hχ1 (subset_closure hx),
-      Pi.one_apply, one_smul]
-  · rw [hT, image_eq_zero_of_notMem_tsupport hx, zero_smul]
-  · filter_upwards [A.toGraphAtlas.extension_ae_eq μ hΩm hfg] with x hx
-    rw [hT, hT, hx]
-  · exact hχ.continuous.aestronglyMeasurable.smul
-      (A.toGraphAtlas.aestronglyMeasurable_extension μ hΩm hf)
-  · calc eLpNorm (T f) p μ ≤ eLpNorm (B f) p μ := eLpNorm_mono
-          (hχ.continuous.aestronglyMeasurable.smul
-            (A.toGraphAtlas.aestronglyMeasurable_extension μ hΩm hf)) fun x ↦ by
-          rw [hT, norm_smul, Real.norm_eq_abs, abs_of_nonneg (hχI x).1]
-          exact mul_le_of_le_one_left (norm_nonneg _) (hχI x).2
-      _ ≤ _ := A.toGraphAtlas.eLpNorm_extension_le μ hΩm hp hf
-      _ ≤ (Fintype.card (Option A.ι) : ℝ≥0∞) * 2 * eLpNorm f p (μ.restrict Ω) := by
+  obtain ⟨T, K, hK, hKV, hTΩ, hTK, hTae, hTb, hTW⟩ := exists_extension_eq_zero_of_notMem_compact
+    (μ := μ) (C := Fintype.card (Option A.ι) * 2) hb hV hΩV (A.toGraphAtlas.extension F)
+    (fun f x hx ↦ A.toGraphAtlas.extension_apply_of_mem f hx)
+    (fun f g hfg ↦ A.toGraphAtlas.extension_ae_eq μ hΩm hfg) fun p hp f hf ↦
+      ⟨A.toGraphAtlas.aestronglyMeasurable_extension μ hΩm hf,
+        (A.toGraphAtlas.eLpNorm_extension_le μ hΩm hp hf).trans (by
+          push_cast
           gcongr
-          exact two_rpow_one_div_le_two hp
-      _ = _ := by push_cast; rfl
-  · have h1 : ((1 : ℕ) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by
-      exact_mod_cast (_root_.le_top : ((1 : ℕ) : ℕ∞) ≤ ⊤)
-    exact (A.toGraphAtlas.memWkp_extension_of_lipschitzWith
-      (fun i ↦ ⟨A.L, A.lipschitzWith i⟩) hp hf).contDiff_smul_of_hasCompactSupport
-        (hχ.of_le h1) hχc
+          exact ENNReal.rpow_toReal_one_div_le_self (by norm_num) hp)⟩
+  exact ⟨T, K, hK, hKV, hTΩ, hTK, hTae, hTb, fun p hp f hf ↦ hTW p 1 f
+    (A.toGraphAtlas.memWkp_extension_of_lipschitzWith (fun i ↦ ⟨A.L, A.lipschitzWith i⟩) hp hf)⟩
 
 /-- The `C¹` extension theorem `HasCkBoundary.exists_extension_memWkp_one` is a special case of
 the Lipschitz one. -/

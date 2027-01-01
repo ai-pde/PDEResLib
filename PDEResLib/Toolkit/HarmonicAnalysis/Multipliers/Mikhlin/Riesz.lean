@@ -21,8 +21,7 @@ For `n ≥ 1` and `1 < p < ∞`:
   `RieszTransform.rieszCLM` / `RieszTransform.riesz` (both are continuous and agree on the dense
   subspace of Schwartz functions, where both equal `𝓕⁻(−i ξ_j/|ξ| · 𝓕 F)`);
 * `isLpMultiplier_leray` — the Leray projection symbols `δ_{jk} − ξ_jξ_k/|ξ|²` are `L^p`
-  multipliers. The `ξ_jξ_k/|ξ|²` part reuses the existing bound
-  `BoundedMultiplierLp.exists_eLpNorm_symbol_le`, and `δ_{jk}` is Fourier inversion;
+  multipliers, by the Mikhlin theorem (they are homogeneous of degree `0`);
 * `leray` — the components `P_{jk} : L^p →L L^p` of the Leray projection
   `(P u)_j = ∑_k P_{jk} u_k`, with `coeFn_leray_toLp` and `norm_leray_le`;
 * `leraySymbol_eq` — the symbol identity `δ_{jk} − ξ_jξ_k/|ξ|² = δ_{jk} + r_j(ξ) r_k(ξ)` with the
@@ -131,59 +130,19 @@ theorem fourierInv_fourier_coe (F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
   rw [← SchwartzMap.fourier_coe, ← SchwartzMap.fourierInv_coe,
     FourierTransform.fourierInv_fourier_eq]
 
-/-- The Leray symbols are `L^p` multipliers with a common constant (reusing the bound for
-`ξ_jξ_k/|ξ|²`). -/
+/-- The Leray symbols are `L^p` multipliers with a common constant. -/
 theorem isLpMultiplier_leray (hn : 0 < n) {p : ℝ≥0∞} (hp1 : 1 < p) (hp2 : p ≠ ⊤) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ j k : Fin n, IsLpMultiplier p (leraySymbol j k) C := by
   have hjk : ∀ j k : Fin n, ∃ C : ℝ, 0 ≤ C ∧ IsLpMultiplier p (leraySymbol j k) C := by
     intro j k
-    obtain ⟨C, hC⟩ := BoundedMultiplierLp.exists_eLpNorm_symbol_le hn j k hp1 hp2
-    set s := CZLaplacianSchwartz.symbol j k with hs
-    have hsm : Measurable s := BoundedMultiplierLp.measurable_symbol j k
-    have hsb : ∀ w, |s w| ≤ 1 := CZLaplacianSchwartz.abs_symbol_le_one j k
-    set δ : ℝ := if j = k then 1 else 0 with hδ
-    have hδb : |δ| ≤ 1 := by rw [hδ]; split_ifs <;> simp
-    have hlb : ∀ w, |δ - s w| ≤ 2 := fun w ↦
-      (abs_sub _ _).trans (by linarith [hsb w])
-    have hlm : Measurable fun w ↦ δ - s w := measurable_const.sub hsm
-    refine ⟨1 + max C 0, by positivity,
-      ⟨fun F ↦ integrable_mul_fourier hlm hlb F, fun F ↦ ?_⟩⟩
-    have hFi : Integrable (𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ)) := by
-      rw [← SchwartzMap.fourier_coe]; exact (𝓕 F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)).integrable
-    have hsi := integrable_mul_fourier hsm hsb F
-    have hsplit : 𝓕⁻ (fun w ↦ leraySymbol j k w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) =
-        (δ : ℂ) • (F : EuclideanSpace ℝ (Fin n) → ℂ) -
-          𝓕⁻ (fun w ↦ ((s w : ℝ) : ℂ) * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) := by
-      have hfun : (fun w ↦ leraySymbol j k w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) =
-          (δ : ℂ) • 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) -
-            fun w ↦ ((s w : ℝ) : ℂ) * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w := by
-        funext w
-        simp only [leraySymbol, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hδ, hs]
-        push_cast
-        ring
-      rw [hfun, SymbolZeroKernel.fourierInv_sub (hFi.smul _) hsi, fourierInv_const_smul,
-        fourierInv_fourier_coe]
-    rw [hsplit]
-    have hδF : eLpNorm ((δ : ℂ) • (F : EuclideanSpace ℝ (Fin n) → ℂ)) p volume ≤
-        eLpNorm (F : EuclideanSpace ℝ (Fin n) → ℂ) p volume := by
-      rw [eLpNorm_const_smul]
-      refine mul_le_of_le_one_left bot_le ?_
-      rw [← ofReal_norm, Complex.norm_real, Real.norm_eq_abs]
-      exact ENNReal.ofReal_le_one.mpr hδb
-    calc eLpNorm ((δ : ℂ) • (F : EuclideanSpace ℝ (Fin n) → ℂ) -
-          𝓕⁻ (fun w ↦ ((s w : ℝ) : ℂ) * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w)) p volume
-        ≤ eLpNorm ((δ : ℂ) • (F : EuclideanSpace ℝ (Fin n) → ℂ)) p volume +
-            eLpNorm (𝓕⁻ (fun w ↦ ((s w : ℝ) : ℂ) *
-              𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w)) p volume :=
-          eLpNorm_sub_le
-            hp1.le
-      _ ≤ eLpNorm (F : EuclideanSpace ℝ (Fin n) → ℂ) p volume +
-            ENNReal.ofReal (max C 0) * eLpNorm (F : EuclideanSpace ℝ (Fin n) → ℂ) p volume :=
-          add_le_add hδF ((hC F).trans
-            (mul_le_mul_left (ENNReal.ofReal_le_ofReal (le_max_left _ _)) _))
-      _ = ENNReal.ofReal (1 + max C 0) * eLpNorm (F : EuclideanSpace ℝ (Fin n) → ℂ) p volume := by
-          rw [ENNReal.ofReal_add zero_le_one (le_max_right _ _), ENNReal.ofReal_one, add_mul,
-            one_mul]
+    have hsm {ξ : EuclideanSpace ℝ (Fin n)} (hξ : ξ ≠ 0) : ContDiffAt ℝ ∞ (leraySymbol j k) ξ :=
+      Complex.ofRealCLM.contDiff.contDiffAt.comp ξ
+        (contDiffAt_const.sub (CZLaplacianSchwartz.contDiffAt_symbol j k hξ))
+    obtain ⟨A, hA⟩ := isSymbolZero_of_homogeneous (a := leraySymbol j k) (n + 2)
+      (fun ξ hξ ↦ ((hsm hξ).of_le (WithTop.coe_le_coe.2 le_top)).contDiffWithinAt)
+      fun t ht ξ ↦ by rw [leraySymbol, leraySymbol, CZLaplacianSchwartz.symbol_smul j k ht.ne']
+    obtain ⟨C, hC0, hC⟩ := exists_isLpMultiplier hn hp1 hp2 A
+    exact ⟨C, hC0, hC _ (fun ξ hξ ↦ hsm hξ) hA⟩
   choose C hC0 hC using hjk
   refine ⟨∑ j, ∑ k, C j k, Finset.sum_nonneg fun j _ ↦ Finset.sum_nonneg fun k _ ↦ hC0 j k,
     fun j k ↦ (hC j k).mono ?_⟩

@@ -196,9 +196,7 @@ theorem boundary_integral_normalDeriv_eq_zero_of_weak_identity (hΩ : Measurable
   have hint : ∫ x in Ω, (-f x - ⟪(fun _ ↦ (0 : E)) x, gradient u x⟫ -
       (fun _ ↦ (0 : ℝ)) x * u x) * ψ x = -∫ x in Ω, f x * ψ x := by
     rw [← integral_neg]
-    refine setIntegral_congr_fun hΩ fun x _ ↦ ?_
-    simp only [inner_zero_left, sub_zero, zero_mul]
-    ring
+    simp
   rw [hint, hweak, add_neg_cancel] at hG
   have hC₂ : C₂ ⊆ frontier Ω := hbd ▸ subset_union_right
   have hsub : ∫ x, ψ x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
@@ -212,8 +210,7 @@ theorem boundary_integral_normalDeriv_eq_zero_of_weak_identity (hΩ : Measurable
       rw [hbd] at this
       exact this.resolve_right hx.2
     rw [hψC₁ x hx1, zero_mul]
-  rw [← hsub]
-  exact hG
+  linarith
 
 end Classical
 

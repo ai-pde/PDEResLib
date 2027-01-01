@@ -79,8 +79,7 @@ theorem laplacian_exp_inner_add_const (ξ : V) (c lam : ℝ) (x : V) :
     rw [h.deriv]
     ring
   rw [h2]
-  simp only [mul_zero, add_zero]
-  ring
+  linarith
 
 omit [FiniteDimensional ℝ V] in
 /-- Time derivative of the plane exponential: `∂ₜ e^{λ(⟪ξ,x⟫ + τt)} = λτ e^{λ(⟪ξ,x⟫ + τt)}`. -/

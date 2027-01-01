@@ -29,59 +29,21 @@ namespace PDEResLib
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- `‖x + t w - c‖² = ‖x - c‖² + t (2 ⟪x - c, w⟫ + t ‖w‖²)`. -/
-private theorem norm_add_smul_sub_sq (x c w : E) (t : ℝ) :
-    ‖x + t • w - c‖ ^ 2 = ‖x - c‖ ^ 2 + t * (2 * ⟪x - c, w⟫ + t * ‖w‖ ^ 2) := by
-  rw [show x + t • w - c = (x - c) + t • w by abel, norm_add_sq_real, inner_smul_right,
-    norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
-  ring
-
 /-- **The outward normal of a ball**: at `x ∈ sphere c r`, `r > 0`, the outward unit normal of
 `ball c r` is `r⁻¹ • (x - c)`. -/
 theorem isOutwardNormal_ball {c x : E} {r : ℝ} (hr : 0 < r) (hx : x ∈ sphere c r) :
     IsOutwardNormal (ball c r) x (r⁻¹ • (x - c)) := by
   have hxc : ‖x - c‖ = r := by rwa [mem_sphere, dist_eq_norm] at hx
-  have hinner : ∀ w, ⟪w, r⁻¹ • (x - c)⟫ = r⁻¹ * ⟪x - c, w⟫ := fun w ↦ by
-    rw [inner_smul_right, real_inner_comm]
-  have hpos : ∀ w : E, ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, 0 < p.1 := fun w ↦
-    tendsto_fst.eventually self_mem_nhdsWithin
-  refine ⟨by rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hr.le), hxc,
-    inv_mul_cancel₀ hr.ne'], fun w ↦ ⟨fun hw ↦ ?_, fun hw ↦ ?_⟩⟩
-  · rw [hinner] at hw
-    have hw' : ⟪x - c, w⟫ < 0 := by
-      by_contra h
-      exact (mul_nonneg (inv_nonneg.2 hr.le) (not_lt.1 h)).not_gt hw
-    set δ := -⟪x - c, w⟫ / 2 with hδ
-    have hδ0 : 0 < δ := by linarith
-    have h1 : ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, ⟪x - c, p.2⟫ < -δ := tendsto_snd.eventually
-      (((continuous_const.inner continuous_id).tendsto w).eventually
-        (gt_mem_nhds (show ⟪x - c, id w⟫ < -δ by simp only [id]; linarith)))
-    have h2 : ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, ‖p.2‖ < ‖w‖ + 1 := tendsto_snd.eventually
-      ((continuous_norm.tendsto w).eventually (gt_mem_nhds (by linarith)))
-    have h3 : ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, p.1 < δ / (‖w‖ + 1) ^ 2 := by
-      have : Tendsto (fun p : ℝ × E ↦ p.1) (𝓝[>] (0 : ℝ) ×ˢ 𝓝 w) (𝓝 0) :=
-        tendsto_fst.mono_right nhdsWithin_le_nhds
-      exact this.eventually (gt_mem_nhds (by positivity))
-    filter_upwards [hpos w, h1, h2, h3] with p ht hp1 hp2 hp3
-    rw [interior_eq_iff_isOpen.2 isOpen_ball, mem_ball, dist_eq_norm,
-      ← sq_lt_sq₀ (norm_nonneg _) hr.le, norm_add_smul_sub_sq, hxc]
-    have hw1 : 0 < ‖w‖ + 1 := by positivity
-    have h4 : p.1 * ‖p.2‖ ^ 2 < δ := by
-      calc p.1 * ‖p.2‖ ^ 2 ≤ p.1 * (‖w‖ + 1) ^ 2 := by gcongr
-        _ < δ / (‖w‖ + 1) ^ 2 * (‖w‖ + 1) ^ 2 := by gcongr
-        _ = δ := div_mul_cancel₀ _ (by positivity)
-    nlinarith
-  · rw [hinner] at hw
-    have hw' : 0 < ⟪x - c, w⟫ := by
-      by_contra h
-      exact (mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.2 hr.le) (not_lt.1 h)).not_gt hw
-    have h1 : ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, 0 < ⟪x - c, p.2⟫ := tendsto_snd.eventually
-      (((continuous_const.inner continuous_id).tendsto w).eventually (lt_mem_nhds hw'))
-    filter_upwards [hpos w, h1] with p ht hp1
-    rw [closure_ball c hr.ne', mem_closedBall, dist_eq_norm, not_le,
-      ← sq_lt_sq₀ hr.le (norm_nonneg _), norm_add_smul_sub_sq, hxc]
-    have : 0 < p.1 * (2 * ⟪x - c, p.2⟫ + p.1 * ‖p.2‖ ^ 2) := mul_pos ht (by positivity)
-    linarith
+  refine isOutwardNormal_of_hasFDerivAt (F := fun y ↦ ‖y - c‖ ^ 2 - r ^ 2) (a := 2 * r)
+    (by positivity) ?_ ((((hasFDerivAt_id x).sub_const c).norm_sq.sub_const _).congr_fderiv ?_)
+    (by simp [hxc]) (.of_forall fun y hy ↦ ?_) (.of_forall fun y hy ↦ ?_)
+  · rw [norm_smul, norm_inv, Real.norm_of_nonneg hr.le, hxc, inv_mul_cancel₀ hr.ne']
+  · ext w
+    simp [hr.ne', mul_assoc]
+  · rw [isOpen_ball.interior_eq, mem_ball, dist_eq_norm]
+    exact lt_of_pow_lt_pow_left₀ 2 hr.le (sub_neg.1 hy)
+  · rw [closure_ball c hr.ne', mem_closedBall, dist_eq_norm, not_le]
+    exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) (sub_pos.1 hy)
 
 /-- **The outward normal field of a ball**: `outwardNormal (ball c r) x = r⁻¹ • (x - c)` on
 `sphere c r`, `r > 0`. -/

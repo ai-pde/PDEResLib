@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Embeddings.CrossExponent
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Extension.Lipschitz
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Cone.HigherOrder
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.ContDiff
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Extension.LipschitzDomainSpace
@@ -104,59 +105,36 @@ theorem HasLipschitzBoundary.exists_holderWith_ae_eq_enorm (hL : HasLipschitzBou
   have hB : B ≠ ⊤ := ENNReal.rpow_ne_top_of_ne_zero (Metric.measure_ball_pos μ 0 one_pos).ne'
     measure_ball_lt_top.ne
   set K : ℝ≥0∞ := (3 * B * c + B * (1 + c)) * ‖T‖ₑ
-  have hK : K ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top
-    (ENNReal.mul_ne_top (by simp) hB) ENNReal.ofReal_ne_top, ENNReal.mul_ne_top hB
-      (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, ENNReal.ofReal_ne_top⟩)⟩) eNorm_ne_top
+  have hK : K ≠ ⊤ := by finiteness
   refine ⟨K.toNNReal, fun u ↦ ?_⟩
   set v := T u
   obtain ⟨g, hgv, hgH, hgB⟩ := v.memWkp.exists_holderWith_ae_eq Fact.out hp hnp
-  have hTu : ‖v‖ₑ ≤ ‖T‖ₑ * ‖u‖ₑ := T.le_opENorm u
   have hv0 : eLpNorm (v : E → F) p μ ≤ ‖T‖ₑ * ‖u‖ₑ := by
-    refine le_trans ?_ hTu
-    have h := WkpSpace.eLpNorm_weakIteratedFDeriv_le_enorm v (Nat.zero_le 1)
-    rw [weakIteratedFDeriv_zero] at h
-    calc eLpNorm (v : E → F) p μ ≤ eLpNorm (v : E → F) p (μ.restrict ((⊤ : Opens E) : Set E)) :=
-          eLpNorm_mono_measure _ (restrict_top_eq μ).ge
-      _ = _ := (eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x ↦
-          LinearIsometryEquiv.norm_map _ _)).symm
-      _ ≤ ‖v‖ₑ := h
+    have h := WkpSpace.homogeneousWkpENorm_le_enorm v (Nat.zero_le 1)
+    rw [homogeneousWkpENorm_zero_order] at h
+    exact (eLpNorm_mono_measure _ (restrict_top_eq μ).ge).trans (h.trans (T.le_opENorm u))
   have hv1 : eLpNorm (weakIteratedFDeriv μ ⊤ 1 (v : E → F)) p μ ≤ ‖T‖ₑ * ‖u‖ₑ :=
     (eLpNorm_mono_measure _ (restrict_top_eq μ).ge).trans
-      ((WkpSpace.eLpNorm_weakIteratedFDeriv_le_enorm v le_rfl).trans hTu)
-  have hKu : ((K.toNNReal * ‖u‖₊ : ℝ≥0) : ℝ≥0∞) = K * ‖u‖ₑ := by
-    rw [ENNReal.coe_mul, ENNReal.coe_toNNReal hK]
-    rfl
-  refine ⟨g, ?_, hgH.mono ?_, fun x ↦ ?_⟩
+      ((WkpSpace.eLpNorm_weakIteratedFDeriv_le_enorm v le_rfl).trans (T.le_opENorm u))
+  have hKu : ((K.toNNReal * ‖u‖₊ : ℝ≥0) : ℝ≥0∞) = 3 * B * c * (‖T‖ₑ * ‖u‖ₑ) +
+      B * (‖T‖ₑ * ‖u‖ₑ + c * (‖T‖ₑ * ‖u‖ₑ)) := by
+    rw [ENNReal.coe_mul, ENNReal.coe_toNNReal hK, ← eNorm_eq_nnNorm]
+    ring
+  refine ⟨g, ?_, hgH.mono (ENNReal.coe_le_coe.1 (ENNReal.coe_toNNReal_le_self.trans ?_)),
+    fun x ↦ ?_⟩
   · have h1 := WkpSpace.coeFn_restrict (μ := μ) (p := p) (k := 1) (F := F)
       (le_top : Ω ≤ ⊤) v
     rw [(hT u).1] at h1
     exact EventuallyEq.trans (ae_restrict_of_ae hgv) h1.symm
-  · rw [← ENNReal.toNNReal_coe (K.toNNReal * ‖u‖₊)]
-    refine ENNReal.toNNReal_mono ENNReal.coe_ne_top ?_
-    rw [hKu]
-    calc 3 * B * c * eLpNorm (weakIteratedFDeriv μ ⊤ 1 (v : E → F)) p μ
-        ≤ 3 * B * c * (‖T‖ₑ * ‖u‖ₑ) := by gcongr
-      _ ≤ K * ‖u‖ₑ := by
-          rw [← mul_assoc]
-          exact mul_le_mul_left (mul_le_mul_left le_self_add _) _
+  · rw [hKu]
+    exact (mul_le_mul' le_rfl hv1).trans le_self_add
   · have h : ‖g x‖ₑ ≤ ((K.toNNReal * ‖u‖₊ : ℝ≥0) : ℝ≥0∞) := by
       rw [hKu]
-      refine (hgB x).trans ?_
-      calc B * (eLpNorm (v : E → F) p μ + c * eLpNorm (weakIteratedFDeriv μ ⊤ 1 (v : E → F)) p μ)
-          ≤ B * (‖T‖ₑ * ‖u‖ₑ + c * (‖T‖ₑ * ‖u‖ₑ)) := by gcongr
-        _ = B * (1 + c) * ‖T‖ₑ * ‖u‖ₑ := by ring
-        _ ≤ K * ‖u‖ₑ := mul_le_mul_left (mul_le_mul_left le_add_self _) _
-    have h' : ‖g x‖₊ ≤ K.toNNReal * ‖u‖₊ := by exact_mod_cast h
-    exact_mod_cast h'
+      refine (hgB x).trans (le_trans ?_ le_add_self)
+      gcongr
+    exact_mod_cast (show ‖g x‖₊ ≤ K.toNNReal * ‖u‖₊ by exact_mod_cast h)
 
 /-! ### Higher order -/
-
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
-/-- `(n : ℝ≥0∞) < p` from `n < p` in `ℝ`, for finite `p`. -/
-private theorem natCast_lt_of_toReal [NormedSpace ℝ E] (hp : p ≠ ⊤) (h : n < p.toReal) :
-    (finrank ℝ E : ℝ≥0∞) < p := by
-  rw [← ENNReal.ofReal_natCast]
-  exact (ENNReal.ofReal_lt_iff_lt_toReal (Nat.cast_nonneg _) hp).2 h
 
 /-- **The exponent of the Morrey step**: on a bounded cone domain, for `1 ≤ p < ∞`, `k ≥ 1` and
 `0 < α < 1` with `α ≤ k - n/p`, there is `n < q < ∞` with `α ≤ 1 - n/q` and
@@ -166,75 +144,51 @@ private theorem exists_exponent_memWkp_one (hΩ : HasConeCondition (Ω : Set E))
     {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hαk : α ≤ k - n / p.toReal) :
     ∃ q : ℝ≥0∞, 1 ≤ q ∧ q ≠ ⊤ ∧ (finrank ℝ E : ℝ≥0∞) < q ∧ α ≤ 1 - n / q.toReal ∧
       ∀ ⦃f : E → F⦄, MemWkp μ Ω p k f → MemWkp μ Ω q 1 f := by
-  have hP : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
-  have hP1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
-  by_cases ha : α ≤ 1 - n / p.toReal
-  · refine ⟨p, hp1, hp, natCast_lt_of_toReal hp ?_, ha, fun f hf ↦ hf.of_le hk⟩
-    rw [← div_lt_one hP]
-    linarith
-  push Not at ha
-  have hn : (0 : ℝ) < n := by
-    by_contra h0
-    rw [le_antisymm (not_lt.1 h0) (Nat.cast_nonneg _), zero_div, sub_zero] at ha
-    linarith
-  have hn1 : (1 : ℝ) ≤ n := by
-    have : 0 < finrank ℝ E := by exact_mod_cast hn
-    exact_mod_cast this
-  set x := (1 - α) / n with hx
-  have hx0 : 0 < x := div_pos (by linarith) hn
-  set q := (ENNReal.ofReal x)⁻¹ with hqdef
-  have hqx : q.toReal⁻¹ = x := ENNReal.toReal_inv_inv_ofReal hx0.le
-  have hq1 : 1 ≤ q := ENNReal.one_le_inv_ofReal (by
-    rw [hx, div_le_one hn]
-    linarith)
-  have hqt : q ≠ ⊤ := ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hx0).ne'
-  have hq0 : 0 < q.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hq1).ne' hqt
-  have hnq : n / q.toReal = 1 - α := by
-    rw [div_eq_mul_inv, hqx, hx, mul_div_cancel₀ _ hn.ne']
-  refine ⟨q, hq1, hqt, natCast_lt_of_toReal hqt ?_, by rw [hnq]; linarith, fun f hf ↦ ?_⟩
-  · rw [← div_lt_one hq0, hnq]
-    linarith
+  lift p to ℝ≥0 using hp
+  rw [ENNReal.coe_toReal] at hαk
+  have hp1' : 1 ≤ p := by exact_mod_cast hp1
+  have hp0 : (0 : ℝ) < p := by positivity
+  rcases le_or_gt α (1 - n / p) with ha | ha
+  · refine ⟨p, hp1, ENNReal.coe_ne_top, ?_, by simpa using ha, fun f hf ↦ hf.of_le hk⟩
+    have h : n < p := (div_lt_one hp0).1 (by linarith)
+    exact_mod_cast h
+  have hn : (1 : ℝ) ≤ n := by
+    rcases Nat.eq_zero_or_pos (finrank ℝ E) with h0 | h0
+    · rw [h0, Nat.cast_zero, zero_div, sub_zero] at ha
+      exact absurd hα1 ha.not_gt
+    · exact_mod_cast h0
+  have hn0 : (0 : ℝ) < n := by linarith
+  -- the exponent `q = n / (1 - α)`
+  set q : ℝ≥0 := (n / (1 - α)).toNNReal
+  have hα : 0 < 1 - α := by linarith
+  have hqn : (q : ℝ) = n / (1 - α) := Real.coe_toNNReal _ (by positivity)
+  have hqx : (q : ℝ)⁻¹ = (1 - α) / n := by rw [hqn, inv_div]
+  have hnq : n < q := by rw [hqn, lt_div_iff₀ hα]; nlinarith
+  have hq1 : (1 : ℝ≥0∞) ≤ q := by exact_mod_cast (show (1 : ℝ) ≤ q by linarith)
+  refine ⟨q, hq1, ENNReal.coe_ne_top, by exact_mod_cast hnq, ?_, fun f hf ↦ ?_⟩
+  · rw [ENNReal.coe_toReal, div_eq_mul_inv, hqx, mul_div_cancel₀ _ hn0.ne', sub_sub_cancel]
   rcases hαk.lt_or_eq with hlt | heq
-  · refine hf.memWkp_of_hasConeCondition hΩ hb hp1 hp hk hq1 (Or.inr ?_)
-    have key : p.toReal⁻¹ - ((k : ℝ) - 1) / n = (n / p.toReal - (k - 1)) / n := by
-      field_simp
-    rw [hqx, hx, Nat.cast_one, key, div_lt_div_iff_of_pos_right hn]
+  · refine hf.memWkp_of_hasConeCondition hΩ hb hp1 ENNReal.coe_ne_top hk hq1 (.inr ?_)
+    rw [ENNReal.coe_toReal, ENNReal.coe_toReal, hqx, Nat.cast_one, lt_div_iff₀ hn0, sub_mul,
+      div_mul_cancel₀ _ hn0.ne', inv_mul_eq_div]
     linarith
   -- the endpoint `α = k - n/p`: the critical embedding, `p > 1`
-  have hk2 : 2 ≤ k := by
-    by_contra h2
-    have hk1 : k = 1 := by omega
-    rw [hk1, Nat.cast_one] at heq
-    linarith
-  have hp1' : 1 < p.toReal := by
-    refine lt_of_le_of_ne hP1 fun h1 ↦ ?_
-    rw [← h1, div_one] at heq
+  have hp1'' : 1 < p := by
+    refine hp1'.lt_of_ne' fun h1 ↦ ?_
+    rw [h1, NNReal.coe_one, div_one] at heq
     have h₁ : (finrank ℝ E : ℝ) < k := by linarith
     have h₂ : (k : ℝ) < finrank ℝ E + 1 := by linarith
-    have h₁' : finrank ℝ E < k := by exact_mod_cast h₁
-    have h₂' : k < finrank ℝ E + 1 := by exact_mod_cast h₂
+    norm_cast at h₁ h₂
     omega
-  have hpc : ((p.toNNReal : ℝ≥0) : ℝ≥0∞) = p := ENNReal.coe_toNNReal hp
-  have hqc : ((q.toNNReal : ℝ≥0) : ℝ≥0∞) = q := ENNReal.coe_toNNReal hqt
-  have hpk : (((k - 1 : ℕ) : ℝ)) = k - 1 := by
-    rw [Nat.cast_sub (by omega), Nat.cast_one]
-  have hcrit : ((q.toNNReal : ℝ≥0) : ℝ)⁻¹ = ((p.toNNReal : ℝ≥0) : ℝ)⁻¹ - ((k - 1 : ℕ) : ℝ) / n := by
-    rw [ENNReal.coe_toNNReal_eq_toReal, ENNReal.coe_toNNReal_eq_toReal, hqx, hx, hpk, heq]
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
+  have hcrit : (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - m / n := by
+    rw [hqx, heq]
+    push_cast
     field_simp
     ring
-  have hmp : ((k - 1 : ℕ) : ℝ) * (p.toNNReal : ℝ) < n := by
-    rw [ENNReal.coe_toNNReal_eq_toReal, hpk]
-    have h1 : 0 < ((q.toNNReal : ℝ≥0) : ℝ)⁻¹ := by
-      rw [ENNReal.coe_toNNReal_eq_toReal, hqx]; exact hx0
-    rw [hcrit, ENNReal.coe_toNNReal_eq_toReal, hpk, sub_pos, div_lt_iff₀ hn, ← div_eq_inv_mul,
-      lt_div_iff₀ hP] at h1
-    exact h1
-  have hf' : MemWkp μ Ω (p.toNNReal : ℝ≥0∞) (1 + (k - 1)) f := by
-    rw [hpc, show 1 + (k - 1) = k by omega]
-    exact hf
-  have := MemWkp.memWkp_of_hasConeCondition_critical hΩ
-    (by rw [← NNReal.coe_lt_coe, ENNReal.coe_toNNReal_eq_toReal]; exact hp1') hmp hcrit hf'
-  rwa [hqc] at this
+  refine hf.memWkp_of_hasConeCondition_critical hΩ hp1'' ?_ hcrit
+  have h1 : 0 < (q : ℝ)⁻¹ := by rw [hqx]; positivity
+  rwa [hcrit, sub_pos, div_lt_iff₀ hn0, ← div_eq_inv_mul, lt_div_iff₀ hp0] at h1
 
 /-- **`W^{k,p}(Ω) ⊂ C^{0,α}` on bounded Lipschitz domains**, `k ≥ 1`, `1 ≤ p < ∞`, `0 < α < 1`,
 `α ≤ k - n/p` (the endpoint included): there is `C` such that every `u ∈ W^{k,p}(Ω; F)` agrees
@@ -302,27 +256,18 @@ theorem HasLipschitzBoundary.exists_fracDiffENorm_top_le_enorm_of_lt [Nontrivial
     (hαk : α < k - n / p.toReal) :
     ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F,
       fracDiffENorm μ Ω ⊤ α (u : E → F) ≤ C * ‖u‖ₑ := by
-  set m := Min.min 1 (k - n / p.toReal) with hm
-  have hαm : α < m := lt_min hα1 hαk
-  set ε := (α + m) / 2 with hε
-  have hε0 : 0 < ε := by rw [hε]; linarith
+  obtain ⟨ε, hαε, hε⟩ := exists_between (lt_min hα1 hαk)
+  lift ε to ℝ≥0 using hα0.trans hαε.le
   obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le_enorm (μ := μ) (F := F) hb hp hk
-    (α := ε.toNNReal) (Real.toNNReal_pos.2 hε0)
-    (by rw [Real.toNNReal_lt_one]; linarith [min_le_left 1 (k - n / p.toReal)])
-    (by rw [Real.coe_toNNReal _ hε0.le]; linarith [min_le_right 1 (k - n / p.toReal)])
+    (α := ε) (by exact_mod_cast hα0.trans_lt hαε) (by exact_mod_cast (lt_min_iff.1 hε).1)
+    (lt_min_iff.1 hε).2.le
   obtain ⟨R₀, hR₀⟩ := hb.exists_norm_le
-  have hR : ∀ x ∈ (Ω : Set E), ∀ y ∈ (Ω : Set E), ‖x - y‖ ≤ R₀ + R₀ := fun x hx y hy ↦
-    (norm_sub_le x y).trans (add_le_add (hR₀ x hx) (hR₀ y hy))
   refine ⟨ENNReal.ofReal ((R₀ + R₀) ^ (ε - α)) * C,
     ENNReal.mul_lt_top ENNReal.ofReal_lt_top hC, fun u ↦ ?_⟩
-  calc fracDiffENorm μ Ω ⊤ α (u : E → F)
-      ≤ ENNReal.ofReal ((R₀ + R₀) ^ (ε - α)) * fracDiffENorm μ Ω ⊤ ε (u : E → F) :=
-        fracDiffENorm_le_of_le_of_norm_sub_le (by rw [hε]; linarith) hR _
-    _ ≤ ENNReal.ofReal ((R₀ + R₀) ^ (ε - α)) * (C * ‖u‖ₑ) := by
-        gcongr
-        have := hle u
-        rwa [Real.coe_toNNReal _ hε0.le] at this
-    _ = _ := (mul_assoc _ _ _).symm
+  refine (fracDiffENorm_le_of_le_of_norm_sub_le hαε.le (fun x hx y hy ↦ (norm_sub_le x y).trans
+    (add_le_add (hR₀ x hx) (hR₀ y hy))) _).trans ?_
+  rw [mul_assoc]
+  exact mul_le_mul' le_rfl (hle u)
 
 /-- **Hölder representatives of `W^{k,p}(Ω)` functions up to the boundary**, membership form:
 for `Ω` bounded and open with Lipschitz boundary, `1 ≤ p < ∞`, `k ≥ 1` and `0 < α < 1` with
@@ -348,21 +293,14 @@ theorem MemWkp.exists_continuous_ae_eq_of_hasLipschitzBoundary [Nontrivial E]
     (hp1 : 1 ≤ p) (hp : p ≠ ⊤) {k : ℕ} (hkp : n < k * p.toReal) {f : E → F}
     (hf : MemWkp μ Ω p k f) : ∃ g : E → F, Continuous g ∧ g =ᵐ[μ.restrict Ω] f := by
   have hP : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
-  have hk : 1 ≤ k := by
-    rcases Nat.eq_zero_or_pos k with rfl | h
-    · rw [Nat.cast_zero, zero_mul] at hkp
-      exact absurd hkp (not_lt.2 (Nat.cast_nonneg _))
-    · exact h
-  have hkn : 0 < k - n / p.toReal := by
-    rw [sub_pos, div_lt_iff₀ hP]
-    exact hkp
-  set a := Min.min (1 / 2 : ℝ) (k - n / p.toReal)
-  have ha0 : 0 < a := lt_min (by norm_num) hkn
+  have hk : 1 ≤ k := Nat.one_le_iff_ne_zero.2 fun h ↦ by
+    rw [h, Nat.cast_zero, zero_mul] at hkp
+    exact hkp.not_ge (Nat.cast_nonneg _)
+  obtain ⟨a, ha0, ha⟩ := exists_between (lt_min one_pos (sub_pos.2 ((div_lt_iff₀ hP).2 hkp)))
+  lift a to ℝ≥0 using ha0.le
   obtain ⟨g, C, hg, hH, -⟩ := hf.exists_holderWith_ae_eq_of_hasLipschitzBoundary hL hb hp1 hp hk
-    (α := a.toNNReal) (Real.toNNReal_pos.2 ha0)
-    (by rw [Real.toNNReal_lt_one]; exact (min_le_left _ _).trans_lt (by norm_num))
-    (by rw [Real.coe_toNNReal _ ha0.le]; exact min_le_right _ _)
-  exact ⟨g, hH.continuous (Real.toNNReal_pos.2 ha0), hg⟩
+    (α := a) (by exact_mod_cast ha0) (by exact_mod_cast (lt_min_iff.1 ha).1) (lt_min_iff.1 ha).2.le
+  exact ⟨g, hH.continuous (by exact_mod_cast ha0), hg⟩
 
 /-! ### `C^{i,γ}` representatives -/
 
@@ -381,74 +319,34 @@ theorem HasLipschitzBoundary.exists_contDiffOn_holder [Nontrivial E]
         ∀ y ∈ Ω, ‖iteratedFDeriv ℝ j g x - iteratedFDeriv ℝ j g y‖ ≤ C * ‖u‖ * ‖x - y‖ ^ (γ : ℝ)
     := by
   -- the Hölder representatives of the derivatives, with uniform constants
-  have hC : ∀ j, ∃ C : ℝ≥0, j ≤ i → ∀ v : WkpSpace μ Ω p (k - j) (E [×j]→L[ℝ] F),
-      ∃ G : E → E [×j]→L[ℝ] F, G =ᵐ[μ.restrict Ω] v ∧ HolderWith (C * ‖v‖₊) γ G ∧
-        ∀ x, ‖G x‖ ≤ C * ‖v‖ := fun j ↦ by
-    by_cases hj : j ≤ i
-    · obtain ⟨C, hC⟩ := hL.exists_holderWith_ae_eq_enorm_higherOrder (μ := μ)
-        (F := E [×j]→L[ℝ] F) hb hp (k := k - j) (by omega) hγ0 hγ1 (hγ.trans (by gcongr))
-      exact ⟨C, fun _ ↦ hC⟩
-    · exact ⟨0, fun h ↦ absurd h hj⟩
-  choose C hC using hC
+  have hC (j) (hj : j ≤ i) := hL.exists_holderWith_ae_eq_enorm_higherOrder (μ := μ)
+    (F := E [×j]→L[ℝ] F) hb hp (k := k - j) (by omega) hγ0 hγ1 (hγ.trans (by gcongr))
+  choose! C hC using hC
   set Ctot : ℝ≥0 := ∑ j ∈ Finset.range (i + 1), C j
-  have hCj : ∀ j ≤ i, C j ≤ Ctot := fun j hj ↦
-    Finset.single_le_sum (f := C) (fun _ _ ↦ bot_le) (Finset.mem_range.2 (by omega))
   refine ⟨Ctot, fun u ↦ ?_⟩
-  set D : (j : ℕ) → E → E [×j]→L[ℝ] F := fun j ↦ weakIteratedFDeriv μ Ω j u
-  have hv : ∀ j, j ≤ i → MemWkp μ Ω p (k - j) (D j) := fun j hj ↦
-    u.memWkp.weakIteratedFDeriv_memWkp (by omega)
-  have hG : ∀ j, ∃ G : E → E [×j]→L[ℝ] F, j ≤ i → G =ᵐ[μ.restrict Ω] D j ∧
-      HolderWith (Ctot * ‖u‖₊) γ G ∧ ∀ x, ‖G x‖ ≤ Ctot * ‖u‖ := fun j ↦ by
-    by_cases hj : j ≤ i
-    · set v := WkpSpace.ofMemWkp (hv j hj)
-      have hvu : ‖v‖ ≤ ‖u‖ := WkpSpace.norm_ofMemWkp_weakIteratedFDeriv_le u (by omega)
-      have hvu' : ‖v‖₊ ≤ ‖u‖₊ := hvu
-      obtain ⟨G, hGv, hGH, hGB⟩ := hC j hj v
-      refine ⟨G, fun _ ↦ ⟨hGv.trans (WkpSpace.coeFn_ofMemWkp _), hGH.mono ?_, fun x ↦ ?_⟩⟩
-      · exact mul_le_mul' (hCj j hj) hvu'
-      · exact (hGB x).trans (mul_le_mul (by exact_mod_cast hCj j hj) hvu (norm_nonneg _)
-          Ctot.coe_nonneg)
-    · exact ⟨0, fun h ↦ absurd h hj⟩
-  choose G hG using hG
-  have hGc : ∀ j ≤ i, Continuous (G j) := fun j hj ↦ (hG j hj).2.1.continuous hγ0
-  set g : E → F := fun x ↦ continuousMultilinearCurryFin0 ℝ E F (G 0 x) with hgdef
-  have hG0 : ∀ x, G 0 x = (continuousMultilinearCurryFin0 ℝ E F).symm (g x) := fun x ↦ by
-    simp [hgdef]
-  have hgu : g =ᵐ[μ.restrict Ω] u := by
-    filter_upwards [(hG 0 (Nat.zero_le i)).1] with x hx
-    rw [hgdef]
-    simp only [hx, D, weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.apply_symm_apply]
-  have hgc : Continuous g :=
-    (continuousMultilinearCurryFin0 ℝ E F).continuous.comp (hGc 0 (Nat.zero_le i))
-  obtain ⟨hcd, hder⟩ := (u.memWkp.of_le hik.le).hasWeakFTaylorSeriesUpTo.contDiffOn_of_ae_eq
-    hgu hgc.continuousOn (G := G) (fun j hj1 hji ↦ (hG j hji).1)
-    (fun j hj1 hji ↦ (hGc j hji).continuousOn)
-  have hEq : ∀ j ≤ i, ∀ x ∈ Ω, iteratedFDeriv ℝ j g x = G j x := fun j hj x hx ↦ by
-    rcases Nat.eq_zero_or_pos j with rfl | hpos
-    · rw [iteratedFDeriv_zero_eq_comp, Function.comp_apply, hG0]
-    · exact hder j hpos hj x hx
+  have hG (j) (hj : j ≤ i) : ∃ G : E → E [×j]→L[ℝ] F,
+      G =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j u ∧ HolderWith (Ctot * ‖u‖₊) γ G ∧
+        ∀ x, ‖G x‖ ≤ Ctot * ‖u‖ := by
+    have hCj : C j ≤ Ctot :=
+      Finset.single_le_sum (f := C) (fun _ _ ↦ bot_le) (Finset.mem_range.2 (by omega))
+    have hv : MemWkp μ Ω p (k - j) (weakIteratedFDeriv μ Ω j u) :=
+      u.memWkp.weakIteratedFDeriv_memWkp (by omega)
+    have hvu : ‖WkpSpace.ofMemWkp hv‖ ≤ ‖u‖ :=
+      WkpSpace.norm_ofMemWkp_weakIteratedFDeriv_le u (by omega)
+    obtain ⟨G, hGv, hGH, hGB⟩ := hC j hj (WkpSpace.ofMemWkp hv)
+    exact ⟨G, hGv.trans (WkpSpace.coeFn_ofMemWkp _), hGH.mono (mul_le_mul' hCj hvu),
+      fun x ↦ (hGB x).trans (by gcongr)⟩
+  choose! G hGu hGH hGB using hG
+  have hGc (j) (hj : j ≤ i) : Continuous (G j) := (hGH j hj).continuous hγ0
+  obtain ⟨g, hgu, hcd, hEq⟩ := (u.memWkp.of_le hik.le).hasWeakFTaylorSeriesUpTo
+    |>.exists_contDiffOn_ae_eq hGu fun j hj ↦ (hGc j hj).continuousOn
   refine ⟨g, hgu, hcd, fun j hj x hx ↦ ⟨?_, fun y hy ↦ ?_⟩⟩
   · rw [hEq j hj x hx]
-    exact (hG j hj).2.2 x
+    exact hGB j hj x
   · rw [hEq j hj x hx, hEq j hj y hy, ← dist_eq_norm, ← dist_eq_norm]
-    refine ((hG j hj).2.1.dist_le x y).trans_eq ?_
-    rw [NNReal.coe_mul, coe_nnNorm]
+    exact (hGH j hj).dist_le x y
 
 /-! ### Fractional orders -/
-
-omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] [InnerProductSpace ℝ E] in
-/-- For `0 < s < 1`, `W^{s,∞}(Ω)` is the space of bounded `s`-Hölder functions: the Hölder
-seminorm of `f ∈ W^{s,∞}(Ω)` is finite. -/
-private theorem MemWsp.fracDiffENorm_top_lt_top [NormedSpace ℝ E]
-    {f : E → F} {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1)
-    (h : MemWsp μ Ω ⊤ s f) : fracDiffENorm μ Ω ⊤ s f < ⊤ := by
-  have hfl : ⌊s⌋₊ = 0 := Nat.floor_eq_zero.2 hs1
-  have hfr : Int.fract s = s := by
-    rw [Int.fract, Int.floor_eq_zero_iff.2 ⟨hs0.le, hs1⟩, Int.cast_zero, sub_zero]
-  have h2 := h.2 (by rw [hfr]; exact hs0.ne')
-  rw [hfl, hfr, weakIteratedFDeriv_zero] at h2
-  rwa [fracDiffENorm_linearIsometryEquiv_comp
-    (continuousMultilinearCurryFin0 ℝ E F).symm f] at h2
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- **Hölder representatives of `W^{t,p}(Ω)` functions up to the boundary**: for `Ω` bounded and
@@ -465,31 +363,18 @@ theorem MemWsp.exists_holderOnWith_closure_ae_eq_of_hasLipschitzBoundary [Normed
     ∃ (g : E → F) (C : ℝ≥0), g =ᵐ[μ.restrict Ω] f ∧ HolderOnWith C α g (closure Ω) := by
   have hP : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
   have hα0' : (0 : ℝ) < α := hα0
+  have hnp : 0 ≤ n / p.toReal := by positivity
   have hfin : fracDiffENorm μ Ω ⊤ α f < ⊤ := by
     rcases hαt with hlt | ⟨ht1, heq⟩
-    · have hst : (α : ℝ) < t := lt_of_lt_of_le hlt (by
-        have : 0 ≤ n / p.toReal := by positivity
-        linarith)
-      refine MemWsp.fracDiffENorm_top_lt_top hα0' (by exact_mod_cast hα1)
-        (hf.of_hasLipschitzBoundary hL hb hp1 hp le_top α.coe_nonneg hst ?_)
-      rw [ENNReal.toReal_top, inv_zero, mul_zero, sub_zero, ← div_eq_mul_inv]
-      exact hlt
-    · have ht0 : 0 < t := by
-        have : 0 ≤ n / p.toReal := by positivity
-        linarith
-      have hfl : ⌊t⌋₊ = 0 := Nat.floor_eq_zero.2 ht1
-      have hfr : Int.fract t = t := by
-        rw [Int.fract, Int.floor_eq_zero_iff.2 ⟨ht0.le, ht1⟩, Int.cast_zero, sub_zero]
-      have h2 := hf.2 (by rw [hfr]; exact ht0.ne')
-      rw [hfl, hfr, weakIteratedFDeriv_zero, fracDiffENorm_linearIsometryEquiv_comp
-        (continuousMultilinearCurryFin0 ℝ E F).symm f] at h2
-      have htn : n < t * p.toReal := by
-        rw [← div_lt_iff₀ hP]
-        linarith
-      obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le (μ := μ) (G := F) hb hp1 hp htn
+    · refine ((memWsp_iff_of_mem_Ioo ⟨hα0', by exact_mod_cast hα1⟩).1
+        (hf.of_hasLipschitzBoundary hL hb hp1 hp le_top α.coe_nonneg (by linarith) ?_)).2
+      rwa [ENNReal.toReal_top, inv_zero, mul_zero, sub_zero, ← div_eq_mul_inv]
+    · obtain ⟨hfp, hfs⟩ := (memWsp_iff_of_mem_Ioo ⟨by linarith, ht1⟩).1 hf
+      obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le (μ := μ) (G := F) hb hp1 hp
+        ((div_lt_iff₀ hP).1 (by linarith : n / p.toReal < t))
       rw [heq]
-      exact (hle f hf.1.memLp.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hC.lt_top
-        (ENNReal.add_lt_top.2 ⟨hf.1.memLp.eLpNorm_lt_top, h2⟩))
+      exact (hle f hfp.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hC.lt_top
+        (ENNReal.add_lt_top.2 ⟨hfp.eLpNorm_lt_top, hfs⟩))
   obtain ⟨g, hg, hH⟩ := exists_holderOnWith_closure_ae_eq (C := (fracDiffENorm μ Ω ⊤ α f).toNNReal)
     Ω.isOpen hα0 (ENNReal.coe_toNNReal hfin.ne).ge
   exact ⟨g, _, hg, hH⟩

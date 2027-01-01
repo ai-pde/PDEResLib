@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Examples.Convex
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Graph.Orthogonal
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
@@ -271,71 +272,42 @@ private theorem hasCkBoundary_ball_zero (r : ℝ) : HasCkBoundary ⊤ (ball (0 :
   · rw [ball_eq_empty.2 hr]
     exact hasGraphBoundary_empty
   obtain ⟨φ, hφ, hφeq⟩ := exists_contDiff_eq_sqrt (a := r ^ 2 / 2) (by positivity)
-  intro z hz
+  refine hasCkBoundary_iff_orthogonal.2 fun z hz ↦ ?_
   rw [frontier_ball 0 hr.ne', mem_sphere_zero_iff_norm] at hz
-  -- the inward unit normal `ν = -z / r`, with `ℓ = ⟪ν, ·⟫` and `v = ν`
+  -- the inward unit normal `ν = -z / r` and the orthogonal projection `P` onto `νᗮ`
   set ν : F := -(r⁻¹ • z) with hν_def
-  have hνν : ⟪ν, ν⟫ = 1 := by
-    rw [hν_def, inner_neg_neg, real_inner_smul_left, real_inner_smul_right,
-      real_inner_self_eq_norm_sq, hz]
+  have hν : ‖ν‖ = 1 := by
+    rw [norm_neg, norm_smul, hz, norm_inv, Real.norm_of_nonneg hr.le, inv_mul_cancel₀ hr.ne']
+  set P := (ℝ ∙ ν)ᗮ.orthogonalProjectionOnto
+  have hP (x : F) : (P x : F) = x - ⟪x, ν⟫ • ν :=
+    coe_orthogonalProjectionOnto_orthogonal_singleton hν x
+  have hpyth (x : F) : ‖x‖ ^ 2 = ‖P x‖ ^ 2 + ⟪x, ν⟫ ^ 2 := by
+    rw [← Submodule.norm_coe, hP, norm_sub_sq_real, real_inner_smul_right, norm_smul, hν,
+      mul_one, Real.norm_eq_abs, sq_abs]
+    ring
+  have hzν : ⟪z, ν⟫ = -r := by
+    rw [inner_neg_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hz]
     field_simp
-  set ℓ : F →L[ℝ] ℝ := innerSL ℝ ν with hℓ_def
-  have hℓ : ∀ x, ℓ x = ⟪ν, x⟫ := fun x ↦ innerSL_apply_apply ℝ ν x
-  have hv : ℓ ν = 1 := by rw [hℓ, hνν]
-  set π := kerProjAlong ℓ hv with hπ_def
-  -- Pythagoras: `‖x‖² = ‖π x‖² + (ℓ x)²`
-  have hpyth : ∀ x, ‖x‖ ^ 2 = ‖π x‖ ^ 2 + ℓ x ^ 2 := fun x ↦ by
-    have hx := coe_kerProjAlong_add_smul ℓ hv x
-    have h0 : ⟪(π x : F), ν⟫ = 0 := by
-      rw [real_inner_comm, ← hℓ]
-      exact apply_coe_kerProjAlong ℓ hv x
-    have hn : ‖ℓ x • ν‖ ^ 2 = ℓ x ^ 2 := by
-      rw [norm_smul, mul_pow, ← real_inner_self_eq_norm_sq ν, hνν, Real.norm_eq_abs, sq_abs,
-        mul_one]
-    conv_lhs => rw [← hx]
-    rw [norm_add_sq_real, real_inner_smul_right, h0, mul_zero, mul_zero, add_zero, hn,
-      ← Submodule.norm_coe]
-  have hℓz : ℓ z = -r := by
-    rw [hℓ, hν_def, inner_neg_left, real_inner_smul_left, real_inner_self_eq_norm_sq, hz]
-    field_simp
-  have hπz : π z = 0 := by
+  have hPz : P z = 0 := by
     ext1
-    rw [hπ_def, coe_kerProjAlong, hℓz, hν_def, smul_neg, neg_smul, neg_neg, smul_smul,
-      mul_inv_cancel₀ hr.ne', one_smul, sub_self, ZeroMemClass.coe_zero]
-  -- the graph function `y ↦ -√(r² - ‖y‖²)` near `0`, made global
-  refine ⟨ℓ, ν, hv, fun y ↦ -φ (r ^ 2 - ‖y‖ ^ 2), {x | ℓ x < 0} ∩ π ⁻¹' ball 0 (r / 2),
-    (hφ.continuous.comp (continuous_const.sub (continuous_norm.pow 2))).neg,
+    rw [hP, hzν, hν_def, neg_smul_neg, smul_inv_smul₀ hr.ne', sub_self, ZeroMemClass.coe_zero]
+  -- near `z`, the ball is the region above the graph of `y ↦ -√(r² - ‖y‖²)`
+  have key (x : F) (hx : x ∈ {x | ⟪x, ν⟫ < 0} ∩ P ⁻¹' ball 0 (r / 2)) :
+      -φ (r ^ 2 - ‖P x‖ ^ 2) < ⟪x, ν⟫ ↔ x ∈ ball 0 r := by
+    have h1 : ‖P x‖ < r / 2 := mem_ball_zero_iff.1 hx.2
+    rw [hφeq _ (by nlinarith [norm_nonneg (P x)]), neg_lt, Real.lt_sqrt (neg_pos.2 hx.1.out).le,
+      mem_ball_zero_iff, ← sq_lt_sq₀ (norm_nonneg x) hr.le, hpyth, neg_sq, lt_sub_iff_add_lt']
+  refine ⟨ν, hν, fun y ↦ -φ (r ^ 2 - ‖y‖ ^ 2), {x | ⟪x, ν⟫ < 0} ∩ P ⁻¹' ball 0 (r / 2),
     (hφ.comp (contDiff_const.sub (contDiff_norm_sq ℝ))).neg,
-    (isOpen_lt ℓ.continuous continuous_const).inter (isOpen_ball.preimage π.continuous),
-    ⟨by simp only [mem_ofPred_eq, hℓz]; linarith, by
-      rw [mem_preimage, hπz]; exact mem_ball_self (half_pos hr)⟩, ?_, ?_⟩
-  all_goals
-    have key : ∀ x ∈ {x | ℓ x < 0} ∩ π ⁻¹' ball 0 (r / 2),
-        φ (r ^ 2 - ‖π x‖ ^ 2) = √(r ^ 2 - ‖π x‖ ^ 2) := fun x ⟨_, hxB⟩ ↦ by
-      refine hφeq _ ?_
-      have h1 : ‖π x‖ < r / 2 := mem_ball_zero_iff.1 hxB
-      nlinarith [norm_nonneg (π x)]
-  · rintro x ⟨hxU, hx⟩
-    change -φ (r ^ 2 - ‖π x‖ ^ 2) < ℓ x at hx
-    rw [key x hxU] at hx
-    have hlt : -ℓ x < √(r ^ 2 - ‖π x‖ ^ 2) := by linarith
-    rw [Real.lt_sqrt (by linarith [hxU.1.out])] at hlt
-    rw [mem_ball_zero_iff, ← sq_lt_sq₀ (norm_nonneg x) hr.le, hpyth]
-    nlinarith
-  · rintro x ⟨hxΩ, hxU⟩
-    change -φ (r ^ 2 - ‖π x‖ ^ 2) ≤ ℓ x
-    rw [key x hxU]
-    rw [mem_ball_zero_iff, ← sq_lt_sq₀ (norm_nonneg x) hr.le, hpyth] at hxΩ
-    have : -ℓ x < √(r ^ 2 - ‖π x‖ ^ 2) :=
-      (Real.lt_sqrt (by linarith [hxU.1.out])).2 (by nlinarith)
-    linarith
+    (isOpen_lt (by fun_prop) continuous_const).inter (isOpen_ball.preimage P.continuous),
+    ⟨by rw [mem_ofPred_eq, hzν]; exact neg_neg_of_pos hr, by
+      rw [mem_preimage, hPz]; exact mem_ball_self (half_pos hr)⟩,
+    fun x ⟨hxU, hx⟩ ↦ (key x hxU).1 hx, fun x ⟨hxΩ, hxU⟩ ↦ ((key x hxU).2 hxΩ).le⟩
 
 /-- **Euclidean balls have `C^∞` boundary**: `HasCkBoundary k (ball c r)` for every `k : ℕ∞`,
 in every real inner-product space. -/
 theorem hasCkBoundary_ball (c : F) (r : ℝ) (k : ℕ∞) : HasCkBoundary k (ball c r) := by
-  have : ball c r = (· + c) '' ball (0 : F) r := by
-    ext x
-    simp [Set.image_add_right, mem_ball, dist_eq_norm, sub_eq_add_neg]
+  have : ball c r = (· + c) '' ball (0 : F) r := by simp
   rw [this]
   exact ((hasCkBoundary_ball_zero r).mono le_top).image_add_right c
 

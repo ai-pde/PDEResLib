@@ -303,8 +303,7 @@ theorem ContDiffHolderOn.sum {F ι : Type*} [NormedAddCommGroup F] [NormedSpace 
   | empty =>
     simp only [Finset.sum_empty]
     refine ⟨contDiffOn_const, fun x _ ↦ ⟨0, le_rfl, univ, univ_mem, fun y _ z _ ↦ ?_⟩⟩
-    have h1 : iteratedFDeriv ℝ k (fun _ : E ↦ (0 : F)) = 0 := iteratedFDeriv_zero
-    simp [h1]
+    simp
   | insert i s his ih =>
     simp only [Finset.sum_insert his]
     exact (h i).add ih hU

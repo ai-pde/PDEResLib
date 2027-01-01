@@ -179,7 +179,6 @@ theorem integral_inner_gradient_newtonianPotential (hn : 2 ≤ finrank ℝ E) {�
       setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx ↦ ?_)]
     · rw [hψ_zero x hx, mul_zero]
     · rw [image_eq_zero_of_notMem_tsupport (fun h ↦ hx (hψΩ h)), mul_zero]
-  rw [hΩ1, hΩ2]
-  linarith [hgreen, hΔ]
+  linarith
 
 end PDEResLib.Laplace

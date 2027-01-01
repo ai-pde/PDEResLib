@@ -50,8 +50,7 @@ theorem trace_fderiv_gradient_eq_laplacian {u : E → ℝ} {x : E} (hu : ContDif
     (hu.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
   have hgrad : gradient u = fun y ↦ ∑ i, fderiv ℝ u y (b i) • b i := funext fun y ↦ by
     conv_lhs => rw [← b.sum_repr' (gradient u y)]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [gradient, real_inner_comm, InnerProductSpace.toDual_symm_apply]
+    simp
   have hg : HasFDerivAt (gradient u)
       (∑ i, ((fderiv ℝ (fderiv ℝ u) x).flip (b i)).smulRight (b i)) x := by
     rw [hgrad]

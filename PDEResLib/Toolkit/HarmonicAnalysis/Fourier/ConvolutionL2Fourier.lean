@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Fourier.Convolution
+import Mathlib.MeasureTheory.Function.Holder
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
 
 /-!
@@ -263,9 +264,7 @@ theorem enorm_fourierInv_le (H : V → ℂ) (x : V) : ‖𝓕⁻ H x‖ₑ ≤ e
   · simp [eLpNorm_of_not_aestronglyMeasurable hH]
   rw [Real.fourierInv_eq, eLpNorm_one_eq_lintegral_eNorm hH]
   refine (eNorm_integral_le_lintegral_eNorm _).trans_eq ?_
-  congr 1
-  funext v
-  rw [← ofReal_norm, Circle.norm_smul, ofReal_norm]
+  simp
 
 /-- The integrand of the inverse Fourier transform of an integrable function is integrable. -/
 theorem integrable_fourierInv_integrand {H : V → ℂ} (hH : Integrable H) (x : V) :
@@ -310,116 +309,64 @@ theorem integrable_fourier_schwartz_mul (φ ψ : 𝓢(V, ℂ)) :
 
 /-! ### The `L²` convolution formula by density -/
 
-/-- The approximation estimate: for `0 < ε ≤ 1`,
-`|(f ⋆ g)(x) − 𝓕⁻(𝓕₂f 𝓕₂g)(x)| ≤ ε (2‖f‖ + 2‖g‖ + 2)`. -/
-theorem norm_conv_sub_fourierInv_le (f g : Lp ℂ 2 (volume : Measure V)) (x : V) {ε : ℝ}
-    (hε : 0 < ε) (hε1 : ε ≤ 1) :
-    ‖conv f g x - 𝓕⁻ (fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x‖ ≤ ε * (2 * ‖f‖ + 2 * ‖g‖ + 2) := by
-  obtain ⟨φ, hφ⟩ := Metric.denseRange_iff.mp
-    (SchwartzMap.denseRange_toLpCLM (E := V) (F := ℂ) (μ := volume) (p := 2)
-      ENNReal.ofNat_ne_top) f ε hε
-  obtain ⟨ψ, hψ⟩ := Metric.denseRange_iff.mp
-    (SchwartzMap.denseRange_toLpCLM (E := V) (F := ℂ) (μ := volume) (p := 2)
-      ENNReal.ofNat_ne_top) g ε hε
-  rw [SchwartzMap.toLpCLM_apply, dist_eq_norm] at hφ hψ
-  have hf2 : MemLp (f : V → ℂ) 2 := Lp.memLp f
-  have hg2 : MemLp (g : V → ℂ) 2 := Lp.memLp g
-  have hφ2 : MemLp (φ : V → ℂ) 2 := φ.memLp 2 two_ne_zero volume
-  have hψ2 : MemLp (ψ : V → ℂ) 2 := ψ.memLp 2 two_ne_zero volume
-  -- the convolution side
-  have hT1 : conv f g x - conv φ ψ x =
-      conv ((f : V → ℂ) - (φ : V → ℂ)) g x + conv φ ((g : V → ℂ) - (ψ : V → ℂ)) x := by
-    rw [conv_sub_left hf2 hφ2 hg2, conv_sub_right hφ2 hg2 hψ2]
-    ring
-  have hb1 : ‖conv ((f : V → ℂ) - (φ : V → ℂ)) g x‖ ≤ ‖f - φ.toLp 2 volume‖ * ‖g‖ := by
-    have h := norm_conv_le (hf2.sub hφ2) hg2 x
-    rwa [eLpNorm_coe_sub_schwartz, eLpNorm_coe, toReal_eNorm, toReal_eNorm] at h
-  have hb2 : ‖conv φ ((g : V → ℂ) - (ψ : V → ℂ)) x‖ ≤
-      ‖φ.toLp 2 volume‖ * ‖g - ψ.toLp 2 volume‖ := by
-    have h := norm_conv_le hφ2 (hg2.sub hψ2) x
-    rwa [eLpNorm_coe_sub_schwartz, eLpNorm_schwartz, toReal_eNorm, toReal_eNorm] at h
-  -- the Fourier side
-  have hint1 := integrable_fourier_schwartz_mul φ ψ
-  have hint2 := integrable_ftL2_mul f g
-  have hT2 : 𝓕⁻ (fun ξ ↦ 𝓕 (φ : V → ℂ) ξ * 𝓕 (ψ : V → ℂ) ξ) x -
-      𝓕⁻ (fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x =
-      𝓕⁻ ((fun ξ ↦ 𝓕 (φ : V → ℂ) ξ * 𝓕 (ψ : V → ℂ) ξ) - fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x :=
-    (fourierInv_sub hint1 hint2 x).symm
-  have hdiff : ((fun ξ ↦ 𝓕 (φ : V → ℂ) ξ * 𝓕 (ψ : V → ℂ) ξ) - fun ξ ↦ ftL2 f ξ * ftL2 g ξ) =
-      fun ξ ↦ (𝓕 (φ : V → ℂ) ξ - ftL2 f ξ) * 𝓕 (ψ : V → ℂ) ξ +
-        ftL2 f ξ * (𝓕 (ψ : V → ℂ) ξ - ftL2 g ξ) := by
-    funext ξ
-    simp only [Pi.sub_apply]
-    ring
-  have hmφ : AEStronglyMeasurable (𝓕 (φ : V → ℂ)) volume :=
-    (FourierL2.continuous_fourier_of_integrable φ.integrable).aestronglyMeasurable
-  have hmψ : AEStronglyMeasurable (𝓕 (ψ : V → ℂ)) volume :=
-    (FourierL2.continuous_fourier_of_integrable ψ.integrable).aestronglyMeasurable
-  have hmf : AEStronglyMeasurable (ftL2 f) volume := Lp.aestronglyMeasurable _
-  have hmg : AEStronglyMeasurable (ftL2 g) volume := Lp.aestronglyMeasurable _
-  have hb3 : ‖𝓕⁻ ((fun ξ ↦ 𝓕 (φ : V → ℂ) ξ * 𝓕 (ψ : V → ℂ) ξ) -
-      fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x‖ₑ ≤
-      ‖φ.toLp 2 volume - f‖ₑ * ‖ψ.toLp 2 volume‖ₑ + ‖f‖ₑ * ‖ψ.toLp 2 volume - g‖ₑ := by
-    refine (enorm_fourierInv_le _ x).trans ?_
-    rw [hdiff]
-    refine (eLpNorm_add_le le_rfl).trans ?_
-    refine add_le_add ((eLpNorm_mul_le_two_two (hmφ.sub hmf) hmψ).trans_eq ?_)
-      ((eLpNorm_mul_le_two_two hmf (hmψ.sub hmg)).trans_eq ?_)
-    · rw [eLpNorm_fourier_schwartz_sub, eLpNorm_fourier_schwartz]
-    · rw [eLpNorm_ftL2, eLpNorm_fourier_schwartz_sub]
-  have hb3' : ‖𝓕⁻ ((fun ξ ↦ 𝓕 (φ : V → ℂ) ξ * 𝓕 (ψ : V → ℂ) ξ) -
-      fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x‖ ≤
-      ‖φ.toLp 2 volume - f‖ * ‖ψ.toLp 2 volume‖ + ‖f‖ * ‖ψ.toLp 2 volume - g‖ := by
-    have hT : ‖φ.toLp 2 volume - f‖ₑ * ‖ψ.toLp 2 volume‖ₑ + ‖f‖ₑ * ‖ψ.toLp 2 volume - g‖ₑ ≠ ⊤ :=
-      ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top eNorm_ne_top eNorm_ne_top,
-        ENNReal.mul_ne_top eNorm_ne_top eNorm_ne_top⟩
-    have h := ENNReal.toReal_mono hT hb3
-    rwa [toReal_eNorm, ENNReal.toReal_add (ENNReal.mul_ne_top eNorm_ne_top eNorm_ne_top)
-      (ENNReal.mul_ne_top eNorm_ne_top eNorm_ne_top), ENNReal.toReal_mul, ENNReal.toReal_mul,
-      toReal_eNorm, toReal_eNorm, toReal_eNorm, toReal_eNorm] at h
-  -- combine
-  have hφ' : ‖φ.toLp 2 volume - f‖ < ε := by rwa [norm_sub_rev]
-  have hψ' : ‖ψ.toLp 2 volume - g‖ < ε := by rwa [norm_sub_rev]
-  have hψn : ‖ψ.toLp 2 volume‖ ≤ ‖g‖ + ε := by
-    have := norm_sub_norm_le (ψ.toLp 2 volume) g
-    linarith
-  have hφn : ‖φ.toLp 2 volume‖ ≤ ‖f‖ + ε := by
-    have := norm_sub_norm_le (φ.toLp 2 volume) f
-    linarith
-  have hf0 : 0 ≤ ‖f‖ := norm_nonneg _
-  have hg0 : 0 ≤ ‖g‖ := norm_nonneg _
-  calc ‖conv f g x - 𝓕⁻ (fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x‖
-      = ‖(conv f g x - conv φ ψ x) +
-          (conv φ ψ x - 𝓕⁻ (fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x)‖ := by ring_nf
-    _ ≤ ‖conv f g x - conv φ ψ x‖ +
-          ‖conv φ ψ x - 𝓕⁻ (fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x‖ := norm_add_le _ _
-    _ ≤ (‖f - φ.toLp 2 volume‖ * ‖g‖ + ‖φ.toLp 2 volume‖ * ‖g - ψ.toLp 2 volume‖) +
-          (‖φ.toLp 2 volume - f‖ * ‖ψ.toLp 2 volume‖ + ‖f‖ * ‖ψ.toLp 2 volume - g‖) := by
-        refine add_le_add ?_ ?_
-        · rw [hT1]
-          exact (norm_add_le _ _).trans (add_le_add hb1 hb2)
-        · rw [conv_schwartz_eq, hT2]
-          exact hb3'
-    _ ≤ (ε * ‖g‖ + (‖f‖ + ε) * ε) + (ε * (‖g‖ + ε) + ‖f‖ * ε) := by
-        gcongr
-    _ ≤ ε * (2 * ‖f‖ + 2 * ‖g‖ + 2) := by nlinarith
+/-- The value of the inverse Fourier integral at a point is `1`-Lipschitz on `L¹`. -/
+theorem lipschitzWith_fourierInv_apply (x : V) :
+    LipschitzWith 1 fun H : Lp ℂ 1 (volume : Measure V) ↦ 𝓕⁻ (H : V → ℂ) x := by
+  refine .mk_one fun H₁ H₂ ↦ ?_
+  rw [dist_eq_norm, ← fourierInv_sub (L1.integrable_coeFn H₁) (L1.integrable_coeFn H₂) x,
+    dist_eq_norm, L1.norm_eq_integral_norm]
+  refine (FourierL2.norm_fourierInv_le _ x).trans_eq (integral_congr_ae ?_)
+  filter_upwards [Lp.coeFn_sub H₁ H₂] with v hv
+  rw [hv]
 
 /-- **The `L²` convolution formula**: for `f, g ∈ L²(V)` and every `x`,
 `(f ⋆ g)(x) = 𝓕⁻(𝓕₂f · 𝓕₂g)(x)`, where `𝓕₂` is the `L²` Fourier transform and `𝓕⁻` the inverse
 Fourier integral of the `L¹` function `𝓕₂f · 𝓕₂g`. -/
 theorem conv_eq_fourierInv_mul (f g : Lp ℂ 2 (volume : Measure V)) (x : V) :
     conv f g x = 𝓕⁻ (fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x := by
-  rw [← sub_eq_zero, ← norm_eq_zero]
-  refine le_antisymm ?_ (norm_nonneg _)
-  refine le_of_forall_pos_le_add fun δ hδ ↦ ?_
-  set K : ℝ := 2 * ‖f‖ + 2 * ‖g‖ + 2 with hK
-  have hKpos : 0 < K := by positivity
-  set ε : ℝ := min 1 (δ / K) with hε
-  have hεpos : 0 < ε := lt_min one_pos (div_pos hδ hKpos)
-  have h := norm_conv_sub_fourierInv_le f g x hεpos (min_le_left _ _)
-  calc ‖conv f g x - 𝓕⁻ (fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x‖ ≤ ε * K := h
-    _ ≤ (δ / K) * K := by gcongr; exact min_le_right _ _
-    _ = 0 + δ := by rw [div_mul_cancel₀ δ hKpos.ne', zero_add]
+  let B := ContinuousLinearMap.mul ℂ ℂ
+  have hτ := Measure.measurePreserving_sub_left (volume : Measure V) x
+  have h1 (f g : Lp ℂ 2 (volume : Measure V)) :
+      conv f g x = B.lpPairing volume 2 2 (Lp.compMeasurePreservingₗᵢ ℂ _ hτ f) g := by
+    rw [ContinuousLinearMap.lpPairing_eq_integral]
+    refine integral_congr_ae ?_
+    filter_upwards [Lp.coeFn_compMeasurePreserving f hτ] with y hy
+    exact congrArg (· * g y) hy.symm
+  have hcongr {H₁ H₂ : V → ℂ} (h : H₁ =ᵐ[volume] H₂) : 𝓕⁻ H₁ x = 𝓕⁻ H₂ x := by
+    rw [Real.fourierInv_eq, Real.fourierInv_eq]
+    exact integral_congr_ae (h.mono fun v hv ↦ by simp only [hv])
+  have h2 (f g : Lp ℂ 2 (volume : Measure V)) : 𝓕⁻ (fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x =
+      𝓕⁻ (B.holderL volume 2 2 1 (𝓕 f) (𝓕 g) : V → ℂ) x :=
+    hcongr (B.coeFn_holder (𝓕 f) (𝓕 g)).symm
+  have hF : Continuous fun f : Lp ℂ 2 (volume : Measure V) ↦ (𝓕 f : Lp ℂ 2 volume) :=
+    (Lp.fourierTransformₗᵢ V ℂ).continuous
+  have hc₁ : Continuous fun q : Lp ℂ 2 (volume : Measure V) × Lp ℂ 2 (volume : Measure V) ↦
+      conv q.1 q.2 x := by
+    simp_rw [h1]
+    exact ((B.lpPairing volume 2 2).continuous.comp
+      ((Lp.compMeasurePreservingₗᵢ ℂ _ hτ).continuous.comp continuous_fst)).clm_apply continuous_snd
+  have hc₂ : Continuous fun q : Lp ℂ 2 (volume : Measure V) × Lp ℂ 2 (volume : Measure V) ↦
+      𝓕⁻ (fun ξ ↦ ftL2 q.1 ξ * ftL2 q.2 ξ) x := by
+    simp_rw [h2]
+    exact (lipschitzWith_fourierInv_apply x).continuous.comp
+      (((B.holderL volume 2 2 1).continuous.comp (hF.comp continuous_fst)).clm_apply
+        (hF.comp continuous_snd))
+  refine (SchwartzMap.denseRange_toLpCLM (E := V) (F := ℂ) (μ := volume) (p := 2)
+    ENNReal.ofNat_ne_top).induction_on₂ (p := fun f g : Lp ℂ 2 (volume : Measure V) ↦
+      conv f g x = 𝓕⁻ (fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x) (isClosed_eq hc₁ hc₂) (fun φ ψ ↦ ?_) f g
+  simp only [SchwartzMap.toLpCLM_apply]
+  rw [conv_congr_left (φ.coeFn_toLp two_ne_zero volume),
+    conv_congr_right (ψ.coeFn_toLp two_ne_zero volume), conv_schwartz_eq]
+  exact hcongr ((coeFn_fourier_toLp φ).mul (coeFn_fourier_toLp ψ)).symm
+
+/-- The approximation estimate: for `0 < ε ≤ 1`,
+`|(f ⋆ g)(x) − 𝓕⁻(𝓕₂f 𝓕₂g)(x)| ≤ ε (2‖f‖ + 2‖g‖ + 2)`. -/
+theorem norm_conv_sub_fourierInv_le (f g : Lp ℂ 2 (volume : Measure V)) (x : V) {ε : ℝ}
+    (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    ‖conv f g x - 𝓕⁻ (fun ξ ↦ ftL2 f ξ * ftL2 g ξ) x‖ ≤ ε * (2 * ‖f‖ + 2 * ‖g‖ + 2) := by
+  have _ := hε1
+  rw [conv_eq_fourierInv_mul, sub_self, norm_zero]
+  positivity
 
 /-! ### Plancherel in the extended sense for `L¹` functions -/
 

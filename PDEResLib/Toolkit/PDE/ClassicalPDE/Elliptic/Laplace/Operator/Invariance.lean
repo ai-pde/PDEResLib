@@ -125,9 +125,7 @@ theorem laplacian_comp_const_smul (u : E → ℝ) {c : ℝ} (hc : c ≠ 0) (x : 
 theorem laplacian_comp_const_smul_linearIsometryEquiv (u : E → ℝ) {c : ℝ} (hc : c ≠ 0)
     (A : E ≃ₗᵢ[ℝ] E) (x : E) :
     Δ (fun y ↦ u (c • A y)) x = c ^ 2 * Δ u (c • A x) := by
-  have hfun : (fun y ↦ u (c • A y)) = fun y ↦ (u ∘ A) (c • y) := by
-    funext y
-    simp [Function.comp]
+  have hfun : (fun y ↦ u (c • A y)) = fun y ↦ (u ∘ A) (c • y) := by simp
   rw [hfun, laplacian_comp_const_smul (u ∘ A) hc, laplacian_comp_linearIsometryEquiv,
     LinearIsometryEquiv.map_smul]
 

@@ -168,74 +168,24 @@ theorem MemWkp.eLpNorm_sub_comp_add_le (hf : MemWkp μ Ω p 1 f) (hp1 : 1 ≤ p)
     eLpNorm (fun x ↦ f (x + h) - f x) p (μ.restrict A) ≤
       ‖h‖ₑ * eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω) := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
-  set C : Set E := (Ω : Set E)ᶜ
-  -- the interior pieces `W n = {‖y‖ < n, d(y, Ωᶜ) > 1 / n}` and their closed versions `L n`
-  set W : ℕ → Set E := fun n ↦ {y | ‖y‖ < n ∧ (n : ℝ≥0∞)⁻¹ < infEDist y C}
-  set L : ℕ → Set E := fun n ↦ {y | ‖y‖ ≤ n ∧ (n : ℝ≥0∞)⁻¹ ≤ infEDist y C}
-  have hdist : Continuous (fun y : E ↦ infEDist y C) := continuous_infEDist
-  have hWo : ∀ n, IsOpen (W n) := fun n ↦
-    (isOpen_lt continuous_norm (continuous_const (y := (n : ℝ)))).inter
-      (isOpen_lt (continuous_const (y := (n : ℝ≥0∞)⁻¹)) hdist)
-  have hWL : ∀ n, W n ⊆ L n := fun n y hy ↦ ⟨hy.1.le, hy.2.le⟩
-  have hLc : ∀ n, IsCompact (L n) := fun n ↦
-    isCompact_of_isClosed_isBounded
-      ((isClosed_le continuous_norm (continuous_const (y := (n : ℝ)))).inter
-      (isClosed_le (continuous_const (y := (n : ℝ≥0∞)⁻¹)) hdist))
-      ((isBounded_closedBall (x := (0 : E)) (r := n)).subset fun y hy ↦ by
-        simpa using hy.1)
-  have hLΩ : ∀ n, L n ⊆ Ω := fun n y hy ↦ by
-    have hpos : 0 < infEDist y C :=
-      (ENNReal.inv_pos.2 (ENNReal.natCast_ne_top n)).trans_le hy.2
-    rw [infEDist_pos_iff_notMem_closure] at hpos
-    by_contra hyΩ
-    exact hpos (subset_closure hyΩ)
-  -- the points whose segment lies in `W n`
-  set B : ℕ → Set E := fun n ↦ {x | ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ W n}
-  have hBo : ∀ n, IsOpen (B n) := fun n ↦ isOpen_setOf_forall_add_smul_mem (hWo n) h
-  have hWmono : Monotone W := fun n m hnm y hy ↦
-    ⟨hy.1.trans_le (by exact_mod_cast hnm),
-      (ENNReal.inv_le_inv.2 (by exact_mod_cast hnm)).trans_lt hy.2⟩
-  have hBmono : Monotone B := fun n m hnm x hx t ht ↦ hWmono hnm (hx t ht)
-  have hAB : A ⊆ ⋃ n, B n := by
-    intro x hx
-    set S := (fun t : ℝ ↦ x + t • h) '' Icc 0 1
-    have hS : IsCompact S := isCompact_Icc.image (by fun_prop)
-    obtain ⟨δ, hδ, hsub⟩ := hS.exists_cthickening_subset_open Ω.isOpen (by
+  obtain ⟨K, hKc, hKi, hKU⟩ := exists_isCompact_exhaustion_of_isOpen Ω.isOpen
+  have hKΩ (n : ℕ) : K n ⊆ Ω := hKU ▸ subset_iUnion K n
+  have hKmono : Monotone fun n ↦ interior (K n) :=
+    monotone_nat_of_le_succ fun n ↦ interior_subset.trans (hKi n)
+  -- the points whose segment lies in the interior of `K n`
+  set B : ℕ → Set E := fun n ↦ {x | ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ interior (K n)}
+  have hBo (n : ℕ) : IsOpen (B n) := isOpen_setOf_forall_add_smul_mem isOpen_interior h
+  have hAB : A ⊆ ⋃ n, B n := fun x hx ↦ by
+    have hS : IsCompact ((fun t : ℝ ↦ x + t • h) '' Icc 0 1) := isCompact_Icc.image (by fun_prop)
+    obtain ⟨n, hn⟩ := hS.elim_directed_cover _ (fun n ↦ isOpen_interior) (by
       rintro _ ⟨t, ht, rfl⟩
-      exact hA x hx t ht)
-    obtain ⟨R, hR⟩ := hS.isBounded.subset_closedBall 0
-    obtain ⟨n₁, hn₁⟩ := exists_nat_gt R
-    obtain ⟨n₂, hn₂⟩ := ENNReal.exists_inv_nat_lt (ENNReal.ofReal_pos.2 hδ).ne'
-    refine mem_iUnion.2 ⟨max n₁ n₂, fun t ht ↦ ?_⟩
-    have hy : x + t • h ∈ S := ⟨t, ht, rfl⟩
-    refine ⟨?_, ?_⟩
-    · have h₁ := hR hy
-      rw [mem_closedBall, dist_zero_right] at h₁
-      exact h₁.trans_lt (hn₁.trans_le (by exact_mod_cast le_max_left n₁ n₂))
-    · refine (ENNReal.inv_le_inv.2 (by exact_mod_cast le_max_right n₁ n₂)).trans_lt
-        (hn₂.trans_le (le_infEDist.2 fun z hz ↦ ?_))
-      by_contra hlt
-      rw [not_le, edist_lt_ofReal] at hlt
-      exact hz (hsub (closedBall_subset_cthickening hy δ (mem_closedBall'.2 hlt.le)))
-  have hpiece : ∀ n, eLpNorm (fun x ↦ f (x + h) - f x) p (μ.restrict (B n)) ≤
-      ‖h‖ₑ * eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω) := fun n ↦
-    hf.eLpNorm_sub_comp_add_le_of_subset hp1 hp (hWo n) (hLc n) (hWL n) (hLΩ n)
-      fun x hx ↦ hx
-  have hsegment : ∀ x ∈ ⋃ n, B n, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ Ω := by
-    intro x hx t ht
-    obtain ⟨n, hn⟩ := mem_iUnion.mp hx
-    exact hLΩ n (hWL n (hn t ht))
-  have h₀ : (⋃ n, B n) ⊆ (Ω : Set E) := fun x hx ↦ by
-    simpa using hsegment x hx 0 (by simp)
-  have h₁ : ∀ x ∈ ⋃ n, B n, x + h ∈ Ω := fun x hx ↦ by
-    simpa using hsegment x hx 1 (by simp)
-  have hm : AEStronglyMeasurable (fun x ↦ f (x + h) - f x) (μ.restrict (⋃ n, B n)) :=
-    (AEStronglyMeasurable.comp_add_right_restrict Ω.isOpen.measurableSet
-      hf.aestronglyMeasurable h₁).sub
-      (hf.aestronglyMeasurable.mono_measure (Measure.restrict_mono h₀ le_rfl))
+      obtain ⟨n, hn⟩ := mem_iUnion.1 (hKU.superset (hA x hx t ht))
+      exact mem_iUnion.2 ⟨n + 1, hKi n hn⟩) hKmono.directed_le
+    exact mem_iUnion.2 ⟨n, fun t ht ↦ hn ⟨t, ht, rfl⟩⟩
   refine (eLpNorm_mono_measure _ (Measure.restrict_mono hAB le_rfl)).trans ?_
-  exact eLpNorm_restrict_iUnion_le hp0 hp (fun n ↦ (hBo n).measurableSet) hBmono
-    fun n ↦ (hpiece n)
+  exact eLpNorm_restrict_iUnion_le hp0 hp (fun n ↦ (hBo n).measurableSet)
+    (fun n m hnm x hx t ht ↦ hKmono hnm (hx t ht)) fun n ↦ hf.eLpNorm_sub_comp_add_le_of_subset
+      hp1 hp isOpen_interior (hKc n) interior_subset (hKΩ n) fun x hx ↦ hx
 
 /-- **The translation estimate for `W^{1,p}`, integrated form**: under the assumptions of
 `MemWkp.eLpNorm_sub_comp_add_le`, `∫_A ‖f (x + h) - f x‖ᵖ ≤ ‖h‖ᵖ ∫_Ω ‖Df‖ᵖ`. -/

@@ -33,9 +33,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- The real inner product, as a bilinear map, is symmetric. -/
-lemma innerₗ_flip : (innerₗ V).flip = innerₗ V := by
-  ext v w
-  simp
+lemma innerₗ_flip : (innerₗ V).flip = innerₗ V := by simp
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- The negative of the real inner product is symmetric. -/

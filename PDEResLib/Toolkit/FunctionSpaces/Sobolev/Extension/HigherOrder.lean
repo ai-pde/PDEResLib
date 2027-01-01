@@ -111,38 +111,30 @@ theorem sum_babichCoeff_smul_compContinuousLinearMap
     ∑ j : Fin k, babichCoeff k j •
       A.compContinuousLinearMap (fun _ ↦ flatScale ℓ v (babichScale j)) = A := by
   classical
-  set N : E → E := fun y ↦ ℓ y • v
-  set P : E → E := fun y ↦ y - ℓ y • v
-  have hexp : ∀ (j : Fin k) (w : Fin m → E),
-      A (fun i ↦ flatScale ℓ v (babichScale j) (w i)) = ∑ s : Finset (Fin m),
-        (-babichScale j) ^ s.card • A (s.piecewise (fun i ↦ N (w i)) fun i ↦ P (w i)) := by
-    intro j w
+  ext w
+  have hexp : ∀ j : Fin k, A (fun i ↦ flatScale ℓ v (babichScale j) (w i)) =
+      ∑ s : Finset (Fin m), (-babichScale j) ^ s.card •
+        A (s.piecewise (fun i ↦ ℓ (w i) • v) fun i ↦ w i - ℓ (w i) • v) := fun j ↦ by
     have e : (fun i ↦ flatScale ℓ v (babichScale j) (w i)) =
-        (fun i ↦ (-babichScale j) • N (w i)) + fun i ↦ P (w i) := by
+        (fun i ↦ (-babichScale j) • ℓ (w i) • v) + fun i ↦ w i - ℓ (w i) • v := by
       funext i
-      simp only [Pi.add_apply, flatScale_apply, N, P]
+      simp only [Pi.add_apply, flatScale_apply]
       module
     rw [e, A.map_add_univ]
     refine Finset.sum_congr rfl fun s _ ↦ ?_
-    have h := A.map_piecewise_smul (fun _ ↦ -babichScale j)
-      (s.piecewise (fun i ↦ N (w i)) fun i ↦ P (w i)) s
-    rw [Finset.prod_const] at h
-    rw [← h]
+    rw [← Finset.prod_const, ← A.map_piecewise_smul]
     congr 1
     funext i
     by_cases hi : i ∈ s <;> simp [Finset.piecewise, hi]
-  ext w
-  simp only [sum_apply, smul_apply,
-    ContinuousMultilinearMap.compContinuousLinearMap_apply, hexp, Finset.smul_sum, smul_smul]
+  simp only [sum_apply, smul_apply, ContinuousMultilinearMap.compContinuousLinearMap_apply, hexp,
+    Finset.smul_sum, smul_smul]
   rw [Finset.sum_comm]
-  simp_rw [← Finset.sum_smul]
-  have hc : ∀ s : Finset (Fin m), ∑ j : Fin k, babichCoeff k j * (-babichScale j) ^ s.card = 1 :=
-    fun s ↦ sum_babichCoeff_mul_pow k ((Finset.card_le_univ s).trans_lt (by simpa using hm))
-  simp only [hc, one_smul]
+  simp_rw [← Finset.sum_smul, fun s : Finset (Fin m) ↦ sum_babichCoeff_mul_pow k
+    ((Finset.card_le_univ s).trans_lt (by simpa using hm)), one_smul]
   rw [← A.map_add_univ]
   congr 1
   funext i
-  simp [N, P]
+  simp
 
 /-! ### The first-order lemma for linear combinations -/
 
@@ -243,33 +235,16 @@ theorem memLp_babichFamily (hv : ℓ v = 1) {k : ℕ}
     (hD : MemLp (D m) p (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E))) :
     MemLp (babichFamily ℓ v k D m) p (μ.restrict U) := by
   have hH : MeasurableSet {x : E | 0 < ℓ x} := measurableSet_lt measurable_const ℓ.measurable
-  set A : Fin k → (E [×m]→L[ℝ] F) →L[ℝ] (E [×m]→L[ℝ] F) := fun j ↦
-    ContinuousMultilinearMap.compContinuousLinearMapL (fun _ ↦ flatScale ℓ v (babichScale j))
-  have e : babichFamily ℓ v k D m = {x | 0 < ℓ x}.indicator (D m) +
-      {x | 0 < ℓ x}ᶜ.indicator (fun x ↦ ∑ j : Fin k, babichCoeff k j •
-        A j (scaledExtension ℓ v (babichScale j) (D m) x)) := by
-    funext x
-    by_cases hx : 0 < ℓ x
-    · rw [Pi.add_apply, indicator_of_mem (show x ∈ {x : E | 0 < ℓ x} from hx),
-        indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x}ᶜ from fun h ↦ h hx), add_zero,
-        babichFamily, ite_eq_left hx]
-    · rw [Pi.add_apply, indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x} from hx),
-        indicator_of_mem (show x ∈ {x : E | 0 < ℓ x}ᶜ from hx), zero_add, babichFamily,
-        ite_eq_right hx]
-      simp only [scaledExtension_of_nonpos _ _ (not_lt.1 hx), A,
-        ContinuousMultilinearMap.compContinuousLinearMapL_apply]
-  have h₁ : MemLp ({x | 0 < ℓ x}.indicator (D m)) p (μ.restrict U) := by
-    refine (memLp_indicator_iff_restrict (ε := E [×m]→L[ℝ] F) hH.nullMeasurableSet).2 ?_
-    rw [Measure.restrict_restrict hH, inter_comm]
-    exact hD
   have h₂ : MemLp (fun x ↦ ∑ j : Fin k, babichCoeff k j •
-      A j (scaledExtension ℓ v (babichScale j) (D m) x)) p (μ.restrict U) :=
-    memLp_finsetSum (ε' := E [×m]→L[ℝ] F) _ fun j _ ↦
-      ((A j).comp_memLp' (hD.scaledExtension hv (babichScale_pos j) (hU j))).const_smul
-        (babichCoeff k j)
-  rw [e]
-  exact MemLp.add (ε := E [×m]→L[ℝ] F) h₁ (MemLp.indicator (ε := E [×m]→L[ℝ] F)
-    hH.compl.nullMeasurableSet h₂)
+      ContinuousMultilinearMap.compContinuousLinearMapL (fun _ ↦ flatScale ℓ v (babichScale j))
+        (scaledExtension ℓ v (babichScale j) (D m) x)) p (μ.restrict U) :=
+    memLp_finsetSum (ε' := E [×m]→L[ℝ] F) _ fun j _ ↦ ((ContinuousLinearMap.comp_memLp' _
+      (hD.scaledExtension hv (babichScale_pos j) (hU j))).const_smul (babichCoeff k j))
+  have h₁ : MemLp (D m) p ((μ.restrict U).restrict {x | 0 < ℓ x}) := by
+    rwa [Measure.restrict_restrict hH, inter_comm]
+  convert MemLp.piecewise hH.nullMeasurableSet h₁ (h₂.restrict _) using 1
+  funext x
+  by_cases hx : 0 < ℓ x <;> simp [babichFamily, scaledExtension, hx]
 
 /-- **The higher-order reflection of a family of weak differentials.** If `D` is a family of
 weak differentials of `f` up to order `n ≤ k` on `U₊`, in `Lᵖ(U₊)` (`1 ≤ p`), then
@@ -343,15 +318,15 @@ theorem babichExtension_eq_indicator_add (k : ℕ) (g : E → F) :
     PDEResLib.babichExtension ℓ v k g = {x | 0 < ℓ x}.indicator g +
       {x | 0 < ℓ x}ᶜ.indicator (∑ j : Fin k, babichCoeff k j •
         scaledExtension ℓ v (babichScale j) g) := by
+  rw [indicator_add_compl_eq_piecewise]
   funext x
-  by_cases hx : 0 < ℓ x
-  · rw [Pi.add_apply, indicator_of_mem (show x ∈ {x : E | 0 < ℓ x} from hx),
-      indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x}ᶜ from fun h ↦ h hx), add_zero,
-      babichExtension_of_pos k g hx]
-  · rw [Pi.add_apply, indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x} from hx),
-      indicator_of_mem (show x ∈ {x : E | 0 < ℓ x}ᶜ from hx), zero_add,
-      PDEResLib.babichExtension, ite_eq_right hx, Finset.sum_apply]
-    simp only [Pi.smul_apply, scaledExtension_of_nonpos _ g (not_lt.1 hx)]
+  by_cases hx : 0 < ℓ x <;> simp [PDEResLib.babichExtension, scaledExtension, hx]
+
+/-- `x^{1/p} ≤ x` for `x ≥ 1` and `p ≥ 1`. -/
+theorem _root_.ENNReal.rpow_toReal_one_div_le_self {x p : ℝ≥0∞} (hx : 1 ≤ x) (hp : 1 ≤ p) :
+    x ^ (1 / p).toReal ≤ x := by
+  refine (ENNReal.rpow_le_rpow_of_exponent_le hx ?_).trans_eq (ENNReal.rpow_one x)
+  simpa using ENNReal.toReal_mono ENNReal.one_ne_top (ENNReal.inv_le_one.2 hp)
 
 omit [CompleteSpace F] in
 /-- **`Lᵖ` bound for the higher-order reflection** (`1 ≤ p`):
@@ -365,60 +340,36 @@ theorem eLpNorm_babichExtension_le (hv : ℓ v = 1) {k : ℕ}
         ENNReal.ofReal (babichConst k) *
           eLpNorm g p (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E)) := by
   have hH : MeasurableSet {x : E | 0 < ℓ x} := measurableSet_lt measurable_const ℓ.measurable
-  set Up : Set E := ((U ⊓ openHalfSpace ℓ : Opens E) : Set E)
-  have hres : (μ.restrict U).restrict {x | 0 < ℓ x} = μ.restrict Up := by
+  have hres : (μ.restrict U).restrict {x | 0 < ℓ x} =
+      μ.restrict (U ⊓ openHalfSpace ℓ : Opens E) := by
     rw [Measure.restrict_restrict hH, inter_comm]
     rfl
-  have hj : ∀ j : Fin k, AEStronglyMeasurable (scaledExtension ℓ v (babichScale j) g)
-      (μ.restrict U) := fun j ↦ by
-    rw [scaledExtension_eq_comp]
-    exact hg.comp_of_map_le measurable_scaledFold.aemeasurable
-      (map_scaledFold_le hv (babichScale_pos j) (hU j))
-  have h₁ : AEStronglyMeasurable ({x | 0 < ℓ x}.indicator g) (μ.restrict U) := by
-    refine (aestronglyMeasurable_indicator_iff hH).2 ?_
-    rw [hres]
-    exact hg
-  have hsum : AEStronglyMeasurable (∑ j : Fin k, babichCoeff k j •
-      scaledExtension ℓ v (babichScale j) g) (μ.restrict U) :=
-    Finset.aestronglyMeasurable_sum _ fun j _ ↦ (hj j).const_smul _
-  have h₂ := hsum.indicator hH.compl
+  have hj := fun j : Fin k ↦ aestronglyMeasurable_scaledExtension hv (babichScale_pos j) (hU j) hg
+  have h₁ : AEStronglyMeasurable ({x | 0 < ℓ x}.indicator g) (μ.restrict U) :=
+    (aestronglyMeasurable_indicator_iff hH).2 (hres ▸ hg)
+  have h₂ := (Finset.aestronglyMeasurable_sum Finset.univ fun j _ ↦
+    (hj j).const_smul (babichCoeff k j)).indicator hH.compl
   rw [babichExtension_eq_indicator_add]
   refine ⟨h₁.add h₂, (eLpNorm_add_le hp).trans ?_⟩
-  have e₁ : eLpNorm ({x | 0 < ℓ x}.indicator g) p (μ.restrict U) = eLpNorm g p (μ.restrict Up) := by
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict hH.nullMeasurableSet, hres]
   have hterm : ∀ j : Fin k, eLpNorm (babichCoeff k j • scaledExtension ℓ v (babichScale j) g) p
       (μ.restrict U) ≤ ENNReal.ofReal (|babichCoeff k j| * ((j : ℝ) + 2)) *
-        eLpNorm g p (μ.restrict Up) := fun j ↦ by
-    rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_mul (abs_nonneg _),
-      mul_assoc]
-    gcongr
-    refine (eLpNorm_scaledExtension_le hv (babichScale_pos j) (hU j) hg p).trans ?_
-    gcongr
-    have h1p : (1 / p).toReal ≤ 1 := by
-      have : 1 / p ≤ 1 := by rw [one_div]; exact ENNReal.inv_le_one.2 hp
-      exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using this)
+        eLpNorm g p (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E)) := fun j ↦ by
     have hb : 1 + (babichScale j)⁻¹ = (j : ℝ) + 2 := by
       rw [babichScale, inv_inv]
       ring
-    rw [hb]
-    have h1 : (1 : ℝ≥0∞) ≤ ENNReal.ofReal ((j : ℝ) + 2) := by
-      rw [← ENNReal.ofReal_one]
-      exact ENNReal.ofReal_le_ofReal (by linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)])
-    exact (ENNReal.rpow_le_rpow_of_exponent_le h1 h1p).trans_eq (ENNReal.rpow_one _)
-  calc eLpNorm ({x | 0 < ℓ x}.indicator g) p (μ.restrict U) +
-        eLpNorm ({x | 0 < ℓ x}ᶜ.indicator (∑ j : Fin k, babichCoeff k j •
-          scaledExtension ℓ v (babichScale j) g)) p (μ.restrict U)
-      ≤ eLpNorm g p (μ.restrict Up) + ∑ j : Fin k,
-          ENNReal.ofReal (|babichCoeff k j| * ((j : ℝ) + 2)) * eLpNorm g p (μ.restrict Up) := by
-        rw [e₁]
-        gcongr
-        refine (eLpNorm_indicator_le _ hH.compl.nullMeasurableSet).trans
-          ((eLpNorm_sum_le hp).trans ?_)
-        exact Finset.sum_le_sum fun j _ ↦ hterm j
-    _ = ENNReal.ofReal (babichConst k) * eLpNorm g p (μ.restrict Up) := by
-        rw [← Finset.sum_mul, ← one_add_mul, babichConst,
-          ENNReal.ofReal_add zero_le_one (Finset.sum_nonneg fun j _ ↦ by positivity),
-          ENNReal.ofReal_one, ENNReal.ofReal_sum_of_nonneg fun j _ ↦ by positivity]
+    rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_mul (abs_nonneg _),
+      mul_assoc, ← hb]
+    gcongr
+    refine (eLpNorm_scaledExtension_le hv (babichScale_pos j) (hU j) hg p).trans ?_
+    gcongr
+    exact ENNReal.rpow_toReal_one_div_le_self (ENNReal.one_le_ofReal.2 (by rw [hb]; linarith)) hp
+  rw [eLpNorm_indicator_eq_eLpNorm_restrict hH.nullMeasurableSet, hres, babichConst,
+    ENNReal.ofReal_add zero_le_one (Finset.sum_nonneg fun j _ ↦ by positivity),
+    ENNReal.ofReal_one, ENNReal.ofReal_sum_of_nonneg fun j _ ↦ by positivity, add_mul, one_mul,
+    Finset.sum_mul]
+  gcongr
+  exact (eLpNorm_indicator_le _ hH.compl.nullMeasurableSet).trans
+    ((eLpNorm_sum_le hp).trans (Finset.sum_le_sum fun j _ ↦ hterm j))
 
 end Order
 

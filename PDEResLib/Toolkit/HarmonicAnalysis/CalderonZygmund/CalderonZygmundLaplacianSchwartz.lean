@@ -291,45 +291,23 @@ theorem lp_estimate_pair (hn : 0 < n) {η : ℝ → ℝ} (hη : IsProfile η) (i
     ∃ C : ℝ, ∀ u : 𝓢(EuclideanSpace ℝ (Fin n), ℂ),
       eLpNorm (hess i j u : EuclideanSpace ℝ (Fin n) → ℂ) p volume ≤
         ENNReal.ofReal C * eLpNorm (lap u : EuclideanSpace ℝ (Fin n) → ℂ) p volume := by
-  have : Nontrivial (EuclideanSpace ℝ (Fin n)) := by
-    refine ⟨⟨EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ), 0, fun h ↦ ?_⟩⟩
-    simpa using congrArg (fun v : EuclideanSpace ℝ (Fin n) ↦ v ⟨0, hn⟩) h
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   obtain ⟨A, hA⟩ := kernelBounds hη i j
   obtain ⟨B, -, hB⟩ := norm_truncSymbol_le hη i j
   obtain ⟨C, hC⟩ := CZKernel.exists_eLpNorm_fourierInv_mul_fourier_le n hp1 hp2 A B
   refine ⟨C, fun u ↦ ?_⟩
-  set g : 𝓢(EuclideanSpace ℝ (Fin n), ℂ) := hess i j u with hg
-  have hbound : ∀ ε : ℝ, 0 < ε →
-      eLpNorm (g : EuclideanSpace ℝ (Fin n) → ℂ) p volume ≤
-        ENNReal.ofReal C * eLpNorm (lap u : EuclideanSpace ℝ (Fin n) → ℂ) p volume +
-        eLpNorm (𝓕⁻ (fun w ↦ ((cutoff η ε w : ℝ) : ℂ) * 𝓕 (g : EuclideanSpace ℝ (Fin n) → ℂ) w) -
-          (g : EuclideanSpace ℝ (Fin n) → ℂ)) p volume := by
-    intro ε hε
-    obtain ⟨hdiff, hker⟩ := hA ε hε
-    have hT := hC (truncSymbol η i j ε) (integrable_truncSymbol hη i j hε) (hB ε) hdiff hker (lap u)
-    rw [truncSymbol_mul_fourier_lap η i j ε u] at hT
-    set F := 𝓕⁻ (fun w ↦ ((cutoff η ε w : ℝ) : ℂ) * 𝓕 (g : EuclideanSpace ℝ (Fin n) → ℂ) w)
-      with hF
-    have hFmeas : AEStronglyMeasurable F volume := by
-      rw [hF, cutoff_multiplier_eq hη hε g]
-      exact (SchwartzMap.continuous _).aestronglyMeasurable
-    have hgmeas : AEStronglyMeasurable (g : EuclideanSpace ℝ (Fin n) → ℂ) volume :=
-      (SchwartzMap.continuous _).aestronglyMeasurable
-    calc eLpNorm (g : EuclideanSpace ℝ (Fin n) → ℂ) p volume
-        = eLpNorm (F - (F - (g : EuclideanSpace ℝ (Fin n) → ℂ))) p volume := by
-          congr 1; funext x; simp
-      _ ≤ eLpNorm F p volume + eLpNorm (F - (g : EuclideanSpace ℝ (Fin n) → ℂ)) p volume :=
-          eLpNorm_sub_le hp1.le
-      _ ≤ _ := add_le_add hT le_rfl
-  have hlim : Tendsto (fun ε : ℝ ↦
-      ENNReal.ofReal C * eLpNorm (lap u : EuclideanSpace ℝ (Fin n) → ℂ) p volume +
-        eLpNorm (𝓕⁻ (fun w ↦ ((cutoff η ε w : ℝ) : ℂ) * 𝓕 (g : EuclideanSpace ℝ (Fin n) → ℂ) w) -
-          (g : EuclideanSpace ℝ (Fin n) → ℂ)) p volume) (𝓝[>] 0)
-      (𝓝 (ENNReal.ofReal C * eLpNorm (lap u : EuclideanSpace ℝ (Fin n) → ℂ) p volume + 0)) :=
-    tendsto_const_nhds.add
-      (FourierCutoffApproxIdentity.tendsto_eLpNorm_fourierInv_cutoff_sub hη hp1 hp2 g)
-  rw [add_zero] at hlim
-  exact ge_of_tendsto hlim (eventually_nhdsWithin_of_forall fun ε hε ↦ hbound ε hε)
+  obtain ⟨ε, -, hε, hε0⟩ := exists_seq_strictAnti_tendsto' (zero_lt_one' ℝ)
+  have hε' : Tendsto ε atTop (𝓝[>] 0) :=
+    tendsto_nhdsWithin_iff.2 ⟨hε0, .of_forall fun k ↦ (hε k).1⟩
+  refine PDEResLib.eLpNorm_le_of_tendsto_eLpNorm_sub .rfl (zero_lt_one.trans hp1).ne'
+    (fun k ↦ ?_) (SchwartzMap.continuous _).aestronglyMeasurable
+    ((FourierCutoffApproxIdentity.tendsto_eLpNorm_fourierInv_cutoff_sub hη hp1 hp2
+      (hess i j u)).comp hε') tendsto_const_nhds fun k ↦ ?_
+  · rw [cutoff_multiplier_eq hη (hε k).1]
+    exact (SchwartzMap.continuous _).aestronglyMeasurable
+  · obtain ⟨hdiff, hker⟩ := hA (ε k) (hε k).1
+    rw [← truncSymbol_mul_fourier_lap]
+    exact hC _ (integrable_truncSymbol hη i j (hε k).1) (hB _) hdiff hker (lap u)
 
 /-- A profile for the annular cutoffs: `η(t) = H(2t − 1)` with `H` the smooth transition. -/
 theorem exists_isProfile : ∃ η : ℝ → ℝ, IsProfile η := by

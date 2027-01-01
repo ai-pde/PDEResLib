@@ -114,8 +114,7 @@ theorem inner_eq_sum_applyCLM (b : OrthonormalBasis ι ℝ E) (A B : FrobeniusMu
     ⟪A, B⟫ = ∑ i, ⟪applyCLM (fun _ ↦ b i) A, applyCLM (fun _ ↦ b i) B⟫ := by
   rw [inner_eq_frobeniusInnerWith b, frobeniusInnerWith,
     ← (Equiv.funUnique (Fin 1) ι).symm.sum_comp]
-  refine Fintype.sum_congr _ _ fun i ↦ ?_
-  rfl
+  simp
 
 /-- The `L²` inner product of `L²` functions with values in `FrobeniusMultilinear E F 1`, in an
 orthonormal basis `b`: `⟪f, g⟫ = Σᵢ ⟪f (bᵢ), g (bᵢ)⟫_{L²}`. -/

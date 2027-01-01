@@ -250,84 +250,58 @@ theorem integral_exp_neg_sub_div_sq {c : ℝ} (hc : 0 ≤ c) :
     ∫ s in Ioi (0 : ℝ), Real.exp (-(s - c / s) ^ 2) = √π / 2 := by
   rcases hc.eq_or_lt with rfl | hc
   · simpa using integral_gaussian_Ioi 1
-  set f : ℝ → ℝ := fun s ↦ s - c / s with hf
-  have hf' : ∀ s ∈ Ioi (0 : ℝ), HasDerivWithinAt f (1 + c / s ^ 2) (Ioi 0) s := by
-    intro s hs
-    have h := (hasDerivAt_id' s).sub ((hasDerivAt_inv (mem_Ioi.1 hs).ne').const_mul c)
-    have e : f = fun t ↦ t - c * t⁻¹ := by funext t; simp [hf, div_eq_mul_inv]
-    rw [e]
-    exact (h.congr_deriv (by ring)).hasDerivWithinAt
-  have hinj : InjOn f (Ioi 0) := StrictMonoOn.injOn fun s hs t ht hst ↦ by
-    have : c / t < c / s := div_lt_div_of_pos_left hc hs hst
-    simp only [hf]; linarith
-  have himg : f '' Ioi 0 = univ := by
-    refine eq_univ_of_forall fun v ↦ ?_
-    have hD := Real.sq_sqrt (show 0 ≤ v ^ 2 + 4 * c by positivity)
-    have hlt : |v| < √(v ^ 2 + 4 * c) := by
-      rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_lt_sqrt (sq_nonneg _) (by linarith)
-    have hpos : 0 < (v + √(v ^ 2 + 4 * c)) / 2 := by linarith [neg_abs_le v]
-    refine ⟨(v + √(v ^ 2 + 4 * c)) / 2, hpos, ?_⟩
-    have key : c / ((v + √(v ^ 2 + 4 * c)) / 2) = (√(v ^ 2 + 4 * c) - v) / 2 := by
-      rw [div_eq_iff hpos.ne']; linear_combination (-1 / 4 : ℝ) * hD
-    simp only [hf, key]
+  set r : ℝ → ℝ := fun v ↦ √(v ^ 2 + 4 * c)
+  have hr (v : ℝ) : r v ^ 2 = v ^ 2 + 4 * c := Real.sq_sqrt (by positivity)
+  have hr0 (v : ℝ) : 0 < r v := Real.sqrt_pos.2 (by positivity)
+  have hlt (v : ℝ) : |v| < r v := abs_lt_of_sq_lt_sq (by linarith [hr v]) (hr0 v).le
+  -- the inverse substitution `φ(v) = (v + √(v² + 4c)) / 2`, so that `φ − c / φ = v`
+  set φ : ℝ → ℝ := fun v ↦ (v + r v) / 2
+  have hφ0 (v : ℝ) : 0 < φ v := half_pos (by linarith [neg_abs_le v, hlt v])
+  have hφ (v : ℝ) : φ v - c / φ v = v := by
+    rw [sub_eq_iff_eq_add, ← sub_eq_iff_eq_add', eq_div_iff (hφ0 v).ne']
+    linear_combination hr v / 4
+  have himg : φ '' univ = Ioi 0 := by
+    refine Subset.antisymm (by rintro _ ⟨v, -, rfl⟩; exact hφ0 v) fun s (hs : 0 < s) ↦
+      ⟨s - c / s, mem_univ _, ?_⟩
+    have h : r (s - c / s) = s + c / s :=
+      (congrArg Real.sqrt (show (s - c / s) ^ 2 + 4 * c = (s + c / s) ^ 2 by
+        field_simp; ring)).trans (Real.sqrt_sq (by positivity))
+    change (s - c / s + r (s - c / s)) / 2 = s
+    rw [h]
     ring
-  have hGi : Integrable (fun v : ℝ ↦ Real.exp (-v ^ 2)) := by
+  have hφ' (v : ℝ) : HasDerivAt φ ((1 + v / r v) / 2) v := by
+    refine (((hasDerivAt_id v).add (((hasDerivAt_pow 2 v).add_const (4 * c)).sqrt
+      (by positivity))).div_const 2).congr_deriv ?_
+    have := (hr0 v).ne'
+    change (1 + (2 : ℕ) * v ^ (2 - 1) / (2 * r v)) / 2 = _
+    field_simp
+    push_cast
+    ring
+  have hq (v : ℝ) : |v / r v| ≤ 1 := by
+    rw [abs_div, abs_of_pos (hr0 v)]
+    exact div_le_one_of_le₀ (hlt v).le (hr0 v).le
+  have hG : Integrable fun v : ℝ ↦ Real.exp (-v ^ 2) := by
     simpa using integrable_exp_neg_mul_sq one_pos
-  have hI : IntegrableOn (fun s ↦ |1 + c / s ^ 2| • Real.exp (-(f s) ^ 2)) (Ioi 0) :=
-    (integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi hf' hinj _).1
-      (by rw [himg]; exact hGi.integrableOn)
-  have hsum : ∫ s in Ioi 0, |1 + c / s ^ 2| • Real.exp (-(f s) ^ 2) = √π := by
-    rw [← integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hf' hinj
-      (fun v ↦ Real.exp (-v ^ 2)), himg, Measure.restrict_univ]
-    simpa using integral_gaussian 1
-  -- the reflection `s ↦ c / s` exchanges the two halves of `(1 + c/s²) ds`
-  have hψ' : ∀ u ∈ Ioi (0 : ℝ), HasDerivWithinAt (fun u ↦ c / u) (-(c / u ^ 2)) (Ioi 0) u := by
-    intro u hu
-    have h := (hasDerivAt_inv (mem_Ioi.1 hu).ne').const_mul c
-    simp only [div_eq_mul_inv]
-    exact (h.congr_deriv (by ring)).hasDerivWithinAt
-  have hψinj : InjOn (fun u ↦ c / u) (Ioi 0) := StrictAntiOn.injOn fun s hs t ht hst ↦
-    div_lt_div_of_pos_left hc hs hst
-  have hψimg : (fun u ↦ c / u) '' Ioi 0 = Ioi 0 := by
-    ext v
-    constructor
-    · rintro ⟨u, hu, rfl⟩; exact div_pos hc hu
-    · intro hv; exact ⟨c / v, div_pos hc hv, div_div_cancel₀ hc.ne'⟩
-  have hrefl : ∫ s in Ioi 0, Real.exp (-(f s) ^ 2) =
-      ∫ u in Ioi 0, c / u ^ 2 * Real.exp (-(f u) ^ 2) := by
-    conv_lhs =>
-      rw [← hψimg, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hψ' hψinj]
-    refine setIntegral_congr_fun measurableSet_Ioi fun u hu ↦ ?_
-    have hu : 0 < u := hu
-    simp only [hf, smul_eq_mul, abs_neg, div_div_cancel₀ hc.ne',
-      abs_of_pos (by positivity : 0 < c / u ^ 2)]
-    congr 2
-    ring
-  have hmeas : Measurable fun s ↦ Real.exp (-(f s) ^ 2) := by
-    simp only [hf]; fun_prop
-  have hA : IntegrableOn (fun s ↦ Real.exp (-(f s) ^ 2)) (Ioi 0) := by
-    refine hI.mono' hmeas.aestronglyMeasurable
-      (ae_restrict_of_forall_mem measurableSet_Ioi fun s hs ↦ ?_)
-    have : 0 ≤ c / s ^ 2 := by have : (0:ℝ) < s := hs; positivity
-    rw [Real.norm_of_nonneg (Real.exp_pos _).le, smul_eq_mul, abs_of_nonneg (by linarith)]
-    nlinarith [Real.exp_pos (-(f s) ^ 2)]
-  have hB : IntegrableOn (fun s ↦ c / s ^ 2 * Real.exp (-(f s) ^ 2)) (Ioi 0) := by
-    refine hI.mono'
-      ((by fun_prop : Measurable fun s : ℝ ↦ c / s ^ 2).mul hmeas).aestronglyMeasurable
-      (ae_restrict_of_forall_mem measurableSet_Ioi fun s hs ↦ ?_)
-    have : 0 ≤ c / s ^ 2 := by have : (0:ℝ) < s := hs; positivity
-    rw [Real.norm_of_nonneg (by positivity), smul_eq_mul, abs_of_nonneg (by linarith)]
-    nlinarith [Real.exp_pos (-(f s) ^ 2)]
-  have hsplit : ∫ s in Ioi 0, |1 + c / s ^ 2| • Real.exp (-(f s) ^ 2) =
-      (∫ s in Ioi 0, Real.exp (-(f s) ^ 2)) +
-        ∫ s in Ioi 0, c / s ^ 2 * Real.exp (-(f s) ^ 2) := by
-    rw [← integral_add hA hB]
-    refine setIntegral_congr_fun measurableSet_Ioi fun s hs ↦ ?_
-    have : 0 ≤ c / s ^ 2 := by have : (0:ℝ) < s := hs; positivity
-    simp only [smul_eq_mul, abs_of_nonneg (by linarith : (0:ℝ) ≤ 1 + c / s ^ 2)]
-    ring
-  rw [← hrefl, hsum] at hsplit
-  linarith
+  -- the second part of `φ'` is odd
+  have hodd : ∫ v, v / r v * Real.exp (-v ^ 2) = 0 := by
+    have h := integral_neg_eq_self (fun v ↦ v / r v * Real.exp (-v ^ 2)) volume
+    simp only [r, neg_sq, neg_div, neg_mul, integral_neg] at h ⊢
+    linarith
+  rw [← himg, integral_image_eq_integral_abs_deriv_smul .univ
+    (fun v _ ↦ (hφ' v).hasDerivWithinAt)
+    (Function.LeftInverse.injective (g := fun s ↦ s - c / s) hφ).injOn,
+    Measure.restrict_univ]
+  calc ∫ v, |(1 + v / r v) / 2| • Real.exp (-(φ v - c / φ v) ^ 2)
+      = ∫ v, 1 / 2 * (Real.exp (-v ^ 2) + v / r v * Real.exp (-v ^ 2)) := by
+        congr 1 with v
+        rw [hφ, abs_of_nonneg (by linarith [neg_le_of_abs_le (hq v)]), smul_eq_mul]
+        ring
+    _ = √π / 2 := by
+        rw [integral_const_mul, integral_add hG (hG.bdd_mul (c := 1)
+          (by fun_prop : Measurable fun v ↦ v / r v).aestronglyMeasurable
+          (.of_forall hq)), hodd, show ∫ v : ℝ, Real.exp (-v ^ 2) = √π by
+            simpa using integral_gaussian 1]
+        ring
 
 /-- **Subordination**: `∫_0^∞ t^{−1/2} e^{−α²t} e^{−β²/t} dt = (√π/α) e^{−2αβ}` for `α > 0`,
 `β ≥ 0` (substitution `t = (s/α)²`, then `integral_exp_neg_sub_div_sq`). -/
@@ -384,8 +358,6 @@ variable {E : Type*} [NormedAddCommGroup E]
 theorem poissonWeight_nonneg {n : ℕ} {z t : ℝ} (hz : 0 ≤ z) (ht : 0 ≤ t) :
     0 ≤ poissonWeight n z t := by
   unfold poissonWeight
-  have := Real.rpow_nonneg ht ((n + 1 : ℝ) / 2 - 1)
-  have := Real.rpow_nonneg Real.pi_pos.le (-((n + 1 : ℝ) / 2))
   positivity
 
 /-- `A_z(t) e^{−t‖x‖²} = π^{−(n+1)/2} z t^{(n−1)/2} e^{−(‖x‖² + z²)t}`. -/

@@ -90,10 +90,7 @@ theorem norm_multiplier_le_of_ae_le (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 
       ((integrable_norm_sq_mul_norm_sq_fourier s₂ g).const_mul _) ?_
     filter_upwards [h] with ξ hξ
     have h2 := pow_le_pow_left₀ (by positivity) hξ 2
-    calc ‖s₁.m ξ‖ ^ 2 * ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖ ^ 2
-        = (‖s₁.m ξ‖ * ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖) ^ 2 := by ring
-      _ ≤ (K * (‖s₂.m ξ‖ * ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖)) ^ 2 := h2
-      _ = K ^ 2 * (‖s₂.m ξ‖ ^ 2 * ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖ ^ 2) := by ring
+    linarith
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp h1
 
 /-- **Comparison of multipliers (pointwise form)**: `|m₁| ≤ K |m₂|` implies

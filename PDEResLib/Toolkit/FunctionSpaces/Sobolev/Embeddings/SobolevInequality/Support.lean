@@ -50,31 +50,25 @@ omit [μ.IsAddHaarMeasure] in
 /-- **Lowering the exponent**: `W₀^{k,p}(Ω) ⊆ W₀^{k,q}(Ω)` for `q ≤ p` if `μ Ω < ∞`. -/
 theorem MemWkpZero.mono_exponent {p q : ℝ≥0∞} {k : ℕ} {f : E → F}
     (h : MemWkpZero μ Ω p k f) (hqp : q ≤ p) (hΩ : μ Ω ≠ ∞) : MemWkpZero μ Ω q k f := by
-  refine ⟨MemWkp.mono_exponent h.1 hqp hΩ, ?_⟩
-  obtain ⟨φ, hφ⟩ := h.2
-  refine ⟨φ, fun j hj ↦ ?_⟩
+  refine ⟨MemWkp.mono_exponent h.1 hqp hΩ, h.2.imp fun φ hφ j hj ↦ ?_⟩
+  have hm (i : ℕ) : AEStronglyMeasurable (fun x ↦
+      iteratedFDeriv ℝ j (φ i) x - weakIteratedFDeriv μ Ω j f x) (μ.restrict Ω) :=
+    ((φ i).contDiff.continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable.sub
+      (h.1.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
   rcases eq_or_ne q 0 with rfl | hq0
-  · have hm (n : ℕ) : AEStronglyMeasurable (fun x ↦
-        iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) (μ.restrict Ω) :=
-      ((φ n).contDiff.continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable.sub
-        (h.1.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
-    exact tendsto_const_nhds.congr fun n ↦ (eLpNorm_exponent_zero (hm n)).symm
+  · exact tendsto_const_nhds.congr fun i ↦ (eLpNorm_exponent_zero (hm i)).symm
   have hexp : 0 ≤ 1 / q.toReal - 1 / p.toReal := by
     rcases eq_or_ne p ∞ with rfl | hp
     · simp
-    have hq : q ≠ ∞ := ne_top_of_le_ne_top hp hqp
-    rw [sub_nonneg]
-    exact one_div_le_one_div_of_le (ENNReal.toReal_pos hq0 hq)
-      (ENNReal.toReal_mono hp hqp)
-  have hν : (μ.restrict Ω) univ ^ (1 / q.toReal - 1 / p.toReal) ≠ ∞ := by
-    rw [Measure.restrict_apply_univ]
-    exact ENNReal.rpow_ne_top_of_nonneg hexp hΩ
-  have hlim := ENNReal.Tendsto.mul_const (hφ j hj) (Or.inr hν)
+    · exact sub_nonneg.2 (one_div_le_one_div_of_le (ENNReal.toReal_pos hq0
+        (ne_top_of_le_ne_top hp hqp)) (ENNReal.toReal_mono hp hqp))
+  have hlim := ENNReal.Tendsto.mul_const (b := μ Ω ^ (1 / q.toReal - 1 / p.toReal)) (hφ j hj)
+    (.inr (ENNReal.rpow_ne_top_of_nonneg hexp hΩ))
   rw [zero_mul] at hlim
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
-    (fun _ ↦ bot_le) fun n ↦ eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp ?_
-  exact ((φ n).contDiff.continuous_iteratedFDeriv (by exact_mod_cast le_top)
-    ).aestronglyMeasurable.sub (h.1.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
+    (fun _ ↦ bot_le) fun i ↦ ?_
+  simpa only [Measure.restrict_apply_univ] using
+    eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp (hm i)
 
 /-! ### Hölder on the support -/
 
@@ -108,37 +102,28 @@ theorem exists_eLpNorm_top_le_eLpNorm_fderiv_of_finrank_eq_one (μ : Measure E)
   let L : ℝ ≃L[ℝ] E :=
     (LinearEquiv.ofFinrankEq ℝ E (by rw [hE, finrank_self])).toContinuousLinearEquiv
   obtain ⟨c, -, hmap⟩ := exists_map_continuousLinearEquiv_eq_smul volume μ L
-  refine ⟨‖(L : ℝ →L[ℝ] E)‖₊ * c, fun φ hφ hφc ↦ ?_⟩
-  set ψ : ℝ → F := φ ∘ L
-  have hψ : ContDiff ℝ 1 ψ := hφ.comp L.contDiff
-  have hψc : HasCompactSupport ψ := hφc.comp_homeomorph L.toHomeomorph
-  have hderiv : ∀ t, ‖deriv ψ t‖ₑ ≤ ‖(L : ℝ →L[ℝ] E)‖₊ * ‖fderiv ℝ φ (L t)‖ₑ := by
-    intro t
-    have hd : HasDerivAt ψ (fderiv ℝ φ (L t) (L 1)) t :=
+  refine ⟨‖L 1‖₊ * c, fun φ hφ hφc ↦ ?_⟩
+  have hderiv (t) : ‖deriv (φ ∘ L) t‖ₑ ≤ ‖L 1‖₊ * ‖fderiv ℝ φ (L t)‖ₑ := by
+    have hd : HasDerivAt (φ ∘ L) (fderiv ℝ φ (L t) (L 1)) t :=
       (hφ.differentiable one_ne_zero (L t)).hasFDerivAt.comp_hasDerivAt t
         (L : ℝ →L[ℝ] E).hasFDerivAt.hasDerivAt
-    rw [hd.deriv]
-    refine (ContinuousLinearMap.le_opENorm _ _).trans ?_
-    rw [mul_comm]
-    gcongr
-    calc ‖L 1‖ₑ = ‖(L : ℝ →L[ℝ] E) 1‖ₑ := rfl
-      _ ≤ ‖(L : ℝ →L[ℝ] E)‖ₑ * ‖(1 : ℝ)‖ₑ := ContinuousLinearMap.le_opENorm _ _
-      _ = ‖(L : ℝ →L[ℝ] E)‖₊ := by simp [eNorm_eq_nnNorm]
+    rw [hd.deriv, mul_comm]
+    exact ContinuousLinearMap.le_opENorm _ _
   have hmeas : Measurable fun y ↦ ‖fderiv ℝ φ y‖ₑ :=
     (hφ.continuous_fderiv one_ne_zero).eNorm.measurable
-  have hbound : ∀ x, ‖φ x‖ₑ ≤ ‖(L : ℝ →L[ℝ] E)‖₊ * c * ∫⁻ y, ‖fderiv ℝ φ y‖ₑ ∂μ := by
-    intro x
-    have hx : φ x = ψ (L.symm x) := by simp [ψ]
-    calc ‖φ x‖ₑ = ‖ψ (L.symm x)‖ₑ := by rw [hx]
-      _ ≤ ∫⁻ t, ‖deriv ψ t‖ₑ := enorm_le_lintegral_enorm_deriv hψ hψc _
-      _ ≤ ∫⁻ t, ‖(L : ℝ →L[ℝ] E)‖₊ * ‖fderiv ℝ φ (L t)‖ₑ := lintegral_mono hderiv
-      _ = ‖(L : ℝ →L[ℝ] E)‖₊ * ∫⁻ y, ‖fderiv ℝ φ y‖ₑ ∂(volume.map L) := by
-        rw [lintegral_map hmeas L.continuous.measurable]
-        exact lintegral_const_mul _ (hmeas.comp L.continuous.measurable)
-      _ = _ := by rw [hmap, lintegral_smul_measure, ENNReal.smul_def, smul_eq_mul, ← mul_assoc]
   rw [eLpNorm_exponent_top hφ.continuous.aestronglyMeasurable,
     eLpNorm_one_eq_lintegral_eNorm (hφ.continuous_fderiv one_ne_zero).aestronglyMeasurable]
-  exact essSup_le_of_ae_le _ (ae_of_all _ fun x ↦ by simpa [mul_assoc] using hbound x)
+  refine essSup_le_of_ae_le _ (ae_of_all _ fun x ↦ ?_)
+  calc ‖φ x‖ₑ = ‖(φ ∘ L) (L.symm x)‖ₑ := by simp
+    _ ≤ ∫⁻ t, ‖deriv (φ ∘ L) t‖ₑ := enorm_le_lintegral_enorm_deriv (hφ.comp L.contDiff)
+        (hφc.comp_homeomorph L.toHomeomorph) _
+    _ ≤ ∫⁻ t, ‖L 1‖₊ * ‖fderiv ℝ φ (L t)‖ₑ := lintegral_mono hderiv
+    _ = ‖L 1‖₊ * ∫⁻ y, ‖fderiv ℝ φ y‖ₑ ∂(volume.map L) := by
+        rw [lintegral_map hmeas L.continuous.measurable]
+        exact lintegral_const_mul _ (hmeas.comp L.continuous.measurable)
+    _ = _ := by
+        rw [hmap, lintegral_smul_measure, ENNReal.smul_def, smul_eq_mul, ← mul_assoc,
+          ENNReal.coe_mul]
 
 /-- **`W₀^{1,1}(Ω) ⊂ L^∞(Ω)` in dimension one**: if `dim E = 1`, there is `C` with
 `‖u‖_{L^∞(Ω)} ≤ C ‖Du‖_{L¹(Ω)}` for every open `Ω` and every `u ∈ W₀^{1,1}(Ω; F)`. -/
@@ -164,13 +149,8 @@ theorem exists_eLpNorm_le_measure_rpow_mul_of_exponents (μ : Measure E) [μ.IsA
       eLpNorm w r (μ.restrict Ω) ≤ S * μ A ^ (1 / (finrank ℝ E : ℝ) + 1 / (r : ℝ) - 1 / (p : ℝ)) *
         eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω) := by
   set n := finrank ℝ E with hn_def
-  have hpR : (1 : ℝ) ≤ p := by exact_mod_cast hp
-  have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hp0 : (0 : ℝ) < p := by linarith
-  have hr0 : (0 : ℝ) < r := by linarith
-  have hn0 : (0 : ℝ) < n := by linarith
-  -- the exponent `s ≤ p` with `1/s = min 1 (1/r + 1/n)`, and an embedding `W₀^{1,s} ⊂ L^q`
+  have hr0 : (0 : ℝ) < r := lt_of_lt_of_le one_pos (by exact_mod_cast hr)
+  -- an exponent `s ≤ p` and an embedding `W₀^{1,s} ⊂ L^q`, `r ≤ q`, `1/q = 1/s - 1/n`
   obtain ⟨s, q, C, hs1, hsp, hrq, hqs, hC⟩ : ∃ (s : ℝ≥0) (q : ℝ≥0∞) (C : ℝ≥0), 1 ≤ s ∧ s ≤ p ∧
       (r : ℝ≥0∞) ≤ q ∧ 1 / q.toReal = 1 / (s : ℝ) - 1 / (n : ℝ) ∧
       ∀ (Ω : Opens E) (w : E → ℝ), MemWkpZero μ Ω s 1 w →
@@ -178,41 +158,11 @@ theorem exists_eLpNorm_le_measure_rpow_mul_of_exponents (μ : Measure E) [μ.IsA
     rcases (Nat.one_le_iff_ne_zero.2 hn.ne').eq_or_lt with hn1 | hn2
     · obtain ⟨C, hC⟩ := exists_eLpNorm_top_le_of_finrank_eq_one μ ℝ hn1.symm
       exact ⟨1, ∞, C, le_rfl, hp, le_top, by simp [← hn1], hC⟩
-    · have hn2R : (2 : ℝ) ≤ n := by exact_mod_cast hn2
-      set m : ℝ := min 1 (1 / (r : ℝ) + 1 / (n : ℝ)) with hm
-      have hmn : 1 / (n : ℝ) < m := by
-        refine lt_min ?_ (by linarith [one_div_pos.2 hr0])
-        rw [div_lt_one hn0]
-        linarith
-      have hm0 : 0 < m := (one_div_pos.2 hn0).trans hmn
-      set s : ℝ≥0 := ⟨m⁻¹, by positivity⟩
-      have hsm : (s : ℝ) = m⁻¹ := rfl
-      have hs1 : 1 ≤ s := by
-        rw [← NNReal.coe_le_coe, hsm, NNReal.coe_one]
-        exact (one_le_inv₀ hm0).2 (min_le_left _ _)
-      have hsn : s < n := by
-        rw [← NNReal.coe_lt_coe, hsm]
-        have := inv_strictAnti₀ (one_div_pos.2 hn0) hmn
-        simpa using this
-      have hsp : s ≤ p := by
-        rw [← NNReal.coe_le_coe, hsm, inv_le_comm₀ hm0 hp0]
-        refine le_min (inv_le_one_of_one_le₀ hpR) ?_
-        rw [← one_div]
-        linarith
-      have hs0 : 0 < s := zero_lt_one.trans_le hs1
-      have hinv : ((sobolevConjugate n s : ℝ≥0) : ℝ)⁻¹ = 1 / (s : ℝ) - 1 / (n : ℝ) := by
-        rw [inv_sobolevConjugate hs0 hsn, one_div, one_div]
-      refine ⟨s, sobolevConjugate n s, SNormLESNormFDerivOfEqConst ℝ μ s, hs1, hsp, ?_, ?_,
+    · obtain ⟨s, hs1, hsp, hsn, hrs⟩ := exists_le_sobolevConjugate hn2 hp (by positivity) hpr
+      refine ⟨s, sobolevConjugate n s, SNormLESNormFDerivOfEqConst ℝ μ s, hs1, hsp,
+        by exact_mod_cast hrs, ?_,
         fun Ω w hw ↦ hw.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate hs1 hsn⟩
-      · have hq0 : (0 : ℝ) < sobolevConjugate n s := by
-          have : 0 < ((sobolevConjugate n s : ℝ≥0) : ℝ)⁻¹ := by
-            rw [hinv, hsm, one_div, inv_inv]
-            linarith
-          exact inv_pos.1 this
-        rw [ENNReal.coe_le_coe, ← NNReal.coe_le_coe, ← inv_le_inv₀ hq0 hr0, hinv, hsm, one_div,
-          inv_inv, ← one_div (r : ℝ)]
-        linarith [min_le_right 1 (1 / (r : ℝ) + 1 / (n : ℝ))]
-      · rw [ENNReal.coe_toReal, one_div, hinv]
+      rw [ENNReal.coe_toReal, one_div, inv_sobolevConjugate (by positivity) hsn, one_div, one_div]
   have hs0 : (0 : ℝ) < s := lt_of_lt_of_le one_pos (by exact_mod_cast hs1)
   refine ⟨C, fun Ω hΩ w hw A hA ↦ ?_⟩
   -- `Dw = 0` a.e. off `A`, and Hölder on `A` for `w` and `Dw`

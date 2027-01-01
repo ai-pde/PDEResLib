@@ -340,8 +340,7 @@ theorem continuous_toDistribution :
       besselPotential E F (-s) ∘ Lp.toTemperedDistributionCLM F volume p ∘ besselLpₗᵢ E F s p :=
     funext fun u ↦ (besselPotential_neg_besselLp u).symm
   rw [h]
-  exact (besselPotential E F (-s)).continuous.comp
-    ((Lp.toTemperedDistributionCLM F volume p).continuous.comp (besselLpₗᵢ E F s p).continuous)
+  fun_prop
 
 /-- **Completeness**: `H^{s,p}(E; F)` is a Banach space. -/
 instance instCompleteSpace : CompleteSpace (BesselPotentialSpace E F s p) :=

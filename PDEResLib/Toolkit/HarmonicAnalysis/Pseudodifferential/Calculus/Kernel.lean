@@ -71,49 +71,10 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private theorem IsSmoothingSymbol.hasSymbolBounds_phase (hr : IsSmoothingSymbol r) (t : ℝ) :
     HasSymbolBounds (fun _ : E × E ↦ 1) (fun _ ↦ normSeminorm ℝ (E × E))
       fun (ξ : E) (p : E × E) ↦ (𝐞 ⟪p.2, ξ⟫ : ℂ) • bracket ξ ^ t • r (p.1, ξ) := by
-  have hph (ξ : E) : ContDiff ℝ ∞ fun x : E ↦ (𝐞 ⟪x, ξ⟫ : ℂ) :=
-    contDiff_fourierChar.comp (contDiff_id.inner ℝ contDiff_const)
-  have hph' (ξ : E) : ContDiff ℝ ∞ fun p : E × E ↦ (𝐞 ⟪p.2, ξ⟫ : ℂ) := (hph ξ).comp contDiff_snd
-  let B : ℂ →L[ℝ] V →L[ℝ] V := ContinuousLinearMap.lsmul ℝ ℂ
-  refine ⟨fun ξ ↦ (hph' ξ).smul ((hr.hasSymbolBounds_param t).contDiff ξ), fun n ↦ ?_⟩
-  obtain ⟨C, hC0, hC⟩ := exists_norm_iteratedFDeriv_fourierChar_inner_le (E := E) n
-  obtain ⟨D, hD1, hD⟩ := (hr.hasSymbolBounds_param (t + n)).exists_bound (fun _ ↦ zero_le_one) n
-  refine ⟨‖B‖ * (2 * n) ^ n * C * D, fun ξ p v ↦ ?_⟩
-  have hξ := bracket_pos ξ
-  let q : Seminorm ℝ (E × E) := ‖bracket ξ‖₊ • normSeminorm ℝ (E × E)
-  have hq (v : E × E) : q v = bracket ξ * ‖v‖ := by
-    change ‖bracket ξ‖ * ‖v‖ = _
-    rw [Real.norm_of_nonneg hξ.le]
-  -- The second factor gains the powers of `⟨ξ⟩` that the first factor loses.
-  have h1 : (fun p : E × E ↦ bracket ξ ^ t • r (p.1, ξ))
-      = fun p ↦ bracket ξ ^ (-(n : ℝ)) • bracket ξ ^ (t + n) • r (p.1, ξ) := by
-    ext p
-    rw [smul_smul, ← Real.rpow_add hξ, neg_add_cancel_comm_assoc]
-  have h2 := norm_iteratedFDeriv_bilinear_apply_le B (hph' ξ)
-    ((hr.hasSymbolBounds_param t).contDiff ξ) (x := p) (p := q) (n := n) (C := C)
-    (D := D * bracket ξ ^ (-(n : ℝ))) hC0 (by positivity) (fun k hk v ↦ ?_) (fun k hk v ↦ ?_) v
-  · refine h2.trans_eq ?_
-    simp only [hq, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-      coe_normSeminorm, mul_one]
-    rw [Real.rpow_neg hξ.le, Real.rpow_natCast]
-    field_simp
-  · have h3 := (ContinuousLinearMap.snd ℝ E E).iteratedFDeriv_comp_right (hph ξ) p (i := k)
-      (by exact_mod_cast le_top)
-    refine (congrArg (fun T ↦ ‖T v‖) h3).trans_le ((hC k hk ξ p.2 _).trans ?_)
-    refine mul_le_mul_of_nonneg_left (Finset.prod_le_prod₀ (fun i _ ↦ apply_nonneg _ _)
-      fun i _ ↦ ?_) hC0
-    exact mul_le_mul_of_nonneg_left (norm_snd_le (v i)) (norm_nonneg _)
-  · have h3 := (hr.hasSymbolBounds_param (t + n)).contDiff ξ
-    rw [h1, iteratedFDeriv_const_smul_apply' (h3.contDiffAt.of_le (by exact_mod_cast le_top)),
-      smul_apply, norm_smul, Real.norm_of_nonneg (bracket_rpow_nonneg _ _)]
-    have h4 := hD k hk ξ p v
-    rw [mul_one] at h4
-    have h5 : ∏ i, normSeminorm ℝ (E × E) (v i) ≤ ∏ i, q (v i) :=
-      Finset.prod_le_prod₀ (fun i _ ↦ apply_nonneg _ _) fun i _ ↦ by
-        rw [hq, coe_normSeminorm]
-        exact le_mul_of_one_le_left (norm_nonneg _) (one_le_bracket ξ)
-    calc _ ≤ bracket ξ ^ (-(n : ℝ)) * (D * ∏ i, q (v i)) := by gcongr; exact h4.trans (by gcongr)
-      _ = _ := by ring
+  exact HasSymbolBounds.fourierChar_inner_smul (fun _ ↦ zero_le_one) (.snd ℝ E E)
+    (fun _ ↦ norm_snd_le) fun k ↦ by
+      simpa only [smul_smul, ← Real.rpow_natCast, ← Real.rpow_add (bracket_pos _)] using
+        hr.hasSymbolBounds_param (k + t)
 
 /-- The integrand of the kernel is integrable. -/
 private theorem IsSmoothingSymbol.integrable_symbolKernel (hr : IsSmoothingSymbol r) (p : E × E) :

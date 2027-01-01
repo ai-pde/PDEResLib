@@ -2,6 +2,7 @@ import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.VectorMeasure.Decomposition.RadonNikodym
 import Mathlib.MeasureTheory.Function.UniformIntegrable
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 
 /-!
 # Duality of `L^p` spaces: every functional on `L^p` is an `L^q` pairing
@@ -123,119 +124,64 @@ measurable `f`, then `‖g‖_{L^q} ≤ C` (`1 < p < ∞`, `1/p + 1/q = 1`, `μ`
 are `sign(g) · min(|g|, N)^{q−1}`, `N → ∞`. -/
 theorem eLpNorm_le_of_forall_integral_mul_le [IsFiniteMeasure μ] {p q : ℝ≥0∞}
     [ENNReal.HolderConjugate p q] (hp : 1 < p.toReal) {g : α → ℝ} (hg : Measurable g)
-    (hgi : Integrable g μ) {C : ℝ} (hC : 0 ≤ C)
+    (_hgi : Integrable g μ) {C : ℝ} (hC : 0 ≤ C)
     (h : ∀ f : α → ℝ, Measurable f → (∃ B : ℝ, ∀ x, |f x| ≤ B) →
       |∫ x, f x * g x ∂μ| ≤ C * (eLpNorm f p μ).toReal) :
     eLpNorm g q μ ≤ ENNReal.ofReal C := by
   have hpq : p.toReal.HolderConjugate q.toReal := ENNReal.HolderConjugate.toReal hp
   have hq1 : 1 < q.toReal := hpq.symm.lt
-  have hqr0 : 0 < q.toReal := by linarith
-  have hpr0 : 0 < p.toReal := by linarith
+  have ht : 0 < q.toReal - 1 := sub_pos.2 hq1
   have hq0 : q ≠ 0 := by rintro rfl; norm_num at hq1
   have hqt : q ≠ ⊤ := by rintro rfl; norm_num at hq1
-  have hp0 : p ≠ 0 := by rintro rfl; norm_num at hp
   have hpt : p ≠ ⊤ := by rintro rfl; norm_num at hp
-  -- the exponent identity `(q − 1) p = q`
-  have hexp : (q.toReal - 1) * p.toReal = q.toReal := hpq.symm.sub_one_mul_conj
-  have ht0 : 0 ≤ q.toReal - 1 := by linarith
-  -- truncated integrands `min(|g|, N)^q`
-  have hmeas : ∀ N : ℕ, Measurable fun x ↦ (min |g x| (N : ℝ)) ^ q.toReal := fun N ↦
-    ((continuous_abs.measurable.comp hg).min measurable_const).pow_const _
-  have hnn : ∀ (N : ℕ) x, 0 ≤ (min |g x| (N : ℝ)) ^ q.toReal := fun N x ↦
-    Real.rpow_nonneg (trunc_nonneg g (Nat.cast_nonneg N) x) _
-  have hbdd : ∀ (N : ℕ) x, |(min |g x| (N : ℝ)) ^ q.toReal| ≤ (N : ℝ) ^ q.toReal := fun N x ↦ by
-    rw [abs_of_nonneg (hnn N x)]
-    exact Real.rpow_le_rpow (trunc_nonneg g (Nat.cast_nonneg N) x) (min_le_right _ _) hqr0.le
-  have hint : ∀ N : ℕ, Integrable (fun x ↦ (min |g x| (N : ℝ)) ^ q.toReal) μ := fun N ↦
-    integrable_of_bounded_measurable (hmeas N).aestronglyMeasurable (hbdd N)
-  -- the key estimate `I_N ≤ C^q`
-  have hIN : ∀ N : ℕ, ∫ x, (min |g x| (N : ℝ)) ^ q.toReal ∂μ ≤ C ^ q.toReal := by
-    intro N
-    set I := ∫ x, (min |g x| (N : ℝ)) ^ q.toReal ∂μ with hI
-    have hI0 : 0 ≤ I := integral_nonneg fun x ↦ hnn N x
-    set f := dualTest g (q.toReal - 1) N with hf
-    have hfm : Measurable f := measurable_dualTest hg _ _
-    have hfB : ∀ x, |f x| ≤ (N : ℝ) ^ (q.toReal - 1) := fun x ↦
-      abs_dualTest_le g ht0 (Nat.cast_nonneg N) x
-    have hfg : Integrable (fun x ↦ f x * g x) μ :=
-      hgi.bdd_mul hfm.aestronglyMeasurable (Eventually.of_forall fun x ↦ by
-        simpa [Real.norm_eq_abs] using hfB x)
-    -- `I ≤ ∫ f g`
-    have h1 : I ≤ ∫ x, f x * g x ∂μ := by
-      refine integral_mono (hint N) hfg fun x ↦ ?_
-      simp only [hf, dualTest_mul]
-      exact trunc_rpow_le g hq1.le (Nat.cast_nonneg N) x
-    -- `∫ f g ≤ C ‖f‖_p`
-    have h2 : ∫ x, f x * g x ∂μ ≤ C * (eLpNorm f p μ).toReal :=
-      (le_abs_self _).trans (h f hfm ⟨_, hfB⟩)
-    -- `‖f‖_p ≤ I^{1/p}`
-    have h3 : (eLpNorm f p μ).toReal ≤ I ^ (1 / p.toReal) := by
-      have hfp : MemLp f p μ := memLp_of_bounded_measurable hfm.aestronglyMeasurable hfB p
-      rw [hfp.eLpNorm_eq_integral_rpow_norm hp0 hpt, ENNReal.toReal_ofReal (by positivity),
-        one_div]
-      refine Real.rpow_le_rpow (integral_nonneg fun x ↦ by positivity) ?_
-        (inv_nonneg.mpr hpr0.le)
-      refine integral_mono ?_ (hint N) fun x ↦ ?_
-      · refine integrable_of_bounded_measurable (hfm.norm.pow_const _).aestronglyMeasurable
-          (B := ((N : ℝ) ^ (q.toReal - 1)) ^ p.toReal) fun x ↦ ?_
-        rw [abs_of_nonneg (by positivity), Real.norm_eq_abs]
-        exact Real.rpow_le_rpow (abs_nonneg _) (hfB x) hpr0.le
-      · simp only [Real.norm_eq_abs]
-        calc |f x| ^ p.toReal ≤ (min |g x| (N : ℝ)) ^ ((q.toReal - 1) * p.toReal) :=
-              abs_dualTest_rpow_le g hpr0.le (Nat.cast_nonneg N) x
-          _ = (min |g x| (N : ℝ)) ^ q.toReal := by rw [hexp]
-    have h4 : I ≤ C * I ^ (1 / p.toReal) :=
-      h1.trans (h2.trans (mul_le_mul_of_nonneg_left h3 hC))
-    rcases eq_or_lt_of_le hI0 with hI0' | hIpos
-    · rw [← hI0']; positivity
-    · have hsplit : I = I ^ (1 / p.toReal) * I ^ (1 / q.toReal) := by
-        rw [← Real.rpow_add hIpos]
-        have : 1 / p.toReal + 1 / q.toReal = 1 := by
-          simpa [one_div] using hpq.inv_add_inv_eq_one
-        rw [this, Real.rpow_one]
-      have h5 : I ^ (1 / q.toReal) ≤ C := by
-        have hpos' : 0 < I ^ (1 / p.toReal) := Real.rpow_pos_of_pos hIpos _
-        have h6 : I ^ (1 / p.toReal) * I ^ (1 / q.toReal) ≤ C * I ^ (1 / p.toReal) := by
-          rw [← hsplit]; exact h4
-        rw [mul_comm] at h6
-        exact le_of_mul_le_mul_right h6 hpos'
-      calc I = (I ^ (1 / q.toReal)) ^ q.toReal := by
-            rw [← Real.rpow_mul hI0, one_div, inv_mul_cancel₀ hqr0.ne', Real.rpow_one]
-        _ ≤ C ^ q.toReal := Real.rpow_le_rpow (Real.rpow_nonneg hI0 _) h5 hqr0.le
-  -- monotone convergence: `∫ |g|^q = sup_N I_N ≤ C^q`
-  have hlim : ∫⁻ x, ‖g x‖ₑ ^ q.toReal ∂μ ≤ ENNReal.ofReal (C ^ q.toReal) := by
-    have hmono : Monotone fun N : ℕ ↦ fun x ↦ ENNReal.ofReal ((min |g x| (N : ℝ)) ^ q.toReal) := by
-      intro N M hNM x
-      exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (trunc_nonneg g (Nat.cast_nonneg N) x)
-        (min_le_min le_rfl (Nat.cast_le.mpr hNM)) hqr0.le)
-    have hsup : ∀ x, (⨆ N : ℕ, ENNReal.ofReal ((min |g x| (N : ℝ)) ^ q.toReal))
-        = ‖g x‖ₑ ^ q.toReal := by
-      intro x
-      obtain ⟨N₀, hN₀⟩ := exists_nat_ge |g x|
-      rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hqr0.le]
-      apply le_antisymm
-      · refine iSup_le fun N ↦ ?_
-        exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (trunc_nonneg g (Nat.cast_nonneg N) x)
-          (min_le_left _ _) hqr0.le)
-      · refine le_trans (le_of_eq ?_) (le_iSup _ N₀)
-        rw [min_eq_left hN₀]
-    calc ∫⁻ x, ‖g x‖ₑ ^ q.toReal ∂μ
-        = ∫⁻ x, ⨆ N : ℕ, ENNReal.ofReal ((min |g x| (N : ℝ)) ^ q.toReal) ∂μ := by
-          congr 1; ext x; rw [hsup x]
-      _ = ⨆ N : ℕ, ∫⁻ x, ENNReal.ofReal ((min |g x| (N : ℝ)) ^ q.toReal) ∂μ :=
-          lintegral_iSup (fun N ↦ ENNReal.measurable_ofReal.comp (hmeas N)) hmono
-      _ ≤ ENNReal.ofReal (C ^ q.toReal) := by
-          refine iSup_le fun N ↦ ?_
-          rw [← ofReal_integral_eq_lintegral_ofReal (hint N)
-            (Eventually.of_forall fun x ↦ hnn N x)]
-          exact ENNReal.ofReal_le_ofReal (hIN N)
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt (by fun_prop)]
-  calc (∫⁻ x, ‖g x‖ₑ ^ q.toReal ∂μ) ^ (1 / q.toReal)
-      ≤ (ENNReal.ofReal (C ^ q.toReal)) ^ (1 / q.toReal) :=
-        ENNReal.rpow_le_rpow hlim (by positivity)
-    _ = ENNReal.ofReal C := by
-        rw [← ENNReal.ofReal_rpow_of_nonneg hC hqr0.le, ← ENNReal.rpow_mul, one_div,
-          mul_inv_cancel₀ hqr0.ne', ENNReal.rpow_one]
+  -- the bound on the sets where `|g| ≤ N`
+  let A (N : ℕ) : Set α := {x | |g x| ≤ N}
+  have hA (N : ℕ) : MeasurableSet (A N) :=
+    measurableSet_le (continuous_abs.measurable.comp hg) measurable_const
+  have key (N : ℕ) : eLpNorm g q (μ.restrict (A N)) ≤ ENNReal.ofReal C := by
+    have hgN : MemLp g q (μ.restrict (A N)) := MemLp.of_bound hg.aestronglyMeasurable N
+      (ae_restrict_of_forall_mem (hA N) fun x hx ↦ hx)
+    set a := (eLpNorm g q (μ.restrict (A N))).toReal
+    have ha0 : 0 ≤ a := ENNReal.toReal_nonneg
+    set f := (A N).indicator (dualTest g (q.toReal - 1) N)
+    have hfm : Measurable f := (measurable_dualTest hg _ _).indicator (hA N)
+    have h1 : ∫ x, f x * g x ∂μ = a ^ q.toReal := by
+      have e : (fun x ↦ f x * g x) = (A N).indicator fun x ↦ ‖g x‖ ^ q.toReal := by
+        funext x
+        by_cases hx : x ∈ A N
+        · rw [indicator_of_mem hx, Real.norm_eq_abs, ← add_sub_cancel 1 q.toReal,
+            Real.rpow_one_add' (abs_nonneg _) (by linarith)]
+          simp only [f, indicator_of_mem hx, dualTest_mul, min_eq_left (show |g x| ≤ N from hx)]
+        · simp [f, hx]
+      rw [e, integral_indicator (hA N), ← PDEResLib.lpNorm_rpow_eq_integral hg.aestronglyMeasurable
+        hq0 hqt, ← toReal_eLpNorm]
+    have h2 : (eLpNorm f p μ).toReal ≤ a ^ (q.toReal - 1) := by
+      have e : p * ENNReal.ofReal (q.toReal - 1) = q := by
+        rw [← ENNReal.ofReal_toReal hpt, ← ENNReal.ofReal_mul (by positivity), mul_comm,
+          hpq.symm.sub_one_mul_conj, ENNReal.ofReal_toReal hqt]
+      rw [ENNReal.toReal_rpow, eLpNorm_indicator_eq_eLpNorm_restrict (hA N).nullMeasurableSet]
+      refine ENNReal.toReal_mono (ENNReal.rpow_ne_top_of_nonneg ht.le hgN.eLpNorm_ne_top) ?_
+      nth_rw 2 [← e]
+      rw [← eLpNorm_norm_rpow _ hg.aestronglyMeasurable ht]
+      refine eLpNorm_mono_ae_real (measurable_dualTest hg _ _).aestronglyMeasurable
+        (ae_restrict_of_forall_mem (hA N) fun x hx ↦ ?_)
+      have h3 := abs_dualTest_le_trunc_rpow g (q.toReal - 1) (Nat.cast_nonneg N) x
+      rw [min_eq_left hx] at h3
+      exact h3
+    have h3 := (le_abs_self _).trans (h f hfm ⟨(N : ℝ) ^ (q.toReal - 1), fun x ↦
+      (norm_indicator_le_norm_self (dualTest g (q.toReal - 1) N) x).trans
+        (abs_dualTest_le g ht.le (Nat.cast_nonneg N) x)⟩)
+    rw [h1] at h3
+    refine (ENNReal.le_ofReal_iff_toReal_le hgN.eLpNorm_ne_top hC).2 ?_
+    change a ≤ C
+    rcases ha0.eq_or_lt with h0 | h0
+    · rwa [← h0]
+    · refine le_of_mul_le_mul_right ?_ (Real.rpow_pos_of_pos h0 (q.toReal - 1))
+      rw [← Real.rpow_one_add' ha0 (by linarith), add_sub_cancel]
+      exact h3.trans (mul_le_mul_of_nonneg_left h2 hC)
+  have hU : ⋃ N, A N = univ := eq_univ_of_forall fun x ↦ mem_iUnion.2 (exists_nat_ge |g x|)
+  simpa only [hU, Measure.restrict_univ] using PDEResLib.eLpNorm_restrict_iUnion_le hq0 hqt hA
+    (fun N M h x (hx : |g x| ≤ N) ↦ hx.trans (Nat.cast_le.2 h)) key
 
 end DualityNorm
 
@@ -309,7 +255,6 @@ theorem indLp_biUnion (f : ℕ → Set α) (hf : ∀ i, MeasurableSet (f i))
       refine Set.disjoint_iUnion₂_right.mpr fun i hi ↦ hd ?_
       rintro rfl; exact hat hi
     rw [← indLp_union (hf a) (Finset.measurableSet_biUnion t fun i _ ↦ hf i) hdisj]
-    apply indLp_congr
     simp
 
 variable (Λ : Lp ℝ p μ →L[ℝ] ℝ)

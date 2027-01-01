@@ -14,22 +14,20 @@ behind the potential form of the Poincaré inequality (Gilbarg–Trudinger, Lemm
   `∫_A |x - z|^{1-n} dz ≤ K μ(A)^{1/n}`
   for every `x` and every set `A`, with the explicit constant `K = n μ(B(0,1)) + 1`: split `A` at
   the ball `B(x, R)`, `μ(B(x, R)) ~ μ(A)`, using
-  `∫_{B(0, R)} |y|^{1-n} dy = R ∫_{B(0, 1)} |y|^{1-n} dy` (scaling), the value
-  `∫_{B(0,1)} |y|^{1-n} dy = n μ(B(0,1))` (polar coordinates,
-  `PDEResLib.lintegral_ball_rieszKernel`) and `|x - z|^{1-n} ≤ R^{1-n}` off the ball.
+  `∫_{B(0, R)} |y|^{1-n} dy = R n μ(B(0,1))` (polar coordinates,
+  `PDEResLib.lintegral_ball_rieszKernel_of_pos`) and `|x - z|^{1-n} ≤ R^{1-n}` off the ball.
   `PDEResLib.exists_lintegral_rieszKernel_le` is the existential form.
 * `PDEResLib.eLpNorm_lintegral_rieszKernel_le`: the **Schur test** for the Riesz potential
   `V_W g (x) = ∫_W |x - z|^{1-n} g(z) dz`: if `∫_W |x - z|^{1-n} dz ≤ M` for every `x`, then
-  `‖V_W g‖_{Lᵖ(W)} ≤ M ‖g‖_{Lᵖ(W)}`, `1 ≤ p ≤ ∞` (Hölder for each `x`, then Tonelli).
+  `‖V_W g‖_{Lᵖ(W)} ≤ M ‖g‖_{Lᵖ(W)}`, `1 ≤ p ≤ ∞`; the case of a general kernel is
+  `PDEResLib.eLpNorm_lintegral_mul_le_of_forall_lintegral_le`
+  (`Toolkit/MeasureTheory/Convolution/KernelYoung.lean`).
 
 Also `PDEResLib.setLIntegral_lintegral_rieszKernel_le` (`∫_A V_W g ≤ M ∫_W g` by Tonelli) and
 `PDEResLib.eLpNorm_lintegral_rieszKernel_le_measure_rpow`
 (`‖V_W g‖_{Lᵖ(W)} ≤ (n μ(B(0,1)) + 1) μ(W)^{1/n} ‖g‖_{Lᵖ(W)}`; existential form
 `PDEResLib.exists_eLpNorm_lintegral_rieszKernel_le_measure_rpow`). For Lebesgue measure on `ℝⁿ` the
 constant is `n π^{n/2} / Γ(n/2 + 1) + 1` (`Sobolev/Poincare/Mean/Constants.lean`).
-
-The pointwise Hölder step of the Schur test is `PDEResLib.lintegral_mul_rpow_le_lintegral_rpow_mul`
-(`Toolkit/MeasureTheory/Convolution/YoungENNReal.lean`).
 
 Auxiliary: `PDEResLib.rieszKernel_comp_smul` (homogeneity), `PDEResLib.rieszKernel_le_of_le`
 (monotonicity), `PDEResLib.lintegral_ball_rieszKernel_lt_top`.
@@ -80,17 +78,25 @@ theorem rieszKernel_le_of_le (hn : 0 < finrank ℝ E) {R : ℝ} (hR : 0 < R) {y 
     have : (1 : ℝ) ≤ finrank ℝ E := by exact_mod_cast hn
     linarith))
 
+/-- The integral of the Riesz kernel over a ball (polar coordinates):
+`∫_{B(0,R)} |y|^{1-n} dy = R n μ(B(0,1))` for `R > 0`. -/
+theorem lintegral_ball_rieszKernel_of_pos (μ : Measure E) [μ.IsAddHaarMeasure]
+    (hn : 0 < finrank ℝ E) {R : ℝ} (hR : 0 < R) :
+    ∫⁻ y in ball (0 : E) R, rieszKernel y ∂μ =
+      ENNReal.ofReal R * (finrank ℝ E * μ (ball (0 : E) 1)) := by
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
+  have hae : ∀ᵐ y ∂μ, rieszKernel y = ‖y‖ₑ ^ (1 - (finrank ℝ E : ℝ)) := by
+    filter_upwards [compl_mem_ae_iff.2 (measure_singleton (μ := μ) (0 : E))] with y hy
+    rw [rieszKernel, ← ofReal_norm, ENNReal.ofReal_rpow_of_pos (norm_pos_iff.2 hy)]
+  rw [lintegral_congr_ae (ae_restrict_of_ae hae), lintegral_ball_norm_rpow μ (by linarith) hR]
+  simp [mul_comm _ R, ENNReal.ofReal_mul hR.le, mul_assoc]
+
 /-- The Riesz kernel is integrable on the unit ball: `∫_{B(0,1)} |y|^{1-n} dy < ∞`. -/
 theorem lintegral_ball_rieszKernel_lt_top (μ : Measure E) [μ.IsAddHaarMeasure]
     (hn : 0 < finrank ℝ E) : ∫⁻ y in ball (0 : E) 1, rieszKernel y ∂μ < ∞ := by
-  have hint : IntegrableOn (fun y : E ↦ ‖y‖ ^ (1 - (finrank ℝ E : ℝ))) (ball 0 1) μ := by
-    refine integrableOn_ball_of_norm_le_rpow (C := 1) (α := (finrank ℝ E : ℝ) - 1) hn
-      (by linarith) (ae_of_all _ fun y ↦ ?_)
-      ((continuous_norm.measurable.pow_const _).aestronglyMeasurable)
-    rw [one_mul, neg_sub, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
-  refine lt_of_le_of_lt (lintegral_mono fun y ↦ ?_) hint.2
-  rw [rieszKernel, ← ofReal_norm]
-  exact ENNReal.ofReal_le_ofReal (le_abs_self _)
+  rw [lintegral_ball_rieszKernel_of_pos μ hn one_pos]
+  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+    (ENNReal.mul_lt_top (ENNReal.natCast_lt_top _) measure_ball_lt_top)
 
 /-- **The integral of the Riesz kernel over the unit ball** (polar coordinates):
 `∫_{B(0,1)} |y|^{1-n} dy = n μ(B(0,1))`. For Lebesgue measure on `ℝⁿ` this is the area
@@ -98,15 +104,7 @@ theorem lintegral_ball_rieszKernel_lt_top (μ : Measure E) [μ.IsAddHaarMeasure]
 theorem lintegral_ball_rieszKernel (μ : Measure E) [μ.IsAddHaarMeasure]
     (hn : 0 < finrank ℝ E) :
     ∫⁻ y in ball (0 : E) 1, rieszKernel y ∂μ = finrank ℝ E * μ (ball (0 : E) 1) := by
-  have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
-  have hae : ∀ᵐ y ∂μ.restrict (ball (0 : E) 1),
-      rieszKernel y = ‖y‖ₑ ^ (1 - (finrank ℝ E : ℝ)) := by
-    refine ae_restrict_of_ae ?_
-    filter_upwards [compl_mem_ae_iff.2 (measure_singleton (μ := μ) (0 : E))] with y hy
-    simp only [rieszKernel, ← ofReal_norm]
-    exact (ENNReal.ofReal_rpow_of_pos (norm_pos_iff.2 hy)).symm
-  rw [lintegral_congr_ae hae, lintegral_ball_norm_rpow μ (by linarith) one_pos]
-  simp
+  simpa using lintegral_ball_rieszKernel_of_pos μ hn one_pos
 
 /-- **The kernel bound with an explicit constant** (Gilbarg–Trudinger, (7.31)):
 `∫_A |x - z|^{1-n} dz ≤ (n μ(B(0,1)) + 1) μ(A)^{1/n}` for every `x ∈ E` and every set `A ⊆ E`.
@@ -118,85 +116,45 @@ theorem lintegral_rieszKernel_le (μ : Measure E) [μ.IsAddHaarMeasure]
     (hn : 0 < finrank ℝ E) (x : E) (A : Set E) :
     ∫⁻ z in A, rieszKernel (x - z) ∂μ ≤
       (finrank ℝ E * μ (ball (0 : E) 1) + 1) * μ A ^ (1 / (finrank ℝ E : ℝ)) := by
-  set n := finrank ℝ E
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  set I := ∫⁻ y in ball (0 : E) 1, rieszKernel y ∂μ
-  have hIeq : I = n * μ (ball (0 : E) 1) := lintegral_ball_rieszKernel μ hn
+  have hnR : (0 : ℝ) < finrank ℝ E := by exact_mod_cast hn
   rcases eq_or_ne (μ A) 0 with hA0 | hA0
   · simp [Measure.restrict_eq_zero.2 hA0]
   rcases eq_or_ne (μ A) ∞ with hAt | hAt
   · rw [hAt, ENNReal.top_rpow_of_pos (by positivity), ENNReal.mul_top (by simp)]
     exact le_top
-  set R := (μ A).toReal ^ (1 / (n : ℝ))
-  have hA : 0 < (μ A).toReal := ENNReal.toReal_pos hA0 hAt
-  have hR : 0 < R := Real.rpow_pos_of_pos hA _
-  have hRn : R ^ (n : ℝ) = (μ A).toReal := by
-    rw [← Real.rpow_mul hA.le, one_div_mul_cancel hnR.ne', Real.rpow_one]
-  -- the integral over the ball `B(x, R)`: `R ∫_{B(0,1)} |y|^{1-n} dy`, by scaling
-  have hball : ∫⁻ z, (ball x R).indicator (fun z ↦ rieszKernel (x - z)) z ∂μ =
-      ENNReal.ofReal R * I := by
-    have h1 : ∀ z, (ball x R).indicator (fun z ↦ rieszKernel (x - z)) z =
-        (ball (0 : E) R).indicator rieszKernel (x - z) := fun z ↦ by
-      simp only [indicator, mem_ball, dist_eq_norm, sub_zero, norm_sub_rev]
-    simp_rw [h1]
-    rw [lintegral_sub_left_eq_self]
-    have h2 := lintegral_comp_homothety (μ := μ) 0 hR.ne' ((ball (0 : E) R).indicator rieszKernel)
-    simp only [zero_add, sub_zero] at h2
-    have h3 : ∀ u : E, (ball (0 : E) R).indicator rieszKernel (R • u) =
-        ENNReal.ofReal (R ^ (1 - (n : ℝ))) * (ball (0 : E) 1).indicator rieszKernel u := by
-      intro u
-      by_cases hu : u ∈ ball (0 : E) 1
-      · have hRu : R • u ∈ ball (0 : E) R := by
-          rw [mem_ball, dist_zero_right, norm_smul, Real.norm_of_nonneg hR.le]
-          rw [mem_ball, dist_zero_right] at hu
-          nlinarith
-        rw [indicator_of_mem hRu, indicator_of_mem hu, rieszKernel_comp_smul hR.le]
-      · have hRu : R • u ∉ ball (0 : E) R := by
-          rw [mem_ball, dist_zero_right, norm_smul, Real.norm_of_nonneg hR.le, not_lt]
-          rw [mem_ball, dist_zero_right, not_lt] at hu
-          nlinarith
-        rw [indicator_of_notMem hRu, indicator_of_notMem hu, mul_zero]
-    simp_rw [h3] at h2
-    rw [lintegral_const_mul _ (measurable_rieszKernel.indicator measurableSet_ball),
-      lintegral_indicator measurableSet_ball] at h2
-    have hRn' : (R ^ n : ℝ) * R ^ (1 - (n : ℝ)) = R := by
-      rw [← Real.rpow_natCast, ← Real.rpow_add hR]; simp
-    have hinv : ENNReal.ofReal (R ^ n) * ENNReal.ofReal |R ^ n|⁻¹ = 1 := by
-      rw [abs_of_pos (pow_pos hR n), ← ENNReal.ofReal_mul (pow_pos hR n).le,
-        mul_inv_cancel₀ (pow_pos hR n).ne', ENNReal.ofReal_one]
-    calc ∫⁻ y, (ball (0 : E) R).indicator rieszKernel y ∂μ
-        = ENNReal.ofReal (R ^ n) * ENNReal.ofReal |R ^ n|⁻¹ *
-            ∫⁻ y, (ball (0 : E) R).indicator rieszKernel y ∂μ := by rw [hinv, one_mul]
-      _ = ENNReal.ofReal (R ^ n) * (ENNReal.ofReal (R ^ (1 - (n : ℝ))) * I) := by
-        rw [mul_assoc, ← h2]
-      _ = ENNReal.ofReal R * I := by
-        rw [← mul_assoc, ← ENNReal.ofReal_mul (pow_pos hR n).le, hRn']
-  have hRA : ENNReal.ofReal (R ^ (1 - (n : ℝ))) * μ A = ENNReal.ofReal R := by
-    rw [← ENNReal.ofReal_toReal hAt, ← hRn, ← ENNReal.ofReal_mul (Real.rpow_nonneg hR.le _),
-      ← Real.rpow_add hR]
-    norm_num
-  have hRpow : ENNReal.ofReal R = μ A ^ (1 / (n : ℝ)) := by
-    rw [← ENNReal.ofReal_rpow_of_nonneg ENNReal.toReal_nonneg (by positivity),
-      ENNReal.ofReal_toReal hAt]
+  -- the radius `R = μ(A)^{1/n}`
+  set m := μ A ^ (1 / (finrank ℝ E : ℝ))
+  have hm0 : m ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.2 hA0) hAt).ne'
+  have hmt : m ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg (by positivity) hAt
+  have hR : 0 < m.toReal := ENNReal.toReal_pos hm0 hmt
+  have hin : ∫⁻ z in ball x m.toReal, rieszKernel (x - z) ∂μ =
+      m * (finrank ℝ E * μ (ball (0 : E) 1)) := by
+    rw [← ENNReal.ofReal_toReal hmt, ENNReal.toReal_ofReal hR.le,
+      ← lintegral_ball_rieszKernel_of_pos μ hn hR, ← lintegral_indicator measurableSet_ball,
+      ← lintegral_indicator measurableSet_ball, ← lintegral_sub_left_eq_self _ x]
+    simp [indicator, dist_eq_norm]
+  have hmn : m ^ (finrank ℝ E : ℝ) = μ A := by
+    rw [← ENNReal.rpow_mul, one_div_mul_cancel hnR.ne', ENNReal.rpow_one]
+  have hout : ∫⁻ z in (ball x m.toReal)ᶜ, rieszKernel (x - z) ∂μ.restrict A ≤ m := by
+    calc _ ≤ ∫⁻ _ in (ball x m.toReal)ᶜ, m ^ (1 - (finrank ℝ E : ℝ)) ∂μ.restrict A := by
+          refine setLIntegral_mono' measurableSet_ball.compl fun z hz ↦ ?_
+          refine (rieszKernel_le_of_le hn hR ?_).trans_eq ?_
+          · simpa [dist_eq_norm, norm_sub_rev] using hz
+          · rw [← ENNReal.ofReal_rpow_of_pos hR, ENNReal.ofReal_toReal hmt]
+      _ ≤ m ^ (1 - (finrank ℝ E : ℝ)) * m ^ (finrank ℝ E : ℝ) := by
+          rw [setLIntegral_const, hmn]
+          exact mul_le_mul' le_rfl
+            ((measure_mono (subset_univ _)).trans_eq (Measure.restrict_apply_univ A))
+      _ = m := by rw [← ENNReal.rpow_add _ _ hm0 hmt, sub_add_cancel, ENNReal.rpow_one]
   calc ∫⁻ z in A, rieszKernel (x - z) ∂μ
-      ≤ ∫⁻ z in A, ((ball x R).indicator (fun z ↦ rieszKernel (x - z)) z +
-          ENNReal.ofReal (R ^ (1 - (n : ℝ)))) ∂μ := by
-        refine lintegral_mono fun z ↦ ?_
-        by_cases hz : z ∈ ball x R
-        · rw [indicator_of_mem hz]; exact le_self_add
-        · rw [indicator_of_notMem hz, zero_add]
-          refine rieszKernel_le_of_le hn hR ?_
-          rw [mem_ball, dist_eq_norm, not_lt] at hz
-          rwa [norm_sub_rev]
-    _ = ∫⁻ z in A, (ball x R).indicator (fun z ↦ rieszKernel (x - z)) z ∂μ +
-          ENNReal.ofReal (R ^ (1 - (n : ℝ))) * μ A := by
-        rw [lintegral_add_right _ measurable_const, setLIntegral_const, mul_comm]
-    _ ≤ ∫⁻ z, (ball x R).indicator (fun z ↦ rieszKernel (x - z)) z ∂μ +
-          ENNReal.ofReal (R ^ (1 - (n : ℝ))) * μ A := by
-        gcongr; exact Measure.restrict_le_self
-    _ = ENNReal.ofReal R * (I + 1) := by rw [hball, hRA, mul_add, mul_one]
-    _ = (n * μ (ball (0 : E) 1) + 1) * μ A ^ (1 / (n : ℝ)) := by
-        rw [hRpow, mul_comm, hIeq]
+      = ∫⁻ z in ball x m.toReal, rieszKernel (x - z) ∂μ.restrict A +
+          ∫⁻ z in (ball x m.toReal)ᶜ, rieszKernel (x - z) ∂μ.restrict A :=
+        (lintegral_add_compl _ measurableSet_ball).symm
+    _ ≤ m * (finrank ℝ E * μ (ball (0 : E) 1)) + m := by
+        rw [← hin]
+        exact add_le_add (lintegral_mono' (Measure.restrict_mono le_rfl Measure.restrict_le_self)
+          le_rfl) hout
+    _ = _ := by ring
 
 /-- **The kernel bound** (Gilbarg–Trudinger, (7.31)): there is `K = K(E, μ)` with
 `∫_A |x - z|^{1-n} dz ≤ K μ(A)^{1/n}` for every `x ∈ E` and every set `A ⊆ E`; explicitly
@@ -217,70 +175,9 @@ theorem eLpNorm_lintegral_rieszKernel_le [SigmaFinite μ] {W : Set E} {M : ℝ�
     (hg : AEMeasurable g (μ.restrict W)) {p : ℝ≥0∞} (hp : 1 ≤ p) :
     eLpNorm (fun x ↦ ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ) p (μ.restrict W) ≤
       M * eLpNorm g p (μ.restrict W) := by
-  have hkm : ∀ x, Measurable fun z : E ↦ rieszKernel (x - z) := fun x ↦
-    measurable_rieszKernel.comp (measurable_const.sub measurable_id)
-  have hprod₀ : AEMeasurable (Function.uncurry fun x z ↦ rieszKernel (x - z) * g z)
-      ((μ.restrict W).prod (μ.restrict W)) :=
-    (measurable_rieszKernel.comp measurable_sub).aemeasurable.mul
-      (hg.comp_snd (μ := μ.restrict W))
-  have hmeas : AEStronglyMeasurable (fun x ↦ ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ)
-      (μ.restrict W) :=
-    hprod₀.lintegral_prod_right'.aestronglyMeasurable
-  rcases eq_or_ne p ∞ with rfl | hpt
-  · rw [eLpNorm_exponent_top hmeas, eLpNorm_exponent_top hg.aestronglyMeasurable]
-    have hae : ∀ᵐ z ∂μ.restrict W, g z ≤ eLpNormEssSup g (μ.restrict W) := by
-      simpa using ae_le_eLpNormEssSup (f := g) (μ := μ.restrict W)
-    refine essSup_le_of_ae_le _ (ae_of_all _ fun x ↦ ?_)
-    simp only [eNorm_eq_self]
-    calc ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ
-        ≤ ∫⁻ z in W, rieszKernel (x - z) * eLpNormEssSup g (μ.restrict W) ∂μ :=
-          lintegral_mono_ae (hae.mono fun z hz ↦ mul_le_mul_right hz _)
-      _ = (∫⁻ z in W, rieszKernel (x - z) ∂μ) * eLpNormEssSup g (μ.restrict W) :=
-          lintegral_mul_const _ (hkm x)
-      _ ≤ M * eLpNormEssSup g (μ.restrict W) := mul_le_mul_left (hM x) _
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  set q := p.toReal
-  have hq : 1 ≤ q := by
-    rw [← ENNReal.toReal_one]; exact ENNReal.toReal_mono hpt hp
-  have hq0 : 0 < q := by linarith
-  -- the pointwise Hölder bound
-  have hpt' : ∀ x, (∫⁻ z in W, rieszKernel (x - z) * g z ∂μ) ^ q ≤
-      M ^ (q - 1) * ∫⁻ z in W, rieszKernel (x - z) * g z ^ q ∂μ := fun x ↦
-    (lintegral_mul_rpow_le_lintegral_rpow_mul (hkm x).aemeasurable hg hq).trans
-      (mul_le_mul_left (ENNReal.rpow_le_rpow (hM x) (by linarith)) _)
-  -- Tonelli and the kernel bound in the other variable
-  have hprod : AEMeasurable (Function.uncurry fun x z ↦ rieszKernel (x - z) * g z ^ q)
-      ((μ.restrict W).prod (μ.restrict W)) :=
-    (measurable_rieszKernel.comp measurable_sub).aemeasurable.mul
-      ((hg.pow_const q).comp_snd (μ := μ.restrict W))
-  have hswap : ∫⁻ x in W, ∫⁻ z in W, rieszKernel (x - z) * g z ^ q ∂μ ∂μ ≤
-      M * ∫⁻ z in W, g z ^ q ∂μ := by
-    rw [lintegral_lintegral_swap hprod]
-    calc ∫⁻ z in W, ∫⁻ x in W, rieszKernel (x - z) * g z ^ q ∂μ ∂μ
-        = ∫⁻ z in W, (∫⁻ x in W, rieszKernel (z - x) ∂μ) * g z ^ q ∂μ := by
-          refine lintegral_congr fun z ↦ ?_
-          simp_rw [rieszKernel_sub_comm _ z]
-          exact lintegral_mul_const _ (hkm z)
-      _ ≤ ∫⁻ z in W, M * g z ^ q ∂μ := lintegral_mono fun z ↦ mul_le_mul_left (hM z) _
-      _ = M * ∫⁻ z in W, g z ^ q ∂μ := lintegral_const_mul'' _ (hg.pow_const q)
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hmeas,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hg.aestronglyMeasurable]
-  simp only [eNorm_eq_self]
-  calc (∫⁻ x in W, (∫⁻ z in W, rieszKernel (x - z) * g z ∂μ) ^ q ∂μ) ^ (1 / q)
-      ≤ (M ^ (q - 1) * (M * ∫⁻ z in W, g z ^ q ∂μ)) ^ (1 / q) := by
-        refine ENNReal.rpow_le_rpow ?_ (by positivity)
-        calc _ ≤ ∫⁻ x in W, M ^ (q - 1) * ∫⁻ z in W, rieszKernel (x - z) * g z ^ q ∂μ ∂μ :=
-              lintegral_mono hpt'
-          _ = M ^ (q - 1) * ∫⁻ x in W, ∫⁻ z in W, rieszKernel (x - z) * g z ^ q ∂μ ∂μ :=
-              lintegral_const_mul'' _ hprod.lintegral_prod_right'
-          _ ≤ _ := mul_le_mul_right hswap _
-    _ = M * (∫⁻ z in W, g z ^ q ∂μ) ^ (1 / q) := by
-        have hMq : M ^ (q - 1) * M = M ^ q := by
-          calc M ^ (q - 1) * M = M ^ (q - 1) * M ^ (1 : ℝ) := by rw [ENNReal.rpow_one]
-            _ = M ^ q := by
-              rw [← ENNReal.rpow_add_of_nonneg _ _ (by linarith) zero_le_one]; ring_nf
-        rw [← mul_assoc, hMq, ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
-          mul_one_div_cancel hq0.ne', ENNReal.rpow_one]
+  refine eLpNorm_lintegral_mul_le_of_forall_lintegral_le (k := fun x z ↦ rieszKernel (x - z))
+    (measurable_rieszKernel.comp measurable_sub) hM (fun z ↦ ?_) hg hp
+  simpa only [rieszKernel_sub_comm _ z] using hM z
 
 omit [μ.IsAddHaarMeasure] in
 /-- **Integrated kernel bound** (Tonelli): if `∫_A |x - z|^{1-n} dx ≤ M` for every `z`, then

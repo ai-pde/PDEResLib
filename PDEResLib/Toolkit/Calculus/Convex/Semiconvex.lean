@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import PDEResLib.Toolkit.Calculus.Convex.Alexandrov
 
 /-!
@@ -11,6 +12,8 @@ which a semiconvex function has a second-order Taylor expansion.
 ## Main results
 
 * `exists_mem_ball_forall_le_add_inner`: **Jensen's lemma**.
+* `le_of_semiconvex_of_eventually_le`: an affine function touching a semiconvex function from above
+  at a point is, up to `(M/2) ‖z - x‖²`, also a lower bound.
 * `ae_exists_hasTaylorTwoAt_of_semiconvex`: Alexandrov's theorem for semiconvex functions.
 
 ## References
@@ -30,14 +33,27 @@ namespace PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {w : E → ℝ} {M : ℝ}
 
+omit [FiniteDimensional ℝ E] in
+/-- If `⟪p', z - x⟫ - C ‖z - x‖² ≤ ⟪p, z - x⟫` near `x`, then `p' = p`. -/
+theorem eq_of_eventually_inner_sub_le {p p' x : E} {C : ℝ}
+    (h : ∀ᶠ z in 𝓝 x, ⟪p', z - x⟫ - C * ‖z - x‖ ^ 2 ≤ ⟪p, z - x⟫) : p' = p := by
+  have hx := (hasFDerivAt_id (𝕜 := ℝ) x).sub_const x
+  have hd := ((innerSL ℝ (p - p')).hasFDerivAt.comp x hx).add (hx.norm_sq.const_mul C)
+  have hmin : IsLocalMin (fun z ↦ innerSL ℝ (p - p') (z - x) + C * ‖z - x‖ ^ 2) x :=
+    h.mono fun z hz ↦ by
+      simp only [innerSL_apply_apply, sub_self, inner_zero_right, norm_zero, inner_sub_left]
+      linarith
+  have h0 := congr($(hmin.hasFDerivAt_eq_zero hd) (p - p'))
+  have h1 : ⟪p - p', p - p'⟫ = 0 := (inner_sub_left _ _ _).trans (by simpa using h0)
+  exact (sub_eq_zero.1 (inner_self_eq_zero.1 h1)).symm
+
 /-- A semiconvex function which lies below an affine function near `x`, with equality at `x`, lies
 above the same affine function minus `(M/2) ‖z - x‖²`. -/
 theorem le_of_semiconvex_of_eventually_le (hw : ConvexOn ℝ univ fun x ↦ w x + M / 2 * ‖x‖ ^ 2)
     {x p : E} (h : ∀ᶠ z in 𝓝 x, w z ≤ w x + ⟪p, z - x⟫) (z : E) :
     w x + ⟪p, z - x⟫ - M / 2 * ‖z - x‖ ^ 2 ≤ w z := by
   obtain ⟨q, hq⟩ := hw.exists_isSubgradientAt x
-  have h1 : ∀ z, w x + ⟪q - M • x, z - x⟫ - M / 2 * ‖z - x‖ ^ 2 ≤ w z := by
-    intro z
+  have h1 (z : E) : w x + ⟪q - M • x, z - x⟫ - M / 2 * ‖z - x‖ ^ 2 ≤ w z := by
     have h2 := hq z
     have h3 : ‖z‖ ^ 2 = ‖x‖ ^ 2 + 2 * ⟪x, z - x⟫ + ‖z - x‖ ^ 2 := by
       rw [← norm_add_sq_real, add_sub_cancel]
@@ -45,27 +61,9 @@ theorem le_of_semiconvex_of_eventually_le (hw : ConvexOn ℝ univ fun x ↦ w x 
     rw [h3] at h2
     rw [inner_sub_left, real_inner_smul_left]
     linarith
-  set e := q - M • x - p with he
-  have hlim : Tendsto (fun t : ℝ ↦ x + t • e) (𝓝[>] 0) (𝓝 x) :=
-    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-  have h2 : ∀ᶠ t : ℝ in 𝓝[>] 0, ‖e‖ ^ 2 ≤ t * (M / 2 * ‖e‖ ^ 2) := by
-    filter_upwards [hlim.eventually h, self_mem_nhdsWithin] with t ht ht0
-    have h3 := (h1 (x + t • e)).trans ht
-    rw [add_sub_cancel_left, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, inner_smul_right,
-      inner_smul_right] at h3
-    have h4 : ⟪q - M • x, e⟫ - ⟪p, e⟫ = ‖e‖ ^ 2 := by
-      rw [← inner_sub_left, ← he, real_inner_self_eq_norm_sq]
-    have h5 : 0 ≤ t * (t * (M / 2 * ‖e‖ ^ 2) - ‖e‖ ^ 2) := by
-      rw [← h4] at h3 ⊢
-      nlinarith
-    linarith [nonneg_of_mul_nonneg_right h5 ht0]
-  have h3 : ‖e‖ ^ 2 ≤ 0 := by
-    have hl : Tendsto (fun t : ℝ ↦ t * (M / 2 * ‖e‖ ^ 2)) (𝓝[>] 0) (𝓝 0) :=
-      tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-    exact ge_of_tendsto hl h2
-  have h4 : q - M • x = p := sub_eq_zero.1 (norm_eq_zero.1 (by nlinarith [norm_nonneg e]))
-  have h5 := h1 z
-  rwa [h4] at h5
+  rw [← eq_of_eventually_inner_sub_le (h.mono fun z hz ↦ by linarith [h1 z] :
+    ∀ᶠ z in 𝓝 x, ⟪q - M • x, z - x⟫ - M / 2 * ‖z - x‖ ^ 2 ≤ ⟪p, z - x⟫)]
+  exact h1 z
 
 /-- The slopes of the affine functions which touch a semiconvex function from above in a ball depend
 on the contact point in a Lipschitz way. -/
@@ -79,24 +77,10 @@ theorem norm_slope_sub_le_of_semiconvex (hM : 0 ≤ M)
       linarith [dist_nonneg.trans_lt (mem_ball.1 ha)]) ha)
     have hloc : ∀ᶠ z in 𝓝 a, w z ≤ w a + ⟪q, z - a⟫ := by
       filter_upwards [hn] with z hz using hq z hz
-    have hlim : Tendsto (fun t : ℝ ↦ a + t • (q - p)) (𝓝[>] 0) (𝓝 a) :=
-      tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-    have h2 : ∀ᶠ t : ℝ in 𝓝[>] 0, ‖q - p‖ ^ 2 ≤ t * (M / 2 * ‖q - p‖ ^ 2) := by
-      filter_upwards [hlim.eventually hn, self_mem_nhdsWithin] with t ht ht0
-      have h3 := (le_of_semiconvex_of_eventually_le hw hloc _).trans (hp _ ht)
-      rw [add_sub_cancel_left, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, inner_smul_right,
-        inner_smul_right] at h3
-      have h4 : ⟪q, q - p⟫ - ⟪p, q - p⟫ = ‖q - p‖ ^ 2 := by
-        rw [← inner_sub_left, real_inner_self_eq_norm_sq]
-      have h5 : 0 ≤ t * (t * (M / 2 * ‖q - p‖ ^ 2) - ‖q - p‖ ^ 2) := by
-        rw [← h4] at h3 ⊢
-        nlinarith
-      linarith [nonneg_of_mul_nonneg_right h5 ht0]
-    have hl : Tendsto (fun t : ℝ ↦ t * (M / 2 * ‖q - p‖ ^ 2)) (𝓝[>] 0) (𝓝 0) :=
-      tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-    have h3 : ‖q - p‖ ^ 2 ≤ 0 := ge_of_tendsto hl h2
-    rw [sub_self, norm_zero, mul_zero, norm_sub_rev]
-    nlinarith [norm_nonneg (q - p)]
+    have h : q = p := eq_of_eventually_inner_sub_le (x := a) (C := M / 2) (by
+      filter_upwards [hn] with z hz
+      linarith [le_of_semiconvex_of_eventually_le hw hloc z, hp z hz])
+    simp [h]
   rcases eq_or_ne p q with rfl | hpq
   · rw [sub_self, norm_zero]
     positivity
@@ -132,8 +116,7 @@ theorem norm_slope_sub_le_of_semiconvex (hM : 0 ≤ M)
   have h3 := hp b (by rw [mem_ball, dist_eq_norm]; linarith)
   have h4 : ⟪p, z - a⟫ - ⟪p, b - a⟫ = ⟪p, z - b⟫ := by
     rw [← inner_sub_right]
-    congr 1
-    abel
+    simp
   have h5 : ⟪p, z - b⟫ - ⟪q, z - b⟫ = s * ‖p - q‖ := by
     rw [← inner_sub_left, hzb, inner_smul_right, real_inner_self_eq_norm_sq, ht]
     field_simp
@@ -142,6 +125,23 @@ theorem norm_slope_sub_le_of_semiconvex (hM : 0 ≤ M)
   exact le_of_mul_le_mul_left h7 hs0
 
 variable [MeasurableSpace E] [BorelSpace E]
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- If `w ≤ c` on the sphere of radius `r` around `x₀`, then every `p` with `‖p‖ r < w x₀ - c` is
+the slope of an affine function touching `w` from above, in the ball, at an interior point. -/
+theorem exists_mem_ball_forall_le_add_inner_of_norm_mul_lt (hw : Continuous w) {x₀ p : E}
+    {r c : ℝ} (hr : 0 < r) (hle : ∀ z ∈ sphere x₀ r, w z ≤ c) (hp : ‖p‖ * r < w x₀ - c) :
+    ∃ x ∈ ball x₀ r, ∀ z ∈ closedBall x₀ r, w z ≤ w x + ⟪p, z - x⟫ := by
+  obtain ⟨x, hx, hmax⟩ := (isCompact_closedBall x₀ r).exists_isMaxOn
+    ⟨x₀, mem_closedBall_self hr.le⟩
+    (show Continuous fun z ↦ w z - ⟪p, z⟫ by fun_prop).continuousOn
+  have hmax (z) (hz : z ∈ closedBall x₀ r) : w z - ⟪p, z⟫ ≤ w x - ⟪p, x⟫ := hmax hz
+  refine ⟨x, (mem_closedBall.1 hx).lt_of_ne fun h ↦ ?_, fun z hz ↦ ?_⟩
+  · have h3 := neg_le_of_abs_le (abs_real_inner_le_norm p (x - x₀))
+    rw [← dist_eq_norm, h, inner_sub_right] at h3
+    linarith [hle x h, hmax x₀ (mem_closedBall_self hr.le)]
+  · rw [inner_sub_right]
+    linarith [hmax z hz]
 
 /-- **Jensen's lemma.** Let `w` be semiconvex, and let `w ≤ c < w x₀` on the sphere of radius `r`
 around `x₀`. Outside every null set `Z` there is a point `x` of the ball at which `w` is touched
@@ -159,27 +159,8 @@ theorem exists_mem_ball_forall_le_add_inner (μ : Measure E) [μ.IsAddHaarMeasur
     simpa using h2
   set δ' : ℝ := min δ ((w x₀ - c) / r) with hδ'
   have hδ0 : 0 < δ' := lt_min hδ (div_pos (by linarith) hr)
-  -- every small slope is attained
-  have hex : ∀ p ∈ ball (0 : E) δ', ∃ x ∈ ball x₀ r,
-      ∀ z ∈ closedBall x₀ r, w z ≤ w x + ⟪p, z - x⟫ := by
-    intro p hp
-    rw [mem_ball_zero_iff] at hp
-    obtain ⟨x, hx, hmax⟩ := (isCompact_closedBall x₀ r).exists_isMaxOn
-      ⟨x₀, mem_closedBall_self hr.le⟩
-      (show Continuous fun z ↦ w z - ⟪p, z⟫ by fun_prop).continuousOn
-    refine ⟨x, ?_, fun z hz ↦ ?_⟩
-    · rcases (mem_closedBall.1 hx).lt_or_eq with h | h
-      · exact h
-      exfalso
-      have h1 : w x₀ - ⟪p, x₀⟫ ≤ w x - ⟪p, x⟫ := hmax (mem_closedBall_self hr.le)
-      have h2 := hle x h
-      have h3 := neg_le_of_abs_le (abs_real_inner_le_norm p (x - x₀))
-      rw [← dist_eq_norm, h, inner_sub_right] at h3
-      have h4 : ‖p‖ * r < w x₀ - c := (lt_div_iff₀ hr).1 (hp.trans_le (min_le_right _ _))
-      linarith
-    · have h1 : w z - ⟪p, z⟫ ≤ w x - ⟪p, x⟫ := hmax hz
-      rw [inner_sub_right]
-      linarith
+  have hex (p : E) (hp : p ∈ ball (0 : E) δ') := exists_mem_ball_forall_le_add_inner_of_norm_mul_lt
+    hwc hr hle ((lt_div_iff₀ hr).1 ((mem_ball_zero_iff.1 hp).trans_le (min_le_right _ _)))
   set K : Set E := {x | x ∈ ball x₀ r ∧ ∃ p ∈ ball (0 : E) δ',
     ∀ z ∈ closedBall x₀ r, w z ≤ w x + ⟪p, z - x⟫} with hK
   have hKZ : K ⊆ Z := by

@@ -57,8 +57,7 @@ theorem tendsto_fourierInv_cutoff_mul [Nontrivial V] (hη : IsProfile η) {g : V
       (measurable_const.div (measurable_const.mul measurable_norm)))
   refine tendsto_integral_filter_of_dominated_convergence (fun w ↦ Bc * B * ‖h w‖) ?_ ?_ ?_ ?_
   · refine Eventually.of_forall fun ε ↦ ?_
-    refine hcont.aestronglyMeasurable.smul (AEStronglyMeasurable.mul ?_ hh.aestronglyMeasurable)
-    exact (Complex.continuous_ofReal.measurable.comp ((hmeas_cut ε).mul hgm)).aestronglyMeasurable
+    fun_prop
   · refine Eventually.of_forall fun ε ↦ Eventually.of_forall fun w ↦ ?_
     rw [Circle.smul_def, smul_eq_mul, norm_mul, Circle.norm_coe, one_mul, norm_mul,
       Complex.norm_real, Real.norm_eq_abs, abs_mul]

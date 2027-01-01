@@ -108,8 +108,7 @@ theorem norm_weightedLpIntersectionOfMemLp (w₁ w₂ : ℝ) (f : E → ℝ)
         (eLpNorm (fun x ↦ bracket x ^ w₂ * f x) 2 volume).toReal := by
   change ‖WithLp.toLp 1 (h₁.toLp _, h₂.toLp _)‖ = _
   rw [WithLp.prod_norm_eq_of_L1]
-  change ‖h₁.toLp _‖ + ‖h₂.toLp _‖ = _
-  rw [Lp.norm_toLp, Lp.norm_toLp]
+  simp
 
 /-- The canonical map of real Schwartz functions into the intersection. -/
 def weightedSchwartzToIntersection (w₁ w₂ : ℝ) :

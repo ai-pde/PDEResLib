@@ -230,47 +230,15 @@ theorem locallyIntegrable_heaviside :
 noncomputable def logDeriv : Dist ℝ :=
   dirDeriv 1 (ofLocallyIntegrable _ locallyIntegrable_indicator_log)
 
-/-- **Heaviside' = δ₀.** -/
-private lemma tendsto_atTop_zero_of_hasCompactSupport {f : ℝ → ℝ} (hf : HasCompactSupport f) :
-    Tendsto f atTop (nhds 0) := by
-  obtain ⟨R, hR⟩ := (hf : IsCompact _).isBounded.subset_closedBall 0
-  apply tendsto_atTop_of_eventually_const (i₀ := R + 1)
-  intro n hn; exact image_eq_zero_of_notMem_tsupport (fun h ↦ by
-    have := hR h; rw [Metric.mem_closedBall, Real.dist_eq, sub_zero] at this
-    linarith [abs_le.mp this])
-
 /-- The derivative of the Heaviside function is the Dirac mass at `0`. -/
 theorem dirDeriv_heaviside :
     dirDeriv 1 (ofLocallyIntegrable _ locallyIntegrable_heaviside) = (dirac : Dist ℝ) := by
   ext φ
-  simp only [dirDeriv_apply, ofLocallyIntegrable_apply, dirac_apply]
-  -- Goal: -(∫ x, (if 0 < x then 1 else 0) * fderiv ℝ φ x 1) = φ 0
-  -- Convert to integral on Ioi 0 of deriv φ
-  suffices h : -(∫ x in Ioi (0 : ℝ), deriv (φ : ℝ → ℝ) x) = (φ : ℝ → ℝ) 0 by
-    convert h using 1
-    congr 1
-    rw [← integral_indicator measurableSet_Ioi]
-    congr 1; ext x
-    simp only [Set.indicator_apply, mem_Ioi]
-    split_ifs with h <;> simp [show ∀ y, (↑((dirDerivTest 1) φ) : ℝ → ℝ) y = deriv (φ : ℝ → ℝ) y
-      from fun y ↦ fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
-  -- Goal: -(∫ x in Ioi 0, deriv φ x) = φ 0
-  have hφd := φ.property.2.differentiable (by decide)
-  have hds : HasCompactSupport (deriv (φ : ℝ → ℝ)) := by
-    rw [show deriv (φ : ℝ → ℝ) = fun x ↦ fderiv ℝ (φ : ℝ → ℝ) x 1 from
-      funext fun x ↦ (fderiv_apply_one_eq_deriv (𝕜 := ℝ)).symm]
-    exact φ.property.1.fderiv_apply ℝ 1
-  have hdc : Continuous (deriv (φ : ℝ → ℝ)) := by
-    have hfr : ContDiff ℝ ∞ (fderiv ℝ (φ : ℝ → ℝ)) := φ.property.2.fderiv_right le_rfl
-    rw [show deriv (φ : ℝ → ℝ) = fun x ↦ fderiv ℝ (φ : ℝ → ℝ) x 1 from
-      funext fun x ↦ (fderiv_apply_one_eq_deriv (𝕜 := ℝ)).symm]
-    exact (hfr.clm_apply contDiff_const).continuous
-  have hftc : ∫ x in Ioi (0 : ℝ), deriv (φ : ℝ → ℝ) x = 0 - φ 0 :=
-    integral_Ioi_of_hasDerivAt_of_tendsto φ.property.2.continuous.continuousWithinAt
-      (fun x _ ↦ (hφd x).hasDerivAt)
-      (hdc.integrable_of_hasCompactSupport hds).integrableOn
-      (tendsto_atTop_zero_of_hasCompactSupport φ.property.1)
-  linarith
+  have hd : ∀ y, dirDerivTest 1 φ y = deriv (φ : ℝ → ℝ) y := fun y ↦ fderiv_apply_one_eq_deriv
+  have h := φ.2.1.integral_Ioi_deriv_eq (φ.2.2.of_le (by simp)) 0
+  rw [← integral_indicator measurableSet_Ioi] at h
+  simp only [dirDeriv_apply, ofLocallyIntegrable_apply, dirac_apply, hd, ite_mul, one_mul, zero_mul]
+  exact neg_eq_iff_eq_neg.2 h
 
 /-- **Scaling of `g = 1_{(0,∞)} log`**: `g ∘ S_r = g + (log r) H` as distributions, i.e.
 `⟨g ∘ S_r, φ⟩ = ⟨g, φ⟩ + log r ⟨H, φ⟩`. -/
@@ -341,157 +309,66 @@ theorem pullbackScale_logDeriv (r : ℝ) (hr : 0 < r) :
     logDeriv φ + Real.log r * (φ : ℝ → ℝ) 0 := hmφ
   field_simp; linarith
 
+/-- For a test function `φ` vanishing near `0`, `x ↦ 1_{(0,∞)}(x) φ(x)/x` is continuous. -/
+private theorem continuous_indicator_inv_mul {φ : TestFn ℝ}
+    (hφ : (0 : ℝ) ∉ tsupport (φ : ℝ → ℝ)) :
+    Continuous fun x ↦ (if 0 < x then x⁻¹ else 0) * φ x := by
+  refine continuous_of_tsupport fun x hx ↦ ?_
+  have hx0 : x ≠ 0 := fun h ↦ hφ (h ▸ tsupport_mul_subset_right hx)
+  refine ContinuousAt.mul ?_ φ.2.2.continuous.continuousAt
+  rcases hx0.lt_or_gt with h | h
+  · exact (continuousAt_const (y := (0 : ℝ))).congr
+      ((eventually_lt_nhds h).mono fun y hy ↦ (ite_eq_right hy.not_gt).symm)
+  · exact (continuousAt_inv₀ hx0).congr
+      ((eventually_gt_nhds h).mono fun y hy ↦ (ite_eq_left hy).symm)
+
 /-- Away from the origin `T` is the function `1_{(0,∞)}(x)/x`:
 `⟨T, φ⟩ = ∫_0^∞ φ(x)/x dx` for test functions vanishing near `0`. -/
 theorem logDeriv_apply_of_tsupport {φ : TestFn ℝ} (hφ : (0 : ℝ) ∉ tsupport (φ : ℝ → ℝ)) :
     logDeriv φ = ∫ x, (if 0 < x then x⁻¹ else 0) * φ x := by
-  -- Extract ε from the support gap
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp (isClosed_tsupport _).isOpen_compl 0 hφ
-  have hvanish : ∀ x, |x| < ε → (φ : ℝ → ℝ) x = 0 := fun x hx ↦
-    image_eq_zero_of_notMem_tsupport (hball (Metric.mem_ball.mpr (by rwa [dist_zero_right])))
-  have hφε : (φ : ℝ → ℝ) ε = 0 :=
-    (isClosed_eq φ.property.2.continuous continuous_const).closure_subset
-      (closure_mono (fun x (hx : x ∈ Ioo 0 ε) ↦
-        hvanish x (abs_lt.mpr ⟨by linarith [hx.1], hx.2⟩))
-        (by rw [closure_Ioo hε.ne]; exact right_mem_Icc.mpr hε.le))
-  have hvanish' : ∀ x, |x| < ε → deriv (φ : ℝ → ℝ) x = 0 := by
-    intro x hx
-    exact (notMem_tsupport_iff_eventuallyEq.mp
-      (hball (Metric.mem_ball.mpr (by rwa [dist_zero_right])))).deriv_eq.trans (deriv_const x 0)
-  have hφ_le : ∀ x, 0 < x → x ≤ ε → (φ : ℝ → ℝ) x = 0 := by
-    intro x hx hle; rcases eq_or_lt_of_le hle with rfl | hlt
-    · exact hφε
-    · exact hvanish x (abs_lt.mpr ⟨by linarith, hlt⟩)
-  -- FTC on Ioi ε for g(x) = log(x) * φ(x)
-  set gfun : ℝ → ℝ := fun x ↦ Real.log x * (φ : ℝ → ℝ) x
-  have hφd := φ.property.2.differentiable (by decide : (∞ : ℕ∞ω) ≠ 0)
-  have hgd : ∀ x ∈ Ioi ε, HasDerivAt gfun
-      (x⁻¹ * (φ : ℝ → ℝ) x + Real.log x * deriv (φ : ℝ → ℝ) x) x :=
-    fun x hx ↦ (Real.hasDerivAt_log (ne_of_gt (lt_trans hε hx))).mul (hφd x).hasDerivAt
-  have hcwi : ContinuousWithinAt gfun (Ici ε) ε :=
-    ((Real.continuousAt_log hε.ne').mul φ.property.2.continuous.continuousAt).continuousWithinAt
-  -- Integrability of each summand on Ioi ε
-  have hgint1 : IntegrableOn (fun x ↦ x⁻¹ * (φ : ℝ → ℝ) x) (Ioi ε) := by
-    refine Integrable.mono
-      ((φ.property.2.continuous.integrable_of_hasCompactSupport φ.property.1).const_mul
-      ε⁻¹).integrableOn
-      ((measurable_inv.mul φ.property.2.continuous.measurable).aestronglyMeasurable.restrict)
-      (Eventually.mono (ae_restrict_mem measurableSet_Ioi) fun x (hx : x ∈ Ioi ε) ↦ ?_)
-    simp only [norm_mul, Real.norm_eq_abs]
-    exact mul_le_mul_of_nonneg_right
-      (by rw [abs_of_pos (inv_pos.mpr (lt_trans hε hx)), abs_of_pos (inv_pos.mpr hε)]
-          exact inv_anti₀ hε hx.le)
-      (abs_nonneg _)
-  have hgint2 : IntegrableOn (fun x ↦ Real.log x * deriv (φ : ℝ → ℝ) x) (Ioi ε) := by
-    have hψ := dirDeriv_mem (V := ℝ) 1 φ.property
-    rw [show (fun x ↦ fderiv ℝ (φ : ℝ → ℝ) x 1) =
-      fun x ↦ deriv (φ : ℝ → ℝ) x from funext fun x ↦ fderiv_apply_one_eq_deriv (𝕜 := ℝ)] at hψ
-    have hint : Integrable (fun x ↦ (if (0 : ℝ) < x then Real.log x else 0) *
-        deriv (φ : ℝ → ℝ) x) volume := by
-      simpa [smul_eq_mul] using
-        locallyIntegrable_indicator_log.integrable_smul_right_of_hasCompactSupport
-        hψ.2.continuous hψ.1
-    exact hint.integrableOn.congr (Eventually.mono (ae_restrict_mem measurableSet_Ioi)
-      fun x (hx : x ∈ Ioi ε) ↦ by simp [ite_eq_left (lt_trans hε (mem_Ioi.mp hx))])
-  have hgint := hgint1.add hgint2
-  have htend : Tendsto gfun atTop (nhds 0) := by
-    obtain ⟨R, hR⟩ := (φ.property.1 : IsCompact _).isBounded.subset_closedBall 0
-    apply tendsto_atTop_of_eventually_const (i₀ := R + 1)
-    intro n hn; change Real.log n * (φ : ℝ → ℝ) n = 0
-    simp [image_eq_zero_of_notMem_tsupport (fun h ↦ by
-      have := hR h; rw [Metric.mem_closedBall, Real.dist_eq, sub_zero] at this
-      linarith [abs_le.mp this])]
-  have hftc := integral_Ioi_of_hasDerivAt_of_tendsto hcwi hgd hgint htend
-  simp only [show gfun ε = 0 from by simp [gfun, hφε], sub_zero] at hftc
-  -- Convert full-line indicator integrals to Ioi ε integrals
-  -- (1) ∫ indicator_inv * φ = ∫_{Ioi ε} x⁻¹ * φ (pointwise equal)
-  have hconv2 : ∫ x, (if (0:ℝ) < x then x⁻¹ else 0) * (φ : ℝ → ℝ) x =
-      ∫ x in Ioi ε, x⁻¹ * (φ : ℝ → ℝ) x := by
-    rw [show (fun x ↦ (if (0:ℝ) < x then x⁻¹ else 0) * (φ : ℝ → ℝ) x) =
-        (Ioi ε).indicator (fun x ↦ x⁻¹ * (φ : ℝ → ℝ) x) from funext fun x ↦ by
-      simp only [indicator_apply, mem_Ioi]
-      by_cases hxε : ε < x
-      · simp [hxε, lt_trans hε hxε]
-      · push Not at hxε
-        simp only [show ¬(ε < x) from not_lt.mpr hxε, ite_false]
-        by_cases hx : (0 : ℝ) < x
-        · simp [hx, hφ_le x hx hxε]
-        · simp [show ¬((0 : ℝ) < x) from hx],
-      integral_indicator measurableSet_Ioi]
-  -- (2) logDeriv φ = -∫_{Ioi ε} log * φ' (ae equality, failure set ⊆ {ε})
-  have hconv1 : logDeriv φ = -(∫ x in Ioi ε, Real.log x * deriv (φ : ℝ → ℝ) x) := by
-    simp only [logDeriv, dirDeriv_apply, ofLocallyIntegrable_apply]; congr 1
-    simp_rw [show ∀ y, (↑((dirDerivTest 1) φ) : ℝ → ℝ) y = deriv (φ : ℝ → ℝ) y
-      from fun y ↦ fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
-    rw [← integral_indicator measurableSet_Ioi]
-    refine integral_congr_ae (ae_iff.mpr (measure_mono_null (fun x hx ↦ ?_)
-      (measure_singleton ε)))
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff] at hx ⊢
-    by_contra hne; exact hx (by
-      simp only [indicator_apply, mem_Ioi]
-      by_cases hxε : ε < x
-      · simp [hxε, lt_trans hε hxε]
-      · push Not at hxε
-        have hlt : x < ε := lt_of_le_of_ne hxε hne
-        simp only [show ¬(ε < x) from not_lt.mpr hxε, ite_false]
-        by_cases hx0 : (0 : ℝ) < x
-        · simp [hx0, hvanish' x (abs_lt.mpr ⟨by linarith, hlt⟩)]
-        · simp [show ¬(0 < x) from hx0])
-  -- Combine: FTC gives ∫_{Ioi ε} x⁻¹*φ + ∫_{Ioi ε} log*φ' = 0
-  have hsum : (∫ x in Ioi ε, x⁻¹ * (φ : ℝ → ℝ) x) +
-      (∫ x in Ioi ε, Real.log x * deriv (φ : ℝ → ℝ) x) = 0 :=
-    (integral_add hgint1 hgint2).symm.trans hftc
-  rw [hconv1, hconv2]; linarith [hsum]
+  have hint (ψ : TestFn ℝ) : Integrable fun x ↦ (if 0 < x then Real.log x else 0) * ψ x := by
+    simpa using locallyIntegrable_indicator_log.integrable_smul_right_of_hasCompactSupport
+      ψ.2.2.continuous ψ.2.1
+  have hinv := (continuous_indicator_inv_mul hφ).integrable_of_hasCompactSupport (μ := volume)
+    φ.2.1.mul_left
+  -- `1_{(0,∞)} log · φ` is differentiable everywhere, so its derivative has integral zero
+  have hderiv (x : ℝ) : HasDerivAt (fun x ↦ (if 0 < x then Real.log x else 0) * φ x)
+      ((if 0 < x then x⁻¹ else 0) * φ x +
+        (if 0 < x then Real.log x else 0) * dirDerivTest 1 φ x) x := by
+    have hd : HasDerivAt φ (dirDerivTest 1 φ x) x :=
+      (φ.2.2.differentiable (by simp) x).hasFDerivAt.hasDerivAt
+    rcases lt_trichotomy x 0 with h | rfl | h
+    · refine HasDerivAt.mul ?_ hd
+      rw [ite_eq_right h.not_gt]
+      exact (hasDerivAt_const x 0).congr_of_eventuallyEq
+        ((eventually_lt_nhds h).mono fun y hy ↦ ite_eq_right hy.not_gt)
+    · simpa using (hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq
+        ((notMem_tsupport_iff_eventuallyEq.1 hφ).mono fun y hy ↦ by simp [hy])
+    · refine HasDerivAt.mul ?_ hd
+      rw [ite_eq_left h]
+      exact (Real.hasDerivAt_log h.ne').congr_of_eventuallyEq
+        ((eventually_gt_nhds h).mono fun y hy ↦ ite_eq_left hy)
+  have h := integral_eq_zero_of_hasDerivAt_of_integrable hderiv (hinv.add (hint _)) (hint φ)
+  rw [integral_add hinv (hint _)] at h
+  exact (eq_neg_of_add_eq_zero_left h).symm
 
 /-- There is a test function supported in `(0, ∞)` with `⟨T, φ⟩ ≠ 0`, so `T` is not a multiple
 of `δ₀`. -/
 theorem exists_testFn_logDeriv_ne_zero :
     ∃ φ : TestFn ℝ, (0 : ℝ) ∉ tsupport (φ : ℝ → ℝ) ∧ logDeriv φ ≠ 0 := by
-  -- Smooth bump centered at 3/2 with support (1, 2)
-  let f : ContDiffBump (3/2 : ℝ) := ⟨1/4, 1/2, by positivity, by norm_num⟩
-  refine ⟨⟨(f : ℝ → ℝ), f.hasCompactSupport, f.contDiff⟩, ?_, ?_⟩
-  · -- 0 ∉ tsupport f = closedBall(3/2, 1/2) = [1, 2]
-    change (0 : ℝ) ∉ tsupport (f : ℝ → ℝ)
-    rw [f.tsupport_eq]; simp only [Metric.mem_closedBall, Real.dist_eq]; norm_num
-  · -- logDeriv φ = ∫ (if 0<x then x⁻¹ else 0) * f > 0
-    have hts : (0 : ℝ) ∉ tsupport (f : ℝ → ℝ) := by
-      rw [f.tsupport_eq]; simp only [Metric.mem_closedBall, Real.dist_eq]; norm_num
-    change logDeriv ⟨(f : ℝ → ℝ), f.hasCompactSupport, f.contDiff⟩ ≠ 0
-    rw [logDeriv_apply_of_tsupport hts]
-    -- Nonneg: if 0<x then x⁻¹ ≥ 0 and f ≥ 0; otherwise 0
-    have hnn : ∀ x, 0 ≤ (if (0:ℝ) < x then x⁻¹ else 0) * (f : ℝ → ℝ) x := fun x ↦ by
-      split_ifs with hx
-      · exact mul_nonneg (inv_nonneg.mpr hx.le) f.nonneg
-      · simp
-    -- Integrable: dominated by f (since x⁻¹ ≤ 1 on support (1,2))
-    have hig : Integrable (fun x ↦ (if (0:ℝ) < x then x⁻¹ else 0) * (f : ℝ → ℝ) x) := by
-      refine (f.continuous.integrable_of_hasCompactSupport f.hasCompactSupport).mono
-        ((measurable_inv.ite measurableSet_Ioi measurable_const).mul
-          f.continuous.measurable).aestronglyMeasurable ?_
-      filter_upwards with x
-      change ‖(if (0:ℝ) < x then x⁻¹ else 0) * (f : ℝ → ℝ) x‖ ≤ ‖(f : ℝ → ℝ) x‖
-      rw [Real.norm_eq_abs, Real.norm_eq_abs]
-      split_ifs with hx
-      · rw [abs_mul, abs_of_nonneg (inv_nonneg.mpr hx.le)]
-        by_cases hxs : x ∈ Function.support (f : ℝ → ℝ)
-        · rw [f.support_eq, Metric.mem_ball, Real.dist_eq] at hxs
-          exact mul_le_of_le_one_left (abs_nonneg _)
-            (inv_le_one_of_one_le₀ (by linarith [(abs_lt.mp hxs).1]))
-        · rw [Function.notMem_support.mp hxs, abs_zero, mul_zero]
-      · simp [abs_nonneg]
-    -- Support of integrand ⊇ support of f, so has positive measure
-    have hsup : Function.support (f : ℝ → ℝ) ⊆
-        Function.support (fun x ↦ (if (0:ℝ) < x then x⁻¹ else 0) * (f : ℝ → ℝ) x) := by
-      intro x hx
-      rw [f.support_eq, Metric.mem_ball, Real.dist_eq] at hx
-      rw [Function.mem_support]
-      have hxpos : (0 : ℝ) < x := by linarith [(abs_lt.mp hx).1]
-      simp only [hxpos, ite_true]
-      exact mul_ne_zero (inv_ne_zero hxpos.ne')
-        (Function.mem_support.mp (f.support_eq ▸ Metric.mem_ball.mpr hx))
-    exact ne_of_gt ((integral_pos_iff_support_of_nonneg hnn hig).mpr
-      ((f.support_eq ▸ Metric.measure_ball_pos volume (3/2) (show (0:ℝ) < 1/2 by norm_num)).trans_le
-        (measure_mono hsup)))
+  let f : ContDiffBump (3 / 2 : ℝ) := ⟨1 / 4, 1 / 2, by positivity, by norm_num⟩
+  let φ : TestFn ℝ := ⟨f, f.hasCompactSupport, f.contDiff⟩
+  have hφ : (0 : ℝ) ∉ tsupport (φ : ℝ → ℝ) := by
+    change (0 : ℝ) ∉ tsupport f
+    rw [f.tsupport_eq, Metric.mem_closedBall, Real.dist_eq]
+    norm_num
+  refine ⟨φ, hφ, ?_⟩
+  rw [logDeriv_apply_of_tsupport hφ]
+  refine (Continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero (x := 3 / 2)
+    (continuous_indicator_inv_mul hφ) φ.2.1.mul_left (fun x ↦ ?_) ?_).ne'
+  · exact mul_nonneg (by split_ifs <;> positivity) f.nonneg
+  · have : f (3 / 2) = 1 := f.one_of_mem_closedBall (Metric.mem_closedBall_self f.rIn_pos.le)
+    simp [φ, this]
 
 /-- **`T` is not homogeneous** (of any degree). -/
 theorem not_isHomogeneous_logDeriv : ¬ ∃ lam : ℝ, IsHomogeneous lam logDeriv := by

@@ -182,12 +182,10 @@ theorem eLpNorm_fderiv_testFunction_le (φ : 𝓓(Ω, E)) :
     have hi : Integrable (fun x ↦ ‖g x‖ ^ 2) μ := integrable_norm_sq_of_hasCompactSupport hg hgs
     rw [eLpNorm_two_sq hg.aestronglyMeasurable,
       ofReal_integral_eq_lintegral_ofReal hi (.of_forall fun x ↦ sq_nonneg _)]
-    refine lintegral_congr fun x ↦ ?_
-    rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
+    simp
   refine (ENNReal.pow_le_pow_left_iff two_ne_zero).1 ?_
   rw [mul_pow, e hc hs, e hc' hs', ← ENNReal.coe_pow, NNReal.sq_sqrt]
   refine (ENNReal.ofReal_le_ofReal (integral_norm_sq_fderiv_le hφ φ.hasCompactSupport)).trans ?_
-  rw [ENNReal.ofReal_mul (by norm_num)]
   simp
 
 /-- **Korn's first inequality**: for `u ∈ W₀^{1,2}(Ω; E)` with weak differential `Du`,

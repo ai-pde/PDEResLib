@@ -71,8 +71,7 @@ theorem integral_norm_le_sqrt_measure_mul_norm (h : Lp ℂ 2 (volume : Measure V
   -- the second factor is `‖h‖`
   have hG : ∫ x, ‖h x‖ ^ (2 : ℝ) = ‖h‖ ^ 2 := by
     rw [FourierMultiplierL2.norm_sq_eq_integral]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
-    simp only [Real.rpow_two]
+    simp
   rw [hL, hF, hG] at hH
   rw [Real.sqrt_eq_rpow]
   calc ∫ x, ‖h x‖ ≤ (volume A).toReal ^ (1 / (2 : ℝ)) * (‖h‖ ^ 2) ^ (1 / (2 : ℝ)) := hH

@@ -107,9 +107,7 @@ theorem contDiff_lineInt {w : ℝ → ℝ} (hw : LocallyIntegrable w) {v : Ed} (
       have h4 := norm_sub_norm_le (t • v) (-p)
       rw [norm_neg, sub_neg_eq_add, add_comm] at h4
       linarith
-    · have : ContDiff ℝ ∞ (fun q : Ed × ℝ ↦ χ (q.1 + q.2 • v)) :=
-        hχ.comp (contDiff_fst.add (contDiff_snd.smul contDiff_const))
-      exact this.contDiffOn
+    · fun_prop
   have h2 : ContDiffOn ℝ ∞ (lineInt w v χ) (Metric.ball p₀ 1) := by
     have hemb : ContDiff ℝ ∞ (fun p : Ed ↦ (p, (0 : ℝ))) := contDiff_id.prodMk contDiff_const
     have := hcont.comp hemb.contDiffOn (fun p hp ↦ ⟨hp, mem_univ _⟩)
@@ -152,8 +150,7 @@ theorem linePrim_eq_lineInt (v : Ed) (χ : Ed → ℝ) (x : Ed) :
     congr 1; funext s; simp [sub_eq_add_neg, neg_smul]
   have h3 := integral_comp_neg_Iic (0 : ℝ) (fun t ↦ χ (x - t • v))
   rw [neg_zero] at h3
-  rw [h2]
-  exact h3
+  linarith
 
 /-- Assume `‖v‖ = 1`, `χ` is smooth, and `χ` has compact support. Then `lineAvg v χ` is smooth. -/
 theorem contDiff_lineAvg {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} (hχ : ContDiff ℝ ∞ χ)
@@ -402,7 +399,6 @@ theorem lineAvg_sub_avgOp {v : Ed} (hv : ‖v‖ = 1) {η₁ : ℝ → ℝ} (hη
 /-- **`∂_v linePrim v χ = χ`.** -/
 theorem hasLineDerivAt_linePrim {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} (hχc : Continuous χ)
     (hc : HasCompactSupport χ) (x : Ed) : HasLineDerivAt ℝ (linePrim v χ) (χ x) x v := by
-  obtain ⟨R, _, hsupp⟩ := exists_radius_eq_zero_of_norm_gt hc
   unfold HasLineDerivAt
   set h : ℝ → ℝ := fun u ↦ χ (x + u • v) with hh
   have hcont : Continuous h :=
@@ -418,31 +414,13 @@ theorem hasLineDerivAt_linePrim {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} (h
     congr 1
     funext s
     simp only [indicator_apply, mem_Iic, add_le_iff_nonpos_right]
-  set a : ℝ := -(R + ‖x‖ + 1) with ha
-  have ha0 : a < 0 := by have := norm_nonneg x; linarith
-  have hzero : ∀ u, u ≤ a → h u = 0 := by
-    intro u hu
-    apply hsupp
-    have := norm_add_smul_ge hv x u
-    have habs : |u| = -u := abs_of_nonpos (by linarith [norm_nonneg x])
-    linarith
-  have h2 : ∀ t, a < t → (∫ u in Iic t, h u) = ∫ u in a..t, h u := by
-    intro t hat
-    rw [intervalIntegral.integral_of_le hat.le]
-    apply setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Iic Ioc_subset_Iic_self
-    intro u hu
-    simp only [Set.mem_sdiff, mem_Iic, mem_Ioc, not_and, not_le] at hu
-    apply hzero
-    by_contra hlt
-    push Not at hlt
-    exact absurd (hu.2 hlt) (not_lt.mpr hu.1)
-  have h3 : HasDerivAt (fun u ↦ ∫ s in a..u, h s) (h 0) 0 :=
-    (hcont.integral_hasStrictDerivAt a 0).hasDerivAt
-  have h4 : h 0 = χ x := by simp [hh]
-  rw [h4] at h3
-  refine h3.congr_of_eventuallyEq ?_
-  filter_upwards [Ioi_mem_nhds ha0] with t ht
-  rw [h1 t, h2 t ht]
+  have hint : Integrable h := integrable_line hv hχc hc x
+  have h2 (t : ℝ) : linePrim v χ (x + t • v) = (∫ u in Iic 0, h u) + ∫ u in (0 : ℝ)..t, h u := by
+    rw [h1, ← intervalIntegral.integral_Iic_sub_Iic hint.integrableOn hint.integrableOn,
+      add_sub_cancel]
+  simp only [h2]
+  simpa [hh] using
+    (hcont.integral_hasStrictDerivAt 0 0).hasDerivAt.const_add (∫ u in Iic 0, h u)
 
 /-! ## Bundling and the invariance `F χ = F (avgOp χ)` -/
 
@@ -599,8 +577,7 @@ theorem prodBump_eq_list (η₁ : ℝ → ℝ) (x : Ed) :
 theorem contDiff_prodBump {η₁ : ℝ → ℝ} (hη : ContDiff ℝ ∞ η₁) :
     ContDiff ℝ ∞ (prodBump d η₁) := by
   unfold prodBump
-  exact contDiff_prod (t := Finset.univ) (f := fun i (x : Ed) ↦ η₁ (x i))
-    (fun i _ ↦ hη.comp (contDiff_euclidean.mp contDiff_id i))
+  fun_prop
 
 /-- If `η₁` has compact support, then `prodBump d η₁` has compact support. -/
 theorem hasCompactSupport_prodBump {η₁ : ℝ → ℝ} (hηs : HasCompactSupport η₁) :

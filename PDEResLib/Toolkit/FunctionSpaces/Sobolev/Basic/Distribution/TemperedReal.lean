@@ -255,13 +255,8 @@ theorem _root_.TemperedDistribution.isReal_iff_of_fourier_apply_eq_integral {g :
     rw [← hu, ← fourierInv_apply, fourierInv_fourier_eq]
   set G : E → ℂ := fun ξ ↦ conj (g (-ξ))
   have hgn : LocallyIntegrable (fun ξ ↦ g (-ξ)) volume := by
-    rw [locallyIntegrable_iff] at hg ⊢
-    intro K hK
-    have h := ((Measure.measurePreserving_neg (volume : Measure E)).integrableOn_comp_preimage
-      (Homeomorph.neg E).measurableEmbedding).2 (hg _ hK.neg)
-    open scoped Pointwise in
-    have hs : (fun x : E ↦ -x) ⁻¹' (-K) = K := by ext x; simp
-    rwa [hs] at h
+    rw [← Measure.map_neg_eq_self (volume : Measure E)] at hg
+    exact (locallyIntegrable_map_homeomorph (Homeomorph.neg E)).1 hg
   have hG : LocallyIntegrable G volume :=
     fun x ↦ (Complex.conjCLE : ℂ →L[ℝ] ℂ).integrableAtFilter_comp (hgn x)
   have e1 : ∀ φ : 𝓢(E, ℂ), u (SchwartzMap.conjCLM φ) =

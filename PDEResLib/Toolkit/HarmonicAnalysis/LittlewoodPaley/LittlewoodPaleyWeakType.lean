@@ -141,18 +141,10 @@ theorem lintegral_compl_enlargedCube_le (hn : 0 < n) (ψ : 𝓢(EuclideanSpace �
   obtain ⟨C, hC, hH⟩ := exists_hormander_bound ψ
   refine ⟨C, hC, fun f hf l Q ↦ ?_⟩
   have hb : Integrable (badPart f l Q) := integrable_badPart hf Q
-  have hr : (0 : ℝ) < n * 2 ^ Q.j := by
-    have : (0 : ℝ) < n := by exact_mod_cast hn
-    positivity
+  have hr : (0 : ℝ) < n * 2 ^ Q.j := by positivity
   set K : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ≥0∞ := fun x y ↦
     ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - Q.corner)‖ₑ with hK
-  have hKmeas : Measurable (Function.uncurry K) := by
-    refine Measurable.tsum fun k ↦ ?_
-    have hc : Continuous fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) ↦
-        dilatedKernel ψ k (p.1 - p.2) - dilatedKernel ψ k (p.1 - Q.corner) :=
-      ((dilatedKernel ψ k).continuous.comp (continuous_fst.sub continuous_snd)).sub
-        ((dilatedKernel ψ k).continuous.comp (continuous_fst.sub continuous_const))
-    exact hc.measurable.eNorm
+  have hKmeas : Measurable (Function.uncurry K) := by fun_prop
   have hprod : AEMeasurable (Function.uncurry fun x y ↦ K x y * ‖badPart f l Q y‖ₑ)
       ((volume.restrict (enlargedCube Q)ᶜ).prod (volume.restrict Q.set)) :=
     hKmeas.aemeasurable.mul hb.aestronglyMeasurable.eNorm.restrict.comp_snd

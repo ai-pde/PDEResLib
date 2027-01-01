@@ -166,10 +166,7 @@ theorem norm_sq_eq_sum_sq_apply_single (ℓ : EuclideanSpace ℝ (Fin n) →L[�
 theorem norm_le_sqrt_mul_of_forall_abs_apply_single_le (ℓ : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
     {M : ℝ} (h : ∀ i, |ℓ (EuclideanSpace.single i 1)| ≤ M) : ‖ℓ‖ ≤ √(n : ℝ) * M := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have h0 := norm_sq_eq_sum_sq_apply_single ℓ
-    simp only [univ_eq_empty, sum_empty, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-      pow_eq_zero_iff, norm_eq_zero] at h0
-    simp [h0]
+  · simp
   have hM : 0 ≤ M := (abs_nonneg _).trans (h ⟨0, hn⟩)
   rw [← Real.sqrt_sq (norm_nonneg ℓ), norm_sq_eq_sum_sq_apply_single, ← Real.sqrt_sq hM,
     ← Real.sqrt_mul (Nat.cast_nonneg n)]

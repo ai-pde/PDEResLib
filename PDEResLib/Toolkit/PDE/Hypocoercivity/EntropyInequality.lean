@@ -67,9 +67,7 @@ theorem MemW.entropy_sub_eq (hab : a < b) (hW : G.MemW a b p q u w) (K : V →L[
     (fun _ _ ↦ rfl) hs ht
   simp only [Finset.univ_unique, Finset.sum_singleton, ContinuousLinearMap.coe_id', id_eq] at h
   rw [h]
-  congr 1
-  ext τ
-  ring
+  simp
 
 /-- **The hypocoercive entropy inequality with a source.** Let `u' = w` weakly with
 `w = 𝒜 u + S` a.e. on `(a, b)`, `(K, K♯)` a compatible pair and `D : V → ℝ` a dissipation with

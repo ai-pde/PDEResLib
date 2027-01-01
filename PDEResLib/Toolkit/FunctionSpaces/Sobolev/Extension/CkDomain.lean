@@ -72,8 +72,7 @@ theorem contDiff_shearAlong {k : WithTop ℕ∞} (hg : ContDiff ℝ k g) (c : �
   have : (shearAlong ℓ hv g c : E → E) = fun x ↦ x - (g (kerProjAlong ℓ hv x) - c) • v :=
     funext fun x ↦ shearAlong_apply ℓ hv g c x
   rw [this]
-  exact contDiff_id.sub (((hg.comp (kerProjAlong ℓ hv).contDiff).sub contDiff_const).smul
-    contDiff_const)
+  fun_prop
 
 /-- The inverse shear is of class `C^k` for `g` of class `C^k`. -/
 theorem contDiff_shearAlong_symm {k : WithTop ℕ∞} (hg : ContDiff ℝ k g) (c : ℝ) :
@@ -81,8 +80,7 @@ theorem contDiff_shearAlong_symm {k : WithTop ℕ∞} (hg : ContDiff ℝ k g) (c
   have : ((shearAlong ℓ hv g c).symm : E → E) = fun x ↦ x + (g (kerProjAlong ℓ hv x) - c) • v :=
     funext fun x ↦ shearAlong_symm_apply ℓ hv g c x
   rw [this]
-  exact contDiff_id.add (((hg.comp (kerProjAlong ℓ hv).contDiff).sub contDiff_const).smul
-    contDiff_const)
+  fun_prop
 
 omit hv in
 /-- In finite dimension, flat cylinders are bounded. -/
@@ -403,6 +401,41 @@ variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (μ : Meas
   [μ.IsAddHaarMeasure] (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {Ω : Opens E}
 
+variable {μ F} in
+omit [μ.IsAddHaarMeasure] in
+/-- **Cutting off an extension operator.** Let `Ω` be bounded, `V ⊇ closure Ω` open, and let `B`
+be a linear operator on functions with `B f = f` on `Ω` which respects equality a.e. on `Ω` and is
+bounded `Lᵖ(Ω) → Lᵖ(E)` with a constant `C` independent of `p ≥ 1`. Then `T f = χ • B f`, `χ` a
+cutoff function, has the same properties, `T f = 0` off a compact `K ⊆ V`, and `T f` is in
+`W^{n,p}(E)` whenever `B f` is. -/
+theorem exists_extension_eq_zero_of_notMem_compact (hb : IsBounded (Ω : Set E)) {V : Set E}
+    (hV : IsOpen V) (hΩV : closure (Ω : Set E) ⊆ V) (B : (E → F) →ₗ[ℝ] (E → F))
+    (hBΩ : ∀ f, ∀ x ∈ Ω, B f x = f x) (hBae : ∀ f g, f =ᵐ[μ.restrict Ω] g → B f =ᵐ[μ] B g)
+    {C : ℝ≥0} (hBb : ∀ p, 1 ≤ p → ∀ f, AEStronglyMeasurable f (μ.restrict Ω) →
+      AEStronglyMeasurable (B f) μ ∧ eLpNorm (B f) p μ ≤ C * eLpNorm f p (μ.restrict Ω)) :
+    ∃ (T : (E → F) →ₗ[ℝ] (E → F)) (K : Set E), IsCompact K ∧ K ⊆ V ∧
+      (∀ f, ∀ x ∈ Ω, T f x = f x) ∧ (∀ f, ∀ x ∉ K, T f x = 0) ∧
+      (∀ f g, f =ᵐ[μ.restrict Ω] g → T f =ᵐ[μ] T g) ∧
+      (∃ C : ℝ≥0, ∀ p, 1 ≤ p → ∀ f, AEStronglyMeasurable f (μ.restrict Ω) →
+        AEStronglyMeasurable (T f) μ ∧ eLpNorm (T f) p μ ≤ C * eLpNorm f p (μ.restrict Ω)) ∧
+      ∀ (p : ℝ≥0∞) (n : ℕ) f, MemWkp μ ⊤ p n (B f) → MemWkp μ ⊤ p n (T f) := by
+  obtain ⟨χ, hχ, hχc, hχV, hχ1, hχI⟩ :=
+    exists_contDiff_eqOn_one_tsupport_subset_mem_Icc hb.isCompact_closure hV hΩV
+  refine ⟨⟨⟨fun f x ↦ χ x • B f x, fun f g ↦ by ext; simp⟩,
+    fun a f ↦ by ext; simp [smul_comm a]⟩, tsupport χ, hχc, hχV, fun f x hx ↦ ?_, fun f x hx ↦ ?_,
+    fun f g hfg ↦ ?_, ⟨C, fun p hp f hf ↦ ?_⟩, fun p n f hf ↦
+      hf.contDiff_smul_of_hasCompactSupport (hχ.of_le (mod_cast le_top)) hχc⟩
+  · simp [hBΩ f x hx, hχ1 (subset_closure hx)]
+  · simp [image_eq_zero_of_notMem_tsupport hx]
+  · filter_upwards [hBae f g hfg] with x hx
+    simp [hx]
+  · obtain ⟨hm, hle⟩ := hBb p hp f hf
+    have hm' := hχ.continuous.aestronglyMeasurable.smul hm
+    refine ⟨hm', (eLpNorm_mono hm' fun x ↦ ?_).trans hle⟩
+    change ‖χ x • B f x‖ ≤ _
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (hχI x).1]
+    exact mul_le_of_le_one_left (norm_nonneg _) (hχI x).2
+
 /-- **Extension of `W^{k,p}` from bounded `C^k` domains**, function form. For `k : ℕ`, a bounded
 open `Ω` with `C^k` boundary and an open `V ⊇ closure Ω`, there are a linear operator
 `T : (E → F) →ₗ[ℝ] (E → F)` and a compact `K ⊆ V` such that `T f = f` on `Ω`, `T f = 0` off `K`,
@@ -418,42 +451,14 @@ theorem HasCkBoundary.exists_extension_memWkp {k : ℕ} (hC : HasCkBoundary k (�
         AEStronglyMeasurable (T f) μ ∧ eLpNorm (T f) p μ ≤ C * eLpNorm f p (μ.restrict Ω)) ∧
       ∀ p, 1 ≤ p → ∀ n ≤ k, ∀ f, MemWkp μ Ω p n f → MemWkp μ ⊤ p n (T f) := by
   obtain ⟨A⟩ := hC.nonempty_ckAtlas hb
-  have hA : ∀ i, ContDiff ℝ k (A.chart i).g := fun i ↦ (A.chart i).mem_class
-  obtain ⟨χ, hχ, hχc, hχV, hχ1, hχI⟩ :=
-    exists_contDiff_eqOn_one_tsupport_subset_mem_Icc hb.isCompact_closure hV hΩV
-  set B := A.toGraphAtlas.babichExtension F k
-  let T : (E → F) →ₗ[ℝ] (E → F) :=
-    { toFun := fun f x ↦ χ x • B f x
-      map_add' := fun f g ↦ by
-        funext x
-        simp only [map_add, Pi.add_apply, smul_add]
-      map_smul' := fun a f ↦ by
-        funext x
-        simp only [map_smul, Pi.smul_apply, RingHom.id_apply]
-        exact smul_comm _ _ _ }
-  have hT : ∀ f x, T f x = χ x • B f x := fun _ _ ↦ rfl
-  refine ⟨T, tsupport χ, hχc, hχV, fun f x hx ↦ ?_, fun f x hx ↦ ?_, fun f g hfg ↦ ?_,
-    ⟨(Fintype.card (Option A.ι) : ℝ≥0) * (babichConst k).toNNReal, fun p hp f hf ↦ ⟨?_, ?_⟩⟩,
-    fun p hp n hn f hf ↦ ?_⟩
-  · rw [hT, A.toGraphAtlas.babichExtension_apply_of_mem k f hx, hχ1 (subset_closure hx),
-      Pi.one_apply, one_smul]
-  · rw [hT, image_eq_zero_of_notMem_tsupport hx, zero_smul]
-  · filter_upwards [A.toGraphAtlas.babichExtension_ae_eq (μ := μ) k hfg] with x hx
-    rw [hT, hT, hx]
-  · exact hχ.continuous.aestronglyMeasurable.smul
-      (A.toGraphAtlas.eLpNorm_babichExtension_le k hp hf).1
-  · calc eLpNorm (T f) p μ ≤ eLpNorm (B f) p μ := eLpNorm_mono
-          (hχ.continuous.aestronglyMeasurable.smul
-            (A.toGraphAtlas.eLpNorm_babichExtension_le k hp hf).1) fun x ↦ by
-          rw [hT, norm_smul, Real.norm_eq_abs, abs_of_nonneg (hχI x).1]
-          exact mul_le_of_le_one_left (norm_nonneg _) (hχI x).2
-      _ ≤ _ := (A.toGraphAtlas.eLpNorm_babichExtension_le k hp hf).2
-      _ = _ := by
-          rw [ENNReal.coe_mul, ENNReal.coe_natCast, ENNReal.ofReal]
-  · have h1 : ((n : ℕ) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by
-      exact_mod_cast (_root_.le_top : ((n : ℕ) : ℕ∞) ≤ ⊤)
-    exact (A.toGraphAtlas.memWkp_babichExtension hA hn hp hf).contDiff_smul_of_hasCompactSupport
-      (hχ.of_le h1) hχc
+  obtain ⟨T, K, hK, hKV, hTΩ, hTK, hTae, hTb, hTW⟩ := exists_extension_eq_zero_of_notMem_compact
+    (μ := μ) (C := Fintype.card (Option A.ι) * (babichConst k).toNNReal) hb hV hΩV
+    (A.toGraphAtlas.babichExtension F k)
+    (fun f x hx ↦ A.toGraphAtlas.babichExtension_apply_of_mem k f hx)
+    (fun f g hfg ↦ A.toGraphAtlas.babichExtension_ae_eq k hfg)
+    fun p hp f hf ↦ by simpa using! A.toGraphAtlas.eLpNorm_babichExtension_le k hp hf
+  exact ⟨T, K, hK, hKV, hTΩ, hTK, hTae, hTb, fun p hp n hn f hf ↦ hTW p n f
+    (A.toGraphAtlas.memWkp_babichExtension (fun i ↦ (A.chart i).mem_class) hn hp hf)⟩
 
 end Extension
 

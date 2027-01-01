@@ -1,18 +1,22 @@
-import Mathlib.MeasureTheory.Covering.DensityTheorem
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Compactness.Rellich
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Cone.FixedAxis
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Embeddings.Holder
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Indicator
 
 /-!
 # The fractional Morrey embedding `W^{τ,p} ⊂ C^{0,τ-n/p}`
 
 Let `E` be a finite-dimensional real normed space of dimension `n` with an additive Haar measure
 `μ`, `G` a Banach space, `1 ≤ p < ∞` and `τ p > n`. A function with finite Gagliardo seminorm
-`[g]_{W^{τ,p}}` is a.e. Hölder continuous of order `α = τ - n/p`
-(Campanato's argument: averages over comparable balls differ by `≲ R^α [g]`, and the averages over
-the balls `B(x, 2^{-k} r)` converge to `g x` at Lebesgue points).
+`[g]_{W^{τ,p}}` is a.e. Hölder continuous of order `α = τ - n/p`. This is the fixed-axis cone
+estimate of `Sobolev/Fractional/Cone/FixedAxis.lean` with axis `0`, on the balls `B(0, 2(k + 1))`.
 
 ## Main results
 
+* `PDEResLib.enorm_setAverage_sub_setAverage_rpow_le_fracDiffENorm`: averages over two sets
+  `A, B ⊆ Ω` at mutual distances `≤ D` differ by
+  `‖⨍_A g - ⨍_B g‖ᵖ ≤ μ(A)⁻¹ μ(B)⁻¹ D^{n+τp} [g]ᵖ_{W^{τ,p}(Ω)}`;
+  `PDEResLib.enorm_setAverage_sub_setAverage_le_fracDiffENorm`: the scaled form for sets of
+  measure `≳ ρⁿ` at mutual distances `≲ ρ`.
 * `PDEResLib.exists_fracDiffENorm_top_le_univ`: on the whole space,
   `[g]_{W^{τ-n/p,∞}(E)} ≤ C [g]_{W^{τ,p}(E)}` for every locally integrable `g`.
 
@@ -38,6 +42,73 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 local notation "n" => (finrank ℝ E : ℝ)
 
+/-! ### Averages over two sets -/
+
+omit [μ.IsAddHaarMeasure] in
+/-- **Averages over two sets**: for `A, B ⊆ Ω` measurable with `0 < μ(A), μ(B) < ∞`, `g`
+integrable on `A` and `B`, `1 ≤ p < ∞`, `τ ≥ 0`, and `‖a - b‖ ≤ D` for `a ∈ A`, `b ∈ B`,
+`‖⨍_A g - ⨍_B g‖ₑᵖ ≤ μ(A)⁻¹ μ(B)⁻¹ D^{n + τp} [g]ᵖ_{W^{τ,p}(Ω)}`. -/
+theorem enorm_setAverage_sub_setAverage_rpow_le_fracDiffENorm [SigmaFinite μ] {Ω A B : Set E}
+    (hg : AEStronglyMeasurable g (μ.restrict Ω)) (hA : MeasurableSet A) (hB : MeasurableSet B)
+    (hAΩ : A ⊆ Ω) (hBΩ : B ⊆ Ω) (hA0 : μ A ≠ 0) (hAt : μ A ≠ ∞) (hB0 : μ B ≠ 0)
+    (hBt : μ B ≠ ∞) (hgA : IntegrableOn g A μ) (hgB : IntegrableOn g B μ) (hp : 1 ≤ p)
+    (hp' : p ≠ ∞) (hτ : 0 ≤ τ) {D : ℝ} (hD : ∀ a ∈ A, ∀ b ∈ B, ‖a - b‖ ≤ D) :
+    ‖⨍ z in A, g z ∂μ - ⨍ z in B, g z ∂μ‖ₑ ^ p.toReal ≤
+      (μ A)⁻¹ * (μ B)⁻¹ * ENNReal.ofReal D ^ (n + τ * p.toReal) *
+        fracDiffENorm μ Ω p τ g ^ p.toReal := by
+  have he : 0 ≤ n + τ * p.toReal := by positivity
+  refine (enorm_const_sub_setAverage_rpow_le hB0 hBt hgB hp hp' _).trans ?_
+  rw [mul_comm (μ A)⁻¹, mul_assoc, mul_assoc]
+  refine mul_le_mul' le_rfl ?_
+  rw [fracDiffENorm_rpow_eq_lintegral (zero_lt_one.trans_le hp).ne' hp' hg, ← mul_assoc,
+    ← lintegral_const_mul' _ _ (by finiteness)]
+  refine (setLIntegral_mono' hB fun w hw ↦ ?_).trans (lintegral_mono_set hBΩ)
+  rw [eNorm_sub_rev]
+  exact enorm_sub_setAverage_rpow_le_mul_lintegral hp hp' he hA hAΩ hA0 hAt hgA
+    fun z hz ↦ by rw [norm_sub_rev]; exact hD z hz w hw
+
+omit [μ.IsAddHaarMeasure] in
+/-- **Averages over two sets of size `ρ`**: if moreover `c ρⁿ ≤ μ(A), μ(B)` (`c ≠ 0`) and
+`‖a - b‖ ≤ M ρ` for `a ∈ A`, `b ∈ B`, then
+`‖⨍_A g - ⨍_B g‖ₑ ≤ (c⁻² M^{n + τp})^{1/p} ρ^{τ - n/p} [g]_{W^{τ,p}(Ω)}`. -/
+theorem enorm_setAverage_sub_setAverage_le_fracDiffENorm [SigmaFinite μ] {Ω A B : Set E}
+    (hg : AEStronglyMeasurable g (μ.restrict Ω)) (hA : MeasurableSet A) (hB : MeasurableSet B)
+    (hAΩ : A ⊆ Ω) (hBΩ : B ⊆ Ω) (hAt : μ A ≠ ∞) (hBt : μ B ≠ ∞) (hgA : IntegrableOn g A μ)
+    (hgB : IntegrableOn g B μ) (hp : 1 ≤ p) (hp' : p ≠ ∞) (hτ : 0 ≤ τ) {c : ℝ≥0∞} (hc : c ≠ 0)
+    {ρ M : ℝ} (hρ : 0 < ρ) (hM : 0 ≤ M) (hcA : c * ENNReal.ofReal (ρ ^ finrank ℝ E) ≤ μ A)
+    (hcB : c * ENNReal.ofReal (ρ ^ finrank ℝ E) ≤ μ B)
+    (hD : ∀ a ∈ A, ∀ b ∈ B, ‖a - b‖ ≤ M * ρ) :
+    ‖⨍ z in A, g z ∂μ - ⨍ z in B, g z ∂μ‖ₑ ≤
+      (c⁻¹ * c⁻¹ * ENNReal.ofReal M ^ (n + τ * p.toReal)) ^ p.toReal⁻¹ *
+        ENNReal.ofReal (ρ ^ (τ - n / p.toReal)) * fracDiffENorm μ Ω p τ g := by
+  have hq : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp).ne' hp'
+  set e := n + τ * p.toReal with he_def
+  have he : 0 ≤ e := by positivity
+  have hc0 : 0 < c * ENNReal.ofReal (ρ ^ finrank ℝ E) :=
+    ENNReal.mul_pos hc (ENNReal.ofReal_pos.2 (by positivity)).ne'
+  have hreal : ρ ^ (-n) * ρ ^ (-n) * ρ ^ e = ρ ^ (τ * p.toReal - n) := by
+    rw [← Real.rpow_add hρ, ← Real.rpow_add hρ, he_def]
+    congr 1
+    ring
+  have hmain := enorm_setAverage_sub_setAverage_rpow_le_fracDiffENorm hg hA hB hAΩ hBΩ
+    (hc0.trans_le hcA).ne' hAt (hc0.trans_le hcB).ne' hBt hgA hgB hp hp' hτ hD
+  rw [← one_div p.toReal]
+  refine le_rpow_mul_ofReal_rpow_mul_of_rpow_le hq hρ (hmain.trans ((mul_le_mul_left
+    (mul_le_mul_left (mul_le_mul' (inv_le_inv_mul_ofReal_rpow_neg hρ hcA)
+      (inv_le_inv_mul_ofReal_rpow_neg hρ hcB)) _) _).trans_eq ?_))
+  rw [ENNReal.ofReal_mul hM, ENNReal.mul_rpow_of_nonneg _ _ he, ENNReal.ofReal_rpow_of_pos hρ,
+    ← hreal, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity)]
+  ring
+
+/-! ### Balls -/
+
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+private theorem norm_sub_le_two_mul_of_subset_closedBall {A B : Set E} {y : E} {R : ℝ}
+    (hA : A ⊆ closedBall y R) (hB : B ⊆ closedBall y R) :
+    ∀ a ∈ A, ∀ b ∈ B, ‖a - b‖ ≤ 2 * R := fun a ha b hb ↦ by
+  rw [← dist_eq_norm, two_mul]
+  exact (dist_triangle_right a b y).trans (add_le_add (hA ha) (hB hb))
+
 /-- **Averages over two balls in a common ball**: for `g` locally integrable, `1 ≤ p < ∞`,
 `τ ≥ 0` and closed balls `B₁, B₂ ⊆ closedBall y R`,
 `‖⨍_{B₁} g - ⨍_{B₂} g‖ₑᵖ ≤ μ(B₁)⁻¹ μ(B₂)⁻¹ (2R)^{n + τp} [g]ᵖ_{W^{τ,p}(E)}`. -/
@@ -47,54 +118,15 @@ theorem enorm_setAverage_sub_setAverage_rpow_le (hg : LocallyIntegrable g μ) (h
     ‖⨍ z in closedBall x₁ r₁, g z ∂μ - ⨍ z in closedBall x₂ r₂, g z ∂μ‖ₑ ^ p.toReal ≤
       (μ (closedBall x₁ r₁))⁻¹ * (μ (closedBall x₂ r₂))⁻¹ *
         ENNReal.ofReal ((2 * R) ^ (n + τ * p.toReal)) * fracDiffENorm μ univ p τ g ^ p.toReal := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp'
-  set B₁ := closedBall x₁ r₁
-  set B₂ := closedBall x₂ r₂
-  have hB₁0 : μ B₁ ≠ 0 := (measure_closedBall_pos μ _ hr₁).ne'
-  have hB₂0 : μ B₂ ≠ 0 := (measure_closedBall_pos μ _ hr₂).ne'
-  have hB₁t : μ B₁ ≠ ⊤ := measure_closedBall_lt_top.ne
-  have hB₂t : μ B₂ ≠ ⊤ := measure_closedBall_lt_top.ne
-  have hi₁ : IntegrableOn g B₁ μ := hg.integrableOn_isCompact (isCompact_closedBall _ _)
-  have hi₂ : IntegrableOn g B₂ μ := hg.integrableOn_isCompact (isCompact_closedBall _ _)
-  set e := n + τ * p.toReal
-  have he : 0 ≤ e := by positivity
-  have hstep : ∀ w ∈ B₂, ‖(⨍ z in B₁, g z ∂μ) - g w‖ₑ ^ p.toReal ≤
-      (μ B₁)⁻¹ * ENNReal.ofReal ((2 * R) ^ e) *
-        ∫⁻ z, ‖g w - g z‖ₑ ^ p.toReal / ‖w - z‖ₑ ^ e ∂μ := fun w hw ↦ by
-    rw [eNorm_sub_rev]
-    refine (enorm_const_sub_setAverage_rpow_le hB₁0 hB₁t hi₁ hp hp' (g w)).trans ?_
-    rw [mul_assoc]
-    gcongr
-    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine (setLIntegral_mono' measurableSet_closedBall fun z hz ↦ ?_).trans
-      (setLIntegral_le_lintegral _ _)
-    refine rpow_le_mul_div_of_norm_le hq he ?_ fun h ↦ by rw [h, sub_self]
-    have a := mem_closedBall.1 (h₂ hw)
-    have b := mem_closedBall.1 (h₁ hz)
-    rw [← dist_eq_norm]
-    calc dist w z ≤ dist w y + dist z y := dist_triangle_right _ _ _
-      _ ≤ 2 * R := by linarith
-  have hfrac : fracDiffENorm μ univ p τ g ^ p.toReal =
-      ∫⁻ w, ∫⁻ z, ‖g w - g z‖ₑ ^ p.toReal / ‖w - z‖ₑ ^ e ∂μ ∂μ := by
-    have hm : AEStronglyMeasurable g (μ.restrict univ) := by
-      rw [Measure.restrict_univ]
-      exact hg.aestronglyMeasurable
-    rw [fracDiffENorm_rpow_eq_lintegral hp0 hp' hm]
-    simp only [Measure.restrict_univ]
-    rfl
-  calc _ = ‖(⨍ z in B₁, g z ∂μ) - ⨍ z in B₂, g z ∂μ‖ₑ ^ p.toReal := rfl
-    _ ≤ (μ B₂)⁻¹ * ∫⁻ w in B₂, ‖(⨍ z in B₁, g z ∂μ) - g w‖ₑ ^ p.toReal ∂μ :=
-        enorm_const_sub_setAverage_rpow_le hB₂0 hB₂t hi₂ hp hp' _
-    _ ≤ (μ B₂)⁻¹ * ∫⁻ w in B₂, (μ B₁)⁻¹ * ENNReal.ofReal ((2 * R) ^ e) *
-          ∫⁻ z, ‖g w - g z‖ₑ ^ p.toReal / ‖w - z‖ₑ ^ e ∂μ ∂μ := by
-        exact mul_le_mul' le_rfl (setLIntegral_mono' measurableSet_closedBall hstep)
-    _ ≤ (μ B₂)⁻¹ * ((μ B₁)⁻¹ * ENNReal.ofReal ((2 * R) ^ e) *
-          ∫⁻ w, ∫⁻ z, ‖g w - g z‖ₑ ^ p.toReal / ‖w - z‖ₑ ^ e ∂μ ∂μ) := by
-        rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hB₁0)
-          ENNReal.ofReal_ne_top)]
-        exact mul_le_mul' le_rfl (mul_le_mul' le_rfl (setLIntegral_le_lintegral _ _))
-    _ = _ := by rw [hfrac]; ring
+  have hR : 0 ≤ R := dist_nonneg.trans (h₁ (mem_closedBall_self hr₁.le))
+  rw [← ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity)]
+  exact enorm_setAverage_sub_setAverage_rpow_le_fracDiffENorm hg.aestronglyMeasurable.restrict
+    measurableSet_closedBall measurableSet_closedBall (subset_univ _) (subset_univ _)
+    (measure_closedBall_pos μ _ hr₁).ne' measure_closedBall_lt_top.ne
+    (measure_closedBall_pos μ _ hr₂).ne' measure_closedBall_lt_top.ne
+    (hg.integrableOn_isCompact (isCompact_closedBall _ _))
+    (hg.integrableOn_isCompact (isCompact_closedBall _ _)) hp hp' hτ
+    (norm_sub_le_two_mul_of_subset_closedBall h₁ h₂)
 
 /-- **Averages over comparable balls**: for `τ p > n` (`α = τ - n/p > 0`) there is `C < ∞` such
 that for `g` locally integrable and closed balls `closedBall xᵢ rᵢ ⊆ closedBall y R` with
@@ -105,71 +137,25 @@ theorem exists_enorm_setAverage_sub_setAverage_le (hp : 1 ≤ p) (hp' : p ≠ �
       closedBall x₂ r₂ ⊆ closedBall y R →
       ‖⨍ z in closedBall x₁ r₁, g z ∂μ - ⨍ z in closedBall x₂ r₂, g z ∂μ‖ₑ ≤
         C * ENNReal.ofReal (R ^ (τ - n / p.toReal)) * fracDiffENorm μ univ p τ g := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp'
-  set V := μ (closedBall (0 : E) 1)
-  have hV0 : V ≠ 0 := (measure_closedBall_pos μ _ one_pos).ne'
-  have hVt : V ≠ ⊤ := measure_closedBall_lt_top.ne
-  set K : ℝ := 4 ^ (2 * n) * 2 ^ (n + τ * p.toReal) with hKdef
-  refine ⟨(V⁻¹ * V⁻¹ * ENNReal.ofReal K) ^ p.toReal⁻¹, ENNReal.rpow_ne_top_of_nonneg
-    (inv_nonneg.2 hq.le) (ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hV0)
-      (ENNReal.inv_ne_top.2 hV0)) ENNReal.ofReal_ne_top),
+  have hc : ENNReal.ofReal ((1 / 4) ^ finrank ℝ E) * μ (closedBall (0 : E) 1) ≠ 0 :=
+    mul_ne_zero (ENNReal.ofReal_pos.2 (by positivity)).ne' (measure_closedBall_pos μ _ one_pos).ne'
+  refine ⟨((ENNReal.ofReal ((1 / 4) ^ finrank ℝ E) * μ (closedBall (0 : E) 1))⁻¹ *
+    (ENNReal.ofReal ((1 / 4) ^ finrank ℝ E) * μ (closedBall (0 : E) 1))⁻¹ *
+      ENNReal.ofReal 2 ^ (n + τ * p.toReal)) ^ p.toReal⁻¹,
+    ENNReal.rpow_ne_top_of_nonneg (by positivity) (by finiteness),
     fun g hg x₁ x₂ y r₁ r₂ R hR hr₁ hr₂ h₁ h₂ ↦ ?_⟩
-  have hr₁0 : 0 < r₁ := by linarith
-  have hr₂0 : 0 < r₂ := by linarith
-  have hmain := enorm_setAverage_sub_setAverage_rpow_le (μ := μ) hg hp hp' hτ hr₁0 hr₂0 h₁ h₂
-  set W := (ENNReal.ofReal ((R / 4) ^ finrank ℝ E) * V)⁻¹ with hWdef
-  have hball : ∀ (x : E) (r : ℝ), R / 4 ≤ r → (μ (closedBall x r))⁻¹ ≤ W := fun x r hr ↦ by
-    rw [Measure.addHaar_closedBall' μ x (by linarith)]
-    refine ENNReal.inv_le_inv.2 ?_
+  have hvol (x : E) {r : ℝ} (hr : R / 4 ≤ r) : ENNReal.ofReal ((1 / 4) ^ finrank ℝ E) *
+      μ (closedBall (0 : E) 1) * ENNReal.ofReal (R ^ finrank ℝ E) ≤ μ (closedBall x r) := by
+    rw [Measure.addHaar_closedBall' μ x (by linarith), mul_right_comm,
+      ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
     gcongr
-  have hW : W = ENNReal.ofReal (((R / 4) ^ finrank ℝ E)⁻¹) * V⁻¹ := by
-    rw [hWdef, ENNReal.mul_inv (Or.inr hVt) (Or.inl ENNReal.ofReal_ne_top),
-      ENNReal.ofReal_inv_of_pos (by positivity)]
-  have hreal : ((R / 4) ^ finrank ℝ E)⁻¹ * ((R / 4) ^ finrank ℝ E)⁻¹ *
-      (2 * R) ^ (n + τ * p.toReal) = K * R ^ (τ * p.toReal - n) := by
-    have h4 : ((R / 4) ^ finrank ℝ E)⁻¹ = R ^ (-n) * 4 ^ n := by
-      rw [Real.rpow_neg hR.le, Real.rpow_natCast, Real.rpow_natCast, div_pow]
-      field_simp
-    have h2 : (2 * R) ^ (n + τ * p.toReal) = 2 ^ (n + τ * p.toReal) * R ^ (n + τ * p.toReal) :=
-      Real.mul_rpow (by norm_num) hR.le
-    have hR1 : R ^ (τ * p.toReal - n) = R ^ (-n) * R ^ (-n) * R ^ (n + τ * p.toReal) := by
-      rw [← Real.rpow_add hR, ← Real.rpow_add hR]
-      ring_nf
-    have h44 : (4 : ℝ) ^ (2 * n) = 4 ^ n * 4 ^ n := by
-      rw [two_mul, Real.rpow_add (by norm_num)]
-    rw [h4, h2, hR1, hKdef, h44]
-    ring
-  have hle : ‖⨍ z in closedBall x₁ r₁, g z ∂μ - ⨍ z in closedBall x₂ r₂, g z ∂μ‖ₑ ^ p.toReal ≤
-      V⁻¹ * V⁻¹ * ENNReal.ofReal K * ENNReal.ofReal (R ^ (τ * p.toReal - n)) *
-        fracDiffENorm μ univ p τ g ^ p.toReal := by
-    refine hmain.trans ?_
-    calc _ ≤ W * W * ENNReal.ofReal ((2 * R) ^ (n + τ * p.toReal)) *
-          fracDiffENorm μ univ p τ g ^ p.toReal := by
-          gcongr
-          · exact hball _ _ hr₁
-          · exact hball _ _ hr₂
-      _ = _ := by
-          have hE := congrArg ENNReal.ofReal hreal
-          rw [ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ ((R / 4) ^ finrank ℝ E)⁻¹ *
-            ((R / 4) ^ finrank ℝ E)⁻¹), ENNReal.ofReal_mul (by positivity :
-            (0 : ℝ) ≤ ((R / 4) ^ finrank ℝ E)⁻¹), ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ K)]
-            at hE
-          rw [hW, mul_assoc (V⁻¹ * V⁻¹), ← hE]
-          ring
-  calc ‖⨍ z in closedBall x₁ r₁, g z ∂μ - ⨍ z in closedBall x₂ r₂, g z ∂μ‖ₑ
-      = (‖⨍ z in closedBall x₁ r₁, g z ∂μ - ⨍ z in closedBall x₂ r₂, g z ∂μ‖ₑ ^ p.toReal) ^
-          p.toReal⁻¹ := (ENNReal.rpow_rpow_inv hq.ne' _).symm
-    _ ≤ (V⁻¹ * V⁻¹ * ENNReal.ofReal K * ENNReal.ofReal (R ^ (τ * p.toReal - n)) *
-          fracDiffENorm μ univ p τ g ^ p.toReal) ^ p.toReal⁻¹ :=
-        ENNReal.rpow_le_rpow hle (inv_nonneg.2 hq.le)
-    _ = _ := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (inv_nonneg.2 hq.le),
-          ENNReal.mul_rpow_of_nonneg _ _ (inv_nonneg.2 hq.le), ENNReal.rpow_rpow_inv hq.ne',
-          ENNReal.ofReal_rpow_of_nonneg (by positivity) (inv_nonneg.2 hq.le),
-          ← Real.rpow_mul hR.le]
-        congr 3
-        field_simp
+    linarith
+  exact enorm_setAverage_sub_setAverage_le_fracDiffENorm hg.aestronglyMeasurable.restrict
+    measurableSet_closedBall measurableSet_closedBall (subset_univ _) (subset_univ _)
+    measure_closedBall_lt_top.ne measure_closedBall_lt_top.ne
+    (hg.integrableOn_isCompact (isCompact_closedBall _ _))
+    (hg.integrableOn_isCompact (isCompact_closedBall _ _)) hp hp' hτ hc hR zero_le_two
+    (hvol x₁ hr₁) (hvol x₂ hr₂) (norm_sub_le_two_mul_of_subset_closedBall h₁ h₂)
 
 /-- **Morrey's embedding for the Gagliardo seminorm on the whole space**: for `1 ≤ p < ∞` and
 `τ p > n` there is `C < ∞` with `[g]_{W^{τ-n/p,∞}(E)} ≤ C [g]_{W^{τ,p}(E)}` for every locally
@@ -178,91 +164,41 @@ integrable `g : E → G`, i.e. `‖g x - g y‖ ≤ C [g]_{W^{τ,p}(E)} ‖x - y
 theorem exists_fracDiffENorm_top_le_univ (hp : 1 ≤ p) (hp' : p ≠ ∞) (hτn : n < τ * p.toReal) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ g : E → G, LocallyIntegrable g μ →
       fracDiffENorm μ univ ⊤ (τ - n / p.toReal) g ≤ C * fracDiffENorm μ univ p τ g := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp'
-  have hτ : 0 ≤ τ := by
-    have : 0 ≤ τ * p.toReal := (Nat.cast_nonneg _).trans hτn.le
-    exact nonneg_of_mul_nonneg_left this hq
-  set α := τ - n / p.toReal with hαdef
-  have hα : 0 < α := by
-    rw [hαdef, sub_pos, div_lt_iff₀ hq]
-    exact hτn
-  obtain ⟨C₁, hC₁, hC₁b⟩ := exists_enorm_setAverage_sub_setAverage_le (μ := μ) (G := G) hp hp' hτ
-  set ρ : ℝ≥0∞ := ENNReal.ofReal ((1 / 2) ^ α)
-  have hρ : ρ < 1 := by
-    rw [← ENNReal.ofReal_one]
-    exact (ENNReal.ofReal_lt_ofReal_iff one_pos).2
-      (Real.rpow_lt_one (by norm_num) (by norm_num) hα)
-  set C₂ := C₁ * (1 - ρ)⁻¹
-  have hC₂ : C₂ ≠ ⊤ := ENNReal.mul_ne_top hC₁ (ENNReal.inv_ne_top.2 (tsub_pos_of_lt hρ).ne')
-  refine ⟨2 * C₂ + C₁ * ENNReal.ofReal (2 ^ α), ENNReal.add_ne_top.2
-    ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top hC₂, ENNReal.mul_ne_top hC₁ ENNReal.ofReal_ne_top⟩,
-    fun g hg ↦ ?_⟩
-  set S := fracDiffENorm μ univ p τ g
-  -- at Lebesgue points, `g` is close to its averages
-  have hL : ∀ᵐ x ∂μ, ∀ r : ℝ, 0 < r →
-      edist (g x) (⨍ z in closedBall x r, g z ∂μ) ≤ C₂ * ENNReal.ofReal (r ^ α) * S := by
-    filter_upwards [IsUnifLocDoublingMeasure.ae_tendsto_average μ hg 1] with x hx r hr
-    set a : ℕ → G := fun N ↦ ⨍ z in closedBall x (r * (1 / 2) ^ N), g z ∂μ with ha
-    have hδ : Tendsto (fun N : ℕ ↦ r * (1 / 2 : ℝ) ^ N) atTop (𝓝[>] 0) := by
-      refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun N ↦ by
-        simp only [mem_Ioi]; positivity⟩
-      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
-        (by norm_num)).const_mul r
-    have hlim : Tendsto a atTop (𝓝 (g x)) := hx (fun _ ↦ x) _ hδ
-      (Eventually.of_forall fun N ↦ mem_closedBall_self (by positivity))
-    have hstep : ∀ k : ℕ, edist (a (k + 1)) (a k) ≤ C₁ * ENNReal.ofReal (r ^ α) * S * ρ ^ k :=
-      fun k ↦ by
-      have hRk : 0 < r * (1 / 2 : ℝ) ^ k := by positivity
-      rw [eDist_eq_eNorm_sub]
-      refine (hC₁b g hg x x x _ _ _ hRk (by rw [pow_succ]; linarith) (by linarith)
-        (closedBall_subset_closedBall (by rw [pow_succ]; linarith)) subset_rfl).trans_eq ?_
-      rw [Real.mul_rpow hr.le (by positivity), ← Real.rpow_natCast, ← Real.rpow_mul
-        (by norm_num), mul_comm (k : ℝ), Real.rpow_mul (by norm_num), Real.rpow_natCast,
-        ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by positivity)]
-      ring
-    have ha0 : a 0 = ⨍ z in closedBall x r, g z ∂μ := by simp [ha]
-    rw [← ha0, edist_comm]
-    refine (edist_le_of_edist_le_geometric_of_tendsto₀ ρ _
-      (fun k ↦ (edist_comm _ _).trans_le (hstep k)) hlim).trans_eq ?_
-    rw [div_eq_mul_inv]; ring
-  rw [fracDiffENorm_top_le_iff (hg.aestronglyMeasurable.restrict.fracDiffQuot _ _)]
-  have hL' : ∀ᵐ x ∂μ.restrict univ, ∀ r : ℝ, 0 < r →
-      edist (g x) (⨍ z in closedBall x r, g z ∂μ) ≤ C₂ * ENNReal.ofReal (r ^ α) * S := by
-    rwa [Measure.restrict_univ]
-  filter_upwards [Measure.quasiMeasurePreserving_fst.ae hL',
-    Measure.quasiMeasurePreserving_snd.ae hL'] with z h₁ h₂
-  obtain ⟨x, y⟩ := z
-  simp only at h₁ h₂ ⊢
-  rcases eq_or_ne x y with rfl | hxy
-  · simp
-  set r := ‖x - y‖
-  have hr : 0 < r := norm_pos_iff.2 (sub_ne_zero.2 hxy)
-  have hmid : edist (⨍ z in closedBall x r, g z ∂μ) (⨍ z in closedBall y r, g z ∂μ) ≤
-      C₁ * ENNReal.ofReal ((2 * r) ^ α) * S := by
-    rw [eDist_eq_eNorm_sub]
-    refine hC₁b g hg x y x r r (2 * r) (by positivity) (by linarith) (by linarith)
-      (closedBall_subset_closedBall (by linarith)) fun w hw ↦ ?_
-    rw [mem_closedBall] at hw ⊢
-    calc dist w x ≤ dist w y + dist y x := dist_triangle _ _ _
-      _ ≤ r + r := by
-          gcongr
-          rw [dist_eq_norm, norm_sub_rev]
-      _ = 2 * r := by ring
-  have hpow : ENNReal.ofReal (r ^ α) = ‖x - y‖ₑ ^ α := by
-    rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos hr]
-  rw [← eDist_eq_eNorm_sub, ← hpow]
-  calc edist (g x) (g y) ≤ edist (g x) (⨍ z in closedBall x r, g z ∂μ) +
-        edist (⨍ z in closedBall x r, g z ∂μ) (⨍ z in closedBall y r, g z ∂μ) +
-        edist (⨍ z in closedBall y r, g z ∂μ) (g y) := edist_triangle4 _ _ _ _
-    _ ≤ C₂ * ENNReal.ofReal (r ^ α) * S + C₁ * ENNReal.ofReal ((2 * r) ^ α) * S +
-        C₂ * ENNReal.ofReal (r ^ α) * S := by
-        gcongr
-        · exact h₁ r hr
-        · rw [edist_comm]; exact h₂ r hr
-    _ = _ := by
-        rw [Real.mul_rpow (by norm_num) hr.le, ENNReal.ofReal_mul (by positivity)]
-        ring
+  have he : 0 ≤ n + τ * p.toReal := by linarith [(Nat.cast_nonneg _ : (0 : ℝ) ≤ n)]
+  have hτ : 0 ≤ τ + n * p⁻¹.toReal := by
+    have hτ : 0 < τ := pos_of_mul_pos_left ((Nat.cast_nonneg _).trans_lt hτn) ENNReal.toReal_nonneg
+    positivity
+  obtain ⟨C, hC, h⟩ := exists_null_enorm_sub_le_of_hasBallTranslationEstimate_of_closedBall_subset
+    (μ := μ) (G := G) hp hp' hτn 0
+  obtain ⟨K, hK, hT⟩ := exists_hasBallTranslationEstimate_fracDiffENorm (μ := μ) (G := G)
+    hp hp' he (0 + 2)
+  refine ⟨C * K + 1, by finiteness, fun g hg ↦ ?_⟩
+  rcases eq_or_ne (fracDiffENorm μ univ p τ g) ⊤ with htop | htop
+  · simp [htop]
+  -- on the ball of radius `2 (k + 1)`
+  have hr (k : ℕ) : (0 : ℝ) < 2 * (k + 1) := by positivity
+  have hg' (k : ℕ) : MemLp g p (μ.restrict (ball 0 (2 * (k + 1)))) :=
+    memLp_of_integrableOn_of_fracDiffENorm_lt_top measurableSet_ball measure_ball_lt_top.ne hp hp'
+      hτ (norm_sub_le_two_mul_of_subset_closedBall ball_subset_closedBall ball_subset_closedBall)
+      ((hg.integrableOn_isCompact (isCompact_closedBall 0 _)).mono_set ball_subset_closedBall)
+      ((fracDiffENorm_mono_set (subset_univ _) g).trans_lt htop.lt_top)
+  choose N hN hNb using fun k : ℕ ↦ h (ball 0 (2 * (k + 1))) (ball 0 (k + 1)) g _ 0 (k + 1)
+    (by simp) (ball_subset_ball (by linarith [hr k])) (fun ρ hρ x hx z hz ↦ by
+      rw [smul_zero, sub_zero, mem_closedBall, dist_eq_norm] at hz
+      rw [mem_ball_zero_iff] at hx ⊢
+      linarith [norm_sub_norm_le z x, hρ.2]) (hg' k) (hT _ g hg.aestronglyMeasurable.restrict)
+  refine fracDiffENorm_top_le_of_forall_mem_diff hg.aestronglyMeasurable.restrict
+    (measure_iUnion_null hN) fun x hx y hy ↦ ?_
+  obtain ⟨k, hk⟩ := exists_nat_gt (2 * (‖x‖ + ‖y‖))
+  simp only [Set.mem_sdiff, mem_iUnion, not_exists] at hx hy
+  refine (hNb k x ⟨?_, hx.2 k⟩ y ⟨?_, hy.2 k⟩ ?_).trans ?_
+  · rw [mem_ball_zero_iff]; linarith [norm_nonneg x, norm_nonneg y]
+  · rw [mem_ball_zero_iff]; linarith [norm_nonneg x, norm_nonneg y]
+  · linarith [norm_sub_le x y]
+  · calc _ ≤ C * ‖x - y‖ₑ ^ (τ - n / p.toReal) * (K * fracDiffENorm μ univ p τ g) := by
+          gcongr; exact fracDiffENorm_mono_set (subset_univ _) g
+      _ = C * K * fracDiffENorm μ univ p τ g * ‖x - y‖ₑ ^ (τ - n / p.toReal) := by ring
+      _ ≤ _ := by gcongr; exact le_self_add
 
 end Morrey
 

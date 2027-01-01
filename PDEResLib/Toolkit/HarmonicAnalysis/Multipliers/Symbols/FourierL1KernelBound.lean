@@ -113,8 +113,7 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductS
 theorem one_add_norm_rpow_eq [NormedSpace ℝ V] (x : V) :
     (1 + ‖x‖) ^ ((Module.finrank ℝ V : ℝ) + 1) = (1 + ‖x‖) ^ (Module.finrank ℝ V + 1) := by
   rw [← Real.rpow_natCast]
-  push_cast
-  rfl
+  simp
 
 /-- **Weighted pointwise bound**: `|𝓕m(x)| ≤ 2^{d+1}(1 + 2^{d+1}) S(m) (1 + |x|)^{-(d+1)}`. -/
 theorem norm_fourier_le_weight (m : 𝓢(V, ℂ)) (x : V) :

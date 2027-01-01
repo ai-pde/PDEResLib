@@ -257,47 +257,29 @@ theorem tendsto_eLpNorm_convolution_sub {ι : Type*} {l : Filter ι} {K : ι →
   set ω : E → ℝ≥0∞ := fun t ↦ eLpNorm (fun x ↦ g (x - t) - g x) p μ
   set M : ℝ≥0∞ := 2 * eLpNorm g p μ
   have hM : M ≠ ⊤ := ENNReal.mul_ne_top (by simp) hg.eLpNorm_ne_top
-  have hωM : ∀ t, ω t ≤ M := fun t ↦ by
+  have hωM (t) : ω t ≤ M := by
     refine (eLpNorm_sub_le hp).trans_eq ?_
     change eLpNorm (g ∘ fun x ↦ x - t) p μ + eLpNorm g p μ = M
     rw [eLpNorm_comp_measurePreserving hg.aestronglyMeasurable (measurePreserving_sub_right μ t)]
     exact (two_mul _).symm
-  rw [ENNReal.tendsto_nhds_zero]
-  intro ε hε
-  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
-  obtain ⟨η, hη, hηC⟩ := ENNReal.exists_pos_mul_lt hC hε2.ne'
-  set η' := min η 1
-  have hη' : 0 < η' := lt_min hη one_pos
-  have hη'C : η' * C ≤ ε / 2 := by
-    refine le_trans ?_ hηC.le
-    gcongr
-    exact min_le_left _ _
+  refine ENNReal.tendsto_nhds_zero.2 fun ε hε ↦ ?_
+  obtain ⟨η, hη, hηC⟩ := ENNReal.exists_pos_mul_lt hC hε.ne'
   obtain ⟨δ, hδ, hωδ⟩ := Metric.eventually_nhds_iff_ball.1
-    (ENNReal.tendsto_nhds_zero.1 (tendsto_eLpNorm_comp_sub_sub hp hp' hg) η' hη')
-  have htM : Tendsto (fun i ↦ (∫⁻ t in (ball 0 δ)ᶜ, ‖K i t‖ₑ ∂μ) * M) l (𝓝 0) := by
-    simpa using ENNReal.Tendsto.mul_const (htail δ hδ) (Or.inr hM)
-  filter_upwards [hKi, hK1, hKC, ENNReal.tendsto_nhds_zero.1 htM (ε / 2) hε2]
-    with i hi hi1 hiC hitail
-  refine (eLpNorm_convolution_sub_le_lintegral hi hi1 hg hp).trans ?_
-  rw [← lintegral_add_compl _ (measurableSet_ball (x := (0 : E)) (ε := δ))]
-  have hη'top : η' ≠ ⊤ := (min_le_right η 1).trans_lt ENNReal.one_lt_top |>.ne
-  calc _ ≤ (∫⁻ t in ball 0 δ, ‖K i t‖ₑ * η' ∂μ) + ∫⁻ t in (ball 0 δ)ᶜ, ‖K i t‖ₑ * M ∂μ := by
-        refine add_le_add (lintegral_mono_ae ?_) (lintegral_mono fun t ↦ ?_)
-        · filter_upwards [ae_restrict_mem measurableSet_ball] with t ht
-          gcongr
-          exact hωδ t ht
-        · gcongr
-          exact hωM t
-    _ = (∫⁻ t in ball 0 δ, ‖K i t‖ₑ ∂μ) * η' + (∫⁻ t in (ball 0 δ)ᶜ, ‖K i t‖ₑ ∂μ) * M := by
-        rw [lintegral_mul_const' _ _ hη'top, lintegral_mul_const' _ _ hM]
-    _ ≤ C * η' + ε / 2 := by
+    (ENNReal.tendsto_nhds_zero.1 (tendsto_eLpNorm_comp_sub_sub hp hp' hg) η hη)
+  have htM : Tendsto (fun i ↦ η * C + (∫⁻ t in (ball 0 δ)ᶜ, ‖K i t‖ₑ ∂μ) * M) l (𝓝 (η * C)) := by
+    simpa using tendsto_const_nhds.add (ENNReal.Tendsto.mul_const (htail δ hδ) (.inr hM))
+  filter_upwards [hKi, hK1, hKC, htM.eventually_lt_const hηC] with i hi hi1 hiC hitail
+  refine (eLpNorm_convolution_sub_le_lintegral hi hi1 hg hp).trans (le_trans ?_ hitail.le)
+  rw [← lintegral_add_compl _ (measurableSet_ball (x := (0 : E)) (ε := δ)),
+    ← lintegral_mul_const' _ _ hM, mul_comm η]
+  refine add_le_add ?_ (lintegral_mono fun t ↦ by gcongr; exact hωM t)
+  calc _ ≤ ∫⁻ t in ball 0 δ, ‖K i t‖ₑ * η ∂μ := setLIntegral_mono_ae'
+        measurableSet_ball (.of_forall fun t ht ↦ by gcongr; exact hωδ t ht)
+    _ = (∫⁻ t in ball 0 δ, ‖K i t‖ₑ ∂μ) * η :=
+        lintegral_mul_const'' _ hi.aestronglyMeasurable.eNorm.restrict
+    _ ≤ C * η := by
         gcongr
         exact (setLIntegral_le_lintegral _ _).trans hiC
-    _ ≤ ε / 2 + ε / 2 := by
-        gcongr
-        rw [mul_comm]
-        exact hη'C
-    _ = ε := ENNReal.add_halves ε
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
   [μ.IsAddHaarMeasure] [CompleteSpace G] in

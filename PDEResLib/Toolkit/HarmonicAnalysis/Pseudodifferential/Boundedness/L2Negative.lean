@@ -1,5 +1,8 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Pseudodifferential.Calculus.Adjoint
-import PDEResLib.Toolkit.MeasureTheory.Convolution.ApproximateIdentity
+import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierDecayTopOrder
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.FourierL1KernelBound
+import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
+import PDEResLib.Toolkit.MeasureTheory.Convolution.KernelYoung
 
 /-!
 # Boundedness on `L²` for symbols of negative order
@@ -19,7 +22,7 @@ This file proves the estimate `‖Op(a) f‖_{L²} ≤ C ‖f‖_{L²}` for Schw
 ## Implementation notes
 
 For order less than minus the dimension the kernel is bounded by an integrable function of `x − y`,
-and Young's inequality applies. If the estimate holds for symbols of order `2m`, then it holds for
+and the Schur test applies. If the estimate holds for symbols of order `2m`, then it holds for
 symbols of order `m`, because `‖Op(a) f‖² = ⟨Op(a^* # a) f, f⟩`.
 -/
 
@@ -100,45 +103,33 @@ private theorem IsSymbol.exists_norm_fourier_snd_le (ha : IsSymbol 1 0 m a)
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x w, ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖ ≤ C * bracket w ^ (-(n : ℝ)) := by
   choose C hC0 hC using ha.exists_norm_iteratedFDeriv_snd_le
   let I := ∫ ξ : E, bracket ξ ^ m
-  have hI : 0 ≤ I := integral_nonneg fun ξ ↦ bracket_rpow_nonneg _ _
   have hsm (x : E) : ContDiff ℝ ∞ fun ξ ↦ a (x, ξ) := ha.contDiff.comp
     (contDiff_const.prodMk contDiff_id)
-  have hint (x : E) (j : ℕ) : Integrable fun ξ ↦ ‖iteratedFDeriv ℝ j (fun ξ ↦ a (x, ξ)) ξ‖ :=
+  have hint (x : E) (j : ℕ) : Integrable (iteratedFDeriv ℝ j fun ξ ↦ a (x, ξ)) :=
     ((integrable_bracket_rpow hm).const_mul (C j)).mono'
-      ((hsm x).continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm.aestronglyMeasurable
-      (.of_forall fun ξ ↦ by simpa using hC j x ξ)
-  have h1 (l : ℕ) : ∃ D : ℝ, 0 ≤ D ∧ ∀ x w, ‖w‖ ^ l * ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖ ≤ D := by
-    refine ⟨2 ^ l * ∑ j ∈ Finset.range (l + 1), C j * I, mul_nonneg (by positivity)
-      (Finset.sum_nonneg fun j _ ↦ mul_nonneg (hC0 j) hI), fun x w ↦ ?_⟩
-    have h2 := Real.pow_mul_norm_iteratedFDeriv_fourier_le (K := 0) (N := ⊤) (k := 0) (n := l)
-      (f := fun ξ ↦ a (x, ξ)) (hsm x) (fun k j hk _ ↦ by
-        have hk0 : k = 0 := by simpa using hk
-        simpa [hk0] using hint x j) le_rfl le_top w
-    simp only [norm_iteratedFDeriv_zero, pow_zero, one_mul, Nat.cast_zero, mul_zero, zero_add,
-      Finset.range_one, Finset.sum_product, Finset.sum_singleton] at h2
-    refine h2.trans (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j _ ↦ ?_) (by positivity))
+      ((hsm x).continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable
+      (.of_forall (hC j x))
+  have h1 (l : ℕ) (x w : E) : ‖w‖ ^ l * ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖ ≤ C l * I := by
+    have h2 := FourierDecayTopOrder.pow_mul_norm_fourier_le (N := l)
+      ((hsm x).of_le (by exact_mod_cast le_top)) (fun j _ ↦ hint x j) w
+    have h3 : 1 ≤ (2 * π) ^ l := one_le_pow₀ (by linarith [Real.two_le_pi])
+    rw [mul_assoc] at h2
+    refine (le_mul_of_one_le_left (by positivity) h3).trans (h2.trans ?_)
     rw [← integral_const_mul]
-    exact integral_mono (hint x j) ((integrable_bracket_rpow hm).const_mul _) (hC j x)
-  obtain ⟨A, hA0, hA⟩ := h1 0
-  obtain ⟨B, hB0, hB⟩ := h1 n
-  refine ⟨2 ^ n * (A + B), by positivity, fun x w ↦ ?_⟩
+    exact integral_mono (hint x l).norm ((integrable_bracket_rpow hm).const_mul _) (hC l x)
+  have hI : 0 ≤ I := integral_nonneg fun ξ ↦ bracket_rpow_nonneg _ _
+  refine ⟨2 ^ n * (C 0 * I + C n * I), by have := hC0 0; have := hC0 n; positivity, fun x w ↦ ?_⟩
   have hw := bracket_pos w
-  have h2 : bracket w ^ n ≤ 2 ^ n * (1 + ‖w‖ ^ n) := by
-    calc bracket w ^ n ≤ (1 + ‖w‖) ^ n := by gcongr; exact bracket_le_one_add w
-      _ ≤ 2 ^ (n - 1) * (1 ^ n + ‖w‖ ^ n) := add_pow_le zero_le_one (norm_nonneg w) n
-      _ ≤ 2 ^ n * (1 + ‖w‖ ^ n) := by
-          rw [one_pow]
-          gcongr
-          · exact one_le_two
-          · exact Nat.sub_le _ _
   rw [Real.rpow_neg hw.le, Real.rpow_natCast, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
-  have h3 := hA x w
-  have h4 := hB x w
-  rw [pow_zero, one_mul] at h3
   calc ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖ * bracket w ^ n
-      ≤ ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖ * (2 ^ n * (1 + ‖w‖ ^ n)) := by gcongr
-    _ = 2 ^ n * (‖𝓕 (fun ξ ↦ a (x, ξ)) w‖ + ‖w‖ ^ n * ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖) := by ring
-    _ ≤ 2 ^ n * (A + B) := by gcongr
+      ≤ ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖ * (2 ^ n * (1 + ‖w‖ ^ n)) := by
+        gcongr
+        exact (pow_le_pow_left₀ hw.le (bracket_le_one_add w) n).trans
+          (FourierL1Kernel.one_add_pow_le_two_pow_mul (norm_nonneg w) n)
+    _ = 2 ^ n * (‖w‖ ^ 0 * ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖
+          + ‖w‖ ^ n * ‖𝓕 (fun ξ ↦ a (x, ξ)) w‖) := by ring
+    _ ≤ 2 ^ n * (C 0 * I + C n * I) :=
+        mul_le_mul_of_nonneg_left (add_le_add (h1 0 x w) (h1 n x w)) (by positivity)
 
 variable [CompleteSpace F] [CompleteSpace G]
 
@@ -151,39 +142,18 @@ theorem IsSymbol.pseudodiffOp_eq_integral_kernel (ha : IsSymbol 1 0 m a)
   have hac : Continuous fun ξ ↦ a (x, ξ) := ha.contDiff.continuous.comp (Continuous.prodMk_right x)
   have hai : Integrable fun ξ ↦ a (x, ξ) := ((integrable_bracket_rpow hm).const_mul C).mono'
     hac.aestronglyMeasurable (.of_forall fun ξ ↦ hC () (x, ξ))
-  have hph : Continuous fun z : E × E ↦ (𝐞 (-⟪z.2 - x, z.1⟫_ℝ) : ℂ) :=
-    contDiff_fourierChar.continuous.comp ((continuous_snd.sub continuous_const).inner
-      continuous_fst).neg
-  have h1 : Integrable (fun z : E × E ↦ (𝐞 (-⟪z.2 - x, z.1⟫_ℝ) : ℂ) • a (x, z.1) (f z.2))
-      (volume.prod volume) := by
-    refine (hai.norm.mul_prod f.integrable.norm).mono' (hph.smul ((hac.comp
-      continuous_fst).clm_apply (f.continuous.comp continuous_snd))).aestronglyMeasurable
-      (.of_forall fun z ↦ ?_)
-    rw [norm_smul, Circle.norm_coe, one_mul]
-    exact (a (x, z.1)).le_opNorm _
-  have h2 (y : E) : 𝓕 (fun ξ ↦ a (x, ξ)) (y - x) (f y)
-      = ∫ ξ, (𝐞 (-⟪y - x, ξ⟫_ℝ) : ℂ) • a (x, ξ) (f y) := by
-    have h3 : Integrable fun ξ ↦ (𝐞 (-⟪ξ, y - x⟫_ℝ)) • a (x, ξ) :=
-      (Real.fourierIntegral_convergent_iff (y - x)).2 hai
-    rw [Real.fourier_eq, ContinuousLinearMap.integral_apply h3]
-    refine integral_congr_ae (.of_forall fun ξ ↦ ?_)
-    simp only [real_inner_comm ξ (y - x)]
-    rfl
-  simp only [h2]
-  rw [← integral_integral_swap h1, pseudodiffOp_apply ha]
-  refine integral_congr_ae (.of_forall fun ξ ↦ ?_)
-  have h4 : Integrable fun y ↦ (𝐞 (-⟪y, ξ⟫_ℝ) : ℂ) • f y :=
-    (Real.fourierIntegral_convergent_iff ξ).2 f.integrable
-  have h5 : 𝓕 f ξ = ∫ y, (𝐞 (-⟪y, ξ⟫_ℝ) : ℂ) • f y := by
-    rw [SchwartzMap.fourier_coe, Real.fourier_eq]
-    rfl
-  simp only [h5]
-  rw [← ContinuousLinearMap.integral_comp_comm _ h4, ← integral_smul]
-  refine integral_congr_ae (.of_forall fun y ↦ ?_)
-  simp only [map_smul, smul_smul]
-  rw [← Circle.coe_mul, ← AddChar.map_add_eq_mul, inner_sub_left]
-  congr 4
-  ring
+  have hai' : Integrable fun ξ ↦ 𝐞 ⟪ξ, x⟫_ℝ • a (x, ξ) := by
+    simpa using (Real.fourierIntegral_convergent_iff (-x)).2 hai
+  -- The Fourier transform is self-adjoint.
+  have h := VectorFourier.integral_bilin_fourierIntegral_eq_flip (L := innerₗ E) (μ := volume)
+    (ν := volume) (ContinuousLinearMap.id ℂ (F →L[ℂ] G)) Real.continuous_fourierChar
+    continuous_inner hai' f.integrable
+  simp only [flip_innerₗ] at h
+  simp only [← FourierSchwartz.fourier_modulation_apply]
+  refine (pseudodiffOp_apply ha f x).trans (Eq.trans (integral_congr_ae (.of_forall fun ξ ↦ ?_))
+    h.symm)
+  simp only [real_inner_comm ξ x]
+  rfl
 
 /-- **Boundedness on `L²` for symbols of order less than minus the dimension.** -/
 theorem IsSymbol.isL2Bounded_of_lt (ha : IsSymbol 1 0 m a) (hm : m < -Module.finrank ℝ E) :
@@ -192,35 +162,24 @@ theorem IsSymbol.isL2Bounded_of_lt (ha : IsSymbol 1 0 m a) (hm : m < -Module.fin
   obtain ⟨C, hC0, hC⟩ := ha.exists_norm_fourier_snd_le hm n
   let k : E → ℝ := fun z ↦ C * bracket z ^ (-(n : ℝ))
   have hk : Integrable k := (integrable_bracket_rpow (by simp [n])).const_mul C
+  have hkc : Continuous k := continuous_const.mul (contDiff_bracket_rpow _).continuous
   refine ⟨(∫⁻ z, ‖k z‖ₑ).toReal, ENNReal.toReal_nonneg, fun f ↦ ?_⟩
-  -- The pointwise bound by a convolution.
-  have h1 (x : E) : ‖pseudodiffOp a f x‖ ≤ ∫ t, k t * ‖f (x - t)‖ := by
-    have h2 : ∫ t, k t * ‖f (x - t)‖ = ∫ y, k (x - y) * ‖f y‖ := by
-      rw [← integral_sub_left_eq_self (fun y ↦ k (x - y) * ‖f y‖) volume x]
-      simp
-    have hkc : Continuous k := continuous_const.mul (contDiff_bracket_rpow _).continuous
-    have h3 : Integrable fun y ↦ k (x - y) * ‖f y‖ := by
-      refine (f.integrable.norm.const_mul C).mono' ((hkc.comp (continuous_const.sub
-        continuous_id)).mul f.continuous.norm).aestronglyMeasurable (.of_forall fun y ↦ ?_)
-      have h4 : bracket (x - y) ^ (-(n : ℝ)) ≤ 1 :=
-        Real.rpow_le_one_of_one_le_of_nonpos (one_le_bracket _) (by simp)
-      have h5 := bracket_rpow_nonneg (x - y) (-(n : ℝ))
-      rw [Real.norm_of_nonneg (by positivity)]
-      gcongr
-      exact mul_le_of_le_one_right hC0 h4
-    rw [ha.pseudodiffOp_eq_integral_kernel hm, h2]
-    refine norm_integral_le_of_norm_le h3 (.of_forall fun y ↦ ?_)
-    refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
-    gcongr
-    refine (hC x (y - x)).trans_eq ?_
-    simp only [k, bracket_rpow_eq, norm_sub_rev]
+  -- The kernel is bounded by `k (y - x)`.
+  have h1 (x : E) : ‖pseudodiffOp a f x‖ₑ ≤ ∫⁻ y, ‖k (y - x)‖ₑ * ‖f y‖ₑ := by
+    rw [ha.pseudodiffOp_eq_integral_kernel hm]
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun y ↦ ?_)
+    refine (ContinuousLinearMap.le_opENorm _ _).trans (mul_le_mul_left ?_ _)
+    exact eNorm_le_iff_norm_le.2 ((hC x (y - x)).trans (le_abs_self _))
   have h2 : eLpNorm (pseudodiffOp a f) 2 volume
       ≤ (∫⁻ z, ‖k z‖ₑ) * eLpNorm f 2 volume := by
-    refine le_trans (eLpNorm_mono_real
-      (pseudodiffOp a f).continuous.aestronglyMeasurable h1) ?_
-    refine (eLpNorm_convolution_lsmul_le (μ := volume) (p := 2) hk.1
-      f.continuous.norm.aestronglyMeasurable (by norm_num)).trans_eq ?_
-    rw [eLpNorm_norm _ f.continuous.aestronglyMeasurable]
+    refine (eLpNorm_mono_eNorm (pseudodiffOp a f).continuous.aestronglyMeasurable fun x ↦
+      (h1 x).trans_eq (eNorm_eq_self _).symm).trans ?_
+    rw [← eLpNorm_eNorm _ f.continuous.aestronglyMeasurable]
+    exact eLpNorm_lintegral_mul_le_of_forall_lintegral_le (k := fun x y ↦ ‖k (y - x)‖ₑ)
+      (hkc.measurable.comp (measurable_snd.sub measurable_fst)).eNorm
+      (fun x ↦ (lintegral_sub_right_eq_self (fun z ↦ ‖k z‖ₑ) x).le)
+      (fun y ↦ (lintegral_sub_left_eq_self (fun z ↦ ‖k z‖ₑ) y).le)
+      f.continuous.eNorm.measurable.aemeasurable one_le_two
   rw [SchwartzMap.norm_toLp, SchwartzMap.norm_toLp, ← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono
     (ENNReal.mul_ne_top hk.2.ne (f.memLp 2 two_ne_zero volume).eLpNorm_ne_top) h2
@@ -248,9 +207,7 @@ theorem IsSymbol.norm_pseudodiffOp_sq (ha : IsSymbol 1 0 m a) (f : 𝓢(E, F)) :
       = ∫ x, ⟪pseudodiffOp (PDEResLib.symbolComp (PDEResLib.symbolAdjoint a) a) f x, f x⟫_ℂ := by
   rw [← pseudodiffOp_comp ha.symbolAdjoint ha, ContinuousLinearMap.comp_apply,
     ← integral_inner_pseudodiffOp ha, norm_toLp_two_sq, ← integral_complex_ofReal]
-  refine integral_congr_ae (.of_forall fun x ↦ ?_)
-  simp only [inner_self_eq_norm_sq_to_K]
-  norm_cast
+  simp
 
 /-- If `Op(a^* # a)` is bounded on `L²`, then so is `Op(a)`. -/
 theorem IsSymbol.isL2Bounded_of_adjoint_comp (ha : IsSymbol 1 0 m a)
@@ -282,8 +239,7 @@ theorem IsSymbol.isL2Bounded_of_neg (ha : IsSymbol 1 0 m a) (hm : m < 0) :
   obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (Module.finrank ℝ E / (-m)) one_lt_two
   refine h k (ha.symbolAdjoint.symbolComp ha) ?_
   rw [div_lt_iff₀ (by linarith)] at hk
-  have h2 : (0 : ℝ) < 2 ^ k := by positivity
-  nlinarith
+  linarith
 
 end Negative
 

@@ -247,8 +247,7 @@ private theorem lintegral_perimeter_le_of_memLp (hu : MemLp u 1 (μ.restrict Ω)
     have h1 : ∫⁻ t : ℝ, ∑' k, d k t ≠ ⊤ := by
       rw [lintegral_tsum hdm]
       refine ne_top_of_le_ne_top (b := ∑' k : ℕ, (2⁻¹ : ℝ≥0∞) ^ k) ?_ (tsum_le_tsum fun k ↦ ?_)
-      · rw [ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv]
-        exact ENNReal.ofNat_ne_top
+      · simp
       · rw [lintegral_measure_symmDiff_superlevel (hgm (N k)) hum]
         exact (hN k).le
     filter_upwards [ae_lt_top' (AEMeasurable.tsum hdm) h1] with t ht

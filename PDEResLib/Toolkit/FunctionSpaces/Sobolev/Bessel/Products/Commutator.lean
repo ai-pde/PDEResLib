@@ -232,9 +232,7 @@ variable {F₁ F₂ F₃ : Type*} [NormedAddCommGroup F₁] [InnerProductSpace �
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- If `(Module.finrank ℝ E : ℝ) < 2 * (s - 1)`, then `1` is bounded above by `s`. -/
 theorem one_le_of_finrank_lt_sub_one [NormedSpace ℝ E]
-    (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1)) : 1 ≤ s := by
-  have : (0 : ℝ) ≤ Module.finrank ℝ E := Nat.cast_nonneg _
-  linarith
+    (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1)) : 1 ≤ s := by linarith
 
 /-- `∫ ⟨ξ⟩ ‖𝓕u(ξ)‖ dξ ≤ C_{E,s−1} ‖u‖_{H^s}` (via `J¹u ∈ H^{s−1}`); no condition on `s` is needed
 in `ℝ≥0∞`. -/

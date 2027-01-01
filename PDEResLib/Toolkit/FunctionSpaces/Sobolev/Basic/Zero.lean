@@ -852,9 +852,7 @@ Riesz map is an isometry), so no second norm is introduced. (Mathlib has no inne
 `StrongDual`.) -/
 instance HkNeg.instInnerProductSpace : InnerProductSpace ℝ (HkNeg μ Ω k F) where
   inner ℓ ℓ' := ⟪(HkZero.riesz μ Ω k F).symm ℓ, (HkZero.riesz μ Ω k F).symm ℓ'⟫
-  norm_sq_eq_re_inner ℓ := by
-    rw [← (HkZero.riesz μ Ω k F).symm.norm_map ℓ]
-    exact norm_sq_eq_re_inner (𝕜 := ℝ) _
+  norm_sq_eq_re_inner ℓ := by simp
   conj_inner_symm ℓ ℓ' := inner_conj_symm (𝕜 := ℝ) _ _
   add_left ℓ ℓ' ℓ'' := by simp only [map_add, inner_add_left]
   smul_left ℓ ℓ' c := by
@@ -915,6 +913,21 @@ theorem tendsto_setIntegral_smul_of_tendsto_eLpNorm {G : Type*} [NormedAddCommGr
   rw [e ha₀] at this
   exact this.congr fun n ↦ e (ha n)
 
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [CompleteSpace F] [IsLocallyFiniteMeasure μ]
+  [Fact (1 ≤ p)] in
+/-- If `u = 0` outside `Ω ⊆ Ω'`, then `‖u - v 1_Ω‖_{Lᵖ(Ω')} = ‖u - v‖_{Lᵖ(Ω)}`. -/
+theorem eLpNorm_sub_indicator_eq_of_le {G : Type*} [NormedAddCommGroup G] (hΩ : Ω ≤ Ω')
+    {u : E → G} (hu : ∀ x ∉ (Ω : Set E), u x = 0) (v : E → G) :
+    eLpNorm (fun x ↦ u x - (Ω : Set E).indicator v x) p (μ.restrict Ω') =
+      eLpNorm (fun x ↦ u x - v x) p (μ.restrict Ω) := by
+  have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
+  have e : (fun x ↦ u x - (Ω : Set E).indicator v x) =
+      (Ω : Set E).indicator fun x ↦ u x - v x := by
+    funext x
+    by_cases hx : x ∈ (Ω : Set E) <;> simp [hx, hu]
+  rw [e, eLpNorm_indicator_eq_eLpNorm_restrict hΩm.nullMeasurableSet,
+    Measure.restrict_restrict hΩm, Set.inter_eq_left.2 hΩ]
+
 omit [CompleteSpace F] in
 /-- Passing to the limit in the integration by parts, for functions vanishing outside `Ω ⊆ Ω'`:
 if `aₙ` has the weak differential `L ∘ bₙ` on `Ω'`, `aₙ` and `bₙ` vanish outside `Ω`, and
@@ -926,49 +939,16 @@ private theorem hasWeakFDeriv_indicator_of_tendsto {G₁ G₂ : Type*} [NormedAd
     (L : G₂ ≃ₗᵢ[ℝ] (E →L[ℝ] G₁)) (hΩ : Ω ≤ Ω') {a : ℕ → E → G₁} {b : ℕ → E → G₂}
     {a₀ : E → G₁} {b₀ : E → G₂} (hab : ∀ n, HasWeakFDeriv μ Ω' (a n) (fun x ↦ L (b n x)))
     (ha0 : ∀ n, ∀ x ∉ (Ω : Set E), a n x = 0) (hb0 : ∀ n, ∀ x ∉ (Ω : Set E), b n x = 0)
-    (ha : ∀ n, MemLp (a n) p (μ.restrict Ω)) (hb : ∀ n, MemLp (b n) p (μ.restrict Ω))
     (ha₀ : MemLp a₀ p (μ.restrict Ω)) (hb₀ : MemLp b₀ p (μ.restrict Ω))
     (hta : Tendsto (fun n ↦ eLpNorm (fun x ↦ a n x - a₀ x) p (μ.restrict Ω)) atTop (𝓝 0))
     (htb : Tendsto (fun n ↦ eLpNorm (fun x ↦ b n x - b₀ x) p (μ.restrict Ω)) atTop (𝓝 0)) :
     HasWeakFDeriv μ Ω' ((Ω : Set E).indicator a₀) (fun x ↦ L ((Ω : Set E).indicator b₀ x)) := by
-  have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
-  have hΩ'm : MeasurableSet (Ω' : Set E) := Ω'.isOpen.measurableSet
-  have hli := locallyIntegrableOn_of_memLp_restrict (memLp_indicator_of_le hΩ ha₀) Fact.out
-  have hli1 := locallyIntegrableOn_of_memLp_restrict (memLp_indicator_of_le hΩ hb₀) Fact.out
-  refine ⟨(L : G₂ →L[ℝ] E →L[ℝ] G₁).locallyIntegrableOn_comp hli1, fun v ↦ ?_⟩
-  let C : G₂ →L[ℝ] G₁ := (ContinuousLinearMap.apply ℝ G₁ v).comp (L : G₂ →L[ℝ] E →L[ℝ] G₁)
-  refine ⟨hli, C.locallyIntegrableOn_comp hli1, fun ψ ↦ ?_⟩
-  have hψ' : Continuous fun x ↦ fderiv ℝ ψ x v :=
-    (ψ.contDiff.continuous_fderiv (by simp)).clm_apply continuous_const
-  have hL := tendsto_setIntegral_smul_of_tendsto_eLpNorm hψ'
-    (ψ.hasCompactSupport.fderiv_apply ℝ v) ha ha₀ hta
-  have hR := (tendsto_setIntegral_smul_of_tendsto_eLpNorm ψ.continuous ψ.hasCompactSupport
-    (fun n ↦ C.comp_memLp' (hb n)) (C.comp_memLp' hb₀)
-    (tendsto_eLpNorm_zero_of_ae_le_mul ‖C‖
-      (fun n ↦ ((C.comp_memLp' (hb n)).sub (C.comp_memLp' hb₀)).aestronglyMeasurable)
-      (fun n ↦ ae_of_all _ fun x ↦ by
-      simp only [Function.comp_apply, ← map_sub]
-      exact C.le_opNorm _) htb)).neg
-  have hn : ∀ n, ∫ x in Ω, fderiv ℝ ψ x v • a n x ∂μ =
-      -∫ x in Ω, ψ x • (C ∘ b n) x ∂μ := by
-    intro n
-    have hw := ((hab n).hasWeakLineDeriv v).setIntegral_fderiv_smul_eq ψ
-    rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hΩ'm hΩ
-      (fun x hx ↦ by simp [ha0 n x hx.2]),
-      setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hΩ'm hΩ
-      (fun x hx ↦ by simp [hb0 n x hx.2])] at hw
-    exact hw
-  have key := tendsto_nhds_unique (hL.congr hn) hR
-  rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hΩ'm hΩ
-      (fun x hx ↦ by simp [Set.indicator_of_notMem hx.2]),
-    setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hΩ'm hΩ
-      (fun x hx ↦ by simp [Set.indicator_of_notMem hx.2])]
-  refine Eq.trans (setIntegral_congr_fun hΩm fun x hx ↦ ?_) (key.trans ?_)
-  · simp only [Set.indicator_of_mem hx]
-  · congr 1
-    refine setIntegral_congr_fun hΩm fun x hx ↦ ?_
-    simp only [Set.indicator_of_mem hx, Function.comp_apply]
-    rfl
+  refine hasWeakFDeriv_of_tendsto_eLpNorm hab (memLp_indicator_of_le hΩ ha₀)
+    ((L : G₂ →L[ℝ] E →L[ℝ] G₁).comp_memLp' (memLp_indicator_of_le hΩ hb₀))
+    (hta.congr fun n ↦ (eLpNorm_sub_indicator_eq_of_le hΩ (ha0 n) a₀).symm)
+    (htb.congr fun n ↦ (eLpNorm_sub_indicator_eq_of_le hΩ (hb0 n) b₀).symm.trans ?_)
+  simpa only [map_sub] using (eLpNorm_linearIsometryEquiv_comp L
+    (fun x ↦ b n x - (Ω : Set E).indicator b₀ x)).symm
 
 variable [μ.IsAddHaarMeasure]
 
@@ -991,8 +971,6 @@ theorem MemWkpZero.hasWeakFTaylorSeriesUpTo_indicator (h : MemWkpZero μ Ω p k 
       ((φ n).contDiff.of_le (by exact_mod_cast le_top)).contDiffOn).2 j hj)
     (fun n x hx ↦ iteratedFDeriv_testFunction_eq_zero (φ n) j hx)
     (fun n x hx ↦ iteratedFDeriv_testFunction_eq_zero (φ n) (j + 1) hx)
-    (fun n ↦ memLp_iteratedFDeriv_testFunction (φ n) j)
-    (fun n ↦ memLp_iteratedFDeriv_testFunction (φ n) (j + 1))
     (hf.memLp_weakIteratedFDeriv hj.le) (hf.memLp_weakIteratedFDeriv hj) (hφ j hj.le)
     (hφ (j + 1) hj)
 
@@ -1017,24 +995,14 @@ extension by zero. The approximating test functions are those of `f`, viewed in 
 theorem MemWkpZero.indicator (h : MemWkpZero μ Ω p k f) (hΩ : Ω ≤ Ω') :
     MemWkpZero μ Ω' p k ((Ω : Set E).indicator f) := by
   obtain ⟨φ, hφ⟩ := h.2
-  have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
-  have hres : (μ.restrict Ω').restrict Ω = μ.restrict Ω := by
-    rw [Measure.restrict_restrict hΩm, Set.inter_eq_left.2 hΩ]
   have hmono : ∀ n, ((TestFunction.monoCLM ℝ (φ n) : 𝓓(Ω', F)) : E → F) = φ n := fun n ↦ by
     simp [hΩ]
   refine ⟨h.memWkp_indicator hΩ, fun n ↦ TestFunction.monoCLM ℝ (φ n), fun j hj ↦
     (hφ j hj).congr fun n ↦ ?_⟩
-  rw [← hres]
-  refine (eLpNorm_indicator_eq_eLpNorm_restrict (μ := μ.restrict Ω') (p := p)
-    (f := fun x ↦ iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x)
-    hΩm.nullMeasurableSet).symm.trans
-    (eLpNorm_congr_ae ?_)
+  refine (eLpNorm_sub_indicator_eq_of_le hΩ
+    (fun x ↦ iteratedFDeriv_testFunction_eq_zero (φ n) j) _).symm.trans (eLpNorm_congr_ae ?_)
   filter_upwards [h.weakIteratedFDeriv_indicator_ae_eq hΩ hj] with x hx
   rw [hx, hmono]
-  by_cases hxΩ : x ∈ (Ω : Set E)
-  · simp only [Set.indicator_of_mem hxΩ]
-  · simp only [Set.indicator_of_notMem hxΩ, iteratedFDeriv_testFunction_eq_zero (φ n) j hxΩ,
-      sub_zero]
 
 end Extension
 

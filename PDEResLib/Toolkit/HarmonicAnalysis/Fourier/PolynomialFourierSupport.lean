@@ -39,8 +39,7 @@ theorem integral_fourier_eq_apply_zero (ψ : 𝓢(V, ℂ)) : ∫ ξ, (𝓕 ψ : 
   have h := congrArg (fun f : 𝓢(V, ℂ) ↦ f 0)
     (FourierTransform.fourierInv_fourier_eq (F := 𝓢(V, ℂ)) ψ)
   rw [← h, fourierInv_coe, Real.fourierInv_eq]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun v ↦ ?_)
-  simp [inner_zero_right]
+  simp
 
 /-- The Fourier transform of Lebesgue measure (the constant function `1`) is the Dirac mass
 at `0`. -/

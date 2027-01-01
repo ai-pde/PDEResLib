@@ -145,9 +145,7 @@ theorem exists_mvPolynomial_of_iteratedFDeriv_eq_zero [Finite ι]
     rw [eq_sum_iteratedFDeriv_of_eq_zero hu hk x, map_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [map_mul, MvPolynomial.eval_C, eval_multilinearPoly]
-    congr 2
-    ext l
-    exact (b.sum_repr x).symm
+    simp
 
 end TaylorPolynomial
 

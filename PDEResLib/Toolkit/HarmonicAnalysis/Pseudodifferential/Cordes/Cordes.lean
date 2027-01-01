@@ -75,8 +75,7 @@ theorem exists_enorm_leftSymbolPairing_le (hd : Module.finrank ℝ E < 4) :
       ((w.memLp 2 two_ne_zero volume).integrable_norm_pow (by norm_num))
       (Eventually.of_forall fun x ↦ sq_nonneg ‖w x‖)]
     apply lintegral_congr
-    intro x
-    rw [← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _)]
+    simp
   have hW₀ : W ≠ 0 := hWe ▸ ENNReal.ofReal_ne_zero_iff.mpr hpos
   have hWt : W ≠ ⊤ := hWe ▸ ENNReal.ofReal_ne_top
   let B := ∫⁻ x : E, inverseHelmholtzWeightSq x
@@ -164,8 +163,6 @@ private theorem integrable_leftQuantize_integrand {a : P → ℂ} (ha : Continuo
   refine ((𝓕 g).integrable.norm.const_mul M).mono'
     (Continuous.aestronglyMeasurable ?_) (Eventually.of_forall
       (norm_leftQuantize_integrand_le hM g x))
-  have ht := (WithLp.prodContinuousLinearEquiv 2 ℝ E E).symm.continuous
-  have hg := (𝓕 g).continuous
   fun_prop
 
 /-- The left quantization of a bounded continuous symbol gives continuous functions. -/

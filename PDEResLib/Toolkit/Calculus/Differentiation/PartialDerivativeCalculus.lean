@@ -60,14 +60,12 @@ theorem pd_const_mul (c : ℝ) (hf : DifferentiableAt ℝ f x) :
 /-- The partial derivatives of a constant function vanish. -/
 theorem pd_const (c : ℝ) : pd k (fun _ : EuclideanSpace ℝ (Fin d) ↦ c) x = 0 := by
   unfold pd
-  rw [fderiv_fun_const]
-  rfl
+  simp
 
 /-- The partial derivative of `-f` is minus that of `f`. -/
 theorem pd_neg : pd k (fun y ↦ -f y) x = -pd k f x := by
   unfold pd
-  rw [fderiv_fun_neg]
-  rfl
+  simp
 
 /-- The partial derivative of `f²` is `2 f ∂ₖf`. -/
 theorem pd_pow_two (hf : DifferentiableAt ℝ f x) :

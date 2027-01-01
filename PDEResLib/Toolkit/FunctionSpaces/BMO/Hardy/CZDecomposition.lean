@@ -280,15 +280,77 @@ end AtomicGauge
 /-- The constant `7 · 8ⁿ Rⁿ / (2R)^{n/2}`, `R = 2^k`, of `AtomicGauge.le_sqrt_integral_sq`. -/
 def czConst (n : ℕ) (k : ℤ) : ℝ := 7 * 8 ^ n * ((2 : ℝ) ^ k) ^ n / Real.sqrt ((2 * 2 ^ k) ^ n)
 
+/-- At a height above the supremum of `|h|` there are no cubes, and the good part is `h`. -/
+private theorem czGood_eq_self {M : ℝ} (hM : ∀ᵐ x, |h x| ≤ M) (hl : M ≤ l) : czGood h l = h :=
+  funext fun x ↦ czGood_of_notMem fun hx ↦ by
+    obtain ⟨Q, hQ, -⟩ := mem_czSet_iff.mp hx
+    refine hQ.1.not_ge ((lintegral_mono_ae (ae_restrict_of_ae (hM.mono fun x hx ↦ ?_))).trans_eq
+      (setLIntegral_const _ _))
+    rw [enorm_cplx, Real.eNorm_eq_ofReal_abs]
+    exact ENNReal.ofReal_le_ofReal (hx.trans hl)
+
+/-- The good part of a mean-zero function supported in `cube 0 R`, at a height `l` with
+`∫ |h| ≤ l (2R)ⁿ`, is bounded by `2ⁿ l` and has mean zero on `cube 0 (2R)`. -/
+private theorem bddMeanZero_czGood (hn : 0 < n) {k : ℤ} (hh : Integrable h) (hl : 0 < l)
+    (hsupp : Function.support h ⊆ cube 0 (2 ^ k)) (hI : ∫ x, |h x| ≤ l * (2 * 2 ^ k) ^ n)
+    (hmean : ∫ x, h x = 0) : BddMeanZero (czGood h l) 0 (2 * 2 ^ k) (2 ^ n * l) := by
+  refine ⟨by positivity, (integrable_czGood hh _).aestronglyMeasurable, fun x hx ↦ ?_,
+    ae_abs_czGood_le hn hh hl, ?_⟩
+  · by_contra hxc
+    have hxΩ : x ∉ czSet (cplx h) l := fun h' ↦
+      have ⟨Q, hQ, hxQ⟩ := mem_czSet_iff.mp h'
+      hxc (czCube_subset_cube hh hsupp hI hQ hxQ)
+    rw [Function.mem_support, czGood_of_notMem hxΩ] at hx
+    exact hxc (cube_mono 0 (by linarith [DyadicCube.two_zpow_pos k]) (hsupp hx))
+  · simpa [hmean] using setIntegral_czGood (l := l) hh (E := univ) fun Q _ ↦ .inl (subset_univ _)
+
+/-- **The pieces at one height**: the difference of the good parts at the heights `2l` and `l` has
+size at most `3 · 4ⁿ l⁻¹ ∫ h²`. -/
+private theorem AtomicGauge.czGood_sub {P : (EuclideanSpace ℝ (Fin n) → ℝ) → ℝ → Prop}
+    (hP : AtomicGauge P) (hn : 0 < n) (hh : Integrable h) (hh2 : Integrable fun x ↦ h x ^ 2)
+    (hl : 0 < l) : P (czGood h (2 * l) - czGood h l) (3 * 4 ^ n * (∫ x, h x ^ 2) / l) := by
+  have hl2 : l ≤ 2 * l := by linarith
+  have hi := (integrable_czGood hh (2 * l)).sub (integrable_czGood hh l)
+  have hX (Q : DyadicCube n) : 3 * 2 ^ n * l * (2 * 2 ^ Q.j) ^ n =
+      3 * 4 ^ n * l * volume.real Q.set := by
+    rw [DyadicCube.volume_real_set, show (4 : ℝ) = 2 * 2 by norm_num, mul_pow, mul_pow]
+    ring
+  obtain ⟨hs, hle⟩ := summable_volume_real_czCubes hh hh2 hl
+  refine hP.mono _ _ _ _ .rfl ?_ (hP.tsum (czCubes (cplx h) l) _
+    (fun Q ↦ 3 * 2 ^ n * l * (2 * 2 ^ Q.j) ^ n) czCubes_pairwiseDisjoint hi
+    (fun x hx ↦ ?_) (fun Q hQ ↦ hP.piece _ _ _ _ ⟨DyadicCube.two_zpow_pos _,
+      hi.aestronglyMeasurable.indicator Q.measurableSet_set,
+      support_indicator_subset.trans (DyadicCube.set_subset_cube Q), ?_, ?_⟩) ?_)
+  · simp_rw [hX, tsum_mul_left]
+    refine (mul_le_mul_of_nonneg_left hle (by positivity)).trans_eq ?_
+    field_simp
+  · have hxΩ : x ∉ czSet (cplx h) l := fun h' ↦
+      have ⟨Q, hQ, hxQ⟩ := mem_czSet_iff.mp h'
+      hx Q hQ hxQ
+    rw [Pi.sub_apply, czGood_of_notMem hxΩ, czGood_of_notMem fun h' ↦
+      hxΩ (czSet_anti hn hh hl hl2 h'), sub_self]
+  · filter_upwards [ae_abs_czGood_le hn hh (hl.trans_le hl2), ae_abs_czGood_le hn hh hl]
+      with x h1 h2
+    refine (norm_indicator_le_norm_self (czGood h (2 * l) - czGood h l) x).trans
+      ((abs_sub _ _).trans ((add_le_add h1 h2).trans_eq (by ring)))
+  · rw [integral_indicator Q.measurableSet_set]
+    simp only [Pi.sub_apply]
+    rw [integral_sub (integrable_czGood hh _).integrableOn (integrable_czGood hh _).integrableOn,
+      setIntegral_czGood hh fun Q' ↦ subset_or_disjoint_of_mem_czCubes hn hh hl hl2 hQ,
+      setIntegral_czGood hh fun Q' ↦ subset_or_disjoint_of_mem_czCubes hn hh hl le_rfl hQ,
+      sub_self]
+  · simp_rw [hX]
+    exact hs.mul_left _
+
 /-- **`L²` functions are atomic**: a bounded mean-zero `h` supported in `cube 0 (2^k)` has
 `P h ≤ czConst n k · ‖h‖₂` for every atomic gauge `P`. -/
 theorem AtomicGauge.le_sqrt_integral_sq {P : (EuclideanSpace ℝ (Fin n) → ℝ) → ℝ → Prop}
     (hP : AtomicGauge P) (hn : 0 < n) (k : ℤ) (hh : Integrable h) {M : ℝ}
     (hM : ∀ᵐ x, |h x| ≤ M) (hsupp : Function.support h ⊆ cube 0 (2 ^ k))
     (hmean : ∫ x, h x = 0) : P h (czConst n k * Real.sqrt (∫ x, h x ^ 2)) := by
-  set R : ℝ := 2 ^ k
+  set R : ℝ := 2 ^ k with hRdef
   have hR : 0 < R := DyadicCube.two_zpow_pos k
-  set V : ℝ := (2 * R) ^ n
+  set V : ℝ := (2 * R) ^ n with hVdef
   have hV : 0 < V := by positivity
   have hh2 : Integrable fun x ↦ h x ^ 2 := by
     simpa [pow_two] using hh.bdd_mul hh.aestronglyMeasurable (c := M)
@@ -296,21 +358,14 @@ theorem AtomicGauge.le_sqrt_integral_sq {P : (EuclideanSpace ℝ (Fin n) → ℝ
   set A := ∫ x, h x ^ 2
   have hA : 0 ≤ A := integral_nonneg fun x ↦ sq_nonneg _
   rcases hA.eq_or_lt with hA0 | hApos
-  · have h0 : (fun x ↦ h x ^ 2) =ᵐ[volume] 0 :=
-      (integral_eq_zero_iff_of_nonneg (fun x ↦ sq_nonneg _) hh2).mp hA0.symm
-    refine hP.mono 0 h 0 _ (h0.mono fun x hx ↦ ?_) (by rw [← hA0, Real.sqrt_zero, mul_zero])
-      hP.zero
-    exact (pow_eq_zero_iff two_ne_zero).mp hx |>.symm
-  -- the heights `l_j = 2^j l₀`, `l₀ = (A / V)^{1/2}`
+  · have h0 := (integral_eq_zero_iff_of_nonneg (fun x ↦ sq_nonneg _) hh2).mp hA0.symm
+    exact hP.mono 0 h 0 _ (h0.mono fun x hx ↦ ((pow_eq_zero_iff two_ne_zero).mp hx).symm)
+      (by rw [← hA0, Real.sqrt_zero, mul_zero]) hP.zero
+  -- the heights `2^j l₀`, `l₀ = (A / V)^{1/2}`
   set l₀ := Real.sqrt (A / V)
   have hl₀ : 0 < l₀ := Real.sqrt_pos.mpr (div_pos hApos hV)
   have hl₀sq : A = l₀ ^ 2 * V := by
     rw [Real.sq_sqrt (div_pos hApos hV).le, div_mul_cancel₀ _ hV.ne']
-  set lv : ℕ → ℝ := fun j ↦ 2 ^ j * l₀
-  have hlv : ∀ j, 0 < lv j := fun j ↦ by positivity
-  have hlv_mono : ∀ j, lv j ≤ lv (j + 1) := fun j ↦ by
-    simp only [lv, pow_succ]; nlinarith [pow_pos (two_pos (α := ℝ)) j]
-  set G : ℕ → EuclideanSpace ℝ (Fin n) → ℝ := fun j ↦ czGood h (lv j)
   -- `⨍_{cube 0 R} |h| ≤ l₀`, by `|h| ≤ l₀ / 2 + h² / (2 l₀)`
   have hI : ∫ x, |h x| ≤ l₀ * V := by
     rw [← setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
@@ -322,125 +377,32 @@ theorem AtomicGauge.le_sqrt_integral_sq {P : (EuclideanSpace ℝ (Fin n) → ℝ
           gcongr
           exact setIntegral_le_integral hh2 (ae_of_all _ fun x ↦ sq_nonneg _)
       _ = l₀ * V := by rw [hl₀sq]; field_simp; ring
-  have hIj : ∀ j, ∫ x, |h x| ≤ lv j * (2 * R) ^ n := fun j ↦
-    hI.trans (mul_le_mul_of_nonneg_right (le_mul_of_one_le_left hl₀.le (one_le_pow₀ one_le_two))
-      hV.le)
-  have hcube : ∀ j, ∀ Q ∈ czCubes (cplx h) (lv j), Q.set ⊆ cube 0 (2 * R) := fun j _ hQ ↦
-    czCube_subset_cube hh hsupp (hIj j) hQ
-  -- at a height above `M` there are no cubes
-  obtain ⟨K, hK⟩ : ∃ K : ℕ, M ≤ lv K := by
-    obtain ⟨K, hK⟩ := pow_unbounded_of_one_lt (M / l₀) one_lt_two
-    exact ⟨K, ((div_lt_iff₀ hl₀).mp hK).le⟩
-  have hGK : G K = h := funext fun x ↦ czGood_of_notMem fun hx ↦ by
-    obtain ⟨Q, hQ, -⟩ := mem_czSet_iff.mp hx
-    have hQ1 := hQ.1
-    simp_rw [enorm_cplx] at hQ1
-    refine hQ1.not_ge ?_
-    calc ∫⁻ x in Q.set, ‖h x‖ₑ ≤ ∫⁻ _ in Q.set, ENNReal.ofReal M :=
-          lintegral_mono_ae ((ae_restrict_of_ae hM).mono fun x hx ↦ by
-            rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal hx)
-      _ ≤ ENNReal.ofReal (lv K) * volume Q.set := by
-          rw [setLIntegral_const]; gcongr
-  have htel : G 0 + ∑ j ∈ Finset.range K, (G (j + 1) - G j) = h := by
-    rw [Finset.sum_range_sub, ← hGK, add_sub_cancel]
-  -- the piece `g_0`
-  have hG0 : BddMeanZero (G 0) 0 (2 * R) (2 ^ n * lv 0) := by
-    refine ⟨by positivity, (integrable_czGood hh _).aestronglyMeasurable, fun x hx ↦ ?_,
-      ae_abs_czGood_le hn hh (hlv 0), ?_⟩
-    · by_contra hxc
-      have hxΩ : x ∉ czSet (cplx h) (lv 0) := fun h' ↦ by
-        obtain ⟨Q, hQ, hxQ⟩ := mem_czSet_iff.mp h'
-        exact hxc (hcube 0 Q hQ hxQ)
-      have hx0 : h x = 0 := Function.notMem_support.mp fun hs ↦
-        hxc (cube_mono 0 (by linarith) (hsupp hs))
-      exact hx (show czGood h (lv 0) x = 0 by rw [czGood_of_notMem hxΩ, hx0])
-    · have := setIntegral_czGood (l := lv 0) hh (E := Set.univ)
-        fun Q _ ↦ Or.inl (Set.subset_univ _)
-      rwa [setIntegral_univ, setIntegral_univ, hmean] at this
-  -- the pieces at height `l_j`
-  set X : ℕ → DyadicCube n → ℝ := fun j Q ↦ 3 * 2 ^ n * lv j * (2 * 2 ^ Q.j) ^ n
-  have hvol := fun j ↦ summable_volume_real_czCubes hh hh2 (hlv j)
-  have hXeq : ∀ j (Q : DyadicCube n),
-      X j Q = 3 * 2 ^ n * lv j * 2 ^ n * volume.real Q.set := fun j Q ↦ by
-    rw [DyadicCube.volume_real_set]; simp only [X]; ring
-  have hD : ∀ j, P (G (j + 1) - G j) (∑' Q : czCubes (cplx h) (lv j), X j Q) := fun j ↦ by
-    have hl := hlv j
-    refine hP.tsum _ _ _ czCubes_pairwiseDisjoint
-      ((integrable_czGood hh _).sub (integrable_czGood hh _)) (fun x hx ↦ ?_) (fun Q hQ ↦ ?_) ?_
-    · have hxΩ : x ∉ czSet (cplx h) (lv j) := fun h' ↦ by
-        obtain ⟨Q, hQ, hxQ⟩ := mem_czSet_iff.mp h'
-        exact hx Q hQ hxQ
-      simp only [Pi.sub_apply, G]
-      rw [czGood_of_notMem hxΩ, czGood_of_notMem fun h' ↦
-        hxΩ (czSet_anti hn hh hl (hlv_mono j) h'), sub_self]
-    · refine hP.piece _ _ _ _ ⟨DyadicCube.two_zpow_pos _,
-        ((integrable_czGood hh _).sub (integrable_czGood hh _)).aestronglyMeasurable.indicator
-          Q.measurableSet_set,
-        Set.support_indicator_subset.trans (DyadicCube.set_subset_cube Q), ?_, ?_⟩
-      · filter_upwards [ae_abs_czGood_le hn hh (hlv (j + 1)), ae_abs_czGood_le hn hh hl]
-          with x h1 h2
-        by_cases hxQ : x ∈ Q.set
-        · rw [Set.indicator_of_mem hxQ]
-          have : lv (j + 1) = 2 * lv j := by simp only [lv, pow_succ]; ring
-          calc |(G (j + 1) - G j) x| ≤ |G (j + 1) x| + |G j x| := abs_sub _ _
-            _ ≤ 2 ^ n * lv (j + 1) + 2 ^ n * lv j := add_le_add h1 h2
-            _ = 3 * 2 ^ n * lv j := by rw [this]; ring
-        · rw [Set.indicator_of_notMem hxQ, abs_zero]; positivity
-      · rw [integral_indicator Q.measurableSet_set]
-        simp only [Pi.sub_apply, G]
-        rw [integral_sub
-          (integrable_czGood hh _).integrableOn (integrable_czGood hh _).integrableOn,
-          setIntegral_czGood hh fun Q' hQ' ↦
-            subset_or_disjoint_of_mem_czCubes hn hh hl (hlv_mono j) hQ hQ',
-          setIntegral_czGood hh fun Q' hQ' ↦
-            subset_or_disjoint_of_mem_czCubes hn hh hl le_rfl hQ hQ', sub_self]
-    · simp_rw [hXeq]
-      exact (hvol j).1.mul_left _
-  have hXle : ∀ j, ∑' Q : czCubes (cplx h) (lv j), X j Q ≤ 3 * 4 ^ n * A / lv j := fun j ↦ by
-    simp_rw [hXeq]
-    rw [tsum_mul_left]
-    calc 3 * 2 ^ n * lv j * 2 ^ n * ∑' Q :
-      czCubes (cplx h) (lv j), volume.real (Q : DyadicCube n).set
-        ≤ 3 * 2 ^ n * lv j * 2 ^ n * ((lv j)⁻¹ ^ 2 * A) :=
-          mul_le_mul_of_nonneg_left (hvol j).2 (by have := hlv j; positivity)
-      _ = 3 * 4 ^ n * A / lv j := by
-          have := (hlv j).ne'
-          rw [show (4 : ℝ) ^ n = 2 ^ n * 2 ^ n by rw [← mul_pow]; norm_num]
-          field_simp
-  -- assembling
-  have htot := hP.add _ _ _ _ (hP.piece _ _ _ _ hG0) (hP.sum_range hD K)
-  rw [htel] at htot
-  refine hP.mono _ _ _ _ (ae_of_all _ fun _ ↦ rfl) ?_ htot
-  have hgeom : ∑ j ∈ Finset.range K, ∑' Q : czCubes (cplx h) (lv j), X j Q ≤
-      6 * 4 ^ n * A / l₀ := by
-    calc ∑ j ∈ Finset.range K, ∑' Q : czCubes (cplx h) (lv j), X j Q
-        ≤ ∑ j ∈ Finset.range K, 3 * 4 ^ n * A / l₀ * (1 / 2) ^ j :=
-          Finset.sum_le_sum fun j _ ↦ (hXle j).trans_eq (by
-            simp only [lv]; field_simp; rw [← mul_pow]; norm_num)
-      _ = 3 * 4 ^ n * A / l₀ * ∑ j ∈ Finset.range K, (1 / 2 : ℝ) ^ j := by
-          rw [Finset.mul_sum]
-      _ ≤ 3 * 4 ^ n * A / l₀ * 2 :=
-          mul_le_mul_of_nonneg_left (sum_geometric_two_le K) (by positivity)
-      _ = 6 * 4 ^ n * A / l₀ := by ring
+  obtain ⟨K, hK⟩ := pow_unbounded_of_one_lt (M / l₀) one_lt_two
+  have hD (j : ℕ) : P (czGood h (2 ^ (j + 1) * l₀) - czGood h (2 ^ j * l₀))
+      (3 * 4 ^ n * A / l₀ * (1 / 2) ^ j) := by
+    convert hP.czGood_sub hn hh hh2 (l := 2 ^ j * l₀) (by positivity) using 1
+    · rw [pow_succ', mul_assoc]
+    · rw [one_div, inv_pow]
+      field_simp
+      rfl
+  have htot := hP.add _ _ _ _ (hP.piece _ _ _ _ (bddMeanZero_czGood hn hh hl₀ hsupp hI hmean))
+    (hP.sum_range hD K)
+  rw [Finset.sum_range_sub fun j ↦ czGood h (2 ^ j * l₀), pow_zero, one_mul, add_sub_cancel,
+    czGood_eq_self hM ((div_lt_iff₀ hl₀).mp hK).le, ← Finset.mul_sum] at htot
+  refine hP.mono _ _ _ _ .rfl ?_ htot
   have hsqrt : Real.sqrt A = l₀ * Real.sqrt V := by
     rw [hl₀sq, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hl₀.le]
   have hsV : 0 < Real.sqrt V := Real.sqrt_pos.mpr hV
-  calc 2 ^ n * lv 0 * (2 * (2 * R)) ^ n + ∑ j ∈ Finset.range K, ∑' Q :
-    czCubes (cplx h) (lv j), X j Q
-      ≤ 2 ^ n * lv 0 * (2 * (2 * R)) ^ n + 6 * 4 ^ n * A / l₀ := by gcongr
-    _ = czConst n k * Real.sqrt A := by
-        have e1 : czConst n k * Real.sqrt A = 7 * 8 ^ n * R ^ n * l₀ := by
-          rw [czConst, hsqrt]
-          field_simp
-          rw [mul_comm ((2 : ℝ) ^ k) 2]
-          change R ^ n * Real.sqrt V = Real.sqrt V * R ^ n
-          ring
-        have e2 : 6 * 4 ^ n * A / l₀ = 6 * 4 ^ n * l₀ * V := by
-          rw [hl₀sq]; field_simp
-        rw [e1, e2]
-        simp only [lv, V, pow_zero, one_mul, mul_pow]
-        rw [show (8 : ℝ) ^ n = 2 ^ n * 2 ^ n * 2 ^ n by rw [← mul_pow, ← mul_pow]; norm_num,
-          show (4 : ℝ) ^ n = 2 ^ n * 2 ^ n by rw [← mul_pow]; norm_num]
+  calc _ ≤ 2 ^ n * l₀ * (2 * (2 * R)) ^ n + 3 * 4 ^ n * A / l₀ * 2 := by
+        gcongr
+        exact sum_geometric_two_le K
+    _ = 7 * 8 ^ n * R ^ n * l₀ := by
+        rw [hl₀sq, hVdef, show (8 : ℝ) = 2 * 2 * 2 by norm_num, show (4 : ℝ) = 2 * 2 by norm_num]
+        simp only [mul_pow]
+        field_simp
         ring
+    _ = _ := by
+        rw [czConst, hsqrt, ← hRdef, ← hVdef]
+        field_simp
 
 end BMO

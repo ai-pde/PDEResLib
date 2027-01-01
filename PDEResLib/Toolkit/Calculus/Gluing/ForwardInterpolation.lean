@@ -52,41 +52,23 @@ theorem norm_deriv_le_forward {f : ℝ → V} (hf : ContDiff ℝ ∞ f) {s h A B
   have hsh : s + h ∈ Icc s (s + h) := ⟨by linarith, le_rfl⟩
   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB s hs)
   have hd1 : Differentiable ℝ f := hf.differentiable (by simp)
-  have hd2 : Differentiable ℝ (deriv f) :=
-    (hf.iterate_deriv 1).differentiable (by simp)
-  -- `‖f′(t) − f′(s)‖ ≤ B (t − s)`
-  have h1 : ∀ t ∈ Icc s (s + h), ‖deriv f t - deriv f s‖ ≤ B * (t - s) :=
-    norm_image_sub_le_of_norm_deriv_le_segment'
-      (fun t _ ↦ (hd2 t).hasDerivAt.hasDerivWithinAt)
-      (fun t ht ↦ hB t (Ico_subset_Icc_self ht))
-  -- `g(t) = f(t) − (t − s) f′(s)`, `‖g′‖ ≤ Bh`
-  set g : ℝ → V := fun t ↦ f t - (t - s) • deriv f s with hg
-  have hgd : ∀ t, HasDerivAt g (deriv f t - deriv f s) t := by
-    intro t
-    have := (hd1 t).hasDerivAt.sub (((hasDerivAt_id t).sub_const s).smul_const (deriv f s))
-    simp only [one_smul, id_eq] at this
-    exact this
-  have h2 := norm_image_sub_le_of_norm_deriv_le_segment' (C := B * h)
-    (fun t _ ↦ (hgd t).hasDerivWithinAt)
-    (fun t ht ↦ (h1 t (Ico_subset_Icc_self ht)).trans
-      (mul_le_mul_of_nonneg_left (by linarith [ht.2]) hB0)) (s + h) hsh
-  have e : g (s + h) - g s = f (s + h) - f s - h • deriv f s := by
-    simp only [hg, sub_self, zero_smul, sub_zero, add_sub_cancel_left]
-    abel
-  rw [e] at h2
+  have hd2 : Differentiable ℝ (deriv f) := (hf.iterate_deriv 1).differentiable (by simp)
+  -- `‖f′(t) − f′(s)‖ ≤ B h`, hence `‖f(s + h) − f(s) − h f′(s)‖ ≤ B h²`
+  have h1 (t) (ht : t ∈ Icc s (s + h)) : ‖deriv f t - deriv f s‖ ≤ B * h :=
+    (norm_image_sub_le_of_norm_deriv_le_segment' (fun t _ ↦ (hd2 t).hasDerivAt.hasDerivWithinAt)
+      (fun t ht ↦ hB t (Ico_subset_Icc_self ht)) t ht).trans (by gcongr; linarith [ht.2])
+  have h2 := (convex_Icc s (s + h)).norm_image_sub_le_of_norm_hasFDerivWithin_le'
+    (φ := .toSpanSingleton ℝ (deriv f s)) (C := B * h)
+    (fun t _ ↦ (hd1 t).hasDerivAt.hasFDerivAt.hasFDerivWithinAt)
+    (fun t ht ↦ by simpa [← ContinuousLinearMap.toSpanSingleton_sub] using h1 t ht) hs hsh
+  rw [add_sub_cancel_left, ContinuousLinearMap.toSpanSingleton_apply, Real.norm_of_nonneg hh.le]
+    at h2
   have h3 : h * ‖deriv f s‖ ≤ 2 * A + B * h * h := by
-    have : ‖h • deriv f s‖ ≤ ‖f (s + h)‖ + ‖f s‖ + ‖f (s + h) - f s - h • deriv f s‖ := by
-      calc ‖h • deriv f s‖ = ‖(f (s + h) - f s) - (f (s + h) - f s - h • deriv f s)‖ := by
-            congr 1; abel
-        _ ≤ ‖f (s + h) - f s‖ + ‖f (s + h) - f s - h • deriv f s‖ := norm_sub_le _ _
-        _ ≤ _ := by linarith [norm_sub_le (f (s + h)) (f s)]
-    rw [norm_smul, Real.norm_eq_abs, abs_of_pos hh] at this
-    have := hA (s + h) hsh
-    have := hA s hs
-    have : B * h * (s + h - s) = B * h * h := by ring
-    linarith
+    have h4 := norm_sub_le (f (s + h) - f s) (f (s + h) - f s - h • deriv f s)
+    rw [sub_sub_cancel, norm_smul, Real.norm_of_nonneg hh.le] at h4
+    linarith [norm_sub_le (f (s + h)) (f s), hA (s + h) hsh, hA s hs]
   rw [div_add' _ _ _ hh.ne', le_div_iff₀ hh]
-  nlinarith
+  linarith
 
 /-- **Forward interpolation, optimized**: if `‖f‖ ≤ c` and `‖f″‖ ≤ M` on `[s, s + 1]` with
 `0 < c ≤ M`, then `‖f′(s)‖ ≤ 3√(cM)`. -/
@@ -282,9 +264,7 @@ theorem exists_forward_basis [FiniteDimensional ℝ E] :
     ∃ (ι : Type) (_ : Fintype ι) (b : Module.Basis ι ℝ (ℝ × E)), ∀ i, 0 ≤ (b i).1 := by
   refine ⟨Unit ⊕ Fin (Module.finrank ℝ E), inferInstance,
     (Module.Basis.singleton Unit ℝ).prod (Module.finBasis ℝ E), ?_⟩
-  rintro (i | i)
-  · simp
-  · simp
+  simp
 
 /-- **Decay of all derivatives on boxes**: under the hypotheses of
 `decay_iteratedFDeriv_apply_of_forward`, for a basis of forward vectors, `‖Dᵏ gₙ‖ ≤ c ρⁿ` on every

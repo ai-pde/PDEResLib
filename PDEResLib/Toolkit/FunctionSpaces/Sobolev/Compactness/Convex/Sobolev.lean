@@ -58,36 +58,6 @@ noncomputable section
 
 namespace PDEResLib
 
-/-! ### Auxiliary `Lᵖ` facts -/
-
-section Aux
-
-variable {α : Type*} [MeasurableSpace α]
-
-/-- The mean `|Ω|⁻¹ ∫_Ω ‖ψ‖` is at most `|Ω|^{-1/p} ‖ψ‖_{Lᵖ(Ω)}`. -/
-private theorem inv_mul_lintegral_le {F : Type*} [NormedAddCommGroup F] {ν : Measure α}
-    {Ω : Set α} (hΩ0 : ν Ω ≠ 0) (hΩt : ν Ω ≠ ∞) {ψ : α → F}
-    (hψ : AEStronglyMeasurable ψ (ν.restrict Ω)) {p : ℝ} (hp : 1 ≤ p) :
-    (ν Ω)⁻¹ * ∫⁻ y in Ω, ‖ψ y‖ₑ ∂ν ≤
-      (ν Ω ^ (1 / p))⁻¹ * eLpNorm ψ (ENNReal.ofReal p) (ν.restrict Ω) := by
-  have hp0 : 0 < p := by linarith
-  have hA : ∫⁻ y in Ω, ‖ψ y‖ₑ ∂ν ≤
-      eLpNorm ψ (ENNReal.ofReal p) (ν.restrict Ω) * ν Ω ^ (1 - 1 / p) := by
-    have := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := ENNReal.ofReal p)
-      (by simpa using hp) hψ
-    rw [eLpNorm_one_eq_lintegral_eNorm (by fun_prop), Measure.restrict_apply_univ,
-      ENNReal.toReal_ofReal hp0.le] at this
-    simpa using this
-  calc (ν Ω)⁻¹ * ∫⁻ y in Ω, ‖ψ y‖ₑ ∂ν
-      ≤ (ν Ω)⁻¹ * (eLpNorm ψ (ENNReal.ofReal p) (ν.restrict Ω) * ν Ω ^ (1 - 1 / p)) := by gcongr
-    _ = (ν Ω ^ (-1 : ℝ) * ν Ω ^ (1 - 1 / p)) * eLpNorm ψ (ENNReal.ofReal p) (ν.restrict Ω) := by
-        rw [ENNReal.rpow_neg_one]; ring
-    _ = _ := by
-        rw [← ENNReal.rpow_add _ _ hΩ0 hΩt, ← ENNReal.rpow_neg]
-        congr 2; ring
-
-end Aux
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
 
@@ -147,6 +117,26 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F
 variable [Nontrivial E]
 
 omit [Nontrivial E] in
+/-- **Pointwise potential bound for Sobolev functions on bounded convex sets**: for `Ω` convex and
+open of finite positive measure and diameter at most `D`, `1 ≤ p < ∞` and `f ∈ W^{1,p}(Ω; F)`, for
+a.e. `x ∈ Ω`, `‖f x‖ ≤ |Ω|^{-1/p} ‖f‖_{Lᵖ(Ω)} + |Ω|⁻¹ (Dⁿ/n) ∫_Ω ‖x - z‖^{1-n} ‖Df(z)‖ dz`. -/
+theorem MemWkp.ae_enorm_le_of_convex {Ω : Opens E} {p : ℝ≥0} (hp : 1 ≤ p) {f : E → F}
+    (hf : MemWkp μ Ω p 1 f) (hn : 0 < finrank ℝ E) (hΩc : Convex ℝ (Ω : Set E)) {D : ℝ}
+    (hΩD : ∀ x ∈ Ω, ∀ y ∈ Ω, ‖x - y‖ ≤ D) (hΩ0 : μ Ω ≠ 0) (hΩt : μ Ω ≠ ∞) :
+    ∀ᵐ x ∂μ, x ∈ Ω → ‖f x‖ₑ ≤ (μ Ω ^ (1 / (p : ℝ)))⁻¹ * eLpNorm f p (μ.restrict Ω) +
+      (μ Ω)⁻¹ * ENNReal.ofReal (D ^ finrank ℝ E / finrank ℝ E) *
+        ∫⁻ z in Ω, rieszKernel (x - z) * ‖weakFDeriv μ Ω f z‖ₑ ∂μ := by
+  filter_upwards [(ae_restrict_iff' Ω.isOpen.measurableSet).1
+    ((hf.mono_exponent (by exact_mod_cast hp) hΩt).ae_enorm_sub_setAverage_le hn hΩc hΩD
+      subset_rfl hΩ0)] with x hx hxΩ
+  have h := (enorm_setAverage_le f (Ω : Set E)).trans
+    (inv_measure_mul_setLIntegral_enorm_le hΩ0 hΩt hf.aestronglyMeasurable (p := p)
+      (by exact_mod_cast hp))
+  rw [ENNReal.ofReal_coe_nnreal] at h
+  calc ‖f x‖ₑ = ‖(⨍ y in Ω, f y ∂μ) + (f x - ⨍ y in Ω, f y ∂μ)‖ₑ := by rw [add_sub_cancel]
+    _ ≤ _ := (eNorm_add_le _ _).trans (add_le_add h (hx hxΩ))
+
+omit [Nontrivial E] in
 /-- **Weak-type Sobolev–Poincaré inequality on convex sets, uniform form**: for `1 < p < n`,
 `n = dim E`, `p* = np/(n - p)`, `D` and `m > 0` there is `C < ∞` such that for every convex open
 set `Ω` of diameter at most `D` and measure at least `m`, every `f ∈ W^{1,p}(Ω; F)` and every
@@ -186,8 +176,8 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   have hGm : Measurable G :=
     hDf.aestronglyMeasurable.stronglyMeasurable_mk.eNorm.indicator Ω.isOpen.measurableSet
   have hGN : eLpNorm G p μ = eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict Ω.isOpen.measurableSet.nullMeasurableSet,
-      eLpNorm_eNorm _ hDf.aestronglyMeasurable.stronglyMeasurable_mk.aestronglyMeasurable,
+    rw [eLpNorm_indicator_enorm Ω.isOpen.measurableSet
+      hDf.aestronglyMeasurable.stronglyMeasurable_mk.aestronglyMeasurable,
       ← eLpNorm_congr_ae hDf.aestronglyMeasurable.ae_eq_mk, eLpNorm_weakFDeriv]
   have hpot (x : E) : ∫⁻ z in Ω, rieszKernel (x - z) * ‖weakFDeriv μ Ω f z‖ₑ ∂μ ≤
       ∫⁻ w, ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ)) * G (x - w) ∂μ := by
@@ -204,24 +194,15 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
     · simp [h]
   have hsub : {x | x ∈ Ω ∧ (μ Ω ^ (1 / (p : ℝ)))⁻¹ * eLpNorm f p (μ.restrict Ω) + l < ‖f x‖ₑ}
       ≤ᵐ[μ] {x | c⁻¹ * l ≤ ∫⁻ w, ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ)) * G (x - w) ∂μ} := by
-    have h1 := (ae_restrict_iff' Ω.isOpen.measurableSet).1
-      ((hf.mono_exponent (by exact_mod_cast hp.le) hΩt).ae_enorm_sub_setAverage_le hn hΩc (D := D')
-        (fun x hx y hy ↦ (dist_eq_norm x y).symm.trans_le ((hΩD x hx y hy).trans (le_max_left _ _)))
-        subset_rfl hΩ0)
-    filter_upwards [h1] with x hx ⟨hxΩ, hlt⟩
-    have h2 := (enorm_setAverage_le f (Ω : Set E)).trans
-      (inv_mul_lintegral_le hΩ0 hΩt hf.aestronglyMeasurable hp1.le)
-    rw [ENNReal.ofReal_coe_nnreal] at h2
-    have h3 : ‖f x‖ₑ ≤ ‖f x - ⨍ y in Ω, f y ∂μ‖ₑ + ‖⨍ y in Ω, f y ∂μ‖ₑ := by
-      simpa using eNorm_add_le (f x - ⨍ y in Ω, f y ∂μ) (⨍ y in Ω, f y ∂μ)
+    filter_upwards [hf.ae_enorm_le_of_convex hp.le hn hΩc (D := D') (fun x hx y hy ↦
+      (dist_eq_norm x y).symm.trans_le ((hΩD x hx y hy).trans (le_max_left _ _))) hΩ0 hΩt]
+      with x hx ⟨hxΩ, hlt⟩
     change c⁻¹ * l ≤ _
     rw [ENNReal.inv_mul_le_iff hc0 hct]
-    refine (ENNReal.add_le_add_iff_left (a := (μ Ω ^ (1 / (p : ℝ)))⁻¹ *
-      eLpNorm f p (μ.restrict Ω)) ?_).1 (hlt.le.trans (h3.trans ?_))
-    · exact fun h ↦ by rw [h, top_add] at hlt; exact not_top_lt hlt
-    rw [add_comm]
-    refine add_le_add h2 ((hx hxΩ).trans (mul_le_mul' ?_ (hpot x)))
-    exact mul_le_mul_left (ENNReal.inv_le_inv.2 hmΩ) _
+    refine ((ENNReal.add_le_add_iff_left fun h ↦ ?_).1 (hlt.le.trans (hx hxΩ))).trans ?_
+    · rw [h, top_add] at hlt
+      exact not_top_lt hlt
+    · exact mul_le_mul' (mul_le_mul_left (ENNReal.inv_le_inv.2 hmΩ) _) (hpot x)
   have h := hw G hGm (c⁻¹ * l) (ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hc0) hl)
   rw [ENNReal.ofReal_coe_nnreal, hGN] at h
   calc _ ≤ c ^ Q * ((c⁻¹ * l) ^ Q *
@@ -254,55 +235,29 @@ theorem eLpNorm_sobolevConjugate_le_of_contDiffOn_of_convex [Nontrivial E] {p : 
   obtain ⟨x₀, hx₀⟩ : Ω.Nonempty := nonempty_of_measure_ne_zero hΩ0
   have hmt : μ Ω ≠ ∞ := ((measure_mono (hΩD x₀ hx₀)).trans_lt measure_closedBall_lt_top).ne
   have hp0 : 0 < p := zero_lt_one.trans hp
-  set q := sobolevConjugate (finrank ℝ E) p with hq
   have hpq := inv_sobolevConjugate hp0 hpn
-  have hq0 : (q : ℝ≥0∞) ≠ 0 := by simpa using (sobolevConjugate_pos hp0 hpn).ne'
-  have hq1 : (1 : ℝ≥0∞) ≤ q := by
-    exact_mod_cast (hp.trans (lt_sobolevConjugate hp0 hpn)).le
-  set G : E → ℝ≥0∞ := Ω.indicator fun z ↦ ‖fderiv ℝ ψ z‖ₑ with hG
-  have hGm : Measurable G := (measurable_fderiv ℝ ψ).eNorm.indicator hΩ.measurableSet
-  have hψm : AEStronglyMeasurable ψ (μ.restrict Ω) :=
-    hψ.continuousOn.aestronglyMeasurable hΩ.measurableSet
-  have hGN : eLpNorm G p μ = eLpNorm (fderiv ℝ ψ) p (μ.restrict Ω) := by
-    rw [hG, eLpNorm_indicator_eq_eLpNorm_restrict hΩ.measurableSet.nullMeasurableSet,
-      eLpNorm_eNorm _ ((hψ.continuousOn_fderiv_of_isOpen hΩ le_rfl).aestronglyMeasurable
-        hΩ.measurableSet)]
-  set c := (μ Ω)⁻¹ * ENNReal.ofReal (D ^ finrank ℝ E / finrank ℝ E)
-  have hc : c ≠ ∞ := ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hΩ0) ENNReal.ofReal_ne_top
-  have hRm := (measurable_rieszPotential_of_aemeasurable (μ := μ) (α := 1) hGm.aemeasurable)
-  set a := (μ Ω)⁻¹ * ∫⁻ y in Ω, ‖ψ y‖ₑ ∂μ
-  have hpt : ∀ x ∈ Ω, ‖ψ x‖ₑ ≤ a + c * rieszPotential μ 1 G x := fun x hx ↦ by
-    refine (enorm_le_of_contDiffOn_of_convex (μ := μ) hΩ hΩc hΩD hΩ0 hψ hx).trans ?_
-    rw [← lintegral_enorm_rpow_mul_sub_eq_rieszPotential]
-    gcongr
-    exact indicator_le_self _ _ _
-  have ha : a * μ Ω ^ (1 / (q : ℝ)) ≤ (μ Ω)⁻¹ ^ (1 / (finrank ℝ E : ℝ)) *
-      eLpNorm ψ p (μ.restrict Ω) := by
-    have h := inv_mul_lintegral_le hΩ0 hmt hψm (p := p) (by exact_mod_cast hp.le)
-    rw [ENNReal.ofReal_coe_nnreal] at h
-    refine (mul_le_mul_left h _).trans_eq ?_
-    rw [mul_right_comm, ← ENNReal.rpow_neg, ← ENNReal.rpow_add _ _ hΩ0 hmt, ENNReal.inv_rpow,
-      ← ENNReal.rpow_neg]
+  have hGm : Measurable (Ω.indicator fun z ↦ ‖fderiv ℝ ψ z‖ₑ) :=
+    (measurable_fderiv ℝ ψ).eNorm.indicator hΩ.measurableSet
+  have h := eLpNorm_restrict_le_of_enorm_le_average_add hΩ.measurableSet hΩ0 hmt
+    (hψ.continuousOn.aestronglyMeasurable hΩ.measurableSet)
+    (measurable_rieszPotential_of_aemeasurable (μ := μ) (α := 1) hGm.aemeasurable).aemeasurable
+    (ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hΩ0) ENNReal.ofReal_ne_top)
+    (fun x hx ↦ (enorm_le_of_contDiffOn_of_convex (μ := μ) hΩ hΩc hΩD hΩ0 hψ hx).trans (by
+      rw [← lintegral_enorm_rpow_mul_sub_eq_rieszPotential]
+      gcongr
+      exact indicator_le_self _ _ _)) (p := p) (q := sobolevConjugate (finrank ℝ E) p)
+    (by exact_mod_cast hp.le) (by exact_mod_cast (hp.trans (lt_sobolevConjugate hp0 hpn)).le)
+  simp only [ENNReal.ofReal_coe_nnreal] at h
+  refine h.trans (add_le_add (le_of_eq ?_) ?_)
+  · rw [ENNReal.inv_rpow, ← ENNReal.rpow_neg]
     congr 2
-    simp only [one_div, hq, hpq]
+    simp only [one_div, hpq]
     ring
-  calc eLpNorm ψ q (μ.restrict Ω)
-      ≤ eLpNorm ((fun _ ↦ a) + fun x ↦ c * rieszPotential μ 1 G x) q (μ.restrict Ω) := by
-        refine eLpNorm_mono_eNorm_ae (by fun_prop) ?_
-        filter_upwards [ae_restrict_mem hΩ.measurableSet] with x hx
-        simpa using hpt x hx
-    _ ≤ a * μ Ω ^ (1 / (q : ℝ)) + c * eLpNorm (rieszPotential μ 1 G) q μ := by
-        refine (eLpNorm_add_le hq1).trans (add_le_add ?_ ?_)
-        · rw [eLpNorm_const _ hq0 (by simpa [Measure.restrict_eq_zero] using hΩ0)]
-          simp
-        · refine (eLpNorm_mono_measure _ Measure.restrict_le_self).trans_eq ?_
-          exact eLpNorm_const_mul_ennreal hc hRm.aemeasurable hq0 ENNReal.coe_ne_top
-    _ ≤ _ := by
-        refine add_le_add ha ?_
-        rw [mul_assoc c, ← hGN]
-        gcongr
-        exact eLpNorm_rieszPotential_le one_pos (by exact_mod_cast hp.trans hpn) hp
-          (by rw [hpq, one_div]) hGm.aemeasurable
+  · rw [mul_assoc _ (rieszPotentialConst μ 1 p), ← eLpNorm_indicator_enorm hΩ.measurableSet
+      ((hψ.continuousOn_fderiv_of_isOpen hΩ le_rfl).aestronglyMeasurable hΩ.measurableSet)]
+    gcongr
+    exact eLpNorm_rieszPotential_le one_pos (by exact_mod_cast hp.trans hpn) hp
+      (by rw [hpq, one_div]) hGm.aemeasurable
 
 /-- **Sobolev inequality on convex sets, uniform form**: for `1 < p < n`, `n = dim E`,
 `p* = np/(n - p)`, `D` and `m > 0` there is `C < ∞` such that

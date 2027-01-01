@@ -111,6 +111,7 @@ theorem MemWkp.memWkpZero_contDiffOn_smul (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hψ 
     (ae_of_all _ fun x hx ↦ ?_)
   rw [image_eq_zero_of_notMem_tsupport hx, zero_smul]
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Cutoff localization, extension by zero**: if `ψ ∈ C^k(Ω)` has compact support in `Ω`,
 `f ∈ W^{k,p}(Ω; F)`, then the extension of `ψ • f` by zero is in `W^{k,p}(Ω'; F)` for every open
 `Ω'` (for `Ω' = ⊤`: in `W^{k,p}(E; F)`). No restriction on `p`. -/

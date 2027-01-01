@@ -148,39 +148,18 @@ theorem eq_of_mem_of_mem {Q Q' : DyadicCube n} (hj : Q.j = Q'.j) {x : EuclideanS
 /-- **Nesting**: the generation-`j` cube of `x` lies in its generation-`j'` cube for `j ≤ j'`. -/
 theorem cubeAt_subset_cubeAt {j j' : ℤ} (h : j ≤ j') (x : EuclideanSpace ℝ (Fin n)) :
     (cubeAt j x).set ⊆ (cubeAt j' x).set := by
-  intro z hz i
-  obtain ⟨h1, h2⟩ := hz i
-  simp only [cubeAt_m, cubeAt_j] at h1 h2 ⊢
-  obtain ⟨p, hp⟩ : ∃ p : ℕ, j' = j + p := ⟨(j' - j).toNat, by omega⟩
-  subst hp
-  have hj := two_zpow_pos j
-  have hpow : (2 : ℝ) ^ (j + p) = 2 ^ j * 2 ^ p := by
-    rw [zpow_add₀ two_ne_zero, zpow_natCast]
-  set a : ℤ := ⌊x i / 2 ^ (j + (p : ℤ))⌋
-  set b : ℤ := ⌊x i / 2 ^ j⌋
-  have ha1 : (a : ℝ) * 2 ^ (j + (p : ℤ)) ≤ x i := by
-    rw [← le_div_iff₀ (two_zpow_pos _)]; exact Int.floor_le _
-  have ha2 : x i < ((a : ℝ) + 1) * 2 ^ (j + (p : ℤ)) := by
-    rw [← div_lt_iff₀ (two_zpow_pos _)]; exact Int.lt_floor_add_one _
-  -- `a 2^p ≤ b` and `b + 1 ≤ (a + 1) 2^p` as integers
-  have hab1 : a * 2 ^ p ≤ b := by
-    rw [Int.le_floor, le_div_iff₀ hj]
+  intro z hz
+  obtain ⟨p, rfl⟩ := Int.le.dest h
+  -- `⌊y / 2^(j + p)⌋ = ⌊⌊y / 2^j⌋ / 2^p⌋`
+  have hfl (y : ℝ) : ⌊y / 2 ^ (j + (p : ℤ))⌋ = ⌊y / 2 ^ j⌋ / (2 ^ p : ℕ) := by
+    rw [← Int.floor_div_natCast, zpow_add₀ two_ne_zero, zpow_natCast, ← div_div]
     push_cast
-    rw [hpow] at ha1
-    linarith
-  have hab2 : b + 1 ≤ (a + 1) * 2 ^ p := by
-    have : b < (a + 1) * 2 ^ p := by
-      rw [Int.floor_lt, div_lt_iff₀ hj]
-      push_cast
-      rw [hpow] at ha2
-      linarith
-    omega
-  have hab1' : (a : ℝ) * 2 ^ p ≤ b := by exact_mod_cast hab1
-  have hab2' : (b : ℝ) + 1 ≤ ((a : ℝ) + 1) * 2 ^ p := by exact_mod_cast hab2
-  rw [hpow]
-  constructor
-  · nlinarith
-  · nlinarith
+    rfl
+  have hm (i) : ⌊z i / 2 ^ j⌋ = ⌊x i / 2 ^ j⌋ :=
+    congr_fun (congr_arg m (cubeAt_eq_of_mem hz)) i
+  rw [show cubeAt (j + p) x = cubeAt (j + p) z by
+    ext1; exacts [rfl, funext fun i ↦ by simp only [cubeAt_m, hfl, hm]]]
+  exact mem_cubeAt _ z
 
 /-- Two dyadic cubes are nested or disjoint. -/
 theorem subset_or_disjoint {Q Q' : DyadicCube n} (h : Q.j ≤ Q'.j) :

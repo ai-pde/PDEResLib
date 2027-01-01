@@ -189,9 +189,7 @@ def adjointRCLM (F G : Type*) [NormedAddCommGroup F] [InnerProductSpace ℂ F] [
       map_add' := fun S T ↦ map_add _ S T
       map_smul' := fun r T ↦ by
         rw [← Complex.coe_smul r T, map_smulₛₗ, Complex.conj_ofReal, Complex.coe_smul]
-        rfl } 1 fun T ↦ by
-      rw [one_mul]
-      exact (ContinuousLinearMap.adjoint.norm_map T).le
+        rfl } 1 fun T ↦ by simp
 
 /-- The value of `adjointRCLM`. -/
 theorem adjointRCLM_apply (T : F →L[ℂ] G) :
@@ -246,8 +244,7 @@ theorem integral_inner_pseudodiffOp (ha : IsSymbol 1 0 m a) (f : 𝓢(E, F)) (g 
     rw [dualQuantizeCLM_apply hc, ← integral_inner_const (hc.integrable_dualQuantize g ξ)]
     refine integral_congr_ae (.of_forall fun x ↦ ?_)
     simp only [inner_smul_left, inner_smul_right, ContinuousLinearMap.adjoint_inner_left]
-    congr 1
-    rw [AddChar.map_neg_eq_inv, Circle.coe_inv_eq_conj, Complex.conj_conj]
+    simp
   rw [h2]
   simp only [h3, h4]
   refine integral_integral_swap ?_

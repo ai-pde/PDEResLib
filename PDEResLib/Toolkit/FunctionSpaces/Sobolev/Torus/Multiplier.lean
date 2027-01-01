@@ -292,11 +292,7 @@ theorem isMultiplier_partialDeriv (j : d) :
     IsMultiplier (d := d) (fun k ↦ 2 * Real.pi * Complex.I * (k j : ℂ)) s (s - 1)
       (2 * Real.pi) := by
   refine ⟨by positivity, fun k ↦ ?_⟩
-  have hn : ‖2 * (Real.pi : ℂ) * Complex.I * (k j : ℂ)‖ = 2 * Real.pi * |(k j : ℝ)| := by
-    rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real,
-      Real.norm_of_nonneg Real.pi_pos.le, mul_one, ← Complex.ofReal_intCast, Complex.norm_real,
-      Real.norm_eq_abs]
-    norm_num
+  have hn : ‖2 * (Real.pi : ℂ) * Complex.I * (k j : ℂ)‖ = 2 * Real.pi * |(k j : ℝ)| := by simp
   rw [hn]
   conv_rhs => rw [show s = 1 + (s - 1) by ring, Real.rpow_add (bracket_pos k), Real.rpow_one]
   have h1 := abs_le_bracket k j
@@ -440,8 +436,7 @@ theorem isMultiplier_projSmooth (N : ℕ) (h : s ≤ t) :
     have e2 : bracket k ^ (t - s) = (1 + normSq k) ^ ((t - s) / 2) := by
       rw [← bracket_sq, ← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos k).le]
       congr 1
-      push_cast
-      ring
+      linarith
     rw [norm_one, one_mul, e1, e2]
     refine mul_le_mul_of_nonneg_right ?_ (rpow_bracket_pos k s).le
     exact Real.rpow_le_rpow (by linarith [normSq_nonneg k]) (by linarith) (by linarith)

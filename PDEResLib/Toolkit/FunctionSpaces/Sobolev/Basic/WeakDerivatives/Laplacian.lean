@@ -223,30 +223,15 @@ private theorem norm_le_mul_of_homogeneousWkpENorm_le (v : WkpSpace μ Ω p k F)
       rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_coe_nnreal,
         ← ENNReal.ofReal_mul c.coe_nonneg] at this
       exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 this
-  rcases eq_or_ne p ∞ with rfl | hp
-  · rw [norm_eq_iSup]
-    exact ciSup_le fun i ↦ (hd i _).trans
-      (mul_le_mul_of_nonneg_left (norm_derivLp_le _ _ u) c.coe_nonneg)
-  · have hq0 : 0 < p.toReal :=
-      ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp
-    rw [norm_eq_sum hp, norm_eq_sum hp]
-    set a : Fin (k + 3) → ℝ := fun m ↦ ‖derivLp m (Nat.lt_succ_iff.1 m.isLt) u‖ ^ p.toReal
-    have ha : ∀ m, 0 ≤ a m := fun m ↦ by positivity
-    calc (∑ i : Fin (k + 1), ‖derivLp i (Nat.lt_succ_iff.1 i.isLt) v‖ ^ p.toReal) ^
-          (1 / p.toReal)
-        ≤ (∑ i : Fin (k + 1), (c : ℝ) ^ p.toReal * a i.succ.succ) ^ (1 / p.toReal) := by
-          refine Real.rpow_le_rpow (by positivity) (Finset.sum_le_sum fun i _ ↦ ?_)
-            (by positivity)
-          exact (Real.rpow_le_rpow (norm_nonneg _) (hd i _) hq0.le).trans_eq
-            (Real.mul_rpow c.coe_nonneg (norm_nonneg _))
-      _ = c * (∑ i : Fin (k + 1), a i.succ.succ) ^ (1 / p.toReal) := by
-          rw [← Finset.mul_sum, Real.mul_rpow (by positivity) (by positivity),
-            ← Real.rpow_mul c.coe_nonneg, mul_one_div_cancel hq0.ne', Real.rpow_one]
-      _ ≤ c * (∑ m : Fin (k + 3), a m) ^ (1 / p.toReal) := by
-          refine mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity) ?_
-            (by positivity)) c.coe_nonneg
-          rw [Fin.sum_univ_succ (n := k + 2), Fin.sum_univ_succ (n := k + 1)]
-          exact le_add_of_nonneg_of_le (ha _) (le_add_of_nonneg_left (ha _))
+  calc ‖toPiLp μ Ω p k F v‖
+      ≤ ‖(c : ℝ) • WithLp.toLp p fun i : Fin (k + 1) ↦ toPiLp μ Ω p (k + 2) F u i.succ.succ‖ :=
+        PiLp.norm_le_norm_of_forall_norm_le fun i ↦ (hd i (Nat.lt_succ_iff.1 i.isLt)).trans_eq
+          (by rw [PiLp.smul_apply, norm_smul, Real.norm_of_nonneg c.coe_nonneg]; rfl)
+    _ ≤ c * ‖toPiLp μ Ω p (k + 2) F u‖ := by
+        rw [norm_smul, Real.norm_of_nonneg c.coe_nonneg]
+        gcongr
+        exact norm_toLp_comp_le_of_injective
+          ((Fin.succ_injective _).comp (Fin.succ_injective _)) (toPiLp μ Ω p (k + 2) F u)
 
 /-- **Norm bound for the weak Laplacian**: `‖Δu‖_{W^{k,p}(Ω)} ≤ n ‖u‖_{W^{k+2,p}(Ω)}`. -/
 theorem norm_ofMemWkp_weakLaplacian_le (u : WkpSpace μ Ω p (k + 2) F) :

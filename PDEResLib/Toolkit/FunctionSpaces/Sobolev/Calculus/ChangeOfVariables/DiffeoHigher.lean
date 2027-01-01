@@ -228,6 +228,27 @@ private theorem enorm_linearIsometryEquiv_sub {G G' : Type*} [SeminormedAddCommG
     ‖L a - L b‖ₑ = ‖a - b‖ₑ := by
   rw [← map_sub, LinearIsometryEquiv.eNorm_map]
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E']
+  [MeasurableSpace E'] [BorelSpace E'] [CompleteSpace F] in
+/-- The difference of the derivatives of `v ∘ Φ` (classical Faà di Bruno formula) and the Taylor
+composition family of `D`, in terms of the differences `D^l v - D l`. -/
+private theorem enorm_iteratedFDeriv_comp_sub_compTaylorFamily_le {k i : ℕ} (hi : i ≤ k)
+    {v : E' → F} {x : E} (hv : ContDiffAt ℝ k v (Φ x)) (hΦ : ContDiffAt ℝ k Φ x) {B : ℝ}
+    (hB : ∀ m ≤ i, ‖iteratedFDeriv ℝ m Φ x‖ ≤ B) :
+    ‖iteratedFDeriv ℝ i (v ∘ Φ) x - compTaylorFamily D Φ i x‖ₑ ≤ ENNReal.ofReal (max B 1 ^ i) *
+      ∑ c : OrderedFinpartition i, ‖iteratedFDeriv ℝ c.length v (Φ x) - D c.length (Φ x)‖ₑ := by
+  set q : FormalMultilinearSeries ℝ E' F := fun l ↦ D l (Φ x)
+  have hsub := taylorComp_sub (ftaylorSeries ℝ v (Φ x)) q (ftaylorSeries ℝ Φ x) i
+  have h := norm_taylorComp_le (ftaylorSeries ℝ v (Φ x) - q)
+    (ftaylorSeries ℝ Φ x) i fun m _ hm ↦ hB m hm
+  rw [iteratedFDeriv_comp hv hΦ (by exact_mod_cast hi), compTaylorFamily]
+  erw [hsub]
+  rw [← ofReal_norm]
+  refine (ENNReal.ofReal_le_ofReal h).trans_eq ?_
+  rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ norm_nonneg _]
+  simp only [ofReal_norm]
+  rfl
+
 omit [μ.IsAddHaarMeasure] in
 /-- Convergence of the derivatives of `(ρₙ ⋆ u) ∘ Φ` to the Taylor composition family in `L¹(K)`. -/
 private theorem tendsto_lintegral_iteratedFDeriv_comp_sub {k : ℕ} {u : E' → F}
@@ -273,21 +294,10 @@ private theorem tendsto_lintegral_iteratedFDeriv_comp_sub {k : ℕ} {u : E' → 
   have h1 : ContDiffAt ℝ k (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) (Φ x) :=
     (((contDiffOn_normed_convolution b (h.locallyIntegrableOn hk)).contDiffAt
       ((shrinkOpens V _).isOpen.mem_nhds hxV))).of_le (WithTop.coe_le_coe.2 le_top)
-  have h2 : ContDiffAt ℝ k Φ x := hΦ.contDiffAt (U.isOpen.mem_nhds (hKU hx))
-  have hsub := taylorComp_sub (ftaylorSeries ℝ (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) (Φ x))
-    (fun l ↦ D l (Φ x)) (ftaylorSeries ℝ Φ x) i
-  rw [iteratedFDeriv_comp h1 h2 (by exact_mod_cast hi), compTaylorFamily]
-  erw [hsub]
-  rw [← ofReal_norm]
-  refine (ENNReal.ofReal_le_ofReal (norm_taylorComp_le _ _ i fun m _ hm ↦ hB m hm x hx)).trans ?_
-  rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ norm_nonneg _]
-  gcongr with c
-  rw [ofReal_norm]
-  refine le_of_eq ?_
-  congr 1
-  change iteratedFDeriv ℝ c.length (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) (Φ x) -
-    D c.length (Φ x) = _
-  rw [h.iteratedFDeriv_normed_convolution b (c.length_le.trans hi) hxV]
+  refine (enorm_iteratedFDeriv_comp_sub_compTaylorFamily_le hi h1
+    (hΦ.contDiffAt (U.isOpen.mem_nhds (hKU hx))) fun m hm ↦ hB m hm x hx).trans_eq ?_
+  simp only [A, h.iteratedFDeriv_normed_convolution b (OrderedFinpartition.length_le _ |>.trans hi)
+    hxV, ρ]
 
 /-- **Weak Faà di Bruno formula**: let `Φ` be of class `C^k` on `U` with `Φ(U) ⊆ V`, such that for
 every compact `K ⊆ U` the pushforward of `μ.restrict K` is dominated by `C_K • μ'` (`C_K < ∞`). If
@@ -300,8 +310,7 @@ theorem HasWeakFTaylorSeriesUpTo.comp_contDiffOn {k : ℕ} {u : E' → F}
     HasWeakFTaylorSeriesUpTo μ U k (u ∘ Φ) (compTaylorFamily D Φ) := by
   refine ⟨fun x ↦ ?_, fun j hj ↦ ?_⟩
   · rw [compTaylorFamily_zero, h.zero_eq]
-    simp only [continuousMultilinearCurryFin0_symm_apply, Function.comp_apply]
-    rfl
+    simp
   have hk : 0 < k := by omega
   have hDl : ∀ l ≤ k, LocallyIntegrableOn (D l) V μ' := fun l hl ↦ h.locallyIntegrableOn_le hk hl
   have hc : ContinuousOn Φ U := hΦ.continuousOn

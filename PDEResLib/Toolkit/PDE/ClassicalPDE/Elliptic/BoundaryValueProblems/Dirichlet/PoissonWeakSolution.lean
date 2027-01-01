@@ -89,7 +89,6 @@ theorem norm_sq_le_one_add_mul_dirichletEnergy_of_norm_toLp_sq_le {Cp : ℝ} (u 
   rw [← dirichletEnergy_eq_norm_derivLp_sq] at hP
   have h := norm_sq_eq_toLp_add_dirichletEnergy u.val
   rw [← HkZero.norm_def] at h
-  rw [h]
   linarith
 
 /-- **Coercivity of the Dirichlet form** on `H¹₀(Ω)` from the Poincaré inequality with constant

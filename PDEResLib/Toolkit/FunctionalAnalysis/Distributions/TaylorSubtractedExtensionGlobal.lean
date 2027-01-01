@@ -44,9 +44,7 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 /-- If `1 ≤ d`, then `E` contains at least two distinct elements. -/
 theorem nontrivial_euclideanSpace (hd : 1 ≤ d) : Nontrivial E := by
   refine nontrivial_of_ne (EuclideanSpace.single ⟨0, hd⟩ (1 : ℝ)) 0 ?_
-  intro h
-  have := congrArg (fun v : E ↦ v ⟨0, hd⟩) h
-  simp at this
+  simp
 
 /-- **Non-integrability at the origin**: `‖x‖^{-λ}` is not integrable on the unit ball of `ℝᵈ`
 when `λ ≥ d` (polar coordinates: `∫_0^1 r^{d-1-λ} dr = ∞`). -/
@@ -280,8 +278,7 @@ theorem integral_taylorSub_eq_taylorExt_sub (hd : 1 ≤ d) {lam : ℝ} (hlam : (
         ∫ x in (Metric.closedBall (0 : E) a)ᶜ, taylorPoly k φ x * ‖x‖ ^ (-lam) := by
     rw [← integral_sub h1 h2]
     exact setIntegral_congr_fun measurableSet_closedBall.compl fun x _ ↦ by ring
-  rw [this]
-  ring
+  linarith
 
 /-- Bound for the tail
 `|∫_{‖x‖ > a} P^k_φ ‖x‖^{-λ}| ≤ Σ_{j ≤ k} (1/j!) (∫_{‖x‖>a} ‖x‖^{j−λ}) ‖D^jφ(0)‖`. -/
@@ -338,8 +335,7 @@ theorem taylorPoly_sub_taylorPoly {m n : ℕ} (hmn : m ≤ n) (φ : E → ℝ) (
   rw [← Finset.sum_range_add_sum_Ico _ (Nat.succ_le_succ hmn), add_sub_cancel_left]
   congr 1
   ext j
-  simp only [Finset.mem_Ico, Finset.mem_Ioc]
-  omega
+  simp
 
 /-- **The source's (13)**: for `m ≤ n` (`m > λ − d − 1`) and `a > 0`,
 `⟨F_a^n − F_a^m, φ⟩ = −Σ_{m < j ≤ n} (1/j!) ∫_{‖x‖ ≤ a} D^jφ(0)[x,…,x] ‖x‖^{-λ} dx`. -/
@@ -427,8 +423,7 @@ theorem taylorExt_sub_taylorExt_radius (hd : 1 ≤ d) {lam : ℝ} (hlam : (d : �
         refine setIntegral_congr_fun (measurableSet_closedBall.diff measurableSet_closedBall)
           fun x _ ↦ ?_
         have := congrFun (taylorPoly_mul_eq_sum (lam := lam) n φ) x
-        rw [← this]
-        ring
+        linarith
     _ = _ := by
         rw [integral_finsetSum _ hterm]
         congr 1

@@ -73,9 +73,7 @@ theorem exists_testField_rescale {V : Opens E} (Φ : 𝓓(V, HSHom E F)) (x : E)
       (((hasFDerivAt_id y).sub_const x).const_smul r⁻¹)
   rw [fieldDiv_eq_sum (stdOrthonormalBasis ℝ E), fieldDiv_eq_sum (stdOrthonormalBasis ℝ E),
     hd.fderiv, Finset.smul_sum]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [ContinuousLinearMap.comp_apply, show (r⁻¹ • ContinuousLinearMap.id ℝ E)
-    (stdOrthonormalBasis ℝ E i) = r⁻¹ • stdOrthonormalBasis ℝ E i from rfl, map_smul, map_smul]
+  simp
 
 /-- **Rescaling the gradient**: the distributional gradient of `z ↦ u(x + r z)`. -/
 theorem MemBV.setIntegral_inner_fieldDiv_rescale {u : E → F} (hu : MemBV μ Ω u) {V : Opens E}

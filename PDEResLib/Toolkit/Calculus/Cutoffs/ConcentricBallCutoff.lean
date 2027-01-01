@@ -1,3 +1,5 @@
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
@@ -13,6 +15,8 @@ are the cutoffs of Caccioppoli inequalities and De Giorgi–Nash–Moser iterati
 
 * `PDEResLib.exists_cutoff_ball`: the cutoffs, `ζ(x) = σ((r₁² - ‖x - x₀‖²) / (r₁² - ρ²))` with
   `r₁ = (ρ + r)/2` and Mathlib's smooth transition `σ = Real.smoothTransition`.
+* `PDEResLib.exists_cutoff_half_ball`: in any finite-dimensional normed space, cutoffs between
+  `B(x₀, r/2)` and `B(x₀, r)` with `‖Dζ‖ ≤ M / r`.
 * `PDEResLib.exists_bound_deriv_smoothTransition`: `σ'` is bounded.
 -/
 
@@ -39,6 +43,30 @@ theorem exists_bound_deriv_smoothTransition :
       rw [hev.deriv_eq, deriv_const]
   obtain ⟨C, hC⟩ := hc.bounded_above_of_compact_support hs
   exact ⟨max C 0, le_max_right _ _, fun t ↦ (hC t).trans (le_max_left _ _)⟩
+
+/-- **Cutoffs on balls of a normed space**: there is `M ≥ 0` such that for all `x₀ ∈ E`, `r > 0`
+there is `ζ ∈ C^∞(E)` with `0 ≤ ζ ≤ 1`, `ζ = 1` on `B(x₀, r/2)`, `ζ = 0` outside `B(x₀, r)` and
+`‖Dζ‖ ≤ M / r`. -/
+theorem exists_cutoff_half_ball (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] : ∃ M : ℝ, 0 ≤ M ∧ ∀ (x₀ : E) {r : ℝ}, 0 < r →
+      ∃ ζ : E → ℝ, ContDiff ℝ ∞ ζ ∧ (∀ x, ζ x ∈ Icc (0 : ℝ) 1) ∧ (∀ x ∈ ball x₀ (r / 2), ζ x = 1) ∧
+        (∀ x ∉ ball x₀ r, ζ x = 0) ∧ ∀ x, ‖fderiv ℝ ζ x‖ ≤ M / r := by
+  let η : ContDiffBump (0 : E) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
+  obtain ⟨M, hM⟩ := (η.hasCompactSupport.fderiv ℝ).exists_bound_of_continuous
+    ((η.contDiff (n := 1)).continuous_fderiv one_ne_zero)
+  refine ⟨M, (norm_nonneg _).trans (hM 0), fun x₀ r hr ↦ ⟨fun x ↦ η (r⁻¹ • (x - x₀)),
+    η.contDiff.comp (contDiff_const.smul (contDiff_id.sub contDiff_const)),
+    fun x ↦ ⟨η.nonneg, η.le_one⟩, fun x hx ↦ η.one_of_mem_closedBall ?_, fun x hx ↦
+      η.zero_of_le_dist ?_, fun x ↦ ?_⟩⟩
+  · rw [mem_ball_iff_norm] at hx
+    rw [mem_closedBall_zero_iff, norm_smul, norm_inv, Real.norm_of_nonneg hr.le, inv_mul_le_iff₀ hr]
+    exact hx.le.trans_eq (by ring)
+  · rw [mem_ball_iff_norm, not_lt] at hx
+    rw [dist_zero_right, norm_smul, norm_inv, Real.norm_of_nonneg hr.le, le_inv_mul_iff₀ hr]
+    exact (mul_one r).trans_le hx
+  · rw [fderiv_comp_sub (f := fun y ↦ η (r⁻¹ • y)), fderiv_comp_smul, norm_smul, norm_inv,
+      Real.norm_of_nonneg hr.le, inv_mul_eq_div]
+    exact div_le_div_of_nonneg_right (hM _) hr.le
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
@@ -111,7 +139,6 @@ theorem exists_cutoff_ball :
         Filter.eventually_of_mem (Iio_mem_nhds htx) fun s hs ↦
           Real.smoothTransition.zero_of_nonpos (le_of_lt hs)
       rw [hev.deriv_eq, deriv_const, abs_zero, zero_mul]
-      have hrρ : 0 < r - ρ := by linarith
       positivity
 
 end PDEResLib

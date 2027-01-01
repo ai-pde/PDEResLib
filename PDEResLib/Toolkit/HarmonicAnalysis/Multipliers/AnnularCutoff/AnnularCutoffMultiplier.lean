@@ -231,8 +231,7 @@ theorem prod_abs_pow_le {I : Fin n → ℕ} (hI : ∑ i, I i = 4) (w : Euclidean
     have : (I i : ℝ) / 4 ≤ 1 := by rw [div_le_one (by norm_num)]; exact hIi
     calc (I i : ℝ) / 4 * w i ^ 4 ≤ 1 * w i ^ 4 := by gcongr
       _ = w i ^ 4 := one_mul _
-  rw [hleft] at hamgm
-  exact hamgm.trans hright
+  linarith
 
 /-- `|m_I(w)| ≤ 1` for `|I| = 4` (also at `w = 0`, where the symbol is `0`). -/
 theorem abs_symbol_le_one {I : Fin n → ℕ} (hI : ∑ i, I i = 4) (w : EuclideanSpace ℝ (Fin n)) :
@@ -240,8 +239,7 @@ theorem abs_symbol_le_one {I : Fin n → ℕ} (hI : ∑ i, I i = 4) (w : Euclide
   unfold symbol
   by_cases hw : w = 0
   · subst hw
-    rw [Finset.sum_eq_zero fun i _ ↦ by simp, div_zero, abs_zero]
-    exact zero_le_one
+    simp
   · have hS := sum_pow_four_pos hw
     rw [abs_div, abs_of_pos hS, div_le_one hS, Finset.abs_prod]
     simp only [abs_pow]
@@ -252,11 +250,7 @@ theorem contDiffAt_symbol (I : Fin n → ℕ) {w : EuclideanSpace ℝ (Fin n)} (
     ContDiffAt ℝ ∞ (symbol I) w := by
   have hcoord : ∀ i : Fin n, ContDiff ℝ ∞ (fun v : EuclideanSpace ℝ (Fin n) ↦ v i) :=
     fun i ↦ (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin n) i).contDiff
-  have hnum : ContDiff ℝ ∞ (fun v : EuclideanSpace ℝ (Fin n) ↦ ∏ i, v i ^ I i) := by
-    have := contDiff_prod' (t := Finset.univ)
-      (f := fun i (v : EuclideanSpace ℝ (Fin n)) ↦ v i ^ I i) fun i _ ↦ (hcoord i).pow (I i)
-    rw [Finset.prod_fn] at this
-    exact this
+  have hnum : ContDiff ℝ ∞ (fun v : EuclideanSpace ℝ (Fin n) ↦ ∏ i, v i ^ I i) := by fun_prop
   have hden : ContDiff ℝ ∞ (fun v : EuclideanSpace ℝ (Fin n) ↦ ∑ i, v i ^ 4) :=
     ContDiff.sum fun i _ ↦ (hcoord i).pow _
   exact hnum.contDiffAt.div hden.contDiffAt (sum_pow_four_pos hw).ne'

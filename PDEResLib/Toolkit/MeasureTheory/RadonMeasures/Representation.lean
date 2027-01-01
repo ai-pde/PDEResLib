@@ -145,26 +145,19 @@ theorem exists_functionalDensity (L : 𝓓(Ω, H) →ₗ[ℝ] ℝ) [IsFiniteMeas
   have hdense := denseRange_testFunction_toLp_two (H := H) ν (functionalMeasure_compl L)
   -- continuity of `L` for the `L²` norm
   have hbound : ∃ C, ∀ Φ, ‖L Φ‖ ≤ C * ‖testToL2 ν Ω H Φ‖ := by
-    refine ⟨2 * ‖(memLp_const (1 : ℝ) : MemLp (fun _ : E ↦ (1 : ℝ)) 2 ν).toLp _‖, fun Φ ↦ ?_⟩
-    have h1 := abs_apply_le_two_mul_integral (L := L) Φ
-    have hn : MemLp (fun x ↦ ‖Φ x‖) 2 ν := (memLp_two_testFunction Φ).norm
-    have h2 := real_inner_le_norm (hn.toLp _)
-      ((memLp_const (1 : ℝ) : MemLp (fun _ : E ↦ (1 : ℝ)) 2 ν).toLp _)
-    have h3 : ⟪hn.toLp _, (memLp_const (1 : ℝ) : MemLp (fun _ : E ↦ (1 : ℝ)) 2 ν).toLp _⟫ =
-        ∫ x, ‖Φ x‖ ∂ν := by
-      rw [L2.inner_def]
-      refine integral_congr_ae ?_
-      filter_upwards [hn.coeFn_toLp, (memLp_const (1 : ℝ) :
-        MemLp (fun _ : E ↦ (1 : ℝ)) 2 ν).coeFn_toLp] with x h1 h2
-      rw [h1, h2]
-      simp
-    have h4 : ‖hn.toLp _‖ = ‖testToL2 ν Ω H Φ‖ := by
-      change _ = ‖(memLp_two_testFunction Φ).toLp Φ‖
-      rw [Lp.norm_toLp, Lp.norm_toLp, eLpNorm_norm _
-        (memLp_two_testFunction Φ).aestronglyMeasurable]
-    rw [h3, h4] at h2
-    rw [Real.norm_eq_abs]
-    linarith
+    refine ⟨2 * ν.real univ ^ (1 / 2 : ℝ), fun Φ ↦ (abs_apply_le_two_mul_integral Φ).trans ?_⟩
+    have hΦ := memLp_two_testFunction (ν := ν) Φ
+    have h := ENNReal.toReal_mono (ENNReal.mul_ne_top hΦ.eLpNorm_ne_top
+      (ENNReal.rpow_ne_top_of_nonneg (by norm_num) (measure_ne_top ν _)))
+      (eLpNorm_le_eLpNorm_mul_rpow_measure_univ (one_le_two (α := ℝ≥0∞)) hΦ.aestronglyMeasurable)
+    rw [eLpNorm_one_eq_lintegral_eNorm hΦ.aestronglyMeasurable,
+      ← integral_norm_eq_lintegral_eNorm hΦ.aestronglyMeasurable, ENNReal.toReal_mul,
+      ← ENNReal.toReal_rpow] at h
+    change _ ≤ _ * ‖hΦ.toLp Φ‖
+    rw [Lp.norm_toLp, mul_assoc, mul_comm (_ ^ _)]
+    norm_num at h
+    gcongr
+    exact h
   set Λ : Lp H 2 ν →L[ℝ] ℝ := LinearMap.extendOfNorm L (testToL2 ν Ω H)
   have hΛ (Φ) : Λ (testToL2 ν Ω H Φ) = L Φ := LinearMap.extendOfNorm_eq hdense hbound Φ
   set s : Lp H 2 ν := (InnerProductSpace.toDual ℝ _).symm Λ

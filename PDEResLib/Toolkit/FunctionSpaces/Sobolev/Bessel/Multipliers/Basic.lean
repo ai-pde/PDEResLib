@@ -495,9 +495,7 @@ theorem isMultiplier_lineDerivCLM (v : E) :
     IsMultiplier (fun ξ : E ↦ (2 * π * Complex.I * ⟪ξ, v⟫ : ℂ)) s (s - 1) (2 * π * ‖v‖) := by
   refine ⟨(by fun_prop : Continuous fun ξ : E ↦ (2 * π * Complex.I * ⟪ξ, v⟫ : ℂ))
     |>.aestronglyMeasurable, by positivity, fun ξ ↦ ?_⟩
-  have hn : ‖(2 * π * Complex.I * ⟪ξ, v⟫ : ℂ)‖ = 2 * π * |⟪ξ, v⟫| := by
-    rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Complex.norm_real,
-      Real.norm_of_nonneg pi_pos.le, Real.norm_eq_abs, mul_one, Complex.norm_ofNat]
+  have hn : ‖(2 * π * Complex.I * ⟪ξ, v⟫ : ℂ)‖ = 2 * π * |⟪ξ, v⟫| := by simp
   rw [hn]
   conv_rhs => rw [show s = 1 + (s - 1) by ring, Real.rpow_add (bracket_pos ξ), Real.rpow_one]
   have h1 : |⟪ξ, v⟫| ≤ ‖v‖ * bracket ξ :=

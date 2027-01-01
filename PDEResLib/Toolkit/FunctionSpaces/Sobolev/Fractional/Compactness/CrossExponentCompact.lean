@@ -128,7 +128,6 @@ private theorem exists_intermediate_orders {s t D : ℝ} (hs : 0 ≤ s) (hst : s
         refine ⟨by linarith, by linarith, ⌊t⌋ - 1, ?_⟩
         push_cast
         linarith
-      rw [hf]
       linarith
     · exact ⟨t, le_rfl, by linarith, h0⟩
   have ht₁0 : 0 ≤ t₁ := by linarith

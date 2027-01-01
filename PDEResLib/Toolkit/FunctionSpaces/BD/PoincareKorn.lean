@@ -94,10 +94,7 @@ theorem lintegral_lintegral_segmentLIntegral_le (hH : Measurable H) (S : Set E)
     exact lintegral_lintegral_swap h.aemeasurable
   simp only [hin]
   have h2 : Measurable (Function.uncurry fun (y : E) (t : ℝ) ↦
-      ∫⁻ x in S, H (y + t • (x - y)) ∂μ) := by
-    have h : Measurable fun z : (E × ℝ) × E ↦ H (z.1.1 + z.1.2 • (z.2 - z.1.1)) :=
-      hH.comp (by fun_prop)
-    exact h.lintegral_prod_right'
+      ∫⁻ x in S, H (y + t • (x - y)) ∂μ) := by fun_prop
   rw [lintegral_lintegral_swap h2.aemeasurable]
   have key : ∀ t ∈ Ioc (0 : ℝ) 1, ∫⁻ y in S, ∫⁻ x in S, H (y + t • (x - y)) ∂μ ∂μ ≤
       2 ^ finrank ℝ E * μ S * ∫⁻ z, H z ∂μ := fun t ht ↦ by
@@ -501,6 +498,47 @@ theorem exists_subseq_tendsto_rigidMotions [μ.IsAddHaarMeasure] {R : ℕ → E 
 
 /-! ### The inequality in `BD` -/
 
+/-- If `u ∈ L¹(Ω)`, `Ω` bounded, is at distance at most `C + ε` in `L¹(K)` from the infinitesimal
+rigid motions for all compact `K ⊆ Ω` and `ε > 0`, then `‖u - R‖_{L¹(Ω)} ≤ C` for some
+infinitesimal rigid motion `R`. -/
+theorem exists_rigidMotion_eLpNorm_sub_le_of_forall_isCompact
+    (hb : Bornology.IsBounded (Ω : Set E)) {c : E} {r : ℝ} (hr : 0 < r) (hB : closedBall c r ⊆ Ω)
+    (hu : MemLp u 1 (μ.restrict Ω)) {C : ℝ≥0∞} (hC : C ≠ ⊤)
+    (h : ∀ K, IsCompact K → K ⊆ (Ω : Set E) → ∀ ε : ℝ≥0∞, 0 < ε →
+      ∃ R ∈ rigidMotions E, eLpNorm (u - R) 1 (μ.restrict K) ≤ C + ε) :
+    ∃ R ∈ rigidMotions E, eLpNorm (u - R) 1 (μ.restrict Ω) ≤ C := by
+  obtain ⟨F, hFc, hFΩ, hFU, hFm⟩ := Ω.isOpen.exists_iUnion_isClosed
+  have hFk (k : ℕ) : IsCompact (F k) :=
+    isCompact_of_isClosed_isBounded (hFc k) (hb.subset (hFΩ k))
+  have hmono {s t : Set E} (hst : s ⊆ t) (f : E → E) :
+      eLpNorm f 1 (μ.restrict s) ≤ eLpNorm f 1 (μ.restrict t) :=
+    eLpNorm_mono_measure f (Measure.restrict_mono hst le_rfl)
+  choose R hR hRe using fun k : ℕ ↦ h _ ((hFk k).union (isCompact_closedBall c r))
+    (union_subset (hFΩ k) hB) ((k + 1 : ℕ) : ℝ≥0∞)⁻¹ (by simp)
+  obtain ⟨R', hR', φ, hφ, hlim⟩ := exists_subseq_tendsto_rigidMotions (μ := μ) hR hr
+    (M := eLpNorm u 1 (μ.restrict Ω) + (C + 1)) (by finiteness [hu.eLpNorm_ne_top]) fun j ↦ by
+      rw [← sub_sub_cancel u (R j)]
+      refine (eLpNorm_sub_le le_rfl).trans (add_le_add (hmono hB u)
+        ((hmono subset_union_right _).trans ((hRe j).trans ?_)))
+      gcongr
+      exact ENNReal.inv_le_one.2 (by simp)
+  refine ⟨R', hR', ?_⟩
+  have hR'm : AEStronglyMeasurable R' μ :=
+    (contDiff_of_mem_rigidMotions (n := 0) hR').continuous.aestronglyMeasurable
+  rw [eLpNorm_one_eq_lintegral_eNorm (hu.aestronglyMeasurable.sub hR'm.restrict), ← hFU,
+    setLIntegral_iUnion_of_directed _ hFm.directed_le]
+  refine iSup_le fun k ↦ ?_
+  rw [← eLpNorm_one_eq_lintegral_eNorm ((hu.aestronglyMeasurable.mono_measure
+    (Measure.restrict_mono (hFΩ k) le_rfl)).sub hR'm.restrict)]
+  have h1 := (((ENNReal.tendsto_inv_nat_nhds_zero.comp (tendsto_add_atTop_nat 1)).comp
+    hφ.tendsto_atTop).const_add C).add (hlim (F k) (hFk k))
+  rw [add_zero, add_zero] at h1
+  refine ge_of_tendsto h1 ?_
+  filter_upwards [eventually_ge_atTop k] with j hj
+  rw [← sub_add_sub_cancel u (R (φ j)) R']
+  exact (eLpNorm_add_le le_rfl).trans (add_le_add ((hmono ((hFm (hj.trans
+    (hφ.le_apply))).trans subset_union_left) _).trans (hRe _)) le_rfl)
+
 /-- **The Poincaré–Korn inequality in `BD`**: on a bounded convex open set `Ω` there is `C < ∞` such
 that every `u ∈ BD(Ω)` has an infinitesimal rigid motion `R x = A x + b`, `A` antisymmetric, with
 `‖u - R‖_{L¹(Ω)} ≤ C |Eu|(Ω)`. -/
@@ -512,89 +550,37 @@ theorem MemBD.exists_eLpNorm_sub_rigidMotion_le (hconv : Convex ℝ (Ω : Set E)
   · exact ⟨0, ENNReal.zero_lt_top, fun u _ ↦ ⟨0, zero_mem _, by simp [hΩe]⟩⟩
   obtain ⟨r, hr, hrΩ⟩ := Metric.isOpen_iff.1 Ω.isOpen c hc
   obtain ⟨D, hD⟩ := isBounded_iff.1 hb
-  set δ := r / 4
-  have hδ : 0 < δ := by positivity
-  obtain ⟨C, hC, hmain⟩ := exists_lintegral_sub_rigidMotion_le (μ := μ) c hδ D
-    (hb.measure_lt_top (μ := μ)).ne
-  refine ⟨C, hC, fun u hu ↦ ?_⟩
-  have hui : IntegrableOn u Ω μ := memLp_one_iff_integrable.1 hu.1
-  have hloc : LocallyIntegrableOn u Ω μ := hu.locallyIntegrableOn
-  set V := strainVariation μ Ω u
-  have hV : V ≠ ⊤ := hu.2.ne
-  have hCV : C * V ≠ ⊤ := ENNReal.mul_ne_top hC.ne hV
-  set K₀ := closedBall c (2 * δ)
+  set K₀ := closedBall c (2 * (r / 4))
   have hK₀ : IsCompact K₀ := isCompact_closedBall _ _
-  have hK₀Ω : K₀ ⊆ Ω := (closedBall_subset_ball (by simp only [δ]; linarith)).trans hrΩ
-  set φ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
-  have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
-    tendsto_bumpOfRadius_one_div_rOut E
-  set w : ℕ → E → E := fun j ↦ (φ j).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u
-  have hconvK : ∀ K, IsCompact K → K ⊆ (Ω : Set E) →
-      Tendsto (fun j ↦ eLpNorm (w j - u) 1 (μ.restrict K)) atTop (𝓝 0) := fun K hK hKΩ ↦
-    tendsto_eLpNorm_restrict_normed_convolution_sub
-      (μ := μ) hK hKΩ hφ le_rfl ENNReal.one_ne_top hu.1
-  have hwm : ∀ j K, IsCompact K → K ⊆ shrinkOpens Ω (φ j).rOut →
-      AEStronglyMeasurable (w j) (μ.restrict K) := fun j K hK hKj ↦
-    ((contDiffOn_normed_convolution (φ j) hloc).continuousOn.mono hKj).aestronglyMeasurable
-      hK.measurableSet
-  obtain ⟨N, hN⟩ := eventually_atTop.1 ((hφ.eventually
-    (hK₀.eventually_subset_shrinkOpens hK₀Ω)).and
-      ((hconvK K₀ hK₀ hK₀Ω).eventually (Iic_mem_nhds zero_lt_one)))
-  -- the inequality for the mollifications
-  have hrig : ∀ j, ∃ R ∈ rigidMotions E,
-      ∫⁻ x in shrinkOpens Ω (φ (j + N)).rOut, ‖w (j + N) x - R x‖ₑ ∂μ ≤ C * V := fun j ↦ by
-    have hj := (hN (j + N) (Nat.le_add_left _ _)).1
-    have hle : shrinkOpens Ω (φ (j + N)).rOut ≤ Ω := shrinkOpens_le (φ (j + N)).rOut_pos.le
-    have hcd : ContDiffOn ℝ 1 (w (j + N)) (shrinkOpens Ω (φ (j + N)).rOut) :=
-      (contDiffOn_normed_convolution (φ (j + N)) hloc).of_le (by simp)
-    obtain ⟨R, hR, h⟩ := hmain _ (shrinkOpens Ω (φ (j + N)).rOut).isOpen
-      (convex_shrinkOpens hconv _) (ball_subset_closedBall.trans hj) (measure_mono hle)
-      (fun x hx y hy ↦ by rw [← dist_eq_norm]; exact hD (hle hx) (hle hy)) _ hcd
-    refine ⟨R, hR, h.trans (mul_le_mul_right ?_ C)⟩
-    rw [← (hasWeakFDeriv_of_contDiffOn hcd).strainVariation_eq]
-    exact strainVariation_normed_convolution_le hui _
-  choose R hR hRe using hrig
-  have hRK : ∀ j K, IsCompact K → K ⊆ shrinkOpens Ω (φ (j + N)).rOut →
-      eLpNorm (w (j + N) - R j) 1 (μ.restrict K) ≤ C * V := fun j K hK hKj ↦ by
-    rw [eLpNorm_one_eq_lintegral_eNorm ((hwm _ K hK hKj).sub
-      (memLp_of_mem_rigidMotions hK (hR j)).aestronglyMeasurable)]
-    exact (lintegral_mono_set hKj).trans (hRe j)
-  -- a limit of the rigid motions
-  have hbd : ∀ j, eLpNorm (R j) 1 (μ.restrict K₀) ≤
-      eLpNorm u 1 (μ.restrict Ω) + 1 + C * V := fun j ↦ by
-    have hj := hN (j + N) (Nat.le_add_left _ _)
-    have e : R j = u + (w (j + N) - u) - (w (j + N) - R j) := by abel
-    calc eLpNorm (R j) 1 (μ.restrict K₀)
-        = eLpNorm (u + (w (j + N) - u) - (w (j + N) - R j)) 1 (μ.restrict K₀) := by rw [← e]
-      _ ≤ _ := (eLpNorm_sub_le le_rfl).trans (add_le_add ((eLpNorm_add_le le_rfl).trans
-          (add_le_add (eLpNorm_mono_measure _ (Measure.restrict_mono hK₀Ω le_rfl)) hj.2))
-            (hRK j K₀ hK₀ hj.1))
-  obtain ⟨R', hR', ψ, hψ, hlim⟩ := exists_subseq_tendsto_rigidMotions (μ := μ) hR
-    (mul_pos two_pos hδ) (by finiteness [hu.1.eLpNorm_ne_top]) hbd
-  refine ⟨R', hR', ?_⟩
-  -- the inequality on compact subsets
-  have hKle : ∀ K, IsCompact K → K ⊆ (Ω : Set E) → eLpNorm (u - R') 1 (μ.restrict K) ≤ C * V := by
-    intro K hK hKΩ
-    have ht : Tendsto (fun j ↦ ψ j + N) atTop atTop :=
-      (tendsto_add_atTop_nat N).comp hψ.tendsto_atTop
-    have h1 := ((hconvK K hK hKΩ).comp ht).add ((hlim K hK).add_const (C * V))
-    rw [zero_add, zero_add] at h1
-    refine ge_of_tendsto h1 ?_
-    filter_upwards [ht.eventually (hφ.eventually (hK.eventually_subset_shrinkOpens hKΩ))] with j hj
-    have e : u - R' = -(w (ψ j + N) - u) + ((R (ψ j) - R') + (w (ψ j + N) - R (ψ j))) := by abel
-    rw [e]
-    refine (eLpNorm_add_le le_rfl).trans (add_le_add (eLpNorm_neg _ _ _).le ?_)
-    exact (eLpNorm_add_le le_rfl).trans (add_le_add le_rfl (hRK (ψ j) K hK hj))
-  -- exhaustion
-  obtain ⟨F, hFc, hFΩ, hFU, hFm⟩ := Ω.isOpen.exists_iUnion_isClosed
-  have hR'm : AEStronglyMeasurable R' μ :=
-    (contDiff_of_mem_rigidMotions (n := 0) hR').continuous.aestronglyMeasurable
-  rw [eLpNorm_one_eq_lintegral_eNorm (hui.aestronglyMeasurable.sub hR'm.restrict), ← hFU,
-    setLIntegral_iUnion_of_directed _ hFm.directed_le]
-  refine iSup_le fun k ↦ ?_
-  have hFk : IsCompact (F k) := isCompact_of_isClosed_isBounded (hFc k) (hb.subset (hFΩ k))
-  rw [← eLpNorm_one_eq_lintegral_eNorm
-    ((hui.mono_set (hFΩ k)).aestronglyMeasurable.sub hR'm.restrict)]
-  exact hKle (F k) hFk (hFΩ k)
+  have hK₀Ω : K₀ ⊆ Ω := (closedBall_subset_ball (by linarith)).trans hrΩ
+  obtain ⟨C, hC, hmain⟩ := exists_lintegral_sub_rigidMotion_le (μ := μ) c
+    (by positivity : 0 < r / 4) D (hb.measure_lt_top (μ := μ)).ne
+  refine ⟨C, hC, fun u hu ↦ exists_rigidMotion_eLpNorm_sub_le_of_forall_isCompact hb
+    (by positivity) hK₀Ω hu.1 (ENNReal.mul_ne_top hC.ne hu.2.ne) fun K hK hKΩ ε hε ↦ ?_⟩
+  have hloc : LocallyIntegrableOn u Ω μ := hu.locallyIntegrableOn
+  -- the inequality for a mollification of `u`
+  have hφ := tendsto_bumpOfRadius_one_div_rOut E
+  obtain ⟨j, ⟨hjK, hjK₀⟩, hjε⟩ := (((hφ.eventually (hK.eventually_subset_shrinkOpens hKΩ)).and
+    (hφ.eventually (hK₀.eventually_subset_shrinkOpens hK₀Ω))).and
+      ((tendsto_eLpNorm_restrict_normed_convolution_sub (μ := μ) hK hKΩ hφ le_rfl
+        ENNReal.one_ne_top hu.1).eventually (Iic_mem_nhds hε))).exists
+  set φ : ContDiffBump (0 : E) := bumpOfRadius E (1 / ((j : ℝ) + 1))
+  set w : E → E := φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u
+  have hle : shrinkOpens Ω φ.rOut ≤ Ω := shrinkOpens_le φ.rOut_pos.le
+  have hw : ContDiffOn ℝ ∞ w (shrinkOpens Ω φ.rOut) := contDiffOn_normed_convolution φ hloc
+  have hw1 : ContDiffOn ℝ 1 w (shrinkOpens Ω φ.rOut) := hw.of_le (by simp)
+  obtain ⟨R, hR, h⟩ := hmain _ (shrinkOpens Ω φ.rOut).isOpen
+    (convex_shrinkOpens hconv _) (ball_subset_closedBall.trans hjK₀) (measure_mono hle)
+    (fun x hx y hy ↦ by rw [← dist_eq_norm]; exact hD (hle hx) (hle hy)) _ hw1
+  rw [← (hasWeakFDeriv_of_contDiffOn hw1).strainVariation_eq] at h
+  have hRm := (memLp_of_mem_rigidMotions (μ := μ) hK hR).aestronglyMeasurable
+  have hwR : eLpNorm (w - R) 1 (μ.restrict K) ≤ C * strainVariation μ Ω u := by
+    rw [eLpNorm_one_eq_lintegral_eNorm
+      (((hw.continuousOn.mono hjK).aestronglyMeasurable hK.measurableSet).sub hRm)]
+    exact (lintegral_mono_set hjK).trans (h.trans (mul_le_mul_right
+      (strainVariation_normed_convolution_le (memLp_one_iff_integrable.1 hu.1) φ) C))
+  refine ⟨R, hR, ?_⟩
+  rw [← sub_sub_sub_cancel_left R u w]
+  exact (eLpNorm_sub_le le_rfl).trans (add_le_add hwR hjε)
 
 end PDEResLib

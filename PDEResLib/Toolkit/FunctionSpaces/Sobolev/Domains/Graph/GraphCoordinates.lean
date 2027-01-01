@@ -120,9 +120,6 @@ variable {μ ν}
 private noncomputable def coordMeas : E ≃ᵐ LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ :=
   (kerProdEquivAlong ℓ hv).toHomeomorph.toMeasurableEquiv
 
-/-- The measurable graph coordinates are the map `kerProdEquivAlong`. -/
-private theorem coe_coordMeas : ⇑(coordMeas hv) = kerProdEquivAlong ℓ hv := rfl
-
 /-- The underlying function of `(coordMeas hv).symm` equals `(kerProdEquivAlong ℓ hv).symm`. -/
 private theorem coe_coordMeas_symm : ⇑(coordMeas hv).symm = (kerProdEquivAlong ℓ hv).symm := rfl
 

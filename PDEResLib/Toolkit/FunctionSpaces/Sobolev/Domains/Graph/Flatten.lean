@@ -229,8 +229,7 @@ omit [SecondCountableTopology E] in
 theorem measurePreserving_shearAlong [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeasure]
     (hg : Measurable g) : MeasurePreserving (shearAlong ℓ hv g c) μ μ := by
   have h := measurePreserving_fiberwise hv μ (φ := fun y t ↦ t - (g y - c))
-    (by change Measurable fun p : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ ↦ p.2 - (g p.1 - c)
-        fun_prop)
+    (by fun_prop)
     (.of_forall (fun y ↦ (measurePreserving_sub_right volume (g y - c)).map_eq))
   convert h using 1
   ext x
@@ -343,8 +342,7 @@ theorem measurePreserving_reflectAlong [MeasurableSpace E] [BorelSpace E] [Finit
     (μ : Measure E) [μ.IsAddHaarMeasure] (hg : Measurable g) :
     MeasurePreserving (reflectAlong ℓ hv g) μ μ := by
   have h := measurePreserving_fiberwise hv μ (φ := fun y t ↦ 2 * g y - t)
-    (by change Measurable fun p : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ ↦ 2 * g p.1 - p.2
-        fun_prop)
+    (by fun_prop)
     (.of_forall (fun y ↦ (Measure.measurePreserving_sub_left volume (2 * g y)).map_eq))
   convert h using 1
   ext x

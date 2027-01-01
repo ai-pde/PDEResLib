@@ -127,13 +127,8 @@ theorem exists_lipschitzOnWith_ae_eq_top (hL : HasLipschitzBoundary (Ω : Set E)
   refine ⟨g', ?_, fun x hx ↦ ?_, hg'L⟩
   · filter_upwards [ae_restrict_mem Ω.isOpen.measurableSet, hgf] with x hx h
     rw [hg'g hx, h]
-  · have := mem_closure_iff_nhdsWithin_neBot.1 hx
-    have hlim : Tendsto g' (𝓝[(Ω : Set E)] x) (𝓝 (g' x)) :=
-      ((hg'L.continuousOn x hx).mono subset_closure).tendsto
-    refine le_of_tendsto (continuous_eNorm.continuousAt.tendsto.comp hlim)
-      (eventually_nhdsWithin_of_forall fun y hy ↦ ?_)
-    rw [Function.comp_apply, hg'g hy]
-    exact hgB y hy
+  · exact le_on_closure (fun y hy ↦ by rw [hg'g hy]; exact hgB y hy) hg'L.continuousOn.eNorm
+      continuousOn_const hx
 
 /-- **Globally Lipschitz representatives of real `W^{1,∞}` functions on bounded Lipschitz
 domains**: for `Ω` bounded and open with Lipschitz boundary there is `C ≥ 0` such that every

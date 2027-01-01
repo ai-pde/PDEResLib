@@ -77,41 +77,19 @@ theorem isCompactOperator_of_exists_subseq_tendsto {E F : Type*} [NormedAddCommG
     (h : ∀ (x : ℕ → E) (M : ℝ), (∀ n, ‖x n‖ ≤ M) →
       ∃ (m : ℕ → ℕ) (y : F), StrictMono m ∧ Tendsto (fun j ↦ T (x (m j))) atTop (𝓝 y)) :
     IsCompactOperator T := by
-  refine ⟨closure (T '' Metric.closedBall 0 1), ?_, ?_⟩
-  · refine IsSeqCompact.isCompact ?_
-    intro z hz
-    have happrox : ∀ n : ℕ, ∃ x : E, ‖x‖ ≤ 1 ∧ dist (z n) (T x) < 1 / (n + 1 : ℝ) := by
-      intro n
-      have hzn := hz n
-      rw [Metric.mem_closure_iff] at hzn
-      obtain ⟨w, hw_mem, hw_dist⟩ := hzn (1 / (n + 1 : ℝ)) (by positivity)
-      obtain ⟨x, hx_ball, hx_eq⟩ := hw_mem
-      exact ⟨x, mem_closedBall_zero_iff.mp hx_ball, by rwa [hx_eq]⟩
-    choose x hx_norm hx_dist using happrox
-    obtain ⟨m, y, hm, hconv⟩ := h x 1 hx_norm
-    refine ⟨y, ?_, m, hm, ?_⟩
-    · refine mem_closure_of_tendsto hconv (Filter.Eventually.of_forall fun j ↦ ?_)
-      exact ⟨x (m j), mem_closedBall_zero_iff.mpr (hx_norm (m j)), rfl⟩
-    · rw [tendsto_iff_dist_tendsto_zero]
-      have hg : Tendsto (fun j : ℕ ↦ 1 / (j + 1 : ℝ) + dist (T (x (m j))) y) atTop (𝓝 0) := by
-        have h1 : Tendsto (fun j : ℕ ↦ 1 / (j + 1 : ℝ)) atTop (𝓝 0) :=
-          tendsto_one_div_add_atTop_nhds_zero_nat
-        have h2 : Tendsto (fun j ↦ dist (T (x (m j))) y) atTop (𝓝 0) :=
-          tendsto_iff_dist_tendsto_zero.mp hconv
-        have h3 := h1.add h2
-        rwa [add_zero] at h3
-      refine squeeze_zero (fun j ↦ dist_nonneg) (fun j ↦ ?_) hg
-      have htri : dist ((z ∘ m) j) y ≤ dist (z (m j)) (T (x (m j))) + dist (T (x (m j))) y :=
-        dist_triangle _ _ _
-      refine htri.trans (add_le_add ?_ le_rfl)
-      refine (hx_dist (m j)).le.trans ?_
-      have hmj : (j : ℝ) + 1 ≤ (m j : ℝ) + 1 := by
-        exact_mod_cast Nat.succ_le_succ hm.le_apply
-      exact one_div_le_one_div_of_le (by positivity) hmj
-  · refine Filter.mem_of_superset (Metric.closedBall_mem_nhds 0 one_pos) ?_
-    intro w hw
-    exact subset_closure ⟨w, hw, rfl⟩
-
+  refine ⟨closure (T '' closedBall 0 1), IsSeqCompact.isCompact fun z hz ↦ ?_,
+    mem_of_superset (closedBall_mem_nhds 0 one_pos)
+      fun w hw ↦ subset_closure (Set.mem_image_of_mem T hw)⟩
+  have happrox : ∀ n : ℕ, ∃ x ∈ closedBall (0 : E) 1, dist (T x) (z n) < 1 / (n + 1 : ℝ) := by
+    intro n
+    obtain ⟨_, ⟨x, hx, rfl⟩, h⟩ := Metric.mem_closure_iff.1 (hz n) (1 / (n + 1 : ℝ)) (by positivity)
+    exact ⟨x, hx, dist_comm (z n) _ ▸ h⟩
+  choose x hx hxz using happrox
+  obtain ⟨m, y, hm, hconv⟩ := h x 1 fun n ↦ mem_closedBall_zero_iff.1 (hx n)
+  refine ⟨y, mem_closure_of_tendsto hconv (.of_forall fun j ↦ Set.mem_image_of_mem T (hx (m j))),
+    m, hm, hconv.congr_dist ?_⟩
+  exact (squeeze_zero (fun _ ↦ dist_nonneg) (fun n ↦ (hxz n).le)
+    tendsto_one_div_add_atTop_nhds_zero_nat).comp hm.tendsto_atTop
 
 /-! ### The sequential definition of a compact operator -/
 

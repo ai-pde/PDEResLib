@@ -44,10 +44,7 @@ private def intOp (U : C0Semigroup ℂ X) (t : ℝ) (ht : 0 ≤ t) : X →L[ℂ]
         rw [← intervalIntegral.integral_add (U.intervalIntegrable_apply le_rfl ht y)
           (U.intervalIntegrable_apply le_rfl ht y')]
         exact intervalIntegral.integral_congr fun s _ ↦ (U s).map_add y y'
-      map_smul' := fun c y ↦ by
-        change ∫ s in (0 : ℝ)..t, U s (c • y) = c • ∫ s in (0 : ℝ)..t, U s y
-        rw [← intervalIntegral.integral_smul]
-        exact intervalIntegral.integral_congr fun s _ ↦ (U s).map_smul c y } (by
+      map_smul' := fun c y ↦ by simp} (by
     obtain ⟨M, ω, hM, hω, hU⟩ := U.exists_isBound
     refine ⟨M * Real.exp (ω * t) * t, fun y ↦ ?_⟩
     have hb : ∀ s ∈ Set.uIoc (0 : ℝ) t, ‖U s y‖ ≤ M * Real.exp (ω * t) * ‖y‖ := by

@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Lemma
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.BoundedLift
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.RellichLq
 
 /-!
 # Murat's lemma
@@ -15,6 +16,7 @@ measures, then `(fₖ)` is relatively compact in `H⁻¹(Ω)`.
 ## Main results
 
 * `PDEResLib.H1Neg.tendsto_zero`: the case `fₖ ⇀ 0`, `gₖ → 0`.
+* `PDEResLib.H1Neg.tendsto_of_weakTendsto`: the case `fₖ ⇀ f`, `gₖ → g`.
 * `PDEResLib.H1Neg.isCompact_closure_range`: **Murat's lemma**.
 * `PDEResLib.H1Neg.isCompact_closure_range_divergence`: for `fₖ = div wₖ` with `(wₖ)`
   bounded in `Lᵖ(Ω; E)`, `p > 2`.
@@ -259,25 +261,8 @@ private theorem tendsto_eLpNorm_of_support {α G H : Type*} [MeasurableSpace α]
 private theorem tendsto_measure_superlevel {α : Type*} [MeasurableSpace α] {ν : Measure α}
     {ψ : ℕ → α → ℝ} (h : Tendsto (fun k ↦ eLpNorm (ψ k) 2 ν) atTop (𝓝 0)) {δ : ℝ} (hδ : 0 < δ) :
     Tendsto (fun k ↦ ν {x | δ ≤ ‖ψ k x‖}) atTop (𝓝 0) := by
-  have h0 : ENNReal.ofReal δ ^ (2 : ℝ) ≠ 0 := by simp [hδ]
-  have ht : ENNReal.ofReal δ ^ (2 : ℝ) ≠ ⊤ := by simp
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (h := fun k ↦ (ENNReal.ofReal δ ^ (2 : ℝ))⁻¹ * eLpNorm (ψ k) 2 ν ^ (2 : ℝ)) ?_
-    (fun k ↦ zero_le) fun k ↦ ?_
-  · have h1 := (ENNReal.continuous_rpow_const (y := 2)).tendsto (0 : ℝ≥0∞)
-    have h2 := ENNReal.Tendsto.const_mul (a := (ENNReal.ofReal δ ^ (2 : ℝ))⁻¹) (h1.comp h)
-      (Or.inr (ENNReal.inv_ne_top.2 h0))
-    simpa using h2
-  · have h1 := mul_meas_ge_le_pow_eLpNorm' ν two_ne_zero ENNReal.ofNat_ne_top (f := ψ k)
-      (ENNReal.ofReal δ)
-    rw [ENNReal.toReal_ofNat] at h1
-    have h2 : {x | ENNReal.ofReal δ ≤ ‖ψ k x‖ₑ} = {x | δ ≤ ‖ψ k x‖} := by
-      ext x
-      simp only [mem_ofPred_eq, ← ofReal_norm]
-      exact ENNReal.ofReal_le_ofReal_iff (norm_nonneg _)
-    rw [h2] at h1
-    change _ ≤ (ENNReal.ofReal δ ^ (2 : ℝ))⁻¹ * _
-    rwa [mul_comm, ← div_eq_mul_inv, ENNReal.le_div_iff_mul_le (Or.inl h0) (Or.inl ht), mul_comm]
+  have h0 : Tendsto (fun k ↦ eLpNorm (ψ k - 0) 2 ν) atTop (𝓝 0) := by simpa only [sub_zero] using h
+  simpa using tendstoInMeasure_iff_norm.1 (tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero h0) δ hδ
 
 /-- If `vₖ ⇀ 0` in `H¹₀(Ω)`, `Ω` bounded, and the test functions `ψₖ` satisfy
 `‖vₖ - ψₖ‖_{H¹} → 0`, then `ψₖ → 0` in `L²(Ω)`. -/
@@ -367,6 +352,33 @@ private theorem norm_ofTest_le_of_le {ψ T : 𝓓(Ω, ℝ)} {c : ℝ≥0} (hTle 
     ← ENNReal.ofReal_mul (by positivity)] at h1
   simpa using (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h1
 
+/-- **Riesz representatives**: if `fₖ ⇀ 0` in `H⁻¹(Ω)`, `Ω` bounded, then there are test functions
+`ψₖ`, bounded in `H¹₀(Ω)` and tending to zero in `L²(Ω)`, whose distance in `H¹₀(Ω)` to the Riesz
+representative of `fₖ` tends to zero. -/
+private theorem exists_testFunction_riesz (hΩ : Bornology.IsBounded (Ω : Set E))
+    {f : ℕ → H1Neg μ Ω ℝ} (hf : WeakTendsto f 0) : ∃ (ψ : ℕ → 𝓓(Ω, ℝ)) (A : ℝ≥0),
+      Tendsto (fun k ↦ ‖(HkZero.riesz μ Ω 1 ℝ).symm (f k) - ofTest μ (ψ k)‖) atTop (𝓝 0) ∧
+      (∀ k, ‖f k‖ ≤ A) ∧ (∀ k, ‖ofTest μ (ψ k)‖ ≤ A) ∧
+      Tendsto (fun k ↦ eLpNorm (ψ k) 2 (μ.restrict Ω)) atTop (𝓝 0) := by
+  let v (k : ℕ) : H1Zero μ Ω ℝ := (HkZero.riesz μ Ω 1 ℝ).symm (f k)
+  have hv0 (w : H1Zero μ Ω ℝ) :
+      Tendsto (fun k ↦ ⟪v k, w⟫) atTop (𝓝 ⟪(0 : H1Zero μ Ω ℝ), w⟫) := by
+    have h1 := hf (ContinuousLinearMap.apply ℝ ℝ w)
+    rw [inner_zero_left]
+    rw [map_zero] at h1
+    exact h1.congr fun k ↦ (HkZero.inner_riesz_symm_apply (f k) w).symm
+  obtain ⟨A, hA⟩ := hf.exists_norm_le
+  choose ψ hψ using fun k : ℕ ↦ exists_norm_sub_ofTest_lt (v k)
+    (Nat.one_div_pos_of_nat (α := ℝ) (n := k))
+  have hψ0 := squeeze_zero (fun k ↦ norm_nonneg _) (fun k ↦ (hψ k).le)
+    tendsto_one_div_add_atTop_nhds_zero_nat
+  refine ⟨ψ, (A + 1).toNNReal, hψ0, fun k ↦ (hA k).trans ((le_add_of_nonneg_right
+    zero_le_one).trans (Real.le_coe_toNNReal _)), fun k ↦ le_trans ?_ (Real.le_coe_toNNReal _),
+    tendsto_eLpNorm_ofTest hΩ hv0 (tendsto_zero_iff_norm_tendsto_zero.2 hψ0)⟩
+  have h1 : ‖v k‖ ≤ A := (LinearIsometryEquiv.norm_map _ _).trans_le (hA k)
+  have h2 : 1 / ((k : ℝ) + 1) ≤ 1 := div_le_one_of_le₀ (by simp) (by positivity)
+  linarith [norm_sub_norm_le (ofTest μ (ψ k)) (v k), norm_sub_rev (ofTest μ (ψ k)) (v k), hψ k]
+
 /-- **Murat's lemma, for sequences tending to zero.** Let `Ω` be bounded, `fₖ ⇀ 0` in `H⁻¹(Ω)`,
 bounded in `W^{-1,q'}(Ω)` with `1 ≤ q < 2`, `gₖ → 0` in `H⁻¹(Ω)` and `fₖ - gₖ` bounded in
 measures. Then `fₖ → 0` in `H⁻¹(Ω)`. -/
@@ -377,35 +389,18 @@ theorem tendsto_zero (hΩ : Bornology.IsBounded (Ω : Set E)) {q : ℝ≥0∞} (
     (hM : ∀ k (φ : 𝓓(Ω, ℝ)) (B : ℝ), (∀ x, ‖φ x‖ ≤ B) → ‖(f k - g k) (ofTest μ φ)‖ ≤ M * B) :
     Tendsto f atTop (𝓝 0) := by
   obtain ⟨c, htrunc⟩ := exists_testFunction_truncation (Ω := Ω)
-  let v (k : ℕ) : H1Zero μ Ω ℝ := (HkZero.riesz μ Ω 1 ℝ).symm (f k)
-  have hvn (k : ℕ) : ‖v k‖ = ‖f k‖ := LinearIsometryEquiv.norm_map _ _
-  have hv0 (w : H1Zero μ Ω ℝ) :
-      Tendsto (fun k ↦ ⟪v k, w⟫) atTop (𝓝 ⟪(0 : H1Zero μ Ω ℝ), w⟫) := by
-    have h1 := hf (ContinuousLinearMap.apply ℝ ℝ w)
-    rw [inner_zero_left]
-    rw [map_zero] at h1
-    exact h1.congr fun k ↦ (HkZero.inner_riesz_symm_apply (f k) w).symm
-  obtain ⟨A, hA⟩ := (weakTendsto_of_tendsto_inner hv0).exists_norm_le
-  have hA0 : 0 ≤ A := (norm_nonneg _).trans (hA 0)
-  -- test functions close to the Riesz representatives
-  choose ψ hψ using fun k : ℕ ↦ exists_norm_sub_ofTest_lt (v k)
-    (Nat.one_div_pos_of_nat (α := ℝ) (n := k))
-  have hψ0 : Tendsto (fun k ↦ v k - ofTest μ (ψ k)) atTop (𝓝 0) :=
-    squeeze_zero_norm (fun k ↦ (hψ k).le) tendsto_one_div_add_atTop_nhds_zero_nat
-  have hψA (k : ℕ) : ‖ofTest μ (ψ k)‖ ≤ A + 1 := by
-    have h1 : 1 / ((k : ℝ) + 1) ≤ 1 := by
-      rw [div_le_one (by positivity)]
-      linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-    calc ‖ofTest μ (ψ k)‖ = ‖v k - (v k - ofTest μ (ψ k))‖ := by rw [sub_sub_cancel]
-      _ ≤ ‖v k‖ + ‖v k - ofTest μ (ψ k)‖ := norm_sub_le _ _
-      _ ≤ A + 1 := add_le_add (hA k) ((hψ k).le.trans h1)
-  have hψ2 := tendsto_eLpNorm_ofTest hΩ hv0 hψ0
-  have hψA' (k : ℕ) : ‖ofTest μ (ψ k)‖ₑ ≤ (Real.toNNReal (A + 1) : ℝ≥0) := by
-    rw [← ofReal_norm]
+  obtain ⟨ψ, A, hψ0, hA, hψA, hψ2⟩ := exists_testFunction_riesz hΩ hf
+  have hψA' (k : ℕ) : ‖ofTest μ (ψ k)‖ₑ ≤ A := by
+    rw [← ofReal_norm, ← ENNReal.ofReal_coe_nnreal]
     exact ENNReal.ofReal_le_ofReal (hψA k)
-  -- the main estimate, for a truncation at height `δ`
-  have key (δ : ℝ) (hδ : 0 < δ) : ∃ r : ℕ → ℝ, Tendsto r atTop (𝓝 0) ∧
-      ∀ k, ‖f k‖ ^ 2 ≤ r k + M * (2 * δ) := by
+  -- the main estimate, for the truncation at a small height `δ`
+  have key {η : ℝ} (hη : 0 < η) : ∃ r : ℕ → ℝ, Tendsto r atTop (𝓝 0) ∧
+      ∀ k, ‖f k‖ ^ 2 ≤ r k + η := by
+    set δ := η / (2 * (M + 1))
+    have hδ : 0 < δ := by positivity
+    have hMδ : M * (2 * δ) ≤ η := by
+      rw [show (M : ℝ) * (2 * δ) = M / (M + 1) * η by simp only [δ]; field_simp]
+      exact mul_le_of_le_one_left hη.le ((div_le_one (by positivity)).2 (by linarith))
     choose T hT2 hTle hTd hTeq using fun k ↦ htrunc (ψ k) δ hδ
     have h1 : Tendsto (fun k ↦ ‖f k (ofTest μ (ψ k - T k))‖) atTop (𝓝 0) := by
       have h2 := ENNReal.Tendsto.const_mul (a := (C : ℝ≥0∞))
@@ -414,31 +409,22 @@ theorem tendsto_zero (hΩ : Bornology.IsBounded (Ω : Set E)) {q : ℝ≥0∞} (
       have h3 := tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2
         (fun k ↦ zero_le) fun k ↦ hC k (ψ k - T k)
       exact ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h3).congr fun k ↦ toReal_eNorm _
-    refine ⟨fun k ↦ A * ‖v k - ofTest μ (ψ k)‖ + ‖f k (ofTest μ (ψ k - T k))‖ +
-      ‖g k‖ * ((1 + c) * (A + 1)), ?_, fun k ↦ ?_⟩
-    · have h4 := ((hψ0.norm.const_mul A).add h1).add (hg.norm.mul_const ((1 + c) * (A + 1)))
-      simpa using h4
+    refine ⟨fun k ↦ A * ‖(HkZero.riesz μ Ω 1 ℝ).symm (f k) - ofTest μ (ψ k)‖ +
+      ‖f k (ofTest μ (ψ k - T k))‖ + ‖g k‖ * ((1 + c) * A), ?_, fun k ↦ ?_⟩
+    · simpa using ((hψ0.const_mul (A : ℝ)).add h1).add (hg.norm.mul_const ((1 + c) * A : ℝ))
     · have h5 := norm_sq_le_of_riesz (f k) (g k) (ofTest μ (T k)) (ofTest μ (ψ k - T k))
       rw [← ofTest_add, add_sub_cancel] at h5
-      have h6 : ‖f k‖ * ‖v k - ofTest μ (ψ k)‖ ≤ A * ‖v k - ofTest μ (ψ k)‖ :=
-        mul_le_mul_of_nonneg_right ((hvn k).symm.trans_le (hA k)) (norm_nonneg _)
-      have h7 : ‖g k‖ * ‖ofTest μ (T k)‖ ≤ ‖g k‖ * ((1 + c) * (A + 1)) :=
-        mul_le_mul_of_nonneg_left ((norm_ofTest_le_of_le (hTle k) (hTd k)).trans
-          (mul_le_mul_of_nonneg_left (hψA k) (by positivity))) (norm_nonneg _)
-      have h8 := hM k (T k) (2 * δ) (hT2 k)
-      linarith
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨r, hr, hle⟩ := key (ε ^ 2 / (4 * (M + 1))) (by positivity)
-  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.1 hr (ε ^ 2 / 2) (by positivity)
-  refine ⟨N, fun k hk ↦ ?_⟩
-  have h1 := (le_abs_self (r k)).trans_lt (by simpa [Real.dist_eq] using hN k hk)
-  have h2 : M * (2 * (ε ^ 2 / (4 * (M + 1)))) ≤ ε ^ 2 / 2 := by
-    rw [show (M : ℝ) * (2 * (ε ^ 2 / (4 * (M + 1)))) = M / (M + 1) * (ε ^ 2 / 2) by
-      field_simp; ring]
-    exact mul_le_of_le_one_left (by positivity) ((div_le_one (by positivity)).2 (by linarith))
-  rw [dist_zero_right]
-  exact lt_of_pow_lt_pow_left₀ 2 hε.le (by linarith [hle k])
+      have h6 := mul_le_mul_of_nonneg_right (hA k)
+        (norm_nonneg ((HkZero.riesz μ Ω 1 ℝ).symm (f k) - ofTest μ (ψ k)))
+      have h7 := mul_le_mul_of_nonneg_left ((norm_ofTest_le_of_le (μ := μ) (hTle k) (hTd k)).trans
+        (mul_le_mul_of_nonneg_left (hψA k) (by positivity))) (norm_nonneg (g k))
+      linarith [hM k (T k) (2 * δ) (hT2 k)]
+  have h2 : Tendsto (fun k ↦ ‖f k‖ ^ 2) atTop (𝓝 0) := by
+    refine tendsto_order.2 ⟨fun a ha ↦ .of_forall fun k ↦ ha.trans_le (sq_nonneg _), fun a ha ↦ ?_⟩
+    obtain ⟨r, hr, hle⟩ := key (half_pos ha)
+    filter_upwards [(tendsto_order.1 hr).2 _ (half_pos ha)] with k hk
+    linarith [hle k]
+  exact tendsto_zero_iff_norm_tendsto_zero.2 (by simpa using h2.sqrt)
 
 omit [μ.IsAddHaarMeasure] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Hölder's inequality on `Ω`, with the constant named. -/
@@ -486,6 +472,30 @@ private theorem exists_norm_le_of_dual_bound (hΩ : Bornology.IsBounded (Ω : Se
   exact hdense.induction_on (p := fun v ↦ ‖f v‖ ≤ C * (2 * V) * ‖v‖) v
     (isClosed_le f.continuous.norm (continuous_const.mul continuous_norm)) htest
 
+/-- **Murat's lemma, for convergent sequences.** Let `Ω` be bounded, `fₖ ⇀ f` in `H⁻¹(Ω)`, bounded
+in `W^{-1,q'}(Ω)` with `1 ≤ q < 2`, `gₖ → g` in `H⁻¹(Ω)` and `fₖ - gₖ` bounded in measures. Then
+`fₖ → f` in `H⁻¹(Ω)`. -/
+theorem tendsto_of_weakTendsto (hΩ : Bornology.IsBounded (Ω : Set E)) {q : ℝ≥0∞} (hq1 : 1 ≤ q)
+    (hq : q < 2) {f g : ℕ → H1Neg μ Ω ℝ} {f₀ g₀ : H1Neg μ Ω ℝ} (hf : WeakTendsto f f₀)
+    (hg : Tendsto g atTop (𝓝 g₀)) {C M : ℝ≥0} (hC : ∀ k (φ : 𝓓(Ω, ℝ)), ‖f k (ofTest μ φ)‖ₑ ≤
+      C * (eLpNorm φ q (μ.restrict Ω) + eLpNorm (fderiv ℝ φ) q (μ.restrict Ω)))
+    (hM : ∀ k (φ : 𝓓(Ω, ℝ)) (B : ℝ), (∀ x, ‖φ x‖ ≤ B) → ‖(f k - g k) (ofTest μ φ)‖ ≤ M * B) :
+    Tendsto f atTop (𝓝 f₀) := by
+  have hev (φ : 𝓓(Ω, ℝ)) : Tendsto (fun n ↦ f n (ofTest μ φ)) atTop (𝓝 (f₀ (ofTest μ φ))) :=
+    hf (ContinuousLinearMap.apply ℝ ℝ (ofTest μ φ))
+  have hev' (φ : 𝓓(Ω, ℝ)) : Tendsto (fun n ↦ g n (ofTest μ φ)) atTop (𝓝 (g₀ (ofTest μ φ))) :=
+    ((ContinuousLinearMap.apply ℝ ℝ (ofTest μ φ)).continuous.tendsto g₀).comp hg
+  rw [← tendsto_sub_nhds_zero_iff] at hg ⊢
+  refine tendsto_zero hΩ hq1 hq (C := 2 * C) (M := 2 * M) (fun ℓ ↦ ?_) hg (fun k φ ↦ ?_)
+    fun k φ B hB ↦ ?_
+  · simpa using (hf ℓ).sub_const (ℓ f₀)
+  · rw [sub_apply, ENNReal.coe_mul, ENNReal.coe_ofNat, two_mul, add_mul]
+    exact eNorm_sub_le.trans (add_le_add (hC _ φ)
+      (le_of_tendsto (hev φ).eNorm (.of_forall fun n ↦ hC _ φ)))
+  · rw [sub_sub_sub_comm, sub_apply, NNReal.coe_mul, NNReal.coe_ofNat, two_mul, add_mul]
+    exact (norm_sub_le _ _).trans (add_le_add (hM _ φ B hB)
+      (le_of_tendsto ((hev φ).sub (hev' φ)).norm (.of_forall fun n ↦ hM _ φ B hB)))
+
 /-- **Murat's lemma.** Let `Ω` be bounded and `fₖ, gₖ ∈ H⁻¹(Ω)` with
 
 * `(fₖ)` bounded in `W^{-1,q'}(Ω)`, `1 ≤ q < 2` (so `2 < q' ≤ ∞`):
@@ -501,54 +511,16 @@ theorem isCompact_closure_range (hΩ : Bornology.IsBounded (Ω : Set E)) {q : �
     (hM : ∀ k (φ : 𝓓(Ω, ℝ)) (B : ℝ), (∀ x, ‖φ x‖ ≤ B) → ‖(f k - g k) (ofTest μ φ)‖ ≤ M * B) :
     IsCompact (closure (range f)) := by
   obtain ⟨A, hA⟩ := exists_norm_le_of_dual_bound (μ := μ) hΩ hq1 hq.le C
-  -- every sequence in the range has a convergent subsequence
-  have key (m : ℕ → ℕ) : ∃ (s : ℕ → ℕ) (f₀ : H1Neg μ Ω ℝ), StrictMono s ∧
-      Tendsto (fun n ↦ f (m (s n))) atTop (𝓝 f₀) := by
-    obtain ⟨s, f₀, hs, hf₀⟩ := exists_weakTendsto_subseq_of_norm_le
-      (x := fun n ↦ f (m n)) fun n ↦ hA _ (hC (m n))
-    obtain ⟨g₀, -, t, ht, hg₀⟩ := hg.tendsto_subseq (x := fun n ↦ g (m (s n)))
-      fun n ↦ subset_closure (mem_range_self _)
-    refine ⟨s ∘ t, f₀, hs.comp ht, ?_⟩
-    have hw : WeakTendsto (fun n ↦ f (m (s (t n)))) f₀ :=
-      fun ℓ ↦ (hf₀ ℓ).comp ht.tendsto_atTop
-    have hev (φ : 𝓓(Ω, ℝ)) :
-        Tendsto (fun n ↦ f (m (s (t n))) (ofTest μ φ)) atTop (𝓝 (f₀ (ofTest μ φ))) :=
-      hw (ContinuousLinearMap.apply ℝ ℝ (ofTest μ φ))
-    have hev' (φ : 𝓓(Ω, ℝ)) :
-        Tendsto (fun n ↦ g (m (s (t n))) (ofTest μ φ)) atTop (𝓝 (g₀ (ofTest μ φ))) :=
-      ((ContinuousLinearMap.apply ℝ ℝ (ofTest μ φ)).continuous.tendsto g₀).comp hg₀
-    have hC₀ (φ : 𝓓(Ω, ℝ)) : ‖f₀ (ofTest μ φ)‖ₑ ≤
-        C * (eLpNorm φ q (μ.restrict Ω) + eLpNorm (fderiv ℝ φ) q (μ.restrict Ω)) :=
-      le_of_tendsto (hev φ).eNorm (Eventually.of_forall fun n ↦ hC _ φ)
-    have hM₀ (φ : 𝓓(Ω, ℝ)) (B : ℝ) (hB : ∀ x, ‖φ x‖ ≤ B) :
-        ‖(f₀ - g₀) (ofTest μ φ)‖ ≤ M * B :=
-      le_of_tendsto ((hev φ).sub (hev' φ)).norm (Eventually.of_forall fun n ↦ hM _ φ B hB)
-    have h0 : Tendsto (fun n ↦ f (m (s (t n))) - f₀) atTop (𝓝 0) := by
-      refine tendsto_zero hΩ hq1 hq (g := fun n ↦ g (m (s (t n))) - g₀)
-        (C := 2 * C) (M := 2 * M) (fun ℓ ↦ ?_) ?_ (fun k φ ↦ ?_) fun k φ B hB ↦ ?_
-      · simpa using (hw ℓ).sub_const (ℓ f₀)
-      · simpa using hg₀.sub_const g₀
-      · rw [sub_apply, ENNReal.coe_mul, ENNReal.coe_ofNat, two_mul, add_mul]
-        exact eNorm_sub_le.trans (add_le_add (hC _ φ) (hC₀ φ))
-      · have h1 : (f (m (s (t k))) - f₀ - (g (m (s (t k))) - g₀)) (ofTest μ φ) =
-            (f (m (s (t k))) - g (m (s (t k)))) (ofTest μ φ) - (f₀ - g₀) (ofTest μ φ) := by
-          simp only [sub_apply]
-          ring
-        rw [h1, NNReal.coe_mul, NNReal.coe_ofNat, two_mul, add_mul]
-        exact (norm_sub_le _ _).trans (add_le_add (hM _ φ B hB) (hM₀ φ B hB))
-    simpa using h0.add_const f₀
-  refine IsSeqCompact.isCompact fun y hy ↦ ?_
-  choose x hx hxy using fun n : ℕ ↦ Metric.mem_closure_iff.1 (hy n) _
-    (Nat.one_div_pos_of_nat (α := ℝ) (n := n))
+  refine (totallyBounded_of_forall_exists_cauchySeq fun x hx ↦ ?_).closure.isCompact_of_isClosed
+    isClosed_closure
   choose m hm using hx
-  obtain ⟨s, f₀, hs, hf₀⟩ := key m
-  refine ⟨f₀, mem_closure_of_tendsto hf₀ (Eventually.of_forall fun n ↦ mem_range_self _), s, hs,
-    ?_⟩
-  refine tendsto_of_tendsto_of_dist hf₀ ?_
-  refine squeeze_zero (fun n ↦ dist_nonneg) (fun n ↦ ?_)
-    (tendsto_one_div_add_atTop_nhds_zero_nat.comp hs.tendsto_atTop)
-  rw [hm, dist_comm]
-  exact (hxy (s n)).le
+  obtain rfl : (fun n ↦ f (m n)) = x := funext hm
+  obtain ⟨s, f₀, hs, hf₀⟩ := exists_weakTendsto_subseq_of_norm_le
+    (x := fun n ↦ f (m n)) fun n ↦ hA _ (hC (m n))
+  obtain ⟨g₀, -, t, ht, hg₀⟩ := hg.tendsto_subseq (x := fun n ↦ g (m (s n)))
+    fun n ↦ subset_closure (mem_range_self _)
+  exact ⟨s ∘ t, hs.comp ht, (tendsto_of_weakTendsto hΩ hq1 hq
+    (fun ℓ ↦ (hf₀ ℓ).comp ht.tendsto_atTop) hg₀ (fun _ ↦ hC _) fun _ ↦ hM _).cauchySeq⟩
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- Hölder's inequality for `∫ L(w)`, `L` a field of linear forms. -/

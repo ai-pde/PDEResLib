@@ -62,13 +62,7 @@ theorem fourierMultiplierCLM_blockOp_eq_sum_window {a : V → ℂ} (ha : a.HasTe
     simp only [Pi.mul_apply, blockSchwartz_apply, hm]
     rw [← Finset.sum_mul, ← Complex.ofReal_sum, ← mul_assoc, ← Complex.ofReal_mul,
       χ.block_mul_sum_window χ j ξ]
-  have hS : (fun ξ ↦ ∑ i ∈ window j, (m i : V → ℂ) ξ).HasTemperateGrowth := by
-    have : (fun ξ ↦ ∑ i ∈ window j, (m i : V → ℂ) ξ) =
-        ((∑ i ∈ window j, m i : 𝓢(V, ℂ)) : V → ℂ) := by
-      funext ξ
-      simp
-    rw [this]
-    exact (∑ i ∈ window j, m i).hasTemperateGrowth
+  have hS : (fun ξ ↦ ∑ i ∈ window j, (m i : V → ℂ) ξ).HasTemperateGrowth := by fun_prop
   rw [← _root_.sum_apply, ← hsum]
   simp only [blockOp]
   rw [TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply

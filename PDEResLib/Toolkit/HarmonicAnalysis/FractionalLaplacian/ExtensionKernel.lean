@@ -91,8 +91,7 @@ theorem fracPoissonKernel_smul (s : ℝ) (hz : 0 < z) (x : E) :
     rw [← Real.rpow_natCast z 2, ← Real.rpow_mul hz.le, ← Real.rpow_natCast z (finrank ℝ E),
       ← Real.rpow_add hz]
     congr 1
-    push_cast
-    ring
+    linarith
   have h3 : 0 < z ^ (2 * s) := by positivity
   have h4 : 0 < (‖x‖ ^ 2 + 1 ^ 2) ^ ((finrank ℝ E : ℝ) / 2 + s) := by positivity
   rw [fracPoissonKernel, fracPoissonKernel, h1, Real.mul_rpow (by positivity) (by positivity), h2,
@@ -260,9 +259,7 @@ theorem fourier_fracPoissonKernel (hs : 0 < s) (hz : 0 < z) (ξ : E) :
       simp only [hG, e, smul_eq_mul]
       push_cast
       ring_nf
-    have hexp : ((n : ℕ) : ℂ) / 2 = (((n : ℝ) / 2 : ℝ) : ℂ) := by
-      push_cast
-      ring
+    have hexp : ((n : ℕ) : ℂ) / 2 = (((n : ℝ) / 2 : ℝ) : ℂ) := by simp
     rw [e1, integral_const_mul, hg, ← hn, ← Complex.ofReal_div, hexp,
       ← Complex.ofReal_cpow (div_pos Real.pi_pos ht).le]
     push_cast

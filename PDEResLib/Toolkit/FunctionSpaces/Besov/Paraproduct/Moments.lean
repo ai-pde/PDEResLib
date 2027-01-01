@@ -35,8 +35,7 @@ omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [Bo
 /-- A Hölder-conjugate exponent `r' ≥ 1` of `r ≥ 1`. -/
 theorem exists_conj (r : ℝ≥0∞) [Fact (1 ≤ r)] : ∃ r' : ℝ≥0∞, 1 ≤ r' ∧ r'⁻¹ + r⁻¹ = 1 := by
   refine ⟨(1 - r⁻¹)⁻¹, ?_, ?_⟩
-  · rw [ENNReal.one_le_inv]
-    exact tsub_le_self
+  · simp
   · rw [inv_inv]
     exact tsub_add_cancel_of_le (ENNReal.inv_le_one.mpr Fact.out)
 
@@ -340,12 +339,6 @@ theorem eLpNorm_commutator_le (φ : 𝓢(V, ℂ)) {a h : V → ℂ} {L : ℝ} (h
     calc ‖φ t‖ * ‖a (x - t) - a x‖ * ‖h (x - t)‖ ≤ ‖φ t‖ * (L * ‖t‖) * ‖h (x - t)‖ := by
           gcongr; exact hlip x t
       _ = L * (M t * H (x - t)) := by rw [hM, hH]; ring
-  have hlsmul : ‖(ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ)‖ₑ ≤ 1 := by
-    rw [← ofReal_norm]
-    calc ENNReal.ofReal ‖(ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ)‖
-        ≤ ENNReal.ofReal 1 :=
-          ENNReal.ofReal_le_ofReal ContinuousLinearMap.opNorm_lsmul_le
-      _ = 1 := ENNReal.ofReal_one
   have hφm := φ.continuous.aestronglyMeasurable (μ := (volume : Measure V))
   have hconv₁ := hφm.convolution (ContinuousLinearMap.mul ℂ ℂ) hah.aestronglyMeasurable
   have hconv₂ := hφm.convolution (ContinuousLinearMap.mul ℂ ℂ) hh.aestronglyMeasurable
@@ -356,12 +349,13 @@ theorem eLpNorm_commutator_le (φ : 𝓢(V, ℂ)) {a h : V → ℂ} {L : ℝ} (h
   calc _ ≤ eLpNorm (L • MH) r volume := eLpNorm_mono_ae hm hpt
     _ = ENNReal.ofReal L * eLpNorm MH r volume := by
         rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal hL0]
-    _ ≤ ENNReal.ofReal L * (1 * (eLpNorm M 1 volume * eLpNorm H r volume)) := by
+    _ ≤ ENNReal.ofReal L * (eLpNorm M 1 volume * eLpNorm H r volume) := by
         gcongr
-        exact (YoungConvolution.eLpNorm_convolution_le_bilin_one_left volume
-          _ hMm.aestronglyMeasurable
-          hh.norm.aestronglyMeasurable Fact.out).trans (mul_le_mul_left hlsmul _)
-    _ = _ := by rw [one_mul, hH, eLpNorm_norm _ hh.aestronglyMeasurable, moment]; ring
+        simpa only [ContinuousLinearMap.opENorm_lsmul, one_mul] using
+          YoungConvolution.eLpNorm_convolution_le_bilin_one_left volume
+            (ContinuousLinearMap.lsmul ℝ ℝ) hMm.aestronglyMeasurable hh.norm.aestronglyMeasurable
+            Fact.out
+    _ = _ := by rw [hH, eLpNorm_norm _ hh.aestronglyMeasurable, moment]; ring
 
 end MomentsAux
 
@@ -392,8 +386,7 @@ theorem exists_commutator_blockFn_le :
           2 * ENNReal.ofReal ((2 : ℝ) ^ (-((j + 1 : ℕ) : ℝ))) := by
         rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num),
           Real.rpow_neg (by norm_num), Real.rpow_natCast, pow_succ]
-        congr 1
-        field_simp
+        simp
       rw [h2, mul_comm 2, mul_assoc, mul_comm]
       gcongr
       exact le_max_right _ _

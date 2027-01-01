@@ -443,10 +443,7 @@ theorem eq_zero_of_tendsto_cocompact [Nontrivial E] {u : E → ℝ} (hu : ContDi
       ((Metric.tendsto_nhds.mp hdecay ε hε).mono fun y hy ↦ by simpa [Real.dist_eq] using hy)
     obtain ⟨R₀, hR₀⟩ := hK.isBounded.subset_closedBall 0
     set R : ℝ := max R₀ ‖x‖ + 1 with hR
-    have hRpos : 0 < R := by
-      have : 0 ≤ ‖x‖ := norm_nonneg x
-      have : ‖x‖ ≤ max R₀ ‖x‖ := le_max_right _ _
-      linarith
+    have hRpos : 0 < R := by positivity
     have hxR : x ∈ Metric.ball (0 : E) R := by
       rw [Metric.mem_ball, dist_zero_right]
       linarith [le_max_right R₀ ‖x‖]
@@ -692,8 +689,7 @@ theorem poisson_abs_le_boundary_add_source_of_strip {Ω : Set E} (hΩ_open : IsO
     rw [hfun, h1.laplacian_sub h2,
       laplacian_smul _ hL2.contDiffAt, laplacian_smul _ hLsq.contDiffAt,
       laplacian_inner_left, laplacian_inner_left_sq, he]
-    simp only [smul_eq_mul]
-    ring
+    simp
   have hφ_nonneg : ∀ y ∈ closure Ω, 0 ≤ φ y := fun y hy ↦
     mul_nonneg (by positivity) (mul_nonneg (hlo y hy) (by linarith [hhi y hy]))
   have hφ_bound : ∀ y ∈ closure Ω, φ y ≤ δ ^ 2 / 8 * M := fun y hy ↦ by

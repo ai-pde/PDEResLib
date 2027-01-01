@@ -153,72 +153,41 @@ theorem norm_lower_le (c : (Fin d → ℕ) → 𝕜) (m : ℕ) {ξ : E} (hξ : 1
   refine (abs_monomial_le α ξ).trans ?_
   exact pow_le_pow_right₀ hξ (Nat.le_sub_one_of_lt hα)
 
+/-- The lower-order part is `o(|ξ|^m)` at infinity. -/
+theorem exists_norm_lower_le_mul (c : (Fin d → ℕ) → 𝕜) (m : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ R : ℝ, 1 ≤ R ∧ ∀ ξ : E, R ≤ ‖ξ‖ → ‖lower c m ξ‖ ≤ ε * ‖ξ‖ ^ m := by
+  obtain _ | n := m
+  · refine ⟨1, le_rfl, fun ξ _ ↦ ?_⟩
+    rw [lower, sum_eq_zero fun α hα ↦ absurd (mem_indicesLT.mp hα) (Nat.not_lt_zero _), norm_zero]
+    positivity
+  set A := ∑ α ∈ indicesLT d (n + 1), ‖c α‖ with hA
+  refine ⟨max 1 (A / ε), le_max_left _ _, fun ξ hξ ↦ ?_⟩
+  refine (norm_lower_le c (n + 1) ((le_max_left _ _).trans hξ)).trans ?_
+  rw [← hA, Nat.add_sub_cancel, pow_succ', ← mul_assoc]
+  exact mul_le_mul_of_nonneg_right ((div_le_iff₀' hε).mp ((le_max_right _ _).trans hξ))
+    (by positivity)
+
 /-- **Ellipticity gives the high-frequency lower bound**: if `P(∂)` is elliptic of order
 `m ≥ 1`, there are `C > 0` and `R ≥ 1` with `|P(ξ)| ≥ C |ξ|^m` whenever `|ξ| ≥ R`. -/
 theorem IsElliptic.exists_lower_bound {c : (Fin d → ℕ) → 𝕜} {m : ℕ} (hm : 0 < m)
     (hc : IsElliptic c m) :
     ∃ C R : ℝ, 0 < C ∧ 1 ≤ R ∧ ∀ ξ : E, R ≤ ‖ξ‖ → C * ‖ξ‖ ^ m ≤ ‖symbol c m ξ‖ := by
-  set S : Set E := Metric.sphere (0 : E) 1 with hS
-  by_cases hne : S.Nonempty
-  · -- minimum of `|P_m|` on the unit sphere
-    obtain ⟨ω₀, hω₀, hmin⟩ := (isCompact_sphere (0 : E) 1).exists_isMinOn hne
-      (continuous_principal c m).norm.continuousOn
-    have hω₀ne : ω₀ ≠ 0 := by
-      intro h
-      rw [mem_sphere_zero_iff_norm] at hω₀
-      rw [h, norm_zero] at hω₀
-      exact zero_ne_one hω₀
-    set c₀ : ℝ := ‖principal c m ω₀‖ with hc₀
-    have hc₀pos : 0 < c₀ := norm_pos_iff.mpr (hc ω₀ hω₀ne)
-    set C₁ : ℝ := ∑ α ∈ indicesLT d m, ‖c α‖ with hC₁
-    have hC₁nn : 0 ≤ C₁ := sum_nonneg fun α _ ↦ norm_nonneg _
-    refine ⟨c₀ / 2, max 1 (2 * C₁ / c₀), by positivity, le_max_left _ _, fun ξ hξ ↦ ?_⟩
-    have hξ1 : 1 ≤ ‖ξ‖ := le_trans (le_max_left _ _) hξ
-    have hξ2 : 2 * C₁ / c₀ ≤ ‖ξ‖ := le_trans (le_max_right _ _) hξ
-    have hξpos : 0 < ‖ξ‖ := lt_of_lt_of_le zero_lt_one hξ1
-    have hξne : ξ ≠ 0 := norm_pos_iff.mp hξpos
-    -- `ω = ξ / |ξ|` lies on the sphere
-    set ω : E := ‖ξ‖⁻¹ • ξ with hω
-    have hωS : ω ∈ S := by
-      rw [hS, mem_sphere_zero_iff_norm, hω, norm_smul, norm_inv, norm_norm,
-        inv_mul_cancel₀ hξpos.ne']
-    have hξω : ξ = ‖ξ‖ • ω := by
-      rw [hω, smul_smul, mul_inv_cancel₀ hξpos.ne', one_smul]
-    -- the principal part is large
-    have hprin : c₀ * ‖ξ‖ ^ m ≤ ‖principal c m ξ‖ := by
-      have h1 : c₀ ≤ ‖principal c m ω‖ := hmin hωS
-      have h2 : principal c m ξ = (‖ξ‖ : 𝕜) ^ m * principal c m ω := by
-        conv_lhs => rw [hξω]
-        rw [principal_smul]
-      rw [h2, norm_mul, norm_pow, RCLike.norm_ofReal, abs_norm, mul_comm]
-      exact mul_le_mul_of_nonneg_left h1 (by positivity)
-    -- the lower-order part is small
-    have hlow : ‖lower c m ξ‖ ≤ C₁ * ‖ξ‖ ^ (m - 1) := norm_lower_le c m hξ1
-    have hpow : ‖ξ‖ ^ m = ‖ξ‖ ^ (m - 1) * ‖ξ‖ := by
-      rw [← pow_succ, Nat.sub_add_cancel hm]
-    have hC₁le : C₁ ≤ c₀ / 2 * ‖ξ‖ := by
-      have := mul_le_mul_of_nonneg_left hξ2 hc₀pos.le
-      rw [mul_div_cancel₀ _ hc₀pos.ne'] at this
-      linarith
-    calc c₀ / 2 * ‖ξ‖ ^ m
-        = c₀ * ‖ξ‖ ^ m - c₀ / 2 * ‖ξ‖ * ‖ξ‖ ^ (m - 1) := by rw [hpow]; ring
-      _ ≤ ‖principal c m ξ‖ - C₁ * ‖ξ‖ ^ (m - 1) := by
-          have := mul_le_mul_of_nonneg_right hC₁le (pow_nonneg hξpos.le (m - 1))
-          linarith
-      _ ≤ ‖principal c m ξ‖ - ‖lower c m ξ‖ := by linarith
-      _ ≤ ‖principal c m ξ + lower c m ξ‖ := by
-          have := norm_sub_le (principal c m ξ + lower c m ξ) (lower c m ξ)
-          rw [add_sub_cancel_right] at this
-          linarith
-      _ = ‖symbol c m ξ‖ := by rw [symbol_eq_principal_add_lower]
-  · -- the sphere is empty: every vector is zero and the claim is vacuous
-    refine ⟨1, 1, one_pos, le_rfl, fun ξ hξ ↦ ?_⟩
-    exfalso
-    have hξpos : 0 < ‖ξ‖ := lt_of_lt_of_le zero_lt_one hξ
-    apply hne
-    refine ⟨‖ξ‖⁻¹ • ξ, ?_⟩
-    rw [hS, mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm,
-      inv_mul_cancel₀ hξpos.ne']
+  obtain ⟨C, hC, hmin⟩ := (isCompact_sphere (0 : E) 1).exists_forall_le'
+    (continuous_principal c m).norm.continuousOn
+    fun ω hω ↦ norm_pos_iff.mpr (hc ω (ne_zero_of_mem_unit_sphere ⟨ω, hω⟩))
+  obtain ⟨R, hR, hlow⟩ := exists_norm_lower_le_mul c m (half_pos hC)
+  have _ := hm
+  refine ⟨C / 2, R, half_pos hC, hR, fun ξ hξ ↦ ?_⟩
+  have hξ0 : ‖ξ‖ ≠ 0 := (zero_lt_one.trans_le (hR.trans hξ)).ne'
+  have hprin : C * ‖ξ‖ ^ m ≤ ‖principal c m ξ‖ := by
+    have h := hmin (‖ξ‖⁻¹ • ξ) (by simp [norm_smul, hξ0])
+    conv_rhs => rw [← smul_inv_smul₀ hξ0 ξ, principal_smul, norm_mul, norm_pow,
+      RCLike.norm_ofReal, abs_norm, mul_comm]
+    gcongr
+  have h := norm_sub_le (principal c m ξ + lower c m ξ) (lower c m ξ)
+  rw [add_sub_cancel_right] at h
+  rw [symbol_eq_principal_add_lower]
+  linarith [hlow ξ hξ]
 
 /-- **Rescaled lower bound**: if `P(∂)` is elliptic of order `m ≥ 1` and `a > 0`, there are
 `C > 0` and `R ≥ 1` with `|P(aξ)| ≥ C |ξ|^m` whenever `|ξ| ≥ R` (used for the Fourier symbol
@@ -235,74 +204,24 @@ theorem IsElliptic.exists_lower_bound_smul {c : (Fin d → ℕ) → 𝕜} {m : �
     rwa [div_le_iff₀ ha, mul_comm] at this
   have := hQ _ hR'
   rw [hn, mul_pow] at this
-  calc C * a ^ m * ‖ξ‖ ^ m = C * (a ^ m * ‖ξ‖ ^ m) := by ring
-    _ ≤ _ := this
+  linarith
 
 /-- **The high-frequency lower bound gives ellipticity**: if `|P(ξ)| ≥ C |ξ|^m` for `|ξ| ≥ R`
 with `C > 0`, then `P_m(ξ) ≠ 0` for every `ξ ≠ 0`. -/
 theorem isElliptic_of_lower_bound {c : (Fin d → ℕ) → 𝕜} {m : ℕ} {C R : ℝ} (hC : 0 < C)
     (h : ∀ ξ : E, R ≤ ‖ξ‖ → C * ‖ξ‖ ^ m ≤ ‖symbol c m ξ‖) : IsElliptic c m := by
-  intro ξ hξ
-  have hξpos : 0 < ‖ξ‖ := norm_pos_iff.mpr hξ
-  set ω : E := ‖ξ‖⁻¹ • ξ with hω
-  have hωn : ‖ω‖ = 1 := by
-    rw [hω, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hξpos.ne']
-  have hξω : ξ = ‖ξ‖ • ω := by
-    rw [hω, smul_smul, mul_inv_cancel₀ hξpos.ne', one_smul]
-  set C₁ : ℝ := ∑ α ∈ indicesLT d m, ‖c α‖ with hC₁
-  have hC₁nn : 0 ≤ C₁ := sum_nonneg fun α _ ↦ norm_nonneg _
-  -- a large radius `r`
-  set r : ℝ := max (max R 1) (2 * C₁ / C + 1) with hr
-  have hr1 : 1 ≤ r := le_trans (le_max_right _ _) (le_max_left _ _)
-  have hrR : R ≤ r := le_trans (le_max_left _ _) (le_max_left _ _)
-  have hrC : 2 * C₁ / C + 1 ≤ r := le_max_right _ _
-  have hrpos : 0 < r := lt_of_lt_of_le zero_lt_one hr1
-  have hrω : ‖r • ω‖ = r := by rw [norm_smul, hωn, mul_one, Real.norm_eq_abs, abs_of_pos hrpos]
-  have hbound := h (r • ω) (by rw [hrω]; exact hrR)
-  rw [hrω] at hbound
-  -- `|P_m(ω)| ≥ C/2 > 0`
-  have hlow : ‖lower c m (r • ω)‖ ≤ C₁ * r ^ (m - 1) := by
-    have := norm_lower_le c m (ξ := r • ω) (by rw [hrω]; exact hr1)
-    rwa [hrω] at this
-  have hprin : ‖principal c m (r • ω)‖ = r ^ m * ‖principal c m ω‖ := by
-    rw [principal_smul, norm_mul, norm_pow, RCLike.norm_ofReal, abs_of_pos hrpos]
-  have hsplit : ‖symbol c m (r • ω)‖ ≤ ‖principal c m (r • ω)‖ + ‖lower c m (r • ω)‖ := by
-    rw [symbol_eq_principal_add_lower]; exact norm_add_le _ _
-  have hpow : r ^ m = r ^ (m - 1) * r ∨ m = 0 := by
-    rcases Nat.eq_zero_or_pos m with hm | hm
-    · exact Or.inr hm
-    · exact Or.inl (by rw [← pow_succ, Nat.sub_add_cancel hm])
-  have hpos : 0 < ‖principal c m ω‖ := by
-    rcases hpow with hpow | hm0
-    · -- `C r^m ≤ r^m |P_m(ω)| + C₁ r^{m-1}` and `C₁ r^{m-1} ≤ (C/2) r^m`
-      have hC₁' : C₁ ≤ C / 2 * r := by
-        have : 2 * C₁ / C ≤ r := by linarith
-        rw [div_le_iff₀ hC] at this
-        linarith
-      have h1 : C₁ * r ^ (m - 1) ≤ C / 2 * r ^ m := by
-        calc C₁ * r ^ (m - 1) ≤ (C / 2 * r) * r ^ (m - 1) :=
-              mul_le_mul_of_nonneg_right hC₁' (pow_nonneg hrpos.le _)
-          _ = C / 2 * r ^ m := by rw [hpow]; ring
-      have hrm : 0 < r ^ m := pow_pos hrpos m
-      have h2 : r ^ m * (C / 2) ≤ r ^ m * ‖principal c m ω‖ := by linarith
-      have h3 : C / 2 ≤ ‖principal c m ω‖ := le_of_mul_le_mul_left h2 hrm
-      linarith
-    · -- `m = 0`: no lower-order terms, `P = P_m` is constant
-      subst hm0
-      have hlow0 : lower c 0 (r • ω) = 0 := by
-        unfold lower
-        refine sum_eq_zero fun α hα ↦ ?_
-        rw [mem_indicesLT] at hα
-        exact absurd hα (Nat.not_lt_zero _)
-      rw [symbol_eq_principal_add_lower, hlow0, add_zero, hprin] at hbound
-      simp only [pow_zero, one_mul, mul_one] at hbound
-      linarith
-  have : principal c m ξ = (‖ξ‖ : 𝕜) ^ m * principal c m ω := by
-    conv_lhs => rw [hξω]
-    rw [principal_smul]
-  rw [this]
-  refine mul_ne_zero (pow_ne_zero _ ?_) (norm_pos_iff.mp hpos)
-  exact_mod_cast hξpos.ne'
+  intro ξ hξ h0
+  obtain ⟨R', hR', hlow⟩ := exists_norm_lower_le_mul c m (half_pos hC)
+  have hr : 0 < max R R' := zero_lt_one.trans_le (hR'.trans (le_max_right _ _))
+  set η : E := (max R R' * ‖ξ‖⁻¹) • ξ
+  have hη : ‖η‖ = max R R' := by
+    rw [norm_smul, norm_mul, norm_inv, norm_norm, Real.norm_of_nonneg hr.le,
+      inv_mul_cancel_right₀ (norm_ne_zero_iff.mpr hξ)]
+  have h1 := h η (hη ▸ le_max_left _ _)
+  have h2 := hlow η (hη ▸ le_max_right _ _)
+  rw [symbol_eq_principal_add_lower, principal_smul, h0, mul_zero, zero_add] at h1
+  have h3 : 0 < C * ‖η‖ ^ m := by rw [hη]; positivity
+  linarith
 
 /-- **Characterisation of ellipticity** (`m ≥ 1`): `P(∂)` is elliptic iff there are `C, R > 0`
 with `|P(ξ)| ≥ C |ξ|^m` for all `|ξ| ≥ R`. -/

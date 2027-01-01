@@ -54,23 +54,14 @@ theorem exists_mul_norm_sq_le_of_compact_error_of_homogeneous
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (tendsto_one_div_add_atTop_nhds_zero_nat.comp hs.tendsto_atTop)
       (fun n ↦ hQ_nonneg _ (hx (s n)).2.1) (fun n ↦ (hx (s n)).2.2.2.le)
-  have hDs : Tendsto (fun n ↦ ‖D (x (s n))‖ ^ 2) atTop (𝓝 0) :=
-    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      (by simpa only [mul_zero] using hQs.const_mul M)
-      (fun _ ↦ sq_nonneg _) (fun n ↦ hD _ (hx (s n)).2.1)
   have hDu : D u = 0 := by
-    have hDweak (y : G) :
-        Tendsto (fun n ↦ ⟪D (x (s n)), y⟫_ℝ) atTop (𝓝 ⟪D u, y⟫_ℝ) := by
-      simpa only [D.adjoint_inner_right] using hweak (D.adjoint y)
-    have hnorm : Tendsto (fun n ↦ ‖D (x (s n))‖) atTop (𝓝 0) := by
-      simpa only [Real.sqrt_zero, Real.sqrt_sq (norm_nonneg _)] using hDs.sqrt
-    have hDstrong : Tendsto (fun n ↦ D (x (s n))) atTop (𝓝 0) :=
-      tendsto_zero_iff_norm_tendsto_zero.2 hnorm
-    have hDinner : Tendsto (fun n ↦ ⟪D (x (s n)), D u⟫_ℝ) atTop (𝓝 0) := by
-      have ht : Tendsto (fun n ↦ ⟪D (x (s n)), D u⟫_ℝ) atTop (𝓝 ⟪(0 : G), D u⟫_ℝ) :=
-        hDstrong.inner tendsto_const_nhds
-      simpa using ht
-    exact inner_self_eq_zero.mp (tendsto_nhds_unique (hDweak (D u)) hDinner)
+    have hDs : Tendsto (fun n ↦ D (x (s n))) atTop (𝓝 0) := by
+      refine tendsto_zero_iff_norm_tendsto_zero.2 ?_
+      simpa using (squeeze_zero (fun _ ↦ sq_nonneg _) (fun n ↦ hD _ (hx (s n)).2.1)
+        (by simpa using hQs.const_mul M)).sqrt
+    refine (inner_self_eq_zero (𝕜 := ℝ)).1 (tendsto_nhds_unique (?_ : Tendsto
+      (fun n ↦ ⟪D (x (s n)), D u⟫_ℝ) atTop _) (by simpa using hDs.inner tendsto_const_nhds))
+    simpa only [D.adjoint_inner_right] using hweak (D.adjoint (D u))
   have hu := hker u hzero hDu
   have hKs := IsCompactOperator.tendsto_of_tendsto_inner hK hweak
   rw [hu, map_zero] at hKs

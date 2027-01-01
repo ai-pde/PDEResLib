@@ -1,4 +1,4 @@
-import Mathlib.MeasureTheory.Integral.Prod
+import PDEResLib.Toolkit.MeasureTheory.Convolution.KernelYoung
 
 /-!
 # Minkowski's integral inequality
@@ -12,13 +12,9 @@ dy`. For vector-valued `f` this gives (`MinkowskiIntegral.eLpNorm_integral_le`)
 
   `‖x ↦ ∫ f(x,y) dν(y)‖_{L^p(μ)} ≤ ∫⁻ ‖f(·,y)‖_{L^p(μ)} dν(y)`.
 
-The proof is the classical duality/Hölder argument: with `H(x) = ∫ F(x,y) dy` and a truncation
-`H_N = min(H, N) 𝟙_{S_N}` (`S_N` the spanning sets of `μ`, so that `∫ H_N^p < ∞`),
-
-  `∫ H_N^p ≤ ∫ H_N^{p-1} H = ∫∫ H_N(x)^{p-1} F(x,y) dx dy ≤ (∫ H_N^p)^{1/q} ∫ ‖F(·,y)‖_p dy`
-
-by Tonelli and Hölder in `x` for each `y`; cancelling `(∫ H_N^p)^{1/q}` and letting `N → ∞`
-(monotone convergence) gives the result. The case `p = 1` is Tonelli's theorem.
+With `w(y) = ‖F(·,y)‖_{L^p}` and `R = ∫ w dν < ∞`, Hölder's inequality for the weight `w` gives
+`(∫ F(x,y) dν(y))^p = (∫ w (F/w) dν)^p ≤ R^{p-1} ∫ w(y) (F(x,y)/w(y))^p dν(y)`, and integration
+in `x` (Tonelli) bounds the right side by `R^{p-1} ∫ w dν = R^p`.
 -/
 
 open MeasureTheory ENNReal
@@ -89,40 +85,15 @@ theorem lintegral_trunc_rpow_lt_top (H : α → ℝ≥0∞) (N : ℕ) {p : ℝ} 
 /-- Pointwise, `H^p ≤ ⨆ N, H_N^p` (for `p ≥ 1`). -/
 theorem rpow_le_iSup_trunc_rpow (H : α → ℝ≥0∞) {p : ℝ} (hp : 1 ≤ p) (x : α) :
     H x ^ p ≤ ⨆ N, trunc μ H N x ^ p := by
-  have hp0 : 0 ≤ p := by linarith
-  obtain ⟨N₀, hN₀⟩ : ∃ N₀, x ∈ spanningSets μ N₀ := by
-    have : x ∈ ⋃ i, spanningSets μ i := by rw [iUnion_spanningSets]; trivial
-    exact Set.mem_iUnion.mp this
-  by_cases htop : H x = ∞
-  · -- the truncations equal `N` for large `N`, whose `p`-th powers are unbounded
-    have key : ∀ r : NNReal, (r : ℝ≥0∞) ≤ ⨆ N, trunc μ H N x ^ p := by
-      intro r
-      obtain ⟨n, hn⟩ := exists_nat_ge (r : ℝ)
-      set N := max (max n N₀) 1 with hN
-      have hxN : x ∈ spanningSets μ N :=
-        monotone_spanningSets μ ((le_max_right n N₀).trans (le_max_left _ 1)) hN₀
-      have hval : trunc μ H N x = N := by
-        unfold trunc
-        rw [Set.indicator_of_mem hxN, htop, min_eq_right le_top]
-      refine le_iSup_of_le N ?_
-      rw [hval]
-      have h1N : (1 : ℝ≥0∞) ≤ N := by exact_mod_cast le_max_right _ 1
-      calc (r : ℝ≥0∞) ≤ (n : ℝ≥0∞) := by exact_mod_cast hn
-        _ ≤ (N : ℝ≥0∞) := by exact_mod_cast (le_max_left n N₀).trans (le_max_left _ 1)
-        _ = (N : ℝ≥0∞) ^ (1 : ℝ) := (ENNReal.rpow_one _).symm
-        _ ≤ (N : ℝ≥0∞) ^ p := ENNReal.rpow_le_rpow_of_exponent_le h1N hp
-    have : (⨆ N, trunc μ H N x ^ p) = ∞ := ENNReal.eq_top_of_forall_nnreal_le key
-    rw [this]; exact le_top
-  · obtain ⟨n, hn⟩ := ENNReal.exists_nat_gt htop
-    set N := max n N₀ with hN
-    have hxN : x ∈ spanningSets μ N := monotone_spanningSets μ (le_max_right n N₀) hN₀
-    have hval : trunc μ H N x = H x := by
-      unfold trunc
-      rw [Set.indicator_of_mem hxN]
-      refine min_eq_left ?_
-      calc H x ≤ n := hn.le
-        _ ≤ N := by exact_mod_cast le_max_left n N₀
-    exact le_iSup_of_le N (le_of_eq (by rw [hval]))
+  obtain ⟨N₀, hN₀⟩ : ∃ N₀, x ∈ spanningSets μ N₀ :=
+    Set.mem_iUnion.1 (by rw [iUnion_spanningSets]; trivial)
+  calc H x ^ p = (⨆ N : ℕ, min (H x) N) ^ p := by
+        rw [← inf_iSup_eq, ENNReal.iSup_natCast, inf_top_eq]
+    _ = ⨆ N : ℕ, min (H x) N ^ p := (ENNReal.orderIsoRpow p (by linarith)).map_iSup _
+    _ ≤ ⨆ N, trunc μ H N x ^ p := iSup_le fun N ↦ le_iSup_of_le (max N N₀) ?_
+  rw [trunc, Set.indicator_of_mem (monotone_spanningSets μ (le_max_right N N₀) hN₀)]
+  gcongr
+  exact le_max_left N N₀
 
 end Truncation
 
@@ -132,62 +103,6 @@ section Main
 
 variable [SigmaFinite μ] [SFinite ν]
 
-/-- The core estimate: with `T = H_N` a truncation of `H(x) = ∫ F(x,y) dν`,
-`∫ T^p ≤ (∫ T^p)^{1/q} · ∫ (∫ F(·,y)^p dμ)^{1/p} dν`. -/
-theorem lintegral_trunc_rpow_le {F : α × β → ℝ≥0∞} (hF : Measurable F) {p q : ℝ}
-    (hpq : p.HolderConjugate q) (N : ℕ) :
-    ∫⁻ x, trunc μ (fun x ↦ ∫⁻ y, F (x, y) ∂ν) N x ^ p ∂μ ≤
-      (∫⁻ x, trunc μ (fun x ↦ ∫⁻ y, F (x, y) ∂ν) N x ^ p ∂μ) ^ (1 / q) *
-        ∫⁻ y, (∫⁻ x, F (x, y) ^ p ∂μ) ^ (1 / p) ∂ν := by
-  set H : α → ℝ≥0∞ := fun x ↦ ∫⁻ y, F (x, y) ∂ν with hHdef
-  have hH : Measurable H := hF.lintegral_prod_right'
-  set T := trunc μ H N with hTdef
-  have hT : Measurable T := measurable_trunc hH N
-  have hp1 : 1 < p := hpq.lt
-  have hp0 : 0 ≤ p - 1 := by linarith
-  have hq0 : 0 < q := hpq.symm.pos
-  -- Step 1: `T^p ≤ T^{p-1} H`
-  have h1 : ∫⁻ x, T x ^ p ∂μ ≤ ∫⁻ x, T x ^ (p - 1) * H x ∂μ := by
-    refine lintegral_mono fun x ↦ ?_
-    have : T x ^ p = T x ^ (p - 1) * T x ^ (1 : ℝ) := by
-      rw [← ENNReal.rpow_add_of_nonneg _ _ hp0 zero_le_one]; congr 1; ring
-    rw [this, ENNReal.rpow_one]
-    gcongr
-    exact trunc_le H N x
-  -- Step 2: Tonelli
-  have h2 : ∫⁻ x, T x ^ (p - 1) * H x ∂μ = ∫⁻ y, ∫⁻ x, T x ^ (p - 1) * F (x, y) ∂μ ∂ν := by
-    have hmeas : Measurable fun z : α × β ↦ T z.1 ^ (p - 1) * F z := by
-      exact ((hT.comp measurable_fst).pow_const _).mul hF
-    calc ∫⁻ x, T x ^ (p - 1) * H x ∂μ
-        = ∫⁻ x, ∫⁻ y, T x ^ (p - 1) * F (x, y) ∂ν ∂μ := by
-          refine lintegral_congr fun x ↦ ?_
-          simp only [hHdef]
-          have hm : Measurable fun y ↦ F (x, y) := hF.comp measurable_prodMk_left
-          rw [lintegral_const_mul _ hm]
-      _ = ∫⁻ y, ∫⁻ x, T x ^ (p - 1) * F (x, y) ∂μ ∂ν :=
-          lintegral_lintegral_swap hmeas.aemeasurable
-  -- Step 3: Hölder in `x` for each `y`
-  have h3 : ∀ y, ∫⁻ x, T x ^ (p - 1) * F (x, y) ∂μ ≤
-      (∫⁻ x, T x ^ p ∂μ) ^ (1 / q) * (∫⁻ x, F (x, y) ^ p ∂μ) ^ (1 / p) := by
-    intro y
-    have hFy : Measurable fun x ↦ F (x, y) := hF.comp measurable_prodMk_right
-    have hH := ENNReal.lintegral_mul_le_Lp_mul_Lq μ hpq.symm
-      (f := fun x ↦ T x ^ (p - 1)) (g := fun x ↦ F (x, y))
-      ((hT.pow_const (p - 1)).aemeasurable) hFy.aemeasurable
-    simp only [Pi.mul_apply] at hH
-    refine hH.trans (le_of_eq ?_)
-    congr 2
-    refine lintegral_congr fun x ↦ ?_
-    rw [← ENNReal.rpow_mul, hpq.sub_one_mul_conj]
-  -- Step 4: assemble
-  calc ∫⁻ x, T x ^ p ∂μ ≤ ∫⁻ x, T x ^ (p - 1) * H x ∂μ := h1
-    _ = ∫⁻ y, ∫⁻ x, T x ^ (p - 1) * F (x, y) ∂μ ∂ν := h2
-    _ ≤ ∫⁻ y, (∫⁻ x, T x ^ p ∂μ) ^ (1 / q) * (∫⁻ x, F (x, y) ^ p ∂μ) ^ (1 / p) ∂ν :=
-        lintegral_mono h3
-    _ = (∫⁻ x, T x ^ p ∂μ) ^ (1 / q) * ∫⁻ y, (∫⁻ x, F (x, y) ^ p ∂μ) ^ (1 / p) ∂ν := by
-        rw [lintegral_const_mul]
-        exact (hF.pow_const p).lintegral_prod_left'.pow_const _
-
 /-- **Minkowski's integral inequality** (`ℝ≥0∞` version, `1 ≤ p < ∞`): for measurable
 `F : α × β → ℝ≥0∞`,
 `(∫ (∫ F(x,y) dν)^p dμ)^{1/p} ≤ ∫ (∫ F(x,y)^p dμ)^{1/p} dν`. -/
@@ -195,57 +110,61 @@ theorem lintegral_rpow_lintegral_le {F : α × β → ℝ≥0∞} (hF : Measurab
     (hp : 1 ≤ p) :
     (∫⁻ x, (∫⁻ y, F (x, y) ∂ν) ^ p ∂μ) ^ (1 / p) ≤
       ∫⁻ y, (∫⁻ x, F (x, y) ^ p ∂μ) ^ (1 / p) ∂ν := by
-  rcases eq_or_lt_of_le hp with hp1 | hp1
-  · -- `p = 1`: Tonelli
-    subst hp1
-    simp only [ENNReal.rpow_one, one_div, inv_one]
-    exact le_of_eq (lintegral_lintegral_swap hF.aemeasurable)
-  set R := ∫⁻ y, (∫⁻ x, F (x, y) ^ p ∂μ) ^ (1 / p) ∂ν with hR
-  set H : α → ℝ≥0∞ := fun x ↦ ∫⁻ y, F (x, y) ∂ν with hHdef
-  have hH : Measurable H := hF.lintegral_prod_right'
-  have hpq : p.HolderConjugate p.conjExponent := Real.HolderConjugate.conjExponent hp1
-  set q := p.conjExponent with hq
   have hp0 : 0 < p := by linarith
-  have hq0 : 0 < q := hpq.symm.pos
-  have hp0' : (0 : ℝ) ≤ 1 / p := by positivity
-  have hq0' : (0 : ℝ) ≤ 1 / q := by positivity
-  have hsum : 1 / p + 1 / q = 1 := by
-    have := hpq.inv_add_inv_eq_one
-    simpa [one_div] using this
-  -- each truncation satisfies the bound
-  have hN : ∀ N : ℕ, ∫⁻ x, trunc μ H N x ^ p ∂μ ≤ R ^ p := by
-    intro N
-    set I := ∫⁻ x, trunc μ H N x ^ p ∂μ with hI
-    have hIlt : I < ∞ := lintegral_trunc_rpow_lt_top H N hp0
-    have hkey : I ≤ I ^ (1 / q) * R := lintegral_trunc_rpow_le hF hpq N
-    have hIp : I ^ (1 / p) ≤ R := by
-      by_cases hI0 : I = 0
-      · rw [hI0, ENNReal.zero_rpow_of_pos (by positivity)]; exact zero_le
-      have hIq0 : I ^ (1 / q) ≠ 0 := by
-        rw [Ne, ENNReal.rpow_eq_zero_iff]
-        push Not
-        exact ⟨fun h ↦ absurd h hI0, fun h ↦ absurd h hIlt.ne⟩
-      have hIqt : I ^ (1 / q) ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg hq0' hIlt.ne
-      have hsplit : I = I ^ (1 / p) * I ^ (1 / q) := by
-        rw [← ENNReal.rpow_add_of_nonneg _ _ hp0' hq0', hsum, ENNReal.rpow_one]
-      have hkey' : I ^ (1 / p) * I ^ (1 / q) ≤ R * I ^ (1 / q) :=
-        calc I ^ (1 / p) * I ^ (1 / q) = I := hsplit.symm
-          _ ≤ I ^ (1 / q) * R := hkey
-          _ = R * I ^ (1 / q) := mul_comm _ _
-      exact (ENNReal.mul_le_mul_iff_left hIq0 hIqt).mp hkey'
-    calc I = (I ^ (1 / p)) ^ p := by rw [one_div, ENNReal.rpow_inv_rpow hp0.ne']
-      _ ≤ R ^ p := ENNReal.rpow_le_rpow hIp hp0.le
-  -- monotone convergence
-  have hmono : Monotone fun N : ℕ ↦ fun x ↦ trunc μ H N x ^ p := fun N M hNM x ↦
-    ENNReal.rpow_le_rpow (trunc_mono H hNM x) hp0.le
-  have hint : ∫⁻ x, H x ^ p ∂μ ≤ R ^ p := by
-    calc ∫⁻ x, H x ^ p ∂μ ≤ ∫⁻ x, ⨆ N, trunc μ H N x ^ p ∂μ :=
-          lintegral_mono fun x ↦ rpow_le_iSup_trunc_rpow H hp x
-      _ = ⨆ N, ∫⁻ x, trunc μ H N x ^ p ∂μ :=
-          lintegral_iSup (fun N ↦ (measurable_trunc hH N).pow_const p) hmono
-      _ ≤ R ^ p := iSup_le hN
-  calc (∫⁻ x, H x ^ p ∂μ) ^ (1 / p) ≤ (R ^ p) ^ (1 / p) := ENNReal.rpow_le_rpow hint hp0'
-    _ = R := by rw [one_div, ENNReal.rpow_rpow_inv hp0.ne']
+  set w : β → ℝ≥0∞ := fun y ↦ (∫⁻ x, F (x, y) ^ p ∂μ) ^ (1 / p)
+  have hw : Measurable w := (hF.pow_const p).lintegral_prod_left'.pow_const _
+  rcases eq_or_ne (∫⁻ y, w y ∂ν) ∞ with hR | hR
+  · exact le_top.trans_eq hR.symm
+  have hwp (y) : w y ^ p = ∫⁻ x, F (x, y) ^ p ∂μ := by
+    simp only [w, one_div, ENNReal.rpow_inv_rpow hp0.ne']
+  -- `F = w (F / w)` almost everywhere
+  have h1 : ∀ᵐ x ∂μ, ∀ᵐ y ∂ν, F (x, y) ≤ w y * (F (x, y) / w y) := by
+    refine (Measure.ae_ae_comm (p := fun x y ↦ F (x, y) ≤ w y * (F (x, y) / w y))
+      (measurableSet_le hF (by fun_prop))).2 ?_
+    filter_upwards [ae_lt_top hw hR] with y hy
+    rcases eq_or_ne (w y) 0 with h0 | h0
+    · have h : ∫⁻ x, F (x, y) ^ p ∂μ = 0 := by rw [← hwp, h0, ENNReal.zero_rpow_of_pos hp0]
+      filter_upwards [(lintegral_eq_zero_iff (by fun_prop)).1 h] with x hx
+      simp [(ENNReal.rpow_eq_zero_iff_of_pos hp0).1 hx]
+    · exact .of_forall fun x ↦ (ENNReal.mul_div_cancel h0 hy.ne).ge
+  have h2 (y) : ∫⁻ x, (F (x, y) / w y) ^ p ∂μ ≤ 1 := by
+    simp only [ENNReal.div_rpow_of_nonneg _ _ hp0.le, hwp]
+    simp only [div_eq_mul_inv]
+    rw [lintegral_mul_const _ (by fun_prop)]
+    exact ENNReal.mul_inv_le_one _
+  rw [one_div, ENNReal.rpow_inv_le_iff hp0]
+  calc ∫⁻ x, (∫⁻ y, F (x, y) ∂ν) ^ p ∂μ
+      ≤ ∫⁻ x, (∫⁻ y, w y ∂ν) ^ (p - 1) * ∫⁻ y, w y * (F (x, y) / w y) ^ p ∂ν ∂μ :=
+        lintegral_mono_ae (h1.mono fun x hx ↦ (ENNReal.rpow_le_rpow (lintegral_mono_ae hx)
+          hp0.le).trans (PDEResLib.lintegral_mul_rpow_le_lintegral_rpow_mul hw.aemeasurable
+            (by fun_prop) hp))
+    _ = (∫⁻ y, w y ∂ν) ^ (p - 1) * ∫⁻ y, w y * ∫⁻ x, (F (x, y) / w y) ^ p ∂μ ∂ν := by
+        rw [lintegral_const_mul _ (Measurable.lintegral_prod_right (by fun_prop)),
+          lintegral_lintegral_swap (by fun_prop)]
+        exact congrArg _ (lintegral_congr fun y ↦ lintegral_const_mul _ (by fun_prop))
+    _ ≤ (∫⁻ y, w y ∂ν) ^ (p - 1) * ∫⁻ y, w y ∂ν := by
+        gcongr with y
+        exact mul_le_of_le_one_right' (h2 y)
+    _ = (∫⁻ y, w y ∂ν) ^ p := by
+        nth_rw 2 [← ENNReal.rpow_one (∫⁻ y, w y ∂ν)]
+        rw [← ENNReal.rpow_add_of_nonneg _ _ (by linarith) zero_le_one, sub_add_cancel]
+
+/-- The core estimate: with `T = H_N` a truncation of `H(x) = ∫ F(x,y) dν`,
+`∫ T^p ≤ (∫ T^p)^{1/q} · ∫ (∫ F(·,y)^p dμ)^{1/p} dν`. -/
+theorem lintegral_trunc_rpow_le {F : α × β → ℝ≥0∞} (hF : Measurable F) {p q : ℝ}
+    (hpq : p.HolderConjugate q) (N : ℕ) :
+    ∫⁻ x, trunc μ (fun x ↦ ∫⁻ y, F (x, y) ∂ν) N x ^ p ∂μ ≤
+      (∫⁻ x, trunc μ (fun x ↦ ∫⁻ y, F (x, y) ∂ν) N x ^ p ∂μ) ^ (1 / q) *
+        ∫⁻ y, (∫⁻ x, F (x, y) ^ p ∂μ) ^ (1 / p) ∂ν := by
+  have hsplit (I : ℝ≥0∞) : I = I ^ (1 / q) * I ^ (1 / p) := by
+    rw [← ENNReal.rpow_add_of_nonneg _ _ (one_div_nonneg.2 hpq.symm.nonneg)
+      (one_div_nonneg.2 hpq.nonneg), one_div, one_div, hpq.symm.inv_add_inv_eq_one,
+      ENNReal.rpow_one]
+  refine (hsplit _).trans_le (mul_le_mul_right (le_trans ?_
+    (lintegral_rpow_lintegral_le hF hpq.lt.le)) _)
+  have := hpq.nonneg
+  gcongr with x
+  exact trunc_le _ N x
 
 end Main
 
@@ -321,59 +240,46 @@ section Lp
 variable [SigmaFinite μ] [SFinite ν]
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- **Minkowski's integral inequality** for vector-valued functions, `1 ≤ p < ∞`:
-`‖x ↦ ∫ f(x,y) dν‖_{L^p(μ)} ≤ ∫⁻ ‖f(·,y)‖_{L^p(μ)} dν`. -/
-theorem eLpNorm_integral_le_of_ne_top {f : α × β → E} (hf : StronglyMeasurable f) {p : ℝ≥0∞}
-    (hp : 1 ≤ p) (hp_top : p ≠ ∞) :
-    eLpNorm (fun x ↦ ∫ y, f (x, y) ∂ν) p μ ≤ ∫⁻ y, eLpNorm (fun x ↦ f (x, y)) p μ ∂ν := by
-  have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp).ne'
-  have hp1 : 1 ≤ p.toReal := by
-    rw [← ENNReal.toReal_one]
-    exact ENNReal.toReal_mono hp_top hp
-  have hpr : (0 : ℝ) ≤ 1 / p.toReal := by positivity
-  have hFm : Measurable fun z : α × β ↦ ‖f z‖ₑ := hf.eNorm
-  have hmain := lintegral_rpow_lintegral_le (μ := μ) (ν := ν) (F := fun z ↦ ‖f z‖ₑ) hFm hp1
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp_top
-    hf.integral_prod_right'.aestronglyMeasurable]
-  calc (∫⁻ x, ‖∫ y, f (x, y) ∂ν‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal)
-      ≤ (∫⁻ x, (∫⁻ y, ‖f (x, y)‖ₑ ∂ν) ^ p.toReal ∂μ) ^ (1 / p.toReal) := by
-        refine ENNReal.rpow_le_rpow (lintegral_mono fun x ↦ ?_) hpr
-        exact ENNReal.rpow_le_rpow (eNorm_integral_le_lintegral_eNorm _) (by linarith)
-    _ ≤ ∫⁻ y, (∫⁻ x, ‖f (x, y)‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) ∂ν := hmain
-    _ = ∫⁻ y, eLpNorm (fun x ↦ f (x, y)) p μ ∂ν := by
-        refine lintegral_congr fun y ↦ ?_
-        rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (f := fun x ↦ f (x, y)) hp0 hp_top
-          (hf.comp_measurable (by fun_prop)).aestronglyMeasurable]
-
-/-- **Minkowski's integral inequality** for vector-valued functions, `p = ∞`:
-`‖x ↦ ∫ f(x,y) dν‖_{L^∞(μ)} ≤ ∫⁻ ‖f(·,y)‖_{L^∞(μ)} dν`. -/
-theorem eLpNorm_integral_le_top {f : α × β → E} (hf : StronglyMeasurable f) :
-    eLpNorm (fun x ↦ ∫ y, f (x, y) ∂ν) ∞ μ ≤ ∫⁻ y, eLpNorm (fun x ↦ f (x, y)) ∞ μ ∂ν := by
-  have hFm : Measurable fun z : α × β ↦ ‖f z‖ₑ := hf.eNorm
-  have h1 : (fun x ↦ ‖∫ y, f (x, y) ∂ν‖ₑ) ≤ᵐ[μ] fun x ↦ ∫⁻ y, ‖f (x, y)‖ₑ ∂ν :=
-    Filter.Eventually.of_forall fun x ↦ eNorm_integral_le_lintegral_eNorm _
-  have h2 : essSup (fun x ↦ ‖∫ y, f (x, y) ∂ν‖ₑ) μ ≤
-      essSup (fun x ↦ ∫⁻ y, ‖f (x, y)‖ₑ ∂ν) μ := essSup_mono_ae h1
-  have h3 : essSup (fun x ↦ ∫⁻ y, ‖f (x, y)‖ₑ ∂ν) μ ≤
-      ∫⁻ y, essSup (fun x ↦ ‖f (x, y)‖ₑ) μ ∂ν :=
-    essSup_lintegral_le (F := fun z ↦ ‖f z‖ₑ) hFm
-  have hL : eLpNorm (fun x ↦ ∫ y, f (x, y) ∂ν) ∞ μ = essSup (fun x ↦ ‖∫ y, f (x, y) ∂ν‖ₑ) μ :=
-    eLpNorm_exponent_top hf.integral_prod_right'.aestronglyMeasurable
-  have hR : ∀ y, eLpNorm (fun x ↦ f (x, y)) ∞ μ = essSup (fun x ↦ ‖f (x, y)‖ₑ) μ := fun y ↦
-    eLpNorm_exponent_top (hf.comp_measurable (by fun_prop)).aestronglyMeasurable
-  have hR' : ∫⁻ y, eLpNorm (fun x ↦ f (x, y)) ∞ μ ∂ν = ∫⁻ y, essSup (fun x ↦ ‖f (x, y)‖ₑ) μ ∂ν :=
-    lintegral_congr fun y ↦ hR y
-  rw [hL, hR']
-  exact h2.trans h3
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/-- **Minkowski's integral inequality** for measurable `F ≥ 0`, all `1 ≤ p ≤ ∞`:
+`‖x ↦ ∫ F(x,y) dν‖_{L^p(μ)} ≤ ∫ ‖F(·,y)‖_{L^p(μ)} dν`. -/
+theorem eLpNorm_lintegral_le {F : α × β → ℝ≥0∞} (hF : Measurable F) {p : ℝ≥0∞} (hp : 1 ≤ p) :
+    eLpNorm (fun x ↦ ∫⁻ y, F (x, y) ∂ν) p μ ≤ ∫⁻ y, eLpNorm (fun x ↦ F (x, y)) p μ ∂ν := by
+  have hH : AEStronglyMeasurable (fun x ↦ ∫⁻ y, F (x, y) ∂ν) μ :=
+    hF.lintegral_prod_right'.aestronglyMeasurable
+  have hs (y) : AEStronglyMeasurable (fun x ↦ F (x, y)) μ :=
+    (hF.comp measurable_prodMk_right).aestronglyMeasurable
+  by_cases hp_top : p = ∞
+  · subst hp_top
+    simpa only [eLpNorm_exponent_top hH, eLpNorm_exponent_top (hs _)] using! essSup_lintegral_le hF
+  · have hp0 : p ≠ 0 := (one_pos.trans_le hp).ne'
+    simpa only [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp_top hH,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp_top (hs _), eNorm_eq_self] using
+      lintegral_rpow_lintegral_le hF (by simpa using ENNReal.toReal_mono hp_top hp)
 
 /-- **Minkowski's integral inequality**, all `1 ≤ p ≤ ∞`:
 `‖x ↦ ∫ f(x,y) dν‖_{L^p(μ)} ≤ ∫⁻ ‖f(·,y)‖_{L^p(μ)} dν`. -/
 theorem eLpNorm_integral_le {f : α × β → E} (hf : StronglyMeasurable f) {p : ℝ≥0∞}
     (hp : 1 ≤ p) :
     eLpNorm (fun x ↦ ∫ y, f (x, y) ∂ν) p μ ≤ ∫⁻ y, eLpNorm (fun x ↦ f (x, y)) p μ ∂ν := by
-  by_cases hp_top : p = ∞
-  · subst hp_top; exact eLpNorm_integral_le_top hf
-  · exact eLpNorm_integral_le_of_ne_top hf hp hp_top
+  refine (eLpNorm_mono_eNorm hf.integral_prod_right'.aestronglyMeasurable
+    fun x ↦ eNorm_integral_le_lintegral_eNorm _).trans ((eLpNorm_lintegral_le hf.eNorm hp).trans_eq
+      (lintegral_congr fun y ↦ ?_))
+  exact eLpNorm_eNorm _ (hf.comp_measurable measurable_prodMk_right).aestronglyMeasurable
+
+/-- **Minkowski's integral inequality** for vector-valued functions, `1 ≤ p < ∞`:
+`‖x ↦ ∫ f(x,y) dν‖_{L^p(μ)} ≤ ∫⁻ ‖f(·,y)‖_{L^p(μ)} dν`. -/
+theorem eLpNorm_integral_le_of_ne_top {f : α × β → E} (hf : StronglyMeasurable f) {p : ℝ≥0∞}
+    (hp : 1 ≤ p) (hp_top : p ≠ ∞) :
+    eLpNorm (fun x ↦ ∫ y, f (x, y) ∂ν) p μ ≤ ∫⁻ y, eLpNorm (fun x ↦ f (x, y)) p μ ∂ν := by
+  have _ := hp_top -- the case of finite exponents
+  exact eLpNorm_integral_le hf hp
+
+/-- **Minkowski's integral inequality** for vector-valued functions, `p = ∞`:
+`‖x ↦ ∫ f(x,y) dν‖_{L^∞(μ)} ≤ ∫⁻ ‖f(·,y)‖_{L^∞(μ)} dν`. -/
+theorem eLpNorm_integral_le_top {f : α × β → E} (hf : StronglyMeasurable f) :
+    eLpNorm (fun x ↦ ∫ y, f (x, y) ∂ν) ∞ μ ≤ ∫⁻ y, eLpNorm (fun x ↦ f (x, y)) ∞ μ ∂ν :=
+  eLpNorm_integral_le hf le_top
 
 end Lp
 
@@ -391,22 +297,10 @@ finite, for `p = ∞` its essential supremum is.) -/
 theorem ae_lintegral_enorm_lt_top {f : α × β → E} (hf : StronglyMeasurable f) {p : ℝ≥0∞}
     (hp : 1 ≤ p) (hfin : ∫⁻ y, eLpNorm (fun x ↦ f (x, y)) p μ ∂ν < ∞) :
     ∀ᵐ x ∂μ, ∫⁻ y, ‖f (x, y)‖ₑ ∂ν < ∞ := by
-  have hFm : Measurable fun z : α × β ↦ ‖f z‖ₑ := hf.eNorm
-  have hHm : Measurable fun x ↦ ∫⁻ y, ‖f (x, y)‖ₑ ∂ν := hFm.lintegral_prod_right'
-  have hs (y) : AEStronglyMeasurable (fun x ↦ f (x, y)) μ :=
-    (hf.comp_measurable (by fun_prop)).aestronglyMeasurable
-  rcases eq_or_ne p ∞ with rfl | hp_top
-  · have h := (essSup_lintegral_le (μ := μ) (ν := ν) hFm).trans_lt
-      ((lintegral_congr fun y ↦ (eLpNorm_exponent_top (hs y)).symm).trans_lt hfin)
-    filter_upwards [ENNReal.ae_le_essSup (fun x ↦ ∫⁻ y, ‖f (x, y)‖ₑ ∂ν)] with x hx
-    exact hx.trans_lt h
-  · have hp1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp_top hp
-    have h := (lintegral_rpow_lintegral_le (μ := μ) (ν := ν) hFm hp1).trans_lt
-      ((lintegral_congr fun y ↦ (eLpNorm_eq_lintegral_rpow_eNorm_toReal
-        (zero_lt_one.trans_le hp).ne' hp_top (hs y)).symm).trans_lt hfin)
-    rw [ENNReal.rpow_lt_top_iff_of_pos (by positivity)] at h
-    filter_upwards [ae_lt_top (hHm.pow_const _) h.ne] with x hx
-    rwa [ENNReal.rpow_lt_top_iff_of_pos (by positivity)] at hx
+  refine PDEResLib.ae_lt_top_of_eLpNorm_ne_top (one_pos.trans_le hp).ne'
+    ((eLpNorm_lintegral_le hf.eNorm hp).trans_lt (lt_of_eq_of_lt ?_ hfin)).ne
+  exact lintegral_congr fun y ↦
+    eLpNorm_eNorm _ (hf.comp_measurable measurable_prodMk_right).aestronglyMeasurable
 
 /-- If `∫ ‖f(·,y)‖_{L^p(μ)} dν(y) < ∞` for some `1 ≤ p ≤ ∞`, then `y ↦ f(x,y)` is `ν`-integrable
 for `μ`-a.e. `x`, so the inner integral `∫ f(x,y) dν(y)` of Minkowski's inequality is a genuine

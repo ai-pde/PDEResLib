@@ -582,8 +582,7 @@ theorem norm_toFrobenius_of_fin_zero (A : ContinuousMultilinearMap ℝ (fun _ : 
     ‖toFrobenius A‖ = ‖A 0‖ := by
   rw [norm_eq_sqrt_sum_std, Fintype.sum_unique, Real.sqrt_sq (norm_nonneg _),
     ofFrobenius_toFrobenius]
-  congr 2
-  exact Subsingleton.elim _ _
+  simp
 
 /-- For `j = 0`, the norm of the constant map with value `y` is `‖y‖`. -/
 theorem norm_toFrobenius_continuousMultilinearCurryFin0_symm (y : F₂) :
@@ -612,9 +611,7 @@ instance instInnerProductSpace : InnerProductSpace 𝕜 (FrobeniusMultilinear E�
   norm_sq_eq_re_inner A := by
     rw [norm_sq_eq_sum_std, map_sum]
     exact Finset.sum_congr rfl fun s _ ↦ (inner_self_eq_norm_sq _).symm
-  conj_inner_symm A B := by
-    rw [map_sum]
-    exact Finset.sum_congr rfl fun s _ ↦ inner_conj_symm _ _
+  conj_inner_symm A B := by simp
   add_left A B C := by
     simp only [ofFrobenius_add, add_apply, inner_add_left, Finset.sum_add_distrib]
   smul_left A B c := by
@@ -659,8 +656,7 @@ theorem inner_eq_sum_inner_orthonormalBasis (b : OrthonormalBasis ι ℝ E₂)
     simp_rw [e]
     split_ifs with h
     · subst h
-      exact Finset.prod_eq_one fun i _ ↦ by
-        rw [real_inner_self_eq_norm_sq, b.norm_eq_one, one_pow]
+      simp
     · obtain ⟨i, hi⟩ := Function.ne_iff.1 h
       exact Finset.prod_eq_zero (Finset.mem_univ i) (b.orthonormal.2 hi)
   have hsm : ∀ (r : ℝ) (x : F₂), r • x = (r : 𝕜) • x := fun r x ↦

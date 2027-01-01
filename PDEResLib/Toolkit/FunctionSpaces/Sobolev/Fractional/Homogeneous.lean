@@ -262,17 +262,6 @@ theorem homogeneousWspENorm_mono_set [SFinite μ] (hΩ : Ω' ≤ Ω) (f : E → 
   · rw [homogeneousWspENorm_of_not h]
     exact le_top
 
-omit [BorelSpace E] in
-/-- The top term of a family of weak differentials of an a.e. strongly measurable function is a.e.
-strongly measurable (for `k = 0` it is `f` itself). -/
-private theorem HasWeakFTaylorSeriesUpTo.aestronglyMeasurable_top_of {k : ℕ}
-    (h : HasWeakFTaylorSeriesUpTo μ Ω k f D) (hf : AEStronglyMeasurable f (μ.restrict Ω)) :
-    AEStronglyMeasurable (D k) (μ.restrict Ω) := by
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · rw [h.zero_eq]
-    exact (continuousMultilinearCurryFin0 ℝ E F).symm.continuous.comp_aestronglyMeasurable hf
-  · exact h.aestronglyMeasurable_top hk
-
 /-- The triangle inequality, given the measurability of the top differentials. -/
 private theorem homogeneousWspENorm_add_le_aux (hp : 1 ≤ p) (hs : Int.fract s ≠ 0)
     (h₁ : HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ f D₁) (h₂ : HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ g D₂) :

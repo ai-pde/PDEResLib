@@ -121,8 +121,7 @@ theorem iteratedLineDerivOp_eq_fourierMultiplierCLM [CompleteSpace F] {k : ℕ} 
       (fun ξ ↦ ∏ i, (2 * π * Complex.I * (⟪v i, ξ⟫ : ℂ))) f := by
   induction k with
   | zero =>
-    simp only [iteratedLineDerivOp_fin_zero, Finset.univ_eq_empty, Finset.prod_empty,
-      SchwartzMap.fourierMultiplierCLM_const, one_smul, ContinuousLinearMap.id_apply]
+    simp
   | succ k ih =>
     have h2 : (fun ξ : E ↦ (⟪v 0, ξ⟫ : ℂ)).HasTemperateGrowth :=
       (Complex.ofRealCLM ∘L innerSL ℝ (v 0)).hasTemperateGrowth

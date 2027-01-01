@@ -76,6 +76,35 @@ private theorem exists_compact_nhds_lipschitzOnWith {W : Set E} (hW : IsOpen W) 
   obtain ⟨C, hC⟩ := (hf.mono hK'W).exists_lipschitzOnWith_of_compact hK'
   exact ⟨K', C, hKK', hK'W, hC⟩
 
+/-- Integration by parts against a test function `φ` for a real function `g` locally Lipschitz on
+`W` with a.e. derivative `Dg`: `∫ ∂_v φ g = -∫ φ (Dg · v)`. -/
+private theorem integral_fderiv_testFunction_mul_eq {W : Opens E} {g : E → ℝ}
+    {Dg : E → E →L[ℝ] ℝ} (hg : LocallyLipschitzOn (W : Set E) g)
+    (hDg : ∀ᵐ x ∂μ, x ∈ W → HasFDerivAt g (Dg x) x) (φ : 𝓓(W, ℝ)) (v : E) :
+    ∫ x, fderiv ℝ φ x v * g x ∂μ = -∫ x, φ x * Dg x v ∂μ := by
+  -- replace `g` by a globally Lipschitz function which agrees with it near the support of `φ`
+  obtain ⟨K', C, hKK', -, hC⟩ :=
+    exists_compact_nhds_lipschitzOnWith W.isOpen hg φ.hasCompactSupport φ.tsupport_subset
+  obtain ⟨h, hh, hEq⟩ := hC.extend_real
+  obtain ⟨Cφ, hφ⟩ := ContDiff.lipschitzWith_of_hasCompactSupport φ.hasCompactSupport
+    φ.contDiff (by simp)
+  have h1 (x : E) : fderiv ℝ φ x v * g x = -(lineDeriv ℝ φ x (-v) * h x) := by
+    rw [((φ.contDiff.differentiable (by simp) x).hasFDerivAt.hasLineDerivAt (-v)).lineDeriv,
+      map_neg, neg_mul, neg_neg]
+    by_cases hxK : x ∈ tsupport φ
+    · rw [← hEq (interior_subset (hKK' hxK))]
+    · rw [fderiv_of_notMem_tsupport ℝ hxK, zero_apply, zero_mul, zero_mul]
+  have h2 : (fun x ↦ lineDeriv ℝ h x v * φ x) =ᵐ[μ] fun x ↦ φ x * Dg x v := by
+    filter_upwards [hDg] with x hx
+    by_cases hxK : x ∈ tsupport φ
+    · have hd : HasFDerivAt h (Dg x) x := (hx (φ.tsupport_subset hxK)).congr_of_eventuallyEq
+        (eventuallyEq_of_mem (mem_interior_iff_mem_nhds.1 (hKK' hxK)) fun y hy ↦ (hEq hy).symm)
+      rw [(hd.hasLineDerivAt v).lineDeriv, mul_comm]
+    · rw [image_eq_zero_of_notMem_tsupport hxK, mul_zero, zero_mul]
+  simp_rw [h1]
+  rw [integral_neg, ← integral_congr_ae h2,
+    hh.integral_lineDeriv_mul_eq hφ φ.hasCompactSupport v (μ := μ)]
+
 /-- **Locally Lipschitz functions are weakly differentiable**: if `f : E → F` is locally Lipschitz
 on the open set `W` and `Df` is an a.e. strongly measurable a.e. derivative of `f` on `W`, then
 `Df` is a weak differential of `f` on `W`. -/
@@ -95,42 +124,17 @@ theorem hasWeakFDeriv_of_locallyLipschitzOn {W : Opens E} {f : E → F} {Df : E 
       ae_restrict_of_ae hDf] with x hxK hx
     rw [← (hx (hKW hxK)).fderiv]
     exact norm_fderiv_le_of_lipschitzOn ℝ (mem_interior_iff_mem_nhds.1 (hKK' hxK)) hC
-  refine ⟨hDfi, fun v ↦ hasWeakLineDeriv_iff_integral.2 ⟨hfi,
-    (ContinuousLinearMap.apply ℝ F v).locallyIntegrableOn_comp hDfi, fun φ ↦ ?_⟩⟩
+  refine ⟨hDfi, fun v ↦ ?_⟩
   have hDfvi : LocallyIntegrableOn (fun x ↦ Df x v) W μ :=
     (ContinuousLinearMap.apply ℝ F v).locallyIntegrableOn_comp hDfi
-  rw [SeparatingDual.eq_iff_forall_dual_eq (R := ℝ)]
-  intro ℓ
+  refine hasWeakLineDeriv_iff_integral.2 ⟨hfi, hDfvi, fun φ ↦
+    (SeparatingDual.eq_iff_forall_dual_eq (R := ℝ)).2 fun ℓ ↦ ?_⟩
   rw [map_neg, ← ℓ.integral_comp_comm (integrable_fderiv_testFunction_smul φ v hfi),
     ← ℓ.integral_comp_comm (TestFunction.integrable_smul φ hDfvi)]
   simp only [map_smul, smul_eq_mul]
-  -- the real-valued identity, via a Lipschitz extension of `ℓ ∘ f`
-  set K := tsupport (φ : E → ℝ)
-  obtain ⟨K', C, hKK', -, hC⟩ :=
-    exists_compact_nhds_lipschitzOnWith W.isOpen hf φ.hasCompactSupport φ.tsupport_subset
-  obtain ⟨h, hh, hEq⟩ := (ℓ.lipschitzWith.comp_lipschitzOnWith hC).extend_real
-  obtain ⟨Cφ, hφ⟩ := ContDiff.lipschitzWith_of_hasCompactSupport φ.hasCompactSupport
-    φ.contDiff (by simp)
-  have hibp := hh.integral_lineDeriv_mul_eq hφ φ.hasCompactSupport v (μ := μ)
-  have h1 : (fun x ↦ fderiv ℝ φ x v * ℓ (f x)) = fun x ↦ -(lineDeriv ℝ φ x (-v) * h x) := by
-    funext x
-    rw [((φ.contDiff.differentiable (by simp) x).hasFDerivAt.hasLineDerivAt (-v)).lineDeriv,
-      map_neg, neg_mul, neg_neg]
-    by_cases hxK : x ∈ K
-    · rw [← hEq (interior_subset (hKK' hxK))]
-      rfl
-    · rw [fderiv_of_notMem_tsupport ℝ hxK, zero_apply, zero_mul, zero_mul]
-  have h2 : (fun x ↦ lineDeriv ℝ h x v * φ x) =ᵐ[μ] fun x ↦ φ x * ℓ (Df x v) := by
-    filter_upwards [hDf] with x hx
-    by_cases hxK : x ∈ K
-    · have hK'x : K' ∈ 𝓝 x := mem_interior_iff_mem_nhds.1 (hKK' hxK)
-      have hd : HasFDerivAt h (ℓ.comp (Df x)) x :=
-        (ℓ.hasFDerivAt.comp x (hx (φ.tsupport_subset hxK))).congr_of_eventuallyEq
-          (eventuallyEq_of_mem hK'x fun y hy ↦ (hEq hy).symm)
-      rw [(hd.hasLineDerivAt v).lineDeriv, mul_comm]
-      rfl
-    · rw [image_eq_zero_of_notMem_tsupport hxK, mul_zero, zero_mul]
-  rw [h1, integral_neg, ← integral_congr_ae h2, hibp]
+  exact integral_fderiv_testFunction_mul_eq (Dg := fun x ↦ ℓ.comp (Df x))
+    (fun x hx ↦ let ⟨_, t, ht, hC⟩ := hf hx; ⟨_, t, ht, ℓ.lipschitzWith.comp_lipschitzOnWith hC⟩)
+    (hDf.mono fun x hx hxW ↦ ℓ.hasFDerivAt.comp x (hx hxW)) φ v
 
 /-- **Lipschitz functions are weakly differentiable** (finite-dimensional values): a function
 `f : E → F` that is Lipschitz on the open set `W`, `F` finite-dimensional, has the weak
@@ -177,26 +181,6 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimens
   [MeasurableSpace E'] [BorelSpace E'] {μ' : Measure E'} [μ'.IsAddHaarMeasure]
   {Φ : E → E'} {U : Opens E} {V : Opens E'}
 
-omit [μ.IsAddHaarMeasure] [CompleteSpace F] [FiniteDimensional ℝ E'] [MeasurableSpace E']
-  [BorelSpace E'] [μ'.IsAddHaarMeasure] in
-/-- Local integrability of `x ↦ G x ∘ B x` for `G ∈ L¹_loc(U)` and a bounded measurable `B`. -/
-private theorem locallyIntegrableOn_comp_of_norm_le {G : E → E' →L[ℝ] F}
-    {B : E → E →L[ℝ] E'} (hG : LocallyIntegrableOn G U μ)
-    (hB : AEStronglyMeasurable B (μ.restrict U)) {M : ℝ} (hM : ∀ x ∈ (U : Set E), ‖B x‖ ≤ M) :
-    LocallyIntegrableOn (fun x ↦ (G x).comp (B x)) U μ := by
-  rw [locallyIntegrableOn_iff U.isOpen.isLocallyClosed] at hG ⊢
-  intro K hKU hK
-  have hGK := hG K hKU hK
-  refine (hGK.norm.const_mul M).mono'
-    ((ContinuousLinearMap.compL ℝ E E' F).aestronglyMeasurable_comp₂ hGK.aestronglyMeasurable
-      (hB.mono_measure (Measure.restrict_mono hKU le_rfl))) ?_
-  refine (ae_restrict_iff' hK.measurableSet).2 (Eventually.of_forall fun x hx ↦ ?_)
-  calc ‖(G x).comp (B x)‖ ≤ ‖G x‖ * ‖B x‖ := ContinuousLinearMap.opNorm_comp_le _ _
-    _ ≤ M * ‖G x‖ := by
-        rw [mul_comm]
-        gcongr
-        exact hM x (hKU hx)
-
 /-- **Chain rule for weak differentials under a Lipschitz change of variables**: let `Φ` be
 `L`-Lipschitz on `U` with `Φ(U) ⊆ V`, such that for every compact `K ⊆ U` the pushforward of
 `μ.restrict K` is dominated by `C_K • μ'` (`C_K < ∞`). If `Du` is a weak differential of `u` on
@@ -207,59 +191,24 @@ theorem HasWeakFDeriv.comp_lipschitzOnWith {u : E' → F} {Du : E' → E' →L[�
     (hdom : ∀ K, IsCompact K → K ⊆ U → ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ (μ.restrict K).map Φ ≤ C • μ') :
     HasWeakFDeriv μ U (u ∘ Φ) (fun x ↦ (Du (Φ x)).comp (fderiv ℝ Φ x)) := by
   have hc : ContinuousOn Φ U := hΦ.continuousOn
-  have hM : ∀ x ∈ (U : Set E), ‖fderiv ℝ Φ x‖ ≤ L := fun x hx ↦
-    norm_fderiv_le_of_lipschitzOn ℝ (U.isOpen.mem_nhds hx) hΦ
-  have hu := h.locallyIntegrableOn
-  have hDu := h.locallyIntegrableOn_deriv
-  refine hasWeakFDeriv_of_tendsto_lintegral (hu.comp_of_map_le hc hmaps hdom)
-    (locallyIntegrableOn_comp_of_norm_le (hDu.comp_of_map_le hc hmaps hdom)
-      (measurable_fderiv ℝ Φ).aestronglyMeasurable hM) fun K hK hKU ↦ ?_
-  obtain ⟨C, hC, hdK⟩ := hdom K hK hKU
-  have hcK := hc.mono hKU
-  have hdK' := map_restrict_le_smul_restrict_image hK hcK hdK
-  have hKV : MapsTo Φ K V := fun x hx ↦ hmaps (hKU hx)
-  obtain ⟨δ, W, hKW, hWU, hWV, hev⟩ := exists_opens_mapsTo_shrinkOpens hc hmaps hK hKU
-  set φ : ℕ → ContDiffBump (0 : E') := fun n ↦ bumpOfRadius E' (1 / ((n : ℝ) + 1))
-  set uₙ : ℕ → E' → F := fun n ↦ (φ n).normed μ' ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u with huₙ
-  refine ⟨W, fun n ↦ uₙ n ∘ Φ, fun n x ↦ (fderiv ℝ (uₙ n) (Φ x)).comp (fderiv ℝ Φ x),
-    hKW, ?_, tendsto_lintegral_normed_convolution_comp_sub hu hK hcK hKV hC hdK', ?_⟩
-  · filter_upwards [hev] with n hn
-    have hsm : ContDiffOn ℝ ∞ (uₙ n) (shrinkOpens V δ) :=
-      (contDiffOn_normed_convolution (φ n) hu).mono hn
-    have hat : ∀ y ∈ shrinkOpens V δ, ContDiffAt ℝ ∞ (uₙ n) y := fun y hy ↦
-      hsm.contDiffAt ((shrinkOpens V δ).isOpen.mem_nhds hy)
-    refine hasWeakFDeriv_of_locallyLipschitzOn (fun x hx ↦ ?_) ?_ ?_
-    · obtain ⟨K₁, t, ht, hK₁⟩ := ((hat _ (hWV hx)).of_le (by simp)).exists_lipschitzOnWith
-      refine ⟨K₁ * L, U ∩ Φ ⁻¹' t, mem_nhdsWithin_of_mem_nhds (inter_mem
-        (U.isOpen.mem_nhds (hWU hx)) ((hc.continuousAt
-          (U.isOpen.mem_nhds (hWU hx))).preimage_mem_nhds ht)), hK₁.comp (hΦ.mono inter_subset_left)
-            fun y hy ↦ hy.2⟩
-    · filter_upwards [hΦ.ae_differentiableAt_of_isOpen (μ := μ) U.isOpen] with x hxd hxW
-      exact ((hat _ (hWV hxW)).differentiableAt (by simp)).hasFDerivAt.comp x
-        (hxd (hWU hxW)).hasFDerivAt
-    · have h1 : ContinuousOn (fun x ↦ fderiv ℝ (uₙ n) (Φ x)) W :=
-        (hsm.continuousOn_fderiv_of_isOpen (shrinkOpens V δ).isOpen (by simp)).comp
-          (hc.mono hWU) hWV
-      exact (ContinuousLinearMap.compL ℝ E E' F).aestronglyMeasurable_comp₂
-        (h1.aestronglyMeasurable W.isOpen.measurableSet)
-        (measurable_fderiv ℝ Φ).aestronglyMeasurable
-  · have hlim := ENNReal.Tendsto.const_mul
-      (tendsto_lintegral_normed_convolution_comp_sub hDu hK hcK hKV hC hdK')
-      (Or.inr (ENNReal.coe_ne_top (r := L)))
-    rw [mul_zero] at hlim
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-      (Eventually.of_forall fun _ ↦ zero_le) ?_
-    filter_upwards [hev] with n hn
-    rw [← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
-    refine setLIntegral_mono' hK.measurableSet fun x hx ↦ ?_
-    have hxδ : Φ x ∈ shrinkOpens V (φ n).rOut :=
-      hn (hWV (hKW hx))
-    rw [huₙ, h.fderiv_normed_convolution (φ n) hxδ,
-      ← ContinuousLinearMap.sub_comp, mul_comm]
-    refine (ContinuousLinearMap.opENorm_comp_le _ _).trans ?_
-    gcongr
-    rw [← ofReal_norm, ← ENNReal.ofReal_coe_nnreal]
-    exact ENNReal.ofReal_le_ofReal (hM x (hKU hx))
+  refine h.comp_of_forall_contDiffOn hc hmaps hdom (measurable_fderiv ℝ Φ).aestronglyMeasurable
+    (fun K _ hKU ↦ ⟨L, fun x hx ↦
+      norm_fderiv_le_of_lipschitzOn ℝ (U.isOpen.mem_nhds (hKU hx)) hΦ⟩)
+    fun W V' v hWU hWV hv ↦ ?_
+  have hat : ∀ y ∈ V', ContDiffAt ℝ ∞ v y := fun y hy ↦ hv.contDiffAt (V'.isOpen.mem_nhds hy)
+  refine hasWeakFDeriv_of_locallyLipschitzOn (fun x hx ↦ ?_) ?_ ?_
+  · obtain ⟨K₁, t, ht, hK₁⟩ := ((hat _ (hWV hx)).of_le (by simp)).exists_lipschitzOnWith
+    exact ⟨K₁ * L, U ∩ Φ ⁻¹' t, mem_nhdsWithin_of_mem_nhds (inter_mem
+      (U.isOpen.mem_nhds (hWU hx)) ((hc.continuousAt
+        (U.isOpen.mem_nhds (hWU hx))).preimage_mem_nhds ht)), hK₁.comp (hΦ.mono inter_subset_left)
+          fun y hy ↦ hy.2⟩
+  · filter_upwards [hΦ.ae_differentiableAt_of_isOpen (μ := μ) U.isOpen] with x hxd hxW
+    exact ((hat _ (hWV hxW)).differentiableAt (by simp)).hasFDerivAt.comp x
+      (hxd (hWU hxW)).hasFDerivAt
+  · exact (ContinuousLinearMap.compL ℝ E E' F).aestronglyMeasurable_comp₂
+      (((hv.continuousOn_fderiv_of_isOpen V'.isOpen (by simp)).comp
+        (hc.mono hWU) hWV).aestronglyMeasurable W.isOpen.measurableSet)
+      (measurable_fderiv ℝ Φ).aestronglyMeasurable
 
 variable {p : ℝ≥0∞} {u : E' → F} {L : ℝ≥0} {C : ℝ≥0∞}
 

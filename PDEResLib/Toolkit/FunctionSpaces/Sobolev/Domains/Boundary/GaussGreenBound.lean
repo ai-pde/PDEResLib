@@ -67,34 +67,34 @@ section Segment
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/-- A preconnected set that meets `s` and its complement meets the frontier of `s`. -/
+theorem _root_.IsPreconnected.inter_frontier_nonempty {X : Type*} [TopologicalSpace X] {t s : Set X}
+    (ht : IsPreconnected t) (h : (t ∩ s).Nonempty) (h' : (t ∩ sᶜ).Nonempty) :
+    (t ∩ frontier s).Nonempty := by
+  by_contra hc
+  have hsub : ∀ x ∈ t, x ∈ interior s ∨ x ∈ interior sᶜ := fun x hx ↦ by
+    have hf : x ∈ (frontier s)ᶜ := fun hf ↦ hc ⟨x, hx, hf⟩
+    rwa [compl_frontier_eq_union_interior] at hf
+  obtain ⟨x, hx, hxs⟩ := h
+  obtain ⟨y, hy, hys⟩ := h'
+  obtain ⟨z, -, hz, hz'⟩ := ht _ _ isOpen_interior isOpen_interior hsub
+    ⟨x, hx, (hsub x hx).resolve_right fun h ↦ interior_subset h hxs⟩
+    ⟨y, hy, (hsub y hy).resolve_left fun h ↦ hys (interior_subset h)⟩
+  exact interior_subset hz' (interior_subset hz)
+
 /-- If exactly one of `y - t • w` and `y` (`0 ≤ t`) lies in `s`, the segment between them meets
 `frontier s`: there is `z ∈ frontier s` with `‖y - z‖ ≤ t ‖w‖`. -/
 theorem exists_mem_frontier_dist_le {s : Set E} {y w : E} {t : ℝ} (ht : 0 ≤ t)
     (h : (y - t • w ∈ s) ≠ (y ∈ s)) : ∃ z ∈ frontier s, ‖y - z‖ ≤ t * ‖w‖ := by
-  have : Fact (0 ≤ t) := ⟨ht⟩
-  let γ : Icc (0 : ℝ) t → E := fun r ↦ y - (r : ℝ) • w
-  have hγ : Continuous γ := continuous_const.sub (continuous_subtypeVal.smul continuous_const)
-  have hfr : (frontier (γ ⁻¹' s)).Nonempty := by
-    rw [nonempty_frontier_iff]
-    have h0 : γ ⟨0, left_mem_Icc.2 ht⟩ = y := by simp [γ]
-    have h1 : γ ⟨t, right_mem_Icc.2 ht⟩ = y - t • w := rfl
+  have hs : (segment ℝ y (y - t • w) ∩ s).Nonempty ∧ (segment ℝ y (y - t • w) ∩ sᶜ).Nonempty := by
+    have h1 := left_mem_segment ℝ y (y - t • w)
+    have h2 := right_mem_segment ℝ y (y - t • w)
     by_cases hy : y ∈ s
-    · have hy' : y - t • w ∉ s := fun h' ↦ h (by simp [h', hy])
-      refine ⟨⟨_, show γ _ ∈ s by rw [h0]; exact hy⟩, fun he ↦ hy' ?_⟩
-      have := Set.eq_univ_iff_forall.1 he ⟨t, right_mem_Icc.2 ht⟩
-      rwa [mem_preimage, h1] at this
-    · have hy' : y - t • w ∈ s := by_contra fun h' ↦ h (by simp [h', hy])
-      refine ⟨⟨_, show γ ⟨t, right_mem_Icc.2 ht⟩ ∈ s from hy'⟩, fun he ↦ hy ?_⟩
-      have := Set.eq_univ_iff_forall.1 he ⟨0, left_mem_Icc.2 ht⟩
-      rwa [mem_preimage, h0] at this
-  obtain ⟨r, hr⟩ := hfr
-  refine ⟨γ r, hγ.frontier_preimage_subset s hr, ?_⟩
-  have hr1 := r.property
-  calc ‖y - γ r‖ = |(r : ℝ)| * ‖w‖ := by simp [γ, norm_smul]
-    _ ≤ t * ‖w‖ := by
-        gcongr
-        rw [abs_of_nonneg hr1.1]
-        exact hr1.2
+    · exact ⟨⟨_, h1, hy⟩, _, h2, fun h' ↦ h (by simp [h', hy])⟩
+    · exact ⟨⟨_, h2, by_contra fun h' ↦ h (by simp [h', hy])⟩, _, h1, hy⟩
+  obtain ⟨z, hz, hzs⟩ := (convex_segment y _).isPreconnected.inter_frontier_nonempty hs.1 hs.2
+  refine ⟨z, hzs, ?_⟩
+  simpa [norm_smul, abs_of_nonneg ht, norm_sub_rev y z] using norm_sub_le_of_mem_segment hz
 
 end Segment
 
@@ -165,42 +165,30 @@ theorem GraphChart.lintegral_band_le_boundaryMeasure (c : GraphChart R Ω) {μ :
   have hψm : Measurable fun x ↦ ‖ψ x‖ₑ := hψ.continuous.eNorm.measurable
   rw [setLIntegral_graphRegion_eq c.hv c.continuous_g.measurable hμ measurableSet_ball
     measurableSet_Icc hψm]
-  -- the inner integral along the transversal segment
-  have hin : ∀ y : LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ),
-      ∫⁻ s in Icc (-η) η, ‖ψ ((y : E) + (c.g y + s) • c.v)‖ₑ ≤
-      ENNReal.ofReal (2 * η) * (‖ψ (Φ y)‖ₑ + Q) := fun y ↦ by
-    have hpt : ∀ s ∈ Icc (-η) η, ‖ψ ((y : E) + (c.g y + s) • c.v)‖ₑ ≤ ‖ψ (Φ y)‖ₑ + Q := by
-      intro s hs
-      have he : (y : E) + (c.g y + s) • c.v = Φ y + s • c.v := by
-        rw [show Φ y = (y : E) + c.g y • c.v from rfl, add_smul, add_assoc]
-      rw [he]
-      calc ‖ψ (Φ y + s • c.v)‖ₑ ≤ ‖ψ (Φ y)‖ₑ + ‖ψ (Φ y + s • c.v) - ψ (Φ y)‖ₑ := by
-            simpa using eNorm_add_le (ψ (Φ y)) (ψ (Φ y + s • c.v) - ψ (Φ y))
-        _ ≤ ‖ψ (Φ y)‖ₑ + K * ‖s • c.v‖ₑ := by
-            gcongr
-            simpa [eDist_eq_eNorm_sub] using hψ.edist_le_mul (Φ y + s • c.v) (Φ y)
-        _ ≤ ‖ψ (Φ y)‖ₑ + Q := by
-            gcongr
-            rw [eNorm_smul, ← mul_assoc]
-            change _ ≤ (K : ℝ≥0∞) * ENNReal.ofReal η * ‖c.v‖ₑ
-            gcongr
-            rw [Real.eNorm_eq_ofReal_abs]
-            exact ENNReal.ofReal_le_ofReal (abs_le.2 hs)
-    calc ∫⁻ s in Icc (-η) η, ‖ψ ((y : E) + (c.g y + s) • c.v)‖ₑ
-        ≤ ∫⁻ _ in Icc (-η) η, (‖ψ (Φ y)‖ₑ + Q) := setLIntegral_mono' measurableSet_Icc hpt
-      _ = _ := by
-          rw [setLIntegral_const, Real.volume_Icc, mul_comm]
-          congr 2
-          ring
-  have hcyl := c.lintegral_comp_graphAlong_le le_rfl c.h_pos le_rfl hψm
+  have hpt (y : LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)) : ∀ s ∈ Icc (-η) η,
+      ‖ψ ((y : E) + (c.g y + s) • c.v)‖ₑ ≤ ‖ψ (Φ y)‖ₑ + Q := fun s hs ↦ by
+    have he : (y : E) + (c.g y + s) • c.v - Φ y = s • c.v := by
+      rw [show Φ y = (y : E) + c.g y • c.v from rfl, add_smul, add_sub_add_left_eq_sub,
+        add_sub_cancel_left]
+    calc _ ≤ ‖ψ (Φ y)‖ₑ + ‖ψ ((y : E) + (c.g y + s) • c.v) - ψ (Φ y)‖ₑ := by
+          simpa using eNorm_add_le (ψ (Φ y)) (ψ ((y : E) + (c.g y + s) • c.v) - ψ (Φ y))
+      _ ≤ ‖ψ (Φ y)‖ₑ + K * (ENNReal.ofReal η * ‖c.v‖ₑ) := by
+          gcongr
+          rw [← eDist_eq_eNorm_sub]
+          refine (hψ.edist_le_mul _ _).trans ?_
+          rw [eDist_eq_eNorm_sub, he, eNorm_smul, Real.eNorm_eq_ofReal_abs]
+          gcongr
+          exact abs_le.2 hs
+      _ = _ := by rw [← mul_assoc]
   calc c₀ * ∫⁻ y in B, (∫⁻ s in Icc (-η) η, ‖ψ ((y : E) + (c.g y + s) • c.v)‖ₑ) ∂ν
-      ≤ c₀ * ∫⁻ y in B, ENNReal.ofReal (2 * η) * (‖ψ (Φ y)‖ₑ + Q) ∂ν :=
-        mul_le_mul_right (lintegral_mono hin) _
+      ≤ c₀ * ∫⁻ y in B, ENNReal.ofReal (2 * η) * (‖ψ (Φ y)‖ₑ + Q) ∂ν := by
+        gcongr with y
+        refine (setLIntegral_mono' measurableSet_Icc (hpt y)).trans_eq ?_
+        rw [setLIntegral_const, Real.volume_Icc, mul_comm, sub_neg_eq_add, two_mul]
     _ = c₀ * ENNReal.ofReal (2 * η) * (∫⁻ y in B, ‖ψ (Φ y)‖ₑ ∂ν + Q * ν B) := by
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-          lintegral_add_right _ measurable_const, setLIntegral_const]
-        ring
-    _ ≤ _ := by gcongr
+          lintegral_add_right _ measurable_const, setLIntegral_const, ← mul_assoc]
+    _ ≤ _ := by gcongr; exact c.lintegral_comp_graphAlong_le le_rfl c.h_pos le_rfl hψm
 
 end Band
 
@@ -227,36 +215,24 @@ theorem LipschitzAtlas.exists_mem_band (A : LipschitzAtlas Ω) {x z : E} (hz : z
   refine ⟨i, ?_⟩
   set c := A.chart i
   set π := kerProjAlong c.ℓ c.hv
-  have hr : A.r / 2 ≤ c.r := by rw [A.chart_r]; linarith [A.r_pos]
-  have hh : A.h / 2 ≤ c.h := by rw [A.chart_h]; linarith [A.h_pos]
-  have hgz : c.g (π z) = c.ℓ z := ((c.frontier_inter_cylinder hr hh).subset ⟨hz, hi⟩).2
+  have hgz : c.g (π z) = c.ℓ z := c.apply_eq_of_mem_frontier hz (c.cylinder_mono
+    (by rw [A.chart_r]; linarith [A.r_pos]) (by rw [A.chart_h]; linarith [A.h_pos]) hi)
   have hπ : ‖π x - π z‖ ≤ δ * ‖π‖ := by
     rw [← map_sub, mul_comm]
-    exact (π.le_opNorm _).trans (mul_le_mul_of_nonneg_left hxz (norm_nonneg _))
-  refine ⟨?_, ?_⟩
-  · rw [mem_ball_iff_norm]
-    have hzc : ‖π z - π c.center‖ < A.r / 2 := by
-      rw [← map_sub]
-      exact hi.1
-    calc ‖π x - π c.center‖ ≤ ‖π x - π z‖ + ‖π z - π c.center‖ :=
-          norm_sub_le_norm_sub_add_norm_sub _ _ _
-      _ < A.r / 2 + A.r / 2 := add_lt_add_of_le_of_lt (hπ.trans (hδ i)) hzc
-      _ = c.r := by rw [A.chart_r]; ring
+    exact π.le_opNorm_of_le hxz
+  constructor
+  · have hzc : ‖π z - π c.center‖ < A.r / 2 := by rw [← map_sub]; exact hi.1
+    rw [mem_ball_iff_norm, A.chart_r]
+    linarith [norm_sub_le_norm_sub_add_norm_sub (π x) (π z) (π c.center), hδ i]
   · have hℓ : |c.ℓ x - c.ℓ z| ≤ ‖c.ℓ‖ * δ := by
-      rw [← map_sub, ← Real.norm_eq_abs]
-      exact (c.ℓ.le_opNorm _).trans (mul_le_mul_of_nonneg_left hxz (norm_nonneg _))
+      rw [← map_sub]
+      exact c.ℓ.le_opNorm_of_le hxz
     have hg : |c.g (π z) - c.g (π x)| ≤ A.L * (δ * ‖π‖) := by
-      rw [← Real.dist_eq, dist_comm]
-      refine ((A.lipschitzWith i).dist_le_mul _ _).trans ?_
-      rw [dist_eq_norm]
-      exact mul_le_mul_of_nonneg_left hπ A.L.val_nonneg
-    have heq : c.ℓ x - c.g (π x) = (c.ℓ x - c.ℓ z) + (c.g (π z) - c.g (π x)) := by
-      rw [hgz]; ring
-    rw [mem_Icc, ← abs_le, heq]
-    calc |(c.ℓ x - c.ℓ z) + (c.g (π z) - c.g (π x))|
-        ≤ |c.ℓ x - c.ℓ z| + |c.g (π z) - c.g (π x)| := abs_add_le _ _
-      _ ≤ ‖c.ℓ‖ * δ + A.L * (δ * ‖π‖) := add_le_add hℓ hg
-      _ = _ := by ring
+      rw [abs_sub_comm]
+      exact ((A.lipschitzWith i).norm_sub_le _ _).trans (by gcongr)
+    rw [mem_Icc, ← abs_le, ← sub_add_sub_cancel _ (c.ℓ z), ← hgz]
+    rw [← hgz] at hℓ
+    linarith [abs_add_le (c.ℓ x - c.g (π z)) (c.g (π z) - c.g (π x))]
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Translation and the frontier: `‖∫_U ψ(x + a) - ∫_U ψ‖ ≤ ∫_{(U + a) Δ U} ‖ψ‖` for a measurable
@@ -280,6 +256,27 @@ private theorem enorm_setIntegral_add_sub_le {μ : Measure E} [μ.IsAddLeftInvar
 
 variable (μ : Measure E) [μ.IsAddHaarMeasure]
 
+omit [NormedSpace ℝ F] in
+/-- **Band estimate with constants depending only on the chart**: the integral of a `K`-Lipschitz
+`ψ` over the band of height `η ≥ 0` of a chart is at most `η (C ∫_{∂Ω} ‖ψ‖ dσ + C' K η)`. -/
+private theorem GraphChart.exists_lintegral_band_le (c : GraphChart R Ω) (μ : Measure E)
+    [μ.IsAddHaarMeasure] : ∃ C C' : ℝ≥0, ∀ (ψ : E → F) (K : ℝ≥0), LipschitzWith K ψ → ∀ η : ℝ,
+      ∫⁻ x in {x | kerProjAlong c.ℓ c.hv x ∈ ball (kerProjAlong c.ℓ c.hv c.center) c.r ∧
+        c.ℓ x - c.g (kerProjAlong c.ℓ c.hv x) ∈ Icc (-η) η}, ‖ψ x‖ₑ ∂μ ≤
+      ENNReal.ofReal η * (C * ∫⁻ x, ‖ψ x‖ₑ ∂boundaryMeasure Ω + C' * K * ENNReal.ofReal η) := by
+  have := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
+  set ν := (μHE[finrank ℝ E - 1] : Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)))
+  obtain ⟨c₀, -, hc₀⟩ := exists_map_kerProdEquivAlong_eq_smul c.hv μ ν
+  set m := ν (ball (kerProjAlong c.ℓ c.hv c.center) c.r)
+  have hm : (m.toNNReal : ℝ≥0∞) = m := ENNReal.coe_toNNReal measure_ball_lt_top.ne
+  refine ⟨2 * c₀ * ‖kerProjAlong c.ℓ c.hv‖₊ ^ (finrank ℝ E - 1), 2 * c₀ * ‖c.v‖₊ * m.toNNReal,
+    fun ψ K hψ η ↦ (c.lintegral_band_le_boundaryMeasure hc₀ hψ η).trans ?_⟩
+  rw [ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat]
+  calc _ ≤ c₀ * (2 * ENNReal.ofReal η) * ((‖kerProjAlong c.ℓ c.hv‖₊ : ℝ≥0∞) ^ (finrank ℝ E - 1) *
+          ∫⁻ x, ‖ψ x‖ₑ ∂boundaryMeasure Ω + K * ENNReal.ofReal η * ‖c.v‖ₑ * m) := by
+        gcongr; exact Measure.restrict_le_self
+    _ = _ := by push_cast; rw [hm, eNorm_eq_nnNorm]; ring
+
 /-- **Gauss–Green inequality for difference quotients** on a bounded Lipschitz domain: there is
 `C` such that for every Lipschitz `ψ : E → F` with compact support and every `w : E`,
 `limsup_{t → 0+} t⁻¹ ‖∫_Ω ψ(x + t w) dμ - ∫_Ω ψ dμ‖ ≤ C ‖w‖ ∫_{∂Ω} ‖ψ‖ dσ`. No differentiability
@@ -291,105 +288,54 @@ theorem HasLipschitzBoundary.exists_limsup_enorm_setIntegral_sub_le
         C * ‖w‖ₑ * ∫⁻ x, ‖ψ x‖ₑ ∂boundaryMeasure Ω := by
   obtain ⟨A⟩ := h.nonempty_atlas hb
   have := A.fintype
-  -- the data of the charts
-  let π := fun i ↦ kerProjAlong (A.chart i).ℓ (A.chart i).hv
-  let ν := fun i ↦ (μHE[finrank ℝ E - 1] : Measure (LinearMap.ker ((A.chart i).ℓ : E →ₗ[ℝ] ℝ)))
-  have hν : ∀ i, (ν i).IsAddHaarMeasure := fun i ↦
-    isAddHaarMeasure_euclideanHausdorffMeasure_ker (A.chart i).hv
-  have hc₀ : ∀ i, ∃ c₀ : ℝ≥0, μ.map (kerProdEquivAlong (A.chart i).ℓ (A.chart i).hv) =
-      c₀ • (ν i).prod volume := fun i ↦ by
-    have := hν i
-    obtain ⟨c₀, -, hc⟩ := exists_map_kerProdEquivAlong_eq_smul (A.chart i).hv μ (ν i)
-    exact ⟨c₀, hc⟩
-  choose c₀ hc₀ using hc₀
-  let a : A.ι → ℝ≥0 := fun i ↦ ‖(A.chart i).ℓ‖₊ + A.L * ‖π i‖₊
-  let P : A.ι → ℝ≥0 := fun i ↦ ‖π i‖₊ ^ (finrank ℝ E - 1)
-  refine ⟨∑ i, c₀ i * 2 * a i * P i, fun ψ K hlip hψc w ↦ ?_⟩
+  choose C C' hC using fun i ↦ (A.chart i).exists_lintegral_band_le (F := F) μ
+  let a : A.ι → ℝ≥0 := fun i ↦ ‖(A.chart i).ℓ‖₊ + A.L * ‖kerProjAlong (A.chart i).ℓ (A.chart i).hv‖₊
+  refine ⟨∑ i, a i * C i, fun ψ K hlip hψc w ↦ ?_⟩
+  rw [A.toGraphAtlas.restrict_eq_restrict_interior μ]
   set I := ∫⁻ x, ‖ψ x‖ₑ ∂boundaryMeasure Ω
   set U := interior Ω
-  have hUm : MeasurableSet U := isOpen_interior.measurableSet
-  rw [A.toGraphAtlas.restrict_eq_restrict_interior μ]
-  have hψint : Integrable ψ μ := hlip.continuous.integrable_of_hasCompactSupport hψc
-  set Q : ℝ → F := fun t ↦ t⁻¹ • (∫ x in U, ψ (x + t • w) ∂μ - ∫ x in U, ψ x ∂μ)
-  -- the band estimates
-  let η : A.ι → ℝ → ℝ := fun i t ↦ t * ‖w‖ * (‖(A.chart i).ℓ‖ + A.L * ‖π i‖)
-  have hη : ∀ i, ∀ t, 0 ≤ t → ENNReal.ofReal (η i t) = ENNReal.ofReal t * (‖w‖ₑ * a i) := by
-    intro i t ht
-    have ha : ‖(A.chart i).ℓ‖ + A.L * ‖π i‖ = (a i : ℝ) := by simp [a]
-    simp only [η]
-    rw [ha, ENNReal.ofReal_mul (mul_nonneg ht (norm_nonneg _)), ENNReal.ofReal_mul ht,
-      ofReal_norm, ENNReal.ofReal_coe_nnreal, mul_assoc]
-  let Rr : A.ι → ℝ≥0∞ := fun i ↦ c₀ i * (2 * (‖w‖ₑ * a i)) * (K * (‖w‖ₑ * a i) *
-    ‖(A.chart i).v‖ₑ * ν i (ball (π i (A.chart i).center) (A.chart i).r))
-  have hRr : ∀ i, Rr i ≠ ⊤ := fun i ↦ by
-    have := hν i
-    have hB : ν i (ball (π i (A.chart i).center) (A.chart i).r) ≠ ⊤ := measure_ball_lt_top.ne
-    simp only [Rr]
-    finiteness
-  have hsmall : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ i, t * ‖w‖ * ‖π i‖ ≤ A.r / 2 := by
-    refine eventually_all.2 fun i ↦ ?_
-    have hc : Tendsto (fun t : ℝ ↦ t * ‖w‖ * ‖π i‖) (𝓝 0) (𝓝 0) := by
-      have hcont : Continuous fun t : ℝ ↦ t * ‖w‖ * ‖π i‖ := by fun_prop
-      simpa using hcont.tendsto 0
-    exact hc.eventually (Iic_mem_nhds (half_pos A.r_pos))
-  have hbound : ∀ᶠ t in 𝓝[>] (0 : ℝ), ‖Q t‖ₑ ≤
-      ∑ i, (c₀ i * 2 * a i * P i * ‖w‖ₑ * I + ENNReal.ofReal t * Rr i) := by
+  set D : ℝ≥0 := ∑ i, a i * (C' i * K * (‖w‖₊ * a i))
+  have hsmall : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ i,
+      t * ‖w‖ * ‖kerProjAlong (A.chart i).ℓ (A.chart i).hv‖ ≤ A.r / 2 :=
+    eventually_all.2 fun i ↦ (Continuous.tendsto' (by fun_prop) 0 0 (by simp)).eventually_le_const
+      (half_pos A.r_pos)
+  have hbound : ∀ᶠ t in 𝓝[>] (0 : ℝ),
+      ‖t⁻¹ • (∫ x in U, ψ (x + t • w) ∂μ - ∫ x in U, ψ x ∂μ)‖ₑ ≤
+        ‖w‖ₑ * ((∑ i, a i * C i : ℝ≥0) * I + D * ENNReal.ofReal t) := by
     filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds hsmall] with t (ht : 0 < t) hts
     have hD : ((fun y ↦ y - t • w) ⁻¹' U) ∆ U ⊆ ⋃ i, {x | kerProjAlong (A.chart i).ℓ
         (A.chart i).hv x ∈ ball (kerProjAlong (A.chart i).ℓ (A.chart i).hv (A.chart i).center)
           (A.chart i).r ∧ (A.chart i).ℓ x - (A.chart i).g (kerProjAlong (A.chart i).ℓ
-            (A.chart i).hv x) ∈ Icc (-η i t) (η i t)} := by
+            (A.chart i).hv x) ∈ Icc (-(t * ‖w‖ * a i)) (t * ‖w‖ * a i)} := by
       intro y hy
-      have hne : (y - t • w ∈ U) ≠ (y ∈ U) := by
-        rcases hy with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · exact fun he ↦ h2 (he ▸ h1)
-        · exact fun he ↦ h2 (he ▸ h1)
+      have hne : (y - t • w ∈ U) ≠ (y ∈ U) := fun he ↦
+        hy.elim (fun h ↦ h.2 (he ▸ h.1)) fun h ↦ h.2 (he ▸ h.1)
       obtain ⟨z, hz, hyz⟩ := exists_mem_frontier_dist_le ht.le hne
       exact mem_iUnion.2 (A.exists_mem_band (frontier_interior_subset hz) hyz hts)
-    have hX : ‖∫ x in U, ψ (x + t • w) ∂μ - ∫ x in U, ψ x ∂μ‖ₑ ≤
-        ENNReal.ofReal t * ∑ i, (c₀ i * 2 * a i * P i * ‖w‖ₑ * I + ENNReal.ofReal t * Rr i) := by
-      refine (enorm_setIntegral_add_sub_le hUm hψint (t • w)).trans ((lintegral_mono_set hD).trans
-        ((lintegral_iUnion_le _ _).trans ?_))
-      rw [tsum_fintype, Finset.mul_sum]
-      refine Finset.sum_le_sum fun i _ ↦
-        ((A.chart i).lintegral_band_le_boundaryMeasure (hc₀ i) hlip (η i t)).trans ?_
-      have hJ : ∫⁻ x in (A.chart i).cylinder (A.chart i).r (A.chart i).h, ‖ψ x‖ₑ
-          ∂boundaryMeasure Ω ≤ I := setLIntegral_le_lintegral _ _
-      rw [ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat, hη i t ht.le]
-      calc c₀ i * (2 * (ENNReal.ofReal t * (‖w‖ₑ * a i))) *
-            ((‖kerProjAlong (A.chart i).ℓ (A.chart i).hv‖₊ : ℝ≥0∞) ^ (finrank ℝ E - 1) *
-              ∫⁻ x in (A.chart i).cylinder (A.chart i).r (A.chart i).h, ‖ψ x‖ₑ
-                ∂boundaryMeasure Ω + K * (ENNReal.ofReal t * (‖w‖ₑ * a i)) *
-              ‖(A.chart i).v‖ₑ * ν i (ball (π i (A.chart i).center) (A.chart i).r))
-          ≤ c₀ i * (2 * (ENNReal.ofReal t * (‖w‖ₑ * a i))) * (P i * I +
-              K * (ENNReal.ofReal t * (‖w‖ₑ * a i)) * ‖(A.chart i).v‖ₑ *
-                ν i (ball (π i (A.chart i).center) (A.chart i).r)) := by
-            gcongr
-            exact le_rfl
-        _ = _ := by simp only [Rr]; ring
-    have hinv : ‖t⁻¹‖ₑ = (ENNReal.ofReal t)⁻¹ := by
-      rw [Real.eNorm_eq_ofReal (inv_nonneg.2 ht.le), ENNReal.ofReal_inv_of_pos ht]
-    calc ‖Q t‖ₑ = (ENNReal.ofReal t)⁻¹ *
-          ‖∫ x in U, ψ (x + t • w) ∂μ - ∫ x in U, ψ x ∂μ‖ₑ := by rw [eNorm_smul, hinv]
-      _ ≤ (ENNReal.ofReal t)⁻¹ * (ENNReal.ofReal t *
-          ∑ i, (c₀ i * 2 * a i * P i * ‖w‖ₑ * I + ENNReal.ofReal t * Rr i)) := by gcongr
+    have hη i : ENNReal.ofReal (t * ‖w‖ * a i) = ENNReal.ofReal t * (‖w‖ₑ * a i) := by
+      rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul ht.le, ofReal_norm,
+        ENNReal.ofReal_coe_nnreal, mul_assoc]
+    rw [eNorm_smul, Real.eNorm_eq_ofReal (by positivity), ENNReal.ofReal_inv_of_pos ht,
+      ENNReal.inv_mul_le_iff (ENNReal.ofReal_pos.2 ht).ne' ENNReal.ofReal_ne_top]
+    calc _ ≤ ∫⁻ x in ((fun y ↦ y - t • w) ⁻¹' U) ∆ U, ‖ψ x‖ₑ ∂μ :=
+          enorm_setIntegral_add_sub_le isOpen_interior.measurableSet
+            (hlip.continuous.integrable_of_hasCompactSupport hψc) (t • w)
+      _ ≤ ∑ i, ENNReal.ofReal (t * ‖w‖ * a i) *
+            (C i * I + C' i * K * ENNReal.ofReal (t * ‖w‖ * a i)) := by
+          refine ((lintegral_mono_set hD).trans (lintegral_iUnion_le _ _)).trans ?_
+          rw [tsum_fintype]
+          exact Finset.sum_le_sum fun i _ ↦ hC i ψ K hlip _
       _ = _ := by
-          rw [← mul_assoc, ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.2 ht).ne'
-            ENNReal.ofReal_ne_top, one_mul]
-  -- passing to the limit
-  have hlimR : Tendsto (fun t ↦ ∑ i, (c₀ i * 2 * a i * P i * ‖w‖ₑ * I +
-      ENNReal.ofReal t * Rr i)) (𝓝[>] 0) (𝓝 (∑ i, (c₀ i * 2 * a i * P i * ‖w‖ₑ * I + 0))) := by
-    refine tendsto_finsetSum _ fun i _ ↦ tendsto_const_nhds.add ?_
-    have h0 : Tendsto (fun t : ℝ ↦ ENNReal.ofReal t) (𝓝[>] 0) (𝓝 0) := by
-      simpa using ENNReal.tendsto_ofReal (tendsto_nhdsWithin_of_tendsto_nhds
-        (tendsto_id (x := 𝓝 (0 : ℝ))))
-    simpa using ENNReal.Tendsto.mul_const h0 (Or.inr (hRr i))
-  refine (limsup_le_limsup hbound).trans_eq ?_
-  rw [hlimR.limsup_eq]
-  simp only [add_zero]
-  rw [← Finset.sum_mul, ← Finset.sum_mul]
-  push_cast
-  rfl
+          simp only [hη, D, ENNReal.ofNNReal_finsetSum, ENNReal.coe_mul, Finset.sum_mul,
+            Finset.mul_sum, ← Finset.sum_add_distrib, eNorm_eq_nnNorm]
+          exact Finset.sum_congr rfl fun i _ ↦ by ring
+  have hlim : Tendsto (fun t ↦ ‖w‖ₑ * ((∑ i, a i * C i : ℝ≥0) * I + D * ENNReal.ofReal t)) (𝓝[>] 0)
+      (𝓝 (‖w‖ₑ * ((∑ i, a i * C i : ℝ≥0) * I + D * ENNReal.ofReal 0))) :=
+    ENNReal.Tendsto.const_mul (tendsto_const_nhds.add (ENNReal.Tendsto.const_mul
+      ((ENNReal.continuous_ofReal.tendsto 0).mono_left nhdsWithin_le_nhds)
+        (Or.inr ENNReal.coe_ne_top))) (Or.inr eNorm_ne_top)
+  refine (limsup_le_limsup hbound).trans_eq (hlim.limsup_eq.trans ?_)
+  rw [ENNReal.ofReal_zero, mul_zero, add_zero, ← mul_assoc, mul_comm ‖w‖ₑ]
 
 /-- The Gauss–Green inequality for compactly supported `ψ`. -/
 private theorem exists_enorm_setIntegral_fderiv_apply_le_aux
@@ -398,48 +344,28 @@ private theorem exists_enorm_setIntegral_fderiv_apply_le_aux
       ‖∫ x in Ω, fderiv ℝ ψ x w ∂μ‖ₑ ≤ C * ‖w‖ₑ * ∫⁻ x, ‖ψ x‖ₑ ∂boundaryMeasure Ω := by
   obtain ⟨C, hC⟩ := h.exists_limsup_enorm_setIntegral_sub_le (F := F) μ hb
   refine ⟨C, fun ψ hψ hψc w ↦ ?_⟩
-  obtain ⟨A⟩ := h.nonempty_atlas hb
-  set U := interior Ω
-  obtain ⟨M, hM⟩ := (hψ.continuous_fderiv one_ne_zero).bounded_above_of_compact_support
-    (hψc.fderiv ℝ)
-  set K : ℝ≥0 := ⟨max M 0, le_max_right _ _⟩
-  have hlip : LipschitzWith K ψ := lipschitzWith_of_nnNorm_fderiv_le
-    (hψ.differentiable one_ne_zero) fun x ↦ by
-      rw [← NNReal.coe_le_coe, coe_nnNorm]
-      exact (hM x).trans (le_max_left _ _)
-  have hψint : Integrable ψ μ := hψ.continuous.integrable_of_hasCompactSupport hψc
-  have : IsFiniteMeasure (μ.restrict U) :=
-    isFiniteMeasure_restrict.2 ((hb.subset interior_subset).measure_lt_top (μ := μ)).ne
-  have hCψ := hC ψ K hlip hψc w
-  rw [A.toGraphAtlas.restrict_eq_restrict_interior μ] at hCψ ⊢
+  obtain ⟨K, hlip⟩ := hψ.lipschitzWith_of_hasCompactSupport hψc one_ne_zero
+  have : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hb.measure_lt_top.ne
   -- the difference quotients converge to the integral of the derivative
-  set Q : ℝ → F := fun t ↦ t⁻¹ • (∫ x in U, ψ (x + t • w) ∂μ - ∫ x in U, ψ x ∂μ)
-  have hQ : Q = fun t ↦ ∫ x in U, t⁻¹ • (ψ (x + t • w) - ψ x) ∂μ := funext fun t ↦ by
-    rw [integral_smul, integral_sub ((hψint.comp_add_right (t • w)).integrableOn)
-      hψint.integrableOn]
-  have hlim : Tendsto Q (𝓝[>] 0) (𝓝 (∫ x in U, fderiv ℝ ψ x w ∂μ)) := by
-    rw [hQ]
-    refine tendsto_integral_filter_of_dominated_convergence (fun _ ↦ (K : ℝ) * ‖w‖) ?_ ?_
-      (integrable_const _) ?_
-    · exact Eventually.of_forall fun t ↦ (((hψ.continuous.comp
-        (continuous_id.add continuous_const)).sub hψ.continuous).const_smul _).aestronglyMeasurable
-    · filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
-      refine Eventually.of_forall fun x ↦ ?_
-      have h1 := hlip.dist_le_mul (x + t • w) x
-      rw [dist_eq_norm, dist_eq_norm, add_sub_cancel_left, norm_smul,
-        Real.norm_of_nonneg ht.le] at h1
-      rw [norm_smul, norm_inv, Real.norm_of_nonneg ht.le]
-      calc t⁻¹ * ‖ψ (x + t • w) - ψ x‖ ≤ t⁻¹ * (K * (t * ‖w‖)) := by gcongr
-        _ = K * ‖w‖ := by field_simp
-    · refine Eventually.of_forall fun x ↦ ?_
-      have h1 : HasDerivAt (fun s : ℝ ↦ x + s • w) w 0 := by
+  have hd : HasDerivAt (fun t : ℝ ↦ ∫ x in Ω, ψ (x + t • w) ∂μ)
+      (∫ x in Ω, fderiv ℝ ψ x w ∂μ) 0 := by
+    have hl (x : E) : LipschitzWith ‖w‖₊ fun t : ℝ ↦ x + t • w :=
+      LipschitzWith.of_dist_le_mul fun s t ↦ by
+        rw [dist_add_left, dist_eq_norm, ← sub_smul, norm_smul, mul_comm]; rfl
+    refine (hasDerivAt_integral_of_dominated_loc_of_lip (F := fun t x ↦ ψ (x + t • w))
+      (F' := fun x ↦ fderiv ℝ ψ x w) (bound := fun _ ↦ K * ‖w‖) univ_mem
+      (.of_forall fun t ↦ (hψ.continuous.comp (continuous_add_const _)).aestronglyMeasurable) ?_
+      ((hψ.continuous_fderiv one_ne_zero).clm_apply continuous_const).aestronglyMeasurable
+      (.of_forall fun x ↦ ?_) (integrable_const _) (.of_forall fun x ↦ ?_)).2
+    · simpa using (hψ.continuous.integrable_of_hasCompactSupport (μ := μ) hψc).mono_measure
+        Measure.restrict_le_self
+    · simpa [Function.comp_def] using hlip.comp (hl x)
+    · have h1 : HasDerivAt (fun s : ℝ ↦ x + s • w) w 0 := by
         simpa using ((hasDerivAt_id (0 : ℝ)).smul_const w).const_add x
-      have hd : HasDerivAt (fun s : ℝ ↦ ψ (x + s • w)) (fderiv ℝ ψ x w) 0 := by
-        have h2 := (hψ.differentiable one_ne_zero (x + (0 : ℝ) • w)).hasFDerivAt.comp_hasDerivAt
-          (0 : ℝ) h1
-        simpa [Function.comp_def] using h2
-      simpa using hd.tendsto_slope_zero_right
-  exact ((continuous_eNorm.tendsto _ |>.comp hlim).limsup_eq).symm.le.trans hCψ
+      simpa [Function.comp_def] using
+        (hψ.differentiable one_ne_zero (x + (0 : ℝ) • w)).hasFDerivAt.comp_hasDerivAt (0 : ℝ) h1
+  have hlim := (continuous_eNorm.tendsto _).comp hd.tendsto_slope_zero_right
+  exact hlim.limsup_eq.symm.le.trans (by simpa [Function.comp_def] using hC ψ K hlip hψc w)
 
 /-- **Gauss–Green inequality** on a bounded Lipschitz domain (lower-integral form): there is `C`
 with `‖∫_Ω Dψ(x) w dμ‖ ≤ C ‖w‖ ∫_{∂Ω} ‖ψ‖ dσ` for every `C¹` function `ψ : E → F` and every

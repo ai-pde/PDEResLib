@@ -108,8 +108,6 @@ theorem sq_le_two_mul_inv_pow_mul_integral {U : ℝ → ℝ} (hU : ContDiff ℝ 
           rw [mul_inv_cancel₀ hrp.ne', mul_one]
       _ ≤ |U s| * |deriv U s| * (s ^ (d - 1) * (r ^ (d - 1))⁻¹) := by gcongr
       _ = (r ^ (d - 1))⁻¹ * (|U s| * |deriv U s| * s ^ (d - 1)) := by ring
-  calc U r ^ 2 ≤ 2 * ∫ s in Ioi r, |U s| * |deriv U s| := h1
-    _ ≤ 2 * ((r ^ (d - 1))⁻¹ * ∫ s in Ioi r, |U s| * |deriv U s| * s ^ (d - 1)) := by gcongr
-    _ = 2 * (r ^ (d - 1))⁻¹ * ∫ s in Ioi r, |U s| * |deriv U s| * s ^ (d - 1) := by ring
+  linarith
 
 end PDEResLib

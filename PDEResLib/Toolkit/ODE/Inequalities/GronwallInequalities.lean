@@ -160,7 +160,6 @@ theorem mul_exp_le_of_le_hasDerivAt_Icc {E E' : ℝ → ℝ} {C T : ℝ}
   have h := le_mul_exp_of_hasDerivAt_le_Icc (E := fun τ ↦ -E τ) (E' := fun τ ↦ -E' τ) (C := C)
     hcont.neg (fun τ hτ ↦ (hderiv τ hτ).neg)
     (fun τ hτ ↦ by show -E' τ ≤ C * -E τ; linarith [hineq τ hτ]) ht
-  have h' : -E t ≤ -E 0 * Real.exp (C * t) := h
   linarith
 
 /-- **Reverse Grönwall on `[0, ∞)`.** If `E` is continuous on `[0, ∞)`, differentiable on

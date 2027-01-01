@@ -24,7 +24,11 @@ seminorm of compactly supported Lipschitz and `C¹` functions. Everything holds 
   `L`-Lipschitz and bounded by `M` on a null-measurable `Ω`) and
   `PDEResLib.fracDiffENorm_smul_le_of_lipschitzWith` (on `E`, any `Ω`):
   `[φ g]_{W^{s,p}(Ω)} ≤ M [g]_{W^{s,p}(Ω)} + L^s (2M)^{1-s} c ‖g‖_{Lᵖ(Ω)}`; finiteness
-  `PDEResLib.fracDiffENorm_smul_lt_top_of_lipschitzOnWith`.
+  `PDEResLib.fracDiffENorm_smul_lt_top_of_lipschitzOnWith`. They come from the bound
+  `PDEResLib.fracDiffENorm_le_of_norm_fracDiffQuot_le` for any function whose difference quotients
+  obey a product rule.
+* `PDEResLib.fracDiffENorm_univ_rpow_le_add_two_mul`: splitting of the whole-space seminorm along
+  a set, `[u]_{W^{s,p}(E)}ᵖ ≤ [u]_{W^{s,p}(U)}ᵖ + 2 ∫_{Uᶜ × E} ‖Q_u‖ᵖ`.
 * **Localization**: `PDEResLib.fracDiffENorm_univ_smul_le_of_thickening_subset`: if `φ` vanishes
   outside `K` and the `δ`-neighbourhood of `K` lies in `U`, then
   `[φ g]_{W^{s,p}(E)} ≤ M [g]_{W^{s,p}(U)} + (L^s (2M)^{1-s} + 2 M δ^{-s}) c ‖g‖_{Lᵖ(U)}`.
@@ -156,6 +160,48 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 G] {p : ℝ≥0∞} {s : ℝ}
 
 omit [μ.IsAddHaarMeasure] in
+/-- **Product bound from a pointwise product rule**: let `φ` be `L`-Lipschitz and bounded by `M` on
+a set `V` containing a.e. point of `Ω`. If the difference quotients satisfy
+`‖Q_u(x, y)‖ ≤ A (‖φ x‖ ‖Q_g(x, y)‖ + ‖g y‖ ‖x - y‖^{-(s+n/p)} ‖φ x - φ y‖)`, as for a product
+`u = Φ(φ, g)`, then for `1 ≤ p < ∞`
+`[u]_{W^{s,p}(Ω)} ≤ A (M [g]_{W^{s,p}(Ω)} + ‖κ_{L,2M}‖_{Lᵖ} ‖g‖_{Lᵖ(Ω)})`. -/
+theorem fracDiffENorm_le_of_norm_fracDiffQuot_le [μ.IsAddLeftInvariant] [SigmaFinite μ]
+    {G' H : Type*} [NormedAddCommGroup G'] [NormedSpace ℝ G'] [NormedAddCommGroup H]
+    (hp : 1 ≤ p) (hp' : p ≠ ⊤) {Ω V : Set E} (hΩV : ∀ᵐ x ∂μ.restrict Ω, x ∈ V) {φ : E → H}
+    {A L M : ℝ≥0} (hφL : LipschitzOnWith L φ V) (hφM : ∀ x ∈ V, ‖φ x‖ ≤ M) {g : E → G} {u : E → G'}
+    (hg : AEStronglyMeasurable g (μ.restrict Ω)) (hu : AEStronglyMeasurable u (μ.restrict Ω))
+    (h : ∀ z : E × E, ‖fracDiffQuot p s u z‖ ≤ A * (‖φ z.1‖ * ‖fracDiffQuot p s g z‖ +
+      ‖g z.2‖ * (‖z.1 - z.2‖ ^ (-(s + Module.finrank ℝ E * p⁻¹.toReal)) * ‖φ z.1 - φ z.2‖))) :
+    fracDiffENorm μ Ω p s u ≤ A * (M * fracDiffENorm μ Ω p s g +
+      eLpNorm (fracLipKernel p s L (2 * M)) p μ * eLpNorm g p (μ.restrict Ω)) := by
+  set k := fracLipKernel (E := E) p s L (2 * M)
+  have hk : StronglyMeasurable k := (measurable_fracLipKernel _ _ _ _).stronglyMeasurable
+  have hgm := hg.fracDiffQuot p s
+  have h₁ := hgm.norm.const_smul (M : ℝ)
+  have h₂ : AEStronglyMeasurable (fun z : E × E ↦ ‖g z.2‖ * ‖k (z.1 - z.2)‖)
+      ((μ.restrict Ω).prod (μ.restrict Ω)) := hg.comp_snd.norm.mul (hk.comp_measurable
+    (measurable_fst.sub measurable_snd)).aestronglyMeasurable.norm
+  refine (eLpNorm_mono_ae (g := (A : ℝ) • (((M : ℝ) • fun z ↦ ‖fracDiffQuot p s g z‖) +
+    fun z : E × E ↦ ‖g z.2‖ * ‖k (z.1 - z.2)‖)) (hu.fracDiffQuot p s) ?_).trans ?_
+  · filter_upwards [Measure.quasiMeasurePreserving_fst.ae hΩV,
+      Measure.quasiMeasurePreserving_snd.ae hΩV] with z hz₁ hz₂
+    refine ((h z).trans ?_).trans (Real.le_norm_self _)
+    simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+    gcongr
+    · exact hφM _ hz₁
+    · refine (rpow_mul_le_fracLipKernel (hφL.norm_sub_le hz₁ hz₂) ?_).trans (Real.le_norm_self _)
+      exact (norm_sub_le_of_le (hφM _ hz₁) (hφM _ hz₂)).trans_eq (two_mul _).symm
+  · rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal A.coe_nonneg, ENNReal.ofReal_coe_nnreal]
+    gcongr
+    refine (eLpNorm_add_le hp).trans (add_le_add ?_ ?_)
+    · rw [eLpNorm_const_smul, eLpNorm_norm _ hgm, Real.eNorm_eq_ofReal M.coe_nonneg,
+        ENNReal.ofReal_coe_nnreal, fracDiffENorm]
+    · rw [mul_comm]
+      exact eLpNorm_prod_le_of_le_mul (zero_lt_one.trans_le hp).ne' hp' (ν₀ := μ)
+        Measure.restrict_le_self h₂ hg hk (ae_of_all _ fun z ↦ by rw [norm_mul, norm_norm,
+          norm_norm])
+
+omit [μ.IsAddHaarMeasure] in
 /-- The multiplier bound with the kernel norm, for a multiplier which is `L`-Lipschitz and bounded
 by `M` on a set `V` containing a.e. point of `Ω`. -/
 private theorem fracDiffENorm_smul_le_aux [μ.IsAddLeftInvariant] [SigmaFinite μ]
@@ -164,43 +210,32 @@ private theorem fracDiffENorm_smul_le_aux [μ.IsAddLeftInvariant] [SigmaFinite �
     (hφM : ∀ x ∈ V, ‖φ x‖ ≤ M) {g : E → G} (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
     fracDiffENorm μ Ω p s (fun x ↦ φ x • g x) ≤ M * fracDiffENorm μ Ω p s g +
       eLpNorm (fracLipKernel p s L (2 * M)) p μ * eLpNorm g p (μ.restrict Ω) := by
-  have hp₀ : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  set k := fracLipKernel (E := E) p s L (2 * M)
-  have hk : StronglyMeasurable k := (measurable_fracLipKernel _ _ _ _).stronglyMeasurable
-  have hae : ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω), z.1 ∈ V ∧ z.2 ∈ V :=
-    (Measure.quasiMeasurePreserving_fst.ae hΩV).and (Measure.quasiMeasurePreserving_snd.ae hΩV)
-  have hpt : ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω),
-      ‖fracDiffQuot p s (fun x ↦ φ x • g x) z‖ ≤
-        ((M : ℝ) • fun z ↦ ‖fracDiffQuot p s g z‖) z + ‖g z.2‖ * ‖k (z.1 - z.2)‖ := by
-    filter_upwards [hae] with z ⟨h₁, h₂⟩
-    refine (norm_fracDiffQuot_smul_le φ g z).trans (add_le_add ?_ ?_)
-    · exact mul_le_mul_of_nonneg_right (hφM _ h₁) (norm_nonneg _)
-    · refine mul_le_mul_of_nonneg_left ((rpow_mul_le_fracLipKernel (hφL.norm_sub_le h₁ h₂)
-        ?_).trans (Real.le_norm_self _)) (norm_nonneg _)
-      calc ‖φ z.1 - φ z.2‖ ≤ ‖φ z.1‖ + ‖φ z.2‖ := norm_sub_le _ _
-        _ ≤ M + M := add_le_add (hφM _ h₁) (hφM _ h₂)
-        _ = ((2 * M : ℝ≥0) : ℝ) := by push_cast; ring
-  have hφm : AEStronglyMeasurable φ (μ.restrict Ω) :=
-    hφL.continuousOn.aestronglyMeasurable_of_ae_mem hΩV
-  have hgm := hg.fracDiffQuot p s
-  have h₁ : AEStronglyMeasurable ((M : ℝ) • fun z ↦ ‖fracDiffQuot p s g z‖)
-      ((μ.restrict Ω).prod (μ.restrict Ω)) := hgm.norm.const_smul _
-  have h₂ : AEStronglyMeasurable (fun z : E × E ↦ ‖g z.2‖ * ‖k (z.1 - z.2)‖)
-      ((μ.restrict Ω).prod (μ.restrict Ω)) :=
-    hg.comp_snd.norm.mul (hk.comp_measurable
-      (measurable_fst.sub measurable_snd)).aestronglyMeasurable.norm
-  rw [fracDiffENorm, fracDiffENorm]
-  refine (eLpNorm_mono_eNorm_ae (g := ((M : ℝ) • fun z ↦ ‖fracDiffQuot p s g z‖) +
-    fun z : E × E ↦ ‖g z.2‖ * ‖k (z.1 - z.2)‖) ((hφm.smul hg).fracDiffQuot p s)
-    (hpt.mono fun z hz ↦ ?_)).trans
-    ((eLpNorm_add_le hp).trans (add_le_add ?_ ?_))
-  · rw [← ofReal_norm, Real.eNorm_eq_ofReal_abs]
-    exact ENNReal.ofReal_le_ofReal (hz.trans (le_abs_self _))
-  · rw [eLpNorm_const_smul, eLpNorm_norm _ hgm, Real.eNorm_eq_ofReal M.coe_nonneg,
-      ENNReal.ofReal_coe_nnreal]
-  · rw [mul_comm]
-    exact eLpNorm_prod_le_of_le_mul hp₀ hp' (ν₀ := μ) Measure.restrict_le_self (by fun_prop) hg hk
-      (ae_of_all _ fun z ↦ by rw [norm_mul, norm_norm, norm_norm])
+  have h := fracDiffENorm_le_of_norm_fracDiffQuot_le (A := 1) (u := fun x ↦ φ x • g x) (s := s)
+    hp hp' hΩV hφL hφM hg
+    ((hφL.continuousOn.aestronglyMeasurable_of_ae_mem hΩV).smul hg)
+    fun z ↦ by rw [NNReal.coe_one, one_mul]; exact norm_fracDiffQuot_smul_le φ g z
+  rwa [ENNReal.coe_one, one_mul] at h
+
+omit [BorelSpace E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
+/-- **Splitting the seminorm along a set**: for measurable `U`, `0 < p < ∞` and a.e. strongly
+measurable `u`, with the difference quotient `Q_u`,
+`[u]_{W^{s,p}(E)}ᵖ ≤ [u]_{W^{s,p}(U)}ᵖ + 2 ∫_{Uᶜ × E} ‖Q_u‖ᵖ`. -/
+theorem fracDiffENorm_univ_rpow_le_add_two_mul [OpensMeasurableSpace E]
+    [SecondCountableTopology E] [SFinite μ] (hp₀ : p ≠ 0) (hp : p ≠ ⊤) {U : Set E}
+    (hU : MeasurableSet U) {u : E → G} (hu : AEStronglyMeasurable u μ) :
+    fracDiffENorm μ univ p s u ^ p.toReal ≤ fracDiffENorm μ U p s u ^ p.toReal +
+      2 * ∫⁻ z, ‖fracDiffQuot p s u z‖ₑ ^ p.toReal ∂(μ.restrict Uᶜ).prod μ := by
+  have hswap : ∀ z : E × E, ‖fracDiffQuot p s u z.swap‖ₑ ^ p.toReal =
+      ‖fracDiffQuot p s u z‖ₑ ^ p.toReal := fun z ↦ by
+    rw [← ofReal_norm, ← ofReal_norm, norm_fracDiffQuot_swap]
+  rw [fracDiffENorm_univ, eLpNorm_rpow_toReal_eq_lintegral hp₀ hp (hu.fracDiffQuot p s),
+    fracDiffENorm, eLpNorm_rpow_toReal_eq_lintegral hp₀ hp (hu.restrict.fracDiffQuot p s),
+    ← lintegral_add_compl _ (hU.prod hU), compl_prod_eq_union, two_mul, Measure.prod_restrict]
+  refine add_le_add le_rfl ((lintegral_union_le _ _ _).trans (add_le_add (le_of_eq ?_)
+    (le_of_eq ?_)))
+  · rw [← Measure.prod_restrict, Measure.restrict_univ]
+  · rw [← Measure.prod_restrict, Measure.restrict_univ, ← lintegral_prod_swap]
+    simp_rw [hswap]
 
 /-- **Lipschitz multipliers on a set**: if `φ` is `L`-Lipschitz on `Ω` with `‖φ‖ ≤ M` on `Ω`
 (`Ω` null-measurable), then for `1 ≤ p < ∞`, `s ≥ 0` and `g` a.e. strongly measurable on `Ω`,
@@ -267,57 +302,43 @@ theorem fracDiffENorm_univ_smul_le_of_thickening_subset (hp : 1 ≤ p) (hp' : p 
   have hq1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp' hp
   set c := eLpNorm (fracLipKernel (E := E) p s 1 1) p μ
   set N := eLpNorm g p (μ.restrict U)
-  set Q := fracDiffQuot p s (fun x ↦ φ x • g x)
   set A := M * fracDiffENorm μ U p s g + ENNReal.ofReal (L ^ s * (2 * M) ^ (1 - s)) * c * N
   set B := M * N * (ENNReal.ofReal (δ ^ (-s)) * c)
   have hKU' : K ⊆ U := (self_subset_thickening hδ K).trans hKU
-  have hφU : ∀ x ∉ U, φ x = 0 := fun x hx ↦ notMem_support.1 fun h ↦ hx (hKU' (hφK h))
-  have hφgU : AEStronglyMeasurable (fun x ↦ φ x • g x) (μ.restrict U) :=
-    (hφL.continuousOn.aestronglyMeasurable hU).smul hg
   have hφg : AEStronglyMeasurable (fun x ↦ φ x • g x) μ := by
-    have e : (fun x ↦ φ x • g x) = U.indicator fun x ↦ φ x • g x := by
-      refine (indicator_eq_self.2 fun x hx ↦ ?_).symm
-      by_contra h
-      exact hx (by simp [hφU x h])
+    have e : (fun x ↦ φ x • g x) = U.indicator fun x ↦ φ x • g x :=
+      (indicator_eq_self.2 fun x hx ↦ hKU' (hφK fun h ↦ hx (by simp [h]))).symm
     rw [e]
-    exact (aestronglyMeasurable_indicator_iff hU).2 hφgU
-  have hQm : AEStronglyMeasurable Q (μ.prod μ) := hφg.fracDiffQuot p s
-  have hQm' : AEStronglyMeasurable Q ((μ.restrict Uᶜ).prod μ) :=
-    hQm.mono_ac (Measure.restrict_le_self.absolutelyContinuous.prod
-      Measure.AbsolutelyContinuous.rfl)
-  -- on `U × U`: the multiplier bound on `U`
-  have hUU : ∫⁻ z in U ×ˢ U, ‖Q z‖ₑ ^ p.toReal ∂μ.prod μ ≤ A ^ p.toReal := by
-    rw [← Measure.prod_restrict,
-      ← eLpNorm_rpow_toReal_eq_lintegral hp₀ hp' (hφgU.fracDiffQuot p s)]
-    exact ENNReal.rpow_le_rpow (fracDiffENorm_smul_le_of_lipschitzOnWith hp hp' hs
-      hU.nullMeasurableSet hφL hφM hg) hq.le
+    exact (aestronglyMeasurable_indicator_iff hU).2
+      ((hφL.continuousOn.aestronglyMeasurable hU).smul hg)
+  have hQm := (hφg.fracDiffQuot p s).mono_ac
+    ((Measure.restrict_le_self (μ := μ) (s := Uᶜ)).absolutelyContinuous.prod
+      (Measure.AbsolutelyContinuous.rfl (μ := μ)))
   -- on `Uᶜ × E`: only pairs at distance `≥ δ` contribute
-  have hoff : ∫⁻ z, ‖Q z‖ₑ ^ p.toReal ∂(μ.restrict Uᶜ).prod μ ≤ B ^ p.toReal := by
-    rw [← eLpNorm_rpow_toReal_eq_lintegral hp₀ hp' hQm']
+  have hoff : ∫⁻ z, ‖fracDiffQuot p s (fun x ↦ φ x • g x) z‖ₑ ^ p.toReal
+      ∂(μ.restrict Uᶜ).prod μ ≤ B ^ p.toReal := by
+    rw [← eLpNorm_rpow_toReal_eq_lintegral hp₀ hp' hQm]
     refine ENNReal.rpow_le_rpow ?_ hq.le
-    have hk := measurable_fracLipKernel (E := E) p s δ⁻¹ 1
-    refine (eLpNorm_prod_le_of_le_mul hp₀ hp' Measure.restrict_le_self hQm'
-      (((aestronglyMeasurable_indicator_iff hU).2 hg).const_smul (M : ℝ)) hk.stronglyMeasurable
-      ?_).trans ?_
-    · filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem hU.compl)] with z hz
-      obtain ⟨x, y⟩ := z
-      simp only [mem_compl_iff] at hz
-      have hr : 0 ≤ ‖x - y‖ ^ (-(s + Module.finrank ℝ E * p⁻¹.toReal)) :=
-        Real.rpow_nonneg (norm_nonneg _) _
+    refine (eLpNorm_prod_le_of_le_mul hp₀ hp' Measure.restrict_le_self hQm
+      (((aestronglyMeasurable_indicator_iff hU).2 hg).const_smul (M : ℝ))
+      (measurable_fracLipKernel (E := E) p s δ⁻¹ 1).stronglyMeasurable ?_).trans ?_
+    · filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem hU.compl)]
+        with ⟨x, y⟩ hx
+      have hφx : φ x = 0 := notMem_support.1 fun h ↦ hx (hKU' (hφK h))
       by_cases hy : y ∈ K
       · have hxy : δ ≤ ‖x - y‖ := by
           by_contra h
-          exact hz (hKU (mem_thickening_iff.2 ⟨y, hy, by rw [dist_eq_norm]; linarith⟩))
-        have hmin : min (δ⁻¹ * ‖x - y‖) 1 = 1 :=
-          min_eq_right ((one_le_inv_mul₀ hδ).2 hxy)
-        simp only [Q, fracDiffQuot_apply, hφU x hz, zero_smul, zero_sub, norm_smul, norm_neg,
+          exact hx (hKU (mem_thickening_iff.2 ⟨y, hy, by rw [dist_eq_norm]; linarith⟩))
+        have hr : 0 ≤ ‖x - y‖ ^ (-(s + Module.finrank ℝ E * p⁻¹.toReal)) :=
+          Real.rpow_nonneg (norm_nonneg _) _
+        simp only [fracDiffQuot_apply, hφx, zero_smul, zero_sub, norm_smul, norm_neg,
           Real.norm_of_nonneg hr, Pi.smul_apply, indicator_of_mem (hKU' hy),
-          Real.norm_of_nonneg M.coe_nonneg, fracLipKernel, hmin, mul_one]
-        have := hφM y (hKU' hy)
-        calc ‖x - y‖ ^ (-(s + Module.finrank ℝ E * p⁻¹.toReal)) * (‖φ y‖ * ‖g y‖)
-            ≤ ‖x - y‖ ^ (-(s + Module.finrank ℝ E * p⁻¹.toReal)) * (M * ‖g y‖) := by gcongr
-          _ = _ := by ring
-      · simp only [Q, fracDiffQuot_apply, hφU x hz, notMem_support.1 fun h ↦ hy (hφK h),
+          Real.norm_of_nonneg M.coe_nonneg, fracLipKernel,
+          min_eq_right ((one_le_inv_mul₀ hδ).2 hxy), mul_one]
+        rw [mul_comm]
+        gcongr
+        exact hφM y (hKU' hy)
+      · simp only [fracDiffQuot_apply, hφx, notMem_support.1 fun h ↦ hy (hφK h),
           zero_smul, sub_zero, smul_zero, norm_zero]
         positivity
     · have hk' := eLpNorm_fracLipKernel_le (μ := μ) hp₀ hp' hs (inv_nonneg.2 hδ.le) zero_le_one
@@ -325,30 +346,16 @@ theorem fracDiffENorm_univ_smul_le_of_thickening_subset (hp : 1 ≤ p) (hp' : p 
       rw [eLpNorm_const_smul, eLpNorm_indicator_eq_eLpNorm_restrict hU.nullMeasurableSet,
         Real.eNorm_eq_ofReal M.coe_nonneg, ENNReal.ofReal_coe_nnreal]
       exact mul_le_mul_right hk' _
-  -- the symmetry `‖Q(y, x)‖ = ‖Q(x, y)‖`
-  have hswap : ∀ z : E × E, ‖Q z.swap‖ₑ ^ p.toReal = ‖Q z‖ₑ ^ p.toReal := fun z ↦ by
-    rw [← ofReal_norm, ← ofReal_norm, norm_fracDiffQuot_swap]
-  -- assembly: `[φ g]ᵖ ≤ Aᵖ + Bᵖ + Bᵖ ≤ (A + B + B)ᵖ`
-  have hsplit : ∫⁻ z, ‖Q z‖ₑ ^ p.toReal ∂μ.prod μ ≤ (A + B + B) ^ p.toReal := by
-    rw [← lintegral_add_compl _ (hU.prod hU), compl_prod_eq_union]
-    calc _ ≤ A ^ p.toReal + (B ^ p.toReal + B ^ p.toReal) :=
-          add_le_add hUU ((lintegral_union_le _ _ _).trans (add_le_add ?_ ?_))
-      _ ≤ (A + B + B) ^ p.toReal := by
-          rw [← add_assoc]
-          exact (add_le_add (ENNReal.add_rpow_le_rpow_add A B hq1) le_rfl).trans
-            (ENNReal.add_rpow_le_rpow_add _ _ hq1)
-    · rwa [← Measure.prod_restrict, Measure.restrict_univ]
-    · rw [← Measure.prod_restrict, Measure.restrict_univ, ← lintegral_prod_swap]
-      simp_rw [hswap]
-      exact hoff
-  have hfin : fracDiffENorm μ univ p s (fun x ↦ φ x • g x) ≤ A + B + B := by
-    rw [fracDiffENorm_univ]
-    refine (ENNReal.rpow_le_rpow_iff hq).1 ?_
-    rw [eLpNorm_rpow_toReal_eq_lintegral hp₀ hp' hQm]
-    exact hsplit
-  refine hfin.trans_eq ?_
-  simp only [A, B]
-  ring
+  -- assembly: `[φ g]ᵖ ≤ Aᵖ + 2 Bᵖ ≤ (A + B + B)ᵖ`
+  refine ((ENNReal.rpow_le_rpow_iff hq).1 ?_ : _ ≤ A + B + B).trans_eq (by simp only [A, B]; ring)
+  calc _ ≤ A ^ p.toReal + 2 * B ^ p.toReal :=
+        (fracDiffENorm_univ_rpow_le_add_two_mul hp₀ hp' hU hφg).trans (add_le_add
+          (ENNReal.rpow_le_rpow (fracDiffENorm_smul_le_of_lipschitzOnWith hp hp' hs
+            hU.nullMeasurableSet hφL hφM hg) hq.le) (mul_le_mul' le_rfl hoff))
+    _ ≤ (A + B + B) ^ p.toReal := by
+        rw [two_mul, ← add_assoc]
+        exact (add_le_add (ENNReal.add_rpow_le_rpow_add A B hq1) le_rfl).trans
+          (ENNReal.add_rpow_le_rpow_add _ _ hq1)
 
 end Multiplier
 
@@ -375,63 +382,28 @@ theorem fracDiffENorm_rpow_le_of_support_subset [μ.IsAddLeftInvariant] [SigmaFi
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
   set K' := toMeasurable μ K
   have hK' : MeasurableSet K' := measurableSet_toMeasurable μ K
-  set k : E → ℝ≥0∞ := fun h ↦ ‖fracLipKernel p s L (2 * M) h‖ₑ ^ p.toReal
-  have hk : Measurable k := ((measurable_fracLipKernel _ _ _ _).eNorm).pow_const _
-  set χ := K'.indicator (1 : E → ℝ≥0∞)
-  have hχ : Measurable χ := measurable_one.indicator hK'
-  have hpt : ∀ z : E × E, ‖fracDiffQuot p s g z‖ₑ ^ p.toReal ≤ (χ z.1 + χ z.2) * k (z.1 - z.2) := by
+  set k := fracLipKernel (E := E) p s L (2 * M)
+  have hk : Measurable fun h ↦ ‖k h‖ₑ ^ p.toReal :=
+    (measurable_fracLipKernel _ _ _ _).eNorm.pow_const _
+  have hm := hgL.continuous.aestronglyMeasurable (μ := μ)
+  have h0 : fracDiffENorm μ K'ᶜ p s g = 0 := by
+    rw [fracDiffENorm_congr_ae (g := 0), fracDiffENorm_zero]
+    filter_upwards [ae_restrict_mem hK'.compl] with x hx
+    exact notMem_support.1 fun h ↦ hx (subset_toMeasurable _ _ (hK h))
+  have hpt : ∀ z : E × E, ‖fracDiffQuot p s g z‖ₑ ^ p.toReal ≤ ‖k (z.2 - z.1)‖ₑ ^ p.toReal := by
     intro z
-    by_cases hz : z.1 ∈ K' ∨ z.2 ∈ K'
-    · have h1 : 1 ≤ χ z.1 + χ z.2 := by
-        rcases hz with hz | hz
-        · exact (indicator_of_mem hz (1 : E → ℝ≥0∞)).symm.le.trans le_self_add
-        · exact (indicator_of_mem hz (1 : E → ℝ≥0∞)).symm.le.trans le_add_self
-      refine le_trans ?_ (le_mul_of_one_le_left (by positivity) h1)
-      refine ENNReal.rpow_le_rpow (eNorm_le_iff_norm_le.2 ?_) hq.le
-      refine (norm_fracDiffQuot_le_fracLipKernel (hgL.norm_sub_le _ _) ?_).trans
-        (Real.le_norm_self _)
-      calc ‖g z.1 - g z.2‖ ≤ ‖g z.1‖ + ‖g z.2‖ := norm_sub_le _ _
-        _ ≤ M + M := add_le_add (hgM _) (hgM _)
-        _ = ((2 * M : ℝ≥0) : ℝ) := by push_cast; ring
-    · rw [not_or] at hz
-      have h₁ : g z.1 = 0 := notMem_support.1 fun h ↦ hz.1 (subset_toMeasurable _ _ (hK h))
-      have h₂ : g z.2 = 0 := notMem_support.1 fun h ↦ hz.2 (subset_toMeasurable _ _ (hK h))
-      simp [fracDiffQuot_apply, h₁, h₂, ENNReal.zero_rpow_of_pos hq]
-  have hI₁ : ∀ x, ∫⁻ y, k (x - y) ∂μ = ∫⁻ h, k h ∂μ := fun x ↦ by
-    rw [← lintegral_sub_right_eq_self k x]
-    congr 1
-    ext y
-    simp only [k]
-    rw [← neg_sub y x, fracLipKernel_neg]
-  have hm₁ : Measurable fun z : E × E ↦ χ z.1 * k (z.1 - z.2) :=
-    (hχ.comp measurable_fst).mul (hk.comp (measurable_fst.sub measurable_snd))
-  have hm₂ : Measurable fun z : E × E ↦ χ z.2 * k (z.1 - z.2) :=
-    (hχ.comp measurable_snd).mul (hk.comp (measurable_fst.sub measurable_snd))
-  have hA : ∫⁻ z, χ z.1 * k (z.1 - z.2) ∂μ.prod μ = μ K * ∫⁻ h, k h ∂μ := by
-    have h : ∀ x, ∫⁻ y, χ x * k (x - y) ∂μ = χ x * ∫⁻ h, k h ∂μ := fun x ↦ by
-      rw [lintegral_const_mul _ (show Measurable fun y ↦ k (x - y) from
-        hk.comp (measurable_const.sub measurable_id)), hI₁]
-    rw [lintegral_prod _ hm₁.aemeasurable]
-    refine (lintegral_congr h).trans ?_
-    rw [lintegral_mul_const _ hχ, lintegral_indicator_one hK', measure_toMeasurable]
-  have hB : ∫⁻ z, χ z.2 * k (z.1 - z.2) ∂μ.prod μ = μ K * ∫⁻ h, k h ∂μ := by
-    have h : ∀ y, ∫⁻ x, χ y * k (x - y) ∂μ = χ y * ∫⁻ h, k h ∂μ := fun y ↦ by
-      rw [lintegral_const_mul _ (show Measurable fun x ↦ k (x - y) from
-        hk.comp (measurable_id.sub_const _)), lintegral_sub_right_eq_self k]
-    rw [lintegral_prod_symm _ hm₂.aemeasurable]
-    refine (lintegral_congr h).trans ?_
-    rw [lintegral_mul_const _ hχ, lintegral_indicator_one hK', measure_toMeasurable]
-  calc fracDiffENorm μ univ p s g ^ p.toReal = ∫⁻ z, ‖fracDiffQuot p s g z‖ₑ ^ p.toReal ∂μ.prod μ :=
-        by rw [fracDiffENorm_univ, eLpNorm_rpow_toReal_eq_lintegral hp₀ hp
-          (hgL.continuous.aestronglyMeasurable.fracDiffQuot p s)]
-    _ ≤ ∫⁻ z, (χ z.1 + χ z.2) * k (z.1 - z.2) ∂μ.prod μ := lintegral_mono hpt
-    _ = 2 * μ K * eLpNorm (fracLipKernel p s L (2 * M)) p μ ^ p.toReal := by
-        simp_rw [add_mul]
-        have hkm : AEStronglyMeasurable (fracLipKernel (E := E) p s L (2 * M)) μ :=
-          (measurable_fracLipKernel _ _ _ _).aestronglyMeasurable
-        rw [lintegral_add_left hm₁, hA, hB,
-          eLpNorm_rpow_toReal_eq_lintegral hp₀ hp (by fun_prop)]
-        ring
+    refine ENNReal.rpow_le_rpow (eNorm_le_iff_norm_le.2 ?_) hq.le
+    rw [← neg_sub, show k (-(z.1 - z.2)) = _ from fracLipKernel_neg _ _ _]
+    exact (norm_fracDiffQuot_le_fracLipKernel (hgL.norm_sub_le _ _) ((norm_sub_le_of_le (hgM _)
+      (hgM _)).trans_eq (two_mul _).symm)).trans (Real.le_norm_self _)
+  refine (fracDiffENorm_univ_rpow_le_add_two_mul hp₀ hp hK'.compl hm).trans ?_
+  rw [h0, ENNReal.zero_rpow_of_pos hq, zero_add, compl_compl, mul_assoc, ← measure_toMeasurable K,
+    eLpNorm_rpow_toReal_eq_lintegral hp₀ hp (measurable_fracLipKernel _ _ _ _).aestronglyMeasurable]
+  refine mul_le_mul' le_rfl ((lintegral_mono hpt).trans_eq ?_)
+  rw [lintegral_prod (fun z : E × E ↦ ‖k (z.2 - z.1)‖ₑ ^ p.toReal)
+    (hk.comp (measurable_snd.sub measurable_fst)).aemeasurable]
+  simp_rw [lintegral_sub_right_eq_self (fun h ↦ ‖k h‖ₑ ^ p.toReal)]
+  rw [lintegral_const, Measure.restrict_apply_univ, mul_comm]
 
 /-- **Quantitative bound for a Lipschitz function supported in `K`**: if `g` is `L`-Lipschitz
 with `‖g‖ ≤ M` and `g = 0` outside `K`, then for `0 < p < ∞` and `s ≥ 0`,

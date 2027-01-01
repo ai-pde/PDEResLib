@@ -94,43 +94,23 @@ theorem exists_norm_iteratedFDeriv_fourierChar_inner_le (n : ℕ) : ∃ C : ℝ,
     ∀ k ≤ n, ∀ (ξ x : E) (v : Fin k → E),
       ‖iteratedFDeriv ℝ k (fun x : E ↦ (𝐞 ⟪x, ξ⟫ : ℂ)) x v‖
         ≤ C * ∏ i, (‖bracket ξ‖₊ • normSeminorm ℝ E) (v i) := by
-  let D := ∑ k ∈ Finset.range (n + 1), ‖iteratedFDeriv ℝ k (fun t : ℝ ↦ (𝐞 t : ℂ)) 0‖
-  have hD : 0 ≤ D := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
-  refine ⟨∑ k ∈ Finset.range (n + 1), k.factorial * D * (1 * k) ^ k, by positivity,
+  let D (k : ℕ) := ‖iteratedFDeriv ℝ k (fun t : ℝ ↦ (𝐞 t : ℂ)) 0‖
+  have hD (k : ℕ) : 0 ≤ D k := norm_nonneg _
+  refine ⟨∑ k ∈ Finset.range (n + 1), D k, Finset.sum_nonneg fun k _ ↦ hD k,
     fun k hk ξ x v ↦ ?_⟩
-  have hL (x : E) : innerSL ℝ ξ x = ⟪x, ξ⟫ := real_inner_comm _ _
-  have hlin (j : ℕ) (hj : 1 ≤ j) (v : Fin j → E) :
-      ‖iteratedFDeriv ℝ j (fun x : E ↦ ⟪x, ξ⟫) x v‖
-        ≤ 1 * ∏ i, (‖bracket ξ‖₊ • normSeminorm ℝ E) (v i) := by
-    match j, hj with
-    | 1, _ =>
-      simp only [← hL]
-      rw [iteratedFDeriv_one_apply, ContinuousLinearMap.fderiv]
-      simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.prod_singleton, one_mul]
-      refine (norm_inner_le_norm ξ (v 0)).trans ?_
-      change _ ≤ ‖bracket ξ‖ * ‖v 0‖
-      rw [Real.norm_of_nonneg (bracket_pos ξ).le]
-      gcongr
-      exact norm_le_bracket ξ
-    | j + 2, _ =>
-      have h2 : fderiv ℝ (fun x ↦ innerSL ℝ ξ x) = fun _ ↦ innerSL ℝ ξ :=
-        funext fun x ↦ (innerSL ℝ ξ).fderiv
-      simp only [← hL]
-      rw [iteratedFDeriv_succ_apply_right, h2, iteratedFDeriv_const_of_ne j.succ_ne_zero]
-      have h3 : 0 ≤ ∏ i, (‖bracket ξ‖₊ • normSeminorm ℝ E) (v i) :=
-        Finset.prod_nonneg fun i _ ↦ apply_nonneg _ _
-      simpa using h3
-  have h1 := norm_iteratedFDeriv_comp_apply_le (φ := fun t : ℝ ↦ (𝐞 t : ℂ))
-    (f := fun x : E ↦ ⟪x, ξ⟫) (x := x) (n := k) (D := D) (C := 1) isOpen_univ
-    contDiff_fourierChar.contDiffOn (contDiff_id.inner ℝ contDiff_const) (by simp) le_rfl
-    (fun j hj ↦ by
-      rw [norm_iteratedFDeriv_fourierChar]
-      exact Finset.single_le_sum (f := fun k ↦ ‖iteratedFDeriv ℝ k (fun t : ℝ ↦ (𝐞 t : ℂ)) 0‖)
-        (fun _ _ ↦ norm_nonneg _) (Finset.mem_range.2 (by omega)))
-    (fun j hj _ v ↦ hlin j hj v) v
-  refine h1.trans (mul_le_mul_of_nonneg_right ?_ (Finset.prod_nonneg fun i _ ↦ apply_nonneg _ _))
-  exact Finset.single_le_sum (f := fun k : ℕ ↦ (k.factorial : ℝ) * D * (1 * k) ^ k)
-    (fun _ _ ↦ by positivity) (Finset.mem_range.2 (by omega))
+  have h1 : (fun x : E ↦ (𝐞 ⟪x, ξ⟫ : ℂ)) = (fun t : ℝ ↦ (𝐞 t : ℂ)) ∘ innerSL ℝ ξ :=
+    funext fun x ↦ by simp [real_inner_comm x ξ]
+  have h2 (u : E) : ‖innerSL ℝ ξ u‖ ≤ (‖bracket ξ‖₊ • normSeminorm ℝ E) u :=
+    (norm_inner_le_norm ξ u).trans (mul_le_mul_of_nonneg_right
+      ((norm_le_bracket ξ).trans (le_abs_self _)) (norm_nonneg _))
+  have h3 : D k ≤ ∑ k ∈ Finset.range (n + 1), D k :=
+    Finset.single_le_sum (fun k _ ↦ hD k) (Finset.mem_range.2 (by omega))
+  rw [h1, (innerSL ℝ ξ).iteratedFDeriv_comp_right contDiff_fourierChar x (by exact_mod_cast le_top)]
+  refine (ContinuousMultilinearMap.le_opNorm (iteratedFDeriv ℝ k (fun t : ℝ ↦ (𝐞 t : ℂ)) _)
+    fun i ↦ innerSL ℝ ξ (v i)).trans ?_
+  rw [norm_iteratedFDeriv_fourierChar]
+  gcongr with i
+  exact h2 (v i)
 
 /-- Negative powers of the bracket below minus the dimension are integrable. -/
 theorem integrable_bracket_rpow [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {r : ℝ}
@@ -139,6 +119,45 @@ theorem integrable_bracket_rpow [FiniteDimensional ℝ E] [MeasurableSpace E] [B
   simpa only [bracket_rpow_eq, neg_neg] using h
 
 /-! ### The class of functions and the integral -/
+
+/-- **A phase costs only powers of `⟨ξ⟩`**: if the functions `⟨ξ i⟩^r N i` have symbol bounds
+uniform in `i`, for every `r`, then so do the functions `e^{2πi Lx·ξ i} N i(x)`, when the linear map
+`L` is bounded by the seminorms. -/
+theorem HasSymbolBounds.fourierChar_inner_smul {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {w : X → ℝ} {p : X → Seminorm ℝ X} {ξ : ι → E} {N : ι → X → G} (hw : ∀ x, 0 ≤ w x)
+    (L : X →L[ℝ] E) (hL : ∀ x v, ‖L v‖ ≤ p x v)
+    (hN : ∀ r : ℕ, HasSymbolBounds w p fun i x ↦ bracket (ξ i) ^ r • N i x) :
+    HasSymbolBounds w p fun i x ↦ (𝐞 ⟪L x, ξ i⟫ : ℂ) • N i x := by
+  have hs1 (i : ι) : ContDiff ℝ ∞ fun y : E ↦ (𝐞 ⟪y, ξ i⟫ : ℂ) :=
+    contDiff_fourierChar.comp (contDiff_id.inner ℝ contDiff_const)
+  have hs2 (i : ι) : ContDiff ℝ ∞ (N i) := by simpa using (hN 0).contDiff i
+  refine ⟨fun i ↦ ((hs1 i).comp L.contDiff).smul (hs2 i), fun n ↦ ?_⟩
+  obtain ⟨A, hA0, hA⟩ := exists_norm_iteratedFDeriv_fourierChar_inner_le (E := E) n
+  obtain ⟨C, hC1, hC⟩ := (hN n).exists_bound hw n
+  let B : ℂ →L[ℝ] G →L[ℝ] G := ContinuousLinearMap.lsmul ℝ ℂ
+  refine ⟨‖B‖ * (2 * n) ^ n * A * C, fun i x v ↦ ?_⟩
+  have hξ := bracket_pos (ξ i)
+  have hwx := hw x
+  have hp (u : X) : (‖bracket (ξ i)‖₊ • p x) u = bracket (ξ i) * p x u :=
+    congrArg (· * p x u) (Real.norm_of_nonneg hξ.le)
+  -- The second factor gains the powers of `⟨ξ⟩` that the first factor loses.
+  refine (norm_iteratedFDeriv_bilinear_apply_le B ((hs1 i).comp L.contDiff) (hs2 i) (x := x)
+    (p := ‖bracket (ξ i)‖₊ • p x) (n := n) (C := A) (D := (bracket (ξ i) ^ n)⁻¹ * (C * w x)) hA0
+    (by positivity) (fun k hk v ↦ ?_) (fun k hk v ↦ ?_) v).trans_eq ?_
+  · rw [L.iteratedFDeriv_comp_right (hs1 i) x (by exact_mod_cast le_top)]
+    refine (hA k hk (ξ i) _ _).trans ?_
+    gcongr with j
+    exact mul_le_mul_of_nonneg_left (hL x (v j)) (norm_nonneg _)
+  · have h := hC k hk i x v
+    rw [iteratedFDeriv_const_smul_apply' ((hs2 i).contDiffAt.of_le (by exact_mod_cast le_top)),
+      smul_apply, norm_smul, Real.norm_of_nonneg (by positivity)] at h
+    rw [mul_assoc, le_inv_mul_iff₀ (by positivity)]
+    refine h.trans ?_
+    gcongr with j
+    rw [hp]
+    exact le_mul_of_one_le_left (apply_nonneg _ _) (one_le_bracket (ξ i))
+  · simp only [hp, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+    field_simp
 
 /-- The functions `c i (x, ξ)` and all their derivatives decay faster than every power of `⟨ξ⟩` and
 are bounded by `C ⟨x⟩^M`, with `M` independent of the order and constants independent of `i`. -/
@@ -245,8 +264,7 @@ theorem exists_norm_iteratedFDeriv_phase_smul_le (hc : HasRapidDecaySnd M c) (n 
       _ ≤ bracket ξ * ‖v j‖ := le_mul_of_one_le_left (norm_nonneg _) this
   · have h1 : bracket ξ ^ (-(N : ℝ)) = bracket ξ ^ (-((N + n : ℕ) : ℝ)) * bracket ξ ^ n := by
       rw [← Real.rpow_natCast, ← Real.rpow_add (bracket_pos ξ)]
-      push_cast
-      ring_nf
+      simp
     simp only [hp, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     rw [h1]
     ring

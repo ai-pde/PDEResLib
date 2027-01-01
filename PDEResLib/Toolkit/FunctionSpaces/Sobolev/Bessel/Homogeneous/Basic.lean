@@ -337,8 +337,7 @@ theorem ofReal_one_add_sq_rpow_le_enorm_rpow (hs : s ≤ 0) (hs' : s' ≤ s) (ξ
   · rcases hs.lt_or_eq with hs | rfl
     · rw [eNorm_zero, ENNReal.zero_rpow_of_neg (by linarith)]
       exact le_top
-    · simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero,
-        Real.one_rpow, ENNReal.ofReal_one, mul_zero, ENNReal.rpow_zero, le_refl]
+    simp
   · have hpos : 0 < ‖ξ‖ := norm_pos_iff.2 hξ
     rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos hpos]
     refine ENNReal.ofReal_le_ofReal ?_

@@ -28,9 +28,10 @@ lies in `closedBall c R`, then every `f ∈ W^{1,p}(Ω; F)` satisfies, for `1 �
   (`PDEResLib.lintegral_comp_homothety`, in
   `Sobolev/Calculus/ChangeOfVariables/Linear.lean`).
 * No smooth approximation of `f` up to `∂Ω` is available (Meyers–Serrin is not used). Instead
-  `Ω` is exhausted by the sets `A_s = c + s (Ω - c)`, `s ↑ 1`, whose closures are compact subsets of
-  `Ω` by convexity; on `A_s` the mollifications of `f` converge in `W^{1,p}`, and the estimate on
-  `Ω` follows by monotone convergence (`PDEResLib.eLpNorm_restrict_iUnion_le`,
+  `Ω` is exhausted by the open sets `A_r = {x | closedBall x r ⊆ Ω}`, `r ↓ 0`
+  (`PDEResLib.shrinkOpens`), which are convex with compact closures in `Ω`; on `A_r` the
+  mollifications of `f` converge in `W^{1,p}`, and the estimate on `Ω` follows by monotone
+  convergence (`PDEResLib.eLpNorm_restrict_iUnion_le`,
   `Sobolev/Basic/Lp.lean`).
 -/
 
@@ -126,86 +127,29 @@ theorem MemWkp.eLpNorm_sub_comp_homothety_le (hf : MemWkp μ Ω p 1 f) (hp1 : 1 
     eLpNorm (fun x ↦ f x - f (c + a • (x - c))) p (μ.restrict Ω) ≤
       ENNReal.ofReal (R * (1 - a)) * ENNReal.ofReal (a ^ finrank ℝ E)⁻¹ ^ (1 / p.toReal) *
         eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
   have hΩb : Bornology.IsBounded (Ω : Set E) :=
     isBounded_closedBall.subset fun x hx ↦ by simpa [dist_eq_norm] using hR x hx
-  have hcint : c ∈ interior (Ω : Set E) := by rwa [Ω.isOpen.interior_eq]
-  -- the exhaustion `A k = c + s k (Ω - c)`, `s k = 1 - 1 / (k + 2) ↑ 1`
-  set s : ℕ → ℝ := fun k ↦ 1 - 1 / ((k : ℝ) + 2) with hs_def
-  have hs0 : ∀ k, 0 < s k := fun k ↦ by
-    have : 1 / ((k : ℝ) + 2) < 1 := by rw [div_lt_one (by positivity)]; linarith
-    simp only [s]; linarith
-  have hs1 : ∀ k, s k < 1 := fun k ↦ by
-    have : 0 < 1 / ((k : ℝ) + 2) := by positivity
-    simp only [s]
-    linarith
-  have hsmono : Monotone s := fun k l hkl ↦ by
-    simp only [s]
-    gcongr
-  set A : ℕ → Set E := fun k ↦ (fun x ↦ c + (s k)⁻¹ • (x - c)) ⁻¹' Ω with hA_def
-  have hAcont : ∀ k, Continuous fun x : E ↦ c + (s k)⁻¹ • (x - c) := fun k ↦
-    continuous_const.add (continuous_const.smul (continuous_id.sub continuous_const))
-  have hAo : ∀ k, IsOpen (A k) := fun k ↦ Ω.isOpen.preimage (hAcont k)
-  -- the point `x ∈ A k` is `c + s k (y - c)` with `y ∈ Ω`
-  have hxy : ∀ k x, x = c + s k • ((c + (s k)⁻¹ • (x - c)) - c) := fun k x ↦ by
-    rw [add_sub_cancel_left, smul_smul, mul_inv_cancel₀ (hs0 k).ne', one_smul,
-      add_sub_cancel]
-  have hseg : ∀ y ∈ (Ω : Set E), ∀ t ∈ Icc (0 : ℝ) 1, c + t • (y - c) ∈ (Ω : Set E) :=
-    fun y hy t ht ↦ hΩc.add_smul_sub_mem hc hy ht
-  have hAΩ : ∀ k, A k ⊆ Ω := fun k x hx ↦ by
-    rw [hxy k x]
-    exact hseg _ hx (s k) ⟨(hs0 k).le, (hs1 k).le⟩
-  have hstar : ∀ k, ∀ x ∈ A k, ∀ t ∈ Icc a 1, c + t • (x - c) ∈ A k := by
-    intro k x hx t ht
-    change c + (s k)⁻¹ • ((c + t • (x - c)) - c) ∈ (Ω : Set E)
-    rw [add_sub_cancel_left, smul_comm, ← add_sub_cancel_left c ((s k)⁻¹ • (x - c))]
-    exact hseg _ hx t ⟨ha0.le.trans ht.1, ht.2⟩
-  have hAmono : Monotone A := by
-    intro k l hkl x hx
-    change c + (s l)⁻¹ • (x - c) ∈ (Ω : Set E)
-    have h : c + (s l)⁻¹ • (x - c) =
-        c + (s k / s l) • ((c + (s k)⁻¹ • (x - c)) - c) := by
-      rw [add_sub_cancel_left, smul_smul, div_mul_eq_mul_div, mul_inv_cancel₀ (hs0 k).ne',
-        one_div]
-    rw [h]
-    exact hseg _ hx _ ⟨(div_pos (hs0 k) (hs0 l)).le, (div_le_one (hs0 l)).2 (hsmono hkl)⟩
-  have hAU : (⋃ k, A k) = Ω := by
-    refine Subset.antisymm (iUnion_subset hAΩ) fun x hx ↦ ?_
-    have hlim : Tendsto (fun k ↦ c + (s k)⁻¹ • (x - c)) atTop (𝓝 (c + (1 : ℝ)⁻¹ • (x - c))) := by
-      refine tendsto_const_nhds.add (Tendsto.smul_const (Tendsto.inv₀ ?_ one_ne_zero) _)
-      have h : Tendsto (fun k : ℕ ↦ 1 / ((k : ℝ) + 2)) atTop (𝓝 0) :=
-        tendsto_const_nhds.div_atTop
-          (tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop)
-      have h' : Tendsto (fun k : ℕ ↦ 1 - 1 / ((k : ℝ) + 2)) atTop (𝓝 (1 - 0)) :=
-        tendsto_const_nhds.sub h
-      rwa [sub_zero] at h'
-    rw [inv_one, one_smul, add_sub_cancel] at hlim
-    obtain ⟨k, hk⟩ := (hlim.eventually (Ω.isOpen.mem_nhds hx)).exists
-    exact mem_iUnion.2 ⟨k, hk⟩
-  -- each `A k` lies in the compact set `c + s k (closure Ω - c) ⊆ Ω`
-  have hK : ∀ k, IsCompact ((fun y ↦ c + s k • (y - c)) '' closure (Ω : Set E)) := fun k ↦
-    hΩb.isCompact_closure.image
-      (continuous_const.add (continuous_const.smul (continuous_id.sub continuous_const)))
-  have hKΩ : ∀ k, (fun y ↦ c + s k • (y - c)) '' closure (Ω : Set E) ⊆ Ω := by
-    rintro k _ ⟨y, hy, rfl⟩
-    have h := hΩc.add_smul_sub_mem_interior' hy hcint (t := 1 - s k)
-      ⟨by linarith [hs1 k], by linarith [hs0 k]⟩
-    rw [Ω.isOpen.interior_eq] at h
-    convert h using 1
-    module
-  have hAK : ∀ k, A k ⊆ (fun y ↦ c + s k • (y - c)) '' closure (Ω : Set E) := fun k x hx ↦
-    ⟨_, subset_closure hx, (hxy k x).symm⟩
-  have hpiece : ∀ k, eLpNorm (fun x ↦ f x - f (c + a • (x - c))) p (μ.restrict (A k)) ≤
-      ENNReal.ofReal (R * (1 - a)) * ENNReal.ofReal (a ^ finrank ℝ E)⁻¹ ^ (1 / p.toReal) *
-        eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := fun k ↦
-    hf.eLpNorm_sub_comp_homothety_le_of_subset hp1 hp (hAo k) (hK k) (hAK k) (hKΩ k) c ha0 ha1
-      (hstar k) fun x hx ↦ hR x (hAΩ k hx)
-  have hm : AEStronglyMeasurable (fun x ↦ f x - f (c + a • (x - c))) (μ.restrict Ω) :=
-    hf.aestronglyMeasurable.sub (AEStronglyMeasurable.comp_homothety Ω.isOpen.measurableSet
-      hf.aestronglyMeasurable c ha0.ne' fun x hx ↦ hΩc.add_smul_sub_mem hc hx ⟨ha0.le, ha1⟩)
-  have h := eLpNorm_restrict_iUnion_le hp0 hp (fun k ↦ (hAo k).measurableSet) hAmono
-    (fun k ↦ (hpiece k))
-  rwa [hAU] at h
+  obtain ⟨δ, hδ, hcδ⟩ := isCompact_singleton.exists_subset_shrinkOpens (singleton_subset_iff.2 hc)
+  -- the exhaustion by the points of distance more than `r k = δ / (k + 1)` to the complement
+  let r (k : ℕ) : ℝ := δ / ((k : ℝ) + 1)
+  have hr (k : ℕ) : 0 < r k := by positivity
+  have hrδ (k : ℕ) : r k ≤ δ := div_le_self hδ.le (by simp)
+  have hA (k : ℕ) : (shrinkOpens Ω (r k) : Set E) ⊆ Ω := shrinkOpens_le (hr k).le
+  have hK (k : ℕ) : closure (shrinkOpens Ω (r k) : Set E) ⊆ Ω := fun x hx ↦ by
+    obtain ⟨y, hy, hxy⟩ := Metric.mem_closure_iff.1 hx _ (hr k)
+    exact mem_shrinkOpens.1 hy (mem_closedBall.2 hxy.le)
+  have h := eLpNorm_restrict_iUnion_le (zero_lt_one.trans_le hp1).ne' hp
+    (fun k ↦ (shrinkOpens Ω (r k)).isOpen.measurableSet)
+    (fun k l hkl ↦ shrinkOpens_anti (show δ / _ ≤ δ / _ by gcongr)) fun k ↦
+      hf.eLpNorm_sub_comp_homothety_le_of_subset hp1 hp (shrinkOpens Ω (r k)).isOpen
+        (hΩb.subset (hA k)).isCompact_closure subset_closure (hK k) c ha0 ha1
+        (fun x hx t ht ↦ (convex_shrinkOpens hΩc _).add_smul_sub_mem
+          (shrinkOpens_anti (hrδ k) (hcδ rfl)) hx ⟨ha0.le.trans ht.1, ht.2⟩)
+        fun x hx ↦ hR x (hA k hx)
+  have hlim : Tendsto r atTop (𝓝 0) := by
+    simpa [r, div_eq_mul_inv] using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul δ
+  rwa [show (⋃ k, (shrinkOpens Ω (r k) : Set E)) = Ω from Subset.antisymm (iUnion_subset hA)
+    fun x hx ↦ mem_iUnion.2 (hlim.eventually (eventually_mem_shrinkOpens hx)).exists] at h
 
 end Sobolev
 

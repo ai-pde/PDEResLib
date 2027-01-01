@@ -92,22 +92,16 @@ theorem pseudodiffOpRight_eq_oscIntegral {c : E × E → F →L[ℂ] G} (hc : Is
     refine integral_congr_ae (.of_forall fun y ↦ ?_)
     simp only [oscPhase, smul_smul]
     rw [← Circle.coe_mul, ← AddChar.map_add_eq_mul, inner_add_left]
-    congr 4
-    ring
+    simp
   let g : 𝓢(E, F) := SchwartzMap.compSubConstCLM ℂ (-x) f
   have hg (y : E) : g y = f (x + y) := by
     change f (y - -x) = _
     rw [sub_neg_eq_add, add_comm]
   have hB (k : ℕ) : IsAmplitude |m| fun _ : Unit ↦
       fun q : E × E ↦ bracket q.1 ^ (k : ℝ) • c (x + q.1, q.2) (f (x + q.1)) := by
-    have h2 : HasSymbolBounds (fun _ : E × E ↦ (1 : ℝ)) (fun _ ↦ normSeminorm ℝ (E × E))
-        fun (_ : Unit) q ↦ bracket q.1 ^ (k : ℝ) • g q.1 :=
-      (g.isSchwartzFamily.hasSymbolBounds_bracket_smul (k : ℝ)).comp_clm (fun _ ↦ zero_le_one)
-        (fun _ ↦ ContinuousLinearMap.fst ℝ E E) (A := 1) (by simp) zero_le_one
-        fun _ q v ↦ by simpa using norm_fst_le v
-    have h3 := HasSymbolBounds.bilinear (ContinuousLinearMap.restrictScalarsL ℂ F G ℝ ℝ)
-      (hc.isAmplitude_add_fst x) h2 (fun q ↦ pairBracket_rpow_nonneg _ _) fun _ ↦ zero_le_one
-    simp only [mul_one, hg] at h3
+    have h3 := IsAmplitude.bilinear (ContinuousLinearMap.restrictScalarsL ℂ F G ℝ ℝ)
+      (hc.isAmplitude_add_fst x) (isAmplitude_bracket_smul_schwartz_fst g k)
+    simp only [add_zero, hg] at h3
     convert h3 using 3 with i q
     exact ((c (x + q.1, q.2)).restrictScalars ℝ).map_smul _ _ |>.symm
   have hint : Integrable fun η ↦ (𝐞 ⟪x, η⟫ : ℂ) • dualQuantizeCLM c f η := by

@@ -54,7 +54,6 @@ theorem integral_mul_laplacian_of_dirichlet (hΩ : MeasurableSet Ω) (hb : IsBou
   rw [integral_add hint1 hint2, hR] at hG
   have hnorm : ∫ x in Ω, ⟪gradient v x, gradient v x⟫ = ∫ x in Ω, ‖gradient v x‖ ^ 2 :=
     setIntegral_congr_fun hΩ fun x _ ↦ real_inner_self_eq_norm_sq _
-  rw [hnorm] at hG
   linarith
 
 /-- **The drift term integrates to zero**: `∫_Ω v ∂_e v = ½ ∫_{∂Ω} v² ⟪ν, e⟫ = 0` when `v = 0`
@@ -73,7 +72,6 @@ theorem integral_mul_fderiv_eq_zero_of_dirichlet (hΩ : MeasurableSet Ω) (hb : 
   -- rewrite ∫ (fderiv v · v) as ∫ (v · fderiv v) by commutativity
   have hcomm : ∫ x in Ω, fderiv ℝ v x e * v x = ∫ x in Ω, v x * fderiv ℝ v x e :=
     setIntegral_congr_fun hΩ fun x _ ↦ mul_comm _ _
-  rw [hbdry, hcomm] at hIBP
   linarith
 
 /-- **Energy identity** for `w_t = Δw − Σⱼ ∂ⱼ w` with Dirichlet data:

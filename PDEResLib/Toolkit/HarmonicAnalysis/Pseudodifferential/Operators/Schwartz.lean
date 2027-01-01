@@ -70,62 +70,44 @@ theorem IsSymbol.hasRapidDecaySnd {ρ δ m : ℝ} {a : E × E → F →L[ℂ] G}
     HasRapidDecaySnd 0 fun i z ↦ a z (g i z.2) := by
   intro N
   let B : (F →L[ℂ] G) →L[ℝ] F →L[ℝ] G := ContinuousLinearMap.restrictScalarsL ℂ F G ℝ ℝ
-  refine ⟨fun i ↦ (B.contDiff.comp ha.contDiff).clm_apply ((hg.contDiff i).comp contDiff_snd),
-    fun n ↦ ?_⟩
-  let l := ⌈|δ|⌉₊ + ⌈|ρ|⌉₊
-  let j : ℝ := -(N : ℝ) - m - l * n
-  obtain ⟨A, hA1, hA⟩ := (isSymbol_iff_family.1 ha).exists_bound
-    (fun z ↦ bracket_rpow_nonneg _ _) n
-  obtain ⟨D, hD1, hD⟩ := (hg.hasSymbolBounds j).exists_bound
-    (fun x ↦ bracket_rpow_nonneg _ _) n
-  refine ⟨‖B‖ * (2 * n) ^ n * A * D * 2 ^ n, fun i z v ↦ ?_⟩
+  let l : ℝ := |ρ| + |δ|
+  have hl : 0 ≤ l := add_nonneg (abs_nonneg ρ) (abs_nonneg δ)
+  have ha' : IsSymbol (-l) l m a := ha.of_type_le
+    (by linarith [neg_abs_le ρ, abs_nonneg δ]) (by linarith [le_abs_self δ, abs_nonneg ρ])
+  have hnorm (z v : E × E) : symbolSeminorm (-l) l z v
+      = bracket z.2 ^ l * (‖v.1‖ + ‖v.2‖) := by
+    rw [symbolSeminorm_apply, neg_neg, mul_add]
+  -- The products are symbols of every order.
+  have hprod (r : ℝ) : HasSymbolBounds (fun z : E × E ↦ bracket z.2 ^ m * bracket z.2 ^ r)
+      (symbolSeminorm (-l) l) fun i z ↦ a z (g i z.2) := by
+    refine ((isSymbol_iff_family.1 ha').reindex fun _ ↦ ()).bilinear B
+      ((hg.hasSymbolBounds r).comp_clm (fun ξ ↦ bracket_rpow_nonneg _ _)
+        (fun _ ↦ ContinuousLinearMap.snd ℝ E E) (A := 1) (fun _ z ↦ by simp) zero_le_one
+        fun _ z v ↦ ?_) (fun z ↦ bracket_rpow_nonneg _ _) fun z ↦ bracket_rpow_nonneg _ _
+    rw [hnorm, one_mul]
+    exact (le_add_of_nonneg_left (norm_nonneg v.1)).trans (le_mul_of_one_le_left (by positivity)
+      (Real.one_le_rpow (one_le_bracket _) hl))
+  refine ⟨(hprod 0).contDiff, fun n ↦ ?_⟩
+  obtain ⟨C, hC⟩ := (hprod (-(N : ℝ) - m - l * n)).bound n
+  refine ⟨|C| * 2 ^ n, fun i z v ↦ (hC i z v).trans ?_⟩
   have hz := bracket_pos z.2
-  let s := 2 * bracket z.2 ^ l
-  have hs : 0 ≤ s := by positivity
-  have hs1 : 1 ≤ s := by nlinarith [one_le_pow₀ (n := l) (one_le_bracket z.2)]
-  have hp (u : E × E) : (‖s‖₊ • normSeminorm ℝ (E × E)) u = s * ‖u‖ := by
-    change ‖s‖ * ‖u‖ = _
-    rw [Real.norm_of_nonneg hs]
-  have hsym (u : E × E) : symbolSeminorm ρ δ z u ≤ s * ‖u‖ := by
-    rw [symbolSeminorm_apply]
-    have h1 : bracket z.2 ^ δ ≤ bracket z.2 ^ l := by
-      rw [← Real.rpow_natCast]
-      refine bracket_rpow_mono ((le_abs_self δ).trans ((Nat.le_ceil _).trans ?_))
-      simp [l]
-    have h2 : bracket z.2 ^ (-ρ) ≤ bracket z.2 ^ l := by
-      rw [← Real.rpow_natCast]
-      refine bracket_rpow_mono ((neg_le_abs ρ).trans ((Nat.le_ceil _).trans ?_))
-      simp [l]
-    calc _ ≤ bracket z.2 ^ l * ‖u‖ + bracket z.2 ^ l * ‖u‖ := by
-          gcongr
-          · exact norm_fst_le u
-          · exact norm_snd_le u
-      _ = s * ‖u‖ := by ring
-  refine (norm_iteratedFDeriv_bilinear_apply_le B (f := a) (g := fun z ↦ g i z.2) (x := z)
-    (p := ‖s‖₊ • normSeminorm ℝ (E × E)) (C := A * bracket z.2 ^ m) (D := D * bracket z.2 ^ j)
-    ha.contDiff ((hg.contDiff i).comp contDiff_snd) (by positivity) (by positivity)
-    (fun k hk v ↦ ?_) (fun k hk v ↦ ?_) v).trans_eq ?_
-  · refine (hA k hk () z v).trans ?_
-    gcongr with q
-    rw [hp]
-    exact hsym _
-  · have h := (ContinuousLinearMap.snd ℝ E E).iteratedFDeriv_comp_right (f := g i) (i := k)
-      (hg.contDiff i) z (by exact_mod_cast le_top)
-    have h' : g i ∘ ContinuousLinearMap.snd ℝ E E = fun z ↦ g i z.2 := rfl
-    rw [← h', h, ContinuousMultilinearMap.compContinuousLinearMap_apply]
-    refine (hD k hk i z.2 _).trans ?_
-    gcongr with q
-    rw [hp]
-    exact (norm_snd_le (v q)).trans (le_mul_of_one_le_left (norm_nonneg _) hs1)
-  · have h1 : bracket z.2 ^ (-(N : ℝ)) = bracket z.2 ^ m * bracket z.2 ^ j
-        * (bracket z.2 ^ l) ^ n := by
-      rw [← pow_mul, ← Real.rpow_natCast, ← Real.rpow_add hz, ← Real.rpow_add hz]
-      push_cast [j]
-      ring_nf
-    simp only [hp, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-      Real.rpow_zero, one_mul, coe_normSeminorm]
-    rw [h1]
-    ring
+  have h1 : ∏ i, symbolSeminorm (-l) l z (v i) ≤ ∏ i, bracket z.2 ^ l * (2 * ‖v i‖) := by
+    refine Finset.prod_le_prod₀ (fun i _ ↦ apply_nonneg _ _) fun i _ ↦ ?_
+    rw [hnorm]
+    gcongr
+    linarith [norm_fst_le (v i), norm_snd_le (v i)]
+  have h2 : bracket z.2 ^ m * bracket z.2 ^ (-(N : ℝ) - m - l * n) * (bracket z.2 ^ l) ^ n
+      = bracket z.2 ^ (-(N : ℝ)) := by
+    rw [← Real.rpow_mul_natCast hz.le, ← Real.rpow_add hz, ← Real.rpow_add hz]
+    ring_nf
+  calc _ ≤ |C| * (bracket z.2 ^ m * bracket z.2 ^ (-(N : ℝ) - m - l * n))
+        * ∏ i, bracket z.2 ^ l * (2 * ‖v i‖) := by
+        gcongr
+        exact le_abs_self C
+    _ = _ := by
+        simp only [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+          Real.rpow_zero, one_mul, coe_normSeminorm, ← h2]
+        ring
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 

@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Interpolation.NearPart
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkpDeriv
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Interpolation.Translation
 
 /-!
 # `W^{1,p}(Ω) ⊆ W^{s,p}(Ω)` on convex sets
@@ -14,12 +14,6 @@ and without boundedness or extension operators.
 
 ## Main results
 
-* **Translation form on sets** `PDEResLib.fracDiffENorm_rpow_eq_lintegral_translation_restrict`:
-  `[g]_{W^{s,p}(Ω)}ᵖ = ∫ (∫_{Ω ∩ (Ω - h)} ‖g(x + h) - g(x)‖ᵖ dx) / ‖h‖^{n+sp} dh`.
-* **Interpolation through translations on sets**
-  `PDEResLib.fracDiffENorm_le_of_translation_restrict`: if
-  `‖g(· + h) - g‖_{Lᵖ(Ω ∩ (Ω - h))} ≤ A ‖h‖` for all `h`, then for `0 < s < 1`
-  `[g]_{W^{s,p}(Ω)} ≤ (n / (p s (1-s)) · μ(B(0,1)))^{1/p} (2 ‖g‖_{Lᵖ(Ω)})^{1-s} A^s`.
 * **Convex sets** `PDEResLib.MemWkp.fracDiffENorm_le_of_convex`: for `f ∈ W^{1,p}(Ω; F)` on a
   convex open `Ω` and `0 < s < 1`,
   `[f]_{W^{s,p}(Ω)} ≤ (n / (p s (1-s)) · μ(B(0,1)))^{1/p} (2 ‖f‖_{Lᵖ(Ω)})^{1-s} ‖Df‖_{Lᵖ(Ω)}^s`;
@@ -33,9 +27,10 @@ and without boundedness or extension operators.
 
 ## Implementation notes
 
-The whole-space statements of `Sobolev/Fractional/Interpolation/Translation.lean` are the
-case `Ω = univ` of the set versions here. Convexity is only used through `[x, x + h] ⊆ Ω` for
-`x, x + h ∈ Ω`; unbounded convex sets (half-spaces, slabs) are allowed in the explicit bound.
+The translation form on a set and the interpolation through translations on a set are in
+`Sobolev/Fractional/Seminorm.lean` and `Sobolev/Fractional/Interpolation/Translation.lean`.
+Convexity is only used through `[x, x + h] ⊆ Ω` for `x, x + h ∈ Ω`; unbounded convex sets
+(half-spaces, slabs) are allowed in the explicit bound.
 -/
 
 open MeasureTheory Set Metric Filter Topology TopologicalSpace
@@ -50,183 +45,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {p : ℝ≥0∞} {s : ℝ}
 
 local notation "n" => (Module.finrank ℝ E : ℝ)
-
-/-! ### The translation form on a measurable set -/
-
-omit [μ.IsAddHaarMeasure] in
-/-- **The translation form on a measurable set** `Ω`, `0 < p < ∞`, `g` a.e. strongly measurable
-on `Ω`: `[g]_{W^{s,p}(Ω)}ᵖ = ∫ (∫_{Ω ∩ (Ω - h)} ‖g(x + h) - g(x)‖ᵖ dμ(x)) / ‖h‖^{n+sp} dμ(h)`. -/
-theorem fracDiffENorm_rpow_eq_lintegral_translation_restrict [SigmaFinite μ] [μ.IsAddLeftInvariant]
-    {Ω : Set E} (hΩ : MeasurableSet Ω)
-    (hp0 : p ≠ 0) (hp : p ≠ ⊤) {g : E → G} (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
-    fracDiffENorm μ Ω p s g ^ p.toReal = ∫⁻ h,
-      (∫⁻ x in Ω ∩ (· + h) ⁻¹' Ω, ‖g (x + h) - g x‖ₑ ^ p.toReal ∂μ) /
-        ‖h‖ₑ ^ (n + s * p.toReal) ∂μ := by
-  set q := p.toReal
-  set e := n + s * q
-  have hm := hg.stronglyMeasurable_mk
-  set g₀ := hg.mk g
-  have hcongr : ∀ h : E, ∫⁻ x in Ω ∩ (· + h) ⁻¹' Ω, ‖g (x + h) - g x‖ₑ ^ q ∂μ =
-      ∫⁻ x in Ω ∩ (· + h) ⁻¹' Ω, ‖g₀ (x + h) - g₀ x‖ₑ ^ q ∂μ := fun h ↦
-    setLIntegral_enorm_sub_comp_add_congr hg.ae_eq_mk inter_subset_left (fun x hx ↦ hx.2) q
-  simp only [hcongr]
-  rw [fracDiffENorm_congr_ae hg.ae_eq_mk, fracDiffENorm_rpow_eq_lintegral hp0 hp
-    hm.aestronglyMeasurable]
-  set S : Set (E × E) := {z | z.1 ∈ Ω ∧ z.1 + z.2 ∈ Ω}
-  have hSm : MeasurableSet S :=
-    (measurable_fst hΩ).inter ((measurable_fst.add measurable_snd) hΩ)
-  set Φ : E × E → ℝ≥0∞ :=
-    S.indicator fun z ↦ ‖g₀ (z.1 + z.2) - g₀ z.1‖ₑ ^ q / ‖z.2‖ₑ ^ e with hΦ_def
-  have hΦm : Measurable Φ :=
-    ((((hm.comp_measurable (measurable_fst.add measurable_snd)).sub
-      (hm.comp_measurable measurable_fst)).eNorm.pow_const _).div
-      (measurable_snd.eNorm.pow_const _)).indicator hSm
-  calc ∫⁻ x in Ω, ∫⁻ y in Ω, ‖g₀ x - g₀ y‖ₑ ^ q / ‖x - y‖ₑ ^ e ∂μ ∂μ
-      = ∫⁻ x, ∫⁻ h, Φ (x, h) ∂μ ∂μ := by
-        rw [← lintegral_indicator hΩ]
-        refine lintegral_congr fun x ↦ ?_
-        by_cases hx : x ∈ Ω
-        · rw [indicator_of_mem hx, ← lintegral_indicator hΩ, ← lintegral_add_left_eq_self _ x]
-          refine lintegral_congr fun h ↦ ?_
-          rw [hΦ_def]
-          by_cases hxh : x + h ∈ Ω
-          · rw [indicator_of_mem hxh, indicator_of_mem (show (x, h) ∈ S from ⟨hx, hxh⟩),
-              eNorm_sub_rev (g₀ x), show x - (x + h) = -h by abel, eNorm_neg]
-          · rw [indicator_of_notMem hxh,
-              indicator_of_notMem (show (x, h) ∉ S from fun hS ↦ hxh hS.2)]
-        · rw [indicator_of_notMem hx]
-          refine ((lintegral_congr fun h ↦ ?_).trans lintegral_zero).symm
-          rw [hΦ_def]
-          exact indicator_of_notMem (show (x, h) ∉ S from fun hS ↦ hx hS.1) _
-    _ = ∫⁻ h, ∫⁻ x, Φ (x, h) ∂μ ∂μ := lintegral_lintegral_swap hΦm.aemeasurable
-    _ = _ := by
-        refine lintegral_congr fun h ↦ ?_
-        have hP : MeasurableSet (Ω ∩ (· + h) ⁻¹' Ω) :=
-          hΩ.inter (hΩ.preimage (measurable_add_const h))
-        have e₁ : (fun x ↦ Φ (x, h)) = (Ω ∩ (· + h) ⁻¹' Ω).indicator
-            fun x ↦ ‖g₀ (x + h) - g₀ x‖ₑ ^ q * (‖h‖ₑ ^ e)⁻¹ := by
-          ext x
-          rw [hΦ_def]
-          by_cases hx : x ∈ Ω ∩ (· + h) ⁻¹' Ω
-          · rw [indicator_of_mem hx, indicator_of_mem (show (x, h) ∈ S from hx), div_eq_mul_inv]
-          · rw [indicator_of_notMem hx, indicator_of_notMem (show (x, h) ∉ S from hx)]
-        rw [e₁, lintegral_indicator hP, lintegral_mul_const _
-          (show Measurable fun x ↦ ‖g₀ (x + h) - g₀ x‖ₑ ^ q from
-            ((hm.comp_measurable (measurable_add_const h)).sub hm).eNorm.pow_const _),
-          div_eq_mul_inv]
-
-omit [μ.IsAddHaarMeasure] in
-/-- **Seminorm from translation differences on a set**: if
-`‖g(· + h) - g‖_{Lᵖ(Ω ∩ (Ω - h))} ≤ φ(h)` for every `h`, then
-`[g]_{W^{s,p}(Ω)}ᵖ ≤ ∫ φ(h)ᵖ / ‖h‖^{n+sp} dμ(h)` (`Ω` measurable, `0 < p < ∞`). -/
-theorem fracDiffENorm_rpow_le_of_translation_restrict [SigmaFinite μ] [μ.IsAddLeftInvariant]
-    {Ω : Set E} (hΩ : MeasurableSet Ω)
-    (hp0 : p ≠ 0) (hp : p ≠ ⊤) {g : E → G} (hg : AEStronglyMeasurable g (μ.restrict Ω))
-    {φ : E → ℝ≥0∞}
-    (hφ : ∀ h, eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) ≤ φ h) :
-    fracDiffENorm μ Ω p s g ^ p.toReal ≤ ∫⁻ h, φ h ^ p.toReal / ‖h‖ₑ ^ (n + s * p.toReal) ∂μ := by
-  rw [fracDiffENorm_rpow_eq_lintegral_translation_restrict hΩ hp0 hp hg]
-  refine lintegral_mono fun h ↦ ?_
-  have hm : AEStronglyMeasurable (fun x ↦ g (x + h) - g x)
-      (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) :=
-    (AEStronglyMeasurable.comp_add_right_restrict hΩ hg
-      fun x (hx : x ∈ Ω ∩ (· + h) ⁻¹' Ω) ↦ hx.2).sub
-      (hg.mono_measure (Measure.restrict_mono inter_subset_left le_rfl))
-  rw [← eLpNorm_rpow_toReal_eq_lintegral hp0 hp hm]
-  gcongr
-  exact hφ h
-
-omit [NormedSpace ℝ G] in
-/-- `‖g(· + h) - g‖_{Lᵖ(Ω ∩ (Ω - h))} ≤ 2 ‖g‖_{Lᵖ(Ω)}` (`1 ≤ p`). -/
-theorem eLpNorm_sub_comp_add_restrict_le (hp1 : 1 ≤ p) {Ω : Set E} {g : E → G}
-    (hg : AEStronglyMeasurable g (μ.restrict Ω)) (h : E) :
-    eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) ≤
-      2 * eLpNorm g p (μ.restrict Ω) := by
-  have hS : ∀ x ∈ Ω ∩ (· + h) ⁻¹' Ω, x + h ∈ Ω := fun x hx ↦ hx.2
-  have h₁ : AEStronglyMeasurable (fun x ↦ g (x + h)) (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) :=
-    ⟨fun x ↦ hg.mk g (x + h), hg.stronglyMeasurable_mk.comp_measurable (measurable_add_const h),
-      ae_eq_comp_add_right_restrict hg.ae_eq_mk hS⟩
-  have h₂ : AEStronglyMeasurable g (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) :=
-    hg.mono_measure (Measure.restrict_mono inter_subset_left le_rfl)
-  calc eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω))
-      ≤ eLpNorm (fun x ↦ g (x + h)) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) +
-          eLpNorm g p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) := eLpNorm_sub_le hp1
-    _ ≤ eLpNorm g p (μ.restrict Ω) + eLpNorm g p (μ.restrict Ω) :=
-        add_le_add (eLpNorm_comp_add_right_restrict_le g hS p)
-          (eLpNorm_mono_measure _ (Measure.restrict_mono inter_subset_left le_rfl))
-    _ = _ := (two_mul _).symm
-
-/-- **Interpolation through translations on a set**: let `Ω` be measurable, `1 ≤ p < ∞`,
-`0 < s < 1`, `g` a.e. strongly measurable on `Ω`, and
-`‖g(· + h) - g‖_{Lᵖ(Ω ∩ (Ω - h))} ≤ A ‖h‖` for every `h`. Then
-`[g]_{W^{s,p}(Ω)} ≤ (n / (p s (1-s)) · μ(B(0,1)))^{1/p} (2 ‖g‖_{Lᵖ(Ω)})^{1-s} A^s`. For
-`Ω = univ` this is `PDEResLib.fracDiffENorm_le_of_translation`. -/
-theorem fracDiffENorm_le_of_translation_restrict {Ω : Set E} (hΩ : MeasurableSet Ω)
-    (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 0 < s) (hs1 : s < 1) {g : E → G}
-    (hg : AEStronglyMeasurable g (μ.restrict Ω)) {A : ℝ≥0∞}
-    (hA : ∀ h, eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) ≤
-      A * ‖h‖ₑ) :
-    fracDiffENorm μ Ω p s g ≤
-      (ENNReal.ofReal (n / (p.toReal * s * (1 - s))) * μ (ball 0 1)) ^ p.toReal⁻¹ *
-        (2 * eLpNorm g p (μ.restrict Ω)) ^ (1 - s) * A ^ s := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
-  have hq0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  have h1s : 0 < 1 - s := sub_pos.2 hs1
-  rcases subsingleton_or_nontrivial E with hE | hE
-  · rw [fracDiffENorm_of_subsingleton]
-    exact zero_le
-  set N := eLpNorm g p (μ.restrict Ω)
-  set C := (ENNReal.ofReal (n / (p.toReal * s * (1 - s))) * μ (ball 0 1)) ^ p.toReal⁻¹
-  have hC0 : C ≠ 0 := by
-    have hn : (0 : ℝ) < n := Nat.cast_pos.2 Module.finrank_pos
-    refine (ENNReal.rpow_pos (ENNReal.mul_pos (ENNReal.ofReal_pos.2 (by positivity)).ne'
-      (measure_ball_pos μ 0 one_pos).ne') (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-      measure_ball_lt_top.ne)).ne'
-  -- the estimate for a kernel bound `min (a ‖h‖, b)`
-  have hkey : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → (∀ h, eLpNorm (fun x ↦ g (x + h) - g x) p
-      (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) ≤ ENNReal.ofReal (min (a * ‖h‖) b)) →
-      fracDiffENorm μ Ω p s g ≤ ENNReal.ofReal (a ^ s * b ^ (1 - s)) * C := fun a b ha hb hab ↦ by
-    have h₁ := (fracDiffENorm_rpow_le_of_translation_restrict (s := s) hΩ hp0 hp hg
-      hab).trans_eq
-      (show _ = eLpNorm (fracLipKernel p s a b) p μ ^ p.toReal by
-        rw [eLpNorm_rpow_toReal_eq_lintegral hp0 hp
-          (measurable_fracLipKernel _ _ _ _).aestronglyMeasurable]
-        simp only [enorm_fracLipKernel_rpow hp0 hp ha hb])
-    rw [ENNReal.rpow_le_rpow_iff hq0, eLpNorm_fracLipKernel μ hp0 hp hs0 hs1 ha hb] at h₁
-    exact h₁
-  -- degenerate cases
-  have hdeg : (∀ h, eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) = 0) →
-      fracDiffENorm μ Ω p s g = 0 := fun h0 ↦ by
-    refine le_antisymm ((hkey 0 0 le_rfl le_rfl fun h ↦ by simp [h0 h]).trans_eq ?_) zero_le
-    simp [Real.zero_rpow hs0.ne']
-  rcases eq_or_ne A ⊤ with rfl | hAt
-  · rcases eq_or_ne N 0 with hN0 | hN0
-    · rw [hdeg fun h ↦ le_antisymm ((eLpNorm_sub_comp_add_restrict_le hp1 hg h).trans
-        (by rw [show eLpNorm g p (μ.restrict Ω) = 0 from hN0, mul_zero])) zero_le]
-      exact zero_le
-    rw [ENNReal.top_rpow_of_pos hs0, ENNReal.mul_top (mul_ne_zero hC0
-      (ENNReal.rpow_pos_of_nonneg (pos_iff_ne_zero.2 (mul_ne_zero two_ne_zero hN0))
-        h1s.le).ne')]
-    exact le_top
-  rcases eq_or_ne N ⊤ with hNt | hNt
-  · rcases eq_or_ne A 0 with rfl | hA0
-    · rw [hdeg fun h ↦ le_antisymm ((hA h).trans (by rw [zero_mul])) zero_le]
-      exact zero_le
-    rw [hNt, ENNReal.mul_top two_ne_zero, ENNReal.top_rpow_of_pos h1s, ENNReal.mul_top hC0,
-      ENNReal.top_mul (ENNReal.rpow_pos_of_nonneg (pos_iff_ne_zero.2 hA0) hs0.le).ne']
-    exact le_top
-  -- main case: `A, ‖g‖_{Lᵖ(Ω)} < ∞`
-  have h2Nt : 2 * N ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofNat_ne_top hNt
-  refine (hkey A.toReal (2 * N).toReal ENNReal.toReal_nonneg ENNReal.toReal_nonneg
-    fun h ↦ ?_).trans_eq ?_
-  · rw [ENNReal.ofReal_min, ENNReal.ofReal_mul ENNReal.toReal_nonneg, ofReal_norm,
-      ENNReal.ofReal_toReal hAt, ENNReal.ofReal_toReal h2Nt]
-    exact le_min (hA h) (eLpNorm_sub_comp_add_restrict_le hp1 hg h)
-  · rw [ENNReal.ofReal_mul (by positivity),
-      ← ENNReal.ofReal_rpow_of_nonneg ENNReal.toReal_nonneg hs0.le,
-      ← ENNReal.ofReal_rpow_of_nonneg ENNReal.toReal_nonneg h1s.le, ENNReal.ofReal_toReal hAt,
-      ENNReal.ofReal_toReal h2Nt]
-    ring
 
 /-! ### Convex sets -/
 

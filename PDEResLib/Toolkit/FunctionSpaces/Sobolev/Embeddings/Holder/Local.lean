@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Holder.Basic
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.Gluing
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Zero
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkpDeriv
 
@@ -51,6 +52,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {Ω : Opens E} {p : ℝ≥0∞} {f : E → F}
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Localization of `W^{1,p}(Ω; F)`**: near a compact set `K ⊆ Ω`, `f ∈ W^{1,p}(Ω; F)` agrees
 with a function `f'` of `W^{1,p}(E; F)` (the extension by zero of `χ f` for a cutoff `χ`), and the
 weak differentials agree a.e. there. -/
@@ -162,6 +164,14 @@ theorem ae_restrict_of_forall_exists_ball {P : E → Prop}
   exact ae_restrict_of_ae_restrict_of_subset hcover
     ((ae_restrict_biUnion_iff _ htc _).2 fun z hz ↦ hP z (htΩ hz))
 
+/-- **A finite exponent above the dimension**: for `p ≥ 1` with `m < p ≤ ∞` there is a finite
+`q ≥ 1` with `m < q ≤ p`. -/
+theorem _root_.ENNReal.exists_natCast_lt_ne_top_le {m : ℕ} {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hmp : m < p) :
+    ∃ q : ℝ≥0∞, 1 ≤ q ∧ q ≠ ⊤ ∧ m < q ∧ q ≤ p := by
+  by_cases hpt : p = ⊤
+  · exact ⟨m + 1, le_add_self, by simp, ENNReal.lt_add_right (by simp) one_ne_zero, by simp [hpt]⟩
+  · exact ⟨p, hp1, hpt, hmp, le_rfl⟩
+
 /-- Near every point of `Ω`, `f ∈ W^{1,p}(Ω; F)` (`n < p ≤ ∞`, `1 ≤ p`) agrees a.e. with a
 continuous function. -/
 private theorem MemWkp.exists_ball_continuous_ae_eq (hf : MemWkp μ Ω p 1 f) (hp1 : 1 ≤ p)
@@ -170,13 +180,7 @@ private theorem MemWkp.exists_ball_continuous_ae_eq (hf : MemWkp μ Ω p 1 f) (h
   obtain ⟨r, hr, hrΩ⟩ := nhds_basis_closedBall.mem_iff.mp (Ω.isOpen.mem_nhds hz)
   set B : Opens E := ⟨ball z r, isOpen_ball⟩
   have hBΩ : B ≤ Ω := ball_subset_closedBall.trans hrΩ
-  -- a finite exponent `n < q ≤ p`
-  obtain ⟨q, hq1, hqt, hnq, hqp⟩ : ∃ q : ℝ≥0∞, 1 ≤ q ∧ q ≠ ⊤ ∧
-      (finrank ℝ E : ℝ≥0∞) < q ∧ q ≤ p := by
-    by_cases hpt : p = ⊤
-    · refine ⟨finrank ℝ E + 1, le_add_self, by simp, ?_, by simp [hpt]⟩
-      exact ENNReal.lt_add_right (by simp) one_ne_zero
-    · exact ⟨p, hp1, hpt, hnp, le_rfl⟩
+  obtain ⟨q, hq1, hqt, hnq, hqp⟩ := ENNReal.exists_natCast_lt_ne_top_le hp1 hnp
   have hfB : MemWkp μ B q 1 f := (hf.mono_set hBΩ).mono_exponent hqp measure_ball_lt_top.ne
   obtain ⟨U, hKU, hUB, f', hf', heq, -⟩ :=
     hfB.exists_memWkp_top_eqOn (K := closedBall z (r / 2)) (isCompact_closedBall _ _)
@@ -192,32 +196,12 @@ open `Ω`, agrees a.e. on `Ω` with a function continuous on `Ω`. -/
 theorem MemWkp.exists_continuousOn_ae_eq (hf : MemWkp μ Ω p 1 f) (hp1 : 1 ≤ p)
     (hnp : (finrank ℝ E : ℝ≥0∞) < p) :
     ∃ g : E → F, ContinuousOn g Ω ∧ g =ᵐ[μ.restrict Ω] f := by
-  have key : ∀ z : E, ∃ ρ : ℝ, ∃ h : E → F, z ∈ Ω → 0 < ρ ∧ ball z ρ ⊆ Ω ∧ Continuous h ∧
-      h =ᵐ[μ.restrict (ball z ρ)] f := fun z ↦ by
-    by_cases hz : z ∈ Ω
-    · obtain ⟨ρ, hρ, hρΩ, h, hh, hhf⟩ := hf.exists_ball_continuous_ae_eq hp1 hnp hz
-      exact ⟨ρ, h, fun _ ↦ ⟨hρ, hρΩ, hh, hhf⟩⟩
-    · exact ⟨0, 0, fun h ↦ absurd h hz⟩
-  choose ρ h hρh using key
-  set g : E → F := fun x ↦ h x x
-  -- `g` agrees with `h z` on `B(z, ρ z)`
-  have hgh : ∀ z ∈ Ω, EqOn g (h z) (ball z (ρ z)) := by
-    intro z hz x hx
-    obtain ⟨-, hzΩ, hzc, hzf⟩ := hρh z hz
-    obtain ⟨hx0, -, hxc, hxf⟩ := hρh x (hzΩ hx)
-    have hW : IsOpen (ball z (ρ z) ∩ ball x (ρ x)) := isOpen_ball.inter isOpen_ball
-    refine (Measure.eqOn_open_of_ae_eq (μ := μ) ?_ hW hxc.continuousOn hzc.continuousOn)
-      ⟨hx, mem_ball_self hx0⟩
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset inter_subset_left hzf,
-      ae_restrict_of_ae_restrict_of_subset inter_subset_right hxf] with y hy1 hy2
-    rw [hy1, hy2]
-  refine ⟨g, fun z hz ↦ ?_, ?_⟩
-  · obtain ⟨hz0, -, hzc, -⟩ := hρh z hz
-    refine (hzc.continuousAt.congr ?_).continuousWithinAt
-    filter_upwards [isOpen_ball.mem_nhds (mem_ball_self hz0)] with x hx
-    exact (hgh z hz hx).symm
-  · refine ae_restrict_of_forall_exists_ball fun z hz ↦ ⟨ρ z, (hρh z hz).1, ?_⟩
-    filter_upwards [(hρh z hz).2.2.2, ae_restrict_mem measurableSet_ball] with x hx hxB
-    rw [hgh z hz hxB, hx]
+  obtain ⟨g, hfg, hg⟩ := exists_ae_eq_forall_eqOn (μ := μ) Ω.isOpen (u := f) fun z hz ↦ by
+    obtain ⟨ρ, hρ, hρΩ, h, hh, hhf⟩ := hf.exists_ball_continuous_ae_eq hp1 hnp hz
+    exact ⟨ball z ρ, hρΩ, isOpen_ball, mem_ball_self hρ, h, hh.continuousOn, hhf.symm⟩
+  refine ⟨g, fun z hz ↦ ?_, hfg.symm⟩
+  obtain ⟨ρ, hρ, hρΩ, h, hh, hhf⟩ := hf.exists_ball_continuous_ae_eq hp1 hnp hz
+  exact (hh.continuousAt.congr (eventually_of_mem (ball_mem_nhds z hρ) fun x hx ↦
+    (hg _ hρΩ isOpen_ball h hh.continuousOn hhf.symm hx).symm)).continuousWithinAt
 
 end PDEResLib

@@ -180,8 +180,7 @@ theorem homogeneousWkpENorm_lt_top_iff_of_aestronglyMeasurable (hp0 : p ≠ 0) :
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · rw [homogeneousWkpENorm_zero_order, ← memLp_iff_eLpNorm_of_ne_zero hp0, ← memWkp_zero_iff,
       memWkp_iff]
-    exact exists_congr fun D ↦ and_congr_right fun _ ↦
-      ⟨fun h ↦ h 0 le_rfl, fun h i hi ↦ (Nat.le_zero.1 hi) ▸ h⟩
+    simp
   · exact homogeneousWkpENorm_lt_top_iff hp0 hk
 
 /-- **`W^{k,p}(Ω) ⊆ Ẇ^{j,p}(Ω)`** for `j ≤ k`. -/
@@ -211,8 +210,7 @@ theorem memWkp_iff_forall_homogeneousWkpENorm_lt_top (hp0 : p ≠ 0) :
 @[simp]
 theorem homogeneousWkpENorm_zero : homogeneousWkpENorm μ Ω p k (0 : E → F) = 0 := by
   rw [HasWeakFTaylorSeriesUpTo.zero.homogeneousWkpENorm_eq]
-  change eLpNorm (0 : E → FrobeniusMultilinear E F k) p (μ.restrict Ω) = 0
-  rw [eLpNorm_zero]
+  simp
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- The existence of weak differentials is preserved by multiplication by a nonzero scalar. -/

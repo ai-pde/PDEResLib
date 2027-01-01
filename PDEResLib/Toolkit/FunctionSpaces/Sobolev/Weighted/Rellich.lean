@@ -175,24 +175,8 @@ theorem ae_weakIteratedFDeriv_eq_zero [NormedSpace ℝ E] [FiniteDimensional ℝ
     (v : WeightedWkpSpace μ w p k F) {K : Set E}
     (hK : IsClosed K) (hv : ∀ᵐ x ∂w.measure μ, x ∉ K → v x = 0) {j : ℕ} (hj : j ≤ k) :
     ∀ᵐ x ∂μ.restrict Ω, x ∉ K → weakIteratedFDeriv μ Ω j v x = 0 := by
-  let U : Opens E := ⟨(Ω : Set E) \ K, Ω.isOpen.sdiff hK⟩
-  have hUΩ : U ≤ Ω := fun x hx ↦ hx.1
-  have h := v.memWeightedWkp.hasWeakFTaylorSeriesUpTo
-  have hv0 : (v : E → F) =ᵐ[μ.restrict U] 0 := by
-    have h1 := ae_restrict_of_ae_restrict_of_subset (SetLike.coe_subset_coe.2 hUΩ)
-      ((w.ae_measure_iff μ).1 hv)
-    filter_upwards [h1, ae_restrict_mem U.isOpen.measurableSet] with x hx hxU
-    exact hx hxU.2
-  have hz : weakIteratedFDeriv μ U j (0 : E → F) =ᵐ[μ.restrict U] 0 :=
-    (HasWeakFTaylorSeriesUpTo.zero (μ := μ) (Ω := U) (k := j) (F := F)).weakIteratedFDeriv_ae_eq
-      le_rfl
-  have hU : ∀ᵐ x ∂μ.restrict U, weakIteratedFDeriv μ Ω j v x = 0 := by
-    filter_upwards [h.weakIteratedFDeriv_mono_set_ae_eq hUΩ hj,
-      weakIteratedFDeriv_congr_ae (j := j) hv0, hz] with x h1 h2 h3
-    rw [← h1, h2, h3, Pi.zero_apply]
-  rw [ae_restrict_iff' U.isOpen.measurableSet] at hU
-  rw [ae_restrict_iff' Ω.isOpen.measurableSet]
-  filter_upwards [hU] with x hx hxΩ hxK using hx ⟨hxΩ, hxK⟩
+  exact v.memWeightedWkp.hasWeakFTaylorSeriesUpTo.ae_weakIteratedFDeriv_eq_zero_of_isClosed hK
+    ((w.ae_measure_iff μ).1 hv) hj
 
 end Vanishing
 
@@ -204,13 +188,46 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
 
 omit [μ.IsAddHaarMeasure] in
-/-- The `Lᵖ(w μ)` norm of a weak differential of `v` is at most `‖v‖` (operator norm). -/
-private theorem eLpNorm_weakIteratedFDeriv_le (v : WeightedWkpSpace μ w p k F) {j : ℕ}
-    (hj : j ≤ k) : eLpNorm (weakIteratedFDeriv μ Ω j v) p (w.measure μ) ≤ ENNReal.ofReal ‖v‖ := by
-  refine (eLpNorm_mono (v.memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
-    fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius _).trans ?_
-  rw [← eLpNorm_congr_ae (coeFn_derivLp j hj v), ← Lp.eNorm_def, ← ofReal_norm]
-  exact ENNReal.ofReal_le_ofReal (norm_derivLp_le j hj v)
+/-- **Weighted Sobolev functions are Sobolev functions where the weight is bounded below**: if
+`V ⊆ Ω` is open and `μ|_V ≤ c • w μ` with `c < ∞`, then every `v ∈ W^{k,p}(Ω, w; F)` lies in
+`W^{k,p}(V; F)`, with the same weak differentials and
+`‖D^j v‖_{Lᵖ(V)} ≤ c^{1/p} ‖v‖` for `j ≤ k`. -/
+theorem memWkp_of_restrict_le_smul {V : Opens E} (hVΩ : V ≤ Ω) {c : ℝ≥0∞} (hc : c ≠ ∞)
+    (hV : μ.restrict V ≤ c • w.measure μ) (v : WeightedWkpSpace μ w p k F) :
+    MemWkp μ V p k v ∧ ∀ j ≤ k,
+      weakIteratedFDeriv μ V j v =ᵐ[μ.restrict V] weakIteratedFDeriv μ Ω j v ∧
+      eLpNorm (weakIteratedFDeriv μ V j v) p (μ.restrict V) ≤ c ^ (1 / p).toReal * ‖v‖ₑ := by
+  have hT := v.memWeightedWkp.hasWeakFTaylorSeriesUpTo
+  refine ⟨memWkp_iff.2 ⟨fun j ↦ weakIteratedFDeriv μ Ω j v, hT.mono_set hVΩ, fun j hj ↦
+    (v.memWeightedWkp.memLp_weakIteratedFDeriv hj).of_measure_le_smul hc hV⟩, fun j hj ↦ ?_⟩
+  have hD := hT.weakIteratedFDeriv_mono_set_ae_eq hVΩ hj
+  refine ⟨hD, (eLpNorm_congr_ae hD).trans_le ((eLpNorm_le_of_measure_le_smul hV).trans ?_)⟩
+  exact mul_le_mul' le_rfl (eLpNorm_weakIteratedFDeriv_le v hj)
+
+omit [μ.IsAddHaarMeasure] [Fact (1 ≤ p)] [FiniteDimensional ℝ F] in
+/-- For functions vanishing outside a compact `K ⊆ V`, the distance of the differentials of order
+`j` in the weighted space is controlled by their distance in `Lᵖ(V)`. -/
+private theorem edist_derivLp_le [CompleteSpace F] {V K : Set E} (hK : IsCompact K) (hKV : K ⊆ V)
+    {c : ℝ≥0∞} (hc : (w.measure μ).restrict K ≤ c • μ.restrict K) {j : ℕ} (hjk : j ≤ k)
+    {a b : WeightedWkpSpace μ w p k F} (ha : ∀ᵐ x ∂w.measure μ, x ∉ K → a x = 0)
+    (hb : ∀ᵐ x ∂w.measure μ, x ∉ K → b x = 0) :
+    edist (derivLp j hjk a) (derivLp j hjk b) ≤
+      ENNReal.ofReal √((finrank ℝ E : ℝ) ^ j) * c ^ (1 / p).toReal *
+        eLpNorm (weakIteratedFDeriv μ Ω j a - weakIteratedFDeriv μ Ω j b) p (μ.restrict V) := by
+  have hD (v : WeightedWkpSpace μ w p k F) :
+      AEStronglyMeasurable (weakIteratedFDeriv μ Ω j v) (w.measure μ) :=
+    (v.memWeightedWkp.memLp_weakIteratedFDeriv hjk).aestronglyMeasurable
+  have hvan {v : WeightedWkpSpace μ w p k F} (hv : ∀ᵐ x ∂w.measure μ, x ∉ K → v x = 0) :=
+    (w.ae_measure_iff μ).2 (ae_weakIteratedFDeriv_eq_zero v hK.isClosed hv hjk)
+  rw [Lp.edist_def, eLpNorm_congr_ae ((coeFn_derivLp _ _ _).sub (coeFn_derivLp _ _ _)), mul_assoc]
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable ((hD a).sub (hD b)))
+      (.of_forall fun x ↦ FrobeniusMultilinear.norm_toFrobenius_le _) p).trans ?_
+  gcongr
+  refine (eLpNorm_le_mul_eLpNorm_restrict_of_ae_eq_zero hK.measurableSet hc ?_).trans
+    (mul_le_mul_right (eLpNorm_mono_measure _ (Measure.restrict_mono hKV le_rfl)) _)
+  filter_upwards [hvan ha, hvan hb] with x h1 h2 hx
+  simp [h1 hx, h2 hx]
 
 /-- **Rellich for weighted Sobolev spaces, functions with a fixed compact support**: for
 `1 ≤ p < ∞`, `F` finite-dimensional, `k' < k`, a compact `K ⊆ Ω` and `R : ℝ`, the images in
@@ -242,31 +259,23 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
   have hC'p : C'p ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg (by positivity) hc'
   -- weighted Sobolev functions are Sobolev functions on `V`
   have hmem : ∀ v : WeightedWkpSpace μ w p k F, MemWkp μ V p k v := fun v ↦
-    memWkp_iff.2 ⟨fun j ↦ weakIteratedFDeriv μ Ω j v,
-      v.memWeightedWkp.hasWeakFTaylorSeriesUpTo.mono_set hVΩ, fun j hj ↦
-        (v.memWeightedWkp.memLp_weakIteratedFDeriv hj).of_measure_le_smul hc hVle⟩
+    (memWkp_of_restrict_le_smul hVΩ hc hVle v).1
   have hDV : ∀ (v : WeightedWkpSpace μ w p k F) (j : ℕ), j ≤ k →
       weakIteratedFDeriv μ V j v =ᵐ[μ.restrict V] weakIteratedFDeriv μ Ω j v := fun v j hj ↦
-    v.memWeightedWkp.hasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_mono_set_ae_eq hVΩ hj
-  have hbound : ∀ (v : WeightedWkpSpace μ w p k F) (j : ℕ), j ≤ k →
-      eLpNorm (weakIteratedFDeriv μ V j v) p (μ.restrict V) ≤ Cp * ENNReal.ofReal ‖v‖ := by
-    intro v j hj
-    rw [eLpNorm_congr_ae (hDV v j hj)]
-    refine (eLpNorm_le_of_measure_le_smul hVle).trans ?_
-    rw [smul_eq_mul]
+    ((memWkp_of_restrict_le_smul hVΩ hc hVle v).2 j hj).1
+  have hbound : ∀ v ∈ S, ∀ j ≤ k,
+      eLpNorm (weakIteratedFDeriv μ V j v) p (μ.restrict V) ≤ ENNReal.ofReal (Cp.toReal * R) := by
+    intro v hv j hj
+    refine ((memWkp_of_restrict_le_smul hVΩ hc hVle v).2 j hj).2.trans ?_
+    rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hCp, ← ofReal_norm]
     gcongr
-    exact eLpNorm_weakIteratedFDeriv_le v hj
+    exact hv.1
   -- the differentials of order `j ≤ k'` on `V`, as elements of `Lᵖ(V)`
   let Φ : (j : Fin (k' + 1)) → WeightedWkpSpace μ w p k F →
       Lp (E [×(j : ℕ)]→L[ℝ] F) p (μ.restrict V) := fun j v ↦
     ((hmem v).memLp_weakIteratedFDeriv (by have := j.isLt; omega)).toLp _
   have hΦ : ∀ (j : Fin (k' + 1)) v, (Φ j v : E → E [×(j : ℕ)]→L[ℝ] F) =ᵐ[μ.restrict V]
       weakIteratedFDeriv μ V j v := fun j v ↦ MemLp.coeFn_toLp _
-  have hR : ∀ v ∈ S, Cp * ENNReal.ofReal ‖v‖ ≤ ENNReal.ofReal (Cp.toReal * R) := by
-    intro v hv
-    rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hCp]
-    gcongr
-    exact hv.1
   have hTB : ∀ j, TotallyBounded (Φ j '' S) := by
     intro j
     have hjk : (j : ℕ) < k := by have := j.isLt; omega
@@ -279,9 +288,9 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
         with x h1 h2 hxK
       rw [h1, h2 hxK]
     refine ⟨_, ((hmem v).weakIteratedFDeriv_memWkp (k := 1) (by omega)).memWkpZero_of_ae_eq_zero
-      hp1 hp hK hKV hvan, (hbound v j hjk.le).trans (hR v hv), ?_, hΦ j v⟩
+      hp1 hp hK hKV hvan, hbound v hv j hjk.le, ?_, hΦ j v⟩
     rw [(hmem v).eLpNorm_weakIteratedFDeriv_one_weakIteratedFDeriv hjk]
-    exact (hbound v (j + 1) hjk).trans (hR v hv)
+    exact hbound v hv (j + 1) hjk
   -- the components of the weighted norm are controlled by the distances in `Lᵖ(V)`
   have hder (j : Fin (k' + 1)) : TotallyBounded ((fun v ↦ derivLp j (Nat.lt_succ_iff.1 j.isLt)
       (inclusion ℝ μ w p F h.le v)) '' S) := by
@@ -289,35 +298,15 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
     set B : ℝ≥0∞ := ENNReal.ofReal √((finrank ℝ E : ℝ) ^ (j : ℕ)) * C'p
     have hB : B ≠ ∞ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC'p
     refine totallyBounded_image_of_dist_le (hTB j) B.toReal fun a ha b hb ↦ ?_
-    let D (v : WeightedWkpSpace μ w p k F) := weakIteratedFDeriv μ Ω j v
-    have hD (v : WeightedWkpSpace μ w p k F) : AEStronglyMeasurable (D v) (w.measure μ) :=
-      (v.memWeightedWkp.memLp_weakIteratedFDeriv hjk).aestronglyMeasurable
-    have hvan {v} (hv : v ∈ S) : ∀ᵐ x ∂w.measure μ, x ∉ K → D v x = 0 :=
-      (w.ae_measure_iff μ).2 (ae_weakIteratedFDeriv_eq_zero v hK.isClosed hv.2 hjk)
-    have hK' : D a - D b =ᵐ[w.measure μ] K.indicator (D a - D b) := by
-      filter_upwards [hvan ha, hvan hb] with x h1 h2
-      by_cases hx : x ∈ K <;> simp [hx, h1, h2]
-    have hE : edist (Φ j a) (Φ j b) = eLpNorm (D a - D b) p (μ.restrict V) := by
+    have hE : edist (Φ j a) (Φ j b) = eLpNorm (weakIteratedFDeriv μ Ω j a -
+        weakIteratedFDeriv μ Ω j b) p (μ.restrict V) := by
       rw [Lp.edist_def]
       exact eLpNorm_congr_ae (((hΦ j a).trans (hDV a j hjk)).sub ((hΦ j b).trans (hDV b j hjk)))
     rw [dist_edist, dist_edist, ← ENNReal.toReal_mul]
     refine ENNReal.toReal_mono (ENNReal.mul_ne_top hB (edist_ne_top _ _)) ?_
-    calc _ = eLpNorm (fun x ↦ FrobeniusMultilinear.toFrobenius ((D a - D b) x)) p
-          (w.measure μ) := by
-          rw [Lp.edist_def]
-          exact eLpNorm_congr_ae ((coeFn_derivLp _ _ _).sub (coeFn_derivLp _ _ _))
-      _ ≤ ENNReal.ofReal √((finrank ℝ E : ℝ) ^ (j : ℕ)) * eLpNorm (D a - D b) p (w.measure μ) :=
-          eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-            (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
-              ((hD a).sub (hD b)))
-            (.of_forall fun x ↦ FrobeniusMultilinear.norm_toFrobenius_le _) p
-      _ ≤ B * edist (Φ j a) (Φ j b) := by
-          rw [(eLpNorm_congr_ae hK').trans (eLpNorm_indicator_eq_eLpNorm_restrict
-            (ε := E [×(j : ℕ)]→L[ℝ] F)
-            hK.measurableSet.nullMeasurableSet), hE, mul_assoc]
-          gcongr
-          exact (eLpNorm_le_of_measure_le_smul hc'le).trans (mul_le_mul_right
-            (eLpNorm_mono_measure _ (Measure.restrict_mono hKV le_rfl)) _)
+    rw [hE]
+    exact (congrArg₂ edist (derivLp_inclusionₗ h.le j _ a) (derivLp_inclusionₗ h.le j _ b)).trans_le
+      (edist_derivLp_le hK hKV hc'le hjk ha.2 hb.2)
   rw [← totallyBounded_image_iff (toPiLpₗᵢ μ w p k' F).isometry.isUniformInducing, image_image]
   have := (totallyBounded_pi_of_forall (S := (fun v (j : Fin (k' + 1)) ↦ derivLp j
     (Nat.lt_succ_iff.1 j.isLt) (inclusion ℝ μ w p F h.le v)) '' S) fun j ↦ by
@@ -352,9 +341,8 @@ theorem exists_isCompactOperator_smul (𝕜 : Type*) [NontriviallyNormedField �
     (hψ : ContDiff ℝ k ψ) (hψc : HasCompactSupport ψ) (hψΩ : tsupport ψ ⊆ Ω) :
     ∃ T : WeightedWkpSpace μ w p k F →L[𝕜] WeightedWkpSpace μ w p k' F, IsCompactOperator T ∧
       ∀ u, (T u : E → F) =ᵐ[w.measure μ] fun x ↦ ψ x • u x := by
-  obtain ⟨M, hM⟩ := exists_bound_iteratedFDeriv (k := k) (S := (Ω : Set E)) (ψ := ψ)
-    fun i hi ↦ ⟨_, fun x _ ↦ ((hψ.continuous_iteratedFDeriv (by exact_mod_cast hi))
-      |>.bounded_above_of_compact_support (hψc.iteratedFDeriv i)).choose_spec x⟩
+  obtain ⟨M, hM'⟩ := exists_bound_iteratedFDeriv_of_hasCompactSupport hψ hψc
+  have hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M := fun i hi x _ ↦ hM' i hi x
   exact ⟨(inclusion 𝕜 μ w p F h.le).comp (smulCLM 𝕜 μ w p k F hψ.contDiffOn hM),
     isCompactOperator_inclusion_comp_smulCLM hp h hψ.contDiffOn hM hψc hψΩ,
     fun u ↦ coeFn_smulCLM (𝕜 := 𝕜) hψ.contDiffOn hM u⟩

@@ -19,6 +19,7 @@ coefficient sequences, `(uv)^(k) = Σₘ û(m) v̂(k − m)`. Everything is firs
 ## Main statements
 
 * `tsum_sq_conv_le` — Young's inequality `ℓ¹ ⋆ ℓ² ⊂ ℓ²`: `‖a ⋆ b‖_{ℓ²} ≤ ‖a‖_{ℓ¹} ‖b‖_{ℓ²}`;
+* `summable_sq_tsum_and_sqrt_le` — Young's inequality for the sum of two weighted convolutions;
 * `wnorm_conv_le` — the tame (Moser-type) estimate, `s ≥ 0`:
   `‖a ⋆ b‖_{s} ≤ 2ˢ (‖a‖_{ℓ¹} ‖b‖_{s} + ‖a‖_{s} ‖b‖_{ℓ¹})` (from `rpow_bracket_le_add`);
 * `norm_mul_le_wiener` — the tame product estimate
@@ -134,6 +135,34 @@ private theorem norm_l2R (h : (d → ℤ) → ℝ) (hh : Summable fun k ↦ h k 
 private theorem norm_l1R (h : (d → ℤ) → ℝ) (hh : Summable fun k ↦ ‖h k‖) :
     ‖l1R h hh‖ = ∑' k, ‖h k‖ :=
   (hasSum_abs_l1 (l1R h hh)).tsum_eq.symm
+
+/-- **Young's inequality for two weighted convolutions**: let `f₁, f₂ ∈ ℓ¹(ℤᵈ)`, `g₁, g₂ ∈ ℓ²(ℤᵈ)`,
+`C ≥ 0` and `‖c k m‖ ≤ C (f₁(m) g₁(k - m) + f₂(k - m) g₂(m))`. Then `k ↦ Σₘ c k m` is in `ℓ²`, with
+norm at most `C (‖f₁‖_{ℓ¹} ‖g₁‖_{ℓ²} + ‖f₂‖_{ℓ¹} ‖g₂‖_{ℓ²})`. -/
+theorem summable_sq_tsum_and_sqrt_le {f₁ f₂ g₁ g₂ : (d → ℤ) → ℝ} (hf₁ : Summable fun k ↦ ‖f₁ k‖)
+    (hf₂ : Summable fun k ↦ ‖f₂ k‖) (hg₁ : Summable fun k ↦ g₁ k ^ 2)
+    (hg₂ : Summable fun k ↦ g₂ k ^ 2) {C : ℝ} (hC : 0 ≤ C) {c : (d → ℤ) → (d → ℤ) → ℂ}
+    (hc : ∀ k m, ‖c k m‖ ≤ C * (f₁ m * g₁ (k - m) + f₂ (k - m) * g₂ m)) :
+    (Summable fun k ↦ ‖∑' m, c k m‖ ^ 2) ∧ Real.sqrt (∑' k, ‖∑' m, c k m‖ ^ 2) ≤
+      C * ((∑' k, ‖f₁ k‖) * Real.sqrt (∑' k, g₁ k ^ 2) +
+        (∑' k, ‖f₂ k‖) * Real.sqrt (∑' k, g₂ k ^ 2)) := by
+  obtain ⟨P, hP, hPn⟩ := exists_hasSum_conv_norm_le (p := 2) (by norm_num) hf₁ (l2R g₁ hg₁)
+  obtain ⟨Q, hQ, hQn⟩ := exists_hasSum_conv_norm_le (p := 2) (by norm_num) hf₂ (l2R g₂ hg₂)
+  rw [norm_l2R] at hPn hQn
+  have hpt : ∀ k, ‖∑' m, c k m‖ ≤ (C • (P + Q)) k := fun k ↦ by
+    have hQ' : HasSum (fun m ↦ f₂ (k - m) * g₂ m) (Q k) := by
+      have := (Equiv.subLeft k).hasSum_iff.2 (hQ k)
+      simp only [Function.comp_def, Equiv.subLeft_apply, sub_sub_cancel] at this
+      exact this
+    exact tsum_of_norm_bounded (((hP k).add hQ').mul_left C) (hc k)
+  have hS := hasSum_sq_l2 (C • (P + Q))
+  have hle : ∀ k, ‖∑' m, c k m‖ ^ 2 ≤ (C • (P + Q)) k ^ 2 := fun k ↦
+    pow_le_pow_left₀ (norm_nonneg _) (hpt k) 2
+  have hsum : Summable fun k ↦ ‖∑' m, c k m‖ ^ 2 :=
+    Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) hle hS.summable
+  refine ⟨hsum, (Real.sqrt_le_left (norm_nonneg _)).2 (hasSum_le hle hsum.hasSum hS) |>.trans ?_⟩
+  rw [norm_smul, Real.norm_of_nonneg hC]
+  exact mul_le_mul_of_nonneg_left ((norm_add_le P Q).trans (add_le_add hPn hQn)) hC
 
 /-- If the map `fun k ↦ ‖a k‖` is summable and `∀ j, ‖b j‖ ≤ C`, then the map `fun m ↦ ‖a m * b
 (k - m)‖` is summable. -/
@@ -286,81 +315,29 @@ private theorem sq_rpow_bracket_mul (k : d → ℤ) (s x : ℝ) :
     (bracket k ^ s * x) ^ 2 = bracket k ^ (2 * s) * x ^ 2 := by
   rw [mul_pow, rpow_bracket_sq]
 
-/-- The weighted sequence `k ↦ ⟨k⟩ˢ |a(k)|` in `ℓ²`, of norm `wnorm s a`. -/
-private theorem exists_weighted_l2 (s : ℝ) {a : (d → ℤ) → ℂ}
-    (has : Summable fun k ↦ bracket k ^ (2 * s) * ‖a k‖ ^ 2) :
-    ∃ g : lp (fun _ : d → ℤ ↦ ℝ) 2, (∀ k, g k = bracket k ^ s * ‖a k‖) ∧ ‖g‖ = wnorm s a := by
-  have hh : Summable fun k ↦ (bracket k ^ s * ‖a k‖) ^ 2 := by
-    simpa only [sq_rpow_bracket_mul] using has
-  refine ⟨l2R _ hh, fun k ↦ rfl, ?_⟩
-  rw [norm_l2R, wnorm]
-  simp only [sq_rpow_bracket_mul]
-
-/-- The tame estimate, squared. -/
+/-- The tame estimate, with the summability of the left-hand side. -/
 private theorem tame_aux {s : ℝ} (hs : 0 ≤ s) {a b : (d → ℤ) → ℂ}
     (ha : Summable fun k ↦ ‖a k‖) (hb : Summable fun k ↦ ‖b k‖)
     (has : Summable fun k ↦ bracket k ^ (2 * s) * ‖a k‖ ^ 2)
     (hbs : Summable fun k ↦ bracket k ^ (2 * s) * ‖b k‖ ^ 2) :
     Summable (fun k ↦ bracket k ^ (2 * s) * ‖conv a b k‖ ^ 2) ∧
-      ∑' k, bracket k ^ (2 * s) * ‖conv a b k‖ ^ 2
-        ≤ (2 ^ s * (l1norm a * wnorm s b + wnorm s a * l1norm b)) ^ 2 := by
-  have ha' : Summable fun m ↦ ‖‖a m‖‖ := by simpa only [norm_norm] using ha
-  have hb' : Summable fun m ↦ ‖‖b m‖‖ := by simpa only [norm_norm] using hb
-  obtain ⟨gA, hgA, hgAn⟩ := exists_weighted_l2 s has
-  obtain ⟨gB, hgB, hgBn⟩ := exists_weighted_l2 s hbs
-  -- `Q = |a| ⋆ ⟨·⟩ˢ|b|`, `P = |b| ⋆ ⟨·⟩ˢ|a|`
-  obtain ⟨Q, hQ, hQn⟩ := exists_hasSum_conv_norm_le (p := 2) (by norm_num) ha' gB
-  obtain ⟨P, hP, hPn⟩ := exists_hasSum_conv_norm_le (p := 2) (by norm_num) hb' gA
-  simp only [norm_norm] at hQn hPn
-  have hpt : ∀ k, bracket k ^ s * ‖conv a b k‖ ≤ 2 ^ s * (P k + Q k) := by
-    intro k
-    have hP' : HasSum (fun m ↦ bracket m ^ s * ‖a m‖ * ‖b (k - m)‖) (P k) := by
-      have := (Equiv.subLeft k).hasSum_iff.2 (hP k)
-      convert this using 1
-      funext m
-      simp only [Function.comp_apply, Equiv.subLeft_apply, sub_sub_cancel, hgA]
-      ring
-    have hQ' : HasSum (fun m ↦ ‖a m‖ * (bracket (k - m) ^ s * ‖b (k - m)‖)) (Q k) := by
-      simpa only [hgB] using hQ k
-    have hsum := (hP'.add hQ').mul_left (2 ^ s)
-    have hle : ∀ m, bracket k ^ s * ‖a m * b (k - m)‖ ≤ 2 ^ s *
-        (bracket m ^ s * ‖a m‖ * ‖b (k - m)‖ + ‖a m‖ * (bracket (k - m) ^ s * ‖b (k - m)‖)) := by
-      intro m
-      rw [norm_mul]
-      have h := rpow_bracket_le_add k m hs
-      have h0 : 0 ≤ ‖a m‖ * ‖b (k - m)‖ := by positivity
+      wnorm s (conv a b) ≤ 2 ^ s * (l1norm a * wnorm s b + wnorm s a * l1norm b) := by
+  have h := summable_sq_tsum_and_sqrt_le (f₁ := fun k ↦ ‖a k‖) (f₂ := fun k ↦ ‖b k‖)
+    (g₁ := fun k ↦ bracket k ^ s * ‖b k‖) (g₂ := fun k ↦ bracket k ^ s * ‖a k‖) (C := 2 ^ s)
+    (c := fun k m ↦ ((bracket k ^ s : ℝ) : ℂ) * (a m * b (k - m))) (by simpa using ha)
+    (by simpa using hb) (by simpa only [sq_rpow_bracket_mul] using hbs)
+    (by simpa only [sq_rpow_bracket_mul] using has) (by positivity) fun k m ↦ by
+      rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (rpow_bracket_pos k s).le]
       calc bracket k ^ s * (‖a m‖ * ‖b (k - m)‖)
           ≤ 2 ^ s * (bracket m ^ s + bracket (k - m) ^ s) * (‖a m‖ * ‖b (k - m)‖) :=
-            mul_le_mul_of_nonneg_right h h0
+            mul_le_mul_of_nonneg_right (rpow_bracket_le_add k m hs) (by positivity)
         _ = _ := by ring
-    have hs1 : Summable fun m ↦ bracket k ^ s * ‖a m * b (k - m)‖ :=
-      Summable.of_nonneg_of_le (fun m ↦ by have := rpow_bracket_pos k s; positivity) hle
-        hsum.summable
-    have h1 : 1 ≤ bracket k ^ s := Real.one_le_rpow (one_le_bracket k) hs
-    have hs0 : Summable fun m ↦ ‖a m * b (k - m)‖ :=
-      Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _)
-        (fun m ↦ le_mul_of_one_le_left (norm_nonneg _) h1) hs1
-    calc bracket k ^ s * ‖conv a b k‖ ≤ bracket k ^ s * ∑' m, ‖a m * b (k - m)‖ :=
-          mul_le_mul_of_nonneg_left (norm_tsum_le_tsum_norm hs0) (rpow_bracket_pos k s).le
-      _ = ∑' m, bracket k ^ s * ‖a m * b (k - m)‖ := tsum_mul_left.symm
-      _ ≤ 2 ^ s * (P k + Q k) := hasSum_le hle hs1.hasSum hsum
-  set R := P + Q
-  have hR : ∀ k, R k = P k + Q k := fun k ↦ rfl
-  have hle : ∀ k, bracket k ^ (2 * s) * ‖conv a b k‖ ^ 2 ≤ (2 ^ s) ^ 2 * R k ^ 2 := by
-    intro k
-    rw [← sq_rpow_bracket_mul, hR, ← mul_pow]
-    exact pow_le_pow_left₀ (by have := rpow_bracket_pos k s; positivity) (hpt k) 2
-  have hS := (hasSum_sq_l2 R).mul_left ((2 ^ s) ^ 2)
-  have hsum : Summable fun k ↦ bracket k ^ (2 * s) * ‖conv a b k‖ ^ 2 :=
-    Summable.of_nonneg_of_le (fun k ↦ by have := rpow_bracket_pos k (2 * s); positivity) hle
-      hS.summable
-  refine ⟨hsum, (hasSum_le hle hsum.hasSum hS).trans ?_⟩
-  rw [mul_pow]
-  gcongr
-  calc ‖R‖ ≤ ‖P‖ + ‖Q‖ := norm_add_le P Q
-    _ ≤ l1norm b * wnorm s a + l1norm a * wnorm s b := by
-        rw [← hgAn, ← hgBn]; exact add_le_add hPn hQn
-    _ = l1norm a * wnorm s b + wnorm s a * l1norm b := by ring
+  have e : ∀ k, ‖∑' m, ((bracket k ^ s : ℝ) : ℂ) * (a m * b (k - m))‖ ^ 2 =
+      bracket k ^ (2 * s) * ‖conv a b k‖ ^ 2 := fun k ↦ by
+    rw [tsum_mul_left, norm_mul, Complex.norm_real, Real.norm_of_nonneg (rpow_bracket_pos k s).le,
+      sq_rpow_bracket_mul, conv]
+  simp only [e, norm_norm, sq_rpow_bracket_mul] at h
+  exact ⟨h.1, h.2.trans_eq (by simp only [l1norm, wnorm]; ring)⟩
 
 /-- The tame estimate, summability (`s ≥ 0`): `a ⋆ b` has finite weighted norm. -/
 theorem summable_weighted_sq_conv {s : ℝ} (hs : 0 ≤ s) {a b : (d → ℤ) → ℂ}
@@ -375,16 +352,8 @@ theorem wnorm_conv_le {s : ℝ} (hs : 0 ≤ s) {a b : (d → ℤ) → ℂ}
     (ha : Summable fun k ↦ ‖a k‖) (hb : Summable fun k ↦ ‖b k‖)
     (has : Summable fun k ↦ bracket k ^ (2 * s) * ‖a k‖ ^ 2)
     (hbs : Summable fun k ↦ bracket k ^ (2 * s) * ‖b k‖ ^ 2) :
-    wnorm s (conv a b) ≤ 2 ^ s * (l1norm a * wnorm s b + wnorm s a * l1norm b) := by
-  rw [wnorm]
-  have h0 : 0 ≤ 2 ^ s * (l1norm a * wnorm s b + wnorm s a * l1norm b) := by
-    have := l1norm_nonneg a; have := l1norm_nonneg b
-    have := wnorm_nonneg s a; have := wnorm_nonneg s b
-    positivity
-  calc Real.sqrt (∑' k, bracket k ^ (2 * s) * ‖conv a b k‖ ^ 2)
-      ≤ Real.sqrt ((2 ^ s * (l1norm a * wnorm s b + wnorm s a * l1norm b)) ^ 2) :=
-        Real.sqrt_le_sqrt (tame_aux hs ha hb has hbs).2
-    _ = _ := Real.sqrt_sq h0
+    wnorm s (conv a b) ≤ 2 ^ s * (l1norm a * wnorm s b + wnorm s a * l1norm b) :=
+  (tame_aux hs ha hb has hbs).2
 
 end Tame
 
@@ -637,20 +606,11 @@ private theorem sum_pair_fiber_inv_power_le {r t : ℝ} (hr : 0 ≤ r) (ht : 0 �
   have hsum : Summable u := by
     simpa only [u, neg_mul] using
       (TorusSobolev.summable_rpow_bracket_neg (d := d) (r := 2 * (r + t)) (by linarith))
-  have injectFirst : Set.InjOn Prod.fst (T : Set (Λ × Λ)) := by
-    rintro ⟨n, m⟩ hp ⟨n', m'⟩ hq hn
-    have hp' := (Finset.mem_filter.mp hp).2
-    have hq' := (Finset.mem_filter.mp hq).2
-    change n = n' at hn
-    subst n'
-    exact Prod.ext rfl (add_left_cancel (hp'.trans hq'.symm))
-  have injectSecond : Set.InjOn Prod.snd (T : Set (Λ × Λ)) := by
-    rintro ⟨n, m⟩ hp ⟨n', m'⟩ hq hm
-    have hp' := (Finset.mem_filter.mp hp).2
-    have hq' := (Finset.mem_filter.mp hq).2
-    change m = m' at hm
-    subst m'
-    exact Prod.ext (add_right_cancel (hp'.trans hq'.symm)) rfl
+  have hT {p : Λ × Λ} (hp : p ∈ (T : Set (Λ × Λ))) : p.1 + p.2 = k := (Finset.mem_filter.mp hp).2
+  have injectFirst : Set.InjOn Prod.fst (T : Set (Λ × Λ)) := fun p hp q hq h ↦
+    Prod.ext h (add_left_cancel ((hT hp).trans ((hT hq).symm.trans (by rw [h]))))
+  have injectSecond : Set.InjOn Prod.snd (T : Set (Λ × Λ)) := fun p hp q hq h ↦
+    Prod.ext (add_right_cancel ((hT hp).trans ((hT hq).symm.trans (by rw [h])))) h
   change ∑ nm ∈ T, b nm.1 ^ (-2 * r) * b nm.2 ^ (-2 * t) ≤ _
   calc
     _ ≤ ∑ nm ∈ T, (u nm.1 + u nm.2) :=
@@ -676,64 +636,40 @@ theorem exists_finset_sum_frequency_product_le {r t : ℝ} (hr : 0 ≤ r) (ht : 
   have hW : 0 ≤ W := mul_nonneg (by norm_num) (tsum_nonneg fun n ↦
     Real.rpow_nonneg (TorusSobolev.bracket_pos n).le _)
   refine ⟨Real.sqrt W, Real.sqrt_nonneg _, fun S T U A B C hA hB hC ↦ ?_⟩
-  let addIndex (nm : Λ × Λ) := nm.1 + nm.2
-  let R := (S ×ˢ T).filter fun nm ↦ addIndex nm ∈ U
+  let R := (S ×ˢ T).filter fun nm ↦ nm.1 + nm.2 ∈ U
   let X (nm : Λ × Λ) := (b nm.1 ^ r * A nm.1) * (b nm.2 ^ t * B nm.2)
-  let Y (nm : Λ × Λ) := (b nm.1 ^ (-r) * b nm.2 ^ (-t)) * C (addIndex nm)
-  have hx (nm : Λ × Λ) : X nm * Y nm = A nm.1 * B nm.2 * C (addIndex nm) := by
-    have h (n : Λ) (z : ℝ) : b n ^ z * b n ^ (-z) = 1 := by
-      rw [← Real.rpow_add (TorusSobolev.bracket_pos n), add_neg_cancel, Real.rpow_zero]
-    dsimp only [X, Y]
-    calc
-      _ = (b nm.1 ^ r * b nm.1 ^ (-r)) * (b nm.2 ^ t * b nm.2 ^ (-t)) *
-          (A nm.1 * B nm.2 * C (addIndex nm)) := by ring
-      _ = _ := by simp only [h, one_mul]
+  let Y (nm : Λ × Λ) := (b nm.1 ^ (-r) * b nm.2 ^ (-t)) * C (nm.1 + nm.2)
+  have hx (nm : Λ × Λ) : A nm.1 * B nm.2 * C (nm.1 + nm.2) = X nm * Y nm := by
+    have h1 := (Real.rpow_pos_of_pos (TorusSobolev.bracket_pos nm.1) r).ne'
+    have h2 := (Real.rpow_pos_of_pos (TorusSobolev.bracket_pos nm.2) t).ne'
+    simp only [X, Y, Real.rpow_neg (TorusSobolev.bracket_pos _).le]
+    field_simp
   have hpow (n : Λ) (z : ℝ) : (b n ^ z) ^ (2 : ℕ) = b n ^ (2 * z) := by
-    rw [← Real.rpow_natCast (b n ^ z) 2, ← Real.rpow_mul (TorusSobolev.bracket_pos n).le]
-    congr 1
-    push_cast
-    ring
-  have hX :
-      (∑ nm ∈ R, X nm ^ 2) ≤ (∑ n ∈ S, b n ^ (2 * r) * A n ^ 2) *
-        ∑ m ∈ T, b m ^ (2 * t) * B m ^ 2 := calc
-    _ ≤ ∑ nm ∈ S ×ˢ T, X nm ^ 2 :=
-      Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ ↦ sq_nonneg _
-    _ = _ := by
-      simp only [X, mul_pow, hpow, Finset.sum_product]
-      rw [Finset.sum_mul]
-      exact Finset.sum_congr rfl fun _ _ ↦ (Finset.mul_sum _ _ _).symm
+    rw [← Real.rpow_mul_natCast (TorusSobolev.bracket_pos n).le, Nat.cast_ofNat, mul_comm]
+  have hX : (∑ nm ∈ R, X nm ^ 2) ≤ (∑ n ∈ S, b n ^ (2 * r) * A n ^ 2) *
+      ∑ m ∈ T, b m ^ (2 * t) * B m ^ 2 := by
+    refine (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      fun _ _ _ ↦ sq_nonneg _).trans_eq ?_
+    simp only [X, mul_pow, hpow, Finset.sum_product, Finset.sum_mul_sum]
   have hY : (∑ nm ∈ R, Y nm ^ 2) ≤ W * ∑ k ∈ U, C k ^ 2 := by
-    have hR : ∀ nm ∈ R, addIndex nm ∈ U := fun _ hn ↦ (Finset.mem_filter.mp hn).2
-    rw [← Finset.sum_fiberwise_of_maps_to hR (fun nm ↦ Y nm ^ 2), Finset.mul_sum]
-    refine Finset.sum_le_sum fun k _ ↦ ?_
-    have he :
-        (∑ nm ∈ R with addIndex nm = k, Y nm ^ 2) =
-          (∑ nm ∈ R with addIndex nm = k, b nm.1 ^ (-2 * r) * b nm.2 ^ (-2 * t)) *
-            C k ^ 2 := by
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun nm hn ↦ ?_
-      simp only [Y, mul_pow, hpow, (Finset.mem_filter.mp hn).2]
-      simp only [mul_neg, neg_mul]
-    rw [he]
-    exact mul_le_mul_of_nonneg_right (sum_pair_fiber_inv_power_le hr ht hst R k) (sq_nonneg _)
-  have hnon : 0 ≤ ∑ nm ∈ R, X nm * Y nm := Finset.sum_nonneg fun nm _ ↦ by
-    rw [hx]
-    exact mul_nonneg (mul_nonneg (hA _) (hB _)) (hC _)
-  have hc := Finset.sum_mul_sq_le_sq_mul_sq R X Y
-  have h := hc.trans (mul_le_mul hX hY (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-    ((Finset.sum_nonneg fun _ _ ↦ sq_nonneg _).trans hX))
-  have h' := (Real.le_sqrt hnon ((sq_nonneg _).trans h)).mpr h
-  have hsum :
-      (∑ nm ∈ R, X nm * Y nm) =
-        ∑ n ∈ S, ∑ m ∈ T with n + m ∈ U, A n * B m * C (n + m) := by
-    simp only [R, hx, Finset.sum_filter, Finset.sum_product, addIndex]
-  rw [hsum, Real.sqrt_mul
-    (show 0 ≤ (∑ n ∈ S, b n ^ (2 * r) * A n ^ 2) * (∑ m ∈ T, b m ^ (2 * t) * B m ^ 2)
-      from (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _).trans hX),
-    Real.sqrt_mul (Finset.sum_nonneg fun n _ ↦
-      mul_nonneg (Real.rpow_nonneg (TorusSobolev.bracket_pos n).le _) (sq_nonneg _)),
-    Real.sqrt_mul hW] at h'
-  exact h'.trans_eq (by ring)
+    rw [← Finset.sum_fiberwise_of_maps_to (fun _ hn ↦ (Finset.mem_filter.mp hn).2)
+      (fun nm ↦ Y nm ^ 2), Finset.mul_sum]
+    refine Finset.sum_le_sum fun k _ ↦ le_trans (le_of_eq ?_)
+      (mul_le_mul_of_nonneg_right (sum_pair_fiber_inv_power_le hr ht hst R k) (sq_nonneg (C k)))
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun nm hn ↦ ?_
+    simp only [Y, mul_pow, hpow, (Finset.mem_filter.mp hn).2, mul_neg, neg_mul]
+  calc ∑ n ∈ S, ∑ m ∈ T with n + m ∈ U, A n * B m * C (n + m)
+      = ∑ nm ∈ R, X nm * Y nm := by
+        simp only [R, ← hx, Finset.sum_filter, Finset.sum_product]
+    _ ≤ Real.sqrt (∑ nm ∈ R, X nm ^ 2) * Real.sqrt (∑ nm ∈ R, Y nm ^ 2) :=
+        Real.sum_mul_le_sqrt_mul_sqrt _ _ _
+    _ ≤ _ := mul_le_mul (Real.sqrt_le_sqrt hX) (Real.sqrt_le_sqrt hY) (Real.sqrt_nonneg _)
+        (Real.sqrt_nonneg _)
+    _ = _ := by
+        rw [Real.sqrt_mul (Finset.sum_nonneg fun n _ ↦ mul_nonneg (Real.rpow_nonneg
+          (TorusSobolev.bracket_pos n).le _) (sq_nonneg _)), Real.sqrt_mul hW]
+        ring
 
 /-- The integral of `e_n e_m e_{-k}` over the torus is `1` if `n + m = k` and `0` otherwise. -/
 private theorem integral_mFourier_triple (n m k : Λ) [DecidableEq Λ] :
@@ -741,12 +677,7 @@ private theorem integral_mFourier_triple (n m k : Λ) [DecidableEq Λ] :
       UnitAddTorus.mFourier (-k) x) = if n + m = k then 1 else 0 := by
   have h := (orthonormal_iff_ite.mp (UnitAddTorus.orthonormal_mFourier (d := d))) k (n + m)
   rw [L2.inner_def] at h
-  have he :
-      (if k = n + m then (1 : ℂ) else 0) = if n + m = k then 1 else 0 := by
-    by_cases h : k = n + m
-    · simp only [ite_eq_left h, ite_eq_left h.symm]
-    · simp only [ite_eq_right h, ite_eq_right (Ne.symm h)]
-  refine (integral_congr_ae ?_).trans (h.trans he)
+  refine (integral_congr_ae ?_).trans (h.trans (by simp only [eq_comm]))
   filter_upwards [UnitAddTorus.coeFn_mFourierLp 2 k,
     UnitAddTorus.coeFn_mFourierLp 2 (n + m)] with x hx hy
   rw [RCLike.inner_apply, hx, hy, ← UnitAddTorus.mFourier_neg, UnitAddTorus.mFourier_add]

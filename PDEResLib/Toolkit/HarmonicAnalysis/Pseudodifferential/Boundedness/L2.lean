@@ -97,24 +97,15 @@ theorem IsSymbol.isL2Bounded_scalarSymbol {a : E × E → ℂ} (ha : IsSymbol 1 
   -- The pointwise identity `|a|² + c² = M²`.
   have hsum (z : E × E) : ContinuousLinearMap.adjoint (A z) ∘L A z
       + ContinuousLinearMap.adjoint (S z) ∘L S z = k • I := by
-    have h1 (w : ℂ) (v : F) : (ContinuousLinearMap.adjoint (w • I) ∘L (w • I)) v
-        = ((‖w‖ ^ 2 : ℝ) : ℂ) • v := by
-      refine ext_inner_right ℂ fun u ↦ ?_
-      rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_left]
-      simp only [I, smul_apply, ContinuousLinearMap.id_apply, inner_smul_left, inner_smul_right,
-        Complex.conj_ofReal, ← mul_assoc]
-      rw [mul_comm w, Complex.conj_mul']
-      norm_cast
-    ext v
+    have h1 (w : ℂ) : ContinuousLinearMap.adjoint (w • I) ∘L (w • I)
+        = ((‖w‖ ^ 2 : ℝ) : ℂ) • I := by
+      simp [I, map_smulₛₗ, smul_smul, Complex.mul_conj']
     have h2 : 0 ≤ M ^ 2 - ‖a z‖ ^ 2 := by
-      have := norm_nonneg (a z)
-      have := hK z
-      nlinarith
+      nlinarith [norm_nonneg (a z), hK z]
     have h3 : ‖c z‖ ^ 2 = M ^ 2 - ‖a z‖ ^ 2 := by
       simp only [c, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt h2]
-    refine (congrArg₂ (· + ·) (h1 (a z) v) (h1 (c z) v)).trans ?_
+    refine (congrArg₂ (· + ·) (h1 (a z)) (h1 (c z))).trans ?_
     rw [h3, ← add_smul, ← Complex.ofReal_add, add_sub_cancel]
-    rfl
   let R : E × E → F →L[ℂ] F := fun z ↦ A₂ z + S₂ z - k • I
   have hR : IsSymbol 1 0 (-1) R := by
     have h1 := hA.symbolComp_symbolAdjoint_sub.add hS.symbolComp_symbolAdjoint_sub

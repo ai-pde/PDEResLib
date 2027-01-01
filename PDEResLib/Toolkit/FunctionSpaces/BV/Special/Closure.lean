@@ -155,10 +155,8 @@ theorem MemSBV.exists_atoms {w : ℝ → F} (hw : MemSBV volume Ω w) {N : ℕ}
       by_cases h0 : σ {(x : ℝ)} = 0
       · rw [measureReal_def, h0, ENNReal.toReal_zero, zero_mul]
         exact hM
-      · have hg1 : ‖g x‖ = 1 := by
-          by_contra hne
-          refine h0 (measure_mono_null (t := {y | ¬ ‖g y‖ = 1}) (singleton_subset_iff.2 hne) ?_)
-          exact ae_iff.1 (hσV.absolutelyContinuous.ae_le hwB.norm_gradDensity)
+      · obtain ⟨_, rfl, hg1⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae h0
+          (ae_restrict_of_ae (hσV.absolutelyContinuous.ae_le hwB.norm_gradDensity))
         rw [hg1, mul_one]
         exact ENNReal.toReal_le_of_le_ofReal hM (hσt _)
     · rw [hc0 i hi, norm_zero]

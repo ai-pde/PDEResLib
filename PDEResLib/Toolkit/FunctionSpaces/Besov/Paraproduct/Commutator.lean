@@ -402,15 +402,8 @@ theorem eLpNorm_blockFn_lowFn_mul_high (hp : p ≠ ⊤) (m : ℕ) {a G : V → �
     refine (χ.eLpNorm_blockFn_le _ (memLp_mul_top hA hG1).aestronglyMeasurable).trans ?_
     rw [mul_assoc]
     gcongr
-    have hAm := hA.aestronglyMeasurable
-    have hGm := hG1.aestronglyMeasurable
-    have hprod := eLpNorm_mul_le_top_mul (u := χ.lowFn m a) (p := p)
-      (v := fun x ↦ G x - χ.lowFn N G x) hAm
-    have hprodM : AEStronglyMeasurable (fun x ↦ χ.lowFn m a x * (G x - χ.lowFn N G x))
-        volume := hAm.mul hGm
-    refine hprod.trans_eq ?_
-    congr 1
-    exact eLpNorm_sub_comm G _ p volume
+    exact (eLpNorm_mul_le_top_mul hA.aestronglyMeasurable).trans_eq
+      (congrArg _ (eLpNorm_sub_comm G _ p volume))
   have hfin : χ.blockConst * eLpNorm (χ.lowFn m a) ⊤ volume ≠ ⊤ :=
     ENNReal.mul_ne_top χ.blockConst_ne_top hA.eLpNorm_ne_top
   have ht := ENNReal.Tendsto.const_mul (χ.tendsto_lowFn hp hG) (Or.inr hfin)
@@ -523,17 +516,12 @@ theorem eLpNorm_commutator_le_near (hp : p ≠ ⊤) (j : ℕ) {f G : V → ℂ}
     refine (χ.eLpNorm_blockFn_le j hFhD.aestronglyMeasurable).trans ?_
     rw [mul_assoc]
     gcongr
-    have hm := hFh.aestronglyMeasurable
-    have hDm := hDi.aestronglyMeasurable
-    have hprod := eLpNorm_mul_le_mul_top (u := Fh) (v := D) (p := p) hDm
-    have hprodM : AEStronglyMeasurable (fun x ↦ Fh x * D x) volume := hm.mul hDm
-    refine hprod.trans ?_
+    refine (eLpNorm_mul_le_mul_top hDi.aestronglyMeasurable).trans ?_
     gcongr
-    calc eLpNorm D ⊤ volume ≤ eLpNorm G ⊤ volume + eLpNorm H ⊤ volume :=
-          eLpNorm_sub_le (f := G) (g := H) (μ := volume) le_top
-      _ ≤ eLpNorm G ⊤ volume + 5 * χ.blockConst * eLpNorm G ⊤ volume := by
-          gcongr; exact eLpNorm_nearPart_le χ j hGi
-      _ = (1 + 5 * χ.blockConst) * eLpNorm G ⊤ volume := by ring
+    refine (eLpNorm_sub_le (f := G) (g := H) le_top).trans ?_
+    rw [add_mul, one_mul]
+    gcongr
+    exact eLpNorm_nearPart_le χ j hGi
   have hR' : eLpNorm (T1 + T4 + Z) p volume = eLpNorm (T1 + T4) p volume :=
     eLpNorm_congr_ae (by simpa using (EventuallyEq.rfl : (T1 + T4) =ᵐ[volume] (T1 + T4)).add hZ)
   rw [hR, hR']
@@ -631,6 +619,23 @@ theorem weight_mul_le_of_window {s : ℝ} {j a b c : ℕ} (ha : a ∈ Cutoff.win
     _ ≤ (ENNReal.ofReal ((2 : ℝ) ^ |s|) ^ 3 * Cutoff.weight s c) * 4 := by gcongr
     _ = _ := by ring
 
+/-- If `‖Δ_b G‖_p ≤ D 2^b ∑_{c ∈ W b} β_c` for all `b`, then
+`2^{js} 2^{−j} ‖Δ̃_j G‖_p ≤ 4 · 2^{3|s|} D ∑_{a ∈ W j} ∑_{b ∈ W a} ∑_{c ∈ W b} 2^{cs} β_c`. -/
+theorem weight_mul_eLpNorm_nearPart_le (s : ℝ) (j : ℕ) {G : V → ℂ} {D : ℝ≥0∞} {β : ℕ → ℝ≥0∞}
+    (h : ∀ b, eLpNorm (χ.blockFn b G) p volume ≤
+      D * ENNReal.ofReal ((2 : ℝ) ^ (b : ℝ)) * ∑ c ∈ Cutoff.window b, β c) :
+    Cutoff.weight s j * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) * eLpNorm (χ.nearPart j G) p volume ≤
+      D * (4 * ENNReal.ofReal ((2 : ℝ) ^ |s|) ^ 3) * ∑ a ∈ Cutoff.window j, ∑ b ∈ Cutoff.window a,
+        ∑ c ∈ Cutoff.window b, Cutoff.weight s c * β c := by
+  refine (mul_le_mul_right ((eLpNorm_nearPart_le_window χ j).trans (Finset.sum_le_sum fun a _ ↦
+    Finset.sum_le_sum fun b _ ↦ h b)) _).trans ?_
+  simp only [Finset.mul_sum]
+  refine Finset.sum_le_sum fun a ha ↦ Finset.sum_le_sum fun b hb ↦ Finset.sum_le_sum fun c hc ↦ ?_
+  have h1 := mul_le_mul_right (weight_mul_le_of_window (s := s) ha hb hc) (D * β c)
+  calc _ = _ := by ring
+    _ ≤ _ := h1
+    _ = _ := by ring
+
 /-- Weights on the tail: `2^{js} a_{j+d−2} = 2^{2s} 2^{−ds} (2^{ks} a_k)_{k = j+d−2}`. -/
 theorem weight_mul_tailSeq (s : ℝ) (α : ℕ → ℝ≥0∞) (j d : ℕ) :
     Cutoff.weight s j * tailSeq α j d = ENNReal.ofReal ((2 : ℝ) ^ (2 * s)) *
@@ -652,6 +657,18 @@ theorem weight_mul_tailSeq (s : ℝ) (α : ℕ → ℝ≥0∞) (j d : ℕ) :
 theorem tsum_weight_neg (s : ℝ) : ∑' d, Cutoff.weight (-s) d = Cutoff.geomConst s 1 := by
   rw [Cutoff.geomConst, eLpNorm_count_eq _ one_ne_zero ENNReal.one_ne_top]
   simp
+
+/-- `‖(∑_d 2^{−ds} a_{j+d−2})_j‖_{ℓ^q} ≤ (∑_d 2^{−ds}) ‖a‖_{ℓ^q}`. -/
+theorem eLpNorm_count_tsum_weight_mul_tailSeq_le (s : ℝ) {q : ℝ≥0∞} (hq : 1 ≤ q) (α : ℕ → ℝ≥0∞) :
+    eLpNorm (fun j ↦ ∑' d, Cutoff.weight (-s) d * tailSeq α j d) q Measure.count ≤
+      Cutoff.geomConst s 1 * eLpNorm α q Measure.count := by
+  refine (eLpNorm_count_tsum_le _ hq).trans ?_
+  rw [← tsum_weight_neg, ← ENNReal.tsum_mul_right]
+  refine tsum_le_tsum fun d ↦ ?_
+  dsimp only
+  rw [eLpNorm_count_const_mul]
+  gcongr
+  exact eLpNorm_count_tailSeq_le α d
 
 end Sum
 
@@ -688,12 +705,9 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
   set Lg := eLpNorm (fun x ↦ fderiv ℝ g x) ⊤ volume with hLgdef
   have hGp : MemLp G p volume := (ContinuousLinearMap.apply ℝ ℂ e).comp_memLp' hdgp
   have hGi : MemLp G ⊤ volume := (ContinuousLinearMap.apply ℝ ℂ e).comp_memLp' hdgi
-  have hGinf : eLpNorm G ⊤ volume ≤ ‖e‖ₑ * Lg := by
-    have h := eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (μ := volume) (f := G)
-      (g := fun x ↦ fderiv ℝ g x) (c := ‖e‖₊) hGi.aestronglyMeasurable (ae_of_all _ fun x ↦ by
-        calc ‖G x‖ ≤ ‖fderiv ℝ g x‖ * ‖e‖ := (fderiv ℝ g x).le_opNorm e
-          _ = ‖e‖₊ * ‖fderiv ℝ g x‖ := by rw [coe_nnNorm, mul_comm]) ⊤
-    exact h.trans_eq (by rw [ENNReal.smul_def, smul_eq_mul, eNorm_eq_nnNorm])
+  have hGinf : eLpNorm G ⊤ volume ≤ ‖e‖ₑ * Lg :=
+    eLpNorm_le_mul_eLpNorm_of_ae_le_mul' hGi.aestronglyMeasurable (c := ‖e‖₊)
+      (ae_of_all _ fun x ↦ ((fderiv ℝ g x).le_opENorm e).trans_eq (mul_comm _ _)) _
   have hpt : ∀ x, ‖fderiv ℝ f x‖ ≤ Lf.toReal := fun x ↦ by
     have h := Commutator.enorm_le_eLpNorm_top_of_continuous (hfC.continuous_fderiv one_ne_zero) x
     have h' := ENNReal.toReal_mono hdf.eLpNorm_ne_top h
@@ -703,13 +717,7 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
   set β : ℕ → ℝ≥0∞ := fun k ↦ eLpNorm (χ.blockFn k g) p volume with hβdef
   set Af : ℕ → ℝ≥0∞ := fun k ↦ weight s k * α k with hAfdef
   set Bg : ℕ → ℝ≥0∞ := fun k ↦ weight s k * β k with hBgdef
-  have hbf : χ.besovNorm s p q (ofFun p hf) = eLpNorm Af q Measure.count := by
-    rw [besovNorm]; congr 1; funext k
-    simp only [besovSeq, χ.distLpNorm_blockOp_ofFun k hf, Af, α]
-  have hbg : χ.besovNorm s p q (ofFun p hg) = eLpNorm Bg q Measure.count := by
-    rw [besovNorm]; congr 1; funext k
-    simp only [besovSeq, χ.distLpNorm_blockOp_ofFun k hg, Bg, β]
-  rw [hbf, hbg]
+  rw [χ.besovNorm_ofFun_eq hf, χ.besovNorm_ofFun_eq hg]
   -- the derivative blocks
   have hblkG : ∀ b, eLpNorm (χ.blockFn b G) p volume ≤
       Cd * ENNReal.ofReal ((2 : ℝ) ^ (b : ℝ)) * ‖e‖ₑ * ∑ c ∈ window b, β c := by
@@ -727,32 +735,11 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
     have hcore := Commutator.eLpNorm_commutator_le_near χ hp j hfi hf hGp hGi
     have hT1 := hcomm j hfd hfi hpt (χ.memLp_nearPart j hGp)
     rw [ENNReal.ofReal_toReal hdf.eLpNorm_ne_top] at hT1
-    have hH := Commutator.eLpNorm_nearPart_le_window (p := p) χ j (G := G)
     have htail := Commutator.eLpNorm_sub_lowPart_le χ hp j hf
     have hfirst : weight s j * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) *
         eLpNorm (χ.nearPart j G) p volume ≤
-          Cd * (4 * w ^ 3) * ‖e‖ₑ * ∑ a ∈ window j, ∑ b ∈ window a, ∑ c ∈ window b, Bg c := by
-      calc _ ≤ weight s j * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) *
-            ∑ a ∈ window j, ∑ b ∈ window a,
-              Cd * ENNReal.ofReal ((2 : ℝ) ^ (b : ℝ)) * ‖e‖ₑ * ∑ c ∈ window b, β c := by
-            gcongr
-            exact hH.trans (Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦ hblkG b)
-        _ = ∑ a ∈ window j, ∑ b ∈ window a, ∑ c ∈ window b, Cd * ‖e‖ₑ *
-              ((weight s j * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) *
-                ENNReal.ofReal ((2 : ℝ) ^ (b : ℝ))) * β c) := by
-            simp only [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦
-              Finset.sum_congr rfl fun c _ ↦ by ring
-        _ ≤ ∑ a ∈ window j, ∑ b ∈ window a, ∑ c ∈ window b, Cd * ‖e‖ₑ *
-              ((4 * w ^ 3 * weight s c) * β c) := by
-            refine Finset.sum_le_sum fun a ha ↦ Finset.sum_le_sum fun b hb ↦
-              Finset.sum_le_sum fun c hc ↦ ?_
-            have := Commutator.weight_mul_le_of_window (s := s) ha hb hc
-            gcongr
-        _ = _ := by
-            simp only [Finset.mul_sum, Bg]
-            refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦
-              Finset.sum_congr rfl fun c _ ↦ by ring
+          Cd * ‖e‖ₑ * (4 * w ^ 3) * ∑ a ∈ window j, ∑ b ∈ window a, ∑ c ∈ window b, Bg c :=
+      Commutator.weight_mul_eLpNorm_nearPart_le χ s j fun b ↦ (hblkG b).trans_eq (by ring)
     have hsecond : weight s j * ∑' d, Commutator.tailSeq α j d =
         ENNReal.ofReal ((2 : ℝ) ^ (2 * s)) * ∑' d, weight (-s) d * Commutator.tailSeq Af j d := by
       rw [← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left]
@@ -766,23 +753,13 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
             eLpNorm (χ.nearPart j G) p volume) +
           B * (1 + 5 * B) * ‖e‖ₑ * Lg * (weight s j * ∑' d, Commutator.tailSeq α j d) := by
           ring
-      _ ≤ Cc * Lf * (Cd * (4 * w ^ 3) * ‖e‖ₑ *
+      _ ≤ Cc * Lf * (Cd * ‖e‖ₑ * (4 * w ^ 3) *
             ∑ a ∈ window j, ∑ b ∈ window a, ∑ c ∈ window b, Bg c) +
           B * (1 + 5 * B) * ‖e‖ₑ * Lg * (ENNReal.ofReal ((2 : ℝ) ^ (2 * s)) *
             ∑' d, weight (-s) d * Commutator.tailSeq Af j d) := by
           rw [hsecond]; gcongr
       _ = _ := by ring
   -- summing in `ℓ^q`
-  have htailq : eLpNorm (fun j ↦ ∑' d, weight (-s) d * Commutator.tailSeq Af j d) q
-      Measure.count ≤ geomConst s 1 * eLpNorm Af q Measure.count := by
-    calc _ ≤ ∑' d, eLpNorm (fun j ↦ weight (-s) d * Commutator.tailSeq Af j d) q
-          Measure.count := eLpNorm_count_tsum_le _ hq
-      _ = ∑' d, weight (-s) d * eLpNorm (fun j ↦ Commutator.tailSeq Af j d) q Measure.count :=
-          tsum_congr fun d ↦ eLpNorm_count_const_mul _ _
-      _ ≤ ∑' d, weight (-s) d * eLpNorm Af q Measure.count :=
-          tsum_le_tsum fun d ↦ by
-            gcongr; exact Commutator.eLpNorm_count_tailSeq_le Af d
-      _ = _ := by rw [ENNReal.tsum_mul_right, Commutator.tsum_weight_neg]
   calc _ ≤ eLpNorm ((fun j ↦ k₁ * ∑ a ∈ window j, ∑ b ∈ window a, ∑ c ∈ window b, Bg c) +
           fun j ↦ k₂ * ∑' d, weight (-s) d * Commutator.tailSeq Af j d) q Measure.count :=
         eLpNorm_mono_eNorm (Measurable.of_discrete.aestronglyMeasurable)
@@ -795,14 +772,13 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
         k₂ * (geomConst s 1 * eLpNorm Af q Measure.count) := by
         rw [eLpNorm_count_const_mul, eLpNorm_count_const_mul]
         gcongr
-        exact Commutator.eLpNorm_count_window3_le Bg hq
+        exacts [Commutator.eLpNorm_count_window3_le Bg hq,
+          Commutator.eLpNorm_count_tsum_weight_mul_tailSeq_le s hq Af]
     _ = K₁ * ‖e‖ₑ * (Lf * eLpNorm Bg q Measure.count) +
         K₂ * ‖e‖ₑ * (eLpNorm Af q Measure.count * Lg) := by ring
     _ ≤ (K₁ + K₂) * ‖e‖ₑ * (Lf * eLpNorm Bg q Measure.count) +
         (K₁ + K₂) * ‖e‖ₑ * (eLpNorm Af q Measure.count * Lg) := by
-        gcongr
-        · exact le_self_add
-        · exact le_add_self
+        gcongr <;> simp
     _ = _ := by ring
 
 end Cutoff

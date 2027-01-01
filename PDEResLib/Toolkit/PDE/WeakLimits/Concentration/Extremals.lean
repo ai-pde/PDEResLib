@@ -140,6 +140,34 @@ theorem sobolevInf_pos_and_ne_top [Nontrivial F] (hp : 1 ≤ p) (hq0 : 0 < q) (h
     rw [h, ENNReal.top_mul hne] at h1
     exact hΦ.memLp_weakFDeriv.eLpNorm_ne_top (top_le_iff.1 h1)
 
+omit [FiniteDimensional ℝ F] in
+/-- **A normalised minimising sequence**: there are `vₙ` with `‖vₙ‖_{L^q} = 1`, whose gradients are
+bounded in `Lᵖ` with norms converging to the infimum, such that the closed unit ball carries at
+least half of the mass of `|vₙ|^q` and no open ball of radius `1` carries more than half. -/
+theorem exists_normalized_minimizing_seq (hp : 1 ≤ p) (hq0 : 0 < q) (hn : 0 < finrank ℝ E)
+    (hq : (q : ℝ)⁻¹ = p⁻¹ - (finrank ℝ E : ℝ)⁻¹) (hI : sobolevInf μ p q F ≠ ⊤) :
+    ∃ v : ℕ → E → F, (∀ n, MemD1 μ p q (v n)) ∧ (∀ n, eLpNorm (v n) q μ = 1) ∧
+      Tendsto (fun n ↦ eLpNorm (weakFDeriv μ ⊤ (v n)) p μ) atTop (𝓝 (sobolevInf μ p q F)) ∧
+      (∃ M : ℝ≥0∞, M ≠ ⊤ ∧ ∀ n, eLpNorm (weakFDeriv μ ⊤ (v n)) p μ ≤ M) ∧
+      (∀ n, 2⁻¹ ≤ ∫⁻ x in closedBall 0 1, ‖v n x‖ₑ ^ (q : ℝ) ∂μ) ∧
+      ∀ n z, ∫⁻ x in ball z 1, ‖v n x‖ₑ ^ (q : ℝ) ∂μ ≤ 2⁻¹ := by
+  have hne : {t | ∃ u : E → F, MemD1 μ p q u ∧ eLpNorm u q μ = 1 ∧
+      eLpNorm (weakFDeriv μ ⊤ u) p μ = t}.Nonempty := by
+    by_contra h
+    exact hI (by rw [sobolevInf, not_nonempty_iff_eq_empty.1 h, sInf_empty])
+  obtain ⟨s, hsa, hs, hsA⟩ := exists_seq_tendsto_sInf hne (OrderBot.bddBelow _)
+  choose u hu hu1 hus using hsA
+  choose v hv hv1 hvD hvc hvz using fun n ↦ (hu n).exists_normalized hp hq0 hn hq
+    (c := 2⁻¹) (by simp) (by
+      rw [← eLpNorm_nnreal_pow_eq_lintegral hq0.ne' (hu n).memLp.aestronglyMeasurable, hu1 n,
+        ENNReal.one_rpow]
+      exact ENNReal.inv_lt_one.2 (by norm_num))
+  simp only [hus] at hvD
+  refine ⟨v, hv, fun n ↦ (hv1 n).trans (hu1 n), hs.congr fun n ↦ (hvD n).symm,
+    ⟨s 0, ?_, fun n ↦ ?_⟩, hvc, hvz⟩
+  · exact hvD 0 ▸ (hv 0).memLp_weakFDeriv.eLpNorm_ne_top
+  · exact (hvD n).trans_le (hsa (Nat.zero_le n))
+
 /-- **Existence of extremal functions for the Sobolev inequality** (P.-L. Lions): let `1 < p < n`,
 `1/q = 1/p - 1/n`, and `F ≠ 0` finite-dimensional. There is `u ∈ L^q(E; F)` with `‖u‖_{L^q} = 1` and
 gradient in `Lᵖ` which minimises `‖Du‖_{Lᵖ}`; thus `‖w‖_{L^q} ‖Du‖_{Lᵖ} ≤ ‖Dw‖_{Lᵖ}` for every
@@ -179,34 +207,16 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
       _ = I⁻¹ ^ (p : ℝ) * T := by
           rw [ENNReal.mul_rpow_of_nonneg _ _ hp0'.le, ← ENNReal.rpow_mul,
             one_div_mul_cancel hp0'.ne', ENNReal.rpow_one]
-  -- a normalised minimising sequence
-  have hne : {t | ∃ u : E → F, MemD1 μ p q u ∧ eLpNorm u q μ = 1 ∧
-      eLpNorm (weakFDeriv μ ⊤ u) p μ = t}.Nonempty := by
-    by_contra h
-    rw [not_nonempty_iff_eq_empty] at h
-    exact hIt (by rw [hI, sobolevInf, h, sInf_empty])
-  obtain ⟨s, hsa, hs, hsA⟩ := exists_seq_tendsto_sInf hne (OrderBot.bddBelow _)
-  choose u hu hu1 hus using hsA
   have hhalf : (2 : ℝ≥0∞)⁻¹ < 1 := ENNReal.inv_lt_one.2 (by norm_num)
-  choose v hv hv1 hvD hvc hvz using fun n ↦ (hu n).exists_normalized hp.le hq0 hn hq
-    (c := 2⁻¹) (by simp) (by
-      rw [← eLpNorm_nnreal_pow_eq_lintegral hq0.ne' (hu n).memLp.aestronglyMeasurable, hu1 n,
-        ENNReal.one_rpow]
-      exact hhalf)
+  obtain ⟨v, hv, hv1, hvI, ⟨M, hM, hvM⟩, hvc, hvz⟩ :=
+    exists_normalized_minimizing_seq hp.le hq0 hn hq hIt
   have hvm (n : ℕ) := (hv n).memLp.aestronglyMeasurable
   have hDvm (n : ℕ) := (hv n).memLp_weakFDeriv.aestronglyMeasurable
-  have hvI : Tendsto (fun n ↦ eLpNorm (weakFDeriv μ ⊤ (v n)) p μ) atTop (𝓝 I) :=
-    hs.congr fun n ↦ by rw [hvD n, hus n]
-  have hs0 : s 0 ≠ ⊤ := by
-    rw [← hus 0]
-    exact (hu 0).memLp_weakFDeriv.eLpNorm_ne_top
   obtain ⟨φ, u₀, m, ν, hφ, hu₀, hmf, hνf, -, hloc, -, hmv, hνv, -, hνeq, hmle, hatom⟩ :=
-    MemD1.exists_subseq_concentration_compactness hp hpq hn hSt hS hv (M := 1 + s 0)
-      (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hs0⟩)
-      (fun n ↦ by rw [hv1 n, hu1 n]; exact le_self_add)
-      (fun n ↦ by rw [hvD n, hus n]; exact (hsa (Nat.zero_le n)).trans le_add_self)
+    MemD1.exists_subseq_concentration_compactness hp hpq hn hSt hS hv (M := 1 + M)
+      (by finiteness) (fun n ↦ (hv1 n).trans_le le_self_add) fun n ↦ (hvM n).trans le_add_self
   have hone (n : ℕ) : ∫⁻ x, ‖v n x‖ₑ ^ (q : ℝ) ∂μ = 1 := by
-    rw [← eLpNorm_nnreal_pow_eq_lintegral hq0.ne' (hvm n), hv1 n, hu1 n, ENNReal.one_rpow]
+    rw [← eLpNorm_nnreal_pow_eq_lintegral hq0.ne' (hvm n), hv1 n, ENNReal.one_rpow]
   -- the balance of the masses
   set γ := massAtInfinity (fun n x ↦ ‖v (φ n) x‖ₑ ^ (q : ℝ)) μ with hγ
   set κ := massAtInfinity (fun n x ↦ ‖weakFDeriv μ ⊤ (v (φ n)) x‖ₑ ^ (p : ℝ)) μ with hκ
@@ -253,42 +263,19 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
           rw [hbal2, ← ENNReal.mul_rpow_of_nonneg _ _ hp0'.le,
             ENNReal.inv_mul_cancel hI0.ne' hIt, ENNReal.one_rpow]
   -- atoms and infinity carry at most half of the mass
-  have hνx (x : E) : ν {x} ≤ 2⁻¹ := by
-    obtain ⟨χ, hχ, hχc, hχs, hχ1, hχI⟩ := exists_smooth_cutoff (isCompact_singleton (x := x))
-      (isOpen_ball : IsOpen (ball x 1)) (singleton_subset_iff.2 (mem_ball_self one_pos))
-    calc ν {x} = ∫⁻ y, ({x} : Set E).indicator 1 y ∂ν :=
-          (lintegral_indicator_one (measurableSet_singleton x)).symm
-      _ ≤ ∫⁻ y, ENNReal.ofReal (χ y) ∂ν := by
-          refine lintegral_mono fun y ↦ ?_
-          by_cases hy : y ∈ ({x} : Set E)
-          · simp [hy, hχ1 hy]
-          · simp [hy]
-      _ ≤ 2⁻¹ := by
-          refine le_of_tendsto' (hνv χ hχ.continuous hχc fun y ↦ (hχI y).1) fun n ↦ ?_
-          refine le_trans ?_ (hvz (φ n) x)
-          rw [← lintegral_indicator measurableSet_ball]
-          refine lintegral_mono fun y ↦ ?_
-          by_cases hy : y ∈ ball x 1
-          · rw [indicator_of_mem hy]
-            exact mul_le_of_le_one_left zero_le (ENNReal.ofReal_le_one.2 (hχI y).2)
-          · have h0 : χ y = 0 := by
-              by_contra h0
-              exact hy (hχs (subset_tsupport _ h0))
-            simp [h0]
+  have hνx (x : E) : ν {x} ≤ 2⁻¹ :=
+    (hνv.le_liminf_setLIntegral_of_subset isCompact_singleton isOpen_ball
+      (singleton_subset_iff.2 (mem_ball_self one_pos))).trans
+      (liminf_le_of_frequently_le' (.of_forall fun n ↦ hvz (φ n) x))
   have hγ2 : γ ≤ 2⁻¹ := by
     refine (iInf_le _ 1).trans (limsup_le_of_le (by isBoundedDefault) (.of_forall fun n ↦ ?_))
-    have h1 : ∫⁻ x in closedBall 0 1, ‖v (φ n) x‖ₑ ^ (q : ℝ) ∂μ +
-        ∫⁻ x in (ball 0 (((1 : ℕ) : ℝ) + 1))ᶜ, ‖v (φ n) x‖ₑ ^ (q : ℝ) ∂μ ≤ 1 := by
-      refine le_trans ?_ ((lintegral_add_compl (fun x ↦ ‖v (φ n) x‖ₑ ^ (q : ℝ))
-        (measurableSet_closedBall (x := (0 : E)) (ε := 1))).trans (hone (φ n))).le
-      have hsub : (ball (0 : E) (((1 : ℕ) : ℝ) + 1))ᶜ ⊆ (closedBall 0 1)ᶜ :=
-        compl_subset_compl.2 (closedBall_subset_ball (by norm_num))
-      exact add_le_add le_rfl (lintegral_mono' (Measure.restrict_mono hsub le_rfl) le_rfl)
-    have h2 : 2⁻¹ + ∫⁻ x in (ball 0 (((1 : ℕ) : ℝ) + 1))ᶜ, ‖v (φ n) x‖ₑ ^ (q : ℝ) ∂μ ≤
-        2⁻¹ + 2⁻¹ := by
-      rw [ENNReal.inv_two_add_inv_two]
-      exact le_trans (by gcongr; exact hvc (φ n)) h1
-    exact (ENNReal.add_le_add_iff_left (by simp)).1 h2
+    have hsub : (ball (0 : E) (((1 : ℕ) : ℝ) + 1))ᶜ ⊆ (closedBall 0 1)ᶜ :=
+      compl_subset_compl.2 (closedBall_subset_ball (by norm_num))
+    refine (ENNReal.add_le_add_iff_left (a := 2⁻¹) (by simp)).1 ?_
+    rw [ENNReal.inv_two_add_inv_two, ← hone (φ n),
+      ← lintegral_add_compl (μ := μ) (fun x ↦ ‖v (φ n) x‖ₑ ^ (q : ℝ))
+        (measurableSet_closedBall (x := (0 : E)) (ε := 1))]
+    exact add_le_add (hvc (φ n)) (lintegral_mono_set hsub)
   have hα1 : α = 1 := eq_one_of_sum_rpow_le (s := (p : ℝ) / q)
     ((div_lt_one hq0').2 hpqR) (by rw [← hνu]; exact hbal1) hle
     (fun x ↦ (hνx x).trans_lt hhalf) (hγ2.trans_lt hhalf)

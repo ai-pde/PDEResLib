@@ -72,9 +72,7 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 `μ(B(z, R) \ B(z, R')) = μ(B(0, R) \ B(0, R'))`. -/
 theorem measure_ball_diff_ball_eq [μ.IsAddLeftInvariant] (z : E) (R R' : ℝ) :
     μ (ball z R \ ball z R') = μ (ball (0 : E) R \ ball 0 R') := by
-  have e : ball z R \ ball z R' = (fun w ↦ -z + w) ⁻¹' (ball (0 : E) R \ ball 0 R') := by
-    ext w
-    simp [mem_ball, dist_eq_norm, neg_add_eq_sub]
+  have e : ball z R \ ball z R' = (fun w ↦ -z + w) ⁻¹' (ball (0 : E) R \ ball 0 R') := by simp
   rw [e, measure_preimage_add]
 
 end Shell

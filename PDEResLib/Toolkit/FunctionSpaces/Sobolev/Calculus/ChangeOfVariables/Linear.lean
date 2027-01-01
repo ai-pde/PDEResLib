@@ -272,8 +272,7 @@ theorem HasWeakFTaylorSeriesUpTo.comp_homeomorph_of_map_eq {k : ℕ}
   · have := ((hd j hj).comp_homeomorph_of_map_eq T hμ hA hT).continuousLinearMap_comp
       (ContinuousMultilinearMap.compContinuousLinearMapL fun _ ↦ A)
     convert this using 1
-    · ext x m
-      rfl
+    · simp
     · ext x v m
       simp only [continuousMultilinearCurryLeftEquiv_apply,
         ContinuousMultilinearMap.compContinuousLinearMap_apply, ContinuousLinearMap.comp_apply,

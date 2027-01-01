@@ -64,9 +64,7 @@ theorem MemWkp.tendsto_eLpNorm_weakIteratedFDeriv_comp_add_right_sub (hf : MemWk
     (show Tendsto (fun a : E ↦ -a) (𝓝 0) (𝓝 0) by simpa using (tendsto_neg (0 : E)))
   refine hlim.congr fun a ↦ eLpNorm_congr_ae ?_
   have h := hf.weakIteratedFDeriv_comp_add_right_ae_eq a hj
-  have htop : Opens.comap ⟨(· + a), continuous_add_const a⟩ (⊤ : Opens E) = ⊤ := by
-    ext x
-    simp
+  have htop : Opens.comap ⟨(· + a), continuous_add_const a⟩ (⊤ : Opens E) = ⊤ := by simp
   rw [htop] at h
   simp only [Opens.coe_top, Measure.restrict_univ] at h
   filter_upwards [h] with x hx

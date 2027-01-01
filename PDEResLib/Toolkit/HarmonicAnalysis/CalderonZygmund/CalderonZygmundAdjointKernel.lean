@@ -106,9 +106,7 @@ theorem conj_conv_adjKernel (K g : V → ℂ) (y : V) :
     (starRingEnd ℂ) (conv (adjKernel K) g y) = ∫ x, K (x - y) * (starRingEnd ℂ) (g x) := by
   unfold conv adjKernel
   rw [← integral_conj]
-  congr 1
-  funext x
-  rw [map_mul, Complex.conj_conj, neg_sub]
+  simp
 
 /-- **Pairing identity**: `∫ (K ∗ f) conj g = ∫ f conj (K̃ ∗ g)` for bounded continuous `K`,
 integrable `f, g`. -/

@@ -81,8 +81,7 @@ theorem ofReal_mul_enorm_weightInv_sq (s : ℝ) (ξ : E) :
   have hpos : (0 : ℝ) < 1 + ‖ξ‖ ^ 2 := by positivity
   have h : (1 + ‖ξ‖ ^ 2) ^ s * ((1 + ‖ξ‖ ^ 2) ^ (-s / 2)) ^ 2 = (1 : ℝ) := by
     rw [← Real.rpow_mul_natCast hpos.le, ← Real.rpow_add hpos]
-    ring_nf
-    exact Real.rpow_zero _
+    simp
   rw [weightInv, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs,
     abs_of_pos (Real.rpow_pos_of_pos hpos _), ← ENNReal.ofReal_pow (by positivity),
     ← ENNReal.ofReal_mul (by positivity), h, ENNReal.ofReal_one]

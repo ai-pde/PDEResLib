@@ -374,9 +374,7 @@ def weakPartialDeriv (α : Fin n → ℕ) (u : EuclideanSpace ℝ (Fin n) → F)
 @[simp]
 theorem weakPartialDeriv_zero : weakPartialDeriv μ Ω (0 : Fin n → ℕ) u = u := by
   have key : ∀ j (_ : j = 0) (v : Fin j → EuclideanSpace ℝ (Fin n)) x,
-      weakIteratedFDeriv μ Ω j u x v = u x := by
-    rintro j rfl v x
-    simp
+      weakIteratedFDeriv μ Ω j u x v = u x := by simp
   funext x
   exact key _ (by simp) _ x
 

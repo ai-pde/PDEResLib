@@ -173,70 +173,32 @@ theorem eLpNorm_coordHessian_le_of_schwartz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp
     have := hS i j (u m)
     rwa [hhess, hlap, BoundedMultiplierL2.eLpNorm_ofReal_comp,
       BoundedMultiplierL2.eLpNorm_ofReal_comp] at this
-  -- measurability
-  have hmeasH : ∀ (g : EuclideanSpace ℝ (Fin n) → ℝ), ContDiff ℝ 2 g → ∀ (k l : Fin n),
-      AEStronglyMeasurable (coordHessian g k l) volume :=
-    fun g hg k l ↦ (continuous_coordHessian hg k l).aestronglyMeasurable
-  -- the error terms
-  set a : ℕ → ℝ≥0∞ := fun m ↦
-    eLpNorm (coordHessian (mollify m v) i j - coordHessian v i j) p volume with ha
-  set b : ℕ → ℝ≥0∞ := fun m ↦
-    ∑ k, eLpNorm (coordHessian (mollify m v) k k - coordHessian v k k) p volume with hb
-  have hconv : ∀ k l : Fin n, Tendsto (fun m ↦
+  -- convergence of the Hessians and of the Laplacians in `L^p`
+  have hmem (k l : Fin n) : MemLp (coordHessian v k l) p volume :=
+    (continuous_coordHessian hv k l).memLp_of_hasCompactSupport
+      (hasCompactSupport_coordHessian hvc k l)
+  have hconv (k l : Fin n) : Tendsto (fun m ↦
       eLpNorm (coordHessian (mollify m v) k l - coordHessian v k l) p volume) atTop (𝓝 0) := by
-    intro k l
-    have h := tendsto_eLpNorm_mollify_sub
-      ((continuous_coordHessian hv k l).memLp_of_hasCompactSupport
-        (hasCompactSupport_coordHessian hvc k l)) hp1 hpt
-    refine h.congr fun m ↦ ?_
-    congr 1
-    funext x
-    rw [Pi.sub_apply, coordHessian_mollify m hv hvc]
-  have ha0 : Tendsto a atTop (𝓝 0) := hconv i j
-  have hb0 : Tendsto b atTop (𝓝 0) := by
-    have := tendsto_finsetSum (Finset.univ : Finset (Fin n)) fun k _ ↦ hconv k k
-    simpa [hb] using this
-  -- the bound for each `m`
-  have hbound : ∀ m, eLpNorm (coordHessian v i j) p volume ≤
-      a m + ENNReal.ofReal C * (b m + eLpNorm (laplacianCoord v) p volume) := by
-    intro m
-    have hF := hmeasH _ (hvm2 m) i j
-    have hG := hmeasH _ hv i j
-    have hΔm : AEStronglyMeasurable (laplacianCoord (mollify m v)) volume :=
-      (continuous_laplacianCoord (hvm2 m)).aestronglyMeasurable
-    have hΔ : AEStronglyMeasurable (laplacianCoord v) volume :=
-      (continuous_laplacianCoord hv).aestronglyMeasurable
-    have hsum : eLpNorm (laplacianCoord (mollify m v) - laplacianCoord v) p volume ≤ b m := by
-      have heq : laplacianCoord (mollify m v) - laplacianCoord v =
-          ∑ k, (coordHessian (mollify m v) k k - coordHessian v k k) := by
-        funext x
-        simp only [Pi.sub_apply, laplacianCoord, Finset.sum_apply, Finset.sum_sub_distrib]
-      rw [heq]
-      exact eLpNorm_sum_le hp1
-    calc eLpNorm (coordHessian v i j) p volume
-        = eLpNorm (coordHessian (mollify m v) i j -
-            (coordHessian (mollify m v) i j - coordHessian v i j)) p volume := by
-          congr 1; funext x; simp
-      _ ≤ eLpNorm (coordHessian (mollify m v) i j) p volume + a m :=
-          eLpNorm_sub_le hp1
-      _ ≤ ENNReal.ofReal C * eLpNorm (laplacianCoord (mollify m v)) p volume + a m :=
-          add_le_add (hest m) le_rfl
-      _ ≤ ENNReal.ofReal C * (b m + eLpNorm (laplacianCoord v) p volume) + a m := by
-          gcongr
-          calc eLpNorm (laplacianCoord (mollify m v)) p volume
-              = eLpNorm ((laplacianCoord (mollify m v) - laplacianCoord v) + laplacianCoord v)
-                  p volume := by rw [sub_add_cancel]
-            _ ≤ eLpNorm (laplacianCoord (mollify m v) - laplacianCoord v) p volume +
-                  eLpNorm (laplacianCoord v) p volume := eLpNorm_add_le hp1
-            _ ≤ _ := add_le_add hsum le_rfl
-      _ = _ := add_comm _ _
-  -- pass to the limit
-  have hlim : Tendsto
-      (fun m ↦ a m + ENNReal.ofReal C * (b m + eLpNorm (laplacianCoord v) p volume)) atTop
-      (𝓝 (0 + ENNReal.ofReal C * (0 + eLpNorm (laplacianCoord v) p volume))) :=
-    ha0.add (ENNReal.Tendsto.const_mul (hb0.add tendsto_const_nhds) (Or.inr ENNReal.ofReal_ne_top))
-  rw [zero_add, zero_add] at hlim
-  exact ge_of_tendsto hlim (Eventually.of_forall hbound)
+    simp only [coordHessian_mollify _ hv hvc]
+    exact tendsto_eLpNorm_mollify_sub (hmem k l) hp1 hpt
+  have hconvL : Tendsto (fun m ↦
+      eLpNorm (laplacianCoord (mollify m v) - laplacianCoord v) p volume) atTop (𝓝 0) := by
+    have hb := tendsto_finsetSum (Finset.univ : Finset (Fin n)) fun k _ ↦ hconv k k
+    rw [Finset.sum_const_zero] at hb
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hb (fun _ ↦ zero_le)
+      fun m ↦ ?_
+    have heq : laplacianCoord (mollify m v) - laplacianCoord v =
+        ∑ k, (coordHessian (mollify m v) k k - coordHessian v k k) := by
+      funext x
+      simp only [Pi.sub_apply, laplacianCoord, Finset.sum_apply, Finset.sum_sub_distrib]
+    rw [heq]
+    exact eLpNorm_sum_le hp1
+  have hmemL : MemLp (laplacianCoord v) p volume := memLp_finsetSum _ fun k _ ↦ hmem k k
+  have : Fact (1 ≤ p) := ⟨hp1⟩
+  exact le_of_tendsto_of_tendsto'
+    (PDEResLib.tendsto_eLpNorm_of_tendsto_eLpNorm_sub (hmem i j) (hconv i j))
+    (ENNReal.Tendsto.const_mul (PDEResLib.tendsto_eLpNorm_of_tendsto_eLpNorm_sub hmemL hconvL)
+      (.inr ENNReal.ofReal_ne_top)) hest
 
 /-- **The Calderón–Zygmund inequality for the Laplacian**: for every dimension `n` and every
 `1 < p < ∞`, `CZLaplacian.SecondDerivativeLp n p` holds, i.e. there is `C_CZ(n, p) ≥ 0` with

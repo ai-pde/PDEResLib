@@ -27,9 +27,7 @@ theorem directionalDerivatives_cons (v : V) (l : List V) (f : V → ℂ) :
 
 /-- A directional derivative of a smooth function is smooth. -/
 private theorem contDiff_directionalDerivative {f : V → ℂ}
-    (hf : ContDiff ℝ ∞ f) (v : V) : ContDiff ℝ ∞ (fun x ↦ fderiv ℝ f x v) := by
-  have h : ContDiff ℝ ∞ (fderiv ℝ f) := hf.fderiv_right (by simp)
-  exact h.clm_apply contDiff_const
+    (hf : ContDiff ℝ ∞ f) (v : V) : ContDiff ℝ ∞ (fun x ↦ fderiv ℝ f x v) := by fun_prop
 
 /-- The iterated directional derivatives of a smooth function are smooth. -/
 theorem contDiff_directionalDerivatives (l : List V) {f : V → ℂ} (hf : ContDiff ℝ ∞ f) :
@@ -148,9 +146,7 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- If `IsMixedDerivativeWord l`, then `l.length` is bounded above by `4`. -/
 theorem IsMixedDerivativeWord.length_le {l : List (I ⊕ I)}
     (hl : IsMixedDerivativeWord l) : l.length ≤ 4 := by
-  have he : (fun x : I ⊕ I ↦ decide (¬ x.isLeft = true)) = Sum.isRight := by
-    funext x
-    cases x <;> rfl
+  have he : (fun x : I ⊕ I ↦ decide (¬ x.isLeft = true)) = Sum.isRight := by simp
   rw [List.length_eq_countP_add_countP Sum.isLeft, he]
   exact Nat.add_le_add hl.1 hl.2
 
@@ -343,24 +339,13 @@ theorem exists_lintegral_sq_localSymbol_helmholtz_le (w : 𝓢(E, ℂ))
       exact hh [.inr j, .inr j, .inl i, .inl i]
         (by simp [IsMixedDerivativeWord, List.countP_cons])
     refine (norm_helmholtzFst_helmholtzSnd_le f x h0 h1 h2 h12).trans_eq ?_
-    dsimp [c]
-    ring
-  calc
-    _ ≤ ∫⁻ x : P, S.indicator (fun _ ↦ ENNReal.ofReal (c * M) ^ 2) x := by
-      apply lintegral_mono
-      intro x
-      change ‖helmholtzFst (helmholtzSnd f) x‖ₑ ^ 2 ≤
-        S.indicator (fun _ ↦ ENNReal.ofReal (c * M) ^ 2) x
-      by_cases hx : x ∈ S
-      · rw [Set.indicator_of_mem hx, ← ofReal_norm]
-        exact pow_le_pow_left (ENNReal.ofReal_le_ofReal (hpt x)) 2
-      · simp [Set.indicator_of_notMem hx, hzero x hx]
-    _ = _ := by
-      rw [lintegral_indicator hSc.isClosed.measurableSet, lintegral_const,
-        Measure.restrict_apply_univ, ENNReal.ofReal_mul hc]
-      dsimp [D]
-      rw [mul_pow, mul_pow, mul_pow, VolterraKernel.rpow_half_pow_two]
-      ac_rfl
+    linarith
+  rw [← eLpNorm_two_sq (SchwartzMap.continuous _).aestronglyMeasurable]
+  refine pow_le_pow_left₀ zero_le ((eLpNorm_le_of_norm_le_of_support_subset
+    (SchwartzMap.continuous _).aestronglyMeasurable (fun x hx ↦ not_not.1 fun h ↦ hx (hzero x h))
+    (.of_forall hpt) 2).trans_eq ?_) 2
+  rw [ENNReal.ofReal_mul hc, ENNReal.toReal_ofNat, ← one_div]
+  ring
 
 end Blocks
 

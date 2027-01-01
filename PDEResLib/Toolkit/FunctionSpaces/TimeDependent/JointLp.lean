@@ -186,8 +186,7 @@ theorem continuous_sectionLp_of_hasCompactSupport [Fact (1 ≤ p)] (hf : Continu
   refine (ENNReal.toReal_mono hlt h1).trans_lt ?_
   rw [ENNReal.toReal_mul, ← ENNReal.toReal_rpow, ENNReal.toReal_ofReal (div_pos hε hM).le,
     mul_div_assoc', div_lt_iff₀ hM]
-  have : 0 ≤ (ν K).toReal ^ p.toReal⁻¹ := by positivity
-  nlinarith
+  linarith
 
 end Continuity
 

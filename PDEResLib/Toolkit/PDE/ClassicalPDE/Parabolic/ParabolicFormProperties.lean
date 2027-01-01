@@ -99,216 +99,27 @@ lemma coeff_integrable
 
 end Measure
 
-/-- **(B1) Bilinear-form boundedness** `b(u,v) < M(d^2+d+1)*uv norms . -/
-lemma parabilinform_bound (M : ℝ) (hM : P.IsBounded M) (u v : H1Zero volume Ω ℝ) :
-    |parabilinform P u v| ≤ M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖u‖ * ‖v‖ := by
-  obtain ⟨hMa, hMb, hMc⟩ := hM
-  have hMnn : 0 ≤ M := (abs_nonneg _).trans (hMc 0)
-  set Du := fun i : Fin d ↦ u.val.partialDerivLp i le_rfl
-  set Dv := fun i : Fin d ↦ v.val.partialDerivLp i le_rfl
-  -- per-term bounds, all ≤ M‖u‖‖v‖
-  have key_a : ∀ i j, |∫ x in Ω, P.a i j x * Du i x * Dv j x| ≤ M * ‖u‖ * ‖v‖ := by
-    intro i j
-    refine (coeff_integral_bound_Lp (P.a i j) (P.aMeasurable i j).aestronglyMeasurable (hMa i j)
-      (Du i) (Dv j)).trans ?_
-    rw [mul_assoc]
-    exact mul_le_mul_of_nonneg_left
-      (mul_le_mul (u.val.norm_partialDerivLp_le i le_rfl) (v.val.norm_partialDerivLp_le j le_rfl)
-        (norm_nonneg _) (norm_nonneg _)) hMnn
-  have key_b : ∀ i, |∫ x in Ω, P.b i x * Du i x * v.val x| ≤ M * ‖u‖ * ‖v‖ := by
-    intro i
-    refine (coeff_integral_bound_Lp (P.b i) (P.bMeasurable i).aestronglyMeasurable (hMb i)
-      (Du i) v.val.toLp).trans ?_
-    rw [mul_assoc]
-    exact mul_le_mul_of_nonneg_left
-      (mul_le_mul (u.val.norm_partialDerivLp_le i le_rfl) (HkZero.norm_toLpCLM_apply_le (𝕜 := ℝ) v)
-        (norm_nonneg _) (norm_nonneg _)) hMnn
-  have key_c : |∫ x in Ω, P.c x * u.val x * v.val x| ≤ M * ‖u‖ * ‖v‖ := by
-    refine (coeff_integral_bound_Lp P.c P.cMeasurable.aestronglyMeasurable hMc u.val.toLp
-      v.val.toLp).trans ?_
-    rw [mul_assoc]
-    exact mul_le_mul_of_nonneg_left
-      (mul_le_mul (HkZero.norm_toLpCLM_apply_le (𝕜 := ℝ) u)
-        (HkZero.norm_toLpCLM_apply_le (𝕜 := ℝ) v) (norm_nonneg _) (norm_nonneg _)) hMnn
-  -- integrability for the integral splits
-  have hIa : ∀ i j, Integrable (fun x ↦ P.a i j x * Du i x * Dv j x) (volume.restrict Ω) :=
-    fun i j ↦ coeff_integrable (P.a i j) (P.aMeasurable i j).aestronglyMeasurable (hMa i j) _ _
-      (Lp.memLp _) (Lp.memLp _)
-  have hIaj : ∀ i, Integrable
-      (fun x ↦ ∑ j, P.a i j x * Du i x * Dv j x) (volume.restrict Ω) :=
-    fun i ↦ integrable_finsetSum _ (fun j _ ↦ hIa i j)
-  have hIA : Integrable
-      (fun x ↦ ∑ i, ∑ j, P.a i j x * Du i x * Dv j x) (volume.restrict Ω) :=
-    integrable_finsetSum _ (fun i _ ↦ hIaj i)
-  have hIb : ∀ i, Integrable (fun x ↦ P.b i x * Du i x * v.val x) (volume.restrict Ω) :=
-    fun i ↦ coeff_integrable (P.b i) (P.bMeasurable i).aestronglyMeasurable (hMb i) _ _ (Lp.memLp _)
-      (Lp.memLp v.val.toLp)
-  have hIB : Integrable (fun x ↦ ∑ i, P.b i x * Du i x * v.val x) (volume.restrict Ω) :=
-    integrable_finsetSum _ (fun i _ ↦ hIb i)
-  have hIC : Integrable (fun x ↦ P.c x * u.val x * v.val x) (volume.restrict Ω) :=
-    coeff_integrable P.c P.cMeasurable.aestronglyMeasurable hMc _ _ (Lp.memLp u.val.toLp)
-      (Lp.memLp v.val.toLp)
-  -- single-lambda integrability for the `A+B` group (so `integral_add` β-matches the goal)
-  have hIAB : Integrable
-      (fun x ↦ (∑ i, ∑ j, P.a i j x * Du i x * Dv j x)
-        + (∑ i, P.b i x * Du i x * v.val x)) (volume.restrict Ω) := hIA.add hIB
-  -- split the integral into the three groups
-  have heq : parabilinform P u v
-      = (∑ i, ∑ j, ∫ x in Ω, P.a i j x * Du i x * Dv j x)
-        + (∑ i, ∫ x in Ω, P.b i x * Du i x * v.val x)
-        + (∫ x in Ω, P.c x * u.val x * v.val x) := by
-    unfold parabilinform
-    rw [integral_add hIAB hIC, integral_add hIA hIB,
-        integral_finsetSum Finset.univ (fun i _ ↦ hIaj i),
-        integral_finsetSum Finset.univ (fun i _ ↦ hIb i),
-        Finset.sum_congr rfl (fun i (_ : i ∈ (Finset.univ : Finset (Fin d))) ↦
-          integral_finsetSum Finset.univ (fun j _ ↦ hIa i j))]
-  rw [heq]
-  -- bound each group
-  have bound_a :
-      |∑ i, ∑ j, ∫ x in Ω, P.a i j x * Du i x * Dv j x| ≤ (d : ℝ) ^ 2 * (M * ‖u‖ * ‖v‖) := by
-    have heval : (∑ _i : Fin d, ∑ _j : Fin d, M * ‖u‖ * ‖v‖)
-        = (d : ℝ) ^ 2 * (M * ‖u‖ * ‖v‖) := by
-      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      ring
-    calc |∑ i, ∑ j, ∫ x in Ω, P.a i j x * Du i x * Dv j x|
-        ≤ ∑ i, |∑ j, ∫ x in Ω, P.a i j x * Du i x * Dv j x| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ i, ∑ j, |∫ x in Ω, P.a i j x * Du i x * Dv j x| :=
-          Finset.sum_le_sum (fun i _ ↦ Finset.abs_sum_le_sum_abs _ _)
-      _ ≤ ∑ _i : Fin d, ∑ _j : Fin d, M * ‖u‖ * ‖v‖ :=
-          Finset.sum_le_sum (fun i _ ↦ Finset.sum_le_sum (fun j _ ↦ key_a i j))
-      _ = (d : ℝ) ^ 2 * (M * ‖u‖ * ‖v‖) := heval
-  have bound_b :
-      |∑ i, ∫ x in Ω, P.b i x * Du i x * v.val x| ≤ (d : ℝ) * (M * ‖u‖ * ‖v‖) := by
-    have heval : (∑ _i : Fin d, M * ‖u‖ * ‖v‖) = (d : ℝ) * (M * ‖u‖ * ‖v‖) := by
-      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    calc |∑ i, ∫ x in Ω, P.b i x * Du i x * v.val x|
-        ≤ ∑ i, |∫ x in Ω, P.b i x * Du i x * v.val x| := Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _i : Fin d, M * ‖u‖ * ‖v‖ := Finset.sum_le_sum (fun i _ ↦ key_b i)
-      _ = (d : ℝ) * (M * ‖u‖ * ‖v‖) := heval
-  calc |(∑ i, ∑ j, ∫ x in Ω, P.a i j x * Du i x * Dv j x)
-          + (∑ i, ∫ x in Ω, P.b i x * Du i x * v.val x)
-          + (∫ x in Ω, P.c x * u.val x * v.val x)|
-      ≤ |∑ i, ∑ j, ∫ x in Ω, P.a i j x * Du i x * Dv j x|
-        + |∑ i, ∫ x in Ω, P.b i x * Du i x * v.val x|
-        + |∫ x in Ω, P.c x * u.val x * v.val x| :=
-        (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
-    _ ≤ (d : ℝ) ^ 2 * (M * ‖u‖ * ‖v‖) + (d : ℝ) * (M * ‖u‖ * ‖v‖) + M * ‖u‖ * ‖v‖ :=
-        add_le_add (add_le_add bound_a bound_b) key_c
-    _ = M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖u‖ * ‖v‖ := by ring
+variable {P} in
+/-- The principal part `Σᵢⱼ aᵢⱼ ∂ᵢu ∂ⱼv` is integrable. -/
+private lemma integrable_principal {M : ℝ} (hMa : ∀ i j, ∀ x, |P.a i j x| ≤ M)
+    (u v : H1Zero volume Ω ℝ) :
+    Integrable (fun x ↦ ∑ i, ∑ j,
+      P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
+      (volume.restrict Ω) :=
+  integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦
+    coeff_integrable (P.a i j) (P.aMeasurable i j).aestronglyMeasurable (hMa i j) _ _ (Lp.memLp _)
+      (Lp.memLp _)
 
-/-- parabolic condition applied to ej,ei = diu,dju -/
-lemma parabilinform_principal_lower {θ M : ℝ}
-    (hP_para : P.IsUniformlyParabolic Ω θ) (hMa : ∀ i j, ∀ x, |P.a i j x| ≤ M)
-    (u : H1Zero volume Ω ℝ) :
-    θ * (∑ i : Fin d, ∫ x in Ω, u.val.partialDerivLp i le_rfl x * u.val.partialDerivLp i le_rfl x)
-      ≤ ∫ x in Ω, (∑ i, ∑ j,
-          P.a i j x * u.val.partialDerivLp i le_rfl x * u.val.partialDerivLp j le_rfl x) := by
-  set Du := fun i : Fin d ↦ u.val.partialDerivLp i le_rfl
-  have hIsq : ∀ i, Integrable (fun x ↦ Du i x * Du i x) (volume.restrict Ω) :=
-    fun i ↦ (Lp.memLp (Du i)).integrable_mul (Lp.memLp (Du i))
-  have hIa : ∀ i j, Integrable
-      (fun x ↦ P.a i j x * Du i x * Du j x) (volume.restrict Ω) :=
-    fun i j ↦ coeff_integrable (P.a i j) (P.aMeasurable i j).aestronglyMeasurable (hMa i j) _ _
-      (Lp.memLp _) (Lp.memLp _)
-  have hIA : Integrable
-      (fun x ↦ ∑ i, ∑ j, P.a i j x * Du i x * Du j x) (volume.restrict Ω) :=
-    integrable_finsetSum _ (fun i _ ↦ integrable_finsetSum _ (fun j _ ↦ hIa i j))
-  have hIsum : Integrable (fun x ↦ ∑ i, Du i x * Du i x) (volume.restrict Ω) :=
-    integrable_finsetSum _ (fun i _ ↦ hIsq i)
-  rw [← integral_finsetSum Finset.univ (fun i _ ↦ hIsq i), ← integral_const_mul]
-  refine integral_mono_ae (hIsum.const_mul θ) hIA ?_
-  filter_upwards [hP_para.2] with x hx
-  have h := hx (fun i ↦ Du i x)
-  simpa only [pow_two] using h
-
-/-- Gårding coercivity: `(θ/2)‖u‖²_{H¹} − C ‖u‖²_{L²} ≤ B[u, u]`. This is Gårding's inequality. -/
-lemma half_mul_sq_sub_mul_sq_le_parabilinform {θ M : ℝ} (hθ : 0 < θ) (hMpos : 0 < M)
-    (hP_para : P.IsUniformlyParabolic Ω θ) (hP_bdd : P.IsBounded M) (u : H1Zero volume Ω ℝ) :
-    (θ / 2) * ‖u‖ ^ 2 - (θ / 2 + M + M ^ 2 * (d : ℝ) / (2 * θ)) * ‖u.val.toLp‖ ^ 2
-      ≤ parabilinform P u u := by
-  obtain ⟨hMa, hMb, hMc⟩ := hP_bdd
-  have hM0 : M ≠ 0 := hMpos.ne'
-  have hθ0 : θ ≠ 0 := hθ.ne'
-  set Du := fun i : Fin d ↦ u.val.partialDerivLp i le_rfl
-  have huf : MemLp (u.val : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
-    Lp.memLp u.val.toLp
-  -- integrability of each group
-  have hIa : ∀ i j, Integrable
-      (fun x ↦ P.a i j x * Du i x * Du j x) (volume.restrict Ω) :=
-    fun i j ↦ coeff_integrable (P.a i j) (P.aMeasurable i j).aestronglyMeasurable (hMa i j) _ _
-      (Lp.memLp _) (Lp.memLp _)
-  have hIA : Integrable
-      (fun x ↦ ∑ i, ∑ j, P.a i j x * Du i x * Du j x) (volume.restrict Ω) :=
-    integrable_finsetSum _ (fun i _ ↦ integrable_finsetSum _ (fun j _ ↦ hIa i j))
-  have hIb_term : ∀ i, Integrable
-      (fun x ↦ P.b i x * Du i x * u.val x) (volume.restrict Ω) :=
-    fun i ↦ coeff_integrable (P.b i) (P.bMeasurable i).aestronglyMeasurable (hMb i)
-      _ _ (Lp.memLp _) huf
-  have hIB : Integrable
-      (fun x ↦ ∑ i, P.b i x * Du i x * u.val x) (volume.restrict Ω) :=
-    integrable_finsetSum _ (fun i _ ↦ hIb_term i)
-  have hIC : Integrable (fun x ↦ P.c x * u.val x * u.val x) (volume.restrict Ω) :=
-    coeff_integrable P.c P.cMeasurable.aestronglyMeasurable hMc _ _ huf huf
-  have hIAB : Integrable
-      (fun x ↦ (∑ i, ∑ j, P.a i j x * Du i x * Du j x)
-        + (∑ i, P.b i x * Du i x * u.val x)) (volume.restrict Ω) := hIA.add hIB
-  -- the three groups
-  have hsplit : parabilinform P u u
-      = (∫ x in Ω, (∑ i, ∑ j, P.a i j x * Du i x * Du j x))
-        + (∫ x in Ω, (∑ i, P.b i x * Du i x * u.val x))
-        + (∫ x in Ω, P.c x * u.val x * u.val x) := by
-    unfold parabilinform
-    rw [integral_add hIAB hIC, integral_add hIA hIB]
-  -- principal lower bound (G1), restated with L² norms
-  have hIa_lb : θ * (∑ i : Fin d, ‖Du i‖ ^ 2)
-      ≤ ∫ x in Ω, (∑ i, ∑ j, P.a i j x * Du i x * Du j x) := by
-    have hg := parabilinform_principal_lower (P := P) hP_para hMa u
-    rwa [Finset.sum_congr rfl (fun i (_ : i ∈ (Finset.univ : Finset (Fin d))) ↦
-      (norm_sq_eq_integral_mul_self (Du i)).symm)] at hg
-  -- b-term: |I_b| ≤ (θ/2) S + (M²d/2θ) L
-  have hIb_ub : |∫ x in Ω, (∑ i, P.b i x * Du i x * u.val x)|
-      ≤ (θ / 2) * (∑ i : Fin d, ‖Du i‖ ^ 2) + M ^ 2 * (d : ℝ) / (2 * θ) * ‖u.val.toLp‖ ^ 2 := by
-    have hε : (0:ℝ) < θ / (2 * M) := div_pos hθ (by positivity)
-    have hstep : ∀ i : Fin d,
-        |∫ x in Ω, P.b i x * Du i x * u.val x|
-        ≤ M * ((θ / (2 * M)) * ‖Du i‖ ^ 2 + ‖u.val.toLp‖ ^ 2 / (4 * (θ / (2 * M)))) := by
-      intro i
-      refine (coeff_integral_bound_Lp (P.b i) (P.bMeasurable i).aestronglyMeasurable (hMb i)
-        (Du i) u.val.toLp).trans ?_
-      exact mul_le_mul_of_nonneg_left (mul_le_mul_sq_add_sq_div_four_mul hε) hMpos.le
-    have hterm : ∀ i : Fin d, M * ((θ / (2 * M)) * ‖Du i‖ ^ 2
-          + ‖u.val.toLp‖ ^ 2 / (4 * (θ / (2 * M))))
-        = (θ / 2) * ‖Du i‖ ^ 2 + M ^ 2 / (2 * θ) * ‖u.val.toLp‖ ^ 2 := by
-      intro i; field_simp; ring
-    rw [integral_finsetSum Finset.univ (fun i _ ↦ hIb_term i)]
-    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    refine (Finset.sum_le_sum (fun i _ ↦ hstep i)).trans (le_of_eq ?_)
-    rw [Finset.sum_congr rfl (fun i _ ↦ hterm i), Finset.sum_add_distrib, ← Finset.mul_sum,
-        Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    ring
-  -- c-term: |I_c| ≤ M L
-  have hIc_ub : |∫ x in Ω, P.c x * u.val x * u.val x| ≤ M * ‖u.val.toLp‖ ^ 2 := by
-    have h := coeff_integral_bound_Lp P.c P.cMeasurable.aestronglyMeasurable hMc
-      u.val.toLp u.val.toLp
-    rwa [← pow_two] at h
-  -- the `H¹` norm in coordinates
-  have hA2 : ‖u‖ ^ 2 = ‖u.val.toLp‖ ^ 2 + ∑ i : Fin d, ‖Du i‖ ^ 2 :=
-    WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
-  -- combine
-  rw [hsplit]
-  have hval : (θ / 2) * ‖u‖ ^ 2
-        - (θ / 2 + M + M ^ 2 * (d : ℝ) / (2 * θ)) * ‖u.val.toLp‖ ^ 2
-      = θ * (∑ i : Fin d, ‖Du i‖ ^ 2)
-        - ((θ / 2) * (∑ i : Fin d, ‖Du i‖ ^ 2)
-            + M ^ 2 * (d : ℝ) / (2 * θ) * ‖u.val.toLp‖ ^ 2)
-        - M * ‖u.val.toLp‖ ^ 2 := by
-    rw [hA2]; ring
-  rw [hval]
-  have hb := neg_abs_le (∫ x in Ω, (∑ i, P.b i x * Du i x * u.val x))
-  have hc := neg_abs_le (∫ x in Ω, P.c x * u.val x * u.val x)
-  linarith [hIa_lb, hIb_ub, hIc_ub, hb, hc]
+variable {P} in
+/-- The drift part `Σᵢ bᵢ ∂ᵢu v` and the potential part `c u v` are integrable. -/
+private lemma integrable_drift_and_potential {M : ℝ} (hP : P.IsBounded M)
+    (u v : H1Zero volume Ω ℝ) :
+    Integrable (fun x ↦ ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x)
+      (volume.restrict Ω) ∧
+    Integrable (fun x ↦ P.c x * u.val x * v.val x) (volume.restrict Ω) :=
+  ⟨integrable_finsetSum _ fun i _ ↦ coeff_integrable (P.b i) (P.bMeasurable i).aestronglyMeasurable
+    (hP.2.1 i) _ _ (Lp.memLp _) (Lp.memLp v.val.toLp), coeff_integrable P.c
+    P.cMeasurable.aestronglyMeasurable hP.2.2 _ _ (Lp.memLp u.val.toLp) (Lp.memLp v.val.toLp)⟩
 
 /-- The full bilinear-form integrand is integrable -/
 lemma parabilinform_integrand_integrable {M : ℝ} (hP_bdd : P.IsBounded M)
@@ -316,23 +127,10 @@ lemma parabilinform_integrand_integrable {M : ℝ} (hP_bdd : P.IsBounded M)
     Integrable (fun x ↦
       (∑ i, ∑ j, P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
       + (∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x)
-      + P.c x * u.val x * v.val x) (volume.restrict Ω) := by
-  obtain ⟨hMa, hMb, hMc⟩ := hP_bdd
-  have hA : Integrable (fun x ↦ ∑ i, ∑ j,
-      P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
-      (volume.restrict Ω) :=
-    integrable_finsetSum _ (fun i _ ↦ integrable_finsetSum _ (fun j _ ↦
-      coeff_integrable (P.a i j) (P.aMeasurable i j).aestronglyMeasurable (hMa i j) _ _ (Lp.memLp _)
-        (Lp.memLp _)))
-  have hB : Integrable
-      (fun x ↦ ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x) (volume.restrict Ω) :=
-    integrable_finsetSum _ (fun i _ ↦
-      coeff_integrable (P.b i) (P.bMeasurable i).aestronglyMeasurable (hMb i) _ _
-      (Lp.memLp _) (Lp.memLp v.val.toLp))
-  have hC : Integrable (fun x ↦ P.c x * u.val x * v.val x) (volume.restrict Ω) :=
-    coeff_integrable P.c P.cMeasurable.aestronglyMeasurable hMc _ _ (Lp.memLp u.val.toLp)
-      (Lp.memLp v.val.toLp)
-  exact (hA.add hB).add hC
+      + P.c x * u.val x * v.val x) (volume.restrict Ω) :=
+ 
+  ((integrable_principal hP_bdd.1 u v).add (integrable_drift_and_potential hP_bdd u v).1).add
+    (integrable_drift_and_potential hP_bdd u v).2
 
 /-- The form split into its principal, drift and potential parts:
 `B[u,v] = ∫ Σᵢⱼ aᵢⱼ ∂ᵢu ∂ⱼv + ∫ Σᵢ bᵢ ∂ᵢu v + ∫ c u v`. -/
@@ -342,26 +140,54 @@ lemma parabilinform_eq_add {M : ℝ} (hP_bdd : P.IsBounded M) (u v : H1Zero volu
           P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
         + (∫ x in Ω, ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x)
         + ∫ x in Ω, P.c x * u.val x * v.val x := by
-  obtain ⟨hMa, hMb, hMc⟩ := hP_bdd
-  have hA : Integrable (fun x ↦ ∑ i, ∑ j,
-      P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
-      (volume.restrict Ω) :=
-    integrable_finsetSum _ (fun i _ ↦ integrable_finsetSum _ (fun j _ ↦
-      coeff_integrable (P.a i j) (P.aMeasurable i j).aestronglyMeasurable (hMa i j) _ _ (Lp.memLp _)
-        (Lp.memLp _)))
-  have hB : Integrable
-      (fun x ↦ ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x) (volume.restrict Ω) :=
-    integrable_finsetSum _ (fun i _ ↦
-      coeff_integrable (P.b i) (P.bMeasurable i).aestronglyMeasurable (hMb i) _ _
-      (Lp.memLp _) (Lp.memLp v.val.toLp))
-  have hC : Integrable (fun x ↦ P.c x * u.val x * v.val x) (volume.restrict Ω) :=
-    coeff_integrable P.c P.cMeasurable.aestronglyMeasurable hMc _ _ (Lp.memLp u.val.toLp)
-      (Lp.memLp v.val.toLp)
-  have hAB : Integrable (fun x ↦ (∑ i, ∑ j,
-      P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x)
-      + ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * v.val x) (volume.restrict Ω) := hA.add hB
-  unfold parabilinform
-  rw [integral_add hAB hC, integral_add hA hB]
+  have hA := integrable_principal hP_bdd.1 u v
+  obtain ⟨hB, hC⟩ := integrable_drift_and_potential hP_bdd u v
+  rw [parabilinform, integral_add (hA.fun_add hB) hC, integral_add hA hB]
+
+/-- **(B1) Bilinear-form boundedness** `b(u,v) < M(d^2+d+1)*uv norms . -/
+lemma parabilinform_bound (M : ℝ) (hM : P.IsBounded M) (u v : H1Zero volume Ω ℝ) :
+    |parabilinform P u v| ≤ M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖u‖ * ‖v‖ := by
+  have hMnn : 0 ≤ M := (abs_nonneg _).trans (hM.2.2 0)
+  have hu := HkZero.norm_toLpCLM_apply_le (𝕜 := ℝ) u
+  have hv := HkZero.norm_toLpCLM_apply_le (𝕜 := ℝ) v
+  have hDu (i : Fin d) := u.val.norm_partialDerivLp_le i le_rfl
+  have hDv (i : Fin d) := v.val.norm_partialDerivLp_le i le_rfl
+  -- every coefficient term is at most `M ‖u‖ ‖v‖`
+  have key {a : EuclideanSpace ℝ (Fin d) → ℝ} (ha : Measurable a) (hMa : ∀ x, |a x| ≤ M)
+      (f g : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) (hf : ‖f‖ ≤ ‖u‖)
+      (hg : ‖g‖ ≤ ‖v‖) : ‖∫ x in Ω, a x * f x * g x‖ ≤ M * (‖u‖ * ‖v‖) :=
+    (coeff_integral_bound_Lp a ha.aestronglyMeasurable hMa f g).trans (by gcongr)
+  rw [parabilinform_eq_add P hM, integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦
+      coeff_integrable _ (P.aMeasurable i j).aestronglyMeasurable (hM.1 i j) _ _ (Lp.memLp _)
+        (Lp.memLp _),
+    integral_finsetSum _ fun i _ ↦ coeff_integrable _ (P.bMeasurable i).aestronglyMeasurable
+      (hM.2.1 i) _ _ (Lp.memLp _) (Lp.memLp v.val.toLp)]
+  simp_rw [integral_finsetSum _ fun j _ ↦ coeff_integrable _
+    (P.aMeasurable _ j).aestronglyMeasurable (hM.1 _ j) _ _ (Lp.memLp _) (Lp.memLp _)]
+  refine (norm_add₃_le.trans (add_le_add_three
+    (norm_sum_le_of_le _ fun i _ ↦ norm_sum_le_of_le _ fun j _ ↦
+      key (P.aMeasurable i j) (hM.1 i j) _ _ (hDu i) (hDv j))
+    (norm_sum_le_of_le _ fun i _ ↦ key (P.bMeasurable i) (hM.2.1 i) _ v.val.toLp (hDu i) hv)
+    (key P.cMeasurable hM.2.2 u.val.toLp v.val.toLp hu hv))).trans_eq ?_
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  ring
+
+/-- parabolic condition applied to ej,ei = diu,dju -/
+lemma parabilinform_principal_lower {θ M : ℝ}
+    (hP_para : P.IsUniformlyParabolic Ω θ) (hMa : ∀ i j, ∀ x, |P.a i j x| ≤ M)
+    (u : H1Zero volume Ω ℝ) :
+    θ * (∑ i : Fin d, ∫ x in Ω, u.val.partialDerivLp i le_rfl x * u.val.partialDerivLp i le_rfl x)
+      ≤ ∫ x in Ω, (∑ i, ∑ j,
+          P.a i j x * u.val.partialDerivLp i le_rfl x * u.val.partialDerivLp j le_rfl x) := by
+  have hIsq (i : Fin d) : Integrable (fun x ↦ u.val.partialDerivLp i le_rfl x *
+      u.val.partialDerivLp i le_rfl x) (volume.restrict Ω) :=
+    (Lp.memLp (u.val.partialDerivLp i le_rfl)).integrable_mul
+      (Lp.memLp (u.val.partialDerivLp i le_rfl))
+  rw [← integral_finsetSum _ fun i _ ↦ hIsq i, ← integral_const_mul]
+  refine integral_mono_ae ((integrable_finsetSum _ fun i _ ↦ hIsq i).const_mul θ)
+    (integrable_principal hMa u u) ?_
+  filter_upwards [hP_para.2] with x hx
+  simpa only [pow_two] using hx fun i ↦ u.val.partialDerivLp i le_rfl x
 
 /-- The principal lower bound in `L²` norms: `θ Σᵢ ‖∂ᵢu‖² ≤ ∫ Σᵢⱼ aᵢⱼ ∂ᵢu ∂ⱼu`. -/
 lemma parabilinform_principal_lower_norm {θ M : ℝ}
@@ -373,6 +199,37 @@ lemma parabilinform_principal_lower_norm {θ M : ℝ}
   have h := parabilinform_principal_lower P hP_para hMa u
   simp_rw [← norm_sq_eq_integral_mul_self] at h
   exact h
+
+/-- Gårding coercivity: `(θ/2)‖u‖²_{H¹} − C ‖u‖²_{L²} ≤ B[u, u]`. This is Gårding's inequality. -/
+lemma half_mul_sq_sub_mul_sq_le_parabilinform {θ M : ℝ} (hθ : 0 < θ) (hMpos : 0 < M)
+    (hP_para : P.IsUniformlyParabolic Ω θ) (hP_bdd : P.IsBounded M) (u : H1Zero volume Ω ℝ) :
+    (θ / 2) * ‖u‖ ^ 2 - (θ / 2 + M + M ^ 2 * (d : ℝ) / (2 * θ)) * ‖u.val.toLp‖ ^ 2
+      ≤ parabilinform P u u := by
+  have _ := hMpos
+  have hA := parabilinform_principal_lower_norm P hP_para hP_bdd.1 u
+  have hN : ‖u‖ ^ 2 = ‖u.val.toLp‖ ^ 2 + ∑ i : Fin d, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 :=
+    WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
+  -- drift part: `|∫ bᵢ ∂ᵢu u| ≤ M ‖∂ᵢu‖ ‖u‖ ≤ (θ/2) ‖∂ᵢu‖² + (M²/2θ) ‖u‖²`
+  have hB (i : Fin d) : ‖∫ x in Ω, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x‖ ≤
+      θ / 2 * ‖u.val.partialDerivLp i le_rfl‖ ^ 2 + M ^ 2 / (2 * θ) * ‖u.val.toLp‖ ^ 2 := by
+    refine (coeff_integral_bound_Lp _ (P.bMeasurable i).aestronglyMeasurable (hP_bdd.2.1 i) _
+      u.val.toLp).trans ?_
+    convert mul_le_mul_sq_add_sq_div_four_mul (a := ‖u.val.partialDerivLp i le_rfl‖)
+      (b := M * ‖u.val.toLp‖) (half_pos hθ) using 1
+    · ring
+    · field_simp
+      ring
+  have hB' := (abs_le.1 (norm_sum_le_of_le Finset.univ fun i _ ↦ hB i)).1
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul] at hB'
+  have hC := (abs_le.1 (coeff_integral_bound_Lp P.c P.cMeasurable.aestronglyMeasurable hP_bdd.2.2
+    u.val.toLp u.val.toLp)).1
+  rw [parabilinform_eq_add P hP_bdd, hN, integral_finsetSum _ fun i _ ↦ coeff_integrable _
+    (P.bMeasurable i).aestronglyMeasurable (hP_bdd.2.1 i) _ _ (Lp.memLp _) (Lp.memLp u.val.toLp)]
+  have hd : (d : ℝ) * (M ^ 2 / (2 * θ) * ‖u.val.toLp‖ ^ 2) =
+      M ^ 2 * d / (2 * θ) * ‖u.val.toLp‖ ^ 2 := by ring
+  change _ ≤ _ + _ + ∫ x in Ω, P.c x * u.val.toLp x * u.val.toLp x
+  linarith
 
 /-- `∂ᵢ(u₁ + u₂) = ∂ᵢu₁ + ∂ᵢu₂` and `u₁ + u₂` a.e., for `u₁, u₂ ∈ H¹₀(Ω)`. -/
 private lemma ae_add (u₁ u₂ : H1Zero volume Ω ℝ) :

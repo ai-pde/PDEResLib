@@ -299,15 +299,59 @@ def holderConst (n : ℕ) (α : ℝ) : ℝ :=
 theorem holderConst_nonneg {α : ℝ} (hα : 0 ≤ α) (hα1 : α < 1) : 0 ≤ holderConst n α := by
   unfold holderConst
   have h1 := unitSphereArea_nonneg n
-  have h2 : (0 : ℝ) ≤ volume.real (ball (0 : E n) 1) := measureReal_nonneg
-  have h3 : (0 : ℝ) < 1 - α := by linarith
-  have h4 : (0 : ℝ) ≤ 3 ^ α := Real.rpow_nonneg (by norm_num) _
-  have h5 : (0 : ℝ) ≤ 4 ^ α := Real.rpow_nonneg (by norm_num) _
-  have h6 : (0 : ℝ) ≤ 2 ^ (α - 1) := Real.rpow_nonneg (by norm_num) _
-  exact add_nonneg (add_nonneg
-    (mul_nonneg h1 (add_nonneg (div_nonneg h4 hα) (div_nonneg h5 hα)))
-    (mul_nonneg (by positivity) h2))
-    (div_nonneg (mul_nonneg (mul_nonneg (by positivity) h6) h1) h3.le)
+  positivity
+
+/-- The difference of a convolution at two points, split at a set `S` which contains the
+singularity: the kernels are subtracted only outside `S`. -/
+private theorem conv_sub_conv_eq {K : E n → ℂ} (hKi : Integrable K) {f : E n → ℂ}
+    (hf : AEStronglyMeasurable f volume) {B : ℝ} (hfB : ∀ z, ‖f z‖ ≤ B) {S : Set (E n)}
+    (hSm : MeasurableSet S) (x y : E n) :
+    ConvolutionL2.conv K f x - ConvolutionL2.conv K f y =
+      (∫ w in S, K w * (f (x - w) - f x)) - ((∫ w in S, K (w - (x - y)) * (f (x - w) - f y)) +
+        (∫ w in S, K (w - (x - y))) * (f y - f x)) +
+          ∫ w in Sᶜ, (K w - K (w - (x - y))) * (f (x - w) - f x) := by
+  set h : E n := x - y
+  -- the measurable translate of `f`
+  have hfx : AEStronglyMeasurable (fun w : E n ↦ f (x - w)) volume :=
+    hf.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)
+  set g : E n → ℂ := fun w ↦ f (x - w) - f x with hgdef
+  have hgm : AEStronglyMeasurable g volume := hfx.sub aestronglyMeasurable_const
+  have hgB : ∀ w, ‖g w‖ ≤ B + B := fun w ↦ (norm_sub_le _ _).trans (add_le_add (hfB _) (hfB _))
+  have hKh : Integrable (fun w : E n ↦ K (w - h)) := hKi.comp_sub_right h
+  have hF : Integrable (fun w ↦ (K w - K (w - h)) * g w) :=
+    (hKi.sub hKh).mul_bdd hgm (Eventually.of_forall hgB)
+  -- Step 0: the difference of the convolutions as a single integral
+  have hconv (z : E n) : ConvolutionL2.conv K f z = ∫ w, K (w - (x - z)) * f (x - w) := by
+    rw [ConvolutionL2.conv, ← integral_sub_left_eq_self (fun u ↦ K (z - u) * f u) volume x]
+    exact integral_congr_ae (.of_forall fun w ↦ by dsimp only; congr 2; abel)
+  have hrep : ConvolutionL2.conv K f x - ConvolutionL2.conv K f y =
+      ∫ w, (K w - K (w - h)) * g w := by
+    have e (w : E n) : K (w - (x - x)) * f (x - w) - K (w - h) * f (x - w) =
+        (K w - K (w - h)) * g w + (K w - K (w - h)) * f x := by
+      rw [sub_self, sub_zero]
+      simp only [hgdef]
+      ring
+    have hc : Integrable (fun w ↦ (K w - K (w - h)) * f x) := (hKi.sub hKh).mul_const _
+    rw [hconv, hconv y, ← integral_sub ((hKi.comp_sub_right _).mul_bdd hfx (.of_forall fun w ↦
+      hfB _)) (hKh.mul_bdd hfx (.of_forall fun w ↦ hfB _)), integral_congr_ae (.of_forall e),
+      integral_add hF hc, integral_mul_const, integral_sub hKi hKh,
+      integral_sub_right_eq_self K h, sub_self, zero_mul, add_zero]
+  rw [hrep]
+  rw [← integral_add_compl hSm hF]
+  have hnear : ∫ w in S, (K w - K (w - h)) * g w =
+      (∫ w in S, K w * g w) - ((∫ w in S, K (w - h) * (f (x - w) - f y)) +
+        (∫ w in S, K (w - h)) * (f y - f x)) := by
+    have hI1 : IntegrableOn (fun w ↦ K w * g w) S :=
+      (hKi.mul_bdd hgm (.of_forall hgB)).integrableOn
+    have hI2 : IntegrableOn (fun w ↦ K (w - h) * (f (x - w) - f y)) S :=
+      (hKh.mul_bdd (hfx.sub aestronglyMeasurable_const) (.of_forall fun w ↦
+        (norm_sub_le _ _).trans (add_le_add (hfB _) (hfB _)))).integrableOn
+    have hI3 : IntegrableOn (fun w ↦ K (w - h) * (f y - f x)) S := (hKh.mul_const _).integrableOn
+    have hI4 : IntegrableOn
+        (fun w ↦ K (w - h) * (f (x - w) - f y) + K (w - h) * (f y - f x)) S := hI2.add hI3
+    rw [← integral_mul_const, ← integral_add hI2 hI3, ← integral_sub hI1 hI4]
+    exact integral_congr_ae (.of_forall fun w ↦ by simp only [hgdef]; ring)
+  rw [hnear]
 
 /-- **Hölder estimate for singular integrals on `ℝⁿ`** (`n ≥ 1`). Let `K` be integrable and
 differentiable with `‖K(x)‖ ≤ A‖x‖^{−n}`, `‖∇K(x)‖ ≤ A‖x‖^{−n−1}` (`x ≠ 0`) and
@@ -338,83 +382,15 @@ theorem norm_conv_sub_conv_le (hn : 1 ≤ n) {K : E n → ℂ} (hKd : Differenti
     have hneg' : M < 0 := lt_of_not_ge hneg
     have := mul_neg_of_neg_of_pos hneg' h2
     linarith [norm_nonneg (f x - f y)]
-  -- the measurable translate of `f`
-  have hfx : AEStronglyMeasurable (fun w : E n ↦ f (x - w)) volume :=
-    hf.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)
   set g : E n → ℂ := fun w ↦ f (x - w) - f x with hgdef
   have hg : ∀ w, ‖g w‖ ≤ M * ‖w‖ ^ α := fun w ↦ by
     have := hM (x - w) x
     rwa [sub_sub_cancel_left, norm_neg] at this
-  have hgm : AEStronglyMeasurable g volume := hfx.sub aestronglyMeasurable_const
-  have hgB : ∀ w, ‖g w‖ ≤ B + B := fun w ↦ (norm_sub_le _ _).trans (add_le_add (hfB _) (hfB _))
-  have hKh : Integrable (fun w : E n ↦ K (w - h)) := hKi.comp_sub_right h
-  -- integrability of the pieces
-  have hI1 : Integrable (fun w ↦ K w * g w) := hKi.mul_bdd hgm (Eventually.of_forall hgB)
-  have hI2 : Integrable (fun w ↦ K (w - h) * g w) := hKh.mul_bdd hgm (Eventually.of_forall hgB)
-  have hI2a : Integrable (fun w ↦ K (w - h) * (f (x - w) - f y)) :=
-    hKh.mul_bdd (hfx.sub aestronglyMeasurable_const)
-      (Eventually.of_forall fun w ↦ (norm_sub_le _ _).trans (add_le_add (hfB _) (hfB _)))
-  have hI2b : Integrable (fun w ↦ K (w - h) * (f y - f x)) := hKh.mul_const _
-  -- Step 0: the difference of the convolutions as a single integral
-  have hrep : ConvolutionL2.conv K f x - ConvolutionL2.conv K f y =
-      ∫ w, (K w - K (w - h)) * g w := by
-    have e1 : ConvolutionL2.conv K f x = ∫ w, K w * f (x - w) := by
-      unfold ConvolutionL2.conv
-      rw [← integral_sub_left_eq_self (fun z ↦ K (x - z) * f z) volume x]
-      simp only [sub_sub_cancel]
-    have e2 : ConvolutionL2.conv K f y = ∫ w, K (w - h) * f (x - w) := by
-      unfold ConvolutionL2.conv
-      rw [← integral_sub_left_eq_self (fun z ↦ K (y - z) * f z) volume x]
-      congr 1
-      funext w
-      congr 2
-      rw [hhdef]
-      abel
-    have e3 : ∫ w, K (w - h) = ∫ w, K w := integral_sub_right_eq_self K h
-    have hKx : Integrable (fun w ↦ K w * f (x - w)) :=
-      hKi.mul_bdd hfx (Eventually.of_forall fun w ↦ hfB _)
-    have hKy : Integrable (fun w ↦ K (w - h) * f (x - w)) :=
-      hKh.mul_bdd hfx (Eventually.of_forall fun w ↦ hfB _)
-    have hKxc : Integrable (fun w ↦ K w * f x) := hKi.mul_const _
-    have hKyc : Integrable (fun w ↦ K (w - h) * f x) := hKh.mul_const _
-    calc ConvolutionL2.conv K f x - ConvolutionL2.conv K f y
-        = (∫ w, K w * f (x - w)) - ∫ w, K (w - h) * f (x - w) := by rw [e1, e2]
-      _ = ((∫ w, K w * f (x - w)) - ∫ w, K w * f x) -
-          ((∫ w, K (w - h) * f (x - w)) - ∫ w, K (w - h) * f x) := by
-          rw [integral_mul_const, integral_mul_const, e3]
-          ring
-      _ = (∫ w, K w * g w) - ∫ w, K (w - h) * g w := by
-          rw [← integral_sub hKx hKxc, ← integral_sub hKy hKyc]
-          simp only [hgdef, mul_sub]
-      _ = ∫ w, (K w - K (w - h)) * g w := by
-          rw [← integral_sub hI1 hI2]
-          simp only [sub_mul]
-  rw [hrep]
-  -- Step 1: split at the closed ball `S = {‖w‖ ≤ 2d}`
   set S : Set (E n) := closedBall (0 : E n) (2 * d) with hSdef
-  have hSm : MeasurableSet S := measurableSet_closedBall
   have hSc : Sᶜ = {w : E n | 2 * d < ‖w‖} := by
     ext w
     simp [hSdef, not_le]
-  have hF : Integrable (fun w ↦ (K w - K (w - h)) * g w) := by
-    refine (hI1.sub hI2).congr (Eventually.of_forall fun w ↦ ?_)
-    simp only [Pi.sub_apply, sub_mul]
-  rw [← integral_add_compl hSm hF, hSc]
-  have hnear : ∫ w in S, (K w - K (w - h)) * g w =
-      (∫ w in S, K w * g w) - ((∫ w in S, K (w - h) * (f (x - w) - f y)) +
-        (∫ w in S, K (w - h)) * (f y - f x)) := by
-    have e : (fun w ↦ (K w - K (w - h)) * g w) =
-        fun w ↦ K w * g w - (K (w - h) * (f (x - w) - f y) + K (w - h) * (f y - f x)) := by
-      funext w
-      simp only [hgdef]
-      ring
-    have hsum : IntegrableOn
-        (fun w ↦ K (w - h) * (f (x - w) - f y) + K (w - h) * (f y - f x)) S :=
-      (hI2a.add hI2b).integrableOn
-    rw [e, integral_sub hI1.integrableOn hsum,
-      integral_add hI2a.integrableOn hI2b.integrableOn, integral_mul_const]
-  rw [hnear]
-  -- Step 2: the four bounds
+  rw [conv_sub_conv_eq hKi hf hfB measurableSet_closedBall x y, hSc]
   have b1 : ‖∫ w in S, K w * g w‖ ≤ A * M * (unitSphereArea n * ((3 * d) ^ α / α)) := by
     have hs : S ⊆ ball (0 : E n) (3 * d) := closedBall_subset_ball (by linarith)
     have := norm_setIntegral_near_le hn hA0 hK1 hα hM0 (c := 0) (φ := g)
@@ -443,7 +419,6 @@ theorem norm_conv_sub_conv_le (hn : 1 ≤ n) {K : E n → ℂ} (hKd : Differenti
   have b3 : ‖∫ w in {w : E n | 2 * d < ‖w‖}, (K w - K (w - h)) * g w‖ ≤
       2 ^ (n + 1) * A * M * (unitSphereArea n * ((2 * d) ^ (α - 1) / (1 - α))) * d :=
     norm_setIntegral_far_le hn hKd hA0 hK2 hα1 hg hd le_rfl
-  -- Step 3: assemble
   have h3 : (3 * d) ^ α = 3 ^ α * d ^ α := Real.mul_rpow (by norm_num) hd.le
   have h4 : (4 * d) ^ α = 4 ^ α * d ^ α := Real.mul_rpow (by norm_num) hd.le
   have h2 : (2 * d) ^ (α - 1) * d = 2 ^ (α - 1) * d ^ α := by

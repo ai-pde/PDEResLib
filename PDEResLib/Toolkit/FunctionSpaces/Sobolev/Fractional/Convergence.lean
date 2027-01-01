@@ -279,8 +279,7 @@ def inclusion (hΩ : μ Ω ≠ ⊤) (hqp : q ≤ p)
     refine (inclusionₗ h).continuous_of_seq_closed_graph fun u x y hux huy ↦ ?_
     have hexp : 0 ≤ 1 / q.toReal - 1 / p.toReal := by
       rcases eq_or_ne p ⊤ with rfl | hp
-      · simp only [ENNReal.toReal_top, div_zero, sub_zero]
-        positivity
+      · simp
       have hq : q ≠ ⊤ := ne_top_of_le_ne_top hp hqp
       have hq0 : 0 < q.toReal :=
         ENNReal.toReal_pos (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ q)).ne' hq

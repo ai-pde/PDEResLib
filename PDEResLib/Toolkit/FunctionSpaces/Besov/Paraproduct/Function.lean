@@ -95,8 +95,6 @@ theorem sum_convolution_schwartz {ι : Type*} (s : Finset ι) (K : ι → 𝓢(V
       (((∑ i ∈ s, K i : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h) x := by
   simp only [convolution_def]
   rw [← integral_finsetSum s fun i _ ↦ convolutionExistsAt_schwartz (K i) hh x]
-  congr 1
-  ext t
   simp
 
 /-- `‖K ⋆ h‖_r ≤ ‖K‖_1 ‖h‖_r` (Young). -/
@@ -156,11 +154,7 @@ theorem measurable_eLpNorm_translate_sub (hp : p ≠ ⊤) {h : V → ℂ}
   have hmeas (t : V) : AEStronglyMeasurable (fun x ↦ g (x - t) - g x) volume :=
     ((hg.comp_measurable (measurable_id.sub_const t)).sub hg).aestronglyMeasurable
   simp_rw [fun t ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hmeas t)]
-  refine Measurable.pow_const ?_ _
-  refine Measurable.lintegral_prod_right' (f := fun z : V × V ↦ ‖g (z.2 - z.1) - g z.2‖ₑ ^
-    p.toReal) ?_
-  exact (((hg.measurable.comp (measurable_snd.sub measurable_fst)).sub
-    (hg.measurable.comp measurable_snd)).eNorm).pow_const _
+  fun_prop
 
 /-- Change of variables `t = R⁻¹ y` in a lower integral. -/
 theorem lintegral_comp_smul_mul {φ : V → ℝ≥0∞} {R : ℝ} (hR : 0 < R) :

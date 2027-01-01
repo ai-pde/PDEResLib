@@ -152,8 +152,7 @@ theorem trace_fderiv_dilationField_eq_zero {O : Set E} (hO : IsOpen O) {u : E �
   have h3 : fderiv ℝ (fun y ↦ ‖gradient u y‖ ^ 2) x x =
       2 * ⟪gradient u x, fderiv ℝ (gradient u) x x⟫ := by
     rw [hG.hasFDerivAt.norm_sq.fderiv]
-    simp only [_root_.smul_apply, ContinuousLinearMap.comp_apply,
-      innerSL_apply_apply, nsmul_eq_mul, Nat.cast_ofNat]
+    simp
   have hsymm : ⟪fderiv ℝ (gradient u) x (gradient u x), x⟫ =
       ⟪gradient u x, fderiv ℝ (gradient u) x x⟫ := by
     rw [inner_fderiv_gradient_symm hux, real_inner_comm]

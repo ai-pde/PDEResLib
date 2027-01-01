@@ -44,9 +44,7 @@ theorem exists_ae_norm_le_of_memLp_top {a : V → ℂ} (ha : MemLp a ⊤ volume)
     (by rw [← eLpNorm_exponent_top ha.aestronglyMeasurable]; exact ha.eLpNorm_ne_top)).1 hz
 
 /-- Continuity of `r ↦ e^{2πir}` as a complex-valued function. -/
-theorem continuous_coe_fourierChar : Continuous fun r : ℝ ↦ (𝐞 r : ℂ) := by
-  simp_rw [Real.fourierChar_apply]
-  fun_prop
+theorem continuous_coe_fourierChar : Continuous fun r : ℝ ↦ (𝐞 r : ℂ) := by fun_prop
 
 /-- An integrable function times a translated Schwartz function is integrable. -/
 theorem integrable_mul_schwartz_sub {G : V → ℂ} (hG : Integrable G volume) (K : 𝓢(V, ℂ))
@@ -91,8 +89,7 @@ theorem integral_mul_fourierInv_sub {G : V → ℂ} (hG : Integrable G volume) (
       (volume.prod volume) := by
     refine (hG.mul_prod σ.integrable).mono ?_ (Eventually.of_forall fun p ↦ ?_)
     · refine hG.1.comp_fst.mul (Continuous.aestronglyMeasurable ?_)
-      exact (continuous_coe_fourierChar.comp (by fun_prop)).mul
-        (σ.continuous.comp continuous_snd)
+      fun_prop
     · simp [Circle.norm_coe]
   calc ∫ y, G y * (𝓕⁻ σ : 𝓢(V, ℂ)) (y - c)
         = ∫ y, ∫ ξ, G y * ((𝐞 (inner ℝ ξ (y - c)) : ℂ) * σ ξ) := by

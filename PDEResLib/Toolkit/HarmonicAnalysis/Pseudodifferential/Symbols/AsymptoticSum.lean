@@ -137,92 +137,68 @@ theorem hasSymbolBounds_highFreqCutoff :
       fun (ε : Set.Ioc (0 : ℝ) 1) ξ ↦ ε.val⁻¹ * highFreqCutoff ε.val ξ := by
   let φ : E → ℝ := fun η ↦ 1 - lowBump E η
   have hφ : ContDiff ℝ ∞ φ := contDiff_const.sub (lowBump E).contDiff
-  have hcut (ε : ℝ) : (fun ξ : E ↦ highFreqCutoff ε ξ)
-      = φ ∘ (ε • ContinuousLinearMap.id ℝ E) := rfl
   have hsm (ε : ℝ) : ContDiff ℝ ∞ fun ξ : E ↦ highFreqCutoff ε ξ :=
-    hφ.comp (ε • ContinuousLinearMap.id ℝ E).contDiff
+    hφ.comp (contDiff_const_smul ε)
   refine ⟨fun ε ↦ contDiff_const.mul (hsm _), fun n ↦ ?_⟩
-  -- The derivatives of `φ` are bounded.
-  obtain ⟨C, hC⟩ : ∃ C, ∀ η, ‖iteratedFDeriv ℝ n φ η‖ ≤ C := by
-    obtain ⟨C, hC⟩ := ((lowBump E).hasCompactSupport.iteratedFDeriv (𝕜 := ℝ) n
-      ).exists_bound_of_continuous ((lowBump E).contDiff.continuous_iteratedFDeriv (m := n)
-        (n := ∞) (by exact_mod_cast le_top))
-    refine ⟨1 + C, fun η ↦ ?_⟩
-    have h1 : iteratedFDeriv ℝ n φ η
-        = iteratedFDeriv ℝ n (fun _ ↦ (1 : ℝ)) η - iteratedFDeriv ℝ n (lowBump E) η :=
+  have hzero (η : E) (hη : ‖η‖ < 1) : iteratedFDeriv ℝ n φ η = 0 := by
+    have h : φ =ᶠ[𝓝 η] 0 := by
+      filter_upwards [Metric.isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hη)] with y hy
+      exact sub_eq_zero.2 ((lowBump E).one_of_mem_closedBall
+        (Metric.ball_subset_closedBall hy)).symm
+    simpa using (h.iteratedFDeriv ℝ n).eq_of_nhds
+  -- The functions `(1 + ‖η‖)ⁿ Dⁿφ(η)` are bounded.
+  obtain ⟨C, hC⟩ : ∃ C, ∀ η, (1 + ‖η‖) ^ n * ‖iteratedFDeriv ℝ n φ η‖ ≤ C := by
+    rcases eq_or_ne n 0 with rfl | hn
+    · refine ⟨1, fun η ↦ ?_⟩
+      rw [pow_zero, one_mul, norm_iteratedFDeriv_zero,
+        Real.norm_of_nonneg (sub_nonneg.2 (lowBump E).le_one)]
+      exact sub_le_self _ (lowBump E).nonneg
+    obtain ⟨C, hC⟩ := (((lowBump E).hasCompactSupport.iteratedFDeriv (𝕜 := ℝ) n).smul_left
+      (f := fun η : E ↦ (1 + ‖η‖) ^ n)).exists_bound_of_continuous
+      (((continuous_const.add continuous_norm).pow n).smul
+        ((lowBump E).contDiff.continuous_iteratedFDeriv (n := ∞) (by exact_mod_cast le_top)))
+    refine ⟨C, fun η ↦ le_trans (le_of_eq ?_) (hC η)⟩
+    have h : iteratedFDeriv ℝ n φ η = _ :=
       iteratedFDeriv_sub_apply contDiffAt_const (lowBump E).contDiffAt
-    have h2 : ‖iteratedFDeriv ℝ n (fun _ : E ↦ (1 : ℝ)) η‖ ≤ 1 := by
-      rcases Nat.eq_zero_or_pos n with rfl | hn
-      · simp
-      · simp [iteratedFDeriv_const_of_ne hn.ne']
-    rw [h1]
-    exact (norm_sub_le _ _).trans (add_le_add h2 (hC η))
-  have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
-  refine ⟨C * 4 ^ n, fun ε ξ v ↦ ?_⟩
+    rw [h, iteratedFDeriv_const_of_ne hn, Pi.zero_apply, zero_sub, norm_neg, Pi.smul_apply',
+      norm_smul, Real.norm_of_nonneg (by positivity)]
+  have hC0 : 0 ≤ C := le_trans (by positivity) (hC 0)
+  refine ⟨C, fun ε ξ v ↦ ?_⟩
   obtain ⟨ε, hε0, hε1⟩ := ε
   have hb := bracket_pos ξ
-  have hP : 0 ≤ C * 4 ^ n * bracket ξ * ∏ i, bracketSeminorm ξ (v i) :=
-    mul_nonneg (by positivity) (Finset.prod_nonneg fun i _ ↦ apply_nonneg _ _)
-  -- The derivative in terms of the derivative of `φ`.
-  have h1 : iteratedFDeriv ℝ n (fun ξ : E ↦ ε⁻¹ * highFreqCutoff ε ξ) ξ v
-      = ε⁻¹ * iteratedFDeriv ℝ n φ (ε • ξ) fun i ↦ ε • v i := by
-    have h2 := congrArg (fun T ↦ T v) (iteratedFDeriv_const_smul_apply' (a := ε⁻¹)
-      ((hsm ε).contDiffAt (x := ξ).of_le (m := n) (by exact_mod_cast le_top)))
-    have h3 := congrArg (fun T ↦ T v) ((ε • ContinuousLinearMap.id ℝ E).iteratedFDeriv_comp_right
-      hφ ξ (i := n) (by exact_mod_cast le_top))
-    refine h2.trans ?_
-    rw [hcut, smul_apply, smul_eq_mul]
-    exact congrArg (ε⁻¹ * ·) h3
-  change ‖iteratedFDeriv ℝ n (fun ξ : E ↦ ε⁻¹ * highFreqCutoff ε ξ) ξ v‖ ≤ _
-  rw [h1]
   have hεξ : ‖ε • ξ‖ = ε * ‖ξ‖ := by rw [norm_smul, Real.norm_of_nonneg hε0.le]
+  have hD : iteratedFDeriv ℝ n (fun ξ : E ↦ ε⁻¹ * highFreqCutoff ε ξ) ξ
+      = ε⁻¹ • ε ^ n • iteratedFDeriv ℝ n φ (ε • ξ) :=
+    (iteratedFDeriv_const_smul_apply' ((hsm ε).contDiffAt.of_le (by exact_mod_cast le_top))).trans
+      (congrArg (ε⁻¹ • ·) (congrFun (iteratedFDeriv_comp_const_smul ε
+        (hφ.of_le (by exact_mod_cast le_top))) ξ))
+  refine (ContinuousMultilinearMap.le_opNorm _ v).trans ?_
+  simp only [bracketSeminorm_apply, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
+    Fintype.card_fin]
+  rw [← mul_assoc]
+  refine mul_le_mul_of_nonneg_right ?_ (Finset.prod_nonneg fun i _ ↦ norm_nonneg _)
+  rw [hD, norm_smul, norm_smul, Real.norm_of_nonneg (by positivity),
+    Real.norm_of_nonneg (by positivity)]
   rcases lt_or_ge ‖ε • ξ‖ 1 with hlow | hlow
-  · -- At low frequencies the function vanishes.
-    have h2 : φ =ᶠ[𝓝 (ε • ξ)] fun _ ↦ 0 := by
-      filter_upwards [Metric.isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hlow)] with η hη
-      have h3 := (lowBump E).one_of_mem_closedBall (Metric.ball_subset_closedBall hη)
-      simp only [φ, h3, sub_self]
-    rw [(h2.iteratedFDeriv ℝ n).eq_of_nhds]
-    simpa [show (fun _ : E ↦ (0 : ℝ)) = 0 from rfl] using hP
-  have hξ1 : 1 ≤ ‖ξ‖ := by
-    rw [hεξ] at hlow
-    nlinarith [norm_nonneg ξ]
+  · rw [hzero _ hlow, norm_zero, mul_zero, mul_zero]
+    positivity
   have hinv : ε⁻¹ ≤ bracket ξ := by
     refine le_trans ?_ (norm_le_bracket ξ)
     rw [inv_le_iff_one_le_mul₀ hε0, mul_comm]
     exact hεξ ▸ hlow
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have h2 := (iteratedFDeriv ℝ 0 φ (ε • ξ)).le_opNorm fun i ↦ ε • v i
-    rw [norm_mul, Real.norm_of_nonneg (inv_nonneg.2 hε0.le)]
-    simp only [Finset.univ_eq_empty, Finset.prod_empty, mul_one, pow_zero] at h2 ⊢
-    rw [mul_comm C]
-    exact mul_le_mul hinv (h2.trans (hC _)) (norm_nonneg _) hb.le
-  rcases lt_or_ge 2 ‖ε • ξ‖ with hhigh | hhigh
-  · -- At high frequencies the function is constant.
-    have h2 : φ =ᶠ[𝓝 (ε • ξ)] fun _ ↦ 1 := by
-      filter_upwards [continuous_norm.continuousAt.eventually (lt_mem_nhds hhigh)] with η hη
-      have h3 := (lowBump E).zero_of_le_dist (x := η) (by rw [dist_zero_right]; exact hη.le)
-      simp only [φ, h3, sub_zero]
-    rw [(h2.iteratedFDeriv ℝ n).eq_of_nhds, iteratedFDeriv_const_of_ne hn.ne']
-    simpa using hP
-  · have h4 : ε ≤ 4 * (bracket ξ)⁻¹ := by
-      rw [← div_eq_mul_inv, le_div_iff₀ hb]
-      have h5 := bracket_le_one_add ξ
-      rw [hεξ] at hhigh
-      nlinarith
-    have h5 (i) : ‖ε • v i‖ ≤ 4 * bracketSeminorm ξ (v i) := by
-      rw [norm_smul, Real.norm_of_nonneg hε0.le, bracketSeminorm_apply, ← mul_assoc]
-      exact mul_le_mul_of_nonneg_right h4 (norm_nonneg _)
-    rw [norm_mul, Real.norm_of_nonneg (inv_nonneg.2 hε0.le)]
-    calc ε⁻¹ * ‖iteratedFDeriv ℝ n φ (ε • ξ) fun i ↦ ε • v i‖
-        ≤ bracket ξ * (C * ∏ i, 4 * bracketSeminorm ξ (v i)) := by
-          refine mul_le_mul hinv (((iteratedFDeriv ℝ n φ (ε • ξ)).le_opNorm _).trans ?_)
-            (norm_nonneg _) hb.le
-          exact mul_le_mul (hC _) (Finset.prod_le_prod₀ (fun i _ ↦ norm_nonneg _) fun i _ ↦ h5 i)
-            (Finset.prod_nonneg fun i _ ↦ norm_nonneg _) hC0
-      _ = C * 4 ^ n * bracket ξ * ∏ i, bracketSeminorm ξ (v i) := by
-          rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-          ring
+  have hε : ε * bracket ξ ≤ 1 + ‖ε • ξ‖ := by
+    rw [hεξ]
+    nlinarith [bracket_le_one_add ξ]
+  calc ε⁻¹ * (ε ^ n * ‖iteratedFDeriv ℝ n φ (ε • ξ)‖)
+      ≤ bracket ξ * (ε ^ n * ‖iteratedFDeriv ℝ n φ (ε • ξ)‖) := by gcongr
+    _ = bracket ξ * (bracket ξ)⁻¹ ^ n
+        * ((ε * bracket ξ) ^ n * ‖iteratedFDeriv ℝ n φ (ε • ξ)‖) := by
+      rw [mul_pow, inv_pow]
+      field_simp
+    _ ≤ bracket ξ * (bracket ξ)⁻¹ ^ n
+        * ((1 + ‖ε • ξ‖) ^ n * ‖iteratedFDeriv ℝ n φ (ε • ξ)‖) := by gcongr
+    _ ≤ bracket ξ * (bracket ξ)⁻¹ ^ n * C := by gcongr; exact hC _
+    _ = _ := by ring
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {ρ δ m : ℝ} {a : E × E → F}
 

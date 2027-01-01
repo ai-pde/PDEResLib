@@ -157,8 +157,7 @@ theorem j_le_of_lt (hn : n ≠ 0) (hf : Integrable f) (hl : 0 < l) {Q : DyadicCu
   -- `2^j > I.toReal / l` and `2^j ≥ 1`, so `l (2^j)^n ≥ l 2^j > I.toReal`
   have h2 : I.toReal / l < (2 : ℝ) ^ Q.j := by
     have := (Int.lt_zpow_iff_log_lt one_lt_two (by positivity : 0 < I.toReal / l)).mpr hjlog
-    push_cast at this
-    exact this
+    linarith
   have h3 : (1 : ℝ) ≤ 2 ^ Q.j := one_le_zpow₀ (by norm_num) hj0.le
   have h4 : (2 : ℝ) ^ Q.j ≤ (2 ^ Q.j) ^ n := le_self_pow₀ h3 hn
   rw [div_lt_iff₀ hl] at h2
@@ -223,8 +222,7 @@ theorem frequently_closedBall_le (x : EuclideanSpace ℝ (Fin n)) :
           (ENNReal.ofReal (r ^ n) * volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)) := by
         gcongr
         simp only [vitaliConst, ENNReal.coe_add, ENNReal.coe_pow, ENNReal.coe_ofNat]
-        rw [← ENNReal.ofReal_ofNat 3, ← ENNReal.ofReal_pow (by norm_num)]
-        exact le_add_self
+        simp
 
 /-- The Vitali family of closed sets comparable to balls in `ℝⁿ`. -/
 def vitaliFamily (n : ℕ) : VitaliFamily (volume : Measure (EuclideanSpace ℝ (Fin n))) :=

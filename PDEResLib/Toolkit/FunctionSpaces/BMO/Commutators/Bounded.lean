@@ -495,8 +495,7 @@ theorem exists_lintegral_rpow_commutator_le (hn : 0 < n) {p : ℝ} (hp : 1 < p) 
         (fun y ↦ (∫ ξ, ‖m ξ‖) * (2 * ‖b y * f y‖)) (fun N ↦ ?_)
         ((hbf.norm.const_mul 2).const_mul _) (fun N ↦ ae_of_all _ fun y ↦ ?_)
         (ae_of_all _ fun y ↦ ?_)
-      · exact (hKc.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul
-          ((hbNm N).mul hf.aestronglyMeasurable)
+      · fun_prop
       · rw [norm_mul, norm_mul, norm_mul, ← mul_assoc 2]
         gcongr
         exacts [hKb _, hbN_le N y]

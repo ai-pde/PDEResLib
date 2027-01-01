@@ -185,12 +185,6 @@ private theorem measurableSet_cell [Finite d] (z : d → ℤ) : MeasurableSet (c
     measurableSet_Ioc.preimage (EuclideanSpace.proj i).continuous.measurable
 
 omit [Fintype d] in
-/-- The unit cell at `0` is the half-open unit cube. -/
-private theorem cell_zero :
-    cell (0 : d → ℤ) = {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Ioc (0 : ℝ) 1} := by
-  ext x; simp [mem_cell]
-
-omit [Fintype d] in
 /-- `cellRep` is a measurable embedding. -/
 theorem measurableEmbedding_cellRep [Finite d] :
     MeasurableEmbedding (cellRep : UnitAddTorus d → _) := by

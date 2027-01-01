@@ -110,7 +110,6 @@ theorem setIntegral_mul_trace_fderiv_smul_gradient_eq (hΩ : MeasurableSet Ω) (
     refine setIntegral_congr_fun isClosed_frontier.measurableSet fun x _ ↦ ?_
     rw [real_inner_smul_left]
     ring
-  rw [hL, hR] at key
   linarith
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
@@ -278,8 +277,7 @@ theorem hasDerivAt_energy (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ by
       simp only [hW]
       linear_combination (2 * a x * w x t) * hw.bc x hx t ht
-  rw [hint1, hint2, hG]
-  ring
+  linarith
 
 /-- **Grönwall bound.** If `a ≥ 0` on `closure Ω` and `b ≥ −B` on `Ω` (`B ≥ 0`), then
 `E(t) ≤ E(0) e^{2Bt}` for `t ≥ 0`. -/

@@ -260,50 +260,27 @@ theorem mem_spectrum_resolvent_iff {z₀ μ : ℂ} (hz₀ : z₀ ∈ resolventSe
   constructor
   · intro hu
     obtain ⟨V, hV1, hV2⟩ := isUnit_iff_exists.1 hu
+    -- `z₀ - μ⁻¹ - A = μ⁻¹ (μ - R) (z₀ - A)` on `D(A)`
+    have e (x : A.domain) : (z₀ - μ⁻¹) • (x : X) - A x =
+        μ⁻¹ • (μ • (1 : X →L[ℂ] X) - R) (z₀ • (x : X) - A x) := by
+      rw [sub_apply, smul_apply, one_apply_eq_self, hR.2 x, smul_sub, inv_smul_smul₀ hμ, sub_smul]
+      abel
     refine ⟨R * (μ • V), fun y ↦ ⟨hR.mem _, ?_⟩, fun x ↦ ?_⟩
-    · change (z₀ - μ⁻¹) • R ((μ • V) y) - A ⟨R ((μ • V) y), hR.mem _⟩ = y
-      have key := hR.apply_sub ((μ • V) y)
-      have hy : (μ • (1 : X →L[ℂ] X) - R) (V y) = y := by
-        rw [← mul_apply_eq_comp, hV1, one_apply_eq_self]
-      rw [sub_apply, smul_apply,
-        one_apply_eq_self] at hy
-      calc (z₀ - μ⁻¹) • R ((μ • V) y) - A ⟨R ((μ • V) y), hR.mem _⟩
-          = (z₀ • R ((μ • V) y) - A ⟨R ((μ • V) y), hR.mem _⟩) - μ⁻¹ • R ((μ • V) y) := by
-            rw [sub_smul]; abel
-        _ = μ • V y - R (V y) := by
-            rw [key, smul_apply, map_smul, inv_smul_smul₀ hμ]
-        _ = y := hy
-    · change R ((μ • V) ((z₀ - μ⁻¹) • (x : X) - A x)) = x
-      have e : (z₀ - μ⁻¹) • (x : X) - A x =
-          μ⁻¹ • ((μ • (1 : X →L[ℂ] X) - R) (z₀ • (x : X) - A x)) := by
-        rw [sub_apply, smul_apply,
-          one_apply_eq_self, hR.2 x, smul_sub, inv_smul_smul₀ hμ, sub_smul]
-        abel
-      have hV : ∀ v : X, (μ • V) (μ⁻¹ • v) = V v := fun v ↦ by
-        rw [smul_apply, map_smul, smul_smul, mul_inv_cancel₀ hμ, one_smul]
-      rw [e, hV, ← mul_apply_eq_comp V, hV2, one_apply_eq_self, hR.2 x]
+    · refine (e ⟨_, hR.mem _⟩).trans ?_
+      change μ⁻¹ • (μ • 1 - R) (z₀ • R (μ • V y) - A ⟨R (μ • V y), hR.mem _⟩) = y
+      rw [hR.apply_sub, map_smul, inv_smul_smul₀ hμ, ← mul_apply_eq_comp, hV1, one_apply_eq_self]
+    · rw [e, map_smul, mul_apply_eq_comp, smul_apply, map_smul, inv_smul_smul₀ hμ,
+        ← mul_apply_eq_comp V, hV2, one_apply_eq_self, hR.2 x]
   · rintro ⟨S, hS⟩
     have hRS := hR.sub_eq hS
     have hSR := hS.sub_eq hR
-    have e1 : z₀ - μ⁻¹ - z₀ = -μ⁻¹ := by ring
-    have e2 : z₀ - (z₀ - μ⁻¹) = μ⁻¹ := by ring
-    rw [e1] at hRS
-    rw [e2] at hSR
+    rw [sub_sub_cancel_left] at hRS
+    rw [sub_sub_cancel] at hSR
     refine isUnit_iff_exists.2 ⟨μ⁻¹ • (1 + μ⁻¹ • S), ?_, ?_⟩
-    · ext y
-      have k := congrArg (fun T : X →L[ℂ] X ↦ T y) hRS
-      simp only [sub_apply, smul_apply, mul_apply_eq_comp] at k
-      simp only [mul_apply_eq_comp, sub_apply, smul_apply, one_apply_eq_self, add_apply, map_add,
-        map_smul]
-      linear_combination (norm := match_scalars) (-μ⁻¹) • k
-      all_goals (field_simp; ring)
-    · ext y
-      have k := congrArg (fun T : X →L[ℂ] X ↦ T y) hSR
-      simp only [sub_apply, smul_apply, mul_apply_eq_comp] at k
-      simp only [mul_apply_eq_comp, sub_apply, smul_apply, one_apply_eq_self, add_apply, map_sub,
-        map_smul]
-      linear_combination (norm := match_scalars) μ⁻¹ • k
-      all_goals (field_simp; ring)
+    · simp only [sub_mul, smul_mul_assoc, mul_smul_comm, one_mul, mul_add, mul_one]
+      linear_combination (norm := (match_scalars <;> field_simp <;> ring)) (-μ⁻¹) • hRS
+    · simp only [mul_sub, smul_mul_assoc, mul_smul_comm, one_mul, add_mul, mul_one]
+      linear_combination (norm := (match_scalars <;> field_simp <;> ring)) μ⁻¹ • hSR
 
 omit [CompleteSpace X] in
 /-- If `HasEigenvalue A z`, then `z` belongs to `spectrum A`. -/
@@ -359,8 +336,7 @@ theorem spectrum_discrete_of_isCompactOperator {z₀ : ℂ} (hz₀ : z₀ ∈ re
       rw [norm_inv]
       exact inv_anti₀ hpos hle
     refine Set.Finite.of_finite_image ((RieszSchauder.finite_spectrum_inter hK hε).subset hsub) ?_
-    intro a _ b _ hab
-    simpa using hab
+    simp
 
 /-! ### Bounded operators -/
 

@@ -110,8 +110,6 @@ private theorem IsSymbol.exists_add_smoothing (ha : IsSymbol 1 0 m a) {c R : ℝ
       have h2 : c * (bracket z.2 ^ m * ‖u‖ ^ 2) ≤ |c| * (bracket z.2 ^ m * ‖u‖ ^ 2) :=
         mul_le_mul_of_nonneg_right (le_abs_self c) (by positivity)
       have h3 := neg_le_of_abs_le h1
-      have h4 : l * bracket z.2 ^ m * ‖u‖ ^ 2 = K * bracket z.2 ^ m * ‖u‖ ^ 2
-          + |c| * (bracket z.2 ^ m * ‖u‖ ^ 2) := by simp only [l]; ring
       linarith
     · rw [norm_smul, Real.norm_of_nonneg hε.le, inv_mul_le_iff₀ hR, mul_one]
       exact hz.le.trans (le_max_left _ _)

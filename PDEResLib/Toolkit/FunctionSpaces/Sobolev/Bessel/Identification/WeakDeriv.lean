@@ -57,16 +57,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {f g : E → F} {v : E}
 
-omit [MeasurableSpace E] [BorelSpace E] in
-/-- A smooth compactly supported `χ : E → [0, 1]` which is `1` near every point of the open unit
-ball. -/
-private theorem exists_cutoff : ∃ χ : E → ℝ, ContDiff ℝ ∞ χ ∧ HasCompactSupport χ ∧
-    (∀ x, 0 ≤ χ x ∧ χ x ≤ 1) ∧ ∀ x, ‖x‖ < 1 → χ =ᶠ[𝓝 x] fun _ ↦ 1 := by
-  let b : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩
-  refine ⟨b, b.contDiff, b.hasCompactSupport, fun x ↦ ⟨b.nonneg, b.le_one⟩, fun x hx ↦ ?_⟩
-  filter_upwards [Metric.isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hx)] with y hy
-  exact b.one_of_mem_closedBall (Metric.ball_subset_closedBall hy)
-
 omit [CompleteSpace F] [BorelSpace E] in
 /-- A function with a weak derivative on the whole space is a.e. strongly measurable. -/
 theorem HasWeakLineDeriv.aestronglyMeasurable (h : HasWeakLineDeriv μ ⊤ f v g) :
@@ -87,101 +77,56 @@ theorem HasWeakLineDeriv.integral_fderiv_smul_eq_neg_of_hasCompactSupport
   simpa using (hasWeakLineDeriv_iff.1 h).2.2 φ hφ hφc (by simp)
 
 omit [CompleteSpace F] in
+/-- **The integral of a weak derivative vanishes**: if `g` is a weak derivative of `f` along `v` on
+the whole space and `f, g ∈ L¹`, then `∫ g = 0`. Test with the cutoffs `χ(x / m)`, `m → ∞`. -/
+theorem HasWeakLineDeriv.integral_eq_zero_of_integrable (h : HasWeakLineDeriv μ ⊤ f v g)
+    (hf : Integrable f μ) (hg : Integrable g μ) : ∫ x, g x ∂μ = 0 := by
+  let χ : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩
+  have hχ : ContDiff ℝ ∞ χ := χ.contDiff
+  have hD : Continuous (fderiv ℝ χ) := hχ.continuous_fderiv (by simp)
+  obtain ⟨C, hC⟩ := hD.bounded_above_of_compact_support (χ.hasCompactSupport.fderiv (𝕜 := ℝ))
+  set R : ℕ → ℝ := fun m ↦ 1 / ((m : ℝ) + 1)
+  have hR : Tendsto R atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  have hR0 (m : ℕ) : 0 < R m := Nat.one_div_pos_of_nat
+  have hle (m : ℕ) (x : E) : ‖R m * fderiv ℝ χ (R m • x) v‖ ≤ R m * (C * ‖v‖) := by
+    rw [norm_mul, Real.norm_of_nonneg (hR0 m).le]
+    gcongr
+    exact (ContinuousLinearMap.le_opNorm _ _).trans (by gcongr; exact hC _)
+  have hid (m : ℕ) : ∫ x, (R m * fderiv ℝ χ (R m • x) v) • f x ∂μ =
+      -∫ x, χ (R m • x) • g x ∂μ := by
+    simpa [fderiv_comp_smul] using h.integral_fderiv_smul_eq_neg_of_hasCompactSupport
+      (φ := fun x ↦ χ (R m • x)) (hχ.comp (contDiff_const_smul (R m)))
+      (χ.hasCompactSupport.comp_smul (hR0 m).ne')
+  have h1 : Tendsto (fun m ↦ ∫ x, χ (R m • x) • g x ∂μ) atTop (𝓝 (∫ x, g x ∂μ)) := by
+    refine tendsto_integral_of_dominated_convergence (fun x ↦ ‖g x‖) (fun m ↦
+      (χ.continuous.comp (continuous_const_smul (R m))).aestronglyMeasurable.smul
+        hg.aestronglyMeasurable) hg.norm (fun m ↦ ae_of_all _ fun x ↦ ?_) (ae_of_all _ fun x ↦ ?_)
+    · rw [norm_smul, Real.norm_of_nonneg χ.nonneg]
+      exact mul_le_of_le_one_left (norm_nonneg _) χ.le_one
+    · have h0 := (χ.continuous.tendsto _).comp (hR.smul_const x)
+      rw [zero_smul, χ.one_of_mem_closedBall (by simp [χ])] at h0
+      simpa using h0.smul_const (g x)
+  have h2 : Tendsto (fun m ↦ ∫ x, (R m * fderiv ℝ χ (R m • x) v) • f x ∂μ) atTop (𝓝 0) := by
+    refine squeeze_zero_norm (a := fun m ↦ R m * (C * ‖v‖ * ∫ x, ‖f x‖ ∂μ)) (fun m ↦ ?_)
+      (by simpa using hR.mul_const _)
+    rw [← mul_assoc, ← integral_const_mul]
+    refine norm_integral_le_of_norm_le (hf.norm.const_mul _) (ae_of_all _ fun x ↦ ?_)
+    rw [norm_smul]
+    gcongr
+    exact hle m x
+  simp_rw [hid] at h2
+  simpa using tendsto_nhds_unique h1.neg h2
+
+omit [CompleteSpace F] in
 /-- The real case of `HasWeakLineDeriv.integral_fderiv_smul_eq_neg_of_integrable`. -/
 private theorem integral_fderiv_smul_eq_neg_of_integrable_real
     (h : HasWeakLineDeriv μ ⊤ f v g) {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (hφf : Integrable (fun x ↦ φ x • f x) μ) (hφg : Integrable (fun x ↦ φ x • g x) μ)
     (hDφf : Integrable (fun x ↦ fderiv ℝ φ x v • f x) μ) :
     ∫ x, fderiv ℝ φ x v • f x ∂μ = -∫ x, φ x • g x ∂μ := by
-  obtain ⟨χ, hχ, hχc, hχ01, hχ1⟩ := exists_cutoff (E := E)
-  obtain ⟨C, hC⟩ : ∃ C, ∀ x, ‖fderiv ℝ χ x‖ ≤ C := by
-    obtain ⟨C, hC⟩ := (hχ.continuous_fderiv (by simp)).norm.bddAbove_range_of_hasCompactSupport
-      (hχc.fderiv (𝕜 := ℝ)).norm
-    exact ⟨C, fun x ↦ hC ⟨x, rfl⟩⟩
-  set R : ℕ → ℝ := fun m ↦ ((m : ℝ) + 1)⁻¹ with hR
-  have hR0 : ∀ m, 0 < R m := fun m ↦ by positivity
-  have hR1 : ∀ m, R m ≤ 1 := fun m ↦ inv_le_one_of_one_le₀ (by simp)
-  set ψ : ℕ → E → ℝ := fun m x ↦ χ (R m • x) * φ x with hψ
-  have hψd : ∀ m, ContDiff ℝ ∞ (ψ m) := fun m ↦
-    (hχ.comp (contDiff_const_smul (R m))).mul hφ
-  have hψc : ∀ m, HasCompactSupport (ψ m) := fun m ↦ (hχc.comp_smul (hR0 m).ne').mul_right
-  -- the derivative of `ψ m`
-  have hfd : ∀ m x, fderiv ℝ (ψ m) x v =
-      χ (R m • x) * fderiv ℝ φ x v + φ x * (R m * fderiv ℝ χ (R m • x) v) := by
-    intro m x
-    have h1 : HasFDerivAt (fun y ↦ χ (R m • y))
-        ((fderiv ℝ χ (R m • x)).comp (R m • ContinuousLinearMap.id ℝ E)) x :=
-      (hχ.differentiable (by simp) _).hasFDerivAt.comp x ((hasFDerivAt_id x).const_smul (R m))
-    have h2 := h1.mul (hφ.differentiable (by simp) x).hasFDerivAt
-    change fderiv ℝ ((fun y ↦ χ (R m • y)) * φ) x v = _
-    rw [h2.fderiv]
-    simp [smul_eq_mul]
-  -- eventually `ψ m = φ` near a given point
-  have hev : ∀ x, ∀ᶠ m : ℕ in atTop, ψ m =ᶠ[𝓝 x] φ := by
-    intro x
-    filter_upwards [eventually_ge_atTop ⌈‖x‖⌉₊] with m hm
-    have hlt : ‖R m • x‖ < 1 := by
-      rw [norm_smul, Real.norm_of_nonneg (hR0 m).le, hR, inv_mul_lt_iff₀ (by positivity),
-        mul_one]
-      calc ‖x‖ ≤ ⌈‖x‖⌉₊ := Nat.le_ceil _
-        _ ≤ m := by exact_mod_cast hm
-        _ < m + 1 := lt_add_one _
-    have := (hχ1 _ hlt).comp_tendsto ((continuous_const_smul (R m)).tendsto x)
-    filter_upwards [this] with y hy
-    simp only [Function.comp_apply] at hy
-    simp [hψ, hy]
-  have hfm := h.aestronglyMeasurable
-  have hgm := h.aestronglyMeasurable_deriv
-  -- the identity for the cut-off functions
-  have hid : ∀ m, ∫ x, fderiv ℝ (ψ m) x v • f x ∂μ = -∫ x, ψ m x • g x ∂μ := fun m ↦
-    h.integral_fderiv_smul_eq_neg_of_hasCompactSupport (hψd m) (hψc m)
-  -- convergence of the right-hand sides
-  have hRlim : Tendsto (fun m ↦ ∫ x, ψ m x • g x ∂μ) atTop (𝓝 (∫ x, φ x • g x ∂μ)) := by
-    refine tendsto_integral_of_dominated_convergence (fun x ↦ ‖φ x • g x‖)
-      (fun m ↦ (hψd m).continuous.aestronglyMeasurable.smul hgm) hφg.norm
-      (fun m ↦ ae_of_all _ fun x ↦ ?_) (ae_of_all _ fun x ↦ ?_)
-    · rw [norm_smul, norm_smul, hψ, norm_mul]
-      gcongr
-      rw [Real.norm_of_nonneg (hχ01 _).1]
-      calc χ (R m • x) * ‖φ x‖ ≤ 1 * ‖φ x‖ := by gcongr; exact (hχ01 _).2
-        _ = ‖φ x‖ := one_mul _
-    · refine tendsto_const_nhds.congr' ?_
-      filter_upwards [hev x] with m hm
-      rw [hm.eq_of_nhds]
-  -- convergence of the left-hand sides
-  have hLlim : Tendsto (fun m ↦ ∫ x, fderiv ℝ (ψ m) x v • f x ∂μ) atTop
-      (𝓝 (∫ x, fderiv ℝ φ x v • f x ∂μ)) := by
-    refine tendsto_integral_of_dominated_convergence
-      (fun x ↦ ‖fderiv ℝ φ x v • f x‖ + C * ‖v‖ * ‖φ x • f x‖)
-      (fun m ↦ (((hψd m).continuous_fderiv (by simp)).clm_apply
-        continuous_const).aestronglyMeasurable.smul hfm)
-      (hDφf.norm.add (hφf.norm.const_mul _)) (fun m ↦ ae_of_all _ fun x ↦ ?_)
-      (ae_of_all _ fun x ↦ ?_)
-    · have hc1 : |χ (R m • x)| ≤ 1 := by
-        rw [abs_of_nonneg (hχ01 _).1]; exact (hχ01 _).2
-      have hc2 : |R m * fderiv ℝ χ (R m • x) v| ≤ C * ‖v‖ := by
-        rw [abs_mul, abs_of_pos (hR0 m)]
-        calc R m * |fderiv ℝ χ (R m • x) v| ≤ 1 * (C * ‖v‖) := by
-              gcongr
-              · exact hR1 m
-              · exact (ContinuousLinearMap.le_opNorm _ _).trans
-                  (mul_le_mul_of_nonneg_right (hC _) (norm_nonneg v))
-          _ = C * ‖v‖ := one_mul _
-      rw [hfd, norm_smul, norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs,
-        Real.norm_eq_abs]
-      calc |χ (R m • x) * fderiv ℝ φ x v + φ x * (R m * fderiv ℝ χ (R m • x) v)| * ‖f x‖
-          ≤ (|χ (R m • x)| * |fderiv ℝ φ x v| + |φ x| * |R m * fderiv ℝ χ (R m • x) v|) *
-              ‖f x‖ := by
-            gcongr
-            exact (abs_add_le _ _).trans (by rw [abs_mul, abs_mul])
-        _ ≤ (1 * |fderiv ℝ φ x v| + |φ x| * (C * ‖v‖)) * ‖f x‖ := by gcongr
-        _ = |fderiv ℝ φ x v| * ‖f x‖ + C * ‖v‖ * (|φ x| * ‖f x‖) := by ring
-    · refine tendsto_const_nhds.congr' ?_
-      filter_upwards [hev x] with m hm
-      rw [hm.fderiv_eq]
-  refine tendsto_nhds_unique hLlim ?_
-  simp only [hid]
-  exact hRlim.neg
+  have H := (h.contDiff_smul hφ).integral_eq_zero_of_integrable hφf (hφg.add hDφf)
+  rw [integral_add hφg hDφf] at H
+  exact eq_neg_of_add_eq_zero_right H
 
 variable {𝕜 : Type*} [RCLike 𝕜] [NormedSpace 𝕜 F] [IsScalarTower ℝ 𝕜 F]
 

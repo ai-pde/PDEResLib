@@ -19,6 +19,8 @@ by `1/p* = 1/p - 1/n`. It is the target exponent of the Gagliardo–Nirenberg–
 * `PDEResLib.coe_sobolevConjugate`, `PDEResLib.sobolevConjugate_pos`,
   `PDEResLib.lt_sobolevConjugate` (`p < p*`), `PDEResLib.sobolevConjugate_one` (`1* = n/(n-1)`)
   and `PDEResLib.sobolevConjugate_of_le` (the junk value).
+* `PDEResLib.exists_le_sobolevConjugate`: every `r` with `1/p - 1/n < 1/r` satisfies `r ≤ s*` for
+  some `1 ≤ s ≤ p`, `s < n`.
 
 ## Implementation notes
 
@@ -69,6 +71,32 @@ theorem lt_sobolevConjugate (hp : 0 < p) (h : p < n) : p < sobolevConjugate n p 
   have hpn : (p : ℝ) < n := by exact_mod_cast h
   rw [← NNReal.coe_lt_coe, coe_sobolevConjugate h.le, lt_div_iff₀ (sub_pos.2 hpn)]
   nlinarith
+
+/-- **Subcritical exponents lie below a Sobolev conjugate**: for `n ≥ 2`, `1 ≤ p`, `0 < r` and
+`1/p - 1/n < 1/r`, there is `1 ≤ s ≤ p` with `s < n` and `r ≤ s*` (`s = max 1 (nr/(n + r))`). -/
+theorem exists_le_sobolevConjugate {p r : ℝ≥0} (hn : 2 ≤ n) (hp : 1 ≤ p) (hr : 0 < r)
+    (hpr : 1 / (p : ℝ) - 1 / (n : ℝ) < 1 / (r : ℝ)) :
+    ∃ s : ℝ≥0, 1 ≤ s ∧ s ≤ p ∧ s < n ∧ r ≤ sobolevConjugate n s := by
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hr0 : (0 : ℝ) < r := hr
+  have hp0 : (0 : ℝ) < p := zero_lt_one.trans_le hp
+  have hnr : ((n * r / (n + r) : ℝ≥0) : ℝ) = n * r / (n + r) := by push_cast; rfl
+  have hsn : max 1 (n * r / (n + r)) < (n : ℝ≥0) := by
+    refine max_lt (by exact_mod_cast hn) ?_
+    rw [← NNReal.coe_lt_coe, hnr, NNReal.coe_natCast, div_lt_iff₀ (by positivity)]
+    nlinarith
+  refine ⟨max 1 (n * r / (n + r)), le_max_left _ _, max_le hp ?_, hsn, ?_⟩
+  · rw [sub_lt_iff_lt_add, div_add_div _ _ hr0.ne' hn0.ne', div_lt_div_iff₀ hp0 (by positivity)]
+      at hpr
+    rw [← NNReal.coe_le_coe, hnr, div_le_iff₀ (by positivity)]
+    linarith
+  · have h : ((n * r / (n + r) : ℝ≥0) : ℝ) ≤ (max 1 (n * r / (n + r)) : ℝ≥0) :=
+      NNReal.coe_le_coe.2 (le_max_right _ _)
+    rw [hnr, div_le_iff₀ (by positivity)] at h
+    rw [← NNReal.coe_le_coe, coe_sobolevConjugate hsn.le,
+      le_div_iff₀ (sub_pos.2 (by exact_mod_cast hsn))]
+    linarith
 
 /-- The Sobolev conjugate of `1` is `n/(n - 1)`, the Hölder conjugate of `n`. -/
 theorem sobolevConjugate_one (n : ℕ) : sobolevConjugate n 1 = n / (n - 1) := by

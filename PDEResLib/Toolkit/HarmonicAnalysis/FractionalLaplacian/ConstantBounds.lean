@@ -36,7 +36,6 @@ theorem four_mul_abs_le_norm_fourierChar_sub_one {t : ℝ} (ht : |t| ≤ 1 / 2) 
     rw [abs_mul, abs_of_pos Real.pi_pos]
     nlinarith [Real.pi_pos])
   rw [abs_mul, abs_of_pos Real.pi_pos, ← mul_assoc, div_mul_cancel₀ _ Real.pi_pos.ne'] at h2
-  rw [h1]
   linarith
 
 /-- `‖z‖² ‖z‖^{−n−2s} = ‖z‖^{2(1−s)−n}` for `z ≠ 0`. -/
@@ -114,7 +113,6 @@ theorem ofReal_le_fracFourierConst (hn : n ≠ 0) {s : ℝ} (hs0 : 0 < s) (hs1 :
     have h6 : (1 / 4 : ℝ) ≤ (1 / 2) ^ ((1 - s) * 2) := by
       have := Real.rpow_le_rpow_of_exponent_ge (x := (1 / 2 : ℝ)) (by norm_num) (by norm_num)
         (show (1 - s) * 2 ≤ 2 by linarith)
-      rw [Real.rpow_two] at this
       linarith
     rw [show 16 * ((n : ℝ) * (1 / 2) ^ ((1 - s) * 2) / ((1 - s) * 2)) =
       n * (8 * (1 / 2) ^ ((1 - s) * 2) / (1 - s)) by field_simp; ring]

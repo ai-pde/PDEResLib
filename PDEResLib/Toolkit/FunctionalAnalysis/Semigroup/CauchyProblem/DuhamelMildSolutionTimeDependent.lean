@@ -34,36 +34,33 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-! ## Uniqueness -/
 
+/-- **Integral Grönwall inequality**: a continuous `φ` on `[0, T]` with `φ(t) ≤ a + M ∫₀ᵗ φ`,
+where `M ≥ 0`, satisfies `φ(t) ≤ a e^{Mt}`. -/
+theorem le_mul_exp_of_le_add_const_mul_integral {φ : ℝ → ℝ} {T M a : ℝ} (hM : 0 ≤ M)
+    (hφ : ContinuousOn φ (Icc 0 T)) (hle : ∀ t ∈ Icc 0 T, φ t ≤ a + M * ∫ r in (0 : ℝ)..t, φ r)
+    {t : ℝ} (ht : t ∈ Icc 0 T) : φ t ≤ a * Real.exp (M * t) := by
+  have hT : 0 ≤ T := ht.1.trans ht.2
+  have hc := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := 0) (b := T)
+    (f := φ) (by rw [uIcc_of_le hT]; exact hφ.integrableOn_Icc)
+  rw [uIcc_of_le hT] at hc
+  have hφ' := hφ.mono Ioo_subset_Icc_self
+  have hgr := Gronwall.le_mul_exp_of_hasDerivAt_le_Icc (C := M)
+    (E := fun t ↦ a + M * ∫ r in (0 : ℝ)..t, φ r) (continuousOn_const.add (hc.const_mul M))
+    (fun s hs ↦ ((intervalIntegral.integral_hasDerivAt_right
+      ((hφ.mono (Icc_subset_Icc_right hs.2.le)).intervalIntegrable_of_Icc hs.1.le)
+      (hφ'.stronglyMeasurableAtFilter isOpen_Ioo s hs)
+      (hφ'.continuousAt (isOpen_Ioo.mem_nhds hs))).const_mul M).const_add a)
+    (fun s hs ↦ mul_le_mul_of_nonneg_left (hle s (Ioo_subset_Icc_self hs)) hM) ht
+  simpa using (hle t ht).trans hgr
+
 /-- **Integral Grönwall inequality (homogeneous, with constant)**: a nonnegative continuous `φ`
 on `[0, T]` with `φ(t) ≤ M ∫₀ᵗ φ` vanishes identically. -/
 theorem eq_zero_of_le_const_mul_integral {φ : ℝ → ℝ} {T M : ℝ} (hM : 0 ≤ M)
     (hφ : ContinuousOn φ (Icc 0 T))
     (hφ0 : ∀ t ∈ Icc 0 T, 0 ≤ φ t) (hle : ∀ t ∈ Icc 0 T, φ t ≤ M * ∫ r in (0 : ℝ)..t, φ r) :
-    ∀ t ∈ Icc 0 T, φ t = 0 := by
-  intro t ht
-  have hT : 0 ≤ T := ht.1.trans ht.2
-  set Φ : ℝ → ℝ := fun t ↦ ∫ r in (0 : ℝ)..t, φ r with hΦ
-  have hint : IntegrableOn φ (uIcc 0 T) := by
-    rw [uIcc_of_le hT]
-    exact hφ.integrableOn_compact isCompact_Icc
-  have hΦc : ContinuousOn Φ (Icc 0 T) := by
-    have := intervalIntegral.continuousOn_primitive_interval (a := 0) (b := T) hint
-    rwa [uIcc_of_le hT] at this
-  have hΦd : ∀ s ∈ Ioo 0 T, HasDerivAt Φ (φ s) s := by
-    intro s hs
-    have hsub : Icc 0 s ⊆ Icc 0 T := Icc_subset_Icc le_rfl hs.2.le
-    refine intervalIntegral.integral_hasDerivAt_right ?_ ?_ ?_
-    · exact ((hφ.mono hsub).intervalIntegrable_of_Icc hs.1.le)
-    · exact (hφ.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter isOpen_Ioo s hs
-    · exact (hφ.mono Ioo_subset_Icc_self).continuousAt (isOpen_Ioo.mem_nhds hs)
-  have hgr := Gronwall.le_mul_exp_of_hasDerivAt_le_Icc (C := M) hΦc hΦd
-    (fun s hs ↦ hle s (Ioo_subset_Icc_self hs)) ht
-  have hΦ0 : Φ 0 = 0 := by simp [hΦ]
-  rw [hΦ0, zero_mul] at hgr
-  have h1 := hle t ht
-  have h2 := hφ0 t ht
-  have h3 : M * Φ t ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hM hgr
-  exact le_antisymm (h1.trans h3) h2
+    ∀ t ∈ Icc 0 T, φ t = 0 := fun t ht ↦
+  (by simpa using le_mul_exp_of_le_add_const_mul_integral (a := 0) hM hφ (by simpa using hle) ht :
+    φ t ≤ 0).antisymm (hφ0 t ht)
 
 /-- **Uniqueness for the Duhamel equation `u(t) = w(t) + ∫₀ᵗ S(t − r) N(r, u(r)) dr`** with
 contractive propagators and a uniformly `M`-Lipschitz nonlinearity. -/
@@ -252,9 +249,7 @@ theorem exists_fixedPoint_picardTD (hM : 0 ≤ M) :
   obtain ⟨m, hm⟩ : ∃ m : ℕ, (M * T) ^ m / m.factorial < 1 :=
     ((tendsto_order.1 (FloorSemiring.tendsto_pow_div_factorial_atTop (M * T))).2 1
       one_pos).exists
-  have hK0 : 0 ≤ (M * T) ^ m / m.factorial := by
-    have : 0 ≤ M * T := mul_nonneg hM hT
-    positivity
+  have hK0 : 0 ≤ (M * T) ^ m / m.factorial := by positivity
   set K : NNReal := ⟨(M * T) ^ m / m.factorial, hK0⟩ with hK
   have hC : ContractingWith K (F^[m]) := by
     refine ⟨?_, LipschitzWith.of_dist_le_mul fun u v ↦ ?_⟩
@@ -303,9 +298,7 @@ lemma aestronglyMeasurable_forcing_integrand {t : ℝ} (ht : t ∈ Icc 0 T) :
   have hf' : AEStronglyMeasurable f (volume.restrict (Ioc 0 t)) :=
     hfi.aestronglyMeasurable.mono_measure
       (Measure.restrict_mono (Ioc_subset_Icc_self.trans (Icc_subset_Icc le_rfl ht.2)) le_rfl)
-  have hg : Continuous fun p : ℝ × X ↦ S (t - p.1) p.2 :=
-    hSc.comp ((continuous_const.sub continuous_fst).prodMk continuous_snd)
-  exact hg.comp_aestronglyMeasurable (aestronglyMeasurable_id.prodMk hf')
+  fun_prop
 
 include hSc hS hfi in
 /-- Integrability of the integrand `s ↦ S(t − s) f(s)` on `[0, t]`. -/

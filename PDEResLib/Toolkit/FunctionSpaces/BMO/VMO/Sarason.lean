@@ -190,8 +190,7 @@ theorem MemVMO.tendsto_seminorm_translation (hf : MemVMO f) :
   have e : (fun x ↦ f x - f (x - h)) = ((f - mollify f δ) +
       fun x ↦ mollify f δ x - mollify f δ (x - h)) - fun x ↦ (f - mollify f δ) (x - h) := by
     ext x
-    simp only [Pi.sub_apply, Pi.add_apply]
-    abel
+    simp
   have hg' : MemBMO fun x ↦ mollify f δ x - mollify f δ (x - h) := MemBMO.sub hg (htr hg)
   rw [e]
   calc seminorm _ ≤ seminorm ((f - mollify f δ) + fun x ↦ mollify f δ x - mollify f δ (x - h)) +

@@ -17,6 +17,7 @@ smoothness and derivatives of mollifications of `L¹_loc` functions, and the `L�
 
 * Weak derivatives commute with mollification on `Ω_ε`:
   `PDEResLib.HasWeakLineDeriv.convolution_fderiv_apply_eq`,
+  `PDEResLib.HasWeakLineDeriv.clm_fderiv_normed_convolution_eq` (under a linear map),
   `PDEResLib.HasWeakFDeriv.fderiv_normed_convolution` (`D (ρ ⋆ f) = ρ ⋆ Df`),
   `PDEResLib.HasWeakFTaylorSeriesUpTo.iteratedFDeriv_normed_convolution` and
   `PDEResLib.MemWkp.iteratedFDeriv_normed_convolution` (`D^j (ρ ⋆ f) = ρ ⋆ D^j f`, `j ≤ k`).
@@ -27,6 +28,11 @@ smoothness and derivatives of mollifications of `L¹_loc` functions, and the `L�
   (`ρ ⋆ f` is a smooth element of `W^{k,p}(E)`) and
   `PDEResLib.MemWkp.tendsto_eLpNorm_iteratedFDeriv_normed_convolution_sub`
   (`ρ_ε ⋆ f → f` in `W^{k,p}(E)`).
+* Smooth approximation near a compact set: `PDEResLib.HasWeakFDeriv.exists_seq_contDiffOn_tendsto`
+  (functions `wₙ` smooth near `K` with `wₙ → f`, `Dwₙ → Df` in `Lᵖ(K)`).
+* Uniform convergence: `PDEResLib.tendstoUniformly_normed_convolution` (`ρ_ε ⋆ h → h` uniformly for
+  uniformly continuous `h`) and `PDEResLib.exists_seq_testFunction_tendstoUniformly` (`C¹` functions
+  with compact support in `Ω` are `C¹` limits of test functions on `Ω`).
 * `Lᵖ` functions: `PDEResLib.memWkp_normed_convolution` (`ρ ⋆ f` is a smooth element of
   `W^{k,p}(E)` for every `k`, for `f ∈ Lᵖ(E)`, `1 ≤ p`).
 * Smooth cutoff functions: `PDEResLib.exists_contDiff_eqOn_one_tsupport_subset_mem_Icc` (a smooth
@@ -143,6 +149,29 @@ theorem HasWeakFTaylorSeriesUpTo.iteratedFDeriv_convolution_eq {n : ℕ} {f : E 
 
 end WeakConvolution
 
+/-- **Weak derivatives commute with mollification, under a linear map**: if `T ∘ f` has the weak
+derivative `g` in the direction `v`, then `T (∂_v (φ ⋆ f)) = φ ⋆ g` on `Ω_r`, where `r` is the
+radius of `φ`. The function `f` itself does not need a weak derivative. -/
+theorem HasWeakLineDeriv.clm_fderiv_normed_convolution_eq {E F F' : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
+    [μ.IsAddHaarMeasure] [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+    [NormedAddCommGroup F'] [NormedSpace ℝ F'] [CompleteSpace F'] {Ω : Opens E} {T : F →L[ℝ] F'}
+    {f : E → F} {g : E → F'} {v : E} (h : HasWeakLineDeriv μ Ω (fun x ↦ T (f x)) v g)
+    (hf : LocallyIntegrableOn f Ω μ) (φ : ContDiffBump (0 : E)) {x : E}
+    (hx : x ∈ shrinkOpens Ω φ.rOut) :
+    T (fderiv ℝ (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x v) =
+      (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) x := by
+  have hk := support_normed_subset_closedBall (μ := μ) φ
+  rw [fderiv_normed_convolution_apply φ hf hx, ← h.convolution_fderiv_apply_eq φ.contDiff_normed
+    hk hx]
+  simp only [convolution_def]
+  rw [← T.integral_comp_comm (convolutionExistsAt_of_locallyIntegrableOn
+    (ContinuousLinearMap.lsmul ℝ ℝ) hf ((φ.contDiff_normed.continuous_fderiv one_ne_zero).clm_apply
+      continuous_const) ((Function.support_comp_subset (g := fun L : E →L[ℝ] ℝ ↦ L v) rfl _).trans
+        ((support_fderiv_subset ℝ).trans (closure_minimal hk Metric.isClosed_closedBall))) hx
+      φ.rOut_pos.le).integrable]
+  simp
+
 /-! ### Mollification of weakly differentiable functions -/
 
 section Mollifier
@@ -205,6 +234,34 @@ theorem MemWkp.tendsto_eLpNorm_restrict_iteratedFDeriv_normed_convolution_sub
   filter_upwards [hφ.eventually (hK.eventually_subset_shrinkOpens hKΩ)] with i hi
   refine eLpNorm_congr_ae (ae_restrict_of_forall_mem hK.measurableSet fun x hx ↦ ?_)
   simp only [Pi.sub_apply, h.iteratedFDeriv_normed_convolution (φ i) hj (hi hx)]
+
+/-- **Smooth approximation near a compact set**: let `f` have the weak differential `Df` on `Ω`,
+with `f, Df ∈ Lᵖ(K')` for every compact `K' ⊆ Ω`, `1 ≤ p < ∞`. For every compact `K ⊆ Ω` there are
+functions `wₙ`, smooth on a common neighbourhood of `K`, such that `wₙ → f` and `Dwₙ → Df` in
+`Lᵖ(K)`. -/
+theorem HasWeakFDeriv.exists_seq_contDiffOn_tendsto {f : E → F} {Df : E → E →L[ℝ] F}
+    (h : HasWeakFDeriv μ Ω f Df) (hp : 1 ≤ p) (hp' : p ≠ ⊤)
+    (hf : ∀ K, IsCompact K → K ⊆ Ω → MemLp f p (μ.restrict K))
+    (hDf : ∀ K, IsCompact K → K ⊆ Ω → MemLp Df p (μ.restrict K))
+    {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
+    ∃ (W : Opens E) (w : ℕ → E → F), K ⊆ W ∧ W ≤ Ω ∧ (∀ n, ContDiffOn ℝ ∞ (w n) W) ∧
+      Tendsto (fun n ↦ eLpNorm (fun x ↦ w n x - f x) p (μ.restrict K)) atTop (𝓝 0) ∧
+      Tendsto (fun n ↦ eLpNorm (fun x ↦ fderiv ℝ (w n) x - Df x) p (μ.restrict K)) atTop (𝓝 0) := by
+  obtain ⟨V, hVo, hKV, hVΩ, hVc⟩ := exists_open_between_and_isCompact_closure hK Ω.isOpen hKΩ
+  have hmoll := tendsto_bumpOfRadius_one_div_rOut E
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hmoll.eventually (hVc.eventually_subset_shrinkOpens hVΩ))
+  have hψ := hmoll.comp (tendsto_add_atTop_nat N)
+  have hVψ (n : ℕ) := subset_closure.trans (hN _ (Nat.le_add_left N n))
+  have hr := Measure.restrict_mono (μ := μ) (subset_closure (s := V)) le_rfl
+  refine ⟨⟨V, hVo⟩, fun n ↦ (bumpOfRadius E (1 / (((n + N : ℕ) : ℝ) + 1))).normed μ
+    ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f, hKV, subset_closure.trans hVΩ,
+    fun n ↦ (contDiffOn_normed_convolution _ h.locallyIntegrableOn).mono (hVψ n),
+    tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := ⟨V, hVo⟩) hK hKV hψ hp hp'
+      ((hf _ hVc hVΩ).mono_measure hr),
+    (tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := ⟨V, hVo⟩) hK hKV hψ hp hp'
+      ((hDf _ hVc hVΩ).mono_measure hr)).congr fun n ↦ eLpNorm_congr_ae
+        (ae_restrict_of_forall_mem hK.measurableSet fun x hx ↦ ?_)⟩
+  exact congrArg (· - Df x) (h.fderiv_normed_convolution _ (hVψ n (hKV hx))).symm
 
 /-- **Interior mollification of Sobolev functions**: for `f ∈ W^{n,p}(Ω)`, `1 ≤ p`, the
 mollification `φ.normed μ ⋆ f` is smooth on `Ω_ε` (`contDiffOn_normed_convolution`) and lies in
@@ -327,5 +384,64 @@ theorem exists_contDiff_eqOn_one_tsupport_subset {K U : Set E} (hK : IsCompact K
   exact ⟨χ, h1, h2, h3, h4⟩
 
 end Cutoff
+
+/-! ### Compactly supported `C¹` functions -/
+
+section TestFunctions
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+
+/-- **Uniform convergence of mollifiers**: if `h` is uniformly continuous, then `φᵢ.normed μ ⋆ h →
+h` uniformly as the radii tend to `0`. -/
+theorem tendstoUniformly_normed_convolution [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
+    [μ.IsAddHaarMeasure] {h : E → F}
+    (hh : UniformContinuous h) {ι : Type*} {φ : ι → ContDiffBump (0 : E)} {l : Filter ι}
+    (hφ : Tendsto (fun i ↦ (φ i).rOut) l (𝓝 0)) : TendstoUniformly (fun i ↦
+      (φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] h) h l := by
+  refine Metric.tendstoUniformly_iff.2 fun ε hε ↦ ?_
+  obtain ⟨η, hη, hηε⟩ := Metric.uniformContinuous_iff.1 hh (ε / 2) (half_pos hε)
+  filter_upwards [hφ.eventually (gt_mem_nhds hη)] with i hi x
+  rw [dist_comm]
+  exact ((φ i).dist_normed_convolution_le hh.continuous.aestronglyMeasurable fun y hy ↦
+    (hηε ((mem_ball.1 hy).trans hi)).le).trans_lt (half_lt_self hε)
+
+/-- **`C¹` functions of compact support are limits of test functions in `C¹`**: for `g ∈ C¹` with
+compact support in `Ω` there are test functions `φₙ` on `Ω`, supported in a common compact set, with
+`φₙ → g` and `Dφₙ → Dg` uniformly. -/
+theorem exists_seq_testFunction_tendstoUniformly {Ω : Opens E} {g : E → F} (hg : ContDiff ℝ 1 g)
+    (hgc : HasCompactSupport g) (hgΩ : tsupport g ⊆ Ω) :
+    ∃ (K : Set E) (φ : ℕ → 𝓓(Ω, F)), IsCompact K ∧ K ⊆ Ω ∧
+      (∀ n, tsupport (φ n) ⊆ K) ∧ TendstoUniformly (fun n ↦ ⇑(φ n)) g atTop ∧
+      TendstoUniformly (fun n ↦ fderiv ℝ (φ n)) (fderiv ℝ g) atTop := by
+  borelize E
+  let μ : Measure E := Measure.addHaar
+  obtain ⟨δ, hδ, hsub⟩ := hgc.isCompact.exists_cthickening_subset_open Ω.isOpen hgΩ
+  have hmoll := tendsto_bumpOfRadius_one_div_rOut E
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hmoll.eventually (gt_mem_nhds hδ))
+  let ρ (n : ℕ) : ContDiffBump (0 : E) := bumpOfRadius E (1 / (((n + N : ℕ) : ℝ) + 1))
+  have hρ : Tendsto (fun n ↦ (ρ n).rOut) atTop (𝓝 0) := hmoll.comp (tendsto_add_atTop_nat N)
+  have hsupp (n : ℕ) : tsupport ((ρ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) ⊆
+      cthickening δ (tsupport g) := by
+    refine closure_minimal ((support_convolution_subset _).trans ?_) isClosed_cthickening
+    rintro _ ⟨a, ha, b, hb, rfl⟩
+    rw [ContDiffBump.support_normed_eq, mem_ball, dist_zero_right] at ha
+    refine mem_cthickening_of_dist_le _ b _ _ (subset_tsupport g hb) ?_
+    rw [dist_eq_norm, add_sub_cancel_right]
+    exact (ha.trans (hN _ (Nat.le_add_left N n))).le
+  have hD (n : ℕ) : fderiv ℝ ((ρ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) =
+      (ρ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] fderiv ℝ g := funext fun x ↦
+    (hgc.hasFDerivAt_convolution_right _ (ρ n).continuous_normed.locallyIntegrable hg x).fderiv
+  refine ⟨_, fun n ↦ ⟨(ρ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g,
+    (ρ n).hasCompactSupport_normed.contDiff_convolution_left _ (ρ n).contDiff_normed
+      hg.continuous.locallyIntegrable, (ρ n).hasCompactSupport_normed.convolution _ hgc,
+    (hsupp n).trans hsub⟩, hgc.isCompact.cthickening, hsub, hsupp,
+    tendstoUniformly_normed_convolution (hgc.uniformContinuous_of_continuous hg.continuous) hρ, ?_⟩
+  have h := tendstoUniformly_normed_convolution (μ := μ)
+    ((hgc.fderiv ℝ).uniformContinuous_of_continuous (hg.continuous_fderiv one_ne_zero)) hρ
+  simp only [← hD] at h
+  exact h
+
+end TestFunctions
 
 end PDEResLib

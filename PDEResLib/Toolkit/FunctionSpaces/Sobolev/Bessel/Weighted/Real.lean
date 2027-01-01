@@ -71,9 +71,7 @@ def ofRealSchwartzₗ (m w : ℝ) : 𝓢(E, ℝ) →ₗ[ℝ] realSubmodule E m w
       (((r : ℂ) • ofSchwartz (SchwartzMap.postcompCLM Complex.ofRealCLM f)) :
         WeightedBesselPotentialSpace E ℂ m w 2).toDistribution
     rw [toDistribution_smul, toDistribution_ofSchwartz, toDistribution_ofSchwartz, map_smul]
-    change (SchwartzMap.toTemperedDistributionCLM E ℂ volume)
-      ((r : ℂ) • SchwartzMap.postcompCLM Complex.ofRealCLM f) = _
-    rw [map_smul]
+    simp
 
 
 /-- The real embedding uses the inherited weighted Sobolev norm. -/

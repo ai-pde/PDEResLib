@@ -114,8 +114,7 @@ theorem MemBV.eLpNorm_sub_setAverage_le_of_forall_memWkp (hΩ : μ Ω ≠ ⊤) {
   have e : (fun x ↦ u x - a) =
       (fun x ↦ g n x - b) - (g n - u) + fun _ ↦ b - a := by
     funext x
-    simp only [Pi.add_apply, Pi.sub_apply]
-    abel
+    simp
   calc eLpNorm (fun x ↦ u x - a) 1 (μ.restrict Ω)
       ≤ eLpNorm ((fun x ↦ g n x - b) - (g n - u)) 1 (μ.restrict Ω) +
           eLpNorm (fun _ : E ↦ b - a) 1 (μ.restrict Ω) := by rw [e]; exact eLpNorm_add_le le_rfl

@@ -47,9 +47,7 @@ theorem _root_.ContinuousLinearMap.norm_one_sub_smul_le {T : F →L[ℂ] F} {c K
     rw [← mul_pow]
     exact pow_le_pow_left₀ (norm_nonneg _) (T.le_of_opNorm_le hTK u) 2
   have h2 : ‖(1 - ε • T) u‖ ^ 2 ≤ (1 - c ^ 2 / K ^ 2) * ‖u‖ ^ 2 := by
-    have h3 : (1 - ε • T) u = u - (ε : ℂ) • T u := by
-      rw [Complex.coe_smul]
-      rfl
+    have h3 : (1 - ε • T) u = u - (ε : ℂ) • T u := by simp
     have h4 : (⟪u, (ε : ℂ) • T u⟫_ℂ).re = ε * (⟪T u, u⟫_ℂ).re := by
       rw [inner_smul_right, Complex.re_ofReal_mul, ← inner_conj_symm u (T u), Complex.conj_re]
     have h5 := norm_sub_sq (𝕜 := ℂ) u ((ε : ℂ) • T u)

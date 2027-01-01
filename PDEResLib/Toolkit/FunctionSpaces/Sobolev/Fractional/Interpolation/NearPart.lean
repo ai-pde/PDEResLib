@@ -89,152 +89,78 @@ theorem exists_fracDiffENorm_rpow_le_of_near_bound {Ω : Set E} (hΩ : μ Ω ≠
       fracDiffENorm μ Ω p σ g ^ p.toReal ≤
         K₁ * eLpNorm g p (μ.restrict Ω) ^ p.toReal + K₂ * M := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
-  have hq1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
-  set q := p.toReal with hq_def
-  have hq0 : 0 < q := zero_lt_one.trans_le hq1
+  set q := p.toReal
+  have hq0 : 0 < q := ENNReal.toReal_pos hp0 hp
   set e := n + σ * q with he_def
   have he : 0 ≤ e := by positivity
-  set δ : ℝ := r₀ / 2 with hδ_def
-  have hδ : 0 < δ := by positivity
-  have hδr : δ < r₀ := by rw [hδ_def]; linarith
-  set θ : ℝ := (2 : ℝ)⁻¹ ^ ((α - σ) * q) with hθ_def
+  obtain ⟨δ, hδ, hδr⟩ := exists_between hr₀
+  set θ : ℝ := (2 : ℝ)⁻¹ ^ ((α - σ) * q)
   have hθ0 : 0 ≤ θ := by positivity
   have hθ1 : ENNReal.ofReal θ < 1 := ENNReal.ofReal_lt_one.2
     (Real.rpow_lt_one (by norm_num) (by norm_num) (mul_pos (sub_pos.2 hσα) hq0))
-  set c₀ : ℝ := 2 ^ e * δ ^ ((α - σ) * q) with hc₀_def
+  set c₀ : ℝ := 2 ^ e * δ ^ ((α - σ) * q)
   set B₁ := μ (ball (0 : E) 1)
-  refine ⟨2 ^ q * (μ Ω * ENNReal.ofReal (δ ^ (-e))),
-    C * B₁ * ENNReal.ofReal c₀ * (1 - ENNReal.ofReal θ)⁻¹,
-    ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hq0.le ENNReal.ofNat_ne_top)
-      (ENNReal.mul_ne_top hΩ ENNReal.ofReal_ne_top),
-    ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.mul_ne_top hC measure_ball_lt_top.ne)
-      ENNReal.ofReal_ne_top) (ENNReal.inv_ne_top.2 (tsub_pos_iff_lt.2 hθ1).ne'), ?_⟩
-  intro g hg M hnear
+  have hΩ' : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩ
+  refine ⟨ENNReal.ofReal (δ ^ (-e)) * (2 ^ q * μ Ω),
+    (1 - ENNReal.ofReal θ)⁻¹ * (ENNReal.ofReal c₀ * (C * B₁)), by finiteness,
+    ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 (tsub_pos_iff_lt.2 hθ1).ne') (by
+      have : B₁ ≠ ⊤ := measure_ball_lt_top.ne
+      finiteness), fun g hg M hnear ↦ ?_⟩
   set ν := μ.restrict Ω
-  set F : E × E → ℝ≥0∞ := fun z ↦ ‖g z.1 - g z.2‖ₑ ^ q / ‖z.1 - z.2‖ₑ ^ e with hF_def
-  have hcont : Continuous fun z : E × E ↦ ‖z.1 - z.2‖ := (continuous_fst.sub continuous_snd).norm
-  -- the pieces
-  set Far : Set (E × E) := {z | δ ≤ ‖z.1 - z.2‖}
-  set Diag : Set (E × E) := {z | ‖z.1 - z.2‖ = 0}
-  set A : ℕ → Set (E × E) := fun k ↦
-    {z | δ * 2⁻¹ ^ (k + 1) ≤ ‖z.1 - z.2‖ ∧ ‖z.1 - z.2‖ ≤ δ * 2⁻¹ ^ k}
-  have hFarm : MeasurableSet Far := (isClosed_le continuous_const hcont).measurableSet
-  have hDiagm : MeasurableSet Diag := (isClosed_eq hcont continuous_const).measurableSet
-  have hAm : ∀ k, MeasurableSet (A k) := fun k ↦
-    ((isClosed_le continuous_const hcont).inter (isClosed_le hcont continuous_const)).measurableSet
-  have hcover : (univ : Set (E × E)) ⊆ Far ∪ (⋃ k, A k) ∪ Diag := by
-    intro z _
-    set t := ‖z.1 - z.2‖
-    by_cases h1 : δ ≤ t
-    · exact Or.inl (Or.inl h1)
-    by_cases h2 : t = 0
-    · exact Or.inr h2
-    have ht : 0 < t := (norm_nonneg _).lt_of_ne (Ne.symm h2)
-    have hx : 1 ≤ δ / t := by rw [le_div_iff₀ ht]; linarith
-    obtain ⟨k, hk1, hk2⟩ := exists_nat_pow_near hx (by norm_num : (1 : ℝ) < 2)
-    refine Or.inl (Or.inr (mem_iUnion.2 ⟨k, ?_, ?_⟩))
-    · rw [inv_pow, ← div_eq_mul_inv, div_le_iff₀ (by positivity)]
-      rw [div_lt_iff₀ ht] at hk2
+  set N : E × E → ℝ≥0∞ := fun z ↦ ‖g z.1 - g z.2‖ₑ ^ q
+  have hN : AEMeasurable N (ν.prod ν) := (hg.comp_fst.sub hg.comp_snd).eNorm.pow_const q
+  set S : ℕ → Set (E × E) := fun k ↦ {z | ‖z.1 - z.2‖ ≤ δ * 2⁻¹ ^ k}
+  have hS (k : ℕ) : MeasurableSet (S k) :=
+    (isClosed_le (continuous_fst.sub continuous_snd).norm continuous_const).measurableSet
+  -- the kernel is bounded by its value at `δ` and a dyadic series
+  have hpt (z : E × E) : N z / ‖z.1 - z.2‖ₑ ^ e ≤ ENNReal.ofReal (δ ^ (-e)) * N z +
+      ∑' k, ENNReal.ofReal ((δ * 2⁻¹ ^ (k + 1)) ^ (-e)) * (S k).indicator N z := by
+    rcases le_or_gt δ ‖z.1 - z.2‖ with h1 | h1
+    · exact le_add_right (div_enorm_sub_rpow_le _ he hδ h1)
+    rcases eq_or_ne z.1 z.2 with h2 | h2
+    · simp [N, h2, ENNReal.zero_rpow_of_pos hq0]
+    have ht : 0 < ‖z.1 - z.2‖ := norm_pos_iff.2 (sub_ne_zero.2 h2)
+    obtain ⟨k, hk1, hk2⟩ := exists_nat_pow_near ((one_le_div ht).2 h1.le)
+      (by norm_num : (1 : ℝ) < 2)
+    rw [le_div_iff₀ ht] at hk1
+    rw [div_lt_iff₀ ht] at hk2
+    have hzS : z ∈ S k := by
+      change ‖z.1 - z.2‖ ≤ δ * 2⁻¹ ^ k
+      rw [inv_pow, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
       linarith
-    · rw [inv_pow, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
-      rw [le_div_iff₀ ht] at hk1
-      linarith
-  -- the diagonal contributes nothing
-  have hDiag : ∫⁻ z in Diag, F z ∂(ν.prod ν) = 0 := by
-    refine le_antisymm ((setLIntegral_mono' hDiagm fun z hz ↦ ?_).trans_eq lintegral_zero) zero_le
-    have h12 : z.1 = z.2 := sub_eq_zero.1 (norm_eq_zero.1 hz)
-    simp [hF_def, h12, ENNReal.zero_rpow_of_pos hq0]
-  -- the far part
-  have hG₁ : AEMeasurable (fun z : E × E ↦ ‖g z.1‖ₑ ^ q) (ν.prod ν) :=
-    (hg.eNorm.pow_const q).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst
-  have hG₂ : AEMeasurable (fun z : E × E ↦ ‖g z.2‖ₑ ^ q) (ν.prod ν) :=
-    (hg.eNorm.pow_const q).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd
-  have hLp : eLpNorm g p ν ^ q = ∫⁻ x, ‖g x‖ₑ ^ q ∂ν := by
+    refine le_add_left (le_trans ?_ (le_tsum _ k))
+    rw [indicator_of_mem hzS]
+    refine div_enorm_sub_rpow_le _ he (by positivity) ?_
+    rw [inv_pow, ← div_eq_mul_inv, div_le_iff₀ (by positivity)]
+    linarith
+  -- the term of scale `δ 2^{-k}`
+  have hA (k : ℕ) : ENNReal.ofReal ((δ * 2⁻¹ ^ (k + 1)) ^ (-e)) * ∫⁻ z in S k, N z ∂(ν.prod ν) ≤
+      ENNReal.ofReal θ ^ k * (ENNReal.ofReal c₀ * (C * B₁) * M) := by
+    have hρ0 : 0 < δ * (2 : ℝ)⁻¹ ^ k := by positivity
+    refine (mul_le_mul' le_rfl (hnear _ hρ0 ((mul_le_of_le_one_right hδ.le
+      (pow_le_one₀ (by norm_num) (by norm_num))).trans_lt hδr))).trans_eq ?_
+    have h := congrArg ENNReal.ofReal (dyadic_coeff_eq (σ := σ) (α := α) (q := q) hδ
+      (Module.finrank ℝ E) k)
+    rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
+      ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow hθ0] at h
+    rw [ENNReal.ofReal_rpow_of_pos hρ0, Measure.addHaar_closedBall μ _ hρ0.le]
+    calc _ = ENNReal.ofReal ((δ * 2⁻¹ ^ (k + 1)) ^ (-e)) *
+          ENNReal.ofReal ((δ * 2⁻¹ ^ k) ^ Module.finrank ℝ E) *
+          ENNReal.ofReal ((δ * 2⁻¹ ^ k) ^ (α * q)) * (C * B₁ * M) := by ring
+      _ = _ := by rw [h]; ring
+  have hfar : ∫⁻ z, ‖g z.1 - g z.2‖ₑ ^ q ∂((μ.restrict Ω).prod (μ.restrict Ω)) ≤
+      2 ^ q * μ Ω * eLpNorm g p (μ.restrict Ω) ^ q := by
     rw [eLpNorm_rpow_toReal_eq_lintegral hp0 hp hg]
-  have hνu : ν univ = μ Ω := Measure.restrict_apply_univ Ω
-  have hFar : ∫⁻ z in Far, F z ∂(ν.prod ν) ≤
-      2 ^ q * (μ Ω * ENNReal.ofReal (δ ^ (-e))) * eLpNorm g p ν ^ q := by
-    have h₁ : ∫⁻ z, ‖g z.1‖ₑ ^ q ∂(ν.prod ν) = (∫⁻ x, ‖g x‖ₑ ^ q ∂ν) * μ Ω := by
-      rw [lintegral_prod _ hG₁]
-      simp only [lintegral_const, hνu]
-      exact lintegral_mul_const' _ _ hΩ
-    have h₂ : ∫⁻ z, ‖g z.2‖ₑ ^ q ∂(ν.prod ν) = (∫⁻ x, ‖g x‖ₑ ^ q ∂ν) * μ Ω := by
-      rw [lintegral_prod _ hG₂]
-      simp only [lintegral_const, hνu]
-    calc ∫⁻ z in Far, F z ∂(ν.prod ν)
-        ≤ ∫⁻ z in Far, ENNReal.ofReal (δ ^ (-e)) *
-            (2 ^ (q - 1) * (‖g z.1‖ₑ ^ q + ‖g z.2‖ₑ ^ q)) ∂(ν.prod ν) := by
-          refine setLIntegral_mono' hFarm fun z hz ↦ ?_
-          refine (div_enorm_sub_rpow_le _ he hδ hz).trans ?_
-          gcongr
-          calc ‖g z.1 - g z.2‖ₑ ^ q ≤ (‖g z.1‖ₑ + ‖g z.2‖ₑ) ^ q := by
-                gcongr; exact eNorm_sub_le
-            _ ≤ _ := ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hq1
-      _ ≤ ∫⁻ z, ENNReal.ofReal (δ ^ (-e)) *
-            (2 ^ (q - 1) * (‖g z.1‖ₑ ^ q + ‖g z.2‖ₑ ^ q)) ∂(ν.prod ν) :=
-          setLIntegral_le_lintegral _ _
-      _ = ENNReal.ofReal (δ ^ (-e)) * (2 ^ (q - 1) *
-            (∫⁻ z, ‖g z.1‖ₑ ^ q ∂(ν.prod ν) + ∫⁻ z, ‖g z.2‖ₑ ^ q ∂(ν.prod ν))) := by
-          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_const_mul' _ _
-            (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top),
-            lintegral_add_left' hG₁]
-      _ = _ := by
-          have h2 : (2 : ℝ≥0∞) ^ q = 2 ^ (q - 1) * 2 := by
-            conv_lhs => rw [← sub_add_cancel q 1]
-            rw [ENNReal.rpow_add _ _ two_ne_zero ENNReal.ofNat_ne_top, ENNReal.rpow_one]
-          rw [h₁, h₂, ← two_mul, hLp, h2]
-          ring
-  -- the dyadic annuli
-  have hA : ∀ k : ℕ, ∫⁻ z in A k, F z ∂(ν.prod ν) ≤
-      ENNReal.ofReal c₀ * ENNReal.ofReal θ ^ k * (C * B₁ * M) := by
-    intro k
-    set ρ : ℝ := δ * 2⁻¹ ^ k with hρ
-    have hρ0 : 0 < ρ := by positivity
-    have hρr : ρ < r₀ := lt_of_le_of_lt (mul_le_of_le_one_right hδ.le
-      (pow_le_one₀ (by norm_num) (by norm_num))) hδr
-    set r : ℝ := δ * 2⁻¹ ^ (k + 1) with hr
-    have hr0 : 0 < r := by positivity
-    calc ∫⁻ z in A k, F z ∂(ν.prod ν)
-        ≤ ∫⁻ z in A k, ENNReal.ofReal (r ^ (-e)) * ‖g z.1 - g z.2‖ₑ ^ q ∂(ν.prod ν) :=
-          setLIntegral_mono' (hAm k) fun z hz ↦ div_enorm_sub_rpow_le _ he hr0 hz.1
-      _ = ENNReal.ofReal (r ^ (-e)) *
-            ∫⁻ z in A k, ‖g z.1 - g z.2‖ₑ ^ q ∂(ν.prod ν) :=
-          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
-      _ ≤ ENNReal.ofReal (r ^ (-e)) *
-            ∫⁻ z in {z : E × E | ‖z.1 - z.2‖ ≤ ρ}, ‖g z.1 - g z.2‖ₑ ^ q ∂(ν.prod ν) := by
-          gcongr
-          exact fun z hz ↦ hz.2
-      _ ≤ ENNReal.ofReal (r ^ (-e)) *
-            (C * (μ (closedBall 0 ρ) * ENNReal.ofReal ρ ^ (α * q) * M)) := by
-          gcongr
-          exact hnear ρ hρ0 hρr
-      _ = ENNReal.ofReal (r ^ (-e) * ρ ^ Module.finrank ℝ E * ρ ^ (α * q)) * (C * B₁ * M) := by
-          rw [ENNReal.ofReal_mul (p := r ^ (-e) * ρ ^ Module.finrank ℝ E) (by positivity),
-            ENNReal.ofReal_mul (p := r ^ (-e)) (by positivity), ← ENNReal.ofReal_rpow_of_pos hρ0,
-            Measure.addHaar_closedBall μ _ hρ0.le]
-          ring
-      _ = ENNReal.ofReal c₀ * ENNReal.ofReal θ ^ k * (C * B₁ * M) := by
-          rw [hr, hρ, he_def, dyadic_coeff_eq hδ, ENNReal.ofReal_mul (by positivity),
-            ENNReal.ofReal_pow hθ0]
-  have hsum : ∑' k, ENNReal.ofReal c₀ * ENNReal.ofReal θ ^ k * (C * B₁ * M) =
-      C * B₁ * ENNReal.ofReal c₀ * (1 - ENNReal.ofReal θ)⁻¹ * M := by
-    simp_rw [mul_comm (ENNReal.ofReal c₀ * _) (C * B₁ * M), ← mul_assoc]
-    rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
-    ring
-  -- assemble
+    simpa using lintegral_enorm_sub_rpow_mul_le hg (by simpa using ENNReal.toReal_mono hp hp1)
+      measurable_one (fun _ ↦ rfl) (ae_of_all _ fun x ↦ (by simp [ν] : _ ≤ μ Ω))
   rw [fracDiffENorm_rpow_eq_lintegral_prod hp0 hp (hg.fracDiffQuot p _)]
-  calc ∫⁻ z, F z ∂(ν.prod ν)
-      = ∫⁻ z in univ, F z ∂(ν.prod ν) := by rw [Measure.restrict_univ]
-    _ ≤ ∫⁻ z in Far ∪ (⋃ k, A k) ∪ Diag, F z ∂(ν.prod ν) := lintegral_mono_set hcover
-    _ ≤ ∫⁻ z in Far, F z ∂(ν.prod ν) + ∑' k, ∫⁻ z in A k, F z ∂(ν.prod ν) + 0 := by
-        refine (lintegral_union_le _ _ _).trans ?_
-        rw [hDiag]
-        gcongr
-        exact (lintegral_union_le _ _ _).trans (add_le_add le_rfl (lintegral_iUnion_le _ _))
-    _ ≤ 2 ^ q * (μ Ω * ENNReal.ofReal (δ ^ (-e))) * eLpNorm g p ν ^ q +
-          ∑' k, ENNReal.ofReal c₀ * ENNReal.ofReal θ ^ k * (C * B₁ * M) + 0 := by
-        exact add_le_add (add_le_add hFar (tsum_le_tsum hA)) le_rfl
-    _ = _ := by rw [hsum, add_zero]
+  refine (lintegral_mono hpt).trans ?_
+  rw [lintegral_add_left' (hN.const_mul _), lintegral_const_mul'' _ hN,
+    lintegral_tsum fun k ↦ (hN.indicator (hS k)).const_mul _]
+  simp only [lintegral_const_mul'' _ (hN.indicator (hS _)), lintegral_indicator (hS _)]
+  refine add_le_add ((mul_le_mul' le_rfl hfar).trans_eq (by ring)) ((tsum_le_tsum hA).trans_eq ?_)
+  rw [ENNReal.tsum_mul_right, ENNReal.tsum_geometric]
+  ring
 
 /-! ### The shift cover -/
 

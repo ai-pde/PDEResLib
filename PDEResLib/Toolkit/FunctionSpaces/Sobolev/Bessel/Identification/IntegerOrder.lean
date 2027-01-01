@@ -275,11 +275,7 @@ theorem MemWkp.lintegral_enorm_toFrobenius_sq (h : MemWkp volume ⊤ 2 k f) {j :
       ∑ s : Fin j → Fin (Module.finrank ℝ E), ∫⁻ ξ,
         ENNReal.ofReal (∏ i, (2 * π * ⟪ξ, b (s i)⟫) ^ 2) *
           ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 :=
-    lintegral_finsetSum' _ fun s _ ↦ by
-      have hm : Continuous (fun ξ : E ↦ ∏ i, (2 * π * ⟪ξ, b (s i)⟫) ^ (2 : ℕ)) := by
-        fun_prop
-      exact hm.measurable.ennreal_ofReal.aemeasurable.mul
-        ((Lp.aestronglyMeasurable (𝓕 (h.memLp_top.toLp f))).eNorm.pow_const 2)
+    lintegral_finsetSum' _ fun s _ ↦ by fun_prop
   rw [← hsum]
   refine lintegral_congr fun ξ ↦ ?_
   rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ by positivity,
@@ -296,10 +292,7 @@ theorem MemWkp.sum_lintegral_enorm_toFrobenius_sq (h : MemWkp volume ⊤ 2 k f) 
         ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 =
       ∑ j ∈ Finset.range (k + 1), ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ (2 * j)) *
         ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 :=
-    lintegral_finsetSum' _ fun j _ ↦ by
-      have hm : Continuous (fun ξ : E ↦ (2 * π * ‖ξ‖) ^ (2 * j)) := by fun_prop
-      exact hm.measurable.ennreal_ofReal.aemeasurable.mul
-        ((Lp.aestronglyMeasurable (𝓕 (h.memLp_top.toLp f))).eNorm.pow_const 2)
+    lintegral_finsetSum' _ fun j _ ↦ by fun_prop
   rw [Finset.sum_congr rfl fun j hj ↦ h.lintegral_enorm_toFrobenius_sq
     (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)), ← hsum]
   refine lintegral_congr fun ξ ↦ ?_

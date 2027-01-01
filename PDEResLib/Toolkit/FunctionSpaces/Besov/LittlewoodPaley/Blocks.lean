@@ -200,8 +200,7 @@ theorem fourierInv_sum_window_blockSchwartz (j : ℕ) :
     simp [low, pow_add, smul_smul, mul_comm]
   rw [← hlow]
   simp only [low, pow_zero, inv_one, one_smul]
-  push_cast
-  ring
+  simp
 
 omit [MeasurableSpace V] [BorelSpace V] in
 /-- A window containing the low block is the low-frequency cutoff through

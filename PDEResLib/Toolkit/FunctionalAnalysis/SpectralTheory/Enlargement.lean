@@ -180,9 +180,7 @@ private theorem isPreconnected_halfPlane_diff {a : ℝ} {s : Set ℂ} (hs : s.Co
         ((a + Real.exp z.re : ℝ) : ℂ) + (z.im : ℂ) * Complex.I := by
       apply Complex.ext <;> simp [f, -Complex.ofReal_exp]
     rw [show f = _ from funext he]
-    exact (Complex.continuous_ofReal.comp
-      (continuous_const.add (Real.continuous_exp.comp Complex.continuous_re))).add
-      ((Complex.continuous_ofReal.comp Complex.continuous_im).mul continuous_const)
+    fun_prop
   have hr : (1 : Cardinal) < Module.rank ℝ ℂ := by
     exact Module.one_lt_rank_of_one_lt_finrank (by rw [Complex.finrank_real_complex]; decide)
   have himage : f '' (f ⁻¹' s)ᶜ = {z : ℂ | a < z.re} \ s := by
@@ -232,18 +230,10 @@ theorem spectrum_inter_halfPlane_addBounded
     exact hz.2 (hLoc ▸ ⟨hbad, hz.1⟩)
   have hsmall := (tendsto_order.1 hlim).2 1 zero_lt_one
   obtain ⟨M, hM⟩ := eventually_atTop.1 ((eventually_gt_atTop a).and hsmall)
-  let g (t : ℝ) : ℂ := ((M + Real.exp t : ℝ) : ℂ)
-  have hg : Function.Injective g := fun _ _ he ↦
-    Real.exp_injective (add_left_cancel (Complex.ofReal_injective he))
-  have hgu : ∃ t : ℝ, g t ∉ s := by
-    by_contra! hall
-    have he : g ⁻¹' s = univ := Set.eq_univ_of_forall hall
-    exact Set.not_countable_univ (he ▸ hs.preimage hg)
-  obtain ⟨t, ht⟩ := hgu
-  obtain ⟨ht₀, hn⟩ := hM (M + Real.exp t) (le_add_of_nonneg_right (Real.exp_pos t).le)
-  have htg : g t ∈ Ω := ⟨ht₀, ht⟩
+  obtain ⟨t, hts, hMt⟩ := ((hs.preimage Complex.ofReal_injective).dense_compl ℝ).exists_gt M
+  obtain ⟨hat, hn⟩ := hM t hMt.le
   have hR (z : ℂ) (hz : z ∈ Ω) :=
-    hasResolventAt_enlargement B l i A h hΩ hc (fun _ hw ↦ hB hw.1) hl htg hn hz
+    hasResolventAt_enlargement B l i A h hΩ hc (fun _ hw ↦ hB hw.1) hl (z₀ := t) ⟨hat, hts⟩ hn hz
   refine ⟨Set.Subset.antisymm ?_ ?_, fun z hz hzs ↦ hR z ⟨hz, hzs⟩⟩
   · intro z hz
     by_contra hzs

@@ -148,8 +148,7 @@ theorem contDiff_flattenInv {k : WithTop ℕ∞} (x0 : E n) {γ : (Fin n → ℝ
       simp only [flattenInv, hi, ite_true]
       congr 2
     rw [this]
-    exact (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last n)).add
-      (hγ.comp ((initCLM n).contDiff.add contDiff_const))
+    fun_prop
   · have : (fun y : E n ↦ flattenInv x0 γ y i) = fun y ↦ y i + x0 i := by
       funext y
       simp [flattenInv, hi]

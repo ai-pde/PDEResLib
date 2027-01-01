@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Cone.LipschitzCone
+import Mathlib.Analysis.Normed.Affine.Convex
 
 /-!
 # Shift paths and short paths in Lipschitz domains
@@ -92,36 +93,12 @@ namespace LipschitzChart
 
 variable (c : LipschitzChart Ω)
 
-/-- The height `ℓ x - g (π x)` above the graph is `(‖ℓ‖ + L ‖π‖)`-Lipschitz. -/
-private theorem abs_height_sub_le (x y : E) :
-    |(c.ℓ x - c.g (kerProjAlong c.ℓ c.hv x)) - (c.ℓ y - c.g (kerProjAlong c.ℓ c.hv y))| ≤
-      (‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖) * ‖x - y‖ := by
-  set π := kerProjAlong c.ℓ c.hv
-  have h1 : |c.ℓ x - c.ℓ y| ≤ ‖c.ℓ‖ * ‖x - y‖ := by
-    rw [← map_sub, ← Real.norm_eq_abs]
-    exact c.ℓ.le_opNorm _
-  have h2 : |c.g (π x) - c.g (π y)| ≤ c.L * (‖π‖ * ‖x - y‖) := by
-    rw [← Real.dist_eq]
-    refine (c.lipschitzWith_g.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ c.L.val_nonneg)
-    rw [dist_eq_norm, ← map_sub]
-    exact π.le_opNorm _
-  obtain ⟨h1, h1'⟩ := abs_le.1 h1
-  obtain ⟨h2, h2'⟩ := abs_le.1 h2
-  rw [abs_le]
-  constructor <;> nlinarith
-
-/-- Moving along `v` by `t` raises the height above the graph by `t`. -/
-private theorem height_add_smul (x : E) (t : ℝ) :
-    c.ℓ (x + t • c.v) - c.g (kerProjAlong c.ℓ c.hv (x + t • c.v)) =
-      c.ℓ x - c.g (kerProjAlong c.ℓ c.hv x) + t := by
-  rw [kerProjAlong_add_smul, map_add, map_smul, c.hv, smul_eq_mul, mul_one]
-  ring
-
-/-- A point of the chart's footprint at height in `(0, h)` above the graph lies in `Ω`. -/
-private theorem mem_of_height {z : E} (hz : ‖kerProjAlong c.ℓ c.hv (z - c.center)‖ < c.r)
-    (h0 : 0 < c.ℓ z - c.g (kerProjAlong c.ℓ c.hv z))
-    (hh : c.ℓ z - c.g (kerProjAlong c.ℓ c.hv z) < c.h) : z ∈ Ω :=
-  c.supergraph_subset ⟨⟨hz, abs_lt.2 ⟨by linarith, hh⟩⟩, by linarith⟩
+/-- The footprint `‖π (z - center)‖ < r` of a chart is convex. -/
+private theorem convex_footprint :
+    Convex ℝ {z | ‖kerProjAlong c.ℓ c.hv (z - c.center)‖ < c.r} := by
+  simpa only [preimage, mem_ball, dist_eq_norm, map_sub, ContinuousLinearMap.coe_coe] using
+    (convex_ball (kerProjAlong c.ℓ c.hv c.center) c.r).linear_preimage
+      (kerProjAlong c.ℓ c.hv).toLinearMap
 
 /-- The vertical segment `[x, x + s • v]` from a point `x ∈ Ω` of a subcylinder lies in `Ω`. -/
 private theorem segment_add_smul_subset {η s : ℝ} (hη : η + s ≤ c.h) (hs : 0 ≤ s) {x : E}
@@ -137,7 +114,7 @@ private theorem segment_add_smul_subset {η s : ℝ} (hη : η + s ≤ c.h) (hs 
     exact hx
   have hbs : b * s ≤ s := mul_le_of_le_one_left hs (by linarith)
   have hxη := (abs_lt.1 hxc.2).2
-  refine c.mem_of_height ?_ ?_ ?_
+  refine interior_subset (c.mem_interior_of_height ?_ ?_ ?_).1
   · rw [add_sub_right_comm, kerProjAlong_add_smul]
     exact hxc.1
   · rw [c.height_add_smul]
@@ -156,52 +133,22 @@ theorem segment_subset_of_lt {a b : E} (ha : ‖kerProjAlong c.ℓ c.hv (a - c.c
     (h2a : c.ℓ a - c.g (kerProjAlong c.ℓ c.hv a) + c.L * ‖kerProjAlong c.ℓ c.hv (b - a)‖ < c.h)
     (h2b : c.ℓ b - c.g (kerProjAlong c.ℓ c.hv a) + c.L * ‖kerProjAlong c.ℓ c.hv (b - a)‖ < c.h) :
     segment ℝ a b ⊆ interior Ω ∩ c.cylinder c.r c.h := by
-  set π := kerProjAlong c.ℓ c.hv with hπ
-  set Δ := ‖π (b - a)‖ with hΔ
-  rintro _ ⟨α, β, hα, hβ, hαβ, rfl⟩
-  obtain rfl : α = 1 - β := by linarith
-  set z := (1 - β) • a + β • b with hz
-  -- the footprint is convex
-  have hzc : z - c.center = (1 - β) • (a - c.center) + β • (b - c.center) := by
-    rw [hz]
-    module
-  have hfoot : ‖π (z - c.center)‖ < c.r := by
-    rw [hzc, map_add, map_smul, map_smul]
-    exact mem_ball_zero_iff.1 (convex_ball (0 : LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)) c.r
-      (mem_ball_zero_iff.2 ha) (mem_ball_zero_iff.2 hb) hα hβ (by ring))
-  -- the graph moves by at most `L Δ` between `a` and `z`
-  have hza : π z - π a = β • π (b - a) := by
-    rw [← map_sub, ← map_smul, hz]
-    congr 1
-    module
-  have hg : |c.g (π z) - c.g (π a)| ≤ c.L * Δ := by
-    rw [← Real.dist_eq]
-    refine (c.lipschitzWith_g.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ c.L.val_nonneg)
-    rw [dist_eq_norm, hza, norm_smul, Real.norm_of_nonneg hβ]
-    exact mul_le_of_le_one_left (norm_nonneg _) (by linarith)
-  obtain ⟨hg1, hg2⟩ := abs_le.1 hg
-  have hℓz : c.ℓ z = (1 - β) * c.ℓ a + β * c.ℓ b := by
-    rw [hz, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
-  -- the height of `z` lies in `(0, h)`
-  have hlo : c.g (π z) < c.ℓ z := by
-    rw [hℓz]
-    have m1 := mul_le_mul_of_nonneg_left
-      (min_le_left (c.ℓ a - c.g (π a) - c.L * Δ) (c.ℓ b - c.g (π a) - c.L * Δ)) hα
-    have m2 := mul_le_mul_of_nonneg_left
-      (min_le_right (c.ℓ a - c.g (π a) - c.L * Δ) (c.ℓ b - c.g (π a) - c.L * Δ)) hβ
-    have m3 := lt_min (sub_pos.2 (show c.g (π a) + c.L * Δ < c.ℓ a from h1a))
-      (sub_pos.2 (show c.g (π a) + c.L * Δ < c.ℓ b from h1b))
-    nlinarith
-  have hhi : c.ℓ z - c.g (π z) < c.h := by
-    rw [hℓz]
-    have m1 := mul_le_mul_of_nonneg_left
-      (le_max_left (c.ℓ a - c.g (π a) + c.L * Δ) (c.ℓ b - c.g (π a) + c.L * Δ)) hα
-    have m2 := mul_le_mul_of_nonneg_left
-      (le_max_right (c.ℓ a - c.g (π a) + c.L * Δ) (c.ℓ b - c.g (π a) + c.L * Δ)) hβ
-    have m3 := max_lt h2a h2b
-    nlinarith
-  have hcyl : z ∈ c.cylinder c.r c.h := ⟨hfoot, abs_lt.2 ⟨by linarith, hhi⟩⟩
-  exact (c.interior_inter_cylinder le_rfl le_rfl).superset ⟨hcyl, hlo⟩
+  intro z hz
+  have hπz : ‖kerProjAlong c.ℓ c.hv z - kerProjAlong c.ℓ c.hv a‖ ≤
+      ‖kerProjAlong c.ℓ c.hv (b - a)‖ := by
+    rw [map_sub _ b]
+    exact norm_sub_le_of_mem_segment
+      ((image_segment ℝ (kerProjAlong c.ℓ c.hv).toLinearMap.toAffineMap a b).subset
+        (mem_image_of_mem _ hz))
+  obtain ⟨hg1, hg2⟩ := abs_le.1 <| (c.lipschitzWith_g.norm_sub_le _ _).trans
+    (mul_le_mul_of_nonneg_left hπz c.L.2)
+  have hℓz := ((convex_Ioo (c.g (kerProjAlong c.ℓ c.hv a) + c.L * ‖kerProjAlong c.ℓ c.hv (b - a)‖)
+    (c.h + c.g (kerProjAlong c.ℓ c.hv a) - c.L * ‖kerProjAlong c.ℓ c.hv (b - a)‖)).linear_preimage
+      c.ℓ.toLinearMap).segment_subset ⟨h1a, by change c.ℓ a < _; linarith⟩
+        ⟨h1b, by change c.ℓ b < _; linarith⟩ hz
+  obtain ⟨h1, h2⟩ : _ < c.ℓ z ∧ c.ℓ z < _ := hℓz
+  exact c.mem_interior_of_height (c.convex_footprint.segment_subset ha hb hz) (by linarith)
+    (by linarith)
 
 /-- **Shift paths in a Lipschitz chart.** Let `x, y ∈ Ω` lie in the subcylinder of radius `r` and
 height `η`, and let `(‖ℓ‖ + L ‖π‖) ‖x - y‖ ≤ s` with `η + 2 s ≤ h`. Then the three segments of the
@@ -211,69 +158,38 @@ theorem shiftPath_subset {η s : ℝ} (hη : η + 2 * s ≤ c.h) {x y : E} (hx :
     (hs : (‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖) * ‖x - y‖ ≤ s) :
     segment ℝ x (x + s • c.v) ⊆ Ω ∧ segment ℝ (x + s • c.v) (y + s • c.v) ⊆ Ω ∧
       segment ℝ y (y + s • c.v) ⊆ Ω := by
-  set π := kerProjAlong c.ℓ c.hv with hπ
-  set K := ‖c.ℓ‖ + c.L * ‖π‖ with hK_def
-  set δ := ‖x - y‖ with hδ
-  have hℓ : c.ℓ ≠ 0 := fun h ↦ by simpa [h] using c.hv
-  have hK : 0 < K := by
-    have := c.L.val_nonneg
-    have := norm_pos_iff.2 hℓ
-    positivity
-  have hδ0 : 0 ≤ δ := norm_nonneg _
-  have hs0 : 0 ≤ s := (mul_nonneg hK.le hδ0).trans hs
+  have hs0 : 0 ≤ s := hs.trans' (by have := c.L.2; positivity)
   have hηh : η ≤ c.h := by linarith
-  have hx0 : 0 ≤ c.ℓ x - c.g (π x) :=
+  have hx0 : 0 ≤ c.ℓ x - c.g (kerProjAlong c.ℓ c.hv x) :=
     sub_nonneg.2 (c.subset_supergraph_of_le le_rfl hηh ⟨hx, hxc⟩)
-  have hy0 : 0 ≤ c.ℓ y - c.g (π y) :=
+  have hy0 : 0 ≤ c.ℓ y - c.g (kerProjAlong c.ℓ c.hv y) :=
     sub_nonneg.2 (c.subset_supergraph_of_le le_rfl hηh ⟨hy, hyc⟩)
-  have hη' : η + s ≤ c.h := by linarith
-  refine ⟨c.segment_add_smul_subset hη' hs0 hx hxc hx0, ?_,
-    c.segment_add_smul_subset hη' hs0 hy hyc hy0⟩
-  -- the middle segment; for `s = 0` it is the point `x = y`
-  rcases hs0.eq_or_lt with rfl | hs0
-  · have hδ' : δ ≤ 0 := by nlinarith
-    obtain rfl : x = y := sub_eq_zero.1 (norm_le_zero_iff.1 hδ')
-    simp only [zero_smul, add_zero, segment_same, singleton_subset_iff]
-    exact hx
-  rintro _ ⟨α, β, hα, hβ, hαβ, rfl⟩
-  obtain rfl : α = 1 - β := by linarith
-  set z := (1 - β) • x + β • y with hz
-  have ew : (1 - β) • (x + s • c.v) + β • (y + s • c.v) = z + s • c.v := by
-    rw [hz]
-    module
-  rw [ew]
-  -- the height of `z` is controlled from `x` and from `y`
-  have hzx : ‖z - x‖ = β * δ := by
-    rw [show z - x = β • (y - x) by rw [hz]; module, norm_smul, Real.norm_of_nonneg hβ,
-      norm_sub_rev]
-  have hzy : ‖z - y‖ = (1 - β) * δ := by
-    rw [show z - y = (1 - β) • (x - y) by rw [hz]; module, norm_smul,
-      Real.norm_of_nonneg hα]
-  have h1 := c.abs_height_sub_le z x
-  have h2 := c.abs_height_sub_le z y
-  rw [hzx] at h1
-  rw [hzy] at h2
-  obtain ⟨h1, h1'⟩ := abs_le.1 h1
-  obtain ⟨h2, -⟩ := abs_le.1 h2
-  have hb1 : K * (β * δ) ≤ β * s := by
-    rw [mul_left_comm]
-    exact mul_le_mul_of_nonneg_left hs hβ
-  have hb2 : K * ((1 - β) * δ) ≤ (1 - β) * s := by
-    rw [mul_left_comm]
-    exact mul_le_mul_of_nonneg_left hs hα
-  have hβs : β * s ≤ s := mul_le_of_le_one_left hs0.le (by linarith)
-  have hxη := (abs_lt.1 hxc.2).2
-  -- the footprint of `z` is a convex combination
-  have hfoot : ‖π (z + s • c.v - c.center)‖ < c.r := by
-    have hzc : z - c.center = (1 - β) • (x - c.center) + β • (y - c.center) := by
-      rw [hz]
-      module
-    rw [add_sub_right_comm, kerProjAlong_add_smul, hzc, map_add, map_smul, map_smul]
-    exact mem_ball_zero_iff.1 (convex_ball (0 : LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)) c.r
-      (mem_ball_zero_iff.2 hxc.1) (mem_ball_zero_iff.2 hyc.1) hα hβ (by ring))
-  refine c.mem_of_height hfoot ?_ ?_ <;> rw [c.height_add_smul]
-  · nlinarith
-  · linarith
+  have h := c.segment_add_smul_subset (by linarith) hs0 hx hxc hx0
+  refine ⟨h, ?_, c.segment_add_smul_subset (by linarith) hs0 hy hyc hy0⟩
+  rcases eq_or_ne x y with rfl | hxy
+  · rw [segment_same]
+    exact singleton_subset_iff.2 (h (right_mem_segment ℝ _ _))
+  have hK : 0 < ‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖ :=
+    add_pos_of_pos_of_nonneg (norm_pos_iff.2 fun h ↦ by simpa [h] using c.hv)
+      (mul_nonneg c.L.2 (ContinuousLinearMap.opNorm_nonneg _))
+  have hs1 : 0 < s := (mul_pos hK (norm_pos_iff.2 (sub_ne_zero.2 hxy))).trans_le hs
+  intro z hz
+  -- the height of `z` is controlled from both endpoints
+  have hsum := dist_add_dist_of_mem_segment hz
+  have h1 := abs_le.1 (c.abs_height_sub_le z (x + s • c.v))
+  have h2 := abs_le.1 (c.abs_height_sub_le z (y + s • c.v))
+  rw [height_add_smul] at h1 h2
+  rw [dist_comm, dist_add_right, dist_eq_norm, dist_eq_norm, dist_eq_norm] at hsum
+  rw [← hsum, mul_add] at hs
+  have h3 := mul_nonneg hK.le (norm_nonneg (z - (x + s • c.v)))
+  have h4 := mul_nonneg hK.le (norm_nonneg (z - (y + s • c.v)))
+  have hfoot (w : E) : kerProjAlong c.ℓ c.hv (w + s • c.v - c.center) =
+      kerProjAlong c.ℓ c.hv (w - c.center) := by
+    rw [add_sub_right_comm, kerProjAlong_add_smul]
+  have hz' := c.convex_footprint.segment_subset ((congrArg norm (hfoot x)).trans_lt hxc.1)
+    ((congrArg norm (hfoot y)).trans_lt hyc.1) hz
+  exact interior_subset (c.mem_interior_of_height hz' (by linarith)
+    (by linarith [(abs_lt.1 hxc.2).2])).1
 
 /-- **Local shift paths.** Every point `x₀` of a chart's cylinder has a ball `ball x₀ τ` such that
 for `s < τ`, `x ∈ Ω ∩ ball x₀ τ` and `y ∈ Ω` with `(‖ℓ‖ + L ‖π‖) ‖x - y‖ ≤ s`, the three segments
@@ -286,10 +202,7 @@ theorem exists_local_shiftPath {x₀ : E} (hx₀ : x₀ ∈ c.cylinder c.r c.h) 
         segment ℝ y (y + s • c.v) ⊆ Ω := by
   set K := ‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖ with hK_def
   have hℓ : c.ℓ ≠ 0 := fun h ↦ by simpa [h] using c.hv
-  have hK : 0 < K := by
-    have := c.L.val_nonneg
-    have := norm_pos_iff.2 hℓ
-    positivity
+  have hK : 0 < K := by positivity
   set η := (|c.ℓ x₀ - c.g (kerProjAlong c.ℓ c.hv x₀)| + c.h) / 2 with hη_def
   have h2 := hx₀.2
   have hηh : η < c.h := by rw [hη_def]; linarith
@@ -377,13 +290,9 @@ theorem exists_shift_cover (hL : HasLipschitzBoundary Ω) (hb : IsBounded Ω) :
   have hρδ : ρ < δ / 2 := hρ.2.trans_le (min_le_left _ _)
   have hρH : ρ < H * θ / 2 := hρ.2.trans_le (min_le_right _ _)
   have hxR : x ∈ R i := hz (ball_subset_ball (half_le_self hδ.le) hxz)
-  have hyR : y ∈ R i := by
-    refine hz (mem_ball.2 ?_)
-    calc dist y z ≤ dist y x + dist x z := dist_triangle _ _ _
-      _ < δ / 2 + δ / 2 := by
-          rw [dist_eq_norm, norm_sub_rev]
-          exact add_lt_add_of_le_of_lt (hxy.trans hρδ.le) (mem_ball.1 hxz)
-      _ = δ := add_halves δ
+  have hyR : y ∈ R i := hz <| mem_ball.2 <| by
+    rw [← dist_eq_norm, dist_comm] at hxy
+    linarith [dist_triangle y x z, mem_ball.1 hxz]
   refine shiftPath_subset_of_finiteCone_subset hx.1 hy
     ((hcone i x ⟨subset_closure hx.1, hxR⟩).trans interior_subset)
     ((hcone i y ⟨subset_closure hy, hyR⟩).trans interior_subset)

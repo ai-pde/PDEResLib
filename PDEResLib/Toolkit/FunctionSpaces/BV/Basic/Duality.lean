@@ -14,10 +14,11 @@ This is `PDEResLib.lintegral_eNorm_eq_iSup_testFunction`. The nontrivial inequal
 
 ## Proof
 
-On a compact set `K ⊆ Ω`, let `χ` be a cutoff function with `χ = 1` on `K` and `S = supp χ ⊆ Ω`.
-Approximate `g 𝟙_S` in `L¹` by a smooth `h` and test against
-`ψ = χ h / √(δ² + |h|²)`, which is smooth, supported in `Ω`, and satisfies `|ψ| ≤ 1` and
-`⟪h, ψ⟫ ≥ χ (|h| - δ)`. Then exhaust `Ω` by compact sets.
+On a compact set `K ⊆ Ω`, approximate `𝟙_K g / |g|` in `L¹` by smooth `hₙ`, which converge almost
+everywhere along a subsequence. Let `χ` be a cutoff function with `χ = 1` on `K` and compact support
+in `Ω`. The test functions `ψₙ = χ · 2 hₙ / (1 + |hₙ|²)` satisfy `|ψₙ| ≤ 1` and converge almost
+everywhere to `𝟙_K g / |g|`, so `∫_Ω ⟪g, ψₙ⟫ → ∫_K |g|` by dominated convergence. Then exhaust `Ω`
+by compact sets.
 -/
 
 open MeasureTheory TopologicalSpace Distributions Filter Topology Set
@@ -27,51 +28,19 @@ noncomputable section
 
 namespace PDEResLib
 
-section Regularized
+section Normalization
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- `t - δ ≤ t² / √(δ² + t²)` for `t ≥ 0` and `δ > 0`. -/
-private theorem sub_le_sq_div_sqrt {δ t : ℝ} (hδ : 0 < δ) (ht : 0 ≤ t) :
-    t - δ ≤ (√(δ ^ 2 + t ^ 2))⁻¹ * t ^ 2 := by
-  have hr : 0 < √(δ ^ 2 + t ^ 2) := Real.sqrt_pos.2 (by positivity)
-  rw [← div_eq_inv_mul, le_div_iff₀ hr]
-  rcases le_total t δ with h | h
-  · nlinarith [mul_nonneg (sub_nonneg.2 h) hr.le, sq_nonneg t]
-  · have hle : √(δ ^ 2 + t ^ 2) ≤ t + δ :=
-      (Real.sqrt_le_left (by positivity)).2 (by nlinarith)
-    nlinarith [mul_le_mul_of_nonneg_left hle (sub_nonneg.2 h), sq_nonneg δ]
-
 omit [InnerProductSpace ℝ H] in
-/-- The regularized direction `h / √(δ² + |h|²)` has norm at most `1`. -/
-private theorem norm_inv_sqrt_smul_le [NormedSpace ℝ H] {δ : ℝ} (hδ : 0 < δ) (h : H) :
-    ‖(√(δ ^ 2 + ‖h‖ ^ 2))⁻¹ • h‖ ≤ 1 := by
-  have hr : 0 < √(δ ^ 2 + ‖h‖ ^ 2) := Real.sqrt_pos.2 (by positivity)
-  rw [norm_smul, norm_inv, Real.norm_of_nonneg hr.le, inv_mul_le_iff₀ hr, mul_one]
-  exact Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg δ])
+/-- The map `v ↦ 2 (1 + |v|²)⁻¹ v` has values in the unit ball. -/
+private theorem norm_two_mul_inv_smul_le [NormedSpace ℝ H] (v : H) :
+    ‖(2 * (1 + ‖v‖ ^ 2)⁻¹) • v‖ ≤ 1 := by
+  rw [norm_smul, Real.norm_of_nonneg (by positivity), mul_right_comm, ← div_eq_mul_inv,
+    div_le_one (by positivity)]
+  nlinarith [sq_nonneg (‖v‖ - 1)]
 
-/-- The pointwise inequality behind the duality formula: with `ψ = χ h / √(δ² + |h|²)`,
-`χ |g| ≤ ⟪g, ψ⟫ + 2 |g - h| + δ χ`. -/
-private theorem mul_norm_le {δ χ : ℝ} (hδ : 0 < δ) (hχ0 : 0 ≤ χ) (hχ1 : χ ≤ 1) (g h : H) :
-    χ * ‖g‖ ≤ ⟪g, χ • (√(δ ^ 2 + ‖h‖ ^ 2))⁻¹ • h⟫ + 2 * ‖g - h‖ + δ * χ := by
-  set e := (√(δ ^ 2 + ‖h‖ ^ 2))⁻¹ • h with he
-  have h1 : ‖h‖ - δ ≤ ⟪h, e⟫ := by
-    rw [he, real_inner_smul_right, real_inner_self_eq_norm_sq]
-    exact sub_le_sq_div_sqrt hδ (norm_nonneg h)
-  have h2 : -‖g - h‖ ≤ ⟪g - h, e⟫ := by
-    have := (abs_real_inner_le_norm (g - h) e).trans
-      (mul_le_of_le_one_right (norm_nonneg _) (norm_inv_sqrt_smul_le hδ h))
-    exact (abs_le.1 this).1
-  have h3 : ‖g‖ ≤ ‖h‖ + ‖g - h‖ := by
-    simpa using norm_add_le h (g - h)
-  have h4 : ‖g‖ ≤ ⟪g, e⟫ + 2 * ‖g - h‖ + δ := by
-    have : ⟪g, e⟫ = ⟪h, e⟫ + ⟪g - h, e⟫ := by rw [← inner_add_left]; simp
-    linarith
-  rw [real_inner_smul_right]
-  nlinarith [mul_le_mul_of_nonneg_left h4 hχ0,
-    mul_le_mul_of_nonneg_right hχ1 (norm_nonneg (g - h))]
-
-end Regularized
+end Normalization
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [IsFiniteMeasureOnCompacts μ]
@@ -85,89 +54,56 @@ private theorem setLIntegral_eNorm_le_of_forall_testFunction (hg : LocallyIntegr
     {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ Ω) : ∫⁻ x in K, ‖g x‖ₑ ∂μ ≤ C := by
   obtain ⟨χ, hχ, hχc, hχs, hχK, hχI⟩ :=
     exists_contDiff_eqOn_one_tsupport_subset_mem_Icc hK Ω.isOpen hKΩ
-  set S := tsupport χ
-  have hSc : IsCompact S := hχc
-  have hSm : MeasurableSet S := hSc.measurableSet
-  set g' := S.indicator g
-  have hg' : Integrable g' μ :=
-    (integrable_indicator_iff hSm).2 (hg.integrableOn_compact_subset hχs hSc)
-  have hχi : Integrable χ μ := hχ.continuous.integrable_of_hasCompactSupport hχc
-  refine ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ ?_
-  set I := ∫ x, χ x ∂μ
-  have hI : 0 ≤ I := integral_nonneg fun x ↦ (hχI x).1
-  have hε3 : (0 : ℝ) < ε / 3 := by positivity
-  set δ : ℝ := ε / 3 / (I + 1)
-  have hδ : 0 < δ := by positivity
-  have hδI : δ * I ≤ ε / 3 := by
-    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-    nlinarith
-  obtain ⟨h, hhc, hh, hhε⟩ := MemLp.exist_eLpNorm_sub_le (μ := μ) ENNReal.one_ne_top le_rfl
-    (memLp_one_iff_integrable.2 hg') hε3
-  have hhi : Integrable h μ := hh.continuous.integrable_of_hasCompactSupport hhc
-  have hd : ∫ x, ‖g' x - h x‖ ∂μ ≤ ε / 3 := by
-    have e := integral_norm_eq_lintegral_eNorm (hg'.sub hhi).aestronglyMeasurable
-    simp only [Pi.sub_apply] at e
-    rw [e]
-    refine ENNReal.toReal_le_of_le_ofReal hε3.le ?_
-    rw [eLpNorm_one_eq_lintegral_eNorm (hg'.sub hhi).aestronglyMeasurable] at hhε
-    exact hhε
-  -- the test function
-  let ψ : 𝓓(Ω, H) := ⟨fun x ↦ χ x • (√(δ ^ 2 + ‖h x‖ ^ 2))⁻¹ • h x, by
-      refine hχ.smul (ContDiff.smul (ContDiff.inv (ContDiff.sqrt
-        (contDiff_const.add (hh.norm_sq ℝ)) fun x ↦ by positivity) fun x ↦ by positivity) hh),
-    hχc.smul_right, (closure_mono fun x hx ↦ by
-      refine Function.mem_support.2 fun h0 ↦ Function.mem_support.1 hx ?_
-      rw [h0, zero_smul]).trans hχs⟩
-  have hψ : ∀ x, ψ x = χ x • (√(δ ^ 2 + ‖h x‖ ^ 2))⁻¹ • h x := fun _ ↦ rfl
-  have hψ1 : ∀ x, ‖ψ x‖ ≤ 1 := fun x ↦ by
-    rw [hψ, norm_smul, Real.norm_of_nonneg (hχI x).1]
-    exact (mul_le_of_le_one_left (norm_nonneg _) (hχI x).2).trans (norm_inv_sqrt_smul_le hδ _)
-  have hψ0 : ∀ x ∉ S, ψ x = 0 := fun x hx ↦ by
-    rw [hψ, image_eq_zero_of_notMem_tsupport hx, zero_smul]
-  have e1 : ∀ x, ⟪g' x, ψ x⟫ = ⟪g x, ψ x⟫ := fun x ↦ by
-    by_cases hx : x ∈ S
-    · rw [show g' x = g x from indicator_of_mem hx g]
-    · rw [hψ0 x hx, inner_zero_right, inner_zero_right]
-  have e2 : ∫ x in Ω, ⟪g x, ψ x⟫ ∂μ = ∫ x, ⟪g' x, ψ x⟫ ∂μ := by
-    simp only [e1]
-    exact setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
-      rw [hψ0 x fun h ↦ hx (hχs h), inner_zero_right]
-  have hi1 : Integrable (fun x ↦ ⟪g' x, ψ x⟫) μ := by
-    refine (ψ.integrable_bilin (innerSL ℝ) (hg'.locallyIntegrable.locallyIntegrableOn _)).congr
-      (.of_forall fun x ↦ ?_)
-    exact real_inner_comm _ _
-  have hi2 : Integrable (fun x ↦ 2 * ‖g' x - h x‖) μ := (hg'.sub hhi).norm.const_mul 2
-  have hi3 : Integrable (fun x ↦ χ x * ‖g' x‖) μ :=
-    hg'.norm.bdd_mul (c := 1) hχ.continuous.aestronglyMeasurable (.of_forall fun x ↦ by
-      rw [Real.norm_of_nonneg (hχI x).1]
-      exact (hχI x).2)
-  have key : ∫ x, χ x * ‖g' x‖ ∂μ ≤ (∫ x, ⟪g' x, ψ x⟫ ∂μ) + ε := by
-    calc ∫ x, χ x * ‖g' x‖ ∂μ
-        ≤ ∫ x, (⟪g' x, ψ x⟫ + 2 * ‖g' x - h x‖ + δ * χ x) ∂μ :=
-          integral_mono hi3 ((hi1.add hi2).add (hχi.const_mul δ)) fun x ↦
-            mul_norm_le hδ (hχI x).1 (hχI x).2 (g' x) (h x)
-      _ = (∫ x, ⟪g' x, ψ x⟫ ∂μ) + 2 * (∫ x, ‖g' x - h x‖ ∂μ) + δ * I := by
-          have e3 := integral_add (hi1.add hi2) (hχi.const_mul δ)
-          simp only [Pi.add_apply] at e3
-          rw [e3, integral_add hi1 hi2, integral_const_mul, integral_const_mul]
-      _ ≤ _ := by linarith
-  calc ∫⁻ x in K, ‖g x‖ₑ ∂μ = ∫⁻ x in K, ENNReal.ofReal (χ x * ‖g' x‖) ∂μ := by
-        refine setLIntegral_congr_fun hK.measurableSet fun x hx ↦ ?_
-        have hxS : x ∈ S := subset_tsupport _ (by simp [hχK hx])
-        simp only [hχK hx, Pi.one_apply, one_mul, ofReal_norm,
-          show g' x = g x from indicator_of_mem hxS g]
-    _ ≤ ∫⁻ x, ENNReal.ofReal (χ x * ‖g' x‖) ∂μ := setLIntegral_le_lintegral _ _
-    _ = ENNReal.ofReal (∫ x, χ x * ‖g' x‖ ∂μ) :=
-        (ofReal_integral_eq_lintegral_ofReal hi3 (.of_forall fun x ↦
-          mul_nonneg (hχI x).1 (norm_nonneg _))).symm
-    _ ≤ ENNReal.ofReal ((∫ x in Ω, ⟪g x, ψ x⟫ ∂μ) + ε) := by
-        rw [e2]
-        exact ENNReal.ofReal_le_ofReal key
-    _ ≤ ENNReal.ofReal (∫ x in Ω, ⟪g x, ψ x⟫ ∂μ) + ENNReal.ofReal ε := ENNReal.ofReal_add_le
-    _ ≤ C + ε := by
-        rw [ENNReal.ofReal_coe_nnreal]
-        gcongr
-        exact hC ψ hψ1
+  have hgK := hg.integrableOn_compact_subset hKΩ hK
+  -- the direction of `g` on `K` is a limit of smooth functions
+  set σ : E → H := K.indicator fun x ↦ ‖g x‖⁻¹ • g x
+  have hfin : IsFiniteMeasure (μ.restrict K) := ⟨by simpa using hK.measure_lt_top⟩
+  have hσ : MemLp σ 1 μ := memLp_one_iff_integrable.2 <|
+    (integrable_indicator_iff hK.measurableSet).2 <| Integrable.of_bound
+      (hgK.aestronglyMeasurable.norm.aemeasurable.inv.aestronglyMeasurable.smul
+        hgK.aestronglyMeasurable) 1 (.of_forall fun x ↦ by simpa [norm_smul] using inv_mul_le_one)
+  choose h hhc hh hhσ using fun n : ℕ ↦ hσ.exist_eLpNorm_sub_le ENNReal.one_ne_top le_rfl
+    (Nat.one_div_pos_of_nat (α := ℝ) (n := n))
+  have hlim : Tendsto (fun n ↦ eLpNorm (h n - σ) 1 μ) atTop (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+      (by simpa using ENNReal.tendsto_ofReal tendsto_one_div_add_atTop_nhds_zero_nat)
+      (fun _ ↦ zero_le) fun n ↦ (eLpNorm_sub_comm _ _ _ _).trans_le (hhσ n)
+  obtain ⟨φ, -, hφ⟩ := (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hlim).exists_seq_tendsto_ae
+  -- the test functions
+  let ψ (n : ℕ) : 𝓓(Ω, H) := ⟨fun x ↦ χ x • (2 * (1 + ‖h (φ n) x‖ ^ 2)⁻¹) • h (φ n) x,
+    hχ.smul ((contDiff_const.mul ((contDiff_const.add ((hh _).norm_sq ℝ)).inv
+      fun x ↦ by positivity)).smul (hh _)), hχc.smul_right,
+    (tsupport_smul_subset_left _ _).trans hχs⟩
+  have hψ1 (n x) : ‖ψ n x‖ ≤ 1 :=
+    (norm_smul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
+      (norm_two_mul_inv_smul_le _)).trans (by simpa [abs_of_nonneg (hχI x).1] using (hχI x).2))
+  have hχg := hg.integrableOn_compact_subset hχs hχc
+  have key : Tendsto (fun n ↦ ∫ x in Ω, ⟪g x, ψ n x⟫ ∂μ) atTop
+      (𝓝 (∫ x in Ω, K.indicator (fun x ↦ ‖g x‖) x ∂μ)) := by
+    refine tendsto_integral_of_dominated_convergence ((tsupport χ).indicator fun x ↦ ‖g x‖)
+      (fun n ↦ (((ψ n).integrable_bilin (innerSL ℝ) hg).congr
+        (.of_forall fun x ↦ real_inner_comm _ _)).1.restrict)
+      ((integrable_indicator_iff hχc.measurableSet).2 hχg.norm).restrict
+      (fun n ↦ .of_forall fun x ↦ ?_) (ae_restrict_of_ae (hφ.mono fun x hx ↦ ?_))
+    · by_cases hx : x ∈ tsupport χ
+      · simpa [hx] using (norm_inner_le_norm (𝕜 := ℝ) _ _).trans
+          (mul_le_of_le_one_right (norm_nonneg _) (hψ1 n x))
+      · simp [ψ, hx, image_eq_zero_of_notMem_tsupport hx]
+    · have hT : Continuous fun v : H ↦ ⟪g x, χ x • (2 * (1 + ‖v‖ ^ 2)⁻¹) • v⟫ := by
+        fun_prop (disch := intros; positivity)
+      refine (congrArg 𝓝 ?_).subst (motive := Tendsto _ _) ((hT.tendsto (σ x)).comp hx)
+      by_cases hxK : x ∈ K
+      · rcases eq_or_ne (g x) 0 with h0 | h0
+        · simp [hxK, h0]
+        · have h1 : ‖σ x‖ = 1 := by simp [σ, hxK, norm_smul, h0]
+          simp only [h1, hχK hxK]
+          simp [σ, hxK, real_inner_smul_right]
+          field_simp
+          norm_num
+      · simp [σ, hxK]
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm hgK, ← inter_eq_right.2 hKΩ,
+    ← setIntegral_indicator hK.measurableSet]
+  exact le_of_tendsto' (ENNReal.tendsto_ofReal key) fun n ↦ hC (ψ n) (hψ1 n)
 
 /-- If `∫_Ω ⟪g, ψ⟫ ≤ C` for all test functions `ψ` on `Ω` with `|ψ| ≤ 1`, then `∫_Ω |g| ≤ C`. -/
 theorem lintegral_eNorm_le_of_forall_testFunction (hg : LocallyIntegrableOn g Ω μ)

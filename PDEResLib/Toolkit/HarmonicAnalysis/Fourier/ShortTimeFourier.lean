@@ -186,8 +186,7 @@ theorem integral_conj_smul_windowMul (w : 𝓢(E, ℂ)) (f : 𝓢(E, F)) (y : E)
   have h : ∀ x', conj (w (y - x')) • windowMul w x' f y =
       ((‖w (y - x')‖ ^ 2 : ℝ) : ℂ) • f y := fun x' ↦ by
     rw [windowMul_apply, smul_smul, Complex.conj_mul']
-    push_cast
-    rfl
+    simp
   simp_rw [h]
   rw [integral_smul_const, integral_complex_ofReal,
     integral_sub_left_eq_self (fun u ↦ ‖w u‖ ^ 2) volume y]
@@ -237,8 +236,7 @@ theorem smul_shortTimeFourier_smulLeftCLM (w : 𝓢(E, ℂ)) {φ : E → ℂ}
       simp only [Function.uncurry, hΨ, stftKernel, P, windowMul_apply,
         SchwartzMap.smulLeftCLM_apply_apply hφ, norm_smul, norm_mul, Complex.norm_conj,
         Circle.norm_coe]
-      ring_nf
-      rfl
+      linarith
   rw [e1, integral_integral_swap hint]
   congr 1 with x'
   -- Step 3: the multiplication formula in `y`

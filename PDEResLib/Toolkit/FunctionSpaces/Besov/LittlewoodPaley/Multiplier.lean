@@ -45,9 +45,7 @@ theorem fourier_smulLeft_fourierInv_apply (σ g : 𝓢(V, ℂ)) (y : V) :
     with hG
   have hGint : Integrable G (volume.prod volume) := by
     refine (σ.integrable.mul_prod g.integrable).mono ?_ (Filter.Eventually.of_forall fun z ↦ ?_)
-    · refine Continuous.aestronglyMeasurable ?_
-      simp only [hG]
-      fun_prop
+    · fun_prop
     · simp only [hG, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, le_refl]
   -- unfold the Fourier transforms
   rw [SchwartzMap.fourier_coe, Real.fourier_eq']
@@ -100,9 +98,7 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
   have hfm : AEStronglyMeasurable (f : V → ℂ) volume := (Lp.memLp f).aestronglyMeasurable
   have hFm : AEStronglyMeasurable F (volume.prod volume) := by
     have h1 : AEStronglyMeasurable (fun z : V × V ↦ g z.2 * K (z.2 - z.1))
-        (volume.prod volume) := by
-      refine Continuous.aestronglyMeasurable ?_
-      fun_prop
+        (volume.prod volume) := by fun_prop
     exact h1.mul hfm.comp_fst
   -- Hölder bound for the inner integral
   set C : ℝ≥0∞ := eLpNorm (K : V → ℂ) p' volume * eLpNorm (f : V → ℂ) p volume with hC
@@ -178,14 +174,12 @@ theorem distLpNorm_fourierMultiplierCLM_le (σ : 𝓢(V, ℂ)) {q : ℝ≥0∞} 
       have h := congrArg (𝓕 : 𝓢(V, ℂ) → 𝓢(V, ℂ)) hK
       rwa [FourierTransform.fourier_fourierInv_eq, FourierTransform.fourier_zero] at h
     have hM : TemperedDistribution.fourierMultiplierCLM ℂ (σ : V → ℂ) u = 0 := by
-      ext g
-      rw [TemperedDistribution.fourierMultiplierCLM_apply_apply]
-      have h0 : SchwartzMap.smulLeftCLM ℂ (σ : V → ℂ) (𝓕⁻ g) = 0 := by
-        ext x
+      have h0 : SchwartzMap.smulLeftCLM ℂ (σ : V → ℂ) = 0 := by
+        ext g x
         rw [SchwartzMap.smulLeftCLM_apply_apply σ.hasTemperateGrowth, hσ]
         simp
-      rw [h0, FourierTransform.fourier_zero, map_zero]
-      rfl
+      ext g
+      simp [TemperedDistribution.fourierMultiplierCLM_apply_apply, h0]
     rw [hM, distLpNorm_zero]
     exact bot_le
   by_cases hu : distLpNorm p u = ∞
@@ -207,8 +201,6 @@ theorem distLpNorm_fourierMultiplierCLM_le (σ : 𝓢(V, ℂ)) {q : ℝ≥0∞} 
     rw [hs, inv_inv]
     have hle : p⁻¹ ≤ 1 + q⁻¹ := hpinv.trans le_self_add
     rw [add_comm, tsub_add_cancel_of_le hle]
-  have hconv := YoungConvolution.eLpNorm_convolution_mulC_le (μ := volume)
-    K.continuous.aestronglyMeasurable (Lp.memLp f).aestronglyMeasurable hp1 hs1 hrel
   have hmem : MemLp ((K : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (f : V → ℂ)) q volume :=
     YoungConvolution.memLp_convolution_mulC (μ := volume) hs1 hp1
       (by rw [add_comm, hrel, add_comm]) (K.memLp s (zero_lt_one.trans_le hs1).ne' volume)

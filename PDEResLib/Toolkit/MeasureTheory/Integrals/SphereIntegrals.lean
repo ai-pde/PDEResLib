@@ -172,49 +172,6 @@ theorem lintegral_toSphere_comp_inner_of_norm_eq {k l : E} (h : ‖k‖ = ‖l�
 
 /-! ### Azimuthal symmetry -/
 
-/-- **Azimuthal symmetry**: for a unit vector `e` and `F(⟪e, ·⟫)` integrable on the sphere,
-`∫ F(⟪e, σ⟫) σ dσ = (∫ F(⟪e, σ⟫) ⟪e, σ⟫ dσ) e`. -/
-theorem integral_toSphere_smul_coe_eq {e : E} (he : ‖e‖ = 1) {F : ℝ → ℝ}
-    (hF : Integrable (fun σ : sphere (0 : E) 1 ↦ F ⟪e, σ⟫) (volume : Measure E).toSphere) :
-    ∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ • (σ : E) ∂(volume : Measure E).toSphere =
-      (∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ * ⟪e, σ⟫ ∂(volume : Measure E).toSphere) • e := by
-  set v := ∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ • (σ : E) ∂(volume : Measure E).toSphere
-  have hint : Integrable (fun σ : sphere (0 : E) 1 ↦ F ⟪e, σ⟫ • (σ : E))
-      (volume : Measure E).toSphere :=
-    hF.norm.mono' (hF.aestronglyMeasurable.smul continuous_subtypeVal.aestronglyMeasurable)
-      (ae_of_all _ fun σ ↦ by rw [norm_smul, norm_eq_of_mem_sphere, mul_one])
-  -- `v` is orthogonal to every `w ⊥ e`, by the reflection in `(ℝ ∙ w)ᗮ`.
-  have hperp : ∀ w : E, ⟪w, e⟫ = 0 → ⟪w, v⟫ = 0 := by
-    intro w hw
-    set R := (ℝ ∙ w)ᗮ.reflection
-    have hRe : R e = e := Submodule.reflection_mem_subspace_eq_self
-      (Submodule.mem_orthogonal_singleton_iff_inner_right.2 hw)
-    have hRv : R v = v := by
-      calc R v = ∫ σ : sphere (0 : E) 1, R (F ⟪e, σ⟫ • (σ : E)) ∂(volume : Measure E).toSphere :=
-            (R.toLinearIsometry.integral_comp_comm _).symm
-        _ = ∫ σ : sphere (0 : E) 1, F ⟪e, R σ⟫ • R σ ∂(volume : Measure E).toSphere := by
-            refine integral_congr_ae (ae_of_all _ fun σ ↦ ?_)
-            simp only [map_smul]
-            rw [← R.inner_map_map e σ, hRe]
-        _ = v := integral_toSphere_comp_linearIsometryEquiv R (fun x ↦ F ⟪e, x⟫ • x)
-    have h : ⟪w, v⟫ = -⟪w, v⟫ := by
-      conv_lhs => rw [← hRv, ← R.inner_map_map, Submodule.reflection_reflection]
-      rw [Submodule.reflection_orthogonalComplement_singleton_eq_neg, inner_neg_left]
-    linarith
-  -- hence `v = ⟪e, v⟫ e`.
-  have hee : ⟪e, e⟫ = 1 := by rw [real_inner_self_eq_norm_sq, he, one_pow]
-  have hv : v = ⟪e, v⟫ • e := by
-    set w := v - ⟪e, v⟫ • e
-    have hwe : ⟪w, e⟫ = 0 := by
-      rw [inner_sub_left, inner_smul_left, hee, real_inner_comm]; simp
-    have hww : ⟪w, w⟫ = 0 := by
-      rw [inner_sub_right, inner_smul_right, hperp w hwe, hwe, mul_zero, sub_zero]
-    exact (sub_eq_zero.1 (inner_self_eq_zero.1 hww))
-  rw [hv]
-  congr 1
-  refine (integral_inner hint e).symm.trans (integral_congr_ae (ae_of_all _ fun σ ↦ ?_))
-  simp only [inner_smul_right, mul_comm]
-
 /-- **Azimuthal cancellation**: for a unit vector `e` and **any** `F`, the component of `σ`
 orthogonal to `e` averages to zero against `F(⟪e, σ⟫)`:
 `∫ F(⟪e, σ⟫) (σ − ⟪e, σ⟫ e) dσ = 0`. No integrability is needed: the reflection in the line
@@ -243,6 +200,23 @@ theorem integral_toSphere_smul_sub_inner_smul_eq_zero {e : E} (he : ‖e‖ = 1)
     nth_rw 1 [← h]
     exact neg_add_cancel I
   exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
+
+/-- **Azimuthal symmetry**: for a unit vector `e` and `F(⟪e, ·⟫)` integrable on the sphere,
+`∫ F(⟪e, σ⟫) σ dσ = (∫ F(⟪e, σ⟫) ⟪e, σ⟫ dσ) e`. -/
+theorem integral_toSphere_smul_coe_eq {e : E} (he : ‖e‖ = 1) {F : ℝ → ℝ}
+    (hF : Integrable (fun σ : sphere (0 : E) 1 ↦ F ⟪e, σ⟫) (volume : Measure E).toSphere) :
+    ∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ • (σ : E) ∂(volume : Measure E).toSphere =
+      (∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ * ⟪e, σ⟫ ∂(volume : Measure E).toSphere) • e := by
+  have hint : Integrable (fun σ : sphere (0 : E) 1 ↦ F ⟪e, σ⟫ • (σ : E))
+      (volume : Measure E).toSphere :=
+    hF.norm.mono' (hF.aestronglyMeasurable.smul continuous_subtypeVal.aestronglyMeasurable)
+      (ae_of_all _ fun σ ↦ by rw [norm_smul, norm_eq_of_mem_sphere, mul_one])
+  have h1 : Integrable (fun σ : sphere (0 : E) 1 ↦ (F ⟪e, σ⟫ * ⟪e, σ⟫) • e)
+      (volume : Measure E).toSphere := by
+    simpa only [real_inner_smul_right] using (hint.const_inner (𝕜 := ℝ) e).smul_const e
+  have h := integral_toSphere_smul_sub_inner_smul_eq_zero he F
+  simp only [smul_sub, smul_smul] at h
+  rwa [integral_sub hint h1, integral_smul_const, sub_eq_zero] at h
 
 /-- **Azimuthal symmetry, weighted form**: for a unit vector `e` and `F` with
 `σ ↦ F(⟪e, σ⟫)(e − σ)` integrable,

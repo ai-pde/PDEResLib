@@ -1,3 +1,5 @@
+import PDEResLib.Toolkit.MeasureTheory.RadonMeasures.WeakConvergence
+import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.IntegralLimits
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Localization
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.WholeSpace
 import Mathlib.Analysis.Calculus.BumpFunction.SmoothApprox
@@ -118,39 +120,44 @@ theorem curl_eq_ofLp [IsFiniteMeasureOnCompacts μ]
       hF (Lp.memLp g) (by simpa only [map_sub, map_smul, smul_eq_mul] using h), neg_neg]
   simp only [RCLike.inner_apply, conj_trivial]
 
-/-- **A weak gradient has zero curl**: if `u ∈ L²(Ω; E)` is the weak gradient of `p`, then
-`∂_a ⟪c, u⟫ - ∂_c ⟪a, u⟫ = 0` in `H⁻¹(Ω)`. -/
-theorem curl_eq_zero_of_hasWeakFDeriv {p : E → ℝ} {u : Lp E 2 (μ.restrict Ω)}
-    (h : HasWeakFDeriv μ Ω p fun x ↦ innerSL ℝ (u x)) (a c : E) : curl μ Ω a c u = 0 := by
-  have hu (a : E) : MemLp (fun x ↦ ⟪a, u x⟫) 2 (μ.restrict Ω) :=
-    (innerSL ℝ a).comp_memLp' (Lp.memLp u)
-  rw [← map_zero (HkNeg.ofLp μ Ω 1 ℝ)]
-  refine curl_eq_ofLp fun φ ↦ ?_
-  have hint (a c : E) : Integrable (fun x ↦ ⟪c, u x⟫ * fderiv ℝ φ x a) (μ.restrict Ω) :=
-    (hu c).integrable_mul (q := 2) ((testLineDeriv φ a).continuous.memLp_of_hasCompactSupport
-      (testLineDeriv φ a).hasCompactSupport)
-  have hibp (a c : E) : ∫ x in Ω, ⟪c, u x⟫ * fderiv ℝ φ x a ∂μ =
+omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
+/-- **Mixed weak derivatives commute**: if `D` is the weak differential of `p`, then
+`∫_Ω (D(c) ∂_a φ - D(a) ∂_c φ) = 0` for `φ ∈ 𝓓(Ω)`. -/
+theorem _root_.PDEResLib.HasWeakFDeriv.setIntegral_curl_eq_zero {p : E → ℝ}
+    {D : E → E →L[ℝ] ℝ} (h : HasWeakFDeriv μ Ω p D) (φ : 𝓓(Ω, ℝ)) (a c : E) :
+    ∫ x in Ω, (D x c * fderiv ℝ φ x a - D x a * fderiv ℝ φ x c) ∂μ = 0 := by
+  have hint (a c : E) : Integrable (fun x ↦ D x c * fderiv ℝ φ x a) (μ.restrict Ω) :=
+    (TestFunction.integrable_smul (testLineDeriv φ a) (h.2 c).2.1).restrict.congr
+      (ae_of_all _ fun x ↦ mul_comm (fderiv ℝ φ x a) (D x c))
+  have hibp (a c : E) : ∫ x in Ω, D x c * fderiv ℝ φ x a ∂μ =
       -∫ x in Ω, fderiv ℝ (fderiv ℝ φ) x c a * p x ∂μ := by
-    have := (h.2 c).2.2 (testLineDeriv φ a)
     have e (x : E) : fderiv ℝ (testLineDeriv φ a) x c = fderiv ℝ (fderiv ℝ φ) x c a := by
       have hd : DifferentiableAt ℝ (fderiv ℝ φ) x :=
         (φ.contDiff.fderiv_right (m := 1) (by simp)).differentiable (by norm_num) x
       change fderiv ℝ (fun y ↦ fderiv ℝ φ y a) x c = _
       rw [fderiv_clm_apply hd (differentiableAt_const a)]
       simp
-    simp only [e, smul_eq_mul] at this
-    rw [this, neg_neg]
-    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-    change _ = fderiv ℝ φ x a * ⟪u x, c⟫
-    rw [real_inner_comm, mul_comm]
+    have h1 := (h.2 c).2.2 (testLineDeriv φ a)
+    simp only [e, smul_eq_mul] at h1
+    rw [h1, neg_neg]
+    exact integral_congr_ae (ae_of_all _ fun x ↦ mul_comm _ _)
   have hsymm (x : E) : fderiv ℝ (fderiv ℝ φ) x c a = fderiv ℝ (fderiv ℝ φ) x a c :=
     (φ.contDiff.contDiffAt.isSymmSndFDerivAt (by simp)).eq c a
+  rw [integral_sub (hint a c) (hint c a), hibp, hibp]
+  simp only [hsymm, sub_self]
+
+/-- **A weak gradient has zero curl**: if `u ∈ L²(Ω; E)` is the weak gradient of `p`, then
+`∂_a ⟪c, u⟫ - ∂_c ⟪a, u⟫ = 0` in `H⁻¹(Ω)`. -/
+theorem curl_eq_zero_of_hasWeakFDeriv {p : E → ℝ} {u : Lp E 2 (μ.restrict Ω)}
+    (h : HasWeakFDeriv μ Ω p fun x ↦ innerSL ℝ (u x)) (a c : E) : curl μ Ω a c u = 0 := by
+  rw [← map_zero (HkNeg.ofLp μ Ω 1 ℝ)]
+  refine curl_eq_ofLp fun φ ↦ ?_
   have h0 : ∫ x in Ω, φ x * (0 : Lp ℝ 2 (μ.restrict Ω)) x ∂μ = 0 := by
     refine integral_eq_zero_of_ae ?_
     filter_upwards [Lp.coeFn_zero ℝ 2 (μ.restrict Ω)] with x hx
     rw [hx, Pi.zero_apply, mul_zero]
-  rw [integral_sub (hint a c) (hint c a), hibp, hibp, h0]
-  simp only [hsymm, sub_self, neg_zero]
+  rw [h0, neg_zero]
+  simpa only [innerSL_apply_apply, real_inner_comm] using h.setIntegral_curl_eq_zero φ a c
 
 /-- On a bounded open set, a bounded sequence of `L²(Ω)` is relatively compact in `H⁻¹(Ω)`. -/
 theorem isCompact_closure_range_ofLp (hΩ : Bornology.IsBounded (Ω : Set E))
@@ -168,16 +175,77 @@ end H1Neg
 
 open H1Neg
 
-omit [FiniteDimensional ℝ E] in
-/-- `x ↦ φ x ⟪u x, w x⟫` is integrable for `u, w ∈ L²` and `φ` bounded and continuous. -/
-private theorem integrable_mul_inner {ν : Measure E} {φ : E → ℝ} (hφ : Continuous φ) {C : ℝ}
-    (hC : ∀ x, ‖φ x‖ ≤ C) {u w : E → E} (hu : MemLp u 2 ν) (hw : MemLp w 2 ν) :
+section Density
+
+variable {α : Type*} [MeasurableSpace α] {ν : Measure α} {p q : ℝ≥0∞} [ENNReal.HolderConjugate p q]
+
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [MeasurableSpace E] in
+/-- `|u| |w|` is integrable for `u ∈ Lᵖ` and `w ∈ L^q`, with integral at most `‖u‖ ‖w‖`. -/
+private theorem integral_norm_mul_norm_le (u : Lp E p ν) (w : Lp E q ν) :
+    Integrable (fun x ↦ ‖u x‖ * ‖w x‖) ν ∧ ∫ x, ‖u x‖ * ‖w x‖ ∂ν ≤ ‖u‖ * ‖w‖ := by
+  have hu := (Lp.memLp u).norm
+  have hw := (Lp.memLp w).norm
+  have hi : Integrable (fun x ↦ ‖u x‖ * ‖w x‖) ν := memLp_one_iff_integrable.1 (hu.smul hw)
+  refine ⟨hi, ?_⟩
+  have h := eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1) hu.aestronglyMeasurable
+    hw.aestronglyMeasurable
+  rw [eLpNorm_norm _ (Lp.aestronglyMeasurable u), eLpNorm_norm _ (Lp.aestronglyMeasurable w)] at h
+  have h1 : ∫ x, ‖u x‖ * ‖w x‖ ∂ν =
+      (eLpNorm ((fun x ↦ ‖u x‖) • fun x ↦ ‖w x‖) 1 ν).toReal := by
+    rw [eLpNorm_one_eq_lintegral_eNorm (hu.aestronglyMeasurable.smul hw.aestronglyMeasurable),
+      ← integral_norm_eq_lintegral_eNorm
+        (hu.aestronglyMeasurable.smul hw.aestronglyMeasurable)]
+    simp
+  rw [h1, Lp.norm_def, Lp.norm_def, ← ENNReal.toReal_mul]
+  exact ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.eLpNorm_ne_top u) (Lp.eLpNorm_ne_top w)) h
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `φ ⟪u, w⟫` is integrable for bounded `φ`, `u ∈ Lᵖ` and `w ∈ L^q`. -/
+private theorem integrable_mul_inner {φ : α → ℝ} (hφ : AEStronglyMeasurable φ ν) {C : ℝ}
+    (hC : ∀ x, ‖φ x‖ ≤ C) (u : Lp E p ν) (w : Lp E q ν) :
     Integrable (fun x ↦ φ x * ⟪u x, w x⟫) ν := by
-  have h1 : Integrable (fun x ↦ ‖u x‖ * ‖w x‖) ν := hu.norm.integrable_mul hw.norm
-  have h2 : Integrable (fun x ↦ ⟪u x, w x⟫) ν :=
-    h1.mono' (hu.aestronglyMeasurable.inner hw.aestronglyMeasurable)
+  have h : Integrable (fun x ↦ ⟪u x, w x⟫) ν :=
+    (integral_norm_mul_norm_le u w).1.mono'
+      ((Lp.aestronglyMeasurable u).inner (Lp.aestronglyMeasurable w))
       (ae_of_all _ fun x ↦ norm_inner_le_norm (u x) (w x))
-  exact h2.bdd_mul (c := C) hφ.aestronglyMeasurable (ae_of_all _ hC)
+  exact h.bdd_mul (c := C) hφ (ae_of_all _ hC)
+
+/-- If `(uₖ)` and `(wₖ)` are bounded in `Lᵖ` and `L^q`, `1/p + 1/q = 1`, and
+`∫_Ω ψ ⟪uₖ, wₖ⟫ → ∫_Ω ψ ⟪u, w⟫` for all test functions `ψ`, then the same is true for continuous
+functions with compact support in `Ω`. -/
+theorem tendsto_setIntegral_mul_inner_of_forall_testFunction [Fact (1 ≤ p)] [Fact (1 ≤ q)]
+    {u : ℕ → Lp E p (μ.restrict Ω)} {w : ℕ → Lp E q (μ.restrict Ω)}
+    {u₀ : Lp E p (μ.restrict Ω)} {w₀ : Lp E q (μ.restrict Ω)} {M N : ℝ} (hM : ∀ k, ‖u k‖ ≤ M)
+    (hN : ∀ k, ‖w k‖ ≤ N)
+    (h : ∀ ψ : 𝓓(Ω, ℝ), Tendsto (fun k ↦ ∫ x in Ω, ψ x * ⟪u k x, w k x⟫ ∂μ) atTop
+      (𝓝 (∫ x in Ω, ψ x * ⟪u₀ x, w₀ x⟫ ∂μ)))
+    {φ : E → ℝ} (hφ : Continuous φ) (hφc : HasCompactSupport φ) (hφΩ : tsupport φ ⊆ Ω) :
+    Tendsto (fun k ↦ ∫ x in Ω, φ x * ⟪u k x, w k x⟫ ∂μ) atTop
+      (𝓝 (∫ x in Ω, φ x * ⟪u₀ x, w₀ x⟫ ∂μ)) := by
+  refine tendsto_of_forall_exists_dist_le fun ε hε ↦ ?_
+  set A := max (M * N) (‖u₀‖ * ‖w₀‖) + 1
+  have hA : 0 < A := lt_add_of_le_of_pos (le_max_of_le_right (by positivity)) one_pos
+  obtain ⟨ψ, hψ⟩ := exists_testFunction_dist_le hφ hφc hφΩ (div_pos hε hA)
+  obtain ⟨C, hC⟩ := hφc.exists_bound_of_continuous hφ
+  obtain ⟨C', hC'⟩ := ψ.hasCompactSupport.exists_bound_of_continuous ψ.continuous
+  -- the error is at most `ε ‖u‖ ‖w‖ / A`
+  have herr (y : Lp E p (μ.restrict Ω)) (z : Lp E q (μ.restrict Ω)) (hyz : ‖y‖ * ‖z‖ ≤ A) :
+      dist (∫ x in Ω, φ x * ⟪y x, z x⟫ ∂μ) (∫ x in Ω, ψ x * ⟪y x, z x⟫ ∂μ) ≤ ε := by
+    obtain ⟨hi, hle⟩ := integral_norm_mul_norm_le y z
+    rw [dist_eq_norm, ← integral_sub (integrable_mul_inner hφ.aestronglyMeasurable hC y z)
+      (integrable_mul_inner ψ.continuous.aestronglyMeasurable hC' y z)]
+    simp_rw [← sub_mul]
+    refine (norm_integral_le_of_norm_le (hi.const_mul (ε / A)) (ae_of_all _ fun x ↦ ?_)).trans ?_
+    · rw [norm_mul, norm_sub_rev]
+      exact mul_le_mul (hψ x) (norm_inner_le_norm _ _) (norm_nonneg _) (by positivity)
+    · rw [integral_const_mul]
+      exact (mul_le_mul_of_nonneg_left (hle.trans hyz) (by positivity)).trans_eq
+        (div_mul_cancel₀ ε hA.ne')
+  refine ⟨_, _, .of_forall fun k ↦ herr _ _ (le_add_of_le_of_nonneg (le_max_of_le_left ?_)
+    zero_le_one), herr _ _ (le_add_of_le_of_nonneg (le_max_right _ _) zero_le_one), h ψ⟩
+  exact mul_le_mul (hM k) (hN k) (norm_nonneg _) ((norm_nonneg _).trans (hM k))
+
+end Density
 
 omit [FiniteDimensional ℝ E] in
 /-- `∫_Ω φ ⟪u, w⟫` as an inner product of cut-off fields in `L²(E; E)`. -/
@@ -244,74 +312,12 @@ theorem div_curl_lemma (b : OrthonormalBasis ι ℝ E)
     {φ : E → ℝ} (hφ : Continuous φ) (hφc : HasCompactSupport φ) (hφΩ : tsupport φ ⊆ Ω) :
     Tendsto (fun k ↦ ∫ x in Ω, φ x * ⟪u k x, w k x⟫ ∂μ) atTop
       (𝓝 (∫ x in Ω, φ x * ⟪u₀ x, w₀ x⟫ ∂μ)) := by
-  have hsmooth := tendsto_setIntegral_mul_inner_of_tendsto_div_curl b hu hw
-    ((hw.map (divergence μ Ω)).tendsto_of_isCompact_closure hdiv)
-    fun i j ↦ (hu.map (curl μ Ω (b i) (b j))).tendsto_of_isCompact_closure (hcurl i j)
   obtain ⟨M, hM⟩ := hu.exists_norm_le
   obtain ⟨N, hN⟩ := hw.exists_norm_le
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
-  have hN0 : 0 ≤ N := (norm_nonneg _).trans (hN 0)
-  obtain ⟨Cφ, hCφ⟩ := hφc.exists_bound_of_continuous hφ
-  obtain ⟨χ, hχ1, hχ01⟩ := exists_testFunction_eq_one_on hφc hφΩ
-  -- uniform approximation of `φ` by test functions
-  have happrox (ε : ℝ) (hε : 0 < ε) : ∃ ψ : 𝓓(Ω, ℝ), ∀ x, ‖φ x - ψ x‖ ≤ ε := by
-    obtain ⟨g, hg, hgφ⟩ :=
-      UniformContinuous.exists_contDiff_dist_le (hφc.uniformContinuous_of_continuous hφ) hε
-    refine ⟨⟨fun x ↦ χ x * g x, χ.contDiff.mul hg, χ.hasCompactSupport.mul_right,
-      (tsupport_mul_subset_left).trans χ.tsupport_subset⟩, fun x ↦ ?_⟩
-    have hx : φ x = χ x * φ x := by
-      by_cases h : x ∈ tsupport φ
-      · rw [hχ1 x h, one_mul]
-      · rw [image_eq_zero_of_notMem_tsupport h, mul_zero]
-    change ‖φ x - χ x * g x‖ ≤ ε
-    rw [hx, ← mul_sub, norm_mul, Real.norm_of_nonneg (hχ01 x).1]
-    have h1 : ‖φ x - g x‖ ≤ ε := by
-      rw [← dist_eq_norm, dist_comm]; exact (hgφ x).le
-    calc χ x * ‖φ x - g x‖ ≤ 1 * ε :=
-          mul_le_mul (hχ01 x).2 h1 (norm_nonneg _) zero_le_one
-      _ = ε := one_mul ε
-  -- the error is at most `ε ‖u‖ ‖w‖`
-  have herr {ε : ℝ} {ψ : 𝓓(Ω, ℝ)} (hψ : ∀ x, ‖φ x - ψ x‖ ≤ ε) (y z : Lp E 2 (μ.restrict Ω)) :
-      ‖∫ x in Ω, φ x * ⟪y x, z x⟫ ∂μ - ∫ x in Ω, ψ x * ⟪y x, z x⟫ ∂μ‖ ≤ ε * (‖y‖ * ‖z‖) := by
-    have hε : 0 ≤ ε := (norm_nonneg _).trans (hψ 0)
-    obtain ⟨Cψ, hCψ⟩ := ψ.hasCompactSupport.exists_bound_of_continuous ψ.continuous
-    rw [← integral_sub (integrable_mul_inner hφ hCφ (Lp.memLp y) (Lp.memLp z))
-      (integrable_mul_inner ψ.continuous hCψ (Lp.memLp y) (Lp.memLp z))]
-    simp_rw [← sub_mul]
-    have hyz : Integrable (fun x ↦ ‖y x‖ * ‖z x‖) (μ.restrict Ω) :=
-      (Lp.memLp y).norm.integrable_mul (Lp.memLp z).norm
-    refine (norm_integral_le_of_norm_le (hyz.const_mul ε) (ae_of_all _ fun x ↦ ?_)).trans ?_
-    · rw [norm_mul]
-      exact mul_le_mul (hψ x) (norm_inner_le_norm _ _) (norm_nonneg _) hε
-    · rw [integral_const_mul]
-      refine mul_le_mul_of_nonneg_left ?_ hε
-      have h := real_inner_le_norm ((Lp.memLp y).norm.toLp _) ((Lp.memLp z).norm.toLp _)
-      rw [L2.inner_def, Lp.norm_toLp, Lp.norm_toLp, eLpNorm_norm _ (Lp.aestronglyMeasurable y),
-        eLpNorm_norm _ (Lp.aestronglyMeasurable z), ← Lp.norm_def, ← Lp.norm_def] at h
-      refine le_of_eq_of_le (integral_congr_ae ?_) h
-      filter_upwards [(Lp.memLp y).norm.coeFn_toLp, (Lp.memLp z).norm.coeFn_toLp] with x h1 h2
-      rw [h1, h2, RCLike.inner_apply, conj_trivial, mul_comm]
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  set A := M * N + ‖u₀‖ * ‖w₀‖ + 1
-  have hA : 0 < A := by positivity
-  obtain ⟨ψ, hψ⟩ := happrox (ε / (2 * A)) (by positivity)
-  obtain ⟨n, hn⟩ := Metric.tendsto_atTop.1 (hsmooth ψ) (ε / 2) (half_pos hε)
-  refine ⟨n, fun k hk ↦ ?_⟩
-  have h1 := herr hψ (u k) (w k)
-  have h2 := herr hψ u₀ w₀
-  have h3 := hn k hk
-  have h4 : ‖u k‖ * ‖w k‖ ≤ M * N := mul_le_mul (hM k) (hN k) (norm_nonneg _) hM0
-  have h5 : ε / (2 * A) * (‖u k‖ * ‖w k‖) + ε / (2 * A) * (‖u₀‖ * ‖w₀‖) < ε / 2 := by
-    rw [← mul_add]
-    calc ε / (2 * A) * (‖u k‖ * ‖w k‖ + ‖u₀‖ * ‖w₀‖) < ε / (2 * A) * A :=
-          mul_lt_mul_of_pos_left (by simp only [A]; linarith) (by positivity)
-      _ = ε / 2 := by field_simp
-  rw [Real.dist_eq] at h3 ⊢
-  rw [Real.norm_eq_abs] at h1 h2
-  rw [abs_le] at h1 h2
-  rw [abs_lt] at h3 ⊢
-  constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
+  exact tendsto_setIntegral_mul_inner_of_forall_testFunction hM hN
+    (tendsto_setIntegral_mul_inner_of_tendsto_div_curl b hu hw
+      ((hw.map (divergence μ Ω)).tendsto_of_isCompact_closure hdiv) fun i j ↦
+        (hu.map (curl μ Ω (b i) (b j))).tendsto_of_isCompact_closure (hcurl i j)) hφ hφc hφΩ
 
 /-- **The div–curl lemma, local form.** The hypotheses of `PDEResLib.div_curl_lemma` are only
 required on the open sets `V` with compact closure in `Ω`: there `uₖ ⇀ u`, `wₖ ⇀ w` weakly in

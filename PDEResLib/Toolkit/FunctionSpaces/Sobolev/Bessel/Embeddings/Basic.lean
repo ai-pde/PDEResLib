@@ -118,18 +118,14 @@ theorem lintegral_pow_mul_enorm_le (s : ℝ) (k : ℕ) {G : E → F}
     calc (‖ξ‖ ^ k * (1 + ‖ξ‖ ^ 2) ^ (-s / 2)) ^ 2
         = (‖ξ‖ ^ k) ^ 2 * (1 + ‖ξ‖ ^ 2) ^ (-s) := by
           rw [mul_pow, ← Real.rpow_mul_natCast hpos.le]
-          congr 2
-          push_cast
-          ring
+          simp
       _ ≤ (1 + ‖ξ‖ ^ 2) ^ (k : ℝ) * (1 + ‖ξ‖ ^ 2) ^ (-s) := by gcongr
       _ = (1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) - s) := by
           rw [one_add_norm_sq_rpow_mul_rpow, sub_eq_add_neg]
   have hb2 : ∀ ξ, b ξ ^ (2 : ℝ) = ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2 := fun ξ ↦ by
     simp only [hb, ENNReal.rpow_two]
     rw [mul_pow, ← ENNReal.ofReal_pow (by positivity), ← Real.rpow_mul_natCast (by positivity)]
-    congr 3
-    push_cast
-    ring
+    simp
   rw [lintegral_congr hab]
   refine h.trans ?_
   simp only [hb2, one_div]

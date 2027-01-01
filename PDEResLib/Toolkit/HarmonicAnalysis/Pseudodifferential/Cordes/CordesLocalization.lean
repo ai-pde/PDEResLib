@@ -452,8 +452,7 @@ theorem enorm_leftSymbolPairing_mul_window_le (w f g : 𝓢(E, ℂ))
     rw [ofReal_integral_eq_lintegral_ofReal (integrable_sq_schwartz w)
       (Eventually.of_forall fun _ ↦ sq_nonneg _)]
     apply lintegral_congr
-    intro x
-    rw [← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _)]
+    simp
   have hr :
       (∫ y : P, ∫ z : E × E, localizedPairIntegrand w a f g y z ∂volume.prod volume) =
       (c : ℂ) ^ 2 * leftSymbolPairing a f g := by

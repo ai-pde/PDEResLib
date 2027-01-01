@@ -38,6 +38,47 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {Ω : Opens E} {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
+/-- **Lifting through an injective continuous map**: let `X`, `Y` be Banach spaces, `j : Y → B`
+an injective continuous linear map and `i : X → B` a continuous linear map with
+`range i ⊆ range j`. Then `i = j ∘ T` for a continuous linear map `T : X → Y` (closed graph
+theorem). -/
+theorem exists_continuousLinearMap_comp_eq_of_injective {X Y B : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] [CompleteSpace X] [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
+    [NormedAddCommGroup B] [NormedSpace ℝ B] (i : X →L[ℝ] B) (j : Y →L[ℝ] B)
+    (hj : Function.Injective j) (h : ∀ x, i x ∈ range j) : ∃ T : X →L[ℝ] Y, ∀ x, j (T x) = i x := by
+  choose T hT using h
+  let L : X →ₗ[ℝ] Y := ⟨⟨T, fun x y ↦ hj (by simp [hT])⟩, fun c x ↦ hj (by simp [hT])⟩
+  refine ⟨⟨L, L.continuous_of_seq_closed_graph fun u x y hu hy ↦ hj ?_⟩, hT⟩
+  exact (tendsto_nhds_unique ((j.continuous.tendsto y).comp hy)
+    (((i.continuous.tendsto x).comp hu).congr fun n ↦ (hT (u n)).symm)).trans (hT x).symm
+
+omit [CompleteSpace F] in
+/-- A linear operator `T` on functions which respects equality a.e. and satisfies
+`‖T f‖_{Lᵖ(ν')} ≤ C ‖f‖_{Lᵖ(ν)}` induces a continuous linear map `Lᵖ(ν) → Lᵖ(ν')`. -/
+theorem exists_continuousLinearMap_Lp_coeFn_ae_eq {α β : Type*} [MeasurableSpace α]
+    [MeasurableSpace β] {ν : Measure α} {ν' : Measure β} {G : Type*} [NormedAddCommGroup G]
+    [NormedSpace ℝ G] (T : (α → F) →ₗ[ℝ] (β → G))
+    (hTae : ∀ f g, f =ᵐ[ν] g → T f =ᵐ[ν'] T g) {C : ℝ≥0}
+    (hTb : ∀ f, AEStronglyMeasurable f ν →
+      AEStronglyMeasurable (T f) ν' ∧ eLpNorm (T f) p ν' ≤ C * eLpNorm f p ν) :
+    ∃ S : Lp F p ν →L[ℝ] Lp G p ν', ∀ f, S f =ᵐ[ν'] T f := by
+  have hb := fun f : Lp F p ν ↦ hTb f (Lp.aestronglyMeasurable f)
+  have hfin := fun f : Lp F p ν ↦ ENNReal.mul_ne_top (ENNReal.coe_ne_top (r := C))
+    (Lp.eLpNorm_ne_top f)
+  have hm : ∀ f : Lp F p ν, MemLp (T f) p ν' := fun f ↦
+    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le Fact.out).ne').2
+      ((hb f).2.trans_lt (hfin f).lt_top)
+  refine ⟨LinearMap.mkContinuous ⟨⟨fun f ↦ (hm f).toLp, fun f g ↦ ?_⟩, fun c f ↦ ?_⟩ C fun f ↦ ?_,
+    fun f ↦ (hm f).coeFn_toLp⟩
+  · rw [← MemLp.toLp_add (hm f) (hm g), MemLp.toLp_eq_toLp_iff, ← map_add]
+    exact hTae _ _ (Lp.coeFn_add f g)
+  · change _ = c • (hm f).toLp
+    rw [← MemLp.toLp_const_smul c (hm f), MemLp.toLp_eq_toLp_iff, ← map_smul]
+    exact hTae _ _ (Lp.coeFn_smul c f)
+  · change ‖(hm f).toLp‖ ≤ _
+    rw [Lp.norm_toLp, Lp.norm_def, ← ENNReal.coe_toReal, ← ENNReal.toReal_mul]
+    exact ENNReal.toReal_mono (hfin f) (hb f).2
+
 omit [μ.IsAddHaarMeasure] in
 /-- **Bundling an extension operator.** A linear operator `T` on functions `E → F` that is the
 identity on `Ω`, respects equality a.e. on `Ω`, satisfies `‖T f‖_{Lᵖ(E)} ≤ C ‖f‖_{Lᵖ(Ω)}` and maps
@@ -51,74 +92,18 @@ theorem WkpSpace.exists_continuousLinearMap_of_extension [IsFiniteMeasureOnCompa
     (hTW : ∀ f, MemWkp μ Ω p n f → MemWkp μ ⊤ p n (T f)) :
     ∃ T' : WkpSpace μ Ω p n F →L[ℝ] WkpSpace μ ⊤ p n F, ∀ u,
       WkpSpace.restrict p n F le_top (T' u) = u ∧ (T' u : E → F) =ᵐ[μ] T u := by
-  have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
-  have hmem : ∀ u : WkpSpace μ Ω p n F, MemWkp μ ⊤ p n (T u) := fun u ↦ hTW _ u.memWkp
-  have hcoe : ∀ u : WkpSpace μ Ω p n F,
-      (WkpSpace.ofMemWkp (hmem u) : E → F) =ᵐ[μ] T u := fun u ↦ by
-    simpa only [restrict_top_eq] using WkpSpace.coeFn_ofMemWkp (hmem u)
-  have htopae : ∀ f g : E → F, f =ᵐ[μ.restrict ((⊤ : Opens E) : Set E)] g ↔ f =ᵐ[μ] g :=
-    fun f g ↦ by rw [restrict_top_eq]
-  have hT₀ : ∀ u v : WkpSpace μ Ω p n F, (T (u + v : WkpSpace μ Ω p n F) : E → F) =ᵐ[μ]
-      T u + T v := fun u v ↦ by
-    rw [← map_add]
-    exact hTae _ _ (Lp.coeFn_add u.toLp v.toLp)
-  have hT₁ : ∀ (a : ℝ) (u : WkpSpace μ Ω p n F),
-      (T (a • u : WkpSpace μ Ω p n F) : E → F) =ᵐ[μ] a • T u := fun a u ↦ by
-    rw [← map_smul]
-    exact hTae _ _ (Lp.coeFn_smul a u.toLp)
-  let T₀ : WkpSpace μ Ω p n F →ₗ[ℝ] WkpSpace μ ⊤ p n F :=
-    { toFun := fun u ↦ WkpSpace.ofMemWkp (hmem u)
-      map_add' := fun u v ↦ by
-        refine WkpSpace.ext (Lp.ext ?_)
-        change _ =ᵐ[_] ⇑((WkpSpace.ofMemWkp (hmem u)).toLp + (WkpSpace.ofMemWkp (hmem v)).toLp)
-        have h₅ := (htopae _ _).1 (Lp.coeFn_add (WkpSpace.ofMemWkp (hmem u)).toLp
-          (WkpSpace.ofMemWkp (hmem v)).toLp)
-        refine (htopae _ _).2 ?_
-        filter_upwards [hcoe (u + v), hcoe u, hcoe v, hT₀ u v, h₅] with x h₁ h₂ h₃ h₄ h₅
-        rw [h₅, Pi.add_apply, ← WkpSpace.coeFn_def, ← WkpSpace.coeFn_def, h₂, h₃,
-          ← Pi.add_apply, ← h₄, ← h₁, WkpSpace.coeFn_def]
-      map_smul' := fun a u ↦ by
-        refine WkpSpace.ext (Lp.ext ?_)
-        change _ =ᵐ[_] ⇑(a • (WkpSpace.ofMemWkp (hmem u)).toLp)
-        have h₄ := (htopae _ _).1 (Lp.coeFn_smul a (WkpSpace.ofMemWkp (hmem u)).toLp)
-        refine (htopae _ _).2 ?_
-        filter_upwards [hcoe (a • u), hcoe u, hT₁ a u, h₄] with x h₁ h₂ h₃ h₄
-        rw [h₄, Pi.smul_apply, ← WkpSpace.coeFn_def, h₂, ← Pi.smul_apply, ← h₃, ← h₁,
-          WkpSpace.coeFn_def] }
-  have hT₀u : ∀ u, (T₀ u : E → F) =ᵐ[μ] T u := hcoe
-  -- the `Lᵖ` bound of `T₀`
-  have hLp : ∀ u, ‖(T₀ u).toLp‖ ≤ C * ‖u‖ := fun u ↦ by
-    have h₁ := (hTb _ (u.memWkp.memLp.aestronglyMeasurable)).2
-    have e : eLpNorm ((T₀ u).toLp : E → F) p (μ.restrict ((⊤ : Opens E) : Set E)) =
-        eLpNorm (T u) p μ := by
-      rw [eLpNorm_congr_ae ((htopae _ _).2 (hT₀u u)), restrict_top_eq]
-    rw [Lp.norm_def, e]
-    refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top
-      (Lp.eLpNorm_ne_top u.toLp)) h₁).trans ?_
-    rw [ENNReal.toReal_mul, ENNReal.coe_toReal, ← Lp.norm_def]
-    exact mul_le_mul_of_nonneg_left (WkpSpace.norm_toLp_le u) C.coe_nonneg
-  have hcont : Continuous T₀ := by
-    refine T₀.continuous_of_seq_closed_graph fun u x y hu hy ↦ WkpSpace.ext ?_
-    have h₁ : Tendsto (fun n ↦ (T₀ (u n)).toLp) atTop (𝓝 y.toLp) := by
-      rw [tendsto_iff_norm_sub_tendsto_zero] at hy ⊢
-      refine squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦ ?_) hy
-      rw [← WkpSpace.toLp_sub]
-      exact WkpSpace.norm_toLp_le _
-    have h₂ : Tendsto (fun n ↦ (T₀ (u n)).toLp) atTop (𝓝 (T₀ x).toLp) := by
-      rw [tendsto_iff_norm_sub_tendsto_zero] at hu ⊢
-      refine squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦ ?_)
-        (by simpa using hu.const_mul (C : ℝ))
-      rw [← WkpSpace.toLp_sub, ← map_sub]
-      exact hLp _
-    exact tendsto_nhds_unique h₁ h₂
-  refine ⟨⟨T₀, hcont⟩, fun u ↦ ⟨?_, hT₀u u⟩⟩
-  refine WkpSpace.ext (Lp.ext ?_)
-  filter_upwards [WkpSpace.coeFn_restrict (p := p) (k := n) (F := F) le_top (T₀ u),
-    ae_restrict_of_ae (s := (Ω : Set E)) (hT₀u u),
-    (ae_restrict_iff' hΩm).2 (Eventually.of_forall fun x hx ↦ hTΩ (u : E → F) x hx)]
-    with x h₁ h₂ h₃
-  change (WkpSpace.restrict p n F le_top (T₀ u) : E → F) x = (u : E → F) x
-  rw [h₁, h₂, h₃]
+  have hμ : μ.restrict ((⊤ : Opens E) : Set E) = μ := restrict_top_eq μ
+  obtain ⟨S, hS⟩ := exists_continuousLinearMap_Lp_coeFn_ae_eq (p := p)
+    (ν' := μ.restrict ((⊤ : Opens E) : Set E)) T (by rwa [hμ]) (by rwa [hμ])
+  obtain ⟨T', hT'⟩ := exists_continuousLinearMap_comp_eq_of_injective
+    (S.comp (WkpSpace.toLpCLM ℝ μ Ω p n F)) (WkpSpace.toLpCLM ℝ μ ⊤ p n F)
+    WkpSpace.toLp_injective fun u ↦ ⟨WkpSpace.ofMemWkp (hTW _ u.memWkp),
+      Lp.ext ((WkpSpace.coeFn_ofMemWkp (hTW _ u.memWkp)).trans (hS u.toLp).symm)⟩
+  have h : ∀ u, (T' u : E → F) =ᵐ[μ] T u := fun u ↦
+    ((Lp.ext_iff.1 (hT' u)).trans (hS u.toLp)).filter_mono (congrArg ae hμ).ge
+  refine ⟨T', fun u ↦ ⟨WkpSpace.ext (Lp.ext ?_), h u⟩⟩
+  exact (WkpSpace.coeFn_restrict le_top (T' u)).trans (EventuallyEq.trans (ae_restrict_of_ae (h u))
+    (ae_restrict_of_forall_mem Ω.isOpen.measurableSet (hTΩ u)))
 
 /-- **Extension of `W^{n,p}` from bounded `C^k` domains** (Evans §5.4), bundled form: for `k : ℕ`,
 a bounded open `Ω` with `C^k` boundary, an open `V ⊇ closure Ω` and `1 ≤ p ≤ ∞`, there are

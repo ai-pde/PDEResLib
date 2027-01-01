@@ -31,8 +31,6 @@ theorem clm_comp_convolution [CompleteSpace E] [CompleteSpace E'] (T : E →L[�
     T ((f ⋆[lsmul ℝ ℝ, μ] g) x) = (f ⋆[lsmul ℝ ℝ, μ] (T ∘ g)) x := by
   have hint := hgc.convolutionExists_right (lsmul ℝ ℝ : ℝ →L[ℝ] E →L[ℝ] E) hf hg x
   rw [convolution_def, convolution_def, ← ContinuousLinearMap.integral_comp_comm T hint]
-  congr 1
-  funext t
   simp
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in

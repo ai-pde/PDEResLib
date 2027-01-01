@@ -11,8 +11,9 @@ containing the jump `c`.
 
 * `PDEResLib.integral_Ioi_deriv_eq_neg`: `∫_{(c, ∞)} φ' = -φ(c)` for `φ ∈ C¹_c(ℝ; G)`.
 * `PDEResLib.not_hasWeakLineDeriv_indicator_Ioi`: **the Heaviside function has no weak
-  derivative** on an open set containing `c`: testing against bumps `φₙ` concentrating at `c`
-  gives `∫ φₙ g = φₙ(c) = 1`, while `∫ φₙ g → 0` by dominated convergence.
+  derivative** on an open set `Ω` containing `c`: a weak derivative `g` satisfies
+  `∫ φ g = φ(c)` for all test functions `φ`, hence `g = 0` a.e. on `Ω \ {c}`, and then
+  `φ(c) = ∫ φ g = 0` for every `φ`.
 
 General jumps `G + 1_{(c, ∞)} F` (`PDEResLib.not_hasWeakLineDeriv_of_jump`) and the sign function
 (`PDEResLib.not_hasWeakLineDeriv_sign`) reduce to this case by the product rule with a `C¹`
@@ -20,7 +21,7 @@ multiplier; they are in `Sobolev/Embeddings/Representatives/OneDimensional.lean`
 -/
 
 open MeasureTheory TopologicalSpace Filter Topology Set Metric
-open scoped ENNReal ContDiff
+open scoped ENNReal ContDiff Distributions
 
 noncomputable section
 
@@ -36,75 +37,38 @@ theorem integral_Ioi_deriv_eq_neg {G : Type*} [NormedAddCommGroup G] [NormedSpac
     (hc.is_zero_at_infty.mono_left atTop_le_cocompact)
   rw [h, zero_sub]
 
+/-- `∫ φ' 1_{(c, ∞)} = -φ(c)` for `φ ∈ C¹_c(ℝ)`, in the form of the weak derivative identity. -/
+private theorem integral_fderiv_smul_indicator_Ioi {φ : ℝ → ℝ} (hφ : ContDiff ℝ 1 φ)
+    (hc : HasCompactSupport φ) (c : ℝ) :
+    ∫ x, fderiv ℝ φ x 1 • (Ioi c).indicator (fun _ ↦ (1 : ℝ)) x = -φ c := by
+  rw [← integral_Ioi_deriv_eq_neg hφ hc c, ← integral_indicator measurableSet_Ioi]
+  congr 1 with x
+  by_cases hx : x ∈ Ioi c <;> simp [hx]
+
 /-- **The Heaviside function has no weak derivative** on an open set containing the jump. -/
 theorem not_hasWeakLineDeriv_indicator_Ioi {Ω : Opens ℝ} {c : ℝ} (hc : c ∈ Ω) (g : ℝ → ℝ) :
     ¬ HasWeakLineDeriv volume Ω ((Ioi c).indicator fun _ ↦ (1 : ℝ)) 1 g := by
   intro h
-  obtain ⟨r, hr, hsub⟩ := Metric.isOpen_iff.1 Ω.isOpen c hc
-  have hKΩ : closedBall c (r / 2) ⊆ Ω := (closedBall_subset_ball (by linarith)).trans hsub
-  have hgK : IntegrableOn g (closedBall c (r / 2)) :=
-    h.2.1.integrableOn_compact_subset hKΩ (isCompact_closedBall _ _)
-  let φ : ℕ → ContDiffBump c := fun n ↦
-    ⟨r / (4 * (n + 1)), r / (2 * (n + 1)), by positivity, by
-      apply div_lt_div_of_pos_left hr (by positivity); nlinarith⟩
-  have hrOut : ∀ n : ℕ, (φ n).rOut ≤ r / 2 := fun n ↦ by
-    change r / (2 * (n + 1)) ≤ r / 2
-    exact div_le_div_of_nonneg_left hr.le (by norm_num) (by nlinarith)
-  have hsupp : ∀ n, tsupport (φ n) ⊆ Ω := fun n ↦ by
-    rw [(φ n).tsupport_eq]; exact (closedBall_subset_closedBall (hrOut n)).trans hKΩ
-  -- the weak derivative identity tested against `φ n` gives `∫ φ n • g = φ n c = 1`
-  have key : ∀ n, ∫ x in Ω, (φ n) x • g x = 1 := by
-    intro n
-    have hn := (hasWeakLineDeriv_iff.1 h).2.2 (φ n) (φ n).contDiff (φ n).hasCompactSupport
-      (hsupp n)
-    have hzero : ∀ x ∉ (Ω : Set ℝ), fderiv ℝ (φ n) x 1 • (Ioi c).indicator (fun _ ↦ (1 : ℝ)) x
-        = 0 := fun x hx ↦ by
-      rw [image_eq_zero_of_notMem_tsupport (fun h' ↦ hx
-        (((tsupport_fderiv_subset ℝ (f := φ n)).trans (hsupp n)) h')),
-        zero_apply, zero_smul]
-    have hL : ∫ x in Ω, fderiv ℝ (φ n) x 1 • (Ioi c).indicator (fun _ ↦ (1 : ℝ)) x = -1 := by
-      rw [setIntegral_eq_integral_of_forall_compl_eq_zero hzero]
-      have : (fun x ↦ fderiv ℝ (φ n) x 1 • (Ioi c).indicator (fun _ ↦ (1 : ℝ)) x) =
-          (Ioi c).indicator (deriv (φ n)) := by
-        ext x; by_cases hx : x ∈ Ioi c <;> simp [hx]
-      rw [this, integral_indicator measurableSet_Ioi,
-        integral_Ioi_deriv_eq_neg (φ n).contDiff (φ n).hasCompactSupport,
-        (φ n).one_of_mem_closedBall (by simp [(φ n).rIn_pos.le])]
-    rw [hL] at hn; linarith
-  -- dominated convergence: `∫ φ n • g → 0`
-  have hlim : Tendsto (fun n ↦ ∫ x in Ω, (φ n) x • g x) atTop (𝓝 0) := by
-    have hbd : Integrable ((closedBall c (r / 2)).indicator fun x ↦ ‖g x‖)
-        (volume.restrict Ω) :=
-      ((integrable_indicator_iff measurableSet_closedBall).2 hgK.norm).restrict
-    have h0 := tendsto_integral_of_dominated_convergence _ (fun n ↦
-      ((φ n).continuous.aestronglyMeasurable.smul h.2.1.aestronglyMeasurable)) hbd
-      (fun n ↦ ae_of_all _ fun x ↦ by
-        by_cases hx : x ∈ closedBall c (r / 2)
-        · rw [indicator_of_mem hx]
-          change ‖(φ n) x • g x‖ ≤ ‖g x‖
-          rw [norm_smul]
-          exact mul_le_of_le_one_left (norm_nonneg _)
-            (by rw [Real.norm_eq_abs, abs_of_nonneg (φ n).nonneg]; exact (φ n).le_one)
-        · rw [indicator_of_notMem hx]
-          change ‖(φ n) x • g x‖ ≤ 0
-          rw [(φ n).zero_of_le_dist (by
-            have := hrOut n; simp only [mem_closedBall, not_le] at hx; linarith), zero_smul,
-            norm_zero])
-      (ae_restrict_of_ae (by
-        have hne : ∀ᵐ x ∂(volume : Measure ℝ), x ≠ c := by
-          simp [ae_iff]
-        filter_upwards [hne] with x hx
-        have hpos : 0 < dist x c := dist_pos.2 hx
-        obtain ⟨N, hN⟩ := exists_nat_gt (r / (2 * dist x c))
-        refine tendsto_const_nhds.congr' (eventually_atTop.2 ⟨N, fun n hn ↦ ?_⟩)
-        change (0 : ℝ) = (φ n) x • g x
-        rw [(φ n).zero_of_le_dist, zero_smul]
-        change r / (2 * (n + 1)) ≤ dist x c
-        rw [div_le_iff₀ (by positivity)]
-        rw [div_lt_iff₀ (by positivity)] at hN
-        have : (N : ℝ) ≤ n := by exact_mod_cast hn
-        nlinarith))
-    simpa using h0
-  exact one_ne_zero (tendsto_nhds_unique (tendsto_const_nhds.congr fun n ↦ (key n).symm) hlim)
+  have key : ∀ {U : Opens ℝ}, U ≤ Ω → ∀ φ : 𝓓(U, ℝ), ∫ x in U, φ x • g x = φ c := fun hU φ ↦ by
+    have := (h.mono hU).integral_fderiv_smul_eq φ
+    rw [integral_fderiv_smul_indicator_Ioi (φ.contDiff.of_le (mod_cast le_top))
+      φ.hasCompactSupport] at this
+    rw [setIntegral_testFunction_smul_eq_integral]
+    exact (neg_injective this).symm
+  -- `g = 0` a.e. on `Ω \ {c}`, hence on `Ω`
+  let U : Opens ℝ := Ω ⊓ ⟨{c}ᶜ, isOpen_compl_singleton⟩
+  have hg : g =ᵐ[volume.restrict (U : Set ℝ)] 0 :=
+    ae_eq_of_integral_testFunction_smul_eq (h.2.1.mono_set inf_le_left)
+      (locallyIntegrable_zero.locallyIntegrableOn _) fun φ ↦ by
+        rw [key inf_le_left, image_eq_zero_of_notMem_tsupport fun hx ↦ (φ.tsupport_subset hx).2 rfl]
+        simp
+  have hg' : g =ᵐ[volume.restrict (Ω : Set ℝ)] 0 := by
+    have e : (U : Set ℝ) =ᵐ[volume] (Ω : Set ℝ) := sdiff_null_ae_eq_self (measure_singleton c)
+    rwa [Measure.restrict_congr_set e] at hg
+  obtain ⟨φ, hφΩ, hφc, hφ, -, hφ1⟩ :=
+    exists_contDiff_tsupport_subset (n := ⊤) (Ω.isOpen.mem_nhds hc)
+  have h1 := key le_rfl ⟨φ, hφ, hφc, hφΩ⟩
+  rw [integral_congr_ae (g := 0) (hg'.mono fun x hx ↦ by simp [hx])] at h1
+  exact one_ne_zero (hφ1.symm.trans (h1.symm.trans (by simp)))
 
 end PDEResLib

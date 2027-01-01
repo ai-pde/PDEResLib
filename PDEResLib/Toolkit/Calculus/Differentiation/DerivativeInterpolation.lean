@@ -100,8 +100,6 @@ theorem norm_fderiv_fderiv_le_of_norm_sub_le (hh : 0 < h)
     field_simp
     ring
   have h4 : 32 * S / h ^ 2 = 2 * (16 * S / h ^ 2) := by ring
-  rw [h3] at h2
-  rw [h4]
   linarith
 
 /-- **Interpolation in Hölder spaces.** For every `ε > 0` there is a constant `C`, depending only on

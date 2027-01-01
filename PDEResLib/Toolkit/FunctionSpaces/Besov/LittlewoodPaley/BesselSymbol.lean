@@ -285,8 +285,7 @@ theorem besselBlockSchwartz_succ_apply (σ : ℝ) (k : ℕ) (ξ : V) :
     have h2 : ((N ^ 2)⁻¹) ^ (σ / 2) = (N ^ σ)⁻¹ := by
       rw [Real.inv_rpow (by positivity), ← Real.rpow_natCast N 2, ← Real.rpow_mul hN0.le]
       congr 2
-      push_cast
-      ring
+      linarith
     rw [h1, Real.mul_rpow (by positivity) (by positivity), h2, ← mul_assoc,
       mul_inv_cancel₀ (Real.rpow_pos_of_pos hN0 σ).ne', one_mul]
   rw [hreal]
@@ -327,8 +326,7 @@ theorem exists_eLpNorm_fourierInv_besselBlock_le (σ : ℝ) :
   calc eLpNorm ((𝓕⁻ (χ.besselBlockSchwartz σ (k + 1)) : 𝓢(V, ℂ)) : V → ℂ) 1 volume
       = eLpNorm ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) 1 volume := by
         rw [hK, FourierSchwartz.eLpNorm_scaledKernel]
-        simp only [one_div, inv_one, ENNReal.toReal_one, sub_self, mul_zero, Real.rpow_zero,
-          ENNReal.ofReal_one, one_mul]
+        simp
     _ = ‖c‖ₑ * eLpNorm ((𝓕⁻ (χ.blockRpow σ hε 1) : 𝓢(V, ℂ)) : V → ℂ) 1 volume := by
         rw [hm, FourierTransform.fourierInv_smul]
         exact eLpNorm_const_smul c _ 1 volume
@@ -405,8 +403,7 @@ theorem eLpNorm_fourierInv_derivSymbol_le (m : V) (j : ℕ) :
       refine ENNReal.ofReal_le_ofReal ?_
       rw [← Real.rpow_natCast]
       refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
-      push_cast
-      linarith
+      simp
     calc ‖(2 : ℂ) ^ k‖ₑ * eLpNorm ((𝓕⁻ (χ.derivSymbol m 1) : 𝓢(V, ℂ)) : V → ℂ) 1 volume
         ≤ weight 1 (k + 1) * χ.derivConst m := mul_le_mul' hw (le_max_right _ _)
       _ = χ.derivConst m * weight 1 (k + 1) := mul_comm _ _

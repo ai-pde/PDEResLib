@@ -304,88 +304,48 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
   obtain ⟨T, K, hK, hTΩ, hTK, hTae, hTm, hTb⟩ :=
     hL.exists_extension_fracDiffENorm_le μ F hb hΩ
   obtain ⟨C, hC⟩ := hTb p s hp1 hp hs₀ hs₁
-  have htop : ∀ f : E → F, fracDiffENorm μ ((⊤ : Opens E) : Set E) p s f =
-      fracDiffENorm μ univ p s f := fun f ↦ by rw [Opens.coe_top]
-  have hfu : ∀ u : WspSpace μ Ω p s F, AEStronglyMeasurable (u : E → F) (μ.restrict Ω) ∧
-      eLpNorm (u : E → F) p (μ.restrict Ω) < ⊤ ∧ fracDiffENorm μ Ω p s u < ⊤ := fun u ↦ by
-    obtain ⟨h₁, h₂⟩ := (memWsp_iff_of_mem_Ioo hs).1 u.memWsp
-    exact ⟨h₁.aestronglyMeasurable, h₁.eLpNorm_lt_top, h₂⟩
   have hmem : ∀ u : WspSpace μ Ω p s F, MemWsp μ ⊤ p s (T u) := fun u ↦ by
-    obtain ⟨h₁, h₂, h₃⟩ := hfu u
-    refine (memWsp_iff_of_mem_Ioo hs).2 ⟨?_, ?_⟩
-    · rw [restrict_top_eq]
-      exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp1).ne').2
-      ((hC _ h₁).1.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top h₂)))
-    · rw [htop]
-      exact (hC _ h₁).2.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top
-        (ENNReal.add_lt_top.2 ⟨h₂, h₃⟩))
-  have hcoe : ∀ u : WspSpace μ Ω p s F,
-      (WspSpace.ofMemWsp (hmem u) : E → F) =ᵐ[μ] T u := fun u ↦ by
-    simpa only [restrict_top_eq] using WspSpace.coeFn_ofMemWsp (hmem u)
-  have hT₀ : ∀ u v : WspSpace μ Ω p s F, (T (u + v : WspSpace μ Ω p s F) : E → F) =ᵐ[μ]
-      T u + T v := fun u v ↦ by
-    rw [← map_add]
-    exact hTae _ _ (Lp.coeFn_add u.toLp v.toLp)
-  have hT₁ : ∀ (a : ℝ) (u : WspSpace μ Ω p s F),
-      (T (a • u : WspSpace μ Ω p s F) : E → F) =ᵐ[μ] a • T u := fun a u ↦ by
-    rw [← map_smul]
-    exact hTae _ _ (Lp.coeFn_smul a u.toLp)
-  have htopae : ∀ f g : E → F, f =ᵐ[μ.restrict ((⊤ : Opens E) : Set E)] g ↔ f =ᵐ[μ] g :=
-    fun f g ↦ by rw [restrict_top_eq]
+    obtain ⟨h₁, h₂⟩ := (memWsp_iff_of_mem_Ioo hs).1 u.memWsp
+    obtain ⟨h₃, h₄⟩ := hC _ h₁.aestronglyMeasurable
+    rw [memWsp_iff_of_mem_Ioo hs, restrict_top_eq, Opens.coe_top]
+    exact ⟨(memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp1).ne').2
+      (h₃.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top h₁.eLpNorm_lt_top)),
+      h₄.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top
+        (ENNReal.add_lt_top.2 ⟨h₁.eLpNorm_lt_top, h₂⟩))⟩
+  have hae : ∀ f g : E → F, f =ᵐ[μ.restrict Ω] g →
+      T f =ᵐ[μ.restrict ((⊤ : Opens E) : Set E)] T g := fun f g h ↦ ae_restrict_of_ae (hTae f g h)
   let T₀ : WspSpace μ Ω p s F →ₗ[ℝ] WspSpace μ ⊤ p s F :=
     { toFun := fun u ↦ WspSpace.ofMemWsp (hmem u)
-      map_add' := fun u v ↦ by
-        refine WspSpace.ext (Lp.ext ?_)
-        change _ =ᵐ[_] ⇑((WspSpace.ofMemWsp (hmem u)).toLp + (WspSpace.ofMemWsp (hmem v)).toLp)
-        have h₅ := (htopae _ _).1 (Lp.coeFn_add (WspSpace.ofMemWsp (hmem u)).toLp
-          (WspSpace.ofMemWsp (hmem v)).toLp)
-        refine (htopae _ _).2 ?_
-        filter_upwards [hcoe (u + v), hcoe u, hcoe v, hT₀ u v, h₅] with x h₁ h₂ h₃ h₄ h₅
-        rw [h₅, Pi.add_apply, h₁, h₄, Pi.add_apply, ← h₂, ← h₃]
-      map_smul' := fun a u ↦ by
-        refine WspSpace.ext (Lp.ext ?_)
-        change _ =ᵐ[_] ⇑(a • (WspSpace.ofMemWsp (hmem u)).toLp)
-        have h₄ := (htopae _ _).1 (Lp.coeFn_smul a (WspSpace.ofMemWsp (hmem u)).toLp)
-        refine (htopae _ _).2 ?_
-        filter_upwards [hcoe (a • u), hcoe u, hT₁ a u, h₄] with x h₁ h₂ h₃ h₄
-        rw [h₄, Pi.smul_apply, h₁, h₃, Pi.smul_apply, ← h₂] }
-  have hT₀u : ∀ u, (T₀ u : E → F) =ᵐ[μ] T u := hcoe
+      map_add' := fun u v ↦ WspSpace.ext (((MemLp.toLp_eq_toLp_iff (hmem (u + v)).memLp
+        ((hmem u).memLp.add (hmem v).memLp)).2 (by
+          rw [← map_add]; exact hae _ _ (Lp.coeFn_add _ _))).trans
+          (MemLp.toLp_add (hmem u).memLp (hmem v).memLp))
+      map_smul' := fun a u ↦ WspSpace.ext (((MemLp.toLp_eq_toLp_iff (hmem (a • u)).memLp
+        ((hmem u).memLp.const_smul a)).2 (by
+          rw [← map_smul]; exact hae _ _ (Lp.coeFn_smul _ _))).trans
+          (MemLp.toLp_const_smul a (hmem u).memLp)) }
+  have hT₀ : ∀ u, (T₀ u : E → F) =ᵐ[μ.restrict ((⊤ : Opens E) : Set E)] T u := fun u ↦
+    WspSpace.coeFn_ofMemWsp (hmem u)
   have hbound : ∀ u, ‖T₀ u‖ ≤ (3 * C : ℝ≥0) * ‖u‖ := fun u ↦ by
-    obtain ⟨h₁, -, -⟩ := hfu u
+    obtain ⟨h₁, h₂⟩ := hC _ ((memWsp_iff_of_mem_Ioo hs).1 u.memWsp).1.aestronglyMeasurable
     have hL₁ := WspSpace.eLpNorm_restrict_le_enorm u
     have hS₁ := WspSpace.fracDiffENorm_le_enorm_of_mem_Ioo hs u
-    have h : ‖T₀ u‖ₑ ≤ (3 * C : ℝ≥0) * ‖u‖ₑ := by
-      refine (WspSpace.enorm_le_of_mem_Ioo hs (T₀ u)).trans ?_
-      have hu' : (T₀ u : E → F) =ᵐ[μ.restrict univ] T u := by
-        rw [Measure.restrict_univ]; exact hT₀u u
-      have e1 : eLpNorm (T₀ u : E → F) p (μ.restrict ((⊤ : Opens E) : Set E)) =
-          eLpNorm (T u) p μ := by
-        rw [eLpNorm_congr_ae ((htopae _ _).2 (hT₀u u)), restrict_top_eq]
-      rw [e1, htop, fracDiffENorm_congr_ae hu']
-      calc eLpNorm (T u) p μ + fracDiffENorm μ univ p s (T u)
-          ≤ C * eLpNorm (u : E → F) p (μ.restrict Ω) +
-              C * (eLpNorm (u : E → F) p (μ.restrict Ω) + fracDiffENorm μ Ω p s u) :=
-            add_le_add (hC _ h₁).1 (hC _ h₁).2
-        _ ≤ C * ‖u‖ₑ + C * (‖u‖ₑ + ‖u‖ₑ) := by gcongr
-        _ = (3 * C : ℝ≥0) * ‖u‖ₑ := by push_cast; ring
-    rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_coe_nnreal,
-      ← ENNReal.ofReal_mul NNReal.zero_le_coe] at h
-    exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h
-  refine ⟨T₀.mkContinuous (3 * C) hbound, K, hK, fun u ↦ ⟨?_, ?_⟩⟩
-  · refine WspSpace.ext (Lp.ext ?_)
-    filter_upwards [WspSpace.coeFn_restrict (p := p) (s := s) (F := F) le_top
-        (T₀.mkContinuous (3 * C) hbound u), ae_restrict_of_ae (s := (Ω : Set E)) (hT₀u u),
-      (ae_restrict_iff' hΩ).2 (Eventually.of_forall fun x hx ↦ hTΩ (u : E → F) x hx)]
+    have h := WspSpace.enorm_le_of_mem_Ioo hs (T₀ u)
+    rw [eLpNorm_congr_ae (hT₀ u), fracDiffENorm_congr_ae (hT₀ u), restrict_top_eq,
+      Opens.coe_top] at h
+    have h' : ‖T₀ u‖ₑ ≤ (3 * C : ℝ≥0) * ‖u‖ₑ := (h.trans (add_le_add h₁ h₂)).trans ?_
+    · rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_coe_nnreal,
+        ← ENNReal.ofReal_mul NNReal.zero_le_coe] at h'
+      exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h'
+    calc _ ≤ C * ‖u‖ₑ + C * (‖u‖ₑ + ‖u‖ₑ) := by gcongr
+      _ = (3 * C : ℝ≥0) * ‖u‖ₑ := by push_cast; ring
+  refine ⟨T₀.mkContinuous (3 * C) hbound, K, hK, fun u ↦ ⟨WspSpace.ext (Lp.ext ?_), ?_⟩⟩
+  · filter_upwards [WspSpace.coeFn_restrict (p := p) (s := s) (F := F) le_top (T₀ u),
+      ae_restrict_of_ae_restrict_of_subset (subset_univ _) (hT₀ u), ae_restrict_mem hΩ]
       with x h₁ h₂ h₃
-    change (WspSpace.restrict p s F le_top (T₀.mkContinuous (3 * C) hbound u) : E → F) x =
-      (u : E → F) x
-    rw [h₁]
-    change (T₀ u : E → F) x = _
-    rw [h₂, h₃]
-  · filter_upwards [hT₀u u] with x hx hxK
-    change (T₀ u : E → F) x = 0
-    rw [hx]
-    exact notMem_support.1 fun h ↦ hxK (hTK _ h)
+    exact h₁.trans (h₂.trans (hTΩ u x h₃))
+  · filter_upwards [(ae_restrict_iff' MeasurableSet.univ).1 (hT₀ u)] with x hx hxK
+    exact (hx (mem_univ x)).trans (notMem_support.1 fun h ↦ hxK (hTK _ h))
 
 end Bundled
 

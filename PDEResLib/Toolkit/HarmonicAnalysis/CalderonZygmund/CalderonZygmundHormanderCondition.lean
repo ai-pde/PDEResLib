@@ -90,35 +90,22 @@ theorem lintegral_enorm_sub_le (hn : 0 < n) {K : EuclideanSpace ℝ (Fin n) → 
     ∫⁻ x in {x : EuclideanSpace ℝ (Fin n) | 2 * r < ‖x - c‖}, ‖K (x - y) - K (x - c)‖ₑ ≤
       ENNReal.ofReal (2 ^ n * UnitSphereArea.unitSphereArea n * A) := by
   have h2r : 0 < 2 * r := by linarith
-  have hmeas : MeasurableSet {x : EuclideanSpace ℝ (Fin n) | 2 * r < ‖x - c‖} :=
-    measurableSet_lt measurable_const (by fun_prop)
-  have hmeas' : MeasurableSet {z : EuclideanSpace ℝ (Fin n) | 2 * r < ‖z‖} :=
+  have hmeas : MeasurableSet {z : EuclideanSpace ℝ (Fin n) | 2 * r < ‖z‖} :=
     measurableSet_lt measurable_const (by fun_prop)
   set C : ℝ := 2 ^ (n + 1) * A * ‖y - c‖ with hC
   have hC0 : 0 ≤ C := by positivity
-  set F : EuclideanSpace ℝ (Fin n) → ℝ≥0∞ := fun z ↦
-    {z : EuclideanSpace ℝ (Fin n) | 2 * r < ‖z‖}.indicator
-      (fun z ↦ ‖K (z - (y - c)) - K z‖ₑ) z with hF
-  have heq : ∀ x : EuclideanSpace ℝ (Fin n),
-      {x : EuclideanSpace ℝ (Fin n) | 2 * r < ‖x - c‖}.indicator
-        (fun x ↦ ‖K (x - y) - K (x - c)‖ₑ) x = F (x - c) := by
-    intro x
-    simp only [hF, Set.indicator, Set.mem_ofPred_eq]
-    have : x - c - (y - c) = x - y := by abel
-    rw [this]
   have hint : IntegrableOn (fun z : EuclideanSpace ℝ (Fin n) ↦ C * ‖z‖ ^ ((0 : ℝ) - n - 1))
       {z : EuclideanSpace ℝ (Fin n) | 2 * r < ‖z‖} :=
     (HomogeneousKernelAnnulus.integrableOn_rpow_norm_gtNorm_E hn (by norm_num) h2r).const_mul C
+  have htrans := (measurePreserving_sub_right volume c).setLIntegral_comp_preimage_emb
+    (MeasurableEquiv.subRight c).measurableEmbedding (fun z ↦ ‖K (z - (y - c)) - K z‖ₑ)
+    {z | 2 * r < ‖z‖}
+  simp only [sub_sub_sub_cancel_right] at htrans
   calc ∫⁻ x in {x : EuclideanSpace ℝ (Fin n) | 2 * r < ‖x - c‖}, ‖K (x - y) - K (x - c)‖ₑ
-      = ∫⁻ x, F (x - c) := by
-        rw [← lintegral_indicator hmeas]
-        exact lintegral_congr heq
-    _ = ∫⁻ z, F z := lintegral_sub_right_eq_self F c
-    _ = ∫⁻ z in {z : EuclideanSpace ℝ (Fin n) | 2 * r < ‖z‖}, ‖K (z - (y - c)) - K z‖ₑ :=
-        lintegral_indicator hmeas' _
+      = ∫⁻ z in {z : EuclideanSpace ℝ (Fin n) | 2 * r < ‖z‖}, ‖K (z - (y - c)) - K z‖ₑ := htrans
     _ ≤ ∫⁻ z in {z : EuclideanSpace ℝ (Fin n) | 2 * r < ‖z‖},
           ENNReal.ofReal (C * ‖z‖ ^ ((0 : ℝ) - n - 1)) := by
-        refine setLIntegral_mono' hmeas' fun z hz ↦ ?_
+        refine setLIntegral_mono' hmeas fun z hz ↦ ?_
         have hz : 2 * r < ‖z‖ := hz
         exact enorm_sub_le_ofReal_mul_rpow hK hA0 hA (by linarith)
     _ = ENNReal.ofReal (∫ z in {z : EuclideanSpace ℝ (Fin n) | 2 * r < ‖z‖},

@@ -1,6 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.Formula
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Measure
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Graph.GraphCoordinates
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.Lipschitz
 
 /-!
 # Slicing of `BV` functions by lines
@@ -167,14 +168,8 @@ theorem lintegral_eNorm_fderiv_normed_convolution_le (φ : ContDiffBump (0 : E))
   · have hsub : cthickening φ.rOut (tsupport (-ψ : 𝓓((⊤ : Opens E), F))) ⊆ (⊤ : Opens E) :=
       fun _ _ ↦ mem_univ _
     let θ : 𝓓((⊤ : Opens E), F) := mollifyTest (μ := μ) φ (-ψ) hsub
-    have hθ (x : E) : ‖θ x‖ ≤ 1 := by
-      change ‖(φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] ⇑(-ψ)) x‖ ≤ 1
-      rw [convolution_def, ← φ.integral_normed (μ := μ)]
-      refine norm_integral_le_of_norm_le φ.integrable_normed (.of_forall fun t ↦ ?_)
-      rw [ContinuousLinearMap.lsmul_apply, norm_smul, Real.norm_of_nonneg (φ.nonneg_normed t)]
-      refine mul_le_of_le_one_right (φ.nonneg_normed t) ?_
-      rw [FunLike.coe_neg, Pi.neg_apply, norm_neg]
-      exact hψ _
+    have hθ (x : E) : ‖θ x‖ ≤ 1 :=
+      norm_normed_convolution_le_of_ae_le φ (.of_forall fun y ↦ by simpa using hψ y) x
     have hψc : ContDiff ℝ 1 (-ψ : 𝓓((⊤ : Opens E), F)) :=
       (-ψ : 𝓓((⊤ : Opens E), F)).contDiff.of_le (by simp)
     have hd (x : E) : fderiv ℝ θ x v = (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ]
@@ -205,6 +200,16 @@ theorem lintegral_eNorm_fderiv_normed_convolution_le (φ : ContDiffBump (0 : E))
 
 variable {ℓ : E →L[ℝ] ℝ} {ν : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))} [SFinite ν] {c : ℝ≥0}
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+  [FiniteDimensional ℝ F] [InnerProductSpace ℝ F] in
+/-- The derivative of the restriction of a function to a line. -/
+private theorem fderiv_comp_add_smul [NormedSpace ℝ E] [NormedSpace ℝ F] {f : E → F}
+    (hf : Differentiable ℝ f) (y v : E) (t : ℝ) :
+    fderiv ℝ (fun t : ℝ ↦ f (y + t • v)) t 1 = fderiv ℝ f (y + t • v) v := by
+  have h := (hf (y + t • v)).hasFDerivAt.comp_hasDerivAt t
+    (((hasDerivAt_id t).smul_const v).const_add y)
+  simpa [Function.comp_def] using h.deriv
+
 omit [μ.IsAddHaarMeasure] [FiniteDimensional ℝ F] in
 /-- One half of the slicing formula. -/
 private theorem lineVariation_le_lintegral_slices (hv : ℓ v = 1)
@@ -220,22 +225,35 @@ private theorem lineVariation_le_lintegral_slices (hv : ℓ v = 1)
     NNReal.smul_def, smul_eq_mul, ENNReal.ofReal_mul c.coe_nonneg, ENNReal.ofReal_coe_nnreal]
   gcongr
   refine (ofReal_integral_le_lintegral_ofReal _).trans (lintegral_mono fun y ↦ ?_)
-  -- the restriction of the test function to a line
-  have hd (t : ℝ) : HasFDerivAt (fun t : ℝ ↦ (y : E) + t • v)
-      ((ContinuousLinearMap.id ℝ ℝ).smulRight v) t :=
-    ((ContinuousLinearMap.id ℝ ℝ).smulRight v).hasFDerivAt.const_add _
-  have e (t : ℝ) : fderiv ℝ ψ ((y : E) + t • v) v =
-      fderiv ℝ (fun t : ℝ ↦ ψ ((y : E) + t • v)) t 1 := by
-    have h1 := ((ψ.contDiff.differentiable (by simp) _).hasFDerivAt.comp t (hd t)).fderiv
-    have h2 : fderiv ℝ (fun t : ℝ ↦ ψ ((y : E) + t • v)) t = _ := h1
-    rw [h2]
-    simp
-  simp only [e]
+  simp only [← fderiv_comp_add_smul (ψ.contDiff.differentiable (by simp))]
   refine ofReal_integral_inner_deriv_le_variation ?_ ?_ fun t ↦ hψ _
   · exact ψ.contDiff.comp (by fun_prop)
   · have hce : IsClosedEmbedding fun t : ℝ ↦ (y : E) + t • v :=
       (Homeomorph.addLeft (y : E)).isClosedEmbedding.comp (isClosedEmbedding_smul_left hv0)
     exact ψ.hasCompactSupport.comp_isClosedEmbedding hce
+
+omit [FiniteDimensional ℝ E] [SFinite ν] [μ.IsAddHaarMeasure] in
+/-- If `∫ wₖ dμ ≤ 2⁻ᵏ`, the integrals of `wₖ` over almost every line parallel to `v` tend to `0`. -/
+private theorem ae_tendsto_lintegral_slice (hv : ℓ v = 1)
+    (h : μ.map (kerProdEquivAlong ℓ hv) = c • ν.prod volume) (hc : c ≠ 0) {w : ℕ → E → ℝ≥0∞}
+    (hw : ∀ k, AEMeasurable (w k) μ) (hle : ∀ k, ∫⁻ x, w k x ∂μ ≤ 2⁻¹ ^ k) :
+    ∀ᵐ y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) ∂ν,
+      Tendsto (fun k ↦ ∫⁻ t : ℝ, w k ((y : E) + t • v)) atTop (𝓝 0) := by
+  have hc' : (c : ℝ≥0∞) ≠ 0 := by simpa using hc
+  have hm (k) : AEMeasurable (fun y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) ↦
+      ∫⁻ t : ℝ, w k ((y : E) + t • v)) ν :=
+    ((aemeasurable_smul_measure_iff hc').1 ((hw k).comp_quasiMeasurePreserving
+      (measurePreserving_kerProdEquivAlong_symm hv h).quasiMeasurePreserving)).lintegral_prod_right'
+  have h1 : ∫⁻ y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ), ∑' k, (∫⁻ t : ℝ, w k ((y : E) + t • v)) ∂ν ≠
+      ∞ := by
+    rw [lintegral_tsum hm]
+    refine ne_top_of_le_ne_top (b := ∑' k : ℕ, (c : ℝ≥0∞)⁻¹ * 2⁻¹ ^ k) ?_ (tsum_le_tsum fun k ↦ ?_)
+    · rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv]
+      exact ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hc') ENNReal.ofNat_ne_top
+    · rw [← ENNReal.mul_le_iff_le_inv hc' ENNReal.coe_ne_top]
+      exact (lintegral_eq_lintegral_lintegral_of_map_eq hv h (hw k)).symm.trans_le (hle k)
+  filter_upwards [ae_lt_top' (AEMeasurable.tsum hm) h1] with y hy
+  exact ENNReal.tendsto_atTop_zero_of_tsum_ne_top hy.ne
 
 /-- The other half of the slicing formula: the variations of the slices have a measurable upper
 bound whose integral is at most the directional variation. -/
@@ -253,56 +271,25 @@ private theorem exists_measurable_slices_le (hv : ℓ v = 1)
     φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u
   have hgs (φ) : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (g φ) :=
     φ.hasCompactSupport_normed.contDiff_convolution_left _ φ.contDiff_normed hu.locallyIntegrable
-  have hlim := tendsto_eLpNorm_normed_convolution_sub (μ := μ) (tendsto_bumpOfRadius_rOut E) le_rfl
-    ENNReal.one_ne_top (memLp_one_iff_integrable.2 hu)
-  have hsub : ∀ k : ℕ, ∃ φ : ContDiffBump (0 : E), eLpNorm (g φ - u) 1 μ < 2⁻¹ ^ k := fun k ↦ by
-    have h2 : (0 : ℝ≥0∞) < 2⁻¹ ^ k := ENNReal.pow_pos (ENNReal.inv_pos.2 ENNReal.ofNat_ne_top) k
-    obtain ⟨ε, hε⟩ := (hlim.eventually_lt_const h2).exists
+  have hsub (k : ℕ) : ∃ φ : ContDiffBump (0 : E), eLpNorm (g φ - u) 1 μ < 2⁻¹ ^ k := by
+    obtain ⟨ε, hε⟩ := ((tendsto_eLpNorm_normed_convolution_sub (μ := μ)
+      (tendsto_bumpOfRadius_rOut E) le_rfl ENNReal.one_ne_top
+        (memLp_one_iff_integrable.2 hu)).eventually_lt_const
+          (ENNReal.pow_pos (by simp : (0 : ℝ≥0∞) < 2⁻¹) k)).exists
     exact ⟨_, hε⟩
   choose φ hφ using hsub
   have hgm (k) : AEStronglyMeasurable (g (φ k) - u) μ :=
     (hgs _).continuous.aestronglyMeasurable.sub hu.aestronglyMeasurable
   let T := (kerProdEquivAlong ℓ hv).symm
   have hT := measurePreserving_kerProdEquivAlong_symm hv h
-  have hae {p : E → Prop} (hp : ∀ᵐ x ∂μ, p x) :
-      ∀ᵐ q ∂ν.prod (volume : Measure ℝ), p (T q) := by
-    have h1 := hT.quasiMeasurePreserving.ae hp
-    change ∀ᵐ q ∂((c : ℝ≥0∞) • ν.prod (volume : Measure ℝ)), p (T q) at h1
-    rwa [Measure.ae_ennreal_smul_measure_iff hc'] at h1
-  have hslice {w : E → ℝ≥0∞} (hw : AEMeasurable w μ) :
-      AEMeasurable (fun q ↦ w (T q)) (ν.prod (volume : Measure ℝ)) := by
-    obtain ⟨w', hw', hww'⟩ := hw
-    exact ⟨fun q ↦ w' (T q), hw'.comp hT.measurable, hae hww'⟩
-  -- convergence on almost all lines
   let d : ℕ → LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ≥0∞ := fun k y ↦
     ∫⁻ t : ℝ, ‖(g (φ k) - u) ((y : E) + t • v)‖ₑ
-  have hdm (k) : AEMeasurable (d k) ν := (hslice (hgm k).eNorm).lintegral_prod_right'
-  have hdt : ∀ᵐ y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) ∂ν, Tendsto (fun k ↦ d k y) atTop (𝓝 0) := by
-    have h1 : ∫⁻ y, ∑' k, d k y ∂ν ≠ ∞ := by
-      rw [lintegral_tsum hdm]
-      have h2 (k) : ∫⁻ y, d k y ∂ν ≤ (c : ℝ≥0∞)⁻¹ * 2⁻¹ ^ k := by
-        have h3 := lintegral_eq_lintegral_lintegral_of_map_eq hv h (hgm k).eNorm
-        rw [← eLpNorm_one_eq_lintegral_eNorm (hgm k)] at h3
-        rw [← ENNReal.mul_le_iff_le_inv hc' ENNReal.coe_ne_top]
-        exact h3.symm.trans_le (hφ k).le
-      refine ne_top_of_le_ne_top (b := ∑' k : ℕ, (c : ℝ≥0∞)⁻¹ * 2⁻¹ ^ k) ?_ (tsum_le_tsum h2)
-      rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv]
-      exact ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hc') ENNReal.ofNat_ne_top
-    filter_upwards [ae_lt_top' (AEMeasurable.tsum hdm) h1] with y hy
-    exact ENNReal.tendsto_atTop_zero_of_tsum_ne_top hy.ne
+  have hdt := ae_tendsto_lintegral_slice hv h hc (fun k ↦ (hgm k).eNorm) fun k ↦
+    (eLpNorm_one_eq_lintegral_eNorm (hgm k)).symm.trans_le (hφ k).le
   have hui : ∀ᵐ y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) ∂ν,
-      Integrable fun t : ℝ ↦ u ((y : E) + t • v) := by
-    have h1 : Integrable (fun q ↦ u (T q)) (ν.prod (volume : Measure ℝ)) := by
-      refine ⟨?_, ?_⟩
-      · obtain ⟨u', hu', huu'⟩ := hu.aestronglyMeasurable
-        exact ⟨fun q ↦ u' (T q), hu'.comp_measurable hT.measurable, hae huu'⟩
-      · have h2 := lintegral_eq_lintegral_lintegral_of_map_eq hv h hu.aestronglyMeasurable.eNorm
-        rw [hasFiniteIntegral_iff_eNorm, lintegral_prod _ (hslice hu.aestronglyMeasurable.eNorm)]
-        have h3 : (c : ℝ≥0∞) * ∫⁻ y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ),
-            (∫⁻ t : ℝ, ‖u ((y : E) + t • v)‖ₑ) ∂ν < ∞ :=
-          h2.symm.trans_lt hu.2
-        exact ENNReal.lt_top_of_mul_ne_top_right h3.ne hc'
-    exact h1.prod_right_ae
+      Integrable fun t : ℝ ↦ u ((y : E) + t • v) :=
+    ((integrable_smul_measure hc' ENNReal.coe_ne_top).1
+      (hT.integrable_comp_of_integrable hu)).prod_right_ae
   -- the variation of a smooth function on a line
   have hsm (k) (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) :
       variation volume ⊤ (fun t : ℝ ↦ g (φ k) ((y : E) + t • v)) =
@@ -312,13 +299,8 @@ private theorem exists_measurable_slices_le (hv : ℓ v = 1)
     rw [variation_eq_of_contDiffOn (h1.of_le (by simp)).contDiffOn, Opens.coe_top,
       Measure.restrict_univ]
     refine lintegral_congr fun t ↦ ?_
-    have hd : HasFDerivAt (fun t : ℝ ↦ (y : E) + t • v)
-        ((ContinuousLinearMap.id ℝ ℝ).smulRight v) t :=
-      ((ContinuousLinearMap.id ℝ ℝ).smulRight v).hasFDerivAt.const_add _
-    have h2 : fderiv ℝ (fun t : ℝ ↦ g (φ k) ((y : E) + t • v)) t = _ :=
-      (((hgs (φ k)).differentiable (by simp) _).hasFDerivAt.comp t hd).fderiv
-    rw [← ofReal_norm, HSHom.norm_ofCLM_of_real, ofReal_norm, h2]
-    simp
+    rw [← ofReal_norm, HSHom.norm_ofCLM_of_real, ofReal_norm,
+      fderiv_comp_add_smul ((hgs (φ k)).differentiable (by simp))]
   have hlsc : ∀ᵐ y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) ∂ν,
       variation volume ⊤ (fun t : ℝ ↦ u ((y : E) + t • v)) ≤
       liminf (fun k ↦ ∫⁻ t : ℝ, ‖fderiv ℝ (g (φ k)) ((y : E) + t • v) v‖ₑ) atTop := by

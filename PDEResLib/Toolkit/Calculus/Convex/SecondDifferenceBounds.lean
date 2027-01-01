@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import PDEResLib.Toolkit.MeasureTheory.Integrals.Fatou
 import PDEResLib.Toolkit.Calculus.Convex.Alexandrov
 import PDEResLib.Toolkit.Calculus.Convex.SupConvolution
 import PDEResLib.Toolkit.Calculus.Integration.ParametricSetIntegral
@@ -160,9 +161,7 @@ theorem norm_sub_le_of_secondDifference {w : E → ℝ} {p : E → E →L[ℝ] �
     have h1 := abs_sub_sub_le_of_second_difference (α := 1) (ρ := R / 2) (K := K) one_pos hK
       (hp a (ball_subset_ball (by linarith) ha)) (fun k hk ↦ ?_) hh
     · rw [Real.rpow_one, Real.rpow_neg_one] at h1
-      refine h1.trans_eq ?_
-      norm_num
-      ring
+      linarith
     · have h2 : ‖(2 : ℝ) • k‖ < R / 2 := by
         rw [norm_smul, Real.norm_ofNat]
         linarith
@@ -210,6 +209,102 @@ theorem norm_sub_le_of_secondDifference {w : E → ℝ} {p : E → E →L[ℝ] �
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
+/-- The second difference of an average of translates is the average of the second differences. -/
+private theorem integrable_and_integral_secondDifference_add {ν : Measure E} {w : E → ℝ} {z h : E}
+    (h₁ : Integrable (fun y ↦ w (z + h + y)) ν) (h₂ : Integrable (fun y ↦ w (z - h + y)) ν)
+    (h₃ : Integrable (fun y ↦ w (z + y)) ν) :
+    Integrable (fun y ↦ secondDifference w h (z + y)) ν ∧
+      ∫ y, secondDifference w h (z + y) ∂ν = secondDifference (fun z ↦ ∫ y, w (z + y) ∂ν) h z := by
+  have he : (fun y ↦ secondDifference w h (z + y)) =
+      fun y ↦ w (z + h + y) + w (z - h + y) - 2 * w (z + y) := by
+    funext y
+    rw [secondDifference, add_right_comm, show z + y - h = z - h + y by abel]
+  rw [he]
+  exact ⟨(h₁.add h₂).sub (h₃.const_mul 2), by
+    rw [integral_sub (h₁.fun_add h₂) (h₃.const_mul 2), integral_add h₁ h₂, integral_const_mul,
+      secondDifference]⟩
+
+/-- If the second difference of a continuous function `w` for the increment `e` is less than `κ` at
+some point, then there is a small ball over which all second differences of `w` in the direction
+`e` have averages at most `κ t²`. -/
+private theorem exists_average_secondDifference_le (μ : Measure E) [μ.IsAddHaarMeasure]
+    {w : E → ℝ} {U : Set E} (hU : IsOpen U) (hconv : Convex ℝ U) (hw : ContinuousOn w U)
+    {κ : ℝ} {x e : E} (h1 : x + e ∈ U) (h2 : x - e ∈ U) (hκ : secondDifference w e x < κ) :
+    ∃ z, ∃ r > 0, (∀ y ∈ ball 0 r, z + y ∈ U) ∧ ∀ᶠ t in 𝓝[≠] (0 : ℝ),
+      (∀ y ∈ ball 0 r, z + y + t • e ∈ U ∧ z + y - t • e ∈ U) ∧
+      IntegrableOn (fun y ↦ secondDifference w (t • e) (z + y)) (ball 0 r) μ ∧
+      ∫ y in ball 0 r, secondDifference w (t • e) (z + y) ∂μ ≤ κ * μ.real (ball 0 r) * t ^ 2 := by
+  obtain ⟨κ', hκ', hκ''⟩ := exists_between hκ
+  have hseg : (fun s : ℝ ↦ x + s • e) '' Icc (-1) 1 ⊆ U := by
+    rintro _ ⟨s, ⟨hs1, hs2⟩, rfl⟩
+    convert hconv h1 h2 (by linarith : 0 ≤ (1 + s) / 2) (by linarith : 0 ≤ (1 - s) / 2) (by ring)
+      using 1
+    module
+  -- translations by small vectors keep the segment inside `U`
+  obtain ⟨ρ, hρ, hρU⟩ := (isCompact_Icc.image (by fun_prop)).exists_cthickening_subset_open hU hseg
+  have hx : x ∈ U := hseg ⟨0, by simp, by simp⟩
+  -- by continuity the second difference at the translated points is still less than `κ'`
+  have hcont : ContinuousAt (fun y ↦ secondDifference w e (x + y)) 0 := by
+    have hc {z : E} (hz : z ∈ U) (f : E → E) (hf : Continuous f) (hf0 : f 0 = z) :
+        ContinuousAt (fun y ↦ w (f y)) 0 :=
+      ContinuousAt.comp (g := w) (by rw [hf0]; exact hw.continuousAt (hU.mem_nhds hz))
+        hf.continuousAt
+    exact ((hc h1 (fun y ↦ x + y + e) (by fun_prop) (by simp)).add
+      (hc h2 (fun y ↦ x + y - e) (by fun_prop) (by simp))).sub
+        ((hc hx (fun y ↦ x + y) (by fun_prop) (by simp)).const_mul 2)
+  obtain ⟨r', hr', hr'κ⟩ := Metric.eventually_nhds_iff_ball.1
+    (hcont.eventually_lt_const (by simpa using hκ'))
+  set r := min r' ρ
+  have hr : 0 < r := lt_min hr' hρ
+  have hBU : ∀ s ∈ Icc (-1 : ℝ) 1, ∀ y ∈ closedBall 0 r, x + s • e + y ∈ U := fun s hs y hy ↦
+    hρU (closedBall_subset_cthickening (mem_image_of_mem _ hs) ρ (by
+      rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left]
+      exact (mem_closedBall_zero_iff.1 hy).trans (min_le_right _ _)))
+  -- averages over the ball of radius `r`
+  have hwc : ContinuousOn (fun p : E × ℝ ↦ w (x + p.2 • e + p.1)) (closedBall 0 r ×ˢ Icc (-1) 1) :=
+    hw.comp (by fun_prop) fun p hp ↦ hBU _ hp.2 _ hp.1
+  have hint : ∀ s ∈ Icc (-1 : ℝ) 1, IntegrableOn (fun y ↦ w (x + s • e + y)) (ball 0 r) μ :=
+    fun s hs ↦ ((hwc.comp (by fun_prop : Continuous fun y : E ↦ (y, s)).continuousOn
+      fun y hy ↦ ⟨hy, hs⟩).integrableOn_compact (isCompact_closedBall _ _)).mono_set
+        ball_subset_closedBall
+  have hdiff (s t : ℝ) (hs : s ∈ Icc (-1 : ℝ) 1) (hst : s + t ∈ Icc (-1 : ℝ) 1)
+      (hst' : s - t ∈ Icc (-1 : ℝ) 1) := by
+    have e1 : x + s • e + t • e = x + (s + t) • e := by module
+    have e2 : x + s • e - t • e = x + (s - t) • e := by module
+    have h := integrable_and_integral_secondDifference_add (z := x + s • e) (h := t • e)
+      (by rw [e1]; exact hint _ hst) (by rw [e2]; exact hint _ hst') (hint s hs)
+    rwa [secondDifference, e1, e2] at h
+  have hg := ParametricIntegral.continuousOn_setIntegral_of_continuousOn (μ := μ)
+    (f := fun y s ↦ w (x + s • e + y))
+    (isCompact_closedBall _ _) ball_subset_closedBall measurableSet_ball measure_ball_lt_top.ne
+    isCompact_Icc hwc
+  have hV : 0 < μ.real (ball (0 : E) r) :=
+    ENNReal.toReal_pos (measure_ball_pos μ _ hr).ne' measure_ball_lt_top.ne
+  obtain ⟨s, hs, hsmall⟩ := exists_forall_second_difference_le hg (κ := κ * μ.real (ball 0 r)) (by
+    obtain ⟨h3, h4⟩ := hdiff 0 1 (by norm_num) (by norm_num) (by norm_num)
+    rw [zero_add, zero_sub] at h4
+    refine h4.symm.trans_lt ((setIntegral_mono_on h3 (integrableOn_const measure_ball_lt_top.ne)
+      measurableSet_ball (g := fun _ ↦ κ') fun y hy ↦ ?_).trans_lt ?_)
+    · simpa using (hr'κ y (ball_subset_ball (min_le_left _ _) hy)).le
+    · rw [setIntegral_const, smul_eq_mul, mul_comm]
+      gcongr)
+  have hs' : s ∈ Icc (-1 : ℝ) 1 := Ioo_subset_Icc_self hs
+  refine ⟨x + s • e, r, hr, fun y hy ↦ hBU s hs' y (ball_subset_closedBall hy), ?_⟩
+  have h3 : ∀ᶠ t in 𝓝 (0 : ℝ), s + t ∈ Icc (-1 : ℝ) 1 :=
+    (by fun_prop : Continuous fun t : ℝ ↦ s + t).continuousAt.eventually_mem
+      (by simpa using Icc_mem_nhds hs.1 hs.2)
+  have h4 : ∀ᶠ t in 𝓝 (0 : ℝ), s - t ∈ Icc (-1 : ℝ) 1 :=
+    (by fun_prop : Continuous fun t : ℝ ↦ s - t).continuousAt.eventually_mem
+      (by simpa using Icc_mem_nhds hs.1 hs.2)
+  filter_upwards [nhdsWithin_le_nhds h3, nhdsWithin_le_nhds h4] with t ht ht'
+  refine ⟨fun y hy ↦ ⟨?_, ?_⟩, (hdiff s t hs' ht ht').1, (hdiff s t hs' ht ht').2.trans_le
+    (hsmall t ht ht')⟩
+  · convert hBU _ ht y (ball_subset_closedBall hy) using 1
+    module
+  · convert hBU _ ht' y (ball_subset_closedBall hy) using 1
+    module
+
 /-- **Second differences from almost everywhere second derivatives.** Let `w` be continuous on a
 convex open set, with second differences bounded below by `−M|h|²`. If in the direction `e` the
 quotients of second differences converge at almost every point to a number at least `c`, then the
@@ -220,141 +315,41 @@ theorem le_secondDifference_of_ae_tendsto (μ : Measure E) [μ.IsAddHaarMeasure]
     (hae : ∀ᵐ x ∂μ, x ∈ U → ∃ q, c ≤ q ∧
       Tendsto (fun t : ℝ ↦ secondDifference w (t • e) x / t ^ 2) (𝓝[≠] 0) (𝓝 q))
     {x : E} (h1 : x + e ∈ U) (h2 : x - e ∈ U) : c ≤ secondDifference w e x := by
-  by_contra hlt
-  rw [not_le] at hlt
-  obtain ⟨κ', hκ1, hκ'⟩ := exists_between hlt
-  obtain ⟨κ, hκ, hκ2⟩ := exists_between hκ'
-  have hx : x ∈ U := by
-    have h3 := hconv h1 h2 (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2)
-      (by norm_num)
-    have h4 : (1 / 2 : ℝ) • (x + e) + (1 / 2 : ℝ) • (x - e) = x := by module
-    rwa [h4] at h3
-  have hseg : ∀ s ∈ Icc (-1 : ℝ) 1, x + s • e ∈ U := by
-    rintro s ⟨hs1, hs2⟩
-    have h3 := hconv h1 h2 (by linarith : 0 ≤ (1 + s) / 2) (by linarith : 0 ≤ (1 - s) / 2) (by ring)
-    convert h3 using 1
-    module
-  -- translations by small vectors keep the segment inside `U`
-  obtain ⟨ρ, hρ, hρU⟩ : ∃ ρ > 0, ∀ s ∈ Icc (-1 : ℝ) 1, closedBall (x + s • e) ρ ⊆ U := by
-    have hK : IsCompact ((fun s : ℝ ↦ x + s • e) '' Icc (-1) 1) :=
-      isCompact_Icc.image (by fun_prop)
-    obtain ⟨ρ, hρ, h3⟩ := hK.exists_cthickening_subset_open hU (by
-      rintro _ ⟨s, hs, rfl⟩
-      exact hseg s hs)
-    exact ⟨ρ, hρ, fun s hs ↦ (closedBall_subset_cthickening (mem_image_of_mem _ hs) ρ).trans h3⟩
-  -- by continuity the second difference at the translated points is still less than `κ`
-  have hcont : ContinuousAt (fun y ↦ secondDifference w e (x + y)) 0 := by
-    have hc {z : E} (hz : z ∈ U) (f : E → E) (hf : Continuous f) (hf0 : f 0 = z) :
-        ContinuousAt (fun y ↦ w (f y)) 0 :=
-      ContinuousAt.comp (g := w) (by rw [hf0]; exact hw.continuousAt (hU.mem_nhds hz))
-        hf.continuousAt
-    exact ((hc h1 (fun y ↦ x + y + e) (by fun_prop) (by simp)).add
-      (hc h2 (fun y ↦ x + y - e) (by fun_prop) (by simp))).sub
-        ((hc hx (fun y ↦ x + y) (by fun_prop) (by simp)).const_mul 2)
-  obtain ⟨r', hr'0, hr'⟩ := Metric.eventually_nhds_iff_ball.1
-    (hcont.eventually_lt_const (by simpa using hκ1))
-  set r := min r' ρ with hr
-  have hr0 : 0 < r := lt_min hr'0 hρ
-  set B := ball (0 : E) r with hB
-  have hBU : ∀ s ∈ Icc (-1 : ℝ) 1, ∀ y ∈ closedBall 0 r, x + s • e + y ∈ U := fun s hs y hy ↦
-    hρU s hs (by
-      rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left]
-      exact (mem_closedBall_zero_iff.1 hy).trans (min_le_right _ _))
-  -- averages over small balls
-  have hwc : ContinuousOn (fun p : E × ℝ ↦ w (x + p.2 • e + p.1)) (closedBall 0 r ×ˢ Icc (-1) 1) :=
-    hw.comp (by fun_prop) fun p hp ↦ hBU _ hp.2 _ hp.1
-  have hBfin : μ B ≠ ⊤ := measure_ball_lt_top.ne
-  have : IsFiniteMeasure (μ.restrict B) := ⟨by simpa using measure_ball_lt_top⟩
-  have hint : ∀ s ∈ Icc (-1 : ℝ) 1, IntegrableOn (fun y ↦ w (x + s • e + y)) B μ := fun s hs ↦
-    ((hwc.comp (by fun_prop : Continuous fun y : E ↦ (y, s)).continuousOn
-      fun y hy ↦ ⟨hy, hs⟩).integrableOn_compact (isCompact_closedBall _ _)).mono_set
-        ball_subset_closedBall
-  set g : ℝ → ℝ := fun s ↦ ∫ y in B, w (x + s • e + y) ∂μ with hg
-  have hgc : ContinuousOn g (Icc (-1) 1) :=
-    ParametricIntegral.continuousOn_setIntegral_of_continuousOn (isCompact_closedBall _ _)
-      ball_subset_closedBall measurableSet_ball hBfin isCompact_Icc hwc
-  set V := μ.real B with hV
-  have hV0 : 0 < V := ENNReal.toReal_pos (measure_ball_pos μ _ hr0).ne' hBfin
-  have hdiff : ∀ s t, s ∈ Icc (-1 : ℝ) 1 → s + t ∈ Icc (-1 : ℝ) 1 → s - t ∈ Icc (-1 : ℝ) 1 →
-      IntegrableOn (fun y ↦ secondDifference w (t • e) (x + s • e + y)) B μ ∧
-      ∫ y in B, secondDifference w (t • e) (x + s • e + y) ∂μ =
-        g (s + t) + g (s - t) - 2 * g s := by
-    intro s t hs hst hst'
-    have h3 : (fun y ↦ secondDifference w (t • e) (x + s • e + y)) = fun y ↦
-        w (x + (s + t) • e + y) + w (x + (s - t) • e + y) - 2 * w (x + s • e + y) := by
-      funext y
-      rw [secondDifference, show x + s • e + y + t • e = x + (s + t) • e + y by module,
-        show x + s • e + y - t • e = x + (s - t) • e + y by module]
-    have h4 : IntegrableOn (fun y ↦ w (x + (s + t) • e + y) + w (x + (s - t) • e + y)) B μ :=
-      (hint _ hst).add (hint _ hst')
-    rw [h3]
-    refine ⟨h4.sub ((hint _ hs).const_mul 2), ?_⟩
-    rw [integral_sub h4 ((hint _ hs).const_mul 2),
-      integral_add (hint _ hst) (hint _ hst'), integral_const_mul]
-  have hg1 : g 1 + g (-1) - 2 * g 0 < κ * V := by
-    obtain ⟨h3, h4⟩ := hdiff 0 1 (by norm_num) (by norm_num) (by norm_num)
-    rw [zero_add, zero_sub] at h4
-    calc _ ≤ ∫ _ in B, κ' ∂μ := h4 ▸ setIntegral_mono_on h3 (integrable_const _)
-          measurableSet_ball fun y hy ↦ by
-            simpa using (hr' y (ball_subset_ball (min_le_left _ _) hy)).le
-      _ < κ * V := by rw [setIntegral_const, smul_eq_mul, mul_comm]; gcongr
-  obtain ⟨s, hs, hsmall⟩ := exists_forall_second_difference_le hgc hg1
-  have hs' : s ∈ Icc (-1 : ℝ) 1 := Ioo_subset_Icc_self hs
-  -- pass to the limit in the negative parts, which are bounded
-  set G : ℝ → E → ℝ := fun t y ↦
-    min (secondDifference w (t • e) (x + s • e + y) / t ^ 2 - c) 0 with hG
-  have hnear : ∀ᶠ t in 𝓝[≠] (0 : ℝ), t ≠ 0 ∧ s + t ∈ Icc (-1 : ℝ) 1 ∧ s - t ∈ Icc (-1 : ℝ) 1 := by
-    have h3 : ∀ᶠ t in 𝓝 (0 : ℝ), s + t ∈ Icc (-1 : ℝ) 1 :=
-      (by fun_prop : Continuous fun t : ℝ ↦ s + t).continuousAt.eventually_mem
-        (by simpa using Icc_mem_nhds hs.1 hs.2)
-    have h4 : ∀ᶠ t in 𝓝 (0 : ℝ), s - t ∈ Icc (-1 : ℝ) 1 :=
-      (by fun_prop : Continuous fun t : ℝ ↦ s - t).continuousAt.eventually_mem
-        (by simpa using Icc_mem_nhds hs.1 hs.2)
-    exact eventually_mem_nhdsWithin.and ((h3.and h4).filter_mono nhdsWithin_le_nhds)
-  have hlim : Tendsto (fun t ↦ ∫ y in B, G t y ∂μ) (𝓝[≠] 0) (𝓝 (∫ _ in B, (0 : ℝ) ∂μ)) := by
-    refine tendsto_integral_filter_of_dominated_convergence (fun _ ↦ |M * ‖e‖ ^ 2 + c|)
-      (hnear.mono fun t ht ↦ ?_) (hnear.mono fun t ht ↦ ?_) (integrable_const _) ?_
-    · have h3 := (hdiff s t hs' ht.2.1 ht.2.2).1.div_const (t ^ 2)
-      exact (h3.sub (integrable_const c)).aestronglyMeasurable.inf aestronglyMeasurable_const
-    · refine ae_restrict_of_forall_mem measurableSet_ball fun y hy ↦ ?_
-      have h3 := hM (x + s • e + y) (t • e)
-        (by convert hBU _ ht.2.1 y (ball_subset_closedBall hy) using 1; module)
-        (by convert hBU _ ht.2.2 y (ball_subset_closedBall hy) using 1; module)
-      have ht2 : 0 < t ^ 2 := by have := ht.1; positivity
-      have h4 : -(M * ‖e‖ ^ 2) ≤ secondDifference w (t • e) (x + s • e + y) / t ^ 2 := by
-        rw [le_div_iff₀ ht2]
-        rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs] at h3
+  by_contra! hlt
+  obtain ⟨κ, hκ, hκc⟩ := exists_between hlt
+  obtain ⟨z, r, hr, hzU, hz⟩ := exists_average_secondDifference_le μ hU hconv hw h1 h2 hκ
+  -- a limit function along a sequence of increments; Fatou's lemma for the bounded below quotients
+  have h3 : ∀ᵐ y ∂μ.restrict (ball 0 r), ∃ q, c ≤ q ∧ Tendsto
+      (fun t : ℝ ↦ secondDifference w (t • e) (z + y) / t ^ 2) (𝓝[≠] 0) (𝓝 q) := by
+    filter_upwards [ae_restrict_of_ae ((measurePreserving_add_left μ z).quasiMeasurePreserving.ae
+      hae), ae_restrict_mem measurableSet_ball] with y hy hyB using hy (hzU y hyB)
+  obtain ⟨q, hq⟩ := Filter.skolem.1 h3
+  obtain ⟨t, ht, htz⟩ := exists_seq_forall_of_frequently
+    (hz.and eventually_mem_nhdsWithin).frequently
+  have ht2 (n) : 0 < t n ^ 2 := by have : t n ≠ 0 := (htz n).2; positivity
+  have : IsFiniteMeasure (μ.restrict (ball (0 : E) r)) := ⟨by simpa using measure_ball_lt_top⟩
+  obtain ⟨hqi, hqle⟩ := integrable_and_integral_le_of_tendsto
+    (ν := μ.restrict (ball (0 : E) r)) (g := fun y ↦ q y + M * ‖e‖ ^ 2)
+    (f := fun n y ↦ secondDifference w (t n • e) (z + y) / t n ^ 2 + M * ‖e‖ ^ 2)
+    (fun n ↦ ((htz n).1.2.1.div_const _).add (integrable_const _))
+    (fun n ↦ ae_restrict_of_forall_mem measurableSet_ball fun y hy ↦ by
+      have h4 := hM (z + y) (t n • e) ((htz n).1.1 y hy).1 ((htz n).1.1 y hy).2
+      rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs] at h4
+      have h5 : -(M * ‖e‖ ^ 2) ≤ secondDifference w (t n • e) (z + y) / t n ^ 2 := by
+        rw [le_div_iff₀ (ht2 n)]
         linarith
-      rw [Real.norm_eq_abs, abs_of_nonpos (min_le_right _ _), hG, neg_le]
-      refine le_min ?_ (neg_nonpos.2 (abs_nonneg _))
-      linarith [le_abs_self (M * ‖e‖ ^ 2 + c)]
-    · have h3 : ∀ᵐ y ∂μ, x + s • e + y ∈ U → ∃ q, c ≤ q ∧ Tendsto
-          (fun t : ℝ ↦ secondDifference w (t • e) (x + s • e + y) / t ^ 2) (𝓝[≠] 0) (𝓝 q) :=
-        (measurePreserving_add_left μ (x + s • e)).quasiMeasurePreserving.ae hae
-      filter_upwards [ae_restrict_of_ae h3, ae_restrict_mem measurableSet_ball] with y hy hyB
-      obtain ⟨q, hq, hlim⟩ := hy (hBU s hs' y (ball_subset_closedBall hyB))
-      have h4 := (hlim.sub_const c).min (tendsto_const_nhds (x := (0 : ℝ)))
-      rwa [min_eq_right (sub_nonneg.2 hq)] at h4
-  have hbound : ∀ᶠ t in 𝓝[≠] (0 : ℝ), ∫ y in B, G t y ∂μ ≤ (κ - c) * V := by
-    refine hnear.mono fun t ht ↦ ?_
-    have ht2 : 0 < t ^ 2 := by have := ht.1; positivity
-    obtain ⟨h3, h4⟩ := hdiff s t hs' ht.2.1 ht.2.2
-    have h5 : IntegrableOn
-        (fun y ↦ secondDifference w (t • e) (x + s • e + y) / t ^ 2 - c) B μ :=
-      (h3.div_const _).sub (integrable_const c)
-    calc ∫ y in B, G t y ∂μ
-        ≤ ∫ y in B, (secondDifference w (t • e) (x + s • e + y) / t ^ 2 - c) ∂μ :=
-          integral_mono (h5.inf (integrable_const 0)) h5 fun y ↦ min_le_left _ _
-      _ = (g (s + t) + g (s - t) - 2 * g s) / t ^ 2 - c * V := by
-          rw [integral_sub (h3.div_const _) (integrable_const c), integral_div, h4,
-            setIntegral_const, smul_eq_mul, mul_comm V]
-      _ ≤ κ * V - c * V := by
-          gcongr
-          rw [div_le_iff₀ ht2]
-          exact hsmall t ht.2.1 ht.2.2
-      _ = _ := by ring
-  have h3 := le_of_tendsto hlim hbound
-  rw [integral_zero] at h3
+      simpa using neg_le_iff_add_nonneg.1 h5)
+    (hq.mono fun y hy ↦ (hy.2.comp ht).add_const _) (tendsto_const_nhds
+      (x := κ * μ.real (ball (0 : E) r) + M * ‖e‖ ^ 2 * μ.real (ball (0 : E) r))) fun n ↦ by
+        rw [integral_add ((htz n).1.2.1.div_const _) (integrable_const _), integral_div,
+          setIntegral_const, smul_eq_mul, mul_comm (μ.real _)]
+        gcongr
+        exact (div_le_iff₀ (ht2 n)).2 (htz n).1.2.2
+  have h4 := (integral_mono_ae (integrable_const (c + M * ‖e‖ ^ 2)) hqi
+    (hq.mono fun y hy ↦ add_le_add_left hy.1 _)).trans hqle
+  rw [setIntegral_const, smul_eq_mul] at h4
+  have hV : 0 < μ.real (ball (0 : E) r) :=
+    ENNReal.toReal_pos (measure_ball_pos μ _ hr).ne' measure_ball_lt_top.ne
   nlinarith
 
 section InnerProduct
@@ -408,7 +403,6 @@ theorem secondDifference_supConvolution_le {K : Set H} (hK : IsCompact K) (hconv
       ε⁻¹ / 2 * (2 * (‖x - y‖ ^ 2 + ‖a - k‖ ^ 2)) := by rw [h5]
   rw [h9] at h1 h2 h3
   rw [secondDifference] at h4 ⊢
-  rw [h1, h2]
   linarith
 
 end InnerProduct

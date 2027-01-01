@@ -37,25 +37,27 @@ spaces*, Thm 6.5). By `Lᵖ`-interpolation, `‖u‖_{L^q} ≤ ‖u‖_{Lᵖ} + 
 
 ## Proof
 
-Write `P = p`, `σ = sP/n`, `Q = p*_s`, `I(w) = [w]^P_{W^{s,p}(E)}`. Pass to the real function
-`‖u‖`, which has the same `L^Q` norm and a smaller seminorm. For a base level `τ > 0` let
-`aₖ = μ{|u| > τ2ᵏ}` (finite since `u ∈ Lᵖ`) and let `vₖ` be the slice of `|u|` between the
-levels `τ2ᵏ` and `τ2^{k+1}`.
+Write `P = p`, `σ = sP/n`, `Q = p*_s`, so that `P + Qσ = Q`, and `N = ‖v‖_{L^Q}`.
 
-* **Level-set lemma** (DPV Lemma 6.1): `(τ2ᵏ)^P a_{k+1} / aₖ^σ ≤ (2/|B₁|)^{1+σ} I(vₖ)`,
-  comparing `{|u| > τ2^{k+1}}` with the complement of `{|u| > τ2ᵏ}` inside balls of measure `2aₖ`.
-* **Superadditivity**: the increments of the slices add up to at most those of `u`, so
-  `∑ₖ I(vₖ) ≤ I(u)` (no density argument).
-* **Dyadic lemma** (DPV Lemmas 6.2–6.3): with `Bₖ = (τ2ᵏ)^P aₖ^{1−σ}`,
-  `B_{k+1} ≤ K I(vₖ) + Bₖ/2`, hence `∑ Bₖ ≤ 2B₀ + 2K I(u)`.
-* **Layer cake** and `ℓ¹ ⊂ ℓ^{Q/P}`: `∫ |u|^Q ≤ τ^{Q−P} ∫ |u|^P + 2^Q (∑ Bₖ)^{Q/P}`; letting
-  `τ → 0` kills `B₀ ≤ τ^{Pσ} ‖u‖_P^{P(1−σ)}`.
+* **Pointwise estimate**: for `v ∈ L^Q` and `v x ≠ 0` let `B` be the ball about `x` with
+  `μ(B)^{1/Q} = 2N / ‖v x‖`. By Hölder's inequality `‖⨍_B v‖ ≤ ‖v x‖/2`, hence
+  `‖v x‖ ≤ 2 ‖v x - ⨍_B v‖`, and the distance to the average is bounded by the inner integral of
+  the seminorm. This gives
+  `‖v x‖^Q ≤ 2^Q μ(B₁)^{-(1+σ)} N^{Qσ} ∫ ‖v x - v y‖^P / ‖x - y‖^{n+sP} dμ(y)`.
+* **Integration in `x`** gives `N^Q ≤ 2^Q μ(B₁)^{-(1+σ)} N^{Qσ} [v]^P`; divide by
+  `N^{Qσ} < ∞`.
+* For `u ∈ Lᵖ` apply this to the truncations `min ‖u‖ k ∈ Lᵖ ∩ L^∞ ⊂ L^Q`, whose seminorms are at
+  most `[u]`, and let `k → ∞`.
+
+The dyadic estimates of this file (level-set lemma, superadditivity, dyadic recursion, layer cake)
+are the tools of the proof by level sets (ibid., Lemmas 6.1–6.3); the proof above does not use them.
 
 ## Implementation notes
 
 * The geometry enters only through the Haar measure of balls, `μ (ball x r) = rⁿ μ (ball 0 1)`;
   no coordinates and no Euclidean structure are used. The constant is
-  `2 (2K)^{1/P}`, `K = 2^P δ^{-σ} (2/μ(ball 0 1))^{1+σ}` with `δ^{1−σ} = 2^{−(P+1)}`.
+  `2 (2K)^{1/P}`, `K = 2^P δ^{-σ} (2/μ(ball 0 1))^{1+σ}` with `δ^{1−σ} = 2^{−(P+1)}`; the proof
+  gives the smaller constant `(2^Q μ(ball 0 1)^{-(1+σ)})^{1/P}`.
 * The exponent `p*_s = fracSobolevConjugate n s p`
   (`Sobolev/Fractional/Embeddings/SobolevConjugate.lean`) lives in `ℝ≥0`, like Core's
   `sobolevConjugate`, and is coerced to `ℝ≥0∞`.
@@ -436,14 +438,6 @@ private theorem dyadicRatio_ne_zero (P σ : ℝ) : dyadicRatio P σ ≠ 0 :=
   (ENNReal.rpow_pos (ENNReal.inv_pos.2 (two_rpow_ne_top _))
     (ENNReal.inv_ne_top.2 (two_rpow_ne_zero _))).ne'
 
-/-- The normalisation `2^P δ^{1−σ} = 1/2`. -/
-private theorem two_rpow_mul_dyadicRatio (P σ : ℝ) (hσ : σ < 1) :
-    2 ^ P * dyadicRatio P σ ^ (1 - σ) = 2⁻¹ := by
-  rw [dyadicRatio, ← ENNReal.rpow_mul, inv_mul_cancel₀ (by linarith), ENNReal.rpow_one,
-    ENNReal.rpow_add _ _ two_ne_zero ENNReal.ofNat_ne_top, ENNReal.rpow_one,
-    ENNReal.mul_inv (Or.inr ENNReal.ofNat_ne_top) (Or.inr two_ne_zero), ← mul_assoc,
-    ENNReal.mul_inv_cancel (two_rpow_ne_zero _) (two_rpow_ne_top _), one_mul]
-
 variable (μ) in
 /-- The constant `K = 2^P δ^{−σ} (2/μ(B₁))^{1+σ}` of the dyadic recursion, `σ = sP/n`. -/
 private def dyadicConst (s P : ℝ) : ℝ≥0∞ :=
@@ -502,155 +496,152 @@ theorem fracSobolevConst_pos : 0 < fracSobolevConst μ s p := by
 
 variable [BorelSpace E]
 
-/-- **Dyadic estimate** at base level `τ > 0` (Di Nezza–Palatucci–Valdinoci, Lemma 6.3 and
-Thm 6.5), for a measurable real `u` with `A = ∫ |u|ᵖ < ∞`: with `σ = sp/n`, `Q = np/(n − sp)`,
-`∫ |u|^Q ≤ τ^{Q−p} A + 2^Q (2 τ^{pσ} A^{1−σ} + 2K [u]ᵖ)^{Q/p}`. -/
-private theorem lintegral_rpow_le_of_base [Nontrivial E] (hp : 1 ≤ p) (hs : 0 < s)
-    (hsp : s * p < n) {u : E → ℝ} (hu : Measurable u) (hA : ∫⁻ x, ‖u x‖ₑ ^ (p : ℝ) ∂μ ≠ ⊤)
-    {τ : ℝ} (hτ : 0 < τ) {σ Q : ℝ} (hσ : σ = s * p / n) (hQ : Q = n * p / (n - s * p)) :
-    ∫⁻ x, ‖u x‖ₑ ^ Q ∂μ ≤ ENNReal.ofReal τ ^ (Q - p) * (∫⁻ x, ‖u x‖ₑ ^ (p : ℝ) ∂μ) +
-      2 ^ Q * (2 * (ENNReal.ofReal τ ^ ((p : ℝ) * σ) * (∫⁻ x, ‖u x‖ₑ ^ (p : ℝ) ∂μ) ^ (1 - σ)) +
-        2 * dyadicConst μ s p * fracDiffENorm μ univ p s u ^ (p : ℝ)) ^ (Q / p) := by
-  set P : ℝ := (p : ℝ) with hPdef
-  have hP : 1 ≤ P := by exact_mod_cast hp
-  have hP0 : 0 < P := by linarith
+/-- **Pointwise estimate** behind the fractional Sobolev inequality: for `1 ≤ p < ∞`, `s > 0`,
+`σ = sp/n`, `1 ≤ q < ∞` with `p + qσ = q`, a function `v ∈ L^q(E; F)` with `‖v‖_{L^q} ≠ 0` and
+every `x`,
+`‖v x‖^q ≤ 2^q μ(B₁)^{-(1+σ)} ‖v‖_{L^q}^{qσ} ∫ ‖v x - v y‖ᵖ / ‖x - y‖^{n+sp} dμ(y)`.
+The average of `v` over the ball `B` about `x` with `μ(B)^{1/q} = 2 ‖v‖_{L^q} / ‖v x‖` is at most
+`‖v x‖ / 2`. -/
+private theorem enorm_rpow_le_mul_lintegral [Nontrivial E] [CompleteSpace F] {p q : ℝ≥0∞}
+    (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hs : 0 < s) (hq : 1 ≤ q) (hq' : q ≠ ⊤) {σ : ℝ}
+    (hσ : σ = s * p.toReal / n) (hpq : p.toReal + q.toReal * σ = q.toReal) {v : E → F}
+    (hv : MemLp v q μ) (hN : eLpNorm v q μ ≠ 0) (x : E) :
+    ‖v x‖ₑ ^ q.toReal ≤ 2 ^ q.toReal * (μ (ball 0 1))⁻¹ ^ (1 + σ) *
+      eLpNorm v q μ ^ (q.toReal * σ) *
+        ∫⁻ y, ‖v x - v y‖ₑ ^ p.toReal / ‖x - y‖ₑ ^ (n + s * p.toReal) ∂μ := by
+  have hP : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp).ne' hp'
+  have hQ : 0 < q.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hq).ne' hq'
   have hn : (0 : ℝ) < n := Nat.cast_pos.2 Module.finrank_pos
-  have hsP0 : 0 < s * P := by positivity
-  set A := ∫⁻ x, ‖u x‖ₑ ^ P ∂μ
   have hσ0 : 0 < σ := by rw [hσ]; positivity
-  have hσ1 : σ < 1 := by rw [hσ]; exact (div_lt_one hn).2 hsp
-  have hdsP : 0 < n - s * P := by linarith
-  have hPQ : P ≤ Q := by
-    rw [hQ, le_div_iff₀ hdsP]; nlinarith
-  have hQP1 : 1 ≤ Q / P := by rw [le_div_iff₀ hP0]; linarith
-  have hQσ : (1 - σ) * (Q / P) = 1 := by
-    rw [hσ, hQ]; field_simp
-  have hp0 : (p : ℝ≥0∞) ≠ 0 := ENNReal.coe_ne_zero.2 (zero_lt_one.trans_le hp).ne'
-  -- level sets, levels, the quantities `Bₖ` and the slices
-  set a : ℕ → ℝ≥0∞ := fun k ↦ μ {x | τ * 2 ^ k < |u x|} with ha
-  set t : ℕ → ℝ≥0∞ := fun k ↦ ENNReal.ofReal (τ * 2 ^ k) with ht
-  set B : ℕ → ℝ≥0∞ := fun k ↦ t k ^ P * a k ^ (1 - σ) with hB
-  set v : ℕ → E → ℝ := fun k x ↦ dyadicSlice (τ * 2 ^ k) |u x| with hv
-  have hmeas : ∀ k : ℕ, MeasurableSet {x | τ * 2 ^ k < |u x|} := fun k ↦
-    measurableSet_lt measurable_const (continuous_abs.measurable.comp hu)
-  have ht_succ : ∀ k, t (k + 1) = 2 * t k := fun k ↦ by
-    simp only [ht]
-    rw [pow_succ, ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul zero_le_two]
-    ring_nf
-  have ha_top : ∀ k, a k ≠ ⊤ := fun k ↦
-    (ENNReal.lt_top_of_mul_ne_top_right
-      (ne_top_of_le_ne_top hA (rpow_mul_meas_lt_le hP0.le hu _))
-      (ENNReal.rpow_pos (ENNReal.ofReal_pos.2 (by positivity)) ENNReal.ofReal_ne_top).ne').ne
-  have hsub : ∀ k : ℕ, {x | τ * 2 ^ (k + 1) < |u x|} ⊆ {x | τ * 2 ^ k < |u x|} :=
-    fun k x (hx : τ * 2 ^ (k + 1) < |u x|) ↦ show τ * 2 ^ k < |u x| by
-      rw [pow_succ] at hx; nlinarith [pow_pos (two_pos (α := ℝ)) k]
-  have ha_anti : ∀ k, a (k + 1) ≤ a k := fun k ↦ measure_mono (hsub k)
-  -- the recursion `B (k+1) ≤ K xₖ + B k / 2`
-  have hstep : ∀ k, B (k + 1) ≤
-      dyadicConst μ s P * fracDiffENorm μ univ p s (v k) ^ P + 2⁻¹ * B k := by
-    intro k
-    set δ := dyadicRatio P σ
-    have hlev := enorm_rpow_mul_div_le_fracDiffENorm_rpow (μ := μ) (p := (p : ℝ≥0∞)) (s := s)
-      hp0 ENNReal.coe_ne_top hs.le (w := v k) (c := τ * 2 ^ k)
-      (hmeas (k + 1)) (hmeas k) (hsub k) (ha_top k)
-      (fun x (hx : τ * 2 ^ (k + 1) < |u x|) ↦ by
-        rw [pow_succ] at hx
-        simp only [hv, dyadicSlice]
-        rw [max_eq_left (by nlinarith [pow_pos (two_pos (α := ℝ)) k]), min_eq_right (by linarith)]
-        ring)
-      (fun y hy ↦ by
-        simp only [Set.mem_ofPred_eq, not_lt] at hy
-        simp only [hv, dyadicSlice]
-        rw [max_eq_right hy, min_eq_left (by nlinarith [pow_pos (two_pos (α := ℝ)) k])]
-        ring)
-    rw [ENNReal.coe_toReal, ← hPdef, ← hσ, Real.eNorm_of_nonneg (by positivity)] at hlev
-    calc B (k + 1) = 2 ^ P * t k ^ P * a (k + 1) ^ (1 - σ) := by
-          simp only [hB]
-          rw [ht_succ, ENNReal.mul_rpow_of_nonneg _ _ hP0.le]
-      _ ≤ 2 ^ P * t k ^ P * ((δ ^ σ)⁻¹ * (a (k + 1) / a k ^ σ) +
-            δ ^ (1 - σ) * a k ^ (1 - σ)) := by
-          gcongr
-          exact rpow_one_sub_le (ha_anti k) (ha_top k) (dyadicRatio_ne_top _ _) hσ0.le hσ1
-      _ = 2 ^ P * (δ ^ σ)⁻¹ * (t k ^ P * (a (k + 1) / a k ^ σ)) +
-            (2 ^ P * δ ^ (1 - σ)) * B k := by
-          simp only [hB]; ring
-      _ ≤ 2 ^ P * (δ ^ σ)⁻¹ * ((2 / μ (ball 0 1)) ^ (1 + σ) *
-            fracDiffENorm μ univ p s (v k) ^ P) + 2⁻¹ * B k := by
-          rw [two_rpow_mul_dyadicRatio P σ hσ1]
-          gcongr
-      _ = _ := by simp only [dyadicConst, δ, hσ]; ring
-  -- summing the recursion, with the superadditivity of the slices
-  have hslices : ∀ x y, ∑' k, ‖v k x - v k y‖ₑ ^ P ≤ ‖u x - u y‖ₑ ^ P := fun x y ↦
-    (ENNRealSequence.tsum_rpow_le_rpow_tsum _ hP).trans (ENNReal.rpow_le_rpow
-      ((tsum_enorm_dyadicSlice_sub_le τ |u x| |u y| hτ.le).trans (by
-        simp only [Real.eNorm_eq_ofReal_abs]
-        exact ENNReal.ofReal_le_ofReal (abs_abs_sub_abs_le_abs_sub _ _))) hP0.le)
-  have hvm : ∀ k, Measurable (v k) := fun k ↦ by simp only [hv, dyadicSlice]; fun_prop
-  have hsuper : ∑' k, fracDiffENorm μ univ p s (v k) ^ P ≤ fracDiffENorm μ univ p s u ^ P := by
-    have := tsum_fracDiffENorm_rpow_le (μ := μ) (Ω := univ) (s := s) hp0 ENNReal.coe_ne_top
-      (w := v) (u := u) (fun k ↦ (hvm k).aestronglyMeasurable)
-      (fun x y ↦ by simpa only [ENNReal.coe_toReal] using hslices x y)
-    simpa only [ENNReal.coe_toReal] using this
-  have hsum : ∑' k, B k ≤ 2 * B 0 + 2 * dyadicConst μ s P * fracDiffENorm μ univ p s u ^ P :=
-    (tsum_le_of_le_half hstep).trans (by gcongr)
-  -- the base term `B₀ = τ^P a₀^{1−σ} ≤ τ^{Pσ} A^{1−σ}` (Markov)
-  have hB0 : B 0 ≤ ENNReal.ofReal τ ^ (P * σ) * A ^ (1 - σ) := by
-    have hm := rpow_mul_meas_lt_le (ν := μ) hP0.le hu τ
-    simp only [hB, ht, ha, pow_zero, mul_one]
-    calc ENNReal.ofReal τ ^ P * μ {x | τ < |u x|} ^ (1 - σ)
-        = ENNReal.ofReal τ ^ (P * σ) *
-            (ENNReal.ofReal τ ^ P * μ {x | τ < |u x|}) ^ (1 - σ) := by
-          rw [ENNReal.mul_rpow_of_nonneg _ _ (by linarith), ← ENNReal.rpow_mul, ← mul_assoc,
-            ← ENNReal.rpow_add_of_nonneg _ _ (by positivity) (by nlinarith)]
-          ring_nf
-      _ ≤ _ := by gcongr
-  calc ∫⁻ x, ‖u x‖ₑ ^ Q ∂μ ≤ ENNReal.ofReal τ ^ (Q - P) * A + ∑' k, t (k + 1) ^ Q * a k :=
-        lintegral_rpow_le_dyadic hP0.le hPQ hu hτ
-    _ = ENNReal.ofReal τ ^ (Q - P) * A + 2 ^ Q * ∑' k, B k ^ (Q / P) := by
-        rw [← ENNReal.tsum_mul_left]
-        congr 2
-        funext k
-        simp only [hB]
-        rw [ht_succ, ENNReal.mul_rpow_of_nonneg _ _ (by linarith),
-          ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
-          hQσ, ENNReal.rpow_one, show P * (Q / P) = Q by field_simp]
+  rcases eq_or_ne ‖v x‖ₑ 0 with ha | ha
+  · simp [ha, ENNReal.zero_rpow_of_pos hQ]
+  have ha' : ‖v x‖ₑ ≠ ⊤ := eNorm_ne_top
+  set a := ‖v x‖ₑ
+  set N := eLpNorm v q μ
+  have hN' : N ≠ ⊤ := hv.eLpNorm_ne_top
+  set β := μ (ball (0 : E) 1)
+  have hβ : β ≠ 0 := (measure_ball_pos μ 0 one_pos).ne'
+  have hβ' : β ≠ ⊤ := measure_ball_lt_top.ne
+  set t := 2 * N / a
+  have ht : t ≠ 0 := (ENNReal.div_pos (mul_ne_zero two_ne_zero hN) ha').ne'
+  have ht' : t ≠ ⊤ := ENNReal.div_ne_top (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hN') ha
+  have hta : t * a = 2 * N := ENNReal.div_mul_cancel ha ha'
+  set m := t ^ q.toReal
+  have hm : m ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.2 ht) ht').ne'
+  have hm' : m ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hQ.le ht'
+  have hmβ : m / β ≠ ⊤ := ENNReal.div_ne_top hm' hβ
+  -- the ball about `x` of measure `m`
+  set R := (m / β).toReal ^ (1 / n)
+  have hR : 0 < R :=
+    Real.rpow_pos_of_pos (ENNReal.toReal_pos (ENNReal.div_pos hm hβ').ne' hmβ) _
+  have hRm : ENNReal.ofReal R = (m / β) ^ (1 / n) := by
+    rw [← ENNReal.ofReal_rpow_of_nonneg ENNReal.toReal_nonneg (by positivity),
+      ENNReal.ofReal_toReal hmβ]
+  have hB : μ (ball x R) = m := by
+    rw [Measure.addHaar_ball_of_pos μ x hR, ENNReal.ofReal_pow hR.le, hRm,
+      ← ENNReal.rpow_mul_natCast, one_div_mul_cancel hn.ne', ENNReal.rpow_one,
+      ENNReal.div_mul_cancel hβ hβ']
+  have hint : IntegrableOn v (ball x R) μ :=
+    (hv.locallyIntegrable hq).integrableOn_isCompact (isCompact_closedBall x R) |>.mono_set
+      ball_subset_closedBall
+  have hav : ‖⨍ y in ball x R, v y ∂μ‖ₑ ≤ a / 2 := by
+    refine (enorm_setAverage_le_eLpNorm (subset_univ _) (hB ▸ hm) (hB ▸ hm')
+      hint hq hq').trans_eq ?_
+    rw [hB, Measure.restrict_univ, ENNReal.inv_rpow, ENNReal.rpow_rpow_inv hQ.ne', mul_comm,
+      ← div_eq_mul_inv, ENNReal.div_eq_div_iff two_ne_zero ENNReal.ofNat_ne_top ht ht', ← hta]
+  have hA : a ≤ 2 * ‖v x - ⨍ y in ball x R, v y ∂μ‖ₑ := by
+    rw [← ENNReal.div_le_iff' two_ne_zero ENNReal.ofNat_ne_top, ← ENNReal.sub_half ha',
+      tsub_le_iff_right]
+    exact (by simpa using eNorm_add_le (v x - ⨍ y in ball x R, v y ∂μ) (⨍ y in ball x R, v y ∂μ) :
+      a ≤ _).trans
+      (add_le_add le_rfl hav)
+  have hA' := enorm_sub_setAverage_rpow_le_mul_lintegral (s := s) (Ω := univ) hp hp'
+    (by positivity) measurableSet_ball (subset_univ _) (hB ▸ hm) (hB ▸ hm') hint (x := x) (R := R)
+    fun z hz ↦ by rw [← dist_eq_norm, dist_comm]; exact (mem_ball.1 hz).le
+  have hmσ : m⁻¹ * ENNReal.ofReal R ^ (n + s * p.toReal) = β⁻¹ ^ (1 + σ) * m ^ σ := by
+    rw [hRm, ← ENNReal.rpow_mul, show 1 / n * (n + s * p.toReal) = 1 + σ by rw [hσ]; field_simp,
+      div_eq_mul_inv, ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ENNReal.rpow_add _ _ hm hm',
+      ENNReal.rpow_one, ← mul_assoc, ← mul_assoc, ENNReal.inv_mul_cancel hm hm', one_mul, mul_comm]
+  rw [hB, hmσ, Measure.restrict_univ] at hA'
+  set U := ∫⁻ y, ‖v x - v y‖ₑ ^ p.toReal / ‖x - y‖ₑ ^ (n + s * p.toReal) ∂μ
+  calc a ^ q.toReal = a ^ p.toReal * a ^ (q.toReal * σ) := by
+        rw [← ENNReal.rpow_add _ _ ha ha', hpq]
+    _ ≤ (2 ^ p.toReal * (β⁻¹ ^ (1 + σ) * m ^ σ * U)) * a ^ (q.toReal * σ) := by
+        gcongr
+        refine (ENNReal.rpow_le_rpow hA hP.le).trans ?_
+        rw [ENNReal.mul_rpow_of_nonneg _ _ hP.le]
+        gcongr
+    _ = 2 ^ p.toReal * β⁻¹ ^ (1 + σ) * (t * a) ^ (q.toReal * σ) * U := by
+        rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ENNReal.rpow_mul t]
         ring
-    _ ≤ ENNReal.ofReal τ ^ (Q - P) * A + 2 ^ Q * (∑' k, B k) ^ (Q / P) := by
-        gcongr; exact ENNRealSequence.tsum_rpow_le_rpow_tsum _ hQP1
-    _ ≤ _ := by gcongr; exact hsum.trans (by gcongr)
+    _ = _ := by
+        rw [hta, ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← congrArg (2 ^ ·) hpq,
+          ENNReal.rpow_add _ _ two_ne_zero ENNReal.ofNat_ne_top]
+        ring
 
-/-- Letting the base level `τ → 0` in `lintegral_rpow_le_of_base`:
-`∫ |u|^Q ≤ 2^Q (2K [u]ᵖ)^{Q/p}` for measurable real `u` with `∫ |u|ᵖ < ∞`. -/
-private theorem lintegral_rpow_le_fracDiffENorm [Nontrivial E] (hp : 1 ≤ p) (hs : 0 < s)
-    (hsp : s * p < n) {u : E → ℝ} (hu : Measurable u) (hA : ∫⁻ x, ‖u x‖ₑ ^ (p : ℝ) ∂μ ≠ ⊤)
-    {Q : ℝ} (hQ : Q = n * p / (n - s * p)) :
-    ∫⁻ x, ‖u x‖ₑ ^ Q ∂μ ≤
-      2 ^ Q * (2 * dyadicConst μ s p * fracDiffENorm μ univ p s u ^ (p : ℝ)) ^ (Q / p) := by
-  set P : ℝ := (p : ℝ) with hPdef
-  have hP : 1 ≤ P := by exact_mod_cast hp
-  have hP0 : 0 < P := by linarith
-  have hn : (0 : ℝ) < n := Nat.cast_pos.2 Module.finrank_pos
-  have hsP0 : 0 < s * P := by positivity
-  set A := ∫⁻ x, ‖u x‖ₑ ^ P ∂μ
-  set σ := s * P / n with hσ
-  set C := 2 * dyadicConst μ s P * fracDiffENorm μ univ p s u ^ P
-  have hPQ : P < Q := by
-    rw [hQ, lt_div_iff₀ (by linarith)]; nlinarith
-  set f : ℝ≥0∞ → ℝ≥0∞ := fun t ↦
-    t ^ (Q - P) * A + 2 ^ Q * (2 * (t ^ (P * σ) * A ^ (1 - σ)) + C) ^ (Q / P)
-  have hf : Continuous f :=
-    ((ENNReal.continuous_mul_const hA).comp ENNReal.continuous_rpow_const).add
-      ((ENNReal.continuous_const_mul (two_rpow_ne_top _)).comp (ENNReal.continuous_rpow_const.comp
-          ((continuous_add_const C).comp ((ENNReal.continuous_const_mul ENNReal.ofNat_ne_top).comp
-            ((ENNReal.continuous_mul_const
-              (ENNReal.rpow_ne_top_of_nonneg (by linarith [(div_lt_one hn).2 hsp]) hA)).comp
-              ENNReal.continuous_rpow_const)))))
-  have hτ : Tendsto (fun k : ℕ ↦ ENNReal.ofReal (1 / ((k : ℝ) + 1))) atTop (𝓝 0) := by
-    simpa using ENNReal.tendsto_ofReal tendsto_one_div_add_atTop_nhds_zero_nat
-  have hlim := ge_of_tendsto' ((hf.tendsto 0).comp hτ) fun k ↦
-    lintegral_rpow_le_of_base hp hs hsp hu hA (τ := 1 / ((k : ℝ) + 1)) (by positivity) hσ hQ
-  have h0 : (0 : ℝ≥0∞) ^ (P * σ) = 0 := ENNReal.zero_rpow_of_pos (by positivity)
-  simpa [f, ENNReal.zero_rpow_of_pos (sub_pos.2 hPQ), h0] using hlim
+/-- The fractional Sobolev inequality for `v ∈ Lᵖ ∩ L^q`, in the notation of
+`enorm_rpow_le_mul_lintegral`: `‖v‖_{L^q} ≤ (2^q μ(B₁)^{-(1+σ)})^{1/p} [v]_{W^{s,p}(E)}`. -/
+private theorem eLpNorm_le_rpow_mul_fracDiffENorm [Nontrivial E] [CompleteSpace F]
+    {p q : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hs : 0 < s) (hq : 1 ≤ q) (hq' : q ≠ ⊤) {σ : ℝ}
+    (hσ : σ = s * p.toReal / n) (hpq : p.toReal + q.toReal * σ = q.toReal) {v : E → F}
+    (hv : MemLp v q μ) :
+    eLpNorm v q μ ≤ (2 ^ q.toReal * (μ (ball 0 1))⁻¹ ^ (1 + σ)) ^ (1 / p.toReal) *
+      fracDiffENorm μ univ p s v := by
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
+  have hq0 : q ≠ 0 := (zero_lt_one.trans_le hq).ne'
+  have hσ0 : 0 ≤ σ := by rw [hσ]; positivity
+  have hP : 0 < p.toReal := ENNReal.toReal_pos hp0 hp'
+  rcases eq_or_ne (eLpNorm v q μ) 0 with hN | hN
+  · simp [hN]
+  have hm := hv.aestronglyMeasurable
+  rw [← Measure.restrict_univ (μ := μ)] at hm
+  have hm₂ := (hm.fracDiffQuot p s).eNorm.pow_const p.toReal
+  simp only [enorm_fracDiffQuot_rpow hp0 hp'] at hm₂
+  have hβ : (μ (ball (0 : E) 1))⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 (measure_ball_pos μ 0 one_pos).ne'
+  have hNσ : eLpNorm v q μ ^ (q.toReal * σ) ≠ ⊤ :=
+    ENNReal.rpow_ne_top_of_nonneg (by positivity) hv.eLpNorm_ne_top
+  have h := lintegral_mono (μ := μ)
+    (enorm_rpow_le_mul_lintegral hp hp' hs hq hq' hσ hpq hv hN)
+  rw [← eLpNorm_rpow_toReal_eq_lintegral hq0 hq' hv.aestronglyMeasurable,
+    lintegral_const_mul' _ _ (by finiteness), ← congrArg (eLpNorm v q μ ^ ·) hpq,
+    ENNReal.rpow_add _ _ hN hv.eLpNorm_ne_top, mul_right_comm] at h
+  rw [← ENNReal.rpow_le_rpow_iff hP, ENNReal.mul_rpow_of_nonneg _ _ hP.le, ← ENNReal.rpow_mul,
+    one_div_mul_cancel hP.ne', ENNReal.rpow_one,
+    fracDiffENorm_rpow_eq_lintegral_prod hp0 hp' (hm.fracDiffQuot _ _), lintegral_prod _ hm₂,
+    Measure.restrict_univ]
+  exact (ENNReal.mul_le_mul_iff_left (ENNReal.rpow_pos (pos_iff_ne_zero.2 hN)
+    hv.eLpNorm_ne_top).ne' hNσ).1 h
+
+omit [BorelSpace E] in
+/-- Comparison with the constant of the fractional Sobolev inequality: for `p + qσ = q`,
+`σ = sp/n`, `(2^q μ(B₁)^{-(1+σ)})^{1/p} ≤ fracSobolevConst μ s p`. -/
+private theorem rpow_le_fracSobolevConst (hp : 1 ≤ p) (hs : 0 < s) {q σ : ℝ}
+    (hσ : σ = s * p / n) (hσ1 : σ < 1) (hpq : p + q * σ = q) :
+    (2 ^ q * (μ (ball 0 1))⁻¹ ^ (1 + σ)) ^ (1 / (p : ℝ)) ≤ fracSobolevConst μ s p := by
+  have hP : (0 : ℝ) < p := zero_lt_one.trans_le (by exact_mod_cast hp)
+  have hσ0 : 0 ≤ σ := by rw [hσ]; positivity
+  have hδ : (dyadicRatio p σ ^ σ)⁻¹ = 2 ^ ((p + 1) * (1 - σ)⁻¹ * σ) := by
+    rw [dyadicRatio, ← ENNReal.rpow_mul, ENNReal.inv_rpow, inv_inv, ← ENNReal.rpow_mul, mul_assoc]
+  have hq : q = p + p * (1 - σ)⁻¹ * σ := by
+    have : 1 - σ ≠ 0 := by linarith
+    field_simp
+    linear_combination -hpq
+  rw [coe_fracSobolevConst, ← ENNReal.rpow_le_rpow_iff hP, ENNReal.mul_rpow_of_nonneg _ _ hP.le,
+    ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, one_div_mul_cancel hP.ne', ENNReal.rpow_one,
+    ENNReal.rpow_one, dyadicConst, ← hσ, hδ, hq,
+    ENNReal.rpow_add _ _ two_ne_zero ENNReal.ofNat_ne_top, mul_assoc]
+  have h1 : 0 ≤ (1 - σ)⁻¹ * σ := mul_nonneg (inv_nonneg.2 (by linarith)) hσ0
+  refine mul_le_mul' le_rfl ?_
+  calc _ ≤ 1 * (1 * 2 ^ ((p + 1) * (1 - σ)⁻¹ * σ) * (2 / μ (ball 0 1)) ^ (1 + σ)) := by
+        rw [one_mul, one_mul]
+        refine mul_le_mul' (ENNReal.rpow_le_rpow_of_exponent_le one_le_two
+          (by rw [mul_assoc, mul_assoc]; nlinarith)) (ENNReal.rpow_le_rpow ?_ (by linarith))
+        rw [div_eq_mul_inv]
+        exact le_mul_of_one_le_left' one_le_two
+    _ ≤ _ := by
+        gcongr
+        · exact one_le_two
+        · exact ENNReal.one_le_rpow one_le_two hP
 
 /-- **Fractional Sobolev inequality** (Di Nezza–Palatucci–Valdinoci, Thm 6.5): for a Haar
 measure `μ` on `E`, `n = dim E`, `1 ≤ p`, `0 < s` with `sp < n` and `p*_s = np/(n − sp)`,
@@ -660,49 +651,49 @@ theorem eLpNorm_le_fracSobolevConst_mul_fracDiffENorm (hp : 1 ≤ p) (hs : 0 < s
     (hsp : s * p < Module.finrank ℝ E) {u : E → F} (hu : MemLp u p μ) :
     eLpNorm u (fracSobolevConjugate (Module.finrank ℝ E) s p) μ ≤
       fracSobolevConst μ s p * fracDiffENorm μ univ p s u := by
-  set P : ℝ := (p : ℝ) with hPdef
-  have hP : 1 ≤ P := by exact_mod_cast hp
-  have hP0 : 0 < P := by linarith
-  have hn : (0 : ℝ) < n := lt_trans (by positivity) hsp
+  have hn : (0 : ℝ) < n := lt_of_le_of_lt (by positivity) hsp
   have : Nontrivial E := Module.nontrivial_of_finrank_pos (by exact_mod_cast hn)
-  have hp0 : (p : ℝ≥0∞) ≠ 0 := ENNReal.coe_ne_zero.2 (zero_lt_one.trans_le hp).ne'
-  set Q := n * P / (n - s * P) with hQdef
-  have hQ0 : 0 < Q := div_pos (by positivity) (by linarith)
-  set q : ℝ≥0∞ := (fracSobolevConjugate (Module.finrank ℝ E) s p : ℝ≥0∞)
-  have hQ : q.toReal = Q := by rw [ENNReal.coe_toReal, coe_fracSobolevConjugate hsp]
-  have hq0 : q ≠ 0 :=
-    ENNReal.coe_ne_zero.2 (fracSobolevConjugate_pos (by positivity) hs.le hsp).ne'
-  -- a measurable real representative: `v = ‖u‖`
-  set v : E → ℝ := fun x ↦ ‖hu.aestronglyMeasurable.mk u x‖ with hv
-  have hvm : Measurable v := hu.aestronglyMeasurable.stronglyMeasurable_mk.norm.measurable
-  have hnorm : eLpNorm u q μ = eLpNorm v q μ := by
-    rw [eLpNorm_congr_ae hu.aestronglyMeasurable.ae_eq_mk]
-    exact (eLpNorm_norm _ hu.aestronglyMeasurable.stronglyMeasurable_mk.aestronglyMeasurable).symm
-  have hsemi : fracDiffENorm μ univ p s v ≤ fracDiffENorm μ univ p s u := by
-    rw [fracDiffENorm_congr_ae (g := hu.aestronglyMeasurable.mk u)
-      (by rw [Measure.restrict_univ]; exact hu.aestronglyMeasurable.ae_eq_mk)]
-    simpa using fracDiffENorm_le_mul_of_norm_sub_le (μ := μ) (Ω := univ) (p := p) (s := s)
-      (C := 1) (f := v) (g := hu.aestronglyMeasurable.mk u)
-      (hvm.aestronglyMeasurable.fracDiffQuot p s) fun x y ↦ by
-        simpa only [hv, NNReal.coe_one, one_mul, Real.norm_eq_abs] using abs_norm_sub_norm_le _ _
-  have hA : ∫⁻ x, ‖v x‖ₑ ^ P ∂μ ≠ ⊤ := by
-    have hvL : MemLp v p μ := (hu.ae_eq hu.aestronglyMeasurable.ae_eq_mk).norm
-    simpa only [ENNReal.coe_toReal] using
-      (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 ENNReal.coe_ne_top hvL.eLpNorm_lt_top).ne
-  have hmain := lintegral_rpow_le_fracDiffENorm hp hs hsp hvm hA hQdef
-  rw [hnorm, eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 ENNReal.coe_ne_top
-    hvm.aestronglyMeasurable, hQ,
-    coe_fracSobolevConst]
-  calc (∫⁻ x, ‖v x‖ₑ ^ Q ∂μ) ^ (1 / Q)
-      ≤ (2 ^ Q * (2 * dyadicConst μ s P * fracDiffENorm μ univ p s v ^ P) ^ (Q / P)) ^ (1 / Q) :=
-        ENNReal.rpow_le_rpow hmain (by positivity)
-    _ = 2 * (2 * dyadicConst μ s P) ^ (1 / P) * fracDiffENorm μ univ p s v := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
-          ← ENNReal.rpow_mul, mul_one_div_cancel hQ0.ne', ENNReal.rpow_one,
-          show Q / P * (1 / Q) = 1 / P by field_simp,
-          ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
-          mul_one_div_cancel hP0.ne', ENNReal.rpow_one, mul_assoc]
-    _ ≤ _ := by gcongr
+  have hP : (0 : ℝ) < p := zero_lt_one.trans_le (by exact_mod_cast hp)
+  have hp' : (1 : ℝ≥0∞) ≤ p := by exact_mod_cast hp
+  set q : ℝ≥0∞ := (fracSobolevConjugate (Module.finrank ℝ E) s p : ℝ≥0∞) with hq
+  have hpq : (p : ℝ≥0∞) ≤ q := ENNReal.coe_le_coe.2 (le_fracSobolevConjugate hs.le hsp)
+  have hσ1 : s * p / n < 1 := (div_lt_one hn).2 hsp
+  have hσ : (p : ℝ) + q.toReal * (s * p / n) = q.toReal := by
+    have e : q.toReal * (n - s * p) = n * p := by
+      rw [hq, ENNReal.coe_toReal, coe_fracSobolevConjugate hsp, div_mul_cancel₀ _ (by linarith)]
+    field_simp
+    linear_combination -e
+  -- the truncations `min ‖u‖ k` lie in `Lᵖ ∩ L^∞`
+  set v : ℕ → E → ℝ := fun k x ↦ min ‖u x‖ k
+  have hvm (k : ℕ) : AEStronglyMeasurable (v k) μ :=
+    hu.aestronglyMeasurable.norm.inf aestronglyMeasurable_const
+  have hvn (k : ℕ) (x : E) : ‖v k x‖ = min ‖u x‖ k := Real.norm_of_nonneg (by positivity)
+  have hvq (k : ℕ) : MemLp (v k) q μ := by
+    refine (memLp_iff_eLpNorm_of_pos (zero_lt_one.trans_le (hp'.trans hpq))).2
+      ((Inequalities.eLpNorm_le_add_of_le_of_le (hvm k) (zero_lt_one.trans_le hp').ne'
+        hpq le_top).trans_lt (ENNReal.add_lt_top.2 ⟨?_, ?_⟩))
+    · exact (eLpNorm_mono (hvm k) fun x ↦ (hvn k x).trans_le (min_le_left _ _)).trans_lt
+        hu.eLpNorm_lt_top
+    · exact (memLp_top_of_bound (hvm k) k (ae_of_all _ fun x ↦
+        (hvn k x).trans_le (min_le_right _ _))).eLpNorm_lt_top
+  have hvs (k : ℕ) : fracDiffENorm μ univ p s (v k) ≤ fracDiffENorm μ univ p s u := by
+    simpa using fracDiffENorm_le_mul_of_norm_sub_le (μ := μ) (Ω := univ) (p := p) (s := s) (C := 1)
+      (f := v k) (g := u) ((by simpa using hvm k : AEStronglyMeasurable (v k)
+        (μ.restrict univ)).fracDiffQuot p s) fun x y ↦ by
+          rw [NNReal.coe_one, one_mul, Real.norm_eq_abs]
+          exact (abs_min_sub_min_le_max _ _ _ _).trans (by simpa using abs_norm_sub_norm_le _ _)
+  have hvk (k : ℕ) : eLpNorm (v k) q μ ≤ fracSobolevConst μ s p * fracDiffENorm μ univ p s u := by
+    refine (eLpNorm_le_rpow_mul_fracDiffENorm hp' ENNReal.coe_ne_top hs (hp'.trans hpq)
+      ENNReal.coe_ne_top rfl hσ (hvq k)).trans ?_
+    exact mul_le_mul' (rpow_le_fracSobolevConst hp hs rfl hσ1 hσ) (hvs k)
+  rw [← eLpNorm_norm _ hu.aestronglyMeasurable]
+  refine (Lp.eLpNorm_lim_le_liminf_eLpNorm hvm _ hu.aestronglyMeasurable.norm (ae_of_all _ fun x ↦
+    ?_)).trans (liminf_le_of_le (by isBoundedDefault) fun b hb ↦ ?_)
+  · obtain ⟨K, hK⟩ := exists_nat_ge ‖u x‖
+    exact tendsto_atTop_of_eventually_const (i₀ := K) fun k hk ↦
+      min_eq_left (hK.trans (by exact_mod_cast hk))
+  · obtain ⟨k, hk⟩ := hb.exists
+    exact hk.trans (hvk k)
 
 /-- **Embedding `W^{s,p}(E) ⊂ L^q(E)`, `p ≤ q ≤ p*_s`**, in seminorm form
 (Di Nezza–Palatucci–Valdinoci, Cor 6.6): for `u ∈ Lᵖ(E; F)`,
@@ -711,44 +702,9 @@ theorem eLpNorm_le_eLpNorm_add_fracSobolevConst_mul_fracDiffENorm (hp : 1 ≤ p)
     (hsp : s * p < Module.finrank ℝ E) {q : ℝ≥0∞} (hpq : (p : ℝ≥0∞) ≤ q)
     (hq : q ≤ fracSobolevConjugate (Module.finrank ℝ E) s p) {u : E → F} (hu : MemLp u p μ) :
     eLpNorm u q μ ≤ eLpNorm u p μ + fracSobolevConst μ s p * fracDiffENorm μ univ p s u := by
-  set P : ℝ := (p : ℝ) with hPdef
-  have hP0 : 0 < P := by have : (1 : ℝ) ≤ P := by exact_mod_cast hp
-                         linarith
-  have hn : (0 : ℝ) < n := lt_trans (by positivity) hsp
-  set Q := n * P / (n - s * P) with hQdef
-  have hPQ : P < Q := by
-    have := lt_fracSobolevConjugate (zero_lt_one.trans_le hp) hs hsp
-    rwa [← NNReal.coe_lt_coe, coe_fracSobolevConjugate hsp] at this
-  have hineq := eLpNorm_le_fracSobolevConst_mul_fracDiffENorm hp hs hsp hu
-  rw [coe_fracSobolevConjugate_eq_ofReal] at hq hineq
-  have hp0 : (p : ℝ≥0∞) ≠ 0 := ENNReal.coe_ne_zero.2 (zero_lt_one.trans_le hp).ne'
-  have hqt : q ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hq
-  set r := q.toReal
-  have hPr : P ≤ r := by simpa using ENNReal.toReal_mono hqt hpq
-  have hrQ : r ≤ Q := by
-    have := ENNReal.toReal_mono ENNReal.ofReal_ne_top hq
-    rwa [ENNReal.toReal_ofReal (hP0.trans hPQ).le] at this
-  have hr0 : 0 < r := hP0.trans_le hPr
-  have hgap : 0 < P⁻¹ - Q⁻¹ := sub_pos.2 (inv_strictAnti₀ hP0 hPQ)
-  -- the interpolation exponent `1/q = θ/p + (1−θ)/p*_s`
-  set θ := (r⁻¹ - Q⁻¹) / (P⁻¹ - Q⁻¹)
-  have hθ0 : 0 ≤ θ := div_nonneg (sub_nonneg.2 (inv_anti₀ hr0 hrQ)) hgap.le
-  have hθ1 : θ ≤ 1 := (div_le_one hgap).2 (by linarith [inv_anti₀ hP0 hPr])
-  have hθ : q⁻¹ = ENNReal.ofReal θ * (p : ℝ≥0∞)⁻¹ +
-      ENNReal.ofReal (1 - θ) * (ENNReal.ofReal Q)⁻¹ := by
-    rw [← ENNReal.ofReal_toReal hqt, ← ENNReal.ofReal_coe_nnreal,
-      ← ENNReal.ofReal_inv_of_pos hr0, ← ENNReal.ofReal_inv_of_pos hP0,
-      ← ENNReal.ofReal_inv_of_pos (hP0.trans hPQ), ← ENNReal.ofReal_mul hθ0,
-      ← ENNReal.ofReal_mul (by linarith), ← ENNReal.ofReal_add (by positivity)
-        (mul_nonneg (by linarith) (inv_pos.2 (hP0.trans hPQ)).le)]
-    congr 1
-    linear_combination -(div_mul_cancel₀ (r⁻¹ - Q⁻¹) hgap.ne')
-  calc eLpNorm u q μ ≤ eLpNorm u p μ ^ θ * eLpNorm u (ENNReal.ofReal Q) μ ^ (1 - θ) :=
-        Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow hu.aestronglyMeasurable hp0
-          (ENNReal.ofReal_pos.2 (hP0.trans hPQ)).ne' hθ0 hθ1 hθ
-    _ ≤ eLpNorm u p μ + eLpNorm u (ENNReal.ofReal Q) μ := by
-      rw [mul_comm, add_comm]; exact rpow_mul_rpow_le_add _ _ hθ0 hθ1
-    _ ≤ _ := by gcongr
+  exact (Inequalities.eLpNorm_le_add_of_le_of_le hu.aestronglyMeasurable
+    (ENNReal.coe_ne_zero.2 (zero_lt_one.trans_le hp).ne') hpq hq).trans
+    (add_le_add le_rfl (eLpNorm_le_fracSobolevConst_mul_fracDiffENorm hp hs hsp hu))
 
 end Main
 

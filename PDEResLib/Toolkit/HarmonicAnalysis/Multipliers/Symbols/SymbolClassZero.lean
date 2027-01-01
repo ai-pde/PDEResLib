@@ -175,6 +175,56 @@ theorem IsSymbolZero.sub {a b : V → F} {B : ℕ → ℝ} (ha : IsSymbolZero N 
           ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j b {0}ᶜ w‖ := mul_add _ _ _
       _ ≤ A j + B j := add_le_add (ha.bound j hj w hw) (hb.bound j hj w hw)
 
+/-! ### Dilations -/
+
+/-- Scaling: `‖w‖^j ‖D^j(f(t·))(w)‖ ≤ ‖tw‖^j ‖D^j f(tw)‖` for `t > 0`, `w ≠ 0`. -/
+theorem pow_mul_norm_iteratedFDerivWithin_comp_smul_le {f : V → F} (hf : ContDiffOn ℝ N f {0}ᶜ)
+    {t : ℝ} (ht : 0 < t) {j : ℕ} (hj : j ≤ N) {w : V} (hw : w ≠ 0) :
+    ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j (fun v ↦ f (t • v)) {0}ᶜ w‖ ≤
+      ‖t • w‖ ^ j * ‖iteratedFDerivWithin ℝ j f {0}ᶜ (t • w)‖ := by
+  set g : V →L[ℝ] V := t • ContinuousLinearMap.id ℝ V
+  have hpre : g ⁻¹' ({0}ᶜ : Set V) = {0}ᶜ := by
+    ext v
+    simp [g, ht.ne']
+  have key := g.iteratedFDerivWithin_comp_right hf uniqueDiffOn_punctured
+    (by rw [hpre]; exact uniqueDiffOn_punctured) (mem_punctured (smul_ne_zero ht.ne' hw)) (i := j)
+    (by exact_mod_cast hj)
+  rw [hpre] at key
+  have hg : ‖g‖ ≤ t := by
+    refine (norm_smul_le t (ContinuousLinearMap.id ℝ V)).trans ?_
+    rw [Real.norm_of_nonneg ht.le]
+    exact mul_le_of_le_one_right ht.le ContinuousLinearMap.norm_id_le
+  change ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j (f ∘ g) {0}ᶜ w‖ ≤ _
+  rw [key, norm_smul, Real.norm_of_nonneg ht.le]
+  calc _ ≤ ‖w‖ ^ j * (‖iteratedFDerivWithin ℝ j f {0}ᶜ (t • w)‖ * ∏ _i : Fin j, t) := by
+        gcongr
+        refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
+        gcongr
+        rfl
+    _ = _ := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]; ring
+
+/-- Dilations preserve symbols of order `0`, with the same constants. -/
+theorem IsSymbolZero.comp_smul {f : V → F} (hf : IsSymbolZero N A f) {t : ℝ} (ht : 0 < t) :
+    IsSymbolZero N A (fun w ↦ f (t • w)) where
+  contDiffOn := hf.contDiffOn.comp (contDiff_const_smul t).contDiffOn
+    fun _ hw ↦ mem_punctured (smul_ne_zero ht.ne' hw)
+  bound := fun j hj _ hw ↦ (pow_mul_norm_iteratedFDerivWithin_comp_smul_le hf.contDiffOn ht hj
+    hw).trans (hf.bound j hj _ (smul_ne_zero ht.ne' hw))
+
+/-- The quantities `‖w‖^j ‖D^j f(w)‖`, `j ≤ N`, are bounded on compact subsets of `{0}ᶜ`. -/
+theorem exists_pow_mul_norm_iteratedFDerivWithin_le {f : V → F} (hf : ContDiffOn ℝ N f {0}ᶜ)
+    {K : Set V} (hK : IsCompact K) (hK0 : K ⊆ {0}ᶜ) :
+    ∃ C : ℕ → ℝ, ∀ j ≤ N, ∀ w ∈ K, ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j f {0}ᶜ w‖ ≤ C j := by
+  have h (j : ℕ) (hj : j ≤ N) :
+      ∃ C, ∀ w ∈ K, ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j f {0}ᶜ w‖ ≤ C := by
+    obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn (f := fun w ↦
+      ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j f {0}ᶜ w‖) ((continuous_norm.pow j).continuousOn.mul
+        ((hf.continuousOn_iteratedFDerivWithin (by exact_mod_cast hj)
+          uniqueDiffOn_punctured).mono hK0).norm)
+    exact ⟨C, fun w hw ↦ (Real.le_norm_self _).trans (hC w hw)⟩
+  choose! C hC using h
+  exact ⟨C, hC⟩
+
 /-! ### Homogeneous functions -/
 
 variable [FiniteDimensional ℝ V]
@@ -184,59 +234,13 @@ order `0`. -/
 theorem isSymbolZero_of_homogeneous {a : V → F} (N : ℕ) (ha : ContDiffOn ℝ N a {0}ᶜ)
     (hhom : ∀ t : ℝ, 0 < t → ∀ w : V, a (t • w) = a w) :
     ∃ A : ℕ → ℝ, IsSymbolZero N A a := by
-  have hC : ∀ j : ℕ, ∃ C : ℝ, j ≤ N → ∀ θ ∈ Metric.sphere (0 : V) 1,
-      ‖iteratedFDerivWithin ℝ j a {0}ᶜ θ‖ ≤ C := by
-    intro j
-    by_cases hj : j ≤ N
-    · have hsub : Metric.sphere (0 : V) 1 ⊆ {0}ᶜ := fun θ hθ h0 ↦ by
-        rw [mem_sphere_zero_iff_norm] at hθ
-        rw [h0, norm_zero] at hθ
-        exact zero_ne_one hθ
-      obtain ⟨C, hC⟩ := (isCompact_sphere (0 : V) 1).exists_bound_of_continuousOn
-        ((ha.continuousOn_iteratedFDerivWithin (by exact_mod_cast hj)
-          uniqueDiffOn_punctured).mono hsub)
-      exact ⟨C, fun _ ↦ hC⟩
-    · exact ⟨0, fun h ↦ absurd h hj⟩
-  choose C hC using hC
+  obtain ⟨C, hC⟩ := exists_pow_mul_norm_iteratedFDerivWithin_le ha (isCompact_sphere (0 : V) 1)
+    fun θ hθ ↦ mem_punctured (ne_zero_of_mem_unit_sphere ⟨θ, hθ⟩)
   refine ⟨C, ha, fun j hj w hw ↦ ?_⟩
-  have hw0 : 0 < ‖w‖ := norm_pos_iff.mpr hw
-  set t : ℝ := ‖w‖⁻¹ with ht_def
-  have ht : 0 < t := inv_pos.mpr hw0
-  set g : V →L[ℝ] V := t • ContinuousLinearMap.id ℝ V with hg_def
-  have hgapp : ∀ v, g v = t • v := fun v ↦ by simp [hg_def]
-  have hcomp : a = a ∘ g := by
-    funext v
-    simp only [Function.comp_apply, hgapp]
-    exact (hhom t ht v).symm
-  have hpre : g ⁻¹' ({0}ᶜ : Set V) = {0}ᶜ := by
-    ext v
-    simp [hgapp, ht.ne']
-  have hθ : g w ∈ Metric.sphere (0 : V) 1 := by
-    rw [mem_sphere_zero_iff_norm, hgapp, norm_smul, Real.norm_eq_abs, abs_of_pos ht, ht_def,
-      inv_mul_cancel₀ hw0.ne']
-  have hθ' : g w ∈ ({0}ᶜ : Set V) := by
-    change g w ≠ 0
-    rw [hgapp]
-    exact smul_ne_zero ht.ne' hw
-  have key := g.iteratedFDerivWithin_comp_right ha uniqueDiffOn_punctured
-    (by rw [hpre]; exact uniqueDiffOn_punctured) hθ' (i := j) (by exact_mod_cast hj)
-  rw [hpre, ← hcomp] at key
-  rw [key]
-  have hgnorm : ‖g‖ ≤ t := ContinuousLinearMap.opNorm_le_bound g ht.le fun v ↦ by
-    rw [hgapp, norm_smul, Real.norm_eq_abs, abs_of_pos ht]
-  have h1 := hC j hj (g w) hθ
-  have hCnn : 0 ≤ C j := le_trans (norm_nonneg _) h1
-  calc ‖w‖ ^ j * ‖(iteratedFDerivWithin ℝ j a {0}ᶜ (g w)).compContinuousLinearMap fun _ ↦ g‖
-      ≤ ‖w‖ ^ j * (‖iteratedFDerivWithin ℝ j a {0}ᶜ (g w)‖ * ∏ _i : Fin j, ‖g‖) := by
-        gcongr
-        exact ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _
-    _ ≤ ‖w‖ ^ j * (C j * t ^ j) := by
-        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-        rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-        exact mul_le_mul h1 (pow_le_pow_left₀ (norm_nonneg _) hgnorm j) (by positivity) hCnn
-    _ = C j := by
-        rw [ht_def, inv_pow, mul_comm (C j), ← mul_assoc,
-          mul_inv_cancel₀ (pow_ne_zero _ hw0.ne'), one_mul]
+  have ht : 0 < ‖w‖⁻¹ := inv_pos.mpr (norm_pos_iff.mpr hw)
+  have h := pow_mul_norm_iteratedFDerivWithin_comp_smul_le ha ht hj hw
+  rw [funext (hhom _ ht)] at h
+  exact h.trans (hC j hj _ (by simp [norm_smul, hw]))
 
 /-! ### Dilation families -/
 
@@ -247,107 +251,33 @@ theorem exists_isSymbolZero_dilation {f : V → F} (N : ℕ) (hf : ContDiffOn �
     {M : ℝ} (hM : ∀ w, ‖f w‖ ≤ M) {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₁₂ : r₁ ≤ r₂) {c₁ c₂ : F}
     (hlow : ∀ w : V, w ≠ 0 → ‖w‖ < r₁ → f w = c₁) (hhigh : ∀ w : V, r₂ < ‖w‖ → f w = c₂) :
     ∃ A : ℕ → ℝ, ∀ t : ℝ, 0 < t → IsSymbolZero N A (fun w ↦ f (t • w)) := by
-  set K : Set V := {w | r₁ ≤ ‖w‖ ∧ ‖w‖ ≤ r₂} with hK_def
-  have hK : IsCompact K := by
-    refine Metric.isCompact_of_isClosed_isBounded ?_ ?_
-    · exact (isClosed_le continuous_const continuous_norm).inter
-        (isClosed_le continuous_norm continuous_const)
-    · exact (Metric.isBounded_closedBall (x := (0 : V)) (r := r₂)).subset fun w hw ↦ by
-        rw [Metric.mem_closedBall, dist_zero_right]; exact hw.2
-  have hKs : K ⊆ {0}ᶜ := fun w hw h0 ↦ by
-    have := hw.1
-    rw [h0, norm_zero] at this
-    linarith
-  have hC : ∀ j : ℕ, ∃ C : ℝ, j ≤ N → ∀ w ∈ K, ‖iteratedFDerivWithin ℝ j f {0}ᶜ w‖ ≤ C := by
-    intro j
-    by_cases hj : j ≤ N
-    · obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn
-        ((hf.continuousOn_iteratedFDerivWithin (by exact_mod_cast hj)
-          uniqueDiffOn_punctured).mono hKs)
-      exact ⟨C, fun _ ↦ hC⟩
-    · exact ⟨0, fun h ↦ absurd h hj⟩
-  choose C hC using hC
-  refine ⟨fun j ↦ if j = 0 then M else r₂ ^ j * |C j|, fun t ht ↦ ?_⟩
-  set g : V →L[ℝ] V := t • ContinuousLinearMap.id ℝ V with hg_def
-  have hgapp : ∀ v, g v = t • v := fun v ↦ by simp [hg_def]
-  have hpre : g ⁻¹' ({0}ᶜ : Set V) = {0}ᶜ := by
-    ext v
-    simp [hgapp, ht.ne']
-  have hcomp : (fun w ↦ f (t • w)) = f ∘ g := by
-    funext v
-    simp [hgapp]
-  refine ⟨?_, ?_⟩
-  · rw [hcomp]
-    exact hf.comp g.contDiff.contDiffOn (fun v hv ↦ by
-      change g v ≠ 0
-      rw [hgapp]
-      exact smul_ne_zero ht.ne' (Set.mem_compl_singleton_iff.mp hv))
-  · intro j hj w hw
-    rcases Nat.eq_zero_or_pos j with rfl | hj0
-    · simp only [ite_true, pow_zero, one_mul, norm_iteratedFDerivWithin_zero]
-      exact hM _
-    · rw [ite_eq_right hj0.ne']
-      have hgw : g w ∈ ({0}ᶜ : Set V) := by
-        change g w ≠ 0
-        rw [hgapp]
-        exact smul_ne_zero ht.ne' hw
-      have key := g.iteratedFDerivWithin_comp_right hf uniqueDiffOn_punctured
-        (by rw [hpre]; exact uniqueDiffOn_punctured) hgw (i := j) (by exact_mod_cast hj)
-      rw [hpre] at key
-      rw [hcomp, key]
-      have hnorm : ‖g w‖ = t * ‖w‖ := by
-        rw [hgapp, norm_smul, Real.norm_eq_abs, abs_of_pos ht]
-      have hgnorm : ‖g‖ ≤ t := ContinuousLinearMap.opNorm_le_bound g ht.le fun v ↦ by
-        rw [hgapp, norm_smul, Real.norm_eq_abs, abs_of_pos ht]
-      by_cases hmid : g w ∈ K
-      · have h1 := hC j hj (g w) hmid
-        have h1' : ‖iteratedFDerivWithin ℝ j f {0}ᶜ (g w)‖ ≤ |C j| := h1.trans (le_abs_self _)
-        calc ‖w‖ ^ j * ‖(iteratedFDerivWithin ℝ j f {0}ᶜ (g w)).compContinuousLinearMap
-              fun _ ↦ g‖
-            ≤ ‖w‖ ^ j * (‖iteratedFDerivWithin ℝ j f {0}ᶜ (g w)‖ * ∏ _i : Fin j, ‖g‖) := by
-              gcongr
-              exact ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _
-          _ ≤ ‖w‖ ^ j * (|C j| * t ^ j) := by
-              refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-              rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-              exact mul_le_mul h1' (pow_le_pow_left₀ (norm_nonneg _) hgnorm j) (by positivity)
-                (abs_nonneg _)
-          _ = (t * ‖w‖) ^ j * |C j| := by ring
-          _ ≤ r₂ ^ j * |C j| := by
-              have h2 : t * ‖w‖ ≤ r₂ := by rw [← hnorm]; exact hmid.2
-              exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) h2 j)
-                (abs_nonneg _)
-      · -- `f` is locally constant near `g w`, so the derivative vanishes
-        have hzero : iteratedFDerivWithin ℝ j f {0}ᶜ (g w) = 0 := by
-          have hmid' : ‖g w‖ < r₁ ∨ r₂ < ‖g w‖ := by
-            by_contra hcon
-            exact hmid ⟨le_of_not_gt fun h ↦ hcon (Or.inl h), le_of_not_gt fun h ↦ hcon (Or.inr h)⟩
-          have hgw0 : g w ≠ 0 := hgw
-          rcases hmid' with h | h
-          · have hev : f =ᶠ[𝓝[({0}ᶜ : Set V)] (g w)] fun _ ↦ c₁ := by
-              have hopen : {v : V | ‖v‖ < r₁} ∈ 𝓝 (g w) :=
-                (isOpen_lt continuous_norm continuous_const).mem_nhds h
-              filter_upwards [nhdsWithin_le_nhds hopen, self_mem_nhdsWithin] with v hv hv0
-              exact hlow v hv0 hv
-            rw [hev.iteratedFDerivWithin_eq (hlow _ hgw0 h) j,
-              iteratedFDerivWithin_const_of_ne hj0.ne']
-            rfl
-          · have hev : f =ᶠ[𝓝[({0}ᶜ : Set V)] (g w)] fun _ ↦ c₂ := by
-              have hopen : {v : V | r₂ < ‖v‖} ∈ 𝓝 (g w) :=
-                (isOpen_lt continuous_const continuous_norm).mem_nhds h
-              filter_upwards [nhdsWithin_le_nhds hopen] with v hv
-              exact hhigh v hv
-            rw [hev.iteratedFDerivWithin_eq (hhigh _ h) j,
-              iteratedFDerivWithin_const_of_ne hj0.ne']
-            rfl
-        rw [hzero]
-        have h0 := ContinuousMultilinearMap.norm_compContinuousLinearMap_le
-          (0 : ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ V) F) (fun _ ↦ g)
-        rw [norm_zero, zero_mul] at h0
-        have h0' : ‖(0 : ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ V) F).compContinuousLinearMap
-            fun _ ↦ g‖ = 0 := le_antisymm h0 (norm_nonneg _)
-        rw [h0', mul_zero]
-        exact mul_nonneg (pow_nonneg (by linarith) j) (abs_nonneg _)
+  have _ := hr₁₂
+  have hK : IsCompact {w : V | r₁ ≤ ‖w‖ ∧ ‖w‖ ≤ r₂} :=
+    (isCompact_closedBall (0 : V) r₂).of_isClosed_subset ((isClosed_le continuous_const
+      continuous_norm).inter (isClosed_le continuous_norm continuous_const))
+      fun w hw ↦ mem_closedBall_zero_iff.mpr hw.2
+  obtain ⟨C, hC⟩ := exists_pow_mul_norm_iteratedFDerivWithin_le hf hK
+    fun w hw ↦ mem_punctured (norm_pos_iff.mp (hr₁.trans_le hw.1))
+  refine ⟨fun j ↦ if j = 0 then M else |C j|, fun t ht ↦ IsSymbolZero.comp_smul ⟨hf,
+    fun j hj w hw ↦ ?_⟩ ht⟩
+  rcases eq_or_ne j 0 with rfl | hj0
+  · simpa using hM w
+  rw [ite_eq_right hj0]
+  by_cases hwK : r₁ ≤ ‖w‖ ∧ ‖w‖ ≤ r₂
+  · exact (hC j hj w hwK).trans (le_abs_self _)
+  -- outside the annulus `f` is locally constant
+  have hev : ∃ c, f =ᶠ[𝓝 w] fun _ ↦ c := by
+    rcases lt_or_ge ‖w‖ r₁ with h | h
+    · refine ⟨c₁, ?_⟩
+      filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds h,
+        isOpen_compl_singleton.mem_nhds hw] with v hv hv0 using hlow v hv0 hv
+    · refine ⟨c₂, ?_⟩
+      filter_upwards [(isOpen_lt continuous_const continuous_norm).mem_nhds
+        (not_le.mp fun h' ↦ hwK ⟨h, h'⟩)] with v hv using hhigh v hv
+  obtain ⟨c, hc⟩ := hev
+  rw [iteratedFDerivWithin_of_isOpen j isOpen_compl_singleton (mem_punctured hw),
+    (hc.iteratedFDeriv ℝ j).eq_of_nhds, iteratedFDeriv_const_of_ne hj0]
+  simp
 
 /-! ### Schwartz functions -/
 

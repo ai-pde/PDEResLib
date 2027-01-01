@@ -246,8 +246,7 @@ theorem resolvent_generator_ofReal (hT : T.IsBound M ω) {lam : ℝ} (hlam : ω 
   congr 1
   funext t
   rw [sb_rsmul, Complex.ofReal_exp]
-  push_cast
-  rfl
+  simp
 
 /-- If `T.IsBound M ω` and `ω < z.re`, then the norm of `Spectral.resolvent T.generator z` is
 bounded above by `M / (z.re - ω)`. -/
