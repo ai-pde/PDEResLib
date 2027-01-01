@@ -76,55 +76,18 @@ theorem MemWkp.eLpNorm_le_of_forall_contDiff_of_convex {f : E → F} (hf : MemWk
         b * eLpNorm (fderiv ℝ φ) p (μ.restrict Ω)) :
     eLpNorm f q (μ.restrict Ω) ≤ a * eLpNorm f p (μ.restrict Ω) +
       b * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
+  have : Fact (1 ≤ p) := ⟨hp⟩
   obtain ⟨φ, hφ⟩ := hf.exists_testFunction_tendsto_of_convex hp hp' hΩb hΩc
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  set ν := μ.restrict Ω
-  have hfL : MemLp f p ν := memWkp_zero_iff.1 (hf.of_le zero_le_one)
-  have hDf : MemLp (weakIteratedFDeriv μ Ω 1 f) p ν := hf.memLp_weakIteratedFDeriv le_rfl
-  have hφc : ∀ n, Continuous (φ n : E → F) := fun n ↦
-    (φ n).contDiff.continuous
-  -- the zeroth and first derivatives converge
-  have h0 : Tendsto (fun n ↦ eLpNorm ((φ n : E → F) - f) p ν) atTop (𝓝 0) := by
-    refine (hφ 0 zero_le_one).congr fun n ↦ eLpNorm_congr_norm_ae
-      ((aestronglyMeasurable_iteratedFDeriv_testFunction (φ n) 0 ν).sub
-        (hf.memLp_weakIteratedFDeriv zero_le_one).aestronglyMeasurable)
-      ((hφc n).aestronglyMeasurable.sub hfL.aestronglyMeasurable)
-      (Eventually.of_forall fun x ↦ ?_)
-    rw [Pi.sub_apply, weakIteratedFDeriv_zero_apply, iteratedFDeriv_zero_eq_comp,
-      Function.comp_apply,
-      ← map_sub, LinearIsometryEquiv.norm_map, Pi.sub_apply]
+  have h0 := hφ 0 zero_le_one
   have h1 := hφ 1 le_rfl
-  -- the right-hand side converges
-  set B : ℕ → ℝ≥0∞ := fun n ↦ a * (eLpNorm ((φ n : E → F) - f) p ν + eLpNorm f p ν) +
-    b * (eLpNorm (fun x ↦ iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ Ω 1 f x) p ν +
-      eLpNorm (weakIteratedFDeriv μ Ω 1 f) p ν) with hBdef
-  have hB : Tendsto B atTop
-      (𝓝 (a * eLpNorm f p ν + b * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p ν)) := by
-    have e0 := h0.add (tendsto_const_nhds (x := eLpNorm f p ν))
-    have e1 := h1.add (tendsto_const_nhds (x := eLpNorm (weakIteratedFDeriv μ Ω 1 f) p ν))
-    rw [zero_add] at e0 e1
-    exact (ENNReal.Tendsto.const_mul e0 (Or.inr ha)).add
-      (ENNReal.Tendsto.const_mul e1 (Or.inr hb))
-  have hbound : ∀ n, eLpNorm (φ n) q ν ≤ B n := by
-    intro n
-    refine (h (φ n) ((φ n).contDiff.of_le (by exact_mod_cast le_top))
-      (φ n).hasCompactSupport).trans (add_le_add (mul_le_mul' le_rfl ?_) (mul_le_mul' le_rfl ?_))
-    · exact eLpNorm_le_eLpNorm_sub_add hp
-    · rw [show eLpNorm (fderiv ℝ (φ n)) p ν = eLpNorm (iteratedFDeriv ℝ 1 (φ n)) p ν from
-        eLpNorm_congr_norm_ae (((φ n).contDiff.continuous_fderiv (by simp)).aestronglyMeasurable)
-          (aestronglyMeasurable_iteratedFDeriv_testFunction (φ n) 1 ν)
-          (Eventually.of_forall fun x ↦ (norm_iteratedFDeriv_one _).symm)]
-      exact eLpNorm_le_eLpNorm_sub_add hp
-  -- the left-hand side: Fatou along an a.e. convergent subsequence
-  have hTIM : TendstoInMeasure ν (fun n ↦ (φ n : E → F)) atTop f :=
-    tendstoInMeasure_of_tendsto_eLpNorm hp0 h0
-  obtain ⟨ns, hns, hae⟩ := hTIM.exists_seq_tendsto_ae
-  calc eLpNorm f q ν ≤ atTop.liminf fun n ↦ eLpNorm (φ (ns n)) q ν :=
-        Lp.eLpNorm_lim_le_liminf_eLpNorm (fun n ↦ (hφc (ns n)).aestronglyMeasurable) _
-          hfL.aestronglyMeasurable hae
-    _ ≤ atTop.liminf fun n ↦ B (ns n) :=
-        liminf_le_liminf (Eventually.of_forall fun n ↦ hbound _)
-    _ = _ := (hB.comp hns.tendsto_atTop).liminf_eq
+  simp only [eLpNorm_iteratedFDeriv_zero_sub, eLpNorm_iteratedFDeriv_one_sub] at h0 h1
+  rw [← eLpNorm_weakFDeriv]
+  exact eLpNorm_le_of_tendsto_eLpNorm_sub .rfl (zero_lt_one.trans_le hp).ne'
+    (fun n ↦ (φ n).continuous.aestronglyMeasurable) hf.memLp.aestronglyMeasurable h0
+    ((ENNReal.Tendsto.const_mul (tendsto_eLpNorm_of_tendsto_eLpNorm_sub hf.memLp h0)
+      (.inr ha)).add (ENNReal.Tendsto.const_mul
+        (tendsto_eLpNorm_of_tendsto_eLpNorm_sub (hf.memLp_weakFDeriv le_rfl) h1) (.inr hb)))
+    fun n ↦ h (φ n) ((φ n).contDiff.of_le (by exact_mod_cast le_top)) (φ n).hasCompactSupport
 
 /-! ### `L^q` bounds on convex sets -/
 
@@ -173,12 +136,10 @@ theorem exists_eLpNorm_le_of_convex (hp : 1 ≤ p) (hpq : p ≤ q) (hq : q ≠ �
   have hPQ : P ≤ Q := ENNReal.toReal_mono hq hpq
   obtain ⟨hn, R, hR1, hrel, hRn⟩ := exists_inv_add_inv_eq_one_add_inv hP hPQ hpqn
   have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
-  set D' := max D 1 with hD'
-  have hD'0 : 0 < D' := lt_of_lt_of_le one_pos (le_max_right _ _)
-  set K := eLpNorm ((closedBall (0 : E) D').indicator fun w ↦ ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ)))
+  set K := eLpNorm ((closedBall (0 : E) D).indicator fun w ↦ ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ)))
     (ENNReal.ofReal R) μ with hK
-  have hKt : K ≠ ∞ := (eLpNorm_indicator_closedBall_enorm_rpow_lt_top μ D' (by linarith) hRn).ne
-  set c := ENNReal.ofReal (D' ^ finrank ℝ E / finrank ℝ E) with hc
+  have hKt : K ≠ ∞ := (eLpNorm_indicator_closedBall_enorm_rpow_lt_top μ D (by linarith) hRn).ne
+  set c := ENNReal.ofReal (D ^ finrank ℝ E / finrank ℝ E) with hc
   have hs : 0 ≤ 1 / P - 1 / Q := by
     rw [sub_nonneg]; exact one_div_le_one_div_of_le (by linarith) hPQ
   have hneg : 1 / Q - 1 / P = -(1 / P - 1 / Q) := by ring
@@ -196,13 +157,13 @@ theorem exists_eLpNorm_le_of_convex (hp : 1 ≤ p) (hpq : p ≤ q) (hq : q ≠ �
     fun Ω hΩc hΩD hmΩ f hf ↦ ?_⟩
   have hΩ0 : μ Ω ≠ 0 := (lt_of_lt_of_le (pos_iff_ne_zero.2 hm) hmΩ).ne'
   have hΩb : Bornology.IsBounded (Ω : Set E) := isBounded_iff.2 ⟨D, fun x hx y hy ↦ hΩD x hx y hy⟩
-  have hΩD' : ∀ x ∈ (Ω : Set E), (Ω : Set E) ⊆ closedBall x D' := fun x hx y hy ↦ by
-    rw [mem_closedBall]; exact (hΩD y hy x hx).trans (le_max_left _ _)
+  have hΩD' : ∀ x ∈ (Ω : Set E), (Ω : Set E) ⊆ closedBall x D := fun x hx y hy ↦
+    hΩD y hy x hx
   have ha : μ Ω ^ (1 / Q - 1 / P) ≠ ∞ := ne_top_of_le_ne_top hmt (hpow hmΩ)
   have hb : (μ Ω)⁻¹ * c * K ≠ ∞ :=
     ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hΩ0) ENNReal.ofReal_ne_top) hKt
   refine (hf.eLpNorm_le_of_forall_contDiff_of_convex hp hp' hΩc hΩb ha hb fun φ hφ _ ↦ ?_).trans ?_
-  · have := eLpNorm_le_of_contDiffOn_of_convex (μ := μ) Ω.isOpen hΩc hD'0 hΩD' hΩ0 hφ.contDiffOn
+  · have := eLpNorm_le_of_contDiffOn_of_convex (μ := μ) Ω.isOpen hΩc hΩD' hΩ0 hφ.contDiffOn
       hP hR1 hPQ hrel
     simpa only [hPdef, hQdef, ENNReal.ofReal_toReal hp', ENNReal.ofReal_toReal hq] using this
   · rw [mul_add]
@@ -376,13 +337,9 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_compact_of_lt [Fact (1 ≤ p)] (
   have hfs : ∀ n, eLpNorm (f n) s ν ≤ B := fun n ↦
     (hCb _ (hf n)).trans (by rw [hB]; gcongr; exacts [hfM n, hDfM n])
   -- the limit is bounded in `L^s` (Fatou along an a.e. convergent subsequence)
-  have hTIM : TendstoInMeasure ν (fun n ↦ f (φ n)) atTop g :=
-    tendstoInMeasure_of_tendsto_eLpNorm hp0 hlim
-  obtain ⟨ns, hns, hae⟩ := hTIM.exists_seq_tendsto_ae
-  have hgs : eLpNorm g s ν ≤ B := by
-    refine (Lp.eLpNorm_lim_le_liminf_eLpNorm (fun n ↦ (hfL _).aestronglyMeasurable) _
-      hg.aestronglyMeasurable hae).trans ?_
-    exact liminf_le_of_frequently_le' (Frequently.of_forall fun n ↦ hfs _)
+  have hgs : eLpNorm g s ν ≤ B :=
+    eLpNorm_le_of_tendsto_eLpNorm_sub .rfl hp0 (fun n ↦ (hfL _).aestronglyMeasurable)
+      hg.aestronglyMeasurable hlim tendsto_const_nhds fun n ↦ hfs _
   have hgs' : MemLp g s ν :=
     (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (hp1.trans hps)).ne').2
       (hgs.trans_lt hBt.lt_top)

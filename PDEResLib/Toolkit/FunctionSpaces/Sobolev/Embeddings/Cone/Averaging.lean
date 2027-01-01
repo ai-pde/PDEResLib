@@ -381,14 +381,6 @@ theorem ofReal_mul_rpow_mul_ofReal_mul_rpow {a b : ℝ} (ha : 0 ≤ a) (hb : 0 �
     _ = _ := by
         rw [← ENNReal.rpow_add_of_nonneg _ _ h1 hθ0, sub_add_cancel, ENNReal.rpow_one]
 
-/-- `‖f‖_{Lᵖ} ≤ K` iff `∫ ‖f‖ᵖ ≤ Kᵖ`, for `0 < p < ∞`. -/
-theorem eLpNorm_le_iff_lintegral_rpow_le {f : α → F} (hf : AEStronglyMeasurable f ν)
-    {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) {K : ℝ≥0∞} : eLpNorm f p ν ≤ K ↔
-      ∫⁻ x, ‖f x‖ₑ ^ p.toReal ∂ν ≤ K ^ p.toReal := by
-  have hP0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hf, ← ENNReal.rpow_le_rpow_iff hP0,
-    ← ENNReal.rpow_mul, one_div_mul_cancel hP0.ne', ENNReal.rpow_one]
-
 /-- **Summation of dyadic increments**: if `F j → g` in measure, `‖F 0‖_{L^q} ≤ K₀` and
 `‖F (j+1) - F j‖_{L^q} ≤ c rʲ`, then `‖g‖_{L^q} ≤ K₀ + c (1 - r)⁻¹` (`1 ≤ q`). -/
 theorem eLpNorm_le_of_tendstoInMeasure_of_dyadic {Fs : ℕ → α → F} {g : α → F} {q : ℝ≥0∞}

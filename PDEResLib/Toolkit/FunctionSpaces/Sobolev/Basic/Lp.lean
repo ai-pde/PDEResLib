@@ -23,11 +23,15 @@ derivatives.
 
 * `PDEResLib.lpNorm_congr_ae`: `lpNorm` only depends on the a.e. class of the function.
 * `PDEResLib.lpNorm_rpow_eq_integral`: `‖f‖ₚᵖ = ∫ ‖f‖ᵖ` for `0 < p < ∞`, and its extended form
-  `PDEResLib.eLpNorm_rpow_toReal_eq_lintegral` (`‖f‖ₚᵖ = ∫⁻ ‖f‖ₑᵖ`).
+  `PDEResLib.eLpNorm_rpow_toReal_eq_lintegral` (`‖f‖ₚᵖ = ∫⁻ ‖f‖ₑᵖ`);
+  `PDEResLib.eLpNorm_le_iff_lintegral_rpow_le`: `‖f‖ₚ ≤ K` iff `∫⁻ ‖f‖ₑᵖ ≤ Kᵖ`.
 * `PDEResLib.eLpNorm_two_sq`, `PDEResLib.lintegral_enorm_sq_eq_enorm_sq`,
   `PDEResLib.lintegral_enorm_sq_lt_top_of_memLp`: squared `L²` norms as lower integrals.
 * `PDEResLib.eLpNorm_restrict_iUnion_le`: an `Lᵖ` bound on every set of an increasing sequence
   passes to the union (`p < ∞`).
+* `PDEResLib.eLpNorm_restrict_union_le`, `PDEResLib.eLpNorm_restrict_le_sum`: `Lᵖ` norms over
+  finite unions are at most the sum of the norms over the pieces.
+* `PDEResLib.eLpNorm_le_of_tendsto_eLpNorm_sub`: bounds in `L^q` pass to limits in `Lᵖ`.
 * `PDEResLib.tendsto_eLpNorm_zero_of_dominated`: **dominated convergence in `Lᵖ`** (`p < ∞`,
   along a countably generated filter); `ENNReal.tendsto_zero_of_tendsto_rpow`.
 * `PDEResLib.eLpNorm_le_of_norm_le_of_support_subset`: `‖f‖_{Lᵖ} ≤ ν(K)^{1/p} C` for `‖f‖ ≤ C`
@@ -93,6 +97,15 @@ theorem eLpNorm_rpow_toReal_eq_lintegral {α ε : Type*} [MeasurableSpace α] [N
     eLpNorm f p ν ^ p.toReal = ∫⁻ x, ‖f x‖ₑ ^ p.toReal ∂ν := by
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hf, ← ENNReal.rpow_mul,
     one_div_mul_cancel (ENNReal.toReal_pos hp0 hp).ne', ENNReal.rpow_one]
+
+/-- `‖f‖_{Lᵖ} ≤ K` iff `∫ ‖f‖ᵖ ≤ Kᵖ`, for `0 < p < ∞`. -/
+theorem eLpNorm_le_iff_lintegral_rpow_le {α F : Type*} [MeasurableSpace α]
+    [NormedAddCommGroup F] {ν : Measure α} {f : α → F} (hf : AEStronglyMeasurable f ν)
+    {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) {K : ℝ≥0∞} : eLpNorm f p ν ≤ K ↔
+      ∫⁻ x, ‖f x‖ₑ ^ p.toReal ∂ν ≤ K ^ p.toReal := by
+  have hP0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hf, ← ENNReal.rpow_le_rpow_iff hP0,
+    ← ENNReal.rpow_mul, one_div_mul_cancel hP0.ne', ENNReal.rpow_one]
 
 /-! ### Squared `L²` norms as lower integrals -/
 
@@ -174,6 +187,80 @@ theorem tendsto_eLpNorm_of_tendsto_eLpNorm_sub
     exact eLpNorm_sub_le Fact.out
   · rw [← eLpNorm_congr_ae (ae_of_all ν (fun x ↦ show (F i - g + g) x = F i x by simp))]
     exact eLpNorm_add_le Fact.out
+
+/-- **Bounds pass to limits in `Lᵖ`**: let `fₙ → g` in `Lᵖ(ν)`, `p ≠ 0`, and let `ν' ≪ ν`. If
+`‖fₙ‖_{L^q(ν')} ≤ Bₙ` and `Bₙ → b`, then `‖g‖_{L^q(ν')} ≤ b` (Fatou along an a.e. convergent
+subsequence). -/
+theorem eLpNorm_le_of_tendsto_eLpNorm_sub {α G : Type*} [MeasurableSpace α] [NormedAddCommGroup G]
+    {ν ν' : Measure α} (hν : ν' ≪ ν) {p q : ℝ≥0∞} (hp : p ≠ 0) {f : ℕ → α → G} {g : α → G}
+    (hf : ∀ n, AEStronglyMeasurable (f n) ν') (hg : AEStronglyMeasurable g ν')
+    (h : Tendsto (fun n ↦ eLpNorm (f n - g) p ν) atTop (𝓝 0)) {B : ℕ → ℝ≥0∞} {b : ℝ≥0∞}
+    (hB : Tendsto B atTop (𝓝 b)) (hle : ∀ n, eLpNorm (f n) q ν' ≤ B n) :
+    eLpNorm g q ν' ≤ b := by
+  obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm hp h).exists_seq_tendsto_ae
+  exact (Lp.eLpNorm_lim_le_liminf_eLpNorm (fun n ↦ hf (ns n)) _ hg (hν.ae_le hae)).trans
+    ((liminf_le_liminf (.of_forall fun n ↦ hle (ns n))).trans_eq
+      (hB.comp hns.tendsto_atTop).liminf_eq)
+
+/-! ### `L^q` norms over finite unions -/
+
+section Union
+
+variable {α : Type*} [MeasurableSpace α] {ν : Measure α} {F : Type*} [NormedAddCommGroup F]
+
+/-- `‖f‖_{L^q(S ∪ T)} ≤ ‖f‖_{L^q(S)} + ‖f‖_{L^q(T)}` for `1 ≤ q`. -/
+theorem eLpNorm_restrict_union_le (S T : Set α) (f : α → F) {q : ℝ≥0∞} (hq : 1 ≤ q) :
+    eLpNorm f q (ν.restrict (S ∪ T)) ≤
+      eLpNorm f q (ν.restrict S) +
+        eLpNorm f q (ν.restrict T) := by
+  by_cases hS : AEStronglyMeasurable f (ν.restrict S)
+  swap
+  · rw [eLpNorm_of_not_aestronglyMeasurable hS, top_add]
+    exact le_top
+  by_cases hT : AEStronglyMeasurable f (ν.restrict T)
+  swap
+  · rw [eLpNorm_of_not_aestronglyMeasurable hT, add_top]
+    exact le_top
+  have hST := aestronglyMeasurable_union_iff.2 ⟨hS, hT⟩
+  rcases eq_or_ne q ⊤ with rfl | hqt
+  · rw [eLpNorm_exponent_top hST, eLpNorm_exponent_top hS, eLpNorm_exponent_top hT]
+    refine eLpNormEssSup_le_of_ae_eNorm_bound ((ae_restrict_union_iff _ _ _).2 ⟨?_, ?_⟩)
+    · filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := ν.restrict S)] with x hx
+      exact hx.trans le_self_add
+    · filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := ν.restrict T)] with x hx
+      exact hx.trans le_add_self
+  have hq0 : q ≠ 0 := (zero_lt_one.trans_le hq).ne'
+  have hQ : 1 ≤ q.toReal := by simpa using ENNReal.toReal_mono hqt hq
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt hST,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt hS,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt hT]
+  calc (∫⁻ x in S ∪ T, ‖f x‖ₑ ^ q.toReal ∂ν) ^ (1 / q.toReal)
+      ≤ (∫⁻ x in S, ‖f x‖ₑ ^ q.toReal ∂ν + ∫⁻ x in T, ‖f x‖ₑ ^ q.toReal ∂ν) ^ (1 / q.toReal) :=
+        ENNReal.rpow_le_rpow (lintegral_union_le _ _ _) (by positivity)
+    _ ≤ _ := ENNReal.rpow_add_le_add_rpow _ _ (by positivity)
+        ((div_le_one (by linarith)).2 hQ)
+
+/-- `‖f‖_{L^q(A)} ≤ ∑ᵢ ‖f‖_{L^q(Bᵢ)}` if `A ⊆ ⋃ᵢ Bᵢ` (a finite union), `1 ≤ q`. -/
+theorem eLpNorm_restrict_le_sum {ι : Type*} (s : Finset ι) {A : Set α} (B : ι → Set α)
+    (hAB : A ⊆ ⋃ i ∈ s, B i) (f : α → F) {q : ℝ≥0∞} (hq : 1 ≤ q) :
+    eLpNorm f q (ν.restrict A) ≤
+      ∑ i ∈ s, eLpNorm f q (ν.restrict (B i)) := by
+  classical
+  suffices H : ∀ s : Finset ι,
+      eLpNorm f q (ν.restrict (⋃ i ∈ s, B i)) ≤
+        ∑ i ∈ s, eLpNorm f q (ν.restrict (B i)) from
+    (eLpNorm_mono_measure _ (Measure.restrict_mono hAB le_rfl)).trans (H s)
+  intro s
+  induction s using Finset.induction_on with
+  | empty =>
+    simp only [Finset.notMem_empty, iUnion_of_empty, iUnion_empty, Measure.restrict_empty,
+      Finset.sum_empty, nonpos_iff_eq_zero]
+    rw [eLpNorm_measure_zero]
+  | insert a s ha ih =>
+    rw [Finset.set_biUnion_insert, Finset.sum_insert ha]
+    exact (eLpNorm_restrict_union_le _ _ f hq).trans (add_le_add le_rfl ih)
+
+end Union
 
 /-! ### Dominated convergence in `Lᵖ` -/
 

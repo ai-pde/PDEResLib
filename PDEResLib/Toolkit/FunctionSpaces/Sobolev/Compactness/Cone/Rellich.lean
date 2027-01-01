@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Cone.Discretization
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria.TotallyBounded
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria.Rellich
 
 /-!

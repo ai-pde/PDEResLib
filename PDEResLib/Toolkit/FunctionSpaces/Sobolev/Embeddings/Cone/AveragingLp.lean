@@ -27,9 +27,6 @@ the exponents, not on the size of `U` or `A`; in particular `U` need not be boun
 * `measure_finiteCone_mul_enorm_le`: **Sobolev's integral representation on a cone** for `C¹`
   functions, `μ(K) ‖ψ x‖ ≤ ∫_K ‖ψ‖ + ((h (‖d‖ + θ))ⁿ / n) ∫_K ‖Dψ z‖ ‖z - x‖^{1-n} dz`.
 
-Auxiliary: `eLpNorm_restrict_union_le`, `eLpNorm_restrict_le_sum` (`L^q` norms over finite
-unions).
-
 ## Implementation notes
 
 * **No density argument is needed.** The only input from Sobolev theory is the translation
@@ -56,66 +53,6 @@ open scoped ENNReal NNReal
 noncomputable section
 
 namespace PDEResLib
-
-/-! ### `L^q` norms over finite unions -/
-
-section Union
-
-variable {α : Type*} [MeasurableSpace α] {ν : Measure α} {F : Type*} [NormedAddCommGroup F]
-
-/-- `‖f‖_{L^q(S ∪ T)} ≤ ‖f‖_{L^q(S)} + ‖f‖_{L^q(T)}` for `1 ≤ q`. -/
-theorem eLpNorm_restrict_union_le (S T : Set α) (f : α → F) {q : ℝ≥0∞} (hq : 1 ≤ q) :
-    eLpNorm f q (ν.restrict (S ∪ T)) ≤
-      eLpNorm f q (ν.restrict S) +
-        eLpNorm f q (ν.restrict T) := by
-  by_cases hS : AEStronglyMeasurable f (ν.restrict S)
-  swap
-  · rw [eLpNorm_of_not_aestronglyMeasurable hS, top_add]
-    exact le_top
-  by_cases hT : AEStronglyMeasurable f (ν.restrict T)
-  swap
-  · rw [eLpNorm_of_not_aestronglyMeasurable hT, add_top]
-    exact le_top
-  have hST := aestronglyMeasurable_union_iff.2 ⟨hS, hT⟩
-  rcases eq_or_ne q ⊤ with rfl | hqt
-  · rw [eLpNorm_exponent_top hST, eLpNorm_exponent_top hS, eLpNorm_exponent_top hT]
-    refine eLpNormEssSup_le_of_ae_eNorm_bound ((ae_restrict_union_iff _ _ _).2 ⟨?_, ?_⟩)
-    · filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := ν.restrict S)] with x hx
-      exact hx.trans le_self_add
-    · filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := ν.restrict T)] with x hx
-      exact hx.trans le_add_self
-  have hq0 : q ≠ 0 := (zero_lt_one.trans_le hq).ne'
-  have hQ : 1 ≤ q.toReal := by simpa using ENNReal.toReal_mono hqt hq
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt hST,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt hS,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt hT]
-  calc (∫⁻ x in S ∪ T, ‖f x‖ₑ ^ q.toReal ∂ν) ^ (1 / q.toReal)
-      ≤ (∫⁻ x in S, ‖f x‖ₑ ^ q.toReal ∂ν + ∫⁻ x in T, ‖f x‖ₑ ^ q.toReal ∂ν) ^ (1 / q.toReal) :=
-        ENNReal.rpow_le_rpow (lintegral_union_le _ _ _) (by positivity)
-    _ ≤ _ := ENNReal.rpow_add_le_add_rpow _ _ (by positivity)
-        ((div_le_one (by linarith)).2 hQ)
-
-/-- `‖f‖_{L^q(A)} ≤ ∑ᵢ ‖f‖_{L^q(Bᵢ)}` if `A ⊆ ⋃ᵢ Bᵢ` (a finite union), `1 ≤ q`. -/
-theorem eLpNorm_restrict_le_sum {ι : Type*} (s : Finset ι) {A : Set α} (B : ι → Set α)
-    (hAB : A ⊆ ⋃ i ∈ s, B i) (f : α → F) {q : ℝ≥0∞} (hq : 1 ≤ q) :
-    eLpNorm f q (ν.restrict A) ≤
-      ∑ i ∈ s, eLpNorm f q (ν.restrict (B i)) := by
-  classical
-  suffices H : ∀ s : Finset ι,
-      eLpNorm f q (ν.restrict (⋃ i ∈ s, B i)) ≤
-        ∑ i ∈ s, eLpNorm f q (ν.restrict (B i)) from
-    (eLpNorm_mono_measure _ (Measure.restrict_mono hAB le_rfl)).trans (H s)
-  intro s
-  induction s using Finset.induction_on with
-  | empty =>
-    simp only [Finset.notMem_empty, iUnion_of_empty, iUnion_empty, Measure.restrict_empty,
-      Finset.sum_empty, nonpos_iff_eq_zero]
-    rw [eLpNorm_measure_zero]
-  | insert a s ha ih =>
-    rw [Finset.set_biUnion_insert, Finset.sum_insert ha]
-    exact (eLpNorm_restrict_union_le _ _ f hq).trans (add_le_add le_rfl ih)
-
-end Union
 
 /-! ### `W^{1,p} ↪ L^q` under the cone condition -/
 

@@ -28,6 +28,8 @@ Banach space (a Hilbert space, and `E` an inner-product space, for the bundled n
   `PDEResLib.eLpNorm_fderiv_restrict_eq_of_tsupport_subset`: the `Lʳ` norm over `Ω` of the
   derivative of a function supported in `Ω` is its norm over `E` (for the function itself, use
   Mathlib's `eLpNorm_restrict_eq_of_support_subset`).
+* `PDEResLib.eLpNorm_iteratedFDeriv_zero_sub`, `PDEResLib.eLpNorm_iteratedFDeriv_one_sub`: the
+  convergence of order `0` and `1` in terms of `φ - f` and `Dφ - Df`.
 * `MemWkpZero.memWkp`, `MemWkpZero.of_le` (monotonicity in `k`), `MemWkpZero.congr_ae`, and
   linearity: `memWkpZero_zero`, `MemWkpZero.add`, `.neg`, `.sub`, `.const_smul`,
   `.continuousLinearMap_comp`.
@@ -139,6 +141,30 @@ theorem tendsto_eLpNorm_add_sub_add {a b : ι → α → G} {a₀ b₀ : α → 
   exact eLpNorm_add_le' p
 
 end Convergence
+
+section LowOrder
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] {μ : Measure E}
+  {Ω : Opens E} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+
+/-- The `Lᵖ` norm of `D⁰φ - D⁰f` is that of `φ - f`. -/
+theorem eLpNorm_iteratedFDeriv_zero_sub (φ f : E → F) (p : ℝ≥0∞) (ν : Measure E) :
+    eLpNorm (fun x ↦ iteratedFDeriv ℝ 0 φ x - weakIteratedFDeriv μ Ω 0 f x) p ν =
+      eLpNorm (φ - f) p ν := by
+  rw [← eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm (φ - f)]
+  congr 1 with x m
+  simp [weakIteratedFDeriv_zero_apply]
+
+/-- The `Lᵖ` norm of `D¹φ - D¹f` is that of `Dφ - Df`, with differentials as linear maps. -/
+theorem eLpNorm_iteratedFDeriv_one_sub (φ f : E → F) (p : ℝ≥0∞) (ν : Measure E) :
+    eLpNorm (fun x ↦ iteratedFDeriv ℝ 1 φ x - weakIteratedFDeriv μ Ω 1 f x) p ν =
+      eLpNorm (fderiv ℝ φ - weakFDeriv μ Ω f) p ν := by
+  rw [← eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin1 ℝ E F).symm
+    (fderiv ℝ φ - weakFDeriv μ Ω f)]
+  congr 1 with x m
+  simp [weakIteratedFDeriv_one_eq]
+
+end LowOrder
 
 /-! ### Test functions -/
 

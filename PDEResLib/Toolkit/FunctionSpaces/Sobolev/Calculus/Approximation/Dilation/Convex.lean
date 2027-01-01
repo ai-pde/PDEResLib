@@ -23,10 +23,10 @@ lies in `closedBall c R`, then every `f ∈ W^{1,p}(Ω; F)` satisfies, for `1 �
 
 ## Implementation notes
 
-* For smooth `ψ`, `ψ x - ψ (c + a (x - c))` is the integral of `Dψ` along the segment from
-  `c + a (x - c)` to `x`; Jensen's inequality, Tonelli and the change of variables under the
-  homotheties `x ↦ c + s (x - c)`, `a ≤ s ≤ 1` (`PDEResLib.lintegral_comp_homothety`, in
-  `Sobolev/Calculus/ChangeOfVariables/Linear.lean`), give the bound.
+* For smooth `ψ` this is the segment estimate `PDEResLib.eLpNorm_sub_le_of_segments` with the
+  change of variables under the homotheties `x ↦ c + s (x - c)`, `a ≤ s ≤ 1`
+  (`PDEResLib.lintegral_comp_homothety`, in
+  `Sobolev/Calculus/ChangeOfVariables/Linear.lean`).
 * No smooth approximation of `f` up to `∂Ω` is available (Meyers–Serrin is not used). Instead
   `Ω` is exhausted by the sets `A_s = c + s (Ω - c)`, `s ↑ 1`, whose closures are compact subsets of
   `Ω` by convexity; on `A_s` the mollifications of `f` converge in `W^{1,p}`, and the estimate on
@@ -61,112 +61,29 @@ theorem eLpNorm_sub_comp_homothety_le_of_contDiffOn {A : Set E} (hA : IsOpen A) 
     eLpNorm (fun x ↦ ψ x - ψ (c + a • (x - c))) p (μ.restrict A) ≤
       ENNReal.ofReal (R * (1 - a)) * ENNReal.ofReal (a ^ finrank ℝ E)⁻¹ ^ (1 / p.toReal) *
         eLpNorm (fderiv ℝ ψ) p (μ.restrict A) := by
-  set n := finrank ℝ E
-  set q := p.toReal
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
-  have hq : 1 ≤ q := by simpa using ENNReal.toReal_mono hp hp1
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
-  have hAm : MeasurableSet A := hA.measurableSet
-  set G : E → ℝ≥0∞ := A.indicator fun y ↦ ‖fderiv ℝ ψ y‖ₑ with hG_def
-  have hG : Measurable G := (measurable_fderiv ℝ ψ).eNorm.indicator hAm
-  set I : Set ℝ := Icc 0 1
-  have hI1 : ∫⁻ _s in I, (1 : ℝ≥0∞) = 1 := by simp [I]
-  set σ : ℝ → ℝ := fun s ↦ 1 - s * (1 - a) with hσ_def
-  have hσ : ∀ s ∈ I, σ s ∈ Icc a 1 := fun s hs ↦ by
-    simp only [σ, mem_Icc]
-    constructor <;> nlinarith [hs.1, hs.2]
-  have hpath : ∀ x : E, ∀ s : ℝ, x - s • ((1 - a) • (x - c)) = c + σ s • (x - c) := by
-    intro x s
-    simp only [σ]
+  have hAm := hA.measurableSet
+  have hpath (x : E) (s : ℝ) : x - s • ((1 - a) • (x - c)) = c + (1 - s * (1 - a)) • (x - c) := by
     module
-  -- the pointwise bound along the segment from `c + a (x - c)` to `x`
-  have hpt : ∀ x ∈ A, ‖ψ x - ψ (c + a • (x - c))‖ₑ ≤
-      ENNReal.ofReal (R * (1 - a)) * ∫⁻ s in I, G (c + σ s • (x - c)) := by
-    intro x hx
-    have hseg : ∀ s ∈ I, x - s • ((1 - a) • (x - c)) ∈ A := fun s hs ↦ by
-      rw [hpath]
-      exact hstar x hx _ (hσ s hs)
-    have h := enorm_sub_le_lintegral_enorm_fderiv hA hψ hseg
-    have hend : x - (1 - a) • (x - c) = c + a • (x - c) := by module
-    rw [hend, eNorm_sub_rev] at h
-    refine h.trans ?_
-    gcongr ?_ * ?_
-    · rw [← ofReal_norm, norm_smul, Real.norm_of_nonneg (by linarith)]
-      exact ENNReal.ofReal_le_ofReal (by nlinarith [hR x hx])
-    · refine le_of_eq (setLIntegral_congr_fun measurableSet_Icc fun s hs ↦ ?_)
-      have hm := hseg s hs
-      rw [hpath] at hm
-      simp only [hG_def]
-      rw [indicator_of_mem hm, hpath]
-  -- after Jensen's inequality
-  have hpt' : ∀ x ∈ A, ‖ψ x - ψ (c + a • (x - c))‖ₑ ^ q ≤
-      ENNReal.ofReal (R * (1 - a)) ^ q * ∫⁻ s in I, G (c + σ s • (x - c)) ^ q := by
-    intro x hx
-    calc ‖ψ x - ψ (c + a • (x - c))‖ₑ ^ q
-        ≤ (ENNReal.ofReal (R * (1 - a)) * ∫⁻ s in I, G (c + σ s • (x - c))) ^ q :=
-          ENNReal.rpow_le_rpow (hpt x hx) hq0.le
-      _ = ENNReal.ofReal (R * (1 - a)) ^ q * (∫⁻ s in I, G (c + σ s • (x - c))) ^ q :=
-          ENNReal.mul_rpow_of_nonneg _ _ hq0.le
-      _ ≤ ENNReal.ofReal (R * (1 - a)) ^ q * ∫⁻ s in I, G (c + σ s • (x - c)) ^ q := by
-          gcongr
-          have h := lintegral_mul_rpow_le (μ := volume.restrict I)
-            (w := fun _ ↦ 1) (h := fun s ↦ G (c + σ s • (x - c))) measurable_const
-            (hG.comp (measurable_const.add ((measurable_const.sub (measurable_id.mul
-              measurable_const)).smul measurable_const))) hI1 hq
-          simpa only [one_mul] using h
-  have hGm : Measurable fun z : E × ℝ ↦ G (c + σ z.2 • (z.1 - c)) ^ q :=
-    (hG.comp (measurable_const.add ((measurable_const.sub (measurable_snd.mul
-      measurable_const)).smul (measurable_fst.sub measurable_const)))).pow_const q
-  -- integration in `x`
-  have hlin : ∫⁻ x in A, ‖ψ x - ψ (c + a • (x - c))‖ₑ ^ q ∂μ ≤
-      ENNReal.ofReal (R * (1 - a)) ^ q * ENNReal.ofReal (a ^ n)⁻¹ *
-        ∫⁻ y in A, ‖fderiv ℝ ψ y‖ₑ ^ q ∂μ := by
-    calc ∫⁻ x in A, ‖ψ x - ψ (c + a • (x - c))‖ₑ ^ q ∂μ
-        ≤ ∫⁻ x in A, ENNReal.ofReal (R * (1 - a)) ^ q *
-            (∫⁻ s in I, G (c + σ s • (x - c)) ^ q) ∂μ := setLIntegral_mono' hAm hpt'
-      _ ≤ ∫⁻ x, ENNReal.ofReal (R * (1 - a)) ^ q * (∫⁻ s in I, G (c + σ s • (x - c)) ^ q) ∂μ :=
-          setLIntegral_le_lintegral _ _
-      _ = ENNReal.ofReal (R * (1 - a)) ^ q *
-            ∫⁻ s in I, ∫⁻ x, G (c + σ s • (x - c)) ^ q ∂μ := by
-          rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hq0.le
-            ENNReal.ofReal_ne_top), lintegral_lintegral_swap hGm.aemeasurable]
-      _ ≤ ENNReal.ofReal (R * (1 - a)) ^ q *
-            ∫⁻ _s in I, ENNReal.ofReal (a ^ n)⁻¹ * ∫⁻ y, G y ^ q ∂μ := by
-          gcongr _ * ?_
-          refine setLIntegral_mono' measurableSet_Icc fun s hs ↦ ?_
-          have hσs := hσ s hs
-          have hσ0 : 0 < σ s := ha0.trans_le hσs.1
-          rw [lintegral_comp_homothety (μ := μ) c hσ0.ne' (fun y ↦ G y ^ q)]
-          gcongr
-          rw [abs_of_pos (pow_pos hσ0 n)]
-          exact pow_le_pow_left₀ ha0.le hσs.1 n
-      _ = ENNReal.ofReal (R * (1 - a)) ^ q * ENNReal.ofReal (a ^ n)⁻¹ *
-            ∫⁻ y in A, ‖fderiv ℝ ψ y‖ₑ ^ q ∂μ := by
-          rw [setLIntegral_const, Real.volume_Icc, sub_zero, ENNReal.ofReal_one, mul_one,
-            mul_assoc, ← lintegral_indicator hAm]
-          congr 2
-          refine lintegral_congr fun y ↦ ?_
-          by_cases hy : y ∈ A
-          · simp [hG_def, hy]
-          · simp [hG_def, hy, ENNReal.zero_rpow_of_pos hq0]
-  have hT : Continuous (fun x : E ↦ c + a • (x - c)) :=
-    continuous_const.add (continuous_const.smul (continuous_id.sub continuous_const))
-  have hmaps : MapsTo (fun x : E ↦ c + a • (x - c)) A A :=
-    fun x hx ↦ hstar x hx a ⟨le_rfl, ha1⟩
-  have hf : AEStronglyMeasurable (fun x ↦ ψ x - ψ (c + a • (x - c))) (μ.restrict A) :=
-    (hψ.continuousOn.sub (hψ.continuousOn.comp hT.continuousOn hmaps)).aestronglyMeasurable hAm
-  have hd : AEStronglyMeasurable (fderiv ℝ ψ) (μ.restrict A) :=
-    (hψ.continuousOn_fderiv_of_isOpen hA le_rfl).aestronglyMeasurable hAm
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hf,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hd]
-  calc (∫⁻ x in A, ‖ψ x - ψ (c + a • (x - c))‖ₑ ^ q ∂μ) ^ (1 / q)
-      ≤ (ENNReal.ofReal (R * (1 - a)) ^ q * ENNReal.ofReal (a ^ n)⁻¹ *
-          ∫⁻ y in A, ‖fderiv ℝ ψ y‖ₑ ^ q ∂μ) ^ (1 / q) :=
-        ENNReal.rpow_le_rpow hlin (by positivity)
-    _ = _ := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
-          ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
-          mul_one_div_cancel hq0.ne', ENNReal.rpow_one]
+  have hend (x : E) : c + a • (x - c) = x - (1 - a) • (x - c) := by module
+  have hσ {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) : 1 - s * (1 - a) ∈ Icc a 1 := by
+    constructor <;> nlinarith [hs.1, hs.2]
+  have hf : AEStronglyMeasurable (fun x ↦ ψ (c + a • (x - c)) - ψ x) (μ.restrict A) :=
+    ((hψ.continuousOn.comp (by fun_prop)
+      fun x hx ↦ hstar x hx a ⟨le_rfl, ha1⟩).sub hψ.continuousOn).aestronglyMeasurable hAm
+  rw [show (fun x ↦ ψ x - ψ (c + a • (x - c))) = -fun x ↦ ψ (c + a • (x - c)) - ψ x by
+    ext x; simp, eLpNorm_neg]
+  simp only [hend] at hf ⊢
+  refine eLpNorm_sub_le_of_segments (b := fun x ↦ x) hA hψ hAm subset_rfl measurable_id
+    (by fun_prop) hf (ae_restrict_of_forall_mem hAm fun x hx ↦ ?_)
+    (ae_restrict_of_forall_mem hAm fun x hx s hs ↦ hpath x s ▸ hstar x hx _ (hσ hs))
+    (fun s hs P _ ↦ (setLIntegral_le_lintegral _ _).trans ?_) hp1 hp
+  · rw [← ofReal_norm, norm_smul, Real.norm_of_nonneg (by linarith)]
+    exact ENNReal.ofReal_le_ofReal (by nlinarith [hR x hx])
+  · have hs0 := ha0.trans_le (hσ hs).1
+    simp_rw [hpath]
+    rw [lintegral_comp_homothety c hs0.ne' P, abs_of_pos (pow_pos hs0 _)]
+    gcongr
+    exact (hσ hs).1
 
 end Smooth
 
@@ -189,101 +106,16 @@ theorem MemWkp.eLpNorm_sub_comp_homothety_le_of_subset (hf : MemWkp μ Ω p 1 f)
     eLpNorm (fun x ↦ f x - f (c + a • (x - c))) p (μ.restrict A) ≤
       ENNReal.ofReal (R * (1 - a)) * ENNReal.ofReal (a ^ finrank ℝ E)⁻¹ ^ (1 / p.toReal) *
         eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
-  have hAm : MeasurableSet A := hA.measurableSet
-  have hAΩ : A ⊆ Ω := hAK.trans hKΩ
-  set C : ℝ≥0∞ := ENNReal.ofReal (R * (1 - a)) * ENNReal.ofReal (a ^ finrank ℝ E)⁻¹ ^
-    (1 / p.toReal)
-  have hC : C ≠ ∞ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top)
-  set c' : ℝ≥0∞ := ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal)
-  have hc' : c' ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top
-  set D := eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)
-  set φ : ℕ → ContDiffBump (0 : E) := fun j ↦ bumpOfRadius E (1 / ((j : ℝ) + 1))
-  have hφ : Tendsto (fun j ↦ (φ j).rOut) atTop (𝓝 0) :=
-    tendsto_bumpOfRadius_one_div_rOut E
-  set ψ : ℕ → E → F := fun j ↦ (φ j).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
-  have hloc : LocallyIntegrableOn f Ω μ := locallyIntegrableOn_of_memLp_restrict hf.memLp hp1
-  have hTA : ∀ x ∈ A, c + a • (x - c) ∈ A := fun x hx ↦ hstar x hx a ⟨le_rfl, ha1⟩
-  have hTc : Continuous fun x : E ↦ c + a • (x - c) :=
-    continuous_const.add (continuous_const.smul (continuous_id.sub continuous_const))
-  -- convergence of the mollifications on `K`
-  have hα := tendsto_eLpNorm_restrict_normed_convolution_sub (μ := μ) hK hKΩ hφ hp1 hp hf.memLp
-  have hβ := hf.tendsto_eLpNorm_restrict_iteratedFDeriv_normed_convolution_sub hp1 hp hK hKΩ hφ
-    le_rfl
-  -- the bound along the mollifications
-  have hbound : ∀ᶠ j in atTop, eLpNorm (fun x ↦ f x - f (c + a • (x - c))) p (μ.restrict A) ≤
-      eLpNorm (ψ j - f) p (μ.restrict K) +
-        C * (eLpNorm (fun x ↦ iteratedFDeriv ℝ 1 (ψ j) x - weakIteratedFDeriv μ Ω 1 f x) p
-          (μ.restrict K) + D) + c' * eLpNorm (ψ j - f) p (μ.restrict K) := by
-    filter_upwards [hφ.eventually (hK.eventually_subset_shrinkOpens hKΩ)] with j hj
-    have hψ : ContDiffOn ℝ 1 (ψ j) A :=
-      ((contDiffOn_normed_convolution (φ j) hloc).of_le
-        (by exact_mod_cast le_top)).mono (hAK.trans hj)
-    have hψc : ContinuousOn (ψ j) A := hψ.continuousOn
-    have hψTc : ContinuousOn (fun x ↦ ψ j (c + a • (x - c))) A :=
-      hψc.comp hTc.continuousOn hTA
-    have hfA : AEStronglyMeasurable f (μ.restrict A) :=
-      hf.aestronglyMeasurable.mono_measure (Measure.restrict_mono hAΩ le_rfl)
-    have hfT : AEStronglyMeasurable (fun x ↦ f (c + a • (x - c))) (μ.restrict A) :=
-      AEStronglyMeasurable.comp_homothety Ω.isOpen.measurableSet hf.aestronglyMeasurable c
-        ha0.ne' fun x hx ↦ hAΩ (hTA x hx)
-    have hdecomp : (fun x ↦ f x - f (c + a • (x - c))) =
-        ((fun x ↦ f x - ψ j x) + fun x ↦ ψ j x - ψ j (c + a • (x - c))) +
-          fun x ↦ ψ j (c + a • (x - c)) - f (c + a • (x - c)) := by
-      funext x
-      simp only [Pi.add_apply]
-      abel
-    have hKA : eLpNorm (ψ j - f) p (μ.restrict A) ≤ eLpNorm (ψ j - f) p (μ.restrict K) :=
-      eLpNorm_mono_measure _ (Measure.restrict_mono hAK le_rfl)
-    rw [hdecomp]
-    refine (eLpNorm_add_le hp1).trans
-      (add_le_add ((eLpNorm_add_le hp1).trans (add_le_add ?_ ?_)) ?_)
-    · -- the difference `f - ψ j`
-      rw [← eLpNorm_neg]
-      refine le_of_eq_of_le ?_ hKA
-      congr 1
-      funext x
-      simp
-    · -- the smooth dilation estimate
-      refine (eLpNorm_sub_comp_homothety_le_of_contDiffOn hA c ha0 ha1 hstar hR hψ hp1
-        hp).trans ?_
-      gcongr
-      have hD := (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-      have hd := hψ.continuousOn_fderiv_of_isOpen hA le_rfl
-      have hD1 : ContinuousOn (iteratedFDeriv ℝ 1 (ψ j)) A := by
-        have h1 : iteratedFDeriv ℝ 1 (ψ j) = fun x ↦
-            (continuousMultilinearCurryFin1 ℝ E F).symm (fderiv ℝ (ψ j) x) := by
-          ext x m
-          simp
-        rw [h1]
-        exact (continuousMultilinearCurryFin1 ℝ E F).symm.continuous.comp_continuousOn hd
-      calc eLpNorm (fderiv ℝ (ψ j)) p (μ.restrict A)
-          = eLpNorm (iteratedFDeriv ℝ 1 (ψ j)) p (μ.restrict A) :=
-            eLpNorm_congr_norm_ae (hd.aestronglyMeasurable hAm)
-              (hD1.aestronglyMeasurable hAm)
-              (Eventually.of_forall fun x ↦ (norm_iteratedFDeriv_one _).symm)
-        _ ≤ eLpNorm (iteratedFDeriv ℝ 1 (ψ j) - weakIteratedFDeriv μ Ω 1 f) p (μ.restrict A) +
-              eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict A) :=
-            eLpNorm_le_eLpNorm_sub_add hp1
-        _ ≤ _ := by
-            gcongr
-            · exact eLpNorm_mono_measure _ (Measure.restrict_mono hAK le_rfl)
-            · exact eLpNorm_mono_measure _ (Measure.restrict_mono hAΩ le_rfl)
-    · -- the dilated difference
-      have hm : AEStronglyMeasurable (fun x ↦ ψ j (c + a • (x - c)) - f (c + a • (x - c)))
-          (μ.restrict A) := (hψTc.aestronglyMeasurable hAm).sub hfT
-      refine (eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hAm hAm hTA (g := ψ j - f)
-        ((hψc.aestronglyMeasurable hAm).sub hfA)).trans ?_
-      gcongr
-  have hlim : Tendsto (fun j ↦ eLpNorm (ψ j - f) p (μ.restrict K) +
-      C * (eLpNorm (fun x ↦ iteratedFDeriv ℝ 1 (ψ j) x - weakIteratedFDeriv μ Ω 1 f x) p
-        (μ.restrict K) + D) + c' * eLpNorm (ψ j - f) p (μ.restrict K)) atTop
-      (𝓝 (0 + C * (0 + D) + c' * 0)) :=
-    (hα.add (ENNReal.Tendsto.const_mul (hβ.add tendsto_const_nhds) (Or.inr hC))).add
-      (ENNReal.Tendsto.const_mul hα (Or.inr hc'))
-  rw [zero_add, zero_add, mul_zero, add_zero] at hlim
-  exact ge_of_tendsto hlim hbound
+  have hr (x : ℝ) : ENNReal.ofReal x ^ (1 / p.toReal) ≠ ∞ :=
+    ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top
+  have hswap (g : E → F) : eLpNorm (fun x ↦ g x - g (c + a • (x - c))) p (μ.restrict A) =
+      eLpNorm (fun x ↦ g (c + a • (x - c)) - g x) p (μ.restrict A) := eLpNorm_sub_comm _ _ _ _
+  rw [hswap, ← eLpNorm_weakFDeriv]
+  exact hf.eLpNorm_comp_sub_le_of_contDiffOn hp1 hp hA hK hAK hKΩ hAK
+    (T := fun x ↦ c + a • (x - c)) (hr _) (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (hr _))
+    (fun g hg ↦ eLpNorm_comp_homothety_le c ha0.ne' (zero_lt_one.trans_le hp1).ne' hp
+      hA.measurableSet hK.measurableSet (fun x hx ↦ hAK (hstar x hx a ⟨le_rfl, ha1⟩)) hg)
+    fun ψ hψ ↦ hswap ψ ▸ eLpNorm_sub_comp_homothety_le_of_contDiffOn hA c ha0 ha1 hstar hR hψ hp1 hp
 
 /-- **Dilation estimate on convex sets**: let `Ω` be open and convex, `c ∈ Ω`, `‖x - c‖ ≤ R` on `Ω`
 and `0 < a ≤ 1`. Every `f ∈ W^{1,p}(Ω; F)`, `1 ≤ p < ∞`, satisfies

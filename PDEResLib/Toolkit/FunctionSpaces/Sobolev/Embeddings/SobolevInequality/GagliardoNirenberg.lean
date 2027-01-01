@@ -49,87 +49,20 @@ theorem MemWkpZero.eLpNorm_le_mul_rpow_of_forall_testFunction {p q : ℝ≥0∞}
       C * eLpNorm φ p (μ.restrict Ω) ^ a * eLpNorm (fderiv ℝ φ) p (μ.restrict Ω) ^ b) :
     eLpNorm v q (μ.restrict Ω) ≤
       C * eLpNorm v p (μ.restrict Ω) ^ a * eLpNorm (weakFDeriv μ Ω v) p (μ.restrict Ω) ^ b := by
-  set ν := μ.restrict (Ω : Set E)
+  have : Fact (1 ≤ p) := ⟨hp⟩
   obtain ⟨φ, hφ⟩ := hv.2
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  have hvm : AEStronglyMeasurable v ν := hv.memLp.aestronglyMeasurable
-  have hDvm : AEStronglyMeasurable (weakFDeriv μ Ω v) ν :=
-    (hv.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable
-  have hm (j m : ℕ) (hj : j ≤ 1) : AEStronglyMeasurable (fun x ↦
-      iteratedFDeriv ℝ j (φ m) x - weakIteratedFDeriv μ Ω j v x) ν :=
-    ((φ m).contDiff.continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable.sub
-      (hv.1.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
-  have hφm : ∀ m, AEStronglyMeasurable (φ m) ν := fun m ↦ (φ m).continuous.aestronglyMeasurable
-  have hDφm : ∀ m, AEStronglyMeasurable (fderiv ℝ (φ m)) ν := fun m ↦
-    ((φ m).contDiff.continuous_fderiv (by simp)).aestronglyMeasurable
-  -- convergence of the functions and of their differentials
-  have h0 : Tendsto (fun m ↦ eLpNorm (fun x ↦ φ m x - v x) p ν) atTop (𝓝 0) := by
-    refine (hφ 0 (Nat.zero_le 1)).congr fun m ↦ eLpNorm_congr_norm_ae (hm 0 m zero_le_one)
-      ((hφm m).sub hvm) (ae_of_all _ fun x ↦ ?_)
-    rw [weakIteratedFDeriv_zero_apply, iteratedFDeriv_zero_eq_comp, Function.comp_apply,
-      ← map_sub, LinearIsometryEquiv.norm_map]
-  have h1 : Tendsto (fun m ↦ eLpNorm (fun x ↦ fderiv ℝ (φ m) x - weakFDeriv μ Ω v x) p ν)
-      atTop (𝓝 0) := by
-    refine (hφ 1 le_rfl).congr fun m ↦ eLpNorm_congr_norm_ae (hm 1 m le_rfl)
-      ((hDφm m).sub hDvm) (ae_of_all _ fun x ↦ ?_)
-    have e : iteratedFDeriv ℝ 1 (φ m) x - weakIteratedFDeriv μ Ω 1 v x =
-        (continuousMultilinearCurryFin1 ℝ E F).symm (fderiv ℝ (φ m) x - weakFDeriv μ Ω v x) := by
-      ext m'
-      simp [weakIteratedFDeriv_one_eq]
-    rw [e, LinearIsometryEquiv.norm_map]
-  -- upper bounds for the right-hand sides
-  set U : ℕ → ℝ≥0∞ := fun m ↦ C * (eLpNorm v p ν + eLpNorm (fun x ↦ φ m x - v x) p ν) ^ a *
-    (eLpNorm (weakFDeriv μ Ω v) p ν +
-      eLpNorm (fun x ↦ fderiv ℝ (φ m) x - weakFDeriv μ Ω v x) p ν) ^ b
-  have hU : ∀ m, eLpNorm (φ m) q ν ≤ U m := by
-    intro m
-    refine (h (φ m)).trans ?_
-    have e1 : eLpNorm (φ m) p ν ≤ eLpNorm v p ν + eLpNorm (fun x ↦ φ m x - v x) p ν := by
-      have : (φ m : E → F) = v + fun x ↦ φ m x - v x := by ext x; simp
-      conv_lhs => rw [this]
-      exact eLpNorm_add_le (μ := ν) hp
-    have e2 : eLpNorm (fderiv ℝ (φ m)) p ν ≤ eLpNorm (weakFDeriv μ Ω v) p ν +
-        eLpNorm (fun x ↦ fderiv ℝ (φ m) x - weakFDeriv μ Ω v x) p ν := by
-      calc eLpNorm (fderiv ℝ (φ m)) p ν
-          ≤ eLpNorm (fun x ↦ ‖weakFDeriv μ Ω v x‖ +
-              ‖fderiv ℝ (φ m) x - weakFDeriv μ Ω v x‖) p ν :=
-            eLpNorm_mono (hDφm m) fun x ↦ by
-              rw [Real.norm_of_nonneg (by positivity)]; exact norm_le_norm_add_norm_sub' _ _
-        _ ≤ eLpNorm (fun x ↦ ‖weakFDeriv μ Ω v x‖) p ν +
-              eLpNorm (fun x ↦ ‖fderiv ℝ (φ m) x - weakFDeriv μ Ω v x‖) p ν :=
-            eLpNorm_add_le (μ := ν) hp
-        _ = _ := by
-          have hm' : AEStronglyMeasurable (fun x ↦ fderiv ℝ (φ m) x - weakFDeriv μ Ω v x)
-              ν := (hDφm m).sub hDvm
-          rw [eLpNorm_norm _ hDvm, eLpNorm_norm _ hm']
-    exact mul_le_mul' (mul_le_mul_right (ENNReal.rpow_le_rpow e1 ha) _)
-      (ENNReal.rpow_le_rpow e2 hb)
-  have hUlim : Tendsto U atTop
-      (𝓝 (C * eLpNorm v p ν ^ a * eLpNorm (weakFDeriv μ Ω v) p ν ^ b)) := by
-    have hv1 : eLpNorm v p ν ≠ ⊤ := hv.memLp.eLpNorm_ne_top
-    have hv2 : eLpNorm (weakFDeriv μ Ω v) p ν ≠ ⊤ := (hv.1.memLp_weakFDeriv le_rfl).eLpNorm_ne_top
-    have t1 : Tendsto (fun m ↦ (eLpNorm v p ν + eLpNorm (fun x ↦ φ m x - v x) p ν) ^ a) atTop
-        (𝓝 (eLpNorm v p ν ^ a)) := by
-      have := ((ENNReal.continuous_rpow_const (y := a)).tendsto _).comp
-        (tendsto_const_nhds.add h0 : Tendsto _ atTop (𝓝 (eLpNorm v p ν + 0)))
-      simpa [Function.comp_def] using this
-    have t2 : Tendsto (fun m ↦ (eLpNorm (weakFDeriv μ Ω v) p ν +
-        eLpNorm (fun x ↦ fderiv ℝ (φ m) x - weakFDeriv μ Ω v x) p ν) ^ b) atTop
-        (𝓝 (eLpNorm (weakFDeriv μ Ω v) p ν ^ b)) := by
-      have := ((ENNReal.continuous_rpow_const (y := b)).tendsto _).comp
-        (tendsto_const_nhds.add h1 : Tendsto _ atTop (𝓝 (eLpNorm (weakFDeriv μ Ω v) p ν + 0)))
-      simpa [Function.comp_def] using this
-    exact ENNReal.Tendsto.mul (ENNReal.Tendsto.const_mul t1 (Or.inr hC))
-      (Or.inr (ENNReal.rpow_ne_top_of_nonneg hb hv2)) t2
-      (Or.inr (ENNReal.mul_ne_top hC (ENNReal.rpow_ne_top_of_nonneg ha hv1)))
-  -- an a.e. convergent subsequence and Fatou
-  have hmeas : TendstoInMeasure ν (fun m ↦ (φ m : E → F)) atTop v :=
-    tendstoInMeasure_of_tendsto_eLpNorm hp0 (by simpa [Pi.sub_def] using h0)
-  obtain ⟨ns, hns, hae⟩ := hmeas.exists_seq_tendsto_ae
-  calc eLpNorm v q ν ≤ liminf (fun i ↦ eLpNorm (φ (ns i)) q ν) atTop :=
-        Lp.eLpNorm_lim_le_liminf_eLpNorm (fun i ↦ hφm (ns i)) v hvm hae
-    _ ≤ liminf (fun i ↦ U (ns i)) atTop := liminf_le_liminf (Eventually.of_forall fun i ↦ hU _)
-    _ = _ := (hUlim.comp hns.tendsto_atTop).liminf_eq
+  have hv1 := hv.1.memLp_weakFDeriv le_rfl
+  have h0 := hφ 0 zero_le_one
+  have h1 := hφ 1 le_rfl
+  simp only [eLpNorm_iteratedFDeriv_zero_sub, eLpNorm_iteratedFDeriv_one_sub] at h0 h1
+  exact eLpNorm_le_of_tendsto_eLpNorm_sub .rfl (zero_lt_one.trans_le hp).ne'
+    (fun n ↦ (φ n).continuous.aestronglyMeasurable) hv.memLp.aestronglyMeasurable h0
+    (ENNReal.Tendsto.mul (ENNReal.Tendsto.const_mul
+      ((tendsto_eLpNorm_of_tendsto_eLpNorm_sub hv.memLp h0).ennrpow_const a) (.inr hC))
+      (.inr (ENNReal.rpow_ne_top_of_nonneg hb hv1.eLpNorm_ne_top))
+      ((tendsto_eLpNorm_of_tendsto_eLpNorm_sub hv1 h1).ennrpow_const b)
+      (.inr (ENNReal.mul_ne_top hC (ENNReal.rpow_ne_top_of_nonneg ha hv.memLp.eLpNorm_ne_top))))
+    fun n ↦ h (φ n)
 
 /-! ### Test functions in low dimension -/
 

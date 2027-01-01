@@ -33,9 +33,9 @@ Banach space, `Ω : Opens E` and `1 ≤ p < ∞`. If the segment `[x, x + h]` li
 
 ## Implementation notes
 
-* For smooth `ψ`, `ψ (x + h) - ψ x` is the integral of `Dψ` along the segment; Jensen's
-  inequality, Tonelli and the translation invariance of `μ` give the bound, as in
-  `Sobolev/Calculus/Approximation/Dilation/Convex.lean`.
+* For smooth `ψ` this is the segment estimate `PDEResLib.lintegral_enorm_sub_rpow_le_of_segments`
+  with the translation invariance of `μ`; `MemWkp.eLpNorm_comp_sub_le_of_contDiffOn` passes it to
+  Sobolev functions.
 * No smooth approximation up to `∂Ω` is used (no Meyers–Serrin). The open set of admissible
   points is exhausted by the open sets `B n` of points whose segment lies in
   `W n = {‖y‖ < n, infEDist y Ωᶜ > 1 / n}`, whose closure is a compact subset of `Ω`. On `B n` the
@@ -101,63 +101,13 @@ theorem lintegral_sub_comp_add_rpow_le_of_contDiffOn [SigmaFinite μ] [μ.IsAddL
     (hψ : ContDiffOn ℝ 1 ψ V) {A : Set E} {h : E}
     (hAV : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ V) {q : ℝ} (hq : 1 ≤ q) :
     ∫⁻ x in A, ‖ψ (x + h) - ψ x‖ₑ ^ q ∂μ ≤ ‖h‖ₑ ^ q * ∫⁻ x in V, ‖fderiv ℝ ψ x‖ₑ ^ q ∂μ := by
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
-  have hVm : MeasurableSet V := hV.measurableSet
-  set G : E → ℝ≥0∞ := V.indicator fun y ↦ ‖fderiv ℝ ψ y‖ₑ with hG_def
-  have hG : Measurable G := (measurable_fderiv ℝ ψ).eNorm.indicator hVm
-  set I : Set ℝ := Icc 0 1
-  have hI1 : ∫⁻ _s in I, (1 : ℝ≥0∞) = 1 := by simp [I]
-  have hpath : ∀ (x : E) (s : ℝ), x + h - s • h = x + (1 - s) • h := fun x s ↦ by module
-  set U : Set E := {x | ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ V}
-  have hUm : MeasurableSet U := (isOpen_setOf_forall_add_smul_mem hV h).measurableSet
-  -- the pointwise bound along the segment from `x` to `x + h`
-  have hpt : ∀ x ∈ U, ‖ψ (x + h) - ψ x‖ₑ ≤ ‖h‖ₑ * ∫⁻ s in I, G (x + h - s • h) := by
-    intro x hx
-    have hseg : ∀ s ∈ I, x + h - s • h ∈ V := fun s hs ↦ by
-      rw [hpath]
-      exact hx _ ⟨by linarith [hs.2], by linarith [hs.1]⟩
-    have h₁ := enorm_sub_le_lintegral_enorm_fderiv hV hψ hseg
-    rw [add_sub_cancel_right, eNorm_sub_rev] at h₁
-    refine h₁.trans (le_of_eq ?_)
-    congr 1
-    refine setLIntegral_congr_fun measurableSet_Icc fun s hs ↦ ?_
-    simp only [hG_def]
-    rw [indicator_of_mem (hseg s hs)]
-  -- after Jensen's inequality
-  have hpt' : ∀ x ∈ U, ‖ψ (x + h) - ψ x‖ₑ ^ q ≤ ‖h‖ₑ ^ q * ∫⁻ s in I, G (x + h - s • h) ^ q := by
-    intro x hx
-    calc ‖ψ (x + h) - ψ x‖ₑ ^ q ≤ (‖h‖ₑ * ∫⁻ s in I, G (x + h - s • h)) ^ q :=
-          ENNReal.rpow_le_rpow (hpt x hx) hq0.le
-      _ = ‖h‖ₑ ^ q * (∫⁻ s in I, G (x + h - s • h)) ^ q := ENNReal.mul_rpow_of_nonneg _ _ hq0.le
-      _ ≤ ‖h‖ₑ ^ q * ∫⁻ s in I, G (x + h - s • h) ^ q := by
-          gcongr
-          have h₁ := lintegral_mul_rpow_le (μ := volume.restrict I)
-            (w := fun _ ↦ 1) (h := fun s ↦ G (x + h - s • h)) measurable_const
-            (hG.comp (measurable_const.sub (measurable_id.smul measurable_const))) hI1 hq
-          simpa only [one_mul] using h₁
-  have hGm : Measurable fun z : E × ℝ ↦ G (z.1 + h - z.2 • h) ^ q :=
-    (hG.comp ((measurable_fst.add measurable_const).sub
-      (measurable_snd.smul measurable_const))).pow_const q
-  calc ∫⁻ x in A, ‖ψ (x + h) - ψ x‖ₑ ^ q ∂μ
-      ≤ ∫⁻ x in U, ‖ψ (x + h) - ψ x‖ₑ ^ q ∂μ := lintegral_mono_set hAV
-    _ ≤ ∫⁻ x in U, ‖h‖ₑ ^ q * (∫⁻ s in I, G (x + h - s • h) ^ q) ∂μ := setLIntegral_mono' hUm hpt'
-    _ ≤ ∫⁻ x, ‖h‖ₑ ^ q * (∫⁻ s in I, G (x + h - s • h) ^ q) ∂μ := setLIntegral_le_lintegral _ _
-    _ = ‖h‖ₑ ^ q * ∫⁻ s in I, ∫⁻ x, G (x + h - s • h) ^ q ∂μ := by
-        rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hq0.le eNorm_ne_top),
-          lintegral_lintegral_swap hGm.aemeasurable]
-    _ = ‖h‖ₑ ^ q * ∫⁻ _s in I, ∫⁻ y, G y ^ q ∂μ := by
-        congr 1
-        refine setLIntegral_congr_fun measurableSet_Icc fun s _ ↦ ?_
-        simp_rw [add_sub_assoc]
-        exact lintegral_add_right_eq_self (fun y ↦ G y ^ q) (h - s • h)
-    _ = ‖h‖ₑ ^ q * ∫⁻ x in V, ‖fderiv ℝ ψ x‖ₑ ^ q ∂μ := by
-        rw [setLIntegral_const, Real.volume_Icc, sub_zero, ENNReal.ofReal_one, mul_one,
-          ← lintegral_indicator hVm]
-        congr 1
-        refine lintegral_congr fun y ↦ ?_
-        by_cases hy : y ∈ V
-        · simp [hG_def, hy]
-        · simp [hG_def, hy, ENNReal.zero_rpow_of_pos hq0]
+  have hB := (isOpen_setOf_forall_add_smul_mem hV h).measurableSet
+  refine (lintegral_mono_set (t := {x | ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ V}) hAV).trans ?_
+  simpa using lintegral_enorm_sub_rpow_le_of_segments (c := 1) (b := fun x ↦ x) (d := fun _ ↦ -h)
+    hV hψ hV.measurableSet subset_rfl measurable_id measurable_const (ae_of_all _ fun _ ↦ le_rfl)
+    (ae_restrict_of_forall_mem hB fun x hx s hs ↦ by simpa using hx s hs)
+    (fun s _ P _ ↦ (setLIntegral_le_lintegral _ _).trans (by
+      simpa using (lintegral_add_right_eq_self P (s • h)).le)) hq
 
 omit [μ.IsAddHaarMeasure] in
 /-- **Translation estimate for `C¹` functions**: if `ψ` is `C¹` on an open set `V` and
@@ -180,15 +130,9 @@ theorem eLpNorm_sub_comp_add_le_of_contDiffOn [μ.IsAddLeftInvariant] [SigmaFini
       (hm.mono_measure (Measure.restrict_mono h0 le_rfl))
   have hd := (hψ.continuousOn_fderiv_of_isOpen hV le_rfl).aestronglyMeasurable (μ := μ)
     hV.measurableSet
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hf,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hd]
-  calc (∫⁻ x in A, ‖ψ (x + h) - ψ x‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal)
-      ≤ (‖h‖ₑ ^ p.toReal * ∫⁻ x in V, ‖fderiv ℝ ψ x‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) :=
-        ENNReal.rpow_le_rpow (lintegral_sub_comp_add_rpow_le_of_contDiffOn hV hψ hAV hq)
-          (by positivity)
-    _ = _ := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
-          mul_one_div_cancel hq0.ne', ENNReal.rpow_one]
+  rw [eLpNorm_le_iff_lintegral_rpow_le hf hp0 hp, ENNReal.mul_rpow_of_nonneg _ _ hq0.le,
+    eLpNorm_rpow_toReal_eq_lintegral hp0 hp hd]
+  exact lintegral_sub_comp_add_rpow_le_of_contDiffOn hV hψ hAV hq
 
 end Smooth
 
@@ -208,79 +152,12 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_of_subset (hf : MemWkp μ Ω p 1 f) (hp1 
     {A : Set E} {h : E} (hAV : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ V) :
     eLpNorm (fun x ↦ f (x + h) - f x) p (μ.restrict A) ≤
       ‖h‖ₑ * eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω) := by
-  have hVΩ : V ⊆ Ω := hVK.trans hKΩ
-  have hA0 : ∀ x ∈ A, x ∈ V := fun x hx ↦ by simpa using hAV x hx 0 ⟨le_rfl, zero_le_one⟩
-  have hA1 : ∀ x ∈ A, x + h ∈ V := fun x hx ↦ by simpa using hAV x hx 1 ⟨zero_le_one, le_rfl⟩
-  set D := eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)
-  set φ : ℕ → ContDiffBump (0 : E) := fun j ↦ bumpOfRadius E (1 / ((j : ℝ) + 1))
-  have hφ : Tendsto (fun j ↦ (φ j).rOut) atTop (𝓝 0) :=
-    tendsto_bumpOfRadius_one_div_rOut E
-  set ψ : ℕ → E → F := fun j ↦ (φ j).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
-  have hloc : LocallyIntegrableOn f Ω μ := locallyIntegrableOn_of_memLp_restrict hf.memLp hp1
-  -- convergence of the mollifications on `K`
-  have hα := tendsto_eLpNorm_restrict_normed_convolution_sub (μ := μ) hK hKΩ hφ hp1 hp hf.memLp
-  have hβ := hf.tendsto_eLpNorm_restrict_iteratedFDeriv_normed_convolution_sub hp1 hp hK hKΩ hφ
-    le_rfl
-  -- the bound along the mollifications
-  have hbound : ∀ᶠ j in atTop, eLpNorm (fun x ↦ f (x + h) - f x) p (μ.restrict A) ≤
-      eLpNorm (ψ j - f) p (μ.restrict K) +
-        ‖h‖ₑ * (eLpNorm (fun x ↦ iteratedFDeriv ℝ 1 (ψ j) x - weakIteratedFDeriv μ Ω 1 f x) p
-          (μ.restrict K) + D) + eLpNorm (ψ j - f) p (μ.restrict K) := by
-    filter_upwards [hφ.eventually (hK.eventually_subset_shrinkOpens hKΩ)] with j hj
-    have hψ : ContDiffOn ℝ 1 (ψ j) V :=
-      ((contDiffOn_normed_convolution (φ j) hloc).of_le
-        (by exact_mod_cast le_top)).mono (hVK.trans hj)
-    have hdecomp : (fun x ↦ f (x + h) - f x) =
-        ((fun x ↦ f (x + h) - ψ j (x + h)) + fun x ↦ ψ j (x + h) - ψ j x) +
-          fun x ↦ ψ j x - f x := by
-      funext x
-      simp only [Pi.add_apply]
-      abel
-    have hKA : eLpNorm (ψ j - f) p (μ.restrict A) ≤ eLpNorm (ψ j - f) p (μ.restrict K) :=
-      eLpNorm_mono_measure _ (Measure.restrict_mono (fun x hx ↦ hVK (hA0 x hx)) le_rfl)
-    rw [hdecomp]
-    refine (eLpNorm_add_le hp1).trans
-      (add_le_add ((eLpNorm_add_le hp1).trans (add_le_add ?_ ?_)) hKA)
-    · -- the translated difference `f (· + h) - ψ j (· + h)`
-      have hAK : A ⊆ (· + h) ⁻¹' K := fun x hx ↦ hVK (hA1 x hx)
-      calc eLpNorm (fun x ↦ f (x + h) - ψ j (x + h)) p (μ.restrict A)
-          ≤ eLpNorm (fun x ↦ (f - ψ j) (x + h)) p (μ.restrict ((· + h) ⁻¹' K)) :=
-            eLpNorm_mono_measure _ (Measure.restrict_mono hAK le_rfl)
-        _ = eLpNorm (f - ψ j) p (μ.restrict K) := eLpNorm_comp_add_right h (f - ψ j) p K
-        _ = eLpNorm (ψ j - f) p (μ.restrict K) := eLpNorm_sub_comm _ _ _ _
-    · -- the smooth translation estimate
-      refine (eLpNorm_sub_comp_add_le_of_contDiffOn hV hψ hAV hp1 hp).trans ?_
-      gcongr
-      have hD := (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-      have hD1 : ContinuousOn (iteratedFDeriv ℝ 1 (ψ j)) V := by
-        have h1 : iteratedFDeriv ℝ 1 (ψ j) = fun x ↦
-            (continuousMultilinearCurryFin1 ℝ E F).symm (fderiv ℝ (ψ j) x) := by
-          ext x m
-          simp
-        rw [h1]
-        exact (continuousMultilinearCurryFin1 ℝ E F).symm.continuous.comp_continuousOn
-          (hψ.continuousOn_fderiv_of_isOpen hV le_rfl)
-      calc eLpNorm (fderiv ℝ (ψ j)) p (μ.restrict V)
-          = eLpNorm (iteratedFDeriv ℝ 1 (ψ j)) p (μ.restrict V) :=
-            eLpNorm_congr_norm_ae
-              ((hψ.continuousOn_fderiv_of_isOpen hV le_rfl).aestronglyMeasurable hV.measurableSet)
-              (hD1.aestronglyMeasurable hV.measurableSet)
-              (Eventually.of_forall fun x ↦ (norm_iteratedFDeriv_one _).symm)
-        _ ≤ eLpNorm (iteratedFDeriv ℝ 1 (ψ j) - weakIteratedFDeriv μ Ω 1 f) p (μ.restrict V) +
-              eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict V) := by
-            exact eLpNorm_le_eLpNorm_sub_add hp1
-        _ ≤ _ := by
-            gcongr
-            · exact eLpNorm_mono_measure _ (Measure.restrict_mono hVK le_rfl)
-            · exact eLpNorm_mono_measure _ (Measure.restrict_mono hVΩ le_rfl)
-  have hlim : Tendsto (fun j ↦ eLpNorm (ψ j - f) p (μ.restrict K) +
-      ‖h‖ₑ * (eLpNorm (fun x ↦ iteratedFDeriv ℝ 1 (ψ j) x - weakIteratedFDeriv μ Ω 1 f x) p
-        (μ.restrict K) + D) + eLpNorm (ψ j - f) p (μ.restrict K)) atTop
-      (𝓝 (0 + ‖h‖ₑ * (0 + D) + 0)) :=
-    (hα.add (ENNReal.Tendsto.const_mul (hβ.add tendsto_const_nhds) (Or.inr eNorm_ne_top))).add hα
-  rw [zero_add, zero_add, add_zero] at hlim
-  rw [eLpNorm_weakFDeriv]
-  exact ge_of_tendsto hlim hbound
+  refine hf.eLpNorm_comp_sub_le_of_contDiffOn hp1 hp hV hK hVK hKΩ
+    (fun x hx ↦ hVK (by simpa using hAV x hx 0 (by simp))) (T := (· + h)) ENNReal.one_ne_top
+    eNorm_ne_top (fun g _ ↦ ?_) fun ψ hψ ↦ eLpNorm_sub_comp_add_le_of_contDiffOn hV hψ hAV hp1 hp
+  have hAK : A ⊆ (· + h) ⁻¹' K := fun x hx ↦ hVK (by simpa using hAV x hx 1 (by simp))
+  rw [one_mul, ← eLpNorm_comp_add_right h g p K]
+  exact eLpNorm_mono_measure _ (Measure.restrict_mono hAK le_rfl)
 
 /-- **The translation estimate for `W^{1,p}`**: let `f ∈ W^{1,p}(Ω; F)`, `1 ≤ p < ∞`, and let
 `A ⊆ E` and `h ∈ E` be such that the segment `[x, x + h]` lies in `Ω` for every `x ∈ A`. Then

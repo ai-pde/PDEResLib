@@ -20,7 +20,8 @@ with `Dφ`, `D²φ` measured pointwise in the operator norm (at most the Frobeni
 
 * `PDEResLib.integral_prod_rpow_le`: the generalized Hölder inequality
   `∫ ∏ᵢ fᵢ^{aᵢ} ≤ ∏ᵢ (∫ fᵢ)^{aᵢ}` for real functions (from Mathlib's
-  `ENNReal.lintegral_prod_norm_pow_le`).
+  `ENNReal.lintegral_prod_norm_pow_le`); `PDEResLib.integrable_and_integral_mul_rpow_mul_le`: the
+  case `∫ u v^{r-2} w`, with exponents `(r, r/(r-2), r)`.
 * `PDEResLib.integral_norm_fderiv_rpow_le`: the integration-by-parts inequality.
 * `PDEResLib.rpow_one_div_le_of_le_mul_rpow`: `X ≤ C X^{(r-2)/r} ⇒ X^{1/r} ≤ C^{1/2}`.
 * `PDEResLib.rpow_integral_norm_fderiv_rpow_le`, `PDEResLib.eLpNorm_fderiv_le`: (a).
@@ -82,6 +83,55 @@ theorem integral_prod_rpow_le {ι : Type*} (s : Finset ι) {f : ι → E → ℝ
   · rw [ENNReal.toReal_prod]
     refine Finset.prod_congr rfl fun i hi ↦ ?_
     rw [hI i hi, ← ENNReal.toReal_rpow, ENNReal.toReal_ofReal (integral_nonneg (hf0 i hi))]
+
+/-- The integrand of the generalized Hölder inequality is integrable: `∏ᵢ fᵢ^{pᵢ}` is at most
+`∑ᵢ pᵢ fᵢ` for exponents `pᵢ ≥ 0` with `∑ pᵢ = 1`. -/
+theorem integrable_prod_rpow {α ι : Type*} [MeasurableSpace α] {μ : Measure α} (s : Finset ι)
+    {f : ι → α → ℝ} (hf0 : ∀ i ∈ s, ∀ x, 0 ≤ f i x) (hfi : ∀ i ∈ s, Integrable (f i) μ) {a : ι → ℝ}
+    (ha : ∑ i ∈ s, a i = 1) (ha0 : ∀ i ∈ s, 0 ≤ a i) :
+    Integrable (fun x ↦ ∏ i ∈ s, f i x ^ a i) μ :=
+  (integrable_finsetSum s fun i hi ↦ (hfi i hi).const_mul (a i)).mono'
+    (Finset.aemeasurable_fun_prod _ fun i hi ↦
+      (hfi i hi).1.aemeasurable.pow_const _).aestronglyMeasurable
+    (ae_of_all _ fun x ↦ by
+      rw [Real.norm_of_nonneg (Finset.prod_nonneg fun i hi ↦ Real.rpow_nonneg (hf0 i hi x) _)]
+      exact Real.geom_mean_le_arith_mean_weighted s _ _ ha0 ha fun i hi ↦ hf0 i hi x)
+
+/-- **Hölder's inequality with exponents `(r, r/(r-2), r)`**, `r ≥ 2`: for `u, v, w ≥ 0` in `Lʳ`,
+the product `u v^{r-2} w` is integrable and `∫ u v^{r-2} w ≤ ‖u‖_{Lʳ} ‖v‖_{Lʳ}^{r-2} ‖w‖_{Lʳ}`. -/
+theorem integrable_and_integral_mul_rpow_mul_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    {r : ℝ} (hr : 2 ≤ r) {u v w : α → ℝ} (hu0 : 0 ≤ u) (hv0 : 0 ≤ v) (hw0 : 0 ≤ w)
+    (hu : Integrable (fun x ↦ u x ^ r) μ) (hv : Integrable (fun x ↦ v x ^ r) μ)
+    (hw : Integrable (fun x ↦ w x ^ r) μ) :
+    Integrable (fun x ↦ u x * (v x ^ (r - 2) * w x)) μ ∧
+      ∫ x, u x * (v x ^ (r - 2) * w x) ∂μ ≤ (∫ x, u x ^ r ∂μ) ^ (1 / r) *
+        (∫ x, v x ^ r ∂μ) ^ ((r - 2) / r) * (∫ x, w x ^ r ∂μ) ^ (1 / r) := by
+  have hr0 : 0 < r := by linarith
+  have h0 : ∀ i ∈ Finset.univ, ∀ x,
+      0 ≤ ![fun x ↦ u x ^ r, fun x ↦ v x ^ r, fun x ↦ w x ^ r] i x := by
+    simpa [Fin.forall_fin_succ] using ⟨fun x ↦ Real.rpow_nonneg (hu0 x) r,
+      fun x ↦ Real.rpow_nonneg (hv0 x) r, fun x ↦ Real.rpow_nonneg (hw0 x) r⟩
+  have hi : ∀ i ∈ Finset.univ,
+      Integrable (![fun x ↦ u x ^ r, fun x ↦ v x ^ r, fun x ↦ w x ^ r] i) μ := by
+    simpa [Fin.forall_fin_succ] using ⟨hu, hv, hw⟩
+  have ha : ∑ i, ![1 / r, (r - 2) / r, 1 / r] i = 1 := by
+    simp [Fin.sum_univ_three]; field_simp; ring
+  have ha0 : ∀ i ∈ Finset.univ, 0 ≤ ![1 / r, (r - 2) / r, 1 / r] i := by
+    simp [Fin.forall_fin_succ, hr0.le, div_nonneg (sub_nonneg.2 hr) hr0.le]
+  have e (x : α) : (u x ^ r) ^ (1 / r) * (v x ^ r) ^ ((r - 2) / r) * (w x ^ r) ^ (1 / r) =
+      u x * (v x ^ (r - 2) * w x) := by
+    simp only [← Real.rpow_mul (hu0 x), ← Real.rpow_mul (hv0 x), ← Real.rpow_mul (hw0 x),
+      mul_one_div_cancel hr0.ne', mul_div_cancel₀ (r - 2) hr0.ne', Real.rpow_one, mul_assoc]
+  simpa only [Fin.prod_univ_three, Matrix.cons_val, e] using
+    And.intro (integrable_prod_rpow _ h0 hi ha ha0) (integral_prod_rpow_le _ h0 hi ha ha0)
+
+/-- The power `‖f‖^r`, `r > 0`, of a continuous function with compact support is integrable. -/
+theorem integrable_norm_rpow_of_hasCompactSupport {X G : Type*} [TopologicalSpace X]
+    [MeasurableSpace X] [OpensMeasurableSpace X] {μ : Measure X} [IsFiniteMeasureOnCompacts μ]
+    [NormedAddCommGroup G] {f : X → G} (hf : Continuous f)
+    (hc : HasCompactSupport f) {r : ℝ} (hr : 0 < r) : Integrable (fun x ↦ ‖f x‖ ^ r) μ :=
+  (hf.norm.rpow_const fun _ ↦ .inr hr.le).integrable_of_hasCompactSupport
+    (hc.comp_left (g := fun y ↦ ‖y‖ ^ r) (by simp [hr.ne']))
 
 /-! ### The integration-by-parts inequality for `C²_c` functions -/
 
@@ -191,60 +241,19 @@ theorem rpow_integral_norm_fderiv_rpow_le {φ : E → ℝ} (hφ : ContDiff ℝ 2
       (((∫ x, |φ x| ^ r ∂μ) ^ (1 / r)) ^ (1 / 2 : ℝ) *
         ((∫ x, ‖iteratedFDeriv ℝ 2 φ x‖ ^ r ∂μ) ^ (1 / r)) ^ (1 / 2 : ℝ)) := by
   have hr0 : 0 < r := by linarith
-  set X := ∫ x, ‖fderiv ℝ φ x‖ ^ r ∂μ
-  set A := ∫ x, |φ x| ^ r ∂μ
-  set B := ∫ x, ‖iteratedFDeriv ℝ 2 φ x‖ ^ r ∂μ
-  set K : ℝ := (finrank ℝ E : ℝ) + r - 2
-  have hK : 0 ≤ K := by simp only [K]; have : (0 : ℝ) ≤ finrank ℝ E := by positivity
-                        linarith
-  have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by norm_num)
-  have hcs1 : HasCompactSupport fun x ↦ |φ x| ^ r :=
-    hφc.mono fun x hx h ↦ hx (by simp [h, Real.zero_rpow hr0.ne'])
-  have hcs2 : HasCompactSupport fun x ↦ ‖fderiv ℝ φ x‖ ^ r :=
-    (hφc.fderiv ℝ).mono fun x hx h ↦ hx (by simp [h, Real.zero_rpow hr0.ne'])
-  have hcs3 : HasCompactSupport fun x ↦ ‖iteratedFDeriv ℝ 2 φ x‖ ^ r :=
-    (hφc.iteratedFDeriv 2).mono fun x hx h ↦ hx (by
-      dsimp only
-      rw [show iteratedFDeriv ℝ 2 φ x = 0 from h, norm_zero, Real.zero_rpow hr0.ne'])
-  have hi1 : Integrable (fun x ↦ |φ x| ^ r) μ :=
-    (hφ1.continuous.abs.rpow_const fun x ↦ Or.inr hr0.le).integrable_of_hasCompactSupport hcs1
-  have hi2 : Integrable (fun x ↦ ‖fderiv ℝ φ x‖ ^ r) μ :=
-    ((hφ1.continuous_fderiv one_ne_zero).norm.rpow_const
-      fun x ↦ Or.inr hr0.le).integrable_of_hasCompactSupport hcs2
-  have hi3 : Integrable (fun x ↦ ‖iteratedFDeriv ℝ 2 φ x‖ ^ r) μ :=
-    ((hφ.continuous_iteratedFDeriv (by norm_num)).norm.rpow_const
-      fun x ↦ Or.inr hr0.le).integrable_of_hasCompactSupport hcs3
-  have hH := integral_prod_rpow_le (μ := μ) (Finset.univ : Finset (Fin 3))
-    (f := ![fun x ↦ |φ x| ^ r, fun x ↦ ‖fderiv ℝ φ x‖ ^ r,
-      fun x ↦ ‖iteratedFDeriv ℝ 2 φ x‖ ^ r])
-    (fun i _ x ↦ by fin_cases i <;> simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val',
-      Matrix.cons_val_fin_one, Matrix.cons_val_zero, Fin.mk_one, Matrix.cons_val_one,
-      Fin.reduceFinMk, Matrix.cons_val] <;> positivity)
-    (fun i _ ↦ by fin_cases i <;> simp [hi1, hi2, hi3])
-    (a := ![1 / r, (r - 2) / r, 1 / r]) (by simp [Fin.sum_univ_three]; field_simp; ring)
-    (fun i _ ↦ by fin_cases i <;> simp only [one_div, Fin.zero_eta, Fin.isValue,
-      Matrix.cons_val_zero, inv_nonneg, Fin.mk_one, Matrix.cons_val_one, Fin.reduceFinMk,
-      Matrix.cons_val] <;> positivity)
-  simp only [Fin.prod_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] at hH
-  have e : ∀ x, (|φ x| ^ r) ^ (1 / r) * (‖fderiv ℝ φ x‖ ^ r) ^ ((r - 2) / r) *
-      (‖iteratedFDeriv ℝ 2 φ x‖ ^ r) ^ (1 / r) =
-      |φ x| * (‖fderiv ℝ φ x‖ ^ (r - 2) * ‖iteratedFDeriv ℝ 2 φ x‖) := fun x ↦ by
-    rw [← Real.rpow_mul (abs_nonneg _), ← Real.rpow_mul (norm_nonneg _),
-      ← Real.rpow_mul (norm_nonneg _), mul_one_div_cancel hr0.ne', Real.rpow_one,
-      Real.rpow_one, show r * ((r - 2) / r) = r - 2 by field_simp]
-    ring
-  simp_rw [e] at hH
-  have h1 := integral_norm_fderiv_rpow_le (μ := μ) hφ hφc hr
-  have hmain : X ≤ (K * A ^ (1 / r) * B ^ (1 / r)) * X ^ ((r - 2) / r) := by
-    refine h1.trans ((mul_le_mul_of_nonneg_left hH hK).trans (le_of_eq ?_))
-    ring
-  have hA : 0 ≤ A := integral_nonneg fun x ↦ by positivity
-  have hB : 0 ≤ B := integral_nonneg fun x ↦ by positivity
-  refine (rpow_one_div_le_of_le_mul_rpow hr (integral_nonneg fun x ↦ by positivity)
-    (by positivity) hmain).trans (le_of_eq ?_)
-  rw [Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow hK (by positivity)]
-  ring
+  have hK : 0 ≤ (finrank ℝ E : ℝ) + r - 2 := by
+    linarith [(Nat.cast_nonneg (finrank ℝ E) : (0 : ℝ) ≤ _)]
+  have h := (integral_norm_fderiv_rpow_le (μ := μ) hφ hφc hr).trans
+    (mul_le_mul_of_nonneg_left (integrable_and_integral_mul_rpow_mul_le hr
+      (fun _ ↦ abs_nonneg _) (fun _ ↦ norm_nonneg _) (fun _ ↦ norm_nonneg _)
+      (integrable_norm_rpow_of_hasCompactSupport hφ.continuous hφc hr0)
+      (integrable_norm_rpow_of_hasCompactSupport (hφ.continuous_fderiv two_ne_zero)
+        (hφc.fderiv ℝ) hr0)
+      (integrable_norm_rpow_of_hasCompactSupport (hφ.continuous_iteratedFDeriv le_rfl)
+        (hφc.iteratedFDeriv 2) hr0)).2 hK)
+  rw [← Real.mul_rpow (by positivity) (by positivity), ← Real.mul_rpow hK (by positivity)]
+  exact rpow_one_div_le_of_le_mul_rpow hr (integral_nonneg fun x ↦ by positivity)
+    (by positivity) (h.trans_eq (by ring))
 
 /-- **Gradient interpolation with the sup norm** (Evans, Chapter 5, Problem 10(b)): for
 `φ ∈ C²_c(E)`, `n = dim E` and `1 ≤ p`,
@@ -255,76 +264,47 @@ theorem rpow_integral_norm_fderiv_rpow_le_eLpNorm_top {φ : E → ℝ} (hφ : Co
     (∫ x, ‖fderiv ℝ φ x‖ ^ (2 * p) ∂μ) ^ (1 / (2 * p)) ≤
       ((finrank ℝ E : ℝ) + 2 * p - 2) ^ (1 / 2 : ℝ) * (((eLpNorm φ ⊤ μ).toReal) ^ (1 / 2 : ℝ) *
         ((∫ x, ‖iteratedFDeriv ℝ 2 φ x‖ ^ p ∂μ) ^ (1 / p)) ^ (1 / 2 : ℝ)) := by
-  set r := 2 * p
-  have hr : 2 ≤ r := by simp only [r]; linarith
   have hp0 : 0 < p := by linarith
-  have hr0 : 0 < r := by linarith
-  set X := ∫ x, ‖fderiv ℝ φ x‖ ^ r ∂μ
-  set B := ∫ x, ‖iteratedFDeriv ℝ 2 φ x‖ ^ p ∂μ
-  set M := (eLpNorm φ ⊤ μ).toReal
-  set K : ℝ := (finrank ℝ E : ℝ) + r - 2
-  have hK : 0 ≤ K := by simp only [K]; have : (0 : ℝ) ≤ finrank ℝ E := by positivity
-                        linarith
-  have hM : 0 ≤ M := ENNReal.toReal_nonneg
-  have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by norm_num)
-  have hφM : ∀ᵐ x ∂μ, |φ x| ≤ M := by
-    have hmem : MemLp φ ⊤ μ := hφ1.continuous.memLp_of_hasCompactSupport hφc
+  have hr : 2 ≤ 2 * p := by linarith
+  have hr0 : 0 < 2 * p := by linarith
+  have hK : 0 ≤ (finrank ℝ E : ℝ) + 2 * p - 2 := by
+    linarith [(Nat.cast_nonneg (finrank ℝ E) : (0 : ℝ) ≤ _)]
+  have hD := hφ.continuous_fderiv two_ne_zero
+  have hD2 := hφ.continuous_iteratedFDeriv (m := 2) le_rfl
+  have hY : Continuous fun x ↦ ‖fderiv ℝ φ x‖ ^ (2 * p - 2) * ‖iteratedFDeriv ℝ 2 φ x‖ :=
+    (hD.norm.rpow_const fun x ↦ .inr (by linarith)).mul hD2.norm
+  have hYs : HasCompactSupport fun x ↦ ‖fderiv ℝ φ x‖ ^ (2 * p - 2) * ‖iteratedFDeriv ℝ 2 φ x‖ :=
+    (hφc.iteratedFDeriv 2).norm.mul_left
+  have h1 : ∫ x, |φ x| * (‖fderiv ℝ φ x‖ ^ (2 * p - 2) * ‖iteratedFDeriv ℝ 2 φ x‖) ∂μ ≤
+      (eLpNorm φ ⊤ μ).toReal *
+        ∫ x, ‖fderiv ℝ φ x‖ ^ (2 * p - 2) * ‖iteratedFDeriv ℝ 2 φ x‖ ∂μ := by
+    rw [← integral_const_mul]
+    refine integral_mono_ae ((hφ.continuous.abs.mul hY).integrable_of_hasCompactSupport
+      hYs.mul_left) ((continuous_const.mul hY).integrable_of_hasCompactSupport hYs.mul_left) ?_
+    have hmem : MemLp φ ⊤ μ := hφ.continuous.memLp_of_hasCompactSupport hφc
     filter_upwards [ae_le_eLpNormEssSup (f := φ) (μ := μ)] with x hx
     rw [← eLpNorm_exponent_top hmem.aestronglyMeasurable] at hx
-    have := ENNReal.toReal_mono hmem.eLpNorm_ne_top hx
-    rwa [toReal_eNorm, Real.norm_eq_abs] at this
-  have hY : Continuous fun x ↦ ‖fderiv ℝ φ x‖ ^ (r - 2) * ‖iteratedFDeriv ℝ 2 φ x‖ :=
-    ((hφ1.continuous_fderiv one_ne_zero).norm.rpow_const fun x ↦ Or.inr (by linarith)).mul
-      (hφ.continuous_iteratedFDeriv (by norm_num)).norm
-  have hYs : HasCompactSupport fun x ↦ ‖fderiv ℝ φ x‖ ^ (r - 2) * ‖iteratedFDeriv ℝ 2 φ x‖ :=
-    (hφc.iteratedFDeriv 2).norm.mul_left
-  have h1 := integral_norm_fderiv_rpow_le (μ := μ) hφ hφc hr
-  have h2 : ∫ x, |φ x| * (‖fderiv ℝ φ x‖ ^ (r - 2) * ‖iteratedFDeriv ℝ 2 φ x‖) ∂μ ≤
-      M * ∫ x, ‖fderiv ℝ φ x‖ ^ (r - 2) * ‖iteratedFDeriv ℝ 2 φ x‖ ∂μ := by
-    rw [← integral_const_mul]
-    refine integral_mono_ae ((hφ1.continuous.abs.mul hY).integrable_of_hasCompactSupport
-      hYs.mul_left) ((continuous_const.mul hY).integrable_of_hasCompactSupport hYs.mul_left) ?_
-    filter_upwards [hφM] with x hx
-    exact mul_le_mul_of_nonneg_right hx (by positivity)
-  have hi2 : Integrable (fun x ↦ ‖fderiv ℝ φ x‖ ^ r) μ :=
-    ((hφ1.continuous_fderiv one_ne_zero).norm.rpow_const
-      fun x ↦ Or.inr hr0.le).integrable_of_hasCompactSupport
-      ((hφc.fderiv ℝ).mono fun x hx h ↦ hx (by
-        dsimp only; rw [show fderiv ℝ φ x = 0 from h, norm_zero, Real.zero_rpow hr0.ne']))
-  have hi3 : Integrable (fun x ↦ ‖iteratedFDeriv ℝ 2 φ x‖ ^ p) μ :=
-    ((hφ.continuous_iteratedFDeriv (by norm_num)).norm.rpow_const
-      fun x ↦ Or.inr hp0.le).integrable_of_hasCompactSupport
-      ((hφc.iteratedFDeriv 2).mono fun x hx h ↦ hx (by
-        dsimp only; rw [show iteratedFDeriv ℝ 2 φ x = 0 from h, norm_zero,
-          Real.zero_rpow hp0.ne']))
-  have hH := integral_prod_rpow_le (μ := μ) (Finset.univ : Finset (Fin 2))
-    (f := ![fun x ↦ ‖fderiv ℝ φ x‖ ^ r, fun x ↦ ‖iteratedFDeriv ℝ 2 φ x‖ ^ p])
-    (fun i _ x ↦ by fin_cases i <;> simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val',
-      Matrix.cons_val_fin_one, Matrix.cons_val_zero, Fin.mk_one,
-      Matrix.cons_val_one] <;> positivity)
-    (fun i _ ↦ by fin_cases i <;> simp [hi2, hi3])
-    (a := ![(p - 1) / p, 1 / p]) (by simp [Fin.sum_univ_two]; field_simp; ring)
-    (fun i _ ↦ by fin_cases i <;> simp only [one_div, Fin.zero_eta, Fin.isValue,
-      Matrix.cons_val_zero, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-      inv_nonneg] <;> positivity)
-  simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hH
-  have e : ∀ x, (‖fderiv ℝ φ x‖ ^ r) ^ ((p - 1) / p) * (‖iteratedFDeriv ℝ 2 φ x‖ ^ p) ^ (1 / p) =
-      ‖fderiv ℝ φ x‖ ^ (r - 2) * ‖iteratedFDeriv ℝ 2 φ x‖ := fun x ↦ by
-    rw [← Real.rpow_mul (norm_nonneg _), ← Real.rpow_mul (norm_nonneg _),
-      mul_one_div_cancel hp0.ne', Real.rpow_one, show r * ((p - 1) / p) = r - 2 by
-        simp only [r]; field_simp]
-  simp_rw [e] at hH
-  have hmain : X ≤ (K * M * B ^ (1 / p)) * X ^ ((r - 2) / r) := by
-    have e2 : (r - 2) / r = (p - 1) / p := by simp only [r]; field_simp
-    rw [e2]
-    calc X ≤ K * (M * (X ^ ((p - 1) / p) * B ^ (1 / p))) :=
-          h1.trans (mul_le_mul_of_nonneg_left (h2.trans (mul_le_mul_of_nonneg_left hH hM)) hK)
-      _ = (K * M * B ^ (1 / p)) * X ^ ((p - 1) / p) := by ring
-  have hB : 0 ≤ B := integral_nonneg fun x ↦ by positivity
-  refine (rpow_one_div_le_of_le_mul_rpow hr (integral_nonneg fun x ↦ by positivity)
-    (by positivity) hmain).trans (le_of_eq ?_)
-  rw [Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow hK hM]
-  ring
+    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    simpa using ENNReal.toReal_mono hmem.eLpNorm_ne_top hx
+  have h2 := integral_prod_rpow_le (μ := μ) Finset.univ
+    (f := ![fun x ↦ ‖fderiv ℝ φ x‖ ^ (2 * p), fun x ↦ ‖iteratedFDeriv ℝ 2 φ x‖ ^ p])
+    (a := ![(p - 1) / p, 1 / p])
+    (by simpa [Fin.forall_fin_succ] using ⟨fun x ↦ by positivity, fun x ↦ by positivity⟩)
+    (by simpa [Fin.forall_fin_succ] using
+      ⟨integrable_norm_rpow_of_hasCompactSupport hD (hφc.fderiv ℝ) hr0,
+      integrable_norm_rpow_of_hasCompactSupport hD2 (hφc.iteratedFDeriv 2) hp0⟩)
+    (by simp [Fin.sum_univ_two]; field_simp; ring)
+    (by simp [Fin.forall_fin_succ, hp0.le, div_nonneg (sub_nonneg.2 hp) hp0.le])
+  have e1 : 2 * p * ((p - 1) / p) = 2 * p - 2 := by field_simp
+  have e2 : (2 * p - 2) / (2 * p) = (p - 1) / p := by field_simp
+  simp only [Fin.prod_univ_two, Matrix.cons_val, ← Real.rpow_mul (norm_nonneg _), e1,
+    mul_one_div_cancel hp0.ne', Real.rpow_one] at h2
+  rw [← Real.mul_rpow ENNReal.toReal_nonneg (by positivity), ← Real.mul_rpow hK (by positivity)]
+  refine rpow_one_div_le_of_le_mul_rpow hr (integral_nonneg fun x ↦ by positivity)
+    (by positivity) ?_
+  rw [e2]
+  exact ((integral_norm_fderiv_rpow_le (μ := μ) hφ hφc hr).trans (mul_le_mul_of_nonneg_left
+    (h1.trans (mul_le_mul_of_nonneg_left h2 ENNReal.toReal_nonneg)) hK)).trans_eq (by ring)
 
 /-- **Gradient interpolation in `Lᵖ`, `eLpNorm` form**: for `φ ∈ C²_c(E)` and `2 ≤ p < ∞`,
 `‖Dφ‖_{Lᵖ} ≤ (n + p - 2)^{1/2} ‖φ‖_{Lᵖ}^{1/2} ‖D²φ‖_{Lᵖ}^{1/2}`. -/
@@ -358,64 +338,7 @@ theorem eLpNorm_fderiv_le {φ : E → ℝ} (hφ : ContDiff ℝ 2 φ) (hφc : Has
 
 /-! ### Gradient interpolation on `W₀^{2,p}(Ω)` -/
 
-omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
-  [μ.IsAddHaarMeasure] in
-/-- `‖f‖_p ≤ ‖f - g‖_p + ‖g‖_p` (`1 ≤ p`), through real-valued pointwise norms. -/
-private theorem eLpNorm_le_eLpNorm_sub_add {G : Type*} [NormedAddCommGroup G] {ν : Measure E}
-    {p : ℝ≥0∞} (hp : 1 ≤ p) {f g : E → G} (hf : AEStronglyMeasurable f ν)
-    (hg : AEStronglyMeasurable g ν) :
-    eLpNorm f p ν ≤ eLpNorm (fun x ↦ f x - g x) p ν + eLpNorm g p ν :=
-  calc eLpNorm f p ν ≤ eLpNorm (fun x ↦ ‖f x - g x‖ + ‖g x‖) p ν :=
-        eLpNorm_mono_real hf fun x ↦ by simpa using norm_add_le (f x - g x) (g x)
-    _ ≤ eLpNorm (fun x ↦ ‖f x - g x‖) p ν + eLpNorm (fun x ↦ ‖g x‖) p ν :=
-        eLpNorm_add_le (f := fun x ↦ ‖f x - g x‖) (g := fun x ↦ ‖g x‖) hp
-    _ = _ := by
-      have hsub : AEStronglyMeasurable (fun x ↦ f x - g x) ν := hf.sub hg
-      rw [eLpNorm_norm _ hsub, eLpNorm_norm _ hg]
-
 variable {Ω : Opens E}
-
-/-- The bound for a single test function, with the errors to `u` made explicit. -/
-private theorem eLpNorm_weakFDeriv_le_of_testFunction {p : ℝ≥0∞} (hp2 : 2 ≤ p) (hpt : p ≠ ⊤)
-    {u : E → ℝ} (hW : MemWkp μ Ω p 2 u) (φ : 𝓓(Ω, ℝ)) :
-    eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) ≤
-      eLpNorm (fun x ↦ fderiv ℝ φ x - weakFDeriv μ Ω u x) p (μ.restrict Ω) +
-        ENNReal.ofReal (√((finrank ℝ E : ℝ) + p.toReal - 2)) *
-          (eLpNorm (fun x ↦ φ x - u x) p (μ.restrict Ω) + eLpNorm u p (μ.restrict Ω)) ^
-            (1 / 2 : ℝ) *
-          (eLpNorm (fun x ↦ iteratedFDeriv ℝ 2 φ x - weakIteratedFDeriv μ Ω 2 u x) p
-            (μ.restrict Ω) + eLpNorm (weakIteratedFDeriv μ Ω 2 u) p (μ.restrict Ω)) ^
-              (1 / 2 : ℝ) := by
-  have hp1 : 1 ≤ p := le_trans (by norm_num) hp2
-  have hc' : ContDiff ℝ ((2 : ℕ∞) : WithTop ℕ∞) φ := φ.contDiff.of_le (WithTop.coe_le_coe.2 le_top)
-  have hc : ContDiff ℝ 2 φ := hc'
-  have hsupp : tsupport φ ⊆ Ω := φ.tsupport_subset
-  have hcl := eLpNorm_fderiv_le (μ := μ) hc φ.hasCompactSupport hp2 hpt
-  have e0 : eLpNorm φ p (μ.restrict Ω) = eLpNorm φ p μ :=
-    eLpNorm_restrict_eq_of_support_subset (by fun_prop) ((subset_tsupport _).trans hsupp)
-  have e2 : eLpNorm (iteratedFDeriv ℝ 2 φ) p (μ.restrict Ω) =
-      eLpNorm (iteratedFDeriv ℝ 2 φ) p μ :=
-    eLpNorm_restrict_eq_of_support_subset (by fun_prop) (ε := E [×2]→L[ℝ] ℝ)
-      ((subset_tsupport _).trans ((tsupport_iteratedFDeriv_subset 2).trans hsupp))
-  rw [← e0, ← eLpNorm_fderiv_restrict_eq_of_tsupport_subset (μ := μ) hsupp p, ← e2] at hcl
-  have hφm : AEStronglyMeasurable φ (μ.restrict Ω) := φ.continuous.aestronglyMeasurable
-  have hDφ : AEStronglyMeasurable (fderiv ℝ φ) (μ.restrict Ω) :=
-    (hc.continuous_fderiv (by norm_num)).aestronglyMeasurable
-  have hD2φ : AEStronglyMeasurable (iteratedFDeriv ℝ 2 φ) (μ.restrict Ω) :=
-    (hc.continuous_iteratedFDeriv le_rfl).aestronglyMeasurable
-  have h1 := eLpNorm_le_eLpNorm_sub_add hp1
-    (hW.memLp_weakFDeriv (by norm_num)).aestronglyMeasurable hDφ
-  have h0 := eLpNorm_le_eLpNorm_sub_add hp1 hφm hW.memLp.aestronglyMeasurable
-  have h2 := eLpNorm_le_eLpNorm_sub_add hp1 hD2φ
-    (hW.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-  rw [eLpNorm_congr_norm_ae (f := fun x ↦ weakFDeriv μ Ω u x - fderiv ℝ φ x)
-    (g := fun x ↦ fderiv ℝ φ x - weakFDeriv μ Ω u x)
-    ((hW.memLp_weakFDeriv (by norm_num)).aestronglyMeasurable.sub hDφ)
-    (hDφ.sub (hW.memLp_weakFDeriv (by norm_num)).aestronglyMeasurable)
-    (ae_of_all _ fun x ↦ norm_sub_rev (weakFDeriv μ Ω u x)
-    (fderiv ℝ φ x))] at h1
-  refine h1.trans (add_le_add le_rfl (hcl.trans ?_))
-  gcongr
 
 /-- **Gradient interpolation on `W₀^{2,p}(Ω)`**, any open `Ω`, `2 ≤ p < ∞`:
 `‖Du‖_{Lᵖ(Ω)} ≤ (n + p - 2)^{1/2} ‖u‖_{Lᵖ(Ω)}^{1/2} ‖D²u‖_{Lᵖ(Ω)}^{1/2}`, with `Du`, `D²u`
@@ -426,53 +349,35 @@ theorem MemWkpZero.eLpNorm_weakFDeriv_le {p : ℝ≥0∞} {u : E → ℝ} (hu : 
       ENNReal.ofReal (√((finrank ℝ E : ℝ) + p.toReal - 2)) *
         eLpNorm u p (μ.restrict Ω) ^ (1 / 2 : ℝ) *
           eLpNorm (weakIteratedFDeriv μ Ω 2 u) p (μ.restrict Ω) ^ (1 / 2 : ℝ) := by
+  have : Fact (1 ≤ p) := ⟨one_le_two.trans hp2⟩
   obtain ⟨hW, φ, hφ⟩ := hu
-  set ν := μ.restrict Ω
-  set c := ENNReal.ofReal (√((finrank ℝ E : ℝ) + p.toReal - 2))
-  have ht0 : Tendsto (fun n ↦ eLpNorm (fun x ↦ φ n x - u x) p ν) atTop (𝓝 0) := by
-    refine (hφ 0 (Nat.zero_le _)).congr fun n ↦ ?_
-    have : (fun x ↦ iteratedFDeriv ℝ 0 (φ n) x - weakIteratedFDeriv μ Ω 0 u x) =
-        fun x ↦ (continuousMultilinearCurryFin0 ℝ E ℝ).symm (φ n x - u x) := by
-      funext x
-      rw [weakIteratedFDeriv_zero_apply, map_sub]
-      congr 1
-    rw [this]
-    exact eLpNorm_linearIsometryEquiv_comp _ _
-  have ht1 : Tendsto (fun n ↦ eLpNorm (fun x ↦ fderiv ℝ (φ n) x - weakFDeriv μ Ω u x) p ν)
-      atTop (𝓝 0) := by
-    refine (hφ 1 (by norm_num)).congr fun n ↦ ?_
-    have : (fun x ↦ iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ Ω 1 u x) =
-        fun x ↦ (continuousMultilinearCurryFin1 ℝ E ℝ).symm
-          (fderiv ℝ (φ n) x - weakFDeriv μ Ω u x) := by
-      funext x
-      rw [weakIteratedFDeriv_one_eq, map_sub]
-      congr 1
-      ext m; simp [iteratedFDeriv_one_apply]
-    rw [this]
-    exact eLpNorm_linearIsometryEquiv_comp _ _
-  have ht2 := hφ 2 le_rfl
-  have hA : eLpNorm u p ν ≠ ⊤ := hW.memLp.eLpNorm_ne_top
-  have hB : eLpNorm (weakIteratedFDeriv μ Ω 2 u) p ν ≠ ⊤ :=
-    (hW.memLp_weakIteratedFDeriv le_rfl).eLpNorm_ne_top
-  have hrpow : ∀ {a : ℕ → ℝ≥0∞} {A : ℝ≥0∞}, Tendsto a atTop (𝓝 0) →
-      Tendsto (fun n ↦ (a n + A) ^ (1 / 2 : ℝ)) atTop (𝓝 (A ^ (1 / 2 : ℝ))) :=
-    fun {a A} ha ↦ by
-      have := ((ENNReal.continuous_rpow_const (y := 1 / 2)).tendsto (0 + A)).comp
-        (ha.add_const A)
-      simpa [Function.comp_def] using this
-  have hlim : Tendsto (fun n ↦ eLpNorm (fun x ↦ fderiv ℝ (φ n) x - weakFDeriv μ Ω u x) p ν +
-      c * (eLpNorm (fun x ↦ φ n x - u x) p ν + eLpNorm u p ν) ^ (1 / 2 : ℝ) *
-        (eLpNorm (fun x ↦ iteratedFDeriv ℝ 2 (φ n) x - weakIteratedFDeriv μ Ω 2 u x) p ν +
-          eLpNorm (weakIteratedFDeriv μ Ω 2 u) p ν) ^ (1 / 2 : ℝ)) atTop
-      (𝓝 (0 + c * eLpNorm u p ν ^ (1 / 2 : ℝ) *
-        eLpNorm (weakIteratedFDeriv μ Ω 2 u) p ν ^ (1 / 2 : ℝ))) := by
-    refine ht1.add (ENNReal.Tendsto.mul (ENNReal.Tendsto.const_mul (hrpow ht0)
-      (Or.inr ENNReal.ofReal_ne_top)) (Or.inr ?_) (hrpow ht2) (Or.inr ?_))
-    · exact ENNReal.rpow_ne_top_of_nonneg (by norm_num) hB
-    · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-        (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hA)
-  rw [zero_add] at hlim
-  exact ge_of_tendsto hlim (Eventually.of_forall fun n ↦
-    eLpNorm_weakFDeriv_le_of_testFunction hp2 hpt hW (φ n))
+  have h0 := hφ 0 zero_le_two
+  have h1 := hφ 1 one_le_two
+  simp only [eLpNorm_iteratedFDeriv_zero_sub, eLpNorm_iteratedFDeriv_one_sub] at h0 h1
+  have hW2 := hW.memLp_weakIteratedFDeriv le_rfl
+  have l0 := (tendsto_eLpNorm_of_tendsto_eLpNorm_sub hW.memLp h0).ennrpow_const (1 / 2 : ℝ)
+  have l2 := (tendsto_eLpNorm_of_tendsto_eLpNorm_sub (F := fun n ↦ iteratedFDeriv ℝ 2 (φ n))
+    hW2 (hφ 2 le_rfl)).ennrpow_const (1 / 2 : ℝ)
+  have hle (n : ℕ) : eLpNorm (fderiv ℝ (φ n)) p (μ.restrict Ω) ≤
+      ENNReal.ofReal (√((finrank ℝ E : ℝ) + p.toReal - 2)) *
+        eLpNorm (φ n) p (μ.restrict Ω) ^ (1 / 2 : ℝ) *
+          eLpNorm (iteratedFDeriv ℝ 2 (φ n)) p (μ.restrict Ω) ^ (1 / 2 : ℝ) := by
+    have hc' : ContDiff ℝ ((2 : ℕ∞) : WithTop ℕ∞) (φ n) :=
+      (φ n).contDiff.of_le (WithTop.coe_le_coe.2 le_top)
+    have hc : ContDiff ℝ 2 (φ n) := hc'
+    have hs := (φ n).tsupport_subset
+    have e2 : eLpNorm (iteratedFDeriv ℝ 2 (φ n)) p (μ.restrict Ω) =
+        eLpNorm (iteratedFDeriv ℝ 2 (φ n)) p μ :=
+      eLpNorm_restrict_eq_of_support_subset (by fun_prop) (ε := E [×2]→L[ℝ] ℝ)
+        ((subset_tsupport _).trans ((tsupport_iteratedFDeriv_subset 2).trans hs))
+    rw [eLpNorm_fderiv_restrict_eq_of_tsupport_subset hs, e2,
+      eLpNorm_restrict_eq_of_support_subset (by fun_prop) ((subset_tsupport _).trans hs)]
+    exact eLpNorm_fderiv_le hc (φ n).hasCompactSupport hp2 hpt
+  have hr {x : ℝ≥0∞} (hx : x ≠ ⊤) : x ^ (1 / 2 : ℝ) ≠ ⊤ :=
+    ENNReal.rpow_ne_top_of_nonneg (by norm_num) hx
+  exact le_of_tendsto_of_tendsto' (tendsto_eLpNorm_of_tendsto_eLpNorm_sub
+    (hW.memLp_weakFDeriv one_le_two) h1) (ENNReal.Tendsto.mul (ENNReal.Tendsto.const_mul l0
+      (.inr ENNReal.ofReal_ne_top)) (.inr (hr hW2.eLpNorm_ne_top)) l2
+      (.inr (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (hr hW.memLp.eLpNorm_ne_top)))) hle
 
 end PDEResLib

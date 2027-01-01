@@ -40,7 +40,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 convex of diameter at most `D`, `S ⊆ U` with `0 < μ(S) < ∞`, `φ ∈ C¹(U)` integrable on
 `S` and `x ∈ U`, `|φ(x) - ⨍_S φ| ≤ μ(S)⁻¹ (Dⁿ / n) ∫_U |x - z|^{1-n} |Dφ(z)| dz`. -/
 theorem enorm_sub_setAverage_le_of_contDiffOn (hn : 0 < finrank ℝ E) {U : Set E}
-    (hU : IsOpen U) (hconv : Convex ℝ U) {D : ℝ} (hD : 0 < D)
+    (hU : IsOpen U) (hconv : Convex ℝ U) {D : ℝ}
     (hdiam : ∀ x ∈ U, ∀ y ∈ U, ‖x - y‖ ≤ D) {S : Set E} (hSU : S ⊆ U)
     (hS0 : μ S ≠ 0) (hSt : μ S ≠ ∞) {φ : E → F} (hφ : ContDiffOn ℝ 1 φ U)
     (hint : IntegrableOn φ S μ) {x : E} (hx : x ∈ U) :
@@ -55,7 +55,7 @@ theorem enorm_sub_setAverage_le_of_contDiffOn (hn : 0 < finrank ℝ E) {U : Set 
   rw [e, mul_assoc]
   refine (enorm_setAverage_le _ _).trans (mul_le_mul_right ?_ _)
   simp only [eNorm_sub_rev (φ x)]
-  refine (lintegral_mono_set hSU).trans ((lintegral_enorm_sub_le_of_convex hU hconv hφ hx hD
+  refine (lintegral_mono_set hSU).trans ((lintegral_enorm_sub_le_of_convex hU hconv hφ hx
     fun y hy ↦ by simpa [dist_eq_norm] using hdiam y hy x hx).trans_eq ?_)
   congr 1
   refine lintegral_congr_ae (ae_restrict_of_ae ?_)
@@ -79,7 +79,7 @@ theorem measurable_lintegral_rieszKernel_mul [SigmaFinite μ] {Ω : Set E} {h : 
 diameter at most `D`, `S ⊆ Ω` with `μ(S) > 0` and `u ∈ W^{1,1}(Ω; F)`,
 `|u(x) - ⨍_S u| ≤ μ(S)⁻¹ (Dⁿ / n) ∫_Ω |x - z|^{1-n} |Du(z)| dz` for a.e. `x ∈ Ω`. -/
 theorem MemWkp.ae_enorm_sub_setAverage_le (hn : 0 < finrank ℝ E) {Ω : Opens E}
-    (hconv : Convex ℝ (Ω : Set E)) {D : ℝ} (hD : 0 < D)
+    (hconv : Convex ℝ (Ω : Set E)) {D : ℝ}
     (hdiam : ∀ x ∈ (Ω : Set E), ∀ y ∈ (Ω : Set E), ‖x - y‖ ≤ D) {S : Set E}
     (hSΩ : S ⊆ Ω) (hS0 : μ S ≠ 0) {u : E → F} (hu : MemWkp μ Ω 1 1 u) :
     ∀ᵐ x ∂μ.restrict Ω, ‖u x - ⨍ y in S, u y ∂μ‖ₑ ≤
@@ -130,7 +130,7 @@ theorem MemWkp.ae_enorm_sub_setAverage_le (hn : 0 < finrank ℝ E) {Ω : Opens E
   -- the pointwise bound
   have hpt : ∀ m, ∀ x ∈ (Ω : Set E), L x ≤ e m x + a m + c * (R x + V m x) := by
     intro m x hx
-    have hA := enorm_sub_setAverage_le_of_contDiffOn (μ := μ) hn Ω.isOpen hconv hD hdiam hSΩ
+    have hA := enorm_sub_setAverage_le_of_contDiffOn (μ := μ) hn Ω.isOpen hconv hdiam hSΩ
       hS0 hSt ((φ m).contDiff.of_le (by exact_mod_cast le_top)).contDiffOn
       (hφi m).integrableOn hx
     have hfd : ∀ z, ‖fderiv ℝ (φ m) z‖ₑ ≤ Du z + δ m z := fun z ↦ by

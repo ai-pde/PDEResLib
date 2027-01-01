@@ -85,34 +85,10 @@ theorem MemWkp.exists_contDiff_tendsto (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p
       Tendsto (fun k ↦ eLpNorm (fun x ↦ fderiv ℝ (ψ k) x - weakFDeriv μ ⊤ f x) p μ) atTop
         (𝓝 0) := by
   obtain ⟨φ, hφ⟩ := hf.exists_testFunction_tendsto hp1 hpt
-  have hfD (j : ℕ) (hj : j ≤ 1) : AEStronglyMeasurable (weakIteratedFDeriv μ ⊤ j f) μ := by
-    simpa only [restrict_top_eq] using (hf.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
-  have hfm : AEStronglyMeasurable f μ := by
-    simpa only [restrict_top_eq] using hf.memLp.aestronglyMeasurable
-  have hDfm : AEStronglyMeasurable (weakFDeriv μ ⊤ f) μ := by
-    simpa only [restrict_top_eq] using (hf.memLp_weakFDeriv le_rfl).aestronglyMeasurable
-  refine ⟨fun k ↦ φ k, fun k ↦ (φ k).contDiff.of_le (by exact_mod_cast le_top),
-    fun k ↦ (φ k).hasCompactSupport, (hφ 0 (Nat.zero_le _)).congr fun k ↦ ?_,
-    (hφ 1 le_rfl).congr fun k ↦ ?_⟩
-  · refine eLpNorm_congr_norm_ae
-      ((continuous_iteratedFDeriv_testFunction (φ k) 0).aestronglyMeasurable.sub
-      (hfD 0 (by decide)))
-      ((φ k).contDiff.continuous.aestronglyMeasurable.sub hfm) (Eventually.of_forall fun x ↦ ?_)
-    have : iteratedFDeriv ℝ 0 (φ k) x - weakIteratedFDeriv μ ⊤ 0 f x =
-        (continuousMultilinearCurryFin0 ℝ E F).symm (φ k x - f x) := by
-      rw [weakIteratedFDeriv_zero_apply, map_sub]
-      congr 1
-    rw [this, LinearIsometryEquiv.norm_map]
-  · refine eLpNorm_congr_norm_ae
-      ((continuous_iteratedFDeriv_testFunction (φ k) 1).aestronglyMeasurable.sub (hfD 1 le_rfl))
-      (((φ k).contDiff.continuous_fderiv (by simp)).aestronglyMeasurable.sub hDfm)
-      (Eventually.of_forall fun x ↦ ?_)
-    have : iteratedFDeriv ℝ 1 (φ k) x - weakIteratedFDeriv μ ⊤ 1 f x =
-        (continuousMultilinearCurryFin1 ℝ E F).symm (fderiv ℝ (φ k) x - weakFDeriv μ ⊤ f x) := by
-      rw [weakIteratedFDeriv_one_eq, map_sub]
-      congr 1
-      ext m; simp [iteratedFDeriv_one_apply]
-    rw [this, LinearIsometryEquiv.norm_map]
+  exact ⟨fun k ↦ φ k, fun k ↦ (φ k).contDiff.of_le (by exact_mod_cast le_top),
+    fun k ↦ (φ k).hasCompactSupport,
+    (hφ 0 zero_le_one).congr fun _ ↦ eLpNorm_iteratedFDeriv_zero_sub ..,
+    (hφ 1 le_rfl).congr fun _ ↦ eLpNorm_iteratedFDeriv_one_sub ..⟩
 
 /-! ### Morrey's inequality on `W^{1,p}(E; F)` -/
 

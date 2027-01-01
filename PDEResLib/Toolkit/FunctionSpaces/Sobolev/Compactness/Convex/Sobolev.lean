@@ -205,7 +205,7 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   have hsub : {x | x ∈ Ω ∧ (μ Ω ^ (1 / (p : ℝ)))⁻¹ * eLpNorm f p (μ.restrict Ω) + l < ‖f x‖ₑ}
       ≤ᵐ[μ] {x | c⁻¹ * l ≤ ∫⁻ w, ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ)) * G (x - w) ∂μ} := by
     have h1 := (ae_restrict_iff' Ω.isOpen.measurableSet).1
-      ((hf.mono_exponent (by exact_mod_cast hp.le) hΩt).ae_enorm_sub_setAverage_le hn hΩc hD'
+      ((hf.mono_exponent (by exact_mod_cast hp.le) hΩt).ae_enorm_sub_setAverage_le hn hΩc (D := D')
         (fun x hx y hy ↦ (dist_eq_norm x y).symm.trans_le ((hΩD x hx y hy).trans (le_max_left _ _)))
         subset_rfl hΩ0)
     filter_upwards [h1] with x hx ⟨hxΩ, hlt⟩
@@ -245,7 +245,7 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F
 `C_HLS = rieszPotentialConst μ 1 p` is the constant of the Hardy–Littlewood–Sobolev inequality. -/
 theorem eLpNorm_sobolevConjugate_le_of_contDiffOn_of_convex [Nontrivial E] {p : ℝ≥0}
     (hp : 1 < p) (hpn : p < finrank ℝ E) {Ω : Set E} (hΩ : IsOpen Ω) (hΩc : Convex ℝ Ω) {D : ℝ}
-    (hD : 0 < D) (hΩD : ∀ x ∈ Ω, Ω ⊆ closedBall x D) (hΩ0 : μ Ω ≠ 0) {ψ : E → F}
+    (hΩD : ∀ x ∈ Ω, Ω ⊆ closedBall x D) (hΩ0 : μ Ω ≠ 0) {ψ : E → F}
     (hψ : ContDiffOn ℝ 1 ψ Ω) :
     eLpNorm ψ (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω) ≤
       (μ Ω)⁻¹ ^ (1 / (finrank ℝ E : ℝ)) * eLpNorm ψ p (μ.restrict Ω) +
@@ -272,7 +272,7 @@ theorem eLpNorm_sobolevConjugate_le_of_contDiffOn_of_convex [Nontrivial E] {p : 
   have hRm := (measurable_rieszPotential_of_aemeasurable (μ := μ) (α := 1) hGm.aemeasurable)
   set a := (μ Ω)⁻¹ * ∫⁻ y in Ω, ‖ψ y‖ₑ ∂μ
   have hpt : ∀ x ∈ Ω, ‖ψ x‖ₑ ≤ a + c * rieszPotential μ 1 G x := fun x hx ↦ by
-    refine (enorm_le_of_contDiffOn_of_convex (μ := μ) hΩ hΩc hD hΩD hΩ0 hψ hx).trans ?_
+    refine (enorm_le_of_contDiffOn_of_convex (μ := μ) hΩ hΩc hΩD hΩ0 hψ hx).trans ?_
     rw [← lintegral_enorm_rpow_mul_sub_eq_rieszPotential]
     gcongr
     exact indicator_le_self _ _ _
@@ -318,11 +318,9 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
             eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)) := by
   have hn : 0 < finrank ℝ E := by exact_mod_cast (zero_lt_one.trans hp).trans hpn
   have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
-  set D' := max D 1
-  have hD' : 0 < D' := lt_of_lt_of_le one_pos (le_max_right _ _)
   have hm' : m⁻¹ ≠ ∞ := ENNReal.inv_ne_top.2 hm
   set A := m⁻¹ ^ (1 / (finrank ℝ E : ℝ)) with hAdef
-  set B := m⁻¹ * ENNReal.ofReal (D' ^ finrank ℝ E / finrank ℝ E) * rieszPotentialConst μ 1 p
+  set B := m⁻¹ * ENNReal.ofReal (D ^ finrank ℝ E / finrank ℝ E) * rieszPotentialConst μ 1 p
     with hBdef
   have hA : A ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg (by positivity) hm'
   have hB : B ≠ ∞ := ENNReal.mul_ne_top (ENNReal.mul_ne_top hm' ENNReal.ofReal_ne_top)
@@ -332,11 +330,10 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   have hΩ0 : μ Ω ≠ 0 := ((pos_iff_ne_zero.2 hm).trans_le hmΩ).ne'
   have hΩb : Bornology.IsBounded (Ω : Set E) :=
     isBounded_iff.2 ⟨D, fun x hx y hy ↦ hΩD x hx y hy⟩
-  have hΩD' : ∀ x ∈ (Ω : Set E), (Ω : Set E) ⊆ closedBall x D' := fun x hx y hy ↦
-    mem_closedBall.2 ((hΩD y hy x hx).trans (le_max_left _ _))
+  have hΩD' : ∀ x ∈ (Ω : Set E), (Ω : Set E) ⊆ closedBall x D := fun x hx y hy ↦ hΩD y hy x hx
   refine (hf.eLpNorm_le_of_forall_contDiff_of_convex (by exact_mod_cast hp.le)
     ENNReal.coe_ne_top hΩc hΩb hA hB fun φ hφ _ ↦ ?_).trans ?_
-  · refine (eLpNorm_sobolevConjugate_le_of_contDiffOn_of_convex (μ := μ) hp hpn Ω.isOpen hΩc hD'
+  · refine (eLpNorm_sobolevConjugate_le_of_contDiffOn_of_convex (μ := μ) hp hpn Ω.isOpen hΩc
       hΩD' hΩ0 hφ.contDiffOn).trans ?_
     rw [hAdef, hBdef]
     gcongr

@@ -93,7 +93,7 @@ theorem exists_enorm_le_lintegral_rieszKernel_fderiv (hn : 0 < finrank ℝ E) :
   have havg : ⨍ y in S, φ y ∂μ = 0 := by
     rw [setAverage_eq, setIntegral_eq_zero_of_forall_eq_zero hS0, smul_zero]
   have h := enorm_sub_setAverage_le_of_contDiffOn (μ := μ) hn isOpen_ball (convex_ball 0 _)
-    (D := 10 * R) (by positivity) (fun a ha b hb ↦ by
+    (D := 10 * R) (fun a ha b hb ↦ by
       rw [mem_ball_zero_iff] at ha hb
       linarith [norm_sub_le a b]) hSU hμS0 hμSt hφ.contDiffOn
     ((hφ.continuous.integrable_of_hasCompactSupport hφc).integrableOn)

@@ -114,24 +114,13 @@ theorem MemWkpZero.eLpNorm_le_of_forall_testFunction (hf : MemWkpZero μ Ω p k 
         = eLpNorm ((fun x ↦ b i n x - b₀ i x) + b₀ i) p (μ.restrict Ω) := by
           congr 1; funext x; simp
       _ ≤ _ := eLpNorm_add_le hp
-  -- the left-hand side: an a.e. convergent subsequence
   set a : ℕ → E → G₀ := fun n x ↦ L₀ (iteratedFDeriv ℝ j₀ (φ n) x)
   have ha : ∀ n, Continuous (a n) := fun n ↦
     L₀.continuous.comp (continuous_iteratedFDeriv_testFunction (φ n) j₀)
-  have hTIM : TendstoInMeasure (μ.restrict Ω) a atTop
-      (fun x ↦ L₀ (weakIteratedFDeriv μ Ω j₀ f x)) :=
-    tendstoInMeasure_of_tendsto_eLpNorm hp0 (tendsto_eLpNorm_clm_comp_sub L₀ (hφ j₀ hj₀))
-  obtain ⟨ns, hns, hae⟩ := hTIM.exists_seq_tendsto_ae
-  have hlimm : AEStronglyMeasurable (fun x ↦ L₀ (weakIteratedFDeriv μ Ω j₀ f x)) ν :=
-    L₀.continuous.comp_aestronglyMeasurable
-      ((hW.memLp_weakIteratedFDeriv hj₀).aestronglyMeasurable.mono_ac hν)
-  calc eLpNorm (fun x ↦ L₀ (weakIteratedFDeriv μ Ω j₀ f x)) q ν
-      ≤ atTop.liminf fun n ↦ eLpNorm (a (ns n)) q ν :=
-        Lp.eLpNorm_lim_le_liminf_eLpNorm (fun n ↦ (ha (ns n)).aestronglyMeasurable) _
-          hlimm (hν.ae_le hae)
-    _ ≤ atTop.liminf fun n ↦ B (ns n) :=
-        liminf_le_liminf (Eventually.of_forall fun n ↦ (h (φ (ns n))).trans (hbB (ns n)))
-    _ = _ := (hB.comp hns.tendsto_atTop).liminf_eq
+  exact eLpNorm_le_of_tendsto_eLpNorm_sub hν hp0 (fun n ↦ (ha n).aestronglyMeasurable)
+    (L₀.continuous.comp_aestronglyMeasurable
+      ((hW.memLp_weakIteratedFDeriv hj₀).aestronglyMeasurable.mono_ac hν))
+    (tendsto_eLpNorm_clm_comp_sub L₀ (hφ j₀ hj₀)) hB fun n ↦ (h (φ n)).trans (hbB n)
 
 end General
 

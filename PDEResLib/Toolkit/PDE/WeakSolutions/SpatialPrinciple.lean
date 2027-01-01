@@ -146,15 +146,7 @@ theorem integral_weakFDeriv_apply_mul_eq_neg {f f' g : E → ℝ} {v : E}
     ((φ n).contDiff.continuous_fderiv (by simp)).clm_apply continuous_const
       |>.memLp_of_hasCompactSupport ((φ n).hasCompactSupport.fderiv_apply ℝ v)
   have hlim₀ : Tendsto (fun n ↦ eLpNorm ((φ n : E → ℝ) - g) 2 μ) atTop (𝓝 0) := by
-    have hgD := (hg.memLp_weakIteratedFDeriv (j := 0) (by norm_num)).aestronglyMeasurable
-    rw [TopologicalSpace.Opens.coe_top, Measure.restrict_univ] at hgD
-    refine (hφ 0 (by norm_num)).congr fun n ↦ ?_
-    have hnD := ((φ n).contDiff.continuous_iteratedFDeriv (m := 0) (by simp)).aestronglyMeasurable
-      (μ := μ)
-    refine eLpNorm_congr_norm_ae (hnD.sub hgD)
-      ((hφm n).aestronglyMeasurable.sub hg₀.aestronglyMeasurable) (ae_of_all _ fun x ↦ ?_)
-    simp only [weakIteratedFDeriv_zero_apply, iteratedFDeriv_zero_eq_comp, Function.comp_apply,
-      Pi.sub_apply, ← map_sub, LinearIsometryEquiv.norm_map]
+    simpa only [eLpNorm_iteratedFDeriv_zero_sub] using hφ 0 zero_le_one
   have hlim₁ : Tendsto (fun n ↦ eLpNorm ((fun x ↦ fderiv ℝ (φ n) x v) -
       fun x ↦ weakFDeriv μ ⊤ g x v) 2 μ) atTop (𝓝 0) := by
     have hb := ENNReal.Tendsto.const_mul (hφ 1 le_rfl) (Or.inr (ENNReal.ofReal_ne_top (r := ‖v‖)))

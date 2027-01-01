@@ -57,21 +57,6 @@ private theorem norm_iteratedFDeriv_one_sub_weakIteratedFDeriv_one (φ f : E →
   rw [h, LinearIsometryEquiv.norm_map]
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
-omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
-/-- Composing with a linear isometry in the target does not change the `L^p` norm. -/
-private theorem eLpNorm_comp_linearIsometryEquiv {G H : Type*}
-    [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup H] [NormedSpace ℝ H]
-    (T : G ≃ₗᵢ[ℝ] H) (g : E → G) (ν : Measure E) :
-    eLpNorm (fun x ↦ T (g x)) p ν = eLpNorm g p ν := by
-  by_cases hm : AEStronglyMeasurable g ν
-  · exact eLpNorm_congr_norm_ae (T.continuous.comp_aestronglyMeasurable hm) hm
-      (ae_of_all _ fun x ↦ T.norm_map (g x))
-  · have hm' : ¬ AEStronglyMeasurable (fun x ↦ T (g x)) ν := fun h ↦
-      hm (by simpa only [Function.comp_def, LinearIsometryEquiv.symm_apply_apply] using
-        T.symm.continuous.comp_aestronglyMeasurable h)
-    rw [eLpNorm_of_not_aestronglyMeasurable hm', eLpNorm_of_not_aestronglyMeasurable hm]
-
-omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- `f ∈ W₀^{1,p}(Ω)` iff `f ∈ W^{1,p}(Ω)` and some test functions converge to `f` in `Lᵖ(Ω)`, with
 their differentials converging to the weak differential of `f`. -/
 theorem memWkpZero_one_iff {f : E → F} :
@@ -80,28 +65,11 @@ theorem memWkpZero_one_iff {f : E → F} :
       Tendsto (fun n ↦ eLpNorm (fun x ↦ fderiv ℝ (φ n) x - weakFDeriv μ Ω f x) p
         (μ.restrict Ω)) atTop (𝓝 0) := by
   refine and_congr_right fun _ ↦ exists_congr fun φ ↦ ?_
-  have e₀ (n : ℕ) :
-      eLpNorm (fun x ↦ iteratedFDeriv ℝ 0 (φ n) x - weakIteratedFDeriv μ Ω 0 f x)
-          p (μ.restrict Ω) = eLpNorm (fun x ↦ φ n x - f x) p (μ.restrict Ω) := by
-    have he : (fun x ↦ iteratedFDeriv ℝ 0 (φ n) x - weakIteratedFDeriv μ Ω 0 f x) =
-        fun x ↦ (continuousMultilinearCurryFin0 ℝ E F).symm (φ n x - f x) := by
-      funext x
-      rw [iteratedFDeriv_zero_eq_comp, weakIteratedFDeriv_zero_apply, Function.comp_apply, map_sub]
-    rw [he, eLpNorm_comp_linearIsometryEquiv]
-  have e₁ (n : ℕ) :
-      eLpNorm (fun x ↦ iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ Ω 1 f x)
-          p (μ.restrict Ω) =
-        eLpNorm (fun x ↦ fderiv ℝ (φ n) x - weakFDeriv μ Ω f x) p (μ.restrict Ω) := by
-    have he : (fun x ↦ iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ Ω 1 f x) =
-        fun x ↦ (continuousMultilinearCurryFin1 ℝ E F).symm
-          (fderiv ℝ (φ n) x - weakFDeriv μ Ω f x) := by
-      ext x v
-      simp [weakIteratedFDeriv_one_eq]
-    rw [he, eLpNorm_comp_linearIsometryEquiv]
-  refine ⟨fun h ↦ ⟨(h 0 (Nat.zero_le 1)).congr e₀, (h 1 le_rfl).congr e₁⟩, fun h j hj ↦ ?_⟩
+  refine ⟨fun h ↦ ⟨(h 0 zero_le_one).congr fun _ ↦ eLpNorm_iteratedFDeriv_zero_sub ..,
+    (h 1 le_rfl).congr fun _ ↦ eLpNorm_iteratedFDeriv_one_sub ..⟩, fun h j hj ↦ ?_⟩
   rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hj with rfl | rfl
-  · exact h.1.congr fun n ↦ (e₀ n).symm
-  · exact h.2.congr fun n ↦ (e₁ n).symm
+  · exact h.1.congr fun _ ↦ (eLpNorm_iteratedFDeriv_zero_sub ..).symm
+  · exact h.2.congr fun _ ↦ (eLpNorm_iteratedFDeriv_one_sub ..).symm
 
 end Criterion
 
