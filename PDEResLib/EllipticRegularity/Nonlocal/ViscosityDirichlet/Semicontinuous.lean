@@ -22,6 +22,11 @@ nonlocal operator `I`, and collects the order properties of elliptic operators u
   second differences of `v − w`.
 * `isNonlocalViscSol_iff`: a viscosity solution is a function which is both.
 * `nonlocalPucciPlus_le_of_secondDiff_le`: a negative upper bound of `𝓜⁺ v(x)`.
+
+## References
+
+* G. Barles, C. Imbert, *Second-order elliptic integro-differential equations: viscosity solutions'
+  theory revisited*, Ann. Inst. H. Poincaré Anal. Non Linéaire 25 (2008).
 -/
 
 open MeasureTheory Metric Set

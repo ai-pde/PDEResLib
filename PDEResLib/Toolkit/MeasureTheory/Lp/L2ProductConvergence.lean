@@ -69,31 +69,8 @@ theorem tendsto_toReal_eLpNorm_two {ι : Type*} {l : Filter ι} {f : ι → α �
     (hf : ∀ n, MemLp (f n) 2 μ) (hf₀ : MemLp f₀ 2 μ)
     (hL : Tendsto (fun n ↦ eLpNorm (f n - f₀) 2 μ) l (𝓝 0)) :
     Tendsto (fun n ↦ (eLpNorm (f n) 2 μ).toReal) l (𝓝 (eLpNorm f₀ 2 μ).toReal) := by
-  have ha : Tendsto (fun n ↦ (eLpNorm (f n - f₀) 2 μ).toReal) l (𝓝 0) := by
-    have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hL
-    simpa [Function.comp_def] using this
-  rw [← tendsto_sub_nhds_zero_iff]
-  refine squeeze_zero_norm (fun n ↦ ?_) ha
-  rw [Real.norm_eq_abs, abs_sub_le_iff]
-  have hfin := (hf n).eLpNorm_ne_top
-  have hfin₀ := hf₀.eLpNorm_ne_top
-  have hfin' := ((hf n).sub hf₀).eLpNorm_ne_top
-  constructor
-  · have h1 : eLpNorm (f n) 2 μ ≤ eLpNorm (f n - f₀) 2 μ + eLpNorm f₀ 2 μ := by
-      have := eLpNorm_add_le (f := f n - f₀) (g := f₀) (μ := μ)
-        (one_le_two : (1 : ℝ≥0∞) ≤ 2)
-      simpa using this
-    have := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hfin', hfin₀⟩) h1
-    rw [ENNReal.toReal_add hfin' hfin₀] at this
-    linarith
-  · have h1 : eLpNorm f₀ 2 μ ≤ eLpNorm (f n - f₀) 2 μ + eLpNorm (f n) 2 μ := by
-      have := eLpNorm_add_le (f := f₀ - f n) (g := f n) (μ := μ)
-        (one_le_two : (1 : ℝ≥0∞) ≤ 2)
-      rw [show f₀ - f n + f n = f₀ by abel] at this
-      rwa [← neg_sub (f n) f₀, eLpNorm_neg] at this
-    have := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hfin', hfin⟩) h1
-    rw [ENNReal.toReal_add hfin' hfin] at this
-    linarith
+  simpa only [Lp.norm_toLp] using
+    ((Lp.tendsto_Lp_iff_tendsto_eLpNorm'' f hf f₀ hf₀).2 hL).norm
 
 /-- `∫ ‖f n‖² → ∫ ‖f‖²` when `f n → f` in `L²`. -/
 theorem tendsto_integral_norm_sq {ι : Type*} {l : Filter ι} {f : ι → α → E} {f₀ : α → E}
@@ -149,32 +126,14 @@ theorem tendsto_integral_mul {ι : Type*} {l : Filter ι} {f g : ι → α → �
     (hfL : Tendsto (fun n ↦ eLpNorm (f n - f₀) 2 μ) l (𝓝 0))
     (hgL : Tendsto (fun n ↦ eLpNorm (g n - g₀) 2 μ) l (𝓝 0)) :
     Tendsto (fun n ↦ ∫ x, f n x * g n x ∂μ) l (𝓝 (∫ x, f₀ x * g₀ x ∂μ)) := by
-  have ha : Tendsto (fun n ↦ (eLpNorm (f n - f₀) 2 μ).toReal) l (𝓝 0) := by
-    simpa [Function.comp_def] using (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hfL
-  have hb : Tendsto (fun n ↦ (eLpNorm (g n - g₀) 2 μ).toReal) l (𝓝 0) := by
-    simpa [Function.comp_def] using (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hgL
-  have hgn : Tendsto (fun n ↦ (eLpNorm (g n) 2 μ).toReal) l (𝓝 (eLpNorm g₀ 2 μ).toReal) :=
-    tendsto_toReal_eLpNorm_two hg hg₀ hgL
-  rw [← tendsto_sub_nhds_zero_iff]
-  have hbound : Tendsto (fun n ↦ (eLpNorm (f n - f₀) 2 μ).toReal * (eLpNorm (g n) 2 μ).toReal +
-      (eLpNorm f₀ 2 μ).toReal * (eLpNorm (g n - g₀) 2 μ).toReal) l (𝓝 0) := by
-    have := (ha.mul hgn).add ((tendsto_const_nhds (x := (eLpNorm f₀ 2 μ).toReal)).mul hb)
-    simpa using this
-  refine squeeze_zero_norm (fun n ↦ ?_) hbound
-  have e : ∫ x, f n x * g n x ∂μ - ∫ x, f₀ x * g₀ x ∂μ =
-      ∫ x, (f n x - f₀ x) * g n x ∂μ + ∫ x, f₀ x * (g n x - g₀ x) ∂μ := by
-    have i1 : Integrable (fun x ↦ (f n x - f₀ x) * g n x) μ :=
-      MemLp.integrable_mul ((hf n).sub hf₀) (hg n)
-    have i2 : Integrable (fun x ↦ f₀ x * (g n x - g₀ x)) μ :=
-      MemLp.integrable_mul hf₀ ((hg n).sub hg₀)
-    have i3 : Integrable (fun x ↦ f n x * g n x) μ := MemLp.integrable_mul (hf n) (hg n)
-    have i4 : Integrable (fun x ↦ f₀ x * g₀ x) μ := MemLp.integrable_mul hf₀ hg₀
-    rw [← integral_add i1 i2, ← integral_sub i3 i4]
-    congr 1; funext x; ring
-  rw [Real.norm_eq_abs, e]
-  refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
-  · exact abs_integral_mul_le ((hf n).sub hf₀) (hg n)
-  · exact abs_integral_mul_le hf₀ ((hg n).sub hg₀)
+  have key {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b 2 μ) :
+      inner ℝ (hb.toLp b) (ha.toLp a) = ∫ x, a x * b x ∂μ := by
+    rw [L2.inner_def]
+    refine integral_congr_ae ?_
+    filter_upwards [ha.coeFn_toLp, hb.coeFn_toLp] with x h1 h2
+    simp [h1, h2]
+  simpa only [key] using ((Lp.tendsto_Lp_iff_tendsto_eLpNorm'' g hg g₀ hg₀).2 hgL).inner (𝕜 := ℝ)
+    ((Lp.tendsto_Lp_iff_tendsto_eLpNorm'' f hf f₀ hf₀).2 hfL)
 
 /-- `|f n| → |f|` in `L²` when `f n → f` in `L²` (real-valued). -/
 theorem tendsto_eLpNorm_abs_sub {f : ℕ → α → ℝ} {f₀ : α → ℝ}

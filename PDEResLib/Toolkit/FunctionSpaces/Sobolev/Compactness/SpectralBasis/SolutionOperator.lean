@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Zero.Rellich
+import Mathlib.Topology.NatEmbedding
 
 /-!
 # The solution operator of the resolvent problem on `H^k₀(Ω; F)`
@@ -49,68 +50,40 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 omit [μ.IsAddHaarMeasure] in
 /-- **`L²(Ω; F)` is infinite-dimensional** for a nonempty open set `Ω` of a nontrivial space `E`
-and a nontrivial `F`: the indicators of the disjoint annuli
-`B(x, r 2^{-(n+1)}) \ B̄(x, r 2^{-(n+2)}) ⊆ Ω` form an orthogonal family of nonzero vectors. -/
+and a nontrivial `F`: the indicators of a sequence of pairwise disjoint nonempty open subsets of a
+ball in `Ω` form an orthogonal family of nonzero vectors. -/
 theorem not_finiteDimensional_Lp_restrict [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
     {Ω : Set E} (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     ¬ FiniteDimensional ℝ (Lp F 2 (μ.restrict Ω)) := by
+  obtain ⟨e, he⟩ := exists_ne (0 : F)
   obtain ⟨x, hx⟩ := hne
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1 hΩ x hx
-  obtain ⟨e, he⟩ := exists_ne (0 : F)
-  obtain ⟨u, hu⟩ := exists_norm_eq E zero_le_one
-  set A : ℕ → Set E := fun n ↦ ball x (r / 2 ^ (n + 1)) \ closedBall x (r / 2 ^ (n + 2))
-  have hAm : ∀ n, MeasurableSet (A n) := fun n ↦
-    measurableSet_ball.diff measurableSet_closedBall
-  have hAΩ : ∀ n, A n ⊆ Ω := fun n ↦ Set.sdiff_subset.trans ((ball_subset_ball (by
-    rw [div_le_iff₀ (by positivity)]
-    exact le_mul_of_one_le_right hr.le (one_le_pow₀ (by norm_num)))).trans hball)
-  have hAfin : ∀ n, μ.restrict Ω (A n) ≠ ⊤ := fun n ↦
-    ((measure_mono (μ := μ.restrict Ω) (Set.sdiff_subset.trans ball_subset_closedBall)).trans_lt
-      (isCompact_closedBall _ _).measure_lt_top).ne
-  have hApos : ∀ n, μ.restrict Ω (A n) ≠ 0 := fun n ↦ by
-    rw [Measure.restrict_apply (hAm n), Set.inter_eq_left.2 (hAΩ n)]
-    refine (isOpen_ball.sdiff isClosed_closedBall).measure_ne_zero μ
-      ⟨x + (3 * r / 2 ^ (n + 3)) • u, ?_, ?_⟩
-    · rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, hu, mul_one,
-        Real.norm_of_nonneg (by positivity), pow_succ, pow_succ]
-      have : (0 : ℝ) < 2 ^ (n + 1) := by positivity
-      rw [div_lt_div_iff₀ (by positivity) this]
-      nlinarith
-    · rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_smul, hu, mul_one,
-        Real.norm_of_nonneg (by positivity), not_le, pow_succ (2 : ℝ) (n + 2)]
-      have : (0 : ℝ) < 2 ^ (n + 2) := by positivity
-      rw [div_lt_div_iff₀ this (by positivity)]
-      nlinarith
-  have hdisj : ∀ m n, m ≠ n → Disjoint (A m) (A n) := by
-    have key : ∀ m n, m < n → Disjoint (A m) (A n) := fun m n hmn ↦ by
-      refine Set.disjoint_left.2 fun y hym hyn ↦ hym.2 ?_
-      have h1 : r / 2 ^ (n + 1) ≤ r / 2 ^ (m + 2) :=
-        div_le_div_of_nonneg_left hr.le (by positivity)
-          (pow_le_pow_right₀ (by norm_num) (by omega))
-      exact (ball_subset_closedBall.trans (closedBall_subset_closedBall h1)) hyn.1
-    intro m n hmn
-    rcases lt_or_gt_of_ne hmn with h | h
-    · exact key m n h
-    · exact (key n m h).symm
-  set v : ℕ → Lp F 2 (μ.restrict Ω) := fun n ↦ indicatorConstLp 2 (hAm n) (hAfin n) e
-  have hv0 : ∀ n, v n ≠ 0 := fun n h ↦ by
-    have := congrArg norm h
-    rw [norm_indicatorConstLp (by norm_num) (by norm_num), norm_zero] at this
-    rcases mul_eq_zero.1 this with h1 | h1
-    · exact he (norm_eq_zero.1 h1)
-    · have h2 := (Real.rpow_eq_zero measureReal_nonneg (by norm_num)).1 h1
-      rw [measureReal_eq_zero_iff (hAfin n)] at h2
-      exact hApos n h2
-  have horth : ∀ m n, m ≠ n → ⟪v m, v n⟫ = 0 := fun m n hmn ↦ by
-    rw [L2.inner_indicatorConstLp_eq_setIntegral_inner]
-    refine setIntegral_eq_zero_of_ae_eq_zero ?_
-    filter_upwards [indicatorConstLp_coeFn (p := 2) (hs := hAm n) (hμs := hAfin n) (c := e)]
-      with y h hy
-    rw [h, Set.indicator_of_notMem (Set.disjoint_left.1 (hdisj m n hmn) hy), inner_zero_right]
-  have hli : LinearIndependent ℝ v := linearIndependent_of_ne_zero_of_inner_eq_zero hv0 horth
-  intro hfin
-  have : Finite ℕ := hli.finite
-  exact not_finite ℕ
+  have : Infinite (ball x r) := (infinite_of_mem_nhds x (ball_mem_nhds x hr)).to_subtype
+  obtain ⟨U, hUi, hUo, hd⟩ := exists_seq_infinite_isOpen_pairwise_disjoint (ball x r)
+  let A (n : ℕ) : Set E := (↑) '' U n
+  have hAo (n : ℕ) : IsOpen (A n) := isOpen_ball.isOpenMap_subtypeVal _ (hUo n)
+  have hAb (n : ℕ) : A n ⊆ ball x r := Subtype.coe_image_subset _ _
+  have hfin (n : ℕ) : μ.restrict Ω (A n) ≠ ∞ :=
+    ((measure_mono ((hAb n).trans ball_subset_closedBall)).trans_lt
+      (isCompact_closedBall x r).measure_lt_top).ne
+  have hpos (n : ℕ) : μ.restrict Ω (A n) ≠ 0 := by
+    rw [Measure.restrict_apply (hAo n).measurableSet, Set.inter_eq_left.2 ((hAb n).trans hball)]
+    exact (hAo n).measure_ne_zero μ ((hUi n).nonempty.image _)
+  intro _
+  have hli : LinearIndependent ℝ fun n : ℕ ↦
+      indicatorConstLp 2 (hAo n).measurableSet (hfin n) e := by
+    refine linearIndependent_of_ne_zero_of_inner_eq_zero (fun n h ↦ ?_) fun m n hmn ↦ ?_
+    · have := congrArg norm h
+      simp [norm_indicatorConstLp, he, measureReal_def, ENNReal.toReal_eq_zero_iff, hpos n,
+        hfin n] at this
+    · beta_reduce
+      rw [L2.inner_indicatorConstLp_eq_setIntegral_inner]
+      refine setIntegral_eq_zero_of_ae_eq_zero ?_
+      filter_upwards [indicatorConstLp_coeFn (p := 2) (hs := (hAo n).measurableSet)
+        (hμs := hfin n) (c := e)] with y h hy
+      rw [h, Set.indicator_of_notMem (Set.disjoint_left.1
+        ((Set.disjoint_image_iff Subtype.val_injective).2 (hd hmn)) hy), inner_zero_right]
+  exact not_finite_iff_infinite.2 inferInstance hli.finite
 
 end InfiniteDimensional
 

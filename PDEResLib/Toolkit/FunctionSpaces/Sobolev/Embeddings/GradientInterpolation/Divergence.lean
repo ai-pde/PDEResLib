@@ -90,27 +90,14 @@ theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence [IsFiniteMe
   -- `F ∈ L^{p'}(Ω)`
   have hF : MemLp F q ν := by
     have hpow : MemLp (fun x ↦ ‖Du x‖ ^ (r - 1)) q ν := by
-      refine (memLp_iff_eLpNorm_of_ne_zero
-        (ENNReal.ofReal_pos.2 (div_pos hr0 (by linarith))).ne').2 ?_
-      have e := eLpNorm_norm_rpow (μ := ν) (p := q) Du hDu.aestronglyMeasurable
-        (show 0 < r - 1 by linarith)
-      have hq : q * ENNReal.ofReal (r - 1) = p := by
-        rw [← ENNReal.ofReal_mul (div_nonneg hr0.le (by linarith)),
-          div_mul_cancel₀ _ (by linarith),
-          hr_def, ENNReal.ofReal_toReal hpt]
-      rw [show (fun x ↦ ‖Du x‖ ^ (r - 1)) = fun x ↦ ‖Du x‖ ^ (r - 1) from rfl]
-      have e' : eLpNorm (fun x ↦ ‖Du x‖ ^ (r - 1)) q ν = eLpNorm Du p ν ^ (r - 1) := by
-        rw [← hq]
-        simpa [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)] using e
-      rw [e']
-      exact ENNReal.rpow_lt_top_of_nonneg (by linarith) hDu.eLpNorm_ne_top
+      have h := hDu.norm_rpow_div (q := ENNReal.ofReal (r - 1)) (.inl hp0) ENNReal.ofReal_ne_top
+      rwa [ENNReal.toReal_ofReal (by linarith), ← ENNReal.ofReal_toReal hpt,
+        ← ENNReal.ofReal_div_of_pos (by linarith)] at h
     refine hpow.of_le ((Real.continuous_rpow_const (by linarith) |>.comp_aestronglyMeasurable
       hDu.aestronglyMeasurable.norm).smul hGm) (Eventually.of_forall fun x ↦ ?_)
     rw [norm_smul, hnG, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _),
       Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
-    rcases (norm_nonneg (Du x)).eq_or_lt with h0 | h0
-    · rw [← h0, mul_zero]; exact Real.rpow_nonneg le_rfl _
-    · rw [← Real.rpow_add_one h0.ne']; ring_nf; rfl
+    rw [← Real.rpow_add_one' (norm_nonneg _) (by linarith)]; ring_nf; rfl
   -- `∫ |Du|^p = -∫ u g`
   have hibp := hu.setIntegral_weakFDeriv_apply_eq_neg hF hg hdiv
   have hDF : ∀ x, Du x (F x) = ‖Du x‖ ^ r := fun x ↦ by
@@ -118,10 +105,7 @@ theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence [IsFiniteMe
     have : Du x ((InnerProductSpace.toDual ℝ E).symm (Du x)) = ‖Du x‖ ^ 2 := by
       rw [← InnerProductSpace.toDual_symm_apply, real_inner_self_eq_norm_sq,
         LinearIsometryEquiv.norm_map]
-    rw [this]
-    rcases (norm_nonneg (Du x)).eq_or_lt with h0 | h0
-    · rw [← h0, Real.zero_rpow hr0.ne']; simp
-    · rw [← Real.rpow_natCast, ← Real.rpow_add h0]; norm_num
+    rw [this, ← Real.rpow_add_natCast' (norm_nonneg _) (by push_cast; linarith)]; norm_num
   set X := ∫ x in Ω, ‖Du x‖ ^ r ∂μ
   set A := ∫ x in Ω, |u x| ^ r ∂μ
   set B := ∫ x in Ω, |h x| ^ r ∂μ

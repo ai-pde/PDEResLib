@@ -22,6 +22,13 @@ The equation is `L_K u = f` in an open set `Ω ⊆ EuclideanSpace ℝ (Fin d)`, 
 
 * `integrable_nonlocalIntegrand`: the double integral converges absolutely for `u` of local energy
   and `φ` a test function, so the weak formulation contains no junk values.
+
+## References
+
+* M. Felsinger, M. Kassmann, P. Voigt, *The Dirichlet problem for nonlocal operators*, Math. Z. 279
+  (2015).
+* M. Kassmann, M. Weidner, *Nonlocal operators related to nonsymmetric forms I: Hölder estimates*,
+  Math. Ann. 393 (2025).
 -/
 
 open MeasureTheory Metric Set PDEResLib

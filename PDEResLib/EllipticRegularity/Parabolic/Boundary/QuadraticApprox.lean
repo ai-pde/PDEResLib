@@ -15,6 +15,11 @@ close to the hyperplane, then the odd extension of the difference of `u` and a m
 
 * `exists_odd_extension`: the extension of solutions with zero boundary values.
 * `exists_parabolic_approximation_halfSpace`: the approximation.
+
+## References
+
+* G. M. Lieberman, *Second Order Parabolic Differential Equations*, World Scientific, 1996, Chapter
+  IV.
 -/
 
 open MeasureTheory TopologicalSpace Set Metric Module Filter

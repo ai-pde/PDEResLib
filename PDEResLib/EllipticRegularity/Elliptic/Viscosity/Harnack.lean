@@ -15,6 +15,10 @@ import PDEResLib.EllipticRegularity.Elliptic.Viscosity.LocalMax
   points of the segment
   `[x, y]`;
 * `exists_apply_le_mul_apply_add_of_isPucci_ball` — the same in a ball `B_R(z)`.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 4.
 -/
 
 open MeasureTheory Metric

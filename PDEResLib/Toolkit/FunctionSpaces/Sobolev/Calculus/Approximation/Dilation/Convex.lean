@@ -7,8 +7,8 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 
 Let `E` be a finite-dimensional real normed space with an additive Haar measure `μ`, `F` a real
 Banach space, `c ∈ E` and `0 < a ≤ 1`. The homothety `x ↦ c + a • (x - c)` contracts towards `c`.
-This file proves the quantitative estimate behind the extension-free Rellich–Kondrachov theorem on
-convex sets (`Sobolev/Compactness/Convex/Rellich.lean`): if `Ω` is open, convex, contains `c` and
+This file bounds the change of a Sobolev function under such a dilation, without an extension
+operator: if `Ω` is open, convex, contains `c` and
 lies in `closedBall c R`, then every `f ∈ W^{1,p}(Ω; F)` satisfies, for `1 ≤ p < ∞`,
 `‖f - f (c + a • (· - c))‖_{Lᵖ(Ω)} ≤ R (1 - a) a^{-n/p} ‖Df‖_{Lᵖ(Ω)}`, `n = dim E`.
 
@@ -201,9 +201,7 @@ theorem MemWkp.eLpNorm_sub_comp_homothety_le_of_subset (hf : MemWkp μ Ω p 1 f)
   set D := eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)
   set φ : ℕ → ContDiffBump (0 : E) := fun j ↦ bumpOfRadius E (1 / ((j : ℝ) + 1))
   have hφ : Tendsto (fun j ↦ (φ j).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   set ψ : ℕ → E → F := fun j ↦ (φ j).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
   have hloc : LocallyIntegrableOn f Ω μ := locallyIntegrableOn_of_memLp_restrict hf.memLp hp1
   have hTA : ∀ x ∈ A, c + a • (x - c) ∈ A := fun x hx ↦ hstar x hx a ⟨le_rfl, ha1⟩

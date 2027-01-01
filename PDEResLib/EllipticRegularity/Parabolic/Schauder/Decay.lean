@@ -20,6 +20,11 @@ norm.
 * `exists_comparison_of_bounded`: comparison with a solution of the homogeneous equation.
 * `exists_parabolic_decay`: one step of the decay.
 * `exists_parabolic_approximation`: the approximation on all cylinders.
+
+## References
+
+* G. M. Lieberman, *Second Order Parabolic Differential Equations*, World Scientific, 1996, Chapter
+  IV.
 -/
 
 open MeasureTheory TopologicalSpace Set Metric Module Filter
@@ -302,7 +307,7 @@ theorem exists_parabolic_approximation (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
         eLpNorm (u - parabPoly z c l B a) ⊤ ((parabolic d).avgMeasure z r) ≤
           ENNReal.ofReal (C * (X + ρ ^ 2 * |f₀| + ρ ^ 2 * M) * (r / ρ) ^ (2 + α)) := by
   obtain ⟨C₁, hC₁, hdec⟩ := exists_parabolic_decay d hlam Lam
-  obtain ⟨θ, hθ, hθθ₁, hCθ⟩ := exists_mul_cube_le hα1 hC₁ (by norm_num : (0 : ℝ) < 1 / 32)
+  obtain ⟨θ, hθ, hθθ₁, hCθ⟩ := exists_mul_cube_le (C := C₁) hα1 (by norm_num : (0 : ℝ) < 1 / 32)
   have hθ1 : θ < 1 := hθθ₁.trans_lt (by norm_num)
   have hβ : (0 : ℝ) ≤ 2 + α := by positivity
   obtain ⟨C₂, hC₂, hiter⟩ := exists_approximation_of_improvement (parabolic (d : ℕ))

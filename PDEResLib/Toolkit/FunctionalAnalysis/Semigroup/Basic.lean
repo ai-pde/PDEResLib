@@ -54,9 +54,6 @@ instance : CoeFun (C0Semigroup 𝕜 X) fun _ ↦ ℝ → X →L[𝕜] X := ⟨to
 
 variable (T : C0Semigroup 𝕜 X)
 
-/-- `T.toFun` equals the underlying function of `T`. -/
-@[simp] theorem toFun_eq_coe : T.toFun = ⇑T := rfl
-
 /-- `T 0` equals one. -/
 @[simp] theorem map_zero : T 0 = 1 := T.map_zero'
 

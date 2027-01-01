@@ -53,7 +53,8 @@ theory, only the integrability is measured with `w`. For `w = 1` it is `W^{k,p}(
 * Elements are classes in `Lᵖ(w μ)`; since `w > 0` on `Ω`, `w μ` and `μ.restrict Ω` have the same
   null sets, so weak differentials of such classes are well defined.
 * The construction follows `Sobolev/Basic/Space.lean` with `Lᵖ(Ω)` replaced by `Lᵖ(w μ)`; the
-  passage to the limit in the integration-by-parts identity pairs against `ψ / w`
+  passage to the limit in the integration-by-parts identity is the same lemma
+  (`HasWeakFTaylorSeriesUpTo.exists_of_tendsto_Lp`), with the pairing against `ψ / w`
   (`ContinuousWeight.setIntegral_smul_eq_integral_div_smul`).
 -/
 
@@ -266,6 +267,7 @@ instance : CoeFun (WeightedWkpSpace μ w p k F) (fun _ ↦ E → F) :=
   ⟨fun u ↦ u.toLp⟩
 
 /-- The function of an element is that of its class in `Lᵖ(w μ)`. -/
+@[nolint synTaut]
 theorem coeFn_def (u : WeightedWkpSpace μ w p k F) : (u : E → F) = u.toLp := rfl
 
 /-- **The weighted Sobolev space is a space of functions**: an element is determined by its
@@ -521,83 +523,22 @@ section Complete
 
 variable [IsLocallyFiniteMeasure μ]
 
-omit [FiniteDimensional ℝ E] [BorelSpace E] [IsLocallyFiniteMeasure μ] in
-/-- Evaluation at `v` after a linear isometry equivalence, as a continuous linear map. -/
-private def evalCLM {G₁ G₂ : Type*} [NormedAddCommGroup G₁] [NormedSpace ℝ G₁]
-    [NormedAddCommGroup G₂] [NormedSpace ℝ G₂] (L : G₂ ≃ₗᵢ[ℝ] (E →L[ℝ] G₁)) (v : E) :
-    G₂ →L[ℝ] G₁ :=
-  (ContinuousLinearMap.apply ℝ G₁ v).comp (L : G₂ →L[ℝ] E →L[ℝ] G₁)
-
-omit [FiniteDimensional ℝ E] [BorelSpace E] [IsLocallyFiniteMeasure μ] in
-/-- A weak differential given through a linear isometry equivalence `L`. -/
-private theorem hasWeakFDeriv_of_linearIsometryEquiv {G₁ G₂ : Type*} [NormedAddCommGroup G₁]
-    [NormedSpace ℝ G₁] [CompleteSpace G₁] [NormedAddCommGroup G₂] [NormedSpace ℝ G₂]
-    (L : G₂ ≃ₗᵢ[ℝ] (E →L[ℝ] G₁)) {g : E → G₁} {h : E → G₂} (hg : LocallyIntegrableOn g Ω μ)
-    (hh : LocallyIntegrableOn h Ω μ)
-    (H : ∀ (v : E) (φ : 𝓓(Ω, ℝ)),
-      ∫ x in Ω, fderiv ℝ φ x v • g x ∂μ = -∫ x in Ω, φ x • L (h x) v ∂μ) :
-    HasWeakFDeriv μ Ω g (fun x ↦ L (h x)) :=
-  ⟨(L : G₂ →L[ℝ] E →L[ℝ] G₁).locallyIntegrableOn_comp hh, fun v ↦
-    ⟨hg, (evalCLM L v).locallyIntegrableOn_comp hh, H v⟩⟩
-
 /-- **Closedness of the graph of the weak differentials**: if `D^j u_n → G_j` in `Lᵖ(w μ)` for
 all `j ≤ k`, then `(G_j)_j` is the family of weak differentials of the limit (pass to the limit in
 the integration-by-parts identity, pairing against `ψ / w`). -/
 theorem isClosed_range_toPiLp : IsClosed (Set.range (toPiLp μ w p k F)) := by
   refine IsSeqClosed.isClosed fun v G hv hlim ↦ ?_
   choose u hu using hv
-  have hlimj : ∀ (j : ℕ) (hj : j < k + 1),
-      Tendsto (fun n ↦ derivLp j (Nat.lt_succ_iff.1 hj) (u n)) atTop (𝓝 (G ⟨j, hj⟩)) :=
-    fun j hj ↦ (((PiLp.continuous_apply p _ ⟨j, hj⟩).tendsto G).comp hlim).congr
-      fun n ↦ by simp only [Function.comp_apply, ← hu n]; rfl
-  let A : ∀ j : ℕ, FrobeniusMultilinear E F j →L[ℝ] E [×j]→L[ℝ] F := fun j ↦
-    (FrobeniusMultilinear.continuousLinearEquiv E F j : _ →L[ℝ] _)
-  let D : (j : ℕ) → E → E [×j]→L[ℝ] F := fun j x ↦
-    if hj : j < k + 1 then A j (G ⟨j, hj⟩ x) else 0
-  let f : E → F := fun x ↦ continuousMultilinearCurryFin0 ℝ E F (D 0 x)
-  have hD_eq : ∀ j (hj : j < k + 1), D j = fun x ↦ A j (G ⟨j, hj⟩ x) :=
-    fun j hj ↦ funext fun x ↦ dite_eq_left hj
-  have hDp : ∀ j ≤ k, MemLp (D j) p (w.measure μ) := fun j hj ↦ by
-    rw [hD_eq j (Nat.lt_succ_of_le hj)]
-    exact (A j).comp_memLp (G ⟨j, Nat.lt_succ_of_le hj⟩)
-  have hDloc : ∀ j ≤ k, LocallyIntegrableOn (D j) Ω μ :=
-    fun j hj ↦ w.locallyIntegrableOn_of_memLp μ (hDp j hj) Fact.out
-  -- passing to the limit in `∫_Ω ψ • C (D^i u_n) = ∫ (ψ / w) • C (D^i u_n) d(w μ)`
-  have key : ∀ (j i : ℕ) (hi : i < k + 1)
-      (C : FrobeniusMultilinear E F i →L[ℝ] E [×j]→L[ℝ] F) {ψ : E → ℝ}, Continuous ψ →
-      HasCompactSupport ψ → tsupport ψ ⊆ Ω → Tendsto (fun n ↦ ∫ x in Ω, ψ x •
-        C (FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω i (u n) x)) ∂μ) atTop
-        (𝓝 (∫ x in Ω, ψ x • C (G ⟨i, hi⟩ x) ∂μ)) := by
-    intro j i hi C ψ hψ hψc hψΩ
-    have hC : Tendsto (fun n ↦ C.compLp (derivLp i (Nat.lt_succ_iff.1 hi) (u n))) atTop
-        (𝓝 (C.compLp (G ⟨i, hi⟩))) :=
-      ((C.compLpL p (w.measure μ)).continuous.tendsto _).comp (hlimj i hi)
-    have hq := w.memLp_div_of_hasCompactSupport μ hψ hψc hψΩ p.conjExponent
-    have e : ∫ x in Ω, ψ x • C (G ⟨i, hi⟩ x) ∂μ =
-        ∫ x, (ψ x / w x) • C.compLp (G ⟨i, hi⟩) x ∂w.measure μ := by
-      rw [w.setIntegral_smul_eq_integral_div_smul]
-      exact integral_congr_ae ((C.coeFn_compLp (G ⟨i, hi⟩)).mono fun x hx ↦ by simp only [hx])
-    rw [e]
-    refine (tendsto_integral_smul_of_tendsto_Lp hq hC).congr fun n ↦ ?_
-    rw [w.setIntegral_smul_eq_integral_div_smul]
-    refine integral_congr_ae ?_
-    filter_upwards [C.coeFn_compLp (derivLp i (Nat.lt_succ_iff.1 hi) (u n)),
-      coeFn_derivLp i (Nat.lt_succ_iff.1 hi) (u n)] with x h1 h2
-    rw [h1, h2]
-  have hD : HasWeakFTaylorSeriesUpTo μ Ω k f D := by
-    refine ⟨fun x ↦ ((continuousMultilinearCurryFin0 ℝ E F).symm_apply_apply _).symm,
-      fun j hj ↦ hasWeakFDeriv_of_linearIsometryEquiv _ (hDloc j hj.le) (hDloc (j + 1) hj)
-        fun v φ ↦ ?_⟩
-    have hL := key j j (by omega) (A j) ((φ.contDiff.continuous_fderiv (by simp)).clm_apply
-      continuous_const) (φ.hasCompactSupport.fderiv_apply ℝ v)
-      ((tsupport_fderiv_apply_subset ℝ v).trans φ.tsupport_subset)
-    have hR := (key j (j + 1) (by omega)
-      ((evalCLM (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F) v).comp
-        (A (j + 1))) φ.continuous φ.hasCompactSupport φ.tsupport_subset).neg
-    rw [hD_eq j (by omega), hD_eq (j + 1) (by omega)]
-    refine tendsto_nhds_unique (hL.congr fun n ↦ ?_) hR
-    exact ((u n).memWeightedWkp.hasWeakFTaylorSeriesUpTo.hasWeakFDeriv hj).hasWeakLineDeriv v
-      |>.setIntegral_fderiv_smul_eq φ
+  obtain ⟨f, D, hD, hDp, hDG⟩ := HasWeakFTaylorSeriesUpTo.exists_of_tendsto_Lp (μ := μ)
+    (Ω := Ω) (ν := w.measure μ)
+    (fun n ↦ (u n).memWeightedWkp.hasWeakFTaylorSeriesUpTo)
+    (U := fun n j ↦ toPiLp μ w p k F (u n) j)
+    (fun n j ↦ coeFn_derivLp j (Nat.lt_succ_iff.1 j.isLt) (u n)) (G := fun j ↦ G j)
+    (fun j ↦ (((PiLp.continuous_apply p _ j).tendsto G).comp hlim).congr
+      fun n ↦ by simp only [Function.comp_apply, hu n])
+    (fun hg ↦ w.locallyIntegrableOn_of_memLp μ hg Fact.out)
+    fun hψ hψc hψΩ ↦ ⟨_, w.memLp_div_of_hasCompactSupport μ hψ hψc hψΩ _,
+      fun _ ↦ w.setIntegral_smul_eq_integral_div_smul ..⟩
   have hf : MemWeightedWkp μ w p k f := ⟨D, hD, hDp⟩
   refine ⟨ofMemWeightedWkp hf, PiLp.ext fun j ↦ Lp.ext ?_⟩
   have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.isLt
@@ -605,8 +546,7 @@ theorem isClosed_range_toPiLp : IsClosed (Set.range (toPiLp μ w p k F)) := by
     (w.ae_measure_iff μ).2 (weakIteratedFDeriv_congr_ae (j := j)
       ((w.ae_measure_iff μ).1 (coeFn_ofMemWeightedWkp hf))),
     (w.ae_measure_iff μ).2 (hD.weakIteratedFDeriv_ae_eq hj)] with x h1 h2 h3
-  rw [toPiLp_apply, h1, h2, h3, hD_eq j j.isLt]
-  rfl
+  rw [toPiLp_apply, h1, h2, h3, hDG]
 
 /-- **Completeness**: `W^{k,p}(Ω, w; F)` is a Banach space for `1 ≤ p` and a locally finite
 measure `μ`. -/

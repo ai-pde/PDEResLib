@@ -173,28 +173,15 @@ private theorem rp_annulus {r₁ r₂ : ℝ} (h0 : 0 < r₁) (hle : r₁ ≤ r�
 /-- A sphere avoiding the spectrum has a closed annular neighbourhood avoiding it. -/
 private theorem rp_exists_annulus (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectrum ℂ T)) :
     ∃ ε > 0, ε < r ∧ Disjoint (closedBall c (r + ε) \ ball c (r - ε)) (_root_.spectrum ℂ T) := by
-  obtain ⟨δ, hδ, hsub⟩ := (isCompact_sphere c r).exists_thickening_subset_open
-    (spectrum.isClosed ℂ T).isOpen_compl hS.subset_compl_right
-  refine ⟨min (δ / 2) (r / 2), by positivity, (min_le_right _ _).trans_lt (by linarith), ?_⟩
-  rw [Set.disjoint_left]
-  intro z hz hzσ
-  have hε1 : min (δ / 2) (r / 2) ≤ δ / 2 := min_le_left _ _
-  have hε2 : min (δ / 2) (r / 2) ≤ r / 2 := min_le_right _ _
-  have hz1 : dist z c ≤ r + min (δ / 2) (r / 2) := hz.1
-  have hz2 : r - min (δ / 2) (r / 2) ≤ dist z c := not_lt.mp hz.2
-  have hpos : 0 < dist z c := by linarith
-  refine hsub ?_ hzσ
-  rw [Metric.mem_thickening_iff]
-  refine ⟨c + ((r / dist z c : ℝ) : ℂ) * (z - c), ?_, ?_⟩
-  · rw [mem_sphere, dist_eq_norm, add_sub_cancel_left, norm_mul, Complex.norm_real,
-      Real.norm_eq_abs, abs_of_pos (by positivity), ← dist_eq_norm, div_mul_cancel₀ _ hpos.ne']
-  · have he : z - (c + ((r / dist z c : ℝ) : ℂ) * (z - c)) =
-        (((1 - r / dist z c : ℝ)) : ℂ) * (z - c) := by
-      push_cast; ring
-    rw [dist_eq_norm, he, norm_mul, Complex.norm_real, Real.norm_eq_abs, ← dist_eq_norm,
-      show (1 - r / dist z c) = (dist z c - r) / dist z c by field_simp, abs_div,
-      abs_of_pos hpos, div_mul_cancel₀ _ hpos.ne', abs_sub_lt_iff]
-    constructor <;> linarith
+  obtain ⟨a, ha, h⟩ := (spectrum.isCompact (𝕜 := ℂ) T).exists_forall_le' (a := (0 : ℝ))
+    (f := fun z ↦ |dist z c - r|) (by fun_prop) fun z hz ↦
+      abs_pos.2 (sub_ne_zero.2 fun h ↦ hS.notMem_of_mem_left (mem_sphere.2 h) hz)
+  have h1 := min_le_left (a / 2) (r / 2)
+  have h2 := min_le_right (a / 2) (r / 2)
+  refine ⟨min (a / 2) (r / 2), by positivity, by linarith, Set.disjoint_left.2 fun z hz hzσ ↦ ?_⟩
+  have hz1 : dist z c ≤ r + min (a / 2) (r / 2) := hz.1
+  have hz2 : r - min (a / 2) (r / 2) ≤ dist z c := not_lt.mp hz.2
+  linarith [h z hzσ, (abs_le (a := dist z c - r) (b := a / 2)).2 ⟨by linarith, by linarith⟩]
 
 /-- `∮_{C(c,r₁)} R · ∮_{C(c,r₂)} R = 2πi ∮_{C(c,r₁)} R` for `r₁ < r₂`. -/
 private theorem rp_int_mul_int {r₁ r₂ : ℝ} (h1 : 0 < r₁) (h12 : r₁ < r₂)
@@ -260,8 +247,6 @@ private theorem rp_int_mul_int {r₁ r₂ : ℝ} (h1 : 0 < r₁) (h12 : r₁ < r
       ((rp_continuousOn hS1) z hz).const_smul (2 * Real.pi * Complex.I : ℂ)
   rw [rp_circleIntegral_mul _ hint1, circleIntegral.integral_congr h1.le hpt,
     circleIntegral.integral_sub hi3 hGint, circleIntegral.integral_smul, hG0, sub_zero]
-
-
 
 omit [CompleteSpace X] in
 /-- `(algebraMap ℂ (X →L[ℂ] X) μ - T) x` equals `μ • x - T x`. -/
@@ -669,98 +654,61 @@ theorem range_rieszProj_eq_ker_pow (hT : IsCompactOperator T) {μ : ℂ} (hμ : 
       exact ContinuousLinearEquiv.ofBijective_apply_symm_apply TF hinj' hsurj' x
     rwa [hc] at h
   have := LocallyCompactSpace.of_isCompactOperator_id hid
-  have := ProperSpace.of_locallyCompactSpace ℂ (E := F)
-  have hfin : FiniteDimensional ℂ F :=
-    FiniteDimensional.of_isCompact_closedBall₀ ℂ zero_lt_one (isCompact_closedBall 0 1)
+  have hfin : FiniteDimensional ℂ F := .of_locallyCompactSpace ℂ
+  -- without eigenvectors for `ν` in an invariant subspace there are no generalized ones
+  have hno : ∀ (p : Submodule ℂ X) (hp : ∀ x ∈ p, (T : X →ₗ[ℂ] X) x ∈ p) (ν : ℂ),
+      (∀ x ∈ p, ν • x - T x = 0 → x = 0) →
+      Module.End.maxGenEigenspace ((T : X →ₗ[ℂ] X).restrict hp) ν = ⊥ := by
+    intro p hp ν h
+    by_contra hne
+    obtain ⟨v, hv⟩ := (Module.End.HasUnifEigenvalue.lt one_pos hne).exists_hasUnifEigenvector
+    exact hv.2 (Subtype.ext (h v v.property
+      (sub_eq_zero.2 (congrArg Subtype.val hv.apply_eq_smul).symm)))
+  have hgen : ∀ k : ℕ, LinearMap.ker (RieszSchauder.powSub T μ k) =
+      Module.End.genEigenspace (T : X →ₗ[ℂ] X) μ k := fun k ↦ by
+    rw [Module.End.genEigenspace_nat, RieszSchauder.powSub, ContinuousLinearMap.toLinearMap_pow]
+    rfl
   -- (d) `F ⊆ ker (T − μ)ᴺ`, `N = dim F`
   set f : Module.End ℂ F := (T : X →ₗ[ℂ] X).restrict hTF
-  have hf_apply : ∀ x : F, ((f x : F) : X) = T x := fun x ↦ rfl
-  have hpow : ∀ (k : ℕ) (x : F),
-      (((f - μ • 1) ^ k) x : X) = ((T - μ • 1) ^ k : X →L[ℂ] X) x := by
-    intro k
-    induction k with
-    | zero => intro x; simp
-    | succ k ih =>
-      intro x
-      rw [pow_succ, mul_apply_eq_comp, ih]
-      change _ = ((T - μ • 1) ^ k : X →L[ℂ] X) ((T - μ • 1 : X →L[ℂ] X) x)
-      congr 1
-  have hbot : ∀ ν : ℂ, ν ≠ μ → f.maxGenEigenspace ν = ⊥ := by
-    intro ν hν
-    have hiter : ∀ (k : ℕ) (x : F), ((f - ν • 1) ^ k) x = 0 → x = 0 := by
-      intro k
-      induction k with
-      | zero => intro x hk; simpa using hk
-      | succ k ih =>
-        intro x hk
-        rw [pow_succ, mul_apply_eq_comp] at hk
-        have h1 := ih _ hk
-        have h2 : ν • (x : X) - T x = 0 := by
-          have := congrArg Subtype.val h1
-          simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
-            AddSubgroupClass.coe_sub, hf_apply, SetLike.val_smul, ZeroMemClass.coe_zero] at this
-          rw [← neg_sub, this, neg_zero]
-        exact Subtype.ext (hinjν ν hν x x.property h2)
-    rw [eq_bot_iff]
-    intro x hx
-    rw [Module.End.mem_maxGenEigenspace] at hx
-    obtain ⟨k, hk⟩ := hx
-    rw [Submodule.mem_bot]
-    exact hiter k x hk
   have htop : f.maxGenEigenspace μ = ⊤ := by
     rw [eq_top_iff, ← Module.End.iSup_maxGenEigenspace_eq_top f]
     refine iSup_le fun ν ↦ ?_
     by_cases hν : ν = μ
     · rw [hν]
-    · rw [hbot ν hν]; exact bot_le
+    · rw [hno F hTF ν (hinjν ν hν)]; exact bot_le
   set N := Module.finrank ℂ F
   have hFker : F ≤ LinearMap.ker (RieszSchauder.powSub T μ N) := by
     intro x hx
     have hmem : (⟨x, hx⟩ : F) ∈ f.genEigenspace μ N := by
       rw [← Module.End.maxGenEigenspace_eq_genEigenspace_finrank, htop]; trivial
-    rw [Module.End.mem_genEigenspace_nat, LinearMap.mem_ker] at hmem
-    have := congrArg Subtype.val hmem
-    rw [hpow] at this
-    exact this
+    rw [Module.End.genEigenspace_restrict] at hmem
+    rw [hgen]
+    exact hmem
   -- (e) `ker (T − μ)ᴺ ⊆ F`
   have hPker : ∀ v : X, P v = 0 → μ • v - T v = 0 → v = 0 := by
     intro v hv hv0
     obtain ⟨x₀, -, hu⟩ := existsUnique_ker hr.le hS (mem_ball_self hr)
       (Submodule.zero_mem (LinearMap.ker (P : X →ₗ[ℂ] X)))
     rw [hu v ⟨hv, hv0⟩, ← hu 0 ⟨Submodule.zero_mem _, by simp⟩]
-  have hcommP : Commute (T - μ • (1 : X →L[ℂ] X)) P :=
-    hTP.sub_left ((Commute.one_left P).smul_left μ)
+  have hTK : ∀ x ∈ LinearMap.ker (P : X →ₗ[ℂ] X), T x ∈ LinearMap.ker (P : X →ₗ[ℂ] X) := by
+    intro x hx
+    have hx : P x = 0 := hx
+    have h : T (P x) = P (T x) := congrArg (fun G : X →L[ℂ] X ↦ G x) hTP.eq
+    change P (T x) = 0
+    rw [← h, hx, map_zero]
   have hkerF : LinearMap.ker (RieszSchauder.powSub T μ N) ≤ F := by
     intro x hx
-    rw [LinearMap.mem_ker] at hx
-    have hx' : ((T - μ • 1) ^ N : X →L[ℂ] X) x = 0 := hx
-    rw [hmemF]
-    have hPu : P (x - P x) = 0 := by
-      rw [map_sub]
-      have this : P (P x) = P x := congrArg (fun G : X →L[ℂ] X ↦ G x) hidem
-      rw [this, sub_self]
-    have hpowu : ((T - μ • 1) ^ N : X →L[ℂ] X) (x - P x) = 0 := by
-      have hc : ((T - μ • 1) ^ N : X →L[ℂ] X) (P x) = P (((T - μ • 1) ^ N : X →L[ℂ] X) x) :=
-        congrArg (fun G : X →L[ℂ] X ↦ G x) (hcommP.pow_left N).eq
-      rw [map_sub, hc, hx', map_zero, sub_zero]
-    -- induction on the power, inside `ker P`
-    have hind : ∀ (k : ℕ) (v : X), P v = 0 → ((T - μ • 1) ^ k : X →L[ℂ] X) v = 0 → v = 0 := by
-      intro k
-      induction k with
-      | zero => intro v _ h; simpa using h
-      | succ k ih =>
-        intro v hv h₀
-        have h : ((T - μ • 1) ^ k : X →L[ℂ] X) ((T - μ • 1 : X →L[ℂ] X) v) = 0 := by
-          rw [pow_succ] at h₀; exact h₀
-        have hPv : P ((T - μ • 1 : X →L[ℂ] X) v) = 0 := by
-          have hc : (T - μ • 1 : X →L[ℂ] X) (P v) = P ((T - μ • 1 : X →L[ℂ] X) v) :=
-            congrArg (fun G : X →L[ℂ] X ↦ G v) hcommP.eq
-          rw [← hc, hv, map_zero]
-        have h1 := ih _ hPv h
-        refine hPker v hv ?_
-        have : T v - μ • v = 0 := by simpa using h1
-        rw [← neg_sub, this, neg_zero]
-    exact (sub_eq_zero.mp (hind N _ hPu hpowu)).symm
+    have hu : x - P x ∈ LinearMap.ker (P : X →ₗ[ℂ] X) := by
+      change P (x - P x) = 0
+      rw [map_sub, (hmemF (P x)).1 ⟨x, rfl⟩, sub_self]
+    have h1 := sub_mem hx (hFker ⟨x, rfl⟩)
+    rw [hgen] at h1
+    have h2 : (⟨_, hu⟩ : LinearMap.ker (P : X →ₗ[ℂ] X)) ∈
+        Module.End.maxGenEigenspace ((T : X →ₗ[ℂ] X).restrict hTK) μ :=
+      (Module.End.genEigenspace _ μ).monotone le_top
+        (by rw [Module.End.genEigenspace_restrict]; exact h1)
+    rw [hno _ hTK μ hPker, Submodule.mem_bot] at h2
+    exact (hmemF x).2 (sub_eq_zero.1 (congrArg Subtype.val h2)).symm
   exact ⟨N, le_antisymm hFker hkerF, hfin⟩
 
 end Spectral

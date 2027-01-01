@@ -21,6 +21,13 @@ its subsets `D` of the increments of the averages `u_D`.
 * `jumpAverage_sub_le_signedIncrement`, `exists_signedIncrement_le_jumpAverage_sub`,
   `jumpAverage_sub_add_compl`: the relation with the averages.
 * `incrementSize_eq_add`: the size of the increment is the sum of the two parts.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *The Evans–Krylov theorem for nonlocal fully nonlinear equations*,
+  Ann. of Math. 174 (2011), §9.
+* J. Serra, *C^{σ+α} regularity for concave nonlocal fully nonlinear elliptic equations with rough
+  kernels*, Calc. Var. Partial Differential Equations 54 (2015), §2.
 -/
 
 open MeasureTheory Metric Set

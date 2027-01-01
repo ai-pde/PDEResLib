@@ -102,9 +102,7 @@ theorem MemWkp.exists_testFunction_tendsto_of_subset (h : MemWkp μ Ω p k f) (h
     HasCompactSupport.intro hLc fun x hx ↦ indicator_of_notMem hx f
   set b : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
   have hb : Tendsto (fun n ↦ (b n).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   set ρ : ℕ → E → ℝ := fun n ↦ (b n).normed μ
   have hsm : ∀ n, ContDiff ℝ ∞ (ρ n ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) := fun n ↦
     ((b n).hasCompactSupport_normed (μ := μ)).contDiff_convolution_left _

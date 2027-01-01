@@ -20,6 +20,11 @@ Multiply `u⁺` by a power of the distance to the parabolic boundary and take a 
 In a small cylinder which ends at `z₀`, the function `κ u(z₀) − u` is a nonnegative supersolution
 with a small value at `z₀`. By the weak Harnack inequality `u ≥ u(z₀)/2` on half of an earlier
 cylinder, which bounds `u(z₀)` by the integral of `(u⁺)ᵖ`.
+
+## References
+
+* L. Wang, *On the regularity theory of fully nonlinear parabolic equations: I*, Comm. Pure Appl.
+  Math. 45 (1992), 27–76.
 -/
 
 open MeasureTheory Metric Filter Topology Set
@@ -124,6 +129,16 @@ private theorem rpow_mul_volume_le {A : Set (ℝ × 𝔼 d)} (hA : MeasurableSet
   refine le_of_mul_le_mul_left (a := (ν / 2) ^ (ε - p)) ?_ h3
   linarith
 
+/-- `(1 - θ/2)^{-γ} < 1 + η` for some `θ ∈ (0, 1]`. -/
+private theorem exists_rpow_neg_lt_one_add (γ : ℝ) {η : ℝ} (hη : 0 < η) :
+    ∃ θ : ℝ, (1 - θ / 2) ^ (-γ) < 1 + η ∧ 0 < θ ∧ θ ≤ 1 := by
+  have hcont : ContinuousAt (fun θ : ℝ ↦ (1 - θ / 2) ^ (-γ)) 0 :=
+    ContinuousAt.rpow_const (by fun_prop) (Or.inl (by norm_num))
+  have h1 : ∀ᶠ θ in 𝓝 (0 : ℝ), (1 - θ / 2) ^ (-γ) < 1 + η :=
+    hcont.eventually (gt_mem_nhds (by simpa using hη))
+  obtain ⟨θ, h, hθ⟩ := ((h1.filter_mono nhdsWithin_le_nhds).and (Ioc_mem_nhdsGT one_pos)).exists
+  exact ⟨θ, h, hθ.1, hθ.2⟩
+
 /-- **The local maximum principle**, normalized form. -/
 private theorem exists_le_of_isParabolicPucciSub_core (hd : 0 < d) (hl : 0 < lam)
     (hlL : lam ≤ Lam) {p : ℝ} (hp : 0 < p) :
@@ -140,15 +155,7 @@ private theorem exists_le_of_isParabolicPucciSub_core (hd : 0 < d) (hl : 0 < lam
   set η : ℝ := (1 / 2) ^ (1 / ε) / (4 * C) with hη
   have hη0 : 0 < η := by positivity
   -- a small cylinder on which `u` is almost bounded by its value at the maximum point
-  obtain ⟨θ, hθκ, hθ0, hθ1⟩ : ∃ θ : ℝ, (1 - θ / 2) ^ (-γ) < 1 + η ∧ 0 < θ ∧ θ ≤ 1 := by
-    have hcont : ContinuousAt (fun θ : ℝ ↦ (1 - θ / 2) ^ (-γ)) 0 :=
-      ContinuousAt.rpow_const (by fun_prop) (Or.inl (by norm_num))
-    have h1 : ∀ᶠ θ in 𝓝 (0 : ℝ), (1 - θ / 2) ^ (-γ) < 1 + η :=
-      hcont.eventually (gt_mem_nhds (by
-        simp only [zero_div, sub_zero, Real.one_rpow, lt_add_iff_pos_right]
-        positivity))
-    obtain ⟨θ, h, hθ⟩ := ((h1.filter_mono nhdsWithin_le_nhds).and (Ioc_mem_nhdsGT one_pos)).exists
-    exact ⟨θ, h, hθ.1, hθ.2⟩
+  obtain ⟨θ, hθκ, hθ0, hθ1⟩ := exists_rpow_neg_lt_one_add γ hη0
   set κ : ℝ := (1 - θ / 2) ^ (-γ) with hκ
   have hθ2 : 0 < 1 - θ / 2 := by linarith
   have hκ1 : 1 ≤ κ :=

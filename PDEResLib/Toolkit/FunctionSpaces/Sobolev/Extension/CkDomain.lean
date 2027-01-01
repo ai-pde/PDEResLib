@@ -1,7 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Extension.HigherOrder
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.Reflection
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.DiffeoHigher
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Zero
 
 /-!
 # Extension of `W^{k,p}` from bounded `C^k` domains
@@ -98,16 +97,6 @@ theorem isBounded_graphCylinder_zero (hv : ℓ v = 1) (c : E) (ρ η : ℝ) :
   linarith [hx.1]
 
 end Flatten
-
-/-- The cylinder of a chart, as an open set. -/
-def GraphChart.openCylinder {S : Set E} (c : GraphChart R S) : Opens E :=
-  ⟨c.cylinder c.r c.h, c.isOpen_cylinder _ _⟩
-
-/-- The open cylinder of a chart as a set. -/
-@[simp]
-theorem GraphChart.coe_openCylinder {S : Set E} (c : GraphChart R S) :
-    (c.openCylinder : Set E) = c.cylinder c.r c.h :=
-  rfl
 
 /-! ### Linearity of the higher-order reflection -/
 
@@ -339,18 +328,6 @@ theorem GraphAtlas.support_babichExtension_subset (A : GraphAtlas R (Ω : Set E)
 
 variable [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
 
-/-- The fold domain of a piece, as an open set. -/
-private def foldDomainOpens (A : GraphAtlas R (Ω : Set E)) (o : Option A.ι) : Opens E :=
-  ⟨A.foldDomain o, A.isOpen_foldDomain o⟩
-
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- The fold domain of a boundary chart is its open cylinder. -/
-private theorem foldDomainOpens_some (A : GraphAtlas R (Ω : Set E)) (i : A.ι) :
-    foldDomainOpens A (some i) = (A.chart i).openCylinder := by
-  ext x
-  change x ∈ (A.chart i).cylinder A.r A.h ↔ x ∈ (A.chart i).cylinder (A.chart i).r (A.chart i).h
-  rw [A.chart_r, A.chart_h]
-
 /-- `Lᵖ` bound for a piece on its fold domain. -/
 private theorem eLpNorm_babichPieceMap_le (A : GraphAtlas R (Ω : Set E)) (k : ℕ) (o : Option A.ι)
     {p : ℝ≥0∞} (hp : 1 ≤ p) {f : E → F} (hf : AEStronglyMeasurable f (μ.restrict Ω)) :
@@ -365,7 +342,7 @@ private theorem eLpNorm_babichPieceMap_le (A : GraphAtlas R (Ω : Set E)) (k : �
       (by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal (one_le_babichConst k))⟩
   | some i =>
     have e : A.foldDomain (some i) = ((A.chart i).openCylinder : Set E) :=
-      congrArg (fun U : Opens E ↦ (U : Set E)) (foldDomainOpens_some A i)
+      congrArg (fun U : Opens E ↦ (U : Set E)) (A.foldDomainOpens_some i)
     rw [e]
     obtain ⟨h₁, h₂⟩ := (A.chart i).eLpNorm_babichPiece_le k hp
       (hf.mono_measure (Measure.restrict_mono inter_subset_left le_rfl))
@@ -409,26 +386,12 @@ variable [CompleteSpace F]
 theorem GraphAtlas.memWkp_babichExtension (A : GraphAtlas R (Ω : Set E)) {k n : ℕ}
     (hA : ∀ i, ContDiff ℝ k (A.chart i).g) (hn : n ≤ k) {p : ℝ≥0∞} (hp : 1 ≤ p) {f : E → F}
     (hf : MemWkp μ Ω p n f) : MemWkp μ ⊤ p n (A.babichExtension F k f) := by
-  have e : A.babichExtension F k f = ∑ o, (A.foldDomain o).indicator
-      (fun x ↦ A.partition o x • A.babichPieceMap k o f x) := by
-    funext x
-    rw [A.babichExtension_apply, Finset.sum_apply]
-    refine Finset.sum_congr rfl fun o _ ↦ ?_
-    exact congrFun (A.partition_smul_eq_indicator o _) x
-  rw [e]
-  refine Finset.sum_induction _ (fun g ↦ MemWkp μ ⊤ p n g) (fun _ _ ha hb ↦ ha.add hb)
-    memWkp_zero fun o _ ↦ ?_
-  have hfo : MemWkp μ (foldDomainOpens A o) p n (A.babichPieceMap k o f) := by
-    cases o with
-    | none =>
-      exact hf.mono_set (show foldDomainOpens A none ≤ Ω from fun x hx ↦ interior_subset hx)
-    | some i =>
-      rw [foldDomainOpens_some]
-      exact (A.chart i).memWkp_babichPiece (hA i) hn hp (hf.mono_set inf_le_left)
-  have h1 : ((n : ℕ) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by
-    exact_mod_cast (_root_.le_top : ((n : ℕ) : ℕ∞) ≤ ⊤)
-  exact hfo.memWkp_indicator_contDiffOn_smul ((A.contDiff_partition o).contDiffOn.of_le h1)
-    (A.hasCompactSupport_partition o) (A.tsupport_partition_subset_foldDomain o) ⊤
+  refine A.memWkp_atlasOperator fun o ↦ ?_
+  cases o with
+  | none => exact hf.mono_set (show A.foldDomainOpens none ≤ Ω from fun x hx ↦ interior_subset hx)
+  | some i =>
+    rw [A.foldDomainOpens_some]
+    exact (A.chart i).memWkp_babichPiece (hA i) hn hp (hf.mono_set inf_le_left)
 
 end Atlas
 

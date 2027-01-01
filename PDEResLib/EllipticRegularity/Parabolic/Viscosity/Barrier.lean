@@ -12,6 +12,11 @@ otherwise be a strict subsolution below `u − ℓ`.
 ## Main results
 
 * `exists_le_of_isParabolicPucciSuper_halfspace`.
+
+## References
+
+* K. Tso, *On an Aleksandrov–Bakelman type maximum principle for second-order parabolic equations*,
+  Comm. Partial Differential Equations 10 (1985), 543–553.
 -/
 
 open Metric Filter Topology Set

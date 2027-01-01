@@ -82,6 +82,29 @@ theorem hasDerivWithinAt_Ici_of_Icc {α : ℝ → E} {α' : E} {a b t : ℝ} (ha
 
 /-! ### Gluing solutions -/
 
+/-- **Gluing on closed sets.** If `α` solves `x' = F t x` on a closed set `s ⊆ (-∞, b]`, `β` solves
+it on a closed set `t ⊆ [b, ∞)` and `α b = β b`, then `γ = α` on `s`, `γ = β` on `t` solves it on
+`s ∪ t`. -/
+theorem exists_glue {F : ℝ → E → E} {α β : ℝ → E} {s t : Set ℝ} {b : ℝ} (hs : ∀ x ∈ s, x ≤ b)
+    (ht : ∀ x ∈ t, b ≤ x) (hs' : IsClosed s) (ht' : IsClosed t)
+    (hα : ∀ x ∈ s, HasDerivWithinAt α (F x (α x)) s x)
+    (hβ : ∀ x ∈ t, HasDerivWithinAt β (F x (β x)) t x) (hαβ : α b = β b) :
+    ∃ γ : ℝ → E, EqOn γ α s ∧ EqOn γ β t ∧
+      ∀ x ∈ s ∪ t, HasDerivWithinAt γ (F x (γ x)) (s ∪ t) x := by
+  classical
+  let γ (x : ℝ) : E := if x ≤ b then α x else β x
+  have hγα : EqOn γ α s := fun x hx ↦ ite_eq_left (hs x hx)
+  have hγβ : EqOn γ β t := fun x hx ↦ by
+    rcases (ht x hx).eq_or_lt with rfl | h
+    exacts [(ite_eq_left le_rfl).trans hαβ, ite_eq_right h.not_ge]
+  refine ⟨γ, hγα, hγβ, fun x _ ↦ .union ?_ ?_⟩
+  · by_cases h : x ∈ s
+    · exact hγα h ▸ (hα x h).congr hγα (hγα h)
+    · exact HasFDerivWithinAt.of_notMem_closure (by rwa [hs'.closure_eq])
+  · by_cases h : x ∈ t
+    · exact hγβ h ▸ (hβ x h).congr hγβ (hγβ h)
+    · exact HasFDerivWithinAt.of_notMem_closure (by rwa [ht'.closure_eq])
+
 /-- **Gluing.**  If `α` solves `x' = F t x` on `[a, b]` and `β` solves it on `[b, c]` with
 `α b = β b`, then `γ = α` on `[a, b]`, `γ = β` on `[b, c]` solves it on `[a, c]`. -/
 theorem glue_Icc {F : ℝ → E → E} {α β : ℝ → E} {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c)
@@ -89,50 +112,23 @@ theorem glue_Icc {F : ℝ → E → E} {α β : ℝ → E} {a b c : ℝ} (hab : 
     (hβ : ∀ t ∈ Icc b c, HasDerivWithinAt β (F t (β t)) (Icc b c) t) (hαβ : α b = β b) :
     ∃ γ : ℝ → E, EqOn γ α (Icc a b) ∧ EqOn γ β (Icc b c) ∧
       ∀ t ∈ Icc a c, HasDerivWithinAt γ (F t (γ t)) (Icc a c) t := by
-  set γ : ℝ → E := fun t ↦ if t ≤ b then α t else β t with hγ
-  have hγα : EqOn γ α (Icc a b) := fun t ht ↦ by simp [hγ, ht.2]
-  have hγβ : EqOn γ β (Icc b c) := by
-    intro t ht
-    by_cases h : t ≤ b
-    · have : t = b := le_antisymm h ht.1
-      subst this
-      simp [hγ, hαβ]
-    · simp [hγ, h]
-  refine ⟨γ, hγα, hγβ, fun t ht ↦ ?_⟩
-  rcases lt_trichotomy t b with htb | htb | htb
-  · have hmem : Icc a b ∈ 𝓝[Icc a c] t := by
-      refine mem_nhdsWithin.2 ⟨Iio b, isOpen_Iio, htb, ?_⟩
-      rintro s ⟨hs1, hs2⟩
-      exact ⟨hs2.1, hs1.le⟩
-    have h1 : HasDerivWithinAt α (F t (α t)) (Icc a c) t :=
-      (hα t ⟨ht.1, htb.le⟩).mono_of_mem_nhdsWithin hmem
-    have hev : γ =ᶠ[𝓝[Icc a c] t] α := by
-      filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds htb)] with s hs
-      simp [hγ, (mem_Iio.1 hs).le]
-    have hγt : γ t = α t := by simp [hγ, htb.le]
-    rw [hγt]
-    exact h1.congr_of_eventuallyEq hev hγt
-  · subst htb
-    have h1 : HasDerivWithinAt γ (F t (γ t)) (Icc a t) t := by
-      have := (hα t ⟨hab, le_rfl⟩).congr hγα (hγα ⟨hab, le_rfl⟩)
-      rwa [hγα ⟨hab, le_rfl⟩]
-    have h2 : HasDerivWithinAt γ (F t (γ t)) (Icc t c) t := by
-      have := (hβ t ⟨le_rfl, hbc⟩).congr hγβ (hγβ ⟨le_rfl, hbc⟩)
-      rwa [hγβ ⟨le_rfl, hbc⟩]
-    have := h1.union h2
-    rwa [Icc_union_Icc_eq_Icc hab hbc] at this
-  · have hmem : Icc b c ∈ 𝓝[Icc a c] t := by
-      refine mem_nhdsWithin.2 ⟨Ioi b, isOpen_Ioi, htb, ?_⟩
-      rintro s ⟨hs1, hs2⟩
-      exact ⟨(mem_Ioi.1 hs1).le, hs2.2⟩
-    have h1 : HasDerivWithinAt β (F t (β t)) (Icc a c) t :=
-      (hβ t ⟨htb.le, ht.2⟩).mono_of_mem_nhdsWithin hmem
-    have hev : γ =ᶠ[𝓝[Icc a c] t] β := by
-      filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds htb)] with s hs
-      simp [hγ, not_le.2 (mem_Ioi.1 hs)]
-    have hγt : γ t = β t := by simp [hγ, not_le.2 htb]
-    rw [hγt]
-    exact h1.congr_of_eventuallyEq hev hγt
+  simpa only [Icc_union_Icc_eq_Icc hab hbc] using
+    exists_glue (s := Icc a b) (t := Icc b c) (fun _ h ↦ h.2) (fun _ h ↦ h.1) isClosed_Icc
+      isClosed_Icc hα hβ hαβ
+
+/-- **Gluing by time reversal.** If `β` solves `x' = F t x` on `[t₀, ∞)` and `γ` solves the
+time-reversed equation `y' = -F (-t) y` on `[-t₀, ∞)` with `γ (-t₀) = β t₀`, then `β` and
+`t ↦ γ (-t)` together solve `x' = F t x` on all of `ℝ`. -/
+theorem exists_forall_hasDerivAt_of_Ici {F : ℝ → E → E} {β γ : ℝ → E} {t₀ : ℝ}
+    (hβ : ∀ t ∈ Ici t₀, HasDerivWithinAt β (F t (β t)) (Ici t₀) t)
+    (hγ : ∀ t ∈ Ici (-t₀), HasDerivWithinAt γ (-F (-t) (γ t)) (Ici (-t₀)) t)
+    (h : γ (-t₀) = β t₀) : ∃ α : ℝ → E, α t₀ = β t₀ ∧ ∀ t, HasDerivAt α (F t (α t)) t := by
+  obtain ⟨α, -, hα, hd⟩ := exists_glue (F := F) (α := fun t ↦ γ (-t)) (s := Iic t₀) (t := Ici t₀)
+    (fun _ h ↦ h) (fun _ h ↦ h) isClosed_Iic isClosed_Ici (fun t ht ↦ by
+      simpa [Function.comp_def] using
+        (hγ (-t) (neg_le_neg (mem_Iic.1 ht))).scomp t (hasDerivAt_neg t).hasDerivWithinAt
+        fun s hs ↦ neg_le_neg (mem_Iic.1 hs)) hβ h
+  exact ⟨α, hα self_mem_Ici, fun t ↦ by simpa [Iic_union_Ici] using hd t⟩
 
 /-! ### Global existence for globally Lipschitz autonomous fields -/
 

@@ -8,7 +8,7 @@ Let `E` be a finite-dimensional real normed space with an additive Haar measure 
 normed space and `1 ≤ p < ∞`. For `F ∈ Lᵖ(E; G)` the dilations `F (λ ·)` converge to `F` in
 `Lᵖ(E)` as `λ → 1`. This is the whole-space counterpart of
 `PDEResLib.tendsto_eLpNorm_comp_homothety_sub` (`Sobolev/Calculus/Approximation/StarShaped.lean`,
-on bounded star-shaped sets and `λ → 1⁻`), and the input of approximation by dilation.
+on star-shaped open sets and `λ → 1⁻`), and the input of approximation by dilation.
 
 ## Main results
 

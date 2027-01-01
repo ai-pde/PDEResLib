@@ -18,6 +18,11 @@ x)` of the space-time. The equation `F(D²u) − ∂ₜu = f` is the case `G(M, 
 * `isPastJet_of_contDiffAt`: the past jets given by test functions.
 * `IsParabolicOperatorSolution.eq_of_abs_sub_parabPoly_le`: the equation holds for the polynomials
   of parabolic degree two which approximate the solution.
+
+## References
+
+* L. Wang, *On the regularity theory of fully nonlinear parabolic equations: II*, Comm. Pure Appl.
+  Math. 45 (1992), 141–178.
 -/
 
 open Matrix Metric Filter Topology PDEResLib Set

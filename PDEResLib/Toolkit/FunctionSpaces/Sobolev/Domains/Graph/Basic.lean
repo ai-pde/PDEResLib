@@ -52,7 +52,7 @@ variable (ℓ : E →L[ℝ] ℝ) {v : E} (hv : ℓ v = 1)
 @[simp] theorem coe_kerProjAlong (x : E) : (kerProjAlong ℓ hv x : E) = x - ℓ x • v := rfl
 
 /-- `ℓ` vanishes on the image of the projection. -/
-@[simp] theorem apply_coe_kerProjAlong (x : E) : ℓ (kerProjAlong ℓ hv x : E) = 0 :=
+theorem apply_coe_kerProjAlong (x : E) : ℓ (kerProjAlong ℓ hv x : E) = 0 :=
   (kerProjAlong ℓ hv x).property
 
 /-- The projection along `v` kills `v`. -/

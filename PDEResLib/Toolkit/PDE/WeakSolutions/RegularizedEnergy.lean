@@ -247,16 +247,6 @@ variable {V H : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
   {T : ℝ} {u : ℝ → V} {F : ℝ → StrongDual ℝ V}
 
-/-- On `[0, T]`, `|∫₀ᵗ g| ≤ ∫_{(0,T)} |g|`. -/
-private theorem abs_intervalIntegral_le {g : ℝ → ℝ} (hg : IntegrableOn g (Ioo 0 T)) {t : ℝ}
-    (ht : t ∈ Icc 0 T) : |∫ τ in 0..t, g τ| ≤ ∫ τ in Ioo 0 T, |g τ| := by
-  rw [intervalIntegral.integral_of_le ht.1]
-  refine abs_integral_le_integral_abs.trans ?_
-  have hst : Ioc 0 t ≤ᵐ[volume] Ioo 0 T := by
-    filter_upwards [Ioo_ae_eq_Ioc (a := (0 : ℝ)) (b := T) (μ := volume)] with τ hτ hmem
-    exact hτ.mpr (Ioc_subset_Ioc_right ht.2 hmem)
-  exact setIntegral_mono_set hg.abs (ae_of_all _ fun _ ↦ abs_nonneg _) hst
-
 /-- A function integrable on `(0, T)` is interval integrable on `[0, t]`, `t ∈ [0, T]`. -/
 private theorem intervalIntegrable_of_integrableOn {g : ℝ → ℝ} (hg : IntegrableOn g (Ioo 0 T))
     {t : ℝ} (ht : t ∈ Icc 0 T) : IntervalIntegrable g volume 0 t := by
@@ -375,17 +365,15 @@ theorem exists_continuousOn_energy_eq_of_testRegularization (G : GelfandTriple V
     rw [hdiff k m t ht]
     have hi : IntegrableOn (fun τ ↦ F τ (B (k, m) (u τ))) (Ioo 0 T) :=
       integrable_dual_apply ((B (k, m)).comp_memLp' hu) hF
-    have h₁ := abs_intervalIntegral_le hi ht
+    have h₁ := TimeDependent.abs_intervalIntegral_le_setIntegral hi.abs (ae_of_all _ fun _ ↦ le_rfl)
+      ⟨le_rfl, hT.le⟩ ht
     have h₂ := le_abs_self (∫ τ in 0..t, F τ (B (k, m) (u τ)))
     dsimp only [c]
     linarith
   -- the bounds tend to zero
-  have h₁ : Tendsto (fun p : ℕ × ℕ ↦ p.1) atTop atTop := by
-    rw [← prod_atTop_atTop_eq]; exact tendsto_fst
-  have h₂ : Tendsto (fun p : ℕ × ℕ ↦ p.2) atTop atTop := by
-    rw [← prod_atTop_atTop_eq]; exact tendsto_snd
-  have hy (x : V) : Tendsto (fun p : ℕ × ℕ ↦ A p.1 x - A p.2 x) atTop (𝓝 0) := by
-    simpa using ((hA x).comp h₁).sub ((hA x).comp h₂)
+  have hy (x : V) :
+      Tendsto (fun p : ℕ × ℕ ↦ A p.1 x - A p.2 x) (atTop ×ˢ atTop) (𝓝 0) := by
+    simpa using ((hA x).comp tendsto_fst).sub ((hA x).comp tendsto_snd)
   have hBy (p : ℕ × ℕ) (x : V) : ‖B p x‖ ≤ 2 * C' * ‖A p.1 x - A p.2 x‖ := by
     change ‖A p.1 (A p.1 x - A p.2 x) - A p.2 (A p.1 x - A p.2 x)‖ ≤ _
     refine (norm_sub_le _ _).trans ?_
@@ -397,27 +385,25 @@ theorem exists_continuousOn_energy_eq_of_testRegularization (G : GelfandTriple V
     calc ‖B p x‖ ≤ 2 * C' * ‖A p.1 x - A p.2 x‖ := hBy p x
       _ ≤ 2 * C' * (2 * C' * ‖x‖) := mul_le_mul_of_nonneg_left hd (by positivity)
       _ = _ := by ring
-  have hBlim (x : V) : Tendsto (fun p ↦ B p x) atTop (𝓝 ((0 : V →L[ℝ] V) x)) := by
+  have hBlim (x : V) : Tendsto (fun p ↦ B p x) (atTop ×ˢ atTop) (𝓝 ((0 : V →L[ℝ] V) x)) := by
     rw [zero_apply]
-    have h' : Tendsto (fun p : ℕ × ℕ ↦ 2 * C' * ‖A p.1 x - A p.2 x‖) atTop (𝓝 0) := by
+    have h' : Tendsto (fun p : ℕ × ℕ ↦ 2 * C' * ‖A p.1 x - A p.2 x‖) (atTop ×ˢ atTop) (𝓝 0) := by
       simpa using ((hy x).norm).const_mul (2 * C')
     exact squeeze_zero_norm (fun p ↦ hBy p x) h'
-  have hc : Tendsto c atTop (𝓝 0) := by
+  have hc : Tendsto c (atTop ×ˢ atTop) (𝓝 0) := by
     have hI := tendsto_integral_norm_apply_sub hu hF 0 hB hBlim
     simp only [zero_apply, map_zero, sub_zero, Real.norm_eq_abs] at hI
-    have hAHd : Tendsto (fun p : ℕ × ℕ ↦ AH p.1 u₀ - AH p.2 u₀) atTop (𝓝 0) := by
-      simpa using (hAH₀.comp h₁).sub (hAH₀.comp h₂)
+    have hAHd : Tendsto (fun p : ℕ × ℕ ↦ AH p.1 u₀ - AH p.2 u₀) (atTop ×ˢ atTop) (𝓝 0) := by
+      simpa using (hAH₀.comp tendsto_fst).sub (hAH₀.comp tendsto_snd)
     simpa using (hAHd.norm.pow 2).add (hI.const_mul 2)
   -- the uniform limit
   have hUC : UniformCauchySeqOn U atTop (Icc 0 T) := by
-    rw [Metric.uniformCauchySeqOn_iff]
-    intro ε hε
-    obtain ⟨N, hN⟩ := eventually_atTop.1 ((tendsto_order.1 hc).2 (ε ^ 2) (by positivity))
-    refine ⟨max N.1 N.2, fun k hk m hm t ht ↦ ?_⟩
-    have hp : c (k, m) < ε ^ 2 :=
-      hN (k, m) ⟨(le_max_left _ _).trans hk, (le_max_right _ _).trans hm⟩
+    intro s hs
+    obtain ⟨ε, hε, h⟩ := Metric.mem_uniformity_dist.1 hs
+    filter_upwards [(tendsto_order.1 hc).2 (ε ^ 2) (by positivity)] with p hp t ht
+    refine h ?_
     rw [dist_eq_norm]
-    exact lt_of_pow_lt_pow_left₀ 2 hε.le ((hcle k m t ht).trans_lt hp)
+    exact lt_of_pow_lt_pow_left₀ 2 hε.le ((hcle p.1 p.2 t ht).trans_lt hp)
   let ũ (t : ℝ) : H := limUnder atTop fun k ↦ U k t
   have hlim (t : ℝ) (ht : t ∈ Icc 0 T) : Tendsto (fun k ↦ U k t) atTop (𝓝 (ũ t)) :=
     tendsto_nhds_limUnder (cauchySeq_tendsto_of_complete (hUC.cauchySeq ht))
@@ -449,7 +435,8 @@ theorem exists_continuousOn_energy_eq_of_testRegularization (G : GelfandTriple V
         (intervalIntegral.integral_sub (intervalIntegrable_of_integrableOn hi₁ ht)
           (intervalIntegrable_of_integrableOn hi₂ ht)).symm
       rw [Real.norm_eq_abs, e]
-      refine (abs_intervalIntegral_le (hi₁.sub hi₂) ht).trans_eq ?_
+      refine (TimeDependent.abs_intervalIntegral_le_setIntegral (hi₁.sub hi₂).abs
+        (ae_of_all _ fun _ ↦ le_rfl) ⟨le_rfl, hT.le⟩ ht).trans_eq ?_
       simp [Real.norm_eq_abs]
     have hfun : (fun k ↦ ‖U k t‖ ^ 2) =
         fun k ↦ ‖AH k u₀‖ ^ 2 + 2 * ∫ τ in 0..t, F τ (A k (A k (u τ))) :=

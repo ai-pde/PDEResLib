@@ -586,7 +586,6 @@ theorem norm_toFrobenius_of_fin_zero (A : ContinuousMultilinearMap ℝ (fun _ : 
   exact Subsingleton.elim _ _
 
 /-- For `j = 0`, the norm of the constant map with value `y` is `‖y‖`. -/
-@[simp]
 theorem norm_toFrobenius_continuousMultilinearCurryFin0_symm (y : F₂) :
     ‖toFrobenius ((continuousMultilinearCurryFin0 ℝ E₂ F₂).symm y)‖ = ‖y‖ :=
   norm_toFrobenius_of_fin_zero _

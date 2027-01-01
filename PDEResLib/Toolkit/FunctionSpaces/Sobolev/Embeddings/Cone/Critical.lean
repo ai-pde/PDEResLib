@@ -270,20 +270,10 @@ theorem HasConeCondition.exists_eLpNorm_sobolevConjugate_le_enorm {Ω : Opens E}
       eLpNorm u (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω) ≤ C * ‖u‖ₑ := by
   obtain ⟨C, hC, hmain⟩ := hΩ.exists_eLpNorm_sobolevConjugate_le μ F hp hpn
   refine ⟨2 * C, ENNReal.mul_lt_top ENNReal.ofNat_lt_top hC, fun u ↦ ?_⟩
-  have h₀ : eLpNorm u p (μ.restrict Ω) ≤ ‖u‖ₑ := by
-    have := WkpSpace.homogeneousWkpENorm_le_enorm u (Nat.zero_le k)
-    rwa [homogeneousWkpENorm_zero_order] at this
-  have h₁ : eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) ≤ ‖u‖ₑ := by
-    refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hk)
-    rw [eLpNorm_weakFDeriv,
-      homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hk⟩]
-    exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hk).aestronglyMeasurable fun x ↦
-      FrobeniusMultilinear.norm_le_norm_toFrobenius _
-  calc eLpNorm u (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω)
-      ≤ C * (eLpNorm u p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω)) :=
-        hmain u (u.memWkp.of_le hk)
-    _ ≤ C * (‖u‖ₑ + ‖u‖ₑ) := by gcongr
-    _ = 2 * C * ‖u‖ₑ := by ring
+  refine (hmain u (u.memWkp.of_le hk)).trans ?_
+  rw [mul_comm 2 C, mul_assoc]
+  gcongr
+  exact u.eLpNorm_add_eLpNorm_weakFDeriv_le_enorm hk
 
 end Bundled
 

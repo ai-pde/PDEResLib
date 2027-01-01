@@ -17,6 +17,10 @@ import PDEResLib.EllipticRegularity.Foundations.Covering.Euclidean
   the dyadic cubes of side `2^{−(d+4)}` that meet it; on each, the rescaled function satisfies the
   dyadic point estimate, so `measure_gt_le_rpow` (`Foundations/Mechanisms/Harnack.lean`) gives the
   decay of `|{u > t} ∩ Q|`; summing over the cubes and the layer-cake formula give the bound.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 4.
 -/
 
 open MeasureTheory Metric

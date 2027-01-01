@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Multiplier
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
+import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungENNReal
 
 /-!
 # Density of test functions in weighted Sobolev spaces on `E`
@@ -54,9 +55,9 @@ differentiable weight with `‖D w‖ ≤ C w` (in particular for smooth weights
   (`PDEResLib.tendsto_eLpNorm_normed_convolution_sub`) applies to `D^j (ρ_ε ⋆ f) = ρ_ε ⋆ D^j f`.
 * Mollifying first would need `‖ρ_ε ⋆ f‖_{Lᵖ(w μ)} ≲ ‖f‖_{Lᵖ(w μ)}` for `f` without compact
   support, which is where comparability enters.
-* Young's inequality: Jensen's inequality for the probability kernel, Tonelli, and translation
-  invariance of `μ`, `∫ w(x) |f(x - t)|ᵖ dx = ∫ w(z + t) |f(z)|ᵖ dz ≤ C ∫ w |f|ᵖ` for `‖t‖ ≤ 1`.
-  Only this direction of the comparability is used.
+* Young's inequality: `w^{1/p} (ρ ⋆ f)` is bounded pointwise by `C^{1/p} ρ ⋆ (w^{1/p} |f|)`, since
+  `w(x) ≤ C w(y)` for `‖x - y‖ ≤ 1`, and Young's inequality without weight applies
+  (`eLpNorm_le_lintegral_mul_of_enorm_le`). Only this direction of the comparability is used.
 * Convergence in `Lᵖ(w μ)` for comparable weights: split `f = 1_{B_R} f + 1_{B_Rᶜ} f`. The tail
   is small in `Lᵖ(w μ)` and mollification is uniformly bounded there by Young's inequality; the
   truncation has compact support.
@@ -230,83 +231,44 @@ theorem eLpNorm_normed_convolution_le (hw : ∀ x y : E, ‖y‖ ≤ 1 → w (x 
     eLpNorm (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) p (w.measure μ) ≤
       ENNReal.ofReal C ^ (1 / p.toReal) * eLpNorm f p (w.measure μ) := by
   have hC : 0 ≤ C := zero_le_one.trans (w.one_le_of_comparable hw)
-  rw [convolution_congr (ContinuousLinearMap.lsmul ℝ ℝ) (EventuallyEq.refl _ _) hf.ae_eq_mk,
-    eLpNorm_congr_ae ((w.measure_absolutelyContinuous_of_top μ).ae_le hf.ae_eq_mk)]
-  have hf₀ : Measurable fun x ↦ ‖hf.mk f x‖ₑ := hf.stronglyMeasurable_mk.eNorm
-  set f₀ := hf.mk f
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  have hq : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp' hp
-  set q := p.toReal
-  set W : E → ℝ≥0∞ := fun x ↦ ENNReal.ofReal (w x)
-  have hW : Measurable W := (w.continuous_of_top).measurable.ennreal_ofReal
-  set ρ : E → ℝ≥0∞ := fun t ↦ ‖φ.normed μ t‖ₑ
-  have hρ : Measurable ρ := φ.continuous_normed.measurable.eNorm
-  have hρ1 : ∫⁻ t, ρ t ∂μ = 1 := by
-    have h1 := ofReal_integral_eq_lintegral_ofReal (φ.integrable_normed (μ := μ))
-      (Eventually.of_forall φ.nonneg_normed)
-    rw [φ.integral_normed, ENNReal.ofReal_one] at h1
-    rw [h1]
-    exact lintegral_congr fun t ↦ Real.eNorm_of_nonneg (φ.nonneg_normed t)
-  have hint : ∀ g : E → G, ∫⁻ x, ‖g x‖ₑ ^ q ∂w.measure μ = ∫⁻ x, W x * ‖g x‖ₑ ^ q ∂μ := by
-    intro g
-    rw [w.measure_of_top, lintegral_withDensity_eq_lintegral_mul_non_measurable _ hW
-      (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
+  have hwm : Measurable fun x ↦ w x ^ (1 / p.toReal) := w.continuous_of_top.measurable.pow_const _
+  have hw0 : ∀ x, 0 ≤ w x := fun x ↦ (w.pos_of_top x).le
+  have hρ1 : ∫⁻ t, ‖φ.normed μ t‖ₑ ∂μ = 1 := by
+    rw [← ofReal_integral_norm_eq_lintegral_eNorm φ.integrable_normed]
+    simp only [Real.norm_of_nonneg (φ.nonneg_normed _), φ.integral_normed, ENNReal.ofReal_one]
+  have hcm : AEStronglyMeasurable (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) μ :=
+    φ.continuous_normed.aestronglyMeasurable.convolution _ hf
+  rw [w.measure_of_top, ← eLpNorm_rpow_smul w.continuous_of_top.aemeasurable (ae_of_all _ hw0) hp0
+    hp' hcm, ← eLpNorm_rpow_smul w.continuous_of_top.aemeasurable (ae_of_all _ hw0) hp0 hp' hf]
+  refine (eLpNorm_le_lintegral_mul_of_enorm_le hp (hwm.aestronglyMeasurable.smul hcm)
+    (K := fun t ↦ ENNReal.ofReal C ^ (1 / p.toReal) * ‖φ.normed μ t‖ₑ)
+    (φ.continuous_normed.measurable.eNorm.const_mul _).aemeasurable
+    (hwm.aestronglyMeasurable.smul hf) (ae_of_all _ fun x ↦ ?_)).trans_eq ?_
+  · rw [Pi.smul_apply', convolution_lsmul_swap, eNorm_smul]
+    refine (mul_le_mul_right (eNorm_integral_le_lintegral_eNorm _) _).trans ?_
+    rw [← lintegral_const_mul' _ _ eNorm_ne_top]
+    refine lintegral_mono fun y ↦ ?_
+    by_cases hy : φ.normed μ (x - y) = 0
+    · simp [hy]
+    have hxy : ‖x - y‖ ≤ 1 := by
+      have : x - y ∈ support (φ.normed μ) := hy
+      rw [φ.support_normed_eq, mem_ball_zero_iff] at this
+      exact this.le.trans hφ
+    have h1 : ‖w x ^ (1 / p.toReal)‖ₑ ≤
+        ENNReal.ofReal C ^ (1 / p.toReal) * ‖w y ^ (1 / p.toReal)‖ₑ := by
+      rw [Real.eNorm_of_nonneg (by have := hw0 x; positivity),
+        Real.eNorm_of_nonneg (by have := hw0 y; positivity),
+        ENNReal.ofReal_rpow_of_nonneg hC (by positivity), ← ENNReal.ofReal_mul (by positivity),
+        ← Real.mul_rpow hC (hw0 y)]
+      refine ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (hw0 x) ?_ (by positivity))
+      simpa using hw y (x - y) hxy
+    simp only [Pi.smul_apply', eNorm_smul]
+    calc _ ≤ ENNReal.ofReal C ^ (1 / p.toReal) * ‖w y ^ (1 / p.toReal)‖ₑ *
+          (‖φ.normed μ (x - y)‖ₑ * ‖f y‖ₑ) := by gcongr
+      _ = _ := by ring
+  · rw [lintegral_const_mul _ φ.continuous_normed.measurable.eNorm, hρ1, mul_one]
     rfl
-  have hF : Measurable fun z : E × E ↦ W z.1 * (ρ z.2 * ‖f₀ (z.1 - z.2)‖ₑ ^ q) :=
-    (hW.comp measurable_fst).mul ((hρ.comp measurable_snd).mul
-      ((hf₀.comp (measurable_fst.sub measurable_snd)).pow_const _))
-  have hpt : ∀ x, ‖(φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f₀) x‖ₑ ^ q ≤
-      ∫⁻ t, ρ t * ‖f₀ (x - t)‖ₑ ^ q ∂μ := fun x ↦ by
-    refine (ENNReal.rpow_le_rpow ?_ (by positivity)).trans
-      (lintegral_mul_rpow_le hρ (hf₀.comp (measurable_const.sub measurable_id)) hρ1 hq)
-    rw [convolution_def]
-    refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
-    simp [eNorm_smul, ρ]
-  have hshift : ∀ t, ρ t ≠ 0 → ∫⁻ x, W x * ‖f₀ (x - t)‖ₑ ^ q ∂μ ≤
-      ENNReal.ofReal C * ∫⁻ x, W x * ‖f₀ x‖ₑ ^ q ∂μ := by
-    intro t ht
-    have htn : ‖t‖ ≤ 1 := by
-      have hmem : t ∈ support (φ.normed μ) := fun h ↦ ht (by simp [ρ, h])
-      rw [φ.support_normed_eq, mem_ball, dist_zero_right] at hmem
-      exact hmem.le.trans hφ
-    calc ∫⁻ x, W x * ‖f₀ (x - t)‖ₑ ^ q ∂μ
-        = ∫⁻ x, W (x - t + t) * ‖f₀ (x - t)‖ₑ ^ q ∂μ := by simp only [sub_add_cancel]
-      _ = ∫⁻ z, W (z + t) * ‖f₀ z‖ₑ ^ q ∂μ :=
-          lintegral_sub_right_eq_self (fun z ↦ W (z + t) * ‖f₀ z‖ₑ ^ q) t
-      _ ≤ ∫⁻ z, ENNReal.ofReal C * (W z * ‖f₀ z‖ₑ ^ q) ∂μ := by
-          refine lintegral_mono fun z ↦ ?_
-          rw [← mul_assoc, ← ENNReal.ofReal_mul hC]
-          gcongr
-          exact ENNReal.ofReal_le_ofReal (hw z t htn)
-      _ = _ := lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
-  have key : ∫⁻ x, W x * ‖(φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f₀) x‖ₑ ^ q ∂μ ≤
-      ENNReal.ofReal C * ∫⁻ x, W x * ‖f₀ x‖ₑ ^ q ∂μ :=
-    calc _ ≤ ∫⁻ x, W x * ∫⁻ t, ρ t * ‖f₀ (x - t)‖ₑ ^ q ∂μ ∂μ :=
-          lintegral_mono fun x ↦ by gcongr; exact hpt x
-      _ = ∫⁻ x, ∫⁻ t, W x * (ρ t * ‖f₀ (x - t)‖ₑ ^ q) ∂μ ∂μ := lintegral_congr fun x ↦
-          (lintegral_const_mul _ (hρ.mul
-            ((hf₀.comp (measurable_const.sub measurable_id)).pow_const _))).symm
-      _ = ∫⁻ t, ∫⁻ x, W x * (ρ t * ‖f₀ (x - t)‖ₑ ^ q) ∂μ ∂μ :=
-          lintegral_lintegral_swap hF.aemeasurable
-      _ = ∫⁻ t, ρ t * ∫⁻ x, W x * ‖f₀ (x - t)‖ₑ ^ q ∂μ ∂μ := by
-          refine lintegral_congr fun t ↦ ?_
-          rw [← lintegral_const_mul (ρ t) (f := fun x ↦ W x * ‖f₀ (x - t)‖ₑ ^ q) (hW.mul
-            ((hf₀.comp (measurable_id.sub measurable_const)).pow_const _))]
-          exact lintegral_congr fun x ↦ by ring
-      _ ≤ ∫⁻ t, ρ t * (ENNReal.ofReal C * ∫⁻ x, W x * ‖f₀ x‖ₑ ^ q ∂μ) ∂μ := by
-          refine lintegral_mono fun t ↦ ?_
-          by_cases ht : ρ t = 0
-          · simp [ht]
-          · gcongr; exact hshift t ht
-      _ = _ := by rw [lintegral_mul_const _ hρ, hρ1, one_mul]
-  have hfw : AEStronglyMeasurable (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f₀) μ :=
-    φ.continuous_normed.aestronglyMeasurable.convolution _
-      hf.stronglyMeasurable_mk.aestronglyMeasurable
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hfw.mono_ac
-      (w.measure_absolutelyContinuous_of_top μ)),
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' hf.stronglyMeasurable_mk.aestronglyMeasurable,
-    hint, hint, ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
-  exact ENNReal.rpow_le_rpow key (by positivity)
 
 variable [CompleteSpace G]
 
@@ -582,9 +544,7 @@ theorem MemWeightedWkp.exists_testFunction_eLpNorm_sub_le (hf : MemWeightedWkp �
   have hgc : HasCompactSupport g := hχR.smul_right
   -- mollification
   have hmoll : Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   obtain ⟨i, hi⟩ := ((eventually_all_finset (Finset.range (k + 1))).2 fun j hj ↦
     ENNReal.tendsto_nhds_zero.1
       (hg.tendsto_eLpNorm_iteratedFDeriv_normed_convolution_sub_of_isCompact hp hp' hgc

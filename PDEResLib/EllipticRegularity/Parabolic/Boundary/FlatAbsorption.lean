@@ -17,6 +17,11 @@ absorbed, which gives a bound of `D²u` by `sup |u|` and the size of the data.
 * `exists_local_hessian_estimate_halfSpace`: the estimate at one point.
 * `exists_hessian_absorption_halfSpace`: the bound of `D²u` with a small multiple of its maximum.
 * `exists_hessian_bound_halfSpace`: the bound of `D²u`.
+
+## References
+
+* G. M. Lieberman, *Second Order Parabolic Differential Equations*, World Scientific, 1996, Chapter
+  IV.
 -/
 
 open MeasureTheory TopologicalSpace Set Metric Module Filter
@@ -240,8 +245,8 @@ theorem exists_hessian_absorption_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 < α)
       R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) z‖ ≤ C * (S + Φ) + θ * (R ^ 2 * P) := by
   obtain ⟨σ₀, C₁, hσ₀, hσ₀1, hC₁, hloc⟩ :=
     exists_local_hessian_estimate_halfSpace d hα hα1 hlam Lam hκ
-  obtain ⟨σ, hσ, hσ4, hσκ⟩ := exists_mul_rpow_le (a := C₁ / θ) hα (by positivity)
-  obtain ⟨τ, hτ, hτ4, hτκ⟩ := exists_mul_rpow_le (a := 2 * C₁ / θ) one_pos (by positivity)
+  obtain ⟨σ, hσ, hσ4, hσκ⟩ := exists_mul_rpow_le (a := C₁ / θ) hα
+  obtain ⟨τ, hτ, hτ4, hτκ⟩ := exists_mul_rpow_le (a := 2 * C₁ / θ) one_pos
   rw [Real.rpow_one] at hτκ
   refine ⟨C₁ * (1 / σ ^ 2 + 8 / τ), by positivity,
     fun U z R Φ S P a ℓ A b c f u hU hsub hℓ hz hR hco hsym hu heq hf0 hf h0 h2 hbd ↦ ?_⟩

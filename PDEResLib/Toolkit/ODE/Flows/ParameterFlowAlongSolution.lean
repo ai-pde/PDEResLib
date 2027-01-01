@@ -74,20 +74,15 @@ theorem cutoffField_eq_augField {g : E × ℝ × ℝ → E} {χ : E × ℝ × �
 /-- A `C¹` function with compact support is globally Lipschitz. -/
 theorem exists_lipschitzWith_of_hasCompactSupport {G : Type*} [NormedAddCommGroup G]
     [NormedSpace ℝ G] {h : E → G} (hh : ContDiff ℝ 1 h) (hc : HasCompactSupport h) :
-    ∃ K : ℝ≥0, LipschitzWith K h := by
-  obtain ⟨C, hC⟩ := (hh.continuous_fderiv one_ne_zero).bounded_above_of_compact_support
-    (hc.fderiv (𝕜 := ℝ))
-  refine ⟨C.toNNReal, lipschitzWith_of_nnNorm_fderiv_le (𝕜 := ℝ)
-    (hh.differentiable one_ne_zero) fun p ↦ ?_⟩
-  rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal']
-  exact (hC p).trans (le_max_left _ _)
+    ∃ K : ℝ≥0, LipschitzWith K h :=
+  hh.lipschitzWith_of_hasCompactSupport hc one_ne_zero
 
 /-- The cut-off field is globally Lipschitz when `χ` is `C¹` with compact support. -/
 theorem exists_lipschitzWith_cutoffField {g : E × ℝ × ℝ → E}
     {χ : E × ℝ × ℝ → ℝ} (hg : ContDiff ℝ 1 g) (hχ : ContDiff ℝ 1 χ) (hχc : HasCompactSupport χ) :
     ∃ K : ℝ≥0, LipschitzWith K (cutoffField g χ) := by
   have hc : HasCompactSupport fun p ↦ χ p • g p := hχc.smul_right
-  obtain ⟨K, hK⟩ := exists_lipschitzWith_of_hasCompactSupport (hχ.smul hg) hc
+  obtain ⟨K, hK⟩ := ContDiff.lipschitzWith_of_hasCompactSupport hc (hχ.smul hg) one_ne_zero
   exact ⟨max K 0, hK.prodMk (LipschitzWith.const ((0 : ℝ), (1 : ℝ)))⟩
 
 /-! ### Flows of the cut-off field -/
@@ -250,16 +245,13 @@ private theorem exists_flow_along_solution_hLsnd {E : Type u_1} [NormedAddCommGr
     (hsnd : ∀ t x, (φ t x).2 = (x.2.1, x.2.2 + t)) {L : ℝ → (E × ℝ × ℝ) →L[ℝ] (E × ℝ × ℝ)}
     (hφd : ∀ t, HasFDerivAt (φ t) (L t) (y₀, 0, 0)) : ∀ t (v : E × ℝ × ℝ), (L t v).2 = v.2 := by
   intro t v
-  have h1 : HasFDerivAt (fun x : E × ℝ × ℝ ↦ (φ t x).2)
-      ((ContinuousLinearMap.snd ℝ E (ℝ × ℝ)).comp (L t)) (y₀, 0, 0) :=
-    (ContinuousLinearMap.snd ℝ E (ℝ × ℝ)).hasFDerivAt.comp _ (hφd t)
+  have h1 := (hφd t).snd
   have h2 : HasFDerivAt (fun x : E × ℝ × ℝ ↦ (φ t x).2)
       (ContinuousLinearMap.snd ℝ E (ℝ × ℝ)) (y₀, 0, 0) := by
     have : (fun x : E × ℝ × ℝ ↦ (φ t x).2) = fun x ↦ x.2 + ((0:ℝ), t) := by
       funext x; rw [hsnd]; ext <;> simp
     rw [this]; exact hasFDerivAt_snd.add_const _
-  have := congrArg (fun L ↦ L v) (h1.unique h2)
-  simpa using this
+  exact congrArg (fun L ↦ L v) (h1.unique h2)
 
 /-- **Existence, `C¹` dependence and the parameter derivative of the flow along a reference
 solution.**  Let `g : E × ℝ × ℝ → E` be `C¹` and let `ȳ` solve `ȳ' = g(ȳ, 0, t)`, `ȳ 0 = y₀` on
@@ -362,21 +354,11 @@ theorem exists_flow_along_solution {g : E × ℝ × ℝ → E} (hg : ContDiff �
   have hL_inl : ∀ t (v : E), L t (v, 0, 0) = (Mt t v, 0, 0) := fun t v ↦
     Prod.ext rfl (by rw [hLsnd])
   have hL_e : ∀ t, L t (0, 1, 0) = (z t, 1, 0) := fun t ↦ Prod.ext rfl (by rw [hLsnd])
-  have hMt_fderiv : ∀ t, HasFDerivAt (fun y ↦ (φ t (y, 0, 0)).1) (Mt t) y₀ := by
-    intro t
-    have h1 : HasFDerivAt (fun y : E ↦ ((y, ((0:ℝ), (0:ℝ))) : E × ℝ × ℝ))
-        (ContinuousLinearMap.inl ℝ E (ℝ × ℝ)) y₀ := hasFDerivAt_prodMk_left y₀ _
-    have h2 : HasFDerivAt (fun y : E ↦ φ t (y, 0, 0))
-        ((L t).comp (ContinuousLinearMap.inl ℝ E (ℝ × ℝ))) y₀ := (hφd t).comp y₀ h1
-    exact (ContinuousLinearMap.fst ℝ E (ℝ × ℝ)).hasFDerivAt.comp y₀ h2
-  have hz_deriv : ∀ t, HasDerivAt (fun ε ↦ (φ t (y₀, ε, 0)).1) (z t) 0 := by
-    intro t
-    have h1 : HasDerivAt (fun ε : ℝ ↦ ((y₀, ε, (0:ℝ)) : E × ℝ × ℝ))
-        ((0 : E), (1 : ℝ), (0 : ℝ)) 0 :=
-      (hasDerivAt_const 0 y₀).prodMk ((hasDerivAt_id 0).prodMk (hasDerivAt_const 0 (0:ℝ)))
-    have h2 : HasDerivAt (fun ε : ℝ ↦ φ t (y₀, ε, 0)) (L t (0, 1, 0)) 0 :=
-      (hφd t).comp_hasDerivAt (0:ℝ) h1
-    exact (ContinuousLinearMap.fst ℝ E (ℝ × ℝ)).hasFDerivAt.comp_hasDerivAt 0 h2
+  have hMt_fderiv : ∀ t, HasFDerivAt (fun y ↦ (φ t (y, 0, 0)).1) (Mt t) y₀ := fun t ↦
+    ((hφd t).comp y₀ (hasFDerivAt_prodMk_left y₀ ((0 : ℝ), (0 : ℝ)))).fst
+  have hz_deriv : ∀ t, HasDerivAt (fun ε ↦ (φ t (y₀, ε, 0)).1) (z t) 0 := fun t ↦
+    (hφd t).fst.comp_hasDerivAt (f := fun ε : ℝ ↦ (y₀, ε, (0 : ℝ))) 0
+      ((hasDerivAt_const 0 y₀).prodMk ((hasDerivAt_id 0).prodMk (hasDerivAt_const 0 0)))
   -- the coefficients of the variational equations (along the cut-off field)
   set At : ℝ → E →L[ℝ] E := fun t ↦ (ContinuousLinearMap.fst ℝ E (ℝ × ℝ)).comp
     ((fderiv ℝ F (φ t (y₀, 0, 0))).comp (ContinuousLinearMap.inl ℝ E (ℝ × ℝ))) with hAt_def

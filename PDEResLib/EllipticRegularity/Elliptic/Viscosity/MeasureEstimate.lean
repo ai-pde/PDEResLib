@@ -21,6 +21,10 @@ For a nonnegative supersolution `u ∈ S̄(λ, Λ, f)` (Caffarelli–Cabré, Lem
 `w ≤ −1` somewhere, so ABP gives `1 ≤ C ‖(f + ξ)⁺‖_{L^d(K)}` over the contact set `K ⊆ {w ≤ 0}`.
 On `K`, `u ≤ −φ ≤ b`, and `‖ξ‖_{L^d(K)} ≤ B |K ∩ B_r|^{1/d}`, so `|{u ≤ b + 1} ∩ B_r|` is bounded
 below once `‖f‖_{L^d} ≤ 1/(2C)`.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Lemma 4.5.
 -/
 
 open MeasureTheory Metric Filter Topology Geometry

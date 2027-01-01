@@ -3285,7 +3285,6 @@ run_cmd exportAPI #[
   `SchwartzMap.HasSchwartzFDerivAt.comp_clm,
   `PDEResLib.eLpNorm_convolution_lsmul_le,
   `PDEResLib.ae_convolutionExistsAt_lsmul,
-  `PDEResLib.tendsto_eLpNorm_comp_sub_sub_of_continuous,
   `PDEResLib.convolution_lsmul_sub_eq_integral,
   `PDEResLib.eLpNorm_convolution_sub_le_lintegral,
   `PDEResLib.tendsto_eLpNorm_convolution_sub,

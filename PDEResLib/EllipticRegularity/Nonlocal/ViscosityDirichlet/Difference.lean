@@ -20,6 +20,13 @@ every displacement. For displacements which leave the region of the test functio
 * `IsNonlocalUpperSub.sub_isNonlocalLowerSuper`: the equation for `u − v`.
 * `IsNonlocalUpperSub.sub_isNonlocalLowerSuper_of_modulus`: the same for operators which almost
   commute with translations.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *Regularity theory for fully nonlinear integro-differential
+  equations*, Comm. Pure Appl. Math. 62 (2009).
+* G. Barles, C. Imbert, *Second-order elliptic integro-differential equations: viscosity solutions'
+  theory revisited*, Ann. Inst. H. Poincaré Anal. Non Linéaire 25 (2008).
 -/
 
 open MeasureTheory Metric Set Filter Topology

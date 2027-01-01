@@ -1,6 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Interior
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Dilation.Convex
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Dilation.Continuity
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Zero
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Smoothing
 
 /-!
 # Approximation up to the boundary on star-shaped domains
@@ -15,9 +16,7 @@ approximates in the interior.
 
 ## Main results
 
-* `HasWeakFTaylorSeriesUpTo.comp_homeomorph_of_map_eq`: the weak differentials of `f ∘ T` for an
-  affine homeomorphism `T` with linear part `A`: `D^j (f ∘ T) x = (D^j f (T x)) ∘ A`.
-* `PDEResLib.tendsto_eLpNorm_comp_homothety_sub`: **continuity of dilations in `Lᵖ`** on a bounded
+* `PDEResLib.tendsto_eLpNorm_comp_homothety_sub`: **continuity of dilations in `Lᵖ`** on an
   open set star-shaped with respect to `c`: `G (c + t • (· - c)) → G` in `Lᵖ(Ω)` as `t → 1⁻`.
 * `MemWkp.exists_testFunction_eLpNorm_sub_le_of_starShaped`,
   `MemWkp.exists_testFunction_tendsto_of_starShaped`: **approximation up to the boundary**:
@@ -34,9 +33,8 @@ approximates in the interior.
   approximation (`MemWkp.exists_testFunction_tendsto_of_subset`, with `K = closure Ω`) gives test
   functions close to `f_t` in `W^{k,p}(Ω)`, and `f_t → f` in `W^{k,p}(Ω)` by the continuity of
   dilations in `Lᵖ`.
-* The continuity of dilations is reduced to smooth functions by mollification, for which the
-  dilation estimate `eLpNorm_sub_comp_homothety_le_of_contDiffOn`
-  (`Sobolev/Calculus/Approximation/Dilation/Convex.lean`) applies.
+* The continuity of dilations on a star-shaped set is the one on the whole space
+  (`PDEResLib.tendsto_eLpNorm_comp_smul_sub`) for the extension by zero.
 -/
 
 open MeasureTheory TopologicalSpace Distributions Filter Set Metric Function Module
@@ -48,43 +46,6 @@ namespace PDEResLib
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
-
-/-! ### Families of weak differentials under affine maps -/
-
-section Affine
-
-variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
-  [MeasurableSpace E'] [BorelSpace E'] {μ' : Measure E'}
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-
-/-- **Weak differentials under an affine change of variables**: let `T` be a homeomorphism with
-constant derivative `A` and smooth inverse, pushing `μ` forward to `c • μ'`. If `D` is a family of
-weak differentials of `f` up to order `k` on `Ω'`, then `x ↦ (D j (T x)).compContinuousLinearMap
-(fun _ ↦ A)` is a family of weak differentials of `f ∘ T` on `T⁻¹(Ω')`. -/
-theorem HasWeakFTaylorSeriesUpTo.comp_homeomorph_of_map_eq (T : E ≃ₜ E') {c : ℝ≥0}
-    (hμ : μ.map T = c • μ') {A : E →L[ℝ] E'} (hA : ∀ x, HasFDerivAt T A x)
-    (hT : ContDiff ℝ ∞ T.symm) {Ω' : Opens E'} {k : ℕ} {f : E' → F}
-    {D : (j : ℕ) → E' → E' [×j]→L[ℝ] F} (h : HasWeakFTaylorSeriesUpTo μ' Ω' k f D) :
-    HasWeakFTaylorSeriesUpTo μ (Opens.comap ⟨T, T.continuous⟩ Ω') k (f ∘ T)
-      (fun j x ↦ (D j (T x)).compContinuousLinearMap fun _ ↦ A) := by
-  obtain ⟨h0, hd⟩ := h
-  refine ⟨fun x ↦ ?_, fun j hj ↦ ?_⟩
-  · ext m
-    simp [h0]
-  · have := ((hd j hj).comp_homeomorph_of_map_eq T hμ hA hT).continuousLinearMap_comp
-      (ContinuousMultilinearMap.compContinuousLinearMapL fun _ ↦ A)
-    convert this using 1
-    · ext x m
-      rfl
-    · ext x v m
-      simp only [continuousMultilinearCurryLeftEquiv_apply,
-        ContinuousMultilinearMap.compContinuousLinearMap_apply, ContinuousLinearMap.comp_apply,
-        ContinuousMultilinearMap.compContinuousLinearMapL_apply]
-      congr 1
-      ext i
-      refine Fin.cases ?_ (fun i ↦ ?_) i <;> simp
-
-end Affine
 
 /-! ### Homotheties -/
 
@@ -149,127 +110,41 @@ end Homothety
 
 section Continuity
 
-variable [μ.IsAddHaarMeasure] {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
-  [CompleteSpace H] {p : ℝ≥0∞}
+variable [μ.IsAddHaarMeasure] {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H] {p : ℝ≥0∞}
 
-attribute [local instance] Measure.IsAddHaarMeasure.isNegInvariant_of_innerRegular
-
-/-- **Continuity of dilations in `Lᵖ`**: let `Ω` be a bounded open set, star-shaped with respect
-to `c` (`c + t • (x - c) ∈ Ω` for `x ∈ Ω`, `0 < t ≤ 1`). For `G ∈ Lᵖ(Ω)`, `1 ≤ p < ∞`,
+/-- **Continuity of dilations in `Lᵖ`**: let `Ω` be an open set, star-shaped with respect to `c`
+(`c + t • (x - c) ∈ Ω` for `x ∈ Ω`, `0 < t ≤ 1`). For `G ∈ Lᵖ(Ω)`, `1 ≤ p < ∞`,
 `G (c + t • (· - c)) → G` in `Lᵖ(Ω)` as `t → 1⁻`. -/
-theorem tendsto_eLpNorm_comp_homothety_sub {Ω : Set E} (hΩ : IsOpen Ω)
-    (hb : Bornology.IsBounded Ω) (c : E) (hstar : ∀ x ∈ Ω, ∀ t ∈ Ioc (0 : ℝ) 1, c + t • (x - c) ∈ Ω)
+theorem tendsto_eLpNorm_comp_homothety_sub {Ω : Set E} (hΩ : IsOpen Ω) (c : E)
+    (hstar : ∀ x ∈ Ω, ∀ t ∈ Ioc (0 : ℝ) 1, c + t • (x - c) ∈ Ω)
     {G : E → H} (hG : MemLp G p (μ.restrict Ω)) (hp : 1 ≤ p) (hp' : p ≠ ⊤) :
     Tendsto (fun t : ℝ ↦ eLpNorm (fun x ↦ G (c + t • (x - c)) - G x) p (μ.restrict Ω))
       (𝓝[<] 1) (𝓝 0) := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  have hΩm : MeasurableSet Ω := hΩ.measurableSet
-  obtain ⟨R, hR⟩ := hb.subset_closedBall c
-  have hR' : ∀ x ∈ Ω, ‖x - c‖ ≤ R := fun x hx ↦ by
-    simpa [dist_eq_norm] using hR hx
-  set d := finrank ℝ E
-  set M : ℝ≥0∞ := ENNReal.ofReal (2 ^ d) ^ (1 / p.toReal)
-  have hMt : M ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top
-  -- the factor of the change of variables for `1 / 2 ≤ a ≤ 1`
-  have hfac : ∀ a : ℝ, 1 / 2 ≤ a → ENNReal.ofReal (a ^ d)⁻¹ ^ (1 / p.toReal) ≤ M := by
-    intro a ha
-    have hpos : 0 < a := by linarith
-    refine ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal ?_) (by positivity)
-    rw [← inv_pow]
-    refine pow_le_pow_left₀ (by positivity) ?_ d
-    rw [inv_le_comm₀ hpos two_pos]
-    linarith
-  rw [ENNReal.tendsto_nhds_zero]
-  intro ε hε
-  rcases eq_or_ne ε ⊤ with rfl | hεt
-  · exact Eventually.of_forall fun _ ↦ le_top
-  have hε3 : 0 < ε / 3 := ENNReal.div_pos hε.ne' (by norm_num)
-  set η := ε / 3 / (M + 1)
-  have hη : 0 < η := ENNReal.div_pos hε3.ne' (by simp [hMt])
-  have hηM : (M + 1) * η ≤ ε / 3 := by
-    rw [mul_comm]
-    exact ENNReal.div_mul_cancel (by simp) (by simp [hMt]) |>.le
-  -- a smooth approximation of the extension of `G` by zero
-  set G' := Ω.indicator G
-  have hG' : MemLp G' p μ := (memLp_indicator_iff_restrict hΩm.nullMeasurableSet).2 hG
-  have hmoll : Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
-  obtain ⟨n, hn⟩ := (ENNReal.tendsto_nhds_zero.1 (tendsto_eLpNorm_normed_convolution_sub (μ := μ)
-    hmoll hp hp' hG') η hη).exists
-  set b := bumpOfRadius E (1 / ((n : ℝ) + 1))
-  set ψ := b.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] G'
-  have hψ : ContDiff ℝ ∞ ψ :=
-    (b.hasCompactSupport_normed (μ := μ)).contDiff_convolution_left _ b.contDiff_normed
-      (hG'.locallyIntegrable hp)
-  have hKc : IsCompact (closure Ω) :=
-    Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure
-  have hDψ : eLpNorm (fderiv ℝ ψ) p (μ.restrict Ω) ≠ ⊤ :=
-    ((memLp_restrict_of_continuousOn hKc (hψ.continuous_fderiv (by simp)).continuousOn)
-      |>.mono_measure (Measure.restrict_mono subset_closure le_rfl)).eLpNorm_ne_top
-  -- the dilation estimate for `ψ` tends to `0`
-  have hmid : Tendsto (fun a : ℝ ↦ ENNReal.ofReal (R * (1 - a)) * M *
-      eLpNorm (fderiv ℝ ψ) p (μ.restrict Ω)) (𝓝[<] 1) (𝓝 0) := by
-    have h0 : Tendsto (fun a : ℝ ↦ ENNReal.ofReal (R * (1 - a))) (𝓝[<] 1) (𝓝 0) := by
-      have h : Tendsto (fun a : ℝ ↦ R * (1 - a)) (𝓝[<] 1) (𝓝 (R * (1 - 1))) :=
-        ((Continuous.tendsto (by fun_prop) 1).mono_left nhdsWithin_le_nhds)
-      simpa using ENNReal.tendsto_ofReal h
-    simpa using ENNReal.Tendsto.mul_const (ENNReal.Tendsto.mul_const h0 (Or.inr hMt))
-      (Or.inr hDψ)
-  filter_upwards [ENNReal.tendsto_nhds_zero.1 hmid (ε / 3) hε3,
-    Ioo_mem_nhdsLT (show (1 / 2 : ℝ) < 1 by norm_num)] with a ha hai
-  have ha0 : 0 < a := by linarith [hai.1]
-  have hTΩ : ∀ x ∈ Ω, c + a • (x - c) ∈ Ω := fun x hx ↦ hstar x hx a ⟨ha0, hai.2.le⟩
-  have hM : ENNReal.ofReal |a ^ d|⁻¹ ^ (1 / p.toReal) ≤ M := by
-    rw [abs_of_pos (pow_pos ha0 d)]
-    exact hfac a hai.1.le
-  -- the three terms
-  have hT : Continuous fun x : E ↦ c + a • (x - c) :=
-    continuous_const.add (continuous_const.smul (continuous_id.sub continuous_const))
-  have hm1 : AEStronglyMeasurable (fun x ↦ (G' - ψ) (c + a • (x - c))) (μ.restrict Ω) :=
-    AEStronglyMeasurable.comp_homothety hΩm
-      ((hG'.aestronglyMeasurable.sub hψ.continuous.aestronglyMeasurable).restrict) c ha0.ne' hTΩ
-  have hm2 : AEStronglyMeasurable (fun x ↦ ψ (c + a • (x - c)) - ψ x) (μ.restrict Ω) :=
-    ((hψ.continuous.comp hT).sub hψ.continuous).aestronglyMeasurable
-  have hm3 : AEStronglyMeasurable (fun x ↦ ψ x - G' x) (μ.restrict Ω) :=
-    (hψ.continuous.aestronglyMeasurable.sub hG'.aestronglyMeasurable).restrict
-  have heq : (fun x ↦ G (c + a • (x - c)) - G x) =ᵐ[μ.restrict Ω]
-      (fun x ↦ (G' - ψ) (c + a • (x - c))) + (fun x ↦ ψ (c + a • (x - c)) - ψ x) +
-        fun x ↦ ψ x - G' x := by
-    refine ae_restrict_of_forall_mem hΩm fun x hx ↦ ?_
-    simp only [Pi.add_apply, Pi.sub_apply, G', indicator_of_mem hx, indicator_of_mem (hTΩ x hx)]
-    abel
-  have h1 : eLpNorm (fun x ↦ (G' - ψ) (c + a • (x - c))) p (μ.restrict Ω) ≤ M * η := by
-    refine (eLpNorm_comp_homothety_le c ha0.ne' hp0 hp' hΩm hΩm hTΩ (g := G' - ψ)
-      (hG'.aestronglyMeasurable.sub hψ.continuous.aestronglyMeasurable).restrict).trans ?_
-    refine mul_le_mul' hM (((eLpNorm_mono_measure _ Measure.restrict_le_self).trans ?_))
-    rw [eLpNorm_sub_comm]
-    exact hn
-  have h2 : eLpNorm (fun x ↦ ψ (c + a • (x - c)) - ψ x) p (μ.restrict Ω) ≤ ε / 3 := by
-    have := eLpNorm_sub_comp_homothety_le_of_contDiffOn (μ := μ) hΩ c ha0 hai.2.le
-      (fun x hx t ht ↦ hstar x hx t ⟨ha0.trans_le ht.1, ht.2⟩) hR'
-      (hψ.contDiffOn.of_le (by exact_mod_cast le_top)) hp hp'
-    refine le_trans (le_of_eq ?_) (this.trans ((mul_le_mul' (mul_le_mul' le_rfl
-      (hfac a hai.1.le)) le_rfl).trans ha))
-    rw [← eLpNorm_neg]
-    congr 1
-    funext x
-    simp
-  have h3 : eLpNorm (fun x ↦ ψ x - G' x) p (μ.restrict Ω) ≤ η :=
-    (eLpNorm_mono_measure _ Measure.restrict_le_self).trans hn
-  calc eLpNorm (fun x ↦ G (c + a • (x - c)) - G x) p (μ.restrict Ω)
-      = eLpNorm ((fun x ↦ (G' - ψ) (c + a • (x - c))) +
-          (fun x ↦ ψ (c + a • (x - c)) - ψ x) + fun x ↦ ψ x - G' x) p (μ.restrict Ω) :=
-        eLpNorm_congr_ae heq
-    _ ≤ M * η + ε / 3 + η :=
-        (eLpNorm_add_le hp).trans (add_le_add
-          ((eLpNorm_add_le hp).trans (add_le_add h1 h2)) h3)
-    _ = (M + 1) * η + ε / 3 := by ring
-    _ ≤ ε / 3 + ε / 3 := add_le_add hηM le_rfl
-    _ ≤ ε := by
-        calc ε / 3 + ε / 3 ≤ ε / 3 + ε / 3 + ε / 3 := le_self_add
-          _ = ε := ENNReal.add_thirds ε
+  -- extend by zero and translate the centre to the origin
+  have hT := measurePreserving_add_right μ c
+  have hG' : MemLp (fun y ↦ Ω.indicator G (y + c)) p μ :=
+    ((memLp_indicator_iff_restrict hΩ.measurableSet.nullMeasurableSet).2 hG).comp_measurePreserving
+      hT
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    ((tendsto_eLpNorm_comp_smul_sub hp hp' hG').mono_left nhdsWithin_le_nhds)
+    (Eventually.of_forall fun _ ↦ bot_le) ?_
+  filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with t ht
+  have hm : AEStronglyMeasurable
+      (fun x ↦ Ω.indicator G (c + t • (x - c)) - Ω.indicator G x) μ := by
+    have h := (hG'.aestronglyMeasurable.comp_quasiMeasurePreserving
+      (Measure.quasiMeasurePreserving_smul μ ht.1.ne')).sub hG'.aestronglyMeasurable
+    refine (h.comp_measurePreserving (measurePreserving_sub_right μ c)).congr
+      (Eventually.of_forall fun x ↦ ?_)
+    simp [add_comm]
+  calc eLpNorm (fun x ↦ G (c + t • (x - c)) - G x) p (μ.restrict Ω)
+      = eLpNorm (fun x ↦ Ω.indicator G (c + t • (x - c)) - Ω.indicator G x) p (μ.restrict Ω) :=
+        eLpNorm_congr_ae (ae_restrict_of_forall_mem hΩ.measurableSet fun x hx ↦ by
+          simp only [indicator_of_mem hx, indicator_of_mem (hstar x hx t ⟨ht.1, ht.2.le⟩)])
+    _ ≤ eLpNorm (fun x ↦ Ω.indicator G (c + t • (x - c)) - Ω.indicator G x) p μ :=
+        eLpNorm_mono_measure _ Measure.restrict_le_self
+    _ = eLpNorm (fun y ↦ Ω.indicator G (t • y + c) - Ω.indicator G (y + c)) p μ := by
+        rw [← eLpNorm_comp_measurePreserving hm hT]
+        simp [Function.comp_def, add_comm]
 
 end Continuity
 
@@ -280,15 +155,16 @@ section Approximation
 variable [μ.IsAddHaarMeasure] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   [CompleteSpace F] {Ω : Opens E} {p : ℝ≥0∞} {k : ℕ} {f : E → F}
 
-/-- The dilations `t^j D(c + t(x - c))` converge to `D` in `L^p` as `t ↑ 1` on a bounded star-shaped
-set. -/
+omit [CompleteSpace F] in
+/-- The dilations `t^j D(c + t(x - c))` converge to `D` in `L^p` as `t ↑ 1` on a star-shaped
+open set. -/
 private theorem tendsto_eLpNorm_smul_comp_homothety_sub {S : Set E} {D : E → F}
-    (hS : IsOpen S) (hb : Bornology.IsBounded S) (c : E)
+    (hS : IsOpen S) (c : E)
     (hstar' : ∀ x ∈ S, ∀ t ∈ Ioc (0 : ℝ) 1, c + t • (x - c) ∈ S)
     (hD : MemLp D p (μ.restrict S)) (hp : 1 ≤ p) (hp' : p ≠ ⊤) (j : ℕ) :
     Tendsto (fun t : ℝ ↦ eLpNorm (fun x ↦ t ^ j • D (c + t • (x - c)) - D x) p (μ.restrict S))
       (𝓝[<] 1) (𝓝 0) := by
-  have h1 := tendsto_eLpNorm_comp_homothety_sub hS hb c hstar' hD hp hp'
+  have h1 := tendsto_eLpNorm_comp_homothety_sub hS c hstar' hD hp hp'
   have hpow : Tendsto (fun t : ℝ ↦ ENNReal.ofReal |t ^ j - 1|) (𝓝[<] 1) (𝓝 0) := by
     have h : Tendsto (fun t : ℝ ↦ |t ^ j - 1|) (𝓝[<] 1) (𝓝 |(1 : ℝ) ^ j - 1|) :=
       ((Continuous.tendsto (by fun_prop) 1).mono_left nhdsWithin_le_nhds)
@@ -339,7 +215,7 @@ theorem MemWkp.exists_testFunction_eLpNorm_sub_le_of_starShaped (hf : MemWkp μ 
   have hKc : IsCompact (closure (Ω : Set E)) :=
     Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure
   have hconv (j : ℕ) (hj : j ≤ k) :=
-    tendsto_eLpNorm_smul_comp_homothety_sub (μ := μ) Ω.isOpen hb c hstar'
+    tendsto_eLpNorm_smul_comp_homothety_sub (μ := μ) Ω.isOpen c hstar'
       (hf.memLp_weakIteratedFDeriv hj) hp hp' j
   -- choose the dilation ratio
   obtain ⟨t, ht, htj⟩ := (Filter.Eventually.and

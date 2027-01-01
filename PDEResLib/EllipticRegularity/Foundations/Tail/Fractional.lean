@@ -11,6 +11,11 @@ is a `TailFunctional` with decay exponent `σ = 2s` (`exists_fractionalTail`, `s
 homogeneous and subadditive by definition; `Tail(1) = c_{d,s}`; scale invariant by the change of
 variables `y = z + r w`; the dyadic decomposition integrates over the annuli
 `B_{2^{j+1} r}(z) ∖ B_{2^j r}(z)`; recentring compares `|y − z|` with `|y|` outside `B_1(0)`.
+
+## References
+
+* A. Di Castro, T. Kuusi, G. Palatucci, *Local behavior of fractional p-minimizers*, Ann. Inst. H.
+  Poincaré Anal. Non Linéaire 33 (2016).
 -/
 
 open MeasureTheory Metric

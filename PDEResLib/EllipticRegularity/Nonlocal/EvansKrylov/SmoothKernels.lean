@@ -13,6 +13,11 @@ away from the origin, where the integrals of `|y|^{−d−σ}` are bounded unifo
 
 * `IsSmoothJumpKernel`: the class of kernels.
 * `IsSmoothJumpKernel.exists_farPotential_bounds`: the bounds for the integrals.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *The Evans–Krylov theorem for nonlocal fully nonlinear equations*,
+  Ann. of Math. 174 (2011), §1 (the class `L₂` of kernels).
 -/
 
 open MeasureTheory Metric Set

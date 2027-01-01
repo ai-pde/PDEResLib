@@ -16,6 +16,13 @@ any compactness argument.
 
 * `exists_abs_integral_truncatedKernel_sub_le`: the error of the truncation.
 * `exists_approximation`: the approximating solutions.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *The Evans–Krylov theorem for nonlocal fully nonlinear equations*,
+  Ann. of Math. 174 (2011), Lemma 2.1.
+* J. Serra, *C^{σ+α} regularity for concave nonlocal fully nonlinear elliptic equations with rough
+  kernels*, Calc. Var. Partial Differential Equations 54 (2015), §4.
 -/
 
 open MeasureTheory Metric Set Filter Topology

@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.ODE.Inequalities.GronwallAbsolutelyContinuous
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
@@ -171,73 +172,31 @@ theorem AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral {η φ : ℝ 
     (hφnn : ∀ t ∈ Set.Icc (0 : ℝ) T, 0 ≤ φ t)
     (hδ : η 0 ≤ δ) (hδnn : 0 ≤ δ) :
     ∀ t ∈ Set.Icc (0 : ℝ) T, η t ≤ Real.exp (K * T) * (δ + ∫ s in (0 : ℝ)..T, φ s) := by
-  have hexpcd : ContDiff ℝ 1 (fun s : ℝ ↦ Real.exp (-K * s)) :=
-    (contDiff_const.mul contDiff_id).exp
-  have hexpderiv : ∀ s : ℝ,
-      HasDerivAt (fun s ↦ Real.exp (-K * s)) (Real.exp (-K * s) * (-K)) s := by
-    intro s
-    have h1 : HasDerivAt (fun s : ℝ ↦ -K * s) (-K) s := by
-      simpa using (hasDerivAt_id s).const_mul (-K)
-    simpa using h1.exp
-  have hintφnn : 0 ≤ ∫ s in (0 : ℝ)..T, φ s :=
-    intervalIntegral.integral_nonneg hT (fun s hs ↦ hφnn s ⟨hs.1, hs.2⟩)
   intro t ht
-  obtain ⟨ht0, htT⟩ := ht
-  have hsub : Set.Icc (0 : ℝ) t ⊆ Set.Icc (0 : ℝ) T := Set.Icc_subset_Icc le_rfl htT
-  have huIcc0t : Set.uIcc (0 : ℝ) t = Set.Icc 0 t := Set.uIcc_of_le ht0
-  have hηac_t : AbsolutelyContinuousOnInterval η 0 t :=
-    hηac.mono (by rw [huIcc0t, Set.uIcc_of_le hT]; exact hsub)
-  -- `ψ = η · e^{-K·}` is absolutely continuous on `[0,t]`
-  have hψac : AbsolutelyContinuousOnInterval (fun s ↦ η s * Real.exp (-K * s)) 0 t :=
-    hηac_t.fun_mul (hexpcd.absolutelyContinuousOnInterval 0 t)
-  have hψderiv : ∀ᵐ s, s ∈ Set.uIcc (0 : ℝ) t →
-      deriv (fun s ↦ η s * Real.exp (-K * s)) s
-        = (deriv η s - K * η s) * Real.exp (-K * s) := by
-    filter_upwards [hηac_t.ae_differentiableAt] with s hs hsm
-    have hd : HasDerivAt (fun s ↦ η s * Real.exp (-K * s))
-        ((deriv η s - K * η s) * Real.exp (-K * s)) s := by
-      have h := ((hs hsm).hasDerivAt).mul (hexpderiv s)
-      convert h using 1; ring
-    exact hd.deriv
-  have hFTC : (∫ s in (0 : ℝ)..t, deriv (fun s ↦ η s * Real.exp (-K * s)) s)
-      = η t * Real.exp (-K * t) - η 0 * Real.exp (-K * 0) :=
-    hψac.integral_deriv_eq_sub
-  have hφint_t : IntervalIntegrable φ volume 0 t :=
-    hφint.mono_set (by rw [huIcc0t, Set.uIcc_of_le hT]; exact hsub)
-  have hcompare : (∫ s in (0 : ℝ)..t, deriv (fun s ↦ η s * Real.exp (-K * s)) s)
-      ≤ ∫ s in (0 : ℝ)..t, φ s := by
-    refine intervalIntegral.integral_mono_ae_restrict ht0
-      hψac.intervalIntegrable_deriv hφint_t ?_
-    have hae : ∀ᵐ s ∂(volume.restrict (Set.Icc (0 : ℝ) t)), deriv η s ≤ K * η s + φ s :=
-      ae_mono (Measure.restrict_mono hsub le_rfl) hineq
-    filter_upwards [hae, ae_restrict_of_ae hψderiv, ae_restrict_mem measurableSet_Icc]
-      with s hs hseq hs_mem
-    rw [hseq (by rw [huIcc0t]; exact hs_mem)]
-    have h1 : deriv η s - K * η s ≤ φ s := by linarith
-    have hexp1 : Real.exp (-K * s) ≤ 1 := by
-      rw [Real.exp_le_one_iff]; nlinarith [hs_mem.1, hK]
-    calc (deriv η s - K * η s) * Real.exp (-K * s)
-        ≤ φ s * Real.exp (-K * s) := mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
-      _ ≤ φ s := mul_le_of_le_one_right (hφnn s (hsub hs_mem)) hexp1
-  have hmono : (∫ s in (0 : ℝ)..t, φ s) ≤ ∫ s in (0 : ℝ)..T, φ s := by
-    have hadj := intervalIntegral.integral_add_adjacent_intervals hφint_t
-      (hφint.mono_set (by rw [Set.uIcc_of_le htT, Set.uIcc_of_le hT]
-                          exact Set.Icc_subset_Icc ht0 le_rfl))
-    have hrest : 0 ≤ ∫ s in t..T, φ s :=
-      intervalIntegral.integral_nonneg htT (fun s hs ↦ hφnn s ⟨le_trans ht0 hs.1, hs.2⟩)
-    linarith [hadj]
-  have hψt : η t * Real.exp (-K * t) ≤ δ + ∫ s in (0 : ℝ)..T, φ s := by
-    have hchain : η t * Real.exp (-K * t) - η 0 * Real.exp (-K * 0) ≤ ∫ s in (0 : ℝ)..T, φ s := by
-      rw [← hFTC]; exact hcompare.trans hmono
-    simp only [mul_zero, Real.exp_zero, mul_one] at hchain
-    linarith [hδ]
-  have hcancel : Real.exp (-K * t) * Real.exp (K * t) = 1 := by
-    rw [← Real.exp_add, show -K * t + K * t = 0 from by ring, Real.exp_zero]
-  have key : η t ≤ (δ + ∫ s in (0 : ℝ)..T, φ s) * Real.exp (K * t) := by
-    have h2 := mul_le_mul_of_nonneg_right hψt (Real.exp_pos (K * t)).le
-    rwa [mul_assoc, hcancel, mul_one] at h2
-  calc η t ≤ (δ + ∫ s in (0 : ℝ)..T, φ s) * Real.exp (K * t) := key
-    _ ≤ (δ + ∫ s in (0 : ℝ)..T, φ s) * Real.exp (K * T) :=
-        mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left htT hK))
-          (by linarith [hintφnn])
-    _ = Real.exp (K * T) * (δ + ∫ s in (0 : ℝ)..T, φ s) := mul_comm _ _
+  have hsub {s : ℝ} (hs : s ∈ Icc 0 T) : uIcc 0 s ⊆ uIcc 0 T := by
+    rw [uIcc_of_le hs.1, uIcc_of_le hT]; exact Icc_subset_Icc_right hs.2
+  have hE := Gronwall.le_exp_neg_mul_add_integral_of_ae_le (κ := -K) (E := η) (e := deriv η)
+    (fun s hs ↦ by rw [(hηac.mono (hsub hs)).integral_deriv_eq_sub]; ring)
+    hηac.intervalIntegrable_deriv hφint
+    (by simpa using ae_restrict_of_ae_restrict_of_subset Ioc_subset_Icc_self hineq) ht
+  simp only [neg_neg, sub_zero] at hE
+  have hφ0 : ∀ᵐ s ∂volume.restrict (Ioc 0 T), 0 ≤ φ s :=
+    ae_restrict_of_forall_mem measurableSet_Ioc fun s hs ↦ hφnn s (Ioc_subset_Icc_self hs)
+  have h1 : ∫ s in (0 : ℝ)..t, Real.exp (K * (t - s)) * φ s ≤
+      ∫ s in (0 : ℝ)..t, Real.exp (K * T) * φ s := by
+    refine intervalIntegral.integral_mono_on ht.1
+      ((hφint.mono_set (hsub ht)).continuousOn_mul (by fun_prop))
+      ((hφint.mono_set (hsub ht)).const_mul _) fun s hs ↦ ?_
+    have := hφnn s ⟨hs.1, hs.2.trans ht.2⟩
+    gcongr
+    linarith [hs.1, ht.2]
+  have h2 : ∫ s in (0 : ℝ)..t, φ s ≤ ∫ s in (0 : ℝ)..T, φ s :=
+    intervalIntegral.integral_mono_interval le_rfl ht.1 ht.2 hφ0 hφint
+  rw [intervalIntegral.integral_const_mul] at h1
+  calc η t ≤ Real.exp (K * t) * η 0 + Real.exp (K * T) * ∫ s in (0 : ℝ)..t, φ s :=
+        hE.trans (by gcongr)
+    _ ≤ Real.exp (K * T) * δ + Real.exp (K * T) * ∫ s in (0 : ℝ)..T, φ s := by
+      have := mul_le_mul_of_nonneg_left hδ (Real.exp_pos (K * t)).le
+      refine add_le_add (this.trans ?_) ?_ <;> gcongr
+      exact ht.2
+    _ = _ := (mul_add _ _ _).symm

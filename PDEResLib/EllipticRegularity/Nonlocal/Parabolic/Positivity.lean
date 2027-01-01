@@ -14,6 +14,11 @@ proof has three steps:
  The information `u ≤ 1 − θ` on `B_{1/2}` is again information on a fraction of `B_1`, so that a
 finite number of short steps gives the bound on `[τ₀, S] × B_{1/2}` for arbitrary times `0 < τ₀ ≤
 S`.
+
+## References
+
+* L. Caffarelli, C. H. Chan, A. Vasseur, *Regularity theory for parabolic nonlinear integral
+  operators*, J. Amer. Math. Soc. 24 (2011).
 -/
 
 open MeasureTheory Metric Set Filter Topology PDEResLib

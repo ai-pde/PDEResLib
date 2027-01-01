@@ -25,6 +25,11 @@ For a bounded set `Ω` the energy space of the Dirichlet problem consists of the
 * `exists_subseq_tendsto_of_isDirichletTest`: bounded sequences have subsequences which converge
   in `L²(ℝᵈ)`.
 * `isCompactOperator_dirichletToLp`: the embedding in `L²(ℝᵈ)` is compact.
+
+## References
+
+* M. Felsinger, M. Kassmann, P. Voigt, *The Dirichlet problem for nonlocal operators*, Math. Z. 279
+  (2015).
 -/
 
 open MeasureTheory Metric Set Filter PDEResLib TopologicalSpace

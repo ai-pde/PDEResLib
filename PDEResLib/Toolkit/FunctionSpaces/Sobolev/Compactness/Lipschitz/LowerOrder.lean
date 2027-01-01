@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Lipschitz.Rellich
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.LowerOrder
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria.LowerOrder
+import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.EhrlingLemma
 
 /-!
 # `W^{k',p}(Ω) ⋐ W^{k,p}(Ω)` on bounded Lipschitz domains, `1 ≤ p ≤ ∞`
@@ -27,7 +28,7 @@ to it.
 ## Implementation notes
 
 All statements are instances of the domain-independent reductions of
-`Sobolev/Compactness/Convex/LowerOrder.lean`, with
+`Sobolev/Compactness/Criteria/LowerOrder.lean`, with
 `PDEResLib.totallyBounded_setOf_memWkp_of_hasLipschitzBoundary`.
 -/
 

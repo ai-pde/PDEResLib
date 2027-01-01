@@ -77,7 +77,7 @@ private theorem toReal_eLpNorm_comp_add_sub_le {G : Type*} [NormedAddCommGroup G
   simp
 
 /-- Translations in time are continuous in `L²` at `0`. -/
-private theorem exists_forall_translation_le {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+private theorem exists_forall_translation_le {G : Type*} [NormedAddCommGroup G]
     {W : ℝ × E → G} (hW : MemLp W 2 volume) {η : ℝ} (hη : 0 < η) :
     ∃ r > 0, ∀ s : ℝ, |s| < r →
       (eLpNorm (fun z ↦ W (z + s • 𝐞) - W z) 2 volume).toReal ≤ η := by

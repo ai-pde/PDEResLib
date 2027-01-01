@@ -24,6 +24,11 @@ The weighted integrability of `u` and the boundedness of `φ` on `N` are part of
 that the integrals defining `𝓜^±_σ v(x)` are genuine (not Bochner junk) at every test function: for
 `φ` unbounded near `∂N` the integral may diverge, and its value `0` would impose the false condition
 `f(x) ≤ 0` on subsolutions.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *Regularity theory for fully nonlinear integro-differential
+  equations*, Comm. Pure Appl. Math. 62 (2009), §§2–3.
 -/
 
 open MeasureTheory

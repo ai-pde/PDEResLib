@@ -27,6 +27,10 @@ The averages may be taken over `B_r(z) ∩ Ω` for a domain `Ω` which contains,
 * `exists_contDiffOn_of_affine_approx`: `c` is of class `C^1`, with bounds of its derivative.
 * `exists_representative_of_affine_approx_within`: the two previous results at a scale `R`.
 * `ae_eq_of_affine_approx`: `u = c` almost everywhere on `S`.
+
+## References
+
+* S. Campanato, *Proprietà di una famiglia di spazi funzionali*, Ann. Scuola Norm. Sup. Pisa, 1964.
 -/
 
 open MeasureTheory Metric Set Filter Topology

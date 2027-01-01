@@ -121,9 +121,7 @@ private theorem memWkpZero_of_contDiff (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : E �
     memWkp_of_contDiffOn hg.contDiffOn fun j hj ↦ (hmem j hj).restrict _
   obtain ⟨δ, hδ, hsub⟩ := hgc.isCompact.exists_cthickening_subset_open Ω.isOpen hgΩ
   have hmoll : Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   obtain ⟨N, hN⟩ := eventually_atTop.1 (hmoll.eventually
     (gt_mem_nhds hδ))
   set ρ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / (((n + N : ℕ) : ℝ) + 1))

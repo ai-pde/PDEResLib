@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Traces.Kernel
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Lipschitz.Poincare
+import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.CompactOperatorEstimate
 
 /-!
 # Poincaré inequalities with traces
@@ -44,8 +45,8 @@ bundled Sobolev spaces do.
   by the Gauss–Green inequality (`HasLipschitzBoundary.setIntegral_divergence_eq_zero`), and
   `div V = n ‖u‖² + 2 ⟪u, Du (x - x₀)⟫`; then `2 ab R ≤ (n/2) a² + (2R²/n) b²`. No normal is used.
 * The trace Poincaré inequality is proved by compactness (Rellich–Kondrachov on Lipschitz
-  domains, so `F` is finite-dimensional): a normalized sequence with `Du → 0` and `trace u → 0`
-  has a subsequence converging in `W^{1,p}(Ω)` to some `w` with `Dw = 0` and `trace w = 0`. By
+  domains, so `F` is finite-dimensional): by `exists_norm_apply_le_of_isCompactOperator` it is
+  enough that `Dw = 0` and `trace w = 0` imply `w = 0`. By
   `W₀^{1,p} = ker trace` (`Traces/Kernel.lean`) the zero extension of `w` has zero weak
   differential on `E`, so it is constant on `E`; it vanishes outside the bounded `Ω`, hence
   `w = 0`. No connectedness of `Ω` is needed.
@@ -304,15 +305,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
   {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
-omit [μ.IsAddHaarMeasure] in
-/-- The norm of `W^{1,p}` is at most `‖u‖_{Lᵖ} + ‖Du‖_{Lᵖ}`. -/
-private theorem WkpSpace.norm_le_norm_toLp_add {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℝ F] [CompleteSpace F] (u : WkpSpace μ Ω p 1 F) :
-    ‖u‖ ≤ ‖u.toLp‖ + ‖WkpSpace.derivLp 1 le_rfl u‖ := by
-  refine (PiLp.norm_le_sum_norm (WkpSpace.toPiLp μ Ω p 1 F u)).trans_eq ?_
-  rw [Fin.sum_univ_two, WkpSpace.toPiLp_apply, WkpSpace.toPiLp_apply]
-  exact congrArg₂ (· + ·) (WkpSpace.norm_derivLp_zero u) rfl
-
 /-- **A function with zero trace and zero differential vanishes** (bounded Lipschitz `Ω`,
 `dim E ≥ 1`, `1 ≤ p < ∞`, any Banach space `F`): its zero extension has zero weak differential
 on `E`, so it is constant, and it vanishes outside the bounded set `Ω`. -/
@@ -361,13 +353,6 @@ theorem WkpSpace.toLp_eq_zero_of_trace_eq_zero_of_derivLp_eq_zero [Nontrivial E]
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
 
-omit [μ.IsAddHaarMeasure] in
-/-- `u ↦ Du`, `W^{1,p}(Ω; F) → Lᵖ(Ω)`, is continuous. -/
-private theorem WkpSpace.continuous_derivLp_one :
-    Continuous (WkpSpace.derivLp 1 le_rfl : WkpSpace μ Ω p 1 F → _) :=
-  AddMonoidHomClass.continuous_of_bound (WkpSpace.derivLpₗ μ Ω p 1 F 1 le_rfl) 1 fun u ↦ by
-    simpa using WkpSpace.norm_derivLp_le 1 le_rfl u
-
 /-- **Trace Poincaré inequality** on a bounded Lipschitz domain (connected or not), `dim E ≥ 1`,
 `1 ≤ p < ∞`, `F` finite-dimensional: there is `C > 0` with
 `‖u‖_{Lᵖ(Ω)} ≤ C (‖Du‖_{Lᵖ(Ω)} + ‖trace u‖_{Lᵖ(∂Ω, σ)})` for every `u ∈ W^{1,p}(Ω; F)`, with `Du`
@@ -376,82 +361,21 @@ theorem HasLipschitzBoundary.exists_norm_toLp_le_derivLp_add_trace [Nontrivial E
     (hΩ : HasLipschitzBoundary (Ω : Set E)) (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤) :
     ∃ C : ℝ, 0 < C ∧ ∀ u : WkpSpace μ Ω p 1 F,
       ‖u.toLp‖ ≤ C * (‖WkpSpace.derivLp 1 le_rfl u‖ + ‖trace μ Ω p F u‖) := by
-  by_contra hcon
-  push Not at hcon
-  choose u hu using fun n : ℕ ↦ hcon ((n : ℝ) + 1) (by positivity)
-  set d : WkpSpace μ Ω p 1 F → ℝ := fun v ↦ ‖WkpSpace.derivLp 1 le_rfl v‖
-  set t : WkpSpace μ Ω p 1 F → ℝ := fun v ↦ ‖trace μ Ω p F v‖
-  have hapos : ∀ n, 0 < ‖(u n).toLp‖ := fun n ↦
-    (mul_nonneg (by positivity) (add_nonneg (norm_nonneg _) (norm_nonneg _))).trans_lt (hu n)
-  -- normalize: `‖vₙ‖_{Lᵖ} = 1` and `‖Dvₙ‖ + ‖trace vₙ‖ < 1 / (n + 1)`
-  set v : ℕ → WkpSpace μ Ω p 1 F := fun n ↦ ‖(u n).toLp‖⁻¹ • u n
-  have hva : ∀ n, ‖(v n).toLp‖ = 1 := fun n ↦ by
-    rw [WkpSpace.toLp_smul, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (hapos n).ne']
-  have hvdt : ∀ n, d (v n) + t (v n) < 1 / ((n : ℝ) + 1) := fun n ↦ by
-    have hd : d (v n) = ‖(u n).toLp‖⁻¹ * d (u n) := by
-      simp only [d, v, WkpSpace.derivLp_smul, norm_smul, norm_inv, norm_norm]
-    have ht : t (v n) = ‖(u n).toLp‖⁻¹ * t (u n) := by
-      simp only [t, v, map_smul, norm_smul, norm_inv, norm_norm]
-    rw [hd, ht, ← mul_add, inv_mul_lt_iff₀ (hapos n), mul_one_div,
-      lt_div_iff₀ (by positivity)]
-    linarith [hu n]
-  have hvd : ∀ n, d (v n) ≤ 1 / ((n : ℝ) + 1) := fun n ↦ by
-    linarith [hvdt n, norm_nonneg (trace μ Ω p F (v n))]
-  have hvt : ∀ n, t (v n) ≤ 1 / ((n : ℝ) + 1) := fun n ↦ by
-    linarith [hvdt n, norm_nonneg (WkpSpace.derivLp 1 le_rfl (v n))]
-  have hle1 : ∀ n : ℕ, 1 / ((n : ℝ) + 1) ≤ 1 := fun n ↦
-    (div_le_one (by positivity)).2 (by linarith [n.cast_nonneg (α := ℝ)])
-  have hvb : ∀ n, ‖v n‖ ≤ 2 := fun n ↦
-    (WkpSpace.norm_le_norm_toLp_add (v n)).trans (by rw [hva n]; linarith [hvd n, hle1 n])
-  -- a subsequence converges in `Lᵖ` (Rellich–Kondrachov), hence in `W^{1,p}`
-  obtain ⟨φ, a, hφ, ha⟩ := WkpSpace.exists_subseq_tendsto_toLp_of_hasLipschitzBoundary hΩ hb v hvb
-  have hsmall : ∀ f : WkpSpace μ Ω p 1 F → ℝ, (∀ n, 0 ≤ f (v n)) →
-      (∀ n, f (v n) ≤ 1 / ((n : ℝ) + 1)) → Tendsto (fun k ↦ f (v (φ k))) atTop (𝓝 0) := by
-    intro f hf0 hf
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)) (fun k ↦ hf0 _) fun k ↦
-        (hf (φ k)).trans (one_div_le_one_div_of_le (by positivity) ?_)
-    gcongr
-    exact_mod_cast hφ.id_le k
-  have hd0 := hsmall d (fun _ ↦ norm_nonneg _) hvd
-  have ht0 := hsmall t (fun _ ↦ norm_nonneg _) hvt
-  have hcau : CauchySeq fun k ↦ v (φ k) := by
-    rw [Metric.cauchySeq_iff]
-    intro ε hε
-    obtain ⟨N₁, hN₁⟩ := Metric.cauchySeq_iff.1 ha.cauchySeq (ε / 3) (by positivity)
-    obtain ⟨N₂, hN₂⟩ := eventually_atTop.1 (hd0.eventually (gt_mem_nhds (by positivity :
-      (0 : ℝ) < ε / 3)))
-    refine ⟨max N₁ N₂, fun m hm n hn ↦ ?_⟩
-    rw [dist_eq_norm]
-    calc ‖v (φ m) - v (φ n)‖
-        ≤ ‖(v (φ m) - v (φ n)).toLp‖ + d (v (φ m) - v (φ n)) :=
-          WkpSpace.norm_le_norm_toLp_add _
-      _ ≤ dist (v (φ m)).toLp (v (φ n)).toLp + (d (v (φ m)) + d (v (φ n))) := by
-          rw [WkpSpace.toLp_sub, ← dist_eq_norm]
-          gcongr
-          simp only [d, WkpSpace.derivLp_sub]
-          exact norm_sub_le _ _
-      _ < ε / 3 + (ε / 3 + ε / 3) := by
-          gcongr
-          · exact hN₁ m (le_of_max_le_left hm) n (le_of_max_le_left hn)
-          · exact hN₂ m (le_of_max_le_right hm)
-          · exact hN₂ n (le_of_max_le_right hn)
-      _ = ε := by ring
-  obtain ⟨w, hw⟩ := cauchySeq_tendsto_of_complete hcau
-  -- the limit has norm `1`, zero differential and zero trace
-  have hwa : ‖w.toLp‖ = 1 := by
-    have h := (((WkpSpace.toLpCLM ℝ μ Ω p 1 F).continuous.tendsto w).comp hw).norm
-    simp only [Function.comp_def, WkpSpace.toLpCLM_apply, hva] at h
-    exact tendsto_nhds_unique h tendsto_const_nhds
-  have hwd : WkpSpace.derivLp 1 le_rfl w = 0 := by
-    have h := ((WkpSpace.continuous_derivLp_one.tendsto w).comp hw).norm
-    exact norm_eq_zero.1 (tendsto_nhds_unique h hd0)
-  have hwt : trace μ Ω p F w = 0 := by
-    have h := (((trace μ Ω p F).continuous.tendsto w).comp hw).norm
-    exact norm_eq_zero.1 (tendsto_nhds_unique h ht0)
-  have h0 := WkpSpace.toLp_eq_zero_of_trace_eq_zero_of_derivLp_eq_zero hΩ hb hp hwt hwd
-  rw [h0, norm_zero] at hwa
-  exact zero_ne_one hwa
+  let D := (WkpSpace.derivLpₗ μ Ω p 1 F 1 le_rfl).mkContinuous 1 fun u ↦ by
+    simpa using WkpSpace.norm_derivLp_le 1 le_rfl u
+  obtain ⟨C, hC, h⟩ := exists_norm_apply_le_of_isCompactOperator
+    (WkpSpace.isCompactOperator_toLpCLM_of_hasLipschitzBoundary (μ := μ) (p := p) (F := F) hΩ hb)
+    (D.prod (trace μ Ω p F)) (K := 1)
+    (fun u ↦ by
+      rw [one_mul]
+      refine (PiLp.norm_le_sum_norm (WkpSpace.toPiLp μ Ω p 1 F u)).trans ?_
+      rw [Fin.sum_univ_two, WkpSpace.toPiLp_apply, WkpSpace.toPiLp_apply]
+      exact add_le_add (WkpSpace.norm_derivLp_zero u).le (norm_fst_le (D u, trace μ Ω p F u)))
+    fun u hu ↦ WkpSpace.toLp_eq_zero_of_trace_eq_zero_of_derivLp_eq_zero hΩ hb hp
+      (congrArg Prod.snd hu) (congrArg Prod.fst hu)
+  refine ⟨C, hC, fun u ↦ (h u).trans ?_⟩
+  gcongr
+  exact max_le_add_of_nonneg (norm_nonneg _) (norm_nonneg _)
 
 /-- **Trace Poincaré inequality**, operator-norm form: on a bounded Lipschitz domain, `dim E ≥ 1`,
 `1 ≤ p < ∞`, `F` finite-dimensional, there is `C > 0` with

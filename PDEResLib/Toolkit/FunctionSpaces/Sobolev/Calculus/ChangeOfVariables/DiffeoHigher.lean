@@ -234,7 +234,7 @@ private theorem tendsto_lintegral_iteratedFDeriv_comp_sub {k : ℕ} {u : E' → 
     (h : HasWeakFTaylorSeriesUpTo μ' V k u D) (hk : 0 < k) (hΦ : ContDiffOn ℝ k Φ U)
     {K : Set E} (hK : IsCompact K) (hKU : K ⊆ U) (hKV : MapsTo Φ K V) {C : ℝ≥0∞} (hC : C ≠ ⊤)
     (hdK : (μ.restrict K).map Φ ≤ C • μ'.restrict (Φ '' K)) {δ : ℝ}
-    (hK'δ : Φ '' K ⊆ shrinkOpens V δ)
+    (hK'δ : MapsTo Φ K (shrinkOpens V δ))
     (hev : ∀ᶠ n : ℕ in atTop,
       shrinkOpens V δ ≤ shrinkOpens V (bumpOfRadius E' (1 / ((n : ℝ) + 1))).rOut)
     {i : ℕ} (hi : i ≤ k) :
@@ -263,13 +263,13 @@ private theorem tendsto_lintegral_iteratedFDeriv_comp_sub {k : ℕ} {u : E' → 
     have hl := hDl c.length (c.length_le.trans hi)
     have h1 : ContinuousOn (fun x ↦ (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] D c.length) (Φ x))
         K := (contDiffOn_normed_convolution b hl).continuousOn.comp hcK
-      fun x hx ↦ hn (hK'δ (mem_image_of_mem Φ hx))
+      fun x hx ↦ hn (hK'δ hx)
     exact ((h1.aestronglyMeasurable hK.measurableSet).sub
       (((hl.integrableOn_compact_subset hK'V hK').1).comp_of_map_le
         (hcK.aemeasurable hK.measurableSet) hdK)).eNorm
   rw [← lintegral_finsetSum' _ fun c _ ↦ hmeas c, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine setLIntegral_mono' hK.measurableSet fun x hx ↦ ?_
-  have hxV : Φ x ∈ shrinkOpens V b.rOut := hn (hK'δ (mem_image_of_mem Φ hx))
+  have hxV : Φ x ∈ shrinkOpens V b.rOut := hn (hK'δ hx)
   have h1 : ContDiffAt ℝ k (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) (Φ x) :=
     (((contDiffOn_normed_convolution b (h.locallyIntegrableOn hk)).contDiffAt
       ((shrinkOpens V _).isOpen.mem_nhds hxV))).of_le (WithTop.coe_le_coe.2 le_top)
@@ -315,34 +315,23 @@ theorem HasWeakFTaylorSeriesUpTo.comp_contDiffOn {k : ℕ} {u : E' → F}
   have hcK := hc.mono hKU
   have hdK' := map_restrict_le_smul_restrict_image hK hcK hdK
   have hKV : MapsTo Φ K V := fun x hx ↦ hmaps (hKU hx)
-  have hK' : IsCompact (Φ '' K) := hK.image_of_continuousOn hcK
-  obtain ⟨δ, hδ, hK'δ⟩ := hK'.exists_subset_shrinkOpens (image_subset_iff.2 hKV)
-  let W : Opens E :=
-    ⟨U ∩ Φ ⁻¹' shrinkOpens V δ, hc.isOpen_inter_preimage U.isOpen (shrinkOpens V δ).isOpen⟩
-  have hKW : K ⊆ W := fun x hx ↦ ⟨hKU hx, hK'δ (mem_image_of_mem Φ hx)⟩
+  obtain ⟨δ, W, hKW, hWU, hWV, hev⟩ := exists_opens_mapsTo_shrinkOpens hc hmaps hK hKU
   set φ : ℕ → ContDiffBump (0 : E') := fun n ↦ bumpOfRadius E' (1 / ((n : ℝ) + 1))
-  have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E').comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
-  have hev : ∀ᶠ n in atTop, shrinkOpens V δ ≤ shrinkOpens V (φ n).rOut :=
-    (hφ.eventually (Iio_mem_nhds hδ)).mono fun n hn ↦ shrinkOpens_anti hn.le
   refine ⟨W, fun n ↦ iteratedFDeriv ℝ j
       (((φ n).normed μ' ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) ∘ Φ),
     fun n x ↦ continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F
       (iteratedFDeriv ℝ (j + 1)
         (((φ n).normed μ' ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) ∘ Φ) x),
-    hKW, ?_, tendsto_lintegral_iteratedFDeriv_comp_sub h hk hΦ hK hKU hKV hC hdK' hK'δ hev hj.le,
-    ?_⟩
+    hKW, ?_, tendsto_lintegral_iteratedFDeriv_comp_sub h hk hΦ hK hKU hKV hC hdK'
+      (hWV.mono_left hKW) hev hj.le, ?_⟩
   · filter_upwards [hev] with n hn
     have hsmooth : ContDiffOn ℝ k
         (((φ n).normed μ' ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) ∘ Φ) W :=
       (((contDiffOn_normed_convolution (φ n) (h.locallyIntegrableOn hk)).mono
-        hn).of_le (WithTop.coe_le_coe.2 le_top)).comp (hΦ.mono inter_subset_left)
-          fun x hx ↦ hx.2
+        hn).of_le (WithTop.coe_le_coe.2 le_top)).comp (hΦ.mono hWU) hWV
     exact (hasWeakFTaylorSeriesUpTo_iteratedFDeriv (μ := μ) hsmooth).hasWeakFDeriv hj
-  · refine (tendsto_lintegral_iteratedFDeriv_comp_sub h hk hΦ hK hKU hKV hC hdK' hK'δ hev
-      hj').congr fun n ↦ lintegral_congr fun x ↦ ?_
+  · refine (tendsto_lintegral_iteratedFDeriv_comp_sub h hk hΦ hK hKU hKV hC hdK'
+      (hWV.mono_left hKW) hev hj').congr fun n ↦ lintegral_congr fun x ↦ ?_
     exact (enorm_linearIsometryEquiv_sub
       (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F) _ _).symm
 

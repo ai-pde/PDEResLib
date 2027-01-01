@@ -1,3 +1,4 @@
+import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 
@@ -30,49 +31,27 @@ theorem forall_dist_le_of_continuousOn {q : ℝ → E} {a b : ℝ} {c : E} {r R 
     (hq : ContinuousOn q (Icc a b)) (ha : dist (q a) c ≤ r)
     (hstep : ∀ t ∈ Icc a b, (∀ τ ∈ Icc a t, dist (q τ) c ≤ R) → dist (q t) c ≤ r) :
     ∀ t ∈ Icc a b, dist (q t) c ≤ r := by
-  -- the set of times up to which the weak bound `≤ R` holds (inside `[a, b]`)
-  set s : Set ℝ := {t | ∀ τ ∈ Icc a b, τ ≤ t → dist (q τ) c ≤ R} with hs_def
-  have hsub : Icc a b ⊆ s := by
-    refine IsClosed.Icc_subset_of_forall_mem_nhdsWithin ?_ ?_ ?_
-    · -- `s ∩ [a, b]` is closed, by continuity of `q`
-      rw [← closure_subset_iff_isClosed]
-      intro t ht
-      have htI : t ∈ Icc a b :=
-        isClosed_Icc.closure_subset (closure_mono inter_subset_right ht)
-      refine ⟨fun τ hτ hτt ↦ ?_, htI⟩
-      rcases hτt.lt_or_eq with hlt | heq
-      · obtain ⟨t', ht'τ, ht's, -⟩ := mem_closure_iff_nhds.1 ht (Ioi τ) (Ioi_mem_nhds hlt)
-        exact ht's τ hτ (le_of_lt ht'τ)
-      · subst heq
-        have h1 : q τ ∈ closure (q '' (s ∩ Icc a b)) :=
-          ((hq τ htI).mono inter_subset_right).mem_closure_image ht
-        have h2 : q '' (s ∩ Icc a b) ⊆ closedBall c R := by
-          rintro _ ⟨t', ht', rfl⟩
-          exact ht'.1 t' ht'.2 le_rfl
-        exact (isClosed_closedBall.closure_subset_iff.2 h2) h1
-    · -- `a ∈ s`
-      intro τ hτ hτa
-      have : τ = a := le_antisymm hτa hτ.1
-      rw [this]
-      exact ha.trans hrR.le
-    · -- relative openness to the right: the improved bound `< R` persists a little longer
-      rintro x ⟨hxs, hxab⟩
-      have hxI : x ∈ Icc a b := ⟨hxab.1, hxab.2.le⟩
-      have hx : dist (q x) c ≤ r := hstep x hxI fun τ hτ ↦ hxs τ ⟨hτ.1, hτ.2.trans hxI.2⟩ hτ.2
-      have hev : {τ | dist (q τ) c < R} ∈ 𝓝[Icc a b] x := by
-        have hball : ball c R ∈ 𝓝 (q x) := isOpen_ball.mem_nhds (by rw [mem_ball]; linarith)
-        exact (hq x hxI) hball
-      obtain ⟨ε, hε, hεsub⟩ := Metric.mem_nhdsWithin_iff.1 hev
-      rw [mem_nhdsGT_iff_exists_Ioo_subset]
-      refine ⟨x + ε, by simp [hε], fun t ht τ hτ hτt ↦ ?_⟩
-      rcases le_or_gt τ x with hτx | hτx
-      · exact hxs τ hτ hτx
-      · have hτball : τ ∈ ball x ε := by
-          rw [mem_ball, Real.dist_eq, abs_lt]
-          constructor <;> linarith [ht.1, ht.2]
-        exact (hεsub ⟨hτball, hτ⟩).le
-  intro t ht
-  exact hstep t ht fun τ hτ ↦ hsub ht τ ⟨hτ.1, hτ.2.trans ht.2⟩ hτ.2
+  have hd : ContinuousOn (fun t ↦ dist (q t) c) (Icc a b) :=
+    (continuous_id.dist continuous_const).comp_continuousOn hq
+  suffices ∀ t ∈ Icc a b, dist (q t) c ≤ R from fun t ht ↦
+    hstep t ht fun τ hτ ↦ this τ ⟨hτ.1, hτ.2.trans ht.2⟩
+  by_contra! ⟨t, ht, hRt⟩
+  -- the first time at which the distance is `R`
+  have hK : IsCompact (Icc a b ∩ (fun t ↦ dist (q t) c) ⁻¹' {R}) :=
+    isCompact_Icc.of_isClosed_subset (hd.preimage_isClosed_of_isClosed isClosed_Icc
+      isClosed_singleton) inter_subset_left
+  have hex {s : ℝ} (hs : s ∈ Icc a b) (h : R < dist (q s) c) :
+      ∃ u ∈ Icc a s, dist (q u) c = R :=
+    intermediate_value_Icc hs.1 (hd.mono (Icc_subset_Icc_right hs.2)) ⟨ha.trans hrR.le, h.le⟩
+  obtain ⟨u, hu, huR⟩ := hex ht hRt
+  obtain ⟨m, ⟨hm, hmR⟩, hmin⟩ := hK.exists_isLeast ⟨u, ⟨hu.1, hu.2.trans ht.2⟩, huR⟩
+  refine (hstep m hm fun τ hτ ↦ ?_).not_gt (hrR.trans_eq hmR.symm)
+  by_contra! h
+  have hτb : τ ∈ Icc a b := ⟨hτ.1, hτ.2.trans hm.2⟩
+  obtain ⟨v, hv, hvR⟩ := hex hτb h
+  have : m ≤ v := hmin ⟨⟨hv.1, hv.2.trans hτb.2⟩, hvR⟩
+  obtain rfl : τ = m := le_antisymm hτ.2 (this.trans hv.2)
+  exact h.ne' hmR
 
 /-- Real-valued form of the bootstrap argument, with `|q t − c| ≤ r`. -/
 theorem forall_abs_sub_le_of_continuousOn {q : ℝ → ℝ} {a b c r R : ℝ} (hrR : r < R)

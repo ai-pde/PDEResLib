@@ -22,6 +22,11 @@ Alexandrov–Bakelman–Pucci estimate; the bound on the variation is the part w
 
 * `isCompact_deepContact`, `exists_supportsPast`.
 * `exists_pow_le_lintegral_deepContact`.
+
+## References
+
+* K. Tso, *On an Aleksandrov–Bakelman type maximum principle for second-order parabolic equations*,
+  Comm. Partial Differential Equations 10 (1985), 543–553.
 -/
 
 open MeasureTheory Metric Filter Topology Set

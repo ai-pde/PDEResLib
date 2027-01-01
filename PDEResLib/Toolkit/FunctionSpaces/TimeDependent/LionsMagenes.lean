@@ -382,6 +382,36 @@ private theorem norm_ι_sub_sq_le_of_energy [p.HolderConjugate q] (hab : a < b) 
     _ ≤ (C * (ℓ₁ + ℓ₂)) ^ 2 + 2 * ((e₁ + e₂) * (d₁ + d₂)) := by
       gcongr
 
+omit [CompleteSpace V] in
+/-- **Difference of two pairings**: `|∫ₛᵗ ⟨f, g⟩ - ∫ₛᵗ ⟨w, u⟩|` is at most the integral over
+`(a, b)` of `‖f - w‖ ‖g - u‖ + ‖f - w‖ ‖u‖ + ‖g - u‖ ‖w‖`. -/
+private theorem abs_integral_pairing_sub_le {a b s t : ℝ} {f w : ℝ → StrongDual ℝ V} {g u : ℝ → V}
+    (hfg : IntervalIntegrable (fun τ ↦ f τ (g τ)) volume s t)
+    (hwu : IntervalIntegrable (fun τ ↦ w τ (u τ)) volume s t)
+    (i1 : IntegrableOn (fun τ ↦ ‖(f - w) τ‖ * ‖(g - u) τ‖) (Ioo a b))
+    (i2 : IntegrableOn (fun τ ↦ ‖(f - w) τ‖ * ‖u τ‖) (Ioo a b))
+    (i3 : IntegrableOn (fun τ ↦ ‖(g - u) τ‖ * ‖w τ‖) (Ioo a b))
+    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
+    |(∫ τ in s..t, f τ (g τ)) - ∫ τ in s..t, w τ (u τ)| ≤
+      (∫ τ in Ioo a b, ‖(f - w) τ‖ * ‖(g - u) τ‖) + (∫ τ in Ioo a b, ‖(f - w) τ‖ * ‖u τ‖) +
+        ∫ τ in Ioo a b, ‖(g - u) τ‖ * ‖w τ‖ := by
+  have hpt : ∀ τ, |f τ (g τ) - w τ (u τ)| ≤
+      ‖(f - w) τ‖ * ‖(g - u) τ‖ + ‖(f - w) τ‖ * ‖u τ‖ + ‖(g - u) τ‖ * ‖w τ‖ := by
+    intro τ
+    have e1 : f τ (g τ) - w τ (u τ) =
+        (f - w) τ ((g - u) τ) + (f - w) τ (u τ) + w τ ((g - u) τ) := by
+      simp only [Pi.sub_apply, sub_apply, map_sub]
+      ring
+    rw [e1, ← Real.norm_eq_abs, mul_comm ‖(g - u) τ‖]
+    refine (norm_add₃_le).trans (add_le_add (add_le_add ?_ ?_) ?_) <;>
+      exact ContinuousLinearMap.le_opNorm _ _
+  rw [← intervalIntegral.integral_sub hfg hwu]
+  refine (abs_intervalIntegral_le_setIntegral ((i1.add i2).add i3)
+    (Eventually.of_forall hpt) hs ht).trans_eq ?_
+  simp only [Pi.add_apply]
+  rw [integral_add, integral_add]
+  all_goals first | exact i1 | exact i2 | exact i1.add i2 | exact i3
+
 /-- **The Lions–Magenes theorem** (continuity in `H` and the energy identity) on a Gelfand triple
 `V ⊂ H ⊂ V'` with `V` a Banach space. Let `1 ≤ p ≤ ∞` and `q` its conjugate exponent. If
 `u ∈ Lᵖ(a, b; V)` has weak derivative `u' = w ∈ L^q(a, b; V')` (`G.MemW a b p q u w`), then
@@ -551,22 +581,7 @@ theorem MemW.exists_continuousOn_norm_sq_eq [p.HolderConjugate q] (hab : a < b)
       have i2 := hHi (hZ n) h.memLp
       have i3 : IntegrableOn (fun τ ↦ ‖(un n - u) τ‖ * ‖w τ‖) (Ioo a b) :=
         (hHi h.memLp_deriv (hD n)).congr (Eventually.of_forall fun τ ↦ mul_comm _ _)
-      have hpt : ∀ τ, |wn n τ (un n τ) - w τ (u τ)| ≤
-          ‖(wn n - w) τ‖ * ‖(un n - u) τ‖ + ‖(wn n - w) τ‖ * ‖u τ‖ + ‖(un n - u) τ‖ * ‖w τ‖ := by
-        intro τ
-        have e1 : wn n τ (un n τ) - w τ (u τ) =
-            (wn n - w) τ ((un n - u) τ) + (wn n - w) τ (u τ) + w τ ((un n - u) τ) := by
-          simp only [Pi.sub_apply, sub_apply, map_sub]
-          ring
-        rw [e1, ← Real.norm_eq_abs, mul_comm ‖(un n - u) τ‖]
-        refine (norm_add₃_le).trans (add_le_add (add_le_add ?_ ?_) ?_) <;>
-          exact ContinuousLinearMap.le_opNorm _ _
-      rw [← intervalIntegral.integral_sub hcI hwuI']
-      refine (abs_intervalIntegral_le_setIntegral ((i1.add i2).add i3)
-        (Eventually.of_forall hpt) hs ht).trans_eq ?_
-      simp only [Pi.add_apply]
-      rw [integral_add, integral_add]
-      all_goals first | exact i1 | exact i2 | exact i1.add i2 | exact i3
+      exact abs_integral_pairing_sub_le hcI hwuI' i1 i2 i3 hs ht
     have hI₁t : Tendsto I₁ atTop (𝓝 0) := by
       refine squeeze_zero (fun n ↦ setIntegral_nonneg measurableSet_Ioo fun τ _ ↦ by positivity)
         (fun n ↦ (hH n n).trans (show e n * d n ≤ γ n / 2 by linarith [hγ n n])) ?_
@@ -736,6 +751,5 @@ theorem norm_continuousRep_sq_le (hab : a < b) (h : G.MemW a b p q u w) {t : ℝ
 end MemW
 
 end GelfandTriple
-
 
 end PDEResLib

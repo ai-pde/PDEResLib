@@ -218,18 +218,8 @@ theorem HasWeakFDeriv.comp_lipschitzOnWith {u : E' → F} {Du : E' → E' →L[�
   have hcK := hc.mono hKU
   have hdK' := map_restrict_le_smul_restrict_image hK hcK hdK
   have hKV : MapsTo Φ K V := fun x hx ↦ hmaps (hKU hx)
-  have hK' : IsCompact (Φ '' K) := hK.image_of_continuousOn hcK
-  obtain ⟨δ, hδ, hK'δ⟩ := hK'.exists_subset_shrinkOpens (image_subset_iff.2 hKV)
-  let W : Opens E :=
-    ⟨U ∩ Φ ⁻¹' shrinkOpens V δ, hc.isOpen_inter_preimage U.isOpen (shrinkOpens V δ).isOpen⟩
-  have hKW : K ⊆ W := fun x hx ↦ ⟨hKU hx, hK'δ (mem_image_of_mem Φ hx)⟩
+  obtain ⟨δ, W, hKW, hWU, hWV, hev⟩ := exists_opens_mapsTo_shrinkOpens hc hmaps hK hKU
   set φ : ℕ → ContDiffBump (0 : E') := fun n ↦ bumpOfRadius E' (1 / ((n : ℝ) + 1))
-  have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E').comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
-  have hev : ∀ᶠ n in atTop, shrinkOpens V δ ≤ shrinkOpens V (φ n).rOut :=
-    (hφ.eventually (Iio_mem_nhds hδ)).mono fun n hn ↦ shrinkOpens_anti hn.le
   set uₙ : ℕ → E' → F := fun n ↦ (φ n).normed μ' ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u with huₙ
   refine ⟨W, fun n ↦ uₙ n ∘ Φ, fun n x ↦ (fderiv ℝ (uₙ n) (Φ x)).comp (fderiv ℝ Φ x),
     hKW, ?_, tendsto_lintegral_normed_convolution_comp_sub hu hK hcK hKV hC hdK', ?_⟩
@@ -239,16 +229,17 @@ theorem HasWeakFDeriv.comp_lipschitzOnWith {u : E' → F} {Du : E' → E' →L[�
     have hat : ∀ y ∈ shrinkOpens V δ, ContDiffAt ℝ ∞ (uₙ n) y := fun y hy ↦
       hsm.contDiffAt ((shrinkOpens V δ).isOpen.mem_nhds hy)
     refine hasWeakFDeriv_of_locallyLipschitzOn (fun x hx ↦ ?_) ?_ ?_
-    · obtain ⟨K₁, t, ht, hK₁⟩ := ((hat _ hx.2).of_le (by simp)).exists_lipschitzOnWith
+    · obtain ⟨K₁, t, ht, hK₁⟩ := ((hat _ (hWV hx)).of_le (by simp)).exists_lipschitzOnWith
       refine ⟨K₁ * L, U ∩ Φ ⁻¹' t, mem_nhdsWithin_of_mem_nhds (inter_mem
-        (U.isOpen.mem_nhds hx.1) ((hc.continuousAt (U.isOpen.mem_nhds hx.1)).preimage_mem_nhds
-          ht)), hK₁.comp (hΦ.mono inter_subset_left) fun y hy ↦ hy.2⟩
+        (U.isOpen.mem_nhds (hWU hx)) ((hc.continuousAt
+          (U.isOpen.mem_nhds (hWU hx))).preimage_mem_nhds ht)), hK₁.comp (hΦ.mono inter_subset_left)
+            fun y hy ↦ hy.2⟩
     · filter_upwards [hΦ.ae_differentiableAt_of_isOpen (μ := μ) U.isOpen] with x hxd hxW
-      exact ((hat _ hxW.2).differentiableAt (by simp)).hasFDerivAt.comp x
-        (hxd hxW.1).hasFDerivAt
+      exact ((hat _ (hWV hxW)).differentiableAt (by simp)).hasFDerivAt.comp x
+        (hxd (hWU hxW)).hasFDerivAt
     · have h1 : ContinuousOn (fun x ↦ fderiv ℝ (uₙ n) (Φ x)) W :=
         (hsm.continuousOn_fderiv_of_isOpen (shrinkOpens V δ).isOpen (by simp)).comp
-          (hc.mono inter_subset_left) fun x hx ↦ hx.2
+          (hc.mono hWU) hWV
       exact (ContinuousLinearMap.compL ℝ E E' F).aestronglyMeasurable_comp₂
         (h1.aestronglyMeasurable W.isOpen.measurableSet)
         (measurable_fderiv ℝ Φ).aestronglyMeasurable
@@ -262,7 +253,7 @@ theorem HasWeakFDeriv.comp_lipschitzOnWith {u : E' → F} {Du : E' → E' →L[�
     rw [← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
     refine setLIntegral_mono' hK.measurableSet fun x hx ↦ ?_
     have hxδ : Φ x ∈ shrinkOpens V (φ n).rOut :=
-      hn (hK'δ (mem_image_of_mem Φ hx))
+      hn (hWV (hKW hx))
     rw [huₙ, h.fderiv_normed_convolution (φ n) hxδ,
       ← ContinuousLinearMap.sub_comp, mul_comm]
     refine (ContinuousLinearMap.opENorm_comp_le _ _).trans ?_

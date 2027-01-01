@@ -45,6 +45,8 @@ derivatives.
 * `PDEResLib.eLpNorm_const_mul_ennreal`: `‖c f‖_{Lᵖ} = c ‖f‖_{Lᵖ}` for `ℝ≥0∞`-valued `f`.
 * `PDEResLib.ae_eq_of_tendsto_of_ae_eq`: limits in `Lᵖ` and in `L^q` of a.e. equal sequences
   agree a.e.
+* `PDEResLib.tendsto_integral_smul_of_tendsto_Lp`: pairings against a fixed function of
+  `L^{p'}(ν)` are continuous on `Lᵖ(ν)`.
 * `PDEResLib.norm_toLp_comp_le_of_injective`: restricting a point of a finite `ℓᵖ` product to
   some of its coordinates does not increase the norm.
 * `PDEResLib.tsum_indicator_dyadic_le`: the dyadic intervals `(τ 2ᵏ, τ 2ᵏ⁺¹)` are disjoint, so
@@ -209,6 +211,17 @@ theorem tendsto_eLpNorm_zero_of_dominated {ι : Type*} {l : Filter ι} [l.IsCoun
   refine this.congr fun i ↦ ?_
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hf i)]
   rfl
+
+/-- **Tails in `Lᵖ` vanish**, `p < ∞`: if `g ∈ Lᵖ` and almost every point eventually leaves the
+measurable sets `A i`, along a countably generated filter, then `‖1_{A i} g‖_{Lᵖ} → 0`. -/
+theorem tendsto_eLpNorm_indicator_zero {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
+    {A : ι → Set α} {g : α → G} (hg : MemLp g p ν) (hp : p ≠ ⊤) (hA : ∀ i, MeasurableSet (A i))
+    (h : ∀ᵐ x ∂ν, ∀ᶠ i in l, x ∉ A i) :
+    Tendsto (fun i ↦ eLpNorm ((A i).indicator g) p ν) l (𝓝 0) :=
+  tendsto_eLpNorm_zero_of_dominated hp (fun i ↦ hg.aestronglyMeasurable.indicator (hA i)) hg.norm
+    (fun _ ↦ .of_forall fun x ↦ norm_indicator_le_norm_self g x)
+    (h.mono fun _ hx ↦ tendsto_const_nhds.congr'
+      (hx.mono fun _ hi ↦ (indicator_of_notMem hi g).symm))
 
 /-- `a i ^ q → 0` implies `a i → 0` in `[0, ∞]`, for `q > 0`. -/
 theorem _root_.ENNReal.tendsto_zero_of_tendsto_rpow {ι : Type*} {l : Filter ι} {a : ι → ℝ≥0∞}
@@ -445,6 +458,32 @@ theorem tsum_indicator_dyadic_le {τ : ℝ} (hτ : 0 ≤ τ) (t : ℝ) (c : ℝ�
     refine (tsum_eq_zero_iff.2 fun k ↦ ?_).trans_le bot_le
     simp only [indicator_apply_eq_zero, mem_ofPred_eq]
     exact fun h' ↦ absurd h'.2 (not_lt.2 (h k h'.1))
+
+/-! ### Pairings against a fixed function -/
+
+/-- **Continuity of pairings**: if `h i → h₀` in `Lᵖ(ν)`, `1 ≤ p`, and `ψ ∈ L^{p'}(ν)` for the
+conjugate exponent `p'`, then `∫ ψ • h i dν → ∫ ψ • h₀ dν` (Hölder's inequality). -/
+theorem tendsto_integral_smul_of_tendsto_Lp {α : Type*} [MeasurableSpace α] {ν : Measure α}
+    {p : ℝ≥0∞} [Fact (1 ≤ p)] {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {ψ : α → ℝ}
+    (hψq : MemLp ψ p.conjExponent ν) {ι : Type*} {l : Filter ι} {h : ι → Lp G p ν}
+    {h₀ : Lp G p ν} (hh : Tendsto h l (𝓝 h₀)) :
+    Tendsto (fun i ↦ ∫ x, ψ x • h i x ∂ν) l (𝓝 (∫ x, ψ x • h₀ x ∂ν)) := by
+  have hint : ∀ g : Lp G p ν, Integrable (fun x ↦ ψ x • g x) ν :=
+    fun g ↦ memLp_one_iff_integrable.1 (hψq.smul (Lp.memLp g))
+  refine tendsto_integral_of_L1 _ (hint h₀).1 (Eventually.of_forall fun i ↦ hint (h i)) ?_
+  have hlim := ENNReal.Tendsto.const_mul ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hh)
+    (Or.inr hψq.eLpNorm_ne_top)
+  rw [mul_zero] at hlim
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
+    fun i ↦ ?_
+  calc ∫⁻ x, ‖ψ x • h i x - ψ x • h₀ x‖ₑ ∂ν
+      = eLpNorm (ψ • (⇑(h i) - ⇑h₀)) 1 ν := by
+        rw [eLpNorm_one_eq_lintegral_eNorm
+          (hψq.aestronglyMeasurable.smul
+          ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)))]
+        simp [smul_sub]
+    _ ≤ _ := eLpNorm_smul_le_mul_eLpNorm hψq.aestronglyMeasurable
+        ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))
 
 /-! ### Limits in different `Lᵖ` spaces and a closed graph construction -/
 

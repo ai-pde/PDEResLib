@@ -249,7 +249,7 @@ theorem exists_improvement_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 < α
             (ε * (σ * R * ‖l‖) + C * parabolicHolderDataNorm α KF f q z R)) := by
   obtain ⟨C, θ₁, hC, hθ₁, hθ₁1, hdec⟩ := exists_parabolic_affine_decay d hlam Lam (2 * κ)
   -- the factor `θ`
-  obtain ⟨θ, hθ, hθθ₁, hCθ⟩ := exists_mul_sq_le hα1 hC hθ₁
+  obtain ⟨θ, hθ, hθθ₁, hCθ⟩ := exists_mul_sq_le (C := C) hα1 hθ₁
   have hθ1 : θ < 1 := hθθ₁.trans_lt hθ₁1
   set t := θ ^ (1 + α) with ht
   have ht0 : 0 < t := by positivity

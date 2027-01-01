@@ -67,39 +67,17 @@ private theorem stab_hasGenAt_map (S : C0Semigroup ℂ X) {Q : X →L[ℂ] X}
 private theorem stab_pow_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] (a : E →L[ℂ] E) {ρ R : ℝ} (hρ : 0 ≤ ρ) (hρR : ρ < R)
     (hspec : ∀ μ ∈ spectrum ℂ a, ‖μ‖ ≤ ρ) : ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ n : ℕ, ‖a ^ n‖ ≤ C₀ * R ^ n := by
-  have hR : 0 < R := hρ.trans_lt hρR
   have hsr : spectralRadius ℂ a ≤ ENNReal.ofReal ρ := by
     rw [spectralRadius_eq_of_unital]
     refine iSup₂_le fun μ hμ ↦ ?_
     refine ENNReal.coe_le_coe.2 ((Real.le_toNNReal_iff_coe_le hρ).2 ?_)
     rw [coe_nnNorm]
     exact hspec μ hμ
-  have hlt : spectralRadius ℂ a < ENNReal.ofReal R :=
-    hsr.trans_lt ((ENNReal.ofReal_lt_ofReal_iff hR).2 hρR)
-  have hev := (spectrum.pow_norm_pow_one_div_tendsto_nhds_spectralRadius a).eventually
-    (Iio_mem_nhds hlt)
-  obtain ⟨N, hN⟩ := eventually_atTop.1 hev
-  have hbig : ∀ n : ℕ, max N 1 ≤ n → ‖a ^ n‖ ≤ R ^ n := by
-    intro n hn
-    have hn1 : n ≠ 0 := by omega
-    have h1 : ‖a ^ n‖ ^ (1 / n : ℝ) < R :=
-      (ENNReal.ofReal_lt_ofReal_iff hR).1 (hN n (le_of_max_le_left hn))
-    rw [one_div] at h1
-    have h2 := pow_lt_pow_left₀ h1 (by positivity) hn1
-    rw [Real.rpow_inv_natCast_pow (norm_nonneg _) hn1] at h2
-    exact h2.le
-  set N' := max N 1
-  refine ⟨1 + ∑ k ∈ Finset.range N', ‖a ^ k‖ / R ^ k, by positivity, fun n ↦ ?_⟩
-  have hsum0 : 0 ≤ ∑ k ∈ Finset.range N', ‖a ^ k‖ / R ^ k := by positivity
-  have hRn : 0 < R ^ n := by positivity
-  rcases lt_or_ge n N' with hn | hn
-  · have hterm : ‖a ^ n‖ / R ^ n ≤ ∑ k ∈ Finset.range N', ‖a ^ k‖ / R ^ k :=
-      Finset.single_le_sum (f := fun k ↦ ‖a ^ k‖ / R ^ k) (fun k _ ↦ by positivity)
-        (Finset.mem_range.2 hn)
-    calc ‖a ^ n‖ = ‖a ^ n‖ / R ^ n * R ^ n := by field_simp
-      _ ≤ (1 + ∑ k ∈ Finset.range N', ‖a ^ k‖ / R ^ k) * R ^ n := by gcongr; linarith
-  · calc ‖a ^ n‖ ≤ R ^ n := hbig n hn
-      _ ≤ (1 + ∑ k ∈ Finset.range N', ‖a ^ k‖ / R ^ k) * R ^ n := by nlinarith
+  have hlt : gelfandRadius a < R := by
+    rw [spectrum.spectralRadius_eq_gelfandRadius] at hsr
+    exact ((ENNReal.ofReal_le_ofReal_iff hρ).1 hsr).trans_lt hρR
+  obtain ⟨C, hC, h⟩ := norm_pow_le_mul_pow_of_gelfandRadius_lt a hlt
+  exact ⟨C, hC.le, h⟩
 
 /-- The restriction of `S` to an invariant submodule (time clamped at `0`). -/
 private def stabRestrict (S : C0Semigroup ℂ X) (E : Submodule ℂ X)
@@ -511,18 +489,8 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
     rw [e] at h
     rw [h]
     exact LinearMap.mem_range_self _ _
-  let B : W →ₗ[ℂ] W :=
-    { toFun := fun w ↦ ⟨S.generator ⟨w, hWD w w.property⟩, hAW w w.property⟩
-      map_add' := fun w₁ w₂ ↦ by
-        apply Subtype.ext
-        change S.generator ⟨_, _⟩ = S.generator ⟨_, _⟩ + S.generator ⟨_, _⟩
-        rw [← LinearPMap.map_add]
-        rfl
-      map_smul' := fun c w ↦ by
-        apply Subtype.ext
-        change S.generator ⟨_, _⟩ = c • S.generator ⟨_, _⟩
-        rw [← LinearPMap.map_smul]
-        rfl }
+  let B : W →ₗ[ℂ] W := (S.generator.toFun.comp (Submodule.inclusion hWD)).codRestrict W
+    fun w ↦ hAW w w.property
   have hB_apply : ∀ w : W, (B w : X) = S.generator ⟨w, hWD w w.property⟩ := fun w ↦ rfl
   -- the resolvent away from the eigenvalues of `B`
   have hres : ∀ z : ℂ, ω' < z.re → ¬ Module.End.HasEigenvalue B z →

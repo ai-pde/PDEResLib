@@ -19,6 +19,11 @@ and integrable against `(1 + |y|)^{−d−2s}`.
 * `IsNonlocalDirichletSol.ae_eq`: uniqueness.
 * `IsNonlocalDirichletSol.ae_le`: comparison of solutions.
 * `IsNonlocalDirichletSol.isNonlocalWeakSol`: solutions are weak solutions in `Ω`.
+
+## References
+
+* M. Felsinger, M. Kassmann, P. Voigt, *The Dirichlet problem for nonlocal operators*, Math. Z. 279
+  (2015).
 -/
 
 open MeasureTheory Metric Set Filter PDEResLib TopologicalSpace

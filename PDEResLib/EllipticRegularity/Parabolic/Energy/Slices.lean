@@ -14,6 +14,12 @@ Equations*, Ch. II; Ladyzhenskaya–Solonnikov–Ural'tseva, Ch. II §7):
 * `exists_radius_pair` — **pigeonhole on radii**: in `[R, 2R]` there are `ρ < r' = ρ + R/N` with
   `|B_{r'}| ≤ (1 + ε) |B_ρ|`, `N` depending only on `ε` and `C_D`;
 * `setLIntegral_max_sub_sq_le` — `∫_S (u−k)₊² ≤ (1−k)² |S ∩ {u > k}|` when `u ≤ 1` on `S`.
+
+## References
+
+* E. DiBenedetto, *Degenerate Parabolic Equations*, Springer, 1993, Chapter II.
+* O. A. Ladyzhenskaya, V. A. Solonnikov, N. N. Ural'tseva, *Linear and Quasilinear Equations of
+  Parabolic Type*, American Mathematical Society, 1968, Section II.7.
 -/
 
 open MeasureTheory Set

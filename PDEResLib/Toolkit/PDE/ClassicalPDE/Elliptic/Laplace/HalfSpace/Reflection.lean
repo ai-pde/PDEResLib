@@ -511,26 +511,11 @@ private theorem exists_layer_bound {K : Set 𝔼} (hK : IsCompact K) {u : 𝔼 �
   have hCc : IsClosed C :=
     hcont.preimage_isClosed_of_isClosed hK'c.isClosed (isClosed_le continuous_const continuous_abs)
   have hCcomp : IsCompact C := hK'c.of_isClosed_subset hCc inter_subset_left
-  rcases C.eq_empty_or_nonempty with hCe | hCne
-  · refine ⟨1, one_pos, fun p hp hp0 _ ↦ ?_⟩
-    by_contra hlt
-    have hpC : p ∈ C := ⟨⟨hp, hp0⟩, le_of_lt (not_le.mp hlt)⟩
-    rw [hCe] at hpC
-    exact hpC
-  · obtain ⟨z, hzC, hzmin⟩ := hCcomp.exists_isMinOn hCne continuous_snd'.continuousOn
-    have hz0' : (0 : ℝ) ≤ z.snd := hzC.1.2
-    have hz0 : 0 < z.snd := by
-      rcases lt_or_eq_of_le hz0' with h | h
-      · exact h
-      · exfalso
-        have h2 : ε ≤ |u z| := hzC.2
-        rw [hzero z hzC.1.1 h.symm, abs_zero] at h2
-        exact absurd h2 (not_le.mpr hε)
-    refine ⟨z.snd / 2, by positivity, fun p hp hp0 hpδ ↦ ?_⟩
-    by_contra hlt
-    have := hzmin (show p ∈ C from ⟨⟨hp, hp0⟩, le_of_lt (not_le.mp hlt)⟩)
-    simp only [mem_ofPred_eq] at this
-    linarith
+  obtain ⟨m, hm0, hm⟩ := hCcomp.exists_forall_le' (a := (0 : ℝ)) continuous_snd'.continuousOn
+    fun z hz ↦ hz.1.2.lt_of_ne' fun h ↦ hε.not_ge (by simpa [hzero z hz.1.1 h] using hz.2)
+  refine ⟨m / 2, by positivity, fun p hp hp0 hpδ ↦ ?_⟩
+  by_contra hlt
+  linarith [hm p ⟨⟨hp, hp0⟩, (not_le.mp hlt).le⟩]
 
 /-- The "boundary layer" bound `∫_{B(x₀,r)} χ_δ'(y.snd) dy ≤ |∂B(x₀,r)|`, from the divergence
 theorem applied to `y ↦ χ_δ(y.snd)` in the direction `(0, 1)`. -/
@@ -922,13 +907,10 @@ theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero {Ω : Set 𝔼} (hΩ : 
       _ ≤ ε * C₂ + Kw * σ := add_le_add hterm1 hterm1'
       _ = ε * C₁ := by rw [hC₁_def, hKw_def]; ring
   -- conclude `I = 0`
-  by_contra hne
-  have hpos : 0 < |I| := abs_pos.mpr hne
-  have h := hI (|I| / (2 * (C₁ + 1))) (by positivity)
-  have h2 : |I| / (2 * (C₁ + 1)) * C₁ < |I| := by
-    rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
-    nlinarith
-  linarith
+  have ht : Tendsto (fun ε ↦ ε * C₁) (𝓝[>] 0) (𝓝 0) := by
+    simpa using (tendsto_id.mul_const C₁ : Tendsto (fun ε ↦ ε * C₁) (𝓝 0) _).mono_left
+      nhdsWithin_le_nhds
+  exact abs_nonpos_iff.1 (ge_of_tendsto ht (eventually_mem_nhdsWithin.mono hI))
 
 end IntegrationByParts
 

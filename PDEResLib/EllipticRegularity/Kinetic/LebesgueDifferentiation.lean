@@ -26,6 +26,11 @@ cylinder with `z = (t, x, v)` at its top (`ae_tendsto_average`). The average is 
   contained in `{M(f − h) > κ/3} ∪ {|f − h| ≥ κ/3}`, whose measure is at most
   `(3/κ)(5^{4d+2} + 1) ‖f − h‖_{L¹}` (maximal inequality and Markov); continuous `h` are dense in
   `L¹` (`Integrable.exists_hasCompactSupport_lintegral_sub_le`), so it is null.
+
+## References
+
+* C. Imbert, *De Giorgi's regularity theory for elliptic, parabolic and kinetic equations*,
+  arXiv:2601.15238, Theorem 4.10.3.
 -/
 
 open MeasureTheory Metric Set Filter Topology

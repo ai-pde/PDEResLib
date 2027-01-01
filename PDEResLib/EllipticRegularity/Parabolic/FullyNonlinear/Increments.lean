@@ -22,6 +22,11 @@ normed space. The parabolic distance of `z` and `z + e h` is `‖h‖^θ`, with 
 
 * `exists_holder_of_isParabolicPucci_bounded`: the Hölder estimate for bounded right-hand sides.
 * `exists_increment_bounds`: the bounds for the increments.
+
+## References
+
+* L. Wang, *On the regularity theory of fully nonlinear parabolic equations: II*, Comm. Pure Appl.
+  Math. 45 (1992), 141–178.
 -/
 
 open Metric Filter Topology PDEResLib Set MeasureTheory

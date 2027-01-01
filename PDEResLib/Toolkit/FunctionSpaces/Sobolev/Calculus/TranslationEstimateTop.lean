@@ -210,11 +210,7 @@ theorem WkpSpace.eLpNorm_sub_comp_add_le_of_one_le (hk : 1 ≤ k) (u : WkpSpace 
     eLpNorm (fun x ↦ u (x + h) - u x) p (μ.restrict A) ≤ ‖h‖ₑ * ‖u‖ₑ := by
   refine ((u.memWkp.of_le hk).eLpNorm_sub_comp_add_le_of_one_le Fact.out hA).trans ?_
   gcongr
-  refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hk)
-  rw [eLpNorm_weakFDeriv,
-    homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hk⟩]
-  exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hk).aestronglyMeasurable fun x ↦
-    FrobeniusMultilinear.norm_le_norm_toFrobenius _
+  exact u.eLpNorm_weakFDeriv_le_enorm hk
 
 end Bundled
 

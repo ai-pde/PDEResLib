@@ -18,6 +18,11 @@ Caffarelli–Silvestre (CPAM 2009), §7 and Lemma 9.1, in the coordinates of the
 * `pinched_radius` — pinching on `B_{12ρ}` and density of `{u ≤ M}` in `B_ρ`;
 * `abp_measure_estimate` — CS Lemma 9.1: Vitali covering of the contact set, the covering bound
   `ofReal_pow_le_tsum_of_cover`, and the sum split into cores near / away from `B_{ρ₁}`.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *Regularity theory for fully nonlinear integro-differential
+  equations*, Comm. Pure Appl. Math. 62 (2009), §7 and Lemma 9.1.
 -/
 
 open MeasureTheory Metric Set Geometry

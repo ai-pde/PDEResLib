@@ -17,6 +17,13 @@ if `σ` is close to `2`, are replaced by the annulus `ρ ≤ |y| < 2ρ`.
   `B_{1/8}`, are subsolutions.
 * `exists_incrementSize_le_pow`: the decay after `K` steps.
 * `exists_incrementSize_le_unit`: the improvement of the constant.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *The Evans–Krylov theorem for nonlocal fully nonlinear equations*,
+  Ann. of Math. 174 (2011), §9.
+* J. Serra, *C^{σ+α} regularity for concave nonlocal fully nonlinear elliptic equations with rough
+  kernels*, Calc. Var. Partial Differential Equations 54 (2015), §2.
 -/
 
 open MeasureTheory Metric Set PDEResLib

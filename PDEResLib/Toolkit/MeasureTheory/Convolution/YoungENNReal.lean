@@ -14,7 +14,8 @@ Hölder step is `YoungConvolution.lintegral_mul_le_rpow`
 
 ## Main results
 
-* `PDEResLib.eLpNorm_lintegral_mul_sub_le`: Young's convolution inequality for lower integrals.
+* `PDEResLib.eLpNorm_lintegral_mul_sub_le`: Young's convolution inequality for lower integrals
+  (proved in `YoungBilinear.lean`, where the bilinear version is deduced from it).
   The case `p = q = 2`, `r = 1` is `PDEResLib.eLpNorm_two_lintegral_mul_sub_le`
   (`Sobolev/Bessel/Products/Basic.lean`), squared `PDEResLib.lintegral_convolution_sq_le`
   (`Sobolev/Bessel/Products/Multiplication.lean`).
@@ -32,79 +33,6 @@ namespace PDEResLib
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
-
-/-- **Young's convolution inequality for lower integrals**: for `K, G : E → ℝ≥0∞`, `1 ≤ p, r`,
-`0 < q` with `1/p + 1/r = 1 + 1/q`, the function `x ↦ ∫ K(t) G(x - t) dt` satisfies
-`‖∫ K(t) G(· - t) dt‖_{L^q} ≤ ‖K‖_{L^r} ‖G‖_{Lᵖ}`. No integrability is assumed. -/
-theorem eLpNorm_lintegral_mul_sub_le {K G : E → ℝ≥0∞} (hK : AEMeasurable K μ)
-    (hG : AEMeasurable G μ) {p r q : ℝ} (hp : 1 ≤ p) (hr : 1 ≤ r) (hq : 0 < q)
-    (hpqr : 1 / p + 1 / r = 1 + 1 / q) :
-    eLpNorm (fun x ↦ ∫⁻ t, K t * G (x - t) ∂μ) (ENNReal.ofReal q) μ ≤
-      eLpNorm K (ENNReal.ofReal r) μ * eLpNorm G (ENNReal.ofReal p) μ := by
-  have hp0 : 0 < p := by linarith
-  have hr0 : 0 < r := by linarith
-  have hp1 : 1 / p ≤ 1 := by rw [div_le_one hp0]; exact hp
-  have hr1 : 1 / r ≤ 1 := by rw [div_le_one hr0]; exact hr
-  have hw2 : 0 ≤ 1 / r - 1 / q := by linarith
-  have hw3 : 0 ≤ 1 / p - 1 / q := by linarith
-  set A := ∫⁻ t, K t ^ r ∂μ with hA
-  set B := ∫⁻ t, G t ^ p ∂μ with hB
-  have hKG := hK.comp_snd.mul (hG.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub μ μ))
-  have hm : AEStronglyMeasurable (fun x ↦ ∫⁻ t, K t * G (x - t) ∂μ) μ :=
-    hKG.lintegral_prod_right'.aestronglyMeasurable
-  have hKA : eLpNorm K (ENNReal.ofReal r) μ = A ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
-      hK.aestronglyMeasurable, ENNReal.toReal_ofReal hr0.le]
-    rfl
-  have hGB : eLpNorm G (ENNReal.ofReal p) μ = B ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
-      hG.aestronglyMeasurable, ENNReal.toReal_ofReal hp0.le]
-    rfl
-  rw [hKA, hGB, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top hm,
-    ENNReal.toReal_ofReal hq.le]
-  simp only [eNorm_eq_self]
-  set C := A ^ ((1 / r - 1 / q) * q) * B ^ ((1 / p - 1 / q) * q) with hC
-  have hpt : ∀ x, (∫⁻ t, K t * G (x - t) ∂μ) ^ q ≤ (∫⁻ t, K t ^ r * G (x - t) ^ p ∂μ) * C := by
-    intro x
-    refine (ENNReal.rpow_le_rpow
-      (YoungConvolution.lintegral_mul_le_rpow μ hK hG hp hr hq hpqr x) hq.le).trans (le_of_eq ?_)
-    rw [ENNReal.mul_rpow_of_nonneg _ _ hq.le, ENNReal.mul_rpow_of_nonneg _ _ hq.le,
-      ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, one_div_mul_cancel hq.ne',
-      ENNReal.rpow_one, hC, mul_assoc]
-  have hprod : AEMeasurable (fun z : E × E ↦ K z.2 ^ r * G (z.1 - z.2) ^ p) (μ.prod μ) :=
-    (hK.comp_snd.pow_const r).mul
-      ((hG.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub μ μ)).pow_const p)
-  have hdouble : ∫⁻ x, ∫⁻ t, K t ^ r * G (x - t) ^ p ∂μ ∂μ = A * B := by
-    rw [lintegral_lintegral_swap hprod]
-    have : ∀ t, ∫⁻ x, K t ^ r * G (x - t) ^ p ∂μ = K t ^ r * B := by
-      intro t
-      have hm : AEMeasurable (fun x ↦ G (x - t) ^ p) μ :=
-        (hG.comp_quasiMeasurePreserving
-          (measurePreserving_sub_right μ t).quasiMeasurePreserving).pow_const p
-      rw [lintegral_const_mul'' _ hm, hB, lintegral_sub_right_eq_self (fun x ↦ G x ^ p) t]
-    simp_rw [this]
-    rw [lintegral_mul_const'' _ (hK.pow_const r)]
-  have hint : ∫⁻ x, (∫⁻ t, K t * G (x - t) ∂μ) ^ q ∂μ ≤ A ^ (q / r) * B ^ (q / p) := by
-    calc ∫⁻ x, (∫⁻ t, K t * G (x - t) ∂μ) ^ q ∂μ
-        ≤ ∫⁻ x, (∫⁻ t, K t ^ r * G (x - t) ^ p ∂μ) * C ∂μ := lintegral_mono hpt
-      _ = (∫⁻ x, ∫⁻ t, K t ^ r * G (x - t) ^ p ∂μ ∂μ) * C :=
-          lintegral_mul_const'' _ hprod.lintegral_prod_right'
-      _ = A * B * C := by rw [hdouble]
-      _ = A ^ (q / r) * B ^ (q / p) := by
-          rw [hC]
-          have e1 : A * B * (A ^ ((1 / r - 1 / q) * q) * B ^ ((1 / p - 1 / q) * q)) =
-              (A ^ (1 : ℝ) * A ^ ((1 / r - 1 / q) * q)) *
-                (B ^ (1 : ℝ) * B ^ ((1 / p - 1 / q) * q)) := by
-            rw [ENNReal.rpow_one, ENNReal.rpow_one]; ring
-          rw [e1, ← ENNReal.rpow_add_of_nonneg _ _ zero_le_one (by positivity),
-            ← ENNReal.rpow_add_of_nonneg _ _ zero_le_one (by positivity)]
-          congr 2 <;> (field_simp; ring)
-  calc (∫⁻ x, (∫⁻ t, K t * G (x - t) ∂μ) ^ q ∂μ) ^ (1 / q)
-      ≤ (A ^ (q / r) * B ^ (q / p)) ^ (1 / q) := ENNReal.rpow_le_rpow hint (by positivity)
-    _ = A ^ (1 / r) * B ^ (1 / p) := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
-          ← ENNReal.rpow_mul]
-        congr 2 <;> field_simp
 
 /-- Hölder for the kernel: `(∫ k g)^q ≤ (∫ k)^{q-1} ∫ k g^q` for `q ≥ 1`. -/
 theorem lintegral_mul_rpow_le_lintegral_rpow_mul {α : Type*} {m : MeasurableSpace α}

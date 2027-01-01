@@ -30,6 +30,10 @@ solutions), which implies the former; the theorems below take the measure-theore
 
 The time-shifted ("stacked") covering lemma used for the parabolic and kinetic `L^ε` lemmas, and
 Harnack chains over connected sets, will be added with the first papers that need them.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 4.
 -/
 
 open MeasureTheory

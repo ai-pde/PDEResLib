@@ -2,6 +2,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Dual.Characterization
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Zero.Rellich
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.HilbertBoundedSeqWeakSubseq
 import Mathlib.MeasureTheory.Measure.SeparableMeasure
+import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
 
 /-!
 # Compactness of the inclusion `L²(Ω; F) ↪ H^{-k}(Ω; F)`
@@ -41,16 +42,16 @@ Sobolev spaces:
 
 ## Implementation notes
 
-* `IsCompactOperator.strongDual_comp` is proved by an `ε`-net argument: if `y₁, …, y_N` is a
-  `δ`-net of `T(B_X)`, the map `ℓ ↦ (ℓ yᵢ)ᵢ ∈ ℝᴺ` sends the unit ball of `Y*` into a compact set,
-  and two functionals with `|ℓ yᵢ - ℓ' yᵢ| < δ` for all `i` satisfy `‖ℓ ∘ T - ℓ' ∘ T‖ ≤ 3δ`.
+* `IsCompactOperator.strongDual_comp` is the Arzelà–Ascoli theorem: if `K` is compact and contains
+  `T(B_X)`, the restrictions to `K` of the functionals of norm at most `1` are relatively compact in
+  `C(K)`, and `‖ℓ ∘ T - ℓ' ∘ T‖ ≤ ‖ℓ|_K - ℓ'|_K‖`.
 * `J = (ℓ ↦ ℓ ∘ T) ∘ (f ↦ ⟪f, ·⟫)` for the compact inclusion `T : H^k₀ → L²`
   (`HkZero.isCompactOperator_toLpCLM`, `Sobolev/Compactness/Zero/Rellich.lean`).
 * Finite-dimensionality of `F` is needed for the Rellich–Kondrachov theorem.
 -/
 
 open MeasureTheory TopologicalSpace Filter Topology Metric
-open scoped ENNReal RealInnerProductSpace
+open scoped BoundedContinuousFunction ENNReal RealInnerProductSpace
 
 noncomputable section
 
@@ -71,67 +72,37 @@ theorem IsCompactOperator.strongDual_comp {T : X →L[ℝ] Y} (hT : IsCompactOpe
     { toFun := fun ℓ ↦ ℓ.comp T
       map_add' := fun ℓ ℓ' ↦ ContinuousLinearMap.add_comp ℓ ℓ' T
       map_smul' := fun c ℓ ↦ ContinuousLinearMap.smul_comp c ℓ T }
-  refine (isCompactOperator_iff_isCompact_closure_image_closedBall L one_pos).2 ?_
-  refine (TotallyBounded.closure ?_).isCompact_of_isClosed isClosed_closure
-  rw [Metric.totallyBounded_iff]
-  intro ε hε
-  set δ := ε / 4 with hδ_def
-  have hδ : 0 < δ := by positivity
-  -- a finite `δ`-net `t` of `T(B_X)`
+  refine (isCompactOperator_iff_isCompact_closure_image_closedBall L one_pos).2
+    ((TotallyBounded.closure ?_).isCompact_of_isClosed isClosed_closure)
   obtain ⟨K, hK, hTK⟩ := hT.image_closedBall_subset_compact (f := T.toLinearMap) 1
-  obtain ⟨t, -, ht, hKt⟩ := finite_approx_of_totallyBounded hK.totallyBounded δ hδ
-  have : Fintype t := ht.fintype
-  -- the unit ball of `Y*`, evaluated on the net, is relatively compact in `ℝ^t`
-  let P : StrongDual ℝ Y → (t → ℝ) := fun ℓ y ↦ ℓ y
-  have hS : TotallyBounded (P '' closedBall 0 1) := by
-    refine (isCompact_closedBall (0 : t → ℝ) (∑ y : t, ‖(y : Y)‖)).totallyBounded.subset ?_
-    rintro _ ⟨ℓ, hℓ, rfl⟩
-    rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (by positivity)]
-    intro y
-    calc ‖ℓ y‖ ≤ ‖ℓ‖ * ‖(y : Y)‖ := ℓ.le_opNorm y
-      _ ≤ 1 * ‖(y : Y)‖ := by
-          gcongr
-          exact mem_closedBall_zero_iff.1 hℓ
-      _ = ‖(y : Y)‖ := one_mul _
-      _ ≤ ∑ y : t, ‖(y : Y)‖ :=
-          Finset.single_le_sum (f := fun y : t ↦ ‖(y : Y)‖) (fun _ _ ↦ norm_nonneg _)
-            (Finset.mem_univ y)
-  obtain ⟨s, hsS, hs, hSs⟩ := finite_approx_of_totallyBounded hS δ hδ
-  have hsS' : ∀ z ∈ s, ∃ ℓ : StrongDual ℝ Y, ℓ ∈ closedBall (0 : StrongDual ℝ Y) 1 ∧ P ℓ = z :=
-    fun z hz ↦ hsS hz
-  choose! g hg using hsS'
-  refine ⟨(fun z ↦ L (g z)) '' s, hs.image _, ?_⟩
+  have : CompactSpace K := isCompact_iff_compactSpace.1 hK
+  obtain ⟨M, hM⟩ := hK.isBounded.exists_norm_le
+  -- the restrictions to `K` of the functionals in the unit ball are relatively compact in `C(K)`
+  let P (ℓ : StrongDual ℝ Y) : K →ᵇ ℝ := .mkOfCompact ⟨fun y ↦ ℓ y, by fun_prop⟩
+  have hP : IsCompact (closure (P '' closedBall 0 1)) := by
+    refine BoundedContinuousFunction.arzela_ascoli (closedBall (0 : ℝ) M)
+      (isCompact_closedBall _ _) _ ?_ ?_
+    · rintro _ y ⟨ℓ, hℓ, rfl⟩
+      exact mem_closedBall_zero_iff.2 ((ℓ.le_of_opNorm_le (mem_closedBall_zero_iff.1 hℓ) _).trans
+        (by simpa using hM y y.2))
+    · refine (LipschitzWith.uniformEquicontinuous _ 1 ?_).equicontinuous
+      rintro ⟨_, ℓ, hℓ, rfl⟩
+      have h := (ℓ.lipschitzWith.weaken (mem_closedBall_zero_iff.1 hℓ : ‖ℓ‖₊ ≤ 1)).comp
+        (LipschitzWith.subtypeVal K)
+      rwa [mul_one] at h
+  -- `ℓ ∘ T` is controlled by `P ℓ`
+  have hL (ℓ ℓ' : StrongDual ℝ Y) : dist (L ℓ) (L ℓ') ≤ dist (P ℓ) (P ℓ') := by
+    rw [dist_eq_norm, ← map_sub]
+    refine ContinuousLinearMap.opNorm_le_of_unit_norm dist_nonneg fun x hx ↦ ?_
+    exact BoundedContinuousFunction.dist_coe_le_dist (f := P ℓ) (g := P ℓ')
+      ⟨T x, hTK ⟨x, mem_closedBall_zero_iff.2 hx.le, rfl⟩⟩
+  refine Metric.totallyBounded_iff.2 fun ε hε ↦ ?_
+  obtain ⟨s, -, hs, hcov⟩ := Set.exists_subset_image_finite_and.1
+    (finite_approx_of_totallyBounded (hP.totallyBounded.subset subset_closure) ε hε)
+  refine ⟨L '' s, hs.image _, ?_⟩
   rintro _ ⟨ℓ, hℓ, rfl⟩
-  obtain ⟨z, hz, hPz⟩ := Set.mem_iUnion₂.1 (hSs ⟨ℓ, hℓ, rfl⟩)
-  obtain ⟨hgz, hPg⟩ := hg z hz
-  refine Set.mem_iUnion₂.2 ⟨L (g z), ⟨z, hz, rfl⟩, ?_⟩
-  -- `ℓ` and `g z` are `δ`-close on the net
-  have hcoord : ∀ y : t, |ℓ y - g z y| < δ := fun y ↦ by
-    rw [mem_ball, dist_eq_norm, ← hPg] at hPz
-    have := (norm_le_pi_norm (P ℓ - P (g z)) y).trans_lt hPz
-    simpa [P, Real.norm_eq_abs] using this
-  have hℓg : ‖ℓ - g z‖ ≤ 2 := (norm_sub_le _ _).trans (by
-    linarith [mem_closedBall_zero_iff.1 hℓ, mem_closedBall_zero_iff.1 hgz])
-  rw [mem_ball, dist_eq_norm]
-  refine lt_of_le_of_lt (ContinuousLinearMap.opNorm_le_of_unit_norm (by positivity)
-    fun x hx ↦ ?_ : ‖L ℓ - L (g z)‖ ≤ 3 * δ) (by rw [hδ_def]; linarith)
-  obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1
-    (hKt (hTK ⟨x, mem_closedBall_zero_iff.2 hx.le, rfl⟩))
-  rw [mem_ball, dist_eq_norm] at hxy
-  have h1 : (L ℓ - L (g z)) x = (ℓ - g z) (T x - y) + (ℓ - g z) y := by
-    rw [← map_add, sub_add_cancel]
-    rfl
-  rw [h1]
-  calc ‖(ℓ - g z) (T x - y) + (ℓ - g z) y‖
-      ≤ ‖(ℓ - g z) (T x - y)‖ + ‖(ℓ - g z) y‖ := norm_add_le _ _
-    _ ≤ ‖ℓ - g z‖ * ‖T x - y‖ + δ := by
-        refine add_le_add ((ℓ - g z).le_opNorm _) ?_
-        rw [Real.norm_eq_abs]
-        exact (hcoord ⟨y, hy⟩).le
-    _ ≤ 2 * δ + δ := by
-        gcongr
-        exact hxy.le
-    _ = 3 * δ := by ring
+  obtain ⟨_, ⟨ℓ', hℓ', rfl⟩, h⟩ := Set.mem_iUnion₂.1 (hcov (Set.mem_image_of_mem P hℓ))
+  exact Set.mem_iUnion₂.2 ⟨_, Set.mem_image_of_mem L hℓ', (hL _ _).trans_lt h⟩
 
 /-- **Compact operators map weakly convergent sequences to norm convergent sequences**: if `T` is
 a compact operator on a real Hilbert space `H` and `⟪xₙ, w⟫ → ⟪a, w⟫` for every `w ∈ H`, then

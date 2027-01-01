@@ -100,6 +100,73 @@ theorem sq_sum_bilin_le {d : ℕ} {a : Fin d → Fin d → ℝ}
 
 /-! ### The Caccioppoli inequality: abstract form on a pair of sets -/
 
+/-- **Pointwise absorption** of the cross term, by Cauchy–Schwarz for the form `a` and Young's
+inequality: `0 ≤ Σᵢⱼ aᵢⱼ pᵢ (2 s Dⱼ t) + (λ/2) s² |p|² + (2 Λ² C₀²/λ) t²` if `|D| ≤ C₀`. -/
+private theorem cross_term_add_nonneg {d : ℕ} {a : Fin d → Fin d → ℝ} (hsymm : ∀ i j, a i j = a j i)
+    {lam Lam C₀ : ℝ} (hlam : 0 < lam) (hLam : 0 < Lam)
+    (hlow : ∀ ξ : Fin d → ℝ, lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a i j * ξ i * ξ j)
+    (hup : ∀ ξ : Fin d → ℝ, ∑ i, ∑ j, a i j * ξ i * ξ j ≤ Lam * ∑ i, ξ i ^ 2)
+    (p D : Fin d → ℝ) (hD : ∑ i, D i ^ 2 ≤ C₀ ^ 2) (s t : ℝ) :
+    0 ≤ (∑ i, ∑ j, a i j * p i * (2 * s * D j * t)) +
+      (lam / 2 * (s ^ 2 * ∑ i, p i ^ 2) + 2 * Lam ^ 2 * C₀ ^ 2 / lam * t ^ 2) := by
+  -- PSD from ellipticity lower bound
+  have hpsd : ∀ ξ : Fin d → ℝ, 0 ≤ ∑ i, ∑ j, a i j * ξ i * ξ j := by
+    intro ξ
+    have h1 := hlow ξ
+    have h2 : 0 ≤ ∑ i : Fin d, ξ i ^ 2 :=
+      Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+    have h3 : 0 ≤ lam * ∑ i : Fin d, ξ i ^ 2 := mul_nonneg hlam.le h2
+    linarith
+  -- CS: c² ≤ (Σaᵢⱼpᵢpⱼ)(ΣaᵢⱼDᵢDⱼ) ≤ Λ²|p|²|D|² ≤ Λ²|p|²C₀²
+  set sp2 := ∑ i, (p i) ^ 2
+  have hsp2_nn : 0 ≤ sp2 := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+  have hcross_sq : (∑ i, ∑ j, a i j * p i * D j) ^ 2 ≤
+      Lam ^ 2 * sp2 * C₀ ^ 2 := by
+    calc (∑ i, ∑ j, a i j * p i * D j) ^ 2
+        ≤ (∑ i, ∑ j, a i j * p i * p j) *
+          (∑ i, ∑ j, a i j * D i * D j) :=
+          sq_sum_bilin_le hsymm hpsd p D
+      _ ≤ (Lam * sp2) * (Lam * ∑ i, (D i) ^ 2) :=
+          mul_le_mul (hup _) (hup _) (hpsd _) (by positivity)
+      _ ≤ (Lam * sp2) * (Lam * C₀ ^ 2) :=
+          mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left hD hLam.le) (by positivity)
+      _ = Lam ^ 2 * sp2 * C₀ ^ 2 := by ring
+  -- Factor out the cross term: Σᵢⱼ aᵢⱼ pᵢ(2s Dⱼ t) = 2st · c
+  have hcross_rw : ∑ i, ∑ j, a i j * p i * (2 * s * D j * t) =
+      2 * s * t * ∑ i, ∑ j, a i j * p i * D j := by
+    trans ∑ i, ∑ j, (2 * s * t * (a i j * p i * D j))
+    · congr 1; ext i; congr 1; ext j; ring
+    · simp only [← Finset.mul_sum]
+  rw [hcross_rw]
+  set c := ∑ i, ∑ j, a i j * p i * D j
+  -- Now reduce to a pure algebra fact
+  -- Multiply through by 2λsp2 (if sp2 = 0, cross = 0 and result is clear)
+  rcases eq_or_lt_of_le hsp2_nn with hsp2_zero | hsp2_pos
+  · -- sp2 = 0 => c = 0
+    have hc0 : c = 0 := by
+      have hle : c ^ 2 ≤ Lam ^ 2 * 0 * C₀ ^ 2 := hsp2_zero ▸ hcross_sq
+      have : Lam ^ 2 * 0 * C₀ ^ 2 = 0 := by ring
+      rw [this] at hle
+      exact sq_eq_zero_iff.mp (le_antisymm hle (sq_nonneg c))
+    rw [hc0, hsp2_zero.symm]; simp only [mul_zero, zero_add, ge_iff_le]; positivity
+  · -- sp2 > 0: discriminant argument
+    suffices h : 0 ≤ (2 * s * t * c +
+        (lam / 2 * (s ^ 2 * sp2) + 2 * Lam ^ 2 * C₀ ^ 2 / lam * t ^ 2)) *
+        (2 * lam * sp2) from
+      nonneg_of_mul_nonneg_left h (by positivity)
+    have halg : (2 * s * t * c +
+        (lam / 2 * (s ^ 2 * sp2) + 2 * Lam ^ 2 * C₀ ^ 2 / lam * t ^ 2)) *
+        (2 * lam * sp2) =
+      (lam * s * sp2 + 2 * t * c) ^ 2 +
+      4 * t ^ 2 * (Lam ^ 2 * C₀ ^ 2 * sp2 - c ^ 2) := by
+      field_simp; ring
+    rw [halg]
+    have h1 := sq_nonneg (lam * s * sp2 + 2 * t * c)
+    have h2 : 0 ≤ 4 * t ^ 2 * (Lam ^ 2 * C₀ ^ 2 * sp2 - c ^ 2) :=
+      mul_nonneg (by positivity) (by nlinarith)
+    linarith
+
 /-- **Caccioppoli inequality, abstract form.** On an arbitrary measure space, for measurable
 `S ⊆ T`: if the coefficient field `a` is symmetric and uniformly elliptic on `T`, the cutoff `η`
 satisfies `η ≡ 1` on `S` and `|Dη| ≤ C₀`, and the weak formulation tested against `η² v`
@@ -199,65 +266,9 @@ theorem setIntegral_sum_sq_le_of_tested_identity {α : Type*} [MeasurableSpace �
     have hpw_nn : ∀ x ∈ T,
         0 ≤ (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) +
           (lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2) +
-           2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2)) := by
-      intro x hx
-      -- PSD from ellipticity lower bound
-      have hpsd : ∀ ξ : Fin d → ℝ, 0 ≤ ∑ i, ∑ j, a x i j * ξ i * ξ j := by
-        intro ξ
-        have h1 := hell_lower x hx ξ
-        have h2 : 0 ≤ ∑ i : Fin d, ξ i ^ 2 :=
-          Finset.sum_nonneg fun i _ ↦ sq_nonneg _
-        have h3 : 0 ≤ lam * ∑ i : Fin d, ξ i ^ 2 := mul_nonneg hlam.le h2
-        linarith
-      -- CS: c² ≤ (Σaᵢⱼpᵢpⱼ)(Σaᵢⱼ(Dη)ᵢ(Dη)ⱼ) ≤ Λ²|p|²|Dη|² ≤ Λ²|p|²C₀²
-      set sp2 := ∑ i, (p x i) ^ 2
-      have hsp2_nn : 0 ≤ sp2 := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
-      have hcross_sq : (∑ i, ∑ j, a x i j * p x i * Dη x j) ^ 2 ≤
-          Lam ^ 2 * sp2 * C₀ ^ 2 := by
-        calc (∑ i, ∑ j, a x i j * p x i * Dη x j) ^ 2
-            ≤ (∑ i, ∑ j, a x i j * p x i * p x j) *
-              (∑ i, ∑ j, a x i j * Dη x i * Dη x j) :=
-              sq_sum_bilin_le (hsymm x hx) hpsd (p x) (Dη x)
-          _ ≤ (Lam * sp2) * (Lam * ∑ i, (Dη x i) ^ 2) :=
-              mul_le_mul (hell_upper x hx _) (hell_upper x hx _) (hpsd _) (by positivity)
-          _ ≤ (Lam * sp2) * (Lam * C₀ ^ 2) :=
-              mul_le_mul_of_nonneg_left
-                (mul_le_mul_of_nonneg_left (hDη_bd x) hLam.le) (by positivity)
-          _ = Lam ^ 2 * sp2 * C₀ ^ 2 := by ring
-      -- Factor out the cross term: Σᵢⱼ aᵢⱼ pᵢ(2η(Dη)ⱼv) = 2ηv · c
-      have hcross_rw : ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x) =
-          2 * η x * v x * ∑ i, ∑ j, a x i j * p x i * Dη x j := by
-        trans ∑ i, ∑ j, (2 * η x * v x * (a x i j * p x i * Dη x j))
-        · congr 1; ext i; congr 1; ext j; ring
-        · simp only [← Finset.mul_sum]
-      rw [hcross_rw]
-      set c := ∑ i, ∑ j, a x i j * p x i * Dη x j
-      -- Now reduce to a pure algebra fact
-      -- Multiply through by 2λsp2 (if sp2 = 0, cross = 0 and result is clear)
-      rcases eq_or_lt_of_le hsp2_nn with hsp2_zero | hsp2_pos
-      · -- sp2 = 0 => c = 0
-        have hc0 : c = 0 := by
-          have hle : c ^ 2 ≤ Lam ^ 2 * 0 * C₀ ^ 2 := hsp2_zero ▸ hcross_sq
-          have : Lam ^ 2 * 0 * C₀ ^ 2 = 0 := by ring
-          rw [this] at hle
-          exact sq_eq_zero_iff.mp (le_antisymm hle (sq_nonneg c))
-        rw [hc0, hsp2_zero.symm]; simp only [mul_zero, zero_add, ge_iff_le]; positivity
-      · -- sp2 > 0: discriminant argument
-        suffices h : 0 ≤ (2 * η x * v x * c +
-            (lam / 2 * (η x ^ 2 * sp2) + 2 * Lam ^ 2 * C₀ ^ 2 / lam * v x ^ 2)) *
-            (2 * lam * sp2) from
-          nonneg_of_mul_nonneg_left h (by positivity)
-        have halg : (2 * η x * v x * c +
-            (lam / 2 * (η x ^ 2 * sp2) + 2 * Lam ^ 2 * C₀ ^ 2 / lam * v x ^ 2)) *
-            (2 * lam * sp2) =
-          (lam * η x * sp2 + 2 * v x * c) ^ 2 +
-          4 * v x ^ 2 * (Lam ^ 2 * C₀ ^ 2 * sp2 - c ^ 2) := by
-          field_simp; ring
-        rw [halg]
-        have h1 := sq_nonneg (lam * η x * sp2 + 2 * v x * c)
-        have h2 : 0 ≤ 4 * v x ^ 2 * (Lam ^ 2 * C₀ ^ 2 * sp2 - c ^ 2) :=
-          mul_nonneg (by positivity) (by nlinarith)
-        linarith
+           2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2)) := fun x hx ↦
+      cross_term_add_nonneg (hsymm x hx) hlam hLam (hell_lower x hx) (hell_upper x hx) (p x) (Dη x)
+        (hDη_bd x) (η x) (v x)
     let cross : α → ℝ := fun x ↦ ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)
     let grad : α → ℝ := fun x ↦ lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2)
     let lower : α → ℝ := fun x ↦ 2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2)

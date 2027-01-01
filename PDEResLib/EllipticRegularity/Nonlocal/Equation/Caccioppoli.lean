@@ -21,6 +21,13 @@ De Giorgi class `MemFDGPlus` of `Nonlocal/Energy/Class.lean`.
 Test with `φ = η² (u − k)₊`. The inequality `mul_sq_sub_le_cutoff` absorbs the antisymmetric part
 of the kernel, and the mixed terms, where `u(x) > k > u(y)`, are kept on the left: they give the
 good term of the class.
+
+## References
+
+* A. Di Castro, T. Kuusi, G. Palatucci, *Local behavior of fractional p-minimizers*, Ann. Inst. H.
+  Poincaré Anal. Non Linéaire 33 (2016), Theorem 1.4.
+* M. Cozzi, *Regularity results and Harnack inequalities for minimizers and solutions of nonlocal
+  problems: a unified approach via fractional De Giorgi classes*, J. Funct. Anal. 272 (2017).
 -/
 
 open MeasureTheory Metric Set PDEResLib

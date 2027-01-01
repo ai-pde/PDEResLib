@@ -22,6 +22,10 @@ Krylov–Safonov theory is stated for the classes defined by `𝓜⁻` and `𝓜
 * `pucciPlus_mono` — ellipticity (monotone in `M`);
 * `pucciMinus_le_trace_mul`, `trace_mul_le_pucciPlus` — `𝓜⁻(M) ≤ tr(A M) ≤ 𝓜⁺(M)` for `A ∈ 𝒜`;
 * `pucciPlus_le_of_posSemidef` — bounds `𝓜⁺(M) ≤ Λ tr M` for `M ≥ 0`, and `𝓜⁻(M) ≥ λ tr M`.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 2.
 -/
 
 open Matrix

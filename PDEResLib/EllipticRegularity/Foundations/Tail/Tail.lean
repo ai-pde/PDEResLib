@@ -29,6 +29,11 @@ The model is `Tail(v; z, r) = r^{2s} ∫_{ℝᵈ ∖ B_r(z)} |v(y)| |y − z|^{�
   `z ∈ Q_{1/2}`, `r ≤ 1/2`;
 * `ae_le_mul_add_of_setAverage_rpow_le_of_le_setAverage_rpow` — **nonlocal Harnack from its two
   halves**, with an additive tail term `T` in both halves.
+
+## References
+
+* A. Di Castro, T. Kuusi, G. Palatucci, *Local behavior of fractional p-minimizers*, Ann. Inst. H.
+  Poincaré Anal. Non Linéaire 33 (2016).
 -/
 
 open MeasureTheory

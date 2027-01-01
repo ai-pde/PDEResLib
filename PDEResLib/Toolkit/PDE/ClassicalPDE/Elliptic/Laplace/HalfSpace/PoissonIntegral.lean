@@ -2,6 +2,7 @@ import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.HalfSpace.PoissonKern
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.HalfSpace.Reflection
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Green.Ball
 import PDEResLib.Toolkit.MeasureTheory.Convolution.ApproximateIdentity
+import PDEResLib.Toolkit.MeasureTheory.Convolution.PointwiseApproximateIdentity
 
 /-!
 # The Poisson integral of the half-space
@@ -459,125 +460,45 @@ measurable `g`, `u(p) → g(x₀)` as `p → (x₀, 0)` inside the half-space. -
 theorem tendsto_poissonExtension_boundary {g : E → ℝ} (hg : AEStronglyMeasurable g volume)
     {C : ℝ} (hC : ∀ y, |g y| ≤ C) {x₀ : E} (hgc : ContinuousAt g x₀) :
     Tendsto (poissonExtension g) (𝓝[upperHalfSpace E] (WithLp.toLp 2 (x₀, 0))) (𝓝 (g x₀)) := by
-  set n := finrank ℝ E with hn
-  set c := halfSpacePoissonConst n with hc_def
-  have hC0 : 0 ≤ C := (abs_nonneg _).trans (hC 0)
-  have hc : 0 < c := halfSpacePoissonConst_pos n
-  rw [Metric.tendsto_nhdsWithin_nhds]
-  intro ε hε
-  set ε' := ε / 4 with hε'
-  have hε'0 : 0 < ε' := by positivity
-  obtain ⟨δ, hδ0, hδ⟩ := Metric.continuousAt_iff.mp hgc ε' hε'0
-  set J := ∫ y : E, (1 + ‖y - x₀‖) ^ (-((n : ℝ) + 1)) with hJ
-  have hJint : Integrable (fun y : E ↦ (1 + ‖y - x₀‖) ^ (-((n : ℝ) + 1))) volume :=
-    integrable_one_add_norm_rpow_neg.comp_sub_right x₀
-  have hJ0 : 0 ≤ J := integral_nonneg fun y ↦ Real.rpow_nonneg (by positivity) _
-  set q := (2 * ((1 + δ) / δ)) ^ (n + 1) with hq
-  have hq0 : 0 < q := by positivity
-  set Λ := 2 * C * c * q with hΛ
-  have hΛ0 : 0 ≤ Λ := by positivity
-  set η := min (δ / 2) (ε / (2 * (Λ * J + 1))) with hη
-  have hη0 : 0 < η := lt_min (by positivity) (by positivity)
-  refine ⟨η, hη0, fun p hp hpd ↦ ?_⟩
-  have hp' : (0 : ℝ) < p.snd := hp
-  rw [dist_eq_norm] at hpd
-  have hpf : ‖p.fst - x₀‖ < η := by
-    have h : ‖p.fst - x₀‖ ≤ ‖p - WithLp.toLp 2 (x₀, 0)‖ :=
-      WithLp.norm_fst_le (x := p - WithLp.toLp 2 (x₀, 0))
-    exact lt_of_le_of_lt h hpd
-  have hps : p.snd < η := by
-    have h : ‖p.snd - 0‖ ≤ ‖p - WithLp.toLp 2 (x₀, 0)‖ :=
-      WithLp.norm_snd_le (x := p - WithLp.toLp 2 (x₀, 0))
-    rw [sub_zero, Real.norm_eq_abs, abs_of_pos hp'] at h
-    exact lt_of_le_of_lt h hpd
-  have hηδ : η ≤ δ / 2 := min_le_left _ _
-  have hηε : η ≤ ε / (2 * (Λ * J + 1)) := min_le_right _ _
-  set K : E → ℝ := fun y ↦ halfSpacePoissonKernel E p.snd (p.fst - y) with hK_def
-  have hKint : Integrable K := (integrable_halfSpacePoissonKernel hp').comp_sub_left p.fst
-  have hKg := integrable_halfSpacePoissonKernel_sub_mul_of_abs_le hg hC hp' p.fst
-  have hmass : ∫ y, K y = 1 := by
-    rw [hK_def, integral_sub_left_eq_self (halfSpacePoissonKernel E p.snd) volume p.fst,
-      integral_halfSpacePoissonKernel hp']
-  -- the difference as an integral
-  have hdiff : poissonExtension g p - g x₀ = ∫ y, K y * (g y - g x₀) := by
-    simp_rw [mul_sub]
-    rw [integral_sub hKg (hKint.mul_const _), integral_mul_const, hmass, one_mul,
-      poissonExtension_of_mem hp]
-  -- the pointwise majorant
-  set h : E → ℝ := fun y ↦ ε' * K y + p.snd * Λ * (1 + ‖y - x₀‖) ^ (-((n : ℝ) + 1)) with hh
-  have hhint : Integrable h volume := (hKint.const_mul _).add (hJint.const_mul _)
-  have hpt : ∀ y, ‖K y * (g y - g x₀)‖ ≤ h y := by
-    intro y
-    have hK0 : 0 ≤ K y := halfSpacePoissonKernel_nonneg hp'.le _
-    have hrp : 0 ≤ (1 + ‖y - x₀‖) ^ (-((n : ℝ) + 1)) := Real.rpow_nonneg (by positivity) _
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hK0]
-    by_cases hy : dist y x₀ < δ
-    · have h1 := (hδ hy).le
-      rw [Real.dist_eq] at h1
-      have h2 : K y * |g y - g x₀| ≤ ε' * K y := by
-        rw [mul_comm ε']; exact mul_le_mul_of_nonneg_left h1 hK0
-      have h3 : 0 ≤ p.snd * Λ * (1 + ‖y - x₀‖) ^ (-((n : ℝ) + 1)) := by positivity
-      simp only [hh]; linarith
-    · push Not at hy
-      rw [dist_eq_norm] at hy
-      have hg2 : |g y - g x₀| ≤ 2 * C := by
-        calc |g y - g x₀| ≤ |g y| + |g x₀| := abs_sub _ _
-          _ ≤ C + C := add_le_add (hC _) (hC _)
-          _ = 2 * C := by ring
-      have hfar : ‖y - x₀‖ / 2 ≤ ‖p.fst - y‖ := by
-        have h1 : ‖y - x₀‖ ≤ ‖y - p.fst‖ + ‖p.fst - x₀‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
-        rw [norm_sub_rev y p.fst] at h1
-        linarith
-      have hfarpos : 0 < ‖p.fst - y‖ := by linarith
-      have hK1 := halfSpacePoissonKernel_le_div_norm_pow hp'.le (norm_pos_iff.mp hfarpos)
-      have hkey : 1 + ‖y - x₀‖ ≤ ‖p.fst - y‖ * (2 * ((1 + δ) / δ)) := by
-        have h1 : 1 + ‖y - x₀‖ ≤ ‖y - x₀‖ * ((1 + δ) / δ) := by
-          rw [← mul_div_assoc, le_div_iff₀ hδ0]; nlinarith
-        calc 1 + ‖y - x₀‖ ≤ ‖y - x₀‖ * ((1 + δ) / δ) := h1
-          _ ≤ (2 * ‖p.fst - y‖) * ((1 + δ) / δ) := by gcongr; linarith
-          _ = _ := by ring
-      have hpow : (1 + ‖y - x₀‖) ^ (n + 1) ≤ ‖p.fst - y‖ ^ (n + 1) * q := by
-        rw [hq, ← mul_pow]; exact pow_le_pow_left₀ (by positivity) hkey _
-      have hrpow : (1 + ‖y - x₀‖) ^ (-((n : ℝ) + 1)) = ((1 + ‖y - x₀‖) ^ (n + 1))⁻¹ := by
-        rw [Real.rpow_neg (by positivity)]
-        congr 1
-        have : ((n : ℝ) + 1) = ((n + 1 : ℕ) : ℝ) := by push_cast; ring
-        rw [this, Real.rpow_natCast]
-      have hT : 0 < ‖p.fst - y‖ ^ (n + 1) := by positivity
-      have hSp : 0 < (1 + ‖y - x₀‖) ^ (n + 1) := by positivity
-      have hstep : c * p.snd / ‖p.fst - y‖ ^ (n + 1)
-          ≤ p.snd * (c * q) * ((1 + ‖y - x₀‖) ^ (n + 1))⁻¹ := by
-        rw [← div_eq_mul_inv, div_le_div_iff₀ hT hSp]
-        have := mul_le_mul_of_nonneg_left hpow (by positivity : 0 ≤ c * p.snd)
-        nlinarith
-      have h2 : K y * |g y - g x₀| ≤ p.snd * Λ * (1 + ‖y - x₀‖) ^ (-((n : ℝ) + 1)) := by
-        calc K y * |g y - g x₀| ≤ K y * (2 * C) := mul_le_mul_of_nonneg_left hg2 hK0
-          _ ≤ (c * p.snd / ‖p.fst - y‖ ^ (n + 1)) * (2 * C) :=
-              mul_le_mul_of_nonneg_right hK1 (by positivity)
-          _ ≤ (p.snd * (c * q) * ((1 + ‖y - x₀‖) ^ (n + 1))⁻¹) * (2 * C) :=
-              mul_le_mul_of_nonneg_right hstep (by positivity)
-          _ = p.snd * Λ * (1 + ‖y - x₀‖) ^ (-((n : ℝ) + 1)) := by rw [hrpow, hΛ]; ring
-      have h3 : 0 ≤ ε' * K y := by positivity
-      simp only [hh]; linarith
-  -- integrate the majorant
-  have hint_h : ∫ y, h y = ε' + p.snd * Λ * J := by
-    simp only [hh]
-    rw [integral_add (hKint.const_mul _) (hJint.const_mul _), integral_const_mul,
-      integral_const_mul, hmass, mul_one]
-  have hbound : |poissonExtension g p - g x₀| ≤ ε' + p.snd * Λ * J := by
-    rw [hdiff, ← Real.norm_eq_abs, ← hint_h]
-    exact norm_integral_le_of_norm_le hhint (Eventually.of_forall hpt)
-  have hB : p.snd * Λ * J ≤ ε / 2 := by
-    have h1 : p.snd * Λ * J ≤ η * (Λ * J) := by
-      rw [mul_assoc]; exact mul_le_mul_of_nonneg_right hps.le (by positivity)
-    have h2 : η * (Λ * J) ≤ ε / (2 * (Λ * J + 1)) * (Λ * J) :=
-      mul_le_mul_of_nonneg_right hηε (by positivity)
-    have h3 : ε / (2 * (Λ * J + 1)) * (Λ * J) ≤ ε / 2 := by
-      rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
-      nlinarith [mul_nonneg hΛ0 hJ0]
-    linarith
-  rw [Real.dist_eq]
-  linarith
+  set l := 𝓝[upperHalfSpace E] (WithLp.toLp 2 (x₀, (0 : ℝ)))
+  have hl : ∀ᶠ p in l, 0 < p.snd := eventually_mem_nhdsWithin
+  have hfst : Tendsto (fun p : WithLp 2 (E × ℝ) ↦ p.fst) l (𝓝 x₀) :=
+    ((WithLp.fstL 2 ℝ E ℝ).continuous.tendsto _).mono_left nhdsWithin_le_nhds
+  have hsnd : Tendsto (fun p : WithLp 2 (E × ℝ) ↦ p.snd) l (𝓝 0) :=
+    ((WithLp.sndL 2 ℝ E ℝ).continuous.tendsto _).mono_left nhdsWithin_le_nhds
+  suffices key : Tendsto (fun p : WithLp 2 (E × ℝ) ↦
+      ∫ y, halfSpacePoissonKernel E p.snd (p.fst - y) • g y) l (𝓝 (g x₀)) from
+    key.congr' (hl.mono fun p hp ↦ (poissonExtension_of_mem hp).symm)
+  refine tendsto_integral_smul_of_tendsto_mass (F := 𝓝 x₀) (μ := volume)
+    (k := fun (p : WithLp 2 (E × ℝ)) y ↦ halfSpacePoissonKernel E p.snd (p.fst - y))
+    (hl.mono fun p hp ↦ .of_forall fun y ↦ halfSpacePoissonKernel_nonneg hp.le _)
+    (hl.mono fun p hp ↦ (integrable_halfSpacePoissonKernel hp).comp_sub_left p.fst)
+    (tendsto_const_nhds.congr' (hl.mono fun p hp ↦ ?_)) (fun U hU ↦ ?_) hg (.of_forall hC)
+    hgc
+  · beta_reduce
+    rw [integral_sub_left_eq_self (halfSpacePoissonKernel E p.snd) volume p.fst,
+      integral_halfSpacePoissonKernel hp]
+  · obtain ⟨δ, hδ, hU⟩ := Metric.mem_nhds_iff.1 hU
+    refine ⟨_, hU, measurableSet_ball, ?_⟩
+    obtain ⟨B, hB, hPB⟩ := exists_halfSpacePoissonKernel_le_mul_of_le_norm (E := E) (half_pos hδ)
+    refine squeeze_zero' (hl.mono fun p hp ↦ integral_nonneg fun y ↦
+      halfSpacePoissonKernel_nonneg hp.le _) ?_
+      (by simpa using hsnd.mul_const (∫ y, |B y|))
+    filter_upwards [hl, hfst (Metric.ball_mem_nhds x₀ (half_pos hδ))] with p hp hpx
+    calc ∫ y in (Metric.ball x₀ δ)ᶜ, halfSpacePoissonKernel E p.snd (p.fst - y)
+        ≤ ∫ y in (Metric.ball x₀ δ)ᶜ, p.snd * |B (p.fst - y)| := by
+          refine setIntegral_mono_on
+            ((integrable_halfSpacePoissonKernel hp).comp_sub_left p.fst).integrableOn
+            ((hB.abs.comp_sub_left p.fst).const_mul _).integrableOn measurableSet_ball.compl
+            fun y hy ↦ (hPB _ hp _ ?_).trans (by gcongr; exact le_abs_self _)
+          have h1 : δ ≤ dist y x₀ := by simpa using hy
+          have h2 : dist p.fst x₀ < δ / 2 := hpx
+          rw [← dist_eq_norm]
+          linarith [dist_triangle_left y x₀ p.fst]
+      _ ≤ ∫ y, p.snd * |B (p.fst - y)| := setIntegral_le_integral
+          ((hB.abs.comp_sub_left p.fst).const_mul _) (.of_forall fun y ↦ by positivity)
+      _ = p.snd * ∫ y, |B y| := by
+          rw [integral_const_mul, integral_sub_left_eq_self (fun y ↦ |B y|) volume p.fst]
 
 /-! ### The Dirichlet problem on the half-space -/
 
@@ -1050,7 +971,6 @@ theorem poissonExtension_le_of_ae_le (hθ : MemLp θ q volume) {M : ℝ} (hM : �
     _ = M := by
         rw [integral_mul_const, integral_sub_left_eq_self (halfSpacePoissonKernel E z) volume x,
           integral_halfSpacePoissonKernel hz, one_mul]
-
 
 /-! ### Elementary properties: linearity, order, symmetries, measurability -/
 

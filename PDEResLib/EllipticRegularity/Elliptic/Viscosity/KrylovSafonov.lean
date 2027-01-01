@@ -31,6 +31,10 @@ variables), `Elliptic/Viscosity/MeasureEstimate.lean` (barrier and Lemma 4.5),
 `sup u − u` and `u − inf u` on `B_r(x)` gives the oscillation decay
 `osc_{B_{r/2}} ≤ η osc_{B_r} + K r` (`η < 1`), and `exists_le_rpow_of_le_mul_add`
 (`Foundations/Mechanisms/Iteration.lean`) iterates it.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 4.
 -/
 
 open MeasureTheory Metric

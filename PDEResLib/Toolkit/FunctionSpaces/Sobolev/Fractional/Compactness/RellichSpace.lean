@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria.LowerOrder
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Compactness.Rellich
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Space
 
@@ -12,8 +13,6 @@ compact operator.
 
 ## Main results
 
-* `WkpSpace.totallyBounded_of_forall_derivLp`: a subset of `W^{k,p}(Ω; F)` is totally bounded if
-  its images under `u ↦ D^j u ∈ Lᵖ(Ω)` are, for every `j ≤ k`.
 * **Domain-independent reductions**:
   `WspSpace.totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded` (the unbundled
   higher-order Rellich theorem gives total boundedness of the images of balls), and from it
@@ -32,7 +31,8 @@ compact operator.
 ## Implementation notes
 
 * The norm of `W^{k,p}` is induced by the isometry `WkpSpace.toPiLp` into a finite product of
-  `Lᵖ` spaces, so total boundedness reduces to the components `D^j u`; these are handled by
+  `Lᵖ` spaces, so total boundedness reduces to the components `D^j u`
+  (`WkpSpace.totallyBounded_of_forall_derivLp`); these are handled by
   `PDEResLib.totallyBounded_setOf_weakIteratedFDeriv_of_convex` (operator norms) and transported
   to the Frobenius norms of `WkpSpace.derivLp` by the continuous linear equivalence
   `FrobeniusMultilinear.continuousLinearEquiv`.
@@ -46,32 +46,6 @@ open scoped ENNReal NNReal
 noncomputable section
 
 namespace PDEResLib
-
-section WkpSpace
-
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] {μ : Measure E} {Ω : Opens E} {p : ℝ≥0∞} [Fact (1 ≤ p)]
-  {k : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-
-/-- **Total boundedness in `W^{k,p}` through the differentials**: a subset `S` of
-`W^{k,p}(Ω; F)` is totally bounded if, for every `j ≤ k`, the set of the
-`D^j u ∈ Lᵖ(Ω; FrobeniusMultilinear E F j)`, `u ∈ S`, is totally bounded. -/
-theorem WkpSpace.totallyBounded_of_forall_derivLp {S : Set (WkpSpace μ Ω p k F)}
-    (h : ∀ j (hj : j ≤ k), TotallyBounded (derivLp j hj '' S)) : TotallyBounded S := by
-  have hpi : TotallyBounded
-      ((fun u (j : Fin (k + 1)) ↦ derivLp j (Nat.lt_succ_iff.1 j.isLt) u) '' S) := by
-    refine totallyBounded_pi_of_forall fun j ↦ ?_
-    rw [image_image]
-    exact h j (Nat.lt_succ_iff.1 j.isLt)
-  have hS : TotallyBounded (toPiLp μ Ω p k F '' S) := by
-    have h' := hpi.image (PiLp.uniformContinuous_toLp p
-      (fun j : Fin (k + 1) ↦ Lp (FrobeniusMultilinear E F j) p (μ.restrict Ω)))
-    rw [image_image] at h'
-    exact h'
-  exact (totallyBounded_preimage (toPiLpₗᵢ μ Ω p k F).isometry.isUniformInducing hS).subset
-    (subset_preimage_image _ _)
-
-end WkpSpace
 
 section WspSpaceGeneric
 

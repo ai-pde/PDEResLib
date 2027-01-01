@@ -187,22 +187,10 @@ theorem MemBV.exists_subseq_tendsto_eLpNorm_of_hasLipschitzBoundary
   have hQi : (Q : ℝ)⁻¹ < 1 := inv_lt_one_of_one_lt₀ hQ1
   have hqQ : (Q : ℝ)⁻¹ < (q : ℝ)⁻¹ := (inv_lt_inv₀ hQ0 hq0).2 (by exact_mod_cast hq)
   have hqi : (q : ℝ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by exact_mod_cast hq1)
-  -- the interpolation parameter
-  set a : ℝ := ((q : ℝ)⁻¹ - (Q : ℝ)⁻¹) / (1 - (Q : ℝ)⁻¹)
-  have ha0 : 0 < a := div_pos (sub_pos.2 hqQ) (sub_pos.2 hQi)
-  have ha1 : a ≤ 1 := (div_le_one (sub_pos.2 hQi)).2 (by linarith)
   have hQne : Q ≠ 0 := by exact_mod_cast hQ0.ne'
-  have hqne : q ≠ 0 := by exact_mod_cast hq0.ne'
-  have hr : ((q : ℝ≥0∞))⁻¹ =
-      ENNReal.ofReal a * (1 : ℝ≥0∞)⁻¹ + ENNReal.ofReal (1 - a) * (Q : ℝ≥0∞)⁻¹ := by
-    have e : ∀ r : ℝ≥0, r ≠ 0 → (r : ℝ≥0∞)⁻¹ = ENNReal.ofReal (r : ℝ)⁻¹ := fun r hr ↦ by
-      rw [← ENNReal.coe_inv hr, ← NNReal.coe_inv, ENNReal.ofReal_coe_nnreal]
-    rw [e q hqne, e Q hQne, inv_one, mul_one, ← ENNReal.ofReal_mul (sub_nonneg.2 ha1),
-      ← ENNReal.ofReal_add ha0.le (mul_nonneg (sub_nonneg.2 ha1) (inv_pos.2 hQ0).le)]
-    congr 1
-    have : a * (1 - (Q : ℝ)⁻¹) = (q : ℝ)⁻¹ - (Q : ℝ)⁻¹ :=
-      div_mul_cancel₀ _ (sub_pos.2 hQi).ne'
-    linarith
+  obtain ⟨a, -, ha1, ha0', hr⟩ := Inequalities.exists_inv_eq_ofReal_mul_inv_add one_ne_zero
+    (by exact_mod_cast hq1 : (1 : ℝ≥0∞) ≤ q) (by exact_mod_cast hq.le : (q : ℝ≥0∞) ≤ Q)
+  have ha0 := ha0' (by exact_mod_cast hq)
   -- a bound in the critical norm
   set B : ℝ≥0∞ :=
     C * ((ENNReal.ofReal M + ENNReal.ofReal M) + (ENNReal.ofReal M + ENNReal.ofReal M))

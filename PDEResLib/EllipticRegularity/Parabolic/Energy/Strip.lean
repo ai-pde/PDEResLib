@@ -15,6 +15,12 @@ The isoperimetric inequality at the levels `kⱼ < kⱼ₊₁`, integrated in ti
 Cauchy–Schwarz. Summing the squares over the disjoint strips `{kⱼ < u < kⱼ₊₁}` gives
 `N (β^{1−1/ν} |W ∩ {u > k_N}|)² ≤ 4 c² K |W|`
 (`measure_inter_lt_strip_le`).
+
+## References
+
+* E. DiBenedetto, *Degenerate Parabolic Equations*, Springer, 1993, Chapter II.
+* O. A. Ladyzhenskaya, V. A. Solonnikov, N. N. Ural'tseva, *Linear and Quasilinear Equations of
+  Parabolic Type*, American Mathematical Society, 1968, Section II.7.
 -/
 
 open MeasureTheory Set

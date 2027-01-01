@@ -94,13 +94,11 @@ theorem shearAlong_symm_apply (x : E) :
 variable {g c}
 
 /-- The shear moves points along `v`, so it does not change `π`. -/
-@[simp]
 theorem kerProjAlong_shearAlong (x : E) :
     kerProjAlong ℓ hv (shearAlong ℓ hv g c x) = kerProjAlong ℓ hv x := by
   simp
 
 /-- The inverse shear does not change `π`. -/
-@[simp]
 theorem kerProjAlong_shearAlong_symm (x : E) :
     kerProjAlong ℓ hv ((shearAlong ℓ hv g c).symm x) = kerProjAlong ℓ hv x := by
   simp

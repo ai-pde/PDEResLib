@@ -20,6 +20,11 @@ regularity of `K` in the jump `y`, and no assumption of differentiability.
 which comes from the oscillation of `K` in `x`. By interpolation `S` is bounded by a small multiple
 of the bound for the third differences. The argument is run on balls `B(x, g/2)`, `g` the distance
 to the boundary, and `S` is absorbed with the weight `g^σ`.
+
+## References
+
+* H. Dong, D. Kim, *Schauder estimates for a class of non-local elliptic equations*, Discrete
+  Contin. Dyn. Syst. 33 (2013).
 -/
 
 open MeasureTheory Metric Set PDEResLib

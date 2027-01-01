@@ -26,6 +26,11 @@ The abstract theorems (`Elliptic/Energy/Boundedness.lean`,
 * `ae_abs_le_of_memDeGiorgi` — `|u| ≤ C (⨍_{B_R} |u|ᵖ)^{1/p}` in `B_{R/2}` for
   `u ∈ W^{1,p}(B_R) ∩ DG_p(B_R)`;
 * `exists_holder_deGiorgi` — Hölder continuity for `u` in `DG_p` on `B_2`.
+
+## References
+
+* E. De Giorgi, *Sulla differenziabilità e l'analiticità delle estremali degli integrali multipli
+  regolari*, Mem. Accad. Sci. Torino, 1957.
 -/
 
 open MeasureTheory Metric TopologicalSpace PDEResLib

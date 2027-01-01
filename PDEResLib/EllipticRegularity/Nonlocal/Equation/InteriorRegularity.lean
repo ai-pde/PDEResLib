@@ -15,6 +15,13 @@ symmetric.
 * `IsNonlocalWeakSol.exists_ae_eq_mem_fdgClass`: weak solutions are in the De Giorgi class.
 * `exists_ae_abs_le_of_isNonlocalWeakSol`: local boundedness.
 * `exists_holder_representative_of_isNonlocalWeakSol`: Hölder continuity.
+
+## References
+
+* A. Di Castro, T. Kuusi, G. Palatucci, *Local behavior of fractional p-minimizers*, Ann. Inst. H.
+  Poincaré Anal. Non Linéaire 33 (2016).
+* M. Kassmann, M. Weidner, *Nonlocal operators related to nonsymmetric forms I: Hölder estimates*,
+  Math. Ann. 393 (2025).
 -/
 
 open MeasureTheory Metric

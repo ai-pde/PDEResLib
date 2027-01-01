@@ -218,9 +218,7 @@ private theorem ae_sub_eq_of_stronglyMeasurable {f g : E → F} {h : E}
     ∀ᵐ x ∂μ, f (x + h) - f x = ∫ t in (0 : ℝ)..1, g (x + t • h) := by
   set ρ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
   have hρ : Tendsto (fun n ↦ (ρ n).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   set Fn : ℕ → E → F := fun n ↦ (ρ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
   set Gn : ℕ → E → F := fun n ↦ (ρ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g
   have hloc : LocallyIntegrableOn f (⊤ : Opens E) μ := hfg.1

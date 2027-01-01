@@ -23,6 +23,11 @@ parabolic degree two. The space part of the polynomial is the Taylor polynomial 
 * `abs_frozen_sub_le_of_gradient_variation`, `abs_frozen_sub_le`: the error made by freezing the
   coefficients.
 * `exists_local_hessian_estimate`: the estimate at one point, by the bounds of the derivatives.
+
+## References
+
+* G. M. Lieberman, *Second Order Parabolic Differential Equations*, World Scientific, 1996, Chapter
+  IV.
 -/
 
 open MeasureTheory TopologicalSpace Set Metric Module Filter

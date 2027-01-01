@@ -20,6 +20,10 @@ average.
 * `mem_quadraticSpace`: the elements of the space are the polynomials `quadPoly z c l B`.
 * `exists_quadratic_coeff_le`: on a ball `B_r(z)`, the numbers `|c|`, `r ‖ℓ‖` and `r² ‖B‖` are
   bounded by the average.
+
+## References
+
+* S. Campanato, *Proprietà di una famiglia di spazi funzionali*, Ann. Scuola Norm. Sup. Pisa, 1964.
 -/
 
 open MeasureTheory Metric Set

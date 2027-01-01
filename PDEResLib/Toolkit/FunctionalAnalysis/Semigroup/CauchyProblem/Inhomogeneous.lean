@@ -1,3 +1,5 @@
+import Mathlib.Analysis.Calculus.FDeriv.Partial
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generator
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.DuhamelMildSolutionTimeDependent
 
@@ -219,129 +221,58 @@ theorem mild_classical (x : T.generator.domain) {f : ℝ → X} (hf : ContDiff �
     (hf.differentiable one_ne_zero y).hasDerivAt
   set v : ℝ → X := fun t ↦ ∫ s in (0 : ℝ)..t, T (t - s) (f s) with hv
   set g : ℝ → X := fun t ↦ T t (f 0) + ∫ s in (0 : ℝ)..t, T (t - s) (deriv f s) with hg
-  have hvc : ∀ τ, ContinuousOn v (Icc 0 τ) := fun τ ↦
-    T.inh_continuousOn_forcing hfc.continuousOn
-  have hgc : ∀ τ, ContinuousOn g (Icc 0 τ) := fun τ ↦
-    ((T.continuousOn_apply (f 0)).mono (Icc_subset_Ici_self : Icc 0 τ ⊆ Ici (0 : ℝ))).add
-      (T.inh_continuousOn_forcing hf'c.continuousOn)
-  have hgIci : ContinuousOn g (Ici 0) := fun s hs ↦ by
-    refine ((hgc (s + 1)) s ⟨hs, by linarith⟩).mono_of_mem_nhdsWithin ?_
-    exact mem_nhdsWithin.2 ⟨Iio (s + 1), isOpen_Iio, by simp, fun y hy ↦ ⟨hy.2, hy.1.le⟩⟩
-  -- the right derivative of `v`
-  have hR : ∀ t₀, 0 ≤ t₀ →
-      Tendsto (fun h ↦ h⁻¹ • (v (t₀ + h) - v t₀)) (𝓝[>] 0) (𝓝 (g t₀)) := by
-    intro t₀ ht₀
-    obtain ⟨K, hK, hTK⟩ := T.inh_exists_bound t₀
-    obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
-      (hf'c.continuousOn (s := Icc (0 : ℝ) (t₀ + 1)))
-    have hA : Tendsto (fun h ↦ h⁻¹ • ∫ σ in t₀..t₀ + h, T σ (f (t₀ + h - σ))) (𝓝[>] 0)
-        (𝓝 (T t₀ (f 0))) := by
-      refine inh_tendsto_avg (fun ε hε ↦ ?_) (fun h hh ↦ ?_)
-      · obtain ⟨δ, hδ, H⟩ := T.inh_close hfc (a₀ := t₀) (r₀ := 0) ht₀ hε
-        refine ⟨δ, hδ, fun h _ hhδ σ hσ ↦ H σ (t₀ + h - σ) (ht₀.trans hσ.1) ?_ ?_⟩
-        · rw [abs_lt]; constructor <;> linarith [hσ.1, hσ.2]
-        · rw [sub_zero, abs_lt]; constructor <;> linarith [hσ.1, hσ.2]
-      · exact (T.inh_continuousOn_apply continuousOn_id
-          (hfc.comp (continuous_const.sub continuous_id)).continuousOn
-          fun r (hr : r ∈ Icc t₀ (t₀ + h)) ↦ show (0 : ℝ) ≤
-            r from ht₀.trans hr.1).intervalIntegrable_of_Icc
-          (by linarith)
-    have hB : Tendsto (fun h ↦ ∫ σ in (0 : ℝ)..t₀, T σ (h⁻¹ • (f (t₀ + h - σ) - f (t₀ - σ))))
-        (𝓝[>] 0) (𝓝 (∫ σ in (0 : ℝ)..t₀, T σ (deriv f (t₀ - σ)))) := by
-      refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ ↦ K * C)
-        ?_ ?_ intervalIntegrable_const ?_
-      · refine Eventually.of_forall fun h ↦ ?_
-        have hc : ContinuousOn (fun σ ↦ T σ (h⁻¹ • (f (t₀ + h - σ) - f (t₀ - σ)))) (Icc 0 t₀) :=
-          T.inh_continuousOn_apply continuousOn_id (Continuous.continuousOn (by fun_prop))
-            fun r hr ↦ hr.1
-        rw [uIoc_of_le ht₀]
-        exact (hc.mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
-      · filter_upwards [Ioo_mem_nhdsGT (zero_lt_one' ℝ)] with h hh
-        refine Eventually.of_forall fun σ hσ ↦ ?_
-        rw [uIoc_of_le ht₀] at hσ
-        have hσ' : σ ∈ Icc 0 t₀ := ⟨hσ.1.le, hσ.2⟩
-        have hmv : ‖f (t₀ + h - σ) - f (t₀ - σ)‖ ≤ C * ‖(t₀ + h - σ) - (t₀ - σ)‖ :=
-          Convex.norm_image_sub_le_of_norm_deriv_le
-            (fun y _ ↦ hf.differentiable one_ne_zero y) (fun y hy ↦ hC y hy)
-            (convex_Icc 0 (t₀ + 1)) ⟨by linarith [hσ'.2], by linarith [hσ'.1]⟩
-            ⟨by linarith [hσ'.2, hh.1], by linarith [hσ'.1, hh.2]⟩
-        rw [show t₀ + h - σ - (t₀ - σ) = h by ring, Real.norm_eq_abs, abs_of_pos hh.1] at hmv
-        have hq : ‖h⁻¹ • (f (t₀ + h - σ) - f (t₀ - σ))‖ ≤ C := by
-          rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hh.1]
-          calc h⁻¹ * ‖f (t₀ + h - σ) - f (t₀ - σ)‖ ≤ h⁻¹ * (C * h) :=
-                mul_le_mul_of_nonneg_left hmv (inv_nonneg.2 hh.1.le)
-            _ = C := by rw [mul_comm C h, ← mul_assoc, inv_mul_cancel₀ hh.1.ne', one_mul]
-        calc ‖T σ (h⁻¹ • (f (t₀ + h - σ) - f (t₀ - σ)))‖
-            ≤ ‖T σ‖ * ‖h⁻¹ • (f (t₀ + h - σ) - f (t₀ - σ))‖ := (T σ).le_opNorm _
-          _ ≤ K * C := mul_le_mul (hTK σ hσ') hq (norm_nonneg _) hK.le
-      · refine Eventually.of_forall fun σ _ ↦ ?_
-        have hd := (hasDerivAt_iff_tendsto_slope_zero.1 (hfd (t₀ - σ))).mono_left
-          (nhdsWithin_mono _ (show Ioi (0 : ℝ) ⊆ {0}ᶜ from by
-            intro h hh
-            exact mem_compl_singleton_iff.2 (ne_of_gt hh)))
-        refine (((T σ).continuous.tendsto _).comp hd).congr fun h ↦ ?_
-        simp only [Function.comp_apply]
-        rw [show t₀ - σ + h = t₀ + h - σ by ring]
-    have hdec : ∀ h, 0 < h → h⁻¹ • (v (t₀ + h) - v t₀) =
-        h⁻¹ • (∫ σ in t₀..t₀ + h, T σ (f (t₀ + h - σ))) +
-          ∫ σ in (0 : ℝ)..t₀, T σ (h⁻¹ • (f (t₀ + h - σ) - f (t₀ - σ))) := by
-      intro h hh
-      have hcont : ∀ c : ℝ, ContinuousOn (fun σ ↦ T σ (f (c - σ))) (Icc 0 (t₀ + h)) := fun c ↦
-        T.inh_continuousOn_apply continuousOn_id
-          (hfc.comp (continuous_const.sub continuous_id)).continuousOn fun r hr ↦ hr.1
-      have i1 : IntervalIntegrable (fun σ ↦ T σ (f (t₀ + h - σ))) volume 0 t₀ :=
-        ((hcont (t₀ + h)).mono (Icc_subset_Icc le_rfl (by linarith))).intervalIntegrable_of_Icc
-          ht₀
-      have i2 : IntervalIntegrable (fun σ ↦ T σ (f (t₀ + h - σ))) volume t₀ (t₀ + h) :=
-        ((hcont (t₀ + h)).mono (Icc_subset_Icc ht₀ le_rfl)).intervalIntegrable_of_Icc
-          (by linarith)
-      have i3 : IntervalIntegrable (fun σ ↦ T σ (f (t₀ - σ))) volume 0 t₀ :=
-        ((hcont t₀).mono (Icc_subset_Icc le_rfl (by linarith))).intervalIntegrable_of_Icc ht₀
-      have e1 : v (t₀ + h) = ∫ σ in (0 : ℝ)..t₀ + h, T σ (f (t₀ + h - σ)) :=
-        T.inh_forcing_flip (t₀ + h) f
-      have e2 : v t₀ = ∫ σ in (0 : ℝ)..t₀, T σ (f (t₀ - σ)) := T.inh_forcing_flip t₀ f
-      have e3 : ∫ σ in (0 : ℝ)..t₀, T σ (h⁻¹ • (f (t₀ + h - σ) - f (t₀ - σ))) =
-          h⁻¹ • ((∫ σ in (0 : ℝ)..t₀, T σ (f (t₀ + h - σ))) -
-            ∫ σ in (0 : ℝ)..t₀, T σ (f (t₀ - σ))) := by
-        rw [← intervalIntegral.integral_sub i1 i3, ← intervalIntegral.integral_smul]
-        refine intervalIntegral.integral_congr fun σ _ ↦ ?_
-        rw [ContinuousLinearMap.map_smul_of_tower, _root_.map_sub]
-      rw [e1, e2, e3, ← intervalIntegral.integral_add_adjacent_intervals i1 i2, ← smul_add]
-      congr 1
-      abel
-    have hlim : g t₀ = T t₀ (f 0) + ∫ σ in (0 : ℝ)..t₀, T σ (deriv f (t₀ - σ)) := by
-      simp only [hg]; rw [T.inh_forcing_flip t₀ (deriv f)]
-    rw [hlim]
-    refine (hA.add hB).congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with h hh
-    exact (hdec h hh).symm
-  have hRD : ∀ t₀, 0 ≤ t₀ → HasDerivWithinAt v (g t₀) (Ioi t₀) t₀ := by
-    intro t₀ ht₀
-    rw [hasDerivWithinAt_iff_tendsto_slope,
-      sdiff_singleton_eq_self (show t₀ ∉ Ioi t₀ from lt_irrefl t₀)]
-    have hmap : Tendsto (fun x ↦ x - t₀) (𝓝[>] t₀) (𝓝[>] 0) :=
-      tendsto_nhdsWithin_iff.2 ⟨((continuous_sub_right t₀).tendsto' t₀ 0 (sub_self _)).mono_left
-        nhdsWithin_le_nhds, eventually_nhdsWithin_of_forall fun x (hx : t₀ < x) ↦
-          show (0 : ℝ) < x - t₀ from sub_pos.2 hx⟩
-    refine ((hR t₀ ht₀).comp hmap).congr fun x ↦ ?_
-    simp only [Function.comp_apply, slope_def_module, add_sub_cancel]
-  have hFTC : ∀ τ, 0 ≤ τ → v τ = ∫ s in (0 : ℝ)..τ, g s := by
-    intro τ hτ
-    rw [intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le hτ (hvc τ)
-      (fun s hs ↦ hRD s hs.1.le) ((hgc τ).intervalIntegrable_of_Icc hτ)]
-    simp [hv]
-  have hW : HasDerivWithinAt (fun τ ↦ ∫ s in (0 : ℝ)..τ, g s) (g t) (Ici 0) t := by
-    rcases ht.eq_or_lt with h0 | hpos
-    · rw [← h0]
-      exact intervalIntegral.integral_hasDerivWithinAt_right (s := Ici 0) (t := Ioi 0)
-        IntervalIntegrable.refl
-        ((hgIci.mono Ioi_subset_Ici_self).stronglyMeasurableAtFilter_nhdsWithin measurableSet_Ioi 0)
-        ((hgIci 0 (mem_Ici.2 le_rfl)).mono Ioi_subset_Ici_self)
-    · exact (intervalIntegral.integral_hasDerivAt_right ((hgc t).intervalIntegrable_of_Icc ht)
-        ((hgIci.mono Ioi_subset_Ici_self).stronglyMeasurableAtFilter isOpen_Ioi t hpos)
-        (hgIci.continuousAt (Ici_mem_nhds hpos))).hasDerivWithinAt
+  -- the family `T`, extended by `T 0` to negative times
+  set S : ℝ → X →L[𝕜] X := fun σ ↦ T (max σ 0) with hS
+  have hS0 : ∀ σ, 0 ≤ σ → S σ = T σ := fun σ hσ ↦ by simp only [hS, max_eq_left hσ]
+  have hSc : ∀ k : ℝ → X, Continuous k → Continuous fun p : ℝ × ℝ ↦ S p.2 (k (p.1 - p.2)) :=
+    fun k hk ↦ T.continuousOn_uncurry.comp_continuous
+      ((continuous_snd.max continuous_const).prodMk (hk.comp (continuous_fst.sub continuous_snd)))
+      fun p ↦ ⟨mem_Ici.2 (le_max_right _ _), mem_univ _⟩
+  have hflip : ∀ (k : ℝ → X) (τ : ℝ), 0 ≤ τ →
+      ∫ s in (0 : ℝ)..τ, T (τ - s) (k s) = ∫ σ in (0 : ℝ)..τ, S σ (k (τ - σ)) := by
+    intro k τ hτ
+    rw [T.inh_forcing_flip]
+    refine intervalIntegral.integral_congr fun σ hσ ↦ ?_
+    rw [uIcc_of_le hτ] at hσ
+    simp only [hS0 σ hσ.1]
+  -- differentiation in the upper limit and in the parameter
+  have hD : HasDerivAt (fun r ↦ ∫ σ in (0 : ℝ)..r, S σ (f (r - σ))) (g t) t := by
+    have h := hasStrictFDerivAt_uncurry_coprod (𝕜 := ℝ) (u := (t, t))
+      (f := fun r a ↦ ∫ σ in (0 : ℝ)..a, S σ (f (r - σ)))
+      (f₁ := fun r a ↦ .toSpanSingleton ℝ (∫ σ in (0 : ℝ)..a, S σ (deriv f (r - σ))))
+      (f₂ := fun r a ↦ .toSpanSingleton ℝ (S a (f (r - a))))
+      (Eventually.of_forall fun p ↦ ?_) (Eventually.of_forall fun p ↦ ?_) ?_ ?_
+    · refine (h.hasFDerivAt.comp_hasDerivAt (f := fun r ↦ (r, r)) t
+        ((hasDerivAt_id t).prodMk (hasDerivAt_id t))).congr_deriv ?_
+      simp [hg, hflip _ t ht, hS0 t ht, Function.HasUncurry.uncurry, add_comm]
+    · obtain ⟨C, hC⟩ := ((isCompact_closedBall p.1 1).prod
+        (isCompact_uIcc (a := (0 : ℝ)) (b := p.2))).exists_bound_of_continuousOn
+          (hSc _ hf'c).continuousOn
+      refine (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+        (bound := fun _ ↦ C) (Metric.closedBall_mem_nhds p.1 one_pos)
+        (Eventually.of_forall fun r ↦ ((hSc _ hfc).comp (.prodMk_right r)).aestronglyMeasurable)
+        (((hSc _ hfc).comp (.prodMk_right p.1)).intervalIntegrable _ _)
+        ((hSc _ hf'c).comp (.prodMk_right p.1)).aestronglyMeasurable
+        (ae_of_all _ fun σ hσ r hr ↦ hC (r, σ) ⟨hr, uIoc_subset_uIcc hσ⟩)
+        intervalIntegrable_const (ae_of_all _ fun σ _ r _ ↦ ?_)).2.hasFDerivAt
+      exact ((S σ).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt r
+        ((hfd (r - σ)).comp_sub_const r σ)
+    · have hc := (hSc _ hfc).comp (.prodMk_right p.1)
+      exact (intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable _ _)
+        (hc.stronglyMeasurableAtFilter _ _) hc.continuousAt).hasFDerivAt
+    · exact ((ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (E := X)).continuous.comp
+        (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
+          (f := fun (q : ℝ × ℝ) σ ↦ S σ (deriv f (q.1 - σ)))
+          ((hSc _ hf'c).comp (continuous_fst.fst.prodMk continuous_snd))
+          continuous_snd)).continuousAt
+    · exact ((ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (E := X)).continuous.comp
+        (hSc _ hfc)).continuousAt
   have hvD : HasDerivWithinAt v (g t) (Ici 0) t :=
-    hW.congr (fun τ hτ ↦ hFTC τ hτ) (hFTC t ht)
+    hD.hasDerivWithinAt.congr (fun τ hτ ↦ hflip f τ hτ) (hflip f t ht)
+  have hR : Tendsto (fun h ↦ h⁻¹ • (v (t + h) - v t)) (𝓝[>] 0) (𝓝 (g t)) := by
+    refine hD.tendsto_slope_zero_right.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with h (hh : 0 < h)
+    simp only [hv, hflip f (t + h) (by linarith), hflip f t ht]
   -- `v t ∈ D(A)` with `A v t = g t − f t`
   have hG : T.HasGenAt (v t) (g t - f t) := by
     have hI : Tendsto (fun h ↦ h⁻¹ • ∫ s in t..t + h, T (t + h - s) (f s)) (𝓝[>] 0)
@@ -357,7 +288,7 @@ theorem mild_classical (x : T.generator.domain) {f : ℝ → X} (hf : ContDiff �
           hfc.continuousOn fun r hr ↦ show (0 : ℝ) ≤ t + h - r by linarith [hr.2]
           ).intervalIntegrable_of_Icc (by linarith)
     unfold HasGenAt
-    refine ((hR t ht).sub hI).congr' ?_
+    refine (hR.sub hI).congr' ?_
     filter_upwards [self_mem_nhdsWithin] with h hh
     have hadd : v (t + h) = T h (v t) + ∫ s in t..t + h, T (t + h - s) (f s) :=
       T.inh_forcing_add hfc ht (le_of_lt hh)

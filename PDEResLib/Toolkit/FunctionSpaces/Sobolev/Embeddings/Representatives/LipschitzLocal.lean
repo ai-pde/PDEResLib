@@ -95,9 +95,7 @@ theorem MemWkp.enorm_sub_le_of_segment_subset (hf : MemWkp μ Ω ⊤ 1 f) {g : E
   obtain ⟨δ, hδ, hδΩ⟩ := hcpt.exists_cthickening_subset_open Ω.isOpen hseg
   set φ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
   have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   set u : ℕ → E → F := fun n ↦ (φ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
   have hfl : LocallyIntegrableOn f Ω μ := (hDfw.2 0).1
   -- the mollifications are `L`-Lipschitz along the segment

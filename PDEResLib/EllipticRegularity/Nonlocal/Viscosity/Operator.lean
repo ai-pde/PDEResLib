@@ -20,6 +20,11 @@ Basic facts about `𝓜^±_σ` and the viscosity inequalities of `Basic.lean`:
   the kernel integrands at test functions;
 * the **truncation lemma** `IsNonlocalPucciSuper.max_zero`: `v⁺` is a supersolution where `v ≥ 0`,
   with the right-hand side increased by the nonlocal effect of `v⁻`.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *Regularity theory for fully nonlinear integro-differential
+  equations*, Comm. Pure Appl. Math. 62 (2009).
 -/
 
 open MeasureTheory Metric Set Filter

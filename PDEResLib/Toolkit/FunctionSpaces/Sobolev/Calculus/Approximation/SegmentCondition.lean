@@ -4,6 +4,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Leibniz
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.PartitionOfUnity
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Cone.Segment
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Multiplier
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Interior
 
 /-!
 # Approximation up to the boundary under the segment condition
@@ -347,9 +348,7 @@ private theorem eventually_eLpNorm_transMoll_sub_le (hp : 1 ≤ p) (hp' : p ≠ 
     ⟨subset_closure hx.1, thickening_subset_cthickening _ _ hx.2⟩
   have hΩ'Ωt : Ω' ≤ Ωt := fun x hx ↦ hKΩt (hΩ'K hx)
   have hmoll : Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   filter_upwards [(eventually_all_finset (Finset.range (k + 1))).2 fun j hj ↦
       ENNReal.tendsto_nhds_zero.1
         (hh.tendsto_eLpNorm_iteratedFDeriv_normed_convolution_sub_of_subset hp hp' hK hΩ'K hKΩt
@@ -467,9 +466,7 @@ private theorem eventually_norm_transMoll_sub_le (hg : MemWkp μ Ω p k g)
   have hh₃m : AEStronglyMeasurable h₃ μ :=
     (hgm.aestronglyMeasurable.comp_measurePreserving (measurePreserving_add_right μ a)).congr hh₃
   have hmoll : Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   filter_upwards [hmoll.eventually
     (gt_mem_nhds (lt_min (half_pos hδ) (lt_min hη' (half_pos hη))))] with n hrn
   set b := bumpOfRadius E (1 / ((n : ℝ) + 1))

@@ -18,6 +18,13 @@ whichever is less, and of class `C^{1,β}` if `σ + α > 1`.
   `τ ≤ σ + α`.
 * `exists_abs_fwdDiff_two_le_of_isNonlocalViscSol`: second differences of order `1 + β`.
 * `exists_fderiv_holder_of_isNonlocalViscSol`: `C^{1,β}` regularity.
+
+## References
+
+* D. Kriventsov, *C^{1,α} interior regularity for nonlinear nonlocal elliptic equations with rough
+  kernels*, Comm. Partial Differential Equations 38 (2013).
+* J. Serra, *Regularity for fully nonlinear nonlocal parabolic equations with rough kernels*, Calc.
+  Var. Partial Differential Equations 54 (2015).
 -/
 
 open MeasureTheory Metric Set PDEResLib

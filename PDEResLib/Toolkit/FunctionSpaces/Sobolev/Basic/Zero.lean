@@ -816,7 +816,6 @@ theorem HkZero.riesz_apply (u v : HkZero μ Ω k F) : HkZero.riesz μ Ω k F u v
   InnerProductSpace.toDual_apply_apply
 
 /-- The inverse Riesz map represents `ℓ ∈ H^{-k}`: `⟪R⁻¹ ℓ, v⟫ = ℓ v`. -/
-@[simp]
 theorem HkZero.inner_riesz_symm_apply (ℓ : HkNeg μ Ω k F) (v : HkZero μ Ω k F) :
     ⟪(HkZero.riesz μ Ω k F).symm ℓ, v⟫ = ℓ v :=
   InnerProductSpace.toDual_symm_apply

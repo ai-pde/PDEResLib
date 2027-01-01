@@ -16,6 +16,11 @@ give (`exists_lintegral_max_sub_sq_le_of_fractionalTail_le`), with `γ = 2s/d`, 
   `∫_{B_{ρ'}} w'² ≤ C ((ℓ' − ℓ)^{−2} y)^γ (H (c₁ y + c₂ (ℓ' − ℓ)^{−1} y t) + (ρ − ρ')^{−2s} y)`,
 
 `c₁ = r^{2(1−s)}/(r − ρ)²`, `c₂ = (r/(r − ρ))^{d+2s} r^{−2s}` the coefficients of the class.
+
+## References
+
+* A. Di Castro, T. Kuusi, G. Palatucci, *Local behavior of fractional p-minimizers*, Ann. Inst. H.
+  Poincaré Anal. Non Linéaire 33 (2016).
 -/
 
 open MeasureTheory Metric

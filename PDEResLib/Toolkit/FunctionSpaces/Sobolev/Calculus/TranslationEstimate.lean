@@ -214,9 +214,7 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_of_subset (hf : MemWkp μ Ω p 1 f) (hp1 
   set D := eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)
   set φ : ℕ → ContDiffBump (0 : E) := fun j ↦ bumpOfRadius E (1 / ((j : ℝ) + 1))
   have hφ : Tendsto (fun j ↦ (φ j).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   set ψ : ℕ → E → F := fun j ↦ (φ j).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
   have hloc : LocallyIntegrableOn f Ω μ := locallyIntegrableOn_of_memLp_restrict hf.memLp hp1
   -- convergence of the mollifications on `K`
@@ -413,11 +411,7 @@ theorem WkpSpace.eLpNorm_sub_comp_add_le (hp : p ≠ ∞) (hk : 1 ≤ k) (u : Wk
     eLpNorm (fun x ↦ u (x + h) - u x) p (μ.restrict A) ≤ ‖h‖ₑ * ‖u‖ₑ := by
   refine ((u.memWkp.of_le hk).eLpNorm_sub_comp_add_le Fact.out hp hA).trans ?_
   gcongr
-  refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hk)
-  rw [eLpNorm_weakFDeriv,
-    homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hk⟩]
-  exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hk).aestronglyMeasurable fun x ↦
-    FrobeniusMultilinear.norm_le_norm_toFrobenius _
+  exact u.eLpNorm_weakFDeriv_le_enorm hk
 
 end Bundled
 

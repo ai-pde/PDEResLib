@@ -489,27 +489,20 @@ private theorem lintegral_enorm_sub_rpow_le_of_shift_cover_aux {U : Set E} (hU :
         _ = V * (ENNReal.ofReal ρ ^ (α * q) * M) := by
             rw [lintegral_indicator_const measurableSet_closedBall, mul_comm]
     -- assemble the piece
-    have hmy : ∀ (f : E × E → ℝ≥0∞), Measurable f → ∀ x, Measurable fun y ↦ f (x, y) :=
-      fun f hf x ↦ hf.comp measurable_prodMk_left
-    have hmx : ∀ (f : E × E → ℝ≥0∞), Measurable f → Measurable fun x ↦ ∫⁻ y, f (x, y) ∂ν :=
-      fun f hf ↦ hf.lintegral_prod_right'
-    calc ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator F (x, y) ∂ν ∂μ
-        ≤ ∫⁻ x in U ∩ R i, ∫⁻ y, c3 * (S.indicator a (x, y) + S.indicator b (x, y) +
-            S.indicator c (x, y)) ∂ν ∂μ :=
-          lintegral_mono fun x ↦ lintegral_mono fun y ↦ hpt (x, y)
-      _ = c3 * (∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator a (x, y) ∂ν ∂μ +
-            ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator b (x, y) ∂ν ∂μ +
-            ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator c (x, y) ∂ν ∂μ) := by
-          have hin : ∀ x, ∫⁻ y, c3 * (S.indicator a (x, y) + S.indicator b (x, y) +
-              S.indicator c (x, y)) ∂ν = c3 * (∫⁻ y, S.indicator a (x, y) ∂ν +
-              ∫⁻ y, S.indicator b (x, y) ∂ν + ∫⁻ y, S.indicator c (x, y) ∂ν) := fun x ↦ by
-            rw [lintegral_const_mul' _ _ hc3, lintegral_add_left
-              (show Measurable fun y ↦ S.indicator a (x, y) + S.indicator b (x, y) from
-                (hmy _ hSa x).add (hmy _ hSb x)), lintegral_add_left (hmy _ hSa x)]
-          rw [lintegral_congr hin, lintegral_const_mul' _ _ hc3, lintegral_add_left
-            (show Measurable fun x ↦ ∫⁻ y, S.indicator a (x, y) ∂ν +
-              ∫⁻ y, S.indicator b (x, y) ∂ν from (hmx _ hSa).add (hmx _ hSb)),
-            lintegral_add_left (hmx _ hSa)]
+    have hprod : ∀ φ : E × E → ℝ≥0∞, Measurable φ → ∫⁻ x in U ∩ R i, ∫⁻ y, φ (x, y) ∂ν ∂μ =
+        ∫⁻ z, φ z ∂((μ.restrict (U ∩ R i)).prod ν) := fun φ hφ ↦
+      (lintegral_prod _ hφ.aemeasurable).symm
+    rw [hprod _ hSa] at hT₁
+    rw [hprod _ hSb] at hT₂
+    rw [hprod _ hSc] at hT₃
+    rw [hprod _ (hFm.indicator hSm)]
+    calc ∫⁻ z, S.indicator F z ∂((μ.restrict (U ∩ R i)).prod ν)
+        ≤ ∫⁻ z, c3 * (S.indicator a z + S.indicator b z + S.indicator c z)
+            ∂((μ.restrict (U ∩ R i)).prod ν) := lintegral_mono hpt
+      _ = c3 * (∫⁻ z, S.indicator a z ∂((μ.restrict (U ∩ R i)).prod ν) +
+            ∫⁻ z, S.indicator b z ∂((μ.restrict (U ∩ R i)).prod ν) +
+            ∫⁻ z, S.indicator c z ∂((μ.restrict (U ∩ R i)).prod ν)) := by
+          rw [lintegral_const_mul' _ _ hc3, lintegral_add_right _ hSc, lintegral_add_right _ hSb]
       _ ≤ c3 * (V * (ENNReal.ofReal (Λ i) ^ (α * q) * ENNReal.ofReal ρ ^ (α * q) * M) +
             V * (ENNReal.ofReal ρ ^ (α * q) * M) +
             V * (ENNReal.ofReal (Λ i) ^ (α * q) * ENNReal.ofReal ρ ^ (α * q) * M)) := by

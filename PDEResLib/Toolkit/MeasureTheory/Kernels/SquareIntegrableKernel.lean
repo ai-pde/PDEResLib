@@ -3,6 +3,7 @@ import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.SequentialCompactOperato
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.HilbertBoundedSeqWeakSubseq
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.JointLp
 import PDEResLib.Toolkit.MeasureTheory.Lp.L2NormSqIntegral
+import PDEResLib.Toolkit.MeasureTheory.Lp.LpTensorProduct
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 
@@ -188,24 +189,7 @@ theorem inner_squareIntegrableKernelOperator {k : X × Y → ℝ} (hk : MemLp k 
     ⟪v, squareIntegrableKernelOperator hk u⟫_ℝ =
       ∫ xy, k xy * (v xy.1 * u xy.2) ∂μ.prod ν := by
   let F (xy : X × Y) := v xy.1 * u xy.2
-  have hF : MemLp F 2 (μ.prod ν) := by
-    have hm : AEStronglyMeasurable F (μ.prod ν) :=
-      ((Lp.aestronglyMeasurable v).comp_quasiMeasurePreserving
-        Measure.quasiMeasurePreserving_fst).mul
-        ((Lp.aestronglyMeasurable u).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd)
-    have hpow : eLpNorm F 2 (μ.prod ν) ^ 2 < ⊤ := by
-      rw [eLpNorm_two_sq hm]
-      have he (xy : X × Y) : ‖F xy‖ₑ ^ 2 = ‖v xy.1‖ₑ ^ 2 * ‖u xy.2‖ₑ ^ 2 := by
-        simp only [F, eNorm_mul, mul_pow]
-      simp_rw [he]
-      rw [lintegral_prod_mul ((Lp.stronglyMeasurable v).aemeasurable.eNorm.pow_const (2 : ℕ))
-        ((Lp.stronglyMeasurable u).aemeasurable.eNorm.pow_const (2 : ℕ))]
-      rw [← eLpNorm_two_sq (Lp.aestronglyMeasurable v),
-        ← eLpNorm_two_sq (Lp.aestronglyMeasurable u)]
-      exact ENNReal.mul_lt_top (ENNReal.pow_lt_top (Lp.eLpNorm_ne_top v).lt_top)
-        (ENNReal.pow_lt_top (Lp.eLpNorm_ne_top u).lt_top)
-    exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
-      (lt_top_iff_ne_top.mpr fun he ↦ by simp [he] at hpow)
+  have hF : MemLp F 2 (μ.prod ν) := (Lp.memLp v).mul_prod ENNReal.ofNat_ne_top (Lp.memLp u)
   have hi : Integrable (fun xy ↦ k xy * F xy) (μ.prod ν) := hk.integrable_mul hF
   rw [L2.inner_def, integral_prod _ hi]
   apply integral_congr_ae
@@ -225,39 +209,18 @@ theorem memLp_rnDeriv_of_le_smul_restrict [SigmaFinite μ] [SigmaFinite ν]
     {S : Set (X × Y)} (hS : MeasurableSet S) (hSt : (μ.prod ν) S ≠ ⊤)
     {C : ℝ≥0∞} (hCt : C ≠ ⊤) (hξ : ξ ≤ C • (μ.prod ν).restrict S) :
     MemLp (fun xy ↦ (ξ.rnDeriv (μ.prod ν) xy).toReal) 2 (μ.prod ν) := by
-  let ζ := μ.prod ν
-  let : SigmaFinite ζ := by dsimp [ζ]; infer_instance
-  let ρ := ξ.rnDeriv ζ
-  let B := S.indicator (fun _ : X × Y ↦ C)
-  have hρ : Measurable ρ := Measure.measurable_rnDeriv ξ ζ
-  have hbound : ρ ≤ᵐ[ζ] B := by
+  have hρ := Measure.measurable_rnDeriv ξ (μ.prod ν)
+  have hbound : ξ.rnDeriv (μ.prod ν) ≤ᵐ[μ.prod ν] S.indicator fun _ ↦ C := by
     refine ae_le_of_forall_setLIntegral_le_of_sigmaFinite hρ fun A hA _ ↦ ?_
-    have hA' : (∫⁻ z in A, B z ∂ζ) = (C • ζ.restrict S) A := by
-      have he : ζ.withDensity B = C • ζ.restrict S := by
-        unfold B
-        rw [withDensity_indicator hS, withDensity_const]
-      rw [← he, withDensity_apply _ hA]
-    exact (Measure.setLIntegral_rnDeriv_le A).trans ((hξ A).trans_eq hA'.symm)
-  have hh : AEMeasurable (fun xy ↦ (ρ xy).toReal) ζ := hρ.ennreal_toReal.aemeasurable
-  have ht : (∫⁻ xy, ‖(ρ xy).toReal‖ₑ ^ (2 : ℕ) ∂ζ) < ⊤ := by
-    refine lt_of_le_of_lt (b := ∫⁻ xy, S.indicator (fun _ ↦ C ^ (2 : ℕ)) xy ∂ζ)
-      (lintegral_mono_ae ?_) ?_
-    · filter_upwards [hbound] with xy hxy
-      change ρ xy ≤ S.indicator (fun _ ↦ C) xy at hxy
-      show ‖(ρ xy).toReal‖ₑ ^ (2 : ℕ) ≤ S.indicator (fun _ ↦ C ^ (2 : ℕ)) xy
-      rw [← ofReal_norm, Real.norm_of_nonneg ENNReal.toReal_nonneg]
-      by_cases hx : xy ∈ S
-      · rw [indicator_of_mem hx] at hxy ⊢
-        gcongr
-        exact ENNReal.ofReal_toReal_le.trans hxy
-      · rw [indicator_of_notMem hx] at hxy ⊢
-        rw [nonpos_iff_eq_zero.mp hxy]
-        simp
-    · rw [lintegral_indicator hS, lintegral_const, Measure.restrict_apply_univ]
-      exact ENNReal.mul_lt_top (ENNReal.pow_lt_top hCt.lt_top) hSt.lt_top
-  rw [← eLpNorm_two_sq hh.aestronglyMeasurable] at ht
-  exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
-    (lt_top_iff_ne_top.mpr fun he ↦ by simp [ρ, ζ, he] at ht)
+    refine (Measure.setLIntegral_rnDeriv_le A).trans ((hξ A).trans_eq ?_)
+    rw [← withDensity_const, ← withDensity_indicator hS, withDensity_apply _ hA]
+  refine (memLp_indicator_const 2 hS.nullMeasurableSet C.toReal (.inr hSt)).mono'
+    hρ.ennreal_toReal.aestronglyMeasurable ?_
+  filter_upwards [hbound] with x hx
+  rw [Real.norm_of_nonneg ENNReal.toReal_nonneg]
+  by_cases h : x ∈ S
+  · simpa [h] using ENNReal.toReal_mono hCt (by simpa [h] using hx)
+  · simp_all
 
 /-- A measure with bounded density supported on a set of finite product measure
 defines a compact pairing on the two L² spaces. -/

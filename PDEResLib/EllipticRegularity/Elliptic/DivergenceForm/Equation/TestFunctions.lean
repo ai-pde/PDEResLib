@@ -50,9 +50,7 @@ theorem exists_testFunction_nonneg_tendsto (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hg 
         weakFDeriv μ Ω (fun x ↦ χ x * g x) x) p (μ.restrict Ω)) atTop (𝓝 0) := by
   set ρ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
   have hρ : Tendsto (fun n ↦ (ρ n).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   set G : ℕ → E → ℝ := fun n ↦ (ρ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g
   have hGs (n : ℕ) : ContDiff ℝ ∞ (G n) := hg.contDiff_normed_convolution hp (ρ n)
   have hG0 (n : ℕ) (x : E) : 0 ≤ G n x :=

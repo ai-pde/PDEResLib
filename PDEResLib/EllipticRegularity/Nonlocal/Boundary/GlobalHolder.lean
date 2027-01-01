@@ -13,6 +13,13 @@ the fractional Laplacian in the unit ball with a constant right-hand side is a m
 
 * `exists_holder_dirichlet`: the estimates `|u(x)| ≤ C sup|f| dist(x, Ωᶜ)^s` and
   `|u(x) − u(y)| ≤ C sup|f| |x − y|^s`.
+
+## References
+
+* X. Ros-Oton, J. Serra, *The Dirichlet problem for the fractional Laplacian: regularity up to the
+  boundary*, J. Math. Pures Appl. 101 (2014).
+* X. Ros-Oton, J. Serra, *Regularity theory for general stable operators*, J. Differential Equations
+  260 (2016).
 -/
 
 open MeasureTheory Metric Set Filter Topology PDEResLib

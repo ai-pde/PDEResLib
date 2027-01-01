@@ -15,6 +15,11 @@ symmetric kernels it is coercive on the energy space of the Dirichlet problem.
 * `integrable_nonlocalIntegrand_of_hasGlobalEnergy`: absolute convergence on `H^s(ℝᵈ)`.
 * `gagliardoSq_le_nonlocalForm`: **Gårding's inequality**
   `(lam/4) [v]² ≤ E(v, v) + (A/lam) ∫ v²`.
+
+## References
+
+* M. Felsinger, M. Kassmann, P. Voigt, *The Dirichlet problem for nonlocal operators*, Math. Z. 279
+  (2015).
 -/
 
 open MeasureTheory Metric Set Filter PDEResLib TopologicalSpace

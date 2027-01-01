@@ -26,6 +26,13 @@ No regularity of `K` in `x` is assumed. The condition on the antisymmetric part 
 Felsinger–Kassmann–Voigt, *The Dirichlet problem for nonlocal operators* (Math. Z. 2015), with the
 symmetric part replaced by the comparable power `|x − y|^{−d−2s}`. It is of lower order: under
 `x ↦ r x` the constant `A` becomes `r^{2s} A`.
+
+## References
+
+* M. Felsinger, M. Kassmann, P. Voigt, *The Dirichlet problem for nonlocal operators*, Math. Z. 279
+  (2015).
+* M. Kassmann, M. Weidner, *Nonlocal operators related to nonsymmetric forms I: Hölder estimates*,
+  Math. Ann. 393 (2025).
 -/
 
 open MeasureTheory

@@ -8,6 +8,13 @@ in space and time, with the distance `|x − x'| + |t − t'|^{1/(2s)}`
 (`exists_holder_of_isParabolicNonlocalSol`). The bound is in terms of the essential supremum in time
 of `R^{2s} ∫ |u(t, y)| max(R, |y − x₀|)^{−d−2s} dy`, which contains the average over `B_R(x₀)` and
 the tail.
+
+## References
+
+* L. Caffarelli, C. H. Chan, A. Vasseur, *Regularity theory for parabolic nonlinear integral
+  operators*, J. Amer. Math. Soc. 24 (2011).
+* M. Felsinger, M. Kassmann, *Local regularity for parabolic nonlocal operators*, Comm. Partial
+  Differential Equations 38 (2013).
 -/
 
 open MeasureTheory Metric Set Filter Topology PDEResLib

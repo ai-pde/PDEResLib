@@ -11,6 +11,11 @@ Let `u` be a weak solution of `∂ₜu + L_{K(t)} u = f` with `|f| ≤ N` which 
  where `m` is the far mass. Outside the ball `u` may be negative, and only the integral in time of
 the far mass is used. The proof combines the local maximum principle and the weak Harnack
 inequality, whose common quantity is the integral in time of the total mass of `u`.
+
+## References
+
+* M. Strömqvist, *Harnack's inequality for parabolic nonlocal equations*, Ann. Inst. H. Poincaré
+  Anal. Non Linéaire 36 (2019).
 -/
 
 open MeasureTheory Metric Set Filter Topology PDEResLib

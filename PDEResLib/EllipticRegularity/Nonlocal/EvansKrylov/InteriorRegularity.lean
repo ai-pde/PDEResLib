@@ -16,6 +16,13 @@ a priori estimate applies to `u` itself, with constants which are uniform for `�
 
 * `exists_evansKrylov`: the general theorem.
 * `exists_evansKrylov_const`: the case where every `f_i` is constant.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *The Evans–Krylov theorem for nonlocal fully nonlinear equations*,
+  Ann. of Math. 174 (2011), Theorem 1.1.
+* J. Serra, *C^{σ+α} regularity for concave nonlocal fully nonlinear elliptic equations with rough
+  kernels*, Calc. Var. Partial Differential Equations 54 (2015), Theorem 1.1 (rough kernels).
 -/
 
 open MeasureTheory Metric Set Filter Topology

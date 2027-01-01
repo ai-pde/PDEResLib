@@ -210,6 +210,15 @@ theorem mem_cylinder {x : E} {ρ η : ℝ} :
 theorem isOpen_cylinder (ρ η : ℝ) : IsOpen (c.cylinder ρ η) :=
   isOpen_graphCylinder c.continuous_g _ _ _
 
+/-- The cylinder of a chart, as an open set. -/
+def openCylinder : TopologicalSpace.Opens E :=
+  ⟨c.cylinder c.r c.h, c.isOpen_cylinder _ _⟩
+
+/-- The open cylinder of a chart as a set. -/
+@[simp]
+theorem coe_openCylinder : (c.openCylinder : Set E) = c.cylinder c.r c.h :=
+  rfl
+
 /-- If `ρ ≤ ρ'` and `η ≤ η'`, then `c.cylinder ρ η` is contained in `c.cylinder ρ' η'`. -/
 theorem cylinder_mono {ρ ρ' η η' : ℝ} (hρ : ρ ≤ ρ') (hη : η ≤ η') :
     c.cylinder ρ η ⊆ c.cylinder ρ' η' :=

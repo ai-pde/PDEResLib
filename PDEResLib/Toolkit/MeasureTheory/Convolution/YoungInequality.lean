@@ -297,98 +297,38 @@ theorem inv_add_inv_eq_of_convolution_bound {p r q : ℝ≥0∞} (hp : 1 ≤ p) 
       eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) q μ ≤
         ENNReal.ofReal C * (eLpNorm k r μ * eLpNorm f p μ)) :
     p⁻¹ + r⁻¹ = 1 + q⁻¹ := by
-  have hd : 0 < Module.finrank ℝ G := Module.finrank_pos
-  set g := bump μ with hg
-  set c := g ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g with hc
-  have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp).ne'
-  have hr0 : r ≠ 0 := (lt_of_lt_of_le zero_lt_one hr).ne'
-  have hq0 : q ≠ 0 := (lt_of_lt_of_le zero_lt_one hq).ne'
-  set a := (1 / p).toReal with ha_def
-  set b := (1 / r).toReal with hb_def
-  set e := (1 / q).toReal with he_def
-  set M := (eLpNorm g p μ).toReal with hM_def
-  set M' := (eLpNorm g r μ).toReal with hM'_def
-  set N := (eLpNorm c q μ).toReal with hN_def
-  have hM : 0 < M :=
-    ENNReal.toReal_pos (eLpNorm_bump_ne_zero μ p hp0) (memLp_bump μ p).eLpNorm_ne_top
-  have hM' : 0 < M' :=
-    ENNReal.toReal_pos (eLpNorm_bump_ne_zero μ r hr0) (memLp_bump μ r).eLpNorm_ne_top
-  have hN : 0 < N :=
-    ENNReal.toReal_pos (eLpNorm_bump_convolution_ne_zero μ q hq0)
+  have hinv : ∀ {s : ℝ≥0∞}, 1 ≤ s → s⁻¹ ≠ ⊤ := fun hs ↦
+    ENNReal.inv_ne_top.2 (zero_lt_one.trans_le hs).ne'
+  have hgm := (continuous_bump μ).aestronglyMeasurable (μ := μ)
+  set c := bump μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] bump μ with hc
+  have hN : 0 < (eLpNorm c q μ).toReal :=
+    ENNReal.toReal_pos (eLpNorm_bump_convolution_ne_zero μ q (zero_lt_one.trans_le hq).ne')
       (memLp_bump_convolution μ q).eLpNorm_ne_top
-  have ha0 : 0 ≤ a := ENNReal.toReal_nonneg
-  have hb0 : 0 ≤ b := ENNReal.toReal_nonneg
-  have he0 : 0 ≤ e := ENNReal.toReal_nonneg
-  -- Step 1: the scaled inequality, in real numbers, with `s = ρ^d`
-  have key : ∀ ρ : ℝ, 0 < ρ →
-      (ρ ^ Module.finrank ℝ G)⁻¹ * (((ρ ^ Module.finrank ℝ G)⁻¹) ^ e * N) ≤
-        C * (((ρ ^ Module.finrank ℝ G)⁻¹) ^ b * M' * (((ρ ^ Module.finrank ℝ G)⁻¹) ^ a * M)) := by
-    intro ρ hρ
-    have hs : 0 < ρ ^ Module.finrank ℝ G := pow_pos hρ _
-    have hsi : 0 < (ρ ^ Module.finrank ℝ G)⁻¹ := inv_pos.mpr hs
-    have hk : MemLp (dilate ρ g) r μ :=
+  -- the bound for the dilates with `ρ^{-d} = t`
+  have key : ∀ t : ℝ, 0 < t → t ^ (1 + q⁻¹.toReal - (p⁻¹.toReal + r⁻¹.toReal)) ≤
+      C * ((eLpNorm (bump μ) r μ).toReal * (eLpNorm (bump μ) p μ).toReal) /
+        (eLpNorm c q μ).toReal := by
+    intro t ht
+    obtain ⟨ρ, hρ, hρt⟩ : ∃ ρ : ℝ, 0 < ρ ∧ (ρ ^ Module.finrank ℝ G)⁻¹ = t :=
+      ⟨t⁻¹ ^ ((Module.finrank ℝ G : ℝ)⁻¹), by positivity, by
+        rw [Real.rpow_inv_natCast_pow (by positivity) Module.finrank_pos.ne', inv_inv]⟩
+    have hd : ∀ s, MemLp (dilate ρ (bump μ)) s μ := fun s ↦
       (continuous_dilate (continuous_bump μ)).memLp_of_hasCompactSupport
         (hasCompactSupport_dilate hρ.ne' (hasCompactSupport_bump μ))
-    have hf : MemLp (dilate ρ g) p μ :=
-      (continuous_dilate (continuous_bump μ)).memLp_of_hasCompactSupport
-        (hasCompactSupport_dilate hρ.ne' (hasCompactSupport_bump μ))
-    have h1 := h _ _ hk hf
-    rw [eLpNorm_convolution_dilate μ hρ g g (continuous_bump_convolution μ).aestronglyMeasurable,
-      eLpNorm_dilate μ hρ (continuous_bump μ).aestronglyMeasurable,
-      eLpNorm_dilate μ hρ (continuous_bump μ).aestronglyMeasurable] at h1
-    have hne : ENNReal.ofReal C * (ENNReal.ofReal ((ρ ^ Module.finrank ℝ G)⁻¹) ^ b * eLpNorm g r μ *
-        (ENNReal.ofReal ((ρ ^ Module.finrank ℝ G)⁻¹) ^ a * eLpNorm g p μ)) ≠ ⊤ :=
-      ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.mul_ne_top
-        (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hb0 ENNReal.ofReal_ne_top)
-          (memLp_bump μ r).eLpNorm_ne_top)
-        (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg ha0 ENNReal.ofReal_ne_top)
-          (memLp_bump μ p).eLpNorm_ne_top))
-    have h2 := ENNReal.toReal_mono hne h1
+    have h1 := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.mul_ne_top
+      (hd r).eLpNorm_ne_top (hd p).eLpNorm_ne_top)) (h _ _ (hd r) (hd p))
+    rw [eLpNorm_convolution_dilate μ hρ _ _ (continuous_bump_convolution μ).aestronglyMeasurable,
+      eLpNorm_dilate μ hρ hgm, eLpNorm_dilate μ hρ hgm, hρt] at h1
     simp only [ENNReal.toReal_mul, ← ENNReal.toReal_rpow, ENNReal.toReal_ofReal hC,
-      ENNReal.toReal_ofReal hsi.le] at h2
-    exact h2
-  -- Step 2: `ρ^{d (a + b - 1 - e)} ≤ C M M' / N`
-  have key2 : ∀ ρ : ℝ, 0 < ρ →
-      ρ ^ ((Module.finrank ℝ G : ℝ) * (a + b - 1 - e)) ≤ C * M * M' / N := by
-    intro ρ hρ
-    set s := ρ ^ Module.finrank ℝ G with hs_def
-    have hs : 0 < s := pow_pos hρ _
-    have h1 := key ρ hρ
-    have hsa : 0 < s ^ a := Real.rpow_pos_of_pos hs a
-    have hsb : 0 < s ^ b := Real.rpow_pos_of_pos hs b
-    have hse : 0 < s ^ e := Real.rpow_pos_of_pos hs e
-    rw [Real.inv_rpow hs.le, Real.inv_rpow hs.le, Real.inv_rpow hs.le] at h1
-    -- multiply through by `s^a s^b`
-    have h2 : s ^ a * s ^ b * s⁻¹ * (s ^ e)⁻¹ * N ≤ C * M * M' := by
-      have := mul_le_mul_of_nonneg_left h1 (mul_pos hsa hsb).le
-      calc s ^ a * s ^ b * s⁻¹ * (s ^ e)⁻¹ * N
-          = s ^ a * s ^ b * (s⁻¹ * ((s ^ e)⁻¹ * N)) := by ring
-        _ ≤ s ^ a * s ^ b * (C * ((s ^ b)⁻¹ * M' * ((s ^ a)⁻¹ * M))) := this
-        _ = C * M * M' := by field_simp
-    have h3 : s ^ a * s ^ b * s⁻¹ * (s ^ e)⁻¹ =
-        ρ ^ ((Module.finrank ℝ G : ℝ) * (a + b - 1 - e)) := by
-      rw [Real.rpow_mul hρ.le, Real.rpow_natCast, ← hs_def, ← Real.rpow_neg_one s,
-        ← Real.rpow_neg hs.le, ← Real.rpow_add hs, ← Real.rpow_add hs, ← Real.rpow_add hs]
-      congr 1
-    rw [h3] at h2
-    rw [le_div_iff₀ hN]
-    exact h2
-  -- Step 3: the exponent vanishes
-  have hexp : (Module.finrank ℝ G : ℝ) * (a + b - 1 - e) = 0 :=
-    rpow_exponent_eq_zero_of_bounded_above key2
-  have hd' : (Module.finrank ℝ G : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
-  have hreal : a + b = 1 + e := by
-    have := (mul_eq_zero.mp hexp).resolve_left hd'
-    linarith
-  -- Step 4: back to `ℝ≥0∞`
-  have hpinv : p⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr hp0
-  have hrinv : r⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr hr0
-  have hqinv : q⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr hq0
-  rw [← ENNReal.toReal_eq_toReal_iff' (ENNReal.add_ne_top.mpr ⟨hpinv, hrinv⟩)
-    (ENNReal.add_ne_top.mpr ⟨one_ne_top, hqinv⟩), ENNReal.toReal_add hpinv hrinv,
-    ENNReal.toReal_add one_ne_top hqinv, ENNReal.toReal_one]
-  simp only [ha_def, hb_def, he_def, one_div] at hreal
-  exact hreal
+      ENNReal.toReal_ofReal ht.le, one_div] at h1
+    rw [le_div_iff₀ hN, Real.rpow_sub ht, Real.rpow_add ht, Real.rpow_add ht, Real.rpow_one,
+      div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+    exact (mul_assoc _ _ _).trans_le (h1.trans_eq (by ring))
+  have h0 := rpow_exponent_eq_zero_of_bounded_above key
+  rw [← ENNReal.toReal_eq_toReal_iff' (ENNReal.add_ne_top.2 ⟨hinv hp, hinv hr⟩)
+    (ENNReal.add_ne_top.2 ⟨one_ne_top, hinv hq⟩), ENNReal.toReal_add (hinv hp) (hinv hr),
+    ENNReal.toReal_add one_ne_top (hinv hq), ENNReal.toReal_one]
+  linarith
 
 end Necessity
 

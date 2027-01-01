@@ -40,7 +40,8 @@ pointwise norm as in the bundled spaces `WkpSpace`). The homogeneous Sobolev spa
   `homogeneousWkpENorm_eq_zero_of_contDiffOn` (`C^k` functions with `D^k f = 0` on `Ω`),
   `homogeneousWkpENorm_const` (constants, `k ≥ 1`) and `homogeneousWkpENorm_polynomial`
   (polynomials `Σ_{j < k} A_j (x, …, x)` of degree `< k`).
-* Comparison with the Sobolev norm: `WkpSpace.homogeneousWkpENorm_le_enorm`
+* Comparison with the Sobolev norm: `WkpSpace.eLpNorm_weakIteratedFDeriv_le_enorm`,
+  `WkpSpace.eLpNorm_add_eLpNorm_weakFDeriv_le_enorm`, `WkpSpace.homogeneousWkpENorm_le_enorm`
   (`|u|_{Ẇ^{j,p}} ≤ ‖u‖_{W^{k,p}}` for `j ≤ k`) and `WkpSpace.enorm_rpow_eq_sum` (for `p < ∞`,
   `‖u‖_{W^{k,p}}ᵖ = Σ_{j ≤ k} |u|_{Ẇ^{j,p}}ᵖ`).
 
@@ -456,6 +457,29 @@ theorem homogeneousWkpENorm_le_enorm (u : WkpSpace μ Ω p k F) (hj : j ≤ k) :
     homogeneousWkpENorm μ Ω p j u ≤ ‖u‖ₑ := by
   rw [homogeneousWkpENorm_eq_enorm_derivLp u hj, ← ofReal_norm, ← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal (norm_derivLp_le j hj u)
+
+/-- `‖D^i u‖_{Lᵖ(Ω)} ≤ ‖u‖_{W^{k,p}(Ω)}` for `i ≤ k` (operator norms pointwise). -/
+theorem eLpNorm_weakIteratedFDeriv_le_enorm (u : WkpSpace μ Ω p k F) {i : ℕ} (hi : i ≤ k) :
+    eLpNorm (weakIteratedFDeriv μ Ω i u) p (μ.restrict Ω) ≤ ‖u‖ₑ := by
+  refine le_trans ?_ (homogeneousWkpENorm_le_enorm u hi)
+  rw [homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hi⟩]
+  exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable fun x ↦
+    FrobeniusMultilinear.norm_le_norm_toFrobenius _
+
+/-- `‖Du‖_{Lᵖ(Ω)} ≤ ‖u‖_{W^{k,p}(Ω)}` for `k ≥ 1` (operator norm pointwise). -/
+theorem eLpNorm_weakFDeriv_le_enorm (u : WkpSpace μ Ω p k F) (hk : 1 ≤ k) :
+    eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) ≤ ‖u‖ₑ := by
+  rw [eLpNorm_weakFDeriv]
+  exact eLpNorm_weakIteratedFDeriv_le_enorm u hk
+
+/-- `‖u‖_{Lᵖ(Ω)} + ‖Du‖_{Lᵖ(Ω)} ≤ 2 ‖u‖_{W^{k,p}(Ω)}` for `k ≥ 1`: estimates by the left-hand side
+are estimates by the norm of the bundled space. -/
+theorem eLpNorm_add_eLpNorm_weakFDeriv_le_enorm (u : WkpSpace μ Ω p k F) (hk : 1 ≤ k) :
+    eLpNorm u p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) ≤ 2 * ‖u‖ₑ := by
+  have h := homogeneousWkpENorm_le_enorm u (Nat.zero_le k)
+  rw [homogeneousWkpENorm_zero_order] at h
+  rw [two_mul]
+  exact add_le_add h (eLpNorm_weakFDeriv_le_enorm u hk)
 
 /-- **The Sobolev norm as a sum of homogeneous seminorms**: for `p < ∞`,
 `‖u‖_{W^{k,p}(Ω)}ᵖ = Σ_{j ≤ k} |u|_{Ẇ^{j,p}(Ω)}ᵖ`. -/

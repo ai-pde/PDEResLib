@@ -1,6 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Graph.Flatten
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.PartitionOfUnity
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Lp
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Zero
 
 /-!
 # Extension by reflection across the charts of an atlas
@@ -39,7 +40,7 @@ compact set, respects equality a.e. on `Ω`, and is bounded `Lᵖ(Ω) → Lᵖ(E
 * `PDEResLib.GraphAtlas.atlasOperator A T : (E → G) →ₗ[ℝ] (E → G)`: the operator
   `f ↦ Σ_o ψ o • T o f` assembled from linear piece maps `T o`, with its general properties
   (`atlasOperator_apply_of_mem`, `support_atlasOperator_subset`,
-  `aestronglyMeasurable_atlasOperator`, `eLpNorm_atlasOperator_le`).
+  `aestronglyMeasurable_atlasOperator`, `eLpNorm_atlasOperator_le`, `memWkp_atlasOperator`).
 * `PDEResLib.GraphAtlas.extension A G : (E → G) →ₗ[ℝ] (E → G)`: the extension operator, the atlas
   operator of the piece maps `f ↦ f ∘ σ o`. The higher-order extension
   `GraphAtlas.babichExtension` (`Sobolev/Extension/CkDomain.lean`) is another atlas operator.
@@ -262,6 +263,18 @@ theorem isOpen_foldDomain (o : Option A.ι) : IsOpen (A.foldDomain o) := by
   | none => exact isOpen_interior
   | some i => exact (A.chart i).isOpen_cylinder _ _
 
+/-- The fold domain of a piece, as an open set. -/
+def foldDomainOpens (o : Option A.ι) : TopologicalSpace.Opens E :=
+  ⟨A.foldDomain o, A.isOpen_foldDomain o⟩
+
+omit [FiniteDimensional ℝ E] in
+/-- The fold domain of a boundary chart is its open cylinder. -/
+theorem foldDomainOpens_some (i : A.ι) :
+    A.foldDomainOpens (some i) = (A.chart i).openCylinder := by
+  ext x
+  change x ∈ (A.chart i).cylinder A.r A.h ↔ x ∈ (A.chart i).cylinder (A.chart i).r (A.chart i).h
+  rw [A.chart_r, A.chart_h]
+
 /-- Each function of the partition is supported in its fold domain. -/
 theorem tsupport_partition_subset_foldDomain (o : Option A.ι) :
     tsupport (A.partition o) ⊆ A.foldDomain o := by
@@ -390,6 +403,25 @@ theorem eLpNorm_atlasOperator_le {T : Option A.ι → (E → G) →ₗ[ℝ] (E �
   refine (eLpNorm_sum_le hp).trans ?_
   refine (Finset.sum_le_sum fun o _ ↦ (A.eLpNorm_partition_smul_le o _ p).trans (hB o)).trans_eq ?_
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+
+/-- **An atlas operator maps into `W^{n,p}(E)`** if each piece `T o f` is in `W^{n,p}` of its fold
+domain: the pieces are cut off by the partition of unity, extended by zero and summed. -/
+theorem memWkp_atlasOperator [μ.IsAddHaarMeasure] [CompleteSpace G]
+    {T : Option A.ι → (E → G) →ₗ[ℝ] (E → G)} {f : E → G} {p : ℝ≥0∞} {n : ℕ}
+    (hT : ∀ o, MemWkp μ (A.foldDomainOpens o) p n (T o f)) :
+    MemWkp μ ⊤ p n (A.atlasOperator T f) := by
+  have e : A.atlasOperator T f = ∑ o, (A.foldDomain o).indicator
+      fun x ↦ A.partition o x • T o f x := by
+    funext x
+    rw [atlasOperator_apply, Finset.sum_apply]
+    exact Finset.sum_congr rfl fun o _ ↦ congrFun (A.partition_smul_eq_indicator o _) x
+  rw [e]
+  refine Finset.sum_induction _ (fun g ↦ MemWkp μ ⊤ p n g) (fun _ _ ha hb ↦ ha.add hb)
+    memWkp_zero fun o _ ↦ ?_
+  have h1 : ((n : ℕ) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by
+    exact_mod_cast (_root_.le_top : ((n : ℕ) : ℕ∞) ≤ ⊤)
+  exact (hT o).memWkp_indicator_contDiffOn_smul ((A.contDiff_partition o).contDiffOn.of_le h1)
+    (A.hasCompactSupport_partition o) (A.tsupport_partition_subset_foldDomain o) ⊤
 
 end AtlasOperatorMeasure
 

@@ -108,34 +108,13 @@ variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : Meas
 theorem GraphAtlas.memWkp_extension_of_lipschitzWith (A : GraphAtlas R (Ω : Set E))
     (hA : ∀ i, ∃ L : ℝ≥0, LipschitzWith L (A.chart i).g) {p : ℝ≥0∞} (hp : 1 ≤ p) {f : E → F}
     (hf : MemWkp μ Ω p 1 f) : MemWkp μ ⊤ p 1 (A.extension F f) := by
-  have e : A.extension F f = ∑ o, (A.foldDomain o).indicator
-      (fun x ↦ A.partition o x • f (A.foldMap o x)) := by
-    funext x
-    rw [A.extension_apply, Finset.sum_apply]
-    refine Finset.sum_congr rfl fun o _ ↦ ?_
-    by_cases hx : x ∈ A.foldDomain o
-    · rw [indicator_of_mem hx]
-    · rw [indicator_of_notMem hx, A.partition_eq_zero_of_notMem o hx, zero_smul]
-  rw [e]
-  refine Finset.sum_induction _ (fun g ↦ MemWkp μ ⊤ p 1 g) (fun _ _ ha hb ↦ ha.add hb)
-    memWkp_zero fun o _ ↦ ?_
-  let D : Opens E := ⟨A.foldDomain o, A.isOpen_foldDomain o⟩
-  have hfo : MemWkp μ D p 1 (f ∘ A.foldMap o) := by
-    cases o with
-    | none => exact hf.mono_set (show D ≤ Ω from fun x hx ↦ interior_subset hx)
-    | some i =>
-      obtain ⟨L, hL⟩ := hA i
-      have hD : D = (A.chart i).openCylinder := by
-        ext x
-        change x ∈ (A.chart i).cylinder A.r A.h ↔
-          x ∈ (A.chart i).cylinder (A.chart i).r (A.chart i).h
-        rw [A.chart_r, A.chart_h]
-      rw [hD]
-      exact (A.chart i).memWkp_comp_fold_of_lipschitzWith hL hp (hf.mono_set inf_le_left)
-  have h1 : ((1 : ℕ) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by
-    exact_mod_cast (_root_.le_top : ((1 : ℕ) : ℕ∞) ≤ ⊤)
-  exact hfo.memWkp_indicator_contDiffOn_smul ((A.contDiff_partition o).contDiffOn.of_le h1)
-    (A.hasCompactSupport_partition o) (A.tsupport_partition_subset_foldDomain o) ⊤
+  refine A.memWkp_atlasOperator fun o ↦ ?_
+  cases o with
+  | none => exact hf.mono_set (show A.foldDomainOpens none ≤ Ω from fun x hx ↦ interior_subset hx)
+  | some i =>
+    obtain ⟨L, hL⟩ := hA i
+    rw [A.foldDomainOpens_some]
+    exact (A.chart i).memWkp_comp_fold_of_lipschitzWith hL hp (hf.mono_set inf_le_left)
 
 end Atlas
 

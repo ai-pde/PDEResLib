@@ -14,6 +14,13 @@ continuous right-hand side.
 
 * `truncatedKernel`: the kernels.
 * `isNonlocalViscSol_of_truncatedKernel`: the linear equation.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *The Evans–Krylov theorem for nonlocal fully nonlinear equations*,
+  Ann. of Math. 174 (2011), Lemma 2.1 (the modified kernels).
+* J. Serra, *C^{σ+α} regularity for concave nonlocal fully nonlinear elliptic equations with rough
+  kernels*, Calc. Var. Partial Differential Equations 54 (2015), §4.
 -/
 
 open MeasureTheory Metric Set

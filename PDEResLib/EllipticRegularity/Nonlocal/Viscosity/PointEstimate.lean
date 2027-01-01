@@ -14,6 +14,11 @@ Caffarelli–Silvestre (CPAM 2009), Lemma 9.1–Theorem 9.4, uniformly in `σ �
 * `measure_gt_le_unit` — the `L^ε` lemma on `Q₀` (the dyadic engine `measure_gt_le_rpow`);
 * `lEps_isNonlocalPucciSuper` — the scaled form on balls: for `u ≥ 0` with `𝓜⁻ u ≤ C₀` in
   `B_{K r}(x₀)`, `|{u > t} ∩ B_r(x₀)| ≤ C r^d ((u(x₀) + C₀ r^σ)/t)^ε`.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *Regularity theory for fully nonlinear integro-differential
+  equations*, Comm. Pure Appl. Math. 62 (2009), §9.
 -/
 
 open MeasureTheory Metric Set

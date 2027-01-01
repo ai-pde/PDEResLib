@@ -80,7 +80,7 @@ theorem holderDataNorm_nonneg {α KF : ℝ} (hKF : 0 ≤ KF) (f : (𝔼 d) → �
   positivity
 
 /-- For `α < 1` and small `θ`, the number `C θ²` is small with respect to `θ^{1+α}`. -/
-theorem exists_mul_sq_le {α C θ₁ : ℝ} (hα1 : α < 1) (_hC : 0 < C) (hθ₁ : 0 < θ₁) :
+theorem exists_mul_sq_le {α C θ₁ : ℝ} (hα1 : α < 1) (hθ₁ : 0 < θ₁) :
     ∃ θ, 0 < θ ∧ θ ≤ θ₁ ∧ C * θ ^ 2 ≤ θ ^ (1 + α) / 4 := by
   obtain ⟨θ, h1, h2, h3⟩ := exists_mul_rpow_le_mul_rpow (by linarith : 1 + α < 2) C
     (by norm_num : (0 : ℝ) < 1 / 4) hθ₁
@@ -222,7 +222,7 @@ theorem exists_improvesAffine_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 <
     linarith
   obtain ⟨C, θ₁, hC, hθ₁, hθ₁1, hdec⟩ := exists_affine_decay d hq hdq hlam Lam (2 * κ)
   -- the factor `θ`
-  obtain ⟨θ, hθ, hθθ₁, hCθ⟩ := exists_mul_sq_le hα1 hC hθ₁
+  obtain ⟨θ, hθ, hθθ₁, hCθ⟩ := exists_mul_sq_le (C := C) hα1 hθ₁
   have hθ1 : θ < 1 := hθθ₁.trans_lt hθ₁1
   set t := θ ^ (1 + α) with ht
   have ht0 : 0 < t := by positivity

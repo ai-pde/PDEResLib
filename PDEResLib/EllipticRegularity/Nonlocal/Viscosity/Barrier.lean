@@ -20,6 +20,11 @@ large and `ε` small, `𝓜⁻ f(e) ≥ 0` at unit vectors, uniformly in `σ`:
 * elsewhere `δ ≥ −2 f(e)`.
 
 Scaling (`barrierFn_smul`) extends positivity to `|x| ≥ 1`, and `Φ = c (f(x/ρ₁) − f(e/ρ₁))⁺`.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *Regularity theory for fully nonlinear integro-differential
+  equations*, Comm. Pure Appl. Math. 62 (2009), §8.
 -/
 
 open MeasureTheory Metric Set

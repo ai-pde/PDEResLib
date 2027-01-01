@@ -125,7 +125,7 @@ theorem exists_hessian_bound (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α < 1
   have hτC : 4 * C₁ * τ ≤ 1 / 4 := by
     rw [hτ, mul_one_div, div_le_iff₀ (by positivity)]
     linarith
-  obtain ⟨σ, hσ, hσ1, hσC⟩ := exists_mul_rpow_le (a := 4 * C₁) hα (by positivity)
+  obtain ⟨σ, hσ, hσ1, hσC⟩ := exists_mul_rpow_le (a := 4 * C₁) hα
   set C₂ := 2 * (C₁ * (1 / σ ^ 2 + 2 / τ)) with hC₂
   have hC₂0 : 0 < C₂ := by positivity
   refine ⟨64 * C₂, by positivity, fun U z₀ R Φ S A b c f u hU hRU hR hco hu heq hf0 hf h0 ↦ ?_⟩

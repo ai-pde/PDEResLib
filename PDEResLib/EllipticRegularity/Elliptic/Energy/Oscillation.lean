@@ -22,6 +22,13 @@ Both are special cases of theorems for the classes with a source term of size `K
 `measureToPointwise_dgClassSource`, where the source term is assumed to be small (it needs only one
 of the two inequalities, `measureToPointwise_dgPlusClassSource`), and
 `exists_holder_dgClassSource`, where `M` is replaced by `M + K R^β`.
+
+## References
+
+* E. De Giorgi, *Sulla differenziabilità e l'analiticità delle estremali degli integrali multipli
+  regolari*, Mem. Accad. Sci. Torino, 1957.
+* O. A. Ladyzhenskaya, N. N. Ural'tseva, *Linear and Quasilinear Elliptic Equations*, Academic
+  Press, 1968.
 -/
 
 open MeasureTheory

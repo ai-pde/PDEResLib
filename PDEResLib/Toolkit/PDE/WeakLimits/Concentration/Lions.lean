@@ -83,13 +83,6 @@ theorem TendstoVague.withDensity_le {g : ℕ → E → ℝ≥0∞} {m μ : Measu
 variable {μ : Measure E} [μ.IsAddHaarMeasure] {F : Type*} [NormedAddCommGroup F]
   [NormedSpace ℝ F] [FiniteDimensional ℝ F] [CompleteSpace F] {p q : ℝ≥0}
 
-/-- The `Lᵖ` norm as a power of an integral. -/
-private theorem eLpNorm_eq_rpow {X G : Type*} [MeasurableSpace X] {μ : Measure X}
-    [NormedAddCommGroup G] (hp : p ≠ 0) {f : X → G} (hf : AEStronglyMeasurable f μ) :
-    eLpNorm f p μ = (∫⁻ x, ‖f x‖ₑ ^ (p : ℝ) ∂μ) ^ (1 / (p : ℝ)) := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hp) ENNReal.coe_ne_top hf,
-    ENNReal.coe_toReal]
-
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- `(∫ (φ a)ᵖ)^{1/p}` is the `Lᵖ` norm of `φ • f`, `a = |f|`. -/
 private theorem eLpNorm_smul_eq (hp : p ≠ 0) {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
@@ -97,7 +90,7 @@ private theorem eLpNorm_smul_eq (hp : p ≠ 0) {G : Type*} [NormedAddCommGroup G
     (hf : AEStronglyMeasurable f μ) : eLpNorm (fun x ↦ φ x • f x) p μ =
       (∫⁻ x, ENNReal.ofReal (φ x ^ (p : ℝ)) * ‖f x‖ₑ ^ (p : ℝ) ∂μ) ^ (1 / (p : ℝ)) := by
   have hm : AEStronglyMeasurable (fun x ↦ φ x • f x) μ := hφ.aestronglyMeasurable.smul hf
-  rw [eLpNorm_eq_rpow hp hm]
+  rw [eLpNorm_nnreal_eq_lintegral hp hm]
   congr 1
   refine lintegral_congr fun x ↦ ?_
   rw [eNorm_smul, ENNReal.mul_rpow_of_nonneg _ _ p.coe_nonneg, Real.eNorm_eq_ofReal (h0 x),
@@ -112,23 +105,13 @@ private theorem add_sum_dirac_le {X : Type*} [MeasurableSpace X] [MeasurableSing
   have := hD.to_subtype
   set D := {x | m {x} ≠ 0}
   have hDm : MeasurableSet D := hD.measurableSet
-  refine Measure.le_iff.2 fun A hA ↦ ?_
-  have h1 : ρ A = ρ (A \ D) := (measure_sdiff_null h0).symm
-  have h2 : Measure.sum (fun x : D ↦ m {(x : X)} • Measure.dirac (x : X)) A = m (A ∩ D) := by
-    have e : A ∩ D = ⋃ x : D, A ∩ {(x : X)} := by rw [← inter_iUnion, iUnion_of_singleton_coe]
-    rw [Measure.sum_apply _ hA, e, measure_iUnion (fun x y hxy ↦ ?_)
-      fun x ↦ hA.inter (measurableSet_singleton _)]
-    · refine tsum_congr fun x ↦ ?_
-      rw [smul_apply, Measure.dirac_apply' _ hA, smul_eq_mul]
-      by_cases hx : (x : X) ∈ A
-      · rw [inter_eq_right.2 (singleton_subset_iff.2 hx)]
-        simp [hx]
-      · rw [inter_singleton_eq_empty.2 hx]
-        simp [hx]
-    · refine Disjoint.mono inter_subset_right inter_subset_right ?_
-      simpa [Subtype.ext_iff] using hxy
-  rw [add_apply, h1, h2, ← measure_sdiff_add_inter A hDm]
-  gcongr
+  have h1 : ρ.restrict Dᶜ = ρ :=
+    Measure.restrict_eq_self_of_ae_mem (measure_eq_zero_iff_ae_notMem.1 h0)
+  simp only [← Measure.restrict_singleton]
+  rw [← Measure.restrict_iUnion (fun x y h ↦ by simpa [Subtype.ext_iff] using h)
+    fun _ ↦ measurableSet_singleton _, iUnion_of_singleton_coe, ← h1]
+  exact (by gcongr : _ ≤ m.restrict Dᶜ + m.restrict D).trans_eq
+    (Measure.restrict_compl_add_restrict hDm)
 
 omit [μ.IsAddHaarMeasure] [FiniteDimensional ℝ F] [CompleteSpace F] in
 /-- If `wₙ → 0` in `Lᵖ` on the support of the test function `φ`, then `Dφ ⊗ wₙ → 0` in `Lᵖ`. -/
@@ -197,14 +180,12 @@ theorem MemD1.concentration_compactness (hp : 1 ≤ p) (hpq' : p < q)
   have hDm (n : ℕ) := (hu n).memLp_weakFDeriv.aestronglyMeasurable
   have hD₀m := hu₀.memLp_weakFDeriv.aestronglyMeasurable
   -- the limits of the integrals over compact sets
-  have hfinD : ∫⁻ x, ‖weakFDeriv μ ⊤ u₀ x‖ₑ ^ (p : ℝ) ∂μ ≠ ⊤ := by
-    have h1 := hu₀.memLp_weakFDeriv.eLpNorm_ne_top
-    rw [eLpNorm_eq_rpow hp0.ne' hD₀m] at h1
-    exact fun h ↦ h1 (by rw [h, ENNReal.top_rpow_of_pos (by positivity)])
-  have hfinu : ∫⁻ x, ‖u₀ x‖ₑ ^ (q : ℝ) ∂μ ≠ ⊤ := by
-    have h1 := hu₀.memLp.eLpNorm_ne_top
-    rw [eLpNorm_eq_rpow hq0.ne' hu₀m] at h1
-    exact fun h ↦ h1 (by rw [h, ENNReal.top_rpow_of_pos (by positivity)])
+  have hfinD : ∫⁻ x, ‖weakFDeriv μ ⊤ u₀ x‖ₑ ^ (p : ℝ) ∂μ ≠ ⊤ :=
+    (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by exact_mod_cast hp0.ne') ENNReal.coe_ne_top
+      hu₀.memLp_weakFDeriv.eLpNorm_lt_top).ne
+  have hfinu : ∫⁻ x, ‖u₀ x‖ₑ ^ (q : ℝ) ∂μ ≠ ⊤ :=
+    (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by exact_mod_cast hq0.ne') ENNReal.coe_ne_top
+      hu₀.memLp.eLpNorm_lt_top).ne
   set ρu := μ.withDensity fun x ↦ ‖u₀ x‖ₑ ^ (q : ℝ) with hρu
   set ρD := μ.withDensity fun x ↦ ‖weakFDeriv μ ⊤ u₀ x‖ₑ ^ (p : ℝ) with hρD
   have hρuf : IsFiniteMeasure ρu := isFiniteMeasure_withDensity hfinu
@@ -218,16 +199,12 @@ theorem MemD1.concentration_compactness (hp : 1 ≤ p) (hpq' : p < q)
             hx).liminf_eq.symm
       _ ≤ _ := lintegral_liminf_le' fun n ↦ ((hum n).eNorm.pow_const _).restrict
   have hleD : ρD ≤ m := hm.withDensity_le hfinD fun K hK ↦ by
-    have himg : (norm '' (univ : Set (E →L[ℝ] F))) ⊆ Ici 0 := by
-      rintro _ ⟨A, -, rfl⟩
-      exact norm_nonneg A
+    have himg : (norm '' (univ : Set (E →L[ℝ] F))) ⊆ Ici 0 :=
+      image_subset_iff.2 fun A _ ↦ norm_nonneg A
     have hφ : ConvexOn ℝ univ fun A : E →L[ℝ] F ↦ ‖A‖ ^ (p : ℝ) :=
-      ConvexOn.comp (g := fun t : ℝ ↦ t ^ (p : ℝ)) ((convexOn_rpow (by exact_mod_cast hp)).subset
-        himg (by
-          refine Real.convex_iff_isPreconnected.2 ?_
-          exact isPreconnected_univ.image _ continuous_norm.continuousOn))
-        (convexOn_norm convex_univ)
-        fun a ha b _ hab ↦ Real.rpow_le_rpow (himg ha) hab hp0'.le
+      ((convexOn_rpow (by exact_mod_cast hp)).subset himg (Real.convex_iff_isPreconnected.2
+        (isPreconnected_univ.image _ continuous_norm.continuousOn))).comp
+        (convexOn_norm convex_univ) fun a ha b _ hab ↦ Real.rpow_le_rpow (himg ha) hab hp0'.le
     have hKf : IsFiniteMeasure (μ.restrict K) := ⟨by
       rw [Measure.restrict_apply_univ]; exact hK.measure_lt_top⟩
     have h1 : TendstoSetIntegral (fun n ↦ weakFDeriv μ ⊤ (u n)) (weakFDeriv μ ⊤ u₀)

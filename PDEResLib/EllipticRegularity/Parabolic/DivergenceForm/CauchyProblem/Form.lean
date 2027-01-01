@@ -19,6 +19,10 @@ equation for the Gelfand triple `H¹₀(Ω) ⊂ L²(Ω) ⊂ H⁻¹(Ω)`.
   that are measurable and elliptic at every point.
 * `exists_parabolicForm`: the form `∫ ⟪A(t) ∇u, ∇v⟫ + (b(t)·∇u) v` satisfies the assumptions of the
   abstract existence theorem.
+
+## References
+
+* L. C. Evans, *Partial Differential Equations*, American Mathematical Society, 2010, Section 7.1.
 -/
 
 open MeasureTheory TopologicalSpace Set Filter

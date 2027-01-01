@@ -20,6 +20,13 @@ space.
 * `existsUnique_isNonlocalViscSol`: existence and uniqueness for the Dirichlet problem.
 * `existsUnique_isNonlocalViscSol_of_modulus`: the same for operators which almost commute with
   translations.
+
+## References
+
+* M. G. Crandall, H. Ishii, P.-L. Lions, *User's guide to viscosity solutions of second order
+  partial differential equations*, Bull. Amer. Math. Soc. 27 (1992), Section 4.
+* G. Barles, C. Imbert, *Second-order elliptic integro-differential equations: viscosity solutions'
+  theory revisited*, Ann. Inst. H. Poincaré Anal. Non Linéaire 25 (2008).
 -/
 
 open MeasureTheory Metric Set Filter Topology

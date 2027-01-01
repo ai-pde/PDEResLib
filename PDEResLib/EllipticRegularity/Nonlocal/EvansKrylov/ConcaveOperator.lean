@@ -15,6 +15,11 @@ theorems for the Dirichlet problem apply to it.
 * `isNonlocalElliptic_concaveNonlocal`, `hasTranslationModulus_concaveNonlocal`: its properties.
 * `isNonlocalUpperSub_concaveNonlocal`, `isNonlocalLowerSuper_concaveNonlocal`: pointwise
   inequalities imply the inequalities in the viscosity sense.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *The Evans–Krylov theorem for nonlocal fully nonlinear equations*,
+  Ann. of Math. 174 (2011), §1.
 -/
 
 open MeasureTheory Metric Set

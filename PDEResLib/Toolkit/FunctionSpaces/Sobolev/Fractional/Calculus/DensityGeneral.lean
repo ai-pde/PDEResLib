@@ -4,10 +4,10 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Seminorm
 # Mollification with general kernels in the Gagliardo seminorm
 
 Let `E` be a finite-dimensional real normed space with an additive Haar measure `μ`, `G` a real
-Banach space and `1 ≤ p < ∞`. `Sobolev/Fractional/Calculus/Density.lean` proves that mollification
-with normed `ContDiffBump` kernels converges in the Gagliardo seminorm and that mollifications have
-a linear translation modulus. This file proves both for general kernels `K : E → ℝ`, with the
-convolution `K ⋆[lsmul ℝ ℝ, μ] g` and the approximate identities of
+Banach space and `1 ≤ p < ∞`. This file proves that mollification converges in the Gagliardo
+seminorm and that mollifications have a linear translation modulus, for general kernels `K : E →
+ℝ`; `Sobolev/Fractional/Calculus/Density.lean` applies it to normed `ContDiffBump` kernels. The
+convolution is `K ⋆[lsmul ℝ ℝ, μ] g` and the approximate identities of
 `Toolkit/MeasureTheory/Convolution/ApproximateIdentity.lean`.
 
 ## Main results
@@ -27,9 +27,8 @@ convolution `K ⋆[lsmul ℝ ℝ, μ] g` and the approximate identities of
 
 ## Implementation notes
 
-* The proof of the seminorm convergence is the one of
-  `PDEResLib.tendsto_fracDiffENorm_normed_convolution_sub`: by the translation form of the
-  seminorm, `[K ⋆ g - g]ᵖ = ∫ ‖K ⋆ g_h - g_h‖ₚᵖ / ‖h‖^{n+sp} dμ(h)` with `g_h = g(· + h) - g`
+* The seminorm convergence follows from the translation form of the seminorm,
+  `[K ⋆ g - g]ᵖ = ∫ ‖K ⋆ g_h - g_h‖ₚᵖ / ‖h‖^{n+sp} dμ(h)` with `g_h = g(· + h) - g`
   (the increments commute with the convolution almost everywhere,
   `PDEResLib.convolution_lsmul_comp_add_sub_ae_eq_increment`), and dominated convergence with the
   bound `(C + 1)ᵖ ‖g_h‖ₚᵖ / ‖h‖^{n+sp}` (Young's inequality), whose integral is `(C + 1)ᵖ [g]ᵖ`.

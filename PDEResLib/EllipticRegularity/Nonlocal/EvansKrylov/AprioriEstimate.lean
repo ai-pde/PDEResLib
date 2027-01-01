@@ -13,6 +13,13 @@ qualitative hypothesis is that the increments of the second differences are of t
 * `IsPointwiseConcaveSol.comp_affine`: scaling of the equation.
 * `exists_incrementSize_weighted_le`: the weighted estimate of the increments.
 * `exists_evansKrylov_apriori`: the a priori estimate.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *The Evans–Krylov theorem for nonlocal fully nonlinear equations*,
+  Ann. of Math. 174 (2011), §9.
+* J. Serra, *C^{σ+α} regularity for concave nonlocal fully nonlinear elliptic equations with rough
+  kernels*, Calc. Var. Partial Differential Equations 54 (2015), Theorem 1.1.
 -/
 
 open MeasureTheory Metric Set PDEResLib

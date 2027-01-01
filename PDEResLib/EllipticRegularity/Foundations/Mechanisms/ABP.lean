@@ -19,6 +19,10 @@ contact points into a bound for `sup (−g)⁺`:
 The pinching itself is the PDE input: `Elliptic/Viscosity/ABP.lean` proves it for
 second-order viscosity supersolutions (`a = C f⁺`); the nonlocal theory (Caffarelli–Silvestre)
 proves a covering by pinched balls and uses `abp_cover`. `C = C(d)`.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 3.
 -/
 
 open MeasureTheory Metric Filter Geometry

@@ -62,6 +62,7 @@ def HasWeakLineDeriv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- `Df` is a **weak differential of `f`** on `Ω`: it is locally integrable on `Ω`, and for every
 direction `v`, `x ↦ Df x v` is a weak derivative of `f` along `v`. -/
+@[nolint unusedArguments]
 def HasWeakFDeriv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
     (μ : Measure E) (Ω : Opens E) (f : E → F) (Df : E → E →L[ℝ] F) : Prop :=
   LocallyIntegrableOn Df Ω μ ∧ ∀ v : E, HasWeakLineDeriv μ Ω f v (fun x ↦ Df x v)

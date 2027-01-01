@@ -14,6 +14,13 @@ Let `u` satisfy `𝓜⁻(D²u) − ∂ₜu ≤ f` and `𝓜⁺(D²u) − ∂ₜu
 * `exists_oscillation_le_of_isParabolicPucci`: the oscillation decays by a fixed factor in a smaller
   cylinder with the same top.
 * `exists_holder_of_isParabolicPucci`: the **interior Hölder estimate** for the parabolic distance.
+
+## References
+
+* N. V. Krylov, M. V. Safonov, *A property of the solutions of parabolic equations with measurable
+  coefficients*, Mathematics of the USSR-Izvestiya 16 (1981), 151–164.
+* L. Wang, *On the regularity theory of fully nonlinear parabolic equations: I*, Comm. Pure Appl.
+  Math. 45 (1992), 27–76.
 -/
 
 open MeasureTheory Metric Filter Topology Set

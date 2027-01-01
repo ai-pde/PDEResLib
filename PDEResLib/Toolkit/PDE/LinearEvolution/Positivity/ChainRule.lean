@@ -63,65 +63,36 @@ theorem abs_intervalIntegral_sub_mul_le {f : ℝ → ℝ} {y z c ε : ℝ} (hyz 
       exact (Real.norm_eq_abs _).trans_le (hb s (Ioc_subset_Icc_self hs))
   rwa [abs_of_nonneg (sub_nonneg.2 hyz)] at this
 
-/-- `h⁻¹ I − c = h⁻¹ (I − h c)` for `h ≠ 0`, bounded by `ε / 2 < ε` from
-`|I − h c| ≤ (ε / 2) h`. -/
-private theorem abs_inv_mul_sub_lt {I c h ε : ℝ} (hh : 0 < h) (hε : 0 < ε)
-    (hI : |I - h * c| ≤ ε / 2 * h) : |h⁻¹ * I - c| < ε := by
-  have e : h⁻¹ * I - c = h⁻¹ * (I - h * c) := by field_simp
-  rw [e, abs_mul, abs_of_pos (inv_pos.2 hh)]
-  calc h⁻¹ * |I - h * c| ≤ h⁻¹ * (ε / 2 * h) := by gcongr
-    _ = ε / 2 := by field_simp
-    _ < ε := half_lt_self hε
-
 /-- **Left averages converge**: for `f` continuous on `[a, b]` and `a < x ≤ b`,
 `h⁻¹ ∫_{x−h}^x f → f(x)` as `h → 0⁺`. -/
 theorem tendsto_average_sub_left {f : ℝ → ℝ} {a b x : ℝ} (hf : ContinuousOn f (Icc a b))
     (hx : x ∈ Ioc a b) :
     Tendsto (fun h ↦ h⁻¹ * ∫ s in (x - h)..x, f s) (𝓝[>] 0) (𝓝 (f x)) := by
-  rw [Metric.tendsto_nhdsWithin_nhds]
-  intro ε hε
-  obtain ⟨δ, hδ, hfδ⟩ := Metric.continuousWithinAt_iff.1 (hf x (Ioc_subset_Icc_self hx)) (ε / 2)
-    (half_pos hε)
-  refine ⟨min δ (x - a), lt_min hδ (sub_pos.2 hx.1), fun {h} hh hhd ↦ ?_⟩
-  have hh0 : 0 < h := hh
-  rw [Real.dist_eq, sub_zero, abs_of_pos hh0] at hhd
-  have h1 := min_le_left δ (x - a)
-  have h2 := min_le_right δ (x - a)
-  have hsub : Icc (x - h) x ⊆ Icc a b := Icc_subset_Icc (by linarith) hx.2
-  have hI : IntervalIntegrable f volume (x - h) x :=
-    (hf.mono (by rwa [uIcc_of_le (by linarith)])).intervalIntegrable
-  have key := abs_intervalIntegral_sub_mul_le (c := f x) (ε := ε / 2) (by linarith) hI
-    fun s hs ↦ by
-      have := hfδ (hsub hs) (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hs.1, hs.2])
-      rw [Real.dist_eq] at this
-      exact this.le
-  rw [Real.dist_eq]
-  exact abs_inv_mul_sub_lt hh0 hε (by simpa using key)
+  have hm := Icc_mem_nhdsLE_of_mem hx
+  have hd := (intervalIntegral.integral_hasDerivWithinAt_right (s := Iic x) (t := Iic x)
+    IntervalIntegrable.refl
+    ((hf.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc x).filter_mono
+      (nhdsWithin_le_of_mem hm)) ((hf x (Ioc_subset_Icc_self hx)).mono_of_mem_nhdsWithin hm)).mono
+        Iio_subset_Iic_self
+  have h := (hasDerivWithinAt_iff_tendsto_slope' self_notMem_Iio).1 hd
+  rw [show 𝓝[<] x = map (x + ·) (𝓝[<] (-0)) by simp, tendsto_map'_iff] at h
+  refine (h.comp tendsto_neg_nhdsGT).congr fun t ↦ ?_
+  simp [slope, intervalIntegral.integral_symm x, ← sub_eq_add_neg]
 
 /-- **Right averages converge**: for `f` continuous on `[a, b]` and `a ≤ x < b`,
 `h⁻¹ ∫_x^{x+h} f → f(x)` as `h → 0⁺`. -/
 theorem tendsto_average_add_right {f : ℝ → ℝ} {a b x : ℝ} (hf : ContinuousOn f (Icc a b))
     (hx : x ∈ Ico a b) :
     Tendsto (fun h ↦ h⁻¹ * ∫ s in x..(x + h), f s) (𝓝[>] 0) (𝓝 (f x)) := by
-  rw [Metric.tendsto_nhdsWithin_nhds]
-  intro ε hε
-  obtain ⟨δ, hδ, hfδ⟩ := Metric.continuousWithinAt_iff.1 (hf x (Ico_subset_Icc_self hx)) (ε / 2)
-    (half_pos hε)
-  refine ⟨min δ (b - x), lt_min hδ (sub_pos.2 hx.2), fun {h} hh hhd ↦ ?_⟩
-  have hh0 : 0 < h := hh
-  rw [Real.dist_eq, sub_zero, abs_of_pos hh0] at hhd
-  have h1 := min_le_left δ (b - x)
-  have h2 := min_le_right δ (b - x)
-  have hsub : Icc x (x + h) ⊆ Icc a b := Icc_subset_Icc hx.1 (by linarith)
-  have hI : IntervalIntegrable f volume x (x + h) :=
-    (hf.mono (by rwa [uIcc_of_le (by linarith)])).intervalIntegrable
-  have key := abs_intervalIntegral_sub_mul_le (c := f x) (ε := ε / 2) (by linarith) hI
-    fun s hs ↦ by
-      have := hfδ (hsub hs) (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hs.1, hs.2])
-      rw [Real.dist_eq] at this
-      exact this.le
-  rw [Real.dist_eq]
-  exact abs_inv_mul_sub_lt hh0 hε (by simpa using key)
+  have hm := Icc_mem_nhdsGT_of_mem hx
+  have hd := (intervalIntegral.integral_hasDerivWithinAt_right (s := Ici x) (t := Ioi x)
+    IntervalIntegrable.refl
+    ((hf.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc x).filter_mono
+      (nhdsWithin_le_of_mem hm)) ((hf x (Ico_subset_Icc_self hx)).mono_of_mem_nhdsWithin hm)).mono
+        Ioi_subset_Ici_self
+  have h := (hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi).1 hd
+  rw [show 𝓝[>] x = map (x + ·) (𝓝[>] 0) by simp, tendsto_map'_iff] at h
+  simpa [slope, Function.comp_def] using h
 
 end TimeDependent
 

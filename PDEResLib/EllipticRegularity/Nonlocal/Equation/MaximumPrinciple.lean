@@ -20,6 +20,11 @@ The truncations `w = (u − k)₊` satisfy `E(w, w) ≤ 0`. The antisymmetric pa
 acts on pairs of points where both values of `u` are above `k` and are different. As `k` increases
 to the essential supremum of `u` there are no such pairs in the limit, and the normalized
 truncations have a limit in `L²` by compactness, which contradicts the Poincaré inequality.
+
+## References
+
+* M. Felsinger, M. Kassmann, P. Voigt, *The Dirichlet problem for nonlocal operators*, Math. Z. 279
+  (2015).
 -/
 
 open MeasureTheory Metric Set Filter PDEResLib

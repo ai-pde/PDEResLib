@@ -16,6 +16,11 @@ is small with the oscillation of the coefficients and the data.
 * `exists_affine_approx_of_isWeakSolution`: solutions of the homogeneous equation.
 * `IsWeakSolution.sub_spaceAffine`: the equation of `u − ℓ` for an affine function `ℓ`.
 * `exists_parabolic_affine_decay`: one step of the decay.
+
+## References
+
+* G. M. Lieberman, *Second Order Parabolic Differential Equations*, World Scientific, 1996, Chapter
+  IV.
 -/
 
 open MeasureTheory TopologicalSpace Set Metric

@@ -17,6 +17,10 @@ exponent one. So Campanato's lemma applies to approximation by affine functions 
 
 * `exists_affine_coeff_le`: on a ball `B_r(z)`, the numbers `|c|` and `r ‖ℓ‖` are bounded by the
   average of the affine function `c + ℓ(y − z)`.
+
+## References
+
+* S. Campanato, *Proprietà di una famiglia di spazi funzionali*, Ann. Scuola Norm. Sup. Pisa, 1964.
 -/
 
 open MeasureTheory Metric Set

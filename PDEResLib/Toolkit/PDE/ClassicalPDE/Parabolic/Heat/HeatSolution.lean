@@ -27,7 +27,6 @@ open scoped Topology ENNReal Interval Laplacian
 
 namespace Heat
 
-
 /-- Convolution of the initial profile `g` with the heat kernel at time `t`. -/
 noncomputable def heatConvolutionHKND {n : ℕ} (α : ℝ) (g : E n → ℝ) (x : E n) (t : ℝ) : ℝ :=
   ∫ y, heatKernelND α (x - y) t * g y
@@ -401,48 +400,12 @@ lemma mono_CoeffND {n : ℕ} {α t τ : ℝ} (hτ : 0 < τ) (hα : 0 < α) (hsiz
 /-- If `0 < α` and `0 < t`, then `(fun x : E n ↦ heatKernelND α x t)` is integrable. -/
 lemma integrable_heatKernelND {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     Integrable (fun x : E n ↦ heatKernelND α x t) := by
-  unfold heatKernelND
-  have h_eq : (fun x : E n ↦ (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
-      Real.exp (-‖x‖^2 / (4 * α * t))) =
-    (1 / (Real.sqrt (4 * Real.pi * α * t))^n) •
-        (fun x : E n ↦ Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)) := by
-    ext x
-    simp only [Pi.smul_apply, smul_eq_mul]
-    congr 1
-    ring_nf
-  rw [h_eq]
-  refine Integrable.smul (1 / (Real.sqrt (4 * Real.pi * α * t))^n) ?_
-  have h_pos : 0 < 1 / (4 * α * t) := by positivity
-  have h_norm_sq : (fun x : E n ↦ Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)) =
-    (fun x : E n ↦ Real.exp (-(1 / (4 * α * t)) * ∑ i : Fin n, (x i)^2)) := by
-    ext x
-    congr 2
-    rw [EuclideanSpace.norm_sq_eq x]
-    simp only [Real.norm_eq_abs, sq_abs]
-  rw [h_norm_sq]
-  have h_prod : (fun x : E n ↦ Real.exp (-(1 / (4 * α * t)) * ∑ i : Fin n, (x i)^2)) =
-    (fun u : E n ↦ ∏ i : Fin n, Real.exp (-(u i)^2)) ∘
-        (fun x : E n ↦ Real.sqrt (1 / (4 * α * t)) • x) := by
-    ext x
-    simp only [Function.comp_apply]
-    rw [← Real.exp_sum]
-    congr 1
-    have h_sqrt : (Real.sqrt (1 / (4 * α * t)))^2 = 1 / (4 * α * t) := Real.sq_sqrt (le_of_lt h_pos)
-    calc -(1 / (4 * α * t)) * ∑ i : Fin n, (x i)^2
-      _ = ∑ i : Fin n, (-(1 / (4 * α * t)) * (x i)^2) := by rw [Finset.mul_sum]
-      _ = ∑ i : Fin n, -((Real.sqrt (1 / (4 * α * t)) * x i)^2) := by
-        congr 1
-        ext i
-        rw [mul_pow, h_sqrt]
-        ring
-  rw [h_prod]
-  have hc : Real.sqrt (1 / (4 * α * t)) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr h_pos)
-  have h_base_int : Integrable (fun u : E n ↦ ∏ i : Fin n, Real.exp (-(u i)^2)) := by
-    have h_int := integrable_pi_gaussian n
-    change Integrable ((fun v : Fin n → ℝ ↦ ∏ i : Fin n, Real.exp (-(v i)^2)) ∘
-        fun u : E n ↦ u.ofLp)
-    exact ((PiLp.volume_preserving_ofLp (Fin n)).integrable_comp h_int.1).mpr h_int
-  exact MeasureTheory.Integrable.comp_smul h_base_int hc
+  have h := (GaussianFourier.integrable_cexp_neg_mul_sq_norm_add (V := E n)
+    (b := ((1 / (4 * α * t) : ℝ) : ℂ)) (by rw [Complex.ofReal_re]; positivity) 0 0).norm
+  refine (h.const_mul (1 / (√(4 * Real.pi * α * t)) ^ n)).congr (.of_forall fun x ↦ ?_)
+  simp only [heatKernelND, Complex.norm_exp, zero_mul, add_zero, ← Complex.ofReal_neg,
+    ← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re]
+  ring_nf
 
 /-- If `0 < α` and `0 < t`, then `(fun y : E n ↦ heatKernelND α (x - y) t)` is integrable. -/
 lemma integrable_heatKernelND_slice {n : ℕ} {α t : ℝ}

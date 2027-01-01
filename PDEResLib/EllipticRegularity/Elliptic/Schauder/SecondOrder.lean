@@ -622,7 +622,7 @@ theorem exists_local_hessian_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1
     exact le_add_of_nonneg_right (by positivity)
 
 /-- For given `a` there is a small `σ` with `a σ^α ≤ 1/4`. -/
-theorem exists_mul_rpow_le {α a : ℝ} (hα : 0 < α) (_ha : 0 ≤ a) :
+theorem exists_mul_rpow_le {α a : ℝ} (hα : 0 < α) :
     ∃ σ : ℝ, 0 < σ ∧ σ ≤ 1 / 4 ∧ a * σ ^ α ≤ 1 / 4 := by
   obtain ⟨σ, h1, h2, h3⟩ := exists_mul_rpow_le_of_pos hα a (by norm_num : (0 : ℝ) < 1 / 4)
     (by norm_num : (0 : ℝ) < 1 / 4)
@@ -662,7 +662,7 @@ theorem exists_hessian_bound (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α < 1
   have hτκ : 12 * C₁ * κ * τ ≤ 1 / 4 := by
     rw [hτ, mul_one_div, div_le_iff₀ (by positivity)]
     linarith
-  obtain ⟨σ, hσ, hσ1, hσκ⟩ := exists_mul_rpow_le (a := 4 * C₁ * ((d + 1) * κ)) hα (by positivity)
+  obtain ⟨σ, hσ, hσ1, hσκ⟩ := exists_mul_rpow_le (a := 4 * C₁ * ((d + 1) * κ)) hα
   set C₂ := 2 * (C₁ * (1 / σ ^ 2 + 2 + 6 * κ / τ + 2 * κ)) with hC₂
   have hC₂0 : 0 < C₂ := by positivity
   refine ⟨64 * C₂, by positivity, fun x₀ R Φ S A b c f u hR hco hu heq hf0 hf h0 ↦ ?_⟩

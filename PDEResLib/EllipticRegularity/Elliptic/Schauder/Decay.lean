@@ -16,6 +16,11 @@ plus a term which is small with the oscillation of the coefficients and the data
 * `exists_eLpNorm_weakFDeriv_avg_le`: the Caccioppoli inequality for averages.
 * `exists_frozen_comparison`: the comparison with frozen coefficients for averages.
 * `exists_affine_decay`: one step of the decay.
+
+## References
+
+* M. Giaquinta, L. Martinazzi, *An Introduction to the Regularity Theory for Elliptic Systems,
+  Harmonic Maps and Minimal Graphs*, Edizioni della Normale, 2012, Chapter 5.
 -/
 
 open MeasureTheory TopologicalSpace Set Metric
@@ -398,6 +403,26 @@ theorem exists_frozen_comparison (d : ℕ+) {q : ℝ≥0} (hq : 1 < q) (hdq : (d
 
 /-! ### One step -/
 
+/-- The two error terms of one decay step, combined. -/
+private theorem decay_combination_le (d : ℕ) {C₃ C₄ X P θ : ℝ} (hC₃ : 0 ≤ C₃) (hC₄ : 0 ≤ C₄)
+    (hX : 0 ≤ X) (hP : 0 ≤ P) (hθ : 0 < θ) (hθ1 : θ ≤ 1) :
+    (1 / θ) ^ d * (C₃ * P) + 4 * C₄ * (2 ^ d * X + C₃ * P) * θ ^ 2 ≤
+      (4 * C₄ * 2 ^ d + (1 + 4 * C₄) * C₃) * (θ ^ 2 * X + (1 / θ) ^ d * P) := by
+  set D := (1 / θ) ^ d
+  have h7 : θ ^ 2 ≤ D := (pow_le_one₀ hθ.le hθ1).trans (one_le_pow₀ ((one_le_div hθ).2 hθ1))
+  have h8 : 0 ≤ D * P := by positivity
+  have h9 : 0 ≤ θ ^ 2 * X := by positivity
+  calc D * (C₃ * P) + 4 * C₄ * (2 ^ d * X + C₃ * P) * θ ^ 2 =
+        4 * C₄ * 2 ^ d * (θ ^ 2 * X) + C₃ * (D * P) + 4 * C₄ * C₃ * (θ ^ 2 * P) := by ring
+    _ ≤ 4 * C₄ * 2 ^ d * (θ ^ 2 * X + D * P) + C₃ * (θ ^ 2 * X + D * P) +
+        4 * C₄ * C₃ * (θ ^ 2 * X + D * P) := by
+        gcongr
+        · linarith
+        · linarith
+        · calc θ ^ 2 * P ≤ D * P := by gcongr
+            _ ≤ _ := by linarith
+    _ = _ := by ring
+
 /-- **One step of the decay.** Let `w` be a weak solution in `B_r(z)` with `L²` average at most `X`
 and data of size `δ`, and let `|A − A₀| ≤ ω`. Then there is an affine function `ℓ` such that the
 `L²` average of `w − ℓ` over `B_{θr}(z)` is at most `C (θ² X + θ^{-d} ((ω + B r) X + r δ))`, for all
@@ -582,22 +607,6 @@ theorem exists_affine_decay (d : ℕ+) {q : ℝ≥0} (hq : 1 < q) (hdq : (d : �
   refine (eLpNorm_add_le one_le_two).trans ((add_le_add h2 h4).trans ?_)
   rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
-  set D := (1 / θ) ^ (d : ℕ) with hD
-  have hD1 : 1 ≤ D := one_le_pow₀ ((one_le_div hθ).2 hθ1')
-  have h7 : θ ^ 2 ≤ D := (pow_le_one₀ hθ.le hθ1').trans hD1
-  set P := τ * X + r * δ with hP
-  have hP0 : 0 ≤ P := by positivity
-  calc D * Y + 4 * C₄ * N * θ ^ 2 = 4 * C₄ * 2 ^ (d : ℕ) * (θ ^ 2 * X) + C₃ * (D * P) +
-        4 * C₄ * C₃ * (θ ^ 2 * P) := by rw [hN, hY]; ring
-    _ ≤ 4 * C₄ * 2 ^ (d : ℕ) * (θ ^ 2 * X + D * P) + C₃ * (θ ^ 2 * X + D * P) +
-        4 * C₄ * C₃ * (θ ^ 2 * X + D * P) := by
-        have h8 : 0 ≤ D * P := by positivity
-        have h9 : 0 ≤ θ ^ 2 * X := by positivity
-        gcongr
-        · linarith
-        · linarith
-        · calc θ ^ 2 * P ≤ D * P := by gcongr
-            _ ≤ _ := by linarith
-    _ = _ := by ring
+  exact decay_combination_le (d : ℕ) hC₃0.le hC₄.le hX (by positivity) hθ hθ1'
 
 end EllipticRegularity

@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Order.Chebyshev
+import PDEResLib.Toolkit.Calculus.Cutoffs.SmoothCutoffGlobalExtension
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.CaccioppoliInequality
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.SmoothTestFunctionDensity
 
@@ -381,16 +382,9 @@ theorem interior_H2_estimate_of_dens {μ L : ℝ} (hμ : 0 < μ) :
       continuousOn_finsetSum _ fun i _ ↦ (hcont_Da i j k).mul (hcont_Du i)
     -- the test function `φ = η² w`
     set φ : E → ℝ := fun z ↦ η y z ^ 2 * w z with hφ_def
-    have hφ1 : ContDiff ℝ 1 φ := by
-      rw [contDiff_iff_contDiffAt]
-      intro x
-      by_cases hx : x ∈ U
-      · exact (hη1'.contDiffAt.pow 2).mul ((hw x hx).contDiffAt (hU.mem_nhds hx))
-      · have hx' : x ∉ K := fun h ↦ hx (hKU h)
-        have hev : (fun _ : E ↦ (0 : ℝ)) =ᶠ[𝓝 x] φ := by
-          filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hx'] with z hz
-          simp [hφ_def, hz]
-        exact contDiffAt_const.congr_of_eventuallyEq hev.symm
+    have hφ1 : ContDiff ℝ 1 φ := PDEResLib.contDiff_cutoff_mul_of_contDiffOn hU (hη1'.pow 2)
+      ((closure_mono (Function.support_subset_iff'.2 fun x hx ↦ by
+        simpa using Function.notMem_support.1 hx)).trans hKU) hw
     have hφsupp : Function.support φ ⊆ K := by
       intro z hz
       apply subset_tsupport

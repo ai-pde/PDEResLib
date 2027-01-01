@@ -12,6 +12,11 @@ assumption holds on small balls, so `∇u ∈ L^p_loc`.
 
 * `exists_eLpNorm_weakFDeriv_le_of_isWeakSolution`: the **interior `W^{1,p}` estimate**.
 * `IsWeakSolution.memLp_weakFDeriv_of_continuousOn`: the regularity for continuous coefficients.
+
+## References
+
+* L. A. Caffarelli, I. Peral, *On `W^{1,p}` estimates for elliptic equations in divergence form*,
+  Comm. Pure Appl. Math. 51 (1998).
 -/
 
 open MeasureTheory TopologicalSpace Set Metric Filter Topology

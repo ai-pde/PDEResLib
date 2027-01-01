@@ -13,6 +13,13 @@ domain is assumed to have interior and exterior balls of a fixed radius, as `C^{
 * `exists_holder_quotient_of_growth`: the estimate for solutions with `|u| ≤ D dist^s` and the
   Hölder constant `D` of order `s`.
 * `exists_holder_quotient_dirichlet`: the estimate for the Dirichlet problem.
+
+## References
+
+* X. Ros-Oton, J. Serra, *The Dirichlet problem for the fractional Laplacian: regularity up to the
+  boundary*, J. Math. Pures Appl. 101 (2014).
+* X. Ros-Oton, J. Serra, *Regularity theory for general stable operators*, J. Differential Equations
+  260 (2016).
 -/
 
 open MeasureTheory Metric Set Filter Topology PDEResLib

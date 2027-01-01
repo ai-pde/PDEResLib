@@ -397,7 +397,6 @@ theorem exists_forall_hasDerivWithinAt_Ici_of_lipschitzWith {F : E → E} {K : �
 
 end Existence
 
-
 /-! ### Two-sided global existence (time reversal) -/
 
 section TwoSided
@@ -414,106 +413,23 @@ theorem exists_forall_hasDerivAt_of_linear_growth
     (hgrowth : ∀ T : ℝ, ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧
       ∀ t ∈ Icc (-T) T, ∀ x : E, ‖F t x‖ ≤ a + b * ‖x‖) (t₀ : ℝ) (x₀ : E) :
     ∃ x : ℝ → E, x t₀ = x₀ ∧ ∀ t, HasDerivAt x (F t (x t)) t := by
-  -- forward field
-  have hF : IsLocallyLipschitzField F t₀ :=
-    { continuousOn := fun x ↦ (hcont x).continuousOn
-      lipschitz := fun R T ↦ by
-        obtain ⟨K, hK⟩ := hlip R (|t₀| + |T|)
-        exact ⟨K, fun t ht ↦
-          hK t ⟨
-            by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
-              abs_nonneg t₀, abs_nonneg T],
-            by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
-              abs_nonneg t₀, abs_nonneg T]⟩⟩ }
-  have hFg : ∀ T, t₀ ≤ T → ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧
-      ∀ t ∈ Icc t₀ T, ∀ x : E, ‖F t x‖ ≤ a + b * ‖x‖ := by
-    intro T _
-    obtain ⟨a, b, ha, hb, hab⟩ := hgrowth (|t₀| + |T|)
-    exact ⟨a, b, ha, hb, fun t ht ↦
-      hab t ⟨
-        by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
-          abs_nonneg t₀, abs_nonneg T],
-        by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
-          abs_nonneg t₀, abs_nonneg T]⟩⟩
-  obtain ⟨xp, hxp0, hxp⟩ := exists_forall_hasDerivWithinAt_Ici_of_linear_growth hF hFg x₀
-  -- reversed field
-  set G : ℝ → E → E := fun t x ↦ -F (-t) x with hG
-  have hGl : IsLocallyLipschitzField G (-t₀) :=
-    { continuousOn := fun x ↦ ((hcont x).comp continuous_neg).neg.continuousOn
-      lipschitz := fun R T ↦ by
-        obtain ⟨K, hK⟩ := hlip R (|t₀| + |T|)
-        refine ⟨K, fun t ht ↦ ?_⟩
-        have h :=
-          hK (-t) ⟨
-              by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
-                abs_nonneg t₀, abs_nonneg T],
-              by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
-                abs_nonneg t₀, abs_nonneg T]⟩
-        exact LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ by
-          simp only [hG]
-          rw [dist_neg_neg]
-          exact h.dist_le_mul x hx y hy }
-  have hGg : ∀ T, -t₀ ≤ T → ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧
-      ∀ t ∈ Icc (-t₀) T, ∀ x : E, ‖G t x‖ ≤ a + b * ‖x‖ := by
-    intro T _
-    obtain ⟨a, b, ha, hb, hab⟩ := hgrowth (|t₀| + |T|)
-    refine ⟨a, b, ha, hb, fun t ht x ↦ ?_⟩
-    simp only [hG, norm_neg]
-    exact hab (-t)
-      ⟨
-          by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
-            abs_nonneg t₀, abs_nonneg T],
-          by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
-            abs_nonneg t₀, abs_nonneg T]⟩ x
-  obtain ⟨y, hy0, hy⟩ := exists_forall_hasDerivWithinAt_Ici_of_linear_growth hGl hGg x₀
-  -- the backward solution `xm t = y (-t)`
-  set xm : ℝ → E := fun t ↦ y (-t) with hxm
-  have hxm0 : xm t₀ = x₀ := by simp [hxm, hy0]
-  have hxm_within : ∀ t ∈ Iic t₀, HasDerivWithinAt xm (F t (xm t)) (Iic t₀) t := by
-    intro t ht
-    have h1 : HasDerivWithinAt y (G (-t) (y (-t))) (Ici (-t₀)) (-t) :=
-      hy (-t) (mem_Ici.2 (neg_le_neg (mem_Iic.1 ht)))
-    have h2 : HasDerivWithinAt (y ∘ Neg.neg) ((-1 : ℝ) • G (-t) (y (-t))) (Iic t₀) t :=
-      HasDerivWithinAt.scomp t h1 ((hasDerivAt_neg (x := t)).hasDerivWithinAt)
-        (fun u hu ↦ mem_Ici.2 (neg_le_neg (mem_Iic.1 hu)))
-    have h3 : (-1 : ℝ) • G (-t) (y (-t)) = F t (xm t) := by
-      simp [hG, hxm]
-    rw [h3] at h2
-    exact h2
-  have hxm_at : ∀ t, t < t₀ → HasDerivAt xm (F t (xm t)) t := fun t ht ↦
-    (hxm_within t (mem_Iic.2 ht.le)).hasDerivAt (Iic_mem_nhds ht)
-  have hxp_at : ∀ t, t₀ < t → HasDerivAt xp (F t (xp t)) t := fun t ht ↦
-    (hxp t (mem_Ici.2 ht.le)).hasDerivAt (Ici_mem_nhds ht)
-  -- glue
-  set x : ℝ → E := fun t ↦ if t ≤ t₀ then xm t else xp t with hx
-  have hxm_eq : ∀ t, t ≤ t₀ → x t = xm t := fun t ht ↦ by simp [hx, ht]
-  have hxp_eq : ∀ t, t₀ ≤ t → x t = xp t := by
-    intro t ht
-    rcases eq_or_lt_of_le ht with h | h
-    · rw [← h]; simp [hx, hxm0, hxp0]
-    · simp [hx, not_le.2 h]
-  refine ⟨x, by rw [hxm_eq t₀ le_rfl, hxm0], fun t ↦ ?_⟩
-  rcases lt_trichotomy t t₀ with h | h | h
-  · have hev : x =ᶠ[𝓝 t] xm := by
-      filter_upwards [Iio_mem_nhds h] with s hs
-      exact hxm_eq s (le_of_lt hs)
-    rw [hxm_eq t h.le]
-    exact (hxm_at t h).congr_of_eventuallyEq hev
-  · subst h
-    have h1 : HasDerivWithinAt x (F t (x t)) (Iic t) t := by
-      rw [hxm_eq t le_rfl]
-      exact (hxm_within t (mem_Iic.2 le_rfl)).congr (fun s hs ↦ hxm_eq s hs) (hxm_eq t le_rfl)
-    have h2 : HasDerivWithinAt x (F t (x t)) (Ici t) t := by
-      rw [hxp_eq t le_rfl]
-      exact (hxp t (mem_Ici.2 le_rfl)).congr (fun s hs ↦ hxp_eq s hs) (hxp_eq t le_rfl)
-    have := h1.union h2
-    rw [Iic_union_Ici] at this
-    exact hasDerivWithinAt_univ.1 this
-  · have hev : x =ᶠ[𝓝 t] xp := by
-      filter_upwards [Ioi_mem_nhds h] with s hs
-      exact hxp_eq s (le_of_lt hs)
-    rw [hxp_eq t h.le]
-    exact (hxp_at t h).congr_of_eventuallyEq hev
+  have hI {s T t : ℝ} (ht : t ∈ Icc s T) : t ∈ Icc (-max |s| |T|) (max |s| |T|) :=
+    abs_le.1 (abs_le_max_abs_abs ht.1 ht.2)
+  have hI' {s T t : ℝ} (ht : t ∈ Icc s T) : -t ∈ Icc (-max |s| |T|) (max |s| |T|) :=
+    abs_le.1 ((abs_neg t).trans_le (abs_le_max_abs_abs ht.1 ht.2))
+  obtain ⟨β, rfl, hβ⟩ := exists_forall_hasDerivWithinAt_Ici_of_linear_growth (F := F) (t₀ := t₀)
+    ⟨fun x ↦ (hcont x).continuousOn, fun R T ↦ (hlip R _).imp fun K hK t ht ↦ hK t (hI ht)⟩
+    (fun T _ ↦ by
+      obtain ⟨a, b, ha, hb, h⟩ := hgrowth (max |t₀| |T|)
+      exact ⟨a, b, ha, hb, fun t ht ↦ h t (hI ht)⟩) x₀
+  obtain ⟨γ, hγ, hγ'⟩ := exists_forall_hasDerivWithinAt_Ici_of_linear_growth
+    (F := fun t x ↦ -F (-t) x) (t₀ := -t₀)
+    ⟨fun x ↦ ((hcont x).comp continuous_neg).neg.continuousOn, fun R T ↦
+      (hlip R _).imp fun K hK t ht ↦ (hK _ (hI' ht)).neg⟩
+    (fun T _ ↦ by
+      obtain ⟨a, b, ha, hb, h⟩ := hgrowth (max |-t₀| |T|)
+      exact ⟨a, b, ha, hb, fun t ht x ↦ (norm_neg _).trans_le (h _ (hI' ht) x)⟩) (β t₀)
+  exact ODE.exists_forall_hasDerivAt_of_Ici hβ hγ' hγ
 
 end TwoSided
 

@@ -1,5 +1,5 @@
-import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkp
+import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 
 /-!
 # The endpoint embedding `W^{1,n} ⊆ L^∞` fails: `log log (1/|x|)`
@@ -27,11 +27,13 @@ exam, January 2011, Problem 2).
 
 ## Implementation notes
 
-* The radial integrals use Mathlib's polar-coordinate formulas `integrableOn_fun_norm_addHaar` and
-  `integral_fun_norm_addHaar`; no coordinates are used. Off the origin
+* The radial integrals use `PDEResLib.lintegral_ball_norm_rpow`
+  (`MeasureTheory/Integrals/RadialIntegrals.lean`) and Mathlib's polar-coordinate criterion
+  `integrableOn_fun_norm_addHaar`; no coordinates are used. Off the origin
   `|Du(x)| = 1 / (|x| log(1/|x|))`, from `u = log (-(1/2) log |x|²)`.
-* The origin is removed with the cutoffs `1 - η(k (x - x₀))`: the error term is bounded by
-  `k ∫_{B(x₀, 3/k)} |f|`, and for `u` the bound `|u| ≤ 2 |x|^{-1/2}` gives
+* The origin is removed with the cutoffs `χ = 1 - η(k (x - x₀))`: `χ f → f` and `D(χ f) → Df` in
+  `L¹(K)` for compact `K ⊆ Ω` (`PDEResLib.hasWeakFDeriv_of_tendsto_lintegral`). The error
+  term is bounded by `k ∫_{B(x₀, 3/k)} |f|`, and for `u` the bound `|u| ≤ 2 |x|^{-1/2}` gives
   `r⁻¹ ∫_{B(0, r)} |u| ≤ C r^{n - 3/2} → 0`.
 -/
 
@@ -59,16 +61,7 @@ theorem hasWeakFDeriv_of_contDiffOn_diff_singleton {f : E → F} {x₀ : E}
     (hlim : Tendsto (fun r : ℝ ↦ ENNReal.ofReal r⁻¹ * ∫⁻ x in ball x₀ r, ‖f x‖ₑ ∂μ) (𝓝[>] 0)
       (𝓝 0)) :
     HasWeakFDeriv μ Ω f (fderiv ℝ f) := by
-  have hDv : ∀ v : E, LocallyIntegrableOn (fun x ↦ fderiv ℝ f x v) Ω μ := fun v ↦
-    (ContinuousLinearMap.apply ℝ F v).locallyIntegrableOn_comp hDfi
-  refine ⟨hDfi, fun v ↦ ⟨hfi, hDv v, fun φ ↦ ?_⟩⟩
-  rw [setIntegral_fderiv_testFunction_smul_eq_integral, setIntegral_testFunction_smul_eq_integral]
-  -- the open set `Ω \ {x₀}`
-  set Ω' : Opens E := Ω ⊓ ⟨{x₀}ᶜ, isOpen_compl_singleton⟩
-  have hΩ' : (Ω' : Set E) = (Ω : Set E) \ {x₀} := by
-    simp [Ω', sdiff_eq]
-  have hfΩ' : ContDiffOn ℝ 1 f Ω' := hΩ' ▸ hf
-  have hfiΩ' : LocallyIntegrableOn f Ω' μ := hfi.mono_set (by rw [hΩ']; exact sdiff_subset)
+  refine hasWeakFDeriv_of_tendsto_lintegral hfi hDfi fun K hK hKΩ ↦ ?_
   -- the cutoffs `χₖ x = 1 - η (aₖ (x - x₀))`
   set η : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩
   obtain ⟨M, hM⟩ : ∃ M, ∀ y, ‖fderiv ℝ η y‖ ≤ M := by
@@ -87,148 +80,95 @@ theorem hasWeakFDeriv_of_contDiffOn_diff_singleton {f : E → F} {x₀ : E}
       have := (lt_div_iff₀' (ha k)).1 hx
       change a k * ‖x - x₀‖ ≤ 1; linarith
     simp [χ, η.one_of_mem_closedBall this]
-  have hχb : ∀ k x, ‖χ k x‖ ≤ 1 := fun k x ↦ by
-    have h1 := η.nonneg (x := a k • (x - x₀))
-    have h2 := η.le_one (x := a k • (x - x₀))
-    rw [Real.norm_eq_abs, abs_le]; constructor <;> simp only [χ] <;> linarith
-  have hDχ : ∀ k x, fderiv ℝ (χ k) x v = -(a k * fderiv ℝ η (a k • (x - x₀)) v) := fun k x ↦ by
-    have h1 : HasFDerivAt (fun x ↦ a k • (x - x₀)) (a k • ContinuousLinearMap.id ℝ E) x := by
-      simpa using ((hasFDerivAt_id x).sub_const x₀).fun_const_smul (a k)
-    have h2 := (((η.contDiff (n := 1)).differentiable one_ne_zero)
-      (a k • (x - x₀))).hasFDerivAt.comp x h1
-    have h3 : HasFDerivAt (χ k) (0 - fderiv ℝ η (a k • (x - x₀)) ∘L
-        (a k • ContinuousLinearMap.id ℝ E)) x := (hasFDerivAt_const (1 : ℝ) x).fun_sub h2
-    rw [h3.fderiv]
-    simp
-  have hDχb : ∀ k x, ‖fderiv ℝ (χ k) x v‖ ≤ a k * (M * ‖v‖) := fun k x ↦ by
-    rw [hDχ, norm_neg, norm_mul, Real.norm_of_nonneg (ha k).le]
-    exact mul_le_mul_of_nonneg_left (((fderiv ℝ η _).le_opNorm v).trans
-      (mul_le_mul_of_nonneg_right (hM _) (norm_nonneg v))) (ha k).le
-  have hDχ0 : ∀ k x, 3 / a k ≤ ‖x - x₀‖ → fderiv ℝ (χ k) x v = 0 := fun k x hx ↦ by
-    rw [hDχ]
-    have : a k • (x - x₀) ∉ tsupport η := by
-      rw [η.tsupport_eq, mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (ha k).le,
-        not_le]
-      have := (div_le_iff₀' (ha k)).1 hx
-      linarith
-    simp [fderiv_of_notMem_tsupport ℝ this]
+  have hχb : ∀ k x, ‖χ k x - 1‖ₑ ≤ 1 := fun k x ↦ by
+    rw [show χ k x - 1 = -η (a k • (x - x₀)) by simp [χ], eNorm_neg, ← ofReal_norm,
+      Real.norm_of_nonneg η.nonneg]
+    exact ENNReal.ofReal_le_one.2 η.le_one
+  have hDχ : ∀ k x, fderiv ℝ (χ k) x = -(a k • fderiv ℝ η (a k • (x - x₀))) := fun k x ↦ by
+    simp only [χ]
+    rw [fderiv_const_sub, fderiv_comp_sub (f := fun y ↦ η (a k • y)), fderiv_comp_smul]
+  have hDχb : ∀ k x, ‖fderiv ℝ (χ k) x‖ₑ ≤ (ball x₀ (3 / a k)).indicator
+      (fun _ ↦ ENNReal.ofReal (3 * M) * ENNReal.ofReal (3 / a k)⁻¹) x := fun k x ↦ by
+    have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
+    rw [hDχ, eNorm_neg]
+    by_cases hx : x ∈ ball x₀ (3 / a k)
+    · rw [indicator_of_mem hx, ← ENNReal.ofReal_mul (by positivity), ← ofReal_norm, norm_smul,
+        Real.norm_of_nonneg (ha k).le]
+      refine ENNReal.ofReal_le_ofReal ((mul_le_mul_of_nonneg_left (hM _) (ha k).le).trans_eq ?_)
+      field_simp
+    · have : a k • (x - x₀) ∉ tsupport η := by
+        rw [mem_ball, dist_eq_norm, not_lt, div_le_iff₀' (ha k)] at hx
+        rw [η.tsupport_eq, mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (ha k).le,
+          not_le]
+        exact lt_of_lt_of_le (by norm_num [η]) hx
+      rw [fderiv_of_notMem_tsupport ℝ this, smul_zero, ← ofReal_norm, norm_zero,
+        ENNReal.ofReal_zero]
+      exact zero_le
   have hχ1 : ∀ k x, 2 / a k ≤ ‖x - x₀‖ → χ k x = 1 := fun k x hx ↦ by
     have : η.rOut ≤ dist (a k • (x - x₀)) 0 := by
       rw [dist_zero_right, norm_smul, Real.norm_of_nonneg (ha k).le]
       have := (div_le_iff₀' (ha k)).1 hx
       change 2 ≤ _; linarith
     simp [χ, η.zero_of_le_dist this]
-  -- the test functions `ψₖ = χₖ φ` on `Ω \ {x₀}`
-  have hχt : ∀ k, x₀ ∉ tsupport (χ k) := fun k ↦ by
-    rw [notMem_tsupport_iff_eventuallyEq]
-    filter_upwards [ball_mem_nhds x₀ (one_div_pos.2 (ha k))] with x hx
-    exact hχ0 k x (by rwa [mem_ball, dist_eq_norm] at hx)
-  set ψ : ℕ → 𝓓(Ω', ℝ) := fun k ↦ ⟨fun x ↦ χ k x * φ x, (hχs k).mul φ.contDiff,
-    φ.hasCompactSupport.mul_left, fun x hx ↦ by
-      have h1 : x ∈ tsupport (χ k) := tsupport_mul_subset_left hx
-      have h2 : x ∈ tsupport φ := tsupport_mul_subset_right hx
-      rw [hΩ']
-      exact ⟨φ.tsupport_subset h2, fun h ↦ hχt k (by rwa [mem_singleton_iff.1 h] at h1)⟩⟩
-  have hψ : ∀ k x, ψ k x = χ k x * φ x := fun k x ↦ rfl
-  have hDψ : ∀ k x, fderiv ℝ (ψ k) x v = χ k x * fderiv ℝ φ x v + φ x * fderiv ℝ (χ k) x v :=
-    fun k x ↦ by
-      change fderiv ℝ (fun x ↦ χ k x * φ x) x v = _
-      rw [fderiv_fun_mul (((hχs k).differentiable (by simp)) x)
-        ((φ.contDiff.differentiable (by simp)) x)]
-      simp only [add_apply, smul_apply, smul_eq_mul]
-  have key : ∀ k, ∫ x, fderiv ℝ (ψ k) x v • f x ∂μ = -∫ x, ψ k x • fderiv ℝ f x v ∂μ :=
-    fun k ↦ by
-      have := integral_fderiv_testFunction_smul_eq_neg (μ := μ) hfΩ' (ψ k) v
-      rwa [setIntegral_fderiv_testFunction_smul_eq_integral,
-        setIntegral_testFunction_smul_eq_integral] at this
+  have hfx : ∀ x ∈ Ω, x ≠ x₀ → ContDiffAt ℝ 1 f x := fun x hx hne ↦
+    hf.contDiffAt ((Ω.isOpen.sdiff isClosed_singleton).mem_nhds ⟨hx, hne⟩)
+  have hg : ∀ k, ContDiffOn ℝ 1 (fun x ↦ χ k x • f x) Ω := fun k x hx ↦ by
+    refine ContDiffAt.contDiffWithinAt ?_
+    rcases eq_or_ne x x₀ with rfl | hne
+    · refine (contDiffAt_const (c := (0 : F))).congr_of_eventuallyEq ?_
+      filter_upwards [ball_mem_nhds x (one_div_pos.2 (ha k))] with y hy
+      rw [hχ0 k y (by rwa [mem_ball, dist_eq_norm] at hy), zero_smul]
+    · exact ((hχs k).of_le (by simp)).contDiffAt.smul (hfx x hx hne)
   -- `χₖ → 1` off `x₀`
-  have hne : ∀ᵐ x ∂μ, x ≠ x₀ := measure_eq_zero_iff_ae_notMem.1 (measure_singleton x₀)
+  have hne : ∀ᵐ x ∂μ.restrict K, x ≠ x₀ :=
+    ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 (measure_singleton x₀))
+  have hχm : ∀ k {φ : E → ℝ≥0∞}, AEMeasurable φ (μ.restrict K) →
+      AEMeasurable (fun x ↦ ‖χ k x - 1‖ₑ * φ x) (μ.restrict K) := fun k _ hφ ↦
+    ((hχs k).continuous.sub continuous_const).eNorm.aemeasurable.mul hφ
+  have hconv : ∀ φ : E → ℝ≥0∞, AEMeasurable φ (μ.restrict K) → ∫⁻ x in K, φ x ∂μ ≠ ⊤ →
+      Tendsto (fun k ↦ ∫⁻ x in K, ‖χ k x - 1‖ₑ * φ x ∂μ) atTop (𝓝 0) := fun φ hφ hφK ↦ by
+    rw [← lintegral_zero (μ := μ.restrict K)]
+    refine tendsto_lintegral_of_dominated_convergence' φ (hχm · hφ)
+      (fun k ↦ ae_of_all _ fun x ↦ mul_le_of_le_one_left zero_le (hχb k x)) hφK ?_
+    filter_upwards [hne] with x hx
+    have hev : ∀ᶠ k in atTop, 2 / a k ≤ ‖x - x₀‖ :=
+      (tendsto_const_nhds.div_atTop hat).eventually
+        (ge_mem_nhds (norm_pos_iff.2 (sub_ne_zero.2 hx)))
+    exact tendsto_const_nhds.congr' (hev.mono fun k hk ↦ by simp [hχ1 k x hk])
+  have hfK := hfi.integrableOn_compact_subset hKΩ hK
+  have hDfK := hDfi.integrableOn_compact_subset hKΩ hK
+  refine ⟨Ω, fun k x ↦ χ k x • f x, fun k ↦ fderiv ℝ fun x ↦ χ k x • f x, hKΩ,
+    Eventually.of_forall fun k ↦ hasWeakFDeriv_of_contDiffOn (hg k), ?_, ?_⟩
+  · refine (hconv _ hfK.1.eNorm hfK.2.ne).congr fun k ↦ lintegral_congr fun x ↦ ?_
+    rw [← eNorm_smul, sub_smul, one_smul]
+  -- the error term with `Dχₖ` is at most `3 M r⁻¹ ∫_{B(x₀, r)} |f|`, `r = 3 / aₖ`
   have hr : Tendsto (fun k ↦ 3 / a k) atTop (𝓝[>] 0) :=
     tendsto_nhdsWithin_iff.2 ⟨tendsto_const_nhds.div_atTop hat,
       Eventually.of_forall fun k ↦ div_pos three_pos (ha k)⟩
-  have hχlim : ∀ x, x ≠ x₀ → Tendsto (fun k ↦ χ k x) atTop (𝓝 1) := fun x hx ↦ by
-    have hpos : 0 < ‖x - x₀‖ := norm_pos_iff.2 (sub_ne_zero.2 hx)
-    have hev : ∀ᶠ k in atTop, 2 / a k ≤ ‖x - x₀‖ :=
-      (tendsto_const_nhds.div_atTop hat).eventually (ge_mem_nhds hpos)
-    exact tendsto_const_nhds.congr' (hev.mono fun k hk ↦ (hχ1 k x hk).symm)
-  -- the three limits
-  have hI1 : Integrable (fun x ↦ fderiv ℝ φ x v • f x) μ :=
-    integrable_fderiv_testFunction_smul φ v hfi
-  have hI2 : Integrable (fun x ↦ φ x • fderiv ℝ f x v) μ := TestFunction.integrable_smul φ (hDv v)
-  have hAi : ∀ k, Integrable (fun x ↦ (χ k x * fderiv ℝ φ x v) • f x) μ := fun k ↦
-    (hI1.bdd_smul 1 (hχs k).continuous.aestronglyMeasurable (ae_of_all _ (hχb k))).congr
-      (ae_of_all _ fun x ↦ by simp [mul_smul])
-  have hBi : ∀ k, Integrable (fun x ↦ (φ x * fderiv ℝ (χ k) x v) • f x) μ := fun k ↦
-    ((integrable_fderiv_testFunction_smul (ψ k) v hfiΩ').sub (hAi k)).congr
-      (ae_of_all _ fun x ↦ by simp [hDψ, add_smul])
-  have hA : Tendsto (fun k ↦ ∫ x, (χ k x * fderiv ℝ φ x v) • f x ∂μ) atTop
-      (𝓝 (∫ x, fderiv ℝ φ x v • f x ∂μ)) := by
-    refine tendsto_integral_of_dominated_convergence (fun x ↦ ‖fderiv ℝ φ x v • f x‖)
-      (fun k ↦ (hAi k).1) hI1.norm (fun k ↦ ae_of_all _ fun x ↦ ?_) ?_
-    · rw [mul_smul, norm_smul]
-      exact mul_le_of_le_one_left (norm_nonneg _) (hχb k x)
-    · filter_upwards [hne] with x hx
-      simpa using ((hχlim x hx).mul_const (fderiv ℝ φ x v)).smul_const (f x)
-  have hC : Tendsto (fun k ↦ ∫ x, ψ k x • fderiv ℝ f x v ∂μ) atTop
-      (𝓝 (∫ x, φ x • fderiv ℝ f x v ∂μ)) := by
-    refine tendsto_integral_of_dominated_convergence (fun x ↦ ‖φ x • fderiv ℝ f x v‖)
-      (fun k ↦ ?_) hI2.norm (fun k ↦ ae_of_all _ fun x ↦ ?_) ?_
-    · exact ((hI2.bdd_smul 1 (hχs k).continuous.aestronglyMeasurable
-        (ae_of_all _ (hχb k))).congr (ae_of_all _ fun x ↦ by simp [hψ, mul_smul])).1
-    · rw [hψ, mul_smul, norm_smul]
-      exact mul_le_of_le_one_left (norm_nonneg _) (hχb k x)
-    · filter_upwards [hne] with x hx
-      simpa [hψ] using ((hχlim x hx).mul_const (φ x)).smul_const (fderiv ℝ f x v)
-  have hB : Tendsto (fun k ↦ ∫ x, (φ x * fderiv ℝ (χ k) x v) • f x ∂μ) atTop (𝓝 0) := by
-    obtain ⟨C, hC⟩ := φ.continuous.norm.bddAbove_range_of_hasCompactSupport
-      φ.hasCompactSupport.norm
-    have hCφ : ∀ x, ‖φ x‖ ≤ C := fun x ↦ hC ⟨x, rfl⟩
-    have hC0 : 0 ≤ C := (norm_nonneg _).trans (hCφ 0)
-    have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
-    set K := C * (M * ‖v‖)
-    have hK0 : 0 ≤ K := by positivity
-    have hle : ∀ k, ‖∫ x, (φ x * fderiv ℝ (χ k) x v) • f x ∂μ‖ₑ ≤ ENNReal.ofReal (3 * K) *
-        (ENNReal.ofReal (3 / a k)⁻¹ * ∫⁻ x in ball x₀ (3 / a k), ‖f x‖ₑ ∂μ) := fun k ↦ by
-      refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
-      calc ∫⁻ x, ‖(φ x * fderiv ℝ (χ k) x v) • f x‖ₑ ∂μ
-          ≤ ∫⁻ x, (ball x₀ (3 / a k)).indicator
-            (fun x ↦ ENNReal.ofReal (K * a k) * ‖f x‖ₑ) x ∂μ := by
-            refine lintegral_mono fun x ↦ ?_
-            by_cases hx : x ∈ ball x₀ (3 / a k)
-            · rw [indicator_of_mem hx, eNorm_smul, ← ofReal_norm]
-              gcongr
-              rw [norm_mul]
-              calc ‖φ x‖ * ‖fderiv ℝ (χ k) x v‖ ≤ C * (a k * (M * ‖v‖)) :=
-                    mul_le_mul (hCφ x) (hDχb k x) (norm_nonneg _) hC0
-                _ = K * a k := by ring
-            · rw [indicator_of_notMem hx]
-              rw [mem_ball, dist_eq_norm, not_lt] at hx
-              simp [hDχ0 k x hx]
-        _ = ENNReal.ofReal (K * a k) * ∫⁻ x in ball x₀ (3 / a k), ‖f x‖ₑ ∂μ := by
-            rw [lintegral_indicator measurableSet_ball,
-              lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-        _ = _ := by
-            rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-            congr 2
-            field_simp
-    have hlim' : Tendsto (fun k ↦ ENNReal.ofReal (3 * K) *
-        (ENNReal.ofReal (3 / a k)⁻¹ * ∫⁻ x in ball x₀ (3 / a k), ‖f x‖ₑ ∂μ)) atTop (𝓝 0) := by
-      have := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal (3 * K)) (hlim.comp hr)
-        (Or.inr ENNReal.ofReal_ne_top)
-      rwa [mul_zero] at this
-    have hen : Tendsto (fun k ↦ ‖∫ x, (φ x * fderiv ℝ (χ k) x v) • f x ∂μ‖ₑ) atTop (𝓝 0) :=
-      tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim' (fun _ ↦ zero_le)
-        hle
-    rw [tendsto_zero_iff_norm_tendsto_zero]
-    have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hen
-    simpa [Function.comp_def, toReal_eNorm] using this
-  -- conclusion
-  have hsum : ∀ k, ∫ x, (χ k x * fderiv ℝ φ x v) • f x ∂μ +
-      ∫ x, (φ x * fderiv ℝ (χ k) x v) • f x ∂μ = -∫ x, ψ k x • fderiv ℝ f x v ∂μ := fun k ↦ by
-    rw [← key k, ← integral_add (hAi k) (hBi k)]
-    congr 1; ext x; rw [hDψ, add_smul]
-  have h := tendsto_nhds_unique (hA.add hB) (hC.neg.congr fun k ↦ (hsum k).symm)
-  simpa using h
+  have hB := (hconv _ hDfK.1.eNorm hDfK.2.ne).add
+    (ENNReal.Tendsto.const_mul (a := ENNReal.ofReal (3 * M)) (hlim.comp hr)
+      (Or.inr ENNReal.ofReal_ne_top))
+  rw [mul_zero, add_zero] at hB
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hB (fun _ ↦ zero_le)
+    fun k ↦ ?_
+  calc _ ≤ ∫⁻ x in K, ‖χ k x - 1‖ₑ * ‖fderiv ℝ f x‖ₑ + (ball x₀ (3 / a k)).indicator
+        (fun x ↦ ENNReal.ofReal (3 * M) * ENNReal.ofReal (3 / a k)⁻¹ * ‖f x‖ₑ) x ∂μ := by
+        refine lintegral_mono_ae ?_
+        filter_upwards [hne, ae_restrict_mem hK.measurableSet] with x hx hxK
+        rw [fderiv_fun_smul ((hχs k).differentiable (by simp) x)
+          ((hfx x (hKΩ hxK) hx).differentiableAt one_ne_zero), add_sub_right_comm,
+          indicator_mul_left _ (fun _ ↦ _) fun x ↦ ‖f x‖ₑ]
+        refine le_trans (eNorm_add_le (E := E →L[ℝ] F) _ _) (add_le_add ?_ ?_)
+        · rw [← eNorm_smul, sub_smul (χ k x), one_smul]
+        · rw [← ofReal_norm, ContinuousLinearMap.norm_smulRight_apply,
+            ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm]
+          exact mul_le_mul_left (hDχb k x) _
+    _ ≤ _ := by
+        rw [lintegral_add_left' (hχm k hDfK.1.eNorm)]
+        refine add_le_add le_rfl ((setLIntegral_le_lintegral _ _).trans_eq ?_)
+        simp only [Function.comp_apply]
+        rw [lintegral_indicator measurableSet_ball, lintegral_const_mul' _ _ (by finiteness),
+          mul_assoc]
 
 /-! ### Radial calculus -/
 
@@ -332,35 +272,6 @@ private theorem hasFDerivAt_log_neg_log_norm {x : E} (hx0 : x ≠ 0)
   ring
 
 variable [Nontrivial E]
-
-omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
-/-- `∫_{B(0, r)} ‖x‖^{-1/2} dμ = n μ(B(0, 1)) r^{n - 1/2} / (n - 1/2)`, `n = dim E ≥ 1`. -/
-private theorem setIntegral_ball_norm_rpow [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    {r : ℝ} (hr : 0 ≤ r) :
-    ∫ x in ball (0 : E) r, ‖x‖ ^ (-(1 / 2 : ℝ)) ∂μ = finrank ℝ E * μ.real (ball 0 1) *
-      (r ^ ((finrank ℝ E : ℝ) - 1 / 2) / ((finrank ℝ E : ℝ) - 1 / 2)) := by
-  have hn0 : 1 ≤ finrank ℝ E := Module.finrank_pos (R := ℝ) (M := E)
-  have hn : (1 : ℝ) ≤ finrank ℝ E := by exact_mod_cast hn0
-  rw [← integral_indicator measurableSet_ball]
-  have e1 : (ball (0 : E) r).indicator (fun x ↦ ‖x‖ ^ (-(1 / 2 : ℝ))) =
-      fun x ↦ (Iio r).indicator (fun y : ℝ ↦ y ^ (-(1 / 2 : ℝ))) ‖x‖ := by
-    funext x; by_cases hx : ‖x‖ < r <;> simp [indicator, hx]
-  rw [e1, integral_fun_norm_addHaar μ]
-  have e2 : ∫ y in Ioi (0 : ℝ), y ^ (finrank ℝ E - 1) •
-      (Iio r).indicator (fun y : ℝ ↦ y ^ (-(1 / 2 : ℝ))) y =
-      ∫ y in Ioo (0 : ℝ) r, y ^ ((finrank ℝ E : ℝ) - 3 / 2) := by
-    have e3 : (fun y : ℝ ↦ y ^ (finrank ℝ E - 1) •
-        (Iio r).indicator (fun y : ℝ ↦ y ^ (-(1 / 2 : ℝ))) y) =
-        (Iio r).indicator fun y ↦ y ^ (finrank ℝ E - 1) * y ^ (-(1 / 2 : ℝ)) := by
-      funext y; by_cases hy : y < r <;> simp [indicator, hy]
-    rw [e3, setIntegral_indicator measurableSet_Iio, Ioi_inter_Iio]
-    refine setIntegral_congr_fun measurableSet_Ioo fun y hy ↦ ?_
-    rw [← Real.rpow_natCast, ← Real.rpow_add hy.1, Nat.cast_sub hn0]
-    congr 1; push_cast; ring
-  rw [e2, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hr,
-    integral_rpow (Or.inl (by linarith)), Real.zero_rpow (by linarith), sub_zero, nsmul_eq_mul,
-    smul_eq_mul, show (finrank ℝ E : ℝ) - 3 / 2 + 1 = (finrank ℝ E : ℝ) - 1 / 2 by ring]
-  ring
 
 /-- **`log log (1/|x|) ∈ Lⁿ(B(0, e⁻¹))`**. -/
 theorem memLp_log_neg_log_norm :
@@ -469,27 +380,20 @@ theorem hasWeakFDeriv_log_neg_log_norm (hn : 2 ≤ finrank ℝ E) :
       ENNReal.ofReal r⁻¹ * ∫⁻ x in ball 0 r, ‖Real.log (-Real.log ‖x‖)‖ₑ ∂μ ≤
         ENNReal.ofReal (C * r ^ (n - 3 / 2)) := by
     intro r hr hrR
-    have hint : IntegrableOn (fun x : E ↦ ‖x‖ ^ (-(1 / 2 : ℝ))) (ball 0 r) μ := by
-      refine (integrableOn_fun_norm_addHaar μ (f := fun y : ℝ ↦ y ^ (-(1 / 2 : ℝ)))).2 ?_
-      have h1 : IntegrableOn (fun y : ℝ ↦ y ^ (n - 3 / 2)) (Ioo 0 r) :=
-        (intervalIntegral.integrableOn_Ioo_rpow_iff hr).2 (by linarith)
-      refine h1.congr_fun (fun y hy ↦ ?_) measurableSet_Ioo
-      simp only [smul_eq_mul]
-      rw [← Real.rpow_natCast, Nat.cast_sub (by omega), Nat.cast_one, ← Real.rpow_add hy.1]
-      congr 1; simp only [n]; ring
     have hne : ∀ᵐ x ∂μ, x ≠ (0 : E) := measure_eq_zero_iff_ae_notMem.1 (measure_singleton 0)
     have h1 : ∫⁻ x in ball 0 r, ‖Real.log (-Real.log ‖x‖)‖ₑ ∂μ ≤
-        ∫⁻ x in ball 0 r, ENNReal.ofReal (2 * ‖x‖ ^ (-(1 / 2 : ℝ))) ∂μ := by
+        ∫⁻ x in ball 0 r, ENNReal.ofReal 2 * ‖x‖ₑ ^ (-(1 / 2 : ℝ)) ∂μ := by
       refine lintegral_mono_ae ?_
       filter_upwards [ae_restrict_mem measurableSet_ball, ae_restrict_of_ae hne] with x hx hx0
       rw [mem_ball_zero_iff] at hx
-      rw [← ofReal_norm, Real.norm_eq_abs]
+      rw [← ofReal_norm, ← ofReal_norm x, ENNReal.ofReal_rpow_of_pos (norm_pos_iff.2 hx0),
+        ← ENNReal.ofReal_mul zero_le_two, Real.norm_eq_abs]
       exact ENNReal.ofReal_le_ofReal (abs_log_neg_log_norm_le hx0 (hx.trans_le hrR))
-    rw [← ofReal_integral_eq_lintegral_ofReal (hint.const_mul 2)
-      (Eventually.of_forall fun x ↦ by positivity), integral_const_mul,
-      setIntegral_ball_norm_rpow hr.le] at h1
+    rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_ball_norm_rpow μ (by linarith) hr,
+      ← ofReal_measureReal measure_ball_lt_top.ne] at h1
     refine (mul_le_mul_of_nonneg_left h1 zero_le).trans (le_of_eq ?_)
-    rw [← ENNReal.ofReal_mul (by positivity)]
+    rw [← ENNReal.ofReal_mul' measureReal_nonneg, ← ENNReal.ofReal_mul zero_le_two,
+      ← ENNReal.ofReal_mul (by positivity), ← sub_eq_add_neg]
     congr 1
     have : r ^ (n - 1 / 2) = r * r ^ (n - 3 / 2) := by
       rw [show n - 1 / 2 = 1 + (n - 3 / 2) by ring, Real.rpow_add hr, Real.rpow_one]

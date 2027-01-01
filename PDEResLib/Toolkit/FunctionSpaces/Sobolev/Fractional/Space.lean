@@ -190,6 +190,7 @@ instance : CoeFun (WspSpace μ Ω p s F) (fun _ ↦ E → F) :=
   ⟨fun u ↦ u.toLp⟩
 
 /-- The coercion to functions is the coercion of the class in `Lᵖ`. -/
+@[nolint synTaut]
 theorem coeFn_def (u : WspSpace μ Ω p s F) : (u : E → F) = u.toLp := rfl
 
 /-- An element of the Sobolev space is determined by its class in `Lᵖ`. -/

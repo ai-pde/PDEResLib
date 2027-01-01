@@ -120,8 +120,8 @@ theorem exists_lipschitz_cutoff [FiniteDimensional ℝ E] {F : E → E} (hF : Co
   have hR : 0 ≤ max R 0 := le_max_right _ _
   let χ : ContDiffBump (0 : E) := ⟨max R 0 + 1, max R 0 + 2, by linarith, by linarith⟩
   refine ⟨fun x ↦ χ x • F x, χ.contDiff.smul hF, ?_, fun x hx ↦ ?_⟩
-  · exact ODE.ParameterFlow.exists_lipschitzWith_of_hasCompactSupport (χ.contDiff.smul hF)
-      χ.hasCompactSupport.smul_right
+  · exact ContDiff.lipschitzWith_of_hasCompactSupport χ.hasCompactSupport.smul_right
+      (χ.contDiff.smul hF) one_ne_zero
   · have h1 : χ x = 1 := by
       refine χ.one_of_mem_closedBall ?_
       rw [mem_closedBall_zero_iff] at hx ⊢

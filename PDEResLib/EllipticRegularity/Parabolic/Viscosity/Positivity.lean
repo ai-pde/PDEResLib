@@ -23,6 +23,11 @@ cylinder directly after it.
 
 * `exists_le_of_measure_le`, `exists_le_of_le_ball`: the two statements above.
 * `exists_le_forward_of_measure_le`: the combination.
+
+## References
+
+* L. Wang, *On the regularity theory of fully nonlinear parabolic equations: I*, Comm. Pure Appl.
+  Math. 45 (1992), 27–76.
 -/
 
 open MeasureTheory Metric Filter Topology Set

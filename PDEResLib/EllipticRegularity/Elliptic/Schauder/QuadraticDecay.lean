@@ -180,7 +180,7 @@ theorem exists_quadPoly_hessianTrace_eq {lam : ℝ} (hlam : 0 < lam) {A₀ : (�
       _ = _ := by ring
 
 /-- For `α < 1` and small `θ`, the number `C θ³` is small with respect to `θ^{2+α}`. -/
-theorem exists_mul_cube_le {α C θ₁ : ℝ} (hα1 : α < 1) (_hC : 0 < C) (hθ₁ : 0 < θ₁) :
+theorem exists_mul_cube_le {α C θ₁ : ℝ} (hα1 : α < 1) (hθ₁ : 0 < θ₁) :
     ∃ θ, 0 < θ ∧ θ ≤ θ₁ ∧ C * θ ^ 3 ≤ θ ^ (2 + α) / 2 := by
   obtain ⟨θ, h1, h2, h3⟩ := exists_mul_rpow_le_mul_rpow (by linarith : 2 + α < 3) C
     (by norm_num : (0 : ℝ) < 1 / 2) hθ₁
@@ -205,7 +205,7 @@ theorem exists_quadratic_approximation (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
         eLpNorm (u - quadPoly z c l B) 2 ((euclidean d).avgMeasure z r) ≤
           ENNReal.ofReal (C * (X + ρ ^ 2 * |f₀| + ρ ^ 2 * M) * (r / ρ) ^ (2 + α)) := by
   obtain ⟨C₁, θ₁, hC₁, hθ₁, hθ₁1, hdec⟩ := exists_quadratic_decay d hlam Lam
-  obtain ⟨θ, hθ, hθθ₁, hCθ⟩ := exists_mul_cube_le hα1 hC₁ hθ₁
+  obtain ⟨θ, hθ, hθθ₁, hCθ⟩ := exists_mul_cube_le (C := C₁) hα1 hθ₁
   have hθ1 : θ < 1 := hθθ₁.trans_lt hθ₁1
   have hβ : (0 : ℝ) ≤ 2 + α := by positivity
   obtain ⟨C₂, hC₂, hiter⟩ := exists_approximation_of_improvement (euclidean (d : ℕ)) one_le_two hβ

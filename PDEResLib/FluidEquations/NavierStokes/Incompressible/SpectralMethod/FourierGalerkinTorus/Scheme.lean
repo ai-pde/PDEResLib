@@ -40,7 +40,8 @@ open scoped InnerProductSpace RealInnerProductSpace PDEResLib.TorusSobolev Compl
 
 namespace FluidEquations.IncompressibleTorus
 
-open AbstractGalerkin PDEResLib PDEResLib.TorusSobolev.VectorField
+open PDEResLib hiding bracket bracket_pos bracket_sq
+open AbstractGalerkin PDEResLib.TorusSobolev.VectorField
 open PDEResLib.TorusSobolev (VectorField Solenoidal conv conv_comm sobolevConst
   sobolevConst_nonneg normSq normSq_nonneg bracket bracket_pos bracket_sq rpow_bracket_pos)
 

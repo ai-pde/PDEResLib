@@ -13,6 +13,11 @@ continuous. The kernel need not be symmetric.
   a function of the fractional De Giorgi class.
 * `exists_ae_abs_le_of_isNonlocalWeakSol_of_memLp`: **local boundedness**.
 * `exists_holder_representative_of_isNonlocalWeakSol_of_memLp`: **Hölder continuity**.
+
+## References
+
+* M. Kassmann, M. Weidner, *Nonlocal operators related to nonsymmetric forms I: Hölder estimates*,
+  Math. Ann. 393 (2025).
 -/
 
 open MeasureTheory Metric Set Filter PDEResLib

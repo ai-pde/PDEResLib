@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.BD.Strain
+import PDEResLib.Toolkit.MeasureTheory.Integrals.AECompactExhaustion
 
 /-!
 # Infinitesimal rigid motions and the kernel of the strain
@@ -403,9 +404,7 @@ theorem exists_mem_rigidMotions_ae_eq_ball (hu : LocallyIntegrableOn u Ω μ)
   have hKΩ' : K ⊆ Ω' := self_subset_thickening hδ K
   set φ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
   have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   set ψ : ℕ → E → E := fun j ↦ (φ j).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u
   have hconv := tendsto_eLpNorm_restrict_normed_convolution_sub (μ := μ) hK hKΩ' hφ le_rfl
     ENNReal.one_ne_top (memLp_one_iff_integrable.2 (hui.mono_set hΩ'))

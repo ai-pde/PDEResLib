@@ -19,6 +19,11 @@ diffeomorphism in `C^{2,α}_loc` which maps the domain to a half-space.
 * `contDiffHolderOn_two_comp`: compositions of maps in `C^{2,α}_loc`.
 * `HasHolderBoundary.nonempty_boundaryChart`: existence of charts.
 * `BoundaryChart.exists_bounds`: the bounds of the maps of a chart.
+
+## References
+
+* D. Gilbarg, N. S. Trudinger, *Elliptic Partial Differential Equations of Second Order*, Springer,
+  2001, Section 6.2.
 -/
 
 open Metric Set Filter Bornology TopologicalSpace

@@ -248,8 +248,8 @@ theorem exists_hessian_absorption_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 < α)
       R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) z‖ ≤ C * (S + Φ) + θ * (R ^ 2 * P) := by
   obtain ⟨σ₀, C₁, hσ₀, hσ₀1, hC₁, hloc⟩ :=
     exists_local_hessian_estimate_halfSpace d hα hα1 hlam Lam
-  obtain ⟨σ, hσ, hσ4, hσκ⟩ := exists_mul_rpow_le (a := C₁ * ((d + 1) * κ) / θ) hα (by positivity)
-  obtain ⟨τ, hτ, hτ4, hτκ⟩ := exists_mul_rpow_le (a := 6 * κ * C₁ / θ) one_pos (by positivity)
+  obtain ⟨σ, hσ, hσ4, hσκ⟩ := exists_mul_rpow_le (a := C₁ * ((d + 1) * κ) / θ) hα
+  obtain ⟨τ, hτ, hτ4, hτκ⟩ := exists_mul_rpow_le (a := 6 * κ * C₁ / θ) one_pos
   rw [Real.rpow_one] at hτκ
   refine ⟨C₁ * (1 / σ ^ 2 + 2 + 24 * κ / τ + 2 * κ), by positivity,
     fun U z R Φ S P ℓ a A b c f u hU hsub hℓ hz hR hco hsym hu hu0 heq hf0 hf h0 h2 ↦ ?_⟩

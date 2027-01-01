@@ -15,6 +15,11 @@ the boundary, if `A` is of class `C^{1,α}` and `b` and `f` are of class `C^α`.
 * `BoundaryChart.contDiffHolderOn_matrix`: the regularity of the matrix on the flat side.
 * `BoundaryChart.exists_holderTwoBound_of_memWkpZero`: the regularity near a boundary point.
 * `IsClassicalSolution.exists_holderTwoBound_of_memWkpZero`: the regularity in `Ω`.
+
+## References
+
+* D. Gilbarg, N. S. Trudinger, *Elliptic Partial Differential Equations of Second Order*, Springer,
+  2001, Chapter 6.
 -/
 
 open Metric Set Filter Bornology TopologicalSpace MeasureTheory

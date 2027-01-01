@@ -21,6 +21,11 @@ functions `f_a`.
 * `integral_secondDiff_jumpAverage`: the operators commute with the averages.
 * `IsPointwiseConcaveSol.le_nonlocalPucciPlus_jumpAverage`: the averages are subsolutions.
 * `IsPointwiseConcaveSol.isNonlocalPucciSub_jumpAverage`: the same in the viscosity sense.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *The Evans–Krylov theorem for nonlocal fully nonlinear equations*,
+  Ann. of Math. 174 (2011), §3 (averages of subsolutions).
 -/
 
 open MeasureTheory Metric Set

@@ -365,9 +365,7 @@ theorem exists_isCollisionInvariant_of_smallDisplacementDirichletForm_eq_zero
   let φ : ℕ → ContDiffBump (0 : Vel d) :=
     fun n ↦ PDEResLib.bumpOfRadius (Vel d) (1 / ((n : ℝ) + 1))
   have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
-    (PDEResLib.tendsto_bumpOfRadius_rOut (Vel d)).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    PDEResLib.tendsto_bumpOfRadius_one_div_rOut (Vel d)
   have : NeZero d := ⟨by omega⟩
   refine exists_isCollisionInvariant_of_ae_pointwise_limit
     (f := fun n ↦ (φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ψ)

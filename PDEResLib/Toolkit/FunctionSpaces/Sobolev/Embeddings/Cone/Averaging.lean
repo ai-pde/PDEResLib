@@ -411,10 +411,7 @@ theorem eLpNorm_le_of_tendstoInMeasure_of_dyadic {Fs : ℕ → α → F} {g : α
     gcongr
     rw [← ENNReal.tsum_geometric]
     exact sum_le_tsum _
-  obtain ⟨ns, _, hae⟩ := hlim.exists_seq_tendsto_ae
-  have hg := aestronglyMeasurable_of_tendsto_ae atTop (fun i ↦ hF (ns i)) hae
-  exact (Lp.eLpNorm_lim_le_liminf_eLpNorm (fun i ↦ hF (ns i)) g hg hae).trans
-    (liminf_le_of_frequently_le' (Frequently.of_forall fun i ↦ hbound (ns i)))
+  exact eLpNorm_le_of_tendstoInMeasure (Eventually.of_forall hbound) hlim hF
 
 end Interpolation
 

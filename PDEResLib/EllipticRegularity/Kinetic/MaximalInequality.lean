@@ -30,6 +30,11 @@ undercounts the measure of the enlarged cylinder.
   Vitali lemma `Vitali.exists_disjoint_subfamily_covering_enlargement` (with `τ = 2`) extracts a
   disjoint subfamily whose enlargements still cover. Disjoint sets of positive measure are
   countably many, and summing `κ |Q| ≤ ∫_Q |g|` over the disjoint family gives the bound.
+
+## References
+
+* C. Imbert, *De Giorgi's regularity theory for elliptic, parabolic and kinetic equations*,
+  arXiv:2601.15238, Lemma 4.10.4.
 -/
 
 open MeasureTheory Metric Set

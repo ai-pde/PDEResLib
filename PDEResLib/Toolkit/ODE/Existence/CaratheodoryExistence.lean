@@ -32,7 +32,6 @@ coordinatewise in a basis of `E`.
 open Set Filter Metric MeasureTheory BoundedContinuousFunction
 open scoped Topology Interval
 
-
 /-! ## Assumptions of the Carathéodory existence theorem -/
 
 /-- Prop structure holding the assumptions of the Carathéodory existence theorem.
@@ -449,60 +448,22 @@ are controlled by increments of the primitive of `m`. -/
 lemma norm_integral_comp_le {u : ℝ → E} (hu : GoodFun x0 b u) {c d : ℝ}
     (hc : c ∈ Icc (t0 - h) (t0 + h)) (hd : d ∈ Icc (t0 - h) (t0 + h)) :
     ‖∫ s in c..d, f s (u s)‖ ≤ |prim t0 h m d - prim t0 h m c| := by
-  have key : ∀ c' d' : ℝ, c' ∈ Icc (t0 - h) (t0 + h) → d' ∈ Icc (t0 - h) (t0 + h) →
-      c' ≤ d' → ‖∫ s in c'..d', f s (u s)‖ ≤ |prim t0 h m d' - prim t0 h m c'| := by
-    intro c' d' hc' hd' hcd
-    have hsub : Ioc c' d' ⊆ Icc (t0 - h) (t0 + h) :=
-      le_trans Ioc_subset_Icc_self (Icc_subset_Icc hc'.1 hd'.2)
-    have hint : IntegrableOn (fun s ↦ f s (u s)) (Ioc c' d') :=
-      (S.integrableOn_comp hu).mono_set hsub
-    have hmint : IntegrableOn m (Ioc c' d') := S.m_int.mono_set hsub
-    have h1 : ‖∫ s in c'..d', f s (u s)‖ ≤ ∫ s in Ioc c' d', ‖f s (u s)‖ := by
-      rw [intervalIntegral.integral_of_le hcd]
-      exact norm_integral_le_integral_norm _
-    have h2 : (∫ s in Ioc c' d', ‖f s (u s)‖) ≤ ∫ s in Ioc c' d', m s := by
-      refine setIntegral_mono_ae_restrict hint.norm hmint ?_
-      have hb : ∀ᵐ s ∂volume.restrict (Ioc c' d'), ∀ x ∈ closedBall x0 b, ‖f s x‖ ≤ m s :=
-        ae_mono (Measure.restrict_mono hsub le_rfl) S.bound
-      filter_upwards [hb] with s hs
-      exact hs _ (hu.2 s)
-    have h3 : (∫ s in Ioc c' d', m s) = prim t0 h m d' - prim t0 h m c' := by
-      rw [← intervalIntegral.integral_of_le hcd]
-      exact S.integral_m_eq_prim hc' hd'
-    calc ‖∫ s in c'..d', f s (u s)‖ ≤ ∫ s in Ioc c' d', m s := le_trans h1 h2
-      _ = prim t0 h m d' - prim t0 h m c' := h3
-      _ ≤ |prim t0 h m d' - prim t0 h m c'| := le_abs_self _
-  rcases le_total c d with hcd | hdc
-  · exact key c d hc hd hcd
-  · have := key d c hd hc hdc
-    rw [intervalIntegral.integral_symm, norm_neg, abs_sub_comm]
-    exact this
+  have hsub : Ι c d ⊆ Icc (t0 - h) (t0 + h) :=
+    uIoc_subset_uIcc.trans (Set.uIcc_subset_Icc hc hd)
+  rw [← S.integral_m_eq_prim hc hd]
+  refine intervalIntegral.norm_integral_le_abs_of_norm_le ?_ (S.intervalIntegrable_m hc hd)
+  filter_upwards [ae_mono (Measure.restrict_mono hsub le_rfl) S.bound] with s hs
+  exact hs _ (hu.2 s)
 
 omit [NormedSpace ℝ E] [CompleteSpace E] in
 /-- The primitive is bounded by the total mass, hence by `b`. -/
 lemma abs_prim_le (τ : ℝ) : |prim t0 h m τ| ≤ ∫ s in Icc (t0 - h) (t0 + h), m s := by
-  have hnn : ∀ s, 0 ≤ (Icc (t0 - h) (t0 + h)).indicator m s := fun s ↦
-    indicator_nonneg (fun s' _ ↦ S.m_nonneg s') s
-  have htotal : ∀ s : Set ℝ, (∫ x in s, (Icc (t0 - h) (t0 + h)).indicator m x) ≤
-      ∫ x in Icc (t0 - h) (t0 + h), m x := by
-    intro s
-    calc (∫ x in s, (Icc (t0 - h) (t0 + h)).indicator m x)
-        ≤ ∫ x, (Icc (t0 - h) (t0 + h)).indicator m x :=
-          setIntegral_le_integral S.integrable_indicator_m
-            (Eventually.of_forall hnn)
-      _ = ∫ x in Icc (t0 - h) (t0 + h), m x := integral_indicator measurableSet_Icc
-  rcases le_total t0 τ with hle | hge
-  · have h0 : 0 ≤ prim t0 h m τ := by
-      rw [prim, intervalIntegral.integral_of_le hle]
-      exact setIntegral_nonneg measurableSet_Ioc fun s _ ↦ hnn s
-    rw [abs_of_nonneg h0, prim, intervalIntegral.integral_of_le hle]
-    exact htotal _
-  · have h0 : prim t0 h m τ ≤ 0 := by
-      rw [prim, intervalIntegral.integral_of_ge hge]
-      simp only [neg_nonpos]
-      exact setIntegral_nonneg measurableSet_Ioc fun s _ ↦ hnn s
-    rw [abs_of_nonpos h0, prim, intervalIntegral.integral_of_ge hge, neg_neg]
-    exact htotal _
+  have hnn : ∀ s, 0 ≤ (Icc (t0 - h) (t0 + h)).indicator m s :=
+    indicator_nonneg fun s _ ↦ S.m_nonneg s
+  rw [← integral_indicator measurableSet_Icc]
+  refine (intervalIntegral.norm_integral_le_integral_norm_uIoc (E := ℝ)).trans ?_
+  simp only [Real.norm_of_nonneg (hnn _)]
+  exact setIntegral_le_integral S.integrable_indicator_m (Eventually.of_forall hnn)
 
 end Prim
 

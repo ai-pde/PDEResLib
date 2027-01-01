@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkp
 
 /-!
 # Weak derivatives and Sobolev spaces under linear changes of variables
@@ -47,9 +47,10 @@ isometries.
 
 All results are deduced from one statement for a homeomorphism `T : E ≃ₜ E'` with constant
 derivative `A` (an affine homeomorphism) and smooth inverse, which pushes `μ` forward to `c • μ'`
-(`PDEResLib.HasWeakLineDeriv.comp_homeomorph_of_map_eq` and its `HasWeakFDeriv`, `MemWkp`
-analogues). This covers continuous linear equivalences and translations at once. The converse
-directions are obtained by applying the direct ones to the inverse map.
+(`PDEResLib.HasWeakLineDeriv.comp_homeomorph_of_map_eq` and its `HasWeakFDeriv`,
+`HasWeakFTaylorSeriesUpTo`, `MemWkp` analogues). This covers continuous linear equivalences
+and translations at once. The converse directions are obtained by applying the direct ones to the
+inverse map.
 -/
 
 open MeasureTheory TopologicalSpace Distributions Set
@@ -256,18 +257,18 @@ theorem HasWeakFDeriv.comp_homeomorph_of_map_eq {Df : E' → E' →L[ℝ] F}
       (locallyIntegrableOn_comp_homeomorph_of_map_eq T hμ Ω'.isOpen h.1),
     fun v ↦ (h.2 (A v)).comp_homeomorph_of_map_eq T hμ hA hT⟩
 
-/-- **Sobolev functions under an affine change of variables** `T` with linear part `A`: if
-`f ∈ W^{k,p}(Ω')`, then `f ∘ T ∈ W^{k,p}(T⁻¹(Ω'))`, with `j`-th derivative
-`x ↦ (D^j f (T x)).compContinuousLinearMap (fun _ ↦ A)`. -/
-theorem MemWkp.comp_homeomorph_of_map_eq {p : ℝ≥0∞} {k : ℕ} (h : MemWkp μ' Ω' p k f) :
-    MemWkp μ (Opens.comap ⟨T, T.continuous⟩ Ω') p k (f ∘ T) := by
-  obtain ⟨D, h0, hp, hd⟩ := h
-  refine ⟨fun j x ↦ (D j (T x)).compContinuousLinearMap fun _ ↦ A, fun x ↦ ?_,
-    fun j hj ↦ ?_, fun j hj ↦ ?_⟩
+/-- **Weak differentials under an affine change of variables**: let `T` be a homeomorphism with
+constant derivative `A` and smooth inverse, pushing `μ` forward to `c • μ'`. If `D` is a family of
+weak differentials of `f` up to order `k` on `Ω'`, then `x ↦ (D j (T x)).compContinuousLinearMap
+(fun _ ↦ A)` is a family of weak differentials of `f ∘ T` on `T⁻¹(Ω')`. -/
+theorem HasWeakFTaylorSeriesUpTo.comp_homeomorph_of_map_eq {k : ℕ}
+    {D : (j : ℕ) → E' → E' [×j]→L[ℝ] F} (h : HasWeakFTaylorSeriesUpTo μ' Ω' k f D) :
+    HasWeakFTaylorSeriesUpTo μ (Opens.comap ⟨T, T.continuous⟩ Ω') k (f ∘ T)
+      (fun j x ↦ (D j (T x)).compContinuousLinearMap fun _ ↦ A) := by
+  obtain ⟨h0, hd⟩ := h
+  refine ⟨fun x ↦ ?_, fun j hj ↦ ?_⟩
   · ext m
     simp [h0]
-  · exact (ContinuousMultilinearMap.compContinuousLinearMapL fun _ ↦ A).comp_memLp'
-      (memLp_comp_homeomorph_of_map_eq T hμ (hp j hj))
   · have := ((hd j hj).comp_homeomorph_of_map_eq T hμ hA hT).continuousLinearMap_comp
       (ContinuousMultilinearMap.compContinuousLinearMapL fun _ ↦ A)
     convert this using 1
@@ -280,6 +281,17 @@ theorem MemWkp.comp_homeomorph_of_map_eq {p : ℝ≥0∞} {k : ℕ} (h : MemWkp 
       congr 1
       ext i
       refine Fin.cases ?_ (fun i ↦ ?_) i <;> simp
+
+/-- **Sobolev functions under an affine change of variables** `T` with linear part `A`: if
+`f ∈ W^{k,p}(Ω')`, then `f ∘ T ∈ W^{k,p}(T⁻¹(Ω'))`, with `j`-th derivative
+`x ↦ (D^j f (T x)).compContinuousLinearMap (fun _ ↦ A)`. -/
+theorem MemWkp.comp_homeomorph_of_map_eq {p : ℝ≥0∞} {k : ℕ} (h : MemWkp μ' Ω' p k f) :
+    MemWkp μ (Opens.comap ⟨T, T.continuous⟩ Ω') p k (f ∘ T) := by
+  obtain ⟨D, hD, hp⟩ := memWkp_iff.1 h
+  refine memWkp_iff.2 ⟨fun j x ↦ (D j (T x)).compContinuousLinearMap fun _ ↦ A,
+    hD.comp_homeomorph_of_map_eq T hμ hA hT, fun j hj ↦ ?_⟩
+  exact (ContinuousMultilinearMap.compContinuousLinearMapL fun _ ↦ A).comp_memLp'
+    (memLp_comp_homeomorph_of_map_eq T hμ (hp j hj))
 
 end Affine
 

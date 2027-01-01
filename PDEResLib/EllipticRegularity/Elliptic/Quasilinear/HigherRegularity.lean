@@ -17,6 +17,11 @@ holds in the form `tr(Da(∇u) D²u) = −f`, and the coefficients gain regulari
   equation at every point.
 * `IsQuasilinearSolution.exists_contDiffOn_infty`: for smooth `a` and `f`, weak solutions are
   smooth.
+
+## References
+
+* O. A. Ladyzhenskaya, N. N. Ural'tseva, *Linear and Quasilinear Elliptic Equations*, Academic
+  Press, 1968.
 -/
 
 open MeasureTheory TopologicalSpace Set Metric Filter

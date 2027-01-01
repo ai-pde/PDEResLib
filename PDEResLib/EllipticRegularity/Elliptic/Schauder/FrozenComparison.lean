@@ -14,6 +14,11 @@ controlled by the data and by the oscillation of `A`.
 
 * `IsWeakSolution.sub_affine`: the equation of `u − ℓ` for an affine function `ℓ`.
 * `IsWeakSolution.toReal_eLpNorm_weakFDeriv_sub_le`: the **comparison estimate**.
+
+## References
+
+* M. Giaquinta, L. Martinazzi, *An Introduction to the Regularity Theory for Elliptic Systems,
+  Harmonic Maps and Minimal Graphs*, Edizioni della Normale, 2012, Chapter 5.
 -/
 
 open MeasureTheory TopologicalSpace Set

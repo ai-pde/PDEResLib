@@ -1,5 +1,5 @@
+import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-import Mathlib.Analysis.ODE.Gronwall
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Transport.FirstOrderLocalExistence
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
@@ -375,35 +375,20 @@ theorem eq_along_flow_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ 
     have hf0 : f 0 = 0 := by
       obtain ⟨-, -, -, -, -, hi, hvγ⟩ := hgood' (hq 0 (by simpa using hε))
       simp only [hfdef, hψdef, hi, hvγ, sub_self]
-    have hzero : ∀ t' : ℝ, |t'| < ε → f t' = 0 := by
-      intro t' ht'
-      rcases le_or_gt 0 t' with h0 | h0
-      · -- forward time
-        have hsub : ∀ x ∈ Icc 0 t', |x| < ε := fun x hx ↦ by
-          rw [abs_of_nonneg hx.1]
-          exact lt_of_le_of_lt hx.2 (by rwa [abs_of_nonneg h0] at ht')
-        refine eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right (f := f) (f' := f')
-          (K := K) (a := 0) (b := t') ?_ ?_ hf0 ?_ t' ⟨h0, le_rfl⟩
-        · exact fun x hx ↦ (hderiv x (hsub x hx)).continuousAt.continuousWithinAt
-        · exact fun x hx ↦ (hderiv x (hsub x (Ico_subset_Icc_self hx))).hasDerivWithinAt
-        · exact fun x hx ↦ hbound x (hsub x (Ico_subset_Icc_self hx))
-      · -- backward time: apply Grönwall to `x ↦ f (-x)`
-        have hsub : ∀ x ∈ Icc 0 (-t'), |(-x)| < ε := fun x hx ↦ by
-          rw [abs_neg, abs_of_nonneg hx.1]
-          exact lt_of_le_of_lt hx.2 (by rwa [abs_of_neg h0] at ht')
-        have hderiv' : ∀ x ∈ Icc 0 (-t'), HasDerivAt (fun x ↦ f (-x)) (f' (-x) * (-1)) x :=
-          fun x hx ↦ (hderiv (-x) (hsub x hx)).comp x (hasDerivAt_neg x)
-        have := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right
-          (f := fun x ↦ f (-x)) (f' := fun x ↦ f' (-x) * (-1)) (K := K) (a := 0) (b := -t')
-          (fun x hx ↦ (hderiv' x hx).continuousAt.continuousWithinAt)
-          (fun x hx ↦ (hderiv' x (Ico_subset_Icc_self hx)).hasDerivWithinAt)
-          (by simpa using hf0)
-          (fun x hx ↦ by
-            rw [norm_mul, norm_neg, norm_one, mul_one]
-            exact hbound (-x) (hsub x (Ico_subset_Icc_self hx)))
-          (-t') ⟨by linarith, le_rfl⟩
-        simpa using this
-    exact sub_eq_zero.mp (hzero t ht)
+    -- `f` and `0` solve the linear equation `y' = (f' / f) y`, whose coefficient is at most `K`
+    have hEq : EqOn f 0 (Ioo (-ε) ε) := by
+      refine ODE_solution_unique_of_mem_Ioo (v := fun x y ↦ f' x / f x * y) (s := fun _ ↦ univ)
+        (K := K.toNNReal) (t₀ := 0) (fun x hx ↦ ?_) ⟨by linarith, hε⟩
+        (fun x hx ↦ ⟨(hderiv x (abs_lt.2 hx)).congr_deriv ?_, mem_univ _⟩)
+        (fun x _ ↦ ⟨by simp, mem_univ _⟩) hf0
+      · refine (LipschitzWith.of_dist_le_mul fun y z ↦ ?_).lipschitzOnWith
+        rw [Real.dist_eq, Real.dist_eq, ← mul_sub, abs_mul, Real.coe_toNNReal K (by positivity),
+          abs_div]
+        gcongr
+        exact div_le_of_le_mul₀ (abs_nonneg _) (by positivity) (hbound x (abs_lt.2 hx))
+      · refine (div_mul_cancel_of_imp fun h0 ↦ ?_).symm
+        simpa [h0] using hbound x (abs_lt.2 hx)
+    exact sub_eq_zero.mp (hEq (abs_lt.1 ht))
   refine Metric.eventually_nhds_iff.mpr ⟨ε, hε, fun q hq ↦ ?_⟩
   rw [Prod.dist_eq, max_lt_iff, Real.dist_eq (x := q.2), sub_zero] at hq
   exact (key q.1 q.2 hq.1 hq.2).symm

@@ -10,6 +10,10 @@ import PDEResLib.EllipticRegularity.Elliptic.Viscosity.PointEstimate
 * `exists_setLAverage_rpow_le_mul_add_of_isPucciSuper_ball` — the same in any ball: for `u ≥ 0` in
   `S̄(λ, Λ, f)` in `B_R(z)`,
   `(⨍_{B_{R/4}(z)} u^ε)^{1/ε} ≤ C (u(x) + R ‖f‖_{L^d(B_R(z))})` for `x ∈ B_{R/4}(z)`.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Theorem 4.8.
 -/
 
 open MeasureTheory Metric

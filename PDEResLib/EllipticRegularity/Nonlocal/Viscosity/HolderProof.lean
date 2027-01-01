@@ -13,6 +13,11 @@ for the `L^ε` lemma:
   `α` is small;
 * `exists_oscillation_decay_of_isNonlocalPucci` — the oscillation of `u` on `B_{N^{−k}}` is
   `≤ N^{−αk}`, for `|u| ≤ 1/2`.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *Regularity theory for fully nonlinear integro-differential
+  equations*, Comm. Pure Appl. Math. 62 (2009), Lemma 11.2.
 -/
 
 open MeasureTheory Metric Set

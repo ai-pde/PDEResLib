@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.MeasureTheory.Convolution.ApproximateIdentity
+import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungENNReal
 import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 
 /-!
@@ -388,12 +389,19 @@ theorem bumpOfRadius_rOut_eq_two_mul_rIn (ε : ℝ) :
   split_ifs <;> dsimp only <;> ring
 
 variable (E) in
-/-- The radius of `bumpOfRadius E ε` tends to `0` as `ε → 0⁺`. For the standard mollifier sequence
-`bumpOfRadius E (1 / (n + 1))`, compose with `tendsto_one_div_add_atTop_nhds_zero_nat`. -/
+/-- The radius of `bumpOfRadius E ε` tends to `0` as `ε → 0⁺`. -/
 theorem tendsto_bumpOfRadius_rOut :
     Tendsto (fun ε ↦ (bumpOfRadius E ε).rOut) (𝓝[>] 0) (𝓝 0) :=
   (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id).congr'
     (eventually_nhdsWithin_of_forall fun _ hε ↦ (bumpOfRadius_rOut hε).symm)
+
+variable (E) in
+/-- The radii of the standard mollifier sequence `bumpOfRadius E (1 / (n + 1))` tend to `0`. -/
+theorem tendsto_bumpOfRadius_one_div_rOut :
+    Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
+  (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
+    ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
+      .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
 
 end BumpOfRadius
 
@@ -470,23 +478,8 @@ omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Borel
 theorem lintegral_mul_rpow_le {w h : E → ℝ≥0∞} (hw : Measurable w) (hh : Measurable h)
     (hw1 : ∫⁻ t, w t ∂μ = 1) {q : ℝ} (hq : 1 ≤ q) :
     (∫⁻ t, w t * h t ∂μ) ^ q ≤ ∫⁻ t, w t * h t ^ q ∂μ := by
-  have hq0 : 0 < q := by linarith
-  have hexp1 : (0 : ℝ) ≤ 1 / q := by positivity
-  have hexp2 : (0 : ℝ) ≤ 1 - 1 / q := by
-    rw [sub_nonneg, div_le_one hq0]
-    exact hq
-  have hH := ENNReal.lintegral_mul_norm_pow_le (μ := μ)
-    ((hw.mul (hh.pow_const q)).aemeasurable) hw.aemeasurable hexp1 hexp2 (by ring)
-  have hc : (fun t ↦ (w t * h t ^ q) ^ (1 / q) * w t ^ (1 - 1 / q)) = fun t ↦ w t * h t := by
-    funext t
-    rw [ENNReal.mul_rpow_of_nonneg _ _ hexp1, ← ENNReal.rpow_mul, mul_one_div_cancel hq0.ne',
-      ENNReal.rpow_one, mul_right_comm, ← ENNReal.rpow_add_of_nonneg _ _ hexp1 hexp2,
-      show 1 / q + (1 - 1 / q) = 1 by ring, ENNReal.rpow_one]
-  simp only [Pi.mul_apply] at hH
-  rw [hc, hw1, ENNReal.one_rpow, mul_one] at hH
-  calc (∫⁻ t, w t * h t ∂μ) ^ q ≤ ((∫⁻ t, w t * h t ^ q ∂μ) ^ (1 / q)) ^ q :=
-        ENNReal.rpow_le_rpow hH hq0.le
-    _ = _ := by rw [← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne', ENNReal.rpow_one]
+  simpa [hw1] using
+    lintegral_mul_rpow_le_lintegral_rpow_mul (ν := μ) hw.aemeasurable hh.aemeasurable hq
 
 /-- **Young's inequality for mollifiers**: mollification does not increase the `Lᵖ` norm,
 `‖φ.normed μ ⋆ f‖_p ≤ ‖f‖_p` for `1 ≤ p ≤ ∞` (the case of the probability kernel `φ.normed μ` of

@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionalInequalities.Elementary
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 
 /-!
@@ -11,6 +12,8 @@ Lebesgue norms (`pde_latex/PDE/Inequalities/ClassicalInequalities.tex`):
 * `Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow` —
   if `1/r = a/p + (1−a)/q` with `0 ≤ a ≤ 1` (exponents in `ℝ≥0∞`, `1/∞ = 0`), then
   `‖u‖_{L^r} ≤ ‖u‖_{L^p}^a ‖u‖_{L^q}^{1−a}`; the endpoints `p = ∞` or `q = ∞` are included;
+* `Inequalities.exists_inv_eq_ofReal_mul_inv_add` — such an `a` exists whenever `p ≤ r ≤ q`, and
+  `Inequalities.eLpNorm_le_add_of_le_of_le` — then `‖u‖_{L^r} ≤ ‖u‖_{L^p} + ‖u‖_{L^q}`;
 * `Inequalities.MemLp.interpolate` — `u ∈ Lᵖ ∩ Lᑫ ⇒ u ∈ Lʳ`, with the same bound.
 
 The proof of the `eLpNorm` version writes `|u|^r = |u|^{ar} |u|^{(1−a)r}` and applies Hölder
@@ -146,6 +149,40 @@ theorem eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow {f : α → E} (hf : AEStrongly
     ← ENNReal.rpow_mul, hAdef, hBdef, mul_one_div, mul_one_div, mul_div_assoc,
     div_self hRpos.ne', mul_one, mul_div_assoc, div_self hRpos.ne', mul_one] at hroot
   exact hroot
+
+/-- **The interpolation parameter.** For `0 < p ≤ r ≤ q` there is `a ∈ [0, 1]` with
+`1/r = a/p + (1 - a)/q`, and `a > 0` if `r < q`. -/
+theorem exists_inv_eq_ofReal_mul_inv_add {p q r : ℝ≥0∞} (hp : p ≠ 0) (hpr : p ≤ r) (hrq : r ≤ q) :
+    ∃ a : ℝ, 0 ≤ a ∧ a ≤ 1 ∧ (r < q → 0 < a) ∧
+      r⁻¹ = ENNReal.ofReal a * p⁻¹ + ENNReal.ofReal (1 - a) * q⁻¹ := by
+  rcases hrq.eq_or_lt with rfl | hrq'
+  · exact ⟨0, by simp⟩
+  have ht {s : ℝ≥0∞} (hs : p ≤ s) : s⁻¹ ≠ ∞ := ENNReal.inv_ne_top.2 (hp.bot_lt.trans_le hs).ne'
+  have hR := (ENNReal.toReal_lt_toReal (ht (hpr.trans hrq)) (ht hpr)).2 (ENNReal.inv_lt_inv.2 hrq')
+  have hP := (ENNReal.toReal_le_toReal (ht hpr) (ht le_rfl)).2 (ENNReal.inv_le_inv.2 hpr)
+  have hd : 0 < p⁻¹.toReal - q⁻¹.toReal := by linarith
+  have ha := div_pos (sub_pos.2 hR) hd
+  have ha1 := (div_le_one hd).2 (sub_le_sub_right hP q⁻¹.toReal)
+  have hm := div_mul_cancel₀ (r⁻¹.toReal - q⁻¹.toReal) hd.ne'
+  set a := (r⁻¹.toReal - q⁻¹.toReal) / (p⁻¹.toReal - q⁻¹.toReal)
+  refine ⟨a, ha.le, ha1, fun _ ↦ ha, ?_⟩
+  rw [← ENNReal.ofReal_toReal (ht hpr), ← ENNReal.ofReal_toReal (ht le_rfl),
+    ← ENNReal.ofReal_toReal (ht (hpr.trans hrq)), ← ENNReal.ofReal_mul ha.le,
+    ← ENNReal.ofReal_mul (sub_nonneg.2 ha1), ← ENNReal.ofReal_add (by positivity)
+      (mul_nonneg (sub_nonneg.2 ha1) ENNReal.toReal_nonneg)]
+  congr 1
+  linear_combination -hm
+
+/-- **`Lᵖ ∩ Lᑫ ⊆ Lʳ` with additive constants**: `‖f‖_{L^r} ≤ ‖f‖_{L^p} + ‖f‖_{L^q}` for
+`0 < p ≤ r ≤ q`. -/
+theorem eLpNorm_le_add_of_le_of_le {f : α → E} (hf : AEStronglyMeasurable f μ) {p q r : ℝ≥0∞}
+    (hp : p ≠ 0) (hpr : p ≤ r) (hrq : r ≤ q) :
+    eLpNorm f r μ ≤ eLpNorm f p μ + eLpNorm f q μ := by
+  obtain ⟨a, ha0, ha1, -, ha⟩ := exists_inv_eq_ofReal_mul_inv_add hp hpr hrq
+  refine (eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow hf hp ((hp.bot_lt.trans_le (hpr.trans hrq)).ne')
+    ha0 ha1 ha).trans ?_
+  rw [mul_comm, add_comm]
+  exact PDEResLib.rpow_mul_rpow_le_add _ _ ha0 ha1
 
 /-- **`Lᵖ ∩ Lᑫ ⊆ Lʳ` with the interpolation bound.** -/
 theorem MemLp.interpolate {f : α → E} {p q r : ℝ≥0∞} (hp : p ≠ 0) (hq : q ≠ 0)

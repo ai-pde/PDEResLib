@@ -17,9 +17,9 @@ makes the differential inequality strict and excludes maxima in the interior and
 ## Main results
 
 * `Heat.heat_equation_max_principle_cube`: the maximum principle on a cube.
-* `Heat.parabolic_perturbation_ineq`, `Heat.parabolic_no_interior_max`,
-  `Heat.parabolic_no_top_edge_max`, `Heat.parabolic_max_on_boundary`: the steps of the proof on a
-  bounded open set. The weak maximum and minimum principles on such a set are in
+* `Heat.parabolic_max_on_boundary`: on a bounded open set, a function without maxima in the interior
+  and at the final time attains its maximum on the parabolic boundary. The other steps of the proof,
+  and the weak maximum and minimum principles on such a set, are in
   `HeatMaximumPrincipleSlice.lean`.
 -/
 
@@ -775,140 +775,7 @@ lemma parabolic_compact_nonempty
     fun p hp ↦ hp.1
   exact ⟨h_cl_comp, ⟨_, h_bot⟩, h_cl_comp.of_isClosed_subset h_Γ_closed h_Γ_sub,
     ⟨(x₀, 0), h_bot, h_bot_not⟩⟩
-/-- Strict differential inequality for the perturbed function
-`v = u + ε‖x‖²` (blueprint `lem:heat-parabolic-perturbation-ineq`): if `u`
-is a subsolution of the heat equation on the parabolic cylinder
-`Ω × (0, T]`, then `∂ₜ v - α Δ v ≤ -2nαε` (hence `< 0` when `0 < n, α, ε`)
-at every point of the cylinder, the time derivative being one-sided from
-below at `t = T`. -/
-lemma parabolic_perturbation_ineq
-    {n : ℕ}
-    {Ω : Set (E n)} (hΩ_open : IsOpen Ω)
-    {T : ℝ} {α : ℝ} {ε : ℝ}
-    {u v : E n → ℝ → ℝ}
-    (hv_def : v = fun x t ↦ u x t + ε * ‖x‖ ^ 2)
-    (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2)
-      (Ω ×ˢ Set.Ioc 0 T))
-    (h_pde : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
-      derivWithin (fun t' ↦ u x t') (Set.Iic T) t
-        ≤ α * Δ (fun x' ↦ u x' t) x) :
-    ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
-      derivWithin (fun t' ↦ v x t') (Set.Iic T) t
-        - α * Δ (fun x' ↦ v x' t) x ≤ -2 * (n : ℝ) * α * ε := by
-  intro x t hxt
-  obtain ⟨hx, ht⟩ := hxt
-  subst hv_def
-  have h_v_t : derivWithin (fun t' ↦ u x t' + ε * ‖x‖ ^ 2) (Set.Iic T) t
-      = derivWithin (fun t' ↦ u x t') (Set.Iic T) t :=
-    derivWithin_add_const (ε * ‖x‖ ^ 2)
-  have h_maps : Set.MapsTo (fun x' ↦ (x', t)) Ω (Ω ×ˢ Set.Ioc 0 T) :=
-    fun x' hx' ↦ ⟨hx', ht⟩
-  have hc_u : ContDiffAt ℝ 2 (fun x' ↦ u x' t) x :=
-    (h_smooth.comp (contDiff_id.prodMk contDiff_const).contDiffOn h_maps).contDiffAt
-      (hΩ_open.mem_nhds hx)
-  have hc_norm : ContDiffAt ℝ 2 (fun x' ↦ ε * ‖x'‖ ^ 2) x :=
-    contDiffAt_const.mul (ContDiffAt.norm_sq ℝ contDiffAt_id)
-  have h_v_lapl : Δ (fun x' ↦ u x' t + ε * ‖x'‖ ^ 2) x
-      = Δ (fun x' ↦ u x' t) x + 2 * (n : ℝ) * ε := by
-    exact (hc_u.laplacian_add hc_norm).trans (by rw [laplacian_norm_sq_smul])
-  have h_sub := h_pde x t ⟨hx, ht⟩
-  calc derivWithin (fun t' ↦ u x t' + ε * ‖x‖ ^ 2) (Set.Iic T) t
-        - α * Δ (fun x' ↦ u x' t + ε * ‖x'‖ ^ 2) x
-      = derivWithin (fun t' ↦ u x t') (Set.Iic T) t
-        - α * Δ (fun x' ↦ u x' t) x - 2 * (n : ℝ) * α * ε := by
-        rw [h_v_t, h_v_lapl]; ring
-    _ ≤ -2 * (n : ℝ) * α * ε := by linarith
-/-- No maximizer of the perturbed function in the open interior
-`Ω × (0, T)` of the cylinder (blueprint
-`lem:heat-parabolic-no-interior-max`): a `C²` function satisfying the
-strict differential inequality `∂ₜ v - α Δ v < 0` on `Ω × (0, T]` cannot
-attain its maximum over the closed cylinder at an interior point. -/
-lemma parabolic_no_interior_max
-    {n : ℕ}
-    {Ω : Set (E n)} (hΩ_open : IsOpen Ω)
-    {T : ℝ} {α : ℝ} (hα : 0 < α)
-    {v : E n → ℝ → ℝ}
-    (hv_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ v p.1 p.2)
-      (Ω ×ˢ Set.Ioc 0 T))
-    (h_v_pde_ineq : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
-      derivWithin (fun t' ↦ v x t') (Set.Iic T) t
-        - α * Δ (fun x' ↦ v x' t) x < 0) :
-    ∀ x₀ t₀, (x₀, t₀) ∈ Ω ×ˢ Set.Ioo 0 T →
-      ¬ IsMaxOn (fun p ↦ v p.1 p.2) (closure (Ω ×ˢ Set.Ioc 0 T)) (x₀, t₀) := by
-  intro x₀ t₀ h_int h_max
-  have h_open : IsOpen (Ω ×ˢ Set.Ioo 0 T) := hΩ_open.prod isOpen_Ioo
-  have h_sub_cl : Ω ×ˢ Set.Ioo 0 T ⊆ closure (Ω ×ˢ Set.Ioc 0 T) :=
-    (Set.prod_mono subset_rfl Set.Ioo_subset_Ioc_self).trans subset_closure
-  have h_nhds : closure (Ω ×ˢ Set.Ioc 0 T) ∈ 𝓝 (x₀, t₀) :=
-    mem_of_superset (h_open.mem_nhds h_int) h_sub_cl
-  have h_cyl_nhds : Ω ×ˢ Set.Ioc 0 T ∈ 𝓝 (x₀, t₀) :=
-    mem_of_superset (h_open.mem_nhds h_int)
-      (Set.prod_mono subset_rfl Set.Ioo_subset_Ioc_self)
-  have h_local_max : IsLocalMax (fun p ↦ v p.1 p.2) (x₀, t₀) := h_max.isLocalMax h_nhds
-  have hc_v : ContDiffAt ℝ 2 (fun p : E n × ℝ ↦ v p.1 p.2) (x₀, t₀) :=
-    hv_smooth.contDiffAt h_cyl_nhds
-  have h_v_t_zero : deriv (fun t' ↦ v x₀ t') t₀ = 0 :=
-    IsLocalMax.hasDerivAt_eq_zero
-      (h_local_max.comp_of_tendsto (g := fun t' ↦ (x₀, t'))
-        ((continuous_const.prodMk continuous_id).tendsto t₀))
-      ((hc_v.comp t₀ (contDiffAt_const.prodMk contDiffAt_id)).differentiableAt
-        (by norm_num)).hasDerivAt
-  have h_v_lapl_nonpos : Δ (fun x' ↦ v x' t₀) x₀ ≤ 0 :=
-    PDEResLib.Laplace.laplacian_nonpos_of_isLocalMax
-      (hc_v.comp x₀ (contDiffAt_id.prodMk contDiffAt_const))
-      (h_local_max.comp_of_tendsto (g := fun x' ↦ (x', t₀))
-        ((continuous_id.prodMk continuous_const).tendsto x₀))
-  have h_ineq := h_v_pde_ineq x₀ t₀ ⟨h_int.1, Set.Ioo_subset_Ioc_self h_int.2⟩
-  rw [derivWithin_of_mem_nhds (Iic_mem_nhds h_int.2.2), h_v_t_zero] at h_ineq
-  nlinarith
 
-/-- No maximizer of the perturbed function on the open top edge `Ω × {T}`
-(blueprint `lem:heat-parabolic-no-top-edge-max`): under the same hypotheses
-as `parabolic_no_interior_max` (with `0 < T`), no point `(x₀, T)` with
-`x₀ ∈ Ω` maximizes `v` over the closed cylinder. -/
-lemma parabolic_no_top_edge_max
-    {n : ℕ}
-    {Ω : Set (E n)} (hΩ_open : IsOpen Ω)
-    {T : ℝ} (hT : 0 < T) {α : ℝ} (hα : 0 < α)
-    {v : E n → ℝ → ℝ}
-    (hv_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ v p.1 p.2)
-      (Ω ×ˢ Set.Ioc 0 T))
-    (h_v_pde_ineq : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
-      derivWithin (fun t' ↦ v x t') (Set.Iic T) t
-        - α * Δ (fun x' ↦ v x' t) x < 0) :
-    ∀ x₀ ∈ Ω,
-      ¬ IsMaxOn (fun p ↦ v p.1 p.2) (closure (Ω ×ˢ Set.Ioc 0 T)) (x₀, T) := by
-  intro x₀ hx₀ hmax
-  have hT2 : T / 2 < T := by linarith
-  have h_top_mem : ∀ t ∈ Set.Icc (T / 2) T, ((x₀ : E n), t) ∈ Ω ×ˢ Set.Ioc 0 T :=
-    fun t ht ↦ ⟨hx₀, lt_of_lt_of_le (by linarith) ht.1, ht.2⟩
-  -- spatial slice: local max of `x' ↦ v x' T` at `x₀`, so the laplacian is ≤ 0
-  have h_nhds : Ω ∈ 𝓝 x₀ := hΩ_open.mem_nhds hx₀
-  have h_maps : Set.MapsTo (fun x' ↦ (x', T)) Ω (Ω ×ˢ Set.Ioc 0 T) :=
-    fun x' hx' ↦ ⟨hx', Set.right_mem_Ioc.mpr hT⟩
-  have hc_vT : ContDiffAt ℝ 2 (fun x' ↦ v x' T) x₀ :=
-    (hv_smooth.comp (contDiff_id.prodMk contDiff_const).contDiffOn h_maps).contDiffAt h_nhds
-  have h_max_x : IsLocalMax (fun x' ↦ v x' T) x₀ :=
-    (show IsMaxOn (fun x' ↦ v x' T) Ω x₀ from fun x' hx' ↦
-      hmax (show ((x', T) : E n × ℝ) ∈ closure (Ω ×ˢ Set.Ioc 0 T) from
-        subset_closure ⟨hx', Set.right_mem_Ioc.mpr hT⟩)).isLocalMax h_nhds
-  have h_vxx_le : Δ (fun x' ↦ v x' T) x₀ ≤ 0 :=
-    PDEResLib.Laplace.laplacian_nonpos_of_isLocalMax hc_vT h_max_x
-  -- time slice: one-sided derivative from below is nonnegative at the max
-  have h_vt_ge : 0 ≤ derivWithin (fun t ↦ v x₀ t) (Set.Iic T) T := by
-    erw [derivWithin_congr_set' T (eventually_of_mem
-      (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT2)) fun y hy ↦
-        Iff.intro (fun (h : y ∈ Iic T) ↦ And.intro (le_of_lt hy) h)
-          (fun (h : y ∈ Icc (T / 2) T) ↦ h.2))]
-    apply deriv_nonneg_of_isLocalMaxOn_Icc_right_general hT2
-    · have h_map_t : Set.MapsTo (fun t ↦ ((x₀ : E n), t)) (Set.Icc (T / 2) T)
-          (Ω ×ˢ Set.Ioc 0 T) := h_top_mem
-      exact (hv_smooth.comp (contDiff_const.prodMk contDiff_id).contDiffOn h_map_t).of_le
-        (by norm_num)
-    · exact eventually_of_mem self_mem_nhdsWithin fun t ht ↦
-        hmax (subset_closure (h_top_mem t ht))
-  have h_ineq := h_v_pde_ineq x₀ T ⟨hx₀, Set.right_mem_Ioc.mpr hT⟩
-  nlinarith
 /-- Three-piece decomposition of the closed parabolic cylinder (blueprint
 `lem:heat-parabolic-closure-decompose`): every point of
 `closure (Ω × (0, T])` lies in the parabolic boundary
@@ -925,11 +792,12 @@ lemma parabolic_closure_decompose
     · exact Or.inr ⟨hp'.1, heq⟩
     · exact Or.inl (Or.inr ⟨hp'.1, hp'.2.1, hlt⟩)
   · exact Or.inl (Or.inl ⟨hp, hp'⟩)
+
 /-- Attainment of the maximum on the parabolic boundary (blueprint
 `lem:heat-parabolic-max-on-boundary`): a function continuous on the closed
 cylinder whose maximum is excluded from the open interior and from the open
-top edge (the conclusions of `parabolic_no_interior_max` and
-`parabolic_no_top_edge_max`) attains its maximum over the closed cylinder at
+top edge (the conclusions of `parabolic_no_interior_max_of_slice_regularity` and
+`parabolic_no_top_edge_max_of_slice_regularity`) attains its maximum over the closed cylinder at
 a point of the parabolic boundary `closure (Ω × (0, T]) \ (Ω × (0, T])`. -/
 lemma parabolic_max_on_boundary
     {n : ℕ}

@@ -36,6 +36,13 @@ Thm 1.4) — that verification belongs to the papers.
   `(u − 1 + η/2)₊` on `B_{1/4}(x₀)`, `x₀ ∈ B_{1/2}`, with its tail controlled by the dyadic
   decomposition and recentring (`tail_pos_shift_le`), gives `u ≤ 1 − η/4` on `B_{1/8}(x₀)`;
   countably many such balls cover `B_{1/2}` (`ae_restrict_ball_of_forall`).
+
+## References
+
+* A. Di Castro, T. Kuusi, G. Palatucci, *Local behavior of fractional p-minimizers*, Ann. Inst. H.
+  Poincaré Anal. Non Linéaire 33 (2016).
+* M. Cozzi, *Regularity results and Harnack inequalities for minimizers and solutions of nonlocal
+  problems: a unified approach via fractional De Giorgi classes*, J. Funct. Anal. 272 (2017).
 -/
 
 open MeasureTheory Metric

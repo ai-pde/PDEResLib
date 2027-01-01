@@ -15,6 +15,12 @@ a fraction `α` of `B(x, R₁)` (`2R₁ ≤ r`):
 4. **Regain** (`ae_le_of_density_le`): local boundedness on the cylinders of height `δR₁²/2` and
    radius `λR₁` inside `W` (the Sobolev inequality on cylinders of shape `θ = δ/(2λ²)`) gives
    `u ≤ 1 − η` on `(p + δR₁²/2, p + δR₁²] × B(x, λR₁/2)` (`step_lemma`).
+
+## References
+
+* E. DiBenedetto, *Degenerate Parabolic Equations*, Springer, 1993, Chapters II and III.
+* O. A. Ladyzhenskaya, V. A. Solonnikov, N. N. Ural'tseva, *Linear and Quasilinear Equations of
+  Parabolic Type*, American Mathematical Society, 1968, Section II.7.
 -/
 
 open MeasureTheory Set

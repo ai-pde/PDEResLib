@@ -16,6 +16,11 @@ level sets forward in time.
 
 * `MemPFDGPlus`, `MemPFDGMinus`: the classes.
 * `IsParabolicNonlocalSub.memPFDGPlus`: subsolutions of `∂ₜu + L_{K(t)} u ≤ 0` are in the class.
+
+## References
+
+* L. Caffarelli, C. H. Chan, A. Vasseur, *Regularity theory for parabolic nonlinear integral
+  operators*, J. Amer. Math. Soc. 24 (2011).
 -/
 
 open MeasureTheory Metric Set Filter Topology PDEResLib

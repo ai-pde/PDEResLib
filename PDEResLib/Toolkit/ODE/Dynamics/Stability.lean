@@ -168,64 +168,18 @@ theorem eq_zero_of_hasDerivAt_mul {x a : ℝ → ℝ} (hx : ∀ t, 0 ≤ t → H
 /-- **Coefficient matching.** If `c₂ x² + c₃ x³ = O(x⁴)` as `x → 0` then `c₂ = c₃ = 0`. -/
 theorem coeff_eq_zero_of_isBigO_pow_four {c₂ c₃ : ℝ}
     (h : (fun x : ℝ ↦ c₂ * x ^ 2 + c₃ * x ^ 3) =O[𝓝 0] fun x ↦ x ^ 4) : c₂ = 0 ∧ c₃ = 0 := by
-  obtain ⟨C, hC⟩ := h.bound
-  rw [Metric.eventually_nhds_iff] at hC
-  obtain ⟨δ, hδ, hbound⟩ := hC
-  have key : ∀ x : ℝ, 0 < x → x < δ → |c₂ + c₃ * x| ≤ C * x ^ 2 := by
-    intro x hx hxδ
-    have hb := hbound (y := x) (by rwa [Real.dist_eq, sub_zero, abs_of_pos hx])
-    simp only [Real.norm_eq_abs] at hb
-    have hx2pos : (0 : ℝ) < x ^ 2 := by positivity
-    rw [show c₂ * x ^ 2 + c₃ * x ^ 3 = x ^ 2 * (c₂ + c₃ * x) from by ring,
-        abs_mul, abs_of_pos hx2pos,
-        show x ^ 4 = x ^ 2 * x ^ 2 from by ring,
-        abs_of_pos (by positivity : x ^ 2 * x ^ 2 > 0)] at hb
-    exact le_of_mul_le_mul_left (by linarith) hx2pos
-  set M := |C| + |c₃| + 1 with hM_def
-  have hM : 0 < M := by positivity
-  have hc₂ : c₂ = 0 := by
-    rw [← abs_nonpos_iff]
-    refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
-    set t := min (δ / 2) (min 1 (ε / M))
-    have ht : 0 < t := by positivity
-    have htδ : t < δ := lt_of_le_of_lt (min_le_left _ _) (by linarith)
-    have ht1 : t ≤ 1 := (min_le_right _ _).trans (min_le_left _ _)
-    have htM : t ≤ ε / M := (min_le_right _ _).trans (min_le_right _ _)
-    have h1 := key t ht htδ
-    have h_tri : |c₂| ≤ |c₂ + c₃ * t| + |c₃| * t := by
-      have := abs_add_le (c₂ + c₃ * t) (-(c₃ * t))
-      rw [show (c₂ + c₃ * t) + -(c₃ * t) = c₂ from by ring, abs_neg, abs_mul,
-          abs_of_pos ht] at this
-      exact this
-    have h_Ct : C * t ^ 2 ≤ |C| * t := by
-      have := mul_le_mul_of_nonneg_right (le_abs_self C) (sq_nonneg t)
-      have := mul_le_mul_of_nonneg_left (show t ^ 2 ≤ t from by nlinarith) (abs_nonneg C)
-      linarith
-    calc |c₂| ≤ |c₂ + c₃ * t| + |c₃| * t := h_tri
-      _ ≤ C * t ^ 2 + |c₃| * t := by linarith
-      _ ≤ |C| * t + |c₃| * t := by linarith
-      _ = (|C| + |c₃|) * t := by ring
-      _ ≤ (|C| + |c₃|) * (ε / M) := mul_le_mul_of_nonneg_left htM (by positivity)
-      _ < M * (ε / M) := mul_lt_mul_of_pos_right (by linarith) (by positivity)
-      _ = ε := by field_simp
-      _ = 0 + ε := by ring
-  have hc₃ : c₃ = 0 := by
-    rw [← abs_nonpos_iff]
-    refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
-    set t := min (δ / 2) (ε / (|C| + 1))
-    have ht : 0 < t := by positivity
-    have htδ : t < δ := lt_of_le_of_lt (min_le_left _ _) (by linarith)
-    have htC : t ≤ ε / (|C| + 1) := min_le_right _ _
-    have h1 := key t ht htδ
-    rw [hc₂, zero_add] at h1
-    rw [abs_mul, abs_of_pos ht] at h1
-    have h2 : |c₃| ≤ C * t := by nlinarith
-    calc |c₃| ≤ C * t := h2
-      _ ≤ |C| * t := by nlinarith [le_abs_self C]
-      _ ≤ |C| * (ε / (|C| + 1)) := mul_le_mul_of_nonneg_left htC (abs_nonneg C)
-      _ < (|C| + 1) * (ε / (|C| + 1)) := mul_lt_mul_of_pos_right (by linarith) (by positivity)
-      _ = ε := by field_simp
-      _ = 0 + ε := by ring
-  exact ⟨hc₂, hc₃⟩
+  have key {k : ℕ} {f : ℝ → ℝ} (hf : Continuous f)
+      (h : (fun x ↦ f x * x ^ k) =O[𝓝 0] fun x ↦ x ^ 4) (hk : k < 4) : f 0 = 0 := by
+    have h1 : (fun x ↦ f x * x ^ k) =o[𝓝[≠] 0] fun x ↦ x ^ k :=
+      (h.trans_isLittleO (isLittleO_pow_pow hk)).mono nhdsWithin_le_nhds
+    refine tendsto_nhds_unique (hf.continuousAt.mono_left nhdsWithin_le_nhds)
+      (h1.tendsto_div_nhds_zero.congr' ?_)
+    filter_upwards [self_mem_nhdsWithin] with x hx
+    exact mul_div_cancel_right₀ _ (pow_ne_zero _ hx)
+  have h2 : c₂ = 0 := by
+    simpa using key (f := fun x ↦ c₂ + c₃ * x) (k := 2) (by fun_prop)
+      (h.congr_left fun x ↦ by ring) (by simp)
+  subst h2
+  exact ⟨rfl, key (f := fun _ ↦ c₃) (k := 3) (by fun_prop) (h.congr_left fun x ↦ by ring) (by simp)⟩
 
 end ODE

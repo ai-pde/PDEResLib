@@ -16,6 +16,11 @@ solution of the equation without data and the same values on the parabolic bound
 * `exists_enorm_sq_le_of_isCaloric`: the mean value estimate for smooth solutions.
 * `exists_ae_enorm_deriv_sq_le_of_const`: the bound of the gradient for constant coefficients.
 * `exists_gradient_comparison`: the comparison of gradients.
+
+## References
+
+* E. Acerbi, G. Mingione, *Gradient estimates for a class of parabolic systems*, Duke Math. J. 136
+  (2007).
 -/
 
 open MeasureTheory TopologicalSpace Set Metric Filter Topology

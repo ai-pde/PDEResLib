@@ -15,6 +15,11 @@ by the norm of `f` in `C^α(Ω)` and the supremum of `|u|`.
 * `exists_holderTwoBound_halfSpace`: the estimate at a flat boundary with uniform constants.
 * `BoundaryChart.exists_holderTwoBound`: the estimate near a boundary point.
 * `exists_holderTwoBound_of_isClassicalSolution`: the global estimate.
+
+## References
+
+* D. Gilbarg, N. S. Trudinger, *Elliptic Partial Differential Equations of Second Order*, Springer,
+  2001, Chapter 6.
 -/
 
 open Metric Set Filter Bornology TopologicalSpace MeasureTheory

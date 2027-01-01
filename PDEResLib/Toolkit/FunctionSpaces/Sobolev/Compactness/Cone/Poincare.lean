@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Cone.Rellich
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Compactness.Abstract
 
 /-!
 # Poincaré inequalities on connected domains with the cone condition

@@ -14,6 +14,11 @@ with value `t`:
   small in `B_ρ(x₀)`;
 
 which is impossible for large `t`.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *Regularity theory for fully nonlinear integro-differential
+  equations*, Comm. Pure Appl. Math. 62 (2009), Theorem 10.1.
 -/
 
 open MeasureTheory Metric Set

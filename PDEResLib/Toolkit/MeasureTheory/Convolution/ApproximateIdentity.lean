@@ -1,4 +1,4 @@
-import Mathlib.MeasureTheory.Function.ContinuousMapDense
+import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInterpolation
 
 /-!
@@ -179,44 +179,6 @@ theorem lintegral_enorm_comp_add_sub_le_of_lipschitzWith [μ.IsAddLeftInvariant]
         rw [measure_preimage_add_right]
     _ = 2 * μ S * L * ‖h‖ₑ := by ring
 
-omit [NormedSpace ℝ G] [μ.IsAddHaarMeasure] in
-/-- Translations of a continuous compactly supported function converge in `Lᵖ`, `p < ∞`:
-`‖g(· - h) - g‖_p → 0` as `h → 0` (uniform continuity, supports in a fixed compact set). -/
-theorem tendsto_eLpNorm_comp_sub_sub_of_continuous [IsFiniteMeasureOnCompacts μ]
-    (hp' : p ≠ ⊤) (hg : Continuous g)
-    (hgc : HasCompactSupport g) :
-    Tendsto (fun h : E ↦ eLpNorm (fun x ↦ g (x - h) - g x) p μ) (𝓝 0) (𝓝 0) := by
-  set S : Set E := cthickening 1 (tsupport g)
-  have hS : IsCompact S := hgc.cthickening
-  set A : ℝ≥0∞ := μ S ^ (1 / p.toReal)
-  have hA : A ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by positivity) hS.measure_lt_top.ne
-  rw [ENNReal.tendsto_nhds_zero]
-  intro ε hε
-  have hlim : Tendsto (fun δ : ℝ ↦ ENNReal.ofReal δ * A) (𝓝[>] 0) (𝓝 0) := by
-    simpa using ENNReal.Tendsto.mul_const
-      ((ENNReal.continuous_ofReal.tendsto 0).mono_left nhdsWithin_le_nhds) (Or.inr hA)
-  obtain ⟨δ, hδε, hδ⟩ := ((hlim.eventually (gt_mem_nhds hε)).and self_mem_nhdsWithin).exists
-  obtain ⟨η, hη, hgη⟩ := Metric.uniformContinuous_iff.1 (hgc.uniformContinuous_of_continuous hg)
-    δ hδ
-  filter_upwards [ball_mem_nhds (0 : E) (lt_min hη one_pos)] with h hh
-  rw [mem_ball, dist_zero_right] at hh
-  have hh1 : ‖h‖ ≤ 1 := (hh.trans_le (min_le_right _ _)).le
-  have hsupp : ∀ {x}, g x ≠ 0 → x ∈ S := fun hx ↦
-    self_subset_cthickening _ (subset_tsupport g hx)
-  have hsupp' : ∀ {x}, g (x - h) ≠ 0 → x ∈ S := fun {x} hx ↦
-    mem_cthickening_of_dist_le x (x - h) 1 _ (subset_tsupport g hx)
-      (by simpa [dist_eq_norm] using hh1)
-  refine (eLpNorm_sub_le_of_dist_bdd μ hp'
-    isClosed_cthickening.measurableSet.nullMeasurableSet hδ.le
-    (f := fun x ↦ g (x - h))
-    (((hg.comp (continuous_sub_right h)).sub hg).aestronglyMeasurable) (fun x ↦ ?_)
-      (fun x hx ↦ hsupp' hx) (fun x hx ↦ hsupp hx)).trans
-    ?_
-  · refine (hgη ?_).le
-    rw [dist_eq_norm, sub_sub_cancel_left, norm_neg]
-    exact hh.trans_le (min_le_left _ _)
-  · exact hδε.le
-
 end Translation
 
 /-! ### Approximate identities -/
@@ -226,36 +188,25 @@ section ApproximateIdentity
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G] {K : E → ℝ}
   {g : E → G}
 
-omit [CompleteSpace G] [μ.IsAddHaarMeasure] in
+omit [NormedSpace ℝ G] [CompleteSpace G] [μ.IsAddHaarMeasure] in
 /-- **Continuity of translations in `Lᵖ`**, `1 ≤ p < ∞`: `‖g(· - h) - g‖_p → 0` as `h → 0` for
-`g ∈ Lᵖ(E; G)` (approximation by continuous compactly supported functions). -/
+`g ∈ Lᵖ(E; G)` (Mathlib's continuity of composition with measure-preserving maps). -/
 theorem tendsto_eLpNorm_comp_sub_sub [IsFiniteMeasureOnCompacts μ] [μ.IsAddLeftInvariant]
     (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hg : MemLp g p μ) :
     Tendsto (fun h : E ↦ eLpNorm (fun x ↦ g (x - h) - g x) p μ) (𝓝 0) (𝓝 0) := by
-  rw [ENNReal.tendsto_nhds_zero]
-  intro ε hε
-  have hε3 : ε / 3 ≠ 0 := by simp [ENNReal.div_eq_zero_iff, hε.ne']
-  obtain ⟨f, hfc, hgf, hf, -⟩ := hg.exists_hasCompactSupport_eLpNorm_sub_le hp' hε3
-  filter_upwards [ENNReal.tendsto_nhds_zero.1
-    (tendsto_eLpNorm_comp_sub_sub_of_continuous (μ := μ) hp' hf hfc) (ε / 3)
-    (pos_iff_ne_zero.2 hε3)] with h hh
-  have hmp : MeasurePreserving (fun x : E ↦ x - h) μ μ := measurePreserving_sub_right μ h
-  have hgf' : AEStronglyMeasurable (g - f) μ := hg.aestronglyMeasurable.sub hf.aestronglyMeasurable
-  have h1 : eLpNorm (fun x ↦ g (x - h) - f (x - h)) p μ ≤ ε / 3 := by
-    rw [show (fun x ↦ g (x - h) - f (x - h)) = (g - f) ∘ fun x ↦ x - h from rfl,
-      eLpNorm_comp_measurePreserving hgf' hmp]
-    exact hgf
-  have h3 : eLpNorm (fun x ↦ f x - g x) p μ ≤ ε / 3 := by
-    rw [show (fun x ↦ f x - g x) = f - g from rfl, eLpNorm_sub_comm]
-    exact hgf
-  have hsplit : (fun x ↦ g (x - h) - g x) = (fun x ↦ g (x - h) - f (x - h)) +
-      (fun x ↦ f (x - h) - f x) + fun x ↦ f x - g x := by
-    funext x; simp only [Pi.add_apply]; abel
-  rw [hsplit]
-  refine (eLpNorm_add_le hp).trans ?_
-  refine (add_le_add (eLpNorm_add_le hp) h3).trans ?_
-  calc _ ≤ ε / 3 + ε / 3 + ε / 3 := add_le_add (add_le_add h1 hh) le_rfl
-    _ = ε := ENNReal.add_thirds ε
+  have : Fact (1 ≤ p) := ⟨hp⟩
+  let T : E → C(E, E) := fun h ↦ ⟨fun x ↦ x - h, by fun_prop⟩
+  have hT (h : E) : MeasurePreserving (T h) μ μ := measurePreserving_sub_right μ h
+  have hc : Continuous T := ContinuousMap.continuous_of_continuous_uncurry _
+    (show Continuous fun q : E × E ↦ q.2 - q.1 by fun_prop)
+  have h := (tendsto_const_nhds (x := hg.toLp g)).compMeasurePreservingLp
+    (hc.tendsto 0) hT (hT 0) hp'
+  rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm'] at h
+  refine h.congr fun h ↦ eLpNorm_congr_ae ?_
+  filter_upwards [Lp.coeFn_compMeasurePreserving (hg.toLp g) (hT h),
+    Lp.coeFn_compMeasurePreserving (hg.toLp g) (hT 0), hg.coeFn_toLp,
+    (hT h).quasiMeasurePreserving.ae_eq_comp hg.coeFn_toLp] with x h1 h2 h3 h4
+  simp_all [T]
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- The approximation error at a point as an integral against the kernel: for `∫ K = 1`,

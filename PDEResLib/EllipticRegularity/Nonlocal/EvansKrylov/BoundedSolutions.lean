@@ -17,6 +17,13 @@ can be added to the functions `f_i`. Then the general theorem applies to `w`.
 * `IsNonlocalViscSol.of_add_vanishing`: the equation for `w`.
 * `exists_evansKrylov_smoothKernel`: the theorem.
 * `exists_evansKrylov_smoothKernel_const`: the case where every `f_i` is constant.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *The Evans–Krylov theorem for nonlocal fully nonlinear equations*,
+  Ann. of Math. 174 (2011), Theorem 1.1.
+* J. Serra, *C^{σ+α} regularity for concave nonlocal fully nonlinear elliptic equations with rough
+  kernels*, Calc. Var. Partial Differential Equations 54 (2015), Corollary 1.2.
 -/
 
 open MeasureTheory Metric Set

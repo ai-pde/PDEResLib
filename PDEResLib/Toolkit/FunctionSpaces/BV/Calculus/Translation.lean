@@ -110,40 +110,40 @@ theorem ofReal_abs_integral_inner_fderiv_le_of_frequently [NormedSpace ℝ E] [F
     · refine Metric.mem_cthickening_of_dist_le x _ δ K hx ?_
       simpa [dist_eq_norm] using ht
     · exact hKK' hx
+  have hψi (a : E) : Integrable (fun x ↦ ⟪w x, ψ (x - a)⟫) μ := by
+    refine hw.norm.mono' (hw.aestronglyMeasurable.inner (Continuous.aestronglyMeasurable
+      (by have := ψ.continuous; fun_prop))) (.of_forall fun x ↦ ?_)
+    exact (norm_inner_le_norm (𝕜 := ℝ) _ _).trans
+      (mul_le_of_le_one_right (norm_nonneg _) (hψ _))
   -- the difference quotients of the test function
   let q : ℝ → ℝ := fun t ↦ ∫ x, ⟪w x, t⁻¹ • (ψ x - ψ (x - t • v))⟫ ∂μ
   have hq : Tendsto q (𝓝[>] 0) (𝓝 (∫ x, ⟪w x, fderiv ℝ ψ x v⟫ ∂μ)) := by
     obtain ⟨M, hM⟩ := (ψ.hasCompactSupport.fderiv ℝ).exists_bound_of_continuous
       (ψ.contDiff.continuous_fderiv (by simp))
     have hψd : Differentiable ℝ ψ := ψ.contDiff.differentiable (by simp)
-    have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
-    refine tendsto_integral_filter_of_dominated_convergence (fun x ↦ ‖w x‖ * (M * ‖v‖)) ?_ ?_
-      (hw.norm.mul_const _) (.of_forall fun x ↦ ?_)
-    · refine .of_forall fun t ↦ hw.aestronglyMeasurable.inner (Continuous.aestronglyMeasurable ?_)
-      have := ψ.continuous
-      fun_prop
-    · filter_upwards [self_mem_nhdsWithin] with t ht
-      refine .of_forall fun x ↦ (norm_inner_le_norm (𝕜 := ℝ) _ _).trans ?_
-      refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
-      have h1 : ‖ψ x - ψ (x - t • v)‖ ≤ M * ‖x - (x - t • v)‖ :=
-        convex_univ.norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ) (fun y _ ↦ hψd y)
-          (fun y _ ↦ hM y) (mem_univ _) (mem_univ _)
-      have ht' : (0 : ℝ) < t := ht
-      rw [norm_smul, norm_inv, Real.norm_of_nonneg ht'.le, inv_mul_le_iff₀ ht']
-      rw [sub_sub_cancel, norm_smul, Real.norm_of_nonneg ht'.le] at h1
-      linarith
-    · have hl : HasLineDerivAt ℝ ψ (fderiv ℝ ψ x v) x v :=
-        (hψd x).hasFDerivAt.hasLineDerivAt v
-      have hs := hasDerivAt_iff_tendsto_slope_zero.1 hl
-      have hn : Tendsto (fun t : ℝ ↦ -t) (𝓝[>] 0) (𝓝[≠] 0) := by
-        refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-        · simpa using (continuous_neg.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
-        · filter_upwards [self_mem_nhdsWithin] with t ht
-          exact neg_ne_zero.2 (ne_of_gt ht)
-      have hs' := hs.comp hn
-      refine Tendsto.inner tendsto_const_nhds (hs'.congr fun t ↦ ?_)
-      simp only [Function.comp_apply, zero_add, zero_smul, add_zero, neg_smul, inv_neg]
-      rw [← smul_neg, neg_sub, ← sub_eq_add_neg]
+    have hψc := ψ.continuous
+    have hψc' : Continuous (fderiv ℝ ψ) := ψ.contDiff.continuous_fderiv (by simp)
+    -- the derivative at `0` of `t ↦ -∫ ⟪w, ψ (· - t v)⟫`
+    have hd := (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := μ) (𝕜 := ℝ) (x₀ := 0)
+      (F := fun t x ↦ ⟪w x, -ψ (x - t • v)⟫) (F' := fun t x ↦ ⟪w x, fderiv ℝ ψ (x - t • v) v⟫)
+      (bound := fun x ↦ ‖w x‖ * (M * ‖v‖)) univ_mem
+      (.of_forall fun t ↦
+        hw.aestronglyMeasurable.inner (by fun_prop : Continuous _).aestronglyMeasurable)
+      ?_ (hw.aestronglyMeasurable.inner (by fun_prop : Continuous _).aestronglyMeasurable)
+      (.of_forall fun x t _ ↦ (norm_inner_le_norm (𝕜 := ℝ) _ _).trans (by
+        gcongr; exact (fderiv ℝ ψ _).le_of_opNorm_le (hM _) v))
+      (hw.norm.mul_const _) (.of_forall fun x t _ ↦ ?_)).2
+    · simpa using hd.tendsto_slope_zero_right.congr fun t ↦ by
+        simp only [q, inner_neg_right, integral_neg, zero_add, real_inner_smul_right,
+          inner_sub_right, integral_const_mul, smul_eq_mul, zero_smul]
+        rw [integral_sub (by simpa using hψi 0) (hψi _)]
+        simp
+        exact .inl (by ring)
+    · simpa using (hψi 0).neg
+    · have h1 : HasDerivAt (fun t : ℝ ↦ x - t • v) (-v) t := by
+        simpa using ((hasDerivAt_id t).smul_const v).const_sub x
+      simpa using (hasDerivAt_const t (w x)).inner ℝ
+        ((hψd _).hasFDerivAt.comp_hasDerivAt t h1).neg
   have hlim : ∫ x, ⟪w x, fderiv ℝ ψ x v⟫ ∂μ = ∫ x in Ω, ⟪u x, fderiv ℝ ψ x v⟫ ∂μ := by
     have h0 (x : E) (hx : x ∉ K) : fderiv ℝ ψ x v = 0 := by
       rw [image_eq_zero_of_notMem_tsupport fun h ↦ hx (tsupport_fderiv_subset ℝ h)]
@@ -155,31 +155,11 @@ theorem ofReal_abs_integral_inner_fderiv_le_of_frequently [NormedSpace ℝ E] [F
     · simp only [w, indicator_of_mem (hKK' hx)]
     · simp only [h0 x hx, inner_zero_right]
   rw [← hlim]
-  -- the bound on the difference quotients
-  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-  rcases eq_or_ne ε ∞ with rfl | hεt
-  · simp
-  have hev : ∀ᶠ t in 𝓝[>] (0 : ℝ), ENNReal.ofReal |∫ x, ⟪w x, fderiv ℝ ψ x v⟫ ∂μ| ≤
-      ENNReal.ofReal |q t| + ε := by
-    have := (hq.abs.sub_const ε.toReal).eventually_lt_const
-      (sub_lt_self _ (ENNReal.toReal_pos hε.ne' hεt))
-    have h2 := hq.abs.eventually_const_lt
-      (sub_lt_self |∫ x, ⟪w x, fderiv ℝ ψ x v⟫ ∂μ| (ENNReal.toReal_pos hε.ne' hεt))
-    filter_upwards [h2] with t ht
-    calc ENNReal.ofReal |∫ x, ⟪w x, fderiv ℝ ψ x v⟫ ∂μ|
-        ≤ ENNReal.ofReal (|q t| + ε.toReal) := ENNReal.ofReal_le_ofReal (by linarith)
-      _ = _ := by rw [ENNReal.ofReal_add (abs_nonneg _) ENNReal.toReal_nonneg,
-          ENNReal.ofReal_toReal hεt]
-  obtain ⟨t, ⟨htC, htδ, hte⟩, ht0⟩ :=
-    ((hC.and_eventually (hsmall.and hev)).and_eventually self_mem_nhdsWithin).exists
-  have ht0' : (0 : ℝ) < t := ht0
-  refine hte.trans (add_le_add_left ?_ ε)
+  -- it suffices to bound the difference quotients
+  refine le_of_tendsto_of_frequently (ENNReal.tendsto_ofReal hq.abs) ?_
+  refine ((hC.and_eventually hsmall).and_eventually self_mem_nhdsWithin).mono ?_
+  rintro t ⟨⟨htC, htδ⟩, ht0' : 0 < t⟩
   -- discrete integration by parts
-  have hψi (a : E) : Integrable (fun x ↦ ⟪w x, ψ (x - a)⟫) μ := by
-    refine hw.norm.mono' (hw.aestronglyMeasurable.inner (Continuous.aestronglyMeasurable
-      (by have := ψ.continuous; fun_prop))) (.of_forall fun x ↦ ?_)
-    exact (norm_inner_le_norm (𝕜 := ℝ) _ _).trans
-      (mul_le_of_le_one_right (norm_nonneg _) (hψ _))
   have hq' : q t = t⁻¹ * ∫ x, ⟪w x - w (x + t • v), ψ x⟫ ∂μ := by
     have h1 : ∫ x, ⟪w x, ψ (x - t • v)⟫ ∂μ = ∫ x, ⟪w (x + t • v), ψ x⟫ ∂μ := by
       rw [← integral_add_right_eq_self _ (t • v)]

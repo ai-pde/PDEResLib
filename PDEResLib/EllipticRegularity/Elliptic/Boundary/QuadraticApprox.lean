@@ -17,6 +17,11 @@ continuous at `z`.
 ## Main results
 
 * `exists_quadratic_approx_halfSpace`: the approximation by polynomials of degree two.
+
+## References
+
+* M. Giaquinta, L. Martinazzi, *An Introduction to the Regularity Theory for Elliptic Systems,
+  Harmonic Maps and Minimal Graphs*, Edizioni della Normale, 2012, Chapter 5.
 -/
 
 open MeasureTheory TopologicalSpace Set Filter Metric

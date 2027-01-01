@@ -22,6 +22,11 @@ backward cylinder, so that final times are allowed.
   `IsParabolicViscositySub.isParabolicPucciSuper_sub`: the inequalities for the difference.
 * `IsParabolicViscositySolution.isParabolicPucci_increment`: the inequalities for the increments of
   a solution.
+
+## References
+
+* M. G. Crandall, H. Ishii, P.-L. Lions, *User's guide to viscosity solutions of second order
+  partial differential equations*, Bull. Amer. Math. Soc. 27 (1992), Section 8.
 -/
 
 open Matrix Metric Filter Topology PDEResLib Set

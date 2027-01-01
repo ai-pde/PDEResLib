@@ -23,6 +23,10 @@ the **contact set** (Caffarelli–Cabré, Theorem 3.2). The norm over the contac
 * `abp` — the estimate: `pinch_of_isPucciSuper` fed into `abp_integral`
   (`Foundations/Mechanisms/ABP.lean`), whose geometric half (slopes lemma, pinching bound) is
   `Toolkit/Calculus/Convex/ConvexEnvelope.lean`.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 3.
 -/
 
 open MeasureTheory Metric Filter Geometry

@@ -12,6 +12,11 @@ The bound holds at every time, for almost every point. The proof is a De Giorgi 
 step, the energies at a fixed time are bounded with an intermediate level, which bounds the measure
 of the level sets at every time; the fractional Faber–Krahn inequality is then applied at almost
 every time.
+
+## References
+
+* L. Caffarelli, C. H. Chan, A. Vasseur, *Regularity theory for parabolic nonlinear integral
+  operators*, J. Amer. Math. Soc. 24 (2011).
 -/
 
 open MeasureTheory Metric Set Filter Topology PDEResLib

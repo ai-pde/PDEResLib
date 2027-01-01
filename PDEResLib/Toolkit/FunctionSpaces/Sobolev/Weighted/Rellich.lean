@@ -59,29 +59,13 @@ theorem totallyBounded_image_of_dist_le {α X Y : Type*} [PseudoMetricSpace X]
     [PseudoMetricSpace Y] {s : Set α} {Φ : α → X} {Ψ : α → Y} (hΦ : TotallyBounded (Φ '' s))
     (C : ℝ) (h : ∀ a ∈ s, ∀ b ∈ s, dist (Ψ a) (Ψ b) ≤ C * dist (Φ a) (Φ b)) :
     TotallyBounded (Ψ '' s) := by
-  rw [Metric.totallyBounded_iff]
-  intro ε hε
-  have hC : 0 < |C| + 1 := by positivity
-  obtain ⟨t, hts, htf, hcov⟩ :=
-    Metric.finite_approx_of_totallyBounded hΦ (ε / (|C| + 1)) (div_pos hε hC)
-  have hpre : ∀ y ∈ t, ∃ a ∈ s, Φ a = y := fun y hy ↦ hts hy
-  choose pre hpre_s hpre_eq using hpre
-  have := htf.to_subtype
-  refine ⟨Set.range fun y : t ↦ Ψ (pre y.val y.property), Set.finite_range _, ?_⟩
-  rintro _ ⟨a, ha, rfl⟩
-  obtain ⟨y, hy, hay⟩ := Set.mem_iUnion₂.1 (hcov ⟨a, ha, rfl⟩)
-  refine Set.mem_iUnion₂.2 ⟨Ψ (pre y hy), ⟨⟨y, hy⟩, rfl⟩, ?_⟩
-  rw [Metric.mem_ball] at hay ⊢
-  have hd := h a ha _ (hpre_s y hy)
-  rw [hpre_eq y hy] at hd
-  have h1 : C * dist (Φ a) y ≤ |C| * dist (Φ a) y :=
-    mul_le_mul_of_nonneg_right (le_abs_self C) dist_nonneg
-  have h2 : |C| * dist (Φ a) y ≤ |C| * (ε / (|C| + 1)) :=
-    mul_le_mul_of_nonneg_left hay.le (abs_nonneg C)
-  have h3 : |C| * (ε / (|C| + 1)) < ε := by
-    rw [mul_div_assoc', div_lt_iff₀ hC]
-    nlinarith [abs_nonneg C]
-  linarith
+  let _ : PseudoMetricSpace s := .induced (fun a ↦ Φ a) inferInstance
+  have hu : TotallyBounded (univ : Set s) :=
+    (totallyBounded_preimage (f := fun a : s ↦ Φ a) ⟨rfl⟩ hΦ).subset
+      fun a _ ↦ mem_image_of_mem Φ a.2
+  have hL : LipschitzWith C.toNNReal fun a : s ↦ Ψ a := .of_dist_le_mul fun a b ↦
+    (h a a.2 b b.2).trans (mul_le_mul_of_nonneg_right (Real.le_coe_toNNReal C) dist_nonneg)
+  simpa [image_univ, ← image_eq_range] using hu.image hL.uniformContinuous
 
 /-! ### `L²` norms as integrals -/
 
@@ -249,9 +233,9 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
   obtain ⟨c', hc', hc'le⟩ := w.measure_restrict_le_smul_restrict μ hK hKΩ
   have hVle : μ.restrict V ≤ c • w.measure μ := by
     refine (Measure.restrict_mono (thickening_subset_cthickening δ K) le_rfl).trans
-      (hcle.trans (Measure.le_iff'.2 fun s ↦ ?_))
-    simp only [smul_apply, smul_eq_mul]
-    exact mul_le_mul_of_nonneg_left (Measure.le_iff'.1 Measure.restrict_le_self s) (by simp)
+      (hcle.trans ?_)
+    gcongr
+    exact Measure.restrict_le_self
   set Cp : ℝ≥0∞ := c ^ (1 / p).toReal
   set C'p : ℝ≥0∞ := c' ^ (1 / p).toReal
   have hCp : Cp ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg (by positivity) hc

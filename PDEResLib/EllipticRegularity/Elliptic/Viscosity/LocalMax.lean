@@ -17,6 +17,10 @@ If `t₀` is large, then `ν = u(x₀)` is large, `R = (3/4 − |x₀|)/2`, and 
 `κ = (1 − θ/2)^{−γ}` close to `1`. Weak Harnack for `κν − u ≥ 0` shows that `{u ≤ ν/2}` fills at
 most half of `A = B_{θR/4}(x₀)`, so `{u > ν/2}` fills half of `A`; Chebyshev and `⨍ (u⁺)^p ≤ 1` then
 give `(ν/2)^p |A| ≤ 2 |B_1|`, i.e. `t₀^p ≤ 2^{1+p} (8/θ)^d`.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 4.
 -/
 
 open MeasureTheory Metric Filter Topology

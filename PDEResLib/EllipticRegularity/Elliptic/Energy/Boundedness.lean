@@ -30,6 +30,13 @@ With a source term of size `K r^β` in the Caccioppoli inequalities (`MemDGPlusS
 proof gives `u ≤ k + C ((⨍_{B(x, R)} (u − k)₊ᵖ)^{1/p} + K R^β)` in `B(x, R/2)`
 (`ae_le_add_of_memDGPlusSource`), and the corresponding bound of `|u|`
 (`ae_abs_le_of_mem_dgClassSource`). The theorems without a source term are the case `K = 0`.
+
+## References
+
+* E. De Giorgi, *Sulla differenziabilità e l'analiticità delle estremali degli integrali multipli
+  regolari*, Mem. Accad. Sci. Torino, 1957.
+* O. A. Ladyzhenskaya, N. N. Ural'tseva, *Linear and Quasilinear Elliptic Equations*, Academic
+  Press, 1968.
 -/
 
 open MeasureTheory

@@ -183,24 +183,16 @@ private theorem lp_continuous_lpS : Continuous (lpS T P hcomm) := by
 
 end Unstable
 
-
 /-! ### Elementary exponential integrals -/
 
 /-- The convolution of two decaying exponentials. -/
 private theorem lp_integral_exp {ω ω₁ : ℝ} (hω₁ : ω₁ < ω) (t : ℝ) :
     ∫ s in (0 : ℝ)..t, Real.exp (-ω * (t - s) - ω₁ * s) =
       (Real.exp (-ω₁ * t) - Real.exp (-ω * t)) / (ω - ω₁) := by
-  have hne : ω - ω₁ ≠ 0 := (sub_pos.2 hω₁).ne'
-  have hd : ∀ s ∈ uIcc 0 t, HasDerivAt (fun s ↦ Real.exp (-ω * (t - s) - ω₁ * s) / (ω - ω₁))
-      (Real.exp (-ω * (t - s) - ω₁ * s)) s := by
-    intro s _
-    have h1 : HasDerivAt (fun s ↦ -ω * (t - s) - ω₁ * s) (ω - ω₁) s := by
-      have := (((hasDerivAt_id s).const_sub t).const_mul (-ω)).sub ((hasDerivAt_id s).const_mul ω₁)
-      exact this.congr_deriv (by ring)
-    exact (h1.exp.div_const (ω - ω₁)).congr_deriv (mul_div_cancel_right₀ _ hne)
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (by
-    apply Continuous.intervalIntegrable; fun_prop)]
-  rw [sub_self, mul_zero, zero_sub, sub_zero, mul_zero, sub_zero, ← sub_div]
+  have h : ∀ s, -ω * (t - s) - ω₁ * s = (ω - ω₁) * s + -ω * t := fun s ↦ by ring
+  simp_rw [h]
+  rw [intervalIntegral.integral_comp_mul_add _ (sub_pos.2 hω₁).ne', integral_exp, smul_eq_mul,
+    inv_mul_eq_div]
   ring_nf
 
 section Integrals
@@ -309,8 +301,6 @@ private theorem lp_norm_integral_Q_le {h : ℝ → X} {D : ℝ} (hD0 : 0 ≤ D)
     M * (1 + ‖P‖) * D * (Real.exp (-ω₁ * t) / (ω - ω₁)) by ring]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
   exact div_le_div_of_nonneg_right (sub_le_self _ (Real.exp_pos _).le) hpos.le
-
-
 
 omit [NormedSpace ℝ X] [CompleteSpace X]
   [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))] in
@@ -431,25 +421,11 @@ private theorem lp_continuousOn_mild [IsScalarTower ℝ ℂ X] {h : ℝ → X} (
 
 end Integrals
 
-
 section Main
 
 open scoped BoundedContinuousFunction
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedSpace ℝ X] [CompleteSpace X]
-
-omit [CompleteSpace X] in
-/-- The real structure of `X` is the restriction of the complex one (both are continuous). -/
-private theorem lp_isScalarTower : IsScalarTower ℝ ℂ X := by
-  refine ⟨fun r c x ↦ ?_⟩
-  let φ : ℝ →+ X :=
-    { toFun := fun r ↦ (r : ℂ) • (c • x), map_zero' := by rw [Complex.ofReal_zero, zero_smul],
-      map_add' := fun a b ↦ by rw [Complex.ofReal_add, add_smul] }
-  have hφ : Continuous φ := Complex.continuous_ofReal.smul continuous_const
-  have h := map_real_smul φ hφ r 1
-  change ((r • (1 : ℝ) : ℝ) : ℂ) • (c • x) = r • (((1 : ℝ) : ℂ) • (c • x)) at h
-  rw [smul_eq_mul, mul_one, Complex.ofReal_one, one_smul] at h
-  rw [Complex.real_smul, mul_smul, h]
 
 /-- The core statement, with `1 ≤ M`, `0 ≤ ω₁` and a compatible real structure. -/
 private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X →L[ℂ] X)
@@ -628,7 +604,6 @@ theorem exists_decaying_mildSolution (T : C0Semigroup ℂ X) (P : X →L[ℂ] X)
       ∃ a : X, P a = a ∧ ‖a‖ ≤ K * ‖x₀‖ ∧ ∃ u : ℝ → X,
         (∀ τ : ℝ, 0 ≤ τ → T.IsMildSolution F (x₀ + a) τ u) ∧
         ∀ t : ℝ, 0 ≤ t → ‖u t‖ ≤ K * Real.exp (-ω₁ * t) * ‖x₀‖ := by
-  have : IsScalarTower ℝ ℂ X := lp_isScalarTower
   have hs' : ∀ t : ℝ, 0 ≤ t → ∀ x : X, P x = 0 →
       ‖T t x‖ ≤ max M 1 * Real.exp (-ω * t) * ‖x‖ :=
     fun t ht x hx ↦ (hs t ht x hx).trans (by gcongr; exact le_max_left M 1)

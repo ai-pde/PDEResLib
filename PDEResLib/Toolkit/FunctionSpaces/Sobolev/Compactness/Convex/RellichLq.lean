@@ -388,30 +388,11 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_compact_of_lt [Fact (1 ≤ p)] (
       (hgs.trans_lt hBt.lt_top)
   refine ⟨g, φ, hφ, hgs'.mono_exponent hqs, ?_⟩
   -- interpolation between `Lᵖ` and `L^s`
-  have hPS : P < S := hPQ.trans_lt hQS
-  have hden : 0 < 1 / P - 1 / S := by
-    rw [sub_pos]; exact one_div_lt_one_div_of_lt (by linarith) hPS
-  set a := (1 / Q - 1 / S) / (1 / P - 1 / S) with ha
-  have ha0 : 0 < a := div_pos (by rw [sub_pos]; exact one_div_lt_one_div_of_lt (by linarith) hQS)
-    hden
-  have ha1 : a ≤ 1 := by
-    rw [ha, div_le_one hden]
-    have : 1 / Q ≤ 1 / P := one_div_le_one_div_of_le (by linarith) hPQ
-    linarith
-  have hrel : q⁻¹ = ENNReal.ofReal a * p⁻¹ + ENNReal.ofReal (1 - a) * s⁻¹ := by
-    rw [← ENNReal.ofReal_toReal hq, ← ENNReal.ofReal_toReal hp, hs,
-      ← ENNReal.ofReal_inv_of_pos (by linarith), ← ENNReal.ofReal_inv_of_pos (by linarith),
-      ← ENNReal.ofReal_inv_of_pos hS0, ← ENNReal.ofReal_mul ha0.le,
-      ← ENNReal.ofReal_mul (by linarith), ← ENNReal.ofReal_add (by positivity)
-        (mul_nonneg (by linarith) (inv_nonneg.2 hS0.le))]
-    congr 1
-    have hm : a * (1 / P - 1 / S) = 1 / Q - 1 / S := div_mul_cancel₀ _ hden.ne'
-    rw [← hPdef, ← hQdef]
-    simp only [one_div] at hm ⊢
-    linarith
+  have hqs' : q < s := (ENNReal.lt_ofReal_iff_toReal_lt hq).2 hQS
+  obtain ⟨a, -, ha1, ha0, hrel⟩ := Inequalities.exists_inv_eq_ofReal_mul_inv_add hp0 hpq hqs
   refine tendsto_eLpNorm_zero_of_interpolate
     (fun n ↦ (hfL _).aestronglyMeasurable.sub hg.aestronglyMeasurable) hp0
-    (by simp [hs, hS0]) ha0 ha1 hrel (B := B + B) (by simp [hBt]) (fun n ↦ ?_) hlim
+    (by simp [hs, hS0]) (ha0 hqs') ha1 hrel (B := B + B) (by simp [hBt]) (fun n ↦ ?_) hlim
   exact (eLpNorm_sub_le (le_trans (by simpa using hp1) hps)).trans
     (add_le_add (hfs _) hgs)
 

@@ -29,6 +29,14 @@ Local boundedness (`ae_le_add_of_memPDGPlus`, also on cylinders of height `θ r�
 continuity (`exists_holder_pdgClass`) are in `Parabolic/Oscillation.lean`. Their helpers live in
 `Parabolic/Slices.lean` (Fubini, windows, radii), `Parabolic/Strip.lean` (level strips) and
 `Parabolic/Step.lean` (one propagation–regain step).
+
+## References
+
+* O. A. Ladyzhenskaya, V. A. Solonnikov, N. N. Ural'tseva, *Linear and Quasilinear Equations of
+  Parabolic Type*, American Mathematical Society, 1968, Chapter II.
+* E. DiBenedetto, *Degenerate Parabolic Equations*, Springer, 1993, Chapter II.
+* G. M. Lieberman, *Second Order Parabolic Differential Equations*, World Scientific, 1996, Chapter
+  VI.
 -/
 
 open MeasureTheory Set

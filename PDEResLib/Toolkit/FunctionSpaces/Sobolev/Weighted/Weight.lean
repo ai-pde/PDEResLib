@@ -34,8 +34,6 @@ On every compact subset of `Ω` the weight is bounded above and below by positiv
 * `ContinuousWeight.memLp_div_of_hasCompactSupport`: `ψ / w ∈ Lᵖ(w μ)` for continuous `ψ` with
   compact support in `Ω`; `ContinuousWeight.memLp_of_hasCompactSupport`: continuous functions with
   compact support in `Ω` are in `Lᵖ(w μ)`.
-* `PDEResLib.tendsto_integral_smul_of_tendsto_Lp`: pairings against a fixed function of
-  `L^{p'}(ν)` are continuous on `Lᵖ(ν)`.
 * `ContinuousWeight.measure_one`: the trivial weight gives `μ.restrict Ω`.
 -/
 
@@ -293,29 +291,5 @@ theorem memLp_div_of_hasCompactSupport {ψ : E → ℝ} (hψ : Continuous ψ) (h
 end Integral
 
 end ContinuousWeight
-
-/-- **Continuity of pairings**: if `h i → h₀` in `Lᵖ(ν)`, `1 ≤ p`, and `ψ ∈ L^{p'}(ν)` for the
-conjugate exponent `p'`, then `∫ ψ • h i dν → ∫ ψ • h₀ dν` (Hölder's inequality). -/
-theorem tendsto_integral_smul_of_tendsto_Lp {α : Type*} [MeasurableSpace α] {ν : Measure α}
-    {p : ℝ≥0∞} [Fact (1 ≤ p)] {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {ψ : α → ℝ}
-    (hψq : MemLp ψ p.conjExponent ν) {ι : Type*} {l : Filter ι} {h : ι → Lp G p ν}
-    {h₀ : Lp G p ν} (hh : Tendsto h l (𝓝 h₀)) :
-    Tendsto (fun i ↦ ∫ x, ψ x • h i x ∂ν) l (𝓝 (∫ x, ψ x • h₀ x ∂ν)) := by
-  have hint : ∀ g : Lp G p ν, Integrable (fun x ↦ ψ x • g x) ν :=
-    fun g ↦ memLp_one_iff_integrable.1 (hψq.smul (Lp.memLp g))
-  refine tendsto_integral_of_L1 _ (hint h₀).1 (Eventually.of_forall fun i ↦ hint (h i)) ?_
-  have hlim := ENNReal.Tendsto.const_mul ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hh)
-    (Or.inr hψq.eLpNorm_ne_top)
-  rw [mul_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
-    fun i ↦ ?_
-  calc ∫⁻ x, ‖ψ x • h i x - ψ x • h₀ x‖ₑ ∂ν
-      = eLpNorm (ψ • (⇑(h i) - ⇑h₀)) 1 ν := by
-        rw [eLpNorm_one_eq_lintegral_eNorm
-          (hψq.aestronglyMeasurable.smul
-          ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)))]
-        simp [smul_sub]
-    _ ≤ _ := eLpNorm_smul_le_mul_eLpNorm hψq.aestronglyMeasurable
-        ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))
 
 end PDEResLib

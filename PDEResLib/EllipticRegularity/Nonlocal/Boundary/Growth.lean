@@ -15,6 +15,13 @@ radius, solutions of `L u = f` in `Ω`, `u = 0` outside `Ω`, satisfy
 * `exists_boundary_supersolution`: `2 δ^s − δ^β` is a supersolution near the boundary.
 * `HasUniformExteriorBalls`: the exterior ball condition with a fixed radius.
 * `exists_le_infDist_rpow`: the growth estimate.
+
+## References
+
+* X. Ros-Oton, J. Serra, *The Dirichlet problem for the fractional Laplacian: regularity up to the
+  boundary*, J. Math. Pures Appl. 101 (2014).
+* X. Ros-Oton, J. Serra, *Regularity theory for general stable operators*, J. Differential Equations
+  260 (2016).
 -/
 
 open MeasureTheory Metric Set Filter Topology PDEResLib

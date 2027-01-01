@@ -445,21 +445,10 @@ theorem toDistribution_bessel (r : ℝ) (u : BesselPotentialSpace E F s 2) :
 
 /-- `J^r` is an isometry `H^s → H^{s−r}`. -/
 theorem norm_bessel (r : ℝ) (u : BesselPotentialSpace E F s 2) : ‖bessel F r u‖ = ‖u‖ := by
-  have h : ‖bessel F r u‖ₑ ^ 2 = ‖u‖ₑ ^ 2 := by
-    rw [enorm_sq_eq_lintegral_of_ae_eq _ (fourierRep_bessel r u), enorm_sq_eq_lintegral]
-    refine lintegral_congr fun ξ ↦ ?_
-    rw [eNorm_smul, ← ofReal_norm, Complex.norm_real,
-      Real.norm_of_nonneg (bracket_rpow_nonneg ξ r), mul_pow, ← mul_assoc,
-      ← ENNReal.ofReal_pow (bracket_rpow_nonneg ξ r), ← ENNReal.ofReal_mul (by positivity),
-      ← rpow_bracket_two_mul, ← rpow_bracket_two_mul, ← Real.rpow_natCast,
-      ← Real.rpow_mul (bracket_pos ξ).le, ← Real.rpow_add (bracket_pos ξ)]
-    congr 3
-    push_cast
-    ring
-  have h' : ‖bessel F r u‖ₑ = ‖u‖ₑ :=
-    le_antisymm ((ENNReal.pow_le_pow_left_iff two_ne_zero).1 h.le)
-      ((ENNReal.pow_le_pow_left_iff two_ne_zero).1 h.ge)
-  rw [← toReal_eNorm, h', toReal_eNorm]
+  have h : besselLp (bessel F r u) = besselLp u := by
+    rw [besselLp_eq_iff, toDistribution_bessel, besselPotential_besselPotential_apply,
+      add_sub_cancel, besselPotential_toDistribution]
+  rw [norm_def, norm_def, h]
 
 variable (F) in
 /-- `J^r : H^s ≃ₗᵢ[ℂ] H^{s−r}` as a linear isometric equivalence; its inverse has symbol
@@ -617,49 +606,24 @@ theorem tendsto_proj (u : BesselPotentialSpace E F s 2) :
     Tendsto (fun R : ℝ ↦ proj F R u) atTop (𝓝 u) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]
   set G : Lp F 2 (hsMeasure E s) := fourierRep u
-  have hG : StronglyMeasurable (G : E → F) := Lp.stronglyMeasurable G
-  have key : ∀ R : ℝ, ‖proj F R u - u‖ =
-      (eLpNorm (fun ξ ↦ (Metric.closedBall 0 R).indicator G ξ - G ξ) 2
-        (hsMeasure E s)).toReal := fun R ↦ by
+  have hm (R : ℝ) : MeasurableSet (Metric.closedBall (0 : E) R)ᶜ :=
+    Metric.isClosed_closedBall.measurableSet.compl
+  have key (R : ℝ) : ‖proj F R u - u‖ =
+      (eLpNorm ((Metric.closedBall 0 R)ᶜ.indicator G) 2 (hsMeasure E s)).toReal := by
     rw [← norm_fourierRep, ← fourierRepₗᵢ_apply, map_sub, fourierRepₗᵢ_apply,
       fourierRepₗᵢ_apply, proj, fourierRep_mult_eq, Lp.norm_def]
     congr 1
-    refine eLpNorm_congr_ae ?_
+    refine eLpNorm_congr_norm_ae (Lp.aestronglyMeasurable _)
+      ((Lp.aestronglyMeasurable G).indicator (hm R)) ?_
     filter_upwards [Lp.coeFn_sub (multLp F _ (isMultiplier_proj R) G) G,
       coeFn_multLp _ (isMultiplier_proj R) G] with ξ h1 h2
     rw [h1, Pi.sub_apply, h2, projSymbol_smul]
+    by_cases hξ : ξ ∈ Metric.closedBall (0 : E) R <;> simp [hξ]
   simp_rw [key]
   rw [← ENNReal.toReal_zero]
-  refine (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp ?_
-  have hlim : Tendsto (fun R : ℝ ↦ ∫⁻ ξ,
-      ‖(Metric.closedBall 0 R).indicator G ξ - G ξ‖ₑ ^ (2 : ℝ) ∂hsMeasure E s) atTop (𝓝 0) := by
-    have h := tendsto_lintegral_filter_of_dominated_convergence (μ := hsMeasure E s)
-      (l := atTop) (f := fun _ ↦ 0) (fun ξ ↦ ‖G ξ‖ₑ ^ (2 : ℝ))
-      (F := fun (R : ℝ) ξ ↦ ‖(Metric.closedBall 0 R).indicator G ξ - G ξ‖ₑ ^ (2 : ℝ))
-      ?_ ?_ ?_ ?_
-    · simpa using h
-    · exact Eventually.of_forall fun R ↦ (((hG.indicator
-        Metric.isClosed_closedBall.measurableSet).sub hG).eNorm).pow_const _
-    · refine Eventually.of_forall fun R ↦ ae_of_all _ fun ξ ↦ ?_
-      gcongr
-      by_cases hξ : ξ ∈ Metric.closedBall (0 : E) R <;> simp [hξ]
-    · have h2 := Lp.eLpNorm_lt_top G
-      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
-        hG.aestronglyMeasurable] at h2
-      simp only [ENNReal.toReal_ofNat] at h2
-      exact (ENNReal.rpow_lt_top_iff_of_pos (by norm_num)).1 h2 |>.ne
-    · refine ae_of_all _ fun ξ ↦ tendsto_const_nhds.congr' ?_
-      filter_upwards [eventually_ge_atTop ‖ξ‖] with R hR
-      have hξ : ξ ∈ Metric.closedBall (0 : E) R := by simpa using hR
-      simp [hξ]
-  have h := (ENNReal.continuous_rpow_const (y := 1 / 2)).tendsto 0 |>.comp hlim
-  rw [ENNReal.zero_rpow_of_pos (by norm_num)] at h
-  refine h.congr fun R ↦ ?_
-  have hm : AEStronglyMeasurable (fun ξ ↦ (Metric.closedBall 0 R).indicator G ξ - G ξ)
-      (hsMeasure E s) :=
-      ((hG.indicator Metric.isClosed_closedBall.measurableSet).sub hG).aestronglyMeasurable
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hm]
-  simp only [ENNReal.toReal_ofNat, Function.comp_apply, one_div]
+  exact (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp
+    (tendsto_eLpNorm_indicator_zero (Lp.memLp G) ENNReal.ofNat_ne_top hm
+      (ae_of_all _ fun ξ ↦ (eventually_ge_atTop ‖ξ‖).mono fun R hR ↦ by simpa using hR))
 
 /-- `P_R` commutes with every multiplier. -/
 theorem proj_mult_comm {m : E → ℂ} (hm : IsMultiplier m s t C) (R : ℝ)

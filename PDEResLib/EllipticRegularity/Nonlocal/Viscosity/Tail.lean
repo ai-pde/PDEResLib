@@ -9,6 +9,11 @@ Caffarelli–Silvestre (CPAM 2009), proof of Theorem 10.1: a nonnegative superso
 some `x₁ ∈ B̄_{1/4}`, and the viscosity inequality there bounds the tail:
 `(2 − σ) ∫ (u(x₁ + y) − 2)⁺ |y|^{−d−σ} dy ≤ C`, uniformly in `σ ∈ [σ₀, 2)` (`exists_tail_point`).
 `lintegral_shift_le` moves such a tail integral from `x₁` to nearby points.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *Regularity theory for fully nonlinear integro-differential
+  equations*, Comm. Pure Appl. Math. 62 (2009), §10.
 -/
 
 open MeasureTheory Metric Set

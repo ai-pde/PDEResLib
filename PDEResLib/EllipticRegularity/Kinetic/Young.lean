@@ -33,6 +33,11 @@ Take `g(t, x, v) = |x₁|^{−1/2} 1_B(t, x', v)` and `m = (δ₀ + δ_{(0, e₁
 passing through the normable functional `sup_E |E|^{1/p−1} ∫_E |g|`.
 
 The proofs are in `KernelConvolution.lean`, for any measure-preserving kernel.
+
+## References
+
+* C. Imbert, *De Giorgi's regularity theory for elliptic, parabolic and kinetic equations*,
+  arXiv:2601.15238, Lemma 4.2.8.
 -/
 
 open MeasureTheory Set

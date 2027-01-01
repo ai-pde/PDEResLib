@@ -36,14 +36,6 @@ namespace PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- The integral of `|f|ʳ` is the `r`-th power of the `Lʳ` norm. -/
-private theorem lintegral_rpow_eq {X G : Type*} [MeasurableSpace X] [NormedAddCommGroup G]
-    {r : ℝ≥0} (hr : r ≠ 0) {ν : Measure X} {f : X → G} (hf : AEStronglyMeasurable f ν) :
-    ∫⁻ x, ‖f x‖ₑ ^ (r : ℝ) ∂ν = eLpNorm f r ν ^ (r : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hr) ENNReal.coe_ne_top hf,
-    ENNReal.coe_toReal, ← ENNReal.rpow_mul, one_div_mul_cancel (by exact_mod_cast hr),
-    ENNReal.rpow_one]
-
 /-- The infimum of `‖Du‖_{Lᵖ}` over the functions `u ∈ L^q(E; F)` with `‖u‖_{L^q} = 1` and gradient
 in `Lᵖ`: the inverse of the best constant in the Sobolev inequality. -/
 def sobolevInf (μ : Measure E) (p q : ℝ≥0∞) (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -198,7 +190,8 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
   have hhalf : (2 : ℝ≥0∞)⁻¹ < 1 := ENNReal.inv_lt_one.2 (by norm_num)
   choose v hv hv1 hvD hvc hvz using fun n ↦ (hu n).exists_normalized hp.le hq0 hn hq
     (c := 2⁻¹) (by simp) (by
-      rw [lintegral_rpow_eq hq0.ne' (hu n).memLp.aestronglyMeasurable, hu1 n, ENNReal.one_rpow]
+      rw [← eLpNorm_nnreal_pow_eq_lintegral hq0.ne' (hu n).memLp.aestronglyMeasurable, hu1 n,
+        ENNReal.one_rpow]
       exact hhalf)
   have hvm (n : ℕ) := (hv n).memLp.aestronglyMeasurable
   have hDvm (n : ℕ) := (hv n).memLp_weakFDeriv.aestronglyMeasurable
@@ -213,7 +206,7 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
       (fun n ↦ by rw [hv1 n, hu1 n]; exact le_self_add)
       (fun n ↦ by rw [hvD n, hus n]; exact (hsa (Nat.zero_le n)).trans le_add_self)
   have hone (n : ℕ) : ∫⁻ x, ‖v n x‖ₑ ^ (q : ℝ) ∂μ = 1 := by
-    rw [lintegral_rpow_eq hq0.ne' (hvm n), hv1 n, hu1 n, ENNReal.one_rpow]
+    rw [← eLpNorm_nnreal_pow_eq_lintegral hq0.ne' (hvm n), hv1 n, hu1 n, ENNReal.one_rpow]
   -- the balance of the masses
   set γ := massAtInfinity (fun n x ↦ ‖v (φ n) x‖ₑ ^ (q : ℝ)) μ with hγ
   set κ := massAtInfinity (fun n x ↦ ‖weakFDeriv μ ⊤ (v (φ n)) x‖ₑ ^ (p : ℝ)) μ with hκ
@@ -222,7 +215,7 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
     simp only [hone, limsup_const]
   have hbal2 : m univ + κ = I ^ (p : ℝ) := by
     rw [hκ, ← hmv.limsup_lintegral_eq fun n ↦ (hDvm _).eNorm.pow_const _]
-    simp only [lintegral_rpow_eq hp0.ne' (hDvm _)]
+    simp only [← eLpNorm_nnreal_pow_eq_lintegral hp0.ne' (hDvm _)]
     exact (((ENNReal.continuous_rpow_const (y := (p : ℝ))).tendsto _).comp
       (hvI.comp hφ.tendsto_atTop)).limsup_eq
   set α := ∫⁻ x, ‖u₀ x‖ₑ ^ (q : ℝ) ∂μ with hα
@@ -243,10 +236,8 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
   have hαδ : α ^ ((p : ℝ) / q) ≤ I⁻¹ ^ (p : ℝ) * δ := by
     refine hraise ?_
     have h1 := hu₀.eLpNorm_le hp.le hpq.le hn hq hSt hS
-    rwa [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hq0.ne') ENNReal.coe_ne_top
-        hu₀.memLp.aestronglyMeasurable,
-      eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hp0.ne') ENNReal.coe_ne_top
-        hu₀.memLp_weakFDeriv.aestronglyMeasurable, ENNReal.coe_toReal, ENNReal.coe_toReal] at h1
+    rwa [eLpNorm_nnreal_eq_lintegral hq0.ne' hu₀.memLp.aestronglyMeasurable,
+      eLpNorm_nnreal_eq_lintegral hp0.ne' hu₀.memLp_weakFDeriv.aestronglyMeasurable] at h1
   have hγκ : γ ^ ((p : ℝ) / q) ≤ I⁻¹ ^ (p : ℝ) * κ :=
     hraise (massAtInfinity_rpow_le hp.le hq0 hn hq hSt hS (fun n ↦ hv (φ n)) hu₀ hloc)
   have hle : α ^ ((p : ℝ) / q) + ∑' x : {x | m {x} ≠ 0}, ν {(x : E)} ^ ((p : ℝ) / q) +
@@ -302,10 +293,9 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
     ((div_lt_one hq0').2 hpqR) (by rw [← hνu]; exact hbal1) hle
     (fun x ↦ (hνx x).trans_lt hhalf) (hγ2.trans_lt hhalf)
   refine ⟨u₀, hu₀, ?_, ?_⟩
-  · rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hq0.ne') ENNReal.coe_ne_top
-      hu₀.memLp.aestronglyMeasurable, ENNReal.coe_toReal, ← hα, hα1, ENNReal.one_rpow]
-  · rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hp0.ne') ENNReal.coe_ne_top
-      hu₀.memLp_weakFDeriv.aestronglyMeasurable, ENNReal.coe_toReal, ← hδ]
+  · rw [eLpNorm_nnreal_eq_lintegral hq0.ne' hu₀.memLp.aestronglyMeasurable, ← hα, hα1,
+      ENNReal.one_rpow]
+  · rw [eLpNorm_nnreal_eq_lintegral hp0.ne' hu₀.memLp_weakFDeriv.aestronglyMeasurable, ← hδ]
     have h1 : δ ≤ I ^ (p : ℝ) := (le_self_add.trans hmu).trans (le_self_add.trans hbal2.le)
     calc δ ^ (1 / (p : ℝ)) ≤ (I ^ (p : ℝ)) ^ (1 / (p : ℝ)) :=
           ENNReal.rpow_le_rpow h1 (by positivity)

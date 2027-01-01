@@ -16,6 +16,14 @@ Parabolic Equations*, Ch. II), Lieberman (Ch. VI).
   `Y(h, ρ) ≤ C (r−ρ)^{−2} (h−k)^{−2κ} Y(k, r)^{1+κ}`, `κ = 2/(ν+2)`, for the normalized
   `Y(k, ρ) = ∫∫_{Q_{Rρ}} (u−k)₊² / |Q_{R/2}|`, and the level–radius lemma
   `exists_eq_zero_of_level_radius` concludes.
+
+## References
+
+* O. A. Ladyzhenskaya, V. A. Solonnikov, N. N. Ural'tseva, *Linear and Quasilinear Equations of
+  Parabolic Type*, American Mathematical Society, 1968, Section II.6.
+* E. DiBenedetto, *Degenerate Parabolic Equations*, Springer, 1993, Chapter II.
+* G. M. Lieberman, *Second Order Parabolic Differential Equations*, World Scientific, 1996, Chapter
+  VI.
 -/
 
 open MeasureTheory Set

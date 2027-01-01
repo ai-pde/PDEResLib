@@ -22,6 +22,11 @@ Caffarelli–Silvestre (CPAM 2009), uniformly in the order `σ ∈ [σ₀, 2)`:
   (CS Thm 10.1); here: the local Harnack inequality and a Harnack chain;
 * `HolderProof.lean`: measure-to-pointwise with tails and the oscillation iteration (CS Lemma 11.2);
   here: rescaling to `B_{1/2}(x)`.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *Regularity theory for fully nonlinear integro-differential
+  equations*, Comm. Pure Appl. Math. 62 (2009), §§10–11.
 -/
 
 open MeasureTheory Metric

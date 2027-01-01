@@ -15,6 +15,11 @@ inequalities with tail on the concentric balls `B_ρ ⊂ B_r ⊆ B_1` at all lev
 with `Tail((u − k_{j+1})₊; 0, ρ_j) ≤ 4 Tail(u₊; 0, 1/2) ≤ 4k/δ` gives
 `Y_{j+1} ≤ A δ⁻¹ k^{−2γ} bʲ Y_j^{1+γ}` (`γ = 2s/d`), and De Giorgi's lemma
 (`DeGiorgi.tendsto_zero_of_le_mul_rpow`) gives `Y_j → 0` once `k² ≳ δ^{−1/γ} Y_0`.
+
+## References
+
+* A. Di Castro, T. Kuusi, G. Palatucci, *Local behavior of fractional p-minimizers*, Ann. Inst. H.
+  Poincaré Anal. Non Linéaire 33 (2016), Theorem 1.1.
 -/
 
 open MeasureTheory Metric Filter Topology

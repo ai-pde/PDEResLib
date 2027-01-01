@@ -13,6 +13,11 @@ The slopes of the affine functions stay bounded, because their differences form 
 ## Main results
 
 * `exists_affine_iteration`: the iteration over all scales.
+
+## References
+
+* M. Giaquinta, L. Martinazzi, *An Introduction to the Regularity Theory for Elliptic Systems,
+  Harmonic Maps and Minimal Graphs*, Edizioni della Normale, 2012, Chapter 5.
 -/
 
 open MeasureTheory Metric Set

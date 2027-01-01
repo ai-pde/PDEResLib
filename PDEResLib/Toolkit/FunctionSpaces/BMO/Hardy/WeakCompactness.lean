@@ -371,9 +371,7 @@ theorem abs_setIntegral_cubePart_le (ξ : lp (fun _ : Atom n ↦ ℝ) 1) (Q : �
       (.of_forall fun x ↦ by by_cases h : x ∈ s <;> simp [h])
   have e (g : Lp ℝ 1 (volume : Measure (EuclideanSpace ℝ (Fin n)))) :
       boundedPairing _ hv g = ∫ x in s, g x := by
-    rw [boundedPairing_apply, ← integral_indicator hs]
-    refine integral_congr_ae (.of_forall fun x ↦ ?_)
-    by_cases h : x ∈ s <;> simp [h]
+    simp [boundedPairing_apply, ← integral_indicator hs, ← indicator_mul_right]
   have h := abs_apply_restrictAtoms_le ((boundedPairing _ hv).comp (atomSum n))
     (S := {a | a.index = Q})
     (C := (((2 : ℝ) ^ Q.1) ^ n)⁻¹ * volume.real (s ∩ gridCube Q.1 Q.2)) (fun a ha ↦ by
@@ -473,9 +471,7 @@ theorem H1.exists_subseq_tendsto (hn : 0 < n) {x : ℕ → H1 n} {R : ℝ} (hx :
         (C := 1) fun x ↦ by by_cases h : x ∈ s <;> simp [h]
       have h3 (g : EuclideanSpace ℝ (Fin n) → ℝ) :
           ∫ x, g x * s.indicator (fun _ ↦ 1) x = ∫ x in s, g x := by
-        rw [← integral_indicator hs]
-        refine integral_congr_ae (.of_forall fun x ↦ ?_)
-        by_cases h : x ∈ s <;> simp [h]
+        simp [← integral_indicator hs, ← indicator_mul_right]
       simp only [h3] at h2
       exact le_of_tendsto_of_tendsto' h2.abs (((hm Q).mul_const _).mul_const _) fun k ↦
         abs_setIntegral_cubePart_le _ Q hs
@@ -559,24 +555,13 @@ theorem H1.exists_subseq_tendsto (hn : 0 < n) {x : ℕ → H1 n} {R : ℝ} (hx :
       η * (R + 1) := by
     have h1 : HasSum (fun Q ↦ pairingSpace b (y Q)) (pairingSpace b (∑' Q, y Q)) :=
       hys.hasSum.map (pairingSpace b) (pairingSpace b).continuous
-    have h2 : HasSum (fun Q ↦ if Q ∈ F then pairingSpace b (y Q) else 0)
-        (∑ Q ∈ F, pairingSpace b (y Q)) := by
-      have h3 := hasSum_sum_of_ne_finset_zero (s := F) (L := .unconditional _)
-        (f := fun Q ↦ if Q ∈ F then pairingSpace b (y Q) else 0) fun Q hQ ↦ by simp [hQ]
-      have h3' : ∑ Q ∈ F, (if Q ∈ F then pairingSpace b (y Q) else 0) =
-          ∑ Q ∈ F, pairingSpace b (y Q) := Finset.sum_congr rfl fun Q hQ ↦ by simp [hQ]
-      rwa [h3'] at h3
-    have h4 := h1.sub h2
-    rw [← h4.tsum_eq, ← Real.norm_eq_abs]
-    refine (tsum_of_norm_bounded (hms.mul_left η).hasSum fun Q ↦ ?_).trans ?_
-    · by_cases hQ : Q ∈ F
-      · simp only [hQ, ite_true, sub_self, norm_zero]
-        exact mul_nonneg hη.le (hm0 Q)
-      · simp only [hQ, ite_false, sub_zero]
-        exact hytail Q hQ
-    · rw [tsum_mul_left]
-      gcongr
-      exact hms.tsum_le_of_sum_le hmsum
+    rw [← h1.tsum_eq, ← h1.summable.sum_add_tsum_subtype_compl F, add_sub_cancel_left,
+      ← Real.norm_eq_abs]
+    refine (tsum_of_norm_bounded ((hms.subtype _).mul_left η).hasSum
+      fun Q ↦ hytail Q Q.property).trans ?_
+    rw [tsum_mul_left]
+    gcongr
+    exact (hms.tsum_subtype_le _ {Q | Q ∉ F} hm0).trans (hms.tsum_le_of_sum_le hmsum)
   obtain ⟨N, hN⟩ := Metric.tendsto_atTop'.1 hfin η hη
   refine ⟨N, fun k hk ↦ ?_⟩
   have h1 := htail k

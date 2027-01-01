@@ -34,7 +34,7 @@ variable (hl : 0 < l) (hT : 0 < T) (hα : 0 < α)
 /-- One-sided first-derivative test at the right endpoint of `Iic T`: a
 function differentiable within `Iic T` at `T` with a local max relative to
 `Iic T` at `T` has nonnegative one-sided derivative there. Same
-`posTangentConeAt` argument as `deriv_nonneg_of_isLocalMaxOn_Icc_right_S`,
+`posTangentConeAt` argument as `deriv_nonneg_of_isLocalMaxOn_Icc_right_general`,
 with tangent direction `-1`, but requiring differentiability only at the
 single point `T` (within `Iic T`) instead of `C¹` on a whole interval. -/
 lemma derivWithin_Iic_nonneg_of_isLocalMaxOn
@@ -55,10 +55,10 @@ lemma derivWithin_Iic_nonneg_of_isLocalMaxOn
   rw [h_eq] at hnonpos
   nlinarith
 
-/-- Slice-regularity version of `parabolic_perturbation_ineq`: the joint
-`C²` hypothesis on `u` is weakened to `C²` of each spatial slice, which is
-all the perturbation computation needs (the time-derivative side is handled
-by `derivWithin_add_const`, unconditionally). -/
+/-- **Strict differential inequality for the perturbed function** `v = u + ε‖x‖²`: if `u` is a
+subsolution of the heat equation on the parabolic cylinder `Ω × (0, T]`, then
+`∂ₜ v - α Δ v ≤ -2nαε` at every point of the cylinder, the time derivative being one-sided from
+below at `t = T`. Only `C²` regularity of the spatial slices of `u` is needed. -/
 lemma parabolic_perturbation_ineq_of_slice_regularity
     {n : ℕ}
     {Ω : Set (E n)}
@@ -91,11 +91,10 @@ lemma parabolic_perturbation_ineq_of_slice_regularity
         rw [h_v_t, h_v_lapl]; ring
     _ ≤ -2 * (n : ℝ) * α * ε := by linarith
 
-/-- Slice-regularity version of `parabolic_no_interior_max`: the joint `C²`
-hypothesis on `v` is weakened to `C²` spatial slices plus time slices
-differentiable within `Iic T`. At an interior point `t₀ < T` the within-set
-time differentiability upgrades to genuine differentiability, so the usual
-two first/second-derivative tests apply. -/
+/-- No maximizer in the open interior `Ω × (0, T)` of the cylinder: a function satisfying the strict
+differential inequality `∂ₜ v - α Δ v < 0` on `Ω × (0, T]`, with `C²` spatial slices and time slices
+differentiable within `Iic T`, cannot attain its maximum over the closed cylinder there. At
+`t₀ < T` the time slice is differentiable, so the usual first- and second-derivative tests apply. -/
 lemma parabolic_no_interior_max_of_slice_regularity
     {n : ℕ}
     {Ω : Set (E n)} (hΩ_open : IsOpen Ω)
@@ -136,11 +135,10 @@ lemma parabolic_no_interior_max_of_slice_regularity
   rw [derivWithin_of_mem_nhds (Iic_mem_nhds h_int.2.2), h_v_t_zero] at h_ineq
   nlinarith
 
-/-- Slice-regularity version of `parabolic_no_top_edge_max`: the joint `C²`
-hypothesis on `v` is weakened to `C²` spatial slices plus time slices
-differentiable within `Iic T`; at the top edge the one-sided
-first-derivative test `derivWithin_Iic_nonneg_of_isLocalMaxOn` replaces the
-`C¹`-on-an-interval argument. -/
+/-- No maximizer on the open top edge `Ω × {T}`: under the hypotheses of
+`parabolic_no_interior_max_of_slice_regularity`, with `0 < T`, no point `(x₀, T)` with `x₀ ∈ Ω`
+maximizes `v` over the closed cylinder. The proof uses the one-sided first-derivative test
+`derivWithin_Iic_nonneg_of_isLocalMaxOn`. -/
 lemma parabolic_no_top_edge_max_of_slice_regularity
     {n : ℕ}
     {Ω : Set (E n)} (hΩ_open : IsOpen Ω)

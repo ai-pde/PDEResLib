@@ -13,6 +13,11 @@ A classical solution of `tr(A D²w) + b·∇w = f` in `B_R(x₀) ∩ H` whose ex
 * `IsClassicalSolution.isWeakNegDiv`: from non-divergence form to divergence form.
 * `IsClassicalSolution.exists_fderiv_holderBound_halfSpace`: the regularity in `C^{1,α}`.
 * `IsClassicalSolution.exists_holderTwoBound_halfSpace`: the regularity in `C^{2,α}`.
+
+## References
+
+* D. Gilbarg, N. S. Trudinger, *Elliptic Partial Differential Equations of Second Order*, Springer,
+  2001, Chapter 6.
 -/
 
 open MeasureTheory TopologicalSpace Set Filter Metric

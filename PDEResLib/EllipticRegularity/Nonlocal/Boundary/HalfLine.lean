@@ -17,6 +17,11 @@ solution of the equation of order `2s` on the half line.
  The substitution `t = w/(1 − w)` transforms the integral of `(1 + t)^s t^{−1−2s}` over `(ε, ∞)` to
 the integral of `(1 − w)^{s−1} w^{−1−2s}` over `(ε/(1 + ε), 1)`, and the sum `((1 − w)^{s−1} + (1 −
 w)^s) w^{−1−2s}` is the derivative of `−w^{−2s} (1 − w)^s / s`.
+
+## References
+
+* X. Ros-Oton, J. Serra, *The Dirichlet problem for the fractional Laplacian: regularity up to the
+  boundary*, J. Math. Pures Appl. 101 (2014).
 -/
 
 open MeasureTheory Set Filter Topology

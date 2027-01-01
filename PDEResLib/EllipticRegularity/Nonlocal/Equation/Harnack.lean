@@ -20,6 +20,12 @@ Harnack inequality on smaller balls, with correction terms for the negative part
 
 The constants are uniform for `A R^{2s} ≤ κ`, where `A` is the bound of the antisymmetric part of
 the kernel. For symmetric kernels `A = 0`, and the inequalities hold on all scales.
+
+## References
+
+* A. Di Castro, T. Kuusi, G. Palatucci, *Nonlocal Harnack inequalities*, J. Funct. Anal. 267 (2014).
+* M. Kassmann, M. Weidner, *Nonlocal operators related to nonsymmetric forms, II: Harnack
+  inequalities*, Anal. PDE 17 (2024).
 -/
 
 open MeasureTheory Metric Set Filter PDEResLib

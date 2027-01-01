@@ -179,7 +179,19 @@ theorem czCube_subset_cube {k : ℤ} (hh : Integrable h)
     · exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hside n) hl
 
 /-! ### Size of the Calderón–Zygmund cubes -/
-
+/-- `∫_s |h| ≤ l |s| / 2 + (2l)⁻¹ ∫_s h²`, by `|h| ≤ l / 2 + h² / (2l)`. -/
+private theorem setIntegral_abs_le (hh : Integrable h) (hh2 : Integrable fun x ↦ h x ^ 2)
+    (hl : 0 < l) {s : Set (EuclideanSpace ℝ (Fin n))} (hs : volume s ≠ ⊤) :
+    ∫ x in s, |h x| ≤ l / 2 * volume.real s + (2 * l)⁻¹ * ∫ x in s, h x ^ 2 := by
+  have hc : IntegrableOn (fun _ ↦ l / 2) s := integrableOn_const hs
+  have hle : ∫ x in s, |h x| ≤ ∫ x in s, (l / 2 + (2 * l)⁻¹ * h x ^ 2) := by
+    refine integral_mono hh.integrableOn.abs (hc.add (hh2.integrableOn.const_mul _)) fun x ↦ ?_
+    have : 0 ≤ (|h x| - l) ^ 2 := sq_nonneg _
+    rw [← sq_abs (h x)]
+    field_simp
+    nlinarith
+  rwa [integral_add hc (hh2.integrableOn.const_mul _), integral_const, integral_const_mul,
+    smul_eq_mul, measureReal_restrict_apply_univ, mul_comm (volume.real s)] at hle
 /-- `|Q| ≤ l⁻² ∫_Q h²` for a Calderón–Zygmund cube at height `l > 0`, from
 `l |Q| < ∫_Q |h| ≤ l |Q| / 2 + (2l)⁻¹ ∫_Q h²`. -/
 theorem volume_real_le_of_mem_czCubes (hh : Integrable h) (hh2 : Integrable fun x ↦ h x ^ 2)
@@ -190,16 +202,8 @@ theorem volume_real_le_of_mem_czCubes (hh : Integrable h) (hh2 : Integrable fun 
   have hQf : volume Q.set ≠ ⊤ := Q.volume_set_ne_top
   rw [← ofReal_integral_norm_eq_lintegral_eNorm hh.integrableOn, ← ofReal_measureReal hQf,
     ← ENNReal.ofReal_mul hl.le, ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by positivity)] at hQ1
-  have hc : IntegrableOn (fun _ ↦ l / 2) Q.set := integrableOn_const hQf
-  have hamgm : ∫ x in Q.set, ‖h x‖ ≤ ∫ x in Q.set, (l / 2 + (2 * l)⁻¹ * h x ^ 2) := by
-    refine integral_mono hh.integrableOn.norm (hc.add (hh2.integrableOn.const_mul _)) fun x ↦ ?_
-    have : 0 ≤ (‖h x‖ - l) ^ 2 := sq_nonneg _
-    rw [Real.norm_eq_abs] at this ⊢
-    rw [← sq_abs (h x)]
-    field_simp
-    nlinarith
-  rw [integral_add hc (hh2.integrableOn.const_mul _), integral_const,
-    integral_const_mul, smul_eq_mul, measureReal_restrict_apply_univ] at hamgm
+  have hamgm := setIntegral_abs_le hh hh2 hl hQf
+  simp_rw [← Real.norm_eq_abs] at hamgm
   have key : l ^ 2 * volume.real Q.set ≤ ∫ x in Q.set, h x ^ 2 := by
     have h1 := hQ1.trans_le hamgm
     field_simp at h1
@@ -309,24 +313,14 @@ theorem AtomicGauge.le_sqrt_integral_sq {P : (EuclideanSpace ℝ (Fin n) → ℝ
   set G : ℕ → EuclideanSpace ℝ (Fin n) → ℝ := fun j ↦ czGood h (lv j)
   -- `⨍_{cube 0 R} |h| ≤ l₀`, by `|h| ≤ l₀ / 2 + h² / (2 l₀)`
   have hI : ∫ x, |h x| ≤ l₀ * V := by
-    have hc : IntegrableOn (fun _ ↦ l₀ / 2) (cube (0 : EuclideanSpace ℝ (Fin n)) R) :=
-      integrableOn_const (volume_cube_lt_top 0 hR.le).ne
     rw [← setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
       rw [Function.notMem_support.mp fun h' ↦ hx (hsupp h'), abs_zero]]
-    calc ∫ x in cube 0 R, |h x|
-        ≤ ∫ x in cube 0 R, (l₀ / 2 + (2 * l₀)⁻¹ * h x ^ 2) := by
-          refine integral_mono hh.integrableOn.abs (hc.add (hh2.integrableOn.const_mul _))
-            fun x ↦ ?_
-          have : 0 ≤ (|h x| - l₀) ^ 2 := sq_nonneg _
-          rw [← sq_abs (h x)]
-          field_simp
-          nlinarith
+    calc ∫ x in cube 0 R, |h x| ≤ l₀ / 2 * V + (2 * l₀)⁻¹ * ∫ x in cube 0 R, h x ^ 2 := by
+          simpa only [volume_real_cube 0 hR.le] using
+            setIntegral_abs_le hh hh2 hl₀ (volume_cube_lt_top 0 hR.le).ne
       _ ≤ l₀ / 2 * V + (2 * l₀)⁻¹ * A := by
-          rw [integral_add hc (hh2.integrableOn.const_mul _), integral_const, smul_eq_mul,
-            measureReal_restrict_apply_univ, volume_real_cube 0 hR.le, integral_const_mul,
-            mul_comm ((2 * R) ^ n)]
-          exact add_le_add le_rfl (mul_le_mul_of_nonneg_left
-            (setIntegral_le_integral hh2 (ae_of_all _ fun x ↦ sq_nonneg _)) (by positivity))
+          gcongr
+          exact setIntegral_le_integral hh2 (ae_of_all _ fun x ↦ sq_nonneg _)
       _ = l₀ * V := by rw [hl₀sq]; field_simp; ring
   have hIj : ∀ j, ∫ x, |h x| ≤ lv j * (2 * R) ^ n := fun j ↦
     hI.trans (mul_le_mul_of_nonneg_right (le_mul_of_one_le_left hl₀.le (one_le_pow₀ one_le_two))

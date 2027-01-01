@@ -103,9 +103,7 @@ theorem tendsto_eLpNorm_mollify_sub {f : EuclideanSpace ℝ (Fin n) → ℝ} {p 
     (hf : MemLp f p volume) (hp1 : 1 ≤ p) (hpt : p ≠ ⊤) :
     Tendsto (fun m ↦ eLpNorm (fun x ↦ mollify m f x - f x) p volume) atTop (𝓝 0) :=
   PDEResLib.tendsto_eLpNorm_normed_convolution_sub
-    ((PDEResLib.tendsto_bumpOfRadius_rOut (EuclideanSpace ℝ (Fin n))).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)) hp1 hpt hf
+    (PDEResLib.tendsto_bumpOfRadius_one_div_rOut (EuclideanSpace ℝ (Fin n))) hp1 hpt hf
 
 /-! ### Real functions as complex Schwartz functions -/
 

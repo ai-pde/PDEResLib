@@ -27,6 +27,11 @@ Nothing is assumed about the time derivative.
   parameter.
 * `HasParabolicEnergy.integrable_nonlocalForm`: the form of a solution with a fixed test function is
   integrable in time, so the definition contains no junk values.
+
+## References
+
+* M. Felsinger, M. Kassmann, *Local regularity for parabolic nonlocal operators*, Comm. Partial
+  Differential Equations 38 (2013).
 -/
 
 open MeasureTheory Metric Set Filter Topology PDEResLib

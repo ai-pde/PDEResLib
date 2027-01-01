@@ -24,6 +24,11 @@ regularity theory this makes the assumptions on the coefficients weaker.
 * `ParabolicHolderOn.spaceFDeriv`: the spatial differential loses one order.
 * `ContDiffOn.parabolicHolderOn`: functions of class `C^{k+1}` in space-time belong to the class.
 * `ParabolicHolderOn.contDiffOn`: the class of the order `2n` is contained in `C^n`.
+
+## References
+
+* O. A. Ladyzhenskaya, V. A. Solonnikov, N. N. Ural'tseva, *Linear and Quasilinear Equations of
+  Parabolic Type*, American Mathematical Society, 1968, Chapter I.
 -/
 
 open Set Filter Metric

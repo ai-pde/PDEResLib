@@ -89,9 +89,7 @@ private theorem integral_fderiv_smul_smul_eq (hψ : ContDiffOn ℝ 1 ψ Ω)
     ((h.2.1.integrableOn_compact_subset hVΩ hVc).mono_set subset_closure)
   -- the mollifiers, of radii small enough that `K ⊆ Ω'_ε`
   have hmoll : Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   obtain ⟨N, hN⟩ := eventually_atTop.1 (hmoll.eventually
     (hK.eventually_subset_shrinkOpens (Ω := Ω') hKV))
   set ρ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / (((n + N : ℕ) : ℝ) + 1))

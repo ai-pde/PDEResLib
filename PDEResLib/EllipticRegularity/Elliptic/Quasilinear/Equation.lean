@@ -21,6 +21,11 @@ quotient.
   divergence of the flux.
 * `IsQuasilinearSolution.isWeakSolution`: the linear equation for the solution.
 * `IsQuasilinearSolution.isWeakSolution_diffQuot`: the linear equation for the difference quotients.
+
+## References
+
+* O. A. Ladyzhenskaya, N. N. Ural'tseva, *Linear and Quasilinear Elliptic Equations*, Academic
+  Press, 1968.
 -/
 
 open MeasureTheory TopologicalSpace Set

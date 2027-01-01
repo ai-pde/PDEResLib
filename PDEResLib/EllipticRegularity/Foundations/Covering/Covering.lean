@@ -21,6 +21,12 @@ density arbitrarily close to `1` (Lebesgue differentiation along the system).
 
 The time-shifted ("stacked") version needed for parabolic and kinetic weak Harnack inequalities is
 treated with the Harnack inequality.
+
+## References
+
+* N. V. Krylov, M. V. Safonov, *A property of the solutions of parabolic equations with measurable
+  coefficients*, Mathematics of the USSR-Izvestiya 16 (1981), 151–164.
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Section 4.2.
 -/
 
 open MeasureTheory

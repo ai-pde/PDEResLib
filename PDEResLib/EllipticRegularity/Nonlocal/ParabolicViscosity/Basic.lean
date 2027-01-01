@@ -24,6 +24,11 @@ acting in the space variable.
 The test function touches `u` at `(t, x)` on `(t − r, t] × N`, so only the past matters. As in the
 elliptic theory the operator is evaluated at the function which is equal to the test function on `N`
 and to `u(t)` outside `N`.
+
+## References
+
+* H. Chang-Lara, G. Dávila, *Regularity for solutions of non local parabolic equations*, Calc. Var.
+  Partial Differential Equations 49 (2014).
 -/
 
 open MeasureTheory Metric Set Filter Topology

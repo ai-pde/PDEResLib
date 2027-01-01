@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.Calculus.Integration.ParametricSetIntegral
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Potentials.FundamentalSolution
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Harmonic.Estimates
 
@@ -90,18 +91,9 @@ theorem continuousOn_integral_sphere_param {a b : ℝ} {F : ℝ → E → ℝ}
     (hF : ContinuousOn (fun p : ℝ × E ↦ F p.1 p.2) (Icc a b ×ˢ sphere (0 : E) 1)) :
     ContinuousOn (fun ρ ↦ ∫ w in sphere (0 : E) 1, F ρ w ∂μHE[finrank ℝ E - 1]) (Icc a b) := by
   have := isFiniteMeasure_restrict_sphere (0 : E) one_pos
-  obtain ⟨C, hC⟩ := (isCompact_Icc.prod (isCompact_sphere (0 : E) 1)).exists_bound_of_continuousOn
-    hF
-  refine continuousOn_of_dominated (bound := fun _ ↦ C) ?_ ?_ (integrable_const C) ?_
-  · intro ρ hρ
-    have : ContinuousOn (F ρ) (sphere (0 : E) 1) :=
-      hF.comp (continuous_const.prodMk continuous_id).continuousOn fun w hw ↦ ⟨hρ, hw⟩
-    exact this.aestronglyMeasurable isClosed_sphere.measurableSet
-  · intro ρ hρ
-    exact ae_restrict_of_forall_mem isClosed_sphere.measurableSet fun w hw ↦
-      hC (ρ, w) ⟨hρ, hw⟩
-  · refine ae_restrict_of_forall_mem isClosed_sphere.measurableSet fun w hw ↦ ?_
-    exact hF.comp (continuous_id.prodMk continuous_const).continuousOn fun ρ hρ ↦ ⟨hρ, hw⟩
+  exact ParametricIntegral.continuousOn_setIntegral_of_continuousOn (isCompact_sphere 0 1)
+    subset_rfl isClosed_sphere.measurableSet (isFiniteMeasure_restrict.1 this) isCompact_Icc
+    (hF.comp continuous_swap.continuousOn fun p hp ↦ ⟨hp.2, hp.1⟩)
 
 /-- **Differentiating integrals over expanding balls**: for `h` continuous on `closedBall c R`
 and `0 < r < R`, `d/dρ ∫_{B(c,ρ)} h |_{ρ = r} = ∫_{∂B(c,r)} h dσ`. -/
@@ -456,19 +448,10 @@ theorem eq_integral_boundaryMeasure_sub_integral_fundamentalSolution (hn : 2 ≤
     exact hgΦ.mono fun y hy ↦ hne y (hsphU hy)
   rw [integral_sub hint1 hint2] at hrep
   -- split `∫_Ω Φ(y−x) Δu` as well
-  have hPhi_int_B : IntegrableOn (fun y ↦ fundamentalSolution (y - x) * Δ u y) (ball x δ) :=
-    integrableOn_fundamentalSolution_sub_mul x δ (hlap_cont.mono hBO)
-  have hPhi_int_D : IntegrableOn (fun y ↦ fundamentalSolution (y - x) * Δ u y)
-      (Ω \ ball x δ) := by
-    refine ((hint.mono_set sdiff_subset).neg).congr_fun ?_
-      (hΩ.measurableSet.diff measurableSet_ball)
-    intro y hy
-    simp only [Pi.neg_apply]
-    rw [hlapU y (hdiffU hy), hw_eq y (le_of_lt (hdiffU hy))]
-    ring
-  have hPhi_int : IntegrableOn (fun y ↦ fundamentalSolution (y - x) * Δ u y) Ω := by
-    have := hPhi_int_D.union hPhi_int_B
-    rwa [sdiff_union_of_subset (ball_subset_closedBall.trans hBΩ)] at this
+  obtain ⟨R, -, hR⟩ := hb.closure.subset_ball_lt 0 x
+  have hPhi_int : IntegrableOn (fun y ↦ fundamentalSolution (y - x) * Δ u y) Ω :=
+    (((integrableOn_fundamentalSolution_sub_ball x R).mono_set hR).mul_continuousOn
+      (hlap_cont.mono hΩO) hb.isCompact_closure).mono_set subset_closure
   have hsplit2 := setIntegral_sdiff measurableSet_ball hPhi_int (ball_subset_closedBall.trans hBΩ)
   -- assemble
   rw [hD] at hsplit

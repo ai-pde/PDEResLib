@@ -13,6 +13,11 @@ theorem for interior points, which uses the Hölder condition only at `z`.
 ## Main results
 
 * `exists_affine_approx_halfSpace`: the approximation by affine functions at one point.
+
+## References
+
+* M. Giaquinta, L. Martinazzi, *An Introduction to the Regularity Theory for Elliptic Systems,
+  Harmonic Maps and Minimal Graphs*, Edizioni della Normale, 2012, Chapter 5.
 -/
 
 open MeasureTheory TopologicalSpace Set Filter Metric

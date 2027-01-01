@@ -21,6 +21,11 @@ equations are subtracted. The differences `u(tₙ, xₙ + z) − v(τₙ, yₙ +
 have an upper limit which is at most the value at the limit point, for every `z`, because `u` and
 `−v` are upper semicontinuous on `[0, T] × ℝᵈ`; dominated convergence concludes. No continuity of
 translations in `L¹` is used, which would not be uniform in time.
+
+## References
+
+* H. Chang-Lara, G. Dávila, *Regularity for solutions of non local parabolic equations*, Calc. Var.
+  Partial Differential Equations 49 (2014).
 -/
 
 open MeasureTheory Metric Set Filter Topology

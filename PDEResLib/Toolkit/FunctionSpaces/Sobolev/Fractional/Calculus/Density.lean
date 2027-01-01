@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Density
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.TranslationEstimate
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Calculus.DensityGeneral
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Space
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 
@@ -36,11 +37,9 @@ norm).
 
 ## Implementation notes
 
-* **Mollify, then cut off.** Mollification commutes with translations, so by the translation form
-  of the seminorm (`fracDiffENorm_rpow_eq_lintegral_translation`)
-  `[ρ ⋆ g - g]ᵖ = ∫ ‖ρ ⋆ g_h - g_h‖ₚᵖ / ‖h‖^{n+sp} dμ(h)` with `g_h = g(· + h) - g`; the integrand
-  tends to `0` for each `h` and is dominated by `2ᵖ ‖g_h‖ₚᵖ / ‖h‖^{n+sp}`, whose integral is
-  `2ᵖ [g]ᵖ`. For `f ∈ W^{s,p}`, `D^k (ρ ⋆ f) = ρ ⋆ D^k f`.
+* **Mollify, then cut off.** Convergence of mollifications in the seminorm is the case of normed
+  bumps in `tendsto_fracDiffENorm_convolution_sub_of_support_subset` (`DensityGeneral.lean`). For
+  `f ∈ W^{s,p}`, `D^k (ρ ⋆ f) = ρ ⋆ D^k f`.
 * **The cutoff without a fractional Leibniz rule.** The mollification `v` is smooth with all
   derivatives in `Lᵖ`. Applying the `C¹` bound to `D^k (χ(·/R) v) - D^k v` reduces the seminorm
   to the `Lᵖ` convergence of the derivatives of orders `k` and `k + 1`, which is Core's
@@ -86,73 +85,6 @@ theorem normed_convolution_comp_add_sub (φ : ContDiffBump (0 : E)) {g : E → G
   refine integral_congr_ae (Eventually.of_forall fun t ↦ ?_)
   simp only [ContinuousLinearMap.lsmul_apply, smul_sub, add_sub_right_comm]
 
-/-- The strongly measurable case of `tendsto_fracDiffENorm_normed_convolution_sub`. -/
-private theorem tendsto_fracDiffENorm_normed_convolution_sub_aux {ι : Type*}
-    {φ : ι → ContDiffBump (0 : E)} {l : Filter ι} [l.IsCountablyGenerated]
-    (hφ : Tendsto (fun i ↦ (φ i).rOut) l (𝓝 0)) (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : E → G}
-    (hgm : StronglyMeasurable g) (hg : MemLp g p μ) (hgs : fracDiffENorm μ univ p s g ≠ ⊤) :
-    Tendsto (fun i ↦ fracDiffENorm μ univ p s ((φ i).normed μ ⋆[lsm, μ] g - g)) l (𝓝 0) := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp'
-  have hloc := hg.locallyIntegrable hp
-  set u : ι → E → G := fun i ↦ (φ i).normed μ ⋆[lsm, μ] g - g
-  have hum : ∀ i, StronglyMeasurable (u i) := fun i ↦
-    (((φ i).hasCompactSupport_normed (μ := μ)).continuous_convolution_left lsm
-      (φ i).continuous_normed hloc).stronglyMeasurable.sub hgm
-  set gh : E → E → G := fun h y ↦ g (y + h) - g y
-  have hgh : ∀ h, MemLp (gh h) p μ := fun h ↦
-    (hg.comp_measurePreserving (measurePreserving_add_right μ h)).sub hg
-  have hinc : ∀ i h, (fun x ↦ u i (x + h) - u i x) =
-      (φ i).normed μ ⋆[lsm, μ] gh h - gh h := fun i h ↦ by
-    funext x
-    have := normed_convolution_comp_add_sub (φ i) hloc h x
-    change ((φ i).normed μ ⋆[lsm, μ] g) (x + h) - g (x + h) - (((φ i).normed μ ⋆[lsm, μ] g) x - g x)
-      = ((φ i).normed μ ⋆[lsm, μ] fun y ↦ g (y + h) - g y) x - (g (x + h) - g x)
-    rw [← this]
-    abel
-  have key := fun i ↦ fracDiffENorm_rpow_eq_lintegral_translation (μ := μ) (s := s) hp0 hp'
-    (hum i).aestronglyMeasurable
-  set w : E → ℝ≥0∞ := fun h ↦ ‖h‖ₑ ^ ((Module.finrank ℝ E : ℝ) + s * p.toReal)
-  refine ENNReal.tendsto_zero_of_tendsto_rpow hq ?_
-  change Tendsto (fun i ↦ fracDiffENorm μ univ p s (u i) ^ p.toReal) l _
-  simp_rw [key]
-  rw [← lintegral_zero]
-  refine tendsto_lintegral_filter_of_dominated_convergence'
-    (fun h ↦ 2 ^ p.toReal * (eLpNorm (gh h) p μ ^ p.toReal / w h))
-    (Eventually.of_forall fun i ↦ ?_) (Eventually.of_forall fun i ↦ ae_of_all _ fun h ↦ ?_)
-    ?_ (ae_of_all _ fun h ↦ ?_)
-  · -- measurability in `h`
-    refine Measurable.aemeasurable (Measurable.div ?_ ((measurable_eNorm).pow_const _))
-    have hm (h : E) : AEStronglyMeasurable (fun x ↦ u i (x + h) - u i x) μ :=
-      (((hum i).comp_measurable (measurable_add_const h)).sub (hum i)).aestronglyMeasurable
-    simp_rw [fun h ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hm h)]
-    refine Measurable.pow_const (Measurable.pow_const ?_ _) _
-    have hm : Measurable fun z : E × E ↦ ‖u i (z.2 + z.1) - u i z.2‖ₑ ^ p.toReal :=
-      (((hum i).comp_measurable (measurable_snd.add measurable_fst)).sub
-        ((hum i).comp_measurable measurable_snd)).eNorm.pow_const _
-    exact hm.lintegral_prod_right' (ν := μ)
-  · -- domination by `2ᵖ ‖g(· + h) - g‖ₚᵖ / ‖h‖^{n + sp}`
-    rw [hinc, ← mul_div_assoc, ← ENNReal.mul_rpow_of_nonneg _ _ hq.le]
-    gcongr
-    refine (eLpNorm_sub_le hp).trans ?_
-    rw [two_mul]
-    gcongr
-    exact eLpNorm_normed_convolution_le _ hp (hgh h).aestronglyMeasurable
-  · -- the dominating function integrates to `2ᵖ [g]ᵖ`
-    rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hq.le (by simp)),
-      ← fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hgm.aestronglyMeasurable]
-    exact ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hq.le (by simp))
-      (ENNReal.rpow_ne_top_of_nonneg hq.le hgs)
-  · -- pointwise convergence
-    rcases eq_or_ne h 0 with rfl | hh
-    · simpa [ENNReal.zero_rpow_of_pos hq] using tendsto_const_nhds
-    simp_rw [hinc]
-    have h1 := ((ENNReal.continuous_rpow_const (y := p.toReal)).tendsto 0).comp
-      (tendsto_eLpNorm_normed_convolution_sub hφ hp hp' (hgh h))
-    rw [ENNReal.zero_rpow_of_pos hq] at h1
-    have hw : w h ≠ 0 := (ENNReal.rpow_pos (eNorm_pos.2 hh) eNorm_ne_top).ne'
-    simpa using ENNReal.Tendsto.div_const h1 (Or.inr hw)
-
 /-- **Mollification converges in the Gagliardo seminorm** on the whole space: for an additive Haar
 measure `μ`, `1 ≤ p < ∞`, every real order `s` and `g ∈ Lᵖ(E; G)` with `[g]_{W^{s,p}(E)} < ∞`,
 `[φ i.normed μ ⋆ g - g]_{W^{s,p}(E)} → 0` as the radii `(φ i).rOut` tend to `0`. -/
@@ -160,16 +92,13 @@ theorem tendsto_fracDiffENorm_normed_convolution_sub {ι : Type*} {φ : ι → C
     {l : Filter ι} [l.IsCountablyGenerated] (hφ : Tendsto (fun i ↦ (φ i).rOut) l (𝓝 0))
     (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : E → G} (hg : MemLp g p μ)
     (hgs : fracDiffENorm μ univ p s g ≠ ⊤) :
-    Tendsto (fun i ↦ fracDiffENorm μ univ p s ((φ i).normed μ ⋆[lsm, μ] g - g)) l (𝓝 0) := by
-  set g₀ := hg.aestronglyMeasurable.mk g
-  have hae : g =ᵐ[μ] g₀ := hg.aestronglyMeasurable.ae_eq_mk
-  have hae' : g =ᵐ[μ.restrict univ] g₀ := by rwa [Measure.restrict_univ]
-  have h₀ := tendsto_fracDiffENorm_normed_convolution_sub_aux (s := s) hφ hp hp'
-    hg.aestronglyMeasurable.stronglyMeasurable_mk (hg.ae_eq hae)
-    (by rwa [← fracDiffENorm_congr_ae hae'])
-  refine h₀.congr fun i ↦ fracDiffENorm_congr_ae ?_
-  filter_upwards [hae'] with x hx
-  rw [Pi.sub_apply, Pi.sub_apply, hx, convolution_congr lsm (EventuallyEq.refl _ _) hae]
+    Tendsto (fun i ↦ fracDiffENorm μ univ p s ((φ i).normed μ ⋆[lsm, μ] g - g)) l (𝓝 0) :=
+  tendsto_fracDiffENorm_convolution_sub_of_support_subset
+    (.of_forall fun i ↦ (φ i).integrable_normed)
+    (.of_forall fun i ↦ .of_forall fun x ↦ (φ i).nonneg_normed x)
+    (.of_forall fun i ↦ (φ i).integral_normed)
+    (.of_forall fun i ↦ by rw [(φ i).support_normed_eq]; exact ball_subset_closedBall)
+    hφ hp hp' hg hgs
 
 /-- **Translation modulus of a mollification**: for `f ∈ Lᵖ(E; G)`, `1 ≤ p < ∞`, the mollification
 `v = φ.normed μ ⋆ f` satisfies `‖v(· + h) - v‖_{Lᵖ} ≤ A ‖h‖` for all `h`, with
@@ -454,9 +383,7 @@ theorem MemWsp.exists_testFunction_le (hf : MemWsp μ ⊤ p s f) (hp : 1 ≤ p) 
   -- mollification
   set b : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
   have hb : Tendsto (fun n ↦ (b n).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   have hmol : ∀ᶠ i in atTop, (∀ j ∈ Finset.range (k + 1), eLpNorm (fun x ↦ iteratedFDeriv ℝ j
       ((b i).normed μ ⋆[lsm, μ] f) x - weakIteratedFDeriv μ ⊤ j f x) p μ ≤ ε / 2) ∧
       (σ ≠ 0 → fracDiffENorm μ univ p σ (fun x ↦ iteratedFDeriv ℝ k

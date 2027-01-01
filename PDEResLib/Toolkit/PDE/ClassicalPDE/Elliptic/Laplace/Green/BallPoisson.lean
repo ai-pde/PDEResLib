@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Green.Ball
 import Mathlib.MeasureTheory.Function.L2Space
+import PDEResLib.Toolkit.MeasureTheory.Convolution.PointwiseApproximateIdentity
 
 /-!
 # The Poisson integral of the ball: the Dirichlet problem
@@ -381,146 +382,41 @@ theorem tendsto_poissonIntegral (hn : 2 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R
     Tendsto (poissonIntegral R φ) (𝓝[ball (0 : E) R] z) (𝓝 (φ z)) := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hσ : 0 < (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
-      measureReal_sphere_pos 0 one_pos
-  have hzR : ‖z‖ = R := mem_sphere_zero_iff_norm.mp hz
-  have : IsFiniteMeasure ((μHE[finrank ℝ E - 1] : Measure E).restrict (sphere (0 : E) R)) :=
-    isFiniteMeasure_restrict_sphere 0 hR
-  have hsph : (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 R) =
-      R ^ (finrank ℝ E - 1) * (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
-    measureReal_sphere_eq_mul _ 0 hR
-  obtain ⟨M₀, hM₀⟩ := (isCompact_sphere (0 : E) R).exists_bound_of_continuousOn hφ
-  set M : ℝ := max M₀ 0 with hMdef
-  have hM : ∀ y ∈ sphere (0 : E) R, |φ y| ≤ M := fun y hy ↦
-    (hM₀ y hy).trans (le_max_left _ _)
-  have hM0 : 0 ≤ M := le_max_right _ _
-  rw [tendsto_nhdsWithin_nhds]
-  intro ε hε
-  -- uniform continuity of `φ` on the sphere
-  obtain ⟨η, hη, hηφ⟩ := uniformContinuousOn_iff.mp
-    ((isCompact_sphere (0 : E) R).uniformContinuousOn_of_continuous hφ) (ε / 2) (by positivity)
-  set A : ℝ := 4 * M * R ^ (finrank ℝ E - 1) / (η / 2) ^ finrank ℝ E with hAdef
-  have hA0 : 0 ≤ A := by positivity
-  refine ⟨min (η / 2) (ε / (4 * (A + 1))), lt_min (by positivity) (by positivity),
-    fun x hx hxz ↦ ?_⟩
-  have hxz1 : dist x z < η / 2 := hxz.trans_le (min_le_left _ _)
-  have hxz2 : dist x z < ε / (4 * (A + 1)) := hxz.trans_le (min_le_right _ _)
-  rw [dist_eq_norm] at hxz1 hxz2
-  have hxR : ‖x‖ < R := by rwa [mem_ball, dist_zero_right] at hx
-  -- the far-field bound of the kernel
-  set c : ℝ := (R ^ 2 - ‖x‖ ^ 2) /
-    ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * R * (η / 2) ^ finrank ℝ E) with hcdef
-  have hc0 : 0 ≤ c := by
-    have : 0 ≤ R ^ 2 - ‖x‖ ^ 2 := by nlinarith [norm_nonneg x]
-    positivity
-  have hfar : ∀ y ∈ sphere (0 : E) R, η ≤ ‖y - z‖ → poissonKernel R x y ≤ c := by
-    intro y hy hyz
-    have h1 : η / 2 ≤ ‖x - y‖ := by
-      have := norm_sub_le_norm_sub_add_norm_sub y x z
-      rw [norm_sub_rev y x] at this
-      linarith
-    have hnum : 0 ≤ R ^ 2 - ‖x‖ ^ 2 := by nlinarith [norm_nonneg x]
-    unfold poissonKernel
-    apply div_le_div_of_nonneg_left hnum (by positivity)
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) h1 _) (by positivity)
-  -- `c` is small: `R² − ‖x‖² ≤ 2R ‖x − z‖`
-  have hRm : R ^ (finrank ℝ E - 1) = R * R ^ (finrank ℝ E - 2) := by
-    rw [← pow_succ', show finrank ℝ E - 2 + 1 = finrank ℝ E - 1 by omega]
-  have hη' : 0 < (η / 2) ^ finrank ℝ E := by positivity
-  have hc' : c * (R ^ (finrank ℝ E - 1) * (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1))
-      = (R ^ 2 - ‖x‖ ^ 2) * R ^ (finrank ℝ E - 2) / (η / 2) ^ finrank ℝ E := by
-    rw [hcdef, hRm]
-    field_simp
-  have hcsmall : 2 * M * c * (R ^ (finrank ℝ E - 1) *
-      (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1)) ≤ A * ‖x - z‖ := by
-    have h1 : R - ‖x‖ ≤ ‖x - z‖ := by
-      have := norm_sub_norm_le z x
-      rw [norm_sub_rev, hzR] at this
-      linarith
-    have h2 : R ^ 2 - ‖x‖ ^ 2 ≤ 2 * R * ‖x - z‖ := by
-      have : R ^ 2 - ‖x‖ ^ 2 = (R - ‖x‖) * (R + ‖x‖) := by ring
-      rw [this]
-      have hRx : R + ‖x‖ ≤ 2 * R := by linarith
-      have hnn : 0 ≤ R - ‖x‖ := by linarith
-      calc (R - ‖x‖) * (R + ‖x‖) ≤ ‖x - z‖ * (2 * R) :=
-            mul_le_mul h1 hRx (by positivity) (norm_nonneg _)
-        _ = 2 * R * ‖x - z‖ := by ring
-    have h2M : 0 ≤ 2 * M := by linarith
-    calc 2 * M * c * (R ^ (finrank ℝ E - 1) * (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1))
-        = 2 * M * ((R ^ 2 - ‖x‖ ^ 2) * R ^ (finrank ℝ E - 2) / (η / 2) ^ finrank ℝ E) := by
-          rw [mul_assoc, hc']
-      _ ≤ 2 * M * ((2 * R * ‖x - z‖) * R ^ (finrank ℝ E - 2) / (η / 2) ^ finrank ℝ E) := by
-          refine mul_le_mul_of_nonneg_left ?_ h2M
-          exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right h2 (by positivity)) hη'.le
-      _ = A * ‖x - z‖ := by rw [hAdef, hRm]; ring
-  -- `u x − φ z = ∫ K(x,y)(φ(y) − φ(z))`
-  have hKc : ContinuousOn (poissonKernel R x) (sphere (0 : E) R) :=
-    continuousOn_poissonKernel_sphere hR.ne' hx
-  have hint1 : IntegrableOn (fun y ↦ poissonKernel R x y * φ y) (sphere (0 : E) R)
-      μHE[finrank ℝ E - 1] :=
-    integrableOn_sphere_of_continuousOn 0 hR (hKc.mul hφ)
-  have hint2 : IntegrableOn (fun y ↦ poissonKernel R x y * φ z) (sphere (0 : E) R)
-      μHE[finrank ℝ E - 1] :=
-    integrableOn_sphere_of_continuousOn 0 hR (hKc.mul continuousOn_const)
-  have hdiff : poissonIntegral R φ x - φ z
-      = ∫ y in sphere (0 : E) R, poissonKernel R x y * (φ y - φ z) ∂μHE[finrank ℝ E - 1] := by
-    have h1 : ∫ y in sphere (0 : E) R, poissonKernel R x y * φ z ∂μHE[finrank ℝ E - 1] = φ z := by
-      rw [integral_mul_const, integral_poissonKernel hR hx, one_mul]
-    calc poissonIntegral R φ x - φ z
-        = (∫ y in sphere (0 : E) R, poissonKernel R x y * φ y ∂μHE[finrank ℝ E - 1])
-          - ∫ y in sphere (0 : E) R, poissonKernel R x y * φ z ∂μHE[finrank ℝ E - 1] := by
-          rw [h1]; rfl
-      _ = ∫ y in sphere (0 : E) R, poissonKernel R x y * (φ y - φ z) ∂μHE[finrank ℝ E - 1] := by
-          rw [← integral_sub hint1 hint2]
-          refine setIntegral_congr_fun (isClosed_sphere.measurableSet) fun y _ ↦ ?_
-          ring
-  -- the dominating function
-  have hbound_int : IntegrableOn (fun y ↦ poissonKernel R x y * (ε / 2) + 2 * M * c)
-      (sphere (0 : E) R) μHE[finrank ℝ E - 1] :=
-    integrableOn_sphere_of_continuousOn 0 hR ((hKc.mul continuousOn_const).add
-          continuousOn_const)
-  have hpt : ∀ y ∈ sphere (0 : E) R,
-      ‖poissonKernel R x y * (φ y - φ z)‖ ≤ poissonKernel R x y * (ε / 2) + 2 * M * c := by
-    intro y hy
-    have hK0 : 0 ≤ poissonKernel R x y := poissonKernel_nonneg hR hx hy
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hK0]
-    by_cases hyz : ‖y - z‖ < η
-    · have := hηφ y hy z hz (by rwa [dist_eq_norm])
-      rw [Real.dist_eq] at this
-      have : poissonKernel R x y * |φ y - φ z| ≤ poissonKernel R x y * (ε / 2) :=
-        mul_le_mul_of_nonneg_left this.le hK0
-      linarith [mul_nonneg (mul_nonneg (by norm_num : (0:ℝ) ≤ 2) hM0) hc0]
-    · have hKc' := hfar y hy (not_lt.mp hyz)
-      have habs : |φ y - φ z| ≤ 2 * M := by
-        calc |φ y - φ z| ≤ |φ y| + |φ z| := abs_sub _ _
-          _ ≤ M + M := add_le_add (hM y hy) (hM z hz)
-          _ = 2 * M := by ring
-      calc poissonKernel R x y * |φ y - φ z| ≤ c * (2 * M) :=
-            mul_le_mul hKc' habs (abs_nonneg _) hc0
-        _ ≤ poissonKernel R x y * (ε / 2) + 2 * M * c := by
-            have : 0 ≤ poissonKernel R x y * (ε / 2) := by positivity
-            linarith
-  have hest : ‖poissonIntegral R φ x - φ z‖ ≤
-      ε / 2 + 2 * M * c * (R ^ (finrank ℝ E - 1) * μHE[finrank ℝ E - 1].real
-      (sphere (0 : E) 1)) := by
-    rw [hdiff]
-    refine (norm_integral_le_of_norm_le hbound_int
-      (ae_restrict_of_forall_mem (isClosed_sphere.measurableSet) hpt)).trans (le_of_eq ?_)
-    have hKint : IntegrableOn (fun y ↦ poissonKernel R x y * (ε / 2)) (sphere (0 : E) R)
-        μHE[finrank ℝ E - 1] :=
-      integrableOn_sphere_of_continuousOn 0 hR (hKc.mul continuousOn_const)
-    rw [integral_add hKint (integrableOn_const (C := 2 * M * c)
-        (euclideanHausdorffMeasure_sphere_lt_top 0 hR).ne),
-      integral_mul_const,
-      integral_poissonKernel hR hx, one_mul, setIntegral_const, hsph, smul_eq_mul]
-    ring
-  -- conclude
-  rw [Real.dist_eq, ← Real.norm_eq_abs]
-  have hAx : A * ‖x - z‖ ≤ ε / 4 := by
-    calc A * ‖x - z‖ ≤ A * (ε / (4 * (A + 1))) := mul_le_mul_of_nonneg_left hxz2.le hA0
-      _ ≤ ε / 4 := by
-          rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
-          nlinarith
-  linarith
+    measureReal_sphere_pos 0 one_pos
+  set σ := (μHE[finrank ℝ E - 1] : Measure E).restrict (sphere (0 : E) R)
+  have : IsFiniteMeasure σ := isFiniteMeasure_restrict_sphere 0 hR
+  have hm : MeasurableSet (sphere (0 : E) R) := isClosed_sphere.measurableSet
+  obtain ⟨M, hM⟩ := (isCompact_sphere (0 : E) R).exists_bound_of_continuousOn hφ
+  have hl : ∀ᶠ x in 𝓝[ball (0 : E) R] z, x ∈ ball (0 : E) R := eventually_mem_nhdsWithin
+  have hint (x) (hx : x ∈ ball (0 : E) R) : Integrable (poissonKernel R x) σ :=
+    integrableOn_sphere_of_continuousOn 0 hR (continuousOn_poissonKernel_sphere hR.ne' hx)
+  refine tendsto_integral_smul_of_tendsto_mass (F := 𝓝[sphere (0 : E) R] z)
+    (k := poissonKernel R)
+    (hl.mono fun x hx ↦ ae_restrict_of_forall_mem hm fun y hy ↦ poissonKernel_nonneg hR hx hy)
+    (hl.mono hint)
+    (tendsto_const_nhds.congr' (hl.mono fun x hx ↦ (integral_poissonKernel hR hx).symm))
+    (fun U hU ↦ ?_) (hφ.aestronglyMeasurable hm) (ae_restrict_of_forall_mem hm hM) (hφ z hz)
+  obtain ⟨δ, hδ, hU⟩ := mem_nhdsWithin_iff.1 hU
+  refine ⟨_, hU, measurableSet_ball.inter hm, ?_⟩
+  set c : E → ℝ := fun x ↦ (R ^ 2 - ‖x‖ ^ 2) /
+    ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * R * (δ / 2) ^ finrank ℝ E)
+  have hc : Tendsto (fun x ↦ c x * σ.real (ball z δ ∩ sphere 0 R)ᶜ) (𝓝[ball (0 : E) R] z)
+      (𝓝 0) := by
+    have h : Continuous fun x ↦ c x * σ.real (ball z δ ∩ sphere 0 R)ᶜ := by fun_prop
+    simpa [c, mem_sphere_zero_iff_norm.1 hz] using (h.tendsto z).mono_left nhdsWithin_le_nhds
+  have hms := (measurableSet_ball.inter hm : MeasurableSet (ball z δ ∩ sphere 0 R)).compl
+  have hs : ∀ᵐ y ∂σ.restrict (ball z δ ∩ sphere 0 R)ᶜ, y ∈ sphere (0 : E) R ∧ δ ≤ dist y z := by
+    filter_upwards [ae_restrict_of_ae (ae_restrict_mem hm), ae_restrict_mem hms] with y h1 h2
+    exact ⟨h1, not_lt.1 fun h ↦ h2 ⟨h, h1⟩⟩
+  refine squeeze_zero' (hl.mono fun x hx ↦ integral_nonneg_of_ae
+    (hs.mono fun y hy ↦ poissonKernel_nonneg hR hx hy.1)) ?_ hc
+  filter_upwards [hl, mem_nhdsWithin_of_mem_nhds (ball_mem_nhds z (half_pos hδ))] with x hx hxz
+  refine (integral_mono_ae (hint x hx).restrict (integrable_const (c x))
+    (hs.mono fun y hy ↦ ?_)).trans_eq (by simp [mul_comm])
+  have h1 : δ / 2 ≤ ‖x - y‖ := by
+    rw [← dist_eq_norm]; linarith [dist_triangle_left y z x, mem_ball.1 hxz, hy.2]
+  have h2 : 0 ≤ R ^ 2 - ‖x‖ ^ 2 := by nlinarith [norm_nonneg x, mem_ball_zero_iff.1 hx]
+  exact div_le_div_of_nonneg_left h2 (by positivity) (by gcongr)
 
 open Classical in
 /-- **The Poisson integral solves the Dirichlet problem**: for `φ` continuous on `∂B(0,R)`, the
@@ -562,6 +458,5 @@ theorem continuousOn_poissonIntegral_extension (hn : 2 ≤ finrank ℝ E) {R : �
         rw [mem_sphere_zero_iff_norm] at hy
         linarith
       simp only [hudef, ite_eq_right hy']
-
 
 end PDEResLib.Laplace

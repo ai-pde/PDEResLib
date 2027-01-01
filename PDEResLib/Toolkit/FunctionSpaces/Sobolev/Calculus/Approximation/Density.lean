@@ -58,35 +58,12 @@ theorem tendsto_eLpNorm_indicator_le_norm {G : Type*} [NormedAddCommGroup G] {h 
     (hh : MemLp h p μ) (hp' : p ≠ ⊤) :
     Tendsto (fun m : ℕ ↦ eLpNorm ({x : E | (m : ℝ) + 1 ≤ ‖x‖}.indicator h) p μ) atTop
       (𝓝 0) := by
-  have hS : ∀ m : ℕ, MeasurableSet {x : E | (m : ℝ) + 1 ≤ ‖x‖} := fun m ↦
-    (isClosed_le continuous_const continuous_norm).measurableSet
-  have hm (m : ℕ) := hh.aestronglyMeasurable.indicator (hS m)
-  rcases eq_or_ne p 0 with rfl | hp0
-  · simpa only [eLpNorm_exponent_zero (hm _)] using
-      (tendsto_const_nhds : Tendsto (fun _ : ℕ ↦ (0 : ℝ≥0∞)) atTop (𝓝 0))
-  have key : Tendsto (fun m : ℕ ↦ ∫⁻ x, ‖{x : E | (m : ℝ) + 1 ≤ ‖x‖}.indicator h x‖ₑ ^ p.toReal
-      ∂μ) atTop (𝓝 (∫⁻ _, 0 ∂μ)) := by
-    refine tendsto_lintegral_of_dominated_convergence' (fun x ↦ ‖h x‖ₑ ^ p.toReal)
-      (fun m ↦ ((hm m).eNorm.pow_const _))
-      (fun m ↦ ae_of_all _ fun x ↦ ?_)
-      (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp' hh.eLpNorm_lt_top).ne
-        (ae_of_all _ fun x ↦ ?_)
-    · exact ENNReal.rpow_le_rpow (eNorm_indicator_le_eNorm_self _ _) (by positivity)
-    · obtain ⟨N, hN⟩ := exists_nat_gt ‖x‖
-      refine tendsto_const_nhds.congr' ?_
-      filter_upwards [eventually_ge_atTop N] with m hm
-      have hx : x ∉ {x : E | (m : ℝ) + 1 ≤ ‖x‖} := by
-        simp only [mem_ofPred_eq, not_le]
-        have : (N : ℝ) ≤ m := by exact_mod_cast hm
-        linarith
-      rw [indicator_of_notMem hx, eNorm_zero,
-        ENNReal.zero_rpow_of_pos (ENNReal.toReal_pos hp0 hp')]
-  rw [lintegral_zero] at key
-  have := (ENNReal.continuous_rpow_const (y := 1 / p.toReal)).tendsto 0 |>.comp key
-  rw [ENNReal.zero_rpow_of_pos (by have := ENNReal.toReal_pos hp0 hp'; positivity)] at this
-  refine this.congr fun m ↦ ?_
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hm m)]
-  rfl
+  refine tendsto_eLpNorm_indicator_zero hh hp'
+    (fun m ↦ (isClosed_le continuous_const continuous_norm).measurableSet) (ae_of_all _ fun x ↦ ?_)
+  obtain ⟨N, hN⟩ := exists_nat_gt ‖x‖
+  filter_upwards [eventually_ge_atTop N] with m hm
+  have : (N : ℝ) ≤ m := by exact_mod_cast hm
+  exact not_le.2 (by linarith)
 
 /-- **Cutting off at infinity**: let `χ` be smooth, compactly supported, `= 1` on the closed unit
 ball, and `g` smooth with `D^i g ∈ Lᵖ` for `i ≤ n`, `p < ∞`. Then for `j ≤ n`,
@@ -172,9 +149,7 @@ theorem MemWkp.exists_testFunction_eLpNorm_sub_le (hf : MemWkp μ ⊤ p k f) (hp
   have hε2 : 0 < ε / 2 := ENNReal.half_pos hε
   -- mollification
   have hmoll : Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   obtain ⟨i, hi⟩ := ((eventually_all_finset (Finset.range (k + 1))).2 fun j hj ↦
     ENNReal.tendsto_nhds_zero.1 (hf.tendsto_eLpNorm_iteratedFDeriv_normed_convolution_sub hp hp'
       hmoll (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))) _ hε2).exists
@@ -290,9 +265,7 @@ theorem MemWkp.memWkpZero_of_ae_eq_zero (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hf : M
       · simp [g, hxΩ, hx hxΩ hxK]
       · simp [g, hxΩ]
   have hmoll : Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   obtain ⟨N, hN⟩ := eventually_atTop.1 ((hmoll.eventually
     (gt_mem_nhds hδ)).and (hmoll.eventually
       (hK'.eventually_subset_shrinkOpens (hδΩ))))

@@ -18,6 +18,14 @@ Gianazza–Vespri (parabolic De Giorgi classes), Lieberman (Ch. VI).
   4. The level-strip argument and local boundedness on `Q_{r/2}(z)` conclude (`final_step`).
 * `exists_holder_pdgClass` — **parabolic Hölder continuity**, from `exists_holder_region` with the
   information region `pastRegion`.
+
+## References
+
+* O. A. Ladyzhenskaya, V. A. Solonnikov, N. N. Ural'tseva, *Linear and Quasilinear Equations of
+  Parabolic Type*, American Mathematical Society, 1968, Section II.7.
+* E. DiBenedetto, *Degenerate Parabolic Equations*, Springer, 1993, Chapters II and III.
+* G. M. Lieberman, *Second Order Parabolic Differential Equations*, World Scientific, 1996, Chapter
+  VI.
 -/
 
 open MeasureTheory Set

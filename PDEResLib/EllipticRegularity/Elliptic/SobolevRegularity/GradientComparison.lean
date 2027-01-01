@@ -16,6 +16,11 @@ integrability by comparison.
 * `exists_ae_enorm_weakFDeriv_sq_le_of_const`: the bound of the gradient for constant coefficients.
 * `IsWeakSolution.freeze`: the equation with frozen coefficients.
 * `exists_gradient_comparison`: the comparison for equations with a right side.
+
+## References
+
+* L. A. Caffarelli, I. Peral, *On `W^{1,p}` estimates for elliptic equations in divergence form*,
+  Comm. Pure Appl. Math. 51 (1998).
 -/
 
 open MeasureTheory TopologicalSpace Set Metric Filter Topology

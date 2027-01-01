@@ -14,6 +14,11 @@ increased near a point to a larger subsolution.
 * `isNonlocalUpperSub_of_forall_exists`: stability of subsolutions under suprema and limits.
 * `exists_isNonlocalUpperSub_bump`: the bump construction.
 * `exists_isNonlocalViscSol_of_barriers`: existence from comparison and barriers.
+
+## References
+
+* M. G. Crandall, H. Ishii, P.-L. Lions, *User's guide to viscosity solutions of second order
+  partial differential equations*, Bull. Amer. Math. Soc. 27 (1992), Section 4.
 -/
 
 open MeasureTheory Metric Set Filter Topology

@@ -30,6 +30,11 @@ The proofs go through `CaccPlus`, the Caccioppoli inequalities for an arbitrary 
 function and a gradient bound; it is stable under a.e. changes on `U`, shrinking `U`, monotone
 affine maps (`CaccPlus.affine`) and dilations (`CaccPlus.comp_affine`), and `DG⁻` is `DG⁺` of
 `−u`.
+
+## References
+
+* O. A. Ladyzhenskaya, N. N. Ural'tseva, *Linear and Quasilinear Elliptic Equations*, Academic
+  Press, 1968.
 -/
 
 open MeasureTheory Metric TopologicalSpace PDEResLib

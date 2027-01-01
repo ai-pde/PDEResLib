@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Cone.Discretization
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Consequences
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria.Rellich
 
 /-!
 # The Rellich–Kondrachov theorem on bounded domains with the cone condition

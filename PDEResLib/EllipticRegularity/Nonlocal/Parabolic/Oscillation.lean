@@ -13,6 +13,11 @@ for `r ≤ R/2` there is a constant `c` with
 
 The bounds hold at every time, for almost every point. The iteration is done at a fixed centre, so
 that all `0 < s < 1` can be treated in the same way.
+
+## References
+
+* L. Caffarelli, C. H. Chan, A. Vasseur, *Regularity theory for parabolic nonlinear integral
+  operators*, J. Amer. Math. Soc. 24 (2011).
 -/
 
 open MeasureTheory Metric Set Filter Topology PDEResLib

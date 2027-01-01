@@ -1,5 +1,5 @@
+import PDEResLib.Toolkit.MeasureTheory.Lp.L2NormSqIntegral
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.CauchyProblem.Inhomogeneous
-import PDEResLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 
 /-!
@@ -319,22 +319,8 @@ omit [InnerProductSpace ℂ H] [CompleteSpace H] in
 private theorem integral_norm_sub_eq {μ : Measure ℝ} {F G : ℝ → H}
     (hF : Integrable F μ) (hG : Integrable G μ) :
     (∫ r, ‖F r - G r‖ ∂μ) = ‖hF.toL1 F - hG.toL1 G‖ := by
-  have hsub : Integrable (fun r ↦ F r - G r) μ := hF.sub hG
-  rw [Lp.norm_def, eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable _),
-    integral_norm_eq_lintegral_eNorm hsub.aestronglyMeasurable]
-  congr 1
-  apply lintegral_congr_ae
-  have h := (Lp.coeFn_sub (hF.toL1 F) (hG.toL1 G)).trans
-    (hF.coeFn_toL1.sub hG.coeFn_toL1)
-  exact h.symm.mono fun _ he ↦ congrArg eNorm he
-
-omit [InnerProductSpace ℂ H] [CompleteSpace H] in
-/-- The norm of the class in `L¹` is the integral of the norm. -/
-private theorem norm_toL1_eq {μ : Measure ℝ} {F : ℝ → H} (hF : Integrable F μ) :
-    ‖hF.toL1 F‖ = ∫ r, ‖F r‖ ∂μ := by
-  rw [Lp.norm_def, eLpNorm_congr_ae hF.coeFn_toL1,
-    eLpNorm_one_eq_lintegral_eNorm hF.aestronglyMeasurable,
-    integral_norm_eq_lintegral_eNorm hF.aestronglyMeasurable]
+  rw [← Integrable.toL1_sub _ _ hF hG, L1.norm_of_fun_eq_integral_norm]
+  rfl
 
 /-- Uniform convergence passes to the integrals against a continuous linear functional. -/
 private theorem tendsto_integral_clm_of_uniform_diff {E : Type*}
@@ -356,49 +342,31 @@ private theorem tendsto_integral_clm_of_uniform_diff {E : Type*}
       rfl
   · simpa only [mul_zero] using tendsto_const_nhds.mul (tendsto_const_nhds.mul hb)
 
-/-- Convergence in `L²` passes to the integrals against a continuous linear functional. -/
-private theorem tendsto_integral_clm_of_lpTwo {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] {μ : Measure ℝ}
-    [IsFiniteMeasure μ] (C : E →L[ℂ] ℂ) {v : Lp E 2 μ} {vSeq : ℕ → Lp E 2 μ}
+/-- Convergence in `L²` passes to the integrals of the inner product with a fixed vector. -/
+private theorem tendsto_integral_inner_of_lpTwo {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] {μ : Measure ℝ}
+    [IsFiniteMeasure μ] (c : E) {v : Lp E 2 μ} {vSeq : ℕ → Lp E 2 μ}
     (hv : Tendsto vSeq atTop (𝓝 v)) {f : ℕ → ℝ → E}
     (hf : ∀ j, (vSeq j : ℝ → E) =ᵐ[μ] f j) :
-    Tendsto (fun j ↦ ∫ t, C (f j t) ∂μ) atTop (𝓝 (∫ t, C (v t) ∂μ)) := by
-  let c : Lp ℂ 2 μ := (memLp_const (μ := μ) (1 : ℂ)).toLp (fun _ ↦ 1)
-  let J : Lp E 2 μ →L[ℂ] E := (ContinuousLinearMap.lsmul ℂ (E := E) ℂ).lpPairing μ 2 2 c
-  have hJ (g : Lp E 2 μ) : J g = ∫ t, g t ∂μ := by
-    rw [show J g = _ from ContinuousLinearMap.lpPairing_eq_integral ..]
-    have hc : (c : ℝ → ℂ) =ᵐ[μ] fun _ ↦ 1 := (memLp_const (μ := μ) (1 : ℂ)).coeFn_toLp
-    exact integral_congr_ae (hc.mono fun t ht ↦ by
-      change c t • g t = g t
-      rw [ht, one_smul])
-  have hC (g : Lp E 2 μ) : (C.comp J) g = ∫ t, C (g t) ∂μ := by
-    rw [ContinuousLinearMap.comp_apply, hJ, C.integral_comp_comm
-      ((Lp.memLp g).integrable (by norm_num))]
-  have h := ((C.comp J).continuous.tendsto v).comp hv
-  rw [hC] at h
-  refine h.congr fun j ↦ ?_
-  rw [Function.comp_apply, hC]
-  exact integral_congr_ae ((hf j).mono fun _ he ↦ congrArg C he)
+    Tendsto (fun j ↦ ∫ t, innerSL ℂ c (f j t) ∂μ) atTop (𝓝 (∫ t, innerSL ℂ c (v t) ∂μ)) := by
+  have hC (g : Lp E 2 μ) : ⟪indicatorConstLp 2 .univ (measure_ne_top μ _) c, g⟫_ℂ =
+      ∫ t, innerSL ℂ c (g t) ∂μ := by
+    simpa using L2.inner_indicatorConstLp_eq_setIntegral_inner ℂ g .univ c (measure_ne_top μ _)
+  have h := (tendsto_const_nhds
+    (x := indicatorConstLp 2 .univ (measure_ne_top μ _) c)).inner (𝕜 := ℂ) hv
+  simp only [hC] at h
+  exact h.congr fun j ↦ integral_congr_ae ((hf j).mono fun _ he ↦ congrArg (innerSL ℂ c) he)
 
 /-- Convergence in `L¹` passes to the integrals against a continuous linear functional. -/
 private theorem tendsto_integral_clm_of_lpOne {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] {μ : Measure ℝ}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] {μ : Measure ℝ}
     (C : E →L[ℂ] ℂ) {v : Lp E 1 μ} {vSeq : ℕ → Lp E 1 μ}
     (hv : Tendsto vSeq atTop (𝓝 v)) {f : ℕ → ℝ → E} {g : ℝ → E}
     (hf : ∀ j, (vSeq j : ℝ → E) =ᵐ[μ] f j) (hg : (v : ℝ → E) =ᵐ[μ] g) :
     Tendsto (fun j ↦ ∫ t, C (f j t) ∂μ) atTop (𝓝 (∫ t, C (g t) ∂μ)) := by
-  let J := MeasureTheory.L1.integralCLM' (α := ℝ) (E := E) (μ := μ) ℂ
-  have hC (p : Lp E 1 μ) : (C.comp J) p = ∫ t, C (p t) ∂μ := by
-    rw [ContinuousLinearMap.comp_apply, show J p = ∫ t, p t ∂μ by
-      calc
-        J p = MeasureTheory.L1.integral p := (MeasureTheory.L1.integral_eq' (𝕜 := ℂ) p).symm
-        _ = _ := MeasureTheory.L1.integral_eq_integral p,
-      C.integral_comp_comm (memLp_one_iff_integrable.1 (Lp.memLp p))]
-  have h := ((C.comp J).continuous.tendsto v).comp hv
-  rw [hC, integral_congr_ae (hg.mono fun _ he ↦ congrArg C he)] at h
-  refine h.congr fun j ↦ ?_
-  rw [Function.comp_apply, hC]
-  exact integral_congr_ae ((hf j).mono fun _ he ↦ congrArg C he)
+  have h := (C.continuous_integral_comp_L1.tendsto v).comp hv
+  rw [integral_congr_ae (hg.mono fun _ he ↦ congrArg C he)] at h
+  exact h.congr fun j ↦ integral_congr_ae ((hf j).mono fun _ he ↦ congrArg C he)
 
 omit [CompleteSpace H] in
 /-- The power `re ⟪F, u⟫` is integrable for integrable `F` and bounded `u`. -/
@@ -453,7 +421,7 @@ private theorem tendsto_integral_power {μ : Measure ℝ} {F u : ℝ → H}
       rw [integral_add ((hFm j).norm.mul_const _) (((hFm j).sub hF).norm.mul_const _),
         integral_mul_const, integral_mul_const]
       dsimp only [d, N]
-      rw [norm_toL1_eq (hFm j), dist_eq_norm]
+      rw [L1.norm_of_fun_eq_integral_norm (hFm j), dist_eq_norm]
       simp only [Pi.sub_apply, integral_norm_sub_eq (hFm j) hF]
   · simpa only [mul_zero, zero_mul, add_zero] using (hN.mul hb).add (hd.mul tendsto_const_nhds)
 
@@ -542,20 +510,14 @@ theorem exists_mild_dissipation (hD : HasDissipation S D) (hS : S.IsBound 1 0) {
     have hu : AEStronglyMeasurable (S.mild 0 P) μ :=
       ((S.continuousOn_mild (τ := T) P.continuous.continuousOn (0 : H)).mono
         Ioo_subset_Icc_self).aestronglyMeasurable measurableSet_Ioo
-    have hle : ∀ᵐ t ∂μ, ‖RCLike.re ⟪P t, S.mild 0 P t⟫_ℂ‖ ≤ A * ‖P t‖ := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
-      exact (RCLike.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans
-        ((mul_le_mul_of_nonneg_left (hM t ht) (norm_nonneg _)).trans_eq (mul_comm _ _)))
-    have hIP : Integrable (fun t ↦ RCLike.re ⟪P t, S.mild 0 P t⟫_ℂ) μ :=
-      (hPi.norm.const_mul A).mono' ((P.continuous.aestronglyMeasurable.inner hu).re) hle
+    have hle : ∀ᵐ t ∂μ, ‖S.mild 0 P t‖ ≤ A := (ae_restrict_mem measurableSet_Ioo).mono hM
     have hb : (∫ t in Ioo 0 T, RCLike.re ⟪P t, S.mild 0 P t⟫_ℂ) ≤ A ^ 2 := by
-      refine (integral_mono_ae hIP (hPi.norm.const_mul A)
-        (hle.mono fun _ h ↦ (le_abs_self _).trans h)).trans_eq ?_
-      rw [integral_const_mul, pow_two]
-    have hgSq : ‖G P‖ ^ 2 = ∫ t in Ioo 0 T, ‖g P t‖ ^ 2 := by
-      rw [Lp.norm_def, ← L2Convergence.integral_norm_sq_eq_sq_toReal_eLpNorm_two (Lp.memLp _)]
-      exact integral_congr_ae ((hg P).1.coeFn_toLp.mono fun _ he ↦
-        congrArg (fun z : K ↦ ‖z‖ ^ 2) he)
+      refine (integral_mono_ae (integrable_power hPi hu hle) (hPi.norm.mul_const A)
+        (hle.mono fun t ht ↦ (RCLike.re_le_norm _).trans ((norm_inner_le_norm _ _).trans
+          (mul_le_mul_of_nonneg_left ht (norm_nonneg _))))).trans_eq ?_
+      rw [integral_mul_const, pow_two]
+    have hgSq : ‖G P‖ ^ 2 = ∫ t in Ioo 0 T, ‖g P t‖ ^ 2 :=
+      L2NormSq.norm_toLp_sq_eq_integral (hg P).1
     apply le_of_pow_le_pow_left₀ two_ne_zero hA
     rw [hgSq]
     have hzero : ‖((0 : S.generator.domain) : H)‖ ^ 2 / 2 = 0 := by simp
@@ -583,10 +545,9 @@ theorem exists_mild_dissipation (hD : HasDissipation S D) (hS : S.IsBound 1 0) {
       dist ((hm j).toL1 (Fm j)) ((hm l).toL1 (Fm l)) := by
     rw [dist_eq_norm, dist_eq_norm, ← hSub, ← integral_norm_sub_eq (hm j) (hm l)]
     exact hBound (Fm j - Fm l)
-  have hGC : CauchySeq (fun j ↦ G (Fm j)) := by
-    refine Metric.cauchySeq_iff'.2 fun ε hε ↦ ?_
-    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff'.1 hFa.cauchySeq ε hε
-    exact ⟨N, fun j hj ↦ (hd j N).trans_lt (hN j hj)⟩
+  have hGC : CauchySeq (fun j ↦ G (Fm j)) :=
+    cauchySeq_iff_tendsto_dist_atTop_0.2 (squeeze_zero (fun _ ↦ dist_nonneg) (fun p ↦ hd p.1 p.2)
+      (cauchySeq_iff_tendsto_dist_atTop_0.1 hFa.cauchySeq))
   obtain ⟨gLimit, hgLimit⟩ := cauchySeq_tendsto_of_complete hGC
   obtain ⟨σ, hσ, hpoint⟩ := (tendstoInMeasure_of_tendsto_Lp hgLimit).exists_seq_tendsto_ae
   have hgpoint : ∀ᵐ t ∂μ, Tendsto (fun j ↦ g (Fm (σ j)) t) atTop (𝓝 (gLimit t)) := by
@@ -616,9 +577,9 @@ theorem exists_mild_dissipation (hD : HasDissipation S D) (hS : S.IsBound 1 0) {
     exact hD.isClosed.mem_of_tendsto
       (((hUpoint t ⟨ht'.1.le, ht'.2.le⟩).comp hσ.tendsto_atTop).prodMk_nhds ht)
       (Eventually.of_forall fun j ↦ hGraph (Fm (σ j)) t ht')
-  · rw [← norm_toL1_eq hF]
+  · rw [← L1.norm_of_fun_eq_integral_norm hF]
     refine le_of_tendsto_of_tendsto hgLimit.norm hFa.norm (Eventually.of_forall fun j ↦ ?_)
-    exact (hBound (Fm j)).trans_eq (norm_toL1_eq (hm j)).symm
+    exact (hBound (Fm j)).trans_eq (L1.norm_of_fun_eq_integral_norm (hm j)).symm
   · have hR := tendsto_integral_power hF hm hu hU (hbound hF)
       (fun j ↦ hbound (hm j)) hdu hb hFa
     have hL := (((hUpoint T ⟨hT.le, le_rfl⟩).norm.pow 2).div_const 2).add (hgLimit.norm.pow 2)
@@ -627,12 +588,8 @@ theorem exists_mild_dissipation (hD : HasDissipation S D) (hS : S.IsBound 1 0) {
     rw [intervalIntegral.integral_of_le hT.le, integral_Ioc_eq_integral_Ioo,
       intervalIntegral.integral_of_le hT.le, integral_Ioc_eq_integral_Ioo,
       ZeroMemClass.coe_zero, norm_zero, zero_pow two_ne_zero, zero_div, zero_add] at he
-    have hL2 : ‖G (Fm j)‖ ^ 2 = ∫ t in Ioo 0 T, ‖g (Fm j) t‖ ^ 2 := by
-      rw [Lp.norm_def, ← L2Convergence.integral_norm_sq_eq_sq_toReal_eLpNorm_two (Lp.memLp _)]
-      exact integral_congr_ae ((hg (Fm j)).1.coeFn_toLp.mono fun _ ht ↦
-        congrArg (fun z : K ↦ ‖z‖ ^ 2) ht)
     change _ = ‖U j T‖ ^ 2 / 2 + ‖G (Fm j)‖ ^ 2
-    rw [hL2]
+    rw [L2NormSq.norm_toLp_sq_eq_integral]
     exact he.symm
   · intro φ χ ψ hφ
     let M := innerSL ℂ φ
@@ -644,7 +601,7 @@ theorem exists_mild_dissipation (hD : HasDissipation S D) (hS : S.IsBound 1 0) {
       ((S.continuousOn_mild (τ := T) (Fm j).continuous.continuousOn (0 : H)).integrableOn_Icc
         ).mono_set Ioo_subset_Icc_self
     have hLu := tendsto_integral_clm_of_uniform_diff L huI hUI hb hdu
-    have hCg := tendsto_integral_clm_of_lpTwo C hgLimit (fun j ↦ (hg (Fm j)).1.coeFn_toLp)
+    have hCg := tendsto_integral_inner_of_lpTwo ψ hgLimit (fun j ↦ (hg (Fm j)).1.coeFn_toLp)
     have hMF := tendsto_integral_clm_of_lpOne M hFa
       (fun j ↦ (hm j).coeFn_toL1) hF.coeFn_toL1
     have hLHS := (M.continuous.tendsto _).comp (hUpoint T ⟨hT.le, le_rfl⟩)

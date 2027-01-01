@@ -12,6 +12,11 @@ which are uniform up to `∂H`.
 * `hasInteriorBalls_halfSpace`: half-spaces satisfy the condition on the domain for the comparison
   of affine functions.
 * `exists_contDiffOn_halfSpace_of_isWeakSolution`: the `C^{1,α}` estimate.
+
+## References
+
+* D. Gilbarg, N. S. Trudinger, *Elliptic Partial Differential Equations of Second Order*, Springer,
+  2001, Section 8.11.
 -/
 
 open MeasureTheory TopologicalSpace Set Filter Metric

@@ -12,6 +12,13 @@ representative and with the bound in terms of the `L²` average and the tail.
 * `exists_holder_representative_of_abs_le`: for `|u| ≤ M` on `B_R(z)` with tail at most `M`.
 * `ae_abs_le_of_mem_fdgClass`: `|u| ≤ C ((⨍_{B_R} u²)^{1/2} + Tail(u; z, R/2))` on `B_{R/2}(z)`.
 * `exists_holder_representative_fdgClass`: the two results combined.
+
+## References
+
+* A. Di Castro, T. Kuusi, G. Palatucci, *Local behavior of fractional p-minimizers*, Ann. Inst. H.
+  Poincaré Anal. Non Linéaire 33 (2016), Theorem 1.2.
+* M. Cozzi, *Regularity results and Harnack inequalities for minimizers and solutions of nonlocal
+  problems: a unified approach via fractional De Giorgi classes*, J. Funct. Anal. 272 (2017).
 -/
 
 open MeasureTheory Metric

@@ -12,6 +12,11 @@ later times, up to the far mass of `−u` and the right-hand side (`exists_weakH
 the weak Harnack inequality with the exponent `1` and the bound of the tails of `u`.
  In the proof, expansion of positivity with the long-range gain is used at two points whose small
 balls are disjoint. Each of the two sees the mass of `u` in the ball of the other one.
+
+## References
+
+* M. Felsinger, M. Kassmann, *Local regularity for parabolic nonlocal operators*, Comm. Partial
+  Differential Equations 38 (2013).
 -/
 
 open MeasureTheory Metric Set Filter Topology PDEResLib

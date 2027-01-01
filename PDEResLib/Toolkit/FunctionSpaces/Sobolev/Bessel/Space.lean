@@ -286,7 +286,6 @@ theorem toDistribution_eq_besselLp_of_zero (u : BesselPotentialSpace E F 0 p) :
   rw [← besselPotential_toDistribution, besselPotential_zero, ContinuousLinearMap.id_apply]
 
 /-- **`H^{0,p} = Lᵖ`**: the element `ofLp g` of `H^{0,p}` is the `Lᵖ` function `g`. -/
-@[simp]
 theorem toDistribution_ofLp_zero (g : Lp F p (volume : Measure E)) :
     (ofLp g : BesselPotentialSpace E F 0 p).toDistribution = (g : 𝓢'(E, F)) := by
   rw [toDistribution_ofLp, neg_zero, besselPotential_zero, ContinuousLinearMap.id_apply]

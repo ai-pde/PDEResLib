@@ -15,6 +15,11 @@ on backward cylinders up to the final time.
   contain small multiples of the gradients.
 * `exists_eLpNorm_deriv_le_of_isWeakSolution`: the interior `L^p` estimate of the gradient.
 * `IsWeakSolution.memLp_deriv_of_continuousOn`: the `L^p` regularity for continuous coefficients.
+
+## References
+
+* E. Acerbi, G. Mingione, *Gradient estimates for a class of parabolic systems*, Duke Math. J. 136
+  (2007).
 -/
 
 open MeasureTheory TopologicalSpace Set Metric Filter Topology

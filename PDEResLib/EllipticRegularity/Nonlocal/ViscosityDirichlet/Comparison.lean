@@ -16,6 +16,13 @@ functions of `x`.
 * `exists_le_add_of_isNonlocalUpperSub`: comparison with different right-hand sides.
 * `IsNonlocalUpperSub.le_of_isNonlocalLowerSuper`: the comparison principle.
 * `IsNonlocalViscSol.eq_of_eqOn_compl`: uniqueness for the Dirichlet problem.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *Regularity theory for fully nonlinear integro-differential
+  equations*, Comm. Pure Appl. Math. 62 (2009).
+* G. Barles, C. Imbert, *Second-order elliptic integro-differential equations: viscosity solutions'
+  theory revisited*, Ann. Inst. H. Poincaré Anal. Non Linéaire 25 (2008).
 -/
 
 open MeasureTheory Metric Set Filter Topology

@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Translation
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Constancy
 import Mathlib.Topology.EMetricSpace.BoundedVariation
 
 /-!

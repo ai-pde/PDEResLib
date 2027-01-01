@@ -17,6 +17,11 @@ differentiability is assumed.
 * `isNonlocalPucci_fwdDiff_iter`: the differences of solutions satisfy extremal inequalities.
 * `exists_abs_fwdDiff_three_le_of_secondDiff_bound`: the estimate in terms of a bound for
   `(2 − σ) ∫ |δ(u, x, y)| |y|^{−d−σ} dy`, which is not needed for kernels independent of `x`.
+
+## References
+
+* H. Dong, D. Kim, *Schauder estimates for a class of non-local elliptic equations*, Discrete
+  Contin. Dyn. Syst. 33 (2013).
 -/
 
 open MeasureTheory Metric Set PDEResLib Finset

@@ -16,6 +16,13 @@ the Evans–Krylov theorem.
 * `exists_lipschitz_approximation`: approximation of Hölder continuous functions.
 * `incrementSize_le_of_truncatedKernel`: interior regularity for the truncated kernels.
 * `exists_truncated_solution`: the solutions of the approximating problems.
+
+## References
+
+* L. Caffarelli, L. Silvestre, *The Evans–Krylov theorem for nonlocal fully nonlinear equations*,
+  Ann. of Math. 174 (2011), Lemma 2.1.
+* J. Serra, *C^{σ+α} regularity for concave nonlocal fully nonlinear elliptic equations with rough
+  kernels*, Calc. Var. Partial Differential Equations 54 (2015), §4.
 -/
 
 open MeasureTheory Metric Set

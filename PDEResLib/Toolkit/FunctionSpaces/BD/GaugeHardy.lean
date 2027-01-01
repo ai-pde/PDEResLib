@@ -1,4 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import PDEResLib.Toolkit.MeasureTheory.Integrals.DyadicShellWeightedBound
+import PDEResLib.Toolkit.MeasureTheory.Kernels.VolterraKernelL2Bound
 
 /-!
 # A Hardy inequality along rays in a convex set
@@ -247,35 +249,26 @@ theorem lintegral_sq_lintegral_ray_le (hc : Convex ℝ Ω) (ho : IsOpen Ω) (h0 
       rw [hmem, hρs (by linarith [hs.1])]
       nlinarith [hρ0 x, hmem.1 hx, hs.1, hs.2]
     have hm : Measurable fun s : ℝ ↦ s • x := measurable_id.smul_const x
-    have hf : Measurable fun s : ℝ ↦ W (-(3 / 4)) (s • x) := (hW _).comp hm
-    have hg : Measurable fun s : ℝ ↦ W (3 / 4) (s • x) * F (s • x) :=
-      ((hW _).comp hm).mul (hF.comp hm)
-    have hCS := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict (Ioo (1 / 2 : ℝ) 1))
-      Real.HolderConjugate.two_two hf.aemeasurable hg.aemeasurable
-    have e1 : ∫⁻ s in Ioo (1 / 2 : ℝ) 1, F (s • x) = ∫⁻ s in Ioo (1 / 2 : ℝ) 1,
-        ((fun s : ℝ ↦ W (-(3 / 4)) (s • x)) * fun s : ℝ ↦ W (3 / 4) (s • x) * F (s • x)) s := by
-      refine setLIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
-      simp only [Pi.mul_apply]
-      rw [← mul_assoc, hWmul (hsx hs), neg_add_cancel, hW0 (hsx hs), one_mul]
-    have hsq (a : ℝ≥0∞) : (a ^ (1 / 2 : ℝ)) ^ 2 = a := by
-      rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-      norm_num
-    have e2 : ∫⁻ s in Ioo (1 / 2 : ℝ) 1, W (-(3 / 4)) (s • x) ^ (2 : ℝ) ≤
+    have hCS := VolterraKernel.lintegral_mul_sq_le (volume.restrict (Ioo (1 / 2 : ℝ) 1))
+      ((hW (-(3 / 2))).comp hm).aemeasurable (((hW (3 / 2)).mul hF).comp hm).aemeasurable
+    have hone {s : ℝ} (hs : s ∈ Ioo (1 / 2 : ℝ) 1) :
+        W (-(3 / 2)) (s • x) * W (3 / 2) (s • x) = 1 := by
+      rw [hWmul (hsx hs), neg_add_cancel, hW0 (hsx hs)]
+    have e2 : ∫⁻ s in Ioo (1 / 2 : ℝ) 1, W (-(3 / 2)) (s • x) ≤
         ENNReal.ofReal 6 * W (-(1 / 2)) x := by
       rw [← ENNReal.ofReal_mul (by norm_num)]
       refine le_trans (le_of_eq ?_) (lintegral_ray_weight_le (hρ0 x) (hmem.1 hx))
       refine setLIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
-      rw [ENNReal.rpow_two, sq, hWmul (hsx hs), ← hρs (by linarith [hs.1])]
-      norm_num [W]
-    rw [e1]
-    refine (pow_le_pow_left₀ zero_le hCS 2).trans ?_
+      simp only [W, hρs (by linarith [hs.1] : 0 ≤ s)]
     have hm1 : Measurable fun s : ℝ ↦ W (3 / 2) (s • x) * F (s • x) ^ 2 :=
-      ((hW _).comp hm).mul ((hF.comp hm).pow_const 2)
-    rw [mul_pow, hsq, hsq, lintegral_const_mul _ hm1]
-    refine mul_le_mul' e2 (le_of_eq ?_)
-    refine setLIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
-    rw [ENNReal.rpow_two, mul_pow, sq (W _ _), hWmul (hsx hs)]
-    norm_num
+      ((hW _).mul (hF.pow_const 2)).comp hm
+    rw [lintegral_const_mul _ hm1]
+    refine (le_of_eq ?_).trans (hCS.trans (mul_le_mul' e2 (le_of_eq ?_)))
+    · congr 1
+      refine setLIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
+      simp [← mul_assoc, hone hs]
+    · refine setLIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
+      simp [mul_pow, sq (W _ _), ← mul_assoc, hone hs]
   -- the integral in the variable `y = s x`
   let K : ℝ → E → ℝ≥0∞ := fun s y ↦
     (Ω.indicator (W (-(1 / 2))) (s⁻¹ • y)) * (W (3 / 2) y * F y ^ 2)
@@ -288,7 +281,7 @@ theorem lintegral_sq_lintegral_ray_le (hc : Convex ℝ Ω) (ho : IsOpen Ω) (h0 
         ENNReal.ofReal (2 ^ n) * ∫⁻ y, K s y ∂μ := by
     have hs0 : 0 < s := by linarith [hs.1]
     have hKm : Measurable (K s) := hK.comp measurable_prodMk_left
-    have h := lintegral_comp_smul_eq (μ := μ) hs0 (K s) hKm
+    have h := DyadicShellBound.lintegral_comp_smul μ hKm.aemeasurable hs0
     have e : ∫⁻ x in Ω, W (-(1 / 2)) x * (W (3 / 2) (s • x) * F (s • x) ^ 2) ∂μ =
         ∫⁻ x, K s (s • x) ∂μ := by
       rw [← lintegral_indicator ho.measurableSet]

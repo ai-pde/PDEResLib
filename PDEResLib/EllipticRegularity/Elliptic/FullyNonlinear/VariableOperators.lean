@@ -21,6 +21,10 @@ affine changes of variables, multiples and the subtraction of quadratic polynomi
 * `IsOperatorSolution.eq_zero_of_contDiffAt`: the equation where the solution is of class `C²`.
 * `IsConcaveOperator.comp`: the class of operators is invariant under these changes.
 * `IsOperatorSolution.isPucciSub`, `IsOperatorSolution.isPucciSuper`: the Pucci inequalities.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 8.
 -/
 
 open Matrix Metric Filter Topology PDEResLib Set

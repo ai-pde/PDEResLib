@@ -15,6 +15,10 @@ oscillation of the second derivatives decays geometrically.
   `𝓜⁺ ≥ 0`.
 * `IsHessianData.exists_setLAverage_le`: the weak Harnack inequality for pure second derivatives.
 * `IsHessianData.exists_abs_sub_le`: the power decay of the oscillation.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 6.
 -/
 
 open Matrix Metric Filter Topology PDEResLib Set MeasureTheory

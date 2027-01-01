@@ -69,9 +69,7 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero_of_convex (hΩc : Convex ℝ (�
   have hK'Ω : K' ⊆ Ω := union_subset hKΩ hK₀Ω
   set φ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
   have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   set ψ : ℕ → E → F := fun j ↦ (φ j).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
   have hloc : LocallyIntegrableOn f Ω μ := (hf.2 0).1
   have hconv := tendsto_eLpNorm_restrict_normed_convolution_sub (μ := μ) hK' hK'Ω hφ le_rfl

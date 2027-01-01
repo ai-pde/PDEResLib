@@ -26,6 +26,10 @@ On `ℝᵈ = EuclideanSpace ℝ (Fin d)` (the engine's `euclidean d` geometry), 
 * `isViscositySuper_iff_neg` — supersolutions and subsolutions of the dual equation;
 * `IsPucciSub.of_tendstoUniformlyOn` — **stability**: uniform limits of subsolutions with uniformly
   converging right-hand sides are subsolutions.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 2.
 -/
 
 open Metric Filter Topology

@@ -15,6 +15,11 @@ fractional Laplacian; the kernels may be discontinuous and anisotropic on the un
 * `IsStableKernel.integral_halfSpace_eq_zero`: the equation for `ℓ₊^s`.
 * `exists_le_integral_halfSpace`: `∫ δ(ℓ₊^β, x, y) k(y) dy ≥ c ρ^{β−2s}` for `β > s`.
 * `integrable_min_rpow_mul_nlKernel`: integrability of `min(|y|^p, |y|^q) |y|^{−d−σ}`, `q < σ < p`.
+
+## References
+
+* X. Ros-Oton, J. Serra, *Regularity theory for general stable operators*, J. Differential Equations
+  260 (2016).
 -/
 
 open MeasureTheory Metric Set Filter Topology PDEResLib

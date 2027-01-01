@@ -13,6 +13,11 @@ contain the solution, so the result applies to gradients as well as to second de
 
 * `isDoublingWith_volume`: the Lebesgue measure is doubling.
 * `exists_lintegral_gradient_rpow_le`: the higher integrability.
+
+## References
+
+* L. A. Caffarelli, I. Peral, *On `W^{1,p}` estimates for elliptic equations in divergence form*,
+  Comm. Pure Appl. Math. 51 (1998).
 -/
 
 open MeasureTheory TopologicalSpace Set Metric Filter Topology

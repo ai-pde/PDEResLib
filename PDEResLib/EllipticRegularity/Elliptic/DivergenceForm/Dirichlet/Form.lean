@@ -19,6 +19,11 @@ on almost every time slice for the Cauchy–Dirichlet problem.
 * `exists_dirichletForm`: the form is bounded.
 * `garding_dirichletForm`: **Gårding's inequality**.
 * `norm_h1Zero_le`: the norm of `H¹₀(Ω)` in terms of `‖u‖₂` and `‖∇u‖₂`.
+
+## References
+
+* D. Gilbarg, N. S. Trudinger, *Elliptic Partial Differential Equations of Second Order*, Springer,
+  2001, Section 8.2.
 -/
 
 open MeasureTheory TopologicalSpace Filter Set Module

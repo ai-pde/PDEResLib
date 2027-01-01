@@ -53,12 +53,10 @@ section Projection
 variable (hv : ℓ v = 1)
 
 /-- Points of `ker ℓ` are annihilated by `ℓ`. -/
-@[simp]
 theorem apply_coe_ker (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) : ℓ (y : E) = 0 :=
   LinearMap.mem_ker.1 y.property
 
 /-- `π (y + t • v) = y` for `y ∈ ker ℓ`. -/
-@[simp]
 theorem kerProjAlong_coe_add_smul (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) (t : ℝ) :
     kerProjAlong ℓ hv ((y : E) + t • v) = y := by
   rw [kerProjAlong_add_smul, kerProjAlong_coe]

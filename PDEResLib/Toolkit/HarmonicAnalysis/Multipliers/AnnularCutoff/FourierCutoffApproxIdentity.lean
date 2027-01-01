@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.SymbolZeroKernelBounds
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.FourierL1KernelBound
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 
 /-!
 # The annular cutoffs as an approximate identity in `L^p`, `1 < p < ∞`
@@ -79,50 +80,26 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
         _ = 2 ^ Module.finrank ℝ V * (‖x‖ ^ Module.finrank ℝ V * ‖F i x‖) := by ring
         _ ≤ 2 ^ Module.finrank ℝ V * max M 0 :=
             mul_le_mul_of_nonneg_left (h2.trans hMnn) (by positivity)
-  -- the `ℝ≥0∞`-valued dominating function `bound x = M'^q (1 + ‖x‖)^{-dq}`
-  set bound : V → ℝ≥0∞ := fun x ↦
-    ENNReal.ofReal (M' ^ q * (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) * q))) with hbound_def
-  have hbound_eq : ∀ x, ENNReal.ofReal (M' / (1 + ‖x‖) ^ Module.finrank ℝ V) ^ q = bound x := by
-    intro x
-    have h1 : (0 : ℝ) ≤ (1 + ‖x‖) ^ Module.finrank ℝ V := by positivity
-    rw [hbound_def]
-    change ENNReal.ofReal (M' / (1 + ‖x‖) ^ Module.finrank ℝ V) ^ q =
-      ENNReal.ofReal (M' ^ q * (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) * q)))
-    rw [ENNReal.ofReal_rpow_of_nonneg (div_nonneg hM'nn h1) hq0.le,
-      Real.div_rpow hM'nn h1, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
-      Real.rpow_neg (by positivity), div_eq_mul_inv]
-  have hfin : ∫⁻ x, bound x ≠ ⊤ := by
-    have hr : (Module.finrank ℝ V : ℝ) < (Module.finrank ℝ V : ℝ) * q := by
-      have : (1 : ℝ) ≤ Module.finrank ℝ V := by exact_mod_cast hd1
-      nlinarith
-    have hfin' := finite_integral_one_add_norm (E := V) (μ := volume) hr
-    have hfun : bound = fun x ↦ ENNReal.ofReal (M' ^ q) *
-        ENNReal.ofReal ((1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) * q))) :=
-      funext fun x ↦ ENNReal.ofReal_mul (by positivity)
-    rw [hfun, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin'.ne
-  -- dominated convergence for `∫⁻ ‖F i‖ₑ^q`
-  have hL : Tendsto (fun i ↦ ∫⁻ x, ‖F i x‖ₑ ^ q) l (𝓝 0) := by
-    have := tendsto_lintegral_filter_of_dominated_convergence' (μ := volume)
-      (F := fun i x ↦ ‖F i x‖ₑ ^ q) (f := fun _ ↦ 0) bound
-      (hmeas.mono fun i hi ↦ hi.eNorm.pow_const q)
-      (hdom.mono fun i hi ↦ ae_of_all _ fun x ↦ by
-        rw [← hbound_eq x, ← ofReal_norm]
-        exact ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal (hi x)) hq0.le)
-      hfin
-      (ae_of_all _ fun x ↦ by
-        have h := ((ENNReal.continuous_rpow_const (y := q)).comp
-          (continuous_eNorm (E := ℂ))).tendsto (0 : ℂ)
-        have h' := h.comp (hlim x)
-        simp only [Function.comp_apply, eNorm_zero, ENNReal.zero_rpow_of_pos hq0] at h'
-        exact h')
-    simpa using this
-  -- conclude: `eLpNorm = (∫⁻ ‖F‖ₑ^q)^(1/q)`
-  have hcont := (ENNReal.continuous_rpow_const (y := 1 / q)).tendsto 0
-  have := hcont.comp hL
-  rw [ENNReal.zero_rpow_of_pos (by positivity)] at this
-  refine this.congr' (hmeas.mono fun i hi ↦ ?_)
-  exact (eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' hi).symm
+  have hg : MemLp (fun x : V ↦ M' / (1 + ‖x‖) ^ Module.finrank ℝ V) p := by
+    have hr : (Module.finrank ℝ V : ℝ) < Module.finrank ℝ V * q :=
+      lt_mul_of_one_lt_right (by exact_mod_cast hd1) hq1
+    refine (integrable_norm_rpow_iff (by fun_prop : Measurable _).aestronglyMeasurable hp0 hp').1
+      (((integrable_one_add_norm (μ := volume) hr).const_mul (M' ^ q)).congr
+        (.of_forall fun x ↦ ?_))
+    dsimp only
+    rw [Real.norm_of_nonneg (by positivity), Real.div_rpow hM'nn (by positivity),
+      ← Real.rpow_natCast, ← Real.rpow_mul (by positivity), Real.rpow_neg (by positivity),
+      div_eq_mul_inv]
+  classical
+  have h := PDEResLib.tendsto_eLpNorm_zero_of_dominated (l := l) (ν := volume) hp'
+    (f := fun i ↦ if AEStronglyMeasurable (F i) volume ∧ ∀ x, ‖F i x‖ ≤ M' / (1 + ‖x‖) ^
+      Module.finrank ℝ V then F i else 0) (fun i ↦ ?_) hg (fun i ↦ ?_) (.of_forall fun x ↦ ?_)
+  · exact h.congr' ((hmeas.and hdom).mono fun i hi ↦ by simp only [ite_eq_left hi])
+  · split_ifs with hi
+    exacts [hi.1, aestronglyMeasurable_zero]
+  · split_ifs with hi
+    exacts [.of_forall hi.2, .of_forall fun x ↦ by simpa using by positivity]
+  · exact (hlim x).congr' ((hmeas.and hdom).mono fun i hi ↦ by simp only [ite_eq_left hi])
 
 /-! ### Continuity of `𝓕⁻` of an integrable function -/
 
