@@ -135,7 +135,6 @@ import PDEResLib.EllipticRegularity.Kinetic.Equation.Cutoff
 import PDEResLib.EllipticRegularity.Kinetic.Equation.DivergenceSolutions
 import PDEResLib.EllipticRegularity.Kinetic.Equation.EllipticSubsolutions
 import PDEResLib.EllipticRegularity.Kinetic.Equation.Energy
-import PDEResLib.EllipticRegularity.Kinetic.Equation.GradientEnergy
 import PDEResLib.EllipticRegularity.Kinetic.Equation.Limits
 import PDEResLib.EllipticRegularity.Kinetic.Equation.Logarithm
 import PDEResLib.EllipticRegularity.Kinetic.Equation.Mollification
@@ -154,6 +153,7 @@ import PDEResLib.EllipticRegularity.Kinetic.Harnack.SmallPowers
 import PDEResLib.EllipticRegularity.Kinetic.Harnack.WeakHarnack
 import PDEResLib.EllipticRegularity.Kinetic.Regularity.DelayedAverages
 import PDEResLib.EllipticRegularity.Kinetic.Regularity.Gain
+import PDEResLib.EllipticRegularity.Kinetic.Regularity.GradientEnergy
 import PDEResLib.EllipticRegularity.Kinetic.Regularity.Holder
 import PDEResLib.EllipticRegularity.Kinetic.Regularity.LocalBound
 import PDEResLib.EllipticRegularity.Kinetic.Regularity.MeasureToPointwise

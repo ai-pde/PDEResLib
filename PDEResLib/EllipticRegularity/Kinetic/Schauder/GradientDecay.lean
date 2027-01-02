@@ -1,5 +1,5 @@
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.FirstOrder
-import PDEResLib.EllipticRegularity.Kinetic.Equation.GradientEnergy
+import PDEResLib.EllipticRegularity.Kinetic.Regularity.GradientEnergy
 import PDEResLib.EllipticRegularity.Kinetic.Schauder.WeakDecay
 
 /-!

@@ -29,7 +29,7 @@ The regularity theory is in these subfolders:
 | [Geometry/](Geometry/) | Maximal inequality, Lebesgue differentiation and a covering lemma with a time delay for kinetic cylinders, Galilean group law, product rules for `T = ∂ₜ + v·∇ₓ` and `∇ᵥ`, integration by parts |
 | [Equation/](Equation/) | Weak subsolutions `T f ≤ ∇ᵥ·S + g`, mollification by left translations, chain rule, cutoffs, energy estimate, truncation, logarithm, scaling, weak solutions with coefficients and with a source in divergence form |
 | [Trajectories/](Trajectories/) | Kinetic trajectories, the bound of a subsolution by its averages over trajectories, `L² → Lᵖ` bound of these averages |
-| [Regularity/](Regularity/) | Gain of integrability, local boundedness, from measure to pointwise bounds, oscillation decay, Hölder continuity |
+| [Regularity/](Regularity/) | Gain of integrability, bound of the gradient of solutions, local boundedness, from measure to pointwise bounds, oscillation decay, Hölder continuity |
 | [Harnack/](Harnack/) | Lower bounds of supersolutions at later times, weak Harnack inequality, local boundedness by small powers, Harnack inequality |
 | [Schauder/](Schauder/) | Kolmogorov operator with constant coefficients, gradient bounds, solution operator, polynomials of kinetic degree two, interior Schauder estimates with Hölder continuous coefficients; for equations in divergence form, interior Hölder estimates of `∇ᵥ f` |
 

@@ -41,13 +41,19 @@ theorem isKineticSub_of_contDiff_one {V : Set (Phase d)} {F G : Phase d → ℝ}
     have cφ := hφ.contDiff
     have int {u : Phase d → ℝ} (hu : Continuous u) (h : ∀ z ∉ tsupport φ, u z = 0) :
         Integrable u := hu.integrable_of_hasCompactSupport (.intro hs.isCompact h)
-    have hT := integrable_transport (hφ1.mul hF) hs.mul_right
-    have hD := integrable_vDiv (hφ1.smul hS) hs.smul_right
+    have hT : Integrable (transport fun z ↦ φ z * F z) :=
+      (hφ1.mul hF).continuous_transport_vGrad.1.integrable_of_hasCompactSupport
+        (.intro hs.mul_right.isCompact fun _ ↦ transport_of_notMem_tsupport)
+    have hφS : ContDiff ℝ 1 fun z ↦ φ z • S z := hφ1.smul hS
+    have hsS : HasCompactSupport fun z ↦ φ z • S z := hs.smul_right
+    have hD : Integrable (vDiv fun z ↦ φ z • S z) :=
+      Continuous.integrable_of_hasCompactSupport (by unfold vDiv; fun_prop)
+        (.intro hsS.isCompact fun z hz ↦ by simp [vDiv, fderiv_of_notMem_tsupport ℝ hz])
     have iG : Integrable fun z ↦ G z * φ z :=
       int (by fun_prop) fun z hz ↦ by simp [eq_zero_of_notMem_tsupport hz]
     have e := integral_add (iG.sub hT) hD
     rw [integral_sub' iG hT, integral_transport_eq_zero (hφ1.mul hF) hs.mul_right,
-      integral_vDiv_eq_zero (hφ1.smul hS) hs.smul_right, sub_zero, add_zero] at e
+      integral_vDiv_eq_zero hφS hsS, sub_zero, add_zero] at e
     refine (integral_mono (int (by fun_prop) fun z hz ↦ by simp [eq_zero_of_notMem_tsupport hz])
       ((iG.sub hT).add hD) fun z ↦ ?_).trans_eq e
     change _ ≤ G z * φ z - transport (fun z ↦ φ z * F z) z + vDiv (fun z ↦ φ z • S z) z

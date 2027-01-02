@@ -104,20 +104,6 @@ theorem eq_zero_of_notMem_tsupport (hz : z ∉ tsupport φ) :
   ⟨image_eq_zero_of_notMem_tsupport hz, vGrad_of_notMem_tsupport hz,
     transport_of_notMem_tsupport hz⟩
 
-/-- The transport derivative of a compactly supported `C¹` function is integrable. -/
-theorem integrable_transport (hu : ContDiff ℝ 1 u) (hs : HasCompactSupport u) :
-    Integrable (transport u) :=
-  hu.continuous_transport_vGrad.1.integrable_of_hasCompactSupport
-    (.intro hs.isCompact fun _ ↦ transport_of_notMem_tsupport)
-
-/-- The velocity divergence of a compactly supported `C¹` field is integrable. -/
-theorem integrable_vDiv (hS : ContDiff ℝ 1 S) (hs : HasCompactSupport S) : Integrable (vDiv S) := by
-  have h (q : Phase d) : Continuous fun z ↦ fderiv ℝ S z q :=
-    (hS.continuous_fderiv one_ne_zero).clm_apply continuous_const
-  unfold vDiv
-  exact Continuous.integrable_of_hasCompactSupport (by fun_prop) (.intro hs.isCompact fun z hz ↦ by
-    simp [fderiv_of_notMem_tsupport ℝ hz])
-
 /-- Integration by parts of a directional derivative against a smooth function. -/
 theorem integral_mul_fderiv_eq {c : Phase d → ℝ} (hc : ContDiff ℝ 1 c)
     (hu : ContDiff ℝ 1 u) (hs : HasCompactSupport u) (q : Phase d) :
