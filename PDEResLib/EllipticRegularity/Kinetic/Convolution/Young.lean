@@ -1,5 +1,5 @@
-import PDEResLib.EllipticRegularity.Kinetic.Convolution.KernelConvolution
 import PDEResLib.EllipticRegularity.Kinetic.Geometry.MaximalInequality
+import PDEResLib.Toolkit.MeasureTheory.Convolution.KernelConvolution
 
 /-!
 # Young's inequality for the kinetic convolution
@@ -32,7 +32,8 @@ Take `g(t, x, v) = |x₁|^{−1/2} 1_B(t, x', v)` and `m = (δ₀ + δ_{(0, e₁
 `> 1.53` (so its quasinorm is `≥ 1.75`). The constant `p/(p−1)` is the standard one, obtained by
 passing through the normable functional `sup_E |E|^{1/p−1} ∫_E |g|`.
 
-The proofs are in `KernelConvolution.lean`, for any measure-preserving kernel.
+The proofs are in `Toolkit/MeasureTheory/Convolution/KernelConvolution.lean`, for any
+measure-preserving kernel.
 
 ## References
 
@@ -40,7 +41,7 @@ The proofs are in `KernelConvolution.lean`, for any measure-preserving kernel.
   arXiv:2601.15238, Lemma 4.2.8.
 -/
 
-open MeasureTheory Set
+open MeasureTheory Set PDEResLib
 open scoped ENNReal
 
 noncomputable section

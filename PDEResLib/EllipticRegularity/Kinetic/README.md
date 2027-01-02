@@ -18,9 +18,8 @@ Paper attributions in §§6–7 are from memory and have not been re-checked.
 |---|---|---|
 | [Geometry/MaximalInequality.lean](Geometry/MaximalInequality.lean) | 226 | Lemma 4.10.4 (kinetic maximal inequality), Lemma 4.10.2 (overlapping cylinders), `\|Q_r(z)\| = r^{4d+2}\|Q_1\|` |
 | [Geometry/LebesgueDifferentiation.lean](Geometry/LebesgueDifferentiation.lean) | 158 | Theorem 4.10.3 (Lebesgue differentiation along kinetic cylinders) |
-| [Convolution/KernelConvolution.lean](Convolution/KernelConvolution.lean) | 309 | Young's inequality, the Lᵖ ∗ finite-measure bound and the weak-type bound for any kernel `T x t` whose two partial maps preserve measure. Not specific to the kinetic group. |
-| [Convolution/Young.lean](Convolution/Young.lean) | 149 | The Galilean law `ζ⁻¹∘z` is such a kernel; Lemma 4.2.8 |
-| **Total** | **842** | |
+| [Convolution/Young.lean](Convolution/Young.lean) | 149 | The Galilean law `ζ⁻¹∘z` is a convolution kernel in the sense of `Toolkit/MeasureTheory/Convolution/KernelConvolution.lean`; Lemma 4.2.8 |
+| **Total** | **533** | |
 
 The regularity theory is in these subfolders:
 

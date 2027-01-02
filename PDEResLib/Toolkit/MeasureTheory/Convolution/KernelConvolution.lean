@@ -1,7 +1,6 @@
+import PDEResLib.Toolkit.HarmonicAnalysis.Interpolation.WeakLpNorm
 import PDEResLib.Toolkit.MeasureTheory.Convolution.KernelYoung
 import PDEResLib.Toolkit.MeasureTheory.Integrals.MinkowskiIntegralInequality
-import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
-import PDEResLib.Toolkit.HarmonicAnalysis.Interpolation.WeakLpNorm
 
 /-!
 # Young's inequality for convolutions along a measure-preserving kernel
@@ -9,8 +8,8 @@ import PDEResLib.Toolkit.HarmonicAnalysis.Interpolation.WeakLpNorm
 A **convolution kernel** on a measure space `(X, μ)` is a measurable map `T : X → X → X`
 (`T x t` plays the role of `t⁻¹ ∘ x`, or `x − t` in an abelian group) such that both partial maps
 `t ↦ T x t` and `x ↦ T x t` preserve `μ` (`IsKernel`). This covers convolution on any unimodular
-group (`T x t = t⁻¹ x`), in particular the kinetic (Galilean) group of
-`EllipticRegularity/Kinetic/Convolution/Young.lean`. The convolutions are
+group (`T x t = t⁻¹ x`), for example the Galilean group of kinetic equations. The convolutions
+are
 
   `(k ⋆ f)(x) = ∫ k(t) f(T x t) dμ(t)` (`conv`),   `(f ⋆ m)(x) = ∫ f(T x t) dm(t)` (`convMeasure`).
 
@@ -26,19 +25,20 @@ group (`T x t = t⁻¹ x`), in particular the kinetic (Galilean) group of
   `g = |x|^{−1/2}` on `ℝ`, `m = (δ₀ + δ₁)/2` give
   `‖g‖_{L^{2,weak}} = √2 < 1.75 ≤ ‖g ⋆ m‖_{L^{2,weak}}`.
   The proof goes through the normable functional `sup_E |E|^{1/p − 1} ∫_E |g|`:
-  `setLIntegral_enorm_le_wnorm` (layer cake) and `wnorm_le_of_setLIntegral_le`.
+  `WeakLp.setLIntegral_enorm_le_wnorm` (layer cake) and
+  `WeakLp.wnorm_le_of_setLIntegral_le`.
 
 Young's inequality is the case `K(x, t) = |f(T x t)|` of Young's inequality for positive kernels
 (`PDEResLib.eLpNorm_lintegral_mul_le_of_ae_eLpNorm_le`), since all slices of this kernel have the
 same `L^p` norm as `f`.
 -/
 
-open MeasureTheory Set Filter PDEResLib
+open MeasureTheory Set Filter
 open scoped ENNReal
 
 noncomputable section
 
-namespace EllipticRegularity.KernelConvolution
+namespace PDEResLib.KernelConvolution
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {T : X → X → X}
 
@@ -90,7 +90,7 @@ theorem lintegral_mul_le_rpow {Φ Ψ : X → ℝ≥0∞} (hT : IsKernel μ T) (h
       (∫⁻ t, Φ t ^ r * Ψ (T x t) ^ p ∂μ) ^ (1 / q) * (∫⁻ t, Φ t ^ r ∂μ) ^ (1 / r - 1 / q) *
         (∫⁻ t, Ψ t ^ p ∂μ) ^ (1 / p - 1 / q) := by
   rw [← (hT.left x).lintegral_comp (hΨ.pow_const p)]
-  exact PDEResLib.lintegral_mul_le_rpow_mul_rpow_mul_rpow hΦ.aemeasurable
+  exact lintegral_mul_le_rpow_mul_rpow_mul_rpow hΦ.aemeasurable
     (hΨ.comp (hT.left x).measurable).aemeasurable hp hr hq hpqr
 
 variable [SFinite μ]
@@ -104,7 +104,7 @@ theorem eLpNorm_conv_le_of_inv_add_inv (hT : IsKernel μ T) {k f : X → ℝ}
   have hfT := hf.comp_quasiMeasurePreserving (hT.quasiMeasurePreserving (m := μ))
   rw [← eLpNorm_eNorm k hk, ← eLpNorm_eNorm f hf]
   refine (eLpNorm_mono_eNorm (hk.comp_snd.mul hfT).integral_prod_right' (enorm_conv_le k f)).trans
-    (PDEResLib.eLpNorm_lintegral_mul_le_of_ae_eLpNorm_le (K := fun x t ↦ ‖f (T x t)‖ₑ) hk.eNorm
+    (eLpNorm_lintegral_mul_le_of_ae_eLpNorm_le (K := fun x t ↦ ‖f (T x t)‖ₑ) hk.eNorm
       hfT.eNorm hp hr hpqr (.of_forall fun x ↦ ?_) (.of_forall fun t ↦ ?_))
   · exact (eLpNorm_comp_measurePreserving hf.eNorm.aestronglyMeasurable (hT.left x)).le
   · exact (eLpNorm_comp_measurePreserving hf.eNorm.aestronglyMeasurable (hT.right t)).le
@@ -117,7 +117,7 @@ theorem eLpNorm_conv_le (hT : IsKernel μ T) {k f : X → ℝ} (hk : AEStronglyM
     eLpNorm (conv μ T k f) (ENNReal.ofReal q) μ ≤
       eLpNorm k (ENNReal.ofReal r) μ * eLpNorm f (ENNReal.ofReal p) μ :=
   eLpNorm_conv_le_of_inv_add_inv hT hk hf (by simpa) (by simpa)
-    (PDEResLib.inv_ofReal_add_inv_ofReal (by linarith) (by linarith) hq hpqr)
+    (inv_ofReal_add_inv_ofReal (by linarith) (by linarith) hq hpqr)
 
 /-- **Young's inequality, `q = ∞`** (Hölder): for `1/p + 1/r = 1`,
 `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^r} ‖f‖_{L^p}`. -/
@@ -177,109 +177,6 @@ end Measure
 
 section Weak
 
-/-- The weak quasinorm is invariant under a measure-preserving change of variables. -/
-theorem wnorm_comp_measurePreserving {g : X → ℝ} (hg : Measurable g) {φ : X → X}
-    (hφ : MeasurePreserving φ μ μ) (p : ℝ) :
-    WeakLp.wnorm (fun x ↦ g (φ x)) p μ = WeakLp.wnorm g p μ := by
-  refine iSup_congr fun l ↦ iSup_congr fun _ ↦ ?_
-  rw [← hφ.measure_preimage (measurableSet_lt measurable_const hg.norm).nullMeasurableSet]
-  rfl
-
-/-- The real identity behind the layer-cake bound: with `s₀ = w a^{−1/p}`,
-`a s₀ + w^p s₀^{1−p}/(p−1) = (p/(p−1)) w a^{1−1/p}`. -/
-theorem layer_cake_identity {p w a : ℝ} (hp : 1 < p) (hw : 0 < w) (ha : 0 < a) :
-    a * (w * a ^ (-1 / p)) + w ^ p * (-(w * a ^ (-1 / p)) ^ (-p + 1) / (-p + 1)) =
-      p / (p - 1) * w * a ^ (1 - 1 / p) := by
-  obtain ⟨b, hb, rfl⟩ : ∃ b : ℝ, 0 < b ∧ b ^ p = a :=
-    ⟨a ^ p⁻¹, by positivity, Real.rpow_inv_rpow ha.le (by linarith)⟩
-  have hp1 : p - 1 ≠ 0 := by linarith
-  have hp1' : -p + 1 ≠ 0 := by linarith
-  have hb1 : (b ^ p) ^ (-1 / p) = b⁻¹ := by
-    rw [← Real.rpow_mul hb.le, mul_div_cancel₀ _ (by linarith), Real.rpow_neg_one]
-  have hb2 : (b ^ p) ^ (1 - 1 / p) = b ^ p / b := by
-    rw [← Real.rpow_mul hb.le, mul_sub, mul_one_div_cancel (by linarith), mul_one,
-      Real.rpow_sub_one hb.ne']
-  rw [hb1, hb2, Real.rpow_add_one (by positivity), Real.rpow_neg (by positivity),
-    Real.mul_rpow hw.le (by positivity), Real.inv_rpow hb.le]
-  field_simp
-  ring
-
-/-- `λ m^{1/p} ≤ B` if and only if `m ≤ (B/λ)^p`. -/
-private theorem ofReal_mul_rpow_one_div_le_iff {l p : ℝ} (hl : 0 < l) (hp : 0 < p) {m B : ℝ≥0∞} :
-    ENNReal.ofReal l * m ^ (1 / p) ≤ B ↔ m ≤ (B / ENNReal.ofReal l) ^ p := by
-  rw [one_div, ← ENNReal.rpow_inv_le_iff hp, mul_comm,
-    ENNReal.le_div_iff_mul_le (.inl (ENNReal.ofReal_pos.2 hl).ne') (.inl ENNReal.ofReal_ne_top)]
-
-/-- The **layer-cake bound**: on a set `E` of finite measure,
-`∫_E |g| ≤ (p/(p−1)) ‖g‖_{L^{p,weak}} |E|^{1 − 1/p}` for `1 < p`. -/
-theorem setLIntegral_enorm_le_wnorm {g : X → ℝ} (hg : AEMeasurable g μ) {p : ℝ} (hp : 1 < p)
-    {E : Set X} (hEfin : μ E ≠ ⊤) :
-    ∫⁻ x in E, ‖g x‖ₑ ∂μ ≤
-      ENNReal.ofReal (p / (p - 1)) * WeakLp.wnorm g p μ * μ E ^ (1 - 1 / p) := by
-  have hp0 : 0 < p := by linarith
-  set W := WeakLp.wnorm g p μ
-  rcases eq_or_ne (μ E) 0 with hE0 | hE0
-  · simp [Measure.restrict_eq_zero.2 hE0]
-  rcases eq_or_ne W ⊤ with hWt | hWt
-  · rw [hWt, ENNReal.mul_top (by simpa using div_pos hp0 (sub_pos.2 hp)),
-      ENNReal.top_mul (ENNReal.rpow_pos (pos_iff_ne_zero.2 hE0) hEfin).ne']
-    exact le_top
-  have hdist (t : ℝ) (ht : 0 < t) : (μ.restrict E) {x | t < ‖g x‖} ≤ (W / ENNReal.ofReal t) ^ p :=
-    (Measure.restrict_apply_le _ _).trans
-      ((ofReal_mul_rpow_one_div_le_iff ht hp0).1 (WeakLp.le_wnorm g p μ ht))
-  simp_rw [← ofReal_norm]
-  rw [lintegral_eq_lintegral_meas_lt _ (ae_of_all _ fun x ↦ norm_nonneg _) hg.norm.restrict]
-  rcases eq_or_ne W 0 with hW0 | hW0
-  · exact (setLIntegral_mono' measurableSet_Ioi hdist).trans (by simp [hW0, hp0])
-  have hw := ENNReal.toReal_pos hW0 hWt
-  have ha := ENNReal.toReal_pos hE0 hEfin
-  have hs : 0 < W.toReal * (μ E).toReal ^ (-1 / p) := by positivity
-  have h0 : 0 ≤ -(W.toReal * (μ E).toReal ^ (-1 / p)) ^ (-p + 1) / (-p + 1) :=
-    div_nonneg_of_nonpos (neg_nonpos.2 (by positivity)) (by linarith)
-  calc _ ≤ (∫⁻ _ in Ioc 0 (W.toReal * (μ E).toReal ^ (-1 / p)), μ E) +
-        ∫⁻ t in Ioi (W.toReal * (μ E).toReal ^ (-1 / p)),
-          ENNReal.ofReal (W.toReal ^ p) * ENNReal.ofReal (t ^ (-p)) := by
-        rw [← Ioc_union_Ioi_eq_Ioi hs.le]
-        refine (lintegral_union_le _ _ _).trans (add_le_add (lintegral_mono fun t ↦
-          (measure_mono (subset_univ _)).trans_eq (Measure.restrict_apply_univ E))
-          (setLIntegral_mono' measurableSet_Ioi fun t ht ↦ (hdist t (hs.trans ht)).trans_eq ?_))
-        have ht0 : 0 < t := hs.trans ht
-        rw [← ENNReal.ofReal_toReal hWt, ← ENNReal.ofReal_div_of_pos ht0,
-          ENNReal.toReal_ofReal hw.le,
-          ENNReal.ofReal_rpow_of_nonneg (by positivity) hp0.le,
-          Real.div_rpow hw.le ht0.le,
-          Real.rpow_neg ht0.le, div_eq_mul_inv, ENNReal.ofReal_mul (by positivity)]
-    _ = ENNReal.ofReal (p / (p - 1) * W.toReal * (μ E).toReal ^ (1 - 1 / p)) := by
-        rw [setLIntegral_const, Real.volume_Ioc, sub_zero, ← layer_cake_identity hp hw ha,
-          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_Ioi_rpow (by linarith) hs,
-          ← neg_div, ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul ha.le,
-          ENNReal.ofReal_mul hw.le,
-          ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal hEfin]
-    _ = _ := by
-        rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul' hw.le,
-          ENNReal.ofReal_toReal hWt, ← ENNReal.ofReal_rpow_of_pos ha, ENNReal.ofReal_toReal hEfin]
-
-/-- **Weak `L^p` from integrals over sets of finite measure**: if
-`∫_E |h| ≤ A |E|^{1 − 1/p}` for every measurable `E` of finite measure, then
-`‖h‖_{L^{p,weak}} ≤ A` (`1 < p`, `μ` σ-finite). -/
-theorem wnorm_le_of_setLIntegral_le [SigmaFinite μ] {h : X → ℝ} (hh : Measurable h) {p : ℝ}
-    (hp : 1 < p) {A : ℝ≥0∞}
-    (hA : ∀ E, MeasurableSet E → μ E ≠ ⊤ → ∫⁻ x in E, ‖h x‖ₑ ∂μ ≤ A * μ E ^ (1 - 1 / p)) :
-    WeakLp.wnorm h p μ ≤ A := by
-  have hp0 : 0 < p := by linarith
-  refine WeakLp.wnorm_le_iff.2 fun l hl ↦ (ofReal_mul_rpow_one_div_le_iff hl hp0).2 ?_
-  by_contra! hlt
-  obtain ⟨E, hE, hES, hlt, hEt⟩ :=
-    Measure.exists_subset_measure_lt_top (measurableSet_lt measurable_const hh.norm) hlt
-  refine hlt.not_ge ((ofReal_mul_rpow_one_div_le_iff hl hp0).1 ?_)
-  have hE0 : μ E ≠ 0 := (bot_le.trans_lt hlt).ne'
-  have hc : μ E ^ (1 - 1 / p) ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.2 hE0) hEt.ne).ne'
-  have hct : μ E ^ (1 - 1 / p) ≠ ⊤ := by finiteness
-  rw [← ENNReal.mul_le_mul_iff_left hc hct, mul_assoc, ← ENNReal.rpow_add _ _ hE0 hEt.ne,
-    add_sub_cancel, ENNReal.rpow_one, ← setLIntegral_const]
-  refine (setLIntegral_mono' hE fun x hx ↦ ?_).trans (hA E hE hEt.ne)
-  exact (ENNReal.ofReal_le_ofReal (hES hx).le).trans_eq (ofReal_norm _)
-
 /-- **The weak-type bound for convolution with a finite measure**: for `1 < p`,
 `‖f ⋆ m‖_{L^{p,weak}} ≤ (p/(p−1)) ‖f‖_{L^{p,weak}} m(X)`. (The constant `1` is false: see the
 module docstring.) -/
@@ -290,17 +187,17 @@ theorem wnorm_convMeasure_le [SigmaFinite μ] {m : Measure X} [IsFiniteMeasure m
   rw [WeakLp.wnorm_congr_ae (convMeasure_ae_eq_mk hT hf), WeakLp.wnorm_congr_ae hf.ae_eq_mk]
   have hf' := hf.stronglyMeasurable_mk
   have hsm := hf'.comp_measurable hT.measurable
-  refine wnorm_le_of_setLIntegral_le hsm.integral_prod_right'.measurable hp fun E _ hE ↦ ?_
+  refine WeakLp.wnorm_le_of_setLIntegral_le hsm.integral_prod_right'.measurable hp fun E _ hE ↦ ?_
   calc _ ≤ ∫⁻ x in E, ∫⁻ t, ‖hf.mk f (T x t)‖ₑ ∂m ∂μ :=
         lintegral_mono fun x ↦ eNorm_integral_le_lintegral_eNorm _
     _ = ∫⁻ t, ∫⁻ x in E, ‖hf.mk f (T x t)‖ₑ ∂μ ∂m :=
         lintegral_lintegral_swap hsm.measurable.eNorm.aemeasurable
     _ ≤ ∫⁻ _, ENNReal.ofReal (p / (p - 1)) * WeakLp.wnorm (hf.mk f) p μ * μ E ^ (1 - 1 / p) ∂m :=
-        lintegral_mono fun t ↦ wnorm_comp_measurePreserving hf'.measurable (hT.right t) p ▸
-          setLIntegral_enorm_le_wnorm (hf'.measurable.comp (hT.right t).measurable).aemeasurable
-            hp hE
+        lintegral_mono fun t ↦ WeakLp.wnorm_comp_measurePreserving hf'.measurable (hT.right t) p ▸
+          WeakLp.setLIntegral_enorm_le_wnorm
+            (hf'.measurable.comp (hT.right t).measurable).aemeasurable hp hE
     _ = _ := by rw [lintegral_const, mul_right_comm]
 
 end Weak
 
-end EllipticRegularity.KernelConvolution
+end PDEResLib.KernelConvolution

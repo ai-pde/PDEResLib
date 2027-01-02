@@ -47,7 +47,6 @@ import PDEResLib.EllipticRegularity.Elliptic.Viscosity.WeakHarnack
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Harnack
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Holder
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Iteration
-import PDEResLib.EllipticRegularity.Kinetic.Convolution.KernelConvolution
 import PDEResLib.EllipticRegularity.Kinetic.Geometry.MaximalInequality
 import PDEResLib.EllipticRegularity.Kinetic.Convolution.Young
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.Class
@@ -846,6 +845,7 @@ import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.SchwartzParameterDerivative
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.SchwartzTranslationModulation
 import PDEResLib.Toolkit.MeasureTheory.Convolution.ApproximateIdentity
 import PDEResLib.Toolkit.MeasureTheory.Convolution.AssocLp
+import PDEResLib.Toolkit.MeasureTheory.Convolution.KernelConvolution
 import PDEResLib.Toolkit.MeasureTheory.Convolution.Mollifier
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungBilinear
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungENNReal
@@ -1124,9 +1124,9 @@ run_cmd exportAPI #[
   `EllipticRegularity.DyadicPointEstimatePointwise,
   `EllipticRegularity.exists_holder,
   `EllipticRegularity.tendsto_zero_of_recurrence,
-  `EllipticRegularity.KernelConvolution.lintegral_mul_le_rpow,
-  `EllipticRegularity.KernelConvolution.eLpNorm_conv_le,
-  `EllipticRegularity.KernelConvolution.eLpNorm_conv_le_top,
+  `PDEResLib.KernelConvolution.lintegral_mul_le_rpow,
+  `PDEResLib.KernelConvolution.eLpNorm_conv_le,
+  `PDEResLib.KernelConvolution.eLpNorm_conv_le_top,
   `EllipticRegularity.Kinetic.mul_volume_lt_maximalFunction_le,
   `EllipticRegularity.Kinetic.eLpNorm_kconv_le,
   `EllipticRegularity.fdgClass,

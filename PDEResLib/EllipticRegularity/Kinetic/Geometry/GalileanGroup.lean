@@ -20,7 +20,7 @@ derivatives along right translations, so they commute with left translations.
 * `transport_comp_kmul`, `vGrad_comp_kmul`, `vDiv_comp_kmul`: invariance under left translations.
 -/
 
-open MeasureTheory Set
+open MeasureTheory Set PDEResLib
 open scoped ENNReal ContDiff
 
 noncomputable section

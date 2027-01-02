@@ -127,7 +127,6 @@ import PDEResLib.EllipticRegularity.Foundations.Mechanisms.LpComparison
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.WeightedAbsorption
 import PDEResLib.EllipticRegularity.Foundations.Tail.Fractional
 import PDEResLib.EllipticRegularity.Foundations.Tail.Tail
-import PDEResLib.EllipticRegularity.Kinetic.Convolution.KernelConvolution
 import PDEResLib.EllipticRegularity.Kinetic.Convolution.Young
 import PDEResLib.EllipticRegularity.Kinetic.Equation.Approximation
 import PDEResLib.EllipticRegularity.Kinetic.Equation.ChainRule
