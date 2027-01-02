@@ -26,6 +26,7 @@ undercounts the measure of the enlarged cylinder.
   `Q_{r₂}(z₂)` and `r₂ ≤ 2 r₁`, then `Q_{r₂}(z₂) ⊆ Q_{5r₁}(ẑ₁)` with the Galilean-shifted centre
   `ẑ₁ = z₁ ∘ (4r₁², 0, 0) = (t₁ + 4r₁², x₁ + 4r₁² v₁, v₁)`. (The book's centre
   `(t₁ + 12r₁², x₁, v₁)` is only correct for `v₁ = 0`, the case it reduces to by translation.)
+* `exists_disjoint_cyl_covering` — Vitali's covering lemma for kinetic cylinders.
 * The cylinders `Q` with `κ |Q| < ∫_Q |g|` cover `{M g > κ}` and have bounded radii, so Mathlib's
   Vitali lemma `Vitali.exists_disjoint_subfamily_covering_enlargement` (with `τ = 2`) extracts a
   disjoint subfamily whose enlargements still cover. Disjoint sets of positive measure are
@@ -135,6 +136,24 @@ theorem cyl_subset_cyl_enlarge {z₁ z₂ : Phase d} {r₁ r₂ : ℝ} (hr₁ : 
   · exact (norm_sub_le_norm_sub_add_norm_sub _ z₂.2.2 _).trans_lt
       (by simp only [enlarge]; linarith)
 
+/-- **Vitali's covering lemma for kinetic cylinders**: from a family of cylinders with bounded radii
+one can choose countably many disjoint ones whose enlargements contain all cylinders. -/
+theorem exists_disjoint_cyl_covering {ι : Type*} (c : ι → Phase d) (r : ι → ℝ) {t : Set ι} {ϱ : ℝ}
+    (h0 : ∀ a ∈ t, 0 < r a) (hϱ : ∀ a ∈ t, r a ≤ ϱ) :
+    ∃ u ⊆ t, u.Countable ∧ (u.PairwiseDisjoint fun a ↦ cyl (c a) (r a)) ∧
+      ∀ a ∈ t, ∃ b ∈ u, cyl (c a) (r a) ⊆ cyl (enlarge (c b) (r b)) (5 * r b) := by
+  obtain ⟨u, hut, hdisj, hcover⟩ := Vitali.exists_disjoint_subfamily_covering_enlargement
+    (fun a ↦ cyl (c a) (r a)) t r 2 one_lt_two (fun a ha ↦ (h0 a ha).le) ϱ hϱ
+    (fun a ha ↦ ⟨c a, self_mem_cyl _ (h0 a ha)⟩)
+  refine ⟨u, hut, ?_, hdisj, fun a ha ↦ ?_⟩
+  · exact countable_coe_iff.1 <| countable_univ_iff.1 <|
+      (Measure.countable_meas_pos_of_disjoint_iUnion (μ := volume)
+        (As := fun i : u ↦ cyl (c i) (r i)) (fun i ↦ measurableSet_cyl _ _)
+        fun i j hij ↦ hdisj i.2 j.2 (Subtype.coe_injective.ne hij)).mono
+          fun i _ ↦ volume_cyl_pos _ (h0 _ (hut i.2))
+  · obtain ⟨b, hbu, hne, hle⟩ := hcover a ha
+    exact ⟨b, hbu, cyl_subset_cyl_enlarge (h0 b (hut hbu)) (by rwa [inter_comm]) hle⟩
+
 /-- The **kinetic maximal function** `M g (z) = sup_{Q ∋ z} ⨍_Q |g|`, the supremum over all
 kinetic cylinders `Q = Q_r(z₀)` containing `z`. -/
 def maximalFunction (g : Phase d → ℝ) (z : Phase d) : ℝ≥0∞ :=
@@ -182,22 +201,14 @@ theorem mul_volume_lt_maximalFunction_le (g : Phase d → ℝ) (κ : ℝ≥0∞)
   set t : Set (Phase d × ℝ) :=
     {a | 0 < a.2 ∧ κ * volume (cyl a.1 a.2) < ∫⁻ y in cyl a.1 a.2, ‖g y‖ₑ}
   obtain ⟨R, hR⟩ := exists_radius_bound hκ0 hg
-  obtain ⟨u, hut, hdisj, hcover⟩ := Vitali.exists_disjoint_subfamily_covering_enlargement
-    (fun a : Phase d × ℝ ↦ cyl a.1 a.2) t (fun a ↦ a.2) 2 one_lt_two
-    (fun a ha ↦ ha.1.le) R (fun a ha ↦ hR a.1 a.2 ha.1 ha.2)
-    (fun a ha ↦ ⟨a.1, self_mem_cyl a.1 ha.1⟩)
+  obtain ⟨u, hut, hcount, hdisj, hcover⟩ := exists_disjoint_cyl_covering (fun a ↦ a.1) (fun a ↦ a.2)
+    (t := t) (fun a ha ↦ ha.1) fun a ha ↦ hR a.1 a.2 ha.1 ha.2
   -- the enlarged chosen cylinders cover the superlevel set
   have hsub : {z | κ < maximalFunction g z} ⊆ ⋃ b ∈ u, cyl (enlarge b.1 b.2) (5 * b.2) := by
     intro z hz
     obtain ⟨z₀, r, hr, hzQ, hQ⟩ := exists_cyl_of_lt_maximalFunction hz
-    obtain ⟨b, hbu, hne, hle⟩ := hcover (z₀, r) ⟨hr, hQ⟩
-    exact mem_biUnion hbu <| cyl_subset_cyl_enlarge (hut hbu).1 (by rwa [inter_comm]) hle hzQ
-  -- the chosen cylinders are countably many
-  have hcount : u.Countable := countable_coe_iff.1 <| countable_univ_iff.1 <|
-    (Measure.countable_meas_pos_of_disjoint_iUnion (μ := volume)
-      (As := fun i : u ↦ cyl i.1.1 i.1.2) (fun i ↦ measurableSet_cyl _ _)
-      fun i j hij ↦ hdisj i.2 j.2 (Subtype.coe_injective.ne hij)).mono
-        fun i _ ↦ volume_cyl_pos _ (hut i.2).1
+    obtain ⟨b, hbu, hb⟩ := hcover (z₀, r) ⟨hr, hQ⟩
+    exact mem_biUnion hbu (hb hzQ)
   calc κ * volume {z | κ < maximalFunction g z}
       ≤ κ * ∑' b : u, volume (cyl (enlarge b.1.1 b.1.2) (5 * b.1.2)) := by
         gcongr; exact (measure_mono hsub).trans (measure_biUnion_le _ hcount _)

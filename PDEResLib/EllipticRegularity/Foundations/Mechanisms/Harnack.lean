@@ -23,6 +23,8 @@ solutions), which implies the former; the theorems below take the measure-theore
   `ε = log(1/(1−μ)) / log M`;
 * `setLIntegral_rpow_le_of_measure_gt_le` — **layer cake**: such a distribution bound gives
   `⨍_A u^{ε/2} ≤ C'`, the form used in the weak Harnack inequality;
+* `exists_setLIntegral_rpow_le_of_measure_gt_pow_le`: the same for geometric decay, with an exponent
+  at most `1`;
 * `ae_le_mul_of_setAverage_rpow_le_of_le_setAverage_rpow` — **Harnack from its two halves**: a weak
   Harnack bound
   `(⨍_A u^ε)^{1/ε} ≤ C₁ u` a.e. on `A⁺` and a local bound `u ≤ C₂ (⨍_A u^ε)^{1/ε}` a.e. on `A⁻` give
@@ -230,6 +232,30 @@ theorem setLIntegral_rpow_le_of_measure_gt_le {ε C : ℝ} (hε : 0 < ε) (hC : 
           rw [setLIntegral_const, Real.volume_Ioc, lintegral_mul_const _ (by fun_prop),
             lintegral_Ioi_one_mul_rpow_neg_two hC.le, ENNReal.ofReal_add zero_le_one hC.le]
           simp [add_mul]
+
+/-- **From geometric decay to a power**: if `|{u > Mᵏ} ∩ A| ≤ C rᵏ |A|` for all `k`, where
+`r < 1 < M`, then `⨍_A u^ε ≤ C'` for some `ε ≤ 1`. -/
+theorem exists_setLIntegral_rpow_le_of_measure_gt_pow_le {M r C : ℝ} (hM : 1 < M) (hr : 0 < r)
+    (hr1 : r < 1) (hC : 1 ≤ C) : ∃ ε C' : ℝ, 0 < ε ∧ ε ≤ 1 ∧ 0 < C' ∧ ∀ (A : Set X) (u : X → ℝ),
+      MeasurableSet A → Measurable u → (∀ y ∈ A, 0 ≤ u y) →
+      (∀ k : ℕ, μ {y | y ∈ A ∧ M ^ k < u y} ≤ ENNReal.ofReal (C * r ^ k) * μ A) →
+      ∫⁻ y in A, ENNReal.ofReal (u y ^ ε) ∂μ ≤ ENNReal.ofReal C' * μ A := by
+  obtain ⟨ε, hε, hpow⟩ := exists_le_rpow_neg_of_pow_le hM hr hr1 hC
+  have hCr : 1 ≤ C / r := (one_le_div hr).2 (hr1.le.trans hC)
+  obtain ⟨C', hC', hcake⟩ := setLIntegral_rpow_le_of_measure_gt_le (μ := μ)
+    (lt_min hε one_pos) (one_pos.trans_le hCr)
+  refine ⟨min ε 1 / 2, C', by positivity, by linarith [min_le_right ε 1], hC',
+    fun A u hA hu hu0 h ↦ hcake A u hA hu hu0 fun t ht ↦ ?_⟩
+  have hA' (t : ℝ) : μ {y | y ∈ A ∧ t < u y} ≤ μ A := measure_mono fun y hy ↦ hy.1
+  rcases le_total t 1 with ht1 | ht1
+  · refine (hA' t).trans (le_mul_of_one_le_left bot_le (ENNReal.one_le_ofReal.2 ?_))
+    exact one_le_mul_of_one_le_of_one_le hCr
+      (Real.one_le_rpow_of_pos_of_le_one_of_nonpos ht ht1 (neg_nonpos.2 (by positivity)))
+  · refine (hpow (fun t ↦ μ {y | y ∈ A ∧ t < u y}) _ hA' (fun k t hk ↦ (measure_mono ?_).trans
+      (h k)) t ht).trans ?_
+    · exact fun y hy ↦ ⟨hy.1, hk.trans_lt hy.2⟩
+    · gcongr
+      exact min_le_left _ _
 
 /-- **Harnack from weak Harnack and a local bound.** -/
 theorem ae_le_mul_of_setAverage_rpow_le_of_le_setAverage_rpow {A Aminus Aplus : Set X} {u : X → ℝ}

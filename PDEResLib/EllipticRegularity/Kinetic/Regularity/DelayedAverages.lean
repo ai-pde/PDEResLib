@@ -4,9 +4,10 @@ import PDEResLib.EllipticRegularity.Kinetic.Trajectories.Representation
 /-!
 # Bounds of kinetic subsolutions by averages at earlier times
 
-If a subsolution `0 ≤ u ≤ L` vanishes on half of a fixed set of earlier times, then the trajectory
-inequality, averaged over the final time of the trajectories, improves the upper bound `L` near the
-origin by a fixed factor, up to averages of the velocity gradient, the flux and the source.
+If a subsolution `0 ≤ u ≤ L` vanishes on a given proportion of a fixed set of earlier times, then
+the trajectory inequality, averaged over the final time of the trajectories, improves the upper
+bound `L` near the origin by a fixed factor, up to averages of the velocity gradient, the flux and
+the source.
 
 ## Main definitions
 
@@ -15,7 +16,7 @@ origin by a fixed factor, up to averages of the velocity gradient, the flux and 
 ## Main results
 
 * `exists_le_lintegral_volume_trajectory`: a fixed proportion of the trajectories from `z ∈ B₁` meet
-  a given half of `pastCylinder d`.
+  a given proportion of `pastCylinder d`.
 * `exists_ae_sub_le_lintegral_trajectory`: the improved upper bound.
 * `exists_eLpNorm_sub_le_of_eq_zero`: the improved upper bound in `L²`.
 -/
@@ -61,16 +62,17 @@ theorem kinv_kmul_mem_of_mem_pastCylinder {z w : Phase d} (hz : z ∈ ball 0 1)
       norm_add_le (-z.2.1) (z.1 • z.2.2), norm_neg z.2.1]
   · linarith [norm_add_le (-z.2.2) w.2.2, norm_neg z.2.2]
 
-/-- **A fixed proportion of the trajectories from `z ∈ B₁` meet a given half of the set of earlier
-times.** -/
+/-- **A fixed proportion of the trajectories from `z ∈ B₁` meet every subset of the set of earlier
+times with a proportion `ν` of its measure.** -/
 theorem exists_le_lintegral_volume_trajectory (d : ℕ) :
-    ∃ M κ : ℝ, 0 < M ∧ 0 < κ ∧ ∀ z ∈ ball (0 : Phase d) 1, ∀ B ⊆ pastCylinder d, MeasurableSet B →
-      volume (pastCylinder d) ≤ 2 * volume B → ENNReal.ofReal κ ≤
+    ∃ M : ℝ, 0 < M ∧ ∀ ν : ℝ, 0 < ν → ∃ κ : ℝ, 0 < κ ∧ ∀ z ∈ ball (0 : Phase d) 1,
+      ∀ B ⊆ pastCylinder d, MeasurableSet B →
+      ENNReal.ofReal ν * volume (pastCylinder d) ≤ volume B → ENNReal.ofReal κ ≤
         ∫⁻ σ in Ioc (1 : ℝ) 2, volume {m ∈ closedBall 0 M | kmul z (trajectory σ m) ∈ B} := by
   obtain ⟨M, C, hM, hC, h⟩ := exists_setLIntegral_le_lintegral_trajectory d 12
   obtain ⟨h0, htop⟩ := volume_pastCylinder_pos_lt_top d
-  refine ⟨M, (volume (pastCylinder d)).toReal / (2 * C), hM,
-    div_pos (ENNReal.toReal_pos h0.ne' htop.ne) (by positivity), fun z hz B hB hBm hv ↦ ?_⟩
+  refine ⟨M, hM, fun ν hν ↦ ⟨ν * (volume (pastCylinder d)).toReal / C,
+    div_pos (mul_pos hν (ENNReal.toReal_pos h0.ne' htop.ne)) hC, fun z hz B hB hBm hv ↦ ?_⟩⟩
   have hm : MeasurableSet (kmul z ⁻¹' B) := hBm.preimage (isKernel_kmul.left z).measurable
   have hsub : kmul z ⁻¹' B ⊆ Ioo (-16 : ℝ) (-1) ×ˢ closedBall 0 12 ×ˢ closedBall 0 12 :=
     fun c hc ↦ by simpa [← kmul_assoc] using kinv_kmul_mem_of_mem_pastCylinder hz (hB hc)
@@ -83,9 +85,8 @@ theorem exists_le_lintegral_volume_trajectory (d : ℕ) :
     exact (lintegral_indicator_one hσm).trans
       ((Measure.restrict_apply hσm).trans (congrArg _ (inter_comm _ _)))
   simp only [hσ] at key
-  rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_toReal htop.ne]
-  refine ENNReal.div_le_of_le_mul' (hv.trans ((mul_le_mul_right key 2).trans_eq ?_))
-  rw [ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat, mul_assoc]
+  rw [ENNReal.ofReal_div_of_pos hC, ENNReal.ofReal_mul hν.le, ENNReal.ofReal_toReal htop.ne]
+  exact ENNReal.div_le_of_le_mul' (hv.trans key)
 
 /-- There are smooth probability densities with support in `B_{M+1}` and a positive lower bound on
 `B_M`. -/
@@ -168,20 +169,24 @@ private theorem measurable_sub_integral_trajectory {ψ : (𝔼 d) × (𝔼 d) �
   exact ((hu.comp measurable_fst).sub
     h'.stronglyMeasurable.integral_prod_right'.measurable).ennreal_ofReal
 
-/-- **Averages over end points of trajectories.** If `0 ≤ u ≤ L` vanishes on half of the set of
-earlier times, then for many final times `s ∈ (1, 2]` the average of `u` is at most `(1 - c) L`. -/
+/-- **Averages over end points of trajectories.** If `0 ≤ u ≤ L` vanishes on a proportion
+`ν` of the set of earlier times, then for many final times `s ∈ (1, 2]` the average of `u` is at
+most `(1 - c) L`. -/
 theorem exists_integral_trajectory_le (d : ℕ) :
-    ∃ (M c : ℝ) (ψ : (𝔼 d) × (𝔼 d) → ℝ), 0 < c ∧ c ≤ 1 ∧ ContDiff ℝ ∞ ψ ∧ (∀ m, 0 ≤ ψ m) ∧
-      ∫ m, ψ m = 1 ∧ tsupport ψ ⊆ closedBall 0 M ∧ ∀ (B : Set (Phase d)) (u : Phase d → ℝ) (L : ℝ),
+    ∃ (M : ℝ) (ψ : (𝔼 d) × (𝔼 d) → ℝ), ContDiff ℝ ∞ ψ ∧ (∀ m, 0 ≤ ψ m) ∧ ∫ m, ψ m = 1 ∧
+      tsupport ψ ⊆ closedBall 0 M ∧ ∀ ν : ℝ, 0 < ν → ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧
+      ∀ (B : Set (Phase d)) (u : Phase d → ℝ) (L : ℝ),
       (∀ z, 0 ≤ u z) → (∀ z, u z ≤ L) → B ⊆ pastCylinder d → MeasurableSet B →
-      volume (pastCylinder d) ≤ 2 * volume B → (∀ z ∈ B, u z = 0) → ∀ z ∈ ball 0 1, ∀ P : ℝ → Prop,
-      (∀ᵐ s ∂volume.restrict (Ioc 1 2), P s) →
+      ENNReal.ofReal ν * volume (pastCylinder d) ≤ volume B → (∀ z ∈ B, u z = 0) →
+      ∀ z ∈ ball 0 1, ∀ P : ℝ → Prop, (∀ᵐ s ∂volume.restrict (Ioc 1 2), P s) →
       ∃ s, P s ∧ ∫ m, ψ m * u (kmul z (trajectory s m)) ≤ (1 - c) * L := by
-  obtain ⟨M, κ, hM, hκ, hpar⟩ := exists_le_lintegral_volume_trajectory d
+  obtain ⟨M, hM, hpar⟩ := exists_le_lintegral_volume_trajectory d
   have : (volume : Measure ((𝔼 d) × 𝔼 d)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
   obtain ⟨ψ, c, hψ, hψ0, hψ1, hψM, hc, hcψ⟩ :=
     exists_contDiff_integral_eq_one_le (volume : Measure ((𝔼 d) × 𝔼 d)) hM
-  refine ⟨M + 1, min (c * κ) 1, ψ, by positivity, min_le_right _ _, hψ, hψ0, hψ1, hψM,
+  refine ⟨M + 1, ψ, hψ, hψ0, hψ1, hψM, fun ν hν ↦ ?_⟩
+  obtain ⟨κ, hκ, hpar⟩ := hpar ν hν
+  refine ⟨min (c * κ) 1, by positivity, min_le_right _ _,
     fun B u L hu0 huL hB hBm hBv huB z hz P hP ↦ ?_⟩
   have hL : 0 ≤ L := (hu0 0).trans (huL 0)
   have hψi : Integrable ψ := by
@@ -209,21 +214,24 @@ private theorem IsKineticSub.aemeasurable_error {U K : Set (Phase d)} {f g : Pha
     (h.memLp_flux K hKU hK).aestronglyMeasurable.eNorm).add
       (h.integrableOn K hKU hK).aestronglyMeasurable.eNorm
 
-/-- **The improved upper bound.** If a subsolution `0 ≤ u ≤ L` vanishes on half of the set of
-earlier times, then `u ≤ (1 - c) L` near the origin up to averages over trajectories. -/
+/-- **The improved upper bound.** If a subsolution `0 ≤ u ≤ L` vanishes on a proportion `ν` of the
+set of earlier times, then `u ≤ (1 - c) L` near the origin up to averages over trajectories. -/
 theorem exists_ae_sub_le_lintegral_trajectory (d : ℕ) :
-    ∃ M c C : ℝ, 0 < c ∧ c ≤ 1 ∧ 0 ≤ C ∧ ∀ (U K B : Set (Phase d)) (u g : Phase d → ℝ)
-      (H S : Phase d → (𝔼 d)) (L : ℝ), IsOpen U → IsCompact K → K ⊆ U →
-      IsKineticSub U u H S g → Measurable u → (∀ z, 0 ≤ u z) → (∀ z, u z ≤ L) →
-      B ⊆ pastCylinder d → MeasurableSet B → volume (pastCylinder d) ≤ 2 * volume B →
+    ∃ M : ℝ, ∀ ν : ℝ, 0 < ν → ∃ c C : ℝ, 0 < c ∧ c ≤ 1 ∧ 0 ≤ C ∧
+      ∀ (U K B : Set (Phase d)) (u g : Phase d → ℝ) (H S : Phase d → (𝔼 d)) (L : ℝ), IsOpen U →
+      IsCompact K → K ⊆ U → IsKineticSub U u H S g → Measurable u → (∀ z, 0 ≤ u z) →
+      (∀ z, u z ≤ L) → B ⊆ pastCylinder d → MeasurableSet B →
+      ENNReal.ofReal ν * volume (pastCylinder d) ≤ volume B →
       (∀ z ∈ B, u z = 0) →
       (∀ z ∈ ball 0 1, ∀ σ ∈ Icc (0 : ℝ) 2, ∀ m ∈ closedBall 0 M, kmul z (trajectory σ m) ∈ K) →
       ∀ᵐ z ∂volume.restrict (ball 0 1), ENNReal.ofReal (u z - (1 - c) * L) ≤ ENNReal.ofReal C *
         ∫⁻ y, K.indicator (fun z ↦ ‖H z‖ₑ + ‖S z‖ₑ + ‖g z‖ₑ) (kmul z y)
           ∂trajectoryMeasure d 2 M := by
-  obtain ⟨M, c, ψ, hc, hc1, hψ, hψ0, hψ1, hψM, havg⟩ := exists_integral_trajectory_le d
+  obtain ⟨M, ψ, hψ, hψ0, hψ1, hψM, havg⟩ := exists_integral_trajectory_le d
   obtain ⟨C, hC, htr⟩ := exists_ae_le_trajectory hψ hψ0 hψ1 hψM 2
-  refine ⟨M, c, C, hc, hc1, hC, fun U K B u g H S L hU hK hKU h hu hu0 huL hB hBm hBv huB hVK ↦ ?_⟩
+  refine ⟨M, fun ν hν ↦ ?_⟩
+  obtain ⟨c, hc, hc1, havg⟩ := havg ν hν
+  refine ⟨c, C, hc, hc1, hC, fun U K B u g H S L hU hK hKU h hu hu0 huL hB hBm hBv huB hVK ↦ ?_⟩
   have hh := (aemeasurable_indicator_iff hK.measurableSet).2 (h.aemeasurable_error hK hKU)
   have hE := ((aemeasurable_comp_kmul (ν := trajectoryMeasure d 2 M) measurable_id
     hh).lintegral_prod_right'.const_mul (ENNReal.ofReal C)).restrict (s := ball 0 1)
@@ -239,22 +247,25 @@ theorem exists_ae_sub_le_lintegral_trajectory (d : ℕ) :
 
 /-- **The improved upper bound in `L²`.** -/
 theorem exists_eLpNorm_sub_le_of_eq_zero (d : ℕ) :
-    ∃ M c C : ℝ, 0 < c ∧ c ≤ 1 ∧ 0 ≤ C ∧ ∀ (U K B : Set (Phase d)) (u g : Phase d → ℝ)
-      (H S : Phase d → (𝔼 d)) (L : ℝ), IsOpen U → IsCompact K → K ⊆ U →
-      IsKineticSub U u H S g → Measurable u → (∀ z, 0 ≤ u z) → (∀ z, u z ≤ L) →
-      B ⊆ pastCylinder d → MeasurableSet B → volume (pastCylinder d) ≤ 2 * volume B →
+    ∃ M : ℝ, ∀ ν : ℝ, 0 < ν → ∃ c C : ℝ, 0 < c ∧ c ≤ 1 ∧ 0 ≤ C ∧
+      ∀ (U K B : Set (Phase d)) (u g : Phase d → ℝ) (H S : Phase d → (𝔼 d)) (L : ℝ), IsOpen U →
+      IsCompact K → K ⊆ U → IsKineticSub U u H S g → Measurable u → (∀ z, 0 ≤ u z) →
+      (∀ z, u z ≤ L) → B ⊆ pastCylinder d → MeasurableSet B →
+      ENNReal.ofReal ν * volume (pastCylinder d) ≤ volume B →
       (∀ z ∈ B, u z = 0) →
       (∀ z ∈ ball 0 1, ∀ σ ∈ Icc (0 : ℝ) 2, ∀ m ∈ closedBall 0 M, kmul z (trajectory σ m) ∈ K) →
       eLpNorm (fun z ↦ max (u z - (1 - c) * L) 0) 2 (volume.restrict (ball 0 1)) ≤
         ENNReal.ofReal C * eLpNorm (fun z ↦ ‖H z‖ₑ + ‖S z‖ₑ + ‖g z‖ₑ) 2 (volume.restrict K) := by
-  obtain ⟨M, c, C, hc, hc1, hC, hmain⟩ := exists_ae_sub_le_lintegral_trajectory d
+  obtain ⟨M, hmain⟩ := exists_ae_sub_le_lintegral_trajectory d
   obtain ⟨p, hp, hgain⟩ := exists_eLpNorm_lintegral_trajectoryMeasure_le d
   obtain ⟨C', hC', hgain⟩ := hgain 2 M
   set a := volume (ball (0 : Phase d) 1) ^ (1 / (2 : ℝ≥0∞).toReal - 1 / (ENNReal.ofReal p).toReal)
   have ha : a ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by
     rw [ENNReal.toReal_ofReal (by linarith)]
     simpa using inv_anti₀ two_pos hp.le) measure_ball_lt_top.ne
-  refine ⟨M, c, C * (C' * a.toReal), hc, hc1, by positivity,
+  refine ⟨M, fun ν hν ↦ ?_⟩
+  obtain ⟨c, C, hc, hc1, hC, hmain⟩ := hmain ν hν
+  refine ⟨c, C * (C' * a.toReal), hc, hc1, by positivity,
     fun U K B u g H S L hU hK hKU h hu hu0 huL hB hBm hBv huB hVK ↦ ?_⟩
   have hh := (aemeasurable_indicator_iff hK.measurableSet).2 (h.aemeasurable_error hK hKU)
   have hG := (aemeasurable_comp_kmul (ν := trajectoryMeasure d 2 M) measurable_id

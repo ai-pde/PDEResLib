@@ -26,18 +26,21 @@ The regularity theory is in these subfolders:
 
 | Folder | Contents |
 |---|---|
-| [Geometry/](Geometry/) | Maximal inequality and Lebesgue differentiation with kinetic cylinders, Galilean group law, product rules for `T = ∂ₜ + v·∇ₓ` and `∇ᵥ`, integration by parts |
+| [Geometry/](Geometry/) | Maximal inequality, Lebesgue differentiation and a covering lemma with a time delay for kinetic cylinders, Galilean group law, product rules for `T = ∂ₜ + v·∇ₓ` and `∇ᵥ`, integration by parts |
 | [Equation/](Equation/) | Weak subsolutions `T f ≤ ∇ᵥ·S + g`, mollification by left translations, chain rule, cutoffs, energy estimate, truncation, logarithm, scaling, weak solutions with coefficients |
 | [Trajectories/](Trajectories/) | Kinetic trajectories, the bound of a subsolution by its averages over trajectories, `L² → Lᵖ` bound of these averages |
 | [Regularity/](Regularity/) | Gain of integrability, local boundedness, from measure to pointwise bounds, oscillation decay, Hölder continuity |
+| [Harnack/](Harnack/) | Lower bounds of supersolutions at later times, weak Harnack inequality, local boundedness by small powers, Harnack inequality |
 
 None of the files contains `sorry`. They use only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`). They are imported from `EllipticRegularity/All.lean`.
 
 ### Main statements
 
 - `Kinetic.IsWeakSolution.exists_holder`: weak solutions of `T f = ∇ᵥ·(A ∇ᵥ f) + b·∇ᵥ f + g` with measurable elliptic `A` and bounded `b`, `g` are Hölder continuous, with a bound by `‖f‖_{L²} + ‖g‖_∞`.
+- `Kinetic.IsWeakSolution.exists_harnack`: nonnegative weak solutions satisfy the Harnack inequality, at every point and every scale.
+- `Kinetic.exists_weakHarnack_of_isEllipticSub_neg`: the weak Harnack inequality for nonnegative supersolutions.
 - `Kinetic.exists_ae_le_of_isEllipticSub`: local boundedness of subsolutions.
-- `Kinetic.exists_ae_le_one_sub_of_isEllipticSub`: a subsolution `f ≤ 1` that is nonpositive on half of a set of earlier times is at most `1 - θ` near the origin.
+- `Kinetic.exists_ae_le_one_sub_of_isEllipticSub`: a subsolution `f ≤ 1` that is nonpositive on a given proportion of a set of earlier times is at most `1 - θ` near the origin.
 - The proof uses trajectories in place of the Kolmogorov fundamental solution, and the logarithm of a subsolution in place of an intermediate value lemma.
 - `Kinetic.ae_tendsto_average`: for integrable `f` and a.e. `z`, `(∫⁻_{Q_r(z)} |f − f(z)|) / |Q_r(z)| → 0` as `r → 0⁺`.
 - `Kinetic.ae_tendsto_setAverage`: the same statement, using Mathlib's `⨍`.

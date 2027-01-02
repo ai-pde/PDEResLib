@@ -33,7 +33,7 @@ namespace EllipticRegularity.Kinetic
 variable {d : ℕ}
 
 /-- The `L²` norm of a truncation as the square root of an integral. -/
-private theorem eLpNorm_two_max_sub {X : Type*} [MeasurableSpace X] {μ : Measure X} {f : X → ℝ}
+theorem eLpNorm_two_max_sub {X : Type*} [MeasurableSpace X] {μ : Measure X} {f : X → ℝ}
     (hf : AEStronglyMeasurable f μ) (k : ℝ) : eLpNorm (fun x ↦ max (f x - k) 0) 2 μ =
       (∫⁻ x, ENNReal.ofReal (max (f x - k) 0 ^ (2 : ℝ)) ∂μ) ^ (1 / 2 : ℝ) := by
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero (by simp) (by fun_prop)]

@@ -141,10 +141,15 @@ import PDEResLib.EllipticRegularity.Kinetic.Equation.Scaling
 import PDEResLib.EllipticRegularity.Kinetic.Equation.Subsolutions
 import PDEResLib.EllipticRegularity.Kinetic.Equation.Truncation
 import PDEResLib.EllipticRegularity.Kinetic.Equation.WeakSolutions
+import PDEResLib.EllipticRegularity.Kinetic.Geometry.ForwardCovering
 import PDEResLib.EllipticRegularity.Kinetic.Geometry.GalileanGroup
 import PDEResLib.EllipticRegularity.Kinetic.Geometry.LebesgueDifferentiation
 import PDEResLib.EllipticRegularity.Kinetic.Geometry.MaximalInequality
 import PDEResLib.EllipticRegularity.Kinetic.Geometry.ProductRules
+import PDEResLib.EllipticRegularity.Kinetic.Harnack.Harnack
+import PDEResLib.EllipticRegularity.Kinetic.Harnack.LowerBound
+import PDEResLib.EllipticRegularity.Kinetic.Harnack.SmallPowers
+import PDEResLib.EllipticRegularity.Kinetic.Harnack.WeakHarnack
 import PDEResLib.EllipticRegularity.Kinetic.Regularity.DelayedAverages
 import PDEResLib.EllipticRegularity.Kinetic.Regularity.Gain
 import PDEResLib.EllipticRegularity.Kinetic.Regularity.Holder

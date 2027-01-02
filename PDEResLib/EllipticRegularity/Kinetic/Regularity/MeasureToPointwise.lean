@@ -169,28 +169,30 @@ private theorem IsEllipticSub.eLpNorm_error_le {U K : Set (Phase d)} {lam Lam D 
         gcongr
 
 /-- **The logarithm in `L²`.** Up to a multiple of `√(1 + L)` in `L²`, the logarithm of a
-subsolution that is nonpositive on half of the set of earlier times is at most `(1 - c) L`, where
-`L = log (1 / ε)`. -/
+subsolution that is nonpositive on a proportion `ν` of the set of earlier times is at most
+`(1 - c) L`, where `L = log (1 / ε)`. -/
 theorem exists_eLpNorm_logPart_sub_le (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {Lam : ℝ}
     (hLam : 0 ≤ Lam) :
-    ∃ R c C : ℝ, 10 ≤ R ∧ 0 < c ∧ c ≤ 1 ∧ 0 ≤ C ∧ ∀ (f : Phase d → ℝ)
+    ∃ R : ℝ, 10 ≤ R ∧ ∀ ν : ℝ, 0 < ν → ∃ c C : ℝ, 0 < c ∧ c ≤ 1 ∧ 0 ≤ C ∧ ∀ (f : Phase d → ℝ)
       (H S : Phase d → EuclideanSpace ℝ (Fin d)) (ε A : ℝ), 0 < ε → ε ≤ 1 → 0 ≤ A → A ≤ ε →
       IsEllipticSub (ball 0 R) lam Lam f H S (fun _ ↦ A) →
       (∀ᵐ z ∂volume.restrict (ball 0 R), f z ≤ 1) →
-      volume (pastCylinder d) ≤ 2 * volume {z ∈ pastCylinder d | f z ≤ 0} →
+      ENNReal.ofReal ν * volume (pastCylinder d) ≤ volume {z ∈ pastCylinder d | f z ≤ 0} →
       ∃ H' S' : Phase d → EuclideanSpace ℝ (Fin d),
         IsEllipticSub (ball 0 R) lam Lam (logPart ε f) H' S' (fun _ ↦ 1) ∧
         eLpNorm (fun z ↦ max (logPart ε f z - (1 - c) * Real.log (1 / ε)) 0) 2
           (volume.restrict (ball 0 1)) ≤ ENNReal.ofReal (C * √(1 + Real.log (1 / ε))) := by
-  obtain ⟨M, c, C₁, hc, hc1, hC₁, hmain⟩ := exists_eLpNorm_sub_le_of_eq_zero d
+  obtain ⟨M, hmain⟩ := exists_eLpNorm_sub_le_of_eq_zero d
   obtain ⟨r, η, hr, hη, hη1, htr⟩ := exists_closedBall_isTest d M
   obtain ⟨C₂, hC₂, hlog⟩ := exists_isEllipticSub_logPart isOpen_ball hlam hη
   have hKU : closedBall (0 : Phase d) r ⊆ ball 0 (r + 1) := closedBall_subset_ball (lt_add_one r)
   have hpast : pastCylinder d ⊆ ball 0 (r + 1) :=
     (pastCylinder_subset_closedBall d).trans ((closedBall_subset_closedBall hr).trans hKU)
   have hK := isCompact_closedBall (0 : Phase d) r
-  refine ⟨r + 1, c, C₁ * ((1 + 2 * Lam) * √C₂ + √(volume.real (closedBall (0 : Phase d) r))),
-    by linarith, hc, hc1, by positivity, fun f H S ε A hε hε1 hA hAε hf hf1 hhalf ↦ ?_⟩
+  refine ⟨r + 1, by linarith, fun ν hν ↦ ?_⟩
+  obtain ⟨c, C₁, hc, hc1, hC₁, hmain⟩ := hmain ν hν
+  refine ⟨c, C₁ * ((1 + 2 * Lam) * √C₂ + √(volume.real (closedBall (0 : Phase d) r))),
+    hc, hc1, by positivity, fun f H S ε A hε hε1 hA hAε hf hf1 hhalf ↦ ?_⟩
   obtain ⟨H', S', hW, hD⟩ := hlog f H S ε A hε hε1 hA hAε hf hf1
   have hL : 0 ≤ Real.log (1 / ε) := Real.log_nonneg ((one_le_div hε).2 hε1)
   obtain ⟨B, hB, hBm, hBv⟩ := exists_measurableSet_subset_nonpos (P := pastCylinder d)
@@ -217,16 +219,18 @@ theorem exists_eLpNorm_logPart_sub_le (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {La
 
 /-- **The logarithm near the origin.** It is at most `(1 - c) L` up to a multiple of `√(1 + L)`. -/
 theorem exists_ae_logPart_le (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {Lam : ℝ} (hLam : 0 ≤ Lam) :
-    ∃ R c C : ℝ, 10 ≤ R ∧ 0 < c ∧ c ≤ 1 ∧ 0 < C ∧ ∀ (f : Phase d → ℝ)
+    ∃ R : ℝ, 10 ≤ R ∧ ∀ ν : ℝ, 0 < ν → ∃ c C : ℝ, 0 < c ∧ c ≤ 1 ∧ 0 < C ∧ ∀ (f : Phase d → ℝ)
       (H S : Phase d → EuclideanSpace ℝ (Fin d)) (ε A : ℝ), 0 < ε → ε ≤ 1 → 0 ≤ A → A ≤ ε →
       IsEllipticSub (ball 0 R) lam Lam f H S (fun _ ↦ A) →
       (∀ᵐ z ∂volume.restrict (ball 0 R), f z ≤ 1) →
-      volume (pastCylinder d) ≤ 2 * volume {z ∈ pastCylinder d | f z ≤ 0} →
+      ENNReal.ofReal ν * volume (pastCylinder d) ≤ volume {z ∈ pastCylinder d | f z ≤ 0} →
       ∀ᵐ z ∂volume.restrict (ball 0 (1 / 2)),
         logPart ε f z ≤ (1 - c) * Real.log (1 / ε) + C * √(1 + Real.log (1 / ε)) := by
-  obtain ⟨R, c, C, hR, hc, hc1, hC, h⟩ := exists_eLpNorm_logPart_sub_le d hlam hLam
+  obtain ⟨R, hR, h⟩ := exists_eLpNorm_logPart_sub_le d hlam hLam
   obtain ⟨C', hC', hloc⟩ := exists_ae_le_of_isEllipticSub d hlam hLam one_pos
-  refine ⟨R, c, C' * (C + 1), hR, hc, hc1, by positivity,
+  refine ⟨R, hR, fun ν hν ↦ ?_⟩
+  obtain ⟨c, C, hc, hc1, hC, h⟩ := h ν hν
+  refine ⟨c, C' * (C + 1), hc, hc1, by positivity,
     fun f H S ε A hε hε1 hA hAε hf hf1 hhalf ↦ ?_⟩
   obtain ⟨H', S', hW, hL2⟩ := h f H S ε A hε hε1 hA hAε hf hf1 hhalf
   set L := Real.log (1 / ε)
@@ -249,18 +253,20 @@ theorem exists_ae_logPart_le (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {Lam : ℝ} 
   have h2 := ENNReal.toReal_le_of_le_ofReal (by positivity) hL2
   nlinarith [(le_max_left _ _).trans hz]
 
-/-- **The measure-to-pointwise estimate**: if `f ≤ 1` on a large ball and `f ≤ 0` on a fixed
-proportion of a set of earlier times, then `f ≤ 1 - θ` near the origin. -/
+/-- **The measure-to-pointwise estimate**: if `f ≤ 1` on a large ball and `f ≤ 0` on a
+proportion `ν` of a set of earlier times, then `f ≤ 1 - θ` near the origin. The ball does not depend
+on `ν`. -/
 theorem exists_ae_le_one_sub_of_isEllipticSub (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {Lam : ℝ}
     (hLam : 0 ≤ Lam) :
-    ∃ R r θ δ : ℝ, 10 ≤ R ∧ 0 < r ∧ r ≤ 1 ∧ 0 < θ ∧ θ < 1 ∧ 0 < δ ∧ ∀ (f : Phase d → ℝ)
+    ∃ R : ℝ, 10 ≤ R ∧ ∀ ν : ℝ, 0 < ν → ∃ θ δ : ℝ, 0 < θ ∧ θ < 1 ∧ 0 < δ ∧ ∀ (f : Phase d → ℝ)
       (H S : Phase d → EuclideanSpace ℝ (Fin d)) (A : ℝ), 0 ≤ A → A ≤ δ →
       IsEllipticSub (ball 0 R) lam Lam f H S (fun _ ↦ A) →
       (∀ᵐ z ∂volume.restrict (ball 0 R), f z ≤ 1) →
-      volume (Ioo (-9 : ℝ) (-4) ×ˢ ball 0 1 ×ˢ ball 0 1 : Set (Phase d)) ≤
-        2 * volume {z ∈ (Ioo (-9 : ℝ) (-4) ×ˢ ball 0 1 ×ˢ ball 0 1 : Set (Phase d)) | f z ≤ 0} →
-      ∀ᵐ z ∂volume.restrict (ball 0 r), f z ≤ 1 - θ := by
-  obtain ⟨R, c, C, hR, hc, hc1, hC, h⟩ := exists_ae_logPart_le d hlam hLam
+      ENNReal.ofReal ν * volume (pastCylinder d) ≤ volume {z ∈ pastCylinder d | f z ≤ 0} →
+      ∀ᵐ z ∂volume.restrict (ball 0 (1 / 2)), f z ≤ 1 - θ := by
+  obtain ⟨R, hR, h⟩ := exists_ae_logPart_le d hlam hLam
+  refine ⟨R, hR, fun ν hν ↦ ?_⟩
+  obtain ⟨c, C, hc, hc1, hC, h⟩ := h ν hν
   obtain ⟨T, hT, hTc⟩ : ∃ T : ℝ, 1 < T ∧ C * T ≤ c / 2 * (T ^ 2 - 1) := by
     refine ⟨2 * C / c + 1, lt_add_of_pos_left _ (by positivity), ?_⟩
     have : c / 2 * ((2 * C / c + 1) ^ 2 - 1) = C * (2 * C / c + 2) := by field_simp; ring
@@ -269,8 +275,8 @@ theorem exists_ae_le_one_sub_of_isEllipticSub (d : ℕ) {lam : ℝ} (hlam : 0 < 
     norm_num
   have hL : 0 < T ^ 2 - 1 := by nlinarith
   have hε : Real.log (1 / Real.exp (-(T ^ 2 - 1))) = T ^ 2 - 1 := by simp
-  refine ⟨R, 1 / 2, Real.exp (-((1 - c / 2) * (T ^ 2 - 1))) - Real.exp (-(T ^ 2 - 1)),
-    Real.exp (-(T ^ 2 - 1)), hR, by norm_num, by norm_num, ?_, ?_, Real.exp_pos _,
+  refine ⟨Real.exp (-((1 - c / 2) * (T ^ 2 - 1))) - Real.exp (-(T ^ 2 - 1)),
+    Real.exp (-(T ^ 2 - 1)), ?_, ?_, Real.exp_pos _,
     fun f H S A hA hAδ hf hf1 hhalf ↦ ?_⟩
   · exact sub_pos.2 (Real.exp_lt_exp.2 (by nlinarith))
   · have : Real.exp (-((1 - c / 2) * (T ^ 2 - 1))) ≤ 1 :=

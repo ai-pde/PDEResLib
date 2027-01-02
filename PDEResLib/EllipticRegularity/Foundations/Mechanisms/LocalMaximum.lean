@@ -2,6 +2,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 import Mathlib.MeasureTheory.Integral.Average
+import PDEResLib.EllipticRegularity.Foundations.Geometry.Cylinders
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Iteration
 
 /-!
 # Pointwise bounds from one-sided averages
@@ -16,6 +18,7 @@ Harnack inequality, then `u ≥ u(z₀)/2` on half of `A`. This bounds `u(z₀)`
 ## Main results
 
 * `exists_forall_le_of_setLAverage_sub_rpow_le`: the bound of `u`.
+* `exists_ae_le_of_lintegral_rpow_le`: from a local bound by the `Lᵖ` norm to one by small powers.
 * `le_ofReal_mul_add_of_forall_pos`: from a normalized estimate to a homogeneous estimate.
 -/
 
@@ -106,6 +109,71 @@ theorem setLIntegral_inv_mul_rpow_le_iff {X : Type*} [MeasurableSpace X] {μ : M
       mul_inv_cancel_left₀ hτ.ne']
   rw [h1, ENNReal.mul_le_mul_iff_right (ENNReal.ofReal_pos.2 (by positivity)).ne'
     ENNReal.ofReal_ne_top]
+
+/-- `∫ u₊^p ≤ M^{p−ε} ∫ u₊^ε` if `u ≤ M` almost everywhere, for `0 < ε < p`. -/
+theorem lintegral_max_zero_rpow_le {X : Type*} [MeasurableSpace X] {μ : Measure X}
+    {u : X → ℝ} {p ε M : ℝ} (hε : 0 < ε) (hεp : ε < p) (hM : 0 ≤ M) (h : ∀ᵐ y ∂μ, u y ≤ M) :
+    ∫⁻ y, ENNReal.ofReal (max (u y) 0 ^ p) ∂μ ≤
+      ENNReal.ofReal (M ^ (p - ε)) * ∫⁻ y, ENNReal.ofReal (max (u y) 0 ^ ε) ∂μ := by
+  rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  refine lintegral_mono_ae (h.mono fun y hy ↦ ?_)
+  have h1 := le_max_right (u y) 0
+  rw [← ENNReal.ofReal_mul (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  calc max (u y) 0 ^ p = max (u y) 0 ^ (p - ε) * max (u y) 0 ^ ε := by
+        rw [← Real.rpow_add_of_nonneg h1 (by linarith) hε.le, sub_add_cancel]
+    _ ≤ _ := mul_le_mul_of_nonneg_right
+        (Real.rpow_le_rpow h1 (max_le hy hM) (by linarith)) (by positivity)
+
+/-- **Smaller exponents**: let `B_s` be increasing sets, and suppose that a bound `a` of the `Lᵖ`
+norm of `u₊` on `B_t` and a bound `M` of `u` on `B_t` give the bound
+`u ≤ M/2 + C₀ ((t - s)^{-n} a + K)` on `B_s`. Then a bound `I` of `(∫ u₊^ε)^{1/ε}` on `B_R` gives
+the bound `u ≤ C ((R - ρ)^{-np/ε} I + K)` on `B_ρ`, for `0 < ε < p`. -/
+theorem exists_ae_le_of_lintegral_rpow_le {n p ε C₀ : ℝ} (hn : 0 < n) (hε : 0 < ε) (hεp : ε < p)
+    (hC₀ : 0 < C₀) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {X : Type*} [MeasurableSpace X] (μ : Measure X) (B : ℝ → Set X) (u : X → ℝ)
+      (K ρ R I : ℝ), Monotone B → 0 ≤ K → ρ < R → 0 ≤ I →
+      (∃ M, ∀ᵐ y ∂μ.restrict (B R), u y ≤ M) →
+      (∀ s t a M, ρ ≤ s → s < t → t ≤ R → 0 ≤ a → 0 ≤ M →
+        ∫⁻ y in B t, ENNReal.ofReal (max (u y) 0 ^ p) ∂μ ≤ ENNReal.ofReal (a ^ p) →
+        (∀ᵐ y ∂μ.restrict (B t), u y ≤ M) →
+        ∀ᵐ y ∂μ.restrict (B s), u y ≤ 1 / 2 * M + C₀ * ((t - s) ^ (-n) * a + K)) →
+      ∫⁻ y in B R, ENNReal.ofReal (max (u y) 0 ^ ε) ∂μ ≤ ENNReal.ofReal (I ^ ε) →
+      ∀ᵐ y ∂μ.restrict (B ρ), u y ≤ C * ((R - ρ) ^ (-(n * p / ε)) * I + K) := by
+  have hp : 0 < p := hε.trans hεp
+  obtain ⟨b, hb, hyoung⟩ :=
+    exists_mul_rpow_mul_rpow_le (mul_pos two_pos hC₀) (div_pos hε hp) ((div_lt_one hp).2 hεp)
+  obtain ⟨C, hC, habs⟩ := exists_bound_of_absorption (ϑ := 3 / 4) (γ := n * p / ε) (by norm_num)
+    (by norm_num) (by positivity)
+  refine ⟨C * (b + C₀), by positivity, fun μ B u K ρ R I hB hK hρ hI ⟨M, hM⟩ hstep hint ↦ ?_⟩
+  refine (habs (fun σ m ↦ ∀ᵐ y ∂μ.restrict (B σ), u y ≤ m) ρ R (b * I) (C₀ * K) (max M 0) hρ
+    (by positivity) (by positivity) (le_max_right _ _) (fun σ hσ ↦
+      (ae_restrict_of_ae_restrict_of_subset (hB hσ.2) hM).mono fun y hy ↦ le_max_of_le_left hy)
+    (fun σ m hσ ↦ ae_le_of_forall_pos_le_add fun η hη ↦
+      let ⟨_, hm', h'⟩ := hσ η hη; h'.mono fun _ hy ↦ hy.trans hm')
+    fun s t hs hst ht m hm hmt ↦ ?_).mono fun y hy ↦ hy.trans ?_
+  · have hts : 0 < t - s := sub_pos.2 hst
+    have e1 : (m ^ (1 - ε / p) * I ^ (ε / p)) ^ p = m ^ (p - ε) * I ^ ε := by
+      rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hm, ← Real.rpow_mul hI]
+      congr 2 <;> field_simp
+    have e2 : ((t - s) ^ (-(n * p / ε))) ^ (ε / p) = (t - s) ^ (-n) := by
+      rw [← Real.rpow_mul hts.le]
+      congr 1
+      field_simp
+    have h1 := (lintegral_max_zero_rpow_le hε hεp hm hmt).trans (mul_le_mul_right
+      ((lintegral_mono_set (hB ht)).trans hint) _)
+    rw [← ENNReal.ofReal_mul (by positivity), ← e1] at h1
+    refine (hstep s t _ m hs hst ht (by positivity) hm h1 hmt).mono fun y hy ↦ hy.trans ?_
+    have h2 := hyoung m ((t - s) ^ (-(n * p / ε)) * I) hm (by positivity)
+    rw [Real.mul_rpow (by positivity) hI, e2] at h2
+    have h3 : 0 ≤ b * ((t - s) ^ (-(n * p / ε)) * I) := by positivity
+    linarith
+  · have : 0 ≤ b * K + C₀ * ((R - ρ) ^ (-(n * p / ε)) * I) := by
+      have := sub_pos.2 hρ
+      positivity
+    rw [mul_assoc C]
+    refine mul_le_mul_of_nonneg_left ?_ hC.le
+    linarith
 
 /-- `s^{-γ} < 1 + η` for some `s ∈ [1/2, 1)`. -/
 theorem exists_rpow_neg_lt_one_add (γ : ℝ) {η : ℝ} (hη : 0 < η) :

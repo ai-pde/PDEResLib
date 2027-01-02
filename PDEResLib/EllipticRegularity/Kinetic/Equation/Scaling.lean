@@ -11,6 +11,7 @@ Subsolutions are preserved by affine functions with a nonnegative slope and by t
 
 * `mapsTo_kinetic_map_ball`, `preimage_kinetic_map_ball_subset`: `T_{z,r}(B_ρ(0))` is between two
   balls around `z`.
+* `mapsTo_kinetic_map_ball_ball`: scalings around the points of a ball into a larger ball.
 * `transport_comp_map`, `vGrad_comp_map`: the kinetic derivatives of `φ ∘ T_{z,r}`.
 * `IsEllipticSub.const_mul_add`, `IsEllipticSub.comp_map`: the invariances.
 -/
@@ -63,6 +64,18 @@ theorem CylinderGeometry.memLp_comp_map (hr : 0 < r) {s t : Set X}
     ((G.measurableEmbedding_map z r hr).memLp_map_measure_iff.1 ?_)
   rw [G.map_restrict_preimage hr]
   exact hu.smul_measure ENNReal.ofReal_ne_top
+
+/-- The `Lᵖ` norm of a function composed with `T_{z,r}`. -/
+theorem CylinderGeometry.eLpNorm_comp_map_le (hr : 0 < r) {s t : Set X}
+    (hst : MapsTo (G.map z r) t s) {E : Type*} [NormedAddCommGroup E] {p : ℝ≥0∞} (hp : p ≠ ⊤)
+    {u : X → E} (hu : AEStronglyMeasurable u (μ.restrict s)) :
+    eLpNorm (u ∘ G.map z r) p (μ.restrict t) ≤
+      ENNReal.ofReal (r ^ (-G.dim / p.toReal)) * eLpNorm u p (μ.restrict s) := by
+  refine (eLpNorm_mono_measure _ (Measure.restrict_mono hst.subset_preimage le_rfl)).trans_eq ?_
+  rw [← (G.measurableEmbedding_map z r hr).eLpNorm_map_measure, G.map_restrict_preimage hr,
+    eLpNorm_smul_measure_of_ne_top hp _ _ hu, smul_eq_mul,
+    ENNReal.ofReal_rpow_of_pos (by positivity), ← Real.rpow_mul hr.le, one_div,
+    ENNReal.toReal_inv, div_eq_mul_inv]
 
 /-- Integrals of functions composed with `T_{z,r}`. -/
 theorem CylinderGeometry.integral_comp_map (hr : 0 < r) (u : X → ℝ) :
@@ -151,6 +164,22 @@ theorem preimage_kinetic_map_ball_subset (hr : 0 < r) (hr1 : r ≤ 1) {M : ℝ} 
     (1 + M) * dist ((kinetic d).map z r y) z := by gcongr
   have h2 := ((pow_mul_norm_le_dist_kinetic_map hr.le hr1 z y).trans h1).trans_lt hy
   exact mem_ball_zero_iff.2 (lt_of_mul_lt_mul_left h2 (by positivity))
+
+/-- **Scalings between two balls**: for `z ∈ B_s(p)` and `s < t ≤ R`, the scaling `T_{z,ϱ}` with
+`ϱ = (t - s) / (1 + ‖p‖ + R)` maps the unit ball to `B_t(p)`. -/
+theorem mapsTo_kinetic_map_ball_ball {p : Phase d} {s t R : ℝ} (hz : z ∈ ball p s) (hst : s < t)
+    (ht : t ≤ R) : ‖z‖ ≤ ‖p‖ + R ∧ 0 < (t - s) / (1 + (‖p‖ + R)) ∧
+      (t - s) / (1 + (‖p‖ + R)) ≤ 1 ∧
+      MapsTo ((kinetic d).map z ((t - s) / (1 + (‖p‖ + R)))) (ball 0 1) (ball p t) := by
+  have hs : 0 < s := pos_of_mem_ball hz
+  have hzR : ‖z‖ ≤ ‖p‖ + R := by
+    linarith [norm_le_norm_add_norm_sub' z p, mem_ball_iff_norm.1 hz]
+  have hM : 0 < 1 + (‖p‖ + R) := by linarith [norm_nonneg z]
+  have h0 : 0 < (t - s) / (1 + (‖p‖ + R)) := div_pos (sub_pos.2 hst) hM
+  have h1 : (t - s) / (1 + (‖p‖ + R)) ≤ 1 := (div_le_one hM).2 (by linarith [norm_nonneg p])
+  refine ⟨hzR, h0, h1, (mapsTo_kinetic_map_ball h0 h1 hzR 1).mono_right (ball_subset_ball' ?_)⟩
+  rw [mul_one, div_mul_cancel₀ _ hM.ne']
+  linarith [mem_ball.1 hz]
 
 /-- The derivative of a function composed with the Galilean scaling. -/
 theorem fderiv_comp_map (hφ : Differentiable ℝ φ) (z : Phase d) (r : ℝ) (y q : Phase d) :

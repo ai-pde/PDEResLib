@@ -8,8 +8,8 @@ import PDEResLib.EllipticRegularity.Kinetic.Regularity.MeasureToPointwise
 # Hölder continuity of weak solutions of kinetic equations
 
 The measure-to-pointwise estimate improves the oscillation of a solution by a fixed factor from
-`T_{z,s}(B_R)` to `T_{z,s}(B_r)`. Since `T_{z,τs}(B_R) ⊆ T_{z,s}(B_r)` for `τ = r/R`, iteration
-gives geometric decay of the oscillation, and hence a Hölder continuous representative.
+`T_{z,s}(B_R)` to `T_{z,s}(B_{1/2})`. Since `T_{z,τs}(B_R) ⊆ T_{z,s}(B_{1/2})` for `τ = 1/(2R)`,
+iteration gives geometric decay of the oscillation, and hence a Hölder continuous representative.
 
 ## Main results
 
@@ -28,18 +28,18 @@ namespace EllipticRegularity.Kinetic
 variable {d : ℕ}
 
 /-- **One step of oscillation decay**: an interval of length `L` that contains the values of `f` on
-`B_R` can be replaced on `B_r` by one of length `(1 - θ/2) L`, if the source is small. -/
+`B_R` can be replaced on `B_{1/2}` by one of length `(1 - θ/2) L`, if the source is small. -/
 private theorem exists_decay_step (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {Lam : ℝ} (hLam : 0 ≤ Lam) :
-    ∃ R r θ δ : ℝ, 10 ≤ R ∧ 0 < r ∧ r ≤ 1 ∧ 0 < θ ∧ θ < 1 ∧ 0 < δ ∧ ∀ (f : Phase d → ℝ)
+    ∃ R θ δ : ℝ, 10 ≤ R ∧ 0 < θ ∧ θ < 1 ∧ 0 < δ ∧ ∀ (f : Phase d → ℝ)
       (H S H' S' : Phase d → EuclideanSpace ℝ (Fin d)) (A a L : ℝ), 0 ≤ A → 0 ≤ L →
       2 * A ≤ δ * L → IsEllipticSub (ball 0 R) lam Lam f H S (fun _ ↦ A) →
       IsEllipticSub (ball 0 R) lam Lam (-f) H' S' (fun _ ↦ A) →
       (∀ᵐ z ∂volume.restrict (ball 0 R), a ≤ f z ∧ f z ≤ a + L) →
-      ∃ a', ∀ᵐ z ∂volume.restrict (ball 0 r), a' ≤ f z ∧ f z ≤ a' + (1 - θ / 2) * L := by
-  obtain ⟨R, r, θ, δ, hR, hr, hr1, hθ, hθ1, hδ, hMP⟩ :=
-    exists_ae_le_one_sub_of_isEllipticSub d hlam hLam
-  refine ⟨R, r, θ, δ, hR, hr, hr1, hθ, hθ1, hδ, fun f H S H' S' A a L hA hL hAL h h' hf ↦ ?_⟩
-  have hsub : (ball 0 r : Set (Phase d)) ⊆ ball 0 R := ball_subset_ball (by linarith)
+      ∃ a', ∀ᵐ z ∂volume.restrict (ball 0 (1 / 2)), a' ≤ f z ∧ f z ≤ a' + (1 - θ / 2) * L := by
+  obtain ⟨R, hR, hMP⟩ := exists_ae_le_one_sub_of_isEllipticSub d hlam hLam
+  obtain ⟨θ, δ, hθ, hθ1, hδ, hMP⟩ := hMP (1 / 2) one_half_pos
+  refine ⟨R, θ, δ, hR, hθ, hθ1, hδ, fun f H S H' S' A a L hA hL hAL h h' hf ↦ ?_⟩
+  have hsub : (ball 0 (1 / 2) : Set (Phase d)) ⊆ ball 0 R := ball_subset_ball (by linarith)
   rcases hL.eq_or_lt with rfl | hL
   · exact ⟨a, by simpa using ae_restrict_of_ae_restrict_of_subset hsub hf⟩
   have hA' : 2 / L * A ≤ δ := by rwa [div_mul_eq_mul_div, div_le_iff₀ hL]
@@ -52,12 +52,9 @@ private theorem exists_decay_step (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {Lam : 
     hsub (by linarith) (fun y ↦ by field_simp; ring) hf fun h1 ↦ ?_).elim
     (fun hw ↦ ⟨a, hw.mono fun y hy ↦ ⟨hy.1, by linarith [hy.2]⟩⟩)
     fun hw ↦ ⟨_, hw.mono fun y hy ↦ ⟨hy.1, by linarith [hy.2]⟩⟩
-  have half {m M : ℝ≥0∞} (hm : ENNReal.ofReal (1 / 2) * M ≤ m) : M ≤ 2 * m := by
-    rw [one_div, ENNReal.ofReal_inv_of_pos two_pos, ENNReal.ofReal_ofNat] at hm
-    simpa [← mul_assoc, ENNReal.mul_inv_cancel] using mul_le_mul_right hm 2
   exact (le_measure_nonpos_or_le_measure_neg_nonpos volume le_rfl _ _).imp
-    (fun hm ↦ hMP _ _ _ _ (by positivity) hA' hv (h1.mono fun _ h ↦ h.1) (half hm))
-    fun hm ↦ hMP _ _ _ _ (by positivity) hA' hv' (h1.mono fun _ h ↦ h.2) (half hm)
+    (fun hm ↦ hMP _ _ _ _ (by positivity) hA' hv (h1.mono fun _ h ↦ h.1) hm)
+    fun hm ↦ hMP _ _ _ _ (by positivity) hA' hv' (h1.mono fun _ h ↦ h.2) hm
 
 /-- **Geometric decay of the oscillation**: if the values of `f` on `T_{z,s}(B_R)` lie in an
 interval of length `L`, then those on `T_{z,τᵏs}(B_R)` lie in an interval of length `ηᵏ L`. -/
@@ -73,7 +70,10 @@ theorem exists_oscillation_decay_of_isEllipticSub (d : ℕ) {lam : ℝ} (hlam : 
       ∀ k : ℕ, ∃ b, ∀ᵐ y ∂volume.restrict (ball 0 R),
         b ≤ f ((kinetic d).map z (s * τ ^ k) y) ∧
           f ((kinetic d).map z (s * τ ^ k) y) ≤ b + η ^ k * L := by
-  obtain ⟨R, r, θ, δ, hR, hr, hr1, hθ, hθ1, hδ, hstep⟩ := exists_decay_step d hlam hLam
+  obtain ⟨R, θ, δ, hR, hθ, hθ1, hδ, hstep⟩ := exists_decay_step d hlam hLam
+  set r : ℝ := 1 / 2 with hr2
+  have hr : 0 < r := one_half_pos
+  have hr1 : r ≤ 1 := by rw [hr2]; norm_num
   have hR0 : 0 < R := by linarith
   have hτ0 : 0 < r / R := by positivity
   have hτ : r / R ≤ 1 / 2 := by rw [div_le_iff₀ hR0]; linarith

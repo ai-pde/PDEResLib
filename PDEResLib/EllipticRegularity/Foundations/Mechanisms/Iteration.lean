@@ -428,6 +428,48 @@ theorem le_of_le_mul_add {ϑ γ : ℝ} (hϑ0 : 0 ≤ ϑ) (hϑ1 : ϑ < 1) (hγ : 
   refine le_of_mul_le_mul_left (h1.trans_eq ?_) (by positivity : 0 < (R₀ - ρ₀) ^ γ)
   field_simp
 
+/-- **Absorption for bounds**: let `P σ m` state that `m` is an upper bound at the radius `σ`. If a
+bound `m` at the radius `σ'` gives the bound `ϑ m + A (σ' − σ)^{−γ} + B` at the smaller radius `σ`,
+then `C (A (R₀ − ρ₀)^{−γ} + B)` is a bound at the radius `ρ₀`. This is `le_of_le_mul_add` for the
+least bounds. -/
+theorem exists_bound_of_absorption {ϑ γ : ℝ} (hϑ0 : 0 ≤ ϑ) (hϑ1 : ϑ < 1) (hγ : 0 < γ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (P : ℝ → ℝ → Prop) (ρ₀ R₀ A B M : ℝ), ρ₀ < R₀ → 0 ≤ A → 0 ≤ B → 0 ≤ M →
+      (∀ σ ∈ Set.Icc ρ₀ R₀, P σ M) → (∀ σ m, (∀ η, 0 < η → ∃ m' ≤ m + η, P σ m') → P σ m) →
+      (∀ σ σ', ρ₀ ≤ σ → σ < σ' → σ' ≤ R₀ → ∀ m, 0 ≤ m → P σ' m →
+        P σ (ϑ * m + A * (σ' - σ) ^ (-γ) + B)) → P ρ₀ (C * (A * (R₀ - ρ₀) ^ (-γ) + B)) := by
+  obtain ⟨C, hC, h⟩ := le_of_le_mul_add hϑ0 hϑ1 hγ
+  refine ⟨C, hC, fun P ρ₀ R₀ A B M hρ hA hB hM0 hM hcl hrec ↦ ?_⟩
+  set S : ℝ → Set ℝ := fun σ ↦ {m | 0 ≤ m ∧ P σ m}
+  have hS (σ : ℝ) : BddBelow (S σ) := ⟨0, fun m hm ↦ hm.1⟩
+  have hinf : ∀ σ ∈ Set.Icc ρ₀ R₀, 0 ≤ sInf (S σ) ∧ P σ (sInf (S σ)) := fun σ hσ ↦
+    ⟨Real.sInf_nonneg fun m hm ↦ hm.1, hcl _ _ fun η hη ↦ by
+      obtain ⟨m, hm, hmη⟩ := exists_lt_of_csInf_lt (s := S σ) ⟨M, hM0, hM σ hσ⟩
+        (lt_add_of_pos_right _ hη)
+      exact ⟨m, hmη.le, hm.2⟩⟩
+  have hfin := h (fun σ ↦ sInf (S σ)) ρ₀ R₀ A B hρ hA hB (fun σ hσ ↦ (hinf σ hσ).1)
+    ⟨M, by rintro _ ⟨σ, hσ, rfl⟩; exact csInf_le (hS σ) ⟨hM0, hM σ hσ⟩⟩ fun σ σ' h1 h2 h3 ↦ by
+      obtain ⟨h4, h5⟩ := hinf σ' ⟨h1.trans h2.le, h3⟩
+      have := sub_pos.2 h2
+      exact csInf_le (hS σ) ⟨by positivity, hrec σ σ' h1 h2 h3 _ h4 h5⟩
+  exact hcl _ _ fun η hη ↦ ⟨_, by linarith, (hinf ρ₀ (Set.left_mem_Icc.2 hρ.le)).2⟩
+
+/-- Young's inequality in the form `C M^{1−l} X^l ≤ M/2 + b X`. -/
+theorem exists_mul_rpow_mul_rpow_le {C l : ℝ} (hC : 0 < C) (hl : 0 < l) (hl1 : l < 1) :
+    ∃ b : ℝ, 0 < b ∧ ∀ M X : ℝ, 0 ≤ M → 0 ≤ X →
+      C * (M ^ (1 - l) * X ^ l) ≤ 1 / 2 * M + b * X := by
+  have h2 : (0 : ℝ) < 2 ^ (1 - l) := by positivity
+  refine ⟨(C * 2 ^ (1 - l)) ^ l⁻¹, by positivity, fun M X hM hX ↦ ?_⟩
+  set b := (C * 2 ^ (1 - l)) ^ l⁻¹
+  have hb : b ^ l = C * 2 ^ (1 - l) := Real.rpow_inv_rpow (by positivity) hl.ne'
+  have hX' : 0 ≤ b * X := by positivity
+  calc C * (M ^ (1 - l) * X ^ l) = (M / 2) ^ (1 - l) * (b * X) ^ l := by
+        rw [Real.div_rpow hM zero_le_two, Real.mul_rpow (by positivity) hX, hb]
+        field_simp
+    _ ≤ (1 - l) * (M / 2) + l * (b * X) := Real.geom_mean_le_arith_mean2_weighted
+        (by linarith) hl.le (by positivity) hX' (by ring)
+    _ ≤ _ := by
+        linarith [mul_nonneg hl.le hM, mul_nonneg (sub_nonneg.2 hl1.le) hX']
+
 /-- Extending monotone sequences after the index `k`. -/
 theorem extend_seq {m M : ℕ → ℝ} (hm : Monotone m) (hM : Antitone M) {k : ℕ} {a b : ℝ}
     (ha : m k ≤ a) (hb : b ≤ M k) :
