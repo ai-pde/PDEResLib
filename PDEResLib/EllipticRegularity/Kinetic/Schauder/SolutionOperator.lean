@@ -171,7 +171,7 @@ theorem integrable_pathDeriv (hg : ContDiff ℝ 1 g) (hgc : HasCompactSupport g)
     (add_le_add (hK _ hq) (ContinuousLinearMap.le_of_opNorm_le _ (hM _ hq) _)))
 
 /-- Almost every time in the measure on the paths is between `0` and `S`. -/
-private theorem ae_mem_pathMeasure : ∀ᵐ q ∂pathMeasure ι S, q.1 ∈ Icc 0 S :=
+theorem ae_mem_pathMeasure : ∀ᵐ q ∂pathMeasure ι S, q.1 ∈ Icc 0 S :=
   Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)
 
 /-- A continuous function with compact support on the random path is integrable. -/
@@ -230,17 +230,17 @@ def gaussSol (S : ℝ) (g : Phase d → ℝ) : Phase d → ℝ :=
   rightAverage (pathMeasure ι S) (gaussPath β) (fun q ↦ 2 * q.1) g
 
 /-- The random path is measurable. -/
-private theorem aestronglyMeasurable_gaussPath :
+theorem aestronglyMeasurable_gaussPath :
     AEStronglyMeasurable (gaussPath β) (pathMeasure ι S) :=
   (continuous_gaussPath β).aestronglyMeasurable
 
 /-- The weight is measurable. -/
-private theorem aestronglyMeasurable_weight :
+theorem aestronglyMeasurable_weight :
     AEStronglyMeasurable (fun q : ℝ × GaussSpace ι ↦ 2 * q.1) (pathMeasure ι S) :=
   (by fun_prop : Continuous _).aestronglyMeasurable
 
 /-- The weight is bounded. -/
-private theorem ae_abs_weight_le : ∀ᵐ q ∂pathMeasure ι S, |2 * q.1| ≤ 2 * S := by
+theorem ae_abs_weight_le : ∀ᵐ q ∂pathMeasure ι S, |2 * q.1| ≤ 2 * S := by
   filter_upwards [ae_mem_pathMeasure] with q hq
   rw [abs_of_nonneg (by linarith [hq.1])]
   linarith [hq.2]
@@ -352,6 +352,32 @@ theorem abs_gaussSol_le (hS : 0 ≤ S) {M : ℝ} {z : Phase d} (hM : ∀ y, y.1 
   rw [kmul_gaussPath_fst]
   exact sub_le_self _ (sq_nonneg _)
 
+/-- The solution operator solves the equation exactly before the time `t₀ + S²` if `g` vanishes
+before the time `t₀`. -/
+theorem kolmogorovOp_gaussSol_of_eq_zero
+    (hβ : ∀ B : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ,
+      (∀ a b, B a b = B b a) → ∑ i, B (β i) (β i) = 2 * hessianTrace A B)
+    (hg : ContDiff ℝ ∞ g) (hgc : HasCompactSupport g) (hS : 0 ≤ S) {t₀ : ℝ}
+    (h0 : ∀ z, z.1 < t₀ → g z = 0) {z : Phase d} (hz : z.1 < t₀ + S ^ 2) :
+    kolmogorovOp A (gaussSol β S g) z = g z := by
+  rw [kolmogorovOp_gaussSol _ hβ hg hgc hS, sub_eq_self]
+  refine integral_eq_zero_of_ae (.of_forall fun p ↦ h0 _ ?_)
+  rw [kmul_gaussPath_fst]
+  exact sub_lt_iff_lt_add.2 hz
+
+/-- The directions `√(2 mᵢ) bᵢ` of the random path for a matrix with the eigenvalues `mᵢ` of its
+symmetric part. -/
+theorem sum_apply_sqrt_eq_hessianTrace {b : OrthonormalBasis ι ℝ (EuclideanSpace ℝ (Fin d))}
+    {m : ι → ℝ} (hm : ∀ i, 0 ≤ m i) [DecidableEq ι]
+    (hb : ∀ i j, inner ℝ (A (b j)) (b i) + inner ℝ (A (b i)) (b j) = if i = j then 2 * m i else 0)
+    (B : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ)
+    (hB : ∀ a b, B a b = B b a) :
+    ∑ i, B (√(2 * m i) • b i) (√(2 * m i) • b i) = 2 * hessianTrace A B := by
+  rw [hessianTrace_eq_sum_of_diagonal b hb hB, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  simp only [map_smul, smul_apply, smul_eq_mul, ← mul_assoc]
+  rw [Real.mul_self_sqrt (by linarith [hm i])]
+
 /-- **Solvability of the Kolmogorov equation**: if `g` is smooth with compact support and vanishes
 before the time `t₀`, then there is a smooth function `u` with `L u = g` before the time
 `t₀ + S²`, which is bounded by `S²` times the bound of `g` at earlier times. -/
@@ -362,18 +388,8 @@ theorem exists_kolmogorovOp_eq {lam Lam : ℝ} (hlam : 0 ≤ lam)
       (∀ z, z.1 < t₀ + S ^ 2 → kolmogorovOp A u z = g z) ∧
       ∀ z M, (∀ y, y.1 ≤ z.1 → |g y| ≤ M) → |u z| ≤ S ^ 2 * M := by
   obtain ⟨b, m, hm, hb⟩ := exists_diagonal_basis hlow hup
-  have hβ : ∀ B : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ,
-      (∀ a b, B a b = B b a) → ∑ i, B (√(2 * m i) • b i) (√(2 * m i) • b i) =
-        2 * hessianTrace A B := fun B hB ↦ by
-    rw [hessianTrace_eq_sum_of_diagonal b hb hB, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    simp only [map_smul, smul_apply, smul_eq_mul, ← mul_assoc]
-    rw [Real.mul_self_sqrt (by linarith [(hm i).1])]
-  refine ⟨gaussSol (fun i ↦ √(2 * m i) • b i) S g, contDiff_gaussSol _ hg hgc, fun z hz ↦ ?_,
+  exact ⟨_, contDiff_gaussSol _ hg hgc, fun z ↦ kolmogorovOp_gaussSol_of_eq_zero _
+    (sum_apply_sqrt_eq_hessianTrace (fun i ↦ hlam.trans (hm i).1) hb) hg hgc hS h0,
     fun z M ↦ abs_gaussSol_le _ hS⟩
-  rw [kolmogorovOp_gaussSol _ hβ hg hgc hS, sub_eq_self]
-  refine integral_eq_zero_of_ae (.of_forall fun p ↦ h0 _ ?_)
-  rw [kmul_gaussPath_fst]
-  exact sub_lt_iff_lt_add.2 hz
 
 end EllipticRegularity.Kinetic

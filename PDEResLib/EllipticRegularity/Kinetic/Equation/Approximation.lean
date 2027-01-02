@@ -85,6 +85,25 @@ theorem IsKineticSub.transport_mollify_le (h : IsKineticSub V f H S g) (hρ : Is
 
 end Mollify
 
+/-- **A sequence of mollifications** near a compact subset `K` of `U`, which converges in `Lᵖ(K)`
+for every function that is in `Lᵖ` on the compact subsets of `U`. -/
+theorem exists_seq_mollify {U : Set (Phase d)} (hU : IsOpen U) {K : Set (Phase d)}
+    (hK : IsCompact K) (hKU : K ⊆ U) :
+    ∃ (L : Set (Phase d)) (N : ℕ → Set (Phase d)) (ρ : ℕ → Phase d → ℝ), IsCompact L ∧ L ⊆ U ∧
+      (∀ n, IsTest (N n) (ρ n)) ∧ (∀ n ζ, 0 ≤ ρ n ζ) ∧ (∀ n, ∫ ζ, ρ n ζ = 1) ∧
+      (∀ n, ∀ z ∈ K, ∀ ζ ∈ N n, kmul ζ z ∈ interior L) ∧
+      ∀ {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {p : ℝ≥0∞}
+        {f : Phase d → E}, 1 ≤ p → p ≠ ⊤ → (∀ K ⊆ U, IsCompact K → MemLp f p (volume.restrict K)) →
+        LocallyIntegrable (L.indicator f) ∧
+        Tendsto (fun n ↦ eLpNorm (mollify (ρ n) (L.indicator f) - f) p (volume.restrict K)) atTop
+          (𝓝 0) := by
+  obtain ⟨L, hL, hKL, hLU⟩ := exists_compact_between hK hU hKU
+  obtain ⟨N, ρ, hρ, h0, h1, hN, hz⟩ := exists_seq_isTest hK isOpen_interior hKL
+  exact ⟨L, N, ρ, hL, hLU, hρ, h0, h1, hz, fun hp hp' hf ↦
+    ⟨(integrable_indicator_of_memLp hL hp (hf L hLU hL)).locallyIntegrable,
+      tendsto_eLpNorm_mollify_indicator_sub hρ h0 h1 hN hK.measurableSet hL
+        (hKL.trans interior_subset) hp hp' (hf L hLU hL)⟩⟩
+
 /-- **Smooth approximation of subsolutions.** On a compact subset `K` of `U` a subsolution is the
 limit of smooth functions which satisfy the differential inequality pointwise on `K`, and which take
 their values in every closed convex set that contains the values of `f`. -/
@@ -100,35 +119,24 @@ theorem IsKineticSub.exists_approx {U : Set (Phase d)} {f g : Phase d → ℝ}
       Tendsto (fun n ↦ eLpNorm (vGrad (F n) - H) 2 (volume.restrict K)) atTop (𝓝 0) ∧
       Tendsto (fun n ↦ eLpNorm (S' n - S) 2 (volume.restrict K)) atTop (𝓝 0) ∧
       Tendsto (fun n ↦ eLpNorm (G n - g) 1 (volume.restrict K)) atTop (𝓝 0) := by
-  obtain ⟨L, hL, hKL, hLU⟩ := exists_compact_between hK hU hKU
+  obtain ⟨L, N, ρ, hL, hLU, hρ, h0, h1, hz, hlim⟩ := exists_seq_mollify hU hK hKU
   have hV := h.indicator hL.measurableSet interior_subset hLU
-  have hf := h.memLp L hLU hL
-  have hH := h.memLp_grad L hLU hL
-  have hS := h.memLp_flux L hLU hL
-  have hg := memLp_one_iff_integrable.2 (h.integrableOn L hLU hL)
-  have hfi := integrable_indicator_of_memLp hL one_le_two hf
-  have hHi := (integrable_indicator_of_memLp hL one_le_two hH).locallyIntegrable
-  have hSi := (integrable_indicator_of_memLp hL one_le_two hS).locallyIntegrable
-  have hgi := (integrable_indicator_of_memLp hL le_rfl hg).locallyIntegrable
-  obtain ⟨N, ρ, hρ, h0, h1, hN, hz⟩ := exists_seq_isTest hK isOpen_interior hKL
-  have hs n := (hρ n).contDiff
-  have hc n := (hρ n).hasCompactSupport
-  have hKL' := hKL.trans interior_subset
-  refine ⟨fun n ↦ mollify (ρ n) (L.indicator f), fun n ↦ mollify (ρ n) (L.indicator S),
-    fun n ↦ mollify (ρ n) (L.indicator g), fun n ↦ contDiff_mollify (hs n) (hc n)
-      hfi.locallyIntegrable, fun n ↦ contDiff_mollify (hs n) (hc n) hSi,
-    fun n ↦ contDiff_mollify (hs n) (hc n) hgi, fun n z hzK ↦ ?_, fun n z hzK ↦
-      hV.transport_mollify_le (hρ n) (h0 n) (hz n z hzK) hfi.locallyIntegrable hSi,
-    tendsto_eLpNorm_mollify_indicator_sub hρ h0 h1 hN hK.measurableSet hL hKL' one_le_two
-      (by simp) hf, ?_, tendsto_eLpNorm_mollify_indicator_sub hρ h0 h1 hN hK.measurableSet hL hKL'
-      one_le_two (by simp) hS, tendsto_eLpNorm_mollify_indicator_sub hρ h0 h1 hN hK.measurableSet
-      hL hKL' le_rfl (by simp) hg⟩
-  · refine mollify_mem (hρ n) (h0 n) (h1 n) hfi hI hIc ?_ (hz n z hzK)
+  obtain ⟨hfi, hf⟩ := hlim one_le_two (by simp) h.memLp
+  obtain ⟨hHi, hH⟩ := hlim one_le_two (by simp) h.memLp_grad
+  obtain ⟨hSi, hS⟩ := hlim one_le_two (by simp) h.memLp_flux
+  obtain ⟨hgi, hg⟩ := hlim le_rfl (by simp) fun K hK hKc ↦
+    memLp_one_iff_integrable.2 (h.integrableOn K hK hKc)
+  have hs {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : Phase d → E}
+      (hf : LocallyIntegrable f) (n : ℕ) : ContDiff ℝ ∞ (mollify (ρ n) f) :=
+    contDiff_mollify (hρ n).contDiff (hρ n).hasCompactSupport hf
+  refine ⟨_, _, _, hs hfi, hs hSi, hs hgi, fun n z hzK ↦ ?_, fun n z hzK ↦
+    hV.transport_mollify_le (hρ n) (h0 n) (hz n z hzK) hfi hSi, hf, hH.congr fun n ↦
+      eLpNorm_congr_ae ?_, hS, hg⟩
+  · refine mollify_mem (hρ n) (h0 n) (h1 n) (integrable_indicator_of_memLp hL one_le_two
+      (h.memLp L hLU hL)) hI hIc ?_ (hz n z hzK)
     filter_upwards [ae_imp_of_ae_restrict hfI] with z h hz
     simpa [interior_subset hz] using h (hLU (interior_subset hz))
-  · refine (tendsto_eLpNorm_mollify_indicator_sub hρ h0 h1 hN hK.measurableSet hL hKL' one_le_two
-      (by simp) hH).congr fun n ↦ eLpNorm_congr_ae ?_
-    filter_upwards [ae_restrict_mem hK.measurableSet] with z hzK
-    simp [hV.vGrad_mollify (hρ n) (hz n z hzK) hfi.locallyIntegrable hHi]
+  · filter_upwards [ae_restrict_mem hK.measurableSet] with z hzK
+    simp [hV.vGrad_mollify (hρ n) (hz n z hzK) hfi hHi]
 
 end EllipticRegularity.Kinetic

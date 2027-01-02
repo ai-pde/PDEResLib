@@ -103,7 +103,7 @@ theorem exists_oscillation_decay_of_isEllipticSub (d : ℕ) {lam : ℝ} (hlam : 
     rwa [pow_succ' (1 - θ / 2), mul_assoc]
 
 /-- The absolute value of a solution is bounded by its `L²` norm on a larger ball. -/
-private theorem exists_ae_abs_le (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {Lam : ℝ} (hLam : 0 ≤ Lam)
+theorem exists_ae_abs_le (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {Lam : ℝ} (hLam : 0 ≤ Lam)
     {R : ℝ} (hR : 0 < R) :
     ∃ C : ℝ, 0 < C ∧ ∀ (f : Phase d → ℝ) (H S : Phase d → EuclideanSpace ℝ (Fin d)) (A : ℝ),
       0 ≤ A → IsEllipticSub (ball 0 R) lam Lam f H S (fun _ ↦ A) →

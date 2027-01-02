@@ -71,31 +71,50 @@ theorem IsWeakSolution.neg (h : IsWeakSolution U A b g f H) : IsWeakSolution U A
       rw [← integral_neg, ← integral_neg] at this
       convert this using 3 <;> simp <;> ring⟩
 
+/-- The lower-order terms of the equation are bounded by the gradient. -/
+theorem IsEllipticCoeff.abs_inner_add_le (hA : IsEllipticCoeff U lam Lam A b)
+    (hgM : ∀ᵐ z ∂volume.restrict U, |g z| ≤ M) (H : Phase d → EuclideanSpace ℝ (Fin d)) :
+    ∀ᵐ z ∂volume.restrict U, ‖inner ℝ (b z) (H z) + g z‖ ≤ Lam * ‖H z‖ + M := by
+  filter_upwards [hA.drift_le, hgM] with z h1 h2
+  exact (norm_add_le _ _).trans (add_le_add ((norm_inner_le_norm _ _).trans (by gcongr)) h2)
+
+/-- The lower-order terms of the equation are locally square integrable. -/
+theorem IsWeakSolution.memLp_source (h : IsWeakSolution U A b g f H)
+    (hA : IsEllipticCoeff U lam Lam A b) (hg : AEStronglyMeasurable g (volume.restrict U))
+    (hgM : ∀ᵐ z ∂volume.restrict U, |g z| ≤ M) {K : Set (Phase d)} (hK : K ⊆ U)
+    (hKc : IsCompact K) : MemLp (fun z ↦ inner ℝ (b z) (H z) + g z) 2 (volume.restrict K) := by
+  have r := Measure.restrict_mono hK (le_refl volume)
+  have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hKc.measure_lt_top.ne
+  have hH := h.memLp_grad K hK hKc
+  exact ((hH.norm.const_mul Lam).add (memLp_const M)).of_le
+    (((hA.aestronglyMeasurable_drift.mono_measure r).inner hH.aestronglyMeasurable).add
+      (hg.mono_measure r)) (((hA.abs_inner_add_le hgM H).filter_mono (ae_mono r)).mono
+        fun z hz ↦ hz.trans (le_abs_self _))
+
+/-- Weak solutions are subsolutions with the flux `A ∇ᵥ f`. -/
+theorem IsWeakSolution.isKineticSub (h : IsWeakSolution U A b g f H)
+    (hA : IsEllipticCoeff U lam Lam A b) (hg : AEStronglyMeasurable g (volume.restrict U))
+    (hgM : ∀ᵐ z ∂volume.restrict U, |g z| ≤ M) :
+    IsKineticSub U f H (fun z ↦ A z (H z)) fun z ↦ inner ℝ (b z) (H z) + g z := by
+  have r {K : Set (Phase d)} (hK : K ⊆ U) := Measure.restrict_mono hK (le_refl volume)
+  refine ⟨h.memLp, h.memLp_grad, fun K hK hKc ↦ (h.memLp_grad K hK hKc).of_le_mul (c := Lam)
+    (isBoundedBilinearMap_apply.continuous.comp_aestronglyMeasurable₂
+      (hA.aestronglyMeasurable.mono_measure (r hK)) (h.memLp_grad K hK hKc).aestronglyMeasurable)
+    ((hA.upper.mono fun z hz ↦ (A z).le_of_opNorm_le hz _).filter_mono (ae_mono (r hK))),
+    fun K hK hKc ↦ ?_, h.weakGrad, fun φ hφ _ ↦ (h.eq φ hφ).le⟩
+  have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hKc.measure_lt_top.ne
+  exact (h.memLp_source hA hg hgM hK hKc).integrable one_le_two
+
 /-- **Weak solutions are subsolutions with an elliptic flux**, for a bounded source. -/
 theorem IsWeakSolution.isEllipticSub (h : IsWeakSolution U A b g f H)
     (hA : IsEllipticCoeff U lam Lam A b) (hg : AEStronglyMeasurable g (volume.restrict U))
     (hgM : ∀ᵐ z ∂volume.restrict U, |g z| ≤ M) :
     IsEllipticSub U lam Lam f H (fun z ↦ A z (H z)) fun _ ↦ M := by
-  have r {K : Set (Phase d)} (hK : K ⊆ U) := Measure.restrict_mono hK (le_refl volume)
-  have hS : ∀ᵐ z ∂volume.restrict U, ‖A z (H z)‖ ≤ Lam * ‖H z‖ :=
-    hA.upper.mono fun z hz ↦ (A z).le_of_opNorm_le hz _
-  have hb : ∀ᵐ z ∂volume.restrict U, ‖inner ℝ (b z) (H z) + g z‖ ≤ Lam * ‖H z‖ + M := by
-    filter_upwards [hA.drift_le, hgM] with z h1 h2
-    exact (norm_add_le _ _).trans (add_le_add ((norm_inner_le_norm _ _).trans (by gcongr)) h2)
-  have hi (K) (hK : K ⊆ U) (hKc : IsCompact K) :
-      IntegrableOn (fun z ↦ Lam * ‖H z‖ + M) K := by
-    have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hKc.measure_lt_top.ne
-    exact (((h.memLp_grad K hK hKc).integrable one_le_two).norm.const_mul Lam).add
-      (integrable_const M)
-  have hs : IsKineticSub U f H (fun z ↦ A z (H z)) fun z ↦ inner ℝ (b z) (H z) + g z :=
-    ⟨h.memLp, h.memLp_grad, fun K hK hKc ↦ (h.memLp_grad K hK hKc).of_le_mul
-      (isBoundedBilinearMap_apply.continuous.comp_aestronglyMeasurable₂
-        (hA.aestronglyMeasurable.mono_measure (r hK))
-          (h.memLp_grad K hK hKc).aestronglyMeasurable) (hS.filter_mono (ae_mono (r hK))),
-      fun K hK hKc ↦ (hi K hK hKc).mono' (((hA.aestronglyMeasurable_drift.mono_measure (r hK)).inner
-        (h.memLp_grad K hK hKc).aestronglyMeasurable).add (hg.mono_measure (r hK)))
-          (hb.filter_mono (ae_mono (r hK))), h.weakGrad, fun φ hφ _ ↦ (h.eq φ hφ).le⟩
-  exact ⟨hs.mono_source hi (hb.mono fun z hz ↦ (le_abs_self _).trans hz),
-    hA.lower.mono fun z hz ↦ hz _, hS⟩
+  refine ⟨(h.isKineticSub hA hg hgM).mono_source (fun K hK hKc ↦ ?_)
+    ((hA.abs_inner_add_le hgM H).mono fun z hz ↦ (le_abs_self _).trans hz),
+    hA.lower.mono fun z hz ↦ hz _, hA.upper.mono fun z hz ↦ (A z).le_of_opNorm_le hz _⟩
+  have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hKc.measure_lt_top.ne
+  exact (((h.memLp_grad K hK hKc).integrable one_le_two).norm.const_mul Lam).add
+    (integrable_const M)
 
 end EllipticRegularity.Kinetic

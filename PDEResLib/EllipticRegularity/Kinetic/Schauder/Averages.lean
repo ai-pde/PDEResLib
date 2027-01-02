@@ -1,5 +1,6 @@
 import PDEResLib.EllipticRegularity.Kinetic.Schauder.Operator
 import PDEResLib.Toolkit.MeasureTheory.Integrals.GaussianIntegrationByParts
+import PDEResLib.Toolkit.MeasureTheory.Integrals.MinkowskiIntegralInequality
 
 /-!
 # Averages over right translations of the Galilean group
@@ -218,5 +219,20 @@ theorem integrable_fderiv_fderiv_rightAverage [IsFiniteMeasure ν] (hζ : AEStro
     (ContinuousLinearMap.le_of_opNorm_le_of_le _ (hD' _)
       (ContinuousLinearMap.le_of_opNorm_le _ h3 _))
     (ContinuousLinearMap.le_of_opNorm_le _ h3 _)) (norm_nonneg _) ((abs_nonneg _).trans h1)
+
+/-- **Right translations preserve the measure**, so the average is bounded in `Lᵖ` by the integral
+of the weight times the norm of `g`. -/
+theorem eLpNorm_rightAverage_le [SFinite ν] (hζ : AEStronglyMeasurable ζ ν)
+    (hk : AEStronglyMeasurable k ν) (hg : Continuous g) {p : ENNReal} (hp : 1 ≤ p) :
+    eLpNorm (rightAverage ν ζ k g) p volume ≤ (∫⁻ τ, ‖k τ‖ₑ ∂ν) * eLpNorm g p volume := by
+  have hm : AEStronglyMeasurable (fun q : Phase d × Ω ↦ k q.2 • g (kmul q.1 (ζ q.2)))
+      (volume.prod ν) :=
+    hk.comp_snd.smul ((hg.comp contDiff_kmul.continuous).comp_aestronglyMeasurable
+      (measurable_fst.aestronglyMeasurable.prodMk hζ.comp_snd))
+  refine (MinkowskiIntegral.eLpNorm_integral_le_of_aestronglyMeasurable hm hp).trans_eq ?_
+  rw [← lintegral_mul_const'' _ hk.eNorm]
+  refine lintegral_congr fun τ ↦ ?_
+  exact (eLpNorm_const_smul (k τ) _ p volume).trans (congrArg _
+    (eLpNorm_comp_measurePreserving hg.aestronglyMeasurable (measurePreserving_kmul_right (ζ τ))))
 
 end EllipticRegularity.Kinetic

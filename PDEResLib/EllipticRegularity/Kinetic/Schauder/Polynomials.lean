@@ -207,7 +207,7 @@ private theorem velocityAffineFun_eq_kinFun (v : ℝ × (EuclideanSpace ℝ (Fin
   funext fun y ↦ congrFun (spaceAffineFun_eq_parabFun v) (y.1, y.2.2)
 
 /-- The composition of an affine function of the velocity with a Galilean scaling. -/
-private theorem velocityAffineFun_comp_map (v : ℝ × (EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ))
+theorem velocityAffineFun_comp_map (v : ℝ × (EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ))
     (z : Phase d) (r : ℝ) : velocityAffineFun d v ∘ (kinetic d).map z r =
       velocityAffineFun d (v.1 + v.2 z.2.2, r • v.2) :=
   funext fun y ↦ congrFun (spaceAffineFun_comp_map v (z.1, z.2.2) r) (y.1, y.2.2)

@@ -27,11 +27,11 @@ The regularity theory is in these subfolders:
 | Folder | Contents |
 |---|---|
 | [Geometry/](Geometry/) | Maximal inequality, Lebesgue differentiation and a covering lemma with a time delay for kinetic cylinders, Galilean group law, product rules for `T = ∂ₜ + v·∇ₓ` and `∇ᵥ`, integration by parts |
-| [Equation/](Equation/) | Weak subsolutions `T f ≤ ∇ᵥ·S + g`, mollification by left translations, chain rule, cutoffs, energy estimate, truncation, logarithm, scaling, weak solutions with coefficients |
+| [Equation/](Equation/) | Weak subsolutions `T f ≤ ∇ᵥ·S + g`, mollification by left translations, chain rule, cutoffs, energy estimate, truncation, logarithm, scaling, weak solutions with coefficients and with a source in divergence form |
 | [Trajectories/](Trajectories/) | Kinetic trajectories, the bound of a subsolution by its averages over trajectories, `L² → Lᵖ` bound of these averages |
 | [Regularity/](Regularity/) | Gain of integrability, local boundedness, from measure to pointwise bounds, oscillation decay, Hölder continuity |
 | [Harnack/](Harnack/) | Lower bounds of supersolutions at later times, weak Harnack inequality, local boundedness by small powers, Harnack inequality |
-| [Schauder/](Schauder/) | Kolmogorov operator with constant coefficients, gradient bounds, solution operator, polynomials of kinetic degree two, interior Schauder estimates with Hölder continuous coefficients |
+| [Schauder/](Schauder/) | Kolmogorov operator with constant coefficients, gradient bounds, solution operator, polynomials of kinetic degree two, interior Schauder estimates with Hölder continuous coefficients; for equations in divergence form, interior Hölder estimates of `∇ᵥ f` |
 
 None of the files contains `sorry`. They use only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`). They are imported from `EllipticRegularity/All.lean`.
 
@@ -40,6 +40,7 @@ None of the files contains `sorry`. They use only the standard axioms (`propext`
 - `Kinetic.IsWeakSolution.exists_holder`: weak solutions of `T f = ∇ᵥ·(A ∇ᵥ f) + b·∇ᵥ f + g` with measurable elliptic `A` and bounded `b`, `g` are Hölder continuous, with a bound by `‖f‖_{L²} + ‖g‖_∞`.
 - `Kinetic.IsWeakSolution.exists_harnack`: nonnegative weak solutions satisfy the Harnack inequality, at every point and every scale.
 - `Kinetic.exists_kinetic_schauder_estimate`: for solutions of `T f = tr(A ∇ᵥ² f) + b·∇ᵥ f + c f + g` with Hölder continuous `A`, `b`, `c`, `g`, interior bounds and Hölder continuity of `∇ᵥ² f` and `T f`.
+- `Kinetic.exists_velocity_gradient_holder`: weak solutions of `T f = ∇ᵥ·(A ∇ᵥ f) + b·∇ᵥ f + g` with Hölder continuous `A` and bounded `b`, `g` are differentiable in the velocity, with interior bounds and Hölder continuity of `∇ᵥ f`.
 - `Kinetic.exists_weakHarnack_of_isEllipticSub_neg`: the weak Harnack inequality for nonnegative supersolutions.
 - `Kinetic.exists_ae_le_of_isEllipticSub`: local boundedness of subsolutions.
 - `Kinetic.exists_ae_le_one_sub_of_isEllipticSub`: a subsolution `f ≤ 1` that is nonpositive on a given proportion of a set of earlier times is at most `1 - θ` near the origin.

@@ -103,6 +103,13 @@ private theorem isKineticSub_comp_of_contDiff {V : Set (Phase d)} {F G : Phase d
     simp only [inner_add_left, real_inner_smul_left]
     ring
 
+/-- Smooth functions with `(∂ₜ + v·∇ₓ) F ≤ ∇ᵥ·S + G` on `V` are weak subsolutions. -/
+theorem isKineticSub_of_contDiff {V : Set (Phase d)} {F G : Phase d → ℝ}
+    {S : Phase d → EuclideanSpace ℝ (Fin d)} (hF : ContDiff ℝ ∞ F) (hS : ContDiff ℝ ∞ S)
+    (hG : ContDiff ℝ ∞ G) (hle : ∀ z ∈ V, transport F z ≤ vDiv S z + G z) :
+    IsKineticSub V F (vGrad F) S G := by
+  simpa using isKineticSub_comp_of_contDiff (Φ := id) hF hS hG contDiff_id (by simp) hle
+
 /-- `uₙ - ⟪aₙ, bₙ⟫` converges in `L¹` if `uₙ` does, and `aₙ`, `bₙ` converge in `L²`. -/
 private theorem tendsto_eLpNorm_sub_inner {α V : Type*} [MeasurableSpace α] {μ : Measure α}
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] {u : ℕ → α → ℝ} {u₀ : α → ℝ} {a b : ℕ → α → V}

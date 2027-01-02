@@ -183,7 +183,8 @@ theorem mapsTo_kinetic_map_ball_ball {p : Phase d} {s t R : ℝ} (hz : z ∈ bal
 
 /-- The derivative of a function composed with the Galilean scaling. -/
 theorem fderiv_comp_map {z : Phase d} {r : ℝ} {y : Phase d}
-    (hφ : DifferentiableAt ℝ φ ((kinetic d).map z r y)) (q : Phase d) : fderiv ℝ (fun y ↦ φ ((kinetic d).map z r y)) y q = fderiv ℝ φ ((kinetic d).map z r y)
+    (hφ : DifferentiableAt ℝ φ ((kinetic d).map z r y)) (q : Phase d) :
+    fderiv ℝ (fun y ↦ φ ((kinetic d).map z r y)) y q = fderiv ℝ φ ((kinetic d).map z r y)
       (r ^ 2 * q.1, r ^ 3 • q.2.1 + (r ^ 2 * q.1) • z.2.2, r • q.2.2) := by
   let L : Phase d →L[ℝ] Phase d := (r ^ 2 • ContinuousLinearMap.id ℝ ℝ).prodMap
     ((r ^ 3 • ContinuousLinearMap.id ℝ _).prodMap (r • ContinuousLinearMap.id ℝ _))
