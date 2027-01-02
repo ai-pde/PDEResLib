@@ -31,6 +31,7 @@ The regularity theory is in these subfolders:
 | [Regularity/](Regularity/) | Gain of integrability, bound of the gradient of solutions, local boundedness, from measure to pointwise bounds, oscillation decay, Hölder continuity |
 | [Harnack/](Harnack/) | Lower bounds of supersolutions at later times, weak Harnack inequality, local boundedness by small powers, Harnack inequality |
 | [Schauder/](Schauder/) | Kolmogorov operator with constant coefficients, gradient bounds, solution operator, polynomials of kinetic degree two, interior Schauder estimates with Hölder continuous coefficients; for equations in divergence form, interior Hölder estimates of `∇ᵥ f` |
+| [Nonlocal/](Nonlocal/) | Equations `T f = L f + h` with integral operators in the velocity, of order `2s` with `0 < s < 1`, with measurable kernels: scaling and trajectories of order `2s`, kernels and their bilinear forms, weak subsolutions, local boundedness, barriers, Hölder continuity |
 
 None of the files contains `sorry`. They use only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`). They are imported from `EllipticRegularity/All.lean`.
 
@@ -40,6 +41,7 @@ None of the files contains `sorry`. They use only the standard axioms (`propext`
 - `Kinetic.IsWeakSolution.exists_harnack`: nonnegative weak solutions satisfy the Harnack inequality, at every point and every scale.
 - `Kinetic.exists_kinetic_schauder_estimate`: for solutions of `T f = tr(A ∇ᵥ² f) + b·∇ᵥ f + c f + g` with Hölder continuous `A`, `b`, `c`, `g`, interior bounds and Hölder continuity of `∇ᵥ² f` and `T f`.
 - `Kinetic.exists_velocity_gradient_holder`: weak solutions of `T f = ∇ᵥ·(A ∇ᵥ f) + b·∇ᵥ f + g` with Hölder continuous `A` and bounded `b`, `g` are differentiable in the velocity, with interior bounds and Hölder continuity of `∇ᵥ f`.
+- `Kinetic.Nonlocal.exists_holder_of_isJumpSub`: bounded solutions of `T f = L f + h`, with `L` an integral operator in the velocity of order `2s`, `0 < s < 1`, and bounded `h`, are Hölder continuous.
 - `Kinetic.exists_weakHarnack_of_isEllipticSub_neg`: the weak Harnack inequality for nonnegative supersolutions.
 - `Kinetic.exists_ae_le_of_isEllipticSub`: local boundedness of subsolutions.
 - `Kinetic.exists_ae_le_one_sub_of_isEllipticSub`: a subsolution `f ≤ 1` that is nonpositive on a given proportion of a set of earlier times is at most `1 - θ` near the origin.
